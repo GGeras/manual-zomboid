@@ -65,6 +65,10 @@ Do EP13 em diante vale o formato v4 (doc 11).
 - (25/11) Som de ação que depende de `len * k` na cena: use `{"c": i, "k": fração, "dt": s}` no ep.json — acompanha a cena quando a voz muda de tamanho.
 - (25/11) `cauda: N` no cfg = quadros depois da última fala (padrão 24) — usado no final de tiros do EP24 (câmera lenta + recarga).
 
+- (28/11, EP26) Voz do ElevenLabs veio ~4 dB abaixo da provisória: medir o LUFS e ajustar `vo_db` no `epNN.ep.json` antes do final.
+- (28/11, EP26) `red: true` na cena cobre o 3D com tela vermelha: conferir ao inserir ou reordenar cenas.
+- (28/11, EP26) Inspeção roda também na nuvem: `PZ_CHROME=/usr/bin/google-chrome node pipeline/inspect.mjs NN`.
+
 ## Erros antigos (não repetir)
 - Objeto na mão sem rotação YXZ vira de cabeça para baixo.
 - Personagem tapando o objeto da ação.

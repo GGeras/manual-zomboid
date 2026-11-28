@@ -40,6 +40,13 @@ Gere quadros seguidos com `render.mjs --still t1,t2,...` e olhe pose por pose (o
   - `z_shotfall` / `z_shotchest` (do EP11) NÃO estão neste pacote: zumbi baleado usa `dead` do engine.
 - O personagem principal usa a animação v3 (golpe, empurrão, pisão, sentar).
 
+## Ação com objeto na mão (comer, mexer, escrever) — EP26
+Referência: `projeto/ep26.js` (copiar, não refazer).
+- Ajuste de osso vai em `h.posClip`: `PZ.syncAll()` apaga o que for feito fora dele. Esqueleto espelhado: girar via `parent.worldToLocal`.
+- Corpo parado num quadro fixo; só o braço se move, por IK de dois ossos com polo no cotovelo. Nunca IK sobre clipe em movimento.
+- Objeto nasce no ponto de pega da mão e aponta numa direção: nunca calculado entre dois ossos, nunca com escala para alcançar.
+- Ciclo: pegar → subir → boca → descer; a comida aparece no objeto só no trecho certo.
+
 ## Armas do jogo
 - Taco, martelo, pistola, escopeta e faca são malhas originais. `PZ.weapon(nome, textura)`.
 - `S.bat`, `S.hammer` e `S.gun` já usam as do jogo. Esconda com `S.bat.visible = false` quando não usar.

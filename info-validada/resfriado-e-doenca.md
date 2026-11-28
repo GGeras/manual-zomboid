@@ -1,7 +1,7 @@
 ---
 tema: resfriado-e-doenca
 status: validado
-atualizado: 2026-11-23
+atualizado: 2026-11-28
 ---
 # Resfriado e doença — fatos validados (B42)
 
@@ -17,4 +17,5 @@ Só entra aqui fato com **build B42.20+ ou arquivo do jogo** e **fonte**. Mudou 
 | doe-niveis | Doença: Mal-estar, Náusea, Doença, Febre ("Risco crescente de virar comida de rato") | B42.22 | arquivos do jogo B42.22: media/lua/shared/Translate/PTBR/Moodles.json Moodles_Sick_* | 27 |
 | doe-capim | Capim-limão: "Coma para tratar intoxicação alimentar leve." | B42.22 | arquivos do jogo B42.22: Tooltip_LemonGrass + ItemName Base.LemonGrass | 27 |
 | doe-tracos | Resiliente: menor propensão a doenças (e zumbificação mais lenta); Baixa Imunidade: maior propensão (e mais rápida) | B42.22 | arquivos do jogo B42.22: UI.json UI_trait_resilient/pronetoillness desc | 27 |
+| doe-tracos-custo | Custo dos traços: Resiliente gasta 4 pontos; Baixa Imunidade dá 4 pontos; um exclui o outro | B42.22 | web, dados dos arquivos do jogo B42.22: pindrop.gg/project-zomboid/traits (confere com pzfans 42.19/42.20.4) | 27 |
 | doe-limpeza | Corpo sujo aumenta a chance de infecção em ferimentos; Sabão limpa melhor | B42.22 | arquivos do jogo B42.22: SurvivalGuide_clean_self_description | 27 |

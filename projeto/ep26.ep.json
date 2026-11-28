@@ -3,7 +3,7 @@
  "num": "26",
  "nome": "Fome e Peso do Corpo",
  "vo": "audio/n26.mp3",
- "vo_db": 1.5,
+ "vo_db": 5.0,
  "musica": "what_was_lost",
  "musica_lufs": -30,
  "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
@@ -12,45 +12,158 @@
    "PZ_Eating",
    {
     "f": 0,
-    "dt": 0.3
+    "dt": 0.4
    },
-   -14
+   -15
+  ],
+  [
+   "BH_MalePlayer_SubtleSadSigh_01",
+   {
+    "c": 1,
+    "k": 0.74
+   },
+   -15
+  ],
+  [
+   "fridgehum",
+   {
+    "c": 2
+   },
+   -24
+  ],
+  [
+   "PZ_Eating",
+   {
+    "c": 3,
+    "dt": 0.4
+   },
+   -16
+  ],
+  [
+   "PZ_OpenBag",
+   {
+    "c": 4,
+    "dt": 0.2
+   },
+   -18
+  ],
+  [
+   "PZ_OpenBag",
+   {
+    "c": 5,
+    "k": 0.4
+   },
+   -20
+  ],
+  [
+   "BH_MalePlayer_SubtleSadSigh_01",
+   {
+    "c": 6,
+    "dt": 0.4
+   },
+   -15
+  ],
+  [
+   "PZ_WoodFoot_01",
+   {
+    "c": 7,
+    "dt": 0.2
+   },
+   -18
+  ],
+  [
+   "male_outofbreath_01",
+   {
+    "c": 7,
+    "k": 0.46
+   },
+   -15
+  ],
+  [
+   "fridgehum",
+   {
+    "c": 8
+   },
+   -24
   ],
   [
    "PZ_FoodSlicing",
    {
-    "f": 5,
+    "c": 9,
+    "dt": 0.3
+   },
+   -16
+  ],
+  [
+   "PZ_Swallowing",
+   {
+    "c": 10,
+    "dt": 0.4
+   },
+   -16
+  ],
+  [
+   "BH_MalePlayer_SubtleSadSigh_01",
+   {
+    "c": 10,
+    "k": 0.55
+   },
+   -14
+  ],
+  [
+   "ambientOutsideWindyDay",
+   {
+    "c": 11
+   },
+   -22
+  ],
+  [
+   "BH_MalePlayer_FreezingShivers_01",
+   {
+    "c": 11,
     "dt": 0.3
    },
    -14
   ],
   [
-   "BH_MalePlayer_FreezingShivers_01",
+   "PZ_Eating",
    {
-    "f": 6,
-    "dt": 0.3
+    "c": 11,
+    "k": 0.58
    },
-   -14
+   -15
+  ],
+  [
+   "PZ_Eating",
+   {
+    "c": 13,
+    "dt": 0.5
+   },
+   -16
+  ],
+  [
+   "BH_MalePlayer_SubtleReliefSigh_01",
+   {
+    "c": 13,
+    "k": 0.7
+   },
+   -15
   ]
  ],
  "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
  "capa": {
-  "t": 8.0,
+  "t": 3.0,
   "opcoes": [],
   "zoom": 1.05,
   "pos": "50% 55%",
   "tint": "rgba(0,0,0,.15)",
   "linhas": [
    [
-    "COME",
+    "COME TUDO",
     "osso"
    ],
    [
-    "E MESMO ASSIM",
-    "osso"
-   ],
-   [
-    "EMAGRECE",
+    "E EMAGRECE",
     "vermelho"
    ]
   ],
@@ -70,16 +183,19 @@
  },
  "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
  "post": {
-  "titulo": "Fome e peso no Project Zomboid: calorias na B42",
-  "gancho": "Matar a fome não é engordar. O peso depende das calorias.",
+  "titulo": "Comeu e emagreceu? Fome e peso na B42",
+  "sem_sufixo": true,
+  "gancho": "Matar a fome não segura o peso. Quem decide são as calorias.",
   "pontos": [
-   "Fome: Fome Leve até Morrendo de Fome",
-   "Caldo, fruta e legume quase não engordam",
-   "Manteiga, banha, chocolate e carne gorda engordam",
-   "Abaixo do Peso = pouca força; Acima = corre devagar",
-   "Comida cozida sacia mais"
+   "Fome é moodle: de Fome Leve até Morrendo de Fome",
+   "Fruta e legume matam a fome sem engordar",
+   "Manteiga, banha, óleo, chocolate, sorvete, queijo e carne gorda engordam",
+   "Abaixo do Peso: 75 kg ou menos. Acima do Peso: 85 kg ou mais. Ideal: entre os dois",
+   "Refeição cozida é mais nutritiva e sacia por mais tempo",
+   "Vale com o Sistema de Nutrição ligado (modo Apocalipse)",
+   "Canal de fã, sem ligação com a The Indie Stone"
   ],
-  "pergunta": "Seu personagem está no peso certo?",
+  "pergunta": "Na sua base, falta caloria ou sobra?",
   "tags": [
    "pzdicas",
    "projectzomboidbr",
@@ -87,7 +203,7 @@
    "survivalgame"
   ]
  },
- "roteiro": "[sério] Você pode comer o dia inteiro e mesmo assim emagrecer. [calmo] A fome é um moodle: de Fome Leve até Morrendo de Fome. E ela tira suas forças. [confiante] Mas o peso do corpo depende das calorias. Caldo, fruta e legume matam a fome e quase não engordam. Manteiga, banha, chocolate e carne gorda engordam. [sério] O próprio jogo avisa: sem dieta balanceada, você ganha ou perde peso. [tenso] Abaixo do Peso: pouca força, pouca resistência, mais lesão. Acima do Peso: corre mais devagar e cansa rápido. [calmo] Cozinhar ajuda: comida cozida é mais nutritiva e segura a fome por mais tempo. [calmo] E no inverno você gasta mais. Bem alimentado aguenta melhor o frio. [confiante] Fome é o alarme. Caloria é o combustível.",
+ "roteiro": "[sério] Seu personagem pode matar a fome o dia inteiro... e mesmo assim emagrecer. [calmo] Fome e peso são duas contas separadas. A fome aparece num moodle, o ícone no canto da tela: Fome Leve, Fome, Fome Intensa e Morrendo de Fome. E ela tira suas forças. [confiante] Já o peso depende das calorias, a energia que vem em cada comida. O próprio jogo avisa: sem uma dieta balanceada, você ganha ou perde peso. [calmo] Fruta e legume matam a fome sem engordar. [confiante] Já manteiga, banha, óleo, chocolate, sorvete, queijo e carne gorda engordam. [confiante] O jogo divide o peso em faixas. Entre setenta e cinco e oitenta e cinco quilos é o ideal: nenhum traço de peso. O normal é começar com oitenta. [tenso] Magro demais: com setenta e cinco ou menos, Abaixo do Peso. Sessenta e cinco ou menos, Muito Abaixo do Peso. E cinquenta ou menos, Emaciação. É pouca força, pouca resistência e mais lesão. [tenso] Do outro lado, a partir de oitenta e cinco é Acima do Peso, e a partir de cem, Muito Acima do Peso: você corre mais devagar, fica com a resistência baixa e se machuca mais. [confiante] Na prática: está magro? Põe manteiga, chocolate ou carne gorda no prato. Está pesado? Troca por fruta e legume. [calmo] E vale cozinhar: refeição cozida é mais nutritiva, segura a fome por mais tempo e reduz o risco de intoxicação. [sério] Só nada de carne crua: ela pode te deixar com Mal-estar. [calmo] No inverno você gasta mais calorias. E bem alimentado aguenta melhor o frio. [calmo] Isso vale no modo Apocalipse, com o Sistema de Nutrição ligado. Desligado, ninguém ganha nem perde peso. [confiante] Então olha as duas contas: o moodle mostra a fome, as calorias decidem o peso. Na sua base, falta caloria ou sobra?",
  "fatos": [
   "peso-calorias",
   "fome-niveis",
@@ -95,11 +211,23 @@
   "peso-sistema",
   "peso-tracos",
   "peso-cozida",
-  "peso-inverno"
+  "peso-inverno",
+  "cozinha-carne-crua",
+  "peso-faixas"
  ],
  "itens": [
+  "Item_Apple",
+  "Item_Cabbage",
+  "Item_Carrots",
   "Item_BerryBlue",
   "Item_Butter",
-  "Item_Lard"
+  "Item_Lard",
+  "Item_VegetableOil",
+  "Item_Chocolate",
+  "Item_Icecream",
+  "Item_Cheese",
+  "Item_Bacon",
+  "Item_Steak",
+  "Item_Pot_Forged_Stew"
  ]
 }
