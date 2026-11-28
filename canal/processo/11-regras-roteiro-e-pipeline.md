@@ -179,6 +179,20 @@ Entrega
 - **Inspeção antes do final** (`rascunho` ou `inspecao` no menu); o Claude lê o `relatorio.txt`. "Flutuando" só é aceito em corrida ou escalada conferida em foto.
 - **Post:** `"sem_sufixo": true` e título sem "Project Zomboid"; conferir no `instrucoes.txt`.
 
+## 4.11 PADRÕES DO EP27 FINAL (28/11, aprovado e postado) — já no PRIMEIRO rascunho
+Referência de código: `projeto/ep27.js`.
+- **A cena encena a fala.** Quem só vê a tela entende a frase: "escondido" = agachado atrás de uma cobertura, longe da rua e dos zumbis, e o evento revela; "chuva" = personagem na chuva; mal-estar = atuado em etapas (ex.: treme → passa mal → cai), nunca uma pose parada.
+- **Toda ação tem alvo visível** (planta colhida em cena, item que termina na mão).
+- **Interior sem móvel repetido** no mesmo cômodo. Pia de tampo fica em cima de bancada (4.8).
+- **Zumbi de fundo também não atravessa** cerca, parede ou móvel. A inspeção não acusa: conferir o trajeto na foto.
+- **Mesmo objeto, mesma aparência.** Antes de montar, procurar em episódio aprovado e copiar o modelo e a pegada; ícone e 3D combinam. Sem modelo 3D: sprite do ícone original na mão.
+
+| já aprovado | copiar de |
+|---|---|
+| taco na mão | `ep27.js`: `PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_bat', 'baseballbat'))` |
+| panela de ensopado | `ep26.js` (`itemModel('cookingpot')` sai de cabeça para baixo) |
+| machado · remédio | `empunhar.js` · `tomar.js` |
+
 ## 4.1 REGRA DAS TELAS (18/11, pedido do Jose) — tela do jogo = RÉPLICA
 - Toda tela/menu do jogo que aparece no vídeo é **réplica fiel da tela real**: mesmo layout, mesmas colunas, cores, fonte simples do jogo, botões e ordem dos elementos.
   - Nada de painel genérico "estilo jogo".
@@ -205,5 +219,6 @@ Entrega
 
 1. Pesquisa (ordem do item 0) → `fatos.json`.
 2. Roteiro com coluna VISUAL por frase → Jose aprova.
-3. Rascunho com voz provisória (Piper) + telas réplica → prévia cedo.
-4. Jose revisa → `prompt_elevenlabs.txt` → vozes → `check_vo.py` → final.
+3. Rascunho com voz provisória (Piper) + telas réplica → autorrevisão (checklist, item 3) → prévia.
+4. Jose revisa → `prompt_elevenlabs.txt` → vozes → `check_vo.py` → inspeção de novo (os tempos mudam) → final.
+   - **Com a voz real no projeto, não rodar mais rascunho** (`rascunho_auto.py` sobrescreve `audio/nNN.mp3` e `T`/`END`): só o `.bat` final.

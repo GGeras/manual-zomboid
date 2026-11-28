@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-11
+- 2026-11-28 · jose (Claude) · regras tiradas do EP27: doc 11 4.11 (encenação, alvo da ação, objetos já aprovados) e pipeline (voz real não é sobrescrita), checklist (fatos de tela antes, autorrevisão por cena), doc 06 (arma no osso), doc 05; EP27 publicado. Por quê: acertar mais no primeiro rascunho e gastar menos em ajustes.
 - 2026-11-28 · jose (Claude) · EP26 aprovado e publicado; `validar.py` ignora os arquivos do `.gitignore` (renders em `projeto/out/` travavam a conferência). Por quê: pedido do Jose (subir os ajustes).
 - 2026-11-28 · jose (Claude) · regras com os aprendizados do EP26: conferência das ações antes do `.bat`, nada se mexe sozinho, objeto da fala legível (ilegível: foto e pergunta antes de modelar), método de objeto na mão (doc 06), herança dos lugares, lições de voz e inspeção (doc 05); entrega do render alinhada (rota completa do `.bat`). Por quê: reduzir retrabalho e tokens nos próximos rascunhos (pedido do Jose).
 - 2026-11-28 · jose (Claude) · EP27 final preparado (`ferramentas/render-ep27-final.bat`): voz do ElevenLabs e novos T/END, um caixote na grama no gancho, quarto sem móvel repetido e sem lixo, animação de passar mal, colher parada, zumbis sem atravessar a cerca. Por quê: revisão final do Jose.

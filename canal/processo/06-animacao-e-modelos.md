@@ -50,6 +50,7 @@ Referência: `projeto/ep26.js` (copiar, não refazer).
 ## Armas do jogo
 - Taco, martelo, pistola, escopeta e faca são malhas originais. `PZ.weapon(nome, textura)`.
 - `S.bat`, `S.hammer` e `S.gun` já usam as do jogo. Esconda com `S.bat.visible = false` quando não usar.
+- Com animação do jogo (`assets/pz`), a arma vai no osso de item, não em `S.bat` (doc 11, 4.11).
 - Arma de fogo na mão: presa ao tronco + IK (`reach`, ver `ep11.js`). Nunca "em pé"/T-pose.
 
 ## Cenários prontos (`sets.js`)

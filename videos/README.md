@@ -29,6 +29,7 @@ Só os **finais** entram nesta tabela.
 | ep18-frio-e-calor | em produção | | |
 | ep19-livros-de-habilidade | em produção | | |
 | ep26-fome-e-peso | publicado | | |
+| ep27-resfriado-e-doenca | publicado | | |
 | bases-01-quartel-rosewood | final | | |
 | referência: estilo de animação | — | | |
 | referência: Bases 01 (padrão gravado) | — | | |
