@@ -8,6 +8,7 @@ CHECKLIST DE PRODUÇÃO — por vídeo (v3, do 11 em diante)
 1. ROTEIRO (Claude)
   [ ] Fatos tirados da base do canal (fatos.json) ou conferidos em fonte build 42.20+
   [ ] Nenhum fato contradiz vídeo anterior (lista "não usar" da base)
+  [ ] Todo custo, número e nome que vai à tela (ex.: pontos de cada traço citado) em info-validada/ ANTES do rascunho
   [ ] Gancho -> base -> exemplo -> armadilhas -> fecho/CTA | duração que a explicação pedir | tags de emoção
 
 2. VOZ (Jose)
@@ -19,6 +20,10 @@ CHECKLIST DE PRODUÇÃO — por vídeo (v3, do 11 em diante)
       personagem fora do quadro ou escondido, trecho parado mais de 3 s
   [ ] Claude confere ANTES de mandar o .bat (o render do Jose não é a conferência)
   [ ] Cada ação: UMA folha com 5+ momentos do ciclo, recorte próximo na mão e no objeto
+  [ ] Autorrevisão: 1 foto por cena numa folha só, respondendo (regras: doc 11, 4.6–4.11):
+      a tela mostra a frase? ação com alvo? objeto certo e igual ao já aprovado?
+      lugar completo, sem móvel repetido? alguém (inclusive zumbi) atravessa ou flutua?
+      0 avisos da inspeção NÃO substitui estas folhas
   [ ] Lista de sons: cada som cai numa ação visível, nenhum som atravessa a troca de cena
   [ ] PRÉVIA enviada ao Jose -> APROVADA
 
@@ -54,3 +59,5 @@ Uma mensagem só, com todos os pontos: `EPNN · tempo · o que está errado · c
 2. Voz final antes de polir animação.
 3. Fotos só dos trechos citados, com `projeto/pipeline/shot.mjs`, no máximo 2 rodadas.
 4. O Claude lê só os trechos necessários e não lista pastas grandes.
+5. Mexer só nas cenas citadas.
+6. Antes de editar, copiar de novo o arquivo do PC (outro chat pode ter mudado).

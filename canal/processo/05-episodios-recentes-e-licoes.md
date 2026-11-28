@@ -40,6 +40,10 @@ Do EP13 em diante vale o formato v4 (doc 11).
 - **Visual:** RÉPLICA da janela do personagem, aba Saúde (`healthPanel`). As feridas mudam na hora do tratamento.
 - Final em 3D (zumbi mordendo) em vez de tela vermelha.
 
+## 27 — Resfriado e Doença — APROVADO E PUBLICADO (28/11)
+- 3 rodadas: v7 (9 pontos), v8 (5 pontos), final.
+- Os pontos passaram com a inspeção sem avisos: eram de encenação, ambiente e objeto. Regras: doc 11, 4.11 + autorrevisão do checklist.
+
 ## Lições de produção
 - check_vo pode errar o fim da narração: confira com `silencedetect`.
 - Chips centrais com mais de ~24 letras estouram a largura e entram na área dos botões: encurte.
