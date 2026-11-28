@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-11
+- 2026-11-28 · claude · Comunidade: projeto Supabase `manual-zomboid-comunidade` criado (sa-east-1), migrações aplicadas (base, tierlists, endurecer funções), `config.publico.json` ligado; login só por e-mail (Discord e Google ficam para depois); corrigido `criar_topico` (erro de sintaxe no plpgsql).
 - 2026-11-27 · jose (Claude) · episódios voltaram à ordem antiga (25 Tédio, 26 Fome, 27 Resfriado, 28 Helicóptero, 29 Fogo, 30 Cadáveres) e os novos foram para o fim: 31 Agricultura, 32 Animais, 33 Pesca (arquivos, voz, "usado em", lugares, prompts em `rascunho/ep31-33-comece-aqui.md`, `previa-ep31.bat`); removido o script de renumeração. Linhas antigas abaixo citam a numeração provisória. Por quê: a reordenação gerou problemas (pedido do Jose).
 - 2026-11-27 · jose (Claude) · juntadas à `main` as alterações do PC que estavam só em `jose/backup-pc-ep25` (lugares do EP23, `progressiva` do EP28, `mix[5]` do EP24, medidas de sprites), mantendo `horta()`; removido `render-ep28-final.bat` solto na raiz. Por quê: o PC e a `main` divergiram.
 - 2026-11-27 · jose (Claude) · Tédio e Tristeza agora é o **EP28** (final v9, `ferramentas/render-ep28-final.bat`): pausas menores (72 s de voz), luz e sombra da janela acompanham as tábuas, pose triste na beira da cama; antigos 26–30 viram 29–33. Por quê: revisão do Jose (lento, luz parada, corpo se atravessando) e ordem nova dos episódios.
