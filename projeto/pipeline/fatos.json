@@ -629,6 +629,14 @@
     "27"
    ]
   },
+  "doe-tracos-custo": {
+   "texto": "Custo dos traços: Resiliente gasta 4 pontos; Baixa Imunidade dá 4 pontos; um exclui o outro",
+   "build": "B42.22",
+   "fonte": "web, dados dos arquivos do jogo B42.22: pindrop.gg/project-zomboid/traits (confere com pzfans 42.19/42.20.4)",
+   "eps": [
+    "27"
+   ]
+  },
   "est-fumante": {
    "texto": "Fumante: estresse e tristeza diminuem depois de fumar; a tristeza aumenta quando fica sem fumar",
    "build": "B42.22",
@@ -1054,6 +1062,14 @@
    "texto": "O próprio jogo avisa: \"Lembre-se de ter uma dieta balanceada ou você pode ganhar ou perder peso!\"",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: SurvivalGuide_eating_drinking_description",
+   "eps": [
+    "26"
+   ]
+  },
+  "peso-faixas": {
+   "texto": "Faixas de peso (traço automático): Emaciação ≤50 kg; Muito Abaixo do Peso 50–65; Abaixo do Peso 65–75; sem traço 75–85; Acima do Peso 85–100; Muito Acima do Peso ≥100. Peso inicial: 80 kg (padrão), 95 (metabolismo lento), 70 (metabolismo rápido)",
+   "build": "B42.22",
+   "fonte": "pzfans.com/zomboid_nutrition_eat_smart_or_become_zombie_chow (B42.22, atualizado 14/11/2026); nomes: arquivos do jogo B42.22 UI.json",
    "eps": [
     "26"
    ]

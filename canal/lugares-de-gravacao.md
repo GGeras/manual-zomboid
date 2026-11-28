@@ -13,6 +13,7 @@ Regra do Jose (27/11/2026). Vale para todo episódio.
 - Sprites e modelos originais. Forma genérica é a primeira a sair.
 - Um lugar = uma função em `projeto/cenarios.js`. Não alterar código de episódio publicado.
 - Mudou o lugar: atualizar o registro (episódio e o que entrou).
+- Detalhe pedido pelo Jose vira **herança**: entra abaixo na mesma entrega e já vem ligado no próximo rascunho. Só sai se o roteiro exigir.
 - Ao travar: anotar data, commit e foto em `referencias/lugares/`.
 - Premissa a confirmar: luz, clima, câmera e personagens seguem o roteiro; cenário e objetos ficam fixos.
 
@@ -22,10 +23,13 @@ Regra do Jose (27/11/2026). Vale para todo episódio.
 | horta | `horta()` (EP31: casa de madeira, cerca de estacas, 4 canteiros com sprites do jogo por estágio e estado, mato, galpão, barril de chuva, compostor, espantalho, capim alto; versão inverno) | 12, 31 | em construção (rodada 1 de fotos enviada 27/11) | ajustes do Jose na foto |
 | fazenda | `fazenda()` | 16, 32 | em construção | galinheiro, 2 cochos, balde |
 | lago/rio | `sets.js` `river()` (formas genéricas) | 09, 12, 33 | em construção | criar `lago()` com sprites do jogo |
-| casa | `casaDentro()` | 14, 15, 17–20, 22–25 | em construção | |
+| casa | `casaDentro()` | 14, 15, 17–20, 22–26 | em construção | |
 | quarto | `quarto()` | 20, 22, 24, 25 | em construção | |
 | rua | `rua()` | 15, 18, 20, 22–24 | em construção | |
 | sobrado | `sobrado()` | 17 | em construção | |
 | floresta | `floresta()` | 21, 25 | em construção | |
+
+## Herança (já vem ligado)
+- **casa** (EP25, EP26): `casaDentro({ completa: true, estanteCheia: true })`, janelas barricadas (`carpentry_01_12`/`_13`) e `luzInterior({ frestas: true })`. Referência: `projeto/ep26.js`.
 
 Lugares que só existem em outra cópia do código entram aqui quando chegarem ao repo.

@@ -1,7 +1,7 @@
 ---
 tema: fome-e-peso
 status: validado
-atualizado: 2026-11-23
+atualizado: 2026-11-28
 ---
 # Fome e peso do corpo — fatos validados (B42)
 
@@ -17,3 +17,4 @@ Só entra aqui fato com **build B42.20+ ou arquivo do jogo** e **fonte**. Mudou 
 | peso-cozida | Refeição cozida é mais nutritiva, sacia por mais tempo e reduz o risco de intoxicação alimentar | B42.22 | arquivos do jogo B42.22: SurvivalGuide_entrie8moreinfo | 26, 27 |
 | peso-inverno | No inverno você gasta mais calorias; bem alimentado resiste mais ao frio | B42.22 | projectzomboid.wiki/guides/nutrition-weight (42.20.3) + arquivos do jogo B42.22: SurvivalGuide_entrie11moreinfo | 26 |
 | peso-agua-auto | Água limpa no inventário principal é bebida automaticamente para controlar a sede (padrão) | B42.22 | arquivos do jogo B42.22: SurvivalGuide_eating_drinking_description | 26 |
+| peso-faixas | Faixas de peso (traço automático): Emaciação ≤50 kg; Muito Abaixo do Peso 50–65; Abaixo do Peso 65–75; sem traço 75–85; Acima do Peso 85–100; Muito Acima do Peso ≥100. Peso inicial: 80 kg (padrão), 95 (metabolismo lento), 70 (metabolismo rápido) | B42.22 | pzfans.com/zomboid_nutrition_eat_smart_or_become_zombie_chow (B42.22, atualizado 14/11/2026); nomes: arquivos do jogo B42.22 UI.json | 26 |

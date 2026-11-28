@@ -17,7 +17,8 @@ CHECKLIST DE PRODUÇÃO — por vídeo (v3, do 11 em diante)
 3. RASCUNHO (Claude, ~10 min) — antes de gastar 25 min de render
   [ ] Inspeção automática sem avisos: texto sobreposto, texto na área dos botões do app,
       personagem fora do quadro ou escondido, trecho parado mais de 3 s
-  [ ] Folha de quadros de cada ação conferida (golpe, beber, abastecer...)
+  [ ] Claude confere ANTES de mandar o .bat (o render do Jose não é a conferência)
+  [ ] Cada ação: UMA folha com 5+ momentos do ciclo, recorte próximo na mão e no objeto
   [ ] Lista de sons: cada som cai numa ação visível, nenhum som atravessa a troca de cena
   [ ] PRÉVIA enviada ao Jose -> APROVADA
 
@@ -31,12 +32,11 @@ CHECKLIST DE PRODUÇÃO — por vídeo (v3, do 11 em diante)
   [ ] Vídeo já publicado: nunca substituir o arquivo; correção vira "video_v2"
 ```
 
-## Menu único (sem prompt)
+## Entrega do render
 
-`ferramentas/manual.bat` (dois cliques): prévia, final, voz provisória, publicar no Drive, enviar ao GitHub, relatório para o Claude, atualizar a pasta.
-
-- O Claude não cria `.bat` por ajuste. Se faltar uma função, ela entra em `ferramentas/manual.py`.
-- Depois de um ajuste, o Claude responde só com a opção do menu e o número do episódio.
+- Toda entrega traz a **rota completa** do `.bat` (`C:\Users\Geras\manual-zomboid\ferramentas\…`).
+- Um `.bat` por episódio e tipo (`rascunho` / `render-final`): ajuste reaproveita o mesmo arquivo.
+- Menu geral: `ferramentas/manual.bat` (prévia, final, voz provisória, Drive, GitHub, relatório, atualizar a pasta).
 
 ## Pedido de revisão
 

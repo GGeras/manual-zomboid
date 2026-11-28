@@ -6,7 +6,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROO
 ep, out = sys.argv[1], sys.argv[2]; M = json.load(open(f'ep{ep}.ep.json', encoding='utf-8')); p = M['post']
 tags = ['projectzomboid', 'zomboid'] + p.get('tags', [])
 h = lambda l: ' '.join('#' + t for t in l)
-yt_t = f"{p['titulo']} | Project Zomboid"
+yt_t = p['titulo'] if p.get('sem_sufixo') else f"{p['titulo']} | Project Zomboid"
 pts = p.get('pontos', [])
 yt = f"""{p['gancho']}
 {chr(10).join(f'{i + 1}. {x}' for i, x in enumerate(pts))}
@@ -60,7 +60,7 @@ CAPA: escolher o quadro do título dentro do app (ou enviar capa.jpg).
 
 ==================== TEXTO PARA O ELEVENLABS (com emoções) ====================
 {M.get('roteiro', '').strip()}
-Voz: Jhony Tygas - Natural Mature | Eleven v4 | velocidade 1.00 | estabilidade 40 | similaridade 75
+Voz: Jhony Tygas - Natural Mature | Eleven v4 | velocidade 1.00 | estabilidade 45 | similaridade 75
 """
 open(os.path.join(out, 'instrucoes.txt'), 'w', encoding='utf-8-sig', newline='\r\n').write(txt)
 print('post:', os.path.join(out, 'instrucoes.txt'), '| AVISOS: ' + '; '.join(warn) if warn else '')

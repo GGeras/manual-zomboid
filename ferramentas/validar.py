@@ -5,7 +5,7 @@ Uso (na raiz do repo):
   python ferramentas/validar.py           confere tudo (erro se o fatos.json estiver desatualizado)
   python ferramentas/validar.py --gerar   regera o fatos.json a partir das tabelas de info-validada/ e confere
 """
-import os, re, sys, json, unicodedata
+import os, re, sys, json, unicodedata, subprocess
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(RAIZ)
 JSON = 'projeto/pipeline/fatos.json'
@@ -91,10 +91,15 @@ for base in TEXTO:
     for d, dirs, files in os.walk(base):
         for n in dirs + files:
             if not nome_ok(n): erros.append(f'nome fora do padrão: {os.path.join(d, n)} (minúsculas, sem acento/espaço, hífen)')
+try:   # o que o .gitignore deixa de fora (renders, logs) não vai para o repo: não conferir
+    IGNORADOS = set(subprocess.run(['git', 'ls-files', '-oi', '--exclude-standard', '-z'], capture_output=True, check=True).stdout.decode('utf-8', 'replace').split('\0'))
+except (OSError, subprocess.CalledProcessError): IGNORADOS = set()
 for d, dirs, files in os.walk('.'):
     dirs[:] = [x for x in dirs if x not in ('.git', 'node_modules', '__pycache__', '.next', '.open-next', '.wrangler')]
     for n in files:
-        p = os.path.join(d, n); ext = os.path.splitext(n)[1].lower(); sz = os.path.getsize(p)
+        p = os.path.join(d, n)
+        if os.path.relpath(p).replace(os.sep, '/') in IGNORADOS: continue
+        ext = os.path.splitext(n)[1].lower(); sz = os.path.getsize(p)
         if ext in PROIBIDO: erros.append(f'{p}: vídeo/zip não vai no repo (Drive + videos/LINKS.md)')
         elif sz > 50 * 2**20 and ext not in LFS_EXT: erros.append(f'{p}: {sz >> 20} MB fora do LFS')
 

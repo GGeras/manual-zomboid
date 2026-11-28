@@ -28,6 +28,7 @@ Só os **finais** entram nesta tabela.
 | ep17-barricadas | em produção | | |
 | ep18-frio-e-calor | em produção | | |
 | ep19-livros-de-habilidade | em produção | | |
+| ep26-fome-e-peso | publicado | | |
 | bases-01-quartel-rosewood | final | | |
 | referência: estilo de animação | — | | |
 | referência: Bases 01 (padrão gravado) | — | | |
