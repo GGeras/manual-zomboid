@@ -457,7 +457,7 @@ export function quarto(x0, z0, o = {}) {
   return { C, at: C.at, cama, cadeira: CAD, porta: PORTA, colchao };
 }
 
-// ---------- HORTA (EP31): horta cercada atrás de casa rural — tudo sprite do jogo (B42.22) ----------
+// ---------- HORTA (EP28): horta cercada atrás de casa rural — tudo sprite do jogo (B42.22) ----------
 // Casa de madeira ao fundo (parede N em j = -5), quintal de grama, horta com cerca branca (fencing_01_4/5, portão aberto em i = 0 na frente),
 // 4 canteiros (vegetation_farming_01: o mesmo desenho do jogo para cada planta e estágio): tomate (escora), batata, repolho, cenoura.
 // Galpão de ferramentas (location_farm_accesories_01_42), barril de chuva com lona (carpentry_02_122), compostor (carpentry_02_117), espantalho.
