@@ -1,8 +1,12 @@
 @echo off
 chcp 65001 >nul
-rem Manual Zomboid - PREVIA do EP30 (Pesca) + CAPA v5 (grupo CAMPO). Branch jose/ep30.
+rem Manual Zomboid - PREVIA do EP30 (Pesca) + CAPA v5 (grupo CAMPO). Rota: C:\Users\Geras\manual-zomboid\ferramentas\previa-ep30.bat
 rem Saida: projeto\out\Video 30 - Pesca\previa.mp4  e  projeto\capas\saida_v5\capa-ep30.jpg
 cd /d "%~dp0.."
+echo [0/2] git pull na main...
+git switch main || goto :erro
+git pull --ff-only || goto :erro
+git lfs pull
 set "SKILL=%~dp0motionmaxxing"
 set PZ_GPU=1
 set PYTHONUTF8=1
@@ -16,18 +20,12 @@ set "PZ_CHROME=%CHROME_PATH%"
 set PY=python
 where py >nul 2>nul && set PY=py -3
 
-echo [1/3] Branch jose/ep30 atualizada...
-git fetch origin || goto :erro
-git switch jose/ep30 2>nul || git switch -c jose/ep30 --track origin/jose/ep30 || goto :erro
-git pull --ff-only || goto :erro
-git lfs pull
-
-echo [2/3] Previa do EP30 (fatos + audio + inspecao + previa)...
+echo [1/2] Previa do EP30 (fatos + audio + inspecao + previa)...
 cd projeto
-%PY% -m pip install -q scipy >nul 2>nul
+%PY% -m pip install -q scipy numpy pillow playwright >nul 2>nul
 %PY% pipeline/build.py 30 rascunho || goto :erro
 
-echo [3/3] Capa v5 do EP30 (so o grupo CAMPO)...
+echo [2/2] Capa v5 do EP30 (so o grupo CAMPO)...
 %PY% capas/r3d.py 30 || goto :erro_capa
 %PY% capas/prep_icones.py Item_FishingRod Item_Worm Item_FishHook Item_Fish_Bluegill || goto :erro_capa
 set ONLY=CAMPO
