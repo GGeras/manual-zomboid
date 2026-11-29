@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-11
+- 2026-11-29 · jose (Claude) · Gerador de capas v5 no repo (`projeto/capas/`, `projeto/capa3d.html/.js`) com grupos CORPO e MOODLES e cenas 22–27; ícones/PNG sobem pelo PC (LFS); cena do EP22 (machado) aproximada. Por quê: o gerador só existia em zip no PC do Jose (pedido do Jose).
 - 2026-11-29 · jose (Claude) · Renumeração: 28 Agricultura, 29 Animais, 30 Pesca (voz já gravada) e 31 Helicóptero, 32 Fogo, 33 Cadáveres (roteiros, `projeto/epNN.*`, áudios, `previa-ep28.bat`, "usado em", lugares); prompts dos chats em `rascunho/ep25-33-comece-aqui.md`. Por quê: Horta e Animais foram os temas de melhor resultado nas redes (pedido do Jose).
 - 2026-11-29 · jose (Claude) · Capas v5: `canal/padrao-capas.md` com grupos CORPO (22–24) e MOODLES (25–27), títulos 21–27 e lições de pose; o build não gera mais as 3 capas com quadros do vídeo (`capa_antiga: true` no manifesto reativa). Por quê: o repo ainda gerava o padrão antigo (pedido do Jose). Pendente: subir o gerador `capas/` + `capa3d.*` pelo PC (LFS).
 - 2026-11-28 · jose (Claude) · regras tiradas do EP27: doc 11 4.11 (encenação, alvo da ação, objetos já aprovados) e pipeline (voz real não é sobrescrita), checklist (fatos de tela antes, autorrevisão por cena), doc 06 (arma no osso), doc 05; EP27 publicado. Por quê: acertar mais no primeiro rascunho e gastar menos em ajustes.
