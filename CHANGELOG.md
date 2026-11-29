@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-11
+- 2026-11-29 · jose (Claude) · Regra: capa só no render FINAL (`CLAUDE.md` item 9); `previa-ep30.bat` sem capa. Por quê: pedido do Jose — não gastar token gerando capa a cada rascunho.
 - 2026-11-29 · jose (Claude) · EP28 rascunho v3: sem zumbis; `horta()` com 20+ quadrados de plantio em estágios diferentes (2 principais por cultura + extras); sulco de terra não sai mais cortado ao meio (placa com `fz` .66); mourões no canto SE e no portão (`fencing_01_7`). Por quê: pedido do Jose — zumbis desnecessários, mais plantios, terra cortada e emendas da cerca.
 - 2026-11-29 · jose (Claude) · `previa-ep28.bat`: `git pull` na `main` logo no início (sem trocar de branch). Por quê: regra do Jose — Claude sempre faz o merge e o Jose só abre o .bat.
 - 2026-11-29 · jose (Claude) · EP28 Agricultura rascunho v2 (branch `jose/ep28`): 3 zumbis variados além da cerca da `horta()`, título "perda em dobro" sem estourar, `previa-ep28.bat` corrigido (build 28 e branch `jose/ep28`, antes apontava para o 31); capa v5 do EP28 e grupo novo **ESTAÇÕES** (EP28–30) em `capas/gerar_capas.py` + cena 28 em `capa3d.js`; registro de lugares. Por quê: pedido do Jose (cenário fiel com zumbis além da cerca, capa do grupo novo, prévia pelo .bat).
