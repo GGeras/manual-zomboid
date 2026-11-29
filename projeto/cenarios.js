@@ -473,15 +473,26 @@ export function horta(x0, z0, o = {}) {
   // cerca de estacas branca (portão aberto na frente, i = 0)
   for (let i = -4; i <= 4; i++) { C.parede('N', 'fencing_01_5', i, -4, { tint: tn }); if (i !== 0) C.parede('N', 'fencing_01_5', i, 4, { tint: tn }); }
   for (let j = -4; j <= 3; j++) { C.parede('W', 'fencing_01_4', -4, j, { tint: tn }); C.parede('W', 'fencing_01_4', 5, j, { tint: tn }); }
-  // canteiros: 2 quadrados por planta (colunas), fileiras j = -2 e 1
-  const POS = { tomate: [[-3, -2], [-2, -2]], batata: [[0, -2], [1, -2]], repolho: [[-3, 1], [-2, 1]], cenoura: [[0, 1], [1, 1]] };
-  const est = o.estagio || {}, P = {};
-  for (const nome in POS) { P[nome] = POS[nome].map(([i, j]) => {
-    const v = {}, base = HORTA_SPR[nome], st = est[nome] ?? 5;
-    v.ok = C.placa('vegetation_farming_01_' + (base + st), i, j, { fz: .2 });
+  // cada peça da cerca só tem o mourão na ponta norte (fencing_01_4 e _5): as pontas sul e leste ficavam abertas (canto SE e lado esquerdo do portão).
+  // fencing_01_7 = o mourão sozinho, no vértice norte do ladrilho: (5, 4) = canto SE; (0, 4) = lado esquerdo do portão.
+  C.parede('N', 'fencing_01_7', 5, 4, { tint: tn }); C.parede('N', 'fencing_01_7', 0, 4, { tint: tn });
+  // canteiros: cada planta tem 2 quadrados PRINCIPAIS (os de sempre: é neles que as falas mexem) + quadrados extras em estágios diferentes (0 = sulco vazio ... 5 = adulta; 7 = podre).
+  // Fileiras: tomate/batata em j = -3 e -2 (fundo), corredor em j = -1, repolho/cenoura em j = 0 e 1 (frente). Corredor da frente em j = 2 (onde ele fica agachado).
+  const POS = { tomate: [[-3, -2, 5], [-2, -2, 5], [-3, -3, 3], [-2, -3, 1], [-4, -2, 2]],
+                batata: [[0, -2, 5], [1, -2, 5], [0, -3, 2], [1, -3, 4], [2, -2, 3], [2, -3, 6]],
+                repolho: [[-3, 1, 5], [-2, 1, 5], [-3, 0, 3], [-2, 0, 2], [-4, 1, 4]],
+                cenoura: [[0, 1, 5], [1, 1, 5], [0, 0, 4], [1, 0, 1], [2, 1, 2], [2, 0, 3]] };
+  const est = o.estagio || {}, P = {}, PRINC = {};
+  // o desenho do canteiro (128x256) tem o sulco de terra no chão na parte de baixo: em pé, o sulco afundava no piso e saía cortado pela metade.
+  // Puxar a placa para a frente (fz) não muda nada na tela (câmera ortográfica), só tira o sulco de dentro do chão.
+  const FZ = .66;
+  for (const nome in POS) { PRINC[nome] = 2; P[nome] = POS[nome].map(([i, j, st0]) => {
+    const v = { st: est[nome] ?? st0 }, base = HORTA_SPR[nome];
+    v.ok = C.placa('vegetation_farming_01_' + (base + v.st), i, j, { fz: FZ });
     const k = base + 4;   // estágio adulto nos desenhos unhealthy/dying/dead
-    for (const s of ['unhealthy', 'dying', 'dead']) { v[s] = C.placa(`vegetation_farming_${s}_01_${k}`, i, j, { fz: .2 }); v[s].visible = false; }
-    v.solo = C.placa('vegetation_farming_01_1', i, j, { fz: .15 }); v.solo.visible = false;   // terra arada (antes de plantar)
+    for (const s of ['unhealthy', 'dying']) { v[s] = C.placa(`vegetation_farming_${s}_01_${k}`, i, j, { fz: FZ }); v[s].visible = false; }
+    v.dead = C.placa(v.st >= 4 ? `vegetation_farming_dead_01_${k}` : 'vegetation_farming_01_' + base, i, j, { fz: FZ }); v.dead.visible = false;   // morta: adulta seca; muda nova = sulco vazio
+    v.solo = C.placa('vegetation_farming_01_1', i, j, { fz: FZ - .05 }); v.solo.visible = false;   // terra arada (antes de plantar)
     return v; }); }
   // mato nos canteiros (opcional, ligado/desligado por cena)
   const MATO = [[-3, -2], [0, 1], [1, -2], [-2, 1]].map(([i, j], k) => { const m = C.placa('e_newgrass_1_' + (40 + k), i + .25, j + .2, { fz: .3 }); m.visible = !!o.mato; return m; });
@@ -497,9 +508,13 @@ export function horta(x0, z0, o = {}) {
   if (!inv) for (let i = -12; i <= 8; i++) for (const j of [-8, -4, 5, 6]) { if (Math.abs(i) <= 5 && j >= -4 && j <= 5) continue; if ((i * 7 + j * 3) % 3) C.placa('e_newgrass_1_' + CAP[Math.abs(i * 5 + j) % CAP.length], i + .3, j + .2, { fz: .35 }); }
   [[-12, -4], [11, -6], [-11, 7], [12, 8]].forEach(([i, j], k) => arvore(C, i, j, inv ? 'inverno' : 'verao', k));
   const H = { C, at: C.at, P, MATO,
-    planta(nome, s = 'ok', solo = false) { (nome === '*' ? Object.keys(P) : [nome]).forEach(n => P[n].forEach(v => { for (const k of ['ok', 'unhealthy', 'dying', 'dead']) v[k].visible = !solo && k === s; v.solo.visible = solo; })); return H; },
+    // estado de um canteiro: 'ok' | 'unhealthy' | 'dying' | 'dead'. Só as plantas já crescidas (estágio 4+) adoecem/secam; as mudas ficam como estão (só morrem de vez no 'dead').
+    // solo = terra arada: com '*' vale para todos os quadrados; com um nome, só para os 2 principais (os extras seguem plantados).
+    planta(nome, s = 'ok', solo = false) { (nome === '*' ? Object.keys(P) : [nome]).forEach(n => P[n].forEach((v, q) => {
+      const arado = solo && (nome === '*' || q < PRINC[n]), adulta = v.st >= 4, vis = arado ? null : (s === 'dead' ? 'dead' : adulta ? s : 'ok');
+      for (const k of ['ok', 'unhealthy', 'dying', 'dead']) v[k].visible = k === vis; v.solo.visible = arado; })); return H; },
     mato(on) { MATO.forEach(m => { m.visible = on; }); return H; },
-    canteiro: nome => C.at(...POS[nome][0]) };
+    canteiro: nome => C.at(POS[nome][0][0], POS[nome][0][1]) };
   return H;
 }
 
