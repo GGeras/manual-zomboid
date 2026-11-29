@@ -3,7 +3,7 @@
 Fluxo: r3d.sh NN (cena 3D do jogo recortada) -> este script posiciona herói, título, EP, ícones e marcas,
 checando colisão pixel a pixel (máscara do herói) e caixas reservadas. Gera relatório de colisões.
 """
-import os, re, math, asyncio, json
+import os, re, math, asyncio, json, unicodedata
 import numpy as np
 from PIL import Image, ImageFont, ImageFilter
 from playwright.async_api import async_playwright
@@ -169,6 +169,10 @@ GRUPOS.append(dict(nome="ESTAÇÕES", cor="#E8D93A", fundo=("#141204", "#3a3410"
     dict(ep="28", l1="SUA HORTA", l2="VAI MORRER", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_Seeds_Potato", 140, -6, "S", (0, -210)), ("ic", "Item_Tomato", 170, 10, "tr", None),
               ("ic", "Item_Cabbage", 160, -10, "tl", None), ("ic", "Item_Carrots", 150, 8, "br", None)]),
+    # EP30 Pesca: esquerda (3º publicado, o mais novo)
+    dict(ep="30", l1="O PEIXE NÃO", l2="VAI MORDER", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_FishingRod", 190, -8, "S", (0, -210)), ("ic", "Item_Worm", 150, 10, "tr", None),
+              ("ic", "Item_FishHook", 150, -10, "tl", None), ("ic", "Item_Fish_Bluegill", 170, 8, "br", None)]),
 ]))
 ANCH = {"tl": (150, 680), "tr": (930, 680), "bl": (150, 1440), "br": (640, 1460), "car": (800, 640)}
 
@@ -472,10 +476,11 @@ def row(g, gi, rep):
 async def main():
     out = f"{D}/saida_v5"; os.makedirs(out, exist_ok=True); rep = []
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--allow-file-access-from-files", "--no-sandbox"])
+        br = await p.chromium.launch(executable_path=os.environ.get("PZ_CHROME") or "/usr/bin/google-chrome", args=["--allow-file-access-from-files", "--no-sandbox"])
         pg = await br.new_page(viewport={"width": 3240, "height": 1920})
         for gi, g in enumerate(GRUPOS):
-            if os.environ.get('ONLY') and g['nome'] != os.environ['ONLY']: continue
+            sa = lambda t: unicodedata.normalize('NFKD', t).encode('ascii', 'ignore').decode().upper()   # ONLY=ESTACOES vale para ESTAÇÕES (.bat sem acento)
+            if os.environ.get('ONLY') and sa(g['nome']) != sa(os.environ['ONLY']): continue
             path = f"{D}/tmp_v4_{gi}.html"; open(path, "w").write(f"<html><head><style>{CSS}</style></head><body>{row(g, gi, rep)}</body></html>")
             await pg.goto(f"file://{path}"); await pg.wait_for_timeout(500)
             # checagem final: título não pode estourar a largura

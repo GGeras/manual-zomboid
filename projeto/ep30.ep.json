@@ -3,7 +3,96 @@
  "nome": "Pesca",
  "vo": "audio/n30.mp3",
  "vo_db": 1.5,
- "sfx": [],
+ "sfx": [
+  [
+   "waterSplash",
+   {
+    "c": 0,
+    "k": 0.35
+   },
+   -18
+  ],
+  [
+   "waterSplash",
+   {
+    "c": 4,
+    "k": 0.5
+   },
+   -18
+  ],
+  [
+   "fishingline",
+   {
+    "c": 5,
+    "k": 0.62
+   },
+   -10
+  ],
+  [
+   "waterSplash",
+   {
+    "c": 5,
+    "k": 0.72
+   },
+   -12
+  ],
+  [
+   "fishingline",
+   {
+    "c": 6,
+    "k": 0.2
+   },
+   -10
+  ],
+  [
+   "fishingline",
+   {
+    "c": 6,
+    "k": 0.9
+   },
+   -6
+  ],
+  [
+   "waterSplash",
+   {
+    "c": 7,
+    "k": 0.2
+   },
+   -16
+  ],
+  [
+   "ambientOutsideLightRainWoods",
+   {
+    "c": 7,
+    "k": 0.78
+   },
+   -16
+  ],
+  [
+   "ambientOutsideWindyDay",
+   {
+    "c": 8,
+    "k": 0.05
+   },
+   -16
+  ],
+  [
+   "PZ_MaleZombie_01",
+   {
+    "c": 9,
+    "k": 0.55
+   },
+   -12
+  ],
+  [
+   "getFish",
+   {
+    "c": 10,
+    "k": 0.08
+   },
+   -10
+  ]
+ ],
  "sem_sufixo": true,
  "capa": {
   "t": 8.0,
@@ -39,5 +128,16 @@
   ]
  },
  "roteiro": "[tense] Peixe grande não morde a isca de um iniciante. E não é azar. [calm] Seu nível de Pesca define o maior peixe que pode morder. No zero, até um quilo e quatrocentos. No dez, até quarenta e cinco quilos. [calm] Leve vara, linha, anzol e isca. [serious] A vara improvisada aguenta menos tensão. E uma boa linha de pesca arrebenta menos que barbante. [curious] E anzol de verdade fisga mais que clipe de papel. Na isca, a minhoca atrai mais espécies. [calm] Perto da água, entre em posição de combate e mire nas ondulações. Botão esquerdo lança e recolhe. [tense] Peixe puxou? Botão direito afrouxa. Forçou demais, a linha arrebenta. [excited] Morde mais no amanhecer, das quatro às seis, no anoitecer, das dezoito às vinte horas, e na chuva. [serious] Neblina, vento e frio forte atrapalham. [tense] E faça silêncio. Os peixes reagem ao barulho, e zumbi por perto estraga a pescaria. [excited] Hoje é minhoca e peixe pequeno. O grande vem com o nível. Você pesca no amanhecer ou no anoitecer?",
- "fatos": []
+ "fatos": [
+  "pesca-nivel-peso",
+  "pesca-equipamento",
+  "pesca-vara-improvisada",
+  "pesca-linha",
+  "pesca-anzol",
+  "pesca-minhoca",
+  "pesca-lancar",
+  "pesca-tensao-linha",
+  "pesca-hora-clima",
+  "pesca-barulho"
+ ]
 }
