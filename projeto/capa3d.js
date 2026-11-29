@@ -1,0 +1,196 @@
+// Capas v3: cena 3D isolada (sem chão), fundo preto/branco para recorte por diferença (?c=07&bg=0|1)
+import { THREE, PZ, scene, cam, setCam, frame, draw, pose, S, Z, light, puff, sparks, burst, hitFx, waves, gen, dust, strike, swoosh, flashAt, prop, box, U } from './engine.js';
+import { fire, potAt, pot, FIRE as FIRE_, inHand, rain } from './sets.js';
+const { R, clamp, lerp } = U;
+const q = new URLSearchParams(location.search), SW = +(q.get('sw') || .15), C = q.get('c') || '08', BG = q.get('bg') === '1' ? '#ffffff' : '#000000';
+const LX = -150, LZ = 150;                              // longe de tudo: nada do mundo aparece
+const A = (x, z) => [LX + x, LZ + z];
+// recebe sombra (só a sombra aparece)
+const catcher = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .42 }));
+catcher.rotation.x = -Math.PI / 2; catcher.position.set(LX, .005, LZ); catcher.receiveShadow = true; scene.add(catcher);
+const hand = (h = S) => { h.g.updateMatrixWorld(true); return new THREE.Vector3(0, h.pz ? -h.pz.hand : -.36, .05).applyMatrix4(h.aR.el.matrixWorld); };
+const icon = (n, s) => { const o = prop(PZ.icon3d(n, s)); scene.add(o); return o; };
+const face = (fx, fz, tx, tz) => Math.atan2(tx - fx, tz - fz);
+// planta de tomate (mesmo desenho do ep12)
+const leafGeo = new THREE.IcosahedronGeometry(.2, 0), fruitGeo = new THREE.SphereGeometry(.075, 10, 8);
+function plant(x, z, seed, fruit = 1) { const g = prop(new THREE.Group()), m = new THREE.MeshLambertMaterial({ color: '#4f8a2e', flatShading: true });
+  for (let i = 0; i < 6; i++) { const piv = new THREE.Group(); piv.rotation.y = i / 6 * 6.283 + R(seed + i); const l = new THREE.Mesh(leafGeo, m); l.scale.set(1.3, .35, .7); l.position.set(.17, .12 + (i % 2) * .08, 0); l.castShadow = true; piv.add(l); g.add(piv); }
+  const fm = new THREE.MeshLambertMaterial({ color: '#d8261c' });
+  for (let i = 0; i < 4 * fruit; i++) { const f = new THREE.Mesh(fruitGeo, fm); f.position.set(Math.cos(i * 1.7) * .17, .22 + (i % 2) * .1, Math.sin(i * 1.7) * .17); f.castShadow = true; g.add(f); }
+  g.visible = true; g.position.set(x, .06, z); g.scale.setScalar(1.25); return g; }
+
+// enquadra automaticamente: humanos (pontos do corpo) + objetos (caixa) ocupando ~fill da tela
+function fit(list, fill = .94, dy = 0) { const P = [];
+  for (const o of list) { if (o.g && o.neck) { o.g.updateMatrixWorld(true); const p = o.g.position, hd = o.neck.getWorldPosition(new THREE.Vector3());
+      for (const [a, b] of [[.6, 0], [-.6, 0], [0, .6], [0, -.6]]) { P.push(new THREE.Vector3(p.x + a, 0, p.z + b)); P.push(new THREE.Vector3(hd.x + a, hd.y + .35, hd.z + b)); } }
+    else { const bx = new THREE.Box3().setFromObject(o); if (!bx.isEmpty()) for (let i = 0; i < 8; i++) P.push(new THREE.Vector3(i & 1 ? bx.max.x : bx.min.x, i & 2 ? bx.max.y : bx.min.y, i & 4 ? bx.max.z : bx.min.z)); } }
+  const c = new THREE.Box3().setFromPoints(P).getCenter(new THREE.Vector3());
+  setCam(c.x, c.z, 10, c.y, { still: 1 }); cam.updateMatrixWorld(true);
+  let x0 = 9, x1 = -9, y0 = 9, y1 = -9; P.forEach(p => { const v = p.clone().project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); });
+  const h = 10 * Math.max(y1 - y0, (x1 - x0) * .92) / (2 * fill);
+  const r = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), u = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+  const w0 = 10 * .86 * 1080 / 1920, h0 = 10 * .86, t = c.clone().addScaledVector(r, (x0 + x1) / 2 * w0 / 2).addScaledVector(u, (y0 + y1) / 2 * h0 / 2 - dy * h * .86);
+  setCam(t.x, t.z, h, t.y, { still: 1 }); cam.updateMatrixWorld(true); let a = 9, b = -9; P.forEach(p => { const v = p.clone().project(cam); a = Math.min(a, v.x); b = Math.max(b, v.x); }); console.warn('fit', x0.toFixed(2), x1.toFixed(2), '->', a.toFixed(2), b.toFixed(2)); }
+
+
+// parede com janela e tábuas (EP02)
+const WALL = prop(new THREE.Group());
+{ const c = '#c9b48a'; const add = (w, h, d, col, px, py, pz) => { const b = box(w, h, d, col); b.position.set(px, py, pz); b.castShadow = true; b.receiveShadow = true; WALL.add(b); };
+  add(.75, 2.4, .2, c, -1.05, 1.2, 0); add(.75, 2.4, .2, c, 1.05, 1.2, 0); add(1.35, .9, .2, c, 0, .45, 0); add(1.35, .5, .2, c, 0, 2.15, 0);
+  add(1.35, 1.0, .05, '#1a1d22', 0, 1.4, -.05);
+  [[1.55, .12], [1.5, -.1]].forEach(([y, r], i) => { const p = box(1.7, .2, .07, '#9a6a3a'); p.position.set(0, y - i * .38, .14); p.rotation.z = r; p.castShadow = true; WALL.add(p); }); }
+WALL.rotation.y = Math.PI / 4;
+const PLK2 = new THREE.Group(); WALL.add(PLK2); PLK2.visible = false;
+[[1.78, -.06], [1.02, .08]].forEach(([y, r]) => { const p = box(1.7, .2, .07, '#8a5e34'); p.position.set(0, y, .16); p.rotation.z = r; p.castShadow = true; PLK2.add(p); });
+// cocho com ração e cocho com água + cerca (EP16)
+const TROUGH = prop(new THREE.Group());
+{ [[0, 0, '#c9a35a'], [1.2, .5, '#4a86b8']].forEach(([px, pz, c]) => { const t = box(1, .35, .45, '#5a4028'); t.position.set(px, .18, pz); t.castShadow = true; TROUGH.add(t); const f = box(.9, .04, .36, c); f.position.set(px, .36, pz); TROUGH.add(f); });
+  for (let i = 0; i < 6; i++) { const p = box(.1, .9, .1, '#6a4a2a'); p.position.set(-.8 + i * .55, .45, -.9); p.castShadow = true; TROUGH.add(p); }
+  [.35, .75].forEach(y => { const r = box(2.85, .06, .05, '#7a5a34'); r.position.set(.57, y, -.9); TROUGH.add(r); }); TROUGH.rotation.y = .3; }
+// geladeira simples (EP06)
+const FRIDGE = prop(new THREE.Group());
+{ const b = box(.8, 1.8, .7, '#e8e6de'); b.position.y = .9; b.castShadow = true; FRIDGE.add(b); const l = box(.82, .03, .72, '#b8b6ae'); l.position.y = 1.3; FRIDGE.add(l);
+  [[.5, 1.55], [.5, .95]].forEach(([h, y]) => { const hd = box(.04, h * .5, .05, '#8a8a8a'); hd.position.set(.3, y, .37); FRIDGE.add(hd); }); }
+const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
+const SC = {
+  // 22 Fadiga Muscular — erguendo o machado, exausto (AJUSTAR no PC: machado com as duas mãos, cabeça do machado para a frente)
+  '22': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: Math.PI * .5, ph: 0, amp: 0, lean: .25, guard: 1, swing: .15, look: -.2 }); S.bat.visible = true;
+    fit([S], .8); },
+  // 23 Carga e Peso — curvado sob a mochila, andando devagar
+  '23': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: Math.PI / 2, ph: .25, amp: .35, lean: .42, crouch: .25, look: -.15 }); S.bat.visible = false;
+    fit([S], .8); },
+  // 24 Pânico e Estresse — mira tremendo, zumbis chegando
+  '24': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: Math.PI * .5, ph: 0, amp: 0, aim: 1 }); S.bat.visible = false; S.gun.visible = true; S.gun.rotation.x = Math.PI / 2; S.flash.visible = false;
+    S.aL.a.rotation.set(-.05, 0, .08); S.aL.el.rotation.x = -.35;
+    [[2.1, 0, 1], [3.1, .9, 4]].forEach(([dx, dz, i], k) => pose(Z[i], { x: x + dx, z: z + dz, ry: face(x + dx, z + dz, x, z), ph: k * 1.9, amp: .55 }));
+    fit([S, Z[1], Z[4]], .84); },
+  // 25 Tédio e Tristeza — sentado no chão, cabisbaixo, olhando o nada
+  '25': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: 1.7, ph: 0, amp: 0, sit: 1, slump: 1, look: -.6 }); S.bat.visible = false;
+    const pe = new THREE.Mesh(new THREE.BoxGeometry(.3, .3, .3)); pe.visible = false; pe.position.set(x + Math.sin(1.7) * 1.1, .1, z + Math.cos(1.7) * 1.1); scene.add(pe);
+    fit([S, pe], .8); },
+  // 26 Fome e Peso do Corpo — magro, curvado, braços relaxados (mão na barriga dá bug de mão)
+  '26': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: Math.PI * .6, ph: 0, amp: 0, lean: .3, look: -.25 }); S.bat.visible = false;
+    S.aR.a.rotation.set(-.05, 0, -.08); S.aR.el.rotation.x = -.35; S.aL.a.rotation.set(-.05, 0, .16); S.aL.el.rotation.x = -.25;
+    fit([S], .8); },
+  // 27 Resfriado — espirro na hora errada: curvado, braços pendendo à frente, zumbis virando
+  '27': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: Math.PI / 2, ph: 0, amp: 0, lean: .5, crouch: .3, look: -.3 }); S.bat.visible = false;
+    S.aR.a.rotation.set(-.55, 0, -.1); S.aR.el.rotation.x = -.35; S.aL.a.rotation.set(-.55, 0, .1); S.aL.el.rotation.x = -.35;
+    [[2.4, .4, 1], [3.4, -.8, 4]].forEach(([dx, dz, i], k) => pose(Z[i], { x: x + dx, z: z + dz, ry: face(x + dx, z + dz, x, z), ph: k * 1.9, amp: .55 }));
+    fit([S, Z[1], Z[4]], .84); },
+  // 20 Sono — sentado no chão, caindo de sono (dormir no chão: dorme mais e acorda com dor)
+  '20': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: 2.25, ph: 0, amp: 0, sit: 1, slump: .7, look: -.35 }); S.bat.visible = false;
+    const pe = new THREE.Mesh(new THREE.BoxGeometry(.3, .3, .3)); pe.visible = false; pe.position.set(x + Math.sin(2.25) * 1.1, .1, z + Math.cos(2.25) * 1.1); scene.add(pe);   // marca os pés (pernas esticadas)
+    fit([S, pe], .8); },
+  // 18 Frio e Calor — sem zumbi nenhum: encolhido de frio, molhado na chuva
+  '18': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: Math.PI * .3, ph: 0, amp: 0, slump: .3, look: -.15 }); S.bat.visible = false;
+    { const V = [[-.35, .6, -.15, -1.7], [-.5, .9, -.1, -1.5], [-.25, 1.1, .05, -1.8], [-.6, .5, -.3, -1.9]][+(q.get('v') || 2)];
+      S.aR.a.rotation.set(V[0], -V[1], -V[2]); S.aR.el.rotation.x = V[3]; S.aL.a.rotation.set(V[0], V[1], V[2]); S.aL.el.rotation.x = V[3]; }   // braços cruzados: frio
+    fit([S], .8); },
+  // 17 Barricadas — janela toda tapada, zumbis batendo; personagem de martelo ao lado
+  '17': () => { const [x, z] = A(0, 0); WALL.visible = true; WALL.position.set(x, 0, z - .9); WALL.rotation.y = 0; PLK2.visible = true;
+    pose(Z[2], { x: x - .15, z: z + .05, ry: Math.PI, ph: .3, amp: .25, attack: .55 });
+    pose(Z[7], { x: x + .75, z: z + .35, ry: Math.PI * 1.08, ph: 1.4, amp: .25, attack: .3 });
+    pose(Z[11], { x: x + .25, z: z + 1.25, ry: Math.PI * .95, ph: 2.6, amp: .5 });
+    pose(S, { x: x - 2.0, z: z + .4, ry: Math.PI * .4, ph: 0, amp: 0, look: .6 }); S.bat.visible = false; S.hammer.visible = true;
+    fit([S, WALL, Z[2], Z[7], Z[11]], .84); },
+
+  // 01 Dia 1 — correndo cansado e em pânico, zumbis atrás
+  '01': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: Math.PI * .28, ph: 1.2, amp: .95, slump: .35 }); S.bat.visible = false;
+    [[-1.6, -1.9, 2], [-.4, -2.9, 5], [-2.7, -.9, 8]].forEach(([dx, dz, i], k) => pose(Z[i], { x: x + dx, z: z + dz, ry: face(x + dx, z + dz, x, z), ph: k * 2.1, amp: .55 }));
+    fit([S, Z[2], Z[5], Z[8]], .84); },
+  // 02 Dia 2 — pregando tábua na janela
+  '02': () => { const [x, z] = A(0, 0); PLK2.visible = false; WALL.visible = true; WALL.position.set(x, 0, z - .9); WALL.rotation.y = 0;
+    pose(S, { x: x - .95, z: z - .25, ry: Math.PI * .85, ph: 0, amp: 0 }); S.bat.visible = false; S.hammer.visible = true;
+    S.aR.a.rotation.set(-2.3, 0, -.1); S.aR.el.rotation.x = -.7; S.aL.a.rotation.set(-1.3, 0, .2); S.aL.el.rotation.x = -.4;
+    fit([S, WALL], .84); },
+  // 03 Barulho — alarme de carro chamando a vizinhança
+  '03': () => { const [x, z] = A(0, 0); const car = prop(PZ.vehicle('normal', '#3a5f8a')); car.visible = true; car.position.set(x + .8, 0, z - .8); car.userData.lm.emissiveIntensity = 1;
+    waves(x + .8, z - .8, 30, { period: 9, life: 34, maxR: 6, color: '#ff3d55' });
+    pose(S, { x: x - 1.4, z: z + 1.3, ry: face(x - 1.4, z + 1.3, x + .8, z - .8) + .3, ph: 0, amp: 0, look: .5 }); S.bat.visible = true;
+    [[3.0, 1.4, 3], [1.6, -3.0, 6], [3.8, -1.6, 13]].forEach(([dx, dz, i], k) => pose(Z[i], { x: x + dx, z: z + dz, ry: face(x + dx, z + dz, x + .8, z - .8), ph: k * 1.7, amp: .55 }));
+    fit([S, car, Z[3], Z[6], Z[13]], .84); },
+  // 04 Ferimentos — braço enfaixado, zumbi avançando
+  '04': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: Math.PI / 2, ph: 0, amp: 0, guard: 1, band: true }); S.bat.visible = true; S.band.scale.setScalar(.65);
+    pose(Z[10], { x: x + 1.55, z: z + .1, ry: -Math.PI / 2, ph: .4, amp: .3, attack: .5 });
+    fit([S, Z[10]], .8); },
+  // 05 Furtividade — agachado atrás do zumbi
+  '05': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: Math.PI * .5, ph: 0, amp: 0, crouch: .9 }); S.bat.visible = false;
+    pose(Z[4], { x: x + 1.5, z: z - .35, ry: Math.PI * .55, ph: 1, amp: .35 });
+    pose(Z[12], { x: x + 1.9, z: z - 2.0, ry: Math.PI * .7, ph: 3, amp: .35 });
+    fit([S, Z[4], Z[12]], .84); },
+  // 06 Comida — passando mal perto da geladeira
+  '06': () => { const [x, z] = A(0, 0); FRIDGE.visible = true; FRIDGE.position.set(x + 1.0, 0, z - .7); FRIDGE.rotation.y = -.2;
+    pose(S, { x: x - .2, z: z + .4, ry: Math.PI * .35, ph: 0, amp: 0, slump: .7 }); S.bat.visible = false;
+    fit([S, FRIDGE], .84); },
+  // 13 Traços e Profissões — o personagem montado; zumbi por trás (Surdo)
+  '13': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: Math.PI * .25, ph: 0, amp: 0, guard: .6 }); S.bat.visible = true;
+    pose(Z[14], { x: x - 1.6, z: z - 1.6, ry: face(x - 1.6, z - 1.6, x, z), ph: 1.5, amp: .55 });
+    fit([S, Z[14]], .8); },
+  // 14 Cozinhar — mexendo a panela na fogueira
+  '14': () => { const [x, z] = A(0, 0); fire(x + .75, z - .3, 18); potAt(x + .75, .45, z - .3, .7, 0);
+    pose(S, { x: x - .35, z: z + .45, ry: face(x - .35, z + .45, x + .75, z - .3), ph: 0, amp: 0, hold: .7, lean: .12 }); S.bat.visible = false;
+    for (let n = 0; n < 2; n++) puff(x + .75, .75, z - .3, 12 + n * 10, { n: 2, seed: n + 4, life: 30, size: .16, rise: .9, color: '#ffffff', op: .4 });
+    fit([S, FIRE_, pot], .84); },
+  // 15 Medicina — sentado, enfaixando o braço
+  '15': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: 2.25, ph: 0, amp: 0, sit: 1, band: true }); S.bat.visible = false; S.band.scale.setScalar(.65);
+    pose(Z[1], { x: x + 2.2, z: z - 1.0, ry: 1.2, ph: 0, amp: 0, dead: 60, deadStyle: 0 });
+    fit([S, Z[1]], .8); },
+  // 16 Animais — cocho no cercado, zumbi rondando (animais entram como ícones originais na arte)
+  '16': () => { const [x, z] = A(0, 0); TROUGH.visible = true; TROUGH.position.set(x + .5, 0, z - .4);
+    pose(S, { x: x - .2, z: z + .45, ry: face(x - .2, z + .45, x + .5, z - .4), ph: 0, amp: 0, crouch: .5, lean: .1 }); S.bat.visible = false;
+    pose(Z[5], { x: x + 1.2, z: z - 2.6, ry: face(x + 1.2, z - 2.6, x, z), ph: 2, amp: .55 });
+    fit([S, Z[5], TROUGH], .84); },
+  '07': () => { const [x, z] = A(0, 0); const car = prop(PZ.vehicle('normal', '#7a1f1c')); car.visible = true; car.position.set(x, 0, z); car.rotation.y = 0;
+    pose(S, { x: x - 1.2, z: z + 1.75, ry: Math.PI * .3, ph: 0, amp: 0, look: -.55 }); S.bat.visible = true;
+    pose(Z[3], { x: x + 3.6, z: z + 2.6, ry: face(x + 3.6, z + 2.6, x - 1.2, z + 1.75), ph: 2.1, amp: .55 });
+    fit([S, Z[3], car], .84); },
+  // 08 Combate — golpe no 1º, o 2º chegando, o 3º atrás
+  '08': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: Math.PI / 2, ph: 0, amp: 0, guard: 1, swing: SW });
+    pose(Z[0], { x: x + 1.5, z: z + .1, ry: -Math.PI / 2, ph: .4, amp: .3, attack: .45 });
+    pose(Z[6], { x: x + 2.6, z: z - 1.5, ry: face(x + 2.6, z - 1.5, x, z), ph: 1.3, amp: .55 });
+    pose(Z[9], { x: x + 1.0, z: z - 2.7, ry: face(x + 1.0, z - 2.7, x, z), ph: 3.7, amp: .55 });
+    fit([S, Z[0], Z[6], Z[9]], .84); },
+  // 11 Armas de fogo — um tiro e todo zumbi do raio vem
+  '11': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: Math.PI * .5, ph: 0, amp: 0, aim: 1 }); S.bat.visible = false; S.gun.visible = true; S.gun.rotation.x = Math.PI / 2; S.flash.visible = false;
+    S.aL.a.rotation.set(-.05, 0, .08); S.aL.el.rotation.x = -.35;            // mão livre baixa (mira com uma mão: sem mão flutuando)
+    [[3.0, .7, 1], [3.5, -1.3, 4], [1.9, -2.4, 7], [4.4, 1.9, 11]].forEach(([dx, dz, i], k) => pose(Z[i], { x: x + dx, z: z + dz, ry: face(x + dx, z + dz, x, z), ph: k * 1.9, amp: .55 }));
+    fit([S, Z[1], Z[4], Z[7], Z[11]], .84); },
+  // 09 Água — o jogo não avisa: fervendo água na fogueira
+  '09': () => { const [x, z] = A(0, 0); fire(x + .7, z - .3, 12); potAt(x + .7, .45, z - .3, .8);
+    pose(S, { x: x - .45, z: z + .5, ry: face(x - .45, z + .5, x + .7, z - .3), ph: 0, amp: 0, crouch: .55, lean: .15 }); S.bat.visible = false;
+    for (let n = 0; n < 3; n++) puff(x + .7, .75, z - .3, 10 + n * 9, { n: 2, seed: n + 2, life: 30, size: .18, rise: .9, color: '#ffffff', op: .45 });
+    fit([S, FIRE_, pot], .84); },
+  // 10 Gerador — abaixo de 20% pode explodir
+  '10': () => { const [x, z] = A(0, 0); gen.visible = true; gen.position.set(x + .95, 0, z - .45); gen.rotation.set(0, -.3, 0);
+    pose(S, { x: x - .5, z: z + .45, ry: face(x - .5, z + .45, x + .95, z - .45), ph: 0, amp: 0, look: .1 }); S.bat.visible = false;
+    S.aR.a.rotation.set(-.12, 0, -.12); S.aR.el.rotation.x = -.25;            // braço solto segurando o galão
+    inHand(S, CAN, 1); CAN.rotation.y += Math.PI / 2;
+    fit([S, gen], .84); },
+  // 12 Agricultura — a culpa não é dos zumbis (horta + tomate na mão)
+  '12': () => { const [x, z] = A(0, 0); const PLS = []; for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) PLS.push(plant(x + .7 + c * .95, z - 1.0 + r * .85, r * 3 + c + 1));
+    pose(S, { x: x - .5, z: z + .45, ry: face(x - .5, z + .45, x + 1.2, z - .6), ph: 0, amp: 0, hold: .9, look: .2 }); S.bat.visible = false;
+    const tom = icon('Item_Tomato', .32); tom.visible = true; tom.position.copy(hand()).add(new THREE.Vector3(0, .02, 0));
+    fit([S, ...PLS], .84); },
+};
+
+frame(40); light('day'); dust.visible = false;
+scene.background = new THREE.Color(BG); scene.fog = null;
+SC[C](); draw();
+{ const out = []; [['S', S], ...Z.map((z, i) => ['Z' + i, z])].forEach(([n, h]) => { if (!h.g.visible) return; const v = h.neck.getWorldPosition(new THREE.Vector3()); v.y += .45; v.project(cam); out.push(n + ':' + Math.round((v.x + 1) / 2 * 1080 * (window.__PR || 1)) + ',' + Math.round((1 - v.y) / 2 * 1920 * (window.__PR || 1))); }); console.warn('HEADS ' + out.join(' ')); }
+if (q.get('dbg')) { const sp = S.g.position; scene.traverse(o => { if (!o.isMesh) return; let v = true; for (let p = o; p; p = p.parent) if (!p.visible) v = false; if (!v) return; const w = o.getWorldPosition(new THREE.Vector3()); if (Math.hypot(w.x - sp.x, w.z - sp.z) < 1.2 && w.y > .9) console.warn('M', o.geometry.type, w.x.toFixed(2), w.y.toFixed(2), w.z.toFixed(2), o.material.color && o.material.color.getHexString(), o.parent && o.parent.type); }); }
+window.__done = true;

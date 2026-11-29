@@ -1,0 +1,483 @@
+"""Capas v4 — Manual Zomboid. Arte própria por vídeo, em blocos de 3, com layout automático SEM sobreposição.
+
+Fluxo: r3d.sh NN (cena 3D do jogo recortada) -> este script posiciona herói, título, EP, ícones e marcas,
+checando colisão pixel a pixel (máscara do herói) e caixas reservadas. Gera relatório de colisões.
+"""
+import os, re, math, asyncio, json
+import numpy as np
+from PIL import Image, ImageFont, ImageFilter
+from playwright.async_api import async_playwright
+
+D = os.path.dirname(os.path.abspath(__file__)); F = f"file://{D}"
+BEGE = "#EFE5CF"; W, H = 1080, 1920
+FONT = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
+SAFE = (30, 600, 1050, 1575)          # área livre para herói + elementos (dentro do corte 3:4 do perfil)
+RES = {                                # caixas reservadas (x0, y0, x1, y1)
+    "icone": (40, 55, 200, 215), "titulo": (20, 280, 1060, 585),
+    "ep": (790, 1405, 1050, 1590), "selo": (40, 1585, 360, 1665), "linha": (0, 1628, 1080, 1652), "logo": (370, 1700, 710, 1840)}
+
+# Grupos = ordem de PUBLICAÇÃO (3 em 3). No perfil o mais novo fica à esquerda: o 3º do grupo vai na esquerda, o 1º na direita.
+GRUPOS = [{'nome': 'DIA 1',
+  'cor': '#FFB020',
+  'fundo': ('#140e05', '#3a2a0c'),
+  'eps': [{'ep': '01',
+           'l1': '5 ERROS QUE',
+           'l2': 'MATAM NO DIA 1',
+           'els': [('ic', 'Mood_Panicked', 120, 6, 'S', (0, -190)),
+                   ('ic', 'Mood_Exhausted', 120, -6, 'tr', None),
+                   ('ic', 'Status_Bleeding', 120, 8, 'tl', None),
+                   ('ic', 'Status_HeavyLoad', 120, -4, 'br', None),
+                   ('ic', 'Item_Bandage', 150, -14, 'bl', None)]},
+          {'ep': '02',
+           'l1': 'SOBREVIVEU?',
+           'l2': 'FAÇA ISSO HOJE',
+           'els': [('ic', 'Item_Hammer', 190, -20, 'tr', None),
+                   ('ic', 'Item_Nails', 140, 10, 'bl', None),
+                   ('ic', 'Item_CannedChili', 140, -8, 'br', None),
+                   ('ic', 'Item_CanOpener', 130, 14, 'tl', None)]},
+          {'ep': '03',
+           'l1': 'ESSE SOM',
+           'l2': 'CHAMA A HORDA',
+           'els': [('ic', 'Item_HomeAlarm', 170, 10, 'tr', None), ('ic', 'Item_Handgun', 200, -10, 'bl', None), ('ic', 'Item_Generator', 160, 8, 'br', None)]}]},
+ {'nome': 'SOBREVIVA',
+  'cor': '#4FC3F7',
+  'fundo': ('#050d14', '#0c2638'),
+  'eps': [{'ep': '04',
+           'l1': 'SÓ UMA',
+           'l2': 'TE MATA',
+           'els': [('chip', '100%', 70, -6, 'Z10', (0, -110)),
+                   ('chip', '7%', 60, -4, 'tl', None),
+                   ('chip', '25%', 60, 4, 'tr', None),
+                   ('ic', 'Item_Bandage', 150, -12, 'bl', None),
+                   ('ic', 'Item_AlcoholWipes', 140, 10, 'br', None)]},
+          {'ep': '05', 'l1': 'PASSE SEM', 'l2': 'SER VISTO', 'els': [('olho', '', 190, 0, 'Z4', (0, -150)), ('ic', 'Item_Flashlight', 190, -16, 'bl', None)]},
+          {'ep': '06',
+           'l1': 'COMIDA TAMBÉM',
+           'l2': 'MATA',
+           'els': [('ic', 'Mood_Nauseous', 120, 6, 'S', (0, -190)),
+                   ('ic', 'Item_SteakRotten', 180, 12, 'tr', None),
+                   ('ic', 'Item_AppleRotten', 140, -10, 'bl', None),
+                   ('ic', 'Item_CannedChili', 140, 8, 'br', None)]}]},
+ {'nome': 'PERIGO',
+  'cor': '#FF3D55',
+  'fundo': ('#160709', '#3a0d16'),
+  'eps': [{'ep': '07',
+           'l1': 'ONDE ESTÁ',
+           'l2': 'A CHAVE?',
+           'els': [('ic', 'Item_CarKey', 240, -18, 'tr', None),
+                   ('txt', '?', 200, 12, 'tl', None),
+                   ('ic', 'Item_Petrol', 170, 12, 'bl', None),
+                   ('ic', 'Item_CarBattery', 170, -8, 'br', None)]},
+          {'ep': '08',
+           'l1': 'VOCÊ MORRE',
+           'l2': 'PRO TERCEIRO',
+           'els': [('tag', '1', 76, 0, 'Z0', (0, -70)),
+                   ('tag', '2', 76, 0, 'Z6', (0, -70)),
+                   ('tag', '3', 76, 0, 'Z9', (0, -70)),
+                   ('ic', 'Item_BaseballBat', 200, -35, 'bl', None),
+                   ('ic', 'Mood_Panicked', 110, 8, 'S', (0, -190))]},
+          {'ep': '09',
+           'l1': 'O JOGO',
+           'l2': 'NÃO AVISA',
+           'els': [('ic', 'Item_WaterBottle_Full', 220, 14, 'tr', None), ('ic', 'Status_Thirst', 120, -6, 'S', (0, -190)), ('ic', 'Item_Matches', 140, -14, 'bl', None)]}]},
+ {'nome': 'BASE',
+  'cor': '#8FE04A',
+  'fundo': ('#06120a', '#12301a'),
+  'eps': [{'ep': '10', 'l1': 'ELE PODE', 'l2': 'EXPLODIR', 'els': [('raio', '', 150, 10, 'tr', None), ('ic', 'Item_Generator', 180, 8, 'bl', None)]},
+          {'ep': '11',
+           'l1': 'UM TIRO',
+           'l2': 'CHAMA TODOS',
+           'els': [('mira', '', 210, 0, 'Z1', (0, 60)), ('ic', 'Item_Handgun', 220, -10, 'bl', None), ('ic', 'Item_HandgunAmmoBox', 150, 14, 'tr', None)]},
+          {'ep': '12',
+           'l1': 'A CULPA NÃO',
+           'l2': 'É DOS ZUMBIS',
+           'els': [('ic', 'Item_TZ_SeedpackTomatoes', 190, 12, 'tr', None), ('ic', 'Item_Fertilizer', 160, -6, 'bl', None), ('ic', 'Item_Compost', 150, 10, 'br', None)]}]},
+ {'nome': 'PERSONAGEM',
+  'cor': '#B388FF',
+  'fundo': ('#0c0814', '#241638'),
+  'eps': [{'ep': '13',
+           'l1': 'MONTE SEU',
+           'l2': 'PERSONAGEM',
+           'els': [('chip', '+8', 80, -6, 'S', (150, -120)),
+                   ('ic', 'Item_Axe', 200, 18, 'tr', None),
+                   ('ic', 'Item_Handgun', 180, -10, 'bl', None),
+                   ('ic', 'Item_Cigarette', 190, 12, 'br', None)]},
+          {'ep': '14',
+           'l1': 'NÃO ESTRAGUE',
+           'l2': 'SUA COMIDA',
+           'els': [('ic', 'Item_Steak', 170, 12, 'tr', None), ('ic', 'Item_SteakOverdone', 150, -10, 'bl', None), ('ic', 'Item_CopperPot_Stew', 150, 8, 'br', None)]},
+          {'ep': '15',
+           'l1': 'ARRANHÃO QUASE NUNCA',
+           'l2': 'VIRA ZUMBI',
+           'els': [('ic', 'Status_Bleeding', 120, 6, 'S', (0, -170)),
+                   ('ic', 'Item_Bandage', 160, -12, 'tr', None),
+                   ('ic', 'Item_Tweezers', 150, 14, 'bl', None),
+                   ('ic', 'Item_Splint', 150, -8, 'br', None)]}]},
+ {'nome': 'ROTINA',
+  'cor': '#FF8A3D',
+  'fundo': ('#140a04', '#3a1e0c'),
+  'eps': [{'ep': '16',
+           'l1': 'ANIMAIS MORREM',
+           'l2': 'SE DESCUIDAR',
+           'els': [('ic', 'Item_Chicken_HenBrown', 170, -8, 'tr', None),
+                   ('ic', 'Item_Chicken_RoosterWhite', 170, 8, 'tl', None),
+                   ('ic', 'Item_CowBrown_Calf', 200, -6, 'bl', None),
+                   ('ic', 'Item_Bucket_Milk', 140, 10, 'br', None)]},
+          {'ep': '17',
+           'l1': 'SUA JANELA',
+           'l2': 'CHAMA A HORDA',
+           'els': [('ic', 'Item_Plank', 200, -14, 'tr', None), ('ic', 'Item_Nails', 150, 10, 'bl', None), ('ic', 'Item_SheetRope', 160, 8, 'br', None)]},
+          {'ep': '18',
+           'l1': 'FRIO E CALOR',
+           'l2': 'TE DERRUBAM',
+           'fx': 'chuva',
+           'els': [('ic', 'Status_TemperatureLow', 130, -6, 'S', (0, -200)),
+                   ('ic', 'Status_Wet', 120, 8, 'tl', None),
+                   ('ic', 'Status_TemperatureHot', 120, -8, 'tr', None),
+                   ('ic', 'Item_Sweater_Green', 170, 10, 'bl', None),
+                   ('ic', 'Item_Radio', 160, -10, 'br', None)]}]}]
+GRUPOS.append(dict(nome="HABILIDADES", cor="#2FE3C4", fundo=("#021412", "#0a3a33"), eps=[
+    # EP19 é do Bruno (projeto/capa19.html, posição direita); aqui só o EP20, no centro da fileira
+    dict(ep="20", l1="DORMIR MAL", l2="TE MATA DEVAGAR", fx="chuva", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],  # barra de nível da série
+         els=[("ic", "Mood_Sleepy", 130, -6, "S", (0, -210)), ("ic", "Item_Pillow", 190, 10, "tr", None),
+              ("ic", "Item_PillsSleeping", 160, -10, "tl", None), ("ic", "Item_PillsCaffeine", 150, 8, "br", None)]),
+]))
+GRUPOS.append(dict(nome="CORPO", cor="#FF4FA3", fundo=("#1a0612", "#3d0b28"), eps=[
+    dict(ep="22", l1="SEU BRAÇO", l2="CANSA DE BATER", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Mood_Pained", 130, -6, "S", (0, -210)), ("ic", "Item_Axe", 190, 10, "tr", None),
+              ("ic", "Status_HeavyLoad", 150, -10, "tl", None), ("ic", "Item_PillsPainkiller", 150, 8, "br", None)]),
+    dict(ep="23", l1="PEGAR TUDO", l2="TE MATA", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Status_HeavyLoad", 140, -6, "S", (0, -210)), ("ic", "Item_AliceBag", 190, 10, "tr", None),
+              ("ic", "Status_MovementRestricted", 150, -10, "tl", None), ("ic", "Item_BigHiking_Green", 160, 8, "br", None)]),
+    dict(ep="24", l1="SUA MÃO TREME", l2="E VOCÊ ERRA", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Mood_Panicked", 140, -6, "S", (0, -210)), ("ic", "Mood_Stressed", 130, 8, "tl", None),
+              ("ic", "Item_PillsBetablocker", 160, 10, "tr", None), ("ic", "Item_Book8", 150, -8, "br", None)]),
+]))
+GRUPOS.append(dict(nome="MOODLES", cor="#7A86FF", fundo=("#080a1f", "#1b2160"), eps=[
+    dict(ep="25", l1="ATÉ O TÉDIO", l2="É PERIGOSO", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Mood_Bored", 130, -6, "S", (0, -210)), ("ic", "Mood_Sad", 130, 8, "tl", None),
+              ("ic", "Item_Book", 180, 10, "tr", None), ("ic", "Item_PillsAntidepressant", 150, -8, "br", None)]),
+    dict(ep="26", l1="VOCÊ COME E", l2="AINDA EMAGRECE", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Status_Hunger", 140, -6, "S", (0, -210)), ("ic", "Item_Butter", 160, 10, "tr", None),
+              ("ic", "Item_BerryBlue", 160, -10, "tl", None), ("ic", "Item_Lard", 150, 8, "br", None)]),
+    dict(ep="27", l1="UM ESPIRRO", l2="CHAMA A HORDA", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Mood_Ill", 140, -6, "S", (0, -210)), ("ic", "Item_Tissue", 160, 10, "tr", None),
+              ("ic", "Item_CommonMallow", 160, -10, "tl", None), ("ic", "Status_Wet", 130, 8, "br", None)]),
+]))
+ANCH = {"tl": (150, 680), "tr": (930, 680), "bl": (150, 1440), "br": (640, 1460), "car": (800, 640)}
+
+def fit_font(text, maxw, start, track):
+    s = start
+    while s > 60:
+        f = ImageFont.truetype(FONT, s); w = f.getlength(text) + track * s * (len(text) - 1)
+        if w <= maxw: return s
+        s -= 2
+    return s
+
+def rot_box(w, h, deg):
+    a = math.radians(deg); return abs(w * math.cos(a)) + abs(h * math.sin(a)), abs(w * math.sin(a)) + abs(h * math.cos(a))
+
+def layout(e, shrink=1.0):
+    os.makedirs(f"{D}/hero", exist_ok=True)
+    """devolve posições do herói e de cada elemento + relatório de colisões."""
+    raw = Image.open(f"{D}/r3d/{e['ep']}.png"); bb = raw.getbbox(); hero = raw.crop(bb)
+    # esmaece bordas cortadas pelo quadro (sombra que encosta na borda do render)
+    a = np.asarray(hero.getchannel("A")).astype(float)
+    RW, RH = raw.size
+    for side, touch in (("l", bb[0] <= 2), ("r", bb[2] >= RW - 2), ("b", bb[3] >= RH - 2)):
+        if not touch: continue
+        n = 180; ramp = np.linspace(0, 1, n)
+        if side == "l": a[:, :n] *= ramp[None, :]
+        if side == "r": a[:, -n:] *= ramp[::-1][None, :]
+        if side == "b": a[-n:, :] *= ramp[::-1][:, None]
+    hero.putalpha(Image.fromarray(a.astype("uint8"))); hero.save(f"{D}/hero/{e['ep']}.png")
+    heads = dict(re.findall(r"(\w+):(\d+,\d+)", open(f"{D}/meta/{e['ep']}.txt").read()))
+    heads = {k: tuple(map(int, v.split(","))) for k, v in heads.items()}
+    # escala máxima do herói dentro da área livre, sem tocar EP/selo
+    x0, y0, x1, y1 = SAFE; hw0, hh0 = hero.size
+    solid = np.asarray(hero.getchannel("A")) > 128
+    best = None
+    for sc in np.linspace(min((x1 - x0) / hw0, (y1 - y0) / hh0) * shrink, .1, 60):
+        w, h = int(hw0 * sc), int(hh0 * sc); sm = np.asarray(Image.fromarray(solid).resize((w, h)))
+        cands = sorted([(lx, ty) for lx in range(x0, x1 - w + 1, 15) for ty in range(y0, y1 - h + 1, 15)] or [((W - w) // 2, y0)],
+                       key=lambda p: abs(p[0] + w / 2 - W / 2) + .6 * abs(p[1] + h / 2 - (y0 + y1) / 2))
+        for left, top in cands:
+            if left < 0 or top + h > H: continue
+            m = np.zeros((H, W), bool); m[top:top + h, left:left + w] = sm
+            if not any(m[b[1]:b[3], b[0]:b[2]].any() for b in RES.values()): best = (sc, left, top, w, h, m); break
+        if best: break
+    sc, left, top, w, h, m = best
+    occ = np.asarray(Image.fromarray(m).filter(ImageFilter.MaxFilter(41))).copy()   # herói + margem de 20 px
+    resocc = np.zeros((H, W), bool)
+    for b in list(RES.values()) + e.get("res", []): occ[b[1]:b[3], b[0]:b[2]] = True; resocc[b[1]:b[3], b[0]:b[2]] = True
+    headocc = np.zeros((H, W), bool); yy, xx = np.mgrid[0:H, 0:W]
+    for k in heads:
+        hx, hy = left + (heads[k][0] - bb[0]) * sc, top + (heads[k][1] - bb[1] + 60) * sc
+        headocc |= (xx - hx) ** 2 + (yy - hy) ** 2 < (110 * sc) ** 2
+    P = lambda k: (left + (heads[k][0] - bb[0]) * sc, top + (heads[k][1] - bb[1]) * sc)
+    if e['ep'] == "07": heads["car"] = None
+    out, rel = [], []
+    for kind, name, size, deg, anc, off in e["els"]:
+        placed = None
+        for k in (1, .85, .7, .58):
+            sz = size * k
+            if kind == "ic":
+                im = Image.open(f"{D}/ic/{name}.png"); ew, eh = sz, sz * im.height / im.width
+                if not name.startswith(("Mood_", "Status_")): ew, eh = ew + 56, eh + 56   # moldura de slot do inventário
+            elif kind == "tag": ew = eh = sz
+            elif kind == "mira": ew = eh = sz + 80
+            elif kind == "raio": ew, eh = sz, sz * 1.6
+            elif kind == "chip": ew, eh = len(name) * sz * .62 + 50, sz + 34
+            elif kind == "olho": ew, eh = sz, sz * .62
+            else: ew, eh = sz * .6, sz
+            bw, bh = rot_box(ew, eh, deg)
+            if anc in heads and heads[anc]: cx, cy = P(anc); cx += off[0]; cy += off[1]
+            else: cx, cy = ANCH[anc]
+            free_ok = kind in ("mira", "tag")   # mira e números ficam sobre os personagens, mas nunca sobre um rosto
+            for r in range(0, 520, 12):
+                for t in range(0, 360, 15 if r else 360):
+                    px, py = cx + r * math.cos(math.radians(t)), cy + r * math.sin(math.radians(t))
+                    bx0, by0, bx1, by1 = int(px - bw / 2), int(py - bh / 2), int(px + bw / 2), int(py + bh / 2)
+                    if bx0 < 15 or bx1 > W - 15 or by0 < SAFE[1] - 10 or by1 > SAFE[3] + 5: continue
+                    if (resocc if free_ok else occ)[by0:by1, bx0:bx1].any(): continue
+                    if free_ok and kind == "tag" and headocc[by0:by1, bx0:bx1].any(): continue
+                    placed = (px, py, bx0, by0, bx1, by1); break
+                if placed: break
+            if placed: break
+        if not placed: rel.append(f"EP{e['ep']}: sem espaço para {name or kind} — removido"); continue
+        px, py, bx0, by0, bx1, by1 = placed
+        occ[max(0, by0 - 14):by1 + 14, max(0, bx0 - 14):bx1 + 14] = True; resocc[max(0, by0 - 14):by1 + 14, max(0, bx0 - 14):bx1 + 14] = True
+        out.append(dict(kind=kind, name=name, x=px - ew / 2, y=py - eh / 2, w=ew, h=eh, deg=deg, dist=round(math.hypot(px - cx, py - cy))))
+    return dict(hero=(left, top, w, h), els=out, rel=rel)
+
+CSS = """
+@font-face{font-family:I;src:url(file:///usr/share/fonts/opentype/inter/Inter-Black.otf)}
+@font-face{font-family:M;src:url(file:///usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:3240px;height:1920px;position:relative;overflow:hidden;font-family:I}
+.ab{position:absolute}.c{position:absolute;top:0;width:1080px;height:1920px;overflow:hidden}
+.mono{font-family:M;letter-spacing:3px}
+.ic{image-rendering:pixelated;filter:drop-shadow(0 12px 0 rgba(0,0,0,.45))}
+.slot{border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(0,0,0,.35));border:3px solid color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 14px 0 rgba(0,0,0,.35),inset 0 0 0 3px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.slot .ic{width:calc(100% - 56px);height:calc(100% - 56px);object-fit:contain}
+.chuva{inset:0;opacity:.35;background:repeating-linear-gradient(105deg,transparent 0 34px,rgba(220,234,245,.55) 34px 36px,transparent 36px 90px);-webkit-mask:linear-gradient(transparent 12%,#000 35%,#000 80%,transparent)}
+.grain{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>")}
+.q{color:var(--c);line-height:1;text-align:center;text-shadow:0 12px 0 #000}
+.tag{border-radius:50%;background:var(--c);color:#111;text-align:center;box-shadow:0 0 0 6px #111,0 10px 0 6px rgba(0,0,0,.4)}
+.mira{border:8px solid var(--c);border-radius:50%}
+.mira:before,.mira:after{content:"";position:absolute;background:var(--c)}
+.mira:before{left:50%;top:-40px;width:8px;height:calc(100% + 80px);margin-left:-4px}.mira:after{top:50%;left:-40px;height:8px;width:calc(100% + 80px);margin-top:-4px}
+.chip{background:var(--c);color:#111;text-align:center;border-radius:18px;box-shadow:0 0 0 6px #111,0 12px 0 6px rgba(0,0,0,.4)}
+.olho{border:10px solid var(--c);border-radius:50%/50%;background:#111c;filter:drop-shadow(0 12px 0 rgba(0,0,0,.45))}
+.olho i{position:absolute;left:50%;top:50%;width:38%;height:62%;margin:-31% 0 0 -19%;border-radius:50%;background:var(--c)}
+.olho b{position:absolute;left:-12%;top:46%;width:124%;height:10px;background:#EFE5CF;transform:rotate(-24deg);box-shadow:0 0 0 6px #111}
+.raio{background:#FFB020;clip-path:polygon(55% 0,0 58%,42% 58%,30% 100%,100% 38%,58% 38%,78% 0);filter:drop-shadow(0 12px 0 rgba(0,0,0,.45))}
+"""
+
+
+def motivo(nome, cor):
+    """Fundo contínuo da fileira (3240x1920): motivo geométrico minimalista próprio de cada grupo, atravessando as 3 capas.
+    Desenhado com brilho suave (cópia desfocada por baixo) e esmaecido sob o título."""
+    W3, P, TOP = 3240, [], []
+    def L(x1, y1, x2, y2, w=4, o=.3, extra=""):
+        P.append(f'<line x1="{x1:.0f}" y1="{y1:.0f}" x2="{x2:.0f}" y2="{y2:.0f}" stroke="{cor}" stroke-width="{w}" opacity="{o}" stroke-linecap="round" {extra}/>')
+    poly = lambda pts, w, o, extra="": P.append(f'<polyline points="{" ".join(f"{a:.0f},{b:.0f}" for a, b in pts)}" fill="none" stroke="{cor}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round" opacity="{o}" {extra}/>')
+    if nome == "DIA 1":            # amanhecer: sol nascendo no horizonte, raios e faixas
+        hz = 1330
+        P.append(f'<defs><clipPath id="ac"><rect x="0" y="0" width="{W3}" height="{hz}"/></clipPath>'
+                 f'<radialGradient id="sol" cx="1620" cy="{hz}" r="560" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="{cor}" stop-opacity=".28"/><stop offset="1" stop-color="{cor}" stop-opacity="0"/></radialGradient></defs>')
+        P.append(f'<circle cx="1620" cy="{hz}" r="560" fill="url(#sol)" clip-path="url(#ac)"/>')
+        for r, o, w in [(560, .6, 8), (720, .32, 4), (900, .18, 3), (1100, .1, 3)]:
+            P.append(f'<circle cx="1620" cy="{hz}" r="{r}" fill="none" stroke="{cor}" stroke-width="{w}" opacity="{o}" clip-path="url(#ac)"/>')
+        for k in range(18):
+            a = math.pi * (k + .5) / 18; ln = 120 if k % 2 else 70
+            L(1620 - math.cos(a) * 1180, hz - math.sin(a) * 1180, 1620 - math.cos(a) * (1180 + ln), hz - math.sin(a) * (1180 + ln), 6, .4)
+        for k, gap in enumerate([0, 22, 52, 94, 148, 214, 292]):
+            L(-20, hz + gap, W3 + 20, hz + gap, max(1.5, 7 - k), .55 - k * .07)
+    elif nome == "SOBREVIVA":      # batimento: linha de ECG contínua, um pulso por capa
+        y = 1270; pts = [(-20, y)]; picos = []
+        for cx in (300, 1380, 2460):
+            pts += [(cx - 140, y), (cx - 95, y - 38), (cx - 55, y + 52), (cx - 12, y - 330), (cx + 38, y + 160), (cx + 82, y), (cx + 200, y), (cx + 245, y - 60), (cx + 300, y)]
+            picos.append((cx - 12, y - 330))
+        pts.append((W3 + 20, y)); poly(pts, 7, .7)
+        for px, py in picos: P.append(f'<circle cx="{px}" cy="{py}" r="12" fill="{cor}" opacity=".9"/><circle cx="{px}" cy="{py}" r="28" fill="none" stroke="{cor}" stroke-width="3" opacity=".45"/>')
+        for i in range(27):
+            x, yy = 120 + (i % 9) * 370, 700 + (i // 9) * 300 + (i % 2) * 80
+            L(x - 13, yy, x + 13, yy, 4, .16); L(x, yy - 13, x, yy + 13, 4, .16)
+    elif nome == "PERIGO":         # fita de alerta diagonal (com trecho listrado) + triângulos de aviso
+        x0, y0, x1, y1 = -100, 1720, W3 + 100, 540
+        for k in range(7):
+            o = k * 30; L(x0, y0 - o, x1, y1 - o, 5 if k in (0, 6) else 2, .45 if k in (0, 6) else .16)
+        ang = math.atan2(y1 - y0, x1 - x0); ux, uy = math.cos(ang), math.sin(ang)
+        for c in (700, 1950, 3200):                           # trechos de fita listrada, um por capa
+            for j in range(9):
+                d = c + j * 46; bx, by = x0 + ux * d, y0 + uy * d
+                P.append(f'<polygon points="{bx:.0f},{by:.0f} {bx + ux * 22:.0f},{by + uy * 22:.0f} {bx + ux * 22 + 30:.0f},{by + uy * 22 - 180:.0f} {bx + 30:.0f},{by - 180:.0f}" fill="{cor}" opacity=".18"/>')
+        for cx, cy, r, rot, o in [(2830, 760, 150, 8, .6), (1950, 1440, 105, -12, .5), (430, 1190, 130, 18, .55)]:
+            pts = " ".join(f"{cx + r * math.cos(math.radians(rot - 90 + 120 * j)):.0f},{cy + r * math.sin(math.radians(rot - 90 + 120 * j)):.0f}" for j in range(3))
+            P.append(f'<polygon points="{pts}" fill="none" stroke="{cor}" stroke-width="7" stroke-linejoin="round" opacity="{o}"/>')
+            P.append(f'<g transform="rotate({rot} {cx} {cy})"><rect x="{cx - 6}" y="{cy - r * .35:.0f}" width="12" height="{r * .45:.0f}" rx="6" fill="{cor}" opacity="{o}"/><circle cx="{cx}" cy="{cy + r * .25:.0f}" r="7" fill="{cor}" opacity="{o}"/></g>')
+    elif nome == "BASE":           # planta isométrica + um lote por capa, crescendo para a esquerda (3º)
+        t = math.tan(math.radians(26.565))
+        for k in range(-30, 60):
+            x = k * 150; L(x, 620, x + 1100 / t, 1720, 2, .12); L(x, 1720, x + 1100 / t, 620, 2, .12)
+        for cx, s_ in ((540, 450), (1620, 340), (2700, 240)):
+            cy = 1250
+            for f, o, w in [(1, .75, 7), (1.25, .25, 3)]:
+                q = s_ * f; P.append(f'<polygon points="{cx},{cy - q / 2:.0f} {cx + q:.0f},{cy} {cx},{cy + q / 2:.0f} {cx - q:.0f},{cy}" fill="{cor}" fill-opacity="{.09 if f == 1 else 0}" stroke="{cor}" stroke-width="{w}" stroke-linejoin="round" opacity="{o}"/>')
+            for dx, dy in ((0, -s_ / 2), (s_, 0), (0, s_ / 2), (-s_, 0)):
+                P.append(f'<circle cx="{cx + dx:.0f}" cy="{cy + dy:.0f}" r="9" fill="{cor}" opacity=".85"/>')
+    elif nome == "PERSONAGEM":     # evolução: losangos de nível ligados por uma linha + trilha de habilidade
+        cs = [(2700, 300), (1620, 420), (540, 560)]
+        poly([(c, 1150) for c, _ in cs][::-1], 3, .35, 'stroke-dasharray="2 18"')
+        for cx, sz in cs:
+            for k, o, w in [(0, .6, 7), (70, .25, 3), (140, .12, 3)]:
+                q = sz + k; P.append(f'<rect x="{cx - q / 2:.0f}" y="{1150 - q / 2:.0f}" width="{q:.0f}" height="{q:.0f}" fill="{cor}" fill-opacity="{.07 if k == 0 else 0}" stroke="{cor}" stroke-width="{w}" opacity="{o}" transform="rotate(45 {cx} 1150)"/>')
+            P.append(f'<circle cx="{cx}" cy="{1150 - sz * .707:.0f}" r="10" fill="{cor}" opacity=".9"/>')
+        for slot, cheios in [(0, 14), (1, 9), (2, 4)]:          # trilha fora da máscara (fica no topo)
+            for j in range(17):
+                x = slot * 1080 + 236 + j * 46
+                TOP.append(f'<rect x="{x}" y="232" width="30" height="30" fill="{cor if j < cheios else "none"}" stroke="{cor}" stroke-width="3" opacity="{.8 if j < cheios else .35}"/>')
+    elif nome == "ROTINA":         # ciclo do dia: onda contínua, sol nos picos, lua minguante nos vales
+        f = lambda x: 1150 - 230 * math.sin((x - 270) / 2160 * 2 * math.pi * 1.5)
+        poly([(x, f(x)) for x in range(-40, W3 + 41, 16)], 6, .6)
+        P.append(f'<line x1="0" y1="1150" x2="{W3}" y2="1150" stroke="{cor}" stroke-width="3" stroke-dasharray="3 22" opacity=".4"/>')
+        per = 2160 / 1.5
+        for k in range(-1, 6):
+            xp = 270 + per / 4 + k * per / 2
+            if not 40 < xp < W3 - 40: continue
+            yp = f(xp)
+            if yp < 1150:
+                P.append(f'<circle cx="{xp:.0f}" cy="{yp:.0f}" r="34" fill="{cor}" opacity=".85"/>')
+                for j in range(8):
+                    a = j * math.pi / 4; L(xp + math.cos(a) * 52, yp + math.sin(a) * 52, xp + math.cos(a) * 72, yp + math.sin(a) * 72, 5, .6)
+            else:
+                P.append(f'<path d="M {xp - 10:.0f} {yp - 34:.0f} A 34 34 0 1 0 {xp - 10:.0f} {yp + 34:.0f} A 26 34 0 1 1 {xp - 10:.0f} {yp - 34:.0f} Z" fill="{cor}" opacity=".8"/>')
+        for x in range(60, W3, 120): L(x, 1388, x, 1408 if x % 360 else 1422, 3, .35)
+    elif nome == "CORPO":          # fibras de esforço: barras verticais que perdem altura da direita (EP22) para a esquerda
+        n = 54
+        for i in range(n):
+            x = 30 + i * (W3 - 60) / (n - 1); t = i / (n - 1)
+            h = 70 + 520 * (t ** 1.15) + 40 * math.sin(i * 1.7)
+            o = .25 + .5 * t
+            L(x, 1330 - h, x, 1330, 9, o)
+            L(x, 1345, x, 1345 + h * .22, 9, o * .35)
+        P.append(f'<line x1="0" y1="1337" x2="{W3}" y2="1337" stroke="{cor}" stroke-width="3" opacity=".5"/>')
+        for cx in (2700, 1620, 540):
+            P.append(f'<circle cx="{cx}" cy="1337" r="16" fill="{cor}" opacity=".9"/><circle cx="{cx}" cy="1337" r="38" fill="none" stroke="{cor}" stroke-width="3" opacity=".4"/>')
+    elif nome == "MOODLES":        # anéis ocos que crescem da esquerda para a direita: humor em queda ao longo da fileira
+        n = 13
+        for i in range(n):
+            t = i / (n - 1); cx = 120 + i * (W3 - 240) / (n - 1)
+            cy = 1180 + 140 * (1 - t); r = 40 + 105 * t
+            P.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{cor}" stroke-width="{4 + 6 * t}" opacity="{.25 + .5 * t}"/>')
+            if i < n - 1:
+                t2 = (i + 1) / (n - 1); cx2 = 120 + (i + 1) * (W3 - 240) / (n - 1); cy2 = 1180 + 140 * (1 - t2)
+                P.append(f'<line x1="{cx}" y1="{cy}" x2="{cx2}" y2="{cy2}" stroke="{cor}" stroke-width="3" opacity=".35"/>')
+        P.append(f'<line x1="0" y1="1337" x2="{W3}" y2="1337" stroke="{cor}" stroke-width="3" opacity=".4"/>')
+    if nome == "HABILIDADES":
+        html = ""
+        for slot, acesos in [(2, 3), (1, 6), (0, 10)]:      # direita = 1º (EP19: 3 acesos), centro = 2º, esquerda = 3º
+            cel = "".join(f'<i style="flex:1;height:82px;border-radius:8px;border:3px solid {"#9ff7e6" if j < acesos else "rgba(159,247,230,.35)"};'
+                          f'background:{"linear-gradient(#5ff0d6,#1bb89c)" if j < acesos else "rgba(2,20,18,.55)"};{"box-shadow:0 0 30px rgba(47,227,196,.6)" if j < acesos else ""}"></i>' for j in range(10))
+            html += (f'<div class="ab" style="left:{slot * 1080 + 70}px;top:1430px;width:940px;display:flex;gap:14px;transform:perspective(900px) rotateX(58deg)">{cel}</div>')
+            for tx in (150, 330, 750, 930): html += f'<div class="ab" style="left:{slot * 1080 + tx}px;top:1386px;width:3px;height:26px;background:{cor};opacity:.55"></div>'
+        return html
+    corpo = "".join(P)
+    return (f'<svg class="ab" style="left:0;top:0" width="{W3}" height="1920" viewBox="0 0 {W3} 1920">'
+            f'<defs><linearGradient id="fd" x1="0" y1="0" x2="0" y2="1920" gradientUnits="userSpaceOnUse"><stop offset=".27" stop-color="#fff" stop-opacity="0"/><stop offset=".36" stop-color="#fff" stop-opacity="1"/><stop offset=".9" stop-color="#fff" stop-opacity="1"/><stop offset=".97" stop-color="#fff" stop-opacity=".2"/></linearGradient>'
+            f'<mask id="mk"><rect width="{W3}" height="1920" fill="url(#fd)"/></mask><filter id="gl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter></defs>'
+            f'<g mask="url(#mk)"><g filter="url(#gl)" opacity=".7">{corpo}</g>{corpo}</g>{"".join(TOP)}</svg>')
+
+def pixels(seed, cor, occs):
+    import random
+    r = random.Random(seed); s = ""
+    for _ in range(60):
+        x, y, z = r.randint(0, 3239), r.randint(230, 1700), r.choice([10, 14, 18, 24])
+        lx, i = x % 1080, x // 1080
+        if i not in occs: continue
+        if occs[i][max(0, y - 6):y + z + 6, max(0, lx - 6):min(1080, lx + z + 6)].any(): continue
+        s += f'<div class="ab" style="left:{x}px;top:{y}px;width:{z}px;height:{z}px;background:{cor if r.random()<.6 else BEGE};opacity:{r.uniform(.25,.75):.2f}"></div>'
+    return s
+
+def row(g, gi, rep):
+    cor, (f0, f1) = g["cor"], g["fundo"]
+    h = f'<div class="ab" style="inset:0;background:linear-gradient(180deg,{f0},{f1} 55%,{f0})"></div>'
+    h += motivo(g["nome"], cor)
+    body, occs = "", {}
+    for i, e in enumerate(g["eps"]):
+        for shr in (1, .92, .85, .78, .72):
+            L = layout(e, shr)
+            if not L["rel"]: break
+        rep += L["rel"]; slot = e.get("slot", len(g["eps"]) - 1 - i); x0 = slot * 1080
+        left, top, w, hh = L["hero"]
+        occ = np.zeros((H, W), bool); occ[top - 30:top + hh + 30, left:left + w] = True
+        for b in RES.values(): occ[b[1]:b[3], b[0]:b[2]] = True
+        els = ""
+        for el in L["els"]:
+            st = f"left:{el['x']:.0f}px;top:{el['y']:.0f}px;width:{el['w']:.0f}px;height:{el['h']:.0f}px;transform:rotate({el['deg']}deg)"
+            occ[int(el['y']) - 10:int(el['y'] + el['h']) + 10, int(el['x']) - 10:int(el['x'] + el['w']) + 10] = True
+            if el["kind"] == "ic":
+                if el["name"].startswith(("Mood_", "Status_")): els += f'<img class="ab ic" src="{F}/ic/{el["name"]}.png" style="{st}">'
+                else: els += f'<div class="ab slot" style="{st}"><img class="ic" src="{F}/ic/{el["name"]}.png"></div>'
+            elif el["kind"] == "tag": els += f'<div class="ab tag" style="{st};font-size:{el["w"]*.66:.0f}px;line-height:{el["h"]:.0f}px">{el["name"]}</div>'
+            elif el["kind"] == "mira": els += f'<div class="ab mira" style="{st};width:{el["w"]-80:.0f}px;height:{el["h"]-80:.0f}px;left:{el["x"]+40:.0f}px;top:{el["y"]+40:.0f}px"></div>'
+            elif el["kind"] == "chip": els += f'<div class="ab chip" style="{st};font-size:{el["h"]-34:.0f}px;line-height:{el["h"]:.0f}px">{el["name"]}</div>'
+            elif el["kind"] == "olho": els += f'<div class="ab olho" style="{st}"><i></i><b></b></div>'
+            elif el["kind"] == "raio": els += f'<div class="ab raio" style="{st}"></div>'
+            else: els += f'<div class="ab q" style="{st};font-size:{el["h"]:.0f}px">{el["name"]}</div>'
+            rep.append(f"EP{e['ep']}: {el['name'] or el['kind']} ok (desvio {el['dist']} px da posição ideal)")
+        occs[slot] = occ
+        s1 = fit_font(e["l1"], 960, 104, -.04); s2 = fit_font(e["l2"], 1000, 156, -.04)
+        body += f'''<div class="c" style="left:{x0}px;--c:{cor}">
+  <div class="ab" style="left:90px;top:{top+hh/2-450:.0f}px;width:900px;height:900px;border-radius:50%;background:radial-gradient({cor}55,{cor}00 68%)"></div>
+  {'<div class="ab chuva"></div>' if e.get('fx') == 'chuva' else ''}
+  <img class="ab" src="{F}/hero/{e['ep']}.png" style="left:{left}px;top:{top}px;width:{w}px;height:{hh}px;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 22px {cor}55) drop-shadow(0 18px 24px rgba(0,0,0,.5))">
+  {els}
+  <img class="ab" src="{F}/assets/icone.png" style="left:56px;top:70px;width:130px">
+  <div class="ab tt" style="left:0;right:0;top:300px;text-align:center;color:{BEGE};font-size:{s1}px;letter-spacing:-.04em;line-height:1;text-shadow:0 8px 0 #000">{e['l1']}</div>
+  <div class="ab tt" style="left:0;right:0;top:{300+s1+4}px;text-align:center;color:{cor};font-size:{s2}px;letter-spacing:-.04em;line-height:1;text-shadow:0 10px 0 #000">{e['l2']}</div>
+  <div class="ab" style="right:60px;top:1415px;text-align:right;line-height:.9">
+     <div class="mono" style="color:{BEGE};font-size:34px;opacity:.85">EP</div>
+     <div style="position:relative;font-size:150px;letter-spacing:-6px"><span style="position:absolute;right:-8px;top:8px;color:{cor};opacity:.55">{e['ep']}</span><span style="position:relative;color:#111;-webkit-text-stroke:5px {BEGE}">{e['ep']}</span></div></div>
+  <img class="ab" src="{F}/assets/horiz.png" style="left:390px;top:1720px;width:300px">
+</div>'''
+    h += '<div class="ab" style="inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(0,0,0,.55))"></div>'
+    h += pixels(gi * 7 + 3, cor, occs) + body + '<div class="grain"></div>'
+    h += f'<div class="ab" style="left:0;top:1638px;width:3240px;height:4px;background:{cor};opacity:.7"></div>'
+    for i, e in enumerate(g["eps"]):
+        slot = e.get("slot", len(g["eps"]) - 1 - i); o = e.get("ordem", i); marca = "".join("■" if k == o else "□" for k in range(3))
+        h += f'<div class="ab mono" style="left:{slot*1080+60}px;top:1600px;background:{f0};color:{cor};font-size:30px;padding:8px 16px;border:3px solid {cor}">{g["nome"]} {marca}</div>'
+    return h
+
+async def main():
+    out = f"{D}/saida_v5"; os.makedirs(out, exist_ok=True); rep = []
+    async with async_playwright() as p:
+        br = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--allow-file-access-from-files", "--no-sandbox"])
+        pg = await br.new_page(viewport={"width": 3240, "height": 1920})
+        for gi, g in enumerate(GRUPOS):
+            if os.environ.get('ONLY') and g['nome'] != os.environ['ONLY']: continue
+            path = f"{D}/tmp_v4_{gi}.html"; open(path, "w").write(f"<html><head><style>{CSS}</style></head><body>{row(g, gi, rep)}</body></html>")
+            await pg.goto(f"file://{path}"); await pg.wait_for_timeout(500)
+            # checagem final: título não pode estourar a largura
+            over = await pg.evaluate("[...document.querySelectorAll('.tt')].filter(d=>d.scrollWidth>d.clientWidth+2).length")
+            if over: rep.append(f"grupo {g['nome']}: {over} texto(s) estourando")
+            await pg.screenshot(path=f"{D}/tmp_row.png")
+            r = Image.open(f"{D}/tmp_row.png").convert("RGB")
+            for i, e in enumerate(g["eps"]):
+                slot = e.get("slot", len(g["eps"]) - 1 - i)
+                r.crop((slot*1080, 0, (slot+1)*1080, 1920)).save(f"{out}/capa-ep{e['ep']}.jpg", quality=93)
+        await br.close()
+    rows = [[e["ep"] for e in g["eps"]][::-1] for g in GRUPOS][::-1]
+    tw, th, gap = 300, 400, 6
+    P = Image.new("RGB", (3*tw+2*gap, len(rows)*(th+gap)-gap), "#000")
+    for ri, rw in enumerate(rows):
+        for ci, ep in enumerate(rw): P.paste(Image.open(f"{out}/capa-ep{ep}.jpg").crop((0, 240, 1080, 1680)).resize((tw, th)), (ci*(tw+gap), ri*(th+gap)))
+    P.save(f"{out}/00-previa-perfil.jpg", quality=90)
+    eps = sorted(e["ep"] for g in GRUPOS for e in g["eps"])
+    T = Image.new("RGB", (9*270+8*6, 2*480+6), "#000")
+    for k, ep in enumerate(eps): T.paste(Image.open(f"{out}/capa-ep{ep}.jpg").resize((270, 480)), ((k % 9)*276, (k//9)*486))
+    T.save(f"{out}/00-todas-as-capas.jpg", quality=90)
+    open(f"{out}/relatorio.txt", "w").write("\n".join(rep) + "\n"); print("\n".join(rep))
+
+asyncio.run(main())
