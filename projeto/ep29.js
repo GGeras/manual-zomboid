@@ -25,16 +25,14 @@ const SHORN = mk('A_sheared', W(6, -4.4), 2.2);
 const ROOST = mk('A_rooster', W(7.7, 5.1), 2.6, { off: 40 });
 COW.pen = COW2.pen = 'A'; SHEEP.pen = SHEEP2.pen = 'B'; ROOST.pen = 'C';
 // galinhas no cercado C (cochos em (4,3) e (4,5), feno em (7,6): as galinhas ficam no espaço livre)
-const HENS = [[6.1, 3.7, .2, 'eat'], [5.9, 5.4, -.3, 'eat'], [7.2, 4.6, 2.4, 'walk'], [7.7, 3.4, 1.9, 'idle'], [6.4, 6.4, -1.2, 'idle']].map(([i, j, r, act], n) => { const h = mk('A_hen', W(i, j), r, { off: n * 37, act }); h.pen = 'C'; return h; });
+const HENS = [[6.1, 3.7, .2, 'eat'], [5.9, 5.4, -.3, 'eat'], [7.2, 4.6, 2.4, 'walk'], [5.4, 4.2, 1.9, 'idle'], [6.4, 6.4, -1.2, 'idle']].map(([i, j, r, act], n) => { const h = mk('A_hen', W(i, j), r, { off: n * 37, act }); h.pen = 'C'; return h; });
 const ALL = [COW, COW2, SHEEP, SHEEP2, ...HENS];
-// sujeira no chão do galinheiro: ladrilhos de terra escura por cima da grama do cercado C (somem na limpeza)
-const n0 = C.G.children.length; C.chao(PISO.terra, 3, 3, 8, 6, { y: .05, tint: '#4a3a2c', seed: 3 }); const SUJO = C.G.children.slice(n0);
-// contorno da área de animais (cercado C): 4 faixas finas que se desenham em sequência
-const x0 = C.x(2.3), x1 = C.x(8.7), z0 = C.z(2.3), z1 = C.z(7.7);
-const LADOS = [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]];
-const CONT = LADOS.map(() => prop(new THREE.Mesh(new THREE.BoxGeometry(1, .02, .16), new THREE.MeshBasicMaterial({ color: '#ffd34a', transparent: true, opacity: .9, depthWrite: false }))));
-function contorno(k) { LADOS.forEach(([ax, az, bx, bz], i) => { const kk = clamp(k * 4 - i), L = Math.hypot(bx - ax, bz - az), m = CONT[i]; m.visible = kk > .001;
-  m.scale.set(Math.max(.001, L * kk), 1, 1); m.position.set(ax + (bx - ax) * kk / 2, .09, az + (bz - az) * kk / 2); m.rotation.y = -Math.atan2(bz - az, bx - ax); }); }
+// sujeira DENTRO do galinheiro (esterco na porta e no piso de tábua do abrigo), não no chão do cercado: somem na limpeza
+const SUJO = [[6.42, 3.5], [6.6, 3.62], [6.5, 3.78], [6.72, 3.5]].map(([i, j], k) => { const m = prop(PZ.icon3d('Item_Dung_Chicken', .2)); const p = W(i, j); m.position.set(p.x, .1, p.z); m.rotation.y = k * 1.3; return m; });
+// ÁREA DE ANIMAIS = zona AZUL translúcida sobre os ladrilhos do cercado C (como no jogo), se preenche ladrilho a ladrilho
+const ZON = []; for (let j = 2; j <= 7; j++) for (let i = 2; i <= 8; i++) { const m = prop(new THREE.Mesh(new THREE.PlaneGeometry(.94, .94).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1f5fff', transparent: true, opacity: .0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })));
+  const p = W(i, j); m.position.set(p.x, .06, p.z); m.renderOrder = 3; ZON.push(m); }
+function contorno(k) { ZON.forEach((m, n) => { const kk = clamp(k * (ZON.length + 6) - n * 1, 0, 6) / 6; m.visible = kk > .001; m.material.opacity = .5 * kk; }); }
 // cerca que balança quando o bicho bate (igual ao EP16)
 const FENCE = []; C.G.children.forEach(m => { if (/^fencing_01_1[67]$/.test(m.userData.tile || '') && m.position.z < 0) FENCE.push(m); });
 function pingpong(t, L, v, pause) { const run = L / v, per = 2 * (run + pause); let u = ((t % per) + per) % per, leg = 0; if (u >= run + pause) { leg = 1; u -= run + pause; }
