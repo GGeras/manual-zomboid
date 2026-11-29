@@ -155,7 +155,10 @@ def st_check():
     print('\n'.join((r.stdout + r.stderr).strip().splitlines()[-9:]))
 
 def st_capa():
-    run(sys.executable, 'pipeline/cover.py', ep, OUT)
+    # padrão antigo (3 quadros do vídeo) desligado: a capa oficial é a v5 (canal/padrao-capas.md), feita pelo gerador de capas.
+    # Para o padrão antigo, só se o manifesto pedir: "capa_antiga": true.
+    if MAN.get('capa_antiga'): run(sys.executable, 'pipeline/cover.py', ep, OUT)
+    else: print('capa: v5 (canal/padrao-capas.md) — o build não gera mais as 3 opções com quadros do vídeo')
 
 def st_post():
     run(sys.executable, 'pipeline/post.py', ep, OUT)
