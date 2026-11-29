@@ -113,6 +113,14 @@
     "09"
    ]
   },
+  "ani-agua-botao-direito": {
+   "texto": "Água no cocho: botão direito no cocho e escolher a opção de adicionar água; cocho leva comida OU água, nunca os dois",
+   "build": "B42.22.2",
+   "fonte": "pindrop.gg/project-zomboid/animals (\"right click the trough, and select 'Add Water'\"; \"Troughs can only contain food or water, not both\"); nome PT-BR da opção NÃO confirmado: não citar",
+   "eps": [
+    "29"
+   ]
+  },
   "ani-barulho-atrai": {
    "texto": "Barulho dos animais atrai zumbis (padrão Apocalipse)",
    "build": "B42.22",
@@ -163,12 +171,36 @@
     "16"
    ]
   },
+  "ani-galinheiro-20": {
+   "texto": "O galinheiro (hutch) abriga 20 animais (\"Hutch: 20 animals, 4 nest boxes\")",
+   "build": "B42.22.2",
+   "fonte": "pindrop.gg/project-zomboid/animals (alojamento de galinha e peru)",
+   "eps": [
+    "29"
+   ]
+  },
+  "ani-ovelha-cria": {
+   "texto": "Ovelha só cruza de setembro a fevereiro",
+   "build": "B42.22.2",
+   "fonte": "pindrop.gg/project-zomboid/animals/sheep (\"Mating season is September to February\")",
+   "eps": [
+    "29"
+   ]
+  },
   "ani-ovo": {
    "texto": "Galinha bota ovo sem galo; só ovo fecundado choca; um galo atende várias galinhas",
    "build": "B42.22.2",
    "fonte": "pindrop.gg animals (B42.22.2) + slashskill B42",
    "eps": [
     "16",
+    "29"
+   ]
+  },
+  "ani-ovo-dia": {
+   "texto": "Galinha bota 1 ovo por dia (\"Egg, 1 a day\")",
+   "build": "B42.22.2",
+   "fonte": "pindrop.gg/project-zomboid/animals (tabela de ovos, Leghorn e Rhode Island Red)",
+   "eps": [
     "29"
    ]
   },

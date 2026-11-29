@@ -1,7 +1,7 @@
 ---
 tema: animais
 status: validado
-atualizado: 2026-11-19
+atualizado: 2026-11-29
 ---
 # Animais — fatos validados (B42)
 
@@ -18,3 +18,7 @@ Só entra aqui fato com **build B42.20+ ou arquivo do jogo** e **fonte**. Mudou 
 | ani-ovo | Galinha bota ovo sem galo; só ovo fecundado choca; um galo atende várias galinhas | B42.22.2 | pindrop.gg animals (B42.22.2) + slashskill B42 | 16, 29 |
 | ani-produto | Leite (vaca/ovelha) só alguns dias depois de emprenhar; sem ordenhar seca; lã: Tosquiar com Tesoura de Tosquia | B42.22.2 | pindrop.gg animals + animals/sheep (B42.22.2) + PTBR ContextMenu_Milk/ContextMenu_Shear, ItemName SheepShears | 16, 29 |
 | ani-zona | Vaca, ovelha e galinha aparecem em zonas rurais: fazendas, celeiros, longe da cidade | B42.22.2 | pindrop.gg/project-zomboid/animals (B42.22.2) + pinehosting B42 husbandry | 16 |
+| ani-ovo-dia | Galinha bota 1 ovo por dia ("Egg, 1 a day") | B42.22.2 | pindrop.gg/project-zomboid/animals (tabela de ovos, Leghorn e Rhode Island Red) | 29 |
+| ani-galinheiro-20 | O galinheiro (hutch) abriga 20 animais ("Hutch: 20 animals, 4 nest boxes") | B42.22.2 | pindrop.gg/project-zomboid/animals (alojamento de galinha e peru) | 29 |
+| ani-agua-botao-direito | Água no cocho: botão direito no cocho e escolher a opção de adicionar água; cocho leva comida OU água, nunca os dois | B42.22.2 | pindrop.gg/project-zomboid/animals ("right click the trough, and select 'Add Water'"; "Troughs can only contain food or water, not both"); nome PT-BR da opção NÃO confirmado: não citar | 29 |
+| ani-ovelha-cria | Ovelha só cruza de setembro a fevereiro | B42.22.2 | pindrop.gg/project-zomboid/animals/sheep ("Mating season is September to February") | 29 |
