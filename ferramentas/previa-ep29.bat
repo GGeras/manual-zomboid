@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-rem Manual Zomboid - PREVIA do EP29 (Animais - producao). Branch jose/ep29. Saida: projeto\out\Video 29 - Animais Produção\previa.mp4
+rem Manual Zomboid - PREVIA do EP29 (Animais - producao). Saida: projeto\out\Video 29 - Animais Produção\previa.mp4
 cd /d "%~dp0.."
 set "SKILL=%~dp0motionmaxxing"
 set PZ_GPU=1
@@ -15,10 +15,10 @@ set "PZ_CHROME=%CHROME_PATH%"
 set PY=python
 where py >nul 2>nul && set PY=py -3
 
-echo [1/2] Branch jose/ep29 atualizada...
+echo [1/2] Branch main atualizada...
 git fetch origin
-git switch jose/ep29 || goto :erro
-git pull --ff-only origin jose/ep29 || goto :erro
+git switch main || goto :erro
+git pull --ff-only || goto :erro
 git lfs pull --include="projeto/audio/n29.mp3"
 
 echo [2/2] Previa do EP29 (fatos + audio + inspecao + previa)...
