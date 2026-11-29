@@ -4,8 +4,8 @@ tema: Animais Produção
 responsavel: jose
 status: rascunho
 build: B42.22
-fatos: [ani-cocho, ani-ovo, ani-produto, ani-estresse]
-video: (sem rascunho ainda)
+fatos: [ani-cocho, ani-ovo, ani-produto, ani-estresse, ani-ovo-dia, ani-galinheiro-20, ani-agua-botao-direito, ani-ovelha-cria]
+video: (prévia: ferramentas/previa-ep29.bat; pendências de fato em rascunho/ep29-animais-pendentes.md)
 ---
 
 # EP 29 — Animais Produção · ROTEIRO v1 (aprovado pelo Jose 27/11; fatos a validar)
