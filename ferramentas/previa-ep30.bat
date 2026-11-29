@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 rem Manual Zomboid - PREVIA do EP30 (Pesca) + CAPA v5 (grupo ESTACOES). Rota: C:\Users\Geras\manual-zomboid\ferramentas\previa-ep30.bat
-rem Saida: projeto\out\Video 30 - Pesca\previa.mp4  e  projeto\capas\saida_v5\capa-ep30.jpg
+rem Saida: projeto\out\Video 30 - Pesca\previa.mp4
 cd /d "%~dp0.."
 echo [0/2] git pull na main...
 git switch main || goto :erro
@@ -20,30 +20,17 @@ set "PZ_CHROME=%CHROME_PATH%"
 set PY=python
 where py >nul 2>nul && set PY=py -3
 
-echo [1/2] Previa do EP30 (fatos + audio + inspecao + previa)...
+echo [1/1] Previa do EP30 (fatos + audio + inspecao + previa)...
 cd projeto
 %PY% -m pip install -q scipy numpy pillow playwright >nul 2>nul
 %PY% pipeline/build.py 30 rascunho || goto :erro
 
-echo [2/2] Capa v5 do EP30 (so o grupo ESTACOES)...
-%PY% capas/r3d.py 28 || goto :erro_capa
-%PY% capas/r3d.py 30 || goto :erro_capa
-%PY% capas/prep_icones.py Item_Seeds_Potato Item_Tomato Item_Cabbage Item_Carrots Item_FishingRod Item_Worm Item_FishHook Item_Fish_Bluegill || goto :erro_capa
-set ONLY=ESTACOES
-%PY% capas/gerar_capas.py || goto :erro_capa
-set ONLY=
 echo.
 echo PRONTO:
 echo   projeto\out\Video 30 - Pesca\previa.mp4
-echo   projeto\capas\saida_v5\capa-ep30.jpg  (relatorio.txt ao lado)
 start "" "%~dp0..\projeto\out\Video 30 - Pesca"
 pause
 exit /b 0
-:erro_capa
-echo.
-echo AVISO: a previa saiu, mas a capa falhou. Copie a mensagem acima para o Claude.
-pause
-exit /b 1
 :erro
 echo.
 echo ERRO - copie a mensagem acima para o Claude.
