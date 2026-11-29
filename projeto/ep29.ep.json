@@ -3,7 +3,188 @@
  "nome": "Animais Produção",
  "vo": "audio/n29.mp3",
  "vo_db": 1.5,
- "sfx": [],
+ "sfx": [
+  [
+   "ambientOutsideDayBirds",
+   {
+    "f": 0,
+    "dt": 0.2
+   },
+   -24,
+   {
+    "trim": [
+     0,
+     10
+    ],
+    "fin": 0.8,
+    "fout": 0.8
+   }
+  ],
+  [
+   "waterSplash",
+   {
+    "f": 1,
+    "dt": 2.0
+   },
+   -14,
+   {}
+  ],
+  [
+   "PZ_PutInBag",
+   {
+    "f": 3,
+    "dt": 2.6
+   },
+   -14,
+   {}
+  ],
+  [
+   "waterSplash",
+   {
+    "f": 3,
+    "dt": 5.6
+   },
+   -14,
+   {}
+  ],
+  [
+   "ext_world_rain_puddle_moderate",
+   {
+    "f": 4,
+    "dt": 0.0
+   },
+   -18,
+   {
+    "trim": [
+     0,
+     5
+    ],
+    "fout": 0.6
+   }
+  ],
+  [
+   "PZ_GetWater",
+   {
+    "f": 4,
+    "dt": 1.0
+   },
+   -14,
+   {}
+  ],
+  [
+   "ambientOutsideDayBirds",
+   {
+    "f": 5,
+    "dt": 0.2
+   },
+   -24,
+   {
+    "trim": [
+     10,
+     17
+    ],
+    "fin": 0.8,
+    "fout": 0.8
+   }
+  ],
+  [
+   "player_farming_milk_animal_start_01",
+   {
+    "f": 7,
+    "dt": 2.0
+   },
+   -12,
+   {}
+  ],
+  [
+   "animal_cow_vocal_idle_04",
+   {
+    "f": 7,
+    "dt": 4.0
+   },
+   -16,
+   {}
+  ],
+  [
+   "zombierand3",
+   {
+    "f": 10,
+    "dt": 0.8
+   },
+   -14,
+   {}
+  ],
+  [
+   "BH_MalePlayer_ShoutingHey_01",
+   {
+    "f": 10,
+    "dt": 3.4
+   },
+   -6,
+   {}
+  ],
+  [
+   "animal_cow_vocal_stressed_01",
+   {
+    "f": 10,
+    "dt": 3.6
+   },
+   -12,
+   {}
+  ],
+  [
+   "animal_vocal_sheep_stressed_01",
+   {
+    "f": 10,
+    "dt": 3.8
+   },
+   -13,
+   {}
+  ],
+  [
+   "animal_chicken_vocal_stressed_01",
+   {
+    "f": 10,
+    "dt": 4.0
+   },
+   -14,
+   {}
+  ],
+  [
+   "object_fence_wood_thump_high_damage_01",
+   {
+    "f": 10,
+    "dt": 3.9
+   },
+   -11,
+   {}
+  ],
+  [
+   "object_fence_wood_thump_high_damage_04",
+   {
+    "f": 10,
+    "dt": 4.5
+   },
+   -11,
+   {}
+  ],
+  [
+   "ambientOutsideDayBirds",
+   {
+    "f": 11,
+    "dt": 0.1
+   },
+   -24,
+   {
+    "trim": [
+     17,
+     22
+    ],
+    "fin": 0.6,
+    "fout": 1.0
+   }
+  ]
+ ],
  "sem_sufixo": true,
  "capa": {
   "t": 8.0,
@@ -43,6 +224,10 @@
   "ani-cocho",
   "ani-ovo",
   "ani-produto",
-  "ani-estresse"
+  "ani-estresse",
+  "ani-ovo-dia",
+  "ani-galinheiro-20",
+  "ani-agua-botao-direito",
+  "ani-ovelha-cria"
  ]
 }

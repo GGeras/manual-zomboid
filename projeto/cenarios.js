@@ -90,7 +90,7 @@ export function cercado(C, i0, i1, j0, j1, o = {}) { const N = o.n || 'fencing_0
   for (let i = i0; i <= i1; i++) { if (!gate.includes('n' + i)) C.parede('N', N, i, j0); if (!gate.includes('s' + i)) C.parede('N', N, i, j1 + 1); }
   for (let j = j0; j <= j1; j++) { if (!gate.includes('w' + j)) C.parede('W', Wn, i0, j); if (!gate.includes('e' + j)) C.parede('W', Wn, i1 + 1, j); }
 }
-export function fazenda(x0, z0) {
+export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 2 cochos separados (ração e água), feno e espaço para o balde; sem o.producao = igual ao EP16
   const C = cena(x0, z0);
   C.chao(PISO.grama, -16, -14, 16, 14, { seed: 5 }); C.chao(PISO.terra, -1, -12, 0, 12, { y: .02, seed: 2 });   // trilha de terra no meio
   // celeiro vermelho ao fundo (paredes do jogo: location_barn_01) e telhado
@@ -103,6 +103,7 @@ export function fazenda(x0, z0) {
   C.obj('location_farm_accesories_01_4', -6, -7); C.obj('location_farm_accesories_01_5', 6, -7); C.obj('location_farm_accesories_01_12', -10, -2, { w: .4, d: .4 });
   C.obj('location_farm_accesories_01_14', 7, 3); C.obj('farm_01_14', 3, 6, { w: .8, d: .8 });
   C.obj('location_farm_accesories_01_36', 12, 3, { w: .6, d: .6 });   // espantalho
+  if (o.producao) { C.obj('location_farm_accesories_01_4', 4, 3, { w: .8, d: .8 }); C.obj('location_farm_accesories_01_5', 4, 5, { w: .8, d: .8 }); C.obj('farm_01_8', 7, 6, { w: .8, d: .8 }); }   // EP29: cocho de ração + cocho de água + feno no cercado das galinhas
   [[-14, -4], [13, -6], [-14, 6], [14, 9], [-7, 10]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k));
   [[-5, 4], [-9, 6], [11, 0], [-13, 2]].forEach(([i, j], k) => C.obj('f_bushes_1_' + [100, 103, 105, 101][k], i, j, { w: .6, d: .6 }));
   return { C, at: C.at, A: C.at(-7, -4.5), B: C.at(6, -4.5), G: C.at(5, 4.5) };
