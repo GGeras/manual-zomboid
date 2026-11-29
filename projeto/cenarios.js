@@ -283,6 +283,22 @@ export function neve(x, z, f, k = 1) { SNOW.visible = k > .02; SNOW.material.opa
   for (let i = 0; i < NF; i++) { const fall = (f * (.035 + R(i + 77) * .03) + R(i + 9) * 8) % 8, y = 8 - fall, sw = Math.sin(f * .05 + i) * .25;
     snowPos.set([x + (R(i) - .5) * 22 + sw - fall * .15, y, z + (R(i + 500) - .5) * 22 + sw - fall * .15], i * 3); }
   snowGeo.attributes.position.needsUpdate = true; }
+// NEVE v2 (EP28, 29/11): flocos redondos e macios em duas camadas (fundo: miúdos e lentos; frente: maiores e rápidos), com vento de lado e balanço; não mexe na neve() dos vídeos antigos.
+let SOFT = null;
+function soft() { if (SOFT) return SOFT; const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  SOFT = new THREE.CanvasTexture(cv); SOFT.colorSpace = THREE.SRGBColorSpace; return SOFT; }
+const CAMS = [{ n: 520, size: 9, op: .7, vel: .022, seed: 300 }, { n: 150, size: 20, op: .95, vel: .05, seed: 900 }].map(c => {
+  const geo = new THREE.BufferGeometry(), pos = new Float32Array(c.n * 3); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = prop(new THREE.Points(geo, new THREE.PointsMaterial({ map: soft(), color: '#ffffff', size: c.size, sizeAttenuation: false, transparent: true, opacity: c.op, depthWrite: false }))); pts.frustumCulled = false;
+  return Object.assign(c, { geo, pos, pts }); });
+export function nevada(x, z, f, k = 1) { CAMS.forEach(c => { c.pts.visible = k > .02; c.pts.material.opacity = c.op * k;
+    for (let i = 0; i < c.n; i++) { const fall = (f * (c.vel + R(i + c.seed) * c.vel * .8) + R(i + c.seed + 9) * 8) % 8, y = 8 - fall, sw = Math.sin(f * .035 + i * 1.7) * .3, vento = fall * .22;
+      c.pos.set([x + (R(i + c.seed + 1) - .5) * 22 + sw - vento, y, z + (R(i + c.seed + 500) - .5) * 22 + sw - vento], i * 3); }
+    c.geo.attributes.position.needsUpdate = true; }); }
+// montinhos de neve macios no chão (manchas brancas de borda suave, deitadas), espalhados entre as plantas e nos caminhos
+export function manchasNeve(C, lista, o = {}) { const G = new THREE.Group(); lista.forEach(([i, j, w, d, op], n) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: soft(), color: '#f4f8ff', transparent: true, opacity: op ?? .6, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.rotation.z = (n * 1.3) % 3.14; m.scale.set(w, d, 1); m.position.set(i, o.y ?? .03, j); m.renderOrder = -1; G.add(m); }); C.G.add(G); return G; }
 // poças de chuva no chão (como no jogo: manchas escuras e brilhantes) com pingos fazendo anéis
 const POCAS = prop(new THREE.Group()), poMat = new THREE.MeshBasicMaterial({ color: '#2f3d4a', transparent: true, opacity: .62, depthWrite: false }), rings = [];
 export function pocas(C, lista) { lista.forEach(([i, j, w, d], n) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 28), poMat); m.rotation.x = -Math.PI / 2; m.scale.set(w, d, 1); m.position.set(C.x(i), .04, C.z(j)); POCAS.add(m);
@@ -320,7 +336,8 @@ export function clima(kind, k = 1) {
   if (kind !== 'calor') calorOff();
   const css = { gelo: 'background:radial-gradient(ellipse at center, rgba(220,235,255,0) 52%, rgba(214,232,255,.55) 78%, rgba(240,248,255,.92) 100%);box-shadow:inset 0 0 120px 30px rgba(230,242,255,.65)',
     sol: 'background:radial-gradient(circle at 88% 6%, rgba(255,250,215,.95) 0, rgba(255,214,120,.55) 14%, rgba(255,190,80,.18) 38%, rgba(255,170,60,0) 60%);mix-blend-mode:screen',
-    chuva: 'background:linear-gradient(180deg, rgba(40,55,75,.35), rgba(20,30,45,.25))' };
+    chuva: 'background:linear-gradient(180deg, rgba(40,55,75,.35), rgba(20,30,45,.25))',
+    neve: 'background:radial-gradient(ellipse at center, rgba(225,236,252,.05) 55%, rgba(214,230,250,.30) 100%)' };   // inverno suave: só um véu frio e uma borda clara (o gelo antigo estourava em branco)
   Object.keys(css).forEach(n => { layer(n, css[n]).style.opacity = n === kind ? k : 0; }); }
 
 // ---------- SOBRADO visto de fora (EP17): dois andares, janelas no térreo e no andar de cima, telhado, jardim ----------
@@ -469,19 +486,24 @@ export function horta(x0, z0, o = {}) {
   const C = cena(x0, z0), inv = !!o.inverno, tn = inv ? '#e6ecf4' : null;
   C.chao(inv ? PISO.neve : PISO.grama, -22, -22, 22, 22, { seed: 25 });
   casaFora(C, -10, 5, -15, -9, { parede: 'tora', janelas: [-6, 3, 'w-12'], tetoTint: inv ? '#f4f7fb' : '#c8a47c', cortina: 'fixtures_windows_curtains_01_10' });
-  C.chao(['blends_natural_01_96', 'blends_natural_01_101', 'blends_natural_01_102', 'blends_natural_01_103'], -4, -4, 4, 3, { y: .018, seed: 4, tint: inv ? '#c9c4bd' : null });   // chão de terra dentro da cerca
+  // PISO da horta (v4, 29/11): só os 4 canteiros são terra; tudo em volta (borda, corredor central, corredor da frente) é laje de pedra clara (neve no inverno)
+  // — assim o que é chão de plantação fica separado do caminho. Canteiros 3 x 2: tomate (-3..-1, -3..-2), batata (1..3, -3..-2), repolho (-3..-1, 0..1), cenoura (1..3, 0..1).
+  const TERRA = ['blends_natural_01_96', 'blends_natural_01_101', 'blends_natural_01_102', 'blends_natural_01_103'], CAM = inv ? PISO.neve : [PISO.calcada[0]];
+  for (const [i0, j0, i1, j1] of [[-3, -3, -1, -2], [1, -3, 3, -2], [-3, 0, -1, 1], [1, 0, 3, 1]]) C.chao(TERRA, i0, j0, i1, j1, { y: .018, seed: 4, tint: inv ? '#c9c4bd' : null });
+  for (const [i0, j0, i1, j1] of [[-4, -4, 4, -4], [-4, -1, 4, -1], [-4, 2, 4, 3], [-4, -3, -4, -2], [0, -3, 0, -2], [4, -3, 4, -2], [-4, 0, -4, 1], [0, 0, 0, 1], [4, 0, 4, 1]])
+    C.chao(CAM, i0, j0, i1, j1, { y: .019, seed: 9, tint: inv ? null : '#e6dcc4' });
   // cerca de estacas branca (portão aberto na frente, i = 0)
   for (let i = -4; i <= 4; i++) { C.parede('N', 'fencing_01_5', i, -4, { tint: tn }); if (i !== 0) C.parede('N', 'fencing_01_5', i, 4, { tint: tn }); }
   for (let j = -4; j <= 3; j++) { C.parede('W', 'fencing_01_4', -4, j, { tint: tn }); C.parede('W', 'fencing_01_4', 5, j, { tint: tn }); }
   // cada peça da cerca só tem o mourão na ponta norte (fencing_01_4 e _5): as pontas sul e leste ficavam abertas (canto SE e lado esquerdo do portão).
   // fencing_01_7 = o mourão sozinho, no vértice norte do ladrilho: (5, 4) = canto SE; (0, 4) = lado esquerdo do portão.
   C.parede('N', 'fencing_01_7', 5, 4, { tint: tn }); C.parede('N', 'fencing_01_7', 0, 4, { tint: tn });
-  // canteiros: cada planta tem 2 quadrados PRINCIPAIS (os de sempre: é neles que as falas mexem) + quadrados extras em estágios diferentes (0 = sulco vazio ... 5 = adulta; 7 = podre).
-  // Fileiras: tomate/batata em j = -3 e -2 (fundo), corredor em j = -1, repolho/cenoura em j = 0 e 1 (frente). Corredor da frente em j = 2 (onde ele fica agachado).
-  const POS = { tomate: [[-3, -2, 5], [-2, -2, 5], [-3, -3, 3], [-2, -3, 1], [-4, -2, 2]],
-                batata: [[0, -2, 5], [1, -2, 5], [0, -3, 2], [1, -3, 4], [2, -2, 3], [2, -3, 6]],
-                repolho: [[-3, 1, 5], [-2, 1, 5], [-3, 0, 3], [-2, 0, 2], [-4, 1, 4]],
-                cenoura: [[0, 1, 5], [1, 1, 5], [0, 0, 4], [1, 0, 1], [2, 1, 2], [2, 0, 3]] };
+  // estágios: 0 = sulco vazio ... 5 = adulta; 7 = podre.
+  // 6 quadrados por cultura, os 2 primeiros são os PRINCIPAIS (os que as falas mexem). Fileira da frente (junto ao corredor) madura, degradê para o fundo e para o centro.
+  const POS = { tomate: [[-3, -2, 5], [-2, -2, 5], [-1, -2, 4], [-3, -3, 4], [-2, -3, 3], [-1, -3, 2]],
+                batata: [[3, -2, 5], [2, -2, 5], [1, -2, 4], [3, -3, 4], [2, -3, 3], [1, -3, 2]],
+                repolho: [[-3, 1, 5], [-2, 1, 5], [-1, 1, 4], [-3, 0, 4], [-2, 0, 3], [-1, 0, 2]],
+                cenoura: [[3, 1, 5], [2, 1, 5], [1, 1, 4], [3, 0, 4], [2, 0, 3], [1, 0, 2]] };
   const est = o.estagio || {}, P = {}, PRINC = {};
   // o desenho do canteiro (128x256) tem o sulco de terra no chão na parte de baixo: em pé, o sulco afundava no piso e saía cortado pela metade.
   // Puxar a placa para a frente (fz) não muda nada na tela (câmera ortográfica), só tira o sulco de dentro do chão.
@@ -495,11 +517,11 @@ export function horta(x0, z0, o = {}) {
     v.solo = C.placa('vegetation_farming_01_1', i, j, { fz: FZ - .05 }); v.solo.visible = false;   // terra arada (antes de plantar)
     return v; }); }
   // mato nos canteiros (opcional, ligado/desligado por cena)
-  const MATO = [[-3, -2], [0, 1], [1, -2], [-2, 1]].map(([i, j], k) => { const m = C.placa('e_newgrass_1_' + (40 + k), i + .25, j + .2, { fz: .3 }); m.visible = !!o.mato; return m; });
+  const MATO = [[-2, -2], [2, -2], [-2, 1], [2, 1]].map(([i, j], k) => { const m = C.placa('e_newgrass_1_' + (40 + k), i + .25, j + .2, { fz: .3 }); m.visible = !!o.mato; return m; });
   // galpão de ferramentas, barril de chuva, compostor, espantalho
   C.placa('location_farm_accesories_01_114', -7, -5, { fz: .5, tint: tn });   // galpão de ferramentas, fora da cerca, encostado no quintal
   C.obj('carpentry_02_122', -3, 3, { w: .55, d: .55, tint: tn }); C.obj('carpentry_02_117', 3, 3, { w: .9, d: .9, tint: tn });
-  C.placa('location_farm_accesories_01_36', 3, -3, { fz: .3 });
+  C.placa('location_farm_accesories_01_36', 0, -3, { fz: .3 });   // espantalho no corredor central, ao fundo
   // capim alto fora da cerca + árvores
   const CAP = [24, 25, 26, 27, 28, 29, 48, 49, 50, 51];
   for (let k = 0; k < 90; k++) { const a = k * 2.399, r = 6 + (k % 7) * 1.1, i = Math.round(Math.cos(a) * r), j = Math.round(Math.sin(a) * r * .8 + 2);
@@ -507,6 +529,8 @@ export function horta(x0, z0, o = {}) {
   // mais grama: tufos curtos em volta da casa, do galinheiro e junto da cerca
   if (!inv) for (let i = -12; i <= 8; i++) for (const j of [-8, -4, 5, 6]) { if (Math.abs(i) <= 5 && j >= -4 && j <= 5) continue; if ((i * 7 + j * 3) % 3) C.placa('e_newgrass_1_' + CAP[Math.abs(i * 5 + j) % CAP.length], i + .3, j + .2, { fz: .35 }); }
   [[-12, -4], [11, -6], [-11, 7], [12, 8]].forEach(([i, j], k) => arvore(C, i, j, inv ? 'inverno' : 'verao', k));
+  if (inv) { const MS = []; for (let k = 0; k < 46; k++) { const i = -4.2 + R(k + 11) * 8.4, j = -4.2 + R(k + 61) * 7.4; MS.push([i, j, .55 + R(k + 5) * .7, .38 + R(k + 8) * .45, .42 + R(k + 3) * .3]); }
+    manchasNeve(C, MS); }   // neve acumulada em volta das plantas (inverno)
   const H = { C, at: C.at, P, MATO,
     // estado de um canteiro: 'ok' | 'unhealthy' | 'dying' | 'dead'. Só as plantas já crescidas (estágio 4+) adoecem/secam; as mudas ficam como estão (só morrem de vez no 'dead').
     // solo = terra arada: com '*' vale para todos os quadrados; com um nome, só para os 2 principais (os extras seguem plantados).

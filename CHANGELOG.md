@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-11
+- 2026-11-29 · jose (Claude) · EP28 rascunho v4: `horta()` com 4 canteiros 3×2 simétricos (6 quadrados por cultura, degradê de estágio), caminhos de laje clara separando do chão de terra (neve no inverno), luz única em todas as cenas (clima só como véu), neve nova (flocos macios em 2 camadas + manchas no chão). Por quê: pedido do Jose — padronizar/harmonizar a horta e estabilizar a luz.
 - 2026-11-29 · jose (Claude) · Restaura `PZ.animalPZ`/`animalClip` (pz.js) e os animais A_* e clipes (models.js), apagados pelo commit do EP19; EP16 e EP29 voltam a abrir. Por quê: prévia do EP29 dava timeout no inspect (`PZ.animalPZ is not a function`).
 - 2026-11-29 · jose (Claude) · Regra: capa só no render FINAL (`CLAUDE.md` item 9); `previa-ep30.bat` sem capa. Por quê: pedido do Jose — não gastar token gerando capa a cada rascunho.
 - 2026-11-29 · jose (Claude) · EP28 rascunho v3: sem zumbis; `horta()` com 20+ quadrados de plantio em estágios diferentes (2 principais por cultura + extras); sulco de terra não sai mais cortado ao meio (placa com `fz` .66); mourões no canto SE e no portão (`fencing_01_7`). Por quê: pedido do Jose — zumbis desnecessários, mais plantios, terra cortada e emendas da cerca.
