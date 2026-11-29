@@ -1065,6 +1065,86 @@
     "24"
    ]
   },
+  "pesca-anzol": {
+   "texto": "Anzol de verdade (de pesca, forjado ou de osso) atrai mais mordida que clipe de papel (×1,2 × ×0,8); prego fica no meio (×1)",
+   "build": "B42.22.2",
+   "fonte": "pindrop.gg how-to-fish (B42.22.2) + pzguide.com/fishing (42.21)",
+   "eps": [
+    "30"
+   ]
+  },
+  "pesca-barulho": {
+   "texto": "Os cardumes reagem ao barulho; zumbi por perto atrapalha a pescaria (manter o ponto quieto e sem zumbi)",
+   "build": "B42.21",
+   "fonte": "build42guide.wiki build-42-fishing (42.20) + pzguide.com/fishing (42.21)",
+   "eps": [
+    "30"
+   ]
+  },
+  "pesca-equipamento": {
+   "texto": "Pescar com vara precisa de vara, linha, anzol e isca; sem anzol não há mordida; sem isca só vem lixo",
+   "build": "B42.21",
+   "fonte": "pindrop.gg skills/fishing (anzol ausente ×0) + pzguide.com/fishing (conferido nos arquivos 42.21)",
+   "eps": [
+    "30"
+   ]
+  },
+  "pesca-hora-clima": {
+   "texto": "Morde mais no amanhecer (4h–6h) e no anoitecer (18h–20h) e na chuva (×1,2); neblina ou vento forte atrapalham (×0,8); frio forte reduz ainda mais (até ×0,25 abaixo de −10 °C)",
+   "build": "B42.22.2",
+   "fonte": "pindrop.gg how-to-fish (B42.22.2) + pindrop.gg skills/fishing (Bobber.lua) + build42guide.wiki (42.20)",
+   "eps": [
+    "30"
+   ]
+  },
+  "pesca-lancar": {
+   "texto": "Lançar: perto da água, em posição de combate (mira), apontar o cursor nas ondulações; botão esquerdo lança e segurar o esquerdo recolhe",
+   "build": "B42.21",
+   "fonte": "build42guide.wiki build-42-fishing (42.20) + pzguide.com/fishing (42.21)",
+   "eps": [
+    "30"
+   ]
+  },
+  "pesca-linha": {
+   "texto": "A linha decide quanto arrebenta: barbante arrebenta mais que linha de pesca, e a linha premium menos ainda",
+   "build": "B42.22.2",
+   "fonte": "pindrop.gg how-to-fish (B42.22.2: chance de quebra barbante 0,02 × premium 0,00667) + pindrop.gg skills/fishing (desgaste 1/50 × 1/75 × 1/150) + pzguide.com/fishing (42.21)",
+   "eps": [
+    "30"
+   ]
+  },
+  "pesca-minhoca": {
+   "texto": "A minhoca é a isca que atrai mais espécies no começo (7 espécies no nível 0)",
+   "build": "B42.22.2",
+   "fonte": "pindrop.gg how-to-fish (B42.22.2) + pzguide.com/fishing (42.21)",
+   "eps": [
+    "30"
+   ]
+  },
+  "pesca-nivel-peso": {
+   "texto": "O nível de Pesca limita o peso da maior espécie que pode morder: nível 0 até 1,4 kg; nível 10 até 45 kg (espécie acima do limite nem entra no sorteio)",
+   "build": "B42.22.2",
+   "fonte": "pindrop.gg/project-zomboid/guides/how-to-fish (B42.22.2) + pindrop.gg/project-zomboid/skills/fishing (tabela 0–10) + pzfans fishing guide B42",
+   "eps": [
+    "30"
+   ]
+  },
+  "pesca-tensao-linha": {
+   "texto": "Com o peixe puxando, o botão direito solta linha e baixa a tensão; tensão alta demais arrebenta a linha; frouxa demais o peixe escapa",
+   "build": "B42.21",
+   "fonte": "build42guide.wiki build-42-fishing (42.20) + pzguide.com/fishing (42.21)",
+   "eps": [
+    "30"
+   ]
+  },
+  "pesca-vara-improvisada": {
+   "texto": "A vara improvisada (Makeshift Fishing Rod) aguenta menos tensão que a vara de pescar (0,8 × 1)",
+   "build": "B42.22.2",
+   "fonte": "pindrop.gg how-to-fish (B42.22.2) + pindrop.gg skills/fishing",
+   "eps": [
+    "30"
+   ]
+  },
   "peso-agua-auto": {
    "texto": "Água limpa no inventário principal é bebida automaticamente para controlar a sede (padrão)",
    "build": "B42.22",

@@ -2,15 +2,15 @@
 ep: 30
 tema: Pesca
 responsavel: jose
-status: rascunho
+status: validado
 build: B42.22
-fatos: []
-video: (sem rascunho ainda)
+fatos: [pesca-nivel-peso, pesca-equipamento, pesca-vara-improvisada, pesca-linha, pesca-anzol, pesca-minhoca, pesca-lancar, pesca-tensao-linha, pesca-hora-clima, pesca-barulho]
+video: rascunho v1 (29/11) — prévia pelo ferramentas/previa-ep30.bat
 ---
 
-# EP 30 — Pesca · ROTEIRO v1 (aprovado pelo Jose 27/11; fatos a validar)
+# EP 30 — Pesca · ROTEIRO v1 (aprovado pelo Jose 27/11; fatos validados 29/11 em info-validada/pesca.md)
 
-F: [A] PinDrop 42.21/42.22 · [B] build42guide 42.20 (confirmar). Voz: `projeto/audio/n30.mp3`.
+F: [A] PinDrop 42.22.2 · [B] build42guide 42.20 + pzguide 42.21 (confirmado). Frases 1–11 mantidas: nenhuma corte. Voz: `projeto/audio/n30.mp3`.
 
 **Capa:** O PEIXE NÃO / VAI MORDER
 **Ambiente:** margem de lago com píer, juncos, mochila no chão, ondulações na água. Mata ao fundo.
