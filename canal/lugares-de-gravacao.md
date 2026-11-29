@@ -22,7 +22,7 @@ Regra do Jose (27/11/2026). Vale para todo episódio.
 |---|---|---|---|---|
 | horta | `horta()` (EP28: casa de madeira, cerca de estacas, 4 canteiros com sprites do jogo por estágio e estado, mato, galpão, barril de chuva, compostor, espantalho, capim alto; versão inverno) | 12, 31 | em construção (rodada 1 de fotos enviada 27/11) | ajustes do Jose na foto |
 | fazenda | `fazenda()`; `fazenda(x, z, { producao: true })` (EP29: cercado C com cocho de ração + cocho de água separados e feno; EP16 intacto) | 16, 29 | em construção (EP29 rascunho v1, sem foto ainda) | galinheiro com sprite do jogo (nenhum `hutch`/`coop` em `projeto/assets/tiles`: pedir ao Jose o nome do sprite), balde no chão |
-| lago/rio | `sets.js` `river()` (formas genéricas) | 09, 12, 30 | em construção | criar `lago()` com sprites do jogo |
+| lago | `lago()` (EP30: margem de terra e relva, capim e plantas da beira, pedras/galhos, arbustos, mata fechada em 2 fileiras na margem de lá, bolsa de viagem no chão, água na cor do jogo com brilho e 3 ondulações fixas no ponto de pesca; ponto fixo do pescador em (0, 1)) | 30 (09 e 12 usaram `river()` genérico, publicados) | em construção (rodada 1 de fotos enviada 29/11) | ajustes do Jose na foto; píer e juncos só com sprite original; vara: malha FishingRod do jogo |
 | casa | `casaDentro()` | 14, 15, 17–20, 22–26 | em construção | |
 | quarto | `quarto()` | 20, 22, 24, 25 | em construção | |
 | rua | `rua()` | 15, 18, 20, 22–24 | em construção | |
