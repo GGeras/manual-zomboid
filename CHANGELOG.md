@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-11
+- 2026-11-29 · jose (Claude) · Capas v5: `canal/padrao-capas.md` com grupos CORPO (22–24) e MOODLES (25–27), títulos 21–27 e lições de pose; o build não gera mais as 3 capas com quadros do vídeo (`capa_antiga: true` no manifesto reativa). Por quê: o repo ainda gerava o padrão antigo (pedido do Jose). Pendente: subir o gerador `capas/` + `capa3d.*` pelo PC (LFS).
 - 2026-11-28 · jose (Claude) · regras tiradas do EP27: doc 11 4.11 (encenação, alvo da ação, objetos já aprovados) e pipeline (voz real não é sobrescrita), checklist (fatos de tela antes, autorrevisão por cena), doc 06 (arma no osso), doc 05; EP27 publicado. Por quê: acertar mais no primeiro rascunho e gastar menos em ajustes.
 - 2026-11-28 · jose (Claude) · EP26 aprovado e publicado; `validar.py` ignora os arquivos do `.gitignore` (renders em `projeto/out/` travavam a conferência). Por quê: pedido do Jose (subir os ajustes).
 - 2026-11-28 · jose (Claude) · regras com os aprendizados do EP26: conferência das ações antes do `.bat`, nada se mexe sozinho, objeto da fala legível (ilegível: foto e pergunta antes de modelar), método de objeto na mão (doc 06), herança dos lugares, lições de voz e inspeção (doc 05); entrega do render alinhada (rota completa do `.bat`). Por quê: reduzir retrabalho e tokens nos próximos rascunhos (pedido do Jose).

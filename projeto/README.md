@@ -10,7 +10,7 @@ Os fatos (`pipeline/fatos.json`) são GERADOS a partir de `info-validada/` — n
 ## Fluxo de um episódio novo (NN)  — v3 (14/11/2026)
 1. **Roteiro**: procurar os fatos em `pipeline/fatos.json` (e a lista `nao_usar`); fato novo → conferir na PZwiki (anotar build B41/B42) e cadastrar. Escrever com tags de emoção. Jose gera a voz (2 versões) → `audio/nN.mp3`.
 2. Frases em `audio/nsN.json` → `python3 pipeline/check_vo.py audio/nN.mp3 audio/nsN.json` (tempos `T`/`END` + avisos: tag lida em voz alta, alinhamento fraco, pausa longa). Se avisar alinhamento fraco, corrigir `T` pelas pausas (`silencedetect`).
-3. `python3 pipeline/novo_ep.py NN "Nome"` → `epNN.ep.json` + `epNN.html`. Preencher no manifesto: `fatos` (ids), `musica`, `sfx` (um som por ação, no frame do impacto), `capa`, `post`, `roteiro`.
+3. `python3 pipeline/novo_ep.py NN "Nome"` → `epNN.ep.json` + `epNN.html`. Preencher no manifesto: `fatos` (ids), `musica`, `sfx` (um som por ação, no frame do impacto), `post` (capa = v5, `canal/padrao-capas.md`), `roteiro`.
 4. Escrever `epNN.cfg.js` (HUD) e `epNN.js` (cenas). Reusar `sets.js` (casa em corte, rio, fogueira, chuva, coletor, itens) e a animação v3 (abaixo).
    - Enquadramento: a câmera olha de +x+z; personagem à esquerda/frente, objeto à direita/atrás. Cenários longe da cidade. Externas de noite: usar `dawn`.
    - Um elemento/número por vez (esconder o anterior com `M.hide`); chips com até ~24 letras.
@@ -18,7 +18,7 @@ Os fatos (`pipeline/fatos.json`) são GERADOS a partir de `info-validada/` — n
    - `out/Video NN/inspecao/relatorio.txt`: texto sobreposto/estourando, texto na área dos botões do app, personagem fora do quadro ou escondido, trechos sem nada novo (>3 s).
    - `out/Video NN/inspecao/folha.png`: 6 quadros seguidos de cada ação (cada som do jogo = uma ação) para conferir a animação.
    - `out/Video NN/sons.txt`: cada som com cena e frase. `previa.mp4`: mandar ao Jose para aprovar antes do render final.
-6. `python3 pipeline/build.py NN` (render ~25 min, em segundo plano, sem `&`) → `video.mp4`, `capa.jpg` + `capa_opcao2.jpg` + `capa_opcao3.jpg`, `instrucoes.txt`, `legendas.srt`.
+6. `python3 pipeline/build.py NN` (render ~25 min, em segundo plano, sem `&`) → `video.mp4`, `instrucoes.txt`, `legendas.srt`.
    - Vídeo anterior nunca é sobrescrito: vai para `versoes/video_vN.mp4`.
 7. Copiar para `Manual Zomboid - Post/Final/Video NN - Nome/` no PC do Jose (vídeo publicado: nova versão com sufixo, nunca substituir).
 
