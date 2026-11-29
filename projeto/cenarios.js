@@ -340,6 +340,7 @@ export function clima(kind, k = 1) {
   const css = { gelo: 'background:radial-gradient(ellipse at center, rgba(220,235,255,0) 52%, rgba(214,232,255,.55) 78%, rgba(240,248,255,.92) 100%);box-shadow:inset 0 0 120px 30px rgba(230,242,255,.65)',
     sol: 'background:radial-gradient(circle at 88% 6%, rgba(255,250,215,.95) 0, rgba(255,214,120,.55) 14%, rgba(255,190,80,.18) 38%, rgba(255,170,60,0) 60%);mix-blend-mode:screen',
     chuva: 'background:linear-gradient(180deg, rgba(40,55,75,.35), rgba(20,30,45,.25))',
+    neblina: 'background:radial-gradient(ellipse at 50% 70%, rgba(200,208,210,.05) 0, rgba(190,198,200,.16) 55%, rgba(180,190,192,.28) 100%)',
     neve: 'background:radial-gradient(ellipse at center, rgba(225,236,252,.05) 55%, rgba(214,230,250,.30) 100%)' };   // inverno suave: só um véu frio e uma borda clara (o gelo antigo estourava em branco)
   Object.keys(css).forEach(n => { layer(n, css[n]).style.opacity = n === kind ? k : 0; }); }
 
@@ -673,15 +674,41 @@ export function lago(x0, z0, o = {}) {
   C.chao(PISO.grama, -22, 0, 22, 16, { seed: 30 });                       // margem de cá
   C.chao(PISO.terra, -22, 0, 22, 0, { y: .02, seed: 31 });                // barranco de terra rente à água
   [-6, -5, 3, 4, 5].forEach(i => C.chao(PISO.terra, i, 1, i, 1, { y: .02, seed: 32 + i }));   // terra pisada onde se pesca
-  C.chao(PISO.grama, -22, -34, 22, -10, { seed: 33 });                    // margem de lá
-  C.chao(PISO.terra, -22, -10, 22, -10, { y: .02, seed: 34 });             // barranco de lá
-  const mAg = new THREE.MeshLambertMaterial({ color: AGUA, emissive: '#14384a', emissiveIntensity: .3 });
-  const ag = new THREE.Mesh(new THREE.PlaneGeometry(45, 9.6), mAg); ag.rotation.x = -Math.PI / 2; ag.position.set(0, .015, -5.0); C.G.add(ag);
-  // brilho leve da superfície (faixas que correm devagar)
-  const brilho = Array.from({ length: 10 }, (_, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1 + R2(k) * 1.4, .03), new THREE.MeshBasicMaterial({ color: '#cfe8f5', transparent: true, opacity: 0, depthWrite: false }));
-    m.rotation.x = -Math.PI / 2; m.position.set((R2(k + 3) - .5) * 26, .03, -1.4 - R2(k + 7) * 7.5); C.G.add(m); return m; });
+  C.chao(PISO.grama, -22, -30, 22, -7, { seed: 33 });                    // margem de lá
+  C.chao(PISO.terra, -22, -7, 22, -7, { y: .02, seed: 34 });             // barranco de lá
+  // ÁGUA (v3, 29/11): textura procedural no lugar do plano liso — ondas, raso claro junto à margem, reflexo escuro da mata de lá, brilho que corre
+  const cv2 = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+  const tile = (x, w, h, fn) => { for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { x.save(); x.translate(dx, dy); fn(); x.restore(); } };
+  const baseTex = cv2(512, 512, (x, w, h) => { x.fillStyle = '#c9d6d8'; x.fillRect(0, 0, w, h);
+    for (let k = 0; k < 520; k++) { const px = R2(k) * w, py = R2(k + 900) * h, L = 18 + R2(k + 40) * 70, claro = R2(k + 77) > .55;
+      tile(x, w, h, () => { x.fillStyle = claro ? 'rgba(255,255,255,' + (.05 + R2(k + 5) * .1) + ')' : 'rgba(40,70,80,' + (.04 + R2(k + 6) * .06) + ')'; x.beginPath(); x.ellipse(px, py, L, 1.6 + R2(k + 8) * 2.6, (R2(k + 9) - .5) * .08, 0, 6.29); x.fill(); }); } });
+  baseTex.repeat.set(7, 1.4);
+  const glintTex = cv2(512, 256, (x, w, h) => { x.clearRect(0, 0, w, h);
+    for (let k = 0; k < 190; k++) { const px = R2(k + 300) * w, py = R2(k + 330) * h, L = 3 + R2(k + 350) * 9;
+      tile(x, w, h, () => { const g = x.createLinearGradient(px - L, 0, px + L, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,' + (.35 + R2(k + 360) * .5) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(px - L, py, L * 2, 1.6 + R2(k + 370) * 1.4); }); } });
+  glintTex.repeat.set(8, 1.6);
+  const glintTex2 = glintTex.clone(); glintTex2.needsUpdate = true; glintTex2.repeat.set(5, 1.1);
+  // faixa de profundidade: raso claro-esverdeado na margem de cá, mais fundo no meio, reflexo escuro da mata na margem de lá (v = 1 é o lado de lá)
+  const prof = cv2(1024, 256, (x, w, h) => { const g = x.createLinearGradient(0, h, 0, 0);
+    g.addColorStop(0, 'rgba(150,185,150,.55)'); g.addColorStop(.1, 'rgba(110,160,160,.28)'); g.addColorStop(.3, 'rgba(10,40,60,.18)'); g.addColorStop(.6, 'rgba(10,50,70,.28)'); g.addColorStop(.82, 'rgba(18,48,42,.55)'); g.addColorStop(1, 'rgba(8,24,20,.85)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    for (let k = 0; k < 90; k++) { const px = R2(k + 500) * w, ww = 6 + R2(k + 520) * 18, hh = 20 + R2(k + 540) * 70; tile(x, w, h, () => { const gg = x.createLinearGradient(0, 0, 0, hh); gg.addColorStop(0, 'rgba(6,22,18,' + (.1 + R2(k + 560) * .2) + ')'); gg.addColorStop(1, 'rgba(6,22,18,0)'); x.fillStyle = gg; x.fillRect(px, 0, ww, hh); }); } });
+  prof.wrapS = THREE.ClampToEdgeWrapping; prof.wrapT = THREE.ClampToEdgeWrapping;
+  const LW = 6.2, mAg = new THREE.MeshLambertMaterial({ color: AGUA, map: baseTex, emissive: '#16424f', emissiveIntensity: .35 });
+  const ag = new THREE.Mesh(new THREE.PlaneGeometry(45, LW), mAg); ag.rotation.x = -Math.PI / 2; ag.position.set(0, .015, -LW / 2 - .05); ag.receiveShadow = true; C.G.add(ag);
+  const cam2 = (tex, op, y, blend) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(45, LW), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: op, depthWrite: false, blending: blend || THREE.NormalBlending })); m.rotation.x = -Math.PI / 2; m.position.set(0, y, -LW / 2 - .05); C.G.add(m); return m; };
+  cam2(prof, 1, .02); const gl1 = cam2(glintTex, .2, .03, THREE.AdditiveBlending), gl2 = cam2(glintTex2, .2, .032, THREE.AdditiveBlending);
+  const brilho = [];
+  // NÉVOA (v3): camadas baixas de bruma sobre a água e a margem, que andam devagar (a névoa do jogo é um véu baixo e leitoso, não só distância)
+  const nevTex = cv2(512, 512, (x, w, h) => { x.clearRect(0, 0, w, h);
+    for (let k = 0; k < 70; k++) { const px = R2(k + 600) * w, py = R2(k + 640) * h, r = 50 + R2(k + 680) * 110;
+      tile(x, w, h, () => { const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, 'rgba(235,240,240,' + (.16 + R2(k + 7) * .2) + ')'); g.addColorStop(1, 'rgba(235,240,240,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 6.29); x.fill(); }); } });
+  const bancos = [[-9, 10, .9, 14, 5.5, .26], [7, 10, -.6, 12, 5, .24], [-2, 4, .5, 14, 6, .22], [5, -3, -.45, 16, 6.5, .36], [-8, -6, .7, 16, 6.5, .34], [0, 14, -.3, 18, 7, .18]].map(([x0, y0, v, w, h, op], k) => { const t = nevTex.clone(); t.needsUpdate = true; t.repeat.set(1.2, .6); t.offset.set(k * .17, k * .23);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); m.renderOrder = 5; m.visible = false; m.userData = { x0, y0, v, op, k }; C.G.add(m); return m; });
+  const DIRC = new THREE.Vector3(1, .82, 1).normalize(), RGT = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), DIRC).normalize(), UPC = new THREE.Vector3().crossVectors(DIRC, RGT).normalize(), QC = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), DIRC);
+  const bruma = [[.12, 1], [.45, -.7], [.9, .5], [1.5, -.4]].map(([y, v], k) => { const t = nevTex.clone(); t.needsUpdate = true; t.repeat.set(2.2 + k * .5, 1.1 + k * .2);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(0, y, -3); m.userData = { v, k }; m.visible = false; C.G.add(m); return m; });
   // ondulações (onde há peixe): anéis que abrem e somem, no ponto fixo da pescaria
-  const ONDA = o.ondas || [[-.4, -5.2], [1.6, -6.4], [-2.2, -7.6]];
+  const ONDA = o.ondas || [[-.4, -2.7], [1.6, -3.7], [-2.2, -4.7]];
   const aneis = ONDA.flatMap(([i, j], q) => [0, 1, 2].map(n => { const m = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 32), new THREE.MeshBasicMaterial({ color: '#d6eef8', transparent: true, opacity: 0, depthWrite: false }));
     m.rotation.x = -Math.PI / 2; m.position.set(i, .035, j); m.userData = { q, n }; C.G.add(m); return m; }));
   // pedras e galhos na beira; capim alto e plantas da margem (sem tapar o ponto de pesca: i −2..2, j 0..3 livre)
@@ -692,17 +719,21 @@ export function lago(x0, z0, o = {}) {
     const m = C.placa(k % 6 === 0 ? 'd_plants_1_' + [32, 33, 61, 62, 28][k % 5] : 'e_newgrass_1_' + CAP[k % CAP.length], i, j, { fz: .3 }); if (m) m.scale.multiplyScalar(.8 + R2(k + 9) * .4); }
   // capim baixo colado na água dos dois lados do ponto
   for (let k = 0; k < 16; k++) { const i = (k < 8 ? -3.2 - k * 1.6 : 3.2 + (k - 8) * 1.6) + (R2(k + 70) - .5) * .5; C.placa('e_newgrass_1_' + [40, 41, 42, 43][k % 4], i, .15, { fz: .2 }); }
+  // ambientação junto ao ponto de pesca (v3): touceiras baixas nas bordas da terra pisada, pedras na beira, plantas dos lados
+  for (let k = 0; k < 16; k++) { const i = (R2(k + 800) - .5) * 5.6, j = 2.4 + R2(k + 820) * 2.4; if (Math.abs(i) < 1.2 && j < 3) continue; const m = C.placa('e_newgrass_1_' + [40, 41, 42, 43][k % 4], i, j, { fz: .2 }); if (m) m.scale.multiplyScalar(.7 + R2(k + 840) * .5); }
+  [[-2.1, .3, 24], [2.3, .25, 20], [-1.4, 3.4, 21]].forEach(([i, j, n]) => C.placa('d_generic_1_' + n, i, j));
+  [[-3, 1.8, 32], [3.1, 2.1, 33], [-2.6, 3.3, 61], [2.8, 3.6, 62]].forEach(([i, j, n]) => C.placa('d_plants_1_' + n, i, j, { fz: .3 }));
   // arbustos e árvores: margem de cá nos lados; mata fechada na margem de lá (fundo nunca vazio)
   [[-7, 2.5], [-10, 4], [7.5, 2.8], [10.5, 4.5], [-12.5, 1.5], [12.5, 1.8]].forEach(([i, j], k) => C.obj(ARBUSTO[k % ARBUSTO.length], i, j, { w: .6, d: .6 }));
   const ARV = ['americanlinden', 'canadianhemlock', 'virginiapine', 'riverbirch'];
   const tronco = (n, i, j, s) => { const esc = .85 + R2(s) * .35, flip = R2(s + 1) < .5 ? -1 : 1;
     if (n === 'americanlinden' || n === 'riverbirch') { [C.placa(`e_${n}_1_3`, i, j), C.placa(`e_${n}_1_15`, i, j, { fz: .55 })].forEach(m => m && m.scale.set(esc * flip, esc, 1)); }
     else { const m = C.placa(`e_${n}_1_${s % 2 ? 3 : 2}`, i, j); if (m) m.scale.set(esc * flip, esc, 1); } };
-  for (let k = 0; k < 26; k++) tronco(ARV[k % 4], -20 + k * 1.6 + (R2(k + 200) - .5) * .8, -11.6 - R2(k + 210) * 4, k + 220);
-  for (let k = 0; k < 22; k++) tronco(ARV[(k + 2) % 4], -19 + k * 1.8 + (R2(k + 260) - .5), -16.5 - R2(k + 270) * 4, k + 280);   // segunda fileira (mata fechada)
+  for (let k = 0; k < 26; k++) tronco(ARV[k % 4], -20 + k * 1.6 + (R2(k + 200) - .5) * .8, -8.6 - R2(k + 210) * 4, k + 220);
+  for (let k = 0; k < 22; k++) tronco(ARV[(k + 2) % 4], -19 + k * 1.8 + (R2(k + 260) - .5), -13.5 - R2(k + 270) * 4, k + 280);   // segunda fileira (mata fechada)
   [[-11, 6], [-14, 3], [11.5, 6.5], [14.5, 3.5], [-8.5, 8.5], [9, 9]].forEach(([i, j], k) => tronco(ARV[(k + 1) % 4], i, j, k + 300));
-  for (let k = 0; k < 20; k++) C.obj(ARBUSTO[k % ARBUSTO.length], -17 + k * 1.8 + (R2(k + 400) - .5), -10.8 + (R2(k + 410) - .5) * .4, { w: .55, d: .55 });
-  for (let k = 0; k < 30; k++) C.placa('e_newgrass_1_' + CAP[k % CAP.length], -20 + k * 1.4 + (R2(k + 430) - .5) * .6, -10.3, { fz: .3 });   // capim na beira de lá
+  for (let k = 0; k < 20; k++) C.obj(ARBUSTO[k % ARBUSTO.length], -17 + k * 1.8 + (R2(k + 400) - .5), -7.8 + (R2(k + 410) - .5) * .4, { w: .55, d: .55 });
+  for (let k = 0; k < 30; k++) C.placa('e_newgrass_1_' + CAP[k % CAP.length], -20 + k * 1.4 + (R2(k + 430) - .5) * .6, -7.3, { fz: .3 });   // capim na beira de lá
   // bolsa de equipamento no chão, ao lado do ponto (Bolsa de Viagem: malha e textura do jogo; o sobrevivente segue com a mochila dele nas costas)
   let BAG = null;
   if (o.mochila !== false) { const me = PZ.propMesh('bag_duffel', 'duffelbaggreen'), g = new THREE.Group(); g.add(me); me.rotation.x = -Math.PI / 2; me.updateMatrixWorld(true);
@@ -710,9 +741,16 @@ export function lago(x0, z0, o = {}) {
   const L = { C, at: C.at, AGUA, ONDA, BAG,
     // agua(f, {ondas: 0..1}): anima brilho e ondulações; ondas = 0 → sem peixe no ponto
     agua(f, op = {}) { const t = f / 30, kO = op.ondas ?? 1;
-      brilho.forEach((m, k) => { m.material.opacity = .1 * (.5 + .5 * Math.sin(t * .7 + k * 1.3)); m.position.x = ((R2(k + 3) - .5) * 26 + t * .12 + 13) % 26 - 13; });
+      baseTex.offset.x = t * .006; baseTex.offset.y = t * .002; glintTex.offset.x = t * .02; glintTex2.offset.x = -t * .013; glintTex2.offset.y = t * .004;
+      gl1.material.opacity = .17 + .06 * Math.sin(t * .9); gl2.material.opacity = .12 + .05 * Math.sin(t * 1.3 + 1);
       aneis.forEach(m => { const { n } = m.userData, a = (t * .45 + n / 3) % 1; m.scale.setScalar(.12 + a * .9); m.material.opacity = .55 * (1 - a) * kO; });
       return L; },
-    cor(c) { mAg.color.set(c); return L; } };
+    cor(c) { mAg.color.set(c); return L; },
+    // nevoa(f, k): k 0..1 — bruma baixa andando sobre o lago (0 = desliga)
+    nevoa(f, k = 0, alvo = [0, 0]) { const t = f / 30; const ctr = new THREE.Vector3(alvo[0] - C.G.position.x, 0, alvo[1] - C.G.position.z);
+      bancos.forEach(m => { const { x0, y0, v, op, k: q } = m.userData; m.visible = k > .01; const x = ((x0 + v * t * .8 + 14) % 28 + 28) % 28 - 14;
+        m.position.copy(ctr).addScaledVector(RGT, x).addScaledVector(UPC, y0 * .55 + Math.sin(t * .3 + q) * .4).addScaledVector(DIRC, 6 - q); m.quaternion.copy(QC); m.material.opacity = k * op * Math.max(0, 1 - Math.abs(x) / 14);
+        m.material.map.offset.x = t * .01 * v; });
+      bruma.forEach(m => { m.visible = k > .01; m.material.opacity = k * (.5 - m.userData.k * .07); m.material.map.offset.x = t * .012 * m.userData.v; m.material.map.offset.y = t * .006 * m.userData.v; }); return L; } };
   return L;
 }
