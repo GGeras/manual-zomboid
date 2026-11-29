@@ -101,9 +101,12 @@ export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 
   // feno, cochos, sal, comedouros
   [[-10, -7], [-9, -7], [-4, -7]].forEach(([i, j]) => C.obj('farm_01_8', i, j, { w: .8, d: .8 }));
   C.obj('location_farm_accesories_01_4', -6, -7); C.obj('location_farm_accesories_01_5', 6, -7); C.obj('location_farm_accesories_01_12', -10, -2, { w: .4, d: .4 });
-  C.obj('location_farm_accesories_01_14', 7, 3); C.obj('farm_01_14', 3, 6, { w: .8, d: .8 });
+  if (!o.producao) { C.obj('location_farm_accesories_01_14', 7, 3); C.obj('farm_01_14', 3, 6, { w: .8, d: .8 }); }
   C.obj('location_farm_accesories_01_36', 12, 3, { w: .6, d: .6 });   // espantalho
-  if (o.producao) { C.obj('location_farm_accesories_01_4', 4, 3, { w: .8, d: .8 }); C.obj('location_farm_accesories_01_5', 4, 5, { w: .8, d: .8 }); C.obj('farm_01_8', 7, 6, { w: .8, d: .8 }); }   // EP29: cocho de ração + cocho de água + feno no cercado das galinhas
+  // EP29: galinheiro do jogo (location_farm_accesories_01_42, porta aberta) + abrigo pequeno (_50) + 2 cochos inteiros (ração e água) + fardo de feno (_12); sem o feno-lâmina e o cocho meio-feno do EP16
+  if (o.producao) { [[0.6, 8.5], [10.5, 8.8], [11.5, 1.2], [-12.5, -8.5], [-1.5, 3.8], [9.8, -9.2]].forEach(([i, j], k) => C.obj('f_bushes_1_' + [100, 103, 105, 101, 103, 100][k], i, j, { w: .6, d: .6 }));   // EP29: mais vegetação em volta dos cercados
+    [[-6, 8], [13, 4]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k + 2)); }
+  if (o.producao) { C.obj('location_farm_accesories_01_42', 7, 3, { w: 1.1, d: 1.1 }); C.obj('location_farm_accesories_01_50', 7.8, 6.3, { w: .9, d: .9 }); C.obj('location_farm_accesories_01_4', 4, 3, { w: .9, d: .9 }); C.obj('location_farm_accesories_01_4', 4, 5.3, { w: .9, d: .9 }); }
   [[-14, -4], [13, -6], [-14, 6], [14, 9], [-7, 10]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k));
   [[-5, 4], [-9, 6], [11, 0], [-13, 2]].forEach(([i, j], k) => C.obj('f_bushes_1_' + [100, 103, 105, 101][k], i, j, { w: .6, d: .6 }));
   return { C, at: C.at, A: C.at(-7, -4.5), B: C.at(6, -4.5), G: C.at(5, 4.5) };

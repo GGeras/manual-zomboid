@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-11
+- 2026-11-29 · jose (Claude) · EP29 cenário v2: galinheiro do jogo (`location_farm_accesories_01_42`/`_50`), sujeira só dentro do galinheiro (ícones de esterco na porta, sem piso escuro), ÁREA DE ANIMAIS = zona azul por ladrilho, 2 cochos inteiros (sem cocho meio-feno/feno-lâmina), mais vegetação. EP16 intacto. Por quê: revisão do Jose (cenário bugado, zona amarela, cochos cortados, cena igual ao EP16).
 - 2026-11-29 · jose (Claude) · Regra: capa só no render FINAL (`CLAUDE.md` item 9); `previa-ep30.bat` sem capa. Por quê: pedido do Jose — não gastar token gerando capa a cada rascunho.
 - 2026-11-29 · jose (Claude) · EP28 rascunho v3: sem zumbis; `horta()` com 20+ quadrados de plantio em estágios diferentes (2 principais por cultura + extras); sulco de terra não sai mais cortado ao meio (placa com `fz` .66); mourões no canto SE e no portão (`fencing_01_7`). Por quê: pedido do Jose — zumbis desnecessários, mais plantios, terra cortada e emendas da cerca.
 - 2026-11-29 · jose (Claude) · `previa-ep28.bat`: `git pull` na `main` logo no início (sem trocar de branch). Por quê: regra do Jose — Claude sempre faz o merge e o Jose só abre o .bat.
