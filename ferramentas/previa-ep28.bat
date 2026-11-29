@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-rem Manual Zomboid - PREVIA do EP28 (Agricultura). Saida: projeto\out\Video 31 - Agricultura\previa.mp4
+rem Manual Zomboid - PREVIA do EP28 (Agricultura). Saida: projeto\out\Video 28 - Agricultura\previa.mp4
 cd /d "%~dp0.."
 set "SKILL=%~dp0motionmaxxing"
 set PZ_GPU=1
@@ -15,18 +15,18 @@ set "PZ_CHROME=%CHROME_PATH%"
 set PY=python
 where py >nul 2>nul && set PY=py -3
 
-echo [1/2] Branch main atualizada...
+echo [1/2] Branch jose/ep28 atualizada...
 git fetch origin
-git switch main || goto :erro
+git switch jose/ep28 || goto :erro
 git pull --ff-only || goto :erro
 
 echo [2/2] Previa do EP28 (fatos + audio + inspecao + previa)...
 cd projeto
 %PY% -m pip install -q scipy >nul 2>nul
-%PY% pipeline/build.py 31 rascunho || goto :erro
+%PY% pipeline/build.py 28 rascunho || goto :erro
 echo.
-echo PRONTO: projeto\out\Video 31 - Agricultura\previa.mp4
-start "" "%~dp0..\projeto\out\Video 31 - Agricultura"
+echo PRONTO: projeto\out\Video 28 - Agricultura\previa.mp4
+start "" "%~dp0..\projeto\out\Video 28 - Agricultura"
 pause
 exit /b 0
 :erro

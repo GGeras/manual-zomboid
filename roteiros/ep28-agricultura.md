@@ -5,14 +5,14 @@ responsavel: jose
 status: validado
 build: B42.22
 fatos: [agr-meses-plantio, agr-fora-do-mes, agr-sem-nov-dez, agr-mes-batata, agr-mes-tomate, agr-mes-repolho-cenoura, agr-agua-nivel, agr-agua-tomate-cenoura, agr-agua-falta, agr-chuva, agr-mato-dobro, agr-mato-doenca, agr-inverno]
-video: (sem rascunho ainda)
+video: rascunho v2 (29/11) — prévia por ferramentas/previa-ep28.bat
 ---
 
-# EP 28 — Agricultura · ROTEIRO v1 (aprovado pelo Jose 27/11; fatos a validar)
+# EP 28 — Agricultura · ROTEIRO v1 (aprovado pelo Jose 27/11; fatos em info-validada/agricultura.md, arquivos do jogo B42.22)
 
 F: [A] PinDrop 42.21/42.22 · [B] build42guide 42.20 (confirmar). Voz: `projeto/audio/n28.mp3`.
 
-**Capa:** SUA HORTA / VAI MORRER
+**Capa:** SUA HORTA / VAI MORRER — grupo ESTAÇÕES (EP28–30, amarelo-trigo #E8D93A, faixa de 12 meses + brotos), EP28 = direita
 **Ambiente:** horta cercada atrás de casa rural; canteiros, regador, ferramentas, capim alto fora da cerca. 2–3 zumbis variados além da cerca.
 **Luz:** manhã clara → chuva nublada → inverno frio e claro (brilho ≥ 95).
 **Ícones:** sementes, batata, repolho, cenoura, tomate, rabanete, regador.

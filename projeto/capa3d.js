@@ -186,6 +186,11 @@ const SC = {
     pose(S, { x: x - .5, z: z + .45, ry: face(x - .5, z + .45, x + 1.2, z - .6), ph: 0, amp: 0, hold: .9, look: .2 }); S.bat.visible = false;
     const tom = icon('Item_Tomato', .32); tom.visible = true; tom.position.copy(hand()).add(new THREE.Vector3(0, .02, 0));
     fit([S, ...PLS], .84); },
+  // 28 Agricultura (B42.22) — agachado, regador do jogo na mão, olhando para baixo (horta morrendo); sem planta 3D genérica: as plantas entram como ícones na capa
+  '28': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: Math.PI * .5, ph: 0, amp: 0, crouch: .45, lean: .3, hold: .9, look: -.35 }); S.bat.visible = false;
+    const rg = icon('Item_WateringCan', .42); rg.visible = true; rg.position.copy(hand()).add(new THREE.Vector3(.04, -.02, 0));
+    fit([S, rg], .8); },
 };
 
 frame(40); light('day'); dust.visible = false;

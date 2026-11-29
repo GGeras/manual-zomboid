@@ -164,6 +164,12 @@ GRUPOS.append(dict(nome="MOODLES", cor="#7A86FF", fundo=("#080a1f", "#1b2160"), 
          els=[("ic", "Mood_Ill", 140, -6, "S", (0, -210)), ("ic", "Item_Tissue", 160, 10, "tr", None),
               ("ic", "Item_CommonMallow", 160, -10, "tl", None), ("ic", "Status_Wet", 130, 8, "br", None)]),
 ]))
+GRUPOS.append(dict(nome="ESTAÇÕES", cor="#E8D93A", fundo=("#141204", "#3a3410"), eps=[
+    # EP28–30 (Agricultura, Animais, Pesca): faixa de 12 meses atravessando a fileira; brotos crescem da direita (EP28) para a esquerda (EP30)
+    dict(ep="28", l1="SUA HORTA", l2="VAI MORRER", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Seeds_Potato", 140, -6, "S", (0, -210)), ("ic", "Item_Tomato", 170, 10, "tr", None),
+              ("ic", "Item_Cabbage", 160, -10, "tl", None), ("ic", "Item_Carrots", 150, 8, "br", None)]),
+]))
 ANCH = {"tl": (150, 680), "tr": (930, 680), "bl": (150, 1440), "br": (640, 1460), "car": (800, 640)}
 
 def fit_font(text, maxw, start, track):
@@ -375,6 +381,19 @@ def motivo(nome, cor):
                 t2 = (i + 1) / (n - 1); cx2 = 120 + (i + 1) * (W3 - 240) / (n - 1); cy2 = 1180 + 140 * (1 - t2)
                 P.append(f'<line x1="{cx}" y1="{cy}" x2="{cx2}" y2="{cy2}" stroke="{cor}" stroke-width="3" opacity=".35"/>')
         P.append(f'<line x1="0" y1="1337" x2="{W3}" y2="1337" stroke="{cor}" stroke-width="3" opacity=".4"/>')
+    elif nome == "ESTAÇÕES":       # calendário de plantio: 12 meses na base da fileira (FEV–JUL acesos, NOV–DEZ riscados) e brotos que crescem para a esquerda
+        y, cw = 1320, W3 / 12
+        for m in range(12):
+            x = W3 - (m + 1) * cw   # janeiro na direita (EP28, 1º publicado), dezembro na esquerda
+            on, off = 2 <= m + 1 <= 7, m + 1 >= 11
+            P.append(f'<rect x="{x + 10:.0f}" y="{y}" width="{cw - 20:.0f}" height="34" rx="8" fill="{cor if on else "none"}" stroke="{cor}" stroke-width="3" opacity="{.75 if on else .3}"/>')
+            if off: L(x + 18, y + 30, x + cw - 18, y + 4, 5, .55)
+        for k in range(15):
+            t = k / 14; x = W3 - 120 - t * (W3 - 240); h = 90 + 380 * t ** 1.2
+            P.append(f'<path d="M {x:.0f} {y - 14} Q {x - 18:.0f} {y - 14 - h / 2:.0f} {x:.0f} {y - 14 - h:.0f}" fill="none" stroke="{cor}" stroke-width="{3 + 4 * t:.1f}" opacity="{.25 + .45 * t:.2f}" stroke-linecap="round"/>')
+            for sgn in (-1, 1):
+                ly = y - 14 - h * (.55 + .2 * (sgn > 0)); lw = 26 + 40 * t
+                P.append(f'<path d="M {x:.0f} {ly:.0f} q {sgn * lw * .6:.0f} {-lw * .7:.0f} {sgn * lw:.0f} {-lw * .2:.0f} q {-sgn * lw * .5:.0f} {lw * .45:.0f} {-sgn * lw:.0f} {lw * .2:.0f} Z" fill="{cor}" opacity="{.2 + .45 * t:.2f}"/>')
     if nome == "HABILIDADES":
         html = ""
         for slot, acesos in [(2, 3), (1, 6), (0, 10)]:      # direita = 1º (EP19: 3 acesos), centro = 2º, esquerda = 3º
