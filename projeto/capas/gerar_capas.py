@@ -164,6 +164,12 @@ GRUPOS.append(dict(nome="MOODLES", cor="#7A86FF", fundo=("#080a1f", "#1b2160"), 
          els=[("ic", "Mood_Ill", 140, -6, "S", (0, -210)), ("ic", "Item_Tissue", 160, 10, "tr", None),
               ("ic", "Item_CommonMallow", 160, -10, "tl", None), ("ic", "Status_Wet", 130, 8, "br", None)]),
 ]))
+# CAMPO (EP28–30) — PROPOSTA do EP30 (29/11): o grupo ainda não tinha cor/motivo. EP28 (direita) e EP29 (centro) entram aqui quando tiverem capa; EP30 = esquerda (mais novo).
+GRUPOS.append(dict(nome="CAMPO", cor="#E6D35A", fundo=("#141206", "#36300e"), eps=[
+    dict(ep="30", l1="O PEIXE NÃO", l2="VAI MORDER", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_FishingRod", 190, -8, "S", (0, -210)), ("ic", "Item_Worm", 150, 10, "tr", None),
+              ("ic", "Item_FishHook", 150, -10, "tl", None), ("ic", "Item_Fish_Bluegill", 170, 8, "br", None)]),
+]))
 ANCH = {"tl": (150, 680), "tr": (930, 680), "bl": (150, 1440), "br": (640, 1460), "car": (800, 640)}
 
 def fit_font(text, maxw, start, track):
@@ -365,6 +371,14 @@ def motivo(nome, cor):
         P.append(f'<line x1="0" y1="1337" x2="{W3}" y2="1337" stroke="{cor}" stroke-width="3" opacity=".5"/>')
         for cx in (2700, 1620, 540):
             P.append(f'<circle cx="{cx}" cy="1337" r="16" fill="{cor}" opacity=".9"/><circle cx="{cx}" cy="1337" r="38" fill="none" stroke="{cor}" stroke-width="3" opacity=".4"/>')
+    elif nome == "CAMPO":          # sulcos ondulados (terra arada / água) que atravessam a fileira; um ponto (semente/boia) por capa
+        for r in range(7):
+            y0 = 1150 + r * 34; o = .14 + .07 * r; w = 3 + (r == 3) * 4
+            pts = [(x, y0 + 26 * math.sin(x / 260 + r * .6)) for x in range(0, W3 + 40, 40)]
+            poly(pts, w, o)
+        for cx in (2700, 1620, 540):
+            cy = 1150 + 3 * 34 + 26 * math.sin(cx / 260 + 1.8)
+            P.append(f'<circle cx="{cx}" cy="{cy:.0f}" r="16" fill="{cor}" opacity=".9"/><circle cx="{cx}" cy="{cy:.0f}" r="40" fill="none" stroke="{cor}" stroke-width="3" opacity=".4"/>')
     elif nome == "MOODLES":        # anéis ocos que crescem da esquerda para a direita: humor em queda ao longo da fileira
         n = 13
         for i in range(n):
@@ -453,7 +467,7 @@ def row(g, gi, rep):
 async def main():
     out = f"{D}/saida_v5"; os.makedirs(out, exist_ok=True); rep = []
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--allow-file-access-from-files", "--no-sandbox"])
+        br = await p.chromium.launch(executable_path=os.environ.get("PZ_CHROME") or "/usr/bin/google-chrome", args=["--allow-file-access-from-files", "--no-sandbox"])
         pg = await br.new_page(viewport={"width": 3240, "height": 1920})
         for gi, g in enumerate(GRUPOS):
             if os.environ.get('ONLY') and g['nome'] != os.environ['ONLY']: continue
