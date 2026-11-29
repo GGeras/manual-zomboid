@@ -620,3 +620,57 @@ export function estrada(x0, z0) {
   lixo(C, [['trash_01_27', -8, 1], ['d_trash_1_9', -3, 3.4], ['trash_01_33', 2, .1], ['d_trash_1_13', 7, 2.6], ['d_trash_1_0', 12, .4], ['trash_01_24', -14, 2.2]]);
   return { C, at: C.at };
 }
+
+// ---------- lago (EP30, 29/11) — lugar fixo da pesca (canal/lugares-de-gravacao.md) ----------
+// Só sprites do jogo no chão e na vegetação: relva e terra (blends_natural_01), capim (e_newgrass_1), plantas (d_plants_1), pedras/galhos (d_generic_1),
+// arbustos (f_bushes_1) e árvores (e_*). Água: plano na cor da água do jogo (a água da B42 é desenhada por shader; não há sprite de água no repo).
+// Píer e juncos: fora até haver o sprite original. Margem na borda N do ladrilho j = 0; água em j < 0; personagem em (0, 1) olhando a água (−z).
+export function lago(x0, z0, o = {}) {
+  const C = cena(x0, z0), R2 = s => { const x = Math.sin(s * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
+  const AGUA = '#3f7f9e';
+  C.chao(PISO.grama, -22, 0, 22, 16, { seed: 30 });                       // margem de cá
+  C.chao(PISO.terra, -22, 0, 22, 0, { y: .02, seed: 31 });                // barranco de terra rente à água
+  [-6, -5, 3, 4, 5].forEach(i => C.chao(PISO.terra, i, 1, i, 1, { y: .02, seed: 32 + i }));   // terra pisada onde se pesca
+  C.chao(PISO.grama, -22, -34, 22, -10, { seed: 33 });                    // margem de lá
+  C.chao(PISO.terra, -22, -10, 22, -10, { y: .02, seed: 34 });             // barranco de lá
+  const mAg = new THREE.MeshLambertMaterial({ color: AGUA, emissive: '#14384a', emissiveIntensity: .3 });
+  const ag = new THREE.Mesh(new THREE.PlaneGeometry(45, 9.6), mAg); ag.rotation.x = -Math.PI / 2; ag.position.set(0, .015, -5.0); C.G.add(ag);
+  // brilho leve da superfície (faixas que correm devagar)
+  const brilho = Array.from({ length: 10 }, (_, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1 + R2(k) * 1.4, .03), new THREE.MeshBasicMaterial({ color: '#cfe8f5', transparent: true, opacity: 0, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.position.set((R2(k + 3) - .5) * 26, .03, -1.4 - R2(k + 7) * 7.5); C.G.add(m); return m; });
+  // ondulações (onde há peixe): anéis que abrem e somem, no ponto fixo da pescaria
+  const ONDA = o.ondas || [[-.4, -5.2], [1.6, -6.4], [-2.2, -7.6]];
+  const aneis = ONDA.flatMap(([i, j], q) => [0, 1, 2].map(n => { const m = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 32), new THREE.MeshBasicMaterial({ color: '#d6eef8', transparent: true, opacity: 0, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.position.set(i, .035, j); m.userData = { q, n }; C.G.add(m); return m; }));
+  // pedras e galhos na beira; capim alto e plantas da margem (sem tapar o ponto de pesca: i −2..2, j 0..3 livre)
+  [[-3.4, .3, 24], [3.2, .2, 24], [-7.5, .4, 24], [8.6, .3, 24], [6, .5, 20], [-9.5, .5, 21]].forEach(([i, j, n]) => C.placa('d_generic_1_' + n, i, j));
+  const livre = (i, j) => Math.abs(i) < 2.6 && j < 3.6;
+  const CAP = [24, 25, 26, 27, 28, 29, 48, 49, 50, 51];
+  for (let k = 0; k < 70; k++) { const i = (R2(k) - .5) * 30, j = .2 + R2(k + 50) * 9; if (livre(i, j)) continue;
+    const m = C.placa(k % 6 === 0 ? 'd_plants_1_' + [32, 33, 61, 62, 28][k % 5] : 'e_newgrass_1_' + CAP[k % CAP.length], i, j, { fz: .3 }); if (m) m.scale.multiplyScalar(.8 + R2(k + 9) * .4); }
+  // capim baixo colado na água dos dois lados do ponto
+  for (let k = 0; k < 16; k++) { const i = (k < 8 ? -3.2 - k * 1.6 : 3.2 + (k - 8) * 1.6) + (R2(k + 70) - .5) * .5; C.placa('e_newgrass_1_' + [40, 41, 42, 43][k % 4], i, .15, { fz: .2 }); }
+  // arbustos e árvores: margem de cá nos lados; mata fechada na margem de lá (fundo nunca vazio)
+  [[-7, 2.5], [-10, 4], [7.5, 2.8], [10.5, 4.5], [-12.5, 1.5], [12.5, 1.8]].forEach(([i, j], k) => C.obj(ARBUSTO[k % ARBUSTO.length], i, j, { w: .6, d: .6 }));
+  const ARV = ['americanlinden', 'canadianhemlock', 'virginiapine', 'riverbirch'];
+  const tronco = (n, i, j, s) => { const esc = .85 + R2(s) * .35, flip = R2(s + 1) < .5 ? -1 : 1;
+    if (n === 'americanlinden' || n === 'riverbirch') { [C.placa(`e_${n}_1_3`, i, j), C.placa(`e_${n}_1_15`, i, j, { fz: .55 })].forEach(m => m && m.scale.set(esc * flip, esc, 1)); }
+    else { const m = C.placa(`e_${n}_1_${s % 2 ? 3 : 2}`, i, j); if (m) m.scale.set(esc * flip, esc, 1); } };
+  for (let k = 0; k < 26; k++) tronco(ARV[k % 4], -20 + k * 1.6 + (R2(k + 200) - .5) * .8, -11.6 - R2(k + 210) * 4, k + 220);
+  for (let k = 0; k < 22; k++) tronco(ARV[(k + 2) % 4], -19 + k * 1.8 + (R2(k + 260) - .5), -16.5 - R2(k + 270) * 4, k + 280);   // segunda fileira (mata fechada)
+  [[-11, 6], [-14, 3], [11.5, 6.5], [14.5, 3.5], [-8.5, 8.5], [9, 9]].forEach(([i, j], k) => tronco(ARV[(k + 1) % 4], i, j, k + 300));
+  for (let k = 0; k < 20; k++) C.obj(ARBUSTO[k % ARBUSTO.length], -17 + k * 1.8 + (R2(k + 400) - .5), -10.8 + (R2(k + 410) - .5) * .4, { w: .55, d: .55 });
+  for (let k = 0; k < 30; k++) C.placa('e_newgrass_1_' + CAP[k % CAP.length], -20 + k * 1.4 + (R2(k + 430) - .5) * .6, -10.3, { fz: .3 });   // capim na beira de lá
+  // bolsa de equipamento no chão, ao lado do ponto (Bolsa de Viagem: malha e textura do jogo; o sobrevivente segue com a mochila dele nas costas)
+  let BAG = null;
+  if (o.mochila !== false) { const me = PZ.propMesh('bag_duffel', 'duffelbaggreen'), g = new THREE.Group(); g.add(me); me.rotation.x = -Math.PI / 2; me.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(me); me.position.y -= bb.min.y; g.position.set(1.35, .03, 1.55); g.rotation.y = -.7; me.castShadow = true; C.G.add(g); BAG = g; }
+  const L = { C, at: C.at, AGUA, ONDA, BAG,
+    // agua(f, {ondas: 0..1}): anima brilho e ondulações; ondas = 0 → sem peixe no ponto
+    agua(f, op = {}) { const t = f / 30, kO = op.ondas ?? 1;
+      brilho.forEach((m, k) => { m.material.opacity = .1 * (.5 + .5 * Math.sin(t * .7 + k * 1.3)); m.position.x = ((R2(k + 3) - .5) * 26 + t * .12 + 13) % 26 - 13; });
+      aneis.forEach(m => { const { n } = m.userData, a = (t * .45 + n / 3) % 1; m.scale.setScalar(.12 + a * .9); m.material.opacity = .55 * (1 - a) * kO; });
+      return L; },
+    cor(c) { mAg.color.set(c); return L; } };
+  return L;
+}
