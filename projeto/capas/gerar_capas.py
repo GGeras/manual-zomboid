@@ -3,7 +3,7 @@
 Fluxo: r3d.sh NN (cena 3D do jogo recortada) -> este script posiciona herói, título, EP, ícones e marcas,
 checando colisão pixel a pixel (máscara do herói) e caixas reservadas. Gera relatório de colisões.
 """
-import os, re, math, asyncio, json
+import os, re, math, asyncio, json, unicodedata
 import numpy as np
 from PIL import Image, ImageFont, ImageFilter
 from playwright.async_api import async_playwright
@@ -479,7 +479,8 @@ async def main():
         br = await p.chromium.launch(executable_path=os.environ.get("PZ_CHROME") or "/usr/bin/google-chrome", args=["--allow-file-access-from-files", "--no-sandbox"])
         pg = await br.new_page(viewport={"width": 3240, "height": 1920})
         for gi, g in enumerate(GRUPOS):
-            if os.environ.get('ONLY') and g['nome'] != os.environ['ONLY']: continue
+            sa = lambda t: unicodedata.normalize('NFKD', t).encode('ascii', 'ignore').decode().upper()   # ONLY=ESTACOES vale para ESTAÇÕES (.bat sem acento)
+            if os.environ.get('ONLY') and sa(g['nome']) != sa(os.environ['ONLY']): continue
             path = f"{D}/tmp_v4_{gi}.html"; open(path, "w").write(f"<html><head><style>{CSS}</style></head><body>{row(g, gi, rep)}</body></html>")
             await pg.goto(f"file://{path}"); await pg.wait_for_timeout(500)
             # checagem final: título não pode estourar a largura
