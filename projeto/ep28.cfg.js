@@ -17,7 +17,7 @@ window.EP = {
     { i: 5, a: "Agora é", b: "água", col: 'green', aSize: 110, size: 128 },
     { i: 6, a: "Tomate × cenoura", b: "", aSize: 100, size: 110 },
     { i: 7, a: "Faltou", b: "água", aSize: 110, size: 128 },
-    { i: 8, a: "Mato:", b: "perda em dobro", aSize: 110, size: 104 },
+    { i: 8, a: "Mato:", b: "perda em dobro", aSize: 110, size: 88 },
     { i: 9, a: "Doença", b: "se espalha", aSize: 110, size: 120 },
     { i: 10, a: "Inverno:", b: "só o resistente", aSize: 110, size: 100 },
     { i: 11, a: "Batata ou", b: "repolho?", col: 'green', aSize: 110, size: 120 }
