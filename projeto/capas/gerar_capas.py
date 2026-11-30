@@ -169,6 +169,10 @@ GRUPOS.append(dict(nome="ESTAÇÕES", cor="#E8D93A", fundo=("#141204", "#3a3410"
     dict(ep="28", l1="SUA HORTA", l2="VAI MORRER", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_Seeds_Potato", 140, -6, "S", (0, -210)), ("ic", "Item_Tomato", 170, 10, "tr", None),
               ("ic", "Item_Cabbage", 160, -10, "tl", None), ("ic", "Item_Carrots", 150, 8, "br", None)]),
+    # EP29 Animais (produção): centro (2º publicado)
+    dict(ep="29", l1="ELAS PODEM", l2="MORRER", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Egg", 160, -6, "S", (0, -210)), ("ic", "Item_Bucket_Milk", 160, 10, "tr", None),
+              ("ic", "Item_Chicken", 160, -10, "tl", None), ("ic", "Item_Butter", 150, 8, "br", None)]),
     # EP30 Pesca: esquerda (3º publicado, o mais novo)
     dict(ep="30", l1="O PEIXE NÃO", l2="VAI MORDER", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_FishingRod", 190, -8, "S", (0, -210)), ("ic", "Item_Worm", 150, 10, "tr", None),

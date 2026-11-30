@@ -25,12 +25,12 @@ const SHORN = mk('A_sheared', W(6, -4.4), 2.2);
 const ROOST = mk('A_rooster', W(7.7, 5.1), 2.6, { off: 40 });
 COW.pen = COW2.pen = 'A'; SHEEP.pen = SHEEP2.pen = 'B'; ROOST.pen = 'C';
 // galinhas no cercado C (cochos em (4,3) e (4,5), feno em (7,6): as galinhas ficam no espaço livre)
-const HENS = [[6.1, 3.7, .2, 'eat'], [5.9, 5.4, -.3, 'eat'], [7.2, 4.6, 2.4, 'walk'], [5.4, 4.2, 1.9, 'idle'], [6.4, 6.4, -1.2, 'idle']].map(([i, j, r, act], n) => { const h = mk('A_hen', W(i, j), r, { off: n * 37, act }); h.pen = 'C'; return h; });
+const HENS = [[6.1, 3.7, .2, 'eat'], [5.9, 5.4, -.3, 'eat'], [7.2, 4.6, 2.4, 'walk'], [5.3, 4.9, 1.9, 'idle'], [6.0, 6.0, -1.2, 'idle']].map(([i, j, r, act], n) => { const h = mk('A_hen', W(i, j), r, { off: n * 37, act }); h.pen = 'C'; return h; });
 const ALL = [COW, COW2, SHEEP, SHEEP2, ...HENS];
 // sujeira DENTRO do galinheiro (esterco na porta e no piso de tábua do abrigo), não no chão do cercado: somem na limpeza
 // GALINHEIRO (o jogo não traz sprite de galinheiro): construído em 3D, 2 ladrilhos de largura, frente aberta (piso de tábua visível), ninhos no fundo, rampa e telhado de duas águas
 const COOP = (() => { const g = new THREE.Group(), M = (c, r = .85) => new THREE.MeshStandardMaterial({ color: c, roughness: r }), box = (w, h, d, c, x, y, z, rx = 0, rz = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.rotation.x = rx; m.rotation.z = rz; g.add(m); return m; };
-  const L = 1.9, D = 1.3, H = .95, Y0 = .42, WOOD = '#a98a5e', DARK = '#6d5334', ROOF = '#34402f';
+  const L = 1.9, D = 1.3, H = .95, Y0 = .42, WOOD = '#a98a5e', DARK = '#6d5334', ROOF = '#5b6b4a';
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => box(.1, Y0, .1, DARK, sx * (L / 2 - .06), Y0 / 2, sz * (D / 2 - .06)));   // pernas
   box(L, .06, D, '#8a6a45', 0, Y0, 0);                                  // piso de tábua
   box(L, H, .06, WOOD, 0, Y0 + H / 2, -D / 2 + .03);                    // parede do fundo
@@ -38,6 +38,12 @@ const COOP = (() => { const g = new THREE.Group(), M = (c, r = .85) => new THREE
   box(L, .1, .06, DARK, 0, Y0 + H + .02, D / 2 - .03);                   // viga da frente (frente aberta)
   [[-1, 1]].forEach(() => { const pitch = .5, w = D / 2 / Math.cos(pitch) + .22; [-1, 1].forEach(sz => box(L + .3, .06, w, ROOF, 0, Y0 + H + .22, sz * (D / 4 + .02), sz * pitch)); });
   [-.6, 0, .6].forEach(x => { box(.42, .3, .34, DARK, x, Y0 + .21, -D / 2 + .25); box(.36, .05, .28, '#d8bd62', x, Y0 + .08, -D / 2 + .25); });   // ninhos com palha
+  [-1, 1].forEach(sx => box(.07, H + .06, .07, DARK, sx * (L / 2 - .04), Y0 + H / 2, D / 2 - .04));   // postes da frente
+  [-.62, -.31, 0, .31, .62].forEach(x => box(.03, H * .55, .03, '#b8b8a8', x, Y0 + H * .3, D / 2 - .02));   // grade de arame (metade de baixo da frente)
+  box(L - .1, .03, .03, '#b8b8a8', 0, Y0 + H * .58, D / 2 - .02);
+  box(L - .2, .05, .05, DARK, 0, Y0 + .5, .12);   // poleiro
+  box(L - .2, .04, .3, '#d8bd62', 0, Y0 + .05, .35);   // palha no piso
+  box(.5, .02, .5, '#5a4630', 0, Y0 + H * .45, -D / 2 + .08);   // portinhola do fundo
   const ramp = box(.5, .04, 1.0, '#8a6a45', .55, Y0 / 2, D / 2 + .38, .42); for (let k = 0; k < 4; k++) box(.5, .03, .04, DARK, .55, Y0 * (.15 + k * .22), D / 2 + .08 + k * .2, .42);   // rampa com ripas
   g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return g; })();
 { const p = W(6.55, 3.55); COOP.position.set(p.x, 0, p.z); prop(COOP); }
@@ -56,7 +62,7 @@ function pingpong(t, L, v, pause) { const run = L / v, per = 2 * (run + pause); 
 const SHAKE = [];
 // o.stress 0..1: vacas e ovelhas correm de uma cerca à outra e batem; galinhas correm em volta. o.skip: animal controlado pela cena
 // vagar: a cada ciclo o bicho anda até um ponto perto de casa (passo = velocidade do clipe, sem patinar), depois come/olha e vira
-const wander = (a, i, t) => { const g = a.g, hen = a.sp === 'hen' || a.sp === 'rooster', Tc = hen ? 5.5 + (i % 3) * .8 : a.sp === 'cow' ? 11 : 9, R = hen ? 1.15 : a.sp === 'cow' ? 1.0 : .9, tt = t + a.off * .37, n = Math.floor(tt / Tc), lt = tt - n * Tc;
+const wander = (a, i, t) => { const g = a.g, hen = a.sp === 'hen' || a.sp === 'rooster', Tc = hen ? 5.5 + (i % 3) * .8 : a.sp === 'cow' ? 11 : 9, R = hen ? .75 : a.sp === 'cow' ? 1.0 : .9, tt = t + a.off * .37, n = Math.floor(tt / Tc), lt = tt - n * Tc;
   const pt = m => { const h = Math.sin(m * 12.9898 + i * 78.233) * 43758.5453, u = h - Math.floor(h), h2 = Math.sin(m * 39.346 + i * 11.135) * 24634.634, w = h2 - Math.floor(h2); return a.pen === 'C' ? [clamp(a.home.x + (u - .5) * 2 * R * 1.3, C.x(2.6), C.x(8.2)), clamp(a.home.z + (w - .5) * 2 * R, C.z(2.5), C.z(7.4))] : [a.home.x + (u - .5) * 2 * R, a.home.z + (w - .5) * 2 * R * .8]; };
   const fixa = ([x, z]) => (a.pen === 'C' && x > C.x(5.2) && z < C.z(4.7)) ? [x, C.z(4.8)] : [x, z];   // longe do galinheiro
   const A = fixa(pt(n)), B = fixa(pt(n + 1)), d = Math.hypot(B[0] - A[0], B[1] - A[1]), v = vel(a, 'walk'), tw = d / v;
@@ -112,7 +118,7 @@ run([
     camOn(c, C.x(4.6), C.z(4.3), 8, .76); },
   // 5 — galinheiro: um ovo por dia, até vinte aves (contador no cfg)
   (lf, f, len, c) => { base(); animals(f); contorno(0); andar(lf, W(12, 6.4), W(9.8, 5.2), W(6, 5));
-    camOn(c, C.x(6), C.z(5), lerp(11, 9, easeOut(clamp(lf / len))), .74); },
+    camOn(c, C.x(6.4), C.z(4.4), lerp(10.5, 8.5, easeOut(clamp(lf / len))), .74); },
   // 6 — o galo entra no cercado e para junto das galinhas; ovo fecundado e pintinho = ícones no cfg (sem modelo 3D de pintinho)
   (lf, f, len, c) => { base(); animals(f); contorno(0); const a = ROOST, from = W(7.2, 6.6), to = W(6.4, 5.0), L = Math.hypot(to.x - from.x, to.z - from.z), d = Math.min(L, vel(a, 'walk') * lf / 30);
     a.g.visible = true; a.g.position.set(lerp(from.x, to.x, d / L), 0, lerp(from.z, to.z, d / L)); a.g.rotation.set(0, Math.atan2(to.x - from.x, to.z - from.z), 0);
