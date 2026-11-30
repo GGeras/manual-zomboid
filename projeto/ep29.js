@@ -29,26 +29,25 @@ const HENS = [[6.1, 3.7, .2, 'eat'], [5.9, 5.4, -.3, 'eat'], [7.2, 4.6, 2.4, 'wa
 const ALL = [COW, COW2, SHEEP, SHEEP2, ...HENS];
 // sujeira DENTRO do galinheiro (esterco na porta e no piso de tábua do abrigo), não no chão do cercado: somem na limpeza
 // GALINHEIRO (o jogo não traz sprite de galinheiro): construído em 3D, 2 ladrilhos de largura, frente aberta (piso de tábua visível), ninhos no fundo, rampa e telhado de duas águas
-const COOP = (() => { const g = new THREE.Group(), M = (c, r = .85) => new THREE.MeshStandardMaterial({ color: c, roughness: r }), box = (w, h, d, c, x, y, z, rx = 0, rz = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.rotation.x = rx; m.rotation.z = rz; g.add(m); return m; };
-  const L = 1.9, D = 1.3, H = .95, Y0 = .42, WOOD = '#a98a5e', DARK = '#6d5334', ROOF = '#5b6b4a';
-  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => box(.1, Y0, .1, DARK, sx * (L / 2 - .06), Y0 / 2, sz * (D / 2 - .06)));   // pernas
-  box(L, .06, D, '#8a6a45', 0, Y0, 0);                                  // piso de tábua
-  box(L, H, .06, WOOD, 0, Y0 + H / 2, -D / 2 + .03);                    // parede do fundo
-  [-1, 1].forEach(sx => box(.06, H, D, WOOD, sx * (L / 2 - .03), Y0 + H / 2, 0));  // laterais
-  box(L, .1, .06, DARK, 0, Y0 + H + .02, D / 2 - .03);                   // viga da frente (frente aberta)
-  [[-1, 1]].forEach(() => { const pitch = .5, w = D / 2 / Math.cos(pitch) + .22; [-1, 1].forEach(sz => box(L + .3, .06, w, ROOF, 0, Y0 + H + .22, sz * (D / 4 + .02), sz * pitch)); });
-  [-.6, 0, .6].forEach(x => { box(.42, .3, .34, DARK, x, Y0 + .21, -D / 2 + .25); box(.36, .05, .28, '#d8bd62', x, Y0 + .08, -D / 2 + .25); });   // ninhos com palha
-  [-1, 1].forEach(sx => box(.07, H + .06, .07, DARK, sx * (L / 2 - .04), Y0 + H / 2, D / 2 - .04));   // postes da frente
-  [-.62, -.31, 0, .31, .62].forEach(x => box(.03, H * .55, .03, '#b8b8a8', x, Y0 + H * .3, D / 2 - .02));   // grade de arame (metade de baixo da frente)
-  box(L - .1, .03, .03, '#b8b8a8', 0, Y0 + H * .58, D / 2 - .02);
-  box(L - .2, .05, .05, DARK, 0, Y0 + .5, .12);   // poleiro
-  box(L - .2, .04, .3, '#d8bd62', 0, Y0 + .05, .35);   // palha no piso
-  box(.5, .02, .5, '#5a4630', 0, Y0 + H * .45, -D / 2 + .08);   // portinhola do fundo
-  const ramp = box(.5, .04, 1.0, '#8a6a45', .55, Y0 / 2, D / 2 + .38, .42); for (let k = 0; k < 4; k++) box(.5, .03, .04, DARK, .55, Y0 * (.15 + k * .22), D / 2 + .08 + k * .2, .42);   // rampa com ripas
+const COOP = (() => { const g = new THREE.Group(), M = (c, r = .9) => new THREE.MeshStandardMaterial({ color: c, roughness: r }), box = (w, h, d, c, x, y, z, rx = 0, rz = 0, ry = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); g.add(m); return m; };
+  // igual ao print do jogo: casinha de tábua cinza desgastada, telhado vinho, porta aberta na frente com batente de madeira e piso de tábua
+  const L = 1.7, D = 1.7, H = 1.2, Y0 = .12, WALL = '#7d756b', WALLD = '#665e55', FRAME = '#8a6a45', FLOOR = '#9a7a52', ROOF = '#6b2630', DW = .78;
+  box(L, Y0, D, '#5d5448', 0, Y0 / 2, 0);                                  // base
+  box(L - .1, .03, D - .1, FLOOR, 0, Y0 + .015, 0);                        // piso de tábua
+  box(L, H, .07, WALL, 0, Y0 + H / 2, -D / 2 + .035);                      // fundo
+  [-1, 1].forEach(sx => box(.07, H, D, sx > 0 ? WALLD : WALL, sx * (L / 2 - .035), Y0 + H / 2, 0));   // laterais
+  [-1, 1].forEach(sx => box((L - DW) / 2, H, .07, WALL, sx * (DW / 2 + (L - DW) / 4), Y0 + H / 2, D / 2 - .035));   // frente: dois painéis ao lado da porta
+  box(DW + .12, .12, .09, FRAME, 0, Y0 + H * .82, D / 2 - .03);            // verga da porta
+  [-1, 1].forEach(sx => box(.06, H * .82, .09, FRAME, sx * (DW / 2 + .03), Y0 + H * .41, D / 2 - .03));   // batentes
+  { const d = box(.4, H * .8, .04, FRAME, DW / 2 + .22, Y0 + H * .42, D / 2 + .28, 0, 0, 1.15); }          // porta aberta (de lado)
+  for (let k = 0; k < 6; k++) [-1, 1].forEach(sx => box(.012, H, .005, '#5b544b', sx * (.2 + k * .12) * 0 + (-L / 2 + .2 + k * (L - .4) / 5), Y0 + H / 2, -D / 2 + .075));   // frestas das tábuas
+  const pitch = .42, w = D / 2 / Math.cos(pitch) + .16; [-1, 1].forEach(sz => box(L + .24, .06, w, ROOF, 0, Y0 + H + .2, sz * (D / 4 + .02), sz * pitch));   // telhado de duas águas, vinho
+  box(L + .26, .07, .07, '#3f1820', 0, Y0 + H + .42, 0);                   // cumeeira
+  box(.5, .05, .22, FRAME, 0, Y0 * .5, D / 2 + .13);                       // degrau na porta
   g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return g; })();
 { const p = W(6.55, 3.55); COOP.position.set(p.x, 0, p.z); prop(COOP); }
 // sujeira DENTRO do galinheiro: esterco no piso de tábua (some na limpeza)
-const SUJO = [[-.65, .05], [-.15, .2], [.35, .02], [.7, .22], [.05, -.1]].map(([dx, dz], k) => { const m = prop(PZ.icon3d('Item_Dung_Chicken', .34)); m.position.set(COOP.position.x + dx, .5, COOP.position.z + dz + .1); m.rotation.y = k * 1.3; return m; });
+const SUJO = [[-.65, .05], [-.15, .2], [.35, .02], [.7, .22], [.05, -.1]].map(([dx, dz], k) => { const m = prop(PZ.icon3d('Item_Dung_Chicken', .34)); m.position.set(COOP.position.x + dx * .5, .2, COOP.position.z + dz * .4 + .05); m.rotation.y = k * 1.3; return m; });
 // ÁREA DE ANIMAIS = zona AZUL translúcida sobre os ladrilhos do cercado C (como no jogo), se preenche ladrilho a ladrilho
 const ZON = []; for (let j = 2; j <= 7; j++) for (let i = 2; i <= 8; i++) { const m = prop(new THREE.Mesh(new THREE.PlaneGeometry(.94, .94).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1f5fff', transparent: true, opacity: .0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })));
   const p = W(i, j); m.position.set(p.x, .06, p.z); m.renderOrder = 3; ZON.push(m); }
