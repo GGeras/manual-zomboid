@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-11
+- 2026-11-30 · jose (Claude) · EP29 v4 (refaz o v3, que não chegou ao main): 1 só galinheiro e 2 cochos como sprite inteiro (placa), feno em sprite inteiro, bichos vagam sem patinar, estresse parte do vagar (vacas correm no cercado, sem teleporte), personagem entra andando e sai com o balde na mão (cena 8). Por quê: revisão do Jose (galinheiro/cochos cortados, vacas teleportando, balde largado, cenário parado).
 - 2026-11-30 · jose (Claude) · `ferramentas/libs.bat` (instala sozinho o que faltar: Node/Python/ffmpeg via `instalar.bat`, `playwright-core` via npm, scipy/numpy/pillow via pip); `previa-ep30.bat` chama o libs e roda a versão nova depois do pull. Por quê: PC novo do Jose sem `node_modules` (biblioteca) — o render falharia; tem que ser automático.
 - 2026-11-29 · jose (Claude) · `final-ep28.bat`: se o repo local estiver corrompido, clona uma cópia limpa em `manual-zomboid-novo` e renderiza de lá. Por quê: PC desligou 2x e o `.git` do Jose quebrou.
 - 2026-11-29 · jose (Claude) · `previa-ep28.bat`: depois do `git pull` pergunta Prévia ou Final (chama `final-ep28.bat`). Por quê: Jose não achava o final no PC; o ponto de entrada precisa se atualizar sozinho.

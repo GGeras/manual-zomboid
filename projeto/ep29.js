@@ -28,7 +28,7 @@ COW.pen = COW2.pen = 'A'; SHEEP.pen = SHEEP2.pen = 'B'; ROOST.pen = 'C';
 const HENS = [[6.1, 3.7, .2, 'eat'], [5.9, 5.4, -.3, 'eat'], [7.2, 4.6, 2.4, 'walk'], [5.4, 4.2, 1.9, 'idle'], [6.4, 6.4, -1.2, 'idle']].map(([i, j, r, act], n) => { const h = mk('A_hen', W(i, j), r, { off: n * 37, act }); h.pen = 'C'; return h; });
 const ALL = [COW, COW2, SHEEP, SHEEP2, ...HENS];
 // sujeira DENTRO do galinheiro (esterco na porta e no piso de tábua do abrigo), não no chão do cercado: somem na limpeza
-const SUJO = [[6.42, 3.5], [6.6, 3.62], [6.5, 3.78], [6.72, 3.5]].map(([i, j], k) => { const m = prop(PZ.icon3d('Item_Dung_Chicken', .2)); const p = W(i, j); m.position.set(p.x, .1, p.z); m.rotation.y = k * 1.3; return m; });
+const SUJO = [[6.75, 4.0], [6.95, 4.12], [6.85, 4.3], [7.1, 4.05]].map(([i, j], k) => { const m = prop(PZ.icon3d('Item_Dung_Chicken', .2)); const p = W(i, j); m.position.set(p.x, .1, p.z); m.rotation.y = k * 1.3; return m; });
 // ÁREA DE ANIMAIS = zona AZUL translúcida sobre os ladrilhos do cercado C (como no jogo), se preenche ladrilho a ladrilho
 const ZON = []; for (let j = 2; j <= 7; j++) for (let i = 2; i <= 8; i++) { const m = prop(new THREE.Mesh(new THREE.PlaneGeometry(.94, .94).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1f5fff', transparent: true, opacity: .0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })));
   const p = W(i, j); m.position.set(p.x, .06, p.z); m.renderOrder = 3; ZON.push(m); }
@@ -41,8 +41,16 @@ function pingpong(t, L, v, pause) { const run = L / v, per = 2 * (run + pause); 
   return { d: leg ? 0 : L, dir: leg ? -1 : 1, moving: false, k: (u - run) / pause, hitN, prog: 0 }; }
 const SHAKE = [];
 // o.stress 0..1: vacas e ovelhas correm de uma cerca à outra e batem; galinhas correm em volta. o.skip: animal controlado pela cena
+// vagar: a cada ciclo o bicho anda até um ponto perto de casa (passo = velocidade do clipe, sem patinar), depois come/olha e vira
+const wander = (a, i, t) => { const g = a.g, hen = a.sp === 'hen' || a.sp === 'rooster', Tc = hen ? 5.5 + (i % 3) * .8 : a.sp === 'cow' ? 11 : 9, R = hen ? 1.15 : a.sp === 'cow' ? 1.0 : .9, tt = t + a.off * .37, n = Math.floor(tt / Tc), lt = tt - n * Tc;
+  const pt = m => { const h = Math.sin(m * 12.9898 + i * 78.233) * 43758.5453, u = h - Math.floor(h), h2 = Math.sin(m * 39.346 + i * 11.135) * 24634.634, w = h2 - Math.floor(h2); return a.pen === 'C' ? [clamp(a.home.x + (u - .5) * 2 * R * 1.3, C.x(2.6), C.x(8.2)), clamp(a.home.z + (w - .5) * 2 * R, C.z(2.5), C.z(7.4))] : [a.home.x + (u - .5) * 2 * R, a.home.z + (w - .5) * 2 * R * .8]; };
+  const fixa = ([x, z]) => (a.pen === 'C' && x > C.x(6.2) && z < C.z(4.5)) ? [x, C.z(4.6)] : [x, z];   // longe do galinheiro
+  const A = fixa(pt(n)), B = fixa(pt(n + 1)), d = Math.hypot(B[0] - A[0], B[1] - A[1]), v = vel(a, 'walk'), tw = d / v;
+  if (lt < tw) { const k = lt / tw; g.position.set(lerp(A[0], B[0], k), 0, lerp(A[1], B[1], k)); g.rotation.y = Math.atan2(B[0] - A[0], B[1] - A[1]); play(a, 'walk', lt * 30); }
+  else { g.position.set(B[0], 0, B[1]); g.rotation.y = Math.atan2(B[0] - A[0], B[1] - A[1]) + Math.sin(lt * .5 + i) * .35; play(a, (lt - tw) < (Tc - tw) * .6 && ((n + i) % 3) ? 'eat' : 'idle', lt * 30 + a.off); } };
 function animals(f, o = {}) { const st = o.stress || 0, t = T(f); SHAKE.length = 0;
   ALL.forEach((a, i) => { const g = a.g; if (a === o.skip) return; g.visible = true; g.rotation.set(0, a.ry, 0); g.position.copy(a.home);
+    let w0 = null; if (st > .02 && a.act !== 'walk') { wander(a, i, t); w0 = g.position.clone(); g.position.copy(a.home); g.rotation.set(0, a.ry, 0); }
     if (st > .02 && (a.pen === 'A' || a.pen === 'B')) {
       const [xa, xb] = PEN[a.pen], L = (xb - xa) - 2.4, rate = .55 + .45 * st, v = vel(a, 'run') * rate * .62, p = pingpong(t + a.off / 30, L, v, .5);
       const x = xa + 1.2 + p.d, z = a.home.z; g.position.set(x, 0, z);
@@ -56,9 +64,13 @@ function animals(f, o = {}) { const st = o.stress || 0, t = T(f); SHAKE.length =
       const spd = Math.hypot(x2 - x, z2 - z) / .05; play(a, 'run', t * 30 * spd / (NAT[a.sp + '_run'] * a.s)); }
     else if (a.act === 'walk') { const r = .38, w = vel(a, 'walk') / r * (i % 2 ? 1 : -1), ang = t * w + a.off; g.position.set(a.home.x + Math.sin(ang) * r, 0, a.home.z + Math.cos(ang) * r);
       g.rotation.y = ang + Math.sign(w) * Math.PI / 2; play(a, 'walk', t * 30); }
-    else play(a, a.act === 'eat' || (a.pen !== 'C' && i % 2) ? 'eat' : 'idle', f + a.off); });
+    else if (a.act !== 'walk') wander(a, i, t);
+    else play(a, a.act === 'eat' || (a.pen !== 'C' && i % 2) ? 'eat' : 'idle', f + a.off);
+    if (w0) { const kb = 1 - sm(clamp(st / .35)); if (kb > 0) g.position.lerp(w0, kb); } });
   FENCE.forEach(m => { m.position.y = 0; m.rotation.z = 0; let s = 0; SHAKE.forEach(h => { const d = Math.hypot(m.position.x - h.x, m.position.z - h.z); if (d < 1.4) s = Math.max(s, h.k * h.st * (1 - d / 1.4)); });
     if (s > 0) m.rotation.z = Math.sin(T(f) * 40) * .07 * s; }); }
+const andar = (lf, A, B, alvo) => { const v = VEL.s_walk * .82, L = Math.hypot(B.x - A.x, B.z - A.z), d = Math.min(L, v * lf / 30), k = d / L, x = lerp(A.x, B.x, k), z = lerp(A.z, B.z, k);
+  clip(d < L ? 's_walk' : 's_idle', d < L ? lf * .82 : lf, { x, z, ry: d < L ? face(A.x, A.z, B.x, B.z) : face(B.x, B.z, alvo.x, alvo.z) }); };
 const handR = () => { S.g.updateMatrixWorld(true); return S.pz.bones.Bip01_R_Hand.getWorldPosition(new THREE.Vector3()); };
 const clip = (name, lf, o = {}) => { pose(S, Object.assign({ ry: .8, clip: [name, lf, o.loop !== false] }, o)); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0); };
 const BUCKET_E = prop(PZ.icon3d('Item_Bucket_Empty', .42)), BUCKET_M = prop(PZ.icon3d('Item_Bucket_Milk', .42)), SHEARS = prop(PZ.icon3d('Item_SheepShears', .34));
@@ -78,16 +90,16 @@ run([
   (lf, f, len, c) => { base(); const k = clamp(lf / len), p = W(3.3, 6.5); SUJO.forEach((m, i) => { m.visible = k < .62; }); animals(f);
     clip('s_lootlow', lf, { x: p.x, z: p.z, ry: face(p.x, p.z, C.x(6), C.z(5)) }); if (k < .62) dust(p.x + .6, p.z - .4, lf); camOn(c, C.x(5), C.z(5.2), 9.5, .76); },
   // 2 — área de animais: o contorno amarelo se desenha em volta do cercado (comida, água e abrigo entram no cfg)
-  (lf, f, len, c) => { base(); animals(f); contorno(sm(lf / (len * .55))); const p = W(10, 1.4); clip('s_idle', lf, { x: p.x, z: p.z, ry: face(p.x, p.z, C.x(6), C.z(5)) });
+  (lf, f, len, c) => { base(); animals(f); contorno(sm(lf / (len * .55))); andar(lf, W(12.6, 2.6), W(10, 1.4), W(6, 5));
     camOn(c, C.x(5.6), C.z(4.6), 12.5, .72); },
   // 3 — dois cochos separados: ração num, água no outro (ícones no cfg)
-  (lf, f, len, c) => { base(); animals(f); contorno(1); const p = W(2.6, 4.2); clip('s_idle', lf, { x: p.x, z: p.z, ry: face(p.x, p.z, C.x(4), C.z(4.2)) });
+  (lf, f, len, c) => { base(); animals(f); contorno(1); andar(lf, W(-.4, 4.4), W(2.6, 4.2), W(4, 4.2));
     camOn(c, C.x(4.6), C.z(4.3), lerp(9.5, 7.6, easeOut(clamp(lf / len))), .76); },
   // 4 — chuva enche o cocho de fora; botão direito = chip no cfg
-  (lf, f, len, c) => { base('dawn'); animals(f); contorno(1); clima('chuva', .9); rain(C.x(4.5), C.z(4.3), f, 1); const p = W(2.6, 4.2); clip('s_idle', lf, { x: p.x, z: p.z, ry: face(p.x, p.z, C.x(4), C.z(5)) });
+  (lf, f, len, c) => { base('dawn'); animals(f); contorno(1); clima('chuva', .9); rain(C.x(4.5), C.z(4.3), f, 1); andar(lf, W(-.4, 4.9), W(2.6, 4.4), W(4, 5));
     camOn(c, C.x(4.6), C.z(4.3), 8, .76); },
   // 5 — galinheiro: um ovo por dia, até vinte aves (contador no cfg)
-  (lf, f, len, c) => { base(); animals(f); contorno(1); const p = W(9.8, 5.2); clip('s_idle', lf, { x: p.x, z: p.z, ry: face(p.x, p.z, C.x(6), C.z(5)) });
+  (lf, f, len, c) => { base(); animals(f); contorno(1); andar(lf, W(12, 6.4), W(9.8, 5.2), W(6, 5));
     camOn(c, C.x(6), C.z(5), lerp(11, 9, easeOut(clamp(lf / len))), .74); },
   // 6 — o galo entra no cercado e para junto das galinhas; ovo fecundado e pintinho = ícones no cfg (sem modelo 3D de pintinho)
   (lf, f, len, c) => { base(); animals(f); contorno(1); const a = ROOST, from = W(9.2, 4.3), to = W(7.7, 5.1), L = Math.hypot(to.x - from.x, to.z - from.z), d = Math.min(L, vel(a, 'walk') * lf / 30);
@@ -100,8 +112,8 @@ run([
     const b = side(COW, .36, -.2), cheio = k > .5; (cheio ? BUCKET_M : BUCKET_E).visible = true; (cheio ? BUCKET_M : BUCKET_E).position.set(b.x, .2, b.z); camOn(c, COW.home.x, COW.home.z, 6.2, .74); },
   // 8 — ninguém ordenha: a vaca fica parada, o balde esvazia (calendário passando no cfg)
   (lf, f, len, c) => { base(); animals(f, { skip: COW }); const k = clamp(lf / len); COW.g.visible = true; COW.g.position.copy(COW.home); COW.g.rotation.set(0, COW.ry, 0); PZ.animalClip(COW.g, 'cow_idle', lf);
-    const b = side(COW, .36, -.2), p = side(COW, 1.5, .8); (k < .55 ? BUCKET_M : BUCKET_E).visible = true; (k < .55 ? BUCKET_M : BUCKET_E).position.set(b.x, .2, b.z);
-    clip('s_idle', lf, { x: p.x, z: p.z, ry: face(p.x, p.z, COW.home.x, COW.home.z) }); camOn(c, COW.home.x, COW.home.z, 6.6, .74); },
+    andar(lf, side(COW, 1.0, .3), W(-2.6, 1.8), W(-2.6, 3));   // ele sai andando COM o balde na mão (cheio, depois vazio quando o leite seca)
+    const bk = k < .55 ? BUCKET_M : BUCKET_E; bk.visible = true; bk.position.copy(handR()).add(new THREE.Vector3(0, -.2, 0)); camOn(c, lerp(COW.home.x, W(-2.6, 1.8).x, .4 * easeOut(k)), lerp(COW.home.z, W(-2.6, 1.8).z, .4 * easeOut(k)), 7.4, .74); },
   // 9 — ovelha: tosquia com a tesoura (a lã sai e a ovelha fica tosquiada); meses no cfg
   (lf, f, len, c) => { base(); animals(f, { skip: SHEEP }); const k = clamp(lf / len), shorn = k > .55; const p = side(SHEEP, .66, .05);
     clip('s_shear', lf, { x: p.x, z: p.z, ry: face(p.x, p.z, SHEEP.home.x, SHEEP.home.z) });
