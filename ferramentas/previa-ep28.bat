@@ -11,7 +11,7 @@ set PYTHONUTF8=1
 for /f "usebackq delims=" %%G in (`powershell -NoProfile -Command "(Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name) -join ' + '" 2^>nul`) do set "PLACA=%%G"
 echo %PLACA%| findstr /i "NVIDIA" >nul
 if not errorlevel 1 set "PZ_NVENC=1"
-if "%RENDER_JOBS%"=="" set RENDER_JOBS=6
+if "%RENDER_JOBS%"=="" set RENDER_JOBS=2
 set "CHROME_PATH=C:\Program Files\Google\Chrome\Application\chrome.exe"
 if not exist "%CHROME_PATH%" set "CHROME_PATH=%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"
 set "PZ_CHROME=%CHROME_PATH%"

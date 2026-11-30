@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-11
+- 2026-11-29 · jose (Claude) · `previa-ep28.bat`: 2 renders em paralelo (era 6). Por quê: o PC do Jose travou e desligou duas vezes com 6 Chromes + GPU ao mesmo tempo.
 - 2026-11-29 · jose (Claude) · EP28 rascunho v5: chão da `horta()` em terra texturizada do jogo (caminho claro, canteiro escuro) e neve em placas irregulares com ruído, terra/grama aparecendo por baixo (sem piso branco liso). Por quê: referências do Jose (horta e neve do jogo).
 - 2026-11-29 · jose (Claude) · EP29 cenário v2: galinheiro do jogo (`location_farm_accesories_01_42`/`_50`), sujeira só dentro do galinheiro (ícones de esterco na porta, sem piso escuro), ÁREA DE ANIMAIS = zona azul por ladrilho, 2 cochos inteiros (sem cocho meio-feno/feno-lâmina), mais vegetação. EP16 intacto. Por quê: revisão do Jose (cenário bugado, zona amarela, cochos cortados, cena igual ao EP16).
 - 2026-11-29 · jose (Claude) · EP30 rascunho v2 (`jose/ep30-r3`): água do `lago()` com textura (era plano azul liso) e lago mais estreito com a margem de lá à vista; câmera enquadra pescador + boia (cenas 0–9); vara nova (cabo, carretel) com as DUAS mãos presas por IK a cada quadro; neblina em camadas (bancos de névoa, véu e distância) no lugar do fundo branco; sombra do peixe passou a aparecer (`visible`); touceiras/pedras/plantas ao redor do ponto. Por quê: ajustes do Jose sobre a prévia v1 (tela azul no 00:01, câmera, vara flutuando, neblina, ambientação).
