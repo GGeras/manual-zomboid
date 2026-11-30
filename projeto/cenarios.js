@@ -299,9 +299,21 @@ export function nevada(x, z, f, k = 1) { CAMS.forEach(c => { c.pts.visible = k >
     for (let i = 0; i < c.n; i++) { const fall = (f * (c.vel + R(i + c.seed) * c.vel * .8) + R(i + c.seed + 9) * 8) % 8, y = 8 - fall, sw = Math.sin(f * .035 + i * 1.7) * .3, vento = fall * .22;
       c.pos.set([x + (R(i + c.seed + 1) - .5) * 22 + sw - vento, y, z + (R(i + c.seed + 500) - .5) * 22 + sw - vento], i * 3); }
     c.geo.attributes.position.needsUpdate = true; }); }
-// montinhos de neve macios no chão (manchas brancas de borda suave, deitadas), espalhados entre as plantas e nos caminhos
-export function manchasNeve(C, lista, o = {}) { const G = new THREE.Group(); lista.forEach(([i, j, w, d, op], n) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: soft(), color: '#f4f8ff', transparent: true, opacity: op ?? .6, depthWrite: false }));
-    m.rotation.x = -Math.PI / 2; m.rotation.z = (n * 1.3) % 3.14; m.scale.set(w, d, 1); m.position.set(i, o.y ?? .03, j); m.renderOrder = -1; G.add(m); }); C.G.add(G); return G; }
+// NEVE NO CHÃO v3 (EP28, 29/11): placas irregulares de neve, com a terra/grama aparecendo por baixo (referência: neve do jogo em manchas). Textura de ruído, 5 variações.
+let PLACAS = null;
+function placas() { if (PLACAS) return PLACAS; const N = 160, h = (x, y, sd) => { const v = Math.sin(x * 127.1 + y * 311.7 + sd * 74.7) * 43758.5453; return v - Math.floor(v); };
+  const vn = (x, y, sd) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), w = yf * yf * (3 - 2 * yf);
+    return (h(xi, yi, sd) * (1 - u) + h(xi + 1, yi, sd) * u) * (1 - w) + (h(xi, yi + 1, sd) * (1 - u) + h(xi + 1, yi + 1, sd) * u) * w; };
+  PLACAS = [0, 1, 2, 3, 4].map(sd => { const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'), im = g.createImageData(N, N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx = (x / N - .5) * 2, dy = (y / N - .5) * 2, d = Math.hypot(dx, dy);
+      const n = vn(x / 22, y / 22, sd) * .55 + vn(x / 9, y / 9, sd + 7) * .3 + vn(x / 3.5, y / 3.5, sd + 13) * .15, v = (1 - d * 1.05) + (n - .5) * 1.0;
+      const t = Math.min(1, Math.max(0, (v - .08) / .2)), a = t * t * (3 - 2 * t), tex = (vn(x / 2.2, y / 2.2, sd + 21) - .5) * 26, o = (y * N + x) * 4;
+      im.data[o] = 238 + tex * .6; im.data[o + 1] = 244 + tex * .6; im.data[o + 2] = 252 + tex * .3; im.data[o + 3] = a * 255; }
+    g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; });
+  return PLACAS; }
+// lista = [i, j, largura, profundidade, opacidade] em tiles
+export function manchasNeve(C, lista, o = {}) { const G = new THREE.Group(), T = placas(); lista.forEach(([i, j, w, d, op], n) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T[n % T.length], transparent: true, opacity: op ?? .95, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.rotation.z = (n * 1.7) % 6.28; m.scale.set(w, d, 1); m.position.set(i, (o.y ?? .03) + (n % 5) * .0008, j); m.renderOrder = -1; G.add(m); }); C.G.add(G); return G; }
 // poças de chuva no chão (como no jogo: manchas escuras e brilhantes) com pingos fazendo anéis
 const POCAS = prop(new THREE.Group()), poMat = new THREE.MeshBasicMaterial({ color: '#2f3d4a', transparent: true, opacity: .62, depthWrite: false }), rings = [];
 export function pocas(C, lista) { lista.forEach(([i, j, w, d], n) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 28), poMat); m.rotation.x = -Math.PI / 2; m.scale.set(w, d, 1); m.position.set(C.x(i), .04, C.z(j)); POCAS.add(m);
@@ -488,14 +500,14 @@ export function quarto(x0, z0, o = {}) {
 const HORTA_SPR = { tomate: 64, batata: 40, repolho: 16, cenoura: 32 };   // primeiro sprite de cada planta (farming_vegetableconf_vegetables_sprites.lua)
 export function horta(x0, z0, o = {}) {
   const C = cena(x0, z0), inv = !!o.inverno, tn = inv ? '#e6ecf4' : null;
-  C.chao(inv ? PISO.neve : PISO.grama, -22, -22, 22, 22, { seed: 25 });
+  C.chao(PISO.grama, -22, -22, 22, 22, { seed: 25, tint: inv ? '#8f9a96' : null });   // inverno: grama fria e escura; a neve vem em placas por cima
   casaFora(C, -10, 5, -15, -9, { parede: 'tora', janelas: [-6, 3, 'w-12'], tetoTint: inv ? '#f4f7fb' : '#c8a47c', cortina: 'fixtures_windows_curtains_01_10' });
   // PISO da horta (v4, 29/11): só os 4 canteiros são terra; tudo em volta (borda, corredor central, corredor da frente) é laje de pedra clara (neve no inverno)
   // — assim o que é chão de plantação fica separado do caminho. Canteiros 3 x 2: tomate (-3..-1, -3..-2), batata (1..3, -3..-2), repolho (-3..-1, 0..1), cenoura (1..3, 0..1).
-  const TERRA = ['blends_natural_01_96', 'blends_natural_01_101', 'blends_natural_01_102', 'blends_natural_01_103'], CAM = inv ? PISO.neve : [PISO.calcada[0]];
-  for (const [i0, j0, i1, j1] of [[-3, -3, -1, -2], [1, -3, 3, -2], [-3, 0, -1, 1], [1, 0, 3, 1]]) C.chao(TERRA, i0, j0, i1, j1, { y: .018, seed: 4, tint: inv ? '#c9c4bd' : null });
+  const TERRA = ['blends_natural_01_96', 'blends_natural_01_101', 'blends_natural_01_102', 'blends_natural_01_103'], CAM = PISO.terra;
+  for (const [i0, j0, i1, j1] of [[-3, -3, -1, -2], [1, -3, 3, -2], [-3, 0, -1, 1], [1, 0, 3, 1]]) C.chao(TERRA, i0, j0, i1, j1, { y: .018, seed: 4, tint: inv ? '#a9a39b' : null });
   for (const [i0, j0, i1, j1] of [[-4, -4, 4, -4], [-4, -1, 4, -1], [-4, 2, 4, 3], [-4, -3, -4, -2], [0, -3, 0, -2], [4, -3, 4, -2], [-4, 0, -4, 1], [0, 0, 0, 1], [4, 0, 4, 1]])
-    C.chao(CAM, i0, j0, i1, j1, { y: .019, seed: 9, tint: inv ? null : '#e6dcc4' });
+    C.chao(CAM, i0, j0, i1, j1, { y: .019, seed: 9, tint: inv ? '#b9b4ad' : '#d8c29b' });   // caminho: terra batida clara (textura do jogo), canteiro: terra escura
   // cerca de estacas branca (portão aberto na frente, i = 0)
   for (let i = -4; i <= 4; i++) { C.parede('N', 'fencing_01_5', i, -4, { tint: tn }); if (i !== 0) C.parede('N', 'fencing_01_5', i, 4, { tint: tn }); }
   for (let j = -4; j <= 3; j++) { C.parede('W', 'fencing_01_4', -4, j, { tint: tn }); C.parede('W', 'fencing_01_4', 5, j, { tint: tn }); }
@@ -533,8 +545,10 @@ export function horta(x0, z0, o = {}) {
   // mais grama: tufos curtos em volta da casa, do galinheiro e junto da cerca
   if (!inv) for (let i = -12; i <= 8; i++) for (const j of [-8, -4, 5, 6]) { if (Math.abs(i) <= 5 && j >= -4 && j <= 5) continue; if ((i * 7 + j * 3) % 3) C.placa('e_newgrass_1_' + CAP[Math.abs(i * 5 + j) % CAP.length], i + .3, j + .2, { fz: .35 }); }
   [[-12, -4], [11, -6], [-11, 7], [12, 8]].forEach(([i, j], k) => arvore(C, i, j, inv ? 'inverno' : 'verao', k));
-  if (inv) { const MS = []; for (let k = 0; k < 46; k++) { const i = -4.2 + R(k + 11) * 8.4, j = -4.2 + R(k + 61) * 7.4; MS.push([i, j, .55 + R(k + 5) * .7, .38 + R(k + 8) * .45, .42 + R(k + 3) * .3]); }
-    manchasNeve(C, MS); }   // neve acumulada em volta das plantas (inverno)
+  if (inv) { const MS = [];   // fora da horta: placas grandes; dentro: menores, deixando a terra dos canteiros aparecer
+    for (let k = 0; k < 110; k++) { const i = -11 + R(k + 3) * 22, j = -10 + R(k + 41) * 20; if (Math.abs(i) < 5.2 && j > -5.2 && j < 4.6) continue; MS.push([i, j, 2.2 + R(k + 7) * 2.6, 1.8 + R(k + 19) * 2.2, .96]); }
+    for (let k = 0; k < 44; k++) { const i = -4.3 + R(k + 111) * 8.6, j = -4.3 + R(k + 161) * 7.6; MS.push([i, j, 1.2 + R(k + 5) * 1.4, .9 + R(k + 8) * 1.0, .93]); }
+    manchasNeve(C, MS); }   // neve em placas irregulares (inverno)
   const H = { C, at: C.at, P, MATO,
     // estado de um canteiro: 'ok' | 'unhealthy' | 'dying' | 'dead'. Só as plantas já crescidas (estágio 4+) adoecem/secam; as mudas ficam como estão (só morrem de vez no 'dead').
     // solo = terra arada: com '*' vale para todos os quadrados; com um nome, só para os 2 principais (os extras seguem plantados).
