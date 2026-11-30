@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-11
+- 2026-11-29 · jose (Claude) · `ferramentas/final-ep28.bat`: render FINAL do EP28 (alta qualidade, 2 em paralelo, guarda o anterior). Por quê: Jose aprovou a prévia visual e a prévia é só 540p/15fps.
 - 2026-11-29 · jose (Claude) · `previa-ep28.bat`: 2 renders em paralelo (era 6). Por quê: o PC do Jose travou e desligou duas vezes com 6 Chromes + GPU ao mesmo tempo.
 - 2026-11-29 · jose (Claude) · EP28 rascunho v5: chão da `horta()` em terra texturizada do jogo (caminho claro, canteiro escuro) e neve em placas irregulares com ruído, terra/grama aparecendo por baixo (sem piso branco liso). Por quê: referências do Jose (horta e neve do jogo).
 - 2026-11-29 · jose (Claude) · EP29 cenário v2: galinheiro do jogo (`location_farm_accesories_01_42`/`_50`), sujeira só dentro do galinheiro (ícones de esterco na porta, sem piso escuro), ÁREA DE ANIMAIS = zona azul por ladrilho, 2 cochos inteiros (sem cocho meio-feno/feno-lâmina), mais vegetação. EP16 intacto. Por quê: revisão do Jose (cenário bugado, zona amarela, cochos cortados, cena igual ao EP16).
