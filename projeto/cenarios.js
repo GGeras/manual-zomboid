@@ -704,13 +704,22 @@ export function lago(x0, z0, o = {}) {
   const glintTex2 = glintTex.clone(); glintTex2.needsUpdate = true; glintTex2.repeat.set(5, 1.1);
   // faixa de profundidade: raso claro-esverdeado na margem de cá, mais fundo no meio, reflexo escuro da mata na margem de lá (v = 1 é o lado de lá)
   const prof = cv2(1024, 256, (x, w, h) => { const g = x.createLinearGradient(0, h, 0, 0);
-    g.addColorStop(0, 'rgba(150,185,150,.55)'); g.addColorStop(.1, 'rgba(110,160,160,.28)'); g.addColorStop(.3, 'rgba(10,40,60,.18)'); g.addColorStop(.6, 'rgba(10,50,70,.28)'); g.addColorStop(.82, 'rgba(18,48,42,.55)'); g.addColorStop(1, 'rgba(8,24,20,.85)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    g.addColorStop(0, 'rgba(140,170,140,.30)'); g.addColorStop(.06, 'rgba(120,165,155,.26)'); g.addColorStop(.16, 'rgba(100,150,155,.14)'); g.addColorStop(.3, 'rgba(10,40,60,.18)'); g.addColorStop(.6, 'rgba(10,50,70,.28)'); g.addColorStop(.82, 'rgba(18,48,42,.55)'); g.addColorStop(1, 'rgba(8,24,20,.85)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
     for (let k = 0; k < 90; k++) { const px = R2(k + 500) * w, ww = 6 + R2(k + 520) * 18, hh = 20 + R2(k + 540) * 70; tile(x, w, h, () => { const gg = x.createLinearGradient(0, 0, 0, hh); gg.addColorStop(0, 'rgba(6,22,18,' + (.1 + R2(k + 560) * .2) + ')'); gg.addColorStop(1, 'rgba(6,22,18,0)'); x.fillStyle = gg; x.fillRect(px, 0, ww, hh); }); } });
   prof.wrapS = THREE.ClampToEdgeWrapping; prof.wrapT = THREE.ClampToEdgeWrapping;
   const LW = 6.2, mAg = new THREE.MeshLambertMaterial({ color: AGUA, map: baseTex, emissive: '#16424f', emissiveIntensity: .35 });
   const ag = new THREE.Mesh(new THREE.PlaneGeometry(45, LW), mAg); ag.rotation.x = -Math.PI / 2; ag.position.set(0, .015, -LW / 2 - .05); ag.receiveShadow = true; C.G.add(ag);
   const cam2 = (tex, op, y, blend) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(45, LW), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: op, depthWrite: false, blending: blend || THREE.NormalBlending })); m.rotation.x = -Math.PI / 2; m.position.set(0, y, -LW / 2 - .05); C.G.add(m); return m; };
   cam2(prof, 1, .02); const gl1 = cam2(glintTex, .2, .03, THREE.AdditiveBlending), gl2 = cam2(glintTex2, .2, .032, THREE.AdditiveBlending);
+  // MARGEM (v4): faixa de lama molhada (escura) do lado da terra, areia rasa do lado da água e linha de espuma irregular; tudo acompanha a luz (L.luz)
+  const margTex = cv2(1024, 128, (x, w, h) => { x.clearRect(0, 0, w, h);
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(150,175,140,0)'); g.addColorStop(.3, 'rgba(160,178,140,.38)'); g.addColorStop(.5, 'rgba(205,212,195,.16)'); g.addColorStop(.56, 'rgba(58,44,30,.5)'); g.addColorStop(.8, 'rgba(58,44,30,.28)'); g.addColorStop(1, 'rgba(58,44,30,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    for (let k = 0; k < 140; k++) { const px = R2(k + 1000) * w, py = h * (.44 + R2(k + 1040) * .1), L = 10 + R2(k + 1080) * 38; tile(x, w, h, () => { x.fillStyle = 'rgba(255,255,255,' + (.07 + R2(k + 1120) * .14) + ')'; x.beginPath(); x.ellipse(px, py, L, 1.6 + R2(k + 1160) * 3.2, 0, 0, 6.29); x.fill(); }); }
+    for (let k = 0; k < 70; k++) { const px = R2(k + 1200) * w, py = h * (.58 + R2(k + 1240) * .22), L = 8 + R2(k + 1280) * 26; tile(x, w, h, () => { x.fillStyle = 'rgba(30,22,14,' + (.15 + R2(k + 1320) * .2) + ')'; x.beginPath(); x.ellipse(px, py, L, 2 + R2(k + 1360) * 3, 0, 0, 6.29); x.fill(); }); } });
+  margTex.wrapS = THREE.RepeatWrapping; margTex.wrapT = THREE.ClampToEdgeWrapping; margTex.repeat.set(3, 1);
+  const mMarg = new THREE.MeshBasicMaterial({ map: margTex, transparent: true, depthWrite: false }), marg = new THREE.Mesh(new THREE.PlaneGeometry(45, 1.5), mMarg); marg.rotation.x = -Math.PI / 2; marg.position.set(0, .05, -.02); C.G.add(marg);
+  const mFar = mMarg.clone(); const margF = new THREE.Mesh(new THREE.PlaneGeometry(45, 1.5), mFar); margF.rotation.set(-Math.PI / 2, 0, Math.PI); margF.position.set(0, .05, -LW - .08); C.G.add(margF);
+  const tintOver = [mMarg, mFar];
   const brilho = [];
   // NÉVOA (v3): camadas baixas de bruma sobre a água e a margem, que andam devagar (a névoa do jogo é um véu baixo e leitoso, não só distância)
   const nevTex = cv2(512, 512, (x, w, h) => { x.clearRect(0, 0, w, h);
@@ -760,6 +769,8 @@ export function lago(x0, z0, o = {}) {
       aneis.forEach(m => { const { n } = m.userData, a = (t * .45 + n / 3) % 1; m.scale.setScalar(.12 + a * .9); m.material.opacity = .55 * (1 - a) * kO; });
       return L; },
     cor(c) { mAg.color.set(c); return L; },
+    // luz(c): cor da luz nos ladrilhos (margem, relva, plantas) e nas faixas da margem — muda junto com amanhecer/entardecer/chuva/neblina
+    luz(c) { tileLuz(c); tintOver.forEach(m => m.color.set(c)); prof.userData.t = c; return L; },
     // nevoa(f, k): k 0..1 — bruma baixa andando sobre o lago (0 = desliga)
     nevoa(f, k = 0, alvo = [0, 0]) { const t = f / 30; const ctr = new THREE.Vector3(alvo[0] - C.G.position.x, 0, alvo[1] - C.G.position.z);
       bancos.forEach(m => { const { x0, y0, v, op, k: q } = m.userData; m.visible = k > .01; const x = ((x0 + v * t * .8 + 14) % 28 + 28) % 28 - 14;
