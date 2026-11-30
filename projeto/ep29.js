@@ -51,12 +51,10 @@ const wander = (a, i, t) => { const g = a.g, hen = a.sp === 'hen' || a.sp === 'r
 function animals(f, o = {}) { const st = o.stress || 0, t = T(f); SHAKE.length = 0;
   ALL.forEach((a, i) => { const g = a.g; if (a === o.skip) return; g.visible = true; g.rotation.set(0, a.ry, 0); g.position.copy(a.home);
     let w0 = null; if (st > .02 && a.act !== 'walk') { wander(a, i, t); w0 = g.position.clone(); g.position.copy(a.home); g.rotation.set(0, a.ry, 0); }
-    if (st > .02 && (a.pen === 'A' || a.pen === 'B')) {
-      const [xa, xb] = PEN[a.pen], L = (xb - xa) - 2.4, rate = .55 + .45 * st, v = vel(a, 'run') * rate * .62, p = pingpong(t + a.off / 30, L, v, .5);
-      const x = xa + 1.2 + p.d, z = a.home.z; g.position.set(x, 0, z);
-      if (p.moving) { g.rotation.y = p.dir > 0 ? Math.PI / 2 : -Math.PI / 2; play(a, 'run', p.prog / vel(a, 'run') * 30); }
-      else { const back = Math.sin(Math.min(1, p.k * 3) * Math.PI) * .18; g.position.x -= p.dir * back; g.rotation.y = (p.dir > 0 ? Math.PI / 2 : -Math.PI / 2) + sm(p.k) * Math.PI * (i % 2 ? 1 : -1);
-        play(a, 'walk', p.k * 30 * .5 + i * 7); if (p.k < .4) SHAKE.push({ x: x + p.dir * .9, z, k: 1 - p.k / .4, st }); } }
+    if (st > .02 && (a.pen === 'A' || a.pen === 'B')) {   // corrida em volta do cercado (elipse, sem virar parado): sentido e fase por bicho, nunca atravessa a cerca
+      const [xa, xb] = PEN[a.pen], cx = (xa + xb) / 2, cz = C.z(-4.5), rx = (xb - xa) / 2 - 1.5, rz = 1.5, dir = 1, sp = vel(a, 'run') * (.55 + .45 * st) * .62, w = sp / ((rx + rz) / 2), ph = (i % 2) * Math.PI;
+      const P = tt => [cx + Math.cos(dir * w * tt + ph) * rx, cz + Math.sin(dir * w * tt + ph) * rz]; const [x, z] = P(t), [x2, z2] = P(t + .05);
+      g.position.set(x, 0, z); g.rotation.y = Math.atan2(x2 - x, z2 - z); play(a, 'run', t * 30 * (Math.hypot(x2 - x, z2 - z) / .05) / vel(a, 'run') * 1.0); if (st > .3) SHAKE.push({ x: x + (x2 - x) * 8, z: z + (z2 - z) * 8, k: .8, st }); }
     else if (st > .02 && a.pen === 'C') {
       const [xa, xb, za, zb] = PEN.C, cx = C.x(6.3), cz = C.z(5.2), w1 = .9 + (i % 3) * .17, w2 = 1.3 + (i % 2) * .21, ph = i * 1.7;
       const P = tt => [cx + Math.sin(w1 * tt + ph) * 1.6, cz + Math.sin(w2 * tt + ph * .6) * 1.15]; const [x, z] = P(t), [x2, z2] = P(t + .05);
@@ -113,7 +111,7 @@ run([
   // 8 — ninguém ordenha: a vaca fica parada, o balde esvazia (calendário passando no cfg)
   (lf, f, len, c) => { base(); animals(f, { skip: COW }); const k = clamp(lf / len); COW.g.visible = true; COW.g.position.copy(COW.home); COW.g.rotation.set(0, COW.ry, 0); PZ.animalClip(COW.g, 'cow_idle', lf);
     andar(lf, side(COW, 1.0, .3), W(-2.6, 1.8), W(-2.6, 3));   // ele sai andando COM o balde na mão (cheio, depois vazio quando o leite seca)
-    const bk = k < .55 ? BUCKET_M : BUCKET_E; bk.visible = true; bk.position.copy(handR()).add(new THREE.Vector3(0, -.2, 0)); camOn(c, lerp(COW.home.x, W(-2.6, 1.8).x, .4 * easeOut(k)), lerp(COW.home.z, W(-2.6, 1.8).z, .4 * easeOut(k)), 7.4, .74); },
+    const bk = BUCKET_M; bk.visible = true; bk.position.copy(handR()).add(new THREE.Vector3(0, -.2, 0)); camOn(c, lerp(COW.home.x, W(-2.6, 1.8).x, .4 * easeOut(k)), lerp(COW.home.z, W(-2.6, 1.8).z, .4 * easeOut(k)), 7.4, .74); },
   // 9 — ovelha: tosquia com a tesoura (a lã sai e a ovelha fica tosquiada); meses no cfg
   (lf, f, len, c) => { base(); animals(f, { skip: SHEEP }); const k = clamp(lf / len), shorn = k > .55; const p = side(SHEEP, .66, .05);
     clip('s_shear', lf, { x: p.x, z: p.z, ry: face(p.x, p.z, SHEEP.home.x, SHEEP.home.z) });
