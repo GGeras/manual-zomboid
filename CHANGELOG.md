@@ -4,6 +4,7 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 
 ## 2026-11
 - 2026-11-29 · jose (Claude) · EP30 rascunho v3 (`jose/ep30-r4`): braço esquerdo relaxado ao lado do corpo (não cruza mais o tronco), só a direita segura a vara no carretel; margem do lago com lama molhada, areia rasa e espuma; luz dos ladrilhos da margem/relva/plantas acompanha amanhecer, anoitecer, chuva e neblina (`L.luz`, via `tileLuz`). Por quê: ajustes do Jose na prévia v2.
+- 2026-11-29 · jose (Claude) · `build.py`: prévia/rascunho em 360p (scale 0.3334, era 0.5 = 540p). Por quê: pedido do Jose — prévia mais rápida; o final segue em alta qualidade.
 - 2026-11-29 · jose (Claude) · EP29 v3: 1 só galinheiro e 2 cochos como sprite inteiro (placa), sem balde largado na cena 8, bichos vagam (andam/comem/olham, sem patinar) e o personagem entra andando nas cenas 2–5. Por quê: revisão do Jose (galinheiro/cochos pela metade, balde sozinho, cena parada).
 - 2026-11-29 · jose (Claude) · `ferramentas/final-ep28.bat`: render FINAL do EP28 (alta qualidade, 2 em paralelo, guarda o anterior). Por quê: Jose aprovou a prévia visual e a prévia é só 540p/15fps.
 - 2026-11-29 · jose (Claude) · `previa-ep28.bat`: 2 renders em paralelo (era 6). Por quê: o PC do Jose travou e desligou duas vezes com 6 Chromes + GPU ao mesmo tempo.
