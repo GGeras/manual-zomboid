@@ -110,7 +110,7 @@ export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 
   if (o.producao) { [[0.6, 8.5], [10.5, 8.8], [11.5, 1.2], [-12.5, -8.5], [-1.5, 3.8], [9.8, -9.2]].forEach(([i, j], k) => C.obj('f_bushes_1_' + [100, 103, 105, 101, 103, 100][k], i, j, { w: .6, d: .6 }));   // EP29: mais vegetação em volta dos cercados
     [[-6, 8], [13, 4]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k + 2)); }
   // EP29: UM galinheiro (_42, porta aberta) e 2 cochos inteiros (_4) como sprite inteiro (placa): a caixa recortava o desenho
-  if (o.producao) { C.placa('location_farm_accesories_01_42', 7.0, 3.9); C.placa('location_farm_accesories_01_43', 7.0, 2.9); [3.4, 5.6].forEach(j => { C.placa('location_farm_accesories_01_4', 3.7, j); C.placa('location_farm_accesories_01_5', 3.7, j - 1); }); }
+  if (o.producao) { [3.4, 5.6].forEach(j => { C.placa('location_farm_accesories_01_4', 3.7, j); C.placa('location_farm_accesories_01_5', 3.7, j - 1); }); }
   [[-14, -4], [13, -6], [-14, 6], [14, 9], [-7, 10]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k));
   [[-5, 4], [-9, 6], [11, 0], [-13, 2]].forEach(([i, j], k) => C.obj('f_bushes_1_' + [100, 103, 105, 101][k], i, j, { w: .6, d: .6 }));
   return { C, at: C.at, A: C.at(-7, -4.5), B: C.at(6, -4.5), G: C.at(5, 4.5) };
