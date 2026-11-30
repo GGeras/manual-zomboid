@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-11
+- 2026-11-30 · jose (Claude) · EP29: galinheiro refeito igual ao print do jogo (casinha de tábua cinza, telhado vinho de duas águas, porta aberta com batente, piso de tábua, degrau); sujeira no piso dele. Por quê: Jose mandou print real e pediu galinheiro igual ao jogo.
 - 2026-11-30 · jose (Claude) · `ferramentas/extrair-galinheiro.bat`: extrai do jogo os sprites do Chicken Hutch para `referencias/galinheiro/`. Por quê: o galinheiro do EP29 está em 3D inventado; precisa ser o sprite do jogo (sem acesso à pasta do jogo daqui).
 - 2026-11-30 · jose (Claude) · EP29 final: galinheiro com grade, poleiro, palha e telhado mais claro; galinhas vagam menos (não encostam na cerca), 1 galinha sai do canto; câmera da cena 5 centrada no galinheiro; capa v5 "ELAS PODEM / MORRER" (grupo ESTAÇÕES, centro) + `ferramentas/final-ep29.bat`. Por quê: pedido do Jose (ajustar galinheiro/galinhas e preparar o final).
 - 2026-11-30 · jose (Claude) · EP29 v6: o jogo não tem sprite de galinheiro (`_42`/`_43` são galpão), então o galinheiro agora é 3D (2 ladrilhos, frente aberta, ninhos, rampa, telhado), dentro do cercado, com a sujeira no piso dele; galo entra por dentro do cercado; zona azul só nas cenas 2–4. Por quê: revisão do Jose (galinheiro pela metade, galo atravessando, zona azul no fecho).
