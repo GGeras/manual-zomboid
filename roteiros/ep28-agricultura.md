@@ -2,10 +2,10 @@
 ep: 28
 tema: Agricultura
 responsavel: jose
-status: validado
+status: aprovado
 build: B42.22
 fatos: [agr-meses-plantio, agr-fora-do-mes, agr-sem-nov-dez, agr-mes-batata, agr-mes-tomate, agr-mes-repolho-cenoura, agr-agua-nivel, agr-agua-tomate-cenoura, agr-agua-falta, agr-chuva, agr-mato-dobro, agr-mato-doenca, agr-inverno]
-video: rascunho v2 (29/11) — prévia por ferramentas/previa-ep28.bat
+video: (final: ferramentas/final-ep28.bat)
 ---
 
 # EP 28 — Agricultura · ROTEIRO v1 (aprovado pelo Jose 27/11; fatos em info-validada/agricultura.md, arquivos do jogo B42.22)
