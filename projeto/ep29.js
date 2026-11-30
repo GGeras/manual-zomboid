@@ -47,7 +47,7 @@ const COOP = (() => { const g = new THREE.Group(), M = (c, r = .9) => new THREE.
   g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return g; })();
 { const p = W(6.55, 3.55); COOP.position.set(p.x, 0, p.z); prop(COOP); }
 // sujeira DENTRO do galinheiro: esterco no piso de tábua (some na limpeza)
-const SUJO = [[-.65, .05], [-.15, .2], [.35, .02], [.7, .22], [.05, -.1]].map(([dx, dz], k) => { const m = prop(PZ.icon3d('Item_Dung_Chicken', .34)); m.position.set(COOP.position.x + dx * .5, .2, COOP.position.z + dz * .4 + .05); m.rotation.y = k * 1.3; return m; });
+const SUJO = [[6.05, 4.0], [6.25, 4.12], [6.15, 4.3], [6.4, 4.05], [6.0, 4.22]].map(([i, j], k) => { const m = prop(PZ.icon3d('Item_Dung_Chicken', .26)); const p = W(i, j); m.position.set(p.x, .12, p.z); m.rotation.y = k * 1.3; return m; });
 // ÁREA DE ANIMAIS = zona AZUL translúcida sobre os ladrilhos do cercado C (como no jogo), se preenche ladrilho a ladrilho
 const ZON = []; for (let j = 2; j <= 7; j++) for (let i = 2; i <= 8; i++) { const m = prop(new THREE.Mesh(new THREE.PlaneGeometry(.94, .94).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1f5fff', transparent: true, opacity: .0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })));
   const p = W(i, j); m.position.set(p.x, .06, p.z); m.renderOrder = 3; ZON.push(m); }
@@ -95,7 +95,7 @@ const side = (a, d, fz = 0) => ({ x: a.home.x + Math.sin(a.ry + Math.PI / 2) * d
 const TRILHA = W(-.5, 1.2);
 // todo quadro parte do mesmo estado: tudo que é de cena some aqui e a cena liga o que precisa
 const base = (kind = 'day') => { light(kind); tileLuz(kind === 'dawn' ? '#ffe6cc' : '#ffffff'); clima('', 0); C.show();
-  COOP.visible = true; SUJO.forEach(m => { m.visible = false; }); contorno(0); BUCKET_E.visible = BUCKET_M.visible = SHEARS.visible = false; SHORN.g.visible = false; ROOST.g.visible = false; SHEEP.g.visible = true; };
+  COOP.visible = false; SUJO.forEach(m => { m.visible = false; }); contorno(0); BUCKET_E.visible = BUCKET_M.visible = SHEARS.visible = false; SHORN.g.visible = false; ROOST.g.visible = false; SHEEP.g.visible = true; };
 const dust = (x, z, lf, n = 3) => { for (let i = 0; i < n; i++) puff(x + (i - 1) * .3, .15, z, (lf * 1.2 + i * 9) % 30, { n: 1, seed: i + 2, life: 30, size: .14, rise: .35, color: '#8a7a66', op: .55 }); };
 const zFar = (f, ids = [1, 4, 7]) => [[-13.5, -6], [-13.5, -3.6], [-13.8, -1.6]].forEach(([i, j], n) => zWalk(Z[ids[n]], n, f, C.x(i), C.z(j) + Math.sin(T(f) * .4 + n) * .4, Math.PI / 2 + .3, .5));
 
