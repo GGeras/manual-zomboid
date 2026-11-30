@@ -45,8 +45,10 @@ function rod(tilt, bob, line = true, o = {}) { S.g.updateMatrixWorld(true);
   const ry = S.g.rotation.y + (o.yaw || 0), f = new V3(Math.sin(ry), 0, Math.cos(ry)), d = new V3(f.x * Math.cos(tilt), Math.sin(tilt), f.z * Math.cos(tilt));
   const sR = new V3().setFromMatrixPosition(S.aR.a.matrixWorld), sL = new V3().setFromMatrixPosition(S.aL.a.matrixWorld), mid = sR.clone().add(sL).multiplyScalar(.5);
   const up = o.up ?? clamp((tilt - .45) / 1.0);
-  const gR = mid.clone().add(sR.clone().sub(mid).multiplyScalar(.5)).addScaledVector(f, .4).add(new V3(0, lerp(-.3, .05, up), 0)), gL = gR.clone().addScaledVector(d, -.28).add(sL.clone().sub(mid).multiplyScalar(.12));
-  alcanca('R', gR); alcanca('L', gL);
+  const out = sR.clone().sub(mid).multiplyScalar(.2), gR = sR.clone().add(out).addScaledVector(f, .34).add(new V3(0, lerp(-.3, .05, up), 0));
+  alcanca('R', gR);
+  // braço esquerdo relaxado ao lado do corpo (antes cruzava o tronco): só a direita segura a vara, no carretel
+  S.aL.a.rotation.set(-.22, 0, .07); S.aL.el.rotation.set(-.45, 0, 0); S.g.updateMatrixWorld(true);
   ROD.visible = true; ROD.position.copy(gR).addScaledVector(d, -.45); ROD.quaternion.setFromUnitVectors(new V3(0, 0, 1), d); ROD.updateMatrixWorld(true);
   const tip = new V3(0, 0, ROD_L).applyMatrix4(ROD.matrixWorld);
   BOB.visible = !!bob; if (bob) BOB.position.copy(bob);
@@ -56,7 +58,8 @@ const splash = (p, age, seed = 0, k = 1) => puff(p.x, .05, p.z, age, { n: 8, see
 const boia = (f, j = O1, amp = .015) => W(j[0], j[1]).add(new THREE.Vector3(0, Math.sin(T(f) * 4) * amp, 0));
 function pescador(o = {}) { pose(S, Object.assign({ x: LC.x(SX), z: LC.z(SZ), ry: Math.PI, ph: 0, amp: 0, hold: 1, lean: -.04 }, o)); S.bat.visible = false; }
 // tempo e névoa: cada cena define (nada vaza para a próxima)
-function ceu(kind, nevoa = 0) { light(kind); L.cor(kind === 'dawn' || kind === 'dark' ? L.AGUA : '#2f6676'); scene.fog.near = lerp(96, 56, nevoa); scene.fog.far = lerp(150, 128, nevoa); if (nevoa > 0) { scene.fog.color.set('#a3aeb0'); scene.background.set('#8f9b9e'); L.cor('#7d999c'); } }
+const LUZ = { dawn: '#f2c9a8', day: '#ffffff', dark: '#6f80a8' };
+function ceu(kind, nevoa = 0) { light(kind); L.luz(nevoa > 0 ? '#' + [0, 2, 4].map(i => Math.round(lerp(255, parseInt('c6d0d2'.slice(i, i + 2), 16), nevoa)).toString(16).padStart(2, '0')).join('') : LUZ[kind] || '#ffffff'); L.cor(kind === 'dawn' || kind === 'dark' ? L.AGUA : '#2f6676'); scene.fog.near = lerp(96, 56, nevoa); scene.fog.far = lerp(150, 128, nevoa); if (nevoa > 0) { scene.fog.color.set('#a3aeb0'); scene.background.set('#8f9b9e'); L.cor('#7d999c'); } }
 function limpa() { LC.show(); L.nevoa(0, 0); SOMBRA.material.opacity = 0; PEIXE.visible = false; Z.forEach(z => { z.g.visible = false; }); clima('chuva', 0); rain(0, 0, 0, 0); }
 // câmera atrás e à direita do pescador olhando a água (a câmera do projeto olha de +x,+z)
 const cam = (c, h, sy = .74, dx = 0, dz = 0) => camOn(c, LC.x(SX - .2 + dx), LC.z(SZ - 1.85 + dz), h, sy);   // enquadra o pescador E a boia (ponto médio entre os dois)
@@ -94,7 +97,7 @@ run([
     cam(c, 7.6, .74); },
   // 7 — amanhecer → anoitecer → chuva: mesma pose, céu muda, mordidas na água
   (lf, f, len, c) => { limpa(); const u = lf / len; ceu(u < .4 ? 'dawn' : u < .78 ? 'dark' : 'day'); L.agua(f);
-    const ch = sm((u - .78) / .1); if (ch > 0) { clima('chuva', ch); rain(LC.x(SX), LC.z(SZ - 3), f, ch); L.cor('#2c5a6c'); }
+    const ch = sm((u - .78) / .1); if (ch > 0) { clima('chuva', ch); rain(LC.x(SX), LC.z(SZ - 3), f, ch); L.cor('#2c5a6c'); L.luz('#' + [0, 2, 4].map(i => Math.round(lerp(255, parseInt('a8b8c6'.slice(i, i + 2), 16), ch)).toString(16).padStart(2, '0')).join('')); }
     pescador(); const b = boia(f, O1, .03); rod(.55, b); [.2, .55, .9].forEach((k, n) => { const a = lf - Math.round(len * k); if (a >= 0 && a < 20) splash(b, a, 10 + n); });
     cam(c, 7.6, .78); },
   // 8 — neblina e vento: água parada, sem fisgada
