@@ -13,6 +13,13 @@ if not defined REPO (
   pause & exit /b 1
 )
 cd /d "%REPO%"
+git rev-parse --git-dir >nul 2>nul
+if errorlevel 1 (
+  echo Repo local corrompido ^(o PC desligou^). Clonando copia limpa em %USERPROFILE%\manual-zomboid-novo ...
+  if not exist "%USERPROFILE%\manual-zomboid-novo\.git" git clone https://github.com/GGeras/manual-zomboid.git "%USERPROFILE%\manual-zomboid-novo" || goto :erro
+  set "REPO=%USERPROFILE%\manual-zomboid-novo"
+)
+cd /d "%REPO%"
 echo Repo: %CD%
 echo [1/3] Atualizando o repo (main)...
 git fetch origin || goto :erro
