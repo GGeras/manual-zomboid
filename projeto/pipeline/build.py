@@ -110,8 +110,8 @@ def st_render():
         stdout=open(f'log{ep}.txt', 'w'), stderr=subprocess.STDOUT)
     print('render: ok')
 
-def st_previa():   # rascunho rápido (meia resolução, 15 fps) para aprovar antes do render final
-    run(sys.executable, 'pipeline/render_par.py', f'ep{ep}.html', f'{OUT}/previa.mp4', '--scale', '0.5', '--fps', '15', '--preset', 'veryfast', '--crf', '28',
+def st_previa():   # rascunho rápido (360p = 1/3 da resolução, 15 fps) para aprovar antes do render final
+    run(sys.executable, 'pipeline/render_par.py', f'ep{ep}.html', f'{OUT}/previa.mp4', '--scale', '0.3334', '--fps', '15', '--preset', 'veryfast', '--crf', '28',
         '--audio', f'audio/final{ep}.wav', stdout=open(f'log{ep}_previa.txt', 'w'), stderr=subprocess.STDOUT)
     print('prévia:', f'{OUT}/previa.mp4')
 
