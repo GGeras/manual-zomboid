@@ -5,12 +5,14 @@ rem Manual Zomboid - EP28 (Agricultura) FINAL: render completo (voz ElevenLabs j
 rem Ao terminar, abre a pasta do video e fecha esta janela. Funciona de qualquer pasta.
 set "REPO="
 if exist "%~dp0..\.git" set "REPO=%~dp0.."
-for %%R in ("%USERPROFILE%\manual-zomboid" "%USERPROFILE%\Documents\manual-zomboid" "%USERPROFILE%\Desktop\manual-zomboid" "C:\manual-zomboid" "D:\manual-zomboid") do (
+for %%R in ("%USERPROFILE%\manual-zomboid" "%USERPROFILE%\Documents\manual-zomboid" "%USERPROFILE%\Desktop\manual-zomboid" "C:\manual-zomboid" "D:\manual-zomboid" "C:\Projetos\manual-zomboid") do (
   if not defined REPO if exist "%%~R\.git" set "REPO=%%~R"
 )
 if not defined REPO (
-  echo ERRO: nao achei a pasta manual-zomboid. Coloque este .bat dentro de manual-zomboid\ferramentas e rode de novo.
-  pause & exit /b 1
+  echo Nao achei a pasta manual-zomboid. Baixando em %USERPROFILE%\manual-zomboid ^(demora na primeira vez^)...
+  git clone https://github.com/GGeras/manual-zomboid.git "%USERPROFILE%\manual-zomboid" || goto :erro
+  set "REPO=%USERPROFILE%\manual-zomboid"
+  echo Primeira vez neste PC: rode antes ferramentas\instalar.bat se faltar algum programa.
 )
 cd /d "%REPO%"
 git rev-parse --git-dir >nul 2>nul

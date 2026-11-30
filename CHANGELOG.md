@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-11
+- 2026-11-30 · bruno (Claude) · `final-ep28.bat`: acha também `C:\Projetos\manual-zomboid` e baixa o repo se o PC não tiver; roteiro do EP28 como aprovado. Por quê: renderizar o final em um PC sem a pasta no lugar esperado.
 - 2026-11-29 · jose (Claude) · `final-ep28.bat`: se o repo local estiver corrompido, clona uma cópia limpa em `manual-zomboid-novo` e renderiza de lá. Por quê: PC desligou 2x e o `.git` do Jose quebrou.
 - 2026-11-29 · jose (Claude) · `previa-ep28.bat`: depois do `git pull` pergunta Prévia ou Final (chama `final-ep28.bat`). Por quê: Jose não achava o final no PC; o ponto de entrada precisa se atualizar sozinho.
 - 2026-11-29 · jose (Claude) · EP30 rascunho v3 (`jose/ep30-r4`): braço esquerdo relaxado ao lado do corpo (não cruza mais o tronco), só a direita segura a vara no carretel; margem do lago com lama molhada, areia rasa e espuma; luz dos ladrilhos da margem/relva/plantas acompanha amanhecer, anoitecer, chuva e neblina (`L.luz`, via `tileLuz`). Por quê: ajustes do Jose na prévia v2.
