@@ -13,9 +13,12 @@ if not defined REPO (
   set "REPO=%USERPROFILE%\manual-zomboid-novo"
 )
 cd /d "%REPO%"
-echo [0/4] git pull na main em %CD% ...
-git switch main || goto :erro
-git pull --ff-only || goto :erro
+echo [0/4] git: baixando a versao final do EP31 em %CD% ...
+git fetch origin || goto :erro
+git checkout -- projeto/ep31.cfg.js projeto/ep31.js projeto/cenarios.js 2>nul
+rem Enquanto o PR #100 nao for mesclado, o final esta na branch jose/ep31-final; depois do merge vale a main.
+git switch jose/ep31-final 2>nul || git switch -c jose/ep31-final origin/jose/ep31-final 2>nul
+if errorlevel 1 (git switch main || goto :erro & git pull --ff-only || goto :erro) else (git pull --ff-only origin jose/ep31-final || goto :erro)
 git lfs pull
 if not "%~1"=="_novo" (call "%~f0" _novo & exit /b)
 call "%REPO%\ferramentas\libs.bat" || goto :erro
