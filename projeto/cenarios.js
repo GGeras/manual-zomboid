@@ -18,16 +18,17 @@ const PAR = { tora: [0, 1, 2, 9, 8].map(i => 'walls_logs_' + i), siding: [32, 33
 // fachada de casa vista da rua: parede da frente (N do ladrilho j0) + lateral (W do ladrilho i1+1) + telhado plano. Janela nas posições dadas.
 export function casaFora(C, i0, i1, j0, j1, o = {}) { const P = PAR[o.parede || 'siding'], jan = o.janelas || [], tint = o.tint;
   for (let i = i0; i <= i1; i++) { const w = jan.includes(i);
-    if (i === o.porta) { C.parede('N', 'fixtures_doors_01_5', i, j1 + 1, { off: .02 }); continue; }   // EP31: porta é peça de parede no vão (antes era caixa solta na frente da parede)
     C.parede('N', P[w ? 4 : 1], i, j1 + 1, { tint });
+    if (i === o.porta) C.parede('N', 'fixtures_doors_01_5', i, j1 + 1, { off: .03 });   // EP31: porta (só a folha) SOBRE a parede inteira — sem parede por baixo ficava um buraco com grama atrás
     if (w) { vidro(C, i, j1 + 1, 'N'); C.parede('N', o.cortina || 'fixtures_windows_curtains_01_10', i, j1 + 1, { off: -.06, tint }); } }   // regra 4.4: cortina da parede N = desenho da borda N
-  if (!o.semLeste) {   // o.semLeste (EP31): fachada contínua, sem parede lateral solta entre casas
+  if (o.fechada) {   // EP31: caixa fechada (oeste + fundos + leste), sem sobras: o canto-V do jogo (sprite 34 = parede N + parede W do MESMO ladrilho) só vale no canto de trás/esquerda, DENTRO do contorno
+    for (let j = j0; j <= j1; j++) { const w = jan.includes('w' + j); C.parede('W', P[w ? 3 : 0], i1 + 1, j, { tint }); if (w) vidro(C, i1 + 1, j, 'W'); }   // leste
+    for (let j = j0 + 1; j <= j1; j++) C.parede('W', P[0], i0, j, { tint });                                                                       // oeste
+    for (let i = i0 + 1; i <= i1; i++) C.parede('N', P[1], i, j0, { tint });                                                                       // fundos
+    C.parede('N', P[2], i0, j0, { tint }); }   // canto de trás/esquerda (V)
+  else if (!o.semLeste) {   // o.semLeste (EP31): fachada contínua, sem parede lateral solta entre casas
     for (let j = j0; j <= j1; j++) { const w = jan.includes('w' + j); C.parede('W', P[w ? 3 : 0], i1 + 1, j, { tint }); if (w) vidro(C, i1 + 1, j, 'W'); }
     C.parede('N', P[2], i1 + 1, j1 + 1, { tint }); }
-  if (o.fechada) {   // EP31: caixa fechada — parede oeste e fundos, para a casa não ficar com paredes soltas vista de cima/de lado
-    for (let j = j0; j <= j1; j++) C.parede('W', P[0], i0, j, { tint });
-    for (let i = i0; i <= i1; i++) C.parede('N', P[1], i, j0, { tint });
-    C.parede('N', P[2], i1 + 1, j0, { tint }); }
   C.chao(o.telhado || PISO.telhado, i0, j0, i1, j1, { y: WALL_H + .02, tint: o.tetoTint || tint });
   // interior escuro atrás das janelas (vidro)
 }
