@@ -2,6 +2,9 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+## 2026-12
+- 2026-12-02 · jose (Claude) · Capas EP29 e EP30 melhoradas: personagem com o balde de leite (29) e a vara de pesca (30) nas mãos, em vez de braços caídos; ícones do jogo trocados (queijo no 29, bagre no 30) para não repetir o item da mão. Por quê: Jose pediu capa melhor; pose antiga era igual nos dois e genérica.
+
 ## 2026-11
 - 2026-11-30 · jose (Claude) · EP29: galinheiro inteiro com os sprites originais `_42` + `_50` (frente com porta aberta, telhado de duas águas); antes `_43` deixava só uma metade. Por quê: Jose: faltava a metade esquerda do galinheiro.
 - 2026-11-30 · jose (Claude) · EP29: galinheiro volta a ser o sprite ORIGINAL do jogo, aplicado certo: `_42` + `_43` (par de 2 ladrilhos, `_43` em j-1) via placa; o 3D inventado saiu; sujeira na porta. Por quê: Jose: tem que ser a textura do jogo, o erro era só a aplicação.
