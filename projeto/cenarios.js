@@ -16,11 +16,12 @@ const PAR = { tora: [0, 1, 2, 9, 8].map(i => 'walls_logs_' + i), siding: [32, 33
   bege: [36, 37, 38, 44, 45].map(i => 'walls_interior_house_01_' + i), azul: [64, 65, 66, 72, 73].map(i => 'walls_interior_house_01_' + i) };
 
 // fachada de casa vista da rua: parede da frente (N do ladrilho j0) + lateral (W do ladrilho i1+1) + telhado plano. Janela nas posições dadas.
-function casaFora(C, i0, i1, j0, j1, o = {}) { const P = PAR[o.parede || 'siding'], jan = o.janelas || [], tint = o.tint;
+export function casaFora(C, i0, i1, j0, j1, o = {}) { const P = PAR[o.parede || 'siding'], jan = o.janelas || [], tint = o.tint;
   for (let i = i0; i <= i1; i++) { const w = jan.includes(i); C.parede('N', P[w ? 4 : 1], i, j1 + 1, { tint });
     if (w) { vidro(C, i, j1 + 1, 'N'); C.parede('N', o.cortina || 'fixtures_windows_curtains_01_10', i, j1 + 1, { off: -.06, tint }); } }   // regra 4.4: cortina da parede N = desenho da borda N
-  for (let j = j0; j <= j1; j++) { const w = jan.includes('w' + j); C.parede('W', P[w ? 3 : 0], i1 + 1, j, { tint }); if (w) vidro(C, i1 + 1, j, 'W'); }
-  C.parede('N', P[2], i1 + 1, j1 + 1, { tint });
+  if (!o.semLeste) {   // o.semLeste (EP31): fachada contínua, sem parede lateral solta entre casas
+    for (let j = j0; j <= j1; j++) { const w = jan.includes('w' + j); C.parede('W', P[w ? 3 : 0], i1 + 1, j, { tint }); if (w) vidro(C, i1 + 1, j, 'W'); }
+    C.parede('N', P[2], i1 + 1, j1 + 1, { tint }); }
   C.chao(o.telhado || PISO.telhado, i0, j0, i1, j1, { y: WALL_H + .02, tint: o.tetoTint || tint });
   // interior escuro atrás das janelas (vidro)
 }
@@ -45,8 +46,10 @@ export function rua(x0, z0, est = 'verao', o = {}) {   // o.muro = [i0, i1]: mur
   C.chao(calc, -16, -1, 16, -1, { y: .025, tint: tR }); C.chao(calc, -16, 2, 16, 2, { y: .025, tint: tR });
   C.chao(calc, -6, -4, -6, -2, { y: .025, tint: tR }); C.chao(calc, 5, -4, 5, -2, { y: .025, tint: tR });   // caminhos até as portas
   const tetoNeve = inv ? '#f4f7fb' : null;
+  if (o.casas) o.casas.forEach(([a, b, oo]) => casaFora(C, a, b, -12, -5, Object.assign({ tetoTint: tetoNeve }, oo)));   // o.casas (EP31): fileira de casas [[i0, i1, {parede, janelas, cortina, semLeste}], ...]
+  else {
   casaFora(C, -11, -2, -12, -5, { parede: 'siding', janelas: [-9, -4, 'w-7', 'w-10'], tetoTint: tetoNeve, cortina: 'fixtures_windows_curtains_01_26' });
-  casaFora(C, 2, 10, -12, -5, { parede: 'tijolo', janelas: [3, 8, 'w-8'], tetoTint: tetoNeve, cortina: 'fixtures_windows_curtains_01_10' });
+  casaFora(C, 2, 10, -12, -5, { parede: 'tijolo', janelas: [3, 8, 'w-8'], tetoTint: tetoNeve, cortina: 'fixtures_windows_curtains_01_10' }); }
   // cerquinhas brancas na frente das casas
   if (o.muro) for (let i = o.muro[0]; i <= o.muro[1]; i++) C.parede('N', 'walls_exterior_wooden_01_25', i, -1, { tint: tR });
   else if (o.bairro) { for (let i = -16; i <= 16; i++) if (i !== -6 && i !== 5) C.parede('N', 'fencing_01_5', i, -1, { tint: tR }); bairro(C); }   // cerca em sequência; só abre nos caminhos

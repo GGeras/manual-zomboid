@@ -1,5 +1,5 @@
 {
- "_ajuda": "Preencha e rode: python3 pipeline/build.py 28   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i",
+ "_ajuda": "Rascunho v3 (02/12). Sons com {c,k,dt} = mesmo quadro do len*k do ep31.js (som e anel de barulho saem juntos).",
  "num": "31",
  "nome": "Helicóptero",
  "vo": "audio/n31.mp3",
@@ -11,42 +11,219 @@
   [
    "chopper1",
    {
-    "f": 0,
-    "dt": 0
+    "c": 0,
+    "k": 0.02
    },
-   -16
+   -32,
+   {
+    "fin": 2.0,
+    "ate": {
+     "c": 1,
+     "k": 0
+    },
+    "fout": 0.8
+   }
   ],
   [
    "chopper2",
    {
-    "f": 3,
-    "dt": 0
+    "c": 0,
+    "k": 0.4
    },
-   -18
+   -24,
+   {
+    "fin": 1.4,
+    "ate": {
+     "c": 1,
+     "k": 0
+    },
+    "fout": 0.6
+   }
+  ],
+  [
+   "zombierand1",
+   {
+    "c": 0,
+    "k": 0.55
+   },
+   -20
+  ],
+  [
+   "zombieambient1",
+   {
+    "c": 0,
+    "k": 0.62
+   },
+   -22,
+   {
+    "trim": [
+     0,
+     6
+    ],
+    "fin": 0.6,
+    "fout": 0.8
+   }
+  ],
+  [
+   "chopper2",
+   {
+    "c": 5,
+    "k": 0
+   },
+   -27,
+   {
+    "fin": 2.0,
+    "ate": {
+     "c": 9,
+     "k": 0.25
+    },
+    "fout": 2.0
+   }
   ],
   [
    "chopper3",
    {
-    "f": 4,
-    "dt": 0
+    "c": 7,
+    "k": 0
+   },
+   -23,
+   {
+    "fin": 1.6,
+    "ate": {
+     "c": 9,
+     "k": 0.15
+    },
+    "fout": 1.6
+   }
+  ],
+  [
+   "zombierand2",
+   {
+    "c": 7,
+    "k": 0.45
+   },
+   -22
+  ],
+  [
+   "zombierand4",
+   {
+    "c": 7,
+    "k": 0.7
+   },
+   -24
+  ],
+  [
+   "zombierand5",
+   {
+    "c": 8,
+    "k": 0.6
+   },
+   -20
+  ],
+  [
+   "zombierand3",
+   {
+    "c": 8,
+    "k": 0.88
+   },
+   -22
+  ],
+  [
+   "zombieambient1",
+   {
+    "c": 9,
+    "k": 0.35
+   },
+   -20,
+   {
+    "trim": [
+     0,
+     8
+    ],
+    "fin": 1.0,
+    "fout": 1.2
+   }
+  ],
+  [
+   "pistoldistant1",
+   {
+    "c": 10,
+    "k": 0.46
+   },
+   -13
+  ],
+  [
+   "pistoldistant1",
+   {
+    "c": 10,
+    "k": 0.46,
+    "dt": 1.33
    },
    -16
   ],
   [
    "zombierand1",
    {
-    "f": 4,
-    "dt": 1.0
+    "c": 10,
+    "k": 0.62
    },
-   -18
+   -22
   ],
   [
-   "zombieambient1",
+   "chopper1",
    {
-    "f": 6,
-    "dt": 0
+    "c": 13,
+    "k": 0
    },
-   -18
+   -37,
+   {
+    "fin": 2.0,
+    "ate": {
+     "c": 13,
+     "k": 0.88
+    },
+    "fout": 1.6
+   }
+  ],
+  [
+   "chopper2",
+   {
+    "c": 11,
+    "k": 0
+   },
+   -27,
+   {
+    "fin": 1.2,
+    "ate": {
+     "c": 11,
+     "k": 0.95
+    },
+    "fout": 1.0
+   }
+  ],
+  [
+   "zombierand3",
+   {
+    "c": 11,
+    "k": 0.5
+   },
+   -22
+  ],
+  [
+   "chopper1",
+   {
+    "c": 12,
+    "k": 0
+   },
+   -34,
+   {
+    "fin": 1.5,
+    "ate": {
+     "c": 12,
+     "k": 0.95
+    },
+    "fout": 1.5
+   }
   ]
  ],
  "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
@@ -81,11 +258,15 @@
   "titulo": "Helicóptero no Project Zomboid: quando vem e o que fazer (B42)",
   "gancho": "O helicóptero chama todos os zumbis da região. E se ele te vê, ele te segue.",
   "pontos": [
-   "Apocalipse: vem uma vez, entre a 6ª e a 9ª noite",
-   "O rádio avisa atividade aérea no dia",
+   "Apocalipse: o helicóptero vem uma vez só",
+   "Cai entre a 6ª e a 9ª noite (sorteado no início do mundo)",
+   "Janela do dia: 9h às 18h, no ar de 1 a 4 horas",
+   "O rádio avisa: atividade aérea, depois da previsão do tempo",
    "Não dá para ver nem atirar nele",
-   "Se te vê, te segue",
-   "Fique dentro de casa, quieto e trancado"
+   "Zumbis de uma área enorme vão atrás do barulho; se ele te vê, te segue",
+   "Na rua e ele te viu: corra para longe da base (para não infestá-la)",
+   "Dentro de casa ou construção: fique escondido e espere; ele precisa te achar primeiro",
+   "Fique dentro de casa, em silêncio e trancado"
   ],
   "pergunta": "Onde você estava quando o helicóptero veio?",
   "tags": [
@@ -95,14 +276,17 @@
    "survivalgame"
   ]
  },
- "roteiro": "[tenso] Você vai ouvir um helicóptero. E todo zumbi da região também. [calmo] No modo Apocalipse, ele vem uma vez só. Em algum dia entre a sexta e a nona noite. [confiante] No dia, o rádio de emergência avisa atividade aérea. Escuta a previsão de manhã. [sério] Você nunca vê o helicóptero, e nem dá pra atirar nele. Ele procura um jogador, e o barulho puxa zumbi de uma área enorme. [tenso] E se ele te vê, ele te segue. E a horda vem junto. [calmo] Ele aparece de dia, entre nove da manhã e seis da tarde, e fica de uma a quatro horas. [tenso] Depois que ele vai embora, a região da sua base pode estar cheia de zumbi. [calmo] E tem outros eventos que chamam zumbi, como tiros ao longe. No Apocalipse, eles acontecem às vezes. [confiante] Ouviu o rádio? Fica dentro de casa, quieto e trancado, e espera passar.",
+ "roteiro": "[tenso] Um dia, você vai ouvir um helicóptero. E todo zumbi da região vai ouvir também. [calmo] Isso é um evento do jogo. Nas opções, o helicóptero pode ser: nunca, uma vez, às vezes ou frequentemente. No modo Apocalipse, ele vem uma vez só. [calmo] Esse dia é sorteado quando o mundo começa. Ele cai em algum momento entre a sexta e a nona noite. [calmo] Nesse dia, a janela abre entre nove da manhã e seis da tarde. E o helicóptero fica no ar de uma a quatro horas. [confiante] O jogo avisa. Depois da previsão do tempo, o rádio de emergência anuncia atividade aérea. Mas nem todo rádio pega essa frequência, e ela muda de mapa para mapa. [sério] O helicóptero em si, você nunca vê. E nem adianta atirar: o jogo avisa que você não pode atirar no helicóptero. [sério] O que você ouve é o barulho. Ele procura um jogador, num raio grande. [tenso] O som foi feito para chegar longe. Zumbis de uma área enorme ouvem, e vão atrás do barulho. [tenso] Se ele te vê, passa a te seguir. E o barulho vai junto com ele. A horda também. [calmo] Quando ele vai embora, o barulho some, mas os zumbis não. A região da sua base pode estar cheia deles. [calmo] O helicóptero não é o único. Os metaeventos, como tiros ao longe, também atraem zumbis. No Apocalipse, eles acontecem às vezes. [sério] Quando ele chegar, você pode reagir de duas formas. Se estava na rua e ele te viu, corra para longe da base. Assim os zumbis não infestam o seu abrigo. [calmo] Se estava dentro de casa, ou de outra construção, fique escondido e espere ele ir embora. Ele precisa te achar primeiro. [confiante] Então, ouviu o aviso no rádio? Fique dentro de casa, em silêncio e com tudo trancado. E espere passar.",
  "fatos": [
-  "heli-invisivel",
   "heli-config",
   "heli-quando",
   "heli-radio",
+  "heli-invisivel",
   "heli-segue",
-  "heli-depois"
+  "heli-depois",
+  "heli-som",
+  "heli-reacao",
+  "heli-radio-freq"
  ],
  "itens": [
   "Item_Radio"
