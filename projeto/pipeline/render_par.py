@@ -47,6 +47,8 @@ def main():
                     say(f'  pedaço {i} travou (tentativa {k + 1}) — reiniciando'); kill(p); break
             fh.close()
             if p.returncode == 0 and os.path.exists(seg): say(f'  pedaço {i + 1}/{len(parts)} ok ({f0:.0f}-{f1:.0f}s)  {time.time() - t0:.0f}s'); return seg
+        try: say(f'--- fim do log do pedaço {i} ({lf}) ---\n' + ''.join(open(lf, encoding='utf-8', errors='replace').readlines()[-40:]))   # o log do pedaço fica em pasta temporária; copia o final para o .render.log
+        except Exception as e: say(f'(não consegui ler {lf}: {e})')
         raise SystemExit(f'ERRO: pedaço {i} falhou {TRIES}x — veja {lf}')
     with ThreadPoolExecutor(jobs) as ex: segs = list(ex.map(one, range(len(parts))))
     lst = os.path.join(tmp, 'lista.txt')

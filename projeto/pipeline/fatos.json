@@ -865,10 +865,34 @@
     "31"
    ]
   },
+  "heli-radio-freq": {
+   "texto": "Nem todo rádio sintoniza a frequência de emergência (a do aviso de atividade aérea), e essa frequência muda de mapa para mapa",
+   "build": "B42.22",
+   "fonte": "informado pelo Jose (jogador do jogo), 02/12/2026 — conferir no jogo antes de publicar",
+   "eps": [
+    "31"
+   ]
+  },
+  "heli-reacao": {
+   "texto": "Quando o helicóptero chega: se você estava na rua e ele te viu, é melhor correr para longe da base (para não infestá-la); se estava dentro de casa ou de outra construção, é melhor ficar escondido e esperar ele ir embora — ele precisa te achar primeiro",
+   "build": "B42.22",
+   "fonte": "informado pelo Jose (jogador do jogo), 02/12/2026 — conferir no jogo antes de publicar",
+   "eps": [
+    "31"
+   ]
+  },
   "heli-segue": {
    "texto": "Se o helicóptero te vê, ele passa a te seguir — e a horda vem atrás do barulho",
    "build": "B42.22",
    "fonte": "confirmado no jogo pelo Jose (B42.22, 23/11/2026) + pindrop.gg/project-zomboid/helicopter-event (código do servidor B42, nov/2026)",
+   "eps": [
+    "31"
+   ]
+  },
+  "heli-som": {
+   "texto": "O som do helicóptero (`Helicopter`, categoria Meta) é definido com alcance máximo 1000 — feito para ser ouvido de muito longe (qualitativo no vídeo, sem número); os metaeventos (tiros, grito, cachorro, coruja, lobo) usam o mesmo alcance. Opção do jogo: \"Com que regularidade um helicóptero sobrevoa a Zona do Evento.\"",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: scripts/generated/sounds/sounds_meta.txt (sound Helicopter, distanceMax = 1000) + Translate/PTBR/Sandbox.json (Sandbox_Helicopter_tooltip)",
    "eps": [
     "31"
    ]
