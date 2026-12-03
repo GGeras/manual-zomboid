@@ -94,6 +94,12 @@ const SC = {
     pose(S, { x, z, ry: Math.PI * .55, ph: 0, amp: 0, lean: .12, hold: .9, look: -.3 }); S.bat.visible = false;
     const vr = icon('Item_FishingRod', .62); vr.visible = true; vr.position.copy(hand()).add(new THREE.Vector3(...OFF(.1, .3, -.2)));
     fit([S, vr], .8); },
+  // 31 Helicóptero (B42.22) — invisível: só o barulho. De pé, cabeça erguida para o céu, zumbis ao fundo virando para o som (o helicóptero nunca aparece em 3D)
+  '31': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: Math.PI * .5, ph: 0, amp: 0, lean: -.1, look: .6 }); S.bat.visible = false;
+    S.aR.a.rotation.set(-.05, 0, -.08); S.aR.el.rotation.x = -.3; S.aL.a.rotation.set(-.05, 0, .1); S.aL.el.rotation.x = -.25;
+    [[1.9, .55, 1], [2.5, -.7, 4]].forEach(([dx, dz, i], k) => pose(Z[i], { x: x + dx, z: z + dz, ry: face(x + dx, z + dz, x, z), ph: k * 1.9, amp: .55, look: .35 }));
+    fit([S, Z[1], Z[4]], .84); },
   // 20 Sono — sentado no chão, caindo de sono (dormir no chão: dorme mais e acorda com dor)
   '20': () => { const [x, z] = A(0, 0);
     pose(S, { x, z, ry: 2.25, ph: 0, amp: 0, sit: 1, slump: .7, look: -.35 }); S.bat.visible = false;

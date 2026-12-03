@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-02 · jose (Claude) · Capa EP31 (v5): título "O HELICÓPTERO / CHAMA TODOS", grupo novo ATRAÇÃO (31–33, anéis de barulho, cor #D6DEFF), cena 3D '31' (personagem + 2 zumbis, helicóptero não aparece) e ícones de rádio. Por quê: Jose pediu a capa do EP31.
 - 2026-12-02 · jose (Claude) · Capas EP29 e EP30 melhoradas: personagem com o balde de leite (29) e a vara de pesca (30) nas mãos, em vez de braços caídos; ícones do jogo trocados (queijo no 29, bagre no 30) para não repetir o item da mão. Por quê: Jose pediu capa melhor; pose antiga era igual nos dois e genérica.
 - 2026-12-03 · jose (Claude) · Catálogo fase 2: `ferramentas/catalogo.bat` + `projeto/pipeline/previas_catalogo.py` + `projeto/catalogo.html` renderizam a prévia (vídeo em loop) de cada animação do jogo em `projeto/out/catalogo/`; testado com `s_pills` e `z_walk`. Por quê: o Jose precisa ver cada item antes de aprovar.
 - 2026-12-03 · jose (Claude) · Catálogo fase 1: `projeto/pipeline/catalogo.py` gera `projeto/catalogo/catalogo.json` (492 itens: personagem, 16 zumbis, animais, 118 animações, ações v3, efeitos, cenários, clima, objetos, veículos, modelos, telas, 212 sons) com versão por hash e status de revisão; briefing em `canal/processo/15-catalogo-de-elementos.md`. Por quê: Jose quer aprovar cada elemento antes de usar nos vídeos.
