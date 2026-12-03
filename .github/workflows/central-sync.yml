@@ -1,4 +1,4 @@
-# Repo -> Central: roteiros/*.md e fatos.json viram as tabelas episodios e fatos no Supabase.
+# Repo -> Central: roteiros/*.md, fatos.json e catalogo.json viram as tabelas episodios, fatos e catalogo_itens no Supabase.
 # Segredo: SUPABASE_SECRET_KEY (Supabase > Project Settings > API Keys > Secret keys).
 name: central-sync
 on:
@@ -24,6 +24,7 @@ jobs:
           sparse-checkout: |
             roteiros/
             projeto/pipeline/fatos.json
+            projeto/catalogo/catalogo.json
             plataforma/scripts/
       - run: python3 -m unittest plataforma/scripts/test_sync_repo.py
       - name: Enviar para o Supabase
