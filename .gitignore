@@ -37,3 +37,5 @@ desktop.ini
 # automação: configuração pessoal (pasta do Drive de cada um)
 ferramentas/automacao.local.json
 payload.json
+projeto/index.html
+projeto/.hyperframes/
