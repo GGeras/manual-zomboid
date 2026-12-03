@@ -19,16 +19,27 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 - Por enquanto só há prévia das 100 animações humanas e de zumbi. As 18 animações de animais e as outras categorias vêm depois.
 
 ## Central, aba Catálogo (fase 3)
-- Endereço: https://manual-zomboid-central.mundomix.workers.dev/catalogo (só membro logado).
-- Na aba: ver a prévia, **Aprovar** ou **Pedir correção** (texto obrigatório). A revisão vale só para a versão (`hash`) revisada. Se o código mudar, o item volta para `a revisar` sozinho.
+- Endereço: https://central.manualzomboid.site/catalogo (só membro logado).
+- Na aba:
+  - O painel de controle no topo tem uma caixa por etapa; clicar numa caixa filtra a lista.
+  - Anotar: **um ajuste por anotação**. Ctrl+Enter salva. "Marcar momento" guarda o segundo do vídeo.
+  - Resolver, reabrir e apagar (só a própria anotação aberta) ficam em cada anotação.
+  - **Aprovar** a versão atual também resolve as anotações abertas.
+  - J/K ou ↓/↑ passam de item.
+- Ciclo de cada anotação (calculado sozinho, ninguém muda à mão):
+  - **anotada**: o código ainda não mudou;
+  - **sem render**: o código mudou, mas a prévia é da versão antiga (falta `catalogo.bat` e `--previas`);
+  - **para conferir**: a prévia nova já subiu e falta alguém olhar;
+  - **resolvida**.
+- Etapa do item = a anotação aberta mais atrasada. Sem anotação aberta, o item fica `aprovado` (aprovado na versão atual) ou `a revisar`.
 - No banco (`plataforma/supabase/migrations/20261203190000_catalogo.sql`):
   - `catalogo_itens` vem do repo, enviado pelo `sync_repo.py` (GitHub Action);
-  - `catalogo_revisoes` nasce na Central;
-  - a view `catalogo` junta as duas;
+  - `catalogo_revisoes` nasce na Central (anotações e aprovações);
+  - as views `catalogo` (item + contagem e etapa) e `catalogo_notas` (estado de cada anotação) calculam o resto;
   - as prévias ficam no bucket **privado** `catalogo`, por causa dos assets do jogo.
 - Scripts (precisam de `SUPABASE_SECRET_KEY` no ambiente ou no `.env` da raiz, que fica fora do git):
   - `python plataforma/scripts/catalogo_central.py --previas` sobe o que o `catalogo.bat` gerou;
-  - `--pendencias` lista os pedidos de correção (o Claude corrige em lote);
+  - `--pendencias` lista as anotações abertas por etapa (o Claude corrige as **anotadas** em lote);
   - `--resolver ID ...` marca como feitas.
 
 Próxima fase: aviso no build quando um episódio usa item não aprovado.
