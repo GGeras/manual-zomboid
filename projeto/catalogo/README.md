@@ -19,7 +19,7 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 - Por enquanto só há prévia das 100 animações humanas e de zumbi. As 18 animações de animais e as outras categorias vêm depois.
 
 ## Central, aba Catálogo (fase 3)
-- Endereço: https://manual-zomboid-central.mundomix.workers.dev/catalogo (só membro logado).
+- Endereço: https://central.manualzomboid.site/catalogo (só membro logado).
 - Na aba: ver a prévia, **Aprovar** ou **Pedir correção** (texto obrigatório). A revisão vale só para a versão (`hash`) revisada. Se o código mudar, o item volta para `a revisar` sozinho.
 - No banco (`plataforma/supabase/migrations/20261203190000_catalogo.sql`):
   - `catalogo_itens` vem do repo, enviado pelo `sync_repo.py` (GitHub Action);

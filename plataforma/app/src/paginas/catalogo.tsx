@@ -94,11 +94,12 @@ function Detalhe({ item, autor, fechar }: { item: ItemCatalogo; autor: number; f
 export function Catalogo() {
   const { membro } = useAuth()
   const { data, isLoading, error } = useCatalogo()
-  const [cat, setCat] = useState<string | null>(null)
+  const [cat, setCat] = useState<string | null>('animacao')
   const [status, setStatus] = useState<CatStatus | null>('a revisar')
   const [busca, setBusca] = useState('')
   const [abertoId, setAbertoId] = useState<string | null>(null)
-  const itens = useMemo(() => data ?? [], [data])
+  // itens com prévia primeiro (dá para revisar na hora), depois por id
+  const itens = useMemo(() => [...(data ?? [])].sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || a.id.localeCompare(b.id)), [data])
   const cats = useMemo(() => [...new Set(itens.map((i) => i.categoria))], [itens])
   const lista = itens.filter((i) => (!cat || i.categoria === cat) && (!status || i.status === status)
     && (!busca || sem(`${i.id} ${i.nome}`).includes(sem(busca))))
