@@ -3,7 +3,7 @@
 
 Uso (na raiz do repo):
   python plataforma/scripts/catalogo_central.py --previas      # sobe projeto/out/catalogo/*.mp4 (bucket privado 'catalogo')
-  python plataforma/scripts/catalogo_central.py --pendencias   # lista os itens com "pedir correção" (para o Claude corrigir em lote)
+  python plataforma/scripts/catalogo_central.py --pendencias   # anotações abertas por etapa (para o Claude corrigir em lote)
   python plataforma/scripts/catalogo_central.py --resolver ID [ID...]   # marca as correções desses itens como feitas
 
 Precisa de SUPABASE_SECRET_KEY no ambiente ou em .env na raiz (fora do git: .gitignore).
@@ -66,12 +66,21 @@ def previas():
 
 
 def pendencias():
+    """O que fazer, por etapa: anotadas (corrigir o código), sem render (rodar catalogo.bat + --previas), para conferir (Jose olha)."""
     url, cab = env()
-    itens = req('GET', f'{url}/rest/v1/catalogo?status=eq.corrigir&select=id,nome,arquivo,parametros,versao,nota,revisado_por&order=id', cab)
-    if not itens:
-        print('Nenhuma correção pendente.')
-    for i in itens:
-        print(f"- {i['id']} (v{i['versao']}, {i['arquivo']}) — {i['revisado_por']}: {i['nota']}")
+    notas = req('GET', f'{url}/rest/v1/catalogo_notas?estado=neq.resolvida&select=item_id,versao,nota,tempo,autor_nome,estado&order=item_id,criado_em', cab)
+    if not notas:
+        print('Nenhuma anotação aberta.')
+        return
+    for estado, titulo in (('anotada', 'CORRIGIR NO CÓDIGO'), ('sem render', 'FALTA RENDER (catalogo.bat e --previas)'),
+                           ('para conferir', 'PARA O JOSE CONFERIR NA CENTRAL')):
+        lista = [n for n in notas if n['estado'] == estado]
+        if not lista:
+            continue
+        print(f'\n## {titulo}: {len(lista)} anotação(ões) em {len({n["item_id"] for n in lista})} item(ns)')
+        for n in lista:
+            t = f" [{n['tempo']}s]" if n['tempo'] is not None else ''
+            print(f"- {n['item_id']} (v{n['versao']}){t} — {n['autor_nome']}: {n['nota']}")
 
 
 def resolver(ids):
