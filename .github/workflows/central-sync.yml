@@ -4,7 +4,7 @@ name: central-sync
 on:
   push:
     branches: [main]
-    paths: ['roteiros/**', 'projeto/pipeline/fatos.json', 'plataforma/scripts/**', '.github/workflows/central-sync.yml']
+    paths: ['roteiros/**', 'projeto/pipeline/fatos.json', 'projeto/catalogo/catalogo.json', 'plataforma/scripts/**', '.github/workflows/central-sync.yml']
   pull_request:
     paths: ['plataforma/scripts/**', '.github/workflows/central-sync.yml']
   workflow_dispatch:
