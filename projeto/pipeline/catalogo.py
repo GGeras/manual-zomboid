@@ -1,0 +1,267 @@
+#!/usr/bin/env python3
+"""Catálogo de elementos e animações do canal (briefing canal/processo/15-catalogo-de-elementos.md).
+
+Lê o código (pz.js, engine.js, sets.js, cenarios.js, ...) e os assets, e monta
+projeto/catalogo/catalogo.json: um registro por item, com versão (hash do código
+do item), episódios que usam e status de revisão.
+
+Status: 'a revisar' -> 'aprovado' | 'corrigir'. Se o código de um item muda,
+a versão sobe e o status volta para 'a revisar' (aprovado não fica valendo
+para código novo). Status e notas existentes são preservados.
+
+Uso (na raiz do repo ou em projeto/):
+  python projeto/pipeline/catalogo.py --gerar     # (re)gera o catalogo.json
+  python projeto/pipeline/catalogo.py --resumo    # contagem por categoria/status
+  python projeto/pipeline/catalogo.py --checar    # sai com 1 se o catálogo está desatualizado
+Só biblioteca padrão.
+"""
+import os, re, sys, json, glob, hashlib
+
+PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAIZ = os.path.dirname(PROJ)
+SAIDA = os.path.join(PROJ, 'catalogo', 'catalogo.json')
+CATEGORIAS = ('personagem', 'zumbi', 'animal', 'animacao', 'acao', 'efeito', 'cenario',
+              'clima', 'objeto', 'veiculo', 'modelo', 'tela', 'som')
+STATUS = ('a revisar', 'aprovado', 'corrigir')
+
+
+def ler(rel):
+    with open(os.path.join(PROJ, rel), encoding='utf-8') as f:
+        return f.read()
+
+
+def h(txt):
+    return hashlib.sha1(txt.encode('utf-8')).hexdigest()[:10]
+
+
+TOPO = re.compile(r'^(export |const |let |function |class |//|/\*)', re.M)
+
+
+def bloco(src, nome):
+    """Texto da declaração de topo `nome` (até a próxima declaração de topo)."""
+    m = re.search(r'^(?:export )?(?:async )?(?:function|const|let|class)\s+' + re.escape(nome) + r'\b', src, re.M)
+    if not m:
+        return None
+    n = TOPO.search(src, m.end())
+    return src[m.start():n.start() if n else len(src)]
+
+
+def chave_obj(src, objeto, chave):
+    """Texto de `chave: ...` dentro de `const objeto = {` (até a próxima chave do mesmo nível)."""
+    b = bloco(src, objeto) or ''
+    m = re.search(r'^\s{2}' + re.escape(chave) + r'\s*:', b, re.M)
+    if not m:
+        return None
+    n = re.search(r'^\s{2}[A-Za-z_]\w*\s*:|^\}', b[m.end():], re.M)
+    return b[m.start():m.end() + (n.start() if n else len(b))]
+
+
+def clip_json(src, nome):
+    i = src.find('"%s":{"n":' % nome)
+    if i < 0:
+        return None
+    j = src.find('":{"n":', i + len(nome) + 8)
+    return src[i:j if j > 0 else i + 20000]
+
+
+# ---------- uso nos episódios ----------
+EPS = {}
+for f in sorted(glob.glob(os.path.join(PROJ, 'ep[0-9][0-9]*.js')) + glob.glob(os.path.join(PROJ, 'ep[0-9][0-9]*.ep.json'))):
+    ep = re.match(r'ep(\d+)', os.path.basename(f)).group(1)
+    with open(f, encoding='utf-8', errors='replace') as fh:
+        EPS[ep] = EPS.get(ep, '') + fh.read()
+
+
+def usos(padrao):
+    rx = re.compile(padrao)
+    return sorted((ep for ep, t in EPS.items() if rx.search(t)), key=int)
+
+
+def palavra(nome):
+    return r'\b' + re.escape(nome) + r'\b'
+
+
+def citado(nome):
+    return r"""['"]""" + re.escape(nome) + r"""['"]"""
+
+
+# ---------- inventário ----------
+def inventario():
+    itens = []
+
+    def add(id, nome, cat, arquivo, codigo, uso, previa, params=None):
+        assert cat in CATEGORIAS, cat
+        if codigo is None:
+            print('aviso: código não achado para', id, file=sys.stderr)
+            codigo = ''
+        itens.append({'id': id, 'nome': nome, 'categoria': cat, 'arquivo': arquivo,
+                      'parametros': params or '', 'episodios': uso, 'hash': h(codigo), 'previa': previa})
+
+    pz, eng, sets, cen = ler('pz.js'), ler('engine.js'), ler('sets.js'), ler('cenarios.js')
+    models, animais = ler('assets/pz/models.js'), ler('assets/animais.js')
+
+    # personagem e zumbis
+    add('personagem.sobrevivente', 'Sobrevivente (personagem fixo)', 'personagem', 'pz.js#SOBREVIVENTE',
+        bloco(pz, 'SOBREVIVENTE'), usos(palavra('SOBREVIVENTE')), 'imagem',
+        'jaqueta verde, camiseta clara, jeans, bota e mochila marrons')
+    zb = bloco(pz, 'ZUMBIS') or ''
+    zuso = usos(r'zumbiPZ|ZUMBIS')
+    for i, m in enumerate(re.finditer(r"^\s*\{ nome: '([^']+)'.*$", zb, re.M)):
+        add('zumbi.%02d' % i, 'Zumbi: ' + m.group(1), 'zumbi', 'pz.js#ZUMBIS[%d]' % i, m.group(0), zuso, 'imagem')
+
+    # animais (malha + clipes da B42)
+    auso = usos(r'animalPZ|animalClip')
+    for a in sorted(set(re.findall(r'"A_([a-z]+)":\[', animais))):
+        add('animal.' + a, 'Animal: ' + a, 'animal', 'assets/animais.js#A_' + a,
+            ''.join(re.findall(r'"A_%s[^"]*":\{"n":[^}]{0,400}' % a, animais)) or a, auso, 'imagem')
+    for c in sorted(set(re.findall(r'"((?:cow|sheep|hen|rooster|chicken)_[A-Za-z0-9_]+)":\{"n":', animais))):
+        add('animacao.' + c, 'Animação do jogo (animal): ' + c, 'animacao', 'assets/animais.js',
+            clip_json(animais, c), usos(citado(c)), 'video')
+
+    # 100 animações do jogo (humanos/zumbis)
+    for c in re.findall(r'"([sz]_[A-Za-z0-9_]+)":\{"n":', models):
+        quem = 'zumbi' if c.startswith('z_') else 'sobrevivente'
+        add('animacao.' + c, 'Animação do jogo (%s): %s' % (quem, c), 'animacao', 'assets/pz/models.js',
+            clip_json(models, c), usos(citado(c)), 'video', "pose(h, { clip: ['%s', quadro, loop] })" % c)
+
+    # ações v3 (engine.js)
+    for k, nome, p in (('swing', 'Golpe a duas mãos', 'swing: strike(lf, hit)'),
+                       ('shove', 'Empurrão', 'shove: shoveAt(lf, hit)'),
+                       ('stomp', 'Pisão', 'stomp: stompAt(lf, hit)')):
+        add('acao.' + k, 'Ação v3: ' + nome, 'acao', 'engine.js#ACT.' + k,
+            (chave_obj(eng, 'ACT', k) or '') + (bloco(eng, 'ACTD') or ''), usos(palavra(p.split('(')[0].split(': ')[1])), 'video', p)
+    pose = bloco(eng, 'pose') or ''
+    for k, nome in (('guard', 'Guarda'), ('sit', 'Sentar'), ('slump', 'Ofegante'), ('crouch', 'Agachar'),
+                    ('lean', 'Inclinar'), ('hold', 'Segurar'), ('flinch', 'Zumbi recua'), ('jolt', 'Zumbi caído leva pisão'),
+                    ('attack', 'Zumbi agarra'), ('bite', 'Zumbi morde')):
+        linhas = '\n'.join(l for l in pose.splitlines() if re.search(palavra(k), l))
+        add('acao.' + k, 'Ação v3: ' + nome, 'acao', 'engine.js#pose', linhas, usos(r'\b' + k + r'\s*:'), 'video', k + ': ...')
+    zd = bloco(eng, 'zDead')
+    for s, nome in ((0, 'de costas'), (1, 'girando'), (2, 'de bruços')):
+        add('acao.zdead%d' % s, 'Ação v3: morte do zumbi ' + nome, 'acao', 'engine.js#zDead', zd,
+            usos(r'deadStyle\s*:\s*%d' % s) if s else usos(r'\bdead\s*:'), 'video', 'dead: frames, deadStyle: %d' % s)
+    add('acao.zwalk', 'Andar do zumbi (zWalk)', 'acao', 'engine.js#zWalk', bloco(eng, 'zWalk'), usos(r'\bzWalk\b'), 'video')
+    for f, ids in (('empunhar.js', ('machadoNaMao', 'empunhadura', 'ik', 'tronco', 'gira')), ('tomar.js', ('tomarRemedio', 'quadroPills'))):
+        src = ler(f)
+        for n in ids:
+            add('acao.' + n, 'Ação com objeto: ' + n, 'acao', f + '#' + n, bloco(src, n), usos(palavra(n)), 'video')
+
+    # efeitos
+    for n, nome in (('hitFx', 'Impacto'), ('burst', 'Estilhaço/sangue'), ('puff', 'Fumaça/vapor'),
+                    ('flashAt', 'Clarão de tiro'), ('swoosh', 'Rastro do golpe')):
+        add('efeito.' + n, 'Efeito: ' + nome, 'efeito', 'engine.js#' + n, bloco(eng, n), usos(palavra(n)), 'video')
+    add('efeito.shake', 'Efeito: tremor de câmera', 'efeito', 'engine.js#c.shake',
+        '\n'.join(l for l in eng.splitlines() if 'shake' in l), usos(r'\.shake\b'), 'video')
+
+    # cenários, clima e objetos de cenarios.js
+    CLIMA = {'neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'calor', 'calorOff', 'clarao', 'clima', 'luzInterior', 'coneLuz'}
+    OBJ = {'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'}
+    UTIL = {'camOn', 'rota', 'VEL', 'PISO'}  # ajudantes, não são elementos visuais
+    for n in re.findall(r'^export (?:function|const) (\w+)', cen, re.M):
+        if n in UTIL:
+            continue
+        cat = 'clima' if n in CLIMA else 'objeto' if n in OBJ else 'cenario'
+        add('%s.%s' % (cat, n), n, cat, 'cenarios.js#' + n, bloco(cen, n), usos(palavra(n)),
+            'video' if cat == 'clima' else 'imagem')
+
+    # sets.js
+    SETS = {'house': 'cenario', 'river': 'cenario', 'stream': 'cenario', 'fire': 'efeito', 'rain': 'clima',
+            'collector': 'objeto', 'pot': 'objeto', 'bottle': 'objeto', 'tubWater': 'objeto', 'itPlanks': 'objeto',
+            'itNails': 'objeto', 'itBags': 'objeto', 'itGas': 'objeto', 'itMag': 'objeto', 'itScrap': 'objeto',
+            'inHand': 'acao', 'inHandL': 'acao'}
+    for n, cat in SETS.items():
+        add('%s.%s' % (cat, n), n, cat, 'sets.js#' + n, bloco(sets, n), usos(palavra(n)),
+            'video' if cat in ('efeito', 'clima', 'acao') else 'imagem')
+    add('cenario.tiles', 'Cena de tiles do jogo (tiles.js)', 'cenario', 'tiles.js#cena', bloco(ler('tiles.js'), 'cena'),
+        usos(r'\bcena\s*\('), 'imagem')
+
+    # modelos 3D do jogo (models.js)
+    for n in re.findall(r'"([A-Za-z][A-Za-z0-9_]*)":\{"(?:v|pos|verts)"', models):
+        if n.startswith('car_'):
+            cat = 'veiculo'
+        elif re.match(r'(w_|gascan|waterbottle|cookingpot|bag_|weldermask|cigarette|pillbottle|cigpack)', n):
+            cat = 'objeto'
+        else:
+            cat = 'modelo'  # corpo, roupa, cabelo, mochila vestida: partes do personagem/zumbi
+        i = models.find('"%s":{' % n)
+        add('%s.%s' % (cat, n), 'Modelo do jogo: ' + n, cat, 'assets/pz/models.js#' + n,
+            models[i:i + 4000], usos(citado(n)), 'imagem')
+
+    # telas réplica
+    for f in sorted(glob.glob(os.path.join(RAIZ, 'referencias', 'telas-do-jogo', '*.png'))):
+        b = os.path.basename(f)[:-4]
+        with open(f, 'rb') as fh:
+            add('tela.' + b, 'Print de referência: ' + b, 'tela', 'referencias/telas-do-jogo/' + b + '.png',
+                hashlib.sha1(fh.read()).hexdigest(), [], 'imagem')
+    for id, nome, arq, uso in (('tela.criacao', 'Tela de criação (profissão e traços)', 'ep13.cfg.js', ['13']),
+                               ('tela.saude', 'Aba Saúde', 'ep15.cfg.js', ['15']),
+                               ('tela.busca', 'Busca/mapa com pinos', 'busca.js', usos(r'\bbusca\b|\btela\('))):
+        add(id, nome, 'tela', arq, ler(arq), uso, 'imagem')
+
+    # sons do jogo
+    for f in sorted(glob.glob(os.path.join(PROJ, 'assets', 'sfx', '*', '*'))):
+        rel = os.path.relpath(f, PROJ).replace(os.sep, '/')
+        base = os.path.splitext(os.path.basename(f))[0]
+        pasta = os.path.basename(os.path.dirname(f))
+        add('som.' + re.sub(r'\W+', '_', pasta + '.' + os.path.basename(f)).lower(), 'Som: %s (%s)' % (base, pasta), 'som', rel,
+            str(os.path.getsize(f)) + rel, usos(re.escape(base)), 'audio')
+
+    vistos = set()
+    for it in itens:
+        assert it['id'] not in vistos, 'id duplicado: ' + it['id']
+        vistos.add(it['id'])
+    return itens
+
+
+def carregar():
+    if not os.path.exists(SAIDA):
+        return {}
+    with open(SAIDA, encoding='utf-8') as f:
+        return {i['id']: i for i in json.load(f)['itens']}
+
+
+def mesclar(novos, antigos):
+    for it in novos:
+        a = antigos.get(it['id'])
+        if not a:
+            it.update(versao=1, status='a revisar', nota='')
+        elif a['hash'] == it['hash']:
+            it.update(versao=a['versao'], status=a['status'], nota=a.get('nota', ''))
+        else:  # código mudou: nova versão volta para revisão
+            it.update(versao=a['versao'] + 1, status='a revisar', nota=a.get('nota', ''))
+    return novos
+
+
+def escrever(itens):
+    os.makedirs(os.path.dirname(SAIDA), exist_ok=True)
+    linhas = ',\n'.join('    ' + json.dumps(i, ensure_ascii=False) for i in itens)
+    with open(SAIDA, 'w', encoding='utf-8', newline='\n') as f:
+        f.write('{\n  "gerado_por": "projeto/pipeline/catalogo.py --gerar (não editar à mão)",\n'
+                '  "itens": [\n' + linhas + '\n  ]\n}\n')
+
+
+def resumo(itens):
+    from collections import Counter
+    c = Counter(i['categoria'] for i in itens)
+    s = Counter(i['status'] for i in itens)
+    for k in CATEGORIAS:
+        if c[k]:
+            print('%-11s %4d' % (k, c[k]))
+    print('total       %4d   |  ' % len(itens) + '  '.join('%s: %d' % kv for kv in s.items()))
+
+
+if __name__ == '__main__':
+    antigos = carregar()
+    itens = mesclar(inventario(), antigos)
+    if '--gerar' in sys.argv:
+        escrever(itens)
+        resumo(itens)
+    elif '--checar' in sys.argv:
+        velho = [(i['id'], i['hash']) for i in antigos.values()]
+        novo = [(i['id'], i['hash']) for i in itens]
+        if sorted(velho) != sorted(novo):
+            print('catálogo desatualizado: rode python projeto/pipeline/catalogo.py --gerar')
+            sys.exit(1)
+        print('catálogo em dia (%d itens)' % len(itens))
+    else:
+        resumo(itens)
