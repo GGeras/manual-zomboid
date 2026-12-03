@@ -11,11 +11,11 @@ import { THREE, PZ, pose, S, Z, light, scene, U } from './engine.js';
 import { run } from './ep3d.js';
 import { rua, PISO, arvore, casaFora, WALL_H, casaDentro, luzInterior, camOn as camOn0, clima, clarao, tileLuz, rota, VEL } from './cenarios.js';
 const { clamp, lerp, easeOut } = U;
-const camOn = (c, x, z, h, sy) => window.DBG ? camOn0(c, S.g.position.x, S.g.position.z, window.DBG, .5, .7) : camOn0(c, x, z, h, sy);
+const camOn = (c, x, z, h, sy) => window.DBG ? camOn0(c, window.DBGX ?? S.g.position.x, window.DBGZ ?? S.g.position.z, window.DBG, .5, .7) : camOn0(c, x, z, h, sy);
 
 // ---------- lugares fixos ----------
 // v5: bairro como no jogo (Riverside): cada casa no seu LOTE — fachada com porta e janelas, quintal, caminho, moitas, árvore e cerca-viva separando a vizinha; recuos e cores diferentes. Carros FORA da faixa de ação; rua/terreno estendidos para as vistas de cima
-const RUA = rua(300, 0, 'verao', { bairro: true, semPlaca: true, carro: [28, 1.15], casas: [] }), RC = RUA.C, R = RC.at;
+const RUA = rua(300, 0, 'verao', { bairro: true, semPlaca: true, carro: [28, 1.15], casas: [] }), RC = RUA.C, R = RC.at; window.__R = R;
 RC.chao(PISO.grama, -46, -14, 46, 12, { y: -.006, seed: 7 });
 [[-46, -17], [17, 46]].forEach(([a, b]) => { RC.chao(PISO.asfalto[0], a, 0, b, 1, { y: .02 }); RC.chao(PISO.calcada[0], a, -1, b, -1, { y: .025 }); RC.chao(PISO.calcada[0], a, 2, b, 2, { y: .025 });
   for (let i = a; i <= b; i++) if (i % 9) RC.parede('N', 'fencing_01_5', i, -1); });
@@ -96,11 +96,11 @@ const faixa = R(0, 1.0).z, FACE = Math.PI / 2;   // faixa da rua; ry = π/2 olha
 
 const TOMADAS = [
   // 0 — gancho: dia calmo na rua; zumbis de costas; o som chega (anel grande) e todos viram para o jogador
-  (lf, f, len, c) => { rua0('day'); const p = R(-3, 1.0), ev = Math.round(len * .42);
+  (lf, f, len, c) => { rua0('day'); const p = R(-2, 1.0), ev = Math.round(len * .42);
     clip('s_idle', lf, { x: p.x, z: p.z, ry: FACE, olhar: lf > ev ? Math.sin((lf - ev) / 14) * .5 : 0 });
     ondas(R(2, 1.0).x, R(2, 1.0).z, lf - ev, { period: 22, life: 70, maxR: 17, color: '#ffb020', until: 60 });
-    ouve(f, lf, ev, [[0, R(5, .5).x, R(5, .5).z, 1.3], [1, R(9, 1.6).x, R(9, 1.6).z, 1.9], [2, R(12.5, .7).x, R(12.5, .7).z, 1.6], [3, R(7, 2.5).x, R(7, 2.5).z, 1.1], [4, R(14, 1.4).x, R(14, 1.4).z, 2.0], [5, R(3, 2.6).x, R(3, 2.6).z, 1.2], [6, R(10, 1.2).x, R(10, 1.2).z, 1.7], [7, R(-9, .5).x, R(-9, .5).z, -1.5], [8, R(-6.5, 2.5).x, R(-6.5, 2.5).z, -1.3], [9, R(11, 2.4).x, R(11, 2.4).z, 1.4], [10, R(6, .3).x, R(6, .3).z, 1.5]], p, { v: .55, chega: true, maxR: 17, life: 70 });
-    camOn(c, R(2.5, 1.0).x, faixa, lerp(7.4, 9.6, easeOut(clamp(lf / len))), SY); },
+    ouve(f, lf, ev, [[0, R(5, .5).x, R(5, .5).z, 1.3], [1, R(9, 1.6).x, R(9, 1.6).z, 1.9], [2, R(12.5, .7).x, R(12.5, .7).z, 1.6], [3, R(7, 2.5).x, R(7, 2.5).z, 1.1], [4, R(14, 1.4).x, R(14, 1.4).z, 2.0], [5, R(3, 2.6).x, R(3, 2.6).z, 1.2], [6, R(10, 1.2).x, R(10, 1.2).z, 1.7], [7, R(15.5, .4).x, R(15.5, .4).z, 1.5], [8, R(12.5, 2.7).x, R(12.5, 2.7).z, 1.4], [9, R(11, 2.4).x, R(11, 2.4).z, 1.4], [10, R(6, .3).x, R(6, .3).z, 1.5]], R(2, 1.0), { v: .55, chega: true, maxR: 17, life: 70 });   // vão ATÉ O BARULHO (a origem do anel), longe do jogador (6+ m): zumbi que se aproxima do jogador ataca
+    camOn(c, R(.1, 1.0).x, faixa, lerp(8.6, 10.4, easeOut(clamp(lf / len))), SY); },   // jogador (à esquerda) e zumbis (à direita) no mesmo quadro
   // 1 — o que é: em casa, calmo; câmera lenta chegando (as quatro frequências aparecem na tela, uma por vez)
   (lf, f, len, c) => { casaT(f); const p = K(2.3, 2.9); clip(lf < 50 ? 's_idle' : 's_breath', lf, { x: p.x, z: p.z, ry: .9 });
     camOn(c, lerp(p.x + 1.5, p.x + .6, easeOut(clamp(lf / len))), p.z, lerp(7.4, 6.2, easeOut(clamp(lf / len))), SYI); },
@@ -110,7 +110,7 @@ const TOMADAS = [
   // 3 — o dia passa: ele anda pela calçada; a luz vai de amanhecer (9h) a dia a entardecer (18h) enquanto a régua preenche
   (lf, f, len, c) => { const k = lf / len; rua0(k < .3 ? 'dawn' : k < .7 ? 'day' : 'dusk'); const q = rota([[R(-9, 2.1).x, R(-9, 2.1).z], [R(5, 2.1).x, R(5, 2.1).z]], lf / 30, VEL.s_walk);
     clip('s_walk', lf, { x: q.x, z: q.z, ry: q.ry });
-    bando(f, lf, [[0, -4, .5, 1.1], [1, -1, .3, 2.2], [2, 2.5, .6, -.8], [3, 5, .3, 1.9], [4, 8, .5, 2.6], [5, 10.5, .4, -1.2], [6, -7, .3, .8], [7, 3.5, -.4, 1.5], [8, 7, -.4, -2.0], [9, 12, .7, 1.0]]);
+    bando(f, lf, [[0, -4, -.8, 1.1], [1, -1, -1, 2.2], [2, 2.5, -.9, -.8], [3, 5, -.7, 1.9], [4, 8, -1, 2.6], [5, 10.5, -.8, -1.2], [6, -7, -.9, .8], [7, 3.5, -1, 1.5], [8, 7, -.7, -2.0], [9, 12, -.8, 1.0]]);   // só na calçada do outro lado da rua (3 m), de costas e andando pela rua: longe do jogador
     camOn(c, q.x + 1, q.z - .4, 7.6, SY); },
   // 4 — rádio: em casa de dia, escutando o rádio (o ícone aparece na tela); depois olha para cima, atento
   (lf, f, len, c) => { casaT(f); const p = K(3.3, 2.1); clip(lf < len * .55 ? 's_idle' : 's_breath', lf, { x: p.x, z: p.z, ry: 2.2, olhar: lf > len * .55 ? .35 : 0 });
@@ -122,41 +122,41 @@ const TOMADAS = [
   // 6 — procura um jogador num raio grande: câmera alta, anel grande saindo do jogador (rua cheia em volta, os zumbis ainda parados)
   (lf, f, len, c) => { rua0('day'); const p = R(0, 1.0); clip('s_idle', lf, { x: p.x, z: p.z, ry: FACE });
     ondas(p.x, p.z, lf - 6, { period: 30, life: 86, maxR: 22, color: '#ff3d55', until: len });
-    [[0, -11, .5, 1.2], [1, -8, 1.8, -1.9], [2, -5.5, .4, 1.0], [3, -3.5, 2.5, 2.6], [4, 4, .5, 2.1], [5, 6, 1.7, -1.3], [6, 8.5, .6, 1.5], [7, 11, 1.6, 2.3], [8, 13.5, .5, -1.1], [9, -13, 1.5, 1.7], [10, 15, 2.5, -2.0], [11, 2.5, 2.7, 1.9], [12, -7, 2.7, .6], [13, 9.5, 2.6, -.5]]
+    [[0, -11, .5, 1.2], [1, -8, 1.8, -1.9], [2, -5.5, .4, 1.0], [3, -7.5, 2.5, 2.6], [4, 5.5, .5, 2.1], [5, 6, 1.7, -1.3], [6, 8.5, .6, 1.5], [7, 11, 1.6, 2.3], [8, 13.5, .5, -1.1], [9, -13, 1.5, 1.7], [10, 15, 2.5, -2.0], [11, 12, 2.7, 1.9], [12, -7, 2.7, .6], [13, 9.5, 2.6, -.5]]
       .forEach(([i, x, z, ry]) => i % 4 ? zClip(Z[i], 'z_idle', f + i * 11, { x: R(x, z).x, z: R(x, z).z, ry }) : andaRua(i, f, lf, x, z, i % 8 ? -1 : 1, .45, 'z_walk2'));
     camOn(c, p.x, p.z, lerp(8.2, 12.5, easeOut(clamp(lf / len))), SY); },
   // 7 — DISTÂNCIA: jogador na ponta esquerda da rua; o anel cresce e a câmera se afasta; cada zumbi vira quando o anel chega (perto primeiro, longe por último)
   (lf, f, len, c) => { rua0('day'); const p = R(-13.5, 1.0), ev = 8, MR = 30, LIFE = 100;
-    clip('s_idle', lf, { x: p.x, z: p.z, ry: FACE });
+    clip('s_idle', lf, { x: p.x, z: p.z, ry: FACE, olhar: lf > ev ? Math.sin(lf / 22) * .5 : 0 });
     ondas(p.x, p.z, lf - ev, { period: 34, life: LIFE, maxR: MR, color: '#ffb020', until: len });
-    const L = Array.from({ length: 20 }, (_, n) => { const x = -10.5 + n * 1.3 + ((n * 5) % 3) * .25, z = [.5, 1.6, 2.6, .9, -.4][n % 5]; return [n, R(x, z).x, R(x, z).z, 1 + ((n * 7) % 5) * .6]; });
-    ouve(f, lf, ev, L, p, { chega: true, maxR: MR, life: LIFE, v: .7, para: 2.2 });
+    const L = Array.from({ length: 20 }, (_, n) => { const x = -7 + n * 1 + ((n * 5) % 3) * .2, z = [.5, 1.6, 2.6, .9, -.4][n % 5]; return [n, R(x, z).x, R(x, z).z, 1 + ((n * 7) % 5) * .6]; });
+    ouve(f, lf, ev, L, p, { chega: true, maxR: MR, life: LIFE, v: .7, para: 5.5 });   // nenhum zumbi chega perto do jogador (a 6,5 m ou mais; param a 5,5 m)
     const k = easeOut(clamp(lf / len)); camOn(c, lerp(p.x + 3, R(1, 1).x, k), p.z, lerp(6.6, 15, k), SY); },
   // 8 — te segue: ele corre pela rua (longe do carro); o anel vai junto com ele e a horda vem ATRÁS dele
   (lf, f, len, c) => { rua0('day'); const V = 2.8, x0 = R(-5, 1.0).x, x = x0 + V * lf / 30, z = faixa;
     clip(lf < 10 ? 's_run' : 's_sprint', lf, { x, z, ry: FACE });
     ondas(x, z, lf, { period: 14, life: 40, maxR: 8, color: '#ff3d55', until: len });
-    for (let i = 0; i < 12; i++) zClip(Z[i], i % 2 ? 'z_walk2' : 'z_walk', f + i * 9, { x: x0 - 1.6 - i * .95 - (i % 3) * .35 + V_ZW * lf / 30, z: z + [-.55, .5, -.1, .9, -.95][i % 5], ry: FACE });
+    for (let i = 0; i < 12; i++) zClip(Z[i], i % 2 ? 'z_walk2' : 'z_walk', f + i * 9, { x: x0 - 3.4 - i * .95 - (i % 3) * .35 + V_ZW * lf / 30, z: z + [-.55, .5, -.1, .9, -.95][i % 5], ry: FACE });
     camOn(c, x - .9, z, lerp(8.4, 9.4, easeOut(clamp(lf / len))), .62); },
   // 9 — depois: o barulho acabou; a rua está CHEIA (24 zumbis); ele espia pela calçada (a base está cercada)
   (lf, f, len, c) => { rua0('dusk'); const q = rota([[R(13, 2.2).x, R(13, 2.2).z], [R(6, 2.2).x, R(6, 2.2).z]], lf / 30, VEL.s_sneak);
     clip('s_sneak', lf * .8, { x: q.x, z: q.z, ry: q.ry });
-    for (let i = 0; i < 24; i++) { const x = -13 + i * 1.05 + ((i * 7) % 3) * .3, zz = [.4, 1.5, -.5, .9, 2.5][i % 5]; if (x > 4.3 && zz > 1.6) continue;   // libera a calçada por onde ele passa
+    for (let i = 0; i < 24; i++) { const x = -13 + i * 1.05 + ((i * 7) % 3) * .3, zz = [.4, 1.5, -.5, .9, 2.5][i % 5]; if (x > 3) continue;   // zona do jogador (calçada de baixo, x 6–13): só zumbis na calçada do outro lado (3 m ou mais), de costas — perto demais e sem atacar não existe no jogo
       if (i % 3 === 0 && zz < 1.6) { andaRua(i, f, lf, x, zz, -1, .45, i % 2 ? 'z_walk' : 'z_walk2'); continue; }
-      const p = R(x, zz); zClip(Z[i], 'z_idle', f * .3 + i * 13, { x: p.x, z: p.z, ry: 1 + ((i * 11) % 7) * .9 }); }
-    camOn(c, R(1.5, 1.2).x, R(1.5, 1.2).z, lerp(9.4, 11.2, easeOut(clamp(lf / len))), SY); },
+      const p = R(x, zz); zClip(Z[i], 'z_idle', f * .3 + i * 13, { x: p.x, z: p.z, ry: x > -2 ? Math.PI + Math.sin(i * 3) * .3 : 1 + ((i * 11) % 7) * .9 }); }
+    camOn(c, q.x - 2.8, R(0, 1.2).z, lerp(9.8, 11.6, easeOut(clamp(lf / len))), SY); },   // jogador (calçada de baixo, à direita) e a rua cheia à esquerda
   // 10 — outros eventos: noite; tiros ao longe (anel pequeno e curto lá do fim da rua); os zumbis viram para o lado do tiro
   (lf, f, len, c) => { rua0('dark'); const p = R(-12, 2.1), src = R(13, .8), ev = Math.round(len * .46);
     clip('s_sneakidle', lf, { x: p.x, z: p.z, ry: FACE });
     ondas(src.x, src.z, lf - ev, { period: 40, life: 60, maxR: 22, color: '#ffd27a', until: 50 });
-    ouve(f, lf, ev, [[0, R(-6, .6).x, R(-6, .6).z, -1.2], [1, R(-2.5, 1.5).x, R(-2.5, 1.5).z, -1.9], [2, R(1, .7).x, R(1, .7).z, -2.4], [3, R(4.5, 1.4).x, R(4.5, 1.4).z, -1.5], [4, R(-9, 1.0).x, R(-9, 1.0).z, -.9], [5, R(7, .5).x, R(7, .5).z, -1.7], [6, R(9.5, 1.7).x, R(9.5, 1.7).z, -2.1], [7, R(-4.5, 2.5).x, R(-4.5, 2.5).z, -1.0], [8, R(2.5, 2.6).x, R(2.5, 2.6).z, -1.8], [9, R(11.5, .8).x, R(11.5, .8).z, -2.3]], src, { chega: true, maxR: 22, life: 60, v: .5, para: 3 });
+    ouve(f, lf, ev, [[0, R(-6, .6).x, R(-6, .6).z, -1.2], [1, R(-2.5, 1.5).x, R(-2.5, 1.5).z, -1.9], [2, R(1, .7).x, R(1, .7).z, -2.4], [3, R(4.5, 1.4).x, R(4.5, 1.4).z, -1.5], [5, R(7, .5).x, R(7, .5).z, -1.7], [6, R(9.5, 1.7).x, R(9.5, 1.7).z, -2.1], [7, R(-4.5, 2.5).x, R(-4.5, 2.5).z, -1.0], [8, R(2.5, 2.6).x, R(2.5, 2.6).z, -1.8], [9, R(11.5, .8).x, R(11.5, .8).z, -2.3]], src, { chega: true, maxR: 22, life: 60, v: .5, para: 3 });
     camOn(c, R(0, 1.2).x, R(0, 1.2).z, lerp(10, 12, easeOut(clamp(lf / len))), SY); },
   // 11 — DICA (rua): ele estava na rua e foi visto → corre PARA LONGE da base (os zumbis vêm atrás; a base fica para trás, sem ser infestada)
-  (lf, f, len, c) => { rua0('day'); const t0 = Math.round(len * .28), V = 2.8, FL = -Math.PI / 2, run = lf > t0, x0 = R(15, 1.0).x, x = x0 - (run ? V * (lf - t0) / 30 : 0), z = faixa;
+  (lf, f, len, c) => { rua0('day'); const t0 = Math.round(len * .18), V = 2.8, FL = -Math.PI / 2, run = lf > t0, x0 = R(15, 1.0).x, x = x0 - (run ? V * (lf - t0) / 30 : 0), z = faixa;
     clip(!run ? 's_idle' : lf - t0 < 10 ? 's_run' : 's_sprint', lf, { x, z, ry: FL });
     ondas(x, z, lf, { period: 14, life: 40, maxR: 8, color: '#ff3d55', until: len });
-    for (let i = 0; i < 12; i++) { const xi = x0 + 2.2 + i * 1.0 + (i % 3) * .3, zi = z + [-.55, .5, -.1, .9, -.95][i % 5]; zClip(Z[i], !run ? 'z_idle' : i % 2 ? 'z_walk2' : 'z_walk', f + i * 9, { x: xi - (run ? V_ZW * (lf - t0) / 30 : 0), z: zi, ry: FL }); }
-    camOn(c, x + .9, z, lerp(8.6, 9.6, easeOut(clamp(lf / len))), .62); },
+    for (let i = 0; i < 12; i++) { const xi = x0 + 4.2 + i * 1.0 + (i % 3) * .3, zi = z + [-.55, .5, -.1, .9, -.95][i % 5]; zClip(Z[i], !run ? 'z_idle' : i % 2 ? 'z_walk2' : 'z_walk', f + i * 9, { x: xi - (run ? V_ZW * (lf - t0) / 30 : 0), z: zi, ry: FL }); }
+    camOn(c, x + 2.0, z, lerp(8.6, 9.6, easeOut(clamp(lf / len))), .62); },
   // 12 — DICA (dentro): dentro de casa (ou de outra construção) ele fica agachado e quieto, escondido; o helicóptero passa abafado lá fora
   (lf, f, len, c) => { casaN(f); const p = K(3.0, 3.4); clip('s_sneakidle', lf, { x: p.x, z: p.z, ry: -.7, olhar: Math.sin(lf / 45) * .3 });
     camOn(c, p.x + .5, p.z, lerp(6.4, 5.4, easeOut(clamp(lf / len))), SYI); },

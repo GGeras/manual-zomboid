@@ -2,13 +2,23 @@
 chcp 65001 >nul
 rem Manual Zomboid - EP29 (Animais Produção) FINAL: video completo + capa v5. Rota: <pasta do repo>\ferramentas\final-ep29.bat (PC novo: C:\Users\jg859\manual-zomboid\manual-zomboid\ferramentas\final-ep29.bat)
 rem Saida: projeto\out\Video 29 - Animais Produção\video.mp4 + projeto\capas\saida_v5\capa-ep29.jpg
-cd /d "%~dp0.."
-echo [0/4] git pull na main...
+set "REPO="
+if exist "%~dp0..\.git" set "REPO=%~dp0.."
+for %%R in ("%USERPROFILE%\manual-zomboid" "%USERPROFILE%\manual-zomboid-novo" "%USERPROFILE%\Documents\manual-zomboid" "%USERPROFILE%\Desktop\manual-zomboid" "C:\Projetos\manual-zomboid" "C:\manual-zomboid") do (
+  if not defined REPO if exist "%%~R\.git" set "REPO=%%~R"
+)
+if not defined REPO (
+  echo Repo nao encontrado. Clonando em %USERPROFILE%\manual-zomboid-novo ...
+  git clone https://github.com/GGeras/manual-zomboid.git "%USERPROFILE%\manual-zomboid-novo" || goto :erro
+  set "REPO=%USERPROFILE%\manual-zomboid-novo"
+)
+cd /d "%REPO%"
+echo [0/4] git pull na main em %CD% ...
 git switch main || goto :erro
 git pull --ff-only || goto :erro
 git lfs pull
 if not "%~1"=="_novo" (call "%~f0" _novo & exit /b)
-call "%~dp0libs.bat" || goto :erro
+call "%REPO%\ferramentas\libs.bat" || goto :erro
 set "REPO=%CD%"
 set PYTHONUTF8=1
 set "CHROME_PATH=C:\Program Files\Google\Chrome\Application\chrome.exe"

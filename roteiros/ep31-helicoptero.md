@@ -5,7 +5,7 @@ responsavel: jose
 status: rascunho
 build: B42.22
 fatos: [heli-invisivel, heli-config, heli-quando, heli-radio, heli-segue, heli-depois, heli-som, heli-reacao, heli-radio-freq]
-video: rascunho v4 (02/12) — ferramentas/previa-ep31.bat
+video: final v7 (02/12) — ferramentas/final-ep31.bat (voz ElevenLabs)
 ---
 
 # EP 31 — Helicóptero · ROTEIRO v8 (02/12/2026)
