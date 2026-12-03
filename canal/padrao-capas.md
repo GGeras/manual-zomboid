@@ -30,7 +30,8 @@ Vale para YouTube Shorts, Reels e TikTok: 1080x1920 (9:16), JPG. **Substitui o p
 | CORPO | #FF4FA3 (fundo #1a0612→#3d0b28) | 22–24 | fibras de esforço: 54 barras verticais que perdem altura da direita (EP22) para a esquerda, linha-base com 3 pontos |
 | MOODLES | #7A86FF (fundo #080a1f→#1b2160) | 25–27 | humor em queda: 13 anéis ocos ligados por linha fina, crescendo da esquerda para a direita |
 | ESTAÇÕES | #E8D93A (fundo #141204→#3a3410) | 28–30 | calendário de 12 meses na base da fileira + brotos que crescem da direita (EP28) para a esquerda (EP30) |
-| EP31–33… | nova | | cada grupo novo ganha cor e motivo novos |
+| ATRAÇÃO | #D6DEFF (fundo #090b14→#2a3050) | 31–33 | barulho que se espalha: anéis tracejados saindo do EP31 (direita) e esmaecendo até o EP33 (esquerda). EP31 "O HELICÓPTERO / CHAMA TODOS" |
+| EP34–36… | nova | | cada grupo novo ganha cor e motivo novos |
 
 ## Estilo
 - Fundo: degradê escuro da cor do grupo, vinheta, granulado leve, motivo da fileira, poucos quadradinhos de pixel.

@@ -171,12 +171,18 @@ GRUPOS.append(dict(nome="ESTAÇÕES", cor="#E8D93A", fundo=("#141204", "#3a3410"
               ("ic", "Item_Cabbage", 160, -10, "tl", None), ("ic", "Item_Carrots", 150, 8, "br", None)]),
     # EP29 Animais (produção): centro (2º publicado)
     dict(ep="29", l1="ELAS PODEM", l2="MORRER", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
-         els=[("ic", "Item_Egg", 160, -6, "S", (0, -210)), ("ic", "Item_Bucket_Milk", 160, 10, "tr", None),
+         els=[("ic", "Item_Egg", 160, -6, "S", (0, -210)), ("ic", "Item_Cheese", 160, 10, "tr", None),
               ("ic", "Item_Chicken", 160, -10, "tl", None), ("ic", "Item_Butter", 150, 8, "br", None)]),
     # EP30 Pesca: esquerda (3º publicado, o mais novo)
     dict(ep="30", l1="O PEIXE NÃO", l2="VAI MORDER", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
-         els=[("ic", "Item_FishingRod", 190, -8, "S", (0, -210)), ("ic", "Item_Worm", 150, 10, "tr", None),
+         els=[("ic", "Item_Fish_Catfish", 160, -8, "S", (0, -210)), ("ic", "Item_Worm", 150, 10, "tr", None),
               ("ic", "Item_FishHook", 150, -10, "tl", None), ("ic", "Item_Fish_Bluegill", 170, 8, "br", None)]),
+]))
+GRUPOS.append(dict(nome="ATRAÇÃO", cor="#D6DEFF", fundo=("#090b14", "#2a3050"), eps=[
+    # EP31–33 (Helicóptero, Fogo, Cadáveres): o que atrai zumbis. Anéis de barulho saem do EP31 (direita) e se espalham até o EP33 (esquerda)
+    dict(ep="31", l1="O HELICÓPTERO", l2="CHAMA TODOS", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Radio", 170, -6, "S", (0, -210)), ("ic", "Item_WalkieTalkieCivilian", 150, 10, "tr", None),
+              ("ic", "Item_WalkieTalkieCivilian2", 150, -10, "tl", None), ("ic", "Item_Headphones", 150, 8, "br", None)]),
 ]))
 ANCH = {"tl": (150, 680), "tr": (930, 680), "bl": (150, 1440), "br": (640, 1460), "car": (800, 640)}
 
@@ -389,6 +395,12 @@ def motivo(nome, cor):
                 t2 = (i + 1) / (n - 1); cx2 = 120 + (i + 1) * (W3 - 240) / (n - 1); cy2 = 1180 + 140 * (1 - t2)
                 P.append(f'<line x1="{cx}" y1="{cy}" x2="{cx2}" y2="{cy2}" stroke="{cor}" stroke-width="3" opacity=".35"/>')
         P.append(f'<line x1="0" y1="1337" x2="{W3}" y2="1337" stroke="{cor}" stroke-width="3" opacity=".4"/>')
+    elif nome == "ATRAÇÃO":        # barulho que se espalha: anéis tracejados saindo do EP31 (direita) e esmaecendo até o EP33 (esquerda)
+        cx, cy = W3 - 540, 1000
+        for k in range(12):
+            r = 140 + k * 235; o = max(.1, .6 - k * .045)
+            P.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{cor}" stroke-width="{max(2, 8 - k * .5):.1f}" opacity="{o:.2f}" stroke-dasharray="{26 + k * 4} {18 + k * 3}"/>')
+        P.append(f'<circle cx="{cx}" cy="{cy}" r="26" fill="{cor}" opacity=".7"/>')
     elif nome == "ESTAÇÕES":       # calendário de plantio: 12 meses na base da fileira (FEV–JUL acesos, NOV–DEZ riscados) e brotos que crescem para a esquerda
         y, cw = 1320, W3 / 12
         for m in range(12):
