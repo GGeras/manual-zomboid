@@ -46,3 +46,25 @@ export type Entrega = {
   resumo: string | null
   criado_em: string
 }
+
+export const CAT_STATUS = ['a revisar', 'corrigir', 'aprovado'] as const
+export type CatStatus = (typeof CAT_STATUS)[number]
+
+/** Linha da view `catalogo`: item do repo + última revisão da versão atual. */
+export type ItemCatalogo = {
+  id: string
+  nome: string
+  categoria: string
+  arquivo: string
+  parametros: string
+  episodios: string[]
+  hash: string
+  versao: number
+  previa: 'imagem' | 'video' | 'audio'
+  previa_path: string | null
+  previa_hash: string | null
+  status: CatStatus
+  nota: string | null
+  revisado_em: string | null
+  revisado_por: string | null
+}

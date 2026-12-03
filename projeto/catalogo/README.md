@@ -18,4 +18,17 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 - A página é `projeto/catalogo.html?id=<id>` (motor atual, `pz: true`). Animações `s_*` aparecem no `SOBREVIVENTE`, e as `z_*`, no zumbi 0.
 - Por enquanto só há prévia das 100 animações humanas e de zumbi. As 18 animações de animais e as outras categorias vêm depois.
 
-Próximas fases: aba Catálogo na Central (aprovar/corrigir) e aviso no build quando um episódio usa item não aprovado.
+## Central, aba Catálogo (fase 3)
+- Endereço: https://manual-zomboid-central.mundomix.workers.dev/catalogo (só membro logado).
+- Na aba: ver a prévia, **Aprovar** ou **Pedir correção** (texto obrigatório). A revisão vale só para a versão (`hash`) revisada. Se o código mudar, o item volta para `a revisar` sozinho.
+- No banco (`plataforma/supabase/migrations/20261203190000_catalogo.sql`):
+  - `catalogo_itens` vem do repo, enviado pelo `sync_repo.py` (GitHub Action);
+  - `catalogo_revisoes` nasce na Central;
+  - a view `catalogo` junta as duas;
+  - as prévias ficam no bucket **privado** `catalogo`, por causa dos assets do jogo.
+- Scripts (precisam de `SUPABASE_SECRET_KEY` no ambiente ou no `.env` da raiz, que fica fora do git):
+  - `python plataforma/scripts/catalogo_central.py --previas` sobe o que o `catalogo.bat` gerou;
+  - `--pendencias` lista os pedidos de correção (o Claude corrige em lote);
+  - `--resolver ID ...` marca como feitas.
+
+Próxima fase: aviso no build quando um episódio usa item não aprovado.

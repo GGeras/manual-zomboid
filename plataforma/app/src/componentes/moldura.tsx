@@ -5,6 +5,7 @@ import { useAuth } from '../auth'
 const MENU: { para?: string; nome: string; etapa?: string }[] = [
   { para: '/', nome: 'Painel' },
   { para: '/episodios', nome: 'Episódios' },
+  { para: '/catalogo', nome: 'Catálogo' },
   { nome: 'Prévias e finais', etapa: 'C3' },
   { nome: 'Ao vivo', etapa: 'C3' },
   { nome: 'Tarefas', etapa: 'C4' },

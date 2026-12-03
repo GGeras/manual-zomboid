@@ -3,6 +3,8 @@
 
 O repo é o dono desses dados; a Central só lê. Só biblioteca padrão.
 
+Também: projeto/catalogo/catalogo.json -> catalogo_itens (sem status: a revisão nasce na Central).
+
 Uso (na raiz do repo):
   python plataforma/scripts/sync_repo.py --json     # mostra o que seria enviado
   python plataforma/scripts/sync_repo.py --sql      # SQL de upsert (para rodar no SQL Editor ou pelo conector)
@@ -75,7 +77,20 @@ def ler(raiz=RAIZ):
     return eps, fatos
 
 
-def sql(eps, fatos):
+CAMPOS_CATALOGO = ('id', 'nome', 'categoria', 'arquivo', 'parametros', 'episodios', 'hash', 'versao', 'previa')
+
+
+def catalogo(raiz=RAIZ):
+    """Itens do catálogo (status, nota e prévia ficam de fora: são da Central)."""
+    p = os.path.join(raiz, 'projeto', 'catalogo', 'catalogo.json')
+    if not os.path.exists(p):
+        return []
+    agora = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    return [{**{k: i[k] for k in CAMPOS_CATALOGO}, 'sincronizado_em': agora}
+            for i in json.load(open(p, encoding='utf-8'))['itens']]
+
+
+def sql(eps, fatos, cat=None):
     def bloco(tabela, chave, linhas):
         dados = json.dumps(linhas, ensure_ascii=False)
         tag = '$sync$'
@@ -87,10 +102,11 @@ def sql(eps, fatos):
                 f'select {", ".join(cols)} from jsonb_populate_recordset(null::public.{tabela}, {tag}{dados}{tag}::jsonb)\n'
                 f'on conflict ({chave}) do update set {sets};\n'
                 f'delete from public.{tabela} where {chave} not in ({chaves});\n')
-    return 'begin;\n' + bloco('episodios', 'slug', eps) + bloco('fatos', 'id', fatos) + 'commit;\n'
+    return ('begin;\n' + bloco('episodios', 'slug', eps) + bloco('fatos', 'id', fatos)
+            + (bloco('catalogo_itens', 'id', cat) if cat else '') + 'commit;\n')
 
 
-def enviar(eps, fatos):
+def enviar(eps, fatos, cat=None):
     url = os.environ.get('SUPABASE_URL')
     chave = os.environ.get('SUPABASE_SECRET_KEY') or os.environ.get('SUPABASE_SERVICE_ROLE_KEY')
     if not url or not chave:
@@ -106,7 +122,8 @@ def enviar(eps, fatos):
         with urllib.request.urlopen(r, timeout=30) as resp:
             return resp.status
 
-    for tabela, chave_pk, linhas in (('episodios', 'slug', eps), ('fatos', 'id', fatos)):
+    tabelas = [('episodios', 'slug', eps), ('fatos', 'id', fatos)] + ([('catalogo_itens', 'id', cat)] if cat else [])
+    for tabela, chave_pk, linhas in tabelas:
         req('POST', f'{tabela}?on_conflict={chave_pk}', linhas, {'Prefer': 'resolution=merge-duplicates,return=minimal'})
         ids = ','.join('"%s"' % l[chave_pk] for l in linhas)
         req('DELETE', f'{tabela}?{chave_pk}=not.in.({urllib.parse.quote(ids, safe=",")})', extra={'Prefer': 'return=minimal'})
@@ -115,9 +132,10 @@ def enviar(eps, fatos):
 
 if __name__ == '__main__':
     eps, fatos = ler()
+    cat = catalogo()
     if '--json' in sys.argv:
-        print(json.dumps({'episodios': eps, 'fatos': fatos}, ensure_ascii=False, indent=1))
+        print(json.dumps({'episodios': eps, 'fatos': fatos, 'catalogo_itens': cat}, ensure_ascii=False, indent=1))
     elif '--sql' in sys.argv:
-        print(sql(eps, fatos))
+        print(sql(eps, fatos, cat))
     else:
-        enviar(eps, fatos)
+        enviar(eps, fatos, cat)
