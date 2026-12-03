@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useAuth } from '../auth'
 import { Carregando, Erro, Vazio } from '../componentes/ui'
-import { useAcoesCatalogo, useCatalogo, useNotas, usePrevia } from '../dados'
-import { ETAPAS, type Etapa, type EstadoNota, type ItemCatalogo, type NotaCatalogo } from '../tipos'
+import { dadosDoTxt, useAcoesCatalogo, useAcoesSessao, useCatalogo, useNotas, useNotasDasSessoes, usePrevia, useSessoes } from '../dados'
+import { baixarTxt, gerarTxt, nomeDoTxt } from '../catalogo-txt'
+import { ETAPAS, type Etapa, type EstadoNota, type ItemCatalogo, type Membro, type NotaCatalogo, type SessaoRevisao } from '../tipos'
 
 // Catálogo de elementos e animações. Fluxo de cada anotação:
 //   anotada (falta corrigir o código) → sem render (corrigido, falta prévia nova) → para conferir (prévia nova no ar) → resolvida.
@@ -71,6 +72,94 @@ function Controle({ itens, etapa, setEtapa }: { itens: ItemCatalogo[]; etapa: Et
   )
 }
 
+/* ---------- sessão de revisão: começar, encerrar e baixar o .txt ---------- */
+async function baixarSessao(sessao: SessaoRevisao, revisor: string) {
+  const d = await dadosDoTxt({ sessao: sessao.id })
+  baixarTxt(nomeDoTxt({ revisor, inicio: sessao.iniciada_em }),
+    gerarTxt({ revisor, titulo: 'Revisão', sessaoId: sessao.id, inicio: sessao.iniciada_em, fim: sessao.encerrada_em, ...d }))
+}
+
+function Revisao({ membro, ativa }: { membro: Membro; ativa: SessaoRevisao | null }) {
+  const { data: sessoes = [] } = useSessoes()
+  const { data: notas = [] } = useNotasDasSessoes()
+  const acoes = useAcoesSessao(membro.id)
+  const [historico, setHistorico] = useState(false)
+  const [baixando, setBaixando] = useState<string | null>(null)
+  const [erro, setErro] = useState<string | null>(null)
+  const conta = (id: string) => {
+    const ns = notas.filter((n) => n.sessao_id === id)
+    return { notas: ns.length, itens: new Set(ns.map((n) => n.item_id)).size }
+  }
+  const baixar = async (s: SessaoRevisao, revisor: string) => {
+    setBaixando(s.id); setErro(null)
+    try { await baixarSessao(s, revisor) } catch (e) { setErro(e instanceof Error ? e.message : String(e)) } finally { setBaixando(null) }
+  }
+  const encerrar = async (s: SessaoRevisao) => {
+    setErro(null)
+    try { await acoes.encerrar.mutateAsync(s.id); await baixar({ ...s, encerrada_em: new Date().toISOString() }, membro.nome) }
+    catch (e) { setErro(e instanceof Error ? e.message : String(e)) }
+  }
+  const exportarAbertas = async () => {
+    setBaixando('abertas'); setErro(null)
+    try {
+      const d = await dadosDoTxt({ autorNome: membro.nome })
+      baixarTxt(nomeDoTxt({ revisor: membro.nome }).replace('revisao-', 'anotacoes-'), gerarTxt({ revisor: membro.nome, titulo: 'Todas as minhas anotações ainda não corrigidas', ...d, aprovados: [] }))
+    } catch (e) { setErro(e instanceof Error ? e.message : String(e)) } finally { setBaixando(null) }
+  }
+  const c = ativa ? conta(ativa.id) : null
+  const botao = 'rounded-md px-3 py-1.5 text-sm font-bold disabled:opacity-40'
+
+  return (
+    <section aria-label="Sessão de revisão" className="mb-4">
+      {ativa && c ? (
+        <div className="flex flex-col gap-2 rounded-lg border border-sangue bg-sangue/10 p-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm">
+            <span className="mr-1.5 inline-block size-2 animate-pulse rounded-full bg-sangue align-middle" aria-hidden />
+            <b>Revisão em andamento</b> desde {new Date(ativa.iniciada_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} ·{' '}
+            <b className="font-mono">{c.notas}</b> anotaç{c.notas === 1 ? 'ão' : 'ões'} em <b className="font-mono">{c.itens}</b> ite{c.itens === 1 ? 'm' : 'ns'}
+            <span className="block text-xs text-osso-2">Tudo o que você anotar ou aprovar agora entra nesta revisão.</span>
+          </p>
+          <div className="flex shrink-0 gap-2">
+            <button onClick={() => baixar(ativa, membro.nome)} disabled={!!baixando} className={`${botao} border border-borda text-osso hover:border-osso-2`}>Baixar .txt parcial</button>
+            <button onClick={() => encerrar(ativa)} disabled={acoes.encerrar.isPending || !!baixando} className={`${botao} bg-sangue text-noite`}>Encerrar e baixar .txt</button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          <button onClick={() => acoes.comecar.mutate()} disabled={acoes.comecar.isPending} className={`${botao} bg-sangue text-noite`}>Começar revisão</button>
+          <button onClick={exportarAbertas} disabled={!!baixando} className="text-sm text-osso-2 underline-offset-4 hover:underline">Baixar todas as minhas anotações abertas (.txt)</button>
+        </div>
+      )}
+      <div className="mt-2">
+        <button onClick={() => setHistorico(!historico)} aria-expanded={historico} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline">
+          {historico ? 'Esconder' : 'Ver'} revisões anteriores ({sessoes.filter((s) => s.encerrada_em).length})
+        </button>
+        {historico && (
+          <ul className="mt-2 divide-y divide-borda rounded-md border border-borda text-sm">
+            {sessoes.filter((s) => s.encerrada_em).length === 0 && <li className="px-3 py-2 text-apagado">Nenhuma revisão encerrada ainda.</li>}
+            {sessoes.filter((s) => s.encerrada_em).map((s) => {
+              const k = conta(s.id)
+              const quem = s.membros?.nome ?? '?'
+              return (
+                <li key={s.id} className="flex items-center justify-between gap-3 px-3 py-2">
+                  <span>
+                    <b>{quem}</b> · {data(s.iniciada_em)} → {data(s.encerrada_em!)}
+                    <span className="ml-2 text-xs text-osso-2">{k.notas} anotaç{k.notas === 1 ? 'ão' : 'ões'} em {k.itens} ite{k.itens === 1 ? 'm' : 'ns'}</span>
+                  </span>
+                  <button onClick={() => baixar(s, quem)} disabled={!!baixando} className="shrink-0 text-xs font-semibold text-osso underline-offset-4 hover:underline disabled:opacity-40">
+                    {baixando === s.id ? 'Gerando…' : 'Baixar .txt'}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
+      {erro && <p className="mt-2 text-sm text-sangue" role="alert">Não deu: {erro}</p>}
+    </section>
+  )
+}
+
 /* ---------- prévia ---------- */
 function Previa({ item, video }: { item: ItemCatalogo; video: RefObject<HTMLVideoElement | null> }) {
   const { data: url, isLoading, error } = usePrevia(item.previa_path)
@@ -125,8 +214,8 @@ function Nota({ n, minha, acoes, irPara }: {
 }
 
 /* ---------- painel do item: prévia + anotar + histórico ---------- */
-function Detalhe({ item, membroId, membroNome, posicao }: { item: ItemCatalogo; membroId: number; membroNome: string; posicao: string }) {
-  const acoes = useAcoesCatalogo(membroId)
+function Detalhe({ item, membroId, membroNome, posicao, sessao }: { item: ItemCatalogo; membroId: number; membroNome: string; posicao: string; sessao: string | null }) {
+  const acoes = useAcoesCatalogo(membroId, sessao)
   const { data: notas = [], isLoading } = useNotas(item.id)
   const video = useRef<HTMLVideoElement>(null)
   const [texto, setTexto] = useState('')
@@ -158,7 +247,7 @@ function Detalhe({ item, membroId, membroNome, posicao }: { item: ItemCatalogo; 
         <div className="min-w-0">
           {/* anotar */}
           <form onSubmit={(e) => { e.preventDefault(); salvar() }}>
-            <label htmlFor="nota" className="text-sm font-semibold">Anotar ajuste</label>
+            <label htmlFor="nota" className="text-sm font-semibold">Anotar ajuste {sessao && <span className="hud ml-1 text-sangue">· na revisão</span>}</label>
             <textarea id="nota" value={texto} onChange={(e) => setTexto(e.target.value)} rows={3}
               onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); salvar() } }}
               className="mt-1 w-full rounded-md border border-borda bg-chao px-3 py-2 text-sm placeholder:text-apagado focus:border-osso-2 focus:outline-none"
@@ -224,6 +313,8 @@ export function Catalogo() {
   const [soPrevia, setSoPrevia] = useState(true)
   const [abertoId, setAbertoId] = useState<string | null>(null)
   const lista = useRef<HTMLUListElement>(null)
+  const { data: sessoes = [] } = useSessoes()
+  const ativa = sessoes.find((x) => membro && x.autor === membro.id && !x.encerrada_em) ?? null
 
   // com prévia primeiro, depois por id
   const itens = useMemo(() => [...(bruto ?? [])].sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || a.id.localeCompare(b.id)), [bruto])
@@ -261,6 +352,8 @@ export function Catalogo() {
           Anote um ajuste por vez. Corrigido no código, a anotação vai para <b>Sem render</b>; com a prévia nova no ar, para <b>Para conferir</b>. Confira e resolva (ou aprove).
         </p>
       </div>
+
+      {membro && <Revisao membro={membro} ativa={ativa} />}
 
       <Controle itens={daCat} etapa={etapa} setEtapa={setEtapa} />
 
@@ -313,7 +406,7 @@ export function Catalogo() {
           </ul>
         )}
         {aberto && membro && (
-          <Detalhe key={aberto.id} item={aberto} membroId={membro.id} membroNome={membro.nome} posicao={`${idx + 1}/${visiveis.length}`} />
+          <Detalhe key={aberto.id} item={aberto} membroId={membro.id} membroNome={membro.nome} posicao={`${idx + 1}/${visiveis.length}`} sessao={ativa?.id ?? null} />
         )}
       </div>
     </>

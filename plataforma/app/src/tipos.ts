@@ -91,4 +91,15 @@ export type NotaCatalogo = {
   autor_nome: string
   resolvida_por_nome: string | null
   estado: EstadoNota
+  sessao_id: string | null
+}
+
+/** Sessão de revisão do catálogo (tabela `catalogo_sessoes`). */
+export type SessaoRevisao = {
+  id: string
+  autor: number
+  titulo: string
+  iniciada_em: string
+  encerrada_em: string | null
+  membros: { nome: string } | null
 }

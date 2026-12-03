@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from './supabase'
-import type { Entrega, Episodio, Fato, ItemCatalogo, NotaCatalogo } from './tipos'
+import type { Entrega, Episodio, Fato, ItemCatalogo, NotaCatalogo, SessaoRevisao } from './tipos'
 
 async function ou<T>(p: PromiseLike<{ data: T | null; error: { message: string } | null }>): Promise<T> {
   const { data, error } = await p
@@ -60,7 +60,7 @@ export const useNotas = (itemId: string | null) =>
   })
 
 /** Anotar, resolver/reabrir, apagar anotação e aprovar um item. Tudo invalida a lista e as anotações. */
-export function useAcoesCatalogo(membro: number) {
+export function useAcoesCatalogo(membro: number, sessao: string | null = null) {
   const qc = useQueryClient()
   const pronto = () => Promise.all([qc.invalidateQueries({ queryKey: ['catalogo'] }), qc.invalidateQueries({ queryKey: ['catalogo-notas'] })])
   const feito = async (p: PromiseLike<{ error: { message: string } | null }>) => { const { error } = await p; if (error) throw new Error(error.message) }
@@ -68,7 +68,7 @@ export function useAcoesCatalogo(membro: number) {
   return {
     anotar: useMutation({
       mutationFn: (a: { item: ItemCatalogo; nota: string; tempo: number | null }) =>
-        feito(rev().insert({ item_id: a.item.id, hash: a.item.hash, versao: a.item.versao, decisao: 'corrigir', nota: a.nota.trim(), tempo: a.tempo, autor: membro })),
+        feito(rev().insert({ item_id: a.item.id, hash: a.item.hash, versao: a.item.versao, decisao: 'corrigir', nota: a.nota.trim(), tempo: a.tempo, autor: membro, sessao_id: sessao })),
       onSuccess: pronto,
     }),
     resolver: useMutation({
@@ -82,7 +82,52 @@ export function useAcoesCatalogo(membro: number) {
       mutationFn: async (item: ItemCatalogo) => {
         await feito(rev().update({ resolvida: true, resolvida_em: new Date().toISOString(), resolvida_por: membro })
           .eq('item_id', item.id).eq('decisao', 'corrigir').eq('resolvida', false))
-        await feito(rev().insert({ item_id: item.id, hash: item.hash, versao: item.versao, decisao: 'aprovado', nota: '', autor: membro }))
+        await feito(rev().insert({ item_id: item.id, hash: item.hash, versao: item.versao, decisao: 'aprovado', nota: '', autor: membro, sessao_id: sessao }))
+      },
+      onSuccess: pronto,
+    }),
+  }
+}
+
+/** Anotações (não apagadas) de uma sessão: para os contadores da barra de revisão e do histórico. */
+export const useNotasDasSessoes = () =>
+  useQuery({
+    queryKey: ['catalogo-notas', 'sessoes'],
+    queryFn: () => ou<Pick<NotaCatalogo, 'item_id' | 'sessao_id' | 'estado'>[]>(supabase.from('catalogo_notas').select('item_id, sessao_id, estado').not('sessao_id', 'is', null)),
+  })
+
+/** Todas as sessões de revisão (mais novas primeiro), com o nome de quem abriu. */
+export const useSessoes = () =>
+  useQuery({
+    queryKey: ['catalogo-sessoes'],
+    queryFn: () => ou<SessaoRevisao[]>(supabase.from('catalogo_sessoes').select('*, membros(nome)').order('iniciada_em', { ascending: false })),
+  })
+
+/** Dados para o .txt: anotações (todas ou de uma sessão), aprovações da sessão e os itens envolvidos. */
+export async function dadosDoTxt(filtro: { sessao: string } | { autorNome: string }) {
+  let q = supabase.from('catalogo_notas').select('*').neq('estado', 'resolvida').order('criado_em')
+  q = 'sessao' in filtro ? q.eq('sessao_id', filtro.sessao) : q.eq('autor_nome', filtro.autorNome).eq('estado', 'anotada')
+  const notas = await ou<NotaCatalogo[]>(q)
+  const aprovados = 'sessao' in filtro
+    ? await ou<{ item_id: string; versao: number }[]>(supabase.from('catalogo_revisoes').select('item_id, versao').eq('sessao_id', filtro.sessao).eq('decisao', 'aprovado'))
+    : []
+  const ids = [...new Set([...notas.map((n) => n.item_id), ...aprovados.map((a) => a.item_id)])]
+  const itens = ids.length ? await ou<ItemCatalogo[]>(supabase.from('catalogo').select('*').in('id', ids)) : []
+  return { notas, aprovados, itens }
+}
+
+export function useAcoesSessao(membro: number) {
+  const qc = useQueryClient()
+  const pronto = () => qc.invalidateQueries({ queryKey: ['catalogo-sessoes'] })
+  return {
+    comecar: useMutation({
+      mutationFn: async () => { const { error } = await supabase.from('catalogo_sessoes').insert({ autor: membro }); if (error) throw new Error(error.message) },
+      onSuccess: pronto,
+    }),
+    encerrar: useMutation({
+      mutationFn: async (id: string) => {
+        const { error } = await supabase.from('catalogo_sessoes').update({ encerrada_em: new Date().toISOString() }).eq('id', id)
+        if (error) throw new Error(error.message)
       },
       onSuccess: pronto,
     }),
@@ -99,6 +144,7 @@ export function useAoVivo() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'entregas' }, () => qc.invalidateQueries({ queryKey: ['entregas'] }))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_itens' }, () => qc.invalidateQueries({ queryKey: ['catalogo'] }))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_revisoes' }, () => { qc.invalidateQueries({ queryKey: ['catalogo'] }); qc.invalidateQueries({ queryKey: ['catalogo-notas'] }) })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_sessoes' }, () => qc.invalidateQueries({ queryKey: ['catalogo-sessoes'] }))
       .subscribe()
     return () => { supabase.removeChannel(canal) }
   }, [qc])
