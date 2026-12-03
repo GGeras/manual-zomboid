@@ -9,6 +9,7 @@ const A = (x, z) => [LX + x, LZ + z];
 const catcher = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .42 }));
 catcher.rotation.x = -Math.PI / 2; catcher.position.set(LX, .005, LZ); catcher.receiveShadow = true; scene.add(catcher);
 const hand = (h = S) => { h.g.updateMatrixWorld(true); return new THREE.Vector3(0, h.pz ? -h.pz.hand : -.36, .05).applyMatrix4(h.aR.el.matrixWorld); };
+const OFF = (a, b, c) => { const o = new URLSearchParams(location.search).get('o'); return o ? o.split(',').map(Number) : [a, b, c]; };
 const icon = (n, s) => { const o = prop(PZ.icon3d(n, s)); scene.add(o); return o; };
 const face = (fx, fz, tx, tz) => Math.atan2(tx - fx, tz - fz);
 // planta de tomate (mesmo desenho do ep12)
@@ -85,14 +86,14 @@ const SC = {
     fit([S, Z[1], Z[4]], .84); },
   // 29 Animais (produção) — "elas podem morrer": de pé, ombros caídos, olhando para baixo (ovo, leite e galinha entram como ícones do jogo)
   '29': () => { const [x, z] = A(0, 0);
-    pose(S, { x, z, ry: Math.PI * .5, ph: 0, amp: 0, lean: .2, look: -.35 }); S.bat.visible = false;
-    S.aR.a.rotation.set(-.05, 0, -.08); S.aR.el.rotation.x = -.3; S.aL.a.rotation.set(-.05, 0, .1); S.aL.el.rotation.x = -.25;
-    fit([S], .8); },
-  // 30 Pesca — "o peixe não vai morder": de pé, braços caídos, olhando para baixo (a vara entra como ícone do jogo nos elementos da capa; sem malha da vara)
+    pose(S, { x, z, ry: Math.PI * .5, ph: 0, amp: 0, lean: .18, hold: .9, look: -.3 }); S.bat.visible = false;
+    const bk = icon('Item_Bucket_Milk', .46); bk.visible = true; bk.position.copy(hand()).add(new THREE.Vector3(...OFF(0, .05, .3)));
+    fit([S, bk], .8); },
+  // 30 Pesca — "o peixe não vai morder": de pé, vara do jogo (ícone) na mão, olhando para a água
   '30': () => { const [x, z] = A(0, 0);
-    pose(S, { x, z, ry: Math.PI * .55, ph: 0, amp: 0, lean: .15, look: -.4 }); S.bat.visible = false;
-    S.aR.a.rotation.set(-.05, 0, -.08); S.aR.el.rotation.x = -.3; S.aL.a.rotation.set(-.05, 0, .1); S.aL.el.rotation.x = -.25;
-    fit([S], .8); },
+    pose(S, { x, z, ry: Math.PI * .55, ph: 0, amp: 0, lean: .12, hold: .9, look: -.3 }); S.bat.visible = false;
+    const vr = icon('Item_FishingRod', .62); vr.visible = true; vr.position.copy(hand()).add(new THREE.Vector3(...OFF(.1, .3, -.2)));
+    fit([S, vr], .8); },
   // 20 Sono — sentado no chão, caindo de sono (dormir no chão: dorme mais e acorda com dor)
   '20': () => { const [x, z] = A(0, 0);
     pose(S, { x, z, ry: 2.25, ph: 0, amp: 0, sit: 1, slump: .7, look: -.35 }); S.bat.visible = false;
