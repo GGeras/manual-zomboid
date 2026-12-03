@@ -5,10 +5,10 @@ responsavel: jose
 status: validado
 build: B42.22
 fatos: [fogo-fogao, fogo-espalha, fogo-pessoas, fogo-extintor, fogo-apagar, fogo-fogueira, fogo-combustivel]
-video: (sem rascunho ainda)
+video: (rascunho v3, aguardando prévia)
 ---
 
-# EP 32 — Fogo e Incêndio · ROTEIRO v6 (revisado 23/11/2026)
+# EP 32 — Fogo e Incêndio · ROTEIRO v7 (revisado 03/12/2026)
 
 **Ideia-guia:** O fogo se espalha sozinho — cozinhar esquecendo o fogão já queimou muita base.
 
@@ -46,7 +46,7 @@ Regras: selo `BUILD 42.22`; número só o que está nos fatos; nomes exatos do j
 - ÍCONES: Item_Sandbag, Item_Gravelbag, Item_Bucket_Water, Item_WaterBottle
 - FATOS: fogo-apagar
 
-**6.** [calmo] "Fogueira, na quarenta e dois, é com três pedras, pelo menu de construção. E ela guarda no máximo oito horas de combustível."
+**6.** [calmo] "Fogueira, na quarenta e dois, é com três pedras, pelo menu de construção. E, no modo Apocalipse, ela guarda no máximo oito horas de combustível."
 - VISUAL: Três pedras formando fogueira; barra de combustível até 8h.
 - ÍCONES: Item_Rock
 - FATOS: fogo-fogueira, fogo-combustivel

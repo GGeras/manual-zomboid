@@ -29,9 +29,9 @@ def main():
     if args:
         itens = [i for i in itens if i['id'] in args]
     alvo = [i for i in itens if SUPORTA.match(i['id'])]
-    for i in itens:
-        if not SUPORTA.match(i['id']):
-            print('pulado (prévia ainda não suportada):', i['id'])
+    pulados = [i['id'] for i in itens if not SUPORTA.match(i['id'])]
+    if pulados:
+        print('%d itens sem prévia por enquanto (categoria ainda não suportada)' % len(pulados))
     OUT.mkdir(parents=True, exist_ok=True)
     man_p = OUT / 'previas.json'
     man = json.loads(man_p.read_text(encoding='utf-8')) if man_p.exists() else {}
