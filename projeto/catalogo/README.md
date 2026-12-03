@@ -10,4 +10,12 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - Os episódios de cada item vêm de uma busca por nome no código, então são aproximados: um item usado por função comum (ex.: `ep3d.js`) pode aparecer sem episódio.
   - Ícones `Item_*` e moodles ficam de fora, porque já são arquivos originais do jogo.
 
-Próximas fases: gerador de prévias (pelo `.bat`), aba Catálogo na Central (aprovar/corrigir) e aviso no build quando um episódio usa item não aprovado.
+## Prévias (fase 2)
+- Rodar `ferramentas\catalogo.bat`. Ele regenera o catálogo e renderiza o que falta ou mudou, ajustando placa de vídeo e jobs ao PC.
+  - `catalogo.bat animacao.s_pills animacao.z_walk` faz só esses itens.
+  - `catalogo.bat --refazer` refaz todos.
+- Saída: `projeto/out/catalogo/<id>.mp4` (432×768, um ciclo em loop, de 1 a 6 s), fora do git. `previas.json` guarda o hash de cada prévia.
+- A página é `projeto/catalogo.html?id=<id>` (motor atual, `pz: true`). Animações `s_*` aparecem no `SOBREVIVENTE`, e as `z_*`, no zumbi 0.
+- Por enquanto só há prévia das 100 animações humanas e de zumbi. As 18 animações de animais e as outras categorias vêm depois.
+
+Próximas fases: aba Catálogo na Central (aprovar/corrigir) e aviso no build quando um episódio usa item não aprovado.

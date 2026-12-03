@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Prévias do catálogo (fase 2): um vídeo curto em loop por item, renderizado com o motor atual.
+
+Rodar SEMPRE pelo ferramentas/catalogo.bat (ajusta placa de vídeo, Chrome e jobs ao PC).
+
+Uso (o .bat repassa os argumentos):
+  catalogo.bat                        # todas as animações do jogo que ainda não têm prévia (ou mudaram)
+  catalogo.bat animacao.s_pills ...   # só esses ids
+  catalogo.bat --refazer              # refaz todas, mesmo sem mudança
+
+Saída: projeto/out/catalogo/<id>.mp4 (fora do git) + previas.json (hash de cada prévia).
+Suportado por enquanto: animacao.s_* e animacao.z_* (próximas categorias nas próximas etapas).
+"""
+import os, re, sys, json, subprocess
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+PROJ = Path(__file__).resolve().parents[1]
+RAIZ = PROJ.parent
+OUT = PROJ / 'out' / 'catalogo'
+SKILL = Path(os.environ.get('SKILL') or RAIZ / 'ferramentas' / 'motionmaxxing')
+SUPORTA = re.compile(r'^animacao\.[sz]_')
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    refazer = '--refazer' in sys.argv
+    itens = json.loads((PROJ / 'catalogo' / 'catalogo.json').read_text(encoding='utf-8'))['itens']
+    if args:
+        itens = [i for i in itens if i['id'] in args]
+    alvo = [i for i in itens if SUPORTA.match(i['id'])]
+    for i in itens:
+        if not SUPORTA.match(i['id']):
+            print('pulado (prévia ainda não suportada):', i['id'])
+    OUT.mkdir(parents=True, exist_ok=True)
+    man_p = OUT / 'previas.json'
+    man = json.loads(man_p.read_text(encoding='utf-8')) if man_p.exists() else {}
+    fila = [i for i in alvo if refazer or man.get(i['id']) != i['hash'] or not (OUT / (i['id'] + '.mp4')).exists()]
+    print('%d prévias a renderizar (%d já em dia)' % (len(fila), len(alvo) - len(fila)))
+    page = (PROJ / 'catalogo.html').as_uri()
+
+    def um(i):
+        dst = OUT / (i['id'] + '.mp4')
+        cmd = ['node', str(SKILL / 'scripts' / 'render.mjs'), page + '?id=' + i['id'], str(dst),
+               '--scale', '0.4', '--fps', '30', '--preset', 'veryfast', '--crf', '26']
+        r = subprocess.run(cmd, cwd=PROJ, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        ok = r.returncode == 0 and dst.exists()
+        print(('ok    ' if ok else 'ERRO  ') + i['id'] + ('' if ok else '\n' + (r.stderr or '')[-600:]), flush=True)
+        return i, ok
+
+    jobs = max(1, int(os.environ.get('RENDER_JOBS') or 2))
+    erros = 0
+    with ThreadPoolExecutor(jobs) as ex:
+        for i, ok in ex.map(um, fila):
+            if ok:
+                man[i['id']] = i['hash']
+                man_p.write_text(json.dumps(man, indent=1, ensure_ascii=False), encoding='utf-8')
+            else:
+                erros += 1
+    print('Fim: %d ok, %d erro(s). Prévias em %s' % (len(fila) - erros, erros, OUT))
+    sys.exit(1 if erros else 0)
+
+
+if __name__ == '__main__':
+    main()
