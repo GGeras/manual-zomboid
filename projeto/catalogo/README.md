@@ -26,6 +26,13 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - Resolver, reabrir e apagar (só a própria anotação aberta) ficam em cada anotação.
   - **Aprovar** a versão atual também resolve as anotações abertas.
   - J/K ou ↓/↑ passam de item.
+- **Revisão (sessão):**
+  - **Começar revisão** abre uma sessão sua (uma por membro).
+  - Tudo o que você anota ou aprova a partir daí entra nela.
+  - **Encerrar e baixar .txt** fecha a sessão e baixa um texto com as anotações por item, o código de cada item, as instruções para o Claude e o comando de render só daqueles itens.
+  - Cada um (Jose ou Bruno) manda o próprio `.txt` para o próprio Claude, que corrige, renderiza e sobe as prévias.
+  - **Revisões anteriores**: baixar de novo o `.txt` de qualquer revisão encerrada.
+  - Sem sessão aberta, **Baixar todas as minhas anotações abertas** junta tudo que você anotou e ainda não foi corrigido.
 - Ciclo de cada anotação (calculado sozinho, ninguém muda à mão):
   - **anotada**: o código ainda não mudou;
   - **sem render**: o código mudou, mas a prévia é da versão antiga (falta `catalogo.bat` e `--previas`);
