@@ -24,7 +24,17 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - prints de `referencias/telas-do-jogo`: `.jpg`, sem render.
 - A prévia só é refeita sozinha quando o código do item muda. Se mudar só a página de prévia (`catalogo.js`), rode `catalogo.bat --refazer <ids>`.
   - cenários (lugares de `cenarios.js` com origem `(x0, z0)`): **mapa grande** `.jpg` (até 6000 px) + `.json` com a conversão pixel → ladrilho. `pipeline/mapa_catalogo.mjs` tira pedaços 1080×1920 com a câmera dos vídeos e emenda. `casaFora` e `cercado` são peças, sem mapa próprio.
-- Ainda sem prévia: clima, ações v3, efeitos e as telas feitas no código.
+  - clima (`clima.*`): `.mp4` de 4 s do efeito na `rua(500, 500)` (inverno, chuva ou calor conforme o item), com o personagem parado e a câmera dos vídeos (`camOn`). `luzInterior` usa um quarto. `clima.clima` passa pelas 5 camadas (sol, chuva, neblina, neve, gelo). `pocas` e `chuvaChao` aparecem juntas, porque as poças só ficam visíveis com os pingos;
+  - ações v3 (`acao.*`): `.mp4` em loop no `SOBREVIVENTE` ou no zumbi 0, mesma câmera das animações:
+    - golpes (`swing`, `shove`, `stomp`) com o impacto no quadro certo;
+    - poses (`guard`, `sit`, `slump`, `crouch`, `lean`, `hold`) entram, seguram e saem;
+    - zumbi: `flinch`, `jolt`, `attack`, `bite`, `zdead0/1/2`, `zwalk`;
+    - `machadoNaMao` e `empunhadura`: machado na guarda do EP22;
+    - `tomarRemedio` e `quadroPills`: o comprimido do EP22. `ik`, `tronco` e `gira` mostram o mesmo vídeo, porque são as peças que movem o braço ali;
+    - `inHand` (garrafa) e `inHandL` (galão), como no EP09 e no EP10;
+  - efeitos (`efeito.*`): `.mp4` curto do efeito no personagem ou no zumbi 0 (`fire` à noite);
+  - telas do código (`tela.criacao`, `tela.saude`, `tela.busca`): `.jpg` da própria página do episódio (EP13, EP15, EP21) no momento em que a tela está inteira, com o texto por cima do 3D. O momento fica em `TELAS`, no `previas_catalogo.py`.
+- O código dessas prévias fica em `projeto/catalogo-prev.js`. A lista `IDS` de lá diz quais itens têm prévia: item novo de clima, ação ou efeito precisa entrar nela.
 
 ## Correções de animação
 - Ficam em `pz.js` → `AJUSTE_CLIP` (uma linha por clipe; campos explicados lá). Valem nos episódios e na prévia.

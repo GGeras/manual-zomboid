@@ -1,0 +1,116 @@
+// Prévias do catálogo para clima, ações e efeitos (chamado pelo catalogo.js; render pelo pipeline/previas_catalogo.py).
+//   clima.*  -> 4 s do efeito num lugar fixo de cenarios.js (rua(500, 500); luzInterior num quarto), câmera dos vídeos (camOn)
+//   acao.*   -> loop no SOBREVIVENTE ou no zumbi 0, mesma câmera das animações s_/z_ (as ações do engine.js como nos episódios)
+//   efeito.* -> vídeo curto do efeito no SOBREVIVENTE ou no zumbi 0
+// montar(cat, nome) devolve { FR, render(f) } ou null (sem prévia). render(f) é chamado depois de frame(f) e antes do draw().
+import { setCam, pose, light, S, Z, PZ, THREE, strike, shoveAt, stompAt, zWalk, burst, puff, flashAt, swoosh, hitFx } from './engine.js';
+import * as CEN from './cenarios.js';
+import { fire, rain, inHand, inHandL, bottle, itGas } from './sets.js';
+import { empunhadura, machadoNaMao } from './empunhar.js';
+import { tomarRemedio, quadroPills, DUR as DUR_PILLS } from './tomar.js';
+
+const LX = 500, LZ = 500;                                    // lugar fixo das prévias de clima (longe da rua padrão do motor)
+const CAM = { cam: (x, z, h, y) => setCam(x, z, h, y, { still: true }) };
+const env = (f, sobe, fica, desce) => f < sobe ? f / sobe : f < sobe + fica ? 1 : Math.max(0, 1 - (f - sobe - fica) / desce);   // entra, segura, sai
+const suave = x => x * x * (3 - 2 * x);
+const RY = .6;                                               // mesmo ângulo das prévias de animação
+const camPessoa = () => setCam(0, 0, 4.2, 1.0, { still: true });
+const soS = () => { S.bat.visible = false; if (S.hammer) S.hammer.visible = false; };
+const soZ = () => { S.g.visible = false; };
+
+// ---------- clima: um lugar por item, personagem parado no meio ----------
+function lugar(est, o = {}) {
+  const L = CEN.rua(LX, LZ, est), p = L.at(0, 0);
+  return { L, p, show(f) { CEN.tileLuz('#ffffff'); L.C.show(); pose(S, { x: p.x, z: p.z, ry: RY, clip: ['s_idle', f, true] }); soS(); PZ.apoiar(S, 0);
+    CEN.camOn(CAM, p.x, p.z, o.h || 11, .5); } };
+}
+function clima(nome) {
+  const F4 = 120;
+  if (nome === 'neve' || nome === 'nevada') { const R = lugar('inverno');
+    return { FR: F4, render: f => { light('day'); CEN.clima('neve', 1); R.show(f); CEN[nome](R.p.x, R.p.z, f, 1); } }; }
+  if (nome === 'manchasNeve') { const R = lugar('verao');   // placas de neve na grama (coordenadas locais da cena, como na horta de inverno)
+    CEN.manchasNeve(R.L.C, [[0, 1, 3.2, 2.2, .95], [2.4, -1.2, 2.2, 1.6, .9], [-2.6, -.6, 2, 1.4, .85], [-1, 3, 2.6, 1.6, .9], [3, 2.4, 1.6, 1.1, .8]]);
+    return { FR: F4, render: f => { light('day'); CEN.clima('neve', .6); R.show(f); } }; }
+  if (nome === 'pocas' || nome === 'chuvaChao') { const R = lugar('chuva');
+    CEN.pocas(R.L.C, [[1, 1.2, .9, .55], [-1.5, -.8, .8, .5], [2.5, -1.5, .6, .4], [-2.2, 2, .7, .45]]);   // poças só aparecem com os pingos (chuvaChao)
+    return { FR: F4, render: f => { light('day'); CEN.clima('chuva', .5); R.show(f); CEN.chuvaChao(f); if (nome === 'chuvaChao') rain(R.p.x, R.p.z, f, 1); } }; }
+  if (nome === 'rain') { const R = lugar('chuva');
+    return { FR: F4, render: f => { light('day'); CEN.clima('chuva', .5); R.show(f); rain(R.p.x, R.p.z, f, 1); } }; }
+  if (nome === 'calor' || nome === 'calorOff') { const R = lugar('calor');   // calorOff: 2 s de calor e depois desliga
+    return { FR: F4, render: f => { light('day'); R.show(f); if (nome === 'calorOff' && f >= 60) CEN.calorOff(); else CEN.calor(f, 1); } }; }
+  if (nome === 'clarao') { const R = lugar('verao');      // clarão branco de corte/raio: dois pulsos
+    return { FR: F4, render: f => { light('day'); CEN.clima('', 0); R.show(f); CEN.clarao(Math.max(0, 1 - Math.abs(f - 20) / 6, 1 - Math.abs(f - 75) / 8) * .9); } }; }
+  if (nome === 'clima') { const R = lugar('verao'), K = ['sol', 'chuva', 'neblina', 'neve', 'gelo'];   // as 5 camadas, 24 quadros cada
+    return { FR: F4, render: f => { light('day'); R.show(f); CEN.clima(K[Math.min(K.length - 1, Math.floor(f / 24))], 1); } }; }
+  if (nome === 'coneLuz') { const R = lugar('verao'), cone = CEN.coneLuz(R.L.C, 0, -1, { len: 5.4, wide: 5 });   // facho no chão à noite (EP17)
+    return { FR: F4, render: f => { light('dark'); CEN.clima('', 0); R.show(f); cone.visible = true; } }; }
+  if (nome === 'luzInterior') { const Q = CEN.quarto(LX, LZ, { cama: ['furniture_bedding_01_27', 'furniture_bedding_01_26'] }), p = Q.at(2.5, 2.5);
+    const LI = CEN.luzInterior(Q.C, { janelas: [['N', 4]], abajur: [1, 0], hora: 'tarde' });   // como a manhã do EP20/EP22
+    return { FR: F4, render: f => { light('dawn'); CEN.clima('', 0); CEN.tileLuz('#ffffff'); Q.C.show(); LI.mostrar(true); LI.set(f);
+      pose(S, { x: p.x, z: p.z, ry: RY, clip: ['s_idle', f, true] }); soS(); PZ.apoiar(S, 0); CEN.camOn(CAM, p.x, p.z, 11, .5); } }; }
+  return null;
+}
+
+// ---------- ações v3 (engine.js, empunhar.js, tomar.js, sets.js) ----------
+let AXE = null, PILL = null, PEGA = null, MACHADO = null, TOMAR = null;
+function ferramentas() {   // mesma montagem do EP22 (machado no Prop1, frasco no Prop2)
+  if (AXE) return; AXE = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_axe', 'fireaxe'));
+  PILL = PZ.attach(S, 'Bip01_Prop2', PZ.propMesh('pillbottle', 'pillbottle')); PILL.visible = false; PILL.scale.setScalar(.55);
+  PEGA = empunhadura(S, AXE); MACHADO = machadoNaMao(S, AXE); TOMAR = tomarRemedio(S, PILL, PEGA);
+}
+const POSE_ENV = { guard: 'guard', sit: 'sit', slump: 'slump', crouch: 'crouch', lean: 'lean', hold: 'hold' };
+function acao(nome) {
+  const sob = (o, f) => { pose(S, Object.assign({ x: 0, z: 0, ry: RY, ph: 0, amp: 0 }, o)); camPessoa(); };
+  if (nome === 'swing') return { FR: 48, render: f => { const t = strike(f, 22); sob({ guard: 1, swing: t >= 0 ? t : undefined }, f); S.bat.visible = true; } };
+  if (nome === 'shove') return { FR: 40, render: f => { const t = shoveAt(f, 18); sob({ guard: 1, shove: t >= 0 ? t : undefined }, f); soS(); } };
+  if (nome === 'stomp') return { FR: 44, render: f => { const t = stompAt(f, 20); sob({ guard: 1, stomp: t >= 0 ? t : undefined }, f); soS(); } };
+  if (POSE_ENV[nome]) { const k = nome === 'lean' ? .35 : 1;   // pose do engine: entra, segura e sai
+    return { FR: 90, render: f => { sob({ [POSE_ENV[nome]]: suave(env(f, 25, 40, 25)) * k }, f); soS(); } }; }
+  const zum = (o, f) => { soZ(); pose(Z[0], Object.assign({ x: 0, z: 0, ry: RY, ph: 0, amp: 0 }, o));
+    if (o.dead >= 0) setCam(o.deadStyle === 1 ? -.9 : -.3, o.deadStyle === 1 ? .5 : -.3, 6.6, .4, { still: true }); else camPessoa(); };   // caído: quadro mais aberto (a queda sai do lugar)
+  if (nome === 'flinch') return { FR: 36, render: f => zum({ flinch: f % 36 }, f) };
+  if (nome === 'jolt') return { FR: 30, render: f => zum({ dead: 60, deadStyle: 0, jolt: f % 30 }, f) };
+  if (nome === 'attack') return { FR: 36, render: f => zum({ attack: (f % 36) / 36 }, f) };
+  if (nome === 'bite') return { FR: 40, render: f => zum({ bite: (f % 40) / 40 }, f) };
+  const morte = nome.match(/^zdead(\d)$/);
+  if (morte) return { FR: 60, render: f => zum({ dead: f, deadStyle: +morte[1] }, f) };
+  if (nome === 'zwalk') return { FR: 60, render: f => { soZ(); zWalk(Z[0], 0, f, 0, 0, RY); camPessoa(); } };
+  if (nome === 'machadoNaMao' || nome === 'empunhadura') { ferramentas();   // machado preso na mão na guarda do jogo (EP22)
+    return { FR: 60, render: f => { pose(S, { x: 0, z: 0, ry: RY, clip: ['s_idle2h', f, true, ['s_attack2h', 0, false]] }); soS(); AXE.visible = true; PILL.visible = false;
+      MACHADO.solta(); const preso = MACHADO.prender('s_attack2h', 0); S.posClip = preso; PZ.apoiar(S, 0); camPessoa(); } }; }
+  if (['tomarRemedio', 'quadroPills', 'ik', 'tronco', 'gira'].includes(nome)) { ferramentas();   // tomar comprimido (EP22): usa ik, tronco e gira por dentro
+    return { FR: DUR_PILLS, render: f => { const l = f; pose(S, { x: 0, z: 0, ry: RY, clip: ['s_breath', f, true, ['s_pills', quadroPills(l), false]] }); soS();
+      AXE.visible = false; PILL.visible = l > 7 && l < 93; MACHADO.solta(); S.posClip = null; TOMAR(l); PZ.apoiar(S, 0); setCam(0, 0, 3.2, 1.3, { still: true }); } }; }
+  if (nome === 'inHand' || nome === 'inHandL') { const o = nome === 'inHand' ? bottle : itGas;   // objetos de sets.js, como no EP09 (garrafa) e EP10 (galão)
+    return { FR: 60, render: f => { pose(S, { x: 0, z: 0, ry: RY, ph: 0, amp: 0, hold: nome === 'inHand' ? 0 : .4 }); soS(); PZ.syncAll();
+      (nome === 'inHand' ? inHand : inHandL)(S, o, nome === 'inHand' ? 1 : .8); camPessoa(); } }; }
+  return null;
+}
+
+// ---------- efeitos ----------
+function efeito(nome) {
+  const parado = f => { pose(S, { x: 0, z: 0, ry: RY, clip: ['s_idle', f, true] }); soS(); PZ.apoiar(S, 0); };
+  const zumbi = (f, o = {}) => { soZ(); pose(Z[0], Object.assign({ x: 0, z: 0, ry: RY, ph: 0, amp: 0 }, o)); };
+  if (nome === 'hitFx') return { FR: 30, render: f => { zumbi(f, { flinch: f % 30 }); hitFx(0, 1.55, 0, f % 30); camPessoa(); } };
+  if (nome === 'burst') return { FR: 40, render: f => { zumbi(f, { flinch: f % 40 }); burst(0, 1.5, 0, f % 40, 14, 3, RY); camPessoa(); } };
+  if (nome === 'puff') return { FR: 45, render: f => { parado(f); puff(.6, .2, .6, f % 45, { n: 8, seed: 4, life: 44 }); camPessoa(); } };
+  if (nome === 'flashAt') return { FR: 40, render: f => { light('dark'); parado(f); const k = Math.max(0, 1 - (f % 40) / 8); flashAt(.5, 1.4, .5, '#ffd27a', 6 * k, 8); camPessoa(); } };
+  if (nome === 'swoosh') return { FR: 48, render: f => { const t = strike(f, 22); pose(S, { x: 0, z: 0, ry: RY, ph: 0, amp: 0, guard: 1, swing: t >= 0 ? t : undefined }); S.bat.visible = true; if (t >= 0) swoosh(S, t); camPessoa(); } };
+  if (nome === 'shake') return { FR: 60, render: f => { parado(f); const k = Math.max(0, 1 - (f % 60) / 24); setCam(0, 0, 4.2, 1.0, { still: true, shake: .12 * k, f }); } };
+  if (nome === 'fire') return { FR: 60, render: f => { light('dark'); parado(f); fire(1.1, .9, f, { k: 1 }); setCam(.5, .4, 5, .9, { still: true }); } };
+  return null;
+}
+
+export function montar(cat, nome) {
+  if (cat === 'clima') return clima(nome);
+  if (cat === 'acao') return acao(nome);
+  if (cat === 'efeito') return efeito(nome);
+  return null;
+}
+// ids que têm prévia aqui (o previas_catalogo.py usa a mesma lista: manter em dia)
+export const IDS = {
+  clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior'],
+  acao: ['swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold', 'flinch', 'jolt', 'attack', 'bite', 'zdead0', 'zdead1', 'zdead2', 'zwalk',
+    'machadoNaMao', 'empunhadura', 'tomarRemedio', 'quadroPills', 'ik', 'tronco', 'gira', 'inHand', 'inHandL'],
+  efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire'],
+};
