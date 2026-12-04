@@ -27,6 +27,10 @@ OUT = PROJ / 'out' / 'catalogo'
 SKILL = Path(os.environ.get('SKILL') or RAIZ / 'ferramentas' / 'motionmaxxing')
 
 
+# lugares montáveis sozinhos: função de cenarios.js que recebe a origem (x0, z0); casaFora/cercado são peças (recebem C)
+LUGARES = set(re.findall(r'^export function (\w+)\(x0, z0', (PROJ / 'cenarios.js').read_text(encoding='utf-8'), re.M))
+
+
 def modo(i):
     """Como fazer a prévia do item (None = ainda não suportado)."""
     if re.match(r'^animacao\.([sz]|cow|sheep|hen|rooster)_', i['id']):
@@ -35,6 +39,8 @@ def modo(i):
         return 'video'
     if i['categoria'] in ('personagem', 'zumbi'):
         return 'foto'
+    if i['categoria'] == 'cenario' and i['nome'] in LUGARES:
+        return 'mapa'
     if i['categoria'] == 'som':
         return 'som'
     if i['categoria'] == 'tela' and i['arquivo'].startswith('referencias/'):
@@ -42,7 +48,7 @@ def modo(i):
     return None
 
 
-EXT = {'video': '.mp4', 'foto': '.jpg', 'som': '.mp3', 'print': '.jpg'}
+EXT = {'video': '.mp4', 'foto': '.jpg', 'som': '.mp3', 'print': '.jpg', 'mapa': '.jpg'}
 
 
 def main():
@@ -77,6 +83,8 @@ def main():
             if png.exists():
                 r = roda(['ffmpeg', '-v', 'error', '-y', '-i', str(png), '-vf', 'scale=540:-2', '-q:v', '3', str(dst)])
                 png.unlink()
+        elif m == 'mapa':   # mapa grande emendado (.jpg) + .json com pixel -> mundo
+            r = roda(['node', str(PROJ / 'pipeline' / 'mapa_catalogo.mjs'), i['id'], str(dst)])
         elif m == 'som':    # wav/ogg do jogo -> mp3 (o bucket aceita mp3/ogg; mp3 toca em qualquer navegador)
             r = roda(['ffmpeg', '-v', 'error', '-y', '-i', str(PROJ / i['arquivo']), '-codec:a', 'libmp3lame', '-q:a', '4', str(dst)])
         else:               # print de referência -> jpg (largura máx. 1080)

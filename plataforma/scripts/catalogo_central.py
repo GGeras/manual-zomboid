@@ -56,10 +56,12 @@ def previas():
         if item['previa_hash'] == h:
             continue
         caminho = arq.name
+        meta = arq.with_suffix('.json')   # mapa de cenário: conversão pixel -> mundo (mapa_catalogo.mjs)
+        mapa = {'mapa': json.loads(meta.read_text(encoding='utf-8'))} if meta.exists() else {}
         req('POST', f'{url}/storage/v1/object/catalogo/{urllib.parse.quote(caminho)}', cab, arq.read_bytes(),
             TIPOS[arq.suffix], {'x-upsert': 'true'})
         req('PATCH', f'{url}/rest/v1/catalogo_itens?id=eq.{urllib.parse.quote(id_)}', cab,
-            {'previa_path': caminho, 'previa_hash': h}, extra={'Prefer': 'return=minimal'})
+            {'previa_path': caminho, 'previa_hash': h, **mapa}, extra={'Prefer': 'return=minimal'})
         n += 1
         print('subiu', caminho)
     print(f'{n} prévia(s) enviada(s)')

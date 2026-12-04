@@ -212,11 +212,44 @@ def inventario():
         add('som.' + re.sub(r'\W+', '_', pasta + '.' + os.path.basename(f)).lower(), 'Som: %s (%s)' % (base, pasta), 'som', rel,
             str(os.path.getsize(f)) + rel, usos(re.escape(base)), 'audio')
 
+    lugares(itens, cen)
     vistos = set()
     for it in itens:
         assert it['id'] not in vistos, 'id duplicado: ' + it['id']
         vistos.add(it['id'])
     return itens
+
+
+def lugares(itens, cen):
+    """Cenários: 'lugar' = elementos do catálogo que o código do lugar usa + linha do registro (canal/lugares-de-gravacao.md)."""
+    reg = {}
+    try:
+        txt = open(os.path.join(RAIZ, 'canal', 'lugares-de-gravacao.md'), encoding='utf-8').read()
+    except OSError:
+        txt = ''
+    for l in txt.splitlines():
+        c = [x.strip() for x in l.strip().strip('|').split('|')]
+        if len(c) == 5 and c[0] not in ('lugar', '---') and not c[0].startswith('-'):
+            f = re.search(r'`(\w+)\(', c[1])
+            if f:
+                reg[f.group(1)] = {'lugar': c[0], 'codigo': c[1], 'episodios': c[2], 'status': c[3], 'proximo': c[4]}
+    alvo = [i for i in itens if i['categoria'] in ('objeto', 'veiculo', 'modelo', 'animal', 'clima', 'cenario', 'efeito')]
+    for it in itens:
+        if it['categoria'] != 'cenario':
+            continue
+        n = it['nome']
+        cod = bloco(cen, n) or '' if it['arquivo'].startswith('cenarios.js') else ''
+        usa = set()
+        for o in alvo:
+            t = o['id'].split('.', 1)[1]
+            if o['id'] != it['id'] and re.search(r'(?<![\w.])' + re.escape(t) + (r'\s*\(' if o['categoria'] in ('cenario', 'clima') else r'\b'), cod):
+                usa.add(o['id'])
+        for a in re.findall(r"animalPZ\(\s*'(\w+)'", cod):
+            usa.add('animal.' + a)
+        for v in re.findall(r"vehicle\(\s*'(\w+)'", cod):
+            usa.add('veiculo.car_' + v)
+        ids = {o['id'] for o in itens}
+        it['lugar'] = dict(reg.get(n, {}), usa=sorted(u for u in usa if u in ids))
 
 
 def carregar():

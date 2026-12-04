@@ -23,7 +23,8 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - sons: `.mp3` feito do arquivo do jogo, sem render;
   - prints de `referencias/telas-do-jogo`: `.jpg`, sem render.
 - A prévia só é refeita sozinha quando o código do item muda. Se mudar só a página de prévia (`catalogo.js`), rode `catalogo.bat --refazer <ids>`.
-- Ainda sem prévia: cenários, clima, ações v3, efeitos e as telas feitas no código.
+  - cenários (lugares de `cenarios.js` com origem `(x0, z0)`): **mapa grande** `.jpg` (até 6000 px) + `.json` com a conversão pixel → ladrilho. `pipeline/mapa_catalogo.mjs` tira pedaços 1080×1920 com a câmera dos vídeos e emenda. `casaFora` e `cercado` são peças, sem mapa próprio.
+- Ainda sem prévia: clima, ações v3, efeitos e as telas feitas no código.
 
 ## Correções de animação
 - Ficam em `pz.js` → `AJUSTE_CLIP` (uma linha por clipe; campos explicados lá). Valem nos episódios e na prévia.
@@ -59,6 +60,12 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - `python plataforma/scripts/catalogo_central.py --previas` sobe o que o `catalogo.bat` gerou;
   - `--pendencias` lista as anotações abertas por etapa (o Claude corrige as **anotadas** em lote);
   - `--resolver ID ...` marca como feitas.
+
+## Central, aba Mapas
+- Endereço: https://central.manualzomboid.site/mapas.
+- Um cartão por lugar do registro (`canal/lugares-de-gravacao.md`): status (travado / em construção), episódios, etapa e anotações.
+- No lugar: arrastar move o mapa, roda do mouse dá zoom, **clique marca o ponto** do ajuste; anotações com ponto viram pinos. Mesmo ciclo, mesma revisão e mesmo .txt do Catálogo (com o ladrilho `(i, j)` da função do lugar).
+- "Elementos do catálogo neste lugar": itens que o código do lugar chama (`lugar.usa`, busca estática em `catalogo.py`), com a etapa de cada um e link para o item no Catálogo. Sprites do jogo não entram (são arquivos originais).
 
 ## Aviso no build (fase 4)
 - `python ferramentas/validar.py` avisa quando um episódio usa item do catálogo não aprovado na versão atual. É só **AVISO**, nunca erro.
