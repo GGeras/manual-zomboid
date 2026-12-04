@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-04 · jose (Claude) · `central-sync`: item do catálogo fora da `main` só é apagado da Central depois de 7 dias sem sincronizar (`CARENCIA_DIAS` em `sync_repo.py`); item enviado de uma branch não perde mais a prévia a cada push. Por quê: passagem do EP33 (19 prévias repostas à mão).
 - 2026-12-04 · jose (Claude) · Revertido o #125: o `models.js` foi commitado com marcas de conflito de `git stash pop` (ponteiro LFS quebrado) — todas as animações do jogo paravam e 169 itens sumiam do catálogo. Volta o `models.js` de antes (o `s_pills` dele já é o reextraído). Por quê: `main` quebrada.
 - 2026-12-04 · jose (Claude) · `s_pills` conferido: o clipe reextraído do PR #123 já está na `main`; pendência baixada em `canal/passagem-ep33.md`. Por quê: Jose reextraiu o clipe e pediu para subir e atualizar.
 - 2026-12-04 · jose (Claude) · Passagem do EP33 (`canal/passagem-ep33.md`): o que foi feito e o que falta; ajustes de volume ficam com o Claude do Bruno. Por quê: sessão encerrada pelo Jose.
