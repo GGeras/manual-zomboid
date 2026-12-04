@@ -21,18 +21,18 @@ const BOOK = new THREE.Group();
 PZ.attach(S, 'Bip01_Prop2', BOOK);
 
 // potes de vidro na mesa e no fogão: ícone original do jogo em sprite (sem modelo 3D extraído), por baixo do personagem (renderOrder 1 < 2).
-// vazio = Item_Jar_Empty · cheio e fechado = Item_Pickles · tampa = Item_JarLid (confirmar os ícones na foto da prévia)
+// ícones conferidos a olho (04/12): vazio/aberto = Item_JarEmpty2 (vidro sem tampa) · cheio e fechado = Item_JarBrown / JarGreen / JarWhite (vidro com tampa e conserva) · tampa = Item_JarLid. Item_Pickles é pepino: NÃO usar
 const sprite = (icon, tam) => { const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
   window.__TILES.push(new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = () => res(); im.src = './assets/items/' + icon + '.png'; }));
   const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); m.scale.set(tam, tam, 1); m.renderOrder = 1; m.visible = false; scene.add(m); return m; };
-const POTES = (icon, lugares, tam = .36) => lugares.map(([p, y = .95]) => { const m = sprite(icon, tam); m.position.set(p.x, y, p.z); return m; });
-// 04/12 (Jose): os potes ficam na BANCADA da cozinha (tampo i 6–7, j 0; a pia é i 6), não na mesa de jantar. Aberto = pote sem tampa (Item_Jar_Empty) + a tampa ao lado.
+const POTES = (icon, lugares, tam = .36) => lugares.map(([p, y = .95], i) => { const m = sprite(Array.isArray(icon) ? icon[i % icon.length] : icon, tam); m.position.set(p.x, y, p.z); return m; });
+// 04/12 (Jose): os potes ficam na BANCADA da cozinha (tampo i 6–7, j 0; a pia é i 6), não na mesa de jantar. Aberto = pote sem tampa (Item_JarEmpty2) + a tampa ao lado.
 const TAMPO_Y = 1.08;   // centro do ícone: o fundo assenta no tampo da bancada (≈ 0,9 m)
 const JB = [K(6.85, .12), K(7.2, .1), K(7.55, .13)];
-const VAZIOS = POTES('Item_Jar_Empty', JB.map(p => [p, TAMPO_Y]));
-const CHEIOS = POTES('Item_Pickles', JB.map(p => [p, TAMPO_Y]));
-const ABERTO = POTES('Item_Jar_Empty', [[JB[0], TAMPO_Y]]);
-const NOFOGAO = POTES('Item_Pickles', [[K(8.0, .15), 1.1]], .34);   // pote no fogão
+const VAZIOS = POTES('Item_JarEmpty2', JB.map(p => [p, TAMPO_Y]));
+const CHEIOS = POTES(['Item_JarBrown', 'Item_JarGreen', 'Item_JarWhite'], JB.map(p => [p, TAMPO_Y]));
+const ABERTO = POTES('Item_JarEmpty2', [[JB[0], TAMPO_Y]]);
+const NOFOGAO = POTES('Item_JarBrown', [[K(8.0, .15), 1.1]], .34);   // pote no fogão
 const TAMPAS = POTES('Item_JarLid', [[K(6.55, .4), TAMPO_Y - .1]], .2);   // tampa ao lado do pote aberto
 const mostra = (l, v = true) => l.forEach(m => { m.visible = v; });
 const clip = (name, lf, o = {}) => { pose(S, Object.assign({ ry: .8, clip: [name, lf, o.loop !== false, o.up] }, o)); S.bat.visible = false; S.hammer.visible = false; BOOK.visible = !!o.book; PZ.apoiar(S, 0); };
@@ -43,8 +43,9 @@ const SY = .62;   // personagem um pouco mais alto (regra 4.3: pés acima de 158
 // ---------- luz e clima ----------
 const limpa = () => { TARDE.off(); BOOK.visible = false; clima('', 0); clarao(0); [VAZIOS, CHEIOS, ABERTO, NOFOGAO, TAMPAS].forEach(l => mostra(l, false)); };
 const fora = () => { limpa(); light('day'); tileLuz(new THREE.Color(1.14, 1.14, 1.14)); clima('sol', 1); H.C.show(); };
-// 04/12 (Jose, 2 rodadas: "iluminação da casa forte demais"): v1 #fff6e8 → v1.1 #d9cdb8 → v1.2 #aaa190
-const dentro = f => { limpa(); light('dawn'); tileLuz('#aaa190'); KC.show(); TARDE.set(f); };
+// 04/12 (Jose, 3 rodadas: "iluminação da casa MUITO FORTE"). Causa: TARDE.set(f) chama tileLuz() por dentro (frestas: #d9c3a6) e SOBRESCREVIA o meu tileLuz,
+// que vinha antes. Agora o tileLuz vem DEPOIS do set: #9a8f7f (≈ 30% mais escuro que o #d9c3a6 que de fato aparecia nas prévias).
+const dentro = f => { limpa(); light('dawn'); KC.show(); TARDE.set(f); tileLuz('#9a8f7f'); };
 
 // ---------- pontos ----------
 const junto = nome => { const c = H.canteiro(nome); return { x: c.x + .35, z: c.z + .75, ry: Math.PI }; };   // agachado de frente para o canteiro (como no EP28)

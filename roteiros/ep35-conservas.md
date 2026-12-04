@@ -33,9 +33,9 @@ video: rascunho v1 (04/12): cenas em projeto/ep35.js, tempos e títulos em ep35.
 
 ## Itens novos ou ainda não aprovados (avisar o Jose)
 - Revista na mão: modelo `BookHand` do livro do jogo (o da revista não foi extraído).
-- Pote e tampa só como ícone original em sprite (vazio `Item_Jar_Empty`, cheio e fechado `Item_Pickles`, aberto `Item_Jar_Empty` (não há ícone de pote aberto com comida no repo), tampa `Item_JarLid`; `Item_JarBrown` no cartão de ingrediente): modelos 3D (`JarFood*_Ground`, `LidJar`) não estão em `assets/pz/models.js`; confirmar os ícones na foto.
+- Pote e tampa só como ícone original em sprite (modelos 3D `JarFood*_Ground`, `LidJar` não estão em `assets/pz/models.js`). Ícones conferidos a olho: vazio e aberto `Item_JarEmpty2` (vidro sem tampa), cheio e fechado `Item_JarBrown`/`JarGreen`/`JarWhite` (vidro com tampa e conserva), tampa `Item_JarLid`. `Item_Pickles` é pepino: não usar. O pote aberto com comida não tem ícone no repo.
 - Abrir o pote: sem animação nem som do jogo extraídos (o `PZ_OpenBag` saiu); a cena fica parada e o cartão troca FECHADO → ABERTO.
-- Ícones de profissão e traço (`profession_chef2`, `profession_farmer2`, `trait_cook`, `trait_gardener`) e régua de Culinária como a interface do jogo.
+- Ícones de profissão e traço (`profession_chef2`, `profession_farmer2`, `trait_cook`, `trait_gardener`) e régua de Culinária (10 quadrados, 8 acesos) como a interface do jogo, num modal escuro.
 - Preparo (colher, tigela, `Bob_IdleMixingBowl`) fora: animação não extraída; o som de preparo também.
 - Ícone de faca: `Item_KnifeChopping` (escolha provisória entre os `Item_Knife*`).
 - Catálogo `--aprovados` indisponível nesta sessão (sem chave): conferir o aprovado antes do final.

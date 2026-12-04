@@ -16,7 +16,7 @@ const TXT = [
 ];
 window.EP = {
   pz: true, versao: 'BUILD 42.22',
-  itens: ["Item_Cabbage", "Item_CabbageRotten", "Item_JarBrown", "Item_JarLid", "Item_Jar_Empty", "Item_Pickles", "profession_chef2", "profession_farmer2", "trait_cook", "trait_gardener", "Item_Vinegar", "Item_Salt", "Item_WaterBottle_Full", "Item_Tomato", "Item_KnifeChopping", "Item_MagazineFarming5"],
+  itens: ["Item_Cabbage", "Item_CabbageRotten", "Item_JarBrown", "Item_JarLid", "Item_JarEmpty2", "profession_chef2", "profession_farmer2", "trait_cook", "trait_gardener", "Item_Vinegar", "Item_Salt", "Item_WaterBottle_Full", "Item_Tomato", "Item_KnifeChopping", "Item_MagazineFarming5"],
   OFF: 1.3,
   luz: { padrao: 'interior-tarde', 0: 'exterior-dia', 1: 'exterior-dia' },
   T: [0, 3.67, 6.53, 13.67, 22.2, 27.0, 32.6, 36.73, 39.8, 47.2], END: 51.07,
@@ -55,7 +55,7 @@ window.EP = {
     barra(1, 'FRESCOR DO REPOLHO', [[P(1, 0.05), 1], [P(1, 0.95), .06, 'softInOut']], G, P(1, 0.10), null, 900);
     seq(1, [["CRU: FRESCO 2 DIAS", Y, W(1, 'dois'), null]], 1420, 40);
     // 2 — lista falada: um cartão por nome, no instante da palavra
-    item(2, 'Item_JarBrown', 'POTE', W(2, 'pote'), W(2, 'tampa'));
+    item(2, 'Item_JarEmpty2', 'POTE', W(2, 'pote'), W(2, 'tampa'));
     item(2, 'Item_JarLid', 'TAMPA', W(2, 'tampa'), W(2, 'vinagre'));
     item(2, 'Item_Vinegar', 'VINAGRE', W(2, 'vinagre'), W(2, 'sal,'));
     item(2, 'Item_Salt', 'SAL', W(2, 'sal,'), W(2, 'água'));
@@ -68,10 +68,10 @@ window.EP = {
     const card = (nome, tag, at, left) => H.item(3, nome, tag, at, { left, top: 560, size: 200 });
     card('profession_chef2', 'CHEF', W(3, 'profissão'), 76); card('profession_farmer2', 'FAZENDEIRO', W(3, 'profissão') + 6, 292);
     card('trait_cook', 'COZINHEIRO', W(3, 'traço'), 508); card('trait_gardener', 'JARDINEIRO', W(3, 'traço') + 6, 724);
-    { const par = el('div', null, '', H.sc(3), 'position:absolute;left:60px;width:960px;top:860px;height:190px'); par.id = nid('cu'); M.enter('#' + par.id, { at: W(3, 'ou com'), frames: 10, ease: 'snapSettle', from: { y: 40, opacity: 0 } });
-      el('div', null, 'CULINÁRIA', par, `position:absolute;left:112px;top:0;font:900 44px/1 var(--mono);color:${B}`);
-      for (let q = 0; q < 10; q++) { el('div', null, '', par, `position:absolute;left:${112 + q * 74}px;top:70px;width:56px;height:56px;border-radius:6px;background:rgba(255,255,255,.08);border:2px solid rgba(239,229,207,.3)`);
-        if (q < 8) { const l = el('div', null, '', par, `position:absolute;left:${112 + q * 74}px;top:70px;width:56px;height:56px;border-radius:6px;background:${G};border:2px solid ${G}`); l.id = nid('lq'); M.hide('#' + l.id, 0); M.show('#' + l.id, W(3, 'oito') - 8 * 3 + q * 3); } } }
+    { const par = el('div', null, '', H.sc(3), 'position:absolute;left:60px;width:960px;top:840px;height:210px;background:rgba(14,14,12,.88);border:2px solid #6a6a5a;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.55)'); par.id = nid('cu'); M.enter('#' + par.id, { at: W(3, 'ou com'), frames: 10, ease: 'snapSettle', from: { y: 40, opacity: 0 } });
+      el('div', null, 'CULINÁRIA', par, `position:absolute;left:112px;top:22px;font:900 44px/1 var(--mono);color:${B}`);
+      for (let q = 0; q < 10; q++) { el('div', null, '', par, `position:absolute;left:${112 + q * 74}px;top:96px;width:56px;height:56px;border-radius:6px;background:rgba(255,255,255,.08);border:2px solid rgba(239,229,207,.3)`);
+        if (q < 8) { const l = el('div', null, '', par, `position:absolute;left:${112 + q * 74}px;top:96px;width:56px;height:56px;border-radius:6px;background:${G};border:2px solid ${G}`); l.id = nid('lq'); M.hide('#' + l.id, 0); M.show('#' + l.id, W(3, 'oito') - 8 * 3 + q * 3); } } }
     seq(3, [["APRENDER A RECEITA", Y, W(3, 'precisa'), W(3, 'na revista')], ["AMERICAN HOMESTEADING", B, W(3, 'na revista'), W(3, 'com profissão')], ["PROFISSÃO OU TRAÇO", G, W(3, 'com profissão'), W(3, 'ou com')], ["OU CULINÁRIA 8", Y, W(3, 'ou com'), null]], 1420, 38);
     // 4 — a conta de cada pote: um cartão por vegetal
     item(4, 'Item_Tomato', '4 TOMATES', W(4, 'quatro tomates'), W(4, 'ou dois'));
@@ -91,8 +91,8 @@ window.EP = {
     item(7, 'Item_CabbageRotten', 'PODRE', W(7, 'vegetal podre'), null);
     seq(7, [["✗ NÃO ENTRA NA RECEITA", RD, W(7, 'não entra'), null]], 1420, 40);
     // 8 — abrir: aberto dura pouco, a tampa volta (sem animação de abrir do jogo extraída: ícones)
-    item(8, 'Item_Pickles', 'FECHADO', W(8, 'Só abra'), W(8, 'aberto'));
-    item(8, 'Item_Jar_Empty', 'ABERTO', W(8, 'aberto'), W(8, 'A tampa'));
+    item(8, 'Item_JarBrown', 'FECHADO', W(8, 'Só abra'), W(8, 'aberto'));
+    item(8, 'Item_JarEmpty2', 'ABERTO', W(8, 'aberto'), W(8, 'A tampa'));
     item(8, 'Item_JarLid', 'TAMPA', W(8, 'A tampa'), null);
     seq(8, [["ABERTO: FRESCO 2 DIAS", Y, W(8, 'aberto'), W(8, 'e apodrece')], ["PODRE EM 4 DIAS", RD, W(8, 'e apodrece'), W(8, 'A tampa')], ["A TAMPA VOLTA", G, W(8, 'A tampa'), null]], 1420, 40);
     // 9 — CTA

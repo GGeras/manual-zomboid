@@ -106,11 +106,10 @@
   "Item_Tomato",
   "Item_KnifeChopping",
   "Item_MagazineFarming5",
-  "Item_Jar_Empty",
-  "Item_Pickles",
   "profession_chef2",
   "profession_farmer2",
   "trait_cook",
-  "trait_gardener"
+  "trait_gardener",
+  "Item_JarEmpty2"
  ]
 }
