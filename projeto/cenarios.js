@@ -33,6 +33,21 @@ export function casaFora(C, i0, i1, j0, j1, o = {}) { const P = PAR[o.parede || 
   C.chao(o.telhado || PISO.telhado, i0, j0, i1, j1, { y: WALL_H + .02, tint: o.tetoTint || tint });
   // interior escuro atrás das janelas (vidro)
 }
+// telhado de duas águas (revisão 04/12, 2ª, Jose: "adicionar telhado à cabana"): o casaFora só tampa a caixa com um piso plano. Cumeeira ao
+// longo de x, beiral de 0,18, tábuas escuras em faixas e as empenas (triângulos) com a mesma cor das toras. Telhado do jogo (roofs_*) ainda não extraído.
+function telhadoDuasAguas(C, i0, i1, j0, j1, cor) { const G = C.G, x0 = C.x(i0) - G.position.x - .5 - .18, x1 = C.x(i1) - G.position.x + .5 + .18;
+  const z0 = C.z(j0) - G.position.z - .5, z1 = C.z(j1) - G.position.z + .5, zm = (z0 + z1) / 2, y0 = WALL_H + .02, h = .85, b = .18;
+  const tab = document.createElement('canvas'); tab.width = 64; tab.height = 256; const x = tab.getContext('2d'); const c = new THREE.Color(cor);
+  for (let k = 0; k < 16; k++) { const v = .82 + ((k * 37) % 7) / 30; x.fillStyle = '#' + c.clone().multiplyScalar(v).getHexString(); x.fillRect(0, k * 16, 64, 15); x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(0, k * 16 + 15, 64, 1); }
+  const t = new THREE.CanvasTexture(tab); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, (x1 - x0) / 1.2);
+  const agua = (za, luz) => { const g = new THREE.BufferGeometry(), za2 = za + (za < zm ? -b : b), ya2 = y0 - h * b / (zm - z0);
+    g.setAttribute('position', new THREE.Float32BufferAttribute([x0, ya2, za2, x1, ya2, za2, x1, y0 + h, zm, x0, ya2, za2, x1, y0 + h, zm, x0, y0 + h, zm], 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0], 2));
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(luz, luz, luz), side: THREE.DoubleSide })); G.add(m); };
+  agua(z0, .7); agua(z1, 1);   // água do fundo mais escura (sombra), a da frente (sul) recebe a luz
+  const empena = (xe, luz) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([xe, y0, z0, xe, y0, z1, xe, y0 + h, zm], 3));
+    G.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c.clone().multiplyScalar(luz).offsetHSL(0, 0, .06), side: THREE.DoubleSide }))); };
+  empena(x0 + .18, .75); empena(x1 - .18, 1.05); }
 function vidro(C, i, j, lado, y = 0, luz = null) { const g = new THREE.Mesh(new THREE.PlaneGeometry(.9, 1.6), luz || new THREE.MeshBasicMaterial({ color: '#1d2a33' }));
   if (lado === 'N') g.position.set(C.x(i) - C.G.position.x, 1.25 + y, C.z(j) - C.G.position.z - .62); else { g.rotation.y = Math.PI / 2; g.position.set(C.x(i) - C.G.position.x - .62, 1.25 + y, C.z(j) - C.G.position.z); }
   C.G.add(g); return g; }
@@ -126,13 +141,21 @@ export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 
   if (o.producao) { [[-10.55, -6], [-10.55, -3.6], [9.55, -6], [9.55, -3.6]].forEach(([i, j]) => { C.placa('location_farm_accesories_01_4', i, j); C.placa('location_farm_accesories_01_5', i, j - 1); }); }
   else { C.obj('location_farm_accesories_01_4', -6, -7); C.obj('location_farm_accesories_01_5', 6, -7); }
   C.obj('location_farm_accesories_01_12', -10, -2, { w: .4, d: .4 });
+  // revisão 04/12, 2ª (Jose: "cercado para vaca / para ovelha com elementos"): cada cercado ganha o abrigo de animal do jogo (_114) no canto do
+  // fundo, o cocho de ração (_14) e o sal (_12) — todos encostados na cerca
+  if (o.producao) { C.placa('location_farm_accesories_01_114', -11, -8); C.placa('location_farm_accesories_01_114', 10, -8);
+    C.obj('location_farm_accesories_01_14', -7, -8, { w: .8, d: .8 }); C.obj('location_farm_accesories_01_14', 6, -8, { w: .8, d: .8 });
+    C.obj('location_farm_accesories_01_12', 9, -2, { w: .4, d: .4 }); }
   if (!o.producao) { C.obj('location_farm_accesories_01_14', 7, 3); C.obj('farm_01_14', 3, 6, { w: .8, d: .8 }); }
   C.obj('location_farm_accesories_01_36', 12, 3, { w: .6, d: .6 });   // espantalho
   // EP29: galinheiro do jogo (location_farm_accesories_01_42, porta aberta) + abrigo pequeno (_50) + 2 cochos inteiros (ração e água) + fardo de feno (_12); sem o feno-lâmina e o cocho meio-feno do EP16
   if (o.producao) { [[0.6, 8.5], [10.5, 8.8], [11.5, 1.2], [-12.5, -8.5], [-1.5, 3.8], [9.8, -9.2]].forEach(([i, j], k) => C.obj('f_bushes_1_' + [100, 103, 105, 101, 103, 100][k], i, j, { w: .6, d: .6 }));   // EP29: mais vegetação em volta dos cercados
     [[-6, 8], [13, 4]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k + 2)); }
   // EP29: UM galinheiro (_42, porta aberta) e 2 cochos inteiros (_4) como sprite inteiro (placa): a caixa recortava o desenho
-  if (o.producao) { C.placa('location_farm_accesories_01_42', 6.6, 3.9); C.placa('location_farm_accesories_01_50', 5.6, 3.9); [4.6, 7].forEach(j => { C.placa('location_farm_accesories_01_4', 2.45, j); C.placa('location_farm_accesories_01_5', 2.45, j - 1); }); }   // 04/12: em fila na cerca oeste do cercado C
+  // revisão 04/12, 2ª (Jose): galinheiro ENCOSTADO no canto NE do cercado C (i 8, j 2) com o abrigo ao lado na cerca norte; os 2 cochos
+  // giram para o outro eixo (saem da cerca oeste ao longo de x): o desenho do cocho espelhado na horizontal é o mesmo cocho no eixo trocado
+  if (o.producao) { C.placa('location_farm_accesories_01_42', 8, 2.1); C.placa('location_farm_accesories_01_50', 7, 2.1);
+    [4, 6].forEach(j => { C.placa('location_farm_accesories_01_4', 3.5, j).scale.x = -1; C.placa('location_farm_accesories_01_5', 2.5, j).scale.x = -1; }); }
   [[-14, -4], [13, -6], [-14, 6], [14, 9], [-7, 10]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k));
   [[-5, 4], [-9, 6], [11, 0], [-13, 2]].forEach(([i, j], k) => C.obj('f_bushes_1_' + [100, 103, 105, 101][k], i, j, { w: .6, d: .6 }));
   return { C, at: C.at, A: C.at(-7, -4.5), B: C.at(6, -4.5), G: C.at(5, 4.5) };
@@ -144,6 +167,7 @@ export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 
 // janelas barricadas) + quarto ao sul (j 8..11) + paredes externas do lado da câmera cortadas baixas (como o jogo mostra por dentro).
 // Cada opção ainda pode ser desligada (ex.: { completa: false }, { barricadas: false }, { quarto: false }).
 export function casaDentro(x0, z0, o = {}) {
+  const SANCA = WALL_H * .8;   // vão de porta: a sanca do rodapé passa por cima (revisão 04/12, 2ª)
   const C = cena(x0, z0), P = PAR[o.parede || 'bege'], E = PAR.siding;
   const completa = o.completa ?? true, rackTV = o.rackTV ?? true, pia = o.pia ?? 'fixtures_sinks_01_9', tvI = o.tvI ?? 4;
   const barricadas = o.barricadas ?? !o.janelaLivre, comQuarto = o.quarto ?? true;
@@ -184,8 +208,12 @@ export function casaDentro(x0, z0, o = {}) {
   // 04/12: a _29 era só metade de uma mesa de 2 ladrilhos (cortada) -> mesa de madeira INTEIRA de 1 ladrilho (_12, a que segurava a TV)
   // revisão 04/12 (Jose: "procure referência de uma sala com mesa no jogo"): conjunto de jantar como nas casas do jogo — mesa no meio da cozinha
   // e 4 cadeiras do mesmo jogo, uma de cada lado, todas viradas para a mesa (S: frente N; L: frente W; O: frente E; N: frente S)
-  C.obj('furniture_tables_high_01_12', 7, 4, { w: .8, d: .8 }); C.obj('furniture_seating_indoor_01_58', 7, 5); C.obj('furniture_seating_indoor_01_59', 8, 4);
-  C.obj('furniture_seating_indoor_01_56', 6, 4); C.obj('furniture_seating_indoor_01_57', 7, 3);
+  // revisão 04/12, 2ª (Jose: "trocar por mesa grande e ajustar cadeiras"): mesa de jantar de 2 ladrilhos do jogo (_0 + _1, de madeira, ao longo
+  // de x) em i 7..8, j 4, com 6 cadeiras viradas para ela: 2 ao norte (frente S), 2 ao sul (frente N) e 1 em cada cabeceira (O: frente E; L: frente W)
+  // as 2 metades como placa (desenho inteiro, sem a caixa recortar o tampo; no jogo as metades se encostam na âncora do ladrilho)
+  C.placa('furniture_tables_high_01_0', 7, 4); C.placa('furniture_tables_high_01_1', 7.985, 4);   // 1,5% de sobreposição: sem risco claro na emenda
+  [7, 8].forEach(i => { C.obj('furniture_seating_indoor_01_57', i, 3); C.obj('furniture_seating_indoor_01_58', i, 5); });
+  C.obj('furniture_seating_indoor_01_56', 6, 4); C.obj('furniture_seating_indoor_01_59', 9, 4);
   // sala: estante e cômoda na parede N (frente S), TV na parede N, duas poltronas na parede W (frente E), abajur, planta, tapete
   const estante = C.obj('furniture_shelving_01_40', 0, 0);
   // o.estanteCheia (EP25 v8): sprite da estante do jogo com as lombadas pintadas nas prateleiras (assets/estante_cheia.png)
@@ -209,19 +237,24 @@ export function casaDentro(x0, z0, o = {}) {
     for (let i = 0; i <= 9; i++) C.parede('N', 'walls_interior_detailing_01_33', i, 0, { off: .012 });
     for (let j = 0; j <= 7; j++) if (j !== porta) C.parede('W', 'walls_interior_detailing_01_32', 0, j, { off: .012 });
     C.parede('W', 'fixtures_doors_01_4', 0, porta, { off: .02 });
+    // revisão 04/12, 2ª (Jose: "faixa de madeira no topo da parede"): a sanca do rodapé continua por cima do vão da porta (só a parte de cima do desenho)
+    C.parede('W', 'walls_interior_detailing_01_32', 0, porta, { off: .012, de: SANCA });
     // quadros e relógio na parede (desenho da mesma borda — regra 4.4)
     C.parede('N', 'walls_decoration_01_41', tvI === 4 ? 5.3 : 4, 0, { off: .015 }); C.parede('N', 'walls_decoration_01_105', 1, 0, { off: .015 });
     C.parede('W', 'walls_decoration_01_52', 0, 4.5, { off: .015 });
     // canto de leitura: poltrona de couro encostada na parede W (frente E) com abajur de pé aceso ao lado
-    poltrona = C.assento('furniture_seating_indoor_02_45', 0, 2, { encosto: 'W', hs: .486 });   // assento na altura do jogo (Bob_SatChair: nádega a 0,486 — regra 4.7)
+    poltrona = C.assento('furniture_seating_indoor_02_45', 0, 2, { encosto: 'W', hs: .486, w: 1, d: 1 });   // 04/12, 2ª: caixa do ladrilho inteiro (a de .9 cortava o braço da poltrona)   // assento na altura do jogo (Bob_SatChair: nádega a 0,486 — regra 4.7)
     // 25/11: placa (antes a caixa de .35 cortava a base e a cúpula — EP23/EP24). o.abajurAceso (EP24 v7, padrão EP22): peça sólida + camada de luz por cima
     // revisão 04/12 (Jose: "abajur cortado na quina"): mais à frente da quina (fz .2 -> .55), a cúpula não entra mais nas paredes N/W
     if (o.abajurAceso) { C.placa('lighting_indoor_01_58', 0, 1, { fz: .55 }); C.placa('lighting_indoor_01_on_58', 0, 1, { fz: .56, op: .999 }); }
     else C.placa('lighting_indoor_01_on_58', 0, 1, { fz: .55, solida: true });
     // revisão 04/12 (Jose: "melhore o posicionamento das poltronas"): como numa sala do jogo, as 2 poltronas de couro (mesmo jogo da de leitura)
     // ficam de frente para a TV (frente N), com a mesa de centro entre elas e a TV, tudo em cima do tapete; a parede W fica livre até a porta
-    C.obj('furniture_tables_low_01_16', tvI - .5, 2.9, { w: .8, d: .9 });
-    [tvI - 1.2, tvI + .2].forEach(i => C.obj('furniture_seating_indoor_02_46', i, 4.6, { w: .8, d: .8 }));
+    // revisão 04/12, 2ª (Jose): a poltrona da sala vai para a parede W (frente E) com 1 ladrilho de espaço da de leitura (j 2 → j 4); a outra,
+    // solta no meio da sala, saiu. A mesa de centro fica no CENTRO do tapete (i tv0..tv0+3, j 2..4). Mesa de VIDRO do jogo: o sprite
+    // (furniture_tables_low_01_*) ainda não foi extraído — até lá fica a de madeira do jogo
+    C.obj('furniture_tables_low_01_16', tv0 + 1.5, 3, { w: .8, d: .9 });
+    C.assento('furniture_seating_indoor_02_45', 0, 4, { encosto: 'W', hs: .486, w: 1, d: 1 });
     // porta e arredor (Jose: "melhore a porta e seu arredor"): capacho na frente da porta, caminho de pedra até o quintal, arbustos e luz de fora
     C.chao('floors_rugs_01_60', 0, porta, 0, porta, { y: .03 }); C.chao(PEDRA, -4, porta, -1, porta, { y: .02 });
     C.obj('f_bushes_1_101', -1, porta - 1.4, { w: .6, d: .6 }); C.obj('f_bushes_1_103', -1, porta + 1.4, { w: .6, d: .6 }); C.obj('lighting_outdoor_01_1', -1.2, porta - .7, { w: .3, d: .3 });
@@ -237,14 +270,16 @@ export function casaDentro(x0, z0, o = {}) {
     // revisão 04/12 (Jose: "quarto muito mal construído" / "melhore a divisa do quarto"): a divisa sala | quarto vira parede interna INTEIRA
     // do jogo (é a parede do fundo do quarto: cabeceira, criado-mudo e guarda-roupa encostam nela), com batente de porta do jogo (_47) em i = 4 e rodapé
     for (let i = 0; i <= 5; i++) C.parede('N', i === 4 ? 'walls_interior_house_01_47' : P[1], i, 8);
-    if (completa) for (let i = 0; i <= 5; i++) if (i !== 4) C.parede('N', 'walls_interior_detailing_01_33', i, 8, { off: .012 });
+    if (completa) for (let i = 0; i <= 5; i++) C.parede('N', 'walls_interior_detailing_01_33', i, 8, { off: .012, de: i === 4 ? SANCA : 0 });
     for (let i = 0; i <= 5; i++) C.parede('N', E[1], i, 12, BAIXA);               // fundo da casa (lado da câmera)
     for (let j = 8; j <= 11; j++) C.parede('W', E[0], 6, j, BAIXA);
     // cama de madeira (cabeceira na parede, colchão na altura do jogo), criado-mudo e guarda-roupa do jogo, tapete e quadro
     const PE = C.obj('furniture_bedding_01_26', 2, 9, { d: 1.0, dz: -.03 });
     C.assento('furniture_bedding_01_27', 2, 8, { encosto: 'N', hs: PE.userData.h, d: 1.0, dz: .05 });
-    C.obj('furniture_storage_01_48', 1, 8, { w: .6, d: .55 }); C.obj('furniture_storage_02_33', 5, 8, { w: .9, d: .7 });
-    [['floors_rugs_01_6', 2, 10], ['floors_rugs_01_7', 3, 10], ['floors_rugs_01_0', 2, 11], ['floors_rugs_01_1', 3, 11]].forEach(([n, i, j]) => C.chao(n, i, j, i, j, { y: .03 }));
+    // revisão 04/12, 2ª (Jose: "revisar o quarto para ser igual a um quarto do jogo, tapete e móvel bugado"): a cristaleira (storage_02_33,
+    // móvel de sala com vidro) saiu; no lugar, a cômoda do jogo (frente S) encostada na parede; tapete 3×2 inteiro (cantos + bordas) aos pés da cama
+    C.obj('furniture_storage_01_48', 1, 8, { w: .6, d: .55 }); C.obj('furniture_storage_01_13', 5, 8);
+    [[6, 5, 7], [0, 4, 1]].forEach((L, r) => L.forEach((n, k) => C.chao('floors_rugs_01_' + n, 1 + k, 10 + r, 1 + k, 10 + r, { y: .03 })));
     C.parede('W', 'walls_decoration_01_52', 0, 9.5, { off: .015 });
   }
   // paredes externas do lado da câmera (cortadas baixas): cozinha ao sul (j = 8) e a leste (i = 10)
@@ -270,6 +305,15 @@ export const VEL = { s_walk: 1.35, s_walkslow: .75, z_walk: .55, s_sneak: .55 };
 // janela = facho de sol no chão (com a cruz do caixilho) + poeira no ar; abajur = poça de luz quente no chão e na parede + luz de verdade no personagem
 const gradTex = (fn, w = 256, h = 256) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); fn(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 const addMat = (map, op) => new THREE.MeshBasicMaterial({ map, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+// gradeLuz (revisão 04/12, 2ª): luz de chão como a da B42 — uma malha com um vértice por CANTO de ladrilho; cada canto recebe o nível nivel(a, b)
+// (a = de lado, b = para dentro do cômodo, em ladrilhos, a partir de (x0, z0)) em `niv` degraus, e a cor se mistura dentro do ladrilho.
+// N = true: b anda em +z (janela na parede N); false: b anda em +x (parede W). meio = true: grade centrada em (x0, z0) (abajur).
+function gradeLuz(x0, z0, N, la, lb, nivel, cor, niv, meio = false) { const c = new THREE.Color(cor), na = 2 * la + 1, nb = meio ? 2 * lb + 1 : lb + 1;
+  const geo = new THREE.PlaneGeometry(na, nb, na, nb).rotateX(-Math.PI / 2).translate(0, 0, meio ? 0 : nb / 2), P = geo.attributes.position, col = new Float32Array(P.count * 3);
+  for (let k = 0; k < P.count; k++) { const a = P.getX(k), b = P.getZ(k), v = Math.ceil(Math.max(0, Math.min(1, nivel(a, b))) * niv) / niv; col.set([c.r * v, c.g * v, c.b * v], k * 3);
+    if (!N) P.setXYZ(k, b, 0, a); }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.set(x0, .045, z0); return m; }
 export function luzInterior(C, o = {}) {
   const G = C.G, X = i => C.x(i) - G.position.x, Z = j => C.z(j) - G.position.z, noite = o.hora === 'noite', parts = [];
   const sol = gradTex((x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,226,170,1)'); g.addColorStop(.55, 'rgba(255,200,130,.55)'); g.addColorStop(1, 'rgba(255,190,120,0)');
@@ -317,13 +361,14 @@ export function luzInterior(C, o = {}) {
     dust.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); dust.userData = { N, feixe: (k, f) => { const r1 = U.R(k * 3 + 1), r2 = U.R(k * 7 + 2), r3 = U.R(k * 11 + 5), h = H0 + r2 * (H1 - H0), t = (r3 + f * .0012 * (1 + r1)) % 1;
       const p = chaoP(r1, h); return lado === 'N' ? [p[0] - FA * h * (1 - t), h * (1 - t), Z(0) - .45 + (FB * h + .05) * t] : [X(0) - .45 + (FA * h + .05) * t, h * (1 - t), p[2] - FB * h * (1 - t)]; } }; G.add(dust); parts.push(dust); });
   if (!o.facho) (o.janelas || []).forEach(([lado, n]) => { if (noite && !o.lua) return;
-    // revisão 04/12 (Jose: "não fiel / muito simples"): a luz da janela no jogo acende LADRILHOS (blocos com degraus de claridade),
-    // não uma mancha lisa: 3 fileiras a partir da janela, puxadas para o lado do sol da tarde, cada uma mais fraca
-    const cor = noite ? '#a9c2f0' : '#ffd9a0';
-    [[0, 0, .5], [1, 0, .38], [1, 1, .3], [2, 1, .2], [2, 2, .14], [0, -1, .16], [1, 2, .12]].forEach(([b, a, op]) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending }));
-      m.rotation.x = -Math.PI / 2; m.userData.op = op * (noite ? .7 : 1);
-      if (lado === 'N') m.position.set(X(n + a), .045, Z(b)); else m.position.set(X(b), .045, Z(n + a)); G.add(m); parts.push(m); });
+    // revisão 04/12 (Jose: "não fiel / muito simples"): a luz da janela no jogo acende LADRILHOS (blocos com degraus de claridade)
+    // revisão 04/12 (2ª, "efeito muito simples"): como a B42 — nível por CANTO de ladrilho, misturado dentro do ladrilho (gradeLuz): o facho
+    // sai da janela, abre e vai para o lado do sol da tarde, caindo em degraus; sem os quadrados soltos
+    const cor = noite ? '#a9c2f0' : '#ffd9a0', paredeN = lado === 'N';
+    const [I1, J1] = o.sala ?? ((o.janelas || []).some(([l]) => l === 'W') ? [9, 7] : [6, 5]);   // cômodo (último ladrilho): a luz não passa das paredes
+    const dentro = (a, b) => { const wx = paredeN ? X(n) + a : X(0) - .5 + b, wz = paredeN ? Z(0) - .5 + b : Z(n) + a; return wx >= X(0) - .51 && wx <= X(I1) + .49 && wz >= Z(0) - .51 && wz <= Z(J1) + .49; };   // canto na parede do fundo = 0: a luz não vaza para fora
+    const m = gradeLuz(paredeN ? X(n) : X(0) - .5, paredeN ? Z(0) - .5 : Z(n), paredeN, 4, 4, (a, b) => b < 0 || !dentro(a, b) ? 0 : (1 - b / 4.2) * Math.max(0, 1 - Math.abs(a - b * .45) / (.9 + b * .45)), cor, 5);
+    m.userData.op = noite ? .42 : .62; G.add(m); parts.push(m);
     // poeira dentro do facho
     const N = 70, pos = new Float32Array(N * 3), dust = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: noite ? '#cfe0ff' : '#ffe8c0', size: .035, transparent: true, opacity: .75, depthWrite: false, blending: THREE.AdditiveBlending }));
     dust.geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3)); dust.userData = { lado, n, N }; G.add(dust); parts.push(dust); });
@@ -331,9 +376,9 @@ export function luzInterior(C, o = {}) {
   if (o.abajur) { const [i, j] = o.abajur, q = noite ? 1 : .7;
     const poca = gradTex((x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,196,120,1)'); g.addColorStop(.45, 'rgba(255,170,90,.45)'); g.addColorStop(1, 'rgba(255,150,70,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
     // revisão 04/12: a luz do abajur no chão também em ladrilhos (degraus pela distância, raio de 2 ladrilhos), como o jogo
-    const chao = new THREE.Group(); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const d = Math.hypot(a, b), v = Math.ceil(Math.max(0, 1 - d / 2.8) * 4) / 4; if (v <= 0 || X(i + a) < X(0) - .5 || Z(j + b) < Z(0) - .5) continue;
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#ffbf78', transparent: true, opacity: .42 * q * v, depthWrite: false, blending: THREE.AdditiveBlending }));
-      m.rotation.x = -Math.PI / 2; m.position.set(X(i + a), .05, Z(j + b)); m.userData.base = .42 * v; chao.add(m); } G.add(chao);
+    // revisão 04/12 (2ª): círculo de luz da B42 em volta do abajur — nível por canto de ladrilho (gradeLuz), raio de 3 ladrilhos, sem passar das paredes
+    const chao = new THREE.Group(), cl = gradeLuz(X(i), Z(j), true, 3, 3, (a, b) => X(i) + a < X(0) - .5 || Z(j) + b < Z(0) - .5 ? 0 : Math.max(0, 1 - Math.hypot(a, b) / 3.2), '#ffbf78', 5, true);
+    cl.userData.base = .75; chao.add(cl); G.add(chao);
     const parede = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.2), addMat(poca, .38 * q)); parede.rotation.y = Math.PI / 2; parede.position.set(X(0) - .48, 1.5, Z(j)); G.add(parede);
     const pl = new THREE.PointLight('#ffb870', 6 * q, 4.5, 1.6); pl.position.set(X(i) + .2, 1.55, Z(j) + .2); G.add(pl); lamp = { chao, parede, pl, q }; }
   const vin = layer('vinheta', 'mix-blend-mode:multiply;');
@@ -379,7 +424,15 @@ const CAMS = [{ n: 520, size: 9, op: .7, vel: .022, seed: 300 }, { n: 150, size:
   const geo = new THREE.BufferGeometry(), pos = new Float32Array(c.n * 3); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const pts = prop(new THREE.Points(geo, new THREE.PointsMaterial({ map: soft(), color: '#ffffff', size: c.size, sizeAttenuation: false, transparent: true, opacity: c.op, depthWrite: false }))); pts.frustumCulled = false;
   return Object.assign(c, { geo, pos, pts }); });
-export function nevada(x, z, f, k = 1) { CAMS.forEach(c => { c.pts.visible = k > .02; c.pts.material.opacity = c.op * k;
+// revisão 04/12 (2ª, "não fiel a neve no chão / muito simples"): os flocos também CHEGAM ao chão — pontinhos brancos assentam onde cada floco
+// cai, ficam um tempo e somem no branco (a neve do jogo vai cobrindo o piso em pontos, não fica só no ar). Ciclo de 120 quadros (loop sem salto).
+const NCH = 700, chGeo = new THREE.BufferGeometry(), chPos = new Float32Array(NCH * 3); chGeo.setAttribute('position', new THREE.BufferAttribute(chPos, 3));
+const CHAO_NEVE = prop(new THREE.Points(chGeo, new THREE.PointsMaterial({ color: '#f4f8ff', size: 6, sizeAttenuation: false, transparent: true, opacity: .85, depthWrite: false }))); CHAO_NEVE.frustumCulled = false;
+export function nevada(x, z, f, k = 1) { CHAO_NEVE.visible = k > .02; CHAO_NEVE.material.opacity = .85 * k; if (!CHAO_NEVE.material.map) { CHAO_NEVE.material.map = soft(); CHAO_NEVE.material.needsUpdate = true; }
+  for (let i = 0; i < NCH; i++) { const a = ((f + R(i + 4100) * 120) % 120) / 120, vivo = a < .75, s = Math.floor((f + R(i + 4100) * 120) / 120) * 31 + i;
+    chPos.set([x + (R(s + 4200) - .5) * 18, vivo ? .035 : -5, z + (R(s + 4300) - .5) * 18], i * 3); }
+  chGeo.attributes.position.needsUpdate = true;
+  CAMS.forEach(c => { c.pts.visible = k > .02; c.pts.material.opacity = c.op * k;
     const v = rajada(f + c.seed);   // revisão 04/12: vento em rajadas (diagonal muda devagar), balanço próprio de cada floco
     for (let i = 0; i < c.n; i++) { const fall = (f * (c.vel + R(i + c.seed) * c.vel * .8) + R(i + c.seed + 9) * 8) % 8, y = 8 - fall, sw = Math.sin(f * (.025 + R(i + c.seed + 4) * .03) + i * 1.7) * .32, vento = fall * (.12 + .32 * v);
       c.pos.set([x + (R(i + c.seed + 1) - .5) * 22 + sw - vento, y, z + (R(i + c.seed + 500) - .5) * 22 + sw * .6 - vento * .45], i * 3); }
@@ -433,13 +486,30 @@ const LAYER = {}; function layer(k, css) { if (LAYER[k]) return LAYER[k]; const 
 // revisão 04/12 (Jose: "não está fidedigno ao jogo"): o jogo NÃO desenha miragem, raios de sol nem borda vermelha no calor — o calor aparece
 // no moodle e na luz forte do dia de verão. Ficou só a luz: dia claro, quente e saturado (sobe com k), sem distorcer a imagem.
 // pulse (insolação) escurece de leve a imagem na batida, como a tela pesada do jogo com o moodle alto; tilt (tontura do EP18) mantido.
-export function calor(f, k = 1, pulse = 0, tilt = 0) { const gl = document.getElementById('gl');
+// revisão 04/12 (2ª, "nada acontecendo / não fiel / muito simples"): além da luz, o calor agora mostra o que o jogo mostra — a luz quente do sol
+// de verão nos ladrilhos (tileLuz, mais amarela com k) e, com o.moodle, o moodle do jogo (Status_TemperatureHot) no canto da tela, com o
+// fundo do nível (Calor Desconfortável → Hipertermia, cores do jogo) que pula quando o nível muda, como no HUD. A prévia junta a animação
+// original de enxugar o suor (s_wipe, como no EP18).
+const NIV_CALOR = ['#c9a1a1', '#c96a6a', '#b8323e', '#8e0f1f'];
+let MOODLE_K = -1, MOODLE_F = 0;
+function moodleCalor(f, k, on) { const L = layer('calorM', 'right:36px;top:330px;left:auto;bottom:auto;width:112px;height:112px;');
+  if (!L.firstChild) { L.parentNode.appendChild(L); L.style.zIndex = 5; }   // HUD: por cima das camadas de cor do clima
+  if (!L.firstChild) L.innerHTML = '<i style="position:absolute;inset:0;background:#c9a1a1;-webkit-mask:url(./assets/moodles/_Moodles_BGsolid.png) center/100% 100%;mask:url(./assets/moodles/_Moodles_BGsolid.png) center/100% 100%"></i>'
+    + '<img src="./assets/moodles/_Moodles_BGoutline.png" style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated">'
+    + '<img src="./assets/moodles/Status_TemperatureHot.png" style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated">';
+  if (!on) { L.style.opacity = 0; return; }
+  const n = Math.max(0, Math.min(3, Math.floor((k - .5) / .25)));   // k 0,5–1,5 → 4 níveis
+  if (n !== MOODLE_K) { MOODLE_K = n; MOODLE_F = f; } const a = f - MOODLE_F, pulo = a >= 0 && a < 12 ? 1 + .25 * Math.exp(-a / 3) * Math.cos(a * .9) : 1;
+  L.firstChild.style.background = NIV_CALOR[n]; L.style.transform = `scale(${pulo.toFixed(3)})`; L.style.opacity = 1; }
+export function calor(f, k = 1, pulse = 0, tilt = 0, o = {}) { const gl = document.getElementById('gl');
   gl.style.transform = tilt ? `scale(${1 + .05 * Math.abs(tilt) + .02}) rotate(${(tilt * Math.sin(f * .045)).toFixed(3)}deg)` : '';
   gl.style.filter = `saturate(${(1.1 + .12 * k).toFixed(3)}) sepia(${(.06 + .08 * k).toFixed(3)}) brightness(${(1.04 + .05 * k - .08 * pulse).toFixed(3)}) contrast(1.04)`;
   const L = layer('calor', ''); L.style.background = 'linear-gradient(180deg, rgba(255,226,160,.55) 0%, rgba(255,214,140,.25) 45%, rgba(255,200,120,.12) 100%)';
   L.style.mixBlendMode = 'soft-light'; L.style.opacity = Math.min(1, .5 + .35 * k);
+  tileLuz(new THREE.Color('#ffffff').lerp(new THREE.Color('#ffe2b0'), Math.min(1, .55 * k)));   // sol de verão nos ladrilhos (EP18 usa #fff1d6 com k = 1)
+  moodleCalor(f, k, !!o.moodle);
   const V = layer('calorV', ''); V.style.opacity = 0; }
-export function calorOff() { { const gl = document.getElementById('gl'); if (gl) { gl.style.filter = ''; gl.style.transform = ''; } } ['calor', 'calorV'].forEach(n => { if (LAYER[n]) LAYER[n].style.opacity = 0; }); }
+export function calorOff() { { const gl = document.getElementById('gl'); if (gl) { gl.style.filter = ''; gl.style.transform = ''; } } ['calor', 'calorV', 'calorM'].forEach(n => { if (LAYER[n]) LAYER[n].style.opacity = 0; }); MOODLE_K = -1; }   // a luz dos ladrilhos volta no show() de cada cena
 // clarão de corte/raio (k 0..1). Revisão 04/12 (Jose: "não fiel / muito simples"): como o relâmpago do jogo, a luz CLAREIA a cena (modo screen,
 // branco-azulado, mais forte no alto) em vez de cobrir com um lençol branco; k = 1 ainda estoura em branco no corte.
 // raio(f, f0): curva do relâmpago do jogo — dois/três piscos rápidos que decaem (para usar em k)
@@ -488,13 +558,22 @@ const coneTex = (() => { const c = document.createElement('canvas'); c.width = c
   gr.addColorStop(0, 'rgba(255,214,140,1)'); gr.addColorStop(.55, 'rgba(255,190,110,.45)'); gr.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 // revisão 04/12 (Jose: "no jogo a luz é atualizada em blocos, replique"): a luz do jogo é por LADRILHO — cada ladrilho dentro do facho
 // recebe um nível de claridade (degraus, borda dura), que cai com a distância e para os lados. Devolve um grupo (.visible liga/desliga).
-export function coneLuz(C, i, j, o = {}) { const L = o.len || 4.5, W0 = .9, W1 = o.wide || 4.2, g = new THREE.Group(), NIV = 5;
-  const x0 = C.x(i) - C.G.position.x, z0 = C.z(j) - C.G.position.z, cor = o.cor || '#ffcf8a';
-  for (let b = 0; b <= Math.ceil(L); b++) { const w = W0 + (W1 - W0) * Math.min(1, b / L);
-    for (let a = -Math.ceil(W1 / 2); a <= Math.ceil(W1 / 2); a++) { if (Math.abs(a) > w / 2 + .35) continue;
-      const v = (1 - b / (L + 1.2)) * (1 - .55 * Math.abs(a) / (w / 2 + .5)), q = Math.ceil(v * NIV) / NIV; if (q <= 0) continue;
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: .62 * q, blending: THREE.AdditiveBlending, depthWrite: false }));
-      m.rotation.x = -Math.PI / 2; m.position.set(x0 + a, .05, z0 + b); g.add(m); } }
+// revisão 04/12 (2ª, "não fiel / muito simples"): a luz da B42 é por ladrilho, mas cada CANTO de ladrilho tem o seu nível e o jogo mistura os
+// quatro cantos dentro do ladrilho — degraus na distância, sem borda dura nem quadrado chapado. Uma malha com um vértice por canto de
+// ladrilho (nível em degraus, cor da luz) e mistura aditiva; a luz cai com a distância e para os lados, e um brilho fraco fica na janela.
+// Devolve um grupo (.visible liga/desliga; .material = o material do facho, como antes).
+export function coneLuz(C, i, j, o = {}) { const L = o.len || 4.5, W0 = .9, W1 = o.wide || 4.2, NIV = 6, g = new THREE.Group();
+  const x0 = C.x(i) - C.G.position.x, z0 = C.z(j) - C.G.position.z, cor = new THREE.Color(o.cor || '#ffcf8a');
+  const nx = 2 * Math.ceil(W1 / 2) + 3, nz = Math.ceil(L) + 3, geo = new THREE.PlaneGeometry(nx, nz, nx, nz).rotateX(-Math.PI / 2).translate(0, 0, nz / 2 - .5);
+  const P = geo.attributes.position, col = new Float32Array(P.count * 3);
+  for (let k = 0; k < P.count; k++) { const a = P.getX(k), b = P.getZ(k), w = W0 + (W1 - W0) * Math.min(1, Math.max(0, b) / L);
+    let v = b < -.5 || Math.abs(a) > w / 2 + .6 ? 0 : (1 - Math.max(0, b) / (L + 1.2)) * (1 - .55 * Math.abs(a) / (w / 2 + .5));
+    v = Math.ceil(Math.max(0, v) * NIV) / NIV; col.set([cor.r * v, cor.g * v, cor.b * v], k * 3); }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .72, blending: THREE.AdditiveBlending, depthWrite: false }));
+  m.position.set(x0, .05, z0); g.add(m); g.material = m.material;
+  const brilho = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .9), new THREE.MeshBasicMaterial({ map: coneTex, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false }));
+  brilho.rotation.x = -Math.PI / 2; brilho.position.set(x0, .055, z0 - .1); g.add(brilho);
   C.G.add(g); return g; }
 
 // ---------- FLORESTA (EP21, 24/11): mato do jogo para a coleta — só UMA camada de chão (sem asfalto embaixo: o chão não pisca) ----------
@@ -875,7 +954,10 @@ export function lago(x0, z0, o = {}) {
   // revisão 04/12 (Jose: "adicione uma pequena cabana, vista por fora, construída à mão de madeira"): cabana de toras do jogo (walls_logs),
   // 3×2 ladrilhos, fechada, com porta e janela na frente, telhado de tábua escura; lenha empilhada do lado (camping_01_32/_25)
   if (o.cabana !== false) { casaFora(C, -6, -4, 3, 4, { parede: 'toras', fechada: true, porta: -5, janelas: [-4], cortina: 'fixtures_windows_curtains_01_10', tetoTint: '#6b5236' });
-    C.obj('camping_01_32', -3.2, 4.6, { w: .8, d: .8 }); C.obj('camping_01_25', -7.1, 4.4, { w: .8, d: .8 }); }
+    // revisão 04/12, 2ª (Jose: "tronco rachado exibindo metade e metades longe"): a caixa cortava o desenho da lenha rachada pela metade e a
+    // outra pilha ficava do outro lado da cabana. As duas viram placa (desenho inteiro) e ficam juntas, encostadas na parede leste
+    C.placa('camping_01_32', -3.2, 3.9); C.placa('camping_01_25', -2.3, 4.5);
+    telhadoDuasAguas(C, -6, -4, 3, 4, '#5b4632'); }
   // 04/12 (Jose: "adicione uma caixa de pesca nessa área"): caixa de pesca do jogo (malha Tacklebox e textura Tacklebox1) no chão, no ponto de pesca
   let CAIXA = null;
   if (o.caixaPesca !== false) { CAIXA = PZ.propMesh('tacklebox', 'tacklebox1'); CAIXA.position.set(.1, .03, 1.2); CAIXA.rotation.y = .5; C.G.add(CAIXA); }

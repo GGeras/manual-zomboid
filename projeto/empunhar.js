@@ -33,7 +33,13 @@ export function machadoNaMao(h, axe) { const B = h.pz.bones, MEM = {}, M = THREE
       axe.updateWorldMatrix(true, false); MEM[chave] = new M().copy(B.Bip01_R_Hand.matrixWorld).invert().multiply(axe.matrixWorld); [h.clip, h.posClip, g.visible] = antes; }
     return () => { const pai = axe.parent, W = new M().multiplyMatrices(B.Bip01_R_Hand.matrixWorld, MEM[chave]);
       new M().copy(pai.matrixWorld).invert().multiply(W).decompose(axe.position, axe.quaternion, axe.scale); axe.updateMatrix(); axe.matrixWorld.multiplyMatrices(pai.matrixWorld, axe.matrix); }; };
-  return { solta, prender }; }
+  // ciclo do golpe como no EP22 (revisão 04/12, 2ª: "início e fim segurando errado e teleportando"): a guarda é o 1º quadro do golpe do jogo
+  // (as duas mãos no cabo), não o Bob_Idle2H (machado pendurado numa mão); depois do golpe VOLTA misturando o último quadro com a guarda em
+  // `volta` quadros. g = quadros desde o início do golpe (negativo = na guarda). respira(f): fôlego leve no tronco, braços e machado juntos
+  const N = PZ.clipLen('s_attack2h') - 1, sm = t => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t);
+  const ciclo = (g, volta = 20) => g < 0 ? ['s_attack2h', 0, false] : g <= N ? ['s_attack2h', g, false] : ['s_attack2h', N, false, null, ['s_attack2h', 0, false, sm((g - N) / volta)]];
+  const respira = f => () => { const T = tronco(h); gira(B.Bip01_Spine1, new Q().setFromAxisAngle(T.right, .05 * (.5 - .5 * Math.cos(f / 30 * 4)))); };
+  return { solta, prender, ciclo, respira, N }; }
 
 export function empunhadura(h, axe) { const B = h.pz.bones, escala = axe.scale.clone(); let REF = null;
   const dedos = L => Object.keys(B).filter(n => n.startsWith(`Bip01_${L}_Finger`));

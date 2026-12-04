@@ -36,7 +36,8 @@ LUGARES = set(re.findall(r'^export function (\w+)\(x0, z0', (PROJ / 'cenarios.js
 _IDS = (PROJ / 'catalogo-prev.js').read_text(encoding='utf-8').split('export const IDS', 1)[1]
 EXTRA = {c: set(re.findall(r"'(\w+)'", b)) for c, b in re.findall(r"(\w+): \[([^\]]*)\]", _IDS)}
 # telas feitas no código: foto do episódio no momento em que a tela está inteira (página, segundo)
-TELAS = {'tela.criacao': ('ep13.html', 12), 'tela.saude': ('ep15.html', 31), 'tela.busca': ('ep21.html', 21)}
+TELAS = {'tela.criacao': ('ep13.html', 9),   # 9 s: tela inteira (como o print); 12 s já é o zoom na coluna
+         'tela.saude': ('ep15.html', 31), 'tela.busca': ('ep21.html', 21)}
 
 
 def modo(i):
