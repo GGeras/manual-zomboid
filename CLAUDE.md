@@ -29,6 +29,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 6. Respostas: poucas palavras, diretas, em blocos, em português.
 7. Faça só o que foi pedido.
 8. Render sempre pelo `.bat` (`ferramentas/rodar.bat` ou o do episódio): ele ajusta ao hardware. Não chamar `build.py` direto para render nem fixar GPU/jobs.
+   - Antes do render final de episódio: `python ferramentas/validar.py --ep NN` e conferir os avisos do catálogo. Item não aprovado só entra com o ok do Jose.
 9. Capas: v5, `canal/padrao-capas.md`. **Capa só no render FINAL** (alta qualidade); nunca em rascunho/prévia (os `.bat` de prévia não geram capa).
 10. Depois de cada trabalho: CHANGELOG + docs do que mudou. Entregue nunca é sobrescrito: anterior vai para `versoes/`.
 11. Gancho, texto por rede, horário e temas: `canal/regras-conteudo-redes.md` (REGRA obriga; INDICATIVO orienta). Roteiro, capa, post e ideias leem só esse doc.

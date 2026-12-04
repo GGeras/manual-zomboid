@@ -60,4 +60,15 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - `--pendencias` lista as anotações abertas por etapa (o Claude corrige as **anotadas** em lote);
   - `--resolver ID ...` marca como feitas.
 
-Próxima fase: aviso no build quando um episódio usa item não aprovado.
+## Aviso no build (fase 4)
+- `python ferramentas/validar.py` avisa quando um episódio usa item do catálogo não aprovado na versão atual. É só **AVISO**, nunca erro.
+  - Sem `--ep`: uma linha por episódio não publicado, com a contagem por etapa (anotado, sem render, para conferir, a revisar).
+  - `--ep NN`: item por item daquele episódio, com a etapa.
+  - Também roda sozinho: `python ferramentas/catalogo_aviso.py [--ep NN]`.
+- De onde vem:
+  - itens e episódios: `catalogo.json` (campo `episodios`);
+  - etapa e versão: view `catalogo` da Central. Precisa de `SUPABASE_SECRET_KEY` (ambiente ou `.env` da raiz).
+- Item com versão no repo maior que a da Central (ainda não sincronizado) conta como `a revisar`.
+- Cada leitura boa fica em `projeto/out/catalogo/status.json` (fora do git). Sem chave ou sem internet, usa esse cache e mostra a data dele. Sem cache: `status do catálogo indisponível`. O build segue.
+- No CI não há chave: aparece "indisponível" e o check continua verde.
+- Regra (`CLAUDE.md`, regra 8): antes do render final, conferir `validar.py --ep NN`. Item não aprovado só entra com o ok do Jose.
