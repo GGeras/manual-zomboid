@@ -157,7 +157,7 @@ const sample = (d, ff, q, p) => { const i0 = Math.floor(ff), k = ff - i0, nr = d
 //   anda: m/s       só prévia: anda nesse ritmo (negativo = para trás)
 //   previa: s       só prévia: duração mínima do vídeo em loop
 //   roupa: 'pijama' só prévia: troca a roupa do SOBREVIVENTE (ver ROUPAS)
-//   atadura: osso   atadura branca no osso (Bip01_<osso>) durante o clipe
+//   atadura: osso   atadura de gaze no osso (Bip01_<osso>) durante o clipe, justa sobre a manga/perna (medidas em ATAD)
 //   uso: texto      quando usar (nota da revisão)
 export const AJUSTE_CLIP = {
   s_asleep:      { roupa: 'pijama' },
@@ -169,23 +169,25 @@ export const AJUSTE_CLIP = {
   s_breath2h:    { fecha: 6, previa: 4 },
   s_breathhg:    { fecha: 6, previa: 4 },
   s_bwdaimhg:    { vel: .6, anda: -.45, previa: 4 },
-  s_climbwin:    { rot: { Bip01_L_Thigh: [0, 0, -.25], Bip01_R_Thigh: [0, 0, -.25] } },
   s_eatbowl:     { apoio: true, raiz: true, amp: { Bip01_Neck: .4, Bip01_Head: .4 } },
   s_eatcan:      { apoio: true, raiz: true, amp: { Bip01_Neck: .4, Bip01_Head: .4 } },
   s_fillpot:     { fecha: 6, previa: 4 },
-  s_hammer_low:  { apoio: true },
+  s_hammer_low:  { apoio: true, rot: { Bip01_L_UpperArm: [.1, -.1, .1] } },
   s_lootlow:     { apoio: true },
-  s_painhead1:   { rot: { Bip01_L_UpperArm: [0, .15, -.3] } },
+  s_painhead1:   { rot: { Bip01_L_UpperArm: [.1, -.2, 0] } },
   s_painleg:     { apoio: true, raiz: true },
-  s_petcow:      { amp: { Bip01_L_Clavicle: .5, Bip01_L_UpperArm: .5, Bip01_L_Forearm: .5, Bip01_R_Clavicle: .5, Bip01_R_UpperArm: .5, Bip01_R_Forearm: .5 } },
+  s_petcow:      { amp: { Bip01_L_Clavicle: .5, Bip01_L_UpperArm: .5, Bip01_L_Forearm: .5, Bip01_R_Clavicle: .5, Bip01_R_UpperArm: .5, Bip01_R_Forearm: .5 }, rot: { Bip01_L_UpperArm: [0, 0, .2] } },
   s_satchairin:  { raiz: true, vel: .7 },
-  s_satwipehead: { rot: { Bip01_L_UpperArm: [0, 0, .2], Bip01_R_UpperArm: [0, 0, .2] } },
+  s_satwipehead: { rot: { Bip01_L_UpperArm: [.2, -.1, 0], Bip01_R_UpperArm: [0, 0, .2] } },
   s_seatedext:   { apoio: true },
   s_shout:       { fecha: 12 },
   s_sitdown:     { vel: .6 },
   s_smoke:       { apoio: true, raiz: true },
   s_sprint:      { amp: { Bip01_Neck: 1.4, Bip01_Head: 1.4 } },
   s_stretch:     { apoio: true, raiz: true },
+  // animais (animalClip): amp = corpo mais solto no andar/correr (revisão 04/12)
+  cow_walk:      { amp: { Bip01_Pelvis: 1.6, Bip01_Spine: 1.6, Bip01_Spine1: 1.6, Bip01_Neck: 1.8, Bip01_Neck1: 1.8, Bip01_Head: 1.8, Bip01_Tail1: 1.4 } },
+  cow_run:       { amp: { Bip01_Spine1: 2, Bip01_Neck: 2, Bip01_Neck1: 2, Bip01_Head: 1.8, Bip01_Tail: 1.5, Bip01_Tail2: 1.5 } },
   z_climbwin:    { apoio: true, contato: { Bip01_Head: .1, Bip01_L_Hand: .03, Bip01_R_Hand: .03 } },
   z_getupfront:  { apoio: true, contato: { Bip01_Head: .1, Bip01_Spine1: .12, Bip01_L_Hand: .03, Bip01_R_Hand: .03 } },
 };
@@ -230,14 +232,25 @@ export function sync(h) { if (!h.g.visible) return; h.g.updateMatrixWorld(true);
       b.matrix.copy(_i.copy(par.matrixWorld).invert()).multiply(_m); b.matrix.decompose(b.position, b.quaternion, b.scale); b.matrixWorld.copy(_m); }
     else { b.updateMatrix(); b.matrixWorld.multiplyMatrices(par.matrixWorld, b.matrix); } } }
 export function syncAll() { for (const h of ALL) sync(h); }
-// atadura do jogo (branca, enrolada) presa no osso: AJUSTE_CLIP[clip].atadura = 'L_Forearm' | 'R_Calf' ... (medidas em unidades do jogo)
-const ATAD = { L_Forearm: [.026, .07, .075], R_Forearm: [.026, .07, .075], L_Calf: [.034, .08, .12], R_Calf: [.034, .08, .12] };
+// atadura do jogo (gaze enrolada) presa no osso: AJUSTE_CLIP[clip].atadura = 'L_Forearm' | 'R_Calf' ... (medidas em unidades do jogo)
+// Revisão 04/12: justa sobre o membro, sobrepondo de leve (raio = manga da jaqueta / perna do corpo medidos na malha + ~5 mm),
+// afinando como o membro, centrada no eixo do membro (não no osso) e com a textura de gaze enrolada.
+// [raio no início, raio no fim, comprimento, posição ao longo do osso, desvio do centro (y, z)]
+const ATAD = { L_Forearm: [.047, .040, .07, .075, 0, .003], R_Forearm: [.047, .040, .07, .075, 0, 0],
+  L_Calf: [.050, .046, .12, .11, .004, -.024], R_Calf: [.050, .046, .12, .11, -.004, -.024] };
+let GAZE = null;   // textura da gaze: faixas enroladas em diagonal, com sombra entre as voltas
+function gaze() { if (GAZE) return GAZE; const { c, x } = cnv(64); x.fillStyle = '#eeebe3'; x.fillRect(0, 0, 64, 64);
+  for (let i = -64; i < 128; i += 11) { x.strokeStyle = '#cdc7b8'; x.lineWidth = 2; x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 22, 64); x.stroke();
+    x.strokeStyle = '#faf8f2'; x.lineWidth = 1; x.beginPath(); x.moveTo(i + 4, 0); x.lineTo(i + 26, 64); x.stroke(); }
+  x.fillStyle = 'rgba(160,150,130,.18)'; for (let k = 0; k < 40; k++) x.fillRect((k * 37) % 64, (k * 23) % 64, 1, 1);   // trama
+  GAZE = new THREE.CanvasTexture(c); GAZE.colorSpace = THREE.SRGBColorSpace; GAZE.wrapS = GAZE.wrapT = THREE.RepeatWrapping; GAZE.repeat.set(3, 1); return GAZE; }
 function atadura(h) { const at = h.clip && (AJUSTE_CLIP[h.clip[0]] || {}).atadura, A = h.pz.atad || (h.pz.atad = {});
-  for (const k in A) A[k].visible = k === at; if (!at || A[at]) return; const [r, l, x] = ATAD[at];
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 12, 1, true), new THREE.MeshLambertMaterial({ color: '#f2efe6', side: THREE.DoubleSide }));
-  m.rotation.z = Math.PI / 2; m.position.x = x; m.castShadow = true; h.pz.bones['Bip01_' + at].add(m); A[at] = m; }
+  for (const k in A) A[k].visible = k === at; if (!at || A[at]) return; const [r0, r1, l, x, cy, cz] = ATAD[at];
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, l, 16, 1, true), new THREE.MeshLambertMaterial({ map: gaze(), side: THREE.DoubleSide }));
+  m.rotation.z = Math.PI / 2; m.position.set(x, cy, cz); m.castShadow = true; h.pz.bones['Bip01_' + at].add(m); A[at] = m; }
 // roupas alternativas do SOBREVIVENTE com camadas do jogo (mesma pele, cabelo e rosto): pijama = manga longa + calça claras, descalço, sem jaqueta e mochila
-export const ROUPAS = { pijama: { layers: [['clothingjeanstint', '#5d6f8c', 1.6], ['tshirt_longsleeve_white', '#c4d0e0']], masks: [], wear: [], pack: null, bat: false } };
+// Revisão 04/12: conjunto do mesmo azul (blusa e calça combinando, como pijama); a calça clareada até sumir o brim (gain 2,2)
+export const ROUPAS = { pijama: { layers: [['clothingjeanstint', '#7088ab', 2.2], ['tshirt_longsleeve_white', '#7d94b6']], masks: [], wear: [], pack: null, bat: false } };
 
 // ---------- REGRA 4.7 (23/11): CONTATO COM A SUPERFÍCIE — medido com os dados do próprio jogo ----------
 // Em pé no jogo (Bob_Idle) o osso do dedo (Toe0) fica exatamente no chão (0,000) e o tornozelo (Foot) a 0,121.
@@ -351,19 +364,48 @@ export function animal(name, s = 1.94) { const m = MODELS.mesh[name], [cb, cl, l
 // key: 'A_cow' | 'A_sheep' | 'A_sheared' | 'A_hen' | 'A_rooster'. Frente do animal = +z (a malha do jogo olha para -z: giramos 180°).
 // Animação: animalClip(a, 'cow_walk', quadro) a cada frame (30 fps, como as do personagem). Sem clip = pose de repouso.
 const A_COR = { A_cow: 'a_cow', A_sheep: 'a_sheep', A_sheared: 'a_sheep', A_hen: 'a_hen', A_rooster: 'a_rooster' };
+// galinha e galo (revisão 04/12): olhos, bico, crista e barbela. Medidas na malha do jogo (frente = -z, cabeça entre y .24 e .31).
+// Galo: a malha do jogo JÁ tem crista e barbela (partes finas no meio da cabeça) e cauda; estavam pintadas da cor do corpo -> cor por face.
+// Galinha: a malha é simples (crista e barbela só na textura do jogo) -> lóbulos vermelhos presos ao osso da cabeça.
+// Olhos: esferas pretas com brilho, presas ao osso da cabeça (os dois lados).
+const AVE = {
+  A_hen:     { bico: '#e0a63a', bicoF: [-.127, .247, .27, 1], olho: [.0105, .274, -.114, .0045],
+               lobos: { '#c8281e': [[0, .302, -.124, .0055], [0, .304, -.115, .0062], [0, .302, -.106, .0055], [.0028, .246, -.126, .0045], [-.0028, .246, -.126, .0045]] } },
+  A_rooster: { bico: '#d9a033', bicoF: [-.125, .252, .276, .0045], olho: [.0115, .273, -.112, .005],
+               crista: ['#c21d17', .0055, .279], barbela: ['#c21d17', .0105, .2505], cauda: ['#1f2a24', ['Bip01_Tail']] },
+};
+function aveCores(key, g0, m) { const A = AVE[key], p = g0.attributes.position, col = g0.attributes.color, si = g0.attributes.skinIndex, sw = g0.attributes.skinWeight;
+  const osso = (v, nomes) => { let w = 0; for (let k = 0; k < 4; k++) if (nomes.includes(m.bones[si.getComponent(v, k)])) w += sw.getComponent(v, k); return w; };
+  for (let f = 0; f < p.count / 3; f++) { const v = [0, 1, 2].map(k => f * 3 + k), mx = Math.max(...v.map(i => Math.abs(p.getX(i))));
+    const yc = v.reduce((a, i) => a + p.getY(i), 0) / 3, zc = v.reduce((a, i) => a + p.getZ(i), 0) / 3, cab = v.every(i => osso(i, ['Bip01_Head']) > .3);
+    const [bz, by0, by1, bx] = A.bicoF; let c = null;
+    if (cab && zc < bz && yc > by0 && yc < by1 && mx <= bx) c = A.bico;
+    else if (cab && A.crista && mx <= A.crista[1] && yc > A.crista[2]) c = A.crista[0];
+    else if (cab && A.barbela && mx <= A.barbela[1] && yc < A.barbela[2]) c = A.barbela[0];
+    else if (A.cauda && v.every(i => osso(i, A.cauda[1]) > .5)) c = A.cauda[0];
+    if (c) { const k = new THREE.Color(c); v.forEach(i => col.setXYZ(i, k.r, k.g, k.b)); } } }
+function avePecas(key, bones, m) { const A = AVE[key], H = bones.Bip01_Head, inv = M4(m.inv[m.bones.indexOf('Bip01_Head')]), at = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(inv);
+  const bola = (cor, r, pos, basic) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), basic ? new THREE.MeshBasicMaterial({ color: cor }) : new THREE.MeshLambertMaterial({ color: cor, flatShading: true })); o.position.copy(pos); H.add(o); return o; };
+  const [x, y, z, r] = A.olho;
+  for (const sx of [-1, 1]) { bola('#111111', r, at(sx * x, y, z)); bola('#ffffff', r * .3, at(sx * (x + r * .75), y + r * .35, z - r * .35), true); }
+  for (const [cor, L] of Object.entries(A.lobos || {})) for (const [lx, ly, lz, lr] of L) bola(cor, lr, at(lx, ly, lz)); }
 export function animalPZ(key, s = 1.94) { const [cb, cl, lh] = ANIMAL[A_COR[key]], m = MODELS.mesh[key]; if (!m) throw new Error('pz: animal ausente: ' + key);
-  const g0 = geom(key).clone(), p = g0.attributes.position; let ymax = 0; for (let i = 0; i < p.count; i++) ymax = Math.max(ymax, p.getY(i));
+  let g0 = geom(key).clone(); if (AVE[key]) g0 = g0.toNonIndexed();   // ave: cor por face
+  const p = g0.attributes.position; let ymax = 0; for (let i = 0; i < p.count; i++) ymax = Math.max(ymax, p.getY(i));
   const col = new Float32Array(p.count * 3), A = new THREE.Color(key === 'A_sheared' ? '#d9cdb4' : cb), B = new THREE.Color(cl);
   for (let i = 0; i < p.count; i++) { const c = p.getY(i) < ymax * lh ? B : A; col.set([c.r, c.g, c.b], i * 3); } g0.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  if (AVE[key]) aveCores(key, g0, m);
   const k = new THREE.Group(); k.scale.set(-s, s, s); k.rotation.y = Math.PI; const bones = {}, order = [];
   for (const b of MODELS.skel[key]) { const bn = new THREE.Bone(); bn.name = b.n; M4(b.m).decompose(bn.position, bn.quaternion, bn.scale); bones[b.n] = bn; order.push(bn); (b.p && bones[b.p] ? bones[b.p] : k).add(bn); }
   const me = new THREE.SkinnedMesh(g0, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })); me.frustumCulled = false; me.castShadow = true; k.add(me);
   k.updateMatrixWorld(true); me.bind(new THREE.Skeleton(m.bones.map(n => bones[n]), m.inv.map(M4)), new THREE.Matrix4());
+  if (AVE[key]) avePecas(key, bones, m);
   const o = new THREE.Group(); o.add(k); o.userData.anim = { key, bones, order, k }; return o; }
 export function animalClip(o, name, f, loop = true) { const c = MODELS.clips[name]; if (!c) throw new Error('pz: animação ausente: ' + name);
-  f = frameOf(c, f, loop); const i0 = Math.floor(f), t = f - i0;
+  const amp = (AJUSTE_CLIP[name] || {}).amp; f = frameOf(c, f, loop); const i0 = Math.floor(f), t = f - i0;
   for (const b of o.userData.anim.order) { const d = c.b[b.name]; if (!d) continue; const nr = d.r.length / 4, a = Math.min(i0, nr - 1), a2 = Math.min(i0 + 1, nr - 1);
     _qa.fromArray(d.r, a * 4); _qb.fromArray(d.r, a2 * 4); b.quaternion.copy(_qa).slerp(_qb, t).conjugate();
     const nt = d.t.length / 3; if (nt) { const i = Math.min(i0, nt - 1), j = Math.min(i0 + 1, nt - 1); b.position.set(d.t[i * 3] + (d.t[j * 3] - d.t[i * 3]) * t, d.t[i * 3 + 1] + (d.t[j * 3 + 1] - d.t[i * 3 + 1]) * t, d.t[i * 3 + 2] + (d.t[j * 3 + 2] - d.t[i * 3 + 2]) * t); }
+    if (amp && amp[b.name] !== undefined) ampQ(b.quaternion, media(name, c, b.name), amp[b.name]);
     b.scale.setScalar(1); } }
 export const clipLen = name => (MODELS.clips[name] || { n: 1 }).n;

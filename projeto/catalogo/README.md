@@ -39,6 +39,10 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 ## Correções de animação
 - Ficam em `pz.js` → `AJUSTE_CLIP` (uma linha por clipe; campos explicados lá). Valem nos episódios e na prévia.
 - A linha do clipe entra no hash do item: corrigir = versão nova, e as anotações vão para "sem render" / "para conferir".
+  - Vale também para animais (`cow_walk`, `cow_run`: `amp` no `animalClip`). Atadura e roupa usadas pela linha (`ATAD`, `ROUPAS`) e as peças da galinha/galo (`AVE`) também entram no hash.
+- **Tempo das chaves (04/12):** o exportador do jogo guarda menos chaves nas trilhas que mudam pouco, cada uma com seu tempo. O `add_clips.py` antigo jogava o tempo fora e a trilha curta tocava acelerada (pés deslizando, mão saindo da perna, perna da vaca subindo). Corrigido no `add_clips.py` (reamostra no passo do clipe).
+  - Reextrair só alguns clipes (PC com o jogo): `ferramentas\reextrair-clips.bat s_eatbowl cow_eat ...` (humanos e animais; o resto do `models.js`/`animais.js` fica igual). Depois `catalogo.bat` com os itens.
+  - Clipes aprovados não foram reextraídos (continuam com o tempo antigo).
 
 ## Central, aba Catálogo (fase 3)
 - Endereço: https://central.manualzomboid.site/catalogo (só membro logado).
