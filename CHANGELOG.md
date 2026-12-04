@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-04 · jose (Claude) · Central: aba **Mapas**: cada lugar de gravação com mapa grande renderizado (arrastar, zoom, clicar para anotar no ponto; pinos das anotações), status/episódios/próximo passo do registro e elementos do catálogo usados no lugar; .txt da revisão traz o ladrilho. `mapa_catalogo.mjs` (pedaços + emenda + pixel→mundo); `catalogo.py` gera `lugar`; banco: `lugar`, `mapa`, `ponto` (migration aplicada). Por quê: Jose quer os cenários integrados e navegáveis, já que se repetem muito.
 - 2026-12-04 · jose (Claude) · Catálogo: prévias das 18 animações de animais (vaca, ovelha, galinha, galo) em loop, na escala do EP16. Por quê: revisar os animais antes de usar nos vídeos.
 - 2026-12-04 · jose (Claude) · Catálogo: prévias girando 360° de 69 objetos, veículos e modelos do jogo (armas, mochilas, roupas, carros, animais); cabelos num personagem girando. Por quê: revisar os modelos antes de usar nos vídeos.
 - 2026-12-04 · jose (Claude) · Catálogo: prévias de personagem e 16 zumbis (foto do modelo parado), 212 sons (mp3 do arquivo do jogo) e 4 prints de telas; `catalogo.bat` faz tudo o que falta. Por quê: revisar mais itens na Central.

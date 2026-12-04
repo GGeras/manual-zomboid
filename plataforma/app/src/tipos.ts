@@ -76,7 +76,18 @@ export type ItemCatalogo = {
   etapa: Etapa
   aprovado_em: string | null
   aprovado_por: string | null
+  /** Só cenários: dados do lugar (registro de lugares de gravação) e elementos do catálogo que ele usa. */
+  lugar: LugarInfo | null
+  /** Só cenários com mapa renderizado: conversão pixel -> mundo. */
+  mapa: MapaMeta | null
 }
+
+export type LugarInfo = { lugar?: string; codigo?: string; episodios?: string; status?: string; proximo?: string; usa: string[] }
+export type V3 = [number, number, number]
+/** pipeline/mapa_catalogo.mjs: pixel (px, py) -> P = O + R*px/ppu - U*py/ppu; chão em P + D*t, t = -P.y/D.y. */
+export type MapaMeta = { largura: number; altura: number; ppu: number; O: V3; R: V3; U: V3; D: V3 }
+/** Ponto de uma anotação no mapa: pixel do mapa e ladrilho do lugar. */
+export type PontoMapa = { px: number; py: number; x: number; z: number }
 
 export type NotaCatalogo = {
   id: string
@@ -92,6 +103,7 @@ export type NotaCatalogo = {
   resolvida_por_nome: string | null
   estado: EstadoNota
   sessao_id: string | null
+  ponto: PontoMapa | null
 }
 
 /** Sessão de revisão do catálogo (tabela `catalogo_sessoes`). */

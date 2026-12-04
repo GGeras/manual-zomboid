@@ -77,7 +77,7 @@ def ler(raiz=RAIZ):
     return eps, fatos
 
 
-CAMPOS_CATALOGO = ('id', 'nome', 'categoria', 'arquivo', 'parametros', 'episodios', 'hash', 'versao', 'previa')
+CAMPOS_CATALOGO = ('id', 'nome', 'categoria', 'arquivo', 'parametros', 'episodios', 'hash', 'versao', 'previa', 'lugar')
 
 
 def catalogo(raiz=RAIZ):
@@ -86,7 +86,7 @@ def catalogo(raiz=RAIZ):
     if not os.path.exists(p):
         return []
     agora = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    return [{**{k: i[k] for k in CAMPOS_CATALOGO}, 'sincronizado_em': agora}
+    return [{**{k: i.get(k) for k in CAMPOS_CATALOGO}, 'sincronizado_em': agora}
             for i in json.load(open(p, encoding='utf-8'))['itens']]
 
 

@@ -3,9 +3,12 @@
 //   personagem.sobrevivente      -> imagem do SOBREVIVENTE parado (s_idle)
 //   zumbi.NN                     -> imagem do zumbi NN (Z[NN] = PZ.ZUMBIS[NN]) parado (z_idle)
 //   animacao.cow_* / sheep_* / hen_* / rooster_* -> vídeo em loop do animal (escala do EP16)
+//   cenario.<fn>&mapa=1          -> mapa grande em pedaços: window.__mapa() e window.__pedaco(i, j) (pipeline/mapa_catalogo.mjs)
 //   objeto.* / veiculo.* / modelo.* (malhas de models.js) -> vídeo girando 360° (4 s)
 // Contrato do render.mjs: window.__duration + window.__seek(t). shot.mjs espera window.__done.
-import { setCam, frame, draw, pose, light, S, Z, PZ, scene, THREE } from './engine.js';
+import { setCam, frame, draw, pose, light, S, Z, PZ, scene, THREE, cam } from './engine.js';
+import * as CEN from './cenarios.js';
+import { tileLuz } from './tiles.js';
 
 // textura do jogo de cada malha (mesmo par usado nos episódios; sem par = mesmo nome)
 const TEX = {
@@ -40,7 +43,8 @@ function giro(n, cat) {
 const id = new URLSearchParams(location.search).get('id') || 'animacao.s_idle';
 const [cat, nome] = id.split('.');
 
-let h, clip, FR, zumbi, obj = null, bicho = null;
+const LX = 500, LZ = 500;
+let h, clip, FR, zumbi, obj = null, bicho = null, mapa = null;
 // animais: mesma escala do EP16 (vaca na altura do peito do personagem); câmera pelo tamanho
 const BICHO = { cow: ['A_cow', .74, 7, .7], sheep: ['A_sheep', .82, 4, .45], hen: ['A_hen', 1, 2.2, .22], rooster: ['A_rooster', 1, 2.4, .25] };
 if (cat === 'animacao' && /^[sz]_/.test(nome)) { clip = nome; zumbi = nome.startsWith('z_'); h = zumbi ? Z[0] : S; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180); }
@@ -48,12 +52,17 @@ else if (cat === 'animacao' && BICHO[nome.split('_')[0]]) {
   const [key, k, alto, cy] = BICHO[nome.split('_')[0]];
   bicho = { g: PZ.animalPZ(key, 1.94 * k), alto, cy }; scene.add(bicho.g); clip = nome; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180);
 }
+else if (cat === 'cenario' && typeof CEN[nome] === 'function') {
+  const r = CEN[nome](LX, LZ);   // longe da rua padrão do motor (como nos episódios); o .json desconta (LX, LZ): ladrilho (i, j) = (i, j)
+  if (!r || !r.C) throw new Error('catalogo: ' + nome + ' não devolve uma cena (C)');
+  mapa = r.C; FR = 1;
+}
 else if (cat === 'personagem' && nome === 'sobrevivente') { clip = 's_idle'; zumbi = false; h = S; FR = 1; }
 else if (cat === 'zumbi' && /^\d+$/.test(nome) && Z[+nome]) { clip = 'z_idle'; zumbi = true; h = Z[+nome]; FR = 1; }
 else if (['objeto', 'veiculo', 'modelo'].includes(cat) && PZ.hasMesh(nome)) { obj = giro(nome, cat); FR = 120; }
 else throw new Error('catalogo: prévia ainda não suportada para ' + id);
-if (!obj && !PZ.CLIPS.includes(clip)) throw new Error('catalogo: animação ausente: ' + clip);
-const aj = (cat === 'animacao' && PZ.AJUSTE_CLIP[clip]) || {};   // correções da revisão (pz.js AJUSTE_CLIP)
+if (h && !PZ.CLIPS.includes(clip)) throw new Error('catalogo: animação ausente: ' + clip);
+const aj = (cat === 'animacao' && (PZ.AJUSTE_CLIP || {})[clip]) || {};   // correções da revisão (pz.js AJUSTE_CLIP)
 if (aj.previa) FR = Math.max(FR, Math.round(aj.previa * 30));
 if (aj.vel) FR = Math.min(Math.max(FR, Math.round((PZ.clipLen(clip) - 1) / aj.vel)), 240);
 if (aj.roupa && !zumbi) { S.g.visible = false; h = PZ.humanPZ(Object.assign({}, PZ.SOBREVIVENTE, PZ.ROUPAS[aj.roupa]), scene); }
@@ -62,6 +71,7 @@ window.__duration = FR / 30;
 function render(t) {
   const f = Math.min(FR - 1, Math.round(t * 30));
   frame(f); light('day');
+  if (mapa) { S.g.visible = false; tileLuz('#ffffff'); mapa.show(); if (!mapaCam) enquadrar(); else aplicar(); draw(); return; }
   if (bicho) {
     S.g.visible = false; bicho.g.rotation.y = -.9; PZ.animalClip(bicho.g, clip, f, true);
     setCam(0, 0, bicho.alto, bicho.cy, { still: true }); draw(); return;
@@ -79,5 +89,27 @@ function render(t) {
   draw();
 }
 window.__seek = t => render(t);
-render(0);
-window.__done = true; window.__pronto();
+
+// ---------- mapa em pedaços (câmera dos vídeos, sem perspectiva) ----------
+// Câmera ortográfica fixa: andar o alvo ao longo de R (direita da tela) e U (cima da tela) desloca a imagem exatamente.
+const ALTO = 14;                           // altura (mundo) de cada pedaço: ~160 px por unidade no canvas 1080x1920
+let mapaCam = null, alvo = new THREE.Vector3();
+function aplicar() { setCam(alvo.x, alvo.z, ALTO, alvo.y, { still: true }); }
+function enquadrar() {
+  mapa.show(); setCam(0, 0, ALTO, 0, { still: true }); cam.updateMatrixWorld(true);
+  const R = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), Uv = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+  const D = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+  const bb = new THREE.Box3().setFromObject(mapa.G); let r0 = 1e9, r1 = -1e9, u0 = 1e9, u1 = -1e9;
+  for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) {
+    const p = new THREE.Vector3(x, y, z); r0 = Math.min(r0, p.dot(R)); r1 = Math.max(r1, p.dot(R)); u0 = Math.min(u0, p.dot(Uv)); u1 = Math.max(u1, p.dot(Uv)); }
+  const w = cam.right - cam.left, hh = cam.top - cam.bottom, nx = Math.ceil((r1 - r0) / w), ny = Math.ceil((u1 - u0) / hh);
+  mapaCam = { R, U: Uv, D, r0, u1, w, h: hh, nx, ny, ppu: 1920 / hh };
+}
+window.__mapa = () => { render(0); const m = mapaCam;
+  // pixel (px, py) do mapa emendado -> ponto no plano da imagem: O + R*px/ppu - U*py/ppu; no chão: andar ao longo de D até y = 0
+  const O = m.R.clone().multiplyScalar(m.r0).add(m.U.clone().multiplyScalar(m.u1)).sub(new THREE.Vector3(LX, 0, LZ));
+  return { nx: m.nx, ny: m.ny, ppu: m.ppu, O: O.toArray(), R: m.R.toArray(), U: m.U.toArray(), D: m.D.toArray() }; };
+window.__pedaco = (i, j) => { const m = mapaCam;
+  alvo = m.R.clone().multiplyScalar(m.r0 + m.w * (i + .5)).add(m.U.clone().multiplyScalar(m.u1 - m.h * (j + .5)));
+  render(0); };
+Promise.all(window.__TILES || []).then(() => { render(0); window.__done = true; window.__pronto(); });   // espera os sprites do jogo

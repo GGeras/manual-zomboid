@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useSearchParams } from 'react-router'
 import { useAuth } from '../auth'
 import { Carregando, Erro, Vazio } from '../componentes/ui'
 import { dadosDoTxt, useAcoesCatalogo, useAcoesSessao, useCatalogo, useNotas, useNotasDasSessoes, usePrevia, useSessoes } from '../dados'
@@ -9,14 +10,14 @@ import { ETAPAS, type Etapa, type EstadoNota, type ItemCatalogo, type Membro, ty
 //   anotada (falta corrigir o código) → sem render (corrigido, falta prévia nova) → para conferir (prévia nova no ar) → resolvida.
 // A etapa do item é a anotação aberta mais atrasada; sem anotação aberta: aprovado ou a revisar.
 
-const ETAPA: Record<Etapa, { nome: string; cor: string; dica: string }> = {
+export const ETAPA: Record<Etapa, { nome: string; cor: string; dica: string }> = {
   anotado: { nome: 'Anotado', cor: 'var(--color-sangue)', dica: 'Tem ajuste anotado; o código ainda não mudou' },
   'sem render': { nome: 'Sem render', cor: 'var(--color-alerta)', dica: 'Código corrigido; falta rodar catalogo.bat e subir a prévia' },
   'para conferir': { nome: 'Para conferir', cor: '#5fb4ff', dica: 'Prévia nova no ar: confira e resolva as anotações' },
   'a revisar': { nome: 'A revisar', cor: 'var(--color-osso-2)', dica: 'Ninguém olhou esta versão ainda' },
   aprovado: { nome: 'Aprovado', cor: 'var(--color-vivo)', dica: 'Aprovado na versão atual: pode usar nos vídeos' },
 }
-const ESTADO: Record<EstadoNota, { nome: string; cor: string }> = {
+export const ESTADO: Record<EstadoNota, { nome: string; cor: string }> = {
   anotada: { nome: 'Anotada', cor: ETAPA.anotado.cor },
   'sem render': { nome: 'Sem render', cor: ETAPA['sem render'].cor },
   'para conferir': { nome: 'Para conferir', cor: ETAPA['para conferir'].cor },
@@ -28,12 +29,12 @@ const CATEGORIAS: Record<string, string> = {
 }
 const sem = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 const seg = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`
-const data = (s: string) => new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-const chip = (ativo: boolean) =>
+export const data = (s: string) => new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+export const chip = (ativo: boolean) =>
   `rounded-md border px-2.5 py-1 text-xs font-semibold ${ativo ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:border-osso-2'}`
 const digitando = (e: KeyboardEvent) => e.target instanceof HTMLElement && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)
 
-function Ponto({ cor }: { cor: string }) {
+export function Ponto({ cor }: { cor: string }) {
   return <span className="size-2 shrink-0 rounded-full" style={{ background: cor }} aria-hidden />
 }
 
@@ -79,7 +80,7 @@ async function baixarSessao(sessao: SessaoRevisao, revisor: string) {
     gerarTxt({ revisor, titulo: 'Revisão', sessaoId: sessao.id, inicio: sessao.iniciada_em, fim: sessao.encerrada_em, ...d }))
 }
 
-function Revisao({ membro, ativa }: { membro: Membro; ativa: SessaoRevisao | null }) {
+export function Revisao({ membro, ativa }: { membro: Membro; ativa: SessaoRevisao | null }) {
   const { data: sessoes = [] } = useSessoes()
   const { data: notas = [] } = useNotasDasSessoes()
   const acoes = useAcoesSessao(membro.id)
@@ -180,7 +181,7 @@ function Previa({ item, video }: { item: ItemCatalogo; video: RefObject<HTMLVide
 }
 
 /* ---------- uma anotação ---------- */
-function Nota({ n, minha, acoes, irPara }: {
+export function Nota({ n, minha, acoes, irPara }: {
   n: NotaCatalogo; minha: boolean; acoes: ReturnType<typeof useAcoesCatalogo>; irPara: (t: number) => void
 }) {
   const ocupado = acoes.resolver.isPending || acoes.apagar.isPending
@@ -196,6 +197,7 @@ function Nota({ n, minha, acoes, irPara }: {
             ▶ {seg(n.tempo)}
           </button>
         )}
+        {n.ponto && <span className="mr-1.5 rounded bg-chao px-1.5 py-0.5 font-mono text-xs text-osso-2" title="Anotada num ponto do mapa (aba Mapas)">⌖ {n.ponto.x.toFixed(0)}, {n.ponto.z.toFixed(0)}</span>}
         {n.nota}
       </p>
       {n.resolvida && n.resolvida_por_nome && <p className="mt-1 text-[11px] text-apagado">resolvida por {n.resolvida_por_nome} · {data(n.resolvida_em!)}</p>}
@@ -307,11 +309,13 @@ function Detalhe({ item, membroId, membroNome, posicao, sessao }: { item: ItemCa
 export function Catalogo() {
   const { membro } = useAuth()
   const { data: bruto, isLoading, error } = useCatalogo()
-  const [cat, setCat] = useState<string | null>('animacao')
+  const [params] = useSearchParams()
+  const pedido = params.get('id')   // vindo da aba Mapas: abre direto o item
+  const [cat, setCat] = useState<string | null>(pedido ? pedido.split('.')[0] : 'animacao')
   const [etapa, setEtapa] = useState<Etapa | null>(null)
   const [busca, setBusca] = useState('')
-  const [soPrevia, setSoPrevia] = useState(true)
-  const [abertoId, setAbertoId] = useState<string | null>(null)
+  const [soPrevia, setSoPrevia] = useState(!pedido)
+  const [abertoId, setAbertoId] = useState<string | null>(pedido)
   const lista = useRef<HTMLUListElement>(null)
   const { data: sessoes = [] } = useSessoes()
   const ativa = sessoes.find((x) => membro && x.autor === membro.id && !x.encerrada_em) ?? null

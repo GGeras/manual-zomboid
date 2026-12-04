@@ -59,7 +59,7 @@ export function gerarTxt(d: DadosTxt): string {
       }
       for (const n of ns) {
         const extra = n.estado === 'anotada' ? '' : ` (já ${n.estado})`
-        L.push(`    - ${n.tempo != null ? `[momento ${seg(n.tempo)}] ` : ''}${n.nota.replace(/\s*\n\s*/g, ' / ')}${extra}`)
+        L.push(`    - ${n.tempo != null ? `[momento ${seg(n.tempo)}] ` : ''}${n.ponto ? `[no mapa: ladrilho (i, j) ≈ (${n.ponto.x.toFixed(1)}, ${n.ponto.z.toFixed(1)}) da função do lugar em cenarios.js] ` : ''}${n.nota.replace(/\s*\n\s*/g, ' / ')}${extra}`)
       }
       L.push('')
     })

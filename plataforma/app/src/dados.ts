@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from './supabase'
-import type { Entrega, Episodio, Fato, ItemCatalogo, NotaCatalogo, SessaoRevisao } from './tipos'
+import type { Entrega, Episodio, Fato, ItemCatalogo, NotaCatalogo, PontoMapa, SessaoRevisao } from './tipos'
 
 async function ou<T>(p: PromiseLike<{ data: T | null; error: { message: string } | null }>): Promise<T> {
   const { data, error } = await p
@@ -67,8 +67,8 @@ export function useAcoesCatalogo(membro: number, sessao: string | null = null) {
   const rev = () => supabase.from('catalogo_revisoes')
   return {
     anotar: useMutation({
-      mutationFn: (a: { item: ItemCatalogo; nota: string; tempo: number | null }) =>
-        feito(rev().insert({ item_id: a.item.id, hash: a.item.hash, versao: a.item.versao, decisao: 'corrigir', nota: a.nota.trim(), tempo: a.tempo, autor: membro, sessao_id: sessao })),
+      mutationFn: (a: { item: ItemCatalogo; nota: string; tempo: number | null; ponto?: PontoMapa | null }) =>
+        feito(rev().insert({ item_id: a.item.id, hash: a.item.hash, versao: a.item.versao, decisao: 'corrigir', nota: a.nota.trim(), tempo: a.tempo, ponto: a.ponto ?? null, autor: membro, sessao_id: sessao })),
       onSuccess: pronto,
     }),
     resolver: useMutation({
