@@ -4,49 +4,50 @@ export type Dia = { n: number; nome: string; meta: string; aulas: Aula[] }
 export type Arquivo = { nome: string; ext: string; peso: string; cor: string; caminho: string | null } // caminho no bucket 'kit'; null = ainda não subiu
 
 export const DIAS: Dia[] = [
-  { n: 1, nome: 'Montar o abrigo', meta: 'Ferramentas instaladas e projeto rodando.', aulas: [
-    { id: 'boas-vindas', t: 'Boas-vindas: como o kit funciona', tipo: 'vídeo', min: 4 },
-    { id: 'instalar', t: 'Instalar tudo com 1 clique', tipo: 'prática', min: 15 },
-    { id: 'render-exemplo', t: 'Renderizar o episódio de exemplo', tipo: 'prática', min: 10 },
+  { n: 1, nome: 'Montar o abrigo', meta: 'Contas criadas e o Claude rodando no seu computador.', aulas: [
+    { id: 'boas-vindas', t: 'Boas-vindas: como o projeto funciona', tipo: 'vídeo', min: 5 },
+    { id: 'contas', t: 'Criar as contas: Claude e ElevenLabs', tipo: 'prática', min: 10 },
+    { id: 'instalar', t: 'Instalar o Claude e abrir o projeto pronto', tipo: 'prática', min: 15 },
   ] },
-  { n: 2, nome: 'Escolher o território', meta: 'Nicho, personagem e identidade definidos.', aulas: [
-    { id: 'nicho', t: 'Nicho: jogo, tema ou hobby', tipo: 'leitura', min: 8 },
-    { id: 'personagem', t: 'Personagem fixo e paleta do canal', tipo: 'prática', min: 20 },
-    { id: 'lugar', t: 'Lugar de gravação travado', tipo: 'leitura', min: 6 },
+  { n: 2, nome: 'Ensinar a IA', meta: 'Claude configurado com as regras do seu canal.', aulas: [
+    { id: 'nicho', t: 'Escolher o nicho e o tom do canal', tipo: 'leitura', min: 8 },
+    { id: 'regras-ia', t: 'O arquivo de regras: o “manual” da sua IA', tipo: 'vídeo', min: 12 },
+    { id: 'pastas', t: 'Pastas do projeto: onde cada coisa mora', tipo: 'prática', min: 10 },
   ] },
-  { n: 3, nome: 'Juntar suprimentos', meta: 'Banco de fatos com fonte, pronto para roteiro.', aulas: [
-    { id: 'validado-rascunho', t: 'Validado × rascunho', tipo: 'vídeo', min: 7 },
-    { id: 'tabela-fatos', t: 'Tabela de fatos: preencher a primeira', tipo: 'prática', min: 25 },
+  { n: 3, nome: 'Juntar suprimentos', meta: 'Primeiros fatos confirmados e salvos com fonte.', aulas: [
+    { id: 'confirmado-rascunho', t: 'Confirmado × rascunho: a regra de ouro', tipo: 'vídeo', min: 8 },
+    { id: 'confirmar-fato', t: 'Confirmar um fato com a IA, passo a passo', tipo: 'prática', min: 20 },
+    { id: 'banco-fatos', t: 'Seu banco de fatos: 10 primeiros itens', tipo: 'prática', min: 25 },
   ] },
-  { n: 4, nome: 'Escrever o plano', meta: 'Primeiro roteiro de 45–60 s aprovado.', aulas: [
+  { n: 4, nome: 'Escrever o plano', meta: 'Primeiro roteiro feito só com fatos confirmados.', aulas: [
     { id: 'gancho', t: 'Gancho nos 2 primeiros segundos', tipo: 'vídeo', min: 9 },
-    { id: 'roteiro', t: 'Modelo de roteiro com cenas', tipo: 'prática', min: 30 },
-    { id: 'prompts-revisao', t: 'Prompts de IA para revisar', tipo: 'leitura', min: 6 },
+    { id: 'roteiro', t: 'Pedir o roteiro certo para a IA', tipo: 'prática', min: 20 },
+    { id: 'cruzar-fatos', t: 'Cruzar fatos antigos em roteiros novos', tipo: 'leitura', min: 8 },
   ] },
-  { n: 5, nome: 'Dar voz', meta: 'Narração gravada e no tempo.', aulas: [
-    { id: 'voz-provisoria', t: 'Voz provisória grátis', tipo: 'prática', min: 10 },
-    { id: 'voz-final', t: 'Voz de IA final: configurações', tipo: 'leitura', min: 5 },
+  { n: 5, nome: 'Dar voz', meta: 'Narração no ElevenLabs, sem desperdiçar crédito.', aulas: [
+    { id: 'escolher-voz', t: 'Escolher a voz do canal', tipo: 'prática', min: 10 },
+    { id: 'config-voz', t: 'Configurações de estabilidade e velocidade', tipo: 'leitura', min: 6 },
+    { id: 'voz-provisoria', t: 'Testar com voz grátis antes de gastar', tipo: 'prática', min: 10 },
   ] },
   { n: 6, nome: 'Construir a cena', meta: 'Prévia do vídeo pronta.', aulas: [
-    { id: 'paineis', t: 'Painéis e textos animados', tipo: 'vídeo', min: 14 },
-    { id: 'cena-3d', t: 'Cena 3D com o seu personagem', tipo: 'prática', min: 40 },
-    { id: 'previa', t: 'Prévia leve antes do final', tipo: 'prática', min: 10 },
+    { id: 'cena', t: 'Do roteiro para a cena', tipo: 'vídeo', min: 14 },
+    { id: 'previa', t: 'Prévia leve antes do final', tipo: 'prática', min: 15 },
   ] },
-  { n: 7, nome: 'Transmitir', meta: 'Vídeo publicado nas 3 redes.', aulas: [
-    { id: 'render-final', t: 'Render final e capa', tipo: 'prática', min: 15 },
-    { id: 'textos-redes', t: 'Título, texto e horário por rede', tipo: 'leitura', min: 8 },
-    { id: 'planilha-status', t: 'Planilha de status e próxima semana', tipo: 'prática', min: 5 },
+  { n: 7, nome: 'Transmitir', meta: 'Vídeo publicado e projeto pronto para o próximo.', aulas: [
+    { id: 'publicar', t: 'Título, texto e horário por rede', tipo: 'leitura', min: 8 },
+    { id: 'economia-token', t: 'Economia de token: o projeto que fica mais barato', tipo: 'vídeo', min: 10 },
+    { id: 'proximo-video', t: 'Fechar o ciclo e começar o próximo', tipo: 'prática', min: 5 },
   ] },
 ]
 
 export const INVENTARIO: Arquivo[] = [
-  { nome: 'Método completo', ext: 'PDF', peso: '≈ 80 pág.', cor: 'text-sangue', caminho: null },
+  { nome: 'Guia de configuração', ext: 'PDF', peso: 'passo a passo', cor: 'text-sangue', caminho: null },
+  { nome: 'Projeto pronto', ext: 'ZIP', peso: 'pastas + regras', cor: 'text-chama', caminho: null },
+  { nome: 'Banco de fatos', ext: 'XLSX', peso: 'modelo', cor: 'text-vivo', caminho: null },
   { nome: 'Modelo de roteiro', ext: 'MD', peso: '1 arq.', cor: 'text-osso', caminho: null },
-  { nome: 'Tabela de fatos', ext: 'XLSX', peso: '1 arq.', cor: 'text-vivo', caminho: null },
+  { nome: 'Pacote de prompts', ext: 'MD', peso: 'pauta → post', cor: 'text-osso', caminho: null },
+  { nome: 'Config. ElevenLabs', ext: 'PDF', peso: 'voz e crédito', cor: 'text-alerta', caminho: null },
   { nome: 'Calendário de posts', ext: 'XLSX', peso: '1 arq.', cor: 'text-vivo', caminho: null },
-  { nome: 'Padrão de capa', ext: 'PSD/HTML', peso: '2 arq.', cor: 'text-alerta', caminho: null },
-  { nome: 'Pacote de prompts', ext: 'MD', peso: '12 prompts', cor: 'text-osso', caminho: null },
-  { nome: 'Projeto inicial', ext: 'ZIP', peso: 'pipeline', cor: 'text-chama', caminho: null },
   { nome: 'Checklist do vídeo', ext: 'PDF', peso: '1 pág.', cor: 'text-sangue', caminho: null },
 ]
 
