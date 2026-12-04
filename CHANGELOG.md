@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-04 · jose (Claude) · `ferramentas/revisao-0412.bat`: para com ERRO se o commit falhar. Por quê: sem identidade no git o .bat seguiu e mostrou PRONTO sem commit.
 - 2026-12-04 · jose (Claude) · `ferramentas/revisao-0412.bat`: se já está na `jose/revisao-0412` com candidatos extraídos, retoma sozinho no passo 4 (duplo clique basta). Por quê: o passo 0 parava no `.bat` alterado.
 - 2026-12-04 · jose (Claude) · `ferramentas/revisao-0412.bat`: candidatos (sprites e caixa de pesca) vão para `projeto/candidatos-0412/`, fora de `referencias/`; o passo 4 move o que já foi extraído. Por quê: o `validar` seguia barrando os nomes do jogo em `referencias/`.
 - 2026-12-04 · jose (Claude) · `ferramentas/revisao-0412.bat`: renomeia os sprites extraídos para o padrão do repo (minúsculas, hífen) antes do `validar`; `revisao-0412.bat commit` retoma só o passo 4. Por quê: 405 erros de nome no PC do Jose.
