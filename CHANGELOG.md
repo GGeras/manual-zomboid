@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-04 · jose (Claude) · EP35: prévia aprovada pelo Jose; roteiro com status `aprovado`. Próximo passo: `ferramentas/final.bat 35` (voz real e capa v5). Por quê: o `final.bat` só roda com o roteiro aprovado.
 - 2026-12-04 · jose (Claude) · EP35 v1.4: voz real do ElevenLabs (`projeto/audio/n35_elevenlabs.mp3`, 44,7 s, `check_vo.py` Narração OK) com T/END dela no cfg e `n35.tempos.txt`; `previa.bat` repõe a voz real e os tempos quando existe `nNN_elevenlabs.mp3`; luz: cozinha um pouco mais clara (#b0a594) e sala sem o abajur (poça laranja, brilho e PointLight tiravam o natural). Por quê: notas do Jose na prévia v1.3.
 - 2026-12-04 · jose (Claude) · `.bat` universais: `ferramentas/previa.bat NN` e `final.bat NN` (usam `atualizar.bat`: fetch, branch do episódio por `branches.txt` ou `*epNN*`, pull --ff-only, lfs pull; param se houver alteração local; o final exige roteiro aprovado e a voz real). Sai o `previa-ep35.bat`. Por quê: pedido do Jose, para não pedir um `.bat` novo a cada episódio.
 - 2026-12-04 · jose (Claude) · EP35 prévia v1.3: luz da casa corrigida de verdade (o `tileLuz` do episódio era sobrescrito por `luzInterior().set`; agora vem depois, #9a8f7f), modal escuro na régua de Culinária 8, pote fechado com `Item_JarBrown/JarGreen/JarWhite` e vazio/aberto com `Item_JarEmpty2` (sai o `Item_Pickles`, que é pepino). Por quê: 3ª rodada de notas do Jose.

@@ -2,7 +2,7 @@
 ep: 35
 tema: Conservas
 responsavel: jose
-status: validado
+status: aprovado
 build: B42.22
 fatos: [cons-vegetais, cons-receita, cons-aprender, cons-quantidade, cons-sem-fogo, cons-cozido, cons-fogo-tempo, cons-podre, cons-abrir]
 video: rascunho v1 (04/12): cenas em projeto/ep35.js, tempos e títulos em ep35.cfg.js; prévia por `ferramentas\previa.bat 35` (universal) (voz real do ElevenLabs já no projeto desde 04/12; sem capa e sem final)
