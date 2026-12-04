@@ -22,18 +22,18 @@ video: rascunho v1 (04/12): cenas em projeto/ep35.js, tempos e títulos em ep35.
 |---|---|---|---|
 | 0 | [tenso] Colheu o repolho? Em quatro dias ele apodrece. | Horta: colhe o repolho (canteiro vira terra arada); cartão REPOLHO | cons-vegetais |
 | 1 | [calmo] Cru, ele fica fresco só dois dias. | Horta, ele segura a colheita; cartão FRESCO; barra de frescor cai | cons-vegetais |
-| 2 | [calmo] A saída é a conserva: pote, tampa, vinagre, sal, água e o vegetal. E uma faca. | Cozinha: chega à mesa, onde estão os potes de vidro vazios; um cartão por item, no instante da palavra | cons-receita |
+| 2 | [calmo] A saída é a conserva: pote, tampa, vinagre, sal, água e o vegetal. E uma faca. | Cozinha: chega à bancada, onde estão os potes de vidro vazios; um cartão por item, no instante da palavra | cons-receita |
 | 3 | [curioso] A receita precisa ser aprendida: na revista American Homesteading, com profissão ou traço certo, ou com Culinária oito. | Lê a revista; cartões com ícone do jogo: Chef, Fazendeiro (profissão), Cozinheiro, Jardineiro (traço); régua de Culinária de 10 quadrados com 8 acesos | cons-aprender |
 | 4 | [confiante] Cada pote leva uma quantidade: quatro tomates ou dois repolhos. | Bancada; cartão 4 TOMATES, depois 2 REPOLHOS | cons-quantidade |
-| 5 | [sério] Fechou? Ainda falta o fogo. Sem cozinhar, o pote apodrece em sessenta dias. | Potes de vidro cheios e fechados na mesa; barra de frescor cai | cons-sem-fogo |
+| 5 | [sério] Fechou? Ainda falta o fogo. Sem cozinhar, o pote apodrece em sessenta dias. | Potes de vidro cheios e fechados na bancada; barra de frescor cai | cons-sem-fogo |
 | 6 | [empolgado] Cozido, ele fica fresco por setecentos e trinta dias. | Pote no fogão com vapor; contador sobe até 730 DIAS; barra enche | cons-cozido, cons-fogo-tempo |
 | 7 | [sério] E vegetal podre não entra na receita. | Parado diante dos potes prontos; cartão do repolho podre (✗ NÃO ENTRA) | cons-podre |
-| 8 | [sério] Só abra na hora de comer: aberto, dura dois dias fresco e apodrece em quatro. A tampa volta para você. | Um pote aberto na mesa com a tampa ao lado, os outros fechados; cartões FECHADO → ABERTO → TAMPA; chips ABERTO 2 DIAS → PODRE EM 4 | cons-abrir |
+| 8 | [sério] Só abra na hora de comer: aberto, dura dois dias fresco e apodrece em quatro. A tampa volta para você. | Um pote aberto (sem tampa) na bancada com a tampa ao lado, os outros fechados; cartões FECHADO → ABERTO → TAMPA; chips ABERTO 2 DIAS → PODRE EM 4 | cons-abrir |
 | 9 | [calmo] O que você guardaria primeiro: tomate ou repolho? | Horta; dois cartões TOMATE × REPOLHO; COMENTA AÍ | cons-quantidade |
 
 ## Itens novos ou ainda não aprovados (avisar o Jose)
 - Revista na mão: modelo `BookHand` do livro do jogo (o da revista não foi extraído).
-- Pote e tampa só como ícone original em sprite (vazio `Item_Jar_Empty`, cheio e fechado `Item_Pickles`, tampa `Item_JarLid`; `Item_JarBrown` no cartão de ingrediente): modelos 3D (`JarFood*_Ground`, `LidJar`) não estão em `assets/pz/models.js`; confirmar os ícones na foto.
+- Pote e tampa só como ícone original em sprite (vazio `Item_Jar_Empty`, cheio e fechado `Item_Pickles`, aberto `Item_Jar_Empty` (não há ícone de pote aberto com comida no repo), tampa `Item_JarLid`; `Item_JarBrown` no cartão de ingrediente): modelos 3D (`JarFood*_Ground`, `LidJar`) não estão em `assets/pz/models.js`; confirmar os ícones na foto.
 - Abrir o pote: sem animação nem som do jogo extraídos (o `PZ_OpenBag` saiu); a cena fica parada e o cartão troca FECHADO → ABERTO.
 - Ícones de profissão e traço (`profession_chef2`, `profession_farmer2`, `trait_cook`, `trait_gardener`) e régua de Culinária como a interface do jogo.
 - Preparo (colher, tigela, `Bob_IdleMixingBowl`) fora: animação não extraída; o som de preparo também.

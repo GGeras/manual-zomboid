@@ -92,7 +92,7 @@ window.EP = {
     seq(7, [["✗ NÃO ENTRA NA RECEITA", RD, W(7, 'não entra'), null]], 1420, 40);
     // 8 — abrir: aberto dura pouco, a tampa volta (sem animação de abrir do jogo extraída: ícones)
     item(8, 'Item_Pickles', 'FECHADO', W(8, 'Só abra'), W(8, 'aberto'));
-    item(8, 'Item_Pickles', 'ABERTO', W(8, 'aberto'), W(8, 'A tampa'));
+    item(8, 'Item_Jar_Empty', 'ABERTO', W(8, 'aberto'), W(8, 'A tampa'));
     item(8, 'Item_JarLid', 'TAMPA', W(8, 'A tampa'), null);
     seq(8, [["ABERTO: FRESCO 2 DIAS", Y, W(8, 'aberto'), W(8, 'e apodrece')], ["PODRE EM 4 DIAS", RD, W(8, 'e apodrece'), W(8, 'A tampa')], ["A TAMPA VOLTA", G, W(8, 'A tampa'), null]], 1420, 40);
     // 9 — CTA
