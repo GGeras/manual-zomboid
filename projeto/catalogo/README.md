@@ -14,9 +14,20 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 - Rodar `ferramentas\catalogo.bat`. Ele regenera o catálogo e renderiza o que falta ou mudou, ajustando placa de vídeo e jobs ao PC.
   - `catalogo.bat animacao.s_pills animacao.z_walk` faz só esses itens.
   - `catalogo.bat --refazer` refaz todos.
-- Saída: `projeto/out/catalogo/<id>.mp4` (432×768, um ciclo em loop, de 1 a 6 s), fora do git. `previas.json` guarda o hash de cada prévia.
-- A página é `projeto/catalogo.html?id=<id>` (motor atual, `pz: true`). Animações `s_*` aparecem no `SOBREVIVENTE`, e as `z_*`, no zumbi 0.
-- Por enquanto só há prévia das 100 animações humanas e de zumbi. As 18 animações de animais e as outras categorias vêm depois.
+- Saída: `projeto/out/catalogo/<id>.<ext>`, fora do git. `previas.json` guarda o hash de cada prévia.
+- Tipos com prévia (página `projeto/catalogo.html?id=<id>`, motor atual, `pz: true`):
+  - animações `s_*` e `z_*`: `.mp4` em loop (432×768, de 1 a 6 s), no `SOBREVIVENTE` ou no zumbi 0;
+  - animações de animais (`cow_*`, `sheep_*`, `hen_*`, `rooster_*`): `.mp4` em loop, na escala do EP16;
+  - personagem e zumbis: `.jpg` do modelo parado (zumbi NN = `PZ.ZUMBIS[NN]`);
+  - objetos, veículos e modelos (malhas de `models.js`): `.mp4` girando 360° em 4 s, com a textura do jogo usada nos episódios. Cabelos aparecem num personagem girando, porque no jogo só existem tingidos e presos na cabeça;
+  - sons: `.mp3` feito do arquivo do jogo, sem render;
+  - prints de `referencias/telas-do-jogo`: `.jpg`, sem render.
+- A prévia só é refeita sozinha quando o código do item muda. Se mudar só a página de prévia (`catalogo.js`), rode `catalogo.bat --refazer <ids>`.
+- Ainda sem prévia: cenários, clima, ações v3, efeitos e as telas feitas no código.
+
+## Correções de animação
+- Ficam em `pz.js` → `AJUSTE_CLIP` (uma linha por clipe; campos explicados lá). Valem nos episódios e na prévia.
+- A linha do clipe entra no hash do item: corrigir = versão nova, e as anotações vão para "sem render" / "para conferir".
 
 ## Central, aba Catálogo (fase 3)
 - Endereço: https://central.manualzomboid.site/catalogo (só membro logado).

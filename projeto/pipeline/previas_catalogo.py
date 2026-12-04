@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
-"""Prévias do catálogo (fase 2): um vídeo curto em loop por item, renderizado com o motor atual.
+"""Prévias do catálogo: um arquivo por item, feito com o motor atual ou copiado do jogo.
 
 Rodar SEMPRE pelo ferramentas/catalogo.bat (ajusta placa de vídeo, Chrome e jobs ao PC).
 
 Uso (o .bat repassa os argumentos):
-  catalogo.bat                        # todas as animações do jogo que ainda não têm prévia (ou mudaram)
+  catalogo.bat                        # tudo o que ainda não tem prévia (ou mudou)
   catalogo.bat animacao.s_pills ...   # só esses ids
   catalogo.bat --refazer              # refaz todas, mesmo sem mudança
 
-Saída: projeto/out/catalogo/<id>.mp4 (fora do git) + previas.json (hash de cada prévia).
-Suportado por enquanto: animacao.s_* e animacao.z_* (próximas categorias nas próximas etapas).
+Saída: projeto/out/catalogo/<id>.<ext> (fora do git) + previas.json (hash de cada prévia).
+Tipos suportados:
+  animacao.s_* / z_* / animais -> .mp4 em loop (render.mjs + catalogo.html)
+  personagem.* / zumbi.*       -> .jpg do modelo parado (shot.mjs + catalogo.html)
+  objeto/veiculo/modelo (malhas de models.js) -> .mp4 girando 360°
+  som.*                        -> .mp3 do som do jogo (ffmpeg, sem render)
+  tela.<print>                 -> .jpg do print de referencias/telas-do-jogo (sem render)
+O resto (objetos, cenários, ações v3, telas do código...) vem nas próximas etapas.
 """
 import os, re, sys, json, subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -19,7 +25,24 @@ PROJ = Path(__file__).resolve().parents[1]
 RAIZ = PROJ.parent
 OUT = PROJ / 'out' / 'catalogo'
 SKILL = Path(os.environ.get('SKILL') or RAIZ / 'ferramentas' / 'motionmaxxing')
-SUPORTA = re.compile(r'^animacao\.[sz]_')
+
+
+def modo(i):
+    """Como fazer a prévia do item (None = ainda não suportado)."""
+    if re.match(r'^animacao\.([sz]|cow|sheep|hen|rooster)_', i['id']):
+        return 'video'
+    if i['categoria'] in ('objeto', 'veiculo', 'modelo') and 'models.js#' in i['arquivo']:
+        return 'video'
+    if i['categoria'] in ('personagem', 'zumbi'):
+        return 'foto'
+    if i['categoria'] == 'som':
+        return 'som'
+    if i['categoria'] == 'tela' and i['arquivo'].startswith('referencias/'):
+        return 'print'
+    return None
+
+
+EXT = {'video': '.mp4', 'foto': '.jpg', 'som': '.mp3', 'print': '.jpg'}
 
 
 def main():
@@ -28,22 +51,36 @@ def main():
     itens = json.loads((PROJ / 'catalogo' / 'catalogo.json').read_text(encoding='utf-8'))['itens']
     if args:
         itens = [i for i in itens if i['id'] in args]
-    alvo = [i for i in itens if SUPORTA.match(i['id'])]
-    pulados = [i['id'] for i in itens if not SUPORTA.match(i['id'])]
+    alvo = [i for i in itens if modo(i)]
+    pulados = [i['id'] for i in itens if not modo(i)]
     if pulados:
         print('%d itens sem prévia por enquanto (categoria ainda não suportada)' % len(pulados))
     OUT.mkdir(parents=True, exist_ok=True)
     man_p = OUT / 'previas.json'
     man = json.loads(man_p.read_text(encoding='utf-8')) if man_p.exists() else {}
-    fila = [i for i in alvo if refazer or man.get(i['id']) != i['hash'] or not (OUT / (i['id'] + '.mp4')).exists()]
+    fila = [i for i in alvo if refazer or man.get(i['id']) != i['hash'] or not (OUT / (i['id'] + EXT[modo(i)])).exists()]
     print('%d prévias a renderizar (%d já em dia)' % (len(fila), len(alvo) - len(fila)))
     page = (PROJ / 'catalogo.html').as_uri()
 
+    def roda(cmd):
+        return subprocess.run(cmd, cwd=PROJ, capture_output=True, text=True, encoding='utf-8', errors='replace')
+
     def um(i):
-        dst = OUT / (i['id'] + '.mp4')
-        cmd = ['node', str(SKILL / 'scripts' / 'render.mjs'), page + '?id=' + i['id'], str(dst),
-               '--scale', '0.4', '--fps', '30', '--preset', 'veryfast', '--crf', '26']
-        r = subprocess.run(cmd, cwd=PROJ, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        m = modo(i)
+        dst = OUT / (i['id'] + EXT[m])
+        if m == 'video':
+            r = roda(['node', str(SKILL / 'scripts' / 'render.mjs'), page + '?id=' + i['id'], str(dst),
+                      '--scale', '0.4', '--fps', '30', '--preset', 'veryfast', '--crf', '26'])
+        elif m == 'foto':   # foto do canvas (1080x1920) -> jpg 540x960
+            png = OUT / (i['id'] + '.tmp.png')
+            r = roda(['node', str(PROJ / 'pipeline' / 'shot.mjs'), 'catalogo.html?id=' + i['id'], str(png), '540', '960'])
+            if png.exists():
+                r = roda(['ffmpeg', '-v', 'error', '-y', '-i', str(png), '-vf', 'scale=540:-2', '-q:v', '3', str(dst)])
+                png.unlink()
+        elif m == 'som':    # wav/ogg do jogo -> mp3 (o bucket aceita mp3/ogg; mp3 toca em qualquer navegador)
+            r = roda(['ffmpeg', '-v', 'error', '-y', '-i', str(PROJ / i['arquivo']), '-codec:a', 'libmp3lame', '-q:a', '4', str(dst)])
+        else:               # print de referência -> jpg (largura máx. 1080)
+            r = roda(['ffmpeg', '-v', 'error', '-y', '-i', str(RAIZ / i['arquivo']), '-vf', "scale='min(1080,iw)':-2", '-q:v', '3', str(dst)])
         ok = r.returncode == 0 and dst.exists()
         print(('ok    ' if ok else 'ERRO  ') + i['id'] + ('' if ok else '\n' + (r.stderr or '')[-600:]), flush=True)
         return i, ok
