@@ -56,7 +56,7 @@ rem candidatos ficam fora de referencias\ (la o validar exige nomes minusculos c
 if exist referencias\sprites-candidatos (robocopy referencias\sprites-candidatos %CAND% /e /move /njh /njs /ndl /nfl >nul & if exist referencias\sprites-candidatos rmdir /s /q referencias\sprites-candidatos)
 %PY% ferramentas\validar.py || goto :erro
 git add projeto\assets\pz\models.js projeto\assets\animais.js projeto\catalogo\catalogo.json %CAND%
-git commit -m "fix(catalogo): clipes reextraidos com o tempo certo + candidatos da revisao 04/12" -m "Por que: revisao do catalogo 04/12 (pes deslizando, mao longe da perna, perna da vaca; armarios, tapete maior e caixa de pesca)"
+git commit -m "fix(catalogo): clipes reextraidos com o tempo certo + candidatos da revisao 04/12" -m "Por que: revisao do catalogo 04/12 (pes deslizando, mao longe da perna, perna da vaca; armarios, tapete maior e caixa de pesca)" || goto :erro
 git push -u origin %BRANCH% || goto :erro
 echo.
 echo PRONTO - avise o Claude.
