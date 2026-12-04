@@ -12,6 +12,7 @@ Saída: projeto/out/catalogo/<id>.<ext> (fora do git) + previas.json (hash de ca
 Tipos suportados:
   animacao.s_* / animacao.z_*  -> .mp4 em loop (render.mjs + catalogo.html)
   personagem.* / zumbi.*       -> .jpg do modelo parado (shot.mjs + catalogo.html)
+  objeto/veiculo/modelo (malhas de models.js) -> .mp4 girando 360°
   som.*                        -> .mp3 do som do jogo (ffmpeg, sem render)
   tela.<print>                 -> .jpg do print de referencias/telas-do-jogo (sem render)
 O resto (objetos, cenários, ações v3, telas do código...) vem nas próximas etapas.
@@ -29,6 +30,8 @@ SKILL = Path(os.environ.get('SKILL') or RAIZ / 'ferramentas' / 'motionmaxxing')
 def modo(i):
     """Como fazer a prévia do item (None = ainda não suportado)."""
     if re.match(r'^animacao\.[sz]_', i['id']):
+        return 'video'
+    if i['categoria'] in ('objeto', 'veiculo', 'modelo') and 'models.js#' in i['arquivo']:
         return 'video'
     if i['categoria'] in ('personagem', 'zumbi'):
         return 'foto'

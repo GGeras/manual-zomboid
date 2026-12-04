@@ -18,9 +18,11 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 - Tipos com prévia (página `projeto/catalogo.html?id=<id>`, motor atual, `pz: true`):
   - animações `s_*` e `z_*`: `.mp4` em loop (432×768, de 1 a 6 s), no `SOBREVIVENTE` ou no zumbi 0;
   - personagem e zumbis: `.jpg` do modelo parado (zumbi NN = `PZ.ZUMBIS[NN]`);
+  - objetos, veículos e modelos (malhas de `models.js`): `.mp4` girando 360° em 4 s, com a textura do jogo usada nos episódios. Cabelos aparecem num personagem girando, porque no jogo só existem tingidos e presos na cabeça;
   - sons: `.mp3` feito do arquivo do jogo, sem render;
   - prints de `referencias/telas-do-jogo`: `.jpg`, sem render.
-- Ainda sem prévia: animações de animais, objetos, veículos, modelos, cenários, clima, ações v3, efeitos e as telas feitas no código.
+- A prévia só é refeita sozinha quando o código do item muda. Se mudar só a página de prévia (`catalogo.js`), rode `catalogo.bat --refazer <ids>`.
+- Ainda sem prévia: animações de animais, cenários, clima, ações v3, efeitos e as telas feitas no código.
 
 ## Central, aba Catálogo (fase 3)
 - Endereço: https://central.manualzomboid.site/catalogo (só membro logado).
