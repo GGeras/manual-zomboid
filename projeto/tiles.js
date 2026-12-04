@@ -99,7 +99,7 @@ export function cena(x0, z0) {
     // sprite em pé, de frente para a câmera (árvores, postes, plantas finas), com a âncora no ponto (i, j) do chão
     placa(name, i, j, o = {}) { const [, , , , w, h] = META[name]; const g = new THREE.PlaneGeometry(w * K, h * K);
       const m = new THREE.Mesh(g, mat(name, o)); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(RT, UP, D));
-      const c = new THREE.Vector3(i, 0, j).addScaledVector(UP, (h / 2 - 32) * K).addScaledVector(D, o.fz ?? .5);   // fz: puxa para a frente (não afundar no chão)
+      const c = new THREE.Vector3(i, 0, j).addScaledVector(UP, (h / 2 - 32 + (o.px || 0)) * K).addScaledVector(D, o.fz ?? .5);   // o.px: sobe o desenho n px (TV sobre o rack)   // fz: puxa para a frente (não afundar no chão)
       m.position.copy(c); G.add(m); return m; },
   };
   CENAS.push(C); return C;

@@ -1,6 +1,6 @@
 // sets.js — cenários e objetos reutilizáveis (casa em corte, banheiro, rio, fogueira, chuva, coletor, gerador)
 // Tudo é prop(): fica escondido a cada frame e só aparece quando a cena chama a função.
-import { THREE, prop, box, mat, puff, flashAt, U } from './engine.js';
+import { THREE, prop, box, mat, puff, flashAt, U, PZ } from './engine.js';
 const { R, clamp, lerp, T } = U;
 const sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const shadowy = o => { o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; };
@@ -68,20 +68,43 @@ export const FIRE = prop(new THREE.Group());
 { for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, s = new THREE.Mesh(new THREE.IcosahedronGeometry(.12, 0), mat('#8a857a', { flatShading: true })); s.position.set(Math.cos(a) * .42, .07, Math.sin(a) * .42); FIRE.add(shadowy(s)); }
   [0, 1.1, 2.2].forEach(a => { const l = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .6, 6), mat('#5a3a22')); l.rotation.set(Math.PI / 2, 0, a); l.position.y = .08; FIRE.add(shadowy(l)); });
   [0, 2.1, 4.2].forEach(a => { const st = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, 1.1, 5), mat('#4a3020')); st.position.set(Math.cos(a) * .32, .5, Math.sin(a) * .32); st.rotation.set(Math.sin(a) * .32, 0, -Math.cos(a) * .32); FIRE.add(st); }); }
-const flames = Array.from({ length: 7 }, (_, i) => { const m = new THREE.Mesh(new THREE.ConeGeometry(.09, .4, 6), new THREE.MeshBasicMaterial({ color: i % 2 ? '#ffb020' : '#ff5a1a', transparent: true, opacity: .92 })); m.position.set(Math.cos(i) * .12, .25, Math.sin(i) * .12); FIRE.add(m); return m; });
+// revisão 04/12 (Jose: "não fiel / muito simples"): fogo como o do jogo — línguas de chama macias (sprite aditivo, miolo amarelo, borda
+// laranja-avermelhada) que nascem na lenha, sobem afinando e se soltam, tremendo cada uma no seu ritmo; brasas subindo; brilho no chão; fumaça
+const flameTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 92, 2, 32, 80, 60); gr.addColorStop(0, 'rgba(255,250,210,1)'); gr.addColorStop(.25, 'rgba(255,214,90,.95)'); gr.addColorStop(.55, 'rgba(255,120,30,.6)'); gr.addColorStop(1, 'rgba(200,40,10,0)');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(32, 2); g.bezierCurveTo(52, 50, 62, 80, 50, 110); g.quadraticCurveTo(32, 128, 14, 110); g.bezierCurveTo(2, 80, 12, 50, 32, 2); g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const flames = Array.from({ length: 11 }, (_, i) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, color: i % 3 === 0 ? '#ffd070' : '#ffffff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); m.center.set(.5, .08); FIRE.add(m); return m; });
+const EMB = 18, embPos = new Float32Array(EMB * 3), embers = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(embPos, 3)), new THREE.PointsMaterial({ color: '#ffb050', size: 3, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+embers.frustumCulled = false; FIRE.add(embers);
+const brilhoChao = new THREE.Mesh(new THREE.CircleGeometry(1.3, 24), new THREE.MeshBasicMaterial({ color: '#ff9a40', transparent: true, opacity: .25, depthWrite: false, blending: THREE.AdditiveBlending })); brilhoChao.rotation.x = -Math.PI / 2; brilhoChao.position.y = .03; FIRE.add(brilhoChao);
 export function fire(x, z, f, o = {}) { FIRE.visible = true; FIRE.position.set(x, 0, z); const k = o.k ?? 1;
-  flames.forEach((m, i) => { m.visible = k > .02; m.scale.set(k, k * (1 + Math.sin(f * .7 + i * 1.7) * .3), k); });
-  if (k > .02) { flashAt(x, .6, z, '#ff9a40', 1.6 * k + Math.sin(f * .9) * .2, 5); puff(x, .7, z, f % 30, { n: 2, seed: 9, life: 30, size: .14, rise: 1.2, color: '#6d665d', op: .35 }); } }
+  flames.forEach((m, i) => { m.visible = k > .02; const per = 16 + R(i + 3) * 10, a = ((f + R(i) * per) % per) / per, solta = i > 6;   // ciclo de cada língua
+    const r = solta ? .05 : .08 + R(i + 5) * .12, ang = i * 2.4 + Math.sin(f * .05 + i) * .3, tr = Math.sin(f * (.6 + R(i + 9) * .5) + i * 1.7);
+    m.position.set(Math.cos(ang) * r + tr * .02, .1 + (solta ? .25 + a * .55 : a * .05), Math.sin(ang) * r);
+    const h = (solta ? .22 * (1 - a) : (.42 + .2 * R(i + 1)) * (1 + .22 * tr) * (1 - a * .35)) * k; m.scale.set(h * .5, h, 1); m.material.opacity = solta ? (1 - a) * .8 : .95 - a * .3; });
+  embers.visible = k > .02; for (let i = 0; i < EMB; i++) { const a = ((f * (.012 + R(i + 40) * .012) + R(i + 41)) % 1); embPos.set([(R(i + 42) - .5) * .3 + Math.sin(f * .07 + i) * .12 * a, .2 + a * 1.6, (R(i + 43) - .5) * .3], i * 3); }
+  embers.geometry.attributes.position.needsUpdate = true; embers.material.opacity = .9 * k;
+  brilhoChao.visible = k > .02; brilhoChao.material.opacity = (.22 + .05 * Math.sin(f * .9)) * k;
+  if (k > .02) { flashAt(x, .6, z, '#ff9a40', 1.6 * k + Math.sin(f * .9) * .2 + Math.sin(f * 2.3) * .1, 5); puff(x, .8, z, f % 40, { n: 3, seed: 9, life: 40, size: .16, rise: 1.6, color: '#5d574f', op: .3 }); } }
 
 // ---------- chuva ----------
-const DROPS = 260;
-const rainGeo = new THREE.BufferGeometry(); const rainPos = new Float32Array(DROPS * 6); rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-export const RAIN = prop(new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: '#dceaf5', transparent: true, opacity: .8 })));
+// revisão 04/12 (Jose: "muito simples"): chuva do jogo — muitos riscos finos e transparentes, inclinados pelo vento (que oscila devagar),
+// de comprimentos e velocidades diferentes (perto: longos e claros; longe: curtos e apagados), e respingos no chão onde cada gota cai
+const DROPS = 520;
+const rainGeo = new THREE.BufferGeometry(); const rainPos = new Float32Array(DROPS * 6), rainCol = new Float32Array(DROPS * 6); rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3)); rainGeo.setAttribute('color', new THREE.BufferAttribute(rainCol, 3));
+export const RAIN = prop(new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .8, depthWrite: false })));
 RAIN.frustumCulled = false;
-export function rain(cx, cz, f, k = 1) { RAIN.visible = k > .02; RAIN.material.opacity = .8 * k;
-  for (let i = 0; i < DROPS; i++) { const x = cx + (R(i) - .5) * 14, z = cz + (R(i + 900) - .5) * 14, y = 7 - ((f * .55 + R(i + 400) * 7) % 7), l = .45;
-    rainPos.set([x, y, z, x - .05, y - l, z - .05], i * 6); }
-  rainGeo.attributes.position.needsUpdate = true; }
+const SPL = 90, splPos = new Float32Array(SPL * 3), SPLASH = prop(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(splPos, 3)), new THREE.PointsMaterial({ color: '#e4eef6', size: 2.5, sizeAttenuation: false, transparent: true, opacity: .7, depthWrite: false })));
+SPLASH.frustumCulled = false;
+export function rain(cx, cz, f, k = 1) { RAIN.visible = SPLASH.visible = k > .02; RAIN.material.opacity = .8 * k; SPLASH.material.opacity = .7 * k;
+  const vento = .1 + .06 * Math.sin(f * .013);
+  for (let i = 0; i < DROPS; i++) { const perto = R(i + 33), x = cx + (R(i) - .5) * 14, z = cz + (R(i + 900) - .5) * 14, y = 7 - ((f * (.45 + perto * .3) + R(i + 400) * 7) % 7), l = .25 + perto * .4;
+    rainPos.set([x + vento * y, y, z + vento * y * .4, x + vento * (y - l) - .02, y - l, z + vento * (y - l) * .4], i * 6);
+    const c = .55 + perto * .4; rainCol.set([c * .9, c * .95, c, c * .75, c * .8, c * .85], i * 6); }
+  for (let i = 0; i < SPL; i++) { const per = 6 + R(i + 70) * 6, ciclo = Math.floor((f + R(i + 71) * per) / per), a = ((f + R(i + 71) * per) % per) / per, sd = i * 7 + ciclo * 13;
+    splPos.set([cx + (R(sd) - .5) * 12, .03 + a * .08, cz + (R(sd + 1) - .5) * 12], i * 3); }
+  rainGeo.attributes.position.needsUpdate = true; rainGeo.attributes.color.needsUpdate = true; SPLASH.geometry.attributes.position.needsUpdate = true; }
 
 // ---------- coletor de chuva (Build 42: barril de madeira + saco de lixo/lona esticado por cima como funil) ----------
 export const COL = prop(new THREE.Group());
@@ -116,6 +139,13 @@ export const itScrap = prop(new THREE.Group()); { const b = box(.18, .04, .12, '
 export function item(o, x, y, z, ry = 0, s = 1) { o.visible = true; o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.setScalar(s); }
 // coloca um item na mão direita do humano (segue o braço)
 // rx: inclinação no sentido de quem segura (positivo = topo vai pra frente/derrama; negativo = topo vem pra boca)
-export function inHand(h, o, s = 1, rx = 0) { o.visible = true; h.g.updateMatrixWorld(true); const v = new THREE.Vector3(0, h.pz ? -h.pz.hand : -.36, .05).applyMatrix4(h.aR.el.matrixWorld);
-  o.position.copy(v); o.rotation.order = 'YXZ'; o.rotation.set(rx, h.g.rotation.y, 0); o.scale.setScalar(s); }
-export function inHandL(h, o, s = 1, rx = 0) { h.g.updateMatrixWorld(true); const v = new THREE.Vector3(0, h.pz ? -h.pz.hand : -.36, .05).applyMatrix4(h.aL.el.matrixWorld); o.visible = true; o.position.copy(v); o.rotation.order = 'YXZ'; o.rotation.set(rx, h.g.rotation.y, 0); o.scale.setScalar(s); }
+// Revisão 04/12: com animação do jogo (h.clip) o item vai na mão do ESQUELETO DO JOGO (osso Bip01_R_Hand / L_Hand), não no boneco guia
+const _mao = new THREE.Vector3(), _off = new THREE.Vector3();
+function naMao(h, o, lado, s, rx) { o.visible = true; h.g.updateMatrixWorld(true);
+  if (h.pz && h.clip) { PZ.sync(h); const b = h.pz.bones['Bip01_' + lado + '_Hand'];
+    _mao.setFromMatrixPosition(b.matrixWorld); if (o.userData.alto == null) { o.scale.setScalar(1); o.updateMatrixWorld(true); o.userData.alto = new THREE.Box3().setFromObject(o).getSize(_off).y; }
+    _off.set(0, -.04 - o.userData.alto * s * .55, .03).applyEuler(h.g.rotation); o.position.copy(_mao).add(_off); }   // alça/gargalo na palma, corpo do item pendurado
+  else o.position.copy(new THREE.Vector3(0, h.pz ? -h.pz.hand : -.36, .05).applyMatrix4((lado === 'R' ? h.aR : h.aL).el.matrixWorld));
+  o.rotation.order = 'YXZ'; o.rotation.set(rx, h.g.rotation.y, 0); o.scale.setScalar(s); }
+export function inHand(h, o, s = 1, rx = 0) { naMao(h, o, 'R', s, rx); }
+export function inHandL(h, o, s = 1, rx = 0) { naMao(h, o, 'L', s, rx); }

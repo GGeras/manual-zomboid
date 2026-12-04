@@ -143,24 +143,31 @@ def inventario():
         add('animacao.' + c, 'Animação do jogo (%s): %s' % (quem, c), 'animacao', 'assets/pz/models.js',
             clip_json(models, c) + ajuste(c), usos(citado(c)), 'video', "pose(h, { clip: ['%s', quadro, loop] })" % c)
 
-    # ações v3 (engine.js)
+    # ações v3 (engine.js); jogo() = o clipe do jogo de cada ação (modelos pz), entra no hash de cada uma
+    jg = bloco(eng, 'jogo') or ''
     for k, nome, p in (('swing', 'Golpe a duas mãos', 'swing: strike(lf, hit)'),
                        ('shove', 'Empurrão', 'shove: shoveAt(lf, hit)'),
                        ('stomp', 'Pisão', 'stomp: stompAt(lf, hit)')):
         add('acao.' + k, 'Ação v3: ' + nome, 'acao', 'engine.js#ACT.' + k,
-            (chave_obj(eng, 'ACT', k) or '') + (bloco(eng, 'ACTD') or ''), usos(palavra(p.split('(')[0].split(': ')[1])), 'video', p)
-    pose = bloco(eng, 'pose') or ''
+            (chave_obj(eng, 'ACT', k) or '') + (bloco(eng, 'ACTD') or '') + '\n'.join(l for l in jg.splitlines() if re.search(palavra(k), l)),
+            usos(palavra(p.split('(')[0].split(': ')[1])), 'video', p)
+    pose = (bloco(eng, 'pose') or '') + '\n' + jg
     for k, nome in (('guard', 'Guarda'), ('sit', 'Sentar'), ('slump', 'Ofegante'), ('crouch', 'Agachar'),
                     ('lean', 'Inclinar'), ('hold', 'Segurar'), ('flinch', 'Zumbi recua'), ('jolt', 'Zumbi caído leva pisão'),
                     ('attack', 'Zumbi agarra'), ('bite', 'Zumbi morde')):
         linhas = '\n'.join(l for l in pose.splitlines() if re.search(palavra(k), l))
         add('acao.' + k, 'Ação v3: ' + nome, 'acao', 'engine.js#pose', linhas, usos(r'\b' + k + r'\s*:'), 'video', k + ': ...')
-    zd = bloco(eng, 'zDead')
-    for s, nome in ((0, 'de costas'), (1, 'girando'), (2, 'de bruços')):
+    zd = (bloco(eng, 'zDead') or '') + jg
+    # revisão 04/12: zdead0 e zwalk saem (repetiam animacao.z_shovefall / animacao.z_walk); o código continua igual
+    for s, nome in ((1, 'girando'), (2, 'de bruços')):
         add('acao.zdead%d' % s, 'Ação v3: morte do zumbi ' + nome, 'acao', 'engine.js#zDead', zd,
             usos(r'deadStyle\s*:\s*%d' % s) if s else usos(r'\bdead\s*:'), 'video', 'dead: frames, deadStyle: %d' % s)
-    add('acao.zwalk', 'Andar do zumbi (zWalk)', 'acao', 'engine.js#zWalk', bloco(eng, 'zWalk'), usos(r'\bzWalk\b'), 'video')
-    for f, ids in (('empunhar.js', ('machadoNaMao', 'empunhadura', 'ik', 'tronco', 'gira')), ('tomar.js', ('tomarRemedio', 'quadroPills'))):
+    # ações com objeto: empunhadura, ik, tronco, gira (peças do machadoNaMao/tomar remédio) e tomarRemedio/quadroPills (= animacao.s_pills)
+    # saíram na revisão 04/12 (vídeo repetido); machadoNaMao fica e junta o código das peças no hash
+    emp = ler('empunhar.js')
+    add('acao.machadoNaMao', 'Ação com objeto: machadoNaMao', 'acao', 'empunhar.js#machadoNaMao',
+        ''.join(bloco(emp, n) or '' for n in ('machadoNaMao', 'empunhadura', 'ik', 'tronco', 'gira')), usos(palavra('machadoNaMao')), 'video')
+    for f, ids in ():
         src = ler(f)
         for n in ids:
             add('acao.' + n, 'Ação com objeto: ' + n, 'acao', f + '#' + n, bloco(src, n), usos(palavra(n)), 'video')
@@ -189,7 +196,7 @@ def inventario():
             'itNails': 'objeto', 'itBags': 'objeto', 'itGas': 'objeto', 'itMag': 'objeto', 'itScrap': 'objeto',
             'inHand': 'acao', 'inHandL': 'acao'}
     for n, cat in SETS.items():
-        add('%s.%s' % (cat, n), n, cat, 'sets.js#' + n, bloco(sets, n), usos(palavra(n)),
+        add('%s.%s' % (cat, n), n, cat, 'sets.js#' + n, bloco(sets, n) + (bloco(sets, 'naMao') or '' if n in ('inHand', 'inHandL') else ''), usos(palavra(n)),
             'video' if cat in ('efeito', 'clima', 'acao') else 'imagem')
     add('cenario.tiles', 'Cena de tiles do jogo (tiles.js)', 'cenario', 'tiles.js#cena', bloco(ler('tiles.js'), 'cena'),
         usos(r'\bcena\s*\('), 'imagem')

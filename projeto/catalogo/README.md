@@ -26,11 +26,11 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - cenários (lugares de `cenarios.js` com origem `(x0, z0)`): **mapa grande** `.jpg` (até 6000 px) + `.json` com a conversão pixel → ladrilho. `pipeline/mapa_catalogo.mjs` tira pedaços 1080×1920 com a câmera dos vídeos e emenda. `casaFora` e `cercado` são peças, sem mapa próprio.
   - clima (`clima.*`): `.mp4` de 4 s do efeito na `rua(500, 500)` (inverno, chuva ou calor conforme o item), com o personagem parado e a câmera dos vídeos (`camOn`). `luzInterior` usa um quarto. `clima.clima` passa pelas 5 camadas (sol, chuva, neblina, neve, gelo). `pocas` e `chuvaChao` aparecem juntas, porque as poças só ficam visíveis com os pingos;
   - ações v3 (`acao.*`): `.mp4` em loop no `SOBREVIVENTE` ou no zumbi 0, mesma câmera das animações:
+    - desde 04/12 tocam os **clipes originais do jogo** (`jogo()` no `engine.js`): golpes `s_attackbat`, `s_stomp`, `s_shove` (precisa extrair: `ferramentas\reextrair-clips.bat s_shove`; sem ele o empurrão segue procedural); poses sobre `s_idle`/`s_idlebat` com `s_sneakidle`, `s_breath`, `s_read`, `s_sitground`; zumbi `z_hit`, `z_lunge`, `z_bite`, `z_death*`, `z_headreact_back`. Taco do jogo (`w_bat`) na mão;
     - golpes (`swing`, `shove`, `stomp`) com o impacto no quadro certo;
     - poses (`guard`, `sit`, `slump`, `crouch`, `lean`, `hold`) entram, seguram e saem;
-    - zumbi: `flinch`, `jolt`, `attack`, `bite`, `zdead0/1/2`, `zwalk`;
-    - `machadoNaMao` e `empunhadura`: machado na guarda do EP22;
-    - `tomarRemedio` e `quadroPills`: o comprimido do EP22. `ik`, `tronco` e `gira` mostram o mesmo vídeo, porque são as peças que movem o braço ali;
+    - zumbi: `flinch`, `jolt`, `attack`, `bite`, `zdead1/2` (`zdead0` e `zwalk` saíram: repetiam `zdead1` e a animação `z_walk`);
+    - `machadoNaMao`: machado na guarda e golpe `s_attack2h` do EP22 (`empunhadura`, `ik`, `tronco`, `gira`, `tomarRemedio` e `quadroPills` saíram: eram o mesmo vídeo; o hash de `machadoNaMao` cobre essas peças);
     - `inHand` (garrafa) e `inHandL` (galão), como no EP09 e no EP10;
   - efeitos (`efeito.*`): `.mp4` curto do efeito no personagem ou no zumbi 0 (`fire` à noite);
   - telas do código (`tela.criacao`, `tela.saude`, `tela.busca`): `.jpg` da própria página do episódio (EP13, EP15, EP21) no momento em que a tela está inteira, com o texto por cima do 3D. O momento fica em `TELAS`, no `previas_catalogo.py`.

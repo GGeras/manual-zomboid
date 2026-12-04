@@ -53,8 +53,8 @@ window.EP = {
       .gm{position:absolute;left:0;top:0;width:1650px;height:865px;background:#0a0a0a;transform-origin:0 0;font-family:'Noto Sans','DejaVu Sans',Arial,sans-serif;color:#fff}
       .gm .gt{position:absolute;font-weight:700;font-size:15px;color:#fff}
       .gm .bx{position:absolute;border:1px solid #3c3c3c;background:rgba(18,18,18,.92);overflow:hidden}
-      .gm .oc{position:absolute;left:0;right:0;height:30px;display:flex;align-items:center;gap:10px;padding-left:8px;font-size:14px;color:#e8e8e8;border-bottom:1px solid #202020}
-      .gm .oc img{width:26px;height:26px;image-rendering:pixelated}
+      .gm .oc{position:absolute;left:0;right:10px;height:45px;display:flex;align-items:center;gap:8px;padding-left:6px;font-size:13px;color:#e8e8e8;border-bottom:1px solid #2a2a2a}
+      .gm .oc img{width:40px;height:40px;image-rendering:pixelated}
       .gm .tr{position:absolute;left:0;right:0;height:22px;display:flex;align-items:center;gap:8px;padding:0 10px 0 8px;font-size:13.5px;border-bottom:1px solid #1c1c1c}
       .gm .tr img{width:18px;height:18px;image-rendering:pixelated}
       .gm .tr .c{margin-left:auto}
@@ -73,8 +73,10 @@ window.EP = {
       ['Eletricista', 'profession_electrician'], ['Enfermeiro', 'profession_nurse'], ['Engenheiro', 'profession_engineer'], ['Fazendeiro', 'profession_farmer2'], ['Ferreiro', 'profession_smither'], ['Guarda Florestal', 'profession_parkranger2'],
       ['Guia de Pesca', 'profession_fisher2'], ['Ladrão', 'profession_burglar2'], ['Lenhador', 'profession_lumberjack'], ['Mecânico', 'profession_mechanic'], ['Médico', 'profession_doctor2'], ['Pecuarista', 'profession_rancher'],
       ['Pedreiro', 'profession_constructionworker2'], ['Personal Trainer', 'profession_fitnessinstructor'], ['Policial', 'profession_policeofficer2'], ['Segurança', 'profession_securityguard2'], ['Soldador', 'profession_metalworker'], ['Técnico', 'profession_repairman2'], ['Veterano', 'profession_veteran2']];
-    const occ = el('div', 'bx', '', gm, 'left:6px;top:52px;width:538px;height:760px');
-    const OR = OC.map(([n, ic], i) => { const r = el('div', 'oc', `${ic ? `<img src="./assets/items/${ic}.png">` : '<span style="width:26px"></span>'}<span>${n}</span>`, occ, `top:${i * 30}px`); r.id = id('oc'); return r.id; });
+    const occ0 = el('div', 'bx', '', gm, 'left:6px;top:52px;width:538px;height:763px'); el('div', null, '', occ0, 'position:absolute;right:1px;top:0;bottom:0;width:7px;background:#1e1e1e;border-left:1px solid #333');
+    // linhas de 45 px com ícone grande, como no print; a lista rola (no jogo, pela barra) até Veterano/Lenhador
+    const occ = el('div', null, '', occ0, 'position:absolute;left:0;top:0;width:100%;height:' + OC.length * 45 + 'px'); occ.id = 'ocl';
+    const OR = OC.map(([n, ic], i) => { const r = el('div', 'oc', `${ic ? `<img src="./assets/items/${ic}.png">` : '<span style="width:40px"></span>'}<span>${n}</span>`, occ, `top:${i * 45}px`); r.id = id('oc'); return r.id; });
     // coluna 2: traços disponíveis (bons em verde com custo −, ruins em vermelho com +), visão rolada como no jogo
     el('div', 'gt', 'Descrição', gm, 'left:556px;top:54px;font-size:11px;font-weight:400'); el('div', 'gt', 'Custo', gm, 'left:1060px;top:54px;font-size:11px;font-weight:400');
     const GOOD = [['Ginasta', 'trait_gymnast', 5], ['Trilheiro', 'trait_hiker', 5], ['Aprendiz Rápido', 'trait_fastlearner', 6], ['Audição Aguçada', 'trait_keenhearing', 6], ['Brigão', 'trait_brawler', 6], ['Cicatrização Rápida', 'trait_fasthealer', 6],
@@ -114,14 +116,15 @@ window.EP = {
     // câmera dentro da tela: visão geral → coluna Profissão (linha certa) → Traços Disponíveis → Traços Escolhidos / Habilidades → visão geral
     const SO = 1080 / 1650, OV = [0, (820 - 865 * SO) / 2, SO], Z = 1.95, VH = 820;
     const at = (colX, ny) => [-(colX * Z) + 12, Math.min(0, Math.max(VH - 865 * Z, VH / 2 - ny * Z)), Z];
-    const rowY = i => 52 + i * 30 + 15;
-    const CAM = [[C(1), OV], [P(2, .20), OV], [P(2, .45), at(6, rowY(5))], [P(3, .40), at(6, rowY(5))], [P(4, .02), at(6, rowY(5))], [P(4, .16), at(6, rowY(20))], [P(4, .55), at(6, rowY(20))], [P(4, .66), at(1100, 520)],
-      [P(5, .02), at(1100, 520)], [P(5, .12), at(6, rowY(14))], [P(5, .45), at(6, rowY(14))], [P(5, .56), at(1100, 520)], [P(7, .08), at(1100, 520)], [P(7, .20), at(553, 68 + 12 * 25)], [P(7, .70), at(553, 68 + 12 * 25)], [P(7, .80), at(1100, 160)],
+    const ROLA = OC.length * 45 - 763, rowY = (i, r = 0) => 52 + i * 45 + 22 - r * ROLA;
+    M.kf('#ocl', 'y', [[0, 0], [P(4, .03), 0], [P(4, .14), -ROLA, 'softInOut']]);
+    const CAM = [[C(1), OV], [P(2, .20), OV], [P(2, .45), at(6, rowY(5))], [P(3, .40), at(6, rowY(5))], [P(4, .02), at(6, rowY(5))], [P(4, .16), at(6, rowY(20, 1))], [P(4, .55), at(6, rowY(20, 1))], [P(4, .66), at(1100, 520)],
+      [P(5, .02), at(1100, 520)], [P(5, .12), at(6, rowY(14, 1))], [P(5, .45), at(6, rowY(14, 1))], [P(5, .56), at(1100, 520)], [P(7, .08), at(1100, 520)], [P(7, .20), at(553, 68 + 12 * 25)], [P(7, .70), at(553, 68 + 12 * 25)], [P(7, .80), at(1100, 160)],
       [P(8, .05), at(1100, 160)], [P(8, .16), at(553, 452 + 11 * 25)], [P(8, .62), at(553, 452 + 11 * 25)], [P(8, .72), at(1100, 160)], [P(9, .04), at(1100, 160)], [P(9, .18), OV]];
     ['x', 'y', 'scale'].forEach((p, q) => M.kf('#gm', p, CAM.map(([f, v], j) => j ? [f, v[q], 'softInOut'] : [f, v[q]])));
     // cursor do jogo (dentro da tela, acompanha o zoom)
     const cu = el('div', null, '<svg width="22" height="30" viewBox="0 0 40 55"><path d="M2 2 L2 44 L13 34 L21 52 L28 49 L20 31 L36 31 Z" fill="#fff" stroke="#000" stroke-width="3"/></svg>', gm, 'position:absolute;left:0;top:0;z-index:5'); cu.id = 'gcu';
-    const ckeys = [[C(2), 300, 600, 1, 0], [kDes - 8, 160, rowY(0), 1, 0], [kVet - 8, 120, rowY(24), 1, 0], [kLen - 8, 140, rowY(14), 1, 0], [kAtl - 16, 700, 68 + 12 * 25 + 11, 1, 0], [kAtl - 6, 1050, 438, 1, 0], [kFum - 16, 700, 452 + 11 * 25 + 11, 1, 0], [kFum - 6, 1050, 438, 1, 0], [P(9, .1), 1300, 700, 1, 0]];
+    const ckeys = [[C(2), 300, 600, 1, 0], [kDes - 8, 160, rowY(0), 1, 0], [kVet - 8, 120, rowY(24, 1), 1, 0], [kLen - 8, 140, rowY(14, 1), 1, 0], [kAtl - 16, 700, 68 + 12 * 25 + 11, 1, 0], [kAtl - 6, 1050, 438, 1, 0], [kFum - 16, 700, 452 + 11 * 25 + 11, 1, 0], [kFum - 6, 1050, 438, 1, 0], [P(9, .1), 1300, 700, 1, 0]];
     M.cursor('#gcu', { keys: ckeys, ease: 'glide', hideAt: C(10) });
     [[kDes, OR[0]], [kVet, OR[24]], [kLen, OR[14]]].forEach(([f, r]) => M.press('#gcu', '#' + r, { at: f, frames: 3 }));
     // chips (um por vez, abaixo do espelho de pontos)

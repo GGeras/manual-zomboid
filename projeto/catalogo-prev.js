@@ -38,8 +38,8 @@ function clima(nome) {
     return { FR: F4, render: f => { light('day'); CEN.clima('chuva', .5); R.show(f); rain(R.p.x, R.p.z, f, 1); } }; }
   if (nome === 'calor' || nome === 'calorOff') { const R = lugar('calor');   // calorOff: 2 s de calor e depois desliga
     return { FR: F4, render: f => { light('day'); R.show(f); if (nome === 'calorOff' && f >= 60) CEN.calorOff(); else CEN.calor(f, 1); } }; }
-  if (nome === 'clarao') { const R = lugar('verao');      // clarão branco de corte/raio: dois pulsos
-    return { FR: F4, render: f => { light('day'); CEN.clima('', 0); R.show(f); CEN.clarao(Math.max(0, 1 - Math.abs(f - 20) / 6, 1 - Math.abs(f - 75) / 8) * .9); } }; }
+  if (nome === 'clarao') { const R = lugar('chuva');      // relâmpago do jogo numa tarde de chuva: piscos rápidos que decaem (CEN.raio), duas vezes
+    return { FR: F4, render: f => { light('day'); CEN.clima('chuva', .8); R.show(f); rain(R.p.x, R.p.z, f, 1); CEN.clarao(Math.max(CEN.raio(f, 18), CEN.raio(f, 78))); } }; }
   if (nome === 'clima') { const R = lugar('verao'), K = ['sol', 'chuva', 'neblina', 'neve', 'gelo'];   // as 5 camadas, 24 quadros cada
     return { FR: F4, render: f => { light('day'); R.show(f); CEN.clima(K[Math.min(K.length - 1, Math.floor(f / 24))], 1); } }; }
   if (nome === 'coneLuz') { const R = lugar('verao'), cone = CEN.coneLuz(R.L.C, 0, -1, { len: 5.4, wide: 5 });   // facho no chão à noite (EP17)
@@ -52,6 +52,7 @@ function clima(nome) {
 }
 
 // ---------- ações v3 (engine.js, empunhar.js, tomar.js, sets.js) ----------
+const OBJ = {}, CEN_ITEM = n => { const g = PZ.itemModel(n); g.visible = false; S.g.parent.add(g); return g; };   // item do jogo solto na cena
 let AXE = null, PILL = null, PEGA = null, MACHADO = null, TOMAR = null;
 function ferramentas() {   // mesma montagem do EP22 (machado no Prop1, frasco no Prop2)
   if (AXE) return; AXE = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_axe', 'fireaxe'));
@@ -63,27 +64,30 @@ function acao(nome) {
   const sob = (o, f) => { pose(S, Object.assign({ x: 0, z: 0, ry: RY, ph: 0, amp: 0 }, o)); camPessoa(); };
   if (nome === 'swing') return { FR: 48, render: f => { const t = strike(f, 22); sob({ guard: 1, swing: t >= 0 ? t : undefined }, f); S.bat.visible = true; } };
   if (nome === 'shove') return { FR: 40, render: f => { const t = shoveAt(f, 18); sob({ guard: 1, shove: t >= 0 ? t : undefined }, f); soS(); } };
-  if (nome === 'stomp') return { FR: 44, render: f => { const t = stompAt(f, 20); sob({ guard: 1, stomp: t >= 0 ? t : undefined }, f); soS(); } };
-  if (POSE_ENV[nome]) { const k = nome === 'lean' ? .35 : 1;   // pose do engine: entra, segura e sai
-    return { FR: 90, render: f => { sob({ [POSE_ENV[nome]]: suave(env(f, 25, 40, 25)) * k }, f); soS(); } }; }
+  if (nome === 'stomp') return { FR: 52, render: f => { const t = stompAt(f, 20); sob({ guard: 1, stomp: t >= 0 ? t : undefined }, f); soS(); } };
+  if (nome === 'sit') return { FR: 120, render: f => { sob({ sit: Math.min(1, f / 70) }, f); soS(); } };   // Bob_SitGround_In -> Bob_SitGround_Idle
+  if (POSE_ENV[nome]) { const k = nome === 'lean' ? .35 : 1;   // entra, segura e sai (mistura do clipe do jogo pelo peso)
+    return { FR: 90, render: f => { sob({ [POSE_ENV[nome]]: suave(env(f, 25, 40, 25)) * k }, f); soS(); if (nome === 'guard') S.bat.visible = true; } }; }
   const zum = (o, f) => { soZ(); pose(Z[0], Object.assign({ x: 0, z: 0, ry: RY, ph: 0, amp: 0 }, o));
     if (o.dead >= 0) setCam(o.deadStyle === 1 ? -.9 : -.3, o.deadStyle === 1 ? .5 : -.3, 6.6, .4, { still: true }); else camPessoa(); };   // caído: quadro mais aberto (a queda sai do lugar)
-  if (nome === 'flinch') return { FR: 36, render: f => zum({ flinch: f % 36 }, f) };
+  if (nome === 'flinch') return { FR: 56, render: f => zum({ flinch: f % 56 }, f) };
   if (nome === 'jolt') return { FR: 30, render: f => zum({ dead: 60, deadStyle: 0, jolt: f % 30 }, f) };
   if (nome === 'attack') return { FR: 36, render: f => zum({ attack: (f % 36) / 36 }, f) };
   if (nome === 'bite') return { FR: 40, render: f => zum({ bite: (f % 40) / 40 }, f) };
   const morte = nome.match(/^zdead(\d)$/);
   if (morte) return { FR: 60, render: f => zum({ dead: f, deadStyle: +morte[1] }, f) };
   if (nome === 'zwalk') return { FR: 60, render: f => { soZ(); zWalk(Z[0], 0, f, 0, 0, RY); camPessoa(); } };
-  if (nome === 'machadoNaMao' || nome === 'empunhadura') { ferramentas();   // machado preso na mão na guarda do jogo (EP22)
-    return { FR: 60, render: f => { pose(S, { x: 0, z: 0, ry: RY, clip: ['s_idle2h', f, true, ['s_attack2h', 0, false]] }); soS(); AXE.visible = true; PILL.visible = false;
-      MACHADO.solta(); const preso = MACHADO.prender('s_attack2h', 0); S.posClip = preso; PZ.apoiar(S, 0); camPessoa(); } }; }
+  if (nome === 'machadoNaMao' || nome === 'empunhadura') { ferramentas();   // machado do jogo no osso da arma: guarda (Bob_Idle2H_Heavy) -> golpe (Bob_Attack2H_Heavy01_Hit) -> guarda
+    return { FR: 130, render: f => { const g = f - 30, golpe = g >= 0 && g < 75;
+      pose(S, { x: 0, z: 0, ry: RY, clip: golpe ? ['s_attack2h', g, false] : ['s_idle2h', f, true] }); soS(); AXE.visible = true; PILL.visible = false;
+      MACHADO.solta(); S.posClip = null; PZ.apoiar(S, 0); camPessoa(); } }; }
   if (['tomarRemedio', 'quadroPills', 'ik', 'tronco', 'gira'].includes(nome)) { ferramentas();   // tomar comprimido (EP22): usa ik, tronco e gira por dentro
     return { FR: DUR_PILLS, render: f => { const l = f; pose(S, { x: 0, z: 0, ry: RY, clip: ['s_breath', f, true, ['s_pills', quadroPills(l), false]] }); soS();
       AXE.visible = false; PILL.visible = l > 7 && l < 93; MACHADO.solta(); S.posClip = null; TOMAR(l); PZ.apoiar(S, 0); setCam(0, 0, 3.2, 1.3, { still: true }); } }; }
-  if (nome === 'inHand' || nome === 'inHandL') { const o = nome === 'inHand' ? bottle : itGas;   // objetos de sets.js, como no EP09 (garrafa) e EP10 (galão)
-    return { FR: 60, render: f => { pose(S, { x: 0, z: 0, ry: RY, ph: 0, amp: 0, hold: nome === 'inHand' ? 0 : .4 }); soS(); PZ.syncAll();
-      (nome === 'inHand' ? inHand : inHandL)(S, o, nome === 'inHand' ? 1 : .8); camPessoa(); } }; }
+  if (nome === 'inHand' || nome === 'inHandL') {   // item do jogo na mão do esqueleto do jogo, parado (Bob_Idle): garrafa d'água (EP09) e galão (EP10)
+    const o = nome === 'inHand' ? (OBJ.agua ||= CEN_ITEM('waterbottle')) : (OBJ.galao ||= CEN_ITEM('gascan'));
+    return { FR: 60, render: f => { pose(S, { x: 0, z: 0, ry: RY, clip: ['s_idle', f, true] }); soS(); PZ.apoiar(S, 0);
+      (nome === 'inHand' ? inHand : inHandL)(S, o, 1); camPessoa(); } }; }
   return null;
 }
 
@@ -91,7 +95,7 @@ function acao(nome) {
 function efeito(nome) {
   const parado = f => { pose(S, { x: 0, z: 0, ry: RY, clip: ['s_idle', f, true] }); soS(); PZ.apoiar(S, 0); };
   const zumbi = (f, o = {}) => { soZ(); pose(Z[0], Object.assign({ x: 0, z: 0, ry: RY, ph: 0, amp: 0 }, o)); };
-  if (nome === 'hitFx') return { FR: 30, render: f => { zumbi(f, { flinch: f % 30 }); hitFx(0, 1.55, 0, f % 30); camPessoa(); } };
+  if (nome === 'hitFx') return { FR: 30, render: f => { zumbi(f, { flinch: f % 30 }); hitFx(0, 1.55, 0, f % 30, 0, RY + Math.PI); camPessoa(); } };
   if (nome === 'burst') return { FR: 40, render: f => { zumbi(f, { flinch: f % 40 }); burst(0, 1.5, 0, f % 40, 14, 3, RY); camPessoa(); } };
   if (nome === 'puff') return { FR: 45, render: f => { parado(f); puff(.6, .2, .6, f % 45, { n: 8, seed: 4, life: 44 }); camPessoa(); } };
   if (nome === 'flashAt') return { FR: 40, render: f => { light('dark'); parado(f); const k = Math.max(0, 1 - (f % 40) / 8); flashAt(.5, 1.4, .5, '#ffd27a', 6 * k, 8); camPessoa(); } };
@@ -110,7 +114,7 @@ export function montar(cat, nome) {
 // ids que têm prévia aqui (o previas_catalogo.py usa a mesma lista: manter em dia)
 export const IDS = {
   clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior'],
-  acao: ['swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold', 'flinch', 'jolt', 'attack', 'bite', 'zdead0', 'zdead1', 'zdead2', 'zwalk',
-    'machadoNaMao', 'empunhadura', 'tomarRemedio', 'quadroPills', 'ik', 'tronco', 'gira', 'inHand', 'inHandL'],
+  acao: ['swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold', 'flinch', 'jolt', 'attack', 'bite', 'zdead1', 'zdead2',
+    'machadoNaMao', 'inHand', 'inHandL'],
   efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire'],
 };
