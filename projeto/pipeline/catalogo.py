@@ -30,6 +30,25 @@ def ler(rel):
         return f.read()
 
 
+def lfs(caminho):
+    """(oid sha256, tamanho) do arquivo do LFS — o MESMO baixado ou só com o ponteiro (sem `git lfs pull`).
+    Assim o hash dos sons e dos prints não muda conforme o PC tem o LFS baixado ou não (passagem do EP33)."""
+    with open(caminho, 'rb') as fh:
+        dados = fh.read()
+    if dados.startswith(b'version https://git-lfs'):
+        txt = dados.decode('utf-8', 'replace')
+        return re.search(r'oid sha256:(\w+)', txt).group(1), int(re.search(r'size (\d+)', txt).group(1))
+    return hashlib.sha256(dados).hexdigest(), len(dados)
+
+
+def ler_lfs(rel):
+    """texto de um arquivo do LFS; para com erro se só tem o ponteiro (sem isso os itens dele sumiam do catálogo)"""
+    txt = ler(rel)
+    if txt.startswith('version https://git-lfs'):
+        sys.exit('ERRO: %s está só com o ponteiro do LFS. Rode: git lfs pull --include="projeto/%s"' % (rel, rel))
+    return txt
+
+
 def h(txt):
     return hashlib.sha1(txt.encode('utf-8')).hexdigest()[:10]
 
@@ -103,7 +122,7 @@ def inventario():
                       'parametros': params or '', 'episodios': uso, 'hash': h(codigo), 'previa': previa})
 
     pz, eng, sets, cen = ler('pz.js'), ler('engine.js'), ler('sets.js'), ler('cenarios.js')
-    models, animais = ler('assets/pz/models.js'), ler('assets/animais.js')
+    models, animais = ler_lfs('assets/pz/models.js'), ler_lfs('assets/animais.js')
 
     # personagem e zumbis
     add('personagem.sobrevivente', 'Sobrevivente (personagem fixo)', 'personagem', 'pz.js#SOBREVIVENTE',
@@ -227,9 +246,12 @@ def inventario():
     # telas réplica
     for f in sorted(glob.glob(os.path.join(RAIZ, 'referencias', 'telas-do-jogo', '*.png'))):
         b = os.path.basename(f)[:-4]
-        with open(f, 'rb') as fh:
-            add('tela.' + b, 'Print de referência: ' + b, 'tela', 'referencias/telas-do-jogo/' + b + '.png',
-                hashlib.sha1(fh.read()).hexdigest(), [], 'imagem')
+        add('tela.' + b, 'Print de referência: ' + b, 'tela', 'referencias/telas-do-jogo/' + b + '.png',
+            'oid:' + lfs(f)[0], [], 'imagem')
+        with open(f, 'rb') as fh:   # fórmula antiga (até 04/12), só com o PNG baixado: a troca de fórmula não cria versão nova
+            dados = fh.read()
+        if not dados.startswith(b'version https://git-lfs'):
+            itens[-1]['_legado'] = [h(hashlib.sha1(dados).hexdigest())]
     for id, nome, arq, uso in (('tela.criacao', 'Tela de criação (profissão e traços)', 'ep13.cfg.js', ['13']),
                                ('tela.saude', 'Aba Saúde', 'ep15.cfg.js', ['15']),
                                ('tela.busca', 'Busca/mapa com pinos', 'busca.js', usos(r'\bbusca\b|\btela\('))):
@@ -241,7 +263,10 @@ def inventario():
         base = os.path.splitext(os.path.basename(f))[0]
         pasta = os.path.basename(os.path.dirname(f))
         add('som.' + re.sub(r'\W+', '_', pasta + '.' + os.path.basename(f)).lower(), 'Som: %s (%s)' % (base, pasta), 'som', rel,
-            str(os.path.getsize(f)) + rel, usos(re.escape(base)), 'audio')
+            str(lfs(f)[1]) + rel, usos(re.escape(base)), 'audio')   # tamanho real (do ponteiro, se o LFS não foi baixado)
+        # fórmula antiga: tamanho do arquivo NO DISCO (num PC sem LFS = tamanho do ponteiro) — aceita sem versão nova
+        oid, tam = lfs(f)
+        itens[-1]['_legado'] = [h(str(len('version https://git-lfs.github.com/spec/v1\noid sha256:%s\nsize %d\n' % (oid, tam))) + rel)]
 
     lugares(itens, cen)
     vistos = set()
@@ -292,10 +317,10 @@ def carregar():
 
 def mesclar(novos, antigos):
     for it in novos:
-        a = antigos.get(it['id'])
+        a, legado = antigos.get(it['id']), it.pop('_legado', None)
         if not a:
             it.update(versao=1, status='a revisar', nota='')
-        elif a['hash'] == it['hash']:
+        elif a['hash'] == it['hash'] or a['hash'] in (legado or []):   # _legado: hash antigo do print (sha1 do PNG), troca sem nova versão
             it.update(versao=a['versao'], status=a['status'], nota=a.get('nota', ''))
         else:  # código mudou: nova versão volta para revisão
             it.update(versao=a['versao'] + 1, status='a revisar', nota=a.get('nota', ''))
