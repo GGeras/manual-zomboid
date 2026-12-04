@@ -1,9 +1,9 @@
 // EP 35 — Conservas (B42.22) — RASCUNHO v1 (04/12): cenas à mão. Lugares fixos: horta() (EP28, a colheita) e a cozinha de casaDentro() (EP33), melhorados sem trocar.
 // Fatos: info-validada/conservas.md. Sem modelo 3D de pote/tampa e sem a animação de preparo (Bob_IdleMixingBowl) extraídos: potes e ingredientes entram como ícone (cfg).
 // 0 colhe o repolho · 1 fresco só 2 dias · 2 ingredientes · 3 aprende (revista) · 4 quantidade por pote · 5 fechado, sem fogo · 6 cozido no fogão · 7 podre não entra · 8 abre o pote · 9 CTA
-import { THREE, PZ, pose, S, light, puff, U } from './engine.js';
+import { THREE, PZ, pose, S, light, puff, scene, U } from './engine.js';
 import { run } from './ep3d.js';
-import { horta, casaDentro, luzInterior, tileLuz, camOn, clima, rota, VEL } from './cenarios.js';
+import { horta, casaDentro, luzInterior, tileLuz, camOn, clima, clarao, rota, VEL } from './cenarios.js';
 import { aberturaZumbi } from './animacoes.js';
 const { clamp, lerp, easeOut } = U;
 
@@ -20,19 +20,32 @@ const BOOK = new THREE.Group();
   me.applyMatrix4(M4); BOOK.add(me); }
 PZ.attach(S, 'Bip01_Prop2', BOOK);
 
+// potes de vidro na mesa e no fogão: ícone original do jogo em sprite (sem modelo 3D extraído), por baixo do personagem (renderOrder 1 < 2).
+// vazio = Item_Jar_Empty · cheio e fechado = Item_Pickles · tampa = Item_JarLid (confirmar os ícones na foto da prévia)
+const sprite = (icon, tam) => { const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
+  window.__TILES.push(new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = () => res(); im.src = './assets/items/' + icon + '.png'; }));
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); m.scale.set(tam, tam, 1); m.renderOrder = 1; m.visible = false; scene.add(m); return m; };
+const POTES = (icon, lugares, tam = .36) => lugares.map(([p, y = .95]) => { const m = sprite(icon, tam); m.position.set(p.x, y, p.z); return m; });
+const MESA_Y = .95;   // centro do ícone: o fundo assenta no tampo da mesa de jantar
+const VAZIOS = POTES('Item_Jar_Empty', [[K(7.15, 3.85), MESA_Y], [K(7.75, 3.95), MESA_Y], [K(8.35, 3.8), MESA_Y]]);
+const CHEIOS = POTES('Item_Pickles', [[K(7.15, 3.85), MESA_Y], [K(7.75, 3.95), MESA_Y], [K(8.35, 3.8), MESA_Y]]);
+const NOFOGAO = POTES('Item_Pickles', [[K(8.0, .75), 1.18]], .34);   // pote no fogão (fogo do jogo, cozinha)
+const TAMPAS = POTES('Item_JarLid', [[K(7.95, 3.35), MESA_Y - .08]], .2);   // tampa ao lado do pote aberto
+const mostra = (l, v = true) => l.forEach(m => { m.visible = v; });
 const clip = (name, lf, o = {}) => { pose(S, Object.assign({ ry: .8, clip: [name, lf, o.loop !== false, o.up] }, o)); S.bat.visible = false; S.hammer.visible = false; BOOK.visible = !!o.book; PZ.apoiar(S, 0); };
 const andar = (pts, lf, nome = 's_walk', vel = VEL.s_walk) => { const q = rota(pts, lf / 30, vel); clip(q.fim ? 's_idle' : nome, lf, { x: q.x, z: q.z, ry: q.ry }); return q; };
 const p01 = (lf, len) => lf / Math.max(len, 1);
 const SY = .62;   // personagem um pouco mais alto (regra 4.3: pés acima de 1580 px)
 
 // ---------- luz e clima ----------
-const limpa = () => { TARDE.off(); BOOK.visible = false; clima('', 0); };
+const limpa = () => { TARDE.off(); BOOK.visible = false; clima('', 0); clarao(0); [VAZIOS, CHEIOS, NOFOGAO, TAMPAS].forEach(l => mostra(l, false)); };
 const fora = () => { limpa(); light('day'); tileLuz(new THREE.Color(1.14, 1.14, 1.14)); clima('sol', 1); H.C.show(); };
-const dentro = f => { limpa(); light('dawn'); tileLuz('#fff6e8'); KC.show(); TARDE.set(f); };
+// 04/12 (Jose, 00-07: "iluminação da casa forte demais"): tile mais escuro que o #fff6e8 da v1
+const dentro = f => { limpa(); light('dawn'); tileLuz('#d9cdb8'); KC.show(); TARDE.set(f); };
 
 // ---------- pontos ----------
 const junto = nome => { const c = H.canteiro(nome); return { x: c.x + .35, z: c.z + .75, ry: Math.PI }; };   // agachado de frente para o canteiro (como no EP28)
-const BANC = K(7.0, 1.25), FOGAO = K(8.0, 1.25), MESA = K(7.5, 1.7), ENTRADA = K(3.6, 3.6);   // cozinha: bancada (i 6–7), fogão (i 8), mesa de jantar
+const BANC = K(7.0, 1.25), FOGAO = K(8.0, 1.25), MESA = K(7.5, 1.7), ENTRADA = K(3.6, 3.6), PE = K(7.5, 2.15);   // PE = entre a bancada e a mesa de jantar, de frente para a mesa   // cozinha: bancada (i 6–7), fogão (i 8), mesa de jantar
 const N = Math.PI;   // de frente para a parede N (bancada e fogão)
 
 const TOMADAS = [
@@ -42,23 +55,23 @@ const TOMADAS = [
   // 1 — cru, só dois dias: ele segura a colheita e a horta fica ao fundo
   (lf, f, len, c) => { fora(); H.mato(false).planta('*', 'ok').planta('repolho', 'ok', true); const p = junto('repolho');
     clip('s_idle', lf, { x: p.x + .3, z: p.z + .2, ry: .8 }); camOn(c, p.x, p.z - .2, lerp(8.5, 7.6, easeOut(p01(lf, len))), SY); },
-  // 2 — cozinha: chega à bancada; um cartão por ingrediente (cfg)
-  (lf, f, len, c) => { dentro(f); const q = andar([[ENTRADA.x, ENTRADA.z], [BANC.x, BANC.z]], lf, 's_walk', VEL.s_walk * .8);
-    camOn(c, q.x + .2, q.z - .3, lerp(7.2, 6.4, easeOut(p01(lf, len))), SY); },
+  // 2 — cozinha: chega à mesa, onde os potes vazios esperam; um cartão por ingrediente (cfg)
+  (lf, f, len, c) => { dentro(f); mostra(VAZIOS); const q = andar([[ENTRADA.x, ENTRADA.z], [K(5.5, 2.0).x, K(5.5, 2.0).z], [PE.x, PE.z]], lf, 's_walk', VEL.s_walk * .8);
+    camOn(c, q.x + .5, q.z + .5, lerp(7.4, 6.6, easeOut(p01(lf, len))), SY); },
   // 3 — lê a revista em pé, de frente para a mesa (livro do jogo na mão)
-  (lf, f, len, c) => { dentro(f); clip('s_read', lf * .8, { x: MESA.x, z: MESA.z, ry: .8, book: true }); camOn(c, MESA.x, MESA.z, lerp(6.4, 5.6, easeOut(p01(lf, len))), SY); },
-  // 4 — a conta de cada pote: de frente para a bancada
-  (lf, f, len, c) => { dentro(f); clip('s_idle', lf, { x: BANC.x, z: BANC.z, ry: N }); camOn(c, BANC.x + .2, BANC.z - .5, lerp(6.6, 6.0, easeOut(p01(lf, len))), SY); },
-  // 5 — pote fechado, ainda sem fogo: ele olha o fogão apagado
-  (lf, f, len, c) => { dentro(f); clip('s_idle', lf, { x: FOGAO.x, z: FOGAO.z, ry: N }); camOn(c, FOGAO.x, FOGAO.z - .4, lerp(6.4, 5.6, easeOut(p01(lf, len))), SY); },
-  // 6 — cozido: vapor sobe do fogão; ele espera (o relógio não é prometido)
-  (lf, f, len, c) => { dentro(f); clip('s_idle', lf, { x: FOGAO.x, z: FOGAO.z, ry: N });
-    for (let i = 0; i < 4; i++) puff(FOGAO.x, 1.0, FOGAO.z - .85, (lf + i * 8) % 34, { n: 2, seed: i + 3, life: 34, size: .16, rise: 1.0, color: '#e8e8e8', op: .4 });
+  (lf, f, len, c) => { dentro(f); mostra(VAZIOS); clip('s_read', lf * .8, { x: MESA.x, z: MESA.z, ry: .8, book: true }); camOn(c, MESA.x, MESA.z, lerp(6.4, 5.6, easeOut(p01(lf, len))), SY); },
+  // 4 — a conta de cada pote: de frente para os potes vazios na mesa
+  (lf, f, len, c) => { dentro(f); mostra(VAZIOS); clip('s_idle', lf, { x: PE.x, z: PE.z, ry: .3 }); camOn(c, PE.x + .3, PE.z + .7, lerp(6.8, 6.2, easeOut(p01(lf, len))), SY); },
+  // 5 — pote cheio e fechado na mesa, ainda sem fogo
+  (lf, f, len, c) => { dentro(f); mostra(CHEIOS); clip('s_idle', lf, { x: PE.x, z: PE.z, ry: .3 }); camOn(c, PE.x + .3, PE.z + .7, lerp(6.8, 6.2, easeOut(p01(lf, len))), SY); },
+  // 6 — cozido: o pote no fogão, vapor sobe; ele espera (o relógio não é prometido)
+  (lf, f, len, c) => { dentro(f); mostra(NOFOGAO); clip('s_idle', lf, { x: FOGAO.x, z: FOGAO.z, ry: N });
+    for (let i = 0; i < 4; i++) puff(FOGAO.x, 1.3, FOGAO.z - .85, (lf + i * 8) % 34, { n: 2, seed: i + 3, life: 34, size: .16, rise: 1.0, color: '#e8e8e8', op: .4 });
     camOn(c, FOGAO.x, FOGAO.z - .4, lerp(6.0, 5.2, easeOut(p01(lf, len))), SY); },
-  // 7 — podre não entra: ele recusa, balançando a cabeça (olha para os lados)
-  (lf, f, len, c) => { dentro(f); const k = p01(lf, len); clip(k < .35 ? 's_idle' : k < .7 ? 's_lookleft' : 's_lookright', lf, { x: BANC.x, z: BANC.z, ry: N + .5 }); camOn(c, BANC.x + .2, BANC.z - .5, lerp(6.4, 5.8, easeOut(k)), SY); },
-  // 8 — abre o pote na hora de comer, à mesa
-  (lf, f, len, c) => { dentro(f); clip('s_lootlow', lf, { x: BANC.x, z: BANC.z, ry: N }); camOn(c, BANC.x + .2, BANC.z - .5, lerp(6.2, 5.6, easeOut(p01(lf, len))), SY); },
+  // 7 — podre não entra: parado diante dos potes prontos (04/12, Jose 00-41: tirei a cabeça balançando, sem sentido)
+  (lf, f, len, c) => { dentro(f); mostra(CHEIOS); clip('s_idle', lf, { x: PE.x, z: PE.z, ry: .3 }); camOn(c, PE.x + .3, PE.z + .7, lerp(6.4, 6.0, easeOut(p01(lf, len))), SY); },
+  // 8 — na hora de comer: um pote aberto com a tampa ao lado, os outros fechados. Sem animação nem som de abrir pote extraídos do jogo (Jose, 00-43): parado, o cfg troca FECHADO → ABERTO
+  (lf, f, len, c) => { dentro(f); mostra(CHEIOS.slice(1)); CHEIOS[0].visible = true; mostra(TAMPAS, lf > len * .45); clip('s_idle', lf, { x: PE.x, z: PE.z, ry: .3 }); camOn(c, PE.x + .3, PE.z + .7, lerp(6.4, 5.8, easeOut(p01(lf, len))), SY); },
   // 9 — CTA: horta ao fundo, ele sorri para a câmera (joinha)
   (lf, f, len, c) => { fora(); H.mato(false).planta('*', 'ok'); const p = junto('tomate'); clip('s_thumbsup', lf, Object.assign({}, p, { ry: .8, loop: false })); camOn(c, p.x, p.z - .2, lerp(8, 7, easeOut(p01(lf, len))), SY); },
 ];

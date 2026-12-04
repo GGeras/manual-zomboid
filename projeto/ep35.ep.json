@@ -39,14 +39,6 @@
     "dt": 0.4
    },
    -18
-  ],
-  [
-   "PZ_OpenBag",
-   {
-    "f": 8,
-    "dt": 0.5
-   },
-   -14
   ]
  ],
  "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
@@ -90,7 +82,7 @@
    "survivalgame"
   ]
  },
- "roteiro": "[tenso] Colheu o repolho? Em quatro dias ele apodrece. [calmo] Cru, ele fica fresco só dois dias. [calmo] A saída é a conserva: pote, tampa, vinagre, sal, água e o vegetal. E uma faca, que você não perde. [curioso] A receita precisa ser aprendida: na revista American Homesteading, com profissão ou traço certo, ou com Culinária oito. [confiante] Cada pote leva uma quantidade: quatro tomates ou dois repolhos. [sério] Fechou? Ainda falta o fogo. Sem cozinhar, o pote apodrece em sessenta dias. [empolgado] Cozido, ele fica fresco por setecentos e trinta dias. [sério] E vegetal podre não entra na receita. [sério] Só abra na hora de comer: aberto, dura dois dias fresco e apodrece em quatro. A tampa volta para você. [calmo] O que você guardaria primeiro: tomate ou repolho?",
+ "roteiro": "[tenso] Colheu o repolho? Em quatro dias ele apodrece. [calmo] Cru, ele fica fresco só dois dias. [calmo] A saída é a conserva: pote, tampa, vinagre, sal, água e o vegetal. E uma faca. [curioso] A receita precisa ser aprendida: na revista American Homesteading, com profissão ou traço certo, ou com Culinária oito. [confiante] Cada pote leva uma quantidade: quatro tomates ou dois repolhos. [sério] Fechou? Ainda falta o fogo. Sem cozinhar, o pote apodrece em sessenta dias. [empolgado] Cozido, ele fica fresco por setecentos e trinta dias. [sério] E vegetal podre não entra na receita. [sério] Só abra na hora de comer: aberto, dura dois dias fresco e apodrece em quatro. A tampa volta para você. [calmo] O que você guardaria primeiro: tomate ou repolho?",
  "sem_sufixo": true,
  "fatos": [
   "cons-vegetais",
@@ -113,6 +105,12 @@
   "Item_WaterBottle_Full",
   "Item_Tomato",
   "Item_KnifeChopping",
-  "Item_MagazineFarming5"
+  "Item_MagazineFarming5",
+  "Item_Jar_Empty",
+  "Item_Pickles",
+  "profession_chef2",
+  "profession_farmer2",
+  "trait_cook",
+  "trait_gardener"
  ]
 }
