@@ -25,6 +25,10 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 - A prévia só é refeita sozinha quando o código do item muda. Se mudar só a página de prévia (`catalogo.js`), rode `catalogo.bat --refazer <ids>`.
 - Ainda sem prévia: cenários, clima, ações v3, efeitos e as telas feitas no código.
 
+## Correções de animação
+- Ficam em `pz.js` → `AJUSTE_CLIP` (uma linha por clipe; campos explicados lá). Valem nos episódios e na prévia.
+- A linha do clipe entra no hash do item: corrigir = versão nova, e as anotações vão para "sem render" / "para conferir".
+
 ## Central, aba Catálogo (fase 3)
 - Endereço: https://central.manualzomboid.site/catalogo (só membro logado).
 - Na aba:

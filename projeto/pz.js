@@ -145,7 +145,61 @@ const sample = (d, ff, q, p) => { const i0 = Math.floor(ff), k = ff - i0, nr = d
   _qa.fromArray(d.r, a * 4); _qb.fromArray(d.r, a2 * 4); q.copy(_qa).slerp(_qb, k).conjugate();
   const nt = d.t.length / 3; if (!nt) return false; const t = Math.min(i0, nt - 1), t2 = Math.min(i0 + 1, nt - 1);
   p.set(d.t[t * 3] + (d.t[t2 * 3] - d.t[t * 3]) * k, d.t[t * 3 + 1] + (d.t[t2 * 3 + 1] - d.t[t * 3 + 1]) * k, d.t[t * 3 + 2] + (d.t[t2 * 3 + 2] - d.t[t * 3 + 2]) * k); return true; };
+// ---------- AJUSTE_CLIP (revisão do catálogo 03/12, Jose): correções por animação, aplicadas nos episódios e na prévia ----------
+// Uma linha por clipe (o catalogo.py junta a linha ao hash: mudar a linha sobe a versão do item). Campos:
+//   raiz: true      mantém o deslocamento horizontal da raiz do jogo (Bip01) em vez de zerar: pés plantados, sem deslizar
+//   vel: k          velocidade de reprodução (0,5 = metade)
+//   amp: {osso: k}  amplitude do movimento do osso em volta da pose média (0,5 = metade; 1,5 = mais solto)
+//   rot: {osso: [x, y, z]}  giro extra fixo no osso (rad, eixos locais do jogo): mão encostando no corpo, sem atravessar
+//   fecha: n        últimos n quadros se misturam ao 1º (volta do loop sem tranco)
+//   apoio: true     prévia: apoiar() a cada quadro (nem flutua nem afunda; os episódios já chamam apoiar)
+//   contato: {osso: folga}  pontos extras que o apoiar() não deixa entrar no chão (cabeça, mãos, peito)
+//   anda: m/s       só prévia: anda nesse ritmo (negativo = para trás)
+//   previa: s       só prévia: duração mínima do vídeo em loop
+//   roupa: 'pijama' só prévia: troca a roupa do SOBREVIVENTE (ver ROUPAS)
+//   atadura: osso   atadura branca no osso (Bip01_<osso>) durante o clipe
+//   uso: texto      quando usar (nota da revisão)
+export const AJUSTE_CLIP = {
+  s_asleep:      { roupa: 'pijama' },
+  s_attack2h:    { uso: 'armas pesadas de duas mãos (machado de lenhador, galho grande)' },
+  s_attackbat:   { uso: 'golpe mais rápido (velocidade de ataque alta)' },
+  s_band_larm:   { atadura: 'L_Forearm' },
+  s_band_rleg:   { apoio: true, raiz: true, atadura: 'R_Calf', rot: { Bip01_L_UpperArm: [0, .25, 0], Bip01_R_UpperArm: [0, .25, 0] } },
+  s_breath:      { fecha: 6, previa: 4 },
+  s_breath2h:    { fecha: 6, previa: 4 },
+  s_breathhg:    { fecha: 6, previa: 4 },
+  s_bwdaimhg:    { vel: .6, anda: -.45, previa: 4 },
+  s_climbwin:    { rot: { Bip01_L_Thigh: [0, 0, -.25], Bip01_R_Thigh: [0, 0, -.25] } },
+  s_eatbowl:     { apoio: true, raiz: true, amp: { Bip01_Neck: .4, Bip01_Head: .4 } },
+  s_eatcan:      { apoio: true, raiz: true, amp: { Bip01_Neck: .4, Bip01_Head: .4 } },
+  s_fillpot:     { fecha: 6, previa: 4 },
+  s_hammer_low:  { apoio: true },
+  s_lootlow:     { apoio: true },
+  s_painhead1:   { rot: { Bip01_L_UpperArm: [0, .15, -.3] } },
+  s_painleg:     { apoio: true, raiz: true },
+  s_petcow:      { amp: { Bip01_L_Clavicle: .5, Bip01_L_UpperArm: .5, Bip01_L_Forearm: .5, Bip01_R_Clavicle: .5, Bip01_R_UpperArm: .5, Bip01_R_Forearm: .5 } },
+  s_satchairin:  { raiz: true, vel: .7 },
+  s_satwipehead: { rot: { Bip01_L_UpperArm: [0, 0, .2], Bip01_R_UpperArm: [0, 0, .2] } },
+  s_seatedext:   { apoio: true },
+  s_shout:       { fecha: 12 },
+  s_sitdown:     { vel: .6 },
+  s_smoke:       { apoio: true, raiz: true },
+  s_sprint:      { amp: { Bip01_Neck: 1.4, Bip01_Head: 1.4 } },
+  s_stretch:     { apoio: true, raiz: true },
+  z_climbwin:    { apoio: true, contato: { Bip01_Head: .1, Bip01_L_Hand: .03, Bip01_R_Hand: .03 } },
+  z_getupfront:  { apoio: true, contato: { Bip01_Head: .1, Bip01_Spine1: .12, Bip01_L_Hand: .03, Bip01_R_Hand: .03 } },
+};
+const _qr = new THREE.Quaternion(), _qe = new THREE.Quaternion(), _eu = new THREE.Euler(), MEDIA = {};
+// pose média de um osso no clipe (para amp): média dos quatérnios do clipe, normalizada
+function media(name, c, bn) { const k = name + '|' + bn; if (MEDIA[k]) return MEDIA[k]; const d = c.b[bn], q = new THREE.Quaternion(0, 0, 0, 0), a = new THREE.Quaternion();
+  for (let i = 0; i < d.r.length / 4; i++) { a.fromArray(d.r, i * 4); if (q.x * a.x + q.y * a.y + q.z * a.z + q.w * a.w < 0) a.set(-a.x, -a.y, -a.z, -a.w); q.set(q.x + a.x, q.y + a.y, q.z + a.z, q.w + a.w); }
+  return MEDIA[k] = q.normalize().conjugate(); }
+// q = ref · (ref⁻¹·q)^k
+function ampQ(q, ref, k) { _qr.copy(ref).invert().multiply(q); if (_qr.w < 0) _qr.set(-_qr.x, -_qr.y, -_qr.z, -_qr.w);
+  const w = Math.min(1, _qr.w), ang = 2 * Math.acos(w), sn = Math.sqrt(Math.max(0, 1 - w * w)); if (sn < 1e-6) return;
+  const a2 = ang * k / 2, f = Math.sin(a2) / sn; _qr.set(_qr.x * f, _qr.y * f, _qr.z * f, Math.cos(a2)); q.copy(ref).multiply(_qr); }
 function clipPose(h, name, f, loop = true, up = null, mix = null) { const c = MODELS.clips[name]; if (!c) throw new Error('pz: animação ausente: ' + name);
+  const aj = AJUSTE_CLIP[name] || {}; if (aj.vel) f *= aj.vel;
   const c2 = up && MODELS.clips[up[0]]; if (up && !c2) throw new Error('pz: animação ausente: ' + up[0]);
   const cm = mix && MODELS.clips[mix[0]]; if (mix && !cm) throw new Error('pz: animação ausente: ' + mix[0]);
   const fm = cm ? frameOf(cm, mix[1], mix[2] !== false) : 0, wm = cm ? Math.max(0, Math.min(1, mix[3])) : 0;
@@ -153,7 +207,11 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { const c = MO
   f = frameOf(c, f, loop); const f2 = c2 ? frameOf(c2, up[1], up[2] !== false) : 0;
   for (const b of h.pz.order) { const two = c2 && UPPER.test(b.name), d = (two ? c2 : c).b[b.name], par = b.parent; const ff = two ? f2 : f, i0 = Math.floor(ff), k = ff - i0;
     if (d) { const nr = d.r.length / 4, a = Math.min(i0, nr - 1), a2 = Math.min(i0 + 1, nr - 1); _qa.fromArray(d.r, a * 4); _qb.fromArray(d.r, a2 * 4); b.quaternion.copy(_qa).slerp(_qb, k).conjugate();
-      const nt = d.t.length / 3; if (nt) { const t = Math.min(i0, nt - 1), t2 = Math.min(i0 + 1, nt - 1); b.position.set(d.t[t * 3] + (d.t[t2 * 3] - d.t[t * 3]) * k, d.t[t * 3 + 1] + (d.t[t2 * 3 + 1] - d.t[t * 3 + 1]) * k, d.t[t * 3 + 2] + (d.t[t2 * 3 + 2] - d.t[t * 3 + 2]) * k); if (b.name === 'Bip01') { b.position.x = 0; b.position.y = 0; } } b.scale.setScalar(1); }
+      const nt = d.t.length / 3; if (nt) { const t = Math.min(i0, nt - 1), t2 = Math.min(i0 + 1, nt - 1); b.position.set(d.t[t * 3] + (d.t[t2 * 3] - d.t[t * 3]) * k, d.t[t * 3 + 1] + (d.t[t2 * 3 + 1] - d.t[t * 3 + 1]) * k, d.t[t * 3 + 2] + (d.t[t2 * 3 + 2] - d.t[t * 3 + 2]) * k); if (b.name === 'Bip01') { if (aj.raiz) { b.position.x -= d.t[0]; b.position.y -= d.t[1]; } else { b.position.x = 0; b.position.y = 0; } } } b.scale.setScalar(1);
+      if (!two) { const nf = c.n - 1, fe = aj.fecha && loop ? ff - (nf - aj.fecha) : 0;   // fecha: mistura com o 1º quadro no fim do loop
+        if (fe > 0) { _qe.fromArray(d.r, 0).conjugate(); b.quaternion.slerp(_qe, fe / aj.fecha); if (nt && b.name !== 'Bip01') b.position.lerp(_pm.fromArray(d.t, 0), fe / aj.fecha); }
+        if (aj.amp && aj.amp[b.name] !== undefined) ampQ(b.quaternion, media(name, c, b.name), aj.amp[b.name]);
+        if (aj.rot && aj.rot[b.name]) b.quaternion.multiply(_qe.setFromEuler(_eu.set(...aj.rot[b.name]))); } }
     if (cm && wm > 0 && cm.b[b.name]) { const tem = sample(cm.b[b.name], fm, _qm, _pm);
       if (mix[4] && b === h.pz.order[0]) { _qm.premultiply(_qd); _pm.applyQuaternion(_qd); }
       b.quaternion.slerp(_qm, wm); if (tem) b.position.lerp(_pm, wm);
@@ -165,12 +223,21 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { const c = MO
 // Dividido entre peito, pescoço e cabeça como no corpo de verdade; gira em volta do eixo vertical do mundo, no lugar de cada osso.
 const OLHAR = { Bip01_Spine1: .2, Bip01_Neck: .35, Bip01_Head: .45 };
 export function sync(h) { if (!h.g.visible) return; h.g.updateMatrixWorld(true); const { order, s } = h.pz;
+  if (h.clip || h.pz.atad) atadura(h);
   if (h.clip) { clipPose(h, h.clip[0], h.clip[1], h.clip[2] !== false, h.clip[3], h.clip[4]); h.posClip?.(h); return; }   // posClip (25/11): ajuste por cima da animação (empunhar.js)
   for (const b of order) { const par = b.parent, d = b.userData.drv;
     if (d) { d.D.matrixWorld.decompose(_p, _q, _s); _p.copy(d.off).applyMatrix4(d.D.matrixWorld); _q.multiply(d.A); _m.compose(_p, _q, _s.multiplyScalar(s));
       b.matrix.copy(_i.copy(par.matrixWorld).invert()).multiply(_m); b.matrix.decompose(b.position, b.quaternion, b.scale); b.matrixWorld.copy(_m); }
     else { b.updateMatrix(); b.matrixWorld.multiplyMatrices(par.matrixWorld, b.matrix); } } }
 export function syncAll() { for (const h of ALL) sync(h); }
+// atadura do jogo (branca, enrolada) presa no osso: AJUSTE_CLIP[clip].atadura = 'L_Forearm' | 'R_Calf' ... (medidas em unidades do jogo)
+const ATAD = { L_Forearm: [.026, .07, .075], R_Forearm: [.026, .07, .075], L_Calf: [.034, .08, .12], R_Calf: [.034, .08, .12] };
+function atadura(h) { const at = h.clip && (AJUSTE_CLIP[h.clip[0]] || {}).atadura, A = h.pz.atad || (h.pz.atad = {});
+  for (const k in A) A[k].visible = k === at; if (!at || A[at]) return; const [r, l, x] = ATAD[at];
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 12, 1, true), new THREE.MeshLambertMaterial({ color: '#f2efe6', side: THREE.DoubleSide }));
+  m.rotation.z = Math.PI / 2; m.position.x = x; m.castShadow = true; h.pz.bones['Bip01_' + at].add(m); A[at] = m; }
+// roupas alternativas do SOBREVIVENTE com camadas do jogo (mesma pele, cabelo e rosto): pijama = manga longa + calça claras, descalço, sem jaqueta e mochila
+export const ROUPAS = { pijama: { layers: [['clothingjeanstint', '#5d6f8c', 1.6], ['tshirt_longsleeve_white', '#c4d0e0']], masks: [], wear: [], pack: null, bat: false } };
 
 // ---------- REGRA 4.7 (23/11): CONTATO COM A SUPERFÍCIE — medido com os dados do próprio jogo ----------
 // Em pé no jogo (Bob_Idle) o osso do dedo (Toe0) fica exatamente no chão (0,000) e o tornozelo (Foot) a 0,121.
@@ -183,7 +250,8 @@ export const ALTURA_ASSENTO = .486;   // Bob_SatChair: pelve a 0,586 com os pés
 const _cv = new THREE.Vector3();
 export function contatoMin(h) { const B = h.pz.bones, Y = n => _cv.setFromMatrixPosition(B[n].matrixWorld).y;
   return Math.min(Y('Bip01_L_Toe0'), Y('Bip01_R_Toe0'), Y('Bip01_L_Foot') - CONTATO.calcanhar, Y('Bip01_R_Foot') - CONTATO.calcanhar,
-    Y('Bip01_L_Calf') - CONTATO.joelho, Y('Bip01_R_Calf') - CONTATO.joelho, Y('Bip01_Pelvis') - CONTATO.nadega); }
+    Y('Bip01_L_Calf') - CONTATO.joelho, Y('Bip01_R_Calf') - CONTATO.joelho, Y('Bip01_Pelvis') - CONTATO.nadega,
+    ...Object.entries((h.clip && AJUSTE_CLIP[h.clip[0]] || {}).contato || {}).map(([n, k]) => Y(n) - k)); }
 export function nadega(h) { return _cv.setFromMatrixPosition(h.pz.bones.Bip01_Pelvis.matrixWorld).y - CONTATO.nadega; }
 export function apoiar(h, base = 0) { if (!h.pz || !h.clip) return 0; h.g.position.y = 0; sync(h); const m = contatoMin(h);
   h.g.position.y = base - m; (h.userData ??= {}).apoio = base; return base - m; }
