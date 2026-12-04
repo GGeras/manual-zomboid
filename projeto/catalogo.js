@@ -1,22 +1,26 @@
-// Prévia de um item do catálogo (fase 2): por enquanto, animações do jogo (animacao.s_* no sobrevivente, animacao.z_* no zumbi).
+// Prévia de um item do catálogo (pipeline/previas_catalogo.py):
+//   animacao.s_* / animacao.z_*  -> vídeo em loop (sobrevivente / zumbi 0)
+//   personagem.sobrevivente      -> imagem do SOBREVIVENTE parado (s_idle)
+//   zumbi.NN                     -> imagem do zumbi NN (Z[NN] = PZ.ZUMBIS[NN]) parado (z_idle)
 // Contrato do render.mjs: window.__duration + window.__seek(t). shot.mjs espera window.__done.
 import { setCam, frame, draw, pose, light, S, Z, PZ } from './engine.js';
 
 const id = new URLSearchParams(location.search).get('id') || 'animacao.s_idle';
 const [cat, nome] = id.split('.');
-if (cat !== 'animacao' || !/^[sz]_/.test(nome)) throw new Error('catalogo: prévia ainda não suportada para ' + id);
-if (!PZ.CLIPS.includes(nome)) throw new Error('catalogo: animação ausente: ' + nome);
 
-const n = PZ.clipLen(nome), zumbi = nome.startsWith('z_');
-const FR = Math.min(Math.max(n - 1, 30), 180);            // um ciclo (mín. 1 s, máx. 6 s)
+let h, clip, FR, zumbi;
+if (cat === 'animacao' && /^[sz]_/.test(nome)) { clip = nome; zumbi = nome.startsWith('z_'); h = zumbi ? Z[0] : S; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180); }
+else if (cat === 'personagem' && nome === 'sobrevivente') { clip = 's_idle'; zumbi = false; h = S; FR = 1; }
+else if (cat === 'zumbi' && /^\d+$/.test(nome) && Z[+nome]) { clip = 'z_idle'; zumbi = true; h = Z[+nome]; FR = 1; }
+else throw new Error('catalogo: prévia ainda não suportada para ' + id);
+if (!PZ.CLIPS.includes(clip)) throw new Error('catalogo: animação ausente: ' + clip);
 window.__duration = FR / 30;
 
 function render(t) {
   const f = Math.min(FR - 1, Math.round(t * 30));
   frame(f); light('day');
-  const h = zumbi ? Z[0] : S;
   if (zumbi) S.g.visible = false; else { S.bat.visible = false; if (S.hammer) S.hammer.visible = false; }
-  pose(h, { x: 0, z: 0, ry: .6, clip: [nome, f, true] });
+  pose(h, { x: 0, z: 0, ry: .6, clip: [clip, f, true] });
   setCam(0, 0, 4.2, 1.0, { still: true });
   draw();
 }

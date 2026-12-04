@@ -14,9 +14,13 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 - Rodar `ferramentas\catalogo.bat`. Ele regenera o catálogo e renderiza o que falta ou mudou, ajustando placa de vídeo e jobs ao PC.
   - `catalogo.bat animacao.s_pills animacao.z_walk` faz só esses itens.
   - `catalogo.bat --refazer` refaz todos.
-- Saída: `projeto/out/catalogo/<id>.mp4` (432×768, um ciclo em loop, de 1 a 6 s), fora do git. `previas.json` guarda o hash de cada prévia.
-- A página é `projeto/catalogo.html?id=<id>` (motor atual, `pz: true`). Animações `s_*` aparecem no `SOBREVIVENTE`, e as `z_*`, no zumbi 0.
-- Por enquanto só há prévia das 100 animações humanas e de zumbi. As 18 animações de animais e as outras categorias vêm depois.
+- Saída: `projeto/out/catalogo/<id>.<ext>`, fora do git. `previas.json` guarda o hash de cada prévia.
+- Tipos com prévia (página `projeto/catalogo.html?id=<id>`, motor atual, `pz: true`):
+  - animações `s_*` e `z_*`: `.mp4` em loop (432×768, de 1 a 6 s), no `SOBREVIVENTE` ou no zumbi 0;
+  - personagem e zumbis: `.jpg` do modelo parado (zumbi NN = `PZ.ZUMBIS[NN]`);
+  - sons: `.mp3` feito do arquivo do jogo, sem render;
+  - prints de `referencias/telas-do-jogo`: `.jpg`, sem render.
+- Ainda sem prévia: animações de animais, objetos, veículos, modelos, cenários, clima, ações v3, efeitos e as telas feitas no código.
 
 ## Central, aba Catálogo (fase 3)
 - Endereço: https://central.manualzomboid.site/catalogo (só membro logado).
