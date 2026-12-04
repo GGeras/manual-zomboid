@@ -21,7 +21,7 @@ const TEX = {
   bag_alice: 'alicepack_green', cigarette: 'cigarette_lit', cigpack: 'cigarettepack',
   M_body: 'malebody02', F_body: 'femalebody01', M_jacket: 'jacket_white', F_jacket: 'jacket_white', M_hoodie: 'hoodieup_white',
   F_hoodie: 'hoodieup_white', F_trousers: 'trousersmesh_denim', M_schoolbag: 'schoolbag_blue', F_schoolbag: 'schoolbag_blue',
-  M_hikingbag: 'bighikingbaggreen', F_hikingbag: 'bighikingbaggreen',
+  M_hikingbag: 'bighikingbaggreen', F_hikingbag: 'bighikingbaggreen', tacklebox: 'tacklebox1',
 };
 const texDe = n => TEX[n] || (/hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
 
