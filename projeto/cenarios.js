@@ -100,7 +100,10 @@ export function cercado(C, i0, i1, j0, j1, o = {}) { const N = o.n || 'fencing_0
   for (let i = i0; i <= i1; i++) { if (!gate.includes('n' + i)) C.parede('N', N, i, j0); if (!gate.includes('s' + i)) C.parede('N', N, i, j1 + 1); }
   for (let j = j0; j <= j1; j++) { if (!gate.includes('w' + j)) C.parede('W', Wn, i0, j); if (!gate.includes('e' + j)) C.parede('W', Wn, i1 + 1, j); }
 }
-export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 2 cochos separados (ração e água), feno e espaço para o balde; sem o.producao = igual ao EP16
+export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 2 cochos separados (ração e água), feno e espaço para o balde; { producao: false } = como era no EP16
+  // Revisão do catálogo 04/12 (Jose): o PADRÃO passa a ser o da produção (EP29) — cochos inteiros, feno inteiro (o feno em caixa era
+  // cortado e sumia na grama), galinheiro no cercado C — e cada cercado tem 2 cochos inteiros (ração e água).
+  o = { ...o, producao: o.producao ?? true };
   const C = cena(x0, z0);
   C.chao(PISO.grama, -16, -14, 16, 14, { seed: 5 }); C.chao(PISO.terra, -1, -12, 0, 12, { y: .02, seed: 2 });   // trilha de terra no meio
   // celeiro vermelho ao fundo (paredes do jogo: location_barn_01) e telhado
@@ -110,7 +113,7 @@ export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 
   cercado(C, -11, -3, -8, -1); cercado(C, 2, 10, -8, -1); cercado(C, 2, 8, 2, 7);
   // feno, cochos, sal, comedouros
   if (!o.producao) { [[-10, -7], [-9, -7], [-4, -7]].forEach(([i, j]) => C.obj('farm_01_8', i, j, { w: .8, d: .8 })); }
-  if (o.producao) { [[-6.5, -6.2], [5.5, -6.2]].forEach(([i, j]) => { C.placa('location_farm_accesories_01_4', i, j); C.placa('location_farm_accesories_01_5', i, j - 1); });   // cochos de 2 ladrilhos (_4 + _5)
+  if (o.producao) { [[-6.5, -6.2], [-5.1, -6.2], [5.5, -6.2], [6.9, -6.2]].forEach(([i, j]) => { C.placa('location_farm_accesories_01_4', i, j); C.placa('location_farm_accesories_01_5', i, j - 1); });   // 2 cochos de 2 ladrilhos (_4 + _5) por cercado (A e B)
     [[-10.2, -6.4], [8.2, -6.4]].forEach(([i, j]) => { C.placa('farm_01_8', i, j); C.placa('farm_01_14', i, j - 1); }); }   // feno de 2 ladrilhos
   else { C.obj('location_farm_accesories_01_4', -6, -7); C.obj('location_farm_accesories_01_5', 6, -7); }
   C.obj('location_farm_accesories_01_12', -10, -2, { w: .4, d: .4 });
@@ -128,20 +131,27 @@ export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 
 
 // ---------- CASA POR DENTRO (EP17 / EP19): sala + cozinha, paredes do jogo atrás (N e W), móveis originais ----------
 // Interior i 0..9, j 0..7. Janela na parede N em i = 5 (barricadas) e na parede W em j = 3. Lado de fora: grama, cerca, árvores.
+// Revisão do catálogo 04/12 (Jose): o PADRÃO passa a ser a casa herdada (completa, estante cheia, rack de TV, pia de bancada,
+// janelas barricadas) + quarto ao sul (j 8..11) + paredes externas do lado da câmera cortadas baixas (como o jogo mostra por dentro).
+// Cada opção ainda pode ser desligada (ex.: { completa: false }, { barricadas: false }, { quarto: false }).
 export function casaDentro(x0, z0, o = {}) {
-  const C = cena(x0, z0), P = PAR[o.parede || 'bege'];
+  const C = cena(x0, z0), P = PAR[o.parede || 'bege'], E = PAR.siding;
+  const completa = o.completa ?? true, rackTV = o.rackTV ?? true, pia = o.pia ?? 'fixtures_sinks_01_9', tvI = o.tvI ?? 4;
+  const barricadas = o.barricadas ?? !o.janelaLivre, comQuarto = o.quarto ?? true;
   C.chao(PISO.grama, -10, -10, 18, 16, { seed: 9 });
   C.chao(PISO.madeira, 0, 0, 5, 7, { y: .02 }); C.chao(PISO.cozinha, 6, 0, 9, 7, { y: .02 });
   [['floors_rugs_01_6', 2, 4], ['floors_rugs_01_7', 3, 4], ['floors_rugs_01_0', 2, 5], ['floors_rugs_01_1', 3, 5]].forEach(([n, i, j]) => C.chao(n, i, j, i, j, { y: .03 }));   // tapete 2×2 inteiro (4 peças do jogo)
   const winN = o.janelaN ?? 3, winW = o.janelaW ?? 3;
   const win2 = o.janelaN2 ?? -1;   // 2ª janela na parede do fundo (cozinha), opcional
   for (let i = 0; i <= 9; i++) C.parede('N', P[i === winN || i === win2 ? 4 : 1], i, 0);
-  const porta = o.completa ? 6 : -1;   // casa completa: porta de madeira (batente + porta do jogo) na parede W
+  const porta = completa ? 6 : -1;   // casa completa: porta de madeira (batente + porta do jogo) na parede W
   for (let j = 0; j <= 7; j++) C.parede('W', j === porta ? 'walls_interior_house_01_46' : P[j === winW ? 3 : 0], 0, j);
   C.parede('N', P[2], 0, 0);
   // REGRA 4.8 (25/11, Jose): TODO vão de janela na parede ganha a JANELA (caixilho do jogo) e a cortina — nunca fica só o buraco
   [winN, win2].filter(i => i >= 0).forEach(i => { C.parede('N', 'fixtures_windows_01_17', i, 0, { off: .02 }); C.parede('N', 'fixtures_windows_curtains_01_30', i, 0, { off: .035 }); });
   if (winW >= 0) { C.parede('W', 'fixtures_windows_01_16', 0, winW, { off: .02 }); C.parede('W', 'fixtures_windows_curtains_01_28', 0, winW, { off: .035 }); }
+  // 04/12: as 2 janelas barricadas com as tábuas do jogo (herança EP25/26); o.janelaLivre (EP17: o episódio barrica na cena) deixa livre
+  if (barricadas) { [winN, win2].filter(i => i >= 0).forEach(i => C.parede('N', 'carpentry_01_13', i, 0, { off: .05 })); if (winW >= 0) C.parede('W', 'carpentry_01_12', 0, winW, { off: .05 }); }
   // lado de fora da janela N: grama, cerca e árvore (aparecem pelo vão)
   for (let i = -3; i <= 12; i++) C.parede('N', 'fencing_01_5', i, -5);
   arvore(C, 2, -4, 'verao', 0); arvore(C, 8, -6, 'verao', 1); C.obj('f_bushes_1_101', 4, -2, { w: .6, d: .6 });
@@ -149,36 +159,39 @@ export function casaDentro(x0, z0, o = {}) {
   // Linha j = 0 encosta na parede N; coluna i = 0 encosta na parede W. Janelas (N em winN e win2, W em winW) ficam livres.
   // cozinha (fundo à direita): bancada com pia, [janela], fogão, geladeira — todos de frente para o cômodo (S)
   const livreN = i => i === winN || i === win2;
-  [[6, 'fixtures_counters_01_45'], [7, 'fixtures_counters_01_45'], [8, 'appliances_cooking_01_13'], [9, 'appliances_refrigeration_01_1']].forEach(([i, n]) => {
+  // 04/12: geladeira _0 (porta para S, de frente para o cômodo); a _1 tem a porta para E (ficava de lado)
+  [[6, 'fixtures_counters_01_45'], [7, 'fixtures_counters_01_45'], [8, 'appliances_cooking_01_13'], [9, 'appliances_refrigeration_01_0']].forEach(([i, n]) => {
     if (!livreN(i)) C.obj(n, i, 0, n.includes('refrigeration') ? { w: .85, d: .85 } : {}); });
   // o.pia = sprite de pia DE BANCADA (mesmo ladrilho e mesma âncora da bancada: assenta no tampo como no jogo; EP22, 25/11 — a _1 é pia de banheiro e sobrava para fora)
-  if (!livreN(6)) { if (o.pia) C.obj(o.pia, 6, 0, { w: .96, d: .96 }); else C.obj('fixtures_sinks_01_1', 6, 0, { w: .6, d: .6, h: 1.05 }); }
+  // 04/12: a pia dupla de bancada (_9) virou o padrão (a _1 de banheiro em cima da bancada não fazia sentido); pia: null = sem pia
+  if (!livreN(6) && pia) { if (pia === 'fixtures_sinks_01_1') C.obj(pia, 6, 0, { w: .6, d: .6, h: 1.05 }); else C.obj(pia, 6, 0, { w: .96, d: .96 }); }
   // mesa da cozinha com cadeiras viradas PARA a mesa (ao sul da mesa = frente N; a leste = frente W)
-  C.obj('furniture_tables_high_01_29', 7, 4); C.obj('furniture_seating_indoor_01_58', 7, 5); C.obj('furniture_seating_indoor_01_59', 8, 4);   // mesa de 1 ladrilho INTEIRA (a _8 era só um canto: ficava cortada)
+  // 04/12: a _29 era só metade de uma mesa de 2 ladrilhos (cortada) -> mesa de madeira INTEIRA de 1 ladrilho (_12, a que segurava a TV)
+  C.obj('furniture_tables_high_01_12', 7, 4, { w: .8, d: .8 }); C.obj('furniture_seating_indoor_01_58', 7, 5); C.obj('furniture_seating_indoor_01_59', 8, 4);
   // sala: estante e cômoda na parede N (frente S), TV na parede N, duas poltronas na parede W (frente E), abajur, planta, tapete
   const estante = C.obj('furniture_shelving_01_40', 0, 0);
   // o.estanteCheia (EP25 v8): sprite da estante do jogo com as lombadas pintadas nas prateleiras (assets/estante_cheia.png)
-  if (o.estanteCheia) { const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
+  if (o.estanteCheia ?? true) { const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
     window.__TILES.push(new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = () => res(); im.src = './assets/estante_cheia.png'; })); estante.material.map = t; }
   C.obj('furniture_storage_01_13', 1, 0);
   // vaso de planta EM CIMA da cômoda (mesmo ladrilho, caixa um pouco maior: não briga com a da cômoda) — antes flutuava ao lado dela
   if (!o.janelaLivre && !livreN(1)) C.obj('vegetation_indoor_01_0', 1, 0, { w: .96, d: .96 });
   // TV em cima de uma mesinha (no chão ela parecia caída)
   // o.rackTV = TV no rack do jogo (EP22, 25/11): a TV já é desenhada na altura de apoio; só sobe 7 px do desenho para assentar no meio do tampo
-  const tvI = o.tvI ?? 5;   // o.tvI: afasta a TV da bancada para o tampo não cortar o aparelho (EP24 v8)
-  if (!livreN(5)) { if (o.rackTV) { C.obj('furniture_tables_low_01_13', tvI, 0, { w: .96, d: .96 }); C.obj('appliances_television_01_1', tvI, 0, { w: .96, d: .96, dy: 7 * PX_Y }); }
+  // o.tvI: afasta a TV da bancada para o tampo não cortar o aparelho (EP24 v8). 04/12: padrão = rack do jogo em i = 4 (longe da cozinha)
+  if (!livreN(tvI)) { if (rackTV) { C.obj('furniture_tables_low_01_13', tvI, 0, { w: .96, d: .96 }); C.obj('appliances_television_01_1', tvI, 0, { w: .96, d: .96, dy: 7 * PX_Y }); }
     else { const TV = C.obj('furniture_tables_high_01_12', 5, 0, { w: .8, d: .8 }); C.obj('appliances_television_01_1', 5, 0, { w: .7, d: .7, dy: TV.userData.h * .86 }); } }
-  if (!o.completa) C.placa('lighting_indoor_01_on_58', 0, 2, { fz: .2, solida: true });   // 25/11: abajur de pé = placa (sprite inteiro); antes era o interruptor (lighting_indoor_01_0) em pé no chão
+  if (!completa) C.placa('lighting_indoor_01_on_58', 0, 2, { fz: .2, solida: true });   // 25/11: abajur de pé = placa (sprite inteiro); antes era o interruptor (lighting_indoor_01_0) em pé no chão
   [4, 5].forEach(j => { if (j !== winW) C.obj('furniture_seating_indoor_01_8', 0, j); });
   let poltrona = null;
-  if (o.completa) {
+  if (completa) {
     // ---- casa COMPLETA (EP19, 23/11): detalhes de construção + canto de leitura com luz de verdade ----
     // rodapé de madeira em todas as paredes (menos no vão da porta), porta fechada no batente
     for (let i = 0; i <= 9; i++) C.parede('N', 'walls_interior_detailing_01_33', i, 0, { off: .012 });
     for (let j = 0; j <= 7; j++) if (j !== porta) C.parede('W', 'walls_interior_detailing_01_32', 0, j, { off: .012 });
     C.parede('W', 'fixtures_doors_01_4', 0, porta, { off: .02 });
     // quadros e relógio na parede (desenho da mesma borda — regra 4.4)
-    C.parede('N', 'walls_decoration_01_41', o.tvI ? 5.3 : 4, 0, { off: .015 }); C.parede('N', 'walls_decoration_01_105', 1, 0, { off: .015 });
+    C.parede('N', 'walls_decoration_01_41', tvI === 4 ? 5.3 : 4, 0, { off: .015 }); C.parede('N', 'walls_decoration_01_105', 1, 0, { off: .015 });
     C.parede('W', 'walls_decoration_01_52', 0, 4.5, { off: .015 });
     // canto de leitura: poltrona de couro encostada na parede W (frente E) com abajur de pé aceso ao lado
     poltrona = C.assento('furniture_seating_indoor_02_45', 0, 2, { encosto: 'W', hs: .486 });   // assento na altura do jogo (Bob_SatChair: nádega a 0,486 — regra 4.7)
@@ -188,6 +201,27 @@ export function casaDentro(x0, z0, o = {}) {
     // mesa de centro na frente das poltronas, em cima do tapete
     C.obj('furniture_tables_low_01_16', 1.2, 4.5, { w: .8, d: .9 });
   }
+  // ---- QUARTO (04/12, Jose: "adicione um quarto nessa área"): ao sul da sala, i 0..5, j 8..11 ----
+  // Parede entre sala e quarto e paredes externas do lado da câmera (S e E) CORTADAS BAIXAS, como o jogo mostra a casa por dentro:
+  // a parede inteira tapava a sala. Mesmo desenho do jogo, só a parte de baixo (o.h). Vão da porta do quarto em i = 4.
+  const BAIXA = { h: .42 };
+  if (comQuarto) {
+    C.chao(PISO.madeira, 0, 8, 5, 11, { y: .02 });
+    for (let j = 8; j <= 11; j++) C.parede('W', P[0], 0, j);
+    if (completa) for (let j = 8; j <= 11; j++) C.parede('W', 'walls_interior_detailing_01_32', 0, j, { off: .012 });
+    for (let i = 0; i <= 5; i++) if (i !== 4) C.parede('N', P[1], i, 8, BAIXA);   // sala | quarto
+    for (let i = 0; i <= 5; i++) C.parede('N', E[1], i, 12, BAIXA);               // fundo da casa (lado da câmera)
+    for (let j = 8; j <= 11; j++) C.parede('W', E[0], 6, j, BAIXA);
+    // cama de madeira (cabeceira na parede, colchão na altura do jogo), criado-mudo e guarda-roupa do jogo, tapete e quadro
+    const PE = C.obj('furniture_bedding_01_26', 2, 9, { d: 1.0, dz: -.03 });
+    C.assento('furniture_bedding_01_27', 2, 8, { encosto: 'N', hs: PE.userData.h, d: 1.0, dz: .05 });
+    C.obj('furniture_storage_01_48', 1, 8, { w: .6, d: .55 }); C.obj('furniture_storage_02_33', 5, 8, { w: .9, d: .7 });
+    [['floors_rugs_01_6', 2, 10], ['floors_rugs_01_7', 3, 10], ['floors_rugs_01_0', 2, 11], ['floors_rugs_01_1', 3, 11]].forEach(([n, i, j]) => C.chao(n, i, j, i, j, { y: .03 }));
+    C.parede('W', 'walls_decoration_01_52', 0, 9.5, { off: .015 });
+  }
+  // paredes externas do lado da câmera (cortadas baixas): cozinha ao sul (j = 8) e a leste (i = 10)
+  for (let i = comQuarto ? 6 : 0; i <= 9; i++) C.parede('N', E[1], i, 8, BAIXA);
+  for (let j = 0; j <= 7; j++) C.parede('W', E[0], 10, j, BAIXA);
   return { C, at: C.at, P, poltrona };
 }
 

@@ -114,16 +114,29 @@ def inventario():
     for a in sorted(set(re.findall(r'"A_([a-z]+)":\[', animais))):
         add('animal.' + a, 'Animal: ' + a, 'animal', 'assets/animais.js#A_' + a,
             ''.join(re.findall(r'"A_%s[^"]*":\{"n":[^}]{0,400}' % a, animais)) or a, auso, 'imagem')
-    for c in sorted(set(re.findall(r'"((?:cow|sheep|hen|rooster|chicken)_[A-Za-z0-9_]+)":\{"n":', animais))):
-        add('animacao.' + c, 'Animação do jogo (animal): ' + c, 'animacao', 'assets/animais.js',
-            clip_json(animais, c), usos(citado(c)), 'video')
-
-    # 100 animações do jogo (humanos/zumbis); a linha do clipe em pz.js AJUSTE_CLIP entra no hash (correção = versão nova)
+    # a linha do clipe em pz.js AJUSTE_CLIP entra no hash (correção = versão nova), com o que ela usa (atadura, roupa)
     aj = bloco(pz, 'AJUSTE_CLIP') or ''
 
     def ajuste(c):
         m = re.search(r'^\s*%s:.*$' % re.escape(c), aj, re.M)
-        return m.group(0).strip() if m else ''
+        if not m:
+            return ''
+        linha = m.group(0).strip()
+        if 'atadura:' in linha:
+            linha += ''.join(bloco(pz, n) or '' for n in ('ATAD', 'gaze', 'atadura'))
+        if 'roupa:' in linha:
+            linha += bloco(pz, 'ROUPAS') or ''
+        return linha
+
+    # galinha e galo: olhos, bico, crista e barbela (pz.js AVE) entram no hash das animações da ave
+    AVE = {'hen': 'A_hen', 'rooster': 'A_rooster'}
+    ave = ''.join(bloco(pz, n) or '' for n in ('aveCores', 'avePecas'))
+    for c in sorted(set(re.findall(r'"((?:cow|sheep|hen|rooster|chicken)_[A-Za-z0-9_]+)":\{"n":', animais))):
+        a = AVE.get(c.split('_')[0])
+        add('animacao.' + c, 'Animação do jogo (animal): ' + c, 'animacao', 'assets/animais.js',
+            clip_json(animais, c) + ajuste(c) + ((chave_obj(pz, 'AVE', a) or '') + ave if a else ''), usos(citado(c)), 'video')
+
+    # 100 animações do jogo (humanos/zumbis)
 
     for c in re.findall(r'"([sz]_[A-Za-z0-9_]+)":\{"n":', models):
         quem = 'zumbi' if c.startswith('z_') else 'sobrevivente'
