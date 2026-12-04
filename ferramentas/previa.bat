@@ -27,8 +27,10 @@ echo [1/4] Fatos validados...
 cd projeto
 if not exist out mkdir out
 if exist "audio\n%NN%_elevenlabs.mp3" (
-  echo [2/4] EP%NN% ja tem a voz real: mantida. Pulando a voz provisoria e os tempos.
-  echo [3/4] ^(sem tempos novos^)
+  echo [2/4] EP%NN% ja tem a voz real: mantida. Pulando a voz provisoria.
+  copy /y "audio\n%NN%_elevenlabs.mp3" "audio\n%NN%.mp3" >nul || goto :erro
+  echo [3/4] Tempos da voz real...
+  if exist "audio\n%NN%.tempos.txt" (%PY% ..\ferramentas\aplicar_tempos.py %NN% audio\n%NN%.tempos.txt || goto :erro) else echo AVISO: sem audio\n%NN%.tempos.txt: usando os tempos do cfg.
 ) else (
   echo [2/4] Voz provisoria do EP%NN%...
   set PZ_TTS_LS=1.0

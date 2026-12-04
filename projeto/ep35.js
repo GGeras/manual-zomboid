@@ -10,7 +10,8 @@ const { clamp, lerp, easeOut, face } = U;
 // ---------- lugares ----------
 const H = horta(260, -260), A = (i, j) => H.at(i, j);   // EP28: mesma horta, mesmas coordenadas
 const CASA = casaDentro(-60, 80), KC = CASA.C, K = KC.at;   // EP33: casa completa (herança)
-const TARDE = luzInterior(KC, { janelas: [['N', 3], ['W', 3]], abajur: [0, 1], hora: 'tarde', frestas: true });
+// 04/12 (Jose: sala "muito forte e artificial"): sem o abajur (poça de luz laranja no chão, brilho na parede e PointLight 6); só a luz das janelas
+const TARDE = luzInterior(KC, { janelas: [['N', 3], ['W', 3]], hora: 'tarde', frestas: true });
 S.g.traverse(o => { o.renderOrder = 2; });
 
 // livro na mão (revista): modelo do jogo, anexo do jogo (como o EP19)
@@ -45,7 +46,7 @@ const limpa = () => { TARDE.off(); BOOK.visible = false; clima('', 0); clarao(0)
 const fora = () => { limpa(); light('day'); tileLuz(new THREE.Color(1.14, 1.14, 1.14)); clima('sol', 1); H.C.show(); };
 // 04/12 (Jose, 3 rodadas: "iluminação da casa MUITO FORTE"). Causa: TARDE.set(f) chama tileLuz() por dentro (frestas: #d9c3a6) e SOBRESCREVIA o meu tileLuz,
 // que vinha antes. Agora o tileLuz vem DEPOIS do set: #9a8f7f (≈ 30% mais escuro que o #d9c3a6 que de fato aparecia nas prévias).
-const dentro = f => { limpa(); light('dawn'); KC.show(); TARDE.set(f); tileLuz('#9a8f7f'); };
+const dentro = f => { limpa(); light('dawn'); KC.show(); TARDE.set(f); tileLuz('#b0a594'); };
 
 // ---------- pontos ----------
 const junto = nome => { const c = H.canteiro(nome); return { x: c.x + .35, z: c.z + .75, ry: Math.PI }; };   // agachado de frente para o canteiro (como no EP28)

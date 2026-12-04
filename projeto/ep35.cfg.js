@@ -1,4 +1,4 @@
-// EP 35 — Conservas (B42.22) — RASCUNHO v1 (04/12): voz provisória (Piper); T/END abaixo são estimados e o previa-ep35.bat refaz (aplicar_tempos.py).
+// EP 35 — Conservas (B42.22) — RASCUNHO v1 (04/12): voz REAL do ElevenLabs (04/12, 44,7 s, check_vo.py: Narração OK, custo 0,055); T/END = início de cada frase (−0,1 s) e END = duração + 0,5 s. A previa.bat mantém esta voz (audio\n35_elevenlabs.mp3).
 // Fatos: info-validada/conservas.md. Prazos em dias de jogo, padrão Apocalipse, fora da geladeira. Número só os da tabela.
 // W(i, 'trecho') = quadro em que a voz chega ao trecho (proporção de letras).
 const LAB = 'PROJECT ZOMBOID · <b>CONSERVAS</b>';
@@ -19,7 +19,7 @@ window.EP = {
   itens: ["Item_Cabbage", "Item_CabbageRotten", "Item_JarBrown", "Item_JarLid", "Item_JarEmpty2", "profession_chef2", "profession_farmer2", "trait_cook", "trait_gardener", "Item_Vinegar", "Item_Salt", "Item_WaterBottle_Full", "Item_Tomato", "Item_KnifeChopping", "Item_MagazineFarming5"],
   OFF: 1.3,
   luz: { padrao: 'interior-tarde', 0: 'exterior-dia', 1: 'exterior-dia' },
-  T: [0, 3.67, 6.53, 13.67, 22.2, 27.0, 32.6, 36.73, 39.8, 47.2], END: 51.07,
+  T: [0.0, 3.7, 6.52, 12.93, 20.01, 24.19, 29.21, 32.81, 35.32, 41.79], END: 45.25,
   scenes: [{ at: 0 }, { at: 1, lab: LAB }, { at: 2, lab: LAB }, { at: 3, lab: LAB }, { at: 4, lab: LAB }, { at: 5, lab: LAB }, { at: 6, lab: LAB }, { at: 7, lab: LAB }, { at: 8, lab: LAB }, { at: 9 }],
   titles: [
     { i: 0, a: "Repolho:", b: "4 dias", aSize: 110, size: 128 },
