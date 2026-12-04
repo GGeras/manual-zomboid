@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-04 · bruno (Claude) · Catálogo fase 4: `validar.py` avisa (sem erro) item do catálogo não aprovado por episódio, com etapa; `--ep NN` lista item por item; status lido da Central com cache offline em `projeto/out/catalogo/status.json` (`ferramentas/catalogo_aviso.py`); regra no `CLAUDE.md`. Por quê: briefing do catálogo, fase 4 (trava antes do render final).
 - 2026-12-04 · jose (Claude) · Catálogo: correções da revisão do Jose de 03/12 (28 animações) por `AJUSTE_CLIP` no `pz.js` (raiz do jogo mantida = pés sem deslizar, apoio no chão com cabeça/mãos, pescoço menos solto, mãos na cabeça/perna sem atravessar, velocidade, volta de loop suave, atadura, pijama no s_asleep, andar de ré no s_bwdaimhg, notas de uso no s_attack2h/s_attackbat); a linha do clipe entra no hash (versão sobe). Por quê: revisão do catálogo de 03/12, sessão d4d42858.
 - 2026-12-04 · jose (Claude) · Catálogo: prévias das 18 animações de animais (vaca, ovelha, galinha, galo) em loop, na escala do EP16. Por quê: revisar os animais antes de usar nos vídeos.
 - 2026-12-04 · jose (Claude) · Catálogo: prévias girando 360° de 69 objetos, veículos e modelos do jogo (armas, mochilas, roupas, carros, animais); cabelos num personagem girando. Por quê: revisar os modelos antes de usar nos vídeos.

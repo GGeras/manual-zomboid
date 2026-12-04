@@ -4,6 +4,7 @@
 Uso (na raiz do repo):
   python ferramentas/validar.py           confere tudo (erro se o fatos.json estiver desatualizado)
   python ferramentas/validar.py --gerar   regera o fatos.json a partir das tabelas de info-validada/ e confere
+  python ferramentas/validar.py --ep NN   mostra item por item do catálogo não aprovado no EPNN (sem --ep: resumo por episódio)
 """
 import os, re, sys, json, unicodedata, subprocess
 
@@ -102,6 +103,14 @@ for d, dirs, files in os.walk('.'):
         ext = os.path.splitext(n)[1].lower(); sz = os.path.getsize(p)
         if ext in PROIBIDO: erros.append(f'{p}: vídeo/zip não vai no repo (Drive + videos/LINKS.md)')
         elif sz > 50 * 2**20 and ext not in LFS_EXT: erros.append(f'{p}: {sz >> 20} MB fora do LFS')
+
+# catálogo: item usado por episódio e não aprovado na Central (só aviso; nunca erro)
+sys.path.insert(0, os.path.join(RAIZ, 'ferramentas'))
+try:
+    import catalogo_aviso
+    avisos += catalogo_aviso.avisos(catalogo_aviso.ep_arg(sys.argv[1:]))
+except Exception as ex:
+    avisos.append(f'status do catálogo indisponível ({ex.__class__.__name__})')
 
 for a in avisos: print('AVISO:', a)
 for e in erros: print('ERRO:', e)
