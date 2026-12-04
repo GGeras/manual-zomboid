@@ -16,6 +16,10 @@ if not exist "%MEDIA%" echo Jogo nao encontrado neste PC. Ajuste o caminho em ME
 set PY=python
 where py >nul 2>nul && set PY=py -3
 if /i "%~2"=="commit" goto :passo4
+rem ja rodou 1-3 nesta branch (candidatos extraidos)? retoma direto no passo 4
+for /f %%B in ('git branch --show-current') do set "CUR=%%B"
+if "%CUR%"=="%BRANCH%" if exist referencias\sprites-candidatos goto :passo4
+if "%CUR%"=="%BRANCH%" if exist %CAND% goto :passo4
 
 echo === 0/4 main atualizada + branch jose/revisao-0412
 git fetch origin || goto :erro
