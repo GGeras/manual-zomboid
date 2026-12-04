@@ -13,6 +13,8 @@ Tipos suportados:
   animacao.s_* / z_* / animais -> .mp4 em loop (render.mjs + catalogo.html)
   personagem.* / zumbi.*       -> .jpg do modelo parado (shot.mjs + catalogo.html)
   objeto/veiculo/modelo (malhas de models.js) -> .mp4 girando 360°
+  animal.*                     -> .mp4 do animal parado girando 360°
+  objeto.* de sets.js/cenarios.js -> .mp4 montado em catalogo-prev.js (lista IDS de lá)
   som.*                        -> .mp3 do som do jogo (ffmpeg, sem render)
   tela.<print>                 -> .jpg do print de referencias/telas-do-jogo (sem render)
   clima.* / acao.* / efeito.*  -> .mp4 montado em catalogo-prev.js (lista IDS de lá)
@@ -42,6 +44,8 @@ def modo(i):
     if re.match(r'^animacao\.([sz]|cow|sheep|hen|rooster)_', i['id']):
         return 'video'
     if i['categoria'] in ('objeto', 'veiculo', 'modelo') and 'models.js#' in i['arquivo']:
+        return 'video'
+    if i['categoria'] == 'animal':
         return 'video'
     if i['categoria'] in ('personagem', 'zumbi'):
         return 'foto'

@@ -2,10 +2,12 @@
 //   clima.*  -> 4 s do efeito num lugar fixo de cenarios.js (rua(500, 500); luzInterior num quarto), câmera dos vídeos (camOn)
 //   acao.*   -> loop no SOBREVIVENTE ou no zumbi 0, mesma câmera das animações s_/z_ (as ações do engine.js como nos episódios)
 //   efeito.* -> vídeo curto do efeito no SOBREVIVENTE ou no zumbi 0
+//   objeto.* -> itens de sets.js girando 360° (como as malhas); árvore/arbustos num ladrilho do jogo; COLCHAO = cama do jogo com o personagem deitado
 // montar(cat, nome) devolve { FR, render(f) } ou null (sem prévia). render(f) é chamado depois de frame(f) e antes do draw().
-import { setCam, pose, light, S, Z, PZ, THREE, strike, shoveAt, stompAt, zWalk, burst, puff, flashAt, swoosh, hitFx } from './engine.js';
+import { setCam, pose, light, S, Z, PZ, THREE, scene, strike, shoveAt, stompAt, zWalk, burst, puff, flashAt, swoosh, hitFx } from './engine.js';
 import * as CEN from './cenarios.js';
-import { fire, rain, inHand, inHandL, bottle, itGas } from './sets.js';
+import { fire, rain, inHand, inHandL, bottle, itGas, collector, COL, pot, potAt, tub, itPlanks, itNails, itBags, itMag, itScrap } from './sets.js';
+import { cena } from './tiles.js';
 import { empunhadura, machadoNaMao } from './empunhar.js';
 import { tomarRemedio, quadroPills, DUR as DUR_PILLS } from './tomar.js';
 
@@ -101,7 +103,37 @@ function efeito(nome) {
   return null;
 }
 
+// ---------- objetos (sets.js e cenarios.js) ----------
+// itens de sets.js: o objeto do próprio motor no ponto (0, 0), girando 360° em 4 s; câmera pela caixa do objeto (como as malhas de models.js)
+const ITEM = { collector: () => { collector(0, 0, 1, .6); return COL; }, pot: () => { potAt(0, 0, 0, 1); return pot; }, bottle: () => bottle,
+  itPlanks: () => itPlanks, itNails: () => itNails, itBags: () => itBags, itGas: () => itGas, itMag: () => itMag, itScrap: () => itScrap };
+let BANHEIRA = null;   // tubWater: a água fica dentro da banheira da casa (sets.js) -> cópia da banheira com a água a 45%
+function objeto(nome) {
+  if (ITEM[nome] || nome === 'tubWater') {
+    const pega = () => { if (nome !== 'tubWater') { const o = ITEM[nome](); o.visible = true; return o; }
+      if (!BANHEIRA) { BANHEIRA = tub.clone(true); BANHEIRA.position.set(0, 0, 0); BANHEIRA.traverse(c => { if (c.isMesh && c.geometry.parameters?.height === .02) c.position.y = .3; }); scene.add(BANHEIRA); }
+      BANHEIRA.visible = true; return BANHEIRA; };
+    let cx = null;
+    return { FR: 120, render: f => { soZ(); const o = pega(); o.rotation.y = RY + f / 120 * Math.PI * 2; o.position.x = 0; o.position.z = 0;
+      if (!cx) { o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3()); cx = { alto: Math.max(sz.y, Math.hypot(sz.x, sz.z) * .9, .25), cy: sz.y / 2 }; }
+      setCam(0, 0, cx.alto * 1.9, cx.cy, { still: true }); } };
+  }
+  // sprites do jogo (cenarios.js): um ladrilho de grama com a peça no meio, luz do dia, câmera dos vídeos
+  const C = cena(LX, LZ), p = C.at(0, 0); C.chao(CEN.PISO.grama, -4, -4, 4, 4, { seed: 7 });
+  const parado = (h, sy) => ({ FR: 60, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, h, sy); } });
+  if (nome === 'arvore') { CEN.arvore(C, 0, 0, 'verao', 0); return parado(9, .62); }
+  if (nome === 'arbustoFruta') { CEN.arbustoFruta(C, 0, 0); return parado(3.2, .5); }
+  if (nome === 'ARBUSTO') { CEN.ARBUSTO.forEach((n, k) => C.obj(n, k % 3 - 1, Math.floor(k / 3) - 1, { w: .55, d: .55 })); return parado(5, .5); }
+  if (nome === 'COLCHAO') {   // altura do colchão: deitado na cama do jogo como no EP20 (raiz no chão; a animação do jogo já traz a altura da cama)
+    const Q = CEN.quarto(LX, LZ, { cama: ['furniture_bedding_01_27', 'furniture_bedding_01_26'] }), L = Q.at(2, .35);
+    return { FR: 60, render: f => { light('day'); CEN.clima('', 0); CEN.tileLuz('#ffffff'); Q.C.show(); Q.cama.sobrepor(true);
+      pose(S, { x: L.x, z: L.z, ry: 0, clip: ['s_asleep', f, true] }); soS(); S.g.position.y = 0; S.shadow.visible = false; CEN.camOn(CAM, L.x + .3, L.z + .5, 5.8, .64); } };
+  }
+  return null;
+}
+
 export function montar(cat, nome) {
+  if (cat === 'objeto') return objeto(nome);
   if (cat === 'clima') return clima(nome);
   if (cat === 'acao') return acao(nome);
   if (cat === 'efeito') return efeito(nome);
@@ -113,4 +145,5 @@ export const IDS = {
   acao: ['swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold', 'flinch', 'jolt', 'attack', 'bite', 'zdead0', 'zdead1', 'zdead2', 'zwalk',
     'machadoNaMao', 'empunhadura', 'tomarRemedio', 'quadroPills', 'ik', 'tronco', 'gira', 'inHand', 'inHandL'],
   efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire'],
+  objeto: ['collector', 'pot', 'bottle', 'tubWater', 'itPlanks', 'itNails', 'itBags', 'itGas', 'itMag', 'itScrap', 'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'],
 };
