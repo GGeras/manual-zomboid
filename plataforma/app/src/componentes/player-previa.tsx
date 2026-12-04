@@ -77,7 +77,7 @@ export function PlayerPrevia({ url, tipo, nome, video, marcas = [], grande = fal
 
   if (tipo === 'audio') return <audio src={url} controls className="w-full" />
 
-  const caixa = `relative mx-auto aspect-[9/16] w-full overflow-hidden rounded-md border border-borda ${grande ? 'max-h-[calc(100dvh-11rem)]' : 'max-h-[56vh]'}`
+  const caixa = `relative mx-auto aspect-[9/16] w-full overflow-hidden rounded-md border border-borda ${grande ? 'max-h-[calc(100dvh-23rem)]' : 'max-h-[56vh]'}`
   const midia = 'size-full object-contain transition-transform duration-150'
   const estilo = { transform: `scale(${zoom})`, transformOrigin: origem }
   const mira = (e: MouseEvent<HTMLElement>) => {

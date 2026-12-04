@@ -53,6 +53,13 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - Resolver, reabrir e apagar (só a própria anotação aberta) ficam em cada anotação.
   - **Aprovar** a versão atual também resolve as anotações abertas.
   - J/K ou ↓/↑ passam de item.
+- Ferramentas de revisão:
+  - **Player da prévia:** velocidade de 0,25× a 2×, quadro a quadro, trecho A–B em loop, zoom até 3× no ponto do mouse e fundo escuro, claro ou xadrez. As anotações com momento aparecem marcadas na linha do tempo.
+  - **Etiqueta da anotação** (Pose/mãos, Pés/chão, Velocidade, Loop, Posição, Rotação, Escala, Roupa/cor, Atravessa, Som, Luz/câmera, Fidelidade): a nota sai como `[Velocidade] ...`, e o `.txt` ganha a seção "ONDE CORRIGIR", que diz onde mexer em cada tipo.
+  - **Filtro por episódio:** o menu mostra quantos itens de cada episódio ainda não estão aprovados.
+  - **Aprovar em lote:** marcar os itens (caixa ou X) e clicar em **Aprovar selecionados**.
+  - **Modo foco (F):** tela inteira, com a lista estreita e a prévia grande. Esc sai.
+  - **Atalhos (?):** J/K item · Espaço play · ← → quadro · [ ] velocidade · I/O/L trecho · Z zoom · B fundo · M momento · N anotar · Shift+A aprovar · X selecionar.
 - **Revisão (sessão):**
   - **Começar revisão** abre uma sessão sua (uma por membro).
   - Tudo o que você anota ou aprova a partir daí entra nela.
