@@ -12,7 +12,8 @@ export const PISO = {
   madeira: ['floors_interior_tilesandwood_01_42'], cozinha: ['floors_interior_tilesandwood_01_0'], telhado: ['floors_exterior_street_01_16'],
 };
 // paredes do jogo: [W, N, canto, janela W, janela N] (walls_*_house_01: cada grupo de 16 tem duas cores)
-const PAR = { tora: [0, 1, 2, 9, 8].map(i => 'walls_logs_' + i), toras: [0, 1, 2, 8, 9].map(i => 'walls_logs_' + i),   // toras: janela de cada borda certa (_8 = W, _9 = N; a 'tora' da horta tem as duas trocadas) siding: [32, 33, 34, 40, 41].map(i => 'walls_exterior_house_01_' + i), tijolo: [4, 5, 6, 12, 13].map(i => 'walls_exterior_house_01_' + i),
+// toras: janela de cada borda certa (_8 = W, _9 = N; a 'tora' da horta tem as duas trocadas)
+const PAR = { tora: [0, 1, 2, 9, 8].map(i => 'walls_logs_' + i), toras: [0, 1, 2, 8, 9].map(i => 'walls_logs_' + i), siding: [32, 33, 34, 40, 41].map(i => 'walls_exterior_house_01_' + i), tijolo: [4, 5, 6, 12, 13].map(i => 'walls_exterior_house_01_' + i),
   bege: [36, 37, 38, 44, 45].map(i => 'walls_interior_house_01_' + i), azul: [64, 65, 66, 72, 73].map(i => 'walls_interior_house_01_' + i) };
 
 // fachada de casa vista da rua: parede da frente (N do ladrilho j0) + lateral (W do ladrilho i1+1) + telhado plano. Janela nas posições dadas.
