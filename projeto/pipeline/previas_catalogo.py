@@ -40,8 +40,29 @@ TELAS = {'tela.criacao': ('ep13.html', 9),   # 9 s: tela inteira (como o print);
          'tela.saude': ('ep15.html', 31), 'tela.busca': ('ep21.html', 21)}
 
 
+def trecho(i):
+    """(página, início, fim em segundos) do trecho do episódio que mostra uma animação de animacoes.js."""
+    chave = i['arquivo'].split('#')[1]
+    m = re.search(r"^\s*%s: \{ (.*)$" % chave, (PROJ / 'animacoes.js').read_text(encoding='utf-8'), re.M)
+    d = dict(re.findall(r"(\w+): '?(-?[\w.]+)'?", m.group(1).split('uso:')[0].split("',", 1)[1]))
+    cfg = (PROJ / ('ep%s.cfg.js' % d['ep'])).read_text(encoding='utf-8')
+    off = float(re.search(r'OFF:\s*([\d.]+)', cfg).group(1))
+    T = [float(x) for x in re.search(r'\bT:\s*\[([^\]]*)\]', cfg).group(1).split(',')]
+    fim_voz = float(re.search(r'END:\s*([\d.]+)', cfg).group(1))
+    k = int(d['cena'])
+    if k < 0:   # abertura
+        return 'ep%s.html' % d['ep'], 0, (round(off * 30) - 3) / 30
+    corte = lambda n: 0 if n == 0 else (round((T[n] + off) * 30) - 3) / 30
+    a = max(corte(k), (round(off * 30) - 3) / 30)
+    b = corte(k + 1) if k + 1 < len(T) else fim_voz + off + .8
+    de, ate = float(d.get('de', 0)), float(d.get('ate', 1))
+    return 'ep%s.html' % d['ep'], a + (b - a) * de, a + (b - a) * ate
+
+
 def modo(i):
     """Como fazer a prévia do item (None = ainda não suportado)."""
+    if i['arquivo'].startswith('animacoes.js#'):
+        return 'trecho'
     if re.match(r'^animacao\.([sz]|cow|sheep|hen|rooster)_', i['id']):
         return 'video'
     if i['categoria'] in ('objeto', 'veiculo', 'modelo') and 'models.js#' in i['arquivo']:
@@ -64,7 +85,7 @@ def modo(i):
     return None
 
 
-EXT = {'video': '.mp4', 'foto': '.jpg', 'som': '.mp3', 'print': '.jpg', 'mapa': '.jpg', 'tela': '.jpg'}
+EXT = {'trecho': '.mp4', 'video': '.mp4', 'foto': '.jpg', 'som': '.mp3', 'print': '.jpg', 'mapa': '.jpg', 'tela': '.jpg'}
 
 
 def main():
@@ -92,6 +113,10 @@ def main():
         dst = OUT / (i['id'] + EXT[m])
         if m == 'video':
             r = roda(['node', str(SKILL / 'scripts' / 'render.mjs'), page + '?id=' + i['id'], str(dst),
+                      '--scale', '0.4', '--fps', '30', '--preset', 'veryfast', '--crf', '26'])
+        elif m == 'trecho':
+            pag, a, b = trecho(i)
+            r = roda(['node', str(SKILL / 'scripts' / 'render.mjs'), pag, str(dst), '--from', '%.3f' % a, '--to', '%.3f' % b,
                       '--scale', '0.4', '--fps', '30', '--preset', 'veryfast', '--crf', '26'])
         elif m == 'foto':   # foto do canvas (1080x1920) -> jpg 540x960
             png = OUT / (i['id'] + '.tmp.png')

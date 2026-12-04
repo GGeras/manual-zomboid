@@ -17,7 +17,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 
 ## 3. Validar um fato
 1. Fonte: arquivos do jogo (`media/scripts/generated` números; `lua/shared/Translate/PTBR` nomes; `lua/shared/Sandbox/Apocalypse.lua` padrões) → web com build 42.20+.
-2. Conflito = não afirma. B41 ou sem build = rascunho.
+2. **O código do jogo é a referência absoluta** (Jose, 04/12): `projectzomboid.jar` e `media/` vencem wiki, guia e relato. Conflito sem resposta no código = não afirma. B41 ou sem build = rascunho.
 3. Confirmado: mover para `info-validada/<tema>.md` com build e fonte → `validar.py --gerar` → PR. CI `validar` verde → quem abriu faz o merge (sem code review).
 
 ## 4. Regras do canal (Jose)
@@ -31,9 +31,12 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 8. Render sempre pelo `.bat` (`ferramentas/rodar.bat` ou o do episódio): ele ajusta ao hardware. Não chamar `build.py` direto para render nem fixar GPU/jobs.
    - Antes do render final de episódio: `python ferramentas/validar.py --ep NN` e conferir os avisos do catálogo. Item não aprovado só entra com o ok do Jose.
 9. Capas: v5, `canal/padrao-capas.md`. **Capa só no render FINAL** (alta qualidade); nunca em rascunho/prévia (os `.bat` de prévia não geram capa).
+   - **Animações e elementos** (Jose, 04/12): o que for criado ou mudado numa edição mora em `projeto/animacoes.js` (linha em `ANIMACOES`) ou em `AJUSTE_CLIP` (`pz.js`). No render FINAL, junto da capa, o `build.py` (etapa `catalogo`) sobe à Central, para revisão, com ANTES | DEPOIS (`plataforma/scripts/catalogo_mudancas.py NN`; `--simular` só lista). **Abertura é sempre o mesmo take** (zumbi no vermelho avançando na câmera), nunca com o cenário do episódio; versão fluida: `window.EP.abertura = aberturaZumbi`.
 10. Depois de cada trabalho: CHANGELOG + docs do que mudou. Entregue nunca é sobrescrito: anterior vai para `versoes/`.
 11. Gancho, texto por rede, horário e temas: `canal/regras-conteudo-redes.md` (REGRA obriga; INDICATIVO orienta). Roteiro, capa, post e ideias leem só esse doc.
 12. **Lugares de gravação** (`canal/lugares-de-gravacao.md`): lugar fixo, melhorado a cada episódio com detalhes fiéis ao jogo. Aprovado = travado, nunca trocar. Ler antes de mexer em cenário.
+
+13. **Volume** (Jose, 04/12): vídeo inteiro em -16 LUFS (mín -17, máx -15), pico -1,5 dBTP, música -33 LUFS (nunca acima). Números em `canal/padrao-audio.md`; o `build.py` aplica.
 
 ### Economia de tokens e voz
 - Render não gasta token: não checar. Um chat por 1–2 vídeos. Pedir arquivos do PC pelo nome.

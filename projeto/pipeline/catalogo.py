@@ -71,6 +71,11 @@ for f in sorted(glob.glob(os.path.join(PROJ, 'ep[0-9][0-9]*.js')) + glob.glob(os
     with open(f, encoding='utf-8', errors='replace') as fh:
         EPS[ep] = EPS.get(ep, '') + fh.read()
 
+# o episódio que chama uma função de animacoes.js também usa o que ela usa (clipes, sprites)
+_ANIM = ler('animacoes.js')
+for ep, t in list(EPS.items()):
+    EPS[ep] = t + ''.join(bloco(_ANIM, f) or '' for f in re.findall(r'^export function (\w+)', _ANIM, re.M) if re.search(r'(?<![\w.])' + f + r'\s*\(', t))
+
 
 def usos(padrao):
     rx = re.compile(padrao)
@@ -142,6 +147,12 @@ def inventario():
         quem = 'zumbi' if c.startswith('z_') else 'sobrevivente'
         add('animacao.' + c, 'Animação do jogo (%s): %s' % (quem, c), 'animacao', 'assets/pz/models.js',
             clip_json(models, c) + ajuste(c), usos(citado(c)), 'video', "pose(h, { clip: ['%s', quadro, loop] })" % c)
+
+    # animações e efeitos criados nos episódios (animacoes.js): uma linha em ANIMACOES + a função; prévia = trecho do episódio de exemplo
+    anim = ler('animacoes.js')
+    for m in re.finditer(r"^\s*(\w+): \{ nome: '([^']+)'.*$", bloco(anim, 'ANIMACOES') or '', re.M):
+        add('animacao.ep.' + m.group(1), m.group(2), 'animacao', 'animacoes.js#' + m.group(1),
+            m.group(0).strip() + (bloco(anim, m.group(1)) or ''), usos(palavra(m.group(1))), 'video', m.group(1) + '(...)')
 
     # ações v3 (engine.js); jogo() = o clipe do jogo de cada ação (modelos pz), entra no hash de cada uma
     jg = bloco(eng, 'jogo') or ''

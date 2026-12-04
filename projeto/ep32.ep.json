@@ -17,28 +17,68 @@
    -16
   ],
   [
-   "player_on_fire_start_01",
+   "PZ_Fire",
    {
-    "f": 3,
-    "dt": 0.3
+    "f": 1,
+    "dt": 0.1
    },
-   -14
+   -15
   ],
   [
-   "BH_MalePlayer_PainLoopFire_01",
+   "PZ_Fire",
+   {
+    "f": 2,
+    "dt": 0.1
+   },
+   -20
+  ],
+  [
+   "PZ_Fire",
    {
     "f": 3,
-    "dt": 0.9
+    "dt": 0.1
+   },
+   -12
+  ],
+  [
+   "campfire",
+   {
+    "f": 3,
+    "dt": 0.1
+   },
+   -15
+  ],
+  [
+   "PZ_Fire",
+   {
+    "f": 4,
+    "dt": 0.1
+   },
+   -18
+  ],
+  [
+   "PZ_Fire",
+   {
+    "f": 5,
+    "dt": 0.1
+   },
+   -20
+  ],
+  [
+   "campfire",
+   {
+    "f": 6,
+    "k": 0.45
    },
    -16
   ],
   [
    "campfire",
    {
-    "f": 6,
-    "dt": 0.3
+    "f": 7,
+    "dt": 0.1
    },
-   -16
+   -18
   ]
  ],
  "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
@@ -50,15 +90,11 @@
   "tint": "rgba(0,0,0,.15)",
   "linhas": [
    [
-    "FOGÃO",
+    "FOGÃO ACESO",
     "osso"
    ],
    [
-    "ESQUECIDO",
-    "osso"
-   ],
-   [
-    "QUEIMA TUDO",
+    "ADEUS BASE",
     "vermelho"
    ]
   ],
@@ -82,14 +118,14 @@
  },
  "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
  "post": {
-  "titulo": "Fogo no Project Zomboid: como apagar e não perder a base (B42)",
+  "titulo": "Fogo na base: como apagar o incêndio (B42)",
   "gancho": "Fogão esquecido queima a base inteira. Extintor, saco de areia ou água de balde apagam.",
   "pontos": [
    "No Apocalipse o fogo se espalha",
    "Zumbi em chamas espalha fogo",
    "Extintor: botão direito → Apagar Fogo",
    "Saco de areia, cascalho ou terra também apagam",
-   "Fogueira guarda no máximo 8 horas de combustível"
+   "No Apocalipse, a fogueira guarda no máximo 8 horas de combustível"
   ],
   "pergunta": "Já perdeu uma base no fogo?",
   "tags": [
@@ -97,9 +133,10 @@
    "projectzomboidbr",
    "dicasdejogos",
    "survivalgame"
-  ]
+  ],
+  "sem_sufixo": true
  },
- "roteiro": "[sério] Um fogão esquecido aceso pode queimar sua base inteira. [calmo] No modo Apocalipse, o fogo se espalha depois que começa. [tenso] O próprio jogo avisa: desliga o fogão quando terminar, a menos que queira cozinhar sua casa também. [sério] Gente e zumbi pegam fogo. E zumbi em chamas espalha o fogo por onde anda. [confiante] O extintor apaga incêndio em construção e em pessoa. Clica com o botão direito: Apagar Fogo. [calmo] Sem extintor? Saco de areia, de cascalho ou de terra também apagam. E água, mas de balde: um gole de garrafa não adianta. [calmo] Fogueira, na quarenta e dois, é com três pedras, pelo menu de construção. E ela guarda no máximo oito horas de combustível. [confiante] Fogueira longe da casa, fogão desligado e um extintor ou saco de areia sempre perto.",
+ "roteiro": "[sério] Um fogão esquecido aceso pode queimar sua base inteira. [calmo] No modo Apocalipse, o fogo se espalha depois que começa. [tenso] O próprio jogo avisa: desliga o fogão quando terminar, a menos que queira cozinhar sua casa também. [sério] Gente e zumbi pegam fogo. E zumbi em chamas espalha o fogo por onde anda. [confiante] O extintor apaga incêndio em construção e em pessoa. Clica com o botão direito: Apagar Fogo. [calmo] Sem extintor? Saco de areia, de cascalho ou de terra também apagam. E água, mas de balde: um gole de garrafa não adianta. [calmo] Fogueira, na quarenta e dois, é com três pedras, pelo menu de construção. E, no modo Apocalipse, ela guarda no máximo oito horas de combustível. [confiante] Fogueira longe da casa, fogão desligado e um extintor ou saco de areia sempre perto.",
  "fatos": [
   "fogo-fogao",
   "fogo-espalha",

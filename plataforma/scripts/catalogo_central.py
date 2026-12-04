@@ -11,7 +11,7 @@ Uso (na raiz do repo):
 Precisa de SUPABASE_SECRET_KEY no ambiente ou em .env na raiz (fora do git: .gitignore).
 SUPABASE_URL é opcional (padrão: projeto da Central).
 """
-import os, sys, json, urllib.request, urllib.parse
+import os, sys, json, subprocess, urllib.request, urllib.parse
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -21,6 +21,10 @@ TIPOS = {'.mp4': 'video/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.ogg':
 
 def env():
     f = RAIZ / '.env'
+    if not f.exists():   # pasta de trabalho separada (git worktree): vale o .env da pasta principal do mesmo repo
+        r = subprocess.run(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], cwd=RAIZ, capture_output=True, text=True)
+        if r.returncode == 0:
+            f = Path(r.stdout.strip()).parent / '.env'
     if f.exists():
         for l in f.read_text(encoding='utf-8').splitlines():
             if '=' in l and not l.lstrip().startswith('#'):

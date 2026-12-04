@@ -37,3 +37,9 @@ desktop.ini
 # automação: configuração pessoal (pasta do Drive de cada um)
 ferramentas/automacao.local.json
 payload.json
+
+# capas: saídas geradas (cena recortada, herói, folhas)
+projeto/capas/hero/
+projeto/capas/r3d/
+projeto/capas/saida_v5/
+projeto/capas/tmp_*

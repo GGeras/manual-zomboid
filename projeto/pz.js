@@ -202,6 +202,8 @@ export const AJUSTE_CLIP = {
   s_pills:       { apoio: true, raiz: true },   // revisão 04/12: flutuando/deslizando -> raiz do jogo (pés plantados) e apoiada no chão
   s_petcow:      { amp: { Bip01_L_Clavicle: .5, Bip01_L_UpperArm: .5, Bip01_L_Forearm: .5, Bip01_R_Clavicle: .5, Bip01_R_UpperArm: .5, Bip01_R_Forearm: .5 }, rot: { Bip01_L_UpperArm: [0, 0, .2] } },
   s_satchairin:  { raiz: true, vel: .7 },
+  s_death:       { apoio: true, contato: { Bip01_Head: .1, Bip01_Spine1: .12, Bip01_L_Hand: .03, Bip01_R_Hand: .03 } },
+  s_deadfront:   { apoio: true, uso: 'corpo caído de bruços: fim da queda de frente (s_death), sem girar' },
   s_satwipehead: { rot: { Bip01_L_UpperArm: [.2, -.1, 0], Bip01_R_UpperArm: [0, 0, .2] } },
   s_seatedext:   { apoio: true },
   s_shout:       { fecha: 12 },
@@ -209,9 +211,12 @@ export const AJUSTE_CLIP = {
   s_smoke:       { apoio: true, raiz: true },
   s_sprint:      { amp: { Bip01_Neck: 1.4, Bip01_Head: 1.4 } },
   s_stretch:     { apoio: true, raiz: true },
+  s_throwwin:    { raiz: true, vel: .8, uso: 'jogar cadáver por cima da cerca ou pela janela: par com z_thrownwin, mesma origem e rumo (jogo: SpeedScale 0,8)' },
+  s_vomit:       { apoio: true, raiz: true },
   // animais (animalClip): amp = corpo mais solto no andar/correr (revisão 04/12)
   cow_walk:      { amp: { Bip01_Pelvis: 1.6, Bip01_Spine: 1.6, Bip01_Spine1: 1.6, Bip01_Neck: 1.8, Bip01_Neck1: 1.8, Bip01_Head: 1.8, Bip01_Tail1: 1.4 } },
   cow_run:       { amp: { Bip01_Spine1: 2, Bip01_Neck: 2, Bip01_Neck1: 2, Bip01_Head: 1.8, Bip01_Tail: 1.5, Bip01_Tail2: 1.5 } },
+  z_thrownwin:   { raiz: true, vel: .8, uso: 'o corpo arremessado: o próprio clipe leva o corpo por cima do obstáculo' },
   z_climbwin:    { apoio: true, contato: { Bip01_Head: .1, Bip01_L_Hand: .03, Bip01_R_Hand: .03 } },
   z_getupfront:  { apoio: true, contato: { Bip01_Head: .1, Bip01_Spine1: .12, Bip01_L_Hand: .03, Bip01_R_Hand: .03 } },
 };

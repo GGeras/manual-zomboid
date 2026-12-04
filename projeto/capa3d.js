@@ -1,6 +1,8 @@
 // Capas v3: cena 3D isolada (sem chão), fundo preto/branco para recorte por diferença (?c=07&bg=0|1)
 import { THREE, PZ, scene, cam, setCam, frame, draw, pose, S, Z, light, puff, sparks, burst, hitFx, waves, gen, dust, strike, swoosh, flashAt, prop, box, U } from './engine.js';
+import { cena } from './tiles.js';
 import { fire, potAt, pot, FIRE as FIRE_, inHand, rain } from './sets.js';
+import { moscas, cheiro } from './animacoes.js';
 const { R, clamp, lerp } = U;
 const q = new URLSearchParams(location.search), SW = +(q.get('sw') || .15), C = q.get('c') || '08', BG = q.get('bg') === '1' ? '#ffffff' : '#000000';
 const LX = -150, LZ = 150;                              // longe de tudo: nada do mundo aparece
@@ -54,6 +56,26 @@ const FRIDGE = prop(new THREE.Group());
   [[.5, 1.55], [.5, .95]].forEach(([h, y]) => { const hd = box(.04, h * .5, .05, '#8a8a8a'); hd.position.set(.3, y, .37); FRIDGE.add(hd); }); }
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const SC = {
+  // 33 Cadáveres (B42.22) — pá na mão, tossindo com o cheiro; a pilha de zumbis mortos ao lado, moscas e nuvens do cheiro
+  '33': () => { const [x, z] = A(0, 0), px = x + .75, pz_ = z + .05;
+    const pa = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_shovel', 'w_shovel')); pa.visible = true;
+    const mortos = [[0, 0, .3], [.55, .5, 2.2], [-.35, .75, -1.2], [.45, -.5, 1.5], [.1, .35, -2.6]].map(([dx, dz, ry], i) => {
+      pose(Z[i], { x: px + dx, z: pz_ + dz, ry, clip: ['z_floorback', i * 9, false] }); PZ.apoiar(Z[i], 0); return Z[i]; });
+    const sx = x - 1.05, sz = z - .25;
+    pose(S, { x: sx, z: sz, ry: face(sx, sz, px, pz_ + .6), clip: ['s_cough', +(q.get('f') || 20), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    cheiro(puff, { x: px, z: pz_ }, { x: sx + .4, z: sz + .1 }, 30, 1);
+    const M = moscas(30); M.zera(); M(px, pz_, 40, 22, .85);
+    scene.traverse(o => { if (o.visible && o.geometry && o.geometry.type === 'SphereGeometry' && o.geometry.parameters.radius === .013) o.scale.setScalar(1.5); });
+    const guia = [[-1.15, .1], [1.45, -.2]].map(([dx, dz]) => { const o = new THREE.Mesh(new THREE.BoxGeometry(.3, .3, .3)); o.visible = false; o.position.set(px + dx, .15, pz_ + dz); scene.add(o); return o; });   // pés e mãos dos caídos dentro do quadro
+    fit([S, ...mortos, ...guia], .74); },
+  // 32 Fogo (B42.22) — o fogão do jogo pegando fogo e ele recuando, olhando as chamas
+  '32': () => { const [x, z] = A(0, 0); const FG = cena(LX, LZ); const st = FG.obj('appliances_cooking_01_13', 1, 0, { w: .9, d: .9 }); FG.show(); FG.G.updateMatrixWorld(true);
+    const cone = (px, py, pz, k) => { for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(new THREE.ConeGeometry(.1 * k, .5 * k, 7), new THREE.MeshBasicMaterial({ color: i % 2 ? '#ffb020' : '#ff5a1a' })); m.position.set(px + Math.cos(i * 2.4) * .15 * k, py + (.2 + (i % 3) * .05) * k, pz + Math.sin(i * 2.4) * .15 * k); scene.add(m); } };
+    cone(x + 1, 1.0, z, 1.25); cone(x + 1.15, 0, z + .75, .8); cone(x + .35, 0, z - .25, .65);
+    pose(S, { x: x - .1, z: z + .7, ry: face(x - .1, z + .7, x + 1, z), ph: 0, amp: 0, lean: -.16, look: -.05 }); S.bat.visible = false;
+    S.aR.a.rotation.set(-.85, 0, -.35); S.aR.el.rotation.x = -1.6; S.aL.a.rotation.set(-.85, 0, .35); S.aL.el.rotation.x = -1.6;
+    flashAt(x + .8, 1.2, z + .5, '#ff9a40', 2.2, 6);
+    fit([S, st], .84); },
   // 22 Fadiga Muscular — erguendo o machado, exausto (AJUSTAR no PC: machado com as duas mãos, cabeça do machado para a frente)
   '22': () => { const [x, z] = A(0, 0);
     pose(S, { x, z, ry: Math.PI * .5, ph: 0, amp: 0, lean: .25, guard: 1, swing: .15, look: -.2 }); S.bat.visible = true;
@@ -212,7 +234,7 @@ const SC = {
 
 frame(40); light('day'); dust.visible = false;
 scene.background = new THREE.Color(BG); scene.fog = null;
-SC[C](); draw();
+SC[C](); await Promise.all(window.__TILES || []); draw();
 { const out = []; [['S', S], ...Z.map((z, i) => ['Z' + i, z])].forEach(([n, h]) => { if (!h.g.visible) return; const v = h.neck.getWorldPosition(new THREE.Vector3()); v.y += .45; v.project(cam); out.push(n + ':' + Math.round((v.x + 1) / 2 * 1080 * (window.__PR || 1)) + ',' + Math.round((1 - v.y) / 2 * 1920 * (window.__PR || 1))); }); console.warn('HEADS ' + out.join(' ')); }
 if (q.get('dbg')) { const sp = S.g.position; scene.traverse(o => { if (!o.isMesh) return; let v = true; for (let p = o; p; p = p.parent) if (!p.visible) v = false; if (!v) return; const w = o.getWorldPosition(new THREE.Vector3()); if (Math.hypot(w.x - sp.x, w.z - sp.z) < 1.2 && w.y > .9) console.warn('M', o.geometry.type, w.x.toFixed(2), w.y.toFixed(2), w.z.toFixed(2), o.material.color && o.material.color.getHexString(), o.parent && o.parent.type); }); }
 window.__done = true;

@@ -46,7 +46,7 @@ CRITÉRIOS DE ACEITE — um vídeo só é entregue se passar em TODOS (vale do v
 4. SOM
 [ ] Relatório de sons conferido: cada som está na cena e na frase certas
 [ ] Nenhum som atravessa a troca de cena (só os marcados como "livre")
-[ ] Voz acima de tudo; volume final -14 LUFS
+[ ] Voz acima de tudo; volume dentro de `canal/padrao-audio.md` (final -16 LUFS, de -17 a -15)
 [ ] check_vo sem avisos (nenhuma tag lida em voz alta, tempos alinhados)
 
 5. ENTREGA

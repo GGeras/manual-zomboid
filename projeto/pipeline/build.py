@@ -20,7 +20,9 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 SKILL = os.environ.get('SKILL', os.path.expanduser('~/.cache/motionmaxxing'))
 SR, FPS, OFF, TAIL = 48000, 30, 1.3, 2.2
-ep = sys.argv[1]; stages = sys.argv[2:] or ['fatos', 'audio', 'render', 'final', 'check', 'capa', 'post']
+# PADRÃO DE VOLUME (Jose, 04/12) — tabela em canal/padrao-audio.md. LUFS; pico em dBTP.
+VOL = dict(final=-16.0, final_min=-17.0, final_max=-15.0, pico_max=-1.5, curto_max=-12.0, voz=-20.0, musica=-33.0, musica_min=-36.0, musica_max=-33.0)
+ep = sys.argv[1]; stages = sys.argv[2:] or ['fatos', 'audio', 'render', 'final', 'check', 'capa', 'catalogo', 'post']
 MAN = json.load(open(f'ep{ep}.ep.json', encoding='utf-8'))
 cfg = open(f'ep{ep}.cfg.js', encoding='utf-8').read()
 T = json.loads(re.search(r'T: (\[[^\]]*\])', cfg).group(1)); END = float(re.search(r'END: ([\d.]+)', cfg).group(1))
@@ -49,6 +51,15 @@ def when(t):  # número = segundos no vídeo final | {"c": i, "dt": s} = corte d
     L = ((C(i + 1) if i + 1 < len(F) else round(DUR * FPS)) - C(i)) if 'k' in t else 0
     return (base + t.get('k', 0) * L) / FPS + t.get('dt', 0)
 
+def medir(f=None, x=None):
+    """volume de um arquivo ou de um buffer: I (integrado), S (maior janela de 3 s) e pico verdadeiro"""
+    ent = ['-i', f] if f else ['-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-']
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-v', 'verbose', *ent, '-vn', '-af', 'ebur128=peak=true:framelog=verbose', '-f', 'null', '-'],
+                       input=None if f else x.astype(np.float32).tobytes(), capture_output=True).stderr.decode('utf-8', 'replace')
+    corte = r.rfind('Summary:'); num = lambda p: float(re.search(p, r[corte:]).group(1))
+    S = [float(v) for v in re.findall(r' S:\s*(-?[\d.]+)', r[:corte])]
+    return dict(I=num(r'I:\s+(-?[\d.]+) LUFS'), S=max(S, default=-70.0), pico=num(r'Peak:\s+(-?[\d.]+) dBFS'))
+
 def st_audio():
     N = int(TOTAL * SR); z = lambda: np.zeros((N, 2), np.float32)
     def put(buf, x, t, g=1.0):
@@ -56,7 +67,7 @@ def st_audio():
         if s < N and e > s: buf[s:e] += x[:e - s] * g
     base, vo, sfx, mus = z(), z(), z(), z()
     put(base, load('assets/base/scare.wav'), 0)
-    put(vo, load(MAN['vo']), OFF, db(MAN.get('vo_db', 0)))
+    fala = load(MAN['vo']); put(vo, fala, OFF, db(VOL['voz'] - medir(x=fala)['I']))   # toda voz entra no mesmo nível ("vo_db" antigo não vale mais)
     W, B = load('assets/base/whoosh.wav'), load('assets/base/boom.wav')
     for k, (at, red) in enumerate(SC):
         if k == 0: continue
@@ -85,10 +96,11 @@ def st_audio():
     apr = json.load(open('assets/music/aprovadas.json', encoding='utf-8')) if os.path.exists('assets/music/aprovadas.json') else {}
     if MAN.get('musica') and apr.get(MAN['musica'], {}).get('status') != 'aprovada': print(f'AVISO: música "{MAN["musica"]}" ainda não foi ouvida/aprovada pelo Jose (assets/music/aprovadas.json)')
     if MAN.get('musica'):                                      # cama de música ambiente do jogo, nivelada e abaixo da voz
-        idx = json.load(open('assets/music/index.json')); name = MAN['musica']
+        name = MAN['musica']
         x = load(find('music', name)); x = x[int(MAN.get('musica_inicio', 0) * SR):]
-        g = db(MAN.get('musica_lufs', -30) - idx[name]['lufs'])
         L = N - int(OFF * SR); x = np.tile(x, (L // len(x) + 2, 1))[:L].copy()
+        nivel = float(np.clip(MAN.get('musica_lufs', VOL['musica']), VOL['musica_min'], VOL['musica_max']))
+        g = db(nivel - medir(x=x)['I'])                          # mede o trecho usado, não a faixa inteira
         fi, fo = int(1.5 * SR), int(1.8 * SR); x[:fi] *= np.linspace(0, 1, fi)[:, None]; x[-fo:] *= np.linspace(1, 0, fo)[:, None]
         put(mus, x, OFF, g)
     else:
@@ -100,10 +112,16 @@ def st_audio():
     if m > .95: mix *= .95 / m
     tmp = f'audio/_pre{ep}.wav'
     run('ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', tmp, input=mix.astype(np.float32).tobytes())
-    lufs = lambda f: float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg', '-hide_banner', '-i', f, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr)[-1])
-    g = MAN.get('alvo_lufs', -14) - lufs(tmp)                  # volume padrão das plataformas (-14 LUFS), com limitador
-    run('ffmpeg', '-v', 'error', '-y', '-i', tmp, '-af', f'volume={g:.2f}dB,alimiter=limit=0.84:level=false', '-ar', str(SR), f'audio/final{ep}.wav'); os.remove(tmp)
-    print(f'audio: {TOTAL:.2f}s  volume final {lufs(f"audio/final{ep}.wav"):.1f} LUFS (ganho {g:+.1f} dB)  música={MAN.get("musica") or "drone"}  sons={len(MAN.get("sfx", []))}')
+    def nivelar(g):                                           # ganho no vídeo inteiro + limitador (teto de pico)
+        run('ffmpeg', '-v', 'error', '-y', '-i', tmp, '-af', f'volume={g:.2f}dB,alimiter=limit=0.80:level=false', '-ar', str(SR), f'audio/final{ep}.wav')
+        return medir(f'audio/final{ep}.wav')
+    g = VOL['final'] - medir(tmp)['I']; m = nivelar(g)
+    if abs(m['I'] - VOL['final']) > .3: g += VOL['final'] - m['I']; m = nivelar(g)    # o limitador come um pouco: corrige uma vez
+    os.remove(tmp)
+    print(f'audio: {TOTAL:.2f}s  volume final {m["I"]:.1f} LUFS (ganho {g:+.1f} dB)  trecho mais alto {m["S"]:.1f}  pico {m["pico"]:.1f} dBTP  música={MAN.get("musica") or "drone"}  sons={len(MAN.get("sfx", []))}')
+    if not VOL['final_min'] <= m['I'] <= VOL['final_max']: print(f'AVISO: volume final fora do padrão ({VOL["final_min"]} a {VOL["final_max"]} LUFS)')
+    if m['S'] > VOL['curto_max']: print(f'AVISO: trecho de 3 s acima do padrão (máximo {VOL["curto_max"]} LUFS)')
+    if m['pico'] > VOL['pico_max']: print(f'AVISO: pico acima do padrão (máximo {VOL["pico_max"]} dBTP)')
 
 def st_render():
     run(sys.executable, 'pipeline/render_par.py', f'ep{ep}.html', f'raw{ep}.mp4', '--preset', 'medium', '--crf', '17', '--grain', '0.025',
@@ -160,9 +178,15 @@ def st_capa():
     if MAN.get('capa_antiga'): run(sys.executable, 'pipeline/cover.py', ep, OUT)
     else: print('capa: v5 (canal/padrao-capas.md) — o build não gera mais as 3 opções com quadros do vídeo')
 
+def st_catalogo():
+    # regra do Jose (04/12): no render FINAL, junto da capa, o que é novo/mudado vai para a Central "para revisão" (antes | depois).
+    # Falha (sem chave, sem internet) não derruba o vídeo: avisa e segue.
+    r = subprocess.run([sys.executable, '../plataforma/scripts/catalogo_mudancas.py', ep])
+    if r.returncode: print(f'AVISO: catálogo não subiu por inteiro. Rodar de novo: python plataforma/scripts/catalogo_mudancas.py {ep}')
+
 def st_post():
     run(sys.executable, 'pipeline/post.py', ep, OUT)
 
-ST = {'fatos': st_fatos, 'audio': st_audio, 'previa': st_previa, 'inspecao': st_inspecao, 'render': st_render, 'final': st_final, 'check': st_check, 'capa': st_capa, 'post': st_post}
+ST = {'catalogo': st_catalogo, 'fatos': st_fatos, 'audio': st_audio, 'previa': st_previa, 'inspecao': st_inspecao, 'render': st_render, 'final': st_final, 'check': st_check, 'capa': st_capa, 'post': st_post}
 if stages == ['rascunho']: stages = ['fatos', 'audio', 'inspecao', 'previa']   # passo 1: conferir antes de gastar 25 min de render
 for s in stages: ST[s]()

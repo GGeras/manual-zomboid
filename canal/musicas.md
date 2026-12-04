@@ -8,7 +8,7 @@ MÚSICAS AMBIENTE — MANUAL ZOMBOID  (37 faixas)
 ORIGEM: trilha original do Project Zomboid (pasta media\music do jogo), para manter o som fiel ao jogo.
 
 REGRA DO CANAL (a partir do vídeo 07): todo vídeo tem 1 música ambiente do jogo no fundo, do fim do susto até o cartão final.
-  - Nível: -30 LUFS (bem abaixo da voz) e abaixa mais um pouco quando a narração fala. O ajuste é automático.
+  - Nível: -33 LUFS, nunca acima (canal/padrao-audio.md) e abaixa mais um pouco quando a narração fala. O ajuste é automático.
   - Entra com fade depois do susto (1,3 s) e sai com fade no cartão final.
   - 1 faixa por vídeo. Trocar de faixa no meio só em virada forte (ex.: calmo -> perigo).
   - No manifesto: "musica": "nome-da-faixa"   (opcional: "musica_inicio": segundos para pular o começo)

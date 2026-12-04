@@ -123,6 +123,6 @@ Nome que não está aqui: confira em `Translate/PTBR` antes de usar e acrescente
 | nome no jogo | observação |
 |---|---|
 | Apagar Fogo · Montar Fogueira com Pedras · Acender Fogo | fogo |
-| Pegar Cadáver · Soltar Cadáver · Queimar Cadáver · Colocar cadáver na fogueira · Jogar Cadáver por Cima da Cerca · Jogar Cadáver pela Janela | cadáveres |
+| Pegar Cadáver · Soltar Cadáver · Queimar Cadáver · Colocar cadáver na fogueira · Jogar Cadáver por Cima da Cerca · Jogar Cadáver pela Janela · Limpar Cinzas · Vassoura | cadáveres |
 | Cavar Covas · Enterrar Cadáver (x/5) · Fechar Cova (x/5) | cova |
 | Helicóptero (Nunca · Uma vez · Às vezes · Frequentemente) · Metaevento · Propagação do Fogo · Sistema de Nutrição | opções de jogo (sandbox) |

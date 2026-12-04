@@ -3,14 +3,23 @@
 Fluxo: r3d.sh NN (cena 3D do jogo recortada) -> este script posiciona herói, título, EP, ícones e marcas,
 checando colisão pixel a pixel (máscara do herói) e caixas reservadas. Gera relatório de colisões.
 """
-import os, re, math, asyncio, json, unicodedata
+import os, re, math, asyncio, json, unicodedata, pathlib, subprocess
 import numpy as np
 from PIL import Image, ImageFont, ImageFilter
-from playwright.async_api import async_playwright
+try:
+    from playwright.async_api import async_playwright
+except ImportError:                     # PC sem o playwright do Python: a foto sai pelo playwright-core do Node (capas/foto.mjs)
+    async_playwright = None
 
-D = os.path.dirname(os.path.abspath(__file__)); F = f"file://{D}"
+D = os.path.dirname(os.path.abspath(__file__)); F = pathlib.Path(D).as_uri()
 BEGE = "#EFE5CF"; W, H = 1080, 1920
-FONT = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
+_achar = lambda *c: next((p for p in c if os.path.exists(p)), c[-1])
+# Inter Black e a mono: do Linux se existirem; senão, a Inter variável do repo (peso 900) e a mono do Windows
+FONT = _achar("/usr/share/fonts/opentype/inter/Inter-Black.otf", os.path.join(D, "..", "runtime", "fonts", "InterVariable.woff2"))
+MONO = _achar("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", "C:/Windows/Fonts/consolab.ttf")
+ICONE = _achar(os.path.join(D, "assets", "icone.png"), os.path.join(D, "..", "assets", "logo", "icone-132.png"))
+LOGO = _achar(os.path.join(D, "assets", "horiz.png"), os.path.join(D, "..", "assets", "logo", "logo-horizontal-3x1.png"))
+URI = lambda p: pathlib.Path(os.path.abspath(p)).as_uri()
 SAFE = (30, 600, 1050, 1575)          # área livre para herói + elementos (dentro do corte 3:4 do perfil)
 RES = {                                # caixas reservadas (x0, y0, x1, y1)
     "icone": (40, 55, 200, 215), "titulo": (20, 280, 1060, 585),
@@ -183,13 +192,23 @@ GRUPOS.append(dict(nome="ATRAÇÃO", cor="#D6DEFF", fundo=("#090b14", "#2a3050")
     dict(ep="31", l1="O HELICÓPTERO", l2="CHAMA TODOS", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_Radio", 170, -6, "S", (0, -210)), ("ic", "Item_WalkieTalkieCivilian", 150, 10, "tr", None),
               ("ic", "Item_WalkieTalkieCivilian2", 150, -10, "tl", None), ("ic", "Item_Headphones", 150, 8, "br", None)]),
+    # EP32 Fogo: centro (2º publicado)
+    dict(ep="32", l1="FOGÃO ACESO", l2="ADEUS BASE", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Mood_Panicked", 140, -6, "S", (0, -210)), ("ic", "Item_Extinguisher", 160, 10, "tr", None),
+              ("ic", "Item_Sandbag", 160, -10, "tl", None), ("ic", "Item_Bucket_Water", 150, 8, "br", None)]),
 ]))
+# EP33 Cadáveres: esquerda (3º publicado, o mais novo)
+GRUPOS[-1]["eps"].append(dict(ep="33", l1="ZUMBI MORTO", l2="AINDA MATA", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
+     els=[("ic", "Mood_NoxiousSmell", 150, -6, "S", (0, -210)), ("ic", "Item_Shovel", 160, 10, "tr", None),
+          ("ic", "Item_Petrol", 150, -10, "tl", None), ("ic", "Item_GasMask", 150, 8, "br", None)]))
 ANCH = {"tl": (150, 680), "tr": (930, 680), "bl": (150, 1440), "br": (640, 1460), "car": (800, 640)}
 
 def fit_font(text, maxw, start, track):
     s = start
     while s > 60:
-        f = ImageFont.truetype(FONT, s); w = f.getlength(text) + track * s * (len(text) - 1)
+        f = ImageFont.truetype(FONT, s)
+        if FONT.endswith('.woff2'): f.set_variation_by_name('Black')
+        w = f.getlength(text) + track * s * (len(text) - 1)
         if w <= maxw: return s
         s -= 2
     return s
@@ -270,11 +289,9 @@ def layout(e, shrink=1.0):
         out.append(dict(kind=kind, name=name, x=px - ew / 2, y=py - eh / 2, w=ew, h=eh, deg=deg, dist=round(math.hypot(px - cx, py - cy))))
     return dict(hero=(left, top, w, h), els=out, rel=rel)
 
-CSS = """
-@font-face{font-family:I;src:url(file:///usr/share/fonts/opentype/inter/Inter-Black.otf)}
-@font-face{font-family:M;src:url(file:///usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf)}
+CSS = ("@font-face{font-family:I;src:url(" + URI(FONT) + ");font-weight:100 900}" + "@font-face{font-family:M;src:url(" + URI(MONO) + ")}") + """
 *{margin:0;padding:0;box-sizing:border-box}
-body{width:3240px;height:1920px;position:relative;overflow:hidden;font-family:I}
+body{width:3240px;height:1920px;position:relative;overflow:hidden;font-family:I;font-weight:900;font-optical-sizing:none}
 .ab{position:absolute}.c{position:absolute;top:0;width:1080px;height:1920px;overflow:hidden}
 .mono{font-family:M;letter-spacing:3px}
 .ic{image-rendering:pixelated;filter:drop-shadow(0 12px 0 rgba(0,0,0,.45))}
@@ -445,6 +462,7 @@ def row(g, gi, rep):
     h += motivo(g["nome"], cor)
     body, occs = "", {}
     for i, e in enumerate(g["eps"]):
+        if os.environ.get('EP') and e['ep'] not in os.environ['EP'].split(','): continue
         for shr in (1, .92, .85, .78, .72):
             L = layout(e, shr)
             if not L["rel"]: break
@@ -473,13 +491,13 @@ def row(g, gi, rep):
   {'<div class="ab chuva"></div>' if e.get('fx') == 'chuva' else ''}
   <img class="ab" src="{F}/hero/{e['ep']}.png" style="left:{left}px;top:{top}px;width:{w}px;height:{hh}px;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 22px {cor}55) drop-shadow(0 18px 24px rgba(0,0,0,.5))">
   {els}
-  <img class="ab" src="{F}/assets/icone.png" style="left:56px;top:70px;width:130px">
+  <img class="ab" src="{URI(ICONE)}" style="left:56px;top:70px;width:130px">
   <div class="ab tt" style="left:0;right:0;top:300px;text-align:center;color:{BEGE};font-size:{s1}px;letter-spacing:-.04em;line-height:1;text-shadow:0 8px 0 #000">{e['l1']}</div>
   <div class="ab tt" style="left:0;right:0;top:{300+s1+4}px;text-align:center;color:{cor};font-size:{s2}px;letter-spacing:-.04em;line-height:1;text-shadow:0 10px 0 #000">{e['l2']}</div>
   <div class="ab" style="right:60px;top:1415px;text-align:right;line-height:.9">
      <div class="mono" style="color:{BEGE};font-size:34px;opacity:.85">EP</div>
      <div style="position:relative;font-size:150px;letter-spacing:-6px"><span style="position:absolute;right:-8px;top:8px;color:{cor};opacity:.55">{e['ep']}</span><span style="position:relative;color:#111;-webkit-text-stroke:5px {BEGE}">{e['ep']}</span></div></div>
-  <img class="ab" src="{F}/assets/horiz.png" style="left:390px;top:1720px;width:300px">
+  <img class="ab" src="{URI(LOGO)}" style="left:390px;top:1720px;width:300px">
 </div>'''
     h += '<div class="ab" style="inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(0,0,0,.55))"></div>'
     h += pixels(gi * 7 + 3, cor, occs) + body + '<div class="grain"></div>'
@@ -489,25 +507,40 @@ def row(g, gi, rep):
         h += f'<div class="ab mono" style="left:{slot*1080+60}px;top:1600px;background:{f0};color:{cor};font-size:30px;padding:8px 16px;border:3px solid {cor}">{g["nome"]} {marca}</div>'
     return h
 
+async def foto(pg, html, png):
+    """tira a foto da folha; devolve quantos títulos estouram a largura."""
+    if pg is None:
+        return int(subprocess.run(['node', f"{D}/foto.mjs", html, png], capture_output=True, text=True, check=True).stdout.strip() or 0)
+    await pg.goto(pathlib.Path(html).as_uri()); await pg.wait_for_timeout(500)
+    over = await pg.evaluate("[...document.querySelectorAll('.tt')].filter(d=>d.scrollWidth>d.clientWidth+2).length")
+    await pg.screenshot(path=png); return over
+
+async def folhas(pg, out, rep):
+    eps_so = os.environ.get('EP', '').split(',') if os.environ.get('EP') else None
+    for gi, g in enumerate(GRUPOS):
+        sa = lambda t: unicodedata.normalize('NFKD', t).encode('ascii', 'ignore').decode().upper()   # ONLY=ESTACOES vale para ESTAÇÕES (.bat sem acento)
+        if os.environ.get('ONLY') and sa(g['nome']) != sa(os.environ['ONLY']): continue
+        if eps_so and not any(e['ep'] in eps_so for e in g['eps']): continue
+        path = f"{D}/tmp_v4_{gi}.html"; open(path, "w", encoding="utf-8").write(f"<html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{row(g, gi, rep)}</body></html>")
+        over = await foto(pg, path, f"{D}/tmp_row.png")
+        if over: rep.append(f"grupo {g['nome']}: {over} texto(s) estourando")
+        r = Image.open(f"{D}/tmp_row.png").convert("RGB")
+        for i, e in enumerate(g["eps"]):
+            if eps_so and e['ep'] not in eps_so: continue
+            slot = e.get("slot", len(g["eps"]) - 1 - i)
+            r.crop((slot*1080, 0, (slot+1)*1080, 1920)).save(f"{out}/capa-ep{e['ep']}.jpg", quality=93)
+
 async def main():
     out = f"{D}/saida_v5"; os.makedirs(out, exist_ok=True); rep = []
-    async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path=os.environ.get("PZ_CHROME") or "/usr/bin/google-chrome", args=["--allow-file-access-from-files", "--no-sandbox"])
-        pg = await br.new_page(viewport={"width": 3240, "height": 1920})
-        for gi, g in enumerate(GRUPOS):
-            sa = lambda t: unicodedata.normalize('NFKD', t).encode('ascii', 'ignore').decode().upper()   # ONLY=ESTACOES vale para ESTAÇÕES (.bat sem acento)
-            if os.environ.get('ONLY') and sa(g['nome']) != sa(os.environ['ONLY']): continue
-            path = f"{D}/tmp_v4_{gi}.html"; open(path, "w").write(f"<html><head><style>{CSS}</style></head><body>{row(g, gi, rep)}</body></html>")
-            await pg.goto(f"file://{path}"); await pg.wait_for_timeout(500)
-            # checagem final: título não pode estourar a largura
-            over = await pg.evaluate("[...document.querySelectorAll('.tt')].filter(d=>d.scrollWidth>d.clientWidth+2).length")
-            if over: rep.append(f"grupo {g['nome']}: {over} texto(s) estourando")
-            await pg.screenshot(path=f"{D}/tmp_row.png")
-            r = Image.open(f"{D}/tmp_row.png").convert("RGB")
-            for i, e in enumerate(g["eps"]):
-                slot = e.get("slot", len(g["eps"]) - 1 - i)
-                r.crop((slot*1080, 0, (slot+1)*1080, 1920)).save(f"{out}/capa-ep{e['ep']}.jpg", quality=93)
-        await br.close()
+    if async_playwright is None:
+        await folhas(None, out, rep)
+    else:
+        async with async_playwright() as p:
+            br = await p.chromium.launch(executable_path=os.environ.get("PZ_CHROME") or "/usr/bin/google-chrome", args=["--allow-file-access-from-files", "--no-sandbox"])
+            await folhas(await br.new_page(viewport={"width": 3240, "height": 1920}), out, rep)
+            await br.close()
+    if os.environ.get('EP') or os.environ.get('ONLY'):    # só parte das capas: sem as folhas gerais
+        open(f"{out}/relatorio.txt", "w", encoding="utf-8").write(chr(10).join(rep) + chr(10)); print(chr(10).join(rep)); return
     rows = [[e["ep"] for e in g["eps"]][::-1] for g in GRUPOS][::-1]
     tw, th, gap = 300, 400, 6
     P = Image.new("RGB", (3*tw+2*gap, len(rows)*(th+gap)-gap), "#000")
