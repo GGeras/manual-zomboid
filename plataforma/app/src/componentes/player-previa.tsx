@@ -19,9 +19,10 @@ const botao = (ativo = false) =>
 
 export type Marca = { tempo: number; cor: string; titulo: string }
 
-export function PlayerPrevia({ url, tipo, nome, video, marcas = [], grande = false }: {
+// atalhos=false: segundo player na tela (lado a lado) não responde ao teclado. controles=false: só a imagem.
+export function PlayerPrevia({ url, tipo, nome, video, marcas = [], grande = false, atalhos = true, controles = true }: {
   url: string; tipo: 'imagem' | 'video' | 'audio'; nome: string
-  video: RefObject<HTMLVideoElement | null>; marcas?: Marca[]; grande?: boolean
+  video: RefObject<HTMLVideoElement | null>; marcas?: Marca[]; grande?: boolean; atalhos?: boolean; controles?: boolean
 }) {
   const [tocando, setTocando] = useState(true)
   const [t, setT] = useState(0)
@@ -58,6 +59,7 @@ export function PlayerPrevia({ url, tipo, nome, video, marcas = [], grande = fal
   const proxZoom = () => setZoom((z) => ZOOMS[(ZOOMS.indexOf(z) + 1) % ZOOMS.length])
 
   useEffect(() => {
+    if (!atalhos) return
     const tecla = (e: KeyboardEvent) => {
       if (digitando(e) || e.ctrlKey || e.metaKey || e.altKey) return
       const k = e.key.toLowerCase()
@@ -98,7 +100,7 @@ export function PlayerPrevia({ url, tipo, nome, video, marcas = [], grande = fal
         {zoom > 1 && <span className="hud absolute right-2 top-2 rounded bg-noite/80 px-1.5 py-0.5 text-[10px] text-osso">{zoom}×</span>}
       </div>
 
-      {ehVideo && (
+      {ehVideo && controles && (
         <>
           {/* linha do tempo com o trecho e as marcas das anotações */}
           <div className="relative h-6">
@@ -127,11 +129,11 @@ export function PlayerPrevia({ url, tipo, nome, video, marcas = [], grande = fal
           </div>
         </>
       )}
-      <div className="flex flex-wrap items-center gap-1">
+      {controles && <div className="flex flex-wrap items-center gap-1">
         {ZOOMS.map((z) => <button key={z} onClick={() => setZoom(z)} className={botao(zoom === z)} title="Zoom (Z ou duplo clique); o mouse escolhe o ponto">{z === 1 ? 'Inteiro' : `${z}×`}</button>)}
         <span className="mx-1 h-4 w-px bg-borda" />
         {FUNDOS.map((f, k) => <button key={f.id} onClick={() => setFundo(k)} className={botao(fundo === k)} title="Fundo (B)">{f.nome}</button>)}
-      </div>
+      </div>}
     </div>
   )
 }

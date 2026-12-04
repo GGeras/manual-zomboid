@@ -3,6 +3,8 @@
 
 Uso (na raiz do repo):
   python plataforma/scripts/catalogo_central.py --previas      # sobe projeto/out/catalogo/*.mp4 (bucket privado 'catalogo')
+      antes de trocar, a prévia que estava no ar vai para anteriores/<id>~v<N>~<hash>.<ext> (só a última; a mais velha é apagada).
+      Assim a Central mostra atual × anterior lado a lado e o bucket não cresce: no máximo 2 prévias por item.
   python plataforma/scripts/catalogo_central.py --pendencias   # anotações abertas por etapa (para o Claude corrigir em lote)
   python plataforma/scripts/catalogo_central.py --resolver ID [ID...]   # marca as correções desses itens como feitas
 
@@ -42,10 +44,29 @@ def req(metodo, url, cab, corpo=None, tipo='application/json', extra=None):
         return json.loads(txt) if txt.strip().startswith(('[', '{')) else txt
 
 
+def guardar_anterior(url, cab, id_, item):
+    """Copia a prévia no ar para anteriores/ antes de ser trocada. Falhar aqui nunca impede a prévia nova de subir."""
+    velho, hv = item.get('previa_path'), item.get('previa_hash')
+    if not velho or not hv:
+        return
+    try:
+        # versão da prévia velha: a das anotações feitas nela; senão a do banco, se o hash ainda é o mesmo
+        r = req('GET', f'{url}/rest/v1/catalogo_revisoes?item_id=eq.{urllib.parse.quote(id_)}&hash=eq.{urllib.parse.quote(hv)}&select=versao&limit=1', cab)
+        v = r[0]['versao'] if r else (item.get('versao') if item.get('hash') == hv else 0)
+        destino = f'anteriores/{id_}~v{v or 0}~{hv}{Path(velho).suffix}'
+        lst = req('POST', f'{url}/storage/v1/object/list/catalogo', cab, {'prefix': 'anteriores', 'search': id_ + '~', 'limit': 20})
+        antigos = [f"anteriores/{o['name']}" for o in lst if o.get('name', '').startswith(id_ + '~')]
+        if antigos:
+            req('DELETE', f'{url}/storage/v1/object/catalogo', cab, {'prefixes': antigos})
+        req('POST', f'{url}/storage/v1/object/copy', cab, {'bucketId': 'catalogo', 'sourceKey': velho, 'destinationKey': destino})
+    except Exception as ex:
+        print(f'  (anterior de {id_} não guardada: {ex.__class__.__name__})')
+
+
 def previas():
     url, cab = env()
     man = json.loads((OUT / 'previas.json').read_text(encoding='utf-8')) if (OUT / 'previas.json').exists() else {}
-    no_banco = {i['id']: i for i in req('GET', f'{url}/rest/v1/catalogo_itens?select=id,hash,previa_hash', cab)}
+    no_banco = {i['id']: i for i in req('GET', f'{url}/rest/v1/catalogo_itens?select=id,hash,versao,previa_path,previa_hash', cab)}
     n = 0
     for id_, h in sorted(man.items()):
         arq = next((OUT / (id_ + e) for e in TIPOS if (OUT / (id_ + e)).exists()), None)
@@ -56,6 +77,7 @@ def previas():
         if item['previa_hash'] == h:
             continue
         caminho = arq.name
+        guardar_anterior(url, cab, id_, item)
         meta = arq.with_suffix('.json')   # mapa de cenário: conversão pixel -> mundo (mapa_catalogo.mjs)
         mapa = {'mapa': json.loads(meta.read_text(encoding='utf-8'))} if meta.exists() else {}
         req('POST', f'{url}/storage/v1/object/catalogo/{urllib.parse.quote(caminho)}', cab, arq.read_bytes(),
