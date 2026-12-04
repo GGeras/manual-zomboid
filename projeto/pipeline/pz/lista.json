@@ -287,7 +287,8 @@
   "s_smoke": "Bob/Bob_IdleSmoke.x",
   "s_satwipehead": "Bob/Bob_Emote_Wipe_Sat_Head_1H.x",
   "s_painhead1": "Bob/Bob_EmotePainHead.x",
-  "s_satbent": "Bob/Bob_Emote_Bent_Double_Sat_1H.x"
+  "s_satbent": "Bob/Bob_Emote_Bent_Double_Sat_1H.x",
+  "s_shove": "Bob/Bob_*Shove*.x"
  },
  "fbxbin": {
   "bag_school": [

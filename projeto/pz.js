@@ -14,16 +14,18 @@ export const ready = Promise.all(Object.entries(TEX).map(([k, src]) => new Promi
 export const hasTex = n => !!IMG[n];
 
 // ---------- texturas: camadas do jogo (pele + roupas pintadas no corpo), com tinta e máscaras ----------
-const cnv = (S = 256) => { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; return { c, x }; };
+const cnv = (S = 256, hd = false) => { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.imageSmoothingEnabled = hd; if (hd) x.imageSmoothingQuality = 'high'; return { c, x }; };
 const TMPS = {};
 // tint: cor que multiplica a textura (como o jogo faz nas roupas "TINT"); gain: clareia antes de tingir (para pintar texturas escuras)
-function drawLayer(x, name, tint, gain) { const im = IMG[name], S = x.canvas.width; if (!im) { console.warn('pz: textura ausente:', name); return; }
+function drawLayer(x, name, tint, gain) { const im = IMG[name], S = x.canvas.width, hd = x.imageSmoothingEnabled; if (!im) { console.warn('pz: textura ausente:', name); return; }
   if (!tint && !gain) { x.drawImage(im, 0, 0, S, S); return; }
-  const T = TMPS[S] || (TMPS[S] = cnv(S)), t = T.x; t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, S, S); t.filter = gain ? `grayscale(1) brightness(${gain})` : 'none'; t.drawImage(im, 0, 0, S, S); t.filter = 'none';
+  const T = TMPS[S + (hd ? 'hd' : '')] || (TMPS[S + (hd ? 'hd' : '')] = cnv(S, hd)), t = T.x; t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, S, S); t.filter = gain ? `grayscale(1) brightness(${gain})` : 'none'; t.drawImage(im, 0, 0, S, S); t.filter = 'none';
   if (tint) { t.globalCompositeOperation = 'multiply'; t.fillStyle = tint; t.fillRect(0, 0, S, S); }
   t.globalCompositeOperation = 'destination-in'; t.drawImage(im, 0, 0, S, S); x.drawImage(T.c, 0, 0); }
 // layers: ['nome' | ['nome', '#tinta', ganho]] de baixo para cima; masks: regiões do corpo a esconder (sob roupas de malha); blood: manchas extras; fill: cor de fundo (pintura de carro)
-export function texture(layers, { masks = [], blood = 0, seed = 1, size = 256, fill = null } = {}) { const { c, x } = cnv(size);
+// hd (revisão 04/12, personagem fixo): monta as camadas do jogo em 1024 px com suavização boa e filtro linear — sem os pixels "escada"
+// quando a câmera chega perto (o jogo também filtra a textura do personagem); as costuras, a trama do jeans e os detalhes ficam nítidos
+export function texture(layers, { masks = [], blood = 0, seed = 1, size = 256, fill = null, hd = false } = {}) { const { c, x } = cnv(size, hd);
   if (fill) { x.fillStyle = fill; x.fillRect(0, 0, size, size); }
   layers.forEach(L => { if (L) Array.isArray(L) ? drawLayer(x, L[0], L[1], L[2]) : drawLayer(x, L); });
   if (blood) { x.globalCompositeOperation = 'source-atop'; let r = seed * 9301 + 49297; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
@@ -31,9 +33,9 @@ export function texture(layers, { masks = [], blood = 0, seed = 1, size = 256, f
       for (let k = 0; k < 6; k++) { x.beginPath(); x.ellipse(px + (rnd() - .5) * rr * 2.4, py + (rnd() - .5) * rr * 3.4, rr * (.25 + rnd() * .6), rr * (.4 + rnd() * 1.1), rnd() * 3, 0, 7); x.fill(); } }
     x.globalCompositeOperation = 'source-over'; }
   masks.forEach(m => { if (IMG[m]) { x.globalCompositeOperation = 'destination-out'; x.drawImage(IMG[m], 0, 0, size, size); } }); x.globalCompositeOperation = 'source-over';
-  const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return t; }
+  const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = hd ? THREE.LinearFilter : THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = hd ? 8 : 4; return t; }
 const TC = {};
-export function tex(name, tint, gain) { const k = name + (tint || '') + (gain || ''); return TC[k] || (TC[k] = texture([[name, tint, gain]], { size: IMG[name] ? Math.max(256, IMG[name].width) : 256 })); }
+export function tex(name, tint, gain, hd = false) { const k = name + (tint || '') + (gain || '') + (hd ? 'hd' : ''); return TC[k] || (TC[k] = texture([[name, tint, gain]], { size: hd ? 1024 : IMG[name] ? Math.max(256, IMG[name].width) : 256, hd })); }
 // emissive leve com a própria textura: o personagem não some nas cenas escuras (o jogo também ilumina os personagens por igual)
 const material = (map, o = {}) => new THREE.MeshLambertMaterial(Object.assign({ map, alphaTest: .5, side: THREE.DoubleSide, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .2 }, o));
 
@@ -104,10 +106,11 @@ export function humanPZ(o, scene) {
   const meshes = {};
   const skinned = (key, meshName, map, mo) => { const m = MODELS.mesh[meshName]; const sk = new THREE.Skeleton(m.bones.map(n => bones[n]), m.inv.map(M4));
     const me = new THREE.SkinnedMesh(geom(meshName), material(map, mo)); me.frustumCulled = false; me.castShadow = true; model.add(me); me.bind(sk, new THREE.Matrix4()); meshes[key] = me; return me; };
-  skinned('body', sex + '_body', texture([o.skin, ...(o.layers || [])], { masks: o.masks, blood: o.blood, seed: o.seed }));
-  if (o.hair) skinned('hair', `${sex}_hair_${o.hair}`, tex('f_hair_white', o.hairColor || '#4a2e1a'));
-  (o.wear || []).forEach(([mn, tn, tint, gain], i) => skinned('wear' + i, mn, tex(tn, tint, gain)));
-  let pack = null; if (o.pack) pack = skinned('pack', o.pack[0], tex(o.pack[1], o.pack[2], o.pack[3]));
+  const hd = !!o.hd;
+  skinned('body', sex + '_body', texture([o.skin, ...(o.layers || [])], { masks: o.masks, blood: o.blood, seed: o.seed, size: hd ? 1024 : 256, hd }));
+  if (o.hair) skinned('hair', `${sex}_hair_${o.hair}`, tex('f_hair_white', o.hairColor || '#4a2e1a', undefined, hd));
+  (o.wear || []).forEach(([mn, tn, tint, gain], i) => skinned('wear' + i, mn, tex(tn, tint, gain, hd)));
+  let pack = null; if (o.pack) pack = skinned('pack', o.pack[0], tex(o.pack[1], o.pack[2], o.pack[3], hd));
 
   // acessórios do personagem principal (mesmos do boneco antigo: taco, martelo, arma, atadura)
   const box = (w, h, d, c) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: c }));
@@ -176,6 +179,7 @@ export const AJUSTE_CLIP = {
   s_lootlow:     { apoio: true },
   s_painhead1:   { rot: { Bip01_L_UpperArm: [.1, -.2, 0] } },
   s_painleg:     { apoio: true, raiz: true },
+  s_pills:       { apoio: true, raiz: true },   // revisão 04/12: flutuando/deslizando -> raiz do jogo (pés plantados) e apoiada no chão
   s_petcow:      { amp: { Bip01_L_Clavicle: .5, Bip01_L_UpperArm: .5, Bip01_L_Forearm: .5, Bip01_R_Clavicle: .5, Bip01_R_UpperArm: .5, Bip01_R_Forearm: .5 }, rot: { Bip01_L_UpperArm: [0, 0, .2] } },
   s_satchairin:  { raiz: true, vel: .7 },
   s_satwipehead: { rot: { Bip01_L_UpperArm: [.2, -.1, 0], Bip01_R_UpperArm: [0, 0, .2] } },
@@ -219,13 +223,20 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { const c = MO
       b.quaternion.slerp(_qm, wm); if (tem) b.position.lerp(_pm, wm);
       if (mix[5] && b.name === 'Bip01') { b.position.x = 0; b.position.y = 0; } }   // mix[5] = no lugar (EP24 v8)
     b.updateMatrix(); b.matrixWorld.multiplyMatrices(par.matrixWorld, b.matrix);
+    if (h.inclina && INCLINA[b.name]) { _p.setFromMatrixPosition(b.matrixWorld); _ax.set(1, 0, 0).applyQuaternion(h.g.quaternion); _m.makeRotationAxis(_ax, h.inclina * INCLINA[b.name]);
+      _m.setPosition(_p.clone().sub(_p.clone().applyMatrix4(_m))); b.matrixWorld.premultiply(_m); }
     if (h.olhar && OLHAR[b.name]) { _p.setFromMatrixPosition(b.matrixWorld); _m.makeRotationY(h.olhar * OLHAR[b.name]); _m.setPosition(_p.clone().sub(_p.clone().applyMatrix4(_m)));
       b.matrixWorld.premultiply(_m); } } }
 // h.olhar (radianos): vira a cabeça para os lados POR CIMA da animação do jogo (procurar olhando em volta no modo de busca).
 // Dividido entre peito, pescoço e cabeça como no corpo de verdade; gira em volta do eixo vertical do mundo, no lugar de cada osso.
 const OLHAR = { Bip01_Spine1: .2, Bip01_Neck: .35, Bip01_Head: .45 };
+// h.inclina (rad, + = para a frente): curva o tronco POR CIMA da animação do jogo (ação lean do engine), dividida pela coluna
+const INCLINA = { Bip01_Spine: .3, Bip01_Spine1: .45, Bip01_Neck: .25 }, _ax = new THREE.Vector3();
 export function sync(h) { if (!h.g.visible) return; h.g.updateMatrixWorld(true); const { order, s } = h.pz;
   if (h.clip || h.pz.atad) atadura(h);
+  if (h.bat) { const bj = h.pz.batJogo;   // ações v3 com clipe do jogo (engine.js jogo()): o taco do jogo vai no osso da arma, como no EP20/EP24
+    if (h.jogo && h.clip) { if (!bj) h.pz.batJogo = attach(h, 'Bip01_Prop1', propMesh('w_bat', 'baseballbat')); h.pz.batJogo.visible = h.bat.visible; h.grip.visible = false; }
+    else { if (bj) bj.visible = false; h.grip.visible = true; } }
   if (h.clip) { clipPose(h, h.clip[0], h.clip[1], h.clip[2] !== false, h.clip[3], h.clip[4]); h.posClip?.(h); return; }   // posClip (25/11): ajuste por cima da animação (empunhar.js)
   for (const b of order) { const par = b.parent, d = b.userData.drv;
     if (d) { d.D.matrixWorld.decompose(_p, _q, _s); _p.copy(d.off).applyMatrix4(d.D.matrixWorld); _q.multiply(d.A); _m.compose(_p, _q, _s.multiplyScalar(s));
@@ -307,7 +318,8 @@ export function vehicle(kind = 'normal', color = '#7a1f1c') { const [mn, tn, fx,
 // ---------- modelos base: personagem principal e zumbis ----------
 // Personagem principal: MESMA roupa e cores dos vídeos anteriores (jaqueta verde, camiseta clara, jeans azul, bota marrom, mochila marrom, cabelo castanho, taco).
 export const SOBREVIVENTE = { sex: 'M', skin: 'malebody02', layers: [['clothingjeanstint', '#3d5f96'], ['tshirt_white', '#d9d4c5'], 'brownshoes'], masks: ['leftarm', 'rightarm'],
-  hair: 'short', hairColor: '#4a2e1a', wear: [['M_jacket', 'jacket_white', '#46663f']], pack: ['M_schoolbag', 'schoolbag_black', '#8a6a48', 3.2], bat: true, seed: 1 };
+  hair: 'short', hairColor: '#4a2e1a', wear: [['M_jacket', 'jacket_white', '#46663f']], pack: ['M_schoolbag', 'schoolbag_black', '#8a6a48', 3.2], bat: true, seed: 1,
+  hd: true };   // revisão 04/12 (Jose: "melhore a resolução, mais identidade"): texturas do jogo montadas em alta (ver texture hd)
 // Zumbis: 14 modelos base (homens e mulheres; camiseta, regata, camisa, vestido, saia, moletom, jaqueta; careca, curto, longo, rabo; com e sem mochila; faca cravada).
 // pele: texturas de zumbi do jogo (níveis 1 a 3 = mais decomposto). Usar intercalado: zumbiPZ(i).
 const J = c => ['clothingjeanstint', c], T = c => ['tshirt_white', c], ARMS = ['leftarm', 'rightarm'];

@@ -26,9 +26,9 @@ function setCam(tx, tz, h, ty = 1.5, fx = {}) {
   h *= 0.86 * (1 - (fx.punch || 0) * 0.12);
   const w = h * W / H;
   cam.left = -w / 2; cam.right = w / 2; cam.top = h / 2; cam.bottom = -h / 2; cam.updateProjectionMatrix();
-  const sk = fx.shake || 0, f = fx.f || 0;
-  const hand = fx.still ? 0 : 1;
-  const tgt = new THREE.Vector3(tx + Math.sin(f * 2.7) * sk + Math.sin(f * .037) * .06 * hand, ty + Math.sin(f * 3.9 + 1) * sk * .6 + Math.sin(f * .051) * .03 * hand, tz + Math.cos(f * 2.3) * sk + Math.cos(f * .029) * .06 * hand);
+  const sk = (fx.shake || 0) * 1.7, f = fx.f || 0;   // revisão 04/12 (Jose: "mais impacto e menos constância"): solavanco aleatório por quadro, não onda contínua
+  const hand = fx.still ? 0 : 1, fi = Math.floor(f), fr = f - fi, jit = s0 => lerp(R(fi * 3.17 + s0) * 2 - 1, R((fi + 1) * 3.17 + s0) * 2 - 1, fr * fr);
+  const tgt = new THREE.Vector3(tx + jit(1) * sk + Math.sin(f * .037) * .06 * hand, ty + jit(7) * sk * .7 + Math.sin(f * .051) * .03 * hand, tz + jit(13) * sk + Math.cos(f * .029) * .06 * hand);
   TGT.copy(tgt);
   cam.position.copy(tgt).addScaledVector(DIR, 80); cam.lookAt(tgt);
   // sombra acompanha o enquadramento
@@ -235,7 +235,9 @@ const ACT = {
     [1, G({ sy: 0, ny: 0, lLx: 0, kL: .1, lRx: 0, kR: .1, hy: -.02, nx: .3 }, 0)]]
 };
 // duração (frames) e frame do impacto de cada ação: use strike/shoveAt/stompAt para o impacto cair no frame certo
-const ACTD = { swing: [24, 10], shove: [18, 7], stomp: [22, 11] };
+// Modelos do jogo (pz): as ações tocam a animação ORIGINAL (revisão 04/12): swing = Bob_AttackBat01_Hit (31 quadros, taco para no quadro 8),
+// stomp = Bob_AttackFloorStamp (38, pé no chão no 12), shove = clipe s_shove quando extraído (reextrair-clips.bat s_shove).
+const ACTD = PZ ? { swing: [30, 8], shove: PZ.CLIPS.includes('s_shove') ? [PZ.clipLen('s_shove') - 1, 7] : [18, 7], stomp: [37, 12] } : { swing: [24, 10], shove: [18, 7], stomp: [22, 11] };
 const actAt = (name, lf, hit) => { const [d, pre] = ACTD[name], t = (lf - hit + pre) / d; return t >= 0 && t <= 1 ? t : -1; };
 const strike = (lf, hit) => actAt('swing', lf, hit), shoveAt = (lf, hit) => actAt('shove', lf, hit), stompAt = (lf, hit) => actAt('stomp', lf, hit);
 function rig(h, r, ry) { const w = r.w, a = (o, k, v) => { o[k] = lerp(o[k], v, w); };
@@ -269,8 +271,49 @@ function zDead(h, a, style, ry) { const sd = h.o.seed || 0;
   h.aL.el.rotation.x = -.2 - air * .7 - rest * r1 * .8; h.aR.el.rotation.x = -.2 - air * .5 - rest * r2 * .6;
   if (h.shadow) h.shadow.visible = false; if (h.mouth) h.mouth.scale.y = 1 + snap * 2; }
 
+// ---------- ações v3 com as animações do jogo (revisão 04/12: "não fidedigno / muito simples") ----------
+// Com os modelos do jogo (pz) cada ação toca o clipe original em vez da pose do boneco guia:
+//   zumbi: attack = Zombie_Lunge, bite = Zombie_Bite, flinch = Zombie_HitReact_HeadTop/HeadLeft, morte: dead + deadStyle
+//          0 = Zombie_ShoveStaggerFall (cai de costas), 1 = Zombie_HitDeath_HeadLeft (gira e cai de lado/costas), 2 = Zombie_HitDeath_HeadTop (cai de bruços);
+//          jolt (caído leva pisão) = Zombie_HeadReact_OnBack01 (de costas) ou tranco no corpo (de bruços)
+//   sobrevivente: swing = Bob_AttackBat01_Hit, stomp = Bob_AttackFloorStamp, shove = s_shove (se extraído), guard = Bob_IdleBat,
+//          sit = Bob_SitGround_In -> Bob_SitGround_Idle, slump = Bob_Idle_HeavyBreathing (2H na guarda), crouch = Bob_IdleSneak / Bob_WalkLowSneak,
+//          hold = Bob_IdleReadBook (duas mãos à frente), lean = curva o tronco por cima da animação (h.inclina)
+// Misturas (pesos 0..1 do episódio) usam o mix do pz.js, como o jogo faz entre estados.
+const CJ = n => PZ.CLIPS.includes(n), CN = n => PZ.clipLen(n) - 1;
+function jogo(h, p, ry) {
+  const z = h.o.zombie, dead = p.dead != null && p.dead >= 0 ? p.dead : (p.fall ? p.fall * 22 : -1), F = NOW;
+  let c = null, dx = 0, dy = 0;
+  if (z) {
+    if (dead >= 0) { const st = p.deadStyle ?? ((h.o.seed || 0) % 3 === 1 ? 1 : 0), n = ['z_shovefall', 'z_deathleft', 'z_death'][st] || 'z_shovefall';
+      c = [n, dead, false];
+      if (p.jolt != null && p.jolt >= 0 && p.jolt < 14) { const k = Math.exp(-p.jolt / 3) * Math.cos(p.jolt * .9); dy = Math.abs(k) * .05;
+        if (st !== 2 && dead >= CN(n)) c = ['z_headreact_back', Math.min(p.jolt, CN('z_headreact_back')), false]; } }
+    else if (p.bite) c = ['z_bite', clamp(p.bite) * CN('z_bite'), false];
+    else if (p.attack) { c = ['z_lunge', clamp(p.attack) * CN('z_lunge'), false]; dx = Math.sin(clamp(p.attack) * Math.PI) * .12; }
+    else if (p.flinch != null && p.flinch >= 0) { const n = (h.o.seed || 0) % 22 < 11 ? 'z_hit' : 'z_hitleft';
+      if (p.flinch < CN(n)) { c = [n, p.flinch, false]; dx = -(p.flinchDist ?? .3) * (1 - Math.exp(-p.flinch / 5)); } }
+  } else {
+    if (p.aim || p.push || p.kick) return false;
+    const amp = p.amp ?? 0, cr = clamp(p.crouch || 0), at = (n, k) => { const t = p[k] ?? -1; return t >= 0 && t <= 1 ? [n, t * CN(n), false] : null; };
+    c = at('s_attackbat', 'swing') || at('s_stomp', 'stomp') || (CJ('s_shove') ? at('s_shove', 'shove') : null);
+    if (!c && p.sit) { const k = clamp(p.sit); c = k < 1 ? ['s_sitground_in', k * CN('s_sitground_in'), false] : ['s_sitground', F, true]; }
+    if (!c && (p.shove ?? -1) >= 0 && (p.shove ?? -1) <= 1) return false;          // empurrão sem o clipe do jogo: pose do engine
+    if (!c) { const gd = clamp(p.guard || 0), sl = clamp(p.slump || 0), hd = clamp(p.hold || 0);
+      if (amp > .05 && !(cr > .5)) return false;                                      // andando: o andar do engine (sem mudança)
+      if (!(gd || sl || cr || hd || p.lean)) return false;
+      const base = amp > .05 ? ['s_sneak', (p.ph || 0) / (Math.PI * 2) * CN('s_sneak'), true] : [gd > .5 ? 's_idlebat' : 's_idle', F, true];
+      const mx = [[gd > .5 ? 's_breath2h' : 's_breath', sl], [amp > .05 ? null : 's_sneakidle', cr], ['s_read', hd]].filter(m => m[0] && m[1] > 0).sort((a, b) => b[1] - a[1])[0];
+      c = base; if (mx) c = [...base, null, [mx[0], F, true, mx[1]]]; }
+    dx = 0;
+  }
+  if (!c) return false;
+  h.g.position.set((p.x || 0) + Math.sin(ry) * dx, dy, (p.z || 0) + Math.cos(ry) * dx); h.g.rotation.set(0, ry, 0);
+  if (h.shadow) h.shadow.visible = !(dead >= 0); h.clip = c; h.inclina = p.lean || 0; return true;
+}
 // pose: tudo recalculado a cada frame
 function pose(h, p) {
+  if (PZ && h.pz) h.inclina = 0;
   const ph = p.ph || 0, amp = p.amp ?? 0, z = h.o.zombie, ry = p.ry || 0;
   h.g.visible = p.vis !== false;
   h.g.position.set(p.x || 0, 0, p.z || 0); h.g.rotation.set(0, ry, 0);
@@ -314,13 +357,14 @@ function pose(h, p) {
       h.spine.rotation.x = lerp(h.spine.rotation.x, .3, k) + mid * .25; a(h.aL.a.rotation, 'x', -.95); a(h.aR.a.rotation, 'x', -.85); a(h.aL.el.rotation, 'x', -.45); a(h.aR.el.rotation, 'x', -.5); h.grip.rotation.x = lerp(h.grip.rotation.x, .9, k); }
   }
   h.clip = p.clip || null;   // modelos do jogo: ['z_walk', quadro, loop] toca a animação original (pz.js)
+  const jg = PZ && h.pz && !p.clip && jogo(h, p, ry); if (h.pz) h.jogo = !!jg;   // ações v3 com o clipe do jogo (ver jogo())
   if (h.pack) h.pack.scale.setScalar(p.pack || 1);
   if (h.band) h.band.visible = !!p.band;
   if (p.push) { const k = p.push; h.spine.rotation.x -= k * .45; h.neck.rotation.x -= k * .3; h.g.position.x -= Math.sin(ry) * k * .35; h.g.position.z -= Math.cos(ry) * k * .35; h.lR.l.rotation.x -= k * .35; h.lL.kn.rotation.x += k * .3; }
   if (p.crouch) { const k = p.crouch; h.lL.l.rotation.x -= k * .95; h.lR.l.rotation.x -= k * .95; h.lL.kn.rotation.x += k * 1.5; h.lR.kn.rotation.x += k * 1.5; h.spine.rotation.x += k * .3; h.hips.position.y -= k * .07; }
   // morte: dead = frames desde o golpe (deadStyle 0 de costas, 1 girando de lado, 2 de bruços). fall 0..1 = compatível com episódios antigos
   const dead = p.dead != null && p.dead >= 0 ? p.dead : (p.fall ? p.fall * 22 : -1);
-  if (dead >= 0) { zDead(h, dead, p.deadStyle ?? ((h.o.seed || 0) % 3 === 1 ? 1 : 0), ry);
+  if (dead >= 0 && !jg) { zDead(h, dead, p.deadStyle ?? ((h.o.seed || 0) % 3 === 1 ? 1 : 0), ry);
     // corpo no chão leva pisão (jolt = frames desde o pisão): quica e os membros tremem
     if (p.jolt != null && p.jolt >= 0 && p.jolt < 14) { const k = Math.exp(-p.jolt / 3) * Math.cos(p.jolt * .9); h.g.position.y += Math.abs(k) * .09; h.lL.kn.rotation.x += Math.abs(k) * .5; h.lR.l.rotation.x -= Math.abs(k) * .35; h.aL.a.rotation.x -= k * .4; h.aR.a.rotation.x += k * .3; h.neck.rotation.x += k * .5; h.spine.rotation.x += k * .12; } }
 }
@@ -348,16 +392,23 @@ function light(kind) {
 
 
 // ---------- partículas de sangue (golpes / cortes) ----------
+// revisão 04/12 (Jose: "não fiel / muito simples"): como o sangue do jogo — gotas escuras de tamanhos diferentes, esticadas no sentido do voo,
+// que ao bater no chão viram mancha achatada e ficam (o jogo deixa a mancha no piso)
+const BLOODC = ['#5e0a10', '#7a0d14', '#8e1018', '#4a070c'];
 const parts = [];
-for (let i = 0; i < 60; i++) { const m = box(.07, .07, .07, '#9a0f1a'); m.visible = false; scene.add(m); parts.push(m); }
+for (let i = 0; i < 120; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(.035, 6, 4), new THREE.MeshLambertMaterial({ color: BLOODC[i % 4] })); m.visible = false; scene.add(m); parts.push(m); }
 let pi = 0;
 // burst: jato balístico a partir de (x,y,z); age = frames desde o impacto; seed muda o padrão
 function burst(x, y, z, age, n = 12, seed = 1, dir = 0) {
-  if (age < 0 || age > 26) return;
-  for (let i = 0; i < n; i++) { const m = parts[pi++]; if (!m) return;
-    const a = dir + (R(seed + i) - .5) * 2.2, v = 1.6 + R(seed + i * 3) * 2.2, up = 2 + R(seed + i * 7) * 2.5, t = age / 30;
-    const yy = y + up * t - 9.8 * t * t / 2; if (yy < 0.03) { m.visible = false; continue; }
-    m.visible = true; m.position.set(x + Math.sin(a) * v * t, yy, z + Math.cos(a) * v * t); m.rotation.set(t * 9, t * 7, 0); m.scale.setScalar(1 - age / 40); }
+  if (age < 0 || age > 60) return;
+  for (let i = 0; i < n * 2; i++) { const m = parts[pi++]; if (!m) return;
+    const a = dir + (R(seed + i) - .5) * 1.6, v = 1.2 + R(seed + i * 3) * 2.6, up = 1.2 + R(seed + i * 7) * 2.2, t = age / 30, sz = .5 + R(seed + i * 11) * 1.3;
+    const vy = up - 9.8 * t, yy = y + up * t - 9.8 * t * t / 2;
+    if (yy < .012) { const tc = (up + Math.sqrt(up * up + 2 * 9.8 * y)) / 9.8;   // quando bateu no chão: mancha achatada onde caiu
+      m.visible = true; m.position.set(x + Math.sin(a) * v * tc, .012 + i * .0002, z + Math.cos(a) * v * tc); m.rotation.set(0, a, 0); m.scale.set(sz * 1.6, .08, sz * (1.6 + v * .35)); continue; }
+    if (age > 26) { m.visible = false; continue; }
+    const sp = Math.hypot(v, vy); m.visible = true; m.position.set(x + Math.sin(a) * v * t, yy, z + Math.cos(a) * v * t);
+    m.rotation.set(Math.atan2(v, vy), a, 0); m.scale.set(sz, sz * (1 + sp * .25), sz); }
 }
 
 // ---------- objetos de cena (props) ----------
@@ -397,16 +448,22 @@ const alarmLight = new THREE.PointLight('#ff2030', 0, 14, 1.2); alarmLight.posit
 const winMat = houses[0].wins[1].material;
 
 // ---------- fumaça / poeira ----------
+// revisão 04/12 (Jose: "não fiel / muito simples"): fumaça/vapor em nuvens macias (sprite com borda esfumada e miolo irregular), que sobem
+// girando devagar, se abrem com o vento e somem aos poucos — no lugar das bolas de polígono
+const smokeTex = canvasTex(128, (g, s) => { g.clearRect(0, 0, s, s);
+  for (let k = 0; k < 7; k++) { const cx = s / 2 + (R(k + 40) - .5) * s * .32, cy = s / 2 + (R(k + 50) - .5) * s * .32, r = s * (.22 + R(k + 60) * .2), gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+    gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(.6, 'rgba(255,255,255,.2)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, s, s); } });
+smokeTex.wrapS = smokeTex.wrapT = THREE.ClampToEdgeWrapping;
 const smoke = [];
-for (let i = 0; i < 48; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: '#9a958c', transparent: true, opacity: .5, depthWrite: false })); m.visible = false; scene.add(m); smoke.push(m); }
+for (let i = 0; i < 48; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: '#9a958c', transparent: true, opacity: .5, depthWrite: false })); m.visible = false; scene.add(m); smoke.push(m); }
 let si = 0;
 // puff: nuvem que sobe, cresce e some. age em frames.
 function puff(x, y, z, age, o = {}) {
   const { n = 6, seed = 1, life = 40, spread = .5, rise = 1.0, size = .32, color = '#9a958c', op = .55 } = o;
-  if (age < 0 || age > life) return; const t = age / life;
+  if (age < 0 || age > life) return; const t = age / life, vento = t * t * .35;
   for (let i = 0; i < n; i++) { const m = smoke[si++]; if (!m) return; const a = R(seed + i) * 6.283, r = spread * (.3 + R(seed + i * 3) * .7) * (0.4 + t);
-    m.visible = true; m.material.color.set(color); m.material.opacity = op * (1 - t) * (t < .1 ? t / .1 : 1);
-    m.position.set(x + Math.cos(a) * r, y + rise * t * (.6 + R(seed + i * 5) * .6), z + Math.sin(a) * r); m.scale.setScalar(size * (.6 + t * 1.6) * (.7 + R(seed + i * 7) * .6)); }
+    m.visible = true; m.material.color.set(color); m.material.opacity = op * .9 * Math.pow(1 - t, 1.4) * (t < .12 ? t / .12 : 1); m.material.rotation = R(seed + i * 9) * 6.28 + t * (R(seed + i * 13) - .5) * 2;
+    m.position.set(x + Math.cos(a) * r + vento, y + rise * t * (.6 + R(seed + i * 5) * .6), z + Math.sin(a) * r - vento * .5); m.scale.setScalar(2.6 * size * (.6 + t * 1.8) * (.7 + R(seed + i * 7) * .6)); }
 }
 // ---------- cacos de vidro / faíscas ----------
 const glassP = [];
@@ -425,7 +482,19 @@ const glass = (x, y, z, age, n = 14, seed = 1, dir = 0) => { gi = shardBurst(gla
 const sparks = (x, y, z, age, n = 12, seed = 1, dir = 0) => { if (age > 10) return; ki = shardBurst(sparkP, ki, x, y, z, age, n, seed, dir, 3.2, 10); };
 // ---------- luz de clarão (tiro, faróis) ----------
 const flashL = new THREE.PointLight('#ffd27a', 0, 10, 1.5); scene.add(flashL);
-const flashAt = (x, y, z, color, intensity, dist = 10) => { flashL.position.set(x, y, z); flashL.color.set(color); flashL.intensity = intensity; flashL.distance = dist; };
+// revisão 04/12 (Jose: "não fiel / muito simples"): clarão forte (tiro, impacto) também mostra o fogo da boca — brilho aditivo com raios —
+// e acende o chão em volta (o jogo ilumina os ladrilhos perto do tiro). Clarão fraco (fogueira, luz) continua só luz.
+const glowTex = canvasTex(128, (g, s) => { g.clearRect(0, 0, s, s); const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.18, 'rgba(255,240,200,.85)'); gr.addColorStop(.5, 'rgba(255,200,120,.22)'); gr.addColorStop(1, 'rgba(255,180,90,0)'); g.fillStyle = gr; g.fillRect(0, 0, s, s);
+  g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 6; k++) { g.save(); g.translate(s / 2, s / 2); g.rotate(k / 6 * 6.283 + R(k) * .4); const L = s * (.3 + R(k + 3) * .18);
+    const lg = g.createLinearGradient(0, 0, L, 0); lg.addColorStop(0, 'rgba(255,250,220,.9)'); lg.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = lg; g.beginPath(); g.moveTo(0, -3); g.lineTo(L, 0); g.lineTo(0, 3); g.fill(); g.restore(); } });
+glowTex.wrapS = glowTex.wrapT = THREE.ClampToEdgeWrapping;
+const flashG = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); flashG.visible = false; scene.add(flashG);
+const flashChao = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); flashChao.rotation.x = -Math.PI / 2; flashChao.visible = false; scene.add(flashChao);
+const flashAt = (x, y, z, color, intensity, dist = 10) => { flashL.position.set(x, y, z); flashL.color.set(color); flashL.intensity = intensity; flashL.distance = dist;
+  const k = clamp((intensity - 2.5) / 4); flashG.visible = flashChao.visible = k > 0; if (!(k > 0)) return;
+  flashG.position.set(x, y, z); flashG.material.color.set(color); flashG.material.opacity = k; flashG.material.rotation = NOW * 1.7; flashG.scale.setScalar(.5 + k * .7);
+  flashChao.position.set(x, .03, z); flashChao.material.color.set(color); flashChao.material.opacity = .45 * k; flashChao.scale.setScalar(dist * .22); };
 // ---------- holofote do helicóptero ----------
 const beam = prop(new THREE.Mesh(new THREE.ConeGeometry(1.6, 1, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#fff2c0', transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide })));
 const beamSpot = prop(new THREE.Mesh(new THREE.CircleGeometry(1.6, 32), new THREE.MeshBasicMaterial({ color: '#fff6d0', transparent: true, opacity: .32, depthWrite: false })));
@@ -445,7 +514,7 @@ smoke.forEach(m => { m.castShadow = false; m.receiveShadow = false; }); glassP.f
 
 // zera o estado do frame (chamar no início de cada frame)
 function frame(f = 0) {
-  NOW = f; si = 0; gi = 0; ki = 0; smoke.forEach(m => m.visible = false); glassP.forEach(m => m.visible = false); sparkP.forEach(m => m.visible = false); flashL.intensity = 0; dust.visible = true;
+  NOW = f; si = 0; gi = 0; ki = 0; smoke.forEach(m => m.visible = false); glassP.forEach(m => m.visible = false); sparkP.forEach(m => m.visible = false); flashL.intensity = 0; flashG.visible = flashChao.visible = false; dust.visible = true;
   bi = 0; pi = 0; blood.forEach(b => b.visible = false); parts.forEach(p => p.visible = false); hideAllZ();
   S.g.visible = true; S.bat.visible = true; S.g.position.y = 0; light('day');
   shards.forEach(({ m, ex, ey }) => { m.visible = true; m.position.set(ex, ey, .05); m.rotation.x = 0; m.material.opacity = .85; });
@@ -461,10 +530,19 @@ const draw = () => { updDust(); if (PZ) PZ.syncAll(); renderer.render(scene, cam
 const arcH = prop(new THREE.Group()), arcT = new THREE.Group(); arcH.add(arcT);
 const arcM = new THREE.MeshBasicMaterial({ color: '#fff3d0', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
 { const m = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.62, 24, 1, -2.3, 2.3), arcM); m.rotation.x = -Math.PI / 2; arcT.add(m); arcT.rotation.z = .5; }
-function swoosh(h, t) { if (t < .37 || t > .62) return; const k = (t - .37) / .25; arcH.visible = true; arcH.position.set(h.g.position.x, 1.38, h.g.position.z); arcH.rotation.y = h.g.rotation.y; arcM.opacity = .42 * (1 - k) * (1 - k); }
+// revisão 04/12 (Jose: "não fiel / elemento voando"): o jogo não desenha rastro no golpe — o arco solto no ar saiu. swoosh() fica sem efeito
+// (os episódios antigos continuam chamando); o golpe é a animação do jogo (Bob_AttackBat01_Hit) com o impacto (hitFx/burst) no quadro certo.
+function swoosh(h, t) { }
+// impacto (revisão 04/12, "muito simples"): estalo em 3 tempos — clarão curto, estrela de traços finos que abre e some, anel de choque
+// e um borrifo de gotas escuras no sentido do golpe (dir) que cai no chão
 const stars = Array.from({ length: 3 }, () => { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: '#fff6d8', transparent: true, opacity: 1, depthWrite: false });
-  for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.035, .5, .035), m); b.rotation.set(R(i * 3) * 6.28, R(i * 5) * 6.28, R(i * 7) * 6.28); b.translateY(.32); g.add(b); } g.userData.m = m; return prop(g); });
-function hitFx(x, y, z, age, slot = 0) { if (age < 0 || age > 5) return; const g = stars[slot % 3]; g.visible = true; g.position.set(x, y, z); const k = age / 5; g.scale.setScalar(.5 + k * 1.1); g.userData.m.opacity = 1 - k; if (age < 2) flashAt(x, y, z, '#fff2c8', 3.5, 6); }
+  for (let i = 0; i < 14; i++) { const L = .25 + R(i * 9) * .35, b = new THREE.Mesh(new THREE.BoxGeometry(.022, L, .022), m); b.rotation.set(R(i * 3) * 6.28, R(i * 5) * 6.28, R(i * 7) * 6.28); b.translateY(.18 + L / 2); g.add(b); }
+  const an = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 32), new THREE.MeshBasicMaterial({ color: '#fff2d0', transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide })); g.add(an);
+  g.userData = { m, an }; return prop(g); });
+function hitFx(x, y, z, age, slot = 0, dir = null) { if (age < 0 || age > 26) return; if (dir !== null) burst(x, y, z, age, 5, 40 + slot * 13, dir); if (age > 7) return;
+  const g = stars[slot % 3], k = age / 7, e = 1 - Math.pow(1 - k, 3); g.visible = true; g.position.set(x, y, z); g.quaternion.copy(cam.quaternion);
+  g.children.forEach((b, i) => { if (b !== g.userData.an) b.scale.set(1, 1 - k * .7, 1); }); g.scale.setScalar(.45 + e * 1.0); g.userData.m.opacity = 1 - k;
+  g.userData.an.scale.setScalar(.25 + e * .55); g.userData.an.material.opacity = .8 * (1 - k); if (age < 3) flashAt(x, y, z, '#fff2c8', 5.5 - age, 6); }
 export const U = { R, clamp, lerp, ss, easeOut, face, T };
 export { PZ };
 export { cv, scene, cam, setCam, light, human, pose, S, Z, zWalk, splat, burst, shards, houses, frame, draw, puff, glass, sparks, flashAt, beam, beamSpot, dust, waves, planks, bottles, cans, gen, heli, rotor, cars, sirenMat, alarmLight, winMat, prop, box, mat, strike, shoveAt, stompAt, ACTD, swoosh, hitFx };
