@@ -77,6 +77,9 @@ def ler(raiz=RAIZ):
     return eps, fatos
 
 
+# catalogo_itens fora do catalogo.json da main só saem depois de CARENCIA_DIAS sem sincronizar: um item enviado à Central de uma
+# branch (antes do merge) não é apagado — com a prévia — a cada push na main (passagem do EP33: 19 itens voltavam sem prévia)
+CARENCIA_DIAS = 7
 CAMPOS_CATALOGO = ('id', 'nome', 'categoria', 'arquivo', 'parametros', 'episodios', 'hash', 'versao', 'previa', 'lugar')
 
 
@@ -91,7 +94,7 @@ def catalogo(raiz=RAIZ):
 
 
 def sql(eps, fatos, cat=None):
-    def bloco(tabela, chave, linhas):
+    def bloco(tabela, chave, linhas, carencia=False):
         dados = json.dumps(linhas, ensure_ascii=False)
         tag = '$sync$'
         assert tag not in dados
@@ -101,9 +104,10 @@ def sql(eps, fatos, cat=None):
         return (f'insert into public.{tabela} ({", ".join(cols)})\n'
                 f'select {", ".join(cols)} from jsonb_populate_recordset(null::public.{tabela}, {tag}{dados}{tag}::jsonb)\n'
                 f'on conflict ({chave}) do update set {sets};\n'
-                f'delete from public.{tabela} where {chave} not in ({chaves});\n')
+                f'delete from public.{tabela} where {chave} not in ({chaves})'
+                + (f" and sincronizado_em < now() - interval '{CARENCIA_DIAS} days'" if carencia else '') + ';\n')
     return ('begin;\n' + bloco('episodios', 'slug', eps) + bloco('fatos', 'id', fatos)
-            + (bloco('catalogo_itens', 'id', cat) if cat else '') + 'commit;\n')
+            + (bloco('catalogo_itens', 'id', cat, carencia=True) if cat else '') + 'commit;\n')
 
 
 def enviar(eps, fatos, cat=None):
@@ -126,7 +130,11 @@ def enviar(eps, fatos, cat=None):
     for tabela, chave_pk, linhas in tabelas:
         req('POST', f'{tabela}?on_conflict={chave_pk}', linhas, {'Prefer': 'resolution=merge-duplicates,return=minimal'})
         ids = ','.join('"%s"' % l[chave_pk] for l in linhas)
-        req('DELETE', f'{tabela}?{chave_pk}=not.in.({urllib.parse.quote(ids, safe=",")})', extra={'Prefer': 'return=minimal'})
+        filtro = f'{chave_pk}=not.in.({urllib.parse.quote(ids, safe=",")})'
+        if tabela == 'catalogo_itens':
+            limite = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=CARENCIA_DIAS)
+            filtro += '&sincronizado_em=lt.' + urllib.parse.quote(limite.isoformat())
+        req('DELETE', f'{tabela}?{filtro}', extra={'Prefer': 'return=minimal'})
         print(f'{tabela}: {len(linhas)} sincronizados')
 
 

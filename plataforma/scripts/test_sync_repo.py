@@ -41,6 +41,12 @@ class TestSync(unittest.TestCase):
         self.assertTrue(q.startswith('begin;') and q.rstrip().endswith('commit;'))
         self.assertEqual(q.count('on conflict'), 2)
 
+    def test_catalogo_so_apaga_depois_da_carencia(self):
+        q = s.sql(self.eps, self.fatos, [{'id': 'acao.x', 'sincronizado_em': '2026-12-04T00:00:00+00:00'}])
+        linha = [l for l in q.splitlines() if l.startswith('delete from public.catalogo_itens')][0]
+        self.assertIn("sincronizado_em < now() - interval '%d days'" % s.CARENCIA_DIAS, linha)
+        self.assertNotIn('sincronizado_em', [l for l in q.splitlines() if l.startswith('delete from public.fatos')][0])
+
 
 if __name__ == '__main__':
     unittest.main()
