@@ -1,5 +1,6 @@
 import { Abertura } from '@/componentes/landing/abertura'
 import { Olhos } from '@/componentes/landing/olhos'
+import { Capitulo, Metodo } from '@/componentes/landing/metodo'
 import { Atualizacoes, DiscordSecao, EmAlta, Guias, Shorts, Temas } from '@/componentes/landing/secoes'
 import type { ShortCartao, TemaCartao } from '@/componentes/landing/shorts-temas'
 import { TierlistsVitrine } from '@/componentes/tierlist/vitrine'
@@ -42,12 +43,16 @@ export default async function Inicio() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Abertura fatos={Object.keys(FATOS).length} guias={lista.length} votos={votos} />
-      <TierlistsVitrine listas={listas} />
+      <Capitulo n="1" nome="Aprender" frase="vídeos, temas e guias conferidos" />
       <Shorts lista={shortsCartoes} fonte={shorts.fonte} />
       <Temas temas={temas} />
-      <EmAlta topicos={emAlta} numeros={numeros} />
       <Guias guias={lista} />
+      <Metodo fatos={Object.keys(FATOS).length} />
+      <Capitulo n="2" nome="Comunidade" frase="vote, discuta e jogue junto" />
+      <TierlistsVitrine listas={listas} />
+      <EmAlta topicos={emAlta} numeros={numeros} />
       <DiscordSecao widget={widget} />
+      <Capitulo n="3" nome="Notícias" frase="o que mudou no jogo" />
       <Atualizacoes noticias={noticias} />
       <Revelar />
       <Olhos />

@@ -154,3 +154,15 @@ O site já está no ar em modo prévia: https://manual-zomboid-site.mundomix.wor
 
 ## Para o Claude do Bruno (colar no início da conversa)
 > Você é o dev da plataforma do Manual Zomboid. Leia, nesta ordem: `CLAUDE.md`, `plataforma/plano.md`, `plataforma/arquitetura.md`, `plataforma/site.md` (site, Comunidade estilo Reddit e padrão de qualidade), `plataforma/README.md` e `plataforma/configuracao.md`. Use a skill `manual-zomboid-landing-blog` no site. A Central (C1) está no ar. Siga o plano: C3 (ao vivo + prévias e finais, nativo na Central, sem Slack), C4 (tarefas), C5 (métricas), C6 (notícias PZ), depois o site (S0 a S8). O `site.md` manda: a Comunidade só vale se for muito fácil de usar. 1 etapa = 1 PR, merge automático com o CI verde. Itens já configurados: [cole aqui os 📋 e diga quais 🔒 já estão colados].
+
+---
+
+## Kit "Fábrica de Shorts": login de quem comprou (Abrigo)
+Página de venda: `/oficina-k7q2x` · área do aluno: `/oficina-k7q2x/abrigo`. Usa o mesmo Supabase da Comunidade (§8): só funciona depois dele.
+1. Rodar a migração `site/supabase/migrations/20261204000000_kit_abrigo.sql` (tabelas `kit_compradores`, `kit_progresso`, bucket privado `kit`).
+2. Kiwify → produto → Webhooks: copiar o **token** 🔒 → Supabase → Edge Functions → Secrets: `KIWIFY_TOKEN`.
+3. Deploy: `supabase functions deploy kiwify-webhook --no-verify-jwt`.
+4. Na Kiwify, URL do webhook: `https://<projeto>.supabase.co/functions/v1/kiwify-webhook`, eventos: compra aprovada, reembolso, chargeback. Mandar o teste do painel e conferir a linha em `kit_compradores`.
+5. Arquivos do kit: subir no bucket `kit` e preencher `caminho` em `site/src/lib/kit/conteudo.ts`.
+6. Link do checkout: `CHECKOUT` em `site/src/app/oficina-k7q2x/page.tsx`.
+Acesso = e-mail da conta igual ao da compra e status `ativo`. Reembolso → `cancelado` → perde o acesso.

@@ -13,7 +13,7 @@ export async function TierlistsVitrine({ listas }: { listas: Tierlist[] }) {
     <section id="tierlists" aria-labelledby="tierlists-titulo" className="relative scroll-mt-16 overflow-hidden py-20 sm:py-24">
       <div aria-hidden className="absolute -left-40 top-0 -z-10 size-[34rem] rounded-full bg-alerta/[.05] blur-3xl" />
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <CabecalhoSecao id="tierlists-titulo" n="01" rotulo="Tierlists da comunidade" titulo="Qual é" destaque="S+?">
+        <CabecalhoSecao id="tierlists-titulo" n="05" rotulo="Tierlists da comunidade" titulo="Qual é" destaque="S+?">
           <Link href="/comunidade/tierlists" className="botao botao-contorno">Todas as tierlists <Seta /></Link>
         </CabecalhoSecao>
         <p data-revelar className="mt-4 max-w-2xl text-lg leading-relaxed text-osso-2">Sem data pra acabar: cada voto muda o placar na hora. Vote anônimo ou com seu nome, veja quem votou em quê e brigue nos comentários.</p>
