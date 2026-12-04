@@ -11,7 +11,7 @@
 import { setCam, frame, draw, pose, light, S, Z, PZ, scene, THREE, cam } from './engine.js';
 import * as CEN from './cenarios.js';
 import { tileLuz } from './tiles.js';
-import { montar } from './catalogo-prev.js';
+import { montar, IDS } from './catalogo-prev.js';
 
 // textura do jogo de cada malha (mesmo par usado nos episódios; sem par = mesmo nome)
 const TEX = {
@@ -59,7 +59,7 @@ else if (cat === 'animal' && BICHO[nome === 'sheared' ? 'sheep' : nome]) {   // 
   const base = nome === 'sheared' ? 'sheep' : nome, [, k, alto, cy] = BICHO[base];
   bicho = { g: PZ.animalPZ('A_' + nome, 1.94 * k), alto, cy, gira: true }; scene.add(bicho.g); clip = base + '_idle'; FR = 120;
 }
-else if (cat === 'cenario' && typeof CEN[nome] === 'function') {
+else if (cat === 'cenario' && typeof CEN[nome] === 'function' && !IDS.cenario.includes(nome)) {   // peças (casaFora, cercado, raio): vídeo do catalogo-prev.js
   const r = CEN[nome](LX, LZ);   // longe da rua padrão do motor (como nos episódios); o .json desconta (LX, LZ): ladrilho (i, j) = (i, j)
   if (!r || !r.C) throw new Error('catalogo: ' + nome + ' não devolve uma cena (C)');
   mapa = r.C; FR = 1;
