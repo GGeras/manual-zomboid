@@ -15,7 +15,8 @@ Tipos suportados:
   objeto/veiculo/modelo (malhas de models.js) -> .mp4 girando 360°
   som.*                        -> .mp3 do som do jogo (ffmpeg, sem render)
   tela.<print>                 -> .jpg do print de referencias/telas-do-jogo (sem render)
-O resto (objetos, cenários, ações v3, telas do código...) vem nas próximas etapas.
+  clima.* / acao.* / efeito.*  -> .mp4 montado em catalogo-prev.js (lista IDS de lá)
+  tela.criacao/saude/busca     -> .jpg da tela montada no próprio episódio (render.mjs --still no momento em TELAS)
 """
 import os, re, sys, json, subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -29,6 +30,11 @@ SKILL = Path(os.environ.get('SKILL') or RAIZ / 'ferramentas' / 'motionmaxxing')
 
 # lugares montáveis sozinhos: função de cenarios.js que recebe a origem (x0, z0); casaFora/cercado são peças (recebem C)
 LUGARES = set(re.findall(r'^export function (\w+)\(x0, z0', (PROJ / 'cenarios.js').read_text(encoding='utf-8'), re.M))
+# clima/ações/efeitos com prévia: a lista IDS do catalogo-prev.js (mesma fonte da página)
+_IDS = (PROJ / 'catalogo-prev.js').read_text(encoding='utf-8').split('export const IDS', 1)[1]
+EXTRA = {c: set(re.findall(r"'(\w+)'", b)) for c, b in re.findall(r"(\w+): \[([^\]]*)\]", _IDS)}
+# telas feitas no código: foto do episódio no momento em que a tela está inteira (página, segundo)
+TELAS = {'tela.criacao': ('ep13.html', 12), 'tela.saude': ('ep15.html', 31), 'tela.busca': ('ep21.html', 21)}
 
 
 def modo(i):
@@ -45,10 +51,15 @@ def modo(i):
         return 'som'
     if i['categoria'] == 'tela' and i['arquivo'].startswith('referencias/'):
         return 'print'
+    if i['id'] in TELAS:
+        return 'tela'
+    cat, _, nome = i['id'].partition('.')
+    if nome in EXTRA.get(cat, ()):
+        return 'video'
     return None
 
 
-EXT = {'video': '.mp4', 'foto': '.jpg', 'som': '.mp3', 'print': '.jpg', 'mapa': '.jpg'}
+EXT = {'video': '.mp4', 'foto': '.jpg', 'som': '.mp3', 'print': '.jpg', 'mapa': '.jpg', 'tela': '.jpg'}
 
 
 def main():
@@ -85,6 +96,17 @@ def main():
                 png.unlink()
         elif m == 'mapa':   # mapa grande emendado (.jpg) + .json com pixel -> mundo
             r = roda(['node', str(PROJ / 'pipeline' / 'mapa_catalogo.mjs'), i['id'], str(dst)])
+        elif m == 'tela':   # foto da página do episódio (com o HTML por cima do 3D) -> jpg 540x960
+            pag, seg = TELAS[i['id']]
+            tmp = OUT / (i['id'] + '.tmp')
+            r = roda(['node', str(SKILL / 'scripts' / 'render.mjs'), pag, '--still', str(seg), str(tmp), '--scale', '0.5'])
+            png = tmp / ('still_%.2fs.png' % seg)
+            if png.exists():
+                r = roda(['ffmpeg', '-v', 'error', '-y', '-i', str(png), '-vf', 'scale=540:-2', '-q:v', '3', str(dst)])
+            for f in tmp.glob('*'):
+                f.unlink()
+            if tmp.exists():
+                tmp.rmdir()
         elif m == 'som':    # wav/ogg do jogo -> mp3 (o bucket aceita mp3/ogg; mp3 toca em qualquer navegador)
             r = roda(['ffmpeg', '-v', 'error', '-y', '-i', str(PROJ / i['arquivo']), '-codec:a', 'libmp3lame', '-q:a', '4', str(dst)])
         else:               # print de referência -> jpg (largura máx. 1080)
