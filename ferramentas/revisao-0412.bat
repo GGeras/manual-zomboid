@@ -3,7 +3,8 @@ chcp 65001 >nul
 rem Manual Zomboid - REVISAO DO CATALOGO 04/12: tudo num .bat so (PC com o jogo).
 rem 1. reextrai os clipes com o tempo certo das chaves  2. extrai sprites e caixa de pesca que faltam
 rem 3. gera e sobe as previas dos 26 itens (catalogo.bat)  4. commit + push na branch jose/revisao-0412. Depois: avise o Claude.
-if not "%~1"=="_novo" (cmd /k ""%~f0" _novo" & exit /b)
+rem Se parou no passo 4: revisao-0412.bat commit  (so renomeia, valida e sobe; nao refaz 1-3)
+if not "%~1"=="_novo" (cmd /k ""%~f0" _novo %*" & exit /b)
 cd /d "%~dp0.."
 set PYTHONUTF8=1
 set "BRANCH=jose/revisao-0412"
@@ -13,6 +14,7 @@ if not exist "%MEDIA%" for %%L in (C D E F G H) do for %%P in ("%%L:\SteamLibrar
 if not exist "%MEDIA%" echo Jogo nao encontrado neste PC. Ajuste o caminho em MEDIA. & goto :fim
 set PY=python
 where py >nul 2>nul && set PY=py -3
+if /i "%~2"=="commit" goto :passo4
 
 echo === 0/4 main atualizada + branch jose/revisao-0412
 git fetch origin || goto :erro
@@ -44,6 +46,9 @@ call "%~dp0catalogo.bat" animacao.cow_eat animacao.cow_run animacao.cow_walk ani
 cd /d "%~dp0.."
 
 echo === 4/4 commit e push
+:passo4
+rem nomes no padrao do repo (minusculas, hifen): o validar barra "_" e maiusculas
+%PY% -c "import os,re;f=lambda n:re.sub(r'[^a-z0-9.-]+','-',n.lower()).lstrip('-.');[os.replace(os.path.join(d,n),os.path.join(d,f(n))) for d,_,fs in os.walk(r'referencias\sprites-candidatos') for n in fs if f(n)!=n]" || goto :erro
 %PY% ferramentas\validar.py || goto :erro
 git add projeto\assets\pz\models.js projeto\assets\animais.js projeto\catalogo\catalogo.json referencias\sprites-candidatos
 git commit -m "fix(catalogo): clipes reextraidos com o tempo certo + candidatos da revisao 04/12" -m "Por que: revisao do catalogo 04/12 (pes deslizando, mao longe da perna, perna da vaca; armarios, tapete maior e caixa de pesca)"
