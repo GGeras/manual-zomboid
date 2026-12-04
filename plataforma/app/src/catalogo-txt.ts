@@ -1,3 +1,4 @@
+import { lerTag } from './catalogo-tags'
 import type { ItemCatalogo, NotaCatalogo } from './tipos'
 
 // .txt de uma revisão do catálogo: o revisor baixa e manda para o próprio Claude, que corrige,
@@ -46,6 +47,14 @@ export function gerarTxt(d: DadosTxt): string {
   L.push('4. Branch + PR no padrão do COLABORACAO.md (linha "Por quê:"), citando esta revisão.')
   L.push('Não marque nada como resolvido: as anotações vão sozinhas para "Para conferir" quando a')
   L.push('prévia nova subir, e quem revisou confere na Central.', '')
+
+  // etiquetas usadas: onde mexer em cada tipo de ajuste (o Claude vai direto ao ponto)
+  const tags = [...new Map(d.notas.map((n) => lerTag(n.nota).tag).filter((x) => x).map((x) => [x!.id, x!])).values()]
+  if (tags.length) {
+    L.push('ONDE CORRIGIR (pela etiqueta da anotação)', '-'.repeat(25))
+    for (const x of tags) L.push(`[${x.nome}] → ${x.onde}`)
+    L.push('')
+  }
 
   if (ids.length) {
     L.push(`ITENS PARA AJUSTAR (${ids.length})`, '-'.repeat(25))

@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useSearchParams } from 'react-router'
 import { useAuth } from '../auth'
 import { Carregando, Erro, Vazio } from '../componentes/ui'
 import { dadosDoTxt, useAcoesCatalogo, useAcoesSessao, useCatalogo, useNotas, useNotasDasSessoes, usePrevia, useSessoes } from '../dados'
 import { baixarTxt, gerarTxt, nomeDoTxt } from '../catalogo-txt'
+import { TAGS, comTag, type Tag } from '../catalogo-tags'
+import { PlayerPrevia } from '../componentes/player-previa'
 import { ETAPAS, type Etapa, type EstadoNota, type ItemCatalogo, type Membro, type NotaCatalogo, type SessaoRevisao } from '../tipos'
 
 // Catálogo de elementos e animações. Fluxo de cada anotação:
@@ -161,18 +163,17 @@ export function Revisao({ membro, ativa }: { membro: Membro; ativa: SessaoRevisa
   )
 }
 
-/* ---------- prévia ---------- */
-function Previa({ item, video }: { item: ItemCatalogo; video: RefObject<HTMLVideoElement | null> }) {
+/* ---------- prévia (player com velocidade, quadro a quadro, trecho, zoom e fundo) ---------- */
+function Previa({ item, video, notas, grande }: { item: ItemCatalogo; video: RefObject<HTMLVideoElement | null>; notas: NotaCatalogo[]; grande: boolean }) {
   const { data: url, isLoading, error } = usePrevia(item.previa_path)
-  const caixa = 'mx-auto aspect-[9/16] max-h-[56vh] w-full rounded-md border border-borda bg-chao object-contain'
+  const caixa = `mx-auto aspect-[9/16] w-full rounded-md border border-borda bg-chao ${grande ? 'max-h-[calc(100dvh-23rem)]' : 'max-h-[56vh]'}`
   if (!item.previa_path) return <div className={`${caixa} grid place-items-center p-4 text-center text-sm text-apagado`}>Sem prévia ainda<br />(catalogo.bat e subir)</div>
   if (isLoading) return <div className={`${caixa} grid place-items-center`}><Carregando /></div>
   if (error || !url) return <div className={`${caixa} grid place-items-center p-4 text-sm text-sangue`}>Prévia indisponível</div>
+  const marcas = notas.filter((n) => n.tempo != null).map((n) => ({ tempo: n.tempo!, cor: ESTADO[n.estado].cor, titulo: n.nota }))
   return (
     <div className="relative">
-      {item.previa === 'video' && <video ref={video} src={url} className={caixa} autoPlay loop muted playsInline controls />}
-      {item.previa === 'imagem' && <img src={url} alt={item.nome} className={caixa} />}
-      {item.previa === 'audio' && <audio src={url} controls className="w-full" />}
+      <PlayerPrevia key={url} url={url} tipo={item.previa} nome={item.nome} video={video} marcas={marcas} grande={grande} />
       {item.previa_hash !== item.hash && (
         <span className="hud absolute left-2 top-2 rounded bg-alerta px-1.5 py-0.5 text-[10px] text-noite">prévia da versão antiga</span>
       )}
@@ -216,12 +217,14 @@ export function Nota({ n, minha, acoes, irPara }: {
 }
 
 /* ---------- painel do item: prévia + anotar + histórico ---------- */
-function Detalhe({ item, membroId, membroNome, posicao, sessao }: { item: ItemCatalogo; membroId: number; membroNome: string; posicao: string; sessao: string | null }) {
+function Detalhe({ item, membroId, membroNome, posicao, sessao, foco }: { item: ItemCatalogo; membroId: number; membroNome: string; posicao: string; sessao: string | null; foco: boolean }) {
   const acoes = useAcoesCatalogo(membroId, sessao)
   const { data: notas = [], isLoading } = useNotas(item.id)
   const video = useRef<HTMLVideoElement>(null)
   const [texto, setTexto] = useState('')
   const [tempo, setTempo] = useState<number | null>(null)
+  const [tag, setTag] = useState<Tag | null>(null)
+  const campo = useRef<HTMLTextAreaElement>(null)
   const [verResolvidas, setVerResolvidas] = useState(false)
   const abertas = notas.filter((n) => !n.resolvida)
   const resolvidas = notas.filter((n) => n.resolvida)
@@ -229,12 +232,23 @@ function Detalhe({ item, membroId, membroNome, posicao, sessao }: { item: ItemCa
   const marcar = () => { const v = video.current; if (v) { v.pause(); setTempo(Math.round(v.currentTime * 10) / 10) } }
   const salvar = () => {
     if (!texto.trim()) return
-    acoes.anotar.mutate({ item, nota: texto, tempo }, { onSuccess: () => { setTexto(''); setTempo(null); video.current?.play() } })
+    acoes.anotar.mutate({ item, nota: comTag(tag, texto), tempo }, { onSuccess: () => { setTexto(''); setTempo(null); setTag(null); video.current?.play() } })
   }
   const erro = acoes.anotar.error ?? acoes.resolver.error ?? acoes.apagar.error ?? acoes.aprovar.error
+  // atalhos do item: N anotar · M marcar momento · Shift+A aprovar
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (digitando(e) || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key === 'n') { e.preventDefault(); campo.current?.focus() }
+      else if (e.key === 'm' && item.previa === 'video') { e.preventDefault(); marcar() }
+      else if (e.key === 'A' && e.shiftKey && item.etapa !== 'aprovado' && !acoes.aprovar.isPending) { e.preventDefault(); acoes.aprovar.mutate(item) }
+    }
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  })
 
   return (
-    <aside className="rounded-lg border border-borda p-4 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto" aria-label={`Item ${item.nome}`}>
+    <aside className={`rounded-lg border border-borda p-4 lg:overflow-y-auto ${foco ? 'lg:max-h-full' : 'lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)]'}`} aria-label={`Item ${item.nome}`}>
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="truncate font-semibold">{item.nome}</h2>
@@ -244,23 +258,29 @@ function Detalhe({ item, membroId, membroNome, posicao, sessao }: { item: ItemCa
       </div>
       <p className="mb-3 flex items-center gap-1.5 text-xs text-osso-2"><Ponto cor={ETAPA[item.etapa].cor} /><b>{ETAPA[item.etapa].nome}</b>: {ETAPA[item.etapa].dica}</p>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,240px)_1fr]">
-        <Previa item={item} video={video} />
+      <div className={`grid gap-4 ${foco ? 'xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]' : 'xl:grid-cols-[minmax(0,320px)_1fr]'}`}>
+        <Previa item={item} video={video} notas={abertas} grande={foco} />
         <div className="min-w-0">
           {/* anotar */}
           <form onSubmit={(e) => { e.preventDefault(); salvar() }}>
             <label htmlFor="nota" className="text-sm font-semibold">Anotar ajuste {sessao && <span className="hud ml-1 text-sangue">· na revisão</span>}</label>
-            <textarea id="nota" value={texto} onChange={(e) => setTexto(e.target.value)} rows={3}
+            <div className="mt-1 flex flex-wrap gap-1" role="group" aria-label="Tipo do ajuste">
+              {TAGS.map((x) => (
+                <button key={x.id} type="button" onClick={() => setTag(tag?.id === x.id ? null : x)} aria-pressed={tag?.id === x.id} title={`Onde corrigir: ${x.onde}`}
+                  className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${tag?.id === x.id ? 'bg-osso text-noite' : 'bg-chao text-osso-2 hover:text-osso'}`}>{x.nome}</button>
+              ))}
+            </div>
+            <textarea id="nota" ref={campo} value={texto} onChange={(e) => setTexto(e.target.value)} rows={3}
               onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); salvar() } }}
               className="mt-1 w-full rounded-md border border-borda bg-chao px-3 py-2 text-sm placeholder:text-apagado focus:border-osso-2 focus:outline-none"
-              placeholder="Um ajuste por anotação. Ex.: mão atravessa o frasco" />
+              placeholder={tag ? `[${tag.nome}] o que mudar (N foca aqui)` : 'Um ajuste por anotação. Ex.: mão atravessa o frasco (N foca aqui)'} />
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <button type="submit" disabled={!texto.trim() || acoes.anotar.isPending} className={`${chip(true)} disabled:opacity-40`}>
                 Salvar <span className="font-normal opacity-70">Ctrl+Enter</span>
               </button>
               {item.previa === 'video' && item.previa_path && (
                 tempo == null
-                  ? <button type="button" onClick={marcar} className={chip(false)} title="Pausa o vídeo e guarda o momento">Marcar momento</button>
+                  ? <button type="button" onClick={marcar} className={chip(false)} title="Pausa o vídeo e guarda o momento (M)">Marcar momento</button>
                   : <button type="button" onClick={() => setTempo(null)} className={chip(false)} title="Tirar o momento">▶ {seg(tempo)} ✕</button>
               )}
             </div>
@@ -269,7 +289,7 @@ function Detalhe({ item, membroId, membroNome, posicao, sessao }: { item: ItemCa
           {/* aprovar */}
           <div className="mt-4 border-t border-borda pt-3">
             <button onClick={() => acoes.aprovar.mutate(item)} disabled={acoes.aprovar.isPending || item.etapa === 'aprovado'}
-              className="w-full rounded-md bg-vivo px-4 py-2 text-sm font-bold text-noite disabled:opacity-40">
+              title="Shift+A" className="w-full rounded-md bg-vivo px-4 py-2 text-sm font-bold text-noite disabled:opacity-40">
               {item.etapa === 'aprovado' ? `Aprovado (v${item.versao})` : abertas.length ? `Aprovar v${item.versao} e resolver ${abertas.length} anotaç${abertas.length === 1 ? 'ão' : 'ões'}` : `Aprovar v${item.versao}`}
             </button>
             {item.aprovado_por && <p className="mt-1 text-[11px] text-apagado">aprovado por {item.aprovado_por} · {data(item.aprovado_em!)}</p>}
@@ -316,23 +336,42 @@ export function Catalogo() {
   const [busca, setBusca] = useState('')
   const [soPrevia, setSoPrevia] = useState(!pedido)
   const [abertoId, setAbertoId] = useState<string | null>(pedido)
+  const [ep, setEp] = useState<string | null>(null)               // filtro: itens que um episódio usa
+  const [sel, setSel] = useState<Set<string>>(new Set())          // seleção para aprovar em lote
+  const [foco, setFoco] = useState(false)                          // modo foco: tela inteira, prévia grande
+  const [ajuda, setAjuda] = useState(false)
+  const [lote, setLote] = useState<{ feito: number; total: number } | null>(null)
+  const acoesLote = useAcoesCatalogo(membro?.id ?? 0, null)
   const lista = useRef<HTMLUListElement>(null)
   const { data: sessoes = [] } = useSessoes()
   const ativa = sessoes.find((x) => membro && x.autor === membro.id && !x.encerrada_em) ?? null
 
   // com prévia primeiro, depois por id
   const itens = useMemo(() => [...(bruto ?? [])].sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || a.id.localeCompare(b.id)), [bruto])
-  const daCat = useMemo(() => itens.filter((i) => !cat || i.categoria === cat), [itens, cat])
+  const daCat = useMemo(() => itens.filter((i) => (!cat || i.categoria === cat) && (!ep || i.episodios.includes(ep))), [itens, cat, ep])
+  const eps = useMemo(() => [...new Set(itens.flatMap((i) => i.episodios))].sort(), [itens])
   const visiveis = useMemo(() => daCat.filter((i) => (!etapa || i.etapa === etapa) && (!soPrevia || i.previa_path)
     && (!busca || sem(`${i.id} ${i.nome}`).includes(sem(busca)))), [daCat, etapa, soPrevia, busca])
   const cats = useMemo(() => [...new Set(itens.map((i) => i.categoria))], [itens])
   const aberto = visiveis.find((i) => i.id === abertoId) ?? visiveis[0] ?? null
+  const alterna = (id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  const aprovarLote = async () => {
+    const alvo = itens.filter((i) => sel.has(i.id) && i.etapa !== 'aprovado')
+    if (!alvo.length || !confirm(`Aprovar ${alvo.length} ite${alvo.length === 1 ? 'm' : 'ns'} na versão atual? As anotações abertas deles ficam resolvidas.`)) return
+    setLote({ feito: 0, total: alvo.length })
+    try { for (const [k, i] of alvo.entries()) { await acoesLote.aprovar.mutateAsync(i); setLote({ feito: k + 1, total: alvo.length }) } setSel(new Set()) }
+    finally { setLote(null) }
+  }
   const idx = aberto ? visiveis.indexOf(aberto) : -1
 
   // J/K ou ↓/↑: próximo/anterior (fora de campos de texto)
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (digitando(e) || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key === 'f') { e.preventDefault(); setFoco((v) => !v); return }
+      if (e.key === 'Escape') { setFoco(false); setAjuda(false); return }
+      if (e.key === '?') { e.preventDefault(); setAjuda((v) => !v); return }
+      if (e.key === 'x' && aberto) { e.preventDefault(); alterna(aberto.id); return }
       const d = e.key === 'j' || e.key === 'ArrowDown' ? 1 : e.key === 'k' || e.key === 'ArrowUp' ? -1 : 0
       if (!d || !visiveis.length) return
       e.preventDefault()
@@ -342,18 +381,124 @@ export function Catalogo() {
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
-  }, [visiveis, idx])
+  }, [visiveis, idx, aberto])
 
   if (isLoading) return <Carregando />
   if (error) return <Erro erro={error} />
   if (!itens.length) return <Vazio>O catálogo ainda não foi sincronizado. Ele chega com o sync do repo (projeto/catalogo/catalogo.json).</Vazio>
+
+  const ATALHOS = [['J / K  ↓ / ↑', 'item seguinte / anterior'], ['Espaço', 'play / pausa'], ['← →', 'um quadro'], ['[ ]', 'velocidade'],
+    ['I / O / L', 'início / fim / tira o trecho em loop'], ['Z  ·  B', 'zoom (duplo clique) · fundo'], ['M', 'marcar momento'], ['N', 'escrever anotação'],
+    ['Ctrl+Enter', 'salvar anotação'], ['Shift+A', 'aprovar o item'], ['X', 'selecionar para aprovar em lote'], ['F  ·  Esc', 'modo foco · sair'], ['?', 'esta ajuda']]
+
+  const filtros = (
+    <div className="mb-3 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-wrap gap-1" role="group" aria-label="Categoria">
+        <button className={chip(!cat)} aria-pressed={!cat} onClick={() => setCat(null)}>Todas</button>
+        {cats.map((c) => (
+          <button key={c} className={chip(cat === c)} aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)}>
+            {CATEGORIAS[c] ?? c} <span className="font-mono font-normal">{itens.filter((i) => i.categoria === c).length}</span>
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-1.5 text-xs text-osso-2">
+          Episódio
+          <select value={ep ?? ''} onChange={(e) => setEp(e.target.value || null)} className="rounded-md border border-borda bg-chao px-2 py-1 text-xs text-osso focus:border-osso-2 focus:outline-none">
+            <option value="">todos</option>
+            {eps.map((e) => {
+              const falta = itens.filter((i) => i.episodios.includes(e) && i.etapa !== 'aprovado').length
+              return <option key={e} value={e}>EP{e}{falta ? ` · ${falta} não aprovado${falta === 1 ? '' : 's'}` : ' · tudo aprovado'}</option>
+            })}
+          </select>
+        </label>
+        <label className="flex shrink-0 items-center gap-1.5 text-xs text-osso-2">
+          <input type="checkbox" checked={soPrevia} onChange={(e) => setSoPrevia(e.target.checked)} className="accent-[var(--color-osso)]" /> só com prévia
+        </label>
+        <label className="block w-full lg:w-56">
+          <span className="sr-only">Buscar item</span>
+          <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar (ex.: s_pills)"
+            className="w-full rounded-md border border-borda bg-chao px-3 py-1.5 text-sm placeholder:text-apagado focus:border-osso-2 focus:outline-none" />
+        </label>
+        <button onClick={() => setFoco(!foco)} aria-pressed={foco} className={chip(foco)} title="Tela inteira, prévia grande (F)">{foco ? 'Sair do foco' : 'Modo foco'}</button>
+        <button onClick={() => setAjuda(!ajuda)} aria-pressed={ajuda} className={chip(ajuda)} title="Atalhos (?)">?</button>
+      </div>
+    </div>
+  )
+
+  const barraLote = sel.size > 0 && (
+    <div className="mb-3 flex flex-wrap items-center gap-2 rounded-md border border-vivo/50 bg-vivo/10 px-3 py-2 text-sm">
+      <b className="font-mono">{sel.size}</b> selecionado{sel.size === 1 ? '' : 's'}
+      <button onClick={aprovarLote} disabled={!!lote} className="rounded-md bg-vivo px-3 py-1 text-xs font-bold text-noite disabled:opacity-50">
+        {lote ? `Aprovando ${lote.feito}/${lote.total}…` : 'Aprovar selecionados'}
+      </button>
+      <button onClick={() => setSel(new Set(visiveis.map((i) => i.id)))} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline">Selecionar os {visiveis.length} da lista</button>
+      <button onClick={() => setSel(new Set())} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline">Limpar</button>
+      {acoesLote.aprovar.error && <span className="text-xs text-sangue" role="alert">Não aprovou: {acoesLote.aprovar.error.message}</span>}
+    </div>
+  )
+
+  const listaEl = visiveis.length === 0 ? (
+    <Vazio>Nenhum item com esse filtro.{soPrevia && ' Desmarque "só com prévia" para ver os itens ainda sem vídeo.'}</Vazio>
+  ) : (
+    <ul ref={lista} className={`divide-y divide-borda overflow-y-auto rounded-md border border-borda ${foco ? 'h-full' : 'lg:max-h-[calc(100dvh-3rem)]'}`} aria-label="Itens">
+      {visiveis.map((i) => (
+        <li key={i.id} data-id={i.id} className="flex items-center">
+          <input type="checkbox" checked={sel.has(i.id)} onChange={() => alterna(i.id)} aria-label={`Selecionar ${i.id}`} title="Selecionar (X)"
+            className="ml-3 shrink-0 accent-[var(--color-vivo)]" />
+          <button onClick={() => setAbertoId(i.id)} aria-current={i.id === aberto?.id}
+            className={`flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2 text-left ${i.id === aberto?.id ? 'bg-chao shadow-[inset_3px_0_0_var(--color-osso)]' : 'hover:bg-chao'}`}>
+            <Ponto cor={ETAPA[i.etapa].cor} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-mono text-sm font-semibold">{i.id.split('.').slice(1).join('.')}</span>
+              <span className="block truncate text-[11px] text-apagado">
+                {ETAPA[i.etapa].nome}{i.previa_path ? '' : ' · sem prévia'}{i.episodios.length ? ` · ${i.episodios.length} eps` : ''}
+              </span>
+            </span>
+            {i.notas_abertas > 0 && (
+              <span className="shrink-0 rounded-full px-1.5 font-mono text-[11px] font-bold text-noite" style={{ background: ETAPA[i.etapa].cor }}
+                title={`${i.notas_abertas} anotação(ões) aberta(s) de ${i.notas_total}`}>
+                {i.notas_abertas}
+              </span>
+            )}
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+
+  const detalhe = aberto && membro && (
+    <Detalhe key={aberto.id} item={aberto} membroId={membro.id} membroNome={membro.nome} posicao={`${idx + 1}/${visiveis.length}`} sessao={ativa?.id ?? null} foco={foco} />
+  )
+
+  const ajudaEl = ajuda && (
+    <div className="mb-3 rounded-md border border-borda bg-chao p-3">
+      <p className="hud mb-2 text-osso-2">Atalhos (fora dos campos de texto)</p>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs sm:grid-cols-[auto_1fr_auto_1fr]">
+        {ATALHOS.map(([k, v]) => <Fragment key={k}><dt className="font-mono text-osso">{k}</dt><dd className="text-osso-2">{v}</dd></Fragment>)}
+      </dl>
+    </div>
+  )
+
+  // modo foco: tela inteira por cima da moldura — lista estreita + item com a prévia grande
+  if (foco) return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-noite p-3 lg:p-4">
+      {filtros}
+      {ajudaEl}
+      {barraLote}
+      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(220px,280px)_1fr]">
+        {listaEl}
+        <div className="min-h-0 overflow-hidden [&>aside]:h-full">{detalhe}</div>
+      </div>
+    </div>
+  )
 
   return (
     <>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <h1 className="titulo text-5xl sm:text-6xl">Catálogo</h1>
         <p className="max-w-[52ch] text-xs text-osso-2">
-          Anote um ajuste por vez. Corrigido no código, a anotação vai para <b>Sem render</b>; com a prévia nova no ar, para <b>Para conferir</b>. Confira e resolva (ou aprove).
+          Anote um ajuste por vez. Corrigido no código, a anotação vai para <b>Sem render</b>; com a prévia nova no ar, para <b>Para conferir</b>. Confira e resolva (ou aprove). <b>F</b> abre o modo foco; <b>?</b> mostra os atalhos.
         </p>
       </div>
 
@@ -361,57 +506,13 @@ export function Catalogo() {
 
       <Controle itens={daCat} etapa={etapa} setEtapa={setEtapa} />
 
-      <div className="mb-3 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Categoria">
-          <button className={chip(!cat)} aria-pressed={!cat} onClick={() => setCat(null)}>Todas</button>
-          {cats.map((c) => (
-            <button key={c} className={chip(cat === c)} aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)}>
-              {CATEGORIAS[c] ?? c} <span className="font-mono font-normal">{itens.filter((i) => i.categoria === c).length}</span>
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-3">
-          <label className="flex shrink-0 items-center gap-1.5 text-xs text-osso-2">
-            <input type="checkbox" checked={soPrevia} onChange={(e) => setSoPrevia(e.target.checked)} className="accent-[var(--color-osso)]" /> só com prévia
-          </label>
-          <label className="block w-full lg:w-64">
-            <span className="sr-only">Buscar item</span>
-            <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar (ex.: s_pills)"
-              className="w-full rounded-md border border-borda bg-chao px-3 py-1.5 text-sm placeholder:text-apagado focus:border-osso-2 focus:outline-none" />
-          </label>
-        </div>
-      </div>
+      {filtros}
+      {ajudaEl}
+      {barraLote}
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(260px,340px)_1fr]">
-        {visiveis.length === 0 ? (
-          <Vazio>Nenhum item com esse filtro.{soPrevia && ' Desmarque "só com prévia" para ver os itens ainda sem vídeo.'}</Vazio>
-        ) : (
-          <ul ref={lista} className="divide-y divide-borda overflow-y-auto rounded-md border border-borda lg:max-h-[calc(100dvh-3rem)]" aria-label="Itens">
-            {visiveis.map((i) => (
-              <li key={i.id} data-id={i.id}>
-                <button onClick={() => setAbertoId(i.id)} aria-current={i.id === aberto?.id}
-                  className={`flex w-full items-center gap-2.5 px-3 py-2 text-left ${i.id === aberto?.id ? 'bg-chao shadow-[inset_3px_0_0_var(--color-osso)]' : 'hover:bg-chao'}`}>
-                  <Ponto cor={ETAPA[i.etapa].cor} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-mono text-sm font-semibold">{i.id.split('.').slice(1).join('.')}</span>
-                    <span className="block truncate text-[11px] text-apagado">
-                      {ETAPA[i.etapa].nome}{i.previa_path ? '' : ' · sem prévia'}{i.episodios.length ? ` · ${i.episodios.length} eps` : ''}
-                    </span>
-                  </span>
-                  {i.notas_abertas > 0 && (
-                    <span className="shrink-0 rounded-full px-1.5 font-mono text-[11px] font-bold text-noite" style={{ background: ETAPA[i.etapa].cor }}
-                      title={`${i.notas_abertas} anotação(ões) aberta(s) de ${i.notas_total}`}>
-                      {i.notas_abertas}
-                    </span>
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {aberto && membro && (
-          <Detalhe key={aberto.id} item={aberto} membroId={membro.id} membroNome={membro.nome} posicao={`${idx + 1}/${visiveis.length}`} sessao={ativa?.id ?? null} />
-        )}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(240px,300px)_1fr]">
+        {listaEl}
+        {detalhe}
       </div>
     </>
   )

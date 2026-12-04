@@ -29,6 +29,13 @@ describe('gerarTxt', () => {
       notas: [{ ...nota('cenario.fazenda', 'cocho torto'), ponto: { px: 10, py: 20, x: -6.04, z: -7.5 } }], aprovados: [], itens: [] })
     expect(t).toContain('[no mapa: ladrilho (i, j) ≈ (-6.0, -7.5) da função do lugar em cenarios.js] cocho torto')
   })
+  it('etiqueta da anotação vira "onde corrigir"', () => {
+    const t = gerarTxt({ revisor: 'Jose', titulo: 'Revisão', notas: [nota('animacao.s_pills', '[Velocidade] mais lenta')], aprovados: [], itens: [item] })
+    expect(t).toContain('ONDE CORRIGIR')
+    expect(t).toContain('[Velocidade] → pz.js → AJUSTE_CLIP (velocidade)')
+    expect(t).toContain('- [Velocidade] mais lenta')
+    expect(txt).not.toContain('ONDE CORRIGIR')
+  })
   it('nome do arquivo sem acento', () => {
     expect(nomeDoTxt({ revisor: 'José', inicio: '2026-12-04T13:05:00' })).toBe('revisao-catalogo-jose-2026-12-04-1305.txt')
   })
