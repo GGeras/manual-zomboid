@@ -8,6 +8,7 @@ if not "%~1"=="_novo" (cmd /k ""%~f0" _novo %*" & exit /b)
 cd /d "%~dp0.."
 set PYTHONUTF8=1
 set "BRANCH=jose/revisao-0412"
+set "CAND=projeto\candidatos-0412"
 set "MEDIA=C:\Program Files (x86)\Steam\steamapps\common\ProjectZomboid\media"
 if not exist "%MEDIA%" set "MEDIA=D:\SteamLibrary\steamapps\common\ProjectZomboid\media"
 if not exist "%MEDIA%" for %%L in (C D E F G H) do for %%P in ("%%L:\SteamLibrary\steamapps\common\ProjectZomboid\media" "%%L:\Steam\steamapps\common\ProjectZomboid\media" "%%L:\Program Files (x86)\Steam\steamapps\common\ProjectZomboid\media" "%%L:\Games\Steam\steamapps\common\ProjectZomboid\media") do if exist %%P set "MEDIA=%%~P"
@@ -32,13 +33,13 @@ pushd projeto
 popd
 
 echo === 2/4 extraindo sprites (armarios, tapetes, mesas) e caixa de pesca
-for %%S in (fixtures_counters_01_ furniture_tables_high_01_) do %PY% projeto\pipeline\pz\unpack.py "%MEDIA%\texturepacks\Tiles2x.pack" referencias\sprites-candidatos %%S
-%PY% projeto\pipeline\pz\unpack.py "%MEDIA%\texturepacks\Tiles2x.pack" referencias\sprites-candidatos floors_rugs_01_
-%PY% projeto\pipeline\pz\unpack.py "%MEDIA%\texturepacks\Tiles2x.floor.pack" referencias\sprites-candidatos floors_rugs_01_
-if not exist referencias\sprites-candidatos\modelos mkdir referencias\sprites-candidatos\modelos
-for /r "%MEDIA%\models_X" %%F in (*ackle*) do copy /y "%%F" referencias\sprites-candidatos\modelos\ >nul
-for /r "%MEDIA%\textures" %%F in (*ackle*) do copy /y "%%F" referencias\sprites-candidatos\modelos\ >nul
-dir /b referencias\sprites-candidatos\modelos
+for %%S in (fixtures_counters_01_ furniture_tables_high_01_) do %PY% projeto\pipeline\pz\unpack.py "%MEDIA%\texturepacks\Tiles2x.pack" %CAND% %%S
+%PY% projeto\pipeline\pz\unpack.py "%MEDIA%\texturepacks\Tiles2x.pack" %CAND% floors_rugs_01_
+%PY% projeto\pipeline\pz\unpack.py "%MEDIA%\texturepacks\Tiles2x.floor.pack" %CAND% floors_rugs_01_
+if not exist %CAND%\modelos mkdir %CAND%\modelos
+for /r "%MEDIA%\models_X" %%F in (*ackle*) do copy /y "%%F" %CAND%\modelos\ >nul
+for /r "%MEDIA%\textures" %%F in (*ackle*) do copy /y "%%F" %CAND%\modelos\ >nul
+dir /b %CAND%\modelos
 
 echo === 3/4 previas dos 26 itens (gera, renderiza e sobe para a Central)
 set NOPAUSE=1
@@ -47,10 +48,10 @@ cd /d "%~dp0.."
 
 echo === 4/4 commit e push
 :passo4
-rem nomes no padrao do repo (minusculas, hifen): o validar barra "_" e maiusculas
-%PY% -c "import os,re;f=lambda n:re.sub(r'[^a-z0-9.-]+','-',n.lower()).lstrip('-.');[os.replace(os.path.join(d,n),os.path.join(d,f(n))) for d,_,fs in os.walk(r'referencias\sprites-candidatos') for n in fs if f(n)!=n]" || goto :erro
+rem candidatos ficam fora de referencias\ (la o validar exige nomes minusculos com hifen)
+if exist referencias\sprites-candidatos (robocopy referencias\sprites-candidatos %CAND% /e /move /njh /njs /ndl /nfl >nul & if exist referencias\sprites-candidatos rmdir /s /q referencias\sprites-candidatos)
 %PY% ferramentas\validar.py || goto :erro
-git add projeto\assets\pz\models.js projeto\assets\animais.js projeto\catalogo\catalogo.json referencias\sprites-candidatos
+git add projeto\assets\pz\models.js projeto\assets\animais.js projeto\catalogo\catalogo.json %CAND%
 git commit -m "fix(catalogo): clipes reextraidos com o tempo certo + candidatos da revisao 04/12" -m "Por que: revisao do catalogo 04/12 (pes deslizando, mao longe da perna, perna da vaca; armarios, tapete maior e caixa de pesca)"
 git push -u origin %BRANCH% || goto :erro
 echo.
