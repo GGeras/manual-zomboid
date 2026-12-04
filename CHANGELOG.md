@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-04 · jose (Claude) · Catálogo: prévias das 18 animações de animais (vaca, ovelha, galinha, galo) em loop, na escala do EP16. Por quê: revisar os animais antes de usar nos vídeos.
 - 2026-12-04 · jose (Claude) · Catálogo: prévias girando 360° de 69 objetos, veículos e modelos do jogo (armas, mochilas, roupas, carros, animais); cabelos num personagem girando. Por quê: revisar os modelos antes de usar nos vídeos.
 - 2026-12-04 · jose (Claude) · Catálogo: prévias de personagem e 16 zumbis (foto do modelo parado), 212 sons (mp3 do arquivo do jogo) e 4 prints de telas; `catalogo.bat` faz tudo o que falta. Por quê: revisar mais itens na Central.
 - 2026-12-04 · jose (Claude) · Catálogo: **Começar revisão** (sessão por membro) → anotações e aprovações entram na sessão → **Encerrar e baixar .txt** com anotações por item, código, instruções para o Claude e comando de render; histórico de revisões e export das anotações abertas. Banco: `catalogo_sessoes` (migration aplicada). Por quê: Jose e Bruno mandam cada um o seu .txt para o próprio Claude ajustar, renderizar e subir.

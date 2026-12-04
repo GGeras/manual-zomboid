@@ -2,6 +2,7 @@
 //   animacao.s_* / animacao.z_*  -> vídeo em loop (sobrevivente / zumbi 0)
 //   personagem.sobrevivente      -> imagem do SOBREVIVENTE parado (s_idle)
 //   zumbi.NN                     -> imagem do zumbi NN (Z[NN] = PZ.ZUMBIS[NN]) parado (z_idle)
+//   animacao.cow_* / sheep_* / hen_* / rooster_* -> vídeo em loop do animal (escala do EP16)
 //   objeto.* / veiculo.* / modelo.* (malhas de models.js) -> vídeo girando 360° (4 s)
 // Contrato do render.mjs: window.__duration + window.__seek(t). shot.mjs espera window.__done.
 import { setCam, frame, draw, pose, light, S, Z, PZ, scene, THREE } from './engine.js';
@@ -39,18 +40,32 @@ function giro(n, cat) {
 const id = new URLSearchParams(location.search).get('id') || 'animacao.s_idle';
 const [cat, nome] = id.split('.');
 
-let h, clip, FR, zumbi, obj = null;
+let h, clip, FR, zumbi, obj = null, bicho = null;
+// animais: mesma escala do EP16 (vaca na altura do peito do personagem); câmera pelo tamanho
+const BICHO = { cow: ['A_cow', .74, 7, .7], sheep: ['A_sheep', .82, 4, .45], hen: ['A_hen', 1, 2.2, .22], rooster: ['A_rooster', 1, 2.4, .25] };
 if (cat === 'animacao' && /^[sz]_/.test(nome)) { clip = nome; zumbi = nome.startsWith('z_'); h = zumbi ? Z[0] : S; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180); }
+else if (cat === 'animacao' && BICHO[nome.split('_')[0]]) {
+  const [key, k, alto, cy] = BICHO[nome.split('_')[0]];
+  bicho = { g: PZ.animalPZ(key, 1.94 * k), alto, cy }; scene.add(bicho.g); clip = nome; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180);
+}
 else if (cat === 'personagem' && nome === 'sobrevivente') { clip = 's_idle'; zumbi = false; h = S; FR = 1; }
 else if (cat === 'zumbi' && /^\d+$/.test(nome) && Z[+nome]) { clip = 'z_idle'; zumbi = true; h = Z[+nome]; FR = 1; }
 else if (['objeto', 'veiculo', 'modelo'].includes(cat) && PZ.hasMesh(nome)) { obj = giro(nome, cat); FR = 120; }
 else throw new Error('catalogo: prévia ainda não suportada para ' + id);
 if (!obj && !PZ.CLIPS.includes(clip)) throw new Error('catalogo: animação ausente: ' + clip);
+const aj = (cat === 'animacao' && PZ.AJUSTE_CLIP[clip]) || {};   // correções da revisão (pz.js AJUSTE_CLIP)
+if (aj.previa) FR = Math.max(FR, Math.round(aj.previa * 30));
+if (aj.vel) FR = Math.min(Math.max(FR, Math.round((PZ.clipLen(clip) - 1) / aj.vel)), 240);
+if (aj.roupa && !zumbi) { S.g.visible = false; h = PZ.humanPZ(Object.assign({}, PZ.SOBREVIVENTE, PZ.ROUPAS[aj.roupa]), scene); }
 window.__duration = FR / 30;
 
 function render(t) {
   const f = Math.min(FR - 1, Math.round(t * 30));
   frame(f); light('day');
+  if (bicho) {
+    S.g.visible = false; bicho.g.rotation.y = -.9; PZ.animalClip(bicho.g, clip, f, true);
+    setCam(0, 0, bicho.alto, bicho.cy, { still: true }); draw(); return;
+  }
   if (obj) {   // 360° em FR quadros, câmera enquadrando a altura do objeto
     S.g.visible = false; const ry = .6 + f / FR * Math.PI * 2;
     if (obj.h) pose(obj.h, { x: 0, z: 0, ry, clip: ['s_idle', 0, true] }); else obj.g.rotation.y = ry;
