@@ -5,7 +5,7 @@ responsavel: jose
 status: validado
 build: B42.22
 fatos: [cons-vegetais, cons-receita, cons-aprender, cons-quantidade, cons-sem-fogo, cons-cozido, cons-fogo-tempo, cons-podre, cons-abrir]
-video: rascunho v1 (04/12): cenas em projeto/ep35.js, tempos e títulos em ep35.cfg.js; prévia por ferramentas/previa-ep35.bat (voz provisória Piper, sem capa e sem final)
+video: rascunho v1 (04/12): cenas em projeto/ep35.js, tempos e títulos em ep35.cfg.js; prévia por `ferramentas\previa.bat 35` (universal) (voz provisória Piper, sem capa e sem final)
 ---
 
 # EP 35 — Conservas · ROTEIRO v1.1 (04/12/2026: aprovado pelo Jose; revisão da prévia v1: sai a ênfase da faca)
