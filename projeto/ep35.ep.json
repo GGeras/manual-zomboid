@@ -1,0 +1,118 @@
+{
+ "_ajuda": "Preencha e rode: python3 pipeline/build.py 35   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i",
+ "num": "35",
+ "nome": "Conservas",
+ "vo": "audio/n35.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
+ "sfx": [
+  [
+   "player_reading_book_open_01",
+   {
+    "f": 3,
+    "dt": 0.4
+   },
+   -14
+  ],
+  [
+   "player_reading_book_page_flip_01",
+   {
+    "f": 3,
+    "dt": 3.2
+   },
+   -14
+  ],
+  [
+   "player_use_lighter_01",
+   {
+    "f": 6,
+    "dt": 0.1
+   },
+   -12
+  ],
+  [
+   "PZ_Fire",
+   {
+    "f": 6,
+    "dt": 0.4
+   },
+   -18
+  ],
+  [
+   "PZ_OpenBag",
+   {
+    "f": 8,
+    "dt": 0.5
+   },
+   -14
+  ]
+ ],
+ "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
+ "capa": {
+  "t": 8.0,
+  "zoom": 1.05,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "POTE FECHADO",
+    "osso"
+   ],
+   [
+    "NÃO SALVA",
+    "vermelho"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "SEM FOGO: 60 DIAS",
+   "cor": "#e0263f"
+  }
+ },
+ "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
+ "post": {
+  "titulo": "Como fazer conservas em pote e salvar a colheita (B42)",
+  "gancho": "Fechar o pote não conserva: sem fogo, a colheita apodrece em 60 dias.",
+  "pontos": [
+   "Repolho cru: fresco 2 dias, podre em 4",
+   "Pote, tampa, vinagre, sal, água, vegetal e faca",
+   "A receita precisa ser aprendida",
+   "Fechou? Cozinhe: fresco por 730 dias",
+   "Aberto, dura só 2 dias fresco"
+  ],
+  "pergunta": "Tomate ou repolho: o que você guarda primeiro?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ },
+ "roteiro": "[tenso] Colheu o repolho? Em quatro dias ele apodrece. [calmo] Cru, ele fica fresco só dois dias. [calmo] A saída é a conserva: pote, tampa, vinagre, sal, água e o vegetal. E uma faca, que você não perde. [curioso] A receita precisa ser aprendida: na revista American Homesteading, com profissão ou traço certo, ou com Culinária oito. [confiante] Cada pote leva uma quantidade: quatro tomates ou dois repolhos. [sério] Fechou? Ainda falta o fogo. Sem cozinhar, o pote apodrece em sessenta dias. [empolgado] Cozido, ele fica fresco por setecentos e trinta dias. [sério] E vegetal podre não entra na receita. [sério] Só abra na hora de comer: aberto, dura dois dias fresco e apodrece em quatro. A tampa volta para você. [calmo] O que você guardaria primeiro: tomate ou repolho?",
+ "sem_sufixo": true,
+ "fatos": [
+  "cons-vegetais",
+  "cons-receita",
+  "cons-aprender",
+  "cons-quantidade",
+  "cons-sem-fogo",
+  "cons-cozido",
+  "cons-fogo-tempo",
+  "cons-podre",
+  "cons-abrir"
+ ],
+ "itens": [
+  "Item_Cabbage",
+  "Item_CabbageRotten",
+  "Item_JarBrown",
+  "Item_JarLid",
+  "Item_Vinegar",
+  "Item_Salt",
+  "Item_WaterBottle_Full",
+  "Item_Tomato",
+  "Item_KnifeChopping",
+  "Item_MagazineFarming5"
+ ]
+}
