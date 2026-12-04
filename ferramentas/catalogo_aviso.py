@@ -4,6 +4,8 @@
 Uso (na raiz do repo):
   python ferramentas/catalogo_aviso.py           resumo por episódio (só os não publicados)
   python ferramentas/catalogo_aviso.py --ep 32   lista item por item do EP32
+  python ferramentas/catalogo_aviso.py --ficha 32          ficha curta do EP32: item, etapa, código e uso (ler antes de mexer no episódio)
+  python ferramentas/catalogo_aviso.py --aprovados [cat]   só os aprovados (reusar antes de criar), opcional por categoria
 O validar.py chama este módulo (mesmo --ep). Só avisa: nunca dá erro.
 
 Itens e episódios: projeto/catalogo/catalogo.json (campo "episodios").
@@ -109,6 +111,32 @@ def avisos(ep=None):
     return out
 
 
+def _etapas(itens, st):
+    out = {}
+    for i in itens:
+        c = (st or {}).get(i['id'])
+        out[i['id']] = '?' if st is None else ('a revisar' if c is None or (c.get('versao') or 0) < i.get('versao', 1) else c['etapa'])
+    return out
+
+
+def ficha(ep=None, categoria=None, so_aprovados=False):
+    """Texto curto para o Claude: uma linha por item (id · etapa · código · uso). Evita ler o código e o catalogo.json inteiro."""
+    itens = json.loads(CATALOGO.read_text(encoding='utf-8'))['itens']
+    st, origem = status_central()
+    et = _etapas(itens, st)
+    ep = ep.zfill(2) if ep else None
+    sel = [i for i in itens if (not ep or ep in i.get('episodios', [])) and (not categoria or i['categoria'] == categoria)
+           and (not so_aprovados or et[i['id']] == 'aprovado')]
+    titulo = f'EP{ep}' if ep else 'aprovados' + (f' ({categoria})' if categoria else '')
+    linhas = [f'# Catálogo · {titulo} · {len(sel)} item(ns) · status: {origem if st is not None else "indisponível (" + origem + ")"}']
+    for cat in sorted({i['categoria'] for i in sel}):
+        linhas.append(f'## {cat}')
+        for i in sorted((i for i in sel if i['categoria'] == cat), key=lambda i: i['id']):
+            uso = f" · uso: {i['parametros']}" if i.get('parametros') else ''
+            linhas.append(f"- {i['id']} · {et[i['id']]} · v{i.get('versao', 1)} · {i['arquivo']}{uso}")
+    return '\n'.join(linhas)
+
+
 def ep_arg(argv):
     if '--ep' in argv:
         i = argv.index('--ep')
@@ -118,5 +146,12 @@ def ep_arg(argv):
 
 
 if __name__ == '__main__':
-    for a in avisos(ep_arg(sys.argv[1:])):
-        print('AVISO:', a)
+    a = sys.argv[1:]
+    if '--ficha' in a and a.index('--ficha') + 1 < len(a):
+        print(ficha(ep=a[a.index('--ficha') + 1]))
+    elif '--aprovados' in a:
+        resto = [x for x in a if not x.startswith('--')]
+        print(ficha(categoria=resto[0] if resto else None, so_aprovados=True))
+    else:
+        for x in avisos(ep_arg(a)):
+            print('AVISO:', x)

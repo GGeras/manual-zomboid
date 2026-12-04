@@ -38,6 +38,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 ### Economia de tokens e voz
 - Render não gasta token: não checar. Um chat por 1–2 vídeos. Pedir arquivos do PC pelo nome.
 - Roteiro está em `roteiros/epNN-*.md` e `projeto/epNN.ep.json` (campo `roteiro` = prompt do ElevenLabs): não pedir ao Jose.
+- Catálogo antes de criar: `python ferramentas/catalogo_aviso.py --ficha NN` (itens do episódio: id, etapa, código, uso) e `--aprovados [categoria]`. Reusar o aprovado; não ler o `catalogo.json` nem o código inteiro.
 - Voz: Jhony Tygas – Natural Mature, Eleven v4, velocidade 1.00, estabilidade 45, similaridade 75. Não clonar. Provisória: Piper (`tts_rascunho.py`).
 
 ## 5. Pastas
