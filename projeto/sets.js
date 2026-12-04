@@ -77,7 +77,13 @@ const flameTex = (() => { const c = document.createElement('canvas'); c.width = 
 const flames = Array.from({ length: 11 }, (_, i) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, color: i % 3 === 0 ? '#ffd070' : '#ffffff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); m.center.set(.5, .08); FIRE.add(m); return m; });
 const EMB = 18, embPos = new Float32Array(EMB * 3), embers = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(embPos, 3)), new THREE.PointsMaterial({ color: '#ffb050', size: 3, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
 embers.frustumCulled = false; FIRE.add(embers);
-const brilhoChao = new THREE.Mesh(new THREE.CircleGeometry(1.3, 24), new THREE.MeshBasicMaterial({ color: '#ff9a40', transparent: true, opacity: .25, depthWrite: false, blending: THREE.AdditiveBlending })); brilhoChao.rotation.x = -Math.PI / 2; brilhoChao.position.y = .03; FIRE.add(brilhoChao);
+// revisão 04/12 (2ª, "luz muito simples"): o chão em volta acende com luz MACIA que cai devagar (sem o disco chapado) em duas camadas —
+// miolo laranja forte perto da lenha e um halo largo e fraco — que tremem em ritmos diferentes, como a luz da fogueira do jogo nos ladrilhos
+const luzTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.3, 'rgba(255,255,255,.55)'); gr.addColorStop(.65, 'rgba(255,255,255,.15)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c); })();
+const brilhoChao = new THREE.Mesh(new THREE.CircleGeometry(1.1, 32), new THREE.MeshBasicMaterial({ map: luzTex, color: '#ff8a30', transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending })); brilhoChao.rotation.x = -Math.PI / 2; brilhoChao.position.y = .03; FIRE.add(brilhoChao);
+const halo = new THREE.Mesh(new THREE.CircleGeometry(3.2, 40), new THREE.MeshBasicMaterial({ map: luzTex, color: '#ff7a24', transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending })); halo.rotation.x = -Math.PI / 2; halo.position.y = .025; FIRE.add(halo);
 export function fire(x, z, f, o = {}) { FIRE.visible = true; FIRE.position.set(x, 0, z); const k = o.k ?? 1;
   flames.forEach((m, i) => { m.visible = k > .02; const per = 16 + R(i + 3) * 10, a = ((f + R(i) * per) % per) / per, solta = i > 6;   // ciclo de cada língua
     const r = solta ? .05 : .08 + R(i + 5) * .12, ang = i * 2.4 + Math.sin(f * .05 + i) * .3, tr = Math.sin(f * (.6 + R(i + 9) * .5) + i * 1.7);
@@ -85,8 +91,9 @@ export function fire(x, z, f, o = {}) { FIRE.visible = true; FIRE.position.set(x
     const h = (solta ? .22 * (1 - a) : (.42 + .2 * R(i + 1)) * (1 + .22 * tr) * (1 - a * .35)) * k; m.scale.set(h * .5, h, 1); m.material.opacity = solta ? (1 - a) * .8 : .95 - a * .3; });
   embers.visible = k > .02; for (let i = 0; i < EMB; i++) { const a = ((f * (.012 + R(i + 40) * .012) + R(i + 41)) % 1); embPos.set([(R(i + 42) - .5) * .3 + Math.sin(f * .07 + i) * .12 * a, .2 + a * 1.6, (R(i + 43) - .5) * .3], i * 3); }
   embers.geometry.attributes.position.needsUpdate = true; embers.material.opacity = .9 * k;
-  brilhoChao.visible = k > .02; brilhoChao.material.opacity = (.22 + .05 * Math.sin(f * .9)) * k;
-  if (k > .02) { flashAt(x, .6, z, '#ff9a40', 1.6 * k + Math.sin(f * .9) * .2 + Math.sin(f * 2.3) * .1, 5); puff(x, .8, z, f % 40, { n: 3, seed: 9, life: 40, size: .16, rise: 1.6, color: '#5d574f', op: .3 }); } }
+  const treme = .5 * Math.sin(f * .9) + .3 * Math.sin(f * 2.3 + 1) + .2 * Math.sin(f * 4.1 + 2);   // tremor de chama: três ritmos somados (-1..1)
+  brilhoChao.visible = halo.visible = k > .02; brilhoChao.material.opacity = (.85 + .15 * treme) * k; brilhoChao.scale.setScalar(1 + .05 * treme); halo.material.opacity = (.4 + .06 * treme) * k;
+  if (k > .02) { flashAt(x, .7, z, '#ff9a40', (2.1 + .35 * treme) * k, 8)   /* abaixo de 2,5: só luz, sem o fogo de boca do flashAt */; puff(x, .8, z, f % 40, { n: 3, seed: 9, life: 40, size: .16, rise: 1.6, color: '#5d574f', op: .3 }); } }
 
 // ---------- chuva ----------
 // revisão 04/12 (Jose: "muito simples"): chuva do jogo — muitos riscos finos e transparentes, inclinados pelo vento (que oscila devagar),
@@ -140,8 +147,18 @@ export function item(o, x, y, z, ry = 0, s = 1) { o.visible = true; o.position.s
 // coloca um item na mão direita do humano (segue o braço)
 // rx: inclinação no sentido de quem segura (positivo = topo vai pra frente/derrama; negativo = topo vem pra boca)
 // Revisão 04/12: com animação do jogo (h.clip) o item vai na mão do ESQUELETO DO JOGO (osso Bip01_R_Hand / L_Hand), não no boneco guia
-const _mao = new THREE.Vector3(), _off = new THREE.Vector3();
+// Revisão 04/12 (2ª, "não fidedigno / segurando errado"): item do jogo (PZ.itemModel) fica preso no osso da ARMA, como o jogo faz com o que
+// está na mão (Bip01_Prop1 = mão direita, Bip01_Prop2 = esquerda): a malha na origem do osso, na orientação do jogo — alça/gargalo na palma.
+// rx inclina em volta da mão (derramar / levar à boca). Outros objetos seguem pendurados na mão.
+const _mao = new THREE.Vector3(), _off = new THREE.Vector3(), _M = new THREE.Matrix4(), _I = new THREE.Matrix4(), _qx = new THREE.Quaternion(), _ex = new THREE.Vector3();
 function naMao(h, o, lado, s, rx) { o.visible = true; h.g.updateMatrixWorld(true);
+  if (h.pz && h.clip && o.userData.item) { PZ.sync(h); const b = h.pz.bones[lado === 'R' ? 'Bip01_Prop1' : 'Bip01_Prop2'], k = o.children[0], r = k.children[0];
+    k.updateMatrix(); r.updateMatrix(); _I.multiplyMatrices(k.matrix, r.matrix).invert(); _M.multiplyMatrices(b.matrixWorld, _I);
+    if (o.parent) _M.premultiply(_I.copy(o.parent.matrixWorld).invert());
+    _M.decompose(o.position, o.quaternion, o.scale); o.scale.multiplyScalar(s);
+    if (rx) { _mao.setFromMatrixPosition(b.matrixWorld); _ex.set(1, 0, 0).applyQuaternion(h.g.quaternion); _qx.setFromAxisAngle(_ex, rx);
+      o.position.sub(_mao).applyQuaternion(_qx).add(_mao); o.quaternion.premultiply(_qx); }
+    return; }
   if (h.pz && h.clip) { PZ.sync(h); const b = h.pz.bones['Bip01_' + lado + '_Hand'];
     _mao.setFromMatrixPosition(b.matrixWorld); if (o.userData.alto == null) { o.scale.setScalar(1); o.updateMatrixWorld(true); o.userData.alto = new THREE.Box3().setFromObject(o).getSize(_off).y; }
     _off.set(0, -.04 - o.userData.alto * s * .55, .03).applyEuler(h.g.rotation); o.position.copy(_mao).add(_off); }   // alça/gargalo na palma, corpo do item pendurado

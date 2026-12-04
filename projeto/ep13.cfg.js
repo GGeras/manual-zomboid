@@ -55,11 +55,13 @@ window.EP = {
       .gm .bx{position:absolute;border:1px solid #3c3c3c;background:rgba(18,18,18,.92);overflow:hidden}
       .gm .oc{position:absolute;left:0;right:10px;height:45px;display:flex;align-items:center;gap:8px;padding-left:6px;font-size:13px;color:#e8e8e8;border-bottom:1px solid #2a2a2a}
       .gm .oc img{width:40px;height:40px;image-rendering:pixelated}
-      .gm .tr{position:absolute;left:0;right:0;height:22px;display:flex;align-items:center;gap:8px;padding:0 10px 0 8px;font-size:13.5px;border-bottom:1px solid #1c1c1c}
+      .gm .tr{position:absolute;left:0;right:0;height:22px;display:flex;align-items:center;gap:8px;padding:0 17px 0 8px;font-size:13.5px;border-bottom:1px solid #1c1c1c}
       .gm .tr img{width:18px;height:18px;image-rendering:pixelated}
       .gm .tr .c{margin-left:auto}
       .gm .sh{position:absolute;left:8px;font-size:14px;color:#7dff6a}
-      .gm .bt{position:absolute;top:836px;height:20px;border:1px solid #777;font:700 11px/20px Arial;text-align:center;color:#fff}
+      .gm .bt{position:absolute;top:836px;height:20px;border:1px solid #777;font:700 11px/20px Arial;text-align:center;color:#fff;white-space:nowrap}
+      .gm .sb{position:absolute;right:0;top:0;bottom:0;width:9px;background:#151515;border-left:1px solid #333;color:#9a9a9a;font:7px/10px Arial;text-align:center}
+      .gm .sb i{position:absolute;left:1px;right:1px;top:11px;height:42%;background:#3a3a3a;border-radius:2px}
       .pm{position:absolute;left:0;top:1370px;width:1080px;height:84px;background:#0a0a0a;border-bottom:2px solid #333;font-family:'Noto Sans','DejaVu Sans',Arial,sans-serif}
       .pm .l{position:absolute;right:150px;top:22px;font:700 34px/40px Arial;color:#fff}
       .pm .v{position:absolute;right:40px;top:16px;width:100px;text-align:right;font:700 46px/52px Arial}`, document.head);
@@ -87,21 +89,25 @@ window.EP = {
     el('div', 'bt', 'Adicionar Traço >', gm, 'left:1020px;top:428px;width:72px;font-size:8px;color:#888;border-color:#444');
     const TR = (par, list, good) => list.map(([n, ic, c], i) => { const col = good ? '#6ee05a' : '#ff4a4a'; const r = el('div', 'tr', `${ic ? `<img src="./assets/items/${ic}.png">` : '<span style="width:18px"></span>'}<span style="color:${col}">${n}</span><span class="c" style="color:${col}">${good ? '-' : '+'}${c}</span>`, par, `top:${i * 25}px`); r.id = id('tr'); return r.id; });
     const GR = TR(gl, GOOD, true), BR = TR(bl, BAD, false);
+    // revisão 04/12, 2ª (Jose: "o print tem layout melhor"): como no print, cada lista tem a barra de rolagem do jogo (setas + cursor) na borda direita
+    const barra = (bx, cur = true) => el('div', 'sb', `▲${cur ? '<i></i>' : ''}<span style="position:absolute;left:0;right:0;bottom:0">▼</span>`, bx);
+    barra(gl); barra(bl);
     // coluna 3: traços escolhidos + habilidades principais
     el('div', 'gt', 'Descrição', gm, 'left:1103px;top:54px;font-size:11px;font-weight:400'); el('div', 'gt', 'Custo', gm, 'left:1612px;top:54px;font-size:11px;font-weight:400');
-    const ch = el('div', 'bx', '', gm, 'left:1100px;top:68px;width:545px;height:356px');
+    const ch = el('div', 'bx', '', gm, 'left:1100px;top:68px;width:545px;height:356px'); barra(ch, false);
     T('Habilidades Principais', 1100, 436, 'font-size:13px'); const ms = el('div', 'bx', '', gm, 'left:1100px;top:452px;width:545px;height:356px');
     const skills = (list, at, end) => list.forEach(([n, lv], i) => { const r = el('div', 'tr', `<span style="color:#6ee05a">${n}</span><span class="c" style="letter-spacing:2px;color:#6ee05a">${'█'.repeat(lv)}</span>`, ms, `top:${4 + i * 25}px`); r.id = id('ms'); M.hide('#' + r.id, 0); M.show('#' + r.id, at); if (end) M.hide('#' + r.id, end); });
     // rodapé do jogo
     el('div', 'bt', 'VOLTAR', gm, 'left:6px;width:52px;background:#a01818;border-color:#c33'); el('div', 'bt', '[--Selecione para carregar--]', gm, 'left:64px;width:160px;font-weight:400;text-align:left;padding-left:6px');
-    el('div', 'bt', 'SALVAR', gm, 'left:232px;width:32px;background:#1d6b1d'); el('div', 'bt', 'REDEFINIR TRAÇOS', gm, 'left:1430px;width:80px'); el('div', 'bt', 'ALEATÓRIO', gm, 'left:1516px;width:60px'); el('div', 'bt', 'PRÓXIMO', gm, 'left:1582px;width:62px;background:#1d6b1d');
-    T('Pontos Disponíveis', 1480, 815, 'font-size:13px');
+    // botões do rodapé em uma linha só e com o espaçamento do print (antes "REDEFINIR TRAÇOS" quebrava em 2 linhas)
+    el('div', 'bt', 'SALVAR', gm, 'left:232px;width:32px;background:#1d6b1d'); el('div', 'bt', 'REDEFINIR TRAÇOS', gm, 'left:1404px;width:104px'); el('div', 'bt', 'ALEATÓRIO', gm, 'left:1516px;width:62px'); el('div', 'bt', 'PRÓXIMO', gm, 'left:1586px;width:58px;background:#1d6b1d');
+    T('Pontos Disponíveis', 1420, 813, 'font-size:15px;width:200px;text-align:right');   // como no print: rótulo à direita, valor colado depois
     // tempos dos cliques (frame em que o saldo muda)
     const kDes = P(3, .62), kVet = P(4, .30), kLen = P(5, .25), kAtl = P(7, .62), kFum = P(8, .55);
     const SALDO = [[C(1) + 2, '0', '#ffffff'], [kDes, '8', '#6ee05a'], [kVet, '-8', '#ff4a4a'], [kLen, '0', '#ffffff'], [kAtl, '-10', '#ff4a4a'], [kFum, '-7', '#ff4a4a']];
     // valor dentro da tela do jogo + espelho grande embaixo (para ler no celular quando a câmera aproxima)
     const pm = el('div', 'pm', '<div class="l">Pontos Disponíveis</div>', s1); pm.id = 'pm'; M.enter('#pm', { at: C(1) + 6, frames: 8, ease: 'snapSettle', from: { opacity: 0 } });
-    SALDO.forEach(([at, t, col], j) => { [[gm, 'position:absolute;left:1620px;top:815px;font:700 13px Arial;color:' + col], [pm, '']].forEach(([par, st], q) => {
+    SALDO.forEach(([at, t, col], j) => { [[gm, 'position:absolute;left:1630px;top:813px;font:700 15px Arial;color:' + col], [pm, '']].forEach(([par, st], q) => {
       const e = el('div', q ? 'v ins' : '', t, par, q ? 'color:' + col : st); e.id = id('sv'); M.hide('#' + e.id, 0); M.show('#' + e.id, at);
       if (q && j) M.kf('#' + e.id, 'scale', [[at, 1.5], [at + 8, 1, 'snapSettle']]); if (j + 1 < SALDO.length) M.hide('#' + e.id, SALDO[j + 1][0]); }); });
     // seleção (cor laranja-escuro do jogo) e transferência dos traços para "Traços Escolhidos"

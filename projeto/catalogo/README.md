@@ -34,7 +34,7 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
     - `machadoNaMao`: machado na guarda e golpe `s_attack2h` do EP22 (`empunhadura`, `ik`, `tronco`, `gira`, `tomarRemedio` e `quadroPills` saíram: eram o mesmo vídeo; o hash de `machadoNaMao` cobre essas peças);
     - `inHand` (garrafa) e `inHandL` (galão), como no EP09 e no EP10;
   - efeitos (`efeito.*`): `.mp4` curto do efeito no personagem ou no zumbi 0 (`fire` à noite);
-  - telas do código (`tela.criacao`, `tela.saude`, `tela.busca`): `.jpg` da própria página do episódio (EP13, EP15, EP21) no momento em que a tela está inteira, com o texto por cima do 3D. O momento fica em `TELAS`, no `previas_catalogo.py`.
+  - telas do código (`tela.criacao`, `tela.saude`, `tela.busca`): `.jpg` da própria página do episódio (EP13, EP15, EP21) no momento em que a tela está inteira, com o texto por cima do 3D. O momento fica em `TELAS`, no `previas_catalogo.py`. `tela.criacao` = 9 s (a tela inteira, como o print; aos 12 s a câmera já está no zoom da coluna Profissão).
 - O código dessas prévias fica em `projeto/catalogo-prev.js`. A lista `IDS` de lá diz quais itens têm prévia: item novo de clima, ação ou efeito precisa entrar nela.
 
 ## Correções de animação
@@ -42,6 +42,7 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 - A linha do clipe entra no hash do item: corrigir = versão nova, e as anotações vão para "sem render" / "para conferir".
   - Vale também para animais (`cow_walk`, `cow_run`: `amp` no `animalClip`). Atadura e roupa usadas pela linha (`ATAD`, `ROUPAS`) e as peças da galinha/galo (`AVE`) também entram no hash.
 - **Tempo das chaves (04/12):** o exportador do jogo guarda menos chaves nas trilhas que mudam pouco, cada uma com seu tempo. O `add_clips.py` antigo jogava o tempo fora e a trilha curta tocava acelerada (pés deslizando, mão saindo da perna, perna da vaca subindo). Corrigido no `add_clips.py` (reamostra no passo do clipe).
+  - Clipe com trilhas de tamanhos diferentes (extraído com o tempo antigo das chaves) faz o personagem flutuar/deslizar: o `AJUSTE_CLIP` não corrige — reextrair. Revisão 04/12 (2ª): `s_pills`.
   - Reextrair só alguns clipes (PC com o jogo): `ferramentas\reextrair-clips.bat s_eatbowl cow_eat ...` (humanos e animais; o resto do `models.js`/`animais.js` fica igual). Depois `catalogo.bat` com os itens.
   - Clipes aprovados não foram reextraídos (continuam com o tempo antigo).
 

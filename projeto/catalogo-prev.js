@@ -17,7 +17,7 @@ const env = (f, sobe, fica, desce) => f < sobe ? f / sobe : f < sobe + fica ? 1 
 const suave = x => x * x * (3 - 2 * x);
 const RY = .6;                                               // mesmo ângulo das prévias de animação
 const camPessoa = () => setCam(0, 0, 4.2, 1.0, { still: true });
-const soS = () => { S.bat.visible = false; if (S.hammer) S.hammer.visible = false; };
+const soS = () => { S.bat.visible = false; if (S.hammer) S.hammer.visible = false; if (OBJ.pistola) OBJ.pistola.visible = false; };
 const soZ = () => { S.g.visible = false; };
 
 // ---------- clima: um lugar por item, personagem parado no meio ----------
@@ -28,7 +28,8 @@ function lugar(est, o = {}) {
 }
 function clima(nome) {
   const F4 = 120;
-  if (nome === 'neve' || nome === 'nevada') { const R = lugar('inverno');
+  if (nome === 'neve' || nome === 'nevada') { const R = lugar('inverno');   // nevada: placas de neve na calçada/rua (manchasNeve, como no EP28) + flocos assentando
+    if (nome === 'nevada') CEN.manchasNeve(R.L.C, [[1, 1, 3, 2, .9], [-2, -1, 2.6, 1.6, .85], [2.6, -2, 2, 1.4, .8], [-1.2, 2.6, 2.4, 1.5, .85], [0, -3, 3, 1.6, .8]]);
     return { FR: F4, render: f => { light('day'); CEN.clima('neve', 1); R.show(f); CEN[nome](R.p.x, R.p.z, f, 1); } }; }
   if (nome === 'manchasNeve') { const R = lugar('verao');   // placas de neve na grama (coordenadas locais da cena, como na horta de inverno)
     CEN.manchasNeve(R.L.C, [[0, 1, 3.2, 2.2, .95], [2.4, -1.2, 2.2, 1.6, .9], [-2.6, -.6, 2, 1.4, .85], [-1, 3, 2.6, 1.6, .9], [3, 2.4, 1.6, 1.1, .8]]);
@@ -38,14 +39,17 @@ function clima(nome) {
     return { FR: F4, render: f => { light('day'); CEN.clima('chuva', .5); R.show(f); CEN.chuvaChao(f); if (nome === 'chuvaChao') rain(R.p.x, R.p.z, f, 1); } }; }
   if (nome === 'rain') { const R = lugar('chuva');
     return { FR: F4, render: f => { light('day'); CEN.clima('chuva', .5); R.show(f); rain(R.p.x, R.p.z, f, 1); } }; }
-  if (nome === 'calor' || nome === 'calorOff') { const R = lugar('calor');   // calorOff: 2 s de calor e depois desliga
-    return { FR: F4, render: f => { light('day'); R.show(f); if (nome === 'calorOff' && f >= 60) CEN.calorOff(); else CEN.calor(f, 1); } }; }
+  if (nome === 'calor' || nome === 'calorOff') { const R = lugar('calor');   // dia de verão + s_wipe (enxuga o suor, EP18) + moodle; calorOff: 2 s de calor e desliga
+    return { FR: nome === 'calor' ? 150 : F4, render: f => { light('day'); R.show(f); const off = nome === 'calorOff' && f >= 60;
+      if (off) CEN.calorOff(); else CEN.calor(f, nome === 'calor' ? .75 + .5 * Math.min(1, f / 110) : 1, 0, 0, { moodle: true });   // calor: sobe de nível na prévia
+      const w = off ? Math.min(1, (f - 60) / 12) : 0;   // desligou: volta para o Bob_Idle misturando
+      pose(S, { x: R.p.x, z: R.p.z, ry: RY, clip: ['s_wipe', off ? 59 : f, !off, null, w > 0 ? ['s_idle', f, true, w] : null] }); soS(); PZ.apoiar(S, 0); } }; }
   if (nome === 'clarao') { const R = lugar('chuva');      // relâmpago do jogo numa tarde de chuva: piscos rápidos que decaem (CEN.raio), duas vezes
     return { FR: F4, render: f => { light('day'); CEN.clima('chuva', .8); R.show(f); rain(R.p.x, R.p.z, f, 1); CEN.clarao(Math.max(CEN.raio(f, 18), CEN.raio(f, 78))); } }; }
   if (nome === 'clima') { const R = lugar('verao'), K = ['sol', 'chuva', 'neblina', 'neve', 'gelo'];   // as 5 camadas, 24 quadros cada
     return { FR: F4, render: f => { light('day'); R.show(f); CEN.clima(K[Math.min(K.length - 1, Math.floor(f / 24))], 1); } }; }
   if (nome === 'coneLuz') { const R = lugar('verao'), cone = CEN.coneLuz(R.L.C, 0, -1, { len: 5.4, wide: 5 });   // facho no chão à noite (EP17)
-    return { FR: F4, render: f => { light('dark'); CEN.clima('', 0); R.show(f); cone.visible = true; } }; }
+    return { FR: F4, render: f => { light('dark'); CEN.clima('', 0); R.show(f); CEN.tileLuz('#55607e'); cone.visible = true; } }; }   // noite como no EP17
   if (nome === 'luzInterior') { const Q = CEN.quarto(LX, LZ, { cama: ['furniture_bedding_01_27', 'furniture_bedding_01_26'] }), p = Q.at(2.5, 2.5);
     const LI = CEN.luzInterior(Q.C, { janelas: [['N', 4]], abajur: [1, 0], hora: 'tarde' });   // como a manhã do EP20/EP22
     return { FR: F4, render: f => { light('dawn'); CEN.clima('', 0); CEN.tileLuz('#ffffff'); Q.C.show(); LI.mostrar(true); LI.set(f);
@@ -68,21 +72,21 @@ function acao(nome) {
   if (nome === 'shove') return { FR: 40, render: f => { const t = shoveAt(f, 18); sob({ guard: 1, shove: t >= 0 ? t : undefined }, f); soS(); } };
   if (nome === 'stomp') return { FR: 52, render: f => { const t = stompAt(f, 20); sob({ guard: 1, stomp: t >= 0 ? t : undefined }, f); soS(); } };
   if (nome === 'sit') return { FR: 120, render: f => { sob({ sit: Math.min(1, f / 70) }, f); soS(); } };   // Bob_SitGround_In -> Bob_SitGround_Idle
-  if (POSE_ENV[nome]) { const k = nome === 'lean' ? .35 : 1;   // entra, segura e sai (mistura do clipe do jogo pelo peso)
+  if (POSE_ENV[nome]) { const k = nome === 'lean' ? .45 : 1;   // entra, segura e sai (mistura do clipe do jogo pelo peso); lean: o maior valor dos episódios (EP12)
     return { FR: 90, render: f => { sob({ [POSE_ENV[nome]]: suave(env(f, 25, 40, 25)) * k }, f); soS(); if (nome === 'guard') S.bat.visible = true; } }; }
   const zum = (o, f) => { soZ(); pose(Z[0], Object.assign({ x: 0, z: 0, ry: RY, ph: 0, amp: 0 }, o));
-    if (o.dead >= 0) setCam(o.deadStyle === 1 ? -.9 : -.3, o.deadStyle === 1 ? .5 : -.3, 6.6, .4, { still: true }); else camPessoa(); };   // caído: quadro mais aberto (a queda sai do lugar)
-  if (nome === 'flinch') return { FR: 56, render: f => zum({ flinch: f % 56 }, f) };
+    if (o.dead >= 0) { if (o.deadStyle === 1) setCam(.2, -.1, 5.2, .45, { still: true }); else setCam(-.3, -.3, 6.6, .4, { still: true }); } else camPessoa(); };   // caído: quadro mais aberto; zdead1 (z_deathleft) cai no lugar -> centro no corpo (revisão 04/12, 2ª)
+  if (nome === 'flinch') return { FR: 75, render: f => zum({ flinch: f % 75, flinchDist: 0 }, f) };   // clipe + volta ao z_idle; sem recuo para o loop não pular
   if (nome === 'jolt') return { FR: 30, render: f => zum({ dead: 60, deadStyle: 0, jolt: f % 30 }, f) };
   if (nome === 'attack') return { FR: 36, render: f => zum({ attack: (f % 36) / 36 }, f) };
   if (nome === 'bite') return { FR: 40, render: f => zum({ bite: (f % 40) / 40 }, f) };
   const morte = nome.match(/^zdead(\d)$/);
   if (morte) return { FR: 60, render: f => zum({ dead: f, deadStyle: +morte[1] }, f) };
   if (nome === 'zwalk') return { FR: 60, render: f => { soZ(); zWalk(Z[0], 0, f, 0, 0, RY); camPessoa(); } };
-  if (nome === 'machadoNaMao' || nome === 'empunhadura') { ferramentas();   // machado do jogo no osso da arma: guarda (Bob_Idle2H_Heavy) -> golpe (Bob_Attack2H_Heavy01_Hit) -> guarda
-    return { FR: 130, render: f => { const g = f - 30, golpe = g >= 0 && g < 75;
-      pose(S, { x: 0, z: 0, ry: RY, clip: golpe ? ['s_attack2h', g, false] : ['s_idle2h', f, true] }); soS(); AXE.visible = true; PILL.visible = false;
-      MACHADO.solta(); S.posClip = null; PZ.apoiar(S, 0); camPessoa(); } }; }
+  if (nome === 'machadoNaMao' || nome === 'empunhadura') { ferramentas();   // machado do jogo no osso da arma: guarda (1º quadro do golpe, como no EP22) -> golpe -> volta misturada
+    return { FR: 150, render: f => { const g = f - 30, golpe = g >= 0 && g <= MACHADO.N + 20;
+      pose(S, { x: 0, z: 0, ry: RY, clip: MACHADO.ciclo(golpe ? g : -1) }); soS(); AXE.visible = true; PILL.visible = false;
+      MACHADO.solta(); S.posClip = golpe ? null : MACHADO.respira(f); PZ.apoiar(S, 0); camPessoa(); } }; }
   if (['tomarRemedio', 'quadroPills', 'ik', 'tronco', 'gira'].includes(nome)) { ferramentas();   // tomar comprimido (EP22): usa ik, tronco e gira por dentro
     return { FR: DUR_PILLS, render: f => { const l = f; pose(S, { x: 0, z: 0, ry: RY, clip: ['s_breath', f, true, ['s_pills', quadroPills(l), false]] }); soS();
       AXE.visible = false; PILL.visible = l > 7 && l < 93; MACHADO.solta(); S.posClip = null; TOMAR(l); PZ.apoiar(S, 0); setCam(0, 0, 3.2, 1.3, { still: true }); } }; }
@@ -98,9 +102,13 @@ function efeito(nome) {
   const parado = f => { pose(S, { x: 0, z: 0, ry: RY, clip: ['s_idle', f, true] }); soS(); PZ.apoiar(S, 0); };
   const zumbi = (f, o = {}) => { soZ(); pose(Z[0], Object.assign({ x: 0, z: 0, ry: RY, ph: 0, amp: 0 }, o)); };
   if (nome === 'hitFx') return { FR: 30, render: f => { zumbi(f, { flinch: f % 30 }); hitFx(0, 1.55, 0, f % 30, 0, RY + Math.PI); camPessoa(); } };
-  if (nome === 'burst') return { FR: 40, render: f => { zumbi(f, { flinch: f % 40 }); burst(0, 1.5, 0, f % 40, 14, 3, RY); camPessoa(); } };
-  if (nome === 'puff') return { FR: 45, render: f => { parado(f); puff(.6, .2, .6, f % 45, { n: 8, seed: 4, life: 44 }); camPessoa(); } };
-  if (nome === 'flashAt') return { FR: 40, render: f => { light('dark'); parado(f); const k = Math.max(0, 1 - (f % 40) / 8); flashAt(.5, 1.4, .5, '#ffd27a', 6 * k, 8); camPessoa(); } };
+  if (nome === 'burst') return { FR: 40, render: f => { zumbi(f, { flinch: f % 40 }); burst(0, 1.5, 0, f % 40, 14, 3, RY + Math.PI); camPessoa(); } };   // golpe de frente: o sangue sai para trás do zumbi
+  if (nome === 'puff') return { FR: 45, render: f => { parado(f); const P = { n: 8, life: 44, rise: 1.5, spread: .4 }; puff(.5, .1, -.45, f % 45, { ...P, seed: 4 }); puff(.5, .1, -.45, (f + 22) % 45, { ...P, seed: 9 }); setCam(.3, -.2, 5, 1.1, { still: true }); } };   // ao lado do personagem, duas levas defasadas: coluna contínua no loop
+  if (nome === 'flashAt') {   // tiro de pistola do jogo (Bob_ShootHandgun + w_handgun na mão), à noite: clarão na boca da arma por 3 quadros
+    const ARMA = OBJ.pistola ||= PZ.attach(S, 'Bip01_Prop1', PZ.propMesh(PZ.hasMesh('w_m9') ? 'w_m9' : 'w_handgun', PZ.hasMesh('w_m9') ? 'm9_pistol' : 'handgun')), V = new THREE.Vector3(), bb = new THREE.Box3();
+    return { FR: 42, render: f => { light('dark'); const l = f % 21; pose(S, { x: 0, z: 0, ry: RY, clip: ['s_shoothg', l, false] }); soS(); ARMA.visible = true; PZ.apoiar(S, 0);
+      S.g.updateMatrixWorld(true); bb.setFromObject(ARMA).getCenter(V); V.x += Math.sin(RY) * .16; V.z += Math.cos(RY) * .16;   // boca do cano: à frente do centro da arma
+      const k = l < 3 ? [1, .6, .25][l] : 0; flashAt(V.x, V.y, V.z, '#ffd27a', 7 * k, 8); camPessoa(); } }; }
   if (nome === 'swoosh') return { FR: 48, render: f => { const t = strike(f, 22); pose(S, { x: 0, z: 0, ry: RY, ph: 0, amp: 0, guard: 1, swing: t >= 0 ? t : undefined }); S.bat.visible = true; if (t >= 0) swoosh(S, t); camPessoa(); } };
   if (nome === 'shake') return { FR: 60, render: f => { parado(f); const k = Math.max(0, 1 - (f % 60) / 24); setCam(0, 0, 4.2, 1.0, { still: true, shake: .12 * k, f }); } };
   if (nome === 'fire') return { FR: 60, render: f => { light('dark'); parado(f); fire(1.1, .9, f, { k: 1 }); setCam(.5, .4, 5, .9, { still: true }); } };
