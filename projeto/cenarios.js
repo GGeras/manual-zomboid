@@ -140,7 +140,9 @@ export function casaDentro(x0, z0, o = {}) {
   const barricadas = o.barricadas ?? !o.janelaLivre, comQuarto = o.quarto ?? true;
   C.chao(PISO.grama, -10, -10, 18, 16, { seed: 9 });
   C.chao(PISO.madeira, 0, 0, 5, 7, { y: .02 }); C.chao(PISO.cozinha, 6, 0, 9, 7, { y: .02 });
-  [['floors_rugs_01_6', 2, 4], ['floors_rugs_01_7', 3, 4], ['floors_rugs_01_0', 2, 5], ['floors_rugs_01_1', 3, 5]].forEach(([n, i, j]) => C.chao(n, i, j, i, j, { y: .03 }));   // tapete 2×2 inteiro (4 peças do jogo)
+  // 04/12 (Jose: "aumente o tapete"): tapete 4×3 do jogo (i 1..4, j 3..5), com a mesa de centro em cima: cantos 6/7/0/1, bordas 2 (W) 5 (N) 3 (E) 4 (S), miolo 60
+  for (let i = 1; i <= 4; i++) for (let j = 3; j <= 5; j++) { const W = i === 1, E = i === 4, N = j === 3, S = j === 5;
+    const n = N ? (W ? 6 : E ? 7 : 5) : S ? (W ? 0 : E ? 1 : 4) : W ? 2 : E ? 3 : 60; C.chao('floors_rugs_01_' + n, i, j, i, j, { y: .03 }); }
   const winN = o.janelaN ?? 3, winW = o.janelaW ?? 3;
   const win2 = o.janelaN2 ?? -1;   // 2ª janela na parede do fundo (cozinha), opcional
   for (let i = 0; i <= 9; i++) C.parede('N', P[i === winN || i === win2 ? 4 : 1], i, 0);
@@ -164,6 +166,8 @@ export function casaDentro(x0, z0, o = {}) {
     if (!livreN(i)) C.obj(n, i, 0, n.includes('refrigeration') ? { w: .85, d: .85 } : {}); });
   // o.pia = sprite de pia DE BANCADA (mesmo ladrilho e mesma âncora da bancada: assenta no tampo como no jogo; EP22, 25/11 — a _1 é pia de banheiro e sobrava para fora)
   // 04/12: a pia dupla de bancada (_9) virou o padrão (a _1 de banheiro em cima da bancada não fazia sentido); pia: null = sem pia
+  // 04/12 (Jose: "melhore a ambientação"): armários de parede do jogo (mesma madeira da bancada _45, portas para S) em cima das bancadas
+  if (o.armarios ?? true) [6, 7].filter(i => !livreN(i)).forEach(i => C.obj('fixtures_counters_01_26', i, 0, { yb: 141 }));
   if (!livreN(6) && pia) { if (pia === 'fixtures_sinks_01_1') C.obj(pia, 6, 0, { w: .6, d: .6, h: 1.05 }); else C.obj(pia, 6, 0, { w: .96, d: .96 }); }
   // mesa da cozinha com cadeiras viradas PARA a mesa (ao sul da mesa = frente N; a leste = frente W)
   // 04/12: a _29 era só metade de uma mesa de 2 ladrilhos (cortada) -> mesa de madeira INTEIRA de 1 ladrilho (_12, a que segurava a TV)
@@ -809,7 +813,10 @@ export function lago(x0, z0, o = {}) {
   let BAG = null;
   if (o.mochila !== false) { const me = PZ.propMesh('bag_duffel', 'duffelbaggreen'), g = new THREE.Group(); g.add(me); me.rotation.x = -Math.PI / 2; me.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(me); me.position.y -= bb.min.y; g.position.set(1.35, .03, 1.55); g.rotation.y = -.7; me.castShadow = true; C.G.add(g); BAG = g; }
-  const L = { C, at: C.at, AGUA, ONDA, BAG,
+  // 04/12 (Jose: "adicione uma caixa de pesca nessa área"): caixa de pesca do jogo (malha Tacklebox e textura Tacklebox1) no chão, no ponto de pesca
+  let CAIXA = null;
+  if (o.caixaPesca !== false) { CAIXA = PZ.propMesh('tacklebox', 'tacklebox1'); CAIXA.position.set(.1, .03, 1.2); CAIXA.rotation.y = .5; C.G.add(CAIXA); }
+  const L = { C, at: C.at, AGUA, ONDA, BAG, CAIXA,
     // agua(f, {ondas: 0..1}): anima brilho e ondulações; ondas = 0 → sem peixe no ponto
     agua(f, op = {}) { const t = f / 30, kO = op.ondas ?? 1;
       baseTex.offset.x = t * .006; baseTex.offset.y = t * .002; glintTex.offset.x = t * .02; glintTex2.offset.x = -t * .013; glintTex2.offset.y = t * .004;
