@@ -126,3 +126,17 @@ Nome que não está aqui: confira em `Translate/PTBR` antes de usar e acrescente
 | Pegar Cadáver · Soltar Cadáver · Queimar Cadáver · Colocar cadáver na fogueira · Jogar Cadáver por Cima da Cerca · Jogar Cadáver pela Janela · Limpar Cinzas · Vassoura | cadáveres |
 | Cavar Covas · Enterrar Cadáver (x/5) · Fechar Cova (x/5) | cova |
 | Helicóptero (Nunca · Uma vez · Às vezes · Frequentemente) · Metaevento · Propagação do Fogo · Sistema de Nutrição | opções de jogo (sandbox) |
+
+## Conservas (EP35)
+| nome no jogo | observação |
+|---|---|
+| Preparar Pote de Conserva · Abrir Pote de Conserva | receitas |
+| Pote · Tampa de Pote · Vinagre · Sal | itens |
+| Pote de Tomates · Pote de Repolho · Pote de Batatas · Pote de Cenouras · Pote de Brócolis · Pote de Berinjelas · Pote de Alho-poró · Pote de Pimentões · Pote de Rabanetes | potes fechados; aberto: "(Aberto)" |
+| Revista: American Homesteading | ensina a conserva |
+| Chef · Fazendeiro · Cozinheiro · Jardineiro | profissões e traços |
+
+## Outras habilidades confirmadas (04/12)
+| nome no jogo | observação |
+|---|---|
+| Armadilhas · Costura | habilidades |

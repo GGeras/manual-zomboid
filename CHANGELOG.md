@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-04 · jose (Claude) · EP35 Conservas: fatos validados no jogo 42.22.2 (`info-validada/conservas.md`), habilidades Armadilhas e Costura, nomes PT-BR, roteiro proposto (`roteiros/ep35-conservas.md`, responsável Bruno) e passagem (`canal/passagem-ep35.md`). Por quê: o Bruno dá sequência no EP35 a partir do primeiro rascunho.
 - 2026-12-04 · jose (Claude) · Prévias das peças de cenário no catálogo (`catalogo-prev.js`): `casaFora`, `cercado` e `tiles` num ladrilho de grama, `raio` na chuva com o clarão, `house`/`stream`/`river` com a câmera do EP09; `catalogo.js` manda as peças para o vídeo em vez do mapa. Passagem do EP33 atualizada. Por quê: passagem do EP33 (itens sem prévia na Central).
 - 2026-12-04 · jose (Claude) · `catalogo.py`: hash dos sons e dos prints vem do LFS (oid/tamanho do ponteiro) e fica igual com ou sem `git lfs pull`; troca de fórmula sem versão nova; `models.js`/`animais.js` só com ponteiro param o `--gerar` com erro. Por quê: passagem do EP33 (212 sons mudavam ao regerar).
 - 2026-12-04 · jose (Claude) · `central-sync`: item do catálogo fora da `main` só é apagado da Central depois de 7 dias sem sincronizar (`CARENCIA_DIAS` em `sync_repo.py`); item enviado de uma branch não perde mais a prévia a cada push. Por quê: passagem do EP33 (19 prévias repostas à mão).
