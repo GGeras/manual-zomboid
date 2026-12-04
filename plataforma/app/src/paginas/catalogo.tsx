@@ -2,9 +2,9 @@ import { Fragment, useEffect, useMemo, useRef, useState, type RefObject } from '
 import { useSearchParams } from 'react-router'
 import { useAuth } from '../auth'
 import { Carregando, Erro, Vazio } from '../componentes/ui'
-import { dadosDoTxt, useAcoesCatalogo, useAcoesSessao, useCatalogo, useNotas, useNotasDasSessoes, usePrevia, useSessoes } from '../dados'
+import { dadosDoTxt, useAcoesCatalogo, useAcoesSessao, useCatalogo, useNotas, useNotasAbertas, useNotasDasSessoes, usePrevia, usePreviaAnterior, useSessoes } from '../dados'
 import { baixarTxt, gerarTxt, nomeDoTxt } from '../catalogo-txt'
-import { TAGS, comTag, type Tag } from '../catalogo-tags'
+import { ERROS, TAGS, comTag, lerErro, lerTag, tagDoErro, type Tag } from '../catalogo-tags'
 import { PlayerPrevia } from '../componentes/player-previa'
 import { ETAPAS, type Etapa, type EstadoNota, type ItemCatalogo, type Membro, type NotaCatalogo, type SessaoRevisao } from '../tipos'
 
@@ -163,20 +163,112 @@ export function Revisao({ membro, ativa }: { membro: Membro; ativa: SessaoRevisa
   )
 }
 
-/* ---------- prévia (player com velocidade, quadro a quadro, trecho, zoom e fundo) ---------- */
-function Previa({ item, video, notas, grande }: { item: ItemCatalogo; video: RefObject<HTMLVideoElement | null>; notas: NotaCatalogo[]; grande: boolean }) {
+/* ---------- prévia: atual, anterior ou as duas lado a lado (player com velocidade, quadro, trecho, zoom e fundo) ---------- */
+type ModoPrevia = 'atual' | 'anterior' | 'lado'
+function Previa({ item, video, notas, todas, grande }: {
+  item: ItemCatalogo; video: RefObject<HTMLVideoElement | null>; notas: NotaCatalogo[]; todas: NotaCatalogo[]; grande: boolean
+}) {
   const { data: url, isLoading, error } = usePrevia(item.previa_path)
+  const { data: ant } = usePreviaAnterior(item.previa_path ? item.id : null)
+  const videoAnt = useRef<HTMLVideoElement>(null)
+  const [modo, setModo] = useState<ModoPrevia>('atual')
+  const [juntos, setJuntos] = useState(true)
+  const lado = modo === 'lado' && !!ant
+
+  // lado a lado "juntos": a anterior segue play, pausa, posição e velocidade da atual
+  useEffect(() => {
+    if (!lado || !juntos) return
+    const a = video.current, b = videoAnt.current
+    if (!a || !b) return
+    const seguir = () => {
+      b.playbackRate = a.playbackRate
+      if (Math.abs(b.currentTime - a.currentTime) > 0.1) b.currentTime = Math.min(a.currentTime, b.duration || a.currentTime)
+      if (a.paused && !b.paused) b.pause()
+      else if (!a.paused && b.paused) b.play().catch(() => {})
+    }
+    const evs = ['play', 'pause', 'seeked', 'ratechange']
+    evs.forEach((e) => a.addEventListener(e, seguir))
+    seguir()
+    return () => evs.forEach((e) => a.removeEventListener(e, seguir))
+  }, [lado, juntos, url, ant?.url, video])
+
   const caixa = `mx-auto aspect-[9/16] w-full rounded-md border border-borda bg-chao ${grande ? 'max-h-[calc(100dvh-23rem)]' : 'max-h-[56vh]'}`
   if (!item.previa_path) return <div className={`${caixa} grid place-items-center p-4 text-center text-sm text-apagado`}>Sem prévia ainda<br />(catalogo.bat e subir)</div>
   if (isLoading) return <div className={`${caixa} grid place-items-center`}><Carregando /></div>
   if (error || !url) return <div className={`${caixa} grid place-items-center p-4 text-sm text-sangue`}>Prévia indisponível</div>
-  const marcas = notas.filter((n) => n.tempo != null).map((n) => ({ tempo: n.tempo!, cor: ESTADO[n.estado].cor, titulo: n.nota }))
+  const marcasDe = (ns: NotaCatalogo[]) => ns.filter((n) => n.tempo != null).map((n) => ({ tempo: n.tempo!, cor: ESTADO[n.estado].cor, titulo: n.nota }))
+  const vAnt = ant?.versao ? `v${ant.versao}` : 'anterior'
+  const notasAnt = ant?.versao ? todas.filter((n) => n.versao === ant.versao) : []
+  const velha = item.previa_hash !== item.hash && (
+    <span className="hud absolute left-2 top-2 z-10 rounded bg-alerta px-1.5 py-0.5 text-[10px] text-noite">prévia da versão antiga</span>
+  )
+  const rotulo = (t: string) => <p className="hud mb-1 text-center text-osso-2">{t}</p>
+
   return (
-    <div className="relative">
-      <PlayerPrevia key={url} url={url} tipo={item.previa} nome={item.nome} video={video} marcas={marcas} grande={grande} />
-      {item.previa_hash !== item.hash && (
-        <span className="hud absolute left-2 top-2 rounded bg-alerta px-1.5 py-0.5 text-[10px] text-noite">prévia da versão antiga</span>
+    <div className="min-w-0">
+      {ant && (
+        <div className="mb-2 flex flex-wrap items-center gap-1" role="group" aria-label="Versão da prévia">
+          {([['atual', `Atual v${item.versao}`], ['anterior', `Anterior ${vAnt}`], ['lado', 'Lado a lado']] as const).map(([m, nome]) => (
+            <button key={m} onClick={() => setModo(m)} aria-pressed={modo === m} className={chip(modo === m)}
+              title={m === 'lado' ? 'As duas versões juntas para comparar' : undefined}>{nome}</button>
+          ))}
+          {lado && (
+            <label className="ml-1 flex items-center gap-1 text-xs text-osso-2" title="A anterior acompanha play, pausa, posição e velocidade da atual">
+              <input type="checkbox" checked={juntos} onChange={(e) => setJuntos(e.target.checked)} className="accent-[var(--color-osso)]" /> juntas
+            </label>
+          )}
+        </div>
       )}
+      {lado ? (
+        <div className="grid grid-cols-2 gap-2">
+          <div className="relative min-w-0">{rotulo(`Atual · v${item.versao}`)}{velha}
+            <PlayerPrevia key={url} url={url} tipo={item.previa} nome={item.nome} video={video} marcas={marcasDe(notas)} grande={grande} />
+          </div>
+          <div className="min-w-0">{rotulo(`Anterior · ${vAnt}`)}
+            <PlayerPrevia key={ant.url} url={ant.url} tipo={item.previa} nome={item.nome} video={videoAnt} marcas={marcasDe(notasAnt)} grande={grande}
+              atalhos={false} controles={!juntos} />
+          </div>
+        </div>
+      ) : modo === 'anterior' && ant ? (
+        <div className="relative">
+          <span className="hud absolute left-2 top-2 z-10 rounded bg-osso-2 px-1.5 py-0.5 text-[10px] text-noite">versão anterior · {vAnt}</span>
+          <PlayerPrevia key={ant.url} url={ant.url} tipo={item.previa} nome={item.nome} video={videoAnt} marcas={marcasDe(notasAnt)} grande={grande} />
+        </div>
+      ) : (
+        <div className="relative">
+          {velha}
+          <PlayerPrevia key={url} url={url} tipo={item.previa} nome={item.nome} video={video} marcas={marcasDe(notas)} grande={grande} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ---------- histórico por versão: o que foi pedido em cada versão e o que já foi resolvido ---------- */
+function Historico({ notas, versao, membroNome, acoes, irPara }: {
+  notas: NotaCatalogo[]; versao: number; membroNome: string; acoes: ReturnType<typeof useAcoesCatalogo>; irPara: (t: number) => void
+}) {
+  const [aberto, setAberto] = useState(false)
+  const versoes = [...new Set(notas.map((n) => n.versao))].sort((a, b) => b - a)
+  if (!notas.length) return null
+  return (
+    <div className="mt-3">
+      <button onClick={() => setAberto(!aberto)} aria-expanded={aberto} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline">
+        {aberto ? 'Esconder' : 'Ver'} histórico por versão ({notas.length} anotaç{notas.length === 1 ? 'ão' : 'ões'} em {versoes.length} versõ{versoes.length === 1 ? 'ão' : 'es'})
+      </button>
+      {aberto && versoes.map((v) => {
+        const ns = notas.filter((n) => n.versao === v)
+        const feitas = ns.filter((n) => n.resolvida).length
+        return (
+          <section key={v} className="mt-2" aria-label={`Versão ${v}`}>
+            <h4 className="hud mb-1 flex items-center gap-2 text-osso-2">
+              <span className="text-osso">v{v}{v === versao ? ' (atual)' : ''}</span>
+              <span>{ns.length} pedido{ns.length === 1 ? '' : 's'} · {feitas} resolvido{feitas === 1 ? '' : 's'}</span>
+            </h4>
+            <ul className="space-y-2">{ns.map((n) => <Nota key={n.id} n={n} minha={!n.resolvida && n.autor_nome === membroNome} acoes={acoes} irPara={irPara} />)}</ul>
+          </section>
+        )
+      })}
     </div>
   )
 }
@@ -225,11 +317,17 @@ function Detalhe({ item, membroId, membroNome, posicao, sessao, foco }: { item: 
   const [tempo, setTempo] = useState<number | null>(null)
   const [tag, setTag] = useState<Tag | null>(null)
   const campo = useRef<HTMLTextAreaElement>(null)
-  const [verResolvidas, setVerResolvidas] = useState(false)
   const abertas = notas.filter((n) => !n.resolvida)
-  const resolvidas = notas.filter((n) => n.resolvida)
   const irPara = (t: number) => { const v = video.current; if (v) { v.pause(); v.currentTime = t } }
   const marcar = () => { const v = video.current; if (v) { v.pause(); setTempo(Math.round(v.currentTime * 10) / 10) } }
+  // erro comum: troca a etiqueta e o começo do texto, mantendo o detalhe que já foi escrito
+  const usarErro = (e: (typeof ERROS)[number]) => {
+    const atual = lerErro(texto)
+    const resto = atual ? texto.slice(atual.texto.length).replace(/^[.:;,\s]+/, '') : texto
+    const novo = `${e.texto}. ${resto}`
+    setTag(tagDoErro(e)); setTexto(novo)
+    requestAnimationFrame(() => { const c = campo.current; if (c) { c.focus(); c.setSelectionRange(novo.length, novo.length) } })
+  }
   const salvar = () => {
     if (!texto.trim()) return
     acoes.anotar.mutate({ item, nota: comTag(tag, texto), tempo }, { onSuccess: () => { setTexto(''); setTempo(null); setTag(null); video.current?.play() } })
@@ -259,11 +357,20 @@ function Detalhe({ item, membroId, membroNome, posicao, sessao, foco }: { item: 
       <p className="mb-3 flex items-center gap-1.5 text-xs text-osso-2"><Ponto cor={ETAPA[item.etapa].cor} /><b>{ETAPA[item.etapa].nome}</b>: {ETAPA[item.etapa].dica}</p>
 
       <div className={`grid gap-4 ${foco ? 'xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]' : 'xl:grid-cols-[minmax(0,320px)_1fr]'}`}>
-        <Previa item={item} video={video} notas={abertas} grande={foco} />
+        <Previa item={item} video={video} notas={abertas} todas={notas} grande={foco} />
         <div className="min-w-0">
           {/* anotar */}
           <form onSubmit={(e) => { e.preventDefault(); salvar() }}>
             <label htmlFor="nota" className="text-sm font-semibold">Anotar ajuste {sessao && <span className="hud ml-1 text-sangue">· na revisão</span>}</label>
+            <div className="mt-1 flex flex-wrap gap-1" role="group" aria-label="Erros comuns">
+              {ERROS.map((x) => {
+                const ativo = lerErro(texto)?.id === x.id
+                return (
+                  <button key={x.id} type="button" onClick={() => usarErro(x)} aria-pressed={ativo} title={`Etiqueta: ${tagDoErro(x)?.nome}`}
+                    className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${ativo ? 'border-sangue bg-sangue text-noite' : 'border-sangue/50 text-osso hover:border-sangue'}`}>{x.texto}</button>
+                )
+              })}
+            </div>
             <div className="mt-1 flex flex-wrap gap-1" role="group" aria-label="Tipo do ajuste">
               {TAGS.map((x) => (
                 <button key={x.id} type="button" onClick={() => setTag(tag?.id === x.id ? null : x)} aria-pressed={tag?.id === x.id} title={`Onde corrigir: ${x.onde}`}
@@ -306,14 +413,7 @@ function Detalhe({ item, membroId, membroNome, posicao, sessao, foco }: { item: 
         ) : (
           <ul className="space-y-2">{abertas.map((n) => <Nota key={n.id} n={n} minha={n.autor_nome === membroNome} acoes={acoes} irPara={irPara} />)}</ul>
         )}
-        {resolvidas.length > 0 && (
-          <div className="mt-3">
-            <button onClick={() => setVerResolvidas(!verResolvidas)} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline" aria-expanded={verResolvidas}>
-              {verResolvidas ? 'Esconder' : 'Ver'} resolvidas ({resolvidas.length})
-            </button>
-            {verResolvidas && <ul className="mt-2 space-y-2">{resolvidas.map((n) => <Nota key={n.id} n={n} minha={false} acoes={acoes} irPara={irPara} />)}</ul>}
-          </div>
-        )}
+        <Historico notas={notas} versao={item.versao} membroNome={membroNome} acoes={acoes} irPara={irPara} />
       </div>
 
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-borda pt-3 text-xs">
@@ -337,6 +437,8 @@ export function Catalogo() {
   const [soPrevia, setSoPrevia] = useState(!pedido)
   const [abertoId, setAbertoId] = useState<string | null>(pedido)
   const [ep, setEp] = useState<string | null>(null)               // filtro: itens que um episódio usa
+  const [ajuste, setAjuste] = useState<string | null>(null)       // filtro: 'erro:<id>' ou 'tag:<id>' nas anotações abertas
+  const { data: abertasTodas = [] } = useNotasAbertas()
   const [sel, setSel] = useState<Set<string>>(new Set())          // seleção para aprovar em lote
   const [foco, setFoco] = useState(false)                          // modo foco: tela inteira, prévia grande
   const [ajuda, setAjuda] = useState(false)
@@ -350,8 +452,22 @@ export function Catalogo() {
   const itens = useMemo(() => [...(bruto ?? [])].sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || a.id.localeCompare(b.id)), [bruto])
   const daCat = useMemo(() => itens.filter((i) => (!cat || i.categoria === cat) && (!ep || i.episodios.includes(ep))), [itens, cat, ep])
   const eps = useMemo(() => [...new Set(itens.flatMap((i) => i.episodios))].sort(), [itens])
+  // item → erros comuns e etiquetas das anotações abertas
+  const ajustes = useMemo(() => {
+    const m = new Map<string, Set<string>>()
+    for (const n of abertasTodas) {
+      const s = m.get(n.item_id) ?? new Set<string>()
+      const e = lerErro(n.nota), t = lerTag(n.nota).tag
+      if (e) s.add(`erro:${e.id}`)
+      if (t) s.add(`tag:${t.id}`)
+      m.set(n.item_id, s)
+    }
+    return m
+  }, [abertasTodas])
   const visiveis = useMemo(() => daCat.filter((i) => (!etapa || i.etapa === etapa) && (!soPrevia || i.previa_path)
-    && (!busca || sem(`${i.id} ${i.nome}`).includes(sem(busca)))), [daCat, etapa, soPrevia, busca])
+    && (!ajuste || ajustes.get(i.id)?.has(ajuste))
+    && (!busca || sem(`${i.id} ${i.nome}`).includes(sem(busca)))), [daCat, etapa, soPrevia, busca, ajuste, ajustes])
+  const contaAjuste = (k: string) => daCat.filter((i) => ajustes.get(i.id)?.has(k)).length
   const cats = useMemo(() => [...new Set(itens.map((i) => i.categoria))], [itens])
   const aberto = visiveis.find((i) => i.id === abertoId) ?? visiveis[0] ?? null
   const alterna = (id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
@@ -410,6 +526,18 @@ export function Catalogo() {
               const falta = itens.filter((i) => i.episodios.includes(e) && i.etapa !== 'aprovado').length
               return <option key={e} value={e}>EP{e}{falta ? ` · ${falta} não aprovado${falta === 1 ? '' : 's'}` : ' · tudo aprovado'}</option>
             })}
+          </select>
+        </label>
+        <label className="flex items-center gap-1.5 text-xs text-osso-2">
+          Erro
+          <select value={ajuste ?? ''} onChange={(e) => setAjuste(e.target.value || null)} className="max-w-48 rounded-md border border-borda bg-chao px-2 py-1 text-xs text-osso focus:border-osso-2 focus:outline-none">
+            <option value="">todos</option>
+            <optgroup label="Erros comuns (anotações abertas)">
+              {ERROS.map((x) => <option key={x.id} value={`erro:${x.id}`}>{x.texto} · {contaAjuste(`erro:${x.id}`)}</option>)}
+            </optgroup>
+            <optgroup label="Tipo do ajuste">
+              {TAGS.map((x) => <option key={x.id} value={`tag:${x.id}`}>{x.nome} · {contaAjuste(`tag:${x.id}`)}</option>)}
+            </optgroup>
           </select>
         </label>
         <label className="flex shrink-0 items-center gap-1.5 text-xs text-osso-2">

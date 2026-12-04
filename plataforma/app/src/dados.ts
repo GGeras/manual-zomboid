@@ -52,6 +52,32 @@ export const usePrevia = (path: string | null) =>
     },
   })
 
+/** Prévia da versão anterior: o --previas guarda a que sai em anteriores/<id>~v<N>~<hash>.<ext> (só uma por item). */
+export const usePreviaAnterior = (itemId: string | null) =>
+  useQuery({
+    queryKey: ['previa-anterior', itemId],
+    enabled: !!itemId,
+    staleTime: 50 * 60_000,
+    queryFn: async () => {
+      const b = supabase.storage.from('catalogo')
+      const { data, error } = await b.list('anteriores', { search: `${itemId}~`, limit: 10 })
+      if (error) throw new Error(error.message)
+      const f = (data ?? []).find((x) => x.name.startsWith(`${itemId}~`))
+      if (!f) return null
+      const m = f.name.slice(itemId!.length).match(/^~v(\d+)~([^.]*)\./)
+      const s = await b.createSignedUrl(`anteriores/${f.name}`, 3600)
+      if (s.error) throw new Error(s.error.message)
+      return { url: s.data.signedUrl, versao: m ? Number(m[1]) || null : null, hash: m?.[2] ?? null }
+    },
+  })
+
+/** Anotações abertas de todos os itens (texto curto): filtro da lista por erro comum / etiqueta. */
+export const useNotasAbertas = () =>
+  useQuery({
+    queryKey: ['catalogo-notas', 'abertas'],
+    queryFn: () => ou<Pick<NotaCatalogo, 'item_id' | 'nota'>[]>(supabase.from('catalogo_notas').select('item_id, nota').neq('estado', 'resolvida')),
+  })
+
 export const useNotas = (itemId: string | null) =>
   useQuery({
     queryKey: ['catalogo-notas', itemId],
@@ -142,7 +168,7 @@ export function useAoVivo() {
       .channel('central')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'episodios' }, () => qc.invalidateQueries({ queryKey: ['episodios'] }))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'entregas' }, () => qc.invalidateQueries({ queryKey: ['entregas'] }))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_itens' }, () => qc.invalidateQueries({ queryKey: ['catalogo'] }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_itens' }, () => { qc.invalidateQueries({ queryKey: ['catalogo'] }); qc.invalidateQueries({ queryKey: ['previa-anterior'] }) })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_revisoes' }, () => { qc.invalidateQueries({ queryKey: ['catalogo'] }); qc.invalidateQueries({ queryKey: ['catalogo-notas'] }) })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_sessoes' }, () => qc.invalidateQueries({ queryKey: ['catalogo-sessoes'] }))
       .subscribe()
