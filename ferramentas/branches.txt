@@ -1,0 +1,3 @@
+rem Branch de cada episodio, para o previa.bat / final.bat (linha: NN=branch). Sem linha, o .bat procura a branch remota *epNN* mais recente; sem ela, usa a main.
+rem Depois do merge do PR, APAGUE a linha do episodio (a branch some e o .bat volta sozinho para a main).
+35=claude/youthful-sagan-6g32sd
