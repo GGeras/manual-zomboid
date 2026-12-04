@@ -21,11 +21,21 @@ for (let j = 0; j < m.ny; j++) for (let i = 0; i < m.nx; i++) {
 }
 await b.close();
 
-const larg = m.nx * 1080, esc = Math.min(1, MAX / larg);
-const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(tmp, 'p_%03d.png'), '-vf', `tile=${m.nx}x${m.ny},scale=${Math.round(larg * esc)}:-2`, '-frames:v', '1', '-q:v', '4', path.resolve(out)], { encoding: 'utf8' });
+// emenda inteira, acha a área com conteúdo (cropdetect: corta o fundo vazio) e só então reduz
+const inteiro = path.join(tmp, 'inteiro.png');
+let r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(tmp, 'p_%03d.png'), '-vf', `tile=${m.nx}x${m.ny}`, '-frames:v', '1', inteiro], { encoding: 'utf8' });
+if (r.status !== 0) { console.error(r.stderr); process.exit(1); }
+const det = spawnSync('ffmpeg', ['-i', inteiro, '-vf', 'cropdetect=limit=0.08:round=2:reset=0:skip=0', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+const cs = [...det.matchAll(/crop=(\d+):(\d+):(\d+):(\d+)/g)].pop();
+const [cw, ch, cx, cy] = cs ? cs.slice(1).map(Number) : [m.nx * 1080, m.ny * 1920, 0, 0];
+const pad = 300, x0 = Math.max(0, cx - pad), y0 = Math.max(0, cy - pad);
+const larg = Math.min(m.nx * 1080 - x0, cw + 2 * pad), alt = Math.min(m.ny * 1920 - y0, ch + 2 * pad), esc = Math.min(1, MAX / larg);
+r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', inteiro, '-vf', `crop=${larg}:${alt}:${x0}:${y0},scale=${Math.round(larg * esc)}:-2`, '-q:v', '4', path.resolve(out)], { encoding: 'utf8' });
 fs.rmSync(tmp, { recursive: true, force: true });
 if (r.status !== 0) { console.error(r.stderr); process.exit(1); }
-const meta = { id, largura: Math.round(larg * esc), altura: Math.round(m.ny * 1920 * esc), ppu: m.ppu * esc, O: m.O, R: m.R, U: m.U, D: m.D,
+// origem do recorte: O anda x0 px para a direita e y0 px para baixo
+const O = m.O.map((o, k) => o + m.R[k] * x0 / m.ppu - m.U[k] * y0 / m.ppu);
+const meta = { id, largura: Math.round(larg * esc), altura: Math.round(alt * esc / 2) * 2, ppu: m.ppu * esc, O, R: m.R, U: m.U, D: m.D,
   nota: 'pixel (px, py) -> P = O + R*px/ppu - U*py/ppu; chão: P + D*t com t = -P.y/D.y. Lugar montado em (0,0): ladrilho (i, j) = mundo (x, z).' };
 fs.writeFileSync(path.resolve(out).replace(/\.jpg$/, '.json'), JSON.stringify(meta));
 console.log(`${id}: ${m.nx}x${m.ny} pedaços -> ${meta.largura}x${meta.altura}`);

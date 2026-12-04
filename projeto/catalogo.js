@@ -102,14 +102,16 @@ function enquadrar() {
   const bb = new THREE.Box3().setFromObject(mapa.G); let r0 = 1e9, r1 = -1e9, u0 = 1e9, u1 = -1e9;
   for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) {
     const p = new THREE.Vector3(x, y, z); r0 = Math.min(r0, p.dot(R)); r1 = Math.max(r1, p.dot(R)); u0 = Math.min(u0, p.dot(Uv)); u1 = Math.max(u1, p.dot(Uv)); }
+  r0 -= 3; r1 += 3; u0 -= 3; u1 += 3;   // folga: telhados e copas passam da caixa; o vazio é cortado depois (cropdetect)
   const w = cam.right - cam.left, hh = cam.top - cam.bottom, nx = Math.ceil((r1 - r0) / w), ny = Math.ceil((u1 - u0) / hh);
-  mapaCam = { R, U: Uv, D, r0, u1, w, h: hh, nx, ny, ppu: 1920 / hh };
+  const dd = bb.getCenter(new THREE.Vector3()).dot(D);   // profundidade do lugar: alvo da câmera nela (senão a neblina apaga tudo)
+  mapaCam = { R, U: Uv, D, dd, r0, u1, w, h: hh, nx, ny, ppu: 1920 / hh };
 }
 window.__mapa = () => { render(0); const m = mapaCam;
   // pixel (px, py) do mapa emendado -> ponto no plano da imagem: O + R*px/ppu - U*py/ppu; no chão: andar ao longo de D até y = 0
   const O = m.R.clone().multiplyScalar(m.r0).add(m.U.clone().multiplyScalar(m.u1)).sub(new THREE.Vector3(LX, 0, LZ));
   return { nx: m.nx, ny: m.ny, ppu: m.ppu, O: O.toArray(), R: m.R.toArray(), U: m.U.toArray(), D: m.D.toArray() }; };
 window.__pedaco = (i, j) => { const m = mapaCam;
-  alvo = m.R.clone().multiplyScalar(m.r0 + m.w * (i + .5)).add(m.U.clone().multiplyScalar(m.u1 - m.h * (j + .5)));
+  alvo = m.R.clone().multiplyScalar(m.r0 + m.w * (i + .5)).add(m.U.clone().multiplyScalar(m.u1 - m.h * (j + .5))).add(m.D.clone().multiplyScalar(m.dd));
   render(0); };
 Promise.all(window.__TILES || []).then(() => { render(0); window.__done = true; window.__pronto(); });   // espera os sprites do jogo
