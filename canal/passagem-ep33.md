@@ -31,7 +31,7 @@ Pedido do Jose: o volume do vídeo tem que baixar e estabilizar como um todo; a 
 - **Avisos do EP33:** aos 36,3 s o corpo arremessado encobre parte do personagem; tela final parada 1,83 s (limite da checagem: 1,40 s).
 - **Música** `they_were_once_here` segue sem aprovação em `assets/music/aprovadas.json`.
 - **Capa** não é gerada sozinha pelo `.bat` do final.
-- **Do PR #123:** `s_pills` a reextrair e sprites não extraídos (descrição do PR).
+- **Do PR #123:** sprites ainda não extraídos (descrição do PR). `s_pills` **já reextraído**: o clipe da `main` é idêntico ao reextraído no PC do Jose (conferido 04/12) e a Central tem a prévia dessa versão.
 - Branch `claude/ep33-ajustes` pode ser apagada.
 
 ## No PC do Jose
