@@ -10,7 +10,7 @@ export default {
   appliances_television_01_0: { frente: 'E' }, appliances_television_01_1: { frente: 'S' }, appliances_television_01_2: { frente: 'W' }, appliances_television_01_3: { frente: 'N' },
   furniture_storage_01_12: { frente: 'E', encosta: 1 }, furniture_storage_01_13: { frente: 'S', encosta: 1 }, furniture_storage_01_14: { frente: 'W', encosta: 1 }, furniture_storage_01_15: { frente: 'N', encosta: 1 },
   furniture_shelving_01_40: { frente: 'S', encosta: 1 }, furniture_shelving_01_41: { frente: 'E', encosta: 1 }, furniture_shelving_01_42: { frente: 'N', encosta: 1 }, furniture_shelving_01_43: { frente: 'W', encosta: 1 },
-  fixtures_counters_01_43: { frente: 'E', encosta: 1 }, fixtures_counters_01_45: { frente: 'S', encosta: 1 },
+  fixtures_counters_01_43: { frente: 'E', encosta: 1 }, fixtures_counters_01_45: { frente: 'S', encosta: 1 }, fixtures_counters_01_26: { frente: 'S', encosta: 1 },
   fixtures_sinks_01_0: { frente: 'E' }, fixtures_sinks_01_1: { frente: 'S' }, fixtures_sinks_01_2: { frente: 'W' }, fixtures_sinks_01_3: { frente: 'N' },
   furniture_seating_indoor_01_8: { frente: 'E' }, furniture_seating_indoor_01_9: { frente: 'S' }, furniture_seating_indoor_01_10: { frente: 'W' }, furniture_seating_indoor_01_11: { frente: 'N' },
   furniture_seating_indoor_01_56: { frente: 'E' }, furniture_seating_indoor_01_57: { frente: 'S' }, furniture_seating_indoor_01_58: { frente: 'N' }, furniture_seating_indoor_01_59: { frente: 'W' },

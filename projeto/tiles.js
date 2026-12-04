@@ -85,8 +85,9 @@ export function cena(x0, z0) {
       if (lado === 'N') g.translate(0, 0, -.5 + off); else { g.rotateY(Math.PI / 2); g.translate(-.5 + off, 0, 0); }
       project(g, name); g.translate(0, o.y || 0, 0); return put(new THREE.Mesh(g, mat(name, o)), i, j, 0, name); },
     // objeto: caixa com o sprite projetado; w/d = base (1 = ladrilho inteiro), dx/dz = deslocamento da base dentro do ladrilho
-    obj(name, i, j, o = {}) { const w = o.w || .9, d = o.d || .9, dx = o.dx || 0, dz = o.dz || 0, h = o.h || autoH(name, w, d, dx, dz);
-      const g = new THREE.BoxGeometry(w, h, d); g.translate(dx, h / 2, dz); project(g, name); if (o.dy) g.translate(0, o.dy, 0);   // o.dy: objeto SOBRE um móvel (TV na mesa): o desenho sobe junto com a caixa
+    // o.yb: peça presa na parede (armário de cima), em px do desenho acima do chão: a caixa começa nessa altura e a textura cai no lugar certo
+    obj(name, i, j, o = {}) { const w = o.w || .9, d = o.d || .9, dx = o.dx || 0, dz = o.dz || 0, yb = (o.yb || 0) * PX_Y, h = o.h || autoH(name, w, d, dx, dz) - yb;
+      const g = new THREE.BoxGeometry(w, h, d); g.translate(dx, yb + h / 2, dz); project(g, name); if (o.dy) g.translate(0, o.dy, 0);   // o.dy: objeto SOBRE um móvel (TV na mesa): o desenho sobe junto com a caixa
       const m = put(new THREE.Mesh(g, matProprio(name, o)), i, j, 0, name); m.userData.h = h; OBJS.push([name, i, j]); sobreposto(m); return m; },
     // cadeira/sofá onde o personagem SENTA: assento baixo (caixa até a altura do assento) + encosto fino atrás.
     // Assim quem está sentado fica na frente do encosto e em cima do assento (sem o encosto "passar na frente" do corpo).
