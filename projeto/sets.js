@@ -30,7 +30,7 @@ stream.position.set(-1.6, 1.12, -2.62); HOUSE.add(stream);
 hadd(box(.9, .9, .7, '#2e2e30'), .1, .45, -2.5);
 [[-.2, -.15], [.2, -.15], [-.2, .15], [.2, .15]].forEach(([a, b]) => hadd(new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .02, 12), mat('#111')), .1 + a, .91, -2.5 + b));
 // banheiro: banheira oca com nível de água, vaso, pia
-const tub = new THREE.Group(); hadd(tub, 2.6, 0, -2.25);
+export const tub = new THREE.Group(); hadd(tub, 2.6, 0, -2.25);   // exportada para a prévia do catálogo (objeto.tubWater)
 [[0, .28, -.42, 1.8, .56, .1], [0, .28, .42, 1.8, .56, .1], [-.86, .28, 0, .1, .56, .9], [.86, .28, 0, .1, .56, .9], [0, .05, 0, 1.8, .1, .9]].forEach(([x, y, z, w, h, d]) => { const m = box(w, h, d, '#f4f4f0'); m.position.set(x, y, z); tub.add(m); });
 export const tubWater = new THREE.Mesh(new THREE.BoxGeometry(1.6, .02, .74), new THREE.MeshLambertMaterial({ color: '#6fb6e6', emissive: '#2a6a99', emissiveIntensity: .35, transparent: true, opacity: .85 }));
 tub.add(tubWater);

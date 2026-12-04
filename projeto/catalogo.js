@@ -3,9 +3,10 @@
 //   personagem.sobrevivente      -> imagem do SOBREVIVENTE parado (s_idle)
 //   zumbi.NN                     -> imagem do zumbi NN (Z[NN] = PZ.ZUMBIS[NN]) parado (z_idle)
 //   animacao.cow_* / sheep_* / hen_* / rooster_* -> vídeo em loop do animal (escala do EP16)
+//   animal.<cow|sheep|sheared|hen|rooster> -> animal parado (idle) girando 360° (4 s)
 //   cenario.<fn>&mapa=1          -> mapa grande em pedaços: window.__mapa() e window.__pedaco(i, j) (pipeline/mapa_catalogo.mjs)
 //   objeto.* / veiculo.* / modelo.* (malhas de models.js) -> vídeo girando 360° (4 s)
-//   clima.* / acao.* / efeito.*  -> vídeo montado em catalogo-prev.js (lugar fixo, sobrevivente ou zumbi 0)
+//   clima.* / acao.* / efeito.* / objeto.* (sets.js, cenarios.js) -> vídeo montado em catalogo-prev.js
 // Contrato do render.mjs: window.__duration + window.__seek(t). shot.mjs espera window.__done.
 import { setCam, frame, draw, pose, light, S, Z, PZ, scene, THREE, cam } from './engine.js';
 import * as CEN from './cenarios.js';
@@ -20,7 +21,7 @@ const TEX = {
   bag_alice: 'alicepack_green', cigarette: 'cigarette_lit', cigpack: 'cigarettepack',
   M_body: 'malebody02', F_body: 'femalebody01', M_jacket: 'jacket_white', F_jacket: 'jacket_white', M_hoodie: 'hoodieup_white',
   F_hoodie: 'hoodieup_white', F_trousers: 'trousersmesh_denim', M_schoolbag: 'schoolbag_blue', F_schoolbag: 'schoolbag_blue',
-  M_hikingbag: 'bighikingbaggreen', F_hikingbag: 'bighikingbaggreen',
+  M_hikingbag: 'bighikingbaggreen', F_hikingbag: 'bighikingbaggreen', tacklebox: 'tacklebox1',
 };
 const texDe = n => TEX[n] || (/hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
 
@@ -54,6 +55,10 @@ else if (cat === 'animacao' && BICHO[nome.split('_')[0]]) {
   const [key, k, alto, cy] = BICHO[nome.split('_')[0]];
   bicho = { g: PZ.animalPZ(key, 1.94 * k), alto, cy }; scene.add(bicho.g); clip = nome; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180);
 }
+else if (cat === 'animal' && BICHO[nome === 'sheared' ? 'sheep' : nome]) {   // animal parado (idle do jogo) girando 360°; sheared = ovelha tosquiada (malha A_sheared)
+  const base = nome === 'sheared' ? 'sheep' : nome, [, k, alto, cy] = BICHO[base];
+  bicho = { g: PZ.animalPZ('A_' + nome, 1.94 * k), alto, cy, gira: true }; scene.add(bicho.g); clip = base + '_idle'; FR = 120;
+}
 else if (cat === 'cenario' && typeof CEN[nome] === 'function') {
   const r = CEN[nome](LX, LZ);   // longe da rua padrão do motor (como nos episódios); o .json desconta (LX, LZ): ladrilho (i, j) = (i, j)
   if (!r || !r.C) throw new Error('catalogo: ' + nome + ' não devolve uma cena (C)');
@@ -77,7 +82,7 @@ function render(t) {
   if (mapa) { S.g.visible = false; tileLuz('#ffffff'); mapa.show(); if (!mapaCam) enquadrar(); else aplicar(); draw(); return; }
   if (extra) { extra.render(f); draw(); return; }
   if (bicho) {
-    S.g.visible = false; bicho.g.rotation.y = -.9; PZ.animalClip(bicho.g, clip, f, true);
+    S.g.visible = false; bicho.g.rotation.y = -.9 + (bicho.gira ? f / FR * Math.PI * 2 : 0); PZ.animalClip(bicho.g, clip, f, true);
     setCam(0, 0, bicho.alto, bicho.cy, { still: true }); draw(); return;
   }
   if (obj) {   // 360° em FR quadros, câmera enquadrando a altura do objeto

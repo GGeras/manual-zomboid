@@ -20,6 +20,7 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - animações de animais (`cow_*`, `sheep_*`, `hen_*`, `rooster_*`): `.mp4` em loop, na escala do EP16;
   - personagem e zumbis: `.jpg` do modelo parado (zumbi NN = `PZ.ZUMBIS[NN]`);
   - objetos, veículos e modelos (malhas de `models.js`): `.mp4` girando 360° em 4 s, com a textura do jogo usada nos episódios. Cabelos aparecem num personagem girando, porque no jogo só existem tingidos e presos na cabeça;
+  - animais (`animal.*`): `.mp4` do animal parado (idle do jogo) girando 360° em 4 s, na escala do EP16; objetos de `sets.js` (balde, garrafa, coletor, banheira com água, itens no chão): `.mp4` girando 360°; árvore e arbustos de `cenarios.js`: `.mp4` parado num ladrilho de grama; `objeto.COLCHAO`: cama do jogo com o personagem deitado (lista `IDS.objeto` do `catalogo-prev.js`);
   - sons: `.mp3` feito do arquivo do jogo, sem render;
   - prints de `referencias/telas-do-jogo`: `.jpg`, sem render.
 - A prévia só é refeita sozinha quando o código do item muda. Se mudar só a página de prévia (`catalogo.js`), rode `catalogo.bat --refazer <ids>`.
@@ -52,6 +53,13 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - Resolver, reabrir e apagar (só a própria anotação aberta) ficam em cada anotação.
   - **Aprovar** a versão atual também resolve as anotações abertas.
   - J/K ou ↓/↑ passam de item.
+- Ferramentas de revisão:
+  - **Player da prévia:** velocidade de 0,25× a 2×, quadro a quadro, trecho A–B em loop, zoom até 3× no ponto do mouse e fundo escuro, claro ou xadrez. As anotações com momento aparecem marcadas na linha do tempo.
+  - **Etiqueta da anotação** (Pose/mãos, Pés/chão, Velocidade, Loop, Posição, Rotação, Escala, Roupa/cor, Atravessa, Som, Luz/câmera, Fidelidade): a nota sai como `[Velocidade] ...`, e o `.txt` ganha a seção "ONDE CORRIGIR", que diz onde mexer em cada tipo.
+  - **Filtro por episódio:** o menu mostra quantos itens de cada episódio ainda não estão aprovados.
+  - **Aprovar em lote:** marcar os itens (caixa ou X) e clicar em **Aprovar selecionados**.
+  - **Modo foco (F):** tela inteira, com a lista estreita e a prévia grande. Esc sai.
+  - **Atalhos (?):** J/K item · Espaço play · ← → quadro · [ ] velocidade · I/O/L trecho · Z zoom · B fundo · M momento · N anotar · Shift+A aprovar · X selecionar.
 - **Revisão (sessão):**
   - **Começar revisão** abre uma sessão sua (uma por membro).
   - Tudo o que você anota ou aprova a partir daí entra nela.
