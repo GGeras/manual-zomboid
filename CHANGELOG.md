@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-04 · jose (Claude) · Passagem do EP33 (`canal/passagem-ep33.md`): o que foi feito e o que falta; ajustes de volume ficam com o Claude do Bruno. Por quê: sessão encerrada pelo Jose.
 - 2026-12-04 · jose (Claude) · Padrão de volume (`canal/padrao-audio.md`, CLAUDE.md 13): vídeo inteiro em -16 LUFS (-17 a -15), pico -1,5 dBTP, trecho de 3 s até -12, voz -20 e música -33 LUFS; o `build.py` mede, nivela e avisa. EP33 aprovado (entregue não muda). Central: `s_shove`, `s_dragidle`, `z_dragidle` e `cenario.tiles` enviados para análise. Por quê: música um pouco alta no EP33.
 - 2026-12-04 · jose (Claude) · Capa v5 do EP33 ("ZUMBI MORTO / AINDA MATA": cena 3D em `capa3d.js`, grupo ATRAÇÃO) entregue na pasta do vídeo. Gerador de capas passa a rodar no Windows sem instalar nada: Inter e logos do repo, foto pelo `playwright-core` (`capas/foto.mjs`) e `EP=NN` desenha só aquele episódio. Por quê: capa do final do EP33.
 - 2026-12-04 · jose (Claude) · EP33 pronto para o final: voz do ElevenLabs (68,4 s; `audio/n33_elevenlabs.mp3` + `n33.tempos.txt`), abertura volta a ser o take padrão do canal, agora fluido (`z_walk` misturado em `z_bite`); na cena da doença o personagem termina parado (sai a queda `quedaDoente`) e as trocas de animação são misturadas; `ferramentas/final-ep33.bat`. CLAUDE.md: a abertura é sempre o mesmo take. Por quê: ajustes do Jose na prévia v3.
