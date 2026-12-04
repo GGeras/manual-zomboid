@@ -26,6 +26,10 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - cenários (lugares de `cenarios.js` com origem `(x0, z0)`): **mapa grande** `.jpg` (até 6000 px) + `.json` com a conversão pixel → ladrilho. `pipeline/mapa_catalogo.mjs` tira pedaços 1080×1920 com a câmera dos vídeos e emenda. `casaFora` e `cercado` são peças, sem mapa próprio.
 - Ainda sem prévia: clima, ações v3, efeitos e as telas feitas no código.
 
+## Correções de animação
+- Ficam em `pz.js` → `AJUSTE_CLIP` (uma linha por clipe; campos explicados lá). Valem nos episódios e na prévia.
+- A linha do clipe entra no hash do item: corrigir = versão nova, e as anotações vão para "sem render" / "para conferir".
+
 ## Central, aba Catálogo (fase 3)
 - Endereço: https://central.manualzomboid.site/catalogo (só membro logado).
 - Na aba:
@@ -63,4 +67,15 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 - No lugar: arrastar move o mapa, roda do mouse dá zoom, **clique marca o ponto** do ajuste; anotações com ponto viram pinos. Mesmo ciclo, mesma revisão e mesmo .txt do Catálogo (com o ladrilho `(i, j)` da função do lugar).
 - "Elementos do catálogo neste lugar": itens que o código do lugar chama (`lugar.usa`, busca estática em `catalogo.py`), com a etapa de cada um e link para o item no Catálogo. Sprites do jogo não entram (são arquivos originais).
 
-Próxima fase: aviso no build quando um episódio usa item não aprovado.
+## Aviso no build (fase 4)
+- `python ferramentas/validar.py` avisa quando um episódio usa item do catálogo não aprovado na versão atual. É só **AVISO**, nunca erro.
+  - Sem `--ep`: uma linha por episódio não publicado, com a contagem por etapa (anotado, sem render, para conferir, a revisar).
+  - `--ep NN`: item por item daquele episódio, com a etapa.
+  - Também roda sozinho: `python ferramentas/catalogo_aviso.py [--ep NN]`.
+- De onde vem:
+  - itens e episódios: `catalogo.json` (campo `episodios`);
+  - etapa e versão: view `catalogo` da Central. Precisa de `SUPABASE_SECRET_KEY` (ambiente ou `.env` da raiz).
+- Item com versão no repo maior que a da Central (ainda não sincronizado) conta como `a revisar`.
+- Cada leitura boa fica em `projeto/out/catalogo/status.json` (fora do git). Sem chave ou sem internet, usa esse cache e mostra a data dele. Sem cache: `status do catálogo indisponível`. O build segue.
+- No CI não há chave: aparece "indisponível" e o check continua verde.
+- Regra (`CLAUDE.md`, regra 8): antes do render final, conferir `validar.py --ep NN`. Item não aprovado só entra com o ok do Jose.

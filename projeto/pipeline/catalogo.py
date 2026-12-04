@@ -118,11 +118,17 @@ def inventario():
         add('animacao.' + c, 'Animação do jogo (animal): ' + c, 'animacao', 'assets/animais.js',
             clip_json(animais, c), usos(citado(c)), 'video')
 
-    # 100 animações do jogo (humanos/zumbis)
+    # 100 animações do jogo (humanos/zumbis); a linha do clipe em pz.js AJUSTE_CLIP entra no hash (correção = versão nova)
+    aj = bloco(pz, 'AJUSTE_CLIP') or ''
+
+    def ajuste(c):
+        m = re.search(r'^\s*%s:.*$' % re.escape(c), aj, re.M)
+        return m.group(0).strip() if m else ''
+
     for c in re.findall(r'"([sz]_[A-Za-z0-9_]+)":\{"n":', models):
         quem = 'zumbi' if c.startswith('z_') else 'sobrevivente'
         add('animacao.' + c, 'Animação do jogo (%s): %s' % (quem, c), 'animacao', 'assets/pz/models.js',
-            clip_json(models, c), usos(citado(c)), 'video', "pose(h, { clip: ['%s', quadro, loop] })" % c)
+            clip_json(models, c) + ajuste(c), usos(citado(c)), 'video', "pose(h, { clip: ['%s', quadro, loop] })" % c)
 
     # ações v3 (engine.js)
     for k, nome, p in (('swing', 'Golpe a duas mãos', 'swing: strike(lf, hit)'),
