@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-04 · jose (Claude) · `ferramentas/revisao-0412.bat`: candidatos (sprites e caixa de pesca) vão para `projeto/candidatos-0412/`, fora de `referencias/`; o passo 4 move o que já foi extraído. Por quê: o `validar` seguia barrando os nomes do jogo em `referencias/`.
 - 2026-12-04 · jose (Claude) · `ferramentas/revisao-0412.bat`: renomeia os sprites extraídos para o padrão do repo (minúsculas, hífen) antes do `validar`; `revisao-0412.bat commit` retoma só o passo 4. Por quê: 405 erros de nome no PC do Jose.
 - 2026-12-04 · jose (Claude) · `ferramentas/revisao-0412.bat`: revisão de 04/12 num .bat só (reextrai os 13 clipes, extrai sprites e caixa de pesca, gera e sobe as prévias dos 26 itens, commit e push na branch `jose/revisao-0412`). Substitui `extrair-revisao-0412.bat`. Por quê: Jose pediu tudo em 1 .bat.
 - 2026-12-04 · bruno (Claude) · Catálogo: `catalogo_aviso.py --ficha NN` e `--aprovados [cat]` (lista curta para o Claude reusar sem ler código); componentes prontos para a Central, ainda não ligados: `player-previa.tsx` (velocidade, quadro a quadro, trecho A–B, zoom, fundo, marcas das anotações) e `catalogo-tags.ts` (anotação com etiqueta + onde corrigir). Por quê: revisão mais profissional e menos token no roteiro/vídeo, sem mexer nos arquivos do Jose.
