@@ -11,7 +11,15 @@
   [
    "JL_MalePlayer_Coughing_02",
    {
-    "f": 3,
+    "f": 2,
+    "dt": 0.3
+   },
+   -14
+  ],
+  [
+   "JL_MalePlayer_Coughing_02",
+   {
+    "f": 5,
     "dt": 0.5
    },
    -14
@@ -19,7 +27,7 @@
   [
    "shoveling",
    {
-    "f": 6,
+    "f": 8,
     "dt": 0.3
    },
    -14
@@ -27,16 +35,32 @@
   [
    "player_use_lighter_01",
    {
-    "f": 7,
-    "dt": 0.5
+    "c": 9,
+    "k": 0.36
    },
    -12
   ],
   [
    "PZ_Fire",
    {
-    "f": 7,
-    "dt": 1.0
+    "c": 9,
+    "k": 0.47
+   },
+   -16
+  ],
+  [
+   "player_use_lighter_01",
+   {
+    "c": 10,
+    "k": 0.78
+   },
+   -12
+  ],
+  [
+   "PZ_Fire",
+   {
+    "c": 10,
+    "k": 0.86
    },
    -16
   ]
@@ -66,15 +90,15 @@
    "tipo": "seq",
    "itens": [
     [
-     "QUANTIDADE",
-     "amarelo"
-    ],
-    [
-     "DECOMPOSIÇÃO",
+     "+5 CORPOS",
      "amarelo"
     ],
     [
      "TEMPO",
+     "amarelo"
+    ],
+    [
+     "DOENÇA",
      "vermelho"
     ]
    ]
@@ -83,13 +107,14 @@
  "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
  "post": {
   "titulo": "Cadáveres no Project Zomboid B42: doença, mau cheiro e como limpar",
-  "gancho": "Os zumbis que você mata continuam te matando. Corpo apodrecendo deixa doente.",
+  "gancho": "Os zumbis que você mata continuam te matando. O cheiro adoece e pode levar à morte.",
   "pontos": [
-   "Doença = quantidade + decomposição + tempo perto",
+   "Perto de corpos: mal-estar, náusea, doença e febre",
+   "Na febre a vida cai: dá pra morrer",
+   "Começa com mais de 5 cadáveres por perto",
    "Moscas são o sinal",
-   "Mau Cheiro impede dormir",
-   "Cova da pá cabe 5 corpos",
-   "Queimar: gasolina e fogo, longe da casa"
+   "Enterre (5 por cova), queime ou use fogueira",
+   "A fogueira deixa uma marca preta no chão"
   ],
   "pergunta": "Você enterra ou queima?",
   "tags": [
@@ -99,8 +124,9 @@
    "survivalgame"
   ]
  },
- "roteiro": "[sério] Os zumbis que você mata continuam te matando. [calmo] A doença vem de três coisas juntas: quantos corpos, o quanto já apodreceram, e quanto tempo você fica perto. Não tem número mágico. [sério] O sinal de perigo são as moscas zumbindo. [tenso] Aparece o moodle Mau Cheiro. Ele vai até Vapores Mortais: você não consegue respirar, saia daí. [calmo] E com Mau Cheiro você nem consegue dormir. [confiante] Arrasta o corpo para longe. Dá até pra jogar por cima da cerca ou pela janela. [confiante] Com a pá, cava uma cova: cabem cinco corpos em cada uma. [confiante] Ou queima: gasolina e uma fonte de fogo, longe da casa e com saco de areia por perto. O jogo diz que é melhor pras suas costas. [calmo] E máscara protege: de gás, respirador, cirúrgica ou de pó. A de gás precisa de filtro. [confiante] Matou, limpou.",
+ "roteiro": "[sério] Os zumbis que você mata continuam te matando. [calmo] É o cheiro: ficar muito tempo perto de cadáveres deixa o seu personagem doente. [tenso] Começa com um mal-estar, vira náusea, depois doença e febre. Na febre a vida cai, e você pode morrer. [calmo] Ela só começa com mais de cinco cadáveres por perto. Daí, quanto mais corpos e mais tempo ali, pior. [sério] O sinal de perigo são as moscas zumbindo. [tenso] Aparece o moodle Mau Cheiro. Ele vai até Vapores Mortais: você não consegue respirar, saia daí. [calmo] E com Mau Cheiro você nem consegue dormir. [confiante] Arrasta o corpo para longe. Dá até pra jogar por cima da cerca ou pela janela. [confiante] Com a pá, cava uma cova: cabem cinco corpos em cada uma. [confiante] Ou queima: gasolina e uma fonte de fogo, longe da casa e com saco de areia por perto. O jogo diz que é melhor pras suas costas. [calmo] Também dá com fogueira de três pedras: com ela apagada, coloque os mortos no mesmo quadrado e acenda. [sério] No chão sobra uma marca preta, que fica ali mesmo sem a fogueira. Pra tirar, é limpar as cinzas com vassoura ou pá. [calmo] E máscara protege: de gás, respirador, cirúrgica ou de pó. A de gás precisa de filtro. [confiante] Matou, limpou.",
  "fatos": [
+  "cad-evolucao",
   "cad-doenca",
   "cad-combinacao",
   "cad-moscas",
@@ -110,6 +136,9 @@
   "cad-cova",
   "cad-queimar",
   "fogo-apagar",
+  "fogo-fogueira",
+  "cad-fogueira",
+  "cad-marca",
   "cad-mascara"
  ],
  "itens": [
@@ -119,6 +148,7 @@
   "Item_Sandbag",
   "Item_GasMask",
   "Item_SurgicalMaskBlue",
-  "Item_DustMask"
+  "Item_DustMask",
+  "Item_Respirator"
  ]
 }

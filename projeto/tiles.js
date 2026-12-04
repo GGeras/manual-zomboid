@@ -70,7 +70,8 @@ export function cena(x0, z0) {
     // piso: retângulo de ladrilhos (i0..i1, j0..j1); nomes = um sprite ou lista sorteada por ladrilho
     chao(names, i0, j0, i1, j1, o = {}) { names = [].concat(names); const by = {};
       for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const n = names[Math.abs((i * 7349 + j * 1931 + (o.seed || 0) * 17) % names.length)]; (by[n] = by[n] || []).push([i, j]); }
-      for (const n in by) { const g = new THREE.PlaneGeometry(1.01, 1.01).rotateX(-Math.PI / 2); g.setAttribute('uv', project(new THREE.PlaneGeometry(.955, .955).rotateX(-Math.PI / 2), n).attributes.uv);
+      // o.decalque: marca no chão cujo desenho passa do ladrilho (cinzas): plano maior com o sprite no tamanho real, sem cortar as bordas
+      for (const n in by) { const g = new THREE.PlaneGeometry(o.decalque || 1.01, o.decalque || 1.01).rotateX(-Math.PI / 2); g.setAttribute('uv', project(new THREE.PlaneGeometry(o.decalque || .955, o.decalque || .955).rotateX(-Math.PI / 2), n).attributes.uv);
         const m = new THREE.InstancedMesh(g, mat(n, o), by[n].length);   // UV um pouco para dentro: sem fresta entre ladrilhos
         const M = new THREE.Matrix4(); by[n].forEach(([i, j], k) => m.setMatrixAt(k, M.makeTranslation(i, o.y ?? .012, j))); m.renderOrder = -1; G.add(m); }
       return C; },

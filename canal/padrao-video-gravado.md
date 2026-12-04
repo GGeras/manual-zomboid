@@ -15,7 +15,7 @@ Vale para todo vídeo feito com GRAVAÇÃO DE TELA do jogo (não para os vídeos
 5. Ajustes finos → entrega em Final\<Série NN - Nome>\ (video.mp4, legendas.srt, instrucoes.txt). Versão anterior vai para versoes\.
 
 === FORMATO E RECORTE ===
-- 1080x1920 (9:16), 30 fps, H.264, áudio -14 LUFS. Duração livre (a referência tem 1:40).
+- 1080x1920 (9:16), 30 fps, H.264, áudio -16 LUFS (`padrao-audio.md`). Duração livre (a referência tem 1:40).
 - Recorte central 562x1000 do 1920x1080, com x=679 (a câmera do jogo segue o personagem; o recorte tira a hotbar).
 - Janela de loot aberta: deslocar o recorte para a esquerda (x=630) para a janela aparecer INTEIRA, sempre em 1x.
 - Close de algo pequeno (ex.: o peixe): recorte apertado 340x604 no personagem + zoom lento.

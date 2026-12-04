@@ -24,7 +24,7 @@ Os fatos (`pipeline/fatos.json`) são GERADOS a partir de `info-validada/` — n
 
 ## O que o build padroniza
 - Abertura: susto do jogo (0 s) + emblema (0,78 s); narração em 1,3 s; ícone no canto; cartão final de 2,2 s.
-- Áudio: voz acima de tudo; música ambiente do jogo a −30 LUFS com queda sob a voz; sons do jogo com queda sob a voz; **som nunca atravessa a troca de cena** (corta com fade; `"livre": true` libera); volume final −14 LUFS.
+- Áudio: voz acima de tudo; música ambiente do jogo a −33 LUFS (final −16 LUFS, `canal/padrao-audio.md`) com queda sob a voz; sons do jogo com queda sob a voz; **som nunca atravessa a troca de cena** (corta com fade; `"livre": true` libera); volume final −14 LUFS.
 - Música: `assets/music/aprovadas.json` — o build avisa se a faixa ainda não foi ouvida/aprovada pelo Jose.
 - Capa: quadro limpo da cena + EP + título de 3 linhas + gancho + logo, em 3 opções de quadro.
 - Publicação: YouTube Shorts, Reels, TikTok + roteiro + legendas `.srt` (subir na plataforma; não queimar no vídeo, os títulos já fazem esse papel).

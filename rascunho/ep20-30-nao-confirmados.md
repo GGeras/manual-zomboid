@@ -24,4 +24,4 @@ Revisão de 23/11/2026: arquivos do jogo (B42.22) primeiro, depois web 42.20+. O
 ## Resolvidos em 23/11/2026
 - `fad-perna`, `resf-espirro`, `heli-segue`: confirmados pelo Jose no jogo (B42.22) → `info-validada/`.
 - `fogo-apagar` (areia/cascalho/terra/água): projectzomboid.wiki 42.20.4 → `info-validada/fogo.md`.
-- `cad-combinacao`: doença = quantidade + decomposição + tempo (Jose + wiki 42.20.4). Número fixo de corpos → `_nao-usar.md`.
+- `cad-combinacao`: corrigido em 04/12 pelo código do jogo (limiar de mais de 5 corpos; decomposição não entra).

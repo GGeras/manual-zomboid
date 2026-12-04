@@ -52,7 +52,7 @@ Ligar no cfg do episódio: `window.EP = { pz: true, itens: ['Item_Hammer', ...],
 4. **Som**
    - `sons.txt` conferido: som na cena e na frase certas.
    - Nenhum som atravessa a troca de cena sem `livre`. Explosão e trovão pedem `livre`.
-   - Volume final −14 LUFS.
+   - Volume final −16 LUFS (`../padrao-audio.md`).
    - `check_vo` sem avisos.
 5. **Entrega**
    - Prévia aprovada.

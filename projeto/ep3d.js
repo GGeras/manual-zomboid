@@ -13,6 +13,7 @@ export function run(shots) {
     let k = 0; CUTS.forEach((c, i) => { if (f >= c) k = i; });
     st.s0 = CUTS[k]; const len = (k + 1 < CUTS.length ? CUTS[k + 1] : END) - CUTS[k];
     const INTRO = window.__INTRO || 0;
+    if (f < INTRO && window.EP.abertura) { cv.style.visibility = 'visible'; window.EP.abertura(f, INTRO, ctx); draw(); return; }   // 04/12: abertura do episódio (animacoes.js)
     if (f < INTRO) { // susto de abertura: zumbi avança na câmera
       cv.style.visibility = 'visible'; light('red'); const z = Z[15], p = U.clamp((f - 4) / 8), zx = 24 + p * 1.2;
       ctx.shake(f - 9, .12); cam0(24.6, -1.4, U.lerp(3.6, 2.6, U.easeOut(f / INTRO)), 1.4, { f, shake: st.shake });

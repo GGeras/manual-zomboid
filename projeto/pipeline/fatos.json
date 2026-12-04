@@ -334,9 +334,9 @@
    ]
   },
   "cad-combinacao": {
-   "texto": "A doença dos cadáveres é uma combinação: quantidade de corpos, estado de decomposição de cada um e tempo que você fica perto. Não existe um número fixo de corpos",
+   "texto": "A doença dos cadáveres só começa com mais de 5 cadáveres por perto (mesmo andar; dentro de construção contam os dela). Acima disso cresce com a quantidade (teto de 25) e com o tempo ali. A conta do jogo é só o número de corpos: a decomposição de cada um não entra. Vale com o impacto ligado (\"Nenhum\" no sandbox desliga)",
    "build": "B42.22",
-   "fonte": "confirmado no jogo pelo Jose (B42.22, 23/11/2026) + projectzomboid.wiki/guides/corpse-disposal (42.20.4: a doença escala com o tempo perto de corpos em decomposição)",
+   "fonte": "arquivos do jogo B42.22: projectzomboid.jar BodyDamage.getSicknessFromCorpsesRate (0 até 5) + CorpseCount.getCorpseCount + FliesSound.maxCorpseCount = 25 + BodyDamage.UpdateIllness",
    "eps": [
     "33"
    ]
@@ -361,6 +361,30 @@
    "texto": "\"Cadáveres demais em uma área causam Doença.\" Não fique muito tempo perto: afaste-se, enterre, queime ou use máscara",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: SurvivalGuide_burn_corpse_description + SurvivalGuide_bad_smells_description",
+   "eps": [
+    "33"
+   ]
+  },
+  "cad-evolucao": {
+   "texto": "Ficar perto de muitos cadáveres faz a doença subir enquanto você está ali: Mal-estar, Náusea, Doença e Febre. No último nível a vida cai e o personagem pode morrer; longe dos corpos ela baixa aos poucos (se não houver veneno). Resiliente adoece menos, Baixa Imunidade mais",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: projectzomboid.jar BodyDamage.UpdateIllness (cadáveres somam na doença; defesa da máscara; traços) e BodyDamage.Update (Sick nível 4 reduz a vida) + Moodles.json Moodles_Sick_*",
+   "eps": [
+    "33"
+   ]
+  },
+  "cad-fogueira": {
+   "texto": "Fogueira de 3 Pedras: arrastando o cadáver, com a fogueira apagada, \"Colocar cadáver na fogueira\" (acesa não deixa). Junte os corpos no mesmo quadrado e acenda",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: ISCampingMenu.lua (opção bloqueada com fogueira acesa) + Tooltip_campfire_addcorpse + ContextMenu_CampfireKit_tooltip + Tooltip_craft_campfireDesc",
+   "eps": [
+    "33"
+   ]
+  },
+  "cad-marca": {
+   "texto": "Corpo queimado vira uma marca preta de cinzas no chão (uma por quadrado), que continua ali mesmo sem a fogueira; sai com \"Limpar Cinzas\" (vassoura ou pá)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: projectzomboid.jar IsoDeadBody.Burn (sprite floors_burnt_01_1/2 \"burnedCorpse\") + ISClearAshes.lua + itens com tag ClearAshes",
    "eps": [
     "33"
    ]
@@ -1452,6 +1476,6 @@
   "tracos-b42": "Traços e profissões mudaram na B42 e a wiki ainda mostra valores da B41: conferir antes",
   "ridiculamente-cansado": "\"Ridiculamente Cansado\" (o nome no jogo é Cansaço Absurdo)",
   "forrageamento": "\"Forrageamento\" (o nome no jogo é Coleta)",
-  "corpos-numero-fixo": "Número fixo de corpos que dá doença (ex.: \"20 corpos\"): é combinação de quantidade, decomposição e tempo perto"
+  "corpos-numero-fixo": "Outro limiar de corpos para a doença (ex.: \"20 corpos\") ou \"não existe número\": o código do jogo manda (cad-combinacao: mais de 5)"
  }
 }

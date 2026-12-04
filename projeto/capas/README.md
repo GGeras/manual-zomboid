@@ -11,3 +11,8 @@ Doc completo: projeto claude.ai, `claude/12-capas-v4-blocos-de-3.md`.
 - **EP22 (machado)**: a cena é aproximada — o machado erguido com as duas mãos foi ajustado à mão numa sessão que se perdeu; revisar a pose no PC.
 - Os ícones novos (`Mood_Pained`, `Item_Axe`… ver `els` dos grupos) saem de `python3 capas/prep_icones.py Item_X Mood_Y` (precisa do zip v4 dos modelos/ícones). Binários (`capas/ic/*.png`, `capas/assets/*.png`) entram pelo PC (LFS).
 - Uso: `bash capas/r3d.sh NN` e `ONLY=<GRUPO> python3 capas/gerar_capas.py`.
+
+## Windows (04/12)
+- Dentro de `projeto/`, com `PZ_CHROME` apontando para o Chrome e `PYTHONUTF8=1`: `python capas/r3d.py NN` e depois `EP=NN python capas/gerar_capas.py` (só aquele episódio, sem as folhas gerais).
+- Sem o playwright do Python, a foto sai por `capas/foto.mjs`; sem os arquivos do Linux e `capas/assets/`, usa a Inter de `runtime/fonts/`, Consolas e os logos de `assets/logo/`.
+- Pasta nova: criar `capas/ic/` antes do `prep_icones.py`.

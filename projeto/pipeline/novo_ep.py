@@ -7,7 +7,7 @@ man = {
  "_ajuda": "Preencha e rode: python3 pipeline/build.py %s   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i" % ep,
  "num": ep, "nome": nome,
  "vo": f"audio/n{int(ep)}.mp3", "vo_db": 1.5,
- "musica": "where_is_everyone", "musica_lufs": -30,
+ "musica": "where_is_everyone", "musica_lufs": -33,
  "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
  "sfx": [["zombierand1", {"c": 0, "dt": 1.0}, -21], ["zombiebite", {"c": 5, "dt": 0.4}, -10]],
  "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",

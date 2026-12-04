@@ -122,7 +122,7 @@ def main():
         msg = (f"✅ **Final EP{nn} — {tema}** · v{v} · por {quem}\n"
                f"▶️ [Vídeo final]({{LINK_VIDEO}}) · {dur} · 🖼️ [Capa]({{LINK_CAPA}})\n"
                + (f"• Título: {titulo}\n" if titulo else '') +
-               "• Checagens: inspeção 0 avisos · −14 LUFS · critérios de aceite ok\n• Próximo passo: {PROXIMO_PASSO}")
+               "• Checagens: inspeção 0 avisos · volume no padrão · critérios de aceite ok\n• Próximo passo: {PROXIMO_PASSO}")
     for r in out:
         if r['link']: msg = msg.replace('{LINK_VIDEO}' if r['tipo'] == 'video' else '{LINK_CAPA}', r['link'])
     res = {'ep': nn, 'tipo': tipo, 'versao': v, 'modo': L['modo'], 'pessoa': L['pessoa'], 'arquivos': out,

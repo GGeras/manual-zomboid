@@ -22,7 +22,7 @@ PADRÃO MANUAL ZOMBOID — VÍDEOS CURTOS (Shorts / Reels / TikTok)   v2 — val
 
 4. SOM
   Narração acima de tudo. Música ambiente do próprio jogo no fundo, bem baixa. Sons reais do jogo nos eventos.
-  Nunca som imitado. Volume final padronizado (-14 LUFS).
+  Nunca som imitado. Volume final padronizado (`padrao-audio.md`: -16 LUFS).
 
 5. PUBLICAÇÃO
   Cada vídeo sai com video.mp4, capa.jpg e instrucoes.txt (YouTube, Reels e TikTok). Link do jogo na descrição do YouTube.
