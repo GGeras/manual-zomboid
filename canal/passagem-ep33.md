@@ -25,14 +25,14 @@ Pedido do Jose: o volume do vídeo tem que baixar e estabilizar como um todo; a 
 - `padrao-video-gravado.md` só teve o número atualizado; não conferi se o vídeo gravado passa por algum nivelamento.
 
 ## A fazer: outros
-- **Hash do catálogo:** em `projeto/pipeline/catalogo.py`, o hash dos sons usa o tamanho do arquivo e o das telas o conteúdo do PNG; muda se o LFS está baixado ou não. Regerar num PC com LFS muda os 212 sons sem terem mudado (restaurados à mão em 04/12).
-- **`central-sync`:** a cada push na `main` apaga da Central os itens que não estão nela; os enviados antes do merge voltam sem prévia (19 repostas à mão em 04/12).
-- **Central:** Jose revisar os itens do EP33. `cenario.casaFora` e `cenario.tiles` não têm prévia.
+- ~~**Hash do catálogo**~~ feito (04/12): sons e prints pelo oid/tamanho do LFS, igual com ou sem `git lfs pull`.
+- ~~**`central-sync`**~~ feito (04/12): item fora da `main` só sai da Central após 7 dias.
+- **Central:** Jose revisar os itens do EP33. Prévias de `cenario.casaFora`, `tiles`, `cercado`, `raio`, `house`, `stream`, `river` feitas em `catalogo-prev.js` (04/12): falta rodar `ferramentas\catalogo.bat` no PC do Jose. O #125 foi revertido (#128): 169 itens voltam sem prévia até esse render.
 - **Avisos do EP33:** aos 36,3 s o corpo arremessado encobre parte do personagem; tela final parada 1,83 s (limite da checagem: 1,40 s).
 - **Música** `they_were_once_here` segue sem aprovação em `assets/music/aprovadas.json`.
 - **Capa** não é gerada sozinha pelo `.bat` do final.
 - **Do PR #123:** sprites ainda não extraídos (descrição do PR). `s_pills` **já reextraído**: o clipe da `main` é idêntico ao reextraído no PC do Jose (conferido 04/12) e a Central tem a prévia dessa versão.
-- Branch `claude/ep33-ajustes` pode ser apagada.
+- Branch `claude/ep33-ajustes` pode ser apagada (já toda na `main`; daqui não tenho permissão).
 
 ## No PC do Jose
 Vídeo e capa do EP33: `ep33-trabalho\projeto\out\Video 33 - Cadáveres e Mau Cheiro\` (fora do git). Há um stash "local-antes-revisao-0412b" guardado.

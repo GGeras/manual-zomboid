@@ -2,11 +2,12 @@
 //   clima.*  -> 4 s do efeito num lugar fixo de cenarios.js (rua(500, 500); luzInterior num quarto), câmera dos vídeos (camOn)
 //   acao.*   -> loop no SOBREVIVENTE ou no zumbi 0, mesma câmera das animações s_/z_ (as ações do engine.js como nos episódios)
 //   efeito.* -> vídeo curto do efeito no SOBREVIVENTE ou no zumbi 0
+//   cenario.* (peças, não lugares) -> casaFora/cercado/tiles num ladrilho de grama; raio na chuva; house/stream/river com a câmera dos episódios (EP09)
 //   objeto.* -> itens de sets.js girando 360° (como as malhas); árvore/arbustos num ladrilho do jogo; COLCHAO = cama do jogo com o personagem deitado
 // montar(cat, nome) devolve { FR, render(f) } ou null (sem prévia). render(f) é chamado depois de frame(f) e antes do draw().
 import { setCam, pose, light, S, Z, PZ, THREE, scene, strike, shoveAt, stompAt, zWalk, burst, puff, flashAt, swoosh, hitFx } from './engine.js';
 import * as CEN from './cenarios.js';
-import { fire, rain, inHand, inHandL, bottle, itGas, collector, COL, pot, potAt, tub, itPlanks, itNails, itBags, itMag, itScrap } from './sets.js';
+import { fire, rain, inHand, inHandL, bottle, itGas, collector, COL, pot, potAt, tub, itPlanks, itNails, itBags, itMag, itScrap, house, HX, HZ, river, RVX, RVZ } from './sets.js';
 import { cena } from './tiles.js';
 import { empunhadura, machadoNaMao } from './empunhar.js';
 import { tomarRemedio, quadroPills, DUR as DUR_PILLS } from './tomar.js';
@@ -144,7 +145,32 @@ function objeto(nome) {
   return null;
 }
 
+// ---------- cenário: peças usadas para montar os lugares (os lugares têm mapa: pipeline/mapa_catalogo.mjs) ----------
+function cenario(nome) {
+  if (nome === 'raio') { const R = lugar('chuva');   // dois raios no loop de 4 s, como o clarao
+    return { FR: 120, render: f => { light('day'); CEN.clima('chuva', .5); R.show(f); rain(R.p.x, R.p.z, f, 1); CEN.clarao(Math.max(CEN.raio(f, 18), CEN.raio(f, 78))); } };
+  }
+  if (nome === 'house' || nome === 'stream') {   // casa do EP09 (sets.js): stream = fio da torneira abrindo e fechando
+    return { FR: 120, render: f => { soZ(); light('day'); house({ flow: nome === 'stream' ? (f % 120 < 80 ? 1 : 0) : 1 });
+      if (nome === 'house') setCam(HX - 1.0, HZ - 1.6, 8, 1.0, { still: true }); else setCam(HX - 1.6, HZ - 2.62, 2.6, 1.0, { still: true }); } };
+  }
+  if (nome === 'river') return { FR: 120, render: f => { soZ(); light('day'); river(f, {}); setCam(RVX - .3, RVZ - .9, 6.6, .6, { still: true }); } };
+  const C = cena(LX, LZ), p = C.at(0, 0); C.chao(CEN.PISO.grama, -4, -4, 4, 4, { seed: 7 });
+  const parado = (h, sy, dx = 0, dz = 0) => ({ FR: 60, render: () => { soZ(); light('day'); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x + dx, p.z + dz, h, sy); } });
+  if (nome === 'casaFora') { CEN.casaFora(C, -2, 1, -3, -1, { janelas: [0], porta: -1 }); return parado(10, .5, -.5, -1.5); }
+  if (nome === 'cercado') { CEN.cercado(C, -2, 1, -2, 1, { portao: ['s0'] }); return parado(9, .3); }
+  if (nome === 'tiles') {   // cena(): piso, paredes N/W com o canto do jogo e um móvel — sprites originais
+    C.chao(CEN.PISO.madeira, -2, -2, 1, 1);
+    for (let i = -1; i <= 1; i++) C.parede('N', 'walls_interior_house_01_37', i, -2);
+    for (let j = -1; j <= 1; j++) C.parede('W', 'walls_interior_house_01_36', -2, j);
+    C.parede('N', 'walls_interior_house_01_38', -2, -2); C.obj('furniture_seating_indoor_01_57', 0, 0);
+    return parado(9, .5, -.5, -.5);
+  }
+  return null;
+}
+
 export function montar(cat, nome) {
+  if (cat === 'cenario') return cenario(nome);
   if (cat === 'objeto') return objeto(nome);
   if (cat === 'clima') return clima(nome);
   if (cat === 'acao') return acao(nome);
@@ -157,5 +183,6 @@ export const IDS = {
   acao: ['swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold', 'flinch', 'jolt', 'attack', 'bite', 'zdead1', 'zdead2',
     'machadoNaMao', 'inHand', 'inHandL'],
   efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire'],
+  cenario: ['casaFora', 'cercado', 'raio', 'house', 'stream', 'river', 'tiles'],
   objeto: ['collector', 'pot', 'bottle', 'tubWater', 'itPlanks', 'itNails', 'itBags', 'itGas', 'itMag', 'itScrap', 'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'],
 };
