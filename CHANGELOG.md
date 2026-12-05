@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-05 · jose (Claude) · Revisão do catálogo do Jose (05/12): `casaDentro` (tapetes centrados, mesa de centro maior, cadeiras viradas para a mesa, sem poste/piso de pedra, quarto maior, TV, poltrona, abajur), `fazenda` (portinholas, sem elemento sobrando, porta do celeiro) e `inHandL` (galão para fora da perna). Por quê: anotações da revisão 05/12 10:12 (3 itens; `acao.flinch`, `acao.guard`, `acao.inHand` aprovados, intocados).
 - 2026-12-05 · jose (Claude) · EP36 Armadilhas e EP37 Costura: fatos validados no código do jogo (`info-validada/armadilhas.md`, `costura.md`, nomes PT-BR). Por quê: análise de dados dos próximos roteiros.
 - 2026-12-04 · jose (Claude) · EP35 Conservas: fatos validados no jogo 42.22.2 (`info-validada/conservas.md`), habilidades Armadilhas e Costura, nomes PT-BR, roteiro proposto (`roteiros/ep35-conservas.md`, responsável Bruno) e passagem (`canal/passagem-ep35.md`). Por quê: o Bruno dá sequência no EP35 a partir do primeiro rascunho.
 - 2026-12-04 · jose (Claude) · Prévias das peças de cenário no catálogo (`catalogo-prev.js`): `casaFora`, `cercado` e `tiles` num ladrilho de grama, `raio` na chuva com o clarão, `house`/`stream`/`river` com a câmera do EP09; `catalogo.js` manda as peças para o vídeo em vez do mapa. Passagem do EP33 atualizada. Por quê: passagem do EP33 (itens sem prévia na Central).

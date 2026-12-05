@@ -13,7 +13,7 @@ export default {
   fixtures_counters_01_43: { frente: 'E', encosta: 1 }, fixtures_counters_01_45: { frente: 'S', encosta: 1 }, fixtures_counters_01_26: { frente: 'S', encosta: 1 },
   fixtures_sinks_01_0: { frente: 'E' }, fixtures_sinks_01_1: { frente: 'S' }, fixtures_sinks_01_2: { frente: 'W' }, fixtures_sinks_01_3: { frente: 'N' },
   furniture_seating_indoor_01_8: { frente: 'E' }, furniture_seating_indoor_01_9: { frente: 'S' }, furniture_seating_indoor_01_10: { frente: 'W' }, furniture_seating_indoor_01_11: { frente: 'N' },
-  furniture_seating_indoor_01_56: { frente: 'E' }, furniture_seating_indoor_01_57: { frente: 'S' }, furniture_seating_indoor_01_58: { frente: 'N' }, furniture_seating_indoor_01_59: { frente: 'W' },
+  furniture_seating_indoor_01_56: { frente: 'E' }, furniture_seating_indoor_01_57: { frente: 'S' }, furniture_seating_indoor_01_58: { frente: 'W' }, furniture_seating_indoor_01_59: { frente: 'N' },   // 05/12: _58 e _59 estavam trocados (conferido no desenho; ordem E, S, O, N como a _8.._11)
   // cortinas: azul fechada 24–27, azul aberta 28–31, branca fechada 8–11, branca aberta 12–15 (W, E, N, S)
   fixtures_windows_curtains_01_24: { borda: 'W' }, fixtures_windows_curtains_01_25: { borda: 'E' }, fixtures_windows_curtains_01_26: { borda: 'N' }, fixtures_windows_curtains_01_27: { borda: 'S' },
   fixtures_windows_curtains_01_28: { borda: 'W' }, fixtures_windows_curtains_01_29: { borda: 'E' }, fixtures_windows_curtains_01_30: { borda: 'N' }, fixtures_windows_curtains_01_31: { borda: 'S' },

@@ -150,10 +150,13 @@ export function item(o, x, y, z, ry = 0, s = 1) { o.visible = true; o.position.s
 // Revisão 04/12 (2ª, "não fidedigno / segurando errado"): item do jogo (PZ.itemModel) fica preso no osso da ARMA, como o jogo faz com o que
 // está na mão (Bip01_Prop1 = mão direita, Bip01_Prop2 = esquerda): a malha na origem do osso, na orientação do jogo — alça/gargalo na palma.
 // rx inclina em volta da mão (derramar / levar à boca). Outros objetos seguem pendurados na mão.
-const _mao = new THREE.Vector3(), _off = new THREE.Vector3(), _M = new THREE.Matrix4(), _I = new THREE.Matrix4(), _qx = new THREE.Quaternion(), _ex = new THREE.Vector3();
+const _FL = new THREE.Matrix4().makeRotationY(Math.PI), _off2 = new THREE.Matrix4(), _mao = new THREE.Vector3(), _off = new THREE.Vector3(), _M = new THREE.Matrix4(), _I = new THREE.Matrix4(), _qx = new THREE.Quaternion(), _ex = new THREE.Vector3();
 function naMao(h, o, lado, s, rx) { o.visible = true; h.g.updateMatrixWorld(true);
   if (h.pz && h.clip && o.userData.item) { PZ.sync(h); const b = h.pz.bones[lado === 'R' ? 'Bip01_Prop1' : 'Bip01_Prop2'], k = o.children[0], r = k.children[0];
     k.updateMatrix(); r.updateMatrix(); _I.multiplyMatrices(k.matrix, r.matrix).invert(); _M.multiplyMatrices(b.matrixWorld, _I);
+    // Revisão 05/12 (Jose, inHandL: "posicionamento errado na mão"): o osso Prop2 (esquerda) é o espelho do Prop1; o galão pendurava para DENTRO,
+    // atravessando a perna. Gira 180° em volta da vertical na mão (alça na palma): o corpo do item pende para FORA do corpo, como na direita.
+    if (lado === 'L') { _mao.setFromMatrixPosition(b.matrixWorld); _I.makeTranslation(_mao.x, _mao.y, _mao.z).multiply(_FL).multiply(_off2.makeTranslation(-_mao.x, -_mao.y, -_mao.z)); _M.premultiply(_I); }
     if (o.parent) _M.premultiply(_I.copy(o.parent.matrixWorld).invert());
     _M.decompose(o.position, o.quaternion, o.scale); o.scale.multiplyScalar(s);
     if (rx) { _mao.setFromMatrixPosition(b.matrixWorld); _ex.set(1, 0, 0).applyQuaternion(h.g.quaternion); _qx.setFromAxisAngle(_ex, rx);
