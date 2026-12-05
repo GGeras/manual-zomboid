@@ -5,7 +5,7 @@ responsavel: jose
 status: rascunho
 build: B42.22
 fatos: [arm-longe, arm-isca-certa, arm-isca-fresca, arm-horario, arm-lugar, arm-nivel, arm-recolocar, arm-barulho, arm-aprender]
-video: rascunho v1 do roteiro (05/12); sem cenas, sem voz, sem prévia, sem capa
+video: rascunho v2 (05/12): cenas na floresta() com armadilhas do jogo, voz provisória, inspeção 0 avisos; sem voz real nem capa
 ---
 
 # EP 36 — Armadilhas · ROTEIRO v1 (rascunho, 05/12/2026)
