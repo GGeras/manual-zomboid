@@ -1,4 +1,4 @@
-// EP 36 — Armadilhas (B42.22) — RASCUNHO v2 (05/12): floresta com armadilhas do jogo, voz provisória; T/END são do Piper e o previa.bat reaplica os tempos.
+// EP 36 — Armadilhas (B42.22) — FINAL (05/12): floresta com armadilhas do jogo; T/END medidos na voz real (audio/n36.tempos.txt).
 // Fatos: info-validada/armadilhas.md. Número só os da tabela. W(i, 'trecho') = quadro em que a voz chega ao trecho.
 const LAB = 'PROJECT ZOMBOID · <b>ARMADILHAS</b>';
 const TXT = [
@@ -17,7 +17,7 @@ window.EP = {
   itens: ["Item_Carrots", "Item_Peanut", "Item_Bird", "Item_Cheese", "Item_Cabbage", "Item_CabbageRotten", "Item_Rabbit", "Item_Squirrel", "Item_Mouse", "Item_Mousetrap"],
   OFF: 1.3,
   luz: { padrao: 'exterior-dia', 3: 'exterior-noite', 7: 'exterior-noite' },
-  T: [0.0, 5.29, 14.51, 20.58, 26.74, 32.98, 40.21, 44.49, 48.4], END: 51.05,
+  T: [0.0, 3.43, 9.34, 14.31, 18.83, 22.94, 28.45, 31.25, 34.24], END: 38.4,
   scenes: [{ at: 0 }, { at: 1, lab: LAB }, { at: 2, lab: LAB }, { at: 3, lab: LAB }, { at: 4, lab: LAB }, { at: 5, lab: LAB }, { at: 6, lab: LAB }, { at: 7, lab: LAB }, { at: 8 }],
   titles: [
     { i: 0, a: "Armadilha:", b: "só longe", aSize: 110, size: 120 },
@@ -44,7 +44,7 @@ window.EP = {
     item(2, 'Item_Cabbage', 'REPOLHO: 2 DIAS', W(2, 'repolho'), W(2, 'a cenoura'));
     item(2, 'Item_Carrots', 'CENOURA: 6 DIAS', W(2, 'a cenoura'), null);
     seq(2, [["ISCA SÓ FRESCA", Y, W(2, 'fresca'), null]], 1420, 40);
-    seq(3, [["COELHO · ESQUILO · GUAXINIM: 19H–5H", Y, W(3, 'só caem'), W(3, 'às cinco')], ["DE DIA ELES NÃO CAEM", RD, W(3, 'às cinco'), null]], 1420, 36);
+    seq(3, [["COELHO · ESQUILO · GUAXINIM: 19H–5H", Y, W(3, 'só caem'), W(3, 'às cinco')], ["DE DIA ELES NÃO CAEM", RD, W(3, 'às cinco'), null]], 1420, 33);
     seq(4, [["MATA RENDE MAIS", G, W(4, 'na mata'), W(4, 'do que')], ["CIDADE RENDE MENOS", RD, W(4, 'do que'), null]], 1420, 40);
     seq(5, [["SUBIU DE NÍVEL: RECOLOQUE", Y, W(5, 'Recolha'), W(5, 'vale')], ["VALE O NÍVEL DE QUANDO COLOCOU", G, W(5, 'vale'), null]], 1420, 36);
     seq(6, [["CAPTUROU: ISCA CONSUMIDA", RD, W(6, 'A isca'), W(6, 'Coloque')], ["COLOQUE OUTRA", G, W(6, 'Coloque'), null]], 1420, 40);

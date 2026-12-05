@@ -63,8 +63,22 @@ const LUAR = (() => { const cv = document.createElement('canvas'); cv.width = cv
   r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   const m = prop(new THREE.Mesh(new THREE.PlaneGeometry(7.5, 7.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), color: '#8fa8ff', transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false })));
   const p = A(0, 0); m.position.set(p.x, .05, p.z); m.renderOrder = 1; return m; })();
-const base = (f, noite = false) => { light(noite ? 'dark' : 'day'); tileLuz(noite ? new THREE.Color(.76, .85, 1.21) : new THREE.Color(1.31, 1.31, 1.24));
-  clima(noite ? '' : 'sol', noite ? 0 : .5); C.show(); F.vida(f, noite ? .25 : 1); LUAR.visible = noite; ARM.forEach(t => t.off()); ICO.forEach(m => { m.visible = false; }); pose(S, { vis: false }); vento(f);
+// luz filtrada pela copa (05/12, final: leve reforço de imersão, nada do que existia muda): manchas de sol no chão de dia e fachos
+// frios e fracos à noite; respiram devagar, no ritmo do vento
+const COPA = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+  for (let k = 0; k < 34; k++) { const a = R(k + 900) * Math.PI * 2, d = Math.sqrt(R(k + 950)) * 90, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, r = 9 + R(k + 970) * 22;
+    const l = g.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, 'rgba(255,255,255,.55)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  return new THREE.CanvasTexture(cv); })();
+const MANCHAS = [[.2, -.2, 4.2], [-2.6, 1.9, 3], [2.3, -2.4, 2.8], [-1.8, -2.6, 3.2], [2.7, 2.1, 2.4]].map(([i, j, s], k) => {
+  const m = prop(new THREE.Mesh(new THREE.PlaneGeometry(s, s).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: COPA, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })));
+  const p = A(i, j); m.position.set(p.x, .045 + k * .001, p.z); m.rotation.y = R(k + 40) * 6; m.renderOrder = 1; m.userData = { x: p.x, z: p.z, f: k * 1.7 }; return m; });
+const copa = (f, noite) => MANCHAS.forEach(m => { const { x, z, f: fase } = m.userData, t = f / 30; m.visible = true;
+  m.material.color.set(noite ? '#7f9cff' : '#ffd58a'); m.material.opacity = (noite ? .1 : .22) * (1 + .22 * Math.sin(t * 1.1 + fase) + .1 * Math.sin(t * 2.7 + fase * 2));
+  m.position.x = x + Math.sin(t * .8 + fase) * .06; m.position.z = z + Math.cos(t * .6 + fase) * .05; });
+// ele some aos poucos ao entrar no mato (com a voz real a cena ficou curta: sem isto ele sumia de uma vez, ainda no quadro)
+const sumir = o => S.g.traverse(m => { if (!m.material) return; [].concat(m.material).forEach(x => { x.userData.op ??= [x.transparent, x.opacity]; const [t, v] = x.userData.op; x.transparent = o < 1 || t; x.opacity = v * o; }); });
+const base = (f, noite = false) => { sumir(1); light(noite ? 'dark' : 'day'); tileLuz(noite ? new THREE.Color(.76, .85, 1.21) : new THREE.Color(1.31, 1.31, 1.24));
+  clima(noite ? '' : 'sol', noite ? 0 : .5); C.show(); F.vida(f, noite ? .25 : 1); LUAR.visible = noite; copa(f, noite); ARM.forEach(t => t.off()); ICO.forEach(m => { m.visible = false; }); pose(S, { vis: false }); vento(f);
   if (!noite) { const t = f / 30, p = Math.floor(t / 1.6); em(PASSARO, -2.5 + R(p) * 1.1 + (R(p + 1) - R(p)) * .3, -2.3 - R(p + 9) * .9, .17 + (t % 1.6 < .25 ? pulo((t % 1.6) * 4, .16) : 0)); } };
 const clip = (name, lf, o = {}) => { pose(S, Object.assign({ ry: .8, clip: [name, lf, o.loop !== false] }, o)); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0); };
 const virado = (i, j, ti, tj) => { const a = A(i, j), b = A(ti, tj); return { x: a.x, z: a.z, ry: face(a.x, a.z, b.x, b.z) }; };
@@ -75,7 +89,7 @@ const cam = (c, i, j, h, sy = SY) => { const p = A(i, j); camOn(c, p.x, p.z, h, 
 const LACO_C = armadilha(16, 17, 0, 0);
 const TOMADAS = [
   // 0 — armadilha armada; ele vai embora e só então o coelho entra: a porta fecha
-  (lf, f, len, c) => { base(f); const k = lf / len; andar([.35, -1.35], [-3.6, -5.6], Math.max(0, lf - len * .04)); if (k > .53) pose(S, { vis: false });
+  (lf, f, len, c) => { base(f); const k = lf / len; andar([.35, -1.35], [-3.6, -5.6], Math.max(0, lf - len * .04)); sumir(clamp((.53 - k) / .16)); if (k > .53) pose(S, { vis: false });
     const pego = vem(COELHO, k, .56, .82, -3.4, -.6, -.35, .35); GAIOLA.set(pego); if (pego) COELHO.visible = false; else em(CENOURA, .15, .15, .22);
     cam(c, 0, 0, lerp(9.5, 7, easeOut(clamp(k)))); },
   // 1 — cada animal com a sua isca: gaiola + coelho + cenoura · caixa + esquilo + manteiga de amendoim · ratoeira + rato + queijo

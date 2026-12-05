@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 05/12 · EP36 final pronto para render (pedido do Jose, branch claude/ep36-ep37-rascunho): voz real ElevenLabs e tempos (n36.tempos.txt, 38,4 s), luz filtrada pela copa (só EP36), saída do personagem ajustada à voz, post e capa v5 (grupo ESTOQUE, com o código da capa do EP35); roteiro em aprovado. Render: ferramentas/final.bat 36.
 - 2026-12-05 · jose (Claude) · EP36 rascunho v3: personagem não cruza mais a armadilha e a isca respeita a profundidade; isca do esquilo vira amendoim (fala e ícone); mata ambientada com samambaias, folhas caídas, flores, tocos, troncos, vento, passarinho, sombras e sons do jogo (pássaros, grilos, coruja); inspeção 0 avisos. Por quê: revisão do Jose na prévia.
 - 2026-12-05 · jose (Claude) · EP36 rascunho v2: cenário trocado para `floresta()`, armadilhas originais do jogo (10 sprites novos em `assets/tiles`), animais e iscas por ícone, ícone da isca do esquilo corrigido (amendoim), inspeção com 0 avisos. Por quê: o Jose apontou que o vídeo estava sem sentido, sem armadilhas.
 - 2026-12-05 · jose (Claude) · EP36 e EP37: tempos da voz provisória (Piper) aplicados nos `cfg.js` depois da prévia. Por quê: prévias 36 e 37 rodadas pelo Jose.

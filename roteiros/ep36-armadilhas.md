@@ -2,10 +2,10 @@
 ep: 36
 tema: Armadilhas
 responsavel: jose
-status: rascunho
+status: aprovado
 build: B42.22
 fatos: [arm-longe, arm-isca-certa, arm-isca-fresca, arm-horario, arm-lugar, arm-nivel, arm-recolocar, arm-barulho, arm-aprender]
-video: rascunho v3 (05/12): cenas na floresta() ambientada com armadilhas do jogo, voz provisória, inspeção 0 avisos; sem voz real nem capa
+video: final pronto para render (05/12): voz real ElevenLabs (36 s), luz filtrada pela copa, inspeção 0 avisos, capa v5; falta rodar o final.bat
 ---
 
 # EP 36 — Armadilhas · ROTEIRO v1 (rascunho, 05/12/2026)
@@ -37,4 +37,4 @@ video: rascunho v3 (05/12): cenas na floresta() ambientada com armadilhas do jog
 - Frase 8 usa só o nome das armadilhas; as revistas e as receitas (`arm-aprender`, `arm-receitas`, `arm-comeca`) ficam de reserva para uma frase extra, se a duração pedir.
 - Reserva de fatos não usados: `arm-isca-some`, `arm-colocar`, `arm-quebra`, `arm-vivo`, `arm-tipos`, `arm-presas`.
 
-**Capa (proposta):** ARMADILHA VAZIA / PERTO DEMAIS · selo B42. Só no render final.
+**Capa v5 (grupo ESTOQUE, esquerda):** SUA ARMADILHA / SÓ PEGA LONGE · chip 19H–5H.
