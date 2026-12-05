@@ -1,0 +1,4 @@
+rem Branch de cada episodio, para o previa.bat / final.bat (linha: NN=branch). Sem linha, o .bat procura a branch remota *epNN* mais recente; sem ela, usa a main.
+rem Depois do merge do PR, APAGUE a linha do episodio (a branch some e o .bat volta sozinho para a main).
+36=claude/ep36-ep37-rascunho
+37=claude/ep36-ep37-rascunho
