@@ -96,7 +96,7 @@ export function cena(x0, z0) {
     // encosto: 'N' (encosto ao norte; cadeira virada para o sul, ry 0) ou 'W' (encosto a oeste; virada para o leste, ry π/2)
     assento(name, i, j, o = {}) { const g = new THREE.Group(), side = o.encosto || 'N', hs = o.hs || .5, H = autoH(name, .9, .9);
       const seat = new THREE.BoxGeometry(o.w || .9, hs, o.d || .9); seat.translate(o.dx || 0, hs / 2, o.dz || 0); project(seat, name);   // w/d/dx/dz: peças de móvel de 2 ladrilhos (cama) encostam uma na outra, sem fresta
-      const back = side === 'N' ? new THREE.BoxGeometry(.9, H, .14) : new THREE.BoxGeometry(.14, H, .9); back.translate(side === 'W' ? -.38 : 0, H / 2, side === 'N' ? -.38 : 0); project(back, name);
+      const back = side === 'N' ? new THREE.BoxGeometry(o.w || .9, H, .14) : new THREE.BoxGeometry(.14, H, o.d || .9);   // 05/12 (Jose: poltrona sem a quina superior): o encosto tem o comprimento do assento (w/d); fixo em .9 cortava a quina do braço back.translate(side === 'W' ? -.38 : 0, H / 2, side === 'N' ? -.38 : 0); project(back, name);
       const m = matProprio(name, o); g.add(new THREE.Mesh(seat, m), new THREE.Mesh(back, m)); g.children.forEach(c => { c.userData.tile = name; }); g.userData.hs = hs; sobreposto(g); return put(g, i, j, 0, name); },
     // sprite em pé, de frente para a câmera (árvores, postes, plantas finas), com a âncora no ponto (i, j) do chão
     placa(name, i, j, o = {}) { const [, , , , w, h] = META[name]; const g = new THREE.PlaneGeometry(w * K, h * K);

@@ -201,6 +201,16 @@ GRUPOS.append(dict(nome="ATRAÇÃO", cor="#D6DEFF", fundo=("#090b14", "#2a3050")
 GRUPOS[-1]["eps"].append(dict(ep="33", l1="ZUMBI MORTO", l2="AINDA MATA", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
      els=[("ic", "Mood_NoxiousSmell", 150, -6, "S", (0, -210)), ("ic", "Item_Shovel", 160, 10, "tr", None),
           ("ic", "Item_Petrol", 150, -10, "tl", None), ("ic", "Item_GasMask", 150, 8, "br", None)]))
+# EP34–36: ESTOQUE (o que garante a reserva). EP35 Conservas: centro (2º publicado)
+GRUPOS.append(dict(nome="ESTOQUE", cor="#F0965A", fundo=("#170b04", "#42220e"), eps=[
+    dict(ep="35", l1="SEU REPOLHO", l2="APODRECE", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_JarGreen", 170, -6, "S", (0, -210)), ("ic", "Item_JarLid", 150, 10, "tr", None),
+              ("ic", "Item_Vinegar", 150, -10, "tl", None), ("chip", "4 DIAS", 96, 6, "br", None)]),
+]))
+# EP36 Armadilhas: esquerda (3º publicado, o mais novo)
+GRUPOS[-1]["eps"].append(dict(ep="36", l1="SUA ARMADILHA", l2="SÓ PEGA LONGE", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
+     els=[("ic", "Item_Carrots", 160, -6, "S", (0, -210)), ("ic", "Item_Squirrel", 150, 10, "tr", None),
+          ("ic", "Item_Mousetrap", 150, -10, "tl", None), ("chip", "19H–5H", 96, 6, "br", None)]))
 ANCH = {"tl": (150, 680), "tr": (930, 680), "bl": (150, 1440), "br": (640, 1460), "car": (800, 640)}
 
 def fit_font(text, maxw, start, track):
@@ -412,6 +422,16 @@ def motivo(nome, cor):
                 t2 = (i + 1) / (n - 1); cx2 = 120 + (i + 1) * (W3 - 240) / (n - 1); cy2 = 1180 + 140 * (1 - t2)
                 P.append(f'<line x1="{cx}" y1="{cy}" x2="{cx2}" y2="{cy2}" stroke="{cor}" stroke-width="3" opacity=".35"/>')
         P.append(f'<line x1="0" y1="1337" x2="{W3}" y2="1337" stroke="{cor}" stroke-width="3" opacity=".4"/>')
+    elif nome == "ESTOQUE":        # despensa: duas prateleiras contínuas com potes que se acumulam do EP34 (direita) para o EP36 (esquerda)
+        for y, passo, o in ((1100, 190, .22), (1337, 150, .42)):
+            L(0, y, W3, y, 7, o + .15)
+            n = int(W3 // passo)
+            for k in range(n):
+                x = W3 - (k + .5) * passo; t = k / n
+                if (k * 7 + y) % 10 > 3 + 7 * t: continue
+                h = 82 + (k % 3) * 14; op = o * (.65 + .35 * t)
+                P.append(f'<rect x="{x - 34:.0f}" y="{y - h - 6}" width="68" height="{h}" rx="16" fill="{cor}" fill-opacity=".10" stroke="{cor}" stroke-width="4" opacity="{op:.2f}"/>')
+                P.append(f'<rect x="{x - 28:.0f}" y="{y - h - 24}" width="56" height="16" rx="5" fill="{cor}" opacity="{op:.2f}"/>')
     elif nome == "ATRAÇÃO":        # barulho que se espalha: anéis tracejados saindo do EP31 (direita) e esmaecendo até o EP33 (esquerda)
         cx, cy = W3 - 540, 1000
         for k in range(12):

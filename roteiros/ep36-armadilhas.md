@@ -2,10 +2,10 @@
 ep: 36
 tema: Armadilhas
 responsavel: jose
-status: rascunho
+status: aprovado
 build: B42.22
 fatos: [arm-longe, arm-isca-certa, arm-isca-fresca, arm-horario, arm-lugar, arm-nivel, arm-recolocar, arm-barulho, arm-aprender]
-video: rascunho v1 do roteiro (05/12); sem cenas, sem voz, sem prévia, sem capa
+video: final pronto para render (05/12): voz real ElevenLabs (36 s), luz filtrada pela copa, inspeção 0 avisos, capa v5; falta rodar o final.bat
 ---
 
 # EP 36 — Armadilhas · ROTEIRO v1 (rascunho, 05/12/2026)
@@ -21,7 +21,7 @@ video: rascunho v1 do roteiro (05/12); sem cenas, sem voz, sem prévia, sem capa
 | # | Fala | VISUAL | Fatos |
 |---|---|---|---|
 | 0 | [tenso] Sua armadilha só pega alguma coisa quando você vai embora. | Abertura padrão → armadilha de caixa no mato; o sobrevivente se afasta e o cartão LONGE entra; perto, cartão PERTO ✗ | arm-longe |
-| 1 | [curioso] Cada animal só vem com a isca dele: coelho quer cenoura, esquilo quer manteiga de amendoim, rato quer queijo. | Três armadilhas; cartão por animal com o ícone da isca no instante da palavra | arm-isca-certa |
+| 1 | [curioso] Cada animal só vem com a isca dele: coelho quer cenoura, esquilo quer amendoim, rato quer queijo. | Três armadilhas; cartão por animal com o ícone da isca no instante da palavra | arm-isca-certa |
 | 2 | [sério] E a isca tem que estar fresca: o repolho dura dois dias, a cenoura seis. | Isca na armadilha; barra de frescor cai; chips REPOLHO 2 DIAS · CENOURA 6 DIAS | arm-isca-fresca |
 | 3 | [calmo] Coelho, esquilo e guaxinim só caem das sete da noite às cinco da manhã. | Céu escurece; relógio 19h → 5h; animais aparecem só nessa faixa | arm-horario |
 | 4 | [confiante] O lugar também manda: na mata a chance é bem maior do que na cidade. | Dois cartões lado a lado, MATA × CIDADE, barras sem escala | arm-lugar |
@@ -37,4 +37,4 @@ video: rascunho v1 do roteiro (05/12); sem cenas, sem voz, sem prévia, sem capa
 - Frase 8 usa só o nome das armadilhas; as revistas e as receitas (`arm-aprender`, `arm-receitas`, `arm-comeca`) ficam de reserva para uma frase extra, se a duração pedir.
 - Reserva de fatos não usados: `arm-isca-some`, `arm-colocar`, `arm-quebra`, `arm-vivo`, `arm-tipos`, `arm-presas`.
 
-**Capa (proposta):** ARMADILHA VAZIA / PERTO DEMAIS · selo B42. Só no render final.
+**Capa v5 (grupo ESTOQUE, esquerda):** SUA ARMADILHA / SÓ PEGA LONGE · chip 19H–5H.

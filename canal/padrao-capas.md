@@ -31,7 +31,7 @@ Vale para YouTube Shorts, Reels e TikTok: 1080x1920 (9:16), JPG. **Substitui o p
 | MOODLES | #7A86FF (fundo #080a1f→#1b2160) | 25–27 | humor em queda: 13 anéis ocos ligados por linha fina, crescendo da esquerda para a direita |
 | ESTAÇÕES | #E8D93A (fundo #141204→#3a3410) | 28–30 | calendário de 12 meses na base da fileira + brotos que crescem da direita (EP28) para a esquerda (EP30) |
 | ATRAÇÃO | #D6DEFF (fundo #090b14→#2a3050) | 31–33 | barulho que se espalha: anéis tracejados saindo do EP31 (direita) e esmaecendo até o EP33 (esquerda). EP31 "O HELICÓPTERO / CHAMA TODOS" · EP32 "FOGÃO ACESO / ADEUS BASE" · EP33 "ZUMBI MORTO / AINDA MATA" |
-| EP34–36… | nova | | cada grupo novo ganha cor e motivo novos |
+| EP34–36 ESTOQUE | `#F0965A` | prateleiras com potes acumulando da direita (34) para a esquerda (36) | EP35 (centro) e EP36 (esquerda) feitas; EP34 pendente |
 
 ## Estilo
 - Fundo: degradê escuro da cor do grupo, vinheta, granulado leve, motivo da fileira, poucos quadradinhos de pixel.
@@ -54,6 +54,8 @@ Vale para YouTube Shorts, Reels e TikTok: 1080x1920 (9:16), JPG. **Substitui o p
 
 ## Entrega
 `capa.jpg` (v5) + `capa-v5.jpg` na pasta do vídeo. O build **não gera mais** `capa.jpg`/`capa_opcao2/3` a partir de quadros do vídeo (padrão antigo, obsoleto).
+
+Capa pronta para o render em outro PC: `referencias/capas/finais/epNN.jpg` (o `final.bat` copia para a pasta do vídeo). `oficiais/` é só para episódio publicado.
 
 ## Gerador
 O gerador (`capas/`, `capa3d.html`, `capa3d.js`) ainda **não está no repo**: sobe pelo PC do Jose (arquivos pesados/LFS). Geração, poses e títulos por episódio: doc 12 do projeto Claude até lá.

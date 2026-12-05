@@ -37,8 +37,15 @@ if errorlevel 1 goto :erro
 cd /d "%~dp0..\projeto"
 for /d %%D in ("out\Video %NN% - *") do set "PASTA=%%~fD"
 if not exist "%PASTA%\video.mp4" goto :erro
+rem capa v5 pronta no repo (referencias\capas\finais\epNN.jpg): vai para a pasta do video, sem sobrescrever a que ja estiver la
+set "CAPA=%~dp0..\referencias\capas\finais\ep%NN%.jpg"
+if not exist "%CAPA%" goto :semcapa
+if not exist "%PASTA%\capa.jpg" copy "%CAPA%" "%PASTA%\capa.jpg" >nul
+if not exist "%PASTA%\capa-v5.jpg" copy "%CAPA%" "%PASTA%\capa-v5.jpg" >nul
+:semcapa
 echo [3/3] PRONTO:
 echo   %PASTA%\video.mp4
+if exist "%PASTA%\capa-v5.jpg" (echo   %PASTA%\capa-v5.jpg) else echo AVISO: sem capa v5 para o EP%NN%.
 start "" explorer "%PASTA%"
 pause
 exit /b 0
