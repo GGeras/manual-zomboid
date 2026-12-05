@@ -15,7 +15,7 @@ const TXT = [
 ];
 window.EP = {
   pz: true, versao: 'BUILD 42.22',
-  itens: ["Item_JacketGreen", "Item_DenimStrips"],
+  itens: ["Item_JacketGreen", "Item_JacketLeatherBrown", "Item_BootsHiking", "Item_GlovesLeatherBrown", "Item_Needle", "Item_Thread", "Item_ClothStripsBundle", "Item_DenimStrips", "Item_LeatherStrips"],
   OFF: 1.3,
   luz: { padrao: 'interior-tarde' },
   T: [0.0, 4.84, 10.72, 16.06, 21.86, 26.14, 31.12, 38.39, 44.18, 47.66], END: 50.08,
@@ -39,12 +39,14 @@ window.EP = {
     // um chip por vez: cada um sai quando o próximo entra
     const seq = (k, lista, top = 1420, fs = 44) => lista.forEach(([txt, col, at, end]) => { const id = H.chip(k, txt, at, `left:0;right:0;margin:0 auto;width:max-content;max-width:960px;text-align:center;top:${top}px;color:${col};font:800 ${fs}px/1.15 var(--mono);padding:18px 30px;border-color:${col}`); if (end != null) M.hide('#' + id, end); });
     const item = (k, nome, t, at, off) => H.item(k, nome, t, at, { left: 425, top: 560, size: 220, off });
-    item(0, 'Item_JacketGreen', 'JAQUETA', W(0, 'jaqueta'), null);
     seq(0, [["PARTE FURADA: DEFESA 0", RD, W(0, 'Aquela'), null]], 1420, 40);
     seq(1, [["DEFESA = CHANCE DE NÃO FERIR", G, W(1, 'chance'), W(1, 'As camadas')], ["CAMADAS SOMAM ATÉ 100", Y, W(1, 'As camadas'), null]], 1420, 38);
     seq(2, [["ROUPA SEGURA, MAS PODE FURAR", Y, W(2, 'ainda'), null]], 1420, 40);
     seq(3, [["AGULHA · LINHA · TECIDO LIMPO", G, W(3, 'agulha'), null]], 1420, 38);
-    item(4, 'Item_DenimStrips', 'JEANS', W(4, 'jeans'), W(4, 'o jeans mais'));
+    item(3, 'Item_Needle', 'AGULHA', W(3, 'agulha'), W(3, 'linha'));
+    item(3, 'Item_Thread', 'LINHA', W(3, 'linha'), W(3, 'tecido'));
+    item(3, 'Item_ClothStripsBundle', 'TECIDO', W(3, 'tecido'), null);
+    H.items(4, [["Item_LeatherStrips", "COURO", W(4, 'couro')], ["Item_DenimStrips", "JEANS", W(4, 'o jeans')], ["Item_ClothStripsBundle", "PANO", W(4, 'pano')]], { top: 560, size: 170, gap: 40 });
     seq(4, [["COURO > JEANS > PANO", G, W(4, 'O couro'), null]], 1420, 40);
     seq(5, [["REMENDO CRESCE COM COSTURA (ATÉ 10)", Y, W(5, 'cresce'), null]], 1420, 36);
     seq(6, [["REMENDAR FURO: SÓ O REMENDO", Y, W(6, 'Remendar'), W(6, 'Acolchoar')], ["ACOLCHOAR: SOMA COM A ROUPA", G, W(6, 'Acolchoar'), null]], 1420, 38);
