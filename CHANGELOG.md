@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-05 · jose (Claude) · `atualizar.bat`: branch já aberta em outra pasta (worktree) faz `previa.bat`/`final.bat` continuarem de lá; a proteção contra alteração não salva voltou a funcionar (`-uno`), restaurando antes o que os próprios .bat reescrevem; linha da versão sem erro. Por quê: `previa.bat 37` parava em "already used by worktree".
 - 2026-12-05 · jose (Claude) · EP37 Costura rascunho v2: cenas animadas por tema (zumbi ataca e fura a jaqueta, camadas somam, agulha/linha/tecido caem na bancada, degraus couro > jeans > pano, costura com remendo crescendo, remendar × acolchoar, furo que fecha, 2º remendo barrado, CTA) e luz igual à do EP35 (sem abajur, `tileLuz('#b0a594')` depois de `luzInterior().set`). Por quê: Jose achou o vídeo simples e a luz da casa errada. Pendente: prévia no PC (imagens LFS não rodam na nuvem); marcador do furo é provisório.
 - 05/12 · Novidades do EP36 viraram padrão do projeto (pedido do Jose): mata viva e luz em floresta() (cenarios.js), armadilhas, bichos e sumiço no mato em animacoes.js, itens no catálogo; EP36 com o mesmo visual, EP21/25/27 sem mudança.
 - 05/12 · EP36 final na main para o Bruno renderizar (pedido do Jose): capa em referencias/capas/finais/ep36.jpg, final.bat copia a capa para a pasta do vídeo, EP36 sai da main (branches.txt); EP37 segue em rascunho.

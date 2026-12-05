@@ -7,7 +7,13 @@ cd /d "%~dp0.."
 set "NN=%~1"
 if "%NN%"=="" (echo Uso: previa.bat NN [branch]   ex.: previa.bat 35& pause & exit /b 1)
 call "%~dp0libs.bat" || goto :erro
-call "%~dp0atualizar.bat" %NN% %2 || goto :erro
+call "%~dp0atualizar.bat" %NN% %2
+if errorlevel 4 goto :erro
+if errorlevel 3 goto :outrapasta
+if errorlevel 1 goto :erro
+rem anota o episodio cujos arquivos este .bat vai reescrever (o atualizar.bat os restaura na proxima vez)
+if not exist projeto\out mkdir projeto\out
+>projeto\out\ep-reescrito.txt echo %NN%
 set "SKILL=%~dp0motionmaxxing"
 if exist "%~dp0..\projeto\out\mm\scripts\render.mjs" set "SKILL=%~dp0..\projeto\out\mm"
 set PZ_GPU=1
@@ -48,6 +54,14 @@ echo PRONTO: %PASTA%\previa.mp4
 if defined PASTA start "" "%PASTA%"
 pause
 exit /b 0
+:outrapasta
+if not exist "%PZ_WT%\ferramentas\previa.bat" (
+  echo ERRO: nao achei ferramentas\previa.bat em "%PZ_WT%". Se essa pasta foi apagada, rode: git worktree prune
+  goto :erro
+)
+echo Continuando de la...
+call "%PZ_WT%\ferramentas\previa.bat" %NN% "%PZ_BR%"
+exit /b %errorlevel%
 :erro
 echo.
 echo ERRO - copie a mensagem acima para o Claude.
