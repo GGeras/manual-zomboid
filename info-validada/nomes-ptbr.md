@@ -140,3 +140,14 @@ Nome que não está aqui: confira em `Translate/PTBR` antes de usar e acrescente
 | nome no jogo | observação |
 |---|---|
 | Armadilhas · Costura | habilidades |
+
+## Armadilhas e Costura (EP36 e EP37)
+| nome no jogo | observação |
+|---|---|
+| Armadilha de Caixa · Armadilha de Gaiola · Armadilha de Laço · Armadilha de Gravetos · Ratoeira | itens; os dois modelos de caixa têm o mesmo nome |
+| Colocar Armadilha · Adicionar Isca · Descartar Isca · Verificar Armadilha · Remover Armadilha | menus |
+| Revista: Caça de Animais de Pequeno Porte · Revista: The Hunter · Revista: Reserva de Vida Selvagem | ensinam armadilhas |
+| Guarda Florestal · Trilheiro | profissão e traço |
+| Costura · Remendar Furo · Adicionar Acolchoamento · Remover Remendo | menus |
+| Defesa Contra Arranhões · Defesa Contra Mordidas | dicas da roupa |
+| Agulha · Linha · Pano · Tiras de Jeans · Tiras de Couro | itens |
