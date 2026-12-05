@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-05 · jose (Claude) · EP37 Costura rascunho v2: cenas animadas por tema (zumbi ataca e fura a jaqueta, camadas somam, agulha/linha/tecido caem na bancada, degraus couro > jeans > pano, costura com remendo crescendo, remendar × acolchoar, furo que fecha, 2º remendo barrado, CTA) e luz igual à do EP35 (sem abajur, `tileLuz('#b0a594')` depois de `luzInterior().set`). Por quê: Jose achou o vídeo simples e a luz da casa errada. Pendente: prévia no PC (imagens LFS não rodam na nuvem); marcador do furo é provisório.
 - 2026-12-05 · jose (Claude) · EP36 e EP37: tempos da voz provisória (Piper) aplicados nos `cfg.js` depois da prévia. Por quê: prévias 36 e 37 rodadas pelo Jose.
 - 2026-12-05 · jose (Claude) · EP36 Armadilhas e EP37 Costura: projeto de prévia (`projeto/ep36.*`, `ep37.*`, `audio/ns36|37.json`), `previa.bat`/`final.bat`/`atualizar.bat` universais trazidos da branch do EP35 e `branches.txt` com 36 e 37. Cenas simples (horta e cozinha aprovadas, chips e ícones); sem modelos novos. Por quê: pedido do Jose para renderizar a prévia.
 - 2026-12-05 · jose (Claude) · EP36 Armadilhas e EP37 Costura: roteiros rascunho v1 (`roteiros/ep36-armadilhas.md`, `ep37-costura.md`) só com fatos validados; sem cenas, voz, prévia nem capa. Por quê: pedido do Jose.
