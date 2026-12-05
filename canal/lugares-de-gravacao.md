@@ -27,7 +27,7 @@ Regra do Jose (27/11/2026). Vale para todo episódio.
 | quarto | `quarto()` | 20, 22, 24, 25 | em construção | |
 | rua | `rua()` | 15, 18, 20, 22–24 | em construção | |
 | sobrado | `sobrado()` | 17 | em construção | |
-| floresta | `floresta()` | 21, 25, 36 | em construção | EP36: clareira com armadilhas do jogo (`constructedobjects_01_2..5, 8, 9, 12, 13, 16, 17`, no `ep36.js`); falta o sprite da ratoeira (usa o ícone) |
+| floresta | `floresta()` | 21, 25, 36 | em construção | EP36: clareira com armadilhas do jogo (`constructedobjects_01_2..5, 8, 9, 12, 13, 16, 17`, no `ep36.js`); falta o sprite da ratoeira (usa o ícone). v3: samambaias, folhas, flores, tocos, troncos e vento só no `ep36.js`; levar para `floresta()` se o Jose aprovar |
 
 ## Herança (já vem ligado)
 - **casa** (EP25, EP26): `casaDentro({ completa: true, estanteCheia: true })`, janelas barricadas (`carpentry_01_12`/`_13`) e `luzInterior({ frestas: true })`. Referência: `projeto/ep26.js`.

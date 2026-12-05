@@ -270,7 +270,7 @@
    ]
   },
   "arm-isca-certa": {
-   "texto": "Cada animal só vem com a isca dele. Ex.: coelho e guaxinim: Cenouras 45, Alface, Repolho e Pimentão 40; esquilo: Manteiga de Amendoim e Cereal 45; pássaro: insetos, minhoca e pão 50; camundongo e rato: Queijo 60",
+   "texto": "Cada animal só vem com a isca dele. Ex.: coelho e guaxinim: Cenouras 45, Alface, Repolho e Pimentão 40; esquilo: Manteiga de Amendoim e Cereal 45, Amendoins, Maçã e Milho 40; pássaro: insetos, minhoca e pão 50; camundongo e rato: Queijo 60",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: media/lua/server/Traps/TrapDefinition.lua",
    "eps": [

@@ -5,7 +5,7 @@ responsavel: jose
 status: rascunho
 build: B42.22
 fatos: [arm-longe, arm-isca-certa, arm-isca-fresca, arm-horario, arm-lugar, arm-nivel, arm-recolocar, arm-barulho, arm-aprender]
-video: rascunho v2 (05/12): cenas na floresta() com armadilhas do jogo, voz provisória, inspeção 0 avisos; sem voz real nem capa
+video: rascunho v3 (05/12): cenas na floresta() ambientada com armadilhas do jogo, voz provisória, inspeção 0 avisos; sem voz real nem capa
 ---
 
 # EP 36 — Armadilhas · ROTEIRO v1 (rascunho, 05/12/2026)
@@ -21,7 +21,7 @@ video: rascunho v2 (05/12): cenas na floresta() com armadilhas do jogo, voz prov
 | # | Fala | VISUAL | Fatos |
 |---|---|---|---|
 | 0 | [tenso] Sua armadilha só pega alguma coisa quando você vai embora. | Abertura padrão → armadilha de caixa no mato; o sobrevivente se afasta e o cartão LONGE entra; perto, cartão PERTO ✗ | arm-longe |
-| 1 | [curioso] Cada animal só vem com a isca dele: coelho quer cenoura, esquilo quer manteiga de amendoim, rato quer queijo. | Três armadilhas; cartão por animal com o ícone da isca no instante da palavra | arm-isca-certa |
+| 1 | [curioso] Cada animal só vem com a isca dele: coelho quer cenoura, esquilo quer amendoim, rato quer queijo. | Três armadilhas; cartão por animal com o ícone da isca no instante da palavra | arm-isca-certa |
 | 2 | [sério] E a isca tem que estar fresca: o repolho dura dois dias, a cenoura seis. | Isca na armadilha; barra de frescor cai; chips REPOLHO 2 DIAS · CENOURA 6 DIAS | arm-isca-fresca |
 | 3 | [calmo] Coelho, esquilo e guaxinim só caem das sete da noite às cinco da manhã. | Céu escurece; relógio 19h → 5h; animais aparecem só nessa faixa | arm-horario |
 | 4 | [confiante] O lugar também manda: na mata a chance é bem maior do que na cidade. | Dois cartões lado a lado, MATA × CIDADE, barras sem escala | arm-lugar |

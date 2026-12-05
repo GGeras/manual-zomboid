@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-05 · jose (Claude) · EP36 rascunho v3: personagem não cruza mais a armadilha e a isca respeita a profundidade; isca do esquilo vira amendoim (fala e ícone); mata ambientada com samambaias, folhas caídas, flores, tocos, troncos, vento, passarinho, sombras e sons do jogo (pássaros, grilos, coruja); inspeção 0 avisos. Por quê: revisão do Jose na prévia.
 - 2026-12-05 · jose (Claude) · EP36 rascunho v2: cenário trocado para `floresta()`, armadilhas originais do jogo (10 sprites novos em `assets/tiles`), animais e iscas por ícone, ícone da isca do esquilo corrigido (amendoim), inspeção com 0 avisos. Por quê: o Jose apontou que o vídeo estava sem sentido, sem armadilhas.
 - 2026-12-05 · jose (Claude) · EP36 e EP37: tempos da voz provisória (Piper) aplicados nos `cfg.js` depois da prévia. Por quê: prévias 36 e 37 rodadas pelo Jose.
 - 2026-12-05 · jose (Claude) · EP36 Armadilhas e EP37 Costura: projeto de prévia (`projeto/ep36.*`, `ep37.*`, `audio/ns36|37.json`), `previa.bat`/`final.bat`/`atualizar.bat` universais trazidos da branch do EP35 e `branches.txt` com 36 e 37. Cenas simples (horta e cozinha aprovadas, chips e ícones); sem modelos novos. Por quê: pedido do Jose para renderizar a prévia.

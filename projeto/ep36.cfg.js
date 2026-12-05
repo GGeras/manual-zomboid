@@ -3,7 +3,7 @@
 const LAB = 'PROJECT ZOMBOID · <b>ARMADILHAS</b>';
 const TXT = [
   "Sua armadilha só pega alguma coisa quando você vai embora.",
-  "Cada animal só vem com a isca dele: coelho quer cenoura, esquilo quer manteiga de amendoim, rato quer queijo.",
+  "Cada animal só vem com a isca dele: coelho quer cenoura, esquilo quer amendoim, rato quer queijo.",
   "E a isca tem que estar fresca: o repolho dura dois dias, a cenoura seis.",
   "Coelho, esquilo e guaxinim só caem das sete da noite às cinco da manhã.",
   "O lugar também manda: na mata a chance é bem maior do que na cidade.",
@@ -14,7 +14,7 @@ const TXT = [
 ];
 window.EP = {
   pz: true, versao: 'BUILD 42.22',
-  itens: ["Item_Carrots", "Item_PeanutButter", "Item_Cheese", "Item_Cabbage", "Item_CabbageRotten", "Item_Rabbit", "Item_Squirrel", "Item_Mouse", "Item_Mousetrap"],
+  itens: ["Item_Carrots", "Item_Peanut", "Item_Bird", "Item_Cheese", "Item_Cabbage", "Item_CabbageRotten", "Item_Rabbit", "Item_Squirrel", "Item_Mouse", "Item_Mousetrap"],
   OFF: 1.3,
   luz: { padrao: 'exterior-dia', 3: 'exterior-noite', 7: 'exterior-noite' },
   T: [0.0, 5.29, 14.51, 20.58, 26.74, 32.98, 40.21, 44.49, 48.4], END: 51.05,
@@ -39,7 +39,7 @@ window.EP = {
     const item = (k, nome, t, at, off) => H.item(k, nome, t, at, { left: 400, top: 560, size: 270, off });
     seq(0, [["ARMADILHA COM ISCA", Y, W(0, 'só pega'), W(0, 'quando')], ["SÓ CAPTURA COM VOCÊ LONGE", RD, W(0, 'quando'), W(0, 'embora')], ["VOCÊ SAI, O BICHO VEM", G, W(0, 'embora'), null]], 1420, 40);
     item(1, 'Item_Carrots', 'COELHO: CENOURA', W(1, 'coelho'), W(1, 'esquilo'));
-    item(1, 'Item_PeanutButter', 'ESQUILO: AMENDOIM', W(1, 'esquilo'), W(1, 'rato'));
+    item(1, 'Item_Peanut', 'ESQUILO: AMENDOIM', W(1, 'esquilo'), W(1, 'rato'));
     item(1, 'Item_Cheese', 'RATO: QUEIJO', W(1, 'rato'), null);
     item(2, 'Item_Cabbage', 'REPOLHO: 2 DIAS', W(2, 'repolho'), W(2, 'a cenoura'));
     item(2, 'Item_Carrots', 'CENOURA: 6 DIAS', W(2, 'a cenoura'), null);
