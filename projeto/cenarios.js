@@ -1,7 +1,8 @@
 // cenarios.js — lugares completos montados com os sprites ORIGINAIS do jogo (tiles.js).
 // Regra do canal (revisão 2026-11-20): lugar nunca vazio — rua com casas, árvores, grama e postes; casa com móveis e eletrodomésticos;
 // fazenda com cercados, feno e cocho. Cada função devolve { C (cena), pontos úteis }. Chame .show() na cena do episódio.
-import { THREE, PZ, prop, box, mat, U } from './engine.js';
+import { THREE, PZ, S, prop, box, mat, U } from './engine.js';
+import { iconeChao, noChao, pulinho } from './animacoes.js';
 import { cena, tileLuz, WALL_H, PX_Y } from './tiles.js';
 export { tileLuz, WALL_H };
 const { R, clamp, lerp, T } = U;
@@ -590,6 +591,58 @@ export function coneLuz(C, i, j, o = {}) { const L = o.len || 4.5, W0 = .9, W1 =
   brilho.rotation.x = -Math.PI / 2; brilho.position.set(x0, .055, z0 - .1); g.add(brilho);
   C.G.add(g); return g; }
 
+// ---------- mata viva (05/12, pedido do Jose no EP36: mais fiel ao jogo, real e viva; virou herança da floresta) ----------
+// chão com folhas e capim, touceiras de samambaia e flores, tocos, árvores no fundo, vento, passarinho (se Item_Bird estiver em EP.itens),
+// luz filtrada pela copa (sol de dia, fachos frios à noite) e luar na clareira. o.corredor(i, j) = false onde nada alto pode nascer.
+function mataViva(C, o) {
+  const A = (i, j) => C.at(i, j), R = s => { const x = Math.sin(s * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
+  S.g.traverse(m => { m.renderOrder = 2; });   // o personagem desenha depois das manchas de luz
+  const VENTO = [];
+  const planta = (n, i, j, esc = 1, vento = 0) => { const m = C.placa(n, i, j); m.scale.set(esc * (R(i * 7 + j) < .5 ? -1 : 1), esc, 1); if (vento) VENTO.push({ m, q: m.quaternion.clone(), a: vento, f: R(i + j * 3) * 6 }); return m; };
+  // corredor da ação livre: nada entre a câmera e a fila do meio (diagonal |i + j| < 1,6 com |i - j| < 4)
+  const livre = o.corredor || ((i, j) => !(i + j > -1.7 && i + j < 3.1 && Math.abs(i - j) < 4.6) && Math.hypot(i, j) > 1.9);
+  // chão da mata: folhas caídas e capim ralo espalhados (rente ao chão)
+  for (let k = 0; k < 150; k++) { const i = (R(k) - .5) * 16, j = (R(k + 200) - .5) * 16; if (Math.hypot(i, j) < 1.1) continue;
+    const folha = k % 3 === 0; planta(folha ? 'd_floorleaves_1_' + [0, 1, 2, 4, 5, 6, 8, 9][k % 8] : 'd_generic_1_' + [5, 6, 7, 44, 45, 46][k % 6], i, j, folha ? .7 + R(k + 5) * .3 : .8 + R(k + 5) * .4); }
+  // samambaias, mato florido e capim alto em touceiras na borda da clareira (balançam com o vento)
+  const VERDE = ['d_generic_1_48', 'd_generic_1_49', 'd_generic_1_50', 'd_generic_1_51', 'd_generic_1_80', 'd_generic_1_81', 'd_generic_1_82', 'd_generic_1_86', 'd_generic_1_87', 'd_plants_1_48', 'd_plants_1_49', 'd_plants_1_52', 'd_plants_1_53', 'e_newgrass_1_40', 'e_newgrass_1_64', 'e_newgrass_1_16'];
+  for (let k = 0; k < 120; k++) { const a = R(k + 300) * Math.PI * 2, r = 2.2 + R(k + 400) * 4.6, i = Math.cos(a) * r, j = Math.sin(a) * r; if (!livre(i, j)) continue;
+    planta(VERDE[k % VERDE.length], i, j, .75 + R(k + 500) * .4, .02 + R(k + 600) * .025); }
+  for (let k = 0; k < 26; k++) { const i = (R(k + 700) - .5) * 13, j = (R(k + 800) - .5) * 13; if (livre(i, j)) planta('d_plants_1_' + [24, 25, 36, 37, 60, 61, 4][k % 7], i, j, .9, .015); }
+  // tocos, tronco caído, galhos e pedras
+  [['d_generic_1_31', -2.9, -1.2], ['d_generic_1_9', 2.6, 1.4], ['d_generic_1_10', -3.6, 3.1], ['d_generic_1_11', 1.4, 2.7], ['d_generic_1_12', -1.2, -3], ['d_generic_1_22', 3.4, -3.2], ['d_generic_1_24', -4.2, -3.6], ['d_generic_1_52', 3.1, .4], ['d_generic_1_53', -.9, 3.3]].forEach(([n, i, j]) => planta(n, i, j));
+  // arbustos e árvores fechando o fundo (atrás da fila: nunca tapam o personagem nem a armadilha)
+  [['vegetation_foliage_01_8', -4.3, -1.4], ['vegetation_foliage_01_10', -1.5, -4.4], ['vegetation_foliage_01_9', 1.8, -5], ['vegetation_foliage_01_11', -3.4, -2.9], ['f_bushes_1_108', -5, 1.6], ['f_bushes_1_113', 3.6, -4.4], ['f_bushes_1_117', -6, -3]].forEach(([n, i, j], k) => planta(n, i, j, .9 + R(k) * .2, .012));
+  [['americanlinden', -5.4, -4.2, 15], ['riverbirch', -2.6, -6.4, 15], ['americanlinden', -7, -.6, 14], ['riverbirch', 1.2, -7, 15]].forEach(([n, i, j, v]) => { planta(`e_${n}_1_3`, i, j); const m = C.placa(`e_${n}_1_${v}`, i, j, { fz: .55 }); VENTO.push({ m, q: m.quaternion.clone(), a: .012, f: i }); });
+  const EIXO = new THREE.Vector3(0, 0, 1);
+  const vento = f => VENTO.forEach(v => v.m.quaternion.copy(v.q).multiply(new THREE.Quaternion().setFromAxisAngle(EIXO, v.a * (Math.sin(f / 17 + v.f) * .7 + Math.sin(f / 7.3 + v.f * 2) * .3))));
+  // passarinho ciscando no fundo: pula de leve e muda de lado
+  const passaro = (window.EP.itens || []).includes('Item_Bird') ? iconeChao('Item_Bird', .3) : null;
+  // luar na clareira: mancha de luz suave no chão (dá contraste à noite sem clarear a mata)
+  const LUAR = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'), r = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+    const m = prop(new THREE.Mesh(new THREE.PlaneGeometry(7.5, 7.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), color: '#8fa8ff', transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false })));
+    const p = A(0, 0); m.position.set(p.x, .05, p.z); m.renderOrder = 1; return m; })();
+  // luz filtrada pela copa (05/12, final: leve reforço de imersão): manchas de sol no chão de dia e fachos
+  // frios e fracos à noite; respiram devagar, no ritmo do vento
+  const COPA = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+    for (let k = 0; k < 34; k++) { const a = R(k + 900) * Math.PI * 2, d = Math.sqrt(R(k + 950)) * 90, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, r = 9 + R(k + 970) * 22;
+      const l = g.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, 'rgba(255,255,255,.55)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    return new THREE.CanvasTexture(cv); })();
+  const MANCHAS = [[.2, -.2, 4.2], [-2.6, 1.9, 3], [2.3, -2.4, 2.8], [-1.8, -2.6, 3.2], [2.7, 2.1, 2.4]].map(([i, j, s], k) => {
+    const m = prop(new THREE.Mesh(new THREE.PlaneGeometry(s, s).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: COPA, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })));
+    const p = A(i, j); m.position.set(p.x, .045 + k * .001, p.z); m.rotation.y = R(k + 40) * 6; m.renderOrder = 1; m.userData = { x: p.x, z: p.z, f: k * 1.7 }; return m; });
+  const copa = (f, noite) => MANCHAS.forEach(m => { const { x, z, f: fase } = m.userData, t = f / 30; m.visible = true;
+    m.material.color.set(noite ? '#7f9cff' : '#ffd58a'); m.material.opacity = (noite ? .1 : .22) * (1 + .22 * Math.sin(t * 1.1 + fase) + .1 * Math.sin(t * 2.7 + fase * 2));
+    m.position.x = x + Math.sin(t * .8 + fase) * .06; m.position.z = z + Math.cos(t * .6 + fase) * .05; });
+  return {
+    luar: op => { LUAR.material.opacity = op; },
+    anima(f, noite) { vento(f); LUAR.visible = noite; LUAR.material.opacity = .3; copa(f, noite);
+      if (!passaro) return; passaro.visible = false;
+      if (!noite) { const t = f / 30, p = Math.floor(t / 1.6); noChao(passaro, C, -2.5 + R(p) * 1.1 + (R(p + 1) - R(p)) * .3, -2.3 - R(p + 9) * .9, .17 + (t % 1.6 < .25 ? pulinho((t % 1.6) * 4, .16) : 0)); } }
+  };
+}
+
 // ---------- FLORESTA (EP21, 24/11): mato do jogo para a coleta — só UMA camada de chão (sem asfalto embaixo: o chão não pisca) ----------
 // Sprites originais (Tiles2x.pack): relva blends_natural_01 (+ manchas de terra), árvores e_americanlinden/e_canadianhemlock/e_virginiapine/e_riverbirch
 // (tronco + copa da estação), arbustos f_bushes_1_108–122, moitas de capim e_newgrass_1, plantas rasteiras d_plants_1, pedras/tronco caído/galhos d_generic_1.
@@ -654,7 +707,12 @@ export function floresta(x0, z0, o = {}) {
       const x = c0.x + (r1 - .5) * 14 + Math.sin(t * (folha ? 1.3 : .6) + n) * (folha ? .35 : .5), z = c0.z + (r2 - .5) * 14 + Math.cos(t * .8 + n * 1.7) * (folha ? .25 : .5);
       pos[n * 3] = x; pos[n * 3 + 1] = y; pos[n * 3 + 2] = z; }
     geo.attributes.position.needsUpdate = true; };
-  return { C, at: C.at, vida };
+  // herança do EP36: a mata viva já vem ligada ({ viva: false } desliga). Os episódios 21, 25 e 27, anteriores, ficam como eram.
+  const ep = (location.pathname.match(/ep(\d+)\.html$/) || [])[1];
+  if (!(o.viva ?? !['21', '25', '27'].includes(ep))) return { C, at: C.at, vida };
+  const M = mataViva(C, o);
+  // vida(f, k, noite): chamar a cada quadro (vento, passarinho, luz da copa e luar); luar(opacidade) depois dela, se a cena pedir
+  return { C, at: C.at, vida: (f, k = 1, noite = false) => { vida(f, k); M.anima(f, noite); }, luar: M.luar };
 }
 // arbusto de frutinha do jogo: arbusto verde (f_bushes_1_117) + camada de frutinhas azuis por cima (f_bushes_1_95), um pouco maior para ficar na frente
 export function arbustoFruta(C, i, j) { const b = C.obj('f_bushes_1_117', i, j, { w: .62, d: .62 }); const f = C.obj('f_bushes_1_95', i, j, { w: .66, d: .66, h: b.userData.h + .01 }); return { b, f }; }

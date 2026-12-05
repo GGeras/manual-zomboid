@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 05/12 · Novidades do EP36 viraram padrão do projeto (pedido do Jose): mata viva e luz em floresta() (cenarios.js), armadilhas, bichos e sumiço no mato em animacoes.js, itens no catálogo; EP36 com o mesmo visual, EP21/25/27 sem mudança.
 - 05/12 · EP36 final na main para o Bruno renderizar (pedido do Jose): capa em referencias/capas/finais/ep36.jpg, final.bat copia a capa para a pasta do vídeo, EP36 sai da main (branches.txt); EP37 segue em rascunho.
 - 05/12 · EP36 final pronto para render (pedido do Jose, branch claude/ep36-ep37-rascunho): voz real ElevenLabs e tempos (n36.tempos.txt, 38,4 s), luz filtrada pela copa (só EP36), saída do personagem ajustada à voz, post e capa v5 (grupo ESTOQUE, com o código da capa do EP35); roteiro em aprovado. Render: ferramentas/final.bat 36.
 - 2026-12-05 · jose (Claude) · EP36 rascunho v3: personagem não cruza mais a armadilha e a isca respeita a profundidade; isca do esquilo vira amendoim (fala e ícone); mata ambientada com samambaias, folhas caídas, flores, tocos, troncos, vento, passarinho, sombras e sons do jogo (pássaros, grilos, coruja); inspeção 0 avisos. Por quê: revisão do Jose na prévia.

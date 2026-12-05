@@ -27,9 +27,10 @@ Regra do Jose (27/11/2026). Vale para todo episódio.
 | quarto | `quarto()` | 20, 22, 24, 25 | em construção | |
 | rua | `rua()` | 15, 18, 20, 22–24 | em construção | |
 | sobrado | `sobrado()` | 17 | em construção | |
-| floresta | `floresta()` | 21, 25, 36 | em construção | EP36: clareira com armadilhas do jogo (`constructedobjects_01_2..5, 8, 9, 12, 13, 16, 17`, no `ep36.js`); falta o sprite da ratoeira (usa o ícone). v3: samambaias, folhas, flores, tocos, troncos e vento só no `ep36.js`; levar para `floresta()` se o Jose aprovar |
+| floresta | `floresta()` (05/12, EP36: **mata viva** ligada por padrão — folhas e capim no chão, samambaias, flores, tocos, árvores no fundo, vento, passarinho com `Item_Bird` em `EP.itens`, sol filtrado pela copa de dia, fachos frios e luar à noite; chamar `F.vida(f, k, noite)` a cada quadro e `F.luar(op)` se a cena pedir; `{ viva: false }` desliga, `{ corredor }` muda a faixa livre; EP21, 25 e 27 ficam como eram) | 21, 25, 27, 36 | em construção | sprite da ratoeira (usa o ícone) |
 
 ## Herança (já vem ligado)
+- **floresta** (EP36): mata viva (vento, passarinho, luz da copa, luar). Armadilhas e bichos: `armadilhaJogo`, `bichoVem`, `sombraBicho`, `iconeChao` em `animacoes.js`. Referência: `projeto/ep36.js`.
 - **casa** (EP25, EP26): `casaDentro({ completa: true, estanteCheia: true })`, janelas barricadas (`carpentry_01_12`/`_13`) e `luzInterior({ frestas: true })`. Referência: `projeto/ep26.js`.
 
 Lugares que só existem em outra cópia do código entram aqui quando chegarem ao repo.
