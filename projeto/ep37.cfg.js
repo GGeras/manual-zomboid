@@ -18,7 +18,7 @@ window.EP = {
   itens: ["Item_JacketGreen", "Item_DenimStrips"],
   OFF: 1.3,
   luz: { padrao: 'interior-tarde' },
-  T: [0.0, 4.5, 9.0, 13.5, 18.0, 22.5, 27.0, 31.5, 36.0, 40.5], END: 45.5,
+  T: [0.0, 4.84, 10.72, 16.06, 21.86, 26.14, 31.12, 38.39, 44.18, 47.66], END: 50.08,
   scenes: [{ at: 0 }, { at: 1, lab: LAB }, { at: 2, lab: LAB }, { at: 3, lab: LAB }, { at: 4, lab: LAB }, { at: 5, lab: LAB }, { at: 6, lab: LAB }, { at: 7, lab: LAB }, { at: 8, lab: LAB }, { at: 9 }],
   titles: [
     { i: 0, a: "Furou:", b: "defesa 0", aSize: 110, size: 120 },

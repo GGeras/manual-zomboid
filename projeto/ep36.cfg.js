@@ -17,7 +17,7 @@ window.EP = {
   itens: ["Item_Carrots", "Item_Cereal", "Item_Cheese", "Item_Cabbage"],
   OFF: 1.3,
   luz: { padrao: 'exterior-dia', 3: 'exterior-noite', 7: 'exterior-noite' },
-  T: [0.0, 4.5, 9.0, 13.5, 18.0, 22.5, 27.0, 31.5, 36.0], END: 41.0,
+  T: [0.0, 5.29, 14.51, 20.58, 26.74, 32.98, 40.21, 44.49, 48.4], END: 51.05,
   scenes: [{ at: 0 }, { at: 1, lab: LAB }, { at: 2, lab: LAB }, { at: 3, lab: LAB }, { at: 4, lab: LAB }, { at: 5, lab: LAB }, { at: 6, lab: LAB }, { at: 7, lab: LAB }, { at: 8 }],
   titles: [
     { i: 0, a: "Armadilha:", b: "só longe", aSize: 110, size: 120 },

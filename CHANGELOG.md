@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-05 · jose (Claude) · EP36 e EP37: tempos da voz provisória (Piper) aplicados nos `cfg.js` depois da prévia. Por quê: prévias 36 e 37 rodadas pelo Jose.
 - 2026-12-05 · jose (Claude) · EP36 Armadilhas e EP37 Costura: projeto de prévia (`projeto/ep36.*`, `ep37.*`, `audio/ns36|37.json`), `previa.bat`/`final.bat`/`atualizar.bat` universais trazidos da branch do EP35 e `branches.txt` com 36 e 37. Cenas simples (horta e cozinha aprovadas, chips e ícones); sem modelos novos. Por quê: pedido do Jose para renderizar a prévia.
 - 2026-12-05 · jose (Claude) · EP36 Armadilhas e EP37 Costura: roteiros rascunho v1 (`roteiros/ep36-armadilhas.md`, `ep37-costura.md`) só com fatos validados; sem cenas, voz, prévia nem capa. Por quê: pedido do Jose.
 - 2026-12-05 · jose (Claude) · EP36 Armadilhas e EP37 Costura: fatos validados no código do jogo (`info-validada/armadilhas.md`, `costura.md`, nomes PT-BR). Por quê: análise de dados dos próximos roteiros.
