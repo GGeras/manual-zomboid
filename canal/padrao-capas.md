@@ -55,5 +55,7 @@ Vale para YouTube Shorts, Reels e TikTok: 1080x1920 (9:16), JPG. **Substitui o p
 ## Entrega
 `capa.jpg` (v5) + `capa-v5.jpg` na pasta do vídeo. O build **não gera mais** `capa.jpg`/`capa_opcao2/3` a partir de quadros do vídeo (padrão antigo, obsoleto).
 
+Capa pronta para o render em outro PC: `referencias/capas/finais/epNN.jpg` (o `final.bat` copia para a pasta do vídeo). `oficiais/` é só para episódio publicado.
+
 ## Gerador
 O gerador (`capas/`, `capa3d.html`, `capa3d.js`) ainda **não está no repo**: sobe pelo PC do Jose (arquivos pesados/LFS). Geração, poses e títulos por episódio: doc 12 do projeto Claude até lá.
