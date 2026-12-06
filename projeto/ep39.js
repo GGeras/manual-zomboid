@@ -18,7 +18,7 @@ const sprite = (icon, tam) => { const t = new THREE.Texture(); t.colorSpace = TH
   const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); m.scale.set(tam, tam, 1); m.renderOrder = 1; m.visible = false; scene.add(m); return m; };
 const SP = [];
 const spr = (icon, tam = .4) => { const m = sprite(icon, tam); m.userData.tam = tam; SP.push(m); return m; };
-const pos = (m, x, y, z, k = 1) => { m.visible = k > 0; m.position.set(x, y, z); const s = m.userData.tam * Math.max(k, .001); m.scale.set(s, s, 1); };
+const pos = (m, x, y, z, k = 1) => { m.visible = k > 0; m.position.set(x, y, z); const s = m.userData.tam * Math.max(k, .001); m.scale.set(s, s, 1); m.material.rotation = k > 0 ? Math.sin(lf0 / 14 + x * 3) * .09 * Math.min(k, 1) + (1 - Math.min(k, 1)) * .5 : 0; };   // balança de leve; entra girando
 const pop = (lf, ini, dur = 8) => clamp((lf - ini) / dur);
 const ovr = k => 1 + Math.sin(clamp(k) * Math.PI) * .35;
 const PELE = spr('Item_AnimalPelt', .5), CRU = spr('Item_LeatherHide_Crude', .5), ROLO = spr('Item_HideLarge_Rolled', .5);
@@ -60,19 +60,22 @@ const ao = (c, st, z0, z1, lf, len, dx = 0, dz = 0) => camOn(c, st.x + dx, st.z 
 const mix = (a, b, k) => ({ x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) });
 const sobre = (m, p, y, k = 1, n = 0) => pos(m, p.x, y + Math.sin((lf0 + n * 9) / 12) * .04, p.z, k);
 let lf0 = 0;
-const vaca = (g, p, ry, y = 0) => { g.visible = true; g.position.set(p.x, y, p.z); g.rotation.set(0, ry, 0); };
+// posiciona a vaca com a pose do jogo e a ASSENTA: o ponto mais baixo da malha (já animada) fica em yMin — não atravessa o chão
+const _bx = new THREE.Box3();
+const vaca = (g, p, ry, nome, yMin = 0, off = 0) => { g.visible = true; g.position.set(p.x, 0, p.z); g.rotation.set(0, ry, 0); PZ.animalClip(g, nome, 0); g.updateMatrixWorld(true);
+  _bx.setFromObject(g, true); g.position.y = yMin - _bx.min.y + off; g.updateMatrixWorld(true); };
 const PENDURADA = { x: ST.gancho.x - .25, z: ST.gancho.z + .25 };   // Cow_OnHook (pose do jogo, de cabeça para baixo) sob o braço do gancho
-const mao = (L, y = 1.25) => ({ x: L.x - Math.sin(L.ry) * .35, z: L.z - Math.cos(L.ry) * .35, y });
+const mao = (L, y = 1.25) => ({ x: L.x + Math.sin(L.ry) * .5, z: L.z + Math.cos(L.ry) * .5, y });
 
 const TOMADAS = [
   // 0 — gancho: a vaca morta no chão (pose do jogo Cow_Dead), ele agachado esquartejando; o gancho vazio ao fundo (a pele não sai no chão)
-  (lf, f, len, c) => { lf0 = lf; fora(); const v = W(-4.6, 0.6); vaca(COW, v, 1.1); PZ.animalClip(COW, 'cow_dead', 0);
+  (lf, f, len, c) => { lf0 = lf; fora(); const v = W(-4.6, 0.6); vaca(COW, v, 1.1, 'cow_dead', .02);
     clip('s_lootlow', lf, { x: v.x + 1.1, z: v.z + .2, ry: face(v.x + 1.1, v.z + .2, v.x, v.z) });
     if (lf > len * .4) puff(v.x, .5, v.z, (lf - len * .4) % 24, { n: 3, seed: 3, life: 24, size: .1, rise: .1, color: '#7a1010', op: .5 });
     camOn(c, v.x + .6, v.z + .8, lerp(9.2, 7.4, easeOut(p01(lf, len))), SY); },
   // 1 — a cadeia andando pelas estações: pele no gancho → carne/pelo no cavalete → curtir no balde → secar no suporte
   (lf, f, len, c) => { lf0 = lf; fora(); const k = p01(lf, len), est = k < .3 ? 0 : k < .55 ? 1 : k < .78 ? 2 : 3, S = [ST.gancho, ST.cavalete, ST.balde, ST.suporte][est];
-    vaca(COW, PENDURADA, 0, 1.6); PZ.animalClip(COW, 'cow_onhook', 0);
+    vaca(COW, PENDURADA, 0, 'cow_onhook', .15);
     const L = lado(S); const ant = [ST.gancho, ST.cavalete, ST.balde][Math.max(0, est - 1)], kk = easeOut(clamp((k - [0, .3, .55, .78][est]) / .08)), P = est === 0 ? L : mix(lado(ant), L, kk);
     clip(est === 0 || kk < 1 && est > 0 ? (est > 0 && kk < 1 ? 's_walk' : 's_making') : est === 2 ? 's_tanbucket' : est === 3 ? 's_tying' : 's_making', lf, { x: P.x, z: P.z, ry: L.ry });
     const hm = mao(P, 1.5); pos(est < 2 ? PELE : est === 2 ? CRU : ROLO, hm.x, hm.y + .3 + Math.sin(lf / 12) * .04, hm.z, easeOut(pop(lf, 4, 9)));
@@ -82,7 +85,7 @@ const TOMADAS = [
     const kc = k < a ? 0 : k < b ? 1 : k < d ? 2 : 3, alvo = [ST.cavalete, ST.cavalete, ST.balde, ST.suporte][kc];
     const q = k < a ? ST.cavalete : k < b ? mix(ST.cavalete, ST.balde, easeOut(clamp((k - a) / (b - a)))) : k < d ? mix(ST.balde, ST.suporte, easeOut(clamp((k - b) / (d - b)))) : ST.suporte;
     const Lp = lado(alvo, 1.9, 0); clip('s_idle', lf, { x: Lp.x, z: Lp.z, ry: Lp.ry });
-    vaca(COW, PENDURADA, 0, 1.6); PZ.animalClip(COW, 'cow_onhook', 0);
+    vaca(COW, PENDURADA, 0, 'cow_onhook', .15);
     camOn(c, q.x + .8, q.z, 8.6, SY); },
   // 3 — no cavalete: raspa a pele (Bob_IdleMaking), pelo/carne saem em poeirinha; pele → bruta
   (lf, f, len, c) => { lf0 = lf; fora(); const k = p01(lf, len), L = lado(ST.cavalete); clip('s_making', lf, { x: L.x, z: L.z, ry: L.ry });
@@ -96,7 +99,7 @@ const TOMADAS = [
     puff(hm.x, hm.y + .3, hm.z, lf % 14, { n: 2, seed: 4, life: 14, size: .05, rise: .15, color: '#e8dcc0', op: .5 });
     ao(c, ST.cavalete, 6.4, 5.8, lf, len, .9, -.6); },
   // 5 — a cabeça do animal: a vaca pendurada; ele descarna a cabeça → crânio + cérebro; cabeça podre não dá
-  (lf, f, len, c) => { lf0 = lf; fora(); const k = p01(lf, len), L = lado(ST.gancho, 1.5, .4); vaca(COW, PENDURADA, 0, 1.6); PZ.animalClip(COW, 'cow_onhook', 0);
+  (lf, f, len, c) => { lf0 = lf; fora(); const k = p01(lf, len), L = lado(ST.gancho, 1.5, .4); vaca(COW, PENDURADA, 0, 'cow_onhook', .15);
     clip('s_making', lf, { x: L.x, z: L.z, ry: face(L.x, L.z, ST.gancho.x, ST.gancho.z) }); const hm = mao(L, 1.5);
     if (k < .35) pos(CAB, hm.x, hm.y + .5, hm.z, easeOut(pop(lf, 4, 9))); else if (k < .65) { pos(CRANIO, hm.x - .25, hm.y + .5, hm.z, easeOut(pop(lf, len * .35, 9))); pos(CEREB, hm.x + .25, hm.y + .5, hm.z, easeOut(pop(lf, len * .35 + 4, 9))); } else pos(CABP, hm.x, hm.y + .5, hm.z, easeOut(pop(lf, len * .65, 9)));
     ao(c, ST.gancho, 7.2, 6.2, lf, len, .8); },
@@ -125,5 +128,7 @@ const TOMADAS = [
     [[SACO, -.7], [JAQ, 0], [MOCH, .7]].forEach(([m, dx], n) => flutua(m, dx, 2.2, 6 + n * 6, lf, n));
     cam(c, 6.8, 6.0, lf, len); },
 ];
+// transição: cada cena entra e sai de um escurecer curto (corte suave, não seco) — exceto a 0 (entra direto na abertura) e a última na saída
+const COM_FADE = TOMADAS.map((t, i) => (lf, f, len, c) => { t(lf, f, len, c); const a = i === 0 ? 0 : 1 - clamp(lf / 7), b = i === TOMADAS.length - 1 ? 0 : clamp((lf - (len - 6)) / 6); clarao(Math.max(a, b) * .85, '#050806'); });
 window.EP.abertura = aberturaZumbi;
-run(TOMADAS);
+run(COM_FADE);
