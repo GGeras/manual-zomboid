@@ -1138,7 +1138,7 @@
    ]
   },
   "cou-tamanhos": {
-   "texto": "Três tamanhos de pele: grande (vaca, touro), média (bezerro, ovelha, porco, cervo, cerva) e pequena (cordeiro, leitão, filhote de veado, coelho, guaxinim)",
+   "texto": "Três tamanhos de pele: grande (vaca, touro), média (bezerro, ovelha, porco, cervo) e pequena (cordeiro, leitão, filhote de veado, coelho, guaxinim)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 do Jose: recipes_leather_prep.txt (RemoveFurMapper)",
    "eps": [
