@@ -18,7 +18,7 @@ const mk = (key, p, ry, f = 1) => { const s = 1.94 * SCALE[key] * f, g = PZ.anim
 const pisar = (a, folga = 0) => { a.g.updateMatrixWorld(true); a.g.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); }); const b = new THREE.Box3().setFromObject(a.g, true); a.g.position.y += folga - b.min.y; a.alt = b.max.y - b.min.y; };
 const idle = (a, fr) => PZ.animalClip(a.g, a.sp + '_idle', fr, true);
 const pose2 = (a, nome) => PZ.animalClip(a.g, nome, 1, false);   // clipes de 2 quadros do jogo (Cow_OnHook / Cow_Dead): o último é a pose final
-const VACA_GANCHO = mk('A_cow', { x: 0, z: 0 }, 0, FP); pose2(VACA_GANCHO, 'cow_onhook'); pisar(VACA_GANCHO, .02);   // medida: altura da vaca pendurada
+const VACA_GANCHO = mk('A_cow', { x: 0, z: 0 }, 0, FP); pose2(VACA_GANCHO, 'cow_onhook'); pisar(VACA_GANCHO, .06);   // medida: altura da vaca pendurada
 
 // ---------- lugar ----------
 const FZ = fazenda(-10, 75, { producao: true }), C = FZ.C, W = (i, j) => C.at(i, j);
@@ -40,9 +40,9 @@ for (let k = 0; k < 22; k++) if (k !== 10 && k !== 12) EC.obj('f_bushes_1_' + [1
 let POCA;   // sangue embaixo da cabeça da vaca pendurada (criado depois de HK)
 const VACA_ATR = mk('A_cow', E(0, 2), 0, FP), VACA_CHAO = mk('A_cow', W(-3.4, 3.4), .3, FP), VACA_PE = mk('A_cow', W(-3.4, 3.4), .3), ESQUELETO = mk('A_cowskel', { x: HK.x - .7, z: HK.z + .1 }, 2.2, FP), OVELHA = mk('A_sheep', W(-3.2, 5.2), .6), GALINHA = mk('A_hen', W(1.2, 5.2), -.8);
 VACA_GANCHO.p = { x: HK.x, z: HK.z }; POCA = pocaSangue(HK.x + .1, HK.z + .15, .9);
-const CHAO = a => { a.g.rotation.set(0, a.ry, 0); a.g.position.set(a.p.x, 0, a.p.z); pose2(a, 'cow_dead'); pisar(a, .02); };      // abatida no chão (Cow_Dead do jogo)
-const PE = a => { a.g.rotation.set(0, a.ry, 0); a.g.position.set(a.p.x, 0, a.p.z); };                              // em pé
-const PEND = a => { a.g.rotation.set(0, a.ry, 0); a.g.position.set(HK.x, 0, HK.z); pose2(a, 'cow_onhook'); pisar(a, .02); };    // pendurada no gancho (Cow_OnHook do jogo): cabeça no chão, cascos no gancho
+const CHAO = a => { a.g.rotation.set(0, a.ry, 0); a.g.position.set(a.p.x, 0, a.p.z); pose2(a, 'cow_dead'); pisar(a, .06); };      // abatida no chão (Cow_Dead do jogo)
+const PE = a => { a.g.rotation.set(0, a.ry, 0); a.g.position.set(a.p.x, .04, a.p.z); };                              // em pé
+const PEND = a => { a.g.rotation.set(0, a.ry, 0); a.g.position.set(HK.x, 0, HK.z); pose2(a, 'cow_onhook'); pisar(a, .06); };    // pendurada no gancho (Cow_OnHook do jogo): cabeça no chão, cascos no gancho
 const ANIM = [VACA_ATR, VACA_CHAO, VACA_GANCHO, VACA_PE, ESQUELETO, OVELHA, GALINHA];
 const CAR = PZ.vehicle('normal', '#6b7a8f'); scene.add(CAR);
 
@@ -72,8 +72,8 @@ const TOMADAS = [
   (lf, f, len, c) => { reset(); HOOK.visible = true; clip('s_hammer', lf, { x: HK.x - 1.0, z: HK.z + .8, ry: face(HK.x - 1.0, HK.z + .8, HK.x, HK.z), martelo: true });
     camOn(c, HK.x - .4, HK.z + .3, lerp(7.8, 6.8, easeOut(p01(lf, len))), SY); },
   // 4 — quem vai ao gancho: vaca e ovelha de um lado, galinha do outro (modelos do jogo, parados)
-  (lf, f, len, c) => { reset(); HOOK.visible = true; so(VACA_PE, OVELHA, GALINHA); PE(VACA_PE); VACA_PE.g.position.set(HK.x - 1.9, 0, HK.z + 1.2); OVELHA.g.position.set(HK.x - .7, 0, HK.z + 1.7);
-    GALINHA.g.position.set(HK.x + 1.9, 0, HK.z + 1.5); idle(VACA_PE, lf); idle(OVELHA, lf + 20); idle(GALINHA, lf + 9);
+  (lf, f, len, c) => { reset(); HOOK.visible = true; so(VACA_PE, OVELHA, GALINHA); PE(VACA_PE); VACA_PE.g.position.set(HK.x - 1.9, .05, HK.z + 1.2); OVELHA.g.position.set(HK.x - .7, .03, HK.z + 1.7);
+    GALINHA.g.position.set(HK.x + 1.9, .03, HK.z + 1.5); idle(VACA_PE, lf); idle(OVELHA, lf + 20); idle(GALINHA, lf + 9);
     clip('s_idle', lf, { x: HK.x + .5, z: HK.z + 2.3, ry: Math.PI }); camOn(c, lerp(HK.x - 1.6, HK.x + 1.4, easeOut(p01(lf, len))), HK.z + 1.4, lerp(10.5, 8.5, easeOut(p01(lf, len))), SY - .05); },   // personagem mais alto na tela: os pés ficam acima de 1580
   // 5 — o nível de Abate: animal no gancho, personagem de frente para ele
   (lf, f, len, c) => { reset(); HOOK.visible = true; so(VACA_GANCHO); PEND(VACA_GANCHO); clip('s_idle', lf, { x: EU.x, z: EU.z, ry: RYG });

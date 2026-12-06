@@ -2,10 +2,10 @@
 ep: 38
 tema: Abate e carne
 responsavel: jose
-status: rascunho
+status: aprovado
 build: B42.22
 fatos: [aba-chao-menos, aba-gancho-fator, aba-faca, aba-gancho-receita, aba-gancho-quem, aba-nivel-corte, aba-nivel-quantidade, aba-tempo, aba-atropelado, aba-sangue, aba-esqueleto]
-video: rascunho v6 (06/12, Bruno): cenas prontas (ep38.js/cfg), inspeção 0 avisos; voz provisória (Piper) pelo previa.bat; sem capa, sem voz final
+video: v7 (06/12): voz real ElevenLabs (audio/n38_elevenlabs.mp3 + n38.tempos.txt), vaca apoiada no chão com folga; pronto para final.bat 38
 ---
 
 # EP 38 — Abate e carne · ROTEIRO DE CENAS v1 (rascunho, 06/12/2026)

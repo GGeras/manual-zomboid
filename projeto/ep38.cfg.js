@@ -22,7 +22,7 @@ window.EP = {
   itens: ["Item_Steak", "Item_HuntingKnife", "Item_Hammer", "Item_Plank", "Item_Nails", "Item_LargeHook", "Item_Bucket", "Item_Skull_CowFemale"],
   OFF: 1.3,
   luz: { padrao: 'exterior-dia' },
-  T: [0.0, 4.76, 9.14, 14.37, 22.25, 29.94, 35.89, 41.4, 46.86, 52.25, 57.87, 62.66], END: 68.42,   // estimados pela fala nova (≈11 letras/s); o previa.bat refaz pela voz
+  T: [0.0, 4.06, 7.94, 11.92, 18.25, 23.54, 28.31, 31.95, 35.76, 39.68, 45.57, 49.35], END: 52.07,   // estimados pela fala nova (≈11 letras/s); o previa.bat refaz pela voz
   scenes: [{ at: 0 }, { at: 1, lab: LAB }, { at: 2, lab: LAB }, { at: 3, lab: LAB }, { at: 4, lab: LAB }, { at: 5, lab: LAB }, { at: 6, lab: LAB }, { at: 7, lab: LAB }, { at: 8, lab: LAB }, { at: 9, lab: LAB }, { at: 10, lab: LAB }, { at: 11 }],
   titles: [
     { i: 0, a: "No chão:", b: "menos carne", aSize: 110, size: 120 },
