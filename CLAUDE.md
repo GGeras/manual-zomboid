@@ -18,6 +18,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 ## 3. Validar um fato
 1. Fonte: arquivos do jogo (`media/scripts/generated` números; `lua/shared/Translate/PTBR` nomes; `lua/shared/Sandbox/Apocalypse.lua` padrões) → web com build 42.20+.
 2. **O código do jogo é a referência absoluta** (Jose, 04/12): `projectzomboid.jar` e `media/` vencem wiki, guia e relato. Conflito sem resposta no código = não afirma. B41 ou sem build = rascunho.
+   - Atalho: `referencias/dados-do-jogo/` já traz itens, receitas, traços, moodles, sandbox, horta, animais etc. extraídos do jogo (`README.md` dela); `python ferramentas/dados_jogo/buscar.py <item>` e `jar.py <classe> <método>` para o jar.
 3. Confirmado: mover para `info-validada/<tema>.md` com build e fonte → `validar.py --gerar` → PR. CI `validar` verde → quem abriu faz o merge (sem code review).
 
 ## 4. Regras do canal (Jose)
