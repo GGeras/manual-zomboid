@@ -14,12 +14,13 @@ const TXT = [
   "E as peças: saco de pele com Costura um, jaqueta com quatro, mochila com cinco.",
   "Qual peça você faria primeiro?"
 ];
+window.TXT = TXT;
 window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: ["Item_AnimalPelt", "Item_LeatherHide_Crude", "Item_FleshingTool", "Item_Bone_FleshingTool", "Item_Bone", "Item_HuntingKnife", "Item_Head_CowFemale_Brown", "Item_Head_CowFemaleRotten", "Item_Skull_CowFemale", "Item_BrainLarge", "Item_BowlFull_Water", "Item_BrainTan", "Item_Bowl", "Item_HideLarge_Rolled", "Item_Scissors", "Item_LeatherStrips", "Item_LeatherStripsBundle", "Item_Sack_StitchedHide", "Item_Jacket_Hide", "Item_BackpackCrafted"],
   OFF: 1.3,
   luz: { padrao: 'exterior-dia', 7: 'chuva', 9: 'interior-tarde' },
-  T: [0.0, 3.6, 10.4, 16.0, 20.8, 24.6, 30.8, 37.0, 44.6, 50.2, 56.2], END: 59.0,
+  T: [0.0, 3.46, 11.31, 17.35, 22.8, 28.36, 34.59, 41.32, 49.42, 54.7, 62.58], END: 64.76,
   scenes: [{ at: 0 }, { at: 1, lab: LAB }, { at: 2, lab: LAB }, { at: 3, lab: LAB }, { at: 4, lab: LAB }, { at: 5, lab: LAB }, { at: 6, lab: LAB }, { at: 7, lab: LAB }, { at: 8, lab: LAB }, { at: 9, lab: LAB }, { at: 10 }],
   titles: [
     { i: 0, a: "No chão:", b: "sem couro", aSize: 110, size: 120 },

@@ -38,59 +38,83 @@ const brilho = (x, y, z, a, cor = '#ffe2c0') => flashAt(x, y, z, cor, Math.max(0
 const SY = .62;
 
 // ---------- estado base ----------
-const limpa = () => { TARDE.off(); clima('', 0); clarao(0); SP.forEach(m => { m.visible = false; }); COW.visible = false; };
+const limpa = () => { TARDE.off(); clima('', 0); clarao(0); SP.forEach(m => { m.visible = false; }); COW.visible = false; if (typeof PELE_S !== "undefined") PELE_S.visible = false; };
 const fora = (kind = 'day') => { limpa(); light(kind); tileLuz('#ffffff'); C.show(); };
 const dentro = f => { limpa(); light('dawn'); KC.show(); TARDE.set(f); tileLuz('#b0a594'); };
 
-// ---------- pontos (trilha de terra ao lado do celeiro) ----------
 const PE = W(-.5, 2.0), FR = W(-.5, 4.0), RY = face(PE.x, PE.z, FR.x, FR.z + 6);
 const MID = { x: PE.x, z: PE.z + .6 };
 const cam = (c, z0, z1, lf, len, dx = 0) => camOn(c, MID.x + dx, MID.z, lerp(z0, z1, easeOut(p01(lf, len))), SY);
 const flutua = (m, dx, y, ini, lf, n = 0) => { const t = easeOut(pop(lf, ini, 9)); pos(m, MID.x + dx, y + Math.sin((lf + n * 9) / 12) * .04, MID.z + .3, t ? t * ovr(pop(lf, ini, 10)) : 0); };
 const p0 = (pt) => ({ x: pt.x, z: pt.z });
+// ---------- pátio do couro (revisão 06/12, Jose: "o vídeo não tem takes respectivos às ideias"): as 4 estações do jogo em fila ao lado da trilha ----------
+// sprites do jogo (Tiles2x.pack): gancho de açougueiro crafted_04_120, cavalete (SofteningBeam) crafted_05_76, balde de curtir crafted_05_73,
+// suporte de secagem pequeno crafted_05_74 + couro esticado crafted_05_132. Animal: A_cow com Cow_Dead / Cow_OnHook do jogo. Personagem: Bob_IdleMaking,
+// Bob_IdleTanningBucket, Bob_IdleCraftTyingMid do jogo.
+const ST = { gancho: W(-3, 1.6), cavalete: W(-3, 3.8), balde: W(-3, 6.0), suporte: W(-3, 8.2) };
+FZ.C.obj('crafted_04_120', -3, 1.6, { w: .5, d: .5 }); FZ.C.obj('crafted_05_76', -3, 3.8, { w: .6, d: .6 }); FZ.C.obj('crafted_05_73', -3, 6.0, { w: .5, d: .5 }); FZ.C.obj('crafted_05_74', -3, 8.2, { w: .9, d: .9 });
+const PELE_S = FZ.C.obj('crafted_05_132', -3, 8.2, { w: .8, d: .8 }); PELE_S.visible = false;   // couro esticado no suporte (some e volta pela cena)
+const TXT0 = window.TXT || [], fr = (i, frag) => { const t = TXT0[i] || ''; return t ? Math.max(0, t.indexOf(frag)) / t.length : 0; };
+const lado = (st, dx = 1.55, dz = 0) => ({ x: st.x + dx, z: st.z + dz, ry: face(st.x + dx, st.z + dz, st.x, st.z) });
+const ao = (c, st, z0, z1, lf, len, dx = 0, dz = 0) => camOn(c, st.x + dx, st.z + dz, lerp(z0, z1, easeOut(p01(lf, len))), SY);
+const mix = (a, b, k) => ({ x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) });
+const sobre = (m, p, y, k = 1, n = 0) => pos(m, p.x, y + Math.sin((lf0 + n * 9) / 12) * .04, p.z, k);
+let lf0 = 0;
+const vaca = (g, p, ry, y = 0) => { g.visible = true; g.position.set(p.x, y, p.z); g.rotation.set(0, ry, 0); };
+const PENDURADA = { x: ST.gancho.x - .25, z: ST.gancho.z + .25 };   // Cow_OnHook (pose do jogo, de cabeça para baixo) sob o braço do gancho
+const mao = (L, y = 1.25) => ({ x: L.x - Math.sin(L.ry) * .35, z: L.z - Math.cos(L.ry) * .35, y });
 
 const TOMADAS = [
-  // 0 — gancho: a vaca caída no chão; ele agachado ao lado (esquartejando); nada de pele sai (chip no cfg)
-  (lf, f, len, c) => { fora(); const v = W(.8, 2.4); COW.visible = true; COW.position.set(v.x, .35, v.z); COW.rotation.set(0, .3, Math.PI / 2);
-    clip('s_lootlow', lf, { x: v.x - 1.0, z: v.z, ry: face(v.x - 1, v.z, v.x, v.z) });
-    if (lf > len * .4) puff(v.x, .3, v.z, (lf - len * .4) % 24, { n: 3, seed: 3, life: 24, size: .1, rise: .1, color: '#7a1010', op: .5 });
-    camOn(c, v.x - .4, v.z, lerp(8.6, 6.6, easeOut(p01(lf, len))), SY); },
-  // 1 — a pele sai (no gancho: ícone) e os 4 passos acendem um por vez (chips no cfg)
-  (lf, f, len, c) => { fora(); clip('s_idle', lf, { x: PE.x, z: PE.z, ry: RY });
-    const k = p01(lf, len), st = k < .35 ? 0 : Math.min(3, Math.floor((k - .35) / .65 * 4)), mm = st < 2 ? PELE : st === 2 ? CRU : ROLO;
-    pos(mm, MID.x, 2.2 + Math.sin(lf / 12) * .04, MID.z + .3, easeOut(pop(lf, 4, 9)));
-    cam(c, 7.4, 6.4, lf, len); },
-  // 2 — câmera passa ao longo da trilha (as 3 estações entram em chip, uma por vez)
-  (lf, f, len, c) => { fora(); const q = andar([[W(-.5, -1).x, W(-.5, -1).z], [PE.x, PE.z], [FR.x, FR.z]], lf);
-    camOn(c, q.x, q.z, lerp(8.0, 7.0, easeOut(p01(lf, len))), SY); },
-  // 3 — raspar: agachado (s_makinglow), a raspadeira acima; pele → bruta; poeirinha de pelo
-  (lf, f, len, c) => { fora(); const k = p01(lf, len); clip('s_makinglow', lf, { x: PE.x, z: PE.z, ry: RY });
-    pos(RASP, MID.x - .5, 2.2, MID.z + .3, 1); pos(k < .5 ? PELE : CRU, MID.x + .4, 1.9, MID.z + .3, 1);
-    puff(MID.x + .4, 1.0, MID.z, lf % 18, { n: 2, seed: 5, life: 18, size: .06, rise: .2, color: '#8a6a45', op: .5 });
-    cam(c, 6.6, 5.8, lf, len); },
-  // 4 — raspadeira de osso: osso + faca → raspadeira (ícones no cfg; aqui ele entalha)
-  (lf, f, len, c) => { fora(); clip('s_makinglow', lf, { x: PE.x, z: PE.z, ry: RY });
-    flutua(OSSO, -.5, 2.2, 6, lf, 0); flutua(FACA, .5, 2.2, 14, lf, 1); if (lf > len * .6) { pos(OSSO, 0, 0, 0, 0); pos(FACA, 0, 0, 0, 0); flutua(RASPO, 0, 2.3, len * .6, lf, 2); brilho(MID.x, 2.3, MID.z, lf - len * .6); }
-    cam(c, 6.6, 6.0, lf, len); },
-  // 5 — cabeça → crânio + cérebro; cabeça podre não dá
-  (lf, f, len, c) => { fora(); const k = p01(lf, len); clip(k < .5 ? 's_makinglow' : 's_idle', lf, { x: PE.x, z: PE.z, ry: RY });
-    if (k < .35) flutua(CAB, 0, 2.2, 4, lf); else if (k < .65) { flutua(CRANIO, -.4, 2.2, len * .35, lf, 1); flutua(CEREB, .4, 2.2, len * .35 + 4, lf, 2); }
-    else { flutua(CABP, 0, 2.2, len * .65, lf); }
-    cam(c, 6.6, 5.9, lf, len); },
-  // 6 — tigela com água + cérebro → mistura; tigela volta vazia
-  (lf, f, len, c) => { fora(); const k = p01(lf, len); clip('s_makinglow', lf, { x: PE.x, z: PE.z, ry: RY });
-    if (k < .45) { flutua(AGUA, -.4, 2.2, 4, lf); flutua(CEREB, .4, 2.2, 10, lf, 1); }
-    else if (k < .8) { flutua(MIST, 0, 2.2, len * .45, lf); if (lf - len * .45 < 14) brilho(MID.x, 2.2, MID.z, lf - len * .45); }
-    else { flutua(CRU, -.4, 2.2, len * .8, lf); flutua(TIGELA, .4, 2.2, len * .8 + 4, lf, 1); }
-    cam(c, 6.6, 6.0, lf, len); },
-  // 7 — secar: couro pendurado; dia passa; vem a chuva
-  (lf, f, len, c) => { const k = p01(lf, len), ch = k > .62; fora(ch ? 'dark' : 'day'); if (ch) clima('chuva', clamp((k - .62) / .1));
-    clip('s_idle', lf, { x: PE.x, z: PE.z, ry: RY }); pos(CRU, MID.x, 2.2 + Math.sin(lf / 14) * .03, MID.z + .3, 1);
-    cam(c, 7.0, 6.2, lf, len); },
+  // 0 — gancho: a vaca morta no chão (pose do jogo Cow_Dead), ele agachado esquartejando; o gancho vazio ao fundo (a pele não sai no chão)
+  (lf, f, len, c) => { lf0 = lf; fora(); const v = W(-4.6, 0.6); vaca(COW, v, 1.1); PZ.animalClip(COW, 'cow_dead', 0);
+    clip('s_lootlow', lf, { x: v.x + 1.1, z: v.z + .2, ry: face(v.x + 1.1, v.z + .2, v.x, v.z) });
+    if (lf > len * .4) puff(v.x, .5, v.z, (lf - len * .4) % 24, { n: 3, seed: 3, life: 24, size: .1, rise: .1, color: '#7a1010', op: .5 });
+    camOn(c, v.x + .6, v.z + .8, lerp(9.2, 7.4, easeOut(p01(lf, len))), SY); },
+  // 1 — a cadeia andando pelas estações: pele no gancho → carne/pelo no cavalete → curtir no balde → secar no suporte
+  (lf, f, len, c) => { lf0 = lf; fora(); const k = p01(lf, len), est = k < .3 ? 0 : k < .55 ? 1 : k < .78 ? 2 : 3, S = [ST.gancho, ST.cavalete, ST.balde, ST.suporte][est];
+    vaca(COW, PENDURADA, 0, 1.6); PZ.animalClip(COW, 'cow_onhook', 0);
+    const L = lado(S); const ant = [ST.gancho, ST.cavalete, ST.balde][Math.max(0, est - 1)], kk = easeOut(clamp((k - [0, .3, .55, .78][est]) / .08)), P = est === 0 ? L : mix(lado(ant), L, kk);
+    clip(est === 0 || kk < 1 && est > 0 ? (est > 0 && kk < 1 ? 's_walk' : 's_making') : est === 2 ? 's_tanbucket' : est === 3 ? 's_tying' : 's_making', lf, { x: P.x, z: P.z, ry: L.ry });
+    const hm = mao(P, 1.5); pos(est < 2 ? PELE : est === 2 ? CRU : ROLO, hm.x, hm.y + .3 + Math.sin(lf / 12) * .04, hm.z, easeOut(pop(lf, 4, 9)));
+    const A = mix(ST.gancho, ST.suporte, clamp(k)); camOn(c, A.x + .9, A.z, lerp(8.4, 8.4, 0), SY); },
+  // 2 — a câmera percorre as 3 estações (cavalete, balde de curtir, suporte); o personagem anda à frente
+  (lf, f, len, c) => { lf0 = lf; fora(); const k = p01(lf, len), a = fr(2, 'cavalete'), b = fr(2, 'barril'), d = fr(2, 'suporte');
+    const kc = k < a ? 0 : k < b ? 1 : k < d ? 2 : 3, alvo = [ST.cavalete, ST.cavalete, ST.balde, ST.suporte][kc];
+    const q = k < a ? ST.cavalete : k < b ? mix(ST.cavalete, ST.balde, easeOut(clamp((k - a) / (b - a)))) : k < d ? mix(ST.balde, ST.suporte, easeOut(clamp((k - b) / (d - b)))) : ST.suporte;
+    const Lp = lado(alvo, 1.9, 0); clip('s_idle', lf, { x: Lp.x, z: Lp.z, ry: Lp.ry });
+    vaca(COW, PENDURADA, 0, 1.6); PZ.animalClip(COW, 'cow_onhook', 0);
+    camOn(c, q.x + .8, q.z, 8.6, SY); },
+  // 3 — no cavalete: raspa a pele (Bob_IdleMaking), pelo/carne saem em poeirinha; pele → bruta
+  (lf, f, len, c) => { lf0 = lf; fora(); const k = p01(lf, len), L = lado(ST.cavalete); clip('s_making', lf, { x: L.x, z: L.z, ry: L.ry });
+    const hm = mao(L, 1.3); pos(RASP, hm.x, hm.y + .55, hm.z, 1); pos(k < .55 ? PELE : CRU, ST.cavalete.x, 1.7, ST.cavalete.z + .45, 1);
+    puff(ST.cavalete.x + .4, 1.2, ST.cavalete.z, lf % 16, { n: 3, seed: 5, life: 16, size: .06, rise: .25, color: '#8a6a45', op: .55 });
+    if (k > .6) puff(ST.cavalete.x + .4, 1.2, ST.cavalete.z + .2, lf % 12, { n: 2, seed: 9, life: 14, size: .05, rise: .1, color: '#5a4630', op: .5 });
+    ao(c, ST.cavalete, 6.6, 5.6, lf, len, .7); },
+  // 4 — raspadeira de osso: osso + faca → ele entalha com Making; a raspadeira nasce
+  (lf, f, len, c) => { lf0 = lf; fora(); const L = lado(ST.cavalete, 1.7, -.9); clip('s_making', lf, { x: L.x, z: L.z, ry: L.ry }); const k = p01(lf, len), hm = mao(L, 1.3);
+    if (k < .6) { pos(OSSO, hm.x - .2, hm.y + .5, hm.z, 1); pos(FACA, hm.x + .2, hm.y + .5, hm.z, 1); } else { pos(RASPO, hm.x, hm.y + .6, hm.z, easeOut(pop(lf, len * .6, 8))); brilho(hm.x, hm.y + .6, hm.z, lf - len * .6); }
+    puff(hm.x, hm.y + .3, hm.z, lf % 14, { n: 2, seed: 4, life: 14, size: .05, rise: .15, color: '#e8dcc0', op: .5 });
+    ao(c, ST.cavalete, 6.4, 5.8, lf, len, .9, -.6); },
+  // 5 — a cabeça do animal: a vaca pendurada; ele descarna a cabeça → crânio + cérebro; cabeça podre não dá
+  (lf, f, len, c) => { lf0 = lf; fora(); const k = p01(lf, len), L = lado(ST.gancho, 1.5, .4); vaca(COW, PENDURADA, 0, 1.6); PZ.animalClip(COW, 'cow_onhook', 0);
+    clip('s_making', lf, { x: L.x, z: L.z, ry: face(L.x, L.z, ST.gancho.x, ST.gancho.z) }); const hm = mao(L, 1.5);
+    if (k < .35) pos(CAB, hm.x, hm.y + .5, hm.z, easeOut(pop(lf, 4, 9))); else if (k < .65) { pos(CRANIO, hm.x - .25, hm.y + .5, hm.z, easeOut(pop(lf, len * .35, 9))); pos(CEREB, hm.x + .25, hm.y + .5, hm.z, easeOut(pop(lf, len * .35 + 4, 9))); } else pos(CABP, hm.x, hm.y + .5, hm.z, easeOut(pop(lf, len * .65, 9)));
+    ao(c, ST.gancho, 7.2, 6.2, lf, len, .8); },
+  // 6 — tigela + água + cérebro → mistura; mexe no balde de curtir (Bob_IdleTanningBucket); o couro sai curtido
+  (lf, f, len, c) => { lf0 = lf; fora(); const k = p01(lf, len), L = lado(ST.balde, 1.3); clip('s_tanbucket', lf, { x: L.x, z: L.z, ry: L.ry }); const hm = mao(L, 1.2);
+    if (k < .45) { pos(AGUA, hm.x - .25, hm.y + .6, hm.z, easeOut(pop(lf, 4, 9))); pos(CEREB, hm.x + .25, hm.y + .6, hm.z, easeOut(pop(lf, 10, 9))); }
+    else if (k < .78) { pos(MIST, hm.x, hm.y + .6, hm.z, easeOut(pop(lf, len * .45, 9))); if (lf - len * .45 < 14) brilho(ST.balde.x, 1, ST.balde.z, lf - len * .45); }
+    else { pos(CRU, hm.x - .25, hm.y + .6, hm.z, easeOut(pop(lf, len * .78, 9))); pos(TIGELA, hm.x + .25, hm.y + .6, hm.z, easeOut(pop(lf, len * .78 + 4, 9))); }
+    ao(c, ST.balde, 6.4, 5.6, lf, len, .8); },
+  // 7 — secar: pendura o couro no suporte (Bob_IdleCraftTyingMid), o couro esticado aparece; passam os dias e vem a chuva
+  (lf, f, len, c) => { lf0 = lf; const k = p01(lf, len), ch = k > .62; fora(ch ? 'dark' : 'day'); if (ch) clima('chuva', clamp((k - .62) / .1));
+    const L = lado(ST.suporte, 1.4, .2); clip(k < .3 ? 's_tying' : 's_idle', lf, { x: L.x, z: L.z, ry: face(L.x, L.z, ST.suporte.x, ST.suporte.z) });
+    PELE_S.visible = k > .22; if (k < .22) { const hm = mao(L, 1.3); pos(CRU, hm.x, hm.y + .5, hm.z, 1); }
+    ao(c, ST.suporte, 6.8, 6.0, lf, len, .7); },
   // 8 — tiras: couro seco + tesoura → pilha de tiras
-  (lf, f, len, c) => { fora(); const k = p01(lf, len); clip('s_makinglow', lf, { x: PE.x, z: PE.z, ry: RY });
-    if (k < .4) { flutua(ROLO, -.4, 2.2, 4, lf); flutua(TESOURA, .4, 2.2, 10, lf, 1); } else { flutua(TIRAS, 0, 2.2, len * .4, lf); if (lf - len * .4 < 14) brilho(MID.x, 2.2, MID.z, lf - len * .4); }
-    cam(c, 6.6, 5.9, lf, len); },
+  (lf, f, len, c) => { lf0 = lf; fora(); const k = p01(lf, len), L = lado(ST.suporte, 1.4, .2); PELE_S.visible = k < .4; clip('s_making', lf, { x: L.x, z: L.z, ry: face(L.x, L.z, ST.suporte.x, ST.suporte.z) }); const hm = mao(L, 1.3);
+    if (k < .4) { pos(ROLO, hm.x - .25, hm.y + .55, hm.z, easeOut(pop(lf, 4, 9))); pos(TESOURA, hm.x + .25, hm.y + .55, hm.z, easeOut(pop(lf, 10, 9))); } else { pos(TIRAS, hm.x, hm.y + .55, hm.z, easeOut(pop(lf, len * .4, 9))); if (lf - len * .4 < 14) brilho(hm.x, hm.y + .55, hm.z, lf - len * .4); }
+    ao(c, ST.suporte, 6.6, 5.8, lf, len, .7); },
   // 9 — peças, dentro de casa (sala/cozinha do EP37): saco, jaqueta, mochila, um por vez
   (lf, f, len, c) => { dentro(f); const P = K(6.1, 1.45), V = K(7.4, .1), M = { x: (P.x + V.x) / 2, z: (P.z + V.z) / 2 };
     clip('s_makinglow', lf, { x: P.x, z: P.z, ry: face(P.x, P.z, V.x, V.z) });

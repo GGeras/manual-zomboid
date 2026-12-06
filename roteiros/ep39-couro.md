@@ -17,27 +17,28 @@ video: cenas v1 em projeto/ep39.* (06/12); voz provisória pelo previa.bat; sem 
 **Luz:** `window.EP.luz = { padrao: 'exterior-dia', 9: 'interior-tarde', 7: 'chuva' }`.
 **Estrutura:** gancho (0) · cadeia (1) · estações (2) · raspar (3–4) · cérebro e curtir (5–6) · secar (7) · tiras e peças (8–9) · fecho (10).
 
-## Cenas
+## Cenas (v2, 06/12: takes com elementos do jogo; o v1 era só personagem parado + ícones)
 
-| # | Fala | CENA / ELEMENTOS | Fatos |
+**Pátio do couro** ao lado da trilha da `fazenda()`, 4 estações em fila (sprites ORIGINAIS do jogo, extraídos de `Tiles2x.pack`): gancho de açougueiro `crafted_04_120` · cavalete `crafted_05_76` (SofteningBeam, "Cavalete para Amaciar Couro") · balde de curtir `crafted_05_73` (TanninBarrel) · suporte de secagem pequeno `crafted_05_74` + couro esticado `crafted_05_132`.
+**Animal:** vaca do jogo (`A_cow`): `Cow_Dead` (no chão) e `Cow_OnHook` (pendurada). **Personagem:** `Bob_IdleMaking` (raspar/descarnar/cortar), `Bob_IdleTanningBucket` (curtir), `Bob_IdleCraftTyingMid` (pendurar no suporte), `s_lootlow` (esquartejar no chão).
+
+| # | Fala | TAKE | Fatos |
 |---|---|---|---|
-| 0 | [tenso] Esquartejou o animal no chão? Perdeu o couro. | Abertura padrão → `PZ.SOBREVIVENTE` ao lado de animal caído no chão; corte; chip PELE ✗ | cou-so-gancho |
-| 1 | [calmo] A pele só sai no gancho. Daí são quatro passos: remover carne, remover pelo, curtir e secar. | Animal no gancho de açougueiro; ícone Pele (Não Processada) sai; trilha de 4 chips acende um por vez, no instante da palavra | cou-so-gancho, cou-cadeia |
-| 2 | [confiante] Cada passo tem sua estação: o cavalete, o barril de tanino e o suporte de secagem. | Câmera passa pelas 3 estações enfileiradas ao lado do celeiro; nome PT-BR em chip sobre cada uma | cou-estacoes, cou-estacoes-fazer |
-| 3 | [curioso] No cavalete, a raspadeira tira a carne e depois o pelo. E ela gasta. | Personagem no Cavalete para Amaciar Couro; ícone Raspadeira; pele muda: com pelo → bruta; barra de desgaste da raspadeira desce (sem escala) | cou-raspadeira |
-| 4 | [calmo] A de osso sai com Entalhe dois, uma faca e um osso. | Cartão RASPADEIRA DE OSSO: chip Entalhe 2 + ícones faca + Osso de Animal | cou-raspadeira-fazer |
-| 5 | [sério] Para curtir, precisa de cérebro. Ele vem da cabeça do animal, se ela não estiver podre. | Ícone cabeça → ação Descarnar Cabeça de Animal → ícones crânio + Cérebro de Animal; cabeça podre com ✗ | cou-cerebro |
-| 6 | [calmo] Cérebro numa tigela com água vira a mistura. No barril, o couro sai curtido e molhado. | Tigela + água + cérebro → Tigela de Mistura para Curtimento com Cérebro; personagem no Barril de Tanino; sai Couro (Bruto, Molhado); tigela volta vazia | cou-mistura, cou-curtimento |
-| 7 | [sério] Molhado não serve. Pendura no suporte: sete dias de jogo, com vinte graus ou mais. Chuva para tudo. | Couro no Suporte para Secagem de Couro; contador 7 DIAS + chip 20 °C; vira chuva: chip SECAGEM PARADA | cou-secar, cou-secar-prazo |
-| 8 | [empolgado] Seco, vira tiras: vinte e cinco do grande, doze do médio, seis do pequeno. | Couro seco + faca/tesoura → pilha de Tiras de Couro; três cartões 25 · 12 · 6 | cou-tiras |
-| 9 | [confiante] E as peças: saco de pele com Costura um, jaqueta com quatro, mochila com cinco. | Interior (`casaDentro()`): três cartões Saco de Pele · Jaqueta de Pele · Mochila Pequena de Couro com chip de Costura | cou-saco, cou-jaqueta, cou-mochila |
-| 10 | [curioso] Qual peça você faria primeiro? | Os três itens lado a lado; COMENTA AÍ | cou-saco |
+| 0 | Esquartejou o animal no chão? Perdeu o couro. | Vaca morta no chão, ele agachado esquartejando, sangue; o gancho vazio ao fundo; chip PELE ✗ | cou-so-gancho |
+| 1 | A pele só sai no gancho. Daí são quatro passos… | Vaca pendurada no gancho; ele tira a pele e ANDA pelas estações: gancho → cavalete → balde → suporte, com a pele na mão (ícone) mudando de estado; chips dos 4 passos | cou-so-gancho, cou-cadeia |
+| 2 | Cada passo tem sua estação… | Câmera percorre cavalete → balde de curtir → suporte, um chip em cada, no instante da palavra | cou-estacoes |
+| 3 | No cavalete, a raspadeira tira a carne e depois o pelo. E ela gasta. | Ele raspando no cavalete (Making), raspadeira na mão, poeira de pelo; pele com pelo → bruta | cou-raspadeira |
+| 4 | A de osso sai com Entalhe dois… | Ele entalhando osso + faca; a raspadeira de osso nasce (brilho) | cou-raspadeira-fazer |
+| 5 | Para curtir, precisa de cérebro… | Cabeça da vaca pendurada no gancho; ele descarna: crânio + cérebro; cabeça podre com ✗ | cou-cerebro |
+| 6 | Cérebro numa tigela com água vira a mistura… | Ele mexendo o balde de curtir (TanningBucket): água + cérebro → mistura; sai o couro curtido e a tigela vazia | cou-mistura, cou-curtimento |
+| 7 | Molhado não serve. Pendura no suporte… | Ele pendura o couro no suporte de secagem (Tying); couro esticado aparece; passa o tempo; vem a chuva (SECAGEM PARADA) | cou-secar, cou-secar-prazo |
+| 8 | Seco, vira tiras… | Ao lado do suporte, couro seco + tesoura → pilha de tiras; cartões 25 · 12 · 6 | cou-tiras |
+| 9 | E as peças… | Interior (`casaDentro()`): três cartões Saco · Jaqueta · Mochila + chip de Costura | cou-saco, cou-jaqueta, cou-mochila |
+| 10 | Qual peça você faria primeiro? | Os três itens lado a lado; COMENTA AÍ | cou-saco |
 
-## Elementos (conferir no catálogo antes de criar)
-- `python ferramentas/catalogo_aviso.py --ficha 39` e `--aprovados`: gancho de açougueiro (EP38), animal, fazenda, `casaDentro()`.
-- Estações (cavalete, barril de tanino, suporte de secagem G/M/P): sprite/malha do jogo; sem sprite extraído, só ícone ou chip. Avisar o Jose.
-- Ícones `Item_*`: Pele, Couro Bruto/Molhado, Raspadeira, Raspadeira de Osso, Cérebro de Animal, Tigela de Mistura, Tiras de Couro, Saco de Pele, Jaqueta de Pele, Mochila Pequena de Couro: conferir nome do ícone no repo.
-- Animação de raspar/curtir: só se houver clipe em `pipeline/pz/lista.json`; sem ele, personagem parado + ícone.
+## Elementos NOVOS no repo (avisar o Jose; ainda sem aprovação no catálogo)
+- Tiles: `crafted_04_120`, `crafted_05_73/74/75/76/77`, `crafted_05_108-111`, `crafted_05_128/129/132/133` (+ `meta.js` regerado).
+- Animações do jogo: `cow_dead`, `cow_onhook` (assets/animais.js); `s_making`, `s_tanbucket`, `s_takerack`, `s_tying` (assets/pz/models.js).
 - Tela do jogo: sem print de receita de couro em `referencias/telas-do-jogo/` → só cartões e chips.
 - Reserva (não usados): `cou-tamanhos`, `cou-luvas-calca`.
 
