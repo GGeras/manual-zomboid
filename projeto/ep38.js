@@ -5,7 +5,8 @@
 // Sem clipe de esquartejar extraído: personagem ajoelhado parado (s_lootlow) e o corte vem do cfg. Regra 4.7: todo quadro de personagem termina com PZ.apoiar.
 import { THREE, PZ, pose, S, light, prop, scene, U } from './engine.js';
 import { run } from './ep3d.js';
-import { fazenda, camOn, tileLuz, clima } from './cenarios.js';
+import { cena } from './tiles.js';
+import { fazenda, PISO, arvore, camOn, tileLuz, clima } from './cenarios.js';
 import { aberturaZumbi, pocaSangue } from './animacoes.js';
 const { clamp, lerp, easeOut, face } = U;
 
@@ -29,24 +30,30 @@ const ESC = Math.max(1, (VACA_GANCHO.alt + .1) / (124 * K * UPV.y));   // o post
 const HP = HOOK.position.clone().addScaledVector(UPV, 28 * K * ESC).addScaledVector(RT, -29 * K * ESC);   // ponto do gancho de ferro (local ao cenário)
 const HK = { x: HP.x + BASE.x - HI[0], z: HP.z + BASE.z - HI[1], y: HP.y };
 C.G.children.forEach(m => { if (/^f_bushes/.test(m.userData.tile || '') && Math.hypot(m.position.x - HOOK.position.x, m.position.z - HOOK.position.z) < 3.2) m.visible = false; });   // o arbusto do terreiro (i -1.5, j 3.8) ficava no meio das cenas
+// take do atropelamento: estrada de asfalto do jogo (piso floors_exterior_street_01) com calçadas, grama, árvores e arbustos do jogo
+const EC = cena(300, 75), E = (i, j) => EC.at(i, j), EST = { C: EC };
+EC.chao(PISO.grama, -22, -12, 22, 12, { seed: 7 }); EC.chao(PISO.asfalto, -22, 0, 22, 3, { y: .02 }); EC.chao(PISO.calcada, -22, -1, 22, -1, { y: .025 }); EC.chao(PISO.calcada, -22, 4, 22, 4, { y: .025 });
+for (let k = 0; k < 14; k++) { arvore(EC, -20 + k * 3.1, -3 - (k % 3) * .9, 'verao', k); arvore(EC, -19 + k * 3.3, 6 + (k % 2) * 1.1, 'verao', k + 1); }
+for (let k = 0; k < 22; k++) EC.obj('f_bushes_1_' + [100, 101, 103, 105, 108, 111, 114][k % 7], -21 + k * 1.95, k % 2 ? -2.2 : 5.4, { w: .55, d: .55 });
 const POCA = pocaSangue(BASE.x, BASE.z + .2, 1);
-const VACA_CHAO = mk('A_cow', W(-3.4, 3.4), .3, FP), VACA_PE = mk('A_cow', W(-3.4, 3.4), .3), ESQUELETO = mk('A_cowskel', { x: HK.x - .7, z: HK.z + .1 }, 2.2, FP), OVELHA = mk('A_sheep', W(-3.2, 5.2), .6), GALINHA = mk('A_hen', W(1.2, 5.2), -.8);
+const VACA_ATR = mk('A_cow', E(0, 2), 0, FP), VACA_CHAO = mk('A_cow', W(-3.4, 3.4), .3, FP), VACA_PE = mk('A_cow', W(-3.4, 3.4), .3), ESQUELETO = mk('A_cowskel', { x: HK.x - .7, z: HK.z + .1 }, 2.2, FP), OVELHA = mk('A_sheep', W(-3.2, 5.2), .6), GALINHA = mk('A_hen', W(1.2, 5.2), -.8);
 VACA_GANCHO.p = { x: HK.x, z: HK.z };
 const CHAO = a => { a.g.rotation.set(0, a.ry, 0); a.g.position.set(a.p.x, 0, a.p.z); pose2(a, 'cow_dead'); pisar(a, .02); };      // abatida no chão (Cow_Dead do jogo)
 const PE = a => { a.g.rotation.set(0, a.ry, 0); a.g.position.set(a.p.x, 0, a.p.z); };                              // em pé
 const PEND = a => { a.g.rotation.set(0, a.ry, 0); a.g.position.set(HK.x, 0, HK.z); pose2(a, 'cow_onhook'); pisar(a, .02); };    // pendurada no gancho (Cow_OnHook do jogo): cabeça no chão, cascos no gancho
-const ANIM = [VACA_CHAO, VACA_GANCHO, VACA_PE, ESQUELETO, OVELHA, GALINHA];
+const ANIM = [VACA_ATR, VACA_CHAO, VACA_GANCHO, VACA_PE, ESQUELETO, OVELHA, GALINHA];
 const CAR = PZ.vehicle('normal', '#6b7a8f'); scene.add(CAR);
 
 // ---------- personagem ----------
-const clip = (name, lf, o = {}) => { pose(S, Object.assign({ ry: .8, clip: [name, lf, o.loop !== false, o.up] }, o)); S.bat.visible = false; S.hammer.visible = !!o.martelo; PZ.apoiar(S, 0); };
+const HAM = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_hammer', 'hammer')), FACA = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_knife', 'huntingknife'));   // itens do jogo presos no osso de item da mão
+const clip = (name, lf, o = {}) => { pose(S, Object.assign({ ry: .8, clip: [name, lf, o.loop !== false, o.up] }, o)); S.bat.visible = false; S.hammer.visible = false; HAM.visible = !!o.martelo; FACA.visible = !!o.faca; PZ.apoiar(S, 0); };
 const p01 = (lf, len) => lf / Math.max(len, 1);
 const SY = .64;   // personagem mais alto (regra 4.3: pés acima de 1580 px)
 const EU = W(-2.0, 3.9);   // ao lado do gancho, de frente para ele
 const RYG = face(EU.x, EU.z, HK.x, HK.z);
 
 // ---------- luz e estado ----------
-const reset = () => { ANIM.forEach(a => { a.g.visible = false; PE(a); }); HOOK.visible = POCA.visible = CAR.visible = false; clima('sol', 1); light('day'); tileLuz(new THREE.Color(1.7, 1.7, 1.7)); C.show(); };
+const reset = () => { ANIM.forEach(a => { a.g.visible = false; PE(a); }); HOOK.visible = POCA.visible = CAR.visible = false; clima('sol', 1); light('day'); tileLuz(new THREE.Color(1.7, 1.7, 1.7)); C.show(); EC.G.visible = false; };
 const so = (...l) => l.forEach(a => { a.g.visible = true; });
 
 const TOMADAS = [
@@ -57,7 +64,7 @@ const TOMADAS = [
   (lf, f, len, c) => { reset(); HOOK.visible = true; so(VACA_CHAO, VACA_GANCHO); CHAO(VACA_CHAO); PEND(VACA_GANCHO);
     clip('s_idle', lf, { x: EU.x, z: EU.z, ry: RYG }); camOn(c, (VACA_CHAO.p.x + HK.x) / 2, HK.z - .2, lerp(11, 10, easeOut(p01(lf, len))), SY); },
   // 2 — a faca: parado diante do gancho
-  (lf, f, len, c) => { reset(); HOOK.visible = true; so(VACA_CHAO); CHAO(VACA_CHAO); VACA_CHAO.g.position.x += 1.4; clip('s_idle', lf, { x: EU.x, z: EU.z, ry: RYG });
+  (lf, f, len, c) => { reset(); HOOK.visible = true; so(VACA_CHAO); CHAO(VACA_CHAO); VACA_CHAO.g.position.x += 2.4; VACA_CHAO.g.position.z -= .6; clip('s_idle', lf, { x: EU.x, z: EU.z, ry: RYG, faca: true });
     camOn(c, EU.x + .6, EU.z - .2, lerp(7.4, 6.6, easeOut(p01(lf, len))), SY); },
   // 3 — fazer o gancho: martelando ao lado da estrutura
   (lf, f, len, c) => { reset(); HOOK.visible = true; clip('s_hammer', lf, { x: HK.x - 1.0, z: HK.z + .8, ry: face(HK.x - 1.0, HK.z + .8, HK.x, HK.z), martelo: true });
@@ -65,17 +72,24 @@ const TOMADAS = [
   // 4 — quem vai ao gancho: vaca e ovelha de um lado, galinha do outro (modelos do jogo, parados)
   (lf, f, len, c) => { reset(); HOOK.visible = true; so(VACA_PE, OVELHA, GALINHA); PE(VACA_PE); VACA_PE.g.position.set(HK.x - 1.9, 0, HK.z + 1.2); OVELHA.g.position.set(HK.x - .7, 0, HK.z + 1.7);
     GALINHA.g.position.set(HK.x + 1.9, 0, HK.z + 1.5); idle(VACA_PE, lf); idle(OVELHA, lf + 20); idle(GALINHA, lf + 9);
-    clip('s_idle', lf, { x: HK.x + .5, z: HK.z + 2.1, ry: Math.PI }); camOn(c, lerp(HK.x - 1.6, HK.x + 1.4, easeOut(p01(lf, len))), HK.z + 1.4, lerp(10.5, 8.5, easeOut(p01(lf, len))), SY); },
+    clip('s_idle', lf, { x: HK.x + .5, z: HK.z + 2.3, ry: Math.PI }); camOn(c, lerp(HK.x - 1.6, HK.x + 1.4, easeOut(p01(lf, len))), HK.z + 1.4, lerp(10.5, 8.5, easeOut(p01(lf, len))), SY); },
   // 5 — o nível de Abate: animal no gancho, personagem de frente para ele
   (lf, f, len, c) => { reset(); HOOK.visible = true; so(VACA_GANCHO); PEND(VACA_GANCHO); clip('s_idle', lf, { x: EU.x, z: EU.z, ry: RYG });
     camOn(c, HK.x - .8, HK.z + .6, lerp(7.6, 6.8, easeOut(p01(lf, len))), SY); },
   // 6 — a cada 2 níveis: mesmo plano, mais aberto
   (lf, f, len, c) => { reset(); HOOK.visible = true; so(VACA_GANCHO); PEND(VACA_GANCHO); clip('s_idle', lf, { x: EU.x, z: EU.z, ry: RYG });
     camOn(c, HK.x - .8, HK.z + .6, lerp(6.8, 6.2, easeOut(p01(lf, len))), SY); },
-  // 7 — tempo e atropelado: o animal espera; na 2ª metade um carro passa pela trilha
+  // 7 — tempo: o animal espera no gancho (12 h)
   (lf, f, len, c) => { reset(); HOOK.visible = true; so(VACA_GANCHO); PEND(VACA_GANCHO); const k = p01(lf, len);
-    if (k > .55) { CAR.visible = true; const u = clamp((k - .55) / .4); CAR.position.set(lerp(HK.x - 9, HK.x + 9, u), 0, HK.z + 4.2); CAR.rotation.y = 0; }
     clip('s_idle', lf, { x: EU.x, z: EU.z, ry: RYG }); camOn(c, HK.x - .4, HK.z + 1.5, lerp(10.5, 10, easeOut(k)), SY); },
+  // 8 — atropelado: take próprio na estrada. A vaca está na pista, o carro vem e a atropela (cai na pista; o carro passa por cima)
+  (lf, f, len, c) => { reset(); C.G.visible = false; EC.show(); const k = p01(lf, len), HIT = .49, XV = E(0, 2).x, ZV = E(0, 2).z;
+    CAR.visible = true; CAR.position.set(XV + lerp(-11, 7, k), 0, ZV + .15); CAR.rotation.y = 0;
+    so(VACA_ATR); const g = VACA_ATR;
+    if (k < HIT) { g.p = { x: XV, z: ZV }; g.ry = Math.PI; PE(g); idle(g, lf); }
+    else { const u = clamp((k - HIT) / .18); g.p = { x: XV + .5 + 1.4 * easeOut(u), z: ZV + .05 }; g.ry = Math.PI + .5 * easeOut(u); CHAO(g); }
+    const PS = E(-1.2, -.55); clip('s_idle', lf, { x: PS.x, z: PS.z, ry: face(PS.x, PS.z, XV, ZV) });   // o sobrevivente na calçada, olhando a pista
+    camOn(c, XV + .2, ZV - .9, lerp(15, 13, easeOut(k)), SY); },
   // 8 — sangue: poça no chão cresce (sem balde, escorre)
   (lf, f, len, c) => { reset(); HOOK.visible = POCA.visible = true; so(VACA_GANCHO); PEND(VACA_GANCHO); const k = p01(lf, len); POCA.scale.set(Math.max(.01, easeOut(clamp(k * 1.6))), 1, Math.max(.01, easeOut(clamp(k * 1.6))) * .8);
     clip('s_idle', lf, { x: EU.x, z: EU.z, ry: RYG }); camOn(c, HK.x - .8, HK.z + .6, lerp(7.2, 6.4, easeOut(k)), SY); },

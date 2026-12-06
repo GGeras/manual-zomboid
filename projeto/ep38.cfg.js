@@ -11,7 +11,8 @@ const TXT = [
   "Vaca, porco, ovelha e cervo vão ao gancho. Galinha, peru e coelho, não.",
   "Com Abate zero, toda a carne sai Corte Ruim. O nível é que traz o Corte Nobre.",
   "E a cada dois níveis, até cinquenta por cento mais carne.",
-  "Esperou demais? Depois de doze horas, rende cada vez menos. Atropelado, só metade.",
+  "Esperou demais? Depois de doze horas, rende cada vez menos.",
+  "Atropelado, só metade.",
   "Leve um balde: no gancho, o sangue é coletado. Sem ele, escorre.",
   "No fim, sobra o esqueleto, e dele saem os ossos.",
   "Você já esquartejou no chão sem saber?"
@@ -21,8 +22,8 @@ window.EP = {
   itens: ["Item_Steak", "Item_SteakRotten", "Item_HuntingKnife", "Item_Hammer", "Item_Plank", "Item_Nails", "Item_LargeHook", "Item_MeatHook", "Item_Bucket", "Item_Bones", "Item_Skull_CowFemale"],
   OFF: 1.3,
   luz: { padrao: 'exterior-dia' },
-  T: [0.0, 4.76, 9.14, 13.62, 21.5, 29.19, 35.14, 40.65, 47.78, 53.4, 58.19], END: 61.61,
-  scenes: [{ at: 0 }, { at: 1, lab: LAB }, { at: 2, lab: LAB }, { at: 3, lab: LAB }, { at: 4, lab: LAB }, { at: 5, lab: LAB }, { at: 6, lab: LAB }, { at: 7, lab: LAB }, { at: 8, lab: LAB }, { at: 9, lab: LAB }, { at: 10 }],
+  T: [0.0, 4.76, 9.14, 13.62, 21.5, 29.19, 35.14, 40.65, 45.0, 47.78, 53.4, 58.19], END: 61.61,
+  scenes: [{ at: 0 }, { at: 1, lab: LAB }, { at: 2, lab: LAB }, { at: 3, lab: LAB }, { at: 4, lab: LAB }, { at: 5, lab: LAB }, { at: 6, lab: LAB }, { at: 7, lab: LAB }, { at: 8, lab: LAB }, { at: 9, lab: LAB }, { at: 10, lab: LAB }, { at: 11 }],
   titles: [
     { i: 0, a: "No chão:", b: "menos carne", aSize: 110, size: 120 },
     { i: 1, a: "No gancho:", b: "4,7× mais", col: 'green', aSize: 110, size: 128 },
@@ -32,9 +33,10 @@ window.EP = {
     { i: 5, a: "Abate decide", b: "o corte", col: 'yellow', aSize: 110, size: 120 },
     { i: 6, a: "Nível:", b: "+50% de carne", col: 'green', aSize: 110, size: 100 },
     { i: 7, a: "Esperou?", b: "rende menos", aSize: 110, size: 120 },
-    { i: 8, a: "Balde:", b: "sangue coletado", col: 'yellow', aSize: 110, size: 100 },
-    { i: 9, a: "Sobra o", b: "esqueleto", col: 'green', aSize: 110, size: 120 },
-    { i: 10, a: "No chão,", b: "sem saber?", aSize: 110, size: 120 }
+    { i: 8, a: "Atropelado:", b: "só metade", col: 'yellow', aSize: 110, size: 120 },
+    { i: 9, a: "Balde:", b: "sangue coletado", col: 'yellow', aSize: 110, size: 100 },
+    { i: 10, a: "Sobra o", b: "esqueleto", col: 'green', aSize: 110, size: 120 },
+    { i: 11, a: "No chão,", b: "sem saber?", aSize: 110, size: 120 }
   ],
   extras(H) {
     const { F, C, M, el } = H, G = '#8fe04a', RD = '#ff3d55', Y = '#ffb020', B = '#efe5cf';
@@ -81,8 +83,11 @@ window.EP = {
     seq(3, [["+30 XP CARPINTARIA", Y, W(3, 'um gancho') + 20, null]], 950, 34);
 
     // 4 — quem vai ao gancho: vaca, porco, ovelha e cervo ✓; galinha, peru e coelho ✗ (os modelos de vaca, ovelha e galinha estão na cena)
-    item(4, 'Item_MeatHook', 'GANCHO', W(4, 'ovelha'), W(4, 'Galinha'));
-    seq(4, [["✓ VAI AO GANCHO", G, W(4, 'Vaca'), W(4, 'Galinha')], ["✗ NÃO VAI", RD, W(4, 'Galinha'), null]], 850, 52);
+    // lista com ícone (arte do jogo: animal abatido) e nome, um por vez no instante da palavra
+    seq(4, [["✓ VAI AO GANCHO", G, W(4, 'Vaca'), null]], 488, 32);
+    H.items(4, [["Item_CowBlack_Dead", "VACA", W(4, 'Vaca')], ["Item_PigPink_Dead", "PORCO", W(4, 'porco')], ["Item_SheepWhite_Dead", "OVELHA", W(4, 'ovelha')], ["Item_DeerMale_Dead", "CERVO", W(4, 'cervo')]], { top: 594, size: 140, gap: 14 });
+    seq(4, [["✗ NÃO VAI", RD, W(4, 'Galinha'), null]], 790, 32);
+    H.items(4, [["Item_Chicken_HenWhite_Dead", "GALINHA", W(4, 'Galinha')], ["Item_Turkey_Dead", "PERU", W(4, 'peru')], ["Item_RabbitDead", "COELHO", W(4, 'coelho')]], { top: 894, size: 140, gap: 14 });
 
     // 5 — o nível de Abate decide o corte (fome do corte: ruim x1, comum x2, nobre x3)
     H.panel(5, 'CORTE', [['CORTE RUIM', 'FOME x1', `color:${RD}`], ['CORTE COMUM', 'FOME x2', `color:${Y}`], ['CORTE NOBRE', 'FOME x3', `color:${G}`]], W(5, 'Corte Ruim'), { style: 'left:120px;top:580px;width:840px' });
@@ -94,20 +99,25 @@ window.EP = {
 
     // 7 — tempo e atropelado: 12 h, depois cada vez menos; atropelado rende metade
     { const id = nid('ct'); el('div', 'chip', '0 H', H.sc(7), `left:0;right:0;margin:0 auto;width:max-content;text-align:center;top:530px;color:${Y};font:800 80px/1.1 var(--mono);padding:24px 44px;border-color:${Y}`).id = id;
-      M.enter('#' + id, { at: W(7, 'Depois de'), frames: 9, ease: 'snapSettle', from: { scale: 1.6 } }); M.count('#' + id, { at: W(7, 'Depois de'), from: 0, to: 12, frames: 36, round: true, format: v => v + ' H' }); M.hide('#' + id, W(7, 'Atropelado')); }
+      M.enter('#' + id, { at: W(7, 'Depois de'), frames: 9, ease: 'snapSettle', from: { scale: 1.6 } }); M.count('#' + id, { at: W(7, 'Depois de'), from: 0, to: 12, frames: 36, round: true, format: v => v + ' H' }); }
     H.item(7, 'Item_Steak', 'FRESCO', W(7, 'Esperou'), { left: 460, top: 690, size: 150, off: W(7, 'rende cada') });
-    H.item(7, 'Item_SteakRotten', 'PODRE', W(7, 'rende cada'), { left: 460, top: 690, size: 150, off: W(7, 'Atropelado') });
-    seq(7, [["DEPOIS DE 12 H: RENDE MENOS", RD, W(7, 'Depois de'), W(7, 'Atropelado')], ["ATROPELADO: METADE", Y, W(7, 'Atropelado'), null]], 890, 34);
+    H.item(7, 'Item_SteakRotten', 'PODRE', W(7, 'rende cada'), { left: 460, top: 690, size: 150 });
+    seq(7, [["DEPOIS DE 12 H: RENDE MENOS", RD, W(7, 'Depois de'), null]], 890, 34);
 
-    // 8 — balde: no gancho o sangue é coletado; sem ele, escorre
-    item(8, 'Item_Bucket', 'BALDE', W(8, 'balde'), null);
-    seq(8, [["COM BALDE: SANGUE COLETADO", G, W(8, 'no gancho'), W(8, 'Sem ele')], ["SEM BALDE: ESCORRE", RD, W(8, 'Sem ele'), null]], 850, 38);
+    // 8 — atropelado: take próprio na estrada; a carne rende metade
+    { const id = nid('ct'); el('div', 'chip', '50%', H.sc(8), `left:0;right:0;margin:0 auto;width:max-content;text-align:center;top:530px;color:${Y};font:800 80px/1.1 var(--mono);padding:24px 44px;border-color:${Y}`).id = id;
+      M.enter('#' + id, { at: W(8, 'metade') - 6, frames: 9, ease: 'snapSettle', from: { scale: 1.6 } }); }
+    seq(8, [["ATROPELADO: METADE", Y, W(8, 'só metade') - 6, null]], 710, 34);
 
-    // 9 — ossos do esqueleto
-    H.items(9, [["Item_Bones", "OSSOS", W(9, 'ossos')], ["Item_Skull_CowFemale", "CRÂNIO", W(9, 'ossos') + 8]], { top: 540, size: 170, gap: 60 });
-    seq(9, [["RECOLHER OSSOS DO ESQUELETO", Y, W(9, 'esqueleto'), null]], 770, 32);
+    // 9 — balde: no gancho o sangue é coletado; sem ele, escorre
+    item(9, 'Item_Bucket', 'BALDE', W(9, 'balde'), null);
+    seq(9, [["COM BALDE: SANGUE COLETADO", G, W(9, 'no gancho'), W(9, 'Sem ele')], ["SEM BALDE: ESCORRE", RD, W(9, 'Sem ele'), null]], 850, 38);
 
-    // 10 — CTA
-    seq(10, [["COMENTA AÍ", G, P(10, .55), null]], 850, 44);
+    // 10 — ossos do esqueleto
+    H.items(11, [["Item_Bones", "OSSOS", W(10, 'ossos')], ["Item_Skull_CowFemale", "CRÂNIO", W(10, 'ossos') + 8]], { top: 540, size: 170, gap: 60 });
+    seq(10, [["RECOLHER OSSOS DO ESQUELETO", Y, W(10, 'esqueleto'), null]], 790, 32);
+
+    // 11 — CTA
+    seq(11, [["COMENTA AÍ", G, P(11, .55), null]], 850, 44);
   }
 };
