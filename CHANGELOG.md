@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-06 · jose (Claude) · Passagem do EP38 para o Bruno: `canal/passagem-ep38.md` (pronto, falta, prompt). Por quê: pedido do Jose para a última leva de melhorias.
 - 2026-12-06 · jose (Claude) · EP38 v5 (refino): cena 8 (atropelado) ganhou a fala "e com carne bem pior" (fato aba-atropelado) + chip, pois durava só 2,3 s; cascos da vaca agora encostam no gancho; tempos da voz atualizados. Inspeção 0 avisos. Por quê: pedido do Jose de validar tempo e qualidade dos elementos.
 - 2026-12-06 · jose (Claude) · EP38 v4 (revisão do Jose, 0:15 / 0:23 / 0:46): martelo e faca do jogo presos no osso da mão (`PZ.attach` Prop1); cena 4 com lista de ícones+nomes (vão: vaca, porco, ovelha, cervo; não vão: galinha, peru, coelho; ícones `Item_*_Dead`); "Atropelado, só metade" virou cena própria (nº 8) numa estrada, vaca atropelada pelo carro, sobrevivente na calçada; roteiro, `ns38.json`, `ep38.ep.json` e cfg renumerados (12 cenas). Inspeção 0 avisos. Por quê: feedback do Jose.
 - 2026-12-06 · jose (Claude) · EP38 v3 (revisão do Jose: vaca atravessando o chão, arbusto no meio, esqueleto fraco): vaca/esqueleto apoiados no chão pela caixa do modelo, arbusto do terreiro ocultado, poste do gancho ajustado à vaca pendurada, esqueleto com a textura real `CowBull_Skeleton_Butchered` (`pz.js`, `tex.js`, `lista.json`). Inspeção 0 avisos. Por quê: feedback do Jose nos quadros.
