@@ -18,10 +18,34 @@
   [
    "vehicle_engine_1",
    {
-    "f": 8,
-    "dt": 0.2
+    "c": 8,
+    "dt": 0.0
    },
    -16
+  ],
+  [
+   "vehicle_skid",
+   {
+    "c": 8,
+    "k": 0.18
+   },
+   -15
+  ],
+  [
+   "VehicleCrash1",
+   {
+    "c": 8,
+    "k": 0.3
+   },
+   -9
+  ],
+  [
+   "animal_cow_vocal_stressed_01",
+   {
+    "c": 8,
+    "k": 0.32
+   },
+   -13
   ]
  ],
  "capa": {
@@ -63,7 +87,7 @@
    "survivalgame"
   ]
  },
- "roteiro": "[tenso] Esquartejou o animal no chão? Perdeu carne e todo o couro. [surpreso] No gancho, o mesmo animal rende quase cinco vezes mais. [calmo] Primeiro, uma faca. Sem ela o menu fica fechado. [confiante] O gancho você mesmo faz: Carpintaria três, martelo, duas tábuas, dois pregos e um gancho grande. [sério] Vaca, porco, ovelha e cervo vão ao gancho. Galinha, peru e coelho, não. [curioso] Com Abate zero, toda a carne sai Corte Ruim. O nível é que traz o Corte Nobre. [empolgado] E a cada dois níveis, até cinquenta por cento mais carne. [sério] Esperou demais? Depois de doze horas, rende cada vez menos. [sério] Atropelado, só metade, e com carne bem pior. [calmo] Leve um balde: no gancho, o sangue é coletado. Sem ele, escorre. [curioso] No fim, sobra o esqueleto, e dele saem os ossos. [curioso] Você já esquartejou no chão sem saber?",
+ "roteiro": "[tenso] Esquartejou o animal no chão? Perdeu carne e todo o couro. [surpreso] No gancho, o mesmo animal rende quase cinco vezes mais. [calmo] Primeiro, uma faca. Sem ela, Esquartejar fica bloqueado. [confiante] O gancho você mesmo faz: Carpintaria três, martelo, duas tábuas, dois pregos e um gancho grande. [sério] Vaca, porco, ovelha e cervo vão ao gancho. Galinha, peru e coelho, não. [curioso] Com Abate zero, toda a carne sai Corte Ruim. O nível é que traz o Corte Nobre. [empolgado] E a cada dois níveis, até cinquenta por cento mais carne. [sério] Esperou demais? Depois de doze horas, rende cada vez menos. [sério] Animal atropelado? Rende só metade, e com carne bem pior. [calmo] Leve um balde: no gancho, o sangue é coletado. Sem ele, escorre. [curioso] No fim, sobra o esqueleto, e dele saem os ossos. [curioso] Use faca, balde e gancho. Você já esquartejou no chão sem saber?",
  "sem_sufixo": true,
  "fatos": [
   "aba-chao-menos",
@@ -80,15 +104,12 @@
  ],
  "itens": [
   "Item_Steak",
-  "Item_SteakRotten",
   "Item_HuntingKnife",
   "Item_Hammer",
   "Item_Plank",
   "Item_Nails",
   "Item_LargeHook",
-  "Item_MeatHook",
   "Item_Bucket",
-  "Item_Bones",
   "Item_Skull_CowFemale"
  ]
 }

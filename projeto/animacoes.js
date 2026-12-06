@@ -17,7 +17,7 @@ export const ANIMACOES = {
   armadilhaJogo: { nome: 'Armadilhas do jogo no chão (aberta, fechada e tremendo com o bicho preso)', ep: '36', cena: 1, uso: 'armadilhas (arm-tipos, arm-barulho)' },
   iconeChao: { nome: 'Item do jogo como objeto no chão (bicho, isca), respeitando a profundidade', ep: '36', cena: 2, uso: 'bicho ou item sem modelo 3D' },
   bichoVem: { nome: 'Bicho chegando aos pulinhos, com sombra', ep: '36', cena: 3, uso: 'animais pequenos indo à isca' },
-  pocaSangue: { nome: 'Poça de sangue no chão', ep: '38', cena: 8, uso: 'sangue que escorre sem balde (aba-sangue)' },
+  pocaSangue: { nome: 'Sangue no chão com as manchas do jogo (blood_floor_*), crescendo aos poucos', ep: '38', cena: 9, uso: 'sangue que escorre sem balde (aba-sangue)' },
   sumirAosPoucos: { nome: 'Personagem some aos poucos ao entrar no mato', ep: '36', cena: 0, de: 0, ate: .55, uso: 'ir embora sem sumir de uma vez no quadro' },
 };
 
@@ -101,9 +101,21 @@ export function sombraBicho(m) {
 // ---------- personagem some aos poucos (o: 1 = inteiro, 0 = sumido); chamar com 1 no começo de cada quadro ----------
 export function sumirAosPoucos(h, o) { h.g.traverse(m => { if (!m.material) return; [].concat(m.material).forEach(x => { x.userData.op ??= [x.transparent, x.opacity]; const [t, v] = x.userData.op; x.transparent = o < 1 || t; x.opacity = v * o; }); }); }
 
-// ---------- EP38 (06/12): abate. Elemento NOVO (sem sprite do jogo): poça de sangue. Gancho = sprite do jogo crafted_04_120; vaca pendurada = clipe Cow_OnHook; esqueleto = malha Cow_Skeleton (extraídos do jogo). ----------
-// poça de sangue achatada no chão; k = 0..1 cresce
+// ---------- EP38 (06/12): abate. Gancho = sprite do jogo crafted_04_120; vaca pendurada = clipe Cow_OnHook; esqueleto = malha Cow_Skeleton (extraídos do jogo). ----------
+// sangue no chão = as manchas do jogo (assets/tiles/blood_floor_*: 64×32 px = um ladrilho no tamanho 1x), deitadas no piso com a mesma
+// projeção dos ladrilhos (tiles.js). Antes (v1) era um disco vermelho feito à mão. m.crescer(k), k = 0..1: as manchas aparecem uma a uma,
+// da pequena à grande, como o sangue escorrendo; m.visible liga e desliga tudo.
+const SANGUE = [['blood_floor_small_03', 0, 0], ['blood_floor_small_06', .28, -.12], ['blood_floor_med_02', -.22, .1], ['blood_floor_med_05', .1, .26],
+  ['blood_floor_large_01', -.05, -.05], ['blood_floor_large_03', .34, .18], ['blood_floor_large_05', -.3, -.22]];
+const KS = Math.SQRT2 / 64, DS = new THREE.Vector3(1, .82, 1).normalize(), RS = new THREE.Vector3(1, 0, -1).normalize(), US = new THREE.Vector3(0, 1, 0).addScaledVector(DS, -DS.y).normalize();
+function manchaGeo() { const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), p = g.attributes.position, uv = g.attributes.uv, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); uv.setXY(i, (32 + v.dot(RS) / KS) / 64, 1 - (16 - v.dot(US) / KS) / 32); } return g; }
+function manchaTex(n) { const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
+  const pr = new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = () => { console.warn('tile ausente: ' + n); res(); }; im.src = './assets/tiles/' + n + '.png'; });
+  if (window.__TILES) window.__TILES.push(pr); return t; }
 export function pocaSangue(x, z, k = 1) {
-  const m = new THREE.Mesh(new THREE.CircleGeometry(.6, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#5a0d12', transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-  m.position.set(x, .05, z); m.scale.set(Math.max(.01, k), 1, Math.max(.01, k) * .8); m.renderOrder = 3; prop(m); return m;
+  const g = new THREE.Group(), geo = manchaGeo();
+  SANGUE.forEach(([n, dx, dz], i) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: manchaTex(n), color: '#b8b8b8', transparent: true, alphaTest: .05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 - i * .1 }));
+    m.position.set(dx * k, .03 + i * .001, dz * k); m.scale.setScalar(Math.max(.6, k)); m.renderOrder = 3; g.add(m); });
+  g.position.set(x, 0, z); g.crescer = f => g.children.forEach((m, i) => { m.visible = f >= i / SANGUE.length; }); g.crescer(1); prop(g); return g;
 }

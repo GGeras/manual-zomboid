@@ -152,3 +152,6 @@ Nome que não está aqui: confira em `Translate/PTBR` antes de usar e acrescente
 | Defesa Contra Arranhões · Defesa Contra Mordidas | dicas da roupa |
 | Agulha · Linha · Pano · Tiras de Jeans · Tiras de Couro | itens |
 | Abate · Esquartejar · Gancho de Açougueiro · Corte Nobre · Corte Comum · Corte Ruim · Carne Bovina · Bife · Tendão de Animal · Recolher Ossos do Esqueleto | habilidade, menus e itens (EP38) |
+| Faca de Caça · Balde · Martelo de Garra · Tábua · Pregos · Gancho Grande · Crânio de Vaca · Osso de Animal · Pedaços de Osso | itens (EP38); fonte: `referencias/dados-do-jogo/itens.tsv` (Translate/PTBR do jogo, B42.22) |
+| Vaca · Touro · Bezerro · Porco · Porca · Ovelha · Carneiro · Cervo Macho · Cerva · Filhote de Veado · Galinha · Galo · Peru Macho · Perua · Coelho Macho · Coelho Fêmea | animais (EP38); fonte: `referencias/dados-do-jogo/animais.md` (Definitions + Translate/PTBR, B42.22) |
+| Requer uma Faca. · Se esquartejar sem um Gancho de Açougueiro, você obterá menos carne e nenhum couro. | dicas do menu de animal (EP38): Tooltip_Animal_NoKnifeButcher, Tooltip_Animal_BetterOnHook (fatos aba-faca, aba-chao-menos) |
