@@ -56,6 +56,12 @@ const FRIDGE = prop(new THREE.Group());
   [[.5, 1.55], [.5, .95]].forEach(([h, y]) => { const hd = box(.04, h * .5, .05, '#8a8a8a'); hd.position.set(.3, y, .37); FRIDGE.add(hd); }); }
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const SC = {
+  // 38 Abate (B42.22) — faca do jogo na mão, olhando o bife que o gancho rende (a faca é o requisito do menu)
+  '38': () => { const [x, z] = A(0, 0);
+    const fk = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_knife', 'huntingknife')); fk.visible = true;
+    pose(S, { x, z, ry: .75, clip: ['s_idle', +(q.get('f') || 6), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const bf = icon('Item_Steak', .5); bf.visible = true; bf.position.set(x + .85, .5, z - .55);
+    fit([S, bf], .82); },
   // 36 Armadilhas (B42.22) — ele indo embora; atrás, a gaiola do jogo e o coelho chegando (a armadilha só pega com você longe)
   '36': () => { const [x, z] = A(0, 0), ry = face(x, z, x - 1, z + .55);
     pose(S, { x: x - .45, z: z + .3, ry, clip: ['s_walk', +(q.get('f') || 8), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);

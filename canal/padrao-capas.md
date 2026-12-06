@@ -32,6 +32,7 @@ Vale para YouTube Shorts, Reels e TikTok: 1080x1920 (9:16), JPG. **Substitui o p
 | ESTAÇÕES | #E8D93A (fundo #141204→#3a3410) | 28–30 | calendário de 12 meses na base da fileira + brotos que crescem da direita (EP28) para a esquerda (EP30) |
 | ATRAÇÃO | #D6DEFF (fundo #090b14→#2a3050) | 31–33 | barulho que se espalha: anéis tracejados saindo do EP31 (direita) e esmaecendo até o EP33 (esquerda). EP31 "O HELICÓPTERO / CHAMA TODOS" · EP32 "FOGÃO ACESO / ADEUS BASE" · EP33 "ZUMBI MORTO / AINDA MATA" |
 | EP34–36 ESTOQUE | `#F0965A` | prateleiras com potes acumulando da direita (34) para a esquerda (36) | EP34 (direita, "TOMATE PODRE / VIRA HORTA"), EP35 (centro) e EP36 (esquerda) feitas |
+| EP37–39 OFÍCIO (proposto, a confirmar com o Jose) | `#D98B5F` (fundo #160b06→#40200f) | pontos de costura: duas linhas tracejadas com travessas atravessando as 3 capas | EP38 (centro) feita: "NO CHÃO PERDE / CARNE E COURO" |
 
 ## Estilo
 - Fundo: degradê escuro da cor do grupo, vinheta, granulado leve, motivo da fileira, poucos quadradinhos de pixel.
