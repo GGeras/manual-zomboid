@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-06 · jose (Claude) · Catálogo → Central (revisão, antes | depois): `animal.cowskel` (EP38), `acao.inHand/inHandL` (EP10), `cenario.casaDentro` (EP14), `cenario.floresta` (EP21), `animacao.ep.sentarNaBeirada` (EP33), `animacao.ep.sumirAosPoucos` (EP36); `catalogo.js` ganhou a prévia do esqueleto da vaca. Por quê: pedido do Jose.
 - 2026-12-06 · jose (Claude) · Grupo de capas OFÍCIO (EP37–39, cor `#D98B5F`, pontos de costura) aprovado pelo Jose. Por quê: decisão do Jose.
 - 2026-12-06 · jose (Claude) · EP38: capa v5 (grupo OFÍCIO, EP37–39, proposto; EP38 ao centro) — `referencias/capas/finais/ep38.jpg`; cena `38` em `capa3d.js`, grupo e motivo em `gerar_capas.py`, ícones `Item_MeatHook/HuntingKnife/Steak/Bucket`. Por quê: pedido do Jose.
 - 2026-12-06 · jose (Claude) · EP38 v7 final: voz real ElevenLabs (`audio/n38_elevenlabs.mp3`, `n38.tempos.txt`, 51,6 s; narração conferida com check_vo: OK), tempos refeitos, roteiro `aprovado`; vaca apoiada no chão com folga de 6 cm (pisava em ladrilho elevado). Inspeção 0 avisos. Por quê: pedido do Jose (final + voz + vaca entrando no chão). Rodar `ferramentasinal.bat 38`.
