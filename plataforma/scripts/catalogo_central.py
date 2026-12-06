@@ -3,7 +3,7 @@
 
 Uso (na raiz do repo):
   python plataforma/scripts/catalogo_central.py --previas      # sobe projeto/out/catalogo/*.mp4 (bucket privado 'catalogo')
-      antes de trocar, a prévia que estava no ar vai para anteriores/<id>~v<N>~<hash>.<ext> (só a última; a mais velha é apagada).
+      antes de trocar, a prévia que estava no ar vai para anteriores/<id>_v<N>_<hash>.<ext> (só a última; a mais velha é apagada).
       Assim a Central mostra atual × anterior lado a lado e o bucket não cresce: no máximo 2 prévias por item.
   python plataforma/scripts/catalogo_central.py --pendencias   # anotações abertas por etapa (para o Claude corrigir em lote)
   python plataforma/scripts/catalogo_central.py --resolver ID [ID...]   # marca as correções desses itens como feitas
@@ -54,17 +54,18 @@ def guardar_anterior(url, cab, id_, item):
     if not velho or not hv:
         return
     try:
+        # (o Supabase recusa '~' em nome de arquivo: InvalidKey)
         # versão da prévia velha: a das anotações feitas nela; senão a do banco, se o hash ainda é o mesmo
         r = req('GET', f'{url}/rest/v1/catalogo_revisoes?item_id=eq.{urllib.parse.quote(id_)}&hash=eq.{urllib.parse.quote(hv)}&select=versao&limit=1', cab)
         v = r[0]['versao'] if r else (item.get('versao') if item.get('hash') == hv else 0)
-        destino = f'anteriores/{id_}~v{v or 0}~{hv}{Path(velho).suffix}'
-        lst = req('POST', f'{url}/storage/v1/object/list/catalogo', cab, {'prefix': 'anteriores', 'search': id_ + '~', 'limit': 20})
-        antigos = [f"anteriores/{o['name']}" for o in lst if o.get('name', '').startswith(id_ + '~')]
+        destino = f'anteriores/{id_}_v{v or 0}_{hv}{Path(velho).suffix}'
+        lst = req('POST', f'{url}/storage/v1/object/list/catalogo', cab, {'prefix': 'anteriores', 'search': id_ + '_v', 'limit': 20})
+        antigos = [f"anteriores/{o['name']}" for o in lst if o.get('name', '').startswith(id_ + '_v')]
         if antigos:
             req('DELETE', f'{url}/storage/v1/object/catalogo', cab, {'prefixes': antigos})
         req('POST', f'{url}/storage/v1/object/copy', cab, {'bucketId': 'catalogo', 'sourceKey': velho, 'destinationKey': destino})
     except Exception as ex:
-        print(f'  (anterior de {id_} não guardada: {ex.__class__.__name__})')
+        print(f'  (anterior de {id_} não guardada: {ex.__class__.__name__} {getattr(ex, "read", lambda: b"")()[:200]!r})')
 
 
 def previas():
@@ -80,7 +81,8 @@ def previas():
             continue
         if item['previa_hash'] == h:
             continue
-        caminho = arq.name
+        # caminho novo a cada versão (<id>-<hash>.<ext>): sobrescrever o mesmo caminho fazia o cache servir a prévia velha como "atual"
+        caminho = f'{id_}-{h}{arq.suffix}'
         guardar_anterior(url, cab, id_, item)
         meta = arq.with_suffix('.json')   # mapa de cenário: conversão pixel -> mundo (mapa_catalogo.mjs)
         mapa = {'mapa': json.loads(meta.read_text(encoding='utf-8'))} if meta.exists() else {}
@@ -88,6 +90,12 @@ def previas():
             TIPOS[arq.suffix], {'x-upsert': 'true'})
         req('PATCH', f'{url}/rest/v1/catalogo_itens?id=eq.{urllib.parse.quote(id_)}', cab,
             {'previa_path': caminho, 'previa_hash': h, **mapa}, extra={'Prefer': 'return=minimal'})
+        velho = item.get('previa_path')
+        if velho and velho != caminho:   # a velha já foi copiada para anteriores/; não deixa lixo no bucket
+            try:
+                req('DELETE', f'{url}/storage/v1/object/catalogo', cab, {'prefixes': [velho]})
+            except Exception as ex:
+                print(f'  (prévia velha {velho} não apagada: {ex.__class__.__name__})')
         n += 1
         print('subiu', caminho)
     print(f'{n} prévia(s) enviada(s)')
