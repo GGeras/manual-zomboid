@@ -207,6 +207,10 @@ GRUPOS.append(dict(nome="ESTOQUE", cor="#F0965A", fundo=("#170b04", "#42220e"), 
          els=[("ic", "Item_JarGreen", 170, -6, "S", (0, -210)), ("ic", "Item_JarLid", 150, 10, "tr", None),
               ("ic", "Item_Vinegar", 150, -10, "tl", None), ("chip", "4 DIAS", 96, 6, "br", None)]),
 ]))
+# EP34 Sementes: direita (1º publicado)
+GRUPOS[-1]["eps"].insert(0, dict(ep="34", l1="TOMATE PODRE", l2="VIRA HORTA", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
+     els=[("ic", "Item_Seeds_Tomato", 170, -6, "S", (0, -210)), ("ic", "Item_Potato", 150, 10, "tr", None),
+          ("ic", "Item_KnifeParing", 150, -10, "tl", None), ("chip", "1 = 1", 96, 6, "br", None)]))
 # EP36 Armadilhas: esquerda (3º publicado, o mais novo)
 GRUPOS[-1]["eps"].append(dict(ep="36", l1="SUA ARMADILHA", l2="SÓ PEGA LONGE", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
      els=[("ic", "Item_Carrots", 160, -6, "S", (0, -210)), ("ic", "Item_Squirrel", 150, 10, "tr", None),
@@ -516,7 +520,7 @@ def row(g, gi, rep):
   <div class="ab tt" style="left:0;right:0;top:{300+s1+4}px;text-align:center;color:{cor};font-size:{s2}px;letter-spacing:-.04em;line-height:1;text-shadow:0 10px 0 #000">{e['l2']}</div>
   <div class="ab" style="right:60px;top:1415px;text-align:right;line-height:.9">
      <div class="mono" style="color:{BEGE};font-size:34px;opacity:.85">EP</div>
-     <div style="position:relative;font-size:150px;letter-spacing:-6px"><span style="position:absolute;right:-8px;top:8px;color:{cor};opacity:.55">{e['ep']}</span><span style="position:relative;color:#111;-webkit-text-stroke:5px {BEGE}">{e['ep']}</span></div></div>
+     <div style="position:relative;font-size:150px;letter-spacing:-6px"><span style="position:absolute;right:-8px;top:8px;color:{cor};opacity:.55">{e['ep']}</span><span style="position:relative;color:#111;paint-order:stroke fill;-webkit-text-stroke:10px {BEGE}">{e['ep']}</span></div></div>
   <img class="ab" src="{URI(LOGO)}" style="left:390px;top:1720px;width:300px">
 </div>'''
     h += '<div class="ab" style="inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(0,0,0,.55))"></div>'

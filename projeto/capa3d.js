@@ -62,6 +62,11 @@ const SC = {
     const gl = icon('Item_TrapCage', .78); gl.visible = true; gl.position.set(x + .55, .36, z - .5);
     const co = icon('Item_Rabbit', .46); co.visible = true; co.position.set(x + 1.15, .24, z - 1.05);
     fit([S, gl, co], .82); },
+  // 34 Sementes (B42.22) — o tomate podre na mão, erguido: ele olha o que ainda dá semente
+  '34': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: .75, ph: 0, amp: 0, hold: .9, look: -.22 }); S.bat.visible = false; S.hammer.visible = false;
+    const tp = icon('Item_TomatoRotten', .3); tp.visible = true; tp.position.copy(hand()).add(new THREE.Vector3(.02, .1, .03));
+    fit([S, tp], .8); },
   // 35 Conservas (B42.22) — o repolho podre na mão, erguido: ele olha a colheita perdida
   '35': () => { const [x, z] = A(0, 0);
     pose(S, { x, z, ry: .75, ph: 0, amp: 0, hold: .9, look: -.22 }); S.bat.visible = false; S.hammer.visible = false;
