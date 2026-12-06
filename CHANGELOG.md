@@ -3,6 +3,8 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-06 · jose (Claude) · EP38 Abate: roteiro de cenas e elementos v1 (`roteiros/ep38-abate.md`, 11 frases, fazenda, ícones e itens novos a aprovar); sem cfg, voz ou prévia. Por quê: pedido do Jose.
+- 2026-12-06 · jose (Claude) · EP38 (Abate e carne): 14 fatos validados no código do jogo B42.22 (`info-validada/abate.md`) e nomes PT-BR em `nomes-ptbr.md`; sem roteiro ainda. Por quê: pedido do Jose; o Bruno vai montar o roteiro.
 - 2026-12-06 · jose (Claude) · EP34 capa v5 (grupo ESTOQUE, direita): "TOMATE PODRE / VIRA HORTA", personagem com o tomate podre, ícones semente, batata e faca, chip "1 = 1", número do EP sem falha no "4" (contorno atrás do preenchimento) (`projeto/capa3d.js` cena 34, `capas/gerar_capas.py`, `referencias/capas/finais/ep34.jpg`). Por quê: pedido do Jose; o `final.bat 34` copia a capa pronta.
 - 2026-12-06 · jose (Claude) · EP34 mesclado (PR #134): linha `34=` removida de `ferramentas/branches.txt`; `final.bat 34` roda da main. Por quê: a branch do episódio foi mesclada.
 - 2026-12-06 · jose (Claude) · EP34 FINAL pronto: voz real ElevenLabs (`projeto/audio/n34_elevenlabs.mp3`, 41,8 s) com tempos casados (`n34.tempos.txt`); câmera dos takes 0 e 1 acompanha o personagem (ícones e rótulos alinhados com ele), casa mais escura (sem a mancha amarela forte da janela), rótulos do take 1 sem colar; roteiro aprovado e branch em `ferramentas/branches.txt` (final pelo universal `final.bat 34`; sem .bat novo por episódio); inspeção 0 avisos. Por quê: o Jose pediu revisar ícones/luz da casa e subir o final para o Bruno renderizar.

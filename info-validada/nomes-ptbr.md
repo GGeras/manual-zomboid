@@ -151,3 +151,4 @@ Nome que não está aqui: confira em `Translate/PTBR` antes de usar e acrescente
 | Costura · Remendar Furo · Adicionar Acolchoamento · Remover Remendo | menus |
 | Defesa Contra Arranhões · Defesa Contra Mordidas | dicas da roupa |
 | Agulha · Linha · Pano · Tiras de Jeans · Tiras de Couro | itens |
+| Abate · Esquartejar · Gancho de Açougueiro · Corte Nobre · Corte Comum · Corte Ruim · Carne Bovina · Bife · Tendão de Animal · Recolher Ossos do Esqueleto | habilidade, menus e itens (EP38) |
