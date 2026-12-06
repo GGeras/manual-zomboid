@@ -215,7 +215,7 @@ GRUPOS[-1]["eps"].insert(0, dict(ep="34", l1="TOMATE PODRE", l2="VIRA HORTA", sl
 GRUPOS[-1]["eps"].append(dict(ep="36", l1="SUA ARMADILHA", l2="SÓ PEGA LONGE", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
      els=[("ic", "Item_Carrots", 160, -6, "S", (0, -210)), ("ic", "Item_Squirrel", 150, 10, "tr", None),
           ("ic", "Item_Mousetrap", 150, -10, "tl", None), ("chip", "19H–5H", 96, 6, "br", None)]))
-# EP37–39: OFÍCIO (da matéria-prima ao material: agulha e linha). EP38 Abate: centro (2º publicado). Cor/motivo propostos (a confirmar com o Jose)
+# EP37–39: OFÍCIO (aprovado pelo Jose em 06/12). EP38 Abate: centro (2º publicado)
 GRUPOS.append(dict(nome="OFÍCIO", cor="#D98B5F", fundo=("#160b06", "#40200f"), eps=[
     dict(ep="38", l1="NO CHÃO PERDE", l2="CARNE E COURO", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_MeatHook", 170, -6, "S", (0, -210)), ("ic", "Item_HuntingKnife", 150, 10, "tr", None),
