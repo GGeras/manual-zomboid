@@ -52,7 +52,7 @@ export const usePrevia = (path: string | null) =>
     },
   })
 
-/** Prévia da versão anterior: o --previas guarda a que sai em anteriores/<id>~v<N>~<hash>.<ext> (só uma por item). */
+/** Prévia da versão anterior: o --previas guarda a que sai em anteriores/<id>_v<N>_<hash>.<ext> (só uma por item). */
 export const usePreviaAnterior = (itemId: string | null) =>
   useQuery({
     queryKey: ['previa-anterior', itemId],
@@ -60,11 +60,11 @@ export const usePreviaAnterior = (itemId: string | null) =>
     staleTime: 50 * 60_000,
     queryFn: async () => {
       const b = supabase.storage.from('catalogo')
-      const { data, error } = await b.list('anteriores', { search: `${itemId}~`, limit: 10 })
+      const { data, error } = await b.list('anteriores', { search: `${itemId}_v`, limit: 10 })
       if (error) throw new Error(error.message)
-      const f = (data ?? []).find((x) => x.name.startsWith(`${itemId}~`))
+      const f = (data ?? []).find((x) => x.name.startsWith(`${itemId}_v`))
       if (!f) return null
-      const m = f.name.slice(itemId!.length).match(/^~v(\d+)~([^.]*)\./)
+      const m = f.name.slice(itemId!.length).match(/^_v(\d+)_([^.]*)\./)
       const s = await b.createSignedUrl(`anteriores/${f.name}`, 3600)
       if (s.error) throw new Error(s.error.message)
       return { url: s.data.signedUrl, versao: m ? Number(m[1]) || null : null, hash: m?.[2] ?? null }
