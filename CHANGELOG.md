@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-06 · jose (Claude) · EP38 Abate rascunho v1: roteiro de cenas, `projeto/ep38.cfg.js`/`.js`/`.html`/`.ep.json`, `audio/ns38.json` e linha `38=` em `branches.txt`; gancho, poça de sangue e esqueleto novos em `animacoes.js`. Prévia: `ferramentas\previa.bat 38`. Por quê: pedido do Jose para renderizar o rascunho; sem voz real nem capa.
 - 2026-12-06 · jose (Claude) · EP38 (Abate e carne): 14 fatos validados no código do jogo B42.22 (`info-validada/abate.md`) e nomes PT-BR em `nomes-ptbr.md`; sem roteiro ainda. Por quê: pedido do Jose; o Bruno vai montar o roteiro.
 - 2026-12-06 · jose (Claude) · EP34 capa v5 (grupo ESTOQUE, direita): "TOMATE PODRE / VIRA HORTA", personagem com o tomate podre, ícones semente, batata e faca, chip "1 = 1", número do EP sem falha no "4" (contorno atrás do preenchimento) (`projeto/capa3d.js` cena 34, `capas/gerar_capas.py`, `referencias/capas/finais/ep34.jpg`). Por quê: pedido do Jose; o `final.bat 34` copia a capa pronta.
 - 2026-12-06 · jose (Claude) · EP34 mesclado (PR #134): linha `34=` removida de `ferramentas/branches.txt`; `final.bat 34` roda da main. Por quê: a branch do episódio foi mesclada.
