@@ -1,0 +1,68 @@
+# Fluidos
+
+GERADO por `ferramentas/dados_jogo/extrair.py` (não editar). Fonte: `fluids*.txt` + PTBR Fluids.json. Build Steam 26486631.
+Dado bruto do jogo: para ir a vídeo, o fato passa por `info-validada/` (CLAUDE.md seção 3).
+
+| fluido PT-BR | id | categorias | efeitos por porção | veneno |
+|---|---|---|---|---|
+| Café | Coffee | Beverage | fatigueChange=-10.0; HungerChange=-10.0; StressChange=-20.0; ThirstChange=-30.0; UnhappyChange=-50.0; Calories=10.0; Carbohydrates=0.0; Lipids=0.0; Proteins=1.0 |  |
+| Cerveja | Beer | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-10.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-10.0; Calories=500.0; Carbohydrates=36.0; Lipids=0.0; Proteins=4.0; alcohol=0.05; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Champanhe | Champagne | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-20.0; Calories=581.0; Carbohydrates=25.0; Lipids=0.0; Proteins=0.0; alcohol=0.12; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Chá | Tea | Beverage | fatigueChange=-5.0; HungerChange=-10.0; StressChange=-20.0; ThirstChange=-30.0; UnhappyChange=-50.0; Calories=10.0; Carbohydrates=0.0; Lipids=0.0; Proteins=0.0 |  |
+| Cidra | Cider | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-20.0; Calories=190.0; Carbohydrates=8.0; Lipids=0.0; Proteins=0.0; alcohol=0.04; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Colônia | Cologne | Poisons, Industrial | alcohol=0.7 | maxEffect=Medium; minAmount=0.2; diluteRatio=0.1 |
+| Conhaque | Brandy | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-10.0; Calories=2000.0; Carbohydrates=0.0; Lipids=0.0; Proteins=0.0; alcohol=0.4; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Corante | Dye | Colors, Dyes, Industrial, Hazardous |  | maxEffect=Medium; minAmount=0.2; diluteRatio=0.1 |
+| Curaçao | Curacao | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-10.0; Calories=2430.0; Carbohydrates=236.0; Lipids=0.0; Proteins=4.0; alcohol=0.4; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Gasolina | Petrol | Fuel, Hazardous, Industrial |  | maxEffect=Deadly; minAmount=1.0; diluteRatio=0.0 |
+| Gin | Gin | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-10.0; Calories=2630.0; Carbohydrates=0.0; Lipids=0.0; Proteins=0.0; alcohol=0.4; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Gordura Animal | AnimalGrease | Beverage |  |  |
+| Granadina | Grenadine | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-15.0; UnhappyChange=-10.0; Calories=2780.0; Carbohydrates=670.0; Lipids=0.0; Proteins=0.0; alcohol=0.0; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Hidromel | Mead | Beverage, Alcoholic | Calories=1220.0; Carbohydrates=0.0; Lipids=0.0; Proteins=0.0; alcohol=0.06; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Leite com Chocolate | MilkChocolate | Beverage | HungerChange=-20.0; ThirstChange=-15.0; UnhappyChange=-20.0; Calories=615.0; Carbohydrates=46.0; Lipids=22.0; Proteins=33.0 |  |
+| Leite de Animal | AnimalMilk | Beverage | HungerChange=-50.0; ThirstChange=-50.0; Calories=615.0; Carbohydrates=46.0; Lipids=22.0; Proteins=33.0; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Leite de Ovelha | SheepMilk | Beverage | HungerChange=-50.0; ThirstChange=-50.0; Calories=823.0; Carbohydrates=23.0; Lipids=17.0; Proteins=23.0; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Leite de Vaca | CowMilk | Beverage | HungerChange=-50.0; ThirstChange=-50.0; Calories=615.0; Carbohydrates=46.0; Lipids=22.0; Proteins=33.0; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Licor de Café | CoffeeLiqueur | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-10.0; Calories=3260.0; Carbohydrates=21.0; Lipids=16.0; Proteins=2.0; alcohol=0.2; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Limpador Multiuso | CleaningLiquid | Hazardous |  | maxEffect=Medium; minAmount=0.2; diluteRatio=0.1 |
+| Mel | Honey | Beverage | fatigueChange=0.0; HungerChange=-10.0; StressChange=-20.0; ThirstChange=-20.0; UnhappyChange=-50.0; Calories=400.0; Carbohydrates=0.0; Lipids=0.0; Proteins=0.0 |  |
+| Perfume | Perfume | Poisons, Industrial | alcohol=0.8 | maxEffect=Medium; minAmount=0.2; diluteRatio=0.1 |
+| Ponche de Frutas | JuiceFruitpunch | Beverage | fatigueChange=0.0; HungerChange=-10.0; StressChange=-20.0; ThirstChange=-30.0; UnhappyChange=-50.0; Calories=400.0; Carbohydrates=100.0; Lipids=0.0; Proteins=0.0 |  |
+| Refrigerante de Abacaxi | SodaPineapple | Beverage | fatigueChange=-2.0; HungerChange=-12.0; StressChange=0.0; ThirstChange=-30.0; UnhappyChange=-10.0; Calories=400.0; Carbohydrates=104.0; Lipids=0.0; Proteins=0.0; alcohol=0.0; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Refrigerante de Chiclete | SodaBubblegum | Beverage | fatigueChange=-2.0; HungerChange=-12.0; StressChange=0.0; ThirstChange=-30.0; UnhappyChange=-10.0; Calories=400.0; Carbohydrates=104.0; Lipids=0.0; Proteins=0.0; alcohol=0.0; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Refrigerante de Cola | Cola | Beverage | fatigueChange=-2.0; HungerChange=-12.0; StressChange=0.0; ThirstChange=-30.0; UnhappyChange=-10.0; Calories=400.0; Carbohydrates=104.0; Lipids=0.0; Proteins=0.0; alcohol=0.0; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Refrigerante de Cola Diet | ColaDiet | Beverage | fatigueChange=-2.0; HungerChange=-12.0; StressChange=0.0; ThirstChange=-30.0; UnhappyChange=-10.0; Calories=0.0; Carbohydrates=0.0; Lipids=0.0; Proteins=0.0; alcohol=0.0; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Refrigerante de Gengibre | GingerAle | Beverage | fatigueChange=-2.0; HungerChange=-12.0; StressChange=0.0; ThirstChange=-30.0; UnhappyChange=-10.0; Calories=400.0; Carbohydrates=104.0; Lipids=0.0; Proteins=0.0; alcohol=0.0; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Refrigerante de Laranja | SodaPop | Beverage | fatigueChange=-2.0; HungerChange=-12.0; StressChange=0.0; ThirstChange=-30.0; UnhappyChange=-10.0; Calories=400.0; Carbohydrates=104.0; Lipids=0.0; Proteins=0.0; alcohol=0.0; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Refrigerante de Limão | SodaLime | Beverage | fatigueChange=-2.0; HungerChange=-12.0; StressChange=0.0; ThirstChange=-30.0; UnhappyChange=-10.0; Calories=400.0; Carbohydrates=104.0; Lipids=0.0; Proteins=0.0; alcohol=0.0; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Refrigerante de Mirtilo | SodaBlueberry | Beverage | fatigueChange=-2.0; HungerChange=-12.0; StressChange=0.0; ThirstChange=-30.0; UnhappyChange=-10.0; Calories=400.0; Carbohydrates=104.0; Lipids=0.0; Proteins=0.0; alcohol=0.0; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Refrigerante de Morango | SodaStrewberry | Beverage | fatigueChange=-2.0; HungerChange=-12.0; StressChange=0.0; ThirstChange=-30.0; UnhappyChange=-10.0; Calories=400.0; Carbohydrates=104.0; Lipids=0.0; Proteins=0.0; alcohol=0.0; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Refrigerante de Uva | SodaGrape | Beverage | fatigueChange=-2.0; HungerChange=-12.0; StressChange=0.0; ThirstChange=-30.0; UnhappyChange=-10.0; Calories=400.0; Carbohydrates=104.0; Lipids=0.0; Proteins=0.0; alcohol=0.0; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Rum | Rum | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-10.0; Calories=2310.0; Carbohydrates=0.0; Lipids=0.0; Proteins=0.0; alcohol=0.4; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Sangue | Blood | Industrial |  |  |
+| Sangue Animal | AnimalBlood | Beverage |  |  |
+| Substância RTMS-M1A1 | SecretFlavoring | Hazardous, Industrial |  |  |
+| Suco de Cranberry | JuiceCranberry | Beverage | fatigueChange=0.0; HungerChange=-10.0; StressChange=-20.0; ThirstChange=-30.0; UnhappyChange=-50.0; Calories=400.0; Carbohydrates=100.0; Lipids=0.0; Proteins=0.0 |  |
+| Suco de Laranja | JuiceOrange | Beverage | fatigueChange=0.0; HungerChange=-10.0; StressChange=-20.0; ThirstChange=-30.0; UnhappyChange=-50.0; Calories=400.0; Carbohydrates=120.0; Lipids=0.0; Proteins=0.0 |  |
+| Suco de Limão | JuiceLemon | Beverage | fatigueChange=0.0; HungerChange=-10.0; StressChange=-20.0; ThirstChange=-30.0; UnhappyChange=-50.0; Calories=400.0; Carbohydrates=120.0; Lipids=0.0; Proteins=0.0 |  |
+| Suco de Maçã | JuiceApple | Beverage | fatigueChange=0.0; HungerChange=-10.0; StressChange=-20.0; ThirstChange=-30.0; UnhappyChange=-50.0; Calories=480.0; Carbohydrates=120.0; Lipids=0.0; Proteins=0.0 |  |
+| Suco de Tomate | JuiceTomato | Beverage | fatigueChange=0.0; HungerChange=-10.0; StressChange=-20.0; ThirstChange=-30.0; UnhappyChange=-50.0; Calories=420.0; Carbohydrates=130.0; Lipids=0.0; Proteins=0.0 |  |
+| Suco de Uva | JuiceGrape | Beverage | fatigueChange=0.0; HungerChange=-10.0; StressChange=-20.0; ThirstChange=-30.0; UnhappyChange=-50.0; Calories=400.0; Carbohydrates=120.0; Lipids=0.0; Proteins=0.0 |  |
+| Suco do Spiffo | SpiffoJuice | Beverage | fatigueChange=-10.0; HungerChange=-10.0; StressChange=-20.0; ThirstChange=-30.0; UnhappyChange=-50.0; Calories=450.0; Carbohydrates=160.0; Lipids=0.0; Proteins=0.0 |  |
+| Tequila | Tequila | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-10.0; Calories=2100.0; Carbohydrates=0.0; Lipids=0.0; Proteins=0.0; alcohol=0.4; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Tintura de Cabelo | HairDye | Colors, HairDyes, Industrial, Hazardous |  | maxEffect=Medium; minAmount=0.2; diluteRatio=0.1 |
+| Uísque | Whiskey | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-10.0; Calories=2500.0; Carbohydrates=0.0; Lipids=0.0; Proteins=0.0; alcohol=0.4; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Uísque Escocês | Scotch | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-10.0; Calories=2270.0; Carbohydrates=0.0; Lipids=0.0; Proteins=0.0; alcohol=0.4; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Veneno Potente | PoisonPotent | Beverage, Poisons, Hazardous |  | maxEffect=Deadly; minAmount=0.05; diluteRatio=0.6 |
+| Vermute | Vermouth | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-10.0; Calories=1110.0; Carbohydrates=33.0; Lipids=0.0; Proteins=0.0; alcohol=0.15; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Vinho | Wine | Beverage, Colors, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-20.0; Calories=481.0; Carbohydrates=0.0; Lipids=0.0; Proteins=0.0; alcohol=0.12; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Vinho do Porto | Port | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-10.0; Calories=1570.0; Carbohydrates=129.0; Lipids=0.0; Proteins=0.0; alcohol=0.16; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Vodka | Vodka | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-10.0; Calories=2310.0; Carbohydrates=0.0; Lipids=0.0; Proteins=0.0; alcohol=0.4; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Xarope Simples | SimpleSyrup | Beverage | fatigueChange=0.0; HungerChange=-10.0; StressChange=-20.0; ThirstChange=-30.0; UnhappyChange=-50.0; Calories=0.0; Carbohydrates=0.0; Lipids=0.0; Proteins=0.0 |  |
+| Xerez | Sherry | Beverage, Alcoholic | fatigueChange=0.0; HungerChange=-20.0; StressChange=0.0; ThirstChange=-20.0; UnhappyChange=-10.0; Calories=1520.0; Carbohydrates=69.0; Lipids=0.0; Proteins=0.0; alcohol=0.15; fluReduction=0.0; painReduction=0.0; enduranceChange=0.0; foodSicknessChange=0 |  |
+| Ácido | Acid | Hazardous, Industrial |  | maxEffect=Deadly; minAmount=0.5; diluteRatio=0.7 |
+| Água | TaintedWater | Beverage, Hazardous, Water | ThirstChange=-50.0 | maxEffect=Medium; minAmount=1.0; diluteRatio=0.2 |
+| Água | Water | Beverage, Water | ThirstChange=-50.0 |  |
+| Água Sanitária | Bleach | Hazardous | ThirstChange=-20.0 | maxEffect=Deadly; minAmount=0.2; diluteRatio=0.1 |
+| Água com Gás | CarbonatedWater | Beverage, Water | ThirstChange=-50.0 |  |
+| Álcool Isopropílico | RubbingAlcohol | Alcoholic, Medical, Industrial | alcohol=1.0 |  |

@@ -18,6 +18,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 ## 3. Validar um fato
 1. Fonte: arquivos do jogo (`media/scripts/generated` números; `lua/shared/Translate/PTBR` nomes; `lua/shared/Sandbox/Apocalypse.lua` padrões) → web com build 42.20+.
 2. **O código do jogo é a referência absoluta** (Jose, 04/12): `projectzomboid.jar` e `media/` vencem wiki, guia e relato. Conflito sem resposta no código = não afirma. B41 ou sem build = rascunho.
+   - Atalho: `referencias/dados-do-jogo/` já traz itens, receitas, traços, moodles, sandbox, horta, animais etc. extraídos do jogo (`README.md` dela); `python ferramentas/dados_jogo/buscar.py <item>` e `jar.py <classe> <método>` para o jar.
 3. Confirmado: mover para `info-validada/<tema>.md` com build e fonte → `validar.py --gerar` → PR. CI `validar` verde → quem abriu faz o merge (sem code review).
 
 ## 4. Regras do canal (Jose)
@@ -28,7 +29,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 5. Prévia antes do final; o Jose aprova a prévia.
 6. Respostas: poucas palavras, diretas, em blocos, em português.
 7. Faça só o que foi pedido.
-8. Render sempre pelo `.bat` (`ferramentas/rodar.bat` ou o do episódio): ele ajusta ao hardware. Não chamar `build.py` direto para render nem fixar GPU/jobs.
+8. Render sempre pelo `.bat`: **universais** `ferramentas/previa.bat NN` e `ferramentas/final.bat NN` (já fazem `git fetch`, trocam para a branch do episódio, `git pull` e `git lfs pull`; branch em `ferramentas/branches.txt`; o `final.bat` só roda com o roteiro `aprovado`/`final`), ou `ferramentas/rodar.bat` / o do episódio. Eles ajustam ao hardware. Não criar `.bat` novo por episódio. Não chamar `build.py` direto para render nem fixar GPU/jobs.
    - Antes do render final de episódio: `python ferramentas/validar.py --ep NN` e conferir os avisos do catálogo. Item não aprovado só entra com o ok do Jose.
 9. Capas: v5, `canal/padrao-capas.md`. **Capa só no render FINAL** (alta qualidade); nunca em rascunho/prévia (os `.bat` de prévia não geram capa).
    - **Animações e elementos** (Jose, 04/12): o que for criado ou mudado numa edição mora em `projeto/animacoes.js` (linha em `ANIMACOES`) ou em `AJUSTE_CLIP` (`pz.js`). No render FINAL, junto da capa, o `build.py` (etapa `catalogo`) sobe à Central, para revisão, com ANTES | DEPOIS (`plataforma/scripts/catalogo_mudancas.py NN`; `--simular` só lista). **Abertura é sempre o mesmo take** (zumbi no vermelho avançando na câmera), nunca com o cenário do episódio; versão fluida: `window.EP.abertura = aberturaZumbi`.
