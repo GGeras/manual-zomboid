@@ -5,7 +5,7 @@ responsavel: jose
 status: aprovado
 build: B42.22
 fatos: [sem-fruto, sem-uma, sem-estagio, sem-quantidade, sem-cuidado, sem-apodrece, sem-proprio, sem-inteiro]
-video: voz real ElevenLabs (06/12, Jhony Tygas); final pelo ferramentasinal-ep34.bat; capa v5 só no final
+video: voz real ElevenLabs (06/12, Jhony Tygas); final pelo ferramentas/final.bat 34; capa v5 só no final
 ---
 
 # EP 34 — Sementes · ROTEIRO v2 (rascunho, 05/12/2026)
