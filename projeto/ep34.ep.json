@@ -1,0 +1,211 @@
+{
+ "num": "34",
+ "nome": "Sementes",
+ "vo": "audio/n34.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "fatos": [
+  "sem-fruto",
+  "sem-uma",
+  "sem-estagio",
+  "sem-quantidade",
+  "sem-cuidado",
+  "sem-apodrece",
+  "sem-proprio",
+  "sem-inteiro"
+ ],
+ "sfx": [
+  [
+   "fridgehum",
+   1.2,
+   -26,
+   {
+    "ate": {
+     "c": 2
+    },
+    "fin": 0.4,
+    "fout": 0.5
+   }
+  ],
+  [
+   "ambientOutsideDayBirds",
+   {
+    "c": 2
+   },
+   -24,
+   {
+    "ate": 41.8,
+    "fin": 0.4,
+    "fout": 0.8
+   }
+  ],
+  [
+   "bushes2",
+   {
+    "c": 1,
+    "k": 0.215,
+    "dt": 0
+   },
+   -20
+  ],
+  [
+   "shoveling",
+   {
+    "c": 2,
+    "k": 0.1,
+    "dt": 0
+   },
+   -17
+  ],
+  [
+   "bushes1",
+   {
+    "c": 2,
+    "k": 0.3,
+    "dt": 0
+   },
+   -18
+  ],
+  [
+   "bushes1",
+   {
+    "c": 2,
+    "k": 0.5,
+    "dt": 0
+   },
+   -18
+  ],
+  [
+   "shoveling",
+   {
+    "c": 3,
+    "k": 0.398,
+    "dt": 0
+   },
+   -17
+  ],
+  [
+   "bushes2",
+   {
+    "c": 3,
+    "k": 0.837,
+    "dt": 0.8
+   },
+   -18
+  ],
+  [
+   "levelup",
+   {
+    "c": 4,
+    "k": 0.844,
+    "dt": 0
+   },
+   -19
+  ],
+  [
+   "bushes1",
+   {
+    "c": 5,
+    "k": 0.1,
+    "dt": 0
+   },
+   -15
+  ],
+  [
+   "bushes1",
+   {
+    "c": 5,
+    "k": 0.27,
+    "dt": 0
+   },
+   -15
+  ],
+  [
+   "bushes1",
+   {
+    "c": 5,
+    "k": 0.5,
+    "dt": 0
+   },
+   -15
+  ],
+  [
+   "bushes1",
+   {
+    "c": 5,
+    "k": 0.66,
+    "dt": 0
+   },
+   -15
+  ],
+  [
+   "levelup",
+   {
+    "c": 5,
+    "k": 0.714,
+    "dt": 0.5
+   },
+   -18
+  ],
+  [
+   "waterdrip1",
+   {
+    "c": 6,
+    "k": 0,
+    "dt": 0.3
+   },
+   -16
+  ],
+  [
+   "bushes2",
+   {
+    "c": 6,
+    "k": 0.914,
+    "dt": 0
+   },
+   -17
+  ]
+ ],
+ "post": {
+  "titulo": "Como conseguir sementes no Project Zomboid: tomate podre e horta (B42)",
+  "gancho": "Não joga fora o tomate podre: ele ainda dá semente.",
+  "pontos": [
+   "Faca ou pinça + Coletar Sementes: uma semente por tomate",
+   "Pimentão, pepino e abóbora também dão semente",
+   "A batata se planta com a própria batata, inteira e crua",
+   "Repolho só dá semente se chegar a Florescendo",
+   "Na colheita com sementes vem metade do número de colhidos",
+   "Faltou água, doença forte ou demora demais: perde a semente"
+  ],
+  "pergunta": "O que você plantaria primeiro: tomate ou batata?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ },
+ "roteiro": "[curioso] Não joga fora o tomate podre: ele ainda dá semente. [calmo] Com uma faca ou pinça, Coletar Sementes tira uma semente de cada tomate. Pimentão, pepino e abóbora também. [confiante] Cada semente planta um quadrado. Juntou várias, montou o canteiro. [animado] E a batata nem precisa disso: planta a própria batata, se estiver inteira, crua e sem estar podre. [calmo] Já o repolho só dá semente se passar do ponto, até aparecer como Florescendo. [confiante] Aí você leva a colheita e ainda ganha sementes: metade do número de colhidos. [sério] Mas continue cuidando. Faltou água ou veio doença forte, ela não chega lá. E se esperar demais, apodrece. [curioso] O que você plantaria primeiro: tomate ou batata?",
+ "capa": {
+  "t": 10.0,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "TOMATE PODRE",
+    "osso"
+   ],
+   [
+    "VIRA HORTA",
+    "vermelho"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "SEMENTE",
+   "cor": "#e0263f"
+  }
+ }
+}

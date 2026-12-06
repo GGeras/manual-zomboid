@@ -1654,6 +1654,72 @@
     "27"
    ]
   },
+  "sem-apodrece": {
+   "texto": "Esperou demais depois do estágio de sementes: a planta apodrece",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/server/Farming/farming_vegetableconf.lua grow() (nbOfGrow > fullGrown → rottenThis; prazo rotTime ou metade de timeToGrow)",
+   "eps": []
+  },
+  "sem-cuidado": {
+   "texto": "A planta só chega às sementes se continuar com água suficiente e sem doença forte",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/server/Farming/farming_vegetableconf.lua grow()/badPlant()",
+   "eps": []
+  },
+  "sem-direto": {
+   "texto": "Repolho, cenoura, brócolis, couve-flor, alface, couve, espinafre, rabanete, nabo e beterraba só se plantam com a semente própria",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/server/Farming/farming_vegetableconf_vegetables.lua seedName/seedTypes (Turnip: TurnipSeed)",
+   "eps": []
+  },
+  "sem-estagio": {
+   "texto": "A semente só sai da colheita quando a planta passa do ponto maduro e fica \"Florescendo\"; colher antes disso não dá semente",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/server/Farming/farming_vegetableconf.lua grow() (nbOfGrow == fullGrown → hasSeed) + SFarmingSystem.lua harvest(); farming_vegetableconf.lua getObjectPhase (hasSeed → Farming_In_bloom); PTBR Farming.json",
+   "eps": []
+  },
+  "sem-fruto": {
+   "texto": "\"Coletar Sementes\" tira semente de tomate, pimentão, pepino, abóbora, melancia, abobrinha, morango, habanero e jalapeño: 1 fruto inteiro dá 1 semente, com faca ou pinça; aceita até fruto podre",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/scripts/generated/recipes/recipes_farming.txt CollectSeeds + Tooltip_Recipe_RequireWholeVegetable",
+   "eps": []
+  },
+  "sem-inteiro": {
+   "texto": "Para plantar o alimento ele precisa estar inteiro, não podre, não cozido e não queimado",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/client/Farming/ISUI/ISFarmingMenu.lua predicateGoodSeed",
+   "eps": []
+  },
+  "sem-nao-estraga": {
+   "texto": "Os itens \"Sementes de ...\" de repolho, cenoura e batata não têm prazo de validade; já o tomate fresco dura 4 dias e apodrece em 12",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/scripts/generated/items/normal.txt e food.txt (DaysFresh/DaysTotallyRotten)",
+   "eps": []
+  },
+  "sem-pacote": {
+   "texto": "Abrir um pacote dá 5 sementes e o pacote vazio; 5 sementes e um pacote vazio voltam a formar um pacote",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/scripts/generated/recipes/recipes_farming.txt OpenPacketOfSeeds/PutSeedsInPacket",
+   "eps": []
+  },
+  "sem-proprio": {
+   "texto": "Batata, batata-doce, cebola, alho, milho, ervilha e soja podem ser plantados com o próprio alimento",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/server/Farming/farming_vegetableconf_vegetables.lua seedTypes",
+   "eps": []
+  },
+  "sem-quantidade": {
+   "texto": "Na colheita com sementes vem metade do número de colhidos (arredondado para baixo, mínimo 1), além da colheita",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/server/Farming/SFarmingSystem.lua harvest() (seedPerVeg padrão 0,5)",
+   "eps": []
+  },
+  "sem-uma": {
+   "texto": "Cada quadrado plantado gasta 1 semente",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/client/Farming/ISUI/ISFarmingMenu.lua canPlow (seedAvailable/1)",
+   "eps": []
+  },
   "sono-bloqueio": {
    "texto": "Zumbi perto, pânico e dor forte impedem dormir; desde a 42.22.2 o moodle Mau Cheiro também bloqueia dormir",
    "build": "B42.22.2",
