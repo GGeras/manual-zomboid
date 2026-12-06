@@ -217,7 +217,8 @@ def inventario():
         if n in UTIL:
             continue
         cat = 'clima' if n in CLIMA else 'objeto' if n in OBJ else 'cenario'
-        add('%s.%s' % (cat, n), n, cat, 'cenarios.js#' + n, bloco(cen, n), usos(palavra(n)),
+        # a mata viva faz parte do lugar floresta: mudou ela, a floresta volta para revisão
+        add('%s.%s' % (cat, n), n, cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else ''), usos(palavra(n)),
             'video' if cat == 'clima' else 'imagem')
 
     # sets.js
@@ -295,6 +296,8 @@ def lugares(itens, cen):
             continue
         n = it['nome']
         cod = bloco(cen, n) or '' if it['arquivo'].startswith('cenarios.js') else ''
+        if n == 'floresta':
+            cod += bloco(cen, 'mataViva') or ''
         usa = set()
         for o in alvo:
             t = o['id'].split('.', 1)[1]

@@ -56,6 +56,17 @@ const FRIDGE = prop(new THREE.Group());
   [[.5, 1.55], [.5, .95]].forEach(([h, y]) => { const hd = box(.04, h * .5, .05, '#8a8a8a'); hd.position.set(.3, y, .37); FRIDGE.add(hd); }); }
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const SC = {
+  // 36 Armadilhas (B42.22) — ele indo embora; atrás, a gaiola do jogo e o coelho chegando (a armadilha só pega com você longe)
+  '36': () => { const [x, z] = A(0, 0), ry = face(x, z, x - 1, z + .55);
+    pose(S, { x: x - .45, z: z + .3, ry, clip: ['s_walk', +(q.get('f') || 8), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const gl = icon('Item_TrapCage', .78); gl.visible = true; gl.position.set(x + .55, .36, z - .5);
+    const co = icon('Item_Rabbit', .46); co.visible = true; co.position.set(x + 1.15, .24, z - 1.05);
+    fit([S, gl, co], .82); },
+  // 35 Conservas (B42.22) — o repolho podre na mão, erguido: ele olha a colheita perdida
+  '35': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: .75, ph: 0, amp: 0, hold: .9, look: -.22 }); S.bat.visible = false; S.hammer.visible = false;
+    const rp = icon('Item_CabbageRotten', .28); rp.visible = true; rp.position.copy(hand()).add(new THREE.Vector3(.02, .1, .03));
+    fit([S, rp], .8); },
   // 33 Cadáveres (B42.22) — pá na mão, tossindo com o cheiro; a pilha de zumbis mortos ao lado, moscas e nuvens do cheiro
   '33': () => { const [x, z] = A(0, 0), px = x + .75, pz_ = z + .05;
     const pa = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_shovel', 'w_shovel')); pa.visible = true;

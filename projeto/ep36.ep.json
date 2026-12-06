@@ -1,0 +1,39 @@
+{
+ "_ajuda": "Preencha e rode: python3 pipeline/build.py 36   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i",
+ "num": "36",
+ "nome": "Armadilhas",
+ "vo": "audio/n36.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
+ "sfx": [
+  ["ambientOutsideDayBirds", 1.2, -24, {"ate": {"c": 3}, "fin": 0.4, "fout": 0.6}],
+  ["ambientOutsideCricketsNight", {"c": 3}, -24, {"ate": {"c": 4}, "fin": 0.3, "fout": 0.4}],
+  ["PZ_Owl_01", {"c": 3, "dt": 1.4}, -18],
+  ["ambientOutsideDayBirds", {"c": 4}, -24, {"ate": {"c": 7}, "fin": 0.4, "fout": 0.5}],
+  ["ambientOutsideCricketsNight", {"c": 7}, -26, {"ate": {"c": 8}, "fin": 0.3, "fout": 0.4}],
+  ["ambientOutsideDayBirds", {"c": 8}, -24, {"fin": 0.4, "fout": 0.8, "ate": 38.4}],
+  [
+   "zombierand1",
+   {
+    "c": 0,
+    "dt": 1.0
+   },
+   -21
+  ],
+  [
+   "zombiebite",
+   {
+    "c": 5,
+    "dt": 0.4
+   },
+   -10
+  ]
+ ],
+ "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
+ "capa": {"t": 10.0, "zoom": 1.15, "pos": "50% 55%", "tint": "rgba(0,0,0,.15)", "linhas": [["SUA ARMADILHA", "osso"], ["SÓ PEGA LONGE", "vermelho"]], "gancho": {"tipo": "selo", "texto": "19H–5H", "cor": "#e0263f"}},
+ "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
+ "post": {"titulo": "Como usar armadilhas no Project Zomboid: iscas e horários (B42)", "gancho": "Sua armadilha só pega alguma coisa quando você vai embora.", "pontos": ["Coelho quer cenoura, esquilo quer amendoim, rato quer queijo", "Isca só fresca: repolho dura 2 dias, cenoura 6", "Coelho, esquilo e guaxinim só caem das 19h às 5h", "Na mata a chance é bem maior do que na cidade", "Subiu de nível em Armadilhas? Recolha e coloque de novo", "Capturou, a isca some; e o bicho preso pode atrair zumbi"], "pergunta": "Qual armadilha você montaria primeiro?", "tags": ["pzdicas", "projectzomboidbr", "dicasdejogos", "survivalgame"]},
+ "roteiro": "[tenso] Sua armadilha só pega alguma coisa quando você vai embora. [curioso] Cada animal só vem com a isca dele: coelho quer cenoura, esquilo quer amendoim, rato quer queijo. [sério] E a isca tem que estar fresca: o repolho dura dois dias, a cenoura seis. [calmo] Coelho, esquilo e guaxinim só caem das sete da noite às cinco da manhã. [confiante] O lugar também manda: na mata a chance é bem maior do que na cidade. [sério] Subiu de nível em Armadilhas? Recolha e coloque de novo: vale o nível da hora em que você colocou. [calmo] Capturou? A isca some. Coloque outra. [tenso] E o bicho preso faz barulho: pode atrair zumbi. [curioso] Qual armadilha você montaria primeiro?"
+}
