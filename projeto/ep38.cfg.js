@@ -12,7 +12,7 @@ const TXT = [
   "Com Abate zero, toda a carne sai Corte Ruim. O nível é que traz o Corte Nobre.",
   "E a cada dois níveis, até cinquenta por cento mais carne.",
   "Esperou demais? Depois de doze horas, rende cada vez menos.",
-  "Atropelado, só metade.",
+  "Atropelado, só metade, e com carne bem pior.",
   "Leve um balde: no gancho, o sangue é coletado. Sem ele, escorre.",
   "No fim, sobra o esqueleto, e dele saem os ossos.",
   "Você já esquartejou no chão sem saber?"
@@ -22,7 +22,7 @@ window.EP = {
   itens: ["Item_Steak", "Item_SteakRotten", "Item_HuntingKnife", "Item_Hammer", "Item_Plank", "Item_Nails", "Item_LargeHook", "Item_MeatHook", "Item_Bucket", "Item_Bones", "Item_Skull_CowFemale"],
   OFF: 1.3,
   luz: { padrao: 'exterior-dia' },
-  T: [0.0, 4.76, 9.14, 13.62, 21.5, 29.19, 35.14, 40.65, 45.0, 47.78, 53.4, 58.19], END: 61.61,
+  T: [0.0, 4.76, 9.14, 13.62, 21.5, 29.19, 35.14, 40.65, 46.11, 48.38, 54.0, 58.79], END: 62.21,
   scenes: [{ at: 0 }, { at: 1, lab: LAB }, { at: 2, lab: LAB }, { at: 3, lab: LAB }, { at: 4, lab: LAB }, { at: 5, lab: LAB }, { at: 6, lab: LAB }, { at: 7, lab: LAB }, { at: 8, lab: LAB }, { at: 9, lab: LAB }, { at: 10, lab: LAB }, { at: 11 }],
   titles: [
     { i: 0, a: "No chão:", b: "menos carne", aSize: 110, size: 120 },
@@ -107,7 +107,7 @@ window.EP = {
     // 8 — atropelado: take próprio na estrada; a carne rende metade
     { const id = nid('ct'); el('div', 'chip', '50%', H.sc(8), `left:0;right:0;margin:0 auto;width:max-content;text-align:center;top:530px;color:${Y};font:800 80px/1.1 var(--mono);padding:24px 44px;border-color:${Y}`).id = id;
       M.enter('#' + id, { at: W(8, 'metade') - 6, frames: 9, ease: 'snapSettle', from: { scale: 1.6 } }); }
-    seq(8, [["ATROPELADO: METADE", Y, W(8, 'só metade') - 6, null]], 710, 34);
+    seq(8, [["ATROPELADO: METADE", Y, W(8, 'só metade') - 6, W(8, 'pior') - 4], ["E CARNE BEM PIOR", RD, W(8, 'pior') - 4, null]], 710, 34);
 
     // 9 — balde: no gancho o sangue é coletado; sem ele, escorre
     item(9, 'Item_Bucket', 'BALDE', W(9, 'balde'), null);

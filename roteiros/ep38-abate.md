@@ -29,7 +29,7 @@ video: rascunho v1 do roteiro de cenas e elementos (06/12); sem cfg, sem voz, se
 | 5 | [curioso] Com Abate zero, toda a carne sai Corte Ruim. O nível é que traz o Corte Nobre. | Barra de Abate 0 → sobe; cartões CORTE RUIM → CORTE COMUM → CORTE NOBRE acendem; barras de fome x1 · x2 · x3 | aba-nivel-corte |
 | 6 | [empolgado] E a cada dois níveis, até cinquenta por cento mais carne. | Régua de Abate 0–10, degrau a cada 2 (+10%); no 10, selo +50% | aba-nivel-quantidade |
 | 7 | [sério] Esperou demais? Depois de doze horas, rende cada vez menos. | Fazenda, animal no gancho; relógio 12 h; pilha de carne encolhe → `Item_SteakRotten` | aba-tempo |
-| 8 | [sério] Atropelado, só metade. | **Take próprio na estrada** (`estrada()`): vaca na pista, carro a atropela; chip 50% | aba-atropelado |
+| 8 | [sério] Atropelado, só metade, e com carne bem pior. | **Take próprio na estrada** (`estrada()`): vaca na pista, carro a atropela; chip 50% | aba-atropelado |
 | 9 | [calmo] Leve um balde: no gancho, o sangue é coletado. Sem ele, escorre. | Animal no gancho; `Item_Bucket` embaixo enche; sem balde, poça no chão | aba-sangue |
 | 10 | [curioso] No fim, sobra o esqueleto, e dele saem os ossos. | Corpo vira esqueleto sangrento; menu "Recolher Ossos do Esqueleto"; `Item_Bones` + `Item_Skull_CowFemale` | aba-esqueleto |
 | 11 | [curioso] Você já esquartejou no chão sem saber? | Sobrevivente ao lado do gancho; COMENTA AÍ | aba-chao-menos |

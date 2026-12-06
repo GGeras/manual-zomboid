@@ -25,7 +25,7 @@ const FZ = fazenda(-10, 75, { producao: true }), C = FZ.C, W = (i, j) => C.at(i,
 const HI = [-.5, 3.2], BASE = W(HI[0], HI[1]), HOOK = C.placa('crafted_04_120', HI[0], HI[1]);   // gancho do jogo (placa recebe ladrilhos do cenário: o grupo C tem o deslocamento x0, z0)
 // o desenho tem 128×256 px; o gancho de ferro fica a 35 px da esquerda e 100 px do topo; a âncora do chão é o centro horizontal, 32 px acima da base
 const K = HOOK.geometry.parameters.width / 128, RT = new THREE.Vector3(1, 0, 0).applyQuaternion(HOOK.quaternion), UPV = new THREE.Vector3(0, 1, 0).applyQuaternion(HOOK.quaternion);
-const ESC = Math.max(1, (VACA_GANCHO.alt + .1) / (124 * K * UPV.y));   // o poste cresce o suficiente para a vaca pendurada ficar com a cabeça no chão e os cascos no gancho
+const ESC = Math.max(1, (VACA_GANCHO.alt - .04) / (124 * K * UPV.y));   // o poste cresce o suficiente para a vaca pendurada ficar com a cabeça no chão e os cascos no gancho
 { const P0 = HOOK.position.clone().addScaledVector(UPV, -96 * K); HOOK.scale.setScalar(ESC); HOOK.position.copy(P0).addScaledVector(UPV, 96 * K * ESC); HOOK.updateMatrix(); HOOK.updateMatrixWorld(true); }   // o cenário é estático: matriz à mão
 const HP = HOOK.position.clone().addScaledVector(UPV, 28 * K * ESC).addScaledVector(RT, -29 * K * ESC);   // ponto do gancho de ferro (local ao cenário)
 const HK = { x: HP.x + BASE.x - HI[0], z: HP.z + BASE.z - HI[1], y: HP.y };
