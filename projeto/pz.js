@@ -438,7 +438,8 @@ export function animalPZ(key, s = 1.94) { const [cb, cl, lh] = ANIMAL[A_COR[key]
   if (AVE[key]) aveCores(key, g0, m);
   const k = new THREE.Group(); k.scale.set(-s, s, s); k.rotation.y = Math.PI; const bones = {}, order = [];
   for (const b of MODELS.skel[key]) { const bn = new THREE.Bone(); bn.name = b.n; M4(b.m).decompose(bn.position, bn.quaternion, bn.scale); bones[b.n] = bn; order.push(bn); (b.p && bones[b.p] ? bones[b.p] : k).add(bn); }
-  const me = new THREE.SkinnedMesh(g0, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })); me.frustumCulled = false; me.castShadow = true; k.add(me);
+  const mat = key === 'A_cowskel' ? new THREE.MeshLambertMaterial({ map: tex('cowskel_butchered'), side: THREE.DoubleSide, emissive: '#ffffff', emissiveIntensity: .12 }) : new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });   // esqueleto: textura do jogo CowBull_Skeleton_Butchered (EP38)
+  const me = new THREE.SkinnedMesh(g0, mat); me.frustumCulled = false; me.castShadow = true; k.add(me);
   k.updateMatrixWorld(true); me.bind(new THREE.Skeleton(m.bones.map(n => bones[n]), m.inv.map(M4)), new THREE.Matrix4());
   if (AVE[key]) avePecas(key, bones, m);
   const o = new THREE.Group(); o.add(k); o.userData.anim = { key, bones, order, k }; return o; }
