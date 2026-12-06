@@ -1,6 +1,118 @@
 {
  "_ajuda": "GERADO por ferramentas/validar.py a partir de info-validada/*.md. NÃO edite à mão. Todo roteiro lista em epNN.ep.json -> \"fatos\" só ids daqui.",
  "fatos": {
+  "aba-atropelado": {
+   "texto": "Animal atropelado rende metade e com carne bem pior (proporção de 0,2 a 0,4)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: ButcheringUtil.lua (roadKill: minNb/2, maxNb/2, meatRatio 0.2-0.4)",
+   "eps": [
+    "38"
+   ]
+  },
+  "aba-chao-menos": {
+   "texto": "Esquartejar no chão dá menos carne e nenhum couro; o jogo avisa na dica \"Se esquartejar sem um Gancho de Açougueiro, você obterá menos carne e nenhum couro.\"",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: PTBR Tooltip_Animal_BetterOnHook + ISAnimalContextMenu.lua (dica só nos animais que vão ao gancho)",
+   "eps": [
+    "38"
+   ]
+  },
+  "aba-esqueleto": {
+   "texto": "Depois de esquartejar o corpo vira esqueleto sangrento, de onde se recolhem ossos; cabeça e crânio, penas das aves e crias de fêmea prenhe também saem",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: ButcheringUtil.lua (skeleton, getAnimalBones, head, feather, wasPregnant) + PTBR ContextMenu_GetBones",
+   "eps": [
+    "38"
+   ]
+  },
+  "aba-faca": {
+   "texto": "Esquartejar exige uma arma com a etiqueta de abate (faca e outras lâminas); sem ela o menu fica indisponível com \"Requer uma Faca.\"",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/lua/client/ISUI/Animal/ISAnimalContextMenu.lua (ItemTag BUTCHER_ANIMAL) + PTBR Tooltip_Animal_NoKnifeButcher, ContextMenu_ButcherAnimal",
+   "eps": [
+    "38"
+   ]
+  },
+  "aba-gancho-fator": {
+   "texto": "Na conta do jogo, a quantidade de partes é multiplicada por 0,6 no chão e por 2,8 no gancho: o gancho rende cerca de 4,7 vezes mais; no chão a carne também vale menos (fome x0,6 por corte)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/lua/shared/Definitions/animal/ButcheringUtil.lua (addAnimalPart: fromGround 0.6 / 2.8; giveMeatModified: hungerBoost*0.6)",
+   "eps": [
+    "38"
+   ]
+  },
+  "aba-gancho-quem": {
+   "texto": "Vão ao gancho: vaca, touro, bezerro, ovelha, carneiro, porca, porco, cervo, cerva e filhote de veado; galinha, peru e coelho não vão",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/lua/shared/Definitions/animal/AnimalAvatarDefinition.lua (hook = true)",
+   "eps": [
+    "38"
+   ]
+  },
+  "aba-gancho-receita": {
+   "texto": "Gancho de Açougueiro: categoria Fazenda, Carpintaria nível 3, martelo, 2 Tábuas, 2 Pregos e 1 Gancho Grande; dá 30 de XP de Carpintaria",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated/entities/animals/workstations/entity_butcher_hook.txt + nomes em itens.tsv",
+   "eps": [
+    "38"
+   ]
+  },
+  "aba-nivel-corte": {
+   "texto": "O nível de Abate decide o corte: com Abate 0 toda a carne sai Corte Ruim; chance de corte nobre/comum = base x tamanho x carne do animal x nível/7. Fome do corte: nobre x3, comum x2, ruim x1",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: ButcheringUtil.lua (getPartChance, giveMeatModified) + AnimalPartsDefinitions.lua (baseChance 20 / 50, hungerBoost 3 / 2 / 1)",
+   "eps": [
+    "38"
+   ]
+  },
+  "aba-nivel-quantidade": {
+   "texto": "A cada 2 níveis de Abate o máximo de carne sobe 10% (nível 10: +50%)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: ButcheringUtil.lua (addAnimalPart: skillIndex = floor(nivel/2)/10 + 1)",
+   "eps": [
+    "38"
+   ]
+  },
+  "aba-sangue": {
+   "texto": "No gancho, com um balde na mochila o sangue é coletado; sem balde, escorre (Sangrar)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/lua/client/ISUI/Animal/ISButcherHookUI.lua + PTBR IGUI_ButcherHook_Gather, IGUI_ButcherHook_Bleed, Tooltip_Animal_OptionalBucketButcher",
+   "eps": [
+    "38"
+   ]
+  },
+  "aba-sujeira": {
+   "texto": "Esquartejar suja o personagem de sangue; cada nível de Abate reduz as manchas (sorteio de 0 a 22 menos 2 por nível, mais o sangue que o animal ainda tinha)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: ButcheringUtil.lua (butcherAnimalFromGround: bloodNb)",
+   "eps": [
+    "38"
+   ]
+  },
+  "aba-tempo": {
+   "texto": "Corpo com mais de 12 h de morto rende cada vez menos; se já apodreceu, a carne sai podre",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: ButcheringUtil.lua (deathAge > 12: divide por deathAge/13; rotten)",
+   "eps": [
+    "38"
+   ]
+  },
+  "aba-vaca": {
+   "texto": "A vaca dá Bife, Carne Bovina e Tendão de Animal; a base é 10 a 18 de cada carne e 3 a 7 de tendão, antes do tamanho, da carne do animal, do gancho e do nível",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: AnimalPartsDefinitions.lua (cowparts) + nomes em itens.tsv",
+   "eps": [
+    "38"
+   ]
+  },
+  "aba-xp": {
+   "texto": "Cada item tirado dá XP de Abate, e o corte nobre dá o triplo do ruim (nobre x2,4, comum x1,6, ruim x0,8 do XP base; vaca: 25 por item)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: ButcheringUtil.lua (giveMeatModified: (variantes+1-i)*0.8) + AnimalPartsDefinitions.lua (xpPerItem)",
+   "eps": [
+    "38"
+   ]
+  },
   "agr-agua-falta": {
    "texto": "Água um pouco abaixo: cresce mais devagar; bem abaixo: não cresce e perde saúde",
    "build": "B42.22",
