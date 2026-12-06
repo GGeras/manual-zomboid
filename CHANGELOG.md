@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-06 · jose (Claude) · EP39 (Couro): arquivos do episódio para a prévia: `projeto/ep39.cfg.js`, `ep39.js`, `ep39.ep.json`, `ep39.html` (11 cenas do roteiro, fazenda + casa, ícones do jogo; estações e gancho sem sprite = ícone/chip). Rodar `ferramentas/previa.bat 39`. Por quê: pedido do Jose.
 - 2026-12-06 · jose (Claude) · EP39 (Couro): roteiro de cenas/elementos v1 (`roteiros/ep39-couro.md`, rascunho), 11 cenas só com fatos de `info-validada/couro.md`. Por quê: pedido do Jose.
 - 2026-12-06 · jose (Claude) · EP39: dúvidas resolvidas em `info-validada/couro.md`: prazo de secagem (7 dias de jogo a 20 °C ou mais; mais frio demora, chuva trava; jar `DryingCraftLogic`), origem do cérebro (Descarnar Cabeça de Animal, informado pelo Jose e confirmado no jar) e as estações (cavalete, barril, suporte de secagem). Por quê: pedido do Jose.
 - 2026-12-06 · jose (Claude) · EP39 (Couro): 13 fatos validados no código do jogo B42.22 (`info-validada/couro.md`: da pele ao couro, raspadeira, curtimento, tiras, peças) e nomes PT-BR; prazo de secagem e origem do cérebro ficaram como dúvida. Sem roteiro ainda. Por quê: pedido do Jose.
