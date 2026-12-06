@@ -5,7 +5,7 @@ responsavel: jose
 status: rascunho
 build: B42.22
 fatos: [cou-so-gancho, cou-cadeia, cou-estacoes, cou-raspadeira, cou-raspadeira-fazer, cou-cerebro, cou-mistura, cou-curtimento, cou-secar, cou-secar-prazo, cou-tiras, cou-saco, cou-jaqueta, cou-mochila]
-video: rascunho v1 do roteiro de cenas/elementos (06/12); sem voz, sem prévia, sem capa
+video: cenas v1 em projeto/ep39.* (06/12); voz provisória pelo previa.bat; sem prévia, sem capa
 ---
 
 # EP 39 — Couro · ROTEIRO DE CENAS v1 (rascunho, 06/12/2026)
