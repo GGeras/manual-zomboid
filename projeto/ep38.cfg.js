@@ -21,7 +21,7 @@ window.EP = {
   itens: ["Item_Steak", "Item_SteakRotten", "Item_HuntingKnife", "Item_Hammer", "Item_Plank", "Item_Nails", "Item_LargeHook", "Item_MeatHook", "Item_Bucket", "Item_Bones", "Item_Skull_CowFemale"],
   OFF: 1.3,
   luz: { padrao: 'exterior-dia' },
-  T: [0, 4.74, 9.27, 13.3, 20.76, 26.43, 32.6, 37.27, 43.73, 48.9, 52.93], END: 56.24,
+  T: [0.0, 4.76, 9.14, 13.62, 21.5, 29.19, 35.14, 40.65, 47.78, 53.4, 58.19], END: 61.61,
   scenes: [{ at: 0 }, { at: 1, lab: LAB }, { at: 2, lab: LAB }, { at: 3, lab: LAB }, { at: 4, lab: LAB }, { at: 5, lab: LAB }, { at: 6, lab: LAB }, { at: 7, lab: LAB }, { at: 8, lab: LAB }, { at: 9, lab: LAB }, { at: 10 }],
   titles: [
     { i: 0, a: "No chão:", b: "menos carne", aSize: 110, size: 120 },
@@ -58,56 +58,56 @@ window.EP = {
     // 0 — gancho: esquartejar no chão perde carne e couro (a dica do jogo, em PTBR, linha a linha; sem print = texto do fato)
     seq(0, [["Se esquartejar sem um Gancho de Açougueiro,", B, W(0, 'Esquartejou'), null]], 560, 30);
     seq(0, [["você obterá menos carne e nenhum couro.", B, W(0, 'Perdeu'), null]], 630, 30);
-    seq(0, [["✗ COURO", RD, W(0, 'todo o couro'), null]], 1420, 52);
+    seq(0, [["✗ COURO", RD, W(0, 'todo o couro'), null]], 850, 52);
 
     // 1 — o mesmo animal: chão x0,6 contra gancho x2,8 → cerca de 4,7 vezes
     H.item(1, 'Item_Steak', 'CHÃO x0,6', W(1, 'No gancho'), { left: 150, top: 560, size: 220 });
     H.item(1, 'Item_Steak', 'GANCHO x2,8', W(1, 'rende'), { left: 710, top: 560, size: 220 });
-    { const id = nid('ct'); el('div', 'chip', '0,0×', H.sc(1), `left:0;right:0;margin:0 auto;width:max-content;text-align:center;top:1420px;color:${G};font:800 96px/1.1 var(--mono);padding:24px 44px;border-color:${G}`).id = id;
+    { const id = nid('ct'); el('div', 'chip', '0,0×', H.sc(1), `left:0;right:0;margin:0 auto;width:max-content;text-align:center;top:850px;color:${G};font:800 96px/1.1 var(--mono);padding:24px 44px;border-color:${G}`).id = id;
       M.enter('#' + id, { at: W(1, 'quase'), frames: 9, ease: 'snapSettle', from: { scale: 1.6 } }); M.count('#' + id, { at: W(1, 'quase'), from: 0, to: 4.7, frames: 36, round: false, format: v => '≈ ' + v.toFixed(1).replace('.', ',') + '×' }); }
 
     // 2 — a faca: sem ela o menu fica fechado (réplica em texto do jogo: "Esquartejar" apagado + "Requer uma Faca.")
-    seq(2, [["Esquartejar — Requer uma Faca.", '#8a8a7a', W(2, 'Primeiro'), W(2, 'Sem ela')]], 600, 36);
+    seq(2, [["Esquartejar — Requer uma Faca.", '#8a8a7a', W(2, 'Primeiro'), W(2, 'uma faca')]], 600, 36);
     item(2, 'Item_HuntingKnife', 'FACA', W(2, 'uma faca'), null);
-    seq(2, [["MENU FECHADO", RD, W(2, 'Sem ela'), null]], 1420, 44);
+    seq(2, [["MENU FECHADO", RD, W(2, 'Sem ela'), null]], 850, 44);
 
     // 3 — fazer o gancho: um cartão por palavra, no instante dela
-    regua(3, 'CARPINTARIA', 10, 3, G, W(3, 'Carpintaria'), 300, W(3, 'martelo'));
+    regua(3, 'CARPINTARIA', 10, 3, G, W(3, 'Carpintaria'), 580, W(3, 'martelo'));
     item(3, 'Item_Hammer', 'MARTELO', W(3, 'martelo'), W(3, 'duas tábuas'));
     item(3, 'Item_Plank', '2× TÁBUAS', W(3, 'duas tábuas'), W(3, 'dois pregos'));
     item(3, 'Item_Nails', '2× PREGOS', W(3, 'dois pregos'), W(3, 'um gancho'));
     item(3, 'Item_LargeHook', 'GANCHO GRANDE', W(3, 'um gancho'), null);
-    seq(3, [["GANCHO DE AÇOUGUEIRO", G, W(3, 'O gancho'), null]], 1420, 40);
-    seq(3, [["+30 XP CARPINTARIA", Y, W(3, 'um gancho') + 20, null]], 1500, 34);
+    seq(3, [["GANCHO DE AÇOUGUEIRO", G, W(3, 'O gancho'), null]], 850, 40);
+    seq(3, [["+30 XP CARPINTARIA", Y, W(3, 'um gancho') + 20, null]], 950, 34);
 
     // 4 — quem vai ao gancho: vaca, porco, ovelha e cervo ✓; galinha, peru e coelho ✗ (os modelos de vaca, ovelha e galinha estão na cena)
-    seq(4, [["✓ VAI AO GANCHO", G, W(4, 'Vaca'), W(4, 'Galinha')], ["✗ NÃO VAI", RD, W(4, 'Galinha'), null]], 1420, 52);
+    item(4, 'Item_MeatHook', 'GANCHO', W(4, 'ovelha'), W(4, 'Galinha'));
+    seq(4, [["✓ VAI AO GANCHO", G, W(4, 'Vaca'), W(4, 'Galinha')], ["✗ NÃO VAI", RD, W(4, 'Galinha'), null]], 850, 52);
 
     // 5 — o nível de Abate decide o corte (fome do corte: ruim x1, comum x2, nobre x3)
-    regua(5, 'ABATE', 10, 0, G, W(5, 'Com Abate'), 300, null);
-    H.panel(5, 'CORTE', [['CORTE RUIM', 'FOME x1', `color:${RD}`], ['CORTE COMUM', 'FOME x2', `color:${Y}`], ['CORTE NOBRE', 'FOME x3', `color:${G}`]], W(5, 'Corte Ruim'), { style: 'left:120px;top:600px;width:840px' });
-    seq(5, [["ABATE 0 = SÓ CORTE RUIM", RD, W(5, 'Com Abate'), W(5, 'O nível')], ["O NÍVEL TRAZ O NOBRE", G, W(5, 'O nível'), null]], 1420, 40);
+    H.panel(5, 'CORTE', [['CORTE RUIM', 'FOME x1', `color:${RD}`], ['CORTE COMUM', 'FOME x2', `color:${Y}`], ['CORTE NOBRE', 'FOME x3', `color:${G}`]], W(5, 'Corte Ruim'), { style: 'left:120px;top:580px;width:840px' });
+    seq(5, [["ABATE 0 = SÓ CORTE RUIM", RD, W(5, 'Com Abate'), W(5, 'O nível')], ["O NÍVEL TRAZ O NOBRE", G, W(5, 'O nível'), null]], 850, 40);
 
     // 6 — a cada 2 níveis, +10%; no nível 10, +50%
     regua(6, 'ABATE: A CADA 2 NÍVEIS +10%', 10, 10, G, W(6, 'E a cada'), 600, null);
-    seq(6, [["+10% A CADA 2 NÍVEIS", Y, W(6, 'E a cada'), W(6, 'até')], ["NÍVEL 10: +50%", G, W(6, 'até'), null]], 1420, 44);
+    seq(6, [["+10% A CADA 2 NÍVEIS", Y, W(6, 'E a cada'), W(6, 'até')], ["NÍVEL 10: +50%", G, W(6, 'até'), null]], 850, 44);
 
     // 7 — tempo e atropelado: 12 h, depois cada vez menos; atropelado rende metade
-    { const id = nid('ct'); el('div', 'chip', '0 H', H.sc(7), `left:0;right:0;margin:0 auto;width:max-content;text-align:center;top:560px;color:${Y};font:800 96px/1.1 var(--mono);padding:24px 44px;border-color:${Y}`).id = id;
+    { const id = nid('ct'); el('div', 'chip', '0 H', H.sc(7), `left:0;right:0;margin:0 auto;width:max-content;text-align:center;top:530px;color:${Y};font:800 80px/1.1 var(--mono);padding:24px 44px;border-color:${Y}`).id = id;
       M.enter('#' + id, { at: W(7, 'Depois de'), frames: 9, ease: 'snapSettle', from: { scale: 1.6 } }); M.count('#' + id, { at: W(7, 'Depois de'), from: 0, to: 12, frames: 36, round: true, format: v => v + ' H' }); M.hide('#' + id, W(7, 'Atropelado')); }
-    H.item(7, 'Item_Steak', 'FRESCO', W(7, 'Esperou'), { left: 425, top: 800, size: 220, off: W(7, 'rende cada') });
-    H.item(7, 'Item_SteakRotten', 'RENDE MENOS', W(7, 'rende cada'), { left: 425, top: 800, size: 220, off: W(7, 'Atropelado') });
-    seq(7, [["DEPOIS DE 12 H: RENDE MENOS", RD, W(7, 'Depois de'), W(7, 'Atropelado')], ["ATROPELADO: METADE", Y, W(7, 'Atropelado'), null]], 1420, 40);
+    H.item(7, 'Item_Steak', 'FRESCO', W(7, 'Esperou'), { left: 460, top: 690, size: 150, off: W(7, 'rende cada') });
+    H.item(7, 'Item_SteakRotten', 'PODRE', W(7, 'rende cada'), { left: 460, top: 690, size: 150, off: W(7, 'Atropelado') });
+    seq(7, [["DEPOIS DE 12 H: RENDE MENOS", RD, W(7, 'Depois de'), W(7, 'Atropelado')], ["ATROPELADO: METADE", Y, W(7, 'Atropelado'), null]], 890, 34);
 
     // 8 — balde: no gancho o sangue é coletado; sem ele, escorre
     item(8, 'Item_Bucket', 'BALDE', W(8, 'balde'), null);
-    seq(8, [["COM BALDE: SANGUE COLETADO", G, W(8, 'no gancho'), W(8, 'Sem ele')], ["SEM BALDE: ESCORRE", RD, W(8, 'Sem ele'), null]], 1420, 38);
+    seq(8, [["COM BALDE: SANGUE COLETADO", G, W(8, 'no gancho'), W(8, 'Sem ele')], ["SEM BALDE: ESCORRE", RD, W(8, 'Sem ele'), null]], 850, 38);
 
     // 9 — ossos do esqueleto
-    H.items(9, [["Item_Bones", "OSSOS", W(9, 'ossos')], ["Item_Skull_CowFemale", "CRÂNIO", W(9, 'ossos') + 8]], { top: 560, size: 200, gap: 60 });
-    seq(9, [["RECOLHER OSSOS DO ESQUELETO", Y, W(9, 'esqueleto'), null]], 1420, 38);
+    H.items(9, [["Item_Bones", "OSSOS", W(9, 'ossos')], ["Item_Skull_CowFemale", "CRÂNIO", W(9, 'ossos') + 8]], { top: 540, size: 170, gap: 60 });
+    seq(9, [["RECOLHER OSSOS DO ESQUELETO", Y, W(9, 'esqueleto'), null]], 770, 32);
 
     // 10 — CTA
-    seq(10, [["COMENTA AÍ", G, P(10, .55), null]], 1420, 44);
+    seq(10, [["COMENTA AÍ", G, P(10, .55), null]], 850, 44);
   }
 };

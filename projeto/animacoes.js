@@ -17,9 +17,7 @@ export const ANIMACOES = {
   armadilhaJogo: { nome: 'Armadilhas do jogo no chão (aberta, fechada e tremendo com o bicho preso)', ep: '36', cena: 1, uso: 'armadilhas (arm-tipos, arm-barulho)' },
   iconeChao: { nome: 'Item do jogo como objeto no chão (bicho, isca), respeitando a profundidade', ep: '36', cena: 2, uso: 'bicho ou item sem modelo 3D' },
   bichoVem: { nome: 'Bicho chegando aos pulinhos, com sombra', ep: '36', cena: 3, uso: 'animais pequenos indo à isca' },
-  ganchoAcougueiro: { nome: 'Gancho de Açougueiro (estrutura de tábuas com o gancho de ferro)', ep: '38', cena: 2, uso: 'abate: animal pendurado para esquartejar (aba-gancho-receita)' },
   pocaSangue: { nome: 'Poça de sangue no chão', ep: '38', cena: 8, uso: 'sangue que escorre sem balde (aba-sangue)' },
-  esqueletoSangrento: { nome: 'Esqueleto sangrento do animal esquartejado', ep: '38', cena: 9, uso: 'depois de esquartejar (aba-esqueleto)' },
   sumirAosPoucos: { nome: 'Personagem some aos poucos ao entrar no mato', ep: '36', cena: 0, de: 0, ate: .55, uso: 'ir embora sem sumir de uma vez no quadro' },
 };
 
@@ -103,29 +101,9 @@ export function sombraBicho(m) {
 // ---------- personagem some aos poucos (o: 1 = inteiro, 0 = sumido); chamar com 1 no começo de cada quadro ----------
 export function sumirAosPoucos(h, o) { h.g.traverse(m => { if (!m.material) return; [].concat(m.material).forEach(x => { x.userData.op ??= [x.transparent, x.opacity]; const [t, v] = x.userData.op; x.transparent = o < 1 || t; x.opacity = v * o; }); }); }
 
-// ---------- EP38 (06/12): abate. Elementos NOVOS (sem sprite/modelo extraído do jogo): gancho, poça de sangue e esqueleto. Proporção ao modelo do animal (escala do EP16). ----------
-const MAT = (c, r = .9) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
-const BX = (g, w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), MAT(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
-// Gancho de Açougueiro: dois postes de tábua, viga no alto e o gancho de ferro pendurado (ponta do gancho em y = 1.9 - 0.18). Devolve o grupo; o gancho fica em g.userData.ponta.
-export function ganchoAcougueiro(x, z, ry = 0) {
-  const g = new THREE.Group(), WD = '#8a6a45', IR = '#3c3f44';
-  [-1, 1].forEach(s => BX(g, .14, 2.3, .14, WD, s * 1.1, 1.15, 0));
-  BX(g, 2.5, .16, .16, WD, 0, 2.3, 0);
-  [-1, 1].forEach(s => { const b = BX(g, .08, .7, .08, WD, s * .85, 2.0, 0); b.rotation.z = s * .7; });   // mãos-francesas
-  const c = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .45, 8), MAT(IR, .5)); c.position.set(0, 2.05, 0); g.add(c);          // corrente
-  const gancho = new THREE.Mesh(new THREE.TorusGeometry(.17, .03, 8, 14, Math.PI * 1.45), MAT(IR, .5)); gancho.position.set(0, 1.72, 0); gancho.rotation.z = -Math.PI * .55; g.add(gancho);
-  g.position.set(x, 0, z); g.rotation.y = ry; g.userData.ponta = new THREE.Vector3(0, 1.72, 0); prop(g); return g;
-}
+// ---------- EP38 (06/12): abate. Elemento NOVO (sem sprite do jogo): poça de sangue. Gancho = sprite do jogo crafted_04_120; vaca pendurada = clipe Cow_OnHook; esqueleto = malha Cow_Skeleton (extraídos do jogo). ----------
 // poça de sangue achatada no chão; k = 0..1 cresce
 export function pocaSangue(x, z, k = 1) {
   const m = new THREE.Mesh(new THREE.CircleGeometry(.6, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#5a0d12', transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
   m.position.set(x, .05, z); m.scale.set(Math.max(.01, k), 1, Math.max(.01, k) * .8); m.renderOrder = 3; prop(m); return m;
-}
-// esqueleto sangrento de quadrúpede pendurado: coluna, costelas, crânio, patas (caixas de osso com manchas)
-export function esqueletoSangrento(x, z, ry = 0) {
-  const g = new THREE.Group(), O = '#d8cfb8', R = '#7a1a1f';
-  BX(g, 1.3, .1, .1, O, 0, 1.0, 0);
-  for (let i = 0; i < 6; i++) [-1, 1].forEach(s => { const r = BX(g, .05, .5, .05, i % 2 ? O : R, -.5 + i * .2, .76, s * .12); r.rotation.x = s * .25; });
-  BX(g, .32, .22, .2, O, .8, 1.02, 0); [[-.55, -.14], [-.55, .14], [.45, -.14], [.45, .14]].forEach(([a, b]) => BX(g, .05, .62, .05, O, a, .5, b));
-  g.position.set(x, 0, z); g.rotation.y = ry; prop(g); return g;
 }

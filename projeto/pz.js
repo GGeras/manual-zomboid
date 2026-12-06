@@ -392,7 +392,7 @@ export { THREE, MODELS, IMG };
 // ---------- animais da Build 42 (malhas originais do jogo, pose de repouso) ----------
 // As texturas dos animais ficam nos pacotes de textura do jogo; até extraí-las, pintamos com cores do jogo:
 // corpo (body), pernas/bico (legs) abaixo de legH (fração da altura). Frente do animal = +z.
-const ANIMAL = { a_hen: ['#efe9dc', '#d8a030', .28], a_rooster: ['#9a4a22', '#d8a030', .28], a_cow: ['#2b2623', '#2b2623', .3], a_sheep: ['#e6dcc6', '#3a302a', .32] };
+const ANIMAL = { a_hen: ['#efe9dc', '#d8a030', .28], a_rooster: ['#9a4a22', '#d8a030', .28], a_cow: ['#2b2623', '#2b2623', .3], a_cowskel: ['#d9d1bd', '#9c3a34', .22], a_sheep: ['#e6dcc6', '#3a302a', .32] };
 export function animal(name, s = 1.94) { const m = MODELS.mesh[name], [cb, cl, lh] = ANIMAL[name]; const g0 = geom(name).clone(), p = g0.attributes.position;
   let ymax = 0; for (let i = 0; i < p.count; i++) ymax = Math.max(ymax, p.getY(i));
   const col = new Float32Array(p.count * 3), A = new THREE.Color(cb), B = new THREE.Color(cl);
@@ -404,7 +404,7 @@ export function animal(name, s = 1.94) { const m = MODELS.mesh[name], [cb, cl, l
 // ---------- animais da B42 COM esqueleto e animações originais (pipeline/pz/add_animais.py) ----------
 // key: 'A_cow' | 'A_sheep' | 'A_sheared' | 'A_hen' | 'A_rooster'. Frente do animal = +z (a malha do jogo olha para -z: giramos 180°).
 // Animação: animalClip(a, 'cow_walk', quadro) a cada frame (30 fps, como as do personagem). Sem clip = pose de repouso.
-const A_COR = { A_cow: 'a_cow', A_sheep: 'a_sheep', A_sheared: 'a_sheep', A_hen: 'a_hen', A_rooster: 'a_rooster' };
+const A_COR = { A_cow: 'a_cow', A_cowskel: 'a_cowskel', A_sheep: 'a_sheep', A_sheared: 'a_sheep', A_hen: 'a_hen', A_rooster: 'a_rooster' };
 // galinha e galo (revisão 04/12): olhos, bico, crista e barbela. Medidas na malha do jogo (frente = -z, cabeça entre y .24 e .31).
 // Galo: a malha do jogo JÁ tem crista e barbela (partes finas no meio da cabeça) e cauda; estavam pintadas da cor do corpo -> cor por face.
 // Galinha: a malha é simples (crista e barbela só na textura do jogo) -> lóbulos vermelhos presos ao osso da cabeça.
