@@ -164,6 +164,11 @@ export function Revisao({ membro, ativa }: { membro: Membro; ativa: SessaoRevisa
 }
 
 /* ---------- prévia: atual, anterior ou as duas lado a lado (player com velocidade, quadro, trecho, zoom e fundo) ---------- */
+/** Tipo real da prévia, pela extensão do arquivo: o campo `previa` do catálogo diz 'imagem' para objetos/modelos/animais que são renderizados em .mp4. */
+const tipoPor = (caminho: string | null | undefined, padrao: ItemCatalogo['previa']): ItemCatalogo['previa'] => {
+  const ext = (caminho ?? '').split('?')[0].split('.').pop()?.toLowerCase()
+  return ext === 'mp4' || ext === 'webm' ? 'video' : ext === 'mp3' || ext === 'ogg' ? 'audio' : ext === 'jpg' || ext === 'jpeg' || ext === 'png' ? 'imagem' : padrao
+}
 type ModoPrevia = 'atual' | 'anterior' | 'lado'
 function Previa({ item, video, notas, todas, grande }: {
   item: ItemCatalogo; video: RefObject<HTMLVideoElement | null>; notas: NotaCatalogo[]; todas: NotaCatalogo[]; grande: boolean
@@ -222,22 +227,22 @@ function Previa({ item, video, notas, todas, grande }: {
       {lado ? (
         <div className="grid grid-cols-2 gap-2">
           <div className="relative min-w-0">{rotulo(`Atual · v${item.versao}`)}{velha}
-            <PlayerPrevia key={url} url={url} tipo={item.previa} nome={item.nome} video={video} marcas={marcasDe(notas)} grande={grande} />
+            <PlayerPrevia key={url} url={url} tipo={tipoPor(item.previa_path, item.previa)} nome={item.nome} video={video} marcas={marcasDe(notas)} grande={grande} />
           </div>
           <div className="min-w-0">{rotulo(`Anterior · ${vAnt}`)}
-            <PlayerPrevia key={ant.url} url={ant.url} tipo={item.previa} nome={item.nome} video={videoAnt} marcas={marcasDe(notasAnt)} grande={grande}
+            <PlayerPrevia key={ant.url} url={ant.url} tipo={tipoPor(ant.url, item.previa)} nome={item.nome} video={videoAnt} marcas={marcasDe(notasAnt)} grande={grande}
               atalhos={false} controles={!juntos} />
           </div>
         </div>
       ) : modo === 'anterior' && ant ? (
         <div className="relative">
           <span className="hud absolute left-2 top-2 z-10 rounded bg-osso-2 px-1.5 py-0.5 text-[10px] text-noite">versão anterior · {vAnt}</span>
-          <PlayerPrevia key={ant.url} url={ant.url} tipo={item.previa} nome={item.nome} video={videoAnt} marcas={marcasDe(notasAnt)} grande={grande} />
+          <PlayerPrevia key={ant.url} url={ant.url} tipo={tipoPor(ant.url, item.previa)} nome={item.nome} video={videoAnt} marcas={marcasDe(notasAnt)} grande={grande} />
         </div>
       ) : (
         <div className="relative">
           {velha}
-          <PlayerPrevia key={url} url={url} tipo={item.previa} nome={item.nome} video={video} marcas={marcasDe(notas)} grande={grande} />
+          <PlayerPrevia key={url} url={url} tipo={tipoPor(item.previa_path, item.previa)} nome={item.nome} video={video} marcas={marcasDe(notas)} grande={grande} />
         </div>
       )}
     </div>
@@ -338,7 +343,7 @@ function Detalhe({ item, membroId, membroNome, posicao, sessao, foco }: { item: 
     const tecla = (e: KeyboardEvent) => {
       if (digitando(e) || e.ctrlKey || e.metaKey || e.altKey) return
       if (e.key === 'n') { e.preventDefault(); campo.current?.focus() }
-      else if (e.key === 'm' && item.previa === 'video') { e.preventDefault(); marcar() }
+      else if (e.key === 'm' && tipoPor(item.previa_path, item.previa) === 'video') { e.preventDefault(); marcar() }
       else if (e.key === 'A' && e.shiftKey && item.etapa !== 'aprovado' && !acoes.aprovar.isPending) { e.preventDefault(); acoes.aprovar.mutate(item) }
     }
     window.addEventListener('keydown', tecla)
@@ -385,7 +390,7 @@ function Detalhe({ item, membroId, membroNome, posicao, sessao, foco }: { item: 
               <button type="submit" disabled={!texto.trim() || acoes.anotar.isPending} className={`${chip(true)} disabled:opacity-40`}>
                 Salvar <span className="font-normal opacity-70">Ctrl+Enter</span>
               </button>
-              {item.previa === 'video' && item.previa_path && (
+              {tipoPor(item.previa_path, item.previa) === 'video' && item.previa_path && (
                 tempo == null
                   ? <button type="button" onClick={marcar} className={chip(false)} title="Pausa o vídeo e guarda o momento (M)">Marcar momento</button>
                   : <button type="button" onClick={() => setTempo(null)} className={chip(false)} title="Tirar o momento">▶ {seg(tempo)} ✕</button>
