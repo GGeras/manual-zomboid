@@ -1057,10 +1057,34 @@
     "39"
    ]
   },
+  "cou-cerebro": {
+   "texto": "O Cérebro de Animal vem da cabeça: esquartejado, o animal solta a cabeça (conforme o animal) e Descarnar Cabeça de Animal, com faca ou cutelo, dá o crânio e o cérebro; cabeça podre não dá cérebro",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/lua/shared/Definitions/animal/ButcheringUtil.lua (head) + media/scripts/generated/recipes/recipes_baking.txt (SliceHead, HeadSkullMapper) + jar: RecipeCodeOnCreate.sliceAnimalHead (ANIMAL_BRAIN só se a cabeça não está podre) + PTBR Recipe_SliceHead",
+   "eps": [
+    "39"
+   ]
+  },
   "cou-curtimento": {
    "texto": "Curtir Couro precisa de uma Tigela de Mistura para Curtimento com Cérebro; a tigela volta vazia depois",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 do Jose: recipes_leather_prep.txt (TanLeather: tag braintan, saída Base.Bowl)",
+   "eps": [
+    "39"
+   ]
+  },
+  "cou-estacoes": {
+   "texto": "Cada etapa tem sua estação: Remover Carne e Remover Pelo no Cavalete para Amaciar Couro, Curtir no Barril de Tanino e Secar num Suporte para Secagem de Couro (grande, médio ou pequeno, conforme a pele)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated/entities/animals/workstations/entity_leather_prep.txt (CraftBench Recipes; DryingCraftLogic) + PTBR Tooltip_Leather_SofteningBeam/TanninBarrel/DryingRack",
+   "eps": [
+    "39"
+   ]
+  },
+  "cou-estacoes-fazer": {
+   "texto": "Cavalete e Barril de Tanino: martelo, 2 Tábuas e 2 Pregos cada. Suporte de secagem grande ou médio: 6 Varas Longas, 8 Barbantes, 2 Pregos, martelo e serra; o pequeno: Carpintaria 1, 4 Varas Longas, 4 Barbantes, 1 Prego, martelo e serra",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: entity_leather_prep.txt (CraftRecipe de SofteningBeam, TanninBarrel, DryingRackLarge/Medium/Small) + nomes em itens.tsv",
    "eps": [
     "39"
    ]
@@ -1125,6 +1149,14 @@
    "texto": "Todo couro curtido sai molhado e precisa secar antes do uso (Secar Couro Grande, Médio e Pequeno)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 do Jose: recipes_leather_prep.txt (Dry*Leather)",
+   "eps": [
+    "39"
+   ]
+  },
+  "cou-secar-prazo": {
+   "texto": "O couro leva 7 dias de jogo para secar com 20 °C ou mais (a 40 °C, metade); abaixo de 20 °C seca bem mais devagar (10 °C: 28 dias) e a 0 °C ou menos não seca. Chuva sobre o suporte ao ar livre molha o couro e para a secagem",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: recipes_leather_prep.txt (time = 604800 s de jogo = 7 dias) + jar: DryingCraftLogic.onUpdate/getDryingFactor (2,4 s de jogo por tick; fator = temperatura/20, ao quadrado abaixo de 20 °C, no máximo 2; temperatura do ar do local; chuva fora de casa soma umidade e trava o tempo) + EntitySimulation.getGameSecondsPerTick",
    "eps": [
     "39"
    ]

@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-06 · jose (Claude) · EP39: dúvidas resolvidas em `info-validada/couro.md`: prazo de secagem (7 dias de jogo a 20 °C ou mais; mais frio demora, chuva trava; jar `DryingCraftLogic`), origem do cérebro (Descarnar Cabeça de Animal, informado pelo Jose e confirmado no jar) e as estações (cavalete, barril, suporte de secagem). Por quê: pedido do Jose.
 - 2026-12-06 · jose (Claude) · EP39 (Couro): 13 fatos validados no código do jogo B42.22 (`info-validada/couro.md`: da pele ao couro, raspadeira, curtimento, tiras, peças) e nomes PT-BR; prazo de secagem e origem do cérebro ficaram como dúvida. Sem roteiro ainda. Por quê: pedido do Jose.
 - 2026-12-06 · jose (Claude) · EP38 (Abate e carne): 14 fatos validados no código do jogo B42.22 (`info-validada/abate.md`) e nomes PT-BR em `nomes-ptbr.md`; sem roteiro ainda. Por quê: pedido do Jose; o Bruno vai montar o roteiro.
 - 2026-12-06 · jose (Claude) · EP34 capa v5 (grupo ESTOQUE, direita): "TOMATE PODRE / VIRA HORTA", personagem com o tomate podre, ícones semente, batata e faca, chip "1 = 1", número do EP sem falha no "4" (contorno atrás do preenchimento) (`projeto/capa3d.js` cena 34, `capas/gerar_capas.py`, `referencias/capas/finais/ep34.jpg`). Por quê: pedido do Jose; o `final.bat 34` copia a capa pronta.

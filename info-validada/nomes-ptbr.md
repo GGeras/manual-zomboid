@@ -152,4 +152,4 @@ Nome que não está aqui: confira em `Translate/PTBR` antes de usar e acrescente
 | Defesa Contra Arranhões · Defesa Contra Mordidas | dicas da roupa |
 | Agulha · Linha · Pano · Tiras de Jeans · Tiras de Couro | itens |
 | Abate · Esquartejar · Gancho de Açougueiro · Corte Nobre · Corte Comum · Corte Ruim · Carne Bovina · Bife · Tendão de Animal · Recolher Ossos do Esqueleto | habilidade, menus e itens (EP38) |
-| Raspadeira · Raspadeira de Osso · Remover Carne · Remover Pelo · Curtir Couro · Secar Couro · Pele (Bruta) · Couro (Bruto) · Cérebro de Animal · Saco de Pele · Mochila Pequena de Couro · Jaqueta de Pele | itens e ações (EP39) |
+| Raspadeira · Raspadeira de Osso · Cavalete para Amaciar Couro · Barril de Tanino · Suporte para Secagem de Couro · Descarnar Cabeça de Animal · Remover Carne · Remover Pelo · Curtir Couro · Secar Couro · Pele (Bruta) · Couro (Bruto) · Cérebro de Animal · Saco de Pele · Mochila Pequena de Couro · Jaqueta de Pele | itens e ações (EP39) |
