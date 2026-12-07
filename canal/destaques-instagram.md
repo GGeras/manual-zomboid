@@ -86,3 +86,9 @@ Texto curto, 1 ideia por story. Fundo: print do site/Discord ou cena do canal.
 - Vídeo novo: story "saiu vídeo" + link do tópico na Comunidade (não precisa ir para destaque).
 - Domínio novo: trocar o link em todos os stories com figurinha (CENTRAL, COMUNIDADE, TIERLISTS, GUIAS, NOVIDADES).
 - Curso: criar destaque CURSO na posição 2.
+
+## 7. Mídias (gerador)
+- `node ferramentas/destaques/gerar.js` (ou `… gerar.js discord` para um só) → `projeto/out/destaques/<nn-nome>/` (`0-capa.png` + stories `1.png…`) e `folha-revisao.png` (perfil simulado + todos os stories). ~10 s.
+- Texto e ícones de cada story ficam em `DESTAQUES` no topo do `gerar.js`. Mudou texto aqui → mudar lá.
+- Story com link: espaço vazio abaixo de "↓ TOQUE NO LINK" é para a **figurinha de link** (colocar no app ao postar).
+- Sem print do site/Discord por enquanto (site fora do alcance do gerador); entra quando houver print.
