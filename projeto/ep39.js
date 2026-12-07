@@ -78,7 +78,7 @@ const MESAS = JM.map(j => FZ.C.obj('furniture_tables_high_01_12', IM, j, { w: .8
 // ferramentas e peças do tema em cima das mesas: malha + textura do jogo (regra 14), carregadas do lote da categoria (add_itens.py) antes do 1º quadro
 // [mesa, malha, di, dj, giro]
 const ESC_MESA = { bowlground: .55, bowlbraintan: .55, animalbrain: 1, cuttingboard_wood_ground: .7, cow_skull: .7, bones_ground: .7, rolledhide_large: .6, twine: .5 };   // tamanho na mesa de .8 (escala do personagem); o resto 1:1 (ferramenta pequena)
-const TOPO = me => me.userData.h + .005, OI = .28, OJ = .12;   // o tampo desenhado no sprite aparece mais perto da câmera que o centro da caixa: itens puxados (OI, OJ)
+const TOPO = me => me.userData.h * .95, OI = .28, OJ = .12;   // o tampo desenhado no sprite aparece mais perto da câmera que o centro da caixa: itens puxados (OI, OJ)
 const DEITA = { bowlground: -Math.PI / 2, bowlbraintan: -Math.PI / 2 };   // tigelas do chão vêm de pé: deitadas com a boca para cima
 const NA_MESA = [
   [0, 'cuttingboard_wood_ground', -.05, -.08, .3], [0, 'cow_skull', .12, .2, 2.4], [0, 'bones_ground', -.2, .22, .8], [0, 'whetstone', .22, -.22, 1.2], [0, 'sharpbone', .02, -.05, 2.0],
@@ -88,7 +88,7 @@ window.__TILES.push((async () => { try { const IDX = (await import('./assets/pz/
   for (const c of cats) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
   if (PZ.hasMesh('fleshingtool')) { MAO.rasp = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('fleshingtool', (PZ.MODELS.mesh.fleshingtool || {}).tex || 'fleshingtool')); MAO.rasp.visible = false; }
   NA_MESA.forEach(([m, n, di, dj, ry]) => { if (!PZ.hasMesh(n)) return; const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, 1.94 * (ESC_MESA[n] || 1)), g = new THREE.Group(); it.rotation.x = DEITA[n] || 0; g.add(it); g.rotation.y = ry; g.updateMatrixWorld(true);
-    const bb = new THREE.Box3().setFromObject(it); it.position.y -= bb.min.y; g.position.set(IM + OI - .06 + di * .45, TOPO(MESAS[m]), JM[m] + OJ - .1 + dj * .6); FZ.C.G.add(g); });
+    const bb = new THREE.Box3().setFromObject(it); it.position.y -= bb.min.y; g.position.set(IM + OI - .06 + di * .45, TOPO(MESAS[m]), JM[m] + OJ - .2 + dj * .5); FZ.C.G.add(g); });
   } catch (e) { console.warn('ep39 mesas:', e); } })());
 const PELE_S = FZ.C.obj('crafted_05_132', -3, JS.suporte, { w: .8, d: .8 }); PELE_S.visible = false;   // couro esticado no suporte (some e volta pela cena)
 const tintaPele = cor => PELE_S.traverse(o => { if (o.material && o.material.color) o.material.color.set(cor); });
