@@ -1,4 +1,4 @@
-// EP 39 — Couro (B42.22) — RASCUNHO v1 (06/12): roteiro de cenas em roteiros/ep39-couro.md; voz provisória; T/END são estimados e o previa.bat reaplica os tempos.
+// EP 39 — Couro (B42.22) — v4 APROVADO para o final (07/12): voz real do ElevenLabs (audio/n39_elevenlabs.mp3), tempos em audio/n39.tempos.txt (alinhados com tools/align.py).
 // Fatos: info-validada/couro.md. Número só os da tabela. W(i, 'trecho') = quadro em que a voz chega ao trecho.
 const LAB = 'PROJECT ZOMBOID · <b>COURO</b>';
 const TXT = [
@@ -21,16 +21,17 @@ const TXT = [
   "Luvas e calça de couro pedem Costura seis, e só aceitam couro sem pelo.",
   "O saco leva vinte de capacidade e corta metade do peso. A mochila leva quatorze, vai nas costas e corta sessenta e cinco por cento.",
   "A jaqueta defende dez de mordida e vinte de arranhão. As luvas, quinze e trinta. A calça, vinte e quarenta.",
+  "E isso é só uma parte. O couro tem dezenas de receitas: botas, chapéu, casaco, cinto, cantil e até saco de dormir. Para quem vive no mato, o animal vira roupa, bolsa e cama.",
   "Qual peça você faria primeiro?"
 ];
 window.TXT = TXT;
 window.EP = {
   pz: true, versao: 'BUILD 42.22',
-  itens: ["Item_AnimalPelt", "Item_LeatherHide_Crude", "Item_FleshingTool", "Item_Bone_FleshingTool", "Item_Bone", "Item_HuntingKnife", "Item_Head_CowFemale_Brown", "Item_Head_CowFemaleRotten", "Item_Skull_CowFemale", "Item_BrainLarge", "Item_BowlFull_Water", "Item_BrainTan", "Item_Bowl", "Item_HideLarge_Rolled", "Item_HideSmall_Rolled", "Item_LeatherHide_SheepWhite", "Item_LeatherHide_CowBlack", "Item_Scissors", "Item_LeatherStrips", "Item_LeatherStripsBundle", "Item_Sack_StitchedHide", "Item_Jacket_Hide", "Item_BackpackCrafted", "Item_Hammer", "Item_Plank", "Item_Nails", "Item_Twine", "Item_Charcoal", "Item_GlovesLeatherBrown", "Item_Trousers_BrownLeather", "Item_Needle", "Item_Thread"],
-  OFF: 1.3,
-  luz: { padrao: 'exterior-dia', 13: 'chuva', 15: 'interior-tarde', 16: 'interior-tarde', 17: 'interior-tarde', 18: 'interior-tarde', 19: 'interior-tarde' },
-  T: [0, 4.1, 9.0, 16.3, 26.0, 33.3, 42.2, 48.7, 56.8, 64.1, 68.2, 75.9, 80.0, 90.5, 97.4, 105.9, 112.8, 119.3, 130.2, 139.1], END: 144.2,
-  scenes: [{ at: 0 }].concat(Array.from({ length: 18 }, (_, k) => ({ at: k + 1, lab: LAB }))).concat([{ at: 19 }]),
+  itens: ["Item_Boots_Hide", "Item_Sunhat_Hide", "Item_JacketLong_Hide", "Item_Belt", "Item_Wineskin", "Item_SleepingbagCrafted_Rolled", "Item_AnimalPelt", "Item_LeatherHide_Crude", "Item_FleshingTool", "Item_Bone_FleshingTool", "Item_Bone", "Item_HuntingKnife", "Item_Head_CowFemale_Brown", "Item_Head_CowFemaleRotten", "Item_Skull_CowFemale", "Item_BrainLarge", "Item_BowlFull_Water", "Item_BrainTan", "Item_Bowl", "Item_HideLarge_Rolled", "Item_HideSmall_Rolled", "Item_LeatherHide_SheepWhite", "Item_LeatherHide_CowBlack", "Item_Scissors", "Item_LeatherStrips", "Item_LeatherStripsBundle", "Item_Sack_StitchedHide", "Item_Jacket_Hide", "Item_BackpackCrafted", "Item_Hammer", "Item_Plank", "Item_Nails", "Item_Twine", "Item_Charcoal", "Item_GlovesLeatherBrown", "Item_Trousers_BrownLeather", "Item_Needle", "Item_Thread"],
+  OFF: 1.3, cauda: 45,   // CTA curto na voz real (1,4 s): 1,5 s de respiro no fim
+  luz: { padrao: 'exterior-dia', 13: 'chuva', 15: 'interior-tarde', 16: 'interior-tarde', 17: 'interior-tarde', 18: 'interior-tarde', 20: 'interior-tarde' },
+  T: [0.0, 3.84, 6.87, 14.51, 23.15, 28.82, 36.88, 41.74, 47.93, 53.31, 56.27, 62.2, 66.04, 73.92, 80.15, 87.73, 93.76, 98.67, 107.58, 115.36, 128.53], END: 129.94,
+  scenes: [{ at: 0 }].concat(Array.from({ length: 19 }, (_, k) => ({ at: k + 1, lab: LAB }))).concat([{ at: 20 }]),
   titles: [
     { i: 0, a: "No chão:", b: "sem couro", aSize: 110, size: 120 },
     { i: 1, a: "Pele só", b: "no gancho", aSize: 110, size: 120, col: 'green' },
@@ -51,7 +52,8 @@ window.EP = {
     { i: 16, a: "Costura 6:", b: "luvas e calça", aSize: 100, size: 100, col: 'yellow' },
     { i: 17, a: "Saco ou", b: "mochila?", aSize: 110, size: 120, col: 'green' },
     { i: 18, a: "Defesa:", b: "mordida · arranhão", aSize: 110, size: 84, col: 'yellow' },
-    { i: 19, a: "Qual peça", b: "primeiro?", aSize: 110, size: 120, col: 'green' }
+    { i: 19, a: "Dezenas", b: "de receitas", aSize: 110, size: 120, col: 'yellow' },
+    { i: 20, a: "Qual peça", b: "primeiro?", aSize: 110, size: 120, col: 'green' }
   ],
   extras(H) {
     const { F, C, M } = H, G = '#8fe04a', RD = '#ff3d55', Y = '#ffb020', B = '#efe5cf';
@@ -93,7 +95,10 @@ window.EP = {
     seq(16, [["COSTURA 6", Y, W(16, 'Costura'), W(16, 'e só')], ["SÓ COURO SEM PELO", RD, W(16, 'e só'), null]], 1420, 44);
     fica(17, [["SACO: CAPACIDADE 20 · −50% DE PESO", G, W(17, 'vinte')], ["MOCHILA: CAPACIDADE 14 · −65% DE PESO", Y, W(17, 'quatorze')], ["MOCHILA VAI NAS COSTAS", B, W(17, 'nas costas')]], 1290);
     fica(18, [["JAQUETA: MORDIDA 10 · ARRANHÃO 20", G, W(18, 'dez')], ["LUVAS: MORDIDA 15 · ARRANHÃO 30", Y, W(18, 'luvas')], ["CALÇA: MORDIDA 20 · ARRANHÃO 40", RD, W(18, 'calça')]], 1290);
-    H.items(19, [["Item_Sack_StitchedHide", "SACO", P(19, .05)], ["Item_BackpackCrafted", "MOCHILA", P(19, .1)], ["Item_Jacket_Hide", "JAQUETA", P(19, .15)], ["Item_GlovesLeatherBrown", "LUVAS", P(19, .2)], ["Item_Trousers_BrownLeather", "CALÇA", P(19, .25)]], { top: 520, size: 140, gap: 22 });
-    seq(19, [["COMENTA AÍ", G, P(19, .6), null]], 1420, 44);
+    // 19 — muitas criações: seis peças do jogo, uma por palavra (cou-muitas-pecas)
+    H.items(19, [["Item_Boots_Hide", "BOTAS", W(19, 'botas')], ["Item_Sunhat_Hide", "CHAPÉU", W(19, 'chapéu')], ["Item_JacketLong_Hide", "CASACO", W(19, 'casaco')], ["Item_Belt", "CINTO", W(19, 'cinto')], ["Item_Wineskin", "CANTIL", W(19, 'cantil')], ["Item_SleepingbagCrafted_Rolled", "SACO DE DORMIR", W(19, 'saco de dormir')]], { top: 540, size: 128, gap: 18 });
+    seq(19, [["DEZENAS DE RECEITAS DE COURO E PELE", Y, W(19, 'dezenas'), W(19, 'Para quem')], ["NO MATO: ROUPA · BOLSA · CAMA", G, W(19, 'Para quem'), null]], 1420, 36);
+    H.items(20, [["Item_Sack_StitchedHide", "SACO", P(20, .05)], ["Item_BackpackCrafted", "MOCHILA", P(20, .1)], ["Item_Jacket_Hide", "JAQUETA", P(20, .15)], ["Item_GlovesLeatherBrown", "LUVAS", P(20, .2)], ["Item_Trousers_BrownLeather", "CALÇA", P(20, .25)]], { top: 520, size: 140, gap: 22 });
+    seq(20, [["COMENTA AÍ", G, P(20, .6), null]], 1420, 44);
   }
 };
