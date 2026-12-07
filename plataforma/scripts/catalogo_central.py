@@ -51,6 +51,16 @@ def req(metodo, url, cab, corpo=None, tipo='application/json', extra=None):
         return json.loads(txt) if txt.strip().startswith(('[', '{')) else txt
 
 
+def itens_banco(url, cab):
+    """Todos os itens do banco (o Supabase devolve no máximo 1000 linhas por pedido)."""
+    out, n = {}, 0
+    while True:
+        lote = req('GET', f'{url}/rest/v1/catalogo_itens?select=id,hash,versao,previa_path,previa_hash&order=id&limit=1000&offset={n}', cab)
+        out.update({i['id']: i for i in lote}); n += len(lote)
+        if len(lote) < 1000:
+            return out
+
+
 def existe(url, cab, chave):
     """o objeto chave (ex.: solo/acao.lean.mp4) está no bucket 'catalogo'?"""
     pasta, _, nome = chave.rpartition('/')
@@ -96,7 +106,7 @@ def guardar_anterior(url, cab, id_, item, fonte=None):
 def previas():
     url, cab = env()
     man = json.loads((OUT / 'previas.json').read_text(encoding='utf-8')) if (OUT / 'previas.json').exists() else {}
-    no_banco = {i['id']: i for i in req('GET', f'{url}/rest/v1/catalogo_itens?select=id,hash,versao,previa_path,previa_hash', cab)}
+    no_banco = itens_banco(url, cab)
     n = 0
     for id_, h in sorted(man.items()):
         arq = next((OUT / (id_ + e) for e in TIPOS if (OUT / (id_ + e)).exists()), None)
@@ -140,7 +150,7 @@ def conferir():
         tem_previa = lambda i: bool(prev.modo(i))
     except Exception:   # sem o módulo: vale o que o previas.json conhece
         tem_previa = lambda i: i['id'] in man
-    banco = {i['id']: i for i in req('GET', f'{url}/rest/v1/catalogo_itens?select=id,hash,versao,previa_path,previa_hash', cab)}
+    banco = itens_banco(url, cab)
     combinadas = {o['name'].rsplit('.', 1)[0] for o in req('POST', f'{url}/storage/v1/object/list/catalogo', cab, {'prefix': 'solo', 'limit': 1000})}
     grupos = {k: [] for k in ('fora do banco', 'sem prévia na Central', 'prévia de versão antiga na Central (código mudou)',
                               'renderizada neste PC e não enviada (--previas)', 'falta render (catalogo.bat)', 'ANTES | DEPOIS num quadro só (--consertar)')}
@@ -190,7 +200,7 @@ def consertar():
     """Prévias antigas do render final (ANTES | DEPOIS num quadro só) → prévia atual sozinha (a do solo/) + a anterior sozinha
     em anteriores/ (recortada da metade ANTES do quadro, se ela existia e ainda não há anterior guardada)."""
     url, cab = env()
-    banco = {i['id']: i for i in req('GET', f'{url}/rest/v1/catalogo_itens?select=id,hash,versao,previa_path,previa_hash', cab)}
+    banco = itens_banco(url, cab)
     tmp = OUT / 'consertar'
     tmp.mkdir(parents=True, exist_ok=True)
     n = 0
