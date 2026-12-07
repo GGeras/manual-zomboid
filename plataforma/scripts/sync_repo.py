@@ -129,12 +129,24 @@ def enviar(eps, fatos, cat=None):
     tabelas = [('episodios', 'slug', eps), ('fatos', 'id', fatos)] + ([('catalogo_itens', 'id', cat)] if cat else [])
     for tabela, chave_pk, linhas in tabelas:
         req('POST', f'{tabela}?on_conflict={chave_pk}', linhas, {'Prefer': 'resolution=merge-duplicates,return=minimal'})
-        ids = ','.join('"%s"' % l[chave_pk] for l in linhas)
-        filtro = f'{chave_pk}=not.in.({urllib.parse.quote(ids, safe=",")})'
+        # apaga o que saiu do repo, em lotes (um filtro com milhares de ids estoura a URL: HTTP 414)
+        q = f'{tabela}?select={chave_pk}'
         if tabela == 'catalogo_itens':
             limite = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=CARENCIA_DIAS)
-            filtro += '&sincronizado_em=lt.' + urllib.parse.quote(limite.isoformat())
-        req('DELETE', f'{tabela}?{filtro}', extra={'Prefer': 'return=minimal'})
+            q += '&sincronizado_em=lt.' + urllib.parse.quote(limite.isoformat())
+        existentes = []
+        while True:   # o Supabase devolve no máximo 1000 linhas por pedido
+            r = urllib.request.Request(f'{url.rstrip("/")}/rest/v1/{q}&order={chave_pk}&limit=1000&offset={len(existentes)}', headers=cab)
+            with urllib.request.urlopen(r, timeout=60) as resp:
+                lote = [x[chave_pk] for x in json.load(resp)]
+            existentes += lote
+            if len(lote) < 1000:
+                break
+        novos = {l[chave_pk] for l in linhas}
+        velhos = [x for x in existentes if x not in novos]
+        for i in range(0, len(velhos), 50):
+            ids = ','.join('"%s"' % x for x in velhos[i:i + 50])
+            req('DELETE', f'{tabela}?{chave_pk}=in.({urllib.parse.quote(ids, safe=",")})', extra={'Prefer': 'return=minimal'})
         print(f'{tabela}: {len(linhas)} sincronizados')
 
 
