@@ -21,6 +21,7 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - personagem e zumbis: `.jpg` do modelo parado (zumbi NN = `PZ.ZUMBIS[NN]`);
   - objetos, veículos e modelos (malhas de `models.js`): `.mp4` girando 360° em 4 s, com a textura do jogo usada nos episódios. Cabelos aparecem num personagem girando, porque no jogo só existem tingidos e presos na cabeça;
   - animais (`animal.*`): `.mp4` do animal parado (idle do jogo) girando 360° em 4 s, na escala do EP16; objetos de `sets.js` (balde, garrafa, coletor, banheira com água, itens no chão): `.mp4` girando 360°; árvore e arbustos de `cenarios.js`: `.mp4` parado num ladrilho de grama; `objeto.COLCHAO`: cama do jogo com o personagem deitado (lista `IDS.objeto` do `catalogo-prev.js`);
+  - móveis (`movel.<sprite>`): `.mp4` curto da peça (sprite do jogo numa caixa 3D, `tiles.js` obj) no ladrilho de madeira, câmera dos vídeos. Entram os sprites de `assets/tiles/orient.js` com `frente` (direção conferida) e PNG presente; móvel novo = adicionar o sprite em `assets/tiles` e a linha no orient.js;
   - sons: `.mp3` feito do arquivo do jogo, sem render;
   - prints de `referencias/telas-do-jogo`: `.jpg`, sem render.
 - A prévia só é refeita sozinha quando o código do item muda. Se mudar só a página de prévia (`catalogo.js`), rode `catalogo.bat --refazer <ids>`.

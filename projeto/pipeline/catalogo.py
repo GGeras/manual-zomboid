@@ -21,7 +21,7 @@ PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAIZ = os.path.dirname(PROJ)
 SAIDA = os.path.join(PROJ, 'catalogo', 'catalogo.json')
 CATEGORIAS = ('personagem', 'zumbi', 'animal', 'animacao', 'acao', 'efeito', 'cenario',
-              'clima', 'objeto', 'veiculo', 'modelo', 'tela', 'som')
+              'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'tela', 'som')
 STATUS = ('a revisar', 'aprovado', 'corrigir')
 
 
@@ -141,6 +141,18 @@ def inventario():
     for a in sorted(set(re.findall(r'"A_([a-z]+)":\[', animais))):
         add('animal.' + a, 'Animal: ' + a, 'animal', 'assets/animais.js#A_' + a,
             (''.join(re.findall(r'"A_%s[^"]*":\{"n":[^}]{0,400}' % a, animais)) or a) + (olho if a in COM_OLHO else ''), auso, 'imagem')
+    # móveis, eletrodomésticos e construções do jogo (regra 14): sprite ORIGINAL numa caixa 3D (tiles.js obj), direção conferida em assets/tiles/orient.js.
+    # O hash cobre a linha do orient.js, o desenho (PNG) e o código de obj/assento do tiles.js; prévia = a peça no ladrilho, câmera dos vídeos (catalogo-prev.js).
+    import hashlib
+    tl = ler('tiles.js'); cx = (bloco(tl, 'obj') or '') + (bloco(tl, 'assento') or '')
+    for m in re.finditer(r"([a-z0-9_]+): \{ frente: '([NSEW])'(, encosta: 1)? \}", ler('assets/tiles/orient.js')):
+        t, fr, enc = m.group(1), m.group(2), bool(m.group(3))
+        png = os.path.join(PROJ, 'assets', 'tiles', t + '.png')
+        if not os.path.exists(png):
+            continue
+        dh = hashlib.md5(open(png, 'rb').read()).hexdigest()
+        add('movel.' + t, 'Móvel (sprite do jogo): ' + t, 'movel', 'assets/tiles/orient.js#' + t, m.group(0) + dh + cx,
+            usos(citado(t)), 'video', "obj('%s', i, j)  # frente %s%s" % (t, fr, ', encosta na parede' if enc else ''))
     # a linha do clipe em pz.js AJUSTE_CLIP entra no hash (correção = versão nova), com o que ela usa (atadura, roupa)
     aj = bloco(pz, 'AJUSTE_CLIP') or ''
 
@@ -160,7 +172,7 @@ def inventario():
     ave = ''.join(bloco(pz, n) or '' for n in ('aveCores', 'avePecas'))
     prev = ler('catalogo-prev.js')   # prévia montada no lugar (cow_onhook no gancho do jogo, revisão 07/12): o código dela entra no hash
     MONTADA = {'cow_onhook': 'ganchoVaca'}
-    for c in sorted(set(re.findall(r'"((?:cow|sheep|hen|rooster|chicken)_[A-Za-z0-9_]+)":\{"n":', animais))):
+    for c in sorted(set(re.findall(r'"((?:cow|sheep|hen|rooster|chicken|pig|deer)_[A-Za-z0-9_]+)":\{"n":', animais))):
         a = AVE.get(c.split('_')[0])
         add('animacao.' + c, 'Animação do jogo (animal): ' + c, 'animacao', 'assets/animais.js',
             clip_json(animais, c) + ajuste(c) + ((chave_obj(pz, 'AVE', a) or '') + ave if a else '') + (olho if c.split('_')[0] in COM_OLHO else '') + (bloco(prev, MONTADA[c]) or '' if c in MONTADA else ''),

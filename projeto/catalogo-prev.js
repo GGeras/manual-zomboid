@@ -208,7 +208,14 @@ export function montar(cat, nome) {
   if (cat === 'clima') return clima(nome);
   if (cat === 'acao') return acao(nome);
   if (cat === 'efeito') return efeito(nome);
+  if (cat === 'movel') return movel(nome);
   return null;
+}
+// ---------- móveis, eletrodomésticos e construções: sprite do jogo numa caixa 3D (regra 14), no ladrilho, câmera dos vídeos ----------
+function movel(nome) {
+  const C = cena(LX, LZ), p = C.at(0, 0); C.chao(CEN.PISO.madeira, -3, -3, 3, 3);
+  C.obj(nome, 0, 0, { w: .9, d: .9 });
+  return { FR: 30, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, 3.6, .5); } };
 }
 // ids que têm prévia aqui (o previas_catalogo.py usa a mesma lista: manter em dia)
 export const IDS = {

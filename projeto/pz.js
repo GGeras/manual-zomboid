@@ -340,7 +340,7 @@ export function weapon(name, texName, s = 1.94) { const m = MODELS.mesh[name]; c
 
 // ---------- veículos do jogo ----------
 // kind: 'normal' (sedã Chevalier Nyala), 'pickup' (Chevalier D6), 'taxi'. color: pintura (o jogo pinta a lataria por baixo da textura de detalhes).
-const VEH = { normal: ['car_normal', 'vehicle_carnormalshell', 1.47, -1.22, .83, .31], pickup: ['car_pickup', 'vehicle_pickupshell', 1.62, -1.52, .93, .37], taxi: ['car_taxi', 'vehicle_carnormalshell', 1.47, -1.22, .83, .31] };
+const VEH = { normal: ['car_normal', 'vehicle_carnormalshell', 1.47, -1.22, .83, .31], pickup: ['car_pickup', 'vehicle_pickupshell', 1.62, -1.52, .93, .37], taxi: ['car_taxi', 'vehicle_carnormalshell', 1.47, -1.22, .83, .31], luxury: ['car_luxury', 'vehicle_luxurycarshell', 1.56, -1.3, 0.86, 0.33], modern: ['car_modern', 'vehicle_moderncarshell', 1.44, -1.2, 0.82, 0.3], modern2: ['car_modern2', 'vehicle_moderncar2shell', 1.38, -1.14, 0.8, 0.29], sports: ['car_sports', 'vehicle_sportscarshell', 1.35, -1.12, 0.74, 0.28] };   // lote 07/12: rodas por proporção do sedã (mesmo critério)
 // frente do veículo = +x (igual ao carro antigo do engine). userData.lm.emissiveIntensity acende os faróis (0..1).
 export function vehicle(kind = 'normal', color = '#7a1f1c') { const [mn, tn, fx, rx, hw, wr] = VEH[kind]; const g = new THREE.Group();
   const map = kind === 'taxi' ? texture(['vehicle_taxi_yellow'], { size: 512 }) : texture([tn], { size: 512, fill: color });
@@ -404,7 +404,7 @@ export { THREE, MODELS, IMG };
 // ---------- animais da Build 42 (malhas originais do jogo, pose de repouso) ----------
 // As texturas dos animais ficam nos pacotes de textura do jogo; até extraí-las, pintamos com cores do jogo:
 // corpo (body), pernas/bico (legs) abaixo de legH (fração da altura). Frente do animal = +z.
-const ANIMAL = { a_hen: ['#efe9dc', '#d8a030', .28], a_rooster: ['#9a4a22', '#d8a030', .28], a_cow: ['#2b2623', '#2b2623', .3], a_cowskel: ['#d9d1bd', '#9c3a34', .22], a_sheep: ['#e6dcc6', '#3a302a', .32] };
+const ANIMAL = { a_hen: ['#efe9dc', '#d8a030', .28], a_rooster: ['#9a4a22', '#d8a030', .28], a_cow: ['#2b2623', '#2b2623', .3], a_cowskel: ['#d9d1bd', '#9c3a34', .22], a_pig: ['#e8b8a8', '#e8b8a8', .3], a_deer: ['#9a6a3a', '#9a6a3a', .3], a_sheep: ['#e6dcc6', '#3a302a', .32] };
 export function animal(name, s = 1.94) { const m = MODELS.mesh[name], [cb, cl, lh] = ANIMAL[name]; const g0 = geom(name).clone(), p = g0.attributes.position;
   let ymax = 0; for (let i = 0; i < p.count; i++) ymax = Math.max(ymax, p.getY(i));
   const col = new Float32Array(p.count * 3), A = new THREE.Color(cb), B = new THREE.Color(cl);
@@ -418,7 +418,7 @@ export function animal(name, s = 1.94) { const m = MODELS.mesh[name], [cb, cl, l
 // ---------- animais da B42 COM esqueleto e animações originais (pipeline/pz/add_animais.py) ----------
 // key: 'A_cow' | 'A_sheep' | 'A_sheared' | 'A_hen' | 'A_rooster'. Frente do animal = +z (a malha do jogo olha para -z: giramos 180°).
 // Animação: animalClip(a, 'cow_walk', quadro) a cada frame (30 fps, como as do personagem). Sem clip = pose de repouso.
-const A_COR = { A_cow: 'a_cow', A_cowskel: 'a_cowskel', A_sheep: 'a_sheep', A_sheared: 'a_sheep', A_hen: 'a_hen', A_rooster: 'a_rooster' };
+const A_COR = { A_cow: 'a_cow', A_cowskel: 'a_cowskel', A_pig: 'a_pig', A_boar: 'a_pig', A_deer: 'a_deer', A_doe: 'a_deer', A_sheep: 'a_sheep', A_sheared: 'a_sheep', A_hen: 'a_hen', A_rooster: 'a_rooster' };
 // galinha e galo (revisão 04/12): olhos, bico, crista e barbela. Medidas na malha do jogo (frente = -z, cabeça entre y .24 e .31).
 // Galo: a malha do jogo JÁ tem crista e barbela (partes finas no meio da cabeça) e cauda; estavam pintadas da cor do corpo -> cor por face.
 // Galinha: a malha é simples (crista e barbela só na textura do jogo) -> lóbulos vermelhos presos ao osso da cabeça.
@@ -457,7 +457,8 @@ export function animalPZ(key, s = 1.94) { const [cb, cl, lh] = ANIMAL[A_COR[key]
   if (AVE[key]) aveCores(key, g0, m);
   const k = new THREE.Group(); k.scale.set(-s, s, s); k.rotation.y = Math.PI; const bones = {}, order = [];
   for (const b of MODELS.skel[key]) { const bn = new THREE.Bone(); bn.name = b.n; M4(b.m).decompose(bn.position, bn.quaternion, bn.scale); bones[b.n] = bn; order.push(bn); (b.p && bones[b.p] ? bones[b.p] : k).add(bn); }
-  const mat = key === 'A_cowskel' ? new THREE.MeshLambertMaterial({ map: tex('cowskel_butchered'), side: THREE.DoubleSide, emissive: '#ffffff', emissiveIntensity: .12 }) : new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });   // esqueleto: textura do jogo CowBull_Skeleton_Butchered (EP38)
+  const TEXA = { A_cowskel: 'cowskel_butchered', A_pig: 'pig', A_boar: 'boar', A_deer: 'deer', A_doe: 'doe' };   // textura original do jogo (regra 14); os demais seguem em cor por altura
+  const mat = TEXA[key] ? new THREE.MeshLambertMaterial({ map: tex(TEXA[key]), side: THREE.DoubleSide, emissive: '#ffffff', emissiveIntensity: .12 }) : new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });   // esqueleto: textura do jogo CowBull_Skeleton_Butchered (EP38)
   const me = new THREE.SkinnedMesh(g0, mat); me.frustumCulled = false; me.castShadow = true; k.add(me);
   k.updateMatrixWorld(true); me.bind(new THREE.Skeleton(m.bones.map(n => bones[n]), m.inv.map(M4)), new THREE.Matrix4());
   if (AVE[key]) avePecas(key, bones, m);
