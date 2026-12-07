@@ -18,6 +18,10 @@ ANIMAIS = {
   'A_sheared': ('Sheep_EweSheared.x', {}),
   'A_hen':     ('Chicken_Hen.x',     {'hen_walk': 'Chicken/Chk_Walk.x', 'hen_run': 'Chicken/Chk_Run.x', 'hen_idle': 'Chicken/Chk_Idle01.x', 'hen_eat': 'Chicken/Chk_Eating01.x'}),
   'A_rooster': ('Chicken_Cockrel.x', {'rooster_walk': 'Chicken/Chk_Cock_Walk.x', 'rooster_run': 'Chicken/Chk_Cock_Run.x', 'rooster_idle': 'Chicken/Chk_Cock_Idle01.x', 'rooster_eat': 'Chicken/Chk_Cock_Eating01.x'}),
+  'A_pig':     ('FarmPig_SowBody.x', {'pig_walk': 'Pig/FarmPig_Walk.x', 'pig_run': 'Pig/FarmPig_Run.x', 'pig_idle': 'Pig/FarmPig_Idle01.x', 'pig_eat': 'Pig/FarmPig_IdleEating01.x', 'pig_pet': 'Pig/FarmPig_PettingIdle.x'}),   # lote 07/12: porca (textura FarmPig); os clipes servem ao javali
+  'A_boar':    ('FarmPig_BoarBody.x', {}),   # javali (textura FarmPig_Boar), usa os clipes pig_*
+  'A_deer':    ('DeerStag.x',        {'deer_walk': 'Deer/DeerStag_Walk.x', 'deer_run': 'Deer/DeerStag_Run.x', 'deer_idle': 'Deer/DeerStag_Idle01.x', 'deer_eat': 'Deer/DeerStag_IdleEating01.x'}),   # cervo macho (textura DeerStag); a corça usa os clipes deer_*
+  'A_doe':     ('DeerDoe.x',         {}),   # corça (textura DeerDoe)
 }
 if __name__ == '__main__':
     media = sys.argv[1].rstrip('/\\')
