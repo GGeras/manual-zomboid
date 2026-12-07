@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Animações/elementos NOVOS ou MUDADOS de um episódio → Central, "para revisão", com ANTES | DEPOIS (regra do Jose, 04/12).
+"""Animações/elementos NOVOS ou MUDADOS de um episódio → Central, "para revisão", com a versão anterior ao lado (regra do Jose, 04/12).
 
 Roda sozinho no render FINAL (build.py, etapa 'catalogo', junto da capa). À mão, na raiz do repo:
   python plataforma/scripts/catalogo_mudancas.py 33             # renderiza e sobe
   python plataforma/scripts/catalogo_mudancas.py 33 --simular   # só lista o que subiria (não renderiza nem envia)
-  python plataforma/scripts/catalogo_mudancas.py 33 --local     # renderiza e monta o antes|depois, sem enviar
+  python plataforma/scripts/catalogo_mudancas.py 33 --local     # só renderiza, sem enviar
 
 Entra: item usado no episódio (menos som) que mudou em relação ao origin/main, ou cuja prévia na Central é de outra versão,
-e cuja prévia na Central ainda não é desta versão. "Antes": projeto/out/catalogo/antes/<id>.(mp4|jpg), se existir;
-senão a última prévia sozinha da Central; sem nenhuma, o quadro diz NOVO.
+e cuja prévia na Central ainda não é desta versão.
+07/12 (Jose: "1 imagem por prévia, anterior e atual"): sobe só a prévia ATUAL, sozinha, em <id>-<hash>.<ext> (como o --previas).
+A que estava no ar vai, sozinha, para anteriores/<id>_v<N>_<hash>.<ext>; sem prévia na Central, vale projeto/out/catalogo/antes/<id>.(mp4|jpg)
+se existir. A Central mostra as duas com os botões Atual × Anterior (nunca as duas num quadro só).
 A versão nova na Central invalida a aprovação antiga: o item volta para o Jose conferir.
 """
-import os, sys, json, shutil, subprocess, urllib.request, urllib.parse, urllib.error
+import sys, json, subprocess, urllib.parse
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -51,66 +53,6 @@ def candidatos(ep, banco):
     return lista
 
 
-def baixar(url, cab, caminho, dst):
-    try:
-        r = urllib.request.Request(f'{url}/storage/v1/object/catalogo/{urllib.parse.quote(caminho)}', headers=cab)
-        with urllib.request.urlopen(r, timeout=120) as resp:
-            dst.write_bytes(resp.read())
-        return True
-    except urllib.error.HTTPError:
-        return False
-
-
-def rotulo(texto, cor, dst):
-    from PIL import Image, ImageDraw, ImageFont
-    im = Image.new('RGB', (360, 48), (17, 16, 14))
-    d = ImageDraw.Draw(im)
-    try:
-        f = ImageFont.truetype('arialbd.ttf', 28)
-    except OSError:
-        f = ImageFont.load_default()
-    d.text((180, 24), texto, fill=cor, font=f, anchor='mm')
-    im.save(dst)
-
-
-def duracao(arq):
-    r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(arq)], capture_output=True, text=True)
-    try:
-        return float(r.stdout.strip())
-    except ValueError:
-        return 0.0
-
-
-def montar(antes, depois, dst):
-    """ANTES | DEPOIS lado a lado (sem antes: painel NOVO). Vídeo mais curto repete."""
-    tmp = dst.parent / '_rot'
-    tmp.mkdir(parents=True, exist_ok=True)
-    rotulo('ANTES' if antes else 'ANTES: não existia', (255, 120, 120), tmp / 'a.png')
-    rotulo('DEPOIS' if antes else 'NOVO', (143, 224, 74), tmp / 'd.png')
-    video = dst.suffix == '.mp4'
-    dur = max([duracao(depois)] + ([duracao(antes)] if antes else [])) if video else 0
-    ent = []
-    for a in (antes, depois):
-        if a is None:
-            ent += ['-f', 'lavfi', '-i', 'color=c=0x1a1815:s=360x640:r=30']
-        elif video:
-            ent += (['-loop', '1'] if a.suffix != '.mp4' else ['-stream_loop', '-1']) + ['-i', str(a)]
-        else:
-            ent += ['-i', str(a)]
-    ent += ['-i', str(tmp / 'a.png'), '-i', str(tmp / 'd.png')]
-    caixa = 'scale=360:640:force_original_aspect_ratio=decrease,pad=360:640:(ow-iw)/2:(oh-ih)/2:color=0x11100e,setsar=1,fps=30'
-    if not video:
-        caixa = caixa.replace(',fps=30', '')
-    filtro = (f'[0:v]{caixa}[a0];[1:v]{caixa}[d0];[2:v]setsar=1[ra];[3:v]setsar=1[rd];'
-              '[ra][a0]vstack[a1];[rd][d0]vstack[d1];[a1]pad=iw+6:ih:0:0:color=0xefe5cf[a2];[a2][d1]hstack[v]')
-    saida = ['-t', '%.2f' % max(dur, .5), '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'] \
-        if video else ['-frames:v', '1', '-q:v', '3']
-    r = subprocess.run(['ffmpeg', '-v', 'error', '-y', *ent, '-filter_complex', filtro, '-map', '[v]', *saida, str(dst)], capture_output=True, text=True)
-    shutil.rmtree(tmp, ignore_errors=True)
-    if r.returncode:
-        raise RuntimeError(r.stderr[-500:])
-
-
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     if not args:
@@ -138,8 +80,6 @@ def main():
         return
     r = subprocess.run([py, str(PROJ / 'pipeline' / 'previas_catalogo.py'), *[i['id'] for i, _ in lista]], cwd=PROJ)
     linhas = {l['id']: l for l in sync_repo.catalogo(str(RAIZ))}
-    rev = OUT / 'revisao'
-    rev.mkdir(parents=True, exist_ok=True)
     erros = 1 if r.returncode else 0
     for i, ext in lista:
         id_, depois = i['id'], OUT / (i['id'] + ext)
@@ -149,27 +89,31 @@ def main():
             continue
         antes = next((p for e in ('.mp4', '.jpg') for p in [OUT / 'antes' / (id_ + e)] if p.exists()), None)
         b = (banco or {}).get(id_)
-        if not antes and b:
-            alvo = rev / ('antes-' + id_ + ext)
-            if baixar(url, cab, f'solo/{id_}{ext}', alvo) or (b.get('previa_path') and b.get('previa_hash') != i['hash']
-                                                             and baixar(url, cab, b['previa_path'], alvo.with_suffix(Path(b['previa_path']).suffix))
-                                                             and (alvo := alvo.with_suffix(Path(b['previa_path']).suffix))):
-                antes = alvo
+        if local:
+            print('renderizado', depois, '(anterior local: %s)' % antes if antes else '')
+            continue
         try:
-            junto = rev / f'{id_}-{i["hash"]}{ext}'
-            montar(antes, depois, junto)
-            if local:
-                print('montado', junto)
-                continue
             q = urllib.parse.quote(id_)
-            for caminho, arq in ((f'solo/{id_}{ext}', depois), (junto.name, junto)):
-                central.req('POST', f'{url}/storage/v1/object/catalogo/{urllib.parse.quote(caminho)}', cab, arq.read_bytes(),
-                            central.TIPOS[arq.suffix], {'x-upsert': 'true'})
+            caminho = f'{id_}-{i["hash"]}{ext}'
+            if b and b.get('previa_path'):
+                central.guardar_anterior(url, cab, id_, b)   # a prévia no ar (sozinha) vira a anterior
+            elif antes:
+                central.req('POST', f'{url}/storage/v1/object/catalogo/{urllib.parse.quote(f"anteriores/{id_}_v0_antes{antes.suffix}")}', cab,
+                            antes.read_bytes(), central.TIPOS[antes.suffix], {'x-upsert': 'true'})
+            central.req('POST', f'{url}/storage/v1/object/catalogo/{urllib.parse.quote(caminho)}', cab, depois.read_bytes(),
+                        central.TIPOS[depois.suffix], {'x-upsert': 'true'})
             central.req('POST', f'{url}/rest/v1/catalogo_itens?on_conflict=id', cab, [linhas[id_]],
                         extra={'Prefer': 'resolution=merge-duplicates,return=minimal'})
-            central.req('PATCH', f'{url}/rest/v1/catalogo_itens?id=eq.{q}', cab, {'previa_path': junto.name, 'previa_hash': i['hash']},
+            central.req('PATCH', f'{url}/rest/v1/catalogo_itens?id=eq.{q}', cab, {'previa_path': caminho, 'previa_hash': i['hash']},
                         extra={'Prefer': 'return=minimal'})
-            print('subiu para revisão:', id_, '(antes | depois)' if antes else '(novo)')
+            velho = (b or {}).get('previa_path')
+            lixo = [x for x in (velho, f'solo/{id_}{ext}') if x and x != caminho]
+            if lixo:   # a velha já está em anteriores/; o solo/ era do ANTES | DEPOIS antigo
+                try:
+                    central.req('DELETE', f'{url}/storage/v1/object/catalogo', cab, {'prefixes': lixo})
+                except Exception:
+                    pass
+            print('subiu para revisão:', id_, '(com a anterior)' if (b and b.get('previa_path')) or antes else '(novo)')
         except Exception as e:   # um item com problema não segura os outros
             print('ERRO em', id_, ':', getattr(e, 'read', lambda: e)())
             erros += 1
