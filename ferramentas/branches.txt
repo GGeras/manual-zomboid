@@ -2,4 +2,3 @@ rem Branch de cada episodio, para o previa.bat / final.bat (linha: NN=branch). S
 rem Depois do merge do PR, APAGUE a linha do episodio (a branch some e o .bat volta sozinho para a main).
 36=main
 37=claude/ep36-ep37-rascunho
-38=bruno/ep38
