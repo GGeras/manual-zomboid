@@ -4,18 +4,20 @@ tema: Couro
 responsavel: jose
 status: rascunho
 build: B42.22
-fatos: [cou-so-gancho, cou-cadeia, cou-estacoes, cou-estacoes-fazer, cou-tamanhos, cou-pecas-saco, cou-pecas-mochila, cou-pecas-defesa, cou-raspadeira, cou-raspadeira-fazer, cou-cerebro, cou-mistura, cou-curtimento, cou-secar, cou-secar-prazo, cou-tiras, cou-saco, cou-jaqueta, cou-mochila]
+fatos: [cou-muitas-pecas, cou-so-gancho, cou-cadeia, cou-estacoes, cou-estacoes-fazer, cou-tamanhos, cou-pecas-saco, cou-pecas-mochila, cou-pecas-defesa, cou-raspadeira, cou-raspadeira-fazer, cou-cerebro, cou-mistura, cou-curtimento, cou-secar, cou-secar-prazo, cou-tiras, cou-saco, cou-jaqueta, cou-mochila]
 video: cenas v1 em projeto/ep39.* (06/12); voz provisória pelo previa.bat; sem prévia, sem capa
 ---
 
-# EP 39 — Couro · ROTEIRO DE CENAS v3 (rascunho, 07/12/2026)
+# EP 39 — Couro · ROTEIRO DE CENAS v4 (rascunho, 07/12/2026)
+
+**v4 (07/12, revisão do Jose):** personagem de três quartos para a câmera em todas as estações (lado −j), contornando estações e mesas ao andar; vaca no gancho pelo método do EP38 (pose final do Cow_OnHook, cascos no gancho de ferro, poste do jogo na altura da vaca); cena 7 e cena 19 nas mesas do pátio; cena 19 nova: muitas criações com couro, útil para quem vive no mato (`cou-muitas-pecas`); CTA vira a cena 20.
 
 **Ideia-guia:** do animal à mochila: o couro é uma linha de produção com 4 etapas e 3 estações.
 **Gancho:** perda concreta (`cou-so-gancho`): esquartejou no chão, perdeu o couro.
 **Números:** só os de `info-validada/couro.md` (7 dias a 20 °C; tiras 25/12/6; Costura 1/4/5). Nada fora da tabela.
 **Abertura:** padrão (`aberturaZumbi`). **Lugar:** `fazenda()` (aprovado/travado no que já existe), área ao lado do celeiro para as 3 estações; cena 9 em `casaDentro()`. Não trocar cenário.
 **Luz:** `window.EP.luz = { padrao: 'exterior-dia', 13: 'chuva', 15–18: 'interior-tarde' }`.
-**Estrutura:** gancho (0–1) · cadeia e tamanhos (2–3) · estações e como construir (4–5) · raspadeira (6–7) · cérebro e curtir (8–10) · secar e chuva (11–13) · tiras (14) · peças e importância (15–18) · fecho (19).
+**Estrutura:** gancho (0–1) · cadeia e tamanhos (2–3) · estações e como construir (4–5) · raspadeira (6–7) · cérebro e curtir (8–10) · secar e chuva (11–13) · tiras (14) · peças e importância (15–18) · muitas criações (19) · fecho (20).
 
 ## Cenas (v3, 07/12: pátio limpo, ritmo mais lento, final com as peças e a importância de cada uma)
 
@@ -44,7 +46,8 @@ video: cenas v1 em projeto/ep39.* (06/12); voz provisória pelo previa.bat; sem 
 | 16 | Luvas e calça de couro pedem Costura seis, e só aceitam couro sem pelo. | Luvas e calça de couro (Costura 6); a pele com pelo fica de fora | cou-luvas-calca |
 | 17 | O saco leva vinte de capacidade e corta metade do peso. A mochila leva quatorze, vai nas costas e corta sessenta e cinco por cento. | Painel PESO CARREGADO: barra do saco cai 50%, a da mochila 65%; capacidades 20 e 14 | cou-pecas-saco, cou-pecas-mochila |
 | 18 | A jaqueta defende dez de mordida e vinte de arranhão. As luvas, quinze e trinta. A calça, vinte e quarenta. | Painel de defesa: barras de mordida e arranhão (jaqueta 10/20, luvas 15/30, calça 20/40) | cou-pecas-defesa |
-| 19 | Qual peça você faria primeiro? | Cinco peças lado a lado (saco, mochila, jaqueta, luvas, calça), joinha; COMENTA AÍ | — |
+| 19 | E isso é só uma parte. O couro tem dezenas de receitas: botas, chapéu, casaco, cinto, cantil e até saco de dormir. Para quem vive no mato, o animal vira roupa, bolsa e cama. | Pátio, mesa de acabamento: ele trabalha de frente para a câmera; seis peças do jogo nos cartões, uma por palavra (Botas de Pele, Chapéu de Pele, Casaco de Pele, Cinto, Cantil de Couro, Saco de Dormir de Pele); chips DEZENAS DE RECEITAS / NO MATO: ROUPA · BOLSA · CAMA | cou-muitas-pecas |
+| 20 | Qual peça você faria primeiro? | Cinco peças lado a lado (saco, mochila, jaqueta, luvas, calça), joinha; COMENTA AÍ | — |
 
 ## Elementos NOVOS no repo (avisar o Jose; ainda sem aprovação no catálogo)
 - Tiles: `crafted_04_120`, `crafted_05_73/74/75/76/77`, `crafted_05_108-111`, `crafted_05_128/129/132/133` (+ `meta.js` regerado).

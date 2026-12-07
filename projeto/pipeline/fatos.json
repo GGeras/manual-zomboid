@@ -1121,6 +1121,14 @@
     "39"
    ]
   },
+  "cou-muitas-pecas": {
+   "texto": "Couro e pele têm dezenas de receitas de costura (60 no arquivo de couro e pele), entre elas Botas de Pele (Costura 4), Chapéu de Pele (Costura 2), Casaco de Pele (Costura 4), Cinto (Costura 2, 2 Tiras de Couro), Cantil de Couro (Costura 4) e Saco de Dormir de Pele (Costura 3)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated/recipes/recipes_tailoring_leatherAndHide.txt (SewHideBoots, SewHideHat, SewHideCoat, SewBelt, SewLeatherWaterBag, SewHideSleepingBag) + PTBR ItemName (referencias/dados-do-jogo/receitas.json, itens.tsv)",
+   "eps": [
+    "39"
+   ]
+  },
   "cou-pecas-defesa": {
    "texto": "Defesa das peças de couro (mordida / arranhão): Jaqueta de Pele 10 / 20, Luvas de Couro 15 / 30, Calça Artesanal de Couro 20 / 40",
    "build": "B42.22",
