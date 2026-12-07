@@ -1,10 +1,11 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent as TeclaReact, type RefObject } from 'react'
 import { useSearchParams } from 'react-router'
 import { useAuth } from '../auth'
 import { Carregando, Erro, Vazio } from '../componentes/ui'
 import { dadosDoTxt, useAcoesCatalogo, useAcoesSessao, useCatalogo, useNotas, useNotasAbertas, useNotasDasSessoes, usePrevia, usePreviaAnterior, useSessoes } from '../dados'
 import { baixarTxt, gerarTxt, nomeDoTxt } from '../catalogo-txt'
-import { ERROS, TAGS, comTag, lerErro, lerTag, tagDoErro, type Tag } from '../catalogo-tags'
+import { MARCAS, MOTIVOS_RUIDO, TAGS, comTag, errosDa, lerErro, lerMarca, lerTag, notaDeMarca, tagDoErro, tagsDa, type Erro as ErroComum, type Tag } from '../catalogo-tags'
+import { idsComRascunho, temConteudo, useRascunho, useVersaoRascunhos, type ModoNota, type Rascunho } from '../rascunho'
 import { PlayerPrevia } from '../componentes/player-previa'
 import { ETAPAS, type Etapa, type EstadoNota, type ItemCatalogo, type Membro, type NotaCatalogo, type SessaoRevisao } from '../tipos'
 
@@ -27,7 +28,7 @@ export const ESTADO: Record<EstadoNota, { nome: string; cor: string }> = {
 }
 const CATEGORIAS: Record<string, string> = {
   personagem: 'Personagem', zumbi: 'Zumbis', animal: 'Animais', animacao: 'Animações', acao: 'Ações v3', efeito: 'Efeitos',
-  cenario: 'Cenários', clima: 'Clima', objeto: 'Objetos', veiculo: 'Veículos', modelo: 'Modelos', tela: 'Telas', som: 'Sons',
+  cenario: 'Cenários', clima: 'Clima', objeto: 'Objetos', movel: 'Móveis', veiculo: 'Veículos', modelo: 'Modelos', tela: 'Telas', som: 'Sons',
 }
 const sem = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 const seg = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`
@@ -278,13 +279,26 @@ function Historico({ notas, versao, membroNome, acoes, irPara }: {
   )
 }
 
+/* ---------- etiqueta da anotação: chip colorido (marca do catálogo em âmbar) ---------- */
+function Etiqueta({ tag }: { tag: Tag }) {
+  const marca = MARCAS.some((m) => m.id === tag.id)
+  return (
+    <span title={`Onde corrigir: ${tag.onde}`}
+      className={`mr-1.5 inline-block rounded px-1.5 py-0.5 align-[1px] text-[11px] font-bold ${marca ? 'bg-alerta text-noite' : 'bg-borda text-osso'}`}>
+      {tag.nome}
+    </span>
+  )
+}
+
 /* ---------- uma anotação ---------- */
-export function Nota({ n, minha, acoes, irPara }: {
-  n: NotaCatalogo; minha: boolean; acoes: ReturnType<typeof useAcoesCatalogo>; irPara: (t: number) => void
+export function Nota({ n, minha, acoes, irPara, abrir }: {
+  n: NotaCatalogo; minha: boolean; acoes: ReturnType<typeof useAcoesCatalogo>; irPara: (t: number) => void; abrir?: (id: string) => void
 }) {
   const ocupado = acoes.resolver.isPending || acoes.apagar.isPending
+  const { tag, texto } = lerTag(n.nota)
+  const marca = lerMarca(n.nota)
   return (
-    <li className={`rounded-md border border-borda p-2.5 ${n.resolvida ? 'opacity-60' : ''}`}>
+    <li className={`rounded-md border p-2.5 ${marca && !n.resolvida ? 'border-alerta/60' : 'border-borda'} ${n.resolvida ? 'opacity-60' : ''}`}>
       <div className="flex items-center justify-between gap-2">
         <span className="hud flex items-center gap-1.5 text-osso-2"><Ponto cor={ESTADO[n.estado].cor} />{ESTADO[n.estado].nome}</span>
         <span className="text-[11px] text-apagado">v{n.versao} · {n.autor_nome} · {data(n.criado_em)}</span>
@@ -296,7 +310,13 @@ export function Nota({ n, minha, acoes, irPara }: {
           </button>
         )}
         {n.ponto && <span className="mr-1.5 rounded bg-chao px-1.5 py-0.5 font-mono text-xs text-osso-2" title="Anotada num ponto do mapa (aba Mapas)">⌖ {n.ponto.x.toFixed(0)}, {n.ponto.z.toFixed(0)}</span>}
-        {n.nota}
+        {tag && <Etiqueta tag={tag} />}
+        {marca?.marca === 'duplicado' ? (
+          <>de {abrir
+            ? <button onClick={() => abrir(marca.alvo)} className="font-mono font-semibold underline underline-offset-2 hover:text-alerta" title="Abrir esse item">{marca.alvo}</button>
+            : <b className="font-mono">{marca.alvo}</b>}
+            {marca.porque && ` — ${marca.porque}`}</>
+        ) : texto}
       </p>
       {n.resolvida && n.resolvida_por_nome && <p className="mt-1 text-[11px] text-apagado">resolvida por {n.resolvida_por_nome} · {data(n.resolvida_em!)}</p>}
       <div className="mt-2 flex gap-3 text-xs">
@@ -313,100 +333,238 @@ export function Nota({ n, minha, acoes, irPara }: {
   )
 }
 
-/* ---------- painel do item: prévia + anotar + histórico ---------- */
-function Detalhe({ item, membroId, membroNome, posicao, sessao, foco }: { item: ItemCatalogo; membroId: number; membroNome: string; posicao: string; sessao: string | null; foco: boolean }) {
+/* ---------- anotar: ajuste (etiquetas da categoria) · duplicado · ruído — rascunho guardado no navegador ---------- */
+const MODOS: { id: ModoNota; nome: string; dica: string }[] = [
+  { id: 'ajuste', nome: 'Ajuste', dica: 'Algo para corrigir no código' },
+  { id: 'duplicado', nome: 'Duplicado', dica: 'O mesmo que outro item do catálogo' },
+  { id: 'ruido', nome: 'Ruído', dica: 'Não devia estar no catálogo' },
+]
+const campoCss = 'w-full rounded-md border border-borda bg-chao px-3 py-2 text-sm placeholder:text-apagado focus:border-osso-2 focus:outline-none'
+/** Base do id para achar parecidos: "animal.cow_02" → "cow". */
+const base = (id: string) => sem(id.split('.').slice(1).join('.')).replace(/[_\-.]?\d+$/, '').replace(/[_\-.](ogg|wav|mp3)$/, '')
+
+function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando, onSalvar, abrir, marcar }: {
+  item: ItemCatalogo; itens: ItemCatalogo[]; r: Rascunho; mudar: (m: Partial<Rascunho>) => void
+  campo: RefObject<HTMLTextAreaElement | null>; video: RefObject<HTMLVideoElement | null>; tempoOk: boolean; sessao: string | null
+  salvando: boolean; onSalvar: (nota: string, tempo: number | null, modo: ModoNota) => void; abrir: (id: string) => void; marcar: () => void
+}) {
+  const erros = errosDa(item.categoria), tags = tagsDa(item.categoria)
+  const tag = TAGS.find((t) => t.id === r.tag) ?? null
+  const alvoItem = r.modo === 'duplicado' ? itens.find((i) => i.id === r.alvo.trim()) : undefined
+  const problema = r.modo === 'ajuste' ? (r.texto.trim() ? null : 'Escreva o ajuste')
+    : r.modo === 'duplicado'
+      ? (!r.alvo.trim() ? 'Diga de qual item é duplicado' : !alvoItem ? 'Esse id não está no catálogo' : alvoItem.id === item.id ? 'Não pode ser duplicado de si mesmo' : null)
+      : (r.alvo.trim() ? null : 'Escolha ou escreva o motivo')
+  const parecidos = useMemo(() => {
+    if (r.modo !== 'duplicado') return []
+    const b = base(item.id)
+    return itens.filter((i) => i.id !== item.id && i.categoria === item.categoria && b && base(i.id) === b).slice(0, 6)
+  }, [r.modo, item.id, item.categoria, itens])
+  const opcoes = useMemo(() => [...itens].filter((i) => i.id !== item.id)
+    .sort((a, b) => Number(a.categoria !== item.categoria) - Number(b.categoria !== item.categoria) || a.id.localeCompare(b.id)), [itens, item.id, item.categoria])
+
+  // erro comum: troca a etiqueta e o começo do texto, mantendo o detalhe que já foi escrito
+  const usarErro = (e: ErroComum) => {
+    const atual = lerErro(r.texto)
+    const resto = atual ? r.texto.slice(atual.texto.length).replace(/^[.:;,\s]+/, '') : r.texto
+    const novo = `${e.texto}. ${resto}`
+    mudar({ tag: e.tag, texto: novo })
+    requestAnimationFrame(() => { const c = campo.current; if (c) { c.focus(); c.setSelectionRange(novo.length, novo.length) } })
+  }
+  const trocar = (m: ModoNota) => { if (m !== r.modo) mudar({ modo: m, alvo: '', porque: '' }) }
+  const salvar = () => {
+    if (problema || salvando) return
+    if (r.modo === 'ajuste') onSalvar(comTag(tag, r.texto), r.tempo, 'ajuste')
+    else onSalvar(notaDeMarca(r.modo, r.alvo, r.porque), null, r.modo)
+  }
+  const ctrlEnter = (e: TeclaReact) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); salvar() } }
+  const pilula = (ativo: boolean, cor: 'sangue' | 'alerta' = 'sangue') => `rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+    cor === 'sangue'
+      ? ativo ? 'border-sangue bg-sangue text-noite' : 'border-sangue/50 text-osso hover:border-sangue'
+      : ativo ? 'border-alerta bg-alerta text-noite' : 'border-alerta/50 text-osso hover:border-alerta'}`
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); salvar() }} className="rounded-md border border-borda p-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="text-sm font-semibold">Anotar {sessao && <span className="hud ml-1 text-sangue">· na revisão</span>}</span>
+        {temConteudo(r) && <span className="hud text-alerta" title="Guardado neste navegador: F5 ou trocar de item não apaga">● rascunho guardado</span>}
+      </div>
+
+      <div className="mb-2 grid grid-cols-3 gap-1 rounded-md bg-chao p-1" role="tablist" aria-label="Tipo da anotação">
+        {MODOS.map((m) => (
+          <button key={m.id} type="button" role="tab" aria-selected={r.modo === m.id} onClick={() => trocar(m.id)} title={m.dica}
+            className={`rounded px-2 py-1 text-xs font-bold ${r.modo === m.id ? (m.id === 'ajuste' ? 'bg-osso text-noite' : 'bg-alerta text-noite') : 'text-osso-2 hover:text-osso'}`}>
+            {m.nome}
+          </button>
+        ))}
+      </div>
+
+      {r.modo === 'ajuste' && (
+        <>
+          <p className="hud mb-1 text-apagado">Erros comuns · {CATEGORIAS[item.categoria] ?? item.categoria}</p>
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Erros comuns">
+            {erros.map((x) => {
+              const ativo = lerErro(r.texto)?.id === x.id
+              return <button key={x.id} type="button" onClick={() => usarErro(x)} aria-pressed={ativo} title={`Etiqueta: ${tagDoErro(x)?.nome}`} className={pilula(ativo)}>{x.texto}</button>
+            })}
+          </div>
+          <p className="hud mb-1 mt-2 text-apagado">Tipo do ajuste</p>
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Tipo do ajuste">
+            {tags.map((x) => (
+              <button key={x.id} type="button" onClick={() => mudar({ tag: tag?.id === x.id ? null : x.id })} aria-pressed={tag?.id === x.id} title={`Onde corrigir: ${x.onde}`}
+                className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${tag?.id === x.id ? 'bg-osso text-noite' : 'bg-chao text-osso-2 hover:text-osso'}`}>{x.nome}</button>
+            ))}
+          </div>
+          <textarea id="nota" ref={campo} value={r.texto} onChange={(e) => mudar({ texto: e.target.value })} rows={3} onKeyDown={ctrlEnter}
+            className={`${campoCss} mt-2`}
+            placeholder={tag ? `[${tag.nome}] o que mudar (N foca aqui)` : 'Um ajuste por anotação: o que está errado e como deve ficar (N foca aqui)'} />
+        </>
+      )}
+
+      {r.modo === 'duplicado' && (
+        <>
+          <label className="block text-xs text-osso-2" htmlFor="dup">Duplicado de qual item? <span className="text-apagado">(o que deve ficar)</span></label>
+          <input id="dup" list="ids-catalogo" value={r.alvo} onChange={(e) => mudar({ alvo: e.target.value })} onKeyDown={ctrlEnter} autoComplete="off"
+            className={`${campoCss} mt-1 font-mono`} placeholder={`ex.: ${item.categoria}.…`} />
+          <datalist id="ids-catalogo">{opcoes.map((i) => <option key={i.id} value={i.id}>{i.nome}</option>)}</datalist>
+          {parecidos.length > 0 && (
+            <div className="mt-1.5 flex flex-wrap items-center gap-1">
+              <span className="text-[11px] text-apagado">Parecidos:</span>
+              {parecidos.map((i) => (
+                <button key={i.id} type="button" onClick={() => mudar({ alvo: i.id })} aria-pressed={r.alvo === i.id} className={pilula(r.alvo === i.id, 'alerta')}>{i.id.split('.').slice(1).join('.')}</button>
+              ))}
+            </div>
+          )}
+          {alvoItem && alvoItem.id !== item.id && (
+            <p className="mt-1.5 flex items-center gap-2 text-xs text-osso-2">
+              <Ponto cor={ETAPA[alvoItem.etapa].cor} /><span className="truncate">{alvoItem.nome}</span>
+              <button type="button" onClick={() => abrir(alvoItem.id)} className="shrink-0 font-semibold text-osso underline-offset-4 hover:underline">abrir para comparar</button>
+            </p>
+          )}
+          <textarea ref={campo} value={r.porque} onChange={(e) => mudar({ porque: e.target.value })} rows={2} onKeyDown={ctrlEnter} className={`${campoCss} mt-2`}
+            placeholder="Por quê? Ex.: mesma malha e textura, só muda o nome (N foca aqui)" />
+        </>
+      )}
+
+      {r.modo === 'ruido' && (
+        <>
+          <p className="mb-1 text-xs text-osso-2">Por que é ruído?</p>
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Motivo do ruído">
+            {MOTIVOS_RUIDO.map((m) => <button key={m} type="button" onClick={() => mudar({ alvo: r.alvo === m ? '' : m })} aria-pressed={r.alvo === m} className={pilula(r.alvo === m, 'alerta')}>{m}</button>)}
+          </div>
+          <input value={MOTIVOS_RUIDO.includes(r.alvo) ? '' : r.alvo} onChange={(e) => mudar({ alvo: e.target.value })} onKeyDown={ctrlEnter}
+            className={`${campoCss} mt-2`} placeholder="ou escreva outro motivo" aria-label="Outro motivo" />
+          <textarea ref={campo} value={r.porque} onChange={(e) => mudar({ porque: e.target.value })} rows={2} onKeyDown={ctrlEnter} className={`${campoCss} mt-2`}
+            placeholder="Detalhe (opcional): o que você viu (N foca aqui)" />
+        </>
+      )}
+
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <button type="submit" disabled={!!problema || salvando} title={problema ?? 'Ctrl+Enter'} className={`${chip(true)} disabled:opacity-40`}>
+          {salvando ? 'Salvando…' : r.modo === 'ajuste' ? 'Salvar' : `Marcar como ${r.modo === 'duplicado' ? 'duplicado' : 'ruído'}`} <span className="font-normal opacity-70">Ctrl+Enter</span>
+        </button>
+        {r.modo === 'ajuste' && tempoOk && (
+          r.tempo == null
+            ? <button type="button" onClick={marcar} className={chip(false)} title="Pausa o vídeo e guarda o momento (M)">Marcar momento</button>
+            : <button type="button" onClick={() => { const v = video.current; if (v) { v.pause(); v.currentTime = r.tempo! } }} className={chip(false)} title="Ir para o momento">▶ {seg(r.tempo)}</button>
+        )}
+        {r.modo === 'ajuste' && r.tempo != null && <button type="button" onClick={() => mudar({ tempo: null })} className="text-xs text-apagado hover:text-osso" title="Tirar o momento">✕ momento</button>}
+        {temConteudo(r) && (
+          <button type="button" onClick={() => { if (confirm('Apagar o que foi escrito?')) mudar({ texto: '', tag: null, tempo: null, alvo: '', porque: '' }) }}
+            className="ml-auto text-xs text-apagado underline-offset-4 hover:text-sangue hover:underline">Limpar</button>
+        )}
+      </div>
+      {problema && temConteudo(r) && <p className="mt-1 text-[11px] text-alerta">{problema}.</p>}
+    </form>
+  )
+}
+
+/* ---------- painel do item: cabeçalho + prévia + decidir (aprovar / anotar) + anotações ---------- */
+function Detalhe({ item, itens, membroId, membroNome, posicao, sessao, foco, ir, abrir }: {
+  item: ItemCatalogo; itens: ItemCatalogo[]; membroId: number; membroNome: string; posicao: string; sessao: string | null; foco: boolean
+  ir: (d: 1 | -1) => void; abrir: (id: string) => void
+}) {
   const acoes = useAcoesCatalogo(membroId, sessao)
   const { data: notas = [], isLoading } = useNotas(item.id)
   const video = useRef<HTMLVideoElement>(null)
-  const [texto, setTexto] = useState('')
-  const [tempo, setTempo] = useState<number | null>(null)
-  const [tag, setTag] = useState<Tag | null>(null)
   const campo = useRef<HTMLTextAreaElement>(null)
+  const [r, mudar] = useRascunho(item.id)
+  const rascunho = temConteudo(r)
   const abertas = notas.filter((n) => !n.resolvida)
+  const marcas = abertas.flatMap((n) => { const m = lerMarca(n.nota); return m ? [{ n, m }] : [] })
+  const tempoOk = tipoPor(item.previa_path, item.previa) === 'video' && !!item.previa_path
   const irPara = (t: number) => { const v = video.current; if (v) { v.pause(); v.currentTime = t } }
-  const marcar = () => { const v = video.current; if (v) { v.pause(); setTempo(Math.round(v.currentTime * 10) / 10) } }
-  // erro comum: troca a etiqueta e o começo do texto, mantendo o detalhe que já foi escrito
-  const usarErro = (e: (typeof ERROS)[number]) => {
-    const atual = lerErro(texto)
-    const resto = atual ? texto.slice(atual.texto.length).replace(/^[.:;,\s]+/, '') : texto
-    const novo = `${e.texto}. ${resto}`
-    setTag(tagDoErro(e)); setTexto(novo)
-    requestAnimationFrame(() => { const c = campo.current; if (c) { c.focus(); c.setSelectionRange(novo.length, novo.length) } })
-  }
-  const salvar = () => {
-    if (!texto.trim()) return
-    acoes.anotar.mutate({ item, nota: comTag(tag, texto), tempo }, { onSuccess: () => { setTexto(''); setTempo(null); setTag(null); video.current?.play() } })
-  }
+  const marcar = () => { const v = video.current; if (v) { v.pause(); mudar({ modo: 'ajuste', tempo: Math.round(v.currentTime * 10) / 10 }) } }
+  const aprovado = item.etapa === 'aprovado'
+  const podeAprovar = !aprovado && !rascunho && !acoes.aprovar.isPending
+  const aprovar = () => { if (podeAprovar) acoes.aprovar.mutate(item, { onSuccess: () => ir(1) }) }
+  const salvar = (nota: string, tempo: number | null, modo: ModoNota) =>
+    acoes.anotar.mutate({ item, nota, tempo }, {
+      onSuccess: () => {
+        if (modo === 'ajuste') { mudar({ texto: '', tag: null, tempo: null }); video.current?.play().catch(() => {}) }
+        else mudar({ modo: 'ajuste', alvo: '', porque: '' })
+      },
+    })
   const erro = acoes.anotar.error ?? acoes.resolver.error ?? acoes.apagar.error ?? acoes.aprovar.error
   // atalhos do item: N anotar · M marcar momento · Shift+A aprovar
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (digitando(e) || e.ctrlKey || e.metaKey || e.altKey) return
       if (e.key === 'n') { e.preventDefault(); campo.current?.focus() }
-      else if (e.key === 'm' && tipoPor(item.previa_path, item.previa) === 'video') { e.preventDefault(); marcar() }
-      else if (e.key === 'A' && e.shiftKey && item.etapa !== 'aprovado' && !acoes.aprovar.isPending) { e.preventDefault(); acoes.aprovar.mutate(item) }
+      else if (e.key === 'm' && tempoOk) { e.preventDefault(); marcar() }
+      else if (e.key === 'A' && e.shiftKey) { e.preventDefault(); aprovar() }
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
   })
+  const nav = 'grid size-8 place-items-center rounded-md border border-borda text-osso-2 hover:border-osso-2 hover:text-osso'
 
   return (
     <aside className={`rounded-lg border border-borda p-4 lg:overflow-y-auto ${foco ? 'lg:max-h-full' : 'lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)]'}`} aria-label={`Item ${item.nome}`}>
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="truncate font-semibold">{item.nome}</h2>
-          <p className="hud mt-0.5 truncate text-apagado">{item.id} · v{item.versao}</p>
+      <header className="mb-3 flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="hud flex items-center gap-1.5 text-osso-2" title={ETAPA[item.etapa].dica}>
+            <Ponto cor={ETAPA[item.etapa].cor} />{ETAPA[item.etapa].nome}
+            <span className="text-apagado">· {CATEGORIAS[item.categoria] ?? item.categoria} · v{item.versao}</span>
+          </p>
+          <h2 className="mt-0.5 truncate text-lg font-semibold">{item.nome}</h2>
+          <p className="truncate font-mono text-xs text-apagado">{item.id}</p>
         </div>
-        <span className="hud shrink-0 text-apagado" title="J / K ou ↓ / ↑ trocam de item">{posicao}</span>
-      </div>
-      <p className="mb-3 flex items-center gap-1.5 text-xs text-osso-2"><Ponto cor={ETAPA[item.etapa].cor} /><b>{ETAPA[item.etapa].nome}</b>: {ETAPA[item.etapa].dica}</p>
+        <div className="flex shrink-0 items-center gap-1">
+          <span className="hud mr-1 text-apagado">{posicao}</span>
+          <button onClick={() => ir(-1)} className={nav} title="Anterior (K ou ↑)" aria-label="Item anterior">↑</button>
+          <button onClick={() => ir(1)} className={nav} title="Próximo (J ou ↓)" aria-label="Próximo item">↓</button>
+        </div>
+      </header>
+
+      {marcas.map(({ n, m }) => (
+        <p key={n.id} className="mb-2 rounded-md border border-alerta/60 bg-alerta/10 px-3 py-2 text-xs">
+          <b className="text-alerta">{m.marca === 'duplicado' ? 'Marcado como duplicado' : 'Marcado como ruído'}</b>{' '}
+          {m.marca === 'duplicado'
+            ? <>de <button onClick={() => abrir(m.alvo)} className="font-mono font-semibold underline underline-offset-2">{m.alvo}</button></>
+            : <>: {m.alvo}</>}
+          {m.porque && <span className="text-osso-2"> — {m.porque}</span>}
+          <span className="text-apagado"> · {n.autor_nome}</span>
+        </p>
+      ))}
 
       <div className={`grid gap-4 ${foco ? 'xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]' : 'xl:grid-cols-[minmax(0,320px)_1fr]'}`}>
         <Previa item={item} video={video} notas={abertas} todas={notas} grande={foco} />
-        <div className="min-w-0">
-          {/* anotar */}
-          <form onSubmit={(e) => { e.preventDefault(); salvar() }}>
-            <label htmlFor="nota" className="text-sm font-semibold">Anotar ajuste {sessao && <span className="hud ml-1 text-sangue">· na revisão</span>}</label>
-            <div className="mt-1 flex flex-wrap gap-1" role="group" aria-label="Erros comuns">
-              {ERROS.map((x) => {
-                const ativo = lerErro(texto)?.id === x.id
-                return (
-                  <button key={x.id} type="button" onClick={() => usarErro(x)} aria-pressed={ativo} title={`Etiqueta: ${tagDoErro(x)?.nome}`}
-                    className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${ativo ? 'border-sangue bg-sangue text-noite' : 'border-sangue/50 text-osso hover:border-sangue'}`}>{x.texto}</button>
-                )
-              })}
-            </div>
-            <div className="mt-1 flex flex-wrap gap-1" role="group" aria-label="Tipo do ajuste">
-              {TAGS.map((x) => (
-                <button key={x.id} type="button" onClick={() => setTag(tag?.id === x.id ? null : x)} aria-pressed={tag?.id === x.id} title={`Onde corrigir: ${x.onde}`}
-                  className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${tag?.id === x.id ? 'bg-osso text-noite' : 'bg-chao text-osso-2 hover:text-osso'}`}>{x.nome}</button>
-              ))}
-            </div>
-            <textarea id="nota" ref={campo} value={texto} onChange={(e) => setTexto(e.target.value)} rows={3}
-              onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); salvar() } }}
-              className="mt-1 w-full rounded-md border border-borda bg-chao px-3 py-2 text-sm placeholder:text-apagado focus:border-osso-2 focus:outline-none"
-              placeholder={tag ? `[${tag.nome}] o que mudar (N foca aqui)` : 'Um ajuste por anotação. Ex.: mão atravessa o frasco (N foca aqui)'} />
-            <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              <button type="submit" disabled={!texto.trim() || acoes.anotar.isPending} className={`${chip(true)} disabled:opacity-40`}>
-                Salvar <span className="font-normal opacity-70">Ctrl+Enter</span>
-              </button>
-              {tipoPor(item.previa_path, item.previa) === 'video' && item.previa_path && (
-                tempo == null
-                  ? <button type="button" onClick={marcar} className={chip(false)} title="Pausa o vídeo e guarda o momento (M)">Marcar momento</button>
-                  : <button type="button" onClick={() => setTempo(null)} className={chip(false)} title="Tirar o momento">▶ {seg(tempo)} ✕</button>
-              )}
-            </div>
-          </form>
-
-          {/* aprovar */}
-          <div className="mt-4 border-t border-borda pt-3">
-            <button onClick={() => acoes.aprovar.mutate(item)} disabled={acoes.aprovar.isPending || item.etapa === 'aprovado'}
-              title="Shift+A" className="w-full rounded-md bg-vivo px-4 py-2 text-sm font-bold text-noite disabled:opacity-40">
-              {item.etapa === 'aprovado' ? `Aprovado (v${item.versao})` : abertas.length ? `Aprovar v${item.versao} e resolver ${abertas.length} anotaç${abertas.length === 1 ? 'ão' : 'ões'}` : `Aprovar v${item.versao}`}
+        <div className="min-w-0 space-y-3">
+          {/* decidir: aprovar só sem rascunho escrito */}
+          <div>
+            <button onClick={aprovar} disabled={!podeAprovar} title={rascunho ? 'Salve ou limpe a anotação antes de aprovar' : 'Shift+A · aprova e vai para o próximo'}
+              className="w-full rounded-md bg-vivo px-4 py-2 text-sm font-bold text-noite disabled:cursor-not-allowed disabled:opacity-40">
+              {aprovado ? `Aprovado (v${item.versao})` : acoes.aprovar.isPending ? 'Aprovando…'
+                : abertas.length ? `Aprovar v${item.versao} e resolver ${abertas.length} anotaç${abertas.length === 1 ? 'ão' : 'ões'}` : `Aprovar v${item.versao}`}
             </button>
+            {rascunho && !aprovado && <p className="mt-1 text-[11px] text-alerta">Tem anotação escrita: salve ou limpe para poder aprovar.</p>}
             {item.aprovado_por && <p className="mt-1 text-[11px] text-apagado">aprovado por {item.aprovado_por} · {data(item.aprovado_em!)}</p>}
           </div>
-          {erro && <p className="mt-2 text-sm text-sangue" role="alert">Não salvou: {erro.message}</p>}
+
+          <Anotar item={item} itens={itens} r={r} mudar={mudar} campo={campo} video={video} tempoOk={tempoOk} sessao={sessao}
+            salvando={acoes.anotar.isPending} onSalvar={salvar} abrir={abrir} marcar={marcar} />
+          {erro && <p className="text-sm text-sangue" role="alert">Não salvou: {erro.message}</p>}
         </div>
       </div>
 
@@ -414,9 +572,9 @@ function Detalhe({ item, membroId, membroNome, posicao, sessao, foco }: { item: 
       <div className="mt-4">
         <h3 className="mb-2 text-sm font-semibold">Anotações abertas <span className="font-mono text-osso-2">{abertas.length}</span></h3>
         {isLoading ? <Carregando /> : abertas.length === 0 ? (
-          <p className="text-xs text-apagado">Nenhuma. Anote acima o que precisa mudar.</p>
+          <p className="text-xs text-apagado">Nenhuma. Se estiver certo, aprove; se não, anote acima.</p>
         ) : (
-          <ul className="space-y-2">{abertas.map((n) => <Nota key={n.id} n={n} minha={n.autor_nome === membroNome} acoes={acoes} irPara={irPara} />)}</ul>
+          <ul className="space-y-2">{abertas.map((n) => <Nota key={n.id} n={n} minha={n.autor_nome === membroNome} acoes={acoes} irPara={irPara} abrir={abrir} />)}</ul>
         )}
         <Historico notas={notas} versao={item.versao} membroNome={membroNome} acoes={acoes} irPara={irPara} />
       </div>
@@ -431,33 +589,48 @@ function Detalhe({ item, membroId, membroNome, posicao, sessao, foco }: { item: 
 }
 
 /* ---------- página ---------- */
+// Filtros e item aberto moram na URL (F5 e link compartilhado voltam ao mesmo ponto); o rascunho mora no navegador.
 export function Catalogo() {
   const { membro } = useAuth()
   const { data: bruto, isLoading, error } = useCatalogo()
-  const [params] = useSearchParams()
-  const pedido = params.get('id')   // vindo da aba Mapas: abre direto o item
-  const [cat, setCat] = useState<string | null>(pedido ? pedido.split('.')[0] : 'animacao')
-  const [etapa, setEtapa] = useState<Etapa | null>(null)
-  const [busca, setBusca] = useState('')
-  const [soPrevia, setSoPrevia] = useState(!pedido)
-  const [abertoId, setAbertoId] = useState<string | null>(pedido)
-  const [ep, setEp] = useState<string | null>(null)               // filtro: itens que um episódio usa
-  const [ajuste, setAjuste] = useState<string | null>(null)       // filtro: 'erro:<id>' ou 'tag:<id>' nas anotações abertas
+  const [params, setParams] = useSearchParams()
+  const veioDoMapa = params.has('id') && !params.has('cat')   // vindo da aba Mapas: abre direto o item, com ou sem prévia
+  const cat = params.has('cat') ? (params.get('cat') === 'todas' ? null : params.get('cat')) : (params.get('id')?.split('.')[0] ?? 'animacao')
+  const soPrevia = params.has('prev') ? params.get('prev') !== '0' : !veioDoMapa
+  const etapa = (ETAPAS as readonly string[]).includes(params.get('etapa') ?? '') ? params.get('etapa') as Etapa : null
+  const busca = params.get('q') ?? ''
+  const ep = params.get('ep')                       // filtro: itens que um episódio usa
+  const ajuste = params.get('erro')                 // filtro: 'erro:<id>' ou 'tag:<id>' nas anotações abertas
+  const abertoId = params.get('id')
+  const foco = params.get('foco') === '1'           // modo foco: tela inteira, prévia grande
+  const url = (m: Record<string, string | null>) => setParams((p) => {
+    const n = new URLSearchParams(p)
+    n.set('cat', cat ?? 'todas'); n.set('prev', soPrevia ? '1' : '0')
+    for (const [k, v] of Object.entries(m)) { if (v == null || v === '') n.delete(k); else n.set(k, v) }
+    return n
+  }, { replace: true })
+  const setCat = (c: string | null) => url({ cat: c ?? 'todas', erro: null })
+  const setEtapa = (e: Etapa | null) => url({ etapa: e })
+  const setAbertoId = (id: string) => url({ id })
+  const setFoco = (v: boolean) => url({ foco: v ? '1' : null })
+
   const { data: abertasTodas = [] } = useNotasAbertas()
   const [sel, setSel] = useState<Set<string>>(new Set())          // seleção para aprovar em lote
-  const [foco, setFoco] = useState(false)                          // modo foco: tela inteira, prévia grande
   const [ajuda, setAjuda] = useState(false)
   const [lote, setLote] = useState<{ feito: number; total: number } | null>(null)
   const acoesLote = useAcoesCatalogo(membro?.id ?? 0, null)
   const lista = useRef<HTMLUListElement>(null)
+  const ultimo = useRef(0)
   const { data: sessoes = [] } = useSessoes()
   const ativa = sessoes.find((x) => membro && x.autor === membro.id && !x.encerrada_em) ?? null
+  const versaoRascunhos = useVersaoRascunhos()
+  const comRascunho = useMemo(() => idsComRascunho(), [versaoRascunhos])
 
   // com prévia primeiro, depois por id
   const itens = useMemo(() => [...(bruto ?? [])].sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || a.id.localeCompare(b.id)), [bruto])
   const daCat = useMemo(() => itens.filter((i) => (!cat || i.categoria === cat) && (!ep || i.episodios.includes(ep))), [itens, cat, ep])
   const eps = useMemo(() => [...new Set(itens.flatMap((i) => i.episodios))].sort(), [itens])
-  // item → erros comuns e etiquetas das anotações abertas
+  // item → erros comuns, etiquetas e marcas das anotações abertas
   const ajustes = useMemo(() => {
     const m = new Map<string, Set<string>>()
     for (const n of abertasTodas) {
@@ -474,35 +647,50 @@ export function Catalogo() {
     && (!busca || sem(`${i.id} ${i.nome}`).includes(sem(busca)))), [daCat, etapa, soPrevia, busca, ajuste, ajustes])
   const contaAjuste = (k: string) => daCat.filter((i) => ajustes.get(i.id)?.has(k)).length
   const cats = useMemo(() => [...new Set(itens.map((i) => i.categoria))], [itens])
-  const aberto = visiveis.find((i) => i.id === abertoId) ?? visiveis[0] ?? null
+  // item aberto; se saiu da lista (aprovado com filtro de etapa, por ex.), fica o que tomou o lugar dele
+  const aberto = visiveis.find((i) => i.id === abertoId) ?? visiveis[Math.min(ultimo.current, visiveis.length - 1)] ?? null
+  const idx = aberto ? visiveis.indexOf(aberto) : -1
+  useEffect(() => { if (idx >= 0) ultimo.current = idx })
   const alterna = (id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const aprovarLote = async () => {
-    const alvo = itens.filter((i) => sel.has(i.id) && i.etapa !== 'aprovado')
-    if (!alvo.length || !confirm(`Aprovar ${alvo.length} ite${alvo.length === 1 ? 'm' : 'ns'} na versão atual? As anotações abertas deles ficam resolvidas.`)) return
+    const todos = itens.filter((i) => sel.has(i.id) && i.etapa !== 'aprovado')
+    const alvo = todos.filter((i) => !comRascunho.has(i.id))
+    const pulados = todos.length - alvo.length
+    if (!alvo.length) { if (pulados) alert(`${pulados} ite${pulados === 1 ? 'm tem' : 'ns têm'} anotação escrita: salve ou limpe antes de aprovar.`); return }
+    if (!confirm(`Aprovar ${alvo.length} ite${alvo.length === 1 ? 'm' : 'ns'} na versão atual? As anotações abertas deles ficam resolvidas.${pulados ? `\n${pulados} com anotação escrita fica${pulados === 1 ? '' : 'm'} de fora.` : ''}`)) return
     setLote({ feito: 0, total: alvo.length })
     try { for (const [k, i] of alvo.entries()) { await acoesLote.aprovar.mutateAsync(i); setLote({ feito: k + 1, total: alvo.length }) } setSel(new Set()) }
     finally { setLote(null) }
   }
-  const idx = aberto ? visiveis.indexOf(aberto) : -1
+  const ir = (d: 1 | -1) => {
+    if (!visiveis.length) return
+    const n = visiveis[Math.max(0, Math.min(visiveis.length - 1, idx + d))]
+    setAbertoId(n.id)
+    lista.current?.querySelector(`[data-id="${CSS.escape(n.id)}"]`)?.scrollIntoView({ block: 'nearest' })
+  }
+  // abrir outro item (duplicado): mostra mesmo fora do filtro atual
+  const abrir = (id: string) => {
+    const i = itens.find((x) => x.id === id)
+    if (!i) return
+    url({ id, cat: cat ? i.categoria : 'todas', etapa: null, erro: null, q: null, ep: null, prev: i.previa_path && soPrevia ? '1' : '0' })
+  }
 
   // J/K ou ↓/↑: próximo/anterior (fora de campos de texto)
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (digitando(e) || e.ctrlKey || e.metaKey || e.altKey) return
-      if (e.key === 'f') { e.preventDefault(); setFoco((v) => !v); return }
+      if (e.key === 'f') { e.preventDefault(); setFoco(!foco); return }
       if (e.key === 'Escape') { setFoco(false); setAjuda(false); return }
       if (e.key === '?') { e.preventDefault(); setAjuda((v) => !v); return }
       if (e.key === 'x' && aberto) { e.preventDefault(); alterna(aberto.id); return }
       const d = e.key === 'j' || e.key === 'ArrowDown' ? 1 : e.key === 'k' || e.key === 'ArrowUp' ? -1 : 0
-      if (!d || !visiveis.length) return
+      if (!d) return
       e.preventDefault()
-      const n = visiveis[Math.max(0, Math.min(visiveis.length - 1, idx + d))]
-      setAbertoId(n.id)
-      lista.current?.querySelector(`[data-id="${CSS.escape(n.id)}"]`)?.scrollIntoView({ block: 'nearest' })
+      ir(d)
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
-  }, [visiveis, idx, aberto])
+  })
 
   if (isLoading) return <Carregando />
   if (error) return <Erro erro={error} />
@@ -510,12 +698,16 @@ export function Catalogo() {
 
   const ATALHOS = [['J / K  ↓ / ↑', 'item seguinte / anterior'], ['Espaço', 'play / pausa'], ['← →', 'um quadro'], ['[ ]', 'velocidade'],
     ['I / O / L', 'início / fim / tira o trecho em loop'], ['Z  ·  B', 'zoom (duplo clique) · fundo'], ['M', 'marcar momento'], ['N', 'escrever anotação'],
-    ['Ctrl+Enter', 'salvar anotação'], ['Shift+A', 'aprovar o item'], ['X', 'selecionar para aprovar em lote'], ['F  ·  Esc', 'modo foco · sair'], ['?', 'esta ajuda']]
+    ['Ctrl+Enter', 'salvar anotação'], ['Shift+A', 'aprovar e ir ao próximo'], ['X', 'selecionar para aprovar em lote'], ['F  ·  Esc', 'modo foco · sair'], ['?', 'esta ajuda']]
+  const errosCat = errosDa(cat), tagsCat = tagsDa(cat)
+  const select = 'rounded-md border border-borda bg-chao px-2 py-1 text-xs text-osso focus:border-osso-2 focus:outline-none'
+  const filtrando = !!(etapa || ep || ajuste || busca)
+  const rascunhosNaLista = visiveis.filter((i) => comRascunho.has(i.id)).length
 
   const filtros = (
-    <div className="mb-3 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+    <div className="mb-3 space-y-2">
       <div className="flex flex-wrap gap-1" role="group" aria-label="Categoria">
-        <button className={chip(!cat)} aria-pressed={!cat} onClick={() => setCat(null)}>Todas</button>
+        <button className={chip(!cat)} aria-pressed={!cat} onClick={() => setCat(null)}>Todas <span className="font-mono font-normal">{itens.length}</span></button>
         {cats.map((c) => (
           <button key={c} className={chip(cat === c)} aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)}>
             {CATEGORIAS[c] ?? c} <span className="font-mono font-normal">{itens.filter((i) => i.categoria === c).length}</span>
@@ -523,9 +715,14 @@ export function Catalogo() {
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-3">
+        <label className="block w-full sm:w-56">
+          <span className="sr-only">Buscar item</span>
+          <input type="search" value={busca} onChange={(e) => url({ q: e.target.value })} placeholder="Buscar (ex.: s_pills)"
+            className="w-full rounded-md border border-borda bg-chao px-3 py-1.5 text-sm placeholder:text-apagado focus:border-osso-2 focus:outline-none" />
+        </label>
         <label className="flex items-center gap-1.5 text-xs text-osso-2">
           Episódio
-          <select value={ep ?? ''} onChange={(e) => setEp(e.target.value || null)} className="rounded-md border border-borda bg-chao px-2 py-1 text-xs text-osso focus:border-osso-2 focus:outline-none">
+          <select value={ep ?? ''} onChange={(e) => url({ ep: e.target.value || null })} className={select}>
             <option value="">todos</option>
             {eps.map((e) => {
               const falta = itens.filter((i) => i.episodios.includes(e) && i.etapa !== 'aprovado').length
@@ -534,25 +731,25 @@ export function Catalogo() {
           </select>
         </label>
         <label className="flex items-center gap-1.5 text-xs text-osso-2">
-          Erro
-          <select value={ajuste ?? ''} onChange={(e) => setAjuste(e.target.value || null)} className="max-w-48 rounded-md border border-borda bg-chao px-2 py-1 text-xs text-osso focus:border-osso-2 focus:outline-none">
-            <option value="">todos</option>
+          Anotação
+          <select value={ajuste ?? ''} onChange={(e) => url({ erro: e.target.value || null })} className={`${select} max-w-52`}>
+            <option value="">todas</option>
+            <optgroup label="Marcas do catálogo">
+              {MARCAS.map((x) => <option key={x.id} value={`tag:${x.id}`}>{x.nome} · {contaAjuste(`tag:${x.id}`)}</option>)}
+            </optgroup>
             <optgroup label="Erros comuns (anotações abertas)">
-              {ERROS.map((x) => <option key={x.id} value={`erro:${x.id}`}>{x.texto} · {contaAjuste(`erro:${x.id}`)}</option>)}
+              {errosCat.map((x) => <option key={x.id} value={`erro:${x.id}`}>{x.texto} · {contaAjuste(`erro:${x.id}`)}</option>)}
             </optgroup>
             <optgroup label="Tipo do ajuste">
-              {TAGS.map((x) => <option key={x.id} value={`tag:${x.id}`}>{x.nome} · {contaAjuste(`tag:${x.id}`)}</option>)}
+              {tagsCat.map((x) => <option key={x.id} value={`tag:${x.id}`}>{x.nome} · {contaAjuste(`tag:${x.id}`)}</option>)}
             </optgroup>
           </select>
         </label>
         <label className="flex shrink-0 items-center gap-1.5 text-xs text-osso-2">
-          <input type="checkbox" checked={soPrevia} onChange={(e) => setSoPrevia(e.target.checked)} className="accent-[var(--color-osso)]" /> só com prévia
+          <input type="checkbox" checked={soPrevia} onChange={(e) => url({ prev: e.target.checked ? '1' : '0' })} className="accent-[var(--color-osso)]" /> só com prévia
         </label>
-        <label className="block w-full lg:w-56">
-          <span className="sr-only">Buscar item</span>
-          <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar (ex.: s_pills)"
-            className="w-full rounded-md border border-borda bg-chao px-3 py-1.5 text-sm placeholder:text-apagado focus:border-osso-2 focus:outline-none" />
-        </label>
+        {filtrando && <button onClick={() => url({ etapa: null, ep: null, erro: null, q: null })} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline">Limpar filtros</button>}
+        <span className="flex-1" />
         <button onClick={() => setFoco(!foco)} aria-pressed={foco} className={chip(foco)} title="Tela inteira, prévia grande (F)">{foco ? 'Sair do foco' : 'Modo foco'}</button>
         <button onClick={() => setAjuda(!ajuda)} aria-pressed={ajuda} className={chip(ajuda)} title="Atalhos (?)">?</button>
       </div>
@@ -567,6 +764,7 @@ export function Catalogo() {
       </button>
       <button onClick={() => setSel(new Set(visiveis.map((i) => i.id)))} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline">Selecionar os {visiveis.length} da lista</button>
       <button onClick={() => setSel(new Set())} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline">Limpar</button>
+      {[...sel].some((id) => comRascunho.has(id)) && <span className="text-xs text-alerta">itens com anotação escrita ficam de fora</span>}
       {acoesLote.aprovar.error && <span className="text-xs text-sangue" role="alert">Não aprovou: {acoesLote.aprovar.error.message}</span>}
     </div>
   )
@@ -574,34 +772,48 @@ export function Catalogo() {
   const listaEl = visiveis.length === 0 ? (
     <Vazio>Nenhum item com esse filtro.{soPrevia && ' Desmarque "só com prévia" para ver os itens ainda sem vídeo.'}</Vazio>
   ) : (
-    <ul ref={lista} className={`divide-y divide-borda overflow-y-auto rounded-md border border-borda ${foco ? 'h-full' : 'lg:max-h-[calc(100dvh-3rem)]'}`} aria-label="Itens">
-      {visiveis.map((i) => (
-        <li key={i.id} data-id={i.id} className="flex items-center">
-          <input type="checkbox" checked={sel.has(i.id)} onChange={() => alterna(i.id)} aria-label={`Selecionar ${i.id}`} title="Selecionar (X)"
-            className="ml-3 shrink-0 accent-[var(--color-vivo)]" />
-          <button onClick={() => setAbertoId(i.id)} aria-current={i.id === aberto?.id}
-            className={`flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2 text-left ${i.id === aberto?.id ? 'bg-chao shadow-[inset_3px_0_0_var(--color-osso)]' : 'hover:bg-chao'}`}>
-            <Ponto cor={ETAPA[i.etapa].cor} />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-mono text-sm font-semibold">{i.id.split('.').slice(1).join('.')}</span>
-              <span className="block truncate text-[11px] text-apagado">
-                {ETAPA[i.etapa].nome}{i.previa_path ? '' : ' · sem prévia'}{i.episodios.length ? ` · ${i.episodios.length} eps` : ''}
-              </span>
-            </span>
-            {i.notas_abertas > 0 && (
-              <span className="shrink-0 rounded-full px-1.5 font-mono text-[11px] font-bold text-noite" style={{ background: ETAPA[i.etapa].cor }}
-                title={`${i.notas_abertas} anotação(ões) aberta(s) de ${i.notas_total}`}>
-                {i.notas_abertas}
-              </span>
-            )}
-          </button>
-        </li>
-      ))}
-    </ul>
+    <div className={`flex min-h-0 flex-col overflow-hidden rounded-md border border-borda ${foco ? 'h-full' : 'lg:max-h-[calc(100dvh-3rem)]'}`}>
+      <p className="hud flex items-center justify-between border-b border-borda bg-chao px-3 py-1.5 text-apagado">
+        <span>{visiveis.length} ite{visiveis.length === 1 ? 'm' : 'ns'}</span>
+        {rascunhosNaLista > 0 && <span className="text-alerta" title="Itens com anotação escrita e não salva">✎ {rascunhosNaLista} rascunho{rascunhosNaLista === 1 ? '' : 's'}</span>}
+      </p>
+      <ul ref={lista} className="min-h-0 flex-1 divide-y divide-borda overflow-y-auto" aria-label="Itens">
+        {visiveis.map((i) => {
+          const marcasDoItem = MARCAS.filter((m) => ajustes.get(i.id)?.has(`tag:${m.id}`))
+          const atual = i.id === aberto?.id
+          return (
+            <li key={i.id} data-id={i.id} className="flex items-center">
+              <input type="checkbox" checked={sel.has(i.id)} onChange={() => alterna(i.id)} aria-label={`Selecionar ${i.id}`} title="Selecionar (X)"
+                className="ml-3 shrink-0 accent-[var(--color-vivo)]" />
+              <button onClick={() => setAbertoId(i.id)} aria-current={atual}
+                className={`flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2 text-left ${atual ? 'bg-chao shadow-[inset_3px_0_0_var(--color-osso)]' : 'hover:bg-chao'}`}>
+                <Ponto cor={ETAPA[i.etapa].cor} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-mono text-sm font-semibold">{i.id.split('.').slice(1).join('.')}</span>
+                  <span className="flex items-center gap-1.5 truncate text-[11px] text-apagado">
+                    {!cat && <span className="rounded bg-borda px-1 text-osso-2">{CATEGORIAS[i.categoria] ?? i.categoria}</span>}
+                    <span className="truncate">{ETAPA[i.etapa].nome}{i.previa_path ? '' : ' · sem prévia'}{i.episodios.length ? ` · ${i.episodios.length} eps` : ''}</span>
+                  </span>
+                </span>
+                {marcasDoItem.map((m) => <span key={m.id} className="shrink-0 rounded bg-alerta px-1 text-[10px] font-bold text-noite" title={`Marcado como ${m.nome.toLowerCase()}`}>{m.id === 'duplicado' ? 'DUP' : 'RUÍDO'}</span>)}
+                {comRascunho.has(i.id) && <span className="shrink-0 text-alerta" title="Anotação escrita e não salva">✎</span>}
+                {i.notas_abertas > 0 && (
+                  <span className="shrink-0 rounded-full px-1.5 font-mono text-[11px] font-bold text-noite" style={{ background: ETAPA[i.etapa].cor }}
+                    title={`${i.notas_abertas} anotação(ões) aberta(s) de ${i.notas_total}`}>
+                    {i.notas_abertas}
+                  </span>
+                )}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 
   const detalhe = aberto && membro && (
-    <Detalhe key={aberto.id} item={aberto} membroId={membro.id} membroNome={membro.nome} posicao={`${idx + 1}/${visiveis.length}`} sessao={ativa?.id ?? null} foco={foco} />
+    <Detalhe key={aberto.id} item={aberto} itens={itens} membroId={membro.id} membroNome={membro.nome} posicao={`${idx + 1}/${visiveis.length}`}
+      sessao={ativa?.id ?? null} foco={foco} ir={ir} abrir={abrir} />
   )
 
   const ajudaEl = ajuda && (
@@ -630,8 +842,9 @@ export function Catalogo() {
     <>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <h1 className="titulo text-5xl sm:text-6xl">Catálogo</h1>
-        <p className="max-w-[52ch] text-xs text-osso-2">
-          Anote um ajuste por vez. Corrigido no código, a anotação vai para <b>Sem render</b>; com a prévia nova no ar, para <b>Para conferir</b>. Confira e resolva (ou aprove). <b>F</b> abre o modo foco; <b>?</b> mostra os atalhos.
+        <p className="max-w-[56ch] text-xs text-osso-2">
+          Para cada item: está certo, <b>aprova</b> (vai para o próximo); não está, <b>anota</b> um ajuste por vez, ou marca como <b>duplicado</b> / <b>ruído</b> com o porquê.
+          O que você escreve fica guardado no navegador até salvar. <b>F</b> abre o modo foco; <b>?</b> mostra os atalhos.
         </p>
       </div>
 

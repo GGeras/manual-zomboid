@@ -1,4 +1,4 @@
-import { lerTag } from './catalogo-tags'
+import { lerMarca, lerTag } from './catalogo-tags'
 import type { ItemCatalogo, NotaCatalogo } from './tipos'
 
 // .txt de uma revisão do catálogo: o revisor baixa e manda para o próprio Claude, que corrige,
@@ -84,7 +84,10 @@ export function gerarTxt(d: DadosTxt): string {
 
   if (ids.length) {
     L.push('RENDERIZAR SÓ ESTES ITENS', '-'.repeat(25))
-    L.push(`ferramentas\\catalogo.bat ${ids.join(' ')}`, '')
+    // duplicado/ruído não pedem prévia nova: só os itens com ajuste no código
+    const render = ids.filter((id) => porItem.get(id)!.some((n) => !lerMarca(n.nota)))
+    if (render.length) L.push(`ferramentas\\catalogo.bat ${render.join(' ')}`, '')
+    else L.push('Nenhum: só há marcas de duplicado/ruído (limpar o catalogo.json).', '')
   }
   return L.join('\r\n')
 }
