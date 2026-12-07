@@ -5,13 +5,16 @@ Uso (na raiz do repo):
   python plataforma/scripts/catalogo_central.py --previas      # sobe projeto/out/catalogo/*.mp4 (bucket privado 'catalogo')
       antes de trocar, a prévia que estava no ar vai para anteriores/<id>_v<N>_<hash>.<ext> (só a última; a mais velha é apagada).
       Assim a Central mostra atual × anterior lado a lado e o bucket não cresce: no máximo 2 prévias por item.
+  python plataforma/scripts/catalogo_central.py --conferir     # confere se todas as prévias do projeto estão na Central, na versão atual e sozinhas
+  python plataforma/scripts/catalogo_central.py --consertar    # troca as prévias "ANTES | DEPOIS" num quadro só (render final antigo) por prévia
+      atual sozinha + anterior sozinha em anteriores/ (a Central mostra as duas com Atual × Anterior)
   python plataforma/scripts/catalogo_central.py --pendencias   # anotações abertas por etapa (para o Claude corrigir em lote)
   python plataforma/scripts/catalogo_central.py --resolver ID [ID...]   # marca as correções desses itens como feitas
 
 Precisa de SUPABASE_SECRET_KEY no ambiente ou em .env na raiz (fora do git: .gitignore).
 SUPABASE_URL é opcional (padrão: projeto da Central).
 """
-import os, sys, json, subprocess, urllib.request, urllib.parse
+import os, sys, json, shutil, subprocess, urllib.request, urllib.parse
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -48,11 +51,33 @@ def req(metodo, url, cab, corpo=None, tipo='application/json', extra=None):
         return json.loads(txt) if txt.strip().startswith(('[', '{')) else txt
 
 
-def guardar_anterior(url, cab, id_, item):
-    """Copia a prévia no ar para anteriores/ antes de ser trocada. Falhar aqui nunca impede a prévia nova de subir."""
+def existe(url, cab, chave):
+    """o objeto chave (ex.: solo/acao.lean.mp4) está no bucket 'catalogo'?"""
+    pasta, _, nome = chave.rpartition('/')
+    try:
+        lst = req('POST', f'{url}/storage/v1/object/list/catalogo', cab, {'prefix': pasta, 'search': nome, 'limit': 5})
+    except Exception:
+        return False
+    return any(o.get('name') == nome for o in lst)
+
+
+def solo(url, cab, id_, item):
+    """Prévia antiga do render final (catalogo_mudancas.py até 07/12): previa_path era um quadro só com ANTES | DEPOIS e a
+    versão sozinha ficava em solo/<id>.<ext>. Devolve essa chave, ou None se a prévia no ar já é sozinha."""
+    velho = item.get('previa_path')
+    if not velho:
+        return None
+    k = f'solo/{id_}{Path(velho).suffix}'
+    return k if existe(url, cab, k) else None
+
+
+def guardar_anterior(url, cab, id_, item, fonte=None):
+    """Copia a prévia no ar para anteriores/ antes de ser trocada (sempre a versão SOZINHA: se a prévia no ar é um
+    ANTES | DEPOIS antigo, copia o solo/<id>). Falhar aqui nunca impede a prévia nova de subir."""
     velho, hv = item.get('previa_path'), item.get('previa_hash')
     if not velho or not hv:
         return
+    velho = fonte or solo(url, cab, id_, item) or velho
     try:
         # (o Supabase recusa '~' em nome de arquivo: InvalidKey)
         # versão da prévia velha: a das anotações feitas nela; senão a do banco, se o hash ainda é o mesmo
@@ -91,14 +116,122 @@ def previas():
         req('PATCH', f'{url}/rest/v1/catalogo_itens?id=eq.{urllib.parse.quote(id_)}', cab,
             {'previa_path': caminho, 'previa_hash': h, **mapa}, extra={'Prefer': 'return=minimal'})
         velho = item.get('previa_path')
-        if velho and velho != caminho:   # a velha já foi copiada para anteriores/; não deixa lixo no bucket
+        if velho and velho != caminho:   # a velha já foi copiada para anteriores/; não deixa lixo no bucket (nem o solo/ do ANTES | DEPOIS antigo)
             try:
-                req('DELETE', f'{url}/storage/v1/object/catalogo', cab, {'prefixes': [velho]})
+                req('DELETE', f'{url}/storage/v1/object/catalogo', cab, {'prefixes': [velho, f'solo/{id_}{arq.suffix}']})
             except Exception as ex:
                 print(f'  (prévia velha {velho} não apagada: {ex.__class__.__name__})')
         n += 1
         print('subiu', caminho)
     print(f'{n} prévia(s) enviada(s)')
+
+
+def conferir():
+    """Todas as prévias do projeto estão na Central? Compara catalogo.json (hash do código) e previas.json (hash da prévia
+    renderizada neste PC) com o banco. Sai com erro se faltar algo."""
+    url, cab = env()
+    import importlib.util
+    cat = json.loads((RAIZ / 'projeto' / 'catalogo' / 'catalogo.json').read_text(encoding='utf-8'))['itens']
+    man = json.loads((OUT / 'previas.json').read_text(encoding='utf-8')) if (OUT / 'previas.json').exists() else {}
+    sp = importlib.util.spec_from_file_location('previas_catalogo', RAIZ / 'projeto' / 'pipeline' / 'previas_catalogo.py')
+    prev = importlib.util.module_from_spec(sp)
+    try:
+        sp.loader.exec_module(prev)
+        tem_previa = lambda i: bool(prev.modo(i))
+    except Exception:   # sem o módulo: vale o que o previas.json conhece
+        tem_previa = lambda i: i['id'] in man
+    banco = {i['id']: i for i in req('GET', f'{url}/rest/v1/catalogo_itens?select=id,hash,versao,previa_path,previa_hash', cab)}
+    combinadas = {o['name'].rsplit('.', 1)[0] for o in req('POST', f'{url}/storage/v1/object/list/catalogo', cab, {'prefix': 'solo', 'limit': 1000})}
+    grupos = {k: [] for k in ('fora do banco', 'sem prévia na Central', 'prévia de versão antiga na Central (código mudou)',
+                              'renderizada neste PC e não enviada (--previas)', 'falta render (catalogo.bat)', 'ANTES | DEPOIS num quadro só (--consertar)')}
+    for i in cat:
+        if not tem_previa(i):
+            continue
+        id_, b = i['id'], banco.get(i['id'])
+        if not b:
+            grupos['fora do banco'].append(id_)
+            continue
+        if id_ in combinadas:
+            grupos['ANTES | DEPOIS num quadro só (--consertar)'].append(id_)
+        if not b.get('previa_path'):
+            grupos['sem prévia na Central'].append(id_)
+        elif b.get('previa_hash') != i['hash']:
+            grupos['prévia de versão antiga na Central (código mudou)'].append(id_)
+        else:
+            continue
+        if man.get(id_) == i['hash']:
+            grupos['renderizada neste PC e não enviada (--previas)'].append(id_)
+        else:
+            grupos['falta render (catalogo.bat)'].append(id_)
+    total = sum(1 for i in cat if tem_previa(i))
+    ruins = {x for k, v in grupos.items() for x in v}
+    print(f'{total} item(ns) com prévia no projeto · {total - len(ruins)} em dia na Central · {len(ruins)} com pendência')
+    for k, v in grupos.items():
+        if v:
+            print(f'\n## {k}: {len(v)}')
+            print('  ' + ' '.join(sorted(v)))
+    falta = sorted(set(grupos['falta render (catalogo.bat)']))
+    if falta:
+        print('\nRenderizar:  ferramentas\\catalogo.bat ' + ' '.join(falta))
+    if ruins:
+        print('Enviar:      python plataforma/scripts/catalogo_central.py --previas')
+    if grupos['ANTES | DEPOIS num quadro só (--consertar)']:
+        print('Separar:     python plataforma/scripts/catalogo_central.py --consertar')
+    sys.exit(1 if ruins else 0)
+
+
+def baixar(url, cab, chave, dst):
+    r = urllib.request.Request(f'{url}/storage/v1/object/catalogo/{urllib.parse.quote(chave)}', headers=cab)
+    with urllib.request.urlopen(r, timeout=120) as resp:
+        dst.write_bytes(resp.read())
+
+
+def consertar():
+    """Prévias antigas do render final (ANTES | DEPOIS num quadro só) → prévia atual sozinha (a do solo/) + a anterior sozinha
+    em anteriores/ (recortada da metade ANTES do quadro, se ela existia e ainda não há anterior guardada)."""
+    url, cab = env()
+    banco = {i['id']: i for i in req('GET', f'{url}/rest/v1/catalogo_itens?select=id,hash,versao,previa_path,previa_hash', cab)}
+    tmp = OUT / 'consertar'
+    tmp.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for o in req('POST', f'{url}/storage/v1/object/list/catalogo', cab, {'prefix': 'solo', 'limit': 1000}):
+        nome = o.get('name', '')
+        id_, ext = nome.rsplit('.', 1)[0], '.' + nome.rsplit('.', 1)[-1]
+        b = banco.get(id_)
+        if not b or not b.get('previa_path') or not b.get('previa_hash'):
+            continue
+        junto, hv = b['previa_path'], b['previa_hash']
+        try:
+            if junto.startswith('solo/') or Path(junto).suffix != ext:
+                continue
+            # 1) a metade ANTES vira a anterior (só se ainda não há anterior guardada e se não era o painel vazio "não existia")
+            ja = [x for x in req('POST', f'{url}/storage/v1/object/list/catalogo', cab, {'prefix': 'anteriores', 'search': id_ + '_v', 'limit': 5})
+                  if x.get('name', '').startswith(id_ + '_v')]
+            if not ja:
+                q = tmp / ('junto' + ext)
+                baixar(url, cab, junto, q)
+                a = tmp / ('antes' + ext)
+                corte = 'crop=360:640:0:48'
+                saida = ['-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'] if ext == '.mp4' else ['-frames:v', '1', '-q:v', '3']
+                r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(q), '-vf', corte, *saida, str(a)], capture_output=True, text=True)
+                vazio = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(q), '-vf', corte + ',signalstats,metadata=print:key=lavfi.signalstats.YMAX', '-frames:v', '1', '-f', 'null', '-'],
+                                       capture_output=True, text=True)
+                ymax = [float(l.split('=')[1]) for l in vazio.stderr.splitlines() + vazio.stdout.splitlines() if 'YMAX=' in l]
+                if r.returncode == 0 and a.exists() and not (ymax and ymax[0] < 40):   # painel "não existia" é liso e escuro
+                    v = max((b.get('versao') or 1) - 1, 0)
+                    req('POST', f'{url}/storage/v1/object/catalogo/{urllib.parse.quote(f"anteriores/{id_}_v{v}_antes{ext}")}', cab, a.read_bytes(),
+                        TIPOS[ext], {'x-upsert': 'true'})
+            # 2) a prévia sozinha (solo/) vira a prévia atual, em caminho novo (o cache não serve a velha)
+            novo = f'{id_}-{hv}-s{ext}'
+            req('POST', f'{url}/storage/v1/object/copy', cab, {'bucketId': 'catalogo', 'sourceKey': nome if '/' in nome else f'solo/{nome}', 'destinationKey': novo})
+            req('PATCH', f'{url}/rest/v1/catalogo_itens?id=eq.{urllib.parse.quote(id_)}', cab, {'previa_path': novo}, extra={'Prefer': 'return=minimal'})
+            req('DELETE', f'{url}/storage/v1/object/catalogo', cab, {'prefixes': [junto, f'solo/{nome}']})
+            n += 1
+            print('separado:', id_)
+        except Exception as ex:
+            print(f'ERRO em {id_}: {ex.__class__.__name__} {getattr(ex, "read", lambda: b"")()[:200]!r}')
+    shutil.rmtree(tmp, ignore_errors=True)
+    print(f'{n} prévia(s) separada(s)')
 
 
 def pendencias():
@@ -131,6 +264,10 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if '--previas' in a:
         previas()
+    elif '--conferir' in a:
+        conferir()
+    elif '--consertar' in a:
+        consertar()
     elif '--pendencias' in a:
         pendencias()
     elif '--resolver' in a:

@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-07 · bruno (Claude) · Central/Catálogo: 1 prévia por arquivo (atual e anterior separadas, sem ANTES | DEPOIS num quadro só) em `catalogo_mudancas.py`; `catalogo_central.py --conferir` (todas as prévias do projeto na Central?) e `--consertar` (separa as antigas). Docs: `CLAUDE.md`, `projeto/catalogo/README.md`. Por quê: pedido do Jose (revisão 06/12).
 - 2026-12-07 · bruno (Claude) · EP38 mesclado (PR #144): linha `38=` removida de `ferramentas/branches.txt`; `previa.bat`/`final.bat 38` rodam da main. PR #140 (roteiro v1 do EP38) juntado à main, mantendo a versão atual do roteiro. Por quê: pedido do Bruno para validar e mesclar.
 - 2026-12-06 · jose (Claude) · EP38 Abate: roteiro de cenas e elementos v1 (`roteiros/ep38-abate.md`, 11 frases, fazenda, ícones e itens novos a aprovar); sem cfg, voz ou prévia. Por quê: pedido do Jose.
 - 2026-12-06 · jose (Claude) · Catálogo → Central (revisão, antes | depois): `animal.cowskel` (EP38), `acao.inHand/inHandL` (EP10), `cenario.casaDentro` (EP14), `cenario.floresta` (EP21), `animacao.ep.sentarNaBeirada` (EP33), `animacao.ep.sumirAosPoucos` (EP36); `catalogo.js` ganhou a prévia do esqueleto da vaca. Por quê: pedido do Jose.

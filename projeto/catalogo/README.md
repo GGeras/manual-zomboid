@@ -86,6 +86,9 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 - Scripts (precisam de `SUPABASE_SECRET_KEY` no ambiente ou no `.env` da raiz, que fica fora do git):
   - `python plataforma/scripts/catalogo_central.py --previas` sobe o que o `catalogo.bat` gerou;
     antes de trocar, a prévia no ar vai para `anteriores/<id>~v<N>~<hash>.<ext>` e a anterior mais velha é apagada: no máximo 2 prévias por item (atual + anterior), sem limpeza periódica;
+  - **1 prévia por arquivo** (Jose, 07/12): atual e anterior sempre separadas (botões Atual × Anterior), nunca ANTES | DEPOIS num quadro só; o render final (`catalogo_mudancas.py`) faz igual;
+  - `--conferir` confere se todas as prévias do projeto estão na Central, na versão atual e sozinhas (lista o que falta e o comando);
+  - `--consertar` separa as prévias antigas ANTES | DEPOIS: a atual fica sozinha e a anterior vai para `anteriores/`;
   - `--pendencias` lista as anotações abertas por etapa (o Claude corrige as **anotadas** em lote);
   - `--resolver ID ...` marca como feitas.
 
