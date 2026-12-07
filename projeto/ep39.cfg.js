@@ -1,4 +1,4 @@
-// EP 39 — Couro (B42.22) — RASCUNHO v4 (07/12): roteiro de cenas em roteiros/ep39-couro.md; voz provisória; T/END são estimados e o previa.bat reaplica os tempos.
+// EP 39 — Couro (B42.22) — v4 APROVADO para o final (07/12): voz real do ElevenLabs (audio/n39_elevenlabs.mp3), tempos em audio/n39.tempos.txt (alinhados com tools/align.py).
 // Fatos: info-validada/couro.md. Número só os da tabela. W(i, 'trecho') = quadro em que a voz chega ao trecho.
 const LAB = 'PROJECT ZOMBOID · <b>COURO</b>';
 const TXT = [
@@ -28,9 +28,9 @@ window.TXT = TXT;
 window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: ["Item_Boots_Hide", "Item_Sunhat_Hide", "Item_JacketLong_Hide", "Item_Belt", "Item_Wineskin", "Item_SleepingbagCrafted_Rolled", "Item_AnimalPelt", "Item_LeatherHide_Crude", "Item_FleshingTool", "Item_Bone_FleshingTool", "Item_Bone", "Item_HuntingKnife", "Item_Head_CowFemale_Brown", "Item_Head_CowFemaleRotten", "Item_Skull_CowFemale", "Item_BrainLarge", "Item_BowlFull_Water", "Item_BrainTan", "Item_Bowl", "Item_HideLarge_Rolled", "Item_HideSmall_Rolled", "Item_LeatherHide_SheepWhite", "Item_LeatherHide_CowBlack", "Item_Scissors", "Item_LeatherStrips", "Item_LeatherStripsBundle", "Item_Sack_StitchedHide", "Item_Jacket_Hide", "Item_BackpackCrafted", "Item_Hammer", "Item_Plank", "Item_Nails", "Item_Twine", "Item_Charcoal", "Item_GlovesLeatherBrown", "Item_Trousers_BrownLeather", "Item_Needle", "Item_Thread"],
-  OFF: 1.3,
+  OFF: 1.3, cauda: 45,   // CTA curto na voz real (1,4 s): 1,5 s de respiro no fim
   luz: { padrao: 'exterior-dia', 13: 'chuva', 15: 'interior-tarde', 16: 'interior-tarde', 17: 'interior-tarde', 18: 'interior-tarde', 20: 'interior-tarde' },
-  T: [0, 4.1, 9.0, 16.3, 26.0, 33.3, 42.2, 48.7, 56.8, 64.1, 68.2, 75.9, 80.0, 90.5, 97.4, 105.9, 112.8, 119.3, 130.2, 139.1, 151.0], END: 156.0,
+  T: [0.0, 3.84, 6.87, 14.51, 23.15, 28.82, 36.88, 41.74, 47.93, 53.31, 56.27, 62.2, 66.04, 73.92, 80.15, 87.73, 93.76, 98.67, 107.58, 115.36, 128.53], END: 129.94,
   scenes: [{ at: 0 }].concat(Array.from({ length: 19 }, (_, k) => ({ at: k + 1, lab: LAB }))).concat([{ at: 20 }]),
   titles: [
     { i: 0, a: "No chão:", b: "sem couro", aSize: 110, size: 120 },

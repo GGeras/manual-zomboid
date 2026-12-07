@@ -2,7 +2,7 @@
 ep: 39
 tema: Couro
 responsavel: jose
-status: rascunho
+status: aprovado
 build: B42.22
 fatos: [cou-muitas-pecas, cou-so-gancho, cou-cadeia, cou-estacoes, cou-estacoes-fazer, cou-tamanhos, cou-pecas-saco, cou-pecas-mochila, cou-pecas-defesa, cou-raspadeira, cou-raspadeira-fazer, cou-cerebro, cou-mistura, cou-curtimento, cou-secar, cou-secar-prazo, cou-tiras, cou-saco, cou-jaqueta, cou-mochila]
 video: cenas v1 em projeto/ep39.* (06/12); voz provisória pelo previa.bat; sem prévia, sem capa
