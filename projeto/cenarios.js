@@ -715,7 +715,10 @@ export function floresta(x0, z0, o = {}) {
   return { C, at: C.at, vida: (f, k = 1, noite = false) => { vida(f, k); M.anima(f, noite); }, luar: M.luar };
 }
 // arbusto de frutinha do jogo: arbusto verde (f_bushes_1_117) + camada de frutinhas azuis por cima (f_bushes_1_95), um pouco maior para ficar na frente
-export function arbustoFruta(C, i, j) { const b = C.obj('f_bushes_1_117', i, j, { w: .62, d: .62 }); const f = C.obj('f_bushes_1_95', i, j, { w: .66, d: .66, h: b.userData.h + .01 }); return { b, f }; }
+// Revisão 06/12 (Jose, arbustoFruta: "certa, mas fraca"): _117 e _95 são só as flores e os frutos do jogo (camadas soltas, sem folhas),
+// por isso o arbusto parecia ralo. Agora vão por cima de um arbusto cheio do jogo (_108), como as camadas do jogo.
+export function arbustoFruta(C, i, j) { const base = C.obj('f_bushes_1_108', i, j, { w: .6, d: .6 });
+  const b = C.obj('f_bushes_1_117', i, j, { w: .62, d: .62, h: base.userData.h + .01 }); const f = C.obj('f_bushes_1_95', i, j, { w: .66, d: .66, h: b.userData.h + .01 }); return { base, b, f }; }
 
 // ---------- QUARTO (EP20, 24/11): cama do jogo encostada na parede N, guarda-roupa, abajur de pé, cadeira, tapete, janela com cortina, porta ----------
 // Cama de 2 ladrilhos (furniture_bedding_01_9 = cabeceira na borda N, _8 = pé ao sul). Colchão na altura das animações do jogo:

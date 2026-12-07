@@ -322,6 +322,7 @@ function jogo(h, p, ry) {
 }
 // pose: tudo recalculado a cada frame
 function pose(h, p) {
+  if (p.lean) p = { ...p, lean: p.lean * 1.6 };   // lean: revisão 06/12 (Jose, acao.lean: "certa, mas fraca"): o mesmo valor curva 1,6x mais o tronco
   if (PZ && h.pz) h.inclina = 0;
   const ph = p.ph || 0, amp = p.amp ?? 0, z = h.o.zombie, ry = p.ry || 0;
   h.g.visible = p.vis !== false;

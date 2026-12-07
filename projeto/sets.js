@@ -46,8 +46,9 @@ export const pot = prop(shadowy((() => { const g = new THREE.Group(); const p = 
   [-1, 1].forEach(s => { const h = box(.08, .03, .04, '#2a2a2a'); h.position.set(s * .24, .17, 0); g.add(h); });
   const w = new THREE.Mesh(new THREE.CylinderGeometry(.185, .185, .01, 14), new THREE.MeshLambertMaterial({ color: '#6aa8d8', emissive: '#2a5a88', emissiveIntensity: .3 })); w.position.y = .15; g.add(w); g.userData.w = w; return g; })()));
 export function potAt(x, y, z, water = 1, tint = 0) { pot.visible = true; pot.position.set(x, y, z); const w = pot.userData.w; w.visible = water > .02; w.position.y = lerp(.03, .16, water); w.material.color.set(tint ? '#7a8a4a' : '#6aa8d8'); }
-export const bottle = prop(shadowy((() => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .26, 10), new THREE.MeshLambertMaterial({ color: '#bfe4ff', transparent: true, opacity: .8 })); b.position.y = .13; g.add(b);
-  const c = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .06, 8), mat('#2a6ad0')); c.position.y = .29; g.add(c); return g; })()));
+// garrafa (EP09). Revisão 06/12 (Jose: "não está fiel ao jogo"): era um cilindro com tampa azul; agora é a malha e a textura do jogo
+// (WaterBottle, a mesma do objeto.waterbottle aprovado). Na mão com animação do jogo vai no osso da arma (naMao), como a inHand aprovada.
+export const bottle = prop(shadowy(PZ.itemModel('waterbottle')));
 
 // ---------- rio / lago (margem de grama, água com ondinhas) ----------
 export const RVX = -60, RVZ = -40;
@@ -150,13 +151,14 @@ export function item(o, x, y, z, ry = 0, s = 1) { o.visible = true; o.position.s
 // Revisão 04/12 (2ª, "não fidedigno / segurando errado"): item do jogo (PZ.itemModel) fica preso no osso da ARMA, como o jogo faz com o que
 // está na mão (Bip01_Prop1 = mão direita, Bip01_Prop2 = esquerda): a malha na origem do osso, na orientação do jogo — alça/gargalo na palma.
 // rx inclina em volta da mão (derramar / levar à boca). Outros objetos seguem pendurados na mão.
-const _FL = new THREE.Matrix4().makeRotationY(Math.PI), _off2 = new THREE.Matrix4(), _mao = new THREE.Vector3(), _off = new THREE.Vector3(), _M = new THREE.Matrix4(), _I = new THREE.Matrix4(), _qx = new THREE.Quaternion(), _ex = new THREE.Vector3();
+const _FL = new THREE.Matrix4().makeRotationY(Math.PI), _mao = new THREE.Vector3(), _off = new THREE.Vector3(), _M = new THREE.Matrix4(), _I = new THREE.Matrix4(), _qx = new THREE.Quaternion(), _ex = new THREE.Vector3();
 function naMao(h, o, lado, s, rx) { o.visible = true; h.g.updateMatrixWorld(true);
   if (h.pz && h.clip && o.userData.item) { PZ.sync(h); const b = h.pz.bones[lado === 'R' ? 'Bip01_Prop1' : 'Bip01_Prop2'], k = o.children[0], r = k.children[0];
     k.updateMatrix(); r.updateMatrix(); _I.multiplyMatrices(k.matrix, r.matrix).invert(); _M.multiplyMatrices(b.matrixWorld, _I);
     // Revisão 05/12 (Jose, inHandL: "posicionamento errado na mão"): o osso Prop2 (esquerda) é o espelho do Prop1; o galão pendurava para DENTRO,
-    // atravessando a perna. Gira 180° em volta da vertical na mão (alça na palma): o corpo do item pende para FORA do corpo, como na direita.
-    if (lado === 'L') { _mao.setFromMatrixPosition(b.matrixWorld); _I.makeTranslation(_mao.x, _mao.y, _mao.z).multiply(_FL).multiply(_off2.makeTranslation(-_mao.x, -_mao.y, -_mao.z)); _M.premultiply(_I); }
+    // atravessando a perna. Revisão 06/12 ("o galão está errado na mão"): o giro de 180° na vertical do MUNDO deitava o galão de lado;
+    // agora gira 180° no eixo vertical do próprio osso: alça na palma, galão em pé, corpo pendurado para FORA da perna.
+    if (lado === 'L') _M.multiply(_FL);
     if (o.parent) _M.premultiply(_I.copy(o.parent.matrixWorld).invert());
     _M.decompose(o.position, o.quaternion, o.scale); o.scale.multiplyScalar(s);
     if (rx) { _mao.setFromMatrixPosition(b.matrixWorld); _ex.set(1, 0, 0).applyQuaternion(h.g.quaternion); _qx.setFromAxisAngle(_ex, rx);

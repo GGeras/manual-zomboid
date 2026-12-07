@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-07 · bruno (Claude) · Revisão do catálogo do Jose (06/12), 8 de 16: olhos em vaca e ovelha/tosquiada (`pz.js` OLHO, também nos modelos parados `a_cow/a_sheep/a_hen/a_rooster`; entram no hash em `catalogo.py`); galão em pé na mão esquerda (`sets.js` naMao); `lean` 1,6x mais forte (`engine.js` pose); garrafa do EP09 = malha WaterBottle do jogo (`sets.js` bottle); `arbustoFruta` sobre arbusto cheio do jogo (`cenarios.js`). Pendentes com o Jose: ARBUSTO, COLCHAO, itBags, pillbottle, pot, tubWater. Por quê: revisão do Jose.
 - 2026-12-07 · bruno (Claude) · Central/Catálogo: 1 prévia por arquivo (atual e anterior separadas, sem ANTES | DEPOIS num quadro só) em `catalogo_mudancas.py`; `catalogo_central.py --conferir` (todas as prévias do projeto na Central?) e `--consertar` (separa as antigas). Docs: `CLAUDE.md`, `projeto/catalogo/README.md`. Por quê: pedido do Jose (revisão 06/12).
 - 2026-12-07 · bruno (Claude) · EP38 mesclado (PR #144): linha `38=` removida de `ferramentas/branches.txt`; `previa.bat`/`final.bat 38` rodam da main. PR #140 (roteiro v1 do EP38) juntado à main, mantendo a versão atual do roteiro. Por quê: pedido do Bruno para validar e mesclar.
 - 2026-12-06 · jose (Claude) · EP38 Abate: roteiro de cenas e elementos v1 (`roteiros/ep38-abate.md`, 11 frases, fazenda, ícones e itens novos a aprovar); sem cfg, voz ou prévia. Por quê: pedido do Jose.
