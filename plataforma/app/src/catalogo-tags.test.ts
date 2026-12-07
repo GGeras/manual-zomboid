@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ERROS, comTag, lerErro, lerTag, tagDoErro } from './catalogo-tags'
+import { ERROS, comTag, errosDa, lerErro, lerMarca, lerTag, notaDeMarca, tagDoErro, tagsDa } from './catalogo-tags'
 
 describe('erros comuns', () => {
   it('todo erro aponta para uma etiqueta que existe', () => {
@@ -17,5 +17,39 @@ describe('erros comuns', () => {
   })
   it('nota livre não tem erro', () => {
     expect(lerErro('[Pés / chão] sobe 2 cm')).toBeNull()
+  })
+})
+
+describe('etiquetas por categoria', () => {
+  it('objeto não tem animação nem velocidade', () => {
+    const ids = tagsDa('objeto').map((t) => t.id)
+    expect(ids).not.toContain('animacao')
+    expect(ids).not.toContain('velocidade')
+    expect(errosDa('objeto').map((e) => e.id)).not.toContain('anim-errada')
+  })
+  it('som tem volume e não tem pose', () => {
+    const ids = tagsDa('som').map((t) => t.id)
+    expect(ids).toContain('volume')
+    expect(ids).not.toContain('pose')
+  })
+  it('todo erro de uma categoria aponta para etiqueta da mesma categoria', () => {
+    for (const c of ['personagem', 'zumbi', 'animal', 'animacao', 'acao', 'efeito', 'cenario', 'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'tela', 'som']) {
+      const tags = tagsDa(c).map((t) => t.id)
+      for (const e of errosDa(c)) expect(tags, `${c}/${e.id}`).toContain(e.tag)
+    }
+  })
+})
+
+describe('marcas duplicado / ruído', () => {
+  it('duplicado volta com o item e o porquê', () => {
+    const nota = notaDeMarca('duplicado', 'animal.cow', 'mesma malha')
+    expect(nota).toBe('[Duplicado] de animal.cow — mesma malha')
+    expect(lerMarca(nota)).toEqual({ marca: 'duplicado', alvo: 'animal.cow', porque: 'mesma malha' })
+  })
+  it('ruído sem detalhe', () => {
+    expect(lerMarca(notaDeMarca('ruido', 'Sobra de teste', ''))).toEqual({ marca: 'ruido', alvo: 'Sobra de teste', porque: '' })
+  })
+  it('ajuste comum não é marca', () => {
+    expect(lerMarca('[Escala] maior')).toBeNull()
   })
 })

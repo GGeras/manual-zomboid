@@ -175,6 +175,7 @@ const sample = (d, ff, q, p) => { const i0 = Math.floor(ff), k = ff - i0, nr = d
 //   vel: k          velocidade de reprodução (0,5 = metade)
 //   amp: {osso: k}  amplitude do movimento do osso em volta da pose média (0,5 = metade; 1,5 = mais solto)
 //   rot: {osso: [x, y, z]}  giro extra fixo no osso (rad, eixos locais do jogo): mão encostando no corpo, sem atravessar
+//   suave: n        média móvel de ±n quadros nas trilhas do clipe (tira trancos; 1º e último quadro iguais)
 //   fecha: n        últimos n quadros se misturam ao 1º (volta do loop sem tranco)
 //   apoio: true     prévia: apoiar() a cada quadro (nem flutua nem afunda; os episódios já chamam apoiar)
 //   contato: {osso: folga}  pontos extras que o apoiar() não deixa entrar no chão (cabeça, mãos, peito)
@@ -217,7 +218,7 @@ export const AJUSTE_CLIP = {
   // animais (animalClip): amp = corpo mais solto no andar/correr (revisão 04/12)
   cow_walk:      { amp: { Bip01_Pelvis: 1.6, Bip01_Spine: 1.6, Bip01_Spine1: 1.6, Bip01_Neck: 1.8, Bip01_Neck1: 1.8, Bip01_Head: 1.8, Bip01_Tail1: 1.4 } },
   cow_run:       { amp: { Bip01_Spine1: 2, Bip01_Neck: 2, Bip01_Neck1: 2, Bip01_Head: 1.8, Bip01_Tail: 1.5, Bip01_Tail2: 1.5 } },
-  z_thrownwin:   { raiz: true, vel: .8, uso: 'o corpo arremessado: o próprio clipe leva o corpo por cima do obstáculo' },
+  z_thrownwin:   { raiz: true, vel: .65, suave: 3, uso: 'o corpo arremessado: o próprio clipe leva o corpo por cima do obstáculo' },
   z_climbwin:    { apoio: true, contato: { Bip01_Head: .1, Bip01_L_Hand: .03, Bip01_R_Hand: .03 } },
   z_getupfront:  { apoio: true, contato: { Bip01_Head: .1, Bip01_Spine1: .12, Bip01_L_Hand: .03, Bip01_R_Hand: .03 } },
 };
@@ -230,8 +231,19 @@ function media(name, c, bn) { const k = name + '|' + bn; if (MEDIA[k]) return ME
 function ampQ(q, ref, k) { _qr.copy(ref).invert().multiply(q); if (_qr.w < 0) _qr.set(-_qr.x, -_qr.y, -_qr.z, -_qr.w);
   const w = Math.min(1, _qr.w), ang = 2 * Math.acos(w), sn = Math.sqrt(Math.max(0, 1 - w * w)); if (sn < 1e-6) return;
   const a2 = ang * k / 2, f = Math.sin(a2) / sn; _qr.set(_qr.x * f, _qr.y * f, _qr.z * f, Math.cos(a2)); q.copy(ref).multiply(_qr); }
-function clipPose(h, name, f, loop = true, up = null, mix = null) { const c = MODELS.clips[name]; if (!c) throw new Error('pz: animação ausente: ' + name);
-  const aj = AJUSTE_CLIP[name] || {}; if (aj.vel) f *= aj.vel;
+// suave (revisão 07/12, Jose: z_thrownwin "mais fluida"): cópia do clipe com média móvel de ±n quadros em cada trilha (giro e posição);
+// o 1º e o último quadro ficam iguais. Tira os trancos de um quadro para o outro (queda do corpo) sem mudar o movimento
+const SUAVE = {};
+function suavizado(name, c, n) { if (SUAVE[name]) return SUAVE[name]; const b = {}, q = new THREE.Quaternion(), a = new THREE.Quaternion();
+  for (const bn in c.b) { const d = c.b[bn], nr = d.r.length / 4, r = d.r.slice(), nt = d.t.length / 3, t = d.t.slice();
+    for (let i = 1; i < nr - 1; i++) { q.set(0, 0, 0, 0); const c0 = new THREE.Quaternion().fromArray(d.r, i * 4);
+      for (let k = -n; k <= n; k++) { const j = Math.max(0, Math.min(nr - 1, i + k)), w = n + 1 - Math.abs(k); a.fromArray(d.r, j * 4); if (a.dot(c0) < 0) a.set(-a.x, -a.y, -a.z, -a.w); q.set(q.x + a.x * w, q.y + a.y * w, q.z + a.z * w, q.w + a.w * w); }
+      q.normalize().toArray(r, i * 4); }
+    for (let i = 1; i < nt - 1; i++) for (let e = 0; e < 3; e++) { let soma = 0, ws = 0; for (let k = -n; k <= n; k++) { const j = Math.max(0, Math.min(nt - 1, i + k)), w = n + 1 - Math.abs(k); soma += d.t[j * 3 + e] * w; ws += w; } t[i * 3 + e] = soma / ws; }
+    b[bn] = Object.assign({}, d, { r, t }); }
+  return SUAVE[name] = Object.assign({}, c, { b }); }
+function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODELS.clips[name]; if (!c) throw new Error('pz: animação ausente: ' + name);
+  const aj = AJUSTE_CLIP[name] || {}; if (aj.vel) f *= aj.vel; if (aj.suave) c = suavizado(name, c, aj.suave);
   const c2 = up && MODELS.clips[up[0]]; if (up && !c2) throw new Error('pz: animação ausente: ' + up[0]);
   const cm = mix && MODELS.clips[mix[0]]; if (mix && !cm) throw new Error('pz: animação ausente: ' + mix[0]);
   const fm = cm ? frameOf(cm, mix[1], mix[2] !== false) : 0, wm = cm ? Math.max(0, Math.min(1, mix[3])) : 0;
