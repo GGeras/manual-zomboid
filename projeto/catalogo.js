@@ -44,20 +44,30 @@ function giro(n, cat) {
 }
 
 const id = new URLSearchParams(location.search).get('id') || 'animacao.s_idle';
+// objetos do jogo em lotes (add_itens.py): acha o lote da categoria no índice e carrega só ele (arquivo grande)
+{ const n = (new URLSearchParams(location.search).get('id') || '').split('.')[1];
+  if (n && !PZ.hasMesh(n)) { const IDX = (await import('./assets/pz/itens/_index.js')).default; if (IDX[n]) await PZ.addModelos((await import('./assets/pz/itens/' + IDX[n].cat + '.js')).default); } }
 const [cat, nome] = id.split('.');
 
 const LX = 500, LZ = 500;
 let h, clip, FR, zumbi, obj = null, bicho = null, mapa = null, extra = null;
 // animais: mesma escala do EP16 (vaca na altura do peito do personagem); câmera pelo tamanho
-const BICHO = { cow: ['A_cow', .74, 7, .7], sheep: ['A_sheep', .82, 4, .45], hen: ['A_hen', 1, 2.2, .22], rooster: ['A_rooster', 1, 2.4, .25], cowskel: ['A_cowskel', .74, 7, .7], pig: ['A_pig', .5, 2.6, .3], boar: ['A_boar', .5, 2.6, .3], deer: ['A_deer', .65, 4, .5], doe: ['A_doe', .6, 4, .5] };   // lote 07/12: porco e veado (textura do jogo); boar usa os clipes pig_*, doe os deer_*   // cowskel (EP38): esqueleto da vaca, usa os clipes cow_*
+const BICHO = { cow: ['A_cow', .74, 7, .7], sheep: ['A_sheep', .82, 4, .45], hen: ['A_hen', 1, 2.2, .22], rooster: ['A_rooster', 1, 2.4, .25], cowskel: ['A_cowskel', .74, 7, .7],   // cowskel (EP38): esqueleto da vaca, usa os clipes cow_*
+  sheared: ['A_sheared', .82, 4, .45], pig: ['A_pig', .5, 2.6, .3], boar: ['A_boar', .5, 2.6, .3], deer: ['A_deer', .65, 4, .5], doe: ['A_doe', .6, 4, .5] };   // lote 07/12: porco e veado (textura do jogo); boar usa os clipes pig_*, doe os deer_*
+// lote 2 (07/12): os demais animais do jogo. [malha, prefixo dos clipes]: escala do jogo (1.44 = a da vaca) e câmera pela caixa do animal (auto)
+const NOVOS = { bull: ['A_bull', 'cow'], calf: ['A_calf', 'calf'], ram: ['A_ram', 'ram'], ramsheared: ['A_ramsheared', 'ram'], lamb: ['A_lamb', 'lamb'], chick: ['A_chick', 'chick'],
+  piglet: ['A_piglet', 'piglet'], fawn: ['A_fawn', 'fawn'], mouse: ['A_mouse', 'mouse'], rabbit: ['A_rabbit', 'rabbit'], kitten: ['A_kitten', 'kitten'], raccoon: ['A_raccoon', 'raccoon'],
+  rat: ['A_rat', 'rat'], turkey: ['A_turkey', 'turkey'], poult: ['A_poult', 'poult'] };
+const CLIPDE = { boar: 'pig', doe: 'deer', sheared: 'sheep', cowskel: 'cow' };   // malhas sem clipes próprios usam os da espécie
+const [nomeBase, raca] = nome.split('-');   // 'cow-holstein' = vaca da raça holstein (textura do jogo)
+const bichoDe = n => BICHO[n] ? { key: BICHO[n][0], k: BICHO[n][1], alto: BICHO[n][2], cy: BICHO[n][3], pref: CLIPDE[n] || n } : NOVOS[n] ? { key: NOVOS[n][0], k: .74, auto: true, pref: NOVOS[n][1] } : null;
+const novoBicho = (n, gira) => { const d = bichoDe(n); return { g: PZ.animalPZ(d.key, 1.94 * d.k, raca), alto: d.alto, cy: d.cy, auto: d.auto, gira }; };
 if (cat === 'animacao' && /^[sz]_/.test(nome)) { clip = nome; zumbi = nome.startsWith('z_'); h = zumbi ? Z[0] : S; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180); }
-else if (cat === 'animacao' && BICHO[nome.split('_')[0]]) {
-  const [key, k, alto, cy] = BICHO[nome.split('_')[0]];
-  bicho = { g: PZ.animalPZ(key, 1.94 * k), alto, cy }; scene.add(bicho.g); clip = nome; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180);
+else if (cat === 'animacao' && bichoDe(nome.split('_')[0])) {
+  bicho = novoBicho(nome.split('_')[0]); scene.add(bicho.g); clip = nome; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180);
 }
-else if (cat === 'animal' && BICHO[nome === 'sheared' ? 'sheep' : nome]) {   // animal parado (idle do jogo) girando 360°; sheared = ovelha tosquiada (malha A_sheared)
-  const base = nome === 'sheared' ? 'sheep' : nome === 'cowskel' ? 'cow' : nome === 'boar' ? 'pig' : nome === 'doe' ? 'deer' : nome, [, k, alto, cy] = BICHO[nome === 'sheared' ? 'sheep' : nome];
-  bicho = { g: PZ.animalPZ('A_' + nome, 1.94 * k), alto, cy, gira: true }; scene.add(bicho.g); clip = base + '_idle'; FR = 120;
+else if (cat === 'animal' && bichoDe(nomeBase)) {   // animal parado (idle do jogo) girando 360°; sheared = ovelha tosquiada (malha A_sheared)
+  bicho = novoBicho(nomeBase, true); scene.add(bicho.g); clip = bichoDe(nomeBase).pref + '_idle'; FR = 120;
 }
 else if (cat === 'cenario' && typeof CEN[nome] === 'function' && !IDS.cenario.includes(nome)) {   // peças (casaFora, cercado, raio): vídeo do catalogo-prev.js
   const r = CEN[nome](LX, LZ);   // longe da rua padrão do motor (como nos episódios); o .json desconta (LX, LZ): ladrilho (i, j) = (i, j)
@@ -83,6 +93,7 @@ function render(t) {
   if (extra) { extra.render(f); draw(); return; }
   if (bicho) {
     S.g.visible = false; bicho.g.rotation.y = -.9 + (bicho.gira ? f / FR * Math.PI * 2 : 0); PZ.animalClip(bicho.g, clip, f, true);
+    if (bicho.auto && !bicho.medido) { bicho.g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(bicho.g), sz = bb.getSize(new THREE.Vector3()); bicho.alto = Math.max(sz.y, Math.hypot(sz.x, sz.z) * .9, .25) * 1.9; bicho.cy = sz.y / 2; bicho.medido = true; }
     setCam(0, 0, bicho.alto, bicho.cy, { still: true }); draw(); return;
   }
   if (obj) {   // 360° em FR quadros, câmera enquadrando a altura do objeto

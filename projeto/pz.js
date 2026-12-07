@@ -6,7 +6,8 @@
 import * as THREE from './runtime/hero3d/vendor/three.module.js';
 import MODELS from './assets/pz/models.js';
 import ANIMAIS from './assets/animais.js';
-for (const k of ['skel', 'mesh', 'clips']) Object.assign(MODELS[k], ANIMAIS[k]);   // animais B42 (PZ.animalPZ/animalClip)
+for (const k of ['skel', 'mesh', 'clips']) Object.assign(MODELS[k], ANIMAIS[k]);
+Object.assign(TEX, ANIMAIS.tex || {});   // texturas originais do jogo por raça (add_animais.py VARIANTES)   // animais B42 (PZ.animalPZ/animalClip)
 import TEX from './assets/pz/tex.js';
 
 const IMG = {};
@@ -406,7 +407,7 @@ export function animal(name, s = 1.94) { const m = MODELS.mesh[name], [cb, cl, l
 // ---------- animais da B42 COM esqueleto e animações originais (pipeline/pz/add_animais.py) ----------
 // key: 'A_cow' | 'A_sheep' | 'A_sheared' | 'A_hen' | 'A_rooster'. Frente do animal = +z (a malha do jogo olha para -z: giramos 180°).
 // Animação: animalClip(a, 'cow_walk', quadro) a cada frame (30 fps, como as do personagem). Sem clip = pose de repouso.
-const A_COR = { A_cow: 'a_cow', A_cowskel: 'a_cowskel', A_pig: 'a_pig', A_boar: 'a_pig', A_deer: 'a_deer', A_doe: 'a_deer', A_sheep: 'a_sheep', A_sheared: 'a_sheep', A_hen: 'a_hen', A_rooster: 'a_rooster' };
+const A_COR = { A_cow: 'a_cow', A_cowskel: 'a_cowskel', A_pig: 'a_pig', A_boar: 'a_pig', A_deer: 'a_deer', A_doe: 'a_deer', A_bull: 'a_cow', A_calf: 'a_cow', A_ram: 'a_sheep', A_ramsheared: 'a_sheep', A_lamb: 'a_sheep', A_chick: 'a_hen', A_piglet: 'a_pig', A_fawn: 'a_deer', A_mouse: 'a_deer', A_rabbit: 'a_deer', A_kitten: 'a_deer', A_raccoon: 'a_deer', A_rat: 'a_deer', A_turkey: 'a_deer', A_poult: 'a_deer', A_sheep: 'a_sheep', A_sheared: 'a_sheep', A_hen: 'a_hen', A_rooster: 'a_rooster' };
 // galinha e galo (revisão 04/12): olhos, bico, crista e barbela. Medidas na malha do jogo (frente = -z, cabeça entre y .24 e .31).
 // Galo: a malha do jogo JÁ tem crista e barbela (partes finas no meio da cabeça) e cauda; estavam pintadas da cor do corpo -> cor por face.
 // Galinha: a malha é simples (crista e barbela só na textura do jogo) -> lóbulos vermelhos presos ao osso da cabeça.
@@ -437,20 +438,22 @@ function avePecas(key, bones, m) { const A = AVE[key], H = bones.Bip01_Head, inv
   const [x, y, z, r] = A.olho;
   for (const sx of [-1, 1]) { bola('#111111', r, at(sx * x, y, z)); bola('#ffffff', r * .3, at(sx * (x + r * .75), y + r * .35, z - r * .35), true); }
   for (const [cor, L] of Object.entries(A.lobos || {})) for (const [lx, ly, lz, lr] of L) bola(cor, lr, at(lx, ly, lz)); }
-export function animalPZ(key, s = 1.94) { const [cb, cl, lh] = ANIMAL[A_COR[key]], m = MODELS.mesh[key]; if (!m) throw new Error('pz: animal ausente: ' + key);
-  let g0 = geom(key).clone(); if (AVE[key]) g0 = g0.toNonIndexed();   // ave: cor por face
+// objetos do jogo em lotes (pipeline/pz/add_itens.py -> assets/pz/itens/<Categoria>.js): carregados sob demanda, fora do models.js. idx guarda só n (sem índice): expande aqui.
+export function addModelos(o) { for (const [k, m] of Object.entries(o.mesh)) { if (typeof m.idx === 'number') m.idx = Array.from({ length: m.idx }, (_, i) => i); MODELS.mesh[k] = m; } Object.assign(TEX, o.tex); return Promise.all(Object.entries(o.tex).map(([k, src]) => new Promise(res => { const im = new Image(); im.onload = () => { IMG[k] = im; res(); }; im.onerror = () => res(); im.src = src; }))); }
+export function animalPZ(key, s = 1.94, raca = null) { const [cb, cl, lh] = ANIMAL[A_COR[key]], m = MODELS.mesh[key]; if (!m) throw new Error('pz: animal ausente: ' + key);
+  const VARI = (ANIMAIS.vari || {})[key], TXN = key === 'A_cowskel' ? 'cowskel_butchered' : VARI && VARI.v[raca || VARI.padrao];   // textura original do jogo da raça (regra 14); sem ela, cor por altura
+  let g0 = geom(key).clone(); if (AVE[key] && !VARI) g0 = g0.toNonIndexed();   // ave: cor por face
   const p = g0.attributes.position; let ymax = 0; for (let i = 0; i < p.count; i++) ymax = Math.max(ymax, p.getY(i));
   const col = new Float32Array(p.count * 3), A = new THREE.Color(key === 'A_sheared' ? '#d9cdb4' : cb), B = new THREE.Color(cl);
   for (let i = 0; i < p.count; i++) { const c = p.getY(i) < ymax * lh ? B : A; col.set([c.r, c.g, c.b], i * 3); } g0.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  if (AVE[key]) aveCores(key, g0, m);
+  if (AVE[key] && !TXN) aveCores(key, g0, m);
   const k = new THREE.Group(); k.scale.set(-s, s, s); k.rotation.y = Math.PI; const bones = {}, order = [];
   for (const b of MODELS.skel[key]) { const bn = new THREE.Bone(); bn.name = b.n; M4(b.m).decompose(bn.position, bn.quaternion, bn.scale); bones[b.n] = bn; order.push(bn); (b.p && bones[b.p] ? bones[b.p] : k).add(bn); }
-  const TEXA = { A_cowskel: 'cowskel_butchered', A_pig: 'pig', A_boar: 'boar', A_deer: 'deer', A_doe: 'doe' };   // textura original do jogo (regra 14); os demais seguem em cor por altura
-  const mat = TEXA[key] ? new THREE.MeshLambertMaterial({ map: tex(TEXA[key]), side: THREE.DoubleSide, emissive: '#ffffff', emissiveIntensity: .12 }) : new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });   // esqueleto: textura do jogo CowBull_Skeleton_Butchered (EP38)
+  const mat = TXN ? new THREE.MeshLambertMaterial({ map: tex(TXN), side: THREE.DoubleSide, emissive: '#ffffff', emissiveIntensity: key === 'A_cowskel' ? .12 : 0 }) : new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });   // esqueleto: textura do jogo CowBull_Skeleton_Butchered (EP38). Sem brilho próprio nas demais (o .12 clareava a cor do jogo: animais "brancos", 07/12)
   const me = new THREE.SkinnedMesh(g0, mat); me.frustumCulled = false; me.castShadow = true; k.add(me);
   k.updateMatrixWorld(true); me.bind(new THREE.Skeleton(m.bones.map(n => bones[n]), m.inv.map(M4)), new THREE.Matrix4());
-  if (AVE[key]) avePecas(key, bones, m);
-  if (OLHO[key]) { const inv = M4(m.inv[m.bones.indexOf('Bip01_Head')]); olhos(bones.Bip01_Head, OLHO[key], (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(inv)); }   // vaca e ovelha (as aves já têm em avePecas)
+  if (AVE[key] && !TXN) avePecas(key, bones, m);
+  if (OLHO[key] && !TXN) { const inv = M4(m.inv[m.bones.indexOf('Bip01_Head')]); olhos(bones.Bip01_Head, OLHO[key], (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(inv)); }   // vaca e ovelha (as aves já têm em avePecas)
   const o = new THREE.Group(); o.add(k); o.userData.anim = { key, bones, order, k }; return o; }
 export function animalClip(o, name, f, loop = true) { const c = MODELS.clips[name]; if (!c) throw new Error('pz: animação ausente: ' + name);
   const amp = (AJUSTE_CLIP[name] || {}).amp; f = frameOf(c, f, loop); const i0 = Math.floor(f), t = f - i0;

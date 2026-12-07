@@ -15,7 +15,7 @@ Uso (na raiz do repo ou em projeto/):
   python projeto/pipeline/catalogo.py --checar    # sai com 1 se o catálogo está desatualizado
 Só biblioteca padrão.
 """
-import os, re, sys, json, glob, hashlib
+import os, hashlib, re, sys, json, glob, hashlib
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAIZ = os.path.dirname(PROJ)
@@ -138,12 +138,15 @@ def inventario():
     # olhos de vaca e ovelha (pz.js OLHO, revisão 06/12) entram no hash do animal, das animações e do modelo parado
     olho = (bloco(pz, 'OLHO') or '') + (bloco(pz, 'olhos') or '')
     COM_OLHO = ('cow', 'sheep', 'sheared')
+    import json as _j
+    _ani = _j.loads(animais[animais.index('{'):animais.rindex('}') + 1]); VARI = _ani.get('vari', {})
+    # texturas por raça (lua/shared/Definitions/animal): a tabela da espécie entra no hash do animal; cada raça fora do padrão vira um item `animal.<espécie>-<raça>`
+    vari_txt = lambda a: (_j.dumps(VARI[('A_' + a)], sort_keys=True) + (bloco(pz, 'animalPZ') or '')) if 'A_' + a in VARI else ''
     for a in sorted(set(re.findall(r'"A_([a-z]+)":\[', animais))):
         add('animal.' + a, 'Animal: ' + a, 'animal', 'assets/animais.js#A_' + a,
-            (''.join(re.findall(r'"A_%s[^"]*":\{"n":[^}]{0,400}' % a, animais)) or a) + (olho if a in COM_OLHO else ''), auso, 'imagem')
+            (''.join(re.findall(r'"A_%s[^"]*":\{"n":[^}]{0,400}' % a, animais)) or a) + (olho if a in COM_OLHO else '') + vari_txt(a), auso, 'imagem')
     # móveis, eletrodomésticos e construções do jogo (regra 14): sprite ORIGINAL numa caixa 3D (tiles.js obj), direção conferida em assets/tiles/orient.js.
     # O hash cobre a linha do orient.js, o desenho (PNG) e o código de obj/assento do tiles.js; prévia = a peça no ladrilho, câmera dos vídeos (catalogo-prev.js).
-    import hashlib
     tl = ler('tiles.js'); cx = (bloco(tl, 'obj') or '') + (bloco(tl, 'assento') or '')
     for m in re.finditer(r"([a-z0-9_]+): \{ frente: '([NSEW])'(, encosta: 1)? \}", ler('assets/tiles/orient.js')):
         t, fr, enc = m.group(1), m.group(2), bool(m.group(3))
@@ -153,6 +156,17 @@ def inventario():
         dh = hashlib.md5(open(png, 'rb').read()).hexdigest()
         add('movel.' + t, 'Móvel (sprite do jogo): ' + t, 'movel', 'assets/tiles/orient.js#' + t, m.group(0) + dh + cx,
             usos(citado(t)), 'video', "obj('%s', i, j)  # frente %s%s" % (t, fr, ', encosta na parede' if enc else ''))
+    for key, vv in sorted(VARI.items()):
+        a = key[2:]
+        for raca, txt in sorted(vv['v'].items()):
+            if raca != vv['padrao']:
+                add('animal.%s-%s' % (a, raca), 'Animal: %s (raça %s)' % (a, raca), 'animal', 'assets/animais.js#%s' % key,
+                    key + raca + txt + (bloco(pz, 'animalPZ') or '') + hashlib.md5(_ani['tex'].get(txt, '').encode()).hexdigest(), auso, 'imagem')
+    # objetos do jogo em lotes (add_itens.py, regra 14): malha + textura originais; o índice (não-LFS) traz categoria, nome em PT-BR e a impressão de cada um
+    if os.path.exists(os.path.join(PROJ, 'assets', 'pz', 'itens', '_index.js')):
+        ix = ler('assets/pz/itens/_index.js'); IXJ = json.loads(ix[ix.index('{'):ix.rindex('}') + 1])
+        for k, v in sorted(IXJ.items()):
+            add('objeto.' + k, 'Objeto do jogo: ' + v['nome'], 'objeto', 'assets/pz/itens/%s.js#%s' % (v['cat'], k), k + v['h'], usos(palavra(k)), 'imagem')
     # a linha do clipe em pz.js AJUSTE_CLIP entra no hash (correção = versão nova), com o que ela usa (atadura, roupa)
     aj = bloco(pz, 'AJUSTE_CLIP') or ''
 
@@ -170,10 +184,10 @@ def inventario():
     # galinha e galo: olhos, bico, crista e barbela (pz.js AVE) entram no hash das animações da ave
     AVE = {'hen': 'A_hen', 'rooster': 'A_rooster'}
     ave = ''.join(bloco(pz, n) or '' for n in ('aveCores', 'avePecas'))
-    for c in sorted(set(re.findall(r'"((?:cow|sheep|hen|rooster|chicken|pig|deer)_[A-Za-z0-9_]+)":\{"n":', animais))):
+    for c in sorted(set(re.findall(r'"([a-z]+_[A-Za-z0-9_]+)":\{"n":', animais))):
         a = AVE.get(c.split('_')[0])
         add('animacao.' + c, 'Animação do jogo (animal): ' + c, 'animacao', 'assets/animais.js',
-            clip_json(animais, c) + ajuste(c) + ((chave_obj(pz, 'AVE', a) or '') + ave if a else '') + (olho if c.split('_')[0] in COM_OLHO else ''),
+            clip_json(animais, c) + ajuste(c) + vari_txt(c.split('_')[0]) + ((chave_obj(pz, 'AVE', a) or '') + ave if a else '') + (olho if c.split('_')[0] in COM_OLHO else ''),
             usos(citado(c)), 'video')
 
     # 100 animações do jogo (humanos/zumbis)
@@ -258,7 +272,7 @@ def inventario():
             cat = 'modelo'  # corpo, roupa, cabelo, mochila vestida: partes do personagem/zumbi
         i = models.find('"%s":{' % n)
         add('%s.%s' % (cat, n), 'Modelo do jogo: ' + n, cat, 'assets/pz/models.js#' + n,
-            models[i:i + 4000] + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else ''), usos(citado(n)), 'imagem')
+            models[i:i + 4000] + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else '') + (vari_txt(n[2:]) if n.startswith('a_') else ''), usos(citado(n)), 'imagem')
 
     # telas réplica
     for f in sorted(glob.glob(os.path.join(RAIZ, 'referencias', 'telas-do-jogo', '*.png'))):
