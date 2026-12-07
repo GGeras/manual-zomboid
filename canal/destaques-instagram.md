@@ -92,3 +92,5 @@ Texto curto, 1 ideia por story. Fundo: print do site/Discord ou cena do canal.
 - Texto e ícones de cada story ficam em `DESTAQUES` no topo do `gerar.js`. Mudou texto aqui → mudar lá.
 - Story com link: espaço vazio abaixo de "↓ TOQUE NO LINK" é para a **figurinha de link** (colocar no app ao postar).
 - Sem print do site/Discord por enquanto (site fora do alcance do gerador); entra quando houver print.
+- v2 (07/12): área segura do Instagram (topo a partir de 210 px, logo da base em 1610 px), título encolhe até caber numa linha, stories de link com o ícone do destaque, quadradinhos só nas bordas, URL sempre numa linha, confere se as imagens existem (ponteiro do LFS = erro).
+- Entrega para postar: pasta `Destaques-Instagram-vN/` (um destaque por pasta, `00-capa.jpg` + `01.jpg…`, JPG 95) com `LEIA-ME.txt` (ordem e qual story leva figurinha de link).

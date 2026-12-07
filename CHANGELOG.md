@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-07 · jose (Claude) · Destaques do Instagram v2: revisão de todas as peças (área segura, títulos numa linha, stories de link com ícone, ícone que faltava em "Post com print", URL cortada, quadradinhos fora do conteúdo); `gerar.js` barra imagem que é ponteiro do LFS. Entrega `Destaques-Instagram-v2.zip` (fora do git). Por quê: pedido do Jose.
 - 2026-12-07 · jose (Claude) · Destaques do Instagram: mídias v1 (8 capas + 23 stories, 1080×1920) pelo gerador `ferramentas/destaques/gerar.js` (ícones originais do jogo em pixel ampliado, logo do canal, cores da marca); saída em `projeto/out/destaques/`. Docs: `canal/destaques-instagram.md` §7. Por quê: pedido do Jose.
 - 2026-12-07 · jose (Claude) · Destaques do Instagram (`canal/destaques-instagram.md`): 8 destaques (CENTRAL, DISCORD, JOGAR JUNTO, COMUNIDADE, TIERLISTS, GUIAS, NOVIDADES, SOBRE), capas com ícones do jogo, roteiro dos stories e links; CURSO reservado. Por quê: pedido do Jose.
 - 2026-12-07 · bruno (Claude) · `catalogo_central.py`: lê o banco em páginas de 1000 (com mais de 1000 itens o `--conferir`/`--previas` achavam item "fora do banco" e deixavam de subir prévia).
