@@ -22,21 +22,73 @@ ANIMAIS = {
   'A_boar':    ('FarmPig_BoarBody.x', {}),   # javali (textura FarmPig_Boar), usa os clipes pig_*
   'A_deer':    ('DeerStag.x',        {'deer_walk': 'Deer/DeerStag_Walk.x', 'deer_run': 'Deer/DeerStag_Run.x', 'deer_idle': 'Deer/DeerStag_Idle01.x', 'deer_eat': 'Deer/DeerStag_IdleEating01.x'}),   # cervo macho (textura DeerStag); a corça usa os clipes deer_*
   'A_doe':     ('DeerDoe.x',         {}),   # corça (textura DeerDoe)
+  # --- lote 2 (07/12): todos os animais do jogo que faltavam (definições em lua/shared/Definitions/animal) ---
+  'A_bull':    ('Bull_Body.x', {}),   # touro: usa os clipes cow_* (animationsMesh CowAndBull)
+  'A_calf':    ('CowCalf_Body.x', {'calf_walk': 'Cow/CowCalf_Walk.x', 'calf_run': 'Cow/CowCalf_Run.x', 'calf_idle': 'Cow/CowCalf_Idle01.x', 'calf_eat': 'Cow/CowCalf_IdleFeeding.x', 'calf_pet': 'Cow/CowCalf_IdlePetting.x'}),
+  'A_ram':     ('Sheep_RamFleece.x', {'ram_walk': 'Sheep/SheepRam_Walk.x', 'ram_run': 'Sheep/SheepRam_Run.x', 'ram_idle': 'Sheep/SheepRam_Idle01.x', 'ram_eat': 'Sheep/SheepRam_IdleEating01.x', 'ram_pet': 'Sheep/SheepRam_IdlePetting.x'}),
+  'A_ramsheared': ('Sheep_RamSheared.x', {}),
+  'A_lamb':    ('Sheep_Lamb.x', {'lamb_walk': 'Sheep/SheepLamb_Walk.x', 'lamb_run': 'Sheep/SheepLamb_Run.x', 'lamb_idle': 'Sheep/SheepLamb_Idle01.x', 'lamb_eat': 'Sheep/SheepLamb_IdleEating01.x', 'lamb_pet': 'Sheep/SheepLamb_IdlePetting.x'}),
+  'A_chick':   ('Chicken_Chick.x', {'chick_walk': 'Chicken/Chk_Chick_Walk.x', 'chick_run': 'Chicken/Chk_Chick_Run.x', 'chick_idle': 'Chicken/Chk_Chick_Idle01.x', 'chick_eat': 'Chicken/Chk_Chick_Eating01.x'}),
+  'A_piglet':  ('FarmPig_PigletBody.x', {'piglet_walk': 'Pig/Piglet_Walk.x', 'piglet_run': 'Pig/Piglet_Run.x', 'piglet_idle': 'Pig/Piglet_Idle01.x', 'piglet_eat': 'Pig/Piglet_IdleEating01.x', 'piglet_pet': 'Pig/Piglet_PettingIdle.x'}),
+  'A_fawn':    ('DeerFawn.x', {'fawn_walk': 'Deer/DeerFawn_Walk.x', 'fawn_run': 'Deer/DeerFawn_Run.x', 'fawn_idle': 'Deer/DeerFawn_Idle01.x'}),
+  'A_mouse':   ('Mouse_Body.x', {'mouse_walk': 'Mouse/Mouse_Walk.x', 'mouse_run': 'Mouse/Mouse_Run.x', 'mouse_idle': 'Mouse/Mouse_Idle01.x', 'mouse_eat': 'Mouse/Mouse_Eating.x'}),
+  'A_rabbit':  ('Rab_Body.x', {'rabbit_walk': 'Rabbit/Rab_Walk.x', 'rabbit_run': 'Rabbit/Rab_Run.x', 'rabbit_idle': 'Rabbit/Rab_Idle01.x', 'rabbit_eat': 'Rabbit/Rab_Eating01.x'}),
+  'A_kitten':  ('RabKitten_Body.x', {'kitten_walk': 'Rabbit/RabKitten_Walk.x', 'kitten_run': 'Rabbit/RabKitten_Run.x', 'kitten_idle': 'Rabbit/RabKitten_Idle01.x', 'kitten_eat': 'Rabbit/RabKitten_Eating01.x'}),
+  'A_raccoon': ('Raccoon_Body.x', {'raccoon_walk': 'Raccoon/Rac_Walk.x', 'raccoon_run': 'Raccoon/Rac_Run.x', 'raccoon_idle': 'Raccoon/Rac_Idle01.x'}),
+  'A_rat':     ('Rat_Body.x', {'rat_walk': 'Rat/Rat_Walk.x', 'rat_run': 'Rat/Rat_Run.x', 'rat_idle': 'Rat/Rat_Idle01.x', 'rat_eat': 'Rat/Rat_Eating.x'}),
+  'A_turkey':  ('Turkey.x', {'turkey_walk': 'Turkey/Turk_Walk.x', 'turkey_run': 'Turkey/Turk_Run.x', 'turkey_idle': 'Turkey/Turk_Idle01.x', 'turkey_eat': 'Turkey/Turk_Eating.x'}),
+  'A_poult':   ('Turkey_Poult.x', {'poult_walk': 'Turkey_Poult/TurkPoult_Walk.x', 'poult_run': 'Turkey_Poult/TurkPoult_Run.x', 'poult_idle': 'Turkey_Poult/TurkPoult_Idle01.x', 'poult_eat': 'Turkey_Poult/TurkPoult_Eating.x'}),
+}
+# Texturas por raça, do jogo (media/textures/Body). padrão = a raça de antes (cor que o canal já usava) ou a 1ª do jogo; v = raça -> arquivo.
+VARIANTES = {
+  'A_cow':   ('angus',   {'angus': 'Cow_Black', 'holstein': 'Cow_BW_01', 'simmental': 'Cow_Brown_01'}),
+  'A_bull':  ('angus',   {'angus': 'Bull_Black', 'holstein': 'Bull_BW_01', 'simmental': 'Bull_Brown_01'}),
+  'A_calf':  ('angus',   {'angus': 'Cow_Black', 'holstein': 'Cow_BW_01', 'simmental': 'Cow_Brown_01'}),
+  'A_sheep': ('suffolk', {'suffolk': 'Sheep', 'friesian': 'Sheep_White'}), 'A_sheared': ('suffolk', {'suffolk': 'Sheep', 'friesian': 'Sheep_White'}),
+  'A_ram':   ('suffolk', {'suffolk': 'Sheep', 'friesian': 'Sheep_White'}), 'A_ramsheared': ('suffolk', {'suffolk': 'Sheep', 'friesian': 'Sheep_White'}),
+  'A_lamb':  ('suffolk', {'suffolk': 'Sheep', 'friesian': 'Sheep_White'}),
+  'A_hen':   ('rhodeisland', {'rhodeisland': 'Chicken', 'leghorn': 'Chicken_White'}),
+  'A_rooster': ('rhodeisland', {'rhodeisland': 'Cockerel', 'leghorn': 'Cockerel_White'}),
+  'A_chick': ('padrao', {'padrao': 'Chick'}),
+  'A_pig':   ('landrace', {'landrace': 'FarmPig', 'largeblack': 'FarmPig_Black'}), 'A_piglet': ('landrace', {'landrace': 'FarmPig', 'largeblack': 'FarmPig_Black'}),
+  'A_boar':  ('landrace', {'landrace': 'FarmPig_Boar', 'largeblack': 'FarmPig_Boar_Black'}),
+  'A_deer':  ('padrao', {'padrao': 'DeerStag'}), 'A_doe': ('padrao', {'padrao': 'DeerDoe'}), 'A_fawn': ('padrao', {'padrao': 'DeerFawn'}),
+  'A_mouse': ('golden',  {'golden': 'Mouse_Golden', 'white': 'Mouse_White', 'deer': 'Mouse_Deer'}),
+  'A_rabbit': ('appalachian', {'appalachian': 'Rabbit_Appalachian', 'cottontail': 'Rabbit_Cottontail', 'swamp': 'Rabbit_Swamp'}),
+  'A_kitten': ('appalachian', {'appalachian': 'Rabbit_Kitten_Appalachian', 'cottontail': 'Rabbit_Kitten_Cottontail', 'swamp': 'Rabbit_Kitten_Swamp'}),
+  'A_raccoon': ('padrao', {'padrao': 'Raccoon'}),
+  'A_rat':   ('grey', {'grey': 'Rat', 'white': 'Rat_White'}),
+  'A_turkey': ('macho', {'macho': 'Turkey', 'perua': 'Turkey_Hen'}), 'A_poult': ('padrao', {'padrao': 'Turkey_Poult'}),
 }
 if __name__ == '__main__':
-    media = sys.argv[1].rstrip('/\\')
-    s = open(OUT).read(); M = json.loads(s[s.index('{'):s.rindex('}') + 1])
-    for k in ('skel', 'mesh', 'clips'): M.setdefault(k, {})
+    import base64
+    media = sys.argv[1].rstrip('/' + chr(92)); todos = '--todos' in sys.argv   # padrão: só ACRESCENTA o que falta (o que já existe, e foi aprovado, não muda); --todos refaz tudo
+    s = open(OUT, encoding='utf-8', newline='').read(); M = json.loads(s[s.index('{'):s.rindex('}') + 1])
+    for k in ('skel', 'mesh', 'clips', 'tex'): M.setdefault(k, {})
+    novo = {'skel': {}, 'mesh': {}, 'clips': {}}   # os novos entram ANTES dos antigos: catalogo.py corta cada clipe no próximo, então o hash dos antigos não muda
     for key, (f, clips) in ANIMAIS.items():
         if so() is not None:   # só os clipes pedidos: malha e esqueleto ficam como estão
             for k, a in clips.items():
                 if k in so(): M['clips'][k] = clip(os.path.join(media, 'anims_X', a)); print(f"  clip {k:14s} {M['clips'][k]['n']:4d} quadros  {a}")
             continue
+        if key in M['mesh'] and not todos: continue
         p = os.path.join(media, 'models_X', 'Skinned', f)
-        M['skel'][key] = skeleton(p); M['mesh'][key] = mesh(p)
-        m = M['mesh'][key]; print(f"{key:10s} {len(m['pos']) // 3:5d} vértices  {len(m['bones']):3d} ossos  {f}")
+        novo['skel'][key] = skeleton(p); novo['mesh'][key] = mesh(p)
+        m = novo['mesh'][key]; print(f"{key:10s} {len(m['pos']) // 3:5d} vértices  {len(m['bones']):3d} ossos  {f}")
         for k, a in clips.items():
-            M['clips'][k] = clip(os.path.join(media, 'anims_X', a)); print(f"  clip {k:14s} {M['clips'][k]['n']:4d} quadros  {a}")
+            if k in M['clips'] and not todos: continue
+            novo['clips'][k] = clip(os.path.join(media, 'anims_X', a)); print(f"  clip {k:14s} {novo['clips'][k]['n']:4d} quadros  {a}")
+    for sec in ('skel', 'mesh', 'clips'):
+        if todos: M[sec].update(novo[sec])
+        else: M[sec] = {**novo[sec], **M[sec]}
+    # texturas originais do jogo por raça (regra 14) + tabela de variantes
+    M['vari'] = {}
+    for key, (pad, v) in VARIANTES.items():
+        M['vari'][key] = {'padrao': pad, 'v': {r: 'tx_' + a.lower() for r, a in v.items()}}
+        for r, a in v.items():
+            t = 'tx_' + a.lower()
+            if t in M['tex'] and not todos: continue
+            M['tex'][t] = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(media, 'textures', 'Body', a + '.png'), 'rb').read()).decode(); print('  textura', t)
     cab = s[:s.index('export default')]   # mantém o comentário do topo
-    open(OUT, 'w').write(cab + 'export default ' + json.dumps(M, separators=(',', ':')) + ';\n')
+    open(OUT, 'w', encoding='utf-8', newline='').write(cab + 'export default ' + json.dumps(M, separators=(',', ':')) + ';' + chr(10))
     print('animais.js', os.path.getsize(OUT) // 1024, 'KB')

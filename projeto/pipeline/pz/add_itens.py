@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""add_itens.py — TODOS os objetos 3D do jogo com malha e textura (regra 14): item -> WorldStaticModel -> model (mesh, texture, scale) -> models_X + textures.
+Grava assets/pz/itens/<Categoria>.js ({mesh, tex}; idx = n de vértices) + itens/_index.js; o catálogo e o PZ.addModelos() carregam o lote da categoria sob demanda (fora do models.js).
+Tamanho real = maior lado nativo x scale do jogo x K (K = 5/128, calibrado em 16 itens de tamanho conhecido: erro típico < 20%).
+Uso (de projeto/): python pipeline/pz/add_itens.py "<...>/ProjectZomboid/media" [--so modelo ...] [--lista]   (padrão: só acrescenta o que falta)"""
+import sys, os, re, json, base64, csv, hashlib
+sys.path.insert(0, os.path.dirname(__file__)); import convert
+from fbxbin import fbx_bin
+HERE = os.path.dirname(os.path.abspath(__file__)); PZ = os.path.join(HERE, '..', '..', 'assets', 'pz'); REPO = os.path.join(HERE, '..', '..', '..')
+K = 5 / 128
+ARQS = ('normal.txt', 'container.txt', 'drainable.txt', 'weapon.txt', 'radio.txt', 'alarmclock.txt', 'key.txt', 'weaponpart.txt', 'moveable.txt', 'food.txt')
+FORA = {'SkillBook', 'Literature', 'Appearance', 'Hidden', 'Clothing', 'ZedDmg', 'Wound', 'Accessory'}   # roupa, livros e ferimentos não são objetos 3D de cena
+FORA_MODELO = re.compile(r'^(Magazine|SeedPacket|BookClosed|BookHand|DeadRat)', re.I)
+
+
+def modelos(media):
+    sc = {}
+    for root, _, fs in os.walk(os.path.join(media, 'scripts')):
+        for f in fs:
+            if not f.endswith('.txt'): continue
+            t = open(os.path.join(root, f), encoding='utf8', errors='ignore').read()
+            for n, b in re.findall(r'\bmodel\s+(\w+)\s*\{(.*?)\}', t, re.S):
+                m = re.search(r'mesh\s*=\s*([^,\s]+)', b); s = re.search(r'scale\s*=\s*([\d.]+)', b); x = re.search(r'texture\s*=\s*([^,\s]+)', b)
+                if m: sc.setdefault(n, (m.group(1), x.group(1) if x else None, float(s.group(1)) if s else 1.0))
+    return sc
+
+
+def itens(media):
+    nomes = {}
+    tsv = os.path.join(REPO, 'referencias', 'dados-do-jogo', 'itens.tsv')
+    if os.path.exists(tsv):
+        for r in csv.DictReader(open(tsv, encoding='utf8'), delimiter='\t'): nomes[r['id'].split('.')[-1]] = r['nome_ptbr']
+    out = {}
+    for f in ARQS:
+        p = os.path.join(media, 'scripts', 'generated', 'items', f)
+        if not os.path.exists(p): continue
+        for n, b in re.findall(r'\bitem\s+(\w+)\s*\{(.*?)\n    \}', open(p, encoding='utf8', errors='ignore').read(), re.S):
+            dc = re.search(r'DisplayCategory\s*=\s*(\w+)', b); wm = re.search(r'WorldStaticModel\s*=\s*(\w+)', b)
+            if wm and (dc.group(1) if dc else '') not in FORA and not FORA_MODELO.match(wm.group(1)): out.setdefault(wm.group(1), (n, dc.group(1) if dc else '', nomes.get(n, n)))
+    return out
+
+
+def carrega(media, mesh):
+    for ext in ('.fbx', '.FBX', '.x', '.X'):
+        p = os.path.join(media, 'models_X', mesh + ext)
+        if os.path.exists(p): break
+    else: return None
+    cab = open(p, 'rb').read(24)
+    if p.lower().endswith('.x'): d = convert.mesh(p, static=True); return d if isinstance(d, dict) else d[0]
+    return fbx_bin(p, None, False) if cab.startswith(b'Kaydara') else convert.fbx(p, None)
+
+
+def textura(media, tx, mesh):
+    for c in ([tx] if tx else []) + ['WorldItems/' + os.path.basename(mesh), os.path.basename(mesh)]:
+        for d in ('', 'WorldItems/'):
+            p = os.path.join(media, 'textures', d, c + '.png') if d == '' else os.path.join(media, 'textures', c + '.png')
+            if os.path.exists(p): return p
+        p = os.path.join(media, 'textures', c + '.png')
+        if os.path.exists(p): return p
+    return None
+
+
+if __name__ == '__main__':
+    media = sys.argv[1].rstrip('/' + chr(92)); so = sys.argv[sys.argv.index('--so') + 1:] if '--so' in sys.argv else None
+    MS, IT = modelos(media), itens(media)
+    s = open(os.path.join(PZ, 'models.js'), encoding='utf8').read(); base = json.loads(s[s.index('{'):s.rindex('}') + 1])['mesh']
+    DIR = os.path.join(PZ, 'itens'); os.makedirs(DIR, exist_ok=True)
+    ler = lambda p: json.loads(open(p, encoding='utf8').read().split('export default', 1)[1].rsplit(';', 1)[0]) if os.path.exists(p) else None
+    IDX = ler(os.path.join(DIR, '_index.js')) or {}   # chave -> {cat, nome}: o catálogo acha o arquivo (lote) de cada objeto por aqui
+    SH = {}   # categoria -> {mesh, tex}
+    def lote(c):
+        if c not in SH: SH[c] = ler(os.path.join(DIR, c + '.js')) or {'mesh': {}, 'tex': {}}
+        return SH[c]
+    sem = {'sem textura': [], 'erro': [], 'sem malha': []}; novos = 0
+    for mod, (item, cat, nome) in sorted(IT.items()):
+        k = mod.lower(); cat = cat or 'Outros'
+        if k in base or k in IDX or (so and mod not in so): continue
+        mesh, tx, sc = MS[mod]; png = textura(media, tx, mesh)
+        if not png: sem['sem textura'].append(mod); continue
+        try: d = carrega(media, mesh)
+        except Exception as e: sem['erro'].append((mod, str(e)[:50])); continue
+        if not d: sem['sem malha'].append(mod); continue
+        if 'ext' not in d:   # malha .x estática: caixa a partir dos vértices, apoiada no chão e centrada (como o fbx)
+            P = [d['pos'][i::3] for i in range(3)]; mn = [min(a) for a in P]; mx = [max(a) for a in P]; d['ext'] = [mx[i] - mn[i] for i in range(3)]
+            d['pos'] = [v - ((mn[i % 3] + mx[i % 3]) / 2 if i % 3 != 1 else mn[1]) for i, v in enumerate(d['pos'])]; d['idx'] = d.get('idx') or list(range(len(d['pos']) // 3))
+        # objeto fino (lâmina, fatia, pacote) que o jogo modelou "de pé": deita pelo eixo mais fino, como fica no chão (o eixo vertical passa a ser o mais fino)
+        ex, ey, ez = d['ext']
+        if min(ex, ez) < .3 * max(ex, ey, ez) and min(ex, ez) < ey:
+            if ez <= ex: d['pos'] = [v for i in range(0, len(d['pos']), 3) for v in (d['pos'][i], d['pos'][i + 2], -d['pos'][i + 1])]; d['nrm'] = [v for i in range(0, len(d['nrm']), 3) for v in (d['nrm'][i], d['nrm'][i + 2], -d['nrm'][i + 1])]; d['ext'] = [ex, ez, ey]
+            else: d['pos'] = [v for i in range(0, len(d['pos']), 3) for v in (d['pos'][i + 1], -d['pos'][i], d['pos'][i + 2])]; d['nrm'] = [v for i in range(0, len(d['nrm']), 3) for v in (d['nrm'][i + 1], -d['nrm'][i], d['nrm'][i + 2])]; d['ext'] = [ey, ex, ez]
+            ys = d['pos'][1::3]; mn = min(ys); d['pos'] = [v - mn if i % 3 == 1 else v for i, v in enumerate(d['pos'])]   # apoia no chão
+        f = sc * K
+        d['pos'] = [round(x * f, 3) for x in d['pos']]; d['nrm'] = [round(x, 2) for x in d['nrm']]; d['uv'] = [round(x, 3) for x in d['uv']]; d['ext'] = [round(x * f, 3) for x in d['ext']]
+        d['frame'] = None; d['idx'] = len(d['pos']) // 3   # idx = 0..n-1 (sem índice): guarda só n; PZ.addModelos expande
+        L = lote(cat); L['mesh'][k] = d; L['tex'][k] = 'data:image/png;base64,' + base64.b64encode(open(png, 'rb').read()).decode(); IDX[k] = {'cat': cat, 'nome': nome, 'h': hashlib.md5((json.dumps(d, sort_keys=True) + L['tex'][k]).encode()).hexdigest()[:12]}; novos += 1   # h = impressão da malha+textura (o catálogo lê só o índice, sem baixar o LFS)
+    for c, L in SH.items(): open(os.path.join(DIR, c + '.js'), 'w', encoding='utf8', newline='').write('export default ' + json.dumps(L, separators=(',', ':')) + ';' + chr(10))
+    open(os.path.join(DIR, '_index.js'), 'w', encoding='utf8', newline='').write('export default ' + json.dumps(IDX, separators=(',', ':'), ensure_ascii=False) + ';' + chr(10))
+    print('novos', novos, '| total', len(IDX), '| lotes', {c: os.path.getsize(os.path.join(DIR, c + '.js')) // 1024 for c in SH}); [print(' ', k, len(v), v[:8]) for k, v in sem.items()]
