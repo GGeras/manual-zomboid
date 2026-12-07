@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-07 · jose (Claude) · Destaques do Instagram (`canal/destaques-instagram.md`): 8 destaques (CENTRAL, DISCORD, JOGAR JUNTO, COMUNIDADE, TIERLISTS, GUIAS, NOVIDADES, SOBRE), capas com ícones do jogo, roteiro dos stories e links; CURSO reservado. Por quê: pedido do Jose.
 - 2026-12-07 · bruno (Claude) · `catalogo_central.py`: lê o banco em páginas de 1000 (com mais de 1000 itens o `--conferir`/`--previas` achavam item "fora do banco" e deixavam de subir prévia).
 - 2026-12-07 · bruno (Claude) · `sync_repo.py`: apagar o que saiu do repo agora vai em lotes de 50 ids (com 2300 itens o filtro único dava HTTP 414 e o `central-sync` falhava depois do merge do lote 2).
 - 2026-12-07 · bruno (Claude) · Catálogo, lote 2 (objetos e animais, regra 14): 1670 objetos do jogo (`add_itens.py`: todos os itens com malha em `models_X`, comida, material, ferramentas, armas, bolsas etc.; lotes `assets/pz/itens/<Categoria>.js` carregados sob demanda + `_index.js`, nome PT-BR de `itens.tsv`; ids `objeto.<chave>`); 15 animais novos (touro, bezerro, carneiro, cordeiro, pintinho, leitão, filhote de cervo, rato, camundongo, coelho, gatinho, guaxinim, peru e filhote) com 54 clipes; todos os animais agora com a textura ORIGINAL do jogo por raça (`add_animais.py` VARIANTES; ids `animal.<espécie>-<raça>`), sem brilho extra (antes saíam claros demais). Animais antigos mudam de hash (revisar de novo).
