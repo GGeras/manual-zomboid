@@ -39,6 +39,8 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 
 13. **Volume** (Jose, 04/12): vídeo inteiro em -16 LUFS (mín -17, máx -15), pico -1,5 dBTP, música -33 LUFS (nunca acima). Números em `canal/padrao-audio.md`; o `build.py` aplica. Ajustes pendentes com o Claude do Bruno: `canal/passagem-ep33.md`.
 
+14. **Malha original do jogo + textura do jogo = regra absoluta** (Jose, 07/12): a melhor qualidade do projeto até agora, e gasta pouco token porque já existe no jogo. Todo objeto, modelo, animal e veículo novo sai de `media/models_X` (`.x`, `.fbx`) com a textura de `media/textures`, pelo pipeline (`pipeline/pz/add_meshes.py`, `add_worlditems.py`, `add_animais.py`). Nada de caixa, cor chapada ou forma refeita à mão quando o jogo tem a malha. **Vale para qualquer tipo do catálogo** (cenários, clima, efeitos, telas, animais, veículos, objetos): sempre que der para replicar o que o jogo já tem (malha, textura, sprite, som, clipe), isso tem prioridade sobre criar do zero. Sem malha 3D no jogo (móveis, eletrodomésticos: são sprites): caixa 3D com o sprite do jogo, salva no catálogo.
+
 ### Economia de tokens e voz
 - Render não gasta token: não checar. Um chat por 1–2 vídeos. Pedir arquivos do PC pelo nome.
 - Roteiro está em `roteiros/epNN-*.md` e `projeto/epNN.ep.json` (campo `roteiro` = prompt do ElevenLabs): não pedir ao Jose.

@@ -158,7 +158,7 @@ def inventario():
     # galinha e galo: olhos, bico, crista e barbela (pz.js AVE) entram no hash das animações da ave
     AVE = {'hen': 'A_hen', 'rooster': 'A_rooster'}
     ave = ''.join(bloco(pz, n) or '' for n in ('aveCores', 'avePecas'))
-    for c in sorted(set(re.findall(r'"((?:cow|sheep|hen|rooster|chicken)_[A-Za-z0-9_]+)":\{"n":', animais))):
+    for c in sorted(set(re.findall(r'"((?:cow|sheep|hen|rooster|chicken|pig|deer)_[A-Za-z0-9_]+)":\{"n":', animais))):
         a = AVE.get(c.split('_')[0])
         add('animacao.' + c, 'Animação do jogo (animal): ' + c, 'animacao', 'assets/animais.js',
             clip_json(animais, c) + ajuste(c) + ((chave_obj(pz, 'AVE', a) or '') + ave if a else '') + (olho if c.split('_')[0] in COM_OLHO else ''),

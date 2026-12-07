@@ -49,14 +49,14 @@ const [cat, nome] = id.split('.');
 const LX = 500, LZ = 500;
 let h, clip, FR, zumbi, obj = null, bicho = null, mapa = null, extra = null;
 // animais: mesma escala do EP16 (vaca na altura do peito do personagem); câmera pelo tamanho
-const BICHO = { cow: ['A_cow', .74, 7, .7], sheep: ['A_sheep', .82, 4, .45], hen: ['A_hen', 1, 2.2, .22], rooster: ['A_rooster', 1, 2.4, .25], cowskel: ['A_cowskel', .74, 7, .7] };   // cowskel (EP38): esqueleto da vaca, usa os clipes cow_*
+const BICHO = { cow: ['A_cow', .74, 7, .7], sheep: ['A_sheep', .82, 4, .45], hen: ['A_hen', 1, 2.2, .22], rooster: ['A_rooster', 1, 2.4, .25], cowskel: ['A_cowskel', .74, 7, .7], pig: ['A_pig', .5, 2.6, .3], boar: ['A_boar', .5, 2.6, .3], deer: ['A_deer', .65, 4, .5], doe: ['A_doe', .6, 4, .5] };   // lote 07/12: porco e veado (textura do jogo); boar usa os clipes pig_*, doe os deer_*   // cowskel (EP38): esqueleto da vaca, usa os clipes cow_*
 if (cat === 'animacao' && /^[sz]_/.test(nome)) { clip = nome; zumbi = nome.startsWith('z_'); h = zumbi ? Z[0] : S; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180); }
 else if (cat === 'animacao' && BICHO[nome.split('_')[0]]) {
   const [key, k, alto, cy] = BICHO[nome.split('_')[0]];
   bicho = { g: PZ.animalPZ(key, 1.94 * k), alto, cy }; scene.add(bicho.g); clip = nome; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180);
 }
 else if (cat === 'animal' && BICHO[nome === 'sheared' ? 'sheep' : nome]) {   // animal parado (idle do jogo) girando 360°; sheared = ovelha tosquiada (malha A_sheared)
-  const base = nome === 'sheared' ? 'sheep' : nome === 'cowskel' ? 'cow' : nome, [, k, alto, cy] = BICHO[nome === 'sheared' ? 'sheep' : nome];
+  const base = nome === 'sheared' ? 'sheep' : nome === 'cowskel' ? 'cow' : nome === 'boar' ? 'pig' : nome === 'doe' ? 'deer' : nome, [, k, alto, cy] = BICHO[nome === 'sheared' ? 'sheep' : nome];
   bicho = { g: PZ.animalPZ('A_' + nome, 1.94 * k), alto, cy, gira: true }; scene.add(bicho.g); clip = base + '_idle'; FR = 120;
 }
 else if (cat === 'cenario' && typeof CEN[nome] === 'function' && !IDS.cenario.includes(nome)) {   // peças (casaFora, cercado, raio): vídeo do catalogo-prev.js

@@ -63,7 +63,7 @@ def modo(i):
     """Como fazer a prévia do item (None = ainda não suportado)."""
     if i['arquivo'].startswith('animacoes.js#'):
         return 'trecho'
-    if re.match(r'^animacao\.([sz]|cow|sheep|hen|rooster)_', i['id']):
+    if re.match(r'^animacao\.([sz]|cow|sheep|hen|rooster|pig|deer)_', i['id']):
         return 'video'
     if i['categoria'] in ('objeto', 'veiculo', 'modelo') and 'models.js#' in i['arquivo']:
         return 'video'
