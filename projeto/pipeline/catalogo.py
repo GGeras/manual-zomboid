@@ -135,9 +135,12 @@ def inventario():
 
     # animais (malha + clipes da B42)
     auso = usos(r'animalPZ|animalClip')
+    # olhos de vaca e ovelha (pz.js OLHO, revisão 06/12) entram no hash do animal, das animações e do modelo parado
+    olho = (bloco(pz, 'OLHO') or '') + (bloco(pz, 'olhos') or '')
+    COM_OLHO = ('cow', 'sheep', 'sheared')
     for a in sorted(set(re.findall(r'"A_([a-z]+)":\[', animais))):
         add('animal.' + a, 'Animal: ' + a, 'animal', 'assets/animais.js#A_' + a,
-            ''.join(re.findall(r'"A_%s[^"]*":\{"n":[^}]{0,400}' % a, animais)) or a, auso, 'imagem')
+            (''.join(re.findall(r'"A_%s[^"]*":\{"n":[^}]{0,400}' % a, animais)) or a) + (olho if a in COM_OLHO else ''), auso, 'imagem')
     # a linha do clipe em pz.js AJUSTE_CLIP entra no hash (correção = versão nova), com o que ela usa (atadura, roupa)
     aj = bloco(pz, 'AJUSTE_CLIP') or ''
 
@@ -158,7 +161,8 @@ def inventario():
     for c in sorted(set(re.findall(r'"((?:cow|sheep|hen|rooster|chicken)_[A-Za-z0-9_]+)":\{"n":', animais))):
         a = AVE.get(c.split('_')[0])
         add('animacao.' + c, 'Animação do jogo (animal): ' + c, 'animacao', 'assets/animais.js',
-            clip_json(animais, c) + ajuste(c) + ((chave_obj(pz, 'AVE', a) or '') + ave if a else ''), usos(citado(c)), 'video')
+            clip_json(animais, c) + ajuste(c) + ((chave_obj(pz, 'AVE', a) or '') + ave if a else '') + (olho if c.split('_')[0] in COM_OLHO else ''),
+            usos(citado(c)), 'video')
 
     # 100 animações do jogo (humanos/zumbis)
 
@@ -242,7 +246,7 @@ def inventario():
             cat = 'modelo'  # corpo, roupa, cabelo, mochila vestida: partes do personagem/zumbi
         i = models.find('"%s":{' % n)
         add('%s.%s' % (cat, n), 'Modelo do jogo: ' + n, cat, 'assets/pz/models.js#' + n,
-            models[i:i + 4000], usos(citado(n)), 'imagem')
+            models[i:i + 4000] + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else ''), usos(citado(n)), 'imagem')
 
     # telas réplica
     for f in sorted(glob.glob(os.path.join(RAIZ, 'referencias', 'telas-do-jogo', '*.png'))):
