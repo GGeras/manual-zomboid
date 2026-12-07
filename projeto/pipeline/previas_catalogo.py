@@ -67,6 +67,8 @@ def modo(i):
         return 'video'
     if i['categoria'] in ('objeto', 'veiculo', 'modelo') and 'models.js#' in i['arquivo']:
         return 'video'
+    if i['categoria'] == 'movel':
+        return 'video'
     if i['categoria'] == 'animal':
         return 'video'
     if i['categoria'] in ('personagem', 'zumbi'):
