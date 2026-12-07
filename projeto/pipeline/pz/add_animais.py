@@ -12,7 +12,8 @@ from convert import skeleton, mesh
 from add_clips import clip, so
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', '..', 'assets', 'animais.js')   # separado do models.js (pz.js mescla os dois)
 ANIMAIS = {
-  'A_cow':     ('CowBody.x',         {'cow_walk': 'Cow/Cow_Walk.x', 'cow_run': 'Cow/Cow_Run.x', 'cow_idle': 'Cow/Cow_Idle01.x', 'cow_eat': 'Cow/Cow_IdleEating01.x', 'cow_pet': 'Cow/Cow_IdlePetting.x'}),
+  'A_cow':     ('CowBody.x',         {'cow_walk': 'Cow/Cow_Walk.x', 'cow_run': 'Cow/Cow_Run.x', 'cow_idle': 'Cow/Cow_Idle01.x', 'cow_eat': 'Cow/Cow_IdleEating01.x', 'cow_pet': 'Cow/Cow_IdlePetting.x', 'cow_onhook': 'Cow/Cow_OnHook.x', 'cow_dead': 'Cow/Cow_Dead.x'}),
+  'A_cowskel': ('Cow_Skeleton.x',    {}),   # EP38: esqueleto da vaca (animationsMesh = CowAndBull: usa os clipes cow_*); textura do jogo CowBull_Skeleton_Butchered
   'A_sheep':   ('Sheep_EweFleece.x', {'sheep_walk': 'Sheep/Sheep_Walk.x', 'sheep_run': 'Sheep/Sheep_Run.x', 'sheep_idle': 'Sheep/Sheep_Idle01.x', 'sheep_eat': 'Sheep/Sheep_IdleEating01.x', 'sheep_pet': 'Sheep/Sheep_IdlePetting.x'}),
   'A_sheared': ('Sheep_EweSheared.x', {}),
   'A_hen':     ('Chicken_Hen.x',     {'hen_walk': 'Chicken/Chk_Walk.x', 'hen_run': 'Chicken/Chk_Run.x', 'hen_idle': 'Chicken/Chk_Idle01.x', 'hen_eat': 'Chicken/Chk_Eating01.x'}),

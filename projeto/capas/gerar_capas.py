@@ -215,6 +215,12 @@ GRUPOS[-1]["eps"].insert(0, dict(ep="34", l1="TOMATE PODRE", l2="VIRA HORTA", sl
 GRUPOS[-1]["eps"].append(dict(ep="36", l1="SUA ARMADILHA", l2="SÓ PEGA LONGE", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
      els=[("ic", "Item_Carrots", 160, -6, "S", (0, -210)), ("ic", "Item_Squirrel", 150, 10, "tr", None),
           ("ic", "Item_Mousetrap", 150, -10, "tl", None), ("chip", "19H–5H", 96, 6, "br", None)]))
+# EP37–39: OFÍCIO (aprovado pelo Jose em 06/12). EP38 Abate: centro (2º publicado)
+GRUPOS.append(dict(nome="OFÍCIO", cor="#D98B5F", fundo=("#160b06", "#40200f"), eps=[
+    dict(ep="38", l1="NO CHÃO PERDE", l2="CARNE E COURO", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_MeatHook", 170, -6, "S", (0, -210)), ("ic", "Item_HuntingKnife", 150, 10, "tr", None),
+              ("ic", "Item_Bucket", 150, -10, "tl", None), ("chip", "4,7×", 96, 6, "br", None)]),
+]))
 ANCH = {"tl": (150, 680), "tr": (930, 680), "bl": (150, 1440), "br": (640, 1460), "car": (800, 640)}
 
 def fit_font(text, maxw, start, track):
@@ -436,6 +442,14 @@ def motivo(nome, cor):
                 h = 82 + (k % 3) * 14; op = o * (.65 + .35 * t)
                 P.append(f'<rect x="{x - 34:.0f}" y="{y - h - 6}" width="68" height="{h}" rx="16" fill="{cor}" fill-opacity=".10" stroke="{cor}" stroke-width="4" opacity="{op:.2f}"/>')
                 P.append(f'<rect x="{x - 28:.0f}" y="{y - h - 24}" width="56" height="16" rx="5" fill="{cor}" opacity="{op:.2f}"/>')
+    elif nome == "OFÍCIO":         # costura: duas linhas de pontos (tracejado) atravessando as 3 capas, com uma agulha no EP37 (direita)
+        for y, o in ((1137, .30), (1337, .5)):
+            n = int(W3 // 70)
+            for k in range(n):
+                x = 20 + k * 70
+                if k % 7 == 3: continue
+                P.append(f'<line x1="{x}" y1="{y}" x2="{x + 38}" y2="{y}" stroke="{cor}" stroke-width="7" stroke-linecap="round" opacity="{o:.2f}"/>')
+                P.append(f'<line x1="{x + 14}" y1="{y - 18}" x2="{x + 24}" y2="{y + 18}" stroke="{cor}" stroke-width="4" stroke-linecap="round" opacity="{o * .55:.2f}"/>')
     elif nome == "ATRAÇÃO":        # barulho que se espalha: anéis tracejados saindo do EP31 (direita) e esmaecendo até o EP33 (esquerda)
         cx, cy = W3 - 540, 1000
         for k in range(12):
