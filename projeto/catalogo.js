@@ -51,6 +51,7 @@ let h, clip, FR, zumbi, obj = null, bicho = null, mapa = null, extra = null;
 // animais: mesma escala do EP16 (vaca na altura do peito do personagem); câmera pelo tamanho
 const BICHO = { cow: ['A_cow', .74, 7, .7], sheep: ['A_sheep', .82, 4, .45], hen: ['A_hen', 1, 2.2, .22], rooster: ['A_rooster', 1, 2.4, .25], cowskel: ['A_cowskel', .74, 7, .7] };   // cowskel (EP38): esqueleto da vaca, usa os clipes cow_*
 if (cat === 'animacao' && /^[sz]_/.test(nome)) { clip = nome; zumbi = nome.startsWith('z_'); h = zumbi ? Z[0] : S; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180); }
+else if (cat === 'animacao' && nome === 'cow_onhook') { extra = montar(cat, nome); FR = extra.FR; }   // pendurada no gancho do jogo (catalogo-prev.js)
 else if (cat === 'animacao' && BICHO[nome.split('_')[0]]) {
   const [key, k, alto, cy] = BICHO[nome.split('_')[0]];
   bicho = { g: PZ.animalPZ(key, 1.94 * k), alto, cy }; scene.add(bicho.g); clip = nome; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180);
@@ -66,6 +67,7 @@ else if (cat === 'cenario' && typeof CEN[nome] === 'function' && !IDS.cenario.in
 }
 else if (cat === 'personagem' && nome === 'sobrevivente') { clip = 's_idle'; zumbi = false; h = S; FR = 1; }
 else if (cat === 'zumbi' && /^\d+$/.test(nome) && Z[+nome]) { clip = 'z_idle'; zumbi = true; h = Z[+nome]; FR = 1; }
+else if (id === 'modelo.tacklebox') { extra = montar(cat, nome); FR = extra.FR; }   // no chão ao lado do personagem (catalogo-prev.js)
 else if (['objeto', 'veiculo', 'modelo'].includes(cat) && PZ.hasMesh(nome)) { obj = giro(nome, cat); FR = 120; }
 else if ((extra = montar(cat, nome))) FR = extra.FR;
 else throw new Error('catalogo: prévia ainda não suportada para ' + id);
@@ -108,7 +110,11 @@ function enquadrar() {
   mapa.show(); setCam(0, 0, ALTO, 0, { still: true }); cam.updateMatrixWorld(true);
   const R = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), Uv = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
   const D = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
-  const bb = new THREE.Box3().setFromObject(mapa.G); let r0 = 1e9, r1 = -1e9, u0 = 1e9, u1 = -1e9;
+  // revisão 07/12: animais do jogo no lugar (fazenda) são malhas com esqueleto; a caixa sem precisão (geometria crua, fora da escala dos ossos)
+  // estourava o mapa (111×32 pedaços). Malha com esqueleto entra pela caixa precisa (pose atual); o resto como antes
+  const bb = new THREE.Box3(); mapa.G.updateMatrixWorld(true);
+  mapa.G.traverse(o => { if (!o.isMesh || !o.visible) return; if (o.isSkinnedMesh) { o.skeleton.update(); bb.union(new THREE.Box3().setFromObject(o, true)); } else bb.union(new THREE.Box3().setFromObject(o)); });
+  let r0 = 1e9, r1 = -1e9, u0 = 1e9, u1 = -1e9;
   for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) {
     const p = new THREE.Vector3(x, y, z); r0 = Math.min(r0, p.dot(R)); r1 = Math.max(r1, p.dot(R)); u0 = Math.min(u0, p.dot(Uv)); u1 = Math.max(u1, p.dot(Uv)); }
   r0 -= 3; r1 += 3; u0 -= 3; u1 += 3;   // folga: telhados e copas passam da caixa; o vazio é cortado depois (cropdetect)
