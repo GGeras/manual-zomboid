@@ -167,10 +167,12 @@ export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 
   cercado(C, -11, -3, -8, -1, { portao: portao.A }); cercado(C, 2, 10, -8, -1, { portao: portao.B }); cercado(C, 2, 8, 2, 7, { portao: portao.C });
   // revisão 05/12 (Jose: "falta as portinholas ... só existe um buraco em cada cercado"): cada passagem ganha a PORTINHOLA — a folha de estacas de madeira do jogo
   // (fencing_01_4 / _5, a única porteira extraída; a de metal do jogo ainda não foi extraída) fechando o vão, em tom de madeira, entre os mourões do arame
-  if (o.producao) { const M = { tint: '#d9b886' };
-    C.parede('W', 'fencing_01_4', -2, -4, M);   // A (vão a leste, j −4)
-    C.parede('W', 'fencing_01_4', 2, -4, M);    // B (vão a oeste, j −4)
-    C.parede('N', 'fencing_01_5', 4, 2, M); }   // C (vão ao norte, i 4)
+  // revisão 07/12 (Jose: "portão de metal"): a folha de estacas de madeira dá lugar ao portão de metal do jogo (fixtures_doors_fences_01_124 = borda W, _125 = borda N), sem tint;
+  // { portaoMetal: false } volta às estacas de madeira
+  if (o.producao) { const M = { tint: '#d9b886' }, mt = o.portaoMetal ?? true, GW = mt ? 'fixtures_doors_fences_01_124' : 'fencing_01_4', GN = mt ? 'fixtures_doors_fences_01_125' : 'fencing_01_5', MM = mt ? {} : M;
+    C.parede('W', GW, -2, -4, MM);   // A (vão a leste, j −4)
+    C.parede('W', GW, 2, -4, MM);    // B (vão a oeste, j −4)
+    C.parede('N', GN, 4, 2, MM); }   // C (vão ao norte, i 4)
   // feno, cochos, sal, comedouros
   if (!o.producao) { [[-10, -7], [-9, -7], [-4, -7]].forEach(([i, j]) => C.obj('farm_01_8', i, j, { w: .8, d: .8 })); }
   // revisão 04/12 (Jose: "cochos em fileira, sempre encostados na cerca, cada um no seu cercado"; "fenos soltos sem sentido"):
@@ -945,6 +947,7 @@ export function horta(x0, z0, o = {}) {
     // ferramentas do jogo: pá encostada na cerca da horta e no galpão, machado cravado no toco (tora) ao lado da lenha
     const encosta = (n, t, i, j, ry, inc = .25) => { const w = PZ.weapon(n, t), g = new THREE.Group(); g.add(w); w.rotation.x = -Math.PI / 2 + inc; g.rotation.y = ry; g.position.set(i, .02, j); w.traverse(m => { m.castShadow = true; }); C.G.add(g); return g; };
     encosta('w_shovel', 'w_shovel', -4.25, -1.2, Math.PI / 2); encosta('w_shovel', 'w_shovel', -6.4, -4.6, 0, .2);
+    encosta('w_hoe', 'w_hoe', -4.25, -2.4, Math.PI / 2, .22); encosta('w_hoe', 'w_hoe', -6.4, -3.7, 0, .18);   // enxadas do jogo (GardenHoe) encostadas junto das pás
     C.placa('d_generic_1_50', -7.2, -7.2, { fz: .4, tint: tn }); encosta('w_axe', 'fireaxe', -7.1, -7.05, 2.4, .9);
     // plantio fora da cerca: 2 fileiras novas (sulco e mudas do jogo) ao longo da trilha oeste, e capim, flores e mato do jogo pelo terreno
     for (let j = -3; j <= 3; j++) [-7, -8].forEach((i, q) => C.placa('vegetation_farming_01_' + (HORTA_SPR[q ? 'batata' : 'repolho'] + [1, 2, 3][(j + 3 + q) % 3]), i, j, { fz: .66, tint: tn }));

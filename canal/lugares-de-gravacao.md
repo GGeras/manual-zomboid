@@ -31,11 +31,11 @@ Regra do Jose (27/11/2026). Vale para todo episódio.
 
 ### Revisão do catálogo 07/12 (Jose) — o que mudou (aguarda prévia e ok do Jose; lugar aprovado = avisar antes de usar em vídeo)
 - **casa** (`casaDentro`): tapete centralizado no quarto (`RT`), mesa de centro grande do jogo (`furniture_tables_high_01_0/_1`); quarto preparado: escopetas e machado encostados, pistola e faca no tapete, mochila ALICE, bolsa de viagem, galão e garrafas (`{ preparado: false }` = como era).
-- **fazenda**: mais vida — faixas de terra, capim/plantas em manchas, mata nas bordas, lenha/caixote/barril/toras/pedras; cochos cheios (1 ração + 1 água por cercado); vacas, ovelhas e galinhas paradas nos cercados (`{ vida: false }`, `{ animais: false }`). **Portão de metal pendente**: sprite não está no repo (extrair do `.pack` do jogo).
+- **fazenda**: mais vida — faixas de terra, capim/plantas em manchas, mata nas bordas, lenha/caixote/barril/toras/pedras; cochos cheios (1 ração + 1 água por cercado); vacas, ovelhas e galinhas paradas nos cercados (`{ vida: false }`, `{ animais: false }`). **Portão de metal** do jogo (`fixtures_doors_fences_01_124/_125`) nas passagens dos cercados (`{ portaoMetal: false }` = estacas de madeira).
 - **floresta**: `densa` (padrão fora de EP21/25/27): árvores JUMBO, folhas no chão, pedras grandes, sombra mais escura (`{ densa: false }` = como era).
-- **horta**: casa rústica (telhado de duas águas, porta, janela inteira), lenha, barril, mesa de piquenique, canteiro de flores, trilhas de terra, pás e machado encostados, mais fileiras de plantio, mata nas bordas (`{ rustica: false }`). **Enxada pendente**: sem sprite/malha no repo.
+- **horta**: casa rústica (telhado de duas águas, porta, janela inteira), lenha, barril, mesa de piquenique, canteiro de flores, trilhas de terra, pás e machado encostados, mais fileiras de plantio, mata nas bordas (`{ rustica: false }`). Enxadas do jogo (`w_hoe`, GardenHoe) encostadas junto das pás.
 - **lago**: `imersivo` — trilha da cabana ao ponto, fogueira apagada com tora, pedras grandes e juncos na beira, folhas na mata, capim em manchas, mata nas bordas (`{ imersivo: false }`).
-- **academia**: sem mudança — sprites `recreational_sports_01_*` e `walls_commercial_03_*` não estão no repo (o lugar nem monta). Extrair do `.pack` com `projeto/pipeline/pz/unpack.py` antes de refazer.
+- **academia**: sem mudança no desenho; os sprites `recreational_sports_01_*` e `walls_commercial_03_*` já estão em `projeto/assets/tiles` (o lugar monta de novo).
 - Fora do catálogo (ruído, revisão do Jose): casaFora, centro, cercado, condominio, praca, quarto, sobrado (código mantido: episódios publicados usam).
 
 ## Herança (já vem ligado)
