@@ -151,18 +151,25 @@ export function item(o, x, y, z, ry = 0, s = 1) { o.visible = true; o.position.s
 // Revisão 04/12 (2ª, "não fidedigno / segurando errado"): item do jogo (PZ.itemModel) fica preso no osso da ARMA, como o jogo faz com o que
 // está na mão (Bip01_Prop1 = mão direita, Bip01_Prop2 = esquerda): a malha na origem do osso, na orientação do jogo — alça/gargalo na palma.
 // rx inclina em volta da mão (derramar / levar à boca). Outros objetos seguem pendurados na mão.
-const _FL = new THREE.Matrix4().makeRotationY(Math.PI), _mao = new THREE.Vector3(), _off = new THREE.Vector3(), _M = new THREE.Matrix4(), _I = new THREE.Matrix4(), _qx = new THREE.Quaternion(), _ex = new THREE.Vector3();
+const _mao = new THREE.Vector3(), _off = new THREE.Vector3(), _M = new THREE.Matrix4(), _I = new THREE.Matrix4(), _qx = new THREE.Quaternion(), _ex = new THREE.Vector3();
+// Revisão 07/12 (Jose: inHand "use a garrafa de objeto.bottle"; inHandL "coloque a alça do galão na mão dele"): a orientação do osso da arma
+// virava a garrafa de gargalo para baixo atravessando a mão e deixava a mão no corpo do galão. Agora o item fica EM PÉ como no objeto.bottle
+// aprovado, de frente com o corpo, e o ponto de pega (PEGA = fração da altura a partir da base) fica na palma (osso Prop):
+// garrafa pega pelo meio; galão pego pela alça, no topo, com o corpo pendurado abaixo da mão e para fora da perna.
+const PEGA = { waterbottle: [.5, 0], gascan: [.97, Math.PI, -Math.PI / 2, 0, .05] };   // [altura da pega (0 base, 1 topo), giro na vertical, giro x, giro z (o galão vem deitado), afasta da perna]
+const _q = new THREE.Quaternion(), _eu = new THREE.Euler(), _up = new THREE.Vector3(0, 1, 0);
 function naMao(h, o, lado, s, rx) { o.visible = true; h.g.updateMatrixWorld(true);
-  if (h.pz && h.clip && o.userData.item) { PZ.sync(h); const b = h.pz.bones[lado === 'R' ? 'Bip01_Prop1' : 'Bip01_Prop2'], k = o.children[0], r = k.children[0];
-    k.updateMatrix(); r.updateMatrix(); _I.multiplyMatrices(k.matrix, r.matrix).invert(); _M.multiplyMatrices(b.matrixWorld, _I);
-    // Revisão 05/12 (Jose, inHandL: "posicionamento errado na mão"): o osso Prop2 (esquerda) é o espelho do Prop1; o galão pendurava para DENTRO,
-    // atravessando a perna. Revisão 06/12 ("o galão está errado na mão"): o giro de 180° na vertical do MUNDO deitava o galão de lado;
-    // agora gira 180° no eixo vertical do próprio osso: alça na palma, galão em pé, corpo pendurado para FORA da perna.
-    if (lado === 'L') _M.multiply(_FL);
-    if (o.parent) _M.premultiply(_I.copy(o.parent.matrixWorld).invert());
-    _M.decompose(o.position, o.quaternion, o.scale); o.scale.multiplyScalar(s);
-    if (rx) { _mao.setFromMatrixPosition(b.matrixWorld); _ex.set(1, 0, 0).applyQuaternion(h.g.quaternion); _qx.setFromAxisAngle(_ex, rx);
+  if (h.pz && h.clip && o.userData.item) { PZ.sync(h); const b = h.pz.bones[lado === 'R' ? 'Bip01_Prop1' : 'Bip01_Prop2'], [pega, giro, ex = 0, ez = 0, fora = 0] = PEGA[o.userData.item] || [.5, 0];
+    o.scale.setScalar(1); o.position.set(0, 0, 0); o.quaternion.setFromEuler(_eu.set(ex, 0, ez)); o.updateMatrixWorld(true);
+    if (o.userData.alto == null) { const bb = new THREE.Box3().setFromObject(o); o.userData.alto = bb.getSize(_off).y; o.userData.base = bb.getCenter(new THREE.Vector3()).setY(bb.min.y); }
+    const pre = _q.copy(o.quaternion);
+    _mao.setFromMatrixPosition(b.matrixWorld);
+    o.quaternion.setFromAxisAngle(_up, h.g.rotation.y + giro).multiply(pre); o.scale.setScalar(s);
+    o.position.copy(_mao).sub(_off.copy(o.userData.base).applyAxisAngle(_up, h.g.rotation.y + giro).multiplyScalar(s)).y -= o.userData.alto * pega * s;
+    o.position.add(_off.set((lado === 'R' ? 1 : -1) * fora, 0, 0).applyAxisAngle(_up, h.g.rotation.y));   // afasta da perna
+    if (rx) { _ex.set(1, 0, 0).applyQuaternion(h.g.quaternion); _qx.setFromAxisAngle(_ex, rx);
       o.position.sub(_mao).applyQuaternion(_qx).add(_mao); o.quaternion.premultiply(_qx); }
+    if (o.parent) { o.updateMatrix(); _M.multiplyMatrices(_I.copy(o.parent.matrixWorld).invert(), o.matrix); _M.decompose(o.position, o.quaternion, o.scale); }
     return; }
   if (h.pz && h.clip) { PZ.sync(h); const b = h.pz.bones['Bip01_' + lado + '_Hand'];
     _mao.setFromMatrixPosition(b.matrixWorld); if (o.userData.alto == null) { o.scale.setScalar(1); o.updateMatrixWorld(true); o.userData.alto = new THREE.Box3().setFromObject(o).getSize(_off).y; }

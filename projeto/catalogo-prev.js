@@ -92,7 +92,7 @@ function acao(nome) {
     return { FR: DUR_PILLS, render: f => { const l = f; pose(S, { x: 0, z: 0, ry: RY, clip: ['s_breath', f, true, ['s_pills', quadroPills(l), false]] }); soS();
       AXE.visible = false; PILL.visible = l > 7 && l < 93; MACHADO.solta(); S.posClip = null; TOMAR(l); PZ.apoiar(S, 0); setCam(0, 0, 3.2, 1.3, { still: true }); } }; }
   if (nome === 'inHand' || nome === 'inHandL') {   // item do jogo na mão do esqueleto do jogo, parado (Bob_Idle): garrafa d'água (EP09) e galão (EP10)
-    const o = nome === 'inHand' ? (OBJ.agua ||= CEN_ITEM('waterbottle')) : (OBJ.galao ||= CEN_ITEM('gascan'));
+    const o = nome === 'inHand' ? bottle : (OBJ.galao ||= CEN_ITEM('gascan'));   // revisão 07/12 (Jose): a garrafa é a do objeto.bottle (sets.js)
     return { FR: 60, render: f => { pose(S, { x: 0, z: 0, ry: RY, clip: ['s_idle', f, true] }); soS(); PZ.apoiar(S, 0);
       (nome === 'inHand' ? inHand : inHandL)(S, o, 1); camPessoa(); } }; }
   return null;
@@ -135,7 +135,7 @@ function objeto(nome) {
   const C = cena(LX, LZ), p = C.at(0, 0); C.chao(CEN.PISO.grama, -4, -4, 4, 4, { seed: 7 });
   const parado = (h, sy) => ({ FR: 60, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, h, sy); } });
   if (nome === 'arvore') { CEN.arvore(C, 0, 0, 'verao', 0); return parado(9, .62); }
-  if (nome === 'arbustoFruta') { CEN.arbustoFruta(C, 0, 0); return parado(3.2, .5); }
+  if (nome === 'arbustoFruta') { C.chao(CEN.PISO.grama, -9, -9, 9, 9, { seed: 7 }); CEN.ARBUSTO_FRUTA.forEach((_, v) => CEN.arbustoFruta(C, (v - 1.5) * 2.1, (v - 1.5) * 2.1, v)); return parado(10.5, .5); }   // os 4 tipos, em coluna na tela
   if (nome === 'ARBUSTO') { CEN.ARBUSTO.forEach((n, k) => C.obj(n, k % 3 - 1, Math.floor(k / 3) - 1, { w: .55, d: .55 })); return parado(5, .5); }
   if (nome === 'COLCHAO') {   // altura do colchão: deitado na cama do jogo como no EP20 (raiz no chão; a animação do jogo já traz a altura da cama)
     const Q = CEN.quarto(LX, LZ, { cama: ['furniture_bedding_01_27', 'furniture_bedding_01_26'] }), L = Q.at(2, .35);
@@ -169,7 +169,40 @@ function cenario(nome) {
   return null;
 }
 
+// ---------- animação do jogo que só faz sentido no lugar: vaca no gancho (Cow_OnHook) ----------
+// revisão 07/12 (Jose: "totalmente sem sentido"): a pose solta no asfalto parecia um toco. Agora como no EP38: gancho do jogo
+// (sprite crafted_04_120, entity_butcher_hook) num ladrilho de grama, vaca pendurada pelos cascos no gancho de ferro e cabeça no chão
+export function ganchoVaca() {
+  const C = cena(LX, LZ); C.chao(CEN.PISO.grama, -9, -9, 9, 9, { seed: 7 });
+  const s = 1.94 * .74 * .75, vaca = PZ.animalPZ('A_cow', s); scene.add(vaca); vaca.visible = false;
+  PZ.animalClip(vaca, 'cow_onhook', 1, false); vaca.updateMatrixWorld(true); vaca.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); });
+  const bb = new THREE.Box3().setFromObject(vaca, true), alt = bb.max.y - bb.min.y;
+  const HOOK = C.placa('crafted_04_120', 0, 0), K = HOOK.geometry.parameters.width / 128;
+  const RT = new THREE.Vector3(1, 0, 0).applyQuaternion(HOOK.quaternion), UPV = new THREE.Vector3(0, 1, 0).applyQuaternion(HOOK.quaternion);
+  const ESC = Math.max(1, (alt - .04) / (124 * K * UPV.y));   // o poste cresce o suficiente para a vaca pendurada (como no EP38)
+  const P0 = HOOK.position.clone().addScaledVector(UPV, -96 * K); HOOK.scale.setScalar(ESC); HOOK.position.copy(P0).addScaledVector(UPV, 96 * K * ESC);
+  const HP = HOOK.position.clone().addScaledVector(UPV, 28 * K * ESC).addScaledVector(RT, -29 * K * ESC);   // ponto do gancho de ferro
+  return { FR: 60, render: () => { soZ(); light('day'); CEN.tileLuz('#ffffff'); C.show(); vaca.visible = true;
+    vaca.rotation.set(0, 0, 0); vaca.position.set(LX + HP.x, 0, LZ + HP.z); PZ.animalClip(vaca, 'cow_onhook', 1, false);
+    vaca.updateMatrixWorld(true); vaca.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); });
+    vaca.position.y += .06 - new THREE.Box3().setFromObject(vaca, true).min.y;
+    CEN.camOn(CAM, LX + HP.x * .6, LZ + HP.z * .6, 6, .5); } };
+}
+
+// revisão 07/12 (Jose, modelo.tacklebox: "não entendi, não tem nada"): a caixa sozinha enchendo a tela não dizia o que era. Agora como
+// no lago (EP30): caixa de pesca do jogo (malha Tacklebox, textura Tacklebox1) no chão de grama, ao lado do personagem, girando devagar
+export function caixaPesca() {
+  const C = cena(LX, LZ); C.chao(CEN.PISO.grama, -6, -6, 6, 6, { seed: 7 }); const p = C.at(0, 0);
+  const cx = PZ.propMesh('tacklebox', 'tacklebox1'); scene.add(cx);   // escala do jogo, como no lago cx.visible = false;
+  return { FR: 120, render: f => { light('day'); CEN.tileLuz('#ffffff'); C.show(); cx.visible = true;
+    cx.position.set(p.x + .55, .03, p.z + .35); cx.rotation.set(0, .5 + f / 120 * Math.PI * 2, 0);
+    pose(S, { x: p.x - .15, z: p.z - .1, ry: RY, clip: ['s_idle', f, true] }); soS(); PZ.apoiar(S, 0);
+    setCam(p.x + .2, p.z + .1, 3.4, .8, { still: true }); } };
+}
+
 export function montar(cat, nome) {
+  if (cat === 'modelo' && nome === 'tacklebox') return caixaPesca();
+  if (cat === 'animacao' && nome === 'cow_onhook') return ganchoVaca();
   if (cat === 'cenario') return cenario(nome);
   if (cat === 'objeto') return objeto(nome);
   if (cat === 'clima') return clima(nome);
@@ -190,6 +223,6 @@ export const IDS = {
   acao: ['swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold', 'flinch', 'jolt', 'attack', 'bite', 'zdead1', 'zdead2',
     'machadoNaMao', 'inHand', 'inHandL'],
   efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire'],
-  cenario: ['casaFora', 'cercado', 'raio', 'house', 'stream', 'river', 'tiles'],
-  objeto: ['collector', 'pot', 'bottle', 'tubWater', 'itPlanks', 'itNails', 'itBags', 'itGas', 'itMag', 'itScrap', 'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'],
+  cenario: ['raio'],   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
+  objeto: ['collector', 'pot', 'bottle', 'tubWater', 'itPlanks', 'itBags', 'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'],
 };

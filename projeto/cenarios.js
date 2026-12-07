@@ -22,7 +22,8 @@ export function casaFora(C, i0, i1, j0, j1, o = {}) { const P = PAR[o.parede || 
   for (let i = i0; i <= i1; i++) { const w = jan.includes(i);
     C.parede('N', P[w ? 4 : 1], i, j1 + 1, { tint });
     if (i === o.porta) C.parede('N', 'fixtures_doors_01_5', i, j1 + 1, { off: .03 });   // EP31: porta (só a folha) SOBRE a parede inteira — sem parede por baixo ficava um buraco com grama atrás
-    if (w) { vidro(C, i, j1 + 1, 'N'); C.parede('N', o.cortina || 'fixtures_windows_curtains_01_10', i, j1 + 1, { off: -.06, tint }); } }   // regra 4.4: cortina da parede N = desenho da borda N
+    if (w) { const v = vidro(C, i, j1 + 1, 'N'); if (o.vaoInteiro) { v.scale.set(1.25, 1.2, 1); v.position.y += .2; }   // revisão 07/12 (horta): o fundo escuro cobre o vão inteiro (aparecia a grama de trás ao lado da cortina)
+      C.parede('N', o.cortina || 'fixtures_windows_curtains_01_10', i, j1 + 1, { off: -.06, tint }); } }   // regra 4.4: cortina da parede N = desenho da borda N
   if (o.fechada) {   // EP31: caixa fechada (oeste + fundos + leste), sem sobras: o canto-V do jogo (sprite 34 = parede N + parede W do MESMO ladrilho) só vale no canto de trás/esquerda, DENTRO do contorno
     for (let j = j0; j <= j1; j++) { const w = jan.includes('w' + j); C.parede('W', P[w ? 3 : 0], i1 + 1, j, { tint }); if (w) vidro(C, i1 + 1, j, 'W'); }   // leste
     for (let j = j0 + 1; j <= j1; j++) C.parede('W', P[0], i0, j, { tint });                                                                       // oeste
@@ -117,6 +118,35 @@ export function cercado(C, i0, i1, j0, j1, o = {}) { const N = o.n || 'fencing_0
   for (let i = i0; i <= i1; i++) { if (!gate.includes('n' + i)) C.parede('N', N, i, j0); if (!gate.includes('s' + i)) C.parede('N', N, i, j1 + 1); }
   for (let j = j0; j <= j1; j++) { if (!gate.includes('w' + j)) C.parede('W', Wn, i0, j); if (!gate.includes('e' + j)) C.parede('W', Wn, i1 + 1, j); }
 }
+// ---------- vida no chão (revisão 07/12, Jose: fazenda/horta/lago "mais vida, detalhes, chão diferente, bordas"): só sprites do jogo ----------
+// enfeita(C, [i0, j0, i1, j1], { n, seed, livre(i, j) }): capim alto, plantas rasteiras, folhas e gravetos espalhados em manchas (sem grade);
+// livre(i, j) = true deixa o ponto vazio (trilhas, cercados, ponto de câmera). borda(C, [i0, j0, i1, j1], o): mata fechada nas 4 bordas do mapa
+const R7 = s => { const x = Math.sin(s * 78.233 + 12.9898) * 43758.5453; return x - Math.floor(x); };
+const CAPIM = [16, 17, 18, 24, 25, 26, 27, 28, 29, 40, 41, 42, 43, 48, 49, 50, 51, 64, 65, 66].map(n => 'e_newgrass_1_' + n);
+const RASTEIRA = [24, 25, 28, 29, 32, 33, 36, 37, 44, 45, 48, 49, 52, 53, 60, 61, 62].map(n => 'd_plants_1_' + n);
+export function enfeita(C, [i0, j0, i1, j1], o = {}) { const n = o.n || 60, sd = o.seed || 1, livre = o.livre || (() => false);
+  for (let g = 0; g < n; g++) { const gi = i0 + R7(sd + g) * (i1 - i0), gj = j0 + R7(sd + g + 500) * (j1 - j0), k = 2 + Math.floor(R7(sd + g + 900) * 4);
+    for (let q = 0; q < k; q++) { const i = gi + (R7(sd + g * 7 + q + 1300) - .5) * 1.6, j = gj + (R7(sd + g * 7 + q + 1700) - .5) * 1.6; if (livre(i, j)) continue;
+      const t = R7(sd + g * 7 + q + 2100), nm = t < .62 ? CAPIM[(g * 3 + q) % CAPIM.length] : t < .9 ? RASTEIRA[(g + q * 5) % RASTEIRA.length] : 'd_generic_1_' + [46, 48, 51, 52, 53, 80, 81][(g + q) % 7];
+      const m = C.placa(nm, i, j, { fz: .3 }); m.scale.multiplyScalar(.75 + R7(sd + g + q + 2500) * .5); if (R7(sd + g + q + 2900) < .5) m.scale.x *= -1; } }
+  if (o.folhas) for (let g = 0; g < o.folhas; g++) { const i = Math.round(i0 + R7(sd + g + 3300) * (i1 - i0)), j = Math.round(j0 + R7(sd + g + 3700) * (j1 - j0)); if (!livre(i, j)) C.chao('d_floorleaves_1_' + [0, 1, 2, 4, 5, 6, 8, 9][g % 8], i, j, i, j, { y: .016 }); }
+}
+export function borda(C, [i0, j0, i1, j1], o = {}) { const sd = o.seed || 3, passo = o.passo || 2.2, aberto = o.aberto || (() => false);
+  const ARV = (i, j, k) => { const t = k % 5; if (t === 0) return C.placa('e_canadianhemlock_1_' + (k % 2 ? 3 : 2), i, j); if (t === 1) return C.placa('e_virginiapine_1_' + (k % 2 ? 3 : 2), i, j);
+    if (t === 2) { C.placa('e_americanlinden_1_3', i, j); return C.placa('e_americanlinden_1_15', i, j, { fz: .55 }); } if (t === 3) { C.placa('e_riverbirch_1_3', i, j); return C.placa('e_riverbirch_1_15', i, j, { fz: .55 }); }
+    return arvore(C, i, j, 'verao', k); };
+  const pts = [];
+  for (let x = i0; x <= i1; x += passo) pts.push([x, j0], [x, j1]); for (let z = j0 + passo; z < j1; z += passo) pts.push([i0, z], [i1, z]);
+  pts.forEach(([i, j], k) => { const ii = i + (R7(sd + k) - .5) * 1.2, jj = j + (R7(sd + k + 70) - .5) * 1.2; if (aberto(ii, jj)) return;
+    const m = ARV(ii, jj, k + sd); if (m) { const e = .8 + R7(sd + k + 140) * .4; m.scale.set(e * (R7(sd + k + 210) < .5 ? -1 : 1), e, 1); }
+    C.obj(['f_bushes_1_100', 'f_bushes_1_101', 'f_bushes_1_103', 'f_bushes_1_105', 'f_bushes_1_111', 'f_bushes_1_64', 'f_bushes_1_67', 'f_bushes_1_70'][k % 8], ii + (R7(k + 300) - .5) * 1.4 + .8, jj + (R7(k + 330) - .5) * 1.4 + .8, { w: .55, d: .55 }); });
+}
+// animal do jogo parado no cenário (malha + 1 quadro do idle/comendo do jogo), com o casco/pé no chão; escala do EP16 (vaca .74, ovelha .82, ave 1)
+const ESC_ANIMAL = { A_cow: .74, A_sheep: .82, A_hen: 1, A_rooster: 1 }, CLIPE_ANIMAL = { A_cow: 'cow', A_sheep: 'sheep', A_hen: 'hen', A_rooster: 'rooster' };
+export function animalParado(C, key, i, j, ry, o = {}) { const g = PZ.animalPZ(key, 1.94 * ESC_ANIMAL[key]); g.position.set(i, 0, j); g.rotation.y = ry; C.G.add(g);
+  PZ.animalClip(g, CLIPE_ANIMAL[key] + (o.come ? '_eat' : '_idle'), o.quadro || 0, true); g.updateMatrixWorld(true); g.traverse(m => { if (m.isSkinnedMesh) m.skeleton.update(); });
+  g.position.y += .02 - new THREE.Box3().setFromObject(g, true).min.y; return g; }
+
 export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 2 cochos separados (ração e água), feno e espaço para o balde; { producao: false } = como era no EP16
   // Revisão do catálogo 04/12 (Jose): o PADRÃO passa a ser o da produção (EP29) — cochos inteiros, feno inteiro (o feno em caixa era
   // cortado e sumia na grama), galinheiro no cercado C — e cada cercado tem 2 cochos inteiros (ração e água).
@@ -165,6 +195,41 @@ export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 
     [4, 6].forEach(j => { C.placa('location_farm_accesories_01_4', 3.5, j).scale.x = -1; C.placa('location_farm_accesories_01_5', 2.5, j).scale.x = -1; }); }
   [[-14, -4], [13, -6], [-14, 6], [14, 9], [-7, 10]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k));
   [[-5, 4], [-9, 6], [11, 0], [-13, 2]].forEach(([i, j], k) => C.obj('f_bushes_1_' + [100, 103, 105, 101][k], i, j, { w: .6, d: .6 }));
+  // ---- revisão 07/12 (Jose: "mais vida no mapa: detalhes, chão de textura diferente, ambientação nas bordas, animais em cada cercado, cochos
+  // cheios, 1 de comida e 1 de água por cercado"). Só sprites e modelos do jogo; { vida: false } desliga tudo isto, { animais: false } só os bichos ----
+  if (o.vida ?? true) {
+    const dentro = (i, j) => (i > -11.6 && i < -2.4 && j > -8.6 && j < -.4) || (i > 1.4 && i < 10.6 && j > -8.6 && j < -.4) || (i > 1.4 && i < 8.6 && j > 1.4 && j < 7.6);
+    // chão: terra pisada na frente dos cochos (onde o bicho come), sobras de capim do jogo e folhas
+    [[-10, -7, -10, -3], [10, -7, 10, -3], [3, 4, 3, 6]].forEach(([a, b, c, d], k) => C.chao(PISO.terra, a, b, c, d, { y: .015, seed: 11 + k }));
+    C.chao(['blends_grassoverlays_01_8', 'blends_grassoverlays_01_9', 'blends_grassoverlays_01_16', 'blends_grassoverlays_01_17'], -15, -10, 15, 13, { y: .013, seed: 4 });
+    const trilha = (i, j) => i > -1.8 && i < .8;
+    enfeita(C, [-15, -10, 15, 13], { n: 70, seed: 17, folhas: 40, livre: (i, j) => dentro(i, j) || trilha(i, j) || (j < -10) });
+    // capim alto encostado na cerca, por fora (onde a roçadeira não passa)
+    for (let k = 0; k < 46; k++) { const t = k / 46, lado = k % 4, [i, j] = lado === 0 ? [-11.6 + t * 4 * 9, -8.7] : lado === 1 ? [1.4 + t * 4 * 9, -8.7] : lado === 2 ? [-11.8, -8 + t * 4 * 7] : [10.8, -8 + t * 4 * 7];
+      if (i > -11.8 && i < 10.8 && !trilha(i, j)) { const m = C.placa(CAPIM[k % CAPIM.length], i, j, { fz: .3 }); m.scale.multiplyScalar(.8 + R7(k + 40) * .4); } }
+    // bordas do mapa: mata fechada (árvores e arbustos do jogo) em volta de tudo, menos atrás do celeiro e na frente da trilha
+    borda(C, [-16, -10, 16, 14], { seed: 8, aberto: (i, j) => j < -9 || (j > 12 && i > -3 && i < 2) });
+    // detalhes do jogo perto do celeiro: lenha empilhada, toras, caixote, barril de chuva, pedras e tronco caído
+    C.placa('camping_01_32', -4.2, -9.6); C.placa('camping_01_34', -3.2, -9.7); C.placa('camping_01_24', 3.4, -9.6); C.obj('carpentry_02_116', 2.2, -9.7, { w: .8, d: .8 });
+    C.obj('carpentry_02_122', 1.4, -10, { w: .6, d: .6 }); C.placa('d_generic_1_50', -13, 10.5); C.placa('d_generic_1_5', 12.4, 11.2); C.placa('d_generic_1_5', -12.6, -6.2);
+    // cochos CHEIOS: o 1º de cada cercado com ração, o 2º com água (A e B na cerca, C no meio). O cocho do jogo vem vazio; a ração e a água
+    // são o conteúdo dele (sprite cheio do jogo ainda não extraído: quando vier, troca a placa)
+    const grao = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#9c7b45'; g.fillRect(0, 0, 64, 64);
+      for (let k = 0; k < 700; k++) { g.fillStyle = ['#c9a466', '#7a5c30', '#b89254', '#e0c48a'][k % 4]; g.fillRect(R7(k + 50) * 64, R7(k + 90) * 64, 1 + (k % 2), 1); }   // ração em grão
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 4); return t; })();
+    const racao = new THREE.MeshLambertMaterial({ map: grao }), agua = new THREE.MeshLambertMaterial({ color: '#4f86a6', emissive: '#16384a', emissiveIntensity: .35, transparent: true, opacity: .9 });
+    // o cocho é placa (em pé, de frente para a câmera): o conteúdo vai para a frente dela ao longo da linha de visão (câmera ortográfica = mesmo lugar na tela)
+    const DV = new THREE.Vector3(1, .82, 1).normalize();
+    const enche = (i, j, m, eixoJ) => { const g = new THREE.Mesh(new THREE.BoxGeometry(eixoJ ? .3 : 1.6, .02, eixoJ ? 1.6 : .3), m); g.position.set(i, .3, j).addScaledVector(DV, .75); C.G.add(g); };
+    if (o.producao) { enche(-10.55, -6.5, racao, true); enche(-10.55, -4.1, agua, true); enche(9.55, -6.5, racao, true); enche(9.55, -4.1, agua, true);
+      enche(3, 4, racao, false); enche(3, 6, agua, false); }
+    // animais em cada cercado: vacas no A, ovelhas no B, galinhas e galo no C (modelos e idle do jogo)
+    if (o.animais ?? true) {
+      [[-7, -5.5, .6, 0], [-5.4, -2.2, 2.4, 60], [-8.4, -2.8, -1.2, 120]].forEach(([i, j, ry, q], k) => animalParado(C, 'A_cow', i, j, ry, { quadro: q, come: k === 1 }));
+      [[6, -6, -.8, 0], [7.6, -3.4, 2.8, 40], [4.8, -2.6, .3, 90], [8.4, -6.6, -2.2, 150]].forEach(([i, j, ry, q], k) => animalParado(C, 'A_sheep', i, j, ry, { quadro: q, come: k % 2 === 1 }));
+      [[5.2, 3.4, .4, 0], [6.2, 5.6, 2.6, 30], [4.4, 5.2, -1, 70], [7.2, 4.2, 1.6, 110]].forEach(([i, j, ry, q], k) => animalParado(C, 'A_hen', i, j, ry, { quadro: q, come: k % 2 === 0 }));
+      animalParado(C, 'A_rooster', 6.6, 6.6, -.6, { quadro: 20 }); }
+  }
   return { C, at: C.at, A: C.at(-7, -4.5), B: C.at(6, -4.5), G: C.at(5, 4.5) };
 }
 
@@ -183,7 +248,9 @@ export function casaDentro(x0, z0, o = {}) {
   // 04/12 (Jose: "aumente o tapete"): tapete 4×3 do jogo (i 1..4, j 3..5), com a mesa de centro em cima: cantos 6/7/0/1, bordas 2 (W) 5 (N) 3 (E) 4 (S), miolo 60
   // revisão 04/12: tapete na frente da TV (i tvI-2..tvI+1, j 2..4), embaixo da mesa de centro e das poltronas
   // revisão 05/12 (Jose: "reduza um pouco o tapete e centralize ele na sala"): tapete 4×2 (era 4×3) no CENTRO da sala (piso i 0..5, j 0..7 → centro 2,5 × 3,5), em i 1..4, j 3..4
-  const RT = { i0: 1, i1: 4, j0: 3, j1: 4 };
+  // revisão 07/12 (Jose: "centralize melhor o tapete"): o tapete fica no centro do conjunto da sala — entre as 2 poltronas da parede W (j 2 e 4,
+  // centro j 3) e com a mesa de centro no meio: 4×3 do jogo em i 1..4, j 2..4 (o 4×2 em j 3..4 ficava deslocado para o quarto)
+  const RT = { i0: 1, i1: 4, j0: 2, j1: 4 };
   for (let i = RT.i0; i <= RT.i1; i++) for (let j = RT.j0; j <= RT.j1; j++) { const W = i === RT.i0, E = i === RT.i1, N = j === RT.j0, S = j === RT.j1;
     const n = N ? (W ? 6 : E ? 7 : 5) : S ? (W ? 0 : E ? 1 : 4) : W ? 2 : E ? 3 : 60; C.chao('floors_rugs_01_' + n, i, j, i, j, { y: .03 }); }
   const winN = o.janelaN ?? 3, winW = o.janelaW ?? 3;
@@ -264,7 +331,9 @@ export function casaDentro(x0, z0, o = {}) {
     // revisão 04/12, 2ª (Jose): a poltrona da sala vai para a parede W (frente E) com 1 ladrilho de espaço da de leitura (j 2 → j 4); a outra,
     // solta no meio da sala, saiu. A mesa de centro fica no CENTRO do tapete (i tv0..tv0+3, j 2..4). Mesa de VIDRO do jogo: o sprite
     // (furniture_tables_low_01_*) ainda não foi extraído — até lá fica a de madeira do jogo
-    C.obj('furniture_tables_low_01_16', (RT.i0 + RT.i1) / 2, (RT.j0 + RT.j1) / 2, { w: 1.8, d: 1.3 });   // revisão 05/12 (Jose: "mesa de sala grande no meio do tapete"): mesa maior (era .8×.9), no centro do tapete
+    // revisão 07/12 (Jose: "mesa bonita maior igual no jogo"): mesa de madeira de 2 ladrilhos do jogo (furniture_tables_high_01_0 + _1, a mesma
+    // da cozinha aprovada) no centro do tapete, ao longo de x; as 2 metades como placa (desenho inteiro, emenda sem risco, como na cozinha)
+    { const ci = (RT.i0 + RT.i1) / 2, cj = (RT.j0 + RT.j1) / 2; C.placa('furniture_tables_high_01_0', ci - .5, cj); C.placa('furniture_tables_high_01_1', ci + .485, cj); }   // revisão 05/12 (Jose: "mesa de sala grande no meio do tapete"): mesa maior (era .8×.9), no centro do tapete
     C.assento('furniture_seating_indoor_02_45', 0, 4, { encosto: 'W', hs: .486, w: 1, d: 1 });
     // porta e arredor (Jose: "melhore a porta e seu arredor"): capacho na frente da porta, caminho de pedra até o quintal, arbustos e luz de fora
     // revisão 05/12 (Jose: "poste adicionado errado", "piso adicionado errado"): saíram o poste de rua e o caminho de pedra de fora da porta
@@ -296,6 +365,24 @@ export function casaDentro(x0, z0, o = {}) {
     // revisão 05/12 (Jose: "centralize o tapete"): tapete 4×2 centrado na largura do quarto (i 1..4 → centro 2,5, igual ao do piso i 0..5), aos pés da cama
     [[6, 5, 5, 7], [0, 4, 4, 1]].forEach((L, r) => L.forEach((n, k) => C.chao('floors_rugs_01_' + n, 1 + k, 10 + r, 1 + k, 10 + r, { y: .03 })));
     C.parede('W', 'walls_decoration_01_52', 0, 9.5, { off: .015 });
+    // revisão 07/12 (Jose: "coloque armas e elementos do jogo para passar a ideia de preparado/militar"): canto de quem se preparou, na parede W
+    // do quarto (j 10..12), só com malhas e texturas do jogo: escopeta e escopeta de bomba encostadas na parede, caixote de madeira do jogo
+    // (carpentry_02_116) no canto, pistola M9 e faca de caça no tapete, machado de incêndio encostado na parede, mochila militar ALICE e bolsa
+    // de viagem no chão, galão e garrafas de água de reserva. { preparado: false } tira
+    if (o.preparado ?? true) {
+      const enc = (n, t, j, gira) => { const w = PZ.weapon(n, t), g = new THREE.Group(); g.add(w); w.rotation.x = -Math.PI / 2 + .1;   // em pé, topo encostado na parede W
+        g.rotation.y = -Math.PI / 2 + gira; g.position.set(-.3, .02, j); C.G.add(g); w.traverse(m => { m.castShadow = true; }); return g; };
+      enc('w_shotgun', 'shotgun', 10.15, 0); enc('w_pump', 'pumpaction_shotgun', 10.55, .15);
+      C.obj('carpentry_02_116', 0, 12, { w: .8, d: .8 });
+      const noChao = (n, t, x, z, ry) => { const w = PZ.weapon(n, t), g = new THREE.Group(); g.add(w); g.position.set(x, .045, z); g.rotation.y = ry; w.traverse(m => { m.castShadow = true; }); C.G.add(g); return g; };
+      noChao('w_m9', 'm9_pistol', .95, 10.55, 2.2); noChao('w_knife', 'huntingknife', 1.2, 10.8, .4);   // deitadas no tapete, na frente das armas longas
+      enc('w_axe', 'fireaxe', 9.8, -.15);
+      const chao = (n, t, x, z, ry) => { const g = PZ.itemModel(n, t); g.position.set(x, .03, z); g.rotation.y = ry; C.G.add(g); return g; };
+      const bolsa = (n, t, x, z, ry, rx = 0, k = 1) => { const me = PZ.propMesh(n, t), g = new THREE.Group(); g.add(me); me.rotation.x = rx; me.scale.setScalar(k); me.updateMatrixWorld(true);   // tamanho do jogo (como a bolsa do lago)
+        const bb = new THREE.Box3().setFromObject(me); me.position.y -= bb.min.y; g.position.set(x, .03, z); g.rotation.y = ry; me.castShadow = true; C.G.add(g); return g; };
+      bolsa('bag_alice', 'alicepack_green', .45, 11.2, Math.PI / 2 + .3); bolsa('bag_duffel', 'duffelbaggreen', 1.2, 12.2, -.4, -Math.PI / 2);
+      bolsa('gascan', 'gascan', 1.0, 11.65, .4, -Math.PI / 2, 1.94); [[.3, 10.9], [.42, 10.98], [.36, 10.78]].forEach(([x, z], k) => chao('waterbottle', 'waterbottle', x + .5, z + .9, k));
+    }
   }
   // paredes externas do lado da câmera (cortadas baixas): cozinha ao sul (j = 8) e a leste (i = 10)
   for (let i = comQuarto ? 6 : 0; i <= 9; i++) C.parede('N', E[1], i, 8, BAIXA);
@@ -648,9 +735,11 @@ function mataViva(C, o) {
 // (tronco + copa da estação), arbustos f_bushes_1_108–122, moitas de capim e_newgrass_1, plantas rasteiras d_plants_1, pedras/tronco caído/galhos d_generic_1.
 // Clareira no meio (onde ele procura); árvores em volta e mais densas no fundo, como a floresta do jogo. o.livre = ladrilhos que ficam vazios.
 export const ARBUSTO = ['f_bushes_1_108', 'f_bushes_1_111', 'f_bushes_1_113', 'f_bushes_1_114', 'f_bushes_1_117', 'f_bushes_1_119', 'f_bushes_1_120', 'f_bushes_1_121', 'f_bushes_1_122'];
+const CAPIM_F = [40, 41, 42, 43, 16, 17, 18, 64, 65, 66].map(n => 'e_newgrass_1_' + n);
 export function floresta(x0, z0, o = {}) {
   const C = cena(x0, z0), R = s => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-  C.chao(PISO.grama, -16, -16, 16, 16, { seed: 21 });
+  const ep = (location.pathname.match(/ep(\d+)\.html$/) || [])[1], densa = o.densa ?? !['21', '25', '27'].includes(ep);
+  C.chao(PISO.grama, -16, -16, 16, 16, { seed: 21, tint: densa ? '#a3ae94' : null });   // mata densa (revisão 07/12): relva na sombra da copa, mais escura
   // (sem manchas de terra em ladrilho: no mato do jogo o chão é relva contínua; a terra em losango ficava artificial)
   // variação de porte (tamanho) e espelhamento (a árvore é um sprite de frente para a câmera; "rotação" = virar o sprite) por árvore, com semente fixa (prévia sempre igual)
   const varia = (m, s) => { const esc = .82 + R(s) * .4; m.scale.set(esc * (R(s + 50) < .5 ? -1 : 1), esc, 1); };
@@ -707,8 +796,28 @@ export function floresta(x0, z0, o = {}) {
       const x = c0.x + (r1 - .5) * 14 + Math.sin(t * (folha ? 1.3 : .6) + n) * (folha ? .35 : .5), z = c0.z + (r2 - .5) * 14 + Math.cos(t * .8 + n * 1.7) * (folha ? .25 : .5);
       pos[n * 3] = x; pos[n * 3 + 1] = y; pos[n * 3 + 2] = z; }
     geo.attributes.position.needsUpdate = true; };
+  // ---- revisão 07/12 (Jose: "mais volumoso e controlado, pedras grandes, árvores diferentes, bem denso, escuro, bonito e encantador") ----
+  // mata FECHADA em volta da clareira (raio 5 livre para a câmera e o personagem): árvores grandes do jogo (JUMBO: tília, bordo, bétula,
+  // cicuta e pinheiro) em camadas, chão de folhas, pedras grandes do jogo (sprite d_generic_1_5/_49 em escala maior) e tom mais escuro sob a copa.
+  // { densa: false } desliga; EP21, 25 e 27 (anteriores) ficam como eram
+  if (densa) {
+    const SOMBRA = '#b4bea8', SOMBRA2 = '#9aa58f';   // sob a copa: sprites um pouco mais escuros (os do fundo, mais ainda)
+    for (let i = -16; i <= 16; i++) for (let j = -16; j <= 16; j++) { const r = Math.hypot(i, j); if (r < 3.2 || R(i * 31 + j * 7 + 4000) < .35) continue;
+      C.chao('d_floorleaves_1_' + [0, 1, 2, 4, 5, 6, 8, 9][Math.abs(i * 5 + j * 3) % 8], i, j, i, j, { y: .015, tint: r > 8 ? SOMBRA : null }); }
+    const JUMBO = [['e_americanlindenJUMBO_1_1', 'e_americanlindenJUMBO_1_7'], ['e_redmapleJUMBO_1_1', 'e_redmapleJUMBO_1_7'], ['e_riverbirchJUMBO_1_1', 'e_riverbirchJUMBO_1_5'],
+      ['e_canadianhemlockJUMBO_1_1'], ['e_virginiapineJUMBO_1_1'], ['e_redmapleJUMBO_1_0', 'e_redmapleJUMBO_1_6'], ['e_canadianhemlockJUMBO_1_0'], ['e_virginiapineJUMBO_1_0']];
+    const usados = [];
+    for (let k = 0; k < 260 && usados.length < 95; k++) { const a = R(k + 5000) * Math.PI * 2, r = 5.4 + Math.pow(R(k + 5100), .8) * 11, ii = Math.cos(a) * r, jj = Math.sin(a) * r;
+      if (ii + jj > -1 && Math.abs(ii - jj) < 7.5) continue; if (livre.has(Math.round(ii) + ',' + Math.round(jj))) continue;   // faixa da câmera aberta: nenhuma árvore alta entre a câmera e a clareira
+      if (usados.some(([x, z]) => Math.hypot(x - ii, z - jj) < 1.35)) continue; usados.push([ii, jj]);
+      const par = JUMBO[(k * 5) % JUMBO.length], tint = r > 10 ? SOMBRA2 : SOMBRA, esc = .85 + R(k + 5200) * .35, vira = R(k + 5300) < .5 ? -1 : 1;
+      par.forEach((n, q) => { const m = C.placa(n, ii, jj, { fz: .5 + q * .05, tint }); m.scale.set(esc * vira, esc, 1); }); }
+    // pedras grandes (sprites de pedra do jogo, maiores) na borda da clareira e no meio da mata, com capim na base
+    [[-5.2, -2.4], [4.6, -3.6], [-3.6, 5.2], [6.4, 1.6], [-7.6, 3.4], [1.4, -6.4], [-8.4, -5.6], [8.8, -6.2], [-1.6, 8.4], [10.4, -1]].forEach(([i, j], k) => {
+      const m = C.placa(k % 3 === 2 ? 'd_generic_1_49' : 'd_generic_1_5', i, j, { fz: .35 }); m.scale.setScalar(2.6 + R(k + 5400) * .8);
+      C.placa(CAPIM_F[k % CAPIM_F.length], i + .5, j + .4, { fz: .4 }); C.placa(CAPIM_F[(k + 3) % CAPIM_F.length], i - .45, j + .5, { fz: .4 }); });
+  }
   // herança do EP36: a mata viva já vem ligada ({ viva: false } desliga). Os episódios 21, 25 e 27, anteriores, ficam como eram.
-  const ep = (location.pathname.match(/ep(\d+)\.html$/) || [])[1];
   if (!(o.viva ?? !['21', '25', '27'].includes(ep))) return { C, at: C.at, vida };
   const M = mataViva(C, o);
   // vida(f, k, noite): chamar a cada quadro (vento, passarinho, luz da copa e luar); luar(opacidade) depois dela, se a cena pedir
@@ -717,8 +826,13 @@ export function floresta(x0, z0, o = {}) {
 // arbusto de frutinha do jogo: arbusto verde (f_bushes_1_117) + camada de frutinhas azuis por cima (f_bushes_1_95), um pouco maior para ficar na frente
 // Revisão 06/12 (Jose, arbustoFruta: "certa, mas fraca"): _117 e _95 são só as flores e os frutos do jogo (camadas soltas, sem folhas),
 // por isso o arbusto parecia ralo. Agora vão por cima de um arbusto cheio do jogo (_108), como as camadas do jogo.
-export function arbustoFruta(C, i, j) { const base = C.obj('f_bushes_1_108', i, j, { w: .6, d: .6 });
-  const b = C.obj('f_bushes_1_117', i, j, { w: .62, d: .62, h: base.userData.h + .01 }); const f = C.obj('f_bushes_1_95', i, j, { w: .66, d: .66, h: b.userData.h + .01 }); return { base, b, f }; }
+// revisão 07/12 (Jose: "muito simples, e tem muitos outros"): arbusto cheio (2 copas do jogo sobrepostas, a de trás deslocada) com a fruta
+// do jogo por cima (sprites de fruta/flor do f_bushes_1). 4 tipos; v escolhe (EP21 = tipo 0)
+export const ARBUSTO_FRUTA = [['f_bushes_1_108', 'f_bushes_1_101', 'f_bushes_1_121'], ['f_bushes_1_105', 'f_bushes_1_111', 'f_bushes_1_120'],
+  ['f_bushes_1_103', 'f_bushes_1_105', 'f_bushes_1_121'], ['f_bushes_1_101', 'f_bushes_1_108', 'f_bushes_1_117']];
+export function arbustoFruta(C, i, j, v = 0) { const [b0, b1, fr] = ARBUSTO_FRUTA[v % ARBUSTO_FRUTA.length];
+  const atras = C.placa(b1, i - .3, j - .3), fa = C.placa(fr, i - .3, j - .3, { fz: .52 });   // 2ª copa atrás, com fruta: arbusto mais cheio
+  const base = C.obj(b0, i, j, { w: .6, d: .6 }), f = C.obj(fr, i, j, { w: .66, d: .66, h: base.userData.h + .01 }); return { base, f, atras, fa }; }
 
 // ---------- QUARTO (EP20, 24/11): cama do jogo encostada na parede N, guarda-roupa, abajur de pé, cadeira, tapete, janela com cortina, porta ----------
 // Cama de 2 ladrilhos (furniture_bedding_01_9 = cabeceira na borda N, _8 = pé ao sul). Colchão na altura das animações do jogo:
@@ -766,7 +880,7 @@ const HORTA_SPR = { tomate: 64, batata: 40, repolho: 16, cenoura: 32 };   // pri
 export function horta(x0, z0, o = {}) {
   const C = cena(x0, z0), inv = !!o.inverno, tn = inv ? '#e6ecf4' : null;
   C.chao(PISO.grama, -22, -22, 22, 22, { seed: 25, tint: inv ? '#8f9a96' : null });   // inverno: grama fria e escura; a neve vem em placas por cima
-  casaFora(C, -10, 5, -15, -9, { parede: 'tora', janelas: [-6, 3, 'w-12'], tetoTint: inv ? '#f4f7fb' : '#c8a47c', cortina: 'fixtures_windows_curtains_01_10' });
+  casaFora(C, -10, 5, -15, -9, { parede: 'tora', janelas: [-6, 3, 'w-12'], vaoInteiro: o.rustica ?? true, tetoTint: inv ? '#f4f7fb' : '#c8a47c', cortina: 'fixtures_windows_curtains_01_10' });
   // PISO da horta (v4, 29/11): só os 4 canteiros são terra; tudo em volta (borda, corredor central, corredor da frente) é laje de pedra clara (neve no inverno)
   // — assim o que é chão de plantação fica separado do caminho. Canteiros 3 x 2: tomate (-3..-1, -3..-2), batata (1..3, -3..-2), repolho (-3..-1, 0..1), cenoura (1..3, 0..1).
   const TERRA = ['blends_natural_01_96', 'blends_natural_01_101', 'blends_natural_01_102', 'blends_natural_01_103'], CAM = PISO.terra;
@@ -814,6 +928,30 @@ export function horta(x0, z0, o = {}) {
     for (let k = 0; k < 110; k++) { const i = -11 + R(k + 3) * 22, j = -10 + R(k + 41) * 20; if (Math.abs(i) < 5.2 && j > -5.2 && j < 4.6) continue; MS.push([i, j, 2.2 + R(k + 7) * 2.6, 1.8 + R(k + 19) * 2.2, .96]); }
     for (let k = 0; k < 44; k++) { const i = -4.3 + R(k + 111) * 8.6, j = -4.3 + R(k + 161) * 7.6; MS.push([i, j, 1.2 + R(k + 5) * 1.4, .9 + R(k + 8) * 1.0, .93]); }
     manchasNeve(C, MS); }   // neve em placas irregulares (inverno)
+  // ---- revisão 07/12 (Jose: "melhore a casa, quero uma casa rústica e bonita"; "ambientação fraca, quero algo agro: plantio, enxadas, pá,
+  // trilhas, bonito e aconchegante"). Só sprites e malhas do jogo; { rustica: false } desliga ----
+  if (o.rustica ?? true) {
+    // casa: telhado de duas águas de tábua (como a cabana do lago), porta de madeira na frente, floreira e arbustos junto da parede,
+    // lenha empilhada, barril, caixotes, mesa de piquenique na frente e lampião (poste de luz do jogo não: rústico = sem poste)
+    telhadoDuasAguas(C, -10, 5, -15, -9, inv ? '#e8edf3' : '#6b5236');
+    C.parede('N', 'fixtures_doors_01_5', -2, -8, { off: .03, tint: tn });
+    C.placa('camping_01_32', -9.2, -7.6, { tint: tn }); C.placa('camping_01_34', -8.2, -7.7, { tint: tn }); C.placa('camping_01_25', 4.4, -7.6, { tint: tn });
+    C.obj('carpentry_02_122', 5.6, -8.1, { w: .55, d: .55, tint: tn }); C.obj('carpentry_02_116', 3.4, -7.8, { w: .8, d: .8, tint: tn });
+    C.placa('camping_01_13', -.4, -6.4, { tint: tn });   // mesa de piquenique na frente da porta
+    if (!inv) { for (let i = -9; i <= 4; i++) if (i !== -2 && i !== -6 && i !== 3) C.placa(RASTEIRA[(i + 20) % RASTEIRA.length], i, -7.75, { fz: .3 });   // floreira na parede da frente
+      [[-10.6, -8], [5.6, -9.4], [-10.8, -12], [-3.4, -7.6]].forEach(([i, j], k) => C.obj(['f_bushes_1_101', 'f_bushes_1_103', 'f_bushes_1_108', 'f_bushes_1_70'][k], i, j, { w: .55, d: .55 })); }
+    // trilhas de terra batida: porta da casa -> volta pela lateral oeste da horta -> portão; e do portão para fora (sul)
+    [[-2, -7, -2, -6], [-5, -6, -2, -6], [-5, -6, -5, 5], [-5, 5, 0, 5], [0, 5, 0, 9], [-7, -6, -6, -6]].forEach(([a, b, c, d], k) => C.chao(CAM, a, b, c, d, { y: .017, seed: 30 + k, tint: inv ? '#b9b4ad' : '#d8c29b' }));
+    // ferramentas do jogo: pá encostada na cerca da horta e no galpão, machado cravado no toco (tora) ao lado da lenha
+    const encosta = (n, t, i, j, ry, inc = .25) => { const w = PZ.weapon(n, t), g = new THREE.Group(); g.add(w); w.rotation.x = -Math.PI / 2 + inc; g.rotation.y = ry; g.position.set(i, .02, j); w.traverse(m => { m.castShadow = true; }); C.G.add(g); return g; };
+    encosta('w_shovel', 'w_shovel', -4.25, -1.2, Math.PI / 2); encosta('w_shovel', 'w_shovel', -6.4, -4.6, 0, .2);
+    C.placa('d_generic_1_50', -7.2, -7.2, { fz: .4, tint: tn }); encosta('w_axe', 'fireaxe', -7.1, -7.05, 2.4, .9);
+    // plantio fora da cerca: 2 fileiras novas (sulco e mudas do jogo) ao longo da trilha oeste, e capim, flores e mato do jogo pelo terreno
+    for (let j = -3; j <= 3; j++) [-7, -8].forEach((i, q) => C.placa('vegetation_farming_01_' + (HORTA_SPR[q ? 'batata' : 'repolho'] + [1, 2, 3][(j + 3 + q) % 3]), i, j, { fz: .66, tint: tn }));
+    C.chao(['blends_natural_01_96', 'blends_natural_01_101', 'blends_natural_01_102'], -8, -3, -7, 3, { y: .016, seed: 6, tint: inv ? '#a9a39b' : null });
+    if (!inv) { enfeita(C, [-20, -20, 20, 20], { n: 90, seed: 41, folhas: 30, livre: (i, j) => (i > -11.5 && i < 6.5 && j > -16 && j < -7) || (i > -5.5 && i < 5.5 && j > -5.5 && j < 5.5) || (i > -8.6 && i < -4.4 && j > -6.6 && j < 5.6) || (Math.abs(i) < .8 && j > 4) });
+      borda(C, [-20, -20, 20, 20], { seed: 12, passo: 2.4, aberto: (i, j) => i > 10 && j > 10 }); }
+  }
   const H = { C, at: C.at, P, MATO,
     // estado de um canteiro: 'ok' | 'unhealthy' | 'dying' | 'dead'. Só as plantas já crescidas (estágio 4+) adoecem/secam; as mudas ficam como estão (só morrem de vez no 'dead').
     // solo = terra arada: com '*' vale para todos os quadrados; com um nome, só para os 2 principais (os extras seguem plantados).
@@ -1036,6 +1174,21 @@ export function lago(x0, z0, o = {}) {
   // 04/12 (Jose: "adicione uma caixa de pesca nessa área"): caixa de pesca do jogo (malha Tacklebox e textura Tacklebox1) no chão, no ponto de pesca
   let CAIXA = null;
   if (o.caixaPesca !== false) { CAIXA = PZ.propMesh('tacklebox', 'tacklebox1'); CAIXA.position.set(.1, .03, 1.2); CAIXA.rotation.y = .5; C.G.add(CAIXA); }
+  // revisão 07/12 (Jose: "mais imersivo, bonito, detalhado, usando elementos do jogo"): só sprites do jogo — trilha de terra da cabana
+  // ao ponto, fogueira de pedras apagada (camping_01_6) com tora de sentar, pedras grandes e juncos na beira, folhas no chão da mata,
+  // capim/plantas em manchas nas duas margens e mata fechada nas bordas. Ponto de pesca (i −2.6..2.6, j < 3.6) e cabana ficam livres. { imersivo: false } = como era
+  if (o.imersivo ?? true) {
+    [[-5, 5], [-4, 5], [-3, 5], [-2, 4], [-1, 3], [0, 2], [-6, 5]].forEach(([i, j], k) => C.chao(PISO.terra, i, j, i, j, { y: .02, seed: 60 + k }));
+    C.placa('camping_01_6', -8.2, 6.4); C.obj('camping_01_34', -7, 7.3, { w: .8, d: .5 }); C.placa('d_generic_1_50', -9.3, 5.6);
+    [[-4.6, .1, 5, 1.6], [4.4, .05, 49, 1.4], [-11, .2, 49, 1.8], [10.5, .1, 5, 1.7], [-15.5, .3, 5, 1.5], [15, .2, 49, 1.5], [-5, -7.6, 5, 1.6], [6, -7.5, 49, 1.5]]
+      .forEach(([i, j, n, e]) => { const m = C.placa('d_generic_1_' + n, i, j); if (m) m.scale.multiplyScalar(e); });
+    for (let k = 0; k < 24; k++) { const i = (k < 12 ? -5 - k * 1.3 : 5 + (k - 12) * 1.3) + (R2(k + 1500) - .5) * .6;
+      const m = C.placa('d_plants_1_' + [44, 45, 52, 53][k % 4], i, .35 + R2(k + 1520) * .4, { fz: .2 }); if (m) m.scale.multiplyScalar(.9 + R2(k + 1540) * .4); }
+    const livreL = (i, j) => (Math.abs(i) < 3 && j < 5) || (i > -7.5 && i < -1.5 && j > 2 && j < 6) || (i > -10 && i < -6 && j > 5 && j < 8) || j < .8;
+    enfeita(C, [-20, 2, 20, 14], { n: 70, seed: 71, livre: livreL });
+    enfeita(C, [-20, -21, 20, -8.5], { n: 50, seed: 73, folhas: 70 });
+    borda(C, [-21, -27, 21, 15], { seed: 75, aberto: (i, j) => j > -7 && j < 1 });
+  }
   const L = { C, at: C.at, AGUA, ONDA, BAG, CAIXA,
     // agua(f, {ondas: 0..1}): anima brilho e ondulações; ondas = 0 → sem peixe no ponto
     agua(f, op = {}) { const t = f / 30, kO = op.ondas ?? 1;

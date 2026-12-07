@@ -170,10 +170,12 @@ def inventario():
     # galinha e galo: olhos, bico, crista e barbela (pz.js AVE) entram no hash das animações da ave
     AVE = {'hen': 'A_hen', 'rooster': 'A_rooster'}
     ave = ''.join(bloco(pz, n) or '' for n in ('aveCores', 'avePecas'))
+    prev = ler('catalogo-prev.js')   # prévia montada no lugar (cow_onhook no gancho do jogo, revisão 07/12): o código dela entra no hash
+    MONTADA = {'cow_onhook': 'ganchoVaca'}
     for c in sorted(set(re.findall(r'"((?:cow|sheep|hen|rooster|chicken|pig|deer)_[A-Za-z0-9_]+)":\{"n":', animais))):
         a = AVE.get(c.split('_')[0])
         add('animacao.' + c, 'Animação do jogo (animal): ' + c, 'animacao', 'assets/animais.js',
-            clip_json(animais, c) + ajuste(c) + ((chave_obj(pz, 'AVE', a) or '') + ave if a else '') + (olho if c.split('_')[0] in COM_OLHO else ''),
+            clip_json(animais, c) + ajuste(c) + ((chave_obj(pz, 'AVE', a) or '') + ave if a else '') + (olho if c.split('_')[0] in COM_OLHO else '') + (bloco(prev, MONTADA[c]) or '' if c in MONTADA else ''),
             usos(citado(c)), 'video')
 
     # 100 animações do jogo (humanos/zumbis)
@@ -229,8 +231,10 @@ def inventario():
     CLIMA = {'neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'calor', 'calorOff', 'clarao', 'clima', 'luzInterior', 'coneLuz'}
     OBJ = {'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'}
     UTIL = {'camOn', 'rota', 'VEL', 'PISO'}  # ajudantes, não são elementos visuais
+    # revisão 07/12 (Jose: "apagar cenário/elemento, ruído"): saem do catálogo; o código fica (episódios publicados usam)
+    RUIDO = {'casaFora', 'centro', 'cercado', 'condominio', 'praca', 'quarto', 'sobrado'}
     for n in re.findall(r'^export (?:function|const) (\w+)', cen, re.M):
-        if n in UTIL:
+        if n in UTIL or n in RUIDO:
             continue
         cat = 'clima' if n in CLIMA else 'objeto' if n in OBJ else 'cenario'
         # a mata viva faz parte do lugar floresta: mudou ela, a floresta volta para revisão
@@ -238,15 +242,13 @@ def inventario():
             'video' if cat == 'clima' else 'imagem')
 
     # sets.js
-    SETS = {'house': 'cenario', 'river': 'cenario', 'stream': 'cenario', 'fire': 'efeito', 'rain': 'clima',
+    # revisão 07/12 (ruído): house, river, stream, itNails, itGas, itMag e itScrap saíram do catálogo (o código fica)
+    SETS = {'fire': 'efeito', 'rain': 'clima',
             'collector': 'objeto', 'pot': 'objeto', 'bottle': 'objeto', 'tubWater': 'objeto', 'itPlanks': 'objeto',
-            'itNails': 'objeto', 'itBags': 'objeto', 'itGas': 'objeto', 'itMag': 'objeto', 'itScrap': 'objeto',
-            'inHand': 'acao', 'inHandL': 'acao'}
+            'itBags': 'objeto', 'inHand': 'acao', 'inHandL': 'acao'}
     for n, cat in SETS.items():
-        add('%s.%s' % (cat, n), n, cat, 'sets.js#' + n, bloco(sets, n) + (bloco(sets, 'naMao') or '' if n in ('inHand', 'inHandL') else ''), usos(palavra(n)),
+        add('%s.%s' % (cat, n), n, cat, 'sets.js#' + n, bloco(sets, n) + (''.join(bloco(sets, b) or '' for b in ('PEGA', 'naMao')) if n in ('inHand', 'inHandL') else ''), usos(palavra(n)),
             'video' if cat in ('efeito', 'clima', 'acao') else 'imagem')
-    add('cenario.tiles', 'Cena de tiles do jogo (tiles.js)', 'cenario', 'tiles.js#cena', bloco(ler('tiles.js'), 'cena'),
-        usos(r'\bcena\s*\('), 'imagem')
 
     # modelos 3D do jogo (models.js)
     for n in re.findall(r'"([A-Za-z][A-Za-z0-9_]*)":\{"(?:v|pos|verts)"', models):
@@ -258,7 +260,8 @@ def inventario():
             cat = 'modelo'  # corpo, roupa, cabelo, mochila vestida: partes do personagem/zumbi
         i = models.find('"%s":{' % n)
         add('%s.%s' % (cat, n), 'Modelo do jogo: ' + n, cat, 'assets/pz/models.js#' + n,
-            models[i:i + 4000] + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else ''), usos(citado(n)), 'imagem')
+            models[i:i + 4000] + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else '') + (bloco(prev, 'caixaPesca') or '' if n == 'tacklebox' else ''),
+            usos(citado(n)), 'imagem')
 
     # telas réplica
     for f in sorted(glob.glob(os.path.join(RAIZ, 'referencias', 'telas-do-jogo', '*.png'))):
