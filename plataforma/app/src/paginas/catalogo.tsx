@@ -346,7 +346,7 @@ const base = (id: string) => sem(id.split('.').slice(1).join('.')).replace(/[_\-
 function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando, onSalvar, abrir, marcar }: {
   item: ItemCatalogo; itens: ItemCatalogo[]; r: Rascunho; mudar: (m: Partial<Rascunho>) => void
   campo: RefObject<HTMLTextAreaElement | null>; video: RefObject<HTMLVideoElement | null>; tempoOk: boolean; sessao: string | null
-  salvando: boolean; onSalvar: (nota: string, tempo: number | null, modo: ModoNota) => void; abrir: (id: string) => void; marcar: () => void
+  salvando: boolean; onSalvar: (nota: string, tempo: number | null, modo: ModoNota, proximo: boolean) => void; abrir: (id: string) => void; marcar: () => void
 }) {
   const erros = errosDa(item.categoria), tags = tagsDa(item.categoria)
   const tag = TAGS.find((t) => t.id === r.tag) ?? null
@@ -372,12 +372,28 @@ function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando
     requestAnimationFrame(() => { const c = campo.current; if (c) { c.focus(); c.setSelectionRange(novo.length, novo.length) } })
   }
   const trocar = (m: ModoNota) => { if (m !== r.modo) mudar({ modo: m, alvo: '', porque: '' }) }
-  const salvar = () => {
+  const salvar = (proximo = false) => {
     if (problema || salvando) return
-    if (r.modo === 'ajuste') onSalvar(comTag(tag, r.texto), r.tempo, 'ajuste')
-    else onSalvar(notaDeMarca(r.modo, r.alvo, r.porque), null, r.modo)
+    if (r.modo === 'ajuste') onSalvar(comTag(tag, r.texto), r.tempo, 'ajuste', proximo)
+    else onSalvar(notaDeMarca(r.modo, r.alvo, r.porque), null, r.modo, proximo)
   }
-  const ctrlEnter = (e: TeclaReact) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); salvar() } }
+  const ctrlEnter = (e: TeclaReact) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); salvar(e.shiftKey) }
+    else if (e.key === 'Escape') (e.target as HTMLElement).blur()   // sai do campo: os atalhos voltam a valer (o rascunho fica)
+  }
+  // 1–9 (fora do campo): aplica o erro comum daquele número
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (digitando(e) || e.ctrlKey || e.metaKey || e.altKey || !/^[1-9]$/.test(e.key)) return
+      const x = erros[Number(e.key) - 1]
+      if (!x) return
+      e.preventDefault()
+      if (r.modo !== 'ajuste') mudar({ modo: 'ajuste', alvo: '', porque: '' })
+      usarErro(x)
+    }
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  })
   const pilula = (ativo: boolean, cor: 'sangue' | 'alerta' = 'sangue') => `rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
     cor === 'sangue'
       ? ativo ? 'border-sangue bg-sangue text-noite' : 'border-sangue/50 text-osso hover:border-sangue'
@@ -403,9 +419,13 @@ function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando
         <>
           <p className="hud mb-1 text-apagado">Erros comuns · {CATEGORIAS[item.categoria] ?? item.categoria}</p>
           <div className="flex flex-wrap gap-1" role="group" aria-label="Erros comuns">
-            {erros.map((x) => {
+            {erros.map((x, k) => {
               const ativo = lerErro(r.texto)?.id === x.id
-              return <button key={x.id} type="button" onClick={() => usarErro(x)} aria-pressed={ativo} title={`Etiqueta: ${tagDoErro(x)?.nome}`} className={pilula(ativo)}>{x.texto}</button>
+              return (
+                <button key={x.id} type="button" onClick={() => usarErro(x)} aria-pressed={ativo} title={`Etiqueta: ${tagDoErro(x)?.nome}${k < 9 ? ` · tecla ${k + 1}` : ''}`} className={pilula(ativo)}>
+                  {k < 9 && <span className="mr-1 font-mono opacity-60">{k + 1}</span>}{x.texto}
+                </button>
+              )
             })}
           </div>
           <p className="hud mb-1 mt-2 text-apagado">Tipo do ajuste</p>
@@ -463,6 +483,9 @@ function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando
         <button type="submit" disabled={!!problema || salvando} title={problema ?? 'Ctrl+Enter'} className={`${chip(true)} disabled:opacity-40`}>
           {salvando ? 'Salvando…' : r.modo === 'ajuste' ? 'Salvar' : `Marcar como ${r.modo === 'duplicado' ? 'duplicado' : 'ruído'}`} <span className="font-normal opacity-70">Ctrl+Enter</span>
         </button>
+        <button type="button" onClick={() => salvar(true)} disabled={!!problema || salvando} title={problema ?? 'Salva e abre o próximo item (Ctrl+Shift+Enter)'} className={`${chip(false)} disabled:opacity-40`}>
+          e próximo <span className="font-normal opacity-70">+Shift</span>
+        </button>
         {r.modo === 'ajuste' && tempoOk && (
           r.tempo == null
             ? <button type="button" onClick={marcar} className={chip(false)} title="Pausa o vídeo e guarda o momento (M)">Marcar momento</button>
@@ -498,11 +521,13 @@ function Detalhe({ item, itens, membroId, membroNome, posicao, sessao, foco, ir,
   const aprovado = item.etapa === 'aprovado'
   const podeAprovar = !aprovado && !rascunho && !acoes.aprovar.isPending
   const aprovar = () => { if (podeAprovar) acoes.aprovar.mutate(item, { onSuccess: () => ir(1) }) }
-  const salvar = (nota: string, tempo: number | null, modo: ModoNota) =>
+  const salvar = (nota: string, tempo: number | null, modo: ModoNota, proximo: boolean) =>
     acoes.anotar.mutate({ item, nota, tempo }, {
       onSuccess: () => {
-        if (modo === 'ajuste') { mudar({ texto: '', tag: null, tempo: null }); video.current?.play().catch(() => {}) }
+        if (modo === 'ajuste') mudar({ texto: '', tag: null, tempo: null })
         else mudar({ modo: 'ajuste', alvo: '', porque: '' })
+        if (proximo) ir(1)
+        else if (modo === 'ajuste') video.current?.play().catch(() => {})
       },
     })
   const erro = acoes.anotar.error ?? acoes.resolver.error ?? acoes.apagar.error ?? acoes.aprovar.error
@@ -510,7 +535,12 @@ function Detalhe({ item, itens, membroId, membroNome, posicao, sessao, foco, ir,
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (digitando(e) || e.ctrlKey || e.metaKey || e.altKey) return
-      if (e.key === 'n') { e.preventDefault(); campo.current?.focus() }
+      if (e.key === 'n') {
+        e.preventDefault()
+        const v = video.current
+        if (tempoOk && r.modo === 'ajuste' && r.tempo == null && v && !v.paused) marcar()   // N com o vídeo rodando: já guarda o momento
+        campo.current?.focus()
+      }
       else if (e.key === 'm' && tempoOk) { e.preventDefault(); marcar() }
       else if (e.key === 'A' && e.shiftKey) { e.preventDefault(); aprovar() }
     }
@@ -603,6 +633,7 @@ export function Catalogo() {
   const ajuste = params.get('erro')                 // filtro: 'erro:<id>' ou 'tag:<id>' nas anotações abertas
   const abertoId = params.get('id')
   const foco = params.get('foco') === '1'           // modo foco: tela inteira, prévia grande
+  const soRascunho = params.get('rasc') === '1'     // filtro: só itens com anotação escrita e não salva
   const url = (m: Record<string, string | null>) => setParams((p) => {
     const n = new URLSearchParams(p)
     n.set('cat', cat ?? 'todas'); n.set('prev', soPrevia ? '1' : '0')
@@ -644,7 +675,8 @@ export function Catalogo() {
   }, [abertasTodas])
   const visiveis = useMemo(() => daCat.filter((i) => (!etapa || i.etapa === etapa) && (!soPrevia || i.previa_path)
     && (!ajuste || ajustes.get(i.id)?.has(ajuste))
-    && (!busca || sem(`${i.id} ${i.nome}`).includes(sem(busca)))), [daCat, etapa, soPrevia, busca, ajuste, ajustes])
+    && (!soRascunho || comRascunho.has(i.id))
+    && (!busca || sem(`${i.id} ${i.nome}`).includes(sem(busca)))), [daCat, etapa, soPrevia, busca, ajuste, ajustes, soRascunho, comRascunho])
   const contaAjuste = (k: string) => daCat.filter((i) => ajustes.get(i.id)?.has(k)).length
   const cats = useMemo(() => [...new Set(itens.map((i) => i.categoria))], [itens])
   // item aberto; se saiu da lista (aprovado com filtro de etapa, por ex.), fica o que tomou o lugar dele
@@ -668,6 +700,21 @@ export function Catalogo() {
     setAbertoId(n.id)
     lista.current?.querySelector(`[data-id="${CSS.escape(n.id)}"]`)?.scrollIntoView({ block: 'nearest' })
   }
+  // Shift+J / Shift+K: pula para o próximo item que pede decisão (a revisar ou para conferir)
+  const irPendente = (d: 1 | -1) => {
+    for (let k = idx + d; k >= 0 && k < visiveis.length; k += d) {
+      const i = visiveis[k]
+      if (i.etapa === 'a revisar' || i.etapa === 'para conferir') { setAbertoId(i.id); lista.current?.querySelector(`[data-id="${CSS.escape(i.id)}"]`)?.scrollIntoView({ block: 'nearest' }); return }
+    }
+  }
+  const ruidoLote = async () => {
+    const alvo = itens.filter((i) => sel.has(i.id))
+    const motivo = prompt(`Marcar ${alvo.length} ite${alvo.length === 1 ? 'm' : 'ns'} como ruído. Motivo (ex.: ${MOTIVOS_RUIDO.join(', ')}):`, MOTIVOS_RUIDO[0])?.trim()
+    if (!alvo.length || !motivo) return
+    setLote({ feito: 0, total: alvo.length })
+    try { for (const [k, i] of alvo.entries()) { await acoesLote.anotar.mutateAsync({ item: i, nota: notaDeMarca('ruido', motivo, ''), tempo: null }); setLote({ feito: k + 1, total: alvo.length }) } setSel(new Set()) }
+    finally { setLote(null) }
+  }
   // abrir outro item (duplicado): mostra mesmo fora do filtro atual
   const abrir = (id: string) => {
     const i = itens.find((x) => x.id === id)
@@ -683,6 +730,7 @@ export function Catalogo() {
       if (e.key === 'Escape') { setFoco(false); setAjuda(false); return }
       if (e.key === '?') { e.preventDefault(); setAjuda((v) => !v); return }
       if (e.key === 'x' && aberto) { e.preventDefault(); alterna(aberto.id); return }
+      if (e.shiftKey && (e.key === 'J' || e.key === 'K')) { e.preventDefault(); irPendente(e.key === 'J' ? 1 : -1); return }
       const d = e.key === 'j' || e.key === 'ArrowDown' ? 1 : e.key === 'k' || e.key === 'ArrowUp' ? -1 : 0
       if (!d) return
       e.preventDefault()
@@ -698,10 +746,11 @@ export function Catalogo() {
 
   const ATALHOS = [['J / K  ↓ / ↑', 'item seguinte / anterior'], ['Espaço', 'play / pausa'], ['← →', 'um quadro'], ['[ ]', 'velocidade'],
     ['I / O / L', 'início / fim / tira o trecho em loop'], ['Z  ·  B', 'zoom (duplo clique) · fundo'], ['M', 'marcar momento'], ['N', 'escrever anotação'],
-    ['Ctrl+Enter', 'salvar anotação'], ['Shift+A', 'aprovar e ir ao próximo'], ['X', 'selecionar para aprovar em lote'], ['F  ·  Esc', 'modo foco · sair'], ['?', 'esta ajuda']]
+    ['Shift+J / K', 'próximo / anterior que pede decisão'], ['1 – 9', 'erro comum daquele número'], ['N (vídeo rodando)', 'pausa, guarda o momento e foca'],
+    ['Ctrl+Enter', 'salvar anotação'], ['Ctrl+Shift+Enter', 'salvar e ir ao próximo'], ['Shift+A', 'aprovar e ir ao próximo'], ['X', 'selecionar para aprovar em lote'], ['F  ·  Esc', 'modo foco · sair (no campo: sai do campo)'], ['?', 'esta ajuda']]
   const errosCat = errosDa(cat), tagsCat = tagsDa(cat)
   const select = 'rounded-md border border-borda bg-chao px-2 py-1 text-xs text-osso focus:border-osso-2 focus:outline-none'
-  const filtrando = !!(etapa || ep || ajuste || busca)
+  const filtrando = !!(etapa || ep || ajuste || busca || soRascunho)
   const rascunhosNaLista = visiveis.filter((i) => comRascunho.has(i.id)).length
 
   const filtros = (
@@ -748,7 +797,7 @@ export function Catalogo() {
         <label className="flex shrink-0 items-center gap-1.5 text-xs text-osso-2">
           <input type="checkbox" checked={soPrevia} onChange={(e) => url({ prev: e.target.checked ? '1' : '0' })} className="accent-[var(--color-osso)]" /> só com prévia
         </label>
-        {filtrando && <button onClick={() => url({ etapa: null, ep: null, erro: null, q: null })} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline">Limpar filtros</button>}
+        {filtrando && <button onClick={() => url({ etapa: null, ep: null, erro: null, q: null, rasc: null })} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline">Limpar filtros</button>}
         <span className="flex-1" />
         <button onClick={() => setFoco(!foco)} aria-pressed={foco} className={chip(foco)} title="Tela inteira, prévia grande (F)">{foco ? 'Sair do foco' : 'Modo foco'}</button>
         <button onClick={() => setAjuda(!ajuda)} aria-pressed={ajuda} className={chip(ajuda)} title="Atalhos (?)">?</button>
@@ -762,10 +811,13 @@ export function Catalogo() {
       <button onClick={aprovarLote} disabled={!!lote} className="rounded-md bg-vivo px-3 py-1 text-xs font-bold text-noite disabled:opacity-50">
         {lote ? `Aprovando ${lote.feito}/${lote.total}…` : 'Aprovar selecionados'}
       </button>
+      <button onClick={ruidoLote} disabled={!!lote} className="rounded-md border border-alerta px-3 py-1 text-xs font-bold text-alerta disabled:opacity-50" title="Marca todos os selecionados como ruído, com um motivo">
+        Marcar como ruído
+      </button>
       <button onClick={() => setSel(new Set(visiveis.map((i) => i.id)))} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline">Selecionar os {visiveis.length} da lista</button>
       <button onClick={() => setSel(new Set())} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline">Limpar</button>
       {[...sel].some((id) => comRascunho.has(id)) && <span className="text-xs text-alerta">itens com anotação escrita ficam de fora</span>}
-      {acoesLote.aprovar.error && <span className="text-xs text-sangue" role="alert">Não aprovou: {acoesLote.aprovar.error.message}</span>}
+      {(acoesLote.aprovar.error ?? acoesLote.anotar.error) && <span className="text-xs text-sangue" role="alert">Não deu: {(acoesLote.aprovar.error ?? acoesLote.anotar.error)!.message}</span>}
     </div>
   )
 
@@ -775,7 +827,12 @@ export function Catalogo() {
     <div className={`flex min-h-0 flex-col overflow-hidden rounded-md border border-borda ${foco ? 'h-full' : 'lg:max-h-[calc(100dvh-3rem)]'}`}>
       <p className="hud flex items-center justify-between border-b border-borda bg-chao px-3 py-1.5 text-apagado">
         <span>{visiveis.length} ite{visiveis.length === 1 ? 'm' : 'ns'}</span>
-        {rascunhosNaLista > 0 && <span className="text-alerta" title="Itens com anotação escrita e não salva">✎ {rascunhosNaLista} rascunho{rascunhosNaLista === 1 ? '' : 's'}</span>}
+        {(rascunhosNaLista > 0 || soRascunho) && (
+          <button onClick={() => url({ rasc: soRascunho ? null : '1' })} aria-pressed={soRascunho} className={`text-alerta underline-offset-4 hover:underline ${soRascunho ? 'underline' : ''}`}
+            title={soRascunho ? 'Mostrar todos' : 'Mostrar só os itens com anotação escrita e não salva'}>
+            ✎ {rascunhosNaLista} rascunho{rascunhosNaLista === 1 ? '' : 's'}{soRascunho ? ' · ver todos' : ''}
+          </button>
+        )}
       </p>
       <ul ref={lista} className="min-h-0 flex-1 divide-y divide-borda overflow-y-auto" aria-label="Itens">
         {visiveis.map((i) => {

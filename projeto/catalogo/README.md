@@ -61,6 +61,7 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - **Erros comuns e etiquetas por categoria:** cada tipo de item só mostra o que faz sentido (objeto não tem "Animação errada"; som tem Volume e Corte; tela tem Texto/tradução e Layout; cenário tem Ambientação e Falta/sobra; malha/textura para tudo que tem modelo, regra 14). Um clique põe a etiqueta e o começo do texto. Lista em `plataforma/app/src/catalogo-tags.ts` (`TAGS`, `ERROS`, campo `cats`).
   - **Rascunho guardado:** o que você escreve fica no navegador (localStorage) até salvar ou limpar; F5, trocar de item ou fechar a aba não apagam. Item com rascunho tem ✎ na lista.
   - **Aprovar bloqueado com rascunho:** escreveu algo, o Aprovar (e o Shift+A) fica desligado até salvar ou limpar; o lote também pula esses itens. Aprovar leva ao próximo item.
+  - **Mais rápido:** teclas **1–9** aplicam o erro comum daquele número; **N** com o vídeo rodando pausa e já guarda o momento; **Ctrl+Shift+Enter** (ou "e próximo") salva e abre o próximo item; **Shift+J/K** pula para o próximo item que pede decisão (a revisar ou para conferir); **Esc** no campo sai dele; "✎ N rascunhos" no topo da lista filtra os itens com texto não salvo; no lote, **Marcar como ruído** marca todos os selecionados com um motivo.
   - **URL guarda o lugar:** categoria, filtros, busca, item aberto e modo foco ficam na URL (F5 volta ao mesmo ponto; dá para mandar o link).
   - **Filtro Anotação:** a lista mostra só os itens com aquela marca, erro comum ou tipo de ajuste nas anotações abertas.
   - **Atual × anterior:** quando existe prévia anterior, a prévia ganha os botões **Atual vN · Anterior vN · Lado a lado** (com "juntas": a anterior segue play, pausa, posição e velocidade da atual). Cada player marca na linha do tempo as anotações da própria versão.
@@ -69,7 +70,7 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - **Filtro por episódio:** o menu mostra quantos itens de cada episódio ainda não estão aprovados.
   - **Aprovar em lote:** marcar os itens (caixa ou X) e clicar em **Aprovar selecionados**.
   - **Modo foco (F):** tela inteira, com a lista estreita e a prévia grande. Esc sai.
-  - **Atalhos (?):** J/K item · Espaço play · ← → quadro · [ ] velocidade · I/O/L trecho · Z zoom · B fundo · M momento · N anotar · Shift+A aprovar e ir ao próximo · X selecionar.
+  - **Atalhos (?):** J/K item · Espaço play · ← → quadro · [ ] velocidade · I/O/L trecho · Z zoom · B fundo · M momento · N anotar · 1–9 erro comum · Ctrl+Shift+Enter salvar e próximo · Shift+J/K próximo pendente · Shift+A aprovar e ir ao próximo · X selecionar.
 - **Revisão (sessão):**
   - **Começar revisão** abre uma sessão sua (uma por membro).
   - Tudo o que você anota ou aprova a partir daí entra nela.
