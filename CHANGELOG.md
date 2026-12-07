@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-07 · jose (Claude) · EP39: itens das mesas centralizados no tampo (centro medido com marcadores sobre o sprite da mesa) e agrupados, sobre a superfície, sem flutuar nem atravessar.
 - 2026-12-07 · jose (Claude) · EP39: itens das mesas assentados no tampo (altura = 95% da caixa da mesa, antes flutuavam) e puxados para dentro do tampo.
 - 2026-12-07 · jose (Claude) · EP39 versão final revisada: mesa inteira do jogo (`furniture_tables_high_01_12`; a `_8` era meia mesa e aparecia cortada) com as peças ajustadas ao tampo; cercas e portões dos cercados de vaca/ovelha voltam (a limpeza do pátio escondia as do cercado das vacas).
 - 2026-12-07 · jose (Claude) · EP39 pronto para o final: voz real do ElevenLabs (`audio/n39_elevenlabs.mp3`, 130 s) com tempos alinhados (`audio/n39.tempos.txt`, custo 0,13); roteiro `aprovado` (pedido do Jose); 1,5 s de respiro depois do CTA. Vaca no gancho conferida em todas as cenas (1, 2, 4, 8): cascos no gancho de ferro, cabeça perto do chão. A vaca "voando" acima do gancho é o desenho da main (PR #155: quadro 0 do Cow_OnHook, 0,75 acima do chão, gancho pequeno); o `.bat` sem argumento não acha esta branch (a `branches.txt` da main não tem o 39): rodar com a branch no argumento.

@@ -88,7 +88,7 @@ window.__TILES.push((async () => { try { const IDX = (await import('./assets/pz/
   for (const c of cats) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
   if (PZ.hasMesh('fleshingtool')) { MAO.rasp = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('fleshingtool', (PZ.MODELS.mesh.fleshingtool || {}).tex || 'fleshingtool')); MAO.rasp.visible = false; }
   NA_MESA.forEach(([m, n, di, dj, ry]) => { if (!PZ.hasMesh(n)) return; const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, 1.94 * (ESC_MESA[n] || 1)), g = new THREE.Group(); it.rotation.x = DEITA[n] || 0; g.add(it); g.rotation.y = ry; g.updateMatrixWorld(true);
-    const bb = new THREE.Box3().setFromObject(it); it.position.y -= bb.min.y; g.position.set(IM + OI - .06 + di * .45, TOPO(MESAS[m]), JM[m] + OJ - .2 + dj * .5); FZ.C.G.add(g); });
+    const bb = new THREE.Box3().setFromObject(it); it.position.y -= bb.min.y; g.position.set(IM + .01 + di * .4, TOPO(MESAS[m]), JM[m] + .05 + dj * .4); FZ.C.G.add(g); });
   } catch (e) { console.warn('ep39 mesas:', e); } })());
 const PELE_S = FZ.C.obj('crafted_05_132', -3, JS.suporte, { w: .8, d: .8 }); PELE_S.visible = false;   // couro esticado no suporte (some e volta pela cena)
 const tintaPele = cor => PELE_S.traverse(o => { if (o.material && o.material.color) o.material.color.set(cor); });
