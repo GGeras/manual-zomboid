@@ -1,47 +1,108 @@
 // Etiquetas das anotações do catálogo: o revisor escolhe o tipo do ajuste e o texto vai como "[Tipo] texto".
 // Sem mudança no banco: a etiqueta mora no começo da própria nota. O .txt agrupa por etiqueta e diz onde corrigir,
 // para o Claude ir direto ao ponto (menos leitura de código = menos token).
+//
+// Cada etiqueta e cada erro comum vale só para as categorias em que faz sentido (`cats`; sem `cats` = todas):
+// "Animação errada" não aparece para objeto, "Volume" só aparece para som etc.
+// "Duplicado" e "Ruído" são marcas do item no catálogo (não um ajuste no código) e pedem justificativa.
 
-export type Tag = { id: string; nome: string; onde: string }
+export type Tag = { id: string; nome: string; onde: string; cats?: string[] }
+
+// grupos de categorias
+const ANIMADO = ['personagem', 'zumbi', 'animal', 'animacao', 'acao']    // tem esqueleto e clipe
+const HUMANO = ['personagem', 'zumbi', 'animacao', 'acao']               // tem mãos e roupa
+const MALHA = ['personagem', 'zumbi', 'animal', 'objeto', 'modelo', 'veiculo', 'movel', 'cenario']
+const NO_MUNDO = ['objeto', 'modelo', 'veiculo', 'movel', 'cenario', 'efeito', 'acao']  // posição/rotação no lugar
+const COM_TEMPO = ['animacao', 'acao', 'animal', 'efeito', 'clima']     // tem duração / loop
+const COM_LUZ = ['personagem', 'zumbi', 'animal', 'animacao', 'acao', 'objeto', 'modelo', 'veiculo', 'movel', 'cenario', 'clima', 'efeito']
 
 export const TAGS: Tag[] = [
-  { id: 'animacao', nome: 'Animação', onde: 'ação v3 do item (empunhar.js, tomar.js, engine.js → pose) ou clip em pz.js → AJUSTE_CLIP' },
-  { id: 'ambiente', nome: 'Ambientação', onde: 'cenarios.js / tiles.js — lugar aprovado é travado (canal/lugares-de-gravacao.md); avisar o Jose' },
-  { id: 'pose', nome: 'Pose / mãos', onde: 'pz.js → AJUSTE_CLIP (ossos) ou a ação v3 do item' },
-  { id: 'pes', nome: 'Pés / chão', onde: 'pz.js → AJUSTE_CLIP (raiz e altura)' },
-  { id: 'velocidade', nome: 'Velocidade', onde: 'pz.js → AJUSTE_CLIP (velocidade)' },
-  { id: 'loop', nome: 'Loop / trecho', onde: 'pz.js → AJUSTE_CLIP (início, fim, volta do loop)' },
-  { id: 'posicao', nome: 'Posição', onde: 'parâmetros do item (arquivo indicado)' },
-  { id: 'rotacao', nome: 'Rotação', onde: 'parâmetros do item (arquivo indicado)' },
-  { id: 'escala', nome: 'Escala', onde: 'parâmetros do item (arquivo indicado)' },
-  { id: 'roupa', nome: 'Roupa / cor', onde: 'pz.js (SOBREVIVENTE / ZUMBIS) ou textura do modelo' },
-  { id: 'atravessa', nome: 'Atravessa', onde: 'pose ou posição: o que encosta no quê' },
-  { id: 'som', nome: 'Som', onde: 'arquivo de som do jogo usado pelo item' },
-  { id: 'luz', nome: 'Luz / câmera', onde: 'prévia (catalogo.js) — avisar o Jose, não mexer sozinho' },
+  // movimento
+  { id: 'animacao', nome: 'Animação', cats: ANIMADO, onde: 'ação v3 do item (empunhar.js, tomar.js, engine.js → pose) ou clip em pz.js → AJUSTE_CLIP' },
+  { id: 'pose', nome: 'Pose / mãos', cats: HUMANO, onde: 'pz.js → AJUSTE_CLIP (ossos) ou a ação v3 do item' },
+  { id: 'pes', nome: 'Pés / chão', cats: ANIMADO, onde: 'pz.js → AJUSTE_CLIP (raiz e altura)' },
+  { id: 'velocidade', nome: 'Velocidade', cats: COM_TEMPO, onde: 'pz.js → AJUSTE_CLIP (velocidade) ou parâmetros do efeito/clima' },
+  { id: 'loop', nome: 'Loop / trecho', cats: COM_TEMPO, onde: 'pz.js → AJUSTE_CLIP (início, fim, volta do loop) ou duração do efeito/clima' },
+  { id: 'atravessa', nome: 'Atravessa', cats: [...ANIMADO, 'objeto', 'modelo', 'veiculo', 'movel', 'cenario'], onde: 'pose ou posição: o que encosta no quê' },
+  // aparência
+  { id: 'malha', nome: 'Malha / textura', cats: MALHA, onde: 'media/models_X + media/textures pelo pipeline (pipeline/pz/add_meshes.py, add_worlditems.py, add_animais.py) — regra 14' },
+  { id: 'roupa', nome: 'Roupa / cor', cats: ['personagem', 'zumbi', 'animacao', 'acao'], onde: 'pz.js (SOBREVIVENTE / ZUMBIS) ou textura do modelo' },
+  { id: 'posicao', nome: 'Posição', cats: NO_MUNDO, onde: 'parâmetros do item (arquivo indicado)' },
+  { id: 'rotacao', nome: 'Rotação', cats: NO_MUNDO, onde: 'parâmetros do item (arquivo indicado)' },
+  { id: 'escala', nome: 'Escala', cats: [...MALHA, 'efeito'], onde: 'parâmetros do item (arquivo indicado)' },
+  { id: 'intensidade', nome: 'Intensidade', cats: ['efeito', 'clima'], onde: 'parâmetros do efeito/clima (arquivo indicado): quantidade, opacidade, cor' },
+  // lugar
+  { id: 'ambiente', nome: 'Ambientação', cats: ['cenario', 'clima'], onde: 'cenarios.js / tiles.js — lugar aprovado é travado (canal/lugares-de-gravacao.md); avisar o Jose' },
+  { id: 'elementos', nome: 'Falta / sobra', cats: ['cenario'], onde: 'cenarios.js (função do lugar) — só elemento que existe no jogo; lugar aprovado é travado' },
+  // tela
+  { id: 'texto', nome: 'Texto / tradução', cats: ['tela'], onde: 'info-validada/nomes-ptbr.md (nunca _nao-usar.md) e a cfg da tela' },
+  { id: 'layout', nome: 'Layout', cats: ['tela'], onde: 'cfg da tela — comparar com o print em referencias/telas-do-jogo/' },
+  { id: 'icone', nome: 'Ícone', cats: ['tela', 'objeto'], onde: 'ícone do jogo (Item_*, pz:Mood_*, pz:Status_*)' },
+  // som
+  { id: 'som', nome: 'Som', cats: ['som', 'animacao', 'acao', 'animal', 'zumbi', 'efeito', 'clima', 'veiculo'], onde: 'arquivo de som do jogo usado pelo item' },
+  { id: 'volume', nome: 'Volume', cats: ['som'], onde: 'canal/padrao-audio.md (o build.py aplica) — não mexer no arquivo do jogo' },
+  { id: 'corte', nome: 'Corte / tempo', cats: ['som'], onde: 'início/fim do trecho usado (parâmetros do item)' },
+  // geral
+  { id: 'luz', nome: 'Luz / câmera', cats: COM_LUZ, onde: 'prévia (catalogo.js) — avisar o Jose, não mexer sozinho' },
   { id: 'fiel', nome: 'Fidelidade', onde: 'comparar com o jogo (pasta media); corrigir só o que diverge' },
+]
+
+// Marcas do item no catálogo: não pedem ajuste no código, pedem limpar o catálogo. Justificativa obrigatória.
+export const MARCAS: Tag[] = [
+  { id: 'duplicado', nome: 'Duplicado', onde: 'projeto/catalogo/catalogo.json — manter um só (o indicado), trocar o uso nos episódios e tirar o outro; avisar o Jose' },
+  { id: 'ruido', nome: 'Ruído', onde: 'projeto/catalogo/catalogo.json — tirar do catálogo o que não serve (não apagar arquivo do jogo); avisar o Jose' },
+]
+
+// Motivos prontos do "Ruído": o revisor escolhe um e pode completar.
+export const MOTIVOS_RUIDO = [
+  'Sobra de teste',
+  'Não é usado em nada',
+  'Prévia vazia ou quebrada',
+  'Não é do jogo',
+  'Variação sem diferença visível',
 ]
 
 // Erros comuns: um clique preenche a etiqueta e o começo do texto ("[Animação] Animação certa, mas fraca. …").
 // O revisor só completa o detalhe. O filtro da lista usa o mesmo texto para achar os itens com cada erro.
-export type Erro = { id: string; texto: string; tag: string }
+export type Erro = { id: string; texto: string; tag: string; cats?: string[] }
 
 export const ERROS: Erro[] = [
   { id: 'nao-fiel', texto: 'Não está fiel ao jogo', tag: 'fiel' },
-  { id: 'anim-fraca', texto: 'Animação certa, mas fraca', tag: 'animacao' },
-  { id: 'anim-errada', texto: 'Animação errada', tag: 'animacao' },
-  { id: 'ambiente', texto: 'Ambientação não está fiel ao jogo', tag: 'ambiente' },
-  { id: 'pe-desliza', texto: 'Pé desliza ou flutua', tag: 'pes' },
-  { id: 'atravessa', texto: 'Atravessa objeto ou corpo', tag: 'atravessa' },
-  { id: 'rapida', texto: 'Rápida demais', tag: 'velocidade' },
-  { id: 'lenta', texto: 'Lenta demais', tag: 'velocidade' },
-  { id: 'loop', texto: 'Loop com pulo', tag: 'loop' },
-  { id: 'roupa', texto: 'Roupa ou cor errada', tag: 'roupa' },
-  { id: 'tamanho', texto: 'Tamanho errado', tag: 'escala' },
-  { id: 'som', texto: 'Som errado ou fora de tempo', tag: 'som' },
-  { id: 'camera', texto: 'Câmera ou luz atrapalha', tag: 'luz' },
+  { id: 'anim-fraca', texto: 'Animação certa, mas fraca', tag: 'animacao', cats: ANIMADO },
+  { id: 'anim-errada', texto: 'Animação errada', tag: 'animacao', cats: ANIMADO },
+  { id: 'mao', texto: 'Mão não segura o item', tag: 'pose', cats: ['acao', 'animacao'] },
+  { id: 'pe-desliza', texto: 'Pé desliza ou flutua', tag: 'pes', cats: ANIMADO },
+  { id: 'atravessa', texto: 'Atravessa objeto ou corpo', tag: 'atravessa', cats: [...ANIMADO, 'objeto', 'modelo', 'veiculo', 'movel', 'cenario'] },
+  { id: 'rapida', texto: 'Rápida demais', tag: 'velocidade', cats: COM_TEMPO },
+  { id: 'lenta', texto: 'Lenta demais', tag: 'velocidade', cats: COM_TEMPO },
+  { id: 'loop', texto: 'Loop com pulo', tag: 'loop', cats: COM_TEMPO },
+  { id: 'roupa', texto: 'Roupa ou cor errada', tag: 'roupa', cats: ['personagem', 'zumbi', 'animacao', 'acao'] },
+  { id: 'textura', texto: 'Textura errada ou faltando', tag: 'malha', cats: MALHA },
+  { id: 'malha', texto: 'Forma feita à mão (o jogo tem a malha)', tag: 'malha', cats: MALHA },
+  { id: 'flutua', texto: 'Flutua ou afunda no chão', tag: 'posicao', cats: ['objeto', 'modelo', 'veiculo', 'movel', 'cenario'] },
+  { id: 'virado', texto: 'Virado para o lado errado', tag: 'rotacao', cats: NO_MUNDO },
+  { id: 'tamanho', texto: 'Tamanho errado', tag: 'escala', cats: [...MALHA, 'efeito'] },
+  { id: 'fraco', texto: 'Fraco demais', tag: 'intensidade', cats: ['efeito', 'clima'] },
+  { id: 'forte', texto: 'Forte demais', tag: 'intensidade', cats: ['efeito', 'clima'] },
+  { id: 'ambiente', texto: 'Ambientação não está fiel ao jogo', tag: 'ambiente', cats: ['cenario', 'clima'] },
+  { id: 'falta', texto: 'Falta elemento do jogo', tag: 'elementos', cats: ['cenario'] },
+  { id: 'texto', texto: 'Texto diferente do jogo', tag: 'texto', cats: ['tela'] },
+  { id: 'layout', texto: 'Layout diferente do print', tag: 'layout', cats: ['tela'] },
+  { id: 'som', texto: 'Som errado ou fora de tempo', tag: 'som', cats: ['som', 'animacao', 'acao', 'animal', 'zumbi', 'efeito', 'clima', 'veiculo'] },
+  { id: 'alto', texto: 'Alto demais', tag: 'volume', cats: ['som'] },
+  { id: 'baixo', texto: 'Baixo demais', tag: 'volume', cats: ['som'] },
+  { id: 'cortado', texto: 'Cortado no começo ou no fim', tag: 'corte', cats: ['som'] },
+  { id: 'camera', texto: 'Câmera ou luz atrapalha', tag: 'luz', cats: COM_LUZ },
 ]
 
+const vale = (x: { cats?: string[] }, cat: string | null | undefined) => !cat || !x.cats || x.cats.includes(cat)
+/** Etiquetas de ajuste que fazem sentido para a categoria do item. */
+export const tagsDa = (cat: string | null | undefined) => TAGS.filter((t) => vale(t, cat))
+/** Erros comuns que fazem sentido para a categoria do item. */
+export const errosDa = (cat: string | null | undefined) => ERROS.filter((e) => vale(e, cat))
+
 export const tagDoErro = (e: Erro) => TAGS.find((t) => t.id === e.tag) ?? null
+const TODAS = [...TAGS, ...MARCAS]
 
 /** Erro comum que abre a anotação (depois da etiqueta), ou null. */
 export function lerErro(nota: string): Erro | null {
@@ -51,15 +112,30 @@ export function lerErro(nota: string): Erro | null {
 
 const PADRAO = /^\[([^\]]{1,24})\]\s*/
 
-/** "[Velocidade] mais lenta" → { tag: TAGS(velocidade), texto: 'mais lenta' }. Sem etiqueta: tag null. */
+/** "[Velocidade] mais lenta" → { tag: TAGS(velocidade), texto: 'mais lenta' }. Sem etiqueta: tag null. Lê também as marcas. */
 export function lerTag(nota: string): { tag: Tag | null; texto: string } {
   const m = nota.match(PADRAO)
   if (!m) return { tag: null, texto: nota }
-  const tag = TAGS.find((t) => t.nome.toLowerCase() === m[1].toLowerCase() || t.id === m[1].toLowerCase()) ?? null
+  const tag = TODAS.find((t) => t.nome.toLowerCase() === m[1].toLowerCase() || t.id === m[1].toLowerCase()) ?? null
   return tag ? { tag, texto: nota.slice(m[0].length) } : { tag: null, texto: nota }
 }
 
 export function comTag(tag: Tag | null, texto: string) {
   const t = texto.trim()
   return tag ? `[${tag.nome}] ${t}` : t
+}
+
+/** Nota de marca: "[Duplicado] de animal.cow — mesma malha" · "[Ruído] Sobra de teste — nunca entrou em vídeo". */
+export function notaDeMarca(marca: 'duplicado' | 'ruido', alvo: string, porque: string) {
+  const m = MARCAS.find((x) => x.id === marca)!
+  const a = alvo.trim(), p = porque.trim()
+  return comTag(m, marca === 'duplicado' ? `de ${a}${p ? ` — ${p}` : ''}` : `${a}${p ? ` — ${p}` : ''}`)
+}
+
+/** Lê uma nota de marca de volta: { marca, alvo, porque } ou null. */
+export function lerMarca(nota: string): { marca: 'duplicado' | 'ruido'; alvo: string; porque: string } | null {
+  const { tag, texto } = lerTag(nota)
+  if (!tag || (tag.id !== 'duplicado' && tag.id !== 'ruido')) return null
+  const [a, ...r] = texto.split(' — ')
+  return { marca: tag.id, alvo: tag.id === 'duplicado' ? a.replace(/^de\s+/, '').trim() : a.trim(), porque: r.join(' — ').trim() }
 }
