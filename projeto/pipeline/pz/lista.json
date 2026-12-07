@@ -75,7 +75,7 @@
    "BookHand.fbx"
   ]
  },
- "tex": {
+ "tex": {"cowskel_butchered": "textures/Body/CowBull_Skeleton_Butchered.png", 
   "w_shovel": "textures/weapons/2handed/Shovel.png",
   "hair_blonde": "textures/Hair_Blonde.png",
   "hairshort": "textures/HairShort.png",

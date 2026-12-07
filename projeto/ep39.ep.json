@@ -1,0 +1,66 @@
+{
+ "_ajuda": "Preencha e rode: python3 pipeline/build.py 39   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i",
+ "num": "39",
+ "nome": "Couro",
+ "vo": "audio/n39.mp3",
+ "vo_db": 1.5,
+ "musica": "barricading",
+ "musica_lufs": -33,
+ "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
+ "sfx": [
+  [
+   "zombierand1",
+   {
+    "c": 0,
+    "dt": 1.0
+   },
+   -21
+  ]
+ ],
+ "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
+ "capa": {
+  "t": 10.0,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "SEM GANCHO",
+    "osso"
+   ],
+   [
+    "SEM",
+    "osso"
+   ],
+   [
+    "COURO",
+    "vermelho"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "B42",
+   "cor": "#e0263f"
+  }
+ },
+ "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
+ "post": {
+  "titulo": "Como fazer couro no Project Zomboid B42 (da pele à mochila)",
+  "gancho": "Esquartejou o animal no chão? Perdeu o couro.",
+  "pontos": [
+   "A pele só sai no gancho",
+   "Raspadeira tira carne e pelo",
+   "Cérebro + água = mistura de curtimento",
+   "Secar: 7 dias de jogo a 20 °C ou mais",
+   "Tiras: 25, 12 e 6"
+  ],
+  "pergunta": "Qual peça você faria primeiro?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ },
+ "roteiro": "[tenso] Esquartejou o animal no chão? Perdeu o couro. [calmo] A pele só sai no gancho. Daí são quatro passos: remover carne, remover pelo, curtir e secar. [confiante] Cada passo tem sua estação: o cavalete, o barril de tanino e o suporte de secagem. [curioso] No cavalete, a raspadeira tira a carne e depois o pelo. E ela gasta. [calmo] A de osso sai com Entalhe dois, uma faca e um osso. [sério] Para curtir, precisa de cérebro. Ele vem da cabeça do animal, se ela não estiver podre. [calmo] Cérebro numa tigela com água vira a mistura. No barril, o couro sai curtido e molhado. [sério] Molhado não serve. Pendura no suporte: sete dias de jogo, com vinte graus ou mais. Chuva para tudo. [empolgado] Seco, vira tiras: vinte e cinco do grande, doze do médio, seis do pequeno. [confiante] E as peças: saco de pele com Costura um, jaqueta com quatro, mochila com cinco. [curioso] Qual peça você faria primeiro?"
+}

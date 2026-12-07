@@ -1,0 +1,115 @@
+{
+ "_ajuda": "Preencha e rode: previa.bat 38 (universal)",
+ "num": "38",
+ "nome": "Abate",
+ "vo": "audio/n38.mp3",
+ "vo_db": 1.5,
+ "musica": "work_fast",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "animal_cow_vocal_idle_04",
+   {
+    "f": 4,
+    "dt": 0.3
+   },
+   -14
+  ],
+  [
+   "vehicle_engine_1",
+   {
+    "c": 8,
+    "dt": 0.0
+   },
+   -16
+  ],
+  [
+   "vehicle_skid",
+   {
+    "c": 8,
+    "k": 0.18
+   },
+   -15
+  ],
+  [
+   "VehicleCrash1",
+   {
+    "c": 8,
+    "k": 0.3
+   },
+   -9
+  ],
+  [
+   "animal_cow_vocal_stressed_01",
+   {
+    "c": 8,
+    "k": 0.32
+   },
+   -13
+  ]
+ ],
+ "capa": {
+  "t": 8.0,
+  "zoom": 1.05,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "NO CHÃO",
+    "osso"
+   ],
+   [
+    "PERDE CARNE",
+    "vermelho"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "GANCHO: 4,7×",
+   "cor": "#e0263f"
+  }
+ },
+ "post": {
+  "titulo": "Abate e carne no Project Zomboid: gancho, faca e nível (B42)",
+  "gancho": "Esquartejar no chão dá menos carne e nenhum couro: no gancho, rende quase cinco vezes mais.",
+  "pontos": [
+   "Chão: menos carne e nenhum couro",
+   "Gancho: cerca de 4,7 vezes mais",
+   "Gancho de Açougueiro: Carpintaria 3, 2 Tábuas, 2 Pregos, 1 Gancho Grande",
+   "Abate: a cada 2 níveis, +10% (nível 10: +50%)",
+   "Depois de 12 h rende menos; atropelado, metade e carne pior"
+  ],
+  "pergunta": "Você já esquartejou no chão sem saber?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ },
+ "roteiro": "[tenso] Esquartejou o animal no chão? Perdeu carne e todo o couro. [surpreso] No gancho, o mesmo animal rende quase cinco vezes mais. [calmo] Primeiro, uma faca. Sem ela, Esquartejar fica bloqueado. [confiante] O gancho você mesmo faz: Carpintaria três, martelo, duas tábuas, dois pregos e um gancho grande. [sério] Vaca, porco, ovelha e cervo vão ao gancho. Galinha, peru e coelho, não. [curioso] Com Abate zero, toda a carne sai Corte Ruim. O nível é que traz o Corte Nobre. [empolgado] E a cada dois níveis, até cinquenta por cento mais carne. [sério] Esperou demais? Depois de doze horas, rende cada vez menos. [sério] Animal atropelado? Rende só metade, e com carne bem pior. [calmo] Leve um balde: no gancho, o sangue é coletado. Sem ele, escorre. [curioso] No fim, sobra o esqueleto, e dele saem os ossos. [curioso] Use faca, balde e gancho. Você já esquartejou no chão sem saber?",
+ "sem_sufixo": true,
+ "fatos": [
+  "aba-chao-menos",
+  "aba-gancho-fator",
+  "aba-faca",
+  "aba-gancho-receita",
+  "aba-gancho-quem",
+  "aba-nivel-corte",
+  "aba-nivel-quantidade",
+  "aba-tempo",
+  "aba-atropelado",
+  "aba-sangue",
+  "aba-esqueleto"
+ ],
+ "itens": [
+  "Item_Steak",
+  "Item_HuntingKnife",
+  "Item_Hammer",
+  "Item_Plank",
+  "Item_Nails",
+  "Item_LargeHook",
+  "Item_Bucket",
+  "Item_Skull_CowFemale"
+ ]
+}
