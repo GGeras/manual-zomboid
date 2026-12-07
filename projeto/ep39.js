@@ -67,18 +67,18 @@ const ST = { gancho: W(-3, JS.gancho), cavalete: W(-3, JS.cavalete), balde: W(-3
 // pátio limpo: some o capim, as flores e os arbustos da faixa das estações e entra terra batida com lajes por baixo (a vegetação continua em volta)
 const _v = new THREE.Vector3(), _bx0 = new THREE.Box3(), _sz = new THREE.Vector3();
 { const A = W(-6.6, -.6), B = W(-.4, 11.2), x0 = Math.min(A.x, B.x), x1 = Math.max(A.x, B.x), z0 = Math.min(A.z, B.z), z1 = Math.max(A.z, B.z);
-  FZ.C.G.traverse(o => { if (o === FZ.C.G || !(o.isMesh || o.isSprite)) return; _bx0.setFromObject(o); if (_bx0.isEmpty()) return; _bx0.getSize(_sz); if (_sz.x > 3.5 || _sz.z > 3.5) return;
+  FZ.C.G.traverse(o => { if (o === FZ.C.G || !(o.isMesh || o.isSprite)) return; _bx0.setFromObject(o); if (_bx0.isEmpty()) return; if (/^(fencing|fixtures_doors_fences)/.test((o.userData && o.userData.tile) || '')) return;   // cercas e portões dos cercados ficam _bx0.getSize(_sz); if (_sz.x > 3.5 || _sz.z > 3.5) return;
     o.getWorldPosition(_v); if (_v.x > x0 && _v.x < x1 && _v.z > z0 && _v.z < z1) o.visible = false; }); }
 FZ.C.chao(PISO.terra, -6, 0, -1, 10, { y: .03, seed: 21 });
 FZ.C.chao(PISO.madeira, -5, 0, -2, 10, { y: .035 });   // estrado de madeira sob toda a linha de trabalho (estações + mesas)
 FZ.C.obj('carpentry_02_116', -5.8, .1, { w: .8, d: .8 }); FZ.C.placa('camping_01_32', -5.1, 10.1); FZ.C.placa('camping_01_34', -4.5, 10.2);
 
 FZ.C.obj('crafted_05_76', -3, JS.cavalete, { w: .6, d: .6 }); FZ.C.obj('crafted_05_73', -3, JS.balde, { w: .5, d: .5 }); FZ.C.obj('crafted_05_74', -3, JS.suporte, { w: .9, d: .9 });
-const MESAS = JM.map(j => FZ.C.obj('furniture_tables_high_01_8', IM, j, { w: .8, d: .8 }));
+const MESAS = JM.map(j => FZ.C.obj('furniture_tables_high_01_12', IM, j, { w: .8, d: .8 }));
 // ferramentas e peças do tema em cima das mesas: malha + textura do jogo (regra 14), carregadas do lote da categoria (add_itens.py) antes do 1º quadro
 // [mesa, malha, di, dj, giro]
 const ESC_MESA = { bowlground: .55, bowlbraintan: .55, animalbrain: 1, cuttingboard_wood_ground: .7, cow_skull: .7, bones_ground: .7, rolledhide_large: .6, twine: .5 };   // tamanho na mesa de .8 (escala do personagem); o resto 1:1 (ferramenta pequena)
-const TOPO = me => me.userData.h + .005, OI = .28, OJ = .12;   // o tampo desenhado no sprite aparece mais perto da câmera que o centro da caixa: itens puxados (OI, OJ)
+const TOPO = me => me.userData.h * .95, OI = .28, OJ = .12;   // o tampo desenhado no sprite aparece mais perto da câmera que o centro da caixa: itens puxados (OI, OJ)
 const DEITA = { bowlground: -Math.PI / 2, bowlbraintan: -Math.PI / 2 };   // tigelas do chão vêm de pé: deitadas com a boca para cima
 const NA_MESA = [
   [0, 'cuttingboard_wood_ground', -.05, -.08, .3], [0, 'cow_skull', .12, .2, 2.4], [0, 'bones_ground', -.2, .22, .8], [0, 'whetstone', .22, -.22, 1.2], [0, 'sharpbone', .02, -.05, 2.0],
@@ -88,7 +88,7 @@ window.__TILES.push((async () => { try { const IDX = (await import('./assets/pz/
   for (const c of cats) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
   if (PZ.hasMesh('fleshingtool')) { MAO.rasp = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('fleshingtool', (PZ.MODELS.mesh.fleshingtool || {}).tex || 'fleshingtool')); MAO.rasp.visible = false; }
   NA_MESA.forEach(([m, n, di, dj, ry]) => { if (!PZ.hasMesh(n)) return; const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, 1.94 * (ESC_MESA[n] || 1)), g = new THREE.Group(); it.rotation.x = DEITA[n] || 0; g.add(it); g.rotation.y = ry; g.updateMatrixWorld(true);
-    const bb = new THREE.Box3().setFromObject(it); it.position.y -= bb.min.y; g.position.set(IM + OI + di * .6, TOPO(MESAS[m]), JM[m] + OJ + dj * .9); FZ.C.G.add(g); });
+    const bb = new THREE.Box3().setFromObject(it); it.position.y -= bb.min.y; g.position.set(IM + .01 + di * .4, TOPO(MESAS[m]), JM[m] + .05 + dj * .4); FZ.C.G.add(g); });
   } catch (e) { console.warn('ep39 mesas:', e); } })());
 const PELE_S = FZ.C.obj('crafted_05_132', -3, JS.suporte, { w: .8, d: .8 }); PELE_S.visible = false;   // couro esticado no suporte (some e volta pela cena)
 const tintaPele = cor => PELE_S.traverse(o => { if (o.material && o.material.color) o.material.color.set(cor); });

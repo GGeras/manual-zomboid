@@ -29,48 +29,18 @@ Curso: fica de fora por agora (espaço reservado no fim).
 | — | CURSO | (futuro) | reservado: entra quando o curso existir, depois de CENTRAL | — |
 
 ## 4. Stories de cada destaque
-Texto curto, 1 ideia por story. Fundo: print do site/Discord ou cena do canal.
+Texto curto, 1 ideia por story. Fundo: quadro 3D de um episódio do canal (cena do jogo, sem textos). **Um lugar por destaque, nenhum quadro repetido.** Cor própria por destaque (aro do rótulo, título, painéis).
 
-**1. CENTRAL**
-1. "Novo por aqui? Começa por aqui."
-2. O que tem no site: guias, tierlists, comunidade, Discord (print da abertura com os zumbis-placa).
-3. "Tudo num link só" + figurinha de link → site.
-
-**2. DISCORD**
-1. "Tem um servidor do Manual Zomboid."
-2. Canais: Jogar junto · Dicas e truques · Bases · Regras (print do servidor).
-3. "Entra, é grátis" + link → https://discord.gg/gxsn9SYPFu
-
-**3. JOGAR JUNTO**
-1. "Cansou de morrer sozinho?"
-2. "No canal Jogar junto você acha grupo para jogar."
-3. Como postar: modo, horário, servidor/mods (modelo de post fixado no canal). No site: categoria "Multiplayer (procuro grupo)" da Comunidade.
-4. Link → Discord.
-
-**4. COMUNIDADE**
-1. "Mostra sua base pra galera."
-2. Fórum do site: post com print em segundos, voto 👊 Brabo, tópico de cada vídeo novo.
-3. "Entra com o Discord ou Google" + link → site /comunidade.
-
-**5. TIERLISTS**
-1. "Qual a melhor arma? Você decide."
-2. Print do placar ao vivo.
-3. Link → site /comunidade/tierlists.
-
-**6. GUIAS**
-1. "Todos os vídeos, por tema."
-2. Temas com capa v5 (1 story por grupo de capas).
-3. Link → site /guias.
-
-**7. NOVIDADES**
-- 1 story por atualização aprovada na Central (sempre com build).
-- Apagar do destaque o que ficar velho (manter os últimos 5).
-- Link → site.
-
-**8. SOBRE**
-1. "Manual Zomboid: Project Zomboid em 1 minuto, em português."
-2. Quem faz o canal e horário dos posts (12h e 18h30).
-3. "Canal de fã, sem ligação oficial com a The Indie Stone." + link → https://projectzomboid.com
+| destaque | cor | lugar (quadros) | stories |
+|---|---|---|---|
+| CENTRAL | vermelho | bairro EP31 (49, 53, 3) | Novo no Manual Zomboid? · O que tem no site (Guias, Tierlists, Comunidade, Discord) · Um link, tudo dentro → site |
+| DISCORD | anil | casa barricada EP17 (33, 21, 39) | O ponto de encontro · O que tem lá dentro (Jogar junto, Dicas e truques, Bases, Regras) · Entra, é de graça → Discord |
+| JOGAR JUNTO | laranja | cozinha e fogueira EP14 (9, 25, 3, 63) | Cansou de morrer sozinho? · Ache seu grupo · Como postar (modo, horário, servidor e mods) · Bora jogar junto → Discord |
+| COMUNIDADE | amarelo | horta EP28 (21, 49, 11) | Mostra sua base · O que dá pra fazer (print, voto 👊 Brabo, tópico por vídeo) · Entra com Discord (ou Google) → site /comunidade |
+| TIERLISTS | ciano | quintal dos cadáveres EP33 (3, 61, 47) | Qual a melhor arma? · Vote nas tierlists · Dá seu voto → site /comunidade/tierlists |
+| GUIAS | verde | floresta EP36 (25, 5, 37) | Todos os vídeos por tema · Últimos episódios (capas v5) · Guias no site → site /guias |
+| NOVIDADES | azul | fazenda EP29 (49) | O jogo mudou? (1 story por atualização aprovada, com build; manter os últimos 5) |
+| SOBRE | vermelho | abertura (30:1), casa EP26 (29), lago EP30 (57) | O que é o Manual Zomboid · Vídeo novo 12h e 18h30 · Canal de fã → projectzomboid.com |
 
 ## 5. Links
 | o quê | link |
@@ -92,5 +62,8 @@ Texto curto, 1 ideia por story. Fundo: print do site/Discord ou cena do canal.
 - Texto e ícones de cada story ficam em `DESTAQUES` no topo do `gerar.js`. Mudou texto aqui → mudar lá.
 - Story com link: espaço vazio abaixo de "↓ TOQUE NO LINK" é para a **figurinha de link** (colocar no app ao postar).
 - Sem print do site/Discord por enquanto (site fora do alcance do gerador); entra quando houver print.
+- Fundos: `node ferramentas/destaques/fundos.mjs 31:49 …` (ep:segundo) grava o quadro 3D em `projeto/out/destaques/_fundos/` (fora do git); o `gerar.js` chama sozinho o que faltar. Precisa de `git lfs pull` (assets do jogo).
+- v3 (07/12): um lugar do jogo por destaque, cor por destaque, textos revistos; personagem sempre acima do painel (quadro sobe e some em degradê).
+- Pacote: `node ferramentas/destaques/gerar.js --pacote N` → `projeto/out/Destaques-Instagram-vN/` + `.zip`.
 - v2 (07/12): área segura do Instagram (topo a partir de 210 px, logo da base em 1610 px), título encolhe até caber numa linha, stories de link com o ícone do destaque, quadradinhos só nas bordas, URL sempre numa linha, confere se as imagens existem (ponteiro do LFS = erro).
 - Entrega para postar: pasta `Destaques-Instagram-vN/` (um destaque por pasta, `00-capa.jpg` + `01.jpg…`, JPG 95) com `LEIA-ME.txt` (ordem e qual story leva figurinha de link).
