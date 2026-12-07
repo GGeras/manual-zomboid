@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-07 · jose (Claude) · Destaques do Instagram v3: fundo = cena do jogo de episódio do canal, um lugar e uma cor por destaque, sem quadro repetido; textos revistos; `ferramentas/destaques/fundos.mjs` e `gerar.js --pacote` (`canal/destaques-instagram.md` §4 e §7).
 - 2026-12-07 · jose (Claude) · EP39: itens das mesas centralizados no tampo (centro medido com marcadores sobre o sprite da mesa) e agrupados, sobre a superfície, sem flutuar nem atravessar.
 - 2026-12-07 · jose (Claude) · EP39: itens das mesas assentados no tampo (altura = 95% da caixa da mesa, antes flutuavam) e puxados para dentro do tampo.
 - 2026-12-07 · jose (Claude) · EP39 versão final revisada: mesa inteira do jogo (`furniture_tables_high_01_12`; a `_8` era meia mesa e aparecia cortada) com as peças ajustadas ao tampo; cercas e portões dos cercados de vaca/ovelha voltam (a limpeza do pátio escondia as do cercado das vacas).
