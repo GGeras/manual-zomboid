@@ -41,6 +41,9 @@
   "w_shovel": [
    "weapons/2handed/Shovel.x"
   ],
+  "w_hoe": [
+   "weapons/2handed/GardenHoe.x"
+  ],
   "w_bat": [
    "weapons/2handed/Baseballbat.x"
   ],
@@ -78,6 +81,7 @@
  "tex": {
   "cowskel_butchered": "textures/Body/CowBull_Skeleton_Butchered.png",
   "w_shovel": "textures/weapons/2handed/Shovel.png",
+  "w_hoe": "textures/weapons/2handed/GardenHoe.png",
   "hair_blonde": "textures/Hair_Blonde.png",
   "hairshort": "textures/HairShort.png",
   "clothingjeanstint": "textures/ClothingJeansTINT.png",

@@ -1121,6 +1121,30 @@
     "39"
    ]
   },
+  "cou-pecas-defesa": {
+   "texto": "Defesa das peças de couro (mordida / arranhão): Jaqueta de Pele 10 / 20, Luvas de Couro 15 / 30, Calça Artesanal de Couro 20 / 40",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated (Jacket_Hide, Gloves_LeatherGlovesBrown, Trousers_LeatherCrafted: BiteDefense / ScratchDefense)",
+   "eps": [
+    "39"
+   ]
+  },
+  "cou-pecas-mochila": {
+   "texto": "Mochila Pequena de Couro: vai nas costas, capacidade 14 e reduz o peso do que carrega em 65%",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated (Base.Bag_CrudeLeatherBag: CanBeEquipped back, Capacity 14, WeightReduction 65)",
+   "eps": [
+    "39"
+   ]
+  },
+  "cou-pecas-saco": {
+   "texto": "Saco de Pele: capacidade 20 e reduz o peso do que carrega em 50%; pesa 0,5",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated (Base.Bag_HideSack: Capacity 20, WeightReduction 50, Weight 0.5)",
+   "eps": [
+    "39"
+   ]
+  },
   "cou-raspadeira": {
    "texto": "Remover Carne e Remover Pelo pedem uma Raspadeira (\"Para remover carne/pelo da pele.\"); ela gasta com o uso",
    "build": "B42.22",
