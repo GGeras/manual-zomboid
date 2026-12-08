@@ -1219,49 +1219,54 @@ export function lago(x0, z0, o = {}) {
   return L;
 }
 
-// ---------- OFICINA DE METAL (EP40, 08/12, pedido do Jose; revisão 08/12): lugar fixo de gravações de METAL, FORJA, SOLDA, cerâmica/vidro (fornos) e armaduras (EP40–42) ----------
-// Separada do pátio do couro/abate (fazenda): aqui não tem animal. Setores (um piso por setor, sempre o mesmo ladrilho, sem sorteio):
-//  · parede de tijolo só ao fundo (N, 2 janelas; sem parede solta nas laterais): concreto liso (street_01_2); faixa das forjas em concreto escuro (street_01_16)
-//  · fileira de forjas ENCOSTADA na parede N, na ordem do jogo e com 1 ladrilho de vão: primitiva, simples, avançada (grades de entity_forge_i/ii/iii, face S)
-//  · bigorna no toco em frente à forja simples; mesas de trabalho cada uma na sua área (cinza metálica com ferro e carvão junto da bigorna; dobrável de aço com barras e pinça junto da serra; madeira clara com livros); amolar e serra de fita no canto direito; barris no canto esquerdo
-//  · pátio de lajes de pedra (tilesandstone_01_53) na frente do barracão; mais abaixo, separado, o terreiro do CARVÃO (terra + solo queimado): poço de carvão e toras
-// Retorna { C, E: { ...posições (ladrilho i, j) das estações }, ANV }. Sprites ORIGINAIS: crafted_01_* / crafted_02_* / industry_02_26x (Tiles2x.pack).
+// ---------- OFICINA DE METAL (EP40, 08/12, pedido do Jose; revisão 08/12, 2ª do Bruno): lugar fixo de gravações de METAL, FORJA, SOLDA, cerâmica/vidro (fornos) e armaduras (EP40–42) ----------
+// Separada do pátio do couro/abate (fazenda): aqui não tem animal. Ferraria PRIMITIVA, no meio do mato (revisão 08/12: sem tijolo, janela, cerca de casa nem máquina industrial):
+//  · muro de PEDRA do jogo (entity StoneWall do B42: walls_logs_97 N, _96 W; cópias walls_pedra_97/96 sem a coluna branca de 2 px da borda, que virava risco entre as peças) ao fundo (N) e à esquerda (W); frente e direita abertas para a câmera
+//  · piso de terra batida; faixa de lajes de pedra (tilesandstone_01_53) sob as forjas e a bigorna
+//  · fileira de forjas ENCOSTADA no muro N, na ordem do jogo e com 1 ladrilho de vão: primitiva, simples, avançada (grades de entity_forge_i/ii/iii, face S)
+//  · bigorna no toco em frente à forja simples; bancadas rústicas do jogo (Mesa de Troncos crafted_02_90/91; Mesa Rústica crafted_04_108/109) na linha j = 4, longe do lugar do ferreiro;
+//    pedra de amolar no canto direito; barris encostados no muro W
+//  · trilha de terra pelo capim até o terreiro do CARVÃO (poço de carvão, toras); queimado só colado no poço
+//  · bordas: árvores, arbustos e capim do jogo em volta (borda/enfeita), mata atrás do muro
+// Retorna { C, E: { ...posições (ladrilho i, j) das estações }, ANV, MF, MT, ML }. Sprites ORIGINAIS: crafted_01_* / crafted_02_* / crafted_04_* / walls_logs_9x (Tiles2x.pack).
 export function oficinaMetal(x0, z0, o = {}) {
-  const C = cena(x0, z0), P = PAR.tijolo, N = 13, M = 5;
-  const CONC = ['floors_exterior_street_01_2'], ESC = ['floors_exterior_street_01_16'], LAJE = ['floors_exterior_tilesandstone_01_53'], QUEI = ['floors_burnt_01_1', 'floors_burnt_01_2'];
+  const C = cena(x0, z0), N = 13, M = 5;
+  const LAJE = ['floors_exterior_tilesandstone_01_53'], QUEI = ['floors_burnt_01_1', 'floors_burnt_01_2'];
   C.chao(PISO.grama, -14, -10, N + 14, 30, { seed: 5 });
-  C.chao(PISO.terra, 1, 11, 12, 18, { seed: 3, y: .016 });                     // terreiro do carvão (terra batida)
-  C.chao(QUEI, 5, 13, 9, 17, { seed: 2, y: .02, decalque: 1.2 });             // solo queimado ao redor do poço
-  C.chao(LAJE, -1, M + 1, N + 1, 9, { y: .02 });                              // pátio de lajes entre o barracão e o terreiro
-  C.chao(CONC, 0, 0, N, M, { y: .02 });                                        // piso do barracão
-  C.chao(ESC, 1, 1, N - 1, 3, { y: .025 });                                    // faixa escura das forjas e da bigorna
+  C.chao(PISO.terra, 0, 0, N, M, { seed: 7, y: .016 });                         // chão de terra batida da oficina
+  C.chao(LAJE, 1, 1, N - 2, 3, { y: .02 });                                     // lajes de pedra sob as forjas e a bigorna
+  [[6, 6], [6, 7], [7, 8], [7, 9], [6, 10], [6, 11]].forEach(([i, j], k) => C.chao(PISO.terra, i, j, i, j, { y: .016, seed: 20 + k }));   // trilha até o carvão
+  C.chao(PISO.terra, 3, 12, 10, 17, { seed: 3, y: .016 });                     // terreiro do carvão (terra batida)
+  [[5, 14], [8, 15], [7, 12]].forEach(([i, j], k) => C.chao(QUEI[k % 2], i, j, i, j, { y: .02, op: .55 }));   // um pouco de chão queimado, só junto do poço
   const J1 = 1, f = 'crafted_';
-  const winN = [4, 8];
-  for (let i = 0; i <= N; i++) C.parede('N', winN.includes(i) ? 'walls_oficina_13' : 'walls_oficina_5', i, 0, { off: (i % 2) * .004, solida: true });   // cópias do tijolo do jogo sem a coluna clara da borda (2 px) que aparecia como risco entre os ladrilhos
-  winN.forEach(i => { C.parede('N', 'fixtures_windows_01_17', i, 0, { off: .02 }); C.parede('N', 'fixtures_windows_curtains_01_30', i, 0, { off: .035 }); });
-  const E = { f1: { i: 2, j: J1 }, f2: { i: 6, j: J1 }, f3: { i: 10, j: J1 }, bigorna: { i: 6, j: 3 }, amolar: { i: 13, j: 1 }, serra: { i: 13, j: 3 }, mesaFerro: { i: 3, j: 3 }, mesaTrabalho: { i: 8, j: 5 }, mesaLivros: { i: 10, j: 5 },
-    poco: { i: 6, j: 13.5 }, barris: { i: 1, j: 1 }, toras: { i: 10, j: 14.5 } };
+  // muro de pedra (StoneWall do jogo): muro N ao fundo e muro W à esquerda, encontrando-se no canto
+  for (let i = 0; i <= N; i++) C.parede('N', 'walls_pedra_97', i, 0, { off: (i % 2) * .004 });   // (o canto _98 numa peça só cortava a face W: muro W começa no ladrilho 0)
+  for (let j = 0; j <= M; j++) C.parede('W', 'walls_pedra_96', 0, j, { off: (j % 2) * .004 });
+  const E = { f1: { i: 2, j: J1 }, f2: { i: 6, j: J1 }, f3: { i: 10, j: J1 }, bigorna: { i: 6, j: 3 }, amolar: { i: 13, j: 1 }, mesaFerro: { i: 3, j: 4 }, mesaTrabalho: { i: 11, j: 4 }, mesaLivros: { i: 8, j: 4 },
+    poco: { i: 6, j: 13.5 }, barris: { i: 1, j: 1 }, toras: { i: 9.5, j: 15 } };
   const T = (n, i, j) => C.obj(n, i, j, { w: 1, d: 1, solida: true });
   // forjas do jogo (grade face S de cada entity_forge_*): peças em ladrilhos vizinhos, sem folga
   T(f + '01_61', 2, J1); T(f + '01_20', 3, J1);                                         // primitiva: anel de pedra com brasa + bigorna de pedra
   T(f + '01_42', 5, J1); T(f + '01_116', 6, J1); T(f + '01_38', 7, J1);                 // simples: forno de pedra + torre da chaminé + balde
-  T(f + '02_26', 9, J1); T(f + '02_27', 10, J1); T(f + '02_33', 11, J1); T(f + '01_35', 9, J1 + 1); T(f + '01_55', 9, J1 + 2);   // avançada: torre + fole grande + bigorna + balde
+  T(f + '02_26', 9, J1); T(f + '02_27', 10, J1); C.obj(f + '02_33', 11, J1, { w: 1, d: 1 }); T(f + '01_35', 9, J1 + 1); T(f + '01_55', 9, J1 + 2);   // avançada: torre + fole grande + bigorna + balde (fole sem 'solida': o vão do desenho virava quadrado preto no chão)
   const ANV = C.obj('crafted_01_18', E.bigorna.i, E.bigorna.j, { w: .5, d: .5 });          // bigorna de ferreiro no toco
-  C.obj('crafted_01_120', E.amolar.i, E.amolar.j, { w: .7, d: .7 });                      // pedra de amolar
-  C.obj('industry_02_264', E.serra.i, E.serra.j, { w: .8, d: .8 });                       // serra de fita (parede W: frente E)
+  C.obj('crafted_01_120', E.amolar.i, E.amolar.j, { w: .7, d: .7 });                      // pedra de amolar (entity Grindstone, face S)
   C.obj('crafted_02_48', E.barris.i, E.barris.j, { w: .7, d: .7 }); C.obj('crafted_02_51', E.barris.i, E.barris.j + 1, { w: .7, d: .7 });   // barris
-  // mesas de trabalho, cada uma junto da sua área: ferro (cinza metálica, ao lado da bigorna), oficina (mesa dobrável de aço, junto do amolar/serra) e leitura (madeira clara, no fundo direito)
-  const MF = [C.obj('furniture_tables_high_01_16', E.mesaFerro.i, E.mesaFerro.j, { w: .95, d: .95 }), C.obj('furniture_tables_high_01_17', E.mesaFerro.i + 1, E.mesaFerro.j, { w: .95, d: .95 })];
-  const MT = [C.obj('furniture_tables_high_01_48', E.mesaTrabalho.i, E.mesaTrabalho.j, { w: .95, d: .95 }), C.obj('furniture_tables_high_01_49', E.mesaTrabalho.i + 1, E.mesaTrabalho.j, { w: .95, d: .95 })];
-  const ML = [C.obj('furniture_tables_high_01_12', E.mesaLivros.i + 2, E.mesaLivros.j, { w: .9, d: .9 }), C.obj('furniture_tables_high_01_13', E.mesaLivros.i + 3, E.mesaLivros.j, { w: .9, d: .9 })];
-  // terreiro do carvão: caixote, barril de água e banco ao lado do poço
-  C.obj('carpentry_02_16', 3, 14, { w: .95, d: .95 }); C.obj('carpentry_02_52', 3, 15.2, { w: .7, d: .7 }); C.obj('carpentry_02_68', 4.4, 16.2, { w: .9, d: .9 });
-  // terreiro do carvão: poço (2×2: 124 125 / 126) e pilha de toras
+  // bancadas do jogo (2 ladrilhos ao longo de i, face S): ferro (à esquerda da bigorna) = Mesa de Troncos; livros (à direita, perto) = Mesa de Troncos; trabalho (canto direito) = Mesa Rústica
+  const mesa = (a, b, i, j) => [C.obj(a, i, j, { w: .95, d: .8 }), C.obj(b, i + 1, j, { w: .95, d: .8 })];
+  const MF = mesa('crafted_02_90', 'crafted_02_91', E.mesaFerro.i, E.mesaFerro.j);
+  const MT = mesa('crafted_04_108', 'crafted_04_109', E.mesaTrabalho.i, E.mesaTrabalho.j);
+  const ML = mesa('crafted_02_90', 'crafted_02_91', E.mesaLivros.i, E.mesaLivros.j);
+  // terreiro do carvão: poço (2×2: 124 125 / 126), pilha de toras, barril de água e banco
   C.placa('crafted_01_124', E.poco.i, E.poco.j + 1); C.placa('crafted_01_125', E.poco.i + 1, E.poco.j + 1); C.placa('crafted_01_126', E.poco.i + 1, E.poco.j);
   for (let k = 0; k < 4; k++) C.placa('camping_01_32', E.toras.i + (k % 2) * .5, E.toras.j + Math.floor(k / 2) * .6);
-  // moldura: cerca ao fundo, árvores e mato
-  for (let i = -3; i <= N + 4; i++) C.parede('N', 'fencing_01_5', i, -5);
-  arvore(C, -3, -3, 'verao', 0); arvore(C, N + 3, -4, 'verao', 1); arvore(C, -3, 18, 'verao', 2); arvore(C, N + 3, 19, 'verao', 0);
-  C.obj('f_bushes_1_101', N + 2, 10, { w: .6, d: .6 }); C.obj('f_bushes_1_108', -2, 12, { w: .6, d: .6 });
+  C.obj('carpentry_02_52', 3.8, 14.2, { w: .7, d: .7 });   // (revisão: sem o caixote carpentry_02_16, que aparecia cortado como um armário) C.obj('carpentry_02_68', 4.6, 16.4, { w: .9, d: .9 });
+  // natureza em volta (só sprites do jogo): mata atrás do muro e nas laterais, capim/plantas em manchas fora das áreas de trabalho
+  const livre = (i, j) => (i > -1 && i < N + .8 && j > -.8 && j < M + 1) || (i > 5 && i < 8 && j > 5 && j < 12) || (i > 2.2 && i < 11 && j > 11.2 && j < 17.8);
+  enfeita(C, [-5, -3, N + 5, 20], { n: 90, seed: 41, livre });
+  enfeita(C, [-6, -9, N + 6, -1.5], { n: 40, seed: 43, folhas: 30 });
+  borda(C, [-5, -4.5, N + 5, 21], { seed: 45 });
+  [[-2.5, 7], [N + 2, 7.5], [-1.5, 11], [N + 1.5, 12], [1, 8.5], [12, 9.5]].forEach(([i, j], k) => C.obj(ARBUSTO[k % ARBUSTO.length], i, j, { w: .6, d: .6 }));
+  [[-3, 3], [N + 3, 2], [N + 2.5, 15], [-2, 16]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k));
   return { C, E, ANV, MF, MT, ML };
 }
