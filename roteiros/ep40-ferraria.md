@@ -31,7 +31,7 @@ video: sem cenas ainda; plano em rascunho/plano-ep40-42.md
 | 7 | Mas só nisso. A pinça de ferreiro você mesmo forja. | Pinça de madeira some da mão; ele forja a pinça de ferreiro | fer-pinca-madeira, fer-pinca-fazer |
 | 8 | Ela pede Ferraria um, três carvões e dois quartos de barra. No nível três, o jogo ensina sozinho. | Painel: Ferraria 1 · 3 carvões · 2 quartos; nível 3 acende "APRENDE SOZINHO" | fer-pinca-fazer |
 | 9 | Chapa de aço pede Ferraria quatro. A chapa pequena é a base das armaduras. | Bloco de aço na bigorna → chapa; régua em 4; sombra de armadura ao fundo (gancho do EP42) | fer-chapa |
-| 10 | Os livros de Ferraria vão do um ao nove, em cinco volumes. | Cinco livros I a V, um por palavra, com os níveis | fer-livros |
+| 10 | Os livros de Ferraria vão do um ao dez, em cinco volumes. | Cinco livros I a V, um por palavra, com os níveis | fer-livros |
 | 11 | Ou comece com Conhecimento em Ferraria: seis pontos, e já vem com Ferraria dois. | Tela de traço (réplica) com o traço marcado; Ferraria +2 | fer-traco |
 | 12 | Você forjaria primeiro a pinça ou a armadura? | Pinça e peça de armadura lado a lado, joinha; COMENTA AÍ | — |
 

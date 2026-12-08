@@ -12,7 +12,7 @@ const TXT = [
   "Mas só nisso. A pinça de ferreiro você mesmo forja.",
   "Ela pede Ferraria um, três carvões e dois quartos de barra. No nível três, o jogo ensina sozinho.",
   "Chapa de aço pede Ferraria quatro. A chapa pequena é a base das armaduras.",
-  "Os livros de Ferraria vão do um ao nove, em cinco volumes.",
+  "Os livros de Ferraria vão do um ao dez, em cinco volumes.",
   "Ou comece com Conhecimento em Ferraria: seis pontos, e já vem com Ferraria dois.",
   "Você forjaria primeiro a pinça ou a armadura?"
 ];
@@ -22,7 +22,7 @@ window.EP = {
   itens: ["Item_IronScrap", "Item_IronChunk", "Item_IronBar_Whole", "Item_IronBar_Quarter", "Item_IronBar_Half", "Item_Charcoal", "Item_Logs", "Item_Tongs", "Item_TwigTongs", "Item_Hammer", "Item_Anvil_Stone", "Item_Anvil_Forged", "Item_Rock", "Item_SheetMetal", "Item_MetalSheetSmall", "Item_SteelChunk", "Item_Book_Generic", "Item_Bellows_Large", "Item_Bucket", "trait_blacksmith"],
   OFF: 1.3, cauda: 45,
   luz: { padrao: 'exterior-dia' },
-  T: [0, 4.35, 9.85, 16.88, 25.85, 31.35, 37.23, 45.04, 49.38, 56.81, 62.69, 67.81, 73.69], END: 76.87,
+  T: [0.0, 4.78, 10.78, 17.16, 24.34, 29.61, 36.67, 44.55, 49.28, 57.0, 62.93, 68.9, 75.07], END: 78.34,
   scenes: [{ at: 0 }].concat(Array.from({ length: 11 }, (_, k) => ({ at: k + 1, lab: LAB }))).concat([{ at: 12 }]),
   titles: [
     { i: 0, a: "Pinça errada:", b: "sucata parada", aSize: 100, size: 100 },
@@ -35,7 +35,7 @@ window.EP = {
     { i: 7, a: "A pinça", b: "você forja", aSize: 110, size: 120, col: 'yellow' },
     { i: 8, a: "Pinça:", b: "Ferraria 1", aSize: 110, size: 120, col: 'yellow' },
     { i: 9, a: "Chapa de aço:", b: "Ferraria 4", aSize: 100, size: 100, col: 'yellow' },
-    { i: 10, a: "5 livros", b: "do 1 ao 9", aSize: 110, size: 120, col: 'green' },
+    { i: 10, a: "5 livros", b: "do 1 ao 10", aSize: 110, size: 120, col: 'green' },
     { i: 11, a: "Já começa", b: "com Ferraria 2", aSize: 110, size: 100, col: 'green' },
     { i: 12, a: "Pinça ou", b: "armadura?", aSize: 110, size: 120, col: 'green' }
   ],
@@ -60,10 +60,10 @@ window.EP = {
     H.items(4, [["Item_IronScrap", "SUCATA", W(4, 'sucata')], ["Item_IronChunk", "PEDAÇO", W(4, 'pedaço')]], { top: 540, size: 170, gap: 90 });
     seq(4, [["2 CARVÕES", Y, W(4, 'dois carvões'), W(4, 'martelo')], ["+ MARTELO", B, W(4, 'martelo'), W(4, 'pinça de ferreiro')], ["+ PINÇA DE FERREIRO", G, W(4, 'pinça de ferreiro'), null]], 1420, 42);
     // 5 — pedaços → barra
-    H.items(5, [["Item_IronChunk", "4 PEDAÇOS", W(5, 'Quatro pedaços')], ["Item_Charcoal", "4 CARVÕES", W(5, 'quatro carvões')], ["Item_IronBar_Whole", "BARRA", W(5, 'uma barra')]], { left: 50, top: 540, size: 150, gap: 24 });
+    H.items(5, [["Item_IronChunk", "4 PEDAÇOS", W(5, 'Quatro pedaços')], ["Item_Charcoal", "4 CARVÕES", W(5, 'quatro carvões')], ["Item_IronBar_Whole", "BARRA", W(5, 'uma barra')]], { left: 130, top: 540, size: 150, gap: 24 });
     seq(5, [["FERRARIA 0", G, W(5, 'Ferraria zero'), W(5, 'experiência')], ["JÁ DÁ EXPERIÊNCIA", Y, W(5, 'experiência'), null]], 1420, 42);
     // 6 — quarto de barra com a pinça de madeira
-    H.items(6, [["Item_IronChunk", "1 PEDAÇO", W(6, 'Um pedaço')], ["Item_Charcoal", "1 CARVÃO", W(6, 'um carvão')], ["Item_IronBar_Quarter", "QUARTO", W(6, 'quarto')]], { left: 50, top: 540, size: 150, gap: 24 });
+    H.items(6, [["Item_IronChunk", "1 PEDAÇO", W(6, 'Um pedaço')], ["Item_Charcoal", "1 CARVÃO", W(6, 'um carvão')], ["Item_IronBar_Quarter", "QUARTO", W(6, 'quarto')]], { left: 130, top: 540, size: 150, gap: 24 });
     seq(6, [["PINÇA DE MADEIRA SERVE", G, W(6, 'pinça de madeira'), null]], 1420, 42);
     // 7 — só nisso; a de ferreiro se forja
     H.items(7, [["Item_TwigTongs", "MADEIRA", W(7, 'Mas só')], ["Item_Tongs", "FERREIRO", W(7, 'A pinça de ferreiro')]], { top: 540, size: 190, gap: 60 });
@@ -75,7 +75,7 @@ window.EP = {
     H.items(9, [["Item_SheetMetal", "CHAPA", W(9, 'Chapa de aço')], ["Item_MetalSheetSmall", "PEQUENA", W(9, 'chapa pequena')]], { top: 540, size: 180, gap: 60 });
     seq(9, [["FERRARIA 4", Y, W(9, 'Ferraria quatro'), W(9, 'A chapa')], ["BASE DAS ARMADURAS", G, W(9, 'base'), null]], 1420, 44);
     // 10 — livros
-    H.items(10, [["Item_Book_Generic", "FERRARIA I", W(10, 'um')], ["Item_Book_Generic", "III", W(10, 'um')], ["Item_Book_Generic", "V", W(10, 'nove')]], { top: 540, size: 170, gap: 40 });
+    H.items(10, [["Item_Book_Generic", "FERRARIA I", W(10, 'um')], ["Item_Book_Generic", "III", W(10, 'um')], ["Item_Book_Generic", "V", W(10, 'dez')]], { top: 540, size: 170, gap: 40 });
     seq(10, [["5 VOLUMES · NÍVEL 1 AO 9", G, W(10, 'cinco'), null]], 1420, 42);
     // 11 — traço
     H.item(11, 'trait_blacksmith', 'FERRARIA', W(11, 'Conhecimento'), { left: 425, top: 540, size: 230 });
