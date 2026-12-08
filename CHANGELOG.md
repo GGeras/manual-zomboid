@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-07 · jose (Claude) · Catálogo: `pipeline/pz/checar_itens.py` (tamanho, eixo fino, apoio) e `add_itens.py` aplicando a regra do eixo fino em todo objeto novo; hoje restam 181 objetos não aprovados contra a regra e 116 com menos de 3 cm.
 - 2026-12-07 · jose (Claude) · Catálogo, Rotação: 86 objetos anotados "Virado para o lado errado" passam a deitar pelo eixo mais fino (regra tirada dos 230 aprovados; lista em `projeto/pipeline/pz/rotacao_0712.txt`, usada pelo `add_itens.py`). Restam ~99 anotados e 15 modelos sem regra.
 - 2026-12-07 · jose (Claude) · Destaques do Instagram v3: fundo = cena do jogo de episódio do canal, um lugar e uma cor por destaque, sem quadro repetido; textos revistos; `ferramentas/destaques/fundos.mjs` e `gerar.js --pacote` (`canal/destaques-instagram.md` §4 e §7).
 - 2026-12-07 · jose (Claude) · EP39: itens das mesas centralizados no tampo (centro medido com marcadores sobre o sprite da mesa) e agrupados, sobre a superfície, sem flutuar nem atravessar.

@@ -94,10 +94,10 @@ if __name__ == '__main__':
             d['pos'] = [v - ((mn[i % 3] + mx[i % 3]) / 2 if i % 3 != 1 else mn[1]) for i, v in enumerate(d['pos'])]; d['idx'] = d.get('idx') or list(range(len(d['pos']) // 3))
         # objeto fino (lâmina, fatia, pacote) que o jogo modelou "de pé": deita pelo eixo mais fino, como fica no chão (o eixo vertical passa a ser o mais fino)
         ex, ey, ez = d['ext']
-        # revisão 07/12: os anotados "Virado para o lado errado" (rotacao_0712.txt) deitam pelo eixo mais fino também quando ele não é < 30% do maior
-        # (nos aprovados, 188 de 230 já estão com o eixo mais fino na vertical)
+        # revisão 07/12: todo objeto novo deita pelo eixo mais fino quando ele é < 75% do lado médio (nos 230 aprovados, 188 já estão assim e só 10 violariam a regra;
+        # 'Virado para o lado errado' foi a anotação mais comum). rotacao_0712.txt = os anotados que foram refeitos com ela
         meio = sorted((ex, ey, ez))[1]
-        if min(ex, ez) < ey and (min(ex, ez) < .3 * max(ex, ey, ez) or (k in ROT_REV and min(ex, ez) < .75 * meio)):
+        if min(ex, ez) < ey and (min(ex, ez) < .3 * max(ex, ey, ez) or min(ex, ez) < .75 * meio):
             if ez <= ex: d['pos'] = [v for i in range(0, len(d['pos']), 3) for v in (d['pos'][i], d['pos'][i + 2], -d['pos'][i + 1])]; d['nrm'] = [v for i in range(0, len(d['nrm']), 3) for v in (d['nrm'][i], d['nrm'][i + 2], -d['nrm'][i + 1])]; d['ext'] = [ex, ez, ey]
             else: d['pos'] = [v for i in range(0, len(d['pos']), 3) for v in (d['pos'][i + 1], -d['pos'][i], d['pos'][i + 2])]; d['nrm'] = [v for i in range(0, len(d['nrm']), 3) for v in (d['nrm'][i + 1], -d['nrm'][i], d['nrm'][i + 2])]; d['ext'] = [ey, ex, ez]
             ys = d['pos'][1::3]; mn = min(ys); d['pos'] = [v - mn if i % 3 == 1 else v for i, v in enumerate(d['pos'])]   # apoia no chão
@@ -107,4 +107,6 @@ if __name__ == '__main__':
         L = lote(cat); L['mesh'][k] = d; L['tex'][k] = 'data:image/png;base64,' + base64.b64encode(open(png, 'rb').read()).decode(); IDX[k] = {'cat': cat, 'nome': nome, 'h': hashlib.md5((json.dumps(d, sort_keys=True) + L['tex'][k]).encode()).hexdigest()[:12]}; novos += 1   # h = impressão da malha+textura (o catálogo lê só o índice, sem baixar o LFS)
     for c, L in SH.items(): open(os.path.join(DIR, c + '.js'), 'w', encoding='utf8', newline='').write('export default ' + json.dumps(L, separators=(',', ':')) + ';' + chr(10))
     open(os.path.join(DIR, '_index.js'), 'w', encoding='utf8', newline='').write('export default ' + json.dumps(IDX, separators=(',', ':'), ensure_ascii=False) + ';' + chr(10))
+    pequenos = [k for c, L in SH.items() for k, d in L['mesh'].items() if max(d['ext']) < .03 and (not so or any(k == m.lower() for m in so))]
+    if pequenos: print('  CONFERIR tamanho (< 3 cm):', ' '.join(sorted(pequenos)[:40]))   # ver também: python pipeline/pz/checar_itens.py
     print('novos', novos, '| total', len(IDX), '| lotes', {c: os.path.getsize(os.path.join(DIR, c + '.js')) // 1024 for c in SH}); [print(' ', k, len(v), v[:8]) for k, v in sem.items()]
