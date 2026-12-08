@@ -11,6 +11,8 @@ PADRÃO MANUAL ZOMBOID — VÍDEOS CURTOS (Shorts / Reels / TikTok)   v2 — val
 
 2. FORMATO
   1080x1920, 30 fps, 35 a 50 s.
+  Entrega (Bruno, 08/12): 1080x1920 9:16 é o teto de Shorts, Reels e TikTok; nada acima disso. Vídeo final em H.264 High, 30 fps,
+  até 8 Mbps (CRF 18 com teto 8M; o YouTube recomenda 8 Mbps para 1080p30 e Reels/TikTok recomprimem abaixo disso), áudio AAC 192k.
   Abertura: som de susto do jogo + zumbi avançando na câmera (1,3 s) + emblema; depois a narração.
   Estrutura: gancho -> virada (tela vermelha) -> "5 regras" -> 5 itens numerados -> CTA "Segue o canal" + frase final.
   Ícone do canal no canto durante o vídeo; cartão final de 2,2 s com o logo.
