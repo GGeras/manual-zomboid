@@ -2,7 +2,7 @@
 """add_itens.py — TODOS os objetos 3D do jogo com malha e textura (regra 14): item -> WorldStaticModel -> model (mesh, texture, scale) -> models_X + textures.
 Grava assets/pz/itens/<Categoria>.js ({mesh, tex}; idx = n de vértices) + itens/_index.js; o catálogo e o PZ.addModelos() carregam o lote da categoria sob demanda (fora do models.js).
 Tamanho real = maior lado nativo x scale do jogo x K (K = 5/128, calibrado em 16 itens de tamanho conhecido: erro típico < 20%).
-Uso (de projeto/): python pipeline/pz/add_itens.py "<...>/ProjectZomboid/media" [--so modelo ...] [--lista]   (padrão: só acrescenta o que falta)"""
+Uso (de projeto/): python pipeline/pz/add_itens.py "<...>/ProjectZomboid/media" [--so modelo ... [--refazer]] [--lista]   (padrão: só acrescenta o que falta)"""
 import sys, os, re, json, base64, csv, hashlib
 sys.path.insert(0, os.path.dirname(__file__)); import convert
 from fbxbin import fbx_bin
@@ -40,6 +40,13 @@ def itens(media):
     return out
 
 
+def fator(media, mesh, sc):
+    """malha .fbx com scale <= 0.012 no script do jogo (bagas, latas, armações...): o fbx está em cm, então o tamanho real é nativo x scale (metros).
+    O K abaixo foi calibrado em malhas .x; nelas o scale 0.01 deixava o objeto com ~2 mm (prévia vazia, revisão 07/12)."""
+    fbx = any(os.path.exists(os.path.join(media, 'models_X', mesh + e)) for e in ('.fbx', '.FBX'))
+    return sc if (fbx and sc <= 0.012) else sc * K
+
+
 def carrega(media, mesh):
     for ext in ('.fbx', '.FBX', '.x', '.X'):
         p = os.path.join(media, 'models_X', mesh + ext)
@@ -62,6 +69,7 @@ def textura(media, tx, mesh):
 
 if __name__ == '__main__':
     media = sys.argv[1].rstrip('/' + chr(92)); so = sys.argv[sys.argv.index('--so') + 1:] if '--so' in sys.argv else None
+    REFAZER = '--refazer' in sys.argv; so = [x for x in so if x != '--refazer'] if so else so   # --refazer: refaz os de --so mesmo que já estejam no lote
     MS, IT = modelos(media), itens(media)
     s = open(os.path.join(PZ, 'models.js'), encoding='utf8').read(); base = json.loads(s[s.index('{'):s.rindex('}') + 1])['mesh']
     DIR = os.path.join(PZ, 'itens'); os.makedirs(DIR, exist_ok=True)
@@ -74,7 +82,7 @@ if __name__ == '__main__':
     sem = {'sem textura': [], 'erro': [], 'sem malha': []}; novos = 0
     for mod, (item, cat, nome) in sorted(IT.items()):
         k = mod.lower(); cat = cat or 'Outros'
-        if k in base or k in IDX or (so and mod not in so): continue
+        if k in base or (k in IDX and not (so and REFAZER)) or (so and mod not in so): continue
         mesh, tx, sc = MS[mod]; png = textura(media, tx, mesh)
         if not png: sem['sem textura'].append(mod); continue
         try: d = carrega(media, mesh)
@@ -89,7 +97,7 @@ if __name__ == '__main__':
             if ez <= ex: d['pos'] = [v for i in range(0, len(d['pos']), 3) for v in (d['pos'][i], d['pos'][i + 2], -d['pos'][i + 1])]; d['nrm'] = [v for i in range(0, len(d['nrm']), 3) for v in (d['nrm'][i], d['nrm'][i + 2], -d['nrm'][i + 1])]; d['ext'] = [ex, ez, ey]
             else: d['pos'] = [v for i in range(0, len(d['pos']), 3) for v in (d['pos'][i + 1], -d['pos'][i], d['pos'][i + 2])]; d['nrm'] = [v for i in range(0, len(d['nrm']), 3) for v in (d['nrm'][i + 1], -d['nrm'][i], d['nrm'][i + 2])]; d['ext'] = [ey, ex, ez]
             ys = d['pos'][1::3]; mn = min(ys); d['pos'] = [v - mn if i % 3 == 1 else v for i, v in enumerate(d['pos'])]   # apoia no chão
-        f = sc * K
+        f = fator(media, mesh, sc)
         d['pos'] = [round(x * f, 3) for x in d['pos']]; d['nrm'] = [round(x, 2) for x in d['nrm']]; d['uv'] = [round(x, 3) for x in d['uv']]; d['ext'] = [round(x * f, 3) for x in d['ext']]
         d['frame'] = None; d['idx'] = len(d['pos']) // 3   # idx = 0..n-1 (sem índice): guarda só n; PZ.addModelos expande
         L = lote(cat); L['mesh'][k] = d; L['tex'][k] = 'data:image/png;base64,' + base64.b64encode(open(png, 'rb').read()).decode(); IDX[k] = {'cat': cat, 'nome': nome, 'h': hashlib.md5((json.dumps(d, sort_keys=True) + L['tex'][k]).encode()).hexdigest()[:12]}; novos += 1   # h = impressão da malha+textura (o catálogo lê só o índice, sem baixar o LFS)

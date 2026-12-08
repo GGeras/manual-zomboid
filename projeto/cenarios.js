@@ -163,7 +163,7 @@ export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 
   // revisão 05/12 (Jose: "bugado", na porta do celeiro): os 2 sprites de feno em caixa (farm_01_8 / farm_01_14) são cortados — apareciam em pedaços sobre o interior escuro; saíram
   // três cercados: A (vacas) à esquerda, B (ovelhas) à direita, C (galinhas) na frente à direita
   // revisão 04/12 (Jose: "adicione uma portinhola"): cada cercado tem a passagem voltada para a trilha do meio (A: leste, B: oeste, C: norte)
-  const portao = o.producao ? { A: ['e-4'], B: ['w-4'], C: ['n4'] } : { A: [], B: [], C: [] };
+  const portao = o.producao ? { A: ['e-4'], B: ['w-4'], C: ['w2'] } : { A: [], B: [], C: [] };   // revisão 07/12 (Jose: "a porta do cercado das galinhas deve ser aqui", ladrilho (1, 2)): C abre para a trilha, a oeste, em j 2
   cercado(C, -11, -3, -8, -1, { portao: portao.A }); cercado(C, 2, 10, -8, -1, { portao: portao.B }); cercado(C, 2, 8, 2, 7, { portao: portao.C });
   // revisão 05/12 (Jose: "falta as portinholas ... só existe um buraco em cada cercado"): cada passagem ganha a PORTINHOLA — a folha de estacas de madeira do jogo
   // (fencing_01_4 / _5, a única porteira extraída; a de metal do jogo ainda não foi extraída) fechando o vão, em tom de madeira, entre os mourões do arame
@@ -172,7 +172,7 @@ export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 
   if (o.producao) { const M = { tint: '#d9b886' }, mt = o.portaoMetal ?? true, GW = mt ? 'fixtures_doors_fences_01_124' : 'fencing_01_4', GN = mt ? 'fixtures_doors_fences_01_125' : 'fencing_01_5', MM = mt ? {} : M;
     C.parede('W', GW, -2, -4, MM);   // A (vão a leste, j −4)
     C.parede('W', GW, 2, -4, MM);    // B (vão a oeste, j −4)
-    C.parede('N', GN, 4, 2, MM); }   // C (vão ao norte, i 4)
+    C.parede('W', GW, 2, 2, MM); }   // C (vão a oeste, j 2)
   // feno, cochos, sal, comedouros
   if (!o.producao) { [[-10, -7], [-9, -7], [-4, -7]].forEach(([i, j]) => C.obj('farm_01_8', i, j, { w: .8, d: .8 })); }
   // revisão 04/12 (Jose: "cochos em fileira, sempre encostados na cerca, cada um no seu cercado"; "fenos soltos sem sentido"):
@@ -194,7 +194,8 @@ export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 
   // revisão 04/12, 2ª (Jose): galinheiro ENCOSTADO no canto NE do cercado C (i 8, j 2) com o abrigo ao lado na cerca norte; os 2 cochos
   // giram para o outro eixo (saem da cerca oeste ao longo de x): o desenho do cocho espelhado na horizontal é o mesmo cocho no eixo trocado
   if (o.producao) { C.placa('location_farm_accesories_01_42', 8, 2.1); C.placa('location_farm_accesories_01_50', 7, 2.1);
-    [4, 6].forEach(j => { C.placa('location_farm_accesories_01_4', 3.5, j).scale.x = -1; C.placa('location_farm_accesories_01_5', 2.5, j).scale.x = -1; }); }
+    // revisão 07/12 (Jose: "os cochos do galinheiro devem estar aqui", ladrilho (6.9, 5.8)): os 2 cochos saem da cerca oeste (a porta agora é lá) e vão para o canto SE do cercado
+    [5, 6.6].forEach(j => { C.placa('location_farm_accesories_01_4', 7.4, j).scale.x = -1; C.placa('location_farm_accesories_01_5', 6.4, j).scale.x = -1; }); }
   [[-14, -4], [13, -6], [-14, 6], [14, 9], [-7, 10]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k));
   [[-5, 4], [-9, 6], [11, 0], [-13, 2]].forEach(([i, j], k) => C.obj('f_bushes_1_' + [100, 103, 105, 101][k], i, j, { w: .6, d: .6 }));
   // ---- revisão 07/12 (Jose: "mais vida no mapa: detalhes, chão de textura diferente, ambientação nas bordas, animais em cada cercado, cochos
@@ -202,7 +203,7 @@ export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 
   if (o.vida ?? true) {
     const dentro = (i, j) => (i > -11.6 && i < -2.4 && j > -8.6 && j < -.4) || (i > 1.4 && i < 10.6 && j > -8.6 && j < -.4) || (i > 1.4 && i < 8.6 && j > 1.4 && j < 7.6);
     // chão: terra pisada na frente dos cochos (onde o bicho come), sobras de capim do jogo e folhas
-    [[-10, -7, -10, -3], [10, -7, 10, -3], [3, 4, 3, 6]].forEach(([a, b, c, d], k) => C.chao(PISO.terra, a, b, c, d, { y: .015, seed: 11 + k }));
+    [[-10, -7, -10, -3], [10, -7, 10, -3], [6, 5, 7, 6]].forEach(([a, b, c, d], k) => C.chao(PISO.terra, a, b, c, d, { y: .015, seed: 11 + k }));
     C.chao(['blends_grassoverlays_01_8', 'blends_grassoverlays_01_9', 'blends_grassoverlays_01_16', 'blends_grassoverlays_01_17'], -15, -10, 15, 13, { y: .013, seed: 4 });
     const trilha = (i, j) => i > -1.8 && i < .8;
     enfeita(C, [-15, -10, 15, 13], { n: 70, seed: 17, folhas: 40, livre: (i, j) => dentro(i, j) || trilha(i, j) || (j < -10) });
@@ -224,13 +225,13 @@ export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 
     const DV = new THREE.Vector3(1, .82, 1).normalize();
     const enche = (i, j, m, eixoJ) => { const g = new THREE.Mesh(new THREE.BoxGeometry(eixoJ ? .3 : 1.6, .02, eixoJ ? 1.6 : .3), m); g.position.set(i, .3, j).addScaledVector(DV, .75); C.G.add(g); };
     if (o.producao) { enche(-10.55, -6.5, racao, true); enche(-10.55, -4.1, agua, true); enche(9.55, -6.5, racao, true); enche(9.55, -4.1, agua, true);
-      enche(3, 4, racao, false); enche(3, 6, agua, false); }
+      enche(6.9, 5, racao, false); enche(6.9, 6.6, agua, false); }
     // animais em cada cercado: vacas no A, ovelhas no B, galinhas e galo no C (modelos e idle do jogo)
     if (o.animais ?? true) {
       [[-7, -5.5, .6, 0], [-5.4, -2.2, 2.4, 60], [-8.4, -2.8, -1.2, 120]].forEach(([i, j, ry, q], k) => animalParado(C, 'A_cow', i, j, ry, { quadro: q, come: k === 1 }));
       [[6, -6, -.8, 0], [7.6, -3.4, 2.8, 40], [4.8, -2.6, .3, 90], [8.4, -6.6, -2.2, 150]].forEach(([i, j, ry, q], k) => animalParado(C, 'A_sheep', i, j, ry, { quadro: q, come: k % 2 === 1 }));
-      [[5.2, 3.4, .4, 0], [6.2, 5.6, 2.6, 30], [4.4, 5.2, -1, 70], [7.2, 4.2, 1.6, 110]].forEach(([i, j, ry, q], k) => animalParado(C, 'A_hen', i, j, ry, { quadro: q, come: k % 2 === 0 }));
-      animalParado(C, 'A_rooster', 6.6, 6.6, -.6, { quadro: 20 }); }
+      [[4.2, 3.4, .4, 0], [3.4, 5.4, 2.6, 30], [5, 4.6, -1, 70], [7.2, 3.4, 1.6, 110]].forEach(([i, j, ry, q], k) => animalParado(C, 'A_hen', i, j, ry, { quadro: q, come: k % 2 === 0 }));
+      animalParado(C, 'A_rooster', 4.4, 6.2, -.6, { quadro: 20 }); }
   }
   return { C, at: C.at, A: C.at(-7, -4.5), B: C.at(6, -4.5), G: C.at(5, 4.5) };
 }
@@ -252,7 +253,8 @@ export function casaDentro(x0, z0, o = {}) {
   // revisão 05/12 (Jose: "reduza um pouco o tapete e centralize ele na sala"): tapete 4×2 (era 4×3) no CENTRO da sala (piso i 0..5, j 0..7 → centro 2,5 × 3,5), em i 1..4, j 3..4
   // revisão 07/12 (Jose: "centralize melhor o tapete"): o tapete fica no centro do conjunto da sala — entre as 2 poltronas da parede W (j 2 e 4,
   // centro j 3) e com a mesa de centro no meio: 4×3 do jogo em i 1..4, j 2..4 (o 4×2 em j 3..4 ficava deslocado para o quarto)
-  const RT = { i0: 1, i1: 4, j0: 2, j1: 4 };
+  // revisão 07/12 (Jose: "aumente o tapete e remova a mesa"): tapete 5×5 (i 1..5, j 1..5), centro (3, 3) da sala; a mesa de centro saiu e o chão ganhou loot
+  const RT = { i0: 1, i1: 5, j0: 1, j1: 5 };
   for (let i = RT.i0; i <= RT.i1; i++) for (let j = RT.j0; j <= RT.j1; j++) { const W = i === RT.i0, E = i === RT.i1, N = j === RT.j0, S = j === RT.j1;
     const n = N ? (W ? 6 : E ? 7 : 5) : S ? (W ? 0 : E ? 1 : 4) : W ? 2 : E ? 3 : 60; C.chao('floors_rugs_01_' + n, i, j, i, j, { y: .03 }); }
   const winN = o.janelaN ?? 3, winW = o.janelaW ?? 3;
@@ -335,7 +337,13 @@ export function casaDentro(x0, z0, o = {}) {
     // (furniture_tables_low_01_*) ainda não foi extraído — até lá fica a de madeira do jogo
     // revisão 07/12 (Jose: "mesa bonita maior igual no jogo"): mesa de madeira de 2 ladrilhos do jogo (furniture_tables_high_01_0 + _1, a mesma
     // da cozinha aprovada) no centro do tapete, ao longo de x; as 2 metades como placa (desenho inteiro, emenda sem risco, como na cozinha)
-    { const ci = (RT.i0 + RT.i1) / 2, cj = (RT.j0 + RT.j1) / 2; C.placa('furniture_tables_high_01_0', ci - .5, cj); C.placa('furniture_tables_high_01_1', ci + .485, cj); }   // revisão 05/12 (Jose: "mesa de sala grande no meio do tapete"): mesa maior (era .8×.9), no centro do tapete
+    // revisão 07/12 (Jose: "remova a mesa, coloque loot no chão"): sem mesa; no tapete, só malhas e texturas do jogo: livro aberto e fechado (w_book, w_bookhand),
+    // garrafas de cerveja (álcool), maço de cigarro e frasco de remédio, deitados e espalhados
+    { const jogado = (n, t, x, z, ry, rx = 0, k = 1.94) => { const me = PZ.propMesh(n, t), g = new THREE.Group(); g.add(me); me.rotation.x = rx; me.scale.setScalar(k); me.updateMatrixWorld(true);
+        const bb = new THREE.Box3().setFromObject(me); me.position.y -= bb.min.y; g.position.set(x, .045, z); g.rotation.y = ry; me.traverse(m => { m.castShadow = true; }); C.G.add(g); return g; };
+      jogado('w_book', 'book', 2.6, 2.4, .5, 0, 1); jogado('w_bookhand', 'bookred', 3.5, 3.2, -.7, 0, 1);
+      jogado('beerbottle', 'beerbottle', 2.2, 3.6, 1.1, -Math.PI / 2); jogado('beerbottle', 'beerbottle', 2.45, 3.85, .2, -Math.PI / 2);
+      jogado('cigpack', 'cigarettepack', 3.9, 2.3, .9, 0, 1.02); jogado('pillbottle', 'pillbottle', 3.2, 4.2, 0, -Math.PI / 2); }
     C.assento('furniture_seating_indoor_02_45', 0, 4, { encosto: 'W', hs: .486, w: 1, d: 1 });
     // porta e arredor (Jose: "melhore a porta e seu arredor"): capacho na frente da porta, caminho de pedra até o quintal, arbustos e luz de fora
     // revisão 05/12 (Jose: "poste adicionado errado", "piso adicionado errado"): saíram o poste de rua e o caminho de pedra de fora da porta
