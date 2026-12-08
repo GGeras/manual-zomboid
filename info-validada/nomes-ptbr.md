@@ -156,3 +156,34 @@ Nome que não está aqui: confira em `Translate/PTBR` antes de usar e acrescente
 | Vaca · Touro · Bezerro · Porco · Porca · Ovelha · Carneiro · Cervo Macho · Cerva · Filhote de Veado · Galinha · Galo · Peru Macho · Perua · Coelho Macho · Coelho Fêmea | animais (EP38); fonte: `referencias/dados-do-jogo/animais.md` (Definitions + Translate/PTBR, B42.22) |
 | Requer uma Faca. · Se esquartejar sem um Gancho de Açougueiro, você obterá menos carne e nenhum couro. | dicas do menu de animal (EP38): Tooltip_Animal_NoKnifeButcher, Tooltip_Animal_BetterOnHook (fatos aba-faca, aba-chao-menos) |
 | Raspadeira · Raspadeira de Osso · Cavalete para Amaciar Couro · Barril de Tanino · Suporte para Secagem de Couro · Descarnar Cabeça de Animal · Remover Carne · Remover Pelo · Curtir Couro · Secar Couro · Pele (Bruta) · Couro (Bruto) · Cérebro de Animal · Saco de Pele · Mochila Pequena de Couro · Jaqueta de Pele · Botas de Pele · Chapéu de Pele · Casaco de Pele · Cinto · Cantil de Couro · Saco de Dormir de Pele | itens e ações (EP39) |
+
+## Fichas por família (mega revisão, 08/12)
+Fonte: `media/lua/shared/Translate/PTBR` do jogo (B42.22, Steam 26486631): ItemName.json (itens), IG_UI.json (habilidades IGUI_perks_*, veículos IGUI_VehicleName*/IGUI_VehicleType_*, animais IGUI_AnimalType_*), Moveables.json (móveis). Usados nas `ficha-*.md`.
+
+| nome no jogo | observação |
+|---|---|
+| Lâminas Curtas · Contundentes Longos · Contundentes Curtos · Lanças · Elétrica · Soldagem · Mecânica | habilidades; IG_UI.json |
+| Machado para Lenha · Machadinha · Machado Rústico de Pedra · Cutelo de Carne · Picareta · Foice de Mão · Facão · Katana · Espada · Faca de Cozinha · Bisturi · Picador de Gelo | armas; ItemName.json |
+| Chave de Fenda · Estaca · Martelo de Bola · Chave Inglesa · Chave de Cano · Cassetete · Frigideira · Tubo de Chumbo · Tubo de Ferro · Pé de Cabra · Taco de Beisebol · Taco de Beisebol de Metal | armas; ItemName.json |
+| Taco de Beisebol com Pregos · Taco de Golfe · Enxada de Jardim · Tábua com Pregos · Taco de Sinuca · Lança de Madeira · Lança com Faca de Cozinha · Pistola M9 · Pistola M1911 · Carregador M1911 Auto · Munição .45 ACP · Pistola B-F | armas; ItemName.json |
+| Carregador B-F · Munição .44 Magnum · Revólver SN38 · Munição .38 Especial · Revólver de Patrulha · Munição .357 Magnum · Magnum · Espingarda JS-2000 · Espingarda JS-2000 de Cano Serrado · Cartucho Calibre 12 · Espingarda de Cano Duplo · Espingarda de Cano Duplo Serrada | armas; ItemName.json |
+| Rifle MSR700 · Rifle MSR788 · Rifle de Assalto M16 · Rifle M1A | armas; ItemName.json |
+| Martelo de Pedra · Arco de Serra · Serrote · Arco de Serra Pequeno · Pá de Jardinagem · Forcado de Jardim · Ancinho · Rastelo · Tesoura · Alicate · Pinça de Ferreiro · Furadeira Manual | ferramentas; ItemName.json |
+| Abridor de Latas · Vara de Pesca · Maçarico de Solda · Lanterna · Galão de Gasolina · Panela · Panela com Cabo | ferramentas; ItemName.json |
+| Tronco · Gravetos · Caixa de Pregos · Dobradiça de Porta · Maçaneta · Haste de Aço · Sucata Metálica · Sucata de Chapa Metálica · Lingote de Ferro · Arame · Arame Farpado · Sucata Eletrônica | materiais; ItemName.json |
+| Lençol · Barbante · Fita Isolante · Cola · Cola Madeira · Lona · Saco de Lixo · Saco de Cascalho · Saco de Terra · Tijolo · Saco de Concreto em Pó · Carvão | materiais; ItemName.json |
+| Botijão de Propano · Tinta - Vermelha · Caixa de Parafusos | materiais; ItemName.json |
+| Lata de Feijão (Aberta) · Maçã · Banana · Laranja · Pêssego · Pera · Uvas · Melancia · Abacaxi · Manga · Limão Siciliano · Abóbora | comidas; ItemName.json |
+| Milho · Alface · Cebola · Alho · Repolho · Tomate · Batata · Cenouras · Pão · Queijo · Manteiga · Banha | comidas; ItemName.json |
+| Óleo Vegetal · Coxa de Frango · Frango (Inteiro) · Carne de Porco · Carne de Veado · Carne de Coelho · Carne de Roedor · Carne de Pássaro Pequeno · Carne de Rã · Filé de Peixe · Bluegill · Presunto | comidas; ItemName.json |
+| Bacon · Salame · Linguiça · Carne Bovina Desidratada · Cereal · Arroz · Macarrão · Feijão Preto (Seco) · Farinha · Açúcar Refinado · Mel · Manteiga de Amendoim | comidas; ItemName.json |
+| Barra de Chocolate ao Leite · Salgadinho - Tradicional · Biscoitos Salgados · Sorvete · Iogurte · Lámen Instantâneo Seco · Pipoca de Micro-ondas · Hambúrguer · Fatia de Pizza · Cachorro-Quente · Sanduíche · Minhoca | comidas; ItemName.json |
+| Grilo · Gafanhoto · Lata de Feijão · Lata de Atum · Lata de Milho · Lata de Sopa de Legumes · Lata de Chili · Lata de Pêssegos · Lata de Sardinhas · Lata de Ração para Cães | comidas; ItemName.json |
+| Cordeiro · Leitão · Pintinho · Filhote de Peru · Filhote de Coelho · Filhote de Rato · Rato Fêmea · Rato Macho · Filhote de Camundongo · Camundongo Fêmea · Camundongo Macho · Filhote de Guaxinim | animais; IG_UI.json, ItemName.json |
+| Guaxinim Fêmea · Guaxinim Macho · Ovo · Ovo de Peru · Feno · Grama Cortada | animais; IG_UI.json, ItemName.json |
+| Popular · Pesado · Esportivo · Chevalier Nyala · Táxi · Chevalier Nyala da Polícia · Chevalier Dart · Masterson Horizon · Chevalier Cerise Wagon · Dash Elite · Chevalier Primani · Mercia Lang 4000 | veículos; IG_UI.json |
+| Chevalier Cossette · Dash Rancher · Franklin All-Terrain · Chevalier D6 · Dash Bulldriver · Franklin Valuline · Ambulância · Chevalier Step Van · Reboque | veículos; IG_UI.json |
+| Chapa de Aço · Chapa de Aço - Pequena · Pedaço de Aço · Peça de Aço · Porcas e Parafusos · Parafusos · Fio Elétrico · Sucata de Madeira · Máscara de Solda · Geladeira Branca · Freezer de Picolés · Fogão Cromado | móveis; ItemName.json, Moveables.json |
+| Micro-ondas Branco · Balcão de Cedro · Armário Aéreo de Cedro · Cômoda de Mogno · Guarda-roupa Branco · Cômoda Branca · Estante de Carvalho Vermelho · Armário Baixo de Mogno · Escrivaninha de Bordo · Mesa de Escritório de Carvalho Vermelho · Poltrona Verde · Sofá Laranja | móveis; ItemName.json, Moveables.json |
+| Cama de Solteiro com Estrutura Preta · Cama Artesanal · Pia Branca · Vaso Sanitário Branco · Armário de Remédios · Televisão Premium Technologies · Caçamba de Lixo Azul · Caixa · Armário Alto Rudimentar · Churrasqueira a Carvão · Piano de Cauda Preto · Prateleiras de Madeira Artesanais | móveis; ItemName.json, Moveables.json |
+| Barril de Madeira Aberto · Prateleira Azul para Revistas | móveis; ItemName.json, Moveables.json |
