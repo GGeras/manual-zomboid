@@ -14,7 +14,7 @@ Tudo já está na `main` (#169–#174). Estado: roteiro **aprovado**, voz real a
 - Barra de Ferro sem malha no jogo (só ícone no HUD).
 - Itens/malhas/sprites novos "a revisar" no catálogo; música e clipe `s_smith` não aprovados.
 - ~~Tempos do cfg da voz provisória~~ feito: voz real ElevenLabs aplicada (revisão 3).
-- **Catálogo na Central (08/12, PC do Jose)**: `catalogo_mudancas.py 40 --simular` e o real deram **0 itens** (o script só lista item diferente do `origin/main`, e o #173 já levou o catálogo à main). Na Central, `cenario.oficinaMetal` e `animacao.s_smith` estão **sem prévia**; `cenario.lago` e `animacao.s_tying` têm prévia de hash antigo. Para subir as prévias: `python projeto/pipeline/previas_catalogo.py cenario.oficinaMetal animacao.s_smith` (ou o render final, que faz a etapa `catalogo`).
+- ~~Catálogo na Central~~ feito (08/12, PC do Jose): `catalogo_mudancas.py 40` dava 0 itens (o #173 já levou o catálogo à main), então as prévias subiram pelo `ferramentas\catalogo.bat`: `cenario.oficinaMetal`, `animacao.s_smith`, `cenario.lago` e `animacao.s_tying` estão com a prévia atual na Central, para o Jose revisar.
 - Aprovar ou trocar: música `work_fast` (aviso do `validar --ep 40`) e o grupo de capa FORJA (`canal/padrao-capas.md`, proposta).
 - EP41 reaproveita a oficina (forno de cúpula, cerâmica/vidro); EP42 armaduras. Plano: `rascunho/plano-ep40-42.md`.
 
