@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-07 · bruno (Claude) · catálogo: EP39 registrado para revisão — mesa de trabalho (`movel.furniture_tables_high_01_8`) e couro esticado (`movel.crafted_05_132`) entram como móveis; episódio 39 marcado nos objetos (raspadeiras, sovela, tigelas, cérebro, crânio, ossos, tábua, feixe de tiras). Cenário `fazenda`, animações `cow_*`/`s_*`/`aberturaZumbi` e clima já constavam. Prévias sobem à Central após o merge (sem chave aqui).
 - 2026-12-07 · jose (Claude) · Destaques do Instagram v3: fundo = cena do jogo de episódio do canal, um lugar e uma cor por destaque, sem quadro repetido; textos revistos; `ferramentas/destaques/fundos.mjs` e `gerar.js --pacote` (`canal/destaques-instagram.md` §4 e §7).
 - 2026-12-07 · jose (Claude) · EP39: itens das mesas centralizados no tampo (centro medido com marcadores sobre o sprite da mesa) e agrupados, sobre a superfície, sem flutuar nem atravessar.
 - 2026-12-07 · jose (Claude) · EP39: itens das mesas assentados no tampo (altura = 95% da caixa da mesa, antes flutuavam) e puxados para dentro do tampo.

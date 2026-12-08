@@ -3,6 +3,7 @@
 // borda  = sprite de parede/cortina: em qual borda do ladrilho ele foi desenhado (N, W, S, E). Só pode ir em C.parede(<mesma borda>).
 // encosta = móvel que no jogo fica com as costas na parede (fogão, geladeira, bancada, estante, cômoda, pia)
 export default {
+  furniture_tables_high_01_8: { frente: 'S' }, crafted_05_132: { frente: 'S' },   // 07/12 (EP39): mesa de trabalho entre as estações e couro esticado no suporte
   fixtures_sinks_01_9: { frente: 'S', encosta: 1 }, furniture_tables_low_01_13: { frente: 'S', encosta: 1 },   // 25/11 (EP22): pia dupla de bancada e rack de TV
   fixtures_doors_fences_01_124: { borda: 'W' }, fixtures_doors_fences_01_125: { borda: 'N' },
   fixtures_windows_01_16: { borda: 'W' }, fixtures_windows_01_17: { borda: 'N' },
