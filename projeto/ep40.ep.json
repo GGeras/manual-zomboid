@@ -40,7 +40,7 @@
   "gancho": "Sucata de ferro não vira nada com a pinça errada.",
   "pontos": [
    "2 troncos viram 12 carvões no poço de carvão",
-   "3 forjas: primitiva, simples e avançada",
+   "3 forjas: primitiva, simples e avançada", "Fornalha simples: 40 blocos de pedra, sem bigorna (o traço Alvenaria já ensina)",
    "Sucata vira pedaço (2 carvões); 4 pedaços + 4 carvões = barra",
    "Pinça de madeira só serve para quarto e meia barra; a de ferreiro você forja (Ferraria 1)",
    "Chapa de aço pede Ferraria 4"
@@ -53,5 +53,5 @@
    "survivalgame"
   ]
  },
- "roteiro": "[tenso] Sucata de ferro não vira nada com a pinça errada. [calmo] Tudo começa no carvão. Dois troncos no poço de carvão rendem doze carvões. [calmo] A forja vem em três: primitiva, simples e avançada. Cada uma faz o que a anterior faz. [calmo] A primitiva leva dez pedras e uma bigorna de pedra. A simples pede trinta blocos de pedra e uma bigorna de ferreiro. [calmo] Na forja, a sucata vira pedaço: dois carvões, martelo e pinça de ferreiro. [calmo] Quatro pedaços e quatro carvões fazem uma barra. Ferraria zero, e já dá experiência. [curioso] Precisa de menos? Um pedaço e um carvão fazem um quarto de barra. Aqui a pinça de madeira serve. [sério] Mas só nisso. A pinça de ferreiro você mesmo forja. [calmo] Ela pede Ferraria um, três carvões e dois quartos de barra. No nível três, o jogo ensina sozinho. [curioso] Chapa de aço pede Ferraria quatro. A chapa pequena é a base das armaduras. [calmo] Os livros de Ferraria vão do um ao dez, em cinco volumes. [calmo] Ou comece com Conhecimento em Ferraria: seis pontos, e já vem com Ferraria dois. [curioso] Você forjaria primeiro a pinça ou a armadura?"
+ "roteiro": "[tenso] Sucata de ferro não vira nada com a pinça errada. [calmo] Tudo começa no carvão. Dois troncos no poço de carvão rendem doze carvões. [calmo] A forja vem em três: primitiva, simples e avançada. Cada uma faz o que a anterior faz. [calmo] A primitiva leva dez pedras e uma bigorna de pedra. A simples pede trinta blocos de pedra e uma bigorna de ferreiro. Já a fornalha simples não leva bigorna: quarenta blocos de pedra. E com o traço Alvenaria, você já começa sabendo construir. [calmo] Na forja, a sucata vira pedaço: dois carvões, martelo e pinça de ferreiro. [calmo] Quatro pedaços e quatro carvões fazem uma barra. Ferraria zero, e já dá experiência. [curioso] Precisa de menos? Um pedaço e um carvão fazem um quarto de barra. Aqui a pinça de madeira serve. [sério] Mas só nisso. A pinça de ferreiro você mesmo forja. [calmo] Ela pede Ferraria um, três carvões e dois quartos de barra. No nível três, o jogo ensina sozinho. [curioso] Chapa de aço pede Ferraria quatro. A chapa pequena é a base das armaduras. [calmo] Os livros de Ferraria vão do um ao dez, em cinco volumes. [calmo] Ou comece com Conhecimento em Ferraria: seis pontos, e já vem com Ferraria dois. [curioso] Você forjaria primeiro a pinça ou a armadura?"
 }

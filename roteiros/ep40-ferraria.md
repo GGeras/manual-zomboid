@@ -3,13 +3,13 @@ ep: 40
 tema: Ferraria
 responsavel: jose
 nicho: metal, forja, ferraria
-status: rascunho
+status: aprovado
 build: B42.22
-fatos: [fer-forjas, fer-forja-primitiva, fer-forja-simples, fer-carvao, fer-sucata-pedaco, fer-pedacos-barra, fer-quartos, fer-pinca-madeira, fer-pinca-fazer, fer-chapa, fer-livros, fer-traco]
-video: sem cenas ainda; plano em rascunho/plano-ep40-42.md
+fatos: [fer-forjas, fer-forja-primitiva, fer-forja-simples, fer-fornalha-simples, fer-fornalha-traco, fer-carvao, fer-sucata-pedaco, fer-pedacos-barra, fer-quartos, fer-pinca-madeira, fer-pinca-fazer, fer-chapa, fer-livros, fer-traco]
+video: voz real ElevenLabs (n40_elevenlabs.mp3, 70,9 s); prévia v3 aprovada pelo Bruno em 08/12
 ---
 
-# EP 40 — Ferraria · ROTEIRO v1 (rascunho, 08/12/2026)
+# EP 40 — Ferraria · ROTEIRO v2 (rascunho, 08/12/2026; v2: fornalha simples sem bigorna na cena 3)
 
 **Ideia-guia:** da sucata à barra: o ferro só anda com carvão, forja e a pinça certa.
 **Gancho:** surpresa/perda concreta (`fer-pinca-madeira`): com a pinça errada, a sucata fica sucata.
@@ -24,7 +24,7 @@ video: sem cenas ainda; plano em rascunho/plano-ep40-42.md
 | 0 | Sucata de ferro não vira nada com a pinça errada. | Ele com a pinça de madeira junto à sucata; a pinça não pega a sucata (sem efeito de quebra); sucata fica no chão | fer-pinca-madeira |
 | 1 | Tudo começa no carvão. Dois troncos no poço de carvão rendem doze carvões. | Poço de carvão em chamas; 2 troncos entram; 12 carvões saem, contados | fer-carvao |
 | 2 | A forja vem em três: primitiva, simples e avançada. Cada uma faz o que a anterior faz. | Três forjas lado a lado, uma por palavra; chip "OU MELHOR" | fer-forjas |
-| 3 | A primitiva leva dez pedras e uma bigorna de pedra. A simples pede trinta blocos de pedra e uma bigorna de ferreiro. | Pedras entram na primitiva; blocos e bigorna entram na simples; contadores 10 · 30 | fer-forja-primitiva, fer-forja-simples |
+| 3 | A primitiva leva dez pedras e uma bigorna de pedra. A simples pede trinta blocos de pedra e uma bigorna de ferreiro. Já a fornalha simples não leva bigorna: quarenta blocos de pedra. E com o traço Alvenaria, você já começa sabendo construir. | Pedras entram na primitiva; blocos e bigorna entram na simples; ele anda até a Fornalha Simples (canto esquerdo): 40 blocos, chip SEM BIGORNA, ícone do traço Alvenaria | fer-forja-primitiva, fer-forja-simples, fer-fornalha-simples, fer-fornalha-traco |
 | 4 | Na forja, a sucata vira pedaço: dois carvões, martelo e pinça de ferreiro. | Ele martela a sucata na brasa; pedaço de ferro sai; chips 2 CARVÕES · MARTELO · PINÇA | fer-sucata-pedaco |
 | 5 | Quatro pedaços e quatro carvões fazem uma barra. Ferraria zero, e já dá experiência. | 4 pedaços + 4 carvões → barra; +XP sobe na régua de Ferraria | fer-pedacos-barra |
 | 6 | Precisa de menos? Um pedaço e um carvão fazem um quarto de barra. Aqui a pinça de madeira serve. | Pinça de madeira pega o pedaço; quarto de barra; um selo "PINÇA DE MADEIRA OK" | fer-quartos, fer-pinca-madeira |
