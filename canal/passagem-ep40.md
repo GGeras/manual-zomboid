@@ -26,3 +26,4 @@ Branch: `bruno/ep40-oficina-pedra` (a `claude/ep40-ferraria` já entrou na main)
 - Ícones: trocam junto com a fala (primitiva → simples), carvão na receita do pedaço, armadura com o ícone da Armadura Corporal de Metal (cenas 9 e 12), livros com os níveis (I 1-2, III 5-6, V 9-10) e o chip corrigido para "nível 1 ao 10" (dizia 1 ao 9).
 - Inspeção: 1 aviso — 1º quadro da cena 2, durante o escurecer da transição (pés 20 px abaixo do limite).
 - Sprites novos (Tiles2x.pack): `walls_pedra_96/97`, `crafted_02_90/91`, `crafted_04_108/109` — "a revisar" no catálogo.
+- Autorrevisão (08/12): muro de pedra sem riscos escuros nas emendas (sem `solida`; bordas do desenho limpas, sem os "postes" acima do muro); toras do poço no tamanho certo e no chão; caixa cortada removida do terreiro.

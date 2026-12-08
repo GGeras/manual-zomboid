@@ -1240,8 +1240,8 @@ export function oficinaMetal(x0, z0, o = {}) {
   [[5, 14], [8, 15], [7, 12]].forEach(([i, j], k) => C.chao(QUEI[k % 2], i, j, i, j, { y: .02, op: .55 }));   // um pouco de chão queimado, só junto do poço
   const J1 = 1, f = 'crafted_';
   // muro de pedra (StoneWall do jogo): muro N ao fundo e muro W à esquerda, encontrando-se no canto
-  for (let i = 0; i <= N; i++) C.parede('N', 'walls_pedra_97', i, 0, { off: (i % 2) * .004, solida: true });   // (o canto _98 numa peça só cortava a face W: muro W começa no ladrilho 0)
-  for (let j = 0; j <= M; j++) C.parede('W', 'walls_pedra_96', 0, j, { off: (j % 2) * .004, solida: true });
+  for (let i = 0; i <= N; i++) C.parede('N', 'walls_pedra_97', i, 0, { off: (i % 2) * .004 });   // (o canto _98 numa peça só cortava a face W: muro W começa no ladrilho 0)
+  for (let j = 0; j <= M; j++) C.parede('W', 'walls_pedra_96', 0, j, { off: (j % 2) * .004 });
   const E = { f1: { i: 2, j: J1 }, f2: { i: 6, j: J1 }, f3: { i: 10, j: J1 }, bigorna: { i: 6, j: 3 }, amolar: { i: 13, j: 1 }, mesaFerro: { i: 3, j: 4 }, mesaTrabalho: { i: 11, j: 4 }, mesaLivros: { i: 8, j: 4 },
     poco: { i: 6, j: 13.5 }, barris: { i: 1, j: 1 }, toras: { i: 9.5, j: 15 } };
   const T = (n, i, j) => C.obj(n, i, j, { w: 1, d: 1, solida: true });
@@ -1257,10 +1257,10 @@ export function oficinaMetal(x0, z0, o = {}) {
   const MF = mesa('crafted_02_90', 'crafted_02_91', E.mesaFerro.i, E.mesaFerro.j);
   const MT = mesa('crafted_04_108', 'crafted_04_109', E.mesaTrabalho.i, E.mesaTrabalho.j);
   const ML = mesa('crafted_02_90', 'crafted_02_91', E.mesaLivros.i, E.mesaLivros.j);
-  // terreiro do carvão: poço (2×2: 124 125 / 126), pilha de toras, caixote, barril de água e banco
+  // terreiro do carvão: poço (2×2: 124 125 / 126), pilha de toras, barril de água e banco
   C.placa('crafted_01_124', E.poco.i, E.poco.j + 1); C.placa('crafted_01_125', E.poco.i + 1, E.poco.j + 1); C.placa('crafted_01_126', E.poco.i + 1, E.poco.j);
   for (let k = 0; k < 4; k++) C.placa('camping_01_32', E.toras.i + (k % 2) * .5, E.toras.j + Math.floor(k / 2) * .6);
-  C.obj('carpentry_02_16', 3.6, 13.4, { w: .95, d: .95 }); C.obj('carpentry_02_52', 3.6, 14.7, { w: .7, d: .7 }); C.obj('carpentry_02_68', 4.6, 16.4, { w: .9, d: .9 });
+  C.obj('carpentry_02_52', 3.8, 14.2, { w: .7, d: .7 });   // (revisão: sem o caixote carpentry_02_16, que aparecia cortado como um armário) C.obj('carpentry_02_68', 4.6, 16.4, { w: .9, d: .9 });
   // natureza em volta (só sprites do jogo): mata atrás do muro e nas laterais, capim/plantas em manchas fora das áreas de trabalho
   const livre = (i, j) => (i > -1 && i < N + .8 && j > -.8 && j < M + 1) || (i > 5 && i < 8 && j > 5 && j < 12) || (i > 2.2 && i < 11 && j > 11.2 && j < 17.8);
   enfeita(C, [-5, -3, N + 5, 20], { n: 90, seed: 41, livre });

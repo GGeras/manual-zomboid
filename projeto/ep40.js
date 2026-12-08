@@ -21,7 +21,7 @@ const AI = EO.bigorna.i, AJ = EO.bigorna.j, ANV = OF.ANV, TOPO = ANV.userData.h 
 const MESH = {};   // nome → Group pronto (escala do personagem)
 const ITENS = ['ironscrap', 'ironchunk', 'ironbarstockquarter', 'charcoal_ground', 'log', 'tongs', 'tongs_twine', 'stoneblock', 'stone', 'metalsheetsmall', 'steelchunk', 'bookfancyclosed'];
 const MAO = { tongs: null, twig: null }; let BOOKM = null;
-const esc = { ironscrap: 3.2, ironchunk: 3, ironbarstockquarter: 2.4, charcoal_ground: 2, log: 1.3, tongs: .6, tongs_twine: .6, stoneanvil: 1.2, stoneblock: 1.6, stone: 1.6, metalsheetsmall: 1.35, steelchunk: 3, blacksmithanvil: 1.2, bookfancyclosed: 1 };
+const esc = { ironscrap: 3.2, ironchunk: 3, ironbarstockquarter: 2.4, charcoal_ground: 2, log: .9, tongs: .6, tongs_twine: .6, stoneanvil: 1.2, stoneblock: 1.6, stone: 1.6, metalsheetsmall: 1.35, steelchunk: 3, blacksmithanvil: 1.2, bookfancyclosed: 1 };
 const modelo = (n, i, y, j, ry = 0) => { if (!MESH[n]) { const g = new THREE.Group(); g.visible = false; g.userData.n = n; C.G.add(g); MESH[n] = g; }
   const g = MESH[n]; if (!g.userData.ok) return g; g.position.set(i, y, j); g.rotation.y = ry; return g; };
 window.__TILES.push((async () => { try { const IDX = (await import('./assets/pz/itens/_index.js')).default, cats = [...new Set(ITENS.map(n => IDX[n] && IDX[n].cat).filter(Boolean))];
@@ -96,7 +96,7 @@ const TOMADAS = [
   // 1 — carvão: terreiro separado, descendo a trilha; ele chega andando ao poço; dois troncos no poço rendem doze carvões
   (lf, f, len, c) => { fora(); tileLuz(new THREE.Color(1.8, 1.8, 1.8)); const ry = face(POC[0], POC[1], E.poco.x, E.poco.z);
     vai(lf, [TRILHA, POC], 0, ry, na(lf, len, 1, 'rendem') ? 's_idle' : 's_lightfire');
-    const t1 = A(lf, len, 1, 'Dois troncos'); mostra('log', PI - .3, 0.25, PJ + .3, .4, t1); mostra('log', PI - .1, 0.25, PJ + .9, -.4, t1);
+    const t1 = A(lf, len, 1, 'Dois troncos'); mostra('log', PI - .55, 0.02, PJ + .55, .5, t1); mostra('log', PI - .35, 0.02, PJ + 1.05, .35, t1);   /* troncos no chão, na beira do poço (antes boiavam por cima) */
     const n = Math.round(12 * A(lf, len, 1, 'doze', 18)); for (let k = 0; k < 12; k++) mostra('charcoal_ground', PI + .2 + (k % 6) * .3, 0.05, PJ + 2.1 + Math.floor(k / 6) * .3 + (k % 2) * .06, k, k < n ? 1 : 0);
     if (t1 > .5) brasa(E.poco.x, E.poco.z, lf); vista(c, E.poco.x + .3, E.poco.z - .8, 10.5, 9.0, lf, len); },
   // 2 — três forjas: ele volta do carvão e anda junto da câmera: primitiva → simples → avançada, olhando para cada uma
