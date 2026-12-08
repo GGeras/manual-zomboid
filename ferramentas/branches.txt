@@ -3,4 +3,4 @@ rem Depois do merge do PR, APAGUE a linha do episodio (a branch some e o .bat vo
 36=main
 37=claude/ep36-ep37-rascunho
 39=claude/zen-hamilton-201xzt
-40=bruno/ep40-oficina-pedra
+40=bruno/ep40-revisao2

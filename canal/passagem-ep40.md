@@ -1,6 +1,6 @@
 # Passagem EP40 (Ferraria) — Jose → Bruno (08/12/2026)
 
-Branch: `bruno/ep40-oficina-pedra` (a `claude/ep40-ferraria` já entrou na main). Estado: **rascunho**, prévia aprovada pelo Jose como "bem melhor"; falta voz real (ElevenLabs), música, capa e render final.
+Branch: `bruno/ep40-revisao2` (a `claude/ep40-ferraria` já entrou na main). Estado: **rascunho**, prévia aprovada pelo Jose como "bem melhor"; falta voz real (ElevenLabs), música, capa e render final.
 
 ## O que está pronto
 - Fatos: `info-validada/ferraria.md` (fer-*). Livros Ferraria I–V cobrem **1 a 10** (2 níveis cada).
@@ -27,3 +27,11 @@ Branch: `bruno/ep40-oficina-pedra` (a `claude/ep40-ferraria` já entrou na main)
 - Inspeção: 1 aviso — 1º quadro da cena 2, durante o escurecer da transição (pés 20 px abaixo do limite).
 - Sprites novos (Tiles2x.pack): `walls_pedra_96/97`, `crafted_02_90/91`, `crafted_04_108/109` — "a revisar" no catálogo.
 - Autorrevisão (08/12): muro de pedra sem riscos escuros nas emendas (sem `solida`; bordas do desenho limpas, sem os "postes" acima do muro); toras do poço no tamanho certo e no chão; caixa cortada removida do terreiro.
+
+## Revisão 2 (08/12, Bruno) — cascalho, fornalha sem bigorna, bigorna e mesas
+- Chão: Cascalho do jogo (`blends_street_01_55` + variações) no lugar da terra e da grama do meio; lajes de pedra são o piso principal das forjas e bancadas. Grama, árvores e arbustos só nas bordas.
+- Cena 3: nova fala sobre a **Fornalha Simples**: 40 Blocos de Pedra e **sem bigorna**; o traço **Alvenaria** (ou Conhecimento em Ferraria) já traz a receita. Fatos novos `fer-fornalha-simples` e `fer-fornalha-traco`, conferidos nos arquivos do jogo (`entity_furnace_ii.txt`, `character_traits.txt`). Ele anda até a Fornalha Simples (canto esquerdo); ícones 40 BLOCOS + Alvenaria (`trait_mason`, do jogo).
+- Bigorna: caixa na largura do desenho (a ponta do chifre aparecia cortada); itens agora em cima da bigorna (antes afundavam); o ferreiro fica junto dela (antes ficava longe).
+- Mesas: caixa do ladrilho inteiro (cortava as pontas e fazia um entalhe na emenda).
+- Câmera das cenas da bigorna mais baixa: os chips não cobrem mais a bigorna. Toras do poço (cena 1) em tamanho real.
+- Prompt do ElevenLabs atualizado (`ep40.ep.json`, campo `roteiro`).

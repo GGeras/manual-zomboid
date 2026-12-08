@@ -15,13 +15,13 @@ const TXT0 = window.TXT || [], fr = (i, frag) => { const t = TXT0[i] || ''; retu
 const p01 = (lf, len) => lf / Math.max(len, 1), pop = (lf, ini, dur = 8) => clamp((lf - ini) / dur);
 const A = (lf, len, i, frag, d = 9) => easeOut(pop(lf, len * fr(i, frag), d));   // 0→1 a partir da palavra da voz
 const na = (lf, len, i, frag) => lf >= len * fr(i, frag);
-const AI = EO.bigorna.i, AJ = EO.bigorna.j, ANV = OF.ANV, TOPO = ANV.userData.h * .95, TM = OF.MF[0].userData.h * .93, TT = OF.MT[0].userData.h * .93, TL = OF.ML[0].userData.h * .93;   // topo da bigorna e das mesas
+const AI = EO.bigorna.i, AJ = EO.bigorna.j, ANV = OF.ANV, TOPO = ANV.userData.h + .005, TM = OF.MF[0].userData.h * .93, TT = OF.MT[0].userData.h * .93, TL = OF.ML[0].userData.h * .93;   // topo da bigorna e das mesas
 
 // ---------- malhas do jogo (add_worlditems): ferro, carvão, pinças, pedras e ferramentas, carregadas antes do 1º quadro ----------
 const MESH = {};   // nome → Group pronto (escala do personagem)
 const ITENS = ['ironscrap', 'ironchunk', 'ironbarstockquarter', 'charcoal_ground', 'log', 'tongs', 'tongs_twine', 'stoneblock', 'stone', 'metalsheetsmall', 'steelchunk', 'bookfancyclosed'];
 const MAO = { tongs: null, twig: null }; let BOOKM = null;
-const esc = { ironscrap: 3.2, ironchunk: 3, ironbarstockquarter: 2.4, charcoal_ground: 2, log: .9, tongs: .6, tongs_twine: .6, stoneanvil: 1.2, stoneblock: 1.6, stone: 1.6, metalsheetsmall: 1.35, steelchunk: 3, blacksmithanvil: 1.2, bookfancyclosed: 1 };
+const esc = { ironscrap: 3.2, ironchunk: 3, ironbarstockquarter: 2.4, charcoal_ground: 2, log: .45, tongs: .6, tongs_twine: .6, stoneanvil: 1.2, stoneblock: 1.6, stone: 1.6, metalsheetsmall: 1.35, steelchunk: 3, blacksmithanvil: 1.2, bookfancyclosed: 1 };
 const modelo = (n, i, y, j, ry = 0) => { if (!MESH[n]) { const g = new THREE.Group(); g.visible = false; g.userData.n = n; C.G.add(g); MESH[n] = g; }
   const g = MESH[n]; if (!g.userData.ok) return g; g.position.set(i, y, j); g.rotation.y = ry; return g; };
 window.__TILES.push((async () => { try { const IDX = (await import('./assets/pz/itens/_index.js')).default, cats = [...new Set(ITENS.map(n => IDX[n] && IDX[n].cat).filter(Boolean))];
@@ -79,8 +79,8 @@ const PI = EO.poco.i, PJ = EO.poco.j, E = { poco: W(PI + .5, PJ + .5), f1: W(EO.
 // lugares do ferreiro (x, z do mundo): SM = à esquerda da bigorna, de frente para ela (nunca atrás, dentro da forja); LIV = ponta oeste da mesa dos livros;
 // S0/S1/S2 = diante de cada forja (cena 2); ENTRA = de onde ele chega do carvão; B1/B2 = onde ele monta a forja primitiva/simples; POC = junto do poço de carvão
 const xy = (i, j) => { const w = W(i, j); return [w.x, w.z]; };
-const SM = xy(AI - .9, AJ + .3), RY_SM = face(SM[0], SM[1], E.anv.x, E.anv.z), LIV = xy(MLi - 1.0, MLj + .2), RY_LIV = face(LIV[0], LIV[1], E.mesa.x, E.mesa.z);
-const S0 = xy(EO.f1.i + 1.3, 2.35), S1 = xy(EO.f2.i + 1.3, 2.35), S2 = xy(EO.f3.i - 1.9, 2.45), B1 = xy(EO.f1.i + 1.4, 2.15), B2 = xy(EO.f2.i + 1.4, 2.15), POC = xy(PI, PJ - 1.8), TRILHA = xy(PI + 1.9, PJ - 1.3), ENTRA = xy(AI - 1.9, 2.6);
+const SM = xy(AI - .62, AJ + .25), RY_SM = face(SM[0], SM[1], E.anv.x, E.anv.z), LIV = xy(MLi - 1.0, MLj + .2), RY_LIV = face(LIV[0], LIV[1], E.mesa.x, E.mesa.z);
+const S0 = xy(EO.f1.i + 1.3, 2.35), S1 = xy(EO.f2.i + 1.3, 2.35), S2 = xy(EO.f3.i - 1.9, 2.45), B1 = xy(EO.f1.i + 1.4, 2.15), B2 = xy(EO.f2.i + 1.4, 2.15), BF = xy(EO.fornalha.i + .3, 2.45), POC = xy(PI, PJ - 1.8), TRILHA = xy(PI + 1.9, PJ - 1.3), ENTRA = xy(AI - 1.9, 2.6);
 const vista = (c, x, z, h0, h1, lf, len) => camOn(c, x, z, lerp(h0, h1, easeOut(p01(lf, len))), SY);   // câmera aberta: mostra o cenário, o personagem é parte dele
 
 // martela na bigorna (lado −j do toco), com martelo + pinça de ferreiro: golpes a cada ~18 quadros
@@ -94,7 +94,7 @@ const TOMADAS = [
   // 0 — pinça errada: plano geral da oficina; a pinça de madeira não pega a sucata na bigorna
   (lf, f, len, c) => { fora(); noSM(lf, 's_making', { mao: 'madeira' }); mostra('ironscrap', AI, TOPO, AJ, .5); brasaF(lf, .8, 1); vista(c, W(7, 4.2).x, W(7, 4.2).z, 13.5, 11.5, lf, len); },
   // 1 — carvão: terreiro separado, descendo a trilha; ele chega andando ao poço; dois troncos no poço rendem doze carvões
-  (lf, f, len, c) => { fora(); tileLuz(new THREE.Color(1.8, 1.8, 1.8)); const ry = face(POC[0], POC[1], E.poco.x, E.poco.z);
+  (lf, f, len, c) => { fora(); tileLuz(new THREE.Color(1.2, 1.2, 1.2));   /* cascalho claro: luz menor que na grama */ const ry = face(POC[0], POC[1], E.poco.x, E.poco.z);
     vai(lf, [TRILHA, POC], 0, ry, na(lf, len, 1, 'rendem') ? 's_idle' : 's_lightfire');
     const t1 = A(lf, len, 1, 'Dois troncos'); mostra('log', PI - .55, 0.02, PJ + .55, .5, t1); mostra('log', PI - .35, 0.02, PJ + 1.05, .35, t1);   /* troncos no chão, na beira do poço (antes boiavam por cima) */
     const n = Math.round(12 * A(lf, len, 1, 'doze', 18)); for (let k = 0; k < 12; k++) mostra('charcoal_ground', PI + .2 + (k % 6) * .3, 0.05, PJ + 2.1 + Math.floor(k / 6) * .3 + (k % 2) * .06, k, k < n ? 1 : 0);
@@ -104,42 +104,45 @@ const TOMADAS = [
     const ta = Math.round(len * fr(2, 'simples')), tb = Math.round(len * fr(2, 'avançada')), f0 = (P, F) => face(P[0], P[1], F.x, F.z + .2);
     if (lf < ta) vai(lf, [ENTRA, S0], 0, f0(S0, E.f1), 's_idle'); else if (lf < tb) vai(lf, [S0, S1], ta, f0(S1, E.f2), 's_idle'); else vai(lf, [S1, S2], tb, f0(S2, E.f3), 's_idle');
     brasaF(lf, 1, k); camOn(c, x, E.f2.z + 1.0, 11, SY); },
-  // 3 — como construir: ele volta andando até a primitiva (pedras) e depois até a simples (blocos), com a câmera junto — sem pular de lugar
-  (lf, f, len, c) => { fora(); const sim = na(lf, len, 3, 'A simples'), t2 = Math.round(len * fr(3, 'A simples')), alvo = sim ? E.f2 : E.f1, aI = sim ? EO.f2.i : EO.f1.i;
-    const P1 = W(EO.f1.i + .1, EO.f1.j + 1.5), P2 = W(EO.f2.i + .1, EO.f2.j + 1.5), r1 = face(B1[0], B1[1], P1.x, P1.z), r2 = face(B2[0], B2[1], P2.x, P2.z);
-    const p = !sim ? vai(lf, [S2, xy(EO.f2.i + .4, 2.25), B1], 0, r1, 's_makinglow') : vai(lf, [B1, B2], t2, r2, 's_makinglow');
-    if (!sim) for (let k = 0; k < 10; k++) mostra('stone', aI - .3 + (k % 5) * .25, 0.05, EO.f1.j + 1.2 + Math.floor(k / 5) * .3, k, A(lf, len, 3, 'dez pedras', 18) > k / 10 ? 1 : 0);
-    else for (let k = 0; k < 6; k++) mostra('stoneblock', aI - .3 + (k % 3) * .35, 0.05, EO.f2.j + 1.2 + Math.floor(k / 3) * .35, k * .3, A(lf, len, 3, 'trinta', 14) > k / 6 ? 1 : 0);
-    brasaF(lf, .8, sim ? 1 : 0); camOn(c, p.x - 1.4, alvo.z + 1.0, lerp(11.5, 10.5, easeOut(p01(lf, len))), SY); },   // a câmera acompanha o ferreiro (B1/B2 ficam 1,4 à direita da forja)
-  // 4 — sucata → pedaço na forja: ele sai da forja simples, vai até a bigorna e martela (martelo + pinça de ferreiro)
-  (lf, f, len, c) => { fora(); const p = anda(lf, [B2, xy(EO.f2.i + .4, 2.3), xy(AI - .9, 2.45), SM], 0, RY_SM);
+  // 3 — como construir: primitiva (pedras) → simples (blocos + bigorna) → FORNALHA SIMPLES (40 blocos, sem bigorna; o traço Alvenaria já ensina) — ele anda de uma à outra
+  (lf, f, len, c) => { fora(); const t2 = Math.round(len * fr(3, 'A simples')), t3 = Math.round(len * fr(3, 'Já a fornalha')), fase = lf < t2 ? 0 : lf < t3 ? 1 : 2;
+    const P1 = W(EO.f1.i + .1, EO.f1.j + 1.5), P2 = W(EO.f2.i + .1, EO.f2.j + 1.5), PF = W(EO.fornalha.i, EO.fornalha.j + .5), r1 = face(B1[0], B1[1], P1.x, P1.z), r2 = face(B2[0], B2[1], P2.x, P2.z), rF = face(BF[0], BF[1], PF.x, PF.z);
+    const p = fase === 0 ? vai(lf, [S2, xy(EO.f2.i + .4, 2.25), B1], 0, r1, 's_makinglow') : fase === 1 ? vai(lf, [B1, B2], t2, r2, 's_makinglow')
+      : vai(lf, [B2, xy(EO.f1.i + 1.6, 2.4), BF], t3, rF, na(lf, len, 3, 'Alvenaria') ? 's_idle' : 's_makinglow');
+    if (fase === 0) for (let k = 0; k < 10; k++) mostra('stone', EO.f1.i - .3 + (k % 5) * .25, 0.05, EO.f1.j + 1.2 + Math.floor(k / 5) * .3, k, A(lf, len, 3, 'dez pedras', 18) > k / 10 ? 1 : 0);
+    else if (fase === 1) for (let k = 0; k < 6; k++) mostra('stoneblock', EO.f2.i - .3 + (k % 3) * .35, 0.05, EO.f2.j + 1.2 + Math.floor(k / 3) * .35, k * .3, A(lf, len, 3, 'trinta', 14) > k / 6 ? 1 : 0);
+    else for (let k = 0; k < 6; k++) mostra('stoneblock', EO.fornalha.i + .55 + (k % 3) * .33, 0.05, EO.fornalha.j + 1.15 + Math.floor(k / 3) * .33, k * .4, A(lf, len, 3, 'quarenta', 14) > k / 6 ? 1 : 0);
+    brasaF(lf, .8, fase === 1 ? 1 : 0); const alvoZ = fase === 0 ? E.f1.z : fase === 1 ? E.f2.z : PF.z - .5;
+    camOn(c, p.x - (fase === 2 ? .2 : 1.4), alvoZ + 1.0, lerp(11.5, 10.5, easeOut(p01(lf, len))), SY); },   // a câmera acompanha o ferreiro
+  // 4 — sucata → pedaço na forja: ele sai da fornalha, vai até a bigorna e martela (martelo + pinça de ferreiro)
+  (lf, f, len, c) => { fora(); const p = anda(lf, [BF, xy(AI - 1.2, 2.5), SM], 0, RY_SM);
     if (p.andando) clip('s_walk', lf * KA, { x: p.x, z: p.z, ry: p.ry, mao: 'ferreiro' }); else forja(p.t, 0);
     const t = A(lf, len, 4, 'pedaço'); mostra('ironscrap', AI, TOPO, AJ, .5, t < .5 ? 1 : 0); mostra('ironchunk', AI, TOPO, AJ, .5, t >= .5 ? 1 : 0);
-    brasaF(lf, 1, 1); vista(c, E.anv.x, E.anv.z - .6, 11.2, 10, lf, len); },
+    brasaF(lf, 1, 1); vista(c, E.anv.x, E.anv.z + .4, 11.2, 10, lf, len); },
   // 5 — quatro pedaços e quatro carvões fazem uma barra (a barra aparece no HUD: sem malha de Barra de Ferro no jogo)
   (lf, f, len, c) => { fora(); forja(lf, 4); const n = Math.round(4 * A(lf, len, 5, 'Quatro pedaços', 24)), fim = na(lf, len, 5, 'uma barra');
     for (let k = 0; k < 4; k++) mostra('ironchunk', AI - .12 + (k % 2) * .2, TOPO, AJ - .08 + Math.floor(k / 2) * .16, k, !fim && k < n ? 1 : 0);
-    for (let k = 0; k < 4; k++) mostra('charcoal_ground', AI - .3 + k * .2, 0.03, AJ + .75, k, k < n ? 1 : 0); brasaF(lf, fim ? 1.3 : 1, 1); vista(c, E.anv.x, E.anv.z - .6, 11.2, 10, lf, len); },
+    for (let k = 0; k < 4; k++) mostra('charcoal_ground', AI - .3 + k * .2, 0.03, AJ + .75, k, k < n ? 1 : 0); brasaF(lf, fim ? 1.3 : 1, 1); vista(c, E.anv.x, E.anv.z + .4, 11.2, 10, lf, len); },
   // 6 — quarto de barra: a pinça de madeira serve
   (lf, f, len, c) => { fora(); forja(lf, 0, 'madeira'); const fim = na(lf, len, 6, 'quarto'); mostra('ironchunk', AI, TOPO, AJ, 0, fim ? 0 : 1); mostra('ironbarstockquarter', AI, TOPO, AJ, .3, fim ? 1 : 0);
-    brasaF(lf, 1, 1); vista(c, E.anv.x, E.anv.z - .6, 11.2, 10, lf, len); },
+    brasaF(lf, 1, 1); vista(c, E.anv.x, E.anv.z + .4, 11.2, 10, lf, len); },
   // 7 — só nisso: a pinça de madeira fica na mesa do ferro; a de ferreiro ele forja
   (lf, f, len, c) => { fora(); const forjando = na(lf, len, 7, 'A pinça de ferreiro'), t0 = Math.round(len * fr(7, 'A pinça de ferreiro'));
     if (forjando) forja(lf - t0, 0); else noSM(lf, 's_idle', { mao: 'madeira' });
     mostra('tongs_twine', MFi + .35, TM, MFj + .1, .6, forjando ? 1 : 0); mostra('ironbarstockquarter', AI, TOPO, AJ, .3, forjando ? 1 : 0);
-    brasaF(lf, 1, 1); vista(c, E.anv.x + .6, E.anv.z - .4, 11.6, 10.4, lf, len); },
+    brasaF(lf, 1, 1); vista(c, E.anv.x + .6, E.anv.z + .5, 11.6, 10.4, lf, len); },
   // 8 — pinça de ferreiro pronta: ele a segura (Ferraria 1; no nível 3 o jogo ensina sozinho)
   (lf, f, len, c) => { fora(); noSM(lf, 's_idle', { mao: 'ferreiro' }); const antes = !na(lf, len, 8, 'No nível');
-    mostra('ironbarstockquarter', AI - .08, TOPO, AJ - .05, .3, antes ? 1 : 0); mostra('ironbarstockquarter', AI + .08, TOPO, AJ + .08, 1.0, antes ? 1 : 0); brasaF(lf, 1, 1); vista(c, E.anv.x, E.anv.z - .6, 10.8, 9.8, lf, len); },
+    mostra('ironbarstockquarter', AI - .08, TOPO, AJ - .05, .3, antes ? 1 : 0); mostra('ironbarstockquarter', AI + .08, TOPO, AJ + .08, 1.0, antes ? 1 : 0); brasaF(lf, 1, 1); vista(c, E.anv.x, E.anv.z + .4, 10.8, 9.8, lf, len); },
   // 9 — chapa de aço: Ferraria 4; a chapa pequena é a base das armaduras
   (lf, f, len, c) => { fora(); forja(lf, 2); const depois = na(lf, len, 9, 'A chapa'); mostra('steelchunk', AI, TOPO, AJ, .4, depois ? 0 : 1); mostra('metalsheetsmall', AI, TOPO, AJ, .4, depois ? 1 : 0);
-    brasaF(lf, 1, 1); vista(c, E.anv.x, E.anv.z - .6, 11.2, 10, lf, len); },
+    brasaF(lf, 1, 1); vista(c, E.anv.x, E.anv.z + .4, 11.2, 10, lf, len); },
   // 10 — livros: ele larga a bigorna, anda até a mesa dos livros e lê em pé (livro na mão)
   (lf, f, len, c) => { fora(); vai(lf, [SM, xy(AI - .6, AJ + 1.1), LIV], 0, RY_LIV, 's_read', { book: true }); brasaF(lf, .8, 1); vista(c, (LIV[0] + E.mesa.x) / 2 - .4, LIV[1] - 1.2, 11.8, 10.6, lf, len); },
   // 11 — traço Conhecimento em Ferraria: volta andando para a bigorna, pronto para forjar
-  (lf, f, len, c) => { fora(); vai(lf, [LIV, xy(AI - .6, AJ + 1.1), SM], 0, RY_SM + .5, 's_idle', { mao: 'ferreiro' }); brasaF(lf, 1, 1); vista(c, E.anv.x - .2, E.anv.z - .8, 11.2, 10, lf, len); },
+  (lf, f, len, c) => { fora(); vai(lf, [LIV, xy(AI - .6, AJ + 1.1), SM], 0, RY_SM + .5, 's_idle', { mao: 'ferreiro' }); brasaF(lf, 1, 1); vista(c, E.anv.x - .2, E.anv.z + .2, 11.2, 10, lf, len); },
   // 12 — CTA: pinça e chapa na bigorna, ele virado para a câmera
-  (lf, f, len, c) => { fora(); noSM(lf, 's_idle', { ry: RY_SM + .5, mao: 'ferreiro' }); mostra('metalsheetsmall', AI, TOPO, AJ, .4, 1); brasaF(lf, 1, 1); vista(c, E.anv.x - .2, E.anv.z - .8, 11.2, 10.2, lf, len); }
+  (lf, f, len, c) => { fora(); noSM(lf, 's_idle', { ry: RY_SM + .5, mao: 'ferreiro' }); mostra('metalsheetsmall', AI, TOPO, AJ, .4, 1); brasaF(lf, 1, 1); vista(c, E.anv.x - .2, E.anv.z + .2, 11.2, 10.2, lf, len); }
 ];
 // transição: cada cena entra e sai de um escurecer curto — exceto a 0 (abertura) e a última na saída
 const COM_FADE = TOMADAS.map((t, i) => (lf, f, len, c) => { t(lf, f, len, c); const a = i === 0 ? 0 : 1 - clamp(lf / 7), b = i === TOMADAS.length - 1 ? 0 : clamp((lf - (len - 6)) / 6); clarao(Math.max(a, b) * .85, '#050806'); });

@@ -2465,6 +2465,22 @@
     "40"
    ]
   },
+  "fer-fornalha-simples": {
+   "texto": "A Fornalha Simples (\"para fundir itens de ferro ou transformar areia em vidro\") se constrói com 40 Blocos de Pedra e concreto, com colher de pedreiro: não leva bigorna. A Avançada leva o mesmo e mais 1 Fole Grande",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/scripts/generated/entities/blacksmith/workstations/entity_furnace_ii.txt (Smelting_Furnace: item 40 Base.StoneBlock, tag concrete, tag masonstrowel; sem anvil) e entity_furnace_iii.txt (+ Base.LargeBellows) + PTBR Tooltip_craft_furnaceIIDesc",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-fornalha-traco": {
+   "texto": "A receita da Fornalha Simples já vem aprendida com o traço Alvenaria (2 pontos) ou Conhecimento em Ferraria, e com a profissão Ferreiro",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/scripts/generated/characters/character_traits.txt (base:mason e base:blacksmith: GrantedRecipes ... Smelting_Furnace) e character_professions.txt (smither) + referencias/dados-do-jogo/tracos.md (Alvenaria custo 2)",
+   "eps": [
+    "40"
+   ]
+  },
   "fer-livros": {
    "texto": "Os livros de Ferraria vão de I a V e cobrem do nível 1 ao 10, dois níveis cada (I: \"Práticas Elementares de Forja\", V: \"A Enciclopédia Completa da Metalurgia\")",
    "build": "B42.22",

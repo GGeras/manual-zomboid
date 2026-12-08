@@ -1,11 +1,11 @@
-// EP 40 — Ferraria (B42.22) — RASCUNHO v2 (08/12/2026; v2 = revisão dos ícones: ícones trocam junto com a fala, carvão na receita do pedaço, armadura com o ícone da armadura, livros 1 ao 10; rótulos curtos de 1 linha): roteiro em roteiros/ep40-ferraria.md; fatos em info-validada/ferraria.md (fer-*).
+// EP 40 — Ferraria (B42.22) — RASCUNHO v3 (08/12/2026; v3 = fornalha simples sem bigorna na cena 3 (Alvenaria); v2 = v2 = revisão dos ícones: ícones trocam junto com a fala, carvão na receita do pedaço, armadura com o ícone da armadura, livros 1 ao 10; rótulos curtos de 1 linha): roteiro em roteiros/ep40-ferraria.md; fatos em info-validada/ferraria.md (fer-*).
 // Voz provisória (Piper) pelo previa.bat: ele refaz T e END. Número só os da tabela de fatos. W(i, 'trecho') = quadro em que a voz chega ao trecho.
 const LAB = 'PROJECT ZOMBOID · <b>FERRARIA</b>';
 const TXT = [
   "Sucata de ferro não vira nada com a pinça errada.",
   "Tudo começa no carvão. Dois troncos no poço de carvão rendem doze carvões.",
   "A forja vem em três: primitiva, simples e avançada. Cada uma faz o que a anterior faz.",
-  "A primitiva leva dez pedras e uma bigorna de pedra. A simples pede trinta blocos de pedra e uma bigorna de ferreiro.",
+  "A primitiva leva dez pedras e uma bigorna de pedra. A simples pede trinta blocos de pedra e uma bigorna de ferreiro. Já a fornalha simples não leva bigorna: quarenta blocos de pedra. E com o traço Alvenaria, você já começa sabendo construir.",
   "Na forja, a sucata vira pedaço: dois carvões, martelo e pinça de ferreiro.",
   "Quatro pedaços e quatro carvões fazem uma barra. Ferraria zero, e já dá experiência.",
   "Precisa de menos? Um pedaço e um carvão fazem um quarto de barra. Aqui a pinça de madeira serve.",
@@ -19,7 +19,7 @@ const TXT = [
 window.TXT = TXT;
 window.EP = {
   pz: true, versao: 'BUILD 42.22',
-  itens: ["Item_IronScrap", "Item_IronChunk", "Item_IronBar_Whole", "Item_IronBar_Quarter", "Item_IronBar_Half", "Item_Charcoal", "Item_Logs", "Item_Tongs", "Item_TwigTongs", "Item_Hammer", "Item_Anvil_Stone", "Item_Anvil_Forged", "Item_Rock", "Item_SheetMetal", "Item_MetalSheetSmall", "Item_SteelChunk", "Item_Book_Generic", "Item_Bellows_Large", "Item_Bucket", "Item_RoughBlock", "Item_Metal_Cuirass", "trait_blacksmith"],
+  itens: ["Item_IronScrap", "Item_IronChunk", "Item_IronBar_Whole", "Item_IronBar_Quarter", "Item_IronBar_Half", "Item_Charcoal", "Item_Logs", "Item_Tongs", "Item_TwigTongs", "Item_Hammer", "Item_Anvil_Stone", "Item_Anvil_Forged", "Item_Rock", "Item_SheetMetal", "Item_MetalSheetSmall", "Item_SteelChunk", "Item_Book_Generic", "Item_Bellows_Large", "Item_Bucket", "Item_RoughBlock", "Item_Metal_Cuirass", "trait_blacksmith", "trait_mason"],
   OFF: 1.3, cauda: 45,
   luz: { padrao: 'exterior-dia' },
   T: [0.0, 4.78, 10.78, 17.16, 24.34, 29.61, 36.67, 44.55, 49.28, 57.0, 62.93, 67.85, 74.02], END: 77.29,
@@ -28,7 +28,7 @@ window.EP = {
     { i: 0, a: "Pinça errada:", b: "sucata parada", aSize: 100, size: 100 },
     { i: 1, a: "2 troncos", b: "12 carvões", aSize: 110, size: 120, col: 'yellow' },
     { i: 2, a: "3 forjas", b: "uma por nível", aSize: 110, size: 110, col: 'green' },
-    { i: 3, a: "Construir", b: "a forja", aSize: 110, size: 120, col: 'green' },
+    { i: 3, a: "Construir", b: "forja e fornalha", aSize: 110, size: 96, col: 'green' },
     { i: 4, a: "Sucata →", b: "pedaço", aSize: 110, size: 120, col: 'green' },
     { i: 5, a: "4 pedaços", b: "= 1 barra", aSize: 110, size: 120, col: 'yellow' },
     { i: 6, a: "Quarto de", b: "barra", aSize: 110, size: 120, col: 'green' },
@@ -56,8 +56,11 @@ window.EP = {
     // 3 — como construir
     // primitiva → simples: os ícones trocam junto com a fala (antes ficavam os da primitiva na parte da simples)
     H.items(3, [["Item_Rock", "10 PEDRAS", W(3, 'dez pedras')], ["Item_Anvil_Stone", "BIGORNA", W(3, 'bigorna de pedra')]], { top: 540, size: 170, gap: 60, off: W(3, 'A simples') });
-    H.items(3, [["Item_RoughBlock", "30 BLOCOS", W(3, 'trinta')], ["Item_Anvil_Forged", "BIGORNA", W(3, 'uma bigorna de ferreiro')]], { top: 540, size: 170, gap: 60 });
-    seq(3, [["PRIMITIVA: PEDRAS + BIGORNA DE PEDRA", G, W(3, 'primitiva'), W(3, 'A simples')], ["SIMPLES: 30 BLOCOS DE PEDRA", Y, W(3, 'A simples'), W(3, 'uma bigorna de ferreiro')], ["+ BIGORNA DE FERREIRO", Y, W(3, 'uma bigorna de ferreiro'), null]], 1420, 34);
+    H.items(3, [["Item_RoughBlock", "30 BLOCOS", W(3, 'trinta')], ["Item_Anvil_Forged", "BIGORNA", W(3, 'uma bigorna de ferreiro')]], { top: 540, size: 170, gap: 60, off: W(3, 'Já a fornalha') });
+    // fornalha simples (fer-fornalha-simples, fer-fornalha-traco): 40 blocos e SEM bigorna; o traço Alvenaria (ou Conhecimento em Ferraria) já traz a receita
+    H.items(3, [["Item_RoughBlock", "40 BLOCOS", W(3, 'quarenta')], ["trait_mason", "ALVENARIA", W(3, 'Alvenaria')]], { top: 540, size: 170, gap: 60 });
+    seq(3, [["PRIMITIVA: PEDRAS + BIGORNA DE PEDRA", G, W(3, 'primitiva'), W(3, 'A simples')], ["SIMPLES: 30 BLOCOS DE PEDRA", Y, W(3, 'A simples'), W(3, 'uma bigorna de ferreiro')], ["+ BIGORNA DE FERREIRO", Y, W(3, 'uma bigorna de ferreiro'), W(3, 'Já a fornalha')],
+      ["FORNALHA SIMPLES: SEM BIGORNA", G, W(3, 'Já a fornalha'), W(3, 'Alvenaria')], ["ALVENARIA: JÁ SABE CONSTRUIR", G, W(3, 'Alvenaria'), null]], 1420, 34);
     // 4 — sucata → pedaço
     H.items(4, [["Item_IronScrap", "SUCATA", W(4, 'sucata')], ["Item_Charcoal", "2 CARVÕES", W(4, 'dois carvões')], ["Item_IronChunk", "PEDAÇO", W(4, 'pedaço')]], { top: 540, size: 170, gap: 40 });
     seq(4, [["2 CARVÕES", Y, W(4, 'dois carvões'), W(4, 'martelo')], ["+ MARTELO", B, W(4, 'martelo'), W(4, 'pinça de ferreiro')], ["+ PINÇA DE FERREIRO", G, W(4, 'pinça de ferreiro'), null]], 1420, 42);
