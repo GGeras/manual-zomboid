@@ -115,7 +115,7 @@ const TOMADAS = [
     brasaF(lf, .8, fase === 1 ? 1 : 0); const alvoZ = fase === 0 ? E.f1.z : fase === 1 ? E.f2.z : PF.z - .5;
     camOn(c, p.x - (fase === 2 ? .2 : 1.4), alvoZ + 1.0, lerp(11.5, 10.5, easeOut(p01(lf, len))), SY); },   // a câmera acompanha o ferreiro
   // 4 — sucata → pedaço na forja: ele sai da fornalha, vai até a bigorna e martela (martelo + pinça de ferreiro)
-  (lf, f, len, c) => { fora(); const p = anda(lf, [BF, xy(AI - 1.2, 2.5), SM], 0, RY_SM);
+  (lf, f, len, c) => { fora(); const p = anda(lf, [xy(AI - 2.3, 2.5), xy(AI - 1.2, 2.5), SM], 0, RY_SM);   /* entra já no quadro (vem da fornalha, depois do corte) */
     if (p.andando) clip('s_walk', lf * KA, { x: p.x, z: p.z, ry: p.ry, mao: 'ferreiro' }); else forja(p.t, 0);
     const t = A(lf, len, 4, 'pedaço'); mostra('ironscrap', AI, TOPO, AJ, .5, t < .5 ? 1 : 0); mostra('ironchunk', AI, TOPO, AJ, .5, t >= .5 ? 1 : 0);
     brasaF(lf, 1, 1); vista(c, E.anv.x, E.anv.z + .4, 11.2, 10, lf, len); },
