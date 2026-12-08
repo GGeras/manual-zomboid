@@ -163,9 +163,12 @@ def inventario():
                 add('animal.%s-%s' % (a, raca), 'Animal: %s (raça %s)' % (a, raca), 'animal', 'assets/animais.js#%s' % key,
                     key + raca + txt + (bloco(pz, 'animalPZ') or '') + hashlib.md5(_ani['tex'].get(txt, '').encode()).hexdigest(), auso, 'imagem')
     # objetos do jogo em lotes (add_itens.py, regra 14): malha + textura originais; o índice (não-LFS) traz categoria, nome em PT-BR e a impressão de cada um
+    DUPLICADO_OBJ = {'blockanvil'}   # = blacksmithanvil (revisão 07/12)
     if os.path.exists(os.path.join(PROJ, 'assets', 'pz', 'itens', '_index.js')):
         ix = ler('assets/pz/itens/_index.js'); IXJ = json.loads(ix[ix.index('{'):ix.rindex('}') + 1])
         for k, v in sorted(IXJ.items()):
+            if k in DUPLICADO_OBJ:   # revisão 07/12 (Jose: [Duplicado]): fica só o indicado
+                continue
             add('objeto.' + k, 'Objeto do jogo: ' + v['nome'], 'objeto', 'assets/pz/itens/%s.js#%s' % (v['cat'], k), k + v['h'], usos(palavra(k)), 'imagem')
     # a linha do clipe em pz.js AJUSTE_CLIP entra no hash (correção = versão nova), com o que ela usa (atadura, roupa)
     aj = bloco(pz, 'AJUSTE_CLIP') or ''
@@ -201,7 +204,12 @@ def inventario():
 
     # animações e efeitos criados nos episódios (animacoes.js): uma linha em ANIMACOES + a função; prévia = trecho do episódio de exemplo
     anim = ler('animacoes.js')
+    # revisão 07/12 (Jose: "Ruído - não é usado em nada"): saem do catálogo; a função fica em animacoes.js
+    RUIDO_ANIM = {'armadilhaJogo', 'arremessoCorpo', 'bichoVem', 'cheiro', 'fogueiraCadaveres', 'gramaLeve', 'iconeChao',
+                  'moscas', 'pocaSangue', 'sentarNaBeirada', 'sumirAosPoucos'}
     for m in re.finditer(r"^\s*(\w+): \{ nome: '([^']+)'.*$", bloco(anim, 'ANIMACOES') or '', re.M):
+        if m.group(1) in RUIDO_ANIM:
+            continue
         add('animacao.ep.' + m.group(1), m.group(2), 'animacao', 'animacoes.js#' + m.group(1),
             m.group(0).strip() + (bloco(anim, m.group(1)) or ''), usos(palavra(m.group(1))), 'video', m.group(1) + '(...)')
 
@@ -266,6 +274,8 @@ def inventario():
 
     # modelos 3D do jogo (models.js)
     for n in re.findall(r'"([A-Za-z][A-Za-z0-9_]*)":\{"(?:v|pos|verts)"', models):
+        if n in ('a_cow', 'a_hen', 'a_rooster', 'a_sheep'):   # revisão 07/12 (Jose): os animais novos (animal.*) substituem
+            continue
         if n.startswith('car_'):
             cat = 'veiculo'
         elif re.match(r'(w_|gascan|waterbottle|cookingpot|bag_|weldermask|cigarette|pillbottle|cigpack)', n):
