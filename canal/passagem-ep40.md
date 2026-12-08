@@ -13,7 +13,11 @@ Branch: `bruno/ep40-revisao2` (a `claude/ep40-ferraria` já entrou na main). Est
 - Marcar o nicho do lugar novo na Central (Mapas).
 - Barra de Ferro sem malha no jogo (só ícone no HUD).
 - Itens/malhas/sprites novos "a revisar" no catálogo; música e clipe `s_smith` não aprovados.
-- Tempos do cfg são da voz provisória (Piper); refazer com a voz real.
+- ~~Tempos do cfg da voz provisória~~ feito: voz real ElevenLabs aplicada (revisão 3).
+- **Subir o catálogo do EP40 à Central (só no PC do Jose, que tem a `SUPABASE_SECRET_KEY`)**: na raiz do repo, `git pull` e depois
+  `python plataforma/scripts/catalogo_mudancas.py 40 --simular` (confere a lista) e `python plataforma/scripts/catalogo_mudancas.py 40` (renderiza as prévias e sobe, atual × anterior).
+  Devem subir: `cenario.oficinaMetal`, `animacao.s_smith` (novos) e `cenario.lago`, `animacao.s_tying` (estavam desatualizados). No PC do Bruno não sobe (sem a chave).
+- Aprovar ou trocar: música `work_fast` (aviso do `validar --ep 40`) e o grupo de capa FORJA (`canal/padrao-capas.md`, proposta).
 - EP41 reaproveita a oficina (forno de cúpula, cerâmica/vidro); EP42 armaduras. Plano: `rascunho/plano-ep40-42.md`.
 
 ## Como rodar
