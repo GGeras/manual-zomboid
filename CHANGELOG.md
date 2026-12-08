@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-08 · jose (Claude) · Catálogo: malhas de 1434 objetos não aprovados refeitas com as regras de hoje (escala dos .fbx, eixo fino); 258 mudaram de versão (166 a revisar, 91 anotados, 1 sem render), nenhum aprovado. Junto do PR de regras para o Bruno renderizar tudo de uma vez.
 - 2026-12-08 · jose (Claude) · Catálogo, só regras: `catalogo_aviso.py` lê o status em páginas de 1000 (via só 1000 de 2347); `ferramentas/catalogo_rerender.py` refaz e sobe todos os "a revisar" (prévia refeita sobe mesmo com hash igual, `refeitas.json`); `add_itens.py --nao-aprovados` refaz as malhas do que não está aprovado; chão de grama sob objetos e animais na prévia.
 - 2026-12-07 · jose (Claude) · Central, aba Catálogo: lista, anotações abertas e .txt liam no máximo 1000 linhas (o catálogo tem 2314 itens); agora leem em páginas. `catalogo_central.py` também lista `solo/` em páginas.
 - 2026-12-07 · bruno (Claude) · catálogo: EP39 registrado para revisão — mesa de trabalho (`movel.furniture_tables_high_01_8`) e couro esticado (`movel.crafted_05_132`) entram como móveis; episódio 39 marcado nos objetos (raspadeiras, sovela, tigelas, cérebro, crânio, ossos, tábua, feixe de tiras). Cenário `fazenda`, animações `cow_*`/`s_*`/`aberturaZumbi` e clima já constavam. Prévias sobem à Central após o merge (sem chave aqui).
