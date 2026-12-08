@@ -5,7 +5,7 @@
 //   animacao.cow_* / sheep_* / hen_* / rooster_* -> vídeo em loop do animal (escala do EP16)
 //   animal.<cow|sheep|sheared|hen|rooster> -> animal parado (idle) girando 360° (4 s)
 //   cenario.<fn>&mapa=1          -> mapa grande em pedaços: window.__mapa() e window.__pedaco(i, j) (pipeline/mapa_catalogo.mjs)
-//   objeto.* / veiculo.* / modelo.* (malhas de models.js) -> vídeo girando 360° (4 s)
+//   objeto.* / veiculo.* / modelo.* (malhas de models.js) -> vídeo girando 360° (4 s); veiculo.car_<chave>-<skin> = skin do script (add_veiculos.py)
 //   clima.* / acao.* / efeito.* / objeto.* (sets.js, cenarios.js) -> vídeo montado em catalogo-prev.js
 // Contrato do render.mjs: window.__duration + window.__seek(t). shot.mjs espera window.__done.
 import { setCam, frame, draw, pose, light, S, Z, PZ, scene, THREE, cam } from './engine.js';
@@ -46,7 +46,8 @@ function giro(n, cat) {
 const id = new URLSearchParams(location.search).get('id') || 'animacao.s_idle';
 // objetos do jogo em lotes (add_itens.py): acha o lote da categoria no índice e carrega só ele (arquivo grande)
 { const n = (new URLSearchParams(location.search).get('id') || '').split('.')[1];
-  if (n && !PZ.hasMesh(n)) { const IDX = (await import('./assets/pz/itens/_index.js')).default; if (IDX[n]) await PZ.addModelos((await import('./assets/pz/itens/' + IDX[n].cat + '.js')).default); } }
+  if (n && !PZ.hasMesh(n)) { const IDX = (await import('./assets/pz/itens/_index.js')).default; if (IDX[n]) await PZ.addModelos((await import('./assets/pz/itens/' + IDX[n].cat + '.js')).default); }
+  if (/^veiculo\./.test(new URLSearchParams(location.search).get('id') || '') && PZ.veiculos()[n.split('-')[0]]) await PZ.loadVeiculos([n]); }   // veículos (add_veiculos.py): malha + skin sob demanda
 const [cat, nome] = id.split('.');
 const ANTES = [...scene.children];   // o que o palco já tinha (rua, faixa amarela em y=.01, caixas...): objeto e bicho giram SEM isso (revisão 08/12: pedaço da faixa cortava o objeto pequeno, 'atravessa')
 
@@ -79,7 +80,7 @@ else if (cat === 'cenario' && typeof CEN[nome] === 'function' && !IDS.cenario.in
 else if (cat === 'personagem' && nome === 'sobrevivente') { clip = 's_idle'; zumbi = false; h = S; FR = 1; }
 else if (cat === 'zumbi' && /^\d+$/.test(nome) && Z[+nome]) { clip = 'z_idle'; zumbi = true; h = Z[+nome]; FR = 1; }
 else if (id === 'modelo.tacklebox') { extra = montar(cat, nome); FR = extra.FR; }   // no chão ao lado do personagem (catalogo-prev.js)
-else if (['objeto', 'veiculo', 'modelo'].includes(cat) && PZ.hasMesh(nome)) { obj = giro(nome, cat); FR = 120; }
+else if (['objeto', 'veiculo', 'modelo'].includes(cat) && (PZ.hasMesh(nome) || (cat === 'veiculo' && PZ.veiculos()[nomeBase]))) { obj = giro(nome, cat); FR = 120; }   // veiculo.car_<chave>[-<skin>]
 else if ((extra = montar(cat, nome))) FR = extra.FR;
 else throw new Error('catalogo: prévia ainda não suportada para ' + id);
 if (h && !PZ.CLIPS.includes(clip)) throw new Error('catalogo: animação ausente: ' + clip);
