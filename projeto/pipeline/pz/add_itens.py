@@ -55,7 +55,7 @@ def carrega(media, mesh):
     else: return None
     cab = open(p, 'rb').read(24)
     if p.lower().endswith('.x'): d = convert.mesh(p, static=True); return d if isinstance(d, dict) else d[0]
-    return fbx_bin(p, None, False) if cab.startswith(b'Kaydara') else convert.fbx(p, None)
+    return fbx_bin(p, None, 'auto') if cab.startswith(b'Kaydara') else convert.fbx(p, None)
 
 
 def textura(media, tx, mesh):
@@ -104,11 +104,15 @@ if __name__ == '__main__':
         # revisão 07/12: todo objeto novo deita pelo eixo mais fino quando ele é < 75% do lado médio (nos 230 aprovados, 188 já estão assim e só 10 violariam a regra;
         # 'Virado para o lado errado' foi a anotação mais comum). rotacao_0712.txt = os anotados que foram refeitos com ela
         meio = sorted((ex, ey, ez))[1]
-        if min(ex, ez) < ey and (min(ex, ez) < .3 * max(ex, ey, ez) or min(ex, ez) < .75 * meio):
+        if d.pop('zup', False):   # FBX é destro (Blender): o render inverte o x (scale -1, feito para o .x do jogo), então o x entra já invertido e o texto da lata/garrafa sai legível
+            d['pos'] = [-v if i % 3 == 0 else v for i, v in enumerate(d['pos'])]; d['nrm'] = [-v if i % 3 == 0 else v for i, v in enumerate(d['nrm'])]   # revisão 08/12: FBX Z-up com a base em z=0 já foi posto de pé pelo fbxbin (a pose do jogo manda); a regra do eixo fino fica só para o resto (.x, fbx sem base marcada)
+        elif min(ex, ez) < ey and (min(ex, ez) < .3 * max(ex, ey, ez) or min(ex, ez) < .75 * meio):
             if ez <= ex: d['pos'] = [v for i in range(0, len(d['pos']), 3) for v in (d['pos'][i], d['pos'][i + 2], -d['pos'][i + 1])]; d['nrm'] = [v for i in range(0, len(d['nrm']), 3) for v in (d['nrm'][i], d['nrm'][i + 2], -d['nrm'][i + 1])]; d['ext'] = [ex, ez, ey]
             else: d['pos'] = [v for i in range(0, len(d['pos']), 3) for v in (d['pos'][i + 1], -d['pos'][i], d['pos'][i + 2])]; d['nrm'] = [v for i in range(0, len(d['nrm']), 3) for v in (d['nrm'][i + 1], -d['nrm'][i], d['nrm'][i + 2])]; d['ext'] = [ey, ex, ez]
             ys = d['pos'][1::3]; mn = min(ys); d['pos'] = [v - mn if i % 3 == 1 else v for i, v in enumerate(d['pos'])]   # apoia no chão
         f = fator(media, mesh, sc)
+        _raw = max(d['ext'])   # revisão 08/12: malha .x com scale 1.0 (latas, garrafas) ficava com 2-9 mm pelo K; se o tamanho NATIVO (raw x scale, em metros) é plausível (3-45 cm) e com o K some (< 3 cm), vale o nativo
+        if _raw * f < .03 and .03 <= _raw * sc <= .45: f = sc
         d['pos'] = [round(x * f, 3) for x in d['pos']]; d['nrm'] = [round(x, 2) for x in d['nrm']]; d['uv'] = [round(x, 3) for x in d['uv']]; d['ext'] = [round(x * f, 3) for x in d['ext']]
         d['frame'] = None; d['idx'] = len(d['pos']) // 3   # idx = 0..n-1 (sem índice): guarda só n; PZ.addModelos expande
         L = lote(cat); L['mesh'][k] = d; L['tex'][k] = 'data:image/png;base64,' + base64.b64encode(open(png, 'rb').read()).decode(); IDX[k] = {'cat': cat, 'nome': nome, 'h': hashlib.md5((json.dumps(d, sort_keys=True) + L['tex'][k]).encode()).hexdigest()[:12]}; novos += 1   # h = impressão da malha+textura (o catálogo lê só o índice, sem baixar o LFS)
