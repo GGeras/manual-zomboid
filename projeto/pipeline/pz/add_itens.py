@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(__file__)); import convert
 from fbxbin import fbx_bin
 HERE = os.path.dirname(os.path.abspath(__file__)); PZ = os.path.join(HERE, '..', '..', 'assets', 'pz'); REPO = os.path.join(HERE, '..', '..', '..')
 K = 5 / 128
+ROT_REV = {l.strip() for l in open(os.path.join(HERE, 'rotacao_0712.txt'), encoding='utf8') if l.strip() and not l.startswith('#')} if os.path.exists(os.path.join(HERE, 'rotacao_0712.txt')) else set()
 ARQS = ('normal.txt', 'container.txt', 'drainable.txt', 'weapon.txt', 'radio.txt', 'alarmclock.txt', 'key.txt', 'weaponpart.txt', 'moveable.txt', 'food.txt')
 FORA = {'SkillBook', 'Literature', 'Appearance', 'Hidden', 'Clothing', 'ZedDmg', 'Wound', 'Accessory'}   # roupa, livros e ferimentos não são objetos 3D de cena
 FORA_MODELO = re.compile(r'^(Magazine|SeedPacket|BookClosed|BookHand|DeadRat)', re.I)
@@ -93,7 +94,10 @@ if __name__ == '__main__':
             d['pos'] = [v - ((mn[i % 3] + mx[i % 3]) / 2 if i % 3 != 1 else mn[1]) for i, v in enumerate(d['pos'])]; d['idx'] = d.get('idx') or list(range(len(d['pos']) // 3))
         # objeto fino (lâmina, fatia, pacote) que o jogo modelou "de pé": deita pelo eixo mais fino, como fica no chão (o eixo vertical passa a ser o mais fino)
         ex, ey, ez = d['ext']
-        if min(ex, ez) < .3 * max(ex, ey, ez) and min(ex, ez) < ey:
+        # revisão 07/12: os anotados "Virado para o lado errado" (rotacao_0712.txt) deitam pelo eixo mais fino também quando ele não é < 30% do maior
+        # (nos aprovados, 188 de 230 já estão com o eixo mais fino na vertical)
+        meio = sorted((ex, ey, ez))[1]
+        if min(ex, ez) < ey and (min(ex, ez) < .3 * max(ex, ey, ez) or (k in ROT_REV and min(ex, ez) < .75 * meio)):
             if ez <= ex: d['pos'] = [v for i in range(0, len(d['pos']), 3) for v in (d['pos'][i], d['pos'][i + 2], -d['pos'][i + 1])]; d['nrm'] = [v for i in range(0, len(d['nrm']), 3) for v in (d['nrm'][i], d['nrm'][i + 2], -d['nrm'][i + 1])]; d['ext'] = [ex, ez, ey]
             else: d['pos'] = [v for i in range(0, len(d['pos']), 3) for v in (d['pos'][i + 1], -d['pos'][i], d['pos'][i + 2])]; d['nrm'] = [v for i in range(0, len(d['nrm']), 3) for v in (d['nrm'][i + 1], -d['nrm'][i], d['nrm'][i + 2])]; d['ext'] = [ey, ex, ez]
             ys = d['pos'][1::3]; mn = min(ys); d['pos'] = [v - mn if i % 3 == 1 else v for i, v in enumerate(d['pos'])]   # apoia no chão
