@@ -289,11 +289,7 @@ def inventario():
 
     # modelos 3D do jogo (models.js)
     for n in re.findall(r'"([A-Za-z][A-Za-z0-9_]*)":\{"(?:v|pos|verts)"', models):
-<<<<<<< HEAD
-        if n in ('a_cow', 'a_hen', 'a_rooster', 'a_sheep'):   # revisão 07/12 (Jose): os animais novos (animal.*) substituem
-=======
-        if n in VEI:   # o veículo saiu do models.js para assets/pz/veiculos/ (malha montada pelo script); a chave antiga fica só até limpar o models.js
->>>>>>> 0f10230 (wip(veiculos): pipeline guiado pelo script do jogo (rascunho da frente))
+        if n in ('a_cow', 'a_hen', 'a_rooster', 'a_sheep') or n in VEI:   # revisão 07/12 (Jose): os animais novos (animal.*) substituem; veículo saiu para assets/pz/veiculos/
             continue
         if n.startswith('car_'):
             cat = 'veiculo'

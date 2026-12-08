@@ -195,14 +195,16 @@ def main():
         s = float(R['model'].get('scale', 1)); m = float(ms.get('scale', 1)); off = np.array(vec(R['model'].get('offset', '0 0 0'))) * s
         invx = str(ms.get('invertX', 'false')).lower() == 'true'
         P, N, UV = ler_malha(media, e['mesh'])
-        sx = (1 if invx else -1)   # UI3DScene.initVehicleModel: escala X = -(invertX ? -1 : 1)
+        sx = (-1 if invx else 1)   # sem espelho (só invertX): com o espelho do UI3DScene o texto das skins saía invertido (12, POLICE, Advertise Here) — conferido na prévia 08/12
+        if any(t in e['mesh'].lower() for t in ('trailer', 'horsebox')):   # reboques: a malha tem a barra de engate em -z, o script põe o engate (attachment trailer) em +z -> gira 180° em y
+            P = P * [-1, 1, -1]; N = N * [-1, 1, -1]
         P = P * [sx * s * m, s * m, s * m] + off; N = N * [sx, 1, 1]
         if sx < 0:   # espelhar troca a ordem dos vértices do triângulo (face da frente continua para fora)
             o = np.arange(len(P)).reshape(-1, 3)[:, [0, 2, 1]].flatten(); P, N, UV = P[o], N[o], UV[o]
         rodas = []   # pneu = parte Tire<roda> do script: `template = Tire` (as 4) ou `template = Tire/part/TireFrontLeft` (reboque de 2 rodas)
         for wn in ('FrontLeft', 'FrontRight', 'RearLeft', 'RearRight'):
             w = R['wheels'].get(wn)
-            if w and ('Tire' in R['inclui'] or 'Tire/part/Tire' + wn in R['inclui']): rodas.append(np.array(vec(w['offset'])) * s)
+            if w and ('Tire' in R['inclui'] or 'Tire/part/Tire' + wn in R['inclui']): rodas.append(np.array(vec(w['offset'])) * s + off)   # CarController.<init>: roda = offset da roda + offset do modelo (ambos × escala)
         chao = min(w[1] for w in rodas) - wraio * s if rodas else P[:, 1].min()
         P[:, 1] -= chao
         Pi, Ni, Ui, I = indexar(P, N, UV)
