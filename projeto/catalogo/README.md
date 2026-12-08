@@ -50,6 +50,10 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 - A prévia de objeto e animal agora tem um chão de grama sob eles (antes giravam soltos sobre um pedaço da faixa amarela, o que parecia entrar no chão).
 - A Central lê o banco em páginas de 1000 (`catalogo_aviso.py` também; antes só via 1000 dos 2347).
 
+## Barra de progresso nos renders (08/12)
+- Todo `.bat` que renderiza (`previa`, `final`, `rodar`, `catalogo`, os de episódio) e o envio à Central mostram uma linha que se atualiza: `render [#####---] 12/40 30% | ok 11 | ERRO 1 | rodando 2 | faltam 27 | tempo (resta ~) | rodando/PARADO ha mm:ss!`. "PARADO" aparece quando nada termina há 90 s.
+- Código em `projeto/pipeline/progresso.py`, usado por `render_par.py` (episódios), `previas_catalogo.py` (catálogo) e `catalogo_central.py --previas`. Com a saída redirecionada para arquivo, sai uma linha por tarefa. `set SEM_BARRA=1` desliga a linha que se atualiza.
+
 ## Correções de animação
 - Ficam em `pz.js` → `AJUSTE_CLIP` (uma linha por clipe; campos explicados lá). Valem nos episódios e na prévia.
 - A linha do clipe entra no hash do item: corrigir = versão nova, e as anotações vão para "sem render" / "para conferir".
