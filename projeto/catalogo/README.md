@@ -38,6 +38,10 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - telas do código (`tela.criacao`, `tela.saude`, `tela.busca`): `.jpg` da própria página do episódio (EP13, EP15, EP21) no momento em que a tela está inteira, com o texto por cima do 3D. O momento fica em `TELAS`, no `previas_catalogo.py`. `tela.criacao` = 9 s (a tela inteira, como o print; aos 12 s a câmera já está no zoom da coluna Profissão).
 - O código dessas prévias fica em `projeto/catalogo-prev.js`. A lista `IDS` de lá diz quais itens têm prévia: item novo de clima, ação ou efeito precisa entrar nela.
 
+## Checagem de objetos antes da prévia (revisão 07/12)
+- `python pipeline/pz/checar_itens.py [--lista] [--estrito]` (de `projeto/`) confere os objetos de `assets/pz/itens` contra o que o Jose mais anotou: tamanho (< 3 cm), eixo mais fino que não é o vertical (< 75% do lado médio) e base fora do chão. Aprovados ficam de fora.
+- `add_itens.py` já aplica no objeto novo: escala em metros para `.fbx` com `scale` ≤ 0,012 e deitar pelo eixo mais fino. Refazer os que a checagem apontar: `python pipeline/pz/add_itens.py "<...>/media" --so <Modelo ...> --refazer` (a versão do item sobe: avise quem está rodando prévias).
+
 ## Correções de animação
 - Ficam em `pz.js` → `AJUSTE_CLIP` (uma linha por clipe; campos explicados lá). Valem nos episódios e na prévia.
 - A linha do clipe entra no hash do item: corrigir = versão nova, e as anotações vão para "sem render" / "para conferir".
