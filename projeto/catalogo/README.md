@@ -50,6 +50,11 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 - A prévia de objeto e animal agora tem um chão de grama sob eles (antes giravam soltos sobre um pedaço da faixa amarela, o que parecia entrar no chão).
 - A Central lê o banco em páginas de 1000 (`catalogo_aviso.py` também; antes só via 1000 dos 2347).
 
+## Orientação e chão dos objetos (08/12)
+- O FBX do jogo é Z-up com a base em z=0: `fbxbin.fbx_bin(..., 'auto')` detecta e põe a base no chão; o eixo fino (`add_itens.py`) vale só para o que não tem essa marca (.x, fbx sem base). O x entra invertido porque o render faz `scale(-1)` (feito para o .x).
+- Objeto e bicho giram sobre um disco de grama sem o palco (`catalogo.js`, `soChao`). Prévia refeita depois disso não precisa de mudança de hash: `ferramentas/catalogo_rerender.py --etapa=anotado,"a revisar"`.
+- Tamanho: .x com scale 1.0 usa o tamanho nativo quando o K deixaria o objeto menor que 3 cm e o nativo dá 3–45 cm.
+
 ## Barra de progresso nos renders (08/12)
 - Todo `.bat` que renderiza (`previa`, `final`, `rodar`, `catalogo`, os de episódio) e o envio à Central mostram uma linha que se atualiza: `render [#####---] 12/40 30% | ok 11 | ERRO 1 | rodando 2 | faltam 27 | tempo (resta ~) | rodando/PARADO ha mm:ss!`. "PARADO" aparece quando nada termina há 90 s.
 - Código em `projeto/pipeline/progresso.py`, usado por `render_par.py` (episódios), `previas_catalogo.py` (catálogo) e `catalogo_central.py --previas`. Com a saída redirecionada para arquivo, sai uma linha por tarefa. `set SEM_BARRA=1` desliga a linha que se atualiza.

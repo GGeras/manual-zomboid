@@ -41,7 +41,10 @@ def fbx_bin(path, length=None, up_z=None):
     umap = bytes(_find(lu[2], 'MappingInformationType')[1][0]).decode()
     # eixo: os itens do jogo vêm em Z para cima (Blender/3ds) quando a maior extensão vertical está em Z
     P0 = V.reshape(-1, 3); ext0 = P0.max(0) - P0.min(0)
-    zup = up_z if up_z is not None else False
+    # up_z='auto' (add_itens.py, revisão 08/12): o item do jogo nasce Z-up com a BASE em z=0 e centrado em x/y (Blender) -> a base vai para o chão (y=0). Sem isso a lata, a garrafa e a abóbora giram deitadas
+    mn0, mx0 = P0.min(0), P0.max(0); t0 = ext0.max(); c0 = (mn0 + mx0) / 2
+    zb = abs(mn0[2]) <= .03 * t0 and abs(c0[0]) <= .1 * t0 and abs(c0[1]) <= .1 * t0; yb = abs(mn0[1]) <= .03 * t0 and abs(c0[0]) <= .1 * t0 and abs(c0[2]) <= .1 * t0
+    zup = (zb and not yb) if up_z == 'auto' else (up_z if up_z is not None else False)
     fix = (lambda x, y, z: (x, z, -y)) if zup else (lambda x, y, z: (x, y, z))
     pos, nrm, uv, poly = [], [], [], []
     for k, i in enumerate(PI):
@@ -55,7 +58,7 @@ def fbx_bin(path, length=None, up_z=None):
     P = np.array(pos).reshape(-1, 3); mn, mx = P.min(0), P.max(0); c = (mn + mx) / 2; P[:, 0] -= c[0]; P[:, 2] -= c[2]; P[:, 1] -= mn[1]
     ext = mx - mn; k = (length / max(ext)) if length else 1; P *= k
     r4 = lambda a: [round(float(x), 4) for x in a]
-    return {'pos': r4(P.flatten()), 'nrm': r4(nrm), 'uv': r4(uv), 'idx': list(range(len(P))), 'tex': None, 'frame': None, 'ext': r4(ext * k)}
+    return {'pos': r4(P.flatten()), 'nrm': r4(nrm), 'uv': r4(uv), 'idx': list(range(len(P))), 'tex': None, 'frame': None, 'ext': r4(ext * k), **({'zup': bool(zup)} if up_z == 'auto' else {})}
 
 if __name__ == '__main__':
     import sys
