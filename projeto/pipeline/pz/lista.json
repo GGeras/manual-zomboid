@@ -219,7 +219,7 @@
   "s_idle": "Bob/Bob_Idle.x",
   "s_walk": "Bob/Bob_Walk.x",
   "s_walkslow": "Bob/Bob_WalkSlow.x",
-  "s_hammer": "Bob/Bob_IdleHammering.x",
+  "s_hammer": "Bob/Bob_IdleHammering.x", "s_smith": "Bob/Bob_IdleSmithingHammer.x",
   "s_hammer_low": "Bob/Bob_IdleHammering_Low.x",
   "s_hammer_kneel": "Bob/Bob_IdleHammering_Kneel.x",
   "s_read": "Bob/Bob_IdleReadBook.x",

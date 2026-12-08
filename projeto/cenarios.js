@@ -1218,3 +1218,41 @@ export function lago(x0, z0, o = {}) {
       bruma.forEach(m => { m.visible = k > .01; m.material.opacity = k * (.5 - m.userData.k * .07); m.material.map.offset.x = t * .012 * m.userData.v; m.material.map.offset.y = t * .006 * m.userData.v; }); return L; } };
   return L;
 }
+
+// ---------- OFICINA DE METAL (EP40, 08/12, pedido do Jose): lugar fixo de gravações de METAL, FORJA, SOLDA, cerâmica/vidro (fornos) e armaduras (EP40–42) ----------
+// Separada do pátio do couro/abate (fazenda): aqui não tem animal. Barracão aberto de tijolo (paredes N e W do jogo, janela com cortina), piso de pedra, as três forjas do jogo
+// (primitiva, simples e avançada), bigorna no toco, pedra de amolar, serra de fita, barris de carvão, forno de cúpula, bancada de trabalho e, lá fora, o poço de carvão e uma pilha de toras.
+// Retorna { C, E: { ...posições (ladrilho i, j) das estações } }. Sprites ORIGINAIS: crafted_01_* / crafted_02_* / industry_02_26x (Tiles2x.pack).
+export function oficinaMetal(x0, z0, o = {}) {
+  const C = cena(x0, z0), P = PAR.tijolo;
+  C.chao(PISO.grama, -12, -10, 26, 20, { seed: 5 });
+  C.chao(PISO.terra, -2, 8, 16, 12, { seed: 3, y: .01 });                 // terreiro na frente do barracão
+  C.chao(PISO.terra, 12, -1, 17, 8, { seed: 8, y: .01 });                  // lado leste (poço de carvão)
+  C.chao(PISO.calcada, 0, 0, 11, 7, { y: .02 });                           // piso de pedra do barracão
+  const winN = 9, winW = 4;
+  for (let i = 0; i <= 11; i++) C.parede('N', P[i === winN ? 4 : 1], i, 0);
+  for (let j = 0; j <= 7; j++) C.parede('W', P[j === winW ? 3 : 0], 0, j);
+  C.parede('N', P[2], 0, 0);
+  C.parede('N', 'fixtures_windows_01_17', winN, 0, { off: .02 }); C.parede('N', 'fixtures_windows_curtains_01_30', winN, 0, { off: .035 });
+  C.parede('W', 'fixtures_windows_01_16', 0, winW, { off: .02 }); C.parede('W', 'fixtures_windows_curtains_01_28', 0, winW, { off: .035 });
+  const E = { f1: { i: 2.6, j: 1.6 }, f2: { i: 5.2, j: 1.2 }, f3: { i: 7.6, j: 1.2 }, bigorna: { i: 5.2, j: 3.2 }, amolar: { i: 10.4, j: 1.3 }, serra: { i: .7, j: 4.2 }, mesa: { i: 3.4, j: 4.8 },
+    poco: { i: 13.4, j: 3.2 }, forno: { i: 8.6, j: 4.6 }, barris: { i: 1.0, j: 1.0 }, toras: { i: 14.6, j: 1.0 } };
+  // forjas do jogo, de frente para a câmera
+  C.obj('crafted_01_61', E.f1.i, E.f1.j, { w: .9, d: .9 }); C.obj('crafted_01_20', E.f1.i - .9, E.f1.j + .3, { w: .6, d: .6 });          // primitiva: anel de pedra com brasa + bigorna de pedra
+  C.obj('crafted_01_42', E.f2.i, E.f2.j, { w: .9, d: .9 }); C.obj('crafted_01_38', E.f2.i + .9, E.f2.j + .4, { w: .4, d: .4 });            // simples: forno de pedra + balde
+  C.obj('crafted_02_26', E.f3.i, E.f3.j, { w: .9, d: .9 }); C.obj('crafted_02_27', E.f3.i + 1, E.f3.j, { w: .9, d: .9 }); C.obj('crafted_02_33', E.f3.i + 2, E.f3.j + .2, { w: .9, d: .9 });   // avançada: torre de pedra + fole
+  const ANV = C.obj('crafted_01_18', E.bigorna.i, E.bigorna.j, { w: .5, d: .5 });                                                          // bigorna de ferreiro no toco
+  C.obj('crafted_01_120', E.amolar.i, E.amolar.j, { w: .7, d: .7 });                                                                        // pedra de amolar
+  C.obj('industry_02_264', E.serra.i, E.serra.j, { w: .8, d: .8 });                                                                         // serra de fita (parede W: frente E)
+  C.obj('crafted_02_48', E.barris.i, E.barris.j, { w: .7, d: .7 }); C.obj('crafted_02_51', E.barris.i + 1, E.barris.j, { w: .7, d: .7 });    // barris de carvão
+  C.obj('furniture_tables_high_01_12', E.mesa.i, E.mesa.j, { w: .8, d: .8 }); C.obj('furniture_tables_high_01_12', E.mesa.i + 1, E.mesa.j, { w: .8, d: .8 });   // bancada de trabalho
+  // forno de cúpula (2×2): 81 83 / 80 82
+  C.placa('crafted_01_81', E.forno.i, E.forno.j); C.placa('crafted_01_83', E.forno.i + 1, E.forno.j); C.placa('crafted_01_80', E.forno.i, E.forno.j + 1); C.placa('crafted_01_82', E.forno.i + 1, E.forno.j + 1);
+  // lá fora: poço de carvão (2×2: 124 125 / 126) e toras
+  C.placa('crafted_01_124', E.poco.i, E.poco.j + 1); C.placa('crafted_01_125', E.poco.i + 1, E.poco.j + 1); C.placa('crafted_01_126', E.poco.i + 1, E.poco.j);
+  for (let k = 0; k < 4; k++) C.placa('camping_01_32', E.toras.i + (k % 2) * .5, E.toras.j + Math.floor(k / 2) * .6);
+  // moldura: cerca ao fundo, árvores e mato
+  for (let i = -3; i <= 18; i++) C.parede('N', 'fencing_01_5', i, -5);
+  arvore(C, -2, -3, 'verao', 0); arvore(C, 13, -4, 'verao', 1); C.obj('f_bushes_1_101', 15, 6, { w: .6, d: .6 }); C.obj('f_bushes_1_108', -1, 9, { w: .6, d: .6 });
+  return { C, E, ANV };
+}
