@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """fbxbin.py — lê FBX BINÁRIO do jogo (WorldItems/*.fbx: mochilas e itens no chão) e devolve a mesma geometria do convert.fbx (ASCII).
-Só lê: Vertices, PolygonVertexIndex, Normals, UV/UVIndex da primeira Geometry. Uso: from fbxbin import fbx_bin; d = fbx_bin(path, comprimento_m)"""
+Só lê: Vertices, PolygonVertexIndex, Normals, UV/UVIndex da primeira Geometry. Uso: from fbxbin import fbx_bin; d = fbx_bin(path, comprimento_m)
+Opções (opt-in; o padrão continua igual ao de antes, para não mudar a malha dos WorldItems já importados):
+  up_z='auto'  aplica (x, z, -y) quando o Model da malha tem PreRotation X ≈ -90 no Properties70 (dados com Z para cima: veículos binários)
+  geom='nome'  escolhe a Geometry ligada (Connections OO) ao Model com esse nome (ex.: 'body_mesh'), não a primeira
+  real=True    multiplica pelo Lcl Scaling do Model (horsebox e livestock trailer: 0.0254)
+  bruto=True   devolve as coordenadas do arquivo (sem centralizar, sem apoiar no chão e sem `length`): veículos, que se montam pelo script do jogo"""
 import struct, zlib, numpy as np
 
 def _nodes(b, off, ver, end):
@@ -31,11 +36,36 @@ def _find(nodes, name):
         if n[0] == name: return n
     return None
 
-def fbx_bin(path, length=None, up_z=None):
+def _p70(node):
+    """Properties70 de um nó -> {nome: [valores]}"""
+    p = _find(node[2], 'Properties70'); out = {}
+    for q in (p[2] if p else []):
+        if q[0] == 'P' and q[1]: out[bytes(q[1][0]).decode('latin1')] = list(q[1][4:])
+    return out
+
+def _modelo_da_geom(top, objs, geom):
+    """(Geometry, Model) ligados por Connections OO; geom = nome do Model ou da Geometry (sem o sufixo binário) ou None (a primeira)"""
+    nome = lambda n: bytes(n[1][1]).split(b'\x00')[0].decode('latin1')
+    G = [n for n in objs if n[0] == 'Geometry']; Md = {n[1][0]: n for n in objs if n[0] == 'Model'}
+    con = _find(top, 'Connections'); liga = {}
+    for c in (con[2] if con else []):
+        if c[0] == 'C' and bytes(c[1][0]) == b'OO': liga.setdefault(c[1][1], c[1][2])
+    for g in G:
+        m = Md.get(liga.get(g[1][0]))
+        if geom is None or nome(g) == geom or (m is not None and nome(m) == geom): return g, m
+    raise KeyError('geometria %s' % geom)
+
+def fbx_bin(path, length=None, up_z=None, geom=None, real=False, bruto=False):
     b = open(path, 'rb').read(); assert b[:18] == b'Kaydara FBX Binary', path
     ver = struct.unpack_from('<I', b, 23)[0]; top = _nodes(b, 27, ver, len(b))
-    objs = _find(top, 'Objects')[2]; g = _find(objs, 'Geometry')[2]
+    objs = _find(top, 'Objects')[2]
+    if geom is None and up_z != 'auto' and not real: g = _find(objs, 'Geometry')[2]   # caminho de sempre (WorldItems)
+    else:
+        gn, mn = _modelo_da_geom(top, objs, geom); g = gn[2]; pm = _p70(mn) if mn is not None else {}
+        if up_z == 'auto': up_z = abs(float((pm.get('PreRotation') or [0])[0]) + 90) < 1
+        esc = [float(x) for x in pm.get('Lcl Scaling', [1, 1, 1])] if real else [1, 1, 1]
     V = _find(g, 'Vertices')[1][0].astype(float); PI = _find(g, 'PolygonVertexIndex')[1][0]
+    if real: V = (V.reshape(-1, 3) * esc).flatten()
     ln = _find(g, 'LayerElementNormal'); N = _find(ln[2], 'Normals')[1][0].astype(float); nmap = bytes(_find(ln[2], 'MappingInformationType')[1][0]).decode()
     lu = _find(g, 'LayerElementUV'); UV = _find(lu[2], 'UV')[1][0].astype(float); ui = _find(lu[2], 'UVIndex'); UI = ui[1][0] if ui else None
     umap = bytes(_find(lu[2], 'MappingInformationType')[1][0]).decode()
@@ -55,7 +85,9 @@ def fbx_bin(path, length=None, up_z=None):
                     pos += fix(*V[vi2 * 3:vi2 * 3 + 3]); nk = k2 if nmap == 'ByPolygonVertex' else vi2; nrm += fix(*N[nk * 3:nk * 3 + 3])
                     u = (int(UI[k2]) if UI is not None else k2) if umap == 'ByPolygonVertex' else vi2; uv += [UV[u * 2], 1 - UV[u * 2 + 1]]
             poly = []
-    P = np.array(pos).reshape(-1, 3); mn, mx = P.min(0), P.max(0); c = (mn + mx) / 2; P[:, 0] -= c[0]; P[:, 2] -= c[2]; P[:, 1] -= mn[1]
+    P = np.array(pos).reshape(-1, 3); mn, mx = P.min(0), P.max(0); c = (mn + mx) / 2
+    if bruto: return {'pos': P, 'nrm': np.array(nrm).reshape(-1, 3), 'uv': np.array(uv).reshape(-1, 2)}
+    P[:, 0] -= c[0]; P[:, 2] -= c[2]; P[:, 1] -= mn[1]
     ext = mx - mn; k = (length / max(ext)) if length else 1; P *= k
     r4 = lambda a: [round(float(x), 4) for x in a]
     return {'pos': r4(P.flatten()), 'nrm': r4(nrm), 'uv': r4(uv), 'idx': list(range(len(P))), 'tex': None, 'frame': None, 'ext': r4(ext * k), **({'zup': bool(zup)} if up_z == 'auto' else {})}

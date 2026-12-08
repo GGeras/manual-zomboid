@@ -22,7 +22,7 @@ window.EP = {
   itens: ["Item_IronScrap", "Item_IronChunk", "Item_IronBar_Whole", "Item_IronBar_Quarter", "Item_IronBar_Half", "Item_Charcoal", "Item_Logs", "Item_Tongs", "Item_TwigTongs", "Item_Hammer", "Item_Anvil_Stone", "Item_Anvil_Forged", "Item_Rock", "Item_SheetMetal", "Item_MetalSheetSmall", "Item_SteelChunk", "Item_Book_Generic", "Item_Bellows_Large", "Item_Bucket", "trait_blacksmith"],
   OFF: 1.3, cauda: 45,
   luz: { padrao: 'exterior-dia' },
-  T: [0.0, 4.78, 10.78, 17.16, 24.34, 29.61, 36.67, 44.55, 49.28, 57.0, 62.93, 68.9, 75.07], END: 78.34,
+  T: [0.0, 4.78, 10.78, 17.16, 24.34, 29.61, 36.67, 44.55, 49.28, 57.0, 62.93, 67.85, 74.02], END: 77.29,
   scenes: [{ at: 0 }].concat(Array.from({ length: 11 }, (_, k) => ({ at: k + 1, lab: LAB }))).concat([{ at: 12 }]),
   titles: [
     { i: 0, a: "Pinça errada:", b: "sucata parada", aSize: 100, size: 100 },

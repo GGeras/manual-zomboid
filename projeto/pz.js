@@ -9,9 +9,10 @@ import ANIMAIS from './assets/animais.js';
 for (const k of ['skel', 'mesh', 'clips']) Object.assign(MODELS[k], ANIMAIS[k]);
 Object.assign(TEX, ANIMAIS.tex || {});   // texturas originais do jogo por raça (add_animais.py VARIANTES)   // animais B42 (PZ.animalPZ/animalClip)
 import TEX from './assets/pz/tex.js';
+import VEIC from './assets/pz/veiculos/_index.js';   // veículos do jogo (add_veiculos.py): rodas, escala e skins do script
 
 const IMG = {};
-export const ready = Promise.all(Object.entries(TEX).map(([k, src]) => new Promise(res => { const im = new Image(); im.onload = () => { IMG[k] = im; res(); }; im.onerror = () => res(); im.src = src; })));
+export const ready = Promise.all(Object.entries(TEX).map(([k, src]) => new Promise(res => { const im = new Image(); im.onload = () => { IMG[k] = im; res(); }; im.onerror = () => res(); im.src = src; }))).then(() => loadVeiculos(VEIC_BASE));   // + os 7 carros de sempre (vehicle() síncrono)
 export const hasTex = n => !!IMG[n];
 
 // ---------- texturas: camadas do jogo (pele + roupas pintadas no corpo), com tinta e máscaras ----------
@@ -340,20 +341,51 @@ export function weapon(name, texName, s = 1.94) { const m = MODELS.mesh[name]; c
   g.quaternion.setFromUnitVectors(dir, new THREE.Vector3(0, 0, 1)); const o = new THREE.Group(); o.add(g); o.userData.len = sz[ax]; return o; }
 
 // ---------- veículos do jogo ----------
-// kind: 'normal' (sedã Chevalier Nyala), 'pickup' (Chevalier D6), 'taxi'. color: pintura (o jogo pinta a lataria por baixo da textura de detalhes).
-const VEH = { normal: ['car_normal', 'vehicle_carnormalshell', 1.47, -1.22, .83, .31], pickup: ['car_pickup', 'vehicle_pickupshell', 1.62, -1.52, .93, .37], taxi: ['car_taxi', 'vehicle_carnormalshell', 1.47, -1.22, .83, .31], luxury: ['car_luxury', 'vehicle_luxurycarshell', 1.56, -1.3, 0.86, 0.33], modern: ['car_modern', 'vehicle_moderncarshell', 1.44, -1.2, 0.82, 0.3], modern2: ['car_modern2', 'vehicle_moderncar2shell', 1.38, -1.14, 0.8, 0.29], sports: ['car_sports', 'vehicle_sportscarshell', 1.35, -1.12, 0.74, 0.28] };   // lote 07/12: rodas por proporção do sedã (mesmo critério)
-// frente do veículo = +x (igual ao carro antigo do engine). userData.lm.emissiveIntensity acende os faróis (0..1).
-export function vehicle(kind = 'normal', color = '#7a1f1c') { const [mn, tn, fx, rx, hw, wr] = VEH[kind]; const g = new THREE.Group();
-  const map = kind === 'taxi' ? texture(['vehicle_taxi_yellow'], { size: 512 }) : texture([tn], { size: 512, fill: color });
-  const body = new THREE.Mesh(geom(mn), material(map, { alphaTest: 0 })); body.rotation.y = -Math.PI / 2; body.position.y = wr * .42; body.castShadow = true; body.receiveShadow = true; g.add(body);
-  const tire = new THREE.MeshLambertMaterial({ color: '#1b1b1b' }), hub = new THREE.MeshLambertMaterial({ color: '#b9bbb8' }), cap = new THREE.MeshLambertMaterial({ color: '#6f7170' }); const wheels = [];
-  [[fx, hw], [fx, -hw], [rx, hw], [rx, -hw]].forEach(([x, z]) => { const w = new THREE.Group(); w.position.set(x, wr, z); const sd = Math.sign(z);
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(wr, wr, .22, 14), tire); t.rotation.x = Math.PI / 2; t.castShadow = true; w.add(t);
-    const h = new THREE.Mesh(new THREE.CylinderGeometry(wr * .52, wr * .52, .02, 12), hub); h.rotation.x = Math.PI / 2; h.position.z = sd * .115; w.add(h);
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(wr * .2, wr * .2, .03, 8), cap); c.rotation.x = Math.PI / 2; c.position.z = sd * .12; w.add(c); g.add(w); wheels.push(w); });
-  const E = MODELS.mesh[mn].ext, L = Math.max(E[0], E[2]) / 2, lmat = new THREE.MeshBasicMaterial({ color: '#fff2b0', transparent: true, opacity: 0 });
-  [-.6, .6].forEach(z => { const hl = new THREE.Mesh(new THREE.BoxGeometry(.05, .16, .34), lmat); hl.position.set(L + .01, wr * .42 + .52, z); g.add(hl); });
-  g.userData = { kind, body, wheels, ext: E, lm: { set emissiveIntensity(v) { lmat.opacity = Math.max(0, Math.min(1, v)); }, get emissiveIntensity() { return lmat.opacity; } } }; return g; }
+// Tudo vem do script do jogo (pipeline/pz/add_veiculos.py -> assets/pz/veiculos/: malha <chave>.js, skins/*.png, _index.js): tamanho real
+// (malha × escala do model × escala do veículo), rodas = malha Vehicles_Wheel do jogo no offset de cada `wheel`, skins do script.
+// kind: chave sem 'car_' ('normal' Chevalier Nyala, 'pickup', 'taxi', 'van', 'stepvan', 'vanambulance', 'carnormallights' (polícia) ...)
+//       ou 'chave-skin' (skin do script: 'van-vehicle_vanspiffoshell'). Fora as 7 de sempre, carregar antes: await PZ.loadVeiculos(['van', ...])
+//       (episódio: window.EP.veiculos = ['van']; o engine espera).
+// color: pintura do jogo (vehicle_multiuv.frag: onde o alpha do shell é 0 o matiz vira o da pintura e a sombra do shell fica): '#rrggbb',
+//        {h, s, v} (0..1) ou uma faixa da paleta do jogo (BaseVehicle.doVehicleColor). Skins norandom (táxi, polícia, ambulância, empresas) ignoram a cor.
+// frente do veículo = +x (igual ao carro antigo do engine). userData.lm.emissiveIntensity acende as luzes (textureLights do script, 0..1).
+const VEIC_BASE = ['normal', 'pickup', 'taxi', 'luxury', 'modern', 'modern2', 'sports'];   // já carregados no PZ.ready (episódios usam sem declarar)
+export const PALETA_VEICULO = { vermelho: { h: .015, s: .925, v: .7 }, azul: { h: .58, s: .925, v: .7 }, branco: { h: .15, s: .05, v: .75 }, escuro: { h: .5, s: .05, v: .175 }, outra: { h: .5, s: .675, v: .5 } };   // meio de cada faixa de doVehicleColor
+const VIMG = {}, VTX = {}, vUrl = p => new URL('./assets/pz/veiculos/' + p, import.meta.url).href;
+const vChave = kind => { const [k, ...s] = String(kind).split('-'); return [k.startsWith('car_') ? k : 'car_' + k, s.join('-') || null]; };
+const vSkin = (V, s) => (s && V.skins.find(x => x.s === s || x.s === 'vehicle_' + s || x.s === 'vehicles_' + s)) || V.skins[0];
+export const veiculos = () => VEIC.veiculos;
+export async function loadVeiculos(kinds = []) { const img = n => n && !VIMG[n] ? new Promise(res => { const im = new Image(); im.onload = () => { VIMG[n] = im; res(); }; im.onerror = () => res(); im.src = vUrl('skins/' + n + '.png'); }) : null;
+  await Promise.all(kinds.map(async kind => { const [k, s] = vChave(kind), V = VEIC.veiculos[k]; if (!V) throw new Error('pz: veículo desconhecido: ' + kind);
+    if (!MODELS.mesh[k]) await addModelos((await import(vUrl(k + '.js'))).default);
+    const sk = vSkin(V, s); await Promise.all([sk.s, sk.a, sk.l].map(img)); })); }
+const corVeiculo = c => { if (c && typeof c === 'object') return c; if (PALETA_VEICULO[c]) return PALETA_VEICULO[c];
+  const hx = new THREE.Color(c || '#7a1f1c').getHex(), r = (hx >> 16 & 255) / 255, g = (hx >> 8 & 255) / 255, b = (hx & 255) / 255;   // getHex = sRGB, como o '#rrggbb' (o jogo usa hsv sem gama)
+  const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: ((h / 6) % 1 + 1) % 1, s: mx ? d / mx : 0, v: mx }; };
+function vPinta(sk, cor) { const key = sk.s + (sk.n ? '' : JSON.stringify(cor)); if (VTX[key]) return VTX[key]; const im = VIMG[sk.s]; if (!im) throw new Error('pz: skin não carregada: ' + sk.s);
+  const W = im.width, H = im.height, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  if (!sk.n && VIMG[sk.a]) { const D = x.getImageData(0, 0, W, H), d = D.data, m = document.createElement('canvas'); m.width = W; m.height = H; const mx = m.getContext('2d'); mx.drawImage(VIMG[sk.a], 0, 0, W, H); const A = mx.getImageData(0, 0, W, H).data;
+    for (let i = 0; i < d.length; i += 4) { const a = A[i] / 255; if (a >= 1) continue; const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, M = Math.max(r, g, b), n = Math.min(r, g, b);
+      // vehicle_multiuv.frag: hsv do shell; H = matiz da pintura, S = s + S - .5, V = v + V - .5 (limitados a 0..0.9999); mistura por 1 - alpha
+      const S = Math.min(Math.max((M ? (M - n) / M : 0) + cor.s - .5, 0), .9999), V = Math.min(Math.max(M + cor.v - .5, 0), .9999), h6 = cor.h * 6, f = h6 - Math.floor(h6), p = V * (1 - S), q = V * (1 - S * f), t = V * (1 - S * (1 - f));
+      const [R, G, B] = [[V, t, p], [q, V, p], [p, V, t], [p, q, V], [t, p, V], [V, p, q]][Math.floor(h6) % 6];
+      d[i] = (r + (R - r) * (1 - a)) * 255; d[i + 1] = (g + (G - g) * (1 - a)) * 255; d[i + 2] = (b + (B - b) * (1 - a)) * 255; }
+    x.putImageData(D, 0, 0); }
+  const T = new THREE.CanvasTexture(c); T.flipY = false; T.colorSpace = THREE.SRGBColorSpace; T.magFilter = THREE.LinearFilter; T.minFilter = THREE.LinearMipmapLinearFilter; T.anisotropy = 8; return VTX[key] = T; }
+let RODA = null;   // roda do jogo (media/models/Vehicles_Wheel.txt + vehicle_wheel.png)
+const roda = () => RODA || (RODA = (() => { const R = VEIC.roda, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(R.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(R.nrm, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(R.uv, 2)); g.setIndex(R.idx); return { g, m: material(tex(R.tex), { alphaTest: 0 }) }; })());
+export function vehicle(kind = 'normal', color = 'vermelho') { const [k, s] = vChave(kind), V = VEIC.veiculos[k]; if (!V) throw new Error('pz: veículo desconhecido: ' + kind);
+  if (!MODELS.mesh[k]) throw new Error('pz: veículo não carregado (await PZ.loadVeiculos([\'' + kind + '\']) ou window.EP.veiculos): ' + kind);
+  const sk = vSkin(V, s), g = new THREE.Group(), v = new THREE.Group(); v.rotation.y = Math.PI / 2; g.add(v);   // espaço do veículo do jogo: frente +z -> +x do engine
+  const body = new THREE.Mesh(geom(k), material(vPinta(sk, corVeiculo(color)), { alphaTest: 0 })); body.castShadow = true; body.receiveShadow = true; v.add(body);
+  const RD = roda(), wheels = V.rodas.map(([x, y, z]) => { const w = new THREE.Group(); w.position.set(x, y, z); const me = new THREE.Mesh(RD.g, RD.m); me.scale.setScalar(V.rr); if (x < 0) me.rotation.y = Math.PI; me.castShadow = true; w.add(me); v.add(w); return w; });
+  let lmat = null; if (sk.l && VIMG[sk.l]) { const L = new THREE.Texture(VIMG[sk.l]); L.flipY = false; L.colorSpace = THREE.SRGBColorSpace; L.needsUpdate = true;
+    lmat = new THREE.MeshBasicMaterial({ map: L, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, side: THREE.DoubleSide });
+    const luz = new THREE.Mesh(geom(k), lmat); luz.visible = false; v.add(luz); lmat.userData.mesh = luz; }
+  const lm = { set emissiveIntensity(a) { if (!lmat) return; lmat.opacity = Math.max(0, Math.min(1, a)); lmat.userData.mesh.visible = lmat.opacity > 0; }, get emissiveIntensity() { return lmat ? lmat.opacity : 0; } };
+  g.userData = { kind, body, wheels, ext: [V.ext[2], V.ext[1], V.ext[0]], skin: sk.s, script: V, lm }; return g; }
 
 // ---------- modelos base: personagem principal e zumbis ----------
 // Personagem principal: MESMA roupa e cores dos vídeos anteriores (jaqueta verde, camiseta clara, jeans azul, bota marrom, mochila marrom, cabelo castanho, taco).

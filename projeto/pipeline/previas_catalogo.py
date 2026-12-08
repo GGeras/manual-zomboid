@@ -12,7 +12,7 @@ Saída: projeto/out/catalogo/<id>.<ext> (fora do git) + previas.json (hash de ca
 Tipos suportados:
   animacao.s_* / z_* / animais -> .mp4 em loop (render.mjs + catalogo.html)
   personagem.* / zumbi.*       -> .jpg do modelo parado (shot.mjs + catalogo.html)
-  objeto/veiculo/modelo (malhas de models.js) -> .mp4 girando 360°
+  objeto/veiculo/modelo (malhas de models.js, assets/pz/itens/, assets/pz/veiculos/) -> .mp4 girando 360°
   animal.*                     -> .mp4 do animal parado girando 360°
   objeto.* de sets.js/cenarios.js -> .mp4 montado em catalogo-prev.js (lista IDS de lá)
   som.*                        -> .mp3 do som do jogo (ffmpeg, sem render)
@@ -66,7 +66,7 @@ def modo(i):
         return 'trecho'
     if (re.match(r'^animacao\.([sz]|cow|sheep|hen|rooster|pig|deer)_', i['id']) or (i['id'].startswith('animacao.') and i['arquivo'] == 'assets/animais.js')):
         return 'video'
-    if i['categoria'] in ('objeto', 'veiculo', 'modelo') and ('models.js#' in i['arquivo'] or 'itens/' in i['arquivo']):
+    if i['categoria'] in ('objeto', 'veiculo', 'modelo') and ('models.js#' in i['arquivo'] or 'itens/' in i['arquivo'] or 'veiculos/' in i['arquivo']):
         return 'video'
     if i['categoria'] == 'movel':
         return 'video'
