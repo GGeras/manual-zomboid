@@ -147,6 +147,11 @@ def main():
         print(('ok    ' if ok else 'ERRO  ') + i['id'] + ('' if ok else '\n' + (r.stderr or '')[-600:]), flush=True)
         return i, ok
 
+    # refeitas.json: ids refeitos com --refazer cujo hash não mudou (regra da página de prévia mudou, não o item); o --previas sobe mesmo com o hash igual
+    ref_p = OUT / 'refeitas.json'
+    refeitas = set(json.loads(ref_p.read_text(encoding='utf-8'))) if ref_p.exists() else set()
+    if refazer:
+        refeitas -= {i['id'] for i in fila}   # um render que falhar não deixa a prévia velha ser enviada como se fosse nova
     jobs = max(1, int(os.environ.get('RENDER_JOBS') or 2))
     erros = 0
     with ThreadPoolExecutor(jobs) as ex:
@@ -154,6 +159,8 @@ def main():
             if ok:
                 man[i['id']] = i['hash']
                 man_p.write_text(json.dumps(man, indent=1, ensure_ascii=False), encoding='utf-8')
+                if refazer:
+                    refeitas.add(i['id']); ref_p.write_text(json.dumps(sorted(refeitas)), encoding='utf-8')
             else:
                 erros += 1
     print('Fim: %d ok, %d erro(s). Prévias em %s' % (len(fila) - erros, erros, OUT))
