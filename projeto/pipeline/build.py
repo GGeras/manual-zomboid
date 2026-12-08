@@ -164,7 +164,7 @@ def st_final():
     run('ffmpeg', '-loglevel', 'error', '-y', '-i', f'raw{ep}.mp4', '-i', 'assets/logo/icone-132.png',
         '-framerate', '30', '-itsoffset', str(D), '-i', 'assets/logo/outro/%03d.png',
         '-framerate', '30', '-itsoffset', '0.78', '-i', 'assets/logo/intro/%03d.png', '-i', f'audio/final{ep}.wav',
-        '-filter_complex', fc, '-map', '[v]', '-map', '4:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-r', '30',
+        '-filter_complex', fc, '-map', '[v]', '-map', '4:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-maxrate', '8M', '-bufsize', '16M', '-profile:v', 'high', '-r', '30',   # entrega: limite útil de Shorts/Reels/TikTok (1080x1920, 30 fps, ~8 Mbps); acima disso as redes recomprimem
         '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', f'{OUT}/video.mp4')
     print('final:', f'{OUT}/video.mp4')
 
