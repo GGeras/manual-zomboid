@@ -9,6 +9,17 @@ async function ou<T>(p: PromiseLike<{ data: T | null; error: { message: string }
   return data as T
 }
 
+/** O Supabase devolve no máximo 1000 linhas por pedido: lê em páginas até acabar (o catálogo já passa de 2000 itens). `mk` precisa ter ordem fixa. */
+async function paginar<T>(mk: () => { range: (de: number, ate: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }> }): Promise<T[]> {
+  const todos: T[] = []
+  for (let i = 0; ; i += 1000) {
+    const { data, error } = await mk().range(i, i + 999)
+    if (error) throw new Error(error.message)
+    todos.push(...((data ?? []) as T[]))
+    if ((data ?? []).length < 1000) return todos
+  }
+}
+
 export const useEpisodios = () =>
   useQuery({ queryKey: ['episodios'], queryFn: () => ou<Episodio[]>(supabase.from('episodios').select('*')) })
 
@@ -37,7 +48,7 @@ export const useEntregas = (slug: string) =>
   })
 
 export const useCatalogo = () =>
-  useQuery({ queryKey: ['catalogo'], queryFn: () => ou<ItemCatalogo[]>(supabase.from('catalogo').select('*').order('id')) })
+  useQuery({ queryKey: ['catalogo'], queryFn: () => paginar<ItemCatalogo>(() => supabase.from('catalogo').select('*').order('id')) })
 
 /** Link temporário (1 h) da prévia no bucket privado 'catalogo'. */
 export const usePrevia = (path: string | null) =>
@@ -75,7 +86,7 @@ export const usePreviaAnterior = (itemId: string | null) =>
 export const useNotasAbertas = () =>
   useQuery({
     queryKey: ['catalogo-notas', 'abertas'],
-    queryFn: () => ou<Pick<NotaCatalogo, 'item_id' | 'nota'>[]>(supabase.from('catalogo_notas').select('item_id, nota').neq('estado', 'resolvida')),
+    queryFn: () => paginar<Pick<NotaCatalogo, 'item_id' | 'nota'>>(() => supabase.from('catalogo_notas').select('item_id, nota').neq('estado', 'resolvida').order('id')),
   })
 
 export const useNotas = (itemId: string | null) =>
@@ -119,7 +130,7 @@ export function useAcoesCatalogo(membro: number, sessao: string | null = null) {
 export const useNotasDasSessoes = () =>
   useQuery({
     queryKey: ['catalogo-notas', 'sessoes'],
-    queryFn: () => ou<Pick<NotaCatalogo, 'item_id' | 'sessao_id' | 'estado'>[]>(supabase.from('catalogo_notas').select('item_id, sessao_id, estado').not('sessao_id', 'is', null)),
+    queryFn: () => paginar<Pick<NotaCatalogo, 'item_id' | 'sessao_id' | 'estado'>>(() => supabase.from('catalogo_notas').select('item_id, sessao_id, estado').not('sessao_id', 'is', null).order('id')),
   })
 
 /** Todas as sessões de revisão (mais novas primeiro), com o nome de quem abriu. */
@@ -133,12 +144,13 @@ export const useSessoes = () =>
 export async function dadosDoTxt(filtro: { sessao: string } | { autorNome: string }) {
   let q = supabase.from('catalogo_notas').select('*').neq('estado', 'resolvida').order('criado_em')
   q = 'sessao' in filtro ? q.eq('sessao_id', filtro.sessao) : q.eq('autor_nome', filtro.autorNome).eq('estado', 'anotada')
-  const notas = await ou<NotaCatalogo[]>(q)
+  const notas = await paginar<NotaCatalogo>(() => q.order('id'))
   const aprovados = 'sessao' in filtro
     ? await ou<{ item_id: string; versao: number }[]>(supabase.from('catalogo_revisoes').select('item_id, versao').eq('sessao_id', filtro.sessao).eq('decisao', 'aprovado'))
     : []
   const ids = [...new Set([...notas.map((n) => n.item_id), ...aprovados.map((a) => a.item_id)])]
-  const itens = ids.length ? await ou<ItemCatalogo[]>(supabase.from('catalogo').select('*').in('id', ids)) : []
+  const itens: ItemCatalogo[] = []   // em fatias: centenas de ids no .in() estouram o tamanho da URL
+  for (let i = 0; i < ids.length; i += 100) itens.push(...await ou<ItemCatalogo[]>(supabase.from('catalogo').select('*').in('id', ids.slice(i, i + 100))))
   return { notas, aprovados, itens }
 }
 
