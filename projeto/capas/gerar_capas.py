@@ -221,6 +221,12 @@ GRUPOS.append(dict(nome="OFÍCIO", cor="#D98B5F", fundo=("#160b06", "#40200f"), 
          els=[("ic", "Item_MeatHook", 170, -6, "S", (0, -210)), ("ic", "Item_HuntingKnife", 150, 10, "tr", None),
               ("ic", "Item_Bucket", 150, -10, "tl", None), ("chip", "4,7×", 96, 6, "br", None)]),
 ]))
+# EP40–42: FORJA (ferraria, cerâmica/vidro, armaduras; proposta do Bruno 08/12, aguarda ok do Jose). EP40 Ferraria: direita (1º publicado)
+GRUPOS.append(dict(nome="FORJA", cor="#FF7B2E", fundo=("#1a0802", "#4a1a06"), eps=[
+    dict(ep="40", l1="SEM A PINÇA", l2="SEM FERRO", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_BlacksmithTongs", 170, -6, "S", (0, -210)), ("ic", "Item_IronScrap", 150, 10, "tr", None),
+              ("ic", "Item_Charcoal", 150, -10, "tl", None), ("chip", "4 + 4", 96, 6, "br", None)]),
+]))
 ANCH = {"tl": (150, 680), "tr": (930, 680), "bl": (150, 1440), "br": (640, 1460), "car": (800, 640)}
 
 def fit_font(text, maxw, start, track):
@@ -442,6 +448,14 @@ def motivo(nome, cor):
                 h = 82 + (k % 3) * 14; op = o * (.65 + .35 * t)
                 P.append(f'<rect x="{x - 34:.0f}" y="{y - h - 6}" width="68" height="{h}" rx="16" fill="{cor}" fill-opacity=".10" stroke="{cor}" stroke-width="4" opacity="{op:.2f}"/>')
                 P.append(f'<rect x="{x - 28:.0f}" y="{y - h - 24}" width="56" height="16" rx="5" fill="{cor}" opacity="{op:.2f}"/>')
+    elif nome == "FORJA":          # faíscas da bigorna: brasas quadradas (pixel) subindo da linha-base; o calor cresce do EP40 (direita) para o EP42 (esquerda)
+        L(0, 1337, W3, 1337, 5, .5)
+        for k in range(150):
+            t = ((k * 0.6180339) % 1); x = 20 + t * (W3 - 40); heat = .35 + .65 * (1 - x / W3)
+            if (k * 37) % 100 > 40 + 60 * heat: continue
+            h = 30 + ((k * 53) % 100) / 100 * 430 * heat; sz = 8 + (k % 3) * 5; o = .2 + .55 * heat * (1 - h / 520)
+            P.append(f'<rect x="{x - sz / 2:.0f}" y="{1325 - h - sz:.0f}" width="{sz}" height="{sz}" fill="{cor}" opacity="{max(.12, o):.2f}"/>')
+            if k % 4 == 0: L(x, 1325 - h, x + 6, 1325 - h - 26, 3, max(.1, o * .6))
     elif nome == "OFÍCIO":         # costura: duas linhas de pontos (tracejado) atravessando as 3 capas, com uma agulha no EP37 (direita)
         for y, o in ((1137, .30), (1337, .5)):
             n = int(W3 // 70)
