@@ -1,4 +1,4 @@
-// EP 40 — Ferraria (B42.22) — RASCUNHO v1 (08/12/2026): roteiro em roteiros/ep40-ferraria.md; fatos em info-validada/ferraria.md (fer-*).
+// EP 40 — Ferraria (B42.22) — RASCUNHO v2 (08/12/2026; v2 = revisão dos ícones: ícones trocam junto com a fala, carvão na receita do pedaço, armadura com o ícone da armadura, livros 1 ao 10; rótulos curtos de 1 linha): roteiro em roteiros/ep40-ferraria.md; fatos em info-validada/ferraria.md (fer-*).
 // Voz provisória (Piper) pelo previa.bat: ele refaz T e END. Número só os da tabela de fatos. W(i, 'trecho') = quadro em que a voz chega ao trecho.
 const LAB = 'PROJECT ZOMBOID · <b>FERRARIA</b>';
 const TXT = [
@@ -19,7 +19,7 @@ const TXT = [
 window.TXT = TXT;
 window.EP = {
   pz: true, versao: 'BUILD 42.22',
-  itens: ["Item_IronScrap", "Item_IronChunk", "Item_IronBar_Whole", "Item_IronBar_Quarter", "Item_IronBar_Half", "Item_Charcoal", "Item_Logs", "Item_Tongs", "Item_TwigTongs", "Item_Hammer", "Item_Anvil_Stone", "Item_Anvil_Forged", "Item_Rock", "Item_SheetMetal", "Item_MetalSheetSmall", "Item_SteelChunk", "Item_Book_Generic", "Item_Bellows_Large", "Item_Bucket", "trait_blacksmith"],
+  itens: ["Item_IronScrap", "Item_IronChunk", "Item_IronBar_Whole", "Item_IronBar_Quarter", "Item_IronBar_Half", "Item_Charcoal", "Item_Logs", "Item_Tongs", "Item_TwigTongs", "Item_Hammer", "Item_Anvil_Stone", "Item_Anvil_Forged", "Item_Rock", "Item_SheetMetal", "Item_MetalSheetSmall", "Item_SteelChunk", "Item_Book_Generic", "Item_Bellows_Large", "Item_Bucket", "Item_RoughBlock", "Item_Metal_Cuirass", "trait_blacksmith"],
   OFF: 1.3, cauda: 45,
   luz: { padrao: 'exterior-dia' },
   T: [0.0, 4.78, 10.78, 17.16, 24.34, 29.61, 36.67, 44.55, 49.28, 57.0, 62.93, 67.85, 74.02], END: 77.29,
@@ -54,13 +54,15 @@ window.EP = {
     // 2 — três forjas, uma por palavra
     seq(2, [["FORJA PRIMITIVA", B, W(2, 'primitiva'), W(2, 'simples')], ["FORJA SIMPLES", B, W(2, 'simples'), W(2, 'avançada')], ["FORJA AVANÇADA", B, W(2, 'avançada'), W(2, 'Cada')], ["CADA UMA FAZ O DA ANTERIOR", G, W(2, 'Cada'), null]], 1420, 40);
     // 3 — como construir
-    H.items(3, [["Item_Rock", "10 PEDRAS", W(3, 'dez pedras')], ["Item_Anvil_Stone", "BIGORNA", W(3, 'bigorna de pedra')]], { top: 540, size: 170, gap: 60 });
-    seq(3, [["PRIMITIVA: PEDRAS + BIGORNA", G, W(3, 'primitiva'), W(3, 'A simples')], ["SIMPLES: 30 BLOCOS DE PEDRA", Y, W(3, 'A simples'), W(3, 'uma bigorna de ferreiro')], ["+ BIGORNA DE FERREIRO", Y, W(3, 'uma bigorna de ferreiro'), null]], 1420, 34);
+    // primitiva → simples: os ícones trocam junto com a fala (antes ficavam os da primitiva na parte da simples)
+    H.items(3, [["Item_Rock", "10 PEDRAS", W(3, 'dez pedras')], ["Item_Anvil_Stone", "BIGORNA", W(3, 'bigorna de pedra')]], { top: 540, size: 170, gap: 60, off: W(3, 'A simples') });
+    H.items(3, [["Item_RoughBlock", "30 BLOCOS", W(3, 'trinta')], ["Item_Anvil_Forged", "BIGORNA", W(3, 'uma bigorna de ferreiro')]], { top: 540, size: 170, gap: 60 });
+    seq(3, [["PRIMITIVA: PEDRAS + BIGORNA DE PEDRA", G, W(3, 'primitiva'), W(3, 'A simples')], ["SIMPLES: 30 BLOCOS DE PEDRA", Y, W(3, 'A simples'), W(3, 'uma bigorna de ferreiro')], ["+ BIGORNA DE FERREIRO", Y, W(3, 'uma bigorna de ferreiro'), null]], 1420, 34);
     // 4 — sucata → pedaço
-    H.items(4, [["Item_IronScrap", "SUCATA", W(4, 'sucata')], ["Item_IronChunk", "PEDAÇO", W(4, 'pedaço')]], { top: 540, size: 170, gap: 90 });
+    H.items(4, [["Item_IronScrap", "SUCATA", W(4, 'sucata')], ["Item_Charcoal", "2 CARVÕES", W(4, 'dois carvões')], ["Item_IronChunk", "PEDAÇO", W(4, 'pedaço')]], { top: 540, size: 170, gap: 40 });
     seq(4, [["2 CARVÕES", Y, W(4, 'dois carvões'), W(4, 'martelo')], ["+ MARTELO", B, W(4, 'martelo'), W(4, 'pinça de ferreiro')], ["+ PINÇA DE FERREIRO", G, W(4, 'pinça de ferreiro'), null]], 1420, 42);
     // 5 — pedaços → barra
-    H.items(5, [["Item_IronChunk", "4 PEDAÇOS", W(5, 'Quatro pedaços')], ["Item_Charcoal", "4 CARVÕES", W(5, 'quatro carvões')], ["Item_IronBar_Whole", "BARRA", W(5, 'uma barra')]], { left: 130, top: 540, size: 150, gap: 24 });
+    H.items(5, [["Item_IronChunk", "4 PEDAÇOS", W(5, 'Quatro pedaços')], ["Item_Charcoal", "4 CARVÕES", W(5, 'quatro carvões')], ["Item_IronBar_Whole", "1 BARRA", W(5, 'uma barra')]], { left: 130, top: 540, size: 150, gap: 24 });
     seq(5, [["FERRARIA 0", G, W(5, 'Ferraria zero'), W(5, 'experiência')], ["JÁ DÁ EXPERIÊNCIA", Y, W(5, 'experiência'), null]], 1420, 42);
     // 6 — quarto de barra com a pinça de madeira
     H.items(6, [["Item_IronChunk", "1 PEDAÇO", W(6, 'Um pedaço')], ["Item_Charcoal", "1 CARVÃO", W(6, 'um carvão')], ["Item_IronBar_Quarter", "QUARTO", W(6, 'quarto')]], { left: 130, top: 540, size: 150, gap: 24 });
@@ -72,16 +74,17 @@ window.EP = {
     H.items(8, [["Item_Charcoal", "3 CARVÕES", W(8, 'três carvões')], ["Item_IronBar_Quarter", "2 QUARTOS", W(8, 'dois quartos')], ["Item_Tongs", "PINÇA", W(8, 'No nível')]], { top: 540, size: 170, gap: 40 });
     seq(8, [["FERRARIA 1", Y, W(8, 'Ferraria um'), W(8, 'No nível')], ["NÍVEL 3: O JOGO ENSINA SOZINHO", G, W(8, 'No nível'), null]], 1420, 38);
     // 9 — chapa de aço
-    H.items(9, [["Item_SheetMetal", "CHAPA", W(9, 'Chapa de aço')], ["Item_MetalSheetSmall", "PEQUENA", W(9, 'chapa pequena')]], { top: 540, size: 180, gap: 60 });
+    H.items(9, [["Item_SheetMetal", "CHAPA", W(9, 'Chapa de aço')], ["Item_MetalSheetSmall", "PEQUENA", W(9, 'chapa pequena')], ["Item_Metal_Cuirass", "ARMADURA", W(9, 'base')]], { top: 540, size: 170, gap: 40 });
     seq(9, [["FERRARIA 4", Y, W(9, 'Ferraria quatro'), W(9, 'A chapa')], ["BASE DAS ARMADURAS", G, W(9, 'base'), null]], 1420, 44);
     // 10 — livros
-    H.items(10, [["Item_Book_Generic", "FERRARIA I", W(10, 'um')], ["Item_Book_Generic", "III", W(10, 'um')], ["Item_Book_Generic", "V", W(10, 'dez')]], { top: 540, size: 170, gap: 40 });
-    seq(10, [["5 VOLUMES · NÍVEL 1 AO 9", G, W(10, 'cinco'), null]], 1420, 42);
+    // fer-livros: I a V, dois níveis cada (I = 1–2 … V = 9–10); antes o chip dizia "1 ao 9", contra a fala e o título
+    H.items(10, [["Item_Book_Generic", "FERRARIA I<br>NÍV. 1-2", W(10, 'um')], ["Item_Book_Generic", "FERRARIA III<br>NÍV. 5-6", W(10, 'ao dez')], ["Item_Book_Generic", "FERRARIA V<br>NÍV. 9-10", W(10, 'ao dez')]], { top: 540, size: 180, gap: 40 });
+    seq(10, [["5 VOLUMES · NÍVEL 1 AO 10", G, W(10, 'cinco'), null]], 1420, 42);
     // 11 — traço
-    H.item(11, 'trait_blacksmith', 'FERRARIA', W(11, 'Conhecimento'), { left: 425, top: 540, size: 230 });
+    H.item(11, 'trait_blacksmith', 'CONHECIMENTO', W(11, 'Conhecimento'), { left: 410, top: 540, size: 260 });
     seq(11, [["CUSTA 6 PONTOS", Y, W(11, 'seis'), W(11, 'e já vem')], ["FERRARIA +2", G, W(11, 'e já vem'), null]], 1420, 44);
     // 12 — CTA
-    H.items(12, [["Item_Tongs", "PINÇA", P(12, .05)], ["Item_SheetMetal", "ARMADURA", P(12, .15)]], { top: 520, size: 190, gap: 70 });
+    H.items(12, [["Item_Tongs", "PINÇA", P(12, .05)], ["Item_Metal_Cuirass", "ARMADURA", P(12, .15)]], { top: 520, size: 190, gap: 70 });
     seq(12, [["COMENTA AÍ", G, P(12, .6), null]], 1420, 44);
   }
 };

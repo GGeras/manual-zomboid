@@ -1,6 +1,6 @@
 # Passagem EP40 (Ferraria) — Jose → Bruno (08/12/2026)
 
-Branch: `claude/ep40-ferraria`. Estado: **rascunho**, prévia aprovada pelo Jose como "bem melhor"; falta voz real (ElevenLabs), música, capa e render final.
+Branch: `bruno/ep40-oficina-pedra` (a `claude/ep40-ferraria` já entrou na main). Estado: **rascunho**, prévia aprovada pelo Jose como "bem melhor"; falta voz real (ElevenLabs), música, capa e render final.
 
 ## O que está pronto
 - Fatos: `info-validada/ferraria.md` (fer-*). Livros Ferraria I–V cobrem **1 a 10** (2 níveis cada).
@@ -18,3 +18,11 @@ Branch: `claude/ep40-ferraria`. Estado: **rascunho**, prévia aprovada pelo Jose
 
 ## Como rodar
 `ferramentas\previa.bat 40` (da pasta do worktree ou depois de liberar a branch).
+
+## Revisão 08/12 (Bruno) — cenário, caminhada, mesas e ícones
+- Cenário: muro de pedra do jogo (StoneWall B42) no lugar do tijolo com janela; sem cerca de casa e sem serra de fita; chão de terra + lajes de pedra; mato, árvores e arbustos do jogo nas bordas; menos queimado no carvão (3 manchas leves junto do poço).
+- Mesas: bancadas rústicas do jogo (Mesa de Troncos / Mesa Rústica) no lugar da mesa de metal e da dobrável; itens maiores e assentados; livros fechados (`bookfancyclosed`) em pilha; chapa na bigorna no tamanho dela; fole da forja avançada sem o quadrado preto.
+- Personagem: anda entre as estações (andar do jogo a 1,45×, sem patinar) — chega ao poço, acompanha as forjas (cena 2), vai da primitiva à simples (cena 3), da forja à bigorna (4), da bigorna aos livros (10) e volta (11); ao lado da bigorna, nunca dentro da forja.
+- Ícones: trocam junto com a fala (primitiva → simples), carvão na receita do pedaço, armadura com o ícone da Armadura Corporal de Metal (cenas 9 e 12), livros com os níveis (I 1-2, III 5-6, V 9-10) e o chip corrigido para "nível 1 ao 10" (dizia 1 ao 9).
+- Inspeção: 1 aviso — 1º quadro da cena 2, durante o escurecer da transição (pés 20 px abaixo do limite).
+- Sprites novos (Tiles2x.pack): `walls_pedra_96/97`, `crafted_02_90/91`, `crafted_04_108/109` — "a revisar" no catálogo.
