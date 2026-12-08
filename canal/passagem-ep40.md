@@ -35,3 +35,10 @@ Branch: `bruno/ep40-revisao2` (a `claude/ep40-ferraria` já entrou na main). Est
 - Mesas: caixa do ladrilho inteiro (cortava as pontas e fazia um entalhe na emenda).
 - Câmera das cenas da bigorna mais baixa: os chips não cobrem mais a bigorna. Toras do poço (cena 1) em tamanho real.
 - Prompt do ElevenLabs atualizado (`ep40.ep.json`, campo `roteiro`).
+
+## Revisão 3 / final (08/12, Bruno)
+- Cascalho só numa faixa em volta das lajes de pedra; voltaram a trilha de terra pelo capim, o terreiro de terra do carvão e a grama em volta.
+- Ícone da Pinça de Ferreiro corrigido: `Item_BlacksmithTongs` (o ícone do item `Base.Tongs` no jogo); antes saía `Item_Tongs` (pinça de cozinha).
+- Voz real (ElevenLabs, Jhony Tygas v4, s45/sim75): `audio/n40_elevenlabs.mp3`, 70,9 s, `check_vo` OK; tempos em `audio/n40.tempos.txt`.
+- Roteiro `aprovado` (ok do Bruno para o final); inspeção 0 aviso. Render final pelo `final.bat 40` (com capa e catálogo).
+

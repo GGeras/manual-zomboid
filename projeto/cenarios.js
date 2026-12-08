@@ -1226,7 +1226,7 @@ export function lago(x0, z0, o = {}) {
 //  · fileira de forjas ENCOSTADA no muro N, na ordem do jogo e com 1 ladrilho de vão: primitiva, simples, avançada (grades de entity_forge_i/ii/iii, face S)
 //  · bigorna no toco em frente à forja simples; bancadas rústicas do jogo (Mesa de Troncos crafted_02_90/91; Mesa Rústica crafted_04_108/109) na linha j = 4, longe do lugar do ferreiro;
 //    pedra de amolar no canto direito; Fornalha Simples no canto esquerdo, junto da forja primitiva (revisão 2); barris abaixo dela; barris encostados no muro W
-//  · chão de Cascalho do jogo (blends_street_01_55) da oficina ao terreiro do CARVÃO (poço de carvão, toras); lajes de pedra como piso principal das forjas e bancadas; queimado só colado no poço
+//  · lajes de pedra = piso principal (forjas, bigorna, bancadas) com uma faixa de Cascalho do jogo (blends_street_01_55) em volta; trilha de terra pelo capim até o terreiro do CARVÃO (poço, toras); queimado só colado no poço
 //  · bordas: árvores, arbustos e capim do jogo em volta (borda/enfeita), mata atrás do muro
 // Retorna { C, E: { ...posições (ladrilho i, j) das estações }, ANV, MF, MT, ML }. Sprites ORIGINAIS: crafted_01_* / crafted_02_* / crafted_04_* / walls_logs_9x (Tiles2x.pack).
 export function oficinaMetal(x0, z0, o = {}) {
@@ -1234,8 +1234,10 @@ export function oficinaMetal(x0, z0, o = {}) {
   const LAJE = ['floors_exterior_tilesandstone_01_53'], QUEI = ['floors_burnt_01_1', 'floors_burnt_01_2'];
   C.chao(PISO.grama, -14, -10, N + 14, 30, { seed: 5 });
   const CASC = ['blends_street_01_48', 'blends_street_01_53', 'blends_street_01_54', 'blends_street_01_55'];   // Chão de Cascalho do jogo (GravelFloor / saco de cascalho: blends_street_01_55 e variações)
-  C.chao(CASC, -1, 0, N + 1, 17, { seed: 7, y: .016 });                      // revisão 2: cascalho simples da oficina até o terreiro do carvão (sem terra/grama no meio)
+  C.chao(CASC, 0, 0, N, M, { seed: 7, y: .016 });                            // revisão 3: cascalho só numa faixa em volta das lajes
   C.chao(LAJE, 1, 1, N - 1, M - 1, { y: .02 });                                 // lajes de pedra = piso principal: forjas, bigorna e bancadas
+  [[6, 6], [6, 7], [7, 8], [7, 9], [6, 10], [6, 11]].forEach(([i, j], k) => C.chao(PISO.terra, i, j, i, j, { y: .016, seed: 20 + k }));   // trilha de terra pelo capim até o carvão
+  C.chao(PISO.terra, 3, 12, 10, 17, { seed: 3, y: .016 });                     // terreiro do carvão (terra batida)
   [[5, 14], [8, 15], [7, 12]].forEach(([i, j], k) => C.chao(QUEI[k % 2], i, j, i, j, { y: .02, op: .55 }));   // um pouco de chão queimado, só junto do poço
   const J1 = 1, f = 'crafted_';
   // muro de pedra (StoneWall do jogo): muro N ao fundo e muro W à esquerda, encontrando-se no canto
@@ -1262,11 +1264,11 @@ export function oficinaMetal(x0, z0, o = {}) {
   for (let k = 0; k < 4; k++) C.placa('camping_01_32', E.toras.i + (k % 2) * .5, E.toras.j + Math.floor(k / 2) * .6);
   C.obj('carpentry_02_52', 3.8, 14.2, { w: .7, d: .7 });   // (revisão: sem o caixote carpentry_02_16, que aparecia cortado como um armário) C.obj('carpentry_02_68', 4.6, 16.4, { w: .9, d: .9 });
   // natureza em volta (só sprites do jogo): mata atrás do muro e nas laterais, capim/plantas em manchas fora das áreas de trabalho
-  const livre = (i, j) => i > -1.8 && i < N + 1.8 && j > -.8 && j < 17.8;   // área de cascalho: sem planta
+  const livre = (i, j) => (i > -1 && i < N + .8 && j > -.8 && j < M + 1) || (i > 5 && i < 8 && j > 5 && j < 12) || (i > 2.2 && i < 11 && j > 11.2 && j < 17.8);
   enfeita(C, [-5, -3, N + 5, 20], { n: 90, seed: 41, livre });
   enfeita(C, [-6, -9, N + 6, -1.5], { n: 40, seed: 43, folhas: 30 });
   borda(C, [-5, -4.5, N + 5, 21], { seed: 45 });
-  [[-2.5, 7], [N + 2.5, 7.5], [-2.5, 11], [N + 2.5, 12]].forEach(([i, j], k) => C.obj(ARBUSTO[k % ARBUSTO.length], i, j, { w: .6, d: .6 }));
+  [[-2.5, 7], [N + 2, 7.5], [-1.5, 11], [N + 1.5, 12], [1, 8.5], [12, 9.5]].forEach(([i, j], k) => C.obj(ARBUSTO[k % ARBUSTO.length], i, j, { w: .6, d: .6 }));
   [[-3, 3], [N + 3, 2], [N + 2.5, 15], [-2, 16]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k));
   return { C, E, ANV, MF, MT, ML };
 }

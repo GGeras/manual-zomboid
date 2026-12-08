@@ -94,7 +94,7 @@ const TOMADAS = [
   // 0 — pinça errada: plano geral da oficina; a pinça de madeira não pega a sucata na bigorna
   (lf, f, len, c) => { fora(); noSM(lf, 's_making', { mao: 'madeira' }); mostra('ironscrap', AI, TOPO, AJ, .5); brasaF(lf, .8, 1); vista(c, W(7, 4.2).x, W(7, 4.2).z, 13.5, 11.5, lf, len); },
   // 1 — carvão: terreiro separado, descendo a trilha; ele chega andando ao poço; dois troncos no poço rendem doze carvões
-  (lf, f, len, c) => { fora(); tileLuz(new THREE.Color(1.2, 1.2, 1.2));   /* cascalho claro: luz menor que na grama */ const ry = face(POC[0], POC[1], E.poco.x, E.poco.z);
+  (lf, f, len, c) => { fora(); tileLuz(new THREE.Color(1.8, 1.8, 1.8)); const ry = face(POC[0], POC[1], E.poco.x, E.poco.z);
     vai(lf, [TRILHA, POC], 0, ry, na(lf, len, 1, 'rendem') ? 's_idle' : 's_lightfire');
     const t1 = A(lf, len, 1, 'Dois troncos'); mostra('log', PI - .55, 0.02, PJ + .55, .5, t1); mostra('log', PI - .35, 0.02, PJ + 1.05, .35, t1);   /* troncos no chão, na beira do poço (antes boiavam por cima) */
     const n = Math.round(12 * A(lf, len, 1, 'doze', 18)); for (let k = 0; k < 12; k++) mostra('charcoal_ground', PI + .2 + (k % 6) * .3, 0.05, PJ + 2.1 + Math.floor(k / 6) * .3 + (k % 2) * .06, k, k < n ? 1 : 0);

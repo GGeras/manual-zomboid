@@ -3,10 +3,10 @@ ep: 40
 tema: Ferraria
 responsavel: jose
 nicho: metal, forja, ferraria
-status: rascunho
+status: aprovado
 build: B42.22
 fatos: [fer-forjas, fer-forja-primitiva, fer-forja-simples, fer-fornalha-simples, fer-fornalha-traco, fer-carvao, fer-sucata-pedaco, fer-pedacos-barra, fer-quartos, fer-pinca-madeira, fer-pinca-fazer, fer-chapa, fer-livros, fer-traco]
-video: sem cenas ainda; plano em rascunho/plano-ep40-42.md
+video: voz real ElevenLabs (n40_elevenlabs.mp3, 70,9 s); prévia v3 aprovada pelo Bruno em 08/12
 ---
 
 # EP 40 — Ferraria · ROTEIRO v2 (rascunho, 08/12/2026; v2: fornalha simples sem bigorna na cena 3)
