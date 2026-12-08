@@ -10,7 +10,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 // modelos originais do jogo (EP.pz = true no cfg do episódio): personagens, veículos e ícones de itens
 const PZ = (window.EP && window.EP.pz) ? await import('./pz.js') : null;
-if (PZ) { await PZ.ready; await PZ.loadIcons(window.EP.itens || []); }
+if (PZ) { await PZ.ready; await PZ.loadIcons(window.EP.itens || []); await PZ.loadVeiculos(window.EP.veiculos || []); }
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
