@@ -42,9 +42,14 @@ def status_central():
         if chave.startswith('eyJ'):
             cab['Authorization'] = f'Bearer {chave}'
         try:
-            r = urllib.request.Request(f'{url}/rest/v1/catalogo?select=id,etapa,versao', headers=cab)
-            with urllib.request.urlopen(r, timeout=5) as resp:
-                linhas = json.loads(resp.read().decode('utf-8'))
+            linhas = []   # o Supabase devolve no máximo 1000 linhas por pedido: lê em páginas (com 2300 itens o status ficava só com 1000)
+            while True:
+                r = urllib.request.Request(f'{url}/rest/v1/catalogo?select=id,etapa,versao&order=id&limit=1000&offset={len(linhas)}', headers=cab)
+                with urllib.request.urlopen(r, timeout=10) as resp:
+                    lote = json.loads(resp.read().decode('utf-8'))
+                linhas += lote
+                if len(lote) < 1000:
+                    break
             st = {l['id']: {'etapa': l['etapa'], 'versao': l['versao']} for l in linhas}
             try:
                 CACHE.parent.mkdir(parents=True, exist_ok=True)

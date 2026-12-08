@@ -70,6 +70,13 @@ def textura(media, tx, mesh):
 
 if __name__ == '__main__':
     media = sys.argv[1].rstrip('/' + chr(92)); so = sys.argv[sys.argv.index('--so') + 1:] if '--so' in sys.argv else None
+    if '--nao-aprovados' in sys.argv:   # refaz com as regras de hoje TODO objeto que o Jose ainda não aprovou na Central (aprovado nunca é tocado); precisa de SUPABASE_SECRET_KEY
+        sys.path.insert(0, os.path.join(REPO, 'ferramentas')); import catalogo_aviso as _A
+        _st, _o = _A.status_central()
+        if _o != 'central': sys.exit('precisa da Central (SUPABASE_SECRET_KEY) para saber o que está aprovado: ' + str(_o))
+        _ap = {k[7:] for k, x in _st.items() if k.startswith('objeto.') and x['etapa'] == 'aprovado'}
+        print('Central: %d itens, %d objetos aprovados (intocados)' % (len(_st), len(_ap)))
+        so = [m for m in itens(media) if m.lower() not in _ap]; sys.argv += ['--refazer']
     REFAZER = '--refazer' in sys.argv; so = [x for x in so if x != '--refazer'] if so else so   # --refazer: refaz os de --so mesmo que já estejam no lote
     MS, IT = modelos(media), itens(media)
     s = open(os.path.join(PZ, 'models.js'), encoding='utf8').read(); base = json.loads(s[s.index('{'):s.rindex('}') + 1])['mesh']

@@ -1,4 +1,5 @@
 @echo off
+rem  Barra de progresso no terminal (feitos/total, ok, erro, rodando, faltam, tempo, PARADO); set SEM_BARRA=1 desliga.
 chcp 65001 >nul
 rem Manual Zomboid - PREVIAS DO CATALOGO (fase 2): video curto em loop de cada item. Sem capa.
 rem Uso: catalogo.bat                 (animacoes que faltam ou mudaram)

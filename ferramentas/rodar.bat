@@ -1,4 +1,5 @@
 @echo off
+rem  Barra de progresso no terminal (feitos/total, ok, erro, rodando, faltam, tempo, PARADO); set SEM_BARRA=1 desliga.
 chcp 65001 >nul
 cd /d "%~dp0"
 set "SKILL=%~dp0motionmaxxing"

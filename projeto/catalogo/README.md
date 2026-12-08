@@ -42,6 +42,18 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 - `python pipeline/pz/checar_itens.py [--lista] [--estrito]` (de `projeto/`) confere os objetos de `assets/pz/itens` contra o que o Jose mais anotou: tamanho (< 3 cm), eixo mais fino que não é o vertical (< 75% do lado médio) e base fora do chão. Aprovados ficam de fora.
 - `add_itens.py` já aplica no objeto novo: escala em metros para `.fbx` com `scale` ≤ 0,012 e deitar pelo eixo mais fino. Refazer os que a checagem apontar: `python pipeline/pz/add_itens.py "<...>/media" --so <Modelo ...> --refazer` (a versão do item sobe: avise quem está rodando prévias).
 
+## Rodada de regras: refazer todos os "a revisar" (revisão 07/12)
+- O Jose aprova o que já está certo e **não anota nem aprova** o que tem defeito de regra (objeto pequeno no chão, direção errada, prévia vazia). Depois das regras, o Bruno refaz todos os "a revisar":
+  1. `git pull`, depois `python ferramentas/catalogo_rerender.py` (lê a Central em páginas, pega só a etapa "a revisar" e roda `catalogo.bat --refazer` em lotes de 100; `--listar` só mostra os ids).
+  2. A prévia refeita sobe mesmo com o hash igual (`out/catalogo/refeitas.json`; caminho novo com a hora na Central) e aparece como "Atual", a velha vai para "Anterior".
+- Quem tem o jogo no PC refaz antes as malhas de todo objeto não aprovado: `python pipeline/pz/add_itens.py "<...>/media" --nao-aprovados` (de `projeto/`; lê a Central, aprovado nunca é tocado; só sobe a versão de quem mudou). Isso muda `assets/pz/itens` e `catalogo.json` (`python pipeline/catalogo.py --gerar`): vai em PR próprio, antes do Bruno renderizar.
+- A prévia de objeto e animal agora tem um chão de grama sob eles (antes giravam soltos sobre um pedaço da faixa amarela, o que parecia entrar no chão).
+- A Central lê o banco em páginas de 1000 (`catalogo_aviso.py` também; antes só via 1000 dos 2347).
+
+## Barra de progresso nos renders (08/12)
+- Todo `.bat` que renderiza (`previa`, `final`, `rodar`, `catalogo`, os de episódio) e o envio à Central mostram uma linha que se atualiza: `render [#####---] 12/40 30% | ok 11 | ERRO 1 | rodando 2 | faltam 27 | tempo (resta ~) | rodando/PARADO ha mm:ss!`. "PARADO" aparece quando nada termina há 90 s.
+- Código em `projeto/pipeline/progresso.py`, usado por `render_par.py` (episódios), `previas_catalogo.py` (catálogo) e `catalogo_central.py --previas`. Com a saída redirecionada para arquivo, sai uma linha por tarefa. `set SEM_BARRA=1` desliga a linha que se atualiza.
+
 ## Correções de animação
 - Ficam em `pz.js` → `AJUSTE_CLIP` (uma linha por clipe; campos explicados lá). Valem nos episódios e na prévia.
 - A linha do clipe entra no hash do item: corrigir = versão nova, e as anotações vão para "sem render" / "para conferir".

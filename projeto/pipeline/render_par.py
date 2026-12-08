@@ -9,6 +9,8 @@ Variáveis: RENDER_JOBS (padrão = metade dos núcleos, mín 1), SKILL (pasta do
 """
 import sys, os, re, json, time, shutil, subprocess, threading, tempfile
 from concurrent.futures import ThreadPoolExecutor
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from progresso import Progresso
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.environ.get('SKILL', os.path.expanduser('~/.cache/motionmaxxing'))
@@ -29,12 +31,14 @@ def main():
     parts = [(s / fps, min(nf, s + step) / fps) for s in range(0, nf, step)]
     tmp = tempfile.mkdtemp(prefix='rpar_', dir=os.path.dirname(os.path.abspath(out)) or '.')
     log = open(os.path.splitext(out)[0] + '.render.log', 'w', encoding='utf-8'); lk = threading.Lock()
+    pr = Progresso(len(parts), 'render')   # barra no terminal: pedaços feitos/total, ok, erro, rodando, faltam, tempo, previsão, PARADO
     def say(m):
-        with lk: log.write(m + '\n'); log.flush(); print(m, flush=True)
+        with lk: log.write(m + chr(10)); log.flush()
+        pr.log(m)
     say(f'render em {len(parts)} pedaços de {chunk:.0f}s, {jobs} em paralelo, {dur:.1f}s total')
     t0 = time.time()
     def one(i):
-        f0, f1 = parts[i]; seg = os.path.join(tmp, f'p{i:03d}.mp4')
+        f0, f1 = parts[i]; seg = os.path.join(tmp, f'p{i:03d}.mp4'); pr.inicia(f'pedaco {i + 1}')
         for k in range(TRIES):
             cmd = ['node', f'{SKILL}/scripts/render.mjs', html, seg, '--from', f'{f0:.6f}', '--to', f'{f1:.6f}'] + rest
             lf = os.path.join(tmp, f'p{i:03d}.log'); fh = open(lf, 'w')
@@ -46,11 +50,13 @@ def main():
                 elif time.time() - last > STALL:
                     say(f'  pedaço {i} travou (tentativa {k + 1}) — reiniciando'); kill(p); break
             fh.close()
-            if p.returncode == 0 and os.path.exists(seg): say(f'  pedaço {i + 1}/{len(parts)} ok ({f0:.0f}-{f1:.0f}s)  {time.time() - t0:.0f}s'); return seg
+            if p.returncode == 0 and os.path.exists(seg): say(f'  pedaço {i + 1}/{len(parts)} ok ({f0:.0f}-{f1:.0f}s)  {time.time() - t0:.0f}s'); pr.ok(f'pedaco {i + 1}'); return seg
         try: say(f'--- fim do log do pedaço {i} ({lf}) ---\n' + ''.join(open(lf, encoding='utf-8', errors='replace').readlines()[-40:]))   # o log do pedaço fica em pasta temporária; copia o final para o .render.log
         except Exception as e: say(f'(não consegui ler {lf}: {e})')
+        pr.erro(f'pedaco {i + 1}')
         raise SystemExit(f'ERRO: pedaço {i} falhou {TRIES}x — veja {lf}')
     with ThreadPoolExecutor(jobs) as ex: segs = list(ex.map(one, range(len(parts))))
+    pr.fim()
     lst = os.path.join(tmp, 'lista.txt')
     open(lst, 'w').write(''.join(f"file '{os.path.abspath(s).replace(os.sep, '/')}'\n" for s in segs))
     cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst]

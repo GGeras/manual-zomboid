@@ -88,11 +88,17 @@ if (aj.vel) FR = Math.min(Math.max(FR, Math.round((PZ.clipLen(clip) - 1) / aj.ve
 if (aj.roupa && !zumbi) { S.g.visible = false; h = PZ.humanPZ(Object.assign({}, PZ.SOBREVIVENTE, PZ.ROUPAS[aj.roupa]), scene); }
 window.__duration = FR / 30;
 
+// revisão 07/12 (Jose: objeto pequeno "entra no chão", bicho "atravessa"): objetos e animais giram em (0, 0), onde não há piso: apareciam soltos sobre um
+// pedaço da faixa amarela da rua. Disco de grama neutro sob eles, com sombra, só nesses tipos (o resto da prévia fica como estava).
+const CHAO = new THREE.Mesh(new THREE.CircleGeometry(8, 64), new THREE.MeshLambertMaterial({ color: '#68794d' }));
+CHAO.rotation.x = -Math.PI / 2; CHAO.position.y = .003; CHAO.receiveShadow = true; CHAO.visible = false; scene.add(CHAO);
+
 function render(t) {
   const f = Math.min(FR - 1, Math.round(t * 30));
   frame(f); light('day');
   if (mapa) { S.g.visible = false; tileLuz('#ffffff'); mapa.show(); if (!mapaCam) enquadrar(); else aplicar(); draw(); return; }
   if (extra) { extra.render(f); draw(); return; }
+  CHAO.visible = !!(bicho || obj);
   if (bicho) {
     S.g.visible = false; const ryB = -.9 + (bicho.gira ? f / FR * Math.PI * 2 : 0); (bicho.pai || bicho.g).rotation.y = ryB; PZ.animalClip(bicho.g, clip, f, true);
     if (bicho.auto && !bicho.medido) {   // revisão 07/12 (Jose: "atravessa objeto ou corpo", animais do lote 2): mede o clipe INTEIRO (não só o quadro 0), apoia o bicho no chão

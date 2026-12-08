@@ -14,7 +14,7 @@ Uso (na raiz do repo):
 Precisa de SUPABASE_SECRET_KEY no ambiente ou em .env na raiz (fora do git: .gitignore).
 SUPABASE_URL é opcional (padrão: projeto da Central).
 """
-import os, sys, json, shutil, subprocess, urllib.request, urllib.parse
+import os, sys, json, shutil, subprocess, time, urllib.request, urllib.parse
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -118,17 +118,24 @@ def previas():
     url, cab = env()
     man = json.loads((OUT / 'previas.json').read_text(encoding='utf-8')) if (OUT / 'previas.json').exists() else {}
     no_banco = itens_banco(url, cab)
+    ref_p = OUT / 'refeitas.json'   # ids refeitos com --refazer sem mudar o hash do item (previas_catalogo.py): sobem mesmo assim
+    refeitas = set(json.loads(ref_p.read_text(encoding='utf-8'))) if ref_p.exists() else set()
+    sys.path.insert(0, str(RAIZ / 'projeto' / 'pipeline')); from progresso import Progresso
+    pend = [i for i, h in man.items() if no_banco.get(i) and (no_banco[i]['previa_hash'] != h or i in refeitas) and any((OUT / (i + e)).exists() for e in TIPOS)]
+    pr = Progresso(len(pend), 'subindo')   # barra: enviadas/total, erro, faltam, tempo, previsão
     n = 0
     for id_, h in sorted(man.items()):
         arq = next((OUT / (id_ + e) for e in TIPOS if (OUT / (id_ + e)).exists()), None)
         item = no_banco.get(id_)
         if not arq or not item:
-            print('pulado (sem arquivo ou item fora do banco):', id_)
+            pr.log('pulado (sem arquivo ou item fora do banco): ' + id_)
             continue
-        if item['previa_hash'] == h:
+        if item['previa_hash'] == h and id_ not in refeitas:
             continue
         # caminho novo a cada versão (<id>-<hash>.<ext>): sobrescrever o mesmo caminho fazia o cache servir a prévia velha como "atual"
-        caminho = f'{id_}-{h}{arq.suffix}'
+        refeita = item['previa_hash'] == h   # mesmo hash: caminho com a hora, para não servir a prévia velha do cache
+        pr.inicia(id_)
+        caminho = f'{id_}-{h}' + (f'-{int(time.time())}' if refeita else '') + arq.suffix
         guardar_anterior(url, cab, id_, item)
         meta = arq.with_suffix('.json')   # mapa de cenário: conversão pixel -> mundo (mapa_catalogo.mjs)
         mapa = {'mapa': json.loads(meta.read_text(encoding='utf-8'))} if meta.exists() else {}
@@ -142,8 +149,12 @@ def previas():
                 req('DELETE', f'{url}/storage/v1/object/catalogo', cab, {'prefixes': [velho, f'solo/{id_}{arq.suffix}']})
             except Exception as ex:
                 print(f'  (prévia velha {velho} não apagada: {ex.__class__.__name__})')
-        n += 1
+        n += 1; pr.ok(id_)
+        refeitas.discard(id_)
         print('subiu', caminho)
+    if ref_p.exists() or refeitas:
+        ref_p.write_text(json.dumps(sorted(refeitas)), encoding='utf-8')
+    pr.fim()
     print(f'{n} prévia(s) enviada(s)')
 
 

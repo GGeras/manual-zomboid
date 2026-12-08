@@ -23,6 +23,7 @@ Tipos suportados:
 import os, re, sys, json, subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from progresso import Progresso
 
 PROJ = Path(__file__).resolve().parents[1]
 RAIZ = PROJ.parent
@@ -112,6 +113,7 @@ def main():
 
     def um(i):
         m = modo(i)
+        pr.inicia(i['id'])
         dst = OUT / (i['id'] + EXT[m])
         if m == 'video':
             r = roda(['node', str(SKILL / 'scripts' / 'render.mjs'), page + '?id=' + i['id'], str(dst),
@@ -144,18 +146,28 @@ def main():
         else:               # print de referência -> jpg (largura máx. 1080)
             r = roda(['ffmpeg', '-v', 'error', '-y', '-i', str(RAIZ / i['arquivo']), '-vf', "scale='min(1080,iw)':-2", '-q:v', '3', str(dst)])
         ok = r.returncode == 0 and dst.exists()
-        print(('ok    ' if ok else 'ERRO  ') + i['id'] + ('' if ok else '\n' + (r.stderr or '')[-600:]), flush=True)
+        if not ok: pr.log('ERRO  ' + i['id'] + chr(10) + (r.stderr or '')[-600:])
+        (pr.ok if ok else pr.erro)(i['id'])
         return i, ok
 
+    # refeitas.json: ids refeitos com --refazer cujo hash não mudou (regra da página de prévia mudou, não o item); o --previas sobe mesmo com o hash igual
+    ref_p = OUT / 'refeitas.json'
+    refeitas = set(json.loads(ref_p.read_text(encoding='utf-8'))) if ref_p.exists() else set()
+    if refazer:
+        refeitas -= {i['id'] for i in fila}   # um render que falhar não deixa a prévia velha ser enviada como se fosse nova
     jobs = max(1, int(os.environ.get('RENDER_JOBS') or 2))
     erros = 0
+    pr = Progresso(len(fila), 'catalogo')   # barra: feitos/total, ok, erro, rodando, faltam, tempo, previsão, PARADO
     with ThreadPoolExecutor(jobs) as ex:
         for i, ok in ex.map(um, fila):
             if ok:
                 man[i['id']] = i['hash']
                 man_p.write_text(json.dumps(man, indent=1, ensure_ascii=False), encoding='utf-8')
+                if refazer:
+                    refeitas.add(i['id']); ref_p.write_text(json.dumps(sorted(refeitas)), encoding='utf-8')
             else:
                 erros += 1
+    pr.fim()
     print('Fim: %d ok, %d erro(s). Prévias em %s' % (len(fila) - erros, erros, OUT))
     sys.exit(1 if erros else 0)
 
