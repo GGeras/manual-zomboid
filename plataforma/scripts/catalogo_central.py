@@ -51,6 +51,17 @@ def req(metodo, url, cab, corpo=None, tipo='application/json', extra=None):
         return json.loads(txt) if txt.strip().startswith(('[', '{')) else txt
 
 
+def listar_solo(url, cab):
+    """Arquivos de solo/ no storage, em páginas de 1000 (o storage corta em 1000 por pedido)."""
+    out, off = [], 0
+    while True:
+        lote = req('POST', f'{url}/storage/v1/object/list/catalogo', cab, {'prefix': 'solo', 'limit': 1000, 'offset': off})
+        out += lote
+        if len(lote) < 1000:
+            return out
+        off += 1000
+
+
 def itens_banco(url, cab):
     """Todos os itens do banco (o Supabase devolve no máximo 1000 linhas por pedido)."""
     out, n = {}, 0
@@ -151,7 +162,7 @@ def conferir():
     except Exception:   # sem o módulo: vale o que o previas.json conhece
         tem_previa = lambda i: i['id'] in man
     banco = itens_banco(url, cab)
-    combinadas = {o['name'].rsplit('.', 1)[0] for o in req('POST', f'{url}/storage/v1/object/list/catalogo', cab, {'prefix': 'solo', 'limit': 1000})}
+    combinadas = {o['name'].rsplit('.', 1)[0] for o in listar_solo(url, cab)}
     grupos = {k: [] for k in ('fora do banco', 'sem prévia na Central', 'prévia de versão antiga na Central (código mudou)',
                               'renderizada neste PC e não enviada (--previas)', 'falta render (catalogo.bat)', 'ANTES | DEPOIS num quadro só (--consertar)')}
     for i in cat:
@@ -204,7 +215,7 @@ def consertar():
     tmp = OUT / 'consertar'
     tmp.mkdir(parents=True, exist_ok=True)
     n = 0
-    for o in req('POST', f'{url}/storage/v1/object/list/catalogo', cab, {'prefix': 'solo', 'limit': 1000}):
+    for o in listar_solo(url, cab):
         nome = o.get('name', '')
         id_, ext = nome.rsplit('.', 1)[0], '.' + nome.rsplit('.', 1)[-1]
         b = banco.get(id_)

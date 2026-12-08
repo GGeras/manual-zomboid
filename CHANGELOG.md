@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-07 · jose (Claude) · Central, aba Catálogo: lista, anotações abertas e .txt liam no máximo 1000 linhas (o catálogo tem 2314 itens); agora leem em páginas. `catalogo_central.py` também lista `solo/` em páginas.
 - 2026-12-07 · bruno (Claude) · catálogo: EP39 registrado para revisão — mesa de trabalho (`movel.furniture_tables_high_01_8`) e couro esticado (`movel.crafted_05_132`) entram como móveis; episódio 39 marcado nos objetos (raspadeiras, sovela, tigelas, cérebro, crânio, ossos, tábua, feixe de tiras). Cenário `fazenda`, animações `cow_*`/`s_*`/`aberturaZumbi` e clima já constavam. Prévias sobem à Central após o merge (sem chave aqui).
 - 2026-12-07 · jose (Claude) · Catálogo, só regras (sem lotes nem catalogo.json, para não conflitar com o que o Bruno gera): `pipeline/pz/checar_itens.py` (tamanho, eixo fino, apoio) e `add_itens.py` deitando todo objeto NOVO pelo eixo mais fino (< 75% do lado médio); `rotacao_0712.txt` = 86 anotados "Virado para o lado errado" a refazer com `--so ... --refazer` quando o Bruno terminar as prévias.
 - 2026-12-07 · jose (Claude) · Catálogo, só regra da página de prévia (`catalogo.js`): animais NOVOS (lote 2) são medidos no clipe inteiro, apoiados no chão e centralizados (anotação "Atravessa objeto ou corpo", 34 animações + 13 animais). Só muda ao refazer: `catalogo.bat --refazer animacao.chick_walk animal.chick ...`.
