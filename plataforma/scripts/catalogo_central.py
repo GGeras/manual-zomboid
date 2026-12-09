@@ -10,6 +10,8 @@ Uso (na raiz do repo):
       atual sozinha + anterior sozinha em anteriores/ (a Central mostra as duas com Atual × Anterior)
   python plataforma/scripts/catalogo_central.py --pendencias   # anotações abertas por etapa (para o Claude corrigir em lote)
   python plataforma/scripts/catalogo_central.py --resolver ID [ID...]   # marca as correções desses itens como feitas
+  python plataforma/scripts/catalogo_central.py --nichos       # baixa os nichos/usos dos cenários (Central > Mapas) para canal/cenarios-nichos.json e .md
+      Rode antes de escolher o cenário de um vídeo novo (ferramentas/cenario_para.py lê esse arquivo).
 
 Precisa de SUPABASE_SECRET_KEY no ambiente ou em .env na raiz (fora do git: .gitignore).
 SUPABASE_URL é opcional (padrão: projeto da Central).
@@ -292,6 +294,26 @@ def resolver(ids):
     print('marcadas como feitas:', ', '.join(ids))
 
 
+def nichos():
+    """Cenário → nichos/usos marcados pelo Jose na Central. Grava canal/cenarios-nichos.json (lido por ferramentas/cenario_para.py) e .md (gerado)."""
+    url, cab = env()
+    linhas = req('GET', f'{url}/rest/v1/cenario_nichos?select=item_id,nichos&order=item_id', cab)
+    mapa = {r['item_id'].removeprefix('cenario.'): sorted(r['nichos']) for r in linhas if r['nichos']}
+    canal = RAIZ / 'canal'
+    (canal / 'cenarios-nichos.json').write_text(json.dumps(mapa, ensure_ascii=False, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+    por = {}
+    for c, ns in mapa.items():
+        for n in ns:
+            por.setdefault(n, []).append(c)
+    md = ['# Cenários por nicho/uso', '',
+          'GERADO por `python plataforma/scripts/catalogo_central.py --nichos` a partir da Central (Mapas). Não editar à mão: o Jose muda na Central.',
+          'Regra (CLAUDE.md 12): vídeo novo usa o cenário do nicho; sem cenário adaptado, perguntar ao Jose ANTES de criar rascunhos.', '',
+          '| nicho/uso | cenários |', '|---|---|']
+    md += [f'| {n} | {", ".join(f"`{c}`" for c in sorted(cs))} |' for n, cs in sorted(por.items())]
+    (canal / 'cenarios-nichos.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
+    print(f'{len(mapa)} cenário(s), {len(por)} nicho(s) -> canal/cenarios-nichos.json e .md')
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if '--previas' in a:
@@ -302,6 +324,8 @@ if __name__ == '__main__':
         consertar()
     elif '--pendencias' in a:
         pendencias()
+    elif '--nichos' in a:
+        nichos()
     elif '--resolver' in a:
         resolver([x for x in a if not x.startswith('--')])
     else:

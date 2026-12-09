@@ -37,6 +37,8 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 11. Gancho, texto por rede, horário e temas: `canal/regras-conteudo-redes.md` (REGRA obriga; INDICATIVO orienta). Roteiro, capa, post e ideias leem só esse doc.
 12. **Lugares de gravação** (`canal/lugares-de-gravacao.md`): lugar fixo, melhorado a cada episódio com detalhes fiéis ao jogo. Aprovado = travado, nunca trocar. Ler antes de mexer em cenário.
 
+    **Cenário por nicho** (Jose, 08/12): cada cenário tem nichos/usos marcados pelo Jose na Central (Mapas) → `canal/cenarios-nichos.json`/`.md` (`python plataforma/scripts/catalogo_central.py --nichos` atualiza). Todo roteiro leva `nicho:` no cabeçalho. Antes do rascunho: `python ferramentas/cenario_para.py "<nicho>"`. Usar só cenário do nicho; **sem cenário adaptado = perguntar ao Jose ANTES de criar rascunhos** (não criar cenário nem usar outro por conta própria). O `validar.py` avisa.
+
 13. **Volume** (Jose, 04/12): vídeo inteiro em -16 LUFS (mín -17, máx -15), pico -1,5 dBTP, música -33 LUFS (nunca acima). Números em `canal/padrao-audio.md`; o `build.py` aplica. Ajustes pendentes com o Claude do Bruno: `canal/passagem-ep33.md`.
 
 14. **Malha original do jogo + textura do jogo = regra absoluta** (Jose, 07/12): a melhor qualidade do projeto até agora, e gasta pouco token porque já existe no jogo. Todo objeto, modelo, animal e veículo novo sai de `media/models_X` (`.x`, `.fbx`) com a textura de `media/textures`, pelo pipeline (`pipeline/pz/add_meshes.py`, `add_worlditems.py`, `add_animais.py`). Nada de caixa, cor chapada ou forma refeita à mão quando o jogo tem a malha. **Vale para qualquer tipo do catálogo** (cenários, clima, efeitos, telas, animais, veículos, objetos): sempre que der para replicar o que o jogo já tem (malha, textura, sprite, som, clipe), isso tem prioridade sobre criar do zero. Sem malha 3D no jogo (móveis, eletrodomésticos: são sprites): caixa 3D com o sprite do jogo, salva no catálogo.
@@ -67,3 +69,12 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 ## 7. Antes de cada commit
 1. `git pull`. 2. `python ferramentas/validar.py` com **0 erro(s)**. 3. Linha no `CHANGELOG.md`. 4. Commit no padrão de `COLABORACAO.md`.
 - Nunca commitar vídeo, zip, `projeto/out/` ou segredos. Arquivo pesado novo: conferir `git lfs ls-files`.
+
+## 8. Sempre atualizado (Jose, 09/12) — vale para Jose e Bruno, e para o Claude de cada um
+Evita versão velha, resultado errado e conflito.
+1. **Antes de começar** qualquer trabalho (e ao retomar depois de uma pausa): `git fetch origin` e `git pull` na main; branch nova sai de `origin/main`; branch em andamento recebe `git merge origin/main`.
+2. **Antes de render, prévia, catálogo ou PR**: de novo `git fetch` + merge da main. Resultado gerado em cima de código velho não vale.
+3. **Antes de abrir PR e antes de mesclar**: branch em dia com a main, `validar.py` com 0 erro(s). Conflito: resolver na branch (vale `COLABORACAO.md` seção 5; `fatos.json` nunca à mão: `validar.py --gerar`).
+4. **Depois do merge**: voltar à main e `git pull`; apagar a branch e a linha dela em `ferramentas/branches.txt`.
+5. Checkout/worktree com a main parado e atrás do `origin/main` é erro: atualizar antes de usar. Se tiver mudança local não commitada, commitar numa branch ou avisar o dono; nunca descartar.
+6. Trabalho só no PC não existe: commit + push da branch no fim de cada sessão.

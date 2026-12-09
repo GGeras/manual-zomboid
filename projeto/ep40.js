@@ -9,7 +9,7 @@ import { aberturaZumbi } from './animacoes.js';
 const { clamp, lerp, easeOut, face } = U;
 
 // ---------- oficina de metal (lugar fixo, cenarios.js): muro de pedra, três forjas, bigorna no toco, poço de carvão no terreiro ----------
-const OF = oficinaMetal(-150, 20), C = OF.C, W = (i, j) => C.at(i, j), EO = OF.E;
+const OF = oficinaMetal(-150, 20, { olaria: false }), C = OF.C, W = (i, j) => C.at(i, j), EO = OF.E;
 S.g.traverse(o => { o.renderOrder = 2; });
 const TXT0 = window.TXT || [], fr = (i, frag) => { const t = TXT0[i] || ''; return t ? Math.max(0, t.indexOf(frag)) / t.length : 0; };
 const p01 = (lf, len) => lf / Math.max(len, 1), pop = (lf, ini, dur = 8) => clamp((lf - ini) / dur);

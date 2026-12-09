@@ -104,7 +104,7 @@ function efeito(nome) {
   const zumbi = (f, o = {}) => { soZ(); pose(Z[0], Object.assign({ x: 0, z: 0, ry: RY, ph: 0, amp: 0 }, o)); };
   if (nome === 'hitFx') return { FR: 30, render: f => { zumbi(f, { flinch: f % 30 }); hitFx(0, 1.55, 0, f % 30, 0, RY + Math.PI); camPessoa(); } };
   if (nome === 'burst') return { FR: 40, render: f => { zumbi(f, { flinch: f % 40 }); burst(0, 1.5, 0, f % 40, 14, 3, RY + Math.PI); camPessoa(); } };   // golpe de frente: o sangue sai para trás do zumbi
-  if (nome === 'puff') return { FR: 45, render: f => { parado(f); const P = { n: 8, life: 44, rise: 1.5, spread: .4 }; puff(.5, .1, -.45, f % 45, { ...P, seed: 4 }); puff(.5, .1, -.45, (f + 22) % 45, { ...P, seed: 9 }); setCam(.3, -.2, 5, 1.1, { still: true }); } };   // ao lado do personagem, duas levas defasadas: coluna contínua no loop
+  if (nome === 'puff') return { FR: 45, render: f => { parado(f); const P = { n: 12, life: 44, rise: 1.7, spread: .45, size: .4, op: .75 }; [0, 15, 30].forEach((d, k) => puff(.5, .1, -.45, (f + d) % 45, { ...P, seed: 4 + k * 5 })); setCam(.3, -.2, 5, 1.1, { still: true }); } };   // ao lado do personagem, três levas defasadas: coluna contínua no loop. Revisão 09/12 ("certa, mas fraca"): mais fumaça, maior e mais densa
   if (nome === 'flashAt') {   // tiro de pistola do jogo (Bob_ShootHandgun + w_handgun na mão), à noite: clarão na boca da arma por 3 quadros
     const ARMA = OBJ.pistola ||= PZ.attach(S, 'Bip01_Prop1', PZ.propMesh(PZ.hasMesh('w_m9') ? 'w_m9' : 'w_handgun', PZ.hasMesh('w_m9') ? 'm9_pistol' : 'handgun')), V = new THREE.Vector3(), bb = new THREE.Box3();
     return { FR: 42, render: f => { light('dark'); const l = f % 21; pose(S, { x: 0, z: 0, ry: RY, clip: ['s_shoothg', l, false] }); soS(); ARMA.visible = true; PZ.apoiar(S, 0);
@@ -127,7 +127,11 @@ function objeto(nome) {
       if (!BANHEIRA) { BANHEIRA = tub.clone(true); BANHEIRA.position.set(0, 0, 0); BANHEIRA.traverse(c => { if (c.isMesh && c.geometry.parameters?.height === .02) c.position.y = .3; }); scene.add(BANHEIRA); }
       BANHEIRA.visible = true; return BANHEIRA; };
     let cx = null;
-    return { FR: 120, render: f => { soZ(); const o = pega(); o.rotation.y = RY + f / 120 * Math.PI * 2; o.position.x = 0; o.position.z = 0;
+    // revisão 09/12 (Jose: "animação certa, mas fraca"): a prévia mostra o que o episódio anima — a água subindo (panela: suja e depois limpa, como no EP09)
+    const anima = f => { const k = (f % 120) / 120;
+      if (nome === 'pot') potAt(0, 0, 0, Math.min(1, .35 + k * 1.1), k < .7 ? 1 : 0);
+      if (nome === 'tubWater') BANHEIRA.traverse(c => { if (c.isMesh && c.geometry.parameters?.height === .02) { c.visible = k > .04; c.position.y = .06 + Math.min(1, k * 1.4) * .44; } }); };
+    return { FR: 120, render: f => { soZ(); const o = pega(); anima(f); o.rotation.y = RY + f / 120 * Math.PI * 2; o.position.x = 0; o.position.z = 0;
       if (!cx) { o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3()); cx = { alto: Math.max(sz.y, Math.hypot(sz.x, sz.z) * .9, .25), cy: sz.y / 2 }; }
       setCam(0, 0, cx.alto * 1.9, cx.cy, { still: true }); } };
   }

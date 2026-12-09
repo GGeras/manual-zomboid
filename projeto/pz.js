@@ -325,7 +325,8 @@ export function apoiar(h, base = 0) { if (!h.pz || !h.clip) return 0; h.g.positi
 export function attach(h, bone, obj) { h.pz.bones[bone].add(obj); return obj; }
 
 // item do jogo como modelo 3D (galão, garrafa, panela...). Devolve um grupo já na escala do personagem.
-const ITEM_ROT = { cookingpot: [Math.PI / 2, 0, 0] };   // acerto de pose: alguns modelos vêm deitados (feitos para a mão)
+const ITEM_ROT = { cookingpot: [-Math.PI / 2, 0, 0],   // acerto de pose: alguns modelos vêm deitados (feitos para a mão). Revisão 09/12: panela estava de boca para baixo (+90)
+  bag_alice: [Math.PI / 2, Math.PI, 0], bag_bighiking: [Math.PI / 2, Math.PI, 0], bag_duffel: [Math.PI / 2, Math.PI, 0], bag_hiking: [Math.PI / 2, Math.PI, 0], bag_school: [Math.PI / 2, Math.PI, 0] };   // mochilas na pose de chão do jogo (*_Ground.fbx: rotação que alinha a malha, medida); os episódios usam propMesh e giram por conta própria
 export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]; const g = new THREE.Group(); const me = new THREE.Mesh(geom(name), material(tex(texName || name)));
   if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; const k = new THREE.Group(); k.scale.set(-s, s, s); const r = new THREE.Group();   // x invertido: desfaz o espelhamento do formato do jogo (textos legíveis)
   if (ITEM_ROT[name]) r.rotation.set(...ITEM_ROT[name]); r.add(me); k.add(r);

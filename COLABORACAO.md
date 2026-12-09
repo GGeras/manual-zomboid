@@ -20,6 +20,7 @@
 - **Nunca edite** `projeto/pipeline/fatos.json`: ele é gerado por `validar.py --gerar`.
 
 ## 3. Fluxo (branch → PR → main)
+**Regra de ouro: sempre atualizado** (`CLAUDE.md` seção 8): `git fetch` + `git pull`/merge da main antes de começar, antes de render/prévia/catálogo e antes de abrir ou mesclar PR.
 ```bash
 git switch main && git pull                 # 1. começa atualizado
 git switch -c jose/ep20-sono                # 2. branch: <seu-nome>/<assunto>

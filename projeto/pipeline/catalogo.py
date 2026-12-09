@@ -245,7 +245,7 @@ def inventario():
     # efeitos
     for n, nome in (('hitFx', 'Impacto'), ('burst', 'Estilhaço/sangue'), ('puff', 'Fumaça/vapor'),
                     ('flashAt', 'Clarão de tiro'), ('swoosh', 'Rastro do golpe')):
-        add('efeito.' + n, 'Efeito: ' + nome, 'efeito', 'engine.js#' + n, bloco(eng, n), usos(palavra(n)), 'video')
+        add('efeito.' + n, 'Efeito: ' + nome, 'efeito', 'engine.js#' + n, bloco(eng, n) + (next((l for l in prev.splitlines() if "nome === 'puff'" in l), '') if n == 'puff' else ''), usos(palavra(n)), 'video')   # puff: a prévia (catalogo-prev.js) entra no hash
     add('efeito.shake', 'Efeito: tremor de câmera', 'efeito', 'engine.js#c.shake',
         '\n'.join(l for l in eng.splitlines() if 'shake' in l), usos(r'\.shake\b'), 'video')
 
@@ -269,7 +269,7 @@ def inventario():
             'collector': 'objeto', 'pot': 'objeto', 'bottle': 'objeto', 'tubWater': 'objeto', 'itPlanks': 'objeto',
             'itBags': 'objeto', 'inHand': 'acao', 'inHandL': 'acao'}
     for n, cat in SETS.items():
-        add('%s.%s' % (cat, n), n, cat, 'sets.js#' + n, bloco(sets, n) + (''.join(bloco(sets, b) or '' for b in ('PEGA', 'naMao')) if n in ('inHand', 'inHandL') else ''), usos(palavra(n)),
+        add('%s.%s' % (cat, n), n, cat, 'sets.js#' + n, bloco(sets, n) + (''.join(bloco(sets, b) or '' for b in ('PEGA', 'naMao')) if n in ('inHand', 'inHandL') else '') + (bloco(prev, 'objeto') or '' if n in ('pot', 'tubWater') else ''), usos(palavra(n)),   # revisão 09/12: a prévia anima a água
             'video' if cat in ('efeito', 'clima', 'acao') else 'imagem')
 
     # veículos do jogo (add_veiculos.py, regra 14): um item por malha-base (veiculo.car_<chave>) e um por skin original do script
@@ -291,6 +291,7 @@ def inventario():
                     k + sk['s'] + sk['h'] + v['h'], usos(re.escape(sk['s'])), 'imagem', "PZ.vehicle('%s-%s')" % (k[4:], sk['s']))
 
     # modelos 3D do jogo (models.js)
+    _pz = ler('pz.js'); _a = _pz.find('const ITEM_ROT'); ITEM_ROT_TXT = _pz[_a:_pz.find('};', _a)] if _a >= 0 else ''
     for n in re.findall(r'"([A-Za-z][A-Za-z0-9_]*)":\{"(?:v|pos|verts)"', models):
         if n in ('a_cow', 'a_hen', 'a_rooster', 'a_sheep') or n in VEI:   # revisão 07/12 (Jose): os animais novos (animal.*) substituem; veículo saiu para assets/pz/veiculos/
             continue
@@ -301,8 +302,9 @@ def inventario():
         else:
             cat = 'modelo'  # corpo, roupa, cabelo, mochila vestida: partes do personagem/zumbi
         i = models.find('"%s":{' % n)
+        rot = re.search(r'\b%s: \[[^\]]*\]' % re.escape(n), ITEM_ROT_TXT)   # pose do PZ.itemModel (pz.js ITEM_ROT) também muda a prévia
         add('%s.%s' % (cat, n), 'Modelo do jogo: ' + n, cat, 'assets/pz/models.js#' + n,
-            models[i:i + 4000] + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else '') + (vari_txt(n[2:]) if n.startswith('a_') else '') + (bloco(prev, 'caixaPesca') or '' if n == 'tacklebox' else ''),
+            models[i:i + 4000] + (rot.group(0) if rot else '') + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else '') + (vari_txt(n[2:]) if n.startswith('a_') else '') + (bloco(prev, 'caixaPesca') or '' if n == 'tacklebox' else ''),
             usos(citado(n)), 'imagem')
 
     # telas réplica
