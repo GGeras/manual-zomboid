@@ -50,6 +50,27 @@ export const useEntregas = (slug: string) =>
 export const useCatalogo = () =>
   useQuery({ queryKey: ['catalogo'], queryFn: () => paginar<ItemCatalogo>(() => supabase.from('catalogo').select('*').order('id')) })
 
+/** Nichos/usos de cada cenário (tabela `cenario_nichos`): item_id → lista. Cenário sem linha = sem nicho. */
+export const useNichos = () =>
+  useQuery({
+    queryKey: ['cenario-nichos'],
+    queryFn: async () => {
+      const l = await ou<{ item_id: string; nichos: string[] }[]>(supabase.from('cenario_nichos').select('item_id, nichos'))
+      return Object.fromEntries(l.map((r) => [r.item_id, r.nichos])) as Record<string, string[]>
+    },
+  })
+
+export function useSalvarNichos(membro: number) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (a: { id: string; nichos: string[] }) => {
+      const { error } = await supabase.from('cenario_nichos').upsert({ item_id: a.id, nichos: a.nichos, atualizado_em: new Date().toISOString(), atualizado_por: membro })
+      if (error) throw new Error(error.message)
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['cenario-nichos'] }),
+  })
+}
+
 /** Link temporário (1 h) da prévia no bucket privado 'catalogo'. */
 export const usePrevia = (path: string | null) =>
   useQuery({
@@ -182,6 +203,7 @@ export function useAoVivo() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'entregas' }, () => qc.invalidateQueries({ queryKey: ['entregas'] }))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_itens' }, () => { qc.invalidateQueries({ queryKey: ['catalogo'] }); qc.invalidateQueries({ queryKey: ['previa-anterior'] }) })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_revisoes' }, () => { qc.invalidateQueries({ queryKey: ['catalogo'] }); qc.invalidateQueries({ queryKey: ['catalogo-notas'] }) })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'cenario_nichos' }, () => qc.invalidateQueries({ queryKey: ['cenario-nichos'] }))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_sessoes' }, () => qc.invalidateQueries({ queryKey: ['catalogo-sessoes'] }))
       .subscribe()
     return () => { supabase.removeChannel(canal) }

@@ -72,6 +72,7 @@ if '--gerar' in sys.argv:
 elif atual != novo: erros.append(f'{JSON} desatualizado: rode  python ferramentas/validar.py --gerar')
 
 # roteiros
+sys.path.insert(0, os.path.join(RAIZ, 'ferramentas'))
 for f in sorted(os.listdir('roteiros')):
     if not f.endswith('.md'): continue
     fm = frontmatter(f'roteiros/{f}')
@@ -79,6 +80,18 @@ for f in sorted(os.listdir('roteiros')):
     st = fm.get('status', '')
     if st not in STATUS: erros.append(f'roteiros/{f}: status "{st}" inválido ({", ".join(STATUS)})')
     if not fm.get('responsavel'): erros.append(f'roteiros/{f}: falta "responsavel"')
+    # nicho/uso do vídeo × cenário adaptado (CLAUDE.md 12): só aviso. Sem cenário para o nicho = perguntar ao Jose antes dos rascunhos
+    try:
+        import cenario_para
+        nichos_ep = [x.strip() for x in fm.get('nicho', '').strip('[]').split(',') if x.strip()]
+        m_ep = re.match(r'\d+', str(fm.get('ep', '')))
+        if not nichos_ep and m_ep and int(m_ep.group()) >= 40 and st in ('rascunho', 'validado', 'aprovado'):
+            avisos.append(f'roteiros/{f}: falta "nicho:" no cabeçalho (ex.: nicho: Forja e metal) — define o cenário do vídeo (canal/cenarios-nichos.md)')
+        for n in nichos_ep:
+            if not cenario_para.cenarios_do_nicho(n):
+                avisos.append(f'roteiros/{f}: SEM CENÁRIO ADAPTADO ao nicho "{n}" — perguntar ao Jose antes de criar rascunhos (CLAUDE.md 12; ele marca na Central > Mapas)')
+    except Exception as ex:
+        avisos.append(f'nicho do roteiro indisponível ({ex.__class__.__name__})')
     ids = [x.strip() for x in fm.get('fatos', '').strip('[]').split(',') if x.strip()]
     falta = [x for x in ids if x not in fatos]
     if falta and st in ('validado', 'aprovado'): erros.append(f'roteiros/{f} ({st}): fatos fora de info-validada: {falta}')

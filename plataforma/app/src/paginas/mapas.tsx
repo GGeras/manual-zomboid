@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as PE } from 'r
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth'
 import { Carregando, Erro, Vazio } from '../componentes/ui'
-import { useAcoesCatalogo, useCatalogo, useNotas, usePrevia, useSessoes } from '../dados'
+import { useAcoesCatalogo, useCatalogo, useNichos, useNotas, usePrevia, useSalvarNichos, useSessoes } from '../dados'
+import { alternarNicho, chaveNicho, limparNicho, opcoesNichos } from '../nichos'
 import { pixelParaLadrilho } from '../mapa'
 import type { ItemCatalogo, NotaCatalogo, PontoMapa } from '../tipos'
 import { chip, data, ETAPA, ESTADO, Nota, Ponto, Revisao } from './catalogo'
@@ -15,7 +16,7 @@ const registrado = (i: ItemCatalogo) => !!i.lugar?.lugar
 const travado = (i: ItemCatalogo) => /travad/i.test(i.lugar?.status ?? '')
 
 /* ---------- lista de lugares ---------- */
-function Cartao({ i }: { i: ItemCatalogo }) {
+function Cartao({ i, nichos }: { i: ItemCatalogo; nichos: string[] }) {
   const { data: url } = usePrevia(i.mapa ? i.previa_path : null)
   return (
     <li>
@@ -33,6 +34,10 @@ function Cartao({ i }: { i: ItemCatalogo }) {
             <Ponto cor={ETAPA[i.etapa].cor} />{ETAPA[i.etapa].nome}
             {i.notas_abertas > 0 && <> · {i.notas_abertas} anotaç{i.notas_abertas === 1 ? 'ão' : 'ões'}</>}
             {i.lugar?.episodios && <> · EP {i.lugar.episodios}</>}
+          </p>
+          <p className="mt-1.5 flex flex-wrap gap-1">
+            {nichos.length ? nichos.map((n) => <span key={n} className="hud rounded border border-borda px-1.5 py-0.5 text-osso-2">{n}</span>)
+              : <span className="hud text-alerta">sem nicho definido</span>}
           </p>
         </div>
       </Link>
@@ -141,8 +146,35 @@ function Mapa({ item, notas, novo, setNovo, foco }: {
   )
 }
 
+/* ---------- nichos / usos do cenário (regra: CLAUDE.md 12; o Claude lê canal/cenarios-nichos.json) ---------- */
+function Nichos({ item, atuais, todas, membro }: { item: ItemCatalogo; atuais: string[]; todas: string[][]; membro: number }) {
+  const salvar = useSalvarNichos(membro)
+  const [novo, setNovo] = useState('')
+  const opcoes = useMemo(() => opcoesNichos([...todas, atuais]), [todas, atuais])
+  const grava = (l: string[]) => salvar.mutate({ id: item.id, nichos: l })
+  const juntar = () => { const n = limparNicho(novo); if (!n) return; if (!atuais.some((x) => chaveNicho(x) === chaveNicho(n))) grava([...atuais, opcoes.find((o) => chaveNicho(o) === chaveNicho(n)) ?? n]); setNovo('') }
+  return (
+    <div className="border-t border-borda pt-3">
+      <h2 className="text-sm font-semibold">Nichos / usos deste cenário</h2>
+      <p className="mt-0.5 text-[11px] text-apagado">Para que tipo de vídeo ele serve. O Claude usa isto para escolher o cenário certo; sem cenário para o nicho, ele pergunta antes de criar rascunhos.</p>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {opcoes.map((n) => {
+          const on = atuais.some((x) => chaveNicho(x) === chaveNicho(n))
+          return <button key={n} type="button" aria-pressed={on} disabled={salvar.isPending} onClick={() => grava(alternarNicho(atuais, n))} className={`${chip(on)} disabled:opacity-60`}>{n}</button>
+        })}
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); juntar() }} className="mt-2 flex gap-1.5">
+        <input value={novo} onChange={(e) => setNovo(e.target.value)} maxLength={40} aria-label="Novo nicho" placeholder="Outro nicho (ex.: Vidro soprado)"
+          className="min-w-0 flex-1 rounded-md border border-borda bg-chao px-3 py-1.5 text-sm placeholder:text-apagado focus:border-osso-2 focus:outline-none" />
+        <button type="submit" disabled={!limparNicho(novo) || salvar.isPending} className={`${chip(false)} disabled:opacity-40`}>Adicionar</button>
+      </form>
+      {salvar.error && <p className="mt-1 text-sm text-sangue" role="alert">Não salvou: {salvar.error.message}</p>}
+    </div>
+  )
+}
+
 /* ---------- página de um lugar ---------- */
-function Lugar({ item, itens }: { item: ItemCatalogo; itens: ItemCatalogo[] }) {
+function Lugar({ item, itens, nichos }: { item: ItemCatalogo; itens: ItemCatalogo[]; nichos: Record<string, string[]> }) {
   const { membro } = useAuth()
   const { data: sessoes = [] } = useSessoes()
   const ativa = sessoes.find((x) => membro && x.autor === membro.id && !x.encerrada_em) ?? null
@@ -188,6 +220,8 @@ function Lugar({ item, itens }: { item: ItemCatalogo; itens: ItemCatalogo[] }) {
             </dl>
           ) : <p className="text-xs text-apagado">Fora do registro de lugares de gravação (canal/lugares-de-gravacao.md).</p>}
           {travado(item) && <p className="rounded-md border border-vivo/40 p-2 text-xs text-vivo">Lugar travado: aprovado pelo Jose, não trocar. Anote só correção de fidelidade.</p>}
+
+          <Nichos item={item} atuais={nichos[item.id] ?? []} todas={Object.values(nichos)} membro={membro!.id} />
 
           {/* anotar no ponto */}
           <form onSubmit={(e) => { e.preventDefault(); salvar() }} className="border-t border-borda pt-3">
@@ -252,24 +286,34 @@ function Lugar({ item, itens }: { item: ItemCatalogo; itens: ItemCatalogo[] }) {
 export function Mapas() {
   const { id } = useParams()
   const { data: itens, isLoading, error } = useCatalogo()
+  const { data: nichos = {} } = useNichos()
+  const [filtro, setFiltro] = useState<string | null>(null)
   const lugares = useMemo(() => (itens ?? []).filter((i) => i.categoria === 'cenario')
     .sort((a, b) => Number(registrado(b)) - Number(registrado(a)) || Number(!!b.mapa) - Number(!!a.mapa) || a.id.localeCompare(b.id)), [itens])
   if (isLoading) return <Carregando />
   if (error) return <Erro erro={error} />
   if (id) {
     const item = lugares.find((i) => i.id === id)
-    return item ? <Lugar item={item} itens={itens!} /> : <Vazio>Lugar não encontrado. <Link to="/mapas" className="underline">Voltar</Link>.</Vazio>
+    return item ? <Lugar item={item} itens={itens!} nichos={nichos} /> : <Vazio>Lugar não encontrado. <Link to="/mapas" className="underline">Voltar</Link>.</Vazio>
   }
-  const reg = lugares.filter(registrado), resto = lugares.filter((i) => !registrado(i))
+  const doNicho = (i: ItemCatalogo) => !filtro || (nichos[i.id] ?? []).some((n) => chaveNicho(n) === chaveNicho(filtro))
+  const reg = lugares.filter(registrado).filter(doNicho), resto = lugares.filter((i) => !registrado(i)).filter(doNicho)
+  const usados = opcoesNichos(Object.values(nichos)).filter((n) => Object.values(nichos).some((l) => l.some((x) => chaveNicho(x) === chaveNicho(n))))
   return (
     <div>
       <h1 className="text-xl font-semibold">Mapas</h1>
       <p className="mt-1 text-sm text-osso-2">Lugares de gravação: mapa grande de cada um, status e elementos. Clique num lugar para arrastar o mapa e anotar no ponto.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por nicho">
+        <span className="hud text-apagado">Nicho</span>
+        <button onClick={() => setFiltro(null)} aria-pressed={!filtro} className={chip(!filtro)}>Todos</button>
+        {usados.map((n) => <button key={n} onClick={() => setFiltro(filtro === n ? null : n)} aria-pressed={filtro === n} className={chip(filtro === n)}>{n}</button>)}
+      </div>
+      {filtro && reg.length + resto.length === 0 && <p className="mt-3 rounded-md border border-alerta/50 p-3 text-sm text-alerta">Nenhum cenário adaptado a “{filtro}”. Vídeo desse nicho: o Claude pergunta antes de criar rascunhos.</p>}
       <h2 className="hud mt-5 mb-2 text-apagado">No registro ({reg.length})</h2>
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{reg.map((i) => <Cartao key={i.id} i={i} />)}</ul>
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{reg.map((i) => <Cartao key={i.id} i={i} nichos={nichos[i.id] ?? []} />)}</ul>
       {resto.length > 0 && (<>
         <h2 className="hud mt-6 mb-2 text-apagado">Outros cenários do código ({resto.length})</h2>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{resto.map((i) => <Cartao key={i.id} i={i} />)}</ul>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{resto.map((i) => <Cartao key={i.id} i={i} nichos={nichos[i.id] ?? []} />)}</ul>
       </>)}
     </div>
   )
