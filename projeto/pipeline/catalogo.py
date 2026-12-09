@@ -255,7 +255,7 @@ def inventario():
         '\n'.join(l for l in eng.splitlines() if 'shake' in l), usos(r'\.shake\b'), 'video')
 
     # cenários, clima e objetos de cenarios.js
-    CLIMA = {'neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'calor', 'calorOff', 'clarao', 'clima', 'luzInterior', 'coneLuz'}
+    CLIMA = {'neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'calor', 'calorOff', 'clarao', 'clima', 'luzInterior', 'coneLuz', 'neblina'}
     OBJ = {'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'}
     UTIL = {'camOn', 'rota', 'VEL', 'PISO'}  # ajudantes, não são elementos visuais
     # revisão 07/12 (Jose: "apagar cenário/elemento, ruído"): saem do catálogo; o código fica (episódios publicados usam)

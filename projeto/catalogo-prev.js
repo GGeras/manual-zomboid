@@ -49,6 +49,8 @@ function clima(nome) {
     return { FR: F4, render: f => { light('day'); CEN.clima('chuva', .8); R.show(f); rain(R.p.x, R.p.z, f, 1); CEN.clarao(Math.max(CEN.raio(f, 18), CEN.raio(f, 78))); } }; }
   if (nome === 'clima') { const R = lugar('verao'), K = ['sol', 'chuva', 'neblina', 'neve', 'gelo'];   // as 5 camadas, 24 quadros cada
     return { FR: F4, render: f => { light('day'); R.show(f); CEN.clima(K[Math.min(K.length - 1, Math.floor(f / 24))], 1); } }; }
+  if (nome === 'neblina') { const R = lugar('verao');   // névoa do jogo (09/12): entra aos poucos e anda com o vento; círculo limpo em volta do personagem
+    return { FR: 150, render: f => { light('day'); CEN.clima('', 0); R.show(f); CEN.neblina(f, Math.min(1, .15 + f / 60), { at: [R.p.x, 1, R.p.z] }); } }; }
   if (nome === 'coneLuz') { const R = lugar('verao'), cone = CEN.coneLuz(R.L.C, 0, -1, { len: 5.4, wide: 5 });   // facho no chão à noite (EP17)
     return { FR: F4, render: f => { light('dark'); CEN.clima('', 0); R.show(f); CEN.tileLuz('#55607e'); cone.visible = true; } }; }   // noite como no EP17
   if (nome === 'luzInterior') { const Q = CEN.quarto(LX, LZ, { cama: ['furniture_bedding_01_27', 'furniture_bedding_01_26'] }), p = Q.at(2.5, 2.5);
@@ -226,7 +228,7 @@ function movel(nome) {
 }
 // ids que têm prévia aqui (o previas_catalogo.py usa a mesma lista: manter em dia)
 export const IDS = {
-  clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior'],
+  clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior', 'neblina'],
   acao: ['swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold', 'flinch', 'jolt', 'attack', 'bite', 'zdead1', 'zdead2',
     'machadoNaMao', 'inHand', 'inHandL'],
   efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire'],

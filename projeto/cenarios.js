@@ -1,7 +1,7 @@
 // cenarios.js — lugares completos montados com os sprites ORIGINAIS do jogo (tiles.js).
 // Regra do canal (revisão 2026-11-20): lugar nunca vazio — rua com casas, árvores, grama e postes; casa com móveis e eletrodomésticos;
 // fazenda com cercados, feno e cocho. Cada função devolve { C (cena), pontos úteis }. Chame .show() na cena do episódio.
-import { THREE, PZ, S, prop, box, mat, U } from './engine.js';
+import { THREE, PZ, S, prop, box, mat, U, W, H, cam } from './engine.js';
 import { iconeChao, noChao, pulinho } from './animacoes.js';
 import { cena, tileLuz, WALL_H, PX_Y } from './tiles.js';
 export { tileLuz, WALL_H };
@@ -638,6 +638,33 @@ const CLIMA = {
   neblina: { b: 'linear-gradient(180deg, rgba(196,202,204,.92) 0%, rgba(192,198,200,.72) 30%, rgba(186,192,194,.42) 62%, rgba(180,186,188,.3) 100%)', m: 'normal', f: 'saturate(.75) contrast(.9)' },
   neve: { b: 'linear-gradient(180deg, rgba(222,232,248,.55) 0%, rgba(214,226,246,.25) 60%, rgba(214,226,246,.15) 100%)', m: 'screen', f: 'saturate(.85)' },
   gelo: { b: 'linear-gradient(180deg, rgba(150,180,230,.6), rgba(170,195,235,.45))', m: 'soft-light', f: 'saturate(.6) brightness(1.03) hue-rotate(-6deg)' } };
+// ---------- NEBLINA do jogo (09/12, regra 14): texturas originais media/textures/weather (fognew/fog_0..3 + fogcircle_tex) ----------
+// O jogo desenha a névoa por cima do mundo: nuvens que se repetem e andam com o vento, e um círculo limpo em volta do personagem (fogcircle_tex).
+// neblina(f, k, o): k 0..1 (densidade); o.at = [x, y, z] do personagem (o círculo segue ele na tela); o.raio = raio do círculo em px (1080 de largura);
+// o.cor = cor da névoa (noite: mais escura); o.vento = [vx, vy] px por quadro. neblina(f, 0) desliga.
+const NEB_IMG = await Promise.all(['fog_0', 'fog_2', 'fogcircle_tex'].map(n => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = './assets/weather/' + n + '.png'; })));
+let NEB = null; const _nv = new THREE.Vector3();
+{ const im = NEB_IMG[2]; if (im) { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), p = d.data; let mx = 1;
+  for (let i = 3; i < p.length; i += 4) mx = Math.max(mx, p[i]); for (let i = 3; i < p.length; i += 4) p[i] = Math.min(255, p[i] * 255 / mx); g.putImageData(d, 0, 0); NEB_IMG[2] = c; } }   // borda do fogcircle_tex vai a alfa 220: normaliza para 255 (sem linha na borda do quadrado)
+export function neblina(f, k = 1, o = {}) {
+  if (!NEB) { const d = layer('neblina3', ''), c = document.createElement('canvas'); c.width = W; c.height = H; c.style.cssText = 'width:100%;height:100%;display:block'; d.appendChild(c);
+    const t = document.createElement('canvas'); t.width = W; t.height = H; NEB = { d, c, x: c.getContext('2d'), t, tx: t.getContext('2d') }; }
+  NEB.d.style.opacity = k > .01 ? 1 : 0; if (k <= .01) return;
+  const { x, tx, t } = NEB, [n0, n1, circ] = NEB_IMG, [vx, vy] = o.vento || [1.1, .35];
+  tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, W, H);
+  const cam0 = (img, esc, ox, oy, a) => { if (!img) return; const pt = tx.createPattern(img, 'repeat'); pt.setTransform(new DOMMatrix().translate(ox, oy).scale(esc)); tx.globalAlpha = a; tx.fillStyle = pt; tx.fillRect(0, 0, W, H); };   // padrão repetido: sem emenda entre os ladrilhos da textura
+  cam0(n0, 3.2, f * vx, f * vy, 1); cam0(n1, 4.6, -f * vx * .55 + 300, f * vy * .7 + 140, .85);   // duas camadas em velocidades diferentes (paralaxe)
+  tx.globalAlpha = 1; tx.globalCompositeOperation = 'source-in'; tx.fillStyle = o.cor || '#cfd3d6'; tx.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H);
+  x.globalAlpha = .55 * k; x.fillStyle = o.cor || '#cfd3d6'; x.fillRect(0, 0, W, H);   // véu por baixo das nuvens
+  x.globalAlpha = .9 * k; x.drawImage(t, 0, 0);
+  if (circ) {   // abre a visão em volta do personagem: o miolo transparente do fogcircle_tex apaga a névoa
+    let cx = W / 2, cy = H * .55; if (o.at) { _nv.set(...o.at).project(cam); cx = (_nv.x + 1) / 2 * W; cy = (1 - _nv.y) / 2 * H; }
+    const r = o.raio || 330, m = NEB.m || (NEB.m = document.createElement('canvas')); m.width = W; m.height = H; const mx = m.getContext('2d');
+    const ix = Math.round(cx - r), iy = Math.round(cy - r * .62), iw = Math.round(2 * r), ih = Math.round(2 * r * .62);
+    mx.fillStyle = '#fff'; mx.fillRect(0, 0, W, H); mx.clearRect(ix + 2, iy + 2, iw - 4, ih - 4); mx.drawImage(circ, ix, iy, iw, ih);   // achatado como o chão isométrico
+    x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0); x.globalCompositeOperation = 'source-over'; }
+}
 export function clima(kind, k = 1) {
   if (kind !== 'calor') calorOff();
   Object.keys(CLIMA).forEach(n => { const c = CLIMA[n], L = layer(n, ''); L.style.background = c.b; L.style.mixBlendMode = c.m; L.style.opacity = n === kind ? k : 0; });
