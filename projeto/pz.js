@@ -219,7 +219,15 @@ export const AJUSTE_CLIP = {
   // animais (animalClip): amp = corpo mais solto no andar/correr (revisão 04/12)
   cow_walk:      { amp: { Bip01_Pelvis: 1.6, Bip01_Spine: 1.6, Bip01_Spine1: 1.6, Bip01_Neck: 1.8, Bip01_Neck1: 1.8, Bip01_Head: 1.8, Bip01_Tail1: 1.4 } },
   cow_run:       { amp: { Bip01_Spine1: 2, Bip01_Neck: 2, Bip01_Neck1: 2, Bip01_Head: 1.8, Bip01_Tail: 1.5, Bip01_Tail2: 1.5 } },
-  z_thrownwin:   { raiz: true, vel: .65, suave: 3, uso: 'o corpo arremessado: o próprio clipe leva o corpo por cima do obstáculo' },
+  // revisão 09/12 (Jose: "animação certa, mas fraca"): mesmo recurso da vaca, corpo e pernas mais soltos; comer = pescoço e cabeça
+  calf_run:      { amp: { Bip01_Pelvis: 1.5, Bip01_Spine: 1.6, Bip01_Spine1: 1.6, Bip01_Neck: 1.7, Bip01_Neck1: 1.7, Bip01_Head: 1.7, Bip01_Tail: 1.5, Bip01_Tail1: 1.5, Bip01_L_Thigh: 1.3, Bip01_R_Thigh: 1.3, Bip01_L_UpperArm: 1.3, Bip01_R_UpperArm: 1.3 } },
+  deer_run:      { amp: { Bip01_Pelvis: 1.5, Bip01_Spine: 1.6, Bip01_Spine1: 1.6, Bip01_Neck: 1.7, Bip01_Neck1: 1.7, Bip01_Head: 1.7, Bip01_Tail: 1.5, Bip01_Tail1: 1.5, Bip01_L_Thigh: 1.3, Bip01_R_Thigh: 1.3, Bip01_L_UpperArm: 1.3, Bip01_R_UpperArm: 1.3 } },
+  deer_walk:     { amp: { Bip01_Pelvis: 1.5, Bip01_Spine: 1.6, Bip01_Spine1: 1.6, Bip01_Neck: 1.7, Bip01_Neck1: 1.7, Bip01_Head: 1.7, Bip01_Tail: 1.5, Bip01_Tail1: 1.5, Bip01_L_Thigh: 1.3, Bip01_R_Thigh: 1.3, Bip01_L_UpperArm: 1.3, Bip01_R_UpperArm: 1.3 } },
+  raccoon_run:   { amp: { Bip01_Pelvis: 1.5, Bip01_Spine: 1.6, Bip01_Spine1: 1.6, Bip01_Neck: 1.7, Bip01_Neck1: 1.7, Bip01_Head: 1.7, Bip01_Tail: 1.5, Bip01_Tail1: 1.5, Bip01_L_Thigh: 1.3, Bip01_R_Thigh: 1.3, Bip01_L_UpperArm: 1.3, Bip01_R_UpperArm: 1.3 } },
+  raccoon_walk:  { amp: { Bip01_Pelvis: 1.5, Bip01_Spine: 1.6, Bip01_Spine1: 1.6, Bip01_Neck: 1.7, Bip01_Neck1: 1.7, Bip01_Head: 1.7, Bip01_Tail: 1.5, Bip01_Tail1: 1.5, Bip01_L_Thigh: 1.3, Bip01_R_Thigh: 1.3, Bip01_L_UpperArm: 1.3, Bip01_R_UpperArm: 1.3 } },
+  calf_eat:      { amp: { Bip01_Spine1: 1.4, Bip01_Neck: 1.8, Bip01_Neck1: 1.8, Bip01_Neck2: 1.8, Bip01_Head: 1.8, Bip01_Tail: 1.5 } },
+  poult_eat:     { amp: { Bip01_Spine1: 1.4, Bip01_Neck: 1.8, Bip01_Neck1: 1.8, Bip01_Neck2: 1.8, Bip01_Head: 1.8, Bip01_Tail: 1.5 } },
+  z_thrownwin:   { raiz: true, vel: .8, suave: 3, uso: 'o corpo arremessado: o próprio clipe leva o corpo por cima do obstáculo' },
   z_climbwin:    { apoio: true, contato: { Bip01_Head: .1, Bip01_L_Hand: .03, Bip01_R_Hand: .03 } },
   z_getupfront:  { apoio: true, contato: { Bip01_Head: .1, Bip01_Spine1: .12, Bip01_L_Hand: .03, Bip01_R_Hand: .03 } },
 };

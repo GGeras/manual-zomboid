@@ -93,7 +93,7 @@ function acao(nome) {
       AXE.visible = false; PILL.visible = l > 7 && l < 93; MACHADO.solta(); S.posClip = null; TOMAR(l); PZ.apoiar(S, 0); setCam(0, 0, 3.2, 1.3, { still: true }); } }; }
   if (nome === 'inHand' || nome === 'inHandL') {   // item do jogo na mão do esqueleto do jogo, parado (Bob_Idle): garrafa d'água (EP09) e galão (EP10)
     const o = nome === 'inHand' ? bottle : (OBJ.galao ||= CEN_ITEM('gascan'));   // revisão 07/12 (Jose): a garrafa é a do objeto.bottle (sets.js)
-    return { FR: 60, render: f => { pose(S, { x: 0, z: 0, ry: RY, clip: ['s_idle', f, true] }); soS(); PZ.apoiar(S, 0);
+    return { FR: 90, render: f => { pose(S, { x: 0, z: 0, ry: RY, clip: [nome === 'inHand' ? 's_walk' : 's_idle', f, true] }); soS(); PZ.apoiar(S, 0);   // revisão 09/12 (Jose: "certa, mas fraca"): a garrafa vai na mão andando (no lugar)
       (nome === 'inHand' ? inHand : inHandL)(S, o, 1); camPessoa(); } }; }
   return null;
 }
@@ -140,11 +140,12 @@ function objeto(nome) {
   const parado = (h, sy) => ({ FR: 60, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, h, sy); } });
   if (nome === 'arvore') { CEN.arvore(C, 0, 0, 'verao', 0); return parado(9, .62); }
   if (nome === 'arbustoFruta') { C.chao(CEN.PISO.grama, -9, -9, 9, 9, { seed: 7 }); CEN.ARBUSTO_FRUTA.forEach((_, v) => CEN.arbustoFruta(C, (v - 1.5) * 2.1, (v - 1.5) * 2.1, v)); return parado(10.5, .5); }   // os 4 tipos, em coluna na tela
-  if (nome === 'ARBUSTO') { CEN.ARBUSTO.forEach((n, k) => C.obj(n, k % 3 - 1, Math.floor(k / 3) - 1, { w: .55, d: .55 })); return parado(5, .5); }
+  if (nome === 'ARBUSTO') { CEN.ARBUSTO.forEach((n, k) => C.obj(n, (k % 3 - 1) * 2, (Math.floor(k / 3) - 1) * 2, { w: .9, d: .9 })); return parado(7.5, .5); }   // revisão 09/12 (Jose: "não fiel"): cada arbusto no seu ladrilho inteiro, como no mapa do jogo (antes 9 amontoados em 3x3, flores soltas)
   if (nome === 'COLCHAO') {   // altura do colchão: deitado na cama do jogo como no EP20 (raiz no chão; a animação do jogo já traz a altura da cama)
     const Q = CEN.quarto(LX, LZ, { cama: ['furniture_bedding_01_27', 'furniture_bedding_01_26'] }), L = Q.at(2, .35);
-    return { FR: 60, render: f => { light('day'); CEN.clima('', 0); CEN.tileLuz('#ffffff'); Q.C.show(); Q.cama.sobrepor(true);
-      pose(S, { x: L.x, z: L.z, ry: 0, clip: ['s_asleep', f, true] }); soS(); S.g.position.y = 0; S.shadow.visible = false; CEN.camOn(CAM, L.x + .3, L.z + .5, 5.8, .64); } };
+    const NT = PZ.clipLen('s_tosleep') - 1;   // revisão 09/12 (Jose: "certa, mas fraca"): deita (s_tosleep do jogo) e dorme (s_asleep)
+    return { FR: NT + 75, render: f => { light('day'); CEN.clima('', 0); CEN.tileLuz('#ffffff'); Q.C.show(); Q.cama.sobrepor(true);
+      pose(S, { x: L.x, z: L.z, ry: 0, clip: f < NT ? ['s_tosleep', f, false] : ['s_asleep', f - NT, true] }); soS(); S.g.position.y = 0; S.shadow.visible = false; CEN.camOn(CAM, L.x + .3, L.z + .5, 5.8, .64); } };
   }
   return null;
 }
@@ -216,9 +217,11 @@ export function montar(cat, nome) {
   return null;
 }
 // ---------- móveis, eletrodomésticos e construções: sprite do jogo numa caixa 3D (regra 14), no ladrilho, câmera dos vídeos ----------
+// móvel de 2 ladrilhos no jogo (SpriteGridPos): a outra metade vai ao lado, senão a prévia mostra meia peça (revisão 09/12, mesa)
+const PAR_MOVEL = { furniture_tables_high_01_8: ['furniture_tables_high_01_9', 1, 0] };
 function movel(nome) {
-  const C = cena(LX, LZ), p = C.at(0, 0); C.chao(CEN.PISO.madeira, -3, -3, 3, 3);
-  C.obj(nome, 0, 0, { w: .9, d: .9 });
+  const C = cena(LX, LZ), par = PAR_MOVEL[nome], p = C.at(par ? par[1] / 2 : 0, par ? par[2] / 2 : 0); C.chao(CEN.PISO.madeira, -3, -3, 3, 3);
+  C.obj(nome, 0, 0, { w: .9, d: .9 }); if (par) C.obj(par[0], par[1], par[2], { w: .9, d: .9 });
   return { FR: 30, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, 3.6, .5); } };
 }
 // ids que têm prévia aqui (o previas_catalogo.py usa a mesma lista: manter em dia)
