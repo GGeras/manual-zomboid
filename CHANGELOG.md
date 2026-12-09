@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-09 · jose (Claude) · Central, Catálogo: seleção em lote ganha **Anotar ajuste** (escreve uma vez, com erros comuns e etiqueta, e anota em todos os selecionados), além de Aprovar e Ruído.
 - 2026-12-09 · bruno (Claude) · Central: catálogo voltou a cortar em 1000 itens porque um `npm run deploy` de checkout antigo sobrescreveu o deploy do #164 (bundle no ar sem `paginar`). `npm run deploy` agora só roda da `main` igual à origin/main e sem mudança local (`plataforma/app/scripts/so-main.mjs`); o merge republica pela CI.
 - 2026-12-08 · jose (Claude) · `passagem-ep40.md` revisada (tudo na main); prévias de `oficinaMetal`, `s_smith`, `lago` e `s_tying` subidas à Central pelo `catalogo.bat`.
 - 2026-12-08 · bruno (Claude) · Pendência para o Jose: subir o catálogo do EP40 à Central com `catalogo_mudancas.py 40` (precisa da chave; itens e passos em `canal/passagem-ep40.md`).
