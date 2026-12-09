@@ -391,7 +391,7 @@ export function vehicle(kind = 'normal', color = 'vermelho') { const [k, s] = vC
 // ---------- modelos base: personagem principal e zumbis ----------
 // Personagem principal: MESMA roupa e cores dos vídeos anteriores (jaqueta verde, camiseta clara, jeans azul, bota marrom, mochila marrom, cabelo castanho, taco).
 export const SOBREVIVENTE = { sex: 'M', skin: 'malebody02', layers: [['clothingjeanstint', '#3d5f96'], ['tshirt_white', '#d9d4c5'], 'brownshoes'], masks: ['leftarm', 'rightarm'],
-  hair: 'short', hairColor: '#4a2e1a', wear: [['M_jacket', 'jacket_white', '#46663f']], pack: ['M_schoolbag', 'schoolbag_black', '#8a6a48', 3.2], bat: true, seed: 1,
+  hair: 'short', hairColor: '#4a2e1a', wear: [['M_jacket', 'jacket_white', '#46663f']], pack: ['M_hikingbag', 'bighikingbaggreen', '#8a6a48', 3.2], bat: true, seed: 1,
   hd: true };   // revisão 04/12 (Jose: "melhore a resolução, mais identidade"): texturas do jogo montadas em alta (ver texture hd);
 // 2ª revisão 04/12 ("melhorar resolução e roupa/textura"): no hd cada roupa ganha a trama do tecido (sarja no jeans, lona na jaqueta e na mochila,
 // malha na camiseta, couro na bota — ver TRAMA) e a textura montada passa pela nitidez (costuras e bolsos voltam a ficar marcados)
