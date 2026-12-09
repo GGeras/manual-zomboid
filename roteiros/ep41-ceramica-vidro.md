@@ -9,13 +9,13 @@ fatos: [cer-fundir-vidro, cer-fornalha-vidro, cer-fornalha-fazer, cer-cadinho, c
 video: rascunho v2 (09/12): cfg + cenas em projeto/ep41.*; prévia pelo ferramentas\previa.bat 41; fatos em info-validada/ceramica-vidro.md
 ---
 
-# EP 41 — Cerâmica e vidro · ROTEIRO v2 (rascunho, 09/12/2026)
+# EP 41 — Cerâmica e vidro · ROTEIRO v3 (rascunho, 09/12/2026; v3 = cenas reordenadas por lugar: ligação → olaria → ligação/forja, para o personagem andar entre as bancadas)
 
 **Ideia-guia:** o barro vira cadinho, o cadinho vira vidro, ferro e aço, e até a bigorna: tudo passa pelo forno.
 **Gancho:** surpresa (`cer-fundir-vidro`): o vidro quebrado, que você pisa e ignora, vira matéria-prima.
 **Números:** só os de `info-validada/ceramica-vidro.md` (6 cacos + 1 carvão; 1 saco de areia + 2 carvões; 20 argilas; 1 argila + 1 saco de areia; níveis de Vidraria 2/3/5/7/7/9; 4 carvões; 8 → 4 coques; 32 cadinhos + 10 carvões).
 **Abertura:** padrão (`aberturaZumbi`). **Lugar:** `oficinaMetal()` (EP40: forjas, forno de cúpula, bancada, bigorna; serve metal, cerâmica e vidro). Não usar o pátio do couro nem animais. Sprites e malhas originais do jogo; fornos de cerâmica, torno e bancada são sprites `crafted_01_*` (56, 57/58, 64–71, ver `entity_*.txt`).
-**Estrutura:** gancho (0–1) · fornalha e cadinho (2–4) · forno (5–6) · areia (7) · tubo e sopro (8–9) · vidraça e espelho (10) · ferro e aço (11–12) · bigorna (13) · como aprender (14) · fecho (15).
+**Estrutura (v3):** gancho (0–1) · fornalha (2–3) · areia (4) · cadinho, queima e forno (5–7) · tubo, sopro, vidraça e espelho (8–10) · ferro, aço, bigorna (11–13) · livros e traço (14) · fecho (15).
 **Liga com:** EP40 (chapa pequena de aço do espelho; bigorna de ferreiro que a forja simples pede) e EP42 (armadura).
 
 ## Cenas
@@ -26,10 +26,10 @@ video: rascunho v2 (09/12): cfg + cenas em projeto/ep41.*; prévia pelo ferramen
 | 1 | Seis cacos e um carvão, e o cadinho já sai com vidro fundido. | Seis cacos + 1 carvão entram no cadinho; contadores 6 · 1; cadinho incandescente | cer-fundir-vidro |
 | 2 | Mas só na fornalha simples ou melhor. A primitiva funde ferro, e nada de vidro. | Fornalha primitiva (carimbo FERRO) e simples (FERRO · VIDRO) lado a lado; chip "OU MELHOR" | cer-fornalha-vidro |
 | 3 | A simples leva quarenta blocos de pedra e concreto. A primitiva, seis argilas e quatro pedras. | Blocos entram na simples (40); argilas e pedras na primitiva (6 · 4) | cer-fornalha-fazer |
-| 4 | O cadinho sai do torno de oleiro: uma argila, um saco de areia e Cerâmica um. | Ele no torno de oleiro modelando; argila + saco de areia → cadinho cru; régua Cerâmica 1 | cer-cadinho |
-| 5 | Mas sai cru. Vai ao forno, com um tronco ou carvão e algo para acender o fogo. | Cadinho cru entra no forno; brasa; sai cerâmica queimada (cor muda cru → queimado) | cer-queimar, cer-cadinho |
-| 6 | O forno leva vinte argilas e colher de pedreiro. O grande queima seis tijolos de uma vez; o pequeno, três. | Forno pequeno (3) e grande (6), um por palavra; contador 20 argilas | cer-forno-fazer |
-| 7 | Sem caco, a areia serve: um saco e dois carvões. | Saco de areia + 2 carvões no cadinho na fornalha → vidro fundido | cer-fundir-areia |
+| 4 | Sem caco, a areia serve: um saco e dois carvões. | Saco de areia + 2 carvões no cadinho na fornalha → vidro fundido | cer-fundir-areia |
+| 5 | O cadinho sai do torno de oleiro: uma argila, um saco de areia e Cerâmica um. | Ele no torno de oleiro modelando; argila + saco de areia → cadinho cru; régua Cerâmica 1 | cer-cadinho |
+| 6 | Mas sai cru. Vai ao forno, com um tronco ou carvão e algo para acender o fogo. | Cadinho cru entra no forno; brasa; sai cerâmica queimada (cor muda cru → queimado) | cer-queimar, cer-cadinho |
+| 7 | O forno leva vinte argilas e colher de pedreiro. O grande queima seis tijolos de uma vez; o pequeno, três. | Forno pequeno (3) e grande (6), um por palavra; contador 20 argilas | cer-forno-fazer |
 | 8 | Para soprar falta o tubo: Cerâmica dois, duas argilas e água, na bancada. Também vai ao forno. | Bancada de cerâmica: argila + balde de água → tubo cru → forno → tubo pronto | cer-tubo |
 | 9 | Com tubo e alicate, o vidro vira peça: copo no nível dois, garrafa no três, pote no cinco, lanterna e taça no sete. | Ele sopra no tubo (Bob_IdleMaking); cartões saem um por palavra: COPO 2 · GARRAFA 3 · POTE 5 · LANTERNA 7 · TAÇA 7; régua de Vidraria | cer-sopro |
 | 10 | A vidraça sai do molde de chapa, sem nível. O espelho pede Vidraria quatro e uma chapa pequena de aço. | Molde de chapa recebe o vidro → vidraça; depois o espelho com a chapa de aço pequena (EP40) | cer-molde-chapa, cer-vidraca-espelho |
