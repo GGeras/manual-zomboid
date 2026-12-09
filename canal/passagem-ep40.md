@@ -1,6 +1,6 @@
 # Passagem EP40 (Ferraria) — Jose → Bruno (08/12/2026)
 
-Branch: `bruno/ep40-revisao2` (a `claude/ep40-ferraria` já entrou na main). Estado: **rascunho**, prévia aprovada pelo Jose como "bem melhor"; falta voz real (ElevenLabs), música, capa e render final.
+Tudo já está na `main` (#169–#174). Estado: roteiro **aprovado**, voz real aplicada, capa v5 feita; falta só aprovar a música `work_fast` e rodar `final.bat 40`.
 
 ## O que está pronto
 - Fatos: `info-validada/ferraria.md` (fer-*). Livros Ferraria I–V cobrem **1 a 10** (2 níveis cada).
@@ -14,14 +14,12 @@ Branch: `bruno/ep40-revisao2` (a `claude/ep40-ferraria` já entrou na main). Est
 - Barra de Ferro sem malha no jogo (só ícone no HUD).
 - Itens/malhas/sprites novos "a revisar" no catálogo; música e clipe `s_smith` não aprovados.
 - ~~Tempos do cfg da voz provisória~~ feito: voz real ElevenLabs aplicada (revisão 3).
-- **Subir o catálogo do EP40 à Central (só no PC do Jose, que tem a `SUPABASE_SECRET_KEY`)**: na raiz do repo, `git pull` e depois
-  `python plataforma/scripts/catalogo_mudancas.py 40 --simular` (confere a lista) e `python plataforma/scripts/catalogo_mudancas.py 40` (renderiza as prévias e sobe, atual × anterior).
-  Devem subir: `cenario.oficinaMetal`, `animacao.s_smith` (novos) e `cenario.lago`, `animacao.s_tying` (estavam desatualizados). No PC do Bruno não sobe (sem a chave).
+- ~~Catálogo na Central~~ feito (08/12, PC do Jose): `catalogo_mudancas.py 40` dava 0 itens (o #173 já levou o catálogo à main), então as prévias subiram pelo `ferramentas\catalogo.bat`: `cenario.oficinaMetal`, `animacao.s_smith`, `cenario.lago` e `animacao.s_tying` estão com a prévia atual na Central, para o Jose revisar.
 - Aprovar ou trocar: música `work_fast` (aviso do `validar --ep 40`) e o grupo de capa FORJA (`canal/padrao-capas.md`, proposta).
 - EP41 reaproveita a oficina (forno de cúpula, cerâmica/vidro); EP42 armaduras. Plano: `rascunho/plano-ep40-42.md`.
 
 ## Como rodar
-`ferramentas\previa.bat 40` (da pasta do worktree ou depois de liberar a branch).
+`ferramentas\previa.bat 40`; final: `ferramentasinal.bat 40`.
 
 ## Revisão 08/12 (Bruno) — cenário, caminhada, mesas e ícones
 - Cenário: muro de pedra do jogo (StoneWall B42) no lugar do tijolo com janela; sem cerca de casa e sem serra de fita; chão de terra + lajes de pedra; mato, árvores e arbustos do jogo nas bordas; menos queimado no carvão (3 manchas leves junto do poço).
