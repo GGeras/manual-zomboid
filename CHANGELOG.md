@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-09 · bruno (Claude) · `oficinaMetal()` olaria: mesa que estava colada entre os fornos vai para a área sul (secagem); todas as estações e mesas com ≥ 1 ladrilho de folga.
 - 2026-12-09 · bruno (Claude) · `oficinaMetal()` 7ª revisão: olaria redistribuída com 4 mesas do jogo entre as estações (Mesa de Troncos e Mesa Rústica, faces S e E extraídas do jogo).
 - 2026-12-09 · bruno (Claude) · `oficinaMetal()` 6ª revisão: piso da olaria até a mureta sul, quina forja→olaria em reta, estações redistribuídas e pilha de toras sem sobreposição (só com olaria; EP40 intacto).
 - 2026-12-09 · bruno (Claude) · `oficinaMetal()` 5ª revisão (fidelidade): sai o capeamento/pilaretes inventados; muro do lado da câmera cortado com a altura do molde de corte do jogo (20 px), oeste com StoneWall inteiro; olaria ampliada para a esquerda (i 12..24) com as estações espaçadas.

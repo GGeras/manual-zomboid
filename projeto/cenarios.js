@@ -1301,8 +1301,8 @@ export function oficinaMetal(x0, z0, o = {}) {
     C.obj('crafted_02_48', E.barrisOlaria.i, E.barrisOlaria.j, { w: .7, d: .7 }); C.obj('crafted_02_51', E.barrisOlaria.i, E.barrisOlaria.j + 1, { w: .7, d: .7 });
     // 7ª revisão: mesas do jogo entre as estações (Mesa de Troncos crafted_02_88..91, Mesa Rústica crafted_04_108..111; face S = ao longo de i, face E = ao longo de j)
     const mesaE = (a, b, i, j) => [C.obj(a, i, j, { w: 1, d: 1 }), C.obj(b, i, j + 1, { w: 1, d: 1 })];
-    Object.assign(E, { mesaFornos: { i: 21, j: 9 }, mesaModelagem: { i: 17, j: 12 }, mesaPrensa: { i: 23, j: 14 }, mesaBarro: { i: 15, j: 16 } });
-    mesa('crafted_04_108', 'crafted_04_109', E.mesaFornos.i, E.mesaFornos.j);          // entre os fornos: peças esperando a queima
+    Object.assign(E, { mesaSecagem: { i: 19, j: 16 }, mesaModelagem: { i: 17, j: 12 }, mesaPrensa: { i: 23, j: 14 }, mesaBarro: { i: 15, j: 16 } });
+    mesa('crafted_04_108', 'crafted_04_109', E.mesaSecagem.i, E.mesaSecagem.j);        // peças secando antes da queima (regra: ≥ 1 ladrilho livre entre estações e mesas)
     mesa('crafted_02_90', 'crafted_02_91', E.mesaModelagem.i, E.mesaModelagem.j);      // entre a Roda e a Bancada de Cerâmica
     mesaE('crafted_04_111', 'crafted_04_110', E.mesaPrensa.i, E.mesaPrensa.j);         // ao lado da Prensa, contra a mureta leste
     mesa('crafted_02_90', 'crafted_02_91', E.mesaBarro.i, E.mesaBarro.j);              // preparo do barro, junto dos barris
