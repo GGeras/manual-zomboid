@@ -23,7 +23,7 @@ const TEX = {
   F_hoodie: 'hoodieup_white', F_trousers: 'trousersmesh_denim', M_schoolbag: 'schoolbag_blue', F_schoolbag: 'schoolbag_blue',
   M_hikingbag: 'bighikingbaggreen', F_hikingbag: 'bighikingbaggreen', tacklebox: 'tacklebox1',
 };
-const texDe = n => TEX[n] || (/hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
+const texDe = n => TEX[n] || (/^[mf]_hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
 
 // malha girando: monta o objeto, centraliza no chão e enquadra pela caixa
 function giro(n, cat) {
@@ -39,7 +39,7 @@ function giro(n, cat) {
   const g = new THREE.Group(); g.add(o); scene.add(g);
   const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
   o.position.x -= c.x; o.position.z -= c.z; o.position.y -= bb.min.y;
-  const alto = Math.max(sz.y, Math.hypot(sz.x, sz.z) * .9, .25);
+  const alto = Math.max(sz.y, Math.hypot(sz.x, sz.z) * .9, cat === "veiculo" ? .25 : .1);   // revisão 09/12: chaveiro, agulha, anzol e lâmina sumiam num quadro de 25 cm ("prévia vazia")
   return { g, alto, cy: sz.y / 2 };
 }
 

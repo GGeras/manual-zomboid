@@ -114,7 +114,10 @@ if __name__ == '__main__':
         _raw = max(d['ext'])   # revisão 08/12: malha .x com scale 1.0 (latas, garrafas) ficava com 2-9 mm pelo K; se o tamanho NATIVO (raw x scale, em metros) é plausível (3-45 cm) e com o K some (< 3 cm), vale o nativo
         if _raw * f < .03 and .03 <= _raw * sc <= .45: f = sc
         d['pos'] = [round(x * f, 3) for x in d['pos']]; d['nrm'] = [round(x, 2) for x in d['nrm']]; d['uv'] = [round(x, 3) for x in d['uv']]; d['ext'] = [round(x * f, 3) for x in d['ext']]
-        d['frame'] = None; d['idx'] = len(d['pos']) // 3   # idx = 0..n-1 (sem índice): guarda só n; PZ.addModelos expande
+        n = len(d['pos']) // 3; ix = d.get('idx')
+        # idx = 0..n-1 (sem índice): guarda só n; PZ.addModelos expande. Malha .x indexada (latas, garrafas, talheres, rádios) guarda a lista:
+        # antes o índice era jogado fora e os triângulos ligavam vértices errados ("elementos bugados", revisão 09/12)
+        d['frame'] = None; d['idx'] = ix if isinstance(ix, list) and ix != list(range(n)) else n
         L = lote(cat); L['mesh'][k] = d; L['tex'][k] = 'data:image/png;base64,' + base64.b64encode(open(png, 'rb').read()).decode(); IDX[k] = {'cat': cat, 'nome': nome, 'h': hashlib.md5((json.dumps(d, sort_keys=True) + L['tex'][k]).encode()).hexdigest()[:12]}; novos += 1   # h = impressão da malha+textura (o catálogo lê só o índice, sem baixar o LFS)
     for c, L in SH.items(): open(os.path.join(DIR, c + '.js'), 'w', encoding='utf8', newline='').write('export default ' + json.dumps(L, separators=(',', ':')) + ';' + chr(10))
     open(os.path.join(DIR, '_index.js'), 'w', encoding='utf8', newline='').write('export default ' + json.dumps(IDX, separators=(',', ':'), ensure_ascii=False) + ';' + chr(10))
