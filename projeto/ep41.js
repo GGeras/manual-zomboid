@@ -33,7 +33,7 @@ const MALHA = { Item_Ceramic_Crucible_Fired: ['ceramiccruciblesmall', 1.7], Item
   Item_Limestone: ['limestone', 1.8], Item_Charcoal: ['charcoal_ground', 1.8], Item_Ceramic_Glasspipe_Fired: ['glassblowingpipefired', 1.4], Item_Ceramic_Glasspipe_Unfired: ['glassblowingpipeunfired', 1.4],
   Item_ClayMold_GlassPane_Fired: ['moldglass_fired', 1.6], Item_DrinkingGlass: ['drinkingglass', 2], Item_GlassJar: ['jarglass_ground', 1.8], Item_GlassWine: ['glasswine_ground', 2], Item_Glass_HurricanLantern: ['lanternglass', 1.8],
   Item_GlassPane: ['glasspanel', 1.4], Item_Logs: ['log', .55], Item_SteelChunk: ['steelchunk', 1.8], Item_IronScrap: ['ironscrap', 1.8], Item_CeramicCast_LongBar_Fired: ['claybarstockmold', 1.6],
-  Item_Ceramic_Anvil_Fired: ['clayblacksmithanvilmold', 1.2], Item_Book_Generic: ['bookfancyclosed', 1.8], Item_IronBar_Whole: ['ironbarstockpiece', 1.8] };
+  Item_Ceramic_Anvil_Fired: ['clayblacksmithanvilmold', 1.2], Item_Book_Generic: ['bookfancyclosed', 1.8], Item_IronBar_Whole: ['ironbarstockpiece', 1.8], Item_RoughBlock: ['stoneblock', 1.6], Item_Rock: ['stone', 1.6], Item_Bucket_Water: ['bucket_ground', .55], Item_GlassBottle: ['bottlecrafted_ground', 1.8], Item_MetalSheetSmall: ['metalsheetsmall', 1.6] };
 const LOTES = [...new Set(Object.values(MALHA).map(m => m[0]))];
 window.__TILES.push((async () => { try { const IDX = (await import('./assets/pz/itens/_index.js')).default;
   for (const c of [...new Set(LOTES.map(n => IDX[n] && IDX[n].cat).filter(Boolean))]) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
@@ -44,11 +44,11 @@ const malha = (nome, k) => { const id = nome + '#' + k; if (id in MESH) return M
   const it = PZ.itemModel(m[0], (PZ.MODELS.mesh[m[0]] || {}).tex || m[0], 1.94 * m[1]), g = new THREE.Group(); g.add(it); scene.add(g); return (MESH[id] = g); };
 // ordem de desenho: cenário → ícone/objeto → personagem. O empurrão para a câmera (PARA_CAM) tirava o objeto de baixo do sprite da bancada, mas no chão ele passava
 // na frente do corpo: no chão o empurrão é mínimo (fica na profundidade real, o personagem cobre), só em cima de mesa (y > .6) vai inteiro.
-const ponha = (nome, k, i, j, y, on = true, s) => { const g = malha(nome, k), q = C.at(i, j), push = y > .6 ? 1 : .22;
-  if (g) { g.visible = on; g.position.set(q.x, y - .2, q.z).addScaledVector(PARA_CAM, push); g.rotation.y = (k.length * 1.7 + i * 2.3 + j) % 6.28; return g; }
-  const m = obj(nome, k, s); m.visible = on; m.position.set(q.x, y, q.z).addScaledVector(PARA_CAM, push); m.material.opacity = on ? 1 : 0; m.material.transparent = true; return m; };
+const ponha = (nome, k, i, j, y, on = true, s) => { const g = malha(nome, k), q = C.at(i, j), mesa = y > .6, push = mesa ? .1 : .22;
+  if (g) { g.visible = on; g.position.set(q.x, mesa ? .9 : y - .2 + PARA_CAM.y * push, q.z).addScaledVector(new THREE.Vector3(PARA_CAM.x, 0, PARA_CAM.z), push); g.rotation.y = (k.length * 1.7 + i * 2.3 + j) % 6.28; return g; }
+  const m = obj(nome, k, s); m.visible = on; m.position.set(q.x, mesa ? 1.1 : y, q.z).addScaledVector(PARA_CAM, push); m.material.opacity = on ? 1 : 0; m.material.transparent = true; return m; };
 // livro na mão (malha do jogo presa ao osso da mão, como no jogo)
-let FECHADO = null, ABERTO = null; const POSE_LIVRO = [.5, -Math.PI / 2, 0, 0, 0, 0];   // aberto na mão, páginas para o rosto
+let FECHADO = null, ABERTO = null, MART = null, CANO = null; const POSE_LIVRO = [.5, -Math.PI / 2, 0, 0, 0, 0];   // aberto na mão, páginas para o rosto
 const LIVRO = new THREE.Group(); LIVRO.visible = false; LIVRO.scale.setScalar(2);
 window.__TILES.push((async () => { try { await new Promise(r => setTimeout(r, 0)); const t0 = Date.now(); while (!window.__ML && Date.now() - t0 < 8000) await new Promise(r => setTimeout(r, 50));
   if (PZ.hasMesh('bookfancyclosed')) { const m = PZ.propMesh('bookfancyclosed', (PZ.MODELS.mesh.bookfancyclosed || {}).tex || 'bookfancyclosed'); LIVRO.add(m); FECHADO = m;
@@ -61,7 +61,9 @@ window.__TILES.push((async () => { try { await new Promise(r => setTimeout(r, 0)
     const metade = () => { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.BoxGeometry(w, h, t * .16), capa), p2 = new THREE.Mesh(new THREE.BoxGeometry(w * .94, h * .94, t * .6), pag);
       c.position.set(w / 2, 0, -t * .3); p2.position.set(w / 2, 0, 0); g.add(c, p2); return g; };
     const dir = metade(), esq = new THREE.Group(), e1 = metade(); e1.scale.x = -1; e1.position.x = 0; esq.add(e1);   // esquerda espelhada, presa à lombada
-    ABERTO = new THREE.Group(); ABERTO.add(dir, esq); ABERTO.userData.esq = esq; base.add(ABERTO); ABERTO.position.x = -w * .5 * 0; LIVRO.add(base); ABERTO.visible = false; PZ.attach(S, 'Bip01_Prop2', LIVRO); } } catch (e) { console.warn('ep41 livro:', e); } })());
+    ABERTO = new THREE.Group(); ABERTO.add(dir, esq); ABERTO.userData.esq = esq; base.add(ABERTO); ABERTO.position.x = -w * .5 * 0; LIVRO.add(base); ABERTO.visible = false; PZ.attach(S, 'Bip01_Prop2', LIVRO); }
+  if (PZ.hasMesh('w_hammer')) { MART = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_hammer', 'hammer')); MART.visible = false; }
+  if (PZ.hasMesh('glassblowingpipefired')) { CANO = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('glassblowingpipefired', (PZ.MODELS.mesh.glassblowingpipefired || {}).tex || 'glassblowingpipefired')); CANO.scale.setScalar(1.6); CANO.visible = false; } } catch (e) { console.warn('ep41 livro:', e); } })());
 
 // ---------- personagem: anda pelo caminho (pts em ladrilhos) e trabalha na bancada; mistura sem troca seca ----------
 // work = clipe da bancada; work2 (opcional) assume a partir de `troca` (fração do take). Longe = corrida (chega em `frac` do take).
@@ -69,12 +71,12 @@ function personagem(pts, lf, len, work, ry, o = {}) {
   const nd = pts.map(([i, j]) => { const p = P(i, j); return [p.x, p.z]; }); if (nd.length < 2) nd.push([nd[0][0] + 1e-3, nd[0][1]]);
   let L = 0; for (let k = 0; k + 1 < nd.length; k++) L += Math.hypot(nd[k + 1][0] - nd[k][0], nd[k + 1][1] - nd[k][1]);
   // calibrado com o projeto: s_walk a 1,35 u/s e s_sprint a 2,8 u/s com o quadro = lf (sem multiplicar) -> pé não desliza; só varia ±15%
-  const need = L / ((len / 30) * (o.frac || .5)), correr = need > 1.7, v = correr ? clamp(need, 2.45, 3.2) : clamp(need, 1.2, 1.55), base = correr ? 2.8 : 1.35;
+  const need = L / ((len / 30) * (o.frac || .5)), correr = need > 1.7, v = correr ? clamp(need, 2.45, 3.6) : clamp(need, 1.2, 1.55), base = correr ? 2.8 : 1.35;
   const r = rota(nd, lf / 30, v), chega = L / v * 30, w = r.fim ? sm((lf - chega) / 14) : 0;
   const mov = [correr ? 's_sprint' : 's_walk', lf * (v / base), true];
   const w2 = o.work2 ? sm((lf / len - (o.troca || .55)) / .06) : 0, f2 = o.work2 && w2 > 0 && w >= 1;
   const clip = f2 ? [work, lf, true, null, [o.work2, lf, true, w2]] : [mov[0], mov[1], true, null, [work, lf, true, w]];
-  pose(S, { x: r.x, z: r.z, ry: r.ry + ang(r.ry, ry) * w, clip }); S.bat.visible = false; S.hammer.visible = !!o.martelo && w > .5; LIVRO.visible = !!o.livro; if (o.livro && ABERTO) { const k = sm((lf - chega - 4) / 26); FECHADO.visible = k < .02; ABERTO.visible = k >= .02; ABERTO.userData.esq.rotation.y = Math.PI * .96 * (1 - k) + .12; const q = window.__LR || POSE_LIVRO; ABERTO.rotation.set(q[0], q[1], q[2]); ABERTO.position.set(q[3], q[4], q[5]); } PZ.apoiar(S, 0);
+  pose(S, { x: r.x, z: r.z, ry: r.ry + ang(r.ry, ry) * w, clip }); S.bat.visible = false; S.hammer.visible = false; if (MART) MART.visible = !!o.martelo && w > .5; if (CANO) CANO.visible = !!o.cano && w > .5; LIVRO.visible = !!o.livro; if (o.livro && ABERTO) { const k = sm((lf - chega - 4) / 26); FECHADO.visible = k < .02; ABERTO.visible = k >= .02; ABERTO.userData.esq.rotation.y = Math.PI * .96 * (1 - k) + .12; const q = window.__LR || POSE_LIVRO; ABERTO.rotation.set(q[0], q[1], q[2]); ABERTO.position.set(q[3], q[4], q[5]); } PZ.apoiar(S, 0);
   return { x: r.x, z: r.z, chegou: r.fim, chega };
 }
 const brasa = () => {}, fumaca = () => {};   // 09/12 (Jose: fogo/faísca/fumaça "MUITO RUIM"): sem efeito de fogo nem solda
@@ -120,7 +122,7 @@ shots[4] = (lf, f, len, ctx) => { const c = personagem([[15.1, 2.5], FS], lf, le
   ponha('Item_Sandbag', 'e', 16.5, 2.0, .3, lf / len < .5); ponha(CH, 'e', 17.8, 2.0, .3, lf / len < .5); ponha(CH, 'e2', 18.2, 2.1, .3, lf / len < .5);
   ponha(lf / len < .6 ? CF : CM, 'e', 17, 1.75, .95); brasa(17, 1, f); fumaca(17, 1, f); };
 // 5 — torno de oleiro (corre da ligação até a olaria)
-shots[5] = (lf, f, len, ctx) => { const c = personagem([FS, [16.2, 3.6], [16.2, 14.5], [15.2, 14.5]], lf, len, 's_makinglow', PI, { frac: .55 }); cena(ctx, c, 7.2, []);
+shots[5] = (lf, f, len, ctx) => { const c = personagem([FS, [16.2, 3.6], [16.2, 14.5], [15.3, 14.5]], lf, len, 's_makinglow', PI, { frac: .42 }); cena(ctx, c, 7.2, []);
   ponha('Item_Clay', 'f', 15, 13.0, 1.0, lf / len < .6); ponha('Item_Sandbag', 'f', 17, 12.3, 1.0); ponha('Item_Ceramic_Crucible_Unfired', 'f', 15, 12.3, 1.0, lf / len >= .6); };
 // 6 — forno avançado: cadinho cru, tronco, fogo
 shots[6] = (lf, f, len, ctx) => { const c = personagem([[15.2, 14.5], [16.2, 14.5], [16.2, 11.4], [20.1, 11.4]], lf, len, 's_lootlow', PI, { work2: 's_lightfire', troca: .5, frac: .5 }); cena(ctx, c, 7.2, [[20,9]]);
@@ -132,18 +134,18 @@ shots[7] = (lf, f, len, ctx) => { const c = personagem([[20.1, 11.4], [21.5, 11.
   for (let k = 0; k < 3; k++) ponha('Item_ClayBrick_Fired', 'h2' + k, 22.6 + k * .4, 10.7, .3, lf / len > .7); ponha('Item_Clay', 'h', 21.5, 10.4, .3);
   brasa(20, 10, f); brasa(23, 9.6, f, .7); fumaca(20, 9, f, 3); fumaca(23, 9, f, 2.4); };
 // 8 — bancada de cerâmica: tubo de sopro
-shots[8] = (lf, f, len, ctx) => { const c = personagem([[21.5, 11.4], [22.3, 12.0], [22.3, 15.1], [20.1, 15.1]], lf, len, 's_making', PI, { frac: .45 }); cena(ctx, c, 7.2, []);
-  ponha('Item_Clay', 'i', 20, 12.2, 1.0, lf / len < .55); ponha('Item_Clay', 'i2', 20, 12.8, 1.0, lf / len < .55); ponha('Item_Bucket_Water', 'i', 21.2, 13.6, .3);
-  ponha('Item_Ceramic_Glasspipe_Unfired', 'i', 20, 12.5, 1.0, lf / len >= .55 && lf / len < .8); ponha('Item_Ceramic_Glasspipe_Fired', 'i', 20, 12.5, 1.0, lf / len >= .8); };
-// 9 — sopra o vidro (mesa de modelagem)
-shots[9] = (lf, f, len, ctx) => { const c = personagem([[20.1, 15.1], [17.5, 15.1], [17.5, 13.6]], lf, len, 's_smoke', PI, { frac: .4 }); cena(ctx, c, 7.2, []);
-  ponha('Item_Ceramic_Glasspipe_Fired', 'j', 16.8, 12.2, 1.0); ponha(CM, 'j', 18.3, 12.2, 1.0);
-  [['Item_DrinkingGlass', .42], ['Item_GlassBottle', .52], ['Item_GlassJar', .62], ['Item_Glass_HurricanLantern', .72], ['Item_GlassWine', .82]].forEach(([n, t], k) => ponha(n, 'j', 16.9 + k * .35, 11.9, 1.0, lf / len > t, .4)); };
-// 10 — vidraça e espelho (mesa de secagem)
-shots[10] = (lf, f, len, ctx) => { const c = personagem([[17.5, 13.6], [17.5, 15.1], [17.5, 17.2], [19.6, 17.2]], lf, len, 's_takerack', PI, { frac: .55 }); cena(ctx, c, 7.2, []);
-  ponha('Item_ClayMold_GlassPane_Fired', 'k', 19.1, 15.9, 1.0); ponha('Item_MetalSheetSmall', 'k', 20.3, 16.1, 1.0, lf / len < .75); ponha('Item_GlassPane', 'k', 19.7, 15.9, 1.0, lf / len > .4); ponha('Item_Mirror', 'k', 20.3, 15.9, 1.0, lf / len > .75); };
+shots[8] = (lf, f, len, ctx) => { const c = personagem([[21.5, 11.4], [19.0, 10.95], [19.0, 12.6]], lf, len, 's_making', PI / 2, { frac: .4 }); cena(ctx, c, 7.2, []);
+  ponha('Item_Clay', 'i', 20, 12.1, 1.0, lf / len < .55); ponha('Item_Clay', 'i2', 20.15, 12.55, 1.0, lf / len < .55); ponha('Item_Bucket_Water', 'i', 19.85, 13.05, 1.0);
+  ponha('Item_Ceramic_Glasspipe_Unfired', 'i', 20.05, 12.6, 1.0, lf / len >= .55 && lf / len < .8); ponha('Item_Ceramic_Glasspipe_Fired', 'i', 20.05, 12.6, 1.0, lf / len >= .8); };
+// 9 — sopra o vidro (mesa de modelagem): o tubo de sopro na mão, na boca
+shots[9] = (lf, f, len, ctx) => { const c = personagem([[19.0, 12.6], [19.0, 13.5], [17.5, 13.5]], lf, len, 's_smoke', PI, { frac: .4, cano: true }); cena(ctx, c, 7.2, []);
+  ponha(CM, 'j', 18.2, 12.0, 1.0);
+  [['Item_DrinkingGlass', .42], ['Item_GlassBottle', .52], ['Item_GlassJar', .62], ['Item_Glass_HurricanLantern', .72], ['Item_GlassWine', .82]].forEach(([n, t], k) => ponha(n, 'j', 16.9 + k * .32, 11.95, 1.0, lf / len > t, .4)); };
+// 10 — vidraça e espelho (mesa de secagem, i 18,5–20,5 · j 15,5–16,5)
+shots[10] = (lf, f, len, ctx) => { const c = personagem([[17.5, 13.5], [17.5, 17.2], [19.6, 17.2]], lf, len, 's_takerack', PI, { frac: .55 }); cena(ctx, c, 7.2, []);
+  ponha('Item_ClayMold_GlassPane_Fired', 'k', 19.1, 16.0, 1.0); ponha('Item_MetalSheetSmall', 'k', 20.1, 16.0, 1.0, lf / len < .75); ponha('Item_GlassPane', 'k', 19.6, 16.0, 1.0, lf / len > .4); ponha('Item_Mirror', 'k', 20.1, 16.0, 1.0, lf / len > .75); };
 // 11 — ferro no cadinho, depois a barra (volta à ligação, corrida)
-shots[11] = (lf, f, len, ctx) => { const c = personagem([[19.6, 17.2], [17.5, 17.2], [17.5, 15.1], [16.2, 15.1], [16.2, 3.6], FS], lf, len, 's_making', PI, { frac: .55 }); cena(ctx, c, 7.2, [[17,1]]);
+shots[11] = (lf, f, len, ctx) => { const c = personagem([[19.6, 17.2], [17.5, 17.2], [17.5, 15.0], [16.2, 15.0], [16.2, 3.6], FS], lf, len, 's_making', PI, { frac: .55 }); cena(ctx, c, 7.2, [[17,1]]);
   for (let k = 0; k < 4; k++) { ponha(CH, 'l' + k, 16.3 + k * .45, 2.0, .3, lf / len < .55); ponha(CI, 'l' + k, 16.3 + k * .45, 2.2, .35, lf / len >= .62); }
   ponha('Item_IronScrap', 'l', 17, 1.75, .95, lf / len < .55); ponha('Item_CeramicCast_LongBar_Fired', 'l', 18.9, 2.1, .3, lf / len > .7); ponha('Item_IronBar_Whole', 'l', 18.9, 1.7, .95, lf / len > .88);
   brasa(17, 1, f, 1.2); fumaca(17, 1, f); };
