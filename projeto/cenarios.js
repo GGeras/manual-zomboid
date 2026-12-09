@@ -1235,8 +1235,8 @@ export function oficinaMetal(x0, z0, o = {}) {
   C.chao(PISO.grama, -14, -10, N + 14, 30, { seed: 5 });
   const CASC = ['blends_street_01_48', 'blends_street_01_53', 'blends_street_01_54', 'blends_street_01_55'];   // Chão de Cascalho do jogo (GravelFloor / saco de cascalho: blends_street_01_55 e variações)
   // olaria (09/12): ver o bloco OLARIA abaixo. Ligada, forja + ligação + olaria viram UMA base (pedra no centro, cascalho na borda)
-  const olaria = o.olaria !== false, OI = 16, OJ = 8, ON = 8, OM = 6;   // olaria: ladrilhos i 16..24, j 8..14; ligação: i 14..17, j 0..7
-  const BASE = [[0, 0, N, M], [N + 1, 0, 17, 7], [OI, OJ, OI + ON, OJ + OM]], naBase = (i, j) => BASE.some(([a, b, c, d]) => i >= a && i <= c && j >= b && j <= d);
+  const olaria = o.olaria !== false, OI = 16, OJ = 8, ON = 8, OM = 6;   // olaria: ladrilhos i 16..24, j 8..14; ligação: i 14..19, j 0..7
+  const BASE = [[0, 0, N, M], [N + 1, 0, 19, 7], [OI, OJ, OI + ON, OJ + OM]], naBase = (i, j) => BASE.some(([a, b, c, d]) => i >= a && i <= c && j >= b && j <= d);
   if (!olaria) {
     C.chao(CASC, 0, 0, N, M, { seed: 7, y: .016 });                            // revisão 3: cascalho só numa faixa em volta das lajes
     C.chao(LAJE, 1, 1, N - 1, M - 1, { y: .02 });                                 // lajes de pedra = piso principal: forjas, bigorna e bancadas
@@ -1250,7 +1250,7 @@ export function oficinaMetal(x0, z0, o = {}) {
   [[5, 14], [8, 15], [7, 12]].forEach(([i, j], k) => C.chao(QUEI[k % 2], i, j, i, j, { y: .02, op: .55 }));   // um pouco de chão queimado, só junto do poço
   const J1 = 1, f = 'crafted_';
   // muro de pedra (StoneWall do jogo): muro N ao fundo e muro W à esquerda, encontrando-se no canto
-  for (let i = 0; i <= (olaria ? 17 : N); i++) C.parede('N', 'walls_pedra_97', i, 0, { off: (i % 2) * .004 });   // com olaria: segue até a ligação   // (o canto _98 numa peça só cortava a face W: muro W começa no ladrilho 0)
+  for (let i = 0; i <= (olaria ? 19 : N); i++) C.parede('N', 'walls_pedra_97', i, 0, { off: (i % 2) * .004 });   // com olaria: segue até a ligação   // (o canto _98 numa peça só cortava a face W: muro W começa no ladrilho 0)
   for (let j = 0; j <= M; j++) C.parede('W', 'walls_pedra_96', 0, j, { off: (j % 2) * .004 });
   const E = { f1: { i: 2, j: J1 }, f2: { i: 6, j: J1 }, f3: { i: 10, j: J1 }, bigorna: { i: 6, j: 3 }, amolar: { i: 13, j: 1 }, fornalha: { i: 1, j: 1 }, mesaFerro: { i: 3, j: 4 }, mesaTrabalho: { i: 11, j: 4 }, mesaLivros: { i: 8, j: 4 },
     poco: { i: 6, j: 13.5 }, barris: { i: 1, j: 3 }, toras: { i: 9.5, j: 15 } };
@@ -1282,10 +1282,11 @@ export function oficinaMetal(x0, z0, o = {}) {
   if (olaria) {
     C.chao(PISO.grama, N + 15, -10, N + 19, 30, { seed: 6 });                                      // grama a mais a leste (a mata da olaria passa do gramado antigo)
     // revisão 09/12 (rascunho do Bruno no mapa): sem muro W da olaria nem o começo do muro N dela; muro de pedra contínuo:
-    // N da forja até i 17, desce em x = 17.5 (borda W dos ladrilhos i 18, j 0..7) e segue como muro N da olaria (i 18..24)
-    for (let j = 0; j <= 7; j++) C.parede('W', 'walls_pedra_96', 18, j, { off: (j % 2) * .004 });
-    for (let i = 18; i <= OI + ON; i++) C.parede('N', 'walls_pedra_97', i, OJ, { off: (i % 2) * .004 });
-    Object.assign(E, { fornoAvancado: { i: 18, j: 9 }, fornoPrimitivo: { i: 20, j: 9 }, prensa: { i: 23, j: 9 }, roda: { i: 20, j: 11 }, bancadaCeramica: { i: 22, j: 11 }, barrisOlaria: { i: 17, j: 12 } });
+    // N da forja até i 19, desce em x = 19.5 (borda W dos ladrilhos i 20, j 0..7) e segue como muro N da olaria (i 20..24).
+    // 2ª revisão: ligação mais larga (i 14..19) para o caminho entre as áreas aparecer na frente do muro que desce
+    for (let j = 0; j <= 7; j++) C.parede('W', 'walls_pedra_96', 20, j, { off: (j % 2) * .004 });
+    for (let i = 20; i <= OI + ON; i++) C.parede('N', 'walls_pedra_97', i, OJ, { off: (i % 2) * .004 });
+    Object.assign(E, { fornoAvancado: { i: 20, j: 9 }, fornoPrimitivo: { i: 22, j: 9 }, prensa: { i: 23, j: 11 }, roda: { i: 18, j: 10 }, bancadaCeramica: { i: 21, j: 12 }, barrisOlaria: { i: 17, j: 12 } });
     C.obj(f + '01_58', E.fornoAvancado.i, E.fornoAvancado.j, { w: 1, d: 1 }); T(f + '01_57', E.fornoAvancado.i, E.fornoAvancado.j + 1);   // chaminé sem 'solida' (vão do desenho)
     T(f + '01_56', E.fornoPrimitivo.i, E.fornoPrimitivo.j);
     C.obj(f + '01_72', E.prensa.i, E.prensa.j, { w: 1, d: 1 });
