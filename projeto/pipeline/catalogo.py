@@ -142,9 +142,13 @@ def inventario():
     _ani = _j.loads(animais[animais.index('{'):animais.rindex('}') + 1]); VARI = _ani.get('vari', {})
     # texturas por raça (lua/shared/Definitions/animal): a tabela da espécie entra no hash do animal; cada raça fora do padrão vira um item `animal.<espécie>-<raça>`
     vari_txt = lambda a: (_j.dumps(VARI[('A_' + a)], sort_keys=True) + (bloco(pz, 'animalPZ') or '')) if 'A_' + a in VARI else ''
+    # revisão 09/12 (Jose: "atravessa objeto ou corpo"): a medição do bicho na prévia (catalogo.js) entra no hash dos animais pequenos anotados
+    _cj = ler('catalogo.js'); MEDE = ''.join(l for l in _cj.splitlines() if 'computeBoundingBox' in l or 'bicho.alto = Math.max' in l)
+    PEQ = {'chick', 'kitten', 'mouse', 'rabbit', 'rat', 'turkey', 'poult'}
+    mede = lambda a: MEDE if a in PEQ else ''
     for a in sorted(set(re.findall(r'"A_([a-z]+)":\[', animais))):
         add('animal.' + a, 'Animal: ' + a, 'animal', 'assets/animais.js#A_' + a,
-            (''.join(re.findall(r'"A_%s[^"]*":\{"n":[^}]{0,400}' % a, animais)) or a) + (olho if a in COM_OLHO else '') + vari_txt(a), auso, 'imagem')
+            (''.join(re.findall(r'"A_%s[^"]*":\{"n":[^}]{0,400}' % a, animais)) or a) + (olho if a in COM_OLHO else '') + vari_txt(a) + mede(a), auso, 'imagem')
     # móveis, eletrodomésticos e construções do jogo (regra 14): sprite ORIGINAL numa caixa 3D (tiles.js obj), direção conferida em assets/tiles/orient.js.
     # O hash cobre a linha do orient.js, o desenho (PNG) e o código de obj/assento do tiles.js; prévia = a peça no ladrilho, câmera dos vídeos (catalogo-prev.js).
     tl = ler('tiles.js'); cx = (bloco(tl, 'obj') or '') + (bloco(tl, 'assento') or '')
@@ -161,7 +165,7 @@ def inventario():
         for raca, txt in sorted(vv['v'].items()):
             if raca != vv['padrao']:
                 add('animal.%s-%s' % (a, raca), 'Animal: %s (raça %s)' % (a, raca), 'animal', 'assets/animais.js#%s' % key,
-                    key + raca + txt + (bloco(pz, 'animalPZ') or '') + hashlib.md5(_ani['tex'].get(txt, '').encode()).hexdigest(), auso, 'imagem')
+                    key + raca + txt + (bloco(pz, 'animalPZ') or '') + hashlib.md5(_ani['tex'].get(txt, '').encode()).hexdigest() + mede(a), auso, 'imagem')
     # objetos do jogo em lotes (add_itens.py, regra 14): malha + textura originais; o índice (não-LFS) traz categoria, nome em PT-BR e a impressão de cada um
     DUPLICADO_OBJ = {'blockanvil'}   # = blacksmithanvil (revisão 07/12)
     if os.path.exists(os.path.join(PROJ, 'assets', 'pz', 'itens', '_index.js')):
@@ -192,7 +196,7 @@ def inventario():
     for c in sorted(set(re.findall(r'"([a-z]+_[A-Za-z0-9_]+)":\{"n":', animais))):
         a = AVE.get(c.split('_')[0])
         add('animacao.' + c, 'Animação do jogo (animal): ' + c, 'animacao', 'assets/animais.js',
-            clip_json(animais, c) + ajuste(c) + vari_txt(c.split('_')[0]) + ((chave_obj(pz, 'AVE', a) or '') + ave if a else '') + (olho if c.split('_')[0] in COM_OLHO else '') + (bloco(prev, MONTADA[c]) or '' if c in MONTADA else ''),
+            clip_json(animais, c) + ajuste(c) + vari_txt(c.split('_')[0]) + ((chave_obj(pz, 'AVE', a) or '') + ave if a else '') + (olho if c.split('_')[0] in COM_OLHO else '') + (bloco(prev, MONTADA[c]) or '' if c in MONTADA else '') + mede(c.split('_')[0]),
             usos(citado(c)), 'video')
 
     # 100 animações do jogo (humanos/zumbis)

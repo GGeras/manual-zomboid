@@ -107,10 +107,10 @@ function render(t) {
     if (bicho.auto && !bicho.medido) {   // revisão 07/12 (Jose: "atravessa objeto ou corpo", animais do lote 2): mede o clipe INTEIRO (não só o quadro 0), apoia o bicho no chão
       // (menor y de todo o clipe = 0) e centraliza em x/z; o giro passa para um grupo-pai, para ele girar em torno do próprio centro. Só malhas novas (os aprovados ficam como estão)
       const gr = bicho.g, ry0 = gr.rotation.y, un = new THREE.Box3(); gr.rotation.y = 0;
-      for (let q = 0; q < FR; q += Math.max(1, Math.round(FR / 12))) { PZ.animalClip(gr, clip, q, true); gr.updateMatrixWorld(true); un.union(new THREE.Box3().setFromObject(gr)); }
+      for (let q = 0; q < FR; q += Math.max(1, Math.round(FR / 12))) { PZ.animalClip(gr, clip, q, true); gr.updateMatrixWorld(true); gr.traverse(m => { if (m.isSkinnedMesh) { m.skeleton.update(); m.computeBoundingBox(); } }); un.union(new THREE.Box3().setFromObject(gr)); }   // revisão 09/12: o three guarda a caixa do 1º quadro (SkinnedMesh.boundingBox); sem recalcular, o bicho andando saía do quadro e passava pela câmera
       const c = un.getCenter(new THREE.Vector3()), sz = un.getSize(new THREE.Vector3());
       const pai = new THREE.Group(); scene.add(pai); pai.add(gr); gr.position.set(-c.x, -un.min.y, -c.z); gr.rotation.y = 0; pai.rotation.y = ryB; bicho.pai = pai;
-      bicho.alto = Math.max(sz.y, Math.hypot(sz.x, sz.z) * .9, .25) * 1.9; bicho.cy = sz.y / 2; bicho.medido = true; }
+      bicho.alto = Math.max(sz.y * 1.9, Math.hypot(sz.x, sz.z) * 2.6, .5);   /* revisão 09/12: quadro 9:16, o bicho comprido cabe pela largura */ bicho.cy = sz.y / 2; bicho.medido = true; }
     setCam(0, 0, bicho.alto, bicho.cy, { still: true }); draw(); return;
   }
   if (obj) {   // 360° em FR quadros, câmera enquadrando a altura do objeto
