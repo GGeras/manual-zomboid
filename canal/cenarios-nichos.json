@@ -1,0 +1,37 @@
+{
+ "casaDentro": [
+  "Interior da casa"
+ ],
+ "cercado": [
+  "Animais e criação"
+ ],
+ "fazenda": [
+  "Abate e esquartejar",
+  "Animais e criação",
+  "Couro"
+ ],
+ "floresta": [
+  "Mata e sobrevivência"
+ ],
+ "horta": [
+  "Horta e plantio"
+ ],
+ "lago": [
+  "Pesca"
+ ],
+ "oficinaMetal": [
+  "Armaduras",
+  "Cerâmica e vidro",
+  "Forja e metal",
+  "Solda"
+ ],
+ "quarto": [
+  "Interior da casa"
+ ],
+ "river": [
+  "Pesca"
+ ],
+ "stream": [
+  "Pesca"
+ ]
+}

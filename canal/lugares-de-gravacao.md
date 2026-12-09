@@ -8,6 +8,12 @@ Regra do Jose (27/11/2026). Vale para todo episódio.
 - É um processo: o lugar evolui episódio a episódio.
 - Aprovado pelo Jose = **TRAVADO. Nunca trocar.**
 
+## Cenário certo para o vídeo (nichos/usos)
+- Cada lugar tem **nichos/usos** (ex.: Forja e metal, Animais e criação, Pesca), marcados pelo Jose na Central (Mapas). Cópia para o Claude: `cenarios-nichos.json`/`.md` (gerada, não editar).
+- Vídeo novo: o roteiro declara `nicho:`; escolher o cenário com `python ferramentas/cenario_para.py "<nicho>"`.
+- **Sem cenário adaptado ao nicho: perguntar ao Jose antes de criar rascunhos.** Não improvisar lugar nem reaproveitar um de outro nicho.
+- Lugar novo ou uso novo: o Jose atualiza os nichos na Central; rodar `catalogo_central.py --nichos` antes de começar.
+
 ## Como melhorar
 - Referência: pasta `media` do jogo ou print do Jose. Sem referência, o detalhe não entra.
 - Sprites e modelos originais. Forma genérica é a primeira a sair.
