@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-09 · jose (Claude) · EP37 Costura salvo na main: cena/cfg/roteiro `aprovado`, voz real, capa v5 e ícones (estavam só no PC do Jose desde 05/12).
 - 2026-12-09 · jose (Claude) · Regra nova (CLAUDE.md §8, COLABORACAO.md §3): manter sempre atualizado com a main (fetch/pull antes de começar, de render e de PR; push no fim da sessão).
 - 2026-12-09 · jose (Claude) · Central, Catálogo: seleção em lote ganha **Anotar ajuste** (escreve uma vez, com erros comuns e etiqueta) e **Marcar como duplicado** (de um mesmo original), além de Aprovar e Ruído.
 - 2026-12-09 · bruno (Claude) · Catálogo, veículos (revisão 09/12): roda sem calota e fora do lugar em todos. (1) a malha do jogo nasce com a frente em -z e só os reboques giravam: carroceria com pneu gira 180° em y e as rodas caem nas caixas de roda (conferido em 88 veículos); (2) uv da roda gravado como 1 - v com textura flipY = false: a calota de `vehicle_wheel.png` caía no cinza-escuro (roda toda preta; nos reboques, "falta calota"). `add_veiculos.py` + `catalogo.py` (impressão da roda no hash de quem tem pneu). 223 veículos com versão nova (208 a revisar + 15 reboques anotados); queimados e aprovados intactos.

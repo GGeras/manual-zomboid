@@ -2,10 +2,10 @@
 ep: 37
 tema: Costura
 responsavel: jose
-status: rascunho
+status: aprovado
 build: B42.22
 fatos: [cost-defesa, cost-furo, cost-segurou-furou, cost-material, cost-tecidos, cost-nivel, cost-furo-remendo, cost-acolchoar, cost-restaurar, cost-um-por-parte]
-video: rascunho v1 do roteiro (05/12); sem cenas, sem voz, sem prévia, sem capa
+video: v5 (05/12) com voz real, capa v5 pronta; final pelo ferramentas/final-ep37.bat
 ---
 
 # EP 37 — Costura · ROTEIRO v1 (rascunho, 05/12/2026)

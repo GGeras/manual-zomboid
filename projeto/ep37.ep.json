@@ -2,6 +2,18 @@
  "_ajuda": "Preencha e rode: python3 pipeline/build.py 37   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i",
  "num": "37",
  "nome": "Costura",
+ "fatos": [
+  "cost-defesa",
+  "cost-furo",
+  "cost-segurou-furou",
+  "cost-material",
+  "cost-tecidos",
+  "cost-nivel",
+  "cost-furo-remendo",
+  "cost-acolchoar",
+  "cost-restaurar",
+  "cost-um-por-parte"
+ ],
  "vo": "audio/n37.mp3",
  "vo_db": 1.5,
  "musica": "where_is_everyone",
@@ -11,58 +23,87 @@
   [
    "zombierand1",
    {
-    "c": 0,
-    "dt": 1.0
+    "f": 0,
+    "dt": 0.9
    },
    -21
   ],
   [
    "zombiebite",
    {
-    "c": 5,
-    "dt": 0.4
+    "f": 0,
+    "dt": 1.2
    },
-   -10
+   -17
+  ],
+  [
+   "PZ_ClothesRipping",
+   {
+    "f": 0,
+    "dt": 1.4
+   },
+   -12
+  ],
+  [
+   "zombiebite",
+   {
+    "f": 2,
+    "dt": 1.0
+   },
+   -16
+  ],
+  [
+   "PZ_ClothesRipping",
+   {
+    "f": 2,
+    "dt": 2.1
+   },
+   -14
+  ],
+  [
+   "PZ_ClothesRipping",
+   {
+    "f": 7,
+    "dt": 2.65
+   },
+   -22
   ]
  ],
  "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
  "capa": {
-  "t": 10.0,
+  "t": 3.6,
   "zoom": 1.15,
   "pos": "50% 55%",
   "tint": "rgba(0,0,0,.15)",
   "linhas": [
    [
-    "LINHA 1",
+    "FUROU?",
     "osso"
    ],
    [
-    "LINHA 2",
-    "osso"
-   ],
-   [
-    "PALAVRA",
+    "SEM DEFESA",
     "vermelho"
    ]
   ],
   "gancho": {
    "tipo": "selo",
-   "texto": "GANCHO CURTO",
+   "texto": "B42",
    "cor": "#e0263f"
   }
  },
  "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
  "post": {
-  "titulo": "Titulo buscavel (ate ~75 caracteres)",
-  "gancho": "Frase de gancho (ate 125 caracteres).",
+  "titulo": "Como costurar e remendar roupa no Project Zomboid (B42)",
+  "gancho": "Furou a jaqueta? Aquela parte fica sem defesa nenhuma.",
   "pontos": [
-   "ponto 1",
-   "ponto 2",
-   "ponto 3",
-   "ponto 4",
-   "ponto 5"
+   "A defesa é a chance de o ataque não ferir; as camadas somam, até 100",
+   "Para remendar: agulha, linha e tecido limpo",
+   "Defesa máxima do remendo (arranhão/mordida): Couro 20/10, Jeans 10/5, Pano 5/0",
+   "Remendar Furo deixa só o remendo; Adicionar Acolchoamento soma com a roupa",
+   "Costura 8 e tecido igual ao da roupa: o furo é totalmente restaurado",
+   "Cabe um remendo por parte de cada peça"
   ],
-  "pergunta": "Pergunta para comentarios?",
+  "pergunta": "Qual peça você remendaria primeiro?",
   "tags": [
    "pzdicas",
    "projectzomboidbr",
