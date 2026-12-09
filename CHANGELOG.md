@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-09 · bruno (Claude) · `oficinaMetal()` 3ª revisão: mureta baixa de pedra fechando o pátio (oeste, sul, leste), junção com mureta e quinas em diagonal, pátio sem vegetação e mata a 3 ladrilhos.
 - 2026-12-09 · bruno (Claude) · `oficinaMetal()` 2ª revisão da junção: ligação mais larga (i 14..19), muro que desce passa para x = 19,5 e o caminho entre forja e olaria fica à vista; estações da olaria reposicionadas.
 - 2026-12-09 · bruno (Claude) · `oficinaMetal()` revisão do Bruno (rascunho no mapa): forja e olaria unidas numa base só (pedra no centro, cascalho na borda), muro de pedra contínuo em escada no lugar do muro W da olaria, vegetação mais densa e afastada da base; trilha de terra sai.
 - 2026-12-09 · bruno (Claude) · `oficinaMetal()` ganha a **olaria** (anotação do Jose na Central, ponto do mapa): 2º setor a sudeste da forja no mesmo padrão (muro de pedra, cascalho, lajes), trilha de terra, Forno Avançado, Forno Primitivo, Prensa Manual, Roda de Oleiro Simples e Bancada de Cerâmica do jogo (8 sprites novos em `assets/tiles`), barris de água e mata própria. Forja intacta; EP40 (aprovado) chama `{ olaria: false }`. Corrigido `catalogo_central.py` (quebras de linha literais do #181 impediam rodar).

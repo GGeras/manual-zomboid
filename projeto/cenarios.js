@@ -1236,7 +1236,8 @@ export function oficinaMetal(x0, z0, o = {}) {
   const CASC = ['blends_street_01_48', 'blends_street_01_53', 'blends_street_01_54', 'blends_street_01_55'];   // Chão de Cascalho do jogo (GravelFloor / saco de cascalho: blends_street_01_55 e variações)
   // olaria (09/12): ver o bloco OLARIA abaixo. Ligada, forja + ligação + olaria viram UMA base (pedra no centro, cascalho na borda)
   const olaria = o.olaria !== false, OI = 16, OJ = 8, ON = 8, OM = 6;   // olaria: ladrilhos i 16..24, j 8..14; ligação: i 14..19, j 0..7
-  const BASE = [[0, 0, N, M], [N + 1, 0, 19, 7], [OI, OJ, OI + ON, OJ + OM]], naBase = (i, j) => BASE.some(([a, b, c, d]) => i >= a && i <= c && j >= b && j <= d);
+  const CHANFRO = [[12, 6], [13, 6], [13, 7], [14, 8], [15, 8], [15, 9]];   // 3ª revisão: quinas internas em diagonal (junção mais natural)
+  const BASE = [[0, 0, N, M], [N + 1, 0, 19, 7], [OI, OJ, OI + ON, OJ + OM], ...CHANFRO.map(([i, j]) => [i, j, i, j])], naBase = (i, j) => BASE.some(([a, b, c, d]) => i >= a && i <= c && j >= b && j <= d);
   if (!olaria) {
     C.chao(CASC, 0, 0, N, M, { seed: 7, y: .016 });                            // revisão 3: cascalho só numa faixa em volta das lajes
     C.chao(LAJE, 1, 1, N - 1, M - 1, { y: .02 });                                 // lajes de pedra = piso principal: forjas, bigorna e bancadas
@@ -1284,7 +1285,8 @@ export function oficinaMetal(x0, z0, o = {}) {
     // revisão 09/12 (rascunho do Bruno no mapa): sem muro W da olaria nem o começo do muro N dela; muro de pedra contínuo:
     // N da forja até i 19, desce em x = 19.5 (borda W dos ladrilhos i 20, j 0..7) e segue como muro N da olaria (i 20..24).
     // 2ª revisão: ligação mais larga (i 14..19) para o caminho entre as áreas aparecer na frente do muro que desce
-    for (let j = 0; j <= 7; j++) C.parede('W', 'walls_pedra_96', 20, j, { off: (j % 2) * .004 });
+    // 3ª revisão: o trecho que desce vira mureta baixa (h .8, mais baixa que as paredes do lado da câmera): a junção fica à vista na isométrica
+    for (let j = 0; j <= 7; j++) C.parede('W', 'walls_pedra_96', 20, j, { off: (j % 2) * .004, h: .8 });
     for (let i = 20; i <= OI + ON; i++) C.parede('N', 'walls_pedra_97', i, OJ, { off: (i % 2) * .004 });
     Object.assign(E, { fornoAvancado: { i: 20, j: 9 }, fornoPrimitivo: { i: 22, j: 9 }, prensa: { i: 23, j: 11 }, roda: { i: 18, j: 10 }, bancadaCeramica: { i: 21, j: 12 }, barrisOlaria: { i: 17, j: 12 } });
     C.obj(f + '01_58', E.fornoAvancado.i, E.fornoAvancado.j, { w: 1, d: 1 }); T(f + '01_57', E.fornoAvancado.i, E.fornoAvancado.j + 1);   // chaminé sem 'solida' (vão do desenho)
@@ -1294,22 +1296,32 @@ export function oficinaMetal(x0, z0, o = {}) {
     BANC = [C.obj(f + '01_69', E.bancadaCeramica.i, E.bancadaCeramica.j, { w: 1, d: 1 }), C.obj(f + '01_68', E.bancadaCeramica.i, E.bancadaCeramica.j + 1, { w: 1, d: 1 })];
     C.obj('crafted_02_48', E.barrisOlaria.i, E.barrisOlaria.j, { w: .7, d: .7 }); C.obj('crafted_02_51', E.barrisOlaria.i, E.barrisOlaria.j + 1, { w: .7, d: .7 });
   }
-  const AF = 2;   // com olaria: vegetação a 1.5 ladrilho da base (antes encostava na borda do cascalho)
-  const naOlaria = (i, j) => olaria && BASE.some(([a, b, c, d]) => i > a - AF && i < c + AF && j > b - AF && j < d + AF);
+  // 3ª revisão (rascunho do Bruno): com olaria, o pátio inteiro (forja, ligação, olaria e terreiro do carvão) fica fechado — muro de pedra alto ao norte,
+  // mureta baixa de pedra (o mesmo StoneWall, h .8) a oeste (x = -0.5), ao sul (z = 18.5) e a leste (x = 24.5) — sem capim/árvore dentro e a mata a 3 ladrilhos
+  const dentro = (i, j, m = 0) => i > -.5 - m && i < 24.5 + m && j > -.5 - m && j < 18.5 + m && !(i > 19.5 + m && j < 7.5 - m);
+  if (olaria) {
+    const BX = { h: .8 };
+    for (let j = M + 1; j <= 18; j++) C.parede('W', 'walls_pedra_96', 0, j, { ...BX, off: (j % 2) * .004 });
+    for (let i = 0; i <= 24; i++) C.parede('N', 'walls_pedra_97', i, 19, { ...BX, off: (i % 2) * .004 });
+    for (let j = OJ; j <= 18; j++) C.parede('W', 'walls_pedra_96', 25, j, { ...BX, off: (j % 2) * .004 });
+  }
   // natureza em volta (só sprites do jogo): mata atrás do muro e nas laterais, capim/plantas em manchas fora das áreas de trabalho
-  const livre = (i, j) => (i > -1 && i < N + .8 && j > -.8 && j < M + 1) || (i > 5 && i < 8 && j > 5 && j < 12) || (i > 2.2 && i < 11 && j > 11.2 && j < 17.8) || naOlaria(i, j);
-  enfeita(C, [-5, -3, N + 5, 20], { n: olaria ? 160 : 90, seed: 41, livre });
-  enfeita(C, [-6, -9, N + 6, -1.5], { n: olaria ? 70 : 40, seed: 43, folhas: 30 });
-  borda(C, [-5, -4.5, N + 5, 21], { seed: 45, aberto: (i, j) => olaria && i > 14.5 && j > -3.5 && j < 17.5 });   // com olaria: abre o lado leste da mata (ligação e olaria)
-  const longe = ([i, j]) => !naOlaria(i, j);   // com olaria: arbusto/árvore fixos que caem na base ou colados nela saem
-  [[-2.5, 7], [N + 2, 7.5], [-1.5, 11], [N + 1.5, 12], [1, 8.5], [12, 9.5]].map((p, k) => [p, k]).filter(([p]) => longe(p)).forEach(([[i, j], k]) => C.obj(ARBUSTO[k % ARBUSTO.length], i, j, { w: .6, d: .6 }));
-  [[-3, 3], [N + 3, 2], olaria ? [N + .5, 18.5] : [N + 2.5, 15], [-2, 16]].map((p, k) => [p, k]).filter(([p]) => longe(p)).forEach(([[i, j], k]) => arvore(C, i, j, 'verao', k));
-  if (olaria) {   // mata da ligação e da olaria: atrás do muro (norte e leste), à direita e embaixo; o lado da forja (oeste) fica aberto
-    enfeita(C, [N + 5, -6, N + 15, 21], { n: 150, seed: 47, livre });
-    enfeita(C, [-6, 16, N + 6, 23], { n: 50, seed: 51, livre });
-    borda(C, [20, -4.5, N + 14.5, 21], { seed: 49, aberto: (i, j) => i < OI + ON + AF + .5 && j > OJ - AF - .5 && j < 19 });
-    [[OI + ON + 3, OJ + 1], [OI + ON + 3.5, OJ + 5.5], [OI + 3, OJ + OM + 3.5], [21, 2], [23.5, 4]].forEach(([i, j], k) => C.obj(ARBUSTO[(k + 2) % ARBUSTO.length], i, j, { w: .6, d: .6 }));
-    [[20.5, -1], [N + 1, 19.5]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k + 5));
+  if (!olaria) {
+    const livre = (i, j) => (i > -1 && i < N + .8 && j > -.8 && j < M + 1) || (i > 5 && i < 8 && j > 5 && j < 12) || (i > 2.2 && i < 11 && j > 11.2 && j < 17.8);
+    enfeita(C, [-5, -3, N + 5, 20], { n: 90, seed: 41, livre });
+    enfeita(C, [-6, -9, N + 6, -1.5], { n: 40, seed: 43, folhas: 30 });
+    borda(C, [-5, -4.5, N + 5, 21], { seed: 45 });
+    [[-2.5, 7], [N + 2, 7.5], [-1.5, 11], [N + 1.5, 12], [1, 8.5], [12, 9.5]].forEach(([i, j], k) => C.obj(ARBUSTO[k % ARBUSTO.length], i, j, { w: .6, d: .6 }));
+    [[-3, 3], [N + 3, 2], [N + 2.5, 15], [-2, 16]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k));
+  } else {
+    const AF = 3, livre = (i, j) => dentro(i, j, AF);
+    enfeita(C, [-10, -10, 32, 26], { n: 340, seed: 41, livre });
+    enfeita(C, [-9, -10, 31, -3], { n: 80, seed: 43, folhas: 40, livre });
+    borda(C, [-7.5, -7, 29, 23.5], { seed: 45 });
+    borda(C, [21, -4.5, 29, 4], { seed: 49, passo: 2.6, aberto: (i, j) => livre(i, j) });   // mata atrás do muro da junção
+    [[-4.5, 3], [-5, 11], [-4.5, 17], [4, 22.5], [13, 23], [21, 22.5], [28, 12], [28.5, 18], [9, -4.5], [16, -4], [24, 3.5], [27.5, 6]]
+      .forEach(([i, j], k) => C.obj(ARBUSTO[k % ARBUSTO.length], i, j, { w: .6, d: .6 }));
+    [[-5.5, 7], [-5, 20], [8, 24], [18, 24.5], [28.5, 22], [28, 1], [22.5, -1.5], [3, -5]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k));
   }
   return { C, E, ANV, MF, MT, ML, RODA, BANC };
 }
