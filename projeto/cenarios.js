@@ -1237,6 +1237,7 @@ export function oficinaMetal(x0, z0, o = {}) {
   // olaria (09/12): ver o bloco OLARIA abaixo. Ligada, forja + ligação + olaria viram UMA base (pedra no centro, cascalho na borda)
   const olaria = o.olaria !== false, OI = 16, OJ = 8, ON = 8, OM = 6;   // olaria: ladrilhos i 16..24, j 8..14; ligação: i 14..19, j 0..7
   const CHANFRO = [[12, 6], [13, 6], [13, 7], [14, 8], [15, 8], [15, 9]];   // 3ª revisão: quinas internas em diagonal (junção mais natural)
+  const HM = 1.15;   // altura da mureta de pedra (4ª revisão: .8 parecia meio-fio); muro do jogo = WALL_H ≈ 2,45
   const BASE = [[0, 0, N, M], [N + 1, 0, 19, 7], [OI, OJ, OI + ON, OJ + OM], ...CHANFRO.map(([i, j]) => [i, j, i, j])], naBase = (i, j) => BASE.some(([a, b, c, d]) => i >= a && i <= c && j >= b && j <= d);
   if (!olaria) {
     C.chao(CASC, 0, 0, N, M, { seed: 7, y: .016 });                            // revisão 3: cascalho só numa faixa em volta das lajes
@@ -1285,8 +1286,8 @@ export function oficinaMetal(x0, z0, o = {}) {
     // revisão 09/12 (rascunho do Bruno no mapa): sem muro W da olaria nem o começo do muro N dela; muro de pedra contínuo:
     // N da forja até i 19, desce em x = 19.5 (borda W dos ladrilhos i 20, j 0..7) e segue como muro N da olaria (i 20..24).
     // 2ª revisão: ligação mais larga (i 14..19) para o caminho entre as áreas aparecer na frente do muro que desce
-    // 3ª revisão: o trecho que desce vira mureta baixa (h .8, mais baixa que as paredes do lado da câmera): a junção fica à vista na isométrica
-    for (let j = 0; j <= 7; j++) C.parede('W', 'walls_pedra_96', 20, j, { off: (j % 2) * .004, h: .8 });
+    // 3ª revisão: o trecho que desce vira mureta baixa (h HM, mais baixa que as paredes do lado da câmera): a junção fica à vista na isométrica
+    for (let j = 0; j <= 7; j++) C.parede('W', 'walls_pedra_96', 20, j, { off: (j % 2) * .004, h: HM });
     for (let i = 20; i <= OI + ON; i++) C.parede('N', 'walls_pedra_97', i, OJ, { off: (i % 2) * .004 });
     Object.assign(E, { fornoAvancado: { i: 20, j: 9 }, fornoPrimitivo: { i: 22, j: 9 }, prensa: { i: 23, j: 11 }, roda: { i: 18, j: 10 }, bancadaCeramica: { i: 21, j: 12 }, barrisOlaria: { i: 17, j: 12 } });
     C.obj(f + '01_58', E.fornoAvancado.i, E.fornoAvancado.j, { w: 1, d: 1 }); T(f + '01_57', E.fornoAvancado.i, E.fornoAvancado.j + 1);   // chaminé sem 'solida' (vão do desenho)
@@ -1297,13 +1298,28 @@ export function oficinaMetal(x0, z0, o = {}) {
     C.obj('crafted_02_48', E.barrisOlaria.i, E.barrisOlaria.j, { w: .7, d: .7 }); C.obj('crafted_02_51', E.barrisOlaria.i, E.barrisOlaria.j + 1, { w: .7, d: .7 });
   }
   // 3ª revisão (rascunho do Bruno): com olaria, o pátio inteiro (forja, ligação, olaria e terreiro do carvão) fica fechado — muro de pedra alto ao norte,
-  // mureta baixa de pedra (o mesmo StoneWall, h .8) a oeste (x = -0.5), ao sul (z = 18.5) e a leste (x = 24.5) — sem capim/árvore dentro e a mata a 3 ladrilhos
+  // mureta baixa de pedra (o mesmo StoneWall, h HM) a oeste (x = -0.5), ao sul (z = 18.5) e a leste (x = 24.5) — sem capim/árvore dentro e a mata a 3 ladrilhos
   const dentro = (i, j, m = 0) => i > -.5 - m && i < 24.5 + m && j > -.5 - m && j < 18.5 + m && !(i > 19.5 + m && j < 7.5 - m);
   if (olaria) {
-    const BX = { h: .8 };
+    const BX = { h: HM };
     for (let j = M + 1; j <= 18; j++) C.parede('W', 'walls_pedra_96', 0, j, { ...BX, off: (j % 2) * .004 });
     for (let i = 0; i <= 24; i++) C.parede('N', 'walls_pedra_97', i, 19, { ...BX, off: (i % 2) * .004 });
     for (let j = OJ; j <= 18; j++) C.parede('W', 'walls_pedra_96', 25, j, { ...BX, off: (j % 2) * .004 });
+    // 4ª revisão (Bruno: "muretas pequenas e parecendo bugadas, detalhes nas quinas"): o desenho recortado é um plano sem topo — ganha capeamento
+    // de pedra (dá espessura) e pilaretes nas quinas e nas pontas que encostam no muro alto (escondem a emenda). Cores tiradas do StoneWall do jogo.
+    // textura = pedras do próprio StoneWall do jogo (miolo do desenho walls_pedra_97), em pedaços de 1 ladrilho para não esticar
+    const tex = new THREE.CanvasTexture(document.createElement('canvas')); tex.colorSpace = THREE.SRGBColorSpace;
+    const pr = new Promise(res => { const im = new Image(); im.onload = () => { const cv = tex.image; cv.width = cv.height = 64; cv.getContext('2d').drawImage(im, 72, 88, 48, 48, 0, 0, 64, 64); tex.needsUpdate = true; res(); };
+      im.onerror = () => res(); im.src = './assets/tiles/walls_pedra_97.png'; });
+    if (window.__TILES) window.__TILES.push(pr);
+    const mt = c => new THREE.MeshBasicMaterial({ map: tex, color: c }), mFrente = mt('#ffffff'), mLado = mt('#bdb5ad'), mTopo = mt('#ece6e0');
+    const MATS = [mFrente, mLado, mTopo, mLado, mFrente, mLado];   // +x, -x, +y, -y, +z, -z (a câmera olha de +x/+z)
+    const bloco = (x, z, w, d, y0, h) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), MATS); m.position.set(x, y0 + h / 2, z); C.G.add(m); return m; };
+    const capa = (x0, z0, x1, z1) => { const n = Math.round(Math.abs(x1 - x0) + Math.abs(z1 - z0)), dx = (x1 - x0) / n, dz = (z1 - z0) / n;
+      for (let k = 0; k < n; k++) bloco(x0 + dx * (k + .5), z0 + dz * (k + .5), Math.abs(dx) + .22, Math.abs(dz) + .22, HM - .02, .1); };
+    [[-.5, M + .5, -.5, 18.5], [-.5, 18.5, 24.5, 18.5], [24.5, OJ - .5, 24.5, 18.5], [19.5, -.5, 19.5, 7.5]].forEach(([a, b, c, d]) => capa(a, b, c, d));
+    [[-.5, M + .5], [-.5, 18.5], [24.5, 18.5], [24.5, OJ - .5], [19.5, -.5], [19.5, 7.5], [-.5, 12], [6, 18.5], [12.5, 18.5], [19, 18.5], [24.5, 13]]
+      .forEach(([x, z]) => bloco(x, z, .34, .34, 0, HM + .16));   // pilaretes: quinas, pontas e a cada ~6 ladrilhos
   }
   // natureza em volta (só sprites do jogo): mata atrás do muro e nas laterais, capim/plantas em manchas fora das áreas de trabalho
   if (!olaria) {
