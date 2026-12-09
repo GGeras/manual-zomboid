@@ -43,7 +43,9 @@ const ICON = {
 };
 const k_end = k => k;
 // moodle real do jogo: H.moodle(k, 'pz:Mood_Panicked', ...) ou 'pz:Status_Hunger' (arquivos em assets/moodles)
-const pzMoodle = (n, ok) => `<i class="pzbg" style="background:${ok ? '#4f9a2c' : '#b3142c'}"></i><img src="./assets/moodles/${n}.png"><img src="./assets/moodles/_Moodles_BGoutline.png">`;
+// fundo pela regra do jogo (MoodlesUI.render: cinza 0,5 → verde/vermelho puro, nível/4; mesma conta do moodle.js), revisão 09/12. Nível padrão 3.
+const moodleCor = (bom, nv) => '#' + (bom ? [0, 1, 0] : [1, 0, 0]).map(v => Math.round((.5 + (v - .5) * Math.max(0, Math.min(4, nv)) / 4) * 255).toString(16).padStart(2, '0')).join('');
+const pzMoodle = (n, ok, nv = 3) => `<i class="pzbg" style="background:${moodleCor(ok, nv)}"></i><img src="./assets/moodles/${n}.png"><img src="./assets/moodles/_Moodles_BGoutline.png">`;
 const svgIcon = (k, s = 86) => `<svg width="${s}" height="${s}" viewBox="0 0 90 90">${ICON[k]}</svg>`;
 // ---- cenas ----
 const SC = EP.scenes.map((s, k) => {
@@ -80,8 +82,8 @@ titles.forEach((t, n) => { const at = (n === 0 || titles[n - 1].s !== t.s) ? Mat
 // ---- helpers de HUD ----
 const H = {
   F, C, M, el, svgIcon, sc: k => SC[k].sec,
-  moodle(k, icon, tag, at, ok = false, off = null, top = 640) { const k0 = k, s = SC[k].sec, id = nid('m'), tid = nid('mt');
-    const pz = icon.startsWith('pz:'), m = el('div', 'moodle ' + (pz ? 'pz' : ok ? 'mood-ok' : 'mood-bad'), pz ? pzMoodle(icon.slice(3), ok) : svgIcon(icon), s, `top:${top}px`); m.id = id;
+  moodle(k, icon, tag, at, ok = false, off = null, top = 640, nivel = 3) { const k0 = k, s = SC[k].sec, id = nid('m'), tid = nid('mt');
+    const pz = icon.startsWith('pz:'), m = el('div', 'moodle ' + (pz ? 'pz' : ok ? 'mood-ok' : 'mood-bad'), pz ? pzMoodle(icon.slice(3), ok, nivel) : svgIcon(icon), s, `top:${top}px`); m.id = id;
     const t = el('div', 'mtag', tag, s, `top:${top + 152}px;color:${ok ? 'var(--green)' : 'var(--red2)'}`); t.id = tid;
     M.enter('#' + id, { at, frames: 9, ease: 'crashIn', from: { scale: 2.4, rotation: -12 } }); M.enter('#' + tid, { at: at + 4, frames: 8, from: { y: 20 } });
     M.kf('#' + id, 'rotation', [[at + 12, 0], [at + 15, -6], [at + 18, 6], [at + 21, 0]]);
