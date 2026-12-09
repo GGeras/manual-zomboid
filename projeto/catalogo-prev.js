@@ -9,6 +9,7 @@ import { setCam, pose, light, S, Z, PZ, THREE, scene, strike, shoveAt, stompAt, 
 import * as CEN from './cenarios.js';
 import { fire, rain, inHand, inHandL, bottle, itGas, collector, COL, pot, potAt, tub, itPlanks, itNails, itBags, itMag, itScrap, house, HX, HZ, river, RVX, RVZ } from './sets.js';
 import { cena } from './tiles.js';
+import { moodleHTML, moodleBalanco } from './moodle.js';
 import { empunhadura, machadoNaMao } from './empunhar.js';
 import { tomarRemedio, quadroPills, DUR as DUR_PILLS } from './tomar.js';
 
@@ -49,6 +50,8 @@ function clima(nome) {
     return { FR: F4, render: f => { light('day'); CEN.clima('chuva', .8); R.show(f); rain(R.p.x, R.p.z, f, 1); CEN.clarao(Math.max(CEN.raio(f, 18), CEN.raio(f, 78))); } }; }
   if (nome === 'clima') { const R = lugar('verao'), K = ['sol', 'chuva', 'neblina', 'neve', 'gelo'];   // as 5 camadas, 24 quadros cada
     return { FR: F4, render: f => { light('day'); R.show(f); CEN.clima(K[Math.min(K.length - 1, Math.floor(f / 24))], 1); } }; }
+  if (nome === 'neblina') { const R = lugar('verao');   // névoa do jogo (09/12): entra aos poucos e anda com o vento; círculo limpo em volta do personagem
+    return { FR: 150, render: f => { light('day'); CEN.clima('', 0); R.show(f); CEN.neblina(f, Math.min(1, .15 + f / 60), { at: [R.p.x, 1, R.p.z] }); } }; }
   if (nome === 'coneLuz') { const R = lugar('verao'), cone = CEN.coneLuz(R.L.C, 0, -1, { len: 5.4, wide: 5 });   // facho no chão à noite (EP17)
     return { FR: F4, render: f => { light('dark'); CEN.clima('', 0); R.show(f); CEN.tileLuz('#55607e'); cone.visible = true; } }; }   // noite como no EP17
   if (nome === 'luzInterior') { const Q = CEN.quarto(LX, LZ, { cama: ['furniture_bedding_01_27', 'furniture_bedding_01_26'] }), p = Q.at(2.5, 2.5);
@@ -205,6 +208,17 @@ export function caixaPesca() {
     setCam(p.x + .2, p.z + .1, 3.4, .8, { still: true }); } };
 }
 
+// ---------- interface: moodles do HUD como no jogo (moodle.js): entram um a um no canto direito, com o balanço do jogo e a cor do nível ----------
+const MOODLES_PREV = [['Status_Hunger', false, 1, 10], ['Status_Thirst', false, 2, 34], ['Mood_Panicked', false, 3, 58], ['Status_Bleeding', false, 4, 82]];
+function tela(nome) {
+  if (nome !== 'moodle') return null;
+  const R = lugar('verao'), TAM = 112, GAP = 10, D = document.getElementById('gl'), col = document.createElement('div');
+  col.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5'; D.parentNode.appendChild(col);
+  const el = MOODLES_PREV.map(([ic, bom, nv]) => { const m = document.createElement('div'); m.style.cssText = `position:absolute;width:${TAM}px;height:${TAM}px;opacity:0`; m.innerHTML = moodleHTML(ic, bom, nv); col.appendChild(m); return m; });
+  return { FR: 150, render: f => { light('day'); CEN.clima('', 0); R.show(f);
+    let y = 300; MOODLES_PREV.forEach(([, , , ent], k) => { const m = el[k], a = f - ent; m.style.opacity = a >= 0 ? 1 : 0; if (a < 0) return;
+      m.style.left = (1080 - 10 * 2.2 - TAM + moodleBalanco(a) * 2.2).toFixed(1) + 'px'; m.style.top = y + 'px'; y += TAM + GAP * 2.2; }); } };   // 2,2 = escala do HUD do jogo (1080 px de largura)
+}
 export function montar(cat, nome) {
   if (cat === 'modelo' && nome === 'tacklebox') return caixaPesca();
   if (cat === 'animacao' && nome === 'cow_onhook') return ganchoVaca();
@@ -214,6 +228,7 @@ export function montar(cat, nome) {
   if (cat === 'acao') return acao(nome);
   if (cat === 'efeito') return efeito(nome);
   if (cat === 'movel') return movel(nome);
+  if (cat === 'tela') return tela(nome);
   return null;
 }
 // ---------- móveis, eletrodomésticos e construções: sprite do jogo numa caixa 3D (regra 14), no ladrilho, câmera dos vídeos ----------
@@ -226,10 +241,11 @@ function movel(nome) {
 }
 // ids que têm prévia aqui (o previas_catalogo.py usa a mesma lista: manter em dia)
 export const IDS = {
-  clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior'],
+  clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior', 'neblina'],
   acao: ['swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold', 'flinch', 'jolt', 'attack', 'bite', 'zdead1', 'zdead2',
     'machadoNaMao', 'inHand', 'inHandL'],
   efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire'],
   cenario: ['raio'],   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
+  tela: ['moodle'],   // 09/12: moodles do HUD (moodle.js)
   objeto: ['collector', 'pot', 'bottle', 'tubWater', 'itPlanks', 'itBags', 'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'],
 };
