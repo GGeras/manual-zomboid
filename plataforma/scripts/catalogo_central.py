@@ -300,8 +300,7 @@ def nichos():
     linhas = req('GET', f'{url}/rest/v1/cenario_nichos?select=item_id,nichos&order=item_id', cab)
     mapa = {r['item_id'].removeprefix('cenario.'): sorted(r['nichos']) for r in linhas if r['nichos']}
     canal = RAIZ / 'canal'
-    (canal / 'cenarios-nichos.json').write_text(json.dumps(mapa, ensure_ascii=False, indent=1, sort_keys=True) + '
-', encoding='utf-8')
+    (canal / 'cenarios-nichos.json').write_text(json.dumps(mapa, ensure_ascii=False, indent=1, sort_keys=True) + '\n', encoding='utf-8')
     por = {}
     for c, ns in mapa.items():
         for n in ns:
@@ -311,9 +310,7 @@ def nichos():
           'Regra (CLAUDE.md 12): vídeo novo usa o cenário do nicho; sem cenário adaptado, perguntar ao Jose ANTES de criar rascunhos.', '',
           '| nicho/uso | cenários |', '|---|---|']
     md += [f'| {n} | {", ".join(f"`{c}`" for c in sorted(cs))} |' for n, cs in sorted(por.items())]
-    (canal / 'cenarios-nichos.md').write_text('
-'.join(md) + '
-', encoding='utf-8')
+    (canal / 'cenarios-nichos.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print(f'{len(mapa)} cenário(s), {len(por)} nicho(s) -> canal/cenarios-nichos.json e .md')
 
 
