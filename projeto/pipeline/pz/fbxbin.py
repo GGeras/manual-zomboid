@@ -57,6 +57,7 @@ def _modelo_da_geom(top, objs, geom):
 
 def fbx_bin(path, length=None, up_z=None, geom=None, real=False, bruto=False):
     b = open(path, 'rb').read(); assert b[:18] == b'Kaydara FBX Binary', path
+    auto = up_z == 'auto'   # revisão 09/12: o 'auto' vira True/False pela PreRotation logo abaixo e a marca 'zup' sumia do retorno (o add_itens girava de novo pelo eixo fino)
     ver = struct.unpack_from('<I', b, 23)[0]; top = _nodes(b, 27, ver, len(b))
     objs = _find(top, 'Objects')[2]
     if geom is None and up_z != 'auto' and not real: g = _find(objs, 'Geometry')[2]   # caminho de sempre (WorldItems)
@@ -90,7 +91,7 @@ def fbx_bin(path, length=None, up_z=None, geom=None, real=False, bruto=False):
     P[:, 0] -= c[0]; P[:, 2] -= c[2]; P[:, 1] -= mn[1]
     ext = mx - mn; k = (length / max(ext)) if length else 1; P *= k
     r4 = lambda a: [round(float(x), 4) for x in a]
-    return {'pos': r4(P.flatten()), 'nrm': r4(nrm), 'uv': r4(uv), 'idx': list(range(len(P))), 'tex': None, 'frame': None, 'ext': r4(ext * k), **({'zup': bool(zup)} if up_z == 'auto' else {})}
+    return {'pos': r4(P.flatten()), 'nrm': r4(nrm), 'uv': r4(uv), 'idx': list(range(len(P))), 'tex': None, 'frame': None, 'ext': r4(ext * k), **({'zup': bool(zup)} if auto else {})}
 
 if __name__ == '__main__':
     import sys
