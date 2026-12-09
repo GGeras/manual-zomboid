@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-09 · bruno (Claude) · `oficinaMetal()` 5ª revisão (fidelidade): sai o capeamento/pilaretes inventados; muro do lado da câmera cortado com a altura do molde de corte do jogo (20 px), oeste com StoneWall inteiro; olaria ampliada para a esquerda (i 12..24) com as estações espaçadas.
 - 2026-12-09 · bruno (Claude) · `oficinaMetal()` 4ª revisão: mureta de pedra mais alta, com capeamento e pilaretes (textura do StoneWall do jogo) nas quinas e emendas; acabou o aspecto de meio-fio e as quinas abertas.
 - 2026-12-09 · bruno (Claude) · `oficinaMetal()` 3ª revisão: mureta baixa de pedra fechando o pátio (oeste, sul, leste), junção com mureta e quinas em diagonal, pátio sem vegetação e mata a 3 ladrilhos.
 - 2026-12-09 · bruno (Claude) · `oficinaMetal()` 2ª revisão da junção: ligação mais larga (i 14..19), muro que desce passa para x = 19,5 e o caminho entre forja e olaria fica à vista; estações da olaria reposicionadas.
