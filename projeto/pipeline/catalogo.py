@@ -265,7 +265,7 @@ def inventario():
             continue
         cat = 'clima' if n in CLIMA else 'objeto' if n in OBJ else 'cenario'
         # a mata viva faz parte do lugar floresta: mudou ela, a floresta volta para revisão
-        add('%s.%s' % (cat, n), n, cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else '') + (''.join(l for l in prev.splitlines() if 's_tosleep' in l) if n == 'COLCHAO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'ARBUSTO'" in l) if n == 'ARBUSTO' else ''), usos(palavra(n)),
+        add('%s.%s' % (cat, n), n, cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else '') + (''.join(l for l in prev.splitlines() if 's_tosleep' in l) if n == 'COLCHAO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'ARBUSTO'" in l) if n == 'ARBUSTO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'neblina'" in l or 'CEN.neblina(' in l) if n == 'neblina' else ''), usos(r'neblina\(' if n == 'neblina' else palavra(n)),   # neblina(): a função do jogo, não a camada clima('neblina')
             'video' if cat == 'clima' else 'imagem')
 
     # sets.js
@@ -312,6 +312,9 @@ def inventario():
             models[i:i + 4000] + (rot.group(0) if rot else '') + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else '') + (vari_txt(n[2:]) if n.startswith('a_') else '') + (bloco(prev, 'caixaPesca') or '' if n == 'tacklebox' else '') + (next((l for l in ler('catalogo.js').splitlines() if 'const alto = Math.max(sz.y' in l), '') if n == 'pillbottle' else ''),   # revisão 09/12: enquadramento pela largura
             usos(citado(n)), 'imagem')
 
+    # interface (09/12): moodle do HUD pela regra do jogo (moodle.js = MoodlesUI.render); prévia em catalogo-prev.js (tela)
+    add('tela.moodle', 'Interface: moodle do HUD (cor do nível e balanço do jogo)', 'tela', 'moodle.js', ler('moodle.js') + (bloco(prev, 'tela') or '') + (bloco(prev, 'MOODLES_PREV') or ''),
+        usos(r'\.moodle\(|moodleHTML|pzMoodle'), 'video', "H.moodle(k, 'pz:Status_Hunger', 'FOME', quadro, false, null, 640, nivel)")
     # telas réplica
     for f in sorted(glob.glob(os.path.join(RAIZ, 'referencias', 'telas-do-jogo', '*.png'))):
         b = os.path.basename(f)[:-4]
