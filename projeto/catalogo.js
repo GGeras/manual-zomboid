@@ -81,7 +81,7 @@ else if (cat === 'personagem' && nome === 'sobrevivente') { clip = 's_idle'; zum
 else if (cat === 'zumbi' && /^\d+$/.test(nome) && Z[+nome]) { clip = 'z_idle'; zumbi = true; h = Z[+nome]; FR = 1; }
 else if (id === 'modelo.tacklebox') { extra = montar(cat, nome); FR = extra.FR; }   // no chão ao lado do personagem (catalogo-prev.js)
 else if (['objeto', 'veiculo', 'modelo'].includes(cat) && (PZ.hasMesh(nome) || (cat === 'veiculo' && PZ.veiculos()[nomeBase]))) { obj = giro(nome, cat); FR = 120; }   // veiculo.car_<chave>[-<skin>]
-else if ((extra = montar(cat, nome))) FR = extra.FR;
+else if ((extra = await montar(cat, nome))) FR = extra.FR;   // await: prévia que carrega dados (tela.item)
 else throw new Error('catalogo: prévia ainda não suportada para ' + id);
 if (h && !PZ.CLIPS.includes(clip)) throw new Error('catalogo: animação ausente: ' + clip);
 const aj = (cat === 'animacao' && (PZ.AJUSTE_CLIP || {})[clip]) || {};   // correções da revisão (pz.js AJUSTE_CLIP)

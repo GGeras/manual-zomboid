@@ -323,6 +323,10 @@ def inventario():
         pre = sorted({n.rsplit('_', 2)[0] for n in re.findall(r'"([a-z]\w+?)"', linha)})
         add('cenario.sprites_' + k, 'Sprites: ' + nm, 'cenario', 'assets/tiles/familias.js#' + k, linha + cod_fam,
             usos(r"'(%s)" % '|'.join(map(re.escape, pre))), 'video')
+    # chip de item (09/12): H.item com o id do jogo → ícone do script + nome PT-BR oficial (assets/items/itens.js, pipeline/pz/itens_icones.py)
+    add('tela.item', 'Interface: chip de item (ícone e nome oficiais do jogo)', 'tela', 'ep-core.js#item', ''.join(l for l in ler('ep-core.js').splitlines() if 'item(k, name' in l or "name.includes('.')" in l or 'PZ_ITENS' in l)
+        + ''.join(l for l in ler('ep.css').splitlines() if l.startswith('.pzitem')) + (bloco(prev, 'chipItem') or '') + (bloco(prev, 'ITENS_PREV') or ''),
+        usos(r'\.items?\('), 'video', "H.item(k, 'Base.Hammer', null, quadro)  // tag null = nome PT-BR oficial")
     # telas réplica
     for f in sorted(glob.glob(os.path.join(RAIZ, 'referencias', 'telas-do-jogo', '*.png'))):
         b = os.path.basename(f)[:-4]

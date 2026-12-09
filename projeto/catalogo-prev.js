@@ -212,7 +212,21 @@ export function caixaPesca() {
 
 // ---------- interface: moodles do HUD como no jogo (moodle.js): entram um a um no canto direito, com o balanço do jogo e a cor do nível ----------
 const MOODLES_PREV = [['Status_Hunger', false, 1, 10], ['Status_Thirst', false, 2, 34], ['Mood_Panicked', false, 3, 58], ['Status_Bleeding', false, 4, 82]];
+// chip de item dos vídeos (ep-core H.item): o id do jogo dá o ícone (script do jogo) e o nome PT-BR oficial (assets/items/itens.js); entrada crashIn de 8 quadros
+const ITENS_PREV = [['Base.Axe', 10], ['Base.WaterBottle', 22], ['Base.Bandage', 34]];
+async function chipItem() {
+  await import('./assets/items/itens.js'); const css = await (await fetch('./ep.css')).text(), st = document.createElement('style');
+  st.textContent = css.split('\n').filter(l => l.startsWith(':root') || l.startsWith('.pzitem')).join('\n'); document.head.appendChild(st);
+  const R = lugar('verao'), D = document.getElementById('gl'), box = document.createElement('div'); box.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5'; D.parentNode.appendChild(box);
+  const sz = 150, gap = 26, x0 = Math.round((960 - (3 * sz + 2 * gap)) / 2 + 20);   // mesma conta do H.items
+  const el = ITENS_PREV.map(([id], k) => { const [ic, pt] = window.PZ_ITENS[id], e = document.createElement('div'); e.className = 'pzitem';
+    e.innerHTML = `<img src="./assets/items/${ic}.png" style="width:${sz - 26}px;height:${sz - 26}px"><b>${pt}</b>`; e.style.cssText = `left:${x0 + k * (sz + gap)}px;top:1380px;width:${sz}px;opacity:0`; box.appendChild(e); return e; });
+  const ent = a => { const t = Math.min(1, a / 8), b = 1 - t; return { sc: 1 + 1.2 * b * b * b - .18 * Math.sin(Math.PI * t) * (t > .5 ? 1 : 0), y: 30 * b * b }; };
+  return { FR: 90, render: f => { light('day'); CEN.clima('', 0); R.show(f);
+    ITENS_PREV.forEach(([, at], k) => { const a = f - at, e = el[k]; e.style.opacity = a >= 0 ? 1 : 0; if (a < 0) return; const { sc, y } = ent(a); e.style.transform = `translateY(${y.toFixed(1)}px) scale(${sc.toFixed(3)})`; }); } };
+}
 function tela(nome) {
+  if (nome === 'item') return chipItem();
   if (nome !== 'moodle') return null;
   const R = lugar('verao'), TAM = 112, GAP = 10, D = document.getElementById('gl'), col = document.createElement('div');
   col.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5'; D.parentNode.appendChild(col);
@@ -268,6 +282,6 @@ export const IDS = {
   efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire'],
   cenario: ['raio', 'sprites_paredes', 'sprites_pisos', 'sprites_portasJanelas', 'sprites_moveis', 'sprites_casa', 'sprites_arvores', 'sprites_plantas', 'sprites_horta',
     'sprites_academia', 'sprites_construcao', 'sprites_acampamento', 'sprites_rua', 'sprites_lugares'],   // 09/12: sprites do jogo por família (assets/tiles/familias.js)   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
-  tela: ['moodle'],   // 09/12: moodles do HUD (moodle.js)
+  tela: ['moodle', 'item'],   // 09/12: moodles do HUD (moodle.js)
   objeto: ['collector', 'pot', 'bottle', 'tubWater', 'itPlanks', 'itBags', 'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'],
 };
