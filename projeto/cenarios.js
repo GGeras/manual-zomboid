@@ -1228,7 +1228,7 @@ export function lago(x0, z0, o = {}) {
 //    pedra de amolar no canto direito; Fornalha Simples no canto esquerdo, junto da forja primitiva (revisão 2); barris abaixo dela; barris encostados no muro W
 //  · lajes de pedra = piso principal (forjas, bigorna, bancadas) com uma faixa de Cascalho do jogo (blends_street_01_55) em volta; trilha de terra pelo capim até o terreiro do CARVÃO (poço, toras); queimado só colado no poço
 //  · bordas: árvores, arbustos e capim do jogo em volta (borda/enfeita), mata atrás do muro
-// Retorna { C, E: { ...posições (ladrilho i, j) das estações }, ANV, MF, MT, ML }. Sprites ORIGINAIS: crafted_01_* / crafted_02_* / crafted_04_* / walls_logs_9x (Tiles2x.pack).
+// Retorna { C, E: { ...posições (ladrilho i, j) das estações }, ANV, MF, MT, ML, RODA, BANC } (RODA/BANC = sprites da roda e da bancada da olaria; null com { olaria: false }). Sprites ORIGINAIS: crafted_01_* / crafted_02_* / crafted_04_* / walls_logs_9x (Tiles2x.pack).
 export function oficinaMetal(x0, z0, o = {}) {
   const C = cena(x0, z0), N = 13, M = 5;
   const LAJE = ['floors_exterior_tilesandstone_01_53'], QUEI = ['floors_burnt_01_1', 'floors_burnt_01_2'];
@@ -1263,12 +1263,42 @@ export function oficinaMetal(x0, z0, o = {}) {
   C.placa('crafted_01_124', E.poco.i, E.poco.j + 1); C.placa('crafted_01_125', E.poco.i + 1, E.poco.j + 1); C.placa('crafted_01_126', E.poco.i + 1, E.poco.j);
   for (let k = 0; k < 4; k++) C.placa('camping_01_32', E.toras.i + (k % 2) * .5, E.toras.j + Math.floor(k / 2) * .6);
   C.obj('carpentry_02_52', 3.8, 14.2, { w: .7, d: .7 });   // (revisão: sem o caixote carpentry_02_16, que aparecia cortado como um armário) C.obj('carpentry_02_68', 4.6, 16.4, { w: .9, d: .9 });
+  // ---------- OLARIA (09/12, anotação do Jose na Central: "área de trabalho de olaria/barro na área marcada, SEM ALTERAR o que já existe da forja") ----------
+  // 2º setor, a sudeste da forja, no MESMO padrão dela (harmonia): muro de pedra N e W (o muro W é a divisão com a forja), faixa de cascalho e lajes de pedra;
+  // ligado à forja por uma trilha de terra pelo capim. Estações = entities do jogo (media/scripts/generated/entities/pottery/workstations, grade face S:
+  // 1ª linha em j, 2ª em j + 1; nomes do Translate/PTBR): Forno Avançado (Kiln_Large: crafted_01_58 / _57) e Forno Primitivo (Kiln_Small: _56) encostados no muro,
+  // como as forjas; Prensa Manual (Hand_Press: _72) no canto direito; Roda de Oleiro Simples (Pottery_Wheel: _65 / _64) e Bancada de Cerâmica (Pottery_Bench: _69 / _68) no meio,
+  // como a bigorna e as bancadas; barris de água (o barro pede água) abaixo do Forno Avançado. { olaria: false } = como era (EP40, aprovado).
+  const olaria = o.olaria !== false, OI = 16, OJ = 8, ON = 8, OM = 6;   // olaria: ladrilhos i 16..24, j 8..14
+  const TRILHA_O = [[11, 6], [12, 7], [13, 8], [13, 9], [13, 10], [13, 11], [14, 12], [14, 13], [15, 14], [15, 15], [16, 15]];   // da frente da forja até a frente da olaria (por fora do muro W)
+  let RODA = null, BANC = null;
+  if (olaria) {
+    C.chao(PISO.grama, N + 15, -10, N + 19, 30, { seed: 6 });                                      // grama a mais a leste (a mata da olaria passa do gramado antigo)
+    C.chao(CASC, OI, OJ, OI + ON, OJ + OM, { seed: 9, y: .016 });
+    C.chao(LAJE, OI + 1, OJ + 1, OI + ON - 1, OJ + OM - 1, { y: .02 });
+    TRILHA_O.forEach(([i, j], k) => C.chao(PISO.terra, i, j, i, j, { y: .016, seed: 30 + k }));
+    for (let i = OI; i <= OI + ON; i++) C.parede('N', 'walls_pedra_97', i, OJ, { off: (i % 2) * .004 });
+    for (let j = OJ; j <= OJ + OM; j++) C.parede('W', 'walls_pedra_96', OI, j, { off: (j % 2) * .004 });
+    Object.assign(E, { fornoAvancado: { i: 17, j: 9 }, fornoPrimitivo: { i: 19, j: 9 }, prensa: { i: 23, j: 9 }, roda: { i: 20, j: 11 }, bancadaCeramica: { i: 22, j: 11 }, barrisOlaria: { i: 17, j: 12 } });
+    C.obj(f + '01_58', E.fornoAvancado.i, E.fornoAvancado.j, { w: 1, d: 1 }); T(f + '01_57', E.fornoAvancado.i, E.fornoAvancado.j + 1);   // chaminé sem 'solida' (vão do desenho)
+    T(f + '01_56', E.fornoPrimitivo.i, E.fornoPrimitivo.j);
+    C.obj(f + '01_72', E.prensa.i, E.prensa.j, { w: 1, d: 1 });
+    RODA = [C.obj(f + '01_65', E.roda.i, E.roda.j, { w: 1, d: 1 }), C.obj(f + '01_64', E.roda.i, E.roda.j + 1, { w: 1, d: 1 })];
+    BANC = [C.obj(f + '01_69', E.bancadaCeramica.i, E.bancadaCeramica.j, { w: 1, d: 1 }), C.obj(f + '01_68', E.bancadaCeramica.i, E.bancadaCeramica.j + 1, { w: 1, d: 1 })];
+    C.obj('crafted_02_48', E.barrisOlaria.i, E.barrisOlaria.j, { w: .7, d: .7 }); C.obj('crafted_02_51', E.barrisOlaria.i, E.barrisOlaria.j + 1, { w: .7, d: .7 });
+  }
+  const naOlaria = (i, j) => olaria && ((i > OI - 1.5 && i < OI + ON + .8 && j > OJ - 1.5 && j < OJ + OM + 1) || TRILHA_O.some(([a, b]) => Math.abs(i - a) < .8 && Math.abs(j - b) < .8));
   // natureza em volta (só sprites do jogo): mata atrás do muro e nas laterais, capim/plantas em manchas fora das áreas de trabalho
-  const livre = (i, j) => (i > -1 && i < N + .8 && j > -.8 && j < M + 1) || (i > 5 && i < 8 && j > 5 && j < 12) || (i > 2.2 && i < 11 && j > 11.2 && j < 17.8);
+  const livre = (i, j) => (i > -1 && i < N + .8 && j > -.8 && j < M + 1) || (i > 5 && i < 8 && j > 5 && j < 12) || (i > 2.2 && i < 11 && j > 11.2 && j < 17.8) || naOlaria(i, j);
   enfeita(C, [-5, -3, N + 5, 20], { n: 90, seed: 41, livre });
   enfeita(C, [-6, -9, N + 6, -1.5], { n: 40, seed: 43, folhas: 30 });
-  borda(C, [-5, -4.5, N + 5, 21], { seed: 45 });
+  borda(C, [-5, -4.5, N + 5, 21], { seed: 45, aberto: (i, j) => olaria && i > 14.5 && j > 5 && j < 17.5 });   // com olaria: abre o lado leste da mata para o 2º setor
   [[-2.5, 7], [N + 2, 7.5], [-1.5, 11], [N + 1.5, 12], [1, 8.5], [12, 9.5]].forEach(([i, j], k) => C.obj(ARBUSTO[k % ARBUSTO.length], i, j, { w: .6, d: .6 }));
-  [[-3, 3], [N + 3, 2], [N + 2.5, 15], [-2, 16]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k));
-  return { C, E, ANV, MF, MT, ML };
+  [[-3, 3], [N + 3, 2], olaria ? [N + .5, 18.5] : [N + 2.5, 15], [-2, 16]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k));   // com olaria, a árvore de (15.5, 15) desce para não tapar a quina e a trilha
+  if (olaria) {   // mata da olaria: atrás do muro N, à direita e embaixo; o lado da forja (oeste) fica aberto
+    enfeita(C, [N + 5, 4.5, N + 14, 19.5], { n: 45, seed: 47, livre });
+    borda(C, [OI - 1, OJ - 3, N + 14.5, 19.5], { seed: 49, aberto: (i, j) => i < OI + .5 && j > OJ - 4.5 && j < 18.5 });
+    [[OI + ON + 1.5, OJ + 1], [OI + ON + 2, OJ + 5.5], [OI + 3, OJ + OM + 2.5]].forEach(([i, j], k) => C.obj(ARBUSTO[(k + 2) % ARBUSTO.length], i, j, { w: .6, d: .6 }));
+  }
+  return { C, E, ANV, MF, MT, ML, RODA, BANC };
 }

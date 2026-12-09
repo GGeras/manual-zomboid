@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-09 · bruno (Claude) · `oficinaMetal()` ganha a **olaria** (anotação do Jose na Central, ponto do mapa): 2º setor a sudeste da forja no mesmo padrão (muro de pedra, cascalho, lajes), trilha de terra, Forno Avançado, Forno Primitivo, Prensa Manual, Roda de Oleiro Simples e Bancada de Cerâmica do jogo (8 sprites novos em `assets/tiles`), barris de água e mata própria. Forja intacta; EP40 (aprovado) chama `{ olaria: false }`. Corrigido `catalogo_central.py` (quebras de linha literais do #181 impediam rodar).
 - 2026-12-09 · jose (Claude) · Cenário por nicho salvo na main (Central > Mapas marca nichos; `cenario_para.py`; `validar.py` avisa roteiro sem cenário do nicho; migração `20261208090000_cenario_nichos.sql`). Estava só no PC desde 08/12.
 - 2026-12-09 · jose (Claude) · Regra nova (CLAUDE.md §8, COLABORACAO.md §3): manter sempre atualizado com a main (fetch/pull antes de começar, de render e de PR; push no fim da sessão).
 - 2026-12-09 · jose (Claude) · Central, Catálogo: seleção em lote ganha **Anotar ajuste** (escreve uma vez, com erros comuns e etiqueta) e **Marcar como duplicado** (de um mesmo original), além de Aprovar e Ruído.
