@@ -291,6 +291,7 @@ def inventario():
                     k + sk['s'] + sk['h'] + v['h'], usos(re.escape(sk['s'])), 'imagem', "PZ.vehicle('%s-%s')" % (k[4:], sk['s']))
 
     # modelos 3D do jogo (models.js)
+    _pz = ler('pz.js'); _a = _pz.find('const ITEM_ROT'); ITEM_ROT_TXT = _pz[_a:_pz.find('};', _a)] if _a >= 0 else ''
     for n in re.findall(r'"([A-Za-z][A-Za-z0-9_]*)":\{"(?:v|pos|verts)"', models):
         if n in ('a_cow', 'a_hen', 'a_rooster', 'a_sheep') or n in VEI:   # revisão 07/12 (Jose): os animais novos (animal.*) substituem; veículo saiu para assets/pz/veiculos/
             continue
@@ -301,8 +302,9 @@ def inventario():
         else:
             cat = 'modelo'  # corpo, roupa, cabelo, mochila vestida: partes do personagem/zumbi
         i = models.find('"%s":{' % n)
+        rot = re.search(r'\b%s: \[[^\]]*\]' % re.escape(n), ITEM_ROT_TXT)   # pose do PZ.itemModel (pz.js ITEM_ROT) também muda a prévia
         add('%s.%s' % (cat, n), 'Modelo do jogo: ' + n, cat, 'assets/pz/models.js#' + n,
-            models[i:i + 4000] + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else '') + (vari_txt(n[2:]) if n.startswith('a_') else '') + (bloco(prev, 'caixaPesca') or '' if n == 'tacklebox' else ''),
+            models[i:i + 4000] + (rot.group(0) if rot else '') + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else '') + (vari_txt(n[2:]) if n.startswith('a_') else '') + (bloco(prev, 'caixaPesca') or '' if n == 'tacklebox' else ''),
             usos(citado(n)), 'imagem')
 
     # telas réplica

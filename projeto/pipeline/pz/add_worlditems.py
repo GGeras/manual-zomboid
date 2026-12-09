@@ -24,10 +24,15 @@ if __name__ == '__main__':
     for k, it in ITENS.items():
         if so and k not in so: continue
         if k in M['mesh'] and not todos and not so: continue
-        arq, ln = it[0], it[1]; up = it[2] if len(it) > 2 else False; tx = it[3] if len(it) > 3 else arq
+        # revisão 09/12: sem up explícito vale 'auto' (o FBX do jogo com PreRotation -90 em X nasce Z-up: a base vai para o chão). Antes era False
+        # e balde, gerador, bateria, câmera, calculadora, sino... ficavam deitados ("virado para o lado errado"). Só mexe em quem for refeito (--so).
+        arq, ln = it[0], it[1]; up = it[2] if len(it) > 2 else 'auto'; tx = it[3] if len(it) > 3 else arq
         p = os.path.join(media, 'models_X', 'WorldItems', arq + '.fbx'); png = next((q for q in (os.path.join(media, 'textures', 'WorldItems', tx + '.png'), os.path.join(media, 'textures', tx + '.png')) if os.path.exists(q)), '')
         if not png: falta.append((k, tx)); continue
-        M['mesh'][k] = fbx_bin(p, ln, up); T[k] = 'data:image/png;base64,' + base64.b64encode(open(png, 'rb').read()).decode()
+        d = fbx_bin(p, ln, up)
+        if d.pop('zup', False):   # como no add_itens.py: o render inverte o x (scale -1) -> o x entra invertido e o texto sai legível
+            d['pos'] = [-v if i % 3 == 0 else v for i, v in enumerate(d['pos'])]; d['nrm'] = [-v if i % 3 == 0 else v for i, v in enumerate(d['nrm'])]
+        M['mesh'][k] = d; T[k] = 'data:image/png;base64,' + base64.b64encode(open(png, 'rb').read()).decode()
         print(f"{k:20s} tris {len(M['mesh'][k]['idx']) // 3:5d} tamanho {M['mesh'][k]['ext']}")
     save(os.path.join(PZ, 'models.js'), M); save(os.path.join(PZ, 'tex.js'), T)
     if falta: print('SEM TEXTURA (não incluído):', falta)
