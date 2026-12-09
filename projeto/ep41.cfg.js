@@ -37,21 +37,28 @@ window.EP = {
     // MODAL DO MENU DA BANCADA (09/12, pedido do Jose): nome da estação + linhas de receita com o ícone do jogo, uma linha por palavra da fala.
     // Não é réplica de print (ainda não há print da janela de receitas em referencias/telas-do-jogo): layout próprio, textos do jogo (PTBR).
     // linhas: [ícone | 'tile:sprite' | null, nome, quantidade, quadro, saiEm?, 'cab'?]
-    const modal = (k, estacao, sprite, rows, o = {}) => { const s = H.sc(k), id = 'mdl' + (uid++), top = o.top ?? 560, w = 790, rh = 58;
-      const box = H.el('div', 'panel', `<div class="ptitle" style="display:flex;align-items:center;gap:14px;padding:8px 18px">${img(sprite, 56)}<span>${estacao}</span></div>` + rows.map((r, i) => `<div id="${id}r${i}" class="row" style="align-items:center;gap:14px;height:${rh}px;padding:0 18px;${r[5] ? 'background:rgba(239,229,207,.10);font-weight:800;letter-spacing:2px' : ''}">${r[5] ? '' : img(r[0], 44)}<span style="flex:1;white-space:nowrap">${r[1]}</span><span style="white-space:nowrap">${r[2] || ''}</span></div>`).join(''), s, `left:${Math.round((1080 - w) / 2)}px;top:${top}px;width:${w}px`);
-      box.id = id; const at0 = Math.min(...rows.map(r => r[3])) - 6; M.enter('#' + id, { at: at0, frames: 9, ease: 'snapSettle', from: { y: -40, scale: .94 } });
-      rows.forEach((r, i) => { M.enter(`#${id}r${i}`, { at: r[3], frames: 8, from: { x: -50 }, ease: 'softLand' }); if (r[4] != null) M.hide(`#${id}r${i}`, r[4]); });
+    // v5 (Jose: modais fora de harmonia, ícones/números pequenos, só completavam no fim do take): painel fixo e alinhado, ÍCONE GRANDE à esquerda,
+    // NOME no meio e QUANTIDADE grande à direita (coluna própria, alinhada pela direita). Tudo entra nos primeiros ~0,7 s do take (linhas em cascata
+    // rápida): quem bate o olho já lê a receita inteira; a fala só acompanha. Largura 800 (x 140–940: fora da coluna de botões do app).
+    // linhas: [ícone | 'tile:sprite' | null, nome, quantidade, (ignorado), (ignorado), 'cab'?]
+    const modal = (k, estacao, sprite, rows, o = {}) => { const s = H.sc(k), id = 'mdl' + (uid++), w = 800, n = rows.length, rh = rows.length > 4 ? 96 : 108, top = o.top ?? 580;
+      const ic = nm => nm ? (nm.startsWith('tile:') ? `<img src="./assets/tiles/${nm.slice(5)}.png" style="height:112px;width:88px;object-fit:contain;object-position:50% 72%">` : `<img src="./assets/items/${nm}.png" style="height:88px;width:88px;object-fit:contain">`) : '';
+      const box = H.el('div', 'panel', `<div class="ptitle" style="display:flex;align-items:center;gap:16px;padding:10px 22px;height:92px;box-sizing:border-box;font-size:34px;letter-spacing:3px">${sprite ? `<span style="width:88px;display:flex;justify-content:center">${ic(sprite)}</span>` : ''}<span>${estacao}</span></div>` + rows.map((r, i) => r[5]
+        ? `<div id="${id}r${i}" class="row" style="height:64px;display:flex;align-items:center;padding:0 22px;background:rgba(239,229,207,.14);font-size:30px;font-weight:800;letter-spacing:3px;white-space:nowrap">${r[1]}</div>`
+        : `<div id="${id}r${i}" class="row" style="display:grid;grid-template-columns:96px 1fr auto;align-items:center;column-gap:18px;height:${rh}px;padding:0 22px;box-sizing:border-box"><span style="display:flex;justify-content:center">${ic(r[0])}</span><span style="font-size:38px;line-height:1.06;overflow-wrap:anywhere">${r[1]}</span><span style="font-size:${(r[2] || '').length > 8 ? 40 : 58}px;font-weight:900;text-align:right;min-width:150px;white-space:nowrap;color:${r[2] === '✓' ? '#8be06a' : '#ffd24a'}">${r[2] || ''}</span></div>`).join(''), s, `left:${Math.round((1080 - w) / 2)}px;top:${top}px;width:${w}px`);
+      box.id = id; const t0 = o.at ?? (H.F[k] + 3); M.enter('#' + id, { at: t0, frames: 8, ease: 'snapSettle', from: { y: -30, scale: .96 } });
+      rows.forEach((r, i) => M.enter(`#${id}r${i}`, { at: t0 + 4 + i * 3, frames: 7, from: { x: -40 }, ease: 'softLand' }));
       if (o.off != null) M.hide('#' + id, o.off); return id; };
     const chip = (k, text, at, top, w = 560) => H.chip(k, text, at, `left:${Math.round((1080 - w) / 2)}px;top:${top}px;width:${w}px;text-align:center;box-sizing:border-box;white-space:nowrap`);
     const SIM = 'tile:crafted_01_16';
     // 0 — gancho
-    modal(0, 'VIDRO QUEBRADO', 'Item_Glass_Broken', [['Item_Glass_Broken', 'Vidro Quebrado', 'matéria-prima', W(0, 'matéria')]], { top: 600 });
+    modal(0, 'VIDRO QUEBRADO', 'Item_Glass_Broken', [['Item_Glass_Broken', 'Vidro Quebrado', 'matéria-prima', W(0, 'matéria')]]);
     // 1 — seis cacos + um carvão
     modal(1, 'FORNALHA SIMPLES', SIM, [['Item_Glass_Broken', 'Vidro Quebrado', '6', W(1, 'Seis')], ['Item_Charcoal', 'Carvão', '1', W(1, 'um carvão')], ['Item_Ceramic_Crucible_Fired', 'Cadinho Pequeno', 'vazio', W(1, 'cadinho')], ['Item_Ceramic_Crucible_Fired_Molten', 'Cadinho c/ Vidro Fundido', '✓', W(1, 'vidro fundido')]]);
     // 2 — só a simples (ou melhor) funde vidro
-    modal(2, 'QUEM FUNDE VIDRO', null, [['tile:crafted_01_112', 'Fornalha Primitiva', 'só ferro', W(2, 'A primitiva')], [SIM, 'Fornalha Simples', 'ferro + vidro', W(2, 'simples')], ['tile:crafted_02_11', 'Fornalha Avançada', 'ferro + vidro', W(2, 'ou melhor')]]);
+    modal(2, 'QUEM FUNDE VIDRO', null, [['tile:crafted_01_112', 'Fornalha Primitiva', 'só ferro', W(2, 'A primitiva')], [SIM, 'Fornalha Simples', 'ferro e vidro', W(2, 'simples')], ['tile:crafted_02_11', 'Fornalha Avançada', 'ferro e vidro', W(2, 'ou melhor')]]);
     // 3 — o que cada uma leva
-    modal(3, 'CONSTRUIR FORNALHA', null, [[null, 'FORNALHA SIMPLES', '', W(3, 'A simples'), null, 1], ['Item_RoughBlock', 'Blocos de Pedra', '40', W(3, 'quarenta')], ['Item_Clay', 'Concreto', '', W(3, 'concreto')], [null, 'FORNALHA PRIMITIVA', '', W(3, 'A primitiva'), null, 1], ['Item_Clay', 'Argilas', '6', W(3, 'seis')], ['Item_Rock', 'Pedras', '4', W(3, 'quatro pedras')]], { top: 540 });
+    modal(3, 'CONSTRUIR FORNALHA', null, [[null, 'FORNALHA SIMPLES', '', W(3, 'A simples'), null, 1], ['Item_RoughBlock', 'Blocos de Pedra', '40', W(3, 'quarenta')], ['Item_Clay', 'Concreto', '', W(3, 'concreto')], [null, 'FORNALHA PRIMITIVA', '', W(3, 'A primitiva'), null, 1], ['Item_Clay', 'Argilas', '6', W(3, 'seis')], ['Item_Rock', 'Pedras', '4', W(3, 'quatro pedras')]]);
     // 4 — areia no lugar do caco
     modal(4, 'FORNALHA SIMPLES', SIM, [['Item_Sandbag', 'Saco de Areia', '1', W(4, 'um saco')], ['Item_Charcoal', 'Carvão', '2', W(4, 'dois')], ['Item_Ceramic_Crucible_Fired', 'Cadinho Pequeno', 'vazio', W(4, 'areia')], ['Item_Ceramic_Crucible_Fired_Molten', 'Cadinho c/ Vidro Fundido', '✓', W(4, 'carvões')]]);
     // 5 — torno de oleiro
@@ -63,22 +70,22 @@ window.EP = {
     // 8 — tubo de sopro na bancada
     modal(8, 'BANCADA DE CERÂMICA', 'tile:crafted_01_69', [['Item_Clay', 'Argilas', '2', W(8, 'duas argilas')], ['Item_Bucket_Water', 'Água', '', W(8, 'água')], ['Item_Ceramic_Glasspipe_Unfired', 'Tubo (Não Queimado)', 'Cerâmica 2', W(8, 'bancada'), W(8, 'forno')], ['Item_Ceramic_Glasspipe_Fired', 'Tubo de Sopro de Vidro', '✓', W(8, 'forno')]]);
     // 9 — soprar
-    modal(9, 'VIDRARIA · SOPRAR', 'Item_Ceramic_Glasspipe_Fired', [['Item_DrinkingGlass', 'Copo', 'nível 2', W(9, 'copo')], ['Item_GlassBottle', 'Garrafa', 'nível 3', W(9, 'garrafa')], ['Item_GlassJar', 'Pote', 'nível 5', W(9, 'pote')], ['Item_Glass_HurricanLantern', 'Vidro de Lanterna', 'nível 7', W(9, 'lanterna')], ['Item_GlassWine', 'Taça de Vinho', 'nível 7', W(9, 'taça')]], { top: 540 });
+    modal(9, 'VIDRARIA · SOPRAR', 'Item_Ceramic_Glasspipe_Fired', [['Item_DrinkingGlass', 'Copo', 'nível 2', W(9, 'copo')], ['Item_GlassBottle', 'Garrafa', 'nível 3', W(9, 'garrafa')], ['Item_GlassJar', 'Pote', 'nível 5', W(9, 'pote')], ['Item_Glass_HurricanLantern', 'Vidro de Lanterna', 'nível 7', W(9, 'lanterna')], ['Item_GlassWine', 'Taça de Vinho', 'nível 7', W(9, 'taça')]]);
     // 10 — vidraça e espelho
     modal(10, 'MOLDE CERÂMICO PARA CHAPA', 'Item_ClayMold_GlassPane_Fired', [['Item_GlassPane', 'Vidraça', 'sem nível', W(10, 'vidraça')], ['Item_ClayMold_GlassPane_Fired', 'Molde Cerâmico para Chapa', '', W(10, 'molde')], ['Item_Mirror', 'Espelho', 'Vidraria 4', W(10, 'Vidraria quatro')], ['Item_MetalSheetSmall', 'Chapa de Aço - Pequena', '1', W(10, 'chapa pequena')]]);
     // 11 — ferro no cadinho, depois a barra
     { const out = W(11, 'Quatro cadinhos');
       modal(11, 'FORNALHA SIMPLES', SIM, [['Item_Charcoal', 'Carvão', '4', W(11, 'quatro carvões'), out - 8], [null, 'Item grande de ferro', '1', W(11, 'item grande'), out - 8], ['Item_Ceramic_Crucible_MoltenIron', 'Cadinho c/ Ferro', '✓', W(11, 'item grande') + 18, out - 8]], { off: out - 8 });
-      modal(11, 'FORNALHA SIMPLES · BARRA', SIM, [['Item_Ceramic_Crucible_MoltenIron', 'Cadinhos c/ Ferro', '4', out], ['Item_Charcoal', 'Carvão', '4', W(11, 'quatro carvões', true)], ['Item_CeramicCast_LongBar_Fired', 'Molde Cerâmico para Barra', '', W(11, 'molde')], ['Item_IronBar_Whole', 'Barra de Ferro', '1', W(11, 'uma barra')]]); }
+      modal(11, 'FORNALHA SIMPLES · BARRA', SIM, [['Item_Ceramic_Crucible_MoltenIron', 'Cadinhos c/ Ferro', '4', out], ['Item_Charcoal', 'Carvão', '4', W(11, 'quatro carvões', true)], ['Item_CeramicCast_LongBar_Fired', 'Molde Cerâmico para Barra', '', W(11, 'molde')], ['Item_IronBar_Whole', 'Barra de Ferro', '1', W(11, 'uma barra')]], { at: out }); }
     // 12 — aço
-    modal(12, 'AÇO · COQUE', 'tile:crafted_02_11', [[null, 'FORNALHA AVANÇADA', '', W(12, 'fornalha avançada'), null, 1], ['Item_CokeCoal', 'Carvão Coque', '', W(12, 'coque')], ['Item_Limestone', 'Calcário', '', W(12, 'calcário')], [null, 'FORNO ABOBADADO', '', W(12, 'forno abobadado'), null, 1], ['Item_Charcoal', 'Carvão', '8', W(12, 'oito')], ['Item_CokeCoal', 'Carvão Coque', '4', W(12, 'quatro')]], { top: 540 });
+    modal(12, 'AÇO · COQUE', 'tile:crafted_02_11', [[null, 'FORNALHA AVANÇADA', '', W(12, 'fornalha avançada'), null, 1], ['Item_CokeCoal', 'Carvão Coque', '', W(12, 'coque')], ['Item_Limestone', 'Calcário', '', W(12, 'calcário')], [null, 'FORNO ABOBADADO', '', W(12, 'forno abobadado'), null, 1], ['Item_Charcoal', 'Carvão', '8', W(12, 'oito')], ['Item_CokeCoal', 'Carvão Coque', '4', W(12, 'quatro')]]);
     // 13 — a bigorna
-    { const id = chip(13, '0 CADINHOS', W(13, 'trinta e dois'), 585, 560); M.count('#' + id, { at: W(13, 'trinta e dois'), from: 0, to: 32, frames: 36, round: true, format: v => v + ' CADINHOS' });
-      modal(13, 'FORNALHA SIMPLES · BIGORNA', SIM, [['Item_Ceramic_Crucible_MoltenIron', 'Cadinhos c/ Ferro', '32', W(13, 'trinta e dois')], ['Item_Charcoal', 'Carvão', '10', W(13, 'dez carvões')], ['Item_Ceramic_Anvil_Fired', 'Molde para Bigorna', '', W(13, 'molde')], ['Item_Anvil_Forged', 'Bigorna de Ferreiro', '✓', W(13, 'molde') + 24]], { top: 680 }); }
+    {
+      modal(13, 'FORNALHA SIMPLES · BIGORNA', SIM, [['Item_Ceramic_Crucible_MoltenIron', 'Cadinhos c/ Ferro', '32', W(13, 'trinta e dois')], ['Item_Charcoal', 'Carvão', '10', W(13, 'dez carvões')], ['Item_Ceramic_Anvil_Fired', 'Molde para Bigorna', '', W(13, 'molde')], ['Item_Anvil_Forged', 'Bigorna de Ferreiro', '✓', W(13, 'molde') + 24]]); }
     // 14 — livros
-    modal(14, 'LIVROS', 'Item_Book_Generic', [['Item_Book_Generic', 'Cerâmica I a V', 'nível 1 ao 9', W(14, 'Cerâmica')], ['Item_Book_Generic', 'Vidraria I a V', 'nível 1 ao 9', W(14, 'Vidraria')], [null, 'Traço Artesanato', 'Cer. +1 · Vid. +1', W(14, 'Artesanato')]]);
+    modal(14, 'LIVROS', 'Item_Book_Generic', [['Item_Book_Generic', 'Cerâmica I a V', '1 ao 9', W(14, 'Cerâmica')], ['Item_Book_Generic', 'Vidraria I a V', '1 ao 9', W(14, 'Vidraria')], [null, 'Traço Artesanato', '+1 nível', W(14, 'Artesanato')]]);
     // 15 — fecho
-    modal(15, 'O QUE VOCÊ FUNDE PRIMEIRO?', null, [['Item_Mirror', 'Espelho', 'Vidraria 4', W(15, 'Espelho')], ['Item_Anvil_Forged', 'Bigorna de Ferreiro', '32 cadinhos', W(15, 'bigorna')]], { top: 600 });
-    chip(15, 'COMENTA AÍ', W(15, 'o que você'), 840, 440); H.follow(15, W(15, 'funde primeiro'));
+    modal(15, 'O QUE VOCÊ FUNDE PRIMEIRO?', null, [['Item_Mirror', 'Espelho', 'Vidraria 4', W(15, 'Espelho')], ['Item_Anvil_Forged', 'Bigorna de Ferreiro', '32', W(15, 'bigorna')]]);
+    chip(15, 'COMENTA AÍ', W(15, 'o que você'), 930, 440); H.follow(15, W(15, 'funde primeiro'));
   }
 };

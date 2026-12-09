@@ -5,14 +5,15 @@
 import { run } from './ep3d.js';
 import { S, pose, flashAt, puff, sparks, light, scene, THREE, U, PZ } from './engine.js';
 import { oficinaMetal, camOn, rota } from './cenarios.js';
+import { tileLuz } from './tiles.js';
 import { aberturaZumbi, iconeChao, noChao, PARA_CAM } from './animacoes.js';
 const { clamp, lerp } = U;
 window.EP.abertura = aberturaZumbi;
 
 const { C } = oficinaMetal(40, 40);
-const T = (n, i, j) => C.obj(n, i, j, { w: 1, d: 1, solida: true });
-T('crafted_01_112', 15, 1);                                                                                     // Fornalha Primitiva (face S)
-T('crafted_01_16', 17, 1);                                                                                      // 2ª Fornalha Simples (face S)
+const T = (n, i, j, h) => C.obj(n, i, j, { w: 1, d: 1, solida: true, ...(h ? { h } : {}) });   // h: caixa mais alta revela o topo do sprite (Jose: faltava pixel no topo das fornalhas)
+T('crafted_01_112', 15, 1, 3.2);                                                                                     // Fornalha Primitiva (face S)
+T('crafted_01_16', 17, 1, 3.2);                                                                                      // 2ª Fornalha Simples (face S)
 T('crafted_02_11', 14, 4); T('crafted_02_9', 15, 4); T('crafted_02_8', 14, 5); T('crafted_02_10', 15, 5);       // Fornalha Avançada
 T('crafted_01_81', 17, 4); T('crafted_01_83', 18, 4); T('crafted_01_80', 17, 5); T('crafted_01_82', 18, 5);     // Forno Abobadado
 
@@ -24,10 +25,10 @@ const POOL = {};
 const obj = (nome, k, s = .5) => POOL[nome + '#' + k] ??= iconeChao(nome, s);
 // malhas ORIGINAIS do jogo (assets/pz/itens/*.js, textura do jogo) no lugar dos ícones planos: ícone só quando o jogo não tem malha (vidraça já pronta, espelho...)
 const MALHA = { Item_Ceramic_Crucible_Fired: ['ceramiccruciblesmall', 1.7], Item_Ceramic_Crucible_Fired_Molten: ['ceramiccrucibleglass', 1.7], Item_Ceramic_Crucible_MoltenIron: ['ceramiccruciblesmall_iron', 1.7],
-  Item_Ceramic_Crucible_Unfired: ['ceramiccrucibleunfired', 1.5], Item_Sandbag: ['sandbag', 1.6], Item_Clay: ['clay', 1.8], Item_ClayBrick_Fired: ['claybrick', 1.8], Item_CokeCoal: ['coke', 1.8],
+  Item_Ceramic_Crucible_Unfired: ['ceramiccrucibleunfired', 1.5], Item_Sandbag: ['sandbag', .6], Item_Clay: ['clay', 1.8], Item_ClayBrick_Fired: ['claybrick', 1.8], Item_CokeCoal: ['coke', 1.8],
   Item_Limestone: ['limestone', 1.8], Item_Charcoal: ['charcoal_ground', 1.8], Item_Ceramic_Glasspipe_Fired: ['glassblowingpipefired', 1.4], Item_Ceramic_Glasspipe_Unfired: ['glassblowingpipeunfired', 1.4],
   Item_ClayMold_GlassPane_Fired: ['moldglass_fired', 1.6], Item_DrinkingGlass: ['drinkingglass', 2], Item_GlassJar: ['jarglass_ground', 1.8], Item_GlassWine: ['glasswine_ground', 2], Item_Glass_HurricanLantern: ['lanternglass', 1.8],
-  Item_GlassPane: ['glasspanel', 1.4], Item_Logs: ['log', 1.5], Item_SteelChunk: ['steelchunk', 1.8], Item_IronScrap: ['ironscrap', 1.8], Item_CeramicCast_LongBar_Fired: ['claybarstockmold', 1.6],
+  Item_GlassPane: ['glasspanel', 1.4], Item_Logs: ['log', .55], Item_SteelChunk: ['steelchunk', 1.8], Item_IronScrap: ['ironscrap', 1.8], Item_CeramicCast_LongBar_Fired: ['claybarstockmold', 1.6],
   Item_Ceramic_Anvil_Fired: ['clayblacksmithanvilmold', 1.2], Item_Book_Generic: ['bookfancyclosed', 1.8], Item_IronBar_Whole: ['ironbarstockpiece', 1.8] };
 const LOTES = [...new Set(Object.values(MALHA).map(m => m[0]))];
 window.__TILES.push((async () => { try { const IDX = (await import('./assets/pz/itens/_index.js')).default;
@@ -41,9 +42,9 @@ const ponha = (nome, k, i, j, y, on = true, s) => { const g = malha(nome, k);
   if (g) { const q = C.at(i, j); g.visible = on; g.position.set(q.x, y - .2, q.z).add(PARA_CAM); g.rotation.y = (k.length * 1.7 + i * 2.3 + j) % 6.28; return g; }
   return noChao(obj(nome, k, s), C, i, j, y, on ? 1 : 0); };
 // livro na mão (malha do jogo presa ao osso da mão, como no jogo)
-const LIVRO = new THREE.Group(); LIVRO.visible = false;
+const LIVRO = new THREE.Group(); LIVRO.visible = false; LIVRO.scale.setScalar(1.8);
 window.__TILES.push((async () => { try { await new Promise(r => setTimeout(r, 0)); const t0 = Date.now(); while (!window.__ML && Date.now() - t0 < 8000) await new Promise(r => setTimeout(r, 50));
-  if (PZ.hasMesh('bookfancyclosed')) { const m = PZ.propMesh('bookfancyclosed', (PZ.MODELS.mesh.bookfancyclosed || {}).tex || 'bookfancyclosed'); LIVRO.add(m); PZ.attach(S, 'Bip01_Prop1', LIVRO); } } catch (e) { console.warn('ep41 livro:', e); } })());
+  if (PZ.hasMesh('bookfancyclosed')) { const m = PZ.propMesh('bookfancyclosed', (PZ.MODELS.mesh.bookfancyclosed || {}).tex || 'bookfancyclosed'); LIVRO.add(m); PZ.attach(S, 'Bip01_Prop2', LIVRO); } } catch (e) { console.warn('ep41 livro:', e); } })());
 
 // ---------- personagem: anda pelo caminho (pts em ladrilhos) e trabalha na bancada; mistura sem troca seca ----------
 // work = clipe da bancada; work2 (opcional) assume a partir de `troca` (fração do take). Longe = corrida (chega em `frac` do take).
@@ -56,14 +57,19 @@ function personagem(pts, lf, len, work, ry, o = {}) {
   const mov = [correr ? 's_sprint' : 's_walk', lf * (v / base), true];
   const w2 = o.work2 ? sm((lf / len - (o.troca || .55)) / .06) : 0, f2 = o.work2 && w2 > 0 && w >= 1;
   const clip = f2 ? [work, lf, true, null, [o.work2, lf, true, w2]] : [mov[0], mov[1], true, null, [work, lf, true, w]];
-  pose(S, { x: r.x, z: r.z, ry: r.ry + ang(r.ry, ry) * w, clip }); S.bat.visible = false; S.hammer.visible = false; LIVRO.visible = !!o.livro; PZ.apoiar(S, 0);
+  pose(S, { x: r.x, z: r.z, ry: r.ry + ang(r.ry, ry) * w, clip }); S.bat.visible = false; S.hammer.visible = !!o.martelo && w > .5; LIVRO.visible = !!o.livro; PZ.apoiar(S, 0);
   return { x: r.x, z: r.z, chegou: r.fim };
 }
-const brasa = (i, j, f, k = 1) => { const p = P(i, j); flashAt(p.x, 1.1, p.z + .5, '#ff8a30', 9 * k * (.8 + .2 * Math.sin(f * .7) * Math.sin(f * .31 + 1)), 8); if (k >= .5) fagulha(i, j, f); };
-const fumaca = (i, j, f, y = 2.6) => { const p = P(i, j); for (let n = 0; n < 4; n++) puff(p.x, y, p.z, (f + n * 17) % 68, { n: 2, seed: n + 3, life: 68, size: .28, rise: .9, color: '#8d8a84', op: .3 }); };
-// luz por take: forja/olaria = tarde quente ('dawn': sol baixo e laranja, sombra longa e contraste); resto = dia. Brasa = clarão laranja que pulsa + faíscas
-const cena = (ctx, c, h = 7.2, tom = 'dawn') => { light(tom); C.show(); camOn(ctx, c.x, c.z, h, .65); };
-const fagulha = (i, j, f, y = 1.4) => { const p = P(i, j); sparks(p.x, y, p.z + .5, (f * 1.4) % 10, 8, 3 + (i | 0), 0); };
+const brasa = () => {}, fumaca = () => {};   // 09/12 (Jose: fogo/faísca/fumaça "MUITO RUIM"): sem efeito de fogo nem solda
+// LUZ (09/12, Jose: "tudo claro, brilho no máximo, nada tem contraste"): os sprites do jogo não recebem luz 3D, então o contraste vem de
+// (1) sprites escurecidos e esquentados (tileLuz), (2) sol baixo e quente + céu fraco nas malhas e no personagem (sombra mais dura),
+// (3) vinheta multiplicada (bordas escuras) e (4) poça de luz quente no centro, onde está o trabalho.
+const gl0 = document.getElementById('gl'), cam = css => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;pointer-events:none;' + css; gl0.parentNode.insertBefore(d, gl0.nextSibling); return d; };
+cam('mix-blend-mode:multiply;background:radial-gradient(ellipse 60% 44% at 50% 56%, rgba(255,255,255,1) 0%, rgba(206,190,170,1) 60%, rgba(112,98,84,1) 100%)');
+cam('mix-blend-mode:soft-light;opacity:.8;background:radial-gradient(circle at 50% 58%, rgba(255,176,96,.9) 0%, rgba(255,150,70,.35) 32%, rgba(0,0,0,0) 62%)');
+const luz = dia => { scene.traverse(o => { if (o.isHemisphereLight) { o.intensity = dia ? 1.6 : 1.25; o.color.set(dia ? '#c8cfdc' : '#b8a68a'); o.groundColor.set('#241c14'); }
+  if (o.isDirectionalLight) { o.intensity = dia ? 3 : 3.6; o.color.set(dia ? '#ffe2b8' : '#ffbf80'); } }); tileLuz(dia ? '#d6ccba' : '#c6baa4'); };
+const cena = (ctx, c, h = 7.2, tom = 'dawn') => { light(tom); C.show(); luz(tom === 'dia'); camOn(ctx, c.x, c.z, h, .65); };
 const GL = 'Item_Glass_Broken', CH = 'Item_Charcoal', CF = 'Item_Ceramic_Crucible_Fired', CM = 'Item_Ceramic_Crucible_Fired_Molten', CI = 'Item_Ceramic_Crucible_MoltenIron';
 
 const LIG = [16.1, 2.9], FS = [17.1, 2.5], PR = [16.1, 2.5];    // ligação: entre as fornalhas / frente da Simples
@@ -80,7 +86,7 @@ shots[2] = (lf, f, len, ctx) => { const c = personagem([FS, PR], lf, len, 's_wip
   ponha('Item_IronScrap', 'c', 15, 1.8, .3); ponha('Item_IronScrap', 'c2', 17.5, 1.9, .3); ponha(GL, 'c', 16.6, 2.0, .3); ponha(CM, 'c', 17, 1.75, .95, lf / len > .4);
   brasa(17, 1, f); brasa(15, 1, f, .6); fumaca(17, 1, f); fumaca(15, 1, f); };
 // 3 — o que cada uma leva (anda até a primitiva e constrói)
-shots[3] = (lf, f, len, ctx) => { const c = personagem([PR, [15.1, 2.5]], lf, len, 's_hammer_low', PI, { frac: .3 }); cena(ctx, c, 8.4);
+shots[3] = (lf, f, len, ctx) => { const c = personagem([PR, [15.1, 2.5]], lf, len, 's_hammer_low', PI, { frac: .3, martelo: true }); cena(ctx, c, 8.4);
   [0, 1, 2].forEach(k => ponha('Item_RoughBlock', 'd' + k, 17.9 + k * .35, 2.1, .3)); ponha('Item_Clay', 'd', 14.2, 2.1, .3); ponha('Item_Clay', 'd2', 14.55, 2.2, .3); ponha('Item_Rock', 'd', 13.9, 2.3, .3); brasa(15, 1, f, .6); };
 // 4 — areia no lugar do caco (volta à Simples)
 shots[4] = (lf, f, len, ctx) => { const c = personagem([[15.1, 2.5], FS], lf, len, 's_fillpot', PI, { frac: .35 }); cena(ctx, c);
@@ -94,7 +100,7 @@ shots[6] = (lf, f, len, ctx) => { const c = personagem([[15.2, 14.5], [16.2, 14.
   ponha(lf / len < .6 ? 'Item_Ceramic_Crucible_Unfired' : CF, 'g', 20, 10.7, 1.0); ponha('Item_Logs', 'g', 19.2, 11.0, .3, lf / len < .55); ponha(CH, 'g', 19.6, 11.1, .3, lf / len < .55);
   brasa(20, 10, f); fumaca(20, 9, f, 3); };
 // 7 — os dois fornos: 6 e 3 tijolos
-shots[7] = (lf, f, len, ctx) => { const c = personagem([[20.1, 11.4], [21.5, 11.4]], lf, len, 's_hammer', PI, { frac: .3 }); cena(ctx, c, 8.4);
+shots[7] = (lf, f, len, ctx) => { const c = personagem([[20.1, 11.4], [21.5, 11.4]], lf, len, 's_hammer', PI, { frac: .3, martelo: true }); cena(ctx, c, 8.4);
   for (let k = 0; k < 6; k++) ponha('Item_ClayBrick_Fired', 'h' + k, 19.2 + (k % 3) * .45, 10.7 + Math.floor(k / 3) * .3, .3, lf / len > .35 + k * .02);
   for (let k = 0; k < 3; k++) ponha('Item_ClayBrick_Fired', 'h2' + k, 22.6 + k * .4, 10.7, .3, lf / len > .7); ponha('Item_Clay', 'h', 21.5, 10.4, .3);
   brasa(20, 10, f); brasa(23, 9.6, f, .7); fumaca(20, 9, f, 3); fumaca(23, 9, f, 2.4); };
@@ -120,7 +126,7 @@ shots[12] = (lf, f, len, ctx) => { const c = personagem([FS, [16.2, 3.4], [16.1,
   ponha('Item_Limestone', 'm', 14.5, 6.2, .3); ponha('Item_CokeCoal', 'm9', 15.0, 6.2, .3, lf / len > .3); ponha('Item_SteelChunk', 'm', 14.8, 5.9, .35, lf / len > .85);
   brasa(17.5, 5, f); brasa(14.5, 5, f); fumaca(17.5, 4, f, 3); fumaca(14.5, 4, f, 3.2); };
 // 13 — a bigorna: corre até a bigorna de ferreiro e malha
-shots[13] = (lf, f, len, ctx) => { const c = personagem([[16.1, 6.6], [13, 5.4], [5.2, 5.0], [5.1, 3.1]], lf, len, 's_idle', PI / 2, { work2: 's_smith', troca: .62, frac: .5 }); cena(ctx, c, 7.6);
+shots[13] = (lf, f, len, ctx) => { const c = personagem([[16.1, 6.6], [13, 5.4], [5.2, 5.0], [5.1, 3.1]], lf, len, 's_idle', PI / 2, { work2: 's_smith', troca: .62, frac: .5, martelo: true }); cena(ctx, c, 7.6);
   for (let k = 0; k < 8; k++) ponha(CI, 'n' + k, 2.7 + (k % 4) * .6, k < 4 ? 3.75 : 4.2, 1.0, lf / len > .12 + k * .06, .4);
   ponha('Item_Ceramic_Anvil_Fired', 'n', 7.3, 3.2, .3, lf / len < .7); brasa(6, 1, f, .5); };
 // 14 — livros de Cerâmica e Vidraria

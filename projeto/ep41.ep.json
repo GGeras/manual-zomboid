@@ -15,32 +15,6 @@
     "dt": 0.3
    },
    -16
-  ],
-  [
-   "campfire",
-   {
-    "c": 1,
-    "dt": 0
-   },
-   -26,
-   {
-    "ate": {
-     "c": 5
-    }
-   }
-  ],
-  [
-   "campfire",
-   {
-    "c": 6,
-    "dt": 0
-   },
-   -26,
-   {
-    "ate": {
-     "c": 8
-    }
-   }
   ]
  ],
  "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
