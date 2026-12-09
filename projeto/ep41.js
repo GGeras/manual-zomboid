@@ -11,12 +11,16 @@ const { clamp, lerp } = U;
 window.EP.abertura = aberturaZumbi;
 
 const { C } = oficinaMetal(40, 40);
-const T = (n, i, j, h) => C.obj(n, i, j, { w: 1, d: 1, solida: true, ...(h ? { h } : {}) });   // h: caixa mais alta revela o topo do sprite (Jose: faltava pixel no topo das fornalhas)
+const T = (n, i, j, h) => C.obj(n, i, j, { w: 1, d: 1, solida: true, h: h || 3.2 });   // h: caixa mais alta revela o topo do sprite (Jose: faltava pixel no topo das fornalhas)
 T('crafted_01_112', 15, 1, 3.2);                                                                                     // Fornalha Primitiva (face S)
 T('crafted_01_16', 17, 1, 3.2);                                                                                      // 2ª Fornalha Simples (face S)
 T('crafted_02_11', 14, 4); T('crafted_02_9', 15, 4); T('crafted_02_8', 14, 5); T('crafted_02_10', 15, 5);       // Fornalha Avançada
 T('crafted_01_81', 17, 4); T('crafted_01_83', 18, 4); T('crafted_01_80', 17, 5); T('crafted_01_82', 18, 5);     // Forno Abobadado
 
+// topo das fornalhas do jogo (Jose: "falta textura no topo"): a caixa automática é baixa e o alto do desenho cai na face de cima, deixando furos; sobe a caixa
+['crafted_01_61', 'crafted_01_20', 'crafted_01_42', 'crafted_01_116', 'crafted_01_38', 'crafted_02_26', 'crafted_02_27', 'crafted_02_33', 'crafted_01_35', 'crafted_01_55', 'crafted_01_16', 'crafted_01_120', 'crafted_01_18'].forEach(nm =>
+  C.G.children.filter(o => o.userData.tile === nm && o.userData.h && o.visible && o.geometry && o.geometry.parameters).forEach(o => { const g = o.geometry.parameters; o.visible = false;
+    C.obj(nm, o.position.x, o.position.z, { w: g.width, d: g.depth, h: o.userData.h + 2.6, ...(['crafted_02_33', 'crafted_01_18', 'crafted_01_16', 'crafted_01_120'].includes(nm) ? {} : { solida: true }) }); }));
 const P = (i, j) => C.at(i, j), PI = Math.PI, sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const ang = (a, b) => { let d = (b - a) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return d; };
 
@@ -38,9 +42,11 @@ const MESH = {};
 const malha = (nome, k) => { const id = nome + '#' + k; if (id in MESH) return MESH[id]; const m = MALHA[nome];
   if (!m || !PZ.hasMesh(m[0])) return null;
   const it = PZ.itemModel(m[0], (PZ.MODELS.mesh[m[0]] || {}).tex || m[0], 1.94 * m[1]), g = new THREE.Group(); g.add(it); scene.add(g); return (MESH[id] = g); };
-const ponha = (nome, k, i, j, y, on = true, s) => { const g = malha(nome, k);
-  if (g) { const q = C.at(i, j); g.visible = on; g.position.set(q.x, y - .2, q.z).add(PARA_CAM); g.rotation.y = (k.length * 1.7 + i * 2.3 + j) % 6.28; return g; }
-  return noChao(obj(nome, k, s), C, i, j, y, on ? 1 : 0); };
+// ordem de desenho: cenário → ícone/objeto → personagem. O empurrão para a câmera (PARA_CAM) tirava o objeto de baixo do sprite da bancada, mas no chão ele passava
+// na frente do corpo: no chão o empurrão é mínimo (fica na profundidade real, o personagem cobre), só em cima de mesa (y > .6) vai inteiro.
+const ponha = (nome, k, i, j, y, on = true, s) => { const g = malha(nome, k), q = C.at(i, j), push = y > .6 ? 1 : .22;
+  if (g) { g.visible = on; g.position.set(q.x, y - .2, q.z).addScaledVector(PARA_CAM, push); g.rotation.y = (k.length * 1.7 + i * 2.3 + j) % 6.28; return g; }
+  const m = obj(nome, k, s); m.visible = on; m.position.set(q.x, y, q.z).addScaledVector(PARA_CAM, push); m.material.opacity = on ? 1 : 0; m.material.transparent = true; return m; };
 // livro na mão (malha do jogo presa ao osso da mão, como no jogo)
 let FECHADO = null, ABERTO = null; const POSE_LIVRO = [.5, -Math.PI / 2, 0, 0, 0, 0];   // aberto na mão, páginas para o rosto
 const LIVRO = new THREE.Group(); LIVRO.visible = false; LIVRO.scale.setScalar(2);
@@ -90,13 +96,13 @@ const luz = (dia, acesas = []) => { scene.traverse(o => { if (o.isHemisphereLigh
   acesas.forEach(([i, j]) => { const m = poca(i, j), p = P(i, j + .9); m.visible = true; m.position.set(p.x, .07, p.z); m.material.opacity = .62; });
   PONTO ??= (() => { const l = new THREE.PointLight('#ff8a42', 0, 7, 1.6); scene.add(l); return l; })();
   if (acesas.length) { const p = P(acesas[0][0], acesas[0][1] + .8); PONTO.position.set(p.x, 1.3, p.z); PONTO.intensity = 7; } else PONTO.intensity = 0; };
-const cena = (ctx, c, h = 7.2, acesas = [], dia = false) => { light('dawn'); C.show(); luz(dia, acesas); camOn(ctx, c.x, c.z, h, .65); };
+const cena = (ctx, c, h = 7.2, acesas = [], dia = false) => { light('dawn'); C.show(); luz(dia, acesas); camOn(ctx, c.x, c.z, h, .76); };
 const GL = 'Item_Glass_Broken', CH = 'Item_Charcoal', CF = 'Item_Ceramic_Crucible_Fired', CM = 'Item_Ceramic_Crucible_Fired_Molten', CI = 'Item_Ceramic_Crucible_MoltenIron';
 
 const LIG = [16.1, 2.9], FS = [17.1, 2.5], PR = [16.1, 2.5];    // ligação: entre as fornalhas / frente da Simples
 const shots = [];
 // 0 — recolhe os cacos do chão da ligação (entra andando)
-shots[0] = (lf, f, len, ctx) => { const c = personagem([[11.4, 2.5], LIG], lf, len, 's_lootlow', 0, { frac: .7 }); cena(ctx, c, 6.2, [], true);
+shots[0] = (lf, f, len, ctx) => { const c = personagem([[13.4, 2.8], LIG], lf, len, 's_lootlow', 0, { frac: .7 }); cena(ctx, c, 6.2, [], true);
   [[15.2, 3.7], [15.8, 3.6], [16.5, 3.7], [17.1, 3.6], [17.7, 3.7], [16.2, 3.9]].forEach(([i, j], k) => ponha(GL, 'a' + k, i, j, .3, lf < len * (.5 + k * .07))); };
 // 1 — seis cacos + carvão no cadinho, Fornalha Simples
 shots[1] = (lf, f, len, ctx) => { const c = personagem([LIG, FS], lf, len, 's_lootlow', PI, { work2: 's_making', troca: .35, frac: .2 }); cena(ctx, c, 7.2, [[17,1]]);

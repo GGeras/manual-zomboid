@@ -25,7 +25,7 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: ["Item_Glass_Broken", "Item_Charcoal", "Item_Ceramic_Crucible_Fired_Molten", "Item_RoughBlock", "Item_Clay", "Item_Rock", "Item_Sandbag", "Item_Ceramic_Crucible_Unfired", "Item_Ceramic_Crucible_Fired", "Item_Logs", "Item_ClayBrick_Fired", "Item_Bucket_Water", "Item_Ceramic_Glasspipe_Unfired", "Item_Ceramic_Glasspipe_Fired", "Item_DrinkingGlass", "Item_GlassBottle", "Item_GlassJar", "Item_Glass_HurricanLantern", "Item_GlassWine", "Item_GlassPane", "Item_ClayMold_GlassPane_Fired", "Item_Mirror", "Item_MetalSheetSmall", "Item_Ceramic_Crucible_MoltenIron", "Item_CeramicCast_LongBar_Fired", "Item_IronBar_Whole", "Item_CokeCoal", "Item_Limestone", "Item_Ceramic_Anvil_Fired", "Item_Anvil_Forged", "Item_Book_Generic", "Item_IronScrap", "Item_Lighter", "Item_SteelChunk"],
   OFF: 1.3, cauda: 45,
-  luz: { padrao: 'exterior-dia' },
+  luz: { padrao: 'interior-tarde' },
   T: [0.0, 3.53, 8.16, 14.07, 22.72, 27.58, 34.48, 41.03, 49.49, 58.54, 67.6, 76.2, 86.14, 95.37, 103.1, 111.08], END: 115.15,
   scenes: [{ at: 0 }].concat(Array.from({ length: 14 }, (_, k) => ({ at: k + 1, lab: LAB }))).concat([{ at: 15 }]),
   titles: [{"i": 0, "a": "Caco de vidro:", "b": "matéria-prima", "aSize": 100, "size": 100}, {"i": 1, "a": "6 cacos + 1 carvão", "b": "vira vidro", "aSize": 82, "size": 118, "col": "yellow"}, {"i": 2, "a": "Vidro só na", "b": "fornalha simples", "aSize": 104, "size": 92}, {"i": 3, "a": "Simples:", "b": "40 blocos", "aSize": 104, "size": 124, "col": "green"}, {"i": 4, "a": "Sem caco?", "b": "areia serve", "aSize": 110, "size": 120}, {"i": 5, "a": "Cadinho:", "b": "argila + areia", "aSize": 110, "size": 100}, {"i": 6, "a": "Cru não serve:", "b": "vai ao forno", "aSize": 100, "size": 100}, {"i": 7, "a": "Forno: 20 argilas", "b": "3 ou 6 tijolos", "aSize": 84, "size": 98, "col": "yellow"}, {"i": 8, "a": "Tubo de sopro:", "b": "Cerâmica 2", "aSize": 100, "size": 112, "col": "green"}, {"i": 9, "a": "Tubo + alicate:", "b": "vira peça", "aSize": 96, "size": 120}, {"i": 10, "a": "Vidraça: sem nível", "b": "Espelho: 4", "aSize": 80, "size": 112, "col": "yellow"}, {"i": 11, "a": "O cadinho funde", "b": "ferro", "aSize": 100, "size": 128}, {"i": 12, "a": "Aço pede", "b": "coque", "aSize": 110, "size": 128, "col": "green"}, {"i": 13, "a": "32 cadinhos:", "b": "uma bigorna", "aSize": 104, "size": 106, "col": "yellow"}, {"i": 14, "a": "Livros 1 ao 9", "b": "ou Artesanato", "aSize": 104, "size": 100}, {"i": 15, "a": "Espelho ou", "b": "bigorna?", "aSize": 110, "size": 124, "col": "bone"}],
@@ -41,16 +41,23 @@ window.EP = {
     // NOME no meio e QUANTIDADE grande à direita (coluna própria, alinhada pela direita). Tudo entra nos primeiros ~0,7 s do take (linhas em cascata
     // rápida): quem bate o olho já lê a receita inteira; a fala só acompanha. Largura 800 (x 140–940: fora da coluna de botões do app).
     // linhas: [ícone | 'tile:sprite' | null, nome, quantidade, (ignorado), (ignorado), 'cab'?]
-    const modal = (k, estacao, sprite, rows, o = {}) => { const s = H.sc(k), id = 'mdl' + (uid++), w = 800, n = rows.length, rh = rows.length > 4 ? 96 : 108, top = o.top ?? 580;
-      const BB = {"crafted_02_10": [17, 25, 110, 246], "crafted_01_58": [9, 44, 108, 252], "crafted_01_69": [1, 133, 117, 239], "crafted_01_56": [31, 166, 113, 240], "crafted_01_112": [32, 155, 94, 242], "crafted_01_65": [38, 172, 89, 220], "crafted_01_16": [10, 3, 123, 249]};
-      const ic = nm => { if (!nm) return ''; if (!nm.startsWith('tile:')) return `<img src="./assets/items/${nm}.png" style="height:88px;width:88px;object-fit:contain">`;
-        const n = nm.slice(5), b = BB[n] || [0, 0, 128, 256], bw = b[2] - b[0], bh = b[3] - b[1], k = Math.min(100 / bw, 112 / bh);   // recorte do desenho (sem o vazio do ladrilho), centralizado
-        return `<span style="display:block;width:100px;height:112px;position:relative;overflow:hidden"><img src="./assets/tiles/${n}.png" style="position:absolute;width:${128 * k}px;height:${256 * k}px;left:${(100 - bw * k) / 2 - b[0] * k}px;top:${(112 - bh * k) / 2 - b[1] * k}px;image-rendering:auto"></span>`; };
-      const box = H.el('div', 'panel', `<div class="ptitle" style="display:flex;align-items:center;gap:16px;padding:8px 22px;height:122px;box-sizing:border-box;font-size:34px;letter-spacing:3px">${sprite ? `<span style="width:100px;display:flex;justify-content:center">${ic(sprite)}</span>` : ''}<span>${estacao}</span></div>` + rows.map((r, i) => r[5]
-        ? `<div id="${id}r${i}" class="row" style="height:64px;display:flex;align-items:center;padding:0 22px;background:rgba(239,229,207,.14);font-size:30px;font-weight:800;letter-spacing:3px;white-space:nowrap">${r[1]}</div>`
-        : `<div id="${id}r${i}" class="row" style="display:grid;grid-template-columns:96px 1fr auto;align-items:center;column-gap:18px;height:${rh}px;padding:0 22px;box-sizing:border-box"><span style="display:flex;justify-content:center">${ic(r[0])}</span><span style="font-size:38px;line-height:1.06;overflow-wrap:anywhere">${r[1]}</span><span style="font-size:${(r[2] || '').length > 8 ? 40 : 58}px;font-weight:900;text-align:right;min-width:150px;white-space:nowrap;color:${r[2] === '✓' ? '#8be06a' : '#ffd24a'}">${r[2] || ''}</span></div>`).join(''), s, `left:${Math.round((1080 - w) / 2)}px;top:${top}px;width:${w}px`);
+    const modal = (k, estacao, sprite, rows, o = {}) => { const s = H.sc(k), id = 'mdl' + (uid++), w = 800, n = rows.filter(r => !r[5]).length, rh = rows.length > 5 ? 88 : 98, top = o.top ?? 580, IC = 88;
+      const BB = {"crafted_01_112": [32, 155, 94, 242], "crafted_01_16": [10, 111, 122, 248], "crafted_01_56": [31, 166, 113, 241], "crafted_01_57": [2, 83, 121, 252], "crafted_01_65": [30, 174, 89, 243], "crafted_01_69": [6, 135, 117, 250], "crafted_02_10": [18, 26, 110, 246]};
+      // padrão único (hierarquia): ÍCONE 88×88 · NOME 38 px · QUANTIDADE 58 px (número) com rótulo 26 px ao lado; título da estação 36 px; cabeçalho de grupo 28 px
+      const ic = nm => { if (!nm) return ''; if (!nm.startsWith('tile:')) return `<img src="./assets/items/${nm}.png" style="height:${IC - 8}px;width:${IC - 8}px;object-fit:contain">`;
+        const n = nm.slice(5), b = BB[n] || [0, 0, 128, 256], bw = b[2] - b[0], bh = b[3] - b[1], k = Math.min(IC / bw, IC / bh);
+        return `<span style="display:block;width:${IC}px;height:${IC}px;position:relative;overflow:hidden"><img src="./assets/tiles/${n}.png" style="position:absolute;width:${128 * k}px;height:${256 * k}px;left:${(IC - bw * k) / 2 - b[0] * k}px;top:${(IC - bh * k) / 2 - b[1] * k}px"></span>`; };
+      const qtd = q => { q = q || ''; if (q[0] === '~') return `<b style="font-size:38px;color:#ffd24a">${q.slice(1)}</b>`; if (q === '✓') return `<b style="font-size:58px;color:#8be06a">✓</b>`;
+        let m = q.match(/^(\+?\d+)\s*(.*)$/); if (m) return `<b style="font-size:58px;color:#ffd24a">${m[1]}</b>${m[2] ? `<small style="font-size:30px;margin-left:8px;color:#d8c9a8;font-weight:700">${m[2]}</small>` : ''}`;
+        m = q.match(/^(\D+?)\s(\d+)$/); if (m) return `<small style="font-size:30px;margin-right:8px;color:#d8c9a8;font-weight:700">${m[1]}</small><b style="font-size:58px;color:#ffd24a">${m[2]}</b>`;
+        return q ? `<b style="font-size:38px;color:#ffd24a">${q}</b>` : ''; };
+      const dest = `<span style="position:absolute;inset:0;background:rgba(255,210,74,.16);box-shadow:inset 6px 0 0 #ffd24a;opacity:0;pointer-events:none"></span>`;
+      const box = H.el('div', 'panel', `<div class="ptitle" style="display:flex;align-items:center;gap:18px;padding:0 22px;height:112px;box-sizing:border-box;font-size:36px;letter-spacing:3px">${sprite ? `<span style="width:${IC}px;display:flex;justify-content:center">${ic(sprite)}</span>` : ''}<span>${estacao}</span></div>` + rows.map((r, i) => r[5]
+        ? `<div id="${id}r${i}" class="row" style="height:56px;display:flex;align-items:center;padding:0 22px;background:rgba(239,229,207,.14);font-size:28px;font-weight:800;letter-spacing:3px;white-space:nowrap">${r[1]}</div>`
+        : `<div id="${id}r${i}" class="row" style="position:relative;display:grid;grid-template-columns:${IC}px 1fr auto;align-items:center;column-gap:18px;height:${rh}px;padding:0 22px;box-sizing:border-box">${dest}<span style="display:flex;justify-content:center;align-items:center;height:${IC}px">${ic(r[0])}</span><span style="font-size:38px;line-height:1.06;overflow-wrap:anywhere">${r[1]}</span><span style="display:flex;align-items:baseline;justify-content:flex-end;min-width:200px;white-space:nowrap">${qtd(r[2])}</span></div>`).join(''), s, `left:${Math.round((1080 - w) / 2)}px;top:${top}px;width:${w}px`);
       box.id = id; const t0 = o.at ?? (H.F[k] + 3); M.enter('#' + id, { at: t0, frames: 8, ease: 'snapSettle', from: { y: -30, scale: .96 } });
-      rows.forEach((r, i) => M.enter(`#${id}r${i}`, { at: t0 + 4 + i * 3, frames: 7, from: { x: -40 }, ease: 'softLand' }));
+      rows.forEach((r, i) => { M.enter(`#${id}r${i}`, { at: t0 + 4 + i * 3, frames: 7, from: { x: -40 }, ease: 'softLand' });
+        if (!r[5] && r[3] != null && r[3] > t0 + 10) M.kf(`#${id}r${i} > span:first-child`, 'opacity', [[0, 0], [r[3] - 3, 0], [r[3] + 3, 1], [r[3] + 30, 1], [r[3] + 40, 0]]); });   // a linha acende quando a fala chega nela
       if (o.off != null) M.hide('#' + id, o.off); return id; };
     const chip = (k, text, at, top, w = 560) => H.chip(k, text, at, `left:${Math.round((1080 - w) / 2)}px;top:${top}px;width:${w}px;text-align:center;box-sizing:border-box;white-space:nowrap`);
     const SIM = 'tile:crafted_01_16';
@@ -59,15 +66,15 @@ window.EP = {
     // 1 — seis cacos + um carvão
     modal(1, 'FORNALHA SIMPLES', SIM, [['Item_Glass_Broken', 'Vidro Quebrado', '6', W(1, 'Seis')], ['Item_Charcoal', 'Carvão', '1', W(1, 'um carvão')], ['Item_Ceramic_Crucible_Fired', 'Cadinho Pequeno', 'vazio', W(1, 'cadinho')], ['Item_Ceramic_Crucible_Fired_Molten', 'Cadinho c/ Vidro Fundido', '✓', W(1, 'vidro fundido')]]);
     // 2 — só a simples (ou melhor) funde vidro
-    modal(2, 'QUEM FUNDE VIDRO', null, [['tile:crafted_01_112', 'Fornalha Primitiva', 'só ferro', W(2, 'A primitiva')], [SIM, 'Fornalha Simples', 'ferro e vidro', W(2, 'simples')], ['tile:crafted_02_10', 'Fornalha Avançada', 'ferro e vidro', W(2, 'ou melhor')]]);
+    modal(2, 'QUEM FUNDE VIDRO', 'Item_Ceramic_Crucible_Fired_Molten', [['tile:crafted_01_112', 'Fornalha Primitiva', 'só ferro', W(2, 'A primitiva')], [SIM, 'Fornalha Simples', 'ferro e vidro', W(2, 'simples')], ['tile:crafted_02_10', 'Fornalha Avançada', 'ferro e vidro', W(2, 'ou melhor')]]);
     // 3 — o que cada uma leva
-    modal(3, 'CONSTRUIR FORNALHA', null, [[null, 'FORNALHA SIMPLES', '', W(3, 'A simples'), null, 1], ['Item_RoughBlock', 'Blocos de Pedra', '40', W(3, 'quarenta')], ['Item_Clay', 'Concreto', '', W(3, 'concreto')], [null, 'FORNALHA PRIMITIVA', '', W(3, 'A primitiva'), null, 1], ['Item_Clay', 'Argilas', '6', W(3, 'seis')], ['Item_Rock', 'Pedras', '4', W(3, 'quatro pedras')]]);
+    modal(3, 'CONSTRUIR FORNALHA', SIM, [[null, 'FORNALHA SIMPLES', '', W(3, 'A simples'), null, 1], ['Item_RoughBlock', 'Blocos de Pedra', '40', W(3, 'quarenta')], ['Item_Clay', 'Concreto', '', W(3, 'concreto')], [null, 'FORNALHA PRIMITIVA', '', W(3, 'A primitiva'), null, 1], ['Item_Clay', 'Argilas', '6', W(3, 'seis')], ['Item_Rock', 'Pedras', '4', W(3, 'quatro pedras')]]);
     // 4 — areia no lugar do caco
     modal(4, 'FORNALHA SIMPLES', SIM, [['Item_Sandbag', 'Saco de Areia', '1', W(4, 'um saco')], ['Item_Charcoal', 'Carvão', '2', W(4, 'dois')], ['Item_Ceramic_Crucible_Fired', 'Cadinho Pequeno', 'vazio', W(4, 'areia')], ['Item_Ceramic_Crucible_Fired_Molten', 'Cadinho c/ Vidro Fundido', '✓', W(4, 'carvões')]]);
     // 5 — torno de oleiro
     modal(5, 'TORNO DE OLEIRO', 'tile:crafted_01_65', [['Item_Clay', 'Argila', '1', W(5, 'uma argila')], ['Item_Sandbag', 'Saco de Areia', '1', W(5, 'um saco')], ['Item_Ceramic_Crucible_Unfired', 'Cadinho (Não Queimado)', 'Cerâmica 1', W(5, 'Cerâmica um')]]);
     // 6 — forno: cru ≠ pronto
-    modal(6, 'FORNO AVANÇADO', 'tile:crafted_01_58', [['Item_Ceramic_Crucible_Unfired', 'Cadinho (Não Queimado)', '1', W(6, 'cru')], ['Item_Logs', 'Tronco ou Carvão', '1', W(6, 'tronco')], ['Item_Lighter', 'Acender o fogo', '1', W(6, 'acender')], ['Item_Ceramic_Crucible_Fired', 'Cadinho Pequeno', '✓', W(6, 'fogo')]]);
+    modal(6, 'FORNO AVANÇADO', 'tile:crafted_01_57', [['Item_Ceramic_Crucible_Unfired', 'Cadinho (Não Queimado)', '1', W(6, 'cru')], ['Item_Logs', 'Tronco ou Carvão', '1', W(6, 'tronco')], ['Item_Lighter', 'Acender o fogo', '1', W(6, 'acender')], ['Item_Ceramic_Crucible_Fired', 'Cadinho Pequeno', '✓', W(6, 'fogo')]]);
     // 7 — construir o forno
     modal(7, 'FORNO PRIMITIVO · AVANÇADO', 'tile:crafted_01_56', [['Item_Clay', 'Argilas', '20', W(7, 'vinte')], ['Item_MasonsTrowel', 'Colher de Pedreiro', '', W(7, 'colher')], ['Item_ClayBrick_Fired', 'Forno Avançado queima', '6 tijolos', W(7, 'grande')], ['Item_ClayBrick_Fired', 'Forno Primitivo queima', '3 tijolos', W(7, 'pequeno')]]);
     // 8 — tubo de sopro na bancada
@@ -86,9 +93,9 @@ window.EP = {
     {
       modal(13, 'FORNALHA SIMPLES · BIGORNA', SIM, [['Item_Ceramic_Crucible_MoltenIron', 'Cadinhos c/ Ferro', '32', W(13, 'trinta e dois')], ['Item_Charcoal', 'Carvão', '10', W(13, 'dez carvões')], ['Item_Ceramic_Anvil_Fired', 'Molde para Bigorna', '', W(13, 'molde')], ['Item_Anvil_Forged', 'Bigorna de Ferreiro', '✓', W(13, 'molde') + 24]]); }
     // 14 — livros
-    modal(14, 'LIVROS', 'Item_Book_Generic', [['Item_Book_Generic', 'Cerâmica I a V', '1 ao 9', W(14, 'Cerâmica')], ['Item_Book_Generic', 'Vidraria I a V', '1 ao 9', W(14, 'Vidraria')], [null, 'Traço Artesanato', '+1 nível', W(14, 'Artesanato')]]);
+    modal(14, 'LIVROS', 'Item_Book_Generic', [['Item_Book_Generic', 'Cerâmica I a V', '~1 a 9', W(14, 'Cerâmica')], ['Item_Book_Generic', 'Vidraria I a V', '~1 a 9', W(14, 'Vidraria')], [null, 'Traço Artesanato', '+1 nível', W(14, 'Artesanato')]]);
     // 15 — fecho
-    modal(15, 'O QUE VOCÊ FUNDE PRIMEIRO?', null, [['Item_Mirror', 'Espelho', 'Vidraria 4', W(15, 'Espelho')], ['Item_Anvil_Forged', 'Bigorna de Ferreiro', '32', W(15, 'bigorna')]]);
-    chip(15, 'COMENTA AÍ', W(15, 'o que você'), 930, 440); H.follow(15, W(15, 'funde primeiro'));
+    modal(15, 'VOCÊ FUNDE PRIMEIRO?', 'Item_Mirror', [['Item_Mirror', 'Espelho', 'Vidraria 4', W(15, 'Espelho')], ['Item_Anvil_Forged', 'Bigorna de Ferreiro', '32', W(15, 'bigorna')]]);
+    chip(15, 'COMENTA AÍ', W(15, 'o que você'), 970, 440); H.follow(15, W(15, 'funde primeiro'));
   }
 };
