@@ -42,11 +42,15 @@ Ligar no cfg do episódio: `window.EP = { pz: true, itens: ['Item_Hammer', ...],
 - **Veículos**: `car(x, z, cor, ry, 'normal' | 'pickup' | 'taxi')` (frente = +x) — malhas FBX e texturas do jogo; `userData.lm.emissiveIntensity` acende os faróis.
 - **Itens**: toda vez que um item é citado, usar a arte original (4.453 ícones em `assets/items`, nomes em `assets/items/index.json`):
   - HUD: `H.item(k, 'Item_Hammer', 'Martelo', at, { left, top, size, off })` ou `H.items(k, [[nome, rótulo, at], ...], { top })`.
+  - Pelo id do jogo (09/12, preferido): `H.item(k, 'Base.Hammer', null, at)` → ícone do script do jogo e nome PT-BR oficial (`assets/items/itens.js`, gerado por `pipeline/pz/itens_icones.py`; id: `ferramentas/dados_jogo/buscar.py`).
   - Cena 3D: `PZ.icon3d('Item_Hammer', .7)` (declarar em `EP.itens`) · modelo 3D do jogo: `PZ.itemModel('gascan' | 'waterbottle' | 'cookingpot')`.
 - **Trazer mais coisa do jogo** (`pipeline/pz/`): copiar os arquivos da pasta `media` (pedir acesso à pasta no PC), acrescentar em `lista.json` e rodar `python3 pipeline/pz/convert.py` (malhas `.x`/FBX + texturas -> `assets/pz`). Ícones: `python3 pipeline/pz/unpack.py UI2.pack assets/items Item_`. Onde procurar: `models_X/` (malhas), `textures/` (peles, roupas, veículos), `texturepacks/UI2.pack` (ícones), `clothing/clothingItems/*.xml` (qual malha/textura cada roupa usa), `sound/`, `ui/`.
 - **Fichas de conferência**: `python3 pipeline/fichas.py` -> `out/fichas/` (zumbis, personagem, veículos, itens). Bancada: `node pipeline/shot.mjs "pztest.html?z=1&a=0&b=8" foto.png`.
 - Exemplo completo: `ep90.*` = episódio 08 com os modelos do jogo (só para teste; não publicar).
 - O build confere: `pz: true` (aviso), ícone inexistente (erro), ícone 3D fora de `EP.itens` (erro).
+- **Luz dos elementos** (09/12, `luz.js`): `const L = luz('fogueira' | 'fogo' | 'lareira' | 'Base.HandTorch' | 'Base.CandleLit' ..., { minutos, fora, raio }); L.set(f, x, z, k, ang)`. Cor, raio e cone do jogo (itens: `assets/luzes.js`, de `pipeline/pz/luzes_itens.py`). Clareia o chão (ladrilhos) e os modelos; NÃO mexe na luz do ambiente (`light()`/`tileLuz`, que é de cada vídeo).
+- **Neblina do jogo** (09/12): `CEN.neblina(f, k, { at: [x, y, z] })` (texturas `media/textures/weather`). **Moodle do HUD**: `moodle.js` (cor por nível e balanço do jogo); `H.moodle(..., nivel)`.
+- **Sprites por família** (09/12): `assets/tiles/familias.js` (gerado por `pipeline/pz/tiles_familias.py` depois de trazer sprites novos) → itens `cenario.sprites_*` do catálogo.
 
 ## Animação de personagens (v3, 14/11/2026) — usar sempre nas cenas de ação
 Ações com antecipação, impacto, parada no golpe e recuperação. Tudo em `engine.js` (`ACT`, `zDead`). Exemplo completo: `ep08.js`.

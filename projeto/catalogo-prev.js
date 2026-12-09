@@ -10,6 +10,9 @@ import * as CEN from './cenarios.js';
 import { fire, rain, inHand, inHandL, bottle, itGas, collector, COL, pot, potAt, tub, itPlanks, itNails, itBags, itMag, itScrap, house, HX, HZ, river, RVX, RVZ } from './sets.js';
 import { cena } from './tiles.js';
 import { moodleHTML, moodleBalanco } from './moodle.js';
+import { luz } from './luz.js';
+import * as FAM from './assets/tiles/familias.js';
+import { cam } from './engine.js';
 import { empunhadura, machadoNaMao } from './empunhar.js';
 import { tomarRemedio, quadroPills, DUR as DUR_PILLS } from './tomar.js';
 
@@ -102,7 +105,17 @@ function acao(nome) {
 }
 
 // ---------- efeitos ----------
+// ---------- luz que sai dos elementos (luz.js, 09/12): rua à noite (ambiente escuro fixo, igual em todas), o emissor no lugar dele ----------
+const LUZ_PREV = { luz_fogueira: ['fogueira', { minutos: 360 }], luz_lareira: ['lareira', { minutos: 60 }], luz_lanterna: ['Base.HandTorch'],
+  luz_lampiao: ['Base.Lantern_Propane'], luz_vela: ['Base.CandleLit'], luz_isqueiro: ['Base.Lighter'] };
+function luzPrev(nome) {
+  const [tipo, o] = LUZ_PREV[nome], R = lugar('verao', { h: 16 }), L = luz(tipo, o || {}), fogo = ['fogueira', 'lareira'].includes(tipo), cone = nome === 'luz_lanterna';
+  return { FR: 120, render: f => { R.show(f); light('dark'); CEN.clima('', 0); CEN.tileLuz('#3b4560');   // noite: só o ambiente, igual em todas as prévias de luz
+    const x = R.p.x + (fogo ? 1.2 : 0), z = R.p.z + (fogo ? .8 : 0); if (fogo) fire(x, z, f, { k: tipo === 'lareira' ? .55 : 1 });
+    L.set(f, x, z, Math.min(1, f / 12), cone ? RY + .9 * Math.sin(f / 120 * Math.PI * 2) : 0); } };
+}
 function efeito(nome) {
+  if (LUZ_PREV[nome]) return luzPrev(nome);
   const parado = f => { pose(S, { x: 0, z: 0, ry: RY, clip: ['s_idle', f, true] }); soS(); PZ.apoiar(S, 0); };
   const zumbi = (f, o = {}) => { soZ(); pose(Z[0], Object.assign({ x: 0, z: 0, ry: RY, ph: 0, amp: 0 }, o)); };
   if (nome === 'hitFx') return { FR: 30, render: f => { zumbi(f, { flinch: f % 30 }); hitFx(0, 1.55, 0, f % 30, 0, RY + Math.PI); camPessoa(); } };
@@ -210,7 +223,21 @@ export function caixaPesca() {
 
 // ---------- interface: moodles do HUD como no jogo (moodle.js): entram um a um no canto direito, com o balanço do jogo e a cor do nível ----------
 const MOODLES_PREV = [['Status_Hunger', false, 1, 10], ['Status_Thirst', false, 2, 34], ['Mood_Panicked', false, 3, 58], ['Status_Bleeding', false, 4, 82]];
+// chip de item dos vídeos (ep-core H.item): o id do jogo dá o ícone (script do jogo) e o nome PT-BR oficial (assets/items/itens.js); entrada crashIn de 8 quadros
+const ITENS_PREV = [['Base.Axe', 10], ['Base.WaterBottle', 22], ['Base.Bandage', 34]];
+async function chipItem() {
+  await import('./assets/items/itens.js'); const css = await (await fetch('./ep.css')).text(), st = document.createElement('style');
+  st.textContent = css.split('\n').filter(l => l.startsWith(':root') || l.startsWith('.pzitem')).join('\n'); document.head.appendChild(st);
+  const R = lugar('verao'), D = document.getElementById('gl'), box = document.createElement('div'); box.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5'; D.parentNode.appendChild(box);
+  const sz = 150, gap = 26, x0 = Math.round((960 - (3 * sz + 2 * gap)) / 2 + 20);   // mesma conta do H.items
+  const el = ITENS_PREV.map(([id], k) => { const [ic, pt] = window.PZ_ITENS[id], e = document.createElement('div'); e.className = 'pzitem';
+    e.innerHTML = `<img src="./assets/items/${ic}.png" style="width:${sz - 26}px;height:${sz - 26}px"><b>${pt}</b>`; e.style.cssText = `left:${x0 + k * (sz + gap)}px;top:1380px;width:${sz}px;opacity:0`; box.appendChild(e); return e; });
+  const ent = a => { const t = Math.min(1, a / 8), b = 1 - t; return { sc: 1 + 1.2 * b * b * b - .18 * Math.sin(Math.PI * t) * (t > .5 ? 1 : 0), y: 30 * b * b }; };
+  return { FR: 90, render: f => { light('day'); CEN.clima('', 0); R.show(f);
+    ITENS_PREV.forEach(([, at], k) => { const a = f - at, e = el[k]; e.style.opacity = a >= 0 ? 1 : 0; if (a < 0) return; const { sc, y } = ent(a); e.style.transform = `translateY(${y.toFixed(1)}px) scale(${sc.toFixed(3)})`; }); } };
+}
 function tela(nome) {
+  if (nome === 'item') return chipItem();
   if (nome !== 'moodle') return null;
   const R = lugar('verao'), TAM = 112, GAP = 10, D = document.getElementById('gl'), col = document.createElement('div');
   col.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5'; D.parentNode.appendChild(col);
@@ -222,6 +249,7 @@ function tela(nome) {
 export function montar(cat, nome) {
   if (cat === 'modelo' && nome === 'tacklebox') return caixaPesca();
   if (cat === 'animacao' && nome === 'cow_onhook') return ganchoVaca();
+  if (cat === 'cenario' && nome.startsWith('sprites_')) return familia(nome.slice(8));
   if (cat === 'cenario') return cenario(nome);
   if (cat === 'objeto') return objeto(nome);
   if (cat === 'clima') return clima(nome);
@@ -239,13 +267,32 @@ function movel(nome) {
   C.obj(nome, 0, 0, { w: .9, d: .9 }); if (par) C.obj(par[0], par[1], par[2], { w: .9, d: .9 });
   return { FR: 30, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, 3.6, .5); } };
 }
+// ---------- sprites do jogo por família (09/12): todas as peças de assets/tiles da família, cada uma como o jogo desenha
+// (piso no chão, parede/janela/porta na borda N ou W, o resto em pé), em grade, com o nome embaixo; a câmera dos vídeos desce pela grade.
+const FAM_COLS = { arvores: 2 }, FAM_ESP = { arvores: 4 };
+function familia(nome) {
+  const L = FAM[nome]; if (!L) return null;
+  const cols = FAM_COLS[nome] || 3, s = FAM_ESP[nome] || 2, rows = Math.ceil(L.length / cols), C = cena(800, 800);
+  const pos = L.map((_, k) => { const c = k % cols, r = Math.floor(k / cols); return [s * (c + r), s * (r - c)]; });   // direita na tela = +x −z; para baixo = +x +z
+  const FORA = ['arvores', 'plantas', 'horta', 'rua', 'acampamento', 'lugares', 'construcao'];   // chão de fundo: grama lá fora, madeira dentro de casa (pisos: sem fundo)
+  if (nome !== 'pisos') C.chao(FORA.includes(nome) ? CEN.PISO.grama : CEN.PISO.madeira, -2, -s * (cols - 1) - 2, s * (cols + rows - 2) + 2, s * (rows - 1) + 2);
+  L.forEach(([n, t], k) => { const [i, j] = pos[k]; if (t === 'piso') C.chao(n, i, j, i, j); else if (t === 'N' || t === 'W') C.parede(t, n, i, j); else C.placa(n, i, j); });
+  const D = document.getElementById('gl'), box = document.createElement('div'); box.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5;font:600 17px/1.15 monospace;color:#fff'; D.parentNode.appendChild(box);
+  const tag = L.map(([n]) => { const e = document.createElement('div'); e.textContent = n; e.style.cssText = 'position:absolute;transform:translate(-50%,0);background:rgba(0,0,0,.62);padding:2px 6px;border-radius:4px;white-space:nowrap'; box.appendChild(e); return e; });
+  const v = new THREE.Vector3(), alto = s * cols * 1.414 / (.86 * .5625) * 1.12, P = 25, FR = Math.max(90, P * 2 + rows * 24);
+  return { FR, render: f => { soZ(); light('day'); CEN.tileLuz('#ffffff'); C.show();
+    const t = Math.min(1, Math.max(0, (f - P) / (FR - 2 * P))), r0 = Math.min(rows - 1, 2.2), rr = r0 + t * Math.max(0, rows - 1 - 2 * r0);
+    const cc = (cols - 1) / 2, p = C.at(s * (cc + rr), s * (rr - cc)); CEN.camOn(CAM, p.x, p.z, alto, .5); cam.updateMatrixWorld();
+    tag.forEach((e, k) => { const q = C.at(...pos[k]); v.set(q.x + .5, 0, q.z + .5).project(cam); e.style.left = ((v.x + 1) / 2 * 1080).toFixed(0) + 'px'; e.style.top = ((1 - v.y) / 2 * 1920 + 6).toFixed(0) + 'px'; e.style.display = Math.abs(v.y) < 1.05 ? '' : 'none'; }); } };
+}
 // ids que têm prévia aqui (o previas_catalogo.py usa a mesma lista: manter em dia)
 export const IDS = {
   clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior', 'neblina'],
   acao: ['swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold', 'flinch', 'jolt', 'attack', 'bite', 'zdead1', 'zdead2',
     'machadoNaMao', 'inHand', 'inHandL'],
-  efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire'],
-  cenario: ['raio'],   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
-  tela: ['moodle'],   // 09/12: moodles do HUD (moodle.js)
+  efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire', 'luz_fogueira', 'luz_lareira', 'luz_lanterna', 'luz_lampiao', 'luz_vela', 'luz_isqueiro'],
+  cenario: ['raio', 'sprites_paredes', 'sprites_pisos', 'sprites_portasJanelas', 'sprites_moveis', 'sprites_casa', 'sprites_arvores', 'sprites_plantas', 'sprites_horta',
+    'sprites_academia', 'sprites_construcao', 'sprites_acampamento', 'sprites_rua', 'sprites_lugares'],   // 09/12: sprites do jogo por família (assets/tiles/familias.js)   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
+  tela: ['moodle', 'item'],   // 09/12: moodles do HUD (moodle.js)
   objeto: ['collector', 'pot', 'bottle', 'tubWater', 'itPlanks', 'itBags', 'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'],
 };

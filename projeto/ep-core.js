@@ -1,4 +1,6 @@
 // NÚCLEO DE EPISÓDIO — monta cenas, títulos e HUD a partir de window.EP (config do episódio).
+// mapa item do jogo → [ícone, nome PT-BR oficial] (assets/items/itens.js, gerado por pipeline/pz/itens_icones.py): carrega antes do script do episódio
+if (!window.PZ_ITENS) document.write('<script src="./assets/items/itens.js"><\/script>');
 (function () {
 const EP = window.EP, FPS = 30, OFF = EP.OFF ?? 0.3, L = 3;
 window.__INTRO = EP.OFF ? Math.round(EP.OFF * 30) - 3 : 0;
@@ -96,7 +98,9 @@ const H = {
     M.kf('#' + id, 'scaleX', keys); if (opt.colorKeys) M.kf('#' + id, 'backgroundColor', opt.colorKeys);
     if (opt.count) M.count('#' + pid, opt.count); else p.textContent = opt.text || ''; return id; },
   // item do jogo (arte original, assets/items): quadro de inventário com o ícone e o nome. name = 'Item_Hammer'
+  // name também pode ser o id do jogo ('Base.Hammer'): ícone do script do jogo e, com tag null/undefined, o nome PT-BR oficial (revisão 09/12)
   item(k, name, tag, at, o = {}) { const s = SC[k].sec, id = nid('it'), sz = o.size || 150;
+    if (name.includes('.')) { const r = (window.PZ_ITENS || {})[name]; if (!r) throw new Error('item do jogo sem ícone em assets/items: ' + name); name = r[0]; if (tag == null) tag = r[1]; }
     const e = el('div', 'pzitem', `<img src="./assets/items/${name}.png" style="width:${sz - 26}px;height:${sz - 26}px">` + (tag ? `<b>${tag}</b>` : ''), s, `left:${o.left ?? 120}px;top:${o.top ?? 1380}px;width:${sz}px`); e.id = id;
     M.enter('#' + id, { at, frames: 8, ease: 'crashIn', from: { scale: 2.2, y: 30 } }); if (o.off != null) M.hide('#' + id, o.off); return id; },
   // fila de itens: list = [[name, tag, at], ...]
