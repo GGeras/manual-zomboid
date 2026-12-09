@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-09 · bruno (Claude) · Central: catálogo voltou a cortar em 1000 itens porque um `npm run deploy` de checkout antigo sobrescreveu o deploy do #164 (bundle no ar sem `paginar`). `npm run deploy` agora só roda da `main` igual à origin/main e sem mudança local (`plataforma/app/scripts/so-main.mjs`); o merge republica pela CI.
 - 2026-12-08 · jose (Claude) · `passagem-ep40.md` revisada (tudo na main); prévias de `oficinaMetal`, `s_smith`, `lago` e `s_tying` subidas à Central pelo `catalogo.bat`.
 - 2026-12-08 · bruno (Claude) · Pendência para o Jose: subir o catálogo do EP40 à Central com `catalogo_mudancas.py 40` (precisa da chave; itens e passos em `canal/passagem-ep40.md`).
 - 2026-12-08 · bruno (Claude) · Catálogo regerado com o que mudou no EP40 (`cenario.oficinaMetal` novo, `animacao.s_smith` novo; `cenario.lago` e `animacao.s_tying` estavam desatualizados no main), status "a revisar". Entrega do vídeo final no limite útil das redes 9:16: 1080x1920, 30 fps, H.264 até 8 Mbps (`build.py` final: CRF 18 + teto 8M; antes CRF 17 ≈ 11 Mbps). EP40 refeito: 71 MB (antes 108). Doc: `canal/padrao-visual-editorial.md`.
