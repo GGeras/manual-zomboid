@@ -1235,8 +1235,8 @@ export function oficinaMetal(x0, z0, o = {}) {
   C.chao(PISO.grama, -14, -10, N + 14, 30, { seed: 5 });
   const CASC = ['blends_street_01_48', 'blends_street_01_53', 'blends_street_01_54', 'blends_street_01_55'];   // Chão de Cascalho do jogo (GravelFloor / saco de cascalho: blends_street_01_55 e variações)
   // olaria (09/12): ver o bloco OLARIA abaixo. Ligada, forja + ligação + olaria viram UMA base (pedra no centro, cascalho na borda)
-  const olaria = o.olaria !== false, OI = 12, OJ = 8, ON = 12, OM = 6;   // olaria: ladrilhos i 12..24, j 8..14 (5ª revisão: usa o espaço à esquerda); ligação: i 14..19, j 0..7
-  const CHANFRO = [[12, 6], [13, 6], [13, 7]];   // quina interna forja → olaria em diagonal
+  const olaria = o.olaria !== false, OI = 12, OJ = 8, ON = 12, OM = 10;   // olaria: ladrilhos i 12..24, j 8..18 (6ª revisão: desce até a mureta sul); ligação: i 14..19, j 0..7
+  const CHANFRO = [[12, 6], [13, 6], [12, 7], [13, 7]];   // 6ª revisão: quina forja → olaria em reta (cascalho seguido em x = 11,5)
   // 5ª revisão (Bruno: "fidedigno ao jogo, nada fora do jogo"): o jogo não tem mureta de pedra baixa. Muro do lado da câmera é desenhado como o jogo faz
   // no corte (cutaway): só a faixa de baixo do StoneWall, com a altura do molde do jogo (z_templates_wallcutaways_4/5: 20 px do desenho)
   const CORTE = { h: 20 * PX_Y };
@@ -1274,7 +1274,8 @@ export function oficinaMetal(x0, z0, o = {}) {
   const ML = mesa('crafted_02_90', 'crafted_02_91', E.mesaLivros.i, E.mesaLivros.j);
   // terreiro do carvão: poço (2×2: 124 125 / 126), pilha de toras, barril de água e banco
   C.placa('crafted_01_124', E.poco.i, E.poco.j + 1); C.placa('crafted_01_125', E.poco.i + 1, E.poco.j + 1); C.placa('crafted_01_126', E.poco.i + 1, E.poco.j);
-  for (let k = 0; k < 4; k++) C.placa('camping_01_32', E.toras.i + (k % 2) * .5, E.toras.j + Math.floor(k / 2) * .6);
+  if (o.olaria === false) for (let k = 0; k < 4; k++) C.placa('camping_01_32', E.toras.i + (k % 2) * .5, E.toras.j + Math.floor(k / 2) * .6);   // EP40 (aprovado) intacto
+  else { C.placa('camping_01_32', Math.floor(E.toras.i), E.toras.j); C.placa('camping_01_34', Math.floor(E.toras.i) + 1, E.toras.j); }   // 6ª revisão: 1 pilha por ladrilho (antes 4 meio-sobrepostas, toras se cruzavam)
   C.obj('carpentry_02_52', 3.8, 14.2, { w: .7, d: .7 });   // (revisão: sem o caixote carpentry_02_16, que aparecia cortado como um armário) C.obj('carpentry_02_68', 4.6, 16.4, { w: .9, d: .9 });
   // ---------- OLARIA (09/12, anotação do Jose na Central: "área de trabalho de olaria/barro na área marcada, SEM ALTERAR o que já existe da forja") ----------
   // 2º setor, a sudeste da forja, no MESMO padrão dela (harmonia): muro de pedra N e W (o muro W é a divisão com a forja), faixa de cascalho e lajes de pedra;
@@ -1291,7 +1292,7 @@ export function oficinaMetal(x0, z0, o = {}) {
     // o trecho que desce fica do lado da câmera: cortado como o jogo corta (CORTE), a junção fica à vista na isométrica
     for (let j = 0; j <= 7; j++) C.parede('W', 'walls_pedra_96', 20, j, { ...CORTE, off: (j % 2) * .004 });
     for (let i = 20; i <= OI + ON; i++) C.parede('N', 'walls_pedra_97', i, OJ, { off: (i % 2) * .004 });
-    Object.assign(E, { fornoAvancado: { i: 20, j: 9 }, fornoPrimitivo: { i: 23, j: 9 }, prensa: { i: 22, j: 12 }, roda: { i: 15, j: 11 }, bancadaCeramica: { i: 18, j: 11 }, barrisOlaria: { i: 13, j: 9 } });
+    Object.assign(E, { fornoAvancado: { i: 20, j: 9 }, fornoPrimitivo: { i: 23, j: 9 }, prensa: { i: 23, j: 14 }, roda: { i: 15, j: 13 }, bancadaCeramica: { i: 19, j: 15 }, barrisOlaria: { i: 13, j: 16 } });
     C.obj(f + '01_58', E.fornoAvancado.i, E.fornoAvancado.j, { w: 1, d: 1 }); T(f + '01_57', E.fornoAvancado.i, E.fornoAvancado.j + 1);   // chaminé sem 'solida' (vão do desenho)
     T(f + '01_56', E.fornoPrimitivo.i, E.fornoPrimitivo.j);
     C.obj(f + '01_72', E.prensa.i, E.prensa.j, { w: 1, d: 1 });
