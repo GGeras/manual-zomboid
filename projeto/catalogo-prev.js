@@ -10,6 +10,8 @@ import * as CEN from './cenarios.js';
 import { fire, rain, inHand, inHandL, bottle, itGas, collector, COL, pot, potAt, tub, itPlanks, itNails, itBags, itMag, itScrap, house, HX, HZ, river, RVX, RVZ } from './sets.js';
 import { cena } from './tiles.js';
 import { moodleHTML, moodleBalanco } from './moodle.js';
+import * as FAM from './assets/tiles/familias.js';
+import { cam } from './engine.js';
 import { empunhadura, machadoNaMao } from './empunhar.js';
 import { tomarRemedio, quadroPills, DUR as DUR_PILLS } from './tomar.js';
 
@@ -222,6 +224,7 @@ function tela(nome) {
 export function montar(cat, nome) {
   if (cat === 'modelo' && nome === 'tacklebox') return caixaPesca();
   if (cat === 'animacao' && nome === 'cow_onhook') return ganchoVaca();
+  if (cat === 'cenario' && nome.startsWith('sprites_')) return familia(nome.slice(8));
   if (cat === 'cenario') return cenario(nome);
   if (cat === 'objeto') return objeto(nome);
   if (cat === 'clima') return clima(nome);
@@ -239,13 +242,32 @@ function movel(nome) {
   C.obj(nome, 0, 0, { w: .9, d: .9 }); if (par) C.obj(par[0], par[1], par[2], { w: .9, d: .9 });
   return { FR: 30, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, 3.6, .5); } };
 }
+// ---------- sprites do jogo por família (09/12): todas as peças de assets/tiles da família, cada uma como o jogo desenha
+// (piso no chão, parede/janela/porta na borda N ou W, o resto em pé), em grade, com o nome embaixo; a câmera dos vídeos desce pela grade.
+const FAM_COLS = { arvores: 2 }, FAM_ESP = { arvores: 4 };
+function familia(nome) {
+  const L = FAM[nome]; if (!L) return null;
+  const cols = FAM_COLS[nome] || 3, s = FAM_ESP[nome] || 2, rows = Math.ceil(L.length / cols), C = cena(800, 800);
+  const pos = L.map((_, k) => { const c = k % cols, r = Math.floor(k / cols); return [s * (c + r), s * (r - c)]; });   // direita na tela = +x −z; para baixo = +x +z
+  const FORA = ['arvores', 'plantas', 'horta', 'rua', 'acampamento', 'lugares', 'construcao'];   // chão de fundo: grama lá fora, madeira dentro de casa (pisos: sem fundo)
+  if (nome !== 'pisos') C.chao(FORA.includes(nome) ? CEN.PISO.grama : CEN.PISO.madeira, -2, -s * (cols - 1) - 2, s * (cols + rows - 2) + 2, s * (rows - 1) + 2);
+  L.forEach(([n, t], k) => { const [i, j] = pos[k]; if (t === 'piso') C.chao(n, i, j, i, j); else if (t === 'N' || t === 'W') C.parede(t, n, i, j); else C.placa(n, i, j); });
+  const D = document.getElementById('gl'), box = document.createElement('div'); box.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5;font:600 17px/1.15 monospace;color:#fff'; D.parentNode.appendChild(box);
+  const tag = L.map(([n]) => { const e = document.createElement('div'); e.textContent = n; e.style.cssText = 'position:absolute;transform:translate(-50%,0);background:rgba(0,0,0,.62);padding:2px 6px;border-radius:4px;white-space:nowrap'; box.appendChild(e); return e; });
+  const v = new THREE.Vector3(), alto = s * cols * 1.414 / (.86 * .5625) * 1.12, P = 25, FR = Math.max(90, P * 2 + rows * 24);
+  return { FR, render: f => { soZ(); light('day'); CEN.tileLuz('#ffffff'); C.show();
+    const t = Math.min(1, Math.max(0, (f - P) / (FR - 2 * P))), r0 = Math.min(rows - 1, 2.2), rr = r0 + t * Math.max(0, rows - 1 - 2 * r0);
+    const cc = (cols - 1) / 2, p = C.at(s * (cc + rr), s * (rr - cc)); CEN.camOn(CAM, p.x, p.z, alto, .5); cam.updateMatrixWorld();
+    tag.forEach((e, k) => { const q = C.at(...pos[k]); v.set(q.x + .5, 0, q.z + .5).project(cam); e.style.left = ((v.x + 1) / 2 * 1080).toFixed(0) + 'px'; e.style.top = ((1 - v.y) / 2 * 1920 + 6).toFixed(0) + 'px'; e.style.display = Math.abs(v.y) < 1.05 ? '' : 'none'; }); } };
+}
 // ids que têm prévia aqui (o previas_catalogo.py usa a mesma lista: manter em dia)
 export const IDS = {
   clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior', 'neblina'],
   acao: ['swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold', 'flinch', 'jolt', 'attack', 'bite', 'zdead1', 'zdead2',
     'machadoNaMao', 'inHand', 'inHandL'],
   efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire'],
-  cenario: ['raio'],   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
+  cenario: ['raio', 'sprites_paredes', 'sprites_pisos', 'sprites_portasJanelas', 'sprites_moveis', 'sprites_casa', 'sprites_arvores', 'sprites_plantas', 'sprites_horta',
+    'sprites_academia', 'sprites_construcao', 'sprites_acampamento', 'sprites_rua', 'sprites_lugares'],   // 09/12: sprites do jogo por família (assets/tiles/familias.js)   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
   tela: ['moodle'],   // 09/12: moodles do HUD (moodle.js)
   objeto: ['collector', 'pot', 'bottle', 'tubWater', 'itPlanks', 'itBags', 'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'],
 };
