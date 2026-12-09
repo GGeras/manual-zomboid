@@ -1292,13 +1292,20 @@ export function oficinaMetal(x0, z0, o = {}) {
     // o trecho que desce fica do lado da câmera: cortado como o jogo corta (CORTE), a junção fica à vista na isométrica
     for (let j = 0; j <= 7; j++) C.parede('W', 'walls_pedra_96', 20, j, { ...CORTE, off: (j % 2) * .004 });
     for (let i = 20; i <= OI + ON; i++) C.parede('N', 'walls_pedra_97', i, OJ, { off: (i % 2) * .004 });
-    Object.assign(E, { fornoAvancado: { i: 20, j: 9 }, fornoPrimitivo: { i: 23, j: 9 }, prensa: { i: 23, j: 14 }, roda: { i: 15, j: 13 }, bancadaCeramica: { i: 19, j: 15 }, barrisOlaria: { i: 13, j: 16 } });
+    Object.assign(E, { fornoAvancado: { i: 20, j: 9 }, fornoPrimitivo: { i: 23, j: 9 }, prensa: { i: 23, j: 12 }, roda: { i: 15, j: 12 }, bancadaCeramica: { i: 20, j: 12 }, barrisOlaria: { i: 13, j: 15 } });
     C.obj(f + '01_58', E.fornoAvancado.i, E.fornoAvancado.j, { w: 1, d: 1 }); T(f + '01_57', E.fornoAvancado.i, E.fornoAvancado.j + 1);   // chaminé sem 'solida' (vão do desenho)
     T(f + '01_56', E.fornoPrimitivo.i, E.fornoPrimitivo.j);
     C.obj(f + '01_72', E.prensa.i, E.prensa.j, { w: 1, d: 1 });
     RODA = [C.obj(f + '01_65', E.roda.i, E.roda.j, { w: 1, d: 1 }), C.obj(f + '01_64', E.roda.i, E.roda.j + 1, { w: 1, d: 1 })];
     BANC = [C.obj(f + '01_69', E.bancadaCeramica.i, E.bancadaCeramica.j, { w: 1, d: 1 }), C.obj(f + '01_68', E.bancadaCeramica.i, E.bancadaCeramica.j + 1, { w: 1, d: 1 })];
     C.obj('crafted_02_48', E.barrisOlaria.i, E.barrisOlaria.j, { w: .7, d: .7 }); C.obj('crafted_02_51', E.barrisOlaria.i, E.barrisOlaria.j + 1, { w: .7, d: .7 });
+    // 7ª revisão: mesas do jogo entre as estações (Mesa de Troncos crafted_02_88..91, Mesa Rústica crafted_04_108..111; face S = ao longo de i, face E = ao longo de j)
+    const mesaE = (a, b, i, j) => [C.obj(a, i, j, { w: 1, d: 1 }), C.obj(b, i, j + 1, { w: 1, d: 1 })];
+    Object.assign(E, { mesaFornos: { i: 21, j: 9 }, mesaModelagem: { i: 17, j: 12 }, mesaPrensa: { i: 23, j: 14 }, mesaBarro: { i: 15, j: 16 } });
+    mesa('crafted_04_108', 'crafted_04_109', E.mesaFornos.i, E.mesaFornos.j);          // entre os fornos: peças esperando a queima
+    mesa('crafted_02_90', 'crafted_02_91', E.mesaModelagem.i, E.mesaModelagem.j);      // entre a Roda e a Bancada de Cerâmica
+    mesaE('crafted_04_111', 'crafted_04_110', E.mesaPrensa.i, E.mesaPrensa.j);         // ao lado da Prensa, contra a mureta leste
+    mesa('crafted_02_90', 'crafted_02_91', E.mesaBarro.i, E.mesaBarro.j);              // preparo do barro, junto dos barris
   }
   // 3ª revisão (rascunho do Bruno): com olaria, o pátio inteiro (forja, ligação, olaria e terreiro do carvão) fica fechado pelo StoneWall do jogo:
   // oeste (x = -0.5, lado do fundo) inteiro, como o muro W da forja; sul (z = 18.5) e leste (x = 24.5), do lado da câmera, cortados como o jogo (CORTE).
