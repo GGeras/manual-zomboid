@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-09 · bruno (Claude) · catálogo (anotados 09/12): bichos pequenos inteiros no quadro e no chão (a caixa do 1º quadro ficava guardada; câmera pela largura 9:16); `amp` em calf/deer/raccoon/poult; `z_thrownwin` sem câmera lenta (vel .8 = jogo); inHand andando com a garrafa; colchão deita (`s_tosleep`) e dorme; itBags = 2 Sacos de Lixo do jogo; mesa `tables_high_01_8` com a outra metade (`_9` do Tiles2x.pack); direção de pia e poltronas pelo `Facing` do jogo; cone de luz sem degraus; arbustos em ladrilhos; frasco de pílulas cabe no quadro
 - 2026-12-09 · bruno (Claude) · `oficinaMetal()` olaria: mesa que estava colada entre os fornos vai para a área sul (secagem); todas as estações e mesas com ≥ 1 ladrilho de folga.
 - 2026-12-09 · bruno (Claude) · `oficinaMetal()` 7ª revisão: olaria redistribuída com 4 mesas do jogo entre as estações (Mesa de Troncos e Mesa Rústica, faces S e E extraídas do jogo).
 - 2026-12-09 · bruno (Claude) · `oficinaMetal()` 6ª revisão: piso da olaria até a mureta sul, quina forja→olaria em reta, estações redistribuídas e pilha de toras sem sobreposição (só com olaria; EP40 intacto).

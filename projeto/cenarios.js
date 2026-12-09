@@ -674,13 +674,15 @@ const coneTex = (() => { const c = document.createElement('canvas'); c.width = c
 // quatro cantos dentro do ladrilho — degraus na distância, sem borda dura nem quadrado chapado. Uma malha com um vértice por canto de
 // ladrilho (nível em degraus, cor da luz) e mistura aditiva; a luz cai com a distância e para os lados, e um brilho fraco fica na janela.
 // Devolve um grupo (.visible liga/desliga; .material = o material do facho, como antes).
-export function coneLuz(C, i, j, o = {}) { const L = o.len || 4.5, W0 = .9, W1 = o.wide || 4.2, NIV = 6, g = new THREE.Group();
+// revisão 09/12 (Jose: "não está fiel ao jogo"): sem os 6 degraus de cor; como a luz do jogo, o valor fica em cada canto de ladrilho e se mistura entre eles
+export function coneLuz(C, i, j, o = {}) { const L = o.len || 4.5, W0 = .9, W1 = o.wide || 4.2, g = new THREE.Group();
   const x0 = C.x(i) - C.G.position.x, z0 = C.z(j) - C.G.position.z, cor = new THREE.Color(o.cor || '#ffcf8a');
-  const nx = 2 * Math.ceil(W1 / 2) + 3, nz = Math.ceil(L) + 3, geo = new THREE.PlaneGeometry(nx, nz, nx, nz).rotateX(-Math.PI / 2).translate(0, 0, nz / 2 - .5);
+  const nx = 2 * Math.ceil(W1 / 2) + 3, nz = Math.ceil(L) + 3, geo = new THREE.PlaneGeometry(nx, nz, nx * 4, nz * 4).rotateX(-Math.PI / 2).translate(0, 0, nz / 2 - .5);
   const P = geo.attributes.position, col = new Float32Array(P.count * 3);
   for (let k = 0; k < P.count; k++) { const a = P.getX(k), b = P.getZ(k), w = W0 + (W1 - W0) * Math.min(1, Math.max(0, b) / L);
-    let v = b < -.5 || Math.abs(a) > w / 2 + .6 ? 0 : (1 - Math.max(0, b) / (L + 1.2)) * (1 - .55 * Math.abs(a) / (w / 2 + .5));
-    v = Math.ceil(Math.max(0, v) * NIV) / NIV; col.set([cor.r * v, cor.g * v, cor.b * v], k * 3); }
+    const borda = Math.min(1, Math.max(0, (w / 2 + .6 - Math.abs(a)) / 1.1)) * Math.min(1, Math.max(0, (b + .5) / .8));   // borda macia (sem degrau de ladrilho)
+    let v = borda * borda * (3 - 2 * borda) * (1 - Math.max(0, b) / (L + 1.2)) * (1 - .55 * Math.abs(a) / (w / 2 + .5));
+    v = Math.max(0, v); col.set([cor.r * v, cor.g * v, cor.b * v], k * 3); }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .72, blending: THREE.AdditiveBlending, depthWrite: false }));
   m.position.set(x0, .05, z0); g.add(m); g.material = m.material;
