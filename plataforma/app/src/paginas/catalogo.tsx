@@ -4,7 +4,7 @@ import { useAuth } from '../auth'
 import { Carregando, Erro, Vazio } from '../componentes/ui'
 import { dadosDoTxt, useAcoesCatalogo, useAcoesSessao, useCatalogo, useNotas, useNotasAbertas, useNotasDasSessoes, usePrevia, usePreviaAnterior, useSessoes } from '../dados'
 import { baixarTxt, gerarTxt, nomeDoTxt } from '../catalogo-txt'
-import { MARCAS, MOTIVOS_RUIDO, TAGS, comTag, errosDa, lerErro, lerMarca, lerTag, notaDeMarca, tagDoErro, tagsDa, type Erro as ErroComum, type Tag } from '../catalogo-tags'
+import { ERROS, MARCAS, MOTIVOS_RUIDO, TAGS, comTag, errosDa, lerErro, lerMarca, lerTag, notaDeMarca, tagDoErro, tagsDa, type Erro as ErroComum, type Tag } from '../catalogo-tags'
 import { idsComRascunho, temConteudo, useRascunho, useVersaoRascunhos, type ModoNota, type Rascunho } from '../rascunho'
 import { PlayerPrevia } from '../componentes/player-previa'
 import { ETAPAS, type Etapa, type EstadoNota, type ItemCatalogo, type Membro, type NotaCatalogo, type SessaoRevisao } from '../tipos'
@@ -649,6 +649,7 @@ export function Catalogo() {
   const [sel, setSel] = useState<Set<string>>(new Set())          // seleção para aprovar em lote
   const [ajuda, setAjuda] = useState(false)
   const [lote, setLote] = useState<{ feito: number; total: number } | null>(null)
+  const [ajLote, setAjLote] = useState<{ tag: string | null; texto: string } | null>(null)   // ajuste escrito uma vez para todos os selecionados
   const acoesLote = useAcoesCatalogo(membro?.id ?? 0, null)
   const lista = useRef<HTMLUListElement>(null)
   const ultimo = useRef(0)
@@ -715,6 +716,33 @@ export function Catalogo() {
     try { for (const [k, i] of alvo.entries()) { await acoesLote.anotar.mutateAsync({ item: i, nota: notaDeMarca('ruido', motivo, ''), tempo: null }); setLote({ feito: k + 1, total: alvo.length }) } setSel(new Set()) }
     finally { setLote(null) }
   }
+  const duplicadoLote = async () => {
+    const id = prompt(`Marcar ${sel.size} ite${sel.size === 1 ? 'm' : 'ns'} como duplicado de qual item? Id do original:`)?.trim()
+    if (!id) return
+    const orig = itens.find((i) => i.id === id)
+    if (!orig) { alert('Esse id não está no catálogo.'); return }
+    const alvo = itens.filter((i) => sel.has(i.id) && i.id !== orig.id)
+    if (!alvo.length) return
+    setLote({ feito: 0, total: alvo.length })
+    try { for (const [k, i] of alvo.entries()) { await acoesLote.anotar.mutateAsync({ item: i, nota: notaDeMarca('duplicado', orig.id, ''), tempo: null }); setLote({ feito: k + 1, total: alvo.length }) } setSel(new Set()) }
+    finally { setLote(null) }
+  }
+  // categorias da seleção: erros comuns e etiquetas valem para qualquer uma delas
+  const catsSel = useMemo(() => [...new Set(itens.filter((i) => sel.has(i.id)).map((i) => i.categoria))], [itens, sel])
+  const tagsSel = useMemo(() => TAGS.filter((t) => catsSel.some((c) => tagsDa(c).includes(t))), [catsSel])
+  const errosSel = useMemo(() => ERROS.filter((e) => catsSel.some((c) => errosDa(c).includes(e))), [catsSel])
+  const ajusteLote = async () => {
+    const alvo = itens.filter((i) => sel.has(i.id))
+    if (!ajLote || !alvo.length || !ajLote.texto.trim()) return
+    const tag = TAGS.find((t) => t.id === ajLote.tag) ?? null
+    const nota = comTag(tag, ajLote.texto)
+    if (!confirm(`Anotar este ajuste em ${alvo.length} ite${alvo.length === 1 ? 'm' : 'ns'}?
+
+${nota}`)) return
+    setLote({ feito: 0, total: alvo.length })
+    try { for (const [k, i] of alvo.entries()) { await acoesLote.anotar.mutateAsync({ item: i, nota, tempo: null }); setLote({ feito: k + 1, total: alvo.length }) } setSel(new Set()); setAjLote(null) }
+    finally { setLote(null) }
+  }
   // abrir outro item (duplicado): mostra mesmo fora do filtro atual
   const abrir = (id: string) => {
     const i = itens.find((x) => x.id === id)
@@ -747,7 +775,7 @@ export function Catalogo() {
   const ATALHOS = [['J / K  ↓ / ↑', 'item seguinte / anterior'], ['Espaço', 'play / pausa'], ['← →', 'um quadro'], ['[ ]', 'velocidade'],
     ['I / O / L', 'início / fim / tira o trecho em loop'], ['Z  ·  B', 'zoom (duplo clique) · fundo'], ['M', 'marcar momento'], ['N', 'escrever anotação'],
     ['Shift+J / K', 'próximo / anterior que pede decisão'], ['1 – 9', 'erro comum daquele número'], ['N (vídeo rodando)', 'pausa, guarda o momento e foca'],
-    ['Ctrl+Enter', 'salvar anotação'], ['Ctrl+Shift+Enter', 'salvar e ir ao próximo'], ['Shift+A', 'aprovar e ir ao próximo'], ['X', 'selecionar para aprovar em lote'], ['F  ·  Esc', 'modo foco · sair (no campo: sai do campo)'], ['?', 'esta ajuda']]
+    ['Ctrl+Enter', 'salvar anotação'], ['Ctrl+Shift+Enter', 'salvar e ir ao próximo'], ['Shift+A', 'aprovar e ir ao próximo'], ['X', 'selecionar para aprovar / anotar em lote'], ['F  ·  Esc', 'modo foco · sair (no campo: sai do campo)'], ['?', 'esta ajuda']]
   const errosCat = errosDa(cat), tagsCat = tagsDa(cat)
   const select = 'rounded-md border border-borda bg-chao px-2 py-1 text-xs text-osso focus:border-osso-2 focus:outline-none'
   const filtrando = !!(etapa || ep || ajuste || busca || soRascunho)
@@ -811,6 +839,12 @@ export function Catalogo() {
       <button onClick={aprovarLote} disabled={!!lote} className="rounded-md bg-vivo px-3 py-1 text-xs font-bold text-noite disabled:opacity-50">
         {lote ? `Aprovando ${lote.feito}/${lote.total}…` : 'Aprovar selecionados'}
       </button>
+      <button onClick={() => setAjLote(ajLote ? null : { tag: null, texto: '' })} disabled={!!lote} aria-pressed={!!ajLote} className="rounded-md border border-osso px-3 py-1 text-xs font-bold text-osso disabled:opacity-50" title="Escreve um ajuste uma vez e anota em todos os selecionados">
+        Anotar ajuste
+      </button>
+      <button onClick={duplicadoLote} disabled={!!lote} className="rounded-md border border-alerta px-3 py-1 text-xs font-bold text-alerta disabled:opacity-50" title="Marca todos os selecionados como duplicados de um mesmo item">
+        Marcar como duplicado
+      </button>
       <button onClick={ruidoLote} disabled={!!lote} className="rounded-md border border-alerta px-3 py-1 text-xs font-bold text-alerta disabled:opacity-50" title="Marca todos os selecionados como ruído, com um motivo">
         Marcar como ruído
       </button>
@@ -818,6 +852,33 @@ export function Catalogo() {
       <button onClick={() => setSel(new Set())} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline">Limpar</button>
       {[...sel].some((id) => comRascunho.has(id)) && <span className="text-xs text-alerta">itens com anotação escrita ficam de fora</span>}
       {(acoesLote.aprovar.error ?? acoesLote.anotar.error) && <span className="text-xs text-sangue" role="alert">Não deu: {(acoesLote.aprovar.error ?? acoesLote.anotar.error)!.message}</span>}
+      {ajLote && (
+        <div className="mt-1 w-full rounded-md border border-borda bg-chao/60 p-2">
+          <p className="hud mb-1 text-apagado">Ajuste para {sel.size} ite{sel.size === 1 ? 'm' : 'ns'}{catsSel.length > 1 ? ' · categorias misturadas: mostro as de todas' : ''}</p>
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Erros comuns">
+            {errosSel.map((x) => {
+              const ativo = lerErro(ajLote.texto)?.id === x.id
+              return <button key={x.id} type="button" aria-pressed={ativo} className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${ativo ? 'border-sangue bg-sangue text-noite' : 'border-sangue/50 text-osso hover:border-sangue'}`}
+                onClick={() => { const atual = lerErro(ajLote.texto); const resto = atual ? ajLote.texto.slice(atual.texto.length).replace(/^[.:;,\s]+/, '') : ajLote.texto; setAjLote({ tag: x.tag, texto: `${x.texto}. ${resto}` }) }}>{x.texto}</button>
+            })}
+          </div>
+          <div className="mt-1 flex flex-wrap gap-1" role="group" aria-label="Tipo do ajuste">
+            {tagsSel.map((x) => (
+              <button key={x.id} type="button" aria-pressed={ajLote.tag === x.id} onClick={() => setAjLote({ ...ajLote, tag: ajLote.tag === x.id ? null : x.id })} title={`Onde corrigir: ${x.onde}`}
+                className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${ajLote.tag === x.id ? 'bg-osso text-noite' : 'bg-chao text-osso-2 hover:text-osso'}`}>{x.nome}</button>
+            ))}
+          </div>
+          <textarea value={ajLote.texto} onChange={(e) => setAjLote({ ...ajLote, texto: e.target.value })} rows={2} className={`${campoCss} mt-2`}
+            onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); ajusteLote() } else if (e.key === 'Escape') (e.target as HTMLElement).blur() }}
+            placeholder="O que está errado e como deve ficar (vale para todos os selecionados)" />
+          <div className="mt-1 flex items-center gap-2">
+            <button onClick={ajusteLote} disabled={!!lote || !ajLote.texto.trim()} className="rounded-md bg-osso px-3 py-1 text-xs font-bold text-noite disabled:opacity-50">
+              {lote ? `Anotando ${lote.feito}/${lote.total}…` : `Anotar em ${sel.size}`} <span className="font-normal opacity-70">Ctrl+Enter</span>
+            </button>
+            <button onClick={() => setAjLote(null)} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline">Cancelar</button>
+          </div>
+        </div>
+      )}
     </div>
   )
 

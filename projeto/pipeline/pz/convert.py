@@ -45,8 +45,9 @@ def mesh(path, static=False):
             d['frame'] = r4(M.flatten())
         d['tex'] = m['tex']; out.append(d)
     return out[0] if len(out) == 1 else out
-def fbx(path, length=None):
-    """FBX ASCII (veículos): uma malha, normais e UV por vértice de polígono. Devolve geometria sem índice, Y para cima."""
+def fbx(path, length=None, bruto=False):
+    """FBX ASCII (veículos): uma malha, normais e UV por vértice de polígono. Devolve geometria sem índice, Y para cima.
+    bruto=True: coordenadas do arquivo, sem centralizar nem escalar (add_veiculos.py monta pelo script do jogo)."""
     import re
     t = open(path, encoding='latin1').read()
     def arr(name, start=0):
@@ -62,7 +63,9 @@ def fbx(path, length=None):
                 for vi2, k2 in (poly[0], poly[a], poly[a + 1]):
                     pos += fix(*V[vi2 * 3:vi2 * 3 + 3]); nrm += fix(*N[k2 * 3:k2 * 3 + 3]); u = int(UI[k2]); uv += [UV[u * 2], 1 - UV[u * 2 + 1]]
             poly = []
-    P = np.array(pos).reshape(-1, 3); mn, mx = P.min(0), P.max(0); c = (mn + mx) / 2; P[:, 0] -= c[0]; P[:, 2] -= c[2]; P[:, 1] -= mn[1]
+    P = np.array(pos).reshape(-1, 3); mn, mx = P.min(0), P.max(0); c = (mn + mx) / 2
+    if bruto: return {'pos': P, 'nrm': np.array(nrm).reshape(-1, 3), 'uv': np.array(uv).reshape(-1, 2)}
+    P[:, 0] -= c[0]; P[:, 2] -= c[2]; P[:, 1] -= mn[1]
     ext = mx - mn; k = (length / max(ext[0], ext[2])) if length else 1; P *= k
     return {'pos': r4(P.flatten()), 'nrm': r4(nrm), 'uv': r4(uv), 'idx': list(range(len(P))), 'tex': None, 'frame': None, 'ext': r4(ext * k)}
 if __name__ == '__main__':

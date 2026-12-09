@@ -272,9 +272,27 @@ def inventario():
         add('%s.%s' % (cat, n), n, cat, 'sets.js#' + n, bloco(sets, n) + (''.join(bloco(sets, b) or '' for b in ('PEGA', 'naMao')) if n in ('inHand', 'inHandL') else ''), usos(palavra(n)),
             'video' if cat in ('efeito', 'clima', 'acao') else 'imagem')
 
+    # veículos do jogo (add_veiculos.py, regra 14): um item por malha-base (veiculo.car_<chave>) e um por skin original do script
+    # (veiculo.car_<chave>-<skin>, como as raças dos animais); hash = chave + impressão (malha + dados do script) [+ skin e sua impressão]
+    VEI = {}
+    if os.path.exists(os.path.join(PROJ, 'assets', 'pz', 'veiculos', '_index.js')):
+        vx = ler('assets/pz/veiculos/_index.js'); VX = json.loads(vx[vx.index('{'):vx.rindex('}') + 1]); VEI = VX['veiculos']
+        # roda do jogo (malha + uv + textura) entra no hash de quem tem pneu: corrigir a roda (revisão 09/12, calota) refaz a prévia desses
+        RODA_H = hashlib.md5(json.dumps(VX['roda'], sort_keys=True).encode()).hexdigest()[:10]
+        for k, v in sorted(VEI.items()):
+            if v['rodas']: v = {**v, 'h': v['h'] + RODA_H}
+            add('veiculo.' + k, 'Veículo do jogo: %s (%s%s)' % (v['nome'], v['malha'].split('/')[-1], '' if v['tipo'] == 'base' else ', ' + v['tipo']), 'veiculo',
+                'assets/pz/veiculos/%s.js' % k, k + v['h'], usos(citado(k) + '|' + r"vehicle\(\s*'%s[-']" % re.escape(k[4:])), 'imagem',
+                "PZ.vehicle('%s', 'vermelho')" % k[4:])
+            if v['tipo'] != 'base':
+                continue
+            for sk in v['skins'][1:]:
+                add('veiculo.%s-%s' % (k, sk['s']), 'Veículo do jogo: %s (skin %s)' % (sk['nome'], sk['s']), 'veiculo', 'assets/pz/veiculos/skins/%s.png' % sk['s'],
+                    k + sk['s'] + sk['h'] + v['h'], usos(re.escape(sk['s'])), 'imagem', "PZ.vehicle('%s-%s')" % (k[4:], sk['s']))
+
     # modelos 3D do jogo (models.js)
     for n in re.findall(r'"([A-Za-z][A-Za-z0-9_]*)":\{"(?:v|pos|verts)"', models):
-        if n in ('a_cow', 'a_hen', 'a_rooster', 'a_sheep'):   # revisão 07/12 (Jose): os animais novos (animal.*) substituem
+        if n in ('a_cow', 'a_hen', 'a_rooster', 'a_sheep') or n in VEI:   # revisão 07/12 (Jose): os animais novos (animal.*) substituem; veículo saiu para assets/pz/veiculos/
             continue
         if n.startswith('car_'):
             cat = 'veiculo'

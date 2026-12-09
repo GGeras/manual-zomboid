@@ -33,6 +33,7 @@ Vale para YouTube Shorts, Reels e TikTok: 1080x1920 (9:16), JPG. **Substitui o p
 | ATRAÇÃO | #D6DEFF (fundo #090b14→#2a3050) | 31–33 | barulho que se espalha: anéis tracejados saindo do EP31 (direita) e esmaecendo até o EP33 (esquerda). EP31 "O HELICÓPTERO / CHAMA TODOS" · EP32 "FOGÃO ACESO / ADEUS BASE" · EP33 "ZUMBI MORTO / AINDA MATA" |
 | EP34–36 ESTOQUE | `#F0965A` | prateleiras com potes acumulando da direita (34) para a esquerda (36) | EP34 (direita, "TOMATE PODRE / VIRA HORTA"), EP35 (centro) e EP36 (esquerda) feitas |
 | EP37–39 OFÍCIO (aprovado pelo Jose, 06/12) | `#D98B5F` (fundo #160b06→#40200f) | pontos de costura: duas linhas tracejadas com travessas atravessando as 3 capas | EP38 (centro) feita: "NO CHÃO PERDE / CARNE E COURO" |
+| EP40–42 FORJA (proposta do Bruno, 08/12; aguarda ok do Jose) | `#FF7B2E` (fundo #1a0802→#4a1a06) | faíscas da bigorna: brasas quadradas (pixel) subindo da linha-base, mais calor do EP40 (direita) para o EP42 (esquerda) | EP40 (direita) feita: "SEM A PINÇA / SEM FERRO" (martelo + Pinça de Ferreiro do jogo, bigorna) |
 
 ## Estilo
 - Fundo: degradê escuro da cor do grupo, vinheta, granulado leve, motivo da fileira, poucos quadradinhos de pixel.

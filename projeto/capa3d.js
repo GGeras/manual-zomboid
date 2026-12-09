@@ -56,6 +56,16 @@ const FRIDGE = prop(new THREE.Group());
   [[.5, 1.55], [.5, .95]].forEach(([h, y]) => { const hd = box(.04, h * .5, .05, '#8a8a8a'); hd.position.set(.3, y, .37); FRIDGE.add(hd); }); }
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const SC = {
+  // 40 Ferraria (B42.22) — martelo do jogo numa mão e a Pinça de Ferreiro na outra (attachment Bip01_Prop2 do models_items.txt), bigorna de ferreiro ao lado com o pedaço de ferro
+  '40': async () => { const [x, z] = A(0, 0), d = Math.PI / 180;
+    { const IDX = (await import('./assets/pz/itens/_index.js')).default; if (IDX.tongs) await PZ.addModelos((await import('./assets/pz/itens/' + IDX.tongs.cat + '.js')).default); }   // malha da Pinça de Ferreiro (add_worlditems)
+    const mt = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_hammer', 'hammer')); mt.visible = true;
+    const me = PZ.propMesh('tongs', (PZ.MODELS.mesh.tongs || {}).tex || 'tongs'), e = .4 * .805;
+    me.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(-.014, .0785, .002), new THREE.Quaternion().setFromEuler(new THREE.Euler(-2.1057 * d, 78.4997 * d, 89.1354 * d, 'XYZ')), new THREE.Vector3(e, e, e)));
+    me.material.side = THREE.DoubleSide; const tg = new THREE.Group(); tg.add(me); PZ.attach(S, 'Bip01_Prop2', tg); tg.visible = true;
+    pose(S, { x, z, ry: .75, clip: ['s_smith', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const an = icon('Item_Anvil_Forged', .56); an.visible = true; an.position.set(x + 1.15, .28, z + .55);
+    fit([S, an], .82); },
   // 38 Abate (B42.22) — faca do jogo na mão, olhando o bife que o gancho rende (a faca é o requisito do menu)
   '38': () => { const [x, z] = A(0, 0);
     const fk = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_knife', 'huntingknife')); fk.visible = true;
@@ -256,7 +266,7 @@ const SC = {
 
 frame(40); light('day'); dust.visible = false;
 scene.background = new THREE.Color(BG); scene.fog = null;
-SC[C](); await Promise.all(window.__TILES || []); draw();
+await SC[C](); await Promise.all(window.__TILES || []); draw();
 { const out = []; [['S', S], ...Z.map((z, i) => ['Z' + i, z])].forEach(([n, h]) => { if (!h.g.visible) return; const v = h.neck.getWorldPosition(new THREE.Vector3()); v.y += .45; v.project(cam); out.push(n + ':' + Math.round((v.x + 1) / 2 * 1080 * (window.__PR || 1)) + ',' + Math.round((1 - v.y) / 2 * 1920 * (window.__PR || 1))); }); console.warn('HEADS ' + out.join(' ')); }
 if (q.get('dbg')) { const sp = S.g.position; scene.traverse(o => { if (!o.isMesh) return; let v = true; for (let p = o; p; p = p.parent) if (!p.visible) v = false; if (!v) return; const w = o.getWorldPosition(new THREE.Vector3()); if (Math.hypot(w.x - sp.x, w.z - sp.z) < 1.2 && w.y > .9) console.warn('M', o.geometry.type, w.x.toFixed(2), w.y.toFixed(2), w.z.toFixed(2), o.material.color && o.material.color.getHexString(), o.parent && o.parent.type); }); }
 window.__done = true;

@@ -333,6 +333,204 @@
     "16"
    ]
   },
+  "anim-camundongo-cria": {
+   "texto": "Camundongo Fêmea: gestação 20 dias; 5 a 9 filhotes por cria; nova cria só 5 dias depois",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/MouseDefinitions.lua (AnimalDefinitions.animals[\"mousefemale\"]: pregnantPeriod, babyNbr, timeBeforeNextPregnancy, timeToHatch, minClutchSize, maxClutchSize) + animals[\"mouse\"].matingPeriodStart/End",
+   "eps": []
+  },
+  "anim-camundongo-idade-peso": {
+   "texto": "Filhote de Camundongo vira Camundongo Fêmea ou Camundongo Macho com 60 dias; peso: Camundongo Fêmea 0,05–0,1 kg, Camundongo Macho 0,08–0,12 kg, Filhote de Camundongo 0,02–0,08 kg",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/MouseDefinitions.lua (AnimalDefinitions.animals[\"mousefemale\"]: minWeight, maxWeight) + stages[\"mousepups\"].ageToGrow + animals[\"mouse\"], animals[\"mousepups\"]",
+   "eps": []
+  },
+  "anim-camundongo-vida": {
+   "texto": "Camundongo Fêmea: no cocho come de tudo; selvagem; sempre foge de gente; cercado de pelo menos 20 quadrados (menor que isso, cresce menos)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/MouseDefinitions.lua (AnimalDefinitions.animals[\"mousefemale\"]: eatTypeTrough, eatGrass, wild, canBeDomesticated, alwaysFleeHumans, minEnclosureSize \"enclosure size in square numbers, if animal is under this number, he will grow less big\")",
+   "eps": []
+  },
+  "anim-cervo-idade-peso": {
+   "texto": "Filhote de Veado vira Cerva ou Cervo Macho com 60 dias; peso: Cerva 110–200 kg, Cervo Macho 110–200 kg, Filhote de Veado 15–100 kg",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/DeerDefinitions.lua (AnimalDefinitions.animals[\"doe\"]: minWeight, maxWeight) + stages[\"fawn\"].ageToGrow + animals[\"buck\"], animals[\"fawn\"]",
+   "eps": []
+  },
+  "anim-cervo-vida": {
+   "texto": "Cerva: selvagem; não pode ser domesticado",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/DeerDefinitions.lua (AnimalDefinitions.animals[\"doe\"]: eatTypeTrough, eatGrass, wild, canBeDomesticated, alwaysFleeHumans, minEnclosureSize \"enclosure size in square numbers, if animal is under this number, he will grow less big\")",
+   "eps": []
+  },
+  "anim-cocho-racao": {
+   "texto": "No cocho vale o tipo da comida: Saco de Ração para Animais é ração; Feno e Grama Cortada contam como capim. Vaca, ovelha, porco, galinha, peru e coelho aceitam os dois",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.AnimalFeedBag; AnimalFeedType AnimalFeed) + items/food.txt (Base.HayTuft, Base.GrassTuft: AnimalFeedType Grass) + media/lua/shared/Definitions/animal/*Definitions.lua (eatTypeTrough)",
+   "eps": []
+  },
+  "anim-coelho-cria": {
+   "texto": "Coelho Fêmea: gestação 43 dias; 3 a 7 filhotes por cria; nova cria só 20 dias depois",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/RabbitDefinitions.lua (AnimalDefinitions.animals[\"rabdoe\"]: pregnantPeriod, babyNbr, timeBeforeNextPregnancy, timeToHatch, minClutchSize, maxClutchSize) + animals[\"rabbuck\"].matingPeriodStart/End",
+   "eps": []
+  },
+  "anim-coelho-idade-peso": {
+   "texto": "Filhote de Coelho vira Coelho Fêmea ou Coelho Macho com 120 dias; peso: Coelho Fêmea 2–7 kg, Coelho Macho 2–7 kg, Filhote de Coelho 1–2 kg",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/RabbitDefinitions.lua (AnimalDefinitions.animals[\"rabdoe\"]: minWeight, maxWeight) + stages[\"rabkitten\"].ageToGrow + animals[\"rabbuck\"], animals[\"rabkitten\"]",
+   "eps": []
+  },
+  "anim-coelho-vida": {
+   "texto": "Coelho Fêmea: no cocho come ração, capim, feno, vegetais, frutas; pasta capim do chão; selvagem",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/RabbitDefinitions.lua (AnimalDefinitions.animals[\"rabdoe\"]: eatTypeTrough, eatGrass, wild, canBeDomesticated, alwaysFleeHumans, minEnclosureSize \"enclosure size in square numbers, if animal is under this number, he will grow less big\")",
+   "eps": []
+  },
+  "anim-galinha-cria": {
+   "texto": "Galinha: o ovo choca em 21 dias",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/ChickenDefinitions.lua (AnimalDefinitions.animals[\"hen\"]: pregnantPeriod, babyNbr, timeBeforeNextPregnancy, timeToHatch, minClutchSize, maxClutchSize) + animals[\"cockerel\"].matingPeriodStart/End",
+   "eps": []
+  },
+  "anim-galinha-idade-peso": {
+   "texto": "Pintinho vira Galinha ou Galo com 126 dias; peso: Galinha 2–5 kg, Galo 2,5–6 kg, Pintinho 0,05–0,2 kg",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/ChickenDefinitions.lua (AnimalDefinitions.animals[\"hen\"]: minWeight, maxWeight) + stages[\"chick\"].ageToGrow + animals[\"cockerel\"], animals[\"chick\"]",
+   "eps": []
+  },
+  "anim-galinha-vida": {
+   "texto": "Galinha: no cocho come ração, capim, feno, vegetais, frutas, sementes, castanhas, insetos; cercado de pelo menos 40 quadrados (menor que isso, cresce menos)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/ChickenDefinitions.lua (AnimalDefinitions.animals[\"hen\"]: eatTypeTrough, eatGrass, wild, canBeDomesticated, alwaysFleeHumans, minEnclosureSize \"enclosure size in square numbers, if animal is under this number, he will grow less big\")",
+   "eps": []
+  },
+  "anim-guaxinim-cria": {
+   "texto": "Guaxinim Fêmea: gestação 35 dias; nova cria só 7 dias depois",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/RaccoonDefinitions.lua (AnimalDefinitions.animals[\"raccoonsow\"]: pregnantPeriod, babyNbr, timeBeforeNextPregnancy, timeToHatch, minClutchSize, maxClutchSize) + animals[\"raccoonboar\"].matingPeriodStart/End",
+   "eps": []
+  },
+  "anim-guaxinim-idade-peso": {
+   "texto": "Filhote de Guaxinim vira Guaxinim Fêmea ou Guaxinim Macho com 60 dias; peso: Guaxinim Fêmea 9–14 kg, Guaxinim Macho 10–15 kg, Filhote de Guaxinim 1–8 kg",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/RaccoonDefinitions.lua (AnimalDefinitions.animals[\"raccoonsow\"]: minWeight, maxWeight) + stages[\"raccoonkit\"].ageToGrow + animals[\"raccoonboar\"], animals[\"raccoonkit\"]",
+   "eps": []
+  },
+  "anim-guaxinim-vida": {
+   "texto": "Guaxinim Fêmea: no cocho come ração, capim, feno, vegetais, frutas; selvagem; sempre foge de gente; cercado de pelo menos 40 quadrados (menor que isso, cresce menos)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/RaccoonDefinitions.lua (AnimalDefinitions.animals[\"raccoonsow\"]: eatTypeTrough, eatGrass, wild, canBeDomesticated, alwaysFleeHumans, minEnclosureSize \"enclosure size in square numbers, if animal is under this number, he will grow less big\")",
+   "eps": []
+  },
+  "anim-ordenha": {
+   "texto": "Só Vaca e Ovelha podem ser ordenhadas (canBeMilked); Porca e Coelho Fêmea têm úbere, mas o leite é dos filhotes",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/CowDefinitions.lua e SheepDefinitions.lua (canBeMilked = true); PigDefinitions.lua e RabbitDefinitions.lua (udder = true, sem canBeMilked)",
+   "eps": []
+  },
+  "anim-ovelha-cria": {
+   "texto": "Ovelha: gestação 147 dias; nova cria só 84 dias depois",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/SheepDefinitions.lua (AnimalDefinitions.animals[\"ewe\"]: pregnantPeriod, babyNbr, timeBeforeNextPregnancy, timeToHatch, minClutchSize, maxClutchSize) + animals[\"ram\"].matingPeriodStart/End",
+   "eps": []
+  },
+  "anim-ovelha-idade-peso": {
+   "texto": "Cordeiro vira Ovelha ou Carneiro com 180 dias; peso: Ovelha 60–120 kg, Carneiro 80–200 kg, Cordeiro 20–70 kg",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/SheepDefinitions.lua (AnimalDefinitions.animals[\"ewe\"]: minWeight, maxWeight) + stages[\"lamb\"].ageToGrow + animals[\"ram\"], animals[\"lamb\"]",
+   "eps": []
+  },
+  "anim-ovelha-vida": {
+   "texto": "Ovelha: no cocho come ração, capim, feno, vegetais, frutas; pasta capim do chão; cercado de pelo menos 40 quadrados (menor que isso, cresce menos)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/SheepDefinitions.lua (AnimalDefinitions.animals[\"ewe\"]: eatTypeTrough, eatGrass, wild, canBeDomesticated, alwaysFleeHumans, minEnclosureSize \"enclosure size in square numbers, if animal is under this number, he will grow less big\")",
+   "eps": []
+  },
+  "anim-ovos": {
+   "texto": "Galinha bota Ovo; Perua bota Ovo de Peru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/ChickenDefinitions.lua e TurkeyDefinitions.lua (eggType)",
+   "eps": []
+  },
+  "anim-peru-cria": {
+   "texto": "Perua: o ovo choca em 28 dias; postura de 9 a 17 ovos; acasala de abril a maio",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/TurkeyDefinitions.lua (AnimalDefinitions.animals[\"turkeyhen\"]: pregnantPeriod, babyNbr, timeBeforeNextPregnancy, timeToHatch, minClutchSize, maxClutchSize) + animals[\"gobblers\"].matingPeriodStart/End",
+   "eps": []
+  },
+  "anim-peru-idade-peso": {
+   "texto": "Filhote de Peru vira Perua ou Peru Macho com 126 dias; peso: Perua 4–9 kg, Peru Macho 8–12 kg, Filhote de Peru 0,05–0,3 kg",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/TurkeyDefinitions.lua (AnimalDefinitions.animals[\"turkeyhen\"]: minWeight, maxWeight) + stages[\"turkeypoult\"].ageToGrow + animals[\"gobblers\"], animals[\"turkeypoult\"]",
+   "eps": []
+  },
+  "anim-peru-vida": {
+   "texto": "Perua: no cocho come ração, capim, feno, vegetais, frutas, sementes, castanhas; cercado de pelo menos 40 quadrados (menor que isso, cresce menos)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/TurkeyDefinitions.lua (AnimalDefinitions.animals[\"turkeyhen\"]: eatTypeTrough, eatGrass, wild, canBeDomesticated, alwaysFleeHumans, minEnclosureSize \"enclosure size in square numbers, if animal is under this number, he will grow less big\")",
+   "eps": []
+  },
+  "anim-peso-kg": {
+   "texto": "O peso do animal aparece em kg na janela do animal (gramas abaixo de 1 kg); a faixa de cada espécie vem de minWeight/maxWeight",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): lua/client/ISUI/Animal/ISAnimalUI.lua (IGUI_AnimalWeight \"%1 kg\", IGUI_AnimalWeightG) + projectzomboid.jar AnimalDefinitions.loadAnimalDefinitions (minWeight/maxWeight)",
+   "eps": []
+  },
+  "anim-porco-cria": {
+   "texto": "Porca: gestação 120 dias; 5 a 10 filhotes por cria; nova cria só 7 dias depois; acasala de setembro a fevereiro",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/PigDefinitions.lua (AnimalDefinitions.animals[\"sow\"]: pregnantPeriod, babyNbr, timeBeforeNextPregnancy, timeToHatch, minClutchSize, maxClutchSize) + animals[\"boar\"].matingPeriodStart/End",
+   "eps": []
+  },
+  "anim-porco-idade-peso": {
+   "texto": "Leitão vira Porca ou Porco com 140 dias; peso: Porca 115–350 kg, Porco 115–350 kg, Leitão 15–110 kg",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/PigDefinitions.lua (AnimalDefinitions.animals[\"sow\"]: minWeight, maxWeight) + stages[\"piglet\"].ageToGrow + animals[\"boar\"], animals[\"piglet\"]",
+   "eps": []
+  },
+  "anim-porco-vida": {
+   "texto": "Porca: no cocho come ração, capim, feno, vegetais, frutas; pasta capim do chão; cercado de pelo menos 40 quadrados (menor que isso, cresce menos)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/PigDefinitions.lua (AnimalDefinitions.animals[\"sow\"]: eatTypeTrough, eatGrass, wild, canBeDomesticated, alwaysFleeHumans, minEnclosureSize \"enclosure size in square numbers, if animal is under this number, he will grow less big\")",
+   "eps": []
+  },
+  "anim-rato-cria": {
+   "texto": "Rato Fêmea: gestação 23 dias; 2 a 10 filhotes por cria; nova cria só 5 dias depois",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/RatDefinitions.lua (AnimalDefinitions.animals[\"ratfemale\"]: pregnantPeriod, babyNbr, timeBeforeNextPregnancy, timeToHatch, minClutchSize, maxClutchSize) + animals[\"rat\"].matingPeriodStart/End",
+   "eps": []
+  },
+  "anim-rato-idade-peso": {
+   "texto": "Filhote de Rato vira Rato Fêmea ou Rato Macho com 60 dias; peso: Rato Fêmea 0,3–0,5 kg, Rato Macho 0,4–0,7 kg, Filhote de Rato 0,1–0,3 kg",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/RatDefinitions.lua (AnimalDefinitions.animals[\"ratfemale\"]: minWeight, maxWeight) + stages[\"ratbaby\"].ageToGrow + animals[\"rat\"], animals[\"ratbaby\"]",
+   "eps": []
+  },
+  "anim-rato-vida": {
+   "texto": "Rato Fêmea: no cocho come de tudo; selvagem; sempre foge de gente; cercado de pelo menos 20 quadrados (menor que isso, cresce menos)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/RatDefinitions.lua (AnimalDefinitions.animals[\"ratfemale\"]: eatTypeTrough, eatGrass, wild, canBeDomesticated, alwaysFleeHumans, minEnclosureSize \"enclosure size in square numbers, if animal is under this number, he will grow less big\")",
+   "eps": []
+  },
+  "anim-vaca-cria": {
+   "texto": "Vaca: gestação 280 dias; nova cria só 70 dias depois",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/CowDefinitions.lua (AnimalDefinitions.animals[\"cow\"]: pregnantPeriod, babyNbr, timeBeforeNextPregnancy, timeToHatch, minClutchSize, maxClutchSize) + animals[\"bull\"].matingPeriodStart/End",
+   "eps": []
+  },
+  "anim-vaca-idade-peso": {
+   "texto": "Bezerro vira Vaca ou Touro com 180 dias; peso: Vaca 360–950 kg, Touro 360–1300 kg, Bezerro 60–350 kg",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/CowDefinitions.lua (AnimalDefinitions.animals[\"cow\"]: minWeight, maxWeight) + stages[\"cowcalf\"].ageToGrow + animals[\"bull\"], animals[\"cowcalf\"]",
+   "eps": []
+  },
+  "anim-vaca-vida": {
+   "texto": "Vaca: no cocho come ração, capim, feno, vegetais, frutas; pasta capim do chão; cercado de pelo menos 80 quadrados (menor que isso, cresce menos)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/CowDefinitions.lua (AnimalDefinitions.animals[\"cow\"]: eatTypeTrough, eatGrass, wild, canBeDomesticated, alwaysFleeHumans, minEnclosureSize \"enclosure size in square numbers, if animal is under this number, he will grow less big\")",
+   "eps": []
+  },
   "apod-velocidade": {
    "texto": "A velocidade de apodrecer vem do sandbox: do mais rápido ao mais lento 1,7 · 1,4 · 1,0 (normal) · 0,7 · 0,4; o Apocalipse usa o normal",
    "build": "B42.22",
@@ -465,6 +663,114 @@
    "fonte": "arquivos do jogo B42.22: media/lua/server/Traps/STrapGlobalObject.lua addAliveAnimal + media/lua/server/Traps/TrapDefinition.lua canBeAlive",
    "eps": []
   },
+  "arma-alvos": {
+   "texto": "Número de zumbis atingidos num golpe vem do item (MaxHitcount): machados de duas mãos e tacos pegam até 2 ou 3; facas e chaves de fenda, só 1",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Axe, Base.BaseballBat, Base.KitchenKnife; MaxHitcount)",
+   "eps": []
+  },
+  "arma-bisturi": {
+   "texto": "Bisturi: dano 0,1–0,4; alcance 0,61–0,8; velocidade 1; condição 5; desgaste 1 em 1; peso 0,3; até 1 zumbi por golpe; crítico 10% (x10); uma mão; Lâminas Curtas",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Scalpel; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-cassetete": {
+   "texto": "Cassetete: dano 0,6–1,1; alcance 0,61–1,2; velocidade 1; condição 15; desgaste 1 em 20; peso 1,5; até 2 zumbis por golpe; crítico 25% (x2); uma mão; Contundentes Curtos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Nightstick; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-chave-de-cano": {
+   "texto": "Chave de Cano: dano 0,5–1; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 25; peso 1,5; até 2 zumbis por golpe; crítico 25% (x2); uma mão; Contundentes Curtos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.PipeWrench; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-chave-de-fenda": {
+   "texto": "Chave de Fenda: dano 0,3–0,7; alcance 0,61–0,85; velocidade 1; condição 10; desgaste 1 em 6; peso 0,5; até 1 zumbi por golpe; crítico 10% (x10); uma mão; Lâminas Curtas",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Screwdriver; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-chave-inglesa": {
+   "texto": "Chave Inglesa: dano 0,5–1; alcance 0,61–1,1; velocidade 1; condição 9; desgaste 1 em 15; peso 1; até 2 zumbis por golpe; crítico 20% (x2); uma mão; Contundentes Curtos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Wrench; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-cutelo-de-carne": {
+   "texto": "Cutelo de Carne: dano 0,4–0,8; alcance 0,61–1; velocidade 1,2; condição 10; desgaste 1 em 15; peso 1; até 2 zumbis por golpe; crítico 15% (x5); uma mão; Machados",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.MeatCleaver; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-desgaste": {
+   "texto": "Arma corpo a corpo: a cada golpe que acerta há chance de 1 em N de perder 1 ponto de condição; N é o valor de desgaste da arma (abaixo) somado ao bônus de Manutenção; golpe em árvore gasta bem menos (com machado, menos ainda)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar CombatManager.processMaintenanceCheck + InventoryItem.damageCheck (ConditionLowerChanceOneIn + getMaintenanceMod; árvore: x2 para machado)",
+   "eps": []
+  },
+  "arma-enxada-de-jardim": {
+   "texto": "Enxada de Jardim: dano 0,6–1,7; alcance 0,61–1,6; velocidade 0,85; condição 10; desgaste 1 em 10; peso 2; até 3 zumbis por golpe; crítico 35% (x2); duas mãos; Contundentes Longos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.GardenHoe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-espada": {
+   "texto": "Espada: dano 2–3; alcance 0,61–1,4; velocidade 1; condição 13; desgaste 1 em 20; peso 2; até 3 zumbis por golpe; crítico 20% (x5); duas mãos; Lâminas Longas",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Sword; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-espingarda-de-cano-duplo": {
+   "texto": "Espingarda de Cano Duplo: dano 1,5–2,2; alcance até 15; Cartucho Calibre 12, 2 no tambor/tubo; 9 projéteis por tiro; peso 4; crítico 70% (x12); chance base de acerto 65; raio do som 200; trava (JamGunChance) 0; condição 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.DoubleBarrelShotgun; MinDamage, MaxDamage, MaxRange, AmmoBox, MagazineType, MaxAmmo, Projectilecount, Weight, CriticalChance, CritDmgMultiplier, HitChance, SoundRadius, JamGunChance, ConditionMax)",
+   "eps": []
+  },
+  "arma-espingarda-de-cano-duplo-serrada": {
+   "texto": "Espingarda de Cano Duplo Serrada: dano 1,2–1,8; alcance até 8; Cartucho Calibre 12, 2 no tambor/tubo; 9 projéteis por tiro; peso 3; crítico 50% (x8); chance base de acerto 70; raio do som 200; trava (JamGunChance) 0; condição 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.DoubleBarrelShotgunSawnoff; MinDamage, MaxDamage, MaxRange, AmmoBox, MagazineType, MaxAmmo, Projectilecount, Weight, CriticalChance, CritDmgMultiplier, HitChance, SoundRadius, JamGunChance, ConditionMax)",
+   "eps": []
+  },
+  "arma-espingarda-js-2000": {
+   "texto": "Espingarda JS-2000: dano 1,5–2,2; alcance até 12; 9 projéteis por tiro; peso 4; crítico 70% (x12); chance base de acerto 65; condição 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Shotgun; MinDamage, MaxDamage, MaxRange, AmmoBox, MagazineType, MaxAmmo, Projectilecount, Weight, CriticalChance, CritDmgMultiplier, HitChance, SoundRadius, JamGunChance, ConditionMax)",
+   "eps": []
+  },
+  "arma-espingarda-js-2000-de-cano-serrado": {
+   "texto": "Espingarda JS-2000 de Cano Serrado: dano 1,3–2; alcance até 10; Cartucho Calibre 12, 5 no tambor/tubo; 9 projéteis por tiro; peso 3; crítico 50% (x10); chance base de acerto 70; raio do som 200; trava (JamGunChance) 2; condição 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.ShotgunSawnoff; MinDamage, MaxDamage, MaxRange, AmmoBox, MagazineType, MaxAmmo, Projectilecount, Weight, CriticalChance, CritDmgMultiplier, HitChance, SoundRadius, JamGunChance, ConditionMax)",
+   "eps": []
+  },
+  "arma-estaca": {
+   "texto": "Estaca: dano 0,25–0,53; alcance 0,61–0,85; velocidade 1; condição 5; desgaste 1 em 1; peso 0,5; até 1 zumbi por golpe; crítico 10% (x10); uma mão; Lâminas Curtas",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Stake; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-faca-de-caca": {
+   "texto": "Faca de Caça: dano 0,6–1,2; alcance 0,61–0,9; velocidade 1; condição 10; desgaste 1 em 15; peso 1; até 1 zumbi por golpe; crítico 50% (x3); uma mão; Lâminas Curtas",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.HuntingKnife; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-faca-de-cozinha": {
+   "texto": "Faca de Cozinha: dano 0,3–0,7; alcance 0,61–0,9; velocidade 1; condição 10; desgaste 1 em 2; peso 0,7; até 1 zumbi por golpe; crítico 25% (x4); uma mão; Lâminas Curtas",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.KitchenKnife; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-facao": {
+   "texto": "Facão: dano 2–3; alcance 0,61–1,23; velocidade 1; condição 13; desgaste 1 em 25; peso 2; até 2 zumbis por golpe; crítico 20% (x5); uma mão; Lâminas Longas",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Machete; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
   "arma-fogo-barulho": {
    "texto": "Raio do som do tiro (SoundRadius): pistola M9 100 quadrados, escopeta JS-2000 200; zumbis no raio ouvem",
    "build": "B42",
@@ -504,6 +810,234 @@
    "eps": [
     "11"
    ]
+  },
+  "arma-foice-de-mao": {
+   "texto": "Foice de Mão: dano 0,6–1,2; alcance 0,61–1,1; velocidade 1,1; condição 5; desgaste 1 em 5; peso 1; até 2 zumbis por golpe; crítico 15% (x5); uma mão; Machados",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.HandScythe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-frigideira": {
+   "texto": "Frigideira: dano 0,3–0,5; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 12; peso 1,5; até 1 zumbi por golpe; crítico 30% (x2); uma mão; Contundentes Curtos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Pan; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-katana": {
+   "texto": "Katana: dano 8; alcance 0,61–1,4; velocidade 1; condição 10; desgaste 1 em 15; peso 2; até 3 zumbis por golpe; crítico 35% (x6); duas mãos; Lâminas Longas",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Katana; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-lanca-com-faca-de-cozinha": {
+   "texto": "Lança com Faca de Cozinha: dano 1–1,6; alcance 0,98–1,45; velocidade 1; condição 7; desgaste 1 em 4; peso 2,7; até 2 zumbis por golpe; crítico 20% (x5); duas mãos; Lanças",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.SpearKnife; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-lanca-de-madeira": {
+   "texto": "Lança de Madeira: dano 1–1,4; alcance 0,98–1,4; velocidade 1; condição 5; desgaste 1 em 2; peso 2; até 2 zumbis por golpe; crítico 20% (x5); duas mãos; Lanças",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.SpearCrafted; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-machadinha": {
+   "texto": "Machadinha: dano 0,7–1,5; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 15; peso 1,5; até 2 zumbis por golpe; crítico 15% (x5); uma mão; Machados; corta árvore (dano em árvore 15)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.HandAxe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-machado-de-bombeiro": {
+   "texto": "Machado de Bombeiro: dano 0,8–2; alcance 0,61–1,2; velocidade 1; condição 13; desgaste 1 em 35; peso 3; até 2 zumbis por golpe; crítico 20% (x5); duas mãos; Machados; corta árvore (dano em árvore 35)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Axe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-machado-para-lenha": {
+   "texto": "Machado para Lenha: dano 1,3–3; alcance 0,61–1,35; velocidade 1; condição 15; desgaste 1 em 40; peso 3; até 3 zumbis por golpe; crítico 50% (x12); duas mãos; Machados; corta árvore (dano em árvore 55)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.WoodAxe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-machado-rustico-de-pedra": {
+   "texto": "Machado Rústico de Pedra: dano 0,5–1,5; alcance 0,61–1,2; velocidade 1; condição 5; desgaste 1 em 5; peso 2; até 3 zumbis por golpe; crítico 15% (x5); duas mãos; Machados; corta árvore (dano em árvore 10)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.AxeStone; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-magnum": {
+   "texto": "Magnum: dano 1–1,6; alcance até 18; Munição .44 Magnum, 6 no tambor/tubo; peso 2; crítico 20% (x4); chance base de acerto 50; raio do som 120; trava (JamGunChance) 0; condição 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Revolver_Long; MinDamage, MaxDamage, MaxRange, AmmoBox, MagazineType, MaxAmmo, Projectilecount, Weight, CriticalChance, CritDmgMultiplier, HitChance, SoundRadius, JamGunChance, ConditionMax)",
+   "eps": []
+  },
+  "arma-marreta": {
+   "texto": "Marreta: dano 2–3; alcance 0,7–1,35; velocidade 0,9; condição 10; desgaste 1 em 40; peso 6; até 3 zumbis por golpe; crítico 0% (x2); duas mãos; Contundentes Longos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Sledgehammer; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-marreta-pequena": {
+   "texto": "Marreta Pequena: dano 0,5–1; alcance 0,61–1; velocidade 1; condição 10; desgaste 1 em 25; peso 2; até 1 zumbi por golpe; crítico 20% (x2); uma mão; Contundentes Curtos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.ClubHammer; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-martelo-de-bola": {
+   "texto": "Martelo de Bola: dano 0,5–1; alcance 0,61–1; velocidade 1; condição 10; desgaste 1 em 30; peso 1,5; até 1 zumbi por golpe; crítico 20% (x3); uma mão; Contundentes Curtos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.BallPeenHammer; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-martelo-de-garra": {
+   "texto": "Martelo de Garra: dano 0,5–1; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 30; peso 1,5; até 1 zumbi por golpe; crítico 20% (x3); uma mão; Contundentes Curtos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Hammer; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-pa": {
+   "texto": "Pá: dano 0,8–1,9; alcance 0,61–1,6; velocidade 0,8; condição 10; desgaste 1 em 10; peso 2; até 3 zumbis por golpe; crítico 40% (x2); duas mãos; Contundentes Longos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Shovel2; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-pa-de-corte": {
+   "texto": "Pá de Corte: dano 0,8–1,9; alcance 0,61–1,6; velocidade 0,8; condição 10; desgaste 1 em 10; peso 2; até 3 zumbis por golpe; crítico 40% (x2); duas mãos; Contundentes Longos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Shovel; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-pe-de-cabra": {
+   "texto": "Pé de Cabra: dano 0,6–1,15; alcance 0,61–1,25; velocidade 1; condição 15; desgaste 1 em 70; peso 2; até 3 zumbis por golpe; crítico 20% (x2,5); duas mãos; Contundentes Longos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Crowbar; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-picador-de-gelo": {
+   "texto": "Picador de Gelo: dano 0,6–0,9; alcance 0,61–0,8; velocidade 1; condição 10; desgaste 1 em 7; peso 0,3; até 1 zumbi por golpe; crítico 10% (x5); uma mão; Lâminas Curtas",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.IcePick; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-picareta": {
+   "texto": "Picareta: dano 1–2,2; alcance 0,61–1,6; velocidade 0,8; condição 13; desgaste 1 em 20; peso 3; até 3 zumbis por golpe; crítico 25% (x9); duas mãos; Machados",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.PickAxe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-pistola-b-f": {
+   "texto": "Pistola B-F: dano 1–1,6; alcance até 17; Munição .44 Magnum, pente Carregador B-F de 8; peso 2; crítico 20% (x4); chance base de acerto 50; raio do som 120; trava (JamGunChance) 1; condição 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Pistol3; MinDamage, MaxDamage, MaxRange, AmmoBox, MagazineType, MaxAmmo, Projectilecount, Weight, CriticalChance, CritDmgMultiplier, HitChance, SoundRadius, JamGunChance, ConditionMax)",
+   "eps": []
+  },
+  "arma-pistola-m1911": {
+   "texto": "Pistola M1911: dano 0,9–1,2; alcance até 12; Munição .45 ACP, pente Carregador M1911 Auto de 7; peso 1,5; crítico 20% (x4); chance base de acerto 50; raio do som 70; trava (JamGunChance) 1; condição 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Pistol2; MinDamage, MaxDamage, MaxRange, AmmoBox, MagazineType, MaxAmmo, Projectilecount, Weight, CriticalChance, CritDmgMultiplier, HitChance, SoundRadius, JamGunChance, ConditionMax)",
+   "eps": []
+  },
+  "arma-pistola-m9": {
+   "texto": "Pistola M9: dano 0,6–1; alcance até 15; peso 1,5; crítico 20% (x4); chance base de acerto 50; condição 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Pistol; MinDamage, MaxDamage, MaxRange, AmmoBox, MagazineType, MaxAmmo, Projectilecount, Weight, CriticalChance, CritDmgMultiplier, HitChance, SoundRadius, JamGunChance, ConditionMax)",
+   "eps": []
+  },
+  "arma-revolver-de-patrulha": {
+   "texto": "Revólver de Patrulha: dano 0,95–1,4; alcance até 12; Munição .357 Magnum, 6 no tambor/tubo; peso 1,5; crítico 20% (x4); chance base de acerto 50; raio do som 100; trava (JamGunChance) 0; condição 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Revolver; MinDamage, MaxDamage, MaxRange, AmmoBox, MagazineType, MaxAmmo, Projectilecount, Weight, CriticalChance, CritDmgMultiplier, HitChance, SoundRadius, JamGunChance, ConditionMax)",
+   "eps": []
+  },
+  "arma-revolver-sn38": {
+   "texto": "Revólver SN38: dano 0,5–0,8; alcance até 8; Munição .38 Especial, 5 no tambor/tubo; peso 1,2; crítico 20% (x4); chance base de acerto 50; raio do som 60; trava (JamGunChance) 0; condição 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Revolver_Short; MinDamage, MaxDamage, MaxRange, AmmoBox, MagazineType, MaxAmmo, Projectilecount, Weight, CriticalChance, CritDmgMultiplier, HitChance, SoundRadius, JamGunChance, ConditionMax)",
+   "eps": []
+  },
+  "arma-rifle-de-assalto-m16": {
+   "texto": "Rifle de Assalto M16: dano 1–1,6; alcance até 30; peso 4; crítico 20% (x4); chance base de acerto 50; raio do som 150; trava (JamGunChance) 1; condição 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.AssaultRifle; MinDamage, MaxDamage, MaxRange, AmmoBox, MagazineType, MaxAmmo, Projectilecount, Weight, CriticalChance, CritDmgMultiplier, HitChance, SoundRadius, JamGunChance, ConditionMax)",
+   "eps": []
+  },
+  "arma-rifle-m1a": {
+   "texto": "Rifle M1A: dano 1,2–2; alcance até 40; peso 4,5; crítico 30% (x4); chance base de acerto 50; raio do som 170; trava (JamGunChance) 1; condição 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.AssaultRifle2; MinDamage, MaxDamage, MaxRange, AmmoBox, MagazineType, MaxAmmo, Projectilecount, Weight, CriticalChance, CritDmgMultiplier, HitChance, SoundRadius, JamGunChance, ConditionMax)",
+   "eps": []
+  },
+  "arma-rifle-msr700": {
+   "texto": "Rifle MSR700: dano 1–1,6; alcance até 30; peso 4; crítico 20% (x4); chance base de acerto 50; raio do som 150; trava (JamGunChance) 1; condição 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.VarmintRifle; MinDamage, MaxDamage, MaxRange, AmmoBox, MagazineType, MaxAmmo, Projectilecount, Weight, CriticalChance, CritDmgMultiplier, HitChance, SoundRadius, JamGunChance, ConditionMax)",
+   "eps": []
+  },
+  "arma-rifle-msr788": {
+   "texto": "Rifle MSR788: dano 1,2–2; alcance até 40; peso 4; crítico 30% (x4); chance base de acerto 50; raio do som 170; trava (JamGunChance) 1; condição 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.HuntingRifle; MinDamage, MaxDamage, MaxRange, AmmoBox, MagazineType, MaxAmmo, Projectilecount, Weight, CriticalChance, CritDmgMultiplier, HitChance, SoundRadius, JamGunChance, ConditionMax)",
+   "eps": []
+  },
+  "arma-tabua": {
+   "texto": "Tábua: dano 0,4–0,6; alcance 0,61–1,3; velocidade 0,9; condição 10; desgaste 1 em 2; peso 3; até 2 zumbis por golpe; crítico 30% (x2); duas mãos; Contundentes Longos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Plank; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-tabua-com-pregos": {
+   "texto": "Tábua com Pregos: dano 0,6–1,1; alcance 0,61–1,32; velocidade 0,85; condição 10; desgaste 1 em 2; peso 3; até 2 zumbis por golpe; crítico 25% (x5); duas mãos; Contundentes Longos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Plank_Nails; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-taco-de-beisebol": {
+   "texto": "Taco de Beisebol: dano 0,8–1,1; alcance 0,61–1,25; velocidade 1; condição 15; desgaste 1 em 20; peso 2; até 2 zumbis por golpe; crítico 40% (x2); duas mãos; Contundentes Longos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.BaseballBat; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-taco-de-beisebol-com-pregos": {
+   "texto": "Taco de Beisebol com Pregos: dano 1–1,5; alcance 0,61–1,28; velocidade 0,95; condição 15; desgaste 1 em 10; peso 2; até 2 zumbis por golpe; crítico 30% (x5); duas mãos; Contundentes Longos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.BaseballBat_Nails; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-taco-de-beisebol-de-metal": {
+   "texto": "Taco de Beisebol de Metal: dano 0,8–1,1; alcance 0,61–1,25; velocidade 1; condição 20; desgaste 1 em 25; peso 2; até 2 zumbis por golpe; crítico 40% (x2); duas mãos; Contundentes Longos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.BaseballBat_Metal; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-taco-de-golfe": {
+   "texto": "Taco de Golfe: dano 0,5–1; alcance 0,61–1,42; velocidade 1; condição 5; desgaste 1 em 15; peso 2; até 3 zumbis por golpe; crítico 25% (x2); duas mãos; Contundentes Longos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Golfclub; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-taco-de-sinuca": {
+   "texto": "Taco de Sinuca: dano 0,2–0,4; alcance 0,61–1,6; velocidade 1,2; condição 10; desgaste 1 em 10; peso 1; até 2 zumbis por golpe; crítico 0% (x1); duas mãos; Contundentes Longos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Poolcue; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-tubo-de-chumbo": {
+   "texto": "Tubo de Chumbo: dano 0,7–1,2; alcance 0,61–1,15; velocidade 0,93; condição 15; desgaste 1 em 20; peso 1,5; até 2 zumbis por golpe; crítico 30% (x2); uma mão; Contundentes Curtos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.LeadPipe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-tubo-de-ferro": {
+   "texto": "Tubo de Ferro: dano 0,6–1; alcance 0,61–1,2; velocidade 0,95; condição 8; desgaste 1 em 15; peso 1,5; até 2 zumbis por golpe; crítico 30% (x2); uma mão; Contundentes Curtos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.MetalPipe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
+  },
+  "arma-vassoura": {
+   "texto": "Vassoura: dano 0,2–0,5; alcance 0,61–1,6; velocidade 1,2; condição 3; desgaste 1 em 2; peso 2; até 3 zumbis por golpe; crítico 5% (x1); duas mãos; Contundentes Longos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Broom; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
+   "eps": []
   },
   "barr-barras-visao": {
    "texto": "Barras deixam frestas: dá pra ver lá fora",
@@ -992,6 +1526,468 @@
    "eps": [
     "08"
    ]
+  },
+  "comida-abacaxi": {
+   "texto": "Abacaxi: fome -24; 452 calorias; sede -13; fresco 6 dias, podre 14; peso 0,3",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Pineapple; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-abobora": {
+   "texto": "Abóbora: fome -40; 404 calorias; fresco 14 dias, podre 28; peso 1; cozinha em 30 min (queima em 60); deixa mais triste (10)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Pumpkin; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-acucar-refinado": {
+   "texto": "Açúcar Refinado: fome -30; 387 calorias; não estraga (sem prazo no script); peso 0,6",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Sugar; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-alface": {
+   "texto": "Alface: fome -15; 54 calorias; sede -7; fresco 3 dias, podre 5; peso 0,2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Lettuce; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-alho": {
+   "texto": "Alho: fome -5; 14 calorias; fresco 14 dias, podre 28; peso 0,2; cozinha em 30 min (queima em 60)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Garlic; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-arroz": {
+   "texto": "Arroz: fome -60; 2880 calorias; não estraga (sem prazo no script); peso 2; não se come assim (CantEat): precisa abrir, cortar ou preparar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Rice; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-bacon": {
+   "texto": "Bacon: fome -12; 160 calorias; fresco 3 dias, podre 5; peso 0,3; cozinha em 20 min (queima em 50); perigoso cru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Bacon; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-banana": {
+   "texto": "Banana: fome -16; 105 calorias; sede -5; fresco 5 dias, podre 7; peso 0,2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Banana; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-banha": {
+   "texto": "Banha: fome -24; 4095 calorias; não estraga (sem prazo no script); peso 0,3; deixa mais triste (30)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Lard; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-barra-de-chocolate-ao-leite": {
+   "texto": "Barra de Chocolate ao Leite: fome -20; 850 calorias; não estraga (sem prazo no script); peso 0,2; alegra (-10)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Chocolate; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-batata": {
+   "texto": "Batata: fome -18; 70 calorias; sede -7; peso 0,2; cozinha em 10 min (queima em 30); deixa mais triste (5)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Potato; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-bife": {
+   "texto": "Bife: fome -40; 220 calorias; fresco 2 dias, podre 4; peso 0,3; cozinha em 50 min (queima em 70); perigoso cru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Steak; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-biscoitos-salgados": {
+   "texto": "Biscoitos Salgados: fome -5; 70 calorias; não estraga (sem prazo no script); peso 0,1",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Crackers; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-bluegill": {
+   "texto": "Bluegill: fome -15; 159 calorias; fresco 4 dias, podre 8; peso 0,4; cozinha em 20 min (queima em 60); perigoso cru; deixa mais triste (20)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Bluegill; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-cachorro-quente": {
+   "texto": "Cachorro-Quente: fome -20; 100 calorias; fresco 3 dias, podre 6; peso 0,3",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Hotdog; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-carne-bovina": {
+   "texto": "Carne Bovina: fome -80; 440 calorias; fresco 2 dias, podre 4; peso 0,5; cozinha em 50 min (queima em 70); perigoso cru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Beef; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-carne-bovina-desidratada": {
+   "texto": "Carne Bovina Desidratada: fome -20; 410 calorias; não estraga (sem prazo no script); peso 0,2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.BeefJerky; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-carne-de-coelho": {
+   "texto": "Carne de Coelho: fome -30; 969 calorias; fresco 2 dias, podre 4; peso 0,3; cozinha em 25 min (queima em 70); perigoso cru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Rabbitmeat; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-carne-de-passaro-pequeno": {
+   "texto": "Carne de Pássaro Pequeno: fome -15; 261 calorias; fresco 2 dias, podre 4; peso 0,3; cozinha em 20 min (queima em 70); perigoso cru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Smallbirdmeat; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-carne-de-porco": {
+   "texto": "Carne de Porco: fome -60; 300 calorias; fresco 2 dias, podre 4; peso 0,5; cozinha em 50 min (queima em 70); perigoso cru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Pork; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-carne-de-ra": {
+   "texto": "Carne de Rã: fome -10; 66 calorias; fresco 4 dias, podre 8; peso 0,2; cozinha em 10 min (queima em 40); perigoso cru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.FrogMeat; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-carne-de-roedor": {
+   "texto": "Carne de Roedor: fome -15; 201 calorias; fresco 2 dias, podre 4; peso 0,3; cozinha em 20 min (queima em 70); perigoso cru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Smallanimalmeat; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-carne-de-veado": {
+   "texto": "Carne de Veado: fome -80; 440 calorias; fresco 2 dias, podre 4; peso 0,5; cozinha em 50 min (queima em 70); perigoso cru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Venison; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-cebola": {
+   "texto": "Cebola: fome -10; 28 calorias; fresco 14 dias, podre 28; peso 0,2; cozinha em 30 min (queima em 60)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Onion; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-cenouras": {
+   "texto": "Cenouras: fome -8; 25 calorias; sede -4; peso 0,2; cozinha em 10 min (queima em 30)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Carrots; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-cereal": {
+   "texto": "Cereal: fome -40; 2360 calorias; não estraga (sem prazo no script); peso 0,2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Cereal; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-cogumelos": {
+   "texto": "Cogumelos: fome -13; 30 calorias; sede -1; fresco 3 dias, podre 4; peso 0,2; cozinha em 10 min (queima em 30)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.MushroomGeneric1; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-coxa-de-frango": {
+   "texto": "Coxa de Frango: fome -33; 230 calorias; fresco 2 dias, podre 4; peso 0,3; cozinha em 30 min (queima em 60); perigoso cru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Chicken; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-escala": {
+   "texto": "Fome e calorias são do item inteiro (fome negativa = mata a fome); \"fresco/podre\" são os dias até ficar velho e até apodrecer, fora da geladeira, na velocidade normal. Item sem prazo no script não estraga (o padrão do jogo é 1.000.000.000 dias)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (HungerChange, Calories, DaysFresh, DaysTotallyRotten) + projectzomboid.jar Item.<init> (daysFresh = daysTotallyRotten = 1000000000)",
+   "eps": []
+  },
+  "comida-farinha": {
+   "texto": "Farinha: fome -60; 50 calorias; não estraga (sem prazo no script); peso 2; não se come assim (CantEat): precisa abrir, cortar ou preparar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Flour2; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-fatia-de-pizza": {
+   "texto": "Fatia de Pizza: fome -25; 990 calorias; fresco 3 dias, podre 5; peso 0,3; alegra (-10)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Pizza; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-feijao-preto-seco": {
+   "texto": "Feijão Preto (Seco): fome -60; 3084 calorias; não estraga (sem prazo no script); peso 2; não se come assim (CantEat): precisa abrir, cortar ou preparar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.DriedBlackBeans; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-file-de-peixe": {
+   "texto": "Filé de Peixe: fome -25; 205 calorias; fresco 2 dias, podre 4; peso 0,2; cozinha em 20 min (queima em 50); perigoso cru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.FishFillet; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-frango-inteiro": {
+   "texto": "Frango (Inteiro): fome -160; 1495 calorias; fresco 2 dias, podre 4; peso 1,2; cozinha em 30 min (queima em 60); perigoso cru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.ChickenWhole; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-frutas-silvestres": {
+   "texto": "Frutas Silvestres: fome -10; 23 calorias; sede -1; fresco 6 dias, podre 10; peso 0,1",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.BerryBlack; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-gafanhoto": {
+   "texto": "Gafanhoto: fome -1; 25 calorias; fresco 14 dias, podre 21; peso 0,1; cozinha em 5 min (queima em 25); deixa mais triste (20)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Grasshopper; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-grilo": {
+   "texto": "Grilo: fome -1; 20 calorias; fresco 14 dias, podre 21; peso 0,1; cozinha em 5 min (queima em 25); deixa mais triste (20)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Cricket; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-hamburguer": {
+   "texto": "Hambúrguer: fome -25; 440 calorias; fresco 3 dias, podre 5; peso 0,3; alegra (-10)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Burger; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-iogurte": {
+   "texto": "Iogurte: fome -10; 30 calorias; fresco 10 dias, podre 15; peso 0,3",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Yoghurt; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-lamen-instantaneo-seco": {
+   "texto": "Lámen Instantâneo Seco: fome -10; 52 calorias; sede 40; fresco 365 dias, podre 730; peso 0,2; deixa mais triste (20)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Ramen; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-laranja": {
+   "texto": "Laranja: fome -12; 65 calorias; sede -8; fresco 6 dias, podre 9; peso 0,2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Orange; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-lata-de-atum": {
+   "texto": "Lata de Atum: 370 calorias; não estraga (sem prazo no script); peso 0,3; não se come assim (CantEat): precisa abrir, cortar ou preparar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.TunaTin; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-lata-de-chili": {
+   "texto": "Lata de Chili: 260 calorias; não estraga (sem prazo no script); peso 0,8; não se come assim (CantEat): precisa abrir, cortar ou preparar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.CannedChili; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-lata-de-feijao": {
+   "texto": "Lata de Feijão: 170 calorias; não estraga (sem prazo no script); peso 0,8; não se come assim (CantEat): precisa abrir, cortar ou preparar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.TinnedBeans; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-lata-de-milho": {
+   "texto": "Lata de Milho: 315 calorias; não estraga (sem prazo no script); peso 0,8; cozinha em 10 min (queima em 30); não se come assim (CantEat): precisa abrir, cortar ou preparar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.CannedCorn; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-lata-de-pessegos": {
+   "texto": "Lata de Pêssegos: 250 calorias; não estraga (sem prazo no script); peso 0,8; não se come assim (CantEat): precisa abrir, cortar ou preparar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.CannedPeaches; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-lata-de-racao-para-caes": {
+   "texto": "Lata de Ração para Cães: 498 calorias; não estraga (sem prazo no script); peso 0,8; não se come assim (CantEat): precisa abrir, cortar ou preparar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Dogfood; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-lata-de-sardinhas": {
+   "texto": "Lata de Sardinhas: 150 calorias; não estraga (sem prazo no script); peso 0,3; não se come assim (CantEat): precisa abrir, cortar ou preparar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.CannedSardines; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-lata-de-sopa-de-legumes": {
+   "texto": "Lata de Sopa de Legumes: 125 calorias; não estraga (sem prazo no script); peso 0,8; não se come assim (CantEat): precisa abrir, cortar ou preparar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.TinnedSoup; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-lata-fechada": {
+   "texto": "Lata fechada não se come (CantEat) e não tem prazo no script (sem DaysFresh); aberta, vira outro item com prazo curto (ex.: Lata de Feijão (Aberta): fresca 2 dias, podre 4)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.TinnedBeans, Base.OpenBeans; CantEat, DaysFresh, DaysTotallyRotten)",
+   "eps": []
+  },
+  "comida-limao-siciliano": {
+   "texto": "Limão Siciliano: fome -10; 17 calorias; sede -5; fresco 7 dias, podre 9; peso 0,2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Lemon; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-linguica": {
+   "texto": "Linguiça: fome -20; 180 calorias; fresco 2 dias, podre 4; peso 0,1; cozinha em 50 min (queima em 70); perigoso cru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Sausage; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-maca": {
+   "texto": "Maçã: fome -16; 95 calorias; sede -7; fresco 5 dias, podre 8; peso 0,2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Apple; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-macarrao": {
+   "texto": "Macarrão: fome -60; 3360 calorias; sede 60; não estraga (sem prazo no script); peso 2; deixa mais triste (40)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Pasta; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-manga": {
+   "texto": "Manga: fome -20; 252 calorias; sede -13; fresco 6 dias, podre 14; peso 0,3",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Mango; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-manteiga": {
+   "texto": "Manteiga: fome -24; 3200 calorias; não estraga (sem prazo no script); peso 0,3; deixa mais triste (20)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Butter; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-manteiga-de-amendoim": {
+   "texto": "Manteiga de Amendoim: fome -25; 2660 calorias; não estraga (sem prazo no script); peso 0,3; alegra (-15)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.PeanutButter; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-mel": {
+   "texto": "Mel: fome -20; 660 calorias; não estraga (sem prazo no script); peso 0,4",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Honey; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-melancia": {
+   "texto": "Melancia: fome -60; 1355 calorias; sede -140; fresco 6 dias, podre 8; peso 3; não se come assim (CantEat): precisa abrir, cortar ou preparar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Watermelon; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-milho": {
+   "texto": "Milho: fome -14; 88 calorias; sede -4; fresco 5 dias, podre 8; peso 0,2; cozinha em 10 min (queima em 30); deixa mais triste (5)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Corn; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-minhoca": {
+   "texto": "Minhoca: fome -1; 3 calorias; fresco 4 dias, podre 8; peso 0,01; cozinha em 5 min (queima em 25); deixa mais triste (20)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Worm; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-oleo-vegetal": {
+   "texto": "Óleo Vegetal: fome -30; 2120 calorias; não estraga (sem prazo no script); peso 0,2; deixa mais triste (50)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.OilVegetable; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-ovo": {
+   "texto": "Ovo: fome -7; 63 calorias; fresco 14 dias, podre 21; peso 0,1; cozinha em 4 min (queima em 20); perigoso cru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Egg; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-ovo-de-peru": {
+   "texto": "Ovo de Peru: fome -10; 71 calorias; fresco 14 dias, podre 21; peso 0,1; cozinha em 4 min (queima em 20); perigoso cru",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.TurkeyEgg; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-pao": {
+   "texto": "Pão: fome -30; 532 calorias; fresco 3 dias, podre 6; peso 0,3",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Bread; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-pera": {
+   "texto": "Pera: fome -16; 75 calorias; sede -7; fresco 5 dias, podre 8; peso 0,2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Pear; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-pessego": {
+   "texto": "Pêssego: fome -12; 58 calorias; sede -5; fresco 5 dias, podre 8; peso 0,2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Peach; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-pipoca-de-micro-ondas": {
+   "texto": "Pipoca de Micro-ondas: fome -10; 120 calorias; sede 10; não estraga (sem prazo no script); peso 0,3; cozinha em 5 min (queima em 10)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Popcorn; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-presunto": {
+   "texto": "Presunto: fome -60; 1560 calorias; fresco 5 dias, podre 10; peso 1; cozinha em 20 min (queima em 40)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Ham; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-queijo": {
+   "texto": "Queijo: fome -15; 113 calorias; fresco 14 dias, podre 20; peso 0,2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Cheese; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-repolho": {
+   "texto": "Repolho: fome -24; 180 calorias; sede -10; peso 0,2; cozinha em 10 min (queima em 30)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Cabbage; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-salame": {
+   "texto": "Salame: fome -20; 330 calorias; fresco 10 dias, podre 15; peso 0,1",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Salami; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-salgadinho-tradicional": {
+   "texto": "Salgadinho - Tradicional: fome -15; 720 calorias; não estraga (sem prazo no script); peso 0,2; alegra (-5)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Crisps; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-sanduiche": {
+   "texto": "Sanduíche: fome -10; 360 calorias; fresco 3 dias, podre 6; peso 0,2; cozinha em 5 min (queima em 20)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Sandwich; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-sorvete": {
+   "texto": "Sorvete: fome -30; 1680 calorias; fresco 1 dia, podre 2; peso 0,2; alegra (-10)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Icecream; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-tomate": {
+   "texto": "Tomate: fome -12; 14 calorias; sede -8; peso 0,2; cozinha em 10 min (queima em 30)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Tomato; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
+  },
+  "comida-uvas": {
+   "texto": "Uvas: fome -15; 62 calorias; sede -5; fresco 5 dias, podre 8; peso 0,2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Grapes; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
+   "eps": []
   },
   "cons-abrir": {
    "texto": "Fechado não dá para comer. \"Abrir Pote de Conserva\" devolve a tampa; aberto, os vegetais ficam frescos 2 dias e apodrecem em 4 (ovas: 3 e 5). Depois de consumido volta o Pote",
@@ -1588,6 +2584,353 @@
     "22"
    ]
   },
+  "fer-bloco": {
+   "texto": "4 Pedaços de Ferro e 2 Carvões fazem 1 Bloco de Ferro; Ferraria 0",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: recipes_blacksmith_bar.txt (Forge_Block_From_Chunk: item 4 pedaços, item 2 carvão, Blacksmith:0)",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-carvao": {
+   "texto": "O Carvão Vegetal sai do Poço de Carvão (\"uma pilha em chamas usada para queimar Troncos\"): 2 Troncos viram 12 Carvões Vegetais. O poço se faz com uma ferramenta de cavar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: recipes_blacksmith_woodcharcoal.txt (MakeWoodCharcoal: item 2 Base.Log → 12 Base.CharcoalCrafted) + entity_charcoal_pit.txt (tag diggrave) + PTBR Tooltip_craft_charcoalPitDesc",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-chapa": {
+   "texto": "Chapa de Aço: Ferraria 4 (aprende sozinho no 6), 1 Bloco de Aço, martelo de bola, pinça, cinzel e carvão; dá 45 de experiência. A Chapa Pequena de Aço pede 1 Pedaço de Aço, mesmo nível, e é a entrada das armaduras forjadas (ex.: Forge_Body_Armor leva 8 Chapas de Aço - Pequenas)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: referencias/dados-do-jogo/receitas.md (Forge_Steel_Sheet, Forge_Small_Steel_Sheet: Blacksmith:4, aprender sozinho Blacksmith:6, XP 45)",
+   "eps": [
+    "40",
+    "42"
+   ]
+  },
+  "fer-forja-primitiva": {
+   "texto": "A Forja Primitiva se constrói com 10 Pedras e 1 Bigorna de Pedra (mais concreto); serve \"para os trabalhos mais simples de forja\"",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: entity_forge_i.txt (item 10 Base.Stone2, Base.StoneAnvil, tag concrete) + PTBR Tooltip_craft_forgeIDesc",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-forja-simples": {
+   "texto": "A Forja Simples se constrói com 30 Blocos de Pedra, 1 Bigorna de Ferreiro, 1 Balde de Madeira, 1 Tronco e concreto, com colher de pedreiro; a Avançada leva tudo isso e mais 1 Fole Grande",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: entity_forge_ii.txt e entity_forge_iii.txt (Base.StoneBlock, Base.BlacksmithAnvil, Base.BucketLargeWood, Base.Log, Base.LargeBellows) + nomes em ItemName",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-forjas": {
+   "texto": "Há três forjas: Primitiva, Simples e Avançada. Cada uma faz as receitas das anteriores (\"Forja Primitiva ou melhor\", \"Forja Simples ou melhor\"); a Avançada é a dos trabalhos mais avançados, com armaduras, lâminas e cabeças de ferramentas de metal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated/entities/blacksmith/workstations/entity_forge_i/ii/iii.txt (CraftBench Recipes = PrimitiveForge; PrimitiveForge;Forge; PrimitiveForge;Forge;AdvancedForge) + PTBR IG_UI IGUI_CraftingWindow_* e Tooltip_craft_forgeI/II/IIIDesc",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-fornalha-simples": {
+   "texto": "A Fornalha Simples (\"para fundir itens de ferro ou transformar areia em vidro\") se constrói com 40 Blocos de Pedra e concreto, com colher de pedreiro: não leva bigorna. A Avançada leva o mesmo e mais 1 Fole Grande",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/scripts/generated/entities/blacksmith/workstations/entity_furnace_ii.txt (Smelting_Furnace: item 40 Base.StoneBlock, tag concrete, tag masonstrowel; sem anvil) e entity_furnace_iii.txt (+ Base.LargeBellows) + PTBR Tooltip_craft_furnaceIIDesc",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-fornalha-traco": {
+   "texto": "A receita da Fornalha Simples já vem aprendida com o traço Alvenaria (2 pontos) ou Conhecimento em Ferraria, e com a profissão Ferreiro",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/scripts/generated/characters/character_traits.txt (base:mason e base:blacksmith: GrantedRecipes ... Smelting_Furnace) e character_professions.txt (smither) + referencias/dados-do-jogo/tracos.md (Alvenaria custo 2)",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-livros": {
+   "texto": "Os livros de Ferraria vão de I a V e cobrem do nível 1 ao 10, dois níveis cada (I: \"Práticas Elementares de Forja\", V: \"A Enciclopédia Completa da Metalurgia\")",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: referencias/dados-do-jogo/livros-e-revistas.md (Base.BookBlacksmith1–5: a partir dos níveis 1, 3, 5, 7, 9; cada um cobre 2 níveis, então o V vai do 9 ao 10)",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-pedacos-barra": {
+   "texto": "4 Pedaços de Ferro e 4 Carvões, com martelo e Pinça de Ferreiro, fazem 1 Barra de Ferro; Ferraria 0 e a receita dá 10 de experiência",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: recipes_blacksmith_bar.txt (Forge_Bar_From_Chunk: time 500, Blacksmith:0, xpAward Blacksmith:10, item 4 carvão, item 4 pedaços)",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-pinca-fazer": {
+   "texto": "A Pinça de Ferreiro se forja: Ferraria 1 (a receita precisa ser aprendida e o jogo ensina sozinho no nível 3), 3 Carvões e 2 Quartos de Barra, com martelo; dá 25 de experiência",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: recipes_blacksmith_tools.txt (Forge_Tongs: Blacksmith:1, NeedToBeLearn, AutoLearnAll Blacksmith:3, xpAward Blacksmith:25, item 3 carvão, item 2 tags[base:barstockquarter])",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-pinca-madeira": {
+   "texto": "A Pinça Simples de Madeira (tag crudetongs) serve só nas receitas de quarto e meia barra; Sucata → Pedaço e Pedaços → Barra pedem a Pinça de Ferreiro",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: items/normal.txt (CrudeWoodenTongs: Tags base:crudetongs) + recipes_blacksmith_bar.txt (ForgeScrapIntoChunk e Forge_Bar_From_Chunk exigem base:tongs)",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-quartos": {
+   "texto": "Para um metal menor: 1 Pedaço e 1 Carvão fazem 1 Quarto de Barra; 2 Pedaços e 2 Carvões fazem 1 Meia Barra. Aqui basta a Pinça Simples de Madeira",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: recipes_blacksmith_bar.txt (Forge_Bar_Quarter_From_Chunk, Forge_Bar_Half: tags[base:crudetongs / base:tongs]) + items/normal.txt (CrudeWoodenTongs tag crudetongs; Tongs tag tongs)",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-receitas-forja": {
+   "texto": "Na pasta de ferraria do jogo, 58 receitas pedem a Forja Primitiva, 56 a Simples e 25 a Avançada",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated/entities/blacksmith/craftRecipes/*.txt (contagem de Tags = PrimitiveForge / Forge / AdvancedForge)",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-sucata-pedaco": {
+   "texto": "Sucata de Ferro vira Pedaço de Ferro (e Sucata de Aço vira Pedaço de Aço) na forja: 2 Carvões, a sucata, martelo e Pinça de Ferreiro; Ferraria 0",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: recipes_blacksmith_bar.txt (ForgeScrapIntoChunk: Blacksmith:0, item 2 tags[base:charcoal], martelo mode:keep, tags[base:tongs] mode:keep)",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-traco": {
+   "texto": "O traço \"Conhecimento em Ferraria\" custa 6 pontos, dá Ferraria +2 e Manutenção +1 e \"pode usar uma bigorna para criar itens de metal\". A profissão Ferreiro dá Ferraria +4",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: referencias/dados-do-jogo/tracos.md (base:blacksmith) e profissoes.md (base:smither)",
+   "eps": [
+    "40"
+   ]
+  },
+  "fer-xp": {
+   "texto": "Ferraria 10 pede 32.775 de experiência no total",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: referencias/dados-do-jogo/xp-por-nivel.md (jar PerkFactory, linha Ferraria)",
+   "eps": [
+    "40"
+   ]
+  },
+  "ferr-abridor-de-latas": {
+   "texto": "Abridor de Latas: peso 0,6; serve para: abrir lata",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.TinOpener; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-agulha": {
+   "texto": "Agulha: peso 0,01; desgaste 1 em 10; serve para: costurar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Needle; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-alicate": {
+   "texto": "Alicate: peso 0,3; serve para: tirar bala, tirar caco de vidro",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Pliers; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-ancinho": {
+   "texto": "Ancinho: peso 2; condição 4; desgaste 1 em 3; serve para: recolher esterco",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Rake; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-arco-de-serra": {
+   "texto": "Arco de Serra: peso 1; condição 10; desgaste 1 em 10; serve para: serrar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Saw; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-arco-de-serra-pequeno": {
+   "texto": "Arco de Serra Pequeno: peso 0,7; condição 10; desgaste 1 em 5; serve para: serrar (pequeno)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.SmallSaw; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-balde": {
+   "texto": "Balde: peso 1; capacidade 10 L; serve para: vai ao fogo",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Bucket; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-caixa-de-fosforos": {
+   "texto": "Caixa de Fósforos: peso 0,1; 10 usos; serve para: acender fogo",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.Matches; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-chave-de-cano": {
+   "texto": "Chave de Cano: peso 1,5; condição 10; desgaste 1 em 25; serve para: abater animal, encanamento",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.PipeWrench; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-chave-de-fenda": {
+   "texto": "Chave de Fenda: peso 0,5; condição 10; desgaste 1 em 6; serve para: parafusar/desmontar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Screwdriver; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-chave-inglesa": {
+   "texto": "Chave Inglesa: peso 1; condição 9; desgaste 1 em 15; serve para: chave para mecânica",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Wrench; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-foice-de-mao": {
+   "texto": "Foice de Mão: peso 1; condição 5; desgaste 1 em 5; serve para: cortar planta, esquartejar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.HandScythe; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-forcado-de-jardim": {
+   "texto": "Forcado de Jardim: peso 2; condição 10; desgaste 1 em 15; serve para: arar terra, cavar minhoca",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.GardenFork; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-furadeira-manual": {
+   "texto": "Furadeira Manual: peso 2; desgaste 1 em 10; serve para: furar madeira, furar metal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.HandDrill; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-galao-de-combustivel": {
+   "texto": "Galão de Combustível: peso 1,6; capacidade 10 L; serve para: combustível",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.PetrolCan; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-galao-de-gasolina": {
+   "texto": "Galão de Gasolina: peso 4; capacidade 20 L; serve para: combustível, vai ao fogo",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.JerryCan; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-isqueiro": {
+   "texto": "Isqueiro: peso 0,1; 32 usos; serve para: acender fogo",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.Lighter; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-lanterna": {
+   "texto": "Lanterna: peso 0,5; serve para: iluminar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.HandTorch; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-macarico-de-solda": {
+   "texto": "Maçarico de Solda: peso 1; 10 usos; serve para: soldar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.BlowTorch; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-marreta": {
+   "texto": "Marreta: peso 6; condição 10; desgaste 1 em 40; serve para: demolir",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Sledgehammer; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-martelo-de-garra": {
+   "texto": "Martelo de Garra: peso 1,5; condição 10; desgaste 1 em 30; serve para: martelar (construir, barricar), tirar barricada, abater animal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Hammer; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-martelo-de-pedra": {
+   "texto": "Martelo de Pedra: peso 2; condição 5; desgaste 1 em 5; serve para: martelar (construir, barricar), abater animal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.HammerStone; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-pa": {
+   "texto": "Pá: peso 2; condição 10; desgaste 1 em 10; serve para: limpar cinzas, cavar cova, arar terra, pegar terra, recolher esterco, abater animal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Shovel2; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-pa-de-corte": {
+   "texto": "Pá de Corte: peso 2; condição 10; desgaste 1 em 10; serve para: limpar cinzas, cavar cova, arar terra, pegar terra, recolher esterco, abater animal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Shovel; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-pa-de-jardinagem": {
+   "texto": "Pá de Jardinagem: peso 1; condição 6; desgaste 1 em 9; serve para: limpar cinzas, arar terra, pegar terra, cavar minhoca",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.HandShovel; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-panela": {
+   "texto": "Panela: peso 1; capacidade 1,5 L; serve para: vai ao fogo",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Pot; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-panela-com-cabo": {
+   "texto": "Panela com Cabo: peso 0,7; condição 5; desgaste 1 em 10; capacidade 0,6 L; serve para: vai ao fogo",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Saucepan; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-pe-de-cabra": {
+   "texto": "Pé de Cabra: peso 2; condição 15; desgaste 1 em 70; serve para: alavanca, tirar barricada, abater animal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Crowbar; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-picareta": {
+   "texto": "Picareta: peso 3; condição 13; desgaste 1 em 20; serve para: arar terra, tirar toco, abater animal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.PickAxe; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-pinca-de-ferreiro": {
+   "texto": "Pinça de Ferreiro: peso 1",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Tongs; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-rastelo": {
+   "texto": "Rastelo: peso 1,5; condição 4; desgaste 1 em 3; serve para: recolher esterco",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.LeafRake; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-serrote": {
+   "texto": "Serrote: peso 1; condição 10; desgaste 1 em 10; serve para: serrar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.GardenSaw; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-tesoura": {
+   "texto": "Tesoura: peso 0,5; condição 10; desgaste 1 em 1; serve para: cortar pano",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Scissors; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
+  "ferr-usos": {
+   "texto": "Item de carga (fita, cola, isqueiro, maçarico, fósforos) gasta em partes iguais: o número de usos é 1 dividido pelo UseDelta do item, arredondado para baixo (UseDelta 0,1 = 10 usos)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (UseDelta) + projectzomboid.jar DrainableComboItem.getMaxUses = floor(1 / useDelta)",
+   "eps": []
+  },
+  "ferr-vara-de-pesca": {
+   "texto": "Vara de Pesca: peso 1; condição 3; desgaste 1 em 1; serve para: pescar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.FishingRod; Weight, ConditionMax, ConditionLowerChanceOneIn, UseDelta, Capacity, Tags)",
+   "eps": []
+  },
   "fogo-apagar": {
    "texto": "Também apagam fogo: saco de areia, de cascalho ou de terra, e água em volume (um gole de garrafa não basta)",
    "build": "B42.20.4",
@@ -1781,6 +3124,300 @@
     "19"
    ]
   },
+  "mat-arame": {
+   "texto": "Arame: peso 1; 10 usos; arame",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.Wire; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-arame-farpado": {
+   "texto": "Arame Farpado: peso 1",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.BarbedWire; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-barbante": {
+   "texto": "Barbante: peso 0,5; 5 usos; linha de pesca, amarração, barbante",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.Twine; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-botijao-de-propano": {
+   "texto": "Botijão de Propano: peso 10; 5000 usos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.PropaneTank; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-caixa-de-pregos": {
+   "texto": "Caixa de Pregos: peso 2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.NailsBox; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-caixa-pregos": {
+   "texto": "Abrir a Caixa de Pregos dá 100 Pregos (Caixa de Parafusos: 100 Parafusos); um pacote grande dá 12 caixas",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/recipes/recipes_packing.txt (NailsBox/ScrewsBox → item 100; OpenCarton12 NailsCarton/ScrewsCarton → item 12)",
+   "eps": []
+  },
+  "mat-carvao": {
+   "texto": "Carvão: peso 0,8; carvão, queima como combustível",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Charcoal; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-chapa-de-aco": {
+   "texto": "Chapa de Aço: peso 2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.SheetMetal; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-chapa-de-aco-pequena": {
+   "texto": "Chapa de Aço - Pequena: peso 0,5",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.SmallSheetMetal; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-cola": {
+   "texto": "Cola: peso 0,5; 5 usos; cola",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.Glue; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-cola-madeira": {
+   "texto": "Cola Madeira: peso 1; 5 usos; cola",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.Woodglue; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-corda": {
+   "texto": "Corda: peso 0,8; corda",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Rope; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-corda-de-lencol": {
+   "texto": "Corda de Lençol: peso 0,8; corda, queima como combustível, serve de isca para acender",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.SheetRope; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-corda-lencol": {
+   "texto": "1 Lençol vira 1 Corda de Lençol (e volta a lençol ao desamarrar)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/recipes/recipes.txt (craftRecipe CraftSheetRope e UntieSheetRope)",
+   "eps": []
+  },
+  "mat-dobradica-de-porta": {
+   "texto": "Dobradiça de Porta: peso 0,5",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Hinge; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-fio-eletrico": {
+   "texto": "Fio Elétrico: peso 0,1",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.ElectricWire; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-fita-isolante": {
+   "texto": "Fita Isolante: peso 0,5; 4 usos; fita",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.DuctTape; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-gravetos": {
+   "texto": "Gravetos: peso 0,2; queima como combustível, serve de isca para acender",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Twigs; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-haste-de-aco": {
+   "texto": "Haste de Aço: peso 1,5; também é arma (condição 8)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.MetalBar; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-lencol": {
+   "texto": "Lençol: peso 1; queima como combustível, serve de isca para acender, lençol",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Sheet; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-lenha": {
+   "texto": "Lenha: peso 1,5; também é arma (condição 1); queima como combustível",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Firewood; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-lingote-de-ferro": {
+   "texto": "Lingote de Ferro: peso 6",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.IronIngot; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-linha": {
+   "texto": "Linha: peso 0,1; 20 usos; linha de costura",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.Thread; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-lona": {
+   "texto": "Lona: peso 2; queima como combustível, serve de isca para acender",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Tarp; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-macaneta": {
+   "texto": "Maçaneta: peso 1",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Doorknob; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-pano": {
+   "texto": "Pano: peso 0,1; amarração, queima como combustível, serve de isca para acender",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.RippedSheets; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-parafusos": {
+   "texto": "Parafusos: peso 0,05",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Screws; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-peca-de-aco": {
+   "texto": "Peça de Aço: peso 0,1",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.SteelPiece; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-pedaco-de-aco": {
+   "texto": "Pedaço de Aço: peso 0,5",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.SteelChunk; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-porcas-e-parafusos": {
+   "texto": "Porcas e Parafusos: peso 0,2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.NutsBolts; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-pregos": {
+   "texto": "Pregos: peso 0,05; anzol improvisado",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Nails; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-rasgar-lencol": {
+   "texto": "Rasgar Lençol dá 10 Pano; dá para rasgar no escuro e andando",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/recipes/recipes.txt (craftRecipe RipSheets: tags[base:sheet] → item 10 Base.RippedSheets; Tags CanBeDoneInDark;CanBeDoneWhileWalking)",
+   "eps": []
+  },
+  "mat-saco-de-areia": {
+   "texto": "Saco de Areia: peso 2; 4 usos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.Sandbag; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-saco-de-cascalho": {
+   "texto": "Saco de Cascalho: peso 2; 4 usos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.Gravelbag; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-saco-de-concreto-em-po": {
+   "texto": "Saco de Concreto em Pó: peso 5",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.ConcretePowder; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-saco-de-lixo": {
+   "texto": "Saco de Lixo: peso 0,1; capacidade 20; saco de lixo, queima como combustível, serve de isca para acender",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/container.txt (Base.Garbagebag; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-saco-de-terra": {
+   "texto": "Saco de Terra: peso 2; 4 usos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.Dirtbag; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-serrar-tronco": {
+   "texto": "Serrar Tronco com serra dá 3 Tábuas (230 de tempo, 5 de XP de Carpintaria; a serra pode se desgastar)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/recipes/recipes_carpentry.txt (craftRecipe SawLogs: item 1 Base.Log + tags[base:saw] MayDegradeLight → item 3 Base.Plank; time 230; xpAward Woodwork:5)",
+   "eps": []
+  },
+  "mat-sucata-de-chapa-metalica": {
+   "texto": "Sucata de Chapa Metálica: peso 1",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.UnusableMetal; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-sucata-de-madeira": {
+   "texto": "Sucata de Madeira: peso 1; queima como combustível",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.UnusableWood; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-sucata-eletronica": {
+   "texto": "Sucata Eletrônica: peso 0,1",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.ElectronicsScrap; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-sucata-metalica": {
+   "texto": "Sucata Metálica: peso 1",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.ScrapMetal; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-tabua": {
+   "texto": "Tábua: peso 3; também é arma (condição 10); queima como combustível",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Plank; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-tijolo": {
+   "texto": "Tijolo: peso 0,3",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.ClayBrick; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-tinta-vermelha": {
+   "texto": "Tinta - Vermelha: peso 5; 10 usos; tinta",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.PaintRed; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-tiras-de-couro": {
+   "texto": "Tiras de Couro: peso 0,2; amarração",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.LeatherStrips; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-tiras-de-jeans": {
+   "texto": "Tiras de Jeans: peso 0,2; amarração, queima como combustível, serve de isca para acender",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.DenimStrips; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-tronco": {
+   "texto": "Tronco: peso 9; queima como combustível, tronco",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.Log; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
+  "mat-tubo-de-ferro": {
+   "texto": "Tubo de Ferro: peso 1,5; também é arma (condição 8)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.MetalPipe; Weight, UseDelta, Capacity, ConditionMax, Tags)",
+   "eps": []
+  },
   "med-antibiotico": {
    "texto": "Infecção da ferida: desinfetante, lenço com álcool e antibiótico reduzem (somam); nada cura a infecção zumbi",
    "build": "B42.22",
@@ -1860,6 +3497,222 @@
    "eps": [
     "15"
    ]
+  },
+  "movel-appliances-cooking-01-12": {
+   "texto": "Fogão Cromado (appliances_cooking_01_12); guarda 15; peso ao carregar 20; para pegar precisa de Chave de Fenda e Elétrica 3; desmonta; material: geladeira (metal), elétrico, sucata de metal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (appliances_cooking_01_12: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Modern_Oven",
+   "eps": []
+  },
+  "movel-appliances-cooking-01-24": {
+   "texto": "Micro-ondas Branco (appliances_cooking_01_24); guarda 5; peso ao carregar 10; desmonta; material: sucata de metal, elétrico",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (appliances_cooking_01_24: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json White_Microwave",
+   "eps": []
+  },
+  "movel-appliances-cooking-01-35": {
+   "texto": "Churrasqueira a Carvão (appliances_cooking_01_35); guarda 15; peso ao carregar 10; desmonta; material: chapa fina de metal, sucata de metal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (appliances_cooking_01_35: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Charcoal_Barbecue",
+   "eps": []
+  },
+  "movel-appliances-refrigeration-01-0": {
+   "texto": "Geladeira Branca (appliances_refrigeration_01_0); guarda 40; congelador 20; peso ao carregar 40; desmonta; material: geladeira (metal), sucata de metal, elétrico",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (appliances_refrigeration_01_0: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json White_Fridge",
+   "eps": []
+  },
+  "movel-appliances-refrigeration-01-20": {
+   "texto": "Freezer de Picolés (appliances_refrigeration_01_20); guarda 30; congelador 30; peso ao carregar 20; desmonta; material: geladeira (metal), elétrico, sucata de metal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (appliances_refrigeration_01_20: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Popsicle_Freezer",
+   "eps": []
+  },
+  "movel-appliances-television-01-0": {
+   "texto": "Televisão Premium Technologies (appliances_television_01_0); desmonta; material: elétrico",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (appliances_television_01_0: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Premium_Technologies_Television",
+   "eps": []
+  },
+  "movel-carpentry-01-16": {
+   "texto": "Caixa (carpentry_01_16); guarda 60; peso ao carregar 7,5; desmonta; material: madeira, madeira com pregos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (carpentry_01_16: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Crate",
+   "eps": []
+  },
+  "movel-carpentry-02-52": {
+   "texto": "Barril de Madeira Aberto (carpentry_02_52); peso ao carregar 7,5; desmonta; material: madeira, plástico",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (carpentry_02_52: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Rain_Collector_Barrel",
+   "eps": []
+  },
+  "movel-carpentry-02-64": {
+   "texto": "Prateleiras de Madeira Artesanais (carpentry_02_64); guarda 30; peso ao carregar 20; para pegar precisa de Martelo de Garra; desmonta; material: madeira, madeira com pregos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (carpentry_02_64: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Crafted_Wooden_Shelves",
+   "eps": []
+  },
+  "movel-carpentry-02-72": {
+   "texto": "Cama Artesanal (carpentry_02_72); peso ao carregar 7,5; para pegar precisa de Martelo de Garra; desmonta; material: madeira com pregos, madeira, tecido",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (carpentry_02_72: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Crafted_Bed",
+   "eps": []
+  },
+  "movel-crafted-05-16": {
+   "texto": "Armário Alto Rudimentar (crafted_05_16); guarda 40; peso ao carregar 20; para pegar precisa de Pé de Cabra; desmonta; material: chapa de metal, sucata de metal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (crafted_05_16: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Crude_Tall_Locker",
+   "eps": []
+  },
+  "movel-desmontar": {
+   "texto": "Desmontar: o material principal decide a ferramenta. Madeira: Martelo de Garra e Arco de Serra (Carpintaria). Elétrico: Chave de Fenda (Elétrica). Geladeira, chapas e grades de metal: Maçarico de Solda e Máscara de Solda (Soldagem)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): lua/shared/Moveables/ISMoveableDefinitions.lua addScrapDefinition (Wood, Electric, Fridge, MetalPlates, MetalBars)",
+   "eps": []
+  },
+  "movel-desmontar-chance": {
+   "texto": "Ao desmontar, cada peça volta com chance de 10% + 10% por nível da habilidade + bônus do material (madeira +7, elétrico +10); dá XP até o nível de corte do sandbox (elétrico sempre)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): lua/shared/Moveables/ISMoveableSpriteProps.lua getChanceByDef + scrapGiveXp; ISMoveableDefinitions.lua (baseChance Wood 7, Electric 10)",
+   "eps": []
+  },
+  "movel-desmontar-geladeira": {
+   "texto": "Geladeira desmontada (maçarico) pode dar Chapa de Aço, Chapa de Aço - Pequena, Pedaço de Aço, Peça de Aço, Porcas e Parafusos, Parafusos, Fio Elétrico e sucata de cobre",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): lua/shared/Moveables/ISMoveableDefinitions.lua (addScrapItem Fridge ...)",
+   "eps": []
+  },
+  "movel-desmontar-madeira": {
+   "texto": "Móvel de madeira desmontado devolve Tábua (90% por tentativa); peças perdidas viram Sucata de Madeira",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): lua/shared/Moveables/ISMoveableDefinitions.lua (addScrapItem Wood Base.Plank 1, 90; unusableItem Base.UnusableWood)",
+   "eps": []
+  },
+  "movel-fixtures-bathroom-01-0": {
+   "texto": "Vaso Sanitário Branco (fixtures_bathroom_01_0); água 20; peso ao carregar 10; para pegar precisa de Chave Inglesa; desmonta; material: encanamento, canos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (fixtures_bathroom_01_0: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Fancy_Toilet",
+   "eps": []
+  },
+  "movel-fixtures-bathroom-01-28": {
+   "texto": "Armário de Remédios (fixtures_bathroom_01_28); guarda 10; peso ao carregar 10; para pegar precisa de Martelo de Garra e Carpintaria 2; desmonta; material: madeira, espelho",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (fixtures_bathroom_01_28: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Medicine_Cabinet",
+   "eps": []
+  },
+  "movel-fixtures-counters-01-26": {
+   "texto": "Armário Aéreo de Cedro (fixtures_counters_01_26); peso ao carregar 10; para pegar precisa de Martelo de Garra e Carpintaria 2; desmonta; material: madeira, madeira com pregos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (fixtures_counters_01_26: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Birchwood_Floating_Counter",
+   "eps": []
+  },
+  "movel-fixtures-counters-01-45": {
+   "texto": "Balcão de Cedro (fixtures_counters_01_45); peso ao carregar 10; para pegar precisa de Martelo de Garra e Carpintaria 2; desmonta; material: madeira, madeira com pregos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (fixtures_counters_01_45: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Birchwood_Counter",
+   "eps": []
+  },
+  "movel-fixtures-sinks-01-0": {
+   "texto": "Pia Branca (fixtures_sinks_01_0); água 20; peso ao carregar 5; para pegar precisa de Chave Inglesa; desmonta; material: encanamento, canos, pia",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (fixtures_sinks_01_0: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json White_Sink",
+   "eps": []
+  },
+  "movel-furniture-bedding-01-0": {
+   "texto": "Cama de Solteiro com Estrutura Preta (furniture_bedding_01_0); peso ao carregar 20; para pegar precisa de Martelo de Garra e Carpintaria 2; desmonta; material: madeira com pregos, madeira, tecido; cama boa",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (furniture_bedding_01_0: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Fancy_Bed",
+   "eps": []
+  },
+  "movel-furniture-seating-indoor-01-0": {
+   "texto": "Sofá Laranja (furniture_seating_indoor_01_0); peso ao carregar 15; para pegar precisa de Martelo de Garra e Carpintaria 2; desmonta; material: madeira, madeira com pregos, tecido; dá para dormir (média)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (furniture_seating_indoor_01_0: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Red_Comfy_Couch",
+   "eps": []
+  },
+  "movel-furniture-seating-indoor-01-8": {
+   "texto": "Poltrona Verde (furniture_seating_indoor_01_8); peso ao carregar 7,5; desmonta; material: madeira, madeira com pregos, tecido; dá para dormir (média)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (furniture_seating_indoor_01_8: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Green_Comfy_Chair",
+   "eps": []
+  },
+  "movel-furniture-shelving-01-40": {
+   "texto": "Estante de Carvalho Vermelho (furniture_shelving_01_40); guarda 40; peso ao carregar 20; para pegar precisa de Martelo de Garra; desmonta; material: madeira, parafusos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (furniture_shelving_01_40: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Oakwood_Shelves",
+   "eps": []
+  },
+  "movel-furniture-storage-01-0": {
+   "texto": "Guarda-roupa Branco (furniture_storage_01_0); guarda 25; peso ao carregar 20; para pegar precisa de Martelo de Garra e Carpintaria 2; desmonta; material: madeira, madeira com pregos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (furniture_storage_01_0: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Fancy_White_Wardrobe",
+   "eps": []
+  },
+  "movel-furniture-storage-01-12": {
+   "texto": "Cômoda de Mogno (furniture_storage_01_12); guarda 20; peso ao carregar 10; para pegar precisa de Martelo de Garra e Carpintaria 2; desmonta; material: madeira, parafusos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (furniture_storage_01_12: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Fancy_Oak_Drawers",
+   "eps": []
+  },
+  "movel-furniture-storage-01-8": {
+   "texto": "Cômoda Branca (furniture_storage_01_8); guarda 20; peso ao carregar 10; para pegar precisa de Martelo de Garra e Carpintaria 2; desmonta; material: madeira, parafusos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (furniture_storage_01_8: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Fancy_Drawers",
+   "eps": []
+  },
+  "movel-furniture-tables-high-01-24": {
+   "texto": "Escrivaninha de Bordo (furniture_tables_high_01_24); peso ao carregar 10; para pegar precisa de Martelo de Garra e Carpintaria 2; desmonta; material: madeira com pregos, madeira",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (furniture_tables_high_01_24: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Lightwood_Desk",
+   "eps": []
+  },
+  "movel-furniture-tables-low-01-13": {
+   "texto": "Armário Baixo de Mogno (furniture_tables_low_01_13); guarda 10; peso ao carregar 5; desmonta; material: madeira, madeira com pregos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (furniture_tables_low_01_13: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Brown_Low_Table",
+   "eps": []
+  },
+  "movel-location-business-office-generic-01-0": {
+   "texto": "Mesa de Escritório de Carvalho Vermelho (location_business_office_generic_01_0); guarda 20; peso ao carregar 10; para pegar precisa de Martelo de Garra e Carpintaria 2; desmonta; material: madeira com pregos, madeira",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (location_business_office_generic_01_0: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Office_Desk",
+   "eps": []
+  },
+  "movel-location-farm-accesories-01-4": {
+   "texto": "Cocho (location_farm_accesories_01_4); guarda 70; peso ao carregar 7; desmonta; material: madeira",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (location_farm_accesories_01_4: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Animal_Trough",
+   "eps": []
+  },
+  "movel-location-shop-fossoil-01-34": {
+   "texto": "Prateleira Azul para Revistas (location_shop_fossoil_01_34); guarda 15; peso ao carregar 20; desmonta; material: madeira",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (location_shop_fossoil_01_34: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Blue_Magazine_Shelf",
+   "eps": []
+  },
+  "movel-pegar-nivel": {
+   "texto": "Alguns móveis só saem com ferramenta e nível: Martelo e Pé de Cabra pedem Carpintaria, Chave de Fenda (Electrician) pede Elétrica, Chave Inglesa não pede habilidade",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): lua/shared/Moveables/ISMoveableDefinitions.lua addToolDefinition (Hammer, Crowbar → Woodwork; Electrician → Electricity; Wrench → nil) + ISMoveableSpriteProps.lua (pickUpLevel)",
+   "eps": []
+  },
+  "movel-peso": {
+   "texto": "Peso do móvel no inventário = PickUpWeight do sprite dividido por 10 (sem valor: 5); móvel ligado a um item próprio (CustomItem, ex.: televisão) usa o peso do item",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): lua/shared/Moveables/ISMoveableSpriteProps.lua (rawWeight = PickUpWeight or 50; weight = rawWeight / 10; com item próprio: itemInstance:getActualWeight())",
+   "eps": []
+  },
+  "movel-recreational-01-40": {
+   "texto": "Piano de Cauda Preto (recreational_01_40); peso ao carregar 40; desmonta; material: madeira, madeira com pregos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (recreational_01_40: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Black_Grand_Piano",
+   "eps": []
+  },
+  "movel-trashcontainers-01-8": {
+   "texto": "Caçamba de Lixo Azul (trashcontainers_01_8); guarda 30; peso ao carregar 30; para pegar precisa de Pé de Cabra e Carpintaria 2; desmonta; material: chapa de metal, sucata de metal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (trashcontainers_01_8: ContainerCapacity, FreezerCapacity, PickUpWeight, PickUpTool, PickUpLevel, Material*, BedType) + PTBR Moveables.json Blue_Dumpster",
+   "eps": []
   },
   "pan-calmante": {
    "texto": "Calmantes: \"Reduz o pânico\"",
@@ -2336,6 +4189,144 @@
    "eps": [
     "25"
    ]
+  },
+  "veic-carlightspolice": {
+   "texto": "Chevalier Nyala da Polícia (CarLightsPolice): tipo Popular; 4 assentos; porta-malas 55; tanque 39–59; massa 800; força do motor 4800; velocidade máx. 100; freio 90; barulho do motor 80; Mecânica 4 para reparar o motor; porta-luvas 5",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_car_lights_police.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameCarLightsPolice",
+   "eps": []
+  },
+  "veic-carluxury": {
+   "texto": "Mercia Lang 4000 (CarLuxury): tipo Esportivo; 2 assentos; porta-malas 45; tanque 35–55; massa 950; força do motor 5200; velocidade máx. 105; freio 90; barulho do motor 80; Mecânica 6 para reparar o motor",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_car_luxury.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameCarLuxury",
+   "eps": []
+  },
+  "veic-carnormal": {
+   "texto": "Chevalier Nyala (CarNormal): tipo Popular; 4 assentos; porta-malas 55; tanque 39–59; massa 800; força do motor 4000; velocidade máx. 90; freio 90; barulho do motor 80; Mecânica 4 para reparar o motor; porta-luvas 5",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_car_normal.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameCarNormal",
+   "eps": []
+  },
+  "veic-carstationwagon": {
+   "texto": "Chevalier Cerise Wagon (CarStationWagon): tipo Popular; 4 assentos; porta-malas 60; tanque 39–59; massa 900; força do motor 4200; velocidade máx. 70; freio 70; barulho do motor 80; Mecânica 4 para reparar o motor; porta-luvas 5",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_car_stationwagon.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameCarStationWagon",
+   "eps": []
+  },
+  "veic-cartaxi": {
+   "texto": "Táxi (CarTaxi): tipo Popular; 4 assentos; porta-malas 55; tanque 39–59; massa 800; força do motor 4000; velocidade máx. 90; freio 90; barulho do motor 80; Mecânica 4 para reparar o motor; porta-luvas 5",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_taxi.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameCarTaxi",
+   "eps": []
+  },
+  "veic-gasolina-inicio": {
+   "texto": "No padrão, o carro achado tem 45% de chance de ter gasolina (20% na opção baixa, 95% na alta)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): lua/server/Vehicles/Vehicles.lua Vehicles.Create.GasTank (initialChance 45 / 20 / 95, SandboxVars.ChanceHasGas)",
+   "eps": []
+  },
+  "veic-moderncar": {
+   "texto": "Dash Elite (ModernCar): tipo Esportivo; 4 assentos; porta-malas 45; tanque 35–55; massa 800; força do motor 5000; velocidade máx. 90; freio 90; barulho do motor 80; Mecânica 6 para reparar o motor",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_car_modern.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameModernCar",
+   "eps": []
+  },
+  "veic-moderncar02": {
+   "texto": "Chevalier Primani (ModernCar02): tipo Esportivo; 4 assentos; porta-malas 45; tanque 35–55; massa 800; força do motor 5000; velocidade máx. 90; freio 90; barulho do motor 80; Mecânica 6 para reparar o motor",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_car_modern02.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameModernCar02",
+   "eps": []
+  },
+  "veic-offroad": {
+   "texto": "Dash Rancher (OffRoad): tipo Popular; 2 assentos; porta-malas 40; tanque 39–59; massa 900; força do motor 4400; velocidade máx. 90; freio 90; barulho do motor 90; fora de estrada 1,3; Mecânica 4 para reparar o motor; porta-luvas 5",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_offroad.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameOffRoad",
+   "eps": []
+  },
+  "veic-pickuptruck": {
+   "texto": "Chevalier D6 (PickUpTruck): tipo Pesado; 2 assentos; porta-malas 110; tanque 55–75; massa 1030; força do motor 4000; velocidade máx. 70; freio 80; barulho do motor 110; fora de estrada 1,1; Mecânica 5 para reparar o motor",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_pickuptruck.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNamePickUpTruck",
+   "eps": []
+  },
+  "veic-pickupvan": {
+   "texto": "Dash Bulldriver (PickUpVan): tipo Pesado; 2 assentos; porta-malas 130; tanque 55–75; massa 1104; força do motor 4000; velocidade máx. 60; freio 80; barulho do motor 120; fora de estrada 1,1; Mecânica 5 para reparar o motor",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_pickupvan.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNamePickUpVan",
+   "eps": []
+  },
+  "veic-porta-malas-dano": {
+   "texto": "Porta-malas e tanque perdem capacidade com o dano (conditionAffectsCapacity)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): scripts/generated/vehicles/template_trunk.txt e template_gastank.txt (conditionAffectsCapacity = true)",
+   "eps": []
+  },
+  "veic-reboque": {
+   "texto": "Reboque (Trailer): porta-malas 100; massa 200",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_trailer.txt (TrailerTrunk capacity, mass) + PTBR IG_UI IGUI_VehicleNameTrailer",
+   "eps": []
+  },
+  "veic-smallcar": {
+   "texto": "Chevalier Dart (SmallCar): tipo Popular; 4 assentos; porta-malas 40; tanque 39–59; massa 650; força do motor 3600; velocidade máx. 70; freio 60; barulho do motor 55; fora de estrada 0,8; Mecânica 4 para reparar o motor",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_car_small.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameSmallCar",
+   "eps": []
+  },
+  "veic-smallcar02": {
+   "texto": "Masterson Horizon (SmallCar02): tipo Popular; 4 assentos; porta-malas 40; tanque 39–59; massa 650; força do motor 3600; velocidade máx. 90; freio 90; barulho do motor 55; fora de estrada 0,8; Mecânica 4 para reparar o motor",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_car_small02.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameSmallCar02",
+   "eps": []
+  },
+  "veic-sportscar": {
+   "texto": "Chevalier Cossette (SportsCar): tipo Esportivo; 2 assentos; porta-malas 30; tanque 35–55; massa 800; força do motor 5700; velocidade máx. 120; barulho do motor 90; fora de estrada 0,8; Mecânica 6 para reparar o motor",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_car_sports.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameSportsCar",
+   "eps": []
+  },
+  "veic-stepvan": {
+   "texto": "Chevalier Step Van (StepVan): tipo Pesado; 2 assentos; porta-malas 160; tanque 55–75; massa 1160; força do motor 3700; velocidade máx. 70; freio 60; barulho do motor 100; Mecânica 5 para reparar o motor",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_stepvan.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameStepVan",
+   "eps": []
+  },
+  "veic-suv": {
+   "texto": "Franklin All-Terrain (SUV): tipo Pesado; 4 assentos; porta-malas 85; tanque 55–75; massa 1000; força do motor 4700; velocidade máx. 90; freio 95; barulho do motor 100; fora de estrada 1,15; Mecânica 5 para reparar o motor",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_suv.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameSUV",
+   "eps": []
+  },
+  "veic-tanque": {
+   "texto": "Tanque de gasolina (pequeno / popular / grande): Popular 39 / 49 / 59; Pesado 55 / 65 / 75; Esportivo 35 / 45 / 55; o carro nasce com um dos três, sorteado; tanque danificado guarda menos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (Base.SmallGasTank1, Base.NormalGasTank1, Base.BigGasTank1, Base.SmallGasTank2, Base.NormalGasTank2, Base.BigGasTank2, Base.SmallGasTank3, Base.NormalGasTank3, Base.BigGasTank3; MaxCapacity, ConditionAffectsCapacity) + lua/server/Vehicles/Vehicles.lua VehicleUtils.createPartInventoryItem",
+   "eps": []
+  },
+  "veic-tipos": {
+   "texto": "Cada veículo tem um \"Tipo de Veículo\": Popular, Pesado ou Esportivo; as peças (tanque, porta-malas, pneus) são do mesmo tipo do carro",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): scripts/generated/vehicles (mechanicType) + projectzomboid.jar VehicleScript.Loaded (itemType + mechanicType) + PTBR IG_UI IGUI_VehicleType_1..3, Tooltip_item_Mechanic",
+   "eps": []
+  },
+  "veic-van": {
+   "texto": "Franklin Valuline (Van): tipo Pesado; 2 assentos; porta-malas 130; tanque 55–75; massa 816; força do motor 3700; velocidade máx. 65; freio 70; barulho do motor 100; Mecânica 5 para reparar o motor",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_van.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameVan",
+   "eps": []
+  },
+  "veic-vanambulance": {
+   "texto": "Ambulância (VanAmbulance): tipo Pesado; 2 assentos; porta-malas 130; tanque 55–75; massa 816; força do motor 4900; velocidade máx. 70; freio 80; barulho do motor 110; Mecânica 5 para reparar o motor",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_van_ambulance.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameVanAmbulance",
+   "eps": []
+  },
+  "veic-vanseats": {
+   "texto": "Franklin Valuline (VanSeats): tipo Pesado; 6 assentos; porta-malas 50; tanque 55–75; massa 916; força do motor 2600; velocidade máx. 60; freio 67; barulho do motor 100; Mecânica 5 para reparar o motor",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_van_seats.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameVanSeats",
+   "eps": []
   }
  },
  "nao_usar": {
