@@ -67,3 +67,12 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 ## 7. Antes de cada commit
 1. `git pull`. 2. `python ferramentas/validar.py` com **0 erro(s)**. 3. Linha no `CHANGELOG.md`. 4. Commit no padrão de `COLABORACAO.md`.
 - Nunca commitar vídeo, zip, `projeto/out/` ou segredos. Arquivo pesado novo: conferir `git lfs ls-files`.
+
+## 8. Sempre atualizado (Jose, 09/12) — vale para Jose e Bruno, e para o Claude de cada um
+Evita versão velha, resultado errado e conflito.
+1. **Antes de começar** qualquer trabalho (e ao retomar depois de uma pausa): `git fetch origin` e `git pull` na main; branch nova sai de `origin/main`; branch em andamento recebe `git merge origin/main`.
+2. **Antes de render, prévia, catálogo ou PR**: de novo `git fetch` + merge da main. Resultado gerado em cima de código velho não vale.
+3. **Antes de abrir PR e antes de mesclar**: branch em dia com a main, `validar.py` com 0 erro(s). Conflito: resolver na branch (vale `COLABORACAO.md` seção 5; `fatos.json` nunca à mão: `validar.py --gerar`).
+4. **Depois do merge**: voltar à main e `git pull`; apagar a branch e a linha dela em `ferramentas/branches.txt`.
+5. Checkout/worktree com a main parado e atrás do `origin/main` é erro: atualizar antes de usar. Se tiver mudança local não commitada, commitar numa branch ou avisar o dono; nunca descartar.
+6. Trabalho só no PC não existe: commit + push da branch no fim de cada sessão.
