@@ -276,8 +276,11 @@ def inventario():
     # (veiculo.car_<chave>-<skin>, como as raças dos animais); hash = chave + impressão (malha + dados do script) [+ skin e sua impressão]
     VEI = {}
     if os.path.exists(os.path.join(PROJ, 'assets', 'pz', 'veiculos', '_index.js')):
-        vx = ler('assets/pz/veiculos/_index.js'); VEI = json.loads(vx[vx.index('{'):vx.rindex('}') + 1])['veiculos']
+        vx = ler('assets/pz/veiculos/_index.js'); VX = json.loads(vx[vx.index('{'):vx.rindex('}') + 1]); VEI = VX['veiculos']
+        # roda do jogo (malha + uv + textura) entra no hash de quem tem pneu: corrigir a roda (revisão 09/12, calota) refaz a prévia desses
+        RODA_H = hashlib.md5(json.dumps(VX['roda'], sort_keys=True).encode()).hexdigest()[:10]
         for k, v in sorted(VEI.items()):
+            if v['rodas']: v = {**v, 'h': v['h'] + RODA_H}
             add('veiculo.' + k, 'Veículo do jogo: %s (%s%s)' % (v['nome'], v['malha'].split('/')[-1], '' if v['tipo'] == 'base' else ', ' + v['tipo']), 'veiculo',
                 'assets/pz/veiculos/%s.js' % k, k + v['h'], usos(citado(k) + '|' + r"vehicle\(\s*'%s[-']" % re.escape(k[4:])), 'imagem',
                 "PZ.vehicle('%s', 'vermelho')" % k[4:])

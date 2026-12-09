@@ -12,8 +12,8 @@ queimados *_Burnt e batidos SMASH/CRASH), grava:
                                     <lights>.png = textureLights (faróis/lanternas acesos)
   assets/pz/veiculos/_index.js      dados do script por chave (não-LFS, pequeno): nome PT-BR, ids, escala, rodas, skins, norandom, h
 Tamanho real: malha × escala do model (0.008/0.01/0.4) × escala do veículo (1.82/1.4...) + offset × escala do veículo
-(VehicleScript.Loaded multiplica offset, wheel.offset e wheel.radius pelo modelScale; UI3DScene.initVehicleModel espelha o X da
-carroceria quando invertX = false). Rodas = malha do jogo Vehicles_Wheel (media/models/Vehicles_Wheel.txt) no offset de cada
+(VehicleScript.Loaded multiplica offset, wheel.offset e wheel.radius pelo modelScale). A malha nasce com a frente em -z: gira 180° em y
+(sem espelho, o texto das skins fica legível) para a frente ir para +z, onde ficam as rodas `front = true` do script. Rodas = malha do jogo Vehicles_Wheel (media/models/Vehicles_Wheel.txt) no offset de cada
 `wheel` do script que tem pneu (`template = Tire` ou `Tire/part/Tire<roda>`), × escala do veículo (UI3DScene.initWheelModel).
 Queimados não têm pneu no script: sem rodas.
 Chão: base do pneu mais baixo (ou da malha, sem rodas) em y = 0. Frente do veículo = +z (o pz.js gira para +x)."""
@@ -170,7 +170,9 @@ def main():
         return
 
     os.makedirs(SKINS, exist_ok=True)
-    idx = {'roda': {'pos': r(W['pos'], 5), 'nrm': r(W['nrm'], 4), 'uv': r([[u, 1 - v] for u, v in W['uv']], 5), 'idx': [i for t in W['tri'] for i in t],
+    # uv da roda como no arquivo (origem no topo): a textura do pz.js é flipY = false. Com 1 - v a calota (vehicle_wheel.png) caía no
+    # cinza-escuro e a roda saía toda preta (revisão 09/12).
+    idx = {'roda': {'pos': r(W['pos'], 5), 'nrm': r(W['nrm'], 4), 'uv': r(W['uv'], 5), 'idx': [i for t in W['tri'] for i in t],
                     'tex': MOD['Vehicles_Wheel']['texture'].split('/')[-1], 'raio': round(wraio, 5)},
            'fora': [list(f) for f in fora], 'veiculos': {}}
     copiados = {}
@@ -196,7 +198,12 @@ def main():
         invx = str(ms.get('invertX', 'false')).lower() == 'true'
         P, N, UV = ler_malha(media, e['mesh'])
         sx = (-1 if invx else 1)   # sem espelho (só invertX): com o espelho do UI3DScene o texto das skins saía invertido (12, POLICE, Advertise Here) — conferido na prévia 08/12
-        if any(t in e['mesh'].lower() for t in ('trailer', 'horsebox')):   # reboques: a malha tem a barra de engate em -z, o script põe o engate (attachment trailer) em +z -> gira 180° em y
+        # a malha do jogo nasce com a frente em -z (caixas de roda da carroceria em -z das rodas da frente do script, engate do reboque em -z):
+        # gira 180° em y para a frente ir para +z, onde o script põe as rodas `front = true` e o engate. Revisão 09/12: antes só os reboques
+        # giravam e as rodas dos carros saíam fora das caixas de roda (conferido em 88 veículos: 76 encaixam melhor, 11 iguais).
+        # Queimados (sem pneu no script) ficam como estavam: aprovados na Central, nada para encaixar.
+        pneu = any(R['wheels'].get(wn) and ('Tire' in R['inclui'] or 'Tire/part/Tire' + wn in R['inclui']) for wn in ('FrontLeft', 'FrontRight', 'RearLeft', 'RearRight'))
+        if pneu or any(t in e['mesh'].lower() for t in ('trailer', 'horsebox')):
             P = P * [-1, 1, -1]; N = N * [-1, 1, -1]
         P = P * [sx * s * m, s * m, s * m] + off; N = N * [sx, 1, 1]
         if sx < 0:   # espelhar troca a ordem dos vértices do triângulo (face da frente continua para fora)
