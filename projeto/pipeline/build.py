@@ -149,6 +149,9 @@ def st_fatos():   # todo episódio novo precisa dizer quais fatos do jogo usa (p
     idx = set(json.load(open('assets/items/index.json'))) if os.path.exists('assets/items/index.json') else set()
     usados = sorted(set(re.findall(r"Item_\w+", cfg + js))); ruins = [n for n in usados if idx and n not in idx]
     if ruins: sys.exit(f'ERRO: ícone de item não existe em assets/items: {ruins} (procure o nome certo em assets/items/index.json)')
+    if os.path.exists('assets/items/itens.js'):   # H.item com o id do jogo ('Base.Hammer'): tem que estar no mapa (pipeline/pz/itens_icones.py)
+        mapa = open('assets/items/itens.js', encoding='utf-8').read(); ruins = [n for n in sorted(set(re.findall(r"\.items?\(\s*\w+\s*,\s*'(\w+\.\w+)'", cfg + js))) if '"%s"' % n not in mapa]
+        if ruins: sys.exit(f'ERRO: item do jogo sem ícone em assets/items/itens.js: {ruins} (python ferramentas/dados_jogo/buscar.py <nome>)')
     decl = re.search(r'itens:\s*\[([^\]]*)\]', cfg); decl = set(re.findall(r"Item_\w+", decl.group(1))) if decl else set()
     falta3d = [n for n in set(re.findall(r"icon3d\(\s*['\"](Item_\w+)", js)) if n not in decl]
     if falta3d: sys.exit(f'ERRO: ícones usados na cena 3D precisam estar em EP.itens no cfg: {falta3d}')
