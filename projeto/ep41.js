@@ -3,9 +3,9 @@
 // até a bancada (corrida nos trechos longos, câmera acompanha). Extras montados só aqui, sprites do jogo, na ligação forja → olaria:
 // Fornalha Primitiva, 2ª Fornalha Simples, Fornalha Avançada (Blast_Furnace) e Forno Abobadado (Dome_Kiln).
 import { run } from './ep3d.js';
-import { S, pose, flashAt, puff, U, PZ } from './engine.js';
+import { S, pose, flashAt, puff, sparks, light, scene, THREE, U, PZ } from './engine.js';
 import { oficinaMetal, camOn, rota } from './cenarios.js';
-import { aberturaZumbi, iconeChao, noChao } from './animacoes.js';
+import { aberturaZumbi, iconeChao, noChao, PARA_CAM } from './animacoes.js';
 const { clamp, lerp } = U;
 window.EP.abertura = aberturaZumbi;
 
@@ -22,29 +22,54 @@ const ang = (a, b) => { let d = (b - a) % (2 * PI); if (d > PI) d -= 2 * PI; if 
 // ---------- objetos 3D dos takes (ícones do jogo sobre mesas e chão; cada um liga/desliga por take) ----------
 const POOL = {};
 const obj = (nome, k, s = .5) => POOL[nome + '#' + k] ??= iconeChao(nome, s);
-const ponha = (nome, k, i, j, y, on = true, s) => noChao(obj(nome, k, s), C, i, j, y, on ? 1 : 0);
+// malhas ORIGINAIS do jogo (assets/pz/itens/*.js, textura do jogo) no lugar dos ícones planos: ícone só quando o jogo não tem malha (vidraça já pronta, espelho...)
+const MALHA = { Item_Ceramic_Crucible_Fired: ['ceramiccruciblesmall', 1.7], Item_Ceramic_Crucible_Fired_Molten: ['ceramiccrucibleglass', 1.7], Item_Ceramic_Crucible_MoltenIron: ['ceramiccruciblesmall_iron', 1.7],
+  Item_Ceramic_Crucible_Unfired: ['ceramiccrucibleunfired', 1.5], Item_Sandbag: ['sandbag', 1.6], Item_Clay: ['clay', 1.8], Item_ClayBrick_Fired: ['claybrick', 1.8], Item_CokeCoal: ['coke', 1.8],
+  Item_Limestone: ['limestone', 1.8], Item_Charcoal: ['charcoal_ground', 1.8], Item_Ceramic_Glasspipe_Fired: ['glassblowingpipefired', 1.4], Item_Ceramic_Glasspipe_Unfired: ['glassblowingpipeunfired', 1.4],
+  Item_ClayMold_GlassPane_Fired: ['moldglass_fired', 1.6], Item_DrinkingGlass: ['drinkingglass', 2], Item_GlassJar: ['jarglass_ground', 1.8], Item_GlassWine: ['glasswine_ground', 2], Item_Glass_HurricanLantern: ['lanternglass', 1.8],
+  Item_GlassPane: ['glasspanel', 1.4], Item_Logs: ['log', 1.5], Item_SteelChunk: ['steelchunk', 1.8], Item_IronScrap: ['ironscrap', 1.8], Item_CeramicCast_LongBar_Fired: ['claybarstockmold', 1.6],
+  Item_Ceramic_Anvil_Fired: ['clayblacksmithanvilmold', 1.2], Item_Book_Generic: ['bookfancyclosed', 1.8], Item_IronBar_Whole: ['ironbarstockpiece', 1.8] };
+const LOTES = [...new Set(Object.values(MALHA).map(m => m[0]))];
+window.__TILES.push((async () => { try { const IDX = (await import('./assets/pz/itens/_index.js')).default;
+  for (const c of [...new Set(LOTES.map(n => IDX[n] && IDX[n].cat).filter(Boolean))]) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+  window.__ML = PZ.hasMesh('bookfancyclosed'); } catch (e) { console.warn('ep41 malhas:', e); } })());
+const MESH = {};
+const malha = (nome, k) => { const id = nome + '#' + k; if (id in MESH) return MESH[id]; const m = MALHA[nome];
+  if (!m || !PZ.hasMesh(m[0])) return null;
+  const it = PZ.itemModel(m[0], (PZ.MODELS.mesh[m[0]] || {}).tex || m[0], 1.94 * m[1]), g = new THREE.Group(); g.add(it); scene.add(g); return (MESH[id] = g); };
+const ponha = (nome, k, i, j, y, on = true, s) => { const g = malha(nome, k);
+  if (g) { const q = C.at(i, j); g.visible = on; g.position.set(q.x, y - .2, q.z).add(PARA_CAM); g.rotation.y = (k.length * 1.7 + i * 2.3 + j) % 6.28; return g; }
+  return noChao(obj(nome, k, s), C, i, j, y, on ? 1 : 0); };
+// livro na mão (malha do jogo presa ao osso da mão, como no jogo)
+const LIVRO = new THREE.Group(); LIVRO.visible = false;
+window.__TILES.push((async () => { try { await new Promise(r => setTimeout(r, 0)); const t0 = Date.now(); while (!window.__ML && Date.now() - t0 < 8000) await new Promise(r => setTimeout(r, 50));
+  if (PZ.hasMesh('bookfancyclosed')) { const m = PZ.propMesh('bookfancyclosed', (PZ.MODELS.mesh.bookfancyclosed || {}).tex || 'bookfancyclosed'); LIVRO.add(m); PZ.attach(S, 'Bip01_Prop1', LIVRO); } } catch (e) { console.warn('ep41 livro:', e); } })());
 
 // ---------- personagem: anda pelo caminho (pts em ladrilhos) e trabalha na bancada; mistura sem troca seca ----------
 // work = clipe da bancada; work2 (opcional) assume a partir de `troca` (fração do take). Longe = corrida (chega em `frac` do take).
 function personagem(pts, lf, len, work, ry, o = {}) {
   const nd = pts.map(([i, j]) => { const p = P(i, j); return [p.x, p.z]; }); if (nd.length < 2) nd.push([nd[0][0] + 1e-3, nd[0][1]]);
   let L = 0; for (let k = 0; k + 1 < nd.length; k++) L += Math.hypot(nd[k + 1][0] - nd[k][0], nd[k + 1][1] - nd[k][1]);
-  const v = clamp(L / ((len / 30) * (o.frac || .5)), 1.35, 4.6), correr = v > 2.6, r = rota(nd, lf / 30, v), chega = L / v * 30, w = r.fim ? sm((lf - chega) / 12) : 0;
-  const mov = correr ? ['s_sprint', lf * (v / 3.4), true] : ['s_walk', lf * 1.45 * (v / 1.35), true];
+  // calibrado com o projeto: s_walk a 1,35 u/s e s_sprint a 2,8 u/s com o quadro = lf (sem multiplicar) -> pé não desliza; só varia ±15%
+  const need = L / ((len / 30) * (o.frac || .5)), correr = need > 1.7, v = correr ? clamp(need, 2.45, 3.2) : clamp(need, 1.2, 1.55), base = correr ? 2.8 : 1.35;
+  const r = rota(nd, lf / 30, v), chega = L / v * 30, w = r.fim ? sm((lf - chega) / 14) : 0;
+  const mov = [correr ? 's_sprint' : 's_walk', lf * (v / base), true];
   const w2 = o.work2 ? sm((lf / len - (o.troca || .55)) / .06) : 0, f2 = o.work2 && w2 > 0 && w >= 1;
   const clip = f2 ? [work, lf, true, null, [o.work2, lf, true, w2]] : [mov[0], mov[1], true, null, [work, lf, true, w]];
-  pose(S, { x: r.x, z: r.z, ry: r.ry + ang(r.ry, ry) * w, clip }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+  pose(S, { x: r.x, z: r.z, ry: r.ry + ang(r.ry, ry) * w, clip }); S.bat.visible = false; S.hammer.visible = false; LIVRO.visible = !!o.livro; PZ.apoiar(S, 0);
   return { x: r.x, z: r.z, chegou: r.fim };
 }
-const brasa = (i, j, f, k = 1) => { const p = P(i, j); flashAt(p.x, 1.1, p.z + .5, '#ff8a30', 7 * k * (.85 + .15 * Math.sin(f * .7)), 7); };
+const brasa = (i, j, f, k = 1) => { const p = P(i, j); flashAt(p.x, 1.1, p.z + .5, '#ff8a30', 9 * k * (.8 + .2 * Math.sin(f * .7) * Math.sin(f * .31 + 1)), 8); if (k >= .5) fagulha(i, j, f); };
 const fumaca = (i, j, f, y = 2.6) => { const p = P(i, j); for (let n = 0; n < 4; n++) puff(p.x, y, p.z, (f + n * 17) % 68, { n: 2, seed: n + 3, life: 68, size: .28, rise: .9, color: '#8d8a84', op: .3 }); };
-const cena = (ctx, c, h = 7.2) => { C.show(); camOn(ctx, c.x, c.z, h, .65); };
+// luz por take: forja/olaria = tarde quente ('dawn': sol baixo e laranja, sombra longa e contraste); resto = dia. Brasa = clarão laranja que pulsa + faíscas
+const cena = (ctx, c, h = 7.2, tom = 'dawn') => { light(tom); C.show(); camOn(ctx, c.x, c.z, h, .65); };
+const fagulha = (i, j, f, y = 1.4) => { const p = P(i, j); sparks(p.x, y, p.z + .5, (f * 1.4) % 10, 8, 3 + (i | 0), 0); };
 const GL = 'Item_Glass_Broken', CH = 'Item_Charcoal', CF = 'Item_Ceramic_Crucible_Fired', CM = 'Item_Ceramic_Crucible_Fired_Molten', CI = 'Item_Ceramic_Crucible_MoltenIron';
 
 const LIG = [16.1, 2.9], FS = [17.1, 2.5], PR = [16.1, 2.5];    // ligação: entre as fornalhas / frente da Simples
 const shots = [];
 // 0 — recolhe os cacos do chão da ligação (entra andando)
-shots[0] = (lf, f, len, ctx) => { const c = personagem([[12.8, 2.5], LIG], lf, len, 's_lootlow', 0, { frac: .35 }); cena(ctx, c, 6.2);
+shots[0] = (lf, f, len, ctx) => { const c = personagem([[11.4, 2.5], LIG], lf, len, 's_lootlow', 0, { frac: .7 }); cena(ctx, c, 6.2, 'dia');
   [[15.2, 3.7], [15.8, 3.6], [16.5, 3.7], [17.1, 3.6], [17.7, 3.7], [16.2, 3.9]].forEach(([i, j], k) => ponha(GL, 'a' + k, i, j, .3, lf < len * (.5 + k * .07))); };
 // 1 — seis cacos + carvão no cadinho, Fornalha Simples
 shots[1] = (lf, f, len, ctx) => { const c = personagem([LIG, FS], lf, len, 's_lootlow', PI, { work2: 's_making', troca: .35, frac: .2 }); cena(ctx, c);
@@ -74,18 +99,18 @@ shots[7] = (lf, f, len, ctx) => { const c = personagem([[20.1, 11.4], [21.5, 11.
   for (let k = 0; k < 3; k++) ponha('Item_ClayBrick_Fired', 'h2' + k, 22.6 + k * .4, 10.7, .3, lf / len > .7); ponha('Item_Clay', 'h', 21.5, 10.4, .3);
   brasa(20, 10, f); brasa(23, 9.6, f, .7); fumaca(20, 9, f, 3); fumaca(23, 9, f, 2.4); };
 // 8 — bancada de cerâmica: tubo de sopro
-shots[8] = (lf, f, len, ctx) => { const c = personagem([[21.5, 11.4], [21.5, 14.5], [20.1, 14.5]], lf, len, 's_making', PI, { frac: .45 }); cena(ctx, c);
+shots[8] = (lf, f, len, ctx) => { const c = personagem([[21.5, 11.4], [22.3, 12.0], [22.3, 15.1], [20.1, 15.1]], lf, len, 's_making', PI, { frac: .45 }); cena(ctx, c);
   ponha('Item_Clay', 'i', 20, 12.2, 1.0, lf / len < .55); ponha('Item_Clay', 'i2', 20, 12.8, 1.0, lf / len < .55); ponha('Item_Bucket_Water', 'i', 21.2, 13.6, .3);
   ponha('Item_Ceramic_Glasspipe_Unfired', 'i', 20, 12.5, 1.0, lf / len >= .55 && lf / len < .8); ponha('Item_Ceramic_Glasspipe_Fired', 'i', 20, 12.5, 1.0, lf / len >= .8); };
 // 9 — sopra o vidro (mesa de modelagem)
-shots[9] = (lf, f, len, ctx) => { const c = personagem([[20.1, 14.5], [17.5, 14.5], [17.5, 13.4]], lf, len, 's_smoke', PI, { frac: .4 }); cena(ctx, c);
+shots[9] = (lf, f, len, ctx) => { const c = personagem([[20.1, 15.1], [17.5, 15.1], [17.5, 13.6]], lf, len, 's_smoke', PI, { frac: .4 }); cena(ctx, c);
   ponha('Item_Ceramic_Glasspipe_Fired', 'j', 16.8, 12.2, 1.0); ponha(CM, 'j', 18.3, 12.2, 1.0);
   [['Item_DrinkingGlass', .42], ['Item_GlassBottle', .52], ['Item_GlassJar', .62], ['Item_Glass_HurricanLantern', .72], ['Item_GlassWine', .82]].forEach(([n, t], k) => ponha(n, 'j', 16.9 + k * .35, 11.9, 1.0, lf / len > t, .4)); };
 // 10 — vidraça e espelho (mesa de secagem)
-shots[10] = (lf, f, len, ctx) => { const c = personagem([[17.5, 13.4], [17.5, 14.5], [17.5, 17.2], [19.6, 17.2]], lf, len, 's_takerack', PI, { frac: .55 }); cena(ctx, c);
+shots[10] = (lf, f, len, ctx) => { const c = personagem([[17.5, 13.6], [17.5, 15.1], [17.5, 17.2], [19.6, 17.2]], lf, len, 's_takerack', PI, { frac: .55 }); cena(ctx, c);
   ponha('Item_ClayMold_GlassPane_Fired', 'k', 19.1, 15.9, 1.0); ponha('Item_MetalSheetSmall', 'k', 20.3, 16.1, 1.0, lf / len < .75); ponha('Item_GlassPane', 'k', 19.7, 15.9, 1.0, lf / len > .4); ponha('Item_Mirror', 'k', 20.3, 15.9, 1.0, lf / len > .75); };
 // 11 — ferro no cadinho, depois a barra (volta à ligação, corrida)
-shots[11] = (lf, f, len, ctx) => { const c = personagem([[19.6, 17.2], [17.5, 17.2], [17.5, 14.5], [16.2, 14.5], [16.2, 3.6], FS], lf, len, 's_making', PI, { frac: .55 }); cena(ctx, c);
+shots[11] = (lf, f, len, ctx) => { const c = personagem([[19.6, 17.2], [17.5, 17.2], [17.5, 15.1], [16.2, 15.1], [16.2, 3.6], FS], lf, len, 's_making', PI, { frac: .55 }); cena(ctx, c);
   for (let k = 0; k < 4; k++) { ponha(CH, 'l' + k, 16.3 + k * .45, 2.0, .3, lf / len < .55); ponha(CI, 'l' + k, 16.3 + k * .45, 2.2, .35, lf / len >= .62); }
   ponha('Item_IronScrap', 'l', 17, 1.75, .95, lf / len < .55); ponha('Item_CeramicCast_LongBar_Fired', 'l', 18.9, 2.1, .3, lf / len > .7); ponha('Item_IronBar_Whole', 'l', 18.9, 1.7, .95, lf / len > .88);
   brasa(17, 1, f, 1.2); fumaca(17, 1, f); };
@@ -99,7 +124,7 @@ shots[13] = (lf, f, len, ctx) => { const c = personagem([[16.1, 6.6], [13, 5.4],
   for (let k = 0; k < 8; k++) ponha(CI, 'n' + k, 2.7 + (k % 4) * .6, k < 4 ? 3.75 : 4.2, 1.0, lf / len > .12 + k * .06, .4);
   ponha('Item_Ceramic_Anvil_Fired', 'n', 7.3, 3.2, .3, lf / len < .7); brasa(6, 1, f, .5); };
 // 14 — livros de Cerâmica e Vidraria
-shots[14] = (lf, f, len, ctx) => { const c = personagem([[5.1, 3.1], [5.2, 5.0], [8.5, 5.4]], lf, len, 's_read', PI, { frac: .45 }); cena(ctx, c);
+shots[14] = (lf, f, len, ctx) => { const c = personagem([[5.1, 3.1], [5.2, 5.0], [8.5, 5.4]], lf, len, 's_read', PI, { frac: .45, livro: true }); cena(ctx, c, 7.2, 'dia');
   ponha('Item_Book_Generic', 'o', 8.3, 3.8, 1.0); ponha('Item_Book_Generic', 'o2', 9.1, 4.1, 1.0); };
 // 15 — fecho: espelho e bigorna
 shots[15] = (lf, f, len, ctx) => { const c = personagem([[8.5, 5.4], [7.1, 5.4], [7.3, 3.4]], lf, len, 's_thumbsup', PI / 4, { frac: .5 }); cena(ctx, c, 7);

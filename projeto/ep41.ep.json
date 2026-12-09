@@ -25,20 +25,20 @@
    -26,
    {
     "ate": {
-     "c": 2
+     "c": 5
     }
    }
   ],
   [
    "campfire",
    {
-    "c": 5,
+    "c": 6,
     "dt": 0
    },
    -26,
    {
     "ate": {
-     "c": 6
+     "c": 8
     }
    }
   ]
@@ -85,7 +85,7 @@
    "survivalgame"
   ]
  },
- "roteiro": "[sério] Vidro quebrado não é lixo. É matéria-prima.\n[sério] Seis cacos e um carvão, e o cadinho já sai com vidro fundido.\n[sério] Mas só na fornalha simples ou melhor. A primitiva funde ferro, e nada de vidro.\n[sério] A simples leva quarenta blocos de pedra e concreto. A primitiva, seis argilas e quatro pedras.\n[sério] O cadinho sai do torno de oleiro: uma argila, um saco de areia e Cerâmica um.\n[sério] Mas sai cru. Vai ao forno, com um tronco ou carvão e algo para acender o fogo.\n[sério] O forno leva vinte argilas e colher de pedreiro. O grande queima seis tijolos de uma vez; o pequeno, três.\n[sério] Sem caco, a areia serve: um saco e dois carvões.\n[sério] Para soprar falta o tubo: Cerâmica dois, duas argilas e água, na bancada. Também vai ao forno.\n[sério] Com tubo e alicate, o vidro vira peça: copo no nível dois, garrafa no três, pote no cinco, lanterna e taça no sete.\n[sério] A vidraça sai do molde de chapa, sem nível. O espelho pede Vidraria quatro e uma chapa pequena de aço.\n[sério] O cadinho também funde ferro: quatro carvões e um item grande de ferro. Quatro cadinhos e quatro carvões, num molde, fazem uma barra.\n[sério] E aço? Na fornalha avançada, com coque e calcário. O coque sai do forno abobadado: oito carvões viram quatro.\n[sério] Até a bigorna se funde: trinta e dois cadinhos de ferro, dez carvões e um molde cerâmico.\n[sério] Os livros de Cerâmica e de Vidraria vão do um ao nove. Ou leve o traço Artesanato: mais um nível nas duas.\n[animado] Espelho ou bigorna: o que você funde primeiro?",
+ "roteiro": "[sério] Vidro quebrado não é lixo. É matéria-prima.\n[sério] Seis cacos e um carvão, e o cadinho já sai com vidro fundido.\n[sério] Mas só na fornalha simples ou melhor. A primitiva funde ferro, e nada de vidro.\n[sério] A simples leva quarenta blocos de pedra e concreto. A primitiva, seis argilas e quatro pedras.\n[sério] Sem caco, a areia serve: um saco e dois carvões.\n[sério] O cadinho sai do torno de oleiro: uma argila, um saco de areia e Cerâmica um.\n[sério] Mas sai cru. Vai ao forno, com um tronco ou carvão e algo para acender o fogo.\n[sério] O forno leva vinte argilas e colher de pedreiro. O grande queima seis tijolos de uma vez; o pequeno, três.\n[sério] Para soprar falta o tubo: Cerâmica dois, duas argilas e água, na bancada. Também vai ao forno.\n[sério] Com tubo e alicate, o vidro vira peça: copo no nível dois, garrafa no três, pote no cinco, lanterna e taça no sete.\n[sério] A vidraça sai do molde de chapa, sem nível. O espelho pede Vidraria quatro e uma chapa pequena de aço.\n[sério] O cadinho também funde ferro: quatro carvões e um item grande de ferro. Quatro cadinhos e quatro carvões, num molde, fazem uma barra.\n[sério] E aço? Na fornalha avançada, com coque e calcário. O coque sai do forno abobadado: oito carvões viram quatro.\n[sério] Até a bigorna se funde: trinta e dois cadinhos de ferro, dez carvões e um molde cerâmico.\n[sério] Os livros de Cerâmica e de Vidraria vão do um ao nove. Ou leve o traço Artesanato: mais um nível nas duas.\n[animado] Espelho ou bigorna: o que você funde primeiro?",
  "fatos": [
   "cer-fundir-vidro",
   "cer-fornalha-vidro",

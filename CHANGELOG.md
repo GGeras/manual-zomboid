@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 09/12 EP41 v4 (rascunho): andar/corrida calibrados com o jogo (s_walk 1,35 · s_sprint 2,8 u/s, sem deslize), entrada do vídeo mais calma, rota da bancada sem atravessar móvel, malhas 3D originais (cadinhos, argila, tijolos, coque, sacos, tubo, copos, vidraça, tronco, molde, bigorna) no lugar dos ícones planos, livro na mão ao ler, luz quente por take ('dawn') com brasa pulsando e faíscas; frases do ElevenLabs e sfx reindexados. Itens usados sem aprovação na Central (status indisponível sem chave): avisar o Jose.
 - 2026-12-09 · jose (Claude) · EP41 Cerâmica e vidro: rascunho v2 — roteiro com `nicho:` (oficinaMetal), falas, `ep41.cfg.js`, `ep41.js` (cenas na oficina/olaria), manifesto preenchido; prévia pelo `previa.bat 41`.
 - 2026-12-09 · bruno (Claude) · `oficinaMetal()` olaria: mesa que estava colada entre os fornos vai para a área sul (secagem); todas as estações e mesas com ≥ 1 ladrilho de folga.
 - 2026-12-09 · bruno (Claude) · `oficinaMetal()` 7ª revisão: olaria redistribuída com 4 mesas do jogo entre as estações (Mesa de Troncos e Mesa Rústica, faces S e E extraídas do jogo).
