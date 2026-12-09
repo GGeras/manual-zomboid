@@ -327,6 +327,11 @@ def inventario():
     add('tela.item', 'Interface: chip de item (ícone e nome oficiais do jogo)', 'tela', 'ep-core.js#item', ''.join(l for l in ler('ep-core.js').splitlines() if 'item(k, name' in l or "name.includes('.')" in l or 'PZ_ITENS' in l)
         + ''.join(l for l in ler('ep.css').splitlines() if l.startswith('.pzitem')) + (bloco(prev, 'chipItem') or '') + (bloco(prev, 'ITENS_PREV') or ''),
         usos(r'\.items?\('), 'video', "H.item(k, 'Base.Hammer', null, quadro)  // tag null = nome PT-BR oficial")
+    # luz que sai dos elementos (09/12): luz.js com cor/raio/cone do jogo, separada da luz do ambiente; prévia na rua à noite
+    cod_luz = ler('luz.js') + ler('assets/luzes.js') + (bloco(prev, 'luzPrev') or '')
+    for k, nm in (('fogueira', 'fogueira'), ('lareira', 'lareira / fogão a lenha'), ('lanterna', 'lanterna (cone)'), ('lampiao', 'lampião'), ('vela', 'vela'), ('isqueiro', 'isqueiro')):
+        add('efeito.luz_' + k, 'Luz do elemento: ' + nm + ' (cor e raio do jogo)', 'efeito', 'luz.js', cod_luz + ''.join(l for l in prev.splitlines() if 'luz_' + k + ':' in l),
+            usos(r"luz\(\s*'"), 'video', "const L = luz('fogueira', { minutos: 360 }); L.set(f, x, z, k, ang)")
     # telas réplica
     for f in sorted(glob.glob(os.path.join(RAIZ, 'referencias', 'telas-do-jogo', '*.png'))):
         b = os.path.basename(f)[:-4]

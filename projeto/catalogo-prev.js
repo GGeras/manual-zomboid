@@ -10,6 +10,7 @@ import * as CEN from './cenarios.js';
 import { fire, rain, inHand, inHandL, bottle, itGas, collector, COL, pot, potAt, tub, itPlanks, itNails, itBags, itMag, itScrap, house, HX, HZ, river, RVX, RVZ } from './sets.js';
 import { cena } from './tiles.js';
 import { moodleHTML, moodleBalanco } from './moodle.js';
+import { luz } from './luz.js';
 import * as FAM from './assets/tiles/familias.js';
 import { cam } from './engine.js';
 import { empunhadura, machadoNaMao } from './empunhar.js';
@@ -104,7 +105,17 @@ function acao(nome) {
 }
 
 // ---------- efeitos ----------
+// ---------- luz que sai dos elementos (luz.js, 09/12): rua à noite (ambiente escuro fixo, igual em todas), o emissor no lugar dele ----------
+const LUZ_PREV = { luz_fogueira: ['fogueira', { minutos: 360 }], luz_lareira: ['lareira', { minutos: 60 }], luz_lanterna: ['Base.HandTorch'],
+  luz_lampiao: ['Base.Lantern_Propane'], luz_vela: ['Base.CandleLit'], luz_isqueiro: ['Base.Lighter'] };
+function luzPrev(nome) {
+  const [tipo, o] = LUZ_PREV[nome], R = lugar('verao', { h: 16 }), L = luz(tipo, o || {}), fogo = ['fogueira', 'lareira'].includes(tipo), cone = nome === 'luz_lanterna';
+  return { FR: 120, render: f => { R.show(f); light('dark'); CEN.clima('', 0); CEN.tileLuz('#3b4560');   // noite: só o ambiente, igual em todas as prévias de luz
+    const x = R.p.x + (fogo ? 1.2 : 0), z = R.p.z + (fogo ? .8 : 0); if (fogo) fire(x, z, f, { k: tipo === 'lareira' ? .55 : 1 });
+    L.set(f, x, z, Math.min(1, f / 12), cone ? RY + .9 * Math.sin(f / 120 * Math.PI * 2) : 0); } };
+}
 function efeito(nome) {
+  if (LUZ_PREV[nome]) return luzPrev(nome);
   const parado = f => { pose(S, { x: 0, z: 0, ry: RY, clip: ['s_idle', f, true] }); soS(); PZ.apoiar(S, 0); };
   const zumbi = (f, o = {}) => { soZ(); pose(Z[0], Object.assign({ x: 0, z: 0, ry: RY, ph: 0, amp: 0 }, o)); };
   if (nome === 'hitFx') return { FR: 30, render: f => { zumbi(f, { flinch: f % 30 }); hitFx(0, 1.55, 0, f % 30, 0, RY + Math.PI); camPessoa(); } };
@@ -279,7 +290,7 @@ export const IDS = {
   clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior', 'neblina'],
   acao: ['swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold', 'flinch', 'jolt', 'attack', 'bite', 'zdead1', 'zdead2',
     'machadoNaMao', 'inHand', 'inHandL'],
-  efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire'],
+  efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire', 'luz_fogueira', 'luz_lareira', 'luz_lanterna', 'luz_lampiao', 'luz_vela', 'luz_isqueiro'],
   cenario: ['raio', 'sprites_paredes', 'sprites_pisos', 'sprites_portasJanelas', 'sprites_moveis', 'sprites_casa', 'sprites_arvores', 'sprites_plantas', 'sprites_horta',
     'sprites_academia', 'sprites_construcao', 'sprites_acampamento', 'sprites_rua', 'sprites_lugares'],   // 09/12: sprites do jogo por família (assets/tiles/familias.js)   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
   tela: ['moodle', 'item'],   // 09/12: moodles do HUD (moodle.js)
