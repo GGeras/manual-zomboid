@@ -158,7 +158,8 @@ def inventario():
         if not os.path.exists(png):
             continue
         dh = hashlib.md5(open(png, 'rb').read()).hexdigest()
-        add('movel.' + t, 'Móvel (sprite do jogo): ' + t, 'movel', 'assets/tiles/orient.js#' + t, m.group(0) + dh + cx,
+        par = next((l for l in (bloco(ler('catalogo-prev.js'), 'PAR_MOVEL') or '').splitlines() if t + ':' in l), '')   # revisão 09/12: a outra metade (mesa de 2 ladrilhos) entra no hash
+        add('movel.' + t, 'Móvel (sprite do jogo): ' + t, 'movel', 'assets/tiles/orient.js#' + t, m.group(0) + dh + cx + par,
             usos(citado(t)), 'video', "obj('%s', i, j)  # frente %s%s" % (t, fr, ', encosta na parede' if enc else ''))
     for key, vv in sorted(VARI.items()):
         a = key[2:]
@@ -264,7 +265,7 @@ def inventario():
             continue
         cat = 'clima' if n in CLIMA else 'objeto' if n in OBJ else 'cenario'
         # a mata viva faz parte do lugar floresta: mudou ela, a floresta volta para revisão
-        add('%s.%s' % (cat, n), n, cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else ''), usos(palavra(n)),
+        add('%s.%s' % (cat, n), n, cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else '') + (''.join(l for l in prev.splitlines() if 's_tosleep' in l) if n == 'COLCHAO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'ARBUSTO'" in l) if n == 'ARBUSTO' else ''), usos(palavra(n)),
             'video' if cat == 'clima' else 'imagem')
 
     # sets.js
@@ -273,7 +274,7 @@ def inventario():
             'collector': 'objeto', 'pot': 'objeto', 'bottle': 'objeto', 'tubWater': 'objeto', 'itPlanks': 'objeto',
             'itBags': 'objeto', 'inHand': 'acao', 'inHandL': 'acao'}
     for n, cat in SETS.items():
-        add('%s.%s' % (cat, n), n, cat, 'sets.js#' + n, bloco(sets, n) + (''.join(bloco(sets, b) or '' for b in ('PEGA', 'naMao')) if n in ('inHand', 'inHandL') else '') + (bloco(prev, 'objeto') or '' if n in ('pot', 'tubWater') else ''), usos(palavra(n)),   # revisão 09/12: a prévia anima a água
+        add('%s.%s' % (cat, n), n, cat, 'sets.js#' + n, bloco(sets, n) + (''.join(bloco(sets, b) or '' for b in ('PEGA', 'naMao')) if n in ('inHand', 'inHandL') else '') + (bloco(prev, 'objeto') or '' if n in ('pot', 'tubWater') else '') + (''.join(l for l in prev.splitlines() if "'s_walk' : 's_idle'" in l) if n == 'inHand' else ''), usos(palavra(n)),   # revisão 09/12: a prévia anima a água
             'video' if cat in ('efeito', 'clima', 'acao') else 'imagem')
 
     # veículos do jogo (add_veiculos.py, regra 14): um item por malha-base (veiculo.car_<chave>) e um por skin original do script
@@ -308,7 +309,7 @@ def inventario():
         i = models.find('"%s":{' % n)
         rot = re.search(r'\b%s: \[[^\]]*\]' % re.escape(n), ITEM_ROT_TXT)   # pose do PZ.itemModel (pz.js ITEM_ROT) também muda a prévia
         add('%s.%s' % (cat, n), 'Modelo do jogo: ' + n, cat, 'assets/pz/models.js#' + n,
-            models[i:i + 4000] + (rot.group(0) if rot else '') + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else '') + (vari_txt(n[2:]) if n.startswith('a_') else '') + (bloco(prev, 'caixaPesca') or '' if n == 'tacklebox' else ''),
+            models[i:i + 4000] + (rot.group(0) if rot else '') + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else '') + (vari_txt(n[2:]) if n.startswith('a_') else '') + (bloco(prev, 'caixaPesca') or '' if n == 'tacklebox' else '') + (next((l for l in ler('catalogo.js').splitlines() if 'const alto = Math.max(sz.y' in l), '') if n == 'pillbottle' else ''),   # revisão 09/12: enquadramento pela largura
             usos(citado(n)), 'imagem')
 
     # telas réplica

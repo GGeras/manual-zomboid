@@ -39,7 +39,7 @@ function giro(n, cat) {
   const g = new THREE.Group(); g.add(o); scene.add(g);
   const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
   o.position.x -= c.x; o.position.z -= c.z; o.position.y -= bb.min.y;
-  const alto = Math.max(sz.y, Math.hypot(sz.x, sz.z) * .9, cat === "veiculo" ? .25 : .1);   // revisão 09/12: chaveiro, agulha, anzol e lâmina sumiam num quadro de 25 cm ("prévia vazia")
+  const alto = Math.max(sz.y, Math.hypot(sz.x, sz.z) * 1.6, cat === "veiculo" ? .25 : .1);   /* revisão 09/12 (pillbottle): quadro 9:16, objeto deitado/comprido cabe pela largura */   // revisão 09/12: chaveiro, agulha, anzol e lâmina sumiam num quadro de 25 cm ("prévia vazia")
   return { g, alto, cy: sz.y / 2 };
 }
 
