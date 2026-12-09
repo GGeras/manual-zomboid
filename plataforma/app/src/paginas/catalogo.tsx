@@ -716,6 +716,17 @@ export function Catalogo() {
     try { for (const [k, i] of alvo.entries()) { await acoesLote.anotar.mutateAsync({ item: i, nota: notaDeMarca('ruido', motivo, ''), tempo: null }); setLote({ feito: k + 1, total: alvo.length }) } setSel(new Set()) }
     finally { setLote(null) }
   }
+  const duplicadoLote = async () => {
+    const id = prompt(`Marcar ${sel.size} ite${sel.size === 1 ? 'm' : 'ns'} como duplicado de qual item? Id do original:`)?.trim()
+    if (!id) return
+    const orig = itens.find((i) => i.id === id)
+    if (!orig) { alert('Esse id não está no catálogo.'); return }
+    const alvo = itens.filter((i) => sel.has(i.id) && i.id !== orig.id)
+    if (!alvo.length) return
+    setLote({ feito: 0, total: alvo.length })
+    try { for (const [k, i] of alvo.entries()) { await acoesLote.anotar.mutateAsync({ item: i, nota: notaDeMarca('duplicado', orig.id, ''), tempo: null }); setLote({ feito: k + 1, total: alvo.length }) } setSel(new Set()) }
+    finally { setLote(null) }
+  }
   // categorias da seleção: erros comuns e etiquetas valem para qualquer uma delas
   const catsSel = useMemo(() => [...new Set(itens.filter((i) => sel.has(i.id)).map((i) => i.categoria))], [itens, sel])
   const tagsSel = useMemo(() => TAGS.filter((t) => catsSel.some((c) => tagsDa(c).includes(t))), [catsSel])
@@ -830,6 +841,9 @@ ${nota}`)) return
       </button>
       <button onClick={() => setAjLote(ajLote ? null : { tag: null, texto: '' })} disabled={!!lote} aria-pressed={!!ajLote} className="rounded-md border border-osso px-3 py-1 text-xs font-bold text-osso disabled:opacity-50" title="Escreve um ajuste uma vez e anota em todos os selecionados">
         Anotar ajuste
+      </button>
+      <button onClick={duplicadoLote} disabled={!!lote} className="rounded-md border border-alerta px-3 py-1 text-xs font-bold text-alerta disabled:opacity-50" title="Marca todos os selecionados como duplicados de um mesmo item">
+        Marcar como duplicado
       </button>
       <button onClick={ruidoLote} disabled={!!lote} className="rounded-md border border-alerta px-3 py-1 text-xs font-bold text-alerta disabled:opacity-50" title="Marca todos os selecionados como ruído, com um motivo">
         Marcar como ruído
