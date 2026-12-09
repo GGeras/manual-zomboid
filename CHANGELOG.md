@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-09 · bruno (Claude) · Catálogo, "animação certa, mas fraca" (revisão 09/12): prévia da panela e da banheira mostra a água subindo (panela suja e depois limpa, como no EP09); `efeito.puff` com mais fumaça (3 levas, maior e mais densa). Só `catalogo-prev.js`; o código dos episódios não muda. A prévia agora entra no hash desses 3 itens.
 - 2026-12-09 · bruno (Claude) · Catálogo, "virado para o lado errado" (revisão 09/12): (1) `add_worlditems.py` agora lê o FBX com `up_z='auto'` (base no chão): balde, gerador, bateria, macaco, porta e banco de carro, câmera, CD player, candelabro, bigorna, fole, garrafa de cerveja, fogueira, calculadora, sino e arame farpado refeitos (16 `modelo.*`; textura intacta); (2) `pz.js ITEM_ROT`: panela de boca para cima e as 5 mochilas na pose de chão do jogo (`*_Ground.fbx`, rotação medida); a pose entra no hash do item; (3) `catalogo_central.py` voltou a compilar (quebras de linha literais vindas do #181 travavam o envio das prévias).
 - 2026-12-09 · jose (Claude) · Cenário por nicho salvo na main (Central > Mapas marca nichos; `cenario_para.py`; `validar.py` avisa roteiro sem cenário do nicho; migração `20261208090000_cenario_nichos.sql`). Estava só no PC desde 08/12.
 - 2026-12-09 · jose (Claude) · Regra nova (CLAUDE.md §8, COLABORACAO.md §3): manter sempre atualizado com a main (fetch/pull antes de começar, de render e de PR; push no fim da sessão).

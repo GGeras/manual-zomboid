@@ -245,7 +245,7 @@ def inventario():
     # efeitos
     for n, nome in (('hitFx', 'Impacto'), ('burst', 'Estilhaço/sangue'), ('puff', 'Fumaça/vapor'),
                     ('flashAt', 'Clarão de tiro'), ('swoosh', 'Rastro do golpe')):
-        add('efeito.' + n, 'Efeito: ' + nome, 'efeito', 'engine.js#' + n, bloco(eng, n), usos(palavra(n)), 'video')
+        add('efeito.' + n, 'Efeito: ' + nome, 'efeito', 'engine.js#' + n, bloco(eng, n) + (next((l for l in prev.splitlines() if "nome === 'puff'" in l), '') if n == 'puff' else ''), usos(palavra(n)), 'video')   # puff: a prévia (catalogo-prev.js) entra no hash
     add('efeito.shake', 'Efeito: tremor de câmera', 'efeito', 'engine.js#c.shake',
         '\n'.join(l for l in eng.splitlines() if 'shake' in l), usos(r'\.shake\b'), 'video')
 
@@ -269,7 +269,7 @@ def inventario():
             'collector': 'objeto', 'pot': 'objeto', 'bottle': 'objeto', 'tubWater': 'objeto', 'itPlanks': 'objeto',
             'itBags': 'objeto', 'inHand': 'acao', 'inHandL': 'acao'}
     for n, cat in SETS.items():
-        add('%s.%s' % (cat, n), n, cat, 'sets.js#' + n, bloco(sets, n) + (''.join(bloco(sets, b) or '' for b in ('PEGA', 'naMao')) if n in ('inHand', 'inHandL') else ''), usos(palavra(n)),
+        add('%s.%s' % (cat, n), n, cat, 'sets.js#' + n, bloco(sets, n) + (''.join(bloco(sets, b) or '' for b in ('PEGA', 'naMao')) if n in ('inHand', 'inHandL') else '') + (bloco(prev, 'objeto') or '' if n in ('pot', 'tubWater') else ''), usos(palavra(n)),   # revisão 09/12: a prévia anima a água
             'video' if cat in ('efeito', 'clima', 'acao') else 'imagem')
 
     # veículos do jogo (add_veiculos.py, regra 14): um item por malha-base (veiculo.car_<chave>) e um por skin original do script
