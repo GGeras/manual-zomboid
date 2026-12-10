@@ -4,7 +4,7 @@ import { useCatalogo, useNichos } from '../dados'
 import { opcoesNichos } from '../nichos'
 import type { ItemCatalogo } from '../tipos'
 import {
-  abrirParede, avisos, bordaValida, chaveParede, colocar, conflito, definirAndares, desfazer, duplicar, girar,
+  abrirParede, avisos, bordaValida, chaveParede, colocar, conflito, definirAndares, desfazer, definirAnimacao, duplicar, girar,
   iniciarHistorico, lerCena, linhaParede, bordasDaLinha, mover, novaCena, objetoNoTile, pintarPiso, redimensionar,
   redimensionarTerreno, refazer, registrar, remover, comHora, type Cena, type Historico, type Rot,
   tamanhoGirado,
@@ -14,7 +14,7 @@ import { combina, comRecente, grupoDoItem, lerRecentes, nomeCurto } from '../san
 import { MARCADOR, TEXTURAS_PAREDE, TEXTURAS_PISO } from '../sandbox/montador'
 import { Miniatura, MiniaturaItem } from '../sandbox/miniatura'
 import { estadoSol, formatarHora, NASCER, POR } from '../sandbox/sol'
-import { aoCarregarSprite, modeloDoItem, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
+import { animacoesDaFigura, aoCarregarSprite, modeloDoItem, pecaParada, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
 import { ALTURA_ANDAR } from '../sandbox/montador'
 import { Visor, type Ponto, type Previa } from '../sandbox/visor'
 import type * as THREE from 'three'
@@ -34,7 +34,7 @@ const FERRAMENTAS: DefFerramenta[] = [
 const GRUPOS = ['Editar', 'Construir', 'Mobiliar', 'Corrigir']
 const CATEGORIAS: [string, string][] = [
   ['movel', 'Móveis'], ['objeto', 'Objetos'], ['veiculo', 'Veículos'], ['animal', 'Animais'],
-  ['personagem', 'Personagens'], ['zumbi', 'Zumbis'], ['modelo', 'Modelos'],
+  ['personagem', 'Personagens'], ['zumbi', 'Zumbis'], ['modelo', 'Modelos'], ['cenario', 'Portas'],
 ]
 /** Ocupação inicial por categoria (ajustável no painel). */
 const TAMANHO: Record<string, [number, number]> = { veiculo: [2, 4] }
@@ -52,6 +52,8 @@ type Arrasto =
   | { tipo: 'piso' | 'apagar-piso'; a: { x: number; z: number } }
   | { tipo: 'parede'; a: { x: number; z: number } }
   | { tipo: 'mover'; uid: string; dx: number; dz: number }
+
+const chaveModelo = (id: string, anim?: string) => (anim ? `${id}|${anim}` : id)
 
 export function Sandbox() {
   const [hist, setHist] = useState<Historico>(() => iniciarHistorico(novaCena()))
@@ -72,6 +74,7 @@ export function Sandbox() {
   const [aba, setAba] = useState<'catalogo' | 'cenario'>('catalogo')
   const [recentes, setRecentes] = useState(lerRecentes)
   const [ajuda, setAjuda] = useState(false)
+  const [quadro, setQuadro] = useState(false)
   const [telaCheia, setTelaCheia] = useState(false)
   const [painel, setPainel] = useState(true)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -98,12 +101,13 @@ export function Sandbox() {
   // malhas do jogo: baixa sob demanda; enquanto não chega (ou não existe), fica o marcador
   const [modelos, setModelos] = useState<ReadonlyMap<string, THREE.Object3D | null>>(new Map())
   const pedidos = useRef(new Set<string>())
-  const pedirModelo = useCallback((id: string) => {
-    if (pedidos.current.has(id) || !porId.has(id)) return
-    pedidos.current.add(id)
-    modeloDoItem(porId.get(id)!).then((m) => setModelos((a) => new Map(a).set(id, m)))
+  const pedirModelo = useCallback((id: string, anim?: string) => {
+    const chave = chaveModelo(id, anim)
+    if (pedidos.current.has(chave) || !porId.has(id)) return
+    pedidos.current.add(chave)
+    modeloDoItem(porId.get(id)!, anim).then((m) => setModelos((a) => new Map(a).set(chave, m)))
   }, [porId])
-  useEffect(() => { for (const o of cena.objetos) pedirModelo(o.item) }, [cena.objetos, pedirModelo])
+  useEffect(() => { for (const o of cena.objetos) pedirModelo(o.item, o.anim) }, [cena.objetos, pedirModelo])
   useEffect(() => { if (item) pedirModelo(item.id) }, [item, pedirModelo])
   const escolher = (i: ItemCatalogo) => { setItem(i); setFerr('objeto'); setSel(null); setAba('catalogo') }
   /** Ocupação inicial: a da malha (se já carregou), senão a padrão da categoria. */
@@ -117,13 +121,21 @@ export function Sandbox() {
   useEffect(() => aoCarregarSprite(() => setSpritesVersao((v) => v + 1)), [])
 
   useEffect(() => {
-    visor.current?.atualizar(cena, andar, { selecionado: sel, modelo: (o) => modelos.get(o.item)?.clone() ?? null, sprite: spriteTile })
+    visor.current?.atualizar(cena, andar, { selecionado: sel, modelo: (o) => (modelos.get(chaveModelo(o.item, o.anim)) ?? modelos.get(o.item))?.clone() ?? null, sprite: spriteTile })
   }, [cena, andar, sel, modelos, spritesVersao])
   useEffect(() => { if (andar >= cena.andares) setAndar(cena.andares - 1) }, [cena.andares, andar])
   useEffect(() => { if (sel && !cena.objetos.some((o) => o.uid === sel)) setSel(null) }, [cena, sel])
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2800); return () => clearTimeout(t) }, [toast])
 
   const objSel = cena.objetos.find((o) => o.uid === sel) ?? null
+  const [anims, setAnims] = useState<string[]>([])
+  const itemDaFigura = objSel && ['animal', 'zumbi', 'personagem'].includes(objSel.categoria) ? objSel.item : null
+  useEffect(() => {
+    let vale = true
+    setAnims([])
+    if (itemDaFigura) animacoesDaFigura(itemDaFigura).then((a) => { if (vale) setAnims(a) })
+    return () => { vale = false }
+  }, [itemDaFigura])
   const temParede = (b: Ponto['borda']) => cena.paredes.some((p) => chaveParede(p.x, p.z, p.andar, p.lado) === chaveParede(b.x, b.z, andar, b.lado))
 
   // ---------- ponteiro ----------
@@ -375,6 +387,8 @@ export function Sandbox() {
               onClick={() => { const c = visor.current?.lerCamera(); if (c) { aplicar({ ...cena, camera: c }); avisarOk('Câmera guardada') } }}>Guardar</button>
             <button className="w-full rounded-md py-1.5 text-[11px] text-osso-2 hover:bg-chao hover:text-osso disabled:opacity-40" disabled={!cena.camera} title="Volta ao enquadramento guardado"
               onClick={() => cena.camera && visor.current?.usarCamera(cena.camera)}>Ir ao take</button>
+            <button className={`w-full rounded-md py-1.5 text-[11px] ${quadro ? 'bg-osso text-noite' : 'text-osso-2 hover:bg-chao hover:text-osso'}`} aria-pressed={quadro} title="Mostra o recorte 9:16 que aparece no vídeo"
+              onClick={() => setQuadro((q) => !q)}>Quadro 9:16</button>
           </div>
         </nav>
 
@@ -385,6 +399,11 @@ export function Sandbox() {
             onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
             onPointerLeave={() => { setPonto(null); if (!arrasto.current) visor.current?.mostrarPrevia(null) }}
           />
+          {quadro && (
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div className="mx-auto aspect-[9/16] h-full border-x border-osso/60 shadow-[0_0_0_100vmax_rgba(0,0,0,.5)]" />
+            </div>
+          )}
           {/* ferramenta ativa e o que fazer */}
           <div className="pointer-events-none absolute left-3 top-3 flex max-w-[70%] items-center gap-2 rounded-md border border-borda bg-noite/85 px-2.5 py-1.5 text-xs backdrop-blur">
             <span className="text-osso">{def.icone}</span>
@@ -487,6 +506,15 @@ export function Sandbox() {
                   <NumTerreno valor={objSel.w} max={20} onChange={(v) => { const r = redimensionar(cena, objSel.uid, v, objSel.d); aplicar(r.cena, r.erro) }} />×
                   <NumTerreno valor={objSel.d} max={20} onChange={(v) => { const r = redimensionar(cena, objSel.uid, objSel.w, v); aplicar(r.cena, r.erro) }} /> tiles
                 </div>
+                {anims.length > 0 && (
+                  <label className="flex items-center gap-2 text-xs text-osso-2">
+                    Animação
+                    <select className="min-w-0 flex-1 rounded-md border border-borda bg-noite px-2 py-1 text-osso" value={objSel.anim?.replace('animacao.', '') ?? anims[0]}
+                      onChange={(e) => { const r = definirAnimacao(cena, objSel.uid, e.target.value === anims[0] ? undefined : `animacao.${e.target.value}`); aplicar(r.cena, r.erro); e.target.blur() }}>
+                      {anims.map((a, i) => <option key={a} value={a}>{i ? a.replace(/^[a-z]+_/, '') : 'parado'}</option>)}
+                    </select>
+                  </label>
+                )}
                 <div className="grid grid-cols-3 gap-1">
                   <Botao titulo="Girar (R)" onClick={() => { const r = girar(cena, objSel.uid); aplicar(r.cena, r.erro) }}>⟳ Girar</Botao>
                   <Botao titulo="Duplicar (Ctrl+D)" onClick={() => { const r = duplicar(cena, objSel.uid); aplicar(r.cena, r.erro); if (r.uid) setSel(r.uid) }}>Duplicar</Botao>
@@ -636,7 +664,7 @@ function PainelCatalogo({ itens, item, recentes, onEscolher }: { itens: ItemCata
   const [busca, setBusca] = useState('')
   const [soAprovados, setSoAprovados] = useState(true)
   const lista = useRef<HTMLDivElement>(null)
-  const visiveis = useMemo(() => itens.filter((i) => MARCADOR[i.categoria] && (!soAprovados || i.etapa === 'aprovado')), [itens, soAprovados])
+  const visiveis = useMemo(() => itens.filter((i) => MARCADOR[i.categoria] && (i.categoria !== 'cenario' || pecaParada(i.arquivo)) && (!soAprovados || i.etapa === 'aprovado')), [itens, soAprovados])
   const contagem = useMemo(() => {
     const m: Record<string, number> = {}
     for (const i of visiveis) m[i.categoria] = (m[i.categoria] ?? 0) + 1

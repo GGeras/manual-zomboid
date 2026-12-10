@@ -202,6 +202,10 @@ export function mover(c: Cena, uid: string, x: number, z: number): Resultado {
 export function girar(c: Cena, uid: string): Resultado {
   return alterarObjeto(c, uid, (o) => ({ ...o, rot: ((o.rot + 1) % 4) as Rot }))
 }
+/** Animação do jogo de um animal, zumbi ou personagem (id do catálogo `animacao.<clipe>`); sem anim, fica parado. */
+export function definirAnimacao(c: Cena, uid: string, anim: string | undefined): Resultado {
+  return alterarObjeto(c, uid, ({ anim: _, ...o }) => (anim ? { ...o, anim } : o))
+}
 export function redimensionar(c: Cena, uid: string, w: number, d: number): Resultado {
   return alterarObjeto(c, uid, (o) => ({ ...o, w: limitar(w, 1, 20), d: limitar(d, 1, 20) }))
 }

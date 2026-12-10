@@ -6,6 +6,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Camera, Cena, Lado, Objeto } from './cena'
+import { animar } from './modelos'
 import { tamanhoGirado } from './cena'
 import { ALTURA_ANDAR, montarCena, montarLuz, type OpcoesMontagem } from './montador'
 
@@ -68,7 +69,8 @@ export class Visor {
       this.quadro = requestAnimationFrame(laco)
       this.voar(Math.min(0.1, (agora - this.antes) / 1000))
       this.antes = agora
-      if (this.controles.update() || this.sujo) { this.renderer.render(this.scene, this.camera); this.sujo = false }
+      const mexendo = animar(this.scene, agora / 1000) // figuras tocando a animação do jogo
+      if (this.controles.update() || this.sujo || mexendo) { this.renderer.render(this.scene, this.camera); this.sujo = false }
     }
     laco()
   }

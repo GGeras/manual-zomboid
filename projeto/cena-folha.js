@@ -12,6 +12,18 @@ const limpar = () => { for (const c of PALCO) if (!c.isLight) c.visible = false;
 const cheio = (n, tex) => [...Array(n * n)].map((_, i) => ({ x: i % n, z: Math.floor(i / n), andar: 0, tex }));
 const base = (n, tex = 'grama') => ({ versao: 1, largura: n, profundidade: n, andares: 1, pisos: cheio(n, tex), paredes: [], objetos: [] });
 
+// ?arquivo=out/x.cena.json: o quadro do vídeo (1080x1920) de uma cena inteira, pela câmera guardada
+if (q.get('arquivo')) {
+  limpar(); light('day');
+  const r = await montarSandbox(await ler('./' + q.get('arquivo')), catalogo);
+  r.atualizar(0); scene.updateMatrixWorld(true);
+  if (!r.camera()) throw new Error('cena sem câmera guardada');
+  draw();
+  const f = document.getElementById('folha'); f.width = W; f.height = H; f.getContext('2d').drawImage(cv, 0, 0);
+  window.__done = true;
+  await new Promise(() => {});
+}
+
 const casos = [];
 for (const id of lista('ids')) casos.push({ nome: id, cena: { ...base(9), objetos: [{ item: id, x: 4, z: 4, andar: 0, rot: +q.get('rot') || 0, w: 1, d: 1 }] } });
 for (const id of lista('anim')) {

@@ -416,8 +416,12 @@ def cenas(itens):
             c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
         elif arq.startswith('assets/tiles/orient.js#'):
             c = {'como': 'sprite', 'sprite': nome, 'em': tudo}
+        elif cat == 'modelo' and arq.startswith('assets/pz/models.js#') and not re.match(r'[MF]_', nome):   # roupa, corpo e cabelo só no boneco
+            c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
         elif i.startswith('movel.iso_'):
-            c = {'como': 'iso', 'nome': i[len('movel.iso_'):], 'em': vid}
+            c = {'como': 'iso', 'nome': i[len('movel.iso_'):], 'em': tudo}
+        elif arq.startswith(('assets/pz/portas.js#porta_', 'assets/pz/isoobjetos.js#porta_')):
+            c = {'como': 'porta', 'chave': arq.split('#porta_')[1], 'em': tudo}
         elif cat == 'veiculo' and i.startswith('veiculo.car_'):
             c = {'como': 'veiculo', 'tipo': i[len('veiculo.car_'):], 'em': tudo}
         elif cat == 'animal':
@@ -435,9 +439,9 @@ def cenas(itens):
         elif i == 'personagem.sobrevivente':
             c = {'como': 'sobrevivente', 'em': tudo}
         elif cat == 'animacao' and re.match(r'[sz]_', nome):
-            c = {'como': 'pose', 'de': 'zumbi' if nome.startswith('z_') else 'sobrevivente', 'clip': nome, 'em': vid}
+            c = {'como': 'pose', 'de': 'zumbi' if nome.startswith('z_') else 'sobrevivente', 'clip': nome, 'em': tudo}
         elif cat == 'animacao' and arq == 'assets/animais.js' and nome != 'cow_onhook':
-            c = {'como': 'pose', 'de': 'animal', 'clip': nome, 'em': vid}
+            c = {'como': 'pose', 'de': 'animal', 'clip': nome, 'em': tudo}
         if c:
             it['cena'] = c
 

@@ -3,6 +3,8 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-10 · bruno (Claude) · Catálogo no 3D: 18 modelos do jogo (gerador, balde, peças de carro...), 49 portas e portões de cerca e a lavanderia entram na Sandbox e no vídeo; as 210 animações passam a valer também na Sandbox.
+- 2026-12-10 · bruno (Claude) · Sandbox: animais, zumbis e personagem tocam as animações do jogo; take da câmera livre usado no vídeo (`projeto/cena.js`) com quadro 9:16 na Sandbox; textura das rodas dos veículos.
 - 2026-12-10 · bruno (Claude) · Sandbox: móveis viram modelos 3D no formato da peça, com a textura de cada face tirada do desenho do jogo, sem esticar (cinza onde não há desenho); `projeto/pipeline/pz/moveis3d.py`.
 - 2026-12-10 · jose (Claude) · Capa do teaser no estilo **1ª pessoa** (aprovado): gerador `projeto/capas/capa1p/` em 1080×1920; regra nova: **resolução máxima = a do Reels (1080×1920)**, sem 2×/4K, em `canal/padrao-capas.md`, doc 16 e `CLAUDE.md`
 - 2026-12-10 · jose (Claude) · Capa do teaser "Diário de sobrevivente": cena `diario` no `capa3d.js`, grupo avulso TEASER no `gerar_capas.py` (`num`/`rotulo`/`marca` no lugar de EP/número/selo; motivo de pautas e 34 riscos de dias); corrige as cabeças do `capa3d.js` em 2× (agora no tamanho real do canvas)

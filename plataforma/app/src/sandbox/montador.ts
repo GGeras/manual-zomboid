@@ -45,6 +45,7 @@ export const MARCADOR: Record<string, { cor: string; altura: number }> = {
   personagem: { cor: '#6f8f4a', altura: 1.8 },
   zumbi: { cor: '#7d8f6a', altura: 1.8 },
   modelo: { cor: '#9a8fb0', altura: 1 },
+  cenario: { cor: '#8a7a66', altura: 1.8 },   // só portas e portões (modelos.ts pecaParada)
 }
 const marcador = (cat: string) => MARCADOR[cat] ?? { cor: '#999999', altura: 0.6 }
 

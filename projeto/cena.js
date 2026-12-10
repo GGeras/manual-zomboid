@@ -3,7 +3,10 @@
 // "cena" do catalogo.json (pipeline/catalogo.py). A página precisa de window.EP.pz = true.
 //   const S = await montarSandbox(cena, catalogo);   // catalogo = { id: item }
 //   S.atualizar(quadro);  S.camera();  S.faltando (itens que o vídeo ainda não sabe colocar)
-import { THREE, scene, PZ, S as SOBREV, Z, pose } from './engine.js';
+// Cena com take (câmera guardada na Sandbox): S.camera() usa a câmera livre e devolve true; paredes ganham espessura
+// e os móveis entram em 3D (pipeline/pz/moveis3d.py). Sem take devolve false e a câmera é a do episódio (setCam).
+// O vídeo mostra a faixa central 9:16 do visor (a Sandbox tem o "Quadro do vídeo").
+import { THREE, scene, PZ, S as SOBREV, Z, pose, setCam, livre, camP } from './engine.js';
 import * as TL from './tiles.js';
 import META from './assets/tiles/meta.js';
 import GIROS from './assets/tiles/giros.js';
@@ -30,6 +33,23 @@ async function carregarItem(c) {
   await lotes.get(c.arq);
 }
 
+let moveis3d = null;
+async function movel3d(sprite) {
+  const d = await (moveis3d ||= fetch(new URL('./assets/tiles/moveis3d.json', import.meta.url)).then(r => r.json()));
+  const item = d.itens[sprite];
+  if (!item) return null;
+  const m = d.modelos[item.m], tex = await new THREE.TextureLoader().loadAsync(m.tex);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: .5, side: THREE.DoubleSide }), g = new THREE.Group();
+  for (const [w, h, p, x, y, z, faces] of m.caixas) {
+    const caixa = new THREE.BoxGeometry(w, h, p).translate(x, y, z), uv = caixa.attributes.uv;
+    faces.forEach(([u0, v0, u1, v1], f) => { for (let i = f * 4; i < f * 4 + 4; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0)); });
+    const me = new THREE.Mesh(caixa, mat); me.castShadow = true; g.add(me);
+  }
+  g.rotation.y = item.base * Math.PI / 2;   // o modelo olha para +z; o item pode ser o desenho de outro lado
+  return new THREE.Group().add(g);
+}
+
 export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   const itens = cena.objetos.map(o => ({ o, c: catalogo[o.item]?.cena, anim: o.anim && catalogo[o.anim]?.cena }));
   const faltando = itens.filter(i => !i.c).map(i => i.o.item);
@@ -37,9 +57,11 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   for (const { c } of usaveis) {
     if (c.como === 'malha') await carregarItem(c);
     else if (c.como === 'veiculo') await PZ.loadVeiculos([c.tipo]);
-    else if (c.como === 'iso') await PZ.loadIso();
+    else if (c.como === 'iso' || c.como === 'porta' && c.chave.startsWith('cerca_')) await PZ.loadIso();
   }
 
+  const take = cena.camera;
+  TL.modoFP(!!take);
   const C = TL.cena(x + .5, z + .5);   // ladrilho (i, j) da cena ocupa [i, i+1) como na Sandbox
   const anims = [];
 
@@ -62,7 +84,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     if (!def) { faltando.push('parede ' + p.tex); continue; }
     const [pre, ids] = def, n = p.lado === 'o' ? 0 : 1, lado = p.lado === 'o' ? 'W' : 'N';
     let nome = pre + ids[p.abertura === 'janela' ? n + 3 : n];
-    const o = { y: p.andar * TL.WALL_H };
+    const o = { y: p.andar * TL.WALL_H, ...(take && { h: TL.WALL_H }) };   // de perto, a sobra acima do desenho aparecia
     if (p.abertura === 'porta') {
       const vao = pre + (ids[n] + 10);
       if (META[vao]) nome = vao; else o.de = TL.WALL_H * .8;   // sprite do vão não extraído: só a faixa de cima
@@ -74,11 +96,14 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     const girado = o.rot % 2 ? [o.d, o.w] : [o.w, o.d];
     const cx = o.x + (girado[0] - 1) / 2, cz = o.z + (girado[1] - 1) / 2, y = o.andar * TL.WALL_H;
     const por = (obj, frente) => { obj.position.set(cx, y, cz); obj.rotation.y = frente + giro(o.rot); C.G.add(obj); return obj; };
-    if (c.como === 'sprite') {   // o giro troca o desenho (lados [S, E, N, W] do jogo); sem o lado, fica o do catálogo
+    const movel = take && c.como === 'sprite' && await movel3d(c.sprite);
+    if (movel) por(movel, 0);
+    else if (c.como === 'sprite') {   // o giro troca o desenho (lados [S, E, N, W] do jogo); sem o lado, fica o do catálogo
       const l = GIROS[c.sprite], base = l ? l.indexOf(c.sprite) : -1, nome = base >= 0 && l[(base - o.rot + 4) % 4] || c.sprite;
       const m = C.obj(nome, cx, cz); m.position.y = y; }
     else if (c.como === 'malha') { const g = new THREE.Group(); g.add(PZ.itemModel(c.malha, c.tex)); por(g, FRENTE.malha); }
     else if (c.como === 'iso') { const g = new THREE.Group(); g.add(PZ.objetoIso(c.nome)); por(g, FRENTE.malha); }
+    else if (c.como === 'porta') por(PZ.porta(c.chave), FRENTE.malha);
     else if (c.como === 'veiculo') por(PZ.vehicle(c.tipo, 'vermelho'), FRENTE.veiculo);
     else if (c.como === 'animal') {
       const a = por(PZ.animalPZ(c.malha, 1.94 * c.escala, c.raca || null), FRENTE.animal);
@@ -94,5 +119,13 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
 
   await Promise.all(window.__TILES || []);
   C.show();
-  return { C, faltando, atualizar: f => anims.forEach(a => a(f)) };
+  const camera = () => {
+    if (!take) return false;
+    const [px, py, pz] = take.pos, [tx, ty, tz] = take.alvo;
+    setCam(x + tx, z + tz, 6, ty, { still: true });   // o sol e a sombra acompanham o alvo
+    livre({ x: x + px, y: py, z: z + pz }, { x: x + tx, y: ty, z: z + tz }, take.fov);
+    TL.fpCamera(camP);
+    return true;
+  };
+  return { C, faltando, camera, atualizar: f => anims.forEach(a => a(f)) };
 }
