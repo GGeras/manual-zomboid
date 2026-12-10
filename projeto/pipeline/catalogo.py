@@ -152,10 +152,12 @@ def inventario():
     # móveis, eletrodomésticos e construções do jogo (regra 14): sprite ORIGINAL numa caixa 3D (tiles.js obj), direção conferida em assets/tiles/orient.js.
     # O hash cobre a linha do orient.js, o desenho (PNG) e o código de obj/assento do tiles.js; prévia = a peça no ladrilho, câmera dos vídeos (catalogo-prev.js).
     tl = ler('tiles.js'); cx = (bloco(tl, 'obj') or '') + (bloco(tl, 'assento') or '')
+    # desenhos que só existem como lado de outro móvel (tiles_giros.py) não viram item próprio
+    so_lado = set(' '.join(re.findall(r'^// so-lado: (.*)$', ler('assets/tiles/giros.js'), re.M)).split())
     for m in re.finditer(r"([a-z0-9_]+): \{ frente: '([NSEW])'(, encosta: 1)? \}", ler('assets/tiles/orient.js')):
         t, fr, enc = m.group(1), m.group(2), bool(m.group(3))
         png = os.path.join(PROJ, 'assets', 'tiles', t + '.png')
-        if not os.path.exists(png):
+        if not os.path.exists(png) or t in so_lado:
             continue
         dh = hashlib.md5(open(png, 'rb').read()).hexdigest()
         par = next((l for l in (bloco(ler('catalogo-prev.js'), 'PAR_MOVEL') or '').splitlines() if t + ':' in l), '')   # revisão 09/12: a outra metade (mesa de 2 ladrilhos) entra no hash
