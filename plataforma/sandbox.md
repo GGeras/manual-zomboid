@@ -30,10 +30,11 @@ Câmera (voo livre): W A S D anda · Espaço sobe · C desce · Shift corre · b
 2. Elementos: `python plataforma/scripts/sandbox_modelos.py` (antes, em `projeto/`, `node pipeline/figuras.mjs`; sobe objetos, sprites de móveis/piso/parede, veículos, animais e personagens para `catalogo/modelos/`, ~87 MB na 1ª vez; depois só o que mudou). Até lá: objetos como marcador e piso/parede em cor.
 
 ## Tela
-- **Topo:** nome, estado (novo / mudanças não salvas / salvo), desfazer/refazer, Arquivo, Salvar (Ctrl+S; apagado quando não há mudança).
-- **Esquerda:** ferramentas em grupos (Editar, Construir, Mobiliar) com ícone e tecla; câmera (guardar / ir ao take).
-- **Visor:** ferramenta ativa e o que fazer (canto superior), andares (canto inferior esquerdo), vista (inferior direito).
-- **Direita:** aba Catálogo (grade com miniatura; vira Pisos/Paredes nas ferramentas de construção) e aba Cenário (terreno, hora do dia com atalhos, direção do sol numa bússola, nicho). Embaixo, o item selecionado ou a ser colocado, com miniatura.
+- **Topo:** nome, estado (novo / mudanças não salvas / salvo), desfazer/refazer, esconder painel (Tab), tela cheia (T), Arquivo, Salvar (Ctrl+S).
+- **Esquerda:** ferramentas na ordem das teclas 1 a 7 e câmera (guardar / ir ao take).
+- **Visor:** ferramenta ativa e o que fazer (canto superior), andares (inferior esquerdo), ajuda e vista (inferior direito). Cenário vazio mostra o começo rápido.
+- **Direita:** Catálogo (categorias, grupos, Recentes, busca sem acento; Enter usa o 1º) ou Pisos/Paredes, e Cenário (terreno, hora, direção do sol, nicho). Embaixo, o item selecionado ou a colocar.
+- **Colocar e editar:** o modelo aparece transparente onde vai cair. R gira, setas movem o selecionado, P pega o item de um objeto, F chega perto, Esc volta um passo, `?` lista os atalhos.
 - **Proteções:** confirma antes de descartar mudanças (novo, abrir, importar, fechar a aba) e antes de um terreno menor apagar peças; nicho vazio fica marcado.
 
 ## Próximos passos

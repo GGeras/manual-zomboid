@@ -24,14 +24,14 @@ type DefFerramenta = { id: Ferramenta; nome: string; tecla: string; dica: string
 const ic = (d: string) => <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 const FERRAMENTAS: DefFerramenta[] = [
   { id: 'selecionar', nome: 'Selecionar', tecla: '1', grupo: 'Editar', dica: 'Clique num objeto para selecionar; arraste para mover', icone: ic('M5 3l13 8-6 1.5L9 19z') },
-  { id: 'apagar', nome: 'Apagar', tecla: '7', grupo: 'Editar', dica: 'Clique em objeto ou parede; arraste no chão para tirar piso', icone: ic('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13') },
   { id: 'piso', nome: 'Piso', tecla: '2', grupo: 'Construir', dica: 'Arraste para pintar uma área com a textura escolhida', icone: ic('M12 3l9 5-9 5-9-5zM3 13l9 5 9-5') },
   { id: 'parede', nome: 'Parede', tecla: '3', grupo: 'Construir', dica: 'Arraste de um canto a outro do grid (linha reta)', icone: ic('M3 20V8h18v12M3 14h18M9 8v6M15 14v6') },
   { id: 'porta', nome: 'Porta', tecla: '4', grupo: 'Construir', dica: 'Clique numa parede para abrir a porta (de novo fecha)', icone: ic('M6 21V3h12v18M3 21h18M14 12h.01') },
   { id: 'janela', nome: 'Janela', tecla: '5', grupo: 'Construir', dica: 'Clique numa parede para pôr a janela (de novo tira)', icone: ic('M4 4h16v16H4zM12 4v16M4 12h16') },
   { id: 'objeto', nome: 'Colocar', tecla: '6', grupo: 'Mobiliar', dica: 'Escolha no catálogo e clique no grid · R gira antes de colocar', icone: ic('M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5') },
+  { id: 'apagar', nome: 'Apagar', tecla: '7', grupo: 'Corrigir', dica: 'Clique em objeto ou parede; arraste no chão para tirar piso', icone: ic('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13') },
 ]
-const GRUPOS = ['Editar', 'Construir', 'Mobiliar']
+const GRUPOS = ['Editar', 'Construir', 'Mobiliar', 'Corrigir']
 const CATEGORIAS: [string, string][] = [
   ['movel', 'Móveis'], ['objeto', 'Objetos'], ['veiculo', 'Veículos'], ['animal', 'Animais'],
   ['personagem', 'Personagens'], ['zumbi', 'Zumbis'], ['modelo', 'Modelos'],
@@ -42,6 +42,7 @@ const TAMANHO: Record<string, [number, number]> = { veiculo: [2, 4] }
 const SETAS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 const ATALHOS: [string, [string, string][]][] = [
   ['Ferramentas', [['1 a 7', 'escolher ferramenta'], ['R', 'girar'], ['P', 'pegar o item do objeto apontado'], ['Esc', 'cancelar / voltar a Selecionar']]],
+  ['Tela', [['T', 'tela cheia'], ['Tab', 'mostrar / esconder o painel']]],
   ['Objeto selecionado', [['Setas', 'andar 1 tile'], ['Ctrl+D', 'duplicar'], ['Del', 'apagar'], ['F', 'chegar perto']]],
   ['Câmera', [['W A S D', 'voar'], ['Espaço / C', 'subir / descer'], ['Shift', 'mais rápido'], ['Botão direito', 'olhar em volta'], ['Alt + direito', 'girar em volta do alvo'], ['Botão do meio', 'arrastar'], ['Roda', 'zoom'], ['Q / E', 'girar a vista 90°']]],
   ['Arquivo', [['Ctrl+S', 'salvar'], ['Ctrl+Z / Ctrl+Y', 'desfazer / refazer'], ['?', 'esta ajuda']]],
@@ -71,6 +72,8 @@ export function Sandbox() {
   const [aba, setAba] = useState<'catalogo' | 'cenario'>('catalogo')
   const [recentes, setRecentes] = useState(lerRecentes)
   const [ajuda, setAjuda] = useState(false)
+  const [telaCheia, setTelaCheia] = useState(false)
+  const [painel, setPainel] = useState(true)
   const canvas = useRef<HTMLCanvasElement>(null)
   const visor = useRef<Visor | null>(null)
   const arrasto = useRef<Arrasto | null>(null)
@@ -224,6 +227,8 @@ export function Sandbox() {
       if ((e.ctrlKey || e.metaKey) && k === 'd' && sel) { e.preventDefault(); const r = duplicar(cena, sel); aplicar(r.cena, r.erro); if (r.uid) setSel(r.uid); return }
       if (e.ctrlKey || e.metaKey || e.altKey) return
       if (e.key === '?') { setAjuda((a) => !a); return }
+      if (k === 't') { setTelaCheia((v) => !v); return }
+      if (e.key === 'Tab' && !alvo.closest('button, a')) { e.preventDefault(); setPainel((v) => !v); return }
       const seta = SETAS[e.key]
       if (seta && sel) {
         e.preventDefault()
@@ -258,7 +263,8 @@ export function Sandbox() {
         if (ajuda) setAjuda(false)
         else if (arrasto.current) arrasto.current = null
         else if (sel) setSel(null)
-        else setFerr('selecionar')
+        else if (ferr !== 'selecionar') setFerr('selecionar')
+        else setTelaCheia(false)
         visor.current?.mostrarPrevia(null)
       }
       else if (k === 'q') visor.current?.girarVista(1)
@@ -312,7 +318,7 @@ export function Sandbox() {
   const texturaAtiva = ferr === 'piso' || ferr === 'parede'
 
   return (
-    <div className="flex h-[calc(100dvh-8rem)] min-h-[560px] flex-col overflow-hidden rounded-lg border border-borda bg-noite lg:h-[calc(100dvh-5rem)]">
+    <div className={`flex flex-col overflow-hidden bg-noite ${telaCheia ? 'fixed inset-0 z-50' : 'h-[calc(100dvh-8rem)] min-h-[560px] rounded-lg border border-borda lg:h-[calc(100dvh-2rem)]'}`}>
       {/* barra de cima: arquivo à esquerda, histórico, salvar à direita */}
       <div className="flex items-center gap-3 border-b border-borda px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -331,6 +337,8 @@ export function Sandbox() {
           <Botao titulo="Refazer (Ctrl+Y)" onClick={() => setHist(refazer)} off={!hist.futuro.length}>↷</Botao>
         </div>
         <span className="flex-1" />
+        <Botao titulo="Mostrar ou esconder o painel (Tab)" onClick={() => setPainel((v) => !v)}>{painel ? 'Esconder painel' : 'Mostrar painel'}</Botao>
+        <Botao titulo="Tela cheia (T)" onClick={() => setTelaCheia((v) => !v)}>{telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}</Botao>
         <Arquivo
           onNovo={() => podeDescartar() && carregar(novaCena(), guardar.novoId())}
           onAbrir={(r) => podeDescartar() && guardar.abrir(r).then((c) => carregar(c, r.id)).catch((e: Error) => setMsg(e.message))}
@@ -344,7 +352,7 @@ export function Sandbox() {
         </button>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[76px_minmax(0,1fr)_300px]">
+      <div className={`grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] ${painel ? 'grid-cols-[76px_minmax(0,1fr)_300px] xl:grid-cols-[76px_minmax(0,1fr)_360px]' : 'grid-cols-[76px_minmax(0,1fr)]'}`}>
         {/* ferramentas, em grupos */}
         <nav aria-label="Ferramentas" className="flex flex-col overflow-y-auto border-r border-borda px-1.5 py-2">
           {GRUPOS.map((g) => (
@@ -352,7 +360,7 @@ export function Sandbox() {
               <p className="hud mb-1 px-1 text-[9px] uppercase tracking-wider text-apagado">{g}</p>
               {FERRAMENTAS.filter((f) => f.grupo === g).map((f) => (
                 <button
-                  key={f.id} onClick={() => setFerr(f.id)} title={`${f.nome} (${f.tecla}) — ${f.dica}`} aria-pressed={ferr === f.id}
+                  key={f.id} onClick={() => { setFerr(f.id); if (f.grupo === 'Construir' || f.id === 'objeto') { setAba('catalogo'); setPainel(true) } }} title={`${f.nome} (${f.tecla}) — ${f.dica}`} aria-pressed={ferr === f.id}
                   className={`relative mb-0.5 flex w-full flex-col items-center gap-0.5 rounded-md py-1.5 text-[11px] font-medium transition-colors ${ferr === f.id ? 'bg-osso text-noite' : 'text-osso-2 hover:bg-chao hover:text-osso'}`}
                 >
                   {f.icone}{f.nome}
@@ -384,11 +392,19 @@ export function Sandbox() {
               {texturaAtiva ? <> · {(ferr === 'piso' ? TEXTURAS_PISO[texPiso] : TEXTURAS_PAREDE[texParede])?.nome}</> : null}
               <span className="ml-1.5 text-osso-2">{ferr === 'objeto' && !item ? 'Escolha um item no catálogo à direita' : def.dica}</span></span>
           </div>
-          {vazio && (
-            <div className="pointer-events-none absolute inset-x-0 top-1/3 text-center">
-              <p className="text-base font-semibold">Cenário vazio</p>
-              <p className="mt-1 text-sm text-osso-2">Comece pelo <b>Piso</b> (2), levante <b>Paredes</b> (3) e coloque itens do catálogo</p>
-              <p className="hud mt-2 text-apagado">botão esquerdo usa a ferramenta · direito olha em volta · W A S D voa · Espaço sobe · C desce · roda dá zoom</p>
+          {vazio && ferr === 'selecionar' && (
+            <div className="pointer-events-none absolute inset-0 grid place-items-center p-4">
+              <div className="pointer-events-auto max-w-sm rounded-lg border border-borda bg-noite/90 p-4 text-center backdrop-blur">
+                <p className="text-base font-semibold">Cenário vazio</p>
+                <p className="mt-1 text-sm text-osso-2">Chão, depois paredes, depois os itens.</p>
+                <div className="mt-3 grid grid-cols-3 gap-1.5">
+                  {([['piso', '1. Piso'], ['parede', '2. Paredes'], ['objeto', '3. Itens']] as const).map(([id, nome]) => (
+                    <button key={id} onClick={() => { setFerr(id); setAba('catalogo'); setPainel(true) }}
+                      className="rounded-md border border-borda px-2 py-1.5 text-xs font-semibold hover:border-osso-2 hover:bg-chao">{nome}</button>
+                  ))}
+                </div>
+                <p className="hud mt-3 text-apagado">aperte ? para ver todos os atalhos</p>
+              </div>
             </div>
           )}
           {ajuda && <Ajuda onFechar={() => setAjuda(false)} />}
@@ -415,7 +431,7 @@ export function Sandbox() {
         </div>
 
         {/* painel direito */}
-        <aside className="flex min-h-0 flex-col border-l border-borda">
+        <aside className={`min-h-0 flex-col border-l border-borda ${painel ? 'flex' : 'hidden'}`}>
           <div className="flex border-b border-borda text-sm" role="tablist">
             {([['catalogo', texturaAtiva ? (ferr === 'piso' ? 'Pisos' : 'Paredes') : 'Catálogo'], ['cenario', 'Cenário']] as const).map(([k, nome]) => (
               <button key={k} role="tab" aria-selected={aba === k} onClick={() => setAba(k)}
@@ -456,7 +472,7 @@ export function Sandbox() {
           )}
 
           {/* propriedades */}
-          <div className="border-t border-borda bg-chao/40 p-3 text-sm">
+          <div className={`border-t border-borda bg-chao/40 p-3 text-sm ${objSel || (ferr === 'objeto' && item) ? '' : 'hidden'}`}>
             {objSel ? (
               <div className="space-y-2">
                 <div className="flex items-center gap-2.5">
@@ -486,7 +502,7 @@ export function Sandbox() {
                   <button className="mt-0.5 text-osso-2 underline hover:text-osso" onClick={() => setRot((r) => ((r + 1) % 4) as Rot)}>Girar (R)</button>
                 </div>
               </div>
-            ) : <p className="text-xs text-apagado">Nada selecionado. Use <b>Selecionar</b> (1) e clique num objeto.</p>}
+            ) : null}
           </div>
         </aside>
       </div>
@@ -495,8 +511,8 @@ export function Sandbox() {
       <div className="hud flex flex-wrap gap-4 border-t border-borda px-3 py-1.5 text-apagado">
         <span className="w-20">{ponto ? `Tile ${ponto.tile.x}, ${ponto.tile.z}` : 'Tile —'}</span>
         <span>{andar === 0 ? 'Térreo' : `${andar}º andar`}</span>
-        <span className="hidden xl:inline">Voar: WASD, Espaço, C, Shift</span>
-        <span className="hidden lg:inline">Ctrl+S salva · Ctrl+Z desfaz · Ctrl+D duplica · Del apaga · Esc cancela</span>
+        <span className="hidden xl:inline">{cena.largura}×{cena.profundidade} · {cena.objetos.length} objetos · {formatarHora(cena.hora)}</span>
+        <button className="underline-offset-2 hover:text-osso-2 hover:underline" onClick={() => setAjuda((v) => !v)}>? atalhos</button>
         <span className="flex-1" />
         <span title={lista.map((a) => a.texto).join('\n')} className={lista.length ? 'text-alerta' : ''}>
           {lista.length ? `⚠ ${lista.length} aviso(s): ${lista[0].texto}${lista.length > 1 ? '…' : ''}` : '✓ sem avisos'}
@@ -509,7 +525,7 @@ export function Sandbox() {
 function Botao({ titulo, onClick, off, perigo, children }: { titulo: string; onClick: () => void; off?: boolean; perigo?: boolean; children: ReactNode }) {
   return (
     <button title={titulo} aria-label={titulo} onClick={onClick} disabled={off}
-      className={`rounded-md border border-borda bg-noite/85 px-2 py-1 text-xs backdrop-blur disabled:opacity-40 ${perigo ? 'text-sangue hover:border-sangue' : 'text-osso hover:border-osso-2'}`}>
+      className={`whitespace-nowrap rounded-md border border-borda bg-noite/85 px-2 py-1 text-xs backdrop-blur disabled:opacity-40 ${perigo ? 'text-sangue hover:border-sangue' : 'text-osso hover:border-osso-2'}`}>
       {children}
     </button>
   )
@@ -671,7 +687,7 @@ function PainelCatalogo({ itens, item, recentes, onEscolher }: { itens: ItemCata
         </label>
       </div>
       <div ref={lista} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-3">
-        <ul className="grid grid-cols-3 gap-1.5">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-1.5">
           {filtrados.slice(0, 120).map((i) => (
             <li key={i.id} className="min-w-0">
               <button onClick={() => onEscolher(i)} title={`${nomeCurto(i)}\n${i.id}${i.etapa !== 'aprovado' ? `\n(${i.etapa})` : ''}`} aria-pressed={item?.id === i.id}
@@ -728,7 +744,7 @@ function Arquivo({ onNovo, onAbrir, onImportar, onExportar, onErro }: {
   const item = 'block w-full px-3 py-1.5 text-left text-sm hover:bg-chao'
   return (
     <div className="relative">
-      <button onClick={() => setAberto((a) => !a)} className="rounded-md border border-borda px-2 py-1 text-xs hover:border-osso-2" aria-expanded={aberto}>Arquivo ▾</button>
+      <button onClick={() => setAberto((a) => !a)} className="whitespace-nowrap rounded-md border border-borda px-2 py-1 text-xs hover:border-osso-2" aria-expanded={aberto}>Arquivo ▾</button>
       <input ref={arq} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onImportar(f); e.target.value = '' }} />
       {aberto && (
         <div className="absolute right-0 z-10 mt-1 w-60 rounded-md border border-borda bg-noite py-1 shadow-lg" onMouseLeave={() => setAberto(false)}>

@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-10 · bruno (Claude) · Sandbox, uso e layout: catálogo com nomes curtos, grupos e recentes; modelo transparente antes de colocar; setas, P, F, T, Tab e ajuda (?); voo não para mais depois de clicar num botão; tela cheia, painel que esconde e mais área para o visor.
 - 2026-12-10 · bruno (Claude) · Sandbox: animais (49), zumbis (16) e o sobrevivente com a malha do jogo, parados na pose do vídeo (`projeto/pipeline/figuras.mjs` gera, `sandbox_modelos.py` sobe).
 - 2026-12-10 · bruno (Claude) · Catálogo em cenas: campo `cena` no `catalogo.json` (como cada item entra numa cena e onde funciona; sem versão nova); `projeto/cena.js` monta no vídeo a `.cena.json` da Sandbox e `cena.html` gera folhas de revisão; Sandbox com voo livre (WASD, Espaço, C, botão direito olha), paredes certas dos dois lados e sem frestas, e malhas dos objetos de `models.js` (aparecem depois de rodar `sandbox_modelos.py`).
 - 2026-12-10 · bruno (Claude) · Carros normal, pickup, luxury, modern, modern2 e sports: rodas no lugar (saíram as malhas antigas de `models.js`, mesmo defeito do táxi; passam a valer as malhas do script do jogo, com o tamanho real).
