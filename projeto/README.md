@@ -48,7 +48,11 @@ Ligar no cfg do episódio: `window.EP = { pz: true, itens: ['Item_Hammer', ...],
 - **Fichas de conferência**: `python3 pipeline/fichas.py` -> `out/fichas/` (zumbis, personagem, veículos, itens). Bancada: `node pipeline/shot.mjs "pztest.html?z=1&a=0&b=8" foto.png`.
 - Exemplo completo: `ep90.*` = episódio 08 com os modelos do jogo (só para teste; não publicar).
 - O build confere: `pz: true` (aviso), ícone inexistente (erro), ícone 3D fora de `EP.itens` (erro).
-- **Luz dos elementos** (09/12, `luz.js`): `const L = luz('fogueira' | 'fogo' | 'lareira' | 'Base.HandTorch' | 'Base.CandleLit' ..., { minutos, fora, raio }); L.set(f, x, z, k, ang)`. Cor, raio e cone do jogo (itens: `assets/luzes.js`, de `pipeline/pz/luzes_itens.py`). Clareia o chão (ladrilhos) e os modelos; NÃO mexe na luz do ambiente (`light()`/`tileLuz`, que é de cada vídeo).
+- **Luz dinâmica** (10/12, `luzmapa.js` + `luz.js`), como o jogo: grade de luz por canto de ladrilho recalculada a cada quadro; sprites (chão, parede, móvel) e modelos leem a mesma luz; parede bloqueia, janela deixa passar. Desligada por padrão (cena que não chama não muda).
+  `const LM = luzMapa(C, { i0, j0, i1, j1, ambiente: 'noite' })` (ambiente fixo: 'noite' | 'solBaixo' | 'solAlto' ou 0..1; só muda com `LM.ambiente(t)`);
+  fontes: `const L = luz('fogueira' | 'fogo' | 'lareira' | 'Base.HandTorch' | 'Base.CandleLit' ..., { minutos, fora, raio })` e a cada quadro `L.set(f, x, z, k, ang)` + `LM.update(f)`
+  (k 0 = apagada; ang = direção da lanterna, o ry do personagem). Cor, raio e cone do jogo (itens: `assets/luzes.js`, de `pipeline/pz/luzes_itens.py`); a curva de queda é aproximada (o jogo calcula em C++).
+  Catálogo: `catalogo.html?id=...&luz=noite|solBaixo|solAlto|0..1`; `&controle=1` = controle deslizante em tempo real. Os mapas dos cenários saem em 3 versões (Central > Mapas: controle "Luz").
 - **Neblina do jogo** (09/12): `CEN.neblina(f, k, { at: [x, y, z] })` (texturas `media/textures/weather`). **Moodle do HUD**: `moodle.js` (cor por nível e balanço do jogo); `H.moodle(..., nivel)`.
 - **Sprites por família** (09/12): `assets/tiles/familias.js` (gerado por `pipeline/pz/tiles_familias.py` depois de trazer sprites novos) → itens `cenario.sprites_*` do catálogo.
 

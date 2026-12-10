@@ -50,6 +50,8 @@ def main():
     js = '// GERADO por pipeline/pz/tiles_familias.py (não editar): sprites de assets/tiles por família, com o tipo da definição do jogo\n'
     js += 'export const NOMES = ' + json.dumps(nomes, ensure_ascii=False) + ';\n'
     js += ''.join('export const %s = %s;\n' % (k, json.dumps(v)) for k, v in out.items())
+    jan = sorted(n for n in sp if D.get(n, set()) & {'WindowN', 'WindowW'})   # luzmapa.js: a luz passa pela janela
+    js += 'export const JANELAS = %s;\n' % json.dumps(jan)
     open(os.path.join(TILES, 'familias.js'), 'w', encoding='utf-8', newline='\n').write(js)
     print({k: len(v) for k, v in out.items()}, 'sobra:', sobra)
 
