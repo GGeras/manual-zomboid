@@ -15,6 +15,7 @@ import { Episodios } from './paginas/episodios'
 import { Ficha } from './paginas/ficha'
 import { Catalogo } from './paginas/catalogo'
 import { Mapas } from './paginas/mapas'
+import { PrimeiraPessoa } from './paginas/primeira-pessoa'
 // Sandbox traz o Three.js: só baixa quando a aba abre
 const Sandbox = lazy(() => import('./paginas/sandbox').then((m) => ({ default: m.Sandbox })))
 
@@ -31,6 +32,7 @@ function AreaDoMembro() {
         <Route path="/catalogo" element={<Catalogo />} />
         <Route path="/mapas" element={<Mapas />} />
         <Route path="/mapas/:id" element={<Mapas />} />
+        <Route path="/primeira-pessoa" element={<PrimeiraPessoa />} />
         <Route path="/sandbox" element={<Suspense fallback={<Carregando />}><Sandbox /></Suspense>} />
         <Route path="*" element={<Vazio>Página não encontrada. <Link to="/" className="underline">Voltar ao painel</Link>.</Vazio>} />
       </Routes>
