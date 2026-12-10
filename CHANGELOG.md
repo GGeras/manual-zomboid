@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-10 · bruno (Claude) · sobras das frentes "mega" (sem commit no PC) salvas em `claude/sobra-mega-{moveis,animais,vegetacao,cenarios,objetos}` e anotadas em `canal/processo/mega-sobras.md`: ~2000 itens a retomar (móveis 1539, animais 328, vegetação 92, texturas 35, objetos 8)
 - 2026-12-10 · bruno (Claude) · limpeza: apagadas as branches `claude/*` já mescladas (11 no GitHub, 26 no PC) e 4 worktrees limpos; `branches.txt` sem as linhas do EP37 e EP39 (branches mescladas: o .bat volta para a main)
 - 2026-12-10 · bruno (Claude) · Central: botão **Apagar** em item que já saiu do catálogo do repo (Catálogo e Mapas), para sumir antes da carência de 7 dias; leva anotações e nichos. Banco: função `catalogo_apagar_item` (só membro, só item fora do catálogo), migração `20261210090000_catalogo_apagar.sql` (**falta aplicar** no Supabase da Central)
 - 2026-12-10 · bruno (Claude) · catálogo e Central > Mapas: saem `cenario.ARBUSTO_FRUTA`, `animalParado`, `borda` e `enfeita` (auxiliares do cenarios.js, não cenários; estavam sem prévia). Mapas: no topo só os lugares (com mapa ou no registro); abaixo, separada, a seção "Elementos dos cenários" (clima, chuva, neblina, sprites por família, raio) com a prévia e link para o catálogo. Os antigos marcados como ruído em 07/12 somem da Central pela carência de 7 dias
