@@ -5,28 +5,37 @@
 import * as THREE from 'three'
 import type { Cena, Luz, Objeto, Parede } from './cena'
 import { tamanhoGirado } from './cena'
+import { ALTURA_PAREDE_JOGO, projetarUV, type SpriteTile } from './projecao'
 
-export const ALTURA_ANDAR = 3
-export const ALTURA_PAREDE = 2.7
-export const ESPESSURA_PAREDE = 0.12
-const PORTA = { base: 0, topo: 2.1, largura: 0.8 }
-const JANELA = { base: 0.9, topo: 2.0, largura: 0.8 }
+/** Andar = altura de uma parede do jogo, como no tiles.js (2º andar em WALL_H). */
+export const ALTURA_PAREDE = ALTURA_PAREDE_JOGO
+export const ALTURA_ANDAR = ALTURA_PAREDE_JOGO
+export const ESPESSURA_PAREDE = 0.06
+const PORTA = { base: 0, topo: 2.05, largura: 0.8 }
 
-/** Texturas de teste (cor chapada). As do jogo entram depois, pelo mesmo id. */
-export const TEXTURAS_PISO: Record<string, { nome: string; cor: string }> = {
-  grama: { nome: 'Grama', cor: '#4f6b34' },
-  terra: { nome: 'Terra', cor: '#6b5236' },
-  asfalto: { nome: 'Asfalto', cor: '#3a3a3c' },
-  concreto: { nome: 'Concreto', cor: '#8b8a85' },
-  madeira: { nome: 'Madeira', cor: '#8a6440' },
-  ladrilho: { nome: 'Ladrilho', cor: '#c9c3b4' },
+const n4 = (p: string, ids: number[]) => ids.map((i) => p + i)
+/**
+ * Pisos do jogo: mesma paleta do projeto/cenarios.js (PISO). Vários sprites = variação por ladrilho.
+ * `cor` = tom enquanto o sprite não carrega (ou sem as malhas subidas).
+ */
+export const TEXTURAS_PISO: Record<string, { nome: string; cor: string; sprites: string[] }> = {
+  grama: { nome: 'Grama', cor: '#4f6b34', sprites: n4('blends_natural_01_', [16, 21, 22, 23]) },
+  terra: { nome: 'Terra', cor: '#6b5236', sprites: n4('blends_natural_01_', [64, 69, 70, 71]) },
+  asfalto: { nome: 'Asfalto', cor: '#3a3a3c', sprites: n4('floors_exterior_street_01_', [0, 1, 2, 3, 4, 5]) },
+  calcada: { nome: 'Calçada', cor: '#8b8a85', sprites: n4('floors_exterior_tilesandstone_01_', [0, 1, 2]) },
+  madeira: { nome: 'Madeira', cor: '#8a6440', sprites: ['floors_interior_tilesandwood_01_42'] },
+  cozinha: { nome: 'Piso de cozinha', cor: '#c9c3b4', sprites: ['floors_interior_tilesandwood_01_0'] },
 }
-export const TEXTURAS_PAREDE: Record<string, { nome: string; cor: string }> = {
-  tijolo: { nome: 'Tijolo', cor: '#8c4a36' },
-  reboco: { nome: 'Reboco', cor: '#d8d0bd' },
-  madeira: { nome: 'Madeira', cor: '#7a5a3a' },
-  cerca: { nome: 'Cerca', cor: '#6f6a5f' },
+/** Paredes do jogo: paleta PAR do projeto/cenarios.js — [W, N, canto, janela W, janela N]. */
+export const TEXTURAS_PAREDE: Record<string, { nome: string; cor: string; sprites: string[] }> = {
+  siding: { nome: 'Tábuas (fachada)', cor: '#d8d0bd', sprites: [32, 33, 34, 40, 41].map((i) => 'walls_exterior_house_01_' + i) },
+  tijolo: { nome: 'Tijolo', cor: '#8c4a36', sprites: [4, 5, 6, 12, 13].map((i) => 'walls_exterior_house_01_' + i) },
+  bege: { nome: 'Interna bege', cor: '#cdbb98', sprites: [36, 37, 38, 44, 45].map((i) => 'walls_interior_house_01_' + i) },
+  tora: { nome: 'Toras', cor: '#7a5a3a', sprites: [0, 1, 2, 8, 9].map((i) => 'walls_logs_' + i) },
 }
+/** Tom dos sprites (já vêm iluminados pelo jogo), como tileLuz() do tiles.js. */
+const TOM_SPRITE: Record<Luz, string> = { dia: '#ffffff', entardecer: '#e8c4a0', noite: '#6a7290' }
+
 /** Cor e altura do marcador provisório por categoria do catálogo. */
 export const MARCADOR: Record<string, { cor: string; altura: number }> = {
   movel: { cor: '#b08850', altura: 0.9 },
@@ -44,8 +53,20 @@ export type OpcoesMontagem = {
   andarVisivel?: number
   /** Mesh do catálogo; null = marcador. */
   modelo?: (o: Objeto) => THREE.Object3D | null
+  /** Sprite de piso/parede do jogo, se já carregado; null = cor de teste. */
+  sprite?: (nome: string) => SpriteTile | null
   selecionado?: string | null
 }
+
+const cacheSprite = new Map<string, THREE.MeshBasicMaterial>()
+function materialSprite(s: SpriteTile, tom: string) {
+  const k = `${s.tex.uuid}|${tom}`
+  let m = cacheSprite.get(k)
+  if (!m) { m = new THREE.MeshBasicMaterial({ map: s.tex, color: tom, alphaTest: 0.45, side: THREE.DoubleSide }); cacheSprite.set(k, m) }
+  return m
+}
+/** Variação estável por ladrilho (mesma conta do tiles.js chao()). */
+const variacao = (lista: string[], x: number, z: number) => lista[Math.abs((x * 7349 + z * 1931) % lista.length)]
 
 const cacheMat = new Map<string, THREE.MeshStandardMaterial>()
 function material(cor: string) {
@@ -59,27 +80,40 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
   raiz.name = 'cena'
   const topo = op.andarVisivel ?? c.andares - 1
 
-  // pisos: um InstancedMesh por textura e andar
-  const grupos = new Map<string, { andar: number; tex: string; tiles: { x: number; z: number }[] }>()
+  // pisos: um InstancedMesh por sprite (ou cor de teste) e andar
+  const tom = TOM_SPRITE[c.luz]
+  const grupos = new Map<string, { andar: number; sprite: SpriteTile | null; cor: string; tiles: { x: number; z: number }[] }>()
   for (const p of c.pisos) {
     if (p.andar > topo) continue
-    const k = `${p.andar}|${p.tex}`
-    if (!grupos.has(k)) grupos.set(k, { andar: p.andar, tex: p.tex, tiles: [] })
+    const def = TEXTURAS_PISO[p.tex]
+    const nome = def ? variacao(def.sprites, p.x, p.z) : ''
+    const s = nome ? op.sprite?.(nome) ?? null : null
+    const k = `${p.andar}|${s ? nome : 'cor:' + (def?.cor ?? '#777777')}`
+    if (!grupos.has(k)) grupos.set(k, { andar: p.andar, sprite: s, cor: def?.cor ?? '#777777', tiles: [] })
     grupos.get(k)!.tiles.push(p)
   }
-  const geoPiso = new THREE.BoxGeometry(1, 0.05, 1)
   const m4 = new THREE.Matrix4()
-  for (const g of grupos.values()) {
-    const cor = TEXTURAS_PISO[g.tex]?.cor ?? '#777777'
-    const im = new THREE.InstancedMesh(geoPiso, material(cor), g.tiles.length)
-    g.tiles.forEach((t, i) => im.setMatrixAt(i, m4.makeTranslation(t.x + 0.5, g.andar * ALTURA_ANDAR + 0.025, t.z + 0.5)))
+  for (const [k, g] of grupos) {
+    let geo: THREE.BufferGeometry, mat: THREE.Material
+    if (g.sprite) {
+      // UV um pouco para dentro (0,955): sem fresta entre ladrilhos, como no tiles.js
+      geo = new THREE.PlaneGeometry(1.01, 1.01).rotateX(-Math.PI / 2)
+      geo.setAttribute('uv', projetarUV(new THREE.PlaneGeometry(0.955, 0.955).rotateX(-Math.PI / 2), g.sprite).attributes.uv)
+      mat = materialSprite(g.sprite, tom)
+    } else {
+      geo = new THREE.BoxGeometry(1, 0.05, 1).translate(0, -0.013, 0)
+      mat = material(g.cor)
+    }
+    const im = new THREE.InstancedMesh(geo, mat, g.tiles.length)
+    g.tiles.forEach((t, i) => im.setMatrixAt(i, m4.makeTranslation(t.x + 0.5, g.andar * ALTURA_ANDAR + 0.012, t.z + 0.5)))
     im.receiveShadow = true
-    im.name = `piso:${g.andar}:${g.tex}`
+    im.renderOrder = -1
+    im.name = `piso:${k}`
     raiz.add(im)
   }
 
   // paredes
-  for (const p of c.paredes) if (p.andar <= topo) raiz.add(montarParede(p))
+  for (const p of c.paredes) if (p.andar <= topo) raiz.add(montarParede(p, op.sprite, tom))
 
   // objetos
   for (const o of c.objetos) {
@@ -93,6 +127,8 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
     const real = op.modelo?.(o)
     let altura = marcador(o.categoria).altura
     if (real) {
+      // sprite de móvel: desenho de uma direção só, não gira com o objeto (gira só a ocupação)
+      if (real.userData.sprite) real.rotation.y = o.rot * (Math.PI / 2)
       g.add(real)
       altura = new THREE.Box3().setFromObject(real).max.y
     } else {
@@ -118,39 +154,43 @@ function contorno(o: Objeto, h: number) {
   return helper
 }
 
-/** Parede numa borda; porta/janela = peças em volta do vão. */
-export function montarParede(p: Parede): THREE.Group {
+/**
+ * Parede na borda N ('n') ou W ('o') do ladrilho (x, z), com o sprite do jogo projetado como no tiles.js.
+ * Janela = sprite de janela do jogo; porta = vão recortado na parede.
+ * Geometria relativa ao centro do ladrilho (é a referência da projeção).
+ */
+export function montarParede(p: Parede, sprite?: (n: string) => SpriteTile | null, tom = '#ffffff'): THREE.Group {
   const g = new THREE.Group()
   g.name = `parede:${p.andar}:${p.x}:${p.z}:${p.lado}`
   g.userData = { parede: { x: p.x, z: p.z, lado: p.lado, andar: p.andar } }
-  const mat = material(TEXTURAS_PAREDE[p.tex]?.cor ?? '#888888')
-  const y0 = p.andar * ALTURA_ANDAR
-  // peças no eixo local x (comprimento 1), depois gira para 'o'
-  const pecas: { x0: number; x1: number; y0: number; y1: number }[] = []
-  const vao = p.abertura === 'porta' ? PORTA : p.abertura === 'janela' ? JANELA : null
-  if (!vao) pecas.push({ x0: 0, x1: 1, y0: 0, y1: ALTURA_PAREDE })
-  else {
-    const a = (1 - vao.largura) / 2, b = a + vao.largura
-    pecas.push({ x0: 0, x1: a, y0: 0, y1: ALTURA_PAREDE }, { x0: b, x1: 1, y0: 0, y1: ALTURA_PAREDE })
-    pecas.push({ x0: a, x1: b, y0: vao.topo, y1: ALTURA_PAREDE })
-    if (vao.base > 0) pecas.push({ x0: a, x1: b, y0: 0, y1: vao.base })
-  }
+  const def = TEXTURAS_PAREDE[p.tex]
+  const n = p.lado === 'o' ? 0 : 1
+  const nome = def ? (p.abertura === 'janela' ? def.sprites[n + 3] : def.sprites[n]) : null
+  const s = nome ? sprite?.(nome) ?? null : null
+  const mat = s ? materialSprite(s, tom) : material(def?.cor ?? '#888888')
+  // peças ao longo da borda: u de 0 a 1
+  const pecas: { u0: number; u1: number; y0: number; y1: number }[] = []
+  if (p.abertura === 'porta') {
+    const a = (1 - PORTA.largura) / 2, b = a + PORTA.largura
+    pecas.push({ u0: 0, u1: a, y0: 0, y1: ALTURA_PAREDE }, { u0: b, u1: 1, y0: 0, y1: ALTURA_PAREDE }, { u0: a, u1: b, y0: PORTA.topo, y1: ALTURA_PAREDE })
+  } else pecas.push({ u0: 0, u1: 1, y0: 0, y1: ALTURA_PAREDE })
   for (const q of pecas) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(q.x1 - q.x0, q.y1 - q.y0, ESPESSURA_PAREDE), mat)
-    m.position.set((q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, 0)
+    const geo = new THREE.BoxGeometry(q.u1 - q.u0, q.y1 - q.y0, ESPESSURA_PAREDE)
+    if (p.lado === 'o') geo.rotateY(Math.PI / 2)
+    const meio = -0.5 + (q.u0 + q.u1) / 2
+    geo.translate(p.lado === 'n' ? meio : -0.5, (q.y0 + q.y1) / 2, p.lado === 'n' ? -0.5 : meio)
+    if (s) projetarUV(geo, s)
+    const m = new THREE.Mesh(geo, mat)
     m.castShadow = m.receiveShadow = true
     g.add(m)
   }
-  if (p.abertura === 'janela') {
-    const vidro = new THREE.Mesh(
-      new THREE.BoxGeometry(JANELA.largura, JANELA.topo - JANELA.base, 0.02),
-      new THREE.MeshStandardMaterial({ color: '#9fc4d8', transparent: true, opacity: 0.35 }),
-    )
-    vidro.position.set(0.5, (JANELA.base + JANELA.topo) / 2, 0)
+  if (p.abertura === 'janela' && !s) {
+    const vidro = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.1, 0.02), new THREE.MeshStandardMaterial({ color: '#9fc4d8', transparent: true, opacity: 0.35 }))
+    if (p.lado === 'o') vidro.rotation.y = Math.PI / 2
+    vidro.position.set(p.lado === 'n' ? 0 : -0.5, 1.45, p.lado === 'n' ? -0.5 : 0)
     g.add(vidro)
   }
-  g.position.set(p.x, y0, p.z)
-  if (p.lado === 'o') g.rotation.y = -Math.PI / 2
+  g.position.set(p.x + 0.5, p.andar * ALTURA_ANDAR, p.z + 0.5)
   return g
 }
 

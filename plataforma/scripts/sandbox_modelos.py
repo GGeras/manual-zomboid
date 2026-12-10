@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Sobe as malhas dos objetos do jogo para a Sandbox da Central. Só biblioteca padrão.
+"""Sobe malhas, sprites e skins do jogo para a Sandbox da Central (regra 14). Só biblioteca padrão.
 
   python plataforma/scripts/sandbox_modelos.py            # sobe o que mudou
   python plataforma/scripts/sandbox_modelos.py --simular  # só lista
 
-Lê projeto/assets/pz/itens/<Cat>.js (malha + textura do jogo, regra 14) e grava no bucket privado
-'catalogo' em modelos/itens/<Cat>.json. A Central baixa o arquivo da categoria quando o item entra na cena.
-Pula o arquivo cujo hash já está no ar (modelos/itens/_hash.json).
+Bucket privado 'catalogo', pasta modelos/:
+  itens/<Cat>.json          <- projeto/assets/pz/itens/<Cat>.js      (objetos: malha + textura)
+  tiles/meta.json + <n>.png <- projeto/assets/tiles/                 (móveis: sprite do jogo numa caixa 3D)
+  veiculos/_index.json, <car>.json, skins/<s>.png <- projeto/assets/pz/veiculos/
+Pula o que já está no ar com o mesmo hash (modelos/_hash.json).
 Precisa de SUPABASE_SECRET_KEY (igual ao catalogo_central.py).
 """
 import hashlib
@@ -17,44 +19,64 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from catalogo_central import RAIZ, env, req  # noqa: E402
 
-PASTA = RAIZ / 'projeto' / 'assets' / 'pz' / 'itens'
-PREFIXO = 'export default '
+ASSETS = RAIZ / 'projeto' / 'assets'
 
 
-def como_json(f: Path) -> bytes:
-    t = f.read_text(encoding='utf-8').strip()
-    if not t.startswith(PREFIXO):
-        raise SystemExit(f'{f.name}: formato inesperado (falta "{PREFIXO}")')
-    t = t[len(PREFIXO):].rstrip(';')
-    json.loads(t)  # confere
-    return t.encode('utf-8')
+def js_para_json(f: Path) -> bytes:
+    """`export default {...}` (com comentários antes) -> JSON."""
+    t = f.read_text(encoding='utf-8')
+    i = t.find('export default')
+    if i < 0:
+        raise SystemExit(f'{f}: falta "export default"')
+    s = t[i + len('export default'):].strip().rstrip(';')
+    json.loads(s)  # confere
+    return s.encode('utf-8')
+
+
+def arquivos():
+    """(caminho no bucket, arquivo local, tipo, converter?)"""
+    for p in sorted((ASSETS / 'pz' / 'itens').glob('*.js')):
+        if not p.name.startswith('_'):
+            yield f'itens/{p.stem}.json', p, 'application/json', True
+    yield 'tiles/meta.json', ASSETS / 'tiles' / 'meta.js', 'application/json', True
+    for p in sorted((ASSETS / 'tiles').glob('*.png')):
+        yield f'tiles/{p.name}', p, 'image/png', False
+    V = ASSETS / 'pz' / 'veiculos'
+    yield 'veiculos/_index.json', V / '_index.js', 'application/json', True
+    for p in sorted(V.glob('car_*.js')):
+        yield f'veiculos/{p.stem}.json', p, 'application/json', True
+    for p in sorted((V / 'skins').glob('*.png')):
+        yield f'veiculos/skins/{p.name}', p, 'image/png', False
 
 
 def main():
     simular = '--simular' in sys.argv
-    arquivos = sorted(p for p in PASTA.glob('*.js') if not p.name.startswith('_'))
-    novos = {p.stem: hashlib.sha1(p.read_bytes()).hexdigest()[:12] for p in arquivos}
+    lista = list(arquivos())
+    novos = {k: hashlib.sha1(p.read_bytes()).hexdigest()[:12] for k, p, _, _ in lista}
     if simular:
-        for k, h in novos.items():
-            print(f'{k}  {h}')
-        print(f'{len(novos)} arquivo(s)')
+        for k, p, _, conv in lista:
+            if conv:
+                js_para_json(p)
+        print(f'{len(lista)} arquivo(s) ({sum(p.stat().st_size for _, p, _, _ in lista) // 2**20} MB)')
         return
     url, cab = env()
     try:
-        velhos = req('GET', f'{url}/storage/v1/object/catalogo/modelos/itens/_hash.json', cab)
+        velhos = req('GET', f'{url}/storage/v1/object/catalogo/modelos/_hash.json', cab)
         velhos = velhos if isinstance(velhos, dict) else {}
     except Exception:
         velhos = {}
     subiu = 0
-    for p in arquivos:
-        if velhos.get(p.stem) == novos[p.stem]:
+    for k, p, tipo, conv in lista:
+        if velhos.get(k) == novos[k]:
             continue
-        req('POST', f'{url}/storage/v1/object/catalogo/modelos/itens/{p.stem}.json', cab, como_json(p),
+        corpo = js_para_json(p) if conv else p.read_bytes()
+        req('POST', f'{url}/storage/v1/object/catalogo/modelos/{k}', cab, corpo, tipo=tipo,
             extra={'x-upsert': 'true', 'cache-control': 'max-age=3600'})
         subiu += 1
-        print(f'subiu {p.stem}')
-    req('POST', f'{url}/storage/v1/object/catalogo/modelos/itens/_hash.json', cab, novos, extra={'x-upsert': 'true'})
-    print(f'{subiu} de {len(arquivos)} arquivo(s) enviados')
+        if subiu % 50 == 0:
+            print(f'... {subiu}')
+    req('POST', f'{url}/storage/v1/object/catalogo/modelos/_hash.json', cab, novos, extra={'x-upsert': 'true'})
+    print(f'{subiu} de {len(lista)} arquivo(s) enviados')
 
 
 if __name__ == '__main__':

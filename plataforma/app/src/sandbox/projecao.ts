@@ -1,0 +1,33 @@
+/**
+ * Projeção dos sprites do jogo (igual ao projeto/tiles.js): a câmera do jogo olha de (1, .82, 1);
+ * cada sprite é "pintado" numa forma 3D com UV = posição do vértice na tela do jogo.
+ * Piso e parede são planos: a projeção vira um mapeamento afim e fica certa de qualquer ângulo.
+ */
+import * as THREE from 'three'
+
+export const K = Math.SQRT2 / 128                                    // mundo por pixel do sprite
+export const DIR_JOGO = new THREE.Vector3(1, 0.82, 1).normalize()    // = DIR do engine.js
+export const RT = new THREE.Vector3(1, 0, -1).normalize()            // direita da tela
+export const UP = new THREE.Vector3(0, 1, 0).addScaledVector(DIR_JOGO, -DIR_JOGO.y).normalize()   // cima da tela
+/** Altura de uma parede do jogo (tiles.js WALL_H ≈ 2,45). */
+export const ALTURA_PAREDE_JOGO = (192 * K) / UP.y
+
+export type SpriteTile = { tex: THREE.Texture; w: number; h: number }
+
+/** UV da projeção do jogo; posições relativas ao centro do ladrilho, no chão. */
+export function projetarUV(g: THREE.BufferGeometry, s: Pick<SpriteTile, 'w' | 'h'>) {
+  const p = g.attributes.position, uv = new Float32Array(p.count * 2), v = new THREE.Vector3()
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i)
+    uv[i * 2] = (s.w / 2 + v.dot(RT) / K) / s.w
+    uv[i * 2 + 1] = 1 - (s.h - 32 - v.dot(UP) / K) / s.h
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+  return g
+}
+
+/** Altura da caixa para caber o desenho inteiro (tiles.js autoH). */
+export function alturaCaixa(y0: number, h: number, w = 0.9, d = 0.9) {
+  const back = new THREE.Vector3(-w / 2, 0, -d / 2).dot(UP)
+  return Math.max(0.04, ((h - 32 - y0) * K - back) / UP.y + 0.03)
+}

@@ -9,7 +9,8 @@ Montar um lugar estático com os elementos do catálogo: piso, paredes, portas, 
 | `montador.ts` | cena → Three.js (pisos instanciados, paredes com vão, marcador por categoria, luz dia/entardecer/noite). Sem DOM: será usado também no render. |
 | `visor.ts` | renderer, câmera (vista iso, giro de 90°, zoom), grid do andar ativo, ponteiro (tile, vértice, borda, objeto, parede) e prévia verde/vermelha. |
 | `guardar.ts` | salvar/abrir na tabela `sandbox_cenas` (Supabase, compartilhada); sem a tabela, cai para o navegador. Exportar/importar `.cena.json`. |
-| `modelos.ts` | malha original do jogo (`assets/pz/itens/<Cat>.js#<malha>`) baixada do bucket `catalogo` e montada como o `itemModel` do `pz.js`; ocupação inicial pela medida da malha. |
+| `modelos.ts` | elementos do jogo baixados do bucket `catalogo` (pasta `modelos/`): **objetos** (malha + textura, como `itemModel` do `pz.js`), **móveis** (sprite do jogo numa caixa 3D, como `tiles.js`; o desenho tem uma direção só, girar muda a ocupação), **veículos** (malha + skin + pintura do jogo, rodas). Ocupação inicial pela medida da malha. |
+| `projecao.ts` | projeção dos sprites do jogo (câmera (1, .82, 1)); pisos e paredes usam os sprites das paletas `PISO`/`PAR` do `cenarios.js`. |
 | `../paginas/sandbox.tsx` | a tela (barra, ferramentas 1–7, catálogo, propriedades, status). |
 
 ## Regras do grid (iguais ao jogo)
@@ -22,9 +23,10 @@ Montar um lugar estático com os elementos do catálogo: piso, paredes, portas, 
 
 ## Para ligar (uma vez, com a SUPABASE_SECRET_KEY)
 1. Banco: aplicar `supabase/migrations/20261210120000_sandbox_cenas.sql` no projeto `manual-zomboid`. Até lá a Sandbox salva no navegador e avisa.
-2. Malhas: `python plataforma/scripts/sandbox_modelos.py` (sobe `projeto/assets/pz/itens/*.js` para `catalogo/modelos/itens/`; só o que mudou). Até lá os objetos aparecem como marcador.
+2. Elementos: `python plataforma/scripts/sandbox_modelos.py` (sobe objetos, sprites de móveis/piso/parede e veículos para `catalogo/modelos/`, ~87 MB na 1ª vez; depois só o que mudou). Até lá: objetos como marcador e piso/parede em cor.
 
 ## Próximos passos
-1. Malha de móveis (sprites em caixa 3D), veículos (com skin) e animais, pelo mesmo `modelos.ts`.
-2. Texturas do jogo para piso e parede (hoje: cores de teste, mesmo id).
-3. Render dos vídeos lendo a `.cena.json` pelo mesmo `montador.ts`.
+1. Animais e personagens (malhas com esqueleto) pelo mesmo `modelos.ts`.
+2. Móveis com as 4 direções do jogo (hoje o desenho não gira) e textura da roda dos veículos.
+3. Mais pisos/paredes: extrair os sprites que faltam (grama seca, parede azul) e somar às paletas.
+4. Render dos vídeos lendo a `.cena.json` pelo mesmo `montador.ts`.

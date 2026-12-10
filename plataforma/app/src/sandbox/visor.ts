@@ -126,7 +126,8 @@ export class Visor {
     const r = Math.max(L, P)
     const alvo = new THREE.Vector3(L / 2, this.andar * ALTURA_ANDAR, P / 2)
     this.camera.fov = 40
-    this.camera.position.copy(alvo).add(new THREE.Vector3(r * 0.95, r * 1.05, r * 0.95))
+    // mesma direção da câmera do jogo (engine.js / tiles.js): os sprites dos móveis ficam idênticos ao jogo
+    this.camera.position.copy(alvo).add(new THREE.Vector3(1, 0.82, 1).normalize().multiplyScalar(r * 1.7))
     this.controles.target.copy(alvo)
     this.camera.updateProjectionMatrix()
     this.sujo = true

@@ -10,7 +10,7 @@ import {
 } from '../sandbox/cena'
 import * as guardar from '../sandbox/guardar'
 import { MARCADOR, TEXTURAS_PAREDE, TEXTURAS_PISO } from '../sandbox/montador'
-import { carregarModelo, tamanhoDoModelo } from '../sandbox/modelos'
+import { aoCarregarSprite, modeloDoItem, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
 import { Visor, type Ponto, type Previa } from '../sandbox/visor'
 import type * as THREE from 'three'
 
@@ -43,7 +43,7 @@ export function Sandbox() {
   const [salvo, setSalvo] = useState<Cena | null>(null)
   const [ferr, setFerr] = useState<Ferramenta>('selecionar')
   const [texPiso, setTexPiso] = useState('madeira')
-  const [texParede, setTexParede] = useState('tijolo')
+  const [texParede, setTexParede] = useState('siding')
   const [item, setItem] = useState<ItemCatalogo | null>(null)
   const [rot, setRot] = useState<Rot>(0)
   const [sel, setSel] = useState<string | null>(null)
@@ -77,7 +77,7 @@ export function Sandbox() {
   const pedirModelo = useCallback((id: string) => {
     if (pedidos.current.has(id) || !porId.has(id)) return
     pedidos.current.add(id)
-    carregarModelo(porId.get(id)!.arquivo).then((m) => setModelos((a) => new Map(a).set(id, m)))
+    modeloDoItem(porId.get(id)!).then((m) => setModelos((a) => new Map(a).set(id, m)))
   }, [porId])
   useEffect(() => { for (const o of cena.objetos) pedirModelo(o.item) }, [cena.objetos, pedirModelo])
   useEffect(() => { if (item) pedirModelo(item.id) }, [item, pedirModelo])
@@ -87,9 +87,13 @@ export function Sandbox() {
     return m ? tamanhoDoModelo(m) : TAMANHO[i.categoria] ?? [1, 1]
   }
 
+  // sprites de piso/parede chegam aos poucos: cada um que chega remonta a cena
+  const [spritesVersao, setSpritesVersao] = useState(0)
+  useEffect(() => aoCarregarSprite(() => setSpritesVersao((v) => v + 1)), [])
+
   useEffect(() => {
-    visor.current?.atualizar(cena, andar, { selecionado: sel, modelo: (o) => modelos.get(o.item)?.clone() ?? null })
-  }, [cena, andar, sel, modelos])
+    visor.current?.atualizar(cena, andar, { selecionado: sel, modelo: (o) => modelos.get(o.item)?.clone() ?? null, sprite: spriteTile })
+  }, [cena, andar, sel, modelos, spritesVersao])
   useEffect(() => { if (andar >= cena.andares) setAndar(cena.andares - 1) }, [cena.andares, andar])
   useEffect(() => { if (sel && !cena.objetos.some((o) => o.uid === sel)) setSel(null) }, [cena, sel])
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 2500); return () => clearTimeout(t) }, [msg])
@@ -404,7 +408,7 @@ function Texturas({ titulo, opcoes, valor, onChange }: { titulo: string; opcoes:
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-3">
       <p className="mb-2 text-sm font-semibold">{titulo}</p>
-      <p className="hud mb-2 text-apagado">texturas de teste · as do jogo entram depois</p>
+      <p className="hud mb-2 text-apagado">sprites do jogo (paleta dos cenários do canal)</p>
       <ul className="grid grid-cols-2 gap-1.5">
         {Object.entries(opcoes).map(([id, t]) => (
           <li key={id}>
