@@ -12,6 +12,9 @@ Para adicionar um sprite novo:
 Como são usados: `tiles.js` pinta cada sprite numa forma 3D simples (parede, caixa, chão) com a projeção da câmera do engine,
 que é a mesma do jogo (2:1, 30°). Assim o cenário fica igual ao do jogo e o personagem 3D entra na frente/atrás certo.
 
+## 4 lados dos móveis
+`giros.js` (gerado por `python pipeline/pz/tiles_giros.py`) dá, para cada móvel do catálogo, os sprites `[S, E, N, W]` pela propriedade `Facing` da definição do jogo e extrai os que faltam. O `cena.js` e a Sandbox trocam o desenho com o giro. Mesas de centro e alta só têm S e E no jogo.
+
 ## Árvores grandes (`*JUMBO*`, 384×512)
 As árvores de `Tiles2x.pack` (`e_redmaple_1_15` etc.) são cortadas no topo do ladrilho: no jogo, árvore grande é desenhada com o `JumboTrees2x.pack`.
 Cada JUMBO tem a mesma âncora do ladrilho normal (centro x = 192, base do ladrilho y = 480), então `placa()` funciona igual.

@@ -6,6 +6,7 @@
 import { THREE, scene, PZ, S as SOBREV, Z, pose } from './engine.js';
 import * as TL from './tiles.js';
 import META from './assets/tiles/meta.js';
+import GIROS from './assets/tiles/giros.js';
 
 const n4 = (p, ids) => ids.map(i => p + i);
 // mesmas chaves e sprites de plataforma/app/src/sandbox/montador.ts (mudou lá, muda aqui)
@@ -73,7 +74,9 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     const girado = o.rot % 2 ? [o.d, o.w] : [o.w, o.d];
     const cx = o.x + (girado[0] - 1) / 2, cz = o.z + (girado[1] - 1) / 2, y = o.andar * TL.WALL_H;
     const por = (obj, frente) => { obj.position.set(cx, y, cz); obj.rotation.y = frente + giro(o.rot); C.G.add(obj); return obj; };
-    if (c.como === 'sprite') { const m = C.obj(c.sprite, cx, cz); m.position.y = y; }
+    if (c.como === 'sprite') {   // o giro troca o desenho (lados [S, E, N, W] do jogo); sem o lado, fica o do catálogo
+      const l = GIROS[c.sprite], base = l ? l.indexOf(c.sprite) : -1, nome = base >= 0 && l[(base - o.rot + 4) % 4] || c.sprite;
+      const m = C.obj(nome, cx, cz); m.position.y = y; }
     else if (c.como === 'malha') { const g = new THREE.Group(); g.add(PZ.itemModel(c.malha, c.tex)); por(g, FRENTE.malha); }
     else if (c.como === 'iso') { const g = new THREE.Group(); g.add(PZ.objetoIso(c.nome)); por(g, FRENTE.malha); }
     else if (c.como === 'veiculo') por(PZ.vehicle(c.tipo, 'vermelho'), FRENTE.veiculo);

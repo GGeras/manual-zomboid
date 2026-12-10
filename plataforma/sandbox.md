@@ -39,6 +39,6 @@ Câmera (voo livre): W A S D anda · Espaço sobe · C desce · Shift corre · b
 
 ## Próximos passos
 1. Animações dos animais e personagens (hoje entram parados). A pose vem do código do vídeo: `node pipeline/figuras.mjs` (em `projeto/`) gera `out/figuras/`, e o `sandbox_modelos.py` sobe. Rodar de novo quando um personagem, zumbi ou animal mudar.
-2. Móveis com as 4 direções do jogo (hoje o desenho não gira) e textura da roda dos veículos.
+2. Textura da roda dos veículos. Móveis já mudam de desenho com o giro e com a vista; móvel novo: `python pipeline/pz/tiles_giros.py` (em `projeto/`) e `sandbox_modelos.py`.
 3. Mais pisos/paredes: extrair os sprites que faltam (grama seca, parede azul) e somar às paletas.
 4. Vídeo: `projeto/cena.js` já monta a `.cena.json` com o código dos episódios. Falta usar o take da câmera livre (o vídeo ainda usa a câmera fixa do jogo) e os batentes de porta do lado oeste (sprites não extraídos).
