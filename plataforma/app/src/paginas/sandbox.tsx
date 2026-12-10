@@ -7,12 +7,15 @@ import {
   abrirParede, avisos, bordaValida, chaveParede, colocar, conflito, definirAndares, desfazer, duplicar, girar,
   iniciarHistorico, lerCena, linhaParede, bordasDaLinha, mover, novaCena, objetoNoTile, pintarPiso, redimensionar,
   redimensionarTerreno, refazer, registrar, remover, comHora, type Cena, type Historico, type Rot,
+  tamanhoGirado,
 } from '../sandbox/cena'
 import * as guardar from '../sandbox/guardar'
+import { combina, comRecente, grupoDoItem, lerRecentes, nomeCurto } from '../sandbox/catalogo'
 import { MARCADOR, TEXTURAS_PAREDE, TEXTURAS_PISO } from '../sandbox/montador'
 import { Miniatura, MiniaturaItem } from '../sandbox/miniatura'
 import { estadoSol, formatarHora, NASCER, POR } from '../sandbox/sol'
 import { aoCarregarSprite, modeloDoItem, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
+import { ALTURA_ANDAR } from '../sandbox/montador'
 import { Visor, type Ponto, type Previa } from '../sandbox/visor'
 import type * as THREE from 'three'
 
@@ -36,6 +39,14 @@ const CATEGORIAS: [string, string][] = [
 /** Ocupação inicial por categoria (ajustável no painel). */
 const TAMANHO: Record<string, [number, number]> = { veiculo: [2, 4] }
 
+const SETAS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+const ATALHOS: [string, [string, string][]][] = [
+  ['Ferramentas', [['1 a 7', 'escolher ferramenta'], ['R', 'girar'], ['P', 'pegar o item do objeto apontado'], ['Esc', 'cancelar / voltar a Selecionar']]],
+  ['Objeto selecionado', [['Setas', 'andar 1 tile'], ['Ctrl+D', 'duplicar'], ['Del', 'apagar'], ['F', 'chegar perto']]],
+  ['Câmera', [['W A S D', 'voar'], ['Espaço / C', 'subir / descer'], ['Shift', 'mais rápido'], ['Botão direito', 'olhar em volta'], ['Alt + direito', 'girar em volta do alvo'], ['Botão do meio', 'arrastar'], ['Roda', 'zoom'], ['Q / E', 'girar a vista 90°']]],
+  ['Arquivo', [['Ctrl+S', 'salvar'], ['Ctrl+Z / Ctrl+Y', 'desfazer / refazer'], ['?', 'esta ajuda']]],
+]
+
 type Arrasto =
   | { tipo: 'piso' | 'apagar-piso'; a: { x: number; z: number } }
   | { tipo: 'parede'; a: { x: number; z: number } }
@@ -58,6 +69,8 @@ export function Sandbox() {
   const setMsg = useCallback((t: string | null) => setToast(t ? { t } : null), [])
   const avisarOk = (t: string) => setToast({ t, ok: true })
   const [aba, setAba] = useState<'catalogo' | 'cenario'>('catalogo')
+  const [recentes, setRecentes] = useState(lerRecentes)
+  const [ajuda, setAjuda] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const visor = useRef<Visor | null>(null)
   const arrasto = useRef<Arrasto | null>(null)
@@ -89,6 +102,7 @@ export function Sandbox() {
   }, [porId])
   useEffect(() => { for (const o of cena.objetos) pedirModelo(o.item) }, [cena.objetos, pedirModelo])
   useEffect(() => { if (item) pedirModelo(item.id) }, [item, pedirModelo])
+  const escolher = (i: ItemCatalogo) => { setItem(i); setFerr('objeto'); setSel(null); setAba('catalogo') }
   /** Ocupação inicial: a da malha (se já carregou), senão a padrão da categoria. */
   const tamanhoInicial = (i: ItemCatalogo): [number, number] => {
     const m = modelos.get(i.id)
@@ -126,12 +140,12 @@ export function Sandbox() {
     if (a?.tipo === 'mover') {
       const o = cena.objetos.find((x) => x.uid === a.uid)!
       const n = { ...o, x: p.tile.x - a.dx, z: p.tile.z - a.dz }
-      return { tipo: 'objeto', obj: n, ok: !conflito(cena, n, o.uid) }
+      return { tipo: 'objeto', obj: n, ok: !conflito(cena, n, o.uid) } // o próprio objeto continua na cena: só o chão marca o destino
     }
     if (ferr === 'objeto' && item) {
       const [w, d] = tamanhoInicial(item)
       const n = { x: p.tile.x, z: p.tile.z, w, d, rot, andar }
-      return { tipo: 'objeto', obj: n, ok: !conflito(cena, n) }
+      return { tipo: 'objeto', obj: n, ok: !conflito(cena, n), modelo: modelos.get(item.id) }
     }
     if (ferr === 'porta' || ferr === 'janela' || (ferr === 'apagar' && !p.uid && temParede(p.borda)))
       return { tipo: 'bordas', bordas: [p.borda], ok: temParede(p.borda) && ferr !== 'apagar' }
@@ -156,6 +170,7 @@ export function Sandbox() {
         const [w, d] = tamanhoInicial(item)
         const r = colocar(cena, { item: item.id, categoria: item.categoria, x: p.tile.x, z: p.tile.z, andar, rot, w, d })
         aplicar(r.cena, r.erro)
+        if (!r.erro) setRecentes((l) => comRecente(l, item.id))
         break
       }
       case 'apagar':
@@ -208,19 +223,50 @@ export function Sandbox() {
       if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); setHist(refazer); return }
       if ((e.ctrlKey || e.metaKey) && k === 'd' && sel) { e.preventDefault(); const r = duplicar(cena, sel); aplicar(r.cena, r.erro); if (r.uid) setSel(r.uid); return }
       if (e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key === '?') { setAjuda((a) => !a); return }
+      const seta = SETAS[e.key]
+      if (seta && sel) {
+        e.preventDefault()
+        const o = cena.objetos.find((x) => x.uid === sel)!
+        const passo = visor.current!.passoNaTela(seta[0], seta[1])
+        const r = mover(cena, sel, o.x + passo.x, o.z + passo.z)
+        aplicar(r.cena, r.erro)
+        return
+      }
+      if (k === 'p') {
+        // pegar: o item do objeto apontado (ou selecionado) vira o item a colocar, com o mesmo giro
+        const uid = ponto?.uid ?? (ponto ? objetoNoTile(cena, ponto.tile.x, ponto.tile.z, andar)?.uid : null) ?? sel
+        const o = cena.objetos.find((x) => x.uid === uid)
+        const i = o ? porId.get(o.item) : null
+        if (o && i) { escolher(i); setRot(o.rot) } else setMsg('Aponte para um objeto e aperte P')
+        return
+      }
+      if (k === 'f') {
+        const o = cena.objetos.find((x) => x.uid === sel)
+        const alvo = o ? { x: o.x + tamanhoGirado(o).w / 2, z: o.z + tamanhoGirado(o).d / 2, andar: o.andar } : ponto ? { x: ponto.tile.x + 0.5, z: ponto.tile.z + 0.5, andar } : null
+        if (alvo) visor.current?.focar(alvo.x, alvo.andar * ALTURA_ANDAR + 0.8, alvo.z)
+        return
+      }
       const f = FERRAMENTAS.find((x) => x.tecla === k)
       if (f) { setFerr(f.id); return }
       if (k === 'r') {
         if (sel && ferr === 'selecionar') { const r = girar(cena, sel); aplicar(r.cena, r.erro) }
         else setRot((r) => ((r + 1) % 4) as Rot)
       } else if ((k === 'delete' || k === 'backspace') && sel) aplicar(remover(cena, sel))
-      else if (k === 'escape') { setSel(null); arrasto.current = null; visor.current?.mostrarPrevia(null) }
+      else if (k === 'escape') {
+        // uma coisa por vez: fecha a ajuda, cancela o arrasto, tira a seleção, volta para Selecionar
+        if (ajuda) setAjuda(false)
+        else if (arrasto.current) arrasto.current = null
+        else if (sel) setSel(null)
+        else setFerr('selecionar')
+        visor.current?.mostrarPrevia(null)
+      }
       else if (k === 'q') visor.current?.girarVista(1)
       else if (k === 'e') visor.current?.girarVista(-1)
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
-  }, [cena, sel, ferr, aplicar])
+  }, [cena, sel, ferr, aplicar, ponto, andar, porId, ajuda])
 
   // ---------- arquivo ----------
   const naoSalvo = salvo !== cena
@@ -334,7 +380,7 @@ export function Sandbox() {
           {/* ferramenta ativa e o que fazer */}
           <div className="pointer-events-none absolute left-3 top-3 flex max-w-[70%] items-center gap-2 rounded-md border border-borda bg-noite/85 px-2.5 py-1.5 text-xs backdrop-blur">
             <span className="text-osso">{def.icone}</span>
-            <span><b>{def.nome}</b>{ferr === 'objeto' && item ? <> · {item.nome} · {rot * 90}°</> : null}
+            <span><b>{def.nome}</b>{ferr === 'objeto' && item ? <> · {nomeCurto(item)} · {rot * 90}°</> : null}
               {texturaAtiva ? <> · {(ferr === 'piso' ? TEXTURAS_PISO[texPiso] : TEXTURAS_PAREDE[texParede])?.nome}</> : null}
               <span className="ml-1.5 text-osso-2">{ferr === 'objeto' && !item ? 'Escolha um item no catálogo à direita' : def.dica}</span></span>
           </div>
@@ -345,6 +391,7 @@ export function Sandbox() {
               <p className="hud mt-2 text-apagado">botão esquerdo usa a ferramenta · direito olha em volta · W A S D voa · Espaço sobe · C desce · roda dá zoom</p>
             </div>
           )}
+          {ajuda && <Ajuda onFechar={() => setAjuda(false)} />}
           {toast && (
             <p role="status" className={`absolute left-1/2 top-14 -translate-x-1/2 rounded-md px-3 py-1.5 text-sm font-semibold shadow-lg ${toast.ok ? 'bg-osso text-noite' : 'bg-sangue text-noite'}`}>{toast.t}</p>
           )}
@@ -359,6 +406,7 @@ export function Sandbox() {
               onClick={() => { aplicar(definirAndares(cena, cena.andares + 1)); setAndar(cena.andares) }}>+</button>
           </div>
           <div className="absolute bottom-3 right-3 flex gap-1">
+            <Botao titulo="Atalhos (?)" onClick={() => setAjuda((a) => !a)}>?</Botao>
             <Botao titulo="Girar vista (Q / E)" onClick={() => visor.current?.girarVista(1)}>⟲</Botao>
             <Botao titulo="Aproximar" onClick={() => visor.current?.zoom(0.8)}>+</Botao>
             <Botao titulo="Afastar" onClick={() => visor.current?.zoom(1.25)}>−</Botao>
@@ -404,7 +452,7 @@ export function Sandbox() {
               onChange={ferr === 'piso' ? setTexPiso : setTexParede}
             />
           ) : (
-            <PainelCatalogo itens={itens} item={item} onEscolher={(i) => { setItem(i); setFerr('objeto'); setSel(null) }} />
+            <PainelCatalogo itens={itens} item={item} recentes={recentes} onEscolher={escolher} />
           )}
 
           {/* propriedades */}
@@ -414,7 +462,7 @@ export function Sandbox() {
                 <div className="flex items-center gap-2.5">
                   {itemSel ? <MiniaturaItem item={itemSel} className="size-12" /> : <Miniatura categoria={objSel.categoria} className="size-12" />}
                   <div className="min-w-0">
-                    <p className="truncate font-semibold" title={objSel.item}>{itemSel?.nome ?? objSel.item}</p>
+                    <p className="truncate font-semibold" title={itemSel?.nome ?? objSel.item}>{itemSel ? nomeCurto(itemSel) : objSel.item}</p>
                     <p className="hud text-apagado">{objSel.categoria} · tile {objSel.x},{objSel.z} · {objSel.rot * 90}°</p>
                   </div>
                 </div>
@@ -433,7 +481,7 @@ export function Sandbox() {
               <div className="flex items-center gap-2.5">
                 <MiniaturaItem item={item} className="size-12" />
                 <div className="min-w-0 text-xs">
-                  <p className="truncate text-sm font-semibold">{item.nome}</p>
+                  <p className="truncate text-sm font-semibold" title={item.nome}>{nomeCurto(item)}</p>
                   <p className="text-osso-2">Clique no grid para colocar · {rot * 90}°</p>
                   <button className="mt-0.5 text-osso-2 underline hover:text-osso" onClick={() => setRot((r) => ((r + 1) % 4) as Rot)}>Girar (R)</button>
                 </div>
@@ -566,55 +614,100 @@ function Texturas({ opcoes, valor, onChange }: { opcoes: Record<string, { nome: 
   )
 }
 
-function PainelCatalogo({ itens, item, onEscolher }: { itens: ItemCatalogo[]; item: ItemCatalogo | null; onEscolher: (i: ItemCatalogo) => void }) {
+function PainelCatalogo({ itens, item, recentes, onEscolher }: { itens: ItemCatalogo[]; item: ItemCatalogo | null; recentes: string[]; onEscolher: (i: ItemCatalogo) => void }) {
   const [cat, setCat] = useState('movel')
+  const [grupo, setGrupo] = useState<string | null>(null)
   const [busca, setBusca] = useState('')
   const [soAprovados, setSoAprovados] = useState(true)
+  const lista = useRef<HTMLDivElement>(null)
+  const visiveis = useMemo(() => itens.filter((i) => MARCADOR[i.categoria] && (!soAprovados || i.etapa === 'aprovado')), [itens, soAprovados])
   const contagem = useMemo(() => {
     const m: Record<string, number> = {}
-    for (const i of itens) if (!soAprovados || i.etapa === 'aprovado') m[i.categoria] = (m[i.categoria] ?? 0) + 1
+    for (const i of visiveis) m[i.categoria] = (m[i.categoria] ?? 0) + 1
     return m
-  }, [itens, soAprovados])
+  }, [visiveis])
+  const grupos = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const i of visiveis) { const g = i.categoria === cat ? grupoDoItem(i) : null; if (g) m.set(g, (m.get(g) ?? 0) + 1) }
+    return [...m].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'))
+  }, [visiveis, cat])
   const filtrados = useMemo(() => {
-    const b = busca.trim().toLowerCase()
-    return itens.filter((i) => (b ? MARCADOR[i.categoria] && (i.nome.toLowerCase().includes(b) || i.id.toLowerCase().includes(b)) : i.categoria === cat)
-      && (!soAprovados || i.etapa === 'aprovado'))
-  }, [itens, cat, busca, soAprovados])
+    if (cat === 'recentes' && !busca.trim()) {
+      const porId = new Map(visiveis.map((i) => [i.id, i]))
+      return recentes.flatMap((id) => porId.get(id) ?? [])
+    }
+    const l = busca.trim() ? visiveis.filter((i) => combina(i, busca)) : visiveis.filter((i) => i.categoria === cat && (!grupo || grupoDoItem(i) === grupo))
+    return [...l].sort((a, b) => nomeCurto(a).localeCompare(nomeCurto(b), 'pt-BR', { numeric: true }))
+  }, [visiveis, cat, grupo, busca, recentes])
+  useEffect(() => { lista.current?.scrollTo(0, 0) }, [cat, grupo, busca])
+  const aba = (id: string, nome: string, n: number) => (
+    <button key={id} onClick={() => { setCat(id); setGrupo(null) }} aria-pressed={cat === id} disabled={!n}
+      className={`rounded-full border px-2 py-0.5 text-[11px] disabled:opacity-35 ${cat === id ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:border-osso-2'}`}>
+      {nome} <span className="opacity-60">{n}</span>
+    </button>
+  )
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="space-y-2 border-b border-borda p-3">
-        <div className="relative">
-          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar em todo o catálogo…" type="search"
-            className="w-full rounded-md border border-borda bg-noite px-2.5 py-1.5 text-sm focus:border-osso-2 focus:outline-none" />
-        </div>
+        <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar em todo o catálogo…" type="search"
+          onKeyDown={(e) => { if (e.key === 'Enter' && filtrados[0]) { onEscolher(filtrados[0]); e.currentTarget.blur() } else if (e.key === 'Escape') { setBusca(''); e.currentTarget.blur() } }}
+          className="w-full rounded-md border border-borda bg-noite px-2.5 py-1.5 text-sm focus:border-osso-2 focus:outline-none" />
         {!busca && (
           <div className="flex flex-wrap gap-1">
-            {CATEGORIAS.map(([id, nome]) => (
-              <button key={id} onClick={() => setCat(id)} aria-pressed={cat === id} disabled={!contagem[id]}
-                className={`rounded-full border px-2 py-0.5 text-[11px] disabled:opacity-35 ${cat === id ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:border-osso-2'}`}>
-                {nome} <span className="opacity-60">{contagem[id] ?? 0}</span>
-              </button>
-            ))}
+            {aba('recentes', 'Recentes', recentes.length)}
+            {CATEGORIAS.map(([id, nome]) => aba(id, nome, contagem[id] ?? 0))}
           </div>
+        )}
+        {!busca && grupos.length > 1 && (
+          <select value={grupo ?? ''} onChange={(e) => { setGrupo(e.target.value || null); e.target.blur() }} aria-label="Grupo"
+            className="w-full rounded-md border border-borda bg-noite px-2 py-1 text-xs">
+            <option value="">Todos os grupos</option>
+            {grupos.map(([g, n]) => <option key={g} value={g}>{g} ({n})</option>)}
+          </select>
         )}
         <label className="flex items-center gap-1.5 text-xs text-osso-2">
           <input type="checkbox" checked={soAprovados} onChange={(e) => setSoAprovados(e.target.checked)} />Só aprovados
-          <span className="ml-auto hud text-apagado">{filtrados.length} itens</span>
+          <span className="ml-auto hud text-apagado">{filtrados.length} itens{busca && ' · Enter usa o 1º'}</span>
         </label>
       </div>
-      <ul className="grid min-h-0 flex-1 auto-rows-min grid-cols-3 gap-1.5 overflow-y-auto p-3">
-        {filtrados.slice(0, 300).map((i) => (
-          <li key={i.id}>
-            <button onClick={() => onEscolher(i)} title={`${i.nome}\n${i.id}${i.etapa !== 'aprovado' ? `\n(${i.etapa})` : ''}`} aria-pressed={item?.id === i.id}
-              className={`flex w-full flex-col items-center gap-1 rounded-lg border p-1 text-center ${item?.id === i.id ? 'border-osso bg-osso/10' : 'border-borda hover:border-osso-2 hover:bg-chao'}`}>
-              <MiniaturaItem item={i} className="aspect-square w-full" />
-              <span className="line-clamp-2 min-h-[2lh] text-[10.5px] leading-tight">{i.nome}</span>
-            </button>
-          </li>
-        ))}
-        {!filtrados.length && <li className="col-span-3 py-6 text-center text-xs text-apagado">Nada aqui{soAprovados ? ' aprovado' : ''}.</li>}
-        {filtrados.length > 300 && <li className="col-span-3 py-2 text-center text-xs text-apagado">Mostrando 300 de {filtrados.length}: refine a busca.</li>}
-      </ul>
+      <div ref={lista} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-3">
+        <ul className="grid grid-cols-3 gap-1.5">
+          {filtrados.slice(0, 120).map((i) => (
+            <li key={i.id} className="min-w-0">
+              <button onClick={() => onEscolher(i)} title={`${nomeCurto(i)}\n${i.id}${i.etapa !== 'aprovado' ? `\n(${i.etapa})` : ''}`} aria-pressed={item?.id === i.id}
+                className={`flex w-full flex-col items-center gap-1 rounded-lg border p-1 text-center ${item?.id === i.id ? 'border-osso bg-osso/10' : 'border-borda hover:border-osso-2 hover:bg-chao'}`}>
+                <MiniaturaItem item={i} className="aspect-square w-full" />
+                <span className="line-clamp-2 min-h-[2lh] w-full break-words text-[11px] leading-tight">{nomeCurto(i)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {!filtrados.length && <p className="py-6 text-center text-xs text-apagado">Nada aqui{soAprovados ? ' aprovado. Desmarque “Só aprovados” para ver o resto.' : '.'}</p>}
+        {filtrados.length > 120 && <p className="py-2 text-center text-xs text-apagado">Mostrando 120 de {filtrados.length}: use o grupo ou a busca.</p>}
+      </div>
+    </div>
+  )
+}
+
+function Ajuda({ onFechar }: { onFechar: () => void }) {
+  return (
+    <div role="dialog" aria-label="Atalhos" className="absolute inset-0 z-10 grid place-items-center bg-noite/60 p-4" onClick={onFechar}>
+      <div className="max-h-full w-full max-w-xl overflow-y-auto rounded-lg border border-borda bg-noite p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-3 flex items-center justify-between">
+          <p className="font-semibold">Atalhos</p>
+          <button onClick={onFechar} className="text-sm text-osso-2 hover:text-osso">Fechar (Esc)</button>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {ATALHOS.map(([titulo, l]) => (
+            <div key={titulo}>
+              <p className="hud mb-1 uppercase text-apagado">{titulo}</p>
+              <dl className="space-y-1 text-xs">
+                {l.map(([tecla, o]) => <div key={tecla} className="flex gap-2"><dt className="w-28 shrink-0 font-semibold">{tecla}</dt><dd className="text-osso-2">{o}</dd></div>)}
+              </dl>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
