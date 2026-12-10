@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useAuth } from '../auth'
 import { useCatalogo, useNichos } from '../dados'
 import { opcoesNichos } from '../nichos'
 import type { ItemCatalogo } from '../tipos'
@@ -9,7 +10,9 @@ import {
 } from '../sandbox/cena'
 import * as guardar from '../sandbox/guardar'
 import { MARCADOR, TEXTURAS_PAREDE, TEXTURAS_PISO } from '../sandbox/montador'
+import { carregarModelo, tamanhoDoModelo } from '../sandbox/modelos'
 import { Visor, type Ponto, type Previa } from '../sandbox/visor'
+import type * as THREE from 'three'
 
 type Ferramenta = 'selecionar' | 'piso' | 'parede' | 'porta' | 'janela' | 'objeto' | 'apagar'
 const FERRAMENTAS: { id: Ferramenta; nome: string; tecla: string; dica: string }[] = [
@@ -51,6 +54,7 @@ export function Sandbox() {
   const visor = useRef<Visor | null>(null)
   const arrasto = useRef<Arrasto | null>(null)
 
+  const { membro } = useAuth()
   const { data: itens = [] } = useCatalogo()
   const { data: nichos = {} } = useNichos()
   const porId = useMemo(() => new Map(itens.map((i) => [i.id, i])), [itens])
@@ -67,7 +71,25 @@ export function Sandbox() {
     visor.current = v
     return () => { v.descartar(); visor.current = null }
   }, [])
-  useEffect(() => { visor.current?.atualizar(cena, andar, { selecionado: sel }) }, [cena, andar, sel])
+  // malhas do jogo: baixa sob demanda; enquanto não chega (ou não existe), fica o marcador
+  const [modelos, setModelos] = useState<ReadonlyMap<string, THREE.Object3D | null>>(new Map())
+  const pedidos = useRef(new Set<string>())
+  const pedirModelo = useCallback((id: string) => {
+    if (pedidos.current.has(id) || !porId.has(id)) return
+    pedidos.current.add(id)
+    carregarModelo(porId.get(id)!.arquivo).then((m) => setModelos((a) => new Map(a).set(id, m)))
+  }, [porId])
+  useEffect(() => { for (const o of cena.objetos) pedirModelo(o.item) }, [cena.objetos, pedirModelo])
+  useEffect(() => { if (item) pedirModelo(item.id) }, [item, pedirModelo])
+  /** Ocupação inicial: a da malha (se já carregou), senão a padrão da categoria. */
+  const tamanhoInicial = (i: ItemCatalogo): [number, number] => {
+    const m = modelos.get(i.id)
+    return m ? tamanhoDoModelo(m) : TAMANHO[i.categoria] ?? [1, 1]
+  }
+
+  useEffect(() => {
+    visor.current?.atualizar(cena, andar, { selecionado: sel, modelo: (o) => modelos.get(o.item)?.clone() ?? null })
+  }, [cena, andar, sel, modelos])
   useEffect(() => { if (andar >= cena.andares) setAndar(cena.andares - 1) }, [cena.andares, andar])
   useEffect(() => { if (sel && !cena.objetos.some((o) => o.uid === sel)) setSel(null) }, [cena, sel])
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 2500); return () => clearTimeout(t) }, [msg])
@@ -95,7 +117,7 @@ export function Sandbox() {
       return { tipo: 'objeto', obj: n, ok: !conflito(cena, n, o.uid) }
     }
     if (ferr === 'objeto' && item) {
-      const [w, d] = TAMANHO[item.categoria] ?? [1, 1]
+      const [w, d] = tamanhoInicial(item)
       const n = { x: p.tile.x, z: p.tile.z, w, d, rot, andar }
       return { tipo: 'objeto', obj: n, ok: !conflito(cena, n) }
     }
@@ -119,7 +141,7 @@ export function Sandbox() {
         break
       case 'objeto': {
         if (!item) { setMsg('Escolha um item no catálogo'); break }
-        const [w, d] = TAMANHO[item.categoria] ?? [1, 1]
+        const [w, d] = tamanhoInicial(item)
         const r = colocar(cena, { item: item.id, categoria: item.categoria, x: p.tile.x, z: p.tile.z, andar, rot, w, d })
         aplicar(r.cena, r.erro)
         break
@@ -189,7 +211,16 @@ export function Sandbox() {
 
   // ---------- arquivo ----------
   const naoSalvo = salvo !== cena
-  function salvarAgora() { guardar.salvar(id, cena); setSalvo(cena); setMsg('Salvo neste navegador') }
+  const [salvando, setSalvando] = useState(false)
+  async function salvarAgora() {
+    if (salvando) return
+    setSalvando(true)
+    try {
+      const r = await guardar.salvar(id, cena, membro?.id ?? null)
+      setId(r.id); setSalvo(cena)
+      setMsg(r.onde === 'banco' ? 'Salvo na Central' : 'Salvo neste navegador (tabela do banco ainda não criada)')
+    } catch (e) { setMsg((e as Error).message) } finally { setSalvando(false) }
+  }
   function carregar(c: Cena, novoId: string) {
     setHist(iniciarHistorico(c)); setId(novoId); setSalvo(c); setSel(null); setAndar(0)
     if (c.camera) setTimeout(() => visor.current?.usarCamera(c.camera!), 0)
@@ -240,11 +271,12 @@ export function Sandbox() {
         </Campo>
         <Arquivo
           onNovo={() => carregar(novaCena(), guardar.novoId())}
-          onAbrir={(i) => { try { carregar(guardar.abrir(i), i) } catch (e) { setMsg((e as Error).message) } }}
+          onAbrir={(r) => guardar.abrir(r).then((c) => carregar(c, r.id)).catch((e: Error) => setMsg(e.message))}
+          onErro={setMsg}
           onImportar={importar}
           onExportar={() => guardar.baixarJSON(cena)}
         />
-        <button onClick={salvarAgora} className="rounded-md bg-osso px-3 py-1 text-sm font-semibold text-noite hover:bg-osso-2">Salvar</button>
+        <button onClick={salvarAgora} disabled={salvando} className="rounded-md bg-osso px-3 py-1 text-sm font-semibold text-noite hover:bg-osso-2 disabled:opacity-60">{salvando ? 'Salvando…' : 'Salvar'}</button>
       </div>
 
       <div className="grid min-h-0 flex-1 grid-cols-[64px_minmax(0,1fr)_220px]">
@@ -434,10 +466,19 @@ function PainelCatalogo({ itens, item, onEscolher }: { itens: ItemCatalogo[]; it
   )
 }
 
-function Arquivo({ onNovo, onAbrir, onImportar, onExportar }: { onNovo: () => void; onAbrir: (id: string) => void; onImportar: (f: File) => void; onExportar: () => void }) {
+function Arquivo({ onNovo, onAbrir, onImportar, onExportar, onErro }: {
+  onNovo: () => void; onAbrir: (r: guardar.Resumo) => void; onImportar: (f: File) => void; onExportar: () => void; onErro: (m: string) => void
+}) {
   const [aberto, setAberto] = useState(false)
+  const [salvos, setSalvos] = useState<guardar.Resumo[] | null>(null)
   const arq = useRef<HTMLInputElement>(null)
-  const salvos = aberto ? guardar.listar() : []
+  useEffect(() => {
+    if (!aberto) return
+    let vivo = true
+    setSalvos(null)
+    guardar.listar().then((l) => vivo && setSalvos(l)).catch((e: Error) => { onErro(e.message); if (vivo) setSalvos([]) })
+    return () => { vivo = false }
+  }, [aberto, onErro])
   const item = 'block w-full px-3 py-1.5 text-left text-sm hover:bg-chao'
   return (
     <div className="relative">
@@ -448,11 +489,16 @@ function Arquivo({ onNovo, onAbrir, onImportar, onExportar }: { onNovo: () => vo
           <button className={item} onClick={() => { onNovo(); setAberto(false) }}>Novo cenário</button>
           <button className={item} onClick={() => { arq.current?.click(); setAberto(false) }}>Importar JSON…</button>
           <button className={item} onClick={() => { onExportar(); setAberto(false) }}>Exportar JSON</button>
-          <p className="hud border-t border-borda px-3 pb-1 pt-2 text-apagado">salvos neste navegador</p>
-          {salvos.length ? salvos.map((s) => (
-            <div key={s.id} className="flex items-center hover:bg-chao">
-              <button className="flex-1 truncate px-3 py-1.5 text-left text-sm" onClick={() => { onAbrir(s.id); setAberto(false) }}>{s.nome}</button>
-              <button className="px-2 text-apagado hover:text-sangue" title="Apagar" onClick={() => { if (confirm(`Apagar "${s.nome}"?`)) { guardar.apagar(s.id); setAberto(false) } }}>×</button>
+          <p className="hud border-t border-borda px-3 pb-1 pt-2 text-apagado">cenários salvos</p>
+          {salvos === null ? <p className="px-3 py-1.5 text-sm text-apagado">Carregando…</p>
+            : salvos.length ? salvos.map((s) => (
+            <div key={`${s.onde}:${s.id}`} className="flex items-center hover:bg-chao">
+              <button className="flex-1 truncate px-3 py-1.5 text-left text-sm" onClick={() => { onAbrir(s); setAberto(false) }}>
+                {s.nome}{s.onde === 'navegador' && <span className="hud ml-1 text-apagado">navegador</span>}
+              </button>
+              <button className="px-2 text-apagado hover:text-sangue" title="Apagar" onClick={() => {
+                if (confirm(`Apagar "${s.nome}"? Não dá para desfazer.`)) guardar.apagar(s).then(() => setAberto(false)).catch((e: Error) => onErro(e.message))
+              }}>×</button>
             </div>
           )) : <p className="px-3 py-1.5 text-sm text-apagado">Nenhum ainda</p>}
         </div>

@@ -1,39 +1,92 @@
 /**
- * Onde as cenas ficam. Por enquanto no navegador (localStorage) + exportar/importar JSON;
- * a tabela no Supabase (compartilhada entre Jose e Bruno) é o próximo passo, com a mesma interface.
+ * Onde as cenas ficam: tabela `sandbox_cenas` no Supabase (compartilhada Jose/Bruno).
+ * Enquanto a migração 20261210120000_sandbox_cenas.sql não estiver aplicada, cai para o navegador (localStorage).
+ * Exportar/importar `.cena.json` funciona nos dois casos.
  */
+import { supabase } from '../supabase'
 import { lerCena, paraJSON, type Cena } from './cena'
 
-const PREFIXO = 'mz:sandbox:'
-export type Resumo = { id: string; nome: string; atualizado: string }
+export type Onde = 'banco' | 'navegador'
+export type Resumo = { id: string; nome: string; atualizado: string; onde: Onde }
 
+// ---------- navegador ----------
+const PREFIXO = 'mz:sandbox:'
 const chave = (id: string) => `${PREFIXO}${id}`
 
-export function listar(): Resumo[] {
+function listarLocal(): Resumo[] {
   const out: Resumo[] = []
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i)
     if (!k?.startsWith(PREFIXO)) continue
     try {
       const d = JSON.parse(localStorage.getItem(k)!) as { nome: string; atualizado: string }
-      out.push({ id: k.slice(PREFIXO.length), nome: d.nome, atualizado: d.atualizado })
+      out.push({ id: k.slice(PREFIXO.length), nome: d.nome, atualizado: d.atualizado, onde: 'navegador' })
     } catch { /* entrada quebrada: ignora */ }
   }
-  return out.sort((a, b) => b.atualizado.localeCompare(a.atualizado))
+  return out
 }
 
-export function salvar(id: string, c: Cena) {
-  localStorage.setItem(chave(id), JSON.stringify({ nome: c.nome, atualizado: new Date().toISOString(), cena: JSON.parse(paraJSON(c)) }))
+// ---------- banco ----------
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+/** null = ainda não sabemos; false = tabela não existe (migração pendente). */
+let bancoOk: boolean | null = null
+const semTabela = (e: { code?: string; message?: string }) =>
+  e.code === '42P01' || e.code === 'PGRST205' || /sandbox_cenas/.test(e.message ?? '')
+
+export async function temBanco(): Promise<boolean> {
+  if (bancoOk !== null) return bancoOk
+  const { error } = await supabase.from('sandbox_cenas').select('id', { head: true, count: 'exact' })
+  bancoOk = !error || !semTabela(error)
+  return bancoOk
 }
 
-export function abrir(id: string): Cena {
-  const t = localStorage.getItem(chave(id))
+export async function listar(): Promise<Resumo[]> {
+  const local = listarLocal()
+  let banco: Resumo[] = []
+  if (await temBanco()) {
+    const { data, error } = await supabase.from('sandbox_cenas').select('id, nome, atualizado_em').order('atualizado_em', { ascending: false })
+    if (error) throw new Error(error.message)
+    banco = (data ?? []).map((r) => ({ id: r.id as string, nome: r.nome as string, atualizado: r.atualizado_em as string, onde: 'banco' as const }))
+  }
+  return [...banco, ...local].sort((a, b) => b.atualizado.localeCompare(a.atualizado))
+}
+
+/** Salva e devolve o id final (no banco, uma cena nova ganha uuid). */
+export async function salvar(id: string, c: Cena, membro: number | null): Promise<{ id: string; onde: Onde }> {
+  const dados = JSON.parse(paraJSON(c)) as Cena
+  if (await temBanco()) {
+    const agora = new Date().toISOString()
+    const linha = { nome: c.nome.trim().slice(0, 60) || 'Cenário', nicho: c.nicho, cena: dados, atualizado_em: agora, atualizado_por: membro }
+    if (UUID.test(id)) {
+      const { data, error } = await supabase.from('sandbox_cenas').update(linha).eq('id', id).select('id')
+      if (error) throw new Error(error.message)
+      if (data?.length) return { id, onde: 'banco' }
+    }
+    const { data, error } = await supabase.from('sandbox_cenas').insert({ ...linha, criado_por: membro }).select('id').single()
+    if (error) throw new Error(error.message)
+    if (!UUID.test(id)) localStorage.removeItem(chave(id)) // veio do navegador: passa a morar no banco
+    return { id: data.id as string, onde: 'banco' }
+  }
+  localStorage.setItem(chave(id), JSON.stringify({ nome: c.nome, atualizado: new Date().toISOString(), cena: dados }))
+  return { id, onde: 'navegador' }
+}
+
+export async function abrir(r: Pick<Resumo, 'id' | 'onde'>): Promise<Cena> {
+  if (r.onde === 'banco') {
+    const { data, error } = await supabase.from('sandbox_cenas').select('cena').eq('id', r.id).single()
+    if (error) throw new Error(error.message)
+    return lerCena(JSON.stringify(data.cena))
+  }
+  const t = localStorage.getItem(chave(r.id))
   if (!t) throw new Error('Cenário não encontrado')
   return lerCena(JSON.stringify((JSON.parse(t) as { cena: unknown }).cena))
 }
 
-export function apagar(id: string) {
-  localStorage.removeItem(chave(id))
+export async function apagar(r: Pick<Resumo, 'id' | 'onde'>) {
+  if (r.onde === 'banco') {
+    const { error } = await supabase.from('sandbox_cenas').delete().eq('id', r.id)
+    if (error) throw new Error(error.message)
+  } else localStorage.removeItem(chave(r.id))
 }
 
 export function novoId() {

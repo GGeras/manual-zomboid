@@ -244,6 +244,6 @@ export class Visor {
 function descartar(o: THREE.Object3D) {
   o.traverse((x) => {
     const m = x as THREE.Mesh
-    if (m.geometry) m.geometry.dispose()
+    if (m.geometry && !m.geometry.userData.compartilhado) m.geometry.dispose()
   })
 }

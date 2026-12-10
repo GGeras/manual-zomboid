@@ -91,8 +91,11 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
     g.position.set(o.x + w / 2, o.andar * ALTURA_ANDAR + 0.05, o.z + d / 2)
     g.rotation.y = -o.rot * (Math.PI / 2)
     const real = op.modelo?.(o)
-    if (real) g.add(real)
-    else {
+    let altura = marcador(o.categoria).altura
+    if (real) {
+      g.add(real)
+      altura = new THREE.Box3().setFromObject(real).max.y
+    } else {
       const mk = marcador(o.categoria)
       const caixa = new THREE.Mesh(new THREE.BoxGeometry(o.w * 0.9, mk.altura, o.d * 0.9), material(mk.cor))
       caixa.position.y = mk.altura / 2
@@ -102,14 +105,13 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
       frente.position.set(0, mk.altura + 0.03, -o.d * 0.45)
       g.add(caixa, frente)
     }
-    if (o.uid === op.selecionado) g.add(contorno(o))
+    if (o.uid === op.selecionado) g.add(contorno(o, altura))
     raiz.add(g)
   }
   return raiz
 }
 
-function contorno(o: Objeto) {
-  const h = marcador(o.categoria).altura
+function contorno(o: Objeto, h: number) {
   const box = new THREE.Box3(new THREE.Vector3(-o.w / 2, 0, -o.d / 2), new THREE.Vector3(o.w / 2, h + 0.1, o.d / 2))
   const helper = new THREE.Box3Helper(box, new THREE.Color('#ff3d55'))
   helper.name = 'selecao'
