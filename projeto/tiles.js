@@ -14,19 +14,32 @@ const UP = new THREE.Vector3(0, 1, 0).addScaledVector(D, -D.y).normalize();   //
 export const PX_Y = K / UP.y;                                // altura de mundo de 1 px vertical do sprite
 export const WALL_H = 192 * K / UP.y;                       // altura de uma parede do jogo (≈2,45)
 const MATS = [], PEND = []; window.__TILES = PEND;
+// MODO 1ª PESSOA (10/12): a câmera anda no chão, perto das peças. Ligar ANTES de montar a cena: modoFP(true).
+//  - parede vira caixa fina (FP_ESP) com o mesmo sprite projetado: de perto tem espessura e o vão da porta do desenho continua vazado;
+//  - placa (árvore, poste, mato) fica em pé no chão e gira só no eixo vertical para a câmera (fpCamera(cam) a cada quadro), na altura real do desenho;
+//  - o desenho inteiro atrás da caixa do móvel (feito para a câmera do jogo) sai;
+//  - textura com mipmap (sem cintilar no chão ao longe) e pixel nítido de perto, como o jogo.
+let FP = false; const GIRAM = [], FP_ESP = .06;
+export function modoFP(on = true) { FP = !!on; }
+export const ehFP = () => FP;
+export function fpCamera(c) { const w = new THREE.Vector3(); GIRAM.forEach(m => { m.parent.getWorldPosition(w); w.add(m.userData.base);
+  m.rotation.set(0, Math.atan2(c.position.x - w.x, c.position.z - w.z), 0); }); }
+const filtro = t => { t.colorSpace = THREE.SRGBColorSpace;
+  if (FP) { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.NearestFilter; t.anisotropy = 8; }
+  else { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; } return t; };
 const TEX = {}, MAT = {}; window.__TILE_NAMES = () => Object.keys(TEX);   // lista dos sprites usados (pipeline/pz/tiles_usados.mjs)
 export const hasTile = n => !!META[n];
 // solida (25/11): sprites com trecho semitransparente no desenho (o pé do abajur do jogo some aos poucos) ficam com alfa 0/255 — senão o alphaTest
 // apagava o meio da haste e o abajur parecia "quebrado/transparente" embaixo (EP23/EP24/EP25)
 // sombra desenhada no PNG do jogo (pixels escuros e semitransparentes embaixo do móvel): sem filtro vira mancha preta dura (recorte de PNG). EP.semSombraPng = true tira.
 const limpaSombra = d => { if (!(window.EP && window.EP.semSombraPng)) return; for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 225 && d[i] + d[i + 1] + d[i + 2] < 150) d[i + 3] = 0; };
-function texSolida(name) { const k = name + '#solida'; if (TEX[k]) return TEX[k]; const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
+function texSolida(name) { const k = name + '#solida'; if (TEX[k]) return TEX[k]; const t = filtro(new THREE.Texture());
   PEND.push(new Promise(res => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
     const d = g.getImageData(0, 0, cv.width, cv.height); limpaSombra(d.data); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 8 ? 255 : 0; g.putImageData(d, 0, 0); t.image = cv; t.needsUpdate = true; res(); };
     im.onerror = () => { console.warn('tile ausente: ' + name); res(); }; im.src = './assets/tiles/' + name + '.png'; }));
   return TEX[k] = t; }
 function tex(name) { if (TEX[name]) return TEX[name]; if (!META[name]) throw new Error('tiles: sprite ausente: ' + name);
-  const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
+  const t = filtro(new THREE.Texture());
   PEND.push(new Promise(res => { const im = new Image(); im.onload = () => { if (window.EP && window.EP.semSombraPng) { const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, cv.width, cv.height); limpaSombra(d.data); g.putImageData(d, 0, 0); t.image = cv; } else t.image = im; t.needsUpdate = true; res(); }; im.onerror = () => { console.warn('tile ausente: ' + name); res(); }; im.src = './assets/tiles/' + name + '.png'; }));
   return TEX[name] = t; }
 function mat(name, o = {}) { const k = name + '|' + (o.op || '') + '|' + (o.tint || '') + '|' + (o.solida ? 's' : ''); if (MAT[k]) return MAT[k];
@@ -56,7 +69,7 @@ function composto(partes) { const k = partes.map(p => p.join(',')).join('+'); if
   const L = partes.map(([n, di, dj]) => { if (!META[n]) throw new Error('tiles: sprite ausente: ' + n); return { n, o: di + dj, x: (di - dj) * 64, y: (di + dj) * 32, w: META[n][4], h: META[n][5] }; }).sort((a, b) => a.o - b.o);
   const x0 = Math.min(...L.map(p => p.x - p.w / 2)), x1 = Math.max(...L.map(p => p.x + p.w / 2)), y0 = Math.min(...L.map(p => p.y - p.h + 32)), y1 = Math.max(...L.map(p => p.y + 32));
   const cv = document.createElement('canvas'); cv.width = x1 - x0; cv.height = y1 - y0;
-  const t = new THREE.Texture(cv); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
+  const t = filtro(new THREE.Texture(cv));
   t.userData = { w: cv.width, h: cv.height, ax: -x0, ay: -y0 };   // âncora = centro do ladrilho (0, 0) do grupo
   PEND.push(Promise.all(L.map(p => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { console.warn('tile ausente: ' + p.n); res(null); }; im.src = './assets/tiles/' + p.n + '.png'; })))
     .then(ims => { const g = cv.getContext('2d'); L.forEach((p, i) => ims[i] && g.drawImage(ims[i], p.x - p.w / 2 - x0, p.y - p.h + 32 - y0)); t.needsUpdate = true; }));
@@ -95,7 +108,8 @@ export function cena(x0, z0) {
         const n = o.sorte ? names[Math.floor(R(Math.sin(i * 12.9898 + j * 78.233 + (o.seed || 0)) * 43758.5453) * names.length)] : names[Math.abs((i * 7349 + j * 1931 + (o.seed || 0) * 17) % names.length)]; (by[n] = by[n] || []).push([i, j]); }
       // o.decalque: marca no chão cujo desenho passa do ladrilho (cinzas): plano maior com o sprite no tamanho real, sem cortar as bordas
       for (const n in by) { const g = new THREE.PlaneGeometry(o.decalque || 1.01, o.decalque || 1.01).rotateX(-Math.PI / 2); g.setAttribute('uv', project(new THREE.PlaneGeometry(o.decalque || .955, o.decalque || .955).rotateX(-Math.PI / 2), n).attributes.uv);
-        const m = new THREE.InstancedMesh(g, mat(n, o), by[n].length);   // UV um pouco para dentro: sem fresta entre ladrilhos
+        const mm = mat(n, o); if (FP) { mm.map.generateMipmaps = false; mm.map.minFilter = THREE.LinearFilter; }   // 1ª pessoa: piso sem mipmap (a média com a borda vazada do losango riscava a grade dos ladrilhos ao longe)
+        const m = new THREE.InstancedMesh(g, mm, by[n].length);   // UV um pouco para dentro: sem fresta entre ladrilhos
         const M = new THREE.Matrix4(); by[n].forEach(([i, j], k) => m.setMatrixAt(k, M.makeTranslation(i, o.y ?? .012, j))); m.renderOrder = -1; G.add(m); }
       return C; },
     // parede (ou qualquer coisa colada numa parede: janela, cortina, tábuas) na borda N (atrás, ao longo de x) ou W (atrás, ao longo de z)
@@ -106,15 +120,16 @@ export function cena(x0, z0) {
       const ob = ORIENT[name] && ORIENT[name].borda; if (ob && ob !== lado) AV.push(`${name} colado na parede ${lado}, mas o desenho é da borda ${ob} (fica de lado/atravessado)`);
       // o desenho da parede N do jogo começa 4 px antes do ladrilho (lado oeste) e termina 2 px antes do fim: a peça cobre essa sobra,
       // senão fica uma fresta entre as paredes (aparecia um risco laranja do piso de trás). A parede W sobra 2 px para o norte.
-      const g = new THREE.PlaneGeometry(lado === 'N' ? 1.07 : 1.035, H - de); g.translate(lado === 'N' ? -.035 : .0175, de + (H - de) / 2, 0);
+      const g = FP ? new THREE.BoxGeometry(lado === 'N' ? 1.07 : 1.035, H - de, FP_ESP) : new THREE.PlaneGeometry(lado === 'N' ? 1.07 : 1.035, H - de); g.translate(lado === 'N' ? -.035 : .0175, de + (H - de) / 2, 0);
       if (lado === 'N') g.translate(0, 0, -.5 + off); else { g.rotateY(Math.PI / 2); g.translate(-.5 + off, 0, 0); }
       project(g, name); g.translate(0, o.y || 0, 0); return put(new THREE.Mesh(g, mat(name, o)), i, j, 0, name); },
     // objeto: caixa com o sprite projetado; w/d = base (1 = ladrilho inteiro), dx/dz = deslocamento da base dentro do ladrilho
     // o.yb: peça presa na parede (armário de cima), em px do desenho acima do chão: a caixa começa nessa altura e a textura cai no lugar certo
-    obj(name, i, j, o = {}) { const w = o.w || .9, d = o.d || .9, dx = o.dx || 0, dz = o.dz || 0, yb = (o.yb || 0) * PX_Y, h = o.h || autoH(name, w, d, dx, dz) - yb;
+    obj(name, i, j, o = {}) { if (FP && /^(f_|e_|d_|vegetation_|lighting_outdoor)/.test(name)) return C.placa(name, i, j, o);   // 1ª pessoa: arbusto e poste em pé (a caixa virava um cubo pintado)
+      const w = o.w || .9, d = o.d || .9, dx = o.dx || 0, dz = o.dz || 0, yb = (o.yb || 0) * PX_Y, h = o.h || autoH(name, w, d, dx, dz) - yb;
       const g = new THREE.BoxGeometry(w, h, d); g.translate(dx, yb + h / 2, dz); project(g, name); if (o.dy) g.translate(0, o.dy, 0);   // o.dy: objeto SOBRE um móvel (TV na mesa): o desenho sobe junto com a caixa
       const m = put(new THREE.Mesh(g, matProprio(name, o)), i, j, 0, name); m.userData.h = h; OBJS.push([name, i, j]);
-      if (!o.h && !o.op && o.inteiro !== false) { const f = new THREE.Mesh(inteiro(name), m.material); f.userData.tile = name; if (o.dy) f.position.y = o.dy; m.add(f); }   // o.h: caixa de propósito menor
+      if (!o.h && !o.op && o.inteiro !== false && !FP) { const f = new THREE.Mesh(inteiro(name), m.material); f.userData.tile = name; if (o.dy) f.position.y = o.dy; m.add(f); }   // o.h: caixa de propósito menor
       sobreposto(m); return m; },
     // móvel de 2+ ladrilhos numa peça só: junto([['..._8', 0, 0], ['..._9', 1, 0]], i, j). Sprite composto em pé na âncora, como o inteiro() acima.
     junto(partes, i, j, o = {}) { const t = composto(partes), { w, h, ax, ay } = t.userData, H = new THREE.Vector3(1, 0, 1).normalize();
@@ -135,7 +150,10 @@ export function cena(x0, z0) {
       back.translate(side === 'W' ? -.38 : 0, H / 2, side === 'N' ? -.38 : 0); project(back, name);
       const m = matProprio(name, o); g.add(new THREE.Mesh(seat, m), new THREE.Mesh(back, m)); g.children.forEach(c => { c.userData.tile = name; }); g.userData.hs = hs; sobreposto(g); return put(g, i, j, 0, name); },
     // sprite em pé, de frente para a câmera (árvores, postes, plantas finas), com a âncora no ponto (i, j) do chão
-    placa(name, i, j, o = {}) { const [, , , , w, h] = META[name]; const g = new THREE.PlaneGeometry(w * K, h * K);
+    placa(name, i, j, o = {}) { const [, , , , w, h] = META[name];
+      if (FP) { const g = new THREE.PlaneGeometry(w * K, h * PX_Y); g.translate(0, (h / 2 - 32 + (o.px || 0)) * PX_Y, 0);   // âncora (w/2, h-32) no chão
+        const m = new THREE.Mesh(g, mat(name, o)); m.position.set(i, 0, j); m.userData.base = m.position.clone(); m.userData.tile = name; G.add(m); GIRAM.push(m); return m; }
+      const g = new THREE.PlaneGeometry(w * K, h * K);
       const m = new THREE.Mesh(g, mat(name, o)); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(RT, UP, D));
       const c = new THREE.Vector3(i, 0, j).addScaledVector(UP, (h / 2 - 32 + (o.px || 0)) * K).addScaledVector(D, o.fz ?? .5);   // o.px: sobe o desenho n px (TV sobre o rack)   // fz: puxa para a frente (não afundar no chão)
       m.position.copy(c); G.add(m); return m; },
