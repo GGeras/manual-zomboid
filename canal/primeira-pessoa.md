@@ -1,8 +1,10 @@
 # Vídeos em primeira pessoa
 
-Bruno, 10/12. Vídeos com a câmera nos olhos do sobrevivente, **separados** dos isométricos (aba **Primeira pessoa** na Central), usando o **mesmo catálogo** (regras 14 e 16 do `CLAUDE.md` valem igual).
+Bruno, 10/12. Vídeos com a câmera nos olhos do sobrevivente, **separados** dos isométricos (aba **Câmeras** na Central), usando o **mesmo catálogo** (regras 14 e 16 do `CLAUDE.md` valem igual).
 
-- Roteiro em 1ª pessoa: `camera: primeira-pessoa` no cabeçalho.
+- A aba reúne os vídeos de câmera cinematográfica (Bruno, 10/12): **1ª pessoa, 3ª pessoa, câmera de longe e jogo de câmeras**. Os outros vídeos continuam isométricos.
+- Roteiro: `camera:` no cabeçalho (`primeira-pessoa`, `terceira-pessoa`, `longe` ou `cinematografica`).
+- Central: partes Visão geral, Vídeos, Regras, Câmeras e estilo, Elementos, Pronto para usar, Próximos passos. Os textos ficam em `plataforma/app/src/primeiraPessoa.ts`: mudou aqui ou entrou vídeo novo, atualizar lá (episódio: preencher `slug` para puxar o status).
 - Teste de referência: `projeto/teste-fp.html` + `teste-fp.js` (rascunho; não é episódio). Câmera = perspectiva trocada só na página, sem mudar o `engine.js`; olho no osso `Bip01_Head`; olhar com mola; céu em `projeto/ceus/ceu-suave.png` (suave, 1920×480 = largura do Reels; pixelado, filtro Nearest).
 - Já testado e funcionando: sobrevivente (mão, manga, taco), picape, vaca, galinha, zumbi (andar, golpe, queda), céu 360°.
 
@@ -23,7 +25,7 @@ Comandos: `python ferramentas/catalogo_aviso.py --aprovados <categoria>`; `pytho
 | 7 | Chão | `cenario` | `cenario.sprites_pisos`, `sprites_rua`; `tiles.js` projeta o sprite no plano (certo de qualquer ângulo) | nada do jogo: piso é sprite (sem malha); a repetição já é feita por `C.chao` |
 | 8 | Paredes/portas/janelas | `cenario` | `cenario.sprites_paredes`, `sprites_portasJanelas`; **novas**: 11 portas 3D do jogo `cenario.porta_*` (`PZ.porta`, abre na dobradiça) | parede e janela no jogo são só sprite (sem malha) |
 | 9 | Telhados e cercas | `cenario` | `cenario.sprites_casa`, `sprites_construcao` | **novos**: 38 portões 3D do jogo `cenario.porta_cerca_<n>` (`fixtures_doors_fences_01_<n>.glb`, textura única do script; `await PZ.loadIso()`); telhado é sprite |
-| 10 | Árvores e arbustos | `cenario` | `cenario.sprites_arvores`, `sprites_plantas`, `objeto.arvore`, `ARBUSTO`, `arbustoFruta` | o jogo só tem sprite: planos cruzados com o sprite (a fazer) |
+| 10 | Árvores e arbustos | `cenario` | `cenario.sprites_arvores`, `sprites_plantas`, `objeto.arvore`, `ARBUSTO`, `arbustoFruta` | o jogo só tem sprite: em 1ª pessoa ficam em pé girando para a câmera, com as árvores XL do B42 (`modoFP`) |
 | 11 | Céu | `clima` | `projeto/ceus/ceu-suave.png` (1 céu) | o jogo não tem textura de céu (desenha por cor): variações por hora = cor + `clima.*` |
 | 12 | Zumbis | `zumbi` (16) | `zumbi.00`–`zumbi.15` | mais roupas: o jogo tem 409 peças/trajes em `media/clothing/clothing.xml` |
 | 13 | Animais | `animal` (49) + `animacao.*` | 49 animais, todos com clipe (touro, javali e corça usam os de vaca, porco e cervo, como no jogo); `animal.cowskel` é estático | nada |
