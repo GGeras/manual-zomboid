@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-10 · bruno (Claude) · Carros normal, pickup, luxury, modern, modern2 e sports: rodas no lugar (saíram as malhas antigas de `models.js`, mesmo defeito do táxi; passam a valer as malhas do script do jogo, com o tamanho real).
 - 2026-12-10 · bruno (Claude) · Central, aba **Câmeras**: itens mostrados com imagem (grade de miniaturas), nome curto e poucos por vez
 - 2026-12-10 · bruno (Claude) · Central: aba **Primeira pessoa** vira **Câmeras** (1ª e 3ª pessoa, câmera de longe, jogo de câmeras), com Visão geral, Vídeos, Regras, Câmeras e estilo, Elementos, Pronto para usar e Próximos passos
 - 2026-12-10 · jose (Claude) · 1ª pessoa com o cenário do jogo: `tiles.js` ganha `modoFP`/`fpCamera` (parede com espessura, vegetação e postes em pé girando para a câmera, mipmap); 10 árvores inteiras do B42 (`JumboTreesBigs2x.pack`, `e_*JUMBOXL_1_*`) usadas por `arvore()` em 1ª pessoa; `casaFora` com `vao`/`porta3d` (parede com vão do jogo + porta 3D); prévia `projeto/teste-fp-cenario.*` (rascunho). `Tiles2x.floor.pack` conferido: mesmos pisos, sem versão plana
