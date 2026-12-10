@@ -149,7 +149,7 @@ function efeito(nome) {
 
 // ---------- objetos (sets.js e cenarios.js) ----------
 // itens de sets.js: o objeto do próprio motor no ponto (0, 0), girando 360° em 4 s; câmera pela caixa do objeto (como as malhas de models.js)
-const ITEM = { collector: () => { collector(0, 0, 1, .6); return COL; }, pot: () => { potAt(0, 0, 0, 1); return pot; }, bottle: () => bottle,
+const ITEM = { pot: () => { potAt(0, 0, 0, 1); return pot; }, bottle: () => bottle,
   itPlanks: () => itPlanks, itNails: () => itNails, itBags: () => itBags, itGas: () => itGas, itMag: () => itMag, itScrap: () => itScrap };
 let BANHEIRA = null;   // tubWater: a água fica dentro da banheira da casa (sets.js) -> cópia da banheira com a água a 45%
 function objeto(nome) {
@@ -169,6 +169,7 @@ function objeto(nome) {
   // sprites do jogo (cenarios.js): um ladrilho de grama com a peça no meio, luz do dia, câmera dos vídeos
   const C = cena(LX, LZ), p = C.at(0, 0); C.chao(CEN.PISO.grama, -4, -4, 4, 4, { seed: 7 });
   const parado = (h, sy) => ({ FR: 60, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, h, sy); } });
+  if (nome === 'collector') return { FR: 120, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); const k = f % 120; collector(p.x, p.z, Math.min(1, k / 60), k > 78 ? .6 : 0); CEN.camOn(CAM, p.x, p.z, 4.2, .5); } };   // monta, põe o saco e enche (sprite: não gira)
   if (nome === 'arvore') { CEN.arvore(C, 0, 0, 'verao', 0); return parado(9, .62); }
   if (nome === 'arbustoFruta') { C.chao(CEN.PISO.grama, -9, -9, 9, 9, { seed: 7 }); CEN.ARBUSTO_FRUTA.forEach((_, v) => CEN.arbustoFruta(C, (v - 1.5) * 2.1, (v - 1.5) * 2.1, v)); return parado(10.5, .5); }   // os 4 tipos, em coluna na tela
   if (nome === 'ARBUSTO') { CEN.ARBUSTO.forEach((n, k) => C.obj(n, (k % 3 - 1) * 2, (Math.floor(k / 3) - 1) * 2, { w: .9, d: .9 })); return parado(7.5, .5); }   // revisão 09/12 (Jose: "não fiel"): cada arbusto no seu ladrilho inteiro, como no mapa do jogo (antes 9 amontoados em 3x3, flores soltas)
@@ -279,8 +280,8 @@ export function montar(cat, nome) {
 const PAR_MOVEL = { furniture_tables_high_01_8: ['furniture_tables_high_01_9', 1, 0] };
 function movel(nome) {
   const C = cena(LX, LZ), par = PAR_MOVEL[nome], p = C.at(par ? par[1] / 2 : 0, par ? par[2] / 2 : 0); C.chao(CEN.PISO.madeira, -3, -3, 3, 3);
-  C.obj(nome, 0, 0, { w: .9, d: .9 }); if (par) C.obj(par[0], par[1], par[2], { w: .9, d: .9 });
-  return { FR: 30, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, 3.6, .5); } };
+  if (par) C.junto([[nome, 0, 0], par], 0, 0); else C.obj(nome, 0, 0, { w: .9, d: .9 });
+  return { FR: 30, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, par ? 4.6 : 3.6, .5); } };
 }
 // ---------- sprites do jogo por família (09/12): todas as peças de assets/tiles da família, cada uma como o jogo desenha
 // (piso no chão, parede/janela/porta na borda N ou W, o resto em pé), em grade, com o nome embaixo; a câmera dos vídeos desce pela grade.

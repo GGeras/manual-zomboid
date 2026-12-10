@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-10 · bruno (Claude) · Catálogo, revisão do Jose (10/12): academia, casaDentro, fazenda e horta ajustados; móveis inteiros (TV, pia, poltronas, cadeiras, mesa); luz de lampião e vela mais fraca e redonda; mochila escolar com a textura (UV lida do `DeclData`); coletor de chuva com os sprites do jogo; táxi com as rodas no lugar (saiu a malha antiga). Fora do catálogo (ruído, código fica): luzInterior, COLCHAO, pot, tubWater, tela.busca.
 - 2026-12-10 · bruno (Claude) · Sandbox: móveis (sprite do jogo em caixa 3D), veículos (malha + skin + pintura do jogo) e pisos/paredes com os sprites das paletas do canal (`PISO`/`PAR`); `sandbox_modelos.py` sobe tudo para o storage
 - 2026-12-10 · bruno (Claude) · Sandbox: salvar na Central (tabela `sandbox_cenas`, migração pronta; sem ela cai para o navegador) e malha original do jogo nos objetos (`modelos.ts` + `plataforma/scripts/sandbox_modelos.py` para subir as malhas)
 - 2026-12-10 · bruno (Claude) · Central: aba Sandbox (motor de cenário estático em Three.js): formato `.cena.json`, grid com piso, paredes na borda, porta/janela, objetos do catálogo com colisão e giro, andares, desfazer/refazer, salvar no navegador e exportar/importar; texturas de teste. Doc em `plataforma/sandbox.md`

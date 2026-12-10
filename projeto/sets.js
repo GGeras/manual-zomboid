@@ -1,6 +1,7 @@
 // sets.js — cenários e objetos reutilizáveis (casa em corte, banheiro, rio, fogueira, chuva, coletor, gerador)
 // Tudo é prop(): fica escondido a cada frame e só aparece quando a cena chama a função.
 import { THREE, prop, box, mat, puff, flashAt, U, PZ } from './engine.js';
+import { cena } from './tiles.js';
 const { R, clamp, lerp, T } = U;
 const sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const shadowy = o => { o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; };
@@ -114,26 +115,14 @@ export function rain(cx, cz, f, k = 1) { RAIN.visible = SPLASH.visible = k > .02
     splPos.set([cx + (R(sd) - .5) * 12, .03 + a * .08, cz + (R(sd + 1) - .5) * 12], i * 3); }
   rainGeo.attributes.position.needsUpdate = true; rainGeo.attributes.color.needsUpdate = true; SPLASH.geometry.attributes.position.needsUpdate = true; }
 
-// ---------- coletor de chuva (Build 42: barril de madeira + saco de lixo/lona esticado por cima como funil) ----------
-export const COL = prop(new THREE.Group());
-const colSeq = [];   // [objeto, ordem de montagem 0..1]
-{ const N = 14, r = .44, H = 1.0;
-  const bottom = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .06, 20), mat('#6e4c2c')); bottom.position.y = .03; COL.add(shadowy(bottom)); colSeq.push([bottom, 0]);
-  for (let i = 0; i < N; i++) { const a = i / N * 6.283, w = 2 * Math.PI * r / N + .006;
-    const st = box(w, H, .05, ['#8a6238', '#7d5732', '#93693d'][i % 3]); st.position.set(Math.sin(a) * r, H / 2, Math.cos(a) * r); st.rotation.y = a; COL.add(shadowy(st)); colSeq.push([st, .05 + i / N * .5]); }
-  [.12, .5, .9].forEach((y, i) => { const h = new THREE.Mesh(new THREE.TorusGeometry(r + .03, .022, 6, 28), mat('#3b3b3d')); h.rotation.x = Math.PI / 2; h.position.y = y; COL.add(shadowy(h)); colSeq.push([h, .6 + i * .05]); });
-  // saco de lixo preto: cai pra dentro como funil e sobra pendurado na borda
-  const sheet = new THREE.Group(); sheet.position.y = H;
-  const sag = new THREE.Mesh(new THREE.ConeGeometry(r + .06, .32, 20, 1, true), mat('#1c1d20', { side: THREE.DoubleSide })); sag.rotation.x = Math.PI; sag.position.y = -.14; sheet.add(sag);
-  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(r + .07, r + .09, .2, 20, 1, true), mat('#1c1d20', { side: THREE.DoubleSide })); skirt.position.y = -.07; sheet.add(skirt);
-  const tie = new THREE.Mesh(new THREE.TorusGeometry(r + .075, .018, 6, 28), mat('#b8a07a')); tie.rotation.x = Math.PI / 2; tie.position.y = -.1; sheet.add(tie);
-  [0, 1.6, 3.2, 4.7].forEach(a => { const f = box(.12, .1, .04, '#1c1d20'); f.position.set(Math.sin(a) * (r + .1), -.2, Math.cos(a) * (r + .1)); f.rotation.y = a; sheet.add(f); });
-  COL.add(shadowy(sheet)); colSeq.push([sheet, .82]); }
-const colPool = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshLambertMaterial({ color: '#5f8aa6', emissive: '#1d3a4e', emissiveIntensity: .35 }));
-colPool.rotation.x = -Math.PI / 2; COL.add(colPool);
+// revisão 10/12 (Jose, objeto.collector "forma feita à mão; o jogo tem a malha"): o Coletor de Chuva do jogo é sprite (Rain Collector Barrel):
+// carpentry_02_52 barril, _122 com o saco de lixo, _123 com água. Sem malha 3D: caixa 3D com o sprite (regra 14).
+const CC = cena(0, 0);
+export const COL = CC.G;
+const BARRIL = ['carpentry_02_52', 'carpentry_02_122', 'carpentry_02_123'].map(n => CC.obj(n, 0, 0, { w: .7, d: .7 }));
 export function collector(x, z, build = 1, water = 0) { COL.visible = true; COL.position.set(x, 0, z);
-  colSeq.forEach(([o, t0]) => { const k = sm((build - t0) / .07); o.visible = k > .02; o.scale.setScalar(o === colSeq[colSeq.length - 1][0] ? lerp(.2, 1, k) : lerp(1.25, 1, k)); o.userData.y0 ??= o.position.y; o.position.y = o.userData.y0 + (1 - k) * .35; });
-  colPool.visible = build >= 1 && water > .01; colPool.scale.setScalar(lerp(.06, .3, clamp(water))); colPool.position.y = 1.0 - .29 + water * .06; }
+  const k = sm(build / .25), fase = build < .82 ? 0 : build >= 1 && water > .01 ? 2 : 1;   // montagem: o barril desce, depois entra o saco
+  BARRIL.forEach((m, i) => { m.visible = i === fase && k > .02; m.scale.setScalar(lerp(1.25, 1, k)); m.position.y = (1 - k) * .35; }); }
 export const COL_TOP = 1.0;
 
 // ---------- materiais e itens ----------
