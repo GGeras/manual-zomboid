@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Camera, Cena, Lado, Objeto } from './cena'
 import { tamanhoGirado } from './cena'
-import { ALTURA_ANDAR, COR_FUNDO, montarCena, montarLuz, type OpcoesMontagem } from './montador'
+import { ALTURA_ANDAR, montarCena, montarLuz, type OpcoesMontagem } from './montador'
 
 /** Onde o ponteiro está no chão do andar ativo. */
 export type Ponto = {
@@ -77,7 +77,7 @@ export class Visor {
   /** Remonta a cena (barato o bastante para a escala do sandbox). */
   atualizar(c: Cena, andar: number, op: OpcoesMontagem = {}) {
     const mudouTerreno = !this.cena || this.cena.largura !== c.largura || this.cena.profundidade !== c.profundidade
-    const mudouLuz = !this.cena || this.cena.luz !== c.luz || mudouTerreno
+    const mudouLuz = !this.cena || this.cena.hora !== c.hora || this.cena.rumo !== c.rumo || mudouTerreno
     const mudouAndar = this.andar !== andar
     this.cena = c
     this.andar = andar
@@ -88,7 +88,7 @@ export class Visor {
       if (this.luz) this.scene.remove(this.luz)
       this.luz = montarLuz(c)
       this.scene.add(this.luz)
-      this.scene.background = new THREE.Color(COR_FUNDO[c.luz])
+      this.scene.background = new THREE.Color(this.luz.userData.fundo as string)
     }
     if (mudouTerreno || mudouAndar || !this.grid) this.montarGrid()
     if (mudouTerreno) this.vistaIso()
