@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, useParams } from 'react-router'
 import { Carregando, Erro, Secao, Selo, Vazio } from '../componentes/ui'
 import { useCatalogo, useEpisodios } from '../dados'
+import { MiniaturaItem } from '../sandbox/miniatura'
 import { CAMERAS, FUTURO, GRUPOS, NECESSIDADES, NOVOS, REGRAS, VIDEOS, doCatalogo, nomeCamera, type Camera, type Necessidade, type Situacao } from '../primeiraPessoa'
 import type { Episodio, ItemCatalogo } from '../tipos'
 
@@ -74,23 +75,23 @@ function Pronto({ itens }: { itens: ItemCatalogo[] }) {
             return (
               <li key={g.nome} className="py-3">
                 <p className="mb-2 font-semibold">{g.nome} <span className="font-mono text-sm text-osso-2">{ok}/{meus.length} aprovados</span></p>
-                <div className="flex flex-wrap gap-1.5">
-                  {meus.slice(0, 6).map((i) => <Peca key={i.id} i={i} />)}
-                  {meus.length > 6 && <Link to={`/catalogo?cat=${meus[0].categoria}`} className="px-2 py-1 text-sm underline">mais {meus.length - 6} no catálogo</Link>}
-                </div>
+                <Grade itens={meus} max={7} />
               </li>
             )
           })}
         </ul>
       </Secao>
       <Secao titulo="Do catálogo, por elemento" extra={<Link to="/cameras/elementos" className="underline">ver itens</Link>}>
-        <ul className="grid gap-x-8 text-sm sm:grid-cols-2">
-          {NECESSIDADES.map((n) => (
-            <li key={n.id} className="flex items-baseline justify-between gap-3 border-b border-borda py-2">
-              <span>{n.nome}</span>
-              <span className="font-mono whitespace-nowrap">{doCatalogo(n, itens).filter((i) => i.etapa === 'aprovado').length} aprovados</span>
-            </li>
-          ))}
+        <ul className="space-y-5">
+          {NECESSIDADES.map((n) => {
+            const ok = doCatalogo(n, itens).filter((i) => i.etapa === 'aprovado')
+            return (
+              <li key={n.id}>
+                <p className="mb-2 text-sm font-semibold">{n.nome} <span className="font-mono text-osso-2">{ok.length} aprovados</span></p>
+                {ok.length > 0 && <Grade itens={ok} max={5} categoria={n.categoria} />}
+              </li>
+            )
+          })}
         </ul>
       </Secao>
     </div>
@@ -112,12 +113,29 @@ function Futuro() {
   )
 }
 
-function Peca({ i }: { i: ItemCatalogo }) {
+/** Nome curto: a imagem já mostra o que é (o completo fica no passar do mouse). */
+const curto = (nome: string) => nome.replace(/^[^:]{0,20}do jogo: |^Ação( v\d+| com objeto)?: /, '').replace(/\s*\([^()]*_[^()]*\)/g, '')
+
+/** Grade visual de itens do catálogo: mostra `max` (com prévia primeiro) e um quadro "mais N". */
+function Grade({ itens, max, categoria }: { itens: ItemCatalogo[]; max: number; categoria?: string }) {
+  // primeiro o que tem imagem; entre eles, o que ainda pede ação
+  const ordem = [...itens].sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || Number(a.etapa === 'aprovado') - Number(b.etapa === 'aprovado'))
+  const resto = itens.length - max
   return (
-    <Link to={`/catalogo?id=${encodeURIComponent(i.id)}`} className="inline-flex items-baseline gap-1.5 rounded border border-borda bg-chao px-2 py-1 text-sm hover:border-osso-2">
-      {i.nome}
-      {i.etapa !== 'aprovado' && <span className="hud text-alerta">{i.etapa}</span>}
-    </Link>
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2">
+      {ordem.slice(0, max).map((i) => (
+        <Link key={i.id} to={`/catalogo?id=${encodeURIComponent(i.id)}`} title={i.nome} className="flex flex-col gap-1 rounded-lg border border-borda bg-chao p-1.5 hover:border-osso-2">
+          <MiniaturaItem item={i} className="aspect-square w-full" />
+          <span className="line-clamp-2 text-xs leading-tight">{curto(i.nome)}</span>
+          {i.etapa !== 'aprovado' && <span className="hud text-alerta">{i.etapa}</span>}
+        </Link>
+      ))}
+      {resto > 0 && (
+        <Link to={`/catalogo?cat=${categoria ?? itens[0].categoria}`} className="grid min-h-24 place-items-center rounded-lg border border-dashed border-borda p-2 text-center text-sm text-osso-2 hover:border-osso-2">
+          mais {resto} no catálogo
+        </Link>
+      )}
+    </div>
   )
 }
 
@@ -147,7 +165,14 @@ function Geral({ itens }: { itens: ItemCatalogo[] }) {
           {abertas.map((n) => (
             <li key={n.id} className="grid gap-1 py-2.5 sm:grid-cols-[110px_1fr]">
               <Marca s={n.situacao} />
-              <span><strong>{n.nome}.</strong> <span className="text-osso-2">{n.nota}</span></span>
+              <div>
+                <p><strong>{n.nome}.</strong> <span className="text-osso-2">{n.nota}</span></p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {doCatalogo(n, itens).filter((i) => i.previa_path).slice(0, 5).map((i) => (
+                    <Link key={i.id} to={`/catalogo?id=${encodeURIComponent(i.id)}`} title={i.nome} aria-label={i.nome}><MiniaturaItem item={i} className="size-14" /></Link>
+                  ))}
+                </div>
+              </div>
             </li>
           ))}
         </ul>
@@ -230,8 +255,6 @@ function Linha({ n, itens }: { n: Necessidade; itens: ItemCatalogo[] }) {
   const [aberto, setAberto] = useState(false)
   const meus = doCatalogo(n, itens)
   const ok = meus.filter((i) => i.etapa === 'aprovado').length
-  // primeiro o que ainda pede ação
-  const amostra = [...meus].sort((a, b) => Number(a.etapa === 'aprovado') - Number(b.etapa === 'aprovado')).slice(0, 40)
   return (
     <li className="py-3">
       <div className="grid gap-2 sm:grid-cols-[110px_1fr_150px] sm:items-start">
@@ -240,17 +263,12 @@ function Linha({ n, itens }: { n: Necessidade; itens: ItemCatalogo[] }) {
           <p className="font-semibold">{n.nome}</p>
           <p className="text-sm text-osso-2">{n.nota}</p>
         </div>
-        <button className={botao(aberto)} aria-expanded={aberto} onClick={() => setAberto(!aberto)} disabled={!meus.length}>
-          <span className="font-mono">{ok}/{meus.length}</span> aprovados
+        <button className={botao(aberto)} aria-expanded={aberto} onClick={() => setAberto(!aberto)} disabled={meus.length <= 5}>
+          <span className="font-mono">{ok}/{meus.length}</span> aprovados{meus.length > 5 && <span className="block text-xs underline">{aberto ? 'ver menos' : 'ver mais'}</span>}
         </button>
       </div>
-      {aberto && (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 sm:pl-[118px]">
-          {amostra.map((i) => <Peca key={i.id} i={i} />)}
-          <Link to={`/catalogo?cat=${n.categoria}`} className="px-2 py-1 text-sm underline">
-            {meus.length > amostra.length ? `mais ${meus.length - amostra.length} no catálogo` : 'abrir no catálogo'}
-          </Link>
-        </div>
+      {meus.length > 0 && (
+        <div className="mt-3 sm:pl-[118px]"><Grade itens={meus} max={aberto ? 40 : 5} categoria={n.categoria} /></div>
       )}
     </li>
   )
