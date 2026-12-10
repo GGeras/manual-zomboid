@@ -75,9 +75,15 @@ function olhar(f) {
 }
 
 // ---------- quadro ----------
+// take de céu: window.CEU_IMG = png 360° (equiretangular, só a metade de cima); TAKE_CEU = giro parado olhando o céu
+let DOMO = null;
+const _ceuPronto = window.CEU_IMG ? new THREE.TextureLoader().loadAsync(window.CEU_IMG).then(tx => {
+  tx.magFilter = THREE.NearestFilter; tx.minFilter = THREE.NearestFilter; tx.generateMipmaps = false; tx.colorSpace = THREE.SRGBColorSpace;
+  DOMO = new THREE.Mesh(new THREE.SphereGeometry(150, 48, 24, 0, 2 * PI, 0, PI / 2), new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, fog: false, depthWrite: false }));
+  DOMO.renderOrder = -1; DOMO.rotation.y = window.CEU_GIRO ?? PI; scene.add(DOMO); }) : Promise.resolve();
 let _t = 0;
 function render(t) {
-  const f = Math.round(t * 30); frame(f); scene.background.set(CEU); scene.fog.color.set(CEU); scene.fog.near = 35; scene.fog.far = 120;   // light() do motor muda a cor no lugar: reaplica depois
+  const f = window.TAKE_CEU ? 200 : Math.round(t * 30); frame(f); scene.background.set(CEU); scene.fog.color.set(CEU); scene.fog.near = 35; scene.fog.far = 120;   // light() do motor muda a cor no lugar: reaplica depois
   const s = estado(f), pz = zumbi(f);
   if (f < 440) pose(S, { x: s.x, z: s.z, ry: s.ry, clip: s.clip });
   else pose(S, { x: s.x, z: s.z, ry: s.ry, guard: 1, swing: strike(f - (HIT - 14), 14) });
@@ -86,6 +92,7 @@ function render(t) {
 
   // olhar: segue o corpo; no zumbi, mira a cabeça dele
   let { yaw, pitch } = olhar(f);
+  if (window.TAKE_CEU) { yaw = PI / 2 - 1.1 + t * .55; pitch = .05 + .35 * Math.sin(PI * t / window.__duration); }
   // olho = na frente da cabeça do esqueleto do jogo (acompanha o balanço do andar e o corpo no golpe; a cabeça fica atrás da câmera)
   S.bat.visible = f >= 440;
   PZ.syncAll(); S.g.updateMatrixWorld(true);
@@ -98,6 +105,7 @@ function render(t) {
   olho.x += (Math.sin(f * 7.1) * tranco); olho.y += Math.cos(f * 5.3) * tranco;
   cam.position.copy(olho); cam.lookAt(olho.clone().add(fw)); cam.updateMatrixWorld(true);
   perspectiva();
+  if (DOMO) DOMO.position.copy(cam.position).setY(cam.position.y - 6);
 
   if (pz && f >= HIT && f < HIT + 14) { hitFx(pz.x, 1.55, pz.z, f - HIT, 0); burst(pz.x, 1.5, pz.z, f - HIT, 14, 3, yaw); }
   // sol acompanha o personagem (sombra no quadro)
@@ -106,4 +114,4 @@ function render(t) {
   draw();
 }
 window.__seek = t => render(_t = t);
-Promise.all(window.__TILES || []).then(() => { render(0); window.__done = true; window.__pronto(); });
+Promise.all([...(window.__TILES || []), _ceuPronto]).then(() => { render(0); window.__done = true; window.__pronto(); });
