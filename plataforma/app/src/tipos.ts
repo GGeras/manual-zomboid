@@ -85,7 +85,9 @@ export type ItemCatalogo = {
 export type LugarInfo = { lugar?: string; codigo?: string; episodios?: string; status?: string; proximo?: string; usa: string[] }
 export type V3 = [number, number, number]
 /** pipeline/mapa_catalogo.mjs: pixel (px, py) -> P = O + R*px/ppu - U*py/ppu; chão em P + D*t, t = -P.y/D.y. */
-export type MapaMeta = { largura: number; altura: number; ppu: number; O: V3; R: V3; U: V3; D: V3 }
+export type MapaMeta = { largura: number; altura: number; ppu: number; O: V3; R: V3; U: V3; D: V3
+  /** Luz do ambiente (10/12): caminhos no storage das versões noite e sol baixo (a prévia principal é o sol alto). */
+  luz?: { noite?: string; solBaixo?: string } }
 /** Ponto de uma anotação no mapa: pixel do mapa e ladrilho do lugar. */
 export type PontoMapa = { px: number; py: number; x: number; z: number }
 

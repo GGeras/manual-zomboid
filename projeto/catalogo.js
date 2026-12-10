@@ -12,6 +12,12 @@ import { setCam, frame, draw, pose, light, S, Z, PZ, scene, THREE, cam } from '.
 import * as CEN from './cenarios.js';
 import { tileLuz } from './tiles.js';
 import { montar, IDS } from './catalogo-prev.js';
+import { luzMapa } from './luzmapa.js';
+// luz do ambiente (10/12): &luz=noite | solBaixo | solAlto | 0..1 (0 = noite, 1 = sol alto) aplica o mapa de luz só de ambiente na prévia
+// (mapa_catalogo.mjs gera as 3 versões dos cenários). &controle=1: controle deslizante em tempo real (só para abrir no navegador; não usar no render).
+const _q = new URLSearchParams(location.search), _l = _q.get('luz');
+let LUZ_T = _l == null ? null : (isNaN(+_l) ? _l : +_l); const LM_AMB = luzMapa(null, { i0: 0, j0: 0, i1: 0, j1: 0 });
+const fim = () => { if (LUZ_T != null) LM_AMB.ambiente(LUZ_T).update(0); else LM_AMB.desligar(); draw(); };
 
 // textura do jogo de cada malha (mesmo par usado nos episódios; sem par = mesmo nome)
 const TEX = {
@@ -99,8 +105,8 @@ function soChao() { for (const c of ANTES) if (!c.isLight && c !== CHAO) c.visib
 function render(t) {
   const f = Math.min(FR - 1, Math.round(t * 30));
   frame(f); light('day');
-  if (mapa) { S.g.visible = false; tileLuz('#ffffff'); mapa.show(); if (!mapaCam) enquadrar(); else aplicar(); draw(); return; }
-  if (extra) { extra.render(f); draw(); return; }
+  if (mapa) { S.g.visible = false; tileLuz('#ffffff'); mapa.show(); if (!mapaCam) enquadrar(); else aplicar(); fim(); return; }
+  if (extra) { extra.render(f); fim(); return; }
   CHAO.visible = !!(bicho || obj);
   if (bicho) {
     soChao(); S.g.visible = false; const ryB = -.9 + (bicho.gira ? f / FR * Math.PI * 2 : 0); (bicho.pai || bicho.g).rotation.y = ryB; PZ.animalClip(bicho.g, clip, f, true);
@@ -111,21 +117,26 @@ function render(t) {
       const c = un.getCenter(new THREE.Vector3()), sz = un.getSize(new THREE.Vector3());
       const pai = new THREE.Group(); scene.add(pai); pai.add(gr); gr.position.set(-c.x, -un.min.y, -c.z); gr.rotation.y = 0; pai.rotation.y = ryB; bicho.pai = pai;
       bicho.alto = Math.max(sz.y * 1.9, Math.hypot(sz.x, sz.z) * 2.6, .5);   /* revisão 09/12: quadro 9:16, o bicho comprido cabe pela largura */ bicho.cy = sz.y / 2; bicho.medido = true; }
-    setCam(0, 0, bicho.alto, bicho.cy, { still: true }); draw(); return;
+    setCam(0, 0, bicho.alto, bicho.cy, { still: true }); fim(); return;
   }
   if (obj) {   // 360° em FR quadros, câmera enquadrando a altura do objeto
     soChao(); S.g.visible = false; const ry = .6 + f / FR * Math.PI * 2;
     if (obj.h) pose(obj.h, { x: 0, z: 0, ry, clip: ['s_idle', 0, true] }); else obj.g.rotation.y = ry;
-    setCam(0, 0, obj.alto * 1.9, obj.cy, { still: true }); draw(); return;
+    setCam(0, 0, obj.alto * 1.9, obj.cy, { still: true }); fim(); return;
   }
   if (zumbi || h !== S) S.g.visible = false; else { S.bat.visible = false; if (S.hammer) S.hammer.visible = false; }
   const ry = .6, d = (aj.anda || 0) * f / 30;   // anda: desloca na direção do corpo (frente = +z girado por ry)
   pose(h, { x: Math.sin(ry) * d, z: Math.cos(ry) * d, ry, clip: [clip, f, true] });
   if (aj.apoio) PZ.apoiar(h, 0);
   setCam(0, 0, 4.2, 1.0, { still: true });
-  draw();
+  fim();
 }
-window.__seek = t => render(t);
+let _t = 0; window.__seek = t => render(_t = t);
+window.__luz = t => { LUZ_T = t; };   // mapa_catalogo.mjs: troca a luz do ambiente entre os pedaços (null = como hoje = sol alto)
+if (_q.get('controle')) { if (LUZ_T == null) LUZ_T = 1; const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99;background:rgba(0,0,0,.75);color:#fff;font:600 15px sans-serif;padding:8px 14px;border-radius:8px;display:flex;gap:10px;align-items:center';
+  d.innerHTML = 'noite <input type="range" min="0" max="1" step="0.01" style="width:260px"> sol alto'; const r = d.querySelector('input'); r.value = typeof LUZ_T === 'number' ? LUZ_T : { noite: 0, solBaixo: .5, solAlto: 1 }[LUZ_T];
+  r.oninput = () => { LUZ_T = +r.value; render(_t); }; document.body.appendChild(d); }
 
 // ---------- mapa em pedaços (câmera dos vídeos, sem perspectiva) ----------
 // Câmera ortográfica fixa: andar o alvo ao longo de R (direita da tela) e U (cima da tela) desloca a imagem exatamente.

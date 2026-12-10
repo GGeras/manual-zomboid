@@ -51,6 +51,11 @@ function Mapa({ item, notas, novo, setNovo, foco }: {
 }) {
   const m = item.mapa!
   const { data: url, isLoading } = usePrevia(item.previa_path)
+  // luz do ambiente (10/12): sol alto (prévia principal), sol baixo e noite renderizados (mapa_catalogo.mjs); o controle mistura as três
+  const { data: urlBaixo } = usePrevia(m.luz?.solBaixo ?? null)
+  const { data: urlNoite } = usePrevia(m.luz?.noite ?? null)
+  const [luz, setLuz] = useState(1)
+  const opBaixo = luz >= 0.5 ? (1 - luz) * 2 : 1, opNoite = luz < 0.5 ? (0.5 - luz) * 2 : 0
   const caixa = useRef<HTMLDivElement>(null)
   const [vista, setVista] = useState({ x: 0, y: 0, s: 0 })
   const arrasto = useRef<{ x: number; y: number; vx: number; vy: number; andou: boolean } | null>(null)
@@ -123,6 +128,8 @@ function Mapa({ item, notas, novo, setNovo, foco }: {
         {isLoading ? <div className="grid size-full place-items-center"><Carregando /></div> : url && (
           <div className="absolute left-0 top-0 origin-top-left" style={{ width: m.largura, height: m.altura, transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.s})` }}>
             <img src={url} alt={`Mapa: ${item.nome}`} width={m.largura} height={m.altura} draggable={false} className="pointer-events-none max-w-none" />
+            {urlBaixo && <img src={urlBaixo} alt="" width={m.largura} height={m.altura} draggable={false} className="pointer-events-none absolute left-0 top-0 max-w-none" style={{ opacity: opBaixo }} />}
+            {urlNoite && <img src={urlNoite} alt="" width={m.largura} height={m.altura} draggable={false} className="pointer-events-none absolute left-0 top-0 max-w-none" style={{ opacity: opNoite }} />}
             {abertas.map((n, k) => (
               <span key={n.id} title={n.nota} className="absolute grid size-7 -translate-x-1/2 -translate-y-full place-items-center rounded-full rounded-bl-none border-2 border-noite font-mono text-xs font-bold text-noite"
                 style={{ left: n.ponto!.px, top: n.ponto!.py, background: ESTADO[n.estado].cor, scale: String(1 / vista.s), transformOrigin: 'bottom center', outline: n.id === foco ? '3px solid white' : undefined }}>
@@ -141,6 +148,13 @@ function Mapa({ item, notas, novo, setNovo, foco }: {
         <button onClick={() => zoom(1 / 1.4)} className={`${chip(false)} bg-noite`} aria-label="Afastar">−</button>
         <button onClick={caber} className={`${chip(false)} bg-noite`}>Inteiro</button>
       </div>
+      {(m.luz?.noite || m.luz?.solBaixo) && (
+        <label className="mt-2 flex items-center gap-2 text-xs text-osso-2">
+          <span className="hud">Luz</span> noite
+          <input type="range" min={0} max={1} step={0.01} value={luz} onChange={(e) => setLuz(Number(e.target.value))} className="w-56 accent-sangue" aria-label="Luz do ambiente: da noite ao sol alto" />
+          sol alto <span className="text-apagado">({luz < 0.25 ? 'noite' : luz < 0.75 ? 'sol baixo' : 'sol alto'})</span>
+        </label>
+      )}
       <p className="mt-1.5 text-[11px] text-apagado">Arraste para mover · roda do mouse para zoom · clique para marcar o ponto do ajuste</p>
     </div>
   )

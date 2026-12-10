@@ -14,10 +14,15 @@ if (errs.length) { console.error(errs.join('\n')); await b.close(); process.exit
 
 const m = await p.evaluate(() => window.__mapa());
 const tmp = fs.mkdtempSync(path.join(path.dirname(path.resolve(out)), '.mapa-'));
+// luz do ambiente (10/12): cada pedaço sai em 3 versões — como hoje (= sol alto), sol baixo e noite (catalogo.js window.__luz)
+const LUZES = ['', 'solBaixo', 'noite'];
 let k = 0;
 for (let j = 0; j < m.ny; j++) for (let i = 0; i < m.nx; i++) {
-  const data = await p.evaluate(([a, c]) => { window.__pedaco(a, c); return document.querySelector('canvas').toDataURL('image/png'); }, [i, j]);
-  fs.writeFileSync(path.join(tmp, `p_${String(k++).padStart(3, '0')}.png`), Buffer.from(data.split(',')[1], 'base64'));
+  for (const l of LUZES) {
+    const data = await p.evaluate(([a, c, l]) => { window.__luz(l || null); window.__pedaco(a, c); return document.querySelector('canvas').toDataURL('image/png'); }, [i, j, l]);
+    fs.writeFileSync(path.join(tmp, `p${l}_${String(k).padStart(3, '0')}.png`), Buffer.from(data.split(',')[1], 'base64'));
+  }
+  k++;
 }
 await b.close();
 
@@ -31,6 +36,11 @@ const [cw, ch, cx, cy] = cs ? cs.slice(1).map(Number) : [m.nx * 1080, m.ny * 192
 const pad = 300, x0 = Math.max(0, cx - pad), y0 = Math.max(0, cy - pad);
 const larg = Math.min(m.nx * 1080 - x0, cw + 2 * pad), alt = Math.min(m.ny * 1920 - y0, ch + 2 * pad), esc = Math.min(1, MAX / larg);
 r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', inteiro, '-vf', `crop=${larg}:${alt}:${x0}:${y0},scale=${Math.round(larg * esc)}:-2`, '-q:v', '4', path.resolve(out)], { encoding: 'utf8' });
+for (const l of LUZES.filter(Boolean)) {   // mesmas emenda e recorte do principal (o vazio é achado só nele: à noite tudo é escuro)
+  if (r.status !== 0) break; const int2 = path.join(tmp, `inteiro${l}.png`);
+  r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(tmp, `p${l}_%03d.png`), '-vf', `tile=${m.nx}x${m.ny}`, '-frames:v', '1', int2], { encoding: 'utf8' });
+  if (r.status === 0) r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', int2, '-vf', `crop=${larg}:${alt}:${x0}:${y0},scale=${Math.round(larg * esc)}:-2`, '-q:v', '4', path.resolve(out).replace(/\.jpg$/, `@${l}.jpg`)], { encoding: 'utf8' });
+}
 fs.rmSync(tmp, { recursive: true, force: true });
 if (r.status !== 0) { console.error(r.stderr); process.exit(1); }
 // origem do recorte: O anda x0 px para a direita e y0 px para baixo

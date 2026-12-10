@@ -143,12 +143,20 @@ def previas():
         mapa = {'mapa': json.loads(meta.read_text(encoding='utf-8'))} if meta.exists() else {}
         req('POST', f'{url}/storage/v1/object/catalogo/{urllib.parse.quote(caminho)}', cab, arq.read_bytes(),
             TIPOS[arq.suffix], {'x-upsert': 'true'})
+        luz = {}   # luz do ambiente (10/12): versões noite / sol baixo do mapa (mapa_catalogo.mjs), ao lado da principal (= sol alto)
+        for l in ('noite', 'solBaixo'):
+            v = arq.with_name(f'{id_}@{l}{arq.suffix}')
+            if mapa and v.exists():
+                cl = caminho.replace(arq.suffix, f'@{l}{arq.suffix}')
+                req('POST', f'{url}/storage/v1/object/catalogo/{urllib.parse.quote(cl)}', cab, v.read_bytes(), TIPOS[arq.suffix], {'x-upsert': 'true'})
+                luz[l] = cl
+        if luz: mapa['mapa']['luz'] = luz
         req('PATCH', f'{url}/rest/v1/catalogo_itens?id=eq.{urllib.parse.quote(id_)}', cab,
             {'previa_path': caminho, 'previa_hash': h, **mapa}, extra={'Prefer': 'return=minimal'})
         velho = item.get('previa_path')
         if velho and velho != caminho:   # a velha já foi copiada para anteriores/; não deixa lixo no bucket (nem o solo/ do ANTES | DEPOIS antigo)
             try:
-                req('DELETE', f'{url}/storage/v1/object/catalogo', cab, {'prefixes': [velho, f'solo/{id_}{arq.suffix}']})
+                req('DELETE', f'{url}/storage/v1/object/catalogo', cab, {'prefixes': [velho, f'solo/{id_}{arq.suffix}'] + [velho.replace(arq.suffix, f'@{l}{arq.suffix}') for l in ('noite', 'solBaixo')]})
             except Exception as ex:
                 print(f'  (prévia velha {velho} não apagada: {ex.__class__.__name__})')
         n += 1; pr.ok(id_)
