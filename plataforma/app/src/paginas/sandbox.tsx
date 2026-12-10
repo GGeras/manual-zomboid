@@ -72,6 +72,7 @@ export function Sandbox() {
   const [aba, setAba] = useState<'catalogo' | 'cenario'>('catalogo')
   const [recentes, setRecentes] = useState(lerRecentes)
   const [ajuda, setAjuda] = useState(false)
+  const [quadro, setQuadro] = useState(false)
   const [telaCheia, setTelaCheia] = useState(false)
   const [painel, setPainel] = useState(true)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -375,6 +376,8 @@ export function Sandbox() {
               onClick={() => { const c = visor.current?.lerCamera(); if (c) { aplicar({ ...cena, camera: c }); avisarOk('Câmera guardada') } }}>Guardar</button>
             <button className="w-full rounded-md py-1.5 text-[11px] text-osso-2 hover:bg-chao hover:text-osso disabled:opacity-40" disabled={!cena.camera} title="Volta ao enquadramento guardado"
               onClick={() => cena.camera && visor.current?.usarCamera(cena.camera)}>Ir ao take</button>
+            <button className={`w-full rounded-md py-1.5 text-[11px] ${quadro ? 'bg-osso text-noite' : 'text-osso-2 hover:bg-chao hover:text-osso'}`} aria-pressed={quadro} title="Mostra o recorte 9:16 que aparece no vídeo"
+              onClick={() => setQuadro((q) => !q)}>Quadro 9:16</button>
           </div>
         </nav>
 
@@ -385,6 +388,11 @@ export function Sandbox() {
             onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
             onPointerLeave={() => { setPonto(null); if (!arrasto.current) visor.current?.mostrarPrevia(null) }}
           />
+          {quadro && (
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div className="mx-auto aspect-[9/16] h-full border-x border-osso/60 shadow-[0_0_0_100vmax_rgba(0,0,0,.5)]" />
+            </div>
+          )}
           {/* ferramenta ativa e o que fazer */}
           <div className="pointer-events-none absolute left-3 top-3 flex max-w-[70%] items-center gap-2 rounded-md border border-borda bg-noite/85 px-2.5 py-1.5 text-xs backdrop-blur">
             <span className="text-osso">{def.icone}</span>

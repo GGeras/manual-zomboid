@@ -266,7 +266,11 @@ function veiculo(chave: string, skinPedida: string | null) {
     rg.setAttribute('normal', new THREE.Float32BufferAttribute(R.nrm, 3))
     rg.setIndex(R.idx)
     rg.userData.compartilhado = true
-    const rm = new THREE.MeshLambertMaterial({ color: '#202020' })   // pneu (textura da roda fica para depois)
+    rg.setAttribute('uv', new THREE.Float32BufferAttribute(R.uv, 2))
+    const calota = await imagem('veiculos/roda.png')
+    const mapa = calota ? new THREE.Texture(calota) : null
+    if (mapa) { mapa.flipY = false; mapa.colorSpace = THREE.SRGBColorSpace; mapa.needsUpdate = true }
+    const rm = new THREE.MeshLambertMaterial(mapa ? { map: mapa } : { color: '#202020' })
     for (const [x, y, z] of V.rodas) {
       const w = new THREE.Mesh(rg, rm)
       w.position.set(x, y, z)

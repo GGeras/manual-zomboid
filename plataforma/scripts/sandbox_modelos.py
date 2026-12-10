@@ -8,11 +8,12 @@ Bucket privado 'catalogo', pasta modelos/:
   itens/<Cat>.json          <- projeto/assets/pz/itens/<Cat>.js      (objetos: malha + textura)
   itens/_models.json        <- as malhas de models.js que o catálogo coloca numa cena (campo "cena")
   tiles/meta.json + moveis3d.json + <n>.png <- projeto/assets/tiles/ (móveis: modelo em caixas com a textura do jogo)
-  veiculos/_index.json, <car>.json, skins/<s>.png <- projeto/assets/pz/veiculos/
+  veiculos/_index.json, <car>.json, skins/<s>.png <- projeto/assets/pz/veiculos/ (+ roda.png do tex.js)
   figuras/<id>.json         <- projeto/out/figuras/ (animais, zumbis, personagem; gerar antes: node pipeline/figuras.mjs)
 Pula o que já está no ar com o mesmo hash (modelos/_hash.json).
 Precisa de SUPABASE_SECRET_KEY (igual ao catalogo_central.py).
 """
+import base64
 import hashlib
 import json
 import math
@@ -54,6 +55,11 @@ def models_json() -> bytes:
     return json.dumps({'mesh': mesh, 'tex': {n: tex[t] for n, t in usa.items() if t in tex}}, separators=(',', ':')).encode()
 
 
+def roda_png() -> bytes:
+    """Textura da roda do jogo (tex.js, a mesma do vídeo)."""
+    return base64.b64decode(exportado(ASSETS / 'pz' / 'tex.js')['vehicle_wheel'].split(',', 1)[1])
+
+
 def arquivos():
     """(caminho no bucket, arquivo local, tipo, converter?)"""
     for p in sorted((ASSETS / 'pz' / 'itens').glob('*.js')):
@@ -66,6 +72,7 @@ def arquivos():
         yield f'tiles/{p.name}', p, 'image/png', False
     V = ASSETS / 'pz' / 'veiculos'
     yield 'veiculos/_index.json', V / '_index.js', 'application/json', True
+    yield 'veiculos/roda.png', ASSETS / 'pz' / 'tex.js', 'image/png', roda_png
     for p in sorted(V.glob('car_*.js')):
         yield f'veiculos/{p.stem}.json', p, 'application/json', True
     for p in sorted((V / 'skins').glob('*.png')):
