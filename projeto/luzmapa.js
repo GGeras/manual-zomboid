@@ -81,6 +81,7 @@ export function luzMapa(C, o = {}) {
         const k0 = s.brilho * s.k;
         for (let b = la; b <= lb; b++) for (let a = ka; a <= kb; a++) { const cx = i0 - .5 + a, cz = j0 - .5 + b, ex = cx - sx, ez = cz - sz, d = Math.hypot(ex, ez); if (d >= r) continue;
           let q = 1 - d / r; q = q * q * (3 - 2 * q);
+          if (s.curva) q = Math.pow(q, s.curva);   // @luz:lampiao,vela — miolo menor: o clarão lê como um círculo, não como a tela toda acesa
           if (s.cone && d > .3) q *= Math.min(1, Math.max(0, ((ex * dx + ez * dz) / d - s.cone) / .1));   // borda do cone suave
           if (q <= 0 || bloq(sx, sz, cx, cz)) continue; const v = (b * nx + a) * 3;
           L[v] += s.cor[0] * q * k0; L[v + 1] += s.cor[1] * q * k0; L[v + 2] += s.cor[2] * q * k0; } }

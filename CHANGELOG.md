@@ -4,6 +4,7 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 
 ## 2026-12
 - 2026-12-10 · bruno (Claude) · Teste de câmera em primeira pessoa (`projeto/teste-fp.*`, rascunho, não é episódio): anda na rua, olha a picape, carinho na vaca, golpe no zumbi; motor sem mudança
+- 2026-12-10 · bruno (Claude) · Catálogo, revisão do Jose (10/12): academia, casaDentro, fazenda e horta ajustados; móveis inteiros (TV, pia, poltronas, cadeiras, mesa); luz de lampião e vela mais fraca e redonda; mochila escolar com a textura (UV lida do `DeclData`); coletor de chuva com os sprites do jogo; táxi com as rodas no lugar (saiu a malha antiga). Fora do catálogo (ruído, código fica): luzInterior, COLCHAO, pot, tubWater, tela.busca.
 - 2026-12-10 · bruno (Claude) · Sandbox: luz pela hora do dia (sol muda de direção, altura, cor e sombra; lua à noite) e bússola para girar de onde o sol nasce; cenas antigas (`luz`) abrem com a hora equivalente
 - 2026-12-10 · bruno (Claude) · Sandbox: tela refeita (ferramentas com ícone em grupos, abas Catálogo/Cenário, andares no visor, estado de salvo, Ctrl+S) e miniaturas no catálogo, pisos e paredes; confirma antes de descartar mudanças ou o terreno menor apagar peças
 - 2026-12-10 · bruno (Claude) · Sandbox: móveis (sprite do jogo em caixa 3D), veículos (malha + skin + pintura do jogo) e pisos/paredes com os sprites das paletas do canal (`PISO`/`PAR`); `sandbox_modelos.py` sobe tudo para o storage

@@ -261,6 +261,7 @@ def inventario():
             'ARBUSTO_FRUTA', 'animalParado', 'borda', 'enfeita'}  # 10/12: auxiliares dos lugares (lista de arbustos, animal parado, mato de borda, enfeite), não cenários
     # revisão 07/12 (Jose: "apagar cenário/elemento, ruído"): saem do catálogo; o código fica (episódios publicados usam)
     RUIDO = {'casaFora', 'centro', 'cercado', 'condominio', 'praca', 'quarto', 'sobrado'}
+    RUIDO |= {'luzInterior', 'COLCHAO'}   # revisão 10/12 (Jose: ruído): saem do catálogo; o código fica
     for n in re.findall(r'^export (?:function|const) (\w+)', cen, re.M):
         if n in UTIL or n in RUIDO:
             continue
@@ -270,9 +271,9 @@ def inventario():
             'video' if cat == 'clima' else 'imagem')
 
     # sets.js
-    # revisão 07/12 (ruído): house, river, stream, itNails, itGas, itMag e itScrap saíram do catálogo (o código fica)
+    # revisão 07/12 (ruído): house, river, stream, itNails, itGas, itMag e itScrap saíram do catálogo (o código fica); 10/12: pot e tubWater
     SETS = {'fire': 'efeito', 'rain': 'clima',
-            'collector': 'objeto', 'pot': 'objeto', 'bottle': 'objeto', 'tubWater': 'objeto', 'itPlanks': 'objeto',
+            'collector': 'objeto', 'bottle': 'objeto', 'itPlanks': 'objeto',
             'itBags': 'objeto', 'inHand': 'acao', 'inHandL': 'acao'}
     for n, cat in SETS.items():
         add('%s.%s' % (cat, n), n, cat, 'sets.js#' + n, bloco(sets, n) + (''.join(bloco(sets, b) or '' for b in ('PEGA', 'naMao')) if n in ('inHand', 'inHandL') else '') + (bloco(prev, 'objeto') or '' if n in ('pot', 'tubWater') else '') + (''.join(l for l in prev.splitlines() if "'s_walk' : 's_idle'" in l) if n == 'inHand' else ''), usos(palavra(n)),   # revisão 09/12: a prévia anima a água
@@ -330,12 +331,14 @@ def inventario():
         usos(r'\.items?\('), 'video', "H.item(k, 'Base.Hammer', null, quadro)  // tag null = nome PT-BR oficial")
     # luz que sai dos elementos (09/12): luz.js com cor/raio/cone do jogo, separada da luz do ambiente; prévia na rua à noite
     cod_luz = ler('luz.js') + ler('luzmapa.js') + ler('assets/luzes.js') + (bloco(prev, 'luzPrev') or '')   # 10/12: pelo mapa de luz dinâmico
+    # linha com "// @luz:a,b" só vale para as luzes a e b: ajuste de uma não reabre a revisão das outras (aprovadas)
+    so = lambda cod, k: ''.join(l for l in cod.splitlines(True) if '// @luz:' not in l or k in l.split('// @luz:')[1].split()[0].split(','))
     for k, nm in (('fogueira', 'fogueira'), ('lareira', 'lareira / fogão a lenha'), ('lanterna', 'lanterna (cone)'), ('lampiao', 'lampião'), ('vela', 'vela'), ('isqueiro', 'isqueiro')):
-        add('efeito.luz_' + k, 'Luz do elemento: ' + nm + ' (cor e raio do jogo)', 'efeito', 'luz.js', cod_luz + ''.join(l for l in prev.splitlines() if 'luz_' + k + ':' in l),
+        add('efeito.luz_' + k, 'Luz do elemento: ' + nm + ' (cor e raio do jogo)', 'efeito', 'luz.js', so(cod_luz, k) + ''.join(l for l in prev.splitlines() if 'luz_' + k + ':' in l),
             usos(r"luz\(\s*'"), 'video', "const L = luz('fogueira', { minutos: 360 }); L.set(f, x, z, k, ang)")
     # luz dinâmica (10/12): mapa de luz por canto de ladrilho (luzmapa.js) — lanterna seguindo o personagem, fogueira acendendo e apagando, paredes bloqueando
     add('efeito.luzDinamica', 'Luz dinâmica: lanterna andando e fogueira acendendo/apagando (mapa de luz do jogo)', 'efeito', 'luzmapa.js',
-        ler('luzmapa.js') + ler('luz.js') + (bloco(prev, 'luzDinamica') or ''), usos(r'luzMapa\('), 'video',
+        so(ler('luzmapa.js') + ler('luz.js'), 'dinamica') + (bloco(prev, 'luzDinamica') or ''), usos(r'luzMapa\('), 'video',
         "const LM = luzMapa(C, { ambiente: 'noite' }); const L = luz('Base.HandTorch'); L.set(f, x, z, 1, ry); LM.update(f)")
     # telas réplica
     for f in sorted(glob.glob(os.path.join(RAIZ, 'referencias', 'telas-do-jogo', '*.png'))):
@@ -346,9 +349,8 @@ def inventario():
             dados = fh.read()
         if not dados.startswith(b'version https://git-lfs'):
             itens[-1]['_legado'] = [h(hashlib.sha1(dados).hexdigest())]
-    for id, nome, arq, uso in (('tela.criacao', 'Tela de criação (profissão e traços)', 'ep13.cfg.js', ['13']),
-                               ('tela.saude', 'Aba Saúde', 'ep15.cfg.js', ['15']),
-                               ('tela.busca', 'Busca/mapa com pinos', 'busca.js', usos(r'\bbusca\b|\btela\('))):
+    for id, nome, arq, uso in (('tela.criacao', 'Tela de criação (profissão e traços)', 'ep13.cfg.js', ['13']),   # tela.busca: ruído (revisão 10/12)
+                               ('tela.saude', 'Aba Saúde', 'ep15.cfg.js', ['15'])):
         add(id, nome, 'tela', arq, ler(arq), uso, 'imagem')
 
     # sons do jogo
