@@ -245,6 +245,8 @@
   "s_satchair": "Bob/Bob_SatChair.x",
   "s_satchairin": "Bob/Bob_SatChairIn.x",
   "s_lootlow": "Bob/Bob_IdleLooting_Low.x",
+  "s_lootmid": "Bob/Bob_IdleLooting_Mid.x",
+  "s_loothigh": "Bob/Bob_IdleLooting_High.x",
   "s_makinglow": "Bob/Bob_IdleMakingLow.x",
   "s_tanbucket": "Bob/Bob_IdleTanningBucket.x",
   "s_making": "Bob/Bob_IdleMaking.x",

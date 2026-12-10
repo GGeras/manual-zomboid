@@ -297,6 +297,14 @@ def inventario():
                 add('veiculo.%s-%s' % (k, sk['s']), 'Veículo do jogo: %s (skin %s)' % (sk['nome'], sk['s']), 'veiculo', 'assets/pz/veiculos/skins/%s.png' % sk['s'],
                     k + sk['s'] + sk['h'] + v['h'], usos(re.escape(sk['s'])), 'imagem', "PZ.vehicle('%s-%s')" % (k[4:], sk['s']))
 
+    # portas 3D do jogo (add_portas.py, B42 models_X/IsoObject; 10/12, 1ª pessoa): folha da porta com a textura do jogo, gira na dobradiça
+    if os.path.exists(os.path.join(PROJ, 'assets', 'pz', 'portas.js')):
+        px = ler_lfs('assets/pz/portas.js'); PX = json.loads(px[px.index('{'):px.rindex('}') + 1])['mesh']
+        for n, v in sorted(PX.items()):
+            k = n[6:]
+            add('cenario.' + n, 'Porta 3D do jogo: %s (%s)' % (v['nome'], v['arq']), 'cenario', 'assets/pz/portas.js#' + n,
+                n + v['h'] + (bloco(ler('catalogo-prev.js'), 'portaPrev') or ''), usos(r"porta\(\s*'%s'" % re.escape(k)), 'video', "PZ.porta('%s')" % k)
+
     # modelos 3D do jogo (models.js)
     _pz = ler('pz.js'); _a = _pz.find('const ITEM_ROT'); ITEM_ROT_TXT = _pz[_a:_pz.find('};', _a)] if _a >= 0 else ''
     for n in re.findall(r'"([A-Za-z][A-Za-z0-9_]*)":\{"(?:v|pos|verts)"', models):

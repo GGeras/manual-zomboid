@@ -266,6 +266,7 @@ export function montar(cat, nome) {
   if (cat === 'modelo' && nome === 'tacklebox') return caixaPesca();
   if (cat === 'animacao' && nome === 'cow_onhook') return ganchoVaca();
   if (cat === 'cenario' && nome.startsWith('sprites_')) return familia(nome.slice(8));
+  if (cat === 'cenario' && nome.startsWith('porta_')) return portaPrev(nome);
   if (cat === 'cenario') return cenario(nome);
   if (cat === 'objeto') return objeto(nome);
   if (cat === 'clima') return clima(nome);
@@ -282,6 +283,14 @@ function movel(nome) {
   const C = cena(LX, LZ), par = PAR_MOVEL[nome], p = C.at(par ? par[1] / 2 : 0, par ? par[2] / 2 : 0); C.chao(CEN.PISO.madeira, -3, -3, 3, 3);
   if (par) C.junto([[nome, 0, 0], par], 0, 0); else C.obj(nome, 0, 0, { w: .9, d: .9 });
   return { FR: 30, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, par ? 4.6 : 3.6, .5); } };
+}
+// ---------- portas 3D do jogo (PZ.porta; 10/12): a folha original abre e fecha na dobradiça, num piso de madeira, câmera dos vídeos ----------
+function portaPrev(nome) {
+  const k = nome.slice(6); if (!PZ.PORTAS_3D.includes(k)) return null;
+  const C = cena(LX, LZ), p = C.at(0, 0); C.chao(CEN.PISO.madeira, -3, -3, 3, 3);
+  const P = PZ.porta(k); P.position.set(p.x + .5, 0, p.z); scene.add(P);
+  return { FR: 90, render: f => { soZ(); light('day'); CEN.tileLuz('#ffffff'); C.show(); P.userData.abrir(-1.45 * Math.sin(Math.PI * Math.min(1, f / 80)));
+    CEN.camOn(CAM, p.x + .5, p.z, 3.4, .6); } };
 }
 // ---------- sprites do jogo por família (09/12): todas as peças de assets/tiles da família, cada uma como o jogo desenha
 // (piso no chão, parede/janela/porta na borda N ou W, o resto em pé), em grade, com o nome embaixo; a câmera dos vídeos desce pela grade.
@@ -308,7 +317,7 @@ export const IDS = {
     'machadoNaMao', 'inHand', 'inHandL'],
   efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire', 'luz_fogueira', 'luz_lareira', 'luz_lanterna', 'luz_lampiao', 'luz_vela', 'luz_isqueiro', 'luzDinamica'],
   cenario: ['raio', 'sprites_paredes', 'sprites_pisos', 'sprites_portasJanelas', 'sprites_moveis', 'sprites_casa', 'sprites_arvores', 'sprites_plantas', 'sprites_horta',
-    'sprites_academia', 'sprites_construcao', 'sprites_acampamento', 'sprites_rua', 'sprites_lugares'],   // 09/12: sprites do jogo por família (assets/tiles/familias.js)   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
+    'sprites_academia', 'sprites_construcao', 'sprites_acampamento', 'sprites_rua', 'sprites_lugares', 'porta_banheiro', 'porta_banheiro_w', 'porta_baixa', 'porta_baixa_w', 'porta_casa_d', 'porta_casa_d_w', 'porta_casa_e', 'porta_casa_e_w', 'porta_casa_se', 'porta_madeira', 'porta_madeira_w']   // portas 3D do jogo (add_portas.py; manter = PZ.PORTAS_3D),   // 09/12: sprites do jogo por família (assets/tiles/familias.js)   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
   tela: ['moodle', 'item'],   // 09/12: moodles do HUD (moodle.js)
   objeto: ['collector', 'pot', 'bottle', 'tubWater', 'itPlanks', 'itBags', 'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'],
 };

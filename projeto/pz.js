@@ -10,6 +10,8 @@ for (const k of ['skel', 'mesh', 'clips']) Object.assign(MODELS[k], ANIMAIS[k]);
 Object.assign(TEX, ANIMAIS.tex || {});   // texturas originais do jogo por raça (add_animais.py VARIANTES)   // animais B42 (PZ.animalPZ/animalClip)
 import TEX from './assets/pz/tex.js';
 import VEIC from './assets/pz/veiculos/_index.js';   // veículos do jogo (add_veiculos.py): rodas, escala e skins do script
+import PORTAS from './assets/pz/portas.js';   // portas 3D do jogo (add_portas.py, B42 models_X/IsoObject)
+Object.assign(MODELS.mesh, PORTAS.mesh); Object.assign(TEX, PORTAS.tex);
 
 const IMG = {};
 export const ready = Promise.all(Object.entries(TEX).map(([k, src]) => new Promise(res => { const im = new Image(); im.onload = () => { IMG[k] = im; res(); }; im.onerror = () => res(); im.src = src; }))).then(() => loadVeiculos(VEIC_BASE));   // + os 7 carros de sempre (vehicle() síncrono)
@@ -342,6 +344,13 @@ export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]
 
 // malha do jogo "crua" (unidades e eixos do jogo) para prender num osso com attach(h, 'Bip01_Prop1', ...): fica na mão como no jogo
 export function propMesh(name, texName) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName || name), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; return me; }
+// ---------- portas 3D do jogo (add_portas.py; B42 media/models_X/IsoObject, textura do jogo) ----------
+// A folha gira na dobradiça (osso DoorBone do jogo); batente e parede continuam sprites (tiles.js). g.userData.abrir(ang) abre (rad).
+export const PORTAS_3D = Object.keys(PORTAS.mesh).map(k => k.slice(6));
+export function porta(k) { const n = 'porta_' + k, m = MODELS.mesh[n]; if (!m) throw new Error('pz: porta 3D ausente: ' + k + ' (ver PORTAS_3D)');
+  const me = new THREE.Mesh(geom(n), material(tex(n), { alphaTest: .3 })); me.castShadow = true; me.receiveShadow = true;
+  const [px, py, pz] = m.piv, dob = new THREE.Group(), g = new THREE.Group(); me.position.set(-px, -py, -pz); dob.position.set(px, py, pz); dob.add(me); g.add(dob);
+  g.userData.porta = k; g.userData.abrir = a => { dob.rotation.y = a; }; return g; }
 // ---------- armas do jogo (malhas originais) ----------
 // devolve a malha com o cabo na origem e a ponta para +z (mesma convenção do taco antigo), já na escala do personagem
 export function weapon(name, texName, s = 1.94) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true;

@@ -19,6 +19,8 @@ const PICAPE = PZ.vehicle('pickup', '#7a2a22'); PICAPE.position.set(3.2, 0, -1.1
 const VACA = PZ.animalPZ('A_cow', 1.94 * .74); VACA.position.set(2.6, 0, 6.4); VACA.rotation.y = -2.3; scene.add(VACA);
 const GALINHA = PZ.animalPZ('A_hen', 1.94); GALINHA.position.set(.6, 0, 6.9); GALINHA.rotation.y = .8; scene.add(GALINHA);
 const ZB = Z[3];
+// porta 3D do jogo (PZ.porta, 10/12: add_portas.py, models_X/IsoObject): fica à direita da rua; abre enquanto ele olha em volta
+const PORTA = PZ.porta('madeira'); PORTA.position.set(3.0, 0, 2.15); PORTA.rotation.y = PI / 2; scene.add(PORTA);
 
 // altura dos olhos pelo tamanho do personagem do jogo
 const CABECA = S.g.getObjectByName('Bip01_Head');
@@ -88,6 +90,7 @@ function render(t) {
   if (f < 440) pose(S, { x: s.x, z: s.z, ry: s.ry, clip: s.clip });
   else pose(S, { x: s.x, z: s.z, ry: s.ry, guard: 1, swing: strike(f - (HIT - 14), 14) });
   if (f >= 360 && f < 440) PZ.animalClip(VACA, 'cow_pet', f - 360, true); else PZ.animalClip(VACA, f < 360 ? 'cow_eat' : 'cow_idle', f, true);
+  PORTA.userData.abrir(-1.5 * sm((f - 190) / 60));
   PZ.animalClip(GALINHA, f < 300 ? 'hen_eat' : 'hen_walk', f + 11, true); if (f >= 300) GALINHA.position.set(.6 + (f - 300) * .006, 0, 6.9 + (f - 300) * .004);
 
   // olhar: segue o corpo; no zumbi, mira a cabeça dele
@@ -110,7 +113,7 @@ function render(t) {
   if (pz && f >= HIT && f < HIT + 14) { hitFx(pz.x, 1.55, pz.z, f - HIT, 0); burst(pz.x, 1.5, pz.z, f - HIT, 14, 3, yaw); }
   // sol acompanha o personagem (sombra no quadro)
   sun.position.set(s.x - 6, 12, s.z + 9); sun.target.position.set(s.x, 0, s.z); sun.target.updateMatrixWorld();
-  PICAPE.visible = true;
+  PICAPE.visible = true; PORTA.visible = true;
   draw();
 }
 window.__seek = t => render(_t = t);
