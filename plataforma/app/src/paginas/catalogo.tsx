@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent as T
 import { useSearchParams } from 'react-router'
 import { useAuth } from '../auth'
 import { Carregando, Erro, Vazio } from '../componentes/ui'
-import { dadosDoTxt, useAcoesCatalogo, useAcoesSessao, useCatalogo, useNotas, useNotasAbertas, useNotasDasSessoes, usePrevia, usePreviaAnterior, useSessoes } from '../dados'
+import { dadosDoTxt, foraDoCatalogo, useAcoesCatalogo, useApagarItem, useAcoesSessao, useCatalogo, useNotas, useNotasAbertas, useNotasDasSessoes, usePrevia, usePreviaAnterior, useSessoes } from '../dados'
 import { baixarTxt, gerarTxt, nomeDoTxt } from '../catalogo-txt'
 import { ERROS, MARCAS, MOTIVOS_RUIDO, TAGS, comTag, errosDa, lerErro, lerMarca, lerTag, notaDeMarca, tagDoErro, tagsDa, type Erro as ErroComum, type Tag } from '../catalogo-tags'
 import { idsComRascunho, temConteudo, useRascunho, useVersaoRascunhos, type ModoNota, type Rascunho } from '../rascunho'
@@ -36,6 +36,24 @@ export const data = (s: string) => new Date(s).toLocaleString('pt-BR', { day: '2
 export const chip = (ativo: boolean) =>
   `rounded-md border px-2.5 py-1 text-xs font-semibold ${ativo ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:border-osso-2'}`
 const digitando = (e: KeyboardEvent) => e.target instanceof HTMLElement && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)
+
+/** Apagar já um item que saiu do catálogo (senão a Central apaga sozinha em 7 dias). Some com anotações e nichos. */
+export function BotaoApagar({ item, className = '' }: { item: ItemCatalogo; className?: string }) {
+  const apagar = useApagarItem()
+  const clique = (e: React.MouseEvent) => {
+    e.preventDefault(); e.stopPropagation()
+    if (confirm(`Apagar ${item.id} da Central agora?
+Já saiu do catálogo do repo; some com prévia, anotações e nichos. Não tem volta.`)) apagar.mutate(item.id)
+  }
+  return (
+    <span className={className}>
+      <button onClick={clique} disabled={apagar.isPending} className="rounded border border-sangue/60 px-2 py-0.5 text-xs text-sangue hover:bg-sangue/10 disabled:opacity-40">
+        {apagar.isPending ? 'Apagando…' : 'Apagar'}
+      </button>
+      {apagar.error && <span className="ml-2 text-xs text-sangue" role="alert">{apagar.error.message}</span>}
+    </span>
+  )
+}
 
 export function Ponto({ cor }: { cor: string }) {
   return <span className="size-2 shrink-0 rounded-full" style={{ background: cor }} aria-hidden />
@@ -590,6 +608,7 @@ function Detalhe({ item, itens, membroId, membroNome, posicao, sessao, foco, ir,
             </button>
             {rascunho && !aprovado && <p className="mt-1 text-[11px] text-alerta">Tem anotação escrita: salve ou limpe para poder aprovar.</p>}
             {item.aprovado_por && <p className="mt-1 text-[11px] text-apagado">aprovado por {item.aprovado_por} · {data(item.aprovado_em!)}</p>}
+            {foraDoCatalogo(itens).has(item.id) && <p className="mt-2 flex items-center gap-2 text-[11px] text-alerta">Saiu do catálogo do repo (a Central apaga em 7 dias). <BotaoApagar item={item} /></p>}
           </div>
 
           <Anotar item={item} itens={itens} r={r} mudar={mudar} campo={campo} video={video} tempoOk={tempoOk} sessao={sessao}

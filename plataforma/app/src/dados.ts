@@ -117,6 +117,22 @@ export const useNotas = (itemId: string | null) =>
     queryFn: () => ou<NotaCatalogo[]>(supabase.from('catalogo_notas').select('*').eq('item_id', itemId!).order('criado_em', { ascending: false })),
   })
 
+/** Itens que já saíram do catalogo.json da main: o sync regrava todos com o mesmo sincronizado_em, quem ficou 10+ min
+ *  para trás saiu do repo (a Central apaga sozinha em 7 dias; o botão Apagar adianta). */
+export function foraDoCatalogo(itens: ItemCatalogo[]): Set<string> {
+  const ultimo = Math.max(0, ...itens.map((i) => Date.parse(i.sincronizado_em) || 0))
+  return new Set(itens.filter((i) => (Date.parse(i.sincronizado_em) || 0) < ultimo - 10 * 60_000).map((i) => i.id))
+}
+
+/** Apagar de vez um item fora do catálogo (função catalogo_apagar_item: só membro, só item que saiu do repo). */
+export function useApagarItem() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => { const { error } = await supabase.rpc('catalogo_apagar_item', { p_id: id }); if (error) throw new Error(error.message) },
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['catalogo'] }), qc.invalidateQueries({ queryKey: ['catalogo-notas'] }), qc.invalidateQueries({ queryKey: ['cenario-nichos'] })]),
+  })
+}
+
 /** Anotar, resolver/reabrir, apagar anotação e aprovar um item. Tudo invalida a lista e as anotações. */
 export function useAcoesCatalogo(membro: number, sessao: string | null = null) {
   const qc = useQueryClient()

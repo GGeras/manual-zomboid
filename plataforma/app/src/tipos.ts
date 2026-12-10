@@ -67,6 +67,8 @@ export type ItemCatalogo = {
   previa: 'imagem' | 'video' | 'audio'
   previa_path: string | null
   previa_hash: string | null
+  /** Último sync da main que trouxe o item; ficou para trás = saiu do catalogo.json (ver foraDoCatalogo). */
+  sincronizado_em: string
   notas_total: number
   notas_abertas: number
   notas_anotadas: number

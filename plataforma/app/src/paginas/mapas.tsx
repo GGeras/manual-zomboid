@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as PE } from 'r
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth'
 import { Carregando, Erro, Vazio } from '../componentes/ui'
-import { useAcoesCatalogo, useCatalogo, useNichos, useNotas, usePrevia, useSalvarNichos, useSessoes } from '../dados'
+import { foraDoCatalogo, useAcoesCatalogo, useCatalogo, useNichos, useNotas, usePrevia, useSalvarNichos, useSessoes } from '../dados'
 import { alternarNicho, chaveNicho, limparNicho, opcoesNichos } from '../nichos'
 import { pixelParaLadrilho } from '../mapa'
 import type { ItemCatalogo, NotaCatalogo, PontoMapa } from '../tipos'
-import { chip, data, ETAPA, ESTADO, Nota, Ponto, Revisao } from './catalogo'
+import { BotaoApagar, chip, data, ETAPA, ESTADO, Nota, Ponto, Revisao } from './catalogo'
 
 // Mapas: cada lugar de gravação (cenario.* do catálogo) com o mapa grande renderizado (pipeline/mapa_catalogo.mjs).
 // Arrastar move, roda do mouse dá zoom, clique marca um ponto para anotar. As anotações vão para o catálogo
@@ -17,7 +17,7 @@ const travado = (i: ItemCatalogo) => /travad/i.test(i.lugar?.status ?? '')
 
 /* ---------- lista de lugares ---------- */
 // elementos que vão nos cenários (clima, chuva, neblina, sprites por família): sem mapa, ficam numa seção separada abaixo dos lugares (10/12)
-function CartaoElemento({ i }: { i: ItemCatalogo }) {
+function CartaoElemento({ i, fora }: { i: ItemCatalogo; fora: boolean }) {
   const { data: url } = usePrevia(i.previa_path)
   return (
     <li>
@@ -33,13 +33,14 @@ function CartaoElemento({ i }: { i: ItemCatalogo }) {
             <Ponto cor={ETAPA[i.etapa].cor} />{ETAPA[i.etapa].nome} · {i.categoria}
             {i.notas_abertas > 0 && <> · {i.notas_abertas} anotaç{i.notas_abertas === 1 ? 'ão' : 'ões'}</>}
           </p>
+          {fora && <p className="mt-2 flex items-center gap-2 text-[11px] text-alerta">Saiu do catálogo <BotaoApagar item={i} /></p>}
         </div>
       </Link>
     </li>
   )
 }
 
-function Cartao({ i, nichos }: { i: ItemCatalogo; nichos: string[] }) {
+function Cartao({ i, nichos, fora }: { i: ItemCatalogo; nichos: string[]; fora: boolean }) {
   const { data: url } = usePrevia(i.mapa ? i.previa_path : null)
   return (
     <li>
@@ -62,6 +63,7 @@ function Cartao({ i, nichos }: { i: ItemCatalogo; nichos: string[] }) {
             {nichos.length ? nichos.map((n) => <span key={n} className="hud rounded border border-borda px-1.5 py-0.5 text-osso-2">{n}</span>)
               : <span className="hud text-alerta">sem nicho definido</span>}
           </p>
+          {fora && <p className="mt-2 flex items-center gap-2 text-[11px] text-alerta">Saiu do catálogo <BotaoApagar item={i} /></p>}
         </div>
       </Link>
     </li>
@@ -336,6 +338,7 @@ export function Mapas() {
   const doNicho = (i: ItemCatalogo) => !filtro || (nichos[i.id] ?? []).some((n) => chaveNicho(n) === chaveNicho(filtro))
   // lugar = cenário com mapa ou no registro; o resto do cenário (sprites, raio) e o clima vão para "Elementos dos cenários", abaixo
   const lugar = (i: ItemCatalogo) => registrado(i) || !!i.mapa
+  const fora = foraDoCatalogo(itens ?? [])
   const reg = lugares.filter(registrado).filter(doNicho), resto = lugares.filter((i) => !registrado(i) && lugar(i)).filter(doNicho)
   const elementos = (itens ?? []).filter((i) => i.categoria === 'clima' || (i.categoria === 'cenario' && !lugar(i)))
     .sort((a, b) => a.categoria.localeCompare(b.categoria) || a.nome.localeCompare(b.nome))
@@ -351,15 +354,15 @@ export function Mapas() {
       </div>
       {filtro && reg.length + resto.length === 0 && <p className="mt-3 rounded-md border border-alerta/50 p-3 text-sm text-alerta">Nenhum cenário adaptado a “{filtro}”. Vídeo desse nicho: o Claude pergunta antes de criar rascunhos.</p>}
       <h2 className="hud mt-5 mb-2 text-apagado">No registro ({reg.length})</h2>
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{reg.map((i) => <Cartao key={i.id} i={i} nichos={nichos[i.id] ?? []} />)}</ul>
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{reg.map((i) => <Cartao key={i.id} i={i} nichos={nichos[i.id] ?? []} fora={fora.has(i.id)} />)}</ul>
       {resto.length > 0 && (<>
         <h2 className="hud mt-6 mb-2 text-apagado">Outros cenários do código ({resto.length})</h2>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{resto.map((i) => <Cartao key={i.id} i={i} nichos={nichos[i.id] ?? []} />)}</ul>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{resto.map((i) => <Cartao key={i.id} i={i} nichos={nichos[i.id] ?? []} fora={fora.has(i.id)} />)}</ul>
       </>)}
       {!filtro && elementos.length > 0 && (<>
         <h2 className="hud mt-8 mb-1 text-apagado">Elementos dos cenários ({elementos.length})</h2>
         <p className="mb-2 text-xs text-apagado">Clima, chuva, neblina e sprites do jogo que entram nos lugares. Clique para revisar no catálogo.</p>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{elementos.map((i) => <CartaoElemento key={i.id} i={i} />)}</ul>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{elementos.map((i) => <CartaoElemento key={i.id} i={i} fora={fora.has(i.id)} />)}</ul>
       </>)}
     </div>
   )
