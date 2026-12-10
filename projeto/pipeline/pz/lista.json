@@ -75,7 +75,8 @@
    "BookHand.fbx"
   ]
  },
- "tex": {"cowskel_butchered": "textures/Body/CowBull_Skeleton_Butchered.png", 
+ "tex": {
+  "cowskel_butchered": "textures/Body/CowBull_Skeleton_Butchered.png",
   "w_shovel": "textures/weapons/2handed/Shovel.png",
   "hair_blonde": "textures/Hair_Blonde.png",
   "hairshort": "textures/HairShort.png",
@@ -177,7 +178,8 @@
   "alicepack_green": "textures/Clothes/Bag/ALICEpack_Green.png",
   "cigarette_lit": "textures/WorldItems/Cigarette_Lit.png",
   "pillbottle": "textures/PillBottle.png",
-  "cigarettepack": "textures/WorldItems/CigarettePack.png"
+  "cigarettepack": "textures/WorldItems/CigarettePack.png",
+  "lighterdisposable": "textures/WorldItems/LighterDisposable.png"
  },
  "fbx": {
   "car_normal": [
@@ -292,7 +294,18 @@
   "s_satwipehead": "Bob/Bob_Emote_Wipe_Sat_Head_1H.x",
   "s_painhead1": "Bob/Bob_EmotePainHead.x",
   "s_satbent": "Bob/Bob_Emote_Bent_Double_Sat_1H.x",
-  "s_shove": "Bob/Bob_*Shove*.x", "s_dig": "Bob/Bob_Dig_Shovel.x", "s_drag": "Bob/DraggingBwd/OnBack/HeadEnd/Bob_WalkBwdDrag_Person.x", "s_dragidle": "Bob/DraggingBwd/OnBack/HeadEnd/Bob_IdleDrag_Person.x", "z_dragged": "Bob/DraggingBwd/OnBack/HeadEnd/Bob_WalkBwdDragged.x", "z_dragidle": "Bob/DraggingBwd/OnBack/HeadEnd/Bob_IdleDragged.x", "s_throwwin": "Bob/DraggingBwd/ThrownWindow/Bob_ThrowBody_OutOFWindow.x", "z_thrownwin": "Bob/DraggingBwd/ThrownWindow/Bob_Body_ThrownOutWindow.x", "s_cough": "Bob/Bob_EmoteCough.x", "s_vomit": "Bob/Bob_EmoteVomit.x", "s_death": "Bob/Bob_HitDeath_Walking.x", "s_deadfront": "Bob/Bob_Deadbody_OnFront.x"
+  "s_shove": "Bob/Bob_*Shove*.x",
+  "s_dig": "Bob/Bob_Dig_Shovel.x",
+  "s_drag": "Bob/DraggingBwd/OnBack/HeadEnd/Bob_WalkBwdDrag_Person.x",
+  "s_dragidle": "Bob/DraggingBwd/OnBack/HeadEnd/Bob_IdleDrag_Person.x",
+  "z_dragged": "Bob/DraggingBwd/OnBack/HeadEnd/Bob_WalkBwdDragged.x",
+  "z_dragidle": "Bob/DraggingBwd/OnBack/HeadEnd/Bob_IdleDragged.x",
+  "s_throwwin": "Bob/DraggingBwd/ThrownWindow/Bob_ThrowBody_OutOFWindow.x",
+  "z_thrownwin": "Bob/DraggingBwd/ThrownWindow/Bob_Body_ThrownOutWindow.x",
+  "s_cough": "Bob/Bob_EmoteCough.x",
+  "s_vomit": "Bob/Bob_EmoteVomit.x",
+  "s_death": "Bob/Bob_HitDeath_Walking.x",
+  "s_deadfront": "Bob/Bob_Deadbody_OnFront.x"
  },
  "fbxbin": {
   "bag_school": [
@@ -327,5 +340,8 @@
    "WorldItems/CigarettePack.fbx",
    0.09
   ]
+ },
+ "_obs": {
+  "w_lighter": "FBX binário: assets/pz/models.js via fbxbin.fbx_bin(WorldItems/LighterDisposable.fbx, 0.08) — add_meshes.py não lê FBX binário"
  }
 }
