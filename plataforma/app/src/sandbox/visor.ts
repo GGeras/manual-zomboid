@@ -26,7 +26,7 @@ export type Ponto = {
 export type Previa =
   | { tipo: 'tiles'; tiles: { x: number; z: number }[]; ok: boolean }
   | { tipo: 'bordas'; bordas: { x: number; z: number; lado: Lado }[]; ok: boolean }
-  | { tipo: 'objeto'; obj: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot'>; ok: boolean }
+  | { tipo: 'objeto'; obj: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot'>; ok: boolean; modelo?: THREE.Object3D | null }
   | null
 
 export class Visor {
@@ -76,6 +76,7 @@ export class Visor {
   /** Teclado e botão direito do voo livre; tudo é desligado em descartar(). */
   private ligarVoo() {
     const s = { signal: this.solta.signal }
+    this.canvas.addEventListener('pointerdown', () => (document.activeElement as HTMLElement | null)?.blur?.(), s)
     // captura: roda antes do OrbitControls, para o botão direito sem Alt só olhar em volta
     this.canvas.addEventListener('pointerdown', (e) => {
       if (e.button !== 2) return
@@ -94,7 +95,9 @@ export class Visor {
     this.canvas.addEventListener('pointercancel', parar, s)
     window.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || !TECLAS_VOO.has(e.code)) return
-      if ((e.target as HTMLElement).closest?.('input, select, textarea, button')) return
+      const alvo = e.target as HTMLElement
+      if (alvo.closest?.('input, select, textarea')) return
+      if (e.code === 'Space') alvo.closest?.('button')?.blur() // senão o espaço subiria e "clicaria" o botão focado
       e.preventDefault()
       this.teclas.add(e.code)
     }, s)
@@ -196,6 +199,22 @@ export class Visor {
     this.sujo = true
   }
 
+  /** Leva a câmera até um ponto, mantendo o ângulo, e chega perto. */
+  focar(x: number, y: number, z: number, distancia = 9) {
+    const t = this.controles.target
+    const v = this.camera.position.clone().sub(t)
+    t.set(x, y, z)
+    this.camera.position.copy(t).add(v.setLength(Math.min(v.length(), distancia)))
+    this.sujo = true
+  }
+
+  /** Para onde as setas andam no grid, conforme o lado que a câmera olha (dx: direita, dy: para baixo). */
+  passoNaTela(dx: number, dy: number): { x: number; z: number } {
+    const f = this.camera.getWorldDirection(new THREE.Vector3())
+    const frente = Math.abs(f.x) > Math.abs(f.z) ? { x: Math.sign(f.x), z: 0 } : { x: 0, z: Math.sign(f.z) || -1 }
+    return { x: -frente.z * dx - frente.x * dy, z: frente.x * dx - frente.z * dy }
+  }
+
   /** Gira a câmera 90° em volta do alvo (como no jogo). */
   girarVista(sentido: 1 | -1) {
     const t = this.controles.target
@@ -261,7 +280,8 @@ export class Visor {
   }
 
   mostrarPrevia(p: Previa) {
-    for (const c of [...this.previa.children]) { this.previa.remove(c); descartar(c) }
+    // o fantasma usa a geometria guardada do modelo: sai da cena sem liberar
+    for (const c of [...this.previa.children]) { this.previa.remove(c); if (!c.userData.fantasma) descartar(c) }
     if (p && this.cena) {
       const cor = p.ok ? '#8fe04a' : '#ff3d55'
       const mat = new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0.35, depthWrite: false })
@@ -284,6 +304,7 @@ export class Visor {
         const m = new THREE.Mesh(new THREE.BoxGeometry(w - 0.04, 0.06, d - 0.04), mat)
         m.position.set(p.obj.x + w / 2, y + 0.08, p.obj.z + d / 2)
         this.previa.add(m)
+        if (p.modelo) this.previa.add(fantasma(p.modelo, p.obj, y))
       }
     }
     this.sujo = true
@@ -311,4 +332,31 @@ function descartar(o: THREE.Object3D) {
     const m = x as THREE.Mesh
     if (m.geometry && !m.geometry.userData.compartilhado) m.geometry.dispose()
   })
+}
+
+const translucidos = new WeakMap<THREE.Material, THREE.Material>()
+function translucido(m: THREE.Material) {
+  let t = translucidos.get(m)
+  if (!t) {
+    t = m.clone()
+    Object.assign(t, { transparent: true, opacity: 0.6, depthWrite: false, alphaTest: Math.min(m.alphaTest, 0.2) })
+    translucidos.set(m, t)
+  }
+  return t
+}
+/** O próprio modelo, meio transparente, onde ele vai cair (mesma posição e giro do montador). */
+function fantasma(modelo: THREE.Object3D, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot'>, y: number) {
+  const { w, d } = tamanhoGirado(o)
+  const g = new THREE.Group()
+  g.userData.fantasma = true
+  g.position.set(o.x + w / 2, y + 0.05, o.z + d / 2)
+  g.rotation.y = -o.rot * (Math.PI / 2)
+  const copia = modelo.clone()
+  if (copia.userData.sprite) copia.rotation.y = o.rot * (Math.PI / 2)
+  copia.traverse((x) => {
+    const me = x as THREE.Mesh
+    if (me.material) me.material = Array.isArray(me.material) ? me.material.map(translucido) : translucido(me.material)
+  })
+  g.add(copia)
+  return g
 }
