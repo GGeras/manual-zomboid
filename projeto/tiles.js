@@ -57,7 +57,7 @@ window.__ORIENT = () => CENAS.flatMap(c => c.validar());
 export function cena(x0, z0) {
   const G = prop(new THREE.Group()); G.position.set(x0, 0, z0);
   const put = (m, i, j, y = 0, name = '') => { m.position.set(i, y, j); m.userData.tile = name; G.add(m); return m; };
-  const WALL = new Set(), OBJS = [], AV = [], key = (l, i, j) => l + Math.round(i) + ',' + Math.round(j);
+  const WALL = new Set(), WNOME = new Map(), OBJS = [], AV = [], key = (l, i, j) => l + Math.round(i) + ',' + Math.round(j);
   // existe parede na borda b (N, S, E, W) do ladrilho (i, j)? (S de j = N de j+1; E de i = W de i+1)
   const temParede = (b, i, j) => b === 'N' ? WALL.has(key('N', i, j)) : b === 'S' ? WALL.has(key('N', i, j + 1)) : b === 'W' ? WALL.has(key('W', i, j)) : WALL.has(key('W', i + 1, j));
   const C = {
@@ -68,6 +68,8 @@ export function cena(x0, z0) {
             : `${name} em (${i},${j}) SOLTO NO MEIO DO CÔMODO (tem que encostar na parede)`); } });
       return out.map(m => `cena (${x0},${z0}): ${m}`); },
     G, x: i => x0 + i, z: j => z0 + j, at: (i, j) => ({ x: x0 + i, z: z0 + j }),
+    // luzmapa.js (09/12): sprite da parede na borda 'N' ou 'W' do ladrilho (i, j), ou undefined (sem parede)
+    paredeEm: (lado, i, j) => WNOME.get(key(lado, i, j)),
     show() { G.visible = true; return C; },
     // piso: retângulo de ladrilhos (i0..i1, j0..j1); nomes = um sprite ou lista sorteada por ladrilho
     chao(names, i0, j0, i1, j1, o = {}) { names = [].concat(names); const by = {};
@@ -81,7 +83,7 @@ export function cena(x0, z0) {
     // o.y = andar (WALL_H = 2º andar): o sprite é projetado como no chão do andar e depois a peça sobe (antes o 2º andar ficava invisível)
     // o.de (revisão 04/12): só a parte do desenho ACIMA dessa altura (sanca do rodapé por cima do vão da porta, sem a parte de baixo)
     parede(lado, name, i, j, o = {}) { const off = o.off || 0, H = o.h || WALL_H + .2, de = o.de || 0;
-      if (!/^(fixtures_windows_curtains|carpentry|constructedobjects|crafted|fencing|walls_decoration|walls_interior_detailing|fixtures_doors)/.test(name) && !(o.y > 0) && Math.abs(off) < .2) WALL.add(key(lado, i, j));   // parede de verdade (não cortina/tábua/cerca)
+      if (!/^(fixtures_windows_curtains|carpentry|constructedobjects|crafted|fencing|walls_decoration|walls_interior_detailing|fixtures_doors)/.test(name) && !(o.y > 0) && Math.abs(off) < .2) { WALL.add(key(lado, i, j)); WNOME.set(key(lado, i, j), name); }   // parede de verdade (não cortina/tábua/cerca)
       const ob = ORIENT[name] && ORIENT[name].borda; if (ob && ob !== lado) AV.push(`${name} colado na parede ${lado}, mas o desenho é da borda ${ob} (fica de lado/atravessado)`);
       // o desenho da parede N do jogo começa 4 px antes do ladrilho (lado oeste) e termina 2 px antes do fim: a peça cobre essa sobra,
       // senão fica uma fresta entre as paredes (aparecia um risco laranja do piso de trás). A parede W sobra 2 px para o norte.

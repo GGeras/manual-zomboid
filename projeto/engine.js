@@ -577,3 +577,4 @@ function hitFx(x, y, z, age, slot = 0, dir = null) { if (age < 0 || age > 26) re
 export const U = { R, clamp, lerp, ss, easeOut, face, T };
 export { PZ };
 export { cv, scene, cam, setCam, light, human, pose, S, Z, zWalk, splat, burst, shards, houses, frame, draw, puff, glass, sparks, flashAt, beam, beamSpot, dust, waves, planks, bottles, cans, gen, heli, rotor, cars, sirenMat, alarmLight, winMat, prop, box, mat, strike, shoveAt, stompAt, ACTD, swoosh, hitFx };
+export { hemi, sun };   // luzmapa.js: ambiente dos modelos 3D (09/12)

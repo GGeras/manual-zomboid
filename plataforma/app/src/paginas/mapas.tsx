@@ -16,6 +16,29 @@ const registrado = (i: ItemCatalogo) => !!i.lugar?.lugar
 const travado = (i: ItemCatalogo) => /travad/i.test(i.lugar?.status ?? '')
 
 /* ---------- lista de lugares ---------- */
+// elementos que vão nos cenários (clima, chuva, neblina, sprites por família): sem mapa, ficam numa seção separada abaixo dos lugares (10/12)
+function CartaoElemento({ i }: { i: ItemCatalogo }) {
+  const { data: url } = usePrevia(i.previa_path)
+  return (
+    <li>
+      <Link to={`/catalogo?id=${encodeURIComponent(i.id)}`} className="block overflow-hidden rounded-lg border border-borda hover:border-osso-2">
+        <div className="aspect-[4/3] bg-chao">
+          {!url ? <p className="grid size-full place-items-center px-4 text-center text-xs text-apagado">Sem prévia ainda</p>
+            : i.previa === 'video' ? <video src={url} className="size-full object-cover" muted loop autoPlay playsInline preload="metadata" />
+            : <img src={url} alt="" className="size-full object-cover" loading="lazy" />}
+        </div>
+        <div className="p-3">
+          <h2 className="truncate font-semibold">{i.nome}</h2>
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-osso-2">
+            <Ponto cor={ETAPA[i.etapa].cor} />{ETAPA[i.etapa].nome} · {i.categoria}
+            {i.notas_abertas > 0 && <> · {i.notas_abertas} anotaç{i.notas_abertas === 1 ? 'ão' : 'ões'}</>}
+          </p>
+        </div>
+      </Link>
+    </li>
+  )
+}
+
 function Cartao({ i, nichos }: { i: ItemCatalogo; nichos: string[] }) {
   const { data: url } = usePrevia(i.mapa ? i.previa_path : null)
   return (
@@ -51,6 +74,11 @@ function Mapa({ item, notas, novo, setNovo, foco }: {
 }) {
   const m = item.mapa!
   const { data: url, isLoading } = usePrevia(item.previa_path)
+  // luz do ambiente (10/12): sol alto (prévia principal), sol baixo e noite renderizados (mapa_catalogo.mjs); o controle mistura as três
+  const { data: urlBaixo } = usePrevia(m.luz?.solBaixo ?? null)
+  const { data: urlNoite } = usePrevia(m.luz?.noite ?? null)
+  const [luz, setLuz] = useState(1)
+  const opBaixo = luz >= 0.5 ? (1 - luz) * 2 : 1, opNoite = luz < 0.5 ? (0.5 - luz) * 2 : 0
   const caixa = useRef<HTMLDivElement>(null)
   const [vista, setVista] = useState({ x: 0, y: 0, s: 0 })
   const arrasto = useRef<{ x: number; y: number; vx: number; vy: number; andou: boolean } | null>(null)
@@ -123,6 +151,8 @@ function Mapa({ item, notas, novo, setNovo, foco }: {
         {isLoading ? <div className="grid size-full place-items-center"><Carregando /></div> : url && (
           <div className="absolute left-0 top-0 origin-top-left" style={{ width: m.largura, height: m.altura, transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.s})` }}>
             <img src={url} alt={`Mapa: ${item.nome}`} width={m.largura} height={m.altura} draggable={false} className="pointer-events-none max-w-none" />
+            {urlBaixo && <img src={urlBaixo} alt="" width={m.largura} height={m.altura} draggable={false} className="pointer-events-none absolute left-0 top-0 max-w-none" style={{ opacity: opBaixo }} />}
+            {urlNoite && <img src={urlNoite} alt="" width={m.largura} height={m.altura} draggable={false} className="pointer-events-none absolute left-0 top-0 max-w-none" style={{ opacity: opNoite }} />}
             {abertas.map((n, k) => (
               <span key={n.id} title={n.nota} className="absolute grid size-7 -translate-x-1/2 -translate-y-full place-items-center rounded-full rounded-bl-none border-2 border-noite font-mono text-xs font-bold text-noite"
                 style={{ left: n.ponto!.px, top: n.ponto!.py, background: ESTADO[n.estado].cor, scale: String(1 / vista.s), transformOrigin: 'bottom center', outline: n.id === foco ? '3px solid white' : undefined }}>
@@ -141,6 +171,13 @@ function Mapa({ item, notas, novo, setNovo, foco }: {
         <button onClick={() => zoom(1 / 1.4)} className={`${chip(false)} bg-noite`} aria-label="Afastar">−</button>
         <button onClick={caber} className={`${chip(false)} bg-noite`}>Inteiro</button>
       </div>
+      {(m.luz?.noite || m.luz?.solBaixo) && (
+        <label className="mt-2 flex items-center gap-2 text-xs text-osso-2">
+          <span className="hud">Luz</span> noite
+          <input type="range" min={0} max={1} step={0.01} value={luz} onChange={(e) => setLuz(Number(e.target.value))} className="w-56 accent-sangue" aria-label="Luz do ambiente: da noite ao sol alto" />
+          sol alto <span className="text-apagado">({luz < 0.25 ? 'noite' : luz < 0.75 ? 'sol baixo' : 'sol alto'})</span>
+        </label>
+      )}
       <p className="mt-1.5 text-[11px] text-apagado">Arraste para mover · roda do mouse para zoom · clique para marcar o ponto do ajuste</p>
     </div>
   )
@@ -297,12 +334,16 @@ export function Mapas() {
     return item ? <Lugar item={item} itens={itens!} nichos={nichos} /> : <Vazio>Lugar não encontrado. <Link to="/mapas" className="underline">Voltar</Link>.</Vazio>
   }
   const doNicho = (i: ItemCatalogo) => !filtro || (nichos[i.id] ?? []).some((n) => chaveNicho(n) === chaveNicho(filtro))
-  const reg = lugares.filter(registrado).filter(doNicho), resto = lugares.filter((i) => !registrado(i)).filter(doNicho)
+  // lugar = cenário com mapa ou no registro; o resto do cenário (sprites, raio) e o clima vão para "Elementos dos cenários", abaixo
+  const lugar = (i: ItemCatalogo) => registrado(i) || !!i.mapa
+  const reg = lugares.filter(registrado).filter(doNicho), resto = lugares.filter((i) => !registrado(i) && lugar(i)).filter(doNicho)
+  const elementos = (itens ?? []).filter((i) => i.categoria === 'clima' || (i.categoria === 'cenario' && !lugar(i)))
+    .sort((a, b) => a.categoria.localeCompare(b.categoria) || a.nome.localeCompare(b.nome))
   const usados = opcoesNichos(Object.values(nichos)).filter((n) => Object.values(nichos).some((l) => l.some((x) => chaveNicho(x) === chaveNicho(n))))
   return (
     <div>
       <h1 className="text-xl font-semibold">Mapas</h1>
-      <p className="mt-1 text-sm text-osso-2">Lugares de gravação: mapa grande de cada um, status e elementos. Clique num lugar para arrastar o mapa e anotar no ponto.</p>
+      <p className="mt-1 text-sm text-osso-2">Lugares de gravação: mapa grande de cada um, status e elementos. Clique num lugar para arrastar o mapa e anotar no ponto. Abaixo, os elementos que entram nos cenários (clima, neblina, sprites).</p>
       <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por nicho">
         <span className="hud text-apagado">Nicho</span>
         <button onClick={() => setFiltro(null)} aria-pressed={!filtro} className={chip(!filtro)}>Todos</button>
@@ -314,6 +355,11 @@ export function Mapas() {
       {resto.length > 0 && (<>
         <h2 className="hud mt-6 mb-2 text-apagado">Outros cenários do código ({resto.length})</h2>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{resto.map((i) => <Cartao key={i.id} i={i} nichos={nichos[i.id] ?? []} />)}</ul>
+      </>)}
+      {!filtro && elementos.length > 0 && (<>
+        <h2 className="hud mt-8 mb-1 text-apagado">Elementos dos cenários ({elementos.length})</h2>
+        <p className="mb-2 text-xs text-apagado">Clima, chuva, neblina e sprites do jogo que entram nos lugares. Clique para revisar no catálogo.</p>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{elementos.map((i) => <CartaoElemento key={i.id} i={i} />)}</ul>
       </>)}
     </div>
   )

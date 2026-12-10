@@ -11,6 +11,7 @@ import { fire, rain, inHand, inHandL, bottle, itGas, collector, COL, pot, potAt,
 import { cena } from './tiles.js';
 import { moodleHTML, moodleBalanco } from './moodle.js';
 import { luz } from './luz.js';
+import { luzMapa } from './luzmapa.js';
 import * as FAM from './assets/tiles/familias.js';
 import { cam } from './engine.js';
 import { empunhadura, machadoNaMao } from './empunhar.js';
@@ -108,14 +109,28 @@ function acao(nome) {
 // ---------- luz que sai dos elementos (luz.js, 09/12): rua à noite (ambiente escuro fixo, igual em todas), o emissor no lugar dele ----------
 const LUZ_PREV = { luz_fogueira: ['fogueira', { minutos: 360 }], luz_lareira: ['lareira', { minutos: 60 }], luz_lanterna: ['Base.HandTorch'],
   luz_lampiao: ['Base.Lantern_Propane'], luz_vela: ['Base.CandleLit'], luz_isqueiro: ['Base.Lighter'] };
-function luzPrev(nome) {
-  const [tipo, o] = LUZ_PREV[nome], R = lugar('verao', { h: 16 }), L = luz(tipo, o || {}), fogo = ['fogueira', 'lareira'].includes(tipo), cone = nome === 'luz_lanterna';
-  return { FR: 120, render: f => { R.show(f); light('dark'); CEN.clima('', 0); CEN.tileLuz('#3b4560');   // noite: só o ambiente, igual em todas as prévias de luz
+function luzPrev(nome) {   // 10/12: pelo mapa de luz dinâmico (luzmapa.js); ambiente noite fixo, igual em todas
+  const [tipo, o] = LUZ_PREV[nome], R = lugar('verao', { h: 16 }), LM = luzMapa(R.L.C, { i0: -16, j0: -10, i1: 16, j1: 10, ambiente: 'noite' }), L = luz(tipo, Object.assign({ mapa: LM }, o || {}));
+  const fogo = ['fogueira', 'lareira'].includes(tipo), cone = nome === 'luz_lanterna';
+  return { FR: 120, render: f => { R.show(f); light('dark'); CEN.clima('', 0);
     const x = R.p.x + (fogo ? 1.2 : 0), z = R.p.z + (fogo ? .8 : 0); if (fogo) fire(x, z, f, { k: tipo === 'lareira' ? .55 : 1 });
-    L.set(f, x, z, Math.min(1, f / 12), cone ? RY + .9 * Math.sin(f / 120 * Math.PI * 2) : 0); } };
+    L.set(f, x, z, Math.min(1, f / 12), cone ? RY + .9 * Math.sin(f / 120 * Math.PI * 2) : 0); LM.update(f); } };
+}
+// luz dinâmica (10/12): personagem anda pela calçada à noite com a lanterna na direção em que anda; a fogueira acende, queima e apaga
+function luzDinamica() {
+  const R = lugar('verao', { h: 20 }), LM = luzMapa(R.L.C, { i0: -16, j0: -10, i1: 16, j1: 10, ambiente: 'noite' });
+  const LAN = luz('Base.HandTorch', { mapa: LM }), FOG = luz('fogueira', { mapa: LM, minutos: 360 }), FR = 300, xa = R.p.x - 6, xb = R.p.x + 6, zc = R.p.z, fx = R.p.x + 1, fz = R.p.z + 2.6;
+  return { FR, render: f => { R.show(f); light('dark'); CEN.clima('', 0);
+    const t = f / FR, x = xa + (xb - xa) * t, ry = Math.PI / 2;
+    pose(S, { x, z: zc, ry, clip: ['s_walk', f, true] }); soS(); PZ.apoiar(S, 0);
+    LAN.set(f, x, zc, 1, ry);
+    const kf = f < 50 ? 0 : f < 80 ? (f - 50) / 30 : f < 220 ? 1 : f < 260 ? 1 - (f - 220) / 40 : 0;   // acende, queima, apaga
+    if (kf > .02) fire(fx, fz, f, { k: kf }); else fire(fx, fz, f, { k: 0 });
+    FOG.set(f, fx, fz, kf); CEN.camOn(CAM, R.p.x, R.p.z, 20, .5); LM.update(f); } };
 }
 function efeito(nome) {
   if (LUZ_PREV[nome]) return luzPrev(nome);
+  if (nome === 'luzDinamica') return luzDinamica();
   const parado = f => { pose(S, { x: 0, z: 0, ry: RY, clip: ['s_idle', f, true] }); soS(); PZ.apoiar(S, 0); };
   const zumbi = (f, o = {}) => { soZ(); pose(Z[0], Object.assign({ x: 0, z: 0, ry: RY, ph: 0, amp: 0 }, o)); };
   if (nome === 'hitFx') return { FR: 30, render: f => { zumbi(f, { flinch: f % 30 }); hitFx(0, 1.55, 0, f % 30, 0, RY + Math.PI); camPessoa(); } };
@@ -290,7 +305,7 @@ export const IDS = {
   clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior', 'neblina'],
   acao: ['swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold', 'flinch', 'jolt', 'attack', 'bite', 'zdead1', 'zdead2',
     'machadoNaMao', 'inHand', 'inHandL'],
-  efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire', 'luz_fogueira', 'luz_lareira', 'luz_lanterna', 'luz_lampiao', 'luz_vela', 'luz_isqueiro'],
+  efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire', 'luz_fogueira', 'luz_lareira', 'luz_lanterna', 'luz_lampiao', 'luz_vela', 'luz_isqueiro', 'luzDinamica'],
   cenario: ['raio', 'sprites_paredes', 'sprites_pisos', 'sprites_portasJanelas', 'sprites_moveis', 'sprites_casa', 'sprites_arvores', 'sprites_plantas', 'sprites_horta',
     'sprites_academia', 'sprites_construcao', 'sprites_acampamento', 'sprites_rua', 'sprites_lugares'],   // 09/12: sprites do jogo por família (assets/tiles/familias.js)   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
   tela: ['moodle', 'item'],   // 09/12: moodles do HUD (moodle.js)
