@@ -31,6 +31,8 @@ export type Objeto = {
   /** ocupação em tiles com rot 0 (largura em x, fundo em z) */
   w: number
   d: number
+  /** id da animação no catálogo (personagem, zumbi ou animal) */
+  anim?: string
 }
 export type Camera = { pos: V3; alvo: V3; fov: number }
 
@@ -303,6 +305,7 @@ export function lerCena(texto: string): Cena {
     cena = colocar(cena, {
       uid: typeof o.uid === 'string' ? o.uid : undefined, item: o.item, categoria: String(o.categoria ?? 'objeto'),
       x: o.x, z: o.z, andar: o.andar ?? 0, rot: (((o.rot ?? 0) % 4 + 4) % 4) as Rot, w: o.w ?? 1, d: o.d ?? 1,
+      ...(typeof o.anim === 'string' ? { anim: o.anim } : {}),
     }).cena
   }
   return cena

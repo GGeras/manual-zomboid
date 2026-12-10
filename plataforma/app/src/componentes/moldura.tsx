@@ -31,7 +31,7 @@ export function Moldura({ children }: { children: ReactNode }) {
   /** Telas de trabalho (Sandbox) usam a largura toda. */
   const largo = useLocation().pathname.startsWith('/sandbox')
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[220px_1fr]">
+    <div className={`min-h-dvh lg:grid ${largo ? 'lg:grid-cols-[168px_minmax(0,1fr)]' : 'lg:grid-cols-[220px_1fr]'}`}>
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:bg-osso focus:px-3 focus:py-2 focus:text-noite">
         Pular para o conteúdo
       </a>

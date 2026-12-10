@@ -8,16 +8,20 @@ import * as THREE from 'three'
 import { supabase } from '../supabase'
 import { alturaCaixa, projetarUV, type SpriteTile } from './projecao'
 
-type Malha = { pos: number[]; nrm?: number[]; uv?: number[]; idx: number[] | number; frame?: number[] | null }
+type Malha = { pos: number[]; nrm?: number[]; uv?: number[]; idx: number[] | number; frame?: number[] | null; rot?: [number, number, number] }
 type Arquivo = { mesh: Record<string, Malha>; tex: Record<string, string> }
 
 const ESCALA = 1.94
 const RE = /^assets\/pz\/itens\/(\w+)\.js#(.+)$/
+// objetos cuja malha mora em models.js: o sandbox_modelos.py junta só as usadas em itens/_models.json
+const RE_MODELS = /^assets\/pz\/models\.js#(.+)$/
 
 /** Fonte da malha de um item do catálogo, ou null (fica o marcador). */
 export function fonteDoItem(arquivo: string | undefined): { cat: string; malha: string } | null {
   const m = arquivo ? RE.exec(arquivo) : null
-  return m ? { cat: m[1], malha: m[2] } : null
+  if (m) return { cat: m[1], malha: m[2] }
+  const n = arquivo ? RE_MODELS.exec(arquivo) : null
+  return n ? { cat: '_models', malha: n[1] } : null
 }
 
 const arquivos = new Map<string, Promise<Arquivo | null>>()
@@ -73,7 +77,10 @@ export function carregarModelo(arquivo: string | undefined): Promise<THREE.Objec
       me.castShadow = me.receiveShadow = true
       const k2 = new THREE.Group()
       k2.scale.set(-ESCALA, ESCALA, ESCALA)   // x espelhado: desfaz o espelhamento do formato do jogo
-      k2.add(me)
+      const r = new THREE.Group()
+      if (m.rot) r.rotation.set(...m.rot)   // pose de chão (pz.js ITEM_ROT)
+      r.add(me)
+      k2.add(r)
       const raiz = new THREE.Group()
       raiz.add(k2)
       raiz.updateMatrixWorld(true)
@@ -261,7 +268,35 @@ function veiculo(chave: string, skinPedida: string | null) {
   })
 }
 
-/** Malha do jogo para um item do catálogo (objeto, móvel ou veículo); null = marcador. */
+// ---------- animais, zumbis e personagem: malha já posada pelo código do vídeo (projeto/figuras.js) ----------
+type Parte = { pos: number[]; uv?: number[]; cor?: number[]; idx: number[]; tex?: string; flip?: boolean; tinta: string; luz: boolean }
+const FIGURAS = new Set(['animal', 'zumbi', 'personagem'])
+
+function figura(id: string) {
+  return memo(`figura#${id}`, async () => {
+    const f = await baixarJSON<{ partes: Parte[] }>(`figuras/${id}.json`)
+    if (!f) return null
+    const raiz = new THREE.Group()
+    for (const p of f.partes) {
+      const g = new THREE.BufferGeometry()
+      g.setAttribute('position', new THREE.Float32BufferAttribute(p.pos, 3))
+      if (p.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(p.uv, 2))
+      if (p.cor) g.setAttribute('color', new THREE.Float32BufferAttribute(p.cor, 3))
+      g.setIndex(p.idx)
+      g.computeVertexNormals()
+      g.userData.compartilhado = true
+      const map = p.tex ? textura(p.tex) : null
+      if (map) map.flipY = p.flip ?? true
+      const base = { map, color: p.tinta, vertexColors: !!p.cor, alphaTest: 0.5, side: THREE.DoubleSide }
+      const me = new THREE.Mesh(g, p.luz ? new THREE.MeshLambertMaterial(base) : new THREE.MeshBasicMaterial(base))
+      me.castShadow = me.receiveShadow = true
+      raiz.add(me)
+    }
+    return raiz
+  })
+}
+
+/** Malha do jogo para um item do catálogo; null = marcador. */
 export function modeloDoItem(i: { id: string; categoria: string; arquivo?: string }): Promise<THREE.Object3D | null> {
   if (i.categoria === 'movel') {
     const s = i.arquivo?.split('#')[1]
@@ -271,6 +306,7 @@ export function modeloDoItem(i: { id: string; categoria: string; arquivo?: strin
     const m = /^veiculo\.(car_[^-]+)(?:-(.+))?$/.exec(i.id)
     return m ? veiculo(m[1], m[2] ?? null) : Promise.resolve(null)
   }
+  if (FIGURAS.has(i.categoria)) return figura(i.id)
   return carregarModelo(i.arquivo)
 }
 

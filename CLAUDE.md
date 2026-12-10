@@ -45,9 +45,10 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 
 15. **Qualidade de take** (Jose, 10/12): princípios gerais de luz, objetos, personagem e modais em `canal/qualidade-de-take.md`. Ler antes de montar um episódio e passar item a item na revisão do rascunho.
 16. **Elementos do catálogo mudam com frequência** (Jose, 10/12): consultar o catálogo no início de **cada** episódio e de novo antes do render final; nunca confiar em nome, ID ou aprovação lembrados de episódios anteriores. Sempre 3D do catálogo antes de ícone (`canal/qualidade-de-take.md`).
+17. **Vídeo 3D: qualidade e custo** (Jose, 10/12): regras e lições do teaser (causa antes do efeito, cenário contínuo, personagem integrado, som no mesmo quadro, objeto no sentido real, atraso de 0,2 s do áudio, medir a malha antes de animar, conferir quadros antes de renderizar, 4K só no fim) em `canal/processo/16-video-3d-qualidade-e-custo.md`. Ler junto com `canal/qualidade-de-take.md` antes de montar ou ajustar vídeo 3D.
 
 ### Economia de tokens e voz
-- Render não gasta token: não checar. Um chat por 1–2 vídeos. Pedir arquivos do PC pelo nome.
+- Render não gasta token: não checar. Conferir só quadros-chave no navegador (`__seek`) antes da prévia; ajustes do Jose em um lote por rodada, com tempo (ex.: "00:06"); 4K uma vez, no fim. Um chat por 1–2 vídeos. Pedir arquivos do PC pelo nome.
 - Roteiro está em `roteiros/epNN-*.md` e `projeto/epNN.ep.json` (campo `roteiro` = prompt do ElevenLabs): não pedir ao Jose.
 - Episódio novo parte só das fontes atuais (roteiro, `info-validada/`, `canal/`, catálogo aprovado, APIs de `engine.js`/`cenarios.js`/`ep-core.js`/`animacoes.js`); **não copiar** cfg/js de episódios antigos como modelo (carregam ruído e soluções descartadas).
 - Catálogo antes de criar: `python ferramentas/catalogo_aviso.py --ficha NN` (itens do episódio: id, etapa, código, uso) e `--aprovados [categoria]`. Reusar o aprovado; não ler o `catalogo.json` nem o código inteiro.
@@ -66,7 +67,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 | `videos/` | só a tabela de status; vídeo nunca entra no repo |
 
 ## 6. Produzir um vídeo
-- Método: `canal/processo/11-regras-roteiro-e-pipeline.md`, `05-…`, `06-…`, `07-…`.
+- Método: `canal/processo/11-regras-roteiro-e-pipeline.md`, `05-…`, `06-…`, `07-…`; vídeo 3D: `16-video-3d-qualidade-e-custo.md`.
 - Modelos: `projeto/ep14.*` (painéis + 3D), `ep13.cfg.js` (tela de criação), `ep15.cfg.js` (aba Saúde).
 - Git Bash na raiz: `source ferramentas/env.sh`, depois `py3 pipeline/tts_rascunho.py NN` (voz provisória) e `py3 pipeline/check_vo.py audio/nNN.mp3 audio/nsNN.json` (voz real). Prévia e final: pelo `.bat`. Saída em `projeto/out/` (fora do git).
 
