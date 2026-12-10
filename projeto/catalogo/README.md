@@ -4,6 +4,7 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 
 - `catalogo.json` é **gerado** por `python projeto/pipeline/catalogo.py --gerar`. Não editar à mão.
 - `--resumo` mostra quantos itens há por categoria e status. `--checar` sai com erro se o código mudou e o catálogo não foi regerado.
+- Campo `cena` (gerado, fora do hash): como o item entra numa cena (`como`: malha, sprite, iso, veiculo, animal, zumbi, sobrevivente, pose) e `em`: onde já funciona (`video` = `projeto/cena.js`; `sandbox` = Central). Sem o campo, o item ainda não se coloca numa cena. Conferir: `node pipeline/shot.mjs "cena.html?ids=<id>" out/folha.png` (em `projeto/`).
 - Cada item tem: `id`, `nome`, `categoria`, `arquivo` (onde está no código), `parametros`, `episodios` (onde aparece nos `ep*.js` e `ep*.ep.json`), `hash` (impressão do código do item), `versao`, `previa` (imagem, vídeo ou áudio), `status` e `nota`.
 - O status vai de `a revisar` para `aprovado` ou `corrigir`. Se o código de um item mudar, a versão sobe e o status volta para `a revisar`.
 - Limites da fase 1:

@@ -6,6 +6,7 @@
 
 Bucket privado 'catalogo', pasta modelos/:
   itens/<Cat>.json          <- projeto/assets/pz/itens/<Cat>.js      (objetos: malha + textura)
+  itens/_models.json        <- as malhas de models.js que o catálogo coloca numa cena (campo "cena")
   tiles/meta.json + <n>.png <- projeto/assets/tiles/                 (móveis: sprite do jogo numa caixa 3D)
   veiculos/_index.json, <car>.json, skins/<s>.png <- projeto/assets/pz/veiculos/
 Pula o que já está no ar com o mesmo hash (modelos/_hash.json).
@@ -13,6 +14,8 @@ Precisa de SUPABASE_SECRET_KEY (igual ao catalogo_central.py).
 """
 import hashlib
 import json
+import math
+import re
 import sys
 from pathlib import Path
 
@@ -33,11 +36,29 @@ def js_para_json(f: Path) -> bytes:
     return s.encode('utf-8')
 
 
+def exportado(f: Path):
+    return json.loads(js_para_json(f))
+
+
+def models_json() -> bytes:
+    """Objetos cuja malha mora em models.js: só as que o catálogo usa, com a textura e a pose de chão (pz.js ITEM_ROT)."""
+    itens = json.loads((RAIZ / 'projeto' / 'catalogo' / 'catalogo.json').read_text(encoding='utf-8'))['itens']
+    usa = {c['malha']: c['tex'] for i in itens if (c := i.get('cena')) and c.get('arq') == 'models'}
+    malhas, tex = exportado(ASSETS / 'pz' / 'models.js')['mesh'], exportado(ASSETS / 'pz' / 'tex.js')
+    pz = (RAIZ / 'projeto' / 'pz.js').read_text(encoding='utf-8')
+    bloco = re.search(r'const ITEM_ROT = \{(.*?)\};', pz, re.S).group(1)
+    ang = {'-Math.PI / 2': -math.pi / 2, 'Math.PI / 2': math.pi / 2, 'Math.PI': math.pi, '0': 0}
+    rot = {n: [ang[a.strip()] for a in v.split(',')] for n, v in re.findall(r'(\w+): \[([^\]]*)\]', bloco)}
+    mesh = {n: {**malhas[n], **({'rot': rot[n]} if n in rot else {})} for n in usa if n in malhas}
+    return json.dumps({'mesh': mesh, 'tex': {n: tex[t] for n, t in usa.items() if t in tex}}, separators=(',', ':')).encode()
+
+
 def arquivos():
     """(caminho no bucket, arquivo local, tipo, converter?)"""
     for p in sorted((ASSETS / 'pz' / 'itens').glob('*.js')):
         if not p.name.startswith('_'):
             yield f'itens/{p.stem}.json', p, 'application/json', True
+    yield 'itens/_models.json', ASSETS / 'pz' / 'models.js', 'application/json', models_json
     yield 'tiles/meta.json', ASSETS / 'tiles' / 'meta.js', 'application/json', True
     for p in sorted((ASSETS / 'tiles').glob('*.png')):
         yield f'tiles/{p.name}', p, 'image/png', False
@@ -52,10 +73,12 @@ def arquivos():
 def main():
     simular = '--simular' in sys.argv
     lista = list(arquivos())
-    novos = {k: hashlib.sha1(p.read_bytes()).hexdigest()[:12] for k, p, _, _ in lista}
+    # arquivo gerado (conv é função): o hash é do que sai, não do que entra
+    prontos = {k: conv() for k, _, _, conv in lista if callable(conv)}
+    novos = {k: hashlib.sha1(prontos[k] if k in prontos else p.read_bytes()).hexdigest()[:12] for k, p, _, _ in lista}
     if simular:
         for k, p, _, conv in lista:
-            if conv:
+            if conv is True:
                 js_para_json(p)
         print(f'{len(lista)} arquivo(s) ({sum(p.stat().st_size for _, p, _, _ in lista) // 2**20} MB)')
         return
@@ -69,7 +92,7 @@ def main():
     for k, p, tipo, conv in lista:
         if velhos.get(k) == novos[k]:
             continue
-        corpo = js_para_json(p) if conv else p.read_bytes()
+        corpo = prontos[k] if k in prontos else js_para_json(p) if conv else p.read_bytes()
         req('POST', f'{url}/storage/v1/object/catalogo/modelos/{k}', cab, corpo, tipo=tipo,
             extra={'x-upsert': 'true', 'cache-control': 'max-age=3600'})
         subiu += 1

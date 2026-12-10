@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Cena da Sandbox no vídeo — folha de revisão</title>
+<link rel="stylesheet" href="./runtime/fonts.css"></head>
+<body style="margin:0;background:#111"><canvas id="folha" style="width:100%;max-width:1440px;display:block"></canvas>
+<div id="main" data-composition-id="main" data-width="1080" data-height="1920" style="display:none"><canvas id="gl" width="1080" height="1920"></canvas></div>
+<!-- folha de revisão: cena.html?titulo=Móveis&ids=movel.a,movel.b  |  pisos=grama,terra  |  paredes=siding,bege  |  anim=animacao.s_a (com &base=<id>)
+     tirar a foto: node pipeline/shot.mjs "cena.html?..." out/folha.png -->
+<script>window.EP = { pz: true, T: [0], END: 1, scenes: [{ at: 0 }], titles: [], extras() {} };</script>
+<script type="module" src="./cena-folha.js"></script></body></html>

@@ -179,8 +179,9 @@ export function montarParede(p: Parede, sprite?: (n: string) => SpriteTile | nul
     if (p.lado === 'o') geo.rotateY(Math.PI / 2)
     const meio = -0.5 + (q.u0 + q.u1) / 2
     geo.translate(p.lado === 'n' ? meio : -0.5, (q.y0 + q.y1) / 2, p.lado === 'n' ? -0.5 : meio)
-    if (s) projetarUV(geo, s)
-    const m = new THREE.Mesh(geo, mat)
+    if (s) projetarNaBorda(geo, s, p.lado)
+    // as duas faces grandes levam o sprite; topo e quinas, cor lisa (o desenho esticado virava risco e buraco)
+    const m = new THREE.Mesh(geo, s ? facesDaParede(mat, material(def?.cor ?? '#888888')) : mat)
     m.castShadow = m.receiveShadow = true
     g.add(m)
   }
@@ -192,6 +193,23 @@ export function montarParede(p: Parede, sprite?: (n: string) => SpriteTile | nul
   }
   g.position.set(p.x + 0.5, p.andar * ALTURA_ANDAR, p.z + 0.5)
   return g
+}
+
+/** UV das duas faces da parede calculada no plano da borda: frente e verso mostram o mesmo desenho, sem deslocar pela espessura. */
+function projetarNaBorda(geo: THREE.BufferGeometry, s: SpriteTile, lado: Parede['lado']) {
+  const plano = geo.clone(), pos = plano.attributes.position
+  for (let i = 0; i < pos.count; i++) {
+    // o desenho do jogo não é centrado no ladrilho (começa antes e termina antes, ver tiles.js): amostrar só a parte cheia fecha as frestas
+    if (lado === 'n') pos.setXYZ(i, pos.getX(i) * 0.97 - 0.05, pos.getY(i), -0.5)
+    else pos.setXYZ(i, -0.5, pos.getY(i), pos.getZ(i) * 0.97 - 0.016)
+  }
+  geo.setAttribute('uv', projetarUV(plano, s).attributes.uv)
+  plano.dispose()
+}
+
+/** Ordem das faces do BoxGeometry: +x, -x, +y, -y, +z, -z. A parede 'o' já vem girada 90°, então as faces grandes são sempre +z e -z. */
+function facesDaParede(sprite: THREE.Material, liso: THREE.Material) {
+  return [liso, liso, liso, liso, sprite, sprite]
 }
 
 /** Luzes do ambiente (dia, entardecer, noite). Sombra do sol cobre o terreno. */
