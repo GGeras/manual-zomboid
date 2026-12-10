@@ -12,22 +12,22 @@ Objetivo: para cada linha, (1) ver o que **já existe** no catálogo e funciona 
 
 Comandos: `python ferramentas/catalogo_aviso.py --aprovados <categoria>`; `python ferramentas/dados_jogo/buscar.py <nome>`; malhas em `media/models_X`, texturas em `media/textures`.
 
-| # | elemento | categoria / ids | checar no catálogo | o que falta (hipótese) |
+| # | elemento | categoria / ids | checar no catálogo (já existe, 10/12) | o que falta (jogo tem malha/textura?) |
 |---|---|---|---|---|
-| 1 | Corpo do sobrevivente | `modelo` (`PZ.SOBREVIVENTE`) | mãos e manga em close, sem buraco na malha | textura em alta perto da lente |
-| 2 | Itens na mão | `acao.inHand*`, `acao.machadoNaMao`, `acao.swing` | pega e escala de taco, machado, faca, armas | itens sem pega definida |
-| 3 | Clipes do sobrevivente | `animacao.s_*` | andar, correr, ataque, abrir porta, pegar item, comer | clipes de interação faltantes |
-| 4 | Objetos do mundo | `objeto` (1701) | os mais usados nos roteiros, de perto | só ícone, sem malha |
-| 5 | Móveis | `movel` (19) | quais são caixa + sprite | versão 3D (lado chapado aparece) |
-| 6 | Veículos | `veiculo` (234) | interior/painel (vista do motorista) | interior, se o jogo tiver |
-| 7 | Chão | `cenario` | piso do jogo em plano 3D | grama, asfalto, calçada, terra repetidos |
-| 8 | Paredes/portas/janelas | `cenario` | sprites PAR da Sandbox | caixas 3D com a textura |
-| 9 | Telhados e cercas | `cenario` | sprites de telhado/cerca | idem |
-| 10 | Árvores e arbustos | `cenario` | sprite da árvore | planos cruzados |
-| 11 | Céu | `clima` | `projeto/ceus/` | variações por hora do dia |
-| 12 | Zumbis | `zumbi` (16) | rosto e roupa em close | variações de roupa |
-| 13 | Animais | `animal` (49) + `animacao.*` | todos com clipe | animais sem clipe |
-| 14 | Efeitos | `efeito` (12) | sangue/golpe na escala de perto | ajuste de escala |
-| 15 | Clima | `clima` (12) | chuva/neblina vistas de frente | chuva em 1ª pessoa |
+| 1 | Corpo do sobrevivente | `modelo` (`PZ.SOBREVIVENTE`) | `modelo.M_body`, `M_jacket`, `M_hikingbag`, cabelos (41 aprovados); mão e manga testadas no `teste-fp` | nada do jogo: a textura do corpo no jogo já é 256×256 (`textures/Body/MaleBody01.png`), não existe versão em alta |
+| 2 | Itens na mão | `acao.inHand*`, `acao.machadoNaMao`, `acao.swing` | `acao.inHand`, `inHandL`, `machadoNaMao`, `swing`, `hold`, `guard`; armas do jogo `objeto.w_bat`, `w_axe`, `w_knife`, `w_hammer`, `w_shovel`, `w_hoe`, `w_handgun`, `w_m9`, `w_shotgun`, `w_pump`… (14) | pega de perto só testada no taco; faca, armas de fogo e ferramentas: conferir pega (malha já é do jogo) |
+| 3 | Clipes do sobrevivente | `animacao.s_*` | 92 clipes `s_*` (`s_walk`, `s_run`, `s_sprint`, `s_attackbat`, `s_attack2h`, `s_eatcan`, `s_eatbowl`, `s_drink`, `s_lootlow`, `s_climbwin`…); **novos**: `animacao.s_lootmid`, `s_loothigh` (pegar item a meia altura e no alto) | abrir porta: o jogo **não tem** clipe (a folha da porta é que gira → linha 8); arrombar com pé de cabra existe (`Bob_Crowbar_Door*`), não convertido |
+| 4 | Objetos do mundo | `objeto` (1701) | 1701 `objeto.*` com malha e textura do jogo (`assets/pz/itens/`) | nada: item sem malha no jogo fica como ícone (`tela.item`) |
+| 5 | Móveis | `movel` (19) | 19 aprovados, todos caixa 3D + sprite do jogo (`assets/tiles/orient.js`) | o jogo não tem malha de móvel (são sprites): fica caixa + sprite (regra 14). Exceção 3D no jogo: `appliances_laundry_P1_00.fbx` (lavanderia), não convertida |
+| 6 | Veículos | `veiculo` (234) | 234 malhas + skins do jogo | interior/painel: o jogo **não tem** malha nem textura de interior (`models_X/vehicles`, `textures/Vehicles`) |
+| 7 | Chão | `cenario` | `cenario.sprites_pisos`, `sprites_rua`; `tiles.js` projeta o sprite no plano (certo de qualquer ângulo) | nada do jogo: piso é sprite (sem malha); a repetição já é feita por `C.chao` |
+| 8 | Paredes/portas/janelas | `cenario` | `cenario.sprites_paredes`, `sprites_portasJanelas`; **novas**: 11 portas 3D do jogo `cenario.porta_*` (`PZ.porta`, abre na dobradiça) | parede e janela no jogo são só sprite (sem malha) |
+| 9 | Telhados e cercas | `cenario` | `cenario.sprites_casa`, `sprites_construcao` | portões 3D do jogo: 36 `fixtures_doors_fences_01_*.glb` (0,3–0,7 MB cada), não convertidos; telhado é sprite |
+| 10 | Árvores e arbustos | `cenario` | `cenario.sprites_arvores`, `sprites_plantas`, `objeto.arvore`, `ARBUSTO`, `arbustoFruta` | o jogo só tem sprite: planos cruzados com o sprite (a fazer) |
+| 11 | Céu | `clima` | `projeto/ceus/ceu-suave.png` (1 céu) | o jogo não tem textura de céu (desenha por cor): variações por hora = cor + `clima.*` |
+| 12 | Zumbis | `zumbi` (16) | `zumbi.00`–`zumbi.15` | mais roupas: o jogo tem 409 peças/trajes em `media/clothing/clothing.xml` |
+| 13 | Animais | `animal` (49) + `animacao.*` | 49 animais, todos com clipe (touro, javali e corça usam os de vaca, porco e cervo, como no jogo); `animal.cowskel` é estático | nada |
+| 14 | Efeitos | `efeito` (12) | `efeito.hitFx`, `burst`, `puff`, `swoosh`, `luz_*` (12); `hitFx` e `burst` usados de perto no `teste-fp` | sangue/golpe de perto: conferir escala no take |
+| 15 | Clima | `clima` (12) | `clima.rain`, `chuvaChao`, `pocas`, `neblina`, `neve`, `nevada`… (12) | chuva e neblina vistas de frente: não testadas (texturas do jogo em `assets/weather/`) |
 
-Resultado da busca: preencher as duas últimas colunas aqui (com id do catálogo) e abrir os itens novos pelo pipeline (`pipeline/pz/add_*.py`). Números entre parênteses = aprovados em 10/12.
+Busca feita em 10/12 (Claude do Jose). Números entre parênteses = aprovados em 10/12. Itens novos pelo pipeline (regra 14): portas 3D `projeto/pipeline/pz/add_portas.py` (`PZ.porta('<chave>')`, `PZ.PORTAS_3D`) e clipes `s_lootmid`/`s_loothigh` (`add_clips.py`); os dois estão "a revisar" no catálogo. Prévia: `projeto/teste-fp.js` (porta de madeira abrindo na calçada).
