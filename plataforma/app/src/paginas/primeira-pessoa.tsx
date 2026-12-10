@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, useParams } from 'react-router'
 import { Carregando, Erro, Secao, Selo, Vazio } from '../componentes/ui'
 import { useCatalogo, useEpisodios } from '../dados'
-import { CAMERAS, GRUPOS, NECESSIDADES, REGRAS, VIDEOS, doCatalogo, nomeCamera, type Camera, type Necessidade, type Situacao } from '../primeiraPessoa'
+import { CAMERAS, FUTURO, GRUPOS, NECESSIDADES, NOVOS, REGRAS, VIDEOS, doCatalogo, nomeCamera, type Camera, type Necessidade, type Situacao } from '../primeiraPessoa'
 import type { Episodio, ItemCatalogo } from '../tipos'
 
 const ABAS = [
@@ -11,6 +11,8 @@ const ABAS = [
   { id: 'regras', nome: 'Regras' },
   { id: 'estilo', nome: 'Câmeras e estilo' },
   { id: 'elementos', nome: 'Elementos' },
+  { id: 'pronto', nome: 'Pronto para usar' },
+  { id: 'futuro', nome: 'Próximos passos' },
 ]
 
 const COR: Record<Situacao, string> = { testado: 'var(--color-vivo)', 'a testar': 'var(--color-alerta)', falta: 'var(--color-sangue)' }
@@ -29,7 +31,7 @@ function Marca({ s }: { s: Situacao }) {
 }
 
 /** Aba dos vídeos de câmera cinematográfica: separados dos isométricos, mesmo catálogo. */
-export function PrimeiraPessoa() {
+export function Cameras() {
   const { aba = '' } = useParams()
   const catalogo = useCatalogo()
   const episodios = useEpisodios()
@@ -40,11 +42,11 @@ export function PrimeiraPessoa() {
 
   return (
     <>
-      <h1 className="titulo mb-2 text-5xl sm:text-6xl">Primeira pessoa</h1>
+      <h1 className="titulo mb-2 text-5xl sm:text-6xl">Câmeras</h1>
       <p className="mb-5 max-w-3xl text-sm text-osso-2">1ª pessoa, 3ª pessoa, câmera de longe e jogo de câmeras. Os isométricos ficam nas outras abas.</p>
-      <nav aria-label="Partes da primeira pessoa" className="mb-8 flex gap-1.5 overflow-x-auto border-b border-borda pb-3">
+      <nav aria-label="Partes de câmeras" className="mb-8 flex gap-1.5 overflow-x-auto border-b border-borda pb-3">
         {ABAS.map((a) => (
-          <NavLink key={a.id} to={a.id ? `/primeira-pessoa/${a.id}` : '/primeira-pessoa'} end className={({ isActive }) => `shrink-0 ${botao(isActive)}`}>
+          <NavLink key={a.id} to={a.id ? `/cameras/${a.id}` : '/cameras'} end className={({ isActive }) => `shrink-0 ${botao(isActive)}`}>
             {a.nome}
           </NavLink>
         ))}
@@ -53,9 +55,69 @@ export function PrimeiraPessoa() {
         : aba === 'regras' ? <Regras />
         : aba === 'estilo' ? <Estilo />
         : aba === 'elementos' ? <Elementos itens={itens} />
+        : aba === 'pronto' ? <Pronto itens={itens} />
+        : aba === 'futuro' ? <Futuro />
         : aba === '' ? <Geral itens={itens} />
-        : <Vazio>Parte não encontrada. <Link to="/primeira-pessoa" className="underline">Voltar à visão geral</Link>.</Vazio>}
+        : <Vazio>Parte não encontrada. <Link to="/cameras" className="underline">Voltar à visão geral</Link>.</Vazio>}
     </>
+  )
+}
+
+function Pronto({ itens }: { itens: ItemCatalogo[] }) {
+  return (
+    <div className="space-y-8">
+      <Secao titulo="Feito para essas câmeras">
+        <ul className="divide-y divide-borda">
+          {NOVOS.map((g) => {
+            const meus = itens.filter((i) => g.prefixos.some((p) => i.id.startsWith(p)))
+            const ok = meus.filter((i) => i.etapa === 'aprovado').length
+            return (
+              <li key={g.nome} className="py-3">
+                <p className="mb-2 font-semibold">{g.nome} <span className="font-mono text-sm text-osso-2">{ok}/{meus.length} aprovados</span></p>
+                <div className="flex flex-wrap gap-1.5">
+                  {meus.slice(0, 6).map((i) => <Peca key={i.id} i={i} />)}
+                  {meus.length > 6 && <Link to={`/catalogo?cat=${meus[0].categoria}`} className="px-2 py-1 text-sm underline">mais {meus.length - 6} no catálogo</Link>}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </Secao>
+      <Secao titulo="Do catálogo, por elemento" extra={<Link to="/cameras/elementos" className="underline">ver itens</Link>}>
+        <ul className="grid gap-x-8 text-sm sm:grid-cols-2">
+          {NECESSIDADES.map((n) => (
+            <li key={n.id} className="flex items-baseline justify-between gap-3 border-b border-borda py-2">
+              <span>{n.nome}</span>
+              <span className="font-mono whitespace-nowrap">{doCatalogo(n, itens).filter((i) => i.etapa === 'aprovado').length} aprovados</span>
+            </li>
+          ))}
+        </ul>
+      </Secao>
+    </div>
+  )
+}
+
+function Futuro() {
+  return (
+    <div className="grid gap-8 md:grid-cols-2">
+      {FUTURO.map((f) => (
+        <Secao key={f.grupo} titulo={f.grupo}>
+          <p className="mb-2 text-sm text-osso-2">{f.diz}</p>
+          <ul className="list-disc space-y-2 pl-5 text-sm">
+            {f.itens.map((t) => <li key={t}>{t}</li>)}
+          </ul>
+        </Secao>
+      ))}
+    </div>
+  )
+}
+
+function Peca({ i }: { i: ItemCatalogo }) {
+  return (
+    <Link to={`/catalogo?id=${encodeURIComponent(i.id)}`} className="inline-flex items-baseline gap-1.5 rounded border border-borda bg-chao px-2 py-1 text-sm hover:border-osso-2">
+      {i.nome}
+      {i.etapa !== 'aprovado' && <span className="hud text-alerta">{i.etapa}</span>}
+    </Link>
   )
 }
 
@@ -75,12 +137,12 @@ function Geral({ itens }: { itens: ItemCatalogo[] }) {
   return (
     <div className="space-y-8">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Cartao para="/primeira-pessoa/videos" numero={VIDEOS.length} nome="Vídeos e testes" diz={`${VIDEOS.filter((v) => v.slug).length} episódio(s)`} />
-        <Cartao para="/primeira-pessoa/regras" numero={REGRAS.reduce((s, r) => s + r.itens.length, 0)} nome="Regras" diz="o que vale aqui" />
-        <Cartao para="/primeira-pessoa/estilo" numero={CAMERAS.filter((c) => c.situacao === 'testado').length} nome="Câmeras testadas" diz={`de ${CAMERAS.length}`} />
-        <Cartao para="/primeira-pessoa/elementos" numero={NECESSIDADES.length - abertas.length} nome="Elementos testados" diz={`de ${NECESSIDADES.length}`} />
+        <Cartao para="/cameras/videos" numero={VIDEOS.length} nome="Vídeos e testes" diz={`${VIDEOS.filter((v) => v.slug).length} episódio(s)`} />
+        <Cartao para="/cameras/regras" numero={REGRAS.reduce((s, r) => s + r.itens.length, 0)} nome="Regras" diz="o que vale aqui" />
+        <Cartao para="/cameras/estilo" numero={CAMERAS.filter((c) => c.situacao === 'testado').length} nome="Câmeras testadas" diz={`de ${CAMERAS.length}`} />
+        <Cartao para="/cameras/elementos" numero={NECESSIDADES.length - abertas.length} nome="Elementos testados" diz={`de ${NECESSIDADES.length}`} />
       </div>
-      <Secao titulo="Pendências" extra={<Link to="/primeira-pessoa/elementos" className="underline">ver elementos</Link>}>
+      <Secao titulo="Pendências" extra={<Link to="/cameras/elementos" className="underline">ver elementos</Link>}>
         <ul className="divide-y divide-borda text-sm">
           {abertas.map((n) => (
             <li key={n.id} className="grid gap-1 py-2.5 sm:grid-cols-[110px_1fr]">
@@ -184,12 +246,7 @@ function Linha({ n, itens }: { n: Necessidade; itens: ItemCatalogo[] }) {
       </div>
       {aberto && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5 sm:pl-[118px]">
-          {amostra.map((i) => (
-            <Link key={i.id} to={`/catalogo?id=${encodeURIComponent(i.id)}`} className="inline-flex items-baseline gap-1.5 rounded border border-borda bg-chao px-2 py-1 text-sm hover:border-osso-2">
-              {i.nome}
-              {i.etapa !== 'aprovado' && <span className="hud text-alerta">{i.etapa}</span>}
-            </Link>
-          ))}
+          {amostra.map((i) => <Peca key={i.id} i={i} />)}
           <Link to={`/catalogo?cat=${n.categoria}`} className="px-2 py-1 text-sm underline">
             {meus.length > amostra.length ? `mais ${meus.length - amostra.length} no catálogo` : 'abrir no catálogo'}
           </Link>

@@ -1,4 +1,4 @@
-// Aba Primeira pessoa (10/12): vídeos com câmera cinematográfica (os outros são isométricos).
+// Aba Câmeras (10/12): vídeos com câmera cinematográfica (os outros são isométricos).
 // Texto das regras e da cobertura = canal/primeira-pessoa.md (fonte para a busca do Claude): mudou lá, muda aqui.
 // Iso e câmera cinematográfica usam o MESMO catálogo.
 import type { ItemCatalogo, Status } from './tipos'
@@ -48,6 +48,42 @@ export const REGRAS: { grupo: string; itens: string[] }[] = [
     'Prévia antes do final; o Jose aprova a prévia.',
     'Render pelo .bat. Áudio em -16 LUFS, pico -1,5 dBTP.',
     'Capa só no render final.',
+  ] },
+]
+
+/** Feito para as câmeras de perto e já no catálogo (a etapa vem do banco). */
+export const NOVOS: { nome: string; prefixos: string[] }[] = [
+  { nome: 'Portas e portões 3D do jogo', prefixos: ['cenario.porta_'] },
+  { nome: 'Lavanderia 3D', prefixos: ['movel.iso_'] },
+  { nome: 'Pé de cabra', prefixos: ['objeto.w_crowbar'] },
+  { nome: 'Arrombar porta', prefixos: ['animacao.s_crowbar'] },
+  { nome: 'Pegar item a meia altura e no alto', prefixos: ['animacao.s_lootmid', 'animacao.s_loothigh'] },
+]
+
+/** Anotações para implementar depois, resumidas de canal/primeira-pessoa.md. */
+export const FUTURO: { grupo: string; diz: string; itens: string[] }[] = [
+  { grupo: 'Testar de perto', diz: 'Já existe, falta ver na câmera.', itens: [
+    'Faca, armas de fogo e ferramentas na mão: conferir pega e escala.',
+    'Chuva e neblina vistas de frente.',
+    'Sangue e golpe de perto: escala em cada take.',
+    'Objetos soltos e móveis vistos de lado.',
+    'Portas 3D, pé de cabra e pegar item no alto: estão a revisar.',
+  ] },
+  { grupo: 'Câmeras novas', diz: 'Ainda sem teste.', itens: [
+    '3ª pessoa: distância, altura e movimento.',
+    'Câmera de longe: enquadramento.',
+    'Jogo de câmeras: cortes e movimentos.',
+  ] },
+  { grupo: 'Dá para criar', diz: 'Melhorias possíveis.', itens: [
+    'Céu por hora do dia (cor + clima); hoje há 1 céu.',
+    'Mais roupas de zumbi: o jogo tem 409 peças e trajes.',
+    'Editar situação e cadastrar vídeo direto no site (exige mudar o banco).',
+  ] },
+  { grupo: 'O jogo não tem', diz: 'Não esperar do jogo; resolver de outro jeito ou evitar no take.', itens: [
+    'Interior e painel de veículo.',
+    'Malha de móvel, parede, janela e telhado (são sprites).',
+    'Clipe de abrir porta (a folha é que gira).',
+    'Textura de céu e textura do corpo acima de 256×256.',
   ] },
 ]
 
