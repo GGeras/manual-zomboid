@@ -3,7 +3,7 @@
 // fazenda com cercados, feno e cocho. Cada função devolve { C (cena), pontos úteis }. Chame .show() na cena do episódio.
 import { THREE, PZ, S, prop, box, mat, U, W, H, cam } from './engine.js';
 import { iconeChao, noChao, pulinho } from './animacoes.js';
-import { cena, tileLuz, WALL_H, PX_Y } from './tiles.js';
+import { cena, tileLuz, WALL_H, PX_Y, ehFP } from './tiles.js';
 export { tileLuz, WALL_H };
 const { R, clamp, lerp, T } = U;
 const n4 = (p, ids) => ids.map(i => p + i);
@@ -14,6 +14,7 @@ export const PISO = {
 };
 // paredes do jogo: [W, N, canto, janela W, janela N] (walls_*_house_01: cada grupo de 16 tem duas cores)
 // toras: janela de cada borda certa (_8 = W, _9 = N; a 'tora' da horta tem as duas trocadas)
+const VAO = { siding: 'walls_exterior_house_01_43', tijolo: 'walls_exterior_house_01_15' };   // parede com vão de porta (DoorWallN do jogo)
 const PAR = { tora: [0, 1, 2, 9, 8].map(i => 'walls_logs_' + i), toras: [0, 1, 2, 8, 9].map(i => 'walls_logs_' + i), siding: [32, 33, 34, 40, 41].map(i => 'walls_exterior_house_01_' + i), tijolo: [4, 5, 6, 12, 13].map(i => 'walls_exterior_house_01_' + i),
   bege: [36, 37, 38, 44, 45].map(i => 'walls_interior_house_01_' + i), azul: [64, 65, 66, 72, 73].map(i => 'walls_interior_house_01_' + i) };
 
@@ -38,6 +39,10 @@ const itemJogo = (n, k = 1.94) => PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex 
 // fachada de casa vista da rua: parede da frente (N do ladrilho j0) + lateral (W do ladrilho i1+1) + telhado plano. Janela nas posições dadas.
 export function casaFora(C, i0, i1, j0, j1, o = {}) { const P = PAR[o.parede || 'siding'], jan = o.janelas || [], tint = o.tint;
   for (let i = i0; i <= i1; i++) { const w = jan.includes(i);
+    // o.vao (10/12, 1ª pessoa): parede com o vão da porta do jogo (DoorWallN) no ladrilho i; o.porta3d = folha 3D do jogo (PZ.porta) no vão
+    if (i === o.vao && VAO[o.parede || 'siding']) { C.parede('N', VAO[o.parede || 'siding'], i, j1 + 1, { tint });
+      if (o.porta3d) { const d = PZ.porta(o.porta3d); d.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(d), c = b.getCenter(new THREE.Vector3());   // vão do desenho: x de -0,40 a +0,36 do centro do ladrilho
+        d.position.set(C.x(i) - C.G.position.x - .02 - c.x, 0, C.z(j1 + 1) - C.G.position.z - .5 - c.z); C.G.add(d); (C.portas = C.portas || []).push(d); } continue; }
     C.parede('N', P[w ? 4 : 1], i, j1 + 1, { tint });
     if (i === o.porta) C.parede('N', 'fixtures_doors_01_5', i, j1 + 1, { off: .03 });   // EP31: porta (só a folha) SOBRE a parede inteira — sem parede por baixo ficava um buraco com grama atrás
     if (w) { const v = vidro(C, i, j1 + 1, 'N'); if (o.vaoInteiro) { v.scale.set(1.25, 1.2, 1); v.position.y += .2; }   // revisão 07/12 (horta): o fundo escuro cobre o vão inteiro (aparecia a grama de trás ao lado da cortina)
@@ -76,7 +81,11 @@ function vidro(C, i, j, lado, y = 0, luz = null) { const g = new THREE.Mesh(new 
   C.G.add(g); return g; }
 
 // árvore do jogo = tronco/galhos (e_redmaple_1_3) + copa da estação por cima (verão _15/_14; outono _19; inverno: galhos com neve _7)
-export function arvore(C, i, j, est = 'verao', k = 0) { if (est === 'inverno') return C.placa(k % 2 ? 'e_redmaple_1_6' : 'e_redmaple_1_7', i, j);
+// 1ª pessoa (10/12): árvore inteira do B42 (JumboTreesBigs2x.pack, XL), uma placa só que gira para a câmera; espécies alternadas
+const ARV_FP = { verao: ['e_redmapleJUMBOXL_1_3', 'e_americanlindenJUMBOXL_1_3', 'e_riverbirchJUMBOXL_1_3', 'e_redmapleJUMBOXL_1_9', 'e_canadianhemlockJUMBOXL_1_0', 'e_americanlindenJUMBOXL_1_9', 'e_virginiapineJUMBOXL_1_0'],
+  outono: ['e_redmapleJUMBOXL_1_4', 'e_canadianhemlockJUMBOXL_1_0'], inverno: ['e_redmapleJUMBOXL_1_0', 'e_canadianhemlockJUMBOXL_1_6'] };
+export function arvore(C, i, j, est = 'verao', k = 0) { if (ehFP()) { const L = ARV_FP[est] || ARV_FP.verao; return C.placa(L[k % L.length], i, j); }
+  if (est === 'inverno') return C.placa(k % 2 ? 'e_redmaple_1_6' : 'e_redmaple_1_7', i, j);
   C.placa(k % 2 ? 'e_redmaple_1_2' : 'e_redmaple_1_3', i, j); return C.placa(est === 'outono' ? 'e_redmaple_1_19' : k % 2 ? 'e_redmaple_1_14' : 'e_redmaple_1_15', i, j, { fz: .55 }); }
 
 // ---------- RUA DE BAIRRO (EP18): estação = 'verao' | 'inverno' | 'chuva' | 'calor' (verão de seca: grama queimada, asfalto desbotado, sombras duras) ----------
