@@ -202,7 +202,8 @@
   "pig": "textures/Body/FarmPig.png",
   "boar": "textures/Body/FarmPig_Boar.png",
   "deer": "textures/Body/DeerStag.png",
-  "doe": "textures/Body/DeerDoe.png"
+  "doe": "textures/Body/DeerDoe.png",
+  "lighterdisposable": "textures/WorldItems/LighterDisposable.png"
  },
  "fbx": {
   "car_normal": [
@@ -231,7 +232,8 @@
   "s_idle": "Bob/Bob_Idle.x",
   "s_walk": "Bob/Bob_Walk.x",
   "s_walkslow": "Bob/Bob_WalkSlow.x",
-  "s_hammer": "Bob/Bob_IdleHammering.x", "s_smith": "Bob/Bob_IdleSmithingHammer.x",
+  "s_hammer": "Bob/Bob_IdleHammering.x",
+  "s_smith": "Bob/Bob_IdleSmithingHammer.x",
   "s_hammer_low": "Bob/Bob_IdleHammering_Low.x",
   "s_hammer_kneel": "Bob/Bob_IdleHammering_Kneel.x",
   "s_read": "Bob/Bob_IdleReadBook.x",
@@ -374,5 +376,8 @@
    "WorldItems/CigarettePack.fbx",
    0.09
   ]
+ },
+ "_obs": {
+  "w_lighter": "FBX binário: assets/pz/models.js via fbxbin.fbx_bin(WorldItems/LighterDisposable.fbx, 0.08) — add_meshes.py não lê FBX binário"
  }
 }
