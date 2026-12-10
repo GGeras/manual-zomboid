@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 09/12 EP41 v12 (rascunho): objetos 3D estáticos em todos os takes (nada some, aparece ou troca de lugar; chão sem teleporte), itens da mesa de secagem na altura real do banco, takes informativos de construção com o personagem juntando material do chão, personagem encostado na bigorna.
 - 09/12 EP41 v11 (rascunho): ícone de Concreto na modal da fornalha passa a ser o balde de metal com concreto (Item_MetalBucket_Concrete), não mais a argila.
 - 09/12 EP41 v10 (rascunho): fim dos takes sem personagem parado (takes informativos de construção com o livro na mão, take do ferreiro começa já agachado inspecionando), brilho das fornalhas um pouco mais suave.
 - 09/12 EP41 v8 (rascunho): torno/bancada de cerâmica com ícone certo, take da bancada com balde 3D e personagem junto à mesa, tubo de sopro 3D na mão (sem animação de fumar solta), objetos 3D (pedra, balde, garrafa, chapa) no lugar de ícones, martelo 3D preso à mão em todas as marteladas, sombras PNG das construções removidas (EP.semSombraPng), ícone composto da fornalha avançada.
