@@ -9,7 +9,7 @@ Montar um lugar estático com os elementos do catálogo: piso, paredes, portas, 
 | `montador.ts` | cena → Three.js (pisos instanciados, paredes com vão, marcador por categoria, luz dia/entardecer/noite). Sem DOM: será usado também no render. |
 | `visor.ts` | renderer, câmera (vista iso, giro de 90°, zoom), grid do andar ativo, ponteiro (tile, vértice, borda, objeto, parede) e prévia verde/vermelha. |
 | `guardar.ts` | salvar/abrir na tabela `sandbox_cenas` (Supabase, compartilhada); sem a tabela, cai para o navegador. Exportar/importar `.cena.json`. |
-| `modelos.ts` | elementos do jogo baixados do bucket `catalogo` (pasta `modelos/`): **objetos** (malha + textura, como `itemModel` do `pz.js`), **móveis** (sprite do jogo numa caixa 3D, como `tiles.js`; o desenho tem uma direção só, girar muda a ocupação), **veículos** (malha + skin + pintura do jogo, rodas). Ocupação inicial pela medida da malha. |
+| `modelos.ts` | elementos do jogo (inclusive os objetos de `models.js`, em `itens/_models.json`) baixados do bucket `catalogo` (pasta `modelos/`): **objetos** (malha + textura, como `itemModel` do `pz.js`), **móveis** (sprite do jogo numa caixa 3D, como `tiles.js`; o desenho tem uma direção só, girar muda a ocupação), **veículos** (malha + skin + pintura do jogo, rodas). Ocupação inicial pela medida da malha. |
 | `miniatura.tsx` | miniatura dos itens e texturas no painel: prévia do catálogo (imagem ou 1º quadro do vídeo) → sprite do jogo recortado → símbolo da categoria; só baixa o que aparece na tela. |
 | `sol.ts` | luz pela hora do dia: sol nasce no leste (6h), passa pelo sul e se põe no oeste (20h), com altura, cor e força variando; à noite, lua fraca. `rumo` gira a bússola do cenário. Cores são escolha visual da Sandbox. |
 | `projecao.ts` | projeção dos sprites do jogo (câmera (1, .82, 1)); pisos e paredes usam os sprites das paletas `PISO`/`PAR` do `cenarios.js`. |
@@ -21,7 +21,9 @@ Montar um lugar estático com os elementos do catálogo: piso, paredes, portas, 
 - Andar = 3 unidades de altura; o editor esconde os andares acima do ativo.
 
 ## Comandos
-1–7 ferramentas · R gira · Del apaga · Ctrl+D duplica · Ctrl+Z/Ctrl+Y desfaz/refaz · Q/E giram a vista · botão direito gira · meio arrasta · roda dá zoom.
+1–7 ferramentas · R gira · Del apaga · Ctrl+D duplica · Ctrl+Z/Ctrl+Y desfaz/refaz.
+
+Câmera (voo livre): W A S D anda · Espaço sobe · C desce · Shift corre · botão direito olha em volta · Alt+direito gira em volta do alvo · meio arrasta · roda dá zoom · Q/E giram a vista 90°.
 
 ## Para ligar (uma vez, com a SUPABASE_SECRET_KEY)
 1. Banco: aplicar `supabase/migrations/20261210120000_sandbox_cenas.sql` no projeto `manual-zomboid`. Até lá a Sandbox salva no navegador e avisa.
@@ -38,4 +40,4 @@ Montar um lugar estático com os elementos do catálogo: piso, paredes, portas, 
 1. Animais e personagens (malhas com esqueleto) pelo mesmo `modelos.ts`.
 2. Móveis com as 4 direções do jogo (hoje o desenho não gira) e textura da roda dos veículos.
 3. Mais pisos/paredes: extrair os sprites que faltam (grama seca, parede azul) e somar às paletas.
-4. Render dos vídeos lendo a `.cena.json` pelo mesmo `montador.ts`.
+4. Vídeo: `projeto/cena.js` já monta a `.cena.json` com o código dos episódios. Falta usar o take da câmera livre (o vídeo ainda usa a câmera fixa do jogo) e os batentes de porta do lado oeste (sprites não extraídos).

@@ -1,12 +1,15 @@
 /**
  * Visor do sandbox: renderer, câmera, grid e o "ponteiro" no chão do andar ativo.
- * Botão esquerdo é das ferramentas; direito gira, meio (ou Shift+direito) arrasta, roda dá zoom.
+ * Botão esquerdo é das ferramentas. Voo livre: W A S D anda, Espaço sobe, C desce, Shift corre, botão direito olha em volta.
+ * Alt+direito gira em volta do alvo, meio arrasta, roda dá zoom.
  */
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Camera, Cena, Lado, Objeto } from './cena'
 import { tamanhoGirado } from './cena'
 import { ALTURA_ANDAR, montarCena, montarLuz, type OpcoesMontagem } from './montador'
+
+const TECLAS_VOO = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyC', 'ShiftLeft', 'ShiftRight'])
 
 /** Onde o ponteiro está no chão do andar ativo. */
 export type Ponto = {
@@ -41,6 +44,10 @@ export class Visor {
   private ro: ResizeObserver
   private quadro = 0
   private sujo = true
+  private teclas = new Set<string>()
+  private olhando: { x: number; y: number } | null = null
+  private antes = 0
+  private solta = new AbortController()
 
   constructor(private canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true })
@@ -50,19 +57,75 @@ export class Visor {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.controles = new OrbitControls(this.camera, canvas)
     this.controles.mouseButtons = { LEFT: null as unknown as THREE.MOUSE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE }
-    this.controles.enableDamping = true
-    this.controles.maxPolarAngle = Math.PI * 0.49
+    this.ligarVoo()
     this.controles.addEventListener('change', () => (this.sujo = true))
     this.previa.name = 'previa'
     this.scene.add(this.previa)
     this.ro = new ResizeObserver(() => this.ajustar())
     this.ro.observe(canvas.parentElement ?? canvas)
     this.ajustar()
-    const laco = () => {
+    const laco = (agora = 0) => {
       this.quadro = requestAnimationFrame(laco)
+      this.voar(Math.min(0.1, (agora - this.antes) / 1000))
+      this.antes = agora
       if (this.controles.update() || this.sujo) { this.renderer.render(this.scene, this.camera); this.sujo = false }
     }
     laco()
+  }
+
+  /** Teclado e botão direito do voo livre; tudo é desligado em descartar(). */
+  private ligarVoo() {
+    const s = { signal: this.solta.signal }
+    // captura: roda antes do OrbitControls, para o botão direito sem Alt só olhar em volta
+    this.canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 2) return
+      this.controles.mouseButtons.RIGHT = e.altKey ? THREE.MOUSE.ROTATE : (null as unknown as THREE.MOUSE)
+      if (e.altKey) return
+      this.olhando = { x: e.clientX, y: e.clientY }
+      this.canvas.setPointerCapture(e.pointerId)
+    }, { ...s, capture: true })
+    this.canvas.addEventListener('pointermove', (e) => {
+      if (!this.olhando) return
+      this.olhar(e.clientX - this.olhando.x, e.clientY - this.olhando.y)
+      this.olhando = { x: e.clientX, y: e.clientY }
+    }, s)
+    const parar = () => { this.olhando = null }
+    this.canvas.addEventListener('pointerup', parar, s)
+    this.canvas.addEventListener('pointercancel', parar, s)
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || !TECLAS_VOO.has(e.code)) return
+      if ((e.target as HTMLElement).closest?.('input, select, textarea, button')) return
+      e.preventDefault()
+      this.teclas.add(e.code)
+    }, s)
+    window.addEventListener('keyup', (e) => this.teclas.delete(e.code), s)
+    window.addEventListener('blur', () => { this.teclas.clear(); parar() }, s)
+  }
+
+  /** Vira a câmera sem sair do lugar (o alvo anda em volta dela). */
+  olhar(dx: number, dy: number) {
+    const v = this.controles.target.clone().sub(this.camera.position)
+    const e = new THREE.Spherical().setFromVector3(v)
+    e.theta -= dx * 0.004
+    e.phi = Math.max(0.02, Math.min(Math.PI - 0.02, e.phi + dy * 0.004))
+    this.controles.target.copy(this.camera.position).add(v.setFromSpherical(e))
+    this.sujo = true
+  }
+
+  /** Anda na direção do olhar conforme as teclas seguradas; câmera e alvo vão juntos. */
+  private voar(seg: number) {
+    if (!this.teclas.size || !(seg > 0)) return
+    const t = (c: string) => (this.teclas.has(c) ? 1 : 0)
+    const frente = this.camera.getWorldDirection(new THREE.Vector3())
+    const lado = new THREE.Vector3().crossVectors(frente, this.camera.up).normalize()
+    const passo = frente.multiplyScalar(t('KeyW') - t('KeyS'))
+      .addScaledVector(lado, t('KeyD') - t('KeyA'))
+      .addScaledVector(this.camera.up, t('Space') - t('KeyC'))
+    if (!passo.lengthSq()) return
+    passo.normalize().multiplyScalar(seg * (t('ShiftLeft') || t('ShiftRight') ? 24 : 8))
+    this.camera.position.add(passo)
+    this.controles.target.add(passo)
+    this.sujo = true
   }
 
   private ajustar() {
@@ -234,6 +297,7 @@ export class Visor {
 
   descartar() {
     cancelAnimationFrame(this.quadro)
+    this.solta.abort()
     this.ro.disconnect()
     this.controles.dispose()
     descartar(this.scene)

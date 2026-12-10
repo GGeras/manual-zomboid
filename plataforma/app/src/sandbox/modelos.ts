@@ -8,16 +8,20 @@ import * as THREE from 'three'
 import { supabase } from '../supabase'
 import { alturaCaixa, projetarUV, type SpriteTile } from './projecao'
 
-type Malha = { pos: number[]; nrm?: number[]; uv?: number[]; idx: number[] | number; frame?: number[] | null }
+type Malha = { pos: number[]; nrm?: number[]; uv?: number[]; idx: number[] | number; frame?: number[] | null; rot?: [number, number, number] }
 type Arquivo = { mesh: Record<string, Malha>; tex: Record<string, string> }
 
 const ESCALA = 1.94
 const RE = /^assets\/pz\/itens\/(\w+)\.js#(.+)$/
+// objetos cuja malha mora em models.js: o sandbox_modelos.py junta só as usadas em itens/_models.json
+const RE_MODELS = /^assets\/pz\/models\.js#(.+)$/
 
 /** Fonte da malha de um item do catálogo, ou null (fica o marcador). */
 export function fonteDoItem(arquivo: string | undefined): { cat: string; malha: string } | null {
   const m = arquivo ? RE.exec(arquivo) : null
-  return m ? { cat: m[1], malha: m[2] } : null
+  if (m) return { cat: m[1], malha: m[2] }
+  const n = arquivo ? RE_MODELS.exec(arquivo) : null
+  return n ? { cat: '_models', malha: n[1] } : null
 }
 
 const arquivos = new Map<string, Promise<Arquivo | null>>()
@@ -73,7 +77,10 @@ export function carregarModelo(arquivo: string | undefined): Promise<THREE.Objec
       me.castShadow = me.receiveShadow = true
       const k2 = new THREE.Group()
       k2.scale.set(-ESCALA, ESCALA, ESCALA)   // x espelhado: desfaz o espelhamento do formato do jogo
-      k2.add(me)
+      const r = new THREE.Group()
+      if (m.rot) r.rotation.set(...m.rot)   // pose de chão (pz.js ITEM_ROT)
+      r.add(me)
+      k2.add(r)
       const raiz = new THREE.Group()
       raiz.add(k2)
       raiz.updateMatrixWorld(true)

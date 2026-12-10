@@ -342,7 +342,7 @@ export function Sandbox() {
             <div className="pointer-events-none absolute inset-x-0 top-1/3 text-center">
               <p className="text-base font-semibold">Cenário vazio</p>
               <p className="mt-1 text-sm text-osso-2">Comece pelo <b>Piso</b> (2), levante <b>Paredes</b> (3) e coloque itens do catálogo</p>
-              <p className="hud mt-2 text-apagado">botão esquerdo usa a ferramenta · direito gira a vista · meio arrasta · roda dá zoom</p>
+              <p className="hud mt-2 text-apagado">botão esquerdo usa a ferramenta · direito olha em volta · W A S D voa · Espaço sobe · C desce · roda dá zoom</p>
             </div>
           )}
           {toast && (
@@ -447,6 +447,7 @@ export function Sandbox() {
       <div className="hud flex flex-wrap gap-4 border-t border-borda px-3 py-1.5 text-apagado">
         <span className="w-20">{ponto ? `Tile ${ponto.tile.x}, ${ponto.tile.z}` : 'Tile —'}</span>
         <span>{andar === 0 ? 'Térreo' : `${andar}º andar`}</span>
+        <span className="hidden xl:inline">Voar: WASD, Espaço, C, Shift</span>
         <span className="hidden lg:inline">Ctrl+S salva · Ctrl+Z desfaz · Ctrl+D duplica · Del apaga · Esc cancela</span>
         <span className="flex-1" />
         <span title={lista.map((a) => a.texto).join('\n')} className={lista.length ? 'text-alerta' : ''}>

@@ -385,11 +385,59 @@ def inventario():
         itens[-1]['_legado'] = [h(str(len('version https://git-lfs.github.com/spec/v1\noid sha256:%s\nsize %d\n' % (oid, tam))) + rel)]
 
     lugares(itens, cen)
+    cenas(itens)
     vistos = set()
     for it in itens:
         assert it['id'] not in vistos, 'id duplicado: ' + it['id']
         vistos.add(it['id'])
     return itens
+
+
+def cenas(itens):
+    """Campo "cena": como o item entra numa cena (Sandbox -> .cena.json -> vídeo, projeto/cena.js) e onde já funciona
+    ("em"). Sem o campo = o item não se coloca numa cena (ação, efeito, tela, som, clima, lugar pronto).
+    Fica fora do hash: não muda versão nem aprovação."""
+    prev = ler('catalogo.js')
+    tabela = lambda nome: re.search(r'const %s = \{(.*?)\};' % nome, prev, re.S).group(1)
+    tex = dict(re.findall(r"(\w+): '(\w+)'", tabela('TEX')))
+    bicho = {n: (m, float(k), n) for n, m, k in re.findall(r"(\w+): \['(A_\w+)', ([\d.]+),", tabela('BICHO'))}
+    bicho.update({n: (m, .74, p) for n, m, p in re.findall(r"(\w+): \['(A_\w+)', '(\w+)'\]", tabela('NOVOS'))})
+    clips = dict(re.findall(r"(\w+): '(\w+)'", tabela('CLIPDE')))
+    vid, tudo = ['video'], ['video', 'sandbox']
+    for it in itens:
+        i, cat, arq = it['id'], it['categoria'], it['arquivo']
+        nome = i.split('.', 1)[1]
+        c = None
+        if arq.startswith('assets/pz/itens/'):
+            c = {'como': 'malha', 'arq': 'itens/' + arq.split('/')[-1].split('.js')[0], 'malha': nome, 'em': tudo}
+        elif cat == 'objeto' and arq.startswith('assets/pz/models.js#'):
+            c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
+        elif arq.startswith('assets/tiles/orient.js#'):
+            c = {'como': 'sprite', 'sprite': nome, 'em': tudo}
+        elif i.startswith('movel.iso_'):
+            c = {'como': 'iso', 'nome': i[len('movel.iso_'):], 'em': vid}
+        elif cat == 'veiculo' and i.startswith('veiculo.car_'):
+            c = {'como': 'veiculo', 'tipo': i[len('veiculo.car_'):], 'em': tudo}
+        elif cat == 'animal':
+            base, _, raca = nome.partition('-')
+            if base == 'sheared':
+                base_b = ('A_sheared', .82, 'sheep')
+            else:
+                base_b = bicho.get(base)
+            if base_b:
+                c = {'como': 'animal', 'malha': base_b[0], 'escala': base_b[1], 'clips': clips.get(base, base_b[2]), 'em': vid}
+                if raca:
+                    c['raca'] = raca
+        elif cat == 'zumbi' and nome.isdigit():
+            c = {'como': 'zumbi', 'n': int(nome), 'em': vid}
+        elif i == 'personagem.sobrevivente':
+            c = {'como': 'sobrevivente', 'em': vid}
+        elif cat == 'animacao' and re.match(r'[sz]_', nome):
+            c = {'como': 'pose', 'de': 'zumbi' if nome.startswith('z_') else 'sobrevivente', 'clip': nome, 'em': vid}
+        elif cat == 'animacao' and arq == 'assets/animais.js' and nome != 'cow_onhook':
+            c = {'como': 'pose', 'de': 'animal', 'clip': nome, 'em': vid}
+        if c:
+            it['cena'] = c
 
 
 def lugares(itens, cen):
