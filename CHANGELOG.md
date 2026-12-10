@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-10 · jose (Claude) · Capa do teaser "Diário de sobrevivente": cena `diario` no `capa3d.js`, grupo avulso TEASER no `gerar_capas.py` (`num`/`rotulo`/`marca` no lugar de EP/número/selo; motivo de pautas e 34 riscos de dias); corrige as cabeças do `capa3d.js` em 2× (agora no tamanho real do canvas)
 - 2026-12-10 · jose (Claude) · `canal/processo/16-video-3d-qualidade-e-custo.md`: regras e lições do teaser para vídeo 3D (qualidade, áudio, processo, código, capa avulsa) + atalhos no `CLAUDE.md` (regra 17, economia de tokens)
 - 2026-12-10 · bruno (Claude) · Sandbox, uso e layout: catálogo com nomes curtos, grupos e recentes; modelo transparente antes de colocar; setas, P, F, T, Tab e ajuda (?); voo não para mais depois de clicar num botão; tela cheia, painel que esconde e mais área para o visor.
 - 2026-12-10 · bruno (Claude) · Sandbox: animais (49), zumbis (16) e o sobrevivente com a malha do jogo, parados na pose do vídeo (`projeto/pipeline/figuras.mjs` gera, `sandbox_modelos.py` sobe).

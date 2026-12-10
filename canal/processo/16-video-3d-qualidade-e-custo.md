@@ -38,4 +38,5 @@ Lições do teaser "Diário de sobrevivente" (v7 → final 4K, 6 rodadas de ajus
 
 ## 6. Capa (gerador v5)
 - Capa avulsa (fora dos grupos de 3): grupo próprio em `capas/gerar_capas.py` com `num`/`rotulo` no lugar de EP/número e `marca` no selo (ex.: teaser = `NOVO 3D`, `TEASER DIÁRIO`).
-- **Bug conhecido no Windows:** `capas/r3d.py` grava as cabeças (`capas/meta/NN.txt`) em escala 2× (`__PR = 2`, mas a foto sai em 1080). Até corrigir: dividir as coordenadas por 2 antes do `gerar_capas.py`.
+- Cabeças (`capas/meta/NN.txt`) saem no tamanho real da foto (corrigido 10/12: antes vinham em 2× no Windows e era preciso dividir à mão).
+- Windows numa worktree sem `node_modules`: `NODE_PATH=<checkout principal>/node_modules` antes do `capas/r3d.py`.
