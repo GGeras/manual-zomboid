@@ -57,7 +57,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   for (const { c } of usaveis) {
     if (c.como === 'malha') await carregarItem(c);
     else if (c.como === 'veiculo') await PZ.loadVeiculos([c.tipo]);
-    else if (c.como === 'iso') await PZ.loadIso();
+    else if (c.como === 'iso' || c.como === 'porta' && c.chave.startsWith('cerca_')) await PZ.loadIso();
   }
 
   const take = cena.camera;
@@ -103,6 +103,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
       const m = C.obj(nome, cx, cz); m.position.y = y; }
     else if (c.como === 'malha') { const g = new THREE.Group(); g.add(PZ.itemModel(c.malha, c.tex)); por(g, FRENTE.malha); }
     else if (c.como === 'iso') { const g = new THREE.Group(); g.add(PZ.objetoIso(c.nome)); por(g, FRENTE.malha); }
+    else if (c.como === 'porta') por(PZ.porta(c.chave), FRENTE.malha);
     else if (c.como === 'veiculo') por(PZ.vehicle(c.tipo, 'vermelho'), FRENTE.veiculo);
     else if (c.como === 'animal') {
       const a = por(PZ.animalPZ(c.malha, 1.94 * c.escala, c.raca || null), FRENTE.animal);

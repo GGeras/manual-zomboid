@@ -329,7 +329,7 @@ function ossosDoClipe(c: Clipe) {
       b.matrixWorld.set(v(0), v(3), v(6), v(9), v(1), v(4), v(7), v(10), v(2), v(5), v(8), v(11), 0, 0, 0, 1)
     })
   }
-  mover(0)
+  if (n) mover(0)
   return { bones, mover }
 }
 
@@ -338,7 +338,7 @@ function figura(id: string, anim?: string) {
     const f = await ficha(id)
     if (!f) return null
     const clip = anim?.replace(/^animacao\./, '')
-    const c = await baixarJSON<Clipe>(`figuras/v2/anim/${f.esq}/${clip && f.anims.includes(clip) ? clip : f.anim}.json`)
+    const c: Clipe | null = !f.anim ? { periodo: 1, passo: 1, ossos: [], d: '' } : await baixarJSON<Clipe>(`figuras/v2/anim/${f.esq}/${clip && f.anims.includes(clip) ? clip : f.anim}.json`)
     if (!c) return null
     const { bones, mover } = ossosDoClipe(c)
     const raiz = new THREE.Group()
@@ -360,7 +360,7 @@ function figura(id: string, anim?: string) {
       // ossos fora da cena (posição pronta por quadro): o modo "detached" deixa o objeto girar e andar normalmente
       me.bindMode = THREE.DetachedBindMode
       me.bind(new THREE.Skeleton(p.ossos.map((n) => bones.get(n) ?? bones.get('')!), p.ossos.map((_, i) => new THREE.Matrix4().fromArray(p.inv, i * 16))), new THREE.Matrix4())
-      animadores.set(me.skeleton, mover)
+      if (f.anim) animadores.set(me.skeleton, mover)
       me.frustumCulled = false
       me.castShadow = me.receiveShadow = true
       raiz.add(me)
@@ -369,8 +369,12 @@ function figura(id: string, anim?: string) {
   })
 }
 
+/** Portas, portões de cerca e objetos parados do jogo: vão assados como as figuras, sem esqueleto. */
+export const pecaParada = (arquivo?: string) => /^assets\/pz\/(portas\.js#porta_|isoobjetos\.js#)/.test(arquivo ?? '')
+
 /** Malha do jogo para um item do catálogo; null = marcador. */
 export function modeloDoItem(i: { id: string; categoria: string; arquivo?: string }, anim?: string): Promise<THREE.Object3D | null> {
+  if (pecaParada(i.arquivo)) return figura(i.id)
   if (i.categoria === 'movel') {
     const s = i.arquivo?.split('#')[1]
     return s ? moveis(s) : Promise.resolve(null)

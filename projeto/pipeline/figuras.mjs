@@ -13,7 +13,7 @@ const feitos = new Set();
 for (const id of ids) {
   try {
     const f = await p.evaluate(i => window.__figura(i), id); fs.writeFileSync(`out/figuras/${id}.json`, JSON.stringify(f)); ok++;
-    for (const clip of [f.anim, ...f.anims]) {
+    for (const clip of f.anim ? [f.anim, ...f.anims] : []) {
       const chave = `out/figuras/anim/${f.esq}/${clip}.json`;
       if (feitos.has(chave)) continue;
       feitos.add(chave);

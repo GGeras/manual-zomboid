@@ -56,7 +56,7 @@ function parte(m, mao, grip) {
 }
 
 const PALCO = [...scene.children];
-const FIG = ['animal', 'zumbi', 'sobrevivente'];
+const FIG = ['animal', 'zumbi', 'sobrevivente', 'iso', 'porta'];   // iso e porta: peças paradas, sem esqueleto
 const itens = Object.values(catalogo);
 window.__ids = itens.filter(i => FIG.includes(i.cena?.como)).map(i => i.id);
 
@@ -81,7 +81,8 @@ window.__figura = async id => {
   const c = catalogo[id].cena;
   const { r, quadro, raizes } = await montar(id);
   quadro(0);
-  const h = c.como === 'animal' ? null : c.como === 'zumbi' ? Z[c.n] : S;
+  const vivo = c.como !== 'iso' && c.como !== 'porta';
+  const h = !vivo || c.como === 'animal' ? null : c.como === 'zumbi' ? Z[c.n] : S;
   const partes = [];
   for (const o of raizes()) o.traverse(m => {
     if (!m.isMesh || !aparece(m)) return;
@@ -91,7 +92,7 @@ window.__figura = async id => {
   });
   r.C.G.removeFromParent();
   if (!partes.length) throw new Error('nenhuma malha');
-  return { esq: esqueleto(c), anim: padrao(c), anims: anims(c), partes };
+  return vivo ? { esq: esqueleto(c), anim: padrao(c), anims: anims(c), partes } : { esq: null, anim: null, anims: [], partes };
 };
 
 // um clipe nos ossos da figura `id`: a cada 2 quadros (15 por segundo; a Sandbox interpola)

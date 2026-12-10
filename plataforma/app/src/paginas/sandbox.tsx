@@ -14,7 +14,7 @@ import { combina, comRecente, grupoDoItem, lerRecentes, nomeCurto } from '../san
 import { MARCADOR, TEXTURAS_PAREDE, TEXTURAS_PISO } from '../sandbox/montador'
 import { Miniatura, MiniaturaItem } from '../sandbox/miniatura'
 import { estadoSol, formatarHora, NASCER, POR } from '../sandbox/sol'
-import { animacoesDaFigura, aoCarregarSprite, modeloDoItem, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
+import { animacoesDaFigura, aoCarregarSprite, modeloDoItem, pecaParada, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
 import { ALTURA_ANDAR } from '../sandbox/montador'
 import { Visor, type Ponto, type Previa } from '../sandbox/visor'
 import type * as THREE from 'three'
@@ -34,7 +34,7 @@ const FERRAMENTAS: DefFerramenta[] = [
 const GRUPOS = ['Editar', 'Construir', 'Mobiliar', 'Corrigir']
 const CATEGORIAS: [string, string][] = [
   ['movel', 'Móveis'], ['objeto', 'Objetos'], ['veiculo', 'Veículos'], ['animal', 'Animais'],
-  ['personagem', 'Personagens'], ['zumbi', 'Zumbis'], ['modelo', 'Modelos'],
+  ['personagem', 'Personagens'], ['zumbi', 'Zumbis'], ['modelo', 'Modelos'], ['cenario', 'Portas'],
 ]
 /** Ocupação inicial por categoria (ajustável no painel). */
 const TAMANHO: Record<string, [number, number]> = { veiculo: [2, 4] }
@@ -664,7 +664,7 @@ function PainelCatalogo({ itens, item, recentes, onEscolher }: { itens: ItemCata
   const [busca, setBusca] = useState('')
   const [soAprovados, setSoAprovados] = useState(true)
   const lista = useRef<HTMLDivElement>(null)
-  const visiveis = useMemo(() => itens.filter((i) => MARCADOR[i.categoria] && (!soAprovados || i.etapa === 'aprovado')), [itens, soAprovados])
+  const visiveis = useMemo(() => itens.filter((i) => MARCADOR[i.categoria] && (i.categoria !== 'cenario' || pecaParada(i.arquivo)) && (!soAprovados || i.etapa === 'aprovado')), [itens, soAprovados])
   const contagem = useMemo(() => {
     const m: Record<string, number> = {}
     for (const i of visiveis) m[i.categoria] = (m[i.categoria] ?? 0) + 1
