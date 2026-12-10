@@ -32,7 +32,7 @@ function AreaDoMembro() {
         <Route path="/catalogo" element={<Catalogo />} />
         <Route path="/mapas" element={<Mapas />} />
         <Route path="/mapas/:id" element={<Mapas />} />
-        <Route path="/primeira-pessoa" element={<PrimeiraPessoa />} />
+        <Route path="/primeira-pessoa/:aba?" element={<PrimeiraPessoa />} />
         <Route path="/sandbox" element={<Suspense fallback={<Carregando />}><Sandbox /></Suspense>} />
         <Route path="*" element={<Vazio>Página não encontrada. <Link to="/" className="underline">Voltar ao painel</Link>.</Vazio>} />
       </Routes>

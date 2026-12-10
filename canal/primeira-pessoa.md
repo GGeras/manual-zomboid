@@ -2,7 +2,9 @@
 
 Bruno, 10/12. Vídeos com a câmera nos olhos do sobrevivente, **separados** dos isométricos (aba **Primeira pessoa** na Central), usando o **mesmo catálogo** (regras 14 e 16 do `CLAUDE.md` valem igual).
 
-- Roteiro em 1ª pessoa: `camera: primeira-pessoa` no cabeçalho.
+- A aba reúne os vídeos de câmera cinematográfica (Bruno, 10/12): **1ª pessoa, 3ª pessoa, câmera de longe e jogo de câmeras**. Os outros vídeos continuam isométricos.
+- Roteiro: `camera:` no cabeçalho (`primeira-pessoa`, `terceira-pessoa`, `longe` ou `cinematografica`).
+- Central: partes Visão geral, Vídeos, Regras, Câmeras e estilo, Elementos. Os textos ficam em `plataforma/app/src/primeiraPessoa.ts`: mudou aqui ou entrou vídeo novo, atualizar lá (episódio: preencher `slug` para puxar o status).
 - Teste de referência: `projeto/teste-fp.html` + `teste-fp.js` (rascunho; não é episódio). Câmera = perspectiva trocada só na página, sem mudar o `engine.js`; olho no osso `Bip01_Head`; olhar com mola; céu em `projeto/ceus/ceu-suave.png` (suave, 1920×480 = largura do Reels; pixelado, filtro Nearest).
 - Já testado e funcionando: sobrevivente (mão, manga, taco), picape, vaca, galinha, zumbi (andar, golpe, queda), céu 360°.
 
