@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three'
 import { supabase } from '../supabase'
-import { alturaCaixa, projetarUV, type SpriteTile } from './projecao'
+import type { SpriteTile } from './projecao'
 
 type Malha = { pos: number[]; nrm?: number[]; uv?: number[]; idx: number[] | number; frame?: number[] | null; rot?: [number, number, number] }
 type Arquivo = { mesh: Record<string, Malha>; tex: Record<string, string> }
@@ -142,49 +142,44 @@ function memo(chave: string, f: () => Promise<THREE.Object3D | null>): Promise<T
   return p.then((o) => (o ? o.clone() : null))
 }
 
-// ---------- móveis: sprite do jogo pintado numa caixa 3D (igual ao projeto/tiles.js) ----------
-// Na vista do jogo (câmera em (1, .82, 1)) o desenho fica idêntico ao jogo; a caixa dá a profundidade.
+// ---------- móveis: modelo em caixas com a textura do jogo (projeto/pipeline/pz/moveis3d.py) ----------
 /** meta.js: [x0, y0, x1, y1, largura, altura] do sprite */
 type Meta = Record<string, [number, number, number, number, number, number]>
-
-/** giros.json: sprite → lados [S, E, N, W] pela definição do jogo (null = o jogo não tem esse lado). */
-type Giros = Record<string, (string | null)[]>
-
-async function caixaDoSprite(sprite: string, meta: Meta): Promise<THREE.Mesh | null> {
-  const m = meta[sprite]
-  if (!m) return null
-  const im = await imagem(`tiles/${sprite}.png`)
-  if (!im) return null
-  const [, y0, , , w, h] = m
-  const alt = alturaCaixa(y0, h)
-  const g = projetarUV(new THREE.BoxGeometry(0.9, alt, 0.9).translate(0, alt / 2, 0), { w, h })
-  g.userData.compartilhado = true
-  const t = new THREE.Texture(im)
-  t.colorSpace = THREE.SRGBColorSpace
-  t.generateMipmaps = false
-  t.minFilter = t.magFilter = THREE.LinearFilter
-  t.needsUpdate = true
-  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.45, side: THREE.DoubleSide }))
+/** [largura, altura, fundo, x, y, z, [u0, v0, u1, v1] de cada face na ordem do BoxGeometry] */
+type CaixaMovel = [number, number, number, number, number, number, [number, number, number, number][]]
+type Moveis = {
+  /** sprite do catálogo → modelo e lado da frente no desenho dele (0..3 = S, E, N, W) */
+  itens: Record<string, { m: string; base: number }>
+  modelos: Record<string, { caixas: CaixaMovel[]; tex: string }>
 }
 
-function moveis(sprite: string) {
-  return memo(`tile#${sprite}`, async () => {
-    const meta = await baixarJSON<Meta>('tiles/meta.json')
-    const proprio = meta ? await caixaDoSprite(sprite, meta) : null
-    if (!meta || !proprio) return null
-    // um filho por lado; o lado que falta repete o desenho do catálogo
-    const nomes = (await baixarJSON<Giros>('tiles/giros.json'))?.[sprite]
-    const lados = await Promise.all([0, 1, 2, 3].map(async (i) => {
-      const n = nomes?.[i]
-      return (n && n !== sprite ? await caixaDoSprite(n, meta) : null) ?? proprio.clone()
-    }))
+function modeloMovel(nome: string, m: Moveis['modelos'][string]) {
+  return memo(`movel3d#${nome}`, async () => {
+    const mat = new THREE.MeshBasicMaterial({ map: textura(m.tex), alphaTest: 0.5, side: THREE.DoubleSide })
     const raiz = new THREE.Group()
-    raiz.add(...lados)
-    const base = Math.max(0, nomes?.indexOf(sprite) ?? 0)
-    raiz.userData.giros = { base }
-    lados.forEach((l, i) => (l.visible = i === base))
+    for (const [w, h, d, x, y, z, faces] of m.caixas) {
+      const g = new THREE.BoxGeometry(w, h, d).translate(x, y, z)
+      const uv = g.attributes.uv as THREE.BufferAttribute
+      faces.forEach(([u0, v0, u1, v1], f) => {
+        for (let i = f * 4; i < f * 4 + 4; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0))
+      })
+      g.userData.compartilhado = true
+      const me = new THREE.Mesh(g, mat)
+      me.castShadow = true
+      raiz.add(me)
+    }
     return raiz
   })
+}
+
+async function moveis(sprite: string) {
+  const dados = await baixarJSON<Moveis>('tiles/moveis3d.json')
+  const item = dados?.itens[sprite]
+  const modelo = item && (await modeloMovel(item.m, dados.modelos[item.m]))
+  if (!item || !modelo) return null
+  // o modelo olha para +z; o item do catálogo pode ser o desenho de outro lado
+  modelo.rotation.y = item.base * (Math.PI / 2)
+  return new THREE.Group().add(modelo)
 }
 
 // ---------- pisos e paredes: sprites do jogo, acesso síncrono para o montador ----------
