@@ -95,7 +95,7 @@ const luz = (dia, acesas = []) => { scene.traverse(o => { if (o.isHemisphereLigh
     if (o.isDirectionalLight) { o.intensity = dia ? 2.7 : 2.5; o.color.set(dia ? '#ffe6c4' : '#ffa868'); } });
   tileLuz(dia ? '#e4e0d8' : '#c2c6d2');
   Object.values(POCAS).forEach(m => { m.visible = false; });
-  acesas.forEach(([i, j]) => { const m = poca(i, j), p = P(i, j + .5); m.visible = true; m.position.set(p.x, .07, p.z); m.material.opacity = .4; });
+  acesas.forEach(([i, j]) => { const m = poca(i, j), p = P(i, j + .5); m.visible = true; m.position.set(p.x, .07, p.z); m.material.opacity = .34; });
   PONTO ??= (() => { const l = new THREE.PointLight('#ff8a42', 0, 7, 1.6); scene.add(l); return l; })();
   if (acesas.length) { const p = P(acesas[0][0], acesas[0][1] + .55); PONTO.position.set(p.x, .55, p.z); PONTO.intensity = 3.2; } else PONTO.intensity = 0; };
 const cena = (ctx, c, h = 7.2, acesas = [], dia = false) => { light('dawn'); C.show(); luz(dia, acesas); camOn(ctx, c.x, c.z, h, .76); };
@@ -115,7 +115,7 @@ shots[2] = (lf, f, len, ctx) => { const c = personagem([FS, PR], lf, len, 's_wip
   ponha('Item_IronScrap', 'c', 15, 1.8, .3); ponha('Item_IronScrap', 'c2', 17.5, 1.9, .3); ponha(GL, 'c', 16.6, 2.0, .3); ponha(CM, 'c', 17, 1.75, .95, lf / len > .4);
   brasa(17, 1, f); brasa(15, 1, f, .6); fumaca(17, 1, f); fumaca(15, 1, f); };
 // 3 — o que cada uma leva (anda até a primitiva e constrói)
-shots[3] = (lf, f, len, ctx) => { const c = personagem([PR, [15.1, 2.5]], lf, len, 's_idle', PI, { frac: .3 }); cena(ctx, c, 8.4, [[15,1]]);
+shots[3] = (lf, f, len, ctx) => { const c = personagem([PR, [15.1, 2.5]], lf, len, 's_read', PI, { frac: .3, livro: true }); cena(ctx, c, 8.4, [[15,1]]);
   [0, 1, 2].forEach(k => ponha('Item_RoughBlock', 'd' + k, 17.9 + k * .35, 2.1, .3)); ponha('Item_Clay', 'd', 14.2, 2.1, .3); ponha('Item_Clay', 'd2', 14.55, 2.2, .3); ponha('Item_Rock', 'd', 13.9, 2.3, .3); brasa(15, 1, f, .6); };
 // 4 — areia no lugar do caco (volta à Simples)
 shots[4] = (lf, f, len, ctx) => { const c = personagem([[15.1, 2.5], FS], lf, len, 's_fillpot', PI, { frac: .35 }); cena(ctx, c, 7.2, [[17,1]]);
@@ -129,7 +129,7 @@ shots[6] = (lf, f, len, ctx) => { const c = personagem([[15.2, 14.5], [16.2, 14.
   ponha(lf / len < .6 ? 'Item_Ceramic_Crucible_Unfired' : CF, 'g', 20, 10.7, 1.0); ponha('Item_Logs', 'g', 19.2, 11.0, .3, lf / len < .55); ponha(CH, 'g', 19.6, 11.1, .3, lf / len < .55);
   brasa(20, 10, f); fumaca(20, 9, f, 3); };
 // 7 — os dois fornos: 6 e 3 tijolos
-shots[7] = (lf, f, len, ctx) => { const c = personagem([[20.1, 11.0], [21.5, 11.0]], lf, len, 's_idle', PI, { frac: .3 }); cena(ctx, c, 8.4, [[20,9],[23,9]]);
+shots[7] = (lf, f, len, ctx) => { const c = personagem([[20.1, 11.0], [21.5, 11.0]], lf, len, 's_read', PI, { frac: .3, livro: true }); cena(ctx, c, 8.4, [[20,9],[23,9]]);
   for (let k = 0; k < 6; k++) ponha('Item_ClayBrick_Fired', 'h' + k, 19.2 + (k % 3) * .45, 10.7 + Math.floor(k / 3) * .3, .3, lf / len > .35 + k * .02);
   for (let k = 0; k < 3; k++) ponha('Item_ClayBrick_Fired', 'h2' + k, 22.6 + k * .4, 10.7, .3, lf / len > .7); ponha('Item_Clay', 'h', 21.5, 10.4, .3);
   brasa(20, 10, f); brasa(23, 9.6, f, .7); fumaca(20, 9, f, 3); fumaca(23, 9, f, 2.4); };
@@ -155,7 +155,7 @@ shots[12] = (lf, f, len, ctx) => { const c = personagem([FS, [16.2, 3.4], [16.1,
   ponha('Item_Limestone', 'm', 14.5, 6.2, .3); ponha('Item_CokeCoal', 'm9', 15.0, 6.2, .3, lf / len > .3); ponha('Item_SteelChunk', 'm', 14.8, 5.9, .35, lf / len > .85);
   brasa(17.5, 5, f); brasa(14.5, 5, f); fumaca(17.5, 4, f, 3); fumaca(14.5, 4, f, 3.2); };
 // 13 — a bigorna: corre até a bigorna de ferreiro e malha
-shots[13] = (lf, f, len, ctx) => { const c = personagem([[16.1, 6.6], [13, 5.4], [5.2, 5.0], [5.1, 3.1]], lf, len, 's_idle', PI / 2, { work2: 's_smith', troca: .62, frac: .5, martelo: true }); cena(ctx, c, 7.6, [[6,1]]);
+shots[13] = (lf, f, len, ctx) => { const c = personagem([[16.1, 6.6], [13, 5.4], [5.2, 5.0], [5.1, 3.1]], lf, len, 's_lootlow', PI / 2, { work2: 's_smith', troca: .62, frac: .5, martelo: true }); cena(ctx, c, 7.6, [[6,1]]);
   for (let k = 0; k < 8; k++) ponha(CI, 'n' + k, 2.7 + (k % 4) * .6, k < 4 ? 3.75 : 4.2, 1.0, lf / len > .12 + k * .06, .4);
   ponha('Item_Ceramic_Anvil_Fired', 'n', 7.3, 3.2, .3, lf / len < .7); brasa(6, 1, f, .5); };
 // 14 — livros de Cerâmica e Vidraria
