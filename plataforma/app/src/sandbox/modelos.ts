@@ -87,6 +87,11 @@ export function carregarModelo(arquivo: string | undefined): Promise<THREE.Objec
 }
 
 // ---------- comum ----------
+/** URL assinada de um PNG de sprite do jogo (miniaturas de móveis, pisos e paredes). */
+export const urlSprite = (nome: string) => urlAssinada(`tiles/${nome}.png`)
+/** Nome do sprite de um móvel do catálogo (`assets/tiles/orient.js#<sprite>`). */
+export const spriteDoItem = (i: { categoria: string; arquivo?: string }) => (i.categoria === 'movel' && i.arquivo?.includes('#') ? i.arquivo.split('#')[1] : null)
+
 async function urlAssinada(caminho: string): Promise<string | null> {
   const { data, error } = await supabase.storage.from('catalogo').createSignedUrl(`modelos/${caminho}`, 3600)
   return error || !data ? null : data.signedUrl

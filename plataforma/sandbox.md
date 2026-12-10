@@ -10,6 +10,7 @@ Montar um lugar estático com os elementos do catálogo: piso, paredes, portas, 
 | `visor.ts` | renderer, câmera (vista iso, giro de 90°, zoom), grid do andar ativo, ponteiro (tile, vértice, borda, objeto, parede) e prévia verde/vermelha. |
 | `guardar.ts` | salvar/abrir na tabela `sandbox_cenas` (Supabase, compartilhada); sem a tabela, cai para o navegador. Exportar/importar `.cena.json`. |
 | `modelos.ts` | elementos do jogo baixados do bucket `catalogo` (pasta `modelos/`): **objetos** (malha + textura, como `itemModel` do `pz.js`), **móveis** (sprite do jogo numa caixa 3D, como `tiles.js`; o desenho tem uma direção só, girar muda a ocupação), **veículos** (malha + skin + pintura do jogo, rodas). Ocupação inicial pela medida da malha. |
+| `miniatura.tsx` | miniatura dos itens e texturas no painel: prévia do catálogo (imagem ou 1º quadro do vídeo) → sprite do jogo recortado → símbolo da categoria; só baixa o que aparece na tela. |
 | `projecao.ts` | projeção dos sprites do jogo (câmera (1, .82, 1)); pisos e paredes usam os sprites das paletas `PISO`/`PAR` do `cenarios.js`. |
 | `../paginas/sandbox.tsx` | a tela (barra, ferramentas 1–7, catálogo, propriedades, status). |
 
@@ -24,6 +25,13 @@ Montar um lugar estático com os elementos do catálogo: piso, paredes, portas, 
 ## Para ligar (uma vez, com a SUPABASE_SECRET_KEY)
 1. Banco: aplicar `supabase/migrations/20261210120000_sandbox_cenas.sql` no projeto `manual-zomboid`. Até lá a Sandbox salva no navegador e avisa.
 2. Elementos: `python plataforma/scripts/sandbox_modelos.py` (sobe objetos, sprites de móveis/piso/parede e veículos para `catalogo/modelos/`, ~87 MB na 1ª vez; depois só o que mudou). Até lá: objetos como marcador e piso/parede em cor.
+
+## Tela
+- **Topo:** nome, estado (novo / mudanças não salvas / salvo), desfazer/refazer, Arquivo, Salvar (Ctrl+S; apagado quando não há mudança).
+- **Esquerda:** ferramentas em grupos (Editar, Construir, Mobiliar) com ícone e tecla; câmera (guardar / ir ao take).
+- **Visor:** ferramenta ativa e o que fazer (canto superior), andares (canto inferior esquerdo), vista (inferior direito).
+- **Direita:** aba Catálogo (grade com miniatura; vira Pisos/Paredes nas ferramentas de construção) e aba Cenário (terreno, luz, nicho). Embaixo, o item selecionado ou a ser colocado, com miniatura.
+- **Proteções:** confirma antes de descartar mudanças (novo, abrir, importar, fechar a aba) e antes de um terreno menor apagar peças; nicho vazio fica marcado.
 
 ## Próximos passos
 1. Animais e personagens (malhas com esqueleto) pelo mesmo `modelos.ts`.

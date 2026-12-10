@@ -10,20 +10,24 @@ import {
 } from '../sandbox/cena'
 import * as guardar from '../sandbox/guardar'
 import { MARCADOR, TEXTURAS_PAREDE, TEXTURAS_PISO } from '../sandbox/montador'
+import { Miniatura, MiniaturaItem } from '../sandbox/miniatura'
 import { aoCarregarSprite, modeloDoItem, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
 import { Visor, type Ponto, type Previa } from '../sandbox/visor'
 import type * as THREE from 'three'
 
 type Ferramenta = 'selecionar' | 'piso' | 'parede' | 'porta' | 'janela' | 'objeto' | 'apagar'
-const FERRAMENTAS: { id: Ferramenta; nome: string; tecla: string; dica: string }[] = [
-  { id: 'selecionar', nome: 'Selec.', tecla: '1', dica: 'Clique para selecionar; arraste para mover' },
-  { id: 'piso', nome: 'Piso', tecla: '2', dica: 'Arraste para pintar uma área' },
-  { id: 'parede', nome: 'Parede', tecla: '3', dica: 'Arraste de um canto a outro do grid' },
-  { id: 'porta', nome: 'Porta', tecla: '4', dica: 'Clique numa parede (de novo tira)' },
-  { id: 'janela', nome: 'Janela', tecla: '5', dica: 'Clique numa parede (de novo tira)' },
-  { id: 'objeto', nome: 'Objeto', tecla: '6', dica: 'Escolha no catálogo e clique no grid; R gira' },
-  { id: 'apagar', nome: 'Apagar', tecla: '7', dica: 'Clique em objeto/parede; arraste para tirar piso' },
+type DefFerramenta = { id: Ferramenta; nome: string; tecla: string; dica: string; grupo: string; icone: ReactNode }
+const ic = (d: string) => <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+const FERRAMENTAS: DefFerramenta[] = [
+  { id: 'selecionar', nome: 'Selecionar', tecla: '1', grupo: 'Editar', dica: 'Clique num objeto para selecionar; arraste para mover', icone: ic('M5 3l13 8-6 1.5L9 19z') },
+  { id: 'apagar', nome: 'Apagar', tecla: '7', grupo: 'Editar', dica: 'Clique em objeto ou parede; arraste no chão para tirar piso', icone: ic('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13') },
+  { id: 'piso', nome: 'Piso', tecla: '2', grupo: 'Construir', dica: 'Arraste para pintar uma área com a textura escolhida', icone: ic('M12 3l9 5-9 5-9-5zM3 13l9 5 9-5') },
+  { id: 'parede', nome: 'Parede', tecla: '3', grupo: 'Construir', dica: 'Arraste de um canto a outro do grid (linha reta)', icone: ic('M3 20V8h18v12M3 14h18M9 8v6M15 14v6') },
+  { id: 'porta', nome: 'Porta', tecla: '4', grupo: 'Construir', dica: 'Clique numa parede para abrir a porta (de novo fecha)', icone: ic('M6 21V3h12v18M3 21h18M14 12h.01') },
+  { id: 'janela', nome: 'Janela', tecla: '5', grupo: 'Construir', dica: 'Clique numa parede para pôr a janela (de novo tira)', icone: ic('M4 4h16v16H4zM12 4v16M4 12h16') },
+  { id: 'objeto', nome: 'Colocar', tecla: '6', grupo: 'Mobiliar', dica: 'Escolha no catálogo e clique no grid · R gira antes de colocar', icone: ic('M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5') },
 ]
+const GRUPOS = ['Editar', 'Construir', 'Mobiliar']
 const CATEGORIAS: [string, string][] = [
   ['movel', 'Móveis'], ['objeto', 'Objetos'], ['veiculo', 'Veículos'], ['animal', 'Animais'],
   ['personagem', 'Personagens'], ['zumbi', 'Zumbis'], ['modelo', 'Modelos'],
@@ -49,7 +53,10 @@ export function Sandbox() {
   const [sel, setSel] = useState<string | null>(null)
   const [andar, setAndar] = useState(0)
   const [ponto, setPonto] = useState<Ponto | null>(null)
-  const [msg, setMsg] = useState<string | null>(null)
+  const [toast, setToast] = useState<{ t: string; ok?: boolean } | null>(null)
+  const setMsg = useCallback((t: string | null) => setToast(t ? { t } : null), [])
+  const avisarOk = (t: string) => setToast({ t, ok: true })
+  const [aba, setAba] = useState<'catalogo' | 'cenario'>('catalogo')
   const canvas = useRef<HTMLCanvasElement>(null)
   const visor = useRef<Visor | null>(null)
   const arrasto = useRef<Arrasto | null>(null)
@@ -96,7 +103,7 @@ export function Sandbox() {
   }, [cena, andar, sel, modelos, spritesVersao])
   useEffect(() => { if (andar >= cena.andares) setAndar(cena.andares - 1) }, [cena.andares, andar])
   useEffect(() => { if (sel && !cena.objetos.some((o) => o.uid === sel)) setSel(null) }, [cena, sel])
-  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 2500); return () => clearTimeout(t) }, [msg])
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2800); return () => clearTimeout(t) }, [toast])
 
   const objSel = cena.objetos.find((o) => o.uid === sel) ?? null
   const temParede = (b: Ponto['borda']) => cena.paredes.some((p) => chaveParede(p.x, p.z, p.andar, p.lado) === chaveParede(b.x, b.z, andar, b.lado))
@@ -195,6 +202,7 @@ export function Sandbox() {
       const alvo = e.target as HTMLElement
       if (alvo.closest('input, select, textarea')) return
       const k = e.key.toLowerCase()
+      if ((e.ctrlKey || e.metaKey) && k === 's') { e.preventDefault(); salvarRef.current(); return }
       if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); setHist(e.shiftKey ? refazer : desfazer); return }
       if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); setHist(refazer); return }
       if ((e.ctrlKey || e.metaKey) && k === 'd' && sel) { e.preventDefault(); const r = duplicar(cena, sel); aplicar(r.cena, r.erro); if (r.uid) setSel(r.uid); return }
@@ -215,6 +223,7 @@ export function Sandbox() {
 
   // ---------- arquivo ----------
   const naoSalvo = salvo !== cena
+  const vazio = !cena.pisos.length && !cena.paredes.length && !cena.objetos.length
   const [salvando, setSalvando] = useState(false)
   async function salvarAgora() {
     if (salvando) return
@@ -222,85 +231,97 @@ export function Sandbox() {
     try {
       const r = await guardar.salvar(id, cena, membro?.id ?? null)
       setId(r.id); setSalvo(cena)
-      setMsg(r.onde === 'banco' ? 'Salvo na Central' : 'Salvo neste navegador (tabela do banco ainda não criada)')
+      avisarOk(r.onde === 'banco' ? 'Salvo na Central' : 'Salvo neste navegador (tabela do banco ainda não criada)')
     } catch (e) { setMsg((e as Error).message) } finally { setSalvando(false) }
+  }
+  const salvarRef = useRef(salvarAgora)
+  salvarRef.current = salvarAgora
+  // não perder trabalho: confirma antes de trocar de cenário e ao fechar a aba
+  const podeDescartar = () => !naoSalvo || vazio || confirm('O cenário atual tem mudanças não salvas. Descartar?')
+  useEffect(() => {
+    if (!naoSalvo || vazio) return
+    const f = (e: BeforeUnloadEvent) => { e.preventDefault() }
+    window.addEventListener('beforeunload', f)
+    return () => window.removeEventListener('beforeunload', f)
+  }, [naoSalvo, vazio])
+  /** Terreno menor apaga o que ficar fora: avisa antes. */
+  function mudarTerreno(l: number, p: number) {
+    const n = redimensionarTerreno(cena, l, p)
+    const perde = cena.pisos.length - n.pisos.length + cena.paredes.length - n.paredes.length + cena.objetos.length - n.objetos.length
+    if (perde && !confirm(`O terreno menor apaga ${perde} peça(s) que ficariam fora. Continuar?`)) return
+    aplicar(n)
   }
   function carregar(c: Cena, novoId: string) {
     setHist(iniciarHistorico(c)); setId(novoId); setSalvo(c); setSel(null); setAndar(0)
     if (c.camera) setTimeout(() => visor.current?.usarCamera(c.camera!), 0)
   }
   function importar(f: File) {
+    if (!podeDescartar()) return
     f.text().then((t) => carregar(lerCena(t), guardar.novoId())).catch((e: Error) => setMsg(e.message))
   }
 
-  const dica = FERRAMENTAS.find((f) => f.id === ferr)!.dica
-  const vazio = !cena.pisos.length && !cena.paredes.length && !cena.objetos.length
+  const def = FERRAMENTAS.find((f) => f.id === ferr)!
+  const itemSel = objSel ? porId.get(objSel.item) : null
+  const texturaAtiva = ferr === 'piso' || ferr === 'parede'
 
   return (
-    <div className="flex h-[calc(100dvh-8rem)] min-h-[560px] flex-col overflow-hidden rounded-lg border border-borda lg:h-[calc(100dvh-5rem)]">
-      {/* barra de cima */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-borda px-3 py-2">
-        <input
-          aria-label="Nome do cenário" value={cena.nome} maxLength={60}
-          onChange={(e) => setHist((h) => ({ ...h, atual: { ...h.atual, nome: e.target.value } }))}
-          className="w-48 rounded bg-transparent px-1 py-0.5 text-sm font-semibold hover:bg-chao focus:bg-chao"
-        />
-        <span className="hud text-apagado">{naoSalvo ? 'não salvo' : 'salvo'}</span>
+    <div className="flex h-[calc(100dvh-8rem)] min-h-[560px] flex-col overflow-hidden rounded-lg border border-borda bg-noite lg:h-[calc(100dvh-5rem)]">
+      {/* barra de cima: arquivo à esquerda, histórico, salvar à direita */}
+      <div className="flex items-center gap-3 border-b border-borda px-3 py-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <input
+            aria-label="Nome do cenário" value={cena.nome} maxLength={60} placeholder="Nome do cenário"
+            onChange={(e) => setHist((h) => ({ ...h, atual: { ...h.atual, nome: e.target.value } }))}
+            className="w-56 min-w-0 rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-semibold hover:border-borda focus:border-osso-2 focus:outline-none"
+          />
+          <span className={`hud flex items-center gap-1.5 whitespace-nowrap ${naoSalvo && !vazio ? 'text-alerta' : 'text-apagado'}`}>
+            <span className={`size-1.5 rounded-full ${naoSalvo && !vazio ? 'bg-alerta' : 'bg-osso-2/50'}`} />
+            {naoSalvo && !vazio ? 'Mudanças não salvas' : salvo ? 'Salvo' : 'Novo'}
+          </span>
+        </div>
+        <div className="flex items-center gap-1 border-l border-borda pl-3">
+          <Botao titulo="Desfazer (Ctrl+Z)" onClick={() => setHist(desfazer)} off={!hist.passado.length}>↶ Desfazer</Botao>
+          <Botao titulo="Refazer (Ctrl+Y)" onClick={() => setHist(refazer)} off={!hist.futuro.length}>↷</Botao>
+        </div>
         <span className="flex-1" />
-        <Botao titulo="Desfazer (Ctrl+Z)" onClick={() => setHist(desfazer)} off={!hist.passado.length}>↶</Botao>
-        <Botao titulo="Refazer (Ctrl+Y)" onClick={() => setHist(refazer)} off={!hist.futuro.length}>↷</Botao>
-        <Campo rotulo="Andar">
-          <select value={andar} onChange={(e) => setAndar(+e.target.value)} className="bg-transparent">
-            {Array.from({ length: cena.andares }, (_, i) => <option key={i} value={i} className="bg-noite">{i}</option>)}
-          </select>
-          <button title="Mais um andar" className="px-1 text-osso-2 hover:text-osso" onClick={() => { aplicar(definirAndares(cena, cena.andares + 1)); setAndar(cena.andares) }}>+</button>
-        </Campo>
-        <Campo rotulo="Terreno">
-          <NumTerreno valor={cena.largura} onChange={(v) => aplicar(redimensionarTerreno(cena, v, cena.profundidade))} />
-          ×
-          <NumTerreno valor={cena.profundidade} onChange={(v) => aplicar(redimensionarTerreno(cena, cena.largura, v))} />
-        </Campo>
-        <Campo rotulo="Luz">
-          <select value={cena.luz} onChange={(e) => aplicar({ ...cena, luz: e.target.value as Luz })} className="bg-transparent">
-            <option value="dia" className="bg-noite">Dia</option>
-            <option value="entardecer" className="bg-noite">Entardecer</option>
-            <option value="noite" className="bg-noite">Noite</option>
-          </select>
-        </Campo>
-        <Campo rotulo="Nicho">
-          <select value={cena.nicho ?? ''} onChange={(e) => aplicar({ ...cena, nicho: e.target.value || null })} className="max-w-36 bg-transparent">
-            <option value="" className="bg-noite">—</option>
-            {opcoesNichos(Object.values(nichos)).map((n) => <option key={n} className="bg-noite">{n}</option>)}
-          </select>
-        </Campo>
         <Arquivo
-          onNovo={() => carregar(novaCena(), guardar.novoId())}
-          onAbrir={(r) => guardar.abrir(r).then((c) => carregar(c, r.id)).catch((e: Error) => setMsg(e.message))}
+          onNovo={() => podeDescartar() && carregar(novaCena(), guardar.novoId())}
+          onAbrir={(r) => podeDescartar() && guardar.abrir(r).then((c) => carregar(c, r.id)).catch((e: Error) => setMsg(e.message))}
           onErro={setMsg}
           onImportar={importar}
           onExportar={() => guardar.baixarJSON(cena)}
         />
-        <button onClick={salvarAgora} disabled={salvando} className="rounded-md bg-osso px-3 py-1 text-sm font-semibold text-noite hover:bg-osso-2 disabled:opacity-60">{salvando ? 'Salvando…' : 'Salvar'}</button>
+        <button onClick={salvarAgora} disabled={salvando || !naoSalvo} title="Salvar (Ctrl+S)"
+          className="rounded-md bg-osso px-4 py-1.5 text-sm font-semibold text-noite hover:bg-osso-2 disabled:cursor-default disabled:opacity-50">
+          {salvando ? 'Salvando…' : 'Salvar'}
+        </button>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[64px_minmax(0,1fr)_220px]">
-        {/* ferramentas */}
-        <div className="flex flex-col gap-1 overflow-y-auto border-r border-borda p-1.5">
-          {FERRAMENTAS.map((f) => (
-            <button
-              key={f.id} onClick={() => setFerr(f.id)} title={`${f.dica} (${f.tecla})`}
-              className={`rounded-md px-1 py-2 text-[11px] font-semibold ${ferr === f.id ? 'bg-osso text-noite' : 'text-osso-2 hover:bg-chao'}`}
-            >
-              <span className="hud block text-[10px] opacity-60">{f.tecla}</span>{f.nome}
-            </button>
+      <div className="grid min-h-0 flex-1 grid-cols-[76px_minmax(0,1fr)_300px]">
+        {/* ferramentas, em grupos */}
+        <nav aria-label="Ferramentas" className="flex flex-col overflow-y-auto border-r border-borda px-1.5 py-2">
+          {GRUPOS.map((g) => (
+            <div key={g} className="mb-2">
+              <p className="hud mb-1 px-1 text-[9px] uppercase tracking-wider text-apagado">{g}</p>
+              {FERRAMENTAS.filter((f) => f.grupo === g).map((f) => (
+                <button
+                  key={f.id} onClick={() => setFerr(f.id)} title={`${f.nome} (${f.tecla}) — ${f.dica}`} aria-pressed={ferr === f.id}
+                  className={`relative mb-0.5 flex w-full flex-col items-center gap-0.5 rounded-md py-1.5 text-[11px] font-medium transition-colors ${ferr === f.id ? 'bg-osso text-noite' : 'text-osso-2 hover:bg-chao hover:text-osso'}`}
+                >
+                  {f.icone}{f.nome}
+                  <span className={`hud absolute right-1 top-0.5 text-[9px] ${ferr === f.id ? 'text-noite/60' : 'text-apagado'}`}>{f.tecla}</span>
+                </button>
+              ))}
+            </div>
           ))}
-          <div className="mt-auto border-t border-borda pt-1">
-            <button className="w-full rounded-md px-1 py-1.5 text-[11px] text-osso-2 hover:bg-chao" title="Guarda a câmera atual como o take do cenário"
-              onClick={() => { const c = visor.current?.lerCamera(); if (c) { aplicar({ ...cena, camera: c }); setMsg('Câmera guardada') } }}>Guardar câmera</button>
-            <button className="w-full rounded-md px-1 py-1.5 text-[11px] text-osso-2 hover:bg-chao disabled:opacity-40" disabled={!cena.camera}
-              onClick={() => cena.camera && visor.current?.usarCamera(cena.camera)}>Ir à câmera</button>
+          <div className="mt-auto border-t border-borda pt-2">
+            <p className="hud mb-1 px-1 text-[9px] uppercase tracking-wider text-apagado">Câmera</p>
+            <button className="w-full rounded-md py-1.5 text-[11px] text-osso-2 hover:bg-chao hover:text-osso" title="Guarda o enquadramento atual como o take do cenário"
+              onClick={() => { const c = visor.current?.lerCamera(); if (c) { aplicar({ ...cena, camera: c }); avisarOk('Câmera guardada') } }}>Guardar</button>
+            <button className="w-full rounded-md py-1.5 text-[11px] text-osso-2 hover:bg-chao hover:text-osso disabled:opacity-40" disabled={!cena.camera} title="Volta ao enquadramento guardado"
+              onClick={() => cena.camera && visor.current?.usarCamera(cena.camera)}>Ir ao take</button>
           </div>
-        </div>
+        </nav>
 
         {/* visor */}
         <div className="relative min-w-0 bg-chao">
@@ -309,86 +330,153 @@ export function Sandbox() {
             onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
             onPointerLeave={() => { setPonto(null); if (!arrasto.current) visor.current?.mostrarPrevia(null) }}
           />
+          {/* ferramenta ativa e o que fazer */}
+          <div className="pointer-events-none absolute left-3 top-3 flex max-w-[70%] items-center gap-2 rounded-md border border-borda bg-noite/85 px-2.5 py-1.5 text-xs backdrop-blur">
+            <span className="text-osso">{def.icone}</span>
+            <span><b>{def.nome}</b>{ferr === 'objeto' && item ? <> · {item.nome} · {rot * 90}°</> : null}
+              {texturaAtiva ? <> · {(ferr === 'piso' ? TEXTURAS_PISO[texPiso] : TEXTURAS_PAREDE[texParede])?.nome}</> : null}
+              <span className="ml-1.5 text-osso-2">{ferr === 'objeto' && !item ? 'Escolha um item no catálogo à direita' : def.dica}</span></span>
+          </div>
           {vazio && (
-            <div className="pointer-events-none absolute inset-x-0 top-4 text-center">
-              <p className="text-sm font-semibold">Comece pelo piso ou escolha um item do catálogo</p>
-              <p className="hud mt-1 text-apagado">tudo encaixa no tile · R gira · Del apaga · botão direito gira a vista · roda dá zoom</p>
+            <div className="pointer-events-none absolute inset-x-0 top-1/3 text-center">
+              <p className="text-base font-semibold">Cenário vazio</p>
+              <p className="mt-1 text-sm text-osso-2">Comece pelo <b>Piso</b> (2), levante <b>Paredes</b> (3) e coloque itens do catálogo</p>
+              <p className="hud mt-2 text-apagado">botão esquerdo usa a ferramenta · direito gira a vista · meio arrasta · roda dá zoom</p>
             </div>
           )}
-          {msg && <p role="status" className="absolute left-1/2 top-3 -translate-x-1/2 rounded bg-sangue px-3 py-1 text-sm font-semibold text-noite">{msg}</p>}
-          <div className="absolute bottom-2 right-2 flex gap-1">
-            <Botao titulo="Girar vista (Q)" onClick={() => visor.current?.girarVista(1)}>⟲</Botao>
+          {toast && (
+            <p role="status" className={`absolute left-1/2 top-14 -translate-x-1/2 rounded-md px-3 py-1.5 text-sm font-semibold shadow-lg ${toast.ok ? 'bg-osso text-noite' : 'bg-sangue text-noite'}`}>{toast.t}</p>
+          )}
+          {/* andares */}
+          <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-md border border-borda bg-noite/85 p-1 backdrop-blur">
+            <span className="hud px-1 text-apagado">Andar</span>
+            {Array.from({ length: cena.andares }, (_, i) => (
+              <button key={i} onClick={() => setAndar(i)} aria-pressed={andar === i} title={i === 0 ? 'Térreo' : `${i}º andar`}
+                className={`min-w-7 rounded px-1.5 py-0.5 text-xs font-semibold ${andar === i ? 'bg-osso text-noite' : 'text-osso-2 hover:bg-chao'}`}>{i === 0 ? 'T' : i}</button>
+            ))}
+            <button title="Adicionar um andar" className="rounded px-1.5 py-0.5 text-xs text-osso-2 hover:bg-chao"
+              onClick={() => { aplicar(definirAndares(cena, cena.andares + 1)); setAndar(cena.andares) }}>+</button>
+          </div>
+          <div className="absolute bottom-3 right-3 flex gap-1">
+            <Botao titulo="Girar vista (Q / E)" onClick={() => visor.current?.girarVista(1)}>⟲</Botao>
             <Botao titulo="Aproximar" onClick={() => visor.current?.zoom(0.8)}>+</Botao>
             <Botao titulo="Afastar" onClick={() => visor.current?.zoom(1.25)}>−</Botao>
-            <Botao titulo="Vista isométrica" onClick={() => visor.current?.vistaIso()}>Iso</Botao>
+            <Botao titulo="Vista do jogo (isométrica)" onClick={() => visor.current?.vistaIso()}>Iso</Botao>
           </div>
         </div>
 
         {/* painel direito */}
-        <div className="flex min-h-0 flex-col border-l border-borda">
-          {ferr === 'piso' || ferr === 'parede' ? (
+        <aside className="flex min-h-0 flex-col border-l border-borda">
+          <div className="flex border-b border-borda text-sm" role="tablist">
+            {([['catalogo', texturaAtiva ? (ferr === 'piso' ? 'Pisos' : 'Paredes') : 'Catálogo'], ['cenario', 'Cenário']] as const).map(([k, nome]) => (
+              <button key={k} role="tab" aria-selected={aba === k} onClick={() => setAba(k)}
+                className={`flex-1 border-b-2 px-3 py-2 font-semibold ${aba === k ? 'border-osso text-osso' : 'border-transparent text-apagado hover:text-osso-2'}`}>{nome}</button>
+            ))}
+          </div>
+          {aba === 'cenario' ? (
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-3 text-sm">
+              <Linha rotulo="Terreno" ajuda="em tiles; diminuir apaga o que ficar fora">
+                <NumTerreno valor={cena.largura} onChange={(v) => mudarTerreno(v, cena.profundidade)} />
+                <span className="text-apagado">×</span>
+                <NumTerreno valor={cena.profundidade} onChange={(v) => mudarTerreno(cena.largura, v)} />
+              </Linha>
+              <Linha rotulo="Luz">
+                <div className="flex flex-1 gap-1">
+                  {([['dia', 'Dia'], ['entardecer', 'Entardecer'], ['noite', 'Noite']] as const).map(([v, n]) => (
+                    <button key={v} onClick={() => aplicar({ ...cena, luz: v as Luz })} aria-pressed={cena.luz === v}
+                      className={`flex-1 rounded-md border px-1 py-1 text-xs ${cena.luz === v ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:border-osso-2'}`}>{n}</button>
+                  ))}
+                </div>
+              </Linha>
+              <Linha rotulo="Nicho" ajuda={cena.nicho ? undefined : 'obrigatório para usar o cenário num episódio'}>
+                <select value={cena.nicho ?? ''} onChange={(e) => aplicar({ ...cena, nicho: e.target.value || null })}
+                  className={`w-full rounded-md border bg-noite px-2 py-1 text-xs ${cena.nicho ? 'border-borda' : 'border-alerta'}`}>
+                  <option value="">Escolher nicho…</option>
+                  {opcoesNichos(Object.values(nichos)).map((n) => <option key={n}>{n}</option>)}
+                </select>
+              </Linha>
+              <Linha rotulo="Andares"><span className="text-osso-2">{cena.andares}</span><span className="hud text-apagado">(troque no canto do visor)</span></Linha>
+              <div className="rounded-md border border-borda p-2 text-xs text-osso-2">
+                {cena.pisos.length} pisos · {cena.paredes.length} paredes · {cena.objetos.length} objetos
+                {cena.camera ? ' · take guardado' : ' · sem take guardado'}
+              </div>
+            </div>
+          ) : texturaAtiva ? (
             <Texturas
-              titulo={ferr === 'piso' ? 'Piso' : 'Parede'}
               opcoes={ferr === 'piso' ? TEXTURAS_PISO : TEXTURAS_PAREDE}
               valor={ferr === 'piso' ? texPiso : texParede}
               onChange={ferr === 'piso' ? setTexPiso : setTexParede}
             />
           ) : (
-            <PainelCatalogo itens={itens} item={item} onEscolher={(i) => { setItem(i); setFerr('objeto') }} />
+            <PainelCatalogo itens={itens} item={item} onEscolher={(i) => { setItem(i); setFerr('objeto'); setSel(null) }} />
           )}
-          <div className="border-t border-borda p-3 text-sm">
-            <p className="hud mb-1 text-osso-2">Propriedades</p>
+
+          {/* propriedades */}
+          <div className="border-t border-borda bg-chao/40 p-3 text-sm">
             {objSel ? (
-              <div className="space-y-1.5">
-                <p className="truncate font-semibold" title={objSel.item}>{porId.get(objSel.item)?.nome ?? objSel.item}</p>
-                <p className="hud text-apagado">{objSel.categoria} · tile {objSel.x},{objSel.z} · {objSel.rot * 90}°</p>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2.5">
+                  {itemSel ? <MiniaturaItem item={itemSel} className="size-12" /> : <Miniatura categoria={objSel.categoria} className="size-12" />}
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold" title={objSel.item}>{itemSel?.nome ?? objSel.item}</p>
+                    <p className="hud text-apagado">{objSel.categoria} · tile {objSel.x},{objSel.z} · {objSel.rot * 90}°</p>
+                  </div>
+                </div>
                 <div className="flex items-center gap-1 text-xs text-osso-2">
                   Ocupa
                   <NumTerreno valor={objSel.w} max={20} onChange={(v) => { const r = redimensionar(cena, objSel.uid, v, objSel.d); aplicar(r.cena, r.erro) }} />×
-                  <NumTerreno valor={objSel.d} max={20} onChange={(v) => { const r = redimensionar(cena, objSel.uid, objSel.w, v); aplicar(r.cena, r.erro) }} />
+                  <NumTerreno valor={objSel.d} max={20} onChange={(v) => { const r = redimensionar(cena, objSel.uid, objSel.w, v); aplicar(r.cena, r.erro) }} /> tiles
                 </div>
-                <div className="flex gap-1">
-                  <Botao titulo="Girar (R)" onClick={() => { const r = girar(cena, objSel.uid); aplicar(r.cena, r.erro) }}>Girar</Botao>
+                <div className="grid grid-cols-3 gap-1">
+                  <Botao titulo="Girar (R)" onClick={() => { const r = girar(cena, objSel.uid); aplicar(r.cena, r.erro) }}>⟳ Girar</Botao>
                   <Botao titulo="Duplicar (Ctrl+D)" onClick={() => { const r = duplicar(cena, objSel.uid); aplicar(r.cena, r.erro); if (r.uid) setSel(r.uid) }}>Duplicar</Botao>
-                  <Botao titulo="Apagar (Del)" onClick={() => aplicar(remover(cena, objSel.uid))}>Apagar</Botao>
+                  <Botao titulo="Apagar (Del)" perigo onClick={() => aplicar(remover(cena, objSel.uid))}>Apagar</Botao>
                 </div>
               </div>
             ) : ferr === 'objeto' && item ? (
-              <p className="text-xs text-osso-2">Colocando <b>{item.nome}</b> · {rot * 90}° (R gira)</p>
-            ) : <p className="text-xs text-apagado">Selecione algo no cenário</p>}
+              <div className="flex items-center gap-2.5">
+                <MiniaturaItem item={item} className="size-12" />
+                <div className="min-w-0 text-xs">
+                  <p className="truncate text-sm font-semibold">{item.nome}</p>
+                  <p className="text-osso-2">Clique no grid para colocar · {rot * 90}°</p>
+                  <button className="mt-0.5 text-osso-2 underline hover:text-osso" onClick={() => setRot((r) => ((r + 1) % 4) as Rot)}>Girar (R)</button>
+                </div>
+              </div>
+            ) : <p className="text-xs text-apagado">Nada selecionado. Use <b>Selecionar</b> (1) e clique num objeto.</p>}
           </div>
-        </div>
+        </aside>
       </div>
 
       {/* status */}
       <div className="hud flex flex-wrap gap-4 border-t border-borda px-3 py-1.5 text-apagado">
-        <span>{ponto ? `Tile ${ponto.tile.x}, ${ponto.tile.z}` : 'Tile —'}</span>
-        <span>{cena.objetos.length} objetos · {cena.paredes.length} paredes · {cena.pisos.length} pisos</span>
-        <span>Andar {andar}</span>
-        <span className="hidden md:inline">{dica}</span>
+        <span className="w-20">{ponto ? `Tile ${ponto.tile.x}, ${ponto.tile.z}` : 'Tile —'}</span>
+        <span>{andar === 0 ? 'Térreo' : `${andar}º andar`}</span>
+        <span className="hidden lg:inline">Ctrl+S salva · Ctrl+Z desfaz · Ctrl+D duplica · Del apaga · Esc cancela</span>
         <span className="flex-1" />
         <span title={lista.map((a) => a.texto).join('\n')} className={lista.length ? 'text-alerta' : ''}>
-          {lista.length ? `${lista.length} aviso(s): ${lista[0].texto}${lista.length > 1 ? '…' : ''}` : 'sem avisos'}
+          {lista.length ? `⚠ ${lista.length} aviso(s): ${lista[0].texto}${lista.length > 1 ? '…' : ''}` : '✓ sem avisos'}
         </span>
       </div>
     </div>
   )
 }
 
-function Botao({ titulo, onClick, off, children }: { titulo: string; onClick: () => void; off?: boolean; children: ReactNode }) {
+function Botao({ titulo, onClick, off, perigo, children }: { titulo: string; onClick: () => void; off?: boolean; perigo?: boolean; children: ReactNode }) {
   return (
     <button title={titulo} aria-label={titulo} onClick={onClick} disabled={off}
-      className="rounded-md border border-borda bg-noite/80 px-2 py-1 text-xs text-osso hover:border-osso-2 disabled:opacity-40">
+      className={`rounded-md border border-borda bg-noite/85 px-2 py-1 text-xs backdrop-blur disabled:opacity-40 ${perigo ? 'text-sangue hover:border-sangue' : 'text-osso hover:border-osso-2'}`}>
       {children}
     </button>
   )
 }
 
-function Campo({ rotulo, children }: { rotulo: string; children: ReactNode }) {
+function Linha({ rotulo, ajuda, children }: { rotulo: string; ajuda?: string; children: ReactNode }) {
   return (
-    <label className="flex items-center gap-1 rounded-md border border-borda px-2 py-1 text-xs">
-      <span className="text-apagado">{rotulo}</span>{children}
-    </label>
+    <div>
+      <p className="mb-1 text-xs font-semibold text-osso-2">{rotulo}</p>
+      <div className="flex items-center gap-1.5">{children}</div>
+      {ajuda && <p className="hud mt-1 text-apagado">{ajuda}</p>}
+    </div>
   )
 }
 
@@ -400,21 +488,21 @@ function NumTerreno({ valor, onChange, max = 100 }: { valor: number; onChange: (
   return (
     <input value={t} inputMode="numeric" onChange={(e) => setT(e.target.value.replace(/\D/g, ''))} onBlur={ok}
       onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-      className="w-8 rounded bg-transparent text-center hover:bg-chao focus:bg-chao" />
+      className="w-12 rounded-md border border-borda bg-noite px-1 py-0.5 text-center text-xs focus:border-osso-2 focus:outline-none" />
   )
 }
 
-function Texturas({ titulo, opcoes, valor, onChange }: { titulo: string; opcoes: Record<string, { nome: string; cor: string }>; valor: string; onChange: (v: string) => void }) {
+function Texturas({ opcoes, valor, onChange }: { opcoes: Record<string, { nome: string; cor: string; sprites: string[] }>; valor: string; onChange: (v: string) => void }) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-3">
-      <p className="mb-2 text-sm font-semibold">{titulo}</p>
-      <p className="hud mb-2 text-apagado">sprites do jogo (paleta dos cenários do canal)</p>
-      <ul className="grid grid-cols-2 gap-1.5">
+      <p className="hud mb-2 text-apagado">sprites do jogo · arraste no visor para aplicar</p>
+      <ul className="grid grid-cols-2 gap-2">
         {Object.entries(opcoes).map(([id, t]) => (
           <li key={id}>
-            <button onClick={() => onChange(id)}
-              className={`flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-xs ${valor === id ? 'border-osso' : 'border-borda hover:border-osso-2'}`}>
-              <span className="size-4 shrink-0 rounded-sm" style={{ background: t.cor }} />{t.nome}
+            <button onClick={() => onChange(id)} aria-pressed={valor === id}
+              className={`flex w-full flex-col items-center gap-1 rounded-lg border p-1.5 text-xs ${valor === id ? 'border-osso bg-osso/10' : 'border-borda hover:border-osso-2'}`}>
+              <Miniatura sprite={t.sprites[0]} cor={t.cor} className="h-16 w-full" />
+              <span className="truncate">{t.nome}</span>
             </button>
           </li>
         ))}
@@ -438,33 +526,39 @@ function PainelCatalogo({ itens, item, onEscolher }: { itens: ItemCatalogo[]; it
       && (!soAprovados || i.etapa === 'aprovado'))
   }, [itens, cat, busca, soAprovados])
   return (
-    <div className="flex min-h-0 flex-1 flex-col p-3">
-      <p className="mb-2 text-sm font-semibold">Catálogo</p>
-      <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar item"
-        className="mb-1.5 rounded-md border border-borda bg-transparent px-2 py-1 text-xs" />
-      <label className="mb-2 flex items-center gap-1.5 text-xs text-osso-2">
-        <input type="checkbox" checked={soAprovados} onChange={(e) => setSoAprovados(e.target.checked)} />Só aprovados
-      </label>
-      {!busca && (
-        <div className="mb-2 flex flex-wrap gap-1">
-          {CATEGORIAS.map(([id, nome]) => (
-            <button key={id} onClick={() => setCat(id)}
-              className={`rounded px-1.5 py-0.5 text-[11px] ${cat === id ? 'bg-osso text-noite' : 'text-osso-2 hover:bg-chao'}`}>
-              {nome} <span className="opacity-60">{contagem[id] ?? 0}</span>
-            </button>
-          ))}
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="space-y-2 border-b border-borda p-3">
+        <div className="relative">
+          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar em todo o catálogo…" type="search"
+            className="w-full rounded-md border border-borda bg-noite px-2.5 py-1.5 text-sm focus:border-osso-2 focus:outline-none" />
         </div>
-      )}
-      <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
+        {!busca && (
+          <div className="flex flex-wrap gap-1">
+            {CATEGORIAS.map(([id, nome]) => (
+              <button key={id} onClick={() => setCat(id)} aria-pressed={cat === id} disabled={!contagem[id]}
+                className={`rounded-full border px-2 py-0.5 text-[11px] disabled:opacity-35 ${cat === id ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:border-osso-2'}`}>
+                {nome} <span className="opacity-60">{contagem[id] ?? 0}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <label className="flex items-center gap-1.5 text-xs text-osso-2">
+          <input type="checkbox" checked={soAprovados} onChange={(e) => setSoAprovados(e.target.checked)} />Só aprovados
+          <span className="ml-auto hud text-apagado">{filtrados.length} itens</span>
+        </label>
+      </div>
+      <ul className="grid min-h-0 flex-1 auto-rows-min grid-cols-3 gap-1.5 overflow-y-auto p-3">
         {filtrados.slice(0, 300).map((i) => (
           <li key={i.id}>
-            <button onClick={() => onEscolher(i)} title={`${i.nome} (${i.id})`}
-              className={`w-full truncate rounded px-1.5 py-1 text-left text-xs ${item?.id === i.id ? 'bg-osso text-noite' : 'hover:bg-chao'}`}>
-              {i.nome}
+            <button onClick={() => onEscolher(i)} title={`${i.nome}\n${i.id}${i.etapa !== 'aprovado' ? `\n(${i.etapa})` : ''}`} aria-pressed={item?.id === i.id}
+              className={`flex w-full flex-col items-center gap-1 rounded-lg border p-1 text-center ${item?.id === i.id ? 'border-osso bg-osso/10' : 'border-borda hover:border-osso-2 hover:bg-chao'}`}>
+              <MiniaturaItem item={i} className="aspect-square w-full" />
+              <span className="line-clamp-2 min-h-[2lh] text-[10.5px] leading-tight">{i.nome}</span>
             </button>
           </li>
         ))}
-        {!filtrados.length && <li className="px-1.5 py-2 text-xs text-apagado">Nada aqui{soAprovados ? ' aprovado' : ''}.</li>}
+        {!filtrados.length && <li className="col-span-3 py-6 text-center text-xs text-apagado">Nada aqui{soAprovados ? ' aprovado' : ''}.</li>}
+        {filtrados.length > 300 && <li className="col-span-3 py-2 text-center text-xs text-apagado">Mostrando 300 de {filtrados.length}: refine a busca.</li>}
       </ul>
     </div>
   )
