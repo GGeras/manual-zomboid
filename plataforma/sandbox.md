@@ -38,7 +38,7 @@ Câmera (voo livre): W A S D anda · Espaço sobe · C desce · Shift corre · b
 - **Proteções:** confirma antes de descartar mudanças (novo, abrir, importar, fechar a aba) e antes de um terreno menor apagar peças; nicho vazio fica marcado.
 
 ## Próximos passos
-1. Animações dos animais e personagens (hoje entram parados). A pose vem do código do vídeo: `node pipeline/figuras.mjs` (em `projeto/`) gera `out/figuras/`, e o `sandbox_modelos.py` sobe. Rodar de novo quando um personagem, zumbi ou animal mudar.
-2. Textura da roda dos veículos. Móveis são modelos em caixas com a textura do jogo (o que nenhum desenho mostra fica cinza); móvel novo: em `projeto/`, `python pipeline/pz/tiles_giros.py` e `python pipeline/pz/moveis3d.py` (formato novo entra em `TIPOS`), depois `sandbox_modelos.py`.
+1. Animais, zumbis e personagem têm esqueleto e tocam as animações do jogo (seletor no item selecionado). Vêm do código do vídeo: `node pipeline/figuras.mjs` (em `projeto/`) gera `out/figuras/`, e o `sandbox_modelos.py` sobe. Rodar de novo quando uma figura ou animação mudar.
+2. Móveis são modelos em caixas com a textura do jogo (o que nenhum desenho mostra fica cinza); móvel novo: em `projeto/`, `python pipeline/pz/tiles_giros.py` e `python pipeline/pz/moveis3d.py` (formato novo entra em `TIPOS`), depois `sandbox_modelos.py`.
 3. Mais pisos/paredes: extrair os sprites que faltam (grama seca, parede azul) e somar às paletas.
-4. Vídeo: `projeto/cena.js` já monta a `.cena.json` com o código dos episódios. Falta usar o take da câmera livre (o vídeo ainda usa a câmera fixa do jogo) e os batentes de porta do lado oeste (sprites não extraídos).
+4. Vídeo: `projeto/cena.js` monta a `.cena.json` com o código dos episódios; com take guardado, `S.camera()` usa a câmera livre e os móveis em 3D (a Sandbox mostra o recorte em "Quadro 9:16"). Falta os batentes de porta do lado oeste (sprites não extraídos).

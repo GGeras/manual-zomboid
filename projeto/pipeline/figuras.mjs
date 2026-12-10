@@ -1,4 +1,4 @@
-// Gera out/figuras/<id>.json (animais, zumbis e personagem posados) para a Sandbox. Rodar em projeto/:
+// Gera out/figuras/<id>.json (animais, zumbis e personagem com pele) e out/figuras/anim/<esqueleto>/<clipe>.json para a Sandbox. Rodar em projeto/:
 //   node pipeline/figuras.mjs [id ...]      depois: python ../plataforma/scripts/sandbox_modelos.py (sobe)
 import { createRequire } from 'node:module'; const { chromium } = (() => { const r = createRequire(import.meta.url); try { return r('playwright'); } catch { return r('playwright-core'); } })();
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
@@ -8,10 +8,19 @@ await p.goto(pathToFileURL(path.resolve('figuras.html')).href);
 try { await p.waitForFunction(() => window.__done === true, null, { timeout: 90000 }); } catch { console.log(erros.join('\n') || 'timeout'); await b.close(); process.exit(1); }
 const ids = process.argv.length > 2 ? process.argv.slice(2) : await p.evaluate(() => window.__ids);
 fs.mkdirSync('out/figuras', { recursive: true });
-let ok = 0;
+let ok = 0, clipes = 0, falhas = 0;
+const feitos = new Set();
 for (const id of ids) {
-  try { const f = await p.evaluate(i => window.__figura(i), id); fs.writeFileSync(`out/figuras/${id}.json`, JSON.stringify(f)); ok++; }
-  catch (e) { console.log(id + ': ' + String(e.message).split('\n')[0]); }
+  try {
+    const f = await p.evaluate(i => window.__figura(i), id); fs.writeFileSync(`out/figuras/${id}.json`, JSON.stringify(f)); ok++;
+    for (const clip of [f.anim, ...f.anims]) {
+      const chave = `out/figuras/anim/${f.esq}/${clip}.json`;
+      if (feitos.has(chave)) continue;
+      feitos.add(chave);
+      try { const c = await p.evaluate(([i, n]) => window.__clipe(i, n), [id, clip]); fs.mkdirSync(path.dirname(chave), { recursive: true }); fs.writeFileSync(chave, JSON.stringify(c)); clipes++; }
+      catch (e) { falhas++; console.log(`${id} ${clip}: ` + String(e.message).split('\n')[0]); }
+    }
+  } catch (e) { console.log(id + ': ' + String(e.message).split('\n')[0]); }
 }
-console.log(`${ok} de ${ids.length} figura(s) em out/figuras`);
-await b.close(); process.exit(ok === ids.length ? 0 : 1);
+console.log(`${ok} de ${ids.length} figura(s) e ${clipes} animação(ões) em out/figuras (${falhas} falha(s))`);
+await b.close(); process.exit(ok === ids.length && !falhas ? 0 : 1);

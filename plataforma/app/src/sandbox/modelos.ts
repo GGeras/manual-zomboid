@@ -283,27 +283,85 @@ function veiculo(chave: string, skinPedida: string | null) {
   })
 }
 
-// ---------- animais, zumbis e personagem: malha já posada pelo código do vídeo (projeto/figuras.js) ----------
-type Parte = { pos: number[]; uv?: number[]; cor?: number[]; idx: number[]; tex?: string; flip?: boolean; tinta: string; luz: boolean }
+// ---------- animais, zumbis e personagem: malha com pele e ossos por quadro, do código do vídeo (projeto/figuras.js) ----------
+type Parte = {
+  pos: number[]; uv?: number[]; cor?: number[]; idx: number[]; tex?: string; flip?: boolean; tinta: string; luz: boolean
+  espelho: boolean; ossos: string[]; inv: number[]; si: number[]; sw: number[]
+}
+type Figura = { esq: string; anim: string; anims: string[]; partes: Parte[] }
+/** d: base64 int16 [quadros][ossos][12] (3x3 ×16000 e posição ×4000); periodo e passo em quadros de 30 por segundo */
+type Clipe = { periodo: number; passo: number; ossos: string[]; d: string }
 const FIGURAS = new Set(['animal', 'zumbi', 'personagem'])
+const fichas = new Map<string, Promise<Figura | null>>()
+const ficha = (id: string) => {
+  let p = fichas.get(id)
+  if (!p) { p = baixarJSON<Figura>(`figuras/v2/${id}.json`).catch(() => null); fichas.set(id, p) }
+  return p
+}
+/** Animações do jogo que a figura sabe fazer (a primeira é a de ficar parada). */
+export async function animacoesDaFigura(id: string): Promise<string[]> {
+  const f = await ficha(id)
+  return f ? [f.anim, ...f.anims.filter((a) => a !== f.anim)] : []
+}
 
-function figura(id: string) {
-  return memo(`figura#${id}`, async () => {
-    const f = await baixarJSON<{ partes: Parte[] }>(`figuras/${id}.json`)
+const animadores = new WeakMap<THREE.Skeleton, (segundos: number) => void>()
+/** Põe os ossos de tudo que está na cena no instante pedido; false = nada se mexe. */
+export function animar(raiz: THREE.Object3D, segundos: number) {
+  const feitos = new Set<(s: number) => void>()
+  raiz.traverse((o) => {
+    const f = o instanceof THREE.SkinnedMesh ? animadores.get(o.skeleton) : undefined
+    if (f) feitos.add(f)
+  })
+  for (const f of feitos) f(segundos)
+  return feitos.size > 0
+}
+
+function ossosDoClipe(c: Clipe) {
+  const bytes = Uint8Array.from(atob(c.d), (x) => x.charCodeAt(0))
+  const d = new Int16Array(bytes.buffer), n = d.length / (c.ossos.length * 12)
+  const bones = new Map<string, THREE.Bone>([['', new THREE.Bone()]])
+  const lista = c.ossos.map((nome) => { const b = new THREE.Bone(); bones.set(nome, b); return b })
+  const mover = (segundos: number) => {
+    const q = ((segundos * 30) % c.periodo) / c.passo, i = Math.floor(q) % n, j = (i + 1) % n, k = q - Math.floor(q)
+    lista.forEach((b, o) => {
+      const a = (i * c.ossos.length + o) * 12, z = (j * c.ossos.length + o) * 12
+      const v = (e: number) => (d[a + e] + (d[z + e] - d[a + e]) * k) / (e < 9 ? 16000 : 4000)
+      b.matrixWorld.set(v(0), v(3), v(6), v(9), v(1), v(4), v(7), v(10), v(2), v(5), v(8), v(11), 0, 0, 0, 1)
+    })
+  }
+  mover(0)
+  return { bones, mover }
+}
+
+function figura(id: string, anim?: string) {
+  return memo(`figura#${id}#${anim ?? ''}`, async () => {
+    const f = await ficha(id)
     if (!f) return null
+    const clip = anim?.replace(/^animacao\./, '')
+    const c = await baixarJSON<Clipe>(`figuras/v2/anim/${f.esq}/${clip && f.anims.includes(clip) ? clip : f.anim}.json`)
+    if (!c) return null
+    const { bones, mover } = ossosDoClipe(c)
     const raiz = new THREE.Group()
     for (const p of f.partes) {
       const g = new THREE.BufferGeometry()
       g.setAttribute('position', new THREE.Float32BufferAttribute(p.pos, 3))
+      g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(p.si, 4))
+      g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(p.sw, 4))
       if (p.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(p.uv, 2))
       if (p.cor) g.setAttribute('color', new THREE.Float32BufferAttribute(p.cor, 3))
       g.setIndex(p.idx)
       g.computeVertexNormals()
+      if (p.espelho) g.setIndex(p.idx.map((_, i) => p.idx[i - (i % 3) + [0, 2, 1][i % 3]]))
       g.userData.compartilhado = true
       const map = p.tex ? textura(p.tex) : null
       if (map) map.flipY = p.flip ?? true
       const base = { map, color: p.tinta, vertexColors: !!p.cor, alphaTest: 0.5, side: THREE.DoubleSide }
-      const me = new THREE.Mesh(g, p.luz ? new THREE.MeshLambertMaterial(base) : new THREE.MeshBasicMaterial(base))
+      const me = new THREE.SkinnedMesh(g, p.luz ? new THREE.MeshLambertMaterial(base) : new THREE.MeshBasicMaterial(base))
+      // ossos fora da cena (posição pronta por quadro): o modo "detached" deixa o objeto girar e andar normalmente
+      me.bindMode = THREE.DetachedBindMode
+      me.bind(new THREE.Skeleton(p.ossos.map((n) => bones.get(n) ?? bones.get('')!), p.ossos.map((_, i) => new THREE.Matrix4().fromArray(p.inv, i * 16))), new THREE.Matrix4())
+      animadores.set(me.skeleton, mover)
+      me.frustumCulled = false
       me.castShadow = me.receiveShadow = true
       raiz.add(me)
     }
@@ -312,7 +370,7 @@ function figura(id: string) {
 }
 
 /** Malha do jogo para um item do catálogo; null = marcador. */
-export function modeloDoItem(i: { id: string; categoria: string; arquivo?: string }): Promise<THREE.Object3D | null> {
+export function modeloDoItem(i: { id: string; categoria: string; arquivo?: string }, anim?: string): Promise<THREE.Object3D | null> {
   if (i.categoria === 'movel') {
     const s = i.arquivo?.split('#')[1]
     return s ? moveis(s) : Promise.resolve(null)
@@ -321,7 +379,7 @@ export function modeloDoItem(i: { id: string; categoria: string; arquivo?: strin
     const m = /^veiculo\.(car_[^-]+)(?:-(.+))?$/.exec(i.id)
     return m ? veiculo(m[1], m[2] ?? null) : Promise.resolve(null)
   }
-  if (FIGURAS.has(i.categoria)) return figura(i.id)
+  if (FIGURAS.has(i.categoria)) return figura(i.id, anim)
   return carregarModelo(i.arquivo)
 }
 
