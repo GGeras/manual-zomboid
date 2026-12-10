@@ -1,4 +1,4 @@
-"""r3d.py NN — mesmo que r3d.sh, mas roda no Windows (cmd/.bat): capas/r3d/NN.png (recorte com alfa, render 2x) + capas/meta/NN.txt
+"""r3d.py NN — mesmo que r3d.sh, mas roda no Windows (cmd/.bat): capas/r3d/NN.png (recorte com alfa, 1080x1920) + capas/meta/NN.txt
 Usa PZ_CHROME do ambiente (o .bat já define). Rodar dentro de projeto/."""
 import os, sys, subprocess, numpy as np
 from PIL import Image
