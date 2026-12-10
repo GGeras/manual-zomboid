@@ -10,6 +10,7 @@ Sistema interno do Jose e do sócio. Arquitetura: `arquitetura.md`. Etapas: `pla
 | `supabase/migrations/` | banco (SQL versionado, com RLS). Já aplicado no projeto `manual-zomboid` |
 | `scripts/sync_repo.py` | lê `roteiros/` e `fatos.json` e grava no banco |
 
+- Aba **Sandbox**: montar cenário estático com o catálogo (piso, paredes, objetos). Código e regras: `sandbox.md`.
 - Banco: Supabase `manual-zomboid` (`tephnuzsuoamhfukeqsi`, São Paulo).
 - Endereço e chave **pública** do Supabase estão em `app/src/config.ts`. A segurança é o RLS: só quem está em `membros` lê.
 - Os dados de episódios e fatos são do **repo**. A Central só mostra. Mudou um roteiro? Push na `main` → a Action `central-sync` atualiza o banco.

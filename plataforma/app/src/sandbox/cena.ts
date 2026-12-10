@@ -1,0 +1,319 @@
+/**
+ * Sandbox de cenários: formato da cena (JSON) e as regras do grid.
+ * Puro (sem Three.js nem React): o mesmo arquivo serve ao editor da Central e, depois, ao render.
+ *
+ * Grid como no jogo: 1 tile = 1 unidade. Tile (x, z) ocupa [x, x+1) × [z, z+1).
+ * Parede mora na BORDA do tile: lado 'n' = borda z (de x a x+1); lado 'o' = borda x (de z a z+1).
+ * Assim cada borda tem um dono só; a última fileira usa x = largura ou z = profundidade.
+ */
+
+export const VERSAO_CENA = 1
+
+export type Rot = 0 | 1 | 2 | 3
+export type Lado = 'n' | 'o'
+export type Abertura = 'porta' | 'janela'
+export type Luz = 'dia' | 'entardecer' | 'noite'
+export type V3 = [number, number, number]
+
+export type Piso = { x: number; z: number; andar: number; tex: string }
+export type Parede = { x: number; z: number; andar: number; lado: Lado; tex: string; abertura?: Abertura }
+export type Objeto = {
+  uid: string
+  /** id do item no catálogo */
+  item: string
+  categoria: string
+  x: number
+  z: number
+  andar: number
+  rot: Rot
+  /** ocupação em tiles com rot 0 (largura em x, fundo em z) */
+  w: number
+  d: number
+}
+export type Camera = { pos: V3; alvo: V3; fov: number }
+
+export type Cena = {
+  versao: typeof VERSAO_CENA
+  nome: string
+  nicho: string | null
+  largura: number
+  profundidade: number
+  andares: number
+  luz: Luz
+  pisos: Piso[]
+  paredes: Parede[]
+  objetos: Objeto[]
+  camera: Camera | null
+}
+
+export const LIMITE_TERRENO = 100
+export const LIMITE_ANDARES = 4
+
+export function novaCena(nome = 'Cenário sem nome', largura = 20, profundidade = 20): Cena {
+  return {
+    versao: VERSAO_CENA, nome, nicho: null,
+    largura: limitar(largura, 1, LIMITE_TERRENO), profundidade: limitar(profundidade, 1, LIMITE_TERRENO),
+    andares: 1, luz: 'dia', pisos: [], paredes: [], objetos: [], camera: null,
+  }
+}
+
+const limitar = (v: number, a: number, b: number) => Math.max(a, Math.min(b, Math.round(v)))
+
+// ---------- chaves ----------
+export const chavePiso = (x: number, z: number, andar: number) => `${andar}:${x}:${z}`
+export const chaveParede = (x: number, z: number, andar: number, lado: Lado) => `${andar}:${x}:${z}:${lado}`
+
+export function dentro(c: Cena, x: number, z: number) {
+  return x >= 0 && z >= 0 && x < c.largura && z < c.profundidade
+}
+/** Borda válida: 'n' vai de x a x+1 na linha z (0..profundidade); 'o' de z a z+1 na coluna x (0..largura). */
+export function bordaValida(c: Cena, x: number, z: number, lado: Lado) {
+  return lado === 'n'
+    ? x >= 0 && x < c.largura && z >= 0 && z <= c.profundidade
+    : z >= 0 && z < c.profundidade && x >= 0 && x <= c.largura
+}
+const andarValido = (c: Cena, andar: number) => Number.isInteger(andar) && andar >= 0 && andar < c.andares
+
+// ---------- pisos ----------
+/** Pinta o retângulo entre dois tiles (inclusive). tex null apaga. */
+export function pintarPiso(c: Cena, a: { x: number; z: number }, b: { x: number; z: number }, andar: number, tex: string | null): Cena {
+  if (!andarValido(c, andar)) return c
+  const x0 = Math.max(0, Math.min(a.x, b.x)), x1 = Math.min(c.largura - 1, Math.max(a.x, b.x))
+  const z0 = Math.max(0, Math.min(a.z, b.z)), z1 = Math.min(c.profundidade - 1, Math.max(a.z, b.z))
+  const mapa = new Map(c.pisos.map((p) => [chavePiso(p.x, p.z, p.andar), p]))
+  for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+    const k = chavePiso(x, z, andar)
+    if (tex) mapa.set(k, { x, z, andar, tex })
+    else mapa.delete(k)
+  }
+  return { ...c, pisos: [...mapa.values()] }
+}
+
+// ---------- paredes ----------
+/** Bordas de uma linha reta entre dois vértices do grid. Diagonal vira o eixo mais longo. */
+export function bordasDaLinha(a: { x: number; z: number }, b: { x: number; z: number }): { x: number; z: number; lado: Lado }[] {
+  const dx = Math.abs(b.x - a.x), dz = Math.abs(b.z - a.z)
+  const out: { x: number; z: number; lado: Lado }[] = []
+  if (dx === 0 && dz === 0) return out
+  if (dx >= dz) {
+    for (let x = Math.min(a.x, b.x); x < Math.max(a.x, b.x); x++) out.push({ x, z: a.z, lado: 'n' })
+  } else {
+    for (let z = Math.min(a.z, b.z); z < Math.max(a.z, b.z); z++) out.push({ x: a.x, z, lado: 'o' })
+  }
+  return out
+}
+
+/** Ergue (tex) ou derruba (null) a parede numa linha de vértices. */
+export function linhaParede(c: Cena, a: { x: number; z: number }, b: { x: number; z: number }, andar: number, tex: string | null): Cena {
+  if (!andarValido(c, andar)) return c
+  const mapa = new Map(c.paredes.map((p) => [chaveParede(p.x, p.z, p.andar, p.lado), p]))
+  for (const e of bordasDaLinha(a, b)) {
+    if (!bordaValida(c, e.x, e.z, e.lado)) continue
+    const k = chaveParede(e.x, e.z, andar, e.lado)
+    if (tex) mapa.set(k, semUndefined({ ...e, andar, tex, abertura: mapa.get(k)?.abertura }))
+    else mapa.delete(k)
+  }
+  return { ...c, paredes: [...mapa.values()] }
+}
+
+/** Porta/janela numa parede existente; a mesma abertura de novo tira (alterna). */
+export function abrirParede(c: Cena, x: number, z: number, andar: number, lado: Lado, abertura: Abertura | null): Cena {
+  const k = chaveParede(x, z, andar, lado)
+  let achou = false
+  const paredes = c.paredes.map((p) => {
+    if (chaveParede(p.x, p.z, p.andar, p.lado) !== k) return p
+    achou = true
+    const nova = abertura && p.abertura !== abertura ? abertura : undefined
+    return semUndefined({ ...p, abertura: nova })
+  })
+  return achou ? { ...c, paredes } : c
+}
+
+function semUndefined<T extends object>(o: T): T {
+  for (const k of Object.keys(o) as (keyof T)[]) if (o[k] === undefined) delete o[k]
+  return o
+}
+
+// ---------- objetos ----------
+export function tamanhoGirado(o: Pick<Objeto, 'w' | 'd' | 'rot'>) {
+  return o.rot % 2 === 0 ? { w: o.w, d: o.d } : { w: o.d, d: o.w }
+}
+export function tilesDoObjeto(o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot'>) {
+  const { w, d } = tamanhoGirado(o)
+  const out: { x: number; z: number }[] = []
+  for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) out.push({ x: o.x + i, z: o.z + j })
+  return out
+}
+
+export function ocupacao(c: Cena, andar: number, ignorar?: string) {
+  const m = new Map<string, string>()
+  for (const o of c.objetos) {
+    if (o.andar !== andar || o.uid === ignorar) continue
+    for (const t of tilesDoObjeto(o)) m.set(`${t.x}:${t.z}`, o.uid)
+  }
+  return m
+}
+
+/** Motivo de não caber, ou null. ignorar = uid que está sendo movido. */
+export function conflito(c: Cena, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'andar'>, ignorar?: string): string | null {
+  if (!andarValido(c, o.andar)) return 'Andar não existe'
+  const tiles = tilesDoObjeto(o)
+  if (tiles.some((t) => !dentro(c, t.x, t.z))) return 'Fora do terreno'
+  const ocup = ocupacao(c, o.andar, ignorar)
+  return tiles.some((t) => ocup.has(`${t.x}:${t.z}`)) ? 'Tile ocupado' : null
+}
+
+export function objetoNoTile(c: Cena, x: number, z: number, andar: number): Objeto | null {
+  const uid = ocupacao(c, andar).get(`${x}:${z}`)
+  return uid ? c.objetos.find((o) => o.uid === uid) ?? null : null
+}
+
+let contador = 0
+export function novoUid() {
+  contador = (contador + 1) % 1e6
+  return `o${Date.now().toString(36)}${contador.toString(36)}`
+}
+
+export type Resultado = { cena: Cena; erro: string | null; uid?: string }
+export type NovoObjeto = Omit<Objeto, 'uid'> & { uid?: string }
+
+export function colocar(c: Cena, o: NovoObjeto): Resultado {
+  const erro = conflito(c, o)
+  if (erro) return { cena: c, erro }
+  const uid = o.uid ?? novoUid()
+  return { cena: { ...c, objetos: [...c.objetos, { ...o, uid }] }, erro: null, uid }
+}
+
+export function mover(c: Cena, uid: string, x: number, z: number): Resultado {
+  return alterarObjeto(c, uid, (o) => ({ ...o, x, z }))
+}
+export function girar(c: Cena, uid: string): Resultado {
+  return alterarObjeto(c, uid, (o) => ({ ...o, rot: ((o.rot + 1) % 4) as Rot }))
+}
+export function redimensionar(c: Cena, uid: string, w: number, d: number): Resultado {
+  return alterarObjeto(c, uid, (o) => ({ ...o, w: limitar(w, 1, 20), d: limitar(d, 1, 20) }))
+}
+export function remover(c: Cena, uid: string): Cena {
+  return { ...c, objetos: c.objetos.filter((o) => o.uid !== uid) }
+}
+/** Cópia no primeiro lugar livre ao lado (direita, baixo, esquerda, cima). */
+export function duplicar(c: Cena, uid: string): Resultado {
+  const o = c.objetos.find((x) => x.uid === uid)
+  if (!o) return { cena: c, erro: 'Objeto não existe' }
+  const { w, d } = tamanhoGirado(o)
+  for (const [dx, dz] of [[w, 0], [0, d], [-w, 0], [0, -d]]) {
+    const r = colocar(c, { ...o, uid: undefined, x: o.x + dx, z: o.z + dz })
+    if (!r.erro) return r
+  }
+  return { cena: c, erro: 'Sem espaço ao lado' }
+}
+
+function alterarObjeto(c: Cena, uid: string, f: (o: Objeto) => Objeto): Resultado {
+  const o = c.objetos.find((x) => x.uid === uid)
+  if (!o) return { cena: c, erro: 'Objeto não existe' }
+  const novo = f(o)
+  const erro = conflito(c, novo, uid)
+  if (erro) return { cena: c, erro }
+  return { cena: { ...c, objetos: c.objetos.map((x) => (x.uid === uid ? novo : x)) }, erro: null, uid }
+}
+
+// ---------- terreno e andares ----------
+/** Muda o tamanho; o que fica fora some. */
+export function redimensionarTerreno(c: Cena, largura: number, profundidade: number): Cena {
+  const n = { ...c, largura: limitar(largura, 1, LIMITE_TERRENO), profundidade: limitar(profundidade, 1, LIMITE_TERRENO) }
+  return {
+    ...n,
+    pisos: n.pisos.filter((p) => dentro(n, p.x, p.z)),
+    paredes: n.paredes.filter((p) => bordaValida(n, p.x, p.z, p.lado)),
+    objetos: n.objetos.filter((o) => tilesDoObjeto(o).every((t) => dentro(n, t.x, t.z))),
+  }
+}
+export function definirAndares(c: Cena, andares: number): Cena {
+  const n = limitar(andares, 1, LIMITE_ANDARES)
+  return {
+    ...c, andares: n,
+    pisos: c.pisos.filter((p) => p.andar < n),
+    paredes: c.paredes.filter((p) => p.andar < n),
+    objetos: c.objetos.filter((o) => o.andar < n),
+  }
+}
+
+// ---------- histórico ----------
+export type Historico = { passado: Cena[]; atual: Cena; futuro: Cena[] }
+export const LIMITE_HISTORICO = 200
+
+export function iniciarHistorico(c: Cena): Historico {
+  return { passado: [], atual: c, futuro: [] }
+}
+export function registrar(h: Historico, c: Cena): Historico {
+  if (c === h.atual) return h
+  return { passado: [...h.passado, h.atual].slice(-LIMITE_HISTORICO), atual: c, futuro: [] }
+}
+export function desfazer(h: Historico): Historico {
+  const ant = h.passado.at(-1)
+  return ant ? { passado: h.passado.slice(0, -1), atual: ant, futuro: [h.atual, ...h.futuro] } : h
+}
+export function refazer(h: Historico): Historico {
+  const prox = h.futuro[0]
+  return prox ? { passado: [...h.passado, h.atual], atual: prox, futuro: h.futuro.slice(1) } : h
+}
+
+// ---------- JSON ----------
+export function paraJSON(c: Cena): string {
+  return JSON.stringify(c, null, 1)
+}
+
+/** Lê e confere um JSON de cena; o que não passar nas regras do grid fica de fora. Lança Error com o motivo. */
+export function lerCena(texto: string): Cena {
+  let d: unknown
+  try { d = JSON.parse(texto) } catch { throw new Error('Arquivo não é JSON') }
+  if (!d || typeof d !== 'object') throw new Error('Cena vazia')
+  const c = d as Partial<Cena>
+  if (c.versao !== VERSAO_CENA) throw new Error(`Versão de cena desconhecida: ${String(c.versao)}`)
+  const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+  if (!num(c.largura) || !num(c.profundidade) || !num(c.andares)) throw new Error('Terreno inválido')
+  if (!Array.isArray(c.pisos) || !Array.isArray(c.paredes) || !Array.isArray(c.objetos)) throw new Error('Listas ausentes')
+  let cena: Cena = {
+    ...novaCena(String(c.nome ?? 'Cenário'), c.largura, c.profundidade),
+    nicho: typeof c.nicho === 'string' ? c.nicho : null,
+    luz: c.luz === 'noite' || c.luz === 'entardecer' ? c.luz : 'dia',
+    camera: lerCamera(c.camera),
+  }
+  cena = definirAndares(cena, c.andares)
+  for (const p of c.pisos) if (num(p?.x) && num(p.z) && typeof p.tex === 'string') cena = pintarPiso(cena, p, p, p.andar ?? 0, p.tex)
+  for (const p of c.paredes) {
+    if (!num(p?.x) || !num(p.z) || (p.lado !== 'n' && p.lado !== 'o') || typeof p.tex !== 'string') continue
+    const b = p.lado === 'n' ? { x: p.x + 1, z: p.z } : { x: p.x, z: p.z + 1 }
+    cena = linhaParede(cena, p, b, p.andar ?? 0, p.tex)
+    if (p.abertura === 'porta' || p.abertura === 'janela') cena = abrirParede(cena, p.x, p.z, p.andar ?? 0, p.lado, p.abertura)
+  }
+  for (const o of c.objetos) {
+    if (typeof o?.item !== 'string' || !num(o.x) || !num(o.z)) continue
+    cena = colocar(cena, {
+      uid: typeof o.uid === 'string' ? o.uid : undefined, item: o.item, categoria: String(o.categoria ?? 'objeto'),
+      x: o.x, z: o.z, andar: o.andar ?? 0, rot: (((o.rot ?? 0) % 4 + 4) % 4) as Rot, w: o.w ?? 1, d: o.d ?? 1,
+    }).cena
+  }
+  return cena
+}
+
+function lerCamera(v: unknown): Camera | null {
+  const c = v as Camera | null
+  const v3 = (a: unknown) => Array.isArray(a) && a.length === 3 && a.every((n) => typeof n === 'number' && Number.isFinite(n))
+  return c && v3(c.pos) && v3(c.alvo) && typeof c.fov === 'number' ? { pos: c.pos, alvo: c.alvo, fov: c.fov } : null
+}
+
+// ---------- avisos (regras do canal) ----------
+export type Aviso = { tipo: 'nicho' | 'nao-aprovado' | 'fora-do-catalogo'; texto: string; uid?: string }
+
+/** etapaDoItem: etapa do item no catálogo, ou undefined se o item saiu do catálogo. */
+export function avisos(c: Cena, etapaDoItem: (id: string) => string | undefined): Aviso[] {
+  const out: Aviso[] = []
+  if (!c.nicho) out.push({ tipo: 'nicho', texto: 'Cenário sem nicho' })
+  for (const o of c.objetos) {
+    const e = etapaDoItem(o.item)
+    if (e === undefined) out.push({ tipo: 'fora-do-catalogo', texto: `${o.item} saiu do catálogo`, uid: o.uid })
+    else if (e !== 'aprovado') out.push({ tipo: 'nao-aprovado', texto: `${o.item} não aprovado (${e})`, uid: o.uid })
+  }
+  return out
+}

@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -15,6 +15,8 @@ import { Episodios } from './paginas/episodios'
 import { Ficha } from './paginas/ficha'
 import { Catalogo } from './paginas/catalogo'
 import { Mapas } from './paginas/mapas'
+// Sandbox traz o Three.js: só baixa quando a aba abre
+const Sandbox = lazy(() => import('./paginas/sandbox').then((m) => ({ default: m.Sandbox })))
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, refetchOnWindowFocus: true } } })
 
@@ -29,6 +31,7 @@ function AreaDoMembro() {
         <Route path="/catalogo" element={<Catalogo />} />
         <Route path="/mapas" element={<Mapas />} />
         <Route path="/mapas/:id" element={<Mapas />} />
+        <Route path="/sandbox" element={<Suspense fallback={<Carregando />}><Sandbox /></Suspense>} />
         <Route path="*" element={<Vazio>Página não encontrada. <Link to="/" className="underline">Voltar ao painel</Link>.</Vazio>} />
       </Routes>
     </Moldura>

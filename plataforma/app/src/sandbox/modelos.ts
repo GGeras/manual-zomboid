@@ -1,0 +1,276 @@
+/**
+ * Malha original do jogo para a Sandbox (regra 14): objetos de `assets/pz/itens/<Cat>.js#<malha>`.
+ * O arquivo da categoria vem do bucket 'catalogo' (modelos/itens/<Cat>.json, subido por
+ * plataforma/scripts/sandbox_modelos.py). Monta igual ao `itemModel` do projeto/pz.js:
+ * textura do jogo, matriz `frame`, x espelhado e escala 1,94, pousado no chão e centrado.
+ */
+import * as THREE from 'three'
+import { supabase } from '../supabase'
+import { alturaCaixa, projetarUV, type SpriteTile } from './projecao'
+
+type Malha = { pos: number[]; nrm?: number[]; uv?: number[]; idx: number[] | number; frame?: number[] | null }
+type Arquivo = { mesh: Record<string, Malha>; tex: Record<string, string> }
+
+const ESCALA = 1.94
+const RE = /^assets\/pz\/itens\/(\w+)\.js#(.+)$/
+
+/** Fonte da malha de um item do catálogo, ou null (fica o marcador). */
+export function fonteDoItem(arquivo: string | undefined): { cat: string; malha: string } | null {
+  const m = arquivo ? RE.exec(arquivo) : null
+  return m ? { cat: m[1], malha: m[2] } : null
+}
+
+const arquivos = new Map<string, Promise<Arquivo | null>>()
+function baixar(cat: string): Promise<Arquivo | null> {
+  let p = arquivos.get(cat)
+  if (!p) {
+    p = (async () => {
+      const { data, error } = await supabase.storage.from('catalogo').createSignedUrl(`modelos/itens/${cat}.json`, 3600)
+      if (error || !data) return null   // ainda não subido: marcador
+      const r = await fetch(data.signedUrl)
+      return r.ok ? ((await r.json()) as Arquivo) : null
+    })().catch(() => null)
+    arquivos.set(cat, p)
+  }
+  return p
+}
+
+const texturas = new Map<string, THREE.Texture>()
+function textura(src: string) {
+  let t = texturas.get(src)
+  if (!t) {
+    t = new THREE.TextureLoader().load(src)
+    t.colorSpace = THREE.SRGBColorSpace
+    texturas.set(src, t)
+  }
+  return t
+}
+
+/** Molde pronto por malha; cada uso é um clone (geometria e material compartilhados). */
+const moldes = new Map<string, Promise<THREE.Object3D | null>>()
+
+export function carregarModelo(arquivo: string | undefined): Promise<THREE.Object3D | null> {
+  const f = fonteDoItem(arquivo)
+  if (!f) return Promise.resolve(null)
+  const k = `${f.cat}#${f.malha}`
+  let p = moldes.get(k)
+  if (!p) {
+    p = baixar(f.cat).then((a) => {
+      const m = a?.mesh[f.malha]
+      if (!m) return null
+      const g = new THREE.BufferGeometry()
+      g.userData.compartilhado = true   // o visor não descarta: os clones usam a mesma
+      g.setAttribute('position', new THREE.Float32BufferAttribute(m.pos, 3))
+      if (m.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(m.uv, 2))
+      g.setIndex(typeof m.idx === 'number' ? Array.from({ length: m.idx }, (_, i) => i) : m.idx)
+      if (m.nrm) g.setAttribute('normal', new THREE.Float32BufferAttribute(m.nrm, 3))
+      else g.computeVertexNormals()
+      const src = a!.tex[f.malha]
+      const map = src ? textura(src) : null
+      const mat = new THREE.MeshLambertMaterial({ map, color: map ? '#ffffff' : '#999999', alphaTest: 0.5, side: THREE.DoubleSide })
+      const me = new THREE.Mesh(g, mat)
+      if (m.frame) me.applyMatrix4(new THREE.Matrix4().fromArray(m.frame))
+      me.castShadow = me.receiveShadow = true
+      const k2 = new THREE.Group()
+      k2.scale.set(-ESCALA, ESCALA, ESCALA)   // x espelhado: desfaz o espelhamento do formato do jogo
+      k2.add(me)
+      const raiz = new THREE.Group()
+      raiz.add(k2)
+      raiz.updateMatrixWorld(true)
+      const bb = new THREE.Box3().setFromObject(raiz)
+      k2.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2)
+      return raiz
+    })
+    moldes.set(k, p)
+  }
+  return p.then((o) => (o ? o.clone() : null))
+}
+
+// ---------- comum ----------
+async function urlAssinada(caminho: string): Promise<string | null> {
+  const { data, error } = await supabase.storage.from('catalogo').createSignedUrl(`modelos/${caminho}`, 3600)
+  return error || !data ? null : data.signedUrl
+}
+const jsons = new Map<string, Promise<unknown>>()
+function baixarJSON<T>(caminho: string): Promise<T | null> {
+  let p = jsons.get(caminho)
+  if (!p) {
+    p = urlAssinada(caminho).then(async (u) => {
+      if (!u) return null
+      const r = await fetch(u)
+      return r.ok ? r.json() : null
+    }).catch(() => null)
+    jsons.set(caminho, p)
+  }
+  return p as Promise<T | null>
+}
+function imagem(caminho: string): Promise<HTMLImageElement | null> {
+  return urlAssinada(caminho).then((u) => !u ? null : new Promise<HTMLImageElement | null>((res) => {
+    const im = new Image()
+    im.crossOrigin = 'anonymous'
+    im.onload = () => res(im)
+    im.onerror = () => res(null)
+    im.src = u
+  }))
+}
+/** Pousa no chão e centra em x/z. */
+function pousar(filho: THREE.Object3D): THREE.Group {
+  const raiz = new THREE.Group()
+  raiz.add(filho)
+  raiz.updateMatrixWorld(true)
+  const bb = new THREE.Box3().setFromObject(raiz)
+  filho.position.x -= (bb.min.x + bb.max.x) / 2
+  filho.position.y -= bb.min.y
+  filho.position.z -= (bb.min.z + bb.max.z) / 2
+  return raiz
+}
+function memo(chave: string, f: () => Promise<THREE.Object3D | null>): Promise<THREE.Object3D | null> {
+  let p = moldes.get(chave)
+  if (!p) { p = f().catch(() => null); moldes.set(chave, p) }
+  return p.then((o) => (o ? o.clone() : null))
+}
+
+// ---------- móveis: sprite do jogo pintado numa caixa 3D (igual ao projeto/tiles.js) ----------
+// Na vista do jogo (câmera em (1, .82, 1)) o desenho fica idêntico ao jogo; a caixa dá a profundidade.
+/** meta.js: [x0, y0, x1, y1, largura, altura] do sprite */
+type Meta = Record<string, [number, number, number, number, number, number]>
+
+function moveis(sprite: string) {
+  return memo(`tile#${sprite}`, async () => {
+    const meta = await baixarJSON<Meta>('tiles/meta.json')
+    const m = meta?.[sprite]
+    if (!m) return null
+    const im = await imagem(`tiles/${sprite}.png`)
+    if (!im) return null
+    const [, y0, , , w, h] = m
+    const alt = alturaCaixa(y0, h)
+    const g = projetarUV(new THREE.BoxGeometry(0.9, alt, 0.9).translate(0, alt / 2, 0), { w, h })
+    g.userData.compartilhado = true
+    const t = new THREE.Texture(im)
+    t.colorSpace = THREE.SRGBColorSpace
+    t.generateMipmaps = false
+    t.minFilter = t.magFilter = THREE.LinearFilter
+    t.needsUpdate = true
+    const me = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.45, side: THREE.DoubleSide }))
+    const raiz = new THREE.Group()
+    raiz.add(me)
+    raiz.userData.sprite = true   // não gira com o objeto: o desenho é de uma direção só
+    return raiz
+  })
+}
+
+// ---------- pisos e paredes: sprites do jogo, acesso síncrono para o montador ----------
+const spritesProntos = new Map<string, SpriteTile | null>()
+const ouvintes = new Set<() => void>()
+/** Avisa quando algum sprite de piso/parede termina de carregar (o visor remonta a cena). */
+export function aoCarregarSprite(f: () => void) { ouvintes.add(f); return () => { ouvintes.delete(f) } }
+
+/** Sprite já carregado, ou null (e começa a baixar). O montador usa a cor de teste enquanto isso. */
+export function spriteTile(nome: string): SpriteTile | null {
+  if (spritesProntos.has(nome)) return spritesProntos.get(nome) ?? null
+  spritesProntos.set(nome, null)
+  ;(async () => {
+    const meta = await baixarJSON<Meta>('tiles/meta.json')
+    const m = meta?.[nome]
+    const im = m ? await imagem(`tiles/${nome}.png`) : null
+    if (!m || !im) return
+    const t = new THREE.Texture(im)
+    t.colorSpace = THREE.SRGBColorSpace
+    t.generateMipmaps = false
+    t.minFilter = t.magFilter = THREE.LinearFilter
+    t.needsUpdate = true
+    spritesProntos.set(nome, { tex: t, w: m[4], h: m[5] })
+    for (const f of ouvintes) f()
+  })().catch(() => undefined)
+  return null
+}
+
+// ---------- veículos: malha + skin do jogo, pintura como vehicle_multiuv.frag ----------
+type Skin = { s: string; a: string | null; l: string | null; n?: number }
+type Veic = { rodas: [number, number, number][]; rr: number; skins: Skin[] }
+type IndiceVeic = { veiculos: Record<string, Veic>; roda: { pos: number[]; nrm: number[]; uv: number[]; idx: number[] } }
+const COR_PADRAO = { h: 0.015, s: 0.925, v: 0.7 }   // "vermelho" da paleta do jogo (pz.js PALETA_VEICULO)
+
+function pintar(shell: HTMLImageElement, mascara: HTMLImageElement | null, cor = COR_PADRAO) {
+  const c = document.createElement('canvas')
+  c.width = shell.width; c.height = shell.height
+  const x = c.getContext('2d')!
+  x.drawImage(shell, 0, 0)
+  if (mascara) {
+    const D = x.getImageData(0, 0, c.width, c.height), d = D.data
+    const m = document.createElement('canvas')
+    m.width = c.width; m.height = c.height
+    const mx = m.getContext('2d')!
+    mx.drawImage(mascara, 0, 0, c.width, c.height)
+    const A = mx.getImageData(0, 0, c.width, c.height).data
+    for (let i = 0; i < d.length; i += 4) {
+      const a = A[i] / 255
+      if (a >= 1) continue
+      const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, M = Math.max(r, g, b), n = Math.min(r, g, b)
+      const S = Math.min(Math.max((M ? (M - n) / M : 0) + cor.s - 0.5, 0), 0.9999), V = Math.min(Math.max(M + cor.v - 0.5, 0), 0.9999)
+      const h6 = cor.h * 6, f = h6 - Math.floor(h6), p = V * (1 - S), q = V * (1 - S * f), t = V * (1 - S * (1 - f))
+      const [R, G, B] = [[V, t, p], [q, V, p], [p, V, t], [p, q, V], [t, p, V], [V, p, q]][Math.floor(h6) % 6]
+      d[i] = (r + (R - r) * (1 - a)) * 255; d[i + 1] = (g + (G - g) * (1 - a)) * 255; d[i + 2] = (b + (B - b) * (1 - a)) * 255
+    }
+    x.putImageData(D, 0, 0)
+  }
+  const T = new THREE.CanvasTexture(c)
+  T.flipY = false
+  T.colorSpace = THREE.SRGBColorSpace
+  return T
+}
+
+function veiculo(chave: string, skinPedida: string | null) {
+  return memo(`veic#${chave}#${skinPedida ?? ''}`, async () => {
+    const [ind, arq] = await Promise.all([baixarJSON<IndiceVeic>('veiculos/_index.json'), baixarJSON<Arquivo>(`veiculos/${chave}.json`)])
+    const V = ind?.veiculos[chave], m = arq?.mesh[chave]
+    if (!V || !m || !ind) return null
+    const sk = (skinPedida && V.skins.find((x) => x.s === skinPedida || x.s === `vehicle_${skinPedida}` || x.s === `vehicles_${skinPedida}`)) || V.skins[0]
+    const [shell, masc] = await Promise.all([imagem(`veiculos/skins/${sk.s}.png`), !sk.n && sk.a ? imagem(`veiculos/skins/${sk.a}.png`) : Promise.resolve(null)])
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(m.pos, 3))
+    if (m.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(m.uv, 2))
+    g.setIndex(typeof m.idx === 'number' ? Array.from({ length: m.idx }, (_, i) => i) : m.idx)
+    if (m.nrm) g.setAttribute('normal', new THREE.Float32BufferAttribute(m.nrm, 3)); else g.computeVertexNormals()
+    g.userData.compartilhado = true
+    const corpo = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: shell ? pintar(shell, masc) : null, color: shell ? '#ffffff' : '#7a1f1c', side: THREE.DoubleSide }))
+    corpo.castShadow = corpo.receiveShadow = true
+    const v = new THREE.Group()
+    v.rotation.y = Math.PI   // frente do jogo (+z) -> frente da Sandbox (-z)
+    v.add(corpo)
+    const R = ind.roda, rg = new THREE.BufferGeometry()
+    rg.setAttribute('position', new THREE.Float32BufferAttribute(R.pos, 3))
+    rg.setAttribute('normal', new THREE.Float32BufferAttribute(R.nrm, 3))
+    rg.setIndex(R.idx)
+    rg.userData.compartilhado = true
+    const rm = new THREE.MeshLambertMaterial({ color: '#202020' })   // pneu (textura da roda fica para depois)
+    for (const [x, y, z] of V.rodas) {
+      const w = new THREE.Mesh(rg, rm)
+      w.position.set(x, y, z)
+      w.scale.setScalar(V.rr)
+      if (x < 0) w.rotation.y = Math.PI
+      w.castShadow = true
+      v.add(w)
+    }
+    return pousar(v)
+  })
+}
+
+/** Malha do jogo para um item do catálogo (objeto, móvel ou veículo); null = marcador. */
+export function modeloDoItem(i: { id: string; categoria: string; arquivo?: string }): Promise<THREE.Object3D | null> {
+  if (i.categoria === 'movel') {
+    const s = i.arquivo?.split('#')[1]
+    return s ? moveis(s) : Promise.resolve(null)
+  }
+  if (i.categoria === 'veiculo') {
+    const m = /^veiculo\.(car_[^-]+)(?:-(.+))?$/.exec(i.id)
+    return m ? veiculo(m[1], m[2] ?? null) : Promise.resolve(null)
+  }
+  return carregarModelo(i.arquivo)
+}
+
+/** Tiles que a malha ocupa (arredonda para cima, mínimo 1). */
+export function tamanhoDoModelo(o: THREE.Object3D): [number, number] {
+  const s = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3())
+  return [Math.max(1, Math.ceil(s.x - 0.05)), Math.max(1, Math.ceil(s.z - 0.05))]
+}

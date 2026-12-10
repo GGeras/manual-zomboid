@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { NavLink } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import { useAuth } from '../auth'
 
 const MENU: { para?: string; nome: string; etapa?: string }[] = [
@@ -7,6 +7,7 @@ const MENU: { para?: string; nome: string; etapa?: string }[] = [
   { para: '/episodios', nome: 'Episódios' },
   { para: '/catalogo', nome: 'Catálogo' },
   { para: '/mapas', nome: 'Mapas' },
+  { para: '/sandbox', nome: 'Sandbox' },
   { nome: 'Prévias e finais', etapa: 'C3' },
   { nome: 'Ao vivo', etapa: 'C3' },
   { nome: 'Tarefas', etapa: 'C4' },
@@ -26,6 +27,8 @@ export function Marca() {
 
 export function Moldura({ children }: { children: ReactNode }) {
   const { membro, sair } = useAuth()
+  /** Telas de trabalho (Sandbox) usam a largura toda. */
+  const largo = useLocation().pathname.startsWith('/sandbox')
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[220px_1fr]">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:bg-osso focus:px-3 focus:py-2 focus:text-noite">
@@ -77,7 +80,7 @@ export function Moldura({ children }: { children: ReactNode }) {
           </div>
         )}
       </aside>
-      <main id="conteudo" className="mx-auto w-full max-w-6xl px-4 py-6 lg:px-10 lg:py-10">
+      <main id="conteudo" className={largo ? 'w-full min-w-0 px-3 py-3 lg:px-4 lg:py-4' : 'mx-auto w-full max-w-6xl px-4 py-6 lg:px-10 lg:py-10'}>
         {children}
       </main>
     </div>
