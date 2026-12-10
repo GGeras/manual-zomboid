@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-10 · bruno (Claude) · Céu 1ª pessoa: `projeto/ceus/ceu-suave.png` (versão 2K escolhida) em 1920×480, no limite do Reels (1080×1920), mais leve
 - 2026-12-10 · bruno (Claude) · Central: aba **Primeira pessoa** (vídeos em 1ª pessoa separados dos isométricos, mesmo catálogo; cobertura do catálogo por elemento) + `canal/primeira-pessoa.md` (lista de busca inicial para o Claude do Jose)
 - 2026-12-10 · bruno (Claude) · Teste primeira pessoa: olhar suave, corpo/taco visíveis e céu 360° pixelado (`projeto/ceus/ceu-suave.png`)
 - 2026-12-10 · bruno (Claude) · Teste de câmera em primeira pessoa (`projeto/teste-fp.*`, rascunho, não é episódio): anda na rua, olha a picape, carinho na vaca, golpe no zumbi; motor sem mudança
