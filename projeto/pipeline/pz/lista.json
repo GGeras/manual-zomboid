@@ -204,16 +204,7 @@
   "deer": "textures/Body/DeerStag.png",
   "doe": "textures/Body/DeerDoe.png"
  },
- "fbx": {
-  "car_normal": [
-   "vehicles/Vehicles_CarNormal.fbx",
-   4.7
-  ],
-  "car_pickup": [
-   "vehicles/Vehicles_PickUpTruck.fbx",
-   5.0
-  ]
- },
+ "fbx": {},
  "clips": {
   "z_walk": "Zombie_Walk.x",
   "z_walk2": "Zombie_Walk2.x",
