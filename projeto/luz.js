@@ -24,6 +24,7 @@ export function luz(tipo, o = {}) {
   else { const it = LUZ_ITEM[tipo]; if (!it) throw new Error('luz: item sem luz no jogo: ' + tipo);
     Object.assign(s, { cor: COR_ITEM, raio: o.raio ?? it.dist, cone: it.cone ? it.dot : 0 }); s.forca *= it.forca; }
   s.brilho = Math.min(1, s.forca) * GANHO;
+  if (/Lantern|Candle/.test(tipo)) { s.brilho = /Candle/.test(tipo) ? .8 : 1.25; s.curva = /Candle/.test(tipo) ? 1.5 : 2.4; }   // @luz:lampiao,vela (10/12, Jose: forte demais; queda mais redonda)
   let M = o.mapa || null;
   s.set = (f, x, z, k = 1, ang = 0) => { M = M || mapaAtivo(); if (M && !M.fontes.has(s)) M.add(s);
     const tr = s.fogo ? .9 + .06 * Math.sin(f * .9) + .04 * Math.sin(f * 2.3 + 1.7) : 1;   // fogo tremula de leve; luz de item não

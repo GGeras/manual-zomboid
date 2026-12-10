@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """xparse.py — lê um modelo .x (texto) do Project Zomboid e devolve esqueleto + malha (com pesos de pele).
 Uso: python3 xparse.py modelo.x saida.json   | como módulo: parse(path) -> dict"""
-import re, sys, json
+import re, sys, json, struct
 TOK = re.compile(r'"[^"]*"|[{};,]|[^\s{};,]+')
 def parse(path, anims=False):
     txt = open(path, encoding='latin1').read()
@@ -53,6 +53,14 @@ def parse(path, anims=False):
                     if c == '{': d += 1
                     elif c == '}': d -= 1
                     elif c == 'TextureFilename': p += 1; m['tex'] = t[p].strip('"'); 
+            elif kind == 'DeclData':   # 10/12: algumas malhas (mochila escolar) guardam a UV aqui, em floats escritos como inteiros
+                k = nums(1, int)[0]; eat_sep(); decl = [nums(4, int) for _ in range(k)]; eat_sep()   # (tipo, método, uso, índice); tipo 0..3 = FLOAT1..4
+                v = nums(nums(1, int)[0], int); eat_sep(); assert t[p] == '}'; p += 1
+                passo = sum(d[0] + 1 for d in decl); ini = 0
+                for d in decl:
+                    if d[2] == 5 and not m['uv']:   # uso 5 = coordenada de textura
+                        m['uv'] = [struct.unpack('<f', struct.pack('<I', v[i * passo + ini + c]))[0] for i in range(nv) for c in (0, 1)]
+                    ini += d[0] + 1
             else: skip_block()
         p += 1; meshes.append(m)
     def frame(parent):

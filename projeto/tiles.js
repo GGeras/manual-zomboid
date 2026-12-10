@@ -44,6 +44,23 @@ export function tileLuz(c = '#ffffff') { const col = new THREE.Color(c); MATS.fo
 function project(geo, name) { if (!META[name]) throw new Error('tiles: sprite ausente: ' + name); const [, , , , w, h] = META[name]; const p = geo.attributes.position, uv = new Float32Array(p.count * 2), v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const px = w / 2 + v.dot(RT) / K, py = h - 32 - v.dot(UP) / K; uv[i * 2] = px / w; uv[i * 2 + 1] = 1 - py / h; }
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return geo; }
+// desenho INTEIRO (10/12, Jose: quina cortada): a caixa do móvel não cobre as quinas do sprite. Atrás dela vai o sprite completo,
+// em pé na base do ladrilho e, abaixo do centro, deitado no chão (nunca afunda no piso nem passa na frente de quem está na frente).
+function inteiro(name) { if (!META[name]) throw new Error('tiles: sprite ausente: ' + name); const [, , , , w, h] = META[name];
+  const H = new THREE.Vector3(1, 0, 1).normalize(), a = w / 2 * K, linhas = [(h - 32) * K, 0, -32 * K], pos = [], idx = [];
+  linhas.forEach(v => [-a, a].forEach(x => { const p = RT.clone().multiplyScalar(x); if (v >= 0) p.y = v / UP.y; else p.addScaledVector(H, -v / D.y); p.addScaledVector(D, .1); pos.push(p.x, p.y, p.z); }));
+  for (let k = 0; k < linhas.length - 1; k++) { const q = k * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return project(g, name); }
+// móvel de vários ladrilhos (mesa): as peças compostas num desenho só, como o jogo desenha (sem fresta na junção). partes = [[nome, di, dj]]
+function composto(partes) { const k = partes.map(p => p.join(',')).join('+'); if (TEX[k]) return TEX[k];
+  const L = partes.map(([n, di, dj]) => { if (!META[n]) throw new Error('tiles: sprite ausente: ' + n); return { n, o: di + dj, x: (di - dj) * 64, y: (di + dj) * 32, w: META[n][4], h: META[n][5] }; }).sort((a, b) => a.o - b.o);
+  const x0 = Math.min(...L.map(p => p.x - p.w / 2)), x1 = Math.max(...L.map(p => p.x + p.w / 2)), y0 = Math.min(...L.map(p => p.y - p.h + 32)), y1 = Math.max(...L.map(p => p.y + 32));
+  const cv = document.createElement('canvas'); cv.width = x1 - x0; cv.height = y1 - y0;
+  const t = new THREE.Texture(cv); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
+  t.userData = { w: cv.width, h: cv.height, ax: -x0, ay: -y0 };   // âncora = centro do ladrilho (0, 0) do grupo
+  PEND.push(Promise.all(L.map(p => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { console.warn('tile ausente: ' + p.n); res(null); }; im.src = './assets/tiles/' + p.n + '.png'; })))
+    .then(ims => { const g = cv.getContext('2d'); L.forEach((p, i) => ims[i] && g.drawImage(ims[i], p.x - p.w / 2 - x0, p.y - p.h + 32 - y0)); t.needsUpdate = true; }));
+  return TEX[k] = t; }
 // altura da caixa para caber o desenho inteiro: o topo opaco (y0) tem que cair dentro da silhueta da caixa
 function autoH(name, w, d, dx = 0, dz = 0) { if (!META[name]) throw new Error('tiles: sprite ausente: ' + name); const [, y0, , , , h] = META[name]; const back = new THREE.Vector3(dx - w / 2, 0, dz - d / 2).dot(UP);
   return Math.max(.04, ((h - 32 - y0) * K - back) / UP.y + .03); }
@@ -72,8 +89,10 @@ export function cena(x0, z0) {
     paredeEm: (lado, i, j) => WNOME.get(key(lado, i, j)),
     show() { G.visible = true; return C; },
     // piso: retângulo de ladrilhos (i0..i1, j0..j1); nomes = um sprite ou lista sorteada por ladrilho
-    chao(names, i0, j0, i1, j1, o = {}) { names = [].concat(names); const by = {};
-      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const n = names[Math.abs((i * 7349 + j * 1931 + (o.seed || 0) * 17) % names.length)]; (by[n] = by[n] || []).push([i, j]); }
+    // o.sorte: variação sorteada sem desenho repetido (a conta padrão forma diagonais em campo grande); o.pula(i, j): ladrilho que fica sem
+    chao(names, i0, j0, i1, j1, o = {}) { names = [].concat(names); const by = {}; const R = x => x - Math.floor(x);
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { if (o.pula && o.pula(i, j)) continue;
+        const n = o.sorte ? names[Math.floor(R(Math.sin(i * 12.9898 + j * 78.233 + (o.seed || 0)) * 43758.5453) * names.length)] : names[Math.abs((i * 7349 + j * 1931 + (o.seed || 0) * 17) % names.length)]; (by[n] = by[n] || []).push([i, j]); }
       // o.decalque: marca no chão cujo desenho passa do ladrilho (cinzas): plano maior com o sprite no tamanho real, sem cortar as bordas
       for (const n in by) { const g = new THREE.PlaneGeometry(o.decalque || 1.01, o.decalque || 1.01).rotateX(-Math.PI / 2); g.setAttribute('uv', project(new THREE.PlaneGeometry(o.decalque || .955, o.decalque || .955).rotateX(-Math.PI / 2), n).attributes.uv);
         const m = new THREE.InstancedMesh(g, mat(n, o), by[n].length);   // UV um pouco para dentro: sem fresta entre ladrilhos
@@ -94,13 +113,26 @@ export function cena(x0, z0) {
     // o.yb: peça presa na parede (armário de cima), em px do desenho acima do chão: a caixa começa nessa altura e a textura cai no lugar certo
     obj(name, i, j, o = {}) { const w = o.w || .9, d = o.d || .9, dx = o.dx || 0, dz = o.dz || 0, yb = (o.yb || 0) * PX_Y, h = o.h || autoH(name, w, d, dx, dz) - yb;
       const g = new THREE.BoxGeometry(w, h, d); g.translate(dx, yb + h / 2, dz); project(g, name); if (o.dy) g.translate(0, o.dy, 0);   // o.dy: objeto SOBRE um móvel (TV na mesa): o desenho sobe junto com a caixa
-      const m = put(new THREE.Mesh(g, matProprio(name, o)), i, j, 0, name); m.userData.h = h; OBJS.push([name, i, j]); sobreposto(m); return m; },
+      const m = put(new THREE.Mesh(g, matProprio(name, o)), i, j, 0, name); m.userData.h = h; OBJS.push([name, i, j]);
+      if (!o.h && !o.op && o.inteiro !== false) { const f = new THREE.Mesh(inteiro(name), m.material); f.userData.tile = name; if (o.dy) f.position.y = o.dy; m.add(f); }   // o.h: caixa de propósito menor
+      sobreposto(m); return m; },
+    // móvel de 2+ ladrilhos numa peça só: junto([['..._8', 0, 0], ['..._9', 1, 0]], i, j). Sprite composto em pé na âncora, como o inteiro() acima.
+    junto(partes, i, j, o = {}) { const t = composto(partes), { w, h, ax, ay } = t.userData, H = new THREE.Vector3(1, 0, 1).normalize();
+      const di = partes.reduce((a, p) => a + p[1], 0) / partes.length, dj = partes.reduce((a, p) => a + p[2], 0) / partes.length;
+      const cx = (di - dj) * 64, cy = (di + dj) * 32, pos = [], uv = [], idx = [];   // dobra (parede → chão) no centro do grupo
+      [0, ay + cy, h].forEach(py => [0, w].forEach(px => { const v = (ay + cy - py) * K, p = RT.clone().multiplyScalar((px - ax - cx) * K);
+        if (v >= 0) p.y = v / UP.y; else p.addScaledVector(H, -v / D.y); p.addScaledVector(D, .1); pos.push(p.x + di, p.y, p.z + dj); uv.push(px / w, 1 - py / h); }));
+      for (let k = 0; k < 2; k++) { const q = k * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+      const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: .45, side: THREE.DoubleSide }); m.userData.tint = new THREE.Color(o.tint || '#ffffff'); m.color.copy(m.userData.tint); MATS.push(m);
+      const f = put(new THREE.Mesh(g, m), i, j, 0, partes[0][0]); sobreposto(f); return f; },
     // cadeira/sofá onde o personagem SENTA: assento baixo (caixa até a altura do assento) + encosto fino atrás.
     // Assim quem está sentado fica na frente do encosto e em cima do assento (sem o encosto "passar na frente" do corpo).
     // encosto: 'N' (encosto ao norte; cadeira virada para o sul, ry 0) ou 'W' (encosto a oeste; virada para o leste, ry π/2)
     assento(name, i, j, o = {}) { const g = new THREE.Group(), side = o.encosto || 'N', hs = o.hs || .5, H = autoH(name, .9, .9);
       const seat = new THREE.BoxGeometry(o.w || .9, hs, o.d || .9); seat.translate(o.dx || 0, hs / 2, o.dz || 0); project(seat, name);   // w/d/dx/dz: peças de móvel de 2 ladrilhos (cama) encostam uma na outra, sem fresta
-      const back = side === 'N' ? new THREE.BoxGeometry(o.w || .9, H, .14) : new THREE.BoxGeometry(.14, H, o.d || .9);   // 05/12 (Jose: poltrona sem a quina superior): o encosto tem o comprimento do assento (w/d); fixo em .9 cortava a quina do braço back.translate(side === 'W' ? -.38 : 0, H / 2, side === 'N' ? -.38 : 0); project(back, name);
+      const back = side === 'N' ? new THREE.BoxGeometry(o.w || .9, H, .14) : new THREE.BoxGeometry(.14, H, o.d || .9);   // 05/12 (Jose: poltrona sem a quina superior): o encosto tem o comprimento do assento (w/d); fixo em .9 cortava a quina do braço
+      back.translate(side === 'W' ? -.38 : 0, H / 2, side === 'N' ? -.38 : 0); project(back, name);
       const m = matProprio(name, o); g.add(new THREE.Mesh(seat, m), new THREE.Mesh(back, m)); g.children.forEach(c => { c.userData.tile = name; }); g.userData.hs = hs; sobreposto(g); return put(g, i, j, 0, name); },
     // sprite em pé, de frente para a câmera (árvores, postes, plantas finas), com a âncora no ponto (i, j) do chão
     placa(name, i, j, o = {}) { const [, , , , w, h] = META[name]; const g = new THREE.PlaneGeometry(w * K, h * K);

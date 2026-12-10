@@ -50,6 +50,15 @@
   "w_hammer": [
    "weapons/1handed/Hammer.x"
   ],
+  "w_dumbbell": [
+   "weapons/1handed/DumbBell.x"
+  ],
+  "w_barbell": [
+   "weapons/2handed/BarBell.x"
+  ],
+  "w_kitchenknife": [
+   "weapons/1handed/Knife.x"
+  ],
   "w_knife": [
    "weapons/1handed/HuntingKnife.x"
   ],
@@ -79,6 +88,9 @@
   ]
  },
  "tex": {
+  "w_dumbbell": "textures/weapons/1handed/DumbBell.png",
+  "w_barbell": "textures/weapons/2handed/BarBell.png",
+  "w_kitchenknife": "textures/weapons/1handed/Knife.png",
   "cowskel_butchered": "textures/Body/CowBull_Skeleton_Butchered.png",
   "w_shovel": "textures/weapons/2handed/Shovel.png",
   "w_hoe": "textures/weapons/2handed/GardenHoe.png",
@@ -196,10 +208,6 @@
   "car_pickup": [
    "vehicles/Vehicles_PickUpTruck.fbx",
    5.0
-  ],
-  "car_taxi": [
-   "vehicles/Vehicles_CarTaxi.fbx",
-   4.7
   ]
  },
  "clips": {
