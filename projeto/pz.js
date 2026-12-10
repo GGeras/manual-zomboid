@@ -346,11 +346,20 @@ export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]
 export function propMesh(name, texName) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName || name), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; return me; }
 // ---------- portas 3D do jogo (add_portas.py; B42 media/models_X/IsoObject, textura do jogo) ----------
 // A folha gira na dobradiça (osso DoorBone do jogo); batente e parede continuam sprites (tiles.js). g.userData.abrir(ang) abre (rad).
-export const PORTAS_3D = Object.keys(PORTAS.mesh).map(k => k.slice(6));
-export function porta(k) { const n = 'porta_' + k, m = MODELS.mesh[n]; if (!m) throw new Error('pz: porta 3D ausente: ' + k + ' (ver PORTAS_3D)');
-  const me = new THREE.Mesh(geom(n), material(tex(n), { alphaTest: .3 })); me.castShadow = true; me.receiveShadow = true;
-  const [px, py, pz] = m.piv, dob = new THREE.Group(), g = new THREE.Group(); me.position.set(-px, -py, -pz); dob.position.set(px, py, pz); dob.add(me); g.add(dob);
+export const PORTAS_3D = Object.keys(PORTAS.mesh).filter(k => !k.includes('__')).map(k => k.slice(6));
+// portões de cerca (cerca_<n>) e objetos parados (lavanderia) ficam em assets/pz/isoobjetos.js (3,8 MB): await PZ.loadIso() antes de usar
+let _iso = null; export const ISO_CERCAS = [], ISO_OBJETOS = [];
+export function loadIso() { return _iso || (_iso = import('./assets/pz/isoobjetos.js').then(m => { const o = m.default;
+  for (const k of Object.keys(o.mesh)) { if (k.startsWith('porta_') && !k.includes('__')) ISO_CERCAS.push(k.slice(6)); else if (k.startsWith('iso_')) ISO_OBJETOS.push(k.slice(4)); }
+  return addModelos(o); })); }
+export function porta(k) { const n = 'porta_' + k, m = MODELS.mesh[n]; if (!m) throw new Error('pz: porta 3D ausente: ' + k + ' (ver PORTAS_3D; cerca_*: await PZ.loadIso())');
+  const parte = nome => { const q = MODELS.mesh[nome], me = new THREE.Mesh(geom(nome), material(tex(q.tex || nome), { alphaTest: .3 })); me.castShadow = true; me.receiveShadow = true; return me; };
+  const [px, py, pz] = m.piv, dob = new THREE.Group(), g = new THREE.Group(); dob.position.set(px, py, pz); g.add(dob);
+  if (m.idx.length) { const me = parte(n); me.position.set(-px, -py, -pz); dob.add(me); }
+  if (MODELS.mesh[n + '__fixo']) g.add(parte(n + '__fixo'));   // poste do portão (osso PostBone): não gira
   g.userData.porta = k; g.userData.abrir = a => { dob.rotation.y = a; }; return g; }
+// objeto 3D parado do jogo (isoobjetos.js, await PZ.loadIso()): base no chão, centrado, escala do mundo (1 = unidade do jogo)
+export function objetoIso(k) { const n = 'iso_' + k; if (!MODELS.mesh[n]) throw new Error('pz: objeto 3D ausente: ' + k + ' (await PZ.loadIso())'); return itemModel(n, n, 1); }
 // ---------- armas do jogo (malhas originais) ----------
 // devolve a malha com o cabo na origem e a ponta para +z (mesma convenção do taco antigo), já na escala do personagem
 export function weapon(name, texName, s = 1.94) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true;

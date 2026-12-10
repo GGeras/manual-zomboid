@@ -298,12 +298,24 @@ def inventario():
                     k + sk['s'] + sk['h'] + v['h'], usos(re.escape(sk['s'])), 'imagem', "PZ.vehicle('%s-%s')" % (k[4:], sk['s']))
 
     # portas 3D do jogo (add_portas.py, B42 models_X/IsoObject; 10/12, 1ª pessoa): folha da porta com a textura do jogo, gira na dobradiça
-    if os.path.exists(os.path.join(PROJ, 'assets', 'pz', 'portas.js')):
-        px = ler_lfs('assets/pz/portas.js'); PX = json.loads(px[px.index('{'):px.rindex('}') + 1])['mesh']
+    # portões de cerca e objetos parados (isoobjetos.js, carregado com PZ.loadIso()): mesma regra; hash = malha + textura do jogo
+    _prev = ler('catalogo-prev.js')
+    for arq_js in ('portas.js', 'isoobjetos.js'):
+        if not os.path.exists(os.path.join(PROJ, 'assets', 'pz', arq_js)):
+            continue
+        px = ler_lfs('assets/pz/' + arq_js); PX = json.loads(px[px.index('{'):px.rindex('}') + 1])['mesh']
         for n, v in sorted(PX.items()):
+            if '__' in n:   # poste fixo do portão: vai junto da folha
+                continue
+            if n.startswith('iso_'):
+                k = n[4:]
+                add('movel.' + n, 'Objeto 3D do jogo: %s' % v['nome'], 'movel', 'assets/pz/%s#%s' % (arq_js, n),
+                    n + v['h'] + (bloco(_prev, 'isoPrev') or ''), usos(r"objetoIso\(\s*'%s'" % re.escape(k)), 'video', "await PZ.loadIso(); PZ.objetoIso('%s')" % k)
+                continue
             k = n[6:]
-            add('cenario.' + n, 'Porta 3D do jogo: %s (%s)' % (v['nome'], v['arq']), 'cenario', 'assets/pz/portas.js#' + n,
-                n + v['h'] + (bloco(ler('catalogo-prev.js'), 'portaPrev') or ''), usos(r"porta\(\s*'%s'" % re.escape(k)), 'video', "PZ.porta('%s')" % k)
+            add('cenario.' + n, '%s 3D do jogo: %s (%s)' % ('Portão' if k.startswith('cerca_') else 'Porta', v['nome'], v['arq']), 'cenario', 'assets/pz/%s#%s' % (arq_js, n),
+                n + v['h'] + (bloco(_prev, 'portaPrev') or ''), usos(r"porta\(\s*'%s'" % re.escape(k)), 'video',
+                ("await PZ.loadIso(); " if arq_js == 'isoobjetos.js' else '') + "PZ.porta('%s')" % k)
 
     # modelos 3D do jogo (models.js)
     _pz = ler('pz.js'); _a = _pz.find('const ITEM_ROT'); ITEM_ROT_TXT = _pz[_a:_pz.find('};', _a)] if _a >= 0 else ''
