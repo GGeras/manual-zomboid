@@ -2,7 +2,7 @@
 ep: 41
 tema: Cerâmica e vidro
 responsavel: jose
-status: rascunho
+status: aprovado
 nicho: Cerâmica e vidro
 build: B42.22
 fatos: [cer-fundir-vidro, cer-fornalha-vidro, cer-fornalha-fazer, cer-cadinho, cer-forno-fazer, cer-queimar, cer-fundir-areia, cer-tubo, cer-sopro, cer-molde-chapa, cer-vidraca-espelho, cer-ferro-fundido, cer-coque, cer-aco, cer-bigorna-fundir, cer-bigorna-molde, cer-livros, cer-traco]
