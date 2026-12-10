@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-10 · jose (Claude) · 1ª pessoa: prévia de análise `projeto/teste-fp-elementos.*` (rascunho: 13 portões, 6 portas, lavanderia e arrombar com pé de cabra vistos de perto); **pé de cabra do jogo** `objeto.w_crowbar` (`weapons/1handed/Crowbar.x` + textura, `add_meshes.py`)
 - 2026-12-10 · jose (Claude) · 1ª pessoa: **38 portões 3D do jogo** (`cenario.porta_cerca_<n>`, poste fixo + folha que gira, textura única do script do jogo) e a **lavanderia 3D** (`movel.iso_lavanderia`) em `assets/pz/isoobjetos.js` (`await PZ.loadIso()`); clipes de **arrombar porta com pé de cabra** (`s_crowbar_l*`, `s_crowbar_r_*`); portas usam a textura do script do jogo e saem com a imagem na orientação certa (V do glTF não invertido); corrige a vírgula perdida no `IDS` do `catalogo-prev.js` (prévias do catálogo voltavam erro)
 - 2026-12-10 · jose (Claude) · 1ª pessoa, busca inicial: tabela de `canal/primeira-pessoa.md` preenchida (15 linhas: o que existe no catálogo e o que falta no jogo); **portas 3D do jogo** (B42 `models_X/IsoObject/*.glb`, textura original; `pipeline/pz/add_portas.py` → `assets/pz/portas.js`, `PZ.porta()`, 11 itens `cenario.porta_*` com prévia abrindo); clipes `s_lootmid` e `s_loothigh` (pegar item a meia altura e no alto); porta em cena no `teste-fp.js`
 - 2026-12-10 · bruno (Claude) · Céu 1ª pessoa: `projeto/ceus/ceu-suave.png` (versão 2K escolhida) em 1920×480, no limite do Reels (1080×1920), mais leve
