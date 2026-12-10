@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-10 · bruno (Claude) · Sandbox: móveis viram modelos 3D no formato da peça, com a textura de cada face tirada do desenho do jogo, sem esticar (cinza onde não há desenho); `projeto/pipeline/pz/moveis3d.py`.
 - 2026-12-10 · jose (Claude) · Capa do teaser no estilo **1ª pessoa** (aprovado): gerador `projeto/capas/capa1p/` em 1080×1920; regra nova: **resolução máxima = a do Reels (1080×1920)**, sem 2×/4K, em `canal/padrao-capas.md`, doc 16 e `CLAUDE.md`
 - 2026-12-10 · jose (Claude) · Capa do teaser "Diário de sobrevivente": cena `diario` no `capa3d.js`, grupo avulso TEASER no `gerar_capas.py` (`num`/`rotulo`/`marca` no lugar de EP/número/selo; motivo de pautas e 34 riscos de dias); corrige as cabeças do `capa3d.js` em 2× (agora no tamanho real do canvas)
 - 2026-12-10 · jose (Claude) · `canal/processo/16-video-3d-qualidade-e-custo.md`: regras e lições do teaser para vídeo 3D (qualidade, áudio, processo, código, capa avulsa) + atalhos no `CLAUDE.md` (regra 17, economia de tokens)

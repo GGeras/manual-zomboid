@@ -3,7 +3,6 @@
  * Itens do catálogo entram por `modelo(obj)`; sem modelo, caixa no tamanho ocupado (marcador provisório).
  */
 import * as THREE from 'three'
-import { orientarSprites } from './giro'
 import type { Cena, Objeto, Parede } from './cena'
 import { tamanhoGirado } from './cena'
 import { estadoSol } from './sol'
@@ -50,8 +49,6 @@ export const MARCADOR: Record<string, { cor: string; altura: number }> = {
 const marcador = (cat: string) => MARCADOR[cat] ?? { cor: '#999999', altura: 0.6 }
 
 export type OpcoesMontagem = {
-  /** de que lado a câmera olha (0 = vista do jogo), ver giro.ts */
-  quadrante?: number
   /** Andar em edição: os de cima somem, os de baixo ficam. */
   andarVisivel?: number
   /** Mesh do catálogo; null = marcador. */
@@ -131,7 +128,6 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
     let altura = marcador(o.categoria).altura
     if (real) {
       g.add(real)
-      orientarSprites(g, op.quadrante ?? 0) // móvel: o desenho do lado que a câmera vê
       altura = new THREE.Box3().setFromObject(real).max.y
     } else {
       const mk = marcador(o.categoria)

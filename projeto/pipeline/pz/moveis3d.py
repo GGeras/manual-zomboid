@@ -1,0 +1,273 @@
+"""moveis3d.py — móveis em 3D de verdade para a Sandbox: caixas no formato da peça, com a textura de cada face tirada do desenho
+do jogo que a enxerga de frente (sem esticar). O que nenhum desenho mostra fica em preto e branco, não inventado.
+
+O formato de cada tipo está em TIPOS; as medidas são ajustadas sozinhas até o contorno bater com os desenhos (os lados vêm de
+assets/tiles/giros.js). Saída: assets/tiles/moveis3d.json = { itens: {sprite: {m, base}}, modelos: {m: {caixas, tex}} }.
+Uso (pasta projeto): python pipeline/pz/moveis3d.py [--folha out/moveis3d.png]
+"""
+import base64, io, json, math, os, re, sys
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+PROJ = os.path.dirname(os.path.dirname(AQUI))
+TILES = os.path.join(PROJ, 'assets', 'tiles')
+
+PY = 64 * math.sqrt(2) * math.sqrt(1 - (0.82 ** 2) / (2 + 0.82 ** 2))   # px por unidade de altura (mesma câmera do tiles.js)
+DIR = np.array([1.0, 64 / PY, 1.0])                                        # para a câmera: não muda a posição na tela
+DENS = 96                                                                  # texels por unidade
+CINZA, TRACO = (205, 205, 205), (45, 45, 45)
+
+# ---------- formatos (frente = +z; caixa = [x0, x1, y0, y1, z0, z1] em tiles, chão em y = 0) ----------
+def _base(p):
+    return p['cx'] - p['w'] / 2, p['cx'] + p['w'] / 2, p['cz'] - p['d'] / 2, p['cz'] + p['d'] / 2
+
+def caixa(p):
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, 0, p['h'], z0, z1]]
+
+def suspensa(p):
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, p['yb'], p['yb'] + p['h'], z0, z1]]
+
+def aereo(p):
+    """Armário de parede: encostado no fundo."""
+    return suspensa({**p, 'cz': -.5 + p['d'] / 2})
+
+def fogao(p):
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, 0, p['h'], z0, z1], [x0, x1, p['h'], p['h'] + p['hf'], z0, z0 + p['tf']]]
+
+def poltrona(p):
+    x0, x1, z0, z1 = _base(p)
+    zc, a = z0 + p['te'], p['lb']
+    return [[x0 + a, x1 - a, 0, p['hs'], zc, z1], [x0, x1, 0, p['he'], z0, zc],
+            [x0, x0 + a, 0, p['hb'], zc, z1], [x1 - a, x1, 0, p['hb'], zc, z1]]
+
+def cadeira(p):
+    x0, x1, z0, z1 = _base(p)
+    l, y = p['l'], p['hs'] - p['ta']
+    pes = [[a, a + l, 0, y, b, b + l] for a in (x0, x1 - l) for b in (z0, z1 - l)]
+    return pes + [[x0, x1, y, p['hs'], z0, z1], [x0, x1, p['hs'], p['he'], z0, z0 + p['te']]]
+
+def mesa(p):
+    """Metade de mesa de 2 ladrilhos: tampo e os 2 pés da ponta."""
+    x0, x1, z0, z1 = _base(p)
+    l, y = p['l'], p['h'] - p['t']
+    return [[x0, x1, y, p['h'], z0, z1], [x0, x0 + l, 0, y, z0, z0 + l], [x0, x0 + l, 0, y, z1 - l, z1]]
+
+def pia(p):
+    x0, x1, z0, z1 = _base(p)
+    y1 = p['yb'] + p['h']
+    return [[x0, x1, p['yb'], y1, z0, z1], [p['cx'] - .06, p['cx'] + .06, y1, y1 + p['hf'], z0, z0 + .12]]
+
+# medida: (inicial, mínimo, máximo)
+PLANTA = {'w': (.8, .3, 1.1), 'd': (.8, .2, 1.1), 'cx': (0, -.35, .35), 'cz': (0, -.35, .35)}
+TIPOS = {
+    'caixa': (caixa, {'h': (.9, .15, 2.3)}),
+    # fora do chão a altura e a posição se confundem na tela: o centro fica preso
+    'tv': (suspensa, {'h': (.5, .2, 1), 'yb': (.3, 0, 1.3), 'cx': (0, 0, 0), 'cz': (0, 0, 0)}),
+    'aereo': (aereo, {'h': (.7, .3, 1.2), 'yb': (1.5, .8, 2.2), 'cx': (0, 0, 0), 'cz': (0, 0, 0)}),
+    'fogao': (fogao, {'h': (1, .4, 1.5), 'hf': (.2, .05, .5), 'tf': (.12, .05, .3)}),
+    'poltrona': (poltrona, {'hs': (.45, .2, .8), 'he': (.9, .5, 1.4), 'hb': (.65, .3, 1), 'te': (.2, .08, .4), 'lb': (.18, .06, .3)}),
+    'cadeira': (cadeira, {'hs': (.5, .25, .8), 'he': (1.2, .7, 1.7), 'ta': (.1, .05, .2), 'te': (.08, .04, .2), 'l': (.08, .04, .16)}),
+    'mesa': (mesa, {'h': (.9, .4, 1.3), 't': (.1, .05, .25), 'l': (.1, .05, .2)}),
+    'pia': (pia, {'h': (.12, .05, .35), 'yb': (.8, 0, 1.3), 'hf': (.2, .02, .45)}),
+}
+
+def tipo_de(sprite):
+    for prefixo, t in (('appliances_cooking', 'fogao'), ('fixtures_sinks', 'pia'), ('furniture_tables_high', 'mesa'),
+                       ('appliances_television', 'tv'), ('fixtures_counters_01_2', 'aereo'),
+                       ('furniture_seating_indoor_01_5', 'cadeira'), ('furniture_seating', 'poltrona')):
+        if sprite.startswith(prefixo):
+            return t
+    return 'caixa'
+
+
+# ---------- câmera ----------
+def girar(pontos, lado):
+    """Gira em torno do eixo vertical: lado 0..3 = frente em S, E, N, W."""
+    c, s = round(math.cos(lado * math.pi / 2)), round(math.sin(lado * math.pi / 2))
+    p = np.asarray(pontos, float)
+    return np.stack([p[..., 0] * c + p[..., 2] * s, p[..., 1], -p[..., 0] * s + p[..., 2] * c], -1)
+
+def girar_caixa(b, lado):
+    v = girar([[b[0], b[2], b[4]], [b[1], b[3], b[5]]], lado)
+    lo, hi = v.min(0), v.max(0)
+    return [lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]]
+
+def tela(p):
+    return np.stack([64 + (p[..., 0] - p[..., 2]) * 64, 224 + (p[..., 0] + p[..., 2]) * 32 - p[..., 1] * PY], -1)
+
+
+# ---------- ajuste das medidas ----------
+def contorno(caixas, lado):
+    im = Image.new('1', (128, 256))
+    d = ImageDraw.Draw(im)
+    for b in caixas:
+        x0, x1, y0, y1, z0, z1 = girar_caixa(b, lado)
+        for face in ([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)],
+                     [(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)],
+                     [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]):
+            d.polygon([tuple(v) for v in tela(np.array(face))], fill=1)
+    return np.array(im)
+
+def ajustar(tipo, vistas):
+    forma, medidas = TIPOS[tipo]
+    medidas = {**PLANTA, **medidas}
+    mascaras = {lado: np.array(im)[..., 3] >= 200 for lado, im in vistas.items()}
+    def nota(p):
+        c = forma(p)
+        total = 0.0
+        for lado, m in mascaras.items():
+            s = contorno(c, lado)
+            total += (s & m).sum() / max(1, (s | m).sum())
+        return total / len(mascaras)
+    p = {k: v[0] for k, v in medidas.items()}
+    melhor = nota(p)
+    for passo in (.16, .08, .04, .02, .01):
+        mudou = True
+        while mudou:
+            mudou = False
+            for k, (_, lo, hi) in medidas.items():
+                for sinal in (passo, -passo):
+                    q = {**p, k: min(hi, max(lo, p[k] + sinal))}
+                    n = nota(q)
+                    if n > melhor + 1e-4:
+                        p, melhor, mudou = q, n, True
+    return forma(p), melhor
+
+
+# ---------- textura ----------
+def face(b, i):
+    """Pontos de uma face na ordem do BoxGeometry (+x -x +y -y +z -z): (origem, eixo u, eixo v, normal); v sobe na imagem."""
+    x0, x1, y0, y1, z0, z1 = b
+    X, Y, Z = np.array([x1 - x0, 0, 0]), np.array([0, y1 - y0, 0]), np.array([0, 0, z1 - z0])
+    return [((x1, y0, z1), -Z, Y, (1, 0, 0)), ((x0, y0, z0), Z, Y, (-1, 0, 0)), ((x0, y1, z1), X, -Z, (0, 1, 0)),
+            ((x0, y0, z0), X, Z, (0, -1, 0)), ((x0, y0, z1), X, Y, (0, 0, 1)), ((x1, y0, z0), -X, Y, (0, 0, -1))][i]
+
+def tapado(p, caixas, propria):
+    """O raio do ponto até a câmera bate em outra caixa?"""
+    fora = np.zeros(p.shape[:-1], bool)
+    for k, b in enumerate(caixas):
+        if k == propria:
+            continue
+        lo = np.array([b[0], b[2], b[4]]) + .004
+        hi = np.array([b[1], b[3], b[5]]) - .004
+        t0, t1 = (lo - p) / DIR, (hi - p) / DIR
+        entra, sai = np.minimum(t0, t1).max(-1), np.maximum(t0, t1).min(-1)
+        fora |= (sai > np.maximum(entra, 0))
+    return fora
+
+def pintar(caixas, k, i, vistas):
+    origem, eu, ev, normal = face(caixas[k], i)
+    larg = max(3, round(float(np.linalg.norm(eu)) * DENS))
+    alt = max(3, round(float(np.linalg.norm(ev)) * DENS))
+    u = (np.arange(larg) + .5) / larg
+    v = 1 - (np.arange(alt) + .5) / alt
+    pontos = np.array(origem) + u[None, :, None] * eu + v[:, None, None] * ev
+    cor = np.zeros((alt, larg, 4), np.uint8)
+    pronto = np.zeros((alt, larg), bool)
+    visto = np.zeros((alt, larg), bool)   # algum desenho olha para este ponto sem nada na frente
+    for lado, im in sorted(vistas.items()):
+        n = girar(normal, lado)
+        if not (n[0] > .5 or n[1] > .5 or n[2] > .5):
+            continue
+        a = np.array(im)
+        p = girar(pontos - np.array(normal) * .002, lado)
+        giradas = [girar_caixa(b, lado) for b in caixas]
+        livre = ~tapado(p, giradas, k)
+        t = tela(girar(pontos, lado) - girar(np.array(normal) * .008, lado))
+        # 0 primeiro; vizinhos cobrem o erro de 1 ou 2 px do ajuste na borda
+        for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2)):
+            x = np.clip((t[..., 0] + dx).astype(int), 0, a.shape[1] - 1)
+            y = np.clip((t[..., 1] + dy).astype(int), 0, a.shape[0] - 1)
+            serve = livre & ~pronto & (a[y, x, 3] >= 200)
+            cor[serve] = a[y[serve], x[serve]]
+            pronto |= serve
+        visto |= livre
+    falta = ~pronto & ~visto               # ninguém mostra: preto e branco (transparente de verdade fica transparente)
+    if i == 3 and caixas[k][2] < .02:      # fundo de peça no chão: nunca aparece e vazaria pelas quinas
+        return Image.fromarray(cor, 'RGBA')
+    fechar_bordas(cor, pronto)
+    cor[falta] = (*CINZA, 255)
+    if falta.mean() > .5:
+        borda = np.zeros_like(falta)
+        borda[[0, -1], :] = borda[:, [0, -1]] = True
+        cor[borda & falta] = (*TRACO, 255)
+    return Image.fromarray(cor, 'RGBA')
+
+
+def fechar_bordas(cor, pronto, faixa=6):
+    """O ajuste erra 1 ou 2 px no contorno: perto da borda da face, o vazio copia o vizinho. Vão no meio (ripas) fica aberto."""
+    alt, larg = pronto.shape
+    banda = np.zeros_like(pronto)
+    banda[:faixa], banda[-faixa:], banda[:, :faixa], banda[:, -faixa:] = True, True, True, True
+    cheio = pronto.copy()
+    for _ in range(faixa):
+        for eixo, passo in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            vizinho, cores = np.roll(cheio, passo, eixo), np.roll(cor, passo, eixo)
+            borda = [slice(None), slice(None)]
+            borda[eixo] = 0 if passo == 1 else -1
+            vizinho[tuple(borda)] = False
+            novo = banda & ~cheio & vizinho
+            cor[novo] = cores[novo]
+            cheio |= novo
+
+
+def montar(caixas, vistas):
+    faces = [[pintar(caixas, k, i, vistas) for i in range(6)] for k in range(len(caixas))]
+    # empacota em prateleiras de 512 px com 2 px de folga
+    todas = sorted(((f.height, k, i) for k, fs in enumerate(faces) for i, f in enumerate(fs)), reverse=True)
+    x = y = linha = 0
+    lugar = {}
+    for _, k, i in todas:
+        f = faces[k][i]
+        if x + f.width + 2 > 512:
+            x, y, linha = 0, y + linha, 0
+        lugar[k, i] = (x + 1, y + 1)
+        x, linha = x + f.width + 2, max(linha, f.height + 2)
+    atlas = Image.new('RGBA', (512, y + linha), (0, 0, 0, 0))
+    for (k, i), (px, py) in lugar.items():
+        atlas.paste(faces[k][i], (px, py))
+    H = atlas.height
+    saida = []
+    for k, b in enumerate(caixas):
+        uv = []
+        for i in range(6):
+            px, py = lugar[k, i]
+            f = faces[k][i]
+            uv.append([round(px / 512, 5), round(1 - (py + f.height) / H, 5), round((px + f.width) / 512, 5), round(1 - py / H, 5)])
+        x0, x1, y0, y1, z0, z1 = (float(v) for v in b)
+        saida.append([*[round(v, 4) for v in (x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)], uv])
+    buf = io.BytesIO()
+    atlas.save(buf, 'PNG', optimize=True)
+    return saida, 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+
+
+def main():
+    giros = json.loads(open(os.path.join(TILES, 'giros.js'), encoding='utf-8').read().split('export default ')[1].rstrip().rstrip(';'))
+    cat = json.load(open(os.path.join(PROJ, 'catalogo', 'catalogo.json'), encoding='utf-8'))['itens']
+    moveis = [i['arquivo'].split('#')[1] for i in cat if i['categoria'] == 'movel' and 'orient.js#' in i['arquivo']]
+    itens, modelos = {}, {}
+    for t in moveis:
+        lados = giros.get(t) or [t, None, None, None]
+        chave = next(n for n in lados if n)
+        itens[t] = {'m': chave, 'base': lados.index(t)}
+        if chave in modelos:
+            continue
+        vistas = {i: Image.open(os.path.join(TILES, n + '.png')).convert('RGBA') for i, n in enumerate(lados) if n}
+        tipo = tipo_de(chave)
+        caixas, nota = ajustar(tipo, vistas)
+        c, tex = montar(caixas, vistas)
+        modelos[chave] = {'caixas': c, 'tex': tex}
+        print(f'{chave:36} {tipo:9} lados={len(vistas)} contorno={nota:.2f}')
+    saida = os.path.join(TILES, 'moveis3d.json')
+    with open(saida, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump({'itens': itens, 'modelos': modelos}, f, separators=(',', ':'))
+    print(f'{len(itens)} móveis, {len(modelos)} modelos, {os.path.getsize(saida) // 1024} KB')
+
+
+if __name__ == '__main__':
+    main()

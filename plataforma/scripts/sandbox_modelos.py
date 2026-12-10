@@ -7,7 +7,7 @@
 Bucket privado 'catalogo', pasta modelos/:
   itens/<Cat>.json          <- projeto/assets/pz/itens/<Cat>.js      (objetos: malha + textura)
   itens/_models.json        <- as malhas de models.js que o catálogo coloca numa cena (campo "cena")
-  tiles/meta.json + giros.json + <n>.png <- projeto/assets/tiles/    (móveis: sprite do jogo numa caixa 3D, 4 lados)
+  tiles/meta.json + moveis3d.json + <n>.png <- projeto/assets/tiles/ (móveis: modelo em caixas com a textura do jogo)
   veiculos/_index.json, <car>.json, skins/<s>.png <- projeto/assets/pz/veiculos/
   figuras/<id>.json         <- projeto/out/figuras/ (animais, zumbis, personagem; gerar antes: node pipeline/figuras.mjs)
 Pula o que já está no ar com o mesmo hash (modelos/_hash.json).
@@ -61,7 +61,7 @@ def arquivos():
             yield f'itens/{p.stem}.json', p, 'application/json', True
     yield 'itens/_models.json', ASSETS / 'pz' / 'models.js', 'application/json', models_json
     yield 'tiles/meta.json', ASSETS / 'tiles' / 'meta.js', 'application/json', True
-    yield 'tiles/giros.json', ASSETS / 'tiles' / 'giros.js', 'application/json', True
+    yield 'tiles/moveis3d.json', ASSETS / 'tiles' / 'moveis3d.json', 'application/json', False
     for p in sorted((ASSETS / 'tiles').glob('*.png')):
         yield f'tiles/{p.name}', p, 'image/png', False
     V = ASSETS / 'pz' / 'veiculos'

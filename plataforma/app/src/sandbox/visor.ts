@@ -7,7 +7,6 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Camera, Cena, Lado, Objeto } from './cena'
 import { tamanhoGirado } from './cena'
-import { orientarSprites, quadrante } from './giro'
 import { ALTURA_ANDAR, montarCena, montarLuz, type OpcoesMontagem } from './montador'
 
 const TECLAS_VOO = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyC', 'ShiftLeft', 'ShiftRight'])
@@ -48,7 +47,6 @@ export class Visor {
   private teclas = new Set<string>()
   private olhando: { x: number; y: number } | null = null
   private antes = 0
-  private lado = 0
   private solta = new AbortController()
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -70,13 +68,7 @@ export class Visor {
       this.quadro = requestAnimationFrame(laco)
       this.voar(Math.min(0.1, (agora - this.antes) / 1000))
       this.antes = agora
-      if (this.controles.update() || this.sujo) {
-        const { position: p } = this.camera, a = this.controles.target
-        const q = quadrante(p.x - a.x, p.z - a.z)
-        if (q !== this.lado) { this.lado = q; orientarSprites(this.scene, q) }
-        this.renderer.render(this.scene, this.camera)
-        this.sujo = false
-      }
+      if (this.controles.update() || this.sujo) { this.renderer.render(this.scene, this.camera); this.sujo = false }
     }
     laco()
   }
@@ -156,7 +148,7 @@ export class Visor {
     this.cena = c
     this.andar = andar
     if (this.conteudo) { this.scene.remove(this.conteudo); descartar(this.conteudo) }
-    this.conteudo = montarCena(c, { ...op, andarVisivel: andar, quadrante: this.lado })
+    this.conteudo = montarCena(c, { ...op, andarVisivel: andar })
     this.scene.add(this.conteudo)
     if (mudouLuz) {
       if (this.luz) this.scene.remove(this.luz)
@@ -312,7 +304,7 @@ export class Visor {
         const m = new THREE.Mesh(new THREE.BoxGeometry(w - 0.04, 0.06, d - 0.04), mat)
         m.position.set(p.obj.x + w / 2, y + 0.08, p.obj.z + d / 2)
         this.previa.add(m)
-        if (p.modelo) { this.previa.add(fantasma(p.modelo, p.obj, y)); orientarSprites(this.previa, this.lado) }
+        if (p.modelo) this.previa.add(fantasma(p.modelo, p.obj, y))
       }
     }
     this.sujo = true
