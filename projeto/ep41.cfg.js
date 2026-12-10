@@ -69,7 +69,7 @@ window.EP = {
     // 2 — só a simples (ou melhor) funde vidro
     modal(2, 'QUEM FUNDE VIDRO', 'Item_Ceramic_Crucible_Fired_Molten', [['tile:crafted_01_112', 'Fornalha Primitiva', 'só ferro', W(2, 'A primitiva')], [SIM, 'Fornalha Simples', 'ferro e vidro', W(2, 'simples')], ['comp:blast', 'Fornalha Avançada', 'ferro e vidro', W(2, 'ou melhor')]]);
     // 3 — o que cada uma leva
-    modal(3, 'CONSTRUIR FORNALHA', SIM, [[null, 'FORNALHA SIMPLES', '', W(3, 'A simples'), null, 1], ['Item_RoughBlock', 'Blocos de Pedra', '40', W(3, 'quarenta')], ['Item_Clay', 'Concreto', '', W(3, 'concreto')], [null, 'FORNALHA PRIMITIVA', '', W(3, 'A primitiva'), null, 1], ['Item_Clay', 'Argilas', '6', W(3, 'seis')], ['Item_Rock', 'Pedras', '4', W(3, 'quatro pedras')]]);
+    modal(3, 'CONSTRUIR FORNALHA', SIM, [[null, 'FORNALHA SIMPLES', '', W(3, 'A simples'), null, 1], ['Item_RoughBlock', 'Blocos de Pedra', '40', W(3, 'quarenta')], ['Item_MetalBucket_Concrete', 'Concreto', '', W(3, 'concreto')], [null, 'FORNALHA PRIMITIVA', '', W(3, 'A primitiva'), null, 1], ['Item_Clay', 'Argilas', '6', W(3, 'seis')], ['Item_Rock', 'Pedras', '4', W(3, 'quatro pedras')]]);
     // 4 — areia no lugar do caco
     modal(4, 'FORNALHA SIMPLES', SIM, [['Item_Sandbag', 'Saco de Areia', '1', W(4, 'um saco')], ['Item_Charcoal', 'Carvão', '2', W(4, 'dois')], ['Item_Ceramic_Crucible_Fired', 'Cadinho Pequeno', 'vazio', W(4, 'areia')], ['Item_Ceramic_Crucible_Fired_Molten', 'Cadinho c/ Vidro Fundido', '✓', W(4, 'carvões')]]);
     // 5 — torno de oleiro
