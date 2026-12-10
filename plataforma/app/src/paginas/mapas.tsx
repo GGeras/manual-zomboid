@@ -16,6 +16,29 @@ const registrado = (i: ItemCatalogo) => !!i.lugar?.lugar
 const travado = (i: ItemCatalogo) => /travad/i.test(i.lugar?.status ?? '')
 
 /* ---------- lista de lugares ---------- */
+// elementos que vão nos cenários (clima, chuva, neblina, sprites por família): sem mapa, ficam numa seção separada abaixo dos lugares (10/12)
+function CartaoElemento({ i }: { i: ItemCatalogo }) {
+  const { data: url } = usePrevia(i.previa_path)
+  return (
+    <li>
+      <Link to={`/catalogo?id=${encodeURIComponent(i.id)}`} className="block overflow-hidden rounded-lg border border-borda hover:border-osso-2">
+        <div className="aspect-[4/3] bg-chao">
+          {!url ? <p className="grid size-full place-items-center px-4 text-center text-xs text-apagado">Sem prévia ainda</p>
+            : i.previa === 'video' ? <video src={url} className="size-full object-cover" muted loop autoPlay playsInline preload="metadata" />
+            : <img src={url} alt="" className="size-full object-cover" loading="lazy" />}
+        </div>
+        <div className="p-3">
+          <h2 className="truncate font-semibold">{i.nome}</h2>
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-osso-2">
+            <Ponto cor={ETAPA[i.etapa].cor} />{ETAPA[i.etapa].nome} · {i.categoria}
+            {i.notas_abertas > 0 && <> · {i.notas_abertas} anotaç{i.notas_abertas === 1 ? 'ão' : 'ões'}</>}
+          </p>
+        </div>
+      </Link>
+    </li>
+  )
+}
+
 function Cartao({ i, nichos }: { i: ItemCatalogo; nichos: string[] }) {
   const { data: url } = usePrevia(i.mapa ? i.previa_path : null)
   return (
@@ -311,12 +334,16 @@ export function Mapas() {
     return item ? <Lugar item={item} itens={itens!} nichos={nichos} /> : <Vazio>Lugar não encontrado. <Link to="/mapas" className="underline">Voltar</Link>.</Vazio>
   }
   const doNicho = (i: ItemCatalogo) => !filtro || (nichos[i.id] ?? []).some((n) => chaveNicho(n) === chaveNicho(filtro))
-  const reg = lugares.filter(registrado).filter(doNicho), resto = lugares.filter((i) => !registrado(i)).filter(doNicho)
+  // lugar = cenário com mapa ou no registro; o resto do cenário (sprites, raio) e o clima vão para "Elementos dos cenários", abaixo
+  const lugar = (i: ItemCatalogo) => registrado(i) || !!i.mapa
+  const reg = lugares.filter(registrado).filter(doNicho), resto = lugares.filter((i) => !registrado(i) && lugar(i)).filter(doNicho)
+  const elementos = (itens ?? []).filter((i) => i.categoria === 'clima' || (i.categoria === 'cenario' && !lugar(i)))
+    .sort((a, b) => a.categoria.localeCompare(b.categoria) || a.nome.localeCompare(b.nome))
   const usados = opcoesNichos(Object.values(nichos)).filter((n) => Object.values(nichos).some((l) => l.some((x) => chaveNicho(x) === chaveNicho(n))))
   return (
     <div>
       <h1 className="text-xl font-semibold">Mapas</h1>
-      <p className="mt-1 text-sm text-osso-2">Lugares de gravação: mapa grande de cada um, status e elementos. Clique num lugar para arrastar o mapa e anotar no ponto.</p>
+      <p className="mt-1 text-sm text-osso-2">Lugares de gravação: mapa grande de cada um, status e elementos. Clique num lugar para arrastar o mapa e anotar no ponto. Abaixo, os elementos que entram nos cenários (clima, neblina, sprites).</p>
       <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por nicho">
         <span className="hud text-apagado">Nicho</span>
         <button onClick={() => setFiltro(null)} aria-pressed={!filtro} className={chip(!filtro)}>Todos</button>
@@ -328,6 +355,11 @@ export function Mapas() {
       {resto.length > 0 && (<>
         <h2 className="hud mt-6 mb-2 text-apagado">Outros cenários do código ({resto.length})</h2>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{resto.map((i) => <Cartao key={i.id} i={i} nichos={nichos[i.id] ?? []} />)}</ul>
+      </>)}
+      {!filtro && elementos.length > 0 && (<>
+        <h2 className="hud mt-8 mb-1 text-apagado">Elementos dos cenários ({elementos.length})</h2>
+        <p className="mb-2 text-xs text-apagado">Clima, chuva, neblina e sprites do jogo que entram nos lugares. Clique para revisar no catálogo.</p>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{elementos.map((i) => <CartaoElemento key={i.id} i={i} />)}</ul>
       </>)}
     </div>
   )
