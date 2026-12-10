@@ -257,7 +257,8 @@ def inventario():
     # cenários, clima e objetos de cenarios.js
     CLIMA = {'neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'calor', 'calorOff', 'clarao', 'clima', 'luzInterior', 'coneLuz', 'neblina'}
     OBJ = {'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'}
-    UTIL = {'camOn', 'rota', 'VEL', 'PISO'}  # ajudantes, não são elementos visuais
+    UTIL = {'camOn', 'rota', 'VEL', 'PISO',  # ajudantes, não são elementos visuais
+            'ARBUSTO_FRUTA', 'animalParado', 'borda', 'enfeita'}  # 10/12: auxiliares dos lugares (lista de arbustos, animal parado, mato de borda, enfeite), não cenários
     # revisão 07/12 (Jose: "apagar cenário/elemento, ruído"): saem do catálogo; o código fica (episódios publicados usam)
     RUIDO = {'casaFora', 'centro', 'cercado', 'condominio', 'praca', 'quarto', 'sobrado'}
     for n in re.findall(r'^export (?:function|const) (\w+)', cen, re.M):
