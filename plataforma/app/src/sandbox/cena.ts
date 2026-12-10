@@ -12,6 +12,8 @@ export const VERSAO_CENA = 1
 export type Rot = 0 | 1 | 2 | 3
 export type Lado = 'n' | 'o'
 export type Abertura = 'porta' | 'janela'
+import { HORA_DA_LUZ, luzDaHora, normalizarHora } from './sol'
+
 export type Luz = 'dia' | 'entardecer' | 'noite'
 export type V3 = [number, number, number]
 
@@ -39,12 +41,20 @@ export type Cena = {
   largura: number
   profundidade: number
   andares: number
+  /** Período (derivado de `hora`; mantido para quem só lê o nome). */
   luz: Luz
+  /** Hora do dia, 0–24: define direção, altura e cor do sol. */
+  hora: number
+  /** Bússola do cenário em graus: para onde fica o leste (0 = +x do grid). */
+  rumo: number
   pisos: Piso[]
   paredes: Parede[]
   objetos: Objeto[]
   camera: Camera | null
 }
+
+/** Hora + o período que combina com ela. */
+export const comHora = (hora: number) => ({ hora: normalizarHora(hora), luz: luzDaHora(hora) })
 
 export const LIMITE_TERRENO = 100
 export const LIMITE_ANDARES = 4
@@ -53,7 +63,7 @@ export function novaCena(nome = 'Cenário sem nome', largura = 20, profundidade 
   return {
     versao: VERSAO_CENA, nome, nicho: null,
     largura: limitar(largura, 1, LIMITE_TERRENO), profundidade: limitar(profundidade, 1, LIMITE_TERRENO),
-    andares: 1, luz: 'dia', pisos: [], paredes: [], objetos: [], camera: null,
+    andares: 1, luz: 'dia', hora: 13, rumo: 0, pisos: [], paredes: [], objetos: [], camera: null,
   }
 }
 
@@ -276,7 +286,8 @@ export function lerCena(texto: string): Cena {
   let cena: Cena = {
     ...novaCena(String(c.nome ?? 'Cenário'), c.largura, c.profundidade),
     nicho: typeof c.nicho === 'string' ? c.nicho : null,
-    luz: c.luz === 'noite' || c.luz === 'entardecer' ? c.luz : 'dia',
+    ...comHora(num(c.hora) ? c.hora : HORA_DA_LUZ[c.luz === 'noite' || c.luz === 'entardecer' ? c.luz : 'dia']),
+    rumo: num(c.rumo) ? ((c.rumo % 360) + 360) % 360 : 0,
     camera: lerCamera(c.camera),
   }
   cena = definirAndares(cena, c.andares)

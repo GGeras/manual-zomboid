@@ -3,8 +3,9 @@
  * Itens do catálogo entram por `modelo(obj)`; sem modelo, caixa no tamanho ocupado (marcador provisório).
  */
 import * as THREE from 'three'
-import type { Cena, Luz, Objeto, Parede } from './cena'
+import type { Cena, Objeto, Parede } from './cena'
 import { tamanhoGirado } from './cena'
+import { estadoSol } from './sol'
 import { ALTURA_PAREDE_JOGO, projetarUV, type SpriteTile } from './projecao'
 
 /** Andar = altura de uma parede do jogo, como no tiles.js (2º andar em WALL_H). */
@@ -34,7 +35,6 @@ export const TEXTURAS_PAREDE: Record<string, { nome: string; cor: string; sprite
   tora: { nome: 'Toras', cor: '#7a5a3a', sprites: [0, 1, 2, 8, 9].map((i) => 'walls_logs_' + i) },
 }
 /** Tom dos sprites (já vêm iluminados pelo jogo), como tileLuz() do tiles.js. */
-const TOM_SPRITE: Record<Luz, string> = { dia: '#ffffff', entardecer: '#e8c4a0', noite: '#6a7290' }
 
 /** Cor e altura do marcador provisório por categoria do catálogo. */
 export const MARCADOR: Record<string, { cor: string; altura: number }> = {
@@ -81,7 +81,7 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
   const topo = op.andarVisivel ?? c.andares - 1
 
   // pisos: um InstancedMesh por sprite (ou cor de teste) e andar
-  const tom = TOM_SPRITE[c.luz]
+  const tom = estadoSol(c.hora, c.rumo).tom
   const grupos = new Map<string, { andar: number; sprite: SpriteTile | null; cor: string; tiles: { x: number; z: number }[] }>()
   for (const p of c.pisos) {
     if (p.andar > topo) continue
@@ -195,26 +195,24 @@ export function montarParede(p: Parede, sprite?: (n: string) => SpriteTile | nul
 }
 
 /** Luzes do ambiente (dia, entardecer, noite). Sombra do sol cobre o terreno. */
-export function montarLuz(c: Pick<Cena, 'luz' | 'largura' | 'profundidade'>): THREE.Group {
-  const cfg: Record<Luz, { ceu: string; chao: string; amb: number; sol: string; forca: number; alt: number }> = {
-    dia: { ceu: '#cfe0f0', chao: '#5a5040', amb: 1.1, sol: '#fff4e0', forca: 2.2, alt: 1.4 },
-    entardecer: { ceu: '#e0a878', chao: '#3a3028', amb: 0.7, sol: '#ffb070', forca: 1.8, alt: 0.35 },
-    noite: { ceu: '#24304a', chao: '#0c0c10', amb: 0.35, sol: '#9fb0d8', forca: 0.5, alt: 1.0 },
-  }
-  const l = cfg[c.luz]
+/** Luz do cenário: céu/chão (hemisfério) + sol (ou lua) na direção da hora; a sombra acompanha. */
+export function montarLuz(c: Pick<Cena, 'hora' | 'rumo' | 'largura' | 'profundidade'>): THREE.Group {
+  const s = estadoSol(c.hora, c.rumo)
   const g = new THREE.Group()
   g.name = 'luz'
-  g.add(new THREE.HemisphereLight(l.ceu, l.chao, l.amb))
-  const sol = new THREE.DirectionalLight(l.sol, l.forca)
+  g.add(new THREE.HemisphereLight(s.ceu, s.chao, s.amb))
+  const sol = new THREE.DirectionalLight(s.sol, s.forca)
   const r = Math.max(c.largura, c.profundidade)
-  sol.position.set(c.largura / 2 - r * 0.6, r * l.alt, c.profundidade / 2 - r * 0.4)
-  sol.target.position.set(c.largura / 2, 0, c.profundidade / 2)
+  const alvo = new THREE.Vector3(c.largura / 2, 0, c.profundidade / 2)
+  sol.position.copy(alvo).addScaledVector(new THREE.Vector3(...s.dir), r * 1.5)
+  sol.target.position.copy(alvo)
   sol.castShadow = true
   sol.shadow.mapSize.set(2048, 2048)
-  Object.assign(sol.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.5, far: r * 4 })
+  const m = r * 0.9
+  Object.assign(sol.shadow.camera, { left: -m, right: m, top: m, bottom: -m, near: 0.5, far: r * 4 })
   sol.shadow.bias = -0.0005
+  sol.shadow.normalBias = 0.02
   g.add(sol, sol.target)
+  g.userData.fundo = s.fundo
   return g
 }
-
-export const COR_FUNDO: Record<Luz, string> = { dia: '#191816', entardecer: '#1d1714', noite: '#0b0c10' }

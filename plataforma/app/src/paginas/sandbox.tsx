@@ -6,11 +6,12 @@ import type { ItemCatalogo } from '../tipos'
 import {
   abrirParede, avisos, bordaValida, chaveParede, colocar, conflito, definirAndares, desfazer, duplicar, girar,
   iniciarHistorico, lerCena, linhaParede, bordasDaLinha, mover, novaCena, objetoNoTile, pintarPiso, redimensionar,
-  redimensionarTerreno, refazer, registrar, remover, type Cena, type Historico, type Luz, type Rot,
+  redimensionarTerreno, refazer, registrar, remover, comHora, type Cena, type Historico, type Rot,
 } from '../sandbox/cena'
 import * as guardar from '../sandbox/guardar'
 import { MARCADOR, TEXTURAS_PAREDE, TEXTURAS_PISO } from '../sandbox/montador'
 import { Miniatura, MiniaturaItem } from '../sandbox/miniatura'
+import { estadoSol, formatarHora, NASCER, POR } from '../sandbox/sol'
 import { aoCarregarSprite, modeloDoItem, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
 import { Visor, type Ponto, type Previa } from '../sandbox/visor'
 import type * as THREE from 'three'
@@ -380,14 +381,9 @@ export function Sandbox() {
                 <span className="text-apagado">×</span>
                 <NumTerreno valor={cena.profundidade} onChange={(v) => mudarTerreno(cena.largura, v)} />
               </Linha>
-              <Linha rotulo="Luz">
-                <div className="flex flex-1 gap-1">
-                  {([['dia', 'Dia'], ['entardecer', 'Entardecer'], ['noite', 'Noite']] as const).map(([v, n]) => (
-                    <button key={v} onClick={() => aplicar({ ...cena, luz: v as Luz })} aria-pressed={cena.luz === v}
-                      className={`flex-1 rounded-md border px-1 py-1 text-xs ${cena.luz === v ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:border-osso-2'}`}>{n}</button>
-                  ))}
-                </div>
-              </Linha>
+              <Sol hora={cena.hora} rumo={cena.rumo}
+                onHora={(h) => aplicar({ ...cena, ...comHora(h) })}
+                onRumo={(r) => aplicar({ ...cena, rumo: r })} />
               <Linha rotulo="Nicho" ajuda={cena.nicho ? undefined : 'obrigatório para usar o cenário num episódio'}>
                 <select value={cena.nicho ?? ''} onChange={(e) => aplicar({ ...cena, nicho: e.target.value || null })}
                   className={`w-full rounded-md border bg-noite px-2 py-1 text-xs ${cena.nicho ? 'border-borda' : 'border-alerta'}`}>
@@ -467,6 +463,64 @@ function Botao({ titulo, onClick, off, perigo, children }: { titulo: string; onC
       className={`rounded-md border border-borda bg-noite/85 px-2 py-1 text-xs backdrop-blur disabled:opacity-40 ${perigo ? 'text-sangue hover:border-sangue' : 'text-osso hover:border-osso-2'}`}>
       {children}
     </button>
+  )
+}
+
+const MOMENTOS: [string, number][] = [['Amanhecer', 6.5], ['Manhã', 9], ['Meio-dia', 13], ['Tarde', 16.5], ['Pôr do sol', 19.5], ['Noite', 23]]
+
+/** Hora do dia (o sol anda) e bússola (de onde nasce). Mexer arrastando: o histórico registra cada passo, por isso só ao soltar. */
+function Sol({ hora, rumo, onHora, onRumo }: { hora: number; rumo: number; onHora: (h: number) => void; onRumo: (r: number) => void }) {
+  const [h, setH] = useState(hora)
+  const [r, setR] = useState(rumo)
+  useEffect(() => setH(hora), [hora])
+  useEffect(() => setR(rumo), [rumo])
+  const s = estadoSol(h, r)
+  // ponto do sol na bússola (vista de cima): mais perto do centro = mais alto no céu
+  const raio = 34 * (1 - s.altura / 90)
+  const px = 40 + s.dir[0] / Math.hypot(s.dir[0], s.dir[2] || 1e-6) * raio
+  const pz = 40 + s.dir[2] / Math.hypot(s.dir[0], s.dir[2] || 1e-6) * raio
+  const leste = (r * Math.PI) / 180
+  const marca = (ang: number, txt: string) => (
+    <text x={40 + Math.cos(leste + ang) * 37} y={40 + Math.sin(leste + ang) * 37 + 3} textAnchor="middle" className="fill-apagado text-[8px]">{txt}</text>
+  )
+  return (
+    <div className="space-y-3">
+      <div>
+        <div className="mb-1 flex items-baseline justify-between">
+          <p className="text-xs font-semibold text-osso-2">Hora do dia</p>
+          <span className="hud text-osso">{formatarHora(h)} · {s.noite ? 'lua' : `sol a ${Math.round(s.altura)}°`}</span>
+        </div>
+        <input type="range" min={0} max={23.75} step={0.25} value={h} aria-label="Hora do dia"
+          onChange={(e) => setH(+e.target.value)} onPointerUp={() => h !== hora && onHora(h)} onKeyUp={() => h !== hora && onHora(h)}
+          className="w-full accent-[var(--color-osso)]"
+          style={{ background: `linear-gradient(90deg, #1e2840 0%, #1e2840 ${(NASCER - 1) / 24 * 100}%, #ff9a5a ${NASCER / 24 * 100}%, #d4e4f4 ${13 / 24 * 100}%, #ff8a4a ${POR / 24 * 100}%, #1e2840 ${(POR + 1.5) / 24 * 100}%)`, borderRadius: 4, height: 6 }} />
+        <div className="mt-1.5 grid grid-cols-3 gap-1">
+          {MOMENTOS.map(([n, v]) => (
+            <button key={n} onClick={() => onHora(v)}
+              className={`rounded-md border px-1 py-0.5 text-[11px] ${Math.abs(hora - v) < 0.01 ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:border-osso-2'}`}>{n}</button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <p className="mb-1 text-xs font-semibold text-osso-2">Direção do sol</p>
+        <div className="flex items-center gap-3">
+          <svg viewBox="0 0 80 80" className="size-20 shrink-0" aria-hidden>
+            <circle cx="40" cy="40" r="34" className="fill-noite stroke-borda" />
+            <path d={`M${40 + Math.cos(leste) * 34} ${40 + Math.sin(leste) * 34} A34 34 0 0 1 ${40 - Math.cos(leste) * 34} ${40 - Math.sin(leste) * 34}`} className="fill-none stroke-osso-2/40" strokeDasharray="2 2" />
+            {marca(0, 'L')}{marca(Math.PI / 2, 'S')}{marca(Math.PI, 'O')}{marca(-Math.PI / 2, 'N')}
+            <line x1="40" y1="40" x2={px} y2={pz} stroke={s.sol} strokeWidth="1.5" />
+            <circle cx={px} cy={pz} r="5" fill={s.sol} />
+            <rect x="35" y="35" width="10" height="10" className="fill-chao stroke-osso-2" />
+          </svg>
+          <div className="min-w-0 flex-1">
+            <input type="range" min={0} max={359} step={1} value={r} aria-label="Rumo do leste"
+              onChange={(e) => setR(+e.target.value)} onPointerUp={() => r !== rumo && onRumo(r)} onKeyUp={() => r !== rumo && onRumo(r)}
+              className="w-full accent-[var(--color-osso)]" />
+            <p className="hud mt-1 text-apagado">gira a bússola: de onde o sol nasce ({r}°). Vista de cima; o quadrado é o terreno.</p>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
 
