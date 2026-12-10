@@ -24,12 +24,12 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 ## 4. Regras do canal (Jose)
 1. Conteúdo **sobre o jogo**, fiel em regras, sons e elementos.
 2. Visual original: modelos (`pz: true`), ícones `Item_*`, moodles `pz:Mood_*`/`pz:Status_*`, sons e músicas do jogo.
-3. Personagem sempre igual (`PZ.SOBREVIVENTE`): jaqueta verde, camiseta clara, jeans, bota e mochila marrons.
+3. Personagem sempre igual (`PZ.SOBREVIVENTE`): jaqueta verde, camiseta clara, jeans, bota e mochila marrons (mochila = `bighikingbaggreen` do catálogo; vale para todo episódio que mostra mochila).
 4. Tela do jogo = réplica de print real (`referencias/telas-do-jogo/`) com textos de `nomes-ptbr.md`; sem print, ícone ou chip.
 5. Prévia antes do final; o Jose aprova a prévia.
 6. Respostas: poucas palavras, diretas, em blocos, em português.
 7. Faça só o que foi pedido.
-8. Render sempre pelo `.bat`: **universais** `ferramentas/previa.bat NN` e `ferramentas/final.bat NN` (já fazem `git fetch`, trocam para a branch do episódio, `git pull` e `git lfs pull`; branch em `ferramentas/branches.txt`; o `final.bat` só roda com o roteiro `aprovado`/`final`), ou `ferramentas/rodar.bat` / o do episódio. Eles ajustam ao hardware. Não criar `.bat` novo por episódio. Não chamar `build.py` direto para render nem fixar GPU/jobs.
+8. Render sempre pelo `.bat`: **universais** `ferramentas/previa.bat NN` e `ferramentas/final.bat NN` (já fazem `git fetch`, trocam para a branch do episódio, `git pull` e `git lfs pull`; branch em `ferramentas/branches.txt`; o `final.bat` só roda com o roteiro `aprovado`/`final`), ou `ferramentas/rodar.bat` / o do episódio. Eles ajustam ao hardware. Para a prévia em outra resolução (ex.: 480p, melhor para análise): `PZ_PREVIA_ESCALA=0.4444` antes do `.bat` (padrão 0.3334). Não criar `.bat` novo por episódio. Não chamar `build.py` direto para render nem fixar GPU/jobs.
    - Antes do render final de episódio: `python ferramentas/validar.py --ep NN` e conferir os avisos do catálogo. Item não aprovado só entra com o ok do Jose.
 9. Capas: v5, `canal/padrao-capas.md`. **Capa só no render FINAL** (alta qualidade); nunca em rascunho/prévia (os `.bat` de prévia não geram capa).
    - **Animações e elementos** (Jose, 04/12): o que for criado ou mudado numa edição mora em `projeto/animacoes.js` (linha em `ANIMACOES`) ou em `AJUSTE_CLIP` (`pz.js`). No render FINAL, junto da capa, o `build.py` (etapa `catalogo`) sobe à Central, para revisão, a prévia nova e a anterior, cada uma sozinha (botões Atual × Anterior) (`plataforma/scripts/catalogo_mudancas.py NN`; `--simular` só lista). **Abertura é sempre o mesmo take** (zumbi no vermelho avançando na câmera), nunca com o cenário do episódio; versão fluida: `window.EP.abertura = aberturaZumbi`.
@@ -43,9 +43,13 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 
 14. **Malha original do jogo + textura do jogo = regra absoluta** (Jose, 07/12): a melhor qualidade do projeto até agora, e gasta pouco token porque já existe no jogo. Todo objeto, modelo, animal e veículo novo sai de `media/models_X` (`.x`, `.fbx`) com a textura de `media/textures`, pelo pipeline (`pipeline/pz/add_meshes.py`, `add_worlditems.py`, `add_animais.py`). Nada de caixa, cor chapada ou forma refeita à mão quando o jogo tem a malha. **Vale para qualquer tipo do catálogo** (cenários, clima, efeitos, telas, animais, veículos, objetos): sempre que der para replicar o que o jogo já tem (malha, textura, sprite, som, clipe), isso tem prioridade sobre criar do zero. Sem malha 3D no jogo (móveis, eletrodomésticos: são sprites): caixa 3D com o sprite do jogo, salva no catálogo.
 
+15. **Qualidade de take** (Jose, 10/12): princípios gerais de luz, objetos, personagem e modais em `canal/qualidade-de-take.md`. Ler antes de montar um episódio e passar item a item na revisão do rascunho.
+16. **Elementos do catálogo mudam com frequência** (Jose, 10/12): consultar o catálogo no início de **cada** episódio e de novo antes do render final; nunca confiar em nome, ID ou aprovação lembrados de episódios anteriores. Sempre 3D do catálogo antes de ícone (`canal/qualidade-de-take.md`).
+
 ### Economia de tokens e voz
 - Render não gasta token: não checar. Um chat por 1–2 vídeos. Pedir arquivos do PC pelo nome.
 - Roteiro está em `roteiros/epNN-*.md` e `projeto/epNN.ep.json` (campo `roteiro` = prompt do ElevenLabs): não pedir ao Jose.
+- Episódio novo parte só das fontes atuais (roteiro, `info-validada/`, `canal/`, catálogo aprovado, APIs de `engine.js`/`cenarios.js`/`ep-core.js`/`animacoes.js`); **não copiar** cfg/js de episódios antigos como modelo (carregam ruído e soluções descartadas).
 - Catálogo antes de criar: `python ferramentas/catalogo_aviso.py --ficha NN` (itens do episódio: id, etapa, código, uso) e `--aprovados [categoria]`. Reusar o aprovado; não ler o `catalogo.json` nem o código inteiro.
 - Voz: Jhony Tygas – Natural Mature, Eleven v4, velocidade 1.00, estabilidade 45, similaridade 75. Não clonar. Provisória: Piper (`tts_rascunho.py`).
 

@@ -18,14 +18,16 @@ const TEX = {}, MAT = {}; window.__TILE_NAMES = () => Object.keys(TEX);   // lis
 export const hasTile = n => !!META[n];
 // solida (25/11): sprites com trecho semitransparente no desenho (o pé do abajur do jogo some aos poucos) ficam com alfa 0/255 — senão o alphaTest
 // apagava o meio da haste e o abajur parecia "quebrado/transparente" embaixo (EP23/EP24/EP25)
+// sombra desenhada no PNG do jogo (pixels escuros e semitransparentes embaixo do móvel): sem filtro vira mancha preta dura (recorte de PNG). EP.semSombraPng = true tira.
+const limpaSombra = d => { if (!(window.EP && window.EP.semSombraPng)) return; for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 225 && d[i] + d[i + 1] + d[i + 2] < 150) d[i + 3] = 0; };
 function texSolida(name) { const k = name + '#solida'; if (TEX[k]) return TEX[k]; const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
   PEND.push(new Promise(res => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
-    const d = g.getImageData(0, 0, cv.width, cv.height); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 8 ? 255 : 0; g.putImageData(d, 0, 0); t.image = cv; t.needsUpdate = true; res(); };
+    const d = g.getImageData(0, 0, cv.width, cv.height); limpaSombra(d.data); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 8 ? 255 : 0; g.putImageData(d, 0, 0); t.image = cv; t.needsUpdate = true; res(); };
     im.onerror = () => { console.warn('tile ausente: ' + name); res(); }; im.src = './assets/tiles/' + name + '.png'; }));
   return TEX[k] = t; }
 function tex(name) { if (TEX[name]) return TEX[name]; if (!META[name]) throw new Error('tiles: sprite ausente: ' + name);
   const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
-  PEND.push(new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = () => { console.warn('tile ausente: ' + name); res(); }; im.src = './assets/tiles/' + name + '.png'; }));
+  PEND.push(new Promise(res => { const im = new Image(); im.onload = () => { if (window.EP && window.EP.semSombraPng) { const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, cv.width, cv.height); limpaSombra(d.data); g.putImageData(d, 0, 0); t.image = cv; } else t.image = im; t.needsUpdate = true; res(); }; im.onerror = () => { console.warn('tile ausente: ' + name); res(); }; im.src = './assets/tiles/' + name + '.png'; }));
   return TEX[name] = t; }
 function mat(name, o = {}) { const k = name + '|' + (o.op || '') + '|' + (o.tint || '') + '|' + (o.solida ? 's' : ''); if (MAT[k]) return MAT[k];
   const m = new THREE.MeshBasicMaterial({ map: o.solida ? texSolida(name) : tex(name), alphaTest: o.op ? .02 : .45, side: THREE.DoubleSide, transparent: !!o.op, opacity: o.op || 1, depthWrite: !o.op });

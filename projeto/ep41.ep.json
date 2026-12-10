@@ -1,0 +1,83 @@
+{
+ "_ajuda": "Preencha e rode: python3 pipeline/build.py 41   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i",
+ "num": "41",
+ "nome": "Cerâmica e vidro",
+ "vo": "audio/n41.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
+ "sfx": [
+  [
+   "BrokenGlass",
+   {
+    "c": 0,
+    "dt": 0.3
+   },
+   -16
+  ]
+ ],
+ "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
+ "capa": {
+  "t": 10.0,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "CACO VIRA",
+    "osso"
+   ],
+   [
+    "VIDRO",
+    "vermelho"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "B42",
+   "cor": "#e0263f"
+  }
+ },
+ "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
+ "post": {
+  "titulo": "Como fazer vidro com caco quebrado e fundir ferro (B42)",
+  "sem_sufixo": true,
+  "gancho": "O vidro quebrado que você pisa é matéria-prima: seis cacos e um carvão viram vidro fundido.",
+  "pontos": [
+   "Fornalha simples ou melhor funde vidro; a primitiva só funde ferro",
+   "Cadinho: 1 argila + 1 saco de areia no torno, Cerâmica 1, e depois forno",
+   "6 cacos + 1 carvão (ou 1 saco de areia + 2 carvões) = vidro fundido",
+   "Copo 2, garrafa 3, pote 5, lanterna e taça de vinho 7; espelho pede Vidraria 4",
+   "Cadinho com ferro, aço com coque e até a bigorna: 32 cadinhos + 10 carvões"
+  ],
+  "pergunta": "Espelho ou bigorna: o que você funde primeiro?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ },
+ "roteiro": "[sério] Vidro quebrado não é lixo. É matéria-prima.\n[sério] Seis cacos e um carvão, e o cadinho já sai com vidro fundido.\n[sério] Mas só na fornalha simples ou melhor. A primitiva funde ferro, e nada de vidro.\n[sério] A simples leva quarenta blocos de pedra e concreto. A primitiva, seis argilas e quatro pedras.\n[sério] Sem caco, a areia serve: um saco e dois carvões.\n[sério] O cadinho sai do torno de oleiro: uma argila, um saco de areia e Cerâmica um.\n[sério] Mas sai cru. Vai ao forno, com um tronco ou carvão e algo para acender o fogo.\n[sério] O forno leva vinte argilas e colher de pedreiro. O grande queima seis tijolos de uma vez; o pequeno, três.\n[sério] Para soprar falta o tubo: Cerâmica dois, duas argilas e água, na bancada. Também vai ao forno.\n[sério] Com tubo e alicate, o vidro vira peça: copo no nível dois, garrafa no três, pote no cinco, lanterna e taça no sete.\n[sério] A vidraça sai do molde de chapa, sem nível. O espelho pede Vidraria quatro e uma chapa pequena de aço.\n[sério] O cadinho também funde ferro: quatro carvões e um item grande de ferro. Quatro cadinhos e quatro carvões, num molde, fazem uma barra.\n[sério] E aço? Na fornalha avançada, com coque e calcário. O coque sai do forno abobadado: oito carvões viram quatro.\n[sério] Até a bigorna se funde: trinta e dois cadinhos de ferro, dez carvões e um molde cerâmico.\n[sério] Os livros de Cerâmica e de Vidraria vão do um ao nove. Ou leve o traço Artesanato: mais um nível nas duas.\n[animado] Espelho ou bigorna: o que você funde primeiro?",
+ "fatos": [
+  "cer-fundir-vidro",
+  "cer-fornalha-vidro",
+  "cer-fornalha-fazer",
+  "cer-cadinho",
+  "cer-forno-fazer",
+  "cer-queimar",
+  "cer-fundir-areia",
+  "cer-tubo",
+  "cer-sopro",
+  "cer-molde-chapa",
+  "cer-vidraca-espelho",
+  "cer-ferro-fundido",
+  "cer-coque",
+  "cer-aco",
+  "cer-bigorna-fundir",
+  "cer-bigorna-molde",
+  "cer-livros",
+  "cer-traco"
+ ]
+}

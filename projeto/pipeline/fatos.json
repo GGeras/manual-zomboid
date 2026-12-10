@@ -1279,6 +1279,174 @@
     "07"
    ]
   },
+  "cer-aco": {
+   "texto": "O aço sai na Fornalha Avançada: Cadinho Grande de Cerâmica vazio, pinça e Carvão Coque e Calcário em partes iguais, com um item de ferro. Quanto maior o item, mais Pedaços de Aço: pequeno 2 de cada → 1 pedaço; médio 5 → 2; médio-grande 6 → 3; grande 9 → 4",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: recipes_blacksmith_furnaces_i.txt (ExtractSteelFromSmallIronItem 2/2→1; MediumIronItem 5/5→2; MediumPlusIronItem 6/6→3; LargeIronItem 9/9→4 Base.SteelChunk; Tags AdvancedFurnace; item 1 Base.CeramicCrucible IsEmpty mode:keep)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-bigorna-fundir": {
+   "texto": "A Bigorna de Ferreiro também se funde: Fornalha Simples, pinça de ferreiro, Molde Cerâmico para Bigorna de Ferreiro, 10 Carvões e 32 Cadinhos com Ferro",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: recipes_blacksmith_furnace_ii.txt (CastBlacksmithAnvil: Tags Furnace, time 200, item 1 tags[tongs], Base.ClayBlacksmithAnvilMold, item 10 tags[charcoal], item 32 Base.CeramicCrucible_Iron;CeramicCrucibleSmall_Iron → Base.BlacksmithAnvil)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-bigorna-molde": {
+   "texto": "O molde da bigorna sai da Prensa Manual: 8 Argilas e 1 Molde de Madeira para Bigorna de Ferreiro (20 de experiência de Cerâmica); depois só o Forno Avançado o queima",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: craftrecipe_handpress.txt (PressBlacksmithAnvilMold: Tags HandPress, item 8 Base.Clay, Base.WoodenBlacksmithAnvilMold, Pottery:20) + craftrecipe_kiln.txt (Fire_ClayBlacksmithAnvilMold: Tags = KilnLarge)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-cadinho": {
+   "texto": "O Cadinho de Cerâmica sai do Torno com Cerâmica 1 (25 de experiência): o Pequeno com 1 Argila e 1 Saco de Areia, o Grande com 2 Argilas e 1 Saco de Areia. Sai cru e vai ao forno (Primitivo ou Avançado)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: craftrecipe_potterywheel.txt (MakeCeramicCrucibleSmall, MakeCeramicCrucible: Pottery:1, xpAward Pottery:25) + craftrecipe_kiln.txt (FireCeramicCrucible: Tags KilnSmall;KilnLarge)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-coque": {
+   "texto": "O Carvão Coque sai do Forno Abobadado: 8 Carvões (vegetal) viram 4 Carvões Coque. O forno se constrói com 40 Blocos de Pedra, concreto e colher de pedreiro",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: entity_dome_kiln.txt (item 40 Base.StoneBlock, concrete, masonstrowel) + entity_dome_kiln_craftRecipe.txt (MakeCoke: item 8 Base.CharcoalCrafted;Base.Charcoal → item 4 Base.Coke) + PTBR IGUI_CraftingWindow_DomeKiln",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-estacoes": {
+   "texto": "A cerâmica se divide em estações: Torno de Oleiro (tigelas, potes, cadinhos), Bancada de Cerâmica (peças longas e outros itens), Prensa Manual (moldes e tijolos) e o forno que queima. O jogo descreve o Torno como \"usado para transformar Argila em objetos como tigelas e potes\" e a Bancada como \"uma mesa coberta para modelar objetos longos de argila\"",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated/entities/pottery/workstations/entity_pottery_wheel/bench/hand_press.txt (CraftBench Recipes = PotteryWheel / PotteryBench / HandPress) + PTBR IG_UI Tooltip_craft_potteryWheelDesc, potteryBenchDesc, handpressDesc",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-ferro-fundido": {
+   "texto": "Ferro também se funde no cadinho, na Fornalha Simples: um cadinho de cerâmica, pinça, 4 Carvões e um item de ferro grande dão um Cadinho com Ferro. Com 4 Cadinhos com Ferro, 4 Carvões e um molde de barra sai 1 Barra de Ferro",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: recipes_blacksmith_furnaces_i.txt (SmeltLargeIronItem: Tags Furnace, item 4 tags[charcoal], tags[smeltableironlarge]; CastIronBar: item 4 Base.CeramicCrucible_Iron;CeramicCrucibleSmall_Iron, item 4 charcoal, Base.ClayBarMold;IronBarMold;SteelBarMold)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-fornalha-fazer": {
+   "texto": "A Fornalha Primitiva se constrói com 6 Argilas, 4 Pedras e concreto. A Simples leva 40 Blocos de Pedra, concreto e colher de pedreiro; a Avançada leva tudo isso e mais 1 Fole Grande",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: entity_furnace_i.txt (item 6 Base.Clay, 4 Base.Stone2, tag concrete), entity_furnace_ii.txt e entity_furnace_iii.txt (item 40 Base.StoneBlock, concrete, masonstrowel; iii + Base.LargeBellows)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-fornalha-vidro": {
+   "texto": "O vidro sai de uma Fornalha Simples ou melhor: a Primitiva só funde ferro. O jogo descreve a Simples como \"para fundir itens de ferro ou transformar areia em vidro\"",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: recipes_blacksmith_furnace_ii.txt (MeltSand e MeltGlass: Tags = Furnace) + entity_furnace_i/ii/iii.txt (CraftBench Recipes) + PTBR Tooltip_craft_furnaceIDesc/IIDesc/IIIDesc e IGUI_CraftingWindow_PrimitiveFurnace/Furnace/AdvancedFurnace",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-forno-fazer": {
+   "texto": "Há dois fornos de cerâmica: o Primitivo (pequeno) e o Avançado (grande). Cada um se constrói com 20 Argilas e colher de pedreiro. O grande queima mais peças de uma vez: 6 tijolos contra 3 do pequeno",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: entity_kiln_small.txt e entity_kiln_large.txt (item 20 Base.Clay, tag masonstrowel) + craftrecipe_kiln.txt (FireBrick: 3, Tags KilnSmall; FireBrickLarge: 6, Tags KilnLarge) + PTBR IGUI_CraftingWindow_KilnSmall/KilnLarge",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-fundir-areia": {
+   "texto": "Areia vira vidro fundido: Cadinho Pequeno de Cerâmica vazio, 1 Saco de Areia, pinça (simples ou de ferreiro), um item para acender fogo e 2 Carvões. Sai o Cadinho Pequeno de Cerâmica com Vidro Fundido. Não pede nível",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: recipes_blacksmith_furnace_ii.txt (MeltSand: item 1 Base.CeramicCrucibleSmall IsEmpty, tags[crudetongs;tongs], Base.Sandbag, tags[startfire], item 2 tags[charcoal] → Base.CeramicCrucibleWithGlass; sem SkillRequired)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-fundir-vidro": {
+   "texto": "Vidro quebrado também funde: 6 Vidros Quebrados e 1 Carvão no lugar da areia e dos 2 carvões; o resto é igual. Vidro Quebrado se faz quebrando qualquer objeto de vidro",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: recipes_blacksmith_furnace_ii.txt (MeltGlass: item 6 Base.BrokenGlass, item 1 tags[charcoal]) + recipes.txt (BreakGlass: item 1 tags[base:glass] → Base.BrokenGlass, time 15)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-livros": {
+   "texto": "Os livros de Cerâmica (I a V) e de Vidraria (I a V) cobrem do nível 1 ao 9 (a partir dos níveis 1, 3, 5, 7 e 9). Cerâmica II é \"Construa seu Próprio Forno\" e Vidraria II é \"Da Areia ao Vidro: Uma Jornada\"",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: referencias/dados-do-jogo/livros-e-revistas.md (Base.BookPottery1–5, Base.BookGlassmaking1–5)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-molde-chapa": {
+   "texto": "O Molde Cerâmico para Chapa: 3 Argilas e uma ferramenta de modelar argila, na Bancada de Cerâmica (15 de experiência), depois queimado no forno. Serve para vidraça e espelho",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: craftrecipe_potterywheel.txt (MakeSheetMold: item 3 Base.Clay, tags[base:claytool], Pottery:15) + craftrecipe_kiln.txt (FireClaySheetMold) + recipes_glassmaking.txt (MakeGlassPanel/MakeMirror: item Base.ClaySheetMold mode:keep)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-queimar": {
+   "texto": "Peça de argila crua (\"Não Queimado\") só vira cerâmica no forno: 1 peça, 1 item para acender fogo e 1 Tronco ou Carvão. Queimar não pede nível de Cerâmica",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: craftrecipe_kiln.txt (FireClayBowl, FireClayMug, FireCeramicCrucible etc.: inputs unfired + tags[base:startfire] + tags[base:log;base:charcoal], time 20, sem SkillRequired)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-sopro": {
+   "texto": "Com o Cadinho de Vidro Fundido, o Tubo de Sopro de Vidro e um Alicate, sopra-se: Copo (Vidraria 2), Garrafa (3), Pote (5), Vidro de Lanterna (7), Taça de Vinho (7) e Taça de Champanhe (9). O tubo fica depois de cada peça. Todas se aprendem sozinhas dois níveis acima (4, 5, 6, 8, 8 e 10) ou por revista",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: recipes_glassmaking.txt (MakeDrinkingGlass, MakeGlassBottle, MakeGlassJar, MakeLanternGlass, MakeWineGlass, MakeChampagneGlass: SkillRequired, AutoLearnAny, inputs tags[pliers], Base.GlassBlowingPipe mode:keep, Base.CeramicCrucibleWithGlass) + referencias/dados-do-jogo/receitas.md (Glassmaking)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-torno-fazer": {
+   "texto": "O Torno de Oleiro se constrói com martelo, 4 Tábuas, 4 Pregos, 1 Roda de Pedra e 1 Roda de Pedra Pequena. A Bancada de Cerâmica pede Carpintaria 5, 4 Tábuas, 4 Pregos e 1 Lençol",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: entity_pottery_wheel.txt e entity_pottery_bench.txt (CraftRecipe inputs; SkillRequired = Woodwork:5 só na bancada)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-traco": {
+   "texto": "O traço Artesanato custa 2 pontos, dá Vidraria +1 e Cerâmica +1 e é descrito como \"melhor em trabalhos com cerâmica e vidro\"",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: referencias/dados-do-jogo/tracos.md (base:artisan)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-tubo": {
+   "texto": "O Tubo de Sopro de Vidro pede Cerâmica 2 (35 de experiência), 2 Argilas e um recipiente com água (0,25), na Bancada de Cerâmica; sai cru e também é queimado no forno",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: craftrecipe_potterywheel.txt (MakeGlassBlowingPipe: Tags PotteryBench, Pottery:2, xpAward Pottery:35, item 2 Base.Clay + fluid 0.25 Water) + craftrecipe_kiln.txt (FireGlassBlowingPipe: Tags KilnSmall;KilnLarge)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-vidraca-espelho": {
+   "texto": "A Vidraça sai do Molde Cerâmico para Chapa com um Cadinho de Vidro Fundido, sem nível de Vidraria (25 de experiência). O Espelho pede Vidraria 4 (aprende sozinho no 5), o molde, o cadinho e 1 Chapa de Aço - Pequena",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: recipes_glassmaking.txt (MakeGlassPanel: NeedToBeLearn, xpAward Glassmaking:25; MakeMirror: Glassmaking:4, AutoLearnAny Glassmaking:5, item Base.SmallSheetMetal)",
+   "eps": [
+    "41"
+   ]
+  },
+  "cer-xp": {
+   "texto": "Cerâmica 10 e Vidraria 10 pedem 32.775 de experiência no total, cada uma",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: referencias/dados-do-jogo/xp-por-nivel.md (jar PerkFactory, linhas Cerâmica e Vidraria)",
+   "eps": [
+    "41"
+   ]
+  },
   "col-andar": {
    "texto": "Andar enquanto procura revela mais itens; evite andar em círculos",
    "build": "B42.22",
