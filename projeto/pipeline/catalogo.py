@@ -425,13 +425,13 @@ def cenas(itens):
             else:
                 base_b = bicho.get(base)
             if base_b:
-                c = {'como': 'animal', 'malha': base_b[0], 'escala': base_b[1], 'clips': clips.get(base, base_b[2]), 'em': vid}
+                c = {'como': 'animal', 'malha': base_b[0], 'escala': base_b[1], 'clips': clips.get(base, base_b[2]), 'em': tudo}
                 if raca:
                     c['raca'] = raca
         elif cat == 'zumbi' and nome.isdigit():
-            c = {'como': 'zumbi', 'n': int(nome), 'em': vid}
+            c = {'como': 'zumbi', 'n': int(nome), 'em': tudo}
         elif i == 'personagem.sobrevivente':
-            c = {'como': 'sobrevivente', 'em': vid}
+            c = {'como': 'sobrevivente', 'em': tudo}
         elif cat == 'animacao' and re.match(r'[sz]_', nome):
             c = {'como': 'pose', 'de': 'zumbi' if nome.startswith('z_') else 'sobrevivente', 'clip': nome, 'em': vid}
         elif cat == 'animacao' and arq == 'assets/animais.js' and nome != 'cow_onhook':

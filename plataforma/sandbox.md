@@ -27,7 +27,7 @@ Câmera (voo livre): W A S D anda · Espaço sobe · C desce · Shift corre · b
 
 ## Para ligar (uma vez, com a SUPABASE_SECRET_KEY)
 1. Banco: aplicar `supabase/migrations/20261210120000_sandbox_cenas.sql` no projeto `manual-zomboid`. Até lá a Sandbox salva no navegador e avisa.
-2. Elementos: `python plataforma/scripts/sandbox_modelos.py` (sobe objetos, sprites de móveis/piso/parede e veículos para `catalogo/modelos/`, ~87 MB na 1ª vez; depois só o que mudou). Até lá: objetos como marcador e piso/parede em cor.
+2. Elementos: `python plataforma/scripts/sandbox_modelos.py` (antes, em `projeto/`, `node pipeline/figuras.mjs`; sobe objetos, sprites de móveis/piso/parede, veículos, animais e personagens para `catalogo/modelos/`, ~87 MB na 1ª vez; depois só o que mudou). Até lá: objetos como marcador e piso/parede em cor.
 
 ## Tela
 - **Topo:** nome, estado (novo / mudanças não salvas / salvo), desfazer/refazer, Arquivo, Salvar (Ctrl+S; apagado quando não há mudança).
@@ -37,7 +37,7 @@ Câmera (voo livre): W A S D anda · Espaço sobe · C desce · Shift corre · b
 - **Proteções:** confirma antes de descartar mudanças (novo, abrir, importar, fechar a aba) e antes de um terreno menor apagar peças; nicho vazio fica marcado.
 
 ## Próximos passos
-1. Animais e personagens (malhas com esqueleto) pelo mesmo `modelos.ts`.
+1. Animações dos animais e personagens (hoje entram parados). A pose vem do código do vídeo: `node pipeline/figuras.mjs` (em `projeto/`) gera `out/figuras/`, e o `sandbox_modelos.py` sobe. Rodar de novo quando um personagem, zumbi ou animal mudar.
 2. Móveis com as 4 direções do jogo (hoje o desenho não gira) e textura da roda dos veículos.
 3. Mais pisos/paredes: extrair os sprites que faltam (grama seca, parede azul) e somar às paletas.
 4. Vídeo: `projeto/cena.js` já monta a `.cena.json` com o código dos episódios. Falta usar o take da câmera livre (o vídeo ainda usa a câmera fixa do jogo) e os batentes de porta do lado oeste (sprites não extraídos).
