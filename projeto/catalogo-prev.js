@@ -272,6 +272,7 @@ export function montar(cat, nome) {
   if (cat === 'clima') return clima(nome);
   if (cat === 'acao') return acao(nome);
   if (cat === 'efeito') return efeito(nome);
+  if (cat === 'movel' && nome.startsWith('iso_')) return isoPrev(nome);
   if (cat === 'movel') return movel(nome);
   if (cat === 'tela') return tela(nome);
   return null;
@@ -285,12 +286,19 @@ function movel(nome) {
   return { FR: 30, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, par ? 4.6 : 3.6, .5); } };
 }
 // ---------- portas 3D do jogo (PZ.porta; 10/12): a folha original abre e fecha na dobradiça, num piso de madeira, câmera dos vídeos ----------
-function portaPrev(nome) {
-  const k = nome.slice(6); if (!PZ.PORTAS_3D.includes(k)) return null;
-  const C = cena(LX, LZ), p = C.at(0, 0); C.chao(CEN.PISO.madeira, -3, -3, 3, 3);
+async function portaPrev(nome) {
+  const k = nome.slice(6); if (k.startsWith('cerca_')) await PZ.loadIso(); else if (!PZ.PORTAS_3D.includes(k)) return null;
+  const C = cena(LX, LZ), p = C.at(0, 0); C.chao(k.startsWith('cerca_') ? CEN.PISO.grama : CEN.PISO.madeira, -3, -3, 3, 3);
   const P = PZ.porta(k); P.position.set(p.x + .5, 0, p.z); scene.add(P);
   return { FR: 90, render: f => { soZ(); light('day'); CEN.tileLuz('#ffffff'); C.show(); P.userData.abrir(-1.45 * Math.sin(Math.PI * Math.min(1, f / 80)));
-    CEN.camOn(CAM, p.x + .5, p.z, 3.4, .6); } };
+    CEN.camOn(CAM, p.x + .5, p.z, k.startsWith('cerca_') ? 5.4 : 3.4, .6); } };
+}
+// objeto 3D parado do jogo (PZ.objetoIso; isoobjetos.js): no piso de madeira, girando devagar para mostrar os lados
+async function isoPrev(nome) {
+  await PZ.loadIso(); const k = nome.slice(4); if (!PZ.ISO_OBJETOS.includes(k)) return null;
+  const C = cena(LX, LZ), p = C.at(0, 0); C.chao(CEN.PISO.madeira, -3, -3, 3, 3);
+  const O = PZ.objetoIso(k); O.position.set(p.x + .5, 0, p.z + .5); scene.add(O);
+  return { FR: 90, render: f => { soZ(); light('day'); CEN.tileLuz('#ffffff'); C.show(); O.rotation.y = f / 90 * Math.PI * 2; CEN.camOn(CAM, p.x + .5, p.z + .5, 3.2, .5); } };
 }
 // ---------- sprites do jogo por família (09/12): todas as peças de assets/tiles da família, cada uma como o jogo desenha
 // (piso no chão, parede/janela/porta na borda N ou W, o resto em pé), em grade, com o nome embaixo; a câmera dos vídeos desce pela grade.
@@ -317,7 +325,8 @@ export const IDS = {
     'machadoNaMao', 'inHand', 'inHandL'],
   efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire', 'luz_fogueira', 'luz_lareira', 'luz_lanterna', 'luz_lampiao', 'luz_vela', 'luz_isqueiro', 'luzDinamica'],
   cenario: ['raio', 'sprites_paredes', 'sprites_pisos', 'sprites_portasJanelas', 'sprites_moveis', 'sprites_casa', 'sprites_arvores', 'sprites_plantas', 'sprites_horta',
-    'sprites_academia', 'sprites_construcao', 'sprites_acampamento', 'sprites_rua', 'sprites_lugares', 'porta_banheiro', 'porta_banheiro_w', 'porta_baixa', 'porta_baixa_w', 'porta_casa_d', 'porta_casa_d_w', 'porta_casa_e', 'porta_casa_e_w', 'porta_casa_se', 'porta_madeira', 'porta_madeira_w']   // portas 3D do jogo (add_portas.py; manter = PZ.PORTAS_3D),   // 09/12: sprites do jogo por família (assets/tiles/familias.js)   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
+    'sprites_academia', 'sprites_construcao', 'sprites_acampamento', 'sprites_rua', 'sprites_lugares', 'porta_banheiro', 'porta_banheiro_w', 'porta_baixa', 'porta_baixa_w', 'porta_casa_d', 'porta_casa_d_w', 'porta_casa_e', 'porta_casa_e_w', 'porta_casa_se', 'porta_madeira', 'porta_madeira_w',
+    'porta_cerca_0', 'porta_cerca_1', 'porta_cerca_4', 'porta_cerca_5', 'porta_cerca_8', 'porta_cerca_9', 'porta_cerca_12', 'porta_cerca_13', 'porta_cerca_16', 'porta_cerca_17', 'porta_cerca_20', 'porta_cerca_21', 'porta_cerca_24', 'porta_cerca_25', 'porta_cerca_28', 'porta_cerca_29', 'porta_cerca_33', 'porta_cerca_34', 'porta_cerca_40', 'porta_cerca_43', 'porta_cerca_49', 'porta_cerca_50', 'porta_cerca_56', 'porta_cerca_59', 'porta_cerca_65', 'porta_cerca_66', 'porta_cerca_72', 'porta_cerca_75', 'porta_cerca_81', 'porta_cerca_82', 'porta_cerca_88', 'porta_cerca_91', 'porta_cerca_97', 'porta_cerca_98', 'porta_cerca_104', 'porta_cerca_107', 'porta_cerca_128', 'porta_cerca_129'],   // portas e portões 3D do jogo (add_portas.py; manter = PZ.PORTAS_3D + cerca_*)   // 09/12: sprites do jogo por família (assets/tiles/familias.js)   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
   tela: ['moodle', 'item'],   // 09/12: moodles do HUD (moodle.js)
   objeto: ['collector', 'pot', 'bottle', 'tubWater', 'itPlanks', 'itBags', 'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'],
 };
