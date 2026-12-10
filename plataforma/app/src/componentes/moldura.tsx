@@ -8,6 +8,7 @@ const MENU: { para?: string; nome: string; etapa?: string }[] = [
   { para: '/catalogo', nome: 'Catálogo' },
   { para: '/mapas', nome: 'Mapas' },
   { para: '/sandbox', nome: 'Sandbox' },
+  { para: '/primeira-pessoa', nome: 'Primeira pessoa' },
   { nome: 'Prévias e finais', etapa: 'C3' },
   { nome: 'Ao vivo', etapa: 'C3' },
   { nome: 'Tarefas', etapa: 'C4' },
