@@ -7,7 +7,7 @@ const face = (fx, fz, tx, tz) => Math.atan2(tx - fx, tz - fz);
 const angLerp = (a, b, t) => { let d = (b - a) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return a + d * t; };
 
 // ---------- perspectiva (vertical 9:16) ----------
-const FOV = 72, NEAR = .06, FAR = 160;
+const FOV = 72, NEAR = .11, FAR = 160;
 function perspectiva() {
   const top = NEAR * Math.tan((FOV * PI / 180) / 2), right = top * 1080 / 1920;
   cam.projectionMatrix.makePerspective(-right, right, top, -top, NEAR, FAR);
@@ -39,17 +39,39 @@ function estado(f) {
   const ryZ = face(D[0], D[1], 9, 1), t = sm((f - 440) / 40);
   return { x: lerp(C[0], D[0], t), z: lerp(C[1], D[1], t), ry: angLerp(face(C[0], C[1], VACA.position.x, VACA.position.z), ryZ, t), clip: null, yaw: 0, pitch: -.08, anda: f < 480 ? 1 : 0 };
 }
-function zumbi(f) {
-  if (f < 430) { ZB.g.visible = false; return null; }
+function zpos(f) {
+  if (f < 430) return null;
   const s = estado(f), dir = new THREE.Vector3(Math.sin(s.ry), 0, Math.cos(s.ry));
   const alvo = new THREE.Vector3(s.x, 0, s.z).addScaledVector(dir, 1.45);   // distância do taco (README)
   const ini = new THREE.Vector3(12, 0, 1), chega = HIT - 8, t = clamp((f - 430) / (chega - 430));
-  const p = f < chega ? ini.clone().lerp(alvo, t) : alvo;
-  const ry = face(p.x, p.z, s.x, s.z);
+  return f < chega ? ini.clone().lerp(alvo, t) : alvo;
+}
+function zumbi(f) {
+  const p = zpos(f); if (!p) { ZB.g.visible = false; return null; }
+  const s = estado(f), chega = HIT - 8, ry = face(p.x, p.z, s.x, s.z);
   if (f < chega) pose(ZB, { x: p.x, z: p.z, ry, clip: ['z_walk', f, true] });
   else if (f < HIT) pose(ZB, { x: p.x, z: p.z, ry, attack: (f - chega) / 8 });
   else pose(ZB, { x: p.x, z: p.z, ry, dead: f - HIT, deadStyle: 0 });
   return p;
+}
+
+// ---------- olhar ----------
+// alvo cru: para onde a cabeça quer olhar em cada quadro
+function alvoOlhar(f) {
+  const s = estado(f); let yaw = s.ry + s.yaw, pitch = s.pitch;
+  if (f >= 40 && f < 85) pitch -= .75 * Math.sin(PI * (f - 40) / 45);          // olha os próprios pés andando
+  if (f >= 440) { const p = zpos(f);
+    if (f < 478) { yaw = s.ry + .25; pitch = -.95; }                            // olha o taco na mão
+    else if (p) { yaw = face(s.x, s.z, p.x, p.z); pitch = f >= HIT + 4 ? -.75 : -.05; } }
+  return { yaw, pitch };
+}
+// mola criticamente amortecida: o olhar chega devagar, sem tranco (igual em qualquer seek)
+const _olhar = [];
+function olhar(f) {
+  if (!_olhar.length) { let y = alvoOlhar(0).yaw, p = alvoOlhar(0).pitch, vy = 0, vp = 0; const w = 7, dt = 1 / 30;
+    for (let i = 0; i <= 720; i++) { const a = alvoOlhar(i); let dy = (a.yaw - y) % (2 * PI); if (dy > PI) dy -= 2 * PI; if (dy < -PI) dy += 2 * PI;
+      vy += (w * w * dy - 2 * w * vy) * dt; y += vy * dt; vp += (w * w * (a.pitch - p) - 2 * w * vp) * dt; p += vp * dt; _olhar.push({ yaw: y, pitch: p }); } }
+  return _olhar[clamp(f, 0, _olhar.length - 1)];
 }
 
 // ---------- quadro ----------
@@ -63,15 +85,16 @@ function render(t) {
   PZ.animalClip(GALINHA, f < 300 ? 'hen_eat' : 'hen_walk', f + 11, true); if (f >= 300) GALINHA.position.set(.6 + (f - 300) * .006, 0, 6.9 + (f - 300) * .004);
 
   // olhar: segue o corpo; no zumbi, mira a cabeça dele
-  let yaw = s.ry + s.yaw, pitch = s.pitch;
-  if (pz && f >= 440) { yaw = angLerp(s.ry, face(s.x, s.z, pz.x, pz.z), sm((f - 440) / 30)); pitch = f >= HIT ? lerp(-.08, -.5, sm((f - HIT) / 25)) : -.05; }
+  let { yaw, pitch } = olhar(f);
   // olho = na frente da cabeça do esqueleto do jogo (acompanha o balanço do andar e o corpo no golpe; a cabeça fica atrás da câmera)
   S.bat.visible = f >= 440;
   PZ.syncAll(); S.g.updateMatrixWorld(true);
   const cab = CABECA.getWorldPosition(new THREE.Vector3());
+  // corpo visível: some só com a cabeça (osso em escala ~0); olho fica no lugar dos olhos
+  // (cabeça fica; o plano de corte próximo esconde o rosto)
   const tranco = f >= HIT && f < HIT + 8 ? (1 - (f - HIT) / 8) * .05 : 0;
   const fw = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
-  const olho = cab.clone().add(new THREE.Vector3(0, .07, 0)).add(new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(.17));
+  const olho = cab.clone().add(new THREE.Vector3(0, .09, 0)).add(new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(.15));
   olho.x += (Math.sin(f * 7.1) * tranco); olho.y += Math.cos(f * 5.3) * tranco;
   cam.position.copy(olho); cam.lookAt(olho.clone().add(fw)); cam.updateMatrixWorld(true);
   perspectiva();
