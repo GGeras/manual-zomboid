@@ -5,7 +5,7 @@ export { THREE };
 export const W = 1080, H = 1920;
 const cv = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true, alpha: !!window.CAPA });   // CAPA: fundo transparente (capa feita em HTML por cima/por baixo)
-renderer.setSize(W, H, false); renderer.setPixelRatio(1);
+renderer.setSize(W, H, false); renderer.setPixelRatio(window.EP && window.EP.altaRes ? (window.devicePixelRatio || 1) : 1);   // 10/12: EP.altaRes = o 3D acompanha o --scale do render (teaser em 2x); episódios seguem em 1
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 // modelos originais do jogo (EP.pz = true no cfg do episódio): personagens, veículos e ícones de itens
@@ -552,7 +552,11 @@ function frame(f = 0) {
   S.jacketMat.color.set('#3e5a3a'); S.g.scale.setScalar(1); S.band.scale.setScalar(1); cars.forEach(c => c.userData.lm.emissiveIntensity = 0);
   sirenMat.emissiveIntensity = 0; alarmLight.intensity = 0; winMat.emissiveIntensity = .9; rotor.rotation.y = 0;
 }
-const draw = () => { updDust(); if (PZ) PZ.syncAll(); renderer.render(scene, cam); };
+// câmera livre em perspectiva (10/12, teaser): olho em qualquer lugar (1ª pessoa, ombro, canto do quarto). livre(null) volta à isométrica.
+const camP = new THREE.PerspectiveCamera(60, W / H, 0.03, 400); let LIVRE = false;
+function livre(olho, alvo, fov = 60) { if (!olho) { LIVRE = false; return; } LIVRE = true; camP.fov = fov; camP.updateProjectionMatrix();
+  camP.position.set(olho.x, olho.y, olho.z); camP.lookAt(alvo.x, alvo.y, alvo.z); }
+const draw = () => { updDust(); if (PZ) PZ.syncAll(); renderer.render(scene, LIVRE ? camP : cam); };
 
 // ---------- efeitos de golpe ----------
 // rastro do taco (aparece só nos frames do golpe) e estrela de impacto
@@ -574,6 +578,7 @@ function hitFx(x, y, z, age, slot = 0, dir = null) { if (age < 0 || age > 26) re
   const g = stars[slot % 3], k = age / 5, e = 1 - Math.pow(1 - k, 3); g.visible = true; g.position.set(x, y, z); g.quaternion.copy(cam.quaternion);
   g.children.forEach((b, i) => { if (b !== g.userData.an) b.scale.set(1, 1 - k * .7, 1); }); g.scale.setScalar(.16 + e * .3); g.userData.m.opacity = .7 * (1 - k);
   g.userData.an.scale.setScalar(.1 + e * .22); g.userData.an.material.opacity = .35 * (1 - k); if (age < 2) flashAt(x, y, z, '#fff2c8', 2.2 - age, 4); }
+export { livre, camP };
 export const U = { R, clamp, lerp, ss, easeOut, face, T };
 export { PZ };
 export { cv, scene, cam, setCam, light, human, pose, S, Z, zWalk, splat, burst, shards, houses, frame, draw, puff, glass, sparks, flashAt, beam, beamSpot, dust, waves, planks, bottles, cans, gen, heli, rotor, cars, sirenMat, alarmLight, winMat, prop, box, mat, strike, shoveAt, stompAt, ACTD, swoosh, hitFx };

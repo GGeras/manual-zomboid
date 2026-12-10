@@ -35,6 +35,12 @@ Vale para YouTube Shorts, Reels e TikTok: 1080x1920 (9:16), JPG. **Substitui o p
 | EP37–39 OFÍCIO (aprovado pelo Jose, 06/12) | `#D98B5F` (fundo #160b06→#40200f) | pontos de costura: duas linhas tracejadas com travessas atravessando as 3 capas | EP38 (centro) feita: "NO CHÃO PERDE / CARNE E COURO" |
 | EP40–42 FORJA (proposta do Bruno, 08/12; aguarda ok do Jose) | `#FF7B2E` (fundo #1a0802→#4a1a06) | faíscas da bigorna: brasas quadradas (pixel) subindo da linha-base, mais calor do EP40 (direita) para o EP42 (esquerda) | EP40 (direita) feita: "SEM A PINÇA / SEM FERRO" (martelo + Pinça de Ferreiro do jogo, bigorna) |
 
+## Capa em 1ª pessoa (vídeo 3D / teaser) — aprovada pelo Jose (10/12)
+- Estilo do teaser "Diário de sobrevivente": a cena 3D do próprio vídeo recomposta em 1ª pessoa (diário e isqueiro nas mãos, zumbis chegando), tons frios com a chama quente, grão e vinheta.
+- Texto: linha manuscrita curta no topo ("Dia 34. ainda escrevo…"), título em 2 linhas (bege + laranja da chama), "NOVO · EM 3D" em cima, logo horizontal embaixo.
+- Gerador: `projeto/capas/capa1p/` — `node capa1p.mjs cena1p.png` (servidor do projeto ligado; `PZ_URL` se não for a porta 8765) e `node foto.mjs capa1p.html saida.jpg`.
+- **Resolução máxima = 1080×1920** (a do Reels). Nada de 2× ou 4K: o Instagram reduz e só pesa.
+
 ## Estilo
 - Fundo: degradê escuro da cor do grupo, vinheta, granulado leve, motivo da fileira, poucos quadradinhos de pixel.
 - Título: Inter Black (linha 1 ~104 px, linha 2 ~156 px; encolhe até caber). Topo: ícone do canal. Base: logo horizontal.

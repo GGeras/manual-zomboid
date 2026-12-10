@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(file:///C:/Windows/Fonts/bahnschrift.ttf)}
+@font-face{font-family:Ink;src:url(file:///C:/Windows/Fonts/Inkfree.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;position:relative;overflow:hidden;background:#000}
+.ab{position:absolute}
+#cena{left:0;top:150px;width:1080px;height:1920px;filter:brightness(.92) contrast(1.22) saturate(.82)}
+/* sombras frias, chama quente */
+#frio{inset:0;background:linear-gradient(180deg,#0b1a2a 0%,#0e1c28 45%,#000 100%);mix-blend-mode:multiply;opacity:.0}
+#tinta{inset:0;background:#123047;mix-blend-mode:soft-light;opacity:.45}
+#chama{inset:0;background:radial-gradient(520px 460px at 640px 1690px,rgba(255,140,40,.55),rgba(255,110,20,.18) 45%,rgba(0,0,0,0) 75%);mix-blend-mode:screen}
+#topo{left:0;right:0;top:0;height:700px;background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.92) 22%,rgba(0,0,0,.55) 62%,rgba(0,0,0,0) 100%)}
+#base{left:0;right:0;bottom:0;height:250px;background:linear-gradient(0deg,rgba(0,0,0,.97) 0%,rgba(0,0,0,.85) 40%,rgba(0,0,0,0) 100%)}
+#vin{inset:0;background:radial-gradient(85% 62% at 52% 58%,rgba(0,0,0,0) 50%,rgba(0,0,0,.62) 100%)}
+#grao{inset:0;opacity:.13;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+.dia{left:0;right:0;top:84px;text-align:center;font-family:Ink;font-size:84px;color:#e9dcc0;transform:rotate(-4deg);text-shadow:0 4px 18px rgba(0,0,0,.9)}
+.dia small{font-size:50px;color:#cdbd9c;margin-left:14px;letter-spacing:.5px}
+.tit{left:0;right:0;top:262px;text-align:center;font-family:B;font-variation-settings:'wdth' 75,'wght' 700;font-size:132px;line-height:.98;letter-spacing:2px;color:#f2ece0;
+  text-shadow:0 0 30px rgba(0,0,0,.95),0 6px 0 rgba(0,0,0,.6)}
+.tit b{color:#ff9a3c;font-weight:inherit;text-shadow:0 0 34px rgba(255,120,30,.55),0 6px 0 rgba(0,0,0,.6)}
+.risco{left:330px;top:248px;width:420px;height:3px;background:#ff9a3c;opacity:.75}
+.rod{left:0;right:0;top:26px;text-align:center;font-family:B;font-variation-settings:'wdth' 80,'wght' 600;font-size:34px;letter-spacing:18px;color:#a89d88}
+.rod i{font-style:normal;color:#ff9a3c}
+.logo{left:50%;bottom:44px;width:260px;transform:translateX(-50%)}
+</style></head><body>
+<img id="cena" class="ab" src="cena1p.png">
+<div id="tinta" class="ab"></div><div id="chama" class="ab"></div>
+<div id="topo" class="ab"></div><div id="base" class="ab"></div><div id="vin" class="ab"></div><div id="grao" class="ab"></div>
+<div class="ab dia">Dia 34.<small>ainda escrevo…</small></div>
+<div class="ab tit">CADA VEZ<br><b>MAIS PERTO</b></div>
+<div class="ab rod">NOVO <i>·</i> EM 3D</div>
+<img class="ab logo" src="../../assets/logo/logo-horizontal-3x1.png">
+</body></html>

@@ -262,11 +262,28 @@ const SC = {
     pose(S, { x, z, ry: Math.PI * .5, ph: 0, amp: 0, crouch: .45, lean: .3, hold: .9, look: -.35 }); S.bat.visible = false;
     const rg = icon('Item_WateringCan', .42); rg.visible = true; rg.position.copy(hand()).add(new THREE.Vector3(.04, -.02, 0));
     fit([S, rg], .8); },
+  // TEASER Diário de sobrevivente (10/12) — lendo o diário (w_bookhand) com o isqueiro do jogo aceso (w_lighter), horda chegando por trás
+  'diario': () => { const [x, z] = A(0, 0), ry = Math.PI * .5;
+    pose(S, { x, z, ry, ph: 0, amp: 0, clip: ['s_idle', 0, true, ['s_read', 24, true]] }); S.bat.visible = false; PZ.apoiar && PZ.apoiar(S, 0);
+    const bk = PZ.propMesh('w_bookhand', 'bookred'); bk.material.side = THREE.DoubleSide;
+    bk.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(.0177, .0107, .0062), new THREE.Quaternion().setFromEuler(new THREE.Euler(...[-11.7984, 87.0744, -81.8605].map(d => d * Math.PI / 180), 'XYZ')), new THREE.Vector3(1, 1, 1)));
+    const BK = new THREE.Group(); BK.add(bk); PZ.attach(S, 'Bip01_Prop2', BK);
+    const IQ = PZ.itemModel('w_lighter', 'lighterdisposable'); IQ.scale.setScalar(1 / 1.94); const IG = new THREE.Group(); IG.add(IQ); PZ.attach(S, 'Bip01_Prop1', IG);
+    PZ.sync && PZ.sync(S); scene.updateMatrixWorld(true);
+    let me; IQ.traverse(o => { if (o.isMesh) me = o; }); me.geometry.computeBoundingBox(); const gb = me.geometry.boundingBox;
+    const tip = me.localToWorld(new THREE.Vector3(gb.max.x, (gb.min.y + gb.max.y) / 2, (gb.min.z + gb.max.z) / 2));
+    const fl = new THREE.Mesh(new THREE.ConeGeometry(.012, .05, 10), new THREE.MeshBasicMaterial({ color: '#ffb347' })); fl.position.copy(tip).add(new THREE.Vector3(0, .03, 0)); scene.add(fl);
+    const fc = new THREE.Mesh(new THREE.ConeGeometry(.006, .026, 8), new THREE.MeshBasicMaterial({ color: '#fff3c4' })); fc.position.copy(tip).add(new THREE.Vector3(0, .022, 0)); scene.add(fc);
+    const lz = new THREE.PointLight('#ff7a1e', 2.2, 3, 1.4); lz.position.copy(tip).add(new THREE.Vector3(0, .06, 0)); scene.add(lz);
+    pose(Z[3], { x: x - 1.5, z: z - 1.0, ry: face(x - 1.5, z - 1.0, x, z), ph: .8, amp: .55 });
+    pose(Z[8], { x: x - 1.9, z: z + .2, ry: face(x - 1.9, z + .2, x, z), ph: 2.6, amp: .55 });
+    fit([S, Z[3], Z[8], BK], .8); },
 };
 
 frame(40); light('day'); dust.visible = false;
 scene.background = new THREE.Color(BG); scene.fog = null;
 await SC[C](); await Promise.all(window.__TILES || []); draw();
-{ const out = []; [['S', S], ...Z.map((z, i) => ['Z' + i, z])].forEach(([n, h]) => { if (!h.g.visible) return; const v = h.neck.getWorldPosition(new THREE.Vector3()); v.y += .45; v.project(cam); out.push(n + ':' + Math.round((v.x + 1) / 2 * 1080 * (window.__PR || 1)) + ',' + Math.round((1 - v.y) / 2 * 1920 * (window.__PR || 1))); }); console.warn('HEADS ' + out.join(' ')); }
+// cabeças no tamanho real da foto (o canvas; o motor não usa __PR, então não multiplicar por 2)
+{ const cvW = document.querySelector('canvas').width, cvH = document.querySelector('canvas').height, out = []; [['S', S], ...Z.map((z, i) => ['Z' + i, z])].forEach(([n, h]) => { if (!h.g.visible) return; const v = h.neck.getWorldPosition(new THREE.Vector3()); v.y += .45; v.project(cam); out.push(n + ':' + Math.round((v.x + 1) / 2 * cvW) + ',' + Math.round((1 - v.y) / 2 * cvH)); }); console.warn('HEADS ' + out.join(' ')); }
 if (q.get('dbg')) { const sp = S.g.position; scene.traverse(o => { if (!o.isMesh) return; let v = true; for (let p = o; p; p = p.parent) if (!p.visible) v = false; if (!v) return; const w = o.getWorldPosition(new THREE.Vector3()); if (Math.hypot(w.x - sp.x, w.z - sp.z) < 1.2 && w.y > .9) console.warn('M', o.geometry.type, w.x.toFixed(2), w.y.toFixed(2), w.z.toFixed(2), o.material.color && o.material.color.getHexString(), o.parent && o.parent.type); }); }
 window.__done = true;

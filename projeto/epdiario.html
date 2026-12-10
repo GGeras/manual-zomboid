@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Teaser — Diário de sobrevivente</title>
+<meta name="viewport" content="width=1080, height=1920">
+<link rel="stylesheet" href="./runtime/fonts.css"><link rel="stylesheet" href="./ep.css">
+<style>/* teaser: textos próprios, centralizados na tela (Jose, 10/12) */
+.t{top:auto!important;font-family:Inter,sans-serif;font-weight:300;letter-spacing:22px;text-transform:uppercase;text-shadow:0 0 30px rgba(0,0,0,.9)}
+.t1{top:860px!important;font-size:64px;color:#d8d2c4}
+.t2{top:950px!important;font-size:92px;font-weight:700;letter-spacing:14px;color:#b8241c}
+.t2.g{color:#e8e2d4!important}
+/* v8: acabamento único na imagem 3D (personagem e cenário na mesma textura): leve desfoque, menos saturação */
+#gl{filter:blur(.6px) saturate(.86) contrast(1.05)}</style></head>
+<body><div id="main"><canvas id="gl" width="1080" height="1920"></canvas><div id="shade"></div>
+<div id="vinheta" style="position:absolute;inset:0;pointer-events:none;z-index:8;background:radial-gradient(75% 55% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)"></div>
+<canvas id="grao" width="360" height="640" style="position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;z-index:9;opacity:.07;mix-blend-mode:overlay"></canvas>
+<div id="fim" style="position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:70px;z-index:50">
+  <img id="fimLogo" src="./assets/logo/logo-emblema-1x1.png" style="width:560px;height:560px">
+  <div style="font-family:Inter,sans-serif;text-align:center;line-height:1.15"><div style="font-weight:300;font-size:58px;letter-spacing:20px;color:#d8d2c4">NOVIDADES EM BREVE</div><div style="font-weight:700;font-size:72px;letter-spacing:14px;color:#c8281e;margin-top:18px">NO CANAL</div></div>
+</div></div>
+<script src="./runtime/vendor/gsap.min.js"></script><script src="./runtime/motion.js"></script>
+<script src="./epdiario.cfg.js"></script><script src="./ep-core.js"></script>
+<script type="module" src="./epdiario.js"></script></body></html>

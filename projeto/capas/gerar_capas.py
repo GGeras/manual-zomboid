@@ -227,6 +227,11 @@ GRUPOS.append(dict(nome="FORJA", cor="#FF7B2E", fundo=("#1a0802", "#4a1a06"), ep
          els=[("ic", "Item_BlacksmithTongs", 170, -6, "S", (0, -210)), ("ic", "Item_IronScrap", 150, 10, "tr", None),
               ("ic", "Item_Charcoal", 150, -10, "tl", None), ("chip", "4 + 4", 96, 6, "br", None)]),
 ]))
+GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
+    # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
+    dict(ep="diario", num="3D", rotulo="NOVO", l1="DIA 34", l2="AINDA ESCREVO", slot=0, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Diary2", 160, -8, "tl", None), ("ic", "Item_LighterDisposable", 130, 10, "tr", None), ("ic", "Mood_Scared", 120, 0, "Z3", (0, -170))]),
+]))
 ANCH = {"tl": (150, 680), "tr": (930, 680), "bl": (150, 1440), "br": (640, 1460), "car": (800, 640)}
 
 def fit_font(text, maxw, start, track):
@@ -456,6 +461,15 @@ def motivo(nome, cor):
             h = 30 + ((k * 53) % 100) / 100 * 430 * heat; sz = 8 + (k % 3) * 5; o = .2 + .55 * heat * (1 - h / 520)
             P.append(f'<rect x="{x - sz / 2:.0f}" y="{1325 - h - sz:.0f}" width="{sz}" height="{sz}" fill="{cor}" opacity="{max(.12, o):.2f}"/>')
             if k % 4 == 0: L(x, 1325 - h, x + 6, 1325 - h - 26, 3, max(.1, o * .6))
+    elif nome == "TEASER":         # diário: pautas finas e riscos de contagem dos dias (34 = 6 grupos de 5 riscados + 4)
+        for y in range(640, 1600, 64): L(0, y, 3240, y, 2, .12)
+        L(150, 600, 150, 1600, 3, .22)
+        x0 = 70
+        for gk in range(7):
+            n = 5 if gk < 6 else 4
+            for k in range(min(n, 4)): L(x0 + k * 28, 1460, x0 + k * 28, 1560, 7, .4)
+            if n == 5: L(x0 - 16, 1540, x0 + 3 * 28 + 16, 1476, 7, .4)
+            x0 += 100
     elif nome == "OFÍCIO":         # costura: duas linhas de pontos (tracejado) atravessando as 3 capas, com uma agulha no EP37 (direita)
         for y, o in ((1137, .30), (1337, .5)):
             n = int(W3 // 70)
@@ -547,15 +561,15 @@ def row(g, gi, rep):
   <div class="ab tt" style="left:0;right:0;top:300px;text-align:center;color:{BEGE};font-size:{s1}px;letter-spacing:-.04em;line-height:1;text-shadow:0 8px 0 #000">{e['l1']}</div>
   <div class="ab tt" style="left:0;right:0;top:{300+s1+4}px;text-align:center;color:{cor};font-size:{s2}px;letter-spacing:-.04em;line-height:1;text-shadow:0 10px 0 #000">{e['l2']}</div>
   <div class="ab" style="right:60px;top:1415px;text-align:right;line-height:.9">
-     <div class="mono" style="color:{BEGE};font-size:34px;opacity:.85">EP</div>
-     <div style="position:relative;font-size:150px;letter-spacing:-6px"><span style="position:absolute;right:-8px;top:8px;color:{cor};opacity:.55">{e['ep']}</span><span style="position:relative;color:#111;paint-order:stroke fill;-webkit-text-stroke:10px {BEGE}">{e['ep']}</span></div></div>
+     <div class="mono" style="color:{BEGE};font-size:34px;opacity:.85">{e.get('rotulo', 'EP')}</div>
+     <div style="position:relative;font-size:150px;letter-spacing:-6px"><span style="position:absolute;right:-8px;top:8px;color:{cor};opacity:.55">{e.get('num', e['ep'])}</span><span style="position:relative;color:#111;paint-order:stroke fill;-webkit-text-stroke:10px {BEGE}">{e.get('num', e['ep'])}</span></div></div>
   <img class="ab" src="{URI(LOGO)}" style="left:390px;top:1720px;width:300px">
 </div>'''
     h += '<div class="ab" style="inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(0,0,0,.55))"></div>'
     h += pixels(gi * 7 + 3, cor, occs) + body + '<div class="grain"></div>'
     h += f'<div class="ab" style="left:0;top:1638px;width:3240px;height:4px;background:{cor};opacity:.7"></div>'
     for i, e in enumerate(g["eps"]):
-        slot = e.get("slot", len(g["eps"]) - 1 - i); o = e.get("ordem", i); marca = "".join("■" if k == o else "□" for k in range(3))
+        slot = e.get("slot", len(g["eps"]) - 1 - i); o = e.get("ordem", i); marca = g.get("marca") or "".join("■" if k == o else "□" for k in range(3))
         h += f'<div class="ab mono" style="left:{slot*1080+60}px;top:1600px;background:{f0};color:{cor};font-size:30px;padding:8px 16px;border:3px solid {cor}">{g["nome"]} {marca}</div>'
     return h
 
