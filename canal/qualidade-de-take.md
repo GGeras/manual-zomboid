@@ -17,7 +17,7 @@ Complementam `canal/processo/11-regras-roteiro-e-pipeline.md` e `canal/criterios
 
 ## 3. Personagem
 - **Ação só quando faz sentido com a fala e com o que o cenário mostra.** Se a explicação é informativa (a coisa já está pronta), não há animação de fazê-la. Quando não existe animação certa, é melhor uma ação neutra e coerente do que uma inventada ou errada.
-- **Próximo da estação** que está sendo explicada, sem atravessar móvel.
+- **Junto da estação** que está sendo explicada: a distância é a de quem a usa de verdade (ao alcance da mão), nunca a alguns passos dela; sem atravessar móvel.
 
 ## 4. Modais e telas explicativas
 - **Padrão único de tamanho e hierarquia** para ícone, nome, número e rótulo, igual em todas as modais do vídeo.
