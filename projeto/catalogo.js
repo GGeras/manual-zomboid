@@ -21,7 +21,7 @@ const fim = () => { if (LUZ_T != null) LM_AMB.ambiente(LUZ_T).update(0); else LM
 
 // textura do jogo de cada malha (mesmo par usado nos episódios; sem par = mesmo nome)
 const TEX = {
-  w_bat: 'baseballbat', w_hammer: 'hammer', w_knife: 'huntingknife', w_handgun: 'handgun', w_shotgun: 'shotgun', w_axe: 'fireaxe',
+  w_bat: 'baseballbat', w_hammer: 'hammer', w_crowbar: 'w_crowbar', w_knife: 'huntingknife', w_handgun: 'handgun', w_shotgun: 'shotgun', w_axe: 'fireaxe',
   w_m9: 'm9_pistol', w_pump: 'pumpaction_shotgun', w_blowtorch: 'blowtorch', w_book: 'book', w_hacksaw: 'hacksaw', w_bookhand: 'bookred',
   bag_school: 'schoolbag_blue', bag_duffel: 'duffelbaggreen', bag_hiking: 'hikingbaggreen', bag_bighiking: 'bighikingbaggreen',
   bag_alice: 'alicepack_green', cigarette: 'cigarette_lit', cigpack: 'cigarettepack',

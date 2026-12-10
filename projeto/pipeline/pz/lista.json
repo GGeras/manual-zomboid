@@ -50,6 +50,9 @@
   "w_hammer": [
    "weapons/1handed/Hammer.x"
   ],
+  "w_crowbar": [
+   "weapons/1handed/Crowbar.x"
+  ],
   "w_dumbbell": [
    "weapons/1handed/DumbBell.x"
   ],
@@ -88,6 +91,7 @@
   ]
  },
  "tex": {
+  "w_crowbar": "textures/weapons/1handed/Crowbar.png",
   "w_dumbbell": "textures/weapons/1handed/DumbBell.png",
   "w_barbell": "textures/weapons/2handed/BarBell.png",
   "w_kitchenknife": "textures/weapons/1handed/Knife.png",
