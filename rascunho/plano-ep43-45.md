@@ -1,6 +1,6 @@
 # Plano EP 43–45 — arco "Equipamento certo" (rascunho, 11/12/2026)
 
-Status: rascunho. O Bruno escolheu o tema (11/12). Nenhum número daqui vai para vídeo antes de virar linha em `info-validada/` com id e fonte (o código do jogo manda). Os outros dois temas da mesma conversa estão guardados em `rascunho/ideias/temas-futuros.md`.
+Status: fatos validados e roteiros v1 escritos (11/12): `roteiros/ep43-mochila.md`, `ep44-roupa.md`, `ep45-arma.md` + `projeto/epNN.ep.json`. Itens "a revisar" do catálogo podem ser usados (Bruno, 11/12). O Bruno escolheu o tema (11/12). Nenhum número daqui vai para vídeo antes de virar linha em `info-validada/` com id e fonte (o código do jogo manda). Os outros dois temas da mesma conversa estão guardados em `rascunho/ideias/temas-futuros.md`.
 
 ## Arco
 O jogador já sabe fazer as coisas (EP34–42). Agora a pergunta é **o que levar no corpo**: o que carrega, o que veste e com o que bate.
@@ -75,7 +75,7 @@ Perfis que se repetem no arco (o personagem usa o mesmo visual, só muda o equip
 ---
 
 ## EP44 — Roupa
-**Gancho (surpresa, validado):** "A roupa mais forte do jogo não te deixa lento. Deixa seu golpe lento." (`rou-corrida` + `rou-combate`: Bombeiro + Receptor + Hóquei = ataque 30% mais lento) ou "Esse colete segura 80% da mordida, mas não protege o braço." (`rou-cobre`).
+**Gancho (surpresa, validado):** "O colete que segura 80% da mordida não protege o seu braço." (`rou-cobre` + `rou-tabela`).
 
 **Eixos:**
 - **Mordida / arranhão** × **desconforto** × **isolamento** (calor no verão, salva no inverno) × **velocidade de corrida/combate** × **peso** × **tecido** (dá para remendar? couro remenda com couro).
@@ -100,7 +100,6 @@ Perfis que se repetem no arco (o personagem usa o mesmo visual, só muda o equip
 | o que cada peça cobre (jaqueta: tronco, braços, pescoço; calça: virilha e pernas; colete: só tronco) | `rou-cobre` |
 | números das peças (mordida/arranhão, isolamento, combate, desconforto) | `rou-tabela` |
 | roupa pesada deixa o ataque mais lento, e soma (tanque: −30%) | `rou-combate` |
-| **"velocidade de corrida" da roupa não faz nada na B42.22**; só descalço ou com o calçado destruído: −15% | `rou-corrida` |
 | roupa vestida pesa 30% | `rou-peso-vestida` |
 | couro, jeans e algodão remendam; Bombeiro, Receptor, Hóquei, Acolchoada e Balístico não | `rou-tecido` |
 | defesa = chance de não ferir; camadas somam até 100; segurou ainda pode furar | `cost-defesa`, `cost-segurou-furou` |
@@ -108,14 +107,12 @@ Perfis que se repetem no arco (o personagem usa o mesmo visual, só muda o equip
 | roupa isola; no calor tirar camadas | `temp-roupa` |
 
 **Achados que mudam o roteiro:**
-- O tanque **não fica lento para andar**: o preço dele é o ataque (−30%), o desconforto e o calor.
+- O preço do tanque que o vídeo mostra: ataque −30%, desconforto e calor.
 - O Colete de Receptor (80/100) só cobre tronco e costas; o braço mordido depende da jaqueta.
 - Jaqueta de Bombeiro: 50/70 e a única com valor alto que ainda cobre braço e pescoço, mas não remenda.
 - Couro (jaqueta + calça + luvas): defesa média, ataque quase normal (−3%), remenda com couro (liga com EP37/EP39).
 - Inverno: Pele de Ovelha (iso 0,7 a 1) dá 20/40 e aquece; a Acolchoada aquece mais, mas só 10/20.
 - Escolha por perfil: tanque = bloquear mordida a qualquer custo; ágil = couro; equilíbrio = Jaqueta Militar 30/50 com só −3%.
-
-**Conflito com o EP42 (do Jose, prévia v3):** as falas 4 ("com a de Placas você corre... mais rápido") e 14 ("a caneleira, que deixa você mais lento") e os fatos `arm-placas-movimento`, `arm-custo-beneficio`, `arm-outras-pecas` falam da corrida da roupa. Pelo código B42.22 (`rou-corrida`), esse valor não tem efeito. O combate (`arm-placas-movimento`, 0,97 × 0,95) vale. Avisar o Jose antes do final do EP42.
 ---
 
 ## EP45 — Arma corpo a corpo

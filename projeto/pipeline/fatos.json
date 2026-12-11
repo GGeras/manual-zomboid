@@ -3648,6 +3648,12 @@
    "fonte": "media/scripts/generated/recipes/recipes_carpentry.txt (MakeAdvancedLargeFramepackFrame) + recipes_tailoring_leatherAndHide.txt (AssembleAdvancedLargeFramepack) + PTBR Recipes.json/ItemName.json",
    "eps": []
   },
+  "moc-cheia": {
+   "texto": "Cheias e vestidas, pesam no personagem: Mochila Militar (28) 4,8; Mochila Grande de Trilha (22) 4,85; Mochila Grande com Armação (35) 9,95, mais que o dobro da Militar; com Organizado, a Militar cheia (36) pesa 6",
+   "build": "B42.22",
+   "fonte": "conta com `moc-peso-equipada`, `moc-tabela` e `moc-organizado`: capacidade × (1 − redução) + peso × 0,3 (28 × 0,15 + 0,6; 22 × 0,2 + 0,45; 35 × 0,25 + 1,2; 36 × 0,15 + 0,6)",
+   "eps": []
+  },
   "moc-espacos": {
    "texto": "Dá para usar ao mesmo tempo: mochila nas costas + bolsa transversal + colete/cinto no peito (ou pochete na frente e atrás) + duas mãos. O colete e o cinto não vão junto com pochete, Casaco de Couro, Jaqueta Acolchoada nem coldre de ombro; a mochila não vai junto com ombreiras (Ombreira de Metal, ombreiras esportivas)",
    "build": "B42.22",
@@ -4157,12 +4163,6 @@
    "texto": "Roupa pesada deixa o ataque mais lento: cada peça vestida tira da velocidade de ataque o que falta para 1 no \"combate\", e tudo soma. Jaqueta de Bombeiro, Colete de Receptor e Luvas de Hóquei no Gelo tiram 10% cada (30% juntas); Jaqueta de Couro, Militar ou de Pele de Ovelha, 3%",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.updateSpeedModifiers (combatSpeedModifier += Clothing.getCombatSpeedModifier − 1, por peça vestida e por bolsa) + IsoGameCharacter.calculateCombatSpeed (× combatSpeedModifier)",
-   "eps": []
-  },
-  "rou-corrida": {
-   "texto": "Na B42.22 a \"velocidade de corrida\" que a roupa mostra não muda o passo: o jogo zera esse valor a cada atualização e só deixa andar e correr 15% mais devagar quando está descalço ou com o calçado em condição 0. Quem deixa lento são as bolsas (`moc-lentidao`), a carga e os ferimentos",
-   "build": "B42.22",
-   "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.updateSpeedModifiers (runSpeedModifier = 1; × 0,85 se SHOES vazio ou condição 0) + calculateBaseSpeed (usa runSpeedModifier e calcRunSpeedModByBag); calcRunSpeedModByClothing existe mas nenhuma classe o chama",
    "eps": []
   },
   "rou-peso-vestida": {
