@@ -34,6 +34,7 @@ Vale para YouTube Shorts, Reels e TikTok: 1080x1920 (9:16), JPG. **Substitui o p
 | EP34–36 ESTOQUE | `#F0965A` | prateleiras com potes acumulando da direita (34) para a esquerda (36) | EP34 (direita, "TOMATE PODRE / VIRA HORTA"), EP35 (centro) e EP36 (esquerda) feitas |
 | EP37–39 OFÍCIO (aprovado pelo Jose, 06/12) | `#D98B5F` (fundo #160b06→#40200f) | pontos de costura: duas linhas tracejadas com travessas atravessando as 3 capas | EP38 (centro) feita: "NO CHÃO PERDE / CARNE E COURO" |
 | EP40–42 FORJA (proposta do Bruno, 08/12; aguarda ok do Jose) | `#FF7B2E` (fundo #1a0802→#4a1a06) | faíscas da bigorna: brasas quadradas (pixel) subindo da linha-base, mais calor do EP40 (direita) para o EP42 (esquerda) | EP40 (direita) feita: "SEM A PINÇA / SEM FERRO" (martelo + Pinça de Ferreiro do jogo, bigorna) |
+| EP43–45 EQUIPAMENTO (proposta do Bruno, 11/12; aguarda ok do Jose) | `#B9C46A` (fundo #0d0f05→#2c3312) | barra de carga do inventário: blocos que enchem da direita (EP43) para a esquerda (EP45), linha tracejada de limite | EP43 (direita) feita: "20 DE PESO / VIRA 3,6" (Mochila Militar do jogo nas costas, lata, saco de lixo) |
 
 ## Capa em 1ª pessoa (vídeo 3D / teaser) — aprovada pelo Jose (10/12)
 - Estilo do teaser "Diário de sobrevivente": a cena 3D do próprio vídeo recomposta em 1ª pessoa (diário e isqueiro nas mãos, zumbis chegando), tons frios com a chama quente, grão e vinheta.

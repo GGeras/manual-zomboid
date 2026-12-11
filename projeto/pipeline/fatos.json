@@ -1135,6 +1135,48 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Broom; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
+  "armcc-cansaco": {
+   "texto": "O cansaço de cada golpe cresce com o peso da arma × o \"custo de fôlego\" dela (EnduranceMod, padrão 1). Pé de Cabra, Facão, Katana e Tacos: 2 × 1 = 2; Machado de Bombeiro 3 × 1 = 3; Machado para Lenha 3 × 3 = 9; Marreta 6 × 4 = 24. A Marreta cansa 12 vezes mais que o Pé de Cabra; o Machado para Lenha, 3 vezes mais que o de Bombeiro",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: CombatManager.processWeaponEndurance (getEffectiveWeight = max(peso, 1) × 0.18 × getEnduranceMod × … × 0.3 × 0.04) + scripting Item.<init> (enduranceMod = 1) + weapon.txt (Weight; EnduranceMod: Sledgehammer 4, WoodAxe 3)",
+   "eps": []
+  },
+  "armcc-desgaste-conta": {
+   "texto": "A cada golpe que acerta, a chance de a arma perder 1 ponto é de 1 em (desgaste da arma + nível de Manutenção + metade do nível na habilidade da arma); na investida, o desgaste cai para 1/1,5. Em média, a arma aguenta condição × esse número de golpes. Sem bônus: Pé de Cabra 15 × 70 = 1.050; Machado para Lenha 600; Taco de Beisebol de Metal 500; Machado de Bombeiro 455; Marreta 400; Facão 325; Katana 150. Com Manutenção 5 e nível 4 na arma (+7): Pé de Cabra 1.155; Katana 220",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: CombatManager.processMaintenanceCheck (fator 1, ÷ 1,5 se AttackType.CHARGE) + InventoryItem.damageCheck (Rand.NextBool(ConditionLowerChance × fator + bônus) → reduceCondition) + InventoryItem.getMaintenanceMod (Maintenance + getWeaponLevel/2, só com a arma equipada) + weapon.txt (ConditionMax, ConditionLowerChanceOneIn)",
+   "eps": []
+  },
+  "armcc-duas-maos": {
+   "texto": "Arma de duas mãos segurada com uma mão só (a outra ocupada): o golpe perde o dano mínimo da arma, o ataque fica 23% mais lento e cansa mais",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: CombatManager.getDamage (se TwoHandWeapon e não isItemInBothHands: dano − MinDamage) + IsoGameCharacter.calculateCombatSpeed (× 0.77) + CombatManager.processWeaponEndurance (soma peso ÷ 1,5 ÷ 10)",
+   "eps": []
+  },
+  "armcc-forca": {
+   "texto": "Força multiplica o dano corpo a corpo: nível 0 = 0,75; 1 = 0,8; 2 = 0,85; 3 = 0,9; 4 = 0,95; 5 = 1; 6 = 1,05; 7 = 1,1; 8 = 1,15; 9 = 1,2; 10 = 1,25",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.getHittingMod (tabela por Perks.Strength) usado em CombatManager.getDamage (dano sorteado entre mínimo e máximo × getDamageMod × getHittingMod)",
+   "eps": []
+  },
+  "armcc-nivel-dano": {
+   "texto": "Em Contundentes Longos, Machados e Lanças, o nível da habilidade multiplica o dano: × 1,1 do nível 3 ao 6 e × 1,2 do nível 7 em diante",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: HandWeapon.getDamageMod (Perks.Blunt/WeaponCategory.BLUNT, Perks.Axe/AXE, Perks.Spear/SPEAR: 3–6 → 1.1; ≥ 7 → 1.2) + PTBR IG_UI.json (Blunt = Contundentes Longos)",
+   "eps": []
+  },
+  "armcc-reparo": {
+   "texto": "Conserto: Machado de Bombeiro, Machado para Lenha, Marreta, Taco de Beisebol, Cassetete e Lança de Madeira aceitam Fita Adesiva, Fita Isolante e Cola; Taco de Beisebol de Metal, só epóxi. Pé de Cabra e Katana não aceitam nenhum desses consertos. Facão, Faca de Caça e os dois machados podem ser afiados",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/items/weapon.txt (Tags: base:repairwithtape, base:repairwithglue, base:repairwithepoxy, base:sharpenable) + recipes (FixWithAdhesiveTape, FixWithDuctTape, FixWithGlue, FixWithEpoxy) + PTBR ItemName.json",
+   "eps": []
+  },
+  "armcc-velocidade": {
+   "texto": "Velocidade de ataque: velocidade da arma × 0,8; +3% por nível na habilidade da arma; +2% por nível de Aptidão Física; −7% por nível do moodle de cansaço e por nível de carga; × 0,77 se a arma é de duas mãos e a outra mão segura outra coisa; × 0,95 com bolsa na outra mão; × o que a roupa tira (`rou-combate`); e um sorteio de 1,1 a 1,2 a cada golpe",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.calculateCombatSpeed (0.8 × HandWeapon.getBaseSpeed; 0.77; ENDURANCE e HEAVY_LOAD × 0.07; getWeaponLevel × 0.03; Fitness × 0.02; InventoryContainer na mão secundária × 0.95; Rand 1.1–1.2; × combatSpeedModifier; × getArmsInjurySpeedModifier)",
+   "eps": []
+  },
   "barr-barras-visao": {
    "texto": "Barras deixam frestas: dá pra ver lá fora",
    "build": "42.20.4",
@@ -1312,9 +1354,9 @@
    ]
   },
   "carga-equipada": {
-   "texto": "Mochila no inventário (não vestida) não reduz nada; só reduz vestida nas costas",
+   "texto": "Mochila no inventário (não equipada) não reduz nada; reduz vestida ou segurada na mão (conta exata: `moc-peso-equipada`)",
    "build": "B42.20.4",
-   "fonte": "projectzomboid.wiki/guides/encumbrance (42.20.4) + arquivos do jogo B42.22: SurvivalGuide_weight_distribution_description",
+   "fonte": "projectzomboid.wiki/guides/encumbrance (42.20.4) + arquivos do jogo B42.22: SurvivalGuide_weight_distribution_description + projectzomboid.jar IsoGameCharacter.getInventoryWeight/isEquipped (corrigido 11/12)",
    "eps": [
     "23"
    ]
@@ -3594,6 +3636,66 @@
     "15"
    ]
   },
+  "moc-armacao-aprender": {
+   "texto": "As duas receitas precisam ser aprendidas: a profissão Alfaiate e o traço Costureiro já começam com elas; também ensinam a Revista: Exploradores Alpinos e \"Pesquisar Receita\" na Armação Grande de Mochila ou na própria Mochila Grande com Armação",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/characters/character_professions.txt e character_traits.txt (base:tailor GrantedRecipes) + items/literature.txt (TailoringMag9 LearnedRecipes) + items/container.txt e normal.txt (Researchablerecipes) + PTBR ItemName.json, ContextMenu ContextMenu_ResearchCraft",
+   "eps": []
+  },
+  "moc-armacao-receita": {
+   "texto": "Mochila Grande com Armação em duas etapas. Fazer Armação Avançada Grande de Mochila: Carpintaria 6, 2 Tábuas, 4 Pregos, martelo e serra. Montar Mochila Grande com Armação: Costura 7, 2 Couros Grandes (Brutos), 8 linhas grossas (Linha de Pesca Premium, Fio de Aramida ou Fio de Tendão), 8 Tiras de Couro, a armação, tesoura, agulha e Sovela",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/recipes/recipes_carpentry.txt (MakeAdvancedLargeFramepackFrame) + recipes_tailoring_leatherAndHide.txt (AssembleAdvancedLargeFramepack) + PTBR Recipes.json/ItemName.json",
+   "eps": []
+  },
+  "moc-cheia": {
+   "texto": "Cheias e vestidas, pesam no personagem: Mochila Militar (28) 4,8; Mochila Grande de Trilha (22) 4,85; Mochila Grande com Armação (35) 9,95, mais que o dobro da Militar; com Organizado, a Militar cheia (36) pesa 6",
+   "build": "B42.22",
+   "fonte": "conta com `moc-peso-equipada`, `moc-tabela` e `moc-organizado`: capacidade × (1 − redução) + peso × 0,3 (28 × 0,15 + 0,6; 22 × 0,2 + 0,45; 35 × 0,25 + 1,2; 36 × 0,15 + 0,6)",
+   "eps": []
+  },
+  "moc-espacos": {
+   "texto": "Dá para usar ao mesmo tempo: mochila nas costas + bolsa transversal + colete/cinto no peito (ou pochete na frente e atrás) + duas mãos. O colete e o cinto não vão junto com pochete, Casaco de Couro, Jaqueta Acolchoada nem coldre de ombro; a mochila não vai junto com ombreiras (Ombreira de Metal, ombreiras esportivas)",
+   "build": "B42.22",
+   "fonte": "media/lua/shared/NPCs/BodyLocations.lua (setExclusive: WEBBING × FANNY_PACK_FRONT/BACK, JACKET_SUIT, JACKET_BULKY, SHOULDER_HOLSTER; BACK × SHOULDERPAD_LEFT/RIGHT, SPORT_SHOULDERPAD) + clothing.txt (JacketLong_Black = jacketsuit, Jacket_PaddedDOWN = jacket_bulky)",
+   "eps": []
+  },
+  "moc-exemplo-20": {
+   "texto": "Os mesmos 20 de itens pesam no personagem: 3,6 na Mochila Militar vestida; 4,45 na Mochila Grande de Trilha; 6,2 na Mochila Grande com Armação; 10 no Saco de Lixo na mão; 20 soltos ou com a mochila guardada no inventário (+ o peso dela)",
+   "build": "B42.22",
+   "fonte": "conta com `moc-peso-equipada` e `moc-tabela`: 20 × (1 − redução) + peso da bolsa × 0,3 (Militar 3 + 0,6; Trilha Grande 4 + 0,45; Armação 5 + 1,2; Saco de Lixo 10 + 0,03)",
+   "eps": []
+  },
+  "moc-extras": {
+   "texto": "Bolsas fora das costas: Bornal de Couro 13 / 65% e Bolsa Transversal 12 / 65% (transversal, corrida 0,99); Colete de Carga 5 / 85% (corrida 0,99) e Cinto e Suspensórios ALICE 6 / 80% (corrida 0,96), no peito; Pochete 1 / 85%, na frente ou atrás da cintura; Saco de Lixo e Saco de Juta 20 / 50%, só na mão",
+   "build": "B42.22",
+   "fonte": "container.txt (Bag_Satchel_Leather, Bag_Satchel, Bag_ChestRig, Bag_ALICE_BeltSus_Green, Bag_FannyPackFront/Back, Garbagebag, Bag_Gunny: Capacity, WeightReduction, RunSpeedModifier, CanBeEquipped)",
+   "eps": []
+  },
+  "moc-lentidao": {
+   "texto": "Cada bolsa vestida ou segurada na mão deixa o personagem mais lento: tira (1 − corrida) da velocidade, e tira mais quanto mais cheia; cheia tira 1,5× (Mochila Militar: −0,06 vazia, −0,09 cheia; Mochila Grande com Armação: −0,04 vazia, −0,06 cheia)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.calcRunSpeedModByBag ((RunSpeedModifier − 1) × (1 + conteúdo/capacidade ÷ 2)) somado em IsoGameCharacter.calculateBaseSpeed para cada bolsa em bagsWorn e para bolsa na mão primária/secundária",
+   "eps": []
+  },
+  "moc-organizado": {
+   "texto": "Organizado: bolsas e recipientes cabem 30% a mais (no mínimo +1). Desorganizado: cabem 30% a menos (no mínimo 1). Arredonda para baixo. Não muda o inventário principal (Mochila Militar: 36 com Organizado, 19 com Desorganizado)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: ItemContainer.getEffectiveCapacity (ORGANIZED: max(cap × 1.3, cap + 1); DISORGANIZED: max(cap × 0.7, 1); não vale se o dono for o personagem, corpo ou chão) + PTBR UI.json UI_trait_Packmule, UI_trait_Disorganized",
+   "eps": []
+  },
+  "moc-peso-equipada": {
+   "texto": "Bolsa equipada (vestida ou segurada na mão) pesa: o que tem dentro × (1 − redução) + o peso da própria bolsa × 0,3. Guardada no inventário, pesa tudo: a bolsa + o que tem dentro, sem redução",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: InventoryContainer.getEquippedWeight (1 − WeightReduction/100; getActualWeight × equippedOrWornEncumbranceMultiplier) + IsoGameCharacter.getInventoryWeight (isEquipped = roupa vestida ou item na mão; senão getUnequippedWeight) + media/lua/shared/defines.lua (EquippedOrWornEncumbranceMultiplier = 0.3)",
+   "eps": []
+  },
+  "moc-tabela": {
+   "texto": "Capacidade / redução / peso / corrida: Mochila Grande com Armação 35 / 75% / 4 / 0,96; Mochila Militar 28 / 85% / 2 / 0,94; Mochila com Armação 25 / 80% / 3 / 0,96; Mochila Grande de Trilha 22 / 80% / 1,5 / 0,95; Mochila de Trilha 20 / 75% / 1,2 / 0,96; Mochila Simples com Armação 20 / 75% / 2 / 0,96; Bolsa de Viagem 18 / 65% / 1 / 0,95; Mochila Pequena 15 / 70% / 1 / 0,97; Mochila Pequena de Couro 14 / 65% / 1 / 0,96",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/items/container.txt (Bag_CraftedFramepack_Large3, Bag_ALICEpack, Bag_CraftedFramepack_Large2, Bag_BigHikingBag, Bag_NormalHikingBag, Bag_CraftedFramepack_Large, Bag_DuffelBag, Bag_Schoolbag, Bag_CrudeLeatherBag: Capacity, WeightReduction, Weight, RunSpeedModifier) + PTBR ItemName.json",
+   "eps": []
+  },
   "movel-appliances-cooking-01-12": {
    "texto": "Fogão Cromado (appliances_cooking_01_12); guarda 15; peso ao carregar 20; para pegar precisa de Chave de Fenda e Elétrica 3; desmonta; material: geladeira (metal), elétrico, sucata de metal",
    "build": "B42.22",
@@ -4050,6 +4152,54 @@
    "eps": [
     "27"
    ]
+  },
+  "rou-cobre": {
+   "texto": "O que cada peça protege: jaqueta cobre tronco, costas, braços, antebraços e pescoço; calça cobre virilha, coxas e canelas; colete (balístico, de receptor, de couro) só tronco e costas; luvas, as mãos; botas, os pés. Cabeça fica de fora",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: zombie/characterTextures/BloodClothingType.<clinit> (Jacket = ShirtLongSleeves + Neck; ShirtNoSleeves = Torso_Upper, Torso_Lower, Back; Trousers = ShortsShort + LowerLeg; Hands; Shoes) + media/scripts/generated/items/clothing.txt (BloodLocation de cada peça)",
+   "eps": []
+  },
+  "rou-combate": {
+   "texto": "Roupa pesada deixa o ataque mais lento: cada peça vestida tira da velocidade de ataque o que falta para 1 no \"combate\", e tudo soma. Jaqueta de Bombeiro, Colete de Receptor e Luvas de Hóquei no Gelo tiram 10% cada (30% juntas); Jaqueta de Couro, Militar ou de Pele de Ovelha, 3%",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.updateSpeedModifiers (combatSpeedModifier += Clothing.getCombatSpeedModifier − 1, por peça vestida e por bolsa) + IsoGameCharacter.calculateCombatSpeed (× combatSpeedModifier)",
+   "eps": []
+  },
+  "rou-corrida": {
+   "texto": "O item mostra \"Modificador de Velocidade de Corrida\" no tooltip (ex.: Armadura Corporal de Metal 0,9), mas na B42.22 esse valor não entra no movimento: a cada atualização o jogo zera a corrida e a caminhada para 1 e só aplica ×0,85 descalço ou com o calçado destruído (condição 0); `calcRunSpeedModByClothing` não é chamada por nenhum código Java ou Lua",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar: IsoGameCharacter.updateSpeedModifiers (runSpeedModifier = 1, walkSpeedModifier = 1, ×0,85 sem SHOES ou condição 0), calculateBaseSpeed (fullSpeedMod = runSpeedModifier + bolsas), calculateWalkSpeed; Clothing.getRunSpeedModifier só em Clothing.DoTooltip e calcRunSpeedModByClothing (sem chamada); media/lua: só ISRunningDebugUI lê; Translate PTBR Tooltip_RunSpeedModifier",
+   "eps": []
+  },
+  "rou-desconforto-soma": {
+   "texto": "O desconforto das roupas é a soma do DiscomfortModifier de cada peça e bolsa vestida; com Dessensibilização vale 0; entra no moodle de Desconforto (BodyDamage.UpdateDiscomfort)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar: IsoGameCharacter.updateDiscomfortModifiers (soma Clothing.getDiscomfortModifier + Item.discomfortModifier das bolsas; DESENSITIZED → 0), BodyDamage.UpdateDiscomfort",
+   "eps": []
+  },
+  "rou-lenta-peso": {
+   "texto": "O que deixa lento com armadura é o peso: roupa vestida conta 30% do peso (`rou-peso-vestida`) e cada nível do moodle de Carga tira 0,15 da velocidade base (0,8), assim como cada nível de Cansaço",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar: IsoGameCharacter.calculateBaseSpeed (0,8 − 0,15 × nível ENDURANCE − 0,15 × nível HEAVY_LOAD)",
+   "eps": []
+  },
+  "rou-peso-vestida": {
+   "texto": "Roupa vestida pesa só 30% do peso dela na carga (Jaqueta de Bombeiro, peso 4, conta 1,2 vestida)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: InventoryItem.getEquippedWeight (× equippedOrWornEncumbranceMultiplier) + media/lua/shared/defines.lua (EquippedOrWornEncumbranceMultiplier = 0.3) + clothing.txt (Jacket_Fireman Weight 4)",
+   "eps": []
+  },
+  "rou-tabela": {
+   "texto": "Mordida / arranhão · isolamento · combate · desconforto: Jaqueta de Bombeiro 50/70 · 0,85 · 0,9 · 0,1; Calça de Bombeiro 20/30 · 0,85 · – · 0,1; Colete de Receptor 80/100 · 0,75 · 0,9 · 0,15; Luvas de Hóquei no Gelo 80/100 · 0,25 · 0,9 · 0,05; Jaqueta Militar 30/50 · 0,45 · 0,97 · 0; Jaqueta de Couro 20/40 · 0,4 · 0,97 · 0; Calça de Couro 20/40 · 0,65 · – · 0; Luvas de Couro 15/30 · 0,75 · – · 0; Jaqueta de Pele de Ovelha 20/40 · 0,7 · 0,97 · 0; Calça de Pele de Ovelha 20/40 · 1 · – · 0; Jaqueta Acolchoada 10/20 · 1 · 0,96 · 0; Calça Acolchoada 10/20 · 1 · – · 0; Colete Balístico - Militar 30/55 e bala 100 · 0,75 · – · 0,25; Jeans 10/20 · 0,7; Camiseta 0/0 · 0,2; Botas Militares 100/100 · 1",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/items/clothing.txt (Jacket_Fireman, Trousers_Fireman, Vest_CatcherVest_Blue, Gloves_IceHockeyGloves, Jacket_ArmyCamoGreen, Jacket_LeatherBrown, Trousers_LeatherBlack, Gloves_LeatherGloves, Jacket_SheepSkin, Trousers_SheepSkin, Jacket_PaddedDOWN, Trousers_Padded, Vest_BulletArmy, Trousers_Denim, Tshirt_DefaultTEXTURE_TINT, Shoes_ArmyBoots: BiteDefense, ScratchDefense, BulletDefense, Insulation, CombatSpeedModifier, DiscomfortModifier) + PTBR ItemName.json",
+   "eps": []
+  },
+  "rou-tecido": {
+   "texto": "Couro remenda com Tiras de Couro, jeans com Tiras de Jeans, algodão com Pano (defesa máxima do remendo, arranhão/mordida: 20/10, 10/5, 5/0); roupa sem tipo de tecido (Bombeiro, Receptor, Hóquei, Acolchoada, Colete Balístico) não pode ser remendada",
+   "build": "B42.22",
+   "fonte": "clothing.txt (FabricType: Leather, Denim, Cotton; ausente nas peças citadas) + `cost-material`, `cost-tecidos` (costura.md)",
+   "eps": []
   },
   "sem-apodrece": {
    "texto": "Esperou demais depois do estágio de sementes: a planta apodrece",

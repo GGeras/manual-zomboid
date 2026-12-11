@@ -55,7 +55,13 @@ const FRIDGE = prop(new THREE.Group());
 { const b = box(.8, 1.8, .7, '#e8e6de'); b.position.y = .9; b.castShadow = true; FRIDGE.add(b); const l = box(.82, .03, .72, '#b8b6ae'); l.position.y = 1.3; FRIDGE.add(l);
   [[.5, 1.55], [.5, .95]].forEach(([h, y]) => { const hd = box(.04, h * .5, .05, '#8a8a8a'); hd.position.set(.3, y, .37); FRIDGE.add(hd); }); }
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
+const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 43 Mochila (B42.22) — Mochila Militar (ALICE) do jogo nas costas, de 3/4 de costas para a mochila aparecer; sem a mochila padrão do SOBREVIVENTE
+  '43': () => { const [x, z] = A(0, 0); const v = PZ.vestir(S, 'alice', 'M_alicepack', 'alicepack_green'); v.visible = true;
+    if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false;
+    pose(S, { x, z, ry: CAPA43_RY, clip: ['s_idle', 10, true] }); S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false;
+    fit([S], .82); },
   // 42 Armadura completa (B42.22) — conjunto de metal do jogo vestido (placas, capacete, gorjal, braçais, caneleiras), malhas e texturas originais; sem mochila
   '42': () => { const [x, z] = A(0, 0), est = (o, m, t) => { const g = PZ.attach(S, o, PZ.propMesh(m, t)); g.visible = true; return g; };
     const v = PZ.vestir(S, 'cuirassfull', 'M_cuirassfull', 'cuirass_coatofplates', { folga: [1.12, 1.18] }); v.visible = true;

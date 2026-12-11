@@ -125,7 +125,12 @@
   "vambracefull_r": [
    "Static/Clothes/Bob_Vambrace_FullMetal_R.x"
   ],
-  "M_codpiece": "Skinned/Clothes/Bob_CodPiece.x"
+  "M_codpiece": "Skinned/Clothes/Bob_CodPiece.x",
+  "M_alicepack": "Skinned/BackPacks/M_ALICE_Pack.x",
+  "M_framepack3": "Skinned/BackPacks/M_CraftedFramepack_Lrg3.x",
+  "M_satchel": "Skinned/BackPacks/M_Satchel_New.x",
+  "M_chestrig": "Skinned/Clothes/Bob_ChestRig.x",
+  "M_garbagehand": "Skinned/BackPacks/GarbageBag_LHand.x"
  },
  "tex": {
   "w_crowbar": "textures/weapons/1handed/Crowbar.png",
@@ -252,7 +257,12 @@
   "thighmetal_r": "textures/Clothes/Armor/ThighMetal_R.png",
   "metalshoulderpads": "textures/Clothes/Armor/MetalShoulderpads.png",
   "vambracefullmetal": "textures/Clothes/Armor/VambraceFullMetal.png",
-  "codpiece_metal": "textures/Clothes/Armor/Codpiece_Metal.png"
+  "codpiece_metal": "textures/Clothes/Armor/Codpiece_Metal.png",
+  "craftedframepack_lrg3": "textures/Clothes/Bag/CraftedFramepack_Lrg3.png",
+  "craftedframe_lrg3": "textures/Clothes/Bag/CraftedFramepacl_Lrg2.png",
+  "satchel_leather": "textures/Clothes/Bag/Satchel_Leather.png",
+  "chestrig": "textures/Clothes/Bag/ChestRig.png",
+  "garbagebag_hand": "textures/Clothes/Bag/GarbageBag.png"
  },
  "fbx": {},
  "clips": {

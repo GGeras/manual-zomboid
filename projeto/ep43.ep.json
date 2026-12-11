@@ -1,0 +1,67 @@
+{
+ "_ajuda": "Preencha e rode pelo .bat (ferramentas\\previa.bat NN / final.bat NN)",
+ "num": "43",
+ "nome": "Mochila",
+ "vo": "audio/n43.mp3",
+ "vo_db": 1.5,
+ "musica": "barricading",
+ "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
+ "musica_lufs": -33,
+ "sfx": [],
+ "capa": {
+  "t": 3.0,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "MESMA CARGA",
+    "osso"
+   ],
+   [
+    "3,6 OU 20?",
+    "vermelho"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "B42",
+   "cor": "#e0263f"
+  }
+ },
+ "post": {
+  "titulo": "Mochila no Project Zomboid: Militar x Armação (B42)",
+  "sem_sufixo": true,
+  "gancho": "20 de peso guardados no inventário pesam 20. Na mochila nas costas, pesam 3,6.",
+  "pontos": [
+   "Mochila só alivia equipada: vestida ou segurada na mão",
+   "Militar: cabe 28 e reduz 85%, a que mais alivia",
+   "Grande com Armação: cabe 35; cheia pesa mais que o dobro da Militar, mas deixa menos lento",
+   "Armação: Carpintaria 6 e Costura 7, e a receita precisa ser aprendida",
+   "Colete de Carga não vai com pochete, Casaco de Couro nem Jaqueta Acolchoada; mochila não vai com ombreira",
+   "Organizado: tudo cabe 30% a mais (a Militar vai a 36)"
+  ],
+  "pergunta": "Militar, Armação ou Trilha Grande: qual vai nas suas costas?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ },
+ "roteiro": "[confiante] Vinte de peso. Na mochila nas costas, pesam três vírgula seis.\n[confiante] Com a mochila guardada no inventário, pesam vinte.\n[confiante] Mochila só alivia equipada: vestida, ou segurada na mão.\n[confiante] O jogo tira a redução do que vai dentro, e a mochila em si pesa só trinta por cento.\n[confiante] Mochila Militar: cabe vinte e oito e reduz oitenta e cinco por cento. A que mais alivia.\n[confiante] Mochila Grande com Armação: cabe trinta e cinco. A que mais carrega.\n[confiante] Só que, cheia, a de Armação pesa mais que o dobro da Militar no corpo.\n[confiante] Toda mochila te deixa mais lento, e mais ainda quando está cheia.\n[confiante] Nisso, a de Armação pesa menos que a Militar. É a troca.\n[confiante] Ela você mesmo faz: Carpintaria seis para a armação; Costura sete para montar, com dois couros grandes, oito tiras de couro e oito linhas grossas.\n[confiante] A receita precisa ser aprendida: Alfaiate e Costureiro já começam sabendo. Ou a revista Exploradores Alpinos, ou Pesquisar Receita numa armação.\n[confiante] No meio, a Mochila Grande de Trilha: vinte e dois e oitenta por cento. Cheia, pesa quase o mesmo que a Militar, levando seis a menos.\n[confiante] E não são só as costas. Dá para somar uma bolsa transversal, um colete no peito e as duas mãos.\n[confiante] Bornal de Couro: treze. Colete de Carga: cinco, reduzindo oitenta e cinco.\n[confiante] Só que o colete não vai com pochete, Casaco de Couro nem Jaqueta Acolchoada. E mochila não vai com ombreira.\n[confiante] Saco de Lixo na mão: cabe vinte e reduz cinquenta. Bom para a volta do saque, mas com ele na outra mão você bate cinco por cento mais devagar.\n[confiante] Com o traço Organizado, tudo cabe trinta por cento a mais: a Militar vai a trinta e seis, mais que a de Armação. Desorganizado: trinta por cento a menos.\n[confiante] Militar para aliviar, Armação para carregar, Trilha Grande no meio. Qual vai nas suas costas? Comenta.",
+ "fatos": [
+  "moc-exemplo-20",
+  "carga-equipada",
+  "moc-peso-equipada",
+  "moc-tabela",
+  "moc-cheia",
+  "moc-lentidao",
+  "moc-armacao-receita",
+  "moc-armacao-aprender",
+  "moc-extras",
+  "moc-espacos",
+  "armcc-velocidade",
+  "moc-organizado"
+ ]
+}

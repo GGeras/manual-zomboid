@@ -15,6 +15,10 @@ ITENS = {
   'doctorbag': ('DoctorBag', .38), 'cow_skull': ('Cow_Skull', .5), 'deerstag_skull': ('DeerStag_Skull', .4), 'bull_skull': ('Bull_Skull', .5),
   'bottle': ('Bottle', .3), 'beerbottle': ('BeerBottle', .25), 'campfirematerials': ('CampfireMaterials', .6), 'calculator': ('Calculator', .12),
   'bell': ('Bell', .12), 'barbedwire': ('BarbedWire', .3),
+  # EP43 (11/12): Mochila Grande com Armação e a Armação Grande de Mochila no chão (textura do clothingItem do jogo)
+  'bag_framepack3': ('Clothing/CraftedFramepack_Lrg3_Grnd', .8, 'auto', 'Clothes/Bag/CraftedFramepack_Lrg3'), 'frame_framepack3': ('Clothing/CraftedFrame_Lrg3_Grnd', .8, 'auto', 'Clothes/Bag/CraftedFramepacl_Lrg2'),
+  # EP43 v3 (11/12): rádio em pé no móvel (model Radio + RadioBlack) e livro grande de mesa (PhotoBook = Book_CoffeeTable)
+  'radio_black': ('Radio', .3, 'auto', 'RadioBlack'), 'book_coffeetable': ('Book_CoffeeTable', .3),
 }
 if __name__ == '__main__':
     media = sys.argv[1].rstrip('/' + chr(92)); args = sys.argv[2:]; so = args[args.index('--so') + 1:] if '--so' in args else None; todos = '--todos' in args
