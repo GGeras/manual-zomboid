@@ -553,6 +553,14 @@
     "ep36"
    ]
   },
+  "arm-capacete": {
+   "texto": "Capacete Rudimentar de Metal: Ferraria 6 e Costura 3, 9 carvões, 4 Chapas de Aço - Pequenas e 1 Tira de Couro; defesa 100 contra mordida e 100 contra arranhão, peso 2",
+   "build": "B42.22",
+   "fonte": "recipes_blacksmith_armor.txt (Forge_Metal_Helmet) + clothing.txt (Hat_MetalHelmet)",
+   "eps": [
+    "42"
+   ]
+  },
   "arm-colocar": {
    "texto": "Não dá para colocar junto de cerca que se pula, de janela, em árvore ou fora de chão firme",
    "build": "B42.22",
@@ -564,6 +572,38 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: media/scripts/generated/characters/character_professions.txt + character_traits.txt GrantedRecipes",
    "eps": []
+  },
+  "arm-corporais-defesa": {
+   "texto": "Armadura Corporal de Metal e de Placas têm a mesma defesa contra mordida (80) e arranhão (90) e o mesmo peso (4); a de Placas tem menos defesa contra bala (15 contra 20)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated/items/clothing.txt (Cuirass_Metal, Cuirass_CoatOfPlates: BiteDefense, ScratchDefense, BulletDefense, Weight)",
+   "eps": [
+    "42"
+   ]
+  },
+  "arm-corporal-receita": {
+   "texto": "Forjar Armadura Corporal de Metal pede Ferraria 6 e Costura 3, e gasta 17 carvões, 8 Chapas de Aço - Pequenas, 6 Tiras de Couro e 4 Fivelas (mais Martelo de Bola, Pinça de Ferreiro, Agulha, Sovela e linha grossa)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated/entities/blacksmith/craftRecipes/recipes_blacksmith_armor.txt (Forge_Body_Armor)",
+   "eps": [
+    "42"
+   ]
+  },
+  "arm-forja-aprender": {
+   "texto": "As duas armaduras corporais precisam ser aprendidas; sem isso, o jogo libera sozinho só em Ferraria 9 (de Metal) e Ferraria 10 (de Placas)",
+   "build": "B42.22",
+   "fonte": "idem (NeedToBeLearn = true; AutoLearnAll = Blacksmith:9 / Blacksmith:10)",
+   "eps": [
+    "42"
+   ]
+  },
+  "arm-gorjal": {
+   "texto": "Gorjal de Metal: Ferraria 6 e Costura 3, 5 carvões e 2 Chapas de Aço - Pequenas; defesa 100 contra mordida e 100 contra arranhão, desconforto 0,3",
+   "build": "B42.22",
+   "fonte": "recipes_blacksmith_armor.txt (Forge_Gorget) + clothing.txt (Gorget_Metal)",
+   "eps": [
+    "42"
+   ]
   },
   "arm-habilidade": {
    "texto": "Habilidade \"Armadilhas\": aumenta as chances de capturar um animal em uma armadilha e permite fabricar armadilhas melhores",
@@ -617,12 +657,36 @@
     "ep36"
    ]
   },
+  "arm-membros": {
+   "texto": "Braçal de Metal e Caneleira de Metal: Ferraria 4 e Costura 2, 3 carvões, 1 Chapa de Aço - Pequena, 2 Tiras de Couro e 2 Fivelas cada; defesa (mordida / arranhão): Braçal 80 / 90, Caneleira 60 / 80; a Caneleira baixa a corrida para 0,9",
+   "build": "B42.22",
+   "fonte": "recipes_blacksmith_armor.txt (Assemble_Forearm_Armor, Assemble_Shin_Armor) + clothing.txt (Vambrace_Left, Greave_Left)",
+   "eps": [
+    "42"
+   ]
+  },
   "arm-nivel": {
    "texto": "Cada nível de Armadilhas soma 1,5 nas duas rolagens (isca+armadilha e lugar). Vale o nível de quem colocou, na hora de colocar: subiu de nível, recolha e coloque de novo",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: media/lua/server/Traps/STrapGlobalObject.lua testForAnimal + media/lua/shared/Traps/TrapSystem.lua initObjectModData",
    "eps": [
     "ep36"
+   ]
+  },
+  "arm-placas-movimento": {
+   "texto": "A de Placas atrapalha menos: velocidade de corrida 0,95 contra 0,9, velocidade de combate 0,97 contra 0,95, desconforto 0,15 contra 0,2",
+   "build": "B42.22",
+   "fonte": "idem (RunSpeedModifier, CombatSpeedModifier, DiscomfortModifier)",
+   "eps": [
+    "42"
+   ]
+  },
+  "arm-placas-receita": {
+   "texto": "Forjar Armadura Corporal de Placas pede Ferraria 8 e Costura 4, e gasta 25 carvões, 12 Chapas de Aço - Pequenas, 6 Tiras de Couro e 4 Fivelas",
+   "build": "B42.22",
+   "fonte": "idem (Forge_CoatOfPlates)",
+   "eps": [
+    "42"
    ]
   },
   "arm-presas": {
