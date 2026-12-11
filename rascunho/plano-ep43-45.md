@@ -75,7 +75,7 @@ Perfis que se repetem no arco (o personagem usa o mesmo visual, só muda o equip
 ---
 
 ## EP44 — Roupa
-**Gancho (surpresa):** "A jaqueta que mais segura mordida te deixa lento." (Jaqueta de Bombeiro: 50 de mordida, corrida 0,87, conferir) ou "Desconforto também mata: deixa você infeliz."
+**Gancho (surpresa, validado):** "A roupa mais forte do jogo não te deixa lento. Deixa seu golpe lento." (`rou-corrida` + `rou-combate`: Bombeiro + Receptor + Hóquei = ataque 30% mais lento) ou "Esse colete segura 80% da mordida, mas não protege o braço." (`rou-cobre`).
 
 **Eixos:**
 - **Mordida / arranhão** × **desconforto** × **isolamento** (calor no verão, salva no inverno) × **velocidade de corrida/combate** × **peso** × **tecido** (dá para remendar? couro remenda com couro).
@@ -85,28 +85,37 @@ Perfis que se repetem no arco (o personagem usa o mesmo visual, só muda o equip
 **Campeões por perfil (dado bruto, `roupas.md`):**
 | perfil | conjunto | troca (conferir) |
 |---|---|---|
-| tanque | Jaqueta de Bombeiro + Calça de Bombeiro + Colete de Receptor + Luvas de Hóquei | 50/70 no tronco, mais 80/100 do colete; corrida 0,87 e 0,82; desconforto; muito quente |
-| ágil | Jaqueta de Couro + Calça de Couro + Luvas de Couro | 20/40, desconforto 0, corrida 0,95/0,98 |
-| militar (equilíbrio) | Jaqueta Militar + Calça de couro ou camuflada + botas | 30/50, desconforto 0, corrida 0,94 |
+| tanque | Jaqueta de Bombeiro + Calça de Bombeiro + Colete de Receptor + Luvas de Hóquei | 50/70 no tronco, mais 80/100 do colete; ataque −30% (`rou-combate`); desconforto; muito quente |
+| ágil | Jaqueta de Couro + Calça de Couro + Luvas de Couro | 20/40, desconforto 0, ataque −3% |
+| militar (equilíbrio) | Jaqueta Militar + Calça de couro ou camuflada + botas | 30/50, desconforto 0, ataque −3% |
 | inverno | Jaqueta Acolchoada / Pele de Ovelha | isolamento 1, defesa baixa (10–20) |
 | artesão | peças de couro e pele feitas (EP39) + metal (EP42) | remenda com o mesmo tecido |
 | colete balístico | Colete Balístico | 30/55 e bala 100, desconforto 0,25 (só vale contra arma de fogo) |
 
 **Pontos de equilíbrio:** botas já seguram 100/100 nos pés (quase todas). Luvas fortes (hóquei, metal, osso) seguram bem a mão, mas sem dedos ou com desconforto. Calor demais vira problema no verão (conferir o efeito: suor e sede).
 
-**Fatos necessários:**
-| fato | situação | fonte |
-|---|---|---|
-| defesa = chance de não ferir; camadas somam até 100 | **validado** `cost-defesa` | costura.md |
-| roupa que segura ainda pode furar | **validado** `cost-segurou-furou` | costura.md |
-| desconforto soma, moodle 20/40/60/80, Dessensibilização ignora | **validado** `arm-desconforto-soma` | armadura.md |
-| remendo: defesa por tecido | **validado** `cost-tecidos` | costura.md |
-| números de mordida/arranhão/iso/corrida/combate/desconforto das peças acima | bruto | `roupas.md` → validar em `clothing.txt` |
-| o que isolamento alto faz no calor (suor, temperatura) | **checar jar** + `frio-e-calor.md` (EP18) | conferir se já validado |
-| efeito de "veloc. combate" < 1 | **checar jar** | `CombatSpeedModifier` |
-| peso da roupa vestida conta na carga? | **checar jar** | `Clothing.getWeight` / carga vestida |
-| quais partes cada peça cobre (para o conjunto) | **checar scripts** | `BloodLocation`/`BodyLocation` em `clothing.txt` |
+**Fatos: VALIDADOS (11/12, `info-validada/roupa.md` + fatos antigos)**
+| fato | id |
+|---|---|
+| o que cada peça cobre (jaqueta: tronco, braços, pescoço; calça: virilha e pernas; colete: só tronco) | `rou-cobre` |
+| números das peças (mordida/arranhão, isolamento, combate, desconforto) | `rou-tabela` |
+| roupa pesada deixa o ataque mais lento, e soma (tanque: −30%) | `rou-combate` |
+| **"velocidade de corrida" da roupa não faz nada na B42.22**; só descalço ou com o calçado destruído: −15% | `rou-corrida` |
+| roupa vestida pesa 30% | `rou-peso-vestida` |
+| couro, jeans e algodão remendam; Bombeiro, Receptor, Hóquei, Acolchoada e Balístico não | `rou-tecido` |
+| defesa = chance de não ferir; camadas somam até 100; segurou ainda pode furar | `cost-defesa`, `cost-segurou-furou` |
+| desconforto soma, moodle 20/40/60/80; Dessensibilização ignora | `arm-desconforto-soma` |
+| roupa isola; no calor tirar camadas | `temp-roupa` |
 
+**Achados que mudam o roteiro:**
+- O tanque **não fica lento para andar**: o preço dele é o ataque (−30%), o desconforto e o calor.
+- O Colete de Receptor (80/100) só cobre tronco e costas; o braço mordido depende da jaqueta.
+- Jaqueta de Bombeiro: 50/70 e a única com valor alto que ainda cobre braço e pescoço, mas não remenda.
+- Couro (jaqueta + calça + luvas): defesa média, ataque quase normal (−3%), remenda com couro (liga com EP37/EP39).
+- Inverno: Pele de Ovelha (iso 0,7 a 1) dá 20/40 e aquece; a Acolchoada aquece mais, mas só 10/20.
+- Escolha por perfil: tanque = bloquear mordida a qualquer custo; ágil = couro; equilíbrio = Jaqueta Militar 30/50 com só −3%.
+
+**Conflito com o EP42 (do Jose, prévia v3):** as falas 4 ("com a de Placas você corre... mais rápido") e 14 ("a caneleira, que deixa você mais lento") e os fatos `arm-placas-movimento`, `arm-custo-beneficio`, `arm-outras-pecas` falam da corrida da roupa. Pelo código B42.22 (`rou-corrida`), esse valor não tem efeito. O combate (`arm-placas-movimento`, 0,97 × 0,95) vale. Avisar o Jose antes do final do EP42.
 ---
 
 ## EP45 — Arma corpo a corpo
@@ -132,6 +141,8 @@ Perfis que se repetem no arco (o personagem usa o mesmo visual, só muda o equip
 **Conta "golpes até quebrar" (derivada, validar antes de usar):** Pé de Cabra 15×70 ≈ 1.050; Machado para Lenha 15×40 ≈ 600; Taco de Metal 20×25 ≈ 500; Machado de Bombeiro 13×35 ≈ 455; Marreta 10×40 ≈ 400; Facão 13×25 ≈ 325; Katana 10×15 ≈ 150. Só entra se virar fato com a fórmula do `CombatManager.processMaintenanceCheck` (1 ponto por falha no sorteio, condição 0 = quebrada).
 
 **Pontos de equilíbrio:** dano alto com pouca durabilidade (Katana) ou durabilidade alta com dano médio (Pé de Cabra). A Marreta derruba grupo, mas cansa (peso 6). Arma de uma mão deixa a outra livre (lanterna). A Katana tem dano 8 no script, fora da escala das outras: **conferir no jar** antes de citar.
+
+**Já achado no jar (11/12, ao validar o EP44; falta virar fato):** `IsoGameCharacter.calculateCombatSpeed` = 0,8 × velocidade da arma; arma de duas mãos com a outra mão ocupada × 0,77; −7% por nível de cansaço e por nível de carga; **+3% por nível da habilidade da arma**; **+2% por nível de Condicionamento Físico**; bolsa na mão secundária × 0,95; × sorteio 1,1–1,2; × roupa (`rou-combate`); × braço ferido.
 
 **Fatos necessários:**
 | fato | situação | fonte |
