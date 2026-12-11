@@ -8,14 +8,16 @@
 import { setCam, pose, light, S, Z, PZ, THREE, scene, strike, shoveAt, stompAt, zWalk, burst, puff, flashAt, swoosh, hitFx } from './engine.js';
 import * as CEN from './cenarios.js';
 import { fire, rain, inHand, inHandL, bottle, itGas, collector, COL, pot, potAt, tub, itPlanks, itNails, itBags, itMag, itScrap, house, HX, HZ, river, RVX, RVZ } from './sets.js';
-import { cena } from './tiles.js';
+import { cena, MOVEIS, movelDe, ORIENT0 } from './tiles.js';
 import { moodleHTML, moodleBalanco } from './moodle.js';
 import { luz } from './luz.js';
 import { luzMapa } from './luzmapa.js';
 import * as FAM from './assets/tiles/familias.js';
 import { cam } from './engine.js';
+import { porta3d, temPorta3d } from './portas3d.js';
 import { empunhadura, machadoNaMao } from './empunhar.js';
 import { tomarRemedio, quadroPills, DUR as DUR_PILLS } from './tomar.js';
+import { previaVegetacao } from './vegetacao.js';   // vegetação e chão do jogo (vegetacao.*): plantio, árvores, arbustos, secagem, detritos
 
 const LX = 500, LZ = 500;                                    // lugar fixo das prévias de clima (longe da rua padrão do motor)
 const CAM = { cam: (x, z, h, y) => setCam(x, z, h, y, { still: true }) };
@@ -226,11 +228,32 @@ export function ganchoVaca() {
     CEN.camOn(CAM, LX + HP.x * .6, LZ + HP.z * .6, 6, .5); } };
 }
 
+// mega revisão 07/12: os demais animais com clipe *_OnHook do jogo, pendurados no mesmo gancho (como o ganchoVaca). [malha, escala do catalogo.js]
+export function ganchoBicho(nome) {
+  const [key, k] = { calf: ['A_calf', .74], sheep: ['A_sheep', .82], ram: ['A_ram', .74], pig: ['A_pig', .5], deer: ['A_deer', .65], doe: ['A_doe', .6], fawn: ['A_fawn', .74] }[nome.split('_')[0]];
+  const C = cena(LX, LZ); C.chao(CEN.PISO.grama, -9, -9, 9, 9, { seed: 7 });
+  const bicho = PZ.animalPZ(key, 1.94 * k * .75); scene.add(bicho); bicho.visible = false;
+  const pend = () => { PZ.animalClip(bicho, nome, 1, false); bicho.updateMatrixWorld(true); bicho.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); }); };
+  pend(); const bb = new THREE.Box3().setFromObject(bicho, true), alt = bb.max.y - bb.min.y;
+  const HOOK = C.placa('crafted_04_120', 0, 0), K = HOOK.geometry.parameters.width / 128;
+  const RT = new THREE.Vector3(1, 0, 0).applyQuaternion(HOOK.quaternion), UPV = new THREE.Vector3(0, 1, 0).applyQuaternion(HOOK.quaternion);
+  const ESC = Math.max(1, (alt - .04) / (124 * K * UPV.y));   // o poste cresce o suficiente para o animal pendurado
+  const P0 = HOOK.position.clone().addScaledVector(UPV, -96 * K); HOOK.scale.setScalar(ESC); HOOK.position.copy(P0).addScaledVector(UPV, 96 * K * ESC);
+  const HP = HOOK.position.clone().addScaledVector(UPV, 28 * K * ESC).addScaledVector(RT, -29 * K * ESC);   // ponto do gancho de ferro
+  const dist = Math.max(3.5, Math.min(6, 124 * K * ESC * UPV.y * 2.6));
+  return { FR: 60, render: () => { soZ(); light('day'); CEN.tileLuz('#ffffff'); C.show(); bicho.visible = true;
+    bicho.rotation.set(0, 0, 0); bicho.position.set(LX + HP.x, 0, LZ + HP.z); pend();
+    // animal menor que o poste (porco, corça...): os cascos (topo da caixa) presos no gancho de ferro, não soltos no chão
+    const b2 = new THREE.Box3().setFromObject(bicho, true); bicho.position.y += Math.max(.06 - b2.min.y, HP.y - .03 - b2.max.y);
+    CEN.camOn(CAM, LX + HP.x * .6, LZ + HP.z * .6, dist, .5); } };
+}
+
 // revisão 07/12 (Jose, modelo.tacklebox: "não entendi, não tem nada"): a caixa sozinha enchendo a tela não dizia o que era. Agora como
 // no lago (EP30): caixa de pesca do jogo (malha Tacklebox, textura Tacklebox1) no chão de grama, ao lado do personagem, girando devagar
 export function caixaPesca() {
   const C = cena(LX, LZ); C.chao(CEN.PISO.grama, -6, -6, 6, 6, { seed: 7 }); const p = C.at(0, 0);
-  const cx = PZ.propMesh('tacklebox', 'tacklebox1'); scene.add(cx);   // escala do jogo, como no lago cx.visible = false;
+  const cx = PZ.propMesh('tacklebox', 'tacklebox1'); scene.add(cx);   // escala do jogo, como no lago
+  cx.visible = false;   // 07/12: estava depois do // da linha de cima (comentado)
   return { FR: 120, render: f => { light('day'); CEN.tileLuz('#ffffff'); C.show(); cx.visible = true;
     cx.position.set(p.x + .55, .03, p.z + .35); cx.rotation.set(0, .5 + f / 120 * Math.PI * 2, 0);
     pose(S, { x: p.x - .15, z: p.z - .1, ry: RY, clip: ['s_idle', f, true] }); soS(); PZ.apoiar(S, 0);
@@ -267,6 +290,7 @@ export function montar(cat, nome) {
   if (cat === 'animacao' && nome === 'cow_onhook') return ganchoVaca();
   if (cat === 'cenario' && nome.startsWith('sprites_')) return familia(nome.slice(8));
   if (cat === 'cenario' && nome.startsWith('porta_')) return portaPrev(nome);
+  if (cat === 'animacao' && /_onhook$/.test(nome)) return ganchoBicho(nome);
   if (cat === 'cenario') return cenario(nome);
   if (cat === 'objeto') return objeto(nome);
   if (cat === 'clima') return clima(nome);
@@ -275,12 +299,13 @@ export function montar(cat, nome) {
   if (cat === 'movel' && nome.startsWith('iso_')) return isoPrev(nome);
   if (cat === 'movel') return movel(nome);
   if (cat === 'tela') return tela(nome);
+  if (cat === 'vegetacao') return previaVegetacao(nome);
   return null;
 }
 // ---------- móveis, eletrodomésticos e construções: sprite do jogo numa caixa 3D (regra 14), no ladrilho, câmera dos vídeos ----------
 // móvel de 2 ladrilhos no jogo (SpriteGridPos): a outra metade vai ao lado, senão a prévia mostra meia peça (revisão 09/12, mesa)
 const PAR_MOVEL = { furniture_tables_high_01_8: ['furniture_tables_high_01_9', 1, 0] };
-function movel(nome) {
+function movelManual(nome) {
   const C = cena(LX, LZ), par = PAR_MOVEL[nome], p = C.at(par ? par[1] / 2 : 0, par ? par[2] / 2 : 0); C.chao(CEN.PISO.madeira, -3, -3, 3, 3);
   if (par) C.junto([[nome, 0, 0], par], 0, 0); else C.obj(nome, 0, 0, { w: .9, d: .9 });
   return { FR: 30, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, par ? 4.6 : 3.6, .5); } };
@@ -318,6 +343,62 @@ function familia(nome) {
     const cc = (cols - 1) / 2, p = C.at(s * (cc + rr), s * (rr - cc)); CEN.camOn(CAM, p.x, p.z, alto, .5); cam.updateMatrixWorld();
     tag.forEach((e, k) => { const q = C.at(...pos[k]); v.set(q.x + .5, 0, q.z + .5).project(cam); e.style.left = ((v.x + 1) / 2 * 1080).toFixed(0) + 'px'; e.style.top = ((1 - v.y) / 2 * 1920 + 6).toFixed(0) + 'px'; e.style.display = Math.abs(v.y) < 1.05 ? '' : 'none'; }); } };
 }
+// ---------- móveis, eletrodomésticos, construções, portas, janelas e escadas: sprite do jogo numa caixa 3D (regra 14), no ladrilho, câmera dos vídeos ----------
+// Objeto de assets/tiles/moveis.js (gerado de newtiledefinitions do jogo). Multi-ladrilho (SpriteGridPos: cama, mesa grande) = 1 caixa por ladrilho,
+// encostadas; cama/sofá = assento (o personagem senta/deita por cima); peça de parede (borda: porta, janela, cortina, quadro) = parede() na borda certa,
+// com a parede do jogo atrás; porta com malha .glb no jogo = porta 3D abrindo e fechando com a animação do jogo (portas3d.js); janela = estados do jogo
+// (fechada, aberta, quebrada, sem vidro); escada = 3 ladrilhos subindo (stairsB/M/T). Os 25 itens antigos (orient.js) mostram o próprio sprite.
+const PAREDE_JOGO = { W: ['walls_interior_house_01_36', 'walls_interior_house_01_46', 'walls_interior_house_01_44'],   // lisa, vão de porta, vão de janela
+  N: ['walls_interior_house_01_37', 'walls_interior_house_01_47', 'walls_interior_house_01_45'] };
+const pecas = v => typeof v === 'string' ? [[v, 0, 0]] : v.map(x => Array.isArray(x) ? x : [x, 0, 0]);
+function movelJogo(nome) {
+  const C = cena(LX, LZ); let FR = 30, anima = () => {}, ci = 0, cj = 0, h = 3.6;
+  const ach = MOVEIS[nome] ? { obj: MOVEIS[nome], dir: ['S', 'E', 'W', 'N', '-'].find(d => MOVEIS[nome].d[d]) } : movelDe(nome);
+  const o = ach && ach.obj, dir = ach ? ach.dir : '-';
+  const fora = o && (o.tipo === 'porta' && /fences|garage/.test(nome)), chao = fora ? CEN.PISO.grama : CEN.PISO.madeira;
+  C.chao(chao, -4, -4, 4, 4);
+  if (!o) { C.obj(nome, 0, 0, { w: .9, d: .9 }); }
+  else if (o.tipo === 'porta' || o.tipo === 'janela') {
+    const W = PAREDE_JOGO.W, spr = o.d.W, m3 = o.m3d && temPorta3d(o.m3d.W) && o.m3d.W;
+    if (!fora) for (let j = -1; j <= 1; j++) C.parede('W', j ? W[0] : W[o.tipo === 'porta' ? 1 : 2], 0, j);
+    h = 4.6; ci = .4;
+    if (o.tipo === 'porta' && m3) {   // porta 3D do jogo: fechada, abre (Open), aberta, fecha (Close)
+      const P = porta3d(m3); C.G.add(P.g); const T0 = 12, TF = Math.round(P.dur('Close') * 30) || 14;
+      FR = 120; anima = f => f < T0 ? P.set('Open', 0) : f < 70 ? P.set('Open', (f - T0) / 30) : P.set('Close', Math.min(TF, f - 70) / 30);
+    } else if (o.tipo === 'porta') {   // sem malha no jogo: sprite fechado e o aberto (+2 do conjunto)
+      const fe = C.parede('W', spr, 0, 0, { off: .02 }), ab = o.ab && o.ab.W && C.parede('W', o.ab.W, 0, 0, { off: .02 });
+      if (ab) { FR = 90; anima = f => { fe.visible = f < 45; ab.visible = f >= 45; }; }
+    } else {   // janela: os estados do jogo (OpenTileOffset, SmashedTileOffset, GlassRemovedOffset), 30 quadros cada
+      const est = [spr, ...['aberta', 'quebrada', 'semvidro'].map(k => o.est && o.est[k] && o.est[k].W).filter(Boolean)].map(n => C.parede('W', n, 0, 0, { off: .02 }));
+      FR = 30 * est.length; anima = f => est.forEach((m, k) => { m.visible = k === Math.min(est.length - 1, Math.floor(f / 30)); });
+    }
+  } else if (o.tipo === 'escada') {   // stairsB/M/T: base a leste, topo a oeste (W) / base ao sul, topo ao norte (N)
+    const [b, m, t] = o.d.W; [[t, -1], [m, 0], [b, 1]].forEach(([n, i]) => C.obj(n, i, 0, { w: 1, d: 1 })); h = 6; cj = 0;
+  } else {
+    const ps = pecas(o.d[dir]), b = o.b || {}, mi = Math.min(...ps.map(p => p[1])), mj = Math.min(...ps.map(p => p[2]));
+    const xs = ps.map(p => p[1]), zs = ps.map(p => p[2]), multi = ps.length > 1;
+    ci = (Math.min(...xs) + Math.max(...xs)) / 2; cj = (Math.min(...zs) + Math.max(...zs)) / 2;
+    h = 3.6 + 1.3 * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
+    const cabeceira = p => o.senta && ((dir === 'S' && p[2] === mj) || (dir === 'E' && p[1] === mi));
+    let hs = .5;
+    if (o.cama) { const pe = ps.filter(p => !cabeceira(p)); pe.forEach(([n, x, y]) => { hs = C.obj(n, x, y, { w: 1, d: 1 }).userData.h; }); }
+    for (const p of ps) { const [n, x, y] = p, bb = b[n];
+      if (bb) {   // peça de parede: na borda do desenho, com a parede do jogo atrás (cortina: com a janela do jogo)
+        if (bb === 'W' || bb === 'N') { const cort = /curtain/.test(n);
+          C.parede(bb, PAREDE_JOGO[bb][cort ? 2 : 0], x, y); if (cort) C.parede(bb, bb === 'W' ? 'fixtures_windows_01_16' : 'fixtures_windows_01_17', x, y, { off: .02 });
+          C.parede(bb, n, x, y, { off: cort ? .035 : .02 }); h = Math.max(h, 4.4); }
+        else C.parede(bb === 'E' ? 'W' : 'N', n, x, y, { off: .98 });
+      } else if (o.cama && !cabeceira(p)) continue;
+      else if (o.senta && (dir === 'S' || dir === 'E') && (!o.cama || cabeceira(p)))
+        C.assento(n, x, y, { encosto: dir === 'S' ? 'N' : 'W', hs: o.cama ? hs : .5, ...(multi ? { w: 1, d: 1 } : {}) });
+      else if (o.g === 'luz' && !multi) C.placa(n, x, y, { fz: .2, solida: true });   // abajur/luminária: sprite inteiro (como no quarto)
+      else C.obj(n, x, y, multi ? { w: 1, d: 1 } : { w: .9, d: .9 }); }
+  }
+  const p = C.at(ci, cj);
+  return { FR, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); anima(f); CEN.camOn(CAM, p.x, p.z, h, .5); } };
+}
+// os itens do orient.js (já revisados) mantêm a prévia deles; os objetos de moveis.js usam movelJogo
+const movel = nome => (!MOVEIS[nome] || ORIENT0[nome]) ? movelManual(nome) : movelJogo(nome);
 // ids que têm prévia aqui (o previas_catalogo.py usa a mesma lista: manter em dia)
 export const IDS = {
   clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior', 'neblina'],

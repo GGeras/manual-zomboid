@@ -1,0 +1,100 @@
+// vegetacao.js — vegetação e chão do jogo (B42) com os sprites ORIGINAIS (assets/tiles, pipeline/pz/add_vegetacao.py; regra 14).
+// Dados: assets/tiles/vegetacao.js (gerado do código do jogo: farming_vegetableconf_*_sprites.lua, NatureTrees, tilesets).
+//   arvoreEspecie(C, i, j, esp, { tam, est, k })  -> árvore de qualquer espécie do jogo em pé no ladrilho (i, j), como a arvore() de cenarios.js
+//   toco(C, i, j, esp, { k, neve })                 -> toco da árvore grande (JUMBOXL 12..16)
+//   planta(C, i, j, cultura, estado, estagio)       -> canteiro do jogo (sprite da cultura no estado/estágio, como getSpriteName)
+//   previaVegetacao(nome)                           -> prévia do item vegetacao.<nome> do catálogo (catalogo-prev.js)
+// Estágios das árvores (NatureTrees.init): muda = 0/1, normal = 2/3 (tileset e_<esp>_1), JUMBO = 0/1, XL/XXL = 0 (ou 6).
+// Copa por estação (só as que perdem folha): primavera, verão, fim do verão, outono = ErosionSeason 1..4. Neve = sprite de neve (ErosionIceQueen).
+import { setCam, S, scene } from './engine.js';
+import * as CEN from './cenarios.js';
+import { cena, hasTile } from './tiles.js';
+import VEG from './assets/tiles/vegetacao.js';
+export { VEG };
+
+export const ESTACOES = ['primavera', 'verao', 'fimVerao', 'outono'];
+const TAM = { muda: ['', 0], normal: ['', 2], jumbo: ['JUMBO', 0], xl: ['JUMBOXL', 0], xxl: ['JUMBOXXL', 0] };
+
+// nomes dos sprites da árvore (base e camada de cima), na ordem de desenho
+export function spritesArvore(esp, o = {}) {
+  const A = VEG.arvores[esp]; if (!A) throw new Error('vegetacao: espécie desconhecida: ' + esp);
+  const [ts, s0] = TAM[o.tam || 'normal'], k = o.k || 0, est = o.est || 'verao', p = 'e_' + esp + ts + '_1_';
+  const big = ts === 'JUMBOXL' || ts === 'JUMBOXXL', jb = ts === 'JUMBO';
+  const base = big ? 6 * k : jb ? k : s0 + k;
+  if (est === 'neve') return [p + (big ? 6 * k + 1 : jb ? 2 + k : 4 + s0 + k)];
+  if (A.sempreVerde || est === 'inverno') return [p + base];
+  const e = ESTACOES.indexOf(est); if (e < 0) throw new Error('vegetacao: estação desconhecida: ' + est);
+  return [p + base, p + (big ? 6 * k + 2 + e : jb ? 4 + 2 * e + k : 8 + 4 * e + s0 + k)];
+}
+export function arvoreEspecie(C, i, j, esp, o = {}) {
+  return spritesArvore(esp, o).filter(hasTile).map((n, q) => C.placa(n, i, j, { fz: .5 + q * .03 }));
+}
+export function toco(C, i, j, esp, o = {}) {
+  const n = 'e_' + esp + 'JUMBOXL_1_' + (o.neve ? [13, 16][o.k || 0] : [12, 15, 14][o.k || 0]);
+  return hasTile(n) ? C.placa(n, i, j, { fz: .5 }) : null;
+}
+const EST = ['saudavel', 'doente', 'morrendo', 'morto', 'pisoteado'];
+export function planta(C, i, j, cultura, estado = 'saudavel', estagio = 0) {
+  return C.placa(VEG.plantio[cultura].estados[estado][estagio], i, j, { fz: .66 });   // fz da horta (EP28): o sulco não afunda no chão
+}
+
+// ---------- prévias do catálogo ----------
+// Posição na TELA (px do sprite, x para a direita, y para baixo) -> ladrilho no chão. Um passo (1, 0) no chão = 64 px para a direita e 33,7 para baixo.
+const LX = 500, LZ = 500, YS = 33.7, K = Math.SQRT2 / 128;
+const chao = (X, Y) => ({ i: (X / 64 + Y / YS) / 2, j: (Y / YS - X / 64) / 2 });
+// câmera dos vídeos (ortográfica, fixa) centrada no ponto da tela (X, Y), mostrando L px de largura
+const camera = (X, Y, L) => { const p = chao(X, Y); setCam(LX + p.i, LZ + p.j, L * K / (.86 * 1080 / 1920), 0, { still: true }); };
+const PISOS = { grama: CEN.PISO.grama, terra: ['blends_natural_01_96', 'blends_natural_01_101', 'blends_natural_01_102', 'blends_natural_01_103'],
+  calcada: CEN.PISO.calcada, asfalto: CEN.PISO.asfalto };
+const base = (piso, r = 14) => { const C = cena(LX, LZ); C.chao(PISOS[piso] || PISOS.grama, -r, -r, r, r, { seed: 7 }); return C; };
+// sem o personagem e sem a névoa do motor (a vista larga escurecia o alto e o pé da tela; mesmo recurso do mapa do EP11)
+const esconde = () => { S.g.visible = false; scene.fog.near = 3000; scene.fog.far = 4000; };
+
+// plantio: uma cultura por item. Os estágios lado a lado na horta (terra), em duas fileiras (1º estágio no fundo à esquerda,
+// último na frente à direita); o estado (saudável, doente, morrendo, morta, pisoteada) troca a cada 0,8 s, como getSpriteName escolhe.
+function previaPlantio(cultura) {
+  const P = VEG.plantio[cultura]; if (!P) return null;
+  const C = base('grama'), n = P.estados.saudavel.length, m = Math.ceil(n / 2), POS = [];
+  for (let k = 0; k < n; k++) { const a = k % m - Math.floor((m - 1) / 2), b = Math.floor(k / m) * 4; POS.push([a + b, b - a]); }   // (a, b) -> ladrilho: 128 px na tela por coluna, 270 px por fileira
+  const I = POS.map(p => p[0]), J = POS.map(p => p[1]);
+  C.chao(PISOS.terra, Math.min(...I) - 1, Math.min(...J) - 1, Math.max(...I) + 1, Math.max(...J) + 1, { y: .018, seed: 4 });   // a horta em terra (como os canteiros do EP28)
+  const camadas = EST.map(e => P.estados[e].map((spr, k) => C.placa(spr, POS[k][0], POS[k][1], { fz: .66 })));
+  const FR = 24 * EST.length;
+  return { FR, render: f => { esconde(); const q = Math.min(EST.length - 1, Math.floor(f / 24));
+    camadas.forEach((l, k) => l.forEach(mm => { mm.visible = k === q; }));
+    CEN.tileLuz('#ffffff'); C.show(); camera(64 * ((m - 1) % 2), 135 - 60, 640 + 128 * Math.max(0, m - 4)); } };
+}
+
+// árvore: uma espécie por item. Fundo: XXL; meio: XL (esq.) e JUMBO (dir.); frente: normal, muda e os tocos. Ciclo das estações (o jogo troca a copa)
+function previaArvore(esp) {
+  const A = VEG.arvores[esp]; if (!A) return null;
+  const C = base('grama', 22), FASES = A.sempreVerde ? ['verao', 'neve'] : [...ESTACOES, 'inverno', 'neve'];
+  const POS = [['xxl', 0, -330], ['xl', -260, -80], ['jumbo', 260, -40], ['normal', -110, 170], ['muda', 110, 200]];
+  const camadas = FASES.map(est => POS.flatMap(([tam, X, Y]) => { const p = chao(X, Y); return arvoreEspecie(C, p.i, p.j, esp, { tam, est }); }));
+  const TOC = [[-250, 250, 0], [-20, 300, 1], [220, 260, 2]].map(([X, Y, k]) => { const p = chao(X, Y); return [toco(C, p.i, p.j, esp, { k }), toco(C, p.i, p.j, esp, { k, neve: true })]; });
+  const FR = 120, por = FR / FASES.length;
+  return { FR, render: f => { esconde(); const q = Math.min(FASES.length - 1, Math.floor(f / por));
+    camadas.forEach((l, k) => l.forEach(m => { m.visible = k === q; }));
+    TOC.forEach(([a, b]) => { const neve = FASES[q] === 'neve'; if (a) a.visible = !neve || !b; if (b) b.visible = neve; });
+    CEN.tileLuz('#ffffff'); C.show(); camera(0, -380, 1180); } };
+}
+
+// grupos (arbustos, jardinagem, secagem, detritos, lixo, sujeira, sangue): páginas do tileset, 1 s cada (4 x 5 sprites).
+// Desenho preso na parede (WallOverlay) vai sobre um canto de parede do jogo (walls_exterior_house_01_34), 3 x 4 por página (a parede é alta).
+function previaGrupo(id) {
+  const G = VEG.grupos[id]; if (!G) return null;
+  const C = base(G.chao), lista = G.sprites.filter(([n]) => hasTile(n)), pags = [];
+  const par = lista.some(([, t]) => t === 'parede'), NC = par ? 3 : 4, NL = par ? 4 : 5, DX = par ? 220 : 150, DY = par ? 290 : 200, POR = NC * NL;
+  lista.forEach(([n, tipo], k) => { const q = k % POR, X = (q % NC - (NC - 1) / 2) * DX, Y = (Math.floor(q / NC) - (NL - 1) / 2) * DY + (par ? 120 : 60), p = chao(X, Y), ms = [];
+    if (tipo === 'parede') ms.push(C.placa('walls_exterior_house_01_34', p.i, p.j, { fz: .5 }));
+    ms.push(C.placa(n, p.i, p.j, { fz: tipo === 'parede' ? .53 : .5 })); (pags[Math.floor(k / POR)] ||= []).push(...ms); });
+  const FR = 30 * Math.max(1, pags.length);
+  return { FR, render: f => { esconde(); const q = Math.min(pags.length - 1, Math.floor(f / 30)); pags.forEach((l, k) => l.forEach(m => { m.visible = k === q; }));
+    CEN.tileLuz('#ffffff'); C.show(); camera(0, -40, par ? 760 : 700); } };
+}
+
+export function previaVegetacao(nome) {
+  if (nome.startsWith('plantio_') && VEG.plantio[nome.slice(8)]) return previaPlantio(nome.slice(8));
+  if (nome.startsWith('arvore_')) return previaArvore(nome.slice(7));
+  return previaGrupo(nome);
+}

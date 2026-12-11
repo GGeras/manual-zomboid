@@ -103,7 +103,18 @@ function autoH(name, w, d, dx = 0, dz = 0) { if (!META[name]) throw new Error('t
 // REGRA 4.4 (22/11): direção dos sprites. Cada móvel/cortina tem 4 desenhos no jogo (um por direção); usar o errado deixa o fogão de lado,
 // a cortina atravessada na janela etc. orient.js diz a direção de cada sprite; aqui cada cena confere e window.__ORIENT() devolve os avisos
 // (a inspeção mostra no relatório). Móvel "encosta" precisa ter parede ATRÁS dele; nenhum móvel fica de frente para a parede.
-import ORIENT from './assets/tiles/orient.js';
+import ORIENT0 from './assets/tiles/orient.js';
+// moveis.js (gerado de newtiledefinitions do jogo: Facing, doorW/N, windowW/N, curtain*, attached*) completa o orient.js; o orient.js (conferido no desenho) prevalece
+import MOVEIS from './assets/tiles/moveis.js';
+export { MOVEIS, ORIENT0 };
+const ORIENT = (() => { const o = {};
+  for (const m of Object.values(MOVEIS)) { for (const [d, v] of Object.entries(m.d)) if ('NSEW'.includes(d) && d.length === 1) for (const s of [].concat(v).map(x => Array.isArray(x) ? x[0] : x)) o[s] = m.enc ? { frente: d, encosta: 1 } : { frente: d };
+    for (const [s, b] of Object.entries(m.b || {})) o[s] = { borda: b }; }
+  return Object.assign(o, ORIENT0); })();
+// objeto do moveis.js que contém o sprite (qualquer direção): { chave, obj, dir }
+export function movelDe(sprite) { if (MOVEIS[sprite]) return { chave: sprite, obj: MOVEIS[sprite], dir: Object.keys(MOVEIS[sprite].d).find(d => [].concat(MOVEIS[sprite].d[d]).some(x => (Array.isArray(x) ? x[0] : x) === sprite)) };
+  for (const [k, m] of Object.entries(MOVEIS)) for (const [d, v] of Object.entries(m.d)) if ([].concat(v).some(x => (Array.isArray(x) ? x[0] : x) === sprite)) return { chave: k, obj: m, dir: d };
+  return null; }
 const CENAS = [], OPP = { N: 'S', S: 'N', E: 'W', W: 'E' };
 window.__ORIENT = () => CENAS.flatMap(c => c.validar());
 export function cena(x0, z0) {
@@ -176,7 +187,7 @@ export function cena(x0, z0) {
     assento(name, i, j, o = {}) { const g = new THREE.Group(), side = o.encosto || 'N', hs = o.hs || .5, H = autoH(name, .9, .9);
       const seat = new THREE.BoxGeometry(o.w || .9, hs, o.d || .9); seat.translate(o.dx || 0, hs / 2, o.dz || 0); project(seat, name);   // w/d/dx/dz: peças de móvel de 2 ladrilhos (cama) encostam uma na outra, sem fresta
       const back = side === 'N' ? new THREE.BoxGeometry(o.w || .9, H, .14) : new THREE.BoxGeometry(.14, H, o.d || .9);   // 05/12 (Jose: poltrona sem a quina superior): o encosto tem o comprimento do assento (w/d); fixo em .9 cortava a quina do braço
-      back.translate(side === 'W' ? -.38 : 0, H / 2, side === 'N' ? -.38 : 0); project(back, name);
+      back.translate(side === 'W' ? -.38 : 0, H / 2, side === 'N' ? -.38 : 0); project(back, name);   // 07/12: estava depois do // da linha de cima (comentado): o encosto ficava no meio do ladrilho e sem o desenho
       const m = matProprio(name, o); g.add(new THREE.Mesh(seat, m), new THREE.Mesh(back, m)); g.children.forEach(c => { c.userData.tile = name; }); g.userData.hs = hs; sobreposto(g); return put(g, i, j, 0, name); },
     // sprite em pé, de frente para a câmera (árvores, postes, plantas finas), com a âncora no ponto (i, j) do chão
     placa(name, i, j, o = {}) { const [, , , , w, h] = META[name];
