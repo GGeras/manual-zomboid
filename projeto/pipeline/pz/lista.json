@@ -106,7 +106,26 @@
   ],
   "greave_r": [
    "Static/Clothes/Bob_Greave_R.x"
-  ]
+  ],
+  "thighmetal_l": [
+   "Static/Clothes/Bob_ThighMetal_L.x"
+  ],
+  "thighmetal_r": [
+   "Static/Clothes/Bob_ThighMetal_R.x"
+  ],
+  "shoulderpad_l": [
+   "Static/Clothes/Bob_Metal_Shoulderpad_L.x"
+  ],
+  "shoulderpad_r": [
+   "Static/Clothes/Bob_Metal_Shoulderpad_R.x"
+  ],
+  "vambracefull_l": [
+   "Static/Clothes/Bob_Vambrace_FullMetal_L.x"
+  ],
+  "vambracefull_r": [
+   "Static/Clothes/Bob_Vambrace_FullMetal_R.x"
+  ],
+  "M_codpiece": "Skinned/Clothes/Bob_CodPiece.x"
  },
  "tex": {
   "w_crowbar": "textures/weapons/1handed/Crowbar.png",
@@ -228,7 +247,12 @@
   "metalhelmet": "textures/Clothes/Armor/MetalHelmet.png",
   "vambrace": "textures/Clothes/Armor/Vambrace.png",
   "greaves_left": "textures/Clothes/Armor/Greaves_Left.png",
-  "greaves_right": "textures/Clothes/Armor/Greaves_Right.png"
+  "greaves_right": "textures/Clothes/Armor/Greaves_Right.png",
+  "thighmetal_l": "textures/Clothes/Armor/ThighMetal_L.png",
+  "thighmetal_r": "textures/Clothes/Armor/ThighMetal_R.png",
+  "metalshoulderpads": "textures/Clothes/Armor/MetalShoulderpads.png",
+  "vambracefullmetal": "textures/Clothes/Armor/VambraceFullMetal.png",
+  "codpiece_metal": "textures/Clothes/Armor/Codpiece_Metal.png"
  },
  "fbx": {},
  "clips": {

@@ -697,6 +697,14 @@
     "ep36"
    ]
   },
+  "arm-outras-pecas": {
+   "texto": "Outras peças de metal (mordida / arranhão · desconforto): Coxote de Metal 80 / 90 · 0,1 (corrida 0,9); Ombreira de Metal 60 / 80 · 0,2; Braçal Completo de Metal 100 / 100 · 0,05, pede Ferraria 8 e Costura 4, 2 Chapas de Aço - Pequenas; Coquilha de Metal 100 / 100 · 0,3",
+   "build": "B42.22",
+   "fonte": "clothing.txt (ThighMetal_L, Shoulderpad_Metal_L, Vambrace_FullMetal_Left, Codpiece_Metal) + recipes_blacksmith_armor.txt (Assemble_FullMetal_Forearm_Armor) + PTBR ItemName.json",
+   "eps": [
+    "42"
+   ]
+  },
   "arm-placas-movimento": {
    "texto": "A de Placas atrapalha menos: velocidade de corrida 0,95 contra 0,9, velocidade de combate 0,97 contra 0,95, desconforto 0,15 contra 0,2",
    "build": "B42.22",

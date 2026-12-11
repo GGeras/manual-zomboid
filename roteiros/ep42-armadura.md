@@ -5,8 +5,8 @@ responsavel: jose
 status: rascunho
 nicho: Armaduras
 build: B42.22
-fatos: [arm-corporais-defesa, arm-placas-receita, arm-corporal-receita, arm-placas-movimento, arm-forja-aprender, arm-capacete, arm-gorjal, arm-membros, arm-desconforto-soma, arm-conjunto-extremo, arm-custo-beneficio, cou-pecas-defesa]
-video: rascunho v1 (10/12): projeto/ep42.*; prévia pelo ferramentas\previa.bat 42
+fatos: [arm-corporais-defesa, arm-placas-receita, arm-corporal-receita, arm-placas-movimento, arm-forja-aprender, arm-capacete, arm-gorjal, arm-membros, arm-desconforto-soma, arm-conjunto-extremo, arm-custo-beneficio, arm-outras-pecas, cou-pecas-defesa]
+video: rascunho v2 (10/12): sem zumbi, sem mochila, desfile de peças, olhar na câmera, luz do EP41; prévia pelo ferramentas\previa.bat 42
 ---
 
 # EP 42 — Armadura completa · ROTEIRO v2 (rascunho, 10/12/2026; v2 = pedido do Jose: desconforto como balanceamento contra o "tanque de guerra" + custo-benefício por peça)
