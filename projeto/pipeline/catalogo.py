@@ -395,6 +395,9 @@ def inventario():
     return itens
 
 
+CODIGO = {'objeto.arvore', 'objeto.ARBUSTO', 'objeto.arbustoFruta', 'objeto.collector', 'objeto.bottle', 'objeto.itPlanks', 'objeto.itBags'}
+
+
 def cenas(itens):
     """Campo "cena": como o item entra numa cena (Sandbox -> .cena.json -> vídeo, projeto/cena.js) e onde já funciona
     ("em"). Sem o campo = o item não se coloca numa cena (ação, efeito, tela, som, clima, lugar pronto).
@@ -418,6 +421,11 @@ def cenas(itens):
             c = {'como': 'sprite', 'sprite': nome, 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#') and not re.match(r'[MF]_', nome):   # roupa, corpo e cabelo só no boneco
             c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
+        elif cat == 'modelo' and arq.startswith('assets/pz/models.js#'):   # roupa, mochila e cabelo: soltos, na pose de repouso
+            sex = nome[0]
+            c = {'como': 'roupa', 'malha': nome, 'tex': 'f_hair_white' if '_hair_' in nome else tex.get(nome, nome), 'em': tudo} if sex in 'MF' and not nome.endswith('_body') else None
+        elif i in CODIGO:   # peças montadas por código (cenarios.js e sets.js)
+            c = {'como': 'codigo', 'peca': nome, 'em': tudo}
         elif i.startswith('movel.iso_'):
             c = {'como': 'iso', 'nome': i[len('movel.iso_'):], 'em': tudo}
         elif arq.startswith(('assets/pz/portas.js#porta_', 'assets/pz/isoobjetos.js#porta_')):

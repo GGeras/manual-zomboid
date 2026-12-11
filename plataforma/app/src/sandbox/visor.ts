@@ -6,7 +6,8 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Camera, Cena, Lado, Objeto } from './cena'
-import { animar } from './modelos'
+import { animar, virarPlacas } from './modelos'
+import { FILTRO_CLIMA } from './clima'
 import { tamanhoGirado } from './cena'
 import { ALTURA_ANDAR, montarCena, montarLuz, type OpcoesMontagem } from './montador'
 
@@ -70,7 +71,7 @@ export class Visor {
       this.voar(Math.min(0.1, (agora - this.antes) / 1000))
       this.antes = agora
       const mexendo = animar(this.scene, agora / 1000) // figuras tocando a animação do jogo
-      if (this.controles.update() || this.sujo || mexendo) { this.renderer.render(this.scene, this.camera); this.sujo = false }
+      if (this.controles.update() || this.sujo || mexendo) { virarPlacas(this.scene, this.camera); this.renderer.render(this.scene, this.camera); this.sujo = false }
     }
     laco()
   }
@@ -149,6 +150,7 @@ export class Visor {
     const mudouAndar = this.andar !== andar
     this.cena = c
     this.andar = andar
+    this.canvas.style.filter = c.clima ? FILTRO_CLIMA[c.clima] : ''
     if (this.conteudo) { this.scene.remove(this.conteudo); descartar(this.conteudo) }
     this.conteudo = montarCena(c, { ...op, andarVisivel: andar })
     this.scene.add(this.conteudo)
@@ -314,6 +316,7 @@ export class Visor {
 
   /** PNG do quadro atual (miniatura do cenário). */
   foto(): string {
+    virarPlacas(this.scene, this.camera)
     this.renderer.render(this.scene, this.camera)
     return this.canvas.toDataURL('image/png')
   }

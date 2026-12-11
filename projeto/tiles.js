@@ -74,6 +74,28 @@ function composto(partes) { const k = partes.map(p => p.join(',')).join('+'); if
   PEND.push(Promise.all(L.map(p => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { console.warn('tile ausente: ' + p.n); res(null); }; im.src = './assets/tiles/' + p.n + '.png'; })))
     .then(ims => { const g = cv.getContext('2d'); L.forEach((p, i) => ims[i] && g.drawImage(ims[i], p.x - p.w / 2 - x0, p.y - p.h + 32 - y0)); t.needsUpdate = true; }));
   return TEX[k] = t; }
+// ENCAIXE (takes da Sandbox, 11/12): piso e parede mapeados pela repetição do desenho do jogo (piso 128×64 centrado em (63, 224);
+// face da parede com 64 px: x 60→124 na borda N, 66→2 na W), para um ladrilho continuar no outro. Os episódios não usam.
+// Mesmas contas de plataforma/app/src/sandbox/projecao.ts.
+function uvDireto(geo, name, px) { const [, , , , w, h] = META[name], p = geo.attributes.position, uv = new Float32Array(p.count * 2), v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { const [x, y] = px(v.fromBufferAttribute(p, i)); uv[i * 2] = x / w; uv[i * 2 + 1] = 1 - y / h; }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return geo; }
+// bordas do desenho esticadas 3 px para fora: na quina do ladrilho não sobra pixel transparente
+function sangrar(im) { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  const D = g.getImageData(0, 0, c.width, c.height), d = D.data, W = c.width, H = c.height, cheio = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) cheio[i] = d[i * 4 + 3] > 200 ? 1 : 0;
+  for (let passo = 0; passo < 3; passo++) { const antes = cheio.slice();
+    for (let i = 0; i < W * H; i++) { if (antes[i]) continue; const col = i % W;
+      const j = [col > 0 ? i - 1 : -1, col < W - 1 ? i + 1 : -1, i - W, i + W].find(v => v >= 0 && v < W * H && antes[v]);
+      if (j === undefined) continue; d.copyWithin(i * 4, j * 4, j * 4 + 3); d[i * 4 + 3] = 255; cheio[i] = 1; } }
+  g.putImageData(D, 0, 0); return c; }
+function matEncaixe(name, o = {}) { const k = name + '#encaixe|' + (o.tint || ''); if (MAT[k]) return MAT[k];
+  let t = TEX[name + '#encaixe'];
+  if (!t) { t = TEX[name + '#encaixe'] = filtro(new THREE.Texture()); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
+    PEND.push(new Promise(res => { const im = new Image(); im.onload = () => { t.image = sangrar(im); t.needsUpdate = true; res(); };
+      im.onerror = () => { console.warn('tile ausente: ' + name); res(); }; im.src = './assets/tiles/' + name + '.png'; })); }
+  const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: .45, side: THREE.DoubleSide });
+  m.userData.tint = new THREE.Color(o.tint || '#ffffff'); m.color.copy(m.userData.tint); MATS.push(m); return MAT[k] = m; }
 // altura da caixa para caber o desenho inteiro: o topo opaco (y0) tem que cair dentro da silhueta da caixa
 function autoH(name, w, d, dx = 0, dz = 0) { if (!META[name]) throw new Error('tiles: sprite ausente: ' + name); const [, y0, , , , h] = META[name]; const back = new THREE.Vector3(dx - w / 2, 0, dz - d / 2).dot(UP);
   return Math.max(.04, ((h - 32 - y0) * K - back) / UP.y + .03); }
@@ -107,6 +129,9 @@ export function cena(x0, z0) {
       for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { if (o.pula && o.pula(i, j)) continue;
         const n = o.sorte ? names[Math.floor(R(Math.sin(i * 12.9898 + j * 78.233 + (o.seed || 0)) * 43758.5453) * names.length)] : names[Math.abs((i * 7349 + j * 1931 + (o.seed || 0) * 17) % names.length)]; (by[n] = by[n] || []).push([i, j]); }
       // o.decalque: marca no chão cujo desenho passa do ladrilho (cinzas): plano maior com o sprite no tamanho real, sem cortar as bordas
+      if (o.encaixe) { for (const n in by) { const g = uvDireto(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), n, v => [63 + (v.x - v.z) * 64, 224 + (v.x + v.z) * 32]);
+        const m = new THREE.InstancedMesh(g, matEncaixe(n, o), by[n].length), M = new THREE.Matrix4(); by[n].forEach(([i, j], k) => m.setMatrixAt(k, M.makeTranslation(i, o.y ?? .012, j))); m.renderOrder = -1; G.add(m); }
+        return C; }
       for (const n in by) { const g = new THREE.PlaneGeometry(o.decalque || 1.01, o.decalque || 1.01).rotateX(-Math.PI / 2); g.setAttribute('uv', project(new THREE.PlaneGeometry(o.decalque || .955, o.decalque || .955).rotateX(-Math.PI / 2), n).attributes.uv);
         const mm = mat(n, o); if (FP) { mm.map.generateMipmaps = false; mm.map.minFilter = THREE.LinearFilter; }   // 1ª pessoa: piso sem mipmap (a média com a borda vazada do losango riscava a grade dos ladrilhos ao longe)
         const m = new THREE.InstancedMesh(g, mm, by[n].length);   // UV um pouco para dentro: sem fresta entre ladrilhos
@@ -118,6 +143,10 @@ export function cena(x0, z0) {
     parede(lado, name, i, j, o = {}) { const off = o.off || 0, H = o.h || WALL_H + .2, de = o.de || 0;
       if (!/^(fixtures_windows_curtains|carpentry|constructedobjects|crafted|fencing|walls_decoration|walls_interior_detailing|fixtures_doors)/.test(name) && !(o.y > 0) && Math.abs(off) < .2) { WALL.add(key(lado, i, j)); WNOME.set(key(lado, i, j), name); }   // parede de verdade (não cortina/tábua/cerca)
       const ob = ORIENT[name] && ORIENT[name].borda; if (ob && ob !== lado) AV.push(`${name} colado na parede ${lado}, mas o desenho é da borda ${ob} (fica de lado/atravessado)`);
+      if (o.encaixe) { const alto = H - de, g = new THREE.BoxGeometry(1, alto, FP_ESP); g.translate(0, de + alto / 2, 0);
+        if (lado === 'W') g.rotateY(Math.PI / 2);
+        uvDireto(g, name, v => { const u = (lado === 'N' ? v.x : v.z) + .5; return [lado === 'N' ? 60 + u * 64 : 66 - u * 64, 195 + u * 32 - (v.y / H) * 193.5]; });
+        g.translate(lado === 'N' ? 0 : -.5 + off, o.y || 0, lado === 'N' ? -.5 + off : 0); return put(new THREE.Mesh(g, matEncaixe(name, o)), i, j, 0, name); }
       // o desenho da parede N do jogo começa 4 px antes do ladrilho (lado oeste) e termina 2 px antes do fim: a peça cobre essa sobra,
       // senão fica uma fresta entre as paredes (aparecia um risco laranja do piso de trás). A parede W sobra 2 px para o norte.
       const g = FP ? new THREE.BoxGeometry(lado === 'N' ? 1.07 : 1.035, H - de, FP_ESP) : new THREE.PlaneGeometry(lado === 'N' ? 1.07 : 1.035, H - de); g.translate(lado === 'N' ? -.035 : .0175, de + (H - de) / 2, 0);

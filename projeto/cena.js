@@ -15,7 +15,7 @@ const n4 = (p, ids) => ids.map(i => p + i);
 // mesmas chaves e sprites de plataforma/app/src/sandbox/montador.ts (mudou lá, muda aqui)
 export const PISOS = {
   grama: n4('blends_natural_01_', [16, 21, 22, 23]), terra: n4('blends_natural_01_', [64, 69, 70, 71]),
-  asfalto: n4('floors_exterior_street_01_', [0, 1, 2, 3, 4, 5]), calcada: n4('floors_exterior_tilesandstone_01_', [0, 1, 2]),
+  asfalto: n4('floors_exterior_street_01_', [0, 1, 2, 3, 4, 5]), calcada: ['floors_exterior_tilesandstone_01_0'],
   madeira: ['floors_interior_tilesandwood_01_42'], cozinha: ['floors_interior_tilesandwood_01_0'],
 };
 // [parede W, parede N, canto, janela W, janela N]; vão de porta do jogo = parede + 10
@@ -25,6 +25,16 @@ const PARTES = { siding: ['walls_exterior_house_01_', [32, 33, 34, 40, 41]], tij
 const giro = rot => -rot * Math.PI / 2;
 // para onde a frente de cada malha olha; a Sandbox usa frente = -z no giro 0
 const FRENTE = { malha: 0, veiculo: Math.PI / 2, animal: Math.PI, pessoa: Math.PI };
+
+// peças montadas por código: cenarios.js (com o C da cena) e sets.js (grupos prontos, que o vídeo esconde a cada quadro: vai a cópia)
+function pecaDeCodigo(nome, C, i, j, CN, SETS) {
+  if (nome === 'arvore') return CN.arvore(C, i, j);
+  if (nome === 'ARBUSTO') return C.placa(CN.ARBUSTO[0], i, j);
+  if (nome === 'arbustoFruta') return CN.arbustoFruta(C, i, j);
+  if (nome === 'collector') SETS.collector(0, 0);
+  const o = (nome === 'collector' ? SETS.COL : SETS[nome]).clone();
+  o.traverse(m => (m.visible = nome !== 'collector' || m.visible)); o.visible = true; o.position.set(C.x(i) - C.G.position.x, 0, C.z(j) - C.G.position.z); C.G.add(o); return o;
+}
 
 const lotes = new Map();
 async function carregarItem(c) {
@@ -62,6 +72,15 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
 
   const take = cena.camera;
   TL.modoFP(!!take);
+  const usaCodigo = usaveis.some(i => i.c.como === 'codigo');
+  const CN = (cena.lugar || cena.clima || usaCodigo) ? await import('./cenarios.js') : null;
+  const SETS = (usaCodigo || cena.clima === 'chuva') ? await import('./sets.js') : null;
+  // lugar pronto (cenarios.js), no meio do terreno: o mesmo código dos episódios, travado
+  let lugar = null;
+  if (cena.lugar) {
+    if (!CN[cena.lugar]) faltando.push('lugar ' + cena.lugar);
+    else (lugar = CN[cena.lugar](x + .5 + Math.floor((cena.largura || 1) / 2), z + .5 + Math.floor((cena.profundidade || 1) / 2)).C).show();
+  }
   const C = TL.cena(x + .5, z + .5);   // ladrilho (i, j) da cena ocupa [i, i+1) como na Sandbox
   const anims = [];
 
@@ -76,7 +95,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     const [andar, tex] = k.split('|'), lista = PISOS[tex];
     if (!lista) { faltando.push('piso ' + tex); continue; }
     const tem = new Set(ts.map(t => t.x + ',' + t.z)), xs = ts.map(t => t.x), zs = ts.map(t => t.z);
-    C.chao(lista, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs), { pula: (i, j) => !tem.has(i + ',' + j), y: .012 + andar * TL.WALL_H });
+    C.chao(lista, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs), { pula: (i, j) => !tem.has(i + ',' + j), y: .012 + andar * TL.WALL_H, encaixe: !!take });
   }
 
   for (const p of cena.paredes) {
@@ -84,7 +103,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     if (!def) { faltando.push('parede ' + p.tex); continue; }
     const [pre, ids] = def, n = p.lado === 'o' ? 0 : 1, lado = p.lado === 'o' ? 'W' : 'N';
     let nome = pre + ids[p.abertura === 'janela' ? n + 3 : n];
-    const o = { y: p.andar * TL.WALL_H, ...(take && { h: TL.WALL_H }) };   // de perto, a sobra acima do desenho aparecia
+    const o = { y: p.andar * TL.WALL_H, ...(take && { h: TL.WALL_H, encaixe: true }) };   // de perto, a sobra acima do desenho aparecia
     if (p.abertura === 'porta') {
       const vao = pre + (ids[n] + 10);
       if (META[vao]) nome = vao; else o.de = TL.WALL_H * .8;   // sprite do vão não extraído: só a faixa de cima
@@ -103,6 +122,8 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
       const m = C.obj(nome, cx, cz); m.position.y = y; }
     else if (c.como === 'malha') { const g = new THREE.Group(); g.add(PZ.itemModel(c.malha, c.tex)); por(g, FRENTE.malha); }
     else if (c.como === 'iso') { const g = new THREE.Group(); g.add(PZ.objetoIso(c.nome)); por(g, FRENTE.malha); }
+    else if (c.como === 'codigo') pecaDeCodigo(c.peca, C, cx, cz, CN, SETS);
+    else if (c.como === 'roupa') { const g = new THREE.Group(), p = PZ.pecaDeRoupa(c.malha, c.tex); g.add(p); g.updateMatrixWorld(true); p.position.y = -new THREE.Box3().setFromObject(g, true).min.y; por(g, FRENTE.pessoa); }
     else if (c.como === 'porta') por(PZ.porta(c.chave), FRENTE.malha);
     else if (c.como === 'veiculo') por(PZ.vehicle(c.tipo, 'vermelho'), FRENTE.veiculo);
     else if (c.como === 'animal') {
@@ -119,6 +140,13 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
 
   await Promise.all(window.__TILES || []);
   C.show();
+  // clima: o mesmo código dos episódios (chuva de sets.js; neve, neblina e calor de cenarios.js), em volta do que a câmera olha
+  const meio = take ? take.alvo : [(cena.largura || 1) / 2, 0, (cena.profundidade || 1) / 2];
+  if (cena.clima) anims.push(f => { const px = x + meio[0], pz = z + meio[2];
+    if (cena.clima === 'chuva') { SETS.rain(px, pz, f); CN.clima('chuva'); }
+    else if (cena.clima === 'neve') { CN.neve(px, pz, f); CN.clima('neve'); }
+    else if (cena.clima === 'neblina') CN.neblina(f, .7, { at: [px, 0, pz] });
+    else if (cena.clima === 'calor') CN.calor(f, 1); });
   const camera = () => {
     if (!take) return false;
     const [px, py, pz] = take.pos, [tx, ty, tz] = take.alvo;
@@ -127,5 +155,5 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     TL.fpCamera(camP);
     return true;
   };
-  return { C, faltando, camera, atualizar: f => anims.forEach(a => a(f)) };
+  return { C, lugar, faltando, camera, atualizar: f => { C.show(); lugar?.show(); anims.forEach(a => a(f)); } };
 }
