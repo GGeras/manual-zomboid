@@ -182,7 +182,7 @@ export function Sandbox() {
     if (ferr === 'objeto' && item) {
       const [w, d] = tamanhoInicial(item)
       const g = tamanhoGirado({ w, d, rot })
-      const n = { ...base(p, g.w, g.d), w, d, rot, andar }
+      const n = { ...base(p, g.w, g.d), w, d, rot, andar, item: item.id, categoria: item.categoria }
       return { tipo: 'objeto', obj: n, ok: !conflito(cena, n), modelo: modelos.get(item.id) }
     }
     if (ferr === 'porta' || ferr === 'janela' || (ferr === 'apagar' && !p.uid && temParede(p.borda)))

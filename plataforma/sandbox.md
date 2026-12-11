@@ -18,7 +18,7 @@ Montar um lugar estático com os elementos do catálogo: piso, paredes, portas, 
 | `../paginas/sandbox.tsx` | a tela (barra, ferramentas 1–7, catálogo, propriedades, status). |
 
 ## Regras do grid (iguais ao jogo)
-- 1 tile = 1 unidade. Objeto ocupa `w × d` tiles; girado em 90° troca `w` e `d`. Dois objetos não dividem tile no mesmo andar.
+- 1 tile = 1 unidade. Objeto ocupa `w × d` tiles; girado em 90° troca `w` e `d`. Posição livre: objetos soltos, figuras e veículos dividem o tile. **Móveis** só barram outro móvel quando a planta E a altura se cruzam (faixa de altura de cada móvel em `sandbox/faixas.json`, medida no modelo 3D por `moveis3d.py`; sem modelo = do chão até 1; folga de 0,15 para pia ou micro-ondas no tampo): fogão e geladeira não dividem o ladrilho; armário de parede e balcão, sim. Cena guardada entra como está.
 - Parede mora na borda: lado `n` (linha z) ou `o` (coluna x). Porta e janela são aberturas da parede.
 - Andar = 3 unidades de altura; o editor esconde os andares acima do ativo.
 
