@@ -28,7 +28,7 @@ export const ESTADO: Record<EstadoNota, { nome: string; cor: string }> = {
 }
 const CATEGORIAS: Record<string, string> = {
   personagem: 'Personagem', zumbi: 'Zumbis', animal: 'Animais', animacao: 'Animações', acao: 'Ações v3', efeito: 'Efeitos',
-  cenario: 'Cenários', clima: 'Clima', objeto: 'Objetos', movel: 'Móveis', veiculo: 'Veículos', modelo: 'Modelos', tela: 'Telas', som: 'Sons',
+  cenario: 'Cenários', clima: 'Clima', objeto: 'Objetos', movel: 'Móveis', vegetacao: 'Vegetação', veiculo: 'Veículos', modelo: 'Modelos', tela: 'Telas', som: 'Sons',
 }
 const sem = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 const seg = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`
@@ -678,7 +678,7 @@ export function Catalogo() {
   const comRascunho = useMemo(() => idsComRascunho(), [versaoRascunhos])
 
   // com prévia primeiro, depois por id
-  const itens = useMemo(() => [...(bruto ?? [])].sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || a.id.localeCompare(b.id)), [bruto])
+  const itens = useMemo(() => (bruto ?? []).filter((i) => i.categoria !== 'camera').sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || a.id.localeCompare(b.id)), [bruto])
   const daCat = useMemo(() => itens.filter((i) => (!cat || i.categoria === cat) && (!ep || i.episodios.includes(ep))), [itens, cat, ep])
   const eps = useMemo(() => [...new Set(itens.flatMap((i) => i.episodios))].sort(), [itens])
   // item → erros comuns, etiquetas e marcas das anotações abertas

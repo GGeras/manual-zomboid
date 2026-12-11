@@ -21,7 +21,7 @@ const fim = () => { if (LUZ_T != null) LM_AMB.ambiente(LUZ_T).update(0); else LM
 
 // textura do jogo de cada malha (mesmo par usado nos episódios; sem par = mesmo nome)
 const TEX = {
-  w_bat: 'baseballbat', w_hammer: 'hammer', w_crowbar: 'w_crowbar', w_knife: 'huntingknife', w_handgun: 'handgun', w_shotgun: 'shotgun', w_axe: 'fireaxe',
+  w_bat: 'baseballbat', w_lighter: 'lighterdisposable', w_hammer: 'hammer', w_crowbar: 'w_crowbar', w_knife: 'huntingknife', w_handgun: 'handgun', w_shotgun: 'shotgun', w_axe: 'fireaxe',
   w_m9: 'm9_pistol', w_pump: 'pumpaction_shotgun', w_blowtorch: 'blowtorch', w_book: 'book', w_hacksaw: 'hacksaw', w_bookhand: 'bookred',
   bag_school: 'schoolbag_blue', bag_duffel: 'duffelbaggreen', bag_hiking: 'hikingbaggreen', bag_bighiking: 'bighikingbaggreen',
   bag_alice: 'alicepack_green', cigarette: 'cigarette_lit', cigpack: 'cigarettepack',
@@ -65,18 +65,23 @@ const BICHO = { cow: ['A_cow', .74, 7, .7], sheep: ['A_sheep', .82, 4, .45], hen
 // lote 2 (07/12): os demais animais do jogo. [malha, prefixo dos clipes]: escala do jogo (1.44 = a da vaca) e câmera pela caixa do animal (auto)
 const NOVOS = { bull: ['A_bull', 'cow'], calf: ['A_calf', 'calf'], ram: ['A_ram', 'ram'], ramsheared: ['A_ramsheared', 'ram'], lamb: ['A_lamb', 'lamb'], chick: ['A_chick', 'chick'],
   piglet: ['A_piglet', 'piglet'], fawn: ['A_fawn', 'fawn'], mouse: ['A_mouse', 'mouse'], rabbit: ['A_rabbit', 'rabbit'], kitten: ['A_kitten', 'kitten'], raccoon: ['A_raccoon', 'raccoon'],
-  rat: ['A_rat', 'rat'], turkey: ['A_turkey', 'turkey'], poult: ['A_poult', 'poult'] };
-const CLIPDE = { boar: 'pig', doe: 'deer', sheared: 'sheep', cowskel: 'cow' };   // malhas sem clipes próprios usam os da espécie
+  rat: ['A_rat', 'rat'], turkey: ['A_turkey', 'turkey'], poult: ['A_poult', 'poult'],
+  cowtex: ['A_cowtex', 'cow'], sheeptex: ['A_sheeptex', 'sheep'] };   // mega revisão 07/12: 2ª/3ª textura da vaca e ovelha rambouillet (malha da espécie, add_animais.py TEXTURAS)
+const CLIPDE = { boar: 'pig', sheared: 'sheep', cowskel: 'cow' };   // malhas sem clipes próprios usam os da espécie (mega revisão 07/12: a corça tem os doe_* dela)
+// mega revisão 07/12: malhas de abate (<esp>headless, <esp>skel, <esp>skelnh) e animal podre (<esp>podre) usam os clipes da espécie; prévia = deitado morto (<pref>_dead do jogo)
+const ESP = { cow: 'cow', bull: 'cow', calf: 'calf', sheep: 'sheep', sheared: 'sheep', ram: 'ram', ramsheared: 'ram', lamb: 'lamb', hen: 'hen', rooster: 'rooster', chick: 'chick', pig: 'pig', boar: 'pig',
+  piglet: 'piglet', deer: 'deer', doe: 'doe', fawn: 'fawn', turkey: 'turkey', poult: 'poult', rabbit: 'rabbit', kitten: 'kitten', raccoon: 'raccoon', rat: 'rat', mouse: 'mouse' };
+const mortoDe = n => { const m = n.match(/^([a-z]+?)(podre|headless|skelnh|skel)$/); return m && ESP[m[1]] ? { key: 'A_' + n, k: .74, auto: true, pref: ESP[m[1]], morto: true } : null; };
 const [nomeBase, raca] = nome.split('-');   // 'cow-holstein' = vaca da raça holstein (textura do jogo)
-const bichoDe = n => BICHO[n] ? { key: BICHO[n][0], k: BICHO[n][1], alto: BICHO[n][2], cy: BICHO[n][3], pref: CLIPDE[n] || n } : NOVOS[n] ? { key: NOVOS[n][0], k: .74, auto: true, pref: NOVOS[n][1] } : null;
+const bichoDe = n => BICHO[n] ? { key: BICHO[n][0], k: BICHO[n][1], alto: BICHO[n][2], cy: BICHO[n][3], pref: CLIPDE[n] || n } : NOVOS[n] ? { key: NOVOS[n][0], k: .74, auto: true, pref: NOVOS[n][1] } : mortoDe(n);
 const novoBicho = (n, gira) => { const d = bichoDe(n); return { g: PZ.animalPZ(d.key, 1.94 * d.k, raca), alto: d.alto, cy: d.cy, auto: d.auto, gira }; };
 if (cat === 'animacao' && /^[sz]_/.test(nome)) { clip = nome; zumbi = nome.startsWith('z_'); h = zumbi ? Z[0] : S; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180); }
-else if (cat === 'animacao' && nome === 'cow_onhook') { extra = montar(cat, nome); FR = extra.FR; }   // pendurada no gancho do jogo (catalogo-prev.js)
+else if (cat === 'animacao' && /_onhook$/.test(nome)) { extra = montar(cat, nome); FR = extra.FR; }   // pendurado no gancho do jogo (catalogo-prev.js)
 else if (cat === 'animacao' && bichoDe(nome.split('_')[0])) {
   bicho = novoBicho(nome.split('_')[0]); scene.add(bicho.g); clip = nome; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180);
 }
 else if (cat === 'animal' && bichoDe(nomeBase)) {   // animal parado (idle do jogo) girando 360°; sheared = ovelha tosquiada (malha A_sheared)
-  bicho = novoBicho(nomeBase, true); scene.add(bicho.g); clip = bichoDe(nomeBase).pref + '_idle'; FR = 120;
+  bicho = novoBicho(nomeBase, true); scene.add(bicho.g); clip = bichoDe(nomeBase).pref + (bichoDe(nomeBase).morto ? '_dead' : '_idle'); FR = 120;
 }
 else if (cat === 'cenario' && typeof CEN[nome] === 'function' && !IDS.cenario.includes(nome)) {   // peças (casaFora, cercado, raio): vídeo do catalogo-prev.js
   const r = CEN[nome](LX, LZ);   // longe da rua padrão do motor (como nos episódios); o .json desconta (LX, LZ): ladrilho (i, j) = (i, j)

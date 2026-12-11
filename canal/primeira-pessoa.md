@@ -4,7 +4,7 @@ Bruno, 10/12. Vídeos com a câmera nos olhos do sobrevivente, **separados** dos
 
 - A aba reúne os vídeos de câmera cinematográfica (Bruno, 10/12): **1ª pessoa, 3ª pessoa, câmera de longe e jogo de câmeras**. Os outros vídeos continuam isométricos.
 - Roteiro: `camera:` no cabeçalho (`primeira-pessoa`, `terceira-pessoa`, `longe` ou `cinematografica`).
-- Central: partes Visão geral, Vídeos, Regras, Câmeras e estilo, Elementos, Pronto para usar, Próximos passos. Os textos ficam em `plataforma/app/src/primeiraPessoa.ts`: mudou aqui ou entrou vídeo novo, atualizar lá (episódio: preencher `slug` para puxar o status).
+- Central: partes **Configurações** (padrão), Vídeos, Elementos, Pronto para usar. Configurações = catálogo dos pontos de vídeo 3D (`canal/video3d-pontos.json`: pergunta e definição de cada um). No site a pessoa escreve a definição ou o ajuste (vira anotação, categoria `camera`) e marca como definido. Claude: `python plataforma/scripts/catalogo_central.py --pendencias` mostra o que foi escrito; passar para o `video3d-pontos.json`, `catalogo.py --gerar` e `--resolver`. Ler os pontos antes de montar um vídeo 3D. Vídeos e cobertura: `plataforma/app/src/primeiraPessoa.ts`.
 - Teste de referência: `projeto/teste-fp.html` + `teste-fp.js` (rascunho; não é episódio). Câmera = perspectiva trocada só na página, sem mudar o `engine.js`; olho no osso `Bip01_Head`; olhar com mola; céu em `projeto/ceus/ceu-suave.png` (suave, 1920×480 = largura do Reels; pixelado, filtro Nearest).
 - Já testado e funcionando: sobrevivente (mão, manga, taco), picape, vaca, galinha, zumbi (andar, golpe, queda), céu 360°.
 
