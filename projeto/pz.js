@@ -334,6 +334,15 @@ export function apoiar(h, base = 0) { if (!h.pz || !h.clip) return 0; h.g.positi
 
 // prende um objeto num osso do jogo (ex.: faca cravada nas costas). Medidas em unidades do jogo.
 export function attach(h, bone, obj) { h.pz.bones[bone].add(obj); return obj; }
+// veste no personagem já criado uma roupa do jogo com pele (malha Skinned/Clothes + textura do clothingItem), como o humanPZ faz com o.wear (EP42, armaduras).
+// Devolve a malha (visible = false tira a peça). Roupa estática (capacete, braçal) = attach(h, osso do m_AttachBone, propMesh(...)).
+// folga [sx, sz] (EP42, medido no navegador): a jaqueta do SOBREVIVENTE é mais larga que o corpo nu para o qual a peça do jogo foi feita; no jogo a peça
+// esconde o que fica por baixo, aqui ela abre um pouco no tronco (x/z, em volta do centro da peça) para ficar por cima da jaqueta. Altura não muda.
+export function vestir(h, key, meshName, texName, { tint, hd = true, folga = null } = {}) { const m = MODELS.mesh[meshName]; if (!m) throw new Error('pz: roupa ausente: ' + meshName);
+  const B = h.pz.bones, sk = new THREE.Skeleton(m.bones.map(n => B[n]), m.inv.map(M4));
+  let g = geom(meshName); if (folga) { g = g.clone(); g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x, 0, -c.z); g.scale(folga[0], 1, folga[1]); g.translate(c.x, 0, c.z); }
+  const mt = material(tex(texName, tint, undefined, hd)); mt.polygonOffset = true; mt.polygonOffsetFactor = -6; mt.polygonOffsetUnits = -6;
+  const me = new THREE.SkinnedMesh(g, mt); me.frustumCulled = false; me.castShadow = true; h.pz.model.add(me); me.bind(sk, new THREE.Matrix4()); h.pz.meshes[key] = me; return me; }
 
 // item do jogo como modelo 3D (galão, garrafa, panela...). Devolve um grupo já na escala do personagem.
 const ITEM_ROT = { cookingpot: [-Math.PI / 2, 0, 0],   // acerto de pose: alguns modelos vêm deitados (feitos para a mão). Revisão 09/12: panela estava de boca para baixo (+90)

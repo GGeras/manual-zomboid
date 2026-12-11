@@ -104,7 +104,7 @@ export async function gerarZumbis(raiz, saida) {
   }
   CENARIO.texturas.forEach((t) => texturas.add(t))
   const mesh = {}
-  for (const n of CENARIO.malhas) { const m = M.mesh[n]; if (!m) throw new Error(`gerar-zumbis: malha ausente ${n}`); mesh[n] = { pos: r3(m.pos), uv: r4(m.uv), idx: m.idx, nrm: m.nrm ? r3(m.nrm).map((n) => Math.round(n * 100) / 100) : undefined, ext: m.ext } }
+  for (const n of CENARIO.malhas) { const v = path.join(raiz, 'projeto/assets/pz/veiculos', n + '.js'); const m = M.mesh[n] ?? (fs.existsSync(v) ? (await import(pathToFileURL(v).href)).default.mesh?.[n] : undefined); if (!m) throw new Error(`gerar-zumbis: malha ausente ${n}`); mesh[n] = { pos: r3(m.pos), uv: r4(m.uv), idx: m.idx, nrm: m.nrm ? r3(m.nrm).map((n) => Math.round(n * 100) / 100) : undefined, ext: m.ext } }
   for (const n of malhas) {
     const m = M.mesh[n]; if (!m) throw new Error(`gerar-zumbis: malha ausente ${n}`)
     mesh[n] = { pos: r3(m.pos), uv: r4(m.uv), idx: m.idx, nrm: m.nrm ? r3(m.nrm).map((n) => Math.round(n * 100) / 100) : undefined, bones: m.bones, inv: m.inv.map(r4), si: m.si, sw: r3(m.sw) }

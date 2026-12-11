@@ -3,6 +3,11 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 11/12 EP42 rascunho v3: luz mais forte (perto do EP41), luz das forjas na boca de cada forja, bigorna com a animação de ferreiro do jogo (s_smith), sombra do personagem sob os pés também no piso de pedra.
+- 10/12 EP42 rascunho v2: sem zumbi e sem mochila, desfile (coxote, ombreira, braçal completo, coquilha), olhar na câmera, só idle/andar/martelo, mais itens nos modais, luz do EP41.
+- 2026-12-10 · jose (Claude) · EP42 rascunho v1: cenas 3D na oficina de metal (`projeto/ep42.*`), armaduras do jogo vestidas no personagem (Cuirass_Metal, CoatOfPlates, Gorget com pele; capacete, braçal e caneleira no osso; `PZ.vestir` com folga sobre a jaqueta), voz provisória; inspeção 0 avisos; prévia `ferramentas\previa.bat 42`.
+- 2026-12-10 · jose (Claude) · EP42 Armadura: fatos validados no jogo (`info-validada/armadura.md`, ids `arm-`) e roteiro v1 em rascunho (`roteiros/ep42-armadura.md`, cenário `oficinaMetal`).
+- 2026-12-10 · jose (Claude) · EP42 roteiro v2: desconforto como balanceamento (soma das peças, conjunto de metal = Desconforto Extremo) e custo-benefício por peça (`arm-desconforto-soma`, `arm-conjunto-extremo`, `arm-custo-beneficio`).
 - 2026-12-11 · bruno (Claude) · Catálogo: 77 prévias renderizadas e enviadas à Central; isqueiro (`objeto.w_lighter`) saía em branco por nome de textura errado
 - 2026-12-11 · bruno (Claude) · Central: aba Câmeras vira o catálogo de configurações dos vídeos 3D (39 pontos de `canal/video3d-pontos.json`, com situação, definição, anotação e aprovação no site)
 - 2026-12-11 · bruno (Claude) · frentes "mega" retomadas: **+1959 itens** no catálogo (1539 móveis/portas/janelas/escadas, 126 animais e 202 animações, 92 de vegetação e plantio), todos `a revisar`; cenários e objetos continuam nas sobras
@@ -381,3 +386,4 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
   - `canal/`, `referencias/`, `projeto/` (pipeline + assets do jogo) e `ferramentas/`.
 - 2026-11-19 · jose · Modelos do jogo unidos (animais B42 + pistola M9, escopeta e quedas de tiro do EP11). Fatos de arma de fogo trocados pela versão B42 (`weapon.txt`).
 - 2026-11-19 · jose · EP16–19 com roteiro validado. Produção no PC do amigo com GPU (pacote `ManualZomboid-Render-EP16-19`).
+- 11/12 fix(site): gerar-zumbis lê car_normal/car_pickup de assets/pz/veiculos (saíram do models.js); conserta o build do PR #221.
