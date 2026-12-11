@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-10 · jose (Claude) · EP42 rascunho v1: cenas 3D na oficina de metal (`projeto/ep42.*`), armaduras do jogo vestidas no personagem (Cuirass_Metal, CoatOfPlates, Gorget com pele; capacete, braçal e caneleira no osso; `PZ.vestir` com folga sobre a jaqueta), voz provisória; inspeção 0 avisos; prévia `ferramentas\previa.bat 42`.
 - 2026-12-10 · jose (Claude) · EP42 Armadura: fatos validados no jogo (`info-validada/armadura.md`, ids `arm-`) e roteiro v1 em rascunho (`roteiros/ep42-armadura.md`, cenário `oficinaMetal`).
 - 2026-12-10 · jose (Claude) · EP42 roteiro v2: desconforto como balanceamento (soma das peças, conjunto de metal = Desconforto Extremo) e custo-benefício por peça (`arm-desconforto-soma`, `arm-conjunto-extremo`, `arm-custo-beneficio`).
 - 2026-12-10 · bruno (Claude) · Catálogo no 3D: 18 modelos do jogo (gerador, balde, peças de carro...), 49 portas e portões de cerca e a lavanderia entram na Sandbox e no vídeo; as 210 animações passam a valer também na Sandbox.

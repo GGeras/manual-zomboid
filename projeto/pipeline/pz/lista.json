@@ -88,6 +88,24 @@
   ],
   "w_bookhand": [
    "BookHand.fbx"
+  ],
+  "M_cuirass": "Skinned/Clothes/Bob_Cuirass.x",
+  "M_cuirassfull": "Skinned/Clothes/Bob_CuirassFULL.x",
+  "M_gorget": "Skinned/Clothes/Bob_Gorget.x",
+  "metalhelmet": [
+   "Static/Clothes/M_MetalHelmet.x"
+  ],
+  "vambrace_l": [
+   "Static/Clothes/Bob_Vambrace_L.x"
+  ],
+  "vambrace_r": [
+   "Static/Clothes/Bob_Vambrace_R.x"
+  ],
+  "greave_l": [
+   "Static/Clothes/Bob_Greave_L.x"
+  ],
+  "greave_r": [
+   "Static/Clothes/Bob_Greave_R.x"
   ]
  },
  "tex": {
@@ -203,7 +221,14 @@
   "boar": "textures/Body/FarmPig_Boar.png",
   "deer": "textures/Body/DeerStag.png",
   "doe": "textures/Body/DeerDoe.png",
-  "lighterdisposable": "textures/WorldItems/LighterDisposable.png"
+  "lighterdisposable": "textures/WorldItems/LighterDisposable.png",
+  "cuirass_metal": "textures/Clothes/Armor/Cuirass_Metal.png",
+  "cuirass_coatofplates": "textures/Clothes/Armor/Cuirass_CoatOfPlates.png",
+  "gorget_metal": "textures/Clothes/Armor/Gorget_Metal.png",
+  "metalhelmet": "textures/Clothes/Armor/MetalHelmet.png",
+  "vambrace": "textures/Clothes/Armor/Vambrace.png",
+  "greaves_left": "textures/Clothes/Armor/Greaves_Left.png",
+  "greaves_right": "textures/Clothes/Armor/Greaves_Right.png"
  },
  "fbx": {},
  "clips": {
