@@ -7,6 +7,7 @@
 import * as THREE from 'three'
 import { supabase } from '../supabase'
 import type { SpriteTile } from './projecao'
+import { materialIluminado } from './luzes'
 
 type Malha = { pos: number[]; nrm?: number[]; uv?: number[]; idx: number[] | number; frame?: number[] | null; rot?: [number, number, number] }
 type Arquivo = { mesh: Record<string, Malha>; tex: Record<string, string> }
@@ -157,7 +158,7 @@ type Moveis = {
 
 function modeloMovel(nome: string, m: ModeloMovel) {
   return memo(`movel3d#${nome}`, async () => {
-    const mat = new THREE.MeshBasicMaterial({ map: textura(m.tex), alphaTest: 0.5, side: THREE.DoubleSide })
+    const mat = materialIluminado({ map: textura(m.tex), alphaTest: 0.5, side: THREE.DoubleSide })
     const raiz = new THREE.Group()
     for (const [w, h, d, x, y, z, faces] of m.caixas) {
       const g = new THREE.BoxGeometry(w, h, d).translate(x, y, z)
@@ -167,7 +168,7 @@ function modeloMovel(nome: string, m: ModeloMovel) {
       })
       g.userData.compartilhado = true
       const me = new THREE.Mesh(g, mat)
-      me.castShadow = true
+      me.castShadow = me.receiveShadow = true
       raiz.add(me)
     }
     return raiz
@@ -392,7 +393,8 @@ function montarParada(f: Parada) {
       map, color: p.tinta, vertexColors: !!p.cor, side: THREE.DoubleSide,
       ...(vazado ? { transparent: true, opacity: p.op ?? 1, depthWrite: false, blending: p.add ? THREE.AdditiveBlending : THREE.NormalBlending } : { alphaTest: 0.5 }),
     }
-    const me = new THREE.Mesh(g, p.luz ? new THREE.MeshLambertMaterial(base) : new THREE.MeshBasicMaterial(base))
+    // fogo/brilho (aditivo) continua aceso sozinho; o resto recebe luz e sombra
+    const me = new THREE.Mesh(g, p.add ? new THREE.MeshBasicMaterial(base) : p.luz ? new THREE.MeshLambertMaterial(base) : materialIluminado(base))
     me.receiveShadow = true
     me.castShadow = !vazado
     if (p.gira) { me.position.set(...p.gira); me.userData.gira = true; raiz.userData.placa = true }
@@ -444,7 +446,7 @@ function figura(id: string, anim?: string) {
       const map = p.tex ? textura(p.tex) : null
       if (map) map.flipY = p.flip ?? true
       const base = { map, color: p.tinta, vertexColors: !!p.cor, alphaTest: 0.5, side: THREE.DoubleSide }
-      const me = new THREE.SkinnedMesh(g, p.luz ? new THREE.MeshLambertMaterial(base) : new THREE.MeshBasicMaterial(base))
+      const me = new THREE.SkinnedMesh(g, p.luz ? new THREE.MeshLambertMaterial(base) : materialIluminado(base))
       // ossos fora da cena (posição pronta por quadro): o modo "detached" deixa o objeto girar e andar normalmente
       me.bindMode = THREE.DetachedBindMode
       me.bind(new THREE.Skeleton(p.ossos.map((n) => bones.get(n) ?? bones.get('')!), p.ossos.map((_, i) => new THREE.Matrix4().fromArray(p.inv, i * 16))), new THREE.Matrix4())

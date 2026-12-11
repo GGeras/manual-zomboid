@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import type { Cena, Objeto, Parede } from './cena'
 import { tamanhoGirado } from './cena'
 import { estadoSol } from './sol'
+import { SOMBRAS_MAX, criarLuz, fonteDeLuz, materialIluminado } from './luzes'
 import { ALTURA_PAREDE_JOGO, uvParede, uvPiso, type SpriteTile } from './projecao'
 
 /** Andar = altura de uma parede do jogo, como no tiles.js (2º andar em WALL_H). */
@@ -52,11 +53,12 @@ export type OpcoesMontagem = {
   selecionado?: string | null
 }
 
-const cacheSprite = new Map<string, THREE.MeshBasicMaterial>()
+const cacheSprite = new Map<string, THREE.Material>()
+/** Desenho do jogo no piso/parede: recebe sombra e as luzes da cena (luzes.ts); `tom` = parte acesa sozinha na hora do dia. */
 function materialSprite(s: SpriteTile, tom: string) {
   const k = `${s.tex.uuid}|${tom}`
   let m = cacheSprite.get(k)
-  if (!m) { m = new THREE.MeshBasicMaterial({ map: s.tex, color: tom, alphaTest: 0.45, side: THREE.DoubleSide }); cacheSprite.set(k, m) }
+  if (!m) { m = materialIluminado({ map: s.tex, tom, alphaTest: 0.45, side: THREE.DoubleSide }); cacheSprite.set(k, m) }
   return m
 }
 /** Variação estável por ladrilho (mesma conta do tiles.js chao()). */
@@ -117,7 +119,8 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
   const tempo = c.clima ? montarClima(c.clima, c.largura, c.profundidade) : null
   if (tempo) raiz.add(tempo)
 
-  // objetos
+  // objetos (fontes de luz acesas somam com o sol/lua; só as primeiras projetam sombra)
+  let sombras = 0
   for (const o of c.objetos) {
     if (o.andar > topo) continue
     const g = new THREE.Group()
@@ -139,6 +142,8 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
       frente.position.set(0, mk.altura + 0.03, -o.d * 0.45)
       g.add(caixa, frente)
     }
+    const fonte = !o.apagada ? fonteDeLuz(o.item) : null
+    if (fonte) g.add(criarLuz(fonte, altura, sombras++ < SOMBRAS_MAX))
     if (o.uid === op.selecionado) g.add(contorno(o, altura))
     raiz.add(g)
   }

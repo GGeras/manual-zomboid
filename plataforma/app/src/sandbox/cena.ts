@@ -39,6 +39,8 @@ export type Objeto = {
   y?: number
   /** giro livre em graus nos 3 eixos [x, y, z], somado ao rot (como no jogo, o objeto pode virar para qualquer lado) */
   giro?: V3
+  /** fonte de luz (fogueira, lanterna, vela, luminária) apagada; sem o campo = acesa */
+  apagada?: boolean
 }
 export type Camera = { pos: V3; alvo: V3; fov: number }
 
@@ -330,6 +332,10 @@ export function girarEixo(c: Cena, uid: string, eixo: 0 | 1 | 2, graus: number, 
 export function girar(c: Cena, uid: string): Resultado {
   return alterarObjeto(c, uid, (o) => ({ ...o, rot: ((o.rot + 1) % 4) as Rot }))
 }
+/** Acende/apaga a fonte de luz do objeto (lanterna, fogueira…). */
+export function alternarLuz(c: Cena, uid: string): Resultado {
+  return alterarObjeto(c, uid, ({ apagada, ...o }) => (apagada ? o : { ...o, apagada: true }))
+}
 /** Animação do jogo de um animal, zumbi ou personagem (id do catálogo `animacao.<clipe>`); sem anim, fica parado. */
 export function definirAnimacao(c: Cena, uid: string, anim: string | undefined): Resultado {
   return alterarObjeto(c, uid, ({ anim: _, ...o }) => (anim ? { ...o, anim } : o))
@@ -473,6 +479,7 @@ export function lerCena(texto: string): Cena {
       ...(typeof o.anim === 'string' ? { anim: o.anim } : {}),
       ...(num(o.y) && o.y !== 0 ? { y: o.y } : {}),
       ...(Array.isArray(o.giro) && o.giro.length === 3 && o.giro.every(num) ? { giro: o.giro as V3 } : {}),
+      ...(o.apagada === true ? { apagada: true } : {}),
     }, true).cena
   }
   return cena

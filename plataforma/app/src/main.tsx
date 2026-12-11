@@ -11,7 +11,6 @@ import { useAoVivo } from './dados'
 import { Moldura } from './componentes/moldura'
 import { Carregando, Vazio } from './componentes/ui'
 import { Entrar, SemAcesso } from './paginas/entrar'
-import { Painel } from './paginas/painel'
 import { Episodios } from './paginas/episodios'
 import { Ficha } from './paginas/ficha'
 import { Catalogo } from './paginas/catalogo'
@@ -38,7 +37,7 @@ function AreaDoMembro() {
   return (
     <Moldura>
       <Routes>
-        <Route path="/" element={<Painel />} />
+        <Route path="/" element={<Navigate to="/catalogo" replace />} />
         <Route path="/episodios" element={<Episodios />} />
         <Route path="/episodios/:slug" element={<Ficha />} />
         <Route path="/catalogo" element={<Catalogo />} />
@@ -49,7 +48,7 @@ function AreaDoMembro() {
         <Route path="/instalar" element={<Instalar />} />
         <Route path="/regras" element={<Regras />} />
         <Route path="/sandbox" element={<Suspense fallback={<Carregando />}><Sandbox /></Suspense>} />
-        <Route path="*" element={<Vazio>Página não encontrada. <Link to="/" className="underline">Voltar ao painel</Link>.</Vazio>} />
+        <Route path="*" element={<Vazio>Página não encontrada. <Link to="/" className="underline">Voltar ao início</Link>.</Vazio>} />
       </Routes>
     </Moldura>
   )
