@@ -142,7 +142,7 @@ const NA_MESA = {}, TAMPO = .865;   // topo da caixa 3D da mesa (o sprite cobre 
     for (const r of [[-PI / 2, 0, 0], [PI / 2, 0, 0], [0, 0, PI / 2], [0, 0, 0]]) { g.rotation.set(r[0], giro, r[2]); g.updateMatrixWorld(true); bb.setFromObject(g); const h = bb.max.y - bb.min.y; if (!melhor || h < melhor[0] - .005) melhor = [h, r]; }
     g.rotation.set(melhor[1][0], giro, melhor[1][2]);
     // tamanho real: corporais lado a lado atrás, peças menores numa fila na frente (tampo 2 × 1 ladrilhos)
-    if (i < 2) g.position.set(MESA[0] - .8 + i * .6, 0, MESA[1] - .2); else g.position.set(MESA[0] - .95 + (i - 2) * .27, 0, MESA[1] + .25);
+    if (i < 2) g.position.set(MESA[0] - .3 + i * .62, 0, MESA[1] - .12); else g.position.set(MESA[0] - .95 + (i - 2) * .27, 0, MESA[1] + .25);
     // centro da malha (não a origem do osso) no lugar marcado; fundo da malha encostado no tampo (não atravessa)
     g.updateMatrixWorld(true); bb.setFromObject(g); const ct = bb.getCenter(new THREE.Vector3()); g.position.x += g.position.x - ct.x; g.position.z += g.position.z - ct.z; g.position.y += TAMPO + .005 - bb.min.y;
     g.userData.p0 = g.position.clone(); g.visible = false; NA_MESA[n] = g; }); }

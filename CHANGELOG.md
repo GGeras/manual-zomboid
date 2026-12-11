@@ -4,6 +4,8 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 
 ## 2026-12
 
+- 2026-12-11 · jose (Claude) · EP42 v3.6: armaduras corporais dentro do tampo (00:52 voando); roteiro aprovado; render final, capa e instrucoes.txt.
+
 - 2026-12-11 · jose (Claude) · EP42 v3.5: voz real (ElevenLabs) com tempos por pausa; armaduras na mesa no tamanho da peça vestida, na frente do desenho da mesa (sem afundar).
 
 - 2026-12-11 · jose (Claude) · EP42 v3.4: armaduras na mesa deitadas (rotação mais baixa), centradas pela malha, encostadas no tampo da caixa da mesa e dentro do quadro.

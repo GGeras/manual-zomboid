@@ -2,7 +2,7 @@
 ep: 42
 tema: Armadura completa
 responsavel: jose
-status: rascunho
+status: aprovado
 nicho: Armaduras
 build: B42.22
 fatos: [arm-corporais-defesa, arm-placas-receita, arm-corporal-receita, arm-placas-movimento, arm-forja-aprender, arm-capacete, arm-gorjal, arm-membros, arm-desconforto-soma, arm-conjunto-extremo, arm-custo-beneficio, arm-outras-pecas, cou-pecas-defesa]
