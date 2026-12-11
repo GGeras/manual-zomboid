@@ -7,10 +7,13 @@
 Bucket privado 'catalogo', pasta modelos/:
   itens/<Cat>.json          <- projeto/assets/pz/itens/<Cat>.js      (objetos: malha + textura)
   itens/_models.json        <- as malhas de models.js que o catálogo coloca numa cena (campo "cena")
-  tiles/meta.json + moveis3d.json + <n>.png <- projeto/assets/tiles/ (móveis: modelo em caixas com a textura do jogo)
+  tiles/meta.json + <n>.png <- projeto/assets/tiles/ (desenhos do jogo)
+  tiles/moveis3d.json (índice: sprite -> modelo e pacote) + tiles/moveis3d/<família>.json (caixas e textura) <- assets/tiles/moveis3d.json
+    (a Sandbox baixa só o pacote da família que a cena usa, não os ~15 MB)
   veiculos/_index.json, <car>.json, skins/<s>.png <- projeto/assets/pz/veiculos/ (+ roda.png do tex.js)
   figuras/v3/<id>.json, anim/<esqueleto>/<clipe>.json         <- projeto/out/figuras/ (animais, zumbis, personagem; gerar antes: node pipeline/figuras.mjs)
-Pula o que já está no ar com o mesmo hash (modelos/_hash.json).
+Pula o que já está no ar com o mesmo hash (modelos/_hash.json). Sem o registro (apagado, envio interrompido), confere o
+md5 de cada arquivo no storage: o que já está igual lá não sobe de novo. Envia 8 arquivos por vez (--paralelo N muda).
 Precisa de SUPABASE_SECRET_KEY (igual ao catalogo_central.py).
 """
 import base64
@@ -19,6 +22,9 @@ import json
 import math
 import re
 import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -60,6 +66,23 @@ def roda_png() -> bytes:
     return base64.b64decode(exportado(ASSETS / 'pz' / 'tex.js')['vehicle_wheel'].split(',', 1)[1])
 
 
+_M3D = {}
+def moveis3d():
+    """moveis3d.json partido por família (campo f do modelo): índice leve + um pacote por família."""
+    if not _M3D:
+        d = json.loads((ASSETS / 'tiles' / 'moveis3d.json').read_text(encoding='utf-8'))
+        pac = {m: v.get('f', 'outros') for m, v in d['modelos'].items()}
+        _M3D['indice'] = json.dumps({'itens': {s: {**i, 'p': pac[i['m']]} for s, i in d['itens'].items() if i['m'] in pac}},
+                                    separators=(',', ':')).encode()
+        for f in sorted(set(pac.values())):
+            _M3D[f] = json.dumps({'modelos': {m: v for m, v in d['modelos'].items() if pac[m] == f}}, separators=(',', ':')).encode()
+    return _M3D
+
+
+def pacotes3d():
+    return [k for k in moveis3d() if k != 'indice']
+
+
 def arquivos():
     """(caminho no bucket, arquivo local, tipo, converter?)"""
     for p in sorted((ASSETS / 'pz' / 'itens').glob('*.js')):
@@ -67,7 +90,10 @@ def arquivos():
             yield f'itens/{p.stem}.json', p, 'application/json', True
     yield 'itens/_models.json', ASSETS / 'pz' / 'models.js', 'application/json', models_json
     yield 'tiles/meta.json', ASSETS / 'tiles' / 'meta.js', 'application/json', True
-    yield 'tiles/moveis3d.json', ASSETS / 'tiles' / 'moveis3d.json', 'application/json', False
+    m3d = ASSETS / 'tiles' / 'moveis3d.json'
+    yield 'tiles/moveis3d.json', m3d, 'application/json', lambda: moveis3d()['indice']
+    for f in pacotes3d():
+        yield f'tiles/moveis3d/{f}.json', m3d, 'application/json', lambda f=f: moveis3d()[f]
     for p in sorted((ASSETS / 'tiles').glob('*.png')):
         yield f'tiles/{p.name}', p, 'image/png', False
     V = ASSETS / 'pz' / 'veiculos'
@@ -82,8 +108,37 @@ def arquivos():
         yield f'figuras/v3/{p.relative_to(F).as_posix()}', p, 'application/json', False
 
 
+def no_storage(url, cab, chaves):
+    """md5 de cada arquivo já no storage (eTag), lendo as pastas em páginas de 1000."""
+    md5 = {}
+    for pasta in sorted({k.rsplit('/', 1)[0] for k in chaves if '/' in k}):
+        off = 0
+        while True:
+            lote = req('POST', f'{url}/storage/v1/object/list/catalogo', cab, {'prefix': f'modelos/{pasta}/', 'limit': 1000, 'offset': off})
+            for o in lote:
+                e = ((o.get('metadata') or {}).get('eTag') or '').strip('"')
+                if e and '-' not in e:   # eTag com "-" é de envio em partes: não é md5
+                    md5[f"{pasta}/{o['name']}"] = e
+            if len(lote) < 1000:
+                break
+            off += 1000
+    return md5
+
+
+def enviar(url, cab, k, corpo, tipo):
+    for tentativa in range(4):
+        try:
+            return req('POST', f'{url}/storage/v1/object/catalogo/modelos/{k}', cab, corpo, tipo=tipo,
+                       extra={'x-upsert': 'true', 'cache-control': 'max-age=3600'})
+        except Exception:
+            if tentativa == 3:
+                raise
+            time.sleep(2 ** tentativa)
+
+
 def main():
     simular = '--simular' in sys.argv
+    paralelo = int(sys.argv[sys.argv.index('--paralelo') + 1]) if '--paralelo' in sys.argv else 8
     lista = list(arquivos())
     # arquivo gerado (conv é função): o hash é do que sai, não do que entra
     prontos = {k: conv() for k, _, _, conv in lista if callable(conv)}
@@ -100,22 +155,35 @@ def main():
         velhos = velhos if isinstance(velhos, dict) else {}
     except Exception:
         velhos = {}
-    subiu = 0
-    feito = dict(velhos)   # grava o progresso de tempos em tempos: upload interrompido continua de onde parou
-    for k, p, tipo, conv in lista:
-        if velhos.get(k) == novos[k]:
-            continue
-        corpo = prontos[k] if k in prontos else js_para_json(p) if conv else p.read_bytes()
-        req('POST', f'{url}/storage/v1/object/catalogo/modelos/{k}', cab, corpo, tipo=tipo,
-            extra={'x-upsert': 'true', 'cache-control': 'max-age=3600'})
-        subiu += 1
-        feito[k] = novos[k]
-        if subiu % 50 == 0:
-            print(f'... {subiu}', flush=True)
-        if subiu % 200 == 0:
-            req('POST', f'{url}/storage/v1/object/catalogo/modelos/_hash.json', cab, feito, extra={'x-upsert': 'true'})
+    corpo = lambda k, p, conv: prontos[k] if k in prontos else js_para_json(p) if conv else p.read_bytes()
+    falta = [(k, p, tipo, conv) for k, p, tipo, conv in lista if velhos.get(k) != novos[k]]
+    feito = {k: v for k, v in velhos.items() if k in novos}
+    # sem registro desses: o que já está no storage com o mesmo conteúdo não sobe de novo
+    if falta:
+        md5 = no_storage(url, cab, [k for k, *_ in falta if k not in velhos])
+        iguais = {k for k, p, _, conv in falta if k not in velhos and md5.get(k) == hashlib.md5(corpo(k, p, conv)).hexdigest()}
+        feito.update({k: novos[k] for k in iguais})
+        falta = [f for f in falta if f[0] not in iguais]
+        if iguais:
+            print(f'{len(iguais)} já estavam no storage iguais (só o registro faltava)', flush=True)
+    trava, subiu = threading.Lock(), [0]
+
+    def um(f):
+        k, p, tipo, conv = f
+        enviar(url, cab, k, corpo(k, p, conv), tipo)
+        with trava:   # grava o progresso de tempos em tempos: envio interrompido continua de onde parou
+            feito[k] = novos[k]
+            subiu[0] += 1
+            n = subiu[0]
+            if n % 50 == 0:
+                print(f'... {n} de {len(falta)}', flush=True)
+            if n % 200 == 0:
+                req('POST', f'{url}/storage/v1/object/catalogo/modelos/_hash.json', cab, dict(feito), extra={'x-upsert': 'true'})
+
+    with ThreadPoolExecutor(paralelo) as ex:
+        list(ex.map(um, falta))
     req('POST', f'{url}/storage/v1/object/catalogo/modelos/_hash.json', cab, novos, extra={'x-upsert': 'true'})
-    print(f'{subiu} de {len(lista)} arquivo(s) enviados')
+    print(f'{subiu[0]} de {len(lista)} arquivo(s) enviados')
 
 
 if __name__ == '__main__':

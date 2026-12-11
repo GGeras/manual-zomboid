@@ -18,7 +18,8 @@ Montar um lugar estático com os elementos do catálogo: piso, paredes, portas, 
 | `../paginas/sandbox.tsx` | a tela (barra, ferramentas 1–7, catálogo, propriedades, status). |
 
 ## Regras do grid (iguais ao jogo)
-- 1 tile = 1 unidade. Objeto ocupa `w × d` tiles; girado em 90° troca `w` e `d`. Posição livre: objetos soltos, figuras e veículos dividem o tile. **Móveis** só barram outro móvel quando a planta E a altura se cruzam (faixa de altura de cada móvel em `sandbox/faixas.json`, medida no modelo 3D por `moveis3d.py`; sem modelo = do chão até 1; folga de 0,15 para pia ou micro-ondas no tampo): fogão e geladeira não dividem o ladrilho; armário de parede e balcão, sim. Cena guardada entra como está.
+- 1 tile = 1 unidade. Objeto ocupa `w × d` tiles; girado em 90° troca `w` e `d`. Posição livre: objetos soltos, figuras e veículos dividem o tile. **Móveis** só barram outro móvel quando a planta E a altura se cruzam (faixa de altura de cada móvel em `sandbox/faixas.json`, medida no modelo 3D por `moveis3d.py`; sem modelo = do chão até 1; folga de 0,15 para pia ou micro-ondas no tampo): fogão e geladeira não dividem o ladrilho; armário de parede e balcão, sim. Cena guardada entra como está. Móvel que não cabe: o aviso traz **Em cima** (altura livre) e **Ao lado** (lugar livre mais perto) (`encaixes`). Cena antiga com móveis sobrepostos: aviso na barra de baixo; clicar seleciona o móvel (`sobrepostos`).
+- **Modelo de cena**: Arquivo › **⊕** num cenário salvo insere pisos, paredes e objetos dele no ladrilho sob o cursor, no andar atual (`inserirModelo`; o que não cabe fica de fora e é contado).
 - Parede mora na borda: lado `n` (linha z) ou `o` (coluna x). Porta e janela são aberturas da parede.
 - Andar = 3 unidades de altura; o editor esconde os andares acima do ativo.
 
@@ -41,7 +42,7 @@ Câmera (voo livre): W A S D anda · Espaço sobe · C desce · Shift corre · b
 
 ## Próximos passos
 1. Animais, zumbis e personagem têm esqueleto e tocam as animações do jogo (seletor no item selecionado). Vêm do código do vídeo: `node pipeline/figuras.mjs` (em `projeto/`) gera `out/figuras/`, e o `sandbox_modelos.py` sobe. Rodar de novo quando uma figura ou animação mudar.
-2. Móveis são modelos em caixas com a textura do jogo (o que nenhum desenho mostra fica cinza); móvel novo: em `projeto/`, `python pipeline/pz/tiles_giros.py` e `python pipeline/pz/moveis3d.py` (formato novo entra em `TIPOS`), depois `sandbox_modelos.py`.
+2. Móveis são modelos em caixas com a textura do jogo (o que nenhum desenho mostra fica cinza); móvel novo: em `projeto/`, `python pipeline/pz/tiles_giros.py` e `python pipeline/pz/moveis3d.py` (formato novo entra em `TIPOS`), depois `sandbox_modelos.py`. O índice `tiles/moveis3d.json` no storage é leve; as caixas e texturas vêm por família (`tiles/moveis3d/<família>.json`), só as que a cena usa. Nota do contorno (0..1) por móvel: 3º número de `faixas.json`; abaixo de 0,8 o Catálogo marca **3D** e o filtro **3D a rever** lista. Anotação "[Forma 3D]" / "Textura esticada": `catalogo_central.py --ajustes3d` → `projeto/catalogo/ajustes3d.json` → a próxima geração testa todos os formatos ("tipo=cama2 h=0,6" trava formato e medida).
 3. No 3D também: árvores e peças feitas em código, roupa/mochila/cabelo soltos, os 9 lugares prontos dos episódios (aba Cenário) e o clima (chuva, neve, neblina, calor; na Sandbox é prévia, no vídeo vale o código dos episódios).
    Fora do 3D: efeitos de momento (impacto, sangue, fumaça, clarão, rastro, tremor), fogo, fontes de luz, corpo sem roupa e famílias de sprites.
    Mais pisos/paredes: extrair os sprites que faltam (grama seca, parede azul) e somar às paletas.

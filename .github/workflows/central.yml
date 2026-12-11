@@ -4,9 +4,10 @@ name: central
 on:
   push:
     branches: [main]
-    paths: ['plataforma/app/**', '.github/workflows/central.yml']
+    # regras e processos (aba Regras: plataforma/scripts/regras.py no build): todo doc da main
+    paths: ['plataforma/app/**', '.github/workflows/central.yml', '**/*.md', 'plataforma/scripts/regras.py', 'ferramentas/**', 'projeto/pipeline/*.py']
   pull_request:
-    paths: ['plataforma/app/**', '.github/workflows/central.yml']
+    paths: ['plataforma/app/**', '.github/workflows/central.yml', 'plataforma/scripts/regras.py']
   workflow_dispatch:
 concurrency:
   group: central-${{ github.ref }}
@@ -23,7 +24,15 @@ jobs:
           GIT_LFS_SKIP_SMUDGE: '1' # não gasta a cota do LFS
         with:
           lfs: false
-          sparse-checkout: plataforma/app
+          sparse-checkout-cone-mode: false
+          # app + o que o mapa das regras lê (plataforma/scripts/regras.py)
+          sparse-checkout: |
+            plataforma/
+            /*.md
+            canal/
+            ferramentas/
+            projeto/README.md
+            projeto/pipeline/*.py
       - uses: actions/setup-node@v5
         with:
           node-version: 22

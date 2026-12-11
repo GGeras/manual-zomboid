@@ -6,7 +6,7 @@ import { opcoesNichos } from '../nichos'
 import type { ItemCatalogo } from '../tipos'
 import {
   CLIMAS, LUGARES, TERRENO_LUGAR, type Clima,
-  abrirParede, avisos, bordaValida, chaveParede, colocar, conflito, definirAndares, desfazer, definirAnimacao, duplicar, girar,
+  abrirParede, avisos, bordaValida, encaixes, inserirModelo, type Objeto, chaveParede, colocar, conflito, definirAndares, desfazer, definirAnimacao, duplicar, girar,
   iniciarHistorico, lerCena, linhaParede, bordasDaLinha, mover, novaCena, objetoNoTile, pintarPiso, redimensionar,
   redimensionarTerreno, refazer, registrar, remover, comHora, type Cena, type Historico, type Rot,
   tamanhoGirado, elevar, girarEixo, posicionarObjeto,
@@ -44,7 +44,7 @@ const ATALHOS: [string, [string, string][]][] = [
   ['Tela', [['T', 'tela cheia'], ['Tab', 'mostrar / esconder o painel']]],
   ['Objeto selecionado', [['Setas', 'andar 1 tile'], ['Ctrl+D', 'duplicar'], ['Del', 'apagar'], ['F', 'chegar perto']]],
   ['Câmera', [['W A S D', 'voar'], ['Espaço / C', 'subir / descer'], ['Shift', 'mais rápido'], ['Botão direito', 'olhar em volta'], ['Alt + direito', 'girar em volta do alvo'], ['Botão do meio', 'arrastar'], ['Roda', 'zoom'], ['Q / E', 'girar a vista 90°']]],
-  ['Arquivo', [['Ctrl+S', 'salvar'], ['Ctrl+Z / Ctrl+Y', 'desfazer / refazer'], ['?', 'esta ajuda']]],
+  ['Arquivo', [['Ctrl+S', 'salvar'], ['Ctrl+Z / Ctrl+Y', 'desfazer / refazer'], ['Arquivo › ⊕', 'cena salva entra como modelo no cursor'], ['?', 'esta ajuda']]],
 ]
 
 type Arrasto =
@@ -73,7 +73,8 @@ export function Sandbox() {
   const [sel, setSel] = useState<string | null>(null)
   const [andar, setAndar] = useState(0)
   const [ponto, setPonto] = useState<Ponto | null>(null)
-  const [toast, setToast] = useState<{ t: string; ok?: boolean } | null>(null)
+  /** acoes: o móvel não coube e há lugar perto (em cima ou ao lado) */
+  const [toast, setToast] = useState<{ t: string; ok?: boolean; acoes?: { rotulo: string; fazer: () => void }[] } | null>(null)
   const setMsg = useCallback((t: string | null) => setToast(t ? { t } : null), [])
   const avisarOk = (t: string) => setToast({ t, ok: true })
   const [aba, setAba] = useState<'catalogo' | 'cenario'>('catalogo')
@@ -148,7 +149,8 @@ export function Sandbox() {
   }, [cena, aplicar])
   useEffect(() => { if (andar >= cena.andares) setAndar(cena.andares - 1) }, [cena.andares, andar])
   useEffect(() => { if (sel && !cena.objetos.some((o) => o.uid === sel)) setSel(null) }, [cena, sel])
-  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2800); return () => clearTimeout(t) }, [toast])
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), toast.acoes ? 7000 : 2800); return () => clearTimeout(t) }, [toast])
+  useEffect(() => { setToast((t) => (t?.acoes ? null : t)) }, [cena])   // sugestão vale só para a cena em que foi feita
 
   const objSel = cena.objetos.find((o) => o.uid === sel) ?? null
   const [anims, setAnims] = useState<string[]>([])
@@ -194,6 +196,14 @@ export function Sandbox() {
     return null
   }
 
+  /** Móvel que não coube: mostra o erro com os lugares livres perto (em cima, ao lado). false = nada a sugerir. */
+  function sugerir(erro: string, o: Omit<Objeto, 'uid'>, ignorar: string | undefined, fazer: (e: { x: number; z: number; y: number }) => { cena: Cena; erro: string | null }) {
+    const s = o.categoria === 'movel' ? encaixes(cena, o, ignorar) : []
+    if (!s.length) return false
+    setToast({ t: erro, acoes: s.map((e) => ({ rotulo: e.texto, fazer: () => { const r = fazer(e); aplicar(r.cena, r.erro); if (!r.erro) setRecentes((l) => comRecente(l, o.item)) } })) })
+    return true
+  }
+
   function onDown(e: React.PointerEvent) {
     if (e.button !== 0) return
     const p = visor.current?.apontar(e)
@@ -210,7 +220,9 @@ export function Sandbox() {
         if (!item) { setMsg('Escolha um item no catálogo'); break }
         const [w, d] = tamanhoInicial(item)
         const g = tamanhoGirado({ w, d, rot })
-        const r = colocar(cena, { item: item.id, categoria: item.categoria, ...base(p, g.w, g.d), andar, rot, w, d })
+        const novo = { item: item.id, categoria: item.categoria, ...base(p, g.w, g.d), andar, rot, w, d }
+        const r = colocar(cena, novo)
+        if (r.erro && sugerir(r.erro, novo, undefined, (e) => colocar(cena, { ...novo, x: e.x, z: e.z, ...(e.y ? { y: e.y } : {}) }))) break
         aplicar(r.cena, r.erro)
         if (!r.erro) setRecentes((l) => comRecente(l, item.id))
         break
@@ -248,7 +260,10 @@ export function Sandbox() {
       else if (a.tipo === 'mover') {
         const o = cena.objetos.find((x) => x.uid === a.uid)
         const x = encaixe ? p.tile.x - a.dx : Math.round((p.livre.x - a.dx) * 100) / 100, z = encaixe ? p.tile.z - a.dz : Math.round((p.livre.z - a.dz) * 100) / 100
-        if (o && (o.x !== x || o.z !== z)) { const r = mover(cena, a.uid, x, z); aplicar(r.cena, r.erro) }
+        if (o && (o.x !== x || o.z !== z)) {
+          const r = mover(cena, a.uid, x, z)
+          if (!(r.erro && sugerir(r.erro, { ...o, x, z }, o.uid, (e) => posicionarObjeto(cena, o.uid, { x: e.x, z: e.z, y: e.y, giro: o.giro ?? [0, 0, 0] })))) aplicar(r.cena, r.erro)
+        }
       }
     }
     visor.current?.mostrarPrevia(previa(p ?? null))
@@ -410,6 +425,13 @@ export function Sandbox() {
         <Arquivo
           onNovo={() => podeDescartar() && carregar(novaCena(), guardar.novoId())}
           onAbrir={(r) => podeDescartar() && guardar.abrir(r).then((c) => carregar(c, r.id)).catch((e: Error) => setMsg(e.message))}
+          onInserir={(r) => guardar.abrir(r).then((m) => {
+            const t = ponto?.tile ?? { x: 0, z: 0 }
+            const n = inserirModelo(cena, m, t.x, t.z, andar)
+            if (!n.uids.length && n.cena === cena) { setMsg('Nada coube aqui'); return }
+            aplicar(n.cena)
+            avisarOk(`"${m.nome}" inserido${n.faltaram ? ` (${n.faltaram} peça(s) não couberam)` : ''}`)
+          }).catch((e: Error) => setMsg(e.message))}
           onErro={setMsg}
           onImportar={importar}
           onExportar={() => guardar.baixarJSON(cena)}
@@ -486,7 +508,13 @@ export function Sandbox() {
           )}
           {ajuda && <Ajuda onFechar={() => setAjuda(false)} />}
           {toast && (
-            <p role="status" className={`absolute left-1/2 top-14 -translate-x-1/2 rounded-md px-3 py-1.5 text-sm font-semibold shadow-lg ${toast.ok ? 'bg-osso text-noite' : 'bg-sangue text-noite'}`}>{toast.t}</p>
+            <div role="status" className={`absolute left-1/2 top-14 flex -translate-x-1/2 items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold shadow-lg ${toast.ok ? 'bg-osso text-noite' : 'bg-sangue text-noite'}`}>
+              <span>{toast.t}</span>
+              {toast.acoes?.map((a) => (
+                <button key={a.rotulo} type="button" onClick={() => { setToast(null); a.fazer() }}
+                  className="rounded bg-noite/85 px-2 py-0.5 text-xs text-osso hover:bg-noite">{a.rotulo}</button>
+              ))}
+            </div>
           )}
           {/* andares */}
           <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-md border border-borda bg-noite/85 p-1 backdrop-blur">
@@ -635,9 +663,16 @@ export function Sandbox() {
         <span className="hidden xl:inline">{cena.largura}×{cena.profundidade} · {cena.objetos.length} objetos · {formatarHora(cena.hora)}</span>
         <button className="underline-offset-2 hover:text-osso-2 hover:underline" onClick={() => setAjuda((v) => !v)}>? atalhos</button>
         <span className="flex-1" />
-        <span title={lista.map((a) => a.texto).join('\n')} className={lista.length ? 'text-alerta' : ''}>
+        {/* clique: seleciona o próximo objeto com aviso (móveis sobrepostos de cena antiga vêm primeiro) */}
+        <button type="button" title={lista.map((a) => a.texto).join('\n')} className={lista.length ? 'text-alerta hover:underline' : ''}
+          onClick={() => {
+            const com = [...lista.filter((a) => a.tipo === 'sobreposto'), ...lista.filter((a) => a.tipo !== 'sobreposto')].filter((a) => a.uid)
+            const i = com.findIndex((a) => a.uid === sel)
+            const a = com[(i + 1) % com.length]
+            if (a?.uid) { setFerr('selecionar'); setSel(a.uid); setMsg(a.texto) }
+          }}>
           {lista.length ? `⚠ ${lista.length} aviso(s): ${lista[0].texto}${lista.length > 1 ? '…' : ''}` : '✓ sem avisos'}
-        </span>
+        </button>
       </div>
     </div>
   )
@@ -769,8 +804,8 @@ function Ajuda({ onFechar }: { onFechar: () => void }) {
   )
 }
 
-function Arquivo({ onNovo, onAbrir, onImportar, onExportar, onErro }: {
-  onNovo: () => void; onAbrir: (r: guardar.Resumo) => void; onImportar: (f: File) => void; onExportar: () => void; onErro: (m: string) => void
+function Arquivo({ onNovo, onAbrir, onInserir, onImportar, onExportar, onErro }: {
+  onNovo: () => void; onAbrir: (r: guardar.Resumo) => void; onInserir: (r: guardar.Resumo) => void; onImportar: (f: File) => void; onExportar: () => void; onErro: (m: string) => void
 }) {
   const [aberto, setAberto] = useState(false)
   const [salvos, setSalvos] = useState<guardar.Resumo[] | null>(null)
@@ -799,6 +834,8 @@ function Arquivo({ onNovo, onAbrir, onImportar, onExportar, onErro }: {
               <button className="flex-1 truncate px-3 py-1.5 text-left text-sm" onClick={() => { onAbrir(s); setAberto(false) }}>
                 {s.nome}{s.onde === 'navegador' && <span className="hud ml-1 text-apagado">navegador</span>}
               </button>
+              <button className="px-2 text-apagado hover:text-osso" title="Inserir como modelo nesta cena (no ladrilho sob o cursor, no andar atual)"
+                onClick={() => { onInserir(s); setAberto(false) }}>⊕</button>
               <button className="px-2 text-apagado hover:text-sangue" title="Apagar" onClick={() => {
                 if (confirm(`Apagar "${s.nome}"? Não dá para desfazer.`)) guardar.apagar(s).then(() => setAberto(false)).catch((e: Error) => onErro(e.message))
               }}>×</button>

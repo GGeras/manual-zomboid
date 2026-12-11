@@ -190,7 +190,7 @@ export function ocupacao(c: Cena, andar: number, ignorar?: string) {
 
 // ---------- convivência dos móveis ----------
 /** Altura que cada móvel ocupa acima do piso [de, até], em tiles, medida no modelo 3D (projeto/pipeline/pz/moveis3d.py). */
-const FAIXA = FAIXAS as unknown as Record<string, [number, number]>
+const FAIXA = FAIXAS as unknown as Record<string, [number, number, number?]>
 /** Móvel sem modelo 3D: do chão até a altura de um balcão. */
 export const FAIXA_PADRAO: [number, number] = [0, 1]
 /** Sobra de altura que dois móveis podem dividir (pia encaixada no tampo, micro-ondas apoiado no balcão). */
@@ -237,11 +237,56 @@ export function conflito(c: Cena, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' 
   return null
 }
 
+export type Encaixe = { texto: string; x: number; z: number; y: number }
+
+/**
+ * Onde o móvel que não coube pode ir: em cima do que está no caminho (sobe até a altura livre) ou no lugar livre mais perto
+ * ao lado (direita, frente, esquerda, trás, depois as diagonais). Vazio = nada perto serve.
+ */
+export function encaixes(c: Cena, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'andar' | 'item' | 'categoria' | 'y'>, ignorar?: string): Encaixe[] {
+  const out: Encaixe[] = []
+  const fa = faixaDoObjeto(o)
+  if (!fa) return out
+  let y = o.y ?? 0
+  for (let i = 0; i < 6; i++) {
+    const b = moveisNoCaminho(c, { ...o, y }, ignorar)
+    if (!b) break
+    y = r3(faixaDoObjeto(b)![1] - fa[0] + (o.y ?? 0) - FOLGA_ALTURA * 0.99)
+    if (y > 10) break
+    if (!conflito(c, { ...o, y }, ignorar)) {
+      out.push({ texto: `Em cima (altura ${y.toFixed(2).replace('.', ',')})`, x: o.x, z: o.z, y })
+      break
+    }
+  }
+  const { w, d } = tamanhoGirado(o)
+  const passos: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]
+  for (const dist of [1, 2]) {
+    const l = passos.map(([a, b]) => ({ x: r3(o.x + a * w * dist), z: r3(o.z + b * d * dist) })).find((q) => !conflito(c, { ...o, ...q }, ignorar))
+    if (l) { out.push({ texto: 'Ao lado', ...l, y: o.y ?? 0 }); break }
+  }
+  return out
+}
+
+/** Pares de móveis que dividem o mesmo espaço (cena salva antes da regra de convivência). Cada um aparece uma vez. */
+export function sobrepostos(c: Cena): [Objeto, Objeto][] {
+  const out: [Objeto, Objeto][] = []
+  const visto = new Set<string>()
+  for (const a of c.objetos) {
+    if (a.categoria !== 'movel') continue
+    visto.add(a.uid)
+    const outra = { ...c, objetos: c.objetos.filter((b) => !visto.has(b.uid)) }
+    const b = moveisNoCaminho(outra, a, a.uid)
+    if (b) out.push([a, b])
+  }
+  return out
+}
+
 export function objetoNoTile(c: Cena, x: number, z: number, andar: number): Objeto | null {
   const uid = ocupacao(c, andar).get(`${x}:${z}`)
   return uid ? c.objetos.find((o) => o.uid === uid) ?? null : null
 }
 
+const r3 = (n: number) => Math.round(n * 1000) / 1000
 let contador = 0
 export function novoUid() {
   contador = (contador + 1) % 1e6
@@ -259,7 +304,6 @@ export function colocar(c: Cena, o: NovoObjeto, aoLer = false): Resultado {
   return { cena: { ...c, objetos: [...c.objetos, { ...o, uid }] }, erro: null, uid }
 }
 
-const r3 = (n: number) => Math.round(n * 1000) / 1000
 export function mover(c: Cena, uid: string, x: number, z: number): Resultado {
   return alterarObjeto(c, uid, (o) => ({ ...o, x: r3(x), z: r3(z) }))
 }
@@ -358,6 +402,37 @@ export function refazer(h: Historico): Historico {
   return prox ? { passado: [...h.passado, h.atual], atual: prox, futuro: h.futuro.slice(1) } : h
 }
 
+// ---------- modelo: cena pronta (cozinha, quarto) inserida em outra ----------
+/**
+ * Copia pisos, paredes e objetos de `m` para `c`, com o canto do que tem em `m` no ladrilho (x, z) e o térreo dela no `andar`.
+ * O que não cabe (fora do terreno, andar que não existe, móvel no caminho) fica de fora e é contado em `faltaram`.
+ */
+export function inserirModelo(c: Cena, m: Cena, x: number, z: number, andar: number): { cena: Cena; faltaram: number; uids: string[] } {
+  const xs = [...m.pisos, ...m.paredes, ...m.objetos].map((o) => Math.floor(o.x))
+  const zs = [...m.pisos, ...m.paredes, ...m.objetos].map((o) => Math.floor(o.z))
+  if (!xs.length) return { cena: c, faltaram: 0, uids: [] }
+  const dx = x - Math.min(...xs), dz = z - Math.min(...zs)
+  let cena = c, faltaram = 0
+  const uids: string[] = []
+  for (const p of m.pisos) {
+    const a = { x: p.x + dx, z: p.z + dz }, n = p.andar + andar
+    if (dentro(c, a.x, a.z) && andarValido(c, n)) cena = pintarPiso(cena, a, a, n, p.tex)
+    else faltaram++
+  }
+  for (const p of m.paredes) {
+    const a = { x: p.x + dx, z: p.z + dz }, n = p.andar + andar
+    if (!bordaValida(c, a.x, a.z, p.lado) || !andarValido(c, n)) { faltaram++; continue }
+    cena = linhaParede(cena, a, p.lado === 'n' ? { x: a.x + 1, z: a.z } : { x: a.x, z: a.z + 1 }, n, p.tex)
+    if (p.abertura) cena = abrirParede(cena, a.x, a.z, n, p.lado, p.abertura)
+  }
+  for (const { uid: _, ...o } of m.objetos) {
+    const r = colocar(cena, { ...o, x: r3(o.x + dx), z: r3(o.z + dz), andar: o.andar + andar })
+    if (r.erro) faltaram++
+    else { cena = r.cena; uids.push(r.uid!) }
+  }
+  return { cena, faltaram, uids }
+}
+
 // ---------- JSON ----------
 export function paraJSON(c: Cena): string {
   return JSON.stringify(c, null, 1)
@@ -410,7 +485,7 @@ function lerCamera(v: unknown): Camera | null {
 }
 
 // ---------- avisos (regras do canal) ----------
-export type Aviso = { tipo: 'nicho' | 'nao-aprovado' | 'fora-do-catalogo'; texto: string; uid?: string }
+export type Aviso = { tipo: 'nicho' | 'nao-aprovado' | 'fora-do-catalogo' | 'sobreposto'; texto: string; uid?: string }
 
 /** etapaDoItem: etapa do item no catálogo, ou undefined se o item saiu do catálogo. */
 export function avisos(c: Cena, etapaDoItem: (id: string) => string | undefined): Aviso[] {
@@ -421,5 +496,7 @@ export function avisos(c: Cena, etapaDoItem: (id: string) => string | undefined)
     if (e === undefined) out.push({ tipo: 'fora-do-catalogo', texto: `${o.item} saiu do catálogo`, uid: o.uid })
     else if (e !== 'aprovado') out.push({ tipo: 'nao-aprovado', texto: `${o.item} não aprovado (${e})`, uid: o.uid })
   }
+  for (const [a, b] of sobrepostos(c))
+    out.push({ tipo: 'sobreposto', texto: `${a.item} e ${b.item} no mesmo espaço (cena antiga: mude um de lugar)`, uid: a.uid })
   return out
 }

@@ -12,11 +12,14 @@ Uso (na raiz do repo):
   python plataforma/scripts/catalogo_central.py --resolver ID [ID...]   # marca as correções desses itens como feitas
   python plataforma/scripts/catalogo_central.py --nichos       # baixa os nichos/usos dos cenários (Central > Mapas) para canal/cenarios-nichos.json e .md
       Rode antes de escolher o cenário de um vídeo novo (ferramentas/cenario_para.py lê esse arquivo).
+  python plataforma/scripts/catalogo_central.py --ajustes3d    # anotações abertas de móvel 3D -> projeto/catalogo/ajustes3d.json
+      lido por projeto/pipeline/pz/moveis3d.py na próxima geração (formato errado/esticada = testa todos os formatos;
+      "tipo=cama2 h=0,6" na anotação trava formato e medida). Depois: moveis3d.py --familia todas e sandbox_modelos.py.
 
 Precisa de SUPABASE_SECRET_KEY no ambiente ou em .env na raiz (fora do git: .gitignore).
 SUPABASE_URL é opcional (padrão: projeto da Central).
 """
-import os, sys, json, shutil, subprocess, time, urllib.request, urllib.parse
+import os, re, sys, json, shutil, subprocess, time, urllib.request, urllib.parse
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -322,6 +325,41 @@ def nichos():
     print(f'{len(mapa)} cenário(s), {len(por)} nicho(s) -> canal/cenarios-nichos.json e .md')
 
 
+# anotações que mudam o móvel 3D (catalogo-tags.ts: etiqueta "Forma 3D" e os erros comuns dela e o de textura esticada)
+ERROS_3D = ('formato 3d errado', 'peça pela metade', 'textura esticada')
+
+
+def ler_ajuste3d(nota):
+    """'[Forma 3D] Formato 3D errado tipo=cama2 h=0,6' -> {'todos': True, 'tipo': 'cama2', 'medidas': {'h': 0.6}}; nada a fazer -> {}."""
+    t = nota.lower()
+    aj = {}
+    if t.startswith('[forma 3d]') or any(e in t for e in ERROS_3D):
+        aj['todos'] = True
+    if m := re.search(r'\btipo\s*=\s*(\w+)', t):
+        aj['tipo'] = m.group(1)
+    med = {k: float(v.replace(',', '.')) for k, v in re.findall(r'\b([a-z]{1,3})\s*=\s*(-?\d+(?:[.,]\d+)?)\b', t)}
+    if med:
+        aj['medidas'] = med
+    return aj
+
+
+def ajustes3d():
+    """Anotações abertas de móveis (movel.<sprite>) -> projeto/catalogo/ajustes3d.json {sprite: {todos?, tipo?, medidas?}}."""
+    url, cab = env()
+    notas = req('GET', f'{url}/rest/v1/catalogo_notas?estado=neq.resolvida&item_id=like.movel.*&select=item_id,nota&order=criado_em', cab)
+    out = {}
+    for n in notas:
+        aj = ler_ajuste3d(n['nota'] or '')
+        if aj:
+            a = out.setdefault(n['item_id'].removeprefix('movel.'), {})
+            a.update({k: v for k, v in aj.items() if k != 'medidas'})
+            a.setdefault('medidas', {}).update(aj.get('medidas', {}))
+            if not a['medidas']:
+                del a['medidas']
+    (RAIZ / 'projeto' / 'catalogo' / 'ajustes3d.json').write_text(json.dumps(out, ensure_ascii=False, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+    print(f'{len(out)} móvel(is) com ajuste 3D -> projeto/catalogo/ajustes3d.json')
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if '--previas' in a:
@@ -334,6 +372,8 @@ if __name__ == '__main__':
         pendencias()
     elif '--nichos' in a:
         nichos()
+    elif '--ajustes3d' in a:
+        ajustes3d()
     elif '--resolver' in a:
         resolver([x for x in a if not x.startswith('--')])
     else:

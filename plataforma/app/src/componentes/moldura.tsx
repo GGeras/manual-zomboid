@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth'
 import { usePWA } from '../pwa'
+import { BuscaRapida } from './busca'
 
 // Casca de programa (PWA): trilho de módulos à esquerda, barra de título em cima, barra de status embaixo.
 // Só a área do módulo rola; a casca fica parada, como num editor. --area = altura útil do módulo (estilo.css).
@@ -16,6 +17,7 @@ export const MODULOS: { para: string; nome: string; icone: ReactNode }[] = [
   { para: '/mapas', nome: 'Mapas', icone: ic('M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14') },
   { para: '/sandbox', nome: 'Sandbox', icone: ic('M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5') },
   { para: '/cameras', nome: 'Câmeras', icone: ic('M4 7h11v10H4zM15 10l5-3v10l-5-3') },
+  { para: '/regras', nome: 'Regras', icone: ic('M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 10V4M12 14v6M10 12H4M14 12h6M6 4h0M18 4h0M6 20h0M18 20h0') },
 ]
 
 export function Marca() {
@@ -39,7 +41,7 @@ export function Moldura({ children }: { children: ReactNode }) {
   const largo = caminho.startsWith('/sandbox')
 
   useEffect(() => { document.title = `${modulo ? `${modulo} · ` : ''}Central MZ` }, [modulo])
-  // Alt+1…6 troca de módulo, como abas de um programa
+  // Alt+1…7 troca de módulo, como abas de um programa
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (!e.altKey || e.ctrlKey || e.metaKey) return
@@ -93,13 +95,18 @@ export function Moldura({ children }: { children: ReactNode }) {
       <header className="titulo-janela row-start-1 flex h-9 select-none items-center gap-3 border-b border-borda bg-chao px-3 lg:col-start-2">
         <span className="hud text-sangue lg:hidden">central</span>
         <span className="text-sm font-semibold">{modulo}</span>
-        <span className="hud ml-auto truncate text-apagado max-lg:hidden">Manual Zomboid · Central</span>
-        {membro && <button onClick={sair} className="ml-auto text-xs text-osso-2 hover:text-osso lg:hidden">Sair</button>}
+        <button type="button" onClick={() => dispatchEvent(new Event('mz:busca'))} title="Busca rápida (Ctrl+K)"
+          className="mx-auto flex h-6 w-full max-w-sm items-center gap-2 rounded-md border border-borda bg-noite px-2 text-xs text-apagado hover:border-osso-2 hover:text-osso-2">
+          {ic('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4')}<span>Buscar…</span><kbd className="ml-auto max-lg:hidden">Ctrl K</kbd>
+        </button>
+        <span className="hud truncate text-apagado max-xl:hidden">Manual Zomboid · Central</span>
+        {membro && <button onClick={sair} className="text-xs text-osso-2 hover:text-osso lg:hidden">Sair</button>}
       </header>
 
       <main id="conteudo" className={`row-start-2 min-w-0 overflow-y-auto overscroll-contain lg:col-start-2 ${largo ? 'p-2 lg:p-3' : 'px-4 py-4 lg:px-6 lg:py-5'}`}>
         {children}
       </main>
+      <BuscaRapida />
 
       {/* barra de status */}
       <footer className="hidden select-none items-center gap-4 border-t border-borda bg-chao px-3 text-[0.6875rem] text-osso-2 lg:col-start-2 lg:row-start-3 lg:flex">
@@ -107,7 +114,7 @@ export function Moldura({ children }: { children: ReactNode }) {
           <span className={`size-1.5 rounded-full ${pwa.online ? 'bg-[#5fd38a]' : 'bg-sangue'}`} />{pwa.online ? 'Conectado' : 'Sem rede — mostrando o que já estava aberto'}
         </span>
         {pwa.nova && <button onClick={pwa.atualizar} className="rounded bg-alerta px-1.5 font-bold text-noite">Versão nova · atualizar</button>}
-        <span className="ml-auto text-apagado">Alt+1…6 troca de módulo</span>
+        <span className="ml-auto text-apagado">Ctrl+K busca · Alt+1…7 troca de módulo</span>
         {membro && <span>@{membro.github}</span>}
       </footer>
     </div>
