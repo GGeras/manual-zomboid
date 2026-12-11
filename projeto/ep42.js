@@ -131,12 +131,18 @@ const MALHA = { metal: ['M_cuirass', 'cuirass_metal'], placas: ['M_cuirassfull',
   coxE: ['thighmetal_l', 'thighmetal_l'], coxD: ['thighmetal_r', 'thighmetal_r'], ombE: ['shoulderpad_l', 'metalshoulderpads'], ombD: ['shoulderpad_r', 'metalshoulderpads'],
   bcE: ['vambracefull_l', 'vambracefullmetal'], bcD: ['vambracefull_r', 'vambracefullmetal'] };
 const MESA = (() => { let m = null, d = 1e9; for (const k of ['mesaFerro', 'mesaLivros', 'mesaTrabalho']) { const [x, z] = W(E[k].i + .5, E[k].j), dd = Math.hypot(x - P.palco[0], z - P.palco[1]); if (dd < d) { d = dd; m = [x, z]; } } return m; })();
-const NA_MESA = {};
+const NA_MESA = {}, TAMPO = .865;   // topo da caixa 3D da mesa (o sprite cobre a caixa: abaixo disso a peça some dentro dela)
 { const ordem = ['metal', 'placas', 'capacete', 'gorjal', 'bracalE', 'bracalD', 'canE', 'canD'], esc = S.g.scale.x, bb = new THREE.Box3();
   ordem.forEach((n, i) => { const [malha, tx] = MALHA[n], g = new THREE.Group(), m = PZ.propMesh(malha, tx); m.material = m.material.clone(); m.material.skinning = false;
-    g.add(m); g.scale.setScalar(esc); g.rotation.set(-PI / 2, 0, (i % 2 ? .25 : -.2));   // deitada, de frente para cima
-    const col = i < 2 ? i : 2 + ((i - 2) % 3), lin = i < 2 ? 0 : 1 + Math.floor((i - 2) / 3);
-    g.position.set(MESA[0] - .45 + col * .3 - (i < 2 ? 0 : .15), 0, MESA[1] - .12 + lin * .18); scene.add(g);
-    g.updateMatrixWorld(true); bb.setFromObject(g); g.position.y += MESA_Y - bb.min.y; g.visible = false; NA_MESA[n] = g; }); }
+    g.add(m); g.scale.setScalar(esc); scene.add(g);
+    // deitada: das rotações possíveis, a que deixa a peça mais baixa (a maior face para cima, nunca em pé)
+    const giro = (i % 2 ? .25 : -.2); let melhor = null;
+    for (const r of [[-PI / 2, 0, 0], [PI / 2, 0, 0], [0, 0, PI / 2], [0, 0, 0]]) { g.rotation.set(r[0], giro, r[2]); g.updateMatrixWorld(true); bb.setFromObject(g); const h = bb.max.y - bb.min.y; if (!melhor || h < melhor[0] - .005) melhor = [h, r]; }
+    g.rotation.set(melhor[1][0], giro, melhor[1][2]);
+    const col = i < 2 ? i * 1.5 : (i - 2) % 3, lin = i < 2 ? 0 : 1 + Math.floor((i - 2) / 3);   // corporais atrás, peças pequenas na frente (tampo medido no quadro)
+    g.position.set(MESA[0] - .62 + col * .27, 0, MESA[1] + .02 + lin * .14);
+    // centro da malha (não a origem do osso) no lugar marcado; fundo da malha encostado no tampo (não atravessa)
+    g.updateMatrixWorld(true); bb.setFromObject(g); const ct = bb.getCenter(new THREE.Vector3()); g.position.x += g.position.x - ct.x; g.position.z += g.position.z - ct.z; g.position.y += TAMPO + .005 - bb.min.y;
+    g.visible = false; NA_MESA[n] = g; }); }
 const mesa = k => { const ja = new Set(VESTE.slice(0, k).flat()), agora = new Set(VESTE[k]); for (const [n, g] of Object.entries(NA_MESA)) g.visible = ja.has(n) && !agora.has(n); };
 run(shots.map((fn, k) => (t, f, n, c) => { OF.G.visible = true; luz(); GESTOS = GT[k] || []; mesa(k); fn(t, f, n, c); sombraNosPes(); }));

@@ -4,6 +4,8 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 
 ## 2026-12
 
+- 2026-12-11 · jose (Claude) · EP42 v3.4: armaduras na mesa deitadas (rotação mais baixa), centradas pela malha, encostadas no tampo da caixa da mesa e dentro do quadro.
+
 - 2026-12-11 · jose (Claude) · EP42 v3.3: peças de armadura tiradas ficam deitadas na mesa mais perto do palco (malhas e texturas do jogo).
 
 - 2026-12-11 · jose (Claude) · EP42 v3.2: luz das forjas dentro da boca (sem manchas aditivas soltas no chão); gestos genéricos do jogo (olhar, chamar, enxugar suor, alongar, joinha) misturados com o idle para o personagem não ficar estático.
