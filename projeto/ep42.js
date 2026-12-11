@@ -2,7 +2,7 @@
 // v2 (Jose, 10/12): sem zumbi no fim; nada de animação que "senta no nada" (só s_idle, s_walk, s_walkslow, s_smith); desfile de peças vestidas;
 // SEM MOCHILA neste vídeo; parado = olhando para a câmera (quebra a quarta parede); luz do EP41 (fim de tarde, luz quente só perto da forja acesa).
 // Armaduras = malhas e texturas originais do jogo (clothingItems): com pele = PZ.vestir; estáticas = PZ.attach no osso do m_AttachBone.
-import { S, pose, sparks, THREE, PZ, scene, light } from './engine.js';
+import { S, pose, sparks, THREE, PZ, scene, light, cam } from './engine.js';
 import { oficinaMetal, camOn, rota, VEL } from './cenarios.js';
 import { tileLuz } from './tiles.js';
 import { aberturaZumbi } from './animacoes.js';
@@ -132,17 +132,21 @@ const MALHA = { metal: ['M_cuirass', 'cuirass_metal'], placas: ['M_cuirassfull',
   bcE: ['vambracefull_l', 'vambracefullmetal'], bcD: ['vambracefull_r', 'vambracefullmetal'] };
 const MESA = (() => { let m = null, d = 1e9; for (const k of ['mesaFerro', 'mesaLivros', 'mesaTrabalho']) { const [x, z] = W(E[k].i + .5, E[k].j), dd = Math.hypot(x - P.palco[0], z - P.palco[1]); if (dd < d) { d = dd; m = [x, z]; } } return m; })();
 const NA_MESA = {}, TAMPO = .865;   // topo da caixa 3D da mesa (o sprite cobre a caixa: abaixo disso a peça some dentro dela)
-{ const ordem = ['metal', 'placas', 'capacete', 'gorjal', 'bracalE', 'bracalD', 'canE', 'canD'], esc = S.g.scale.x, bb = new THREE.Box3();
+{ const escDe = (n, g) => { const o = A[n], v = o.visible, med = x => { x.updateMatrixWorld(true); bb.setFromObject(x); const t = bb.getSize(new THREE.Vector3()); return Math.max(t.x, t.y, t.z); };   // v3.5: mesmo tamanho da peça vestida (maior medida igual)
+    o.visible = true; const a = med(o); o.visible = v; scene.add(g); const b = med(g); return a / b; };
+  const ordem = ['metal', 'placas', 'capacete', 'gorjal', 'bracalE', 'bracalD', 'canE', 'canD'], esc = S.g.scale.x, bb = new THREE.Box3();
   ordem.forEach((n, i) => { const [malha, tx] = MALHA[n], g = new THREE.Group(), m = PZ.propMesh(malha, tx); m.material = m.material.clone(); m.material.skinning = false;
-    g.add(m); g.scale.setScalar(esc); scene.add(g);
+    g.add(m); g.scale.setScalar(escDe(n, g)); scene.add(g);
     // deitada: das rotações possíveis, a que deixa a peça mais baixa (a maior face para cima, nunca em pé)
     const giro = (i % 2 ? .25 : -.2); let melhor = null;
     for (const r of [[-PI / 2, 0, 0], [PI / 2, 0, 0], [0, 0, PI / 2], [0, 0, 0]]) { g.rotation.set(r[0], giro, r[2]); g.updateMatrixWorld(true); bb.setFromObject(g); const h = bb.max.y - bb.min.y; if (!melhor || h < melhor[0] - .005) melhor = [h, r]; }
     g.rotation.set(melhor[1][0], giro, melhor[1][2]);
-    const col = i < 2 ? i * 1.5 : (i - 2) % 3, lin = i < 2 ? 0 : 1 + Math.floor((i - 2) / 3);   // corporais atrás, peças pequenas na frente (tampo medido no quadro)
-    g.position.set(MESA[0] - .62 + col * .27, 0, MESA[1] + .02 + lin * .14);
+    // tamanho real: corporais lado a lado atrás, peças menores numa fila na frente (tampo 2 × 1 ladrilhos)
+    if (i < 2) g.position.set(MESA[0] - .8 + i * .6, 0, MESA[1] - .2); else g.position.set(MESA[0] - .95 + (i - 2) * .27, 0, MESA[1] + .25);
     // centro da malha (não a origem do osso) no lugar marcado; fundo da malha encostado no tampo (não atravessa)
     g.updateMatrixWorld(true); bb.setFromObject(g); const ct = bb.getCenter(new THREE.Vector3()); g.position.x += g.position.x - ct.x; g.position.z += g.position.z - ct.z; g.position.y += TAMPO + .005 - bb.min.y;
-    g.visible = false; NA_MESA[n] = g; }); }
-const mesa = k => { const ja = new Set(VESTE.slice(0, k).flat()), agora = new Set(VESTE[k]); for (const [n, g] of Object.entries(NA_MESA)) g.visible = ja.has(n) && !agora.has(n); };
+    g.userData.p0 = g.position.clone(); g.visible = false; NA_MESA[n] = g; }); }
+const VD = new THREE.Vector3();
+const mesa = k => { cam.getWorldDirection(VD); for (const g of Object.values(NA_MESA)) g.position.copy(g.userData.p0).addScaledVector(VD, -.6);
+  const ja = new Set(VESTE.slice(0, k).flat()), agora = new Set(VESTE[k]); for (const [n, g] of Object.entries(NA_MESA)) g.visible = ja.has(n) && !agora.has(n); };
 run(shots.map((fn, k) => (t, f, n, c) => { OF.G.visible = true; luz(); GESTOS = GT[k] || []; mesa(k); fn(t, f, n, c); sombraNosPes(); }));

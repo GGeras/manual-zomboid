@@ -7,7 +7,7 @@ window.EP = {
   itens: ['Item_Metal_Cuirass', 'Item_Helmet_Metal_Crude', 'Item_Gorget_Metal', 'Item_Vambrace', 'Item_Greave', 'Item_MetalSheetSmall', 'Item_Charcoal', 'Item_LeatherStrips', 'Item_BeltBuckle_Forged'],
   OFF: 1.3, cauda: 45,
   luz: { padrao: 'interior-tarde' }, semSombraPng: true,
-  T: [0.0, 4.09, 8.59, 17.46, 23.55, 30.47, 38.67, 44.38, 48.38, 54.06, 63.1, 70.07, 76.34, 88.26, 96.78, 103.67, 109.2], END: 114.39,
+  T: [0.0, 3.39, 5.55, 15.97, 19.0, 25.23, 28.66, 35.96, 39.23, 43.81, 50.84, 55.59, 59.88, 67.56, 74.9, 79.53, 82.97], END: 86.62,
   scenes: Array.from({ length: 17 }, (_, k) => ({ at: k, lab: k > 0 && k < 16 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'A MAIS CARA', b: 'PROTEGE IGUAL' },
