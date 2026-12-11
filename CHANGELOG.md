@@ -386,3 +386,4 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
   - `canal/`, `referencias/`, `projeto/` (pipeline + assets do jogo) e `ferramentas/`.
 - 2026-11-19 · jose · Modelos do jogo unidos (animais B42 + pistola M9, escopeta e quedas de tiro do EP11). Fatos de arma de fogo trocados pela versão B42 (`weapon.txt`).
 - 2026-11-19 · jose · EP16–19 com roteiro validado. Produção no PC do amigo com GPU (pacote `ManualZomboid-Render-EP16-19`).
+- 11/12 fix(site): gerar-zumbis lê car_normal/car_pickup de assets/pz/veiculos (saíram do models.js); conserta o build do PR #221.
