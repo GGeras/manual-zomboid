@@ -224,7 +224,7 @@ function Previa({ item, video, notas, todas, grande }: {
   const vAnt = ant?.versao ? `v${ant.versao}` : 'anterior'
   const notasAnt = ant?.versao ? todas.filter((n) => n.versao === ant.versao) : []
   const velha = item.previa_hash !== item.hash && (
-    <span className="hud absolute left-2 top-2 z-10 rounded bg-alerta px-1.5 py-0.5 text-[10px] text-noite">prévia da versão antiga</span>
+    <span className="hud absolute left-2 top-2 z-10 rounded bg-alerta px-1.5 py-0.5 text-[0.625rem] text-noite">prévia da versão antiga</span>
   )
   const rotulo = (t: string) => <p className="hud mb-1 text-center text-osso-2">{t}</p>
 
@@ -255,7 +255,7 @@ function Previa({ item, video, notas, todas, grande }: {
         </div>
       ) : modo === 'anterior' && ant ? (
         <div className="relative">
-          <span className="hud absolute left-2 top-2 z-10 rounded bg-osso-2 px-1.5 py-0.5 text-[10px] text-noite">versão anterior · {vAnt}</span>
+          <span className="hud absolute left-2 top-2 z-10 rounded bg-osso-2 px-1.5 py-0.5 text-[0.625rem] text-noite">versão anterior · {vAnt}</span>
           <PlayerPrevia key={ant.url} url={ant.url} tipo={tipoPor(ant.url, item.previa)} nome={item.nome} video={videoAnt} marcas={marcasDe(notasAnt)} grande={grande} />
         </div>
       ) : (
@@ -302,7 +302,7 @@ function Etiqueta({ tag }: { tag: Tag }) {
   const marca = MARCAS.some((m) => m.id === tag.id)
   return (
     <span title={`Onde corrigir: ${tag.onde}`}
-      className={`mr-1.5 inline-block rounded px-1.5 py-0.5 align-[1px] text-[11px] font-bold ${marca ? 'bg-alerta text-noite' : 'bg-borda text-osso'}`}>
+      className={`mr-1.5 inline-block rounded px-1.5 py-0.5 align-[1px] text-[0.6875rem] font-bold ${marca ? 'bg-alerta text-noite' : 'bg-borda text-osso'}`}>
       {tag.nome}
     </span>
   )
@@ -319,7 +319,7 @@ export function Nota({ n, minha, acoes, irPara, abrir }: {
     <li className={`rounded-md border p-2.5 ${marca && !n.resolvida ? 'border-alerta/60' : 'border-borda'} ${n.resolvida ? 'opacity-60' : ''}`}>
       <div className="flex items-center justify-between gap-2">
         <span className="hud flex items-center gap-1.5 text-osso-2"><Ponto cor={ESTADO[n.estado].cor} />{ESTADO[n.estado].nome}</span>
-        <span className="text-[11px] text-apagado">v{n.versao} · {n.autor_nome} · {data(n.criado_em)}</span>
+        <span className="text-[0.6875rem] text-apagado">v{n.versao} · {n.autor_nome} · {data(n.criado_em)}</span>
       </div>
       <p className="mt-1.5 whitespace-pre-wrap text-sm">
         {n.tempo != null && (
@@ -336,7 +336,7 @@ export function Nota({ n, minha, acoes, irPara, abrir }: {
             {marca.porque && ` — ${marca.porque}`}</>
         ) : texto}
       </p>
-      {n.resolvida && n.resolvida_por_nome && <p className="mt-1 text-[11px] text-apagado">resolvida por {n.resolvida_por_nome} · {data(n.resolvida_em!)}</p>}
+      {n.resolvida && n.resolvida_por_nome && <p className="mt-1 text-[0.6875rem] text-apagado">resolvida por {n.resolvida_por_nome} · {data(n.resolvida_em!)}</p>}
       <div className="mt-2 flex gap-3 text-xs">
         <button disabled={ocupado} onClick={() => acoes.resolver.mutate({ id: n.id, resolvida: !n.resolvida })} className="font-semibold text-osso underline-offset-4 hover:underline disabled:opacity-50">
           {n.resolvida ? 'Reabrir' : 'Resolver'}
@@ -412,7 +412,7 @@ function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
   })
-  const pilula = (ativo: boolean, cor: 'sangue' | 'alerta' = 'sangue') => `rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+  const pilula = (ativo: boolean, cor: 'sangue' | 'alerta' = 'sangue') => `rounded-full border px-2 py-0.5 text-[0.6875rem] font-semibold ${
     cor === 'sangue'
       ? ativo ? 'border-sangue bg-sangue text-noite' : 'border-sangue/50 text-osso hover:border-sangue'
       : ativo ? 'border-alerta bg-alerta text-noite' : 'border-alerta/50 text-osso hover:border-alerta'}`
@@ -450,7 +450,7 @@ function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando
           <div className="flex flex-wrap gap-1" role="group" aria-label="Tipo do ajuste">
             {tags.map((x) => (
               <button key={x.id} type="button" onClick={() => mudar({ tag: tag?.id === x.id ? null : x.id })} aria-pressed={tag?.id === x.id} title={`Onde corrigir: ${x.onde}`}
-                className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${tag?.id === x.id ? 'bg-osso text-noite' : 'bg-chao text-osso-2 hover:text-osso'}`}>{x.nome}</button>
+                className={`rounded px-1.5 py-0.5 text-[0.6875rem] font-semibold ${tag?.id === x.id ? 'bg-osso text-noite' : 'bg-chao text-osso-2 hover:text-osso'}`}>{x.nome}</button>
             ))}
           </div>
           <textarea id="nota" ref={campo} value={r.texto} onChange={(e) => mudar({ texto: e.target.value })} rows={3} onKeyDown={ctrlEnter}
@@ -467,7 +467,7 @@ function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando
           <datalist id="ids-catalogo">{opcoes.map((i) => <option key={i.id} value={i.id}>{i.nome}</option>)}</datalist>
           {parecidos.length > 0 && (
             <div className="mt-1.5 flex flex-wrap items-center gap-1">
-              <span className="text-[11px] text-apagado">Parecidos:</span>
+              <span className="text-[0.6875rem] text-apagado">Parecidos:</span>
               {parecidos.map((i) => (
                 <button key={i.id} type="button" onClick={() => mudar({ alvo: i.id })} aria-pressed={r.alvo === i.id} className={pilula(r.alvo === i.id, 'alerta')}>{i.id.split('.').slice(1).join('.')}</button>
               ))}
@@ -515,7 +515,7 @@ function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando
             className="ml-auto text-xs text-apagado underline-offset-4 hover:text-sangue hover:underline">Limpar</button>
         )}
       </div>
-      {problema && temConteudo(r) && <p className="mt-1 text-[11px] text-alerta">{problema}.</p>}
+      {problema && temConteudo(r) && <p className="mt-1 text-[0.6875rem] text-alerta">{problema}.</p>}
     </form>
   )
 }
@@ -606,9 +606,9 @@ function Detalhe({ item, itens, membroId, membroNome, posicao, sessao, foco, ir,
               {aprovado ? `Aprovado (v${item.versao})` : acoes.aprovar.isPending ? 'Aprovando…'
                 : abertas.length ? `Aprovar v${item.versao} e resolver ${abertas.length} anotaç${abertas.length === 1 ? 'ão' : 'ões'}` : `Aprovar v${item.versao}`}
             </button>
-            {rascunho && !aprovado && <p className="mt-1 text-[11px] text-alerta">Tem anotação escrita: salve ou limpe para poder aprovar.</p>}
-            {item.aprovado_por && <p className="mt-1 text-[11px] text-apagado">aprovado por {item.aprovado_por} · {data(item.aprovado_em!)}</p>}
-            {foraDoCatalogo(itens).has(item.id) && <p className="mt-2 flex items-center gap-2 text-[11px] text-alerta">Saiu do catálogo do repo (a Central apaga em 7 dias). <BotaoApagar item={item} /></p>}
+            {rascunho && !aprovado && <p className="mt-1 text-[0.6875rem] text-alerta">Tem anotação escrita: salve ou limpe para poder aprovar.</p>}
+            {item.aprovado_por && <p className="mt-1 text-[0.6875rem] text-apagado">aprovado por {item.aprovado_por} · {data(item.aprovado_em!)}</p>}
+            {foraDoCatalogo(itens).has(item.id) && <p className="mt-2 flex items-center gap-2 text-[0.6875rem] text-alerta">Saiu do catálogo do repo (a Central apaga em 7 dias). <BotaoApagar item={item} /></p>}
           </div>
 
           <Anotar item={item} itens={itens} r={r} mudar={mudar} campo={campo} video={video} tempoOk={tempoOk} sessao={sessao}
@@ -877,14 +877,14 @@ ${nota}`)) return
           <div className="flex flex-wrap gap-1" role="group" aria-label="Erros comuns">
             {errosSel.map((x) => {
               const ativo = lerErro(ajLote.texto)?.id === x.id
-              return <button key={x.id} type="button" aria-pressed={ativo} className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${ativo ? 'border-sangue bg-sangue text-noite' : 'border-sangue/50 text-osso hover:border-sangue'}`}
+              return <button key={x.id} type="button" aria-pressed={ativo} className={`rounded-full border px-2 py-0.5 text-[0.6875rem] font-semibold ${ativo ? 'border-sangue bg-sangue text-noite' : 'border-sangue/50 text-osso hover:border-sangue'}`}
                 onClick={() => { const atual = lerErro(ajLote.texto); const resto = atual ? ajLote.texto.slice(atual.texto.length).replace(/^[.:;,\s]+/, '') : ajLote.texto; setAjLote({ tag: x.tag, texto: `${x.texto}. ${resto}` }) }}>{x.texto}</button>
             })}
           </div>
           <div className="mt-1 flex flex-wrap gap-1" role="group" aria-label="Tipo do ajuste">
             {tagsSel.map((x) => (
               <button key={x.id} type="button" aria-pressed={ajLote.tag === x.id} onClick={() => setAjLote({ ...ajLote, tag: ajLote.tag === x.id ? null : x.id })} title={`Onde corrigir: ${x.onde}`}
-                className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${ajLote.tag === x.id ? 'bg-osso text-noite' : 'bg-chao text-osso-2 hover:text-osso'}`}>{x.nome}</button>
+                className={`rounded px-1.5 py-0.5 text-[0.6875rem] font-semibold ${ajLote.tag === x.id ? 'bg-osso text-noite' : 'bg-chao text-osso-2 hover:text-osso'}`}>{x.nome}</button>
             ))}
           </div>
           <textarea value={ajLote.texto} onChange={(e) => setAjLote({ ...ajLote, texto: e.target.value })} rows={2} className={`${campoCss} mt-2`}
@@ -927,15 +927,15 @@ ${nota}`)) return
                 <Ponto cor={ETAPA[i.etapa].cor} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-mono text-sm font-semibold">{i.id.split('.').slice(1).join('.')}</span>
-                  <span className="flex items-center gap-1.5 truncate text-[11px] text-apagado">
+                  <span className="flex items-center gap-1.5 truncate text-[0.6875rem] text-apagado">
                     {!cat && <span className="rounded bg-borda px-1 text-osso-2">{CATEGORIAS[i.categoria] ?? i.categoria}</span>}
                     <span className="truncate">{ETAPA[i.etapa].nome}{i.previa_path ? '' : ' · sem prévia'}{i.episodios.length ? ` · ${i.episodios.length} eps` : ''}</span>
                   </span>
                 </span>
-                {marcasDoItem.map((m) => <span key={m.id} className="shrink-0 rounded bg-alerta px-1 text-[10px] font-bold text-noite" title={`Marcado como ${m.nome.toLowerCase()}`}>{m.id === 'duplicado' ? 'DUP' : 'RUÍDO'}</span>)}
+                {marcasDoItem.map((m) => <span key={m.id} className="shrink-0 rounded bg-alerta px-1 text-[0.625rem] font-bold text-noite" title={`Marcado como ${m.nome.toLowerCase()}`}>{m.id === 'duplicado' ? 'DUP' : 'RUÍDO'}</span>)}
                 {comRascunho.has(i.id) && <span className="shrink-0 text-alerta" title="Anotação escrita e não salva">✎</span>}
                 {i.notas_abertas > 0 && (
-                  <span className="shrink-0 rounded-full px-1.5 font-mono text-[11px] font-bold text-noite" style={{ background: ETAPA[i.etapa].cor }}
+                  <span className="shrink-0 rounded-full px-1.5 font-mono text-[0.6875rem] font-bold text-noite" style={{ background: ETAPA[i.etapa].cor }}
                     title={`${i.notas_abertas} anotação(ões) aberta(s) de ${i.notas_total}`}>
                     {i.notas_abertas}
                   </span>

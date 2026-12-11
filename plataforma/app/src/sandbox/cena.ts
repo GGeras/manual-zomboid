@@ -222,6 +222,14 @@ const r3 = (n: number) => Math.round(n * 1000) / 1000
 export function mover(c: Cena, uid: string, x: number, z: number): Resultado {
   return alterarObjeto(c, uid, (o) => ({ ...o, x: r3(x), z: r3(z) }))
 }
+/** Posição, altura e giro de uma vez (a alça 3D do visor). */
+export function posicionarObjeto(c: Cena, uid: string, m: { x: number; z: number; y: number; giro: V3 }): Resultado {
+  return alterarObjeto(c, uid, ({ y: _y, giro: _g, ...o }) => ({
+    ...o, x: r3(m.x), z: r3(m.z),
+    ...(Math.abs(m.y) > 1e-4 ? { y: r3(Math.max(-1, Math.min(10, m.y))) } : {}),
+    ...(m.giro.some((v) => v !== 0) ? { giro: m.giro } : {}),
+  }))
+}
 /** Altura acima do piso (0 = no chão). */
 export function elevar(c: Cena, uid: string, y: number): Resultado {
   return alterarObjeto(c, uid, ({ y: _, ...o }) => (Math.abs(y) > 1e-4 ? { ...o, y: r3(Math.max(-1, Math.min(10, y))) } : o))

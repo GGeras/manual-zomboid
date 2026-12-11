@@ -8,7 +8,7 @@ import {
   abrirParede, avisos, bordaValida, chaveParede, colocar, conflito, definirAndares, desfazer, definirAnimacao, duplicar, girar,
   iniciarHistorico, lerCena, linhaParede, bordasDaLinha, mover, novaCena, objetoNoTile, pintarPiso, redimensionar,
   redimensionarTerreno, refazer, registrar, remover, comHora, type Cena, type Historico, type Rot,
-  tamanhoGirado, elevar, girarEixo,
+  tamanhoGirado, elevar, girarEixo, posicionarObjeto,
 } from '../sandbox/cena'
 import * as guardar from '../sandbox/guardar'
 import { comRecente, lerRecentes, nomeCurto } from '../sandbox/catalogo'
@@ -18,7 +18,7 @@ import { PainelCatalogo, Texturas } from '../sandbox/painel'
 import { estadoSol, formatarHora, NASCER, POR } from '../sandbox/sol'
 import { animacoesDaFigura, aoCarregarSprite, carregarLugar, modeloDoItem, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
 import { ALTURA_ANDAR } from '../sandbox/montador'
-import { Visor, type Ponto, type Previa } from '../sandbox/visor'
+import { Visor, type ModoAlca, type Ponto, type Previa } from '../sandbox/visor'
 import type * as THREE from 'three'
 
 type Ferramenta = 'selecionar' | 'piso' | 'parede' | 'porta' | 'janela' | 'objeto' | 'apagar'
@@ -39,7 +39,7 @@ const TAMANHO: Record<string, [number, number]> = { veiculo: [2, 4] }
 
 const SETAS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 const ATALHOS: [string, [string, string][]][] = [
-  ['Ferramentas', [['1 a 7', 'escolher ferramenta'], ['R', 'girar 90°'], ['[ ]', 'girar 15° no eixo vertical (Shift: 1°)'], ['G', 'encaixe no grid ↔ posição livre'], ['PgUp/PgDn', 'subir/descer o objeto'], ['Setas', 'mover (livre: 0,1; Shift: 0,02)'], ['P', 'pegar o item do objeto apontado'], ['Esc', 'cancelar / voltar a Selecionar']]],
+  ['Ferramentas', [['1 a 7', 'escolher ferramenta'], ['R', 'girar 90°'], ['[ ]', 'girar 15° no eixo vertical (Shift: 1°)'], ['G', 'encaixe no grid ↔ posição livre'], ['H', 'alça no objeto: mover → girar → nenhuma (arraste as setas ou os anéis)'], ['PgUp/PgDn', 'subir/descer o objeto'], ['Setas', 'mover (livre: 0,1; Shift: 0,02)'], ['P', 'pegar o item do objeto apontado'], ['Esc', 'cancelar / voltar a Selecionar']]],
   ['Tela', [['T', 'tela cheia'], ['Tab', 'mostrar / esconder o painel']]],
   ['Objeto selecionado', [['Setas', 'andar 1 tile'], ['Ctrl+D', 'duplicar'], ['Del', 'apagar'], ['F', 'chegar perto']]],
   ['Câmera', [['W A S D', 'voar'], ['Espaço / C', 'subir / descer'], ['Shift', 'mais rápido'], ['Botão direito', 'olhar em volta'], ['Alt + direito', 'girar em volta do alvo'], ['Botão do meio', 'arrastar'], ['Roda', 'zoom'], ['Q / E', 'girar a vista 90°']]],
@@ -65,6 +65,8 @@ export function Sandbox() {
   const [rot, setRot] = useState<Rot>(0)
   /** encaixe no grid (G): desligado = posição livre, vários objetos no mesmo tile, como no jogo */
   const [encaixe, setEncaixe] = useState(false)
+  /** alça 3D no objeto selecionado (H troca: mover → girar → nenhuma) */
+  const [alca, setAlca] = useState<ModoAlca>('mover')
   /** onde o objeto cai: canto da base, com o centro sob o ponteiro (livre) ou no tile (encaixe) */
   const base = (p: Ponto, w: number, d: number) => (encaixe ? { x: p.tile.x, z: p.tile.z } : { x: Math.round((p.livre.x - w / 2) * 100) / 100, z: Math.round((p.livre.z - d / 2) * 100) / 100 })
   const [sel, setSel] = useState<string | null>(null)
@@ -138,6 +140,11 @@ export function Sandbox() {
   useEffect(() => {
     visor.current?.atualizar(cena, andar, { selecionado: sel, modelo: (o) => (modelos.get(chaveModelo(o.item, o.anim)) ?? modelos.get(o.item))?.clone() ?? null, sprite: spriteTile, lugar: (n) => (lugarPronto?.nome === n ? lugarPronto.obj.clone() : null) })
   }, [cena, andar, sel, modelos, spritesVersao, lugarPronto])
+  // alça 3D: só com Selecionar; o fim do arrasto grava posição, altura e giro (com histórico)
+  useEffect(() => { visor.current?.usarAlca(ferr === 'selecionar' ? alca : null, encaixe) }, [alca, encaixe, ferr, sel])
+  useEffect(() => {
+    if (visor.current) visor.current.onAlca = (m) => { const r = posicionarObjeto(cena, m.uid, m); aplicar(r.cena, r.erro) }
+  }, [cena, aplicar])
   useEffect(() => { if (andar >= cena.andares) setAndar(cena.andares - 1) }, [cena.andares, andar])
   useEffect(() => { if (sel && !cena.objetos.some((o) => o.uid === sel)) setSel(null) }, [cena, sel])
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2800); return () => clearTimeout(t) }, [toast])
@@ -187,7 +194,7 @@ export function Sandbox() {
   function onDown(e: React.PointerEvent) {
     if (e.button !== 0) return
     const p = visor.current?.apontar(e)
-    if (!p) return
+    if (!p || visor.current?.sobreAlca()) return
     try { (e.target as Element).setPointerCapture(e.pointerId) } catch { /* Enter do teclado: sem ponteiro */ }
     switch (ferr) {
       case 'piso': arrasto.current = { tipo: 'piso', a: p.tile }; break
@@ -299,6 +306,10 @@ export function Sandbox() {
         e.preventDefault(); const o = cena.objetos.find((x) => x.uid === sel)!
         const r = elevar(cena, sel, (o.y ?? 0) + (e.key === 'PageUp' ? 1 : -1) * (e.shiftKey ? 0.01 : 0.05)); aplicar(r.cena, r.erro); return
       }
+      if (k === 'h') {
+        const prox: ModoAlca = alca === 'mover' ? 'girar' : alca === 'girar' ? null : 'mover'
+        setAlca(prox); avisarOk(prox === 'mover' ? 'Alça: mover' : prox === 'girar' ? 'Alça: girar' : 'Alça desligada'); return
+      }
       if (k === 'r') {
         if (sel && ferr === 'selecionar') { const r = girar(cena, sel); aplicar(r.cena, r.erro) }
         else setRot((r) => ((r + 1) % 4) as Rot)
@@ -317,7 +328,7 @@ export function Sandbox() {
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
-  }, [cena, sel, ferr, aplicar, ponto, andar, porId, ajuda, encaixe, item, rot])
+  }, [cena, sel, ferr, aplicar, ponto, andar, porId, ajuda, encaixe, item, rot, alca])
 
   // ---------- arquivo ----------
   const naoSalvo = salvo !== cena
@@ -411,25 +422,25 @@ export function Sandbox() {
         <nav aria-label="Ferramentas" className="flex flex-col overflow-y-auto border-r border-borda px-1.5 py-2">
           {GRUPOS.map((g) => (
             <div key={g} className="mb-2">
-              <p className="hud mb-1 px-1 text-[10px] uppercase tracking-wider text-apagado">{g}</p>
+              <p className="hud mb-1 px-1 text-[0.625rem] uppercase tracking-wider text-apagado">{g}</p>
               {FERRAMENTAS.filter((f) => f.grupo === g).map((f) => (
                 <button
                   key={f.id} onClick={() => { setFerr(f.id); if (f.grupo === 'Construir' || f.id === 'objeto') { setAba('catalogo'); setPainel(true) } }} title={`${f.nome} (${f.tecla}) — ${f.dica}`} aria-pressed={ferr === f.id}
-                  className={`relative mb-0.5 flex w-full flex-col items-center gap-0.5 rounded-md py-1.5 text-[11px] font-medium transition-colors ${ferr === f.id ? 'bg-osso text-noite' : 'text-osso-2 hover:bg-chao hover:text-osso'}`}
+                  className={`relative mb-0.5 flex w-full flex-col items-center gap-0.5 rounded-md py-1.5 text-[0.6875rem] font-medium transition-colors ${ferr === f.id ? 'bg-osso text-noite' : 'text-osso-2 hover:bg-chao hover:text-osso'}`}
                 >
                   {f.icone}{f.nome}
-                  <span className={`hud absolute right-1 top-0.5 text-[10px] ${ferr === f.id ? 'text-noite/60' : 'text-apagado'}`}>{f.tecla}</span>
+                  <span className={`hud absolute right-1 top-0.5 text-[0.625rem] ${ferr === f.id ? 'text-noite/60' : 'text-apagado'}`}>{f.tecla}</span>
                 </button>
               ))}
             </div>
           ))}
           <div className="mt-auto border-t border-borda pt-2">
-            <p className="hud mb-1 px-1 text-[10px] uppercase tracking-wider text-apagado">Câmera</p>
-            <button className="w-full rounded-md py-1.5 text-[11px] text-osso-2 hover:bg-chao hover:text-osso" title="Guarda o enquadramento atual como o take do cenário"
+            <p className="hud mb-1 px-1 text-[0.625rem] uppercase tracking-wider text-apagado">Câmera</p>
+            <button className="w-full rounded-md py-1.5 text-[0.6875rem] text-osso-2 hover:bg-chao hover:text-osso" title="Guarda o enquadramento atual como o take do cenário"
               onClick={() => { const c = visor.current?.lerCamera(); if (c) { aplicar({ ...cena, camera: c }); avisarOk('Câmera guardada') } }}>Guardar</button>
-            <button className="w-full rounded-md py-1.5 text-[11px] text-osso-2 hover:bg-chao hover:text-osso disabled:opacity-40" disabled={!cena.camera} title="Volta ao enquadramento guardado"
+            <button className="w-full rounded-md py-1.5 text-[0.6875rem] text-osso-2 hover:bg-chao hover:text-osso disabled:opacity-40" disabled={!cena.camera} title="Volta ao enquadramento guardado"
               onClick={() => cena.camera && visor.current?.usarCamera(cena.camera)}>Ir ao take</button>
-            <button className={`w-full rounded-md py-1.5 text-[11px] ${quadro ? 'bg-osso text-noite' : 'text-osso-2 hover:bg-chao hover:text-osso'}`} aria-pressed={quadro} title="Mostra o recorte 9:16 que aparece no vídeo"
+            <button className={`w-full rounded-md py-1.5 text-[0.6875rem] ${quadro ? 'bg-osso text-noite' : 'text-osso-2 hover:bg-chao hover:text-osso'}`} aria-pressed={quadro} title="Mostra o recorte 9:16 que aparece no vídeo"
               onClick={() => setQuadro((q) => !q)}>Quadro 9:16</button>
           </div>
         </nav>
@@ -574,6 +585,13 @@ export function Sandbox() {
                     </select>
                   </label>
                 )}
+                <div role="group" aria-label="Alça no visor" className="flex items-center gap-1 text-xs text-osso-2">
+                  <span className="mr-1">Alça (H)</span>
+                  {([['mover', 'Mover'], ['girar', 'Girar'], [null, 'Nenhuma']] as const).map(([m, n]) => (
+                    <button key={n} onClick={() => setAlca(m)} aria-pressed={alca === m}
+                      className={`rounded-md border px-2 py-0.5 ${alca === m ? 'border-osso bg-osso text-noite' : 'border-borda hover:border-osso-2'}`}>{n}</button>
+                  ))}
+                </div>
                 <div className="grid grid-cols-4 items-center gap-1 text-xs text-osso-2">
                   <span title="Posição livre em tiles; altura acima do piso">Posição</span>
                   <NumLivre valor={objSel.x} passo={0.1} onChange={(v) => { const r = mover(cena, objSel.uid, v, objSel.z); aplicar(r.cena, r.erro) }} rotulo="x" />
@@ -643,7 +661,7 @@ function Sol({ hora, rumo, onHora, onRumo }: { hora: number; rumo: number; onHor
   const pz = 40 + s.dir[2] / Math.hypot(s.dir[0], s.dir[2] || 1e-6) * raio
   const leste = (r * Math.PI) / 180
   const marca = (ang: number, txt: string) => (
-    <text x={40 + Math.cos(leste + ang) * 37} y={40 + Math.sin(leste + ang) * 37 + 3} textAnchor="middle" className="fill-apagado text-[8px]">{txt}</text>
+    <text x={40 + Math.cos(leste + ang) * 37} y={40 + Math.sin(leste + ang) * 37 + 3} textAnchor="middle" className="fill-apagado text-[0.5rem]">{txt}</text>
   )
   return (
     <div className="space-y-3">
@@ -659,7 +677,7 @@ function Sol({ hora, rumo, onHora, onRumo }: { hora: number; rumo: number; onHor
         <div className="mt-1.5 grid grid-cols-3 gap-1">
           {MOMENTOS.map(([n, v]) => (
             <button key={n} onClick={() => onHora(v)}
-              className={`rounded-md border px-1 py-0.5 text-[11px] ${Math.abs(hora - v) < 0.01 ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:border-osso-2'}`}>{n}</button>
+              className={`rounded-md border px-1 py-0.5 text-[0.6875rem] ${Math.abs(hora - v) < 0.01 ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:border-osso-2'}`}>{n}</button>
           ))}
         </div>
       </div>
