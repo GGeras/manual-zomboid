@@ -98,7 +98,9 @@ const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const DESF = { ini: 14, meia: 44, pausa: 20 };
 const giro = lf => { const t = lf - DESF.ini; if (t <= 0) return 0; if (t < DESF.meia) return Math.PI * sm(t / DESF.meia);
   if (t < DESF.meia + DESF.pausa) return Math.PI; return Math.PI + Math.PI * sm((t - DESF.meia - DESF.pausa) / DESF.meia); };
-const desfile = (p, lf, ini = 14) => { DESF.ini = ini; const a = giro(lf), v = Math.abs(giro(lf + 1) - giro(lf - 1)) / 2, vmax = 1.5 * Math.PI / DESF.meia;
+// cabe na cena (voz real mais curta): a volta inteira termina 8 quadros antes do corte
+const encaixa = (ini, len) => { const livre = len - 8 - ini; DESF.ini = ini; DESF.pausa = Math.round(Math.min(20, Math.max(8, livre * .15))); DESF.meia = Math.max(22, Math.min(44, (livre - DESF.pausa) / 2)); };
+const desfile = (p, lf, ini = 14, len = 999) => { encaixa(ini, len); const a = giro(lf), v = Math.abs(giro(lf + 1) - giro(lf - 1)) / 2, vmax = 1.5 * Math.PI / DESF.meia;
   const w = clamp(v / vmax * 1.15);   // quanto do passo entra
   clip('s_idle', lf, { x: p.x, z: p.z, ry: CAM + a, mix: w > .02 ? ['s_walkslow', lf * .9, true, w * .85, 0] : undefined }); };
 // gesto: idle → clipe do jogo uma vez (a partir de ini) → idle, com mistura de 7 quadros na entrada e na saída (sem tranco)
@@ -107,25 +109,25 @@ const gesto = (p, lf, nome, ini, ry = CAM, vezes = 1) => { const d = DUR[nome] *
   if (t < 0 || t >= d) return clip('s_idle', lf, { x: p.x, z: p.z, ry });
   const w = sm(Math.min(t / F, (d - t) / F)); clip('s_idle', lf, { x: p.x, z: p.z, ry, mix: [nome, vezes > 1 ? t % DUR[nome] : t, vezes > 1, w, 0] }); };
 // desfile seguido de um gesto de frente para a câmera
-const desfileE = (p, lf, nome) => { DESF.ini = 14; const fim = DESF.ini + 2 * DESF.meia + DESF.pausa + 6; if (lf < fim) desfile(p, lf); else gesto(p, lf, nome, fim + 4); };
+const desfileE = (p, lf, nome, len = 999) => { encaixa(14, Math.min(len, 130)); const fim = DESF.ini + 2 * DESF.meia + DESF.pausa + 6; if (lf < fim) desfile(p, lf); else gesto(p, lf, nome, fim + 4); };
 const RYL = RYM;   // virado para a mesa
 const READSP = .55;
 
 const TOMADAS = [
   // 0 gancho: Militar nas costas; gira e mostra a mochila
-  (lf, f, len, c) => { veste('militar'); desfile(MESA_P, lf, 20); foco(c, MESA_P, lerp(7.2, 6.4, easeOut(clamp(lf / len)))); },
+  (lf, f, len, c) => { veste('militar'); desfile(MESA_P, lf, 20, len); foco(c, MESA_P, lerp(7.2, 6.4, easeOut(clamp(lf / len)))); },
   // 1 guardada no inventário (sem mochila): mexe na carga da mesa
   (lf, f, len, c) => { veste(); gesto(MESA_P, lf, 's_lootmid', 8, RYL); foco(c, MESA_P); },
   // 2 só alivia equipada: Militar vestida e saco de lixo segurado, desde o 1º quadro; gira para mostrar os dois
-  (lf, f, len, c) => { veste('militar', 'saco'); desfile(MESA_P, lf, 10); foco(c, MESA_P); },
+  (lf, f, len, c) => { veste('militar', 'saco'); desfile(MESA_P, lf, 10, len); foco(c, MESA_P); },
   // 3 a conta: arruma a carga na mesa
   (lf, f, len, c) => { veste('militar'); clip('s_making', lf, { x: MESA_P.x, z: MESA_P.z, ry: RYL }); foco(c, MESA_P); },
   // 4 Militar: a que mais alivia — joinha
   (lf, f, len, c) => { veste('militar'); gesto(MESA_P, lf, 's_thumbsup', 12); foco(c, MESA_P, 6.0); },
   // 5 troca para a Grande com Armação: desfile e joinha
-  (lf, f, len, c) => { veste('armacao'); desfileE(MESA_P, lf, 's_thumbsup'); foco(c, MESA_P, 6.0); },
+  (lf, f, len, c) => { veste('armacao'); desfileE(MESA_P, lf, 's_thumbsup', len); foco(c, MESA_P, 6.0); },
   // 6 cheias: a de Armação pesa mais — respira fundo, cansado
-  (lf, f, len, c) => { veste('armacao'); gesto(MESA_P, lf, 's_breath', 10, CAM, 6); foco(c, MESA_P); },
+  (lf, f, len, c) => { veste('armacao'); gesto(MESA_P, lf, 's_breath', 10, CAM, 5); foco(c, MESA_P); },
   // 7 lentidão: anda com a Militar; na volta, devagar (cheia)
   (lf, f, len, c) => { veste('militar'); vaiVolta(lf, len, lf < len * .5 ? 's_walk' : 's_walkslow'); camOn(c, S.g.position.x - .4, S.g.position.z - .4, 6.8, SY); },
   // 8 a troca: a de Armação anda pela sala
@@ -135,19 +137,19 @@ const TOMADAS = [
   // 10 aprender: lê (livro aberto na mão)
   (lf, f, len, c) => { veste('livro'); clip('s_read', lf * READSP, { x: MESA_P.x, z: MESA_P.z, ry: CAM - .35 }); foco(c, MESA_P); },
   // 11 troca para a Grande de Trilha: desfile e joinha
-  (lf, f, len, c) => { veste('trilha'); desfileE(MESA_P, lf, 's_thumbsup'); foco(c, MESA_P, 6.0); },
+  (lf, f, len, c) => { veste('trilha'); desfileE(MESA_P, lf, 's_thumbsup', len); foco(c, MESA_P, 6.0); },
   // 12 espaço no corpo: Militar + Bornal + Colete + saco, tudo desde o 1º quadro; gira para mostrar tudo
-  (lf, f, len, c) => { veste('militar', 'bornal', 'colete', 'saco'); desfile(SALA, lf, 10); foco(c, SALA); },
+  (lf, f, len, c) => { veste('militar', 'bornal', 'colete', 'saco'); desfile(SALA, lf, 10, len); foco(c, SALA); },
   // 13 Bornal e Colete: joinha
   (lf, f, len, c) => { veste('militar', 'bornal', 'colete'); gesto(SALA, lf, 's_thumbsup', 14); foco(c, SALA, 6.0); },
   // 14 não combinam: só o colete; gira e mostra que fica só ele
-  (lf, f, len, c) => { veste('colete'); desfile(SALA, lf, 12); foco(c, SALA); },
+  (lf, f, len, c) => { veste('colete'); desfile(SALA, lf, 12, len); foco(c, SALA); },
   // 15 saco na mão: anda da sala até a porta segurando o saco
   (lf, f, len, c) => { veste('militar', 'saco'); const tf = Math.hypot(PORTA.x - SALA.x, PORTA.z - SALA.z) / VEL.s_walk * 30, ry0 = Math.atan2(PORTA.x - SALA.x, PORTA.z - SALA.z);
     if (lf < tf) andar([[SALA.x, SALA.z], [PORTA.x, PORTA.z]], lf); else parado(PORTA, lf - tf, ry0); foco(c, K(4.7, 2.7)); },
   // 16 Organizado: joinha
   (lf, f, len, c) => { veste('militar'); gesto(MESA_P, lf, 's_thumbsup', 10); foco(c, MESA_P); },
   // 17 fecho: Militar; gira devagar e termina olhando para a câmera
-  (lf, f, len, c) => { veste('militar'); desfile(MESA_P, lf, 8); foco(c, MESA_P, lerp(6.4, 7.4, easeOut(clamp(lf / len)))); }
+  (lf, f, len, c) => { veste('militar'); desfile(MESA_P, lf, 8, len); foco(c, MESA_P, lerp(6.4, 7.4, easeOut(clamp(lf / len)))); }
 ];
 run(TOMADAS.map(fn => (lf, f, len, c) => { dentro(f); fn(lf, f, len, c); }));
