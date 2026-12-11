@@ -57,6 +57,13 @@ def mesa(p):
     l, y = p['l'], p['h'] - p['t']
     return [[x0, x1, y, p['h'], z0, z1], [x0, x0 + l, 0, y, z0, z0 + l], [x0, x0 + l, 0, y, z1 - l, z1]]
 
+def balcao(p):
+    """Balcão de cozinha: corpo, rodapé recuado e tampo que passa um pouco da frente."""
+    x0, x1, z0, z1 = _base(p)
+    y, r = p['h'] - p['t'], p['r']
+    return [[x0, x1, p['hr'], y, z0, z1 - p['b']], [x0 + .02, x1 - .02, 0, p['hr'], z0, z1 - p['b'] - r],
+            [x0, x1, y, p['h'], z0, z1]]
+
 def pia(p):
     x0, x1, z0, z1 = _base(p)
     y1 = p['yb'] + p['h']
@@ -73,6 +80,7 @@ TIPOS = {
     'poltrona': (poltrona, {'hs': (.45, .2, .8), 'he': (.9, .5, 1.4), 'hb': (.65, .3, 1), 'te': (.2, .08, .4), 'lb': (.18, .06, .3)}),
     'cadeira': (cadeira, {'hs': (.5, .25, .8), 'he': (1.2, .7, 1.7), 'ta': (.1, .05, .2), 'te': (.08, .04, .2), 'l': (.08, .04, .16)}),
     'mesa': (mesa, {'h': (.9, .4, 1.3), 't': (.1, .05, .25), 'l': (.1, .05, .2)}),
+    'balcao': (balcao, {'h': (.9, .6, 1.2), 't': (.06, .03, .12), 'b': (.03, 0, .08), 'hr': (.08, 0, .15), 'r': (.04, 0, .1)}),
     'pia': (pia, {'h': (.12, .05, .35), 'yb': (.8, 0, 1.3), 'hf': (.2, .02, .45)}),
 }
 
@@ -191,12 +199,23 @@ def pintar(caixas, k, i, vistas):
     if i == 3 and caixas[k][2] < .02:      # fundo de peça no chão: nunca aparece e vazaria pelas quinas
         return Image.fromarray(cor, 'RGBA')
     fechar_bordas(cor, pronto)
-    cor[falta] = (*CINZA, 255)
+    cor[falta] = (*media(vistas), 255)
     if falta.mean() > .5:
         borda = np.zeros_like(falta)
         borda[[0, -1], :] = borda[:, [0, -1]] = True
         cor[borda & falta] = (*TRACO, 255)
     return Image.fromarray(cor, 'RGBA')
+
+
+_MEDIA = {}
+def media(vistas):
+    """Cor média do desenho (pixels opacos), um pouco mais escura: face que nenhum desenho mostra fica no tom da peça."""
+    k = id(vistas)
+    if k not in _MEDIA:
+        a = np.concatenate([np.array(im).reshape(-1, 4) for im in vistas.values()])
+        a = a[a[:, 3] >= 200][:, :3].astype(float)
+        _MEDIA[k] = tuple(int(v) for v in (a.mean(0) * .8 if len(a) else np.array(CINZA)))
+    return _MEDIA[k]
 
 
 def fechar_bordas(cor, pronto, faixa=6):
@@ -251,15 +270,37 @@ def main():
     cat = json.load(open(os.path.join(PROJ, 'catalogo', 'catalogo.json'), encoding='utf-8'))['itens']
     moveis = [i['arquivo'].split('#')[1] for i in cat if i['categoria'] == 'movel' and 'orient.js#' in i['arquivo']]
     itens, modelos = {}, {}
-    for t in moveis:
+    tipos = {}
+    if '--familia' in sys.argv and sys.argv[sys.argv.index('--familia') + 1] == 'balcoes':
+        # balcões retos do jogo (moveis.js): lados [S, E, N, W] da definição; suspenso = armário aéreo. Canto/vitrine: outra família.
+        mv = json.loads(re.sub(r'^//.*$', '', open(os.path.join(TILES, 'moveis.js'), encoding='utf-8').read(), flags=re.M).split('export default ')[1].rstrip().rstrip(';'))
+        for o in mv.values():
+            n = o.get('n') or ''
+            if o['tipo'] != 'movel' or not n.endswith('Counter') or re.search(r'Corner|Display|Glass|Trapezoid|Cantina|Mobile|Bank|Theater', n):
+                continue
+            d = o['d']
+            if not all(isinstance(d.get(k), str) for k in 'SENW'):
+                continue
+            lados = [d[k] for k in 'SENW']
+            if not all(os.path.exists(os.path.join(TILES, x + '.png')) for x in lados):
+                continue
+            for x in lados:
+                giros[x] = lados
+                tipos[lados[0]] = 'aereo' if 'Floating' in n else 'balcao'
+            moveis.append(lados[0])
+    for t in dict.fromkeys(moveis):
         lados = giros.get(t) or [t, None, None, None]
         chave = next(n for n in lados if n)
         itens[t] = {'m': chave, 'base': lados.index(t)}
         if chave in modelos:
             continue
         vistas = {i: Image.open(os.path.join(TILES, n + '.png')).convert('RGBA') for i, n in enumerate(lados) if n}
-        tipo = tipo_de(chave)
+        tipo = tipos.get(chave) or tipo_de(chave)
         caixas, nota = ajustar(tipo, vistas)
+        if chave in tipos and nota < .8:   # contorno não bate (peça baixa, forma diferente): fica com a caixa projetada antiga
+            print(f'{chave:36} {tipo:9} contorno={nota:.2f} FORA')
+            del itens[t]
+            continue
         c, tex = montar(caixas, vistas)
         modelos[chave] = {'caixas': c, 'tex': tex}
         print(f'{chave:36} {tipo:9} lados={len(vistas)} contorno={nota:.2f}')
