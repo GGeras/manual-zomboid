@@ -3,17 +3,15 @@ import { Link, NavLink, useParams } from 'react-router'
 import { Carregando, Erro, Secao, Selo, Vazio } from '../componentes/ui'
 import { useCatalogo, useEpisodios } from '../dados'
 import { MiniaturaItem } from '../sandbox/miniatura'
-import { CAMERAS, FUTURO, GRUPOS, NECESSIDADES, NOVOS, REGRAS, VIDEOS, doCatalogo, nomeCamera, type Camera, type Necessidade, type Situacao } from '../primeiraPessoa'
+import { ConfiguracoesVideo } from './camera-config'
+import { CAMERAS, GRUPOS, NECESSIDADES, NOVOS, VIDEOS, doCatalogo, nomeCamera, type Camera, type Necessidade, type Situacao } from '../primeiraPessoa'
 import type { Episodio, ItemCatalogo } from '../tipos'
 
 const ABAS = [
-  { id: '', nome: 'Visão geral' },
+  { id: '', nome: 'Configurações' },
   { id: 'videos', nome: 'Vídeos' },
-  { id: 'regras', nome: 'Regras' },
-  { id: 'estilo', nome: 'Câmeras e estilo' },
   { id: 'elementos', nome: 'Elementos' },
   { id: 'pronto', nome: 'Pronto para usar' },
-  { id: 'futuro', nome: 'Próximos passos' },
 ]
 
 const COR: Record<Situacao, string> = { testado: 'var(--color-vivo)', 'a testar': 'var(--color-alerta)', falta: 'var(--color-sangue)' }
@@ -44,7 +42,7 @@ export function Cameras() {
   return (
     <>
       <h1 className="titulo mb-2 text-5xl sm:text-6xl">Câmeras</h1>
-      <p className="mb-5 max-w-3xl text-sm text-osso-2">1ª pessoa, 3ª pessoa, câmera de longe e jogo de câmeras. Os isométricos ficam nas outras abas.</p>
+      <p className="mb-5 max-w-3xl text-sm text-osso-2">Vídeos 3D: tudo que precisa ser especificado, trabalhado e definido. Os isométricos ficam nas outras abas.</p>
       <nav aria-label="Partes de câmeras" className="mb-8 flex gap-1.5 overflow-x-auto border-b border-borda pb-3">
         {ABAS.map((a) => (
           <NavLink key={a.id} to={a.id ? `/cameras/${a.id}` : '/cameras'} end className={({ isActive }) => `shrink-0 ${botao(isActive)}`}>
@@ -53,13 +51,10 @@ export function Cameras() {
         ))}
       </nav>
       {aba === 'videos' ? <Videos eps={eps} />
-        : aba === 'regras' ? <Regras />
-        : aba === 'estilo' ? <Estilo />
         : aba === 'elementos' ? <Elementos itens={itens} />
         : aba === 'pronto' ? <Pronto itens={itens} />
-        : aba === 'futuro' ? <Futuro />
-        : aba === '' ? <Geral itens={itens} />
-        : <Vazio>Parte não encontrada. <Link to="/cameras" className="underline">Voltar à visão geral</Link>.</Vazio>}
+        : aba === '' ? <ConfiguracoesVideo itens={itens} />
+        : <Vazio>Parte não encontrada. <Link to="/cameras" className="underline">Voltar às configurações</Link>.</Vazio>}
     </>
   )
 }
@@ -98,21 +93,6 @@ function Pronto({ itens }: { itens: ItemCatalogo[] }) {
   )
 }
 
-function Futuro() {
-  return (
-    <div className="grid gap-8 md:grid-cols-2">
-      {FUTURO.map((f) => (
-        <Secao key={f.grupo} titulo={f.grupo}>
-          <p className="mb-2 text-sm text-osso-2">{f.diz}</p>
-          <ul className="list-disc space-y-2 pl-5 text-sm">
-            {f.itens.map((t) => <li key={t}>{t}</li>)}
-          </ul>
-        </Secao>
-      ))}
-    </div>
-  )
-}
-
 /** Nome curto: a imagem já mostra o que é (o completo fica no passar do mouse). */
 const curto = (nome: string) => nome.replace(/^[^:]{0,20}do jogo: |^Ação( v\d+| com objeto)?: /, '').replace(/\s*\([^()]*_[^()]*\)/g, '')
 
@@ -135,49 +115,6 @@ function Grade({ itens, max, categoria }: { itens: ItemCatalogo[]; max: number; 
           mais {resto} no catálogo
         </Link>
       )}
-    </div>
-  )
-}
-
-function Cartao({ para, numero, nome, diz }: { para: string; numero: number; nome: string; diz: string }) {
-  return (
-    <Link to={para} className="rounded-lg border border-borda bg-chao p-4 hover:border-osso-2">
-      <span className="block font-mono text-3xl font-bold">{numero}</span>
-      <span className="block font-semibold">{nome}</span>
-      <span className="block text-sm text-osso-2">{diz}</span>
-    </Link>
-  )
-}
-
-function Geral({ itens }: { itens: ItemCatalogo[] }) {
-  const abertas = NECESSIDADES.filter((n) => n.situacao !== 'testado')
-  const semAprovado = NECESSIDADES.filter((n) => !doCatalogo(n, itens).some((i) => i.etapa === 'aprovado'))
-  return (
-    <div className="space-y-8">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Cartao para="/cameras/videos" numero={VIDEOS.length} nome="Vídeos e testes" diz={`${VIDEOS.filter((v) => v.slug).length} episódio(s)`} />
-        <Cartao para="/cameras/regras" numero={REGRAS.reduce((s, r) => s + r.itens.length, 0)} nome="Regras" diz="o que vale aqui" />
-        <Cartao para="/cameras/estilo" numero={CAMERAS.filter((c) => c.situacao === 'testado').length} nome="Câmeras testadas" diz={`de ${CAMERAS.length}`} />
-        <Cartao para="/cameras/elementos" numero={NECESSIDADES.length - abertas.length} nome="Elementos testados" diz={`de ${NECESSIDADES.length}`} />
-      </div>
-      <Secao titulo="Pendências" extra={<Link to="/cameras/elementos" className="underline">ver elementos</Link>}>
-        <ul className="divide-y divide-borda text-sm">
-          {abertas.map((n) => (
-            <li key={n.id} className="grid gap-1 py-2.5 sm:grid-cols-[110px_1fr]">
-              <Marca s={n.situacao} />
-              <div>
-                <p><strong>{n.nome}.</strong> <span className="text-osso-2">{n.nota}</span></p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {doCatalogo(n, itens).filter((i) => i.previa_path).slice(0, 5).map((i) => (
-                    <Link key={i.id} to={`/catalogo?id=${encodeURIComponent(i.id)}`} title={i.nome} aria-label={i.nome}><MiniaturaItem item={i} className="size-14" /></Link>
-                  ))}
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-        {semAprovado.length > 0 && <p className="mt-3 text-sm text-sangue">Sem nada aprovado no catálogo: {semAprovado.map((n) => n.nome).join('; ')}.</p>}
-      </Secao>
     </div>
   )
 }
@@ -215,39 +152,6 @@ function Videos({ eps }: { eps: Episodio[] }) {
         </ul>
       )}
     </>
-  )
-}
-
-function Regras() {
-  return (
-    <div className="grid gap-8 md:grid-cols-2">
-      {REGRAS.map((r) => (
-        <Secao key={r.grupo} titulo={r.grupo}>
-          <ol className="list-decimal space-y-2 pl-5 text-sm">
-            {r.itens.map((t) => <li key={t}>{t}</li>)}
-          </ol>
-        </Secao>
-      ))}
-    </div>
-  )
-}
-
-function Estilo() {
-  return (
-    <div className="grid gap-3 md:grid-cols-2">
-      {CAMERAS.map((c) => (
-        <section key={c.id} className="rounded-lg border border-borda bg-chao p-4">
-          <div className="mb-1 flex items-center justify-between gap-3">
-            <h2 className="titulo text-lg">{c.nome}</h2>
-            <Marca s={c.situacao} />
-          </div>
-          <p className="mb-3 text-sm text-osso-2">{c.diz}</p>
-          <ul className="list-disc space-y-1 pl-5 text-sm">
-            {c.notas.map((t) => <li key={t}>{t}</li>)}
-          </ul>
-        </section>
-      ))}
-    </div>
   )
 }
 
