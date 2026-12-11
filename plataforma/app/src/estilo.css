@@ -23,6 +23,17 @@
     font-feature-settings: "tnum" 1, "cv11" 1;
   }
   :focus-visible { outline: 2px solid var(--color-osso); outline-offset: 2px; }
+  /* programa, não página: sem "puxar" a tela, rolagem fina; --area = altura útil do módulo (sem título, status e abas) */
+  html, body { overscroll-behavior: none; }
+  :root { --area: calc(100dvh - 2.25rem - 3.5rem); scrollbar-width: thin; scrollbar-color: var(--color-borda) transparent; }
+  @media (min-width: 64rem) { :root { --area: calc(100dvh - 2.25rem - 1.5rem); } }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-borda) transparent; }
+  button, [role="tab"], nav a { cursor: default; }
+  /* PWA instalado com window-controls-overlay: a barra de título ocupa o lugar da do sistema e arrasta a janela */
+  @media (display-mode: window-controls-overlay) {
+    .titulo-janela { padding-left: max(0.75rem, env(titlebar-area-x, 0px)); padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 0.75rem); app-region: drag; -webkit-app-region: drag; }
+    .titulo-janela button, .titulo-janela a { app-region: no-drag; -webkit-app-region: no-drag; }
+  }
   ::selection { background: var(--color-sangue); color: var(--color-noite); }
 }
 

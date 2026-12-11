@@ -15,6 +15,13 @@ Sistema interno do Jose e do sócio. Arquitetura: `arquitetura.md`. Etapas: `pla
 - Endereço e chave **pública** do Supabase estão em `app/src/config.ts`. A segurança é o RLS: só quem está em `membros` lê.
 - Os dados de episódios e fatos são do **repo**. A Central só mostra. Mudou um roteiro? Push na `main` → a Action `central-sync` atualiza o banco.
 
+## Programa (PWA)
+
+A Central é um programa instalável (PWA): `central.manualzomboid.site/instalar` mostra o botão **Instalar** e o passo de cada aparelho. Mesmo login pelo GitHub (só membro); depois do login a tela volta para onde estava.
+- Casca de programa (`componentes/moldura.tsx`): trilho de módulos (Alt+1…6), barra de título (no programa instalado divide com os botões da janela), barra de status (conexão, versão nova → **atualizar**). Só a área do módulo rola; `--area` (`estilo.css`) é a altura útil.
+- `public/manifest.webmanifest` + ícones (`icone-*.png`), `public/sw.js` (casca e `/assets/*` em cache; dados do Supabase sempre da rede), `src/pwa.ts` (registro, instalar, versão nova, online).
+- Anotar por tipo: no Catálogo e na Sandbox (objeto selecionado → **✎ Anotar no catálogo**) as etiquetas, erros comuns e **partes** mudam com o tipo do item (`catalogo-tags.ts`: `partesDa`; móvel 3D tem Forma 3D, Face, Altura/apoio, Ocupação; veículo tem Pintura e Rodas).
+
 ## Rodar no seu PC
 ```bash
 cd plataforma/app

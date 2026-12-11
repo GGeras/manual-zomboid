@@ -90,7 +90,7 @@ export function Ficha() {
           {rotulo(e)}
         </p>
         <div className="pb-2">
-          <h1 className="titulo text-3xl sm:text-4xl">{e.tema}</h1>
+          <h1 className="text-2xl font-bold">{e.tema}</h1>
           {e.titulo && <p className="mt-2 max-w-[60ch] text-osso-2">{e.titulo}</p>}
         </div>
       </header>

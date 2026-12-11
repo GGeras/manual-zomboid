@@ -244,7 +244,7 @@ function Lugar({ item, itens, nichos }: { item: ItemCatalogo; itens: ItemCatalog
             : <Vazio>Sem mapa ainda. Rode <code className="font-mono">ferramentas\catalogo.bat {item.id}</code> e depois <code className="font-mono">catalogo_central.py --previas</code>.</Vazio>}
         </div>
 
-        <aside className="space-y-4 rounded-lg border border-borda p-4 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
+        <aside className="space-y-4 rounded-lg border border-borda p-4 lg:sticky lg:top-0 lg:max-h-[calc(var(--area)-2.5rem)] lg:overflow-y-auto">
           <div>
             <h1 className="text-lg font-semibold">{item.lugar?.lugar ?? item.nome}</h1>
             <p className="hud mt-0.5 text-apagado">{item.id} · v{item.versao}</p>
@@ -345,7 +345,7 @@ export function Mapas() {
   const usados = opcoesNichos(Object.values(nichos)).filter((n) => Object.values(nichos).some((l) => l.some((x) => chaveNicho(x) === chaveNicho(n))))
   return (
     <div>
-      <h1 className="text-xl font-semibold">Mapas</h1>
+      <h1 className="sr-only">Mapas</h1>
       <p className="mt-1 text-sm text-osso-2">Lugares de gravação: mapa grande de cada um, status e elementos. Clique num lugar para arrastar o mapa e anotar no ponto. Abaixo, os elementos que entram nos cenários (clima, neblina, sprites).</p>
       <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por nicho">
         <span className="hud text-apagado">Nicho</span>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from '../auth'
+import { AnotarNaSandbox } from '../sandbox/anotar'
 import { useCatalogo, useNichos } from '../dados'
 import { opcoesNichos } from '../nichos'
 import type { ItemCatalogo } from '../tipos'
@@ -151,6 +152,8 @@ export function Sandbox() {
 
   const objSel = cena.objetos.find((o) => o.uid === sel) ?? null
   const [anims, setAnims] = useState<string[]>([])
+  const [anotando, setAnotando] = useState(false)
+  useEffect(() => setAnotando(false), [sel])
   const itemDaFigura = objSel && ['animal', 'zumbi', 'personagem'].includes(objSel.categoria) ? objSel.item : null
   useEffect(() => {
     let vale = true
@@ -383,7 +386,7 @@ export function Sandbox() {
   const texturaAtiva = ferr === 'piso' || ferr === 'parede'
 
   return (
-    <div className={`flex flex-col overflow-hidden bg-noite ${telaCheia ? 'fixed inset-0 z-50' : 'h-[calc(100dvh-8rem)] min-h-[560px] rounded-lg border border-borda lg:h-[calc(100dvh-2rem)]'}`}>
+    <div className={`flex flex-col overflow-hidden bg-noite ${telaCheia ? 'fixed inset-0 z-50' : 'h-[calc(var(--area)-1rem)] min-h-[480px] rounded-lg border border-borda lg:h-[calc(var(--area)-1.5rem)]'}`}>
       {/* barra de cima: arquivo à esquerda, histórico, salvar à direita */}
       <div className="flex items-center gap-3 border-b border-borda px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -607,6 +610,9 @@ export function Sandbox() {
                   <Botao titulo="Duplicar (Ctrl+D)" onClick={() => { const r = duplicar(cena, objSel.uid); aplicar(r.cena, r.erro); if (r.uid) setSel(r.uid) }}>Duplicar</Botao>
                   <Botao titulo="Apagar (Del)" perigo onClick={() => aplicar(remover(cena, objSel.uid))}>Apagar</Botao>
                 </div>
+                {itemSel && membro && (anotando
+                  ? <AnotarNaSandbox key={objSel.uid} item={itemSel} obj={objSel} membro={membro.id} fechar={() => { setAnotando(false); setMsg('Anotado no catálogo') }} />
+                  : <Botao titulo="Anotar um ajuste deste item no Catálogo" onClick={() => setAnotando(true)}>✎ Anotar no catálogo</Botao>)}
               </div>
             ) : ferr === 'objeto' && item ? (
               <div className="flex items-center gap-2.5">

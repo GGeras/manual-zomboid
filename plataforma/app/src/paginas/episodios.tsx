@@ -22,7 +22,7 @@ export function Episodios() {
 
   return (
     <>
-      <h1 className="titulo mb-6 text-5xl sm:text-6xl">Episódios</h1>
+      <h1 className="sr-only">Episódios</h1>
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por status">
           <button className={botao(!filtro)} aria-pressed={!filtro} onClick={() => setFiltro(null)}>

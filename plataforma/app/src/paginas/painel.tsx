@@ -78,10 +78,10 @@ export function Painel() {
   const ultimo = eps.reduce((m, e) => (e.sincronizado_em > m ? e.sincronizado_em : m), '')
   return (
     <>
-      <header className="mb-8">
-        <h1 className="titulo text-5xl sm:text-6xl">Painel</h1>
+      <header className="mb-5">
+        <h1 className="sr-only">Painel</h1>
         {ultimo && (
-          <p className="mt-2 text-sm text-osso-2">
+          <p className="text-xs text-osso-2">
             Repo lido em {new Date(ultimo).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.
           </p>
         )}
