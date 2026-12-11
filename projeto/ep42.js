@@ -1,5 +1,5 @@
 // EP 42 — Armadura completa — cenas 3D (rascunho v2, 10/12/2026). Lugar: oficinaMetal() (nicho "Armaduras").
-// v2 (Jose, 10/12): sem zumbi no fim; nada de animação que "senta no nada" (só s_idle, s_walk, s_walkslow, s_hammer); desfile de peças vestidas;
+// v2 (Jose, 10/12): sem zumbi no fim; nada de animação que "senta no nada" (só s_idle, s_walk, s_walkslow, s_smith); desfile de peças vestidas;
 // SEM MOCHILA neste vídeo; parado = olhando para a câmera (quebra a quarta parede); luz do EP41 (fim de tarde, luz quente só perto da forja acesa).
 // Armaduras = malhas e texturas originais do jogo (clothingItems): com pele = PZ.vestir; estáticas = PZ.attach no osso do m_AttachBone.
 import { S, pose, sparks, THREE, PZ, scene, light } from './engine.js';
@@ -9,7 +9,7 @@ import { aberturaZumbi } from './animacoes.js';
 import { run } from './ep3d.js';
 
 window.EP.abertura = aberturaZumbi;
-const X0 = 40, Z0 = 40, { C: OF, E } = oficinaMetal(X0, Z0);   // OF.G é prop: frame() esconde, cada take mostra
+const X0 = 40, Z0 = 40, { C: OF, E, ANV } = oficinaMetal(X0, Z0);   // OF.G é prop: frame() esconde, cada take mostra
 const PI = Math.PI, CAM = PI / 4;   // CAM = de frente para a câmera (ela fica em +x +z)
 const W = (i, j) => [X0 + i, Z0 + j];
 
@@ -47,25 +47,26 @@ const pilha12 = on => pilhas.f12.forEach(m => m.visible = on);
 
 // ---------- luz do EP41 (fim de tarde; quente só junto da forja acesa, fixa, sem pulsar) ----------
 const gl0 = document.getElementById('gl');
-{ const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:radial-gradient(ellipse 70% 52% at 50% 56%, rgba(255,255,255,1) 0%, rgba(226,226,234,1) 62%, rgba(105,108,126,1) 100%)'; gl0.parentNode.insertBefore(d, gl0.nextSibling); }
+{ const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:radial-gradient(ellipse 70% 52% at 50% 56%, rgba(255,255,255,1) 0%, rgba(226,226,234,1) 62%, rgba(150,152,168,1) 100%)'; gl0.parentNode.insertBefore(d, gl0.nextSibling); }
 const GLOW = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 2, 64, 64, 64);
   r.addColorStop(0, 'rgba(255,150,70,.9)'); r.addColorStop(.25, 'rgba(235,105,35,.45)'); r.addColorStop(.6, 'rgba(180,70,20,.14)'); r.addColorStop(1, 'rgba(150,50,10,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const FOGO = [];
 // as três forjas acesas (primitiva, simples, avançada): poça de luz no chão diante da boca + luz pontual que alcança o personagem
-[E.f1, E.f2, E.f3].forEach(fj => { const [x, z] = W(fj.i, fj.j + 1);
-  const poca = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.2), new THREE.MeshBasicMaterial({ map: GLOW, transparent: true, opacity: .34, blending: THREE.AdditiveBlending, depthWrite: false }));
-  poca.rotation.x = -PI / 2; poca.renderOrder = 2; poca.position.set(x, .07, z); scene.add(poca);
-  const l = new THREE.PointLight('#ff8a42', 3.6, 8, 1.6); l.position.set(x, .55, z + .05); scene.add(l); });
+[[E.f1.i, E.f1.j], [5, E.f2.j], [9, E.f3.j]].forEach(([fi, fj]) => { const [x, z] = W(fi, fj + 1.0);   // boca de cada forja: primitiva (anel), simples (forno em i=5), avançada (torre em i=9)
+  const poca = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.6), new THREE.MeshBasicMaterial({ map: GLOW, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false }));
+  poca.rotation.x = -PI / 2; poca.renderOrder = 2; poca.position.set(x, .07, z); scene.add(poca); FOGO.push(poca);
+  const l = new THREE.PointLight('#ff8a42', 3.6, 8, 1.6); l.position.set(x, .55, z + .05); scene.add(l); FOGO.push(l); });
 const luz = () => { light('dawn');
-  scene.traverse(o => { if (o.isHemisphereLight) { o.intensity = 1.3; o.color.set('#98a4bf'); o.groundColor.set('#2c2a28'); } if (o.isDirectionalLight) { o.intensity = 3.4; o.color.set('#ffa868'); } });
-  tileLuz('#c2c6d2'); };
+  scene.traverse(o => { if (o.isHemisphereLight) { o.intensity = 1.75; o.color.set('#b4bccd'); o.groundColor.set('#2c2a28'); } if (o.isDirectionalLight) { o.intensity = 2.9; o.color.set('#ffb070'); } });
+  tileLuz('#d2d4dc'); FOGO.forEach(o => o.visible = true); };
 
 // ---------- lugares (diante de cada estação, ao alcance da mão, sem atravessar móvel) ----------
 const P = {
   bigorna: W(E.bigorna.i + .15, E.bigorna.j + 1.35),
-  malhar: W(E.bigorna.i - 1.05, E.bigorna.j + .05), bigornaTopo: W(E.bigorna.i, E.bigorna.j),
+  malhar: W(E.bigorna.i - .62, E.bigorna.j + .25), bigornaTopo: W(E.bigorna.i, E.bigorna.j),
   mesaFerro: W(E.mesaFerro.i + .5, E.mesaFerro.j + 1.4),
-  forja: W(E.f2.i - 1.05, E.f2.j + 1.1),
+  forja: W(3.8, E.f2.j + 1.6),
   mesaLivros: W(E.mesaLivros.i + .5, E.mesaLivros.j + 1.4),
   mesaTrab: W(E.mesaTrabalho.i + .5, E.mesaTrabalho.j + 1.4),
   palco: W(E.bigorna.i + 2.2, E.bigorna.j + 2.6)   // chão livre entre as estações: desfile
@@ -95,8 +96,8 @@ const shots = [
   // 6 capacete: junto da forja acesa
   (t, f, n, c) => { veste('placas', 'capacete'); parado(P.forja, t); foco(c, P.forja); },
   // 7 gorjal: martelando na bigorna (perfil: é o trabalho), faísca a cada batida
-  (t, f, n, c) => { veste('placas', 'capacete', 'gorjal'); MARTELO.visible = true; pose(S, { x: P.malhar[0], z: P.malhar[1], ry: PI / 2, clip: ['s_hammer', t, true] });
-    { const a = (t % 20) - 8; if (a >= 0) sparks(P.bigornaTopo[0], .78, P.bigornaTopo[1], a, 10, t - a); } foco(c, P.malhar); },
+  (t, f, n, c) => { veste('placas', 'capacete', 'gorjal'); MARTELO.visible = true; pose(S, { x: P.malhar[0], z: P.malhar[1], ry: Math.atan2(P.bigornaTopo[0] - P.malhar[0], P.bigornaTopo[1] - P.malhar[1]), clip: ['s_smith', t, true] });
+    { const a = (t % 20) - 8; if (a >= 0) sparks(P.bigornaTopo[0], ANV.userData.h + .01, P.bigornaTopo[1], a, 10, t - a); } foco(c, P.malhar); },
   // 8 braçal e caneleira: anda até o palco já com elas
   (t, f, n, c) => { veste(...BASE); vaiE([P.bigorna, [P.bigorna[0], P.palco[1]], P.palco], t); foco(c, aqui()); },
   // 9 desfile: cada peça nova entra num quarto da fala (junto do cartão do item)
@@ -117,4 +118,7 @@ const shots = [
   // 16 fecho: conjunto inteiro diante da bigorna, olhando para a câmera
   (t, f, n, c) => { veste(...TUDO); parado(P.bigorna, t); foco(c, P.bigorna); }
 ];
-run(shots.map(fn => (t, f, n, c) => { OF.G.visible = true; luz(); fn(t, f, n, c); }));
+// sombra em disco do personagem sempre sob os pés (o clipe desloca o corpo e o disco ficava para trás, "bugando")
+const PES = new THREE.Vector3(), PELVE = S.pz.bones.Bip01_Pelvis || S.pz.bones.Bip01;
+const sombraNosPes = () => { if (!S.shadow || !PELVE) return; S.g.updateMatrixWorld(true); PELVE.getWorldPosition(PES); S.g.worldToLocal(PES); S.shadow.position.x = PES.x; S.shadow.position.z = PES.z; S.shadow.position.y = .045; };   // piso de lajes fica em y .02: o disco em .015 sumia dentro da oficina
+run(shots.map(fn => (t, f, n, c) => { OF.G.visible = true; luz(); fn(t, f, n, c); sombraNosPes(); }));
