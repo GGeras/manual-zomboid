@@ -15,7 +15,7 @@ window.EP = {
     { i: 3, a: 'A CONTA', b: 'DO JOGO', col: 'bone' },
     { i: 4, a: 'MILITAR', b: 'ALIVIA MAIS', col: 'green' },
     { i: 5, a: 'COM ARMAÇÃO', b: 'CARREGA MAIS', col: 'green' },
-    { i: 6, a: 'CHEIA', b: 'MAIS QUE O DOBRO' },
+    { i: 6, a: 'CHEIA PESA', b: 'MAIS QUE 2×' },
     { i: 7, a: 'TODA MOCHILA', b: 'DEIXA LENTO', col: 'bone' },
     { i: 8, a: 'A TROCA', b: 'DA ARMAÇÃO', col: 'bone' },
     { i: 9, a: 'VOCÊ MESMO', b: 'FAZ', col: 'green' },
@@ -35,7 +35,7 @@ window.EP = {
     const chip = (k, html, at, top, w = 620) => H.chip(k, html, at, `left:${540 - w / 2}px;top:${top}px;width:${w}px;text-align:center;white-space:nowrap`);
     const seq = (k, top, list) => { const a = C(k), b = fim(k), n = list.length; let prev = null;
       list.forEach((html, i) => { const at = Math.round(a + (b - a) * (i + 1) / (n + 1)); if (prev) H.M.hide('#' + prev, at); prev = chip(k, html, at, top); }); };
-    const pan = (k, t, rows, at, top = 520) => H.panel(k, t, rows, at, { style: `left:190px;top:${top}px;width:700px`, gap: 45 });
+    const pan = (k, t, rows, at, top = 520, gap = 45) => H.panel(k, t, rows, at, { style: `left:190px;top:${top}px;width:700px`, gap });
     // ícone do jogo dentro do texto do modal (item 'Base.X' ou arquivo de assets/items): o espectador vê DO QUE se fala
     // ícones nos modais (refino 11/12): tamanho por uso — linha de painel 64, par comparado 52 (com "+"), chip 52; sempre centrados na linha
     if (!document.getElementById('ic43')) { const st = document.createElement('style'); st.id = 'ic43'; st.textContent = `
@@ -85,7 +85,7 @@ window.EP = {
     chip(12, '+ as duas mãos', C(12) + 80, 760);
     pan(13, 'CABE · REDUZ', [[ic(BOR) + 'Bornal de Couro', '13 · 65%'], [ic(COL) + 'Colete de Carga', '5 · 85%', 'color:var(--green)']], C(13) + 15);
     // 14: não combinam
-    pan(14, 'NÃO VAI JUNTO ✗', [[par(COL, 'Base.Bag_FannyPackFront') + 'Pochete', '✗', 'color:var(--red2)'], [par(COL, 'Base.JacketLong_Black') + 'Casaco de Couro', '✗', 'color:var(--red2)'], [par(COL, 'Base.Jacket_Padded') + 'Jaqueta Acolchoada', '✗', 'color:var(--red2)'], [par(MIL, 'Base.Shoulderpad_Metal_L') + 'Ombreira', '✗', 'color:var(--red2)']], C(14) + 15);
+    pan(14, 'NÃO VAI JUNTO ✗', [[par(COL, 'Base.Bag_FannyPackFront') + 'Pochete', '✗', 'color:var(--red2)'], [par(COL, 'Base.JacketLong_Black') + 'Casaco de Couro', '✗', 'color:var(--red2)'], [par(COL, 'Base.Jacket_Padded') + 'Jaqueta Acolchoada', '✗', 'color:var(--red2)'], [par(MIL, 'Base.Shoulderpad_Metal_L') + 'Ombreira', '✗', 'color:var(--red2)']], C(14) + 15, 520, 28);
     // 15: saco na mão
     H.item(15, 'Base.Garbagebag', 'SACO DE LIXO', C(15) + 10, { left: 440, top: 520, size: 180 });
     seq(15, 790, ['Cabe <b>20</b> · reduz <b>50%</b>', ic('Base.BaseballBat', 52) + 'Golpe <b style="color:var(--red2)">5%</b> mais lento']);

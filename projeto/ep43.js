@@ -79,7 +79,7 @@ const dentro = () => { clima('', 0); clarao(0); light('dawn'); KC.show();
 // ---------- pontos ----------
 const CAM = Math.PI / 4;   // de frente para a câmera (ela fica em +x +z)
 const MESA_P = K(MX - .15, MZ - .95), FOCO_M = K(MX + .05, MZ + .05), RYM = CAM;   // ATRÁS da mesa, de frente para a câmera (como num balcão): mexe na carga olhando para o espectador
-const IDA = [[K(5.1, 1.1).x, K(5.1, 1.1).z], [K(5.1, 3.0).x, K(5.1, 3.0).z]];   // faixa livre a leste do tapete (sem saco nem mesa no caminho)
+const IDA = [[K(4.6, 1.1).x, K(4.6, 1.1).z], [K(4.6, 3.0).x, K(4.6, 3.0).z]];   // faixa livre a leste do tapete, longe do rack da TV (a mochila de armação encostava nele)
 const PORTA = K(4.85, 3.7), SALA = K(4.5, 1.6);
 const SY = .64;
 const clip = (name, lf, o = {}) => { pose(S, Object.assign({ ry: CAM }, o, { clip: [name, lf, o.loop !== false, o.up, o.mix] })); PZ.apoiar(S, 0); };   // mix = [outra, quadro, loop, peso, giro] (pz.js)

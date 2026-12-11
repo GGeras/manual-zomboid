@@ -55,7 +55,13 @@ const FRIDGE = prop(new THREE.Group());
 { const b = box(.8, 1.8, .7, '#e8e6de'); b.position.y = .9; b.castShadow = true; FRIDGE.add(b); const l = box(.82, .03, .72, '#b8b6ae'); l.position.y = 1.3; FRIDGE.add(l);
   [[.5, 1.55], [.5, .95]].forEach(([h, y]) => { const hd = box(.04, h * .5, .05, '#8a8a8a'); hd.position.set(.3, y, .37); FRIDGE.add(hd); }); }
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
+const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 43 Mochila (B42.22) — Mochila Militar (ALICE) do jogo nas costas, de 3/4 de costas para a mochila aparecer; sem a mochila padrão do SOBREVIVENTE
+  '43': () => { const [x, z] = A(0, 0); const v = PZ.vestir(S, 'alice', 'M_alicepack', 'alicepack_green'); v.visible = true;
+    if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false;
+    pose(S, { x, z, ry: CAPA43_RY, clip: ['s_idle', 10, true] }); S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false;
+    fit([S], .82); },
   // 40 Ferraria (B42.22) — martelo do jogo numa mão e a Pinça de Ferreiro na outra (attachment Bip01_Prop2 do models_items.txt), bigorna de ferreiro ao lado com o pedaço de ferro
   '40': async () => { const [x, z] = A(0, 0), d = Math.PI / 180;
     { const IDX = (await import('./assets/pz/itens/_index.js')).default; if (IDX.tongs) await PZ.addModelos((await import('./assets/pz/itens/' + IDX.tongs.cat + '.js')).default); }   // malha da Pinça de Ferreiro (add_worlditems)
