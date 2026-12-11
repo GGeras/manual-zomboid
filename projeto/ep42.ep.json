@@ -46,5 +46,24 @@
   "arm-conjunto-extremo",
   "arm-custo-beneficio",
   "arm-outras-pecas"
- ]
+ ],
+ "post": {
+  "titulo": "Armadura de metal x de placas: qual vale a pena? (B42)",
+  "sem_sufixo": true,
+  "gancho": "A de placas gasta 12 chapas e Ferraria 8, e segura a mordida igual à de 8 chapas: 80 e 90.",
+  "pontos": [
+   "Metal: Ferraria 6 e Costura 3, 17 carvões e 8 chapas pequenas de aço",
+   "Placas: Ferraria 8 e Costura 4, 25 carvões e 12 chapas; corre e bate mais rápido",
+   "Capacete e gorjal: 100 contra mordida e arranhão",
+   "Cada peça soma desconforto: o conjunto de metal chega a Desconforto Extremo",
+   "Melhor negócio: o braçal, 1 chapa e 80 de mordida"
+  ],
+  "pergunta": "Armadura completa ou só as peças que valem?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ }
 }

@@ -4,6 +4,8 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 
 ## 2026-12
 
+- 2026-12-11 · jose (Claude) · EP42 final: render 1080×1920, capa v5 (grupo FORJA, esquerda: "PLACAS / NÃO PROTEGEM MAIS", cena 42 em capa3d.js), post no ep.json (instrucoes.txt).
+
 - 2026-12-11 · jose (Claude) · EP42 v3.6: armaduras corporais dentro do tampo (00:52 voando); roteiro aprovado; render final, capa e instrucoes.txt.
 
 - 2026-12-11 · jose (Claude) · EP42 v3.5: voz real (ElevenLabs) com tempos por pausa; armaduras na mesa no tamanho da peça vestida, na frente do desenho da mesa (sem afundar).
