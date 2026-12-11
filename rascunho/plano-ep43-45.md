@@ -29,7 +29,7 @@ Perfis que se repetem no arco (o personagem usa o mesmo visual, só muda o equip
 ---
 
 ## EP43 — Mochila
-**Gancho (perda concreta):** "Mochila na mão não reduz nada." (fato `carga-equipada`, já validado) ou "A melhor mochila do jogo você mesmo costura." (conferir).
+**Gancho (perda concreta):** "Mochila guardada no inventário não reduz nada." (`carga-equipada`) ou "A maior mochila do jogo você mesmo costura." (`moc-armacao-receita`).
 
 **Eixos:**
 - **Capacidade** (quanto cabe) × **redução de peso** (quanto alivia) × **peso vazio** × **velocidade de corrida** (mochila grande segura a corrida).
@@ -49,19 +49,29 @@ Perfis que se repetem no arco (o personagem usa o mesmo visual, só muda o equip
 
 **Pontos de equilíbrio para o roteiro:** a Mochila Militar carrega menos que a de armação, mas alivia mais e pesa metade. A de armação é de quem tem Costura e couro (liga com o EP39). O saco na mão serve para a volta do saque, mas tira a arma da mão.
 
-**Fatos necessários:**
-| fato | situação | fonte |
-|---|---|---|
-| mochila só reduz vestida | **validado** `carga-equipada` | carga.md |
-| capacidade/redução de 5 mochilas | **validado** `carga-mochilas` | carga.md |
-| Movimento Restrito (não corre) | **validado** `carga-correr` | carga.md |
-| capacidade/redução/peso/corrida das demais (armação, bornal, colete, ALICE, pochete, sacos) | bruto | `bolsas.md` → validar em `container.txt` |
-| quais espaços combinam (costas + transversal + webbing + pochete) | **checar jar/scripts** | BodyLocations (`media/lua/shared/NPCs/BodyLocations.lua`) |
-| quanto Organizado/Desorganizado muda | **checar jar** | `ItemContainer.getEffectiveCapacity` (ou parecido) |
-| o que a "veloc. corrida" 0,94–0,99 faz na prática | **checar jar** | `RunSpeedModifier` no jar |
-| receitas das mochilas com armação (níveis, couro, armação de madeira) | bruto | `receitas.md` (AssembleAdvancedLargeFramepack, MakeAdvancedLargeFramepackFrame…) |
-| capacidade máxima de um recipiente/limite do inventário | **checar jar** | conferir se cabe no vídeo |
+**Fatos: VALIDADOS (11/12, `info-validada/mochila.md`)**
+| fato | id |
+|---|---|
+| peso da bolsa equipada (vestida **ou na mão**): conteúdo × (1 − redução) + bolsa × 0,3; no inventário pesa tudo | `moc-peso-equipada` |
+| tabela das mochilas (capacidade / redução / peso / corrida) | `moc-tabela` |
+| bornal, transversal, colete, cinto ALICE, pochete, sacos | `moc-extras` |
+| o que combina: costas + transversal + colete (ou pochete) + mãos; o colete não vai com pochete, casaco ou jaqueta volumosa; a mochila não vai com ombreiras | `moc-espacos` |
+| Organizado +30%, Desorganizado −30% (Militar 36 / 19) | `moc-organizado` |
+| cada bolsa deixa mais lento, cheia 1,5× mais (Militar −0,06 → −0,09; Armação −0,04 → −0,06) | `moc-lentidao` |
+| receita da Mochila Grande com Armação (Carpintaria 6 + Costura 7) e como aprender (Alfaiate, Costureiro, revista, Pesquisar Receita) | `moc-armacao-receita`, `moc-armacao-aprender` |
+| exemplo: os mesmos 20 pesam 3,6 na Militar, 6,2 na Armação, 10 no saco na mão e 20 no inventário | `moc-exemplo-20` |
 
+**Correção:** o fato `carga-equipada` (EP23) dizia "só reduz vestida nas costas". O código mostra que **segurar na mão também reduz**. O fato foi corrigido. A fala 4 do roteiro do EP23 ("só funciona vestida nas costas") ficou imprecisa: rever se o EP23 ainda não saiu.
+
+**Achados que mudam o roteiro (equilíbrio):**
+- A Mochila Militar cheia (28) pesa 4,8 no corpo. A Grande com Armação cheia (35) pesa 9,95: leva 7 a mais e pesa o dobro.
+- A Armação deixa **menos lento** que a Militar (corrida 0,96 contra 0,94). Isso é troca real, não só "a Militar é melhor".
+- A Grande de Trilha cheia (22) pesa 4,85, quase igual à Militar cheia, mas leva 6 a menos.
+- Organizado leva a Militar a 36, mais que a Armação sem o traço (35).
+- O saco na mão reduz 50%, mas ocupa a mão da arma.
+- A mochila tira a ombreira do EP42 (ponte para o EP44).
+
+**Gancho candidato (validado):** "Os mesmos 20 de peso: 3,6 na mochila nas costas, 20 guardados no inventário." (`moc-exemplo-20`).
 ---
 
 ## EP44 — Roupa
