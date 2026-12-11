@@ -28,7 +28,7 @@ export const ESTADO: Record<EstadoNota, { nome: string; cor: string }> = {
 }
 const CATEGORIAS: Record<string, string> = {
   personagem: 'Personagem', zumbi: 'Zumbis', animal: 'Animais', animacao: 'Animações', acao: 'Ações v3', efeito: 'Efeitos',
-  cenario: 'Cenários', clima: 'Clima', objeto: 'Objetos', movel: 'Móveis', veiculo: 'Veículos', modelo: 'Modelos', tela: 'Telas', som: 'Sons',
+  cenario: 'Cenários', clima: 'Clima', objeto: 'Objetos', movel: 'Móveis', vegetacao: 'Vegetação', veiculo: 'Veículos', modelo: 'Modelos', tela: 'Telas', som: 'Sons',
 }
 const sem = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 const seg = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`

@@ -11,10 +11,10 @@ export type Tag = { id: string; nome: string; onde: string; cats?: string[] }
 // grupos de categorias
 const ANIMADO = ['personagem', 'zumbi', 'animal', 'animacao', 'acao']    // tem esqueleto e clipe
 const HUMANO = ['personagem', 'zumbi', 'animacao', 'acao']               // tem mãos e roupa
-const MALHA = ['personagem', 'zumbi', 'animal', 'objeto', 'modelo', 'veiculo', 'movel', 'cenario']
-const NO_MUNDO = ['objeto', 'modelo', 'veiculo', 'movel', 'cenario', 'efeito', 'acao']  // posição/rotação no lugar
+const MALHA = ['personagem', 'zumbi', 'animal', 'objeto', 'modelo', 'veiculo', 'movel', 'vegetacao', 'cenario']
+const NO_MUNDO = ['objeto', 'modelo', 'veiculo', 'movel', 'vegetacao', 'cenario', 'efeito', 'acao']  // posição/rotação no lugar
 const COM_TEMPO = ['animacao', 'acao', 'animal', 'efeito', 'clima']     // tem duração / loop
-const COM_LUZ = ['personagem', 'zumbi', 'animal', 'animacao', 'acao', 'objeto', 'modelo', 'veiculo', 'movel', 'cenario', 'clima', 'efeito']
+const COM_LUZ = ['personagem', 'zumbi', 'animal', 'animacao', 'acao', 'objeto', 'modelo', 'veiculo', 'movel', 'vegetacao', 'cenario', 'clima', 'efeito']
 
 export const TAGS: Tag[] = [
   // movimento
@@ -23,7 +23,7 @@ export const TAGS: Tag[] = [
   { id: 'pes', nome: 'Pés / chão', cats: ANIMADO, onde: 'pz.js → AJUSTE_CLIP (raiz e altura)' },
   { id: 'velocidade', nome: 'Velocidade', cats: COM_TEMPO, onde: 'pz.js → AJUSTE_CLIP (velocidade) ou parâmetros do efeito/clima' },
   { id: 'loop', nome: 'Loop / trecho', cats: COM_TEMPO, onde: 'pz.js → AJUSTE_CLIP (início, fim, volta do loop) ou duração do efeito/clima' },
-  { id: 'atravessa', nome: 'Atravessa', cats: [...ANIMADO, 'objeto', 'modelo', 'veiculo', 'movel', 'cenario'], onde: 'pose ou posição: o que encosta no quê' },
+  { id: 'atravessa', nome: 'Atravessa', cats: [...ANIMADO, 'objeto', 'modelo', 'veiculo', 'movel', 'vegetacao', 'cenario'], onde: 'pose ou posição: o que encosta no quê' },
   // aparência
   { id: 'malha', nome: 'Malha / textura', cats: MALHA, onde: 'media/models_X + media/textures pelo pipeline (pipeline/pz/add_meshes.py, add_worlditems.py, add_animais.py) — regra 14' },
   { id: 'roupa', nome: 'Roupa / cor', cats: ['personagem', 'zumbi', 'animacao', 'acao'], onde: 'pz.js (SOBREVIVENTE / ZUMBIS) ou textura do modelo' },
@@ -72,14 +72,14 @@ export const ERROS: Erro[] = [
   { id: 'anim-errada', texto: 'Animação errada', tag: 'animacao', cats: ANIMADO },
   { id: 'mao', texto: 'Mão não segura o item', tag: 'pose', cats: ['acao', 'animacao'] },
   { id: 'pe-desliza', texto: 'Pé desliza ou flutua', tag: 'pes', cats: ANIMADO },
-  { id: 'atravessa', texto: 'Atravessa objeto ou corpo', tag: 'atravessa', cats: [...ANIMADO, 'objeto', 'modelo', 'veiculo', 'movel', 'cenario'] },
+  { id: 'atravessa', texto: 'Atravessa objeto ou corpo', tag: 'atravessa', cats: [...ANIMADO, 'objeto', 'modelo', 'veiculo', 'movel', 'vegetacao', 'cenario'] },
   { id: 'rapida', texto: 'Rápida demais', tag: 'velocidade', cats: COM_TEMPO },
   { id: 'lenta', texto: 'Lenta demais', tag: 'velocidade', cats: COM_TEMPO },
   { id: 'loop', texto: 'Loop com pulo', tag: 'loop', cats: COM_TEMPO },
   { id: 'roupa', texto: 'Roupa ou cor errada', tag: 'roupa', cats: ['personagem', 'zumbi', 'animacao', 'acao'] },
   { id: 'textura', texto: 'Textura errada ou faltando', tag: 'malha', cats: MALHA },
   { id: 'malha', texto: 'Forma feita à mão (o jogo tem a malha)', tag: 'malha', cats: MALHA },
-  { id: 'flutua', texto: 'Flutua ou afunda no chão', tag: 'posicao', cats: ['objeto', 'modelo', 'veiculo', 'movel', 'cenario'] },
+  { id: 'flutua', texto: 'Flutua ou afunda no chão', tag: 'posicao', cats: ['objeto', 'modelo', 'veiculo', 'movel', 'vegetacao', 'cenario'] },
   { id: 'virado', texto: 'Virado para o lado errado', tag: 'rotacao', cats: NO_MUNDO },
   { id: 'tamanho', texto: 'Tamanho errado', tag: 'escala', cats: [...MALHA, 'efeito'] },
   { id: 'fraco', texto: 'Fraco demais', tag: 'intensidade', cats: ['efeito', 'clima'] },

@@ -33,7 +33,7 @@ describe('etiquetas por categoria', () => {
     expect(ids).not.toContain('pose')
   })
   it('todo erro de uma categoria aponta para etiqueta da mesma categoria', () => {
-    for (const c of ['personagem', 'zumbi', 'animal', 'animacao', 'acao', 'efeito', 'cenario', 'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'tela', 'som']) {
+    for (const c of ['personagem', 'zumbi', 'animal', 'animacao', 'acao', 'efeito', 'cenario', 'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'vegetacao', 'tela', 'som']) {
       const tags = tagsDa(c).map((t) => t.id)
       for (const e of errosDa(c)) expect(tags, `${c}/${e.id}`).toContain(e.tag)
     }

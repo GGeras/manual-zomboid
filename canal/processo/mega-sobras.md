@@ -3,6 +3,12 @@
 As frentes "mega" (revisão de elementos por família, 08/12) deixaram trabalho **sem commit** em `C:\Projetos\mz-*`, no PC do Bruno.
 Não chegou na main. Está salvo nas branches de backup abaixo, uma por frente.
 
+**Retomado em 11/12:** móveis (1539), animais (328) e vegetação (92) entraram na main = 1959 itens, todos `a revisar`. **Faltam só cenários e objetos** (antes dos cenários, comparar com os `cenario.base_*` de chão e parede, que a main ganhou em 11/12) (as branches e pastas das três frentes retomadas podem ser apagadas depois de conferir a revisão).
+
+- Portas dos móveis usam `assets/pz/portas_moveis.js` (o `portas.js` da main é o do `add_portas.py`, formato próprio).
+- Itens do `orient.js` mantêm a prévia antiga (`movelManual`); os de `moveis.js` usam `movelJogo` (`catalogo-prev.js`).
+- A ver na revisão: sofá de 2 ladrilhos (`movel.furniture_seating_indoor_03_33`) com fresta no encosto.
+
 | frente | branch de backup | itens novos | o que é |
 |---|---|---|---|
 | móveis | `claude/sobra-mega-moveis` | **1539** `movel.*` | Sprites de móvel do jogo (decoração de parede, restaurante, tapetes, comunidade, crafted, assentos, lixo, luminárias, comércio…) como caixa 3D com o sprite. Também `portas3d.js` + `assets/pz/portas.js` (portas), `add_moveis.py` e `glbparse.py`. |
