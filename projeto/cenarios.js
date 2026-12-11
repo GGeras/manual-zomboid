@@ -24,7 +24,7 @@ const OLHO = new THREE.Vector3(1, .82, 1).normalize();   // = DIR do engine (câ
 const comLotes = (lotes, fn) => window.__TILES.push((async () => { try { for (const c of lotes) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default); fn(); } catch (e) { console.warn('cenarios lotes:', e); } })());
 // põe a malha CENTRADA em (x, z) com a base em y. deita: escolhe a posição mais baixa (arma/faca deitada). sobre: móvel (C.obj) em que está em
 // cima — anda para a câmera até sair da caixa dele (na tela fica no mesmo lugar). frente: [cx, cz] de um móvel composto (mesa grande) que o desenho não pode cobrir.
-function solto(C, me, x, y, z, o = {}) { const g = new THREE.Group(), w = new THREE.Group(); w.add(me); g.add(w);
+export function solto(C, me, x, y, z, o = {}) { const g = new THREE.Group(), w = new THREE.Group(); w.add(me); g.add(w);
   const caixa = () => { g.updateMatrixWorld(true); return new THREE.Box3().setFromObject(g); };
   if (o.deita) { let melhor = null; [[0, 0], [Math.PI / 2, 0], [0, Math.PI / 2]].forEach(([rx, rz]) => { w.rotation.set(rx, 0, rz); const h = caixa().getSize(new THREE.Vector3()).y; if (!melhor || h < melhor.h - 1e-4) melhor = { h, rx, rz }; });
     w.rotation.set(melhor.rx, 0, melhor.rz); }

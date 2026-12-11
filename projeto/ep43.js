@@ -1,42 +1,40 @@
-// EP 43 — Mochila — cenas 3D (rascunho v1, 11/12/2026). Lugar: casaDentro() (nicho "Interior da casa"), luz do EP37 (tarde, só as janelas).
+// EP 43 — Mochila — cenas 3D (rascunho v1, 11/12/2026). Lugar: casaDentro() (nicho "Interior da casa"), luz do EP41/42 (fim de tarde).
 // Mesa grande do jogo (furniture_tables_high_01_8) no tapete da sala com as mochilas em cima (malhas do jogo); Mochila com Armação no chão
 // encostada na mesa; sacos no chão junto da porta; Bornal e Colete de Carga no tapete, perto da poltrona.
 // Mochila nas costas = malha do jogo com pele (PZ.vestir): Militar (M_ALICE_Pack), Grande com Armação (M_CraftedFramepack_Lrg3),
 // Grande de Trilha (a do SOBREVIVENTE), Bornal (M_Satchel_New) e Colete de Carga (Bob_ChestRig). Saco de Lixo na mão = malha do chão no osso da mão.
 import { THREE, PZ, pose, S, light, scene, U } from './engine.js';
 import { run } from './ep3d.js';
-import { casaDentro, luzInterior, tileLuz, camOn, clima, clarao, rota, VEL } from './cenarios.js';
+import { casaDentro, solto, tileLuz, camOn, clima, clarao, rota, VEL } from './cenarios.js';
 import { aberturaZumbi } from './animacoes.js';
 const { clamp, lerp, easeOut, face } = U;
 
 window.EP.abertura = aberturaZumbi;
 const CASA = casaDentro(-60, 80), KC = CASA.C, K = KC.at;
-const TARDE = luzInterior(KC, { janelas: [['N', 3], ['W', 3]], hora: 'tarde', frestas: true });
 S.g.traverse(o => { o.renderOrder = 2; });
 
-// ---------- mesa grande na sala (centro do tapete) ----------
-const MI = 2, MJ = 2, MESA = KC.obj('furniture_tables_high_01_8', MI, MJ), TOPO = () => MESA.userData.h;
-// objeto do jogo apoiado (local da cena: i, j); y = altura do apoio; deita = maior face para baixo
-const apoia = (me, i, j, y, ry = 0, deita = false) => { const g = new THREE.Group(), w = new THREE.Group(); w.add(me); g.add(w);
-  if (deita) w.rotation.x = -Math.PI / 2; g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g), c = bb.getCenter(new THREE.Vector3());
-  w.position.set(-c.x, -bb.min.y, -c.z); g.position.set(i, y, j); g.rotation.y = ry; g.traverse(m => { m.castShadow = true; }); KC.G.add(g); return g; };
-const bolsa = (n, t, i, j, y, ry, deita) => apoia(PZ.propMesh(n, t), i, j, y, ry, deita);
-// mochilas na mesa (deitadas, abertas para a câmera) e a de Armação no chão, encostada na mesa
-bolsa('bag_alice', 'alicepack_green', MI - .2, MJ - .1, TOPO(), .5, true);
-bolsa('bag_bighiking', 'bighikingbaggreen', MI + .22, MJ + .12, TOPO(), -.4, true);
-const ARMACAO_CHAO = bolsa('bag_framepack3', 'bag_framepack3', MI - .75, MJ + .35, .03, Math.PI / 2);
-bolsa('bag_hiking', 'hikingbaggreen', MI + .3, MJ + .85, .03, 1.1);
+// ---------- mesa grande na sala: as 2 metades do jogo (_8 + _9) num desenho só, no CENTRO do tapete 5×5 (centro 3, 3) ----------
+// (11/12, Bruno: "mesa cortada pela metade, faltando textura" — só a _8 era a metade esquerda)
+const MX = 3, MZ = 3, MESA_Y = .85;   // centro e altura do tampo (a mesma família da mesa da cozinha)
+KC.junto([['furniture_tables_high_01_8', 0, 0], ['furniture_tables_high_01_9', 1, 0]], MX - .5, MZ);
+// objeto do jogo apoiado (solto: deita = maior face para baixo; frente = desenha na frente do desenho da mesa)
+const naMesa = (me, x, z, ry, deita) => solto(KC, me, x, MESA_Y, z, { ry, deita, frente: [MX, MZ] });
+const noChao = (me, x, z, ry, deita) => solto(KC, me, x, .045, z, { ry, deita });
+naMesa(PZ.propMesh('bag_alice', 'alicepack_green'), MX - .45, MZ - .05, .5, true);
+naMesa(PZ.propMesh('bag_bighiking', 'bighikingbaggreen'), MX + .35, MZ + .02, -.4, true);
+noChao(PZ.propMesh('bag_framepack3', 'bag_framepack3'), MX - 1.3, MZ + .35, Math.PI / 2);   // Mochila com Armação em pé, encostada na cabeceira oeste da mesa
+noChao(PZ.propMesh('bag_hiking', 'hikingbaggreen'), MX - .4, MZ + .75, 1.1);
 const SACO = PZ.attach(S, 'Bip01_Prop2', new THREE.Group()); SACO.visible = false;
 // carga espalhada na mesa (latas, garrafas) saindo das mochilas
 window.__TILES.push((async () => { try {
   for (const c of ['Junk', 'Container', 'Bag']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
   const it = (n, t, s = 1.94) => PZ.itemModel(n, t, s);
-  [[.05, -.25, .2], [.15, -.05, 1.1], [-.05, .2, 2.0]].forEach(([di, dj, ry]) => apoia(it('tincanempty'), MI + di, MJ + dj, TOPO(), ry));
-  [[.35, -.3], [.42, -.18]].forEach(([di, dj], k) => apoia(PZ.itemModel('waterbottle', 'waterbottle'), MI + di, MJ + dj, TOPO(), k));
+  [[-.05, .22, .2], [.08, .05, 1.1], [-.12, -.12, 2.0]].forEach(([dx, dz, ry]) => naMesa(it('tincanempty'), MX + dx, MZ + dz, ry));
+  [[.78, -.12], [.82, .12]].forEach(([dx, dz], k) => naMesa(PZ.itemModel('waterbottle', 'waterbottle'), MX + dx, MZ + dz, k));
   // sacos cheios no chão da sala, do lado aberto (junto da porta a parede do quarto escondia a cena)
-  apoia(it('garbagebag_ground'), 3.75, 3.85, .045, .4); apoia(it('bag_gunny_ground'), 4.35, 4.15, .045, -.3);
+  noChao(it('garbagebag_ground', undefined, 1.4), 4.15, 4.4, .4); noChao(it('bag_gunny_ground'), 4.8, 4.55, -.3);
   // no tapete, perto da poltrona: bornal de couro e colete de carga
-  apoia(it('satchel_leather_ground'), 1.25, 4.55, .045, .7); apoia(it('chestrig_ground'), 1.6, 5.05, .045, -.5);
+  noChao(it('satchel_leather_ground'), 1.25, 4.55, .7, true); noChao(it('chestrig_ground'), 1.75, 5.05, -.5, true);
   // saco de lixo na mão (cena 15): a malha do chão no osso da mão esquerda
   SACO.add(it('garbagebag_ground', undefined, .7)); SACO.children[0].position.set(0, -.12, 0);   // tamanho de saco na mão (a malha do chão na escala do chão cobria o corpo)
 } catch (e) { console.warn('ep43 lotes:', e); } })());
@@ -52,14 +50,19 @@ const V = {
 const veste = (...k) => { Object.entries(V).forEach(([n, m]) => m.visible = k.includes(n)); if (PACK) PACK.visible = k.includes('trilha');
   SACO.visible = k.includes('saco'); S.bat.visible = false; if (S.hammer) S.hammer.visible = false; };
 
-// ---------- luz (a do EP37) ----------
-const dentro = f => { TARDE.off(); clima('', 0); clarao(0); light('dawn'); KC.show(); TARDE.set(f); tileLuz('#b0a594'); };
+// ---------- luz do EP41/42 (fim de tarde: sprites neutros-frios levemente escuros, céu azulado + sol baixo alaranjado nas malhas, vinheta NEUTRA leve) ----------
+// sem fonte quente (não há fogo na sala); constante no vídeo inteiro (qualidade-de-take: luz constante, sem filtro de cor)
+const gl0 = document.getElementById('gl');
+{ const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:radial-gradient(ellipse 70% 52% at 50% 56%, rgba(255,255,255,1) 0%, rgba(226,226,234,1) 62%, rgba(150,152,168,1) 100%)'; gl0.parentNode.insertBefore(d, gl0.nextSibling); }
+const dentro = () => { clima('', 0); clarao(0); light('dawn'); KC.show();
+  scene.traverse(o => { if (o.isHemisphereLight) { o.intensity = 1.75; o.color.set('#b4bccd'); o.groundColor.set('#2c2a28'); } if (o.isDirectionalLight) { o.intensity = 2.9; o.color.set('#ffb070'); } });
+  tileLuz('#d2d4dc'); };
 
 // ---------- pontos ----------
 const CAM = Math.PI / 4;   // de frente para a câmera (ela fica em +x +z)
-const MESA_P = K(MI + 1.2, MJ - .25), FOCO_M = K(MI + .95, MJ + .05), RYM = face(MESA_P.x, MESA_P.z, K(MI, MJ).x, K(MI, MJ).z);
+const MESA_P = K(MX + 1.45, MZ - .15), FOCO_M = K(MX + .5, MZ + .15), RYM = face(MESA_P.x, MESA_P.z, K(MX, MZ).x, K(MX, MZ).z);   // na ponta leste da mesa
 const IDA = [[K(5.1, 1.1).x, K(5.1, 1.1).z], [K(5.1, 3.0).x, K(5.1, 3.0).z]];   // faixa livre a leste do tapete (sem saco nem mesa no caminho)
-const PORTA = K(4.75, 3.25), SALA = K(4.3, 2.4);
+const PORTA = K(4.85, 3.7), SALA = K(4.5, 1.6);
 const SY = .64;
 const clip = (name, lf, o = {}) => { pose(S, Object.assign({ ry: CAM, clip: [name, lf, o.loop !== false] }, o)); PZ.apoiar(S, 0); };
 // parado: vira suave do rumo da chegada (ry0) para a câmera
@@ -89,7 +92,7 @@ const TOMADAS = [
   // 8 a troca: a de Armação anda pela sala
   (lf, f, len, c) => { veste('armacao'); vaiVolta(lf, len, 's_walk'); camOn(c, S.g.position.x - .4, S.g.position.z - .4, 6.8, SY); },
   // 9 receita: de frente para a mesa (a armação no chão ao lado)
-  (lf, f, len, c) => { veste(); clip('s_idle', lf, { x: MESA_P.x, z: MESA_P.z, ry: RYM }); foco(c, K(MI + .5, MJ + .6), 6.2); },
+  (lf, f, len, c) => { veste(); clip('s_idle', lf, { x: MESA_P.x, z: MESA_P.z, ry: RYM }); foco(c, K(MX + .5, MZ + .3), 6.2); },
   // 10 aprender
   (lf, f, len, c) => { veste(); parado(MESA_P, lf); foco(c, MESA_P); },
   // 11 a do meio: Grande de Trilha

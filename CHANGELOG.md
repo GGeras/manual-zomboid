@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-11 · bruno (Claude) · EP43 rascunho v2: luz do EP41/42 (fim de tarde, sprites neutros, sol baixo nas malhas, vinheta neutra; sai a luzInterior do EP37); mesa inteira do jogo (_8 + _9 num desenho só) no centro do tapete; objetos apoiados com `solto` (agora exportado em `cenarios.js`): deitados de verdade e desenhados na frente da mesa; chão reorganizado.
 - 2026-12-11 · bruno (Claude) · EP43 rascunho v1: `projeto/ep43.{html,cfg.js,js}` (casaDentro, mesa grande com as mochilas, carga na mesa, sacos no chão; mochila certa nas costas por cena); malhas do jogo novas: M_alicepack, M_framepack3, M_satchel, M_chestrig (vestidas) e bag_framepack3/frame_framepack3 (chão); `branches.txt` 43; EP44 ganha a fala do peso (`rou-lenta-peso`).
 - 2026-12-11 · bruno (Claude) · Validado no jar B42.22: `rou-corrida` (tooltip mostra corrida da roupa, movimento não usa), `rou-lenta-peso` (lentidão vem do moodle de Carga), `rou-desconforto-soma`.
 - 2026-12-11 · bruno (Claude) · Roteiros v1 EP43 mochila, EP44 roupa, EP45 arma (`roteiros/ep43-45`, `projeto/ep43-45.ep.json` com prompt ElevenLabs e post), cenário com itens na mesa/cama/bancada e lista do catálogo (aprovado, a revisar, criar); fato `moc-cheia`; `rou-corrida` volta para rascunho.
