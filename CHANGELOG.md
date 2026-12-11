@@ -10,6 +10,10 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 - 2026-12-11 · jose (Claude) · Móveis 3D: formatos micro-ondas, vaso, balcão de canto (L, lado escolhido pelo contorno), cama e mesa de 2+ ladrilhos (desenhos do grupo colados como o jogo); famílias microondas, banheiro, cantos, camas, escrivaninhas (142 móveis, 130 modelos). Episódios: `C.obj(..., { m3d: true })` ou `EP.m3d = true` usa o modelo 3D; sem modelo = caixa projetada (`tiles.js`).
 - 2026-12-11 · jose (Claude) · Móveis 3D: `moveis3d.py --familia todas` (FAMILIAS: balcões, geladeiras, lavanderia, fogões, armários, estantes; micro-ondas e vaso ficam fora por contorno), 95 móveis em 83 modelos.
 - 2026-12-11 · jose (Claude) · Móveis 3D: família balcões (retos + aéreos do moveis.js, 51 modelos) em `moveis3d.py --familia balcoes`; tipo `balcao` (corpo, rodapé recuado, tampo); face sem desenho na cor média da peça em vez de cinza; contorno < 0,8 fica fora.
+- 2026-12-11 · bruno (Claude) · Catálogo: prévias das frentes mega na Central (1224 renderizadas, 1288 enviadas); conferência: 4653 itens com prévia, 0 pendência.
+
+- 2026-12-11 · bruno (Claude) · Catálogo: sobras mega de cenários e objetos na main. 28 `textura.*` (categoria nova na Central: grama, areia, argila, água, neve, telhados, empena, paredes de toras/madeira/comercial/banheiro, tapetes; sem as que os `cenario.base_*` já cobrem), 8 objetos (katana, facão, M16, lança, luneta x2, cinto ALICE, maçã podre, barbante: `add_itens.py` aceita arma pela malha da mão, peça na arma e variante podre; `fbxbin.py` lê malha sem UV) e 15 `modelo.*` de armadura do EP42 que faltavam no `catalogo.json`.
+
 - 2026-12-11 · jose (Claude) · EP42 final: render 1080×1920, capa v5 (grupo FORJA, esquerda: "PLACAS / NÃO PROTEGEM MAIS", cena 42 em capa3d.js), post no ep.json (instrucoes.txt).
 
 - 2026-12-11 · jose (Claude) · EP42 v3.6: armaduras corporais dentro do tampo (00:52 voando); roteiro aprovado; render final, capa e instrucoes.txt.
