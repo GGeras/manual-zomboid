@@ -78,7 +78,9 @@ function m3dGrupo(name, o) { const d = m3dDados(), it = d && d.itens[name]; if (
   r.rotation.y = it.base * Math.PI / 2; if (it.c) r.position.set(it.c[0], 0, it.c[1]); g.add(r);
   // quem põe algo em cima (o.sobre) lê a caixa da peça em geometry: a do modelo, sem desenhar
   g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(r), sz = bb.getSize(new THREE.Vector3()), ce = bb.getCenter(new THREE.Vector3());
-  g.geometry = new THREE.BoxGeometry(sz.x, sz.y, sz.z).translate(ce.x, ce.y, ce.z); g.userData.h = sz.y; return g; }
+  g.geometry = new THREE.BoxGeometry(sz.x, sz.y, sz.z).translate(ce.x, ce.y, ce.z); g.userData.h = sz.y;
+  g.material = new THREE.MeshBasicMaterial();   // quem mexe no material da caixa (cenários antigos) não quebra; peça com material próprio usa { m3d: false }
+  return g; }
 
 // móvel de vários ladrilhos (mesa): as peças compostas num desenho só, como o jogo desenha (sem fresta na junção). partes = [[nome, di, dj]]
 function composto(partes) { const k = partes.map(p => p.join(',')).join('+'); if (TEX[k]) return TEX[k];
