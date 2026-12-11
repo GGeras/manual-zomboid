@@ -188,6 +188,31 @@ const ouvintes = new Set<() => void>()
 /** Avisa quando algum sprite de piso/parede termina de carregar (o visor remonta a cena). */
 export function aoCarregarSprite(f: () => void) { ouvintes.add(f); return () => { ouvintes.delete(f) } }
 
+/** Estica as bordas do desenho 3 px para fora: na quina do ladrilho não sobra pixel transparente nem franja clara. */
+function sangrar(im: HTMLImageElement) {
+  const c = document.createElement('canvas')
+  c.width = im.width; c.height = im.height
+  const x = c.getContext('2d', { willReadFrequently: true })!
+  x.drawImage(im, 0, 0)
+  const D = x.getImageData(0, 0, c.width, c.height), d = D.data, W = c.width, H = c.height
+  const cheio = new Uint8Array(W * H)
+  for (let i = 0; i < W * H; i++) cheio[i] = d[i * 4 + 3] > 200 ? 1 : 0
+  for (let passo = 0; passo < 3; passo++) {
+    const antes = cheio.slice()
+    for (let i = 0; i < W * H; i++) {
+      if (antes[i]) continue
+      const col = i % W
+      const j = [col > 0 ? i - 1 : -1, col < W - 1 ? i + 1 : -1, i - W, i + W].find((v) => v >= 0 && v < W * H && antes[v])
+      if (j === undefined) continue
+      d.copyWithin(i * 4, j * 4, j * 4 + 3)
+      d[i * 4 + 3] = 255
+      cheio[i] = 1
+    }
+  }
+  x.putImageData(D, 0, 0)
+  return c
+}
+
 /** Sprite já carregado, ou null (e começa a baixar). O montador usa a cor de teste enquanto isso. */
 export function spriteTile(nome: string): SpriteTile | null {
   if (spritesProntos.has(nome)) return spritesProntos.get(nome) ?? null
@@ -197,7 +222,7 @@ export function spriteTile(nome: string): SpriteTile | null {
     const m = meta?.[nome]
     const im = m ? await imagem(`tiles/${nome}.png`) : null
     if (!m || !im) return
-    const t = new THREE.Texture(im)
+    const t = new THREE.Texture(sangrar(im))
     t.colorSpace = THREE.SRGBColorSpace
     t.generateMipmaps = false
     t.minFilter = t.magFilter = THREE.LinearFilter
@@ -289,19 +314,22 @@ type Parte = {
   espelho: boolean; ossos: string[]; inv: number[]; si: number[]; sw: number[]
 }
 type Figura = { esq: string; anim: string; anims: string[]; partes: Parte[] }
+/** Peça parada: sem esqueleto, texturas repetidas uma vez só; `gira` = placa (árvore, mato) que fica de frente para a câmera. */
+type ParteParada = Pick<Parte, 'pos' | 'uv' | 'cor' | 'idx' | 'flip' | 'tinta' | 'luz'> & { t?: number; op?: number; add?: boolean; gira?: [number, number, number] }
+type Parada = { texs: string[]; partes: ParteParada[] }
 /** d: base64 int16 [quadros][ossos][12] (3x3 ×16000 e posição ×4000); periodo e passo em quadros de 30 por segundo */
 type Clipe = { periodo: number; passo: number; ossos: string[]; d: string }
 const FIGURAS = new Set(['animal', 'zumbi', 'personagem'])
-const fichas = new Map<string, Promise<Figura | null>>()
+const fichas = new Map<string, Promise<(Figura & Partial<Parada>) | null>>()
 const ficha = (id: string) => {
   let p = fichas.get(id)
-  if (!p) { p = baixarJSON<Figura>(`figuras/v2/${id}.json`).catch(() => null); fichas.set(id, p) }
+  if (!p) { p = baixarJSON<Figura>(`figuras/v3/${id}.json`).catch(() => null); fichas.set(id, p!) }
   return p
 }
 /** Animações do jogo que a figura sabe fazer (a primeira é a de ficar parada). */
 export async function animacoesDaFigura(id: string): Promise<string[]> {
   const f = await ficha(id)
-  return f ? [f.anim, ...f.anims.filter((a) => a !== f.anim)] : []
+  return f?.anim ? [f.anim, ...f.anims.filter((a) => a !== f.anim)] : []
 }
 
 const animadores = new WeakMap<THREE.Skeleton, (segundos: number) => void>()
@@ -309,6 +337,7 @@ const animadores = new WeakMap<THREE.Skeleton, (segundos: number) => void>()
 export function animar(raiz: THREE.Object3D, segundos: number) {
   const feitos = new Set<(s: number) => void>()
   raiz.traverse((o) => {
+    if (o.userData.mover) feitos.add(o.userData.mover as (s: number) => void)   // chuva e neve
     const f = o instanceof THREE.SkinnedMesh ? animadores.get(o.skeleton) : undefined
     if (f) feitos.add(f)
   })
@@ -333,12 +362,67 @@ function ossosDoClipe(c: Clipe) {
   return { bones, mover }
 }
 
+function montarParada(f: Parada) {
+  const raiz = new THREE.Group()
+  const maps = new Map<string, THREE.Texture>()
+  for (const p of f.partes) {
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p.pos, 3))
+    if (p.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(p.uv, 2))
+    if (p.cor) g.setAttribute('color', new THREE.Float32BufferAttribute(p.cor, 3))
+    g.setIndex(p.idx)
+    g.computeVertexNormals()
+    g.userData.compartilhado = true
+    let map: THREE.Texture | null = null
+    if (p.t !== undefined) {
+      const chave = `${p.t}|${p.flip ?? true}`
+      map = maps.get(chave) ?? null
+      if (!map) {
+        map = textura(f.texs[p.t])
+        map.flipY = p.flip ?? true
+        maps.set(chave, map)
+      }
+    }
+    const vazado = p.op !== undefined || p.add
+    const base = {
+      map, color: p.tinta, vertexColors: !!p.cor, side: THREE.DoubleSide,
+      ...(vazado ? { transparent: true, opacity: p.op ?? 1, depthWrite: false, blending: p.add ? THREE.AdditiveBlending : THREE.NormalBlending } : { alphaTest: 0.5 }),
+    }
+    const me = new THREE.Mesh(g, p.luz ? new THREE.MeshLambertMaterial(base) : new THREE.MeshBasicMaterial(base))
+    me.receiveShadow = true
+    me.castShadow = !vazado
+    if (p.gira) { me.position.set(...p.gira); me.userData.gira = true; raiz.userData.placa = true }
+    raiz.add(me)
+  }
+  return raiz
+}
+
+/** Vira as placas (árvores, matos) de frente para a câmera; chamar antes de desenhar. */
+export function virarPlacas(raiz: THREE.Object3D, camera: THREE.Camera) {
+  const d = camera.getWorldDirection(new THREE.Vector3()), alvo = Math.atan2(-d.x, -d.z)
+  const q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ')
+  raiz.traverse((o) => {
+    if (!o.userData.gira || !o.parent) return
+    e.setFromQuaternion(o.parent.getWorldQuaternion(q))
+    o.rotation.y = alvo - e.y
+  })
+}
+
+/** Lugar pronto dos episódios (rua, floresta…): vem com o centro no ladrilho (0, 0). */
+export function carregarLugar(nome: string): Promise<THREE.Object3D | null> {
+  return memo(`lugar#${nome}`, async () => {
+    const f = await baixarJSON<Parada>(`figuras/v3/lugar/${nome}.json`)
+    return f ? montarParada(f) : null
+  })
+}
+
 function figura(id: string, anim?: string) {
   return memo(`figura#${id}#${anim ?? ''}`, async () => {
     const f = await ficha(id)
     if (!f) return null
+    if (f.texs) return montarParada(f as unknown as Parada)
     const clip = anim?.replace(/^animacao\./, '')
-    const c: Clipe | null = !f.anim ? { periodo: 1, passo: 1, ossos: [], d: '' } : await baixarJSON<Clipe>(`figuras/v2/anim/${f.esq}/${clip && f.anims.includes(clip) ? clip : f.anim}.json`)
+    const c = await baixarJSON<Clipe>(`figuras/v3/anim/${f.esq}/${clip && f.anims.includes(clip) ? clip : f.anim}.json`)
     if (!c) return null
     const { bones, mover } = ossosDoClipe(c)
     const raiz = new THREE.Group()
@@ -360,7 +444,7 @@ function figura(id: string, anim?: string) {
       // ossos fora da cena (posição pronta por quadro): o modo "detached" deixa o objeto girar e andar normalmente
       me.bindMode = THREE.DetachedBindMode
       me.bind(new THREE.Skeleton(p.ossos.map((n) => bones.get(n) ?? bones.get('')!), p.ossos.map((_, i) => new THREE.Matrix4().fromArray(p.inv, i * 16))), new THREE.Matrix4())
-      if (f.anim) animadores.set(me.skeleton, mover)
+      animadores.set(me.skeleton, mover)
       me.frustumCulled = false
       me.castShadow = me.receiveShadow = true
       raiz.add(me)
@@ -369,8 +453,9 @@ function figura(id: string, anim?: string) {
   })
 }
 
-/** Portas, portões de cerca e objetos parados do jogo: vão assados como as figuras, sem esqueleto. */
-export const pecaParada = (arquivo?: string) => /^assets\/pz\/(portas\.js#porta_|isoobjetos\.js#)/.test(arquivo ?? '')
+/** Portas, objetos parados, roupa/cabelo solto e peças montadas por código: vão assados, sem esqueleto. */
+export const pecaParada = (arquivo?: string) =>
+  /^(assets\/pz\/(portas\.js#porta_|isoobjetos\.js#|models\.js#[MF]_(?!body$))|cenarios\.js#(arvore|ARBUSTO|arbustoFruta)$|sets\.js#(collector|bottle|itPlanks|itBags)$)/.test(arquivo ?? '')
 
 /** Malha do jogo para um item do catálogo; null = marcador. */
 export function modeloDoItem(i: { id: string; categoria: string; arquivo?: string }, anim?: string): Promise<THREE.Object3D | null> {
@@ -389,6 +474,7 @@ export function modeloDoItem(i: { id: string; categoria: string; arquivo?: strin
 
 /** Tiles que a malha ocupa (arredonda para cima, mínimo 1). */
 export function tamanhoDoModelo(o: THREE.Object3D): [number, number] {
+  if (o.getObjectByProperty('type', 'Mesh') && (o.userData.placa || o.children.some((c) => c.userData.placa))) return [1, 1]   // árvore: a copa passa do tile
   const s = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3())
   return [Math.max(1, Math.ceil(s.x - 0.05)), Math.max(1, Math.ceil(s.z - 0.05))]
 }

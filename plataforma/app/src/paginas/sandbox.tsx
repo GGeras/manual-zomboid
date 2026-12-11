@@ -4,6 +4,7 @@ import { useCatalogo, useNichos } from '../dados'
 import { opcoesNichos } from '../nichos'
 import type { ItemCatalogo } from '../tipos'
 import {
+  CLIMAS, LUGARES, TERRENO_LUGAR, type Clima,
   abrirParede, avisos, bordaValida, chaveParede, colocar, conflito, definirAndares, desfazer, definirAnimacao, duplicar, girar,
   iniciarHistorico, lerCena, linhaParede, bordasDaLinha, mover, novaCena, objetoNoTile, pintarPiso, redimensionar,
   redimensionarTerreno, refazer, registrar, remover, comHora, type Cena, type Historico, type Rot,
@@ -14,7 +15,7 @@ import { combina, comRecente, grupoDoItem, lerRecentes, nomeCurto } from '../san
 import { MARCADOR, TEXTURAS_PAREDE, TEXTURAS_PISO } from '../sandbox/montador'
 import { Miniatura, MiniaturaItem } from '../sandbox/miniatura'
 import { estadoSol, formatarHora, NASCER, POR } from '../sandbox/sol'
-import { animacoesDaFigura, aoCarregarSprite, modeloDoItem, pecaParada, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
+import { animacoesDaFigura, aoCarregarSprite, carregarLugar, modeloDoItem, pecaParada, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
 import { ALTURA_ANDAR } from '../sandbox/montador'
 import { Visor, type Ponto, type Previa } from '../sandbox/visor'
 import type * as THREE from 'three'
@@ -109,6 +110,17 @@ export function Sandbox() {
   }, [porId])
   useEffect(() => { for (const o of cena.objetos) pedirModelo(o.item, o.anim) }, [cena.objetos, pedirModelo])
   useEffect(() => { if (item) pedirModelo(item.id) }, [item, pedirModelo])
+  const [lugarPronto, setLugarPronto] = useState<{ nome: string; obj: THREE.Object3D } | null>(null)
+  useEffect(() => {
+    let vale = true
+    const nome = cena.lugar
+    if (nome) carregarLugar(nome).then((obj) => {
+      if (!vale) return
+      if (obj) setLugarPronto({ nome, obj })
+      else setMsg('Lugar pronto ainda não subido')
+    })
+    return () => { vale = false }
+  }, [cena.lugar])
   const escolher = (i: ItemCatalogo) => { setItem(i); setFerr('objeto'); setSel(null); setAba('catalogo') }
   /** Ocupação inicial: a da malha (se já carregou), senão a padrão da categoria. */
   const tamanhoInicial = (i: ItemCatalogo): [number, number] => {
@@ -121,8 +133,8 @@ export function Sandbox() {
   useEffect(() => aoCarregarSprite(() => setSpritesVersao((v) => v + 1)), [])
 
   useEffect(() => {
-    visor.current?.atualizar(cena, andar, { selecionado: sel, modelo: (o) => (modelos.get(chaveModelo(o.item, o.anim)) ?? modelos.get(o.item))?.clone() ?? null, sprite: spriteTile })
-  }, [cena, andar, sel, modelos, spritesVersao])
+    visor.current?.atualizar(cena, andar, { selecionado: sel, modelo: (o) => (modelos.get(chaveModelo(o.item, o.anim)) ?? modelos.get(o.item))?.clone() ?? null, sprite: spriteTile, lugar: (n) => (lugarPronto?.nome === n ? lugarPronto.obj.clone() : null) })
+  }, [cena, andar, sel, modelos, spritesVersao, lugarPronto])
   useEffect(() => { if (andar >= cena.andares) setAndar(cena.andares - 1) }, [cena.andares, andar])
   useEffect(() => { if (sel && !cena.objetos.some((o) => o.uid === sel)) setSel(null) }, [cena, sel])
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2800); return () => clearTimeout(t) }, [toast])
@@ -288,7 +300,7 @@ export function Sandbox() {
 
   // ---------- arquivo ----------
   const naoSalvo = salvo !== cena
-  const vazio = !cena.pisos.length && !cena.paredes.length && !cena.objetos.length
+  const vazio = !cena.lugar && !cena.pisos.length && !cena.paredes.length && !cena.objetos.length
   const [salvando, setSalvando] = useState(false)
   async function salvarAgora() {
     if (salvando) return
@@ -315,6 +327,15 @@ export function Sandbox() {
     const perde = cena.pisos.length - n.pisos.length + cena.paredes.length - n.paredes.length + cena.objetos.length - n.objetos.length
     if (perde && !confirm(`O terreno menor apaga ${perde} peça(s) que ficariam fora. Continuar?`)) return
     aplicar(n)
+  }
+  function escolherLugar(nome: string) {
+    if (!nome) { const { lugar: _, ...sem } = cena; aplicar(sem); return }
+    const n = redimensionarTerreno(cena, Math.max(cena.largura, TERRENO_LUGAR.largura), Math.max(cena.profundidade, TERRENO_LUGAR.profundidade))
+    aplicar({ ...n, lugar: nome })
+  }
+  function escolherClima(nome: string) {
+    const { clima: _, ...sem } = cena
+    aplicar(nome ? { ...sem, clima: nome as Clima } : sem)
   }
   function carregar(c: Cena, novoId: string) {
     setHist(iniciarHistorico(c)); setId(novoId); setSalvo(c); setSel(null); setAndar(0)
@@ -472,6 +493,20 @@ export function Sandbox() {
                   className={`w-full rounded-md border bg-noite px-2 py-1 text-xs ${cena.nicho ? 'border-borda' : 'border-alerta'}`}>
                   <option value="">Escolher nicho…</option>
                   {opcoesNichos(Object.values(nichos)).map((n) => <option key={n}>{n}</option>)}
+                </select>
+              </Linha>
+              <Linha rotulo="Lugar pronto" ajuda="cenário dos episódios no centro do terreno; some escolhendo Nenhum">
+                <select value={cena.lugar ?? ''} onChange={(e) => escolherLugar(e.target.value)}
+                  className="w-full rounded-md border border-borda bg-noite px-2 py-1 text-xs">
+                  <option value="">Nenhum</option>
+                  {Object.entries(LUGARES).map(([k, nome]) => <option key={k} value={k}>{nome}</option>)}
+                </select>
+              </Linha>
+              <Linha rotulo="Clima" ajuda="aqui é prévia; no vídeo vale o desenho dos episódios">
+                <select value={cena.clima ?? ''} onChange={(e) => escolherClima(e.target.value)}
+                  className="w-full rounded-md border border-borda bg-noite px-2 py-1 text-xs">
+                  <option value="">Normal</option>
+                  {Object.entries(CLIMAS).map(([k, nome]) => <option key={k} value={k}>{nome}</option>)}
                 </select>
               </Linha>
               <Linha rotulo="Andares"><span className="text-osso-2">{cena.andares}</span><span className="hud text-apagado">(troque no canto do visor)</span></Linha>

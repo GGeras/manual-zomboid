@@ -22,5 +22,12 @@ for (const id of ids) {
     }
   } catch (e) { console.log(id + ': ' + String(e.message).split('\n')[0]); }
 }
+if (process.argv.length <= 2) {
+  fs.mkdirSync('out/figuras/lugar', { recursive: true });
+  for (const nome of await p.evaluate(() => window.__lugares)) {
+    try { fs.writeFileSync(`out/figuras/lugar/${nome}.json`, JSON.stringify(await p.evaluate(n => window.__lugar(n), nome))); }
+    catch (e) { falhas++; console.log(`lugar ${nome}: ` + String(e.message).split('\n')[0]); }
+  }
+}
 console.log(`${ok} de ${ids.length} figura(s) e ${clipes} animação(ões) em out/figuras (${falhas} falha(s))`);
 await b.close(); process.exit(ok === ids.length && !falhas ? 0 : 1);

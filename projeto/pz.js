@@ -358,6 +358,13 @@ export function porta(k) { const n = 'porta_' + k, m = MODELS.mesh[n]; if (!m) t
   if (m.idx.length) { const me = parte(n); me.position.set(-px, -py, -pz); dob.add(me); }
   if (MODELS.mesh[n + '__fixo']) g.add(parte(n + '__fixo'));   // poste do portão (osso PostBone): não gira
   g.userData.porta = k; g.userData.abrir = a => { dob.rotation.y = a; }; return g; }
+// roupa, mochila ou cabelo SOLTO, na pose de repouso do esqueleto (o mesmo desenho que veste o boneco)
+export function pecaDeRoupa(nome, texNome) { const sex = nome[0] === 'F' ? 'F' : 'M', { s } = info(sex), m = MODELS.mesh[nome];
+  const g = new THREE.Group(), model = new THREE.Group(); model.rotation.y = Math.PI; model.scale.setScalar(s); g.add(model);
+  const bones = {}; for (const b of MODELS.skel[sex]) { const bn = new THREE.Bone(); bn.name = b.n; M4(b.m).decompose(bn.position, bn.quaternion, bn.scale); bones[b.n] = bn; (b.p ? bones[b.p] : model).add(bn); }
+  g.updateMatrixWorld(true);
+  const me = new THREE.SkinnedMesh(geom(nome), material(tex(texNome, /hair/.test(nome) ? '#4a2e1a' : undefined))); me.frustumCulled = false; me.castShadow = true; model.add(me);
+  me.bind(new THREE.Skeleton(m.bones.map(n => bones[n]), m.inv.map(M4)), new THREE.Matrix4()); return g; }
 // objeto 3D parado do jogo (isoobjetos.js, await PZ.loadIso()): base no chão, centrado, escala do mundo (1 = unidade do jogo)
 export function objetoIso(k) { const n = 'iso_' + k; if (!MODELS.mesh[n]) throw new Error('pz: objeto 3D ausente: ' + k + ' (await PZ.loadIso())'); return itemModel(n, n, 1); }
 // ---------- armas do jogo (malhas originais) ----------
