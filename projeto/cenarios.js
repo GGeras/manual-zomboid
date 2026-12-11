@@ -342,7 +342,7 @@ export function casaDentro(x0, z0, o = {}) {
   // o.rackTV = TV no rack do jogo (EP22, 25/11): a TV já é desenhada na altura de apoio; só sobe 7 px do desenho para assentar no meio do tampo
   // o.tvI: afasta a TV da bancada para o tampo não cortar o aparelho (EP24 v8). 04/12: padrão = rack do jogo em i = 4 (longe da cozinha)
   // revisão 04/12 (Jose: "televisão cortada na quina"): a TV vira placa (desenho inteiro); a caixa recortava as quinas do aparelho
-  if (!livreN(tvI)) { if (rackTV) { C.obj('furniture_tables_low_01_13', tvI, 0, { w: .96, d: .96 }); C.placa('appliances_television_01_1', tvI + .1, .1, { fz: .62, px: 7 }); }   // revisão 05/12 (Jose: "enquadramento da TV em cima do móvel"): a base do aparelho ficava na metade de trás do tampo; desce ~.1 ladrilho em i e j para assentar no centro do tampo
+  if (!livreN(tvI)) { if (rackTV) { C.rack = C.obj('furniture_tables_low_01_13', tvI, 0, { w: .96, d: .96 }); C.placa('appliances_television_01_1', tvI + .1, .1, { fz: .62, px: 7 }); }   // revisão 05/12 (Jose: "enquadramento da TV em cima do móvel"): a base do aparelho ficava na metade de trás do tampo; desce ~.1 ladrilho em i e j para assentar no centro do tampo
     else { const TV = C.obj('furniture_tables_high_01_12', 5, 0, { w: .8, d: .8 }); C.obj('appliances_television_01_1', 5, 0, { w: .7, d: .7, dy: TV.userData.h * .86 }); } }
   if (!completa) C.placa('lighting_indoor_01_on_58', 0, 2, { fz: .2, solida: true });   // 25/11: abajur de pé = placa (sprite inteiro); antes era o interruptor (lighting_indoor_01_0) em pé no chão
   if (!completa) [4, 5].forEach(j => { if (j !== winW) C.obj('furniture_seating_indoor_01_8', 0, j); });
@@ -375,9 +375,11 @@ export function casaDentro(x0, z0, o = {}) {
     // revisão 07/12 (Jose: "remova a mesa, coloque loot no chão"): sem mesa. 10/12 (Jose: "objetos no chão mais naturais"): em vez de espalhados
     // no meio do tapete, ficam onde se largam — ao lado das poltronas e perto do rack; o meio fica livre. Só malhas e texturas do jogo
     comLotes(['Cooking', 'Junk', 'Communications'], () => { const em = (me, x, z, ry, deita) => solto(C, me, x, .045, z, { ry, deita });
-      em(PZ.propMesh('w_book', 'book'), .95, 2.75, 1.9, true); em(itemJogo('mugwhite'), .85, 3.2, .8);                              // leitura: livro e caneca
+      em(PZ.propMesh('book_coffeetable', 'book_coffeetable'), .95, 2.75, 1.9, true);   // 11/12 (Bruno: "livro pequeno"): livro grande de mesa do jogo (Book_CoffeeTable, 30 cm) em(itemJogo('mugwhite'), .85, 3.2, .8);                              // leitura: livro e caneca
       em(PZ.itemModel('beerbottle', 'beerbottle'), 1.0, 3.55, 0); em(PZ.itemModel('beerbottle', 'beerbottle'), 1.4, 3.8, .7, true); em(itemJogo('tincanempty'), 1.05, 3.9, 1.2);   // poltrona da sala
-      em(itemJogo('radioblack_ground'), 3.05, .6, .5); });                                                                          // rádio ao lado do rack
+      // 11/12 (Bruno: "rádio muito grande no chão, em pé no móvel do lado"): rádio do jogo (model Radio, RadioBlack, 30 cm) em pé no rack, ao lado da TV
+      if (C.rack) solto(C, PZ.propMesh('radio_black', 'radio_black'), tvI - .3, C.rack.userData.h, .25, { ry: Math.PI / 4, frente: [tvI, 0] });
+      else em(itemJogo('radioblack_ground'), 3.05, .6, .5); });
     C.assento('furniture_seating_indoor_02_45', 0, 4, { encosto: 'W', hs: .486, w: 1, d: 1 });
     // porta e arredor (Jose: "melhore a porta e seu arredor"): capacho na frente da porta, caminho de pedra até o quintal, arbustos e luz de fora
     // revisão 05/12 (Jose: "poste adicionado errado", "piso adicionado errado"): saíram o poste de rua e o caminho de pedra de fora da porta

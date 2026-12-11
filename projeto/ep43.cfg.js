@@ -6,7 +6,7 @@ window.EP = {
   itens: ['Item_AliceBag', 'Item_Framepack_Large_2', 'Item_Garbagebag', 'Item_WaterBottle'],
   OFF: 1.3, cauda: 45,
   luz: { padrao: 'interior-tarde' },
-  T: [0, 4, 8, 12, 17, 22, 26, 31, 35, 40, 50, 58, 64, 70, 75, 82, 92, 100], END: 106,
+  T: [0.0, 5.86, 10.26, 15.13, 22.91, 30.1, 36.51, 41.18, 45.68, 49.98, 62.94, 74.15, 84.67, 92.54, 98.83, 107.64, 116.58, 127.8], END: 133.7,
   scenes: Array.from({ length: 18 }, (_, k) => ({ at: k, lab: k > 0 && k < 17 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'MESMA CARGA', b: 'PESA 3,6', col: 'green' },
