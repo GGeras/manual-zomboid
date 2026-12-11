@@ -18,12 +18,14 @@ S.g.traverse(o => { o.renderOrder = 2; });
 const MX = 3, MZ = 3, MESA_Y = .85;   // centro e altura do tampo (a mesma família da mesa da cozinha)
 KC.junto([['furniture_tables_high_01_8', 0, 0], ['furniture_tables_high_01_9', 1, 0]], MX - .5, MZ);
 // objeto do jogo apoiado (solto: deita = maior face para baixo; frente = desenha na frente do desenho da mesa)
-const naMesa = (me, x, z, ry, deita) => solto(KC, me, x, MESA_Y, z, { ry, deita, frente: [MX, MZ] });
-const noChao = (me, x, z, ry, deita) => solto(KC, me, x, .045, z, { ry, deita });
-naMesa(PZ.propMesh('bag_alice', 'alicepack_green'), MX - .45, MZ - .05, .5, true);
-naMesa(PZ.propMesh('bag_bighiking', 'bighikingbaggreen'), MX + .35, MZ + .02, -.4, true);
-noChao(PZ.propMesh('bag_framepack3', 'bag_framepack3'), MX - 1.3, MZ + .35, Math.PI / 2);   // Mochila com Armação em pé, encostada na cabeceira oeste da mesa
-noChao(PZ.propMesh('bag_hiking', 'hikingbaggreen'), MX - .4, MZ + .75, 1.1);
+const OBJ = window.__OBJ43 = [];   // (conferência de tamanho no navegador)
+const naMesa = (me, x, z, ry, deita) => { const g = solto(KC, me, x, MESA_Y, z, { ry, deita, frente: [MX, MZ] }); OBJ.push(g); return g; };
+const noChao = (me, x, z, ry, deita) => { const g = solto(KC, me, x, .045, z, { ry, deita }); OBJ.push(g); return g; };
+const esc = (me, k) => { me.scale.multiplyScalar(k); return me; };   // tamanho real ao lado do personagem (1,83): mochila deitada ~0,6 × 0,45
+naMesa(esc(PZ.propMesh('bag_alice', 'alicepack_green'), .72), MX - .45, MZ - .05, .5, true);
+naMesa(esc(PZ.propMesh('bag_bighiking', 'bighikingbaggreen'), .9), MX + .35, MZ + .02, -.4, true);
+noChao(PZ.propMesh('bag_framepack3', 'bag_framepack3'), MX + .45, MZ + .95, -.8);   // Mochila com Armação deitada no chão, na frente da mesa (à vista)
+noChao(PZ.propMesh('bag_hiking', 'hikingbaggreen'), MX - .6, MZ + .85, .8);
 const SACO = PZ.attach(S, 'Bip01_Prop2', new THREE.Group()); SACO.visible = false;
 // carga espalhada na mesa (latas, garrafas) saindo das mochilas
 window.__TILES.push((async () => { try {
@@ -32,9 +34,9 @@ window.__TILES.push((async () => { try {
   [[-.05, .22, .2], [.08, .05, 1.1], [-.12, -.12, 2.0]].forEach(([dx, dz, ry]) => naMesa(it('tincanempty'), MX + dx, MZ + dz, ry));
   [[.78, -.12], [.82, .12]].forEach(([dx, dz], k) => naMesa(PZ.itemModel('waterbottle', 'waterbottle'), MX + dx, MZ + dz, k));
   // sacos cheios no chão da sala, do lado aberto (junto da porta a parede do quarto escondia a cena)
-  noChao(it('garbagebag_ground', undefined, 1.4), 4.15, 4.4, .4); noChao(it('bag_gunny_ground'), 4.8, 4.55, -.3);
+  noChao(it('garbagebag_ground', undefined, 1.4), 4.15, 4.4, .4); noChao(it('bag_gunny_ground', undefined, 3.6), 4.8, 4.55, -.3);   // a malha do chão vem pequena (0,35): saco cheio ~0,6
   // no tapete, perto da poltrona: bornal de couro e colete de carga
-  noChao(it('satchel_leather_ground'), 1.25, 4.55, .7, true); noChao(it('chestrig_ground'), 1.75, 5.05, -.5, true);
+  noChao(it('satchel_leather_ground'), 1.25, 4.55, .7); noChao(it('chestrig_ground'), 1.75, 5.05, -.5);
   // saco de lixo na mão (cena 15): a malha do chão no osso da mão esquerda
   SACO.add(it('garbagebag_ground', undefined, .7)); SACO.children[0].position.set(0, -.12, 0);   // tamanho de saco na mão (a malha do chão na escala do chão cobria o corpo)
 } catch (e) { console.warn('ep43 lotes:', e); } })());
