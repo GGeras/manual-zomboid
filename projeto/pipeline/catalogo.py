@@ -20,7 +20,7 @@ import os, hashlib, re, sys, json, glob, hashlib
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAIZ = os.path.dirname(PROJ)
 SAIDA = os.path.join(PROJ, 'catalogo', 'catalogo.json')
-CATEGORIAS = ('personagem', 'zumbi', 'animal', 'animacao', 'acao', 'efeito', 'cenario',
+CATEGORIAS = ('personagem', 'zumbi', 'animal', 'animacao', 'acao', 'efeito', 'cenario', 'textura',
               'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'vegetacao', 'tela', 'som', 'camera')
 STATUS = ('a revisar', 'aprovado', 'corrigir')
 
@@ -336,6 +336,15 @@ def inventario():
         # a mata viva faz parte do lugar floresta: mudou ela, a floresta volta para revisão
         add('%s.%s' % (cat, n), n, cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else '') + (''.join(l for l in prev.splitlines() if 's_tosleep' in l) if n == 'COLCHAO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'ARBUSTO'" in l) if n == 'ARBUSTO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'neblina'" in l or 'CEN.neblina(' in l) if n == 'neblina' else ''), usos(r'neblina\(' if n == 'neblina' else palavra(n)),   # neblina(): a função do jogo, não a camada clima('neblina')
             'video' if cat == 'clima' else 'imagem')
+
+    # texturas de cenário do jogo (texturas.js, frente mega 07/12; entrou em 11/12 sem as que os cenario.base_* já cobrem): um item por grupo de
+    # ladrilhos; hash = linha + desenho (PNG) de cada sprite
+    for m in re.finditer(r"^\s{2}(\w+): \{ nome: '([^']+)', grupo: '([^']+)', tipo: '(\w+)', p: '(\w+)', ids: \[([^\]]*)\], fonte: '([^']*)' \},$", ler('texturas.js'), re.M):
+        k, nome, grupo, tipo, pre, ids, fonte = m.groups()
+        spr = [pre + i.strip() for i in ids.split(',')]
+        dh = ''.join(hashlib.md5(open(os.path.join(PROJ, 'assets', 'tiles', s_ + '.png'), 'rb').read()).hexdigest() for s_ in spr)
+        add('textura.' + k, 'Textura do jogo (%s): %s' % (grupo, nome), 'textura', 'texturas.js#' + k, m.group(0) + dh + (bloco(prev, 'textura') or ''),
+            usos(r'\b(?:' + '|'.join(re.escape(s_) for s_ in spr) + r')\b'), 'imagem', ', '.join(s_ + '.png' for s_ in spr))
 
     # sets.js
     # revisão 07/12 (ruído): house, river, stream, itNails, itGas, itMag e itScrap saíram do catálogo (o código fica); 10/12: pot e tubWater
