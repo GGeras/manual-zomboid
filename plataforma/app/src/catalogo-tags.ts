@@ -25,6 +25,14 @@ export const TAGS: Tag[] = [
   { id: 'velocidade', nome: 'Velocidade', cats: COM_TEMPO, onde: 'pz.js → AJUSTE_CLIP (velocidade) ou parâmetros do efeito/clima' },
   { id: 'loop', nome: 'Loop / trecho', cats: COM_TEMPO, onde: 'pz.js → AJUSTE_CLIP (início, fim, volta do loop) ou duração do efeito/clima' },
   { id: 'atravessa', nome: 'Atravessa', cats: [...ANIMADO, 'objeto', 'modelo', 'veiculo', 'movel', 'vegetacao', 'cenario'], onde: 'pose ou posição: o que encosta no quê' },
+  // móvel 3D (caixas no formato da peça com o desenho do jogo: projeto/pipeline/pz/moveis3d.py)
+  { id: 'forma3d', nome: 'Forma 3D', cats: ['movel'], onde: 'projeto/pipeline/pz/moveis3d.py → FAMILIAS (qual formato a peça usa) e TIPOS (caixas do formato); depois sandbox_modelos.py' },
+  { id: 'face', nome: 'Face / desenho', cats: ['movel'], onde: 'moveis3d.py → vistas_de/montar (desenho de cada lado, giros.js e moveis.js "d"); lado que o jogo não desenha usa o oposto só em peça simétrica' },
+  { id: 'apoio', nome: 'Altura / apoio', cats: ['movel'], onde: 'moveis3d.py → TIPOS (yb, h); gera sandbox/faixas.json (convivência na Sandbox: o que divide o ladrilho)' },
+  { id: 'ocupacao', nome: 'Ocupação', cats: ['movel', 'veiculo', 'objeto', 'modelo'], onde: 'peça de vários ladrilhos: moveis.js "d" (grupo); Sandbox: tamanho inicial pela medida do modelo (modelos.ts → tamanhoDoModelo)' },
+  // veículo (malha + skin + pintura do jogo: pipeline/pz/veiculos)
+  { id: 'pintura', nome: 'Pintura / skin', cats: ['veiculo'], onde: 'skin e máscara do jogo (assets/pz/veiculos/skins) e cor da paleta (pz.js PALETA_VEICULO; Sandbox: modelos.ts → pintar)' },
+  { id: 'rodas', nome: 'Rodas', cats: ['veiculo'], onde: 'assets/pz/veiculos/_index.js (rodas, raio) — posição vem do script do veículo no jogo' },
   // aparência
   { id: 'malha', nome: 'Malha / textura', cats: [...MALHA, 'textura'], onde: 'media/models_X + media/textures pelo pipeline (pipeline/pz/add_meshes.py, add_worlditems.py, add_animais.py) — regra 14' },
   { id: 'roupa', nome: 'Roupa / cor', cats: ['personagem', 'zumbi', 'animacao', 'acao'], onde: 'pz.js (SOBREVIVENTE / ZUMBIS) ou textura do modelo' },
@@ -94,7 +102,40 @@ export const ERROS: Erro[] = [
   { id: 'baixo', texto: 'Baixo demais', tag: 'volume', cats: ['som'] },
   { id: 'cortado', texto: 'Cortado no começo ou no fim', tag: 'corte', cats: ['som'] },
   { id: 'camera', texto: 'Câmera ou luz atrapalha', tag: 'luz', cats: COM_LUZ },
+  { id: 'forma3d', texto: 'Formato 3D errado (não parece a peça)', tag: 'forma3d', cats: ['movel'] },
+  { id: 'metade', texto: 'Peça pela metade (é de 2+ ladrilhos)', tag: 'forma3d', cats: ['movel'] },
+  { id: 'esticada', texto: 'Textura esticada', tag: 'face', cats: ['movel'] },
+  { id: 'sem-desenho', texto: 'Lado sem desenho (cor chapada)', tag: 'face', cats: ['movel'] },
+  { id: 'apoio', texto: 'Altura errada (devia apoiar no chão/tampo/parede)', tag: 'apoio', cats: ['movel'] },
+  { id: 'divide', texto: 'Na Sandbox não divide o ladrilho com o que devia', tag: 'apoio', cats: ['movel'] },
+  { id: 'ocupa', texto: 'Ocupa ladrilhos demais ou de menos', tag: 'ocupacao', cats: ['movel', 'veiculo', 'objeto', 'modelo'] },
+  { id: 'pintura', texto: 'Pintura ou skin errada', tag: 'pintura', cats: ['veiculo'] },
+  { id: 'rodas', texto: 'Rodas fora do lugar', tag: 'rodas', cats: ['veiculo'] },
 ]
+
+// Parte do elemento onde está o problema: muda por tipo (um móvel tem tampo e lados; uma figura, cabeça e mãos).
+// Um clique acrescenta "Parte: …" ao texto da anotação, para o Claude achar o ponto sem abrir a prévia inteira.
+const PARTES: { cats: string[]; partes: string[] }[] = [
+  { cats: ['movel'], partes: ['Frente', 'Lado', 'Trás', 'Tampo / cima', 'Base / pés', 'Porta / gaveta'] },
+  { cats: ['veiculo'], partes: ['Carroceria', 'Rodas', 'Vidros', 'Frente', 'Traseira', 'Interior'] },
+  { cats: ANIMADO, partes: ['Cabeça', 'Tronco', 'Braços / mãos', 'Pernas / pés', 'Item na mão', 'Corpo todo'] },
+  { cats: ['objeto', 'modelo', 'vegetacao'], partes: ['Forma', 'Textura', 'Base', 'Tamanho'] },
+  { cats: ['cenario', 'textura'], partes: ['Piso', 'Paredes', 'Teto / telhado', 'Móveis', 'Céu / luz', 'Fundo'] },
+  { cats: ['tela'], partes: ['Título', 'Lista', 'Ícones', 'Botões', 'Barras', 'Texto de ajuda'] },
+  { cats: ['som'], partes: ['Começo', 'Meio', 'Fim', 'Volume', 'Mistura'] },
+  { cats: ['efeito', 'clima'], partes: ['Início', 'Durante', 'Fim', 'Cor', 'Quantidade'] },
+]
+/** Partes do elemento que fazem sentido para a categoria (vazio = sem atalho de parte). */
+export const partesDa = (cat: string | null | undefined) => PARTES.find((p) => cat && p.cats.includes(cat))?.partes ?? []
+const PARTE = /\s*Parte: [^.]+\.\s*$/
+/** Põe (ou troca) a parte no fim do texto: "… Parte: Tampo / cima." · mesma parte de novo = tira. */
+export function comParte(texto: string, parte: string) {
+  const atual = texto.match(PARTE)?.[0]
+  const limpo = texto.replace(PARTE, '').trimEnd()
+  return atual?.includes(`Parte: ${parte}.`) ? limpo : `${limpo}${limpo ? ' ' : ''}Parte: ${parte}.`
+}
+/** Parte marcada no texto, ou null. */
+export const lerParte = (texto: string) => texto.match(/Parte: ([^.]+)\.\s*$/)?.[1] ?? null
 
 const vale = (x: { cats?: string[] }, cat: string | null | undefined) => !cat || !x.cats || x.cats.includes(cat)
 /** Etiquetas de ajuste que fazem sentido para a categoria do item. */

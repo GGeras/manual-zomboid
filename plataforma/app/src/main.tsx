@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router'
+import { useEffect } from 'react'
+import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import '@fontsource-variable/inter'
 import '@fontsource/jetbrains-mono/700.css'
@@ -15,6 +16,9 @@ import { Episodios } from './paginas/episodios'
 import { Ficha } from './paginas/ficha'
 import { Catalogo } from './paginas/catalogo'
 import { Mapas } from './paginas/mapas'
+import { Instalar } from './paginas/instalar'
+import { iniciarPWA } from './pwa'
+import { VOLTAR } from './auth'
 // Câmeras usa as miniaturas da Sandbox (Three.js): mesmo carregamento sob demanda
 const Cameras = lazy(() => import('./paginas/primeira-pessoa').then((m) => ({ default: m.Cameras })))
 // Sandbox traz o Three.js: só baixa quando a aba abre
@@ -24,6 +28,12 @@ const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, ref
 
 function AreaDoMembro() {
   useAoVivo()
+  // volta para a tela de onde o login saiu (ex.: /instalar)
+  const ir = useNavigate()
+  useEffect(() => {
+    const p = sessionStorage.getItem(VOLTAR)
+    if (p) { sessionStorage.removeItem(VOLTAR); if (p !== location.pathname) ir(p, { replace: true }) }
+  }, [ir])
   return (
     <Moldura>
       <Routes>
@@ -35,6 +45,7 @@ function AreaDoMembro() {
         <Route path="/mapas/:id" element={<Mapas />} />
         <Route path="/cameras/:aba?" element={<Suspense fallback={<Carregando />}><Cameras /></Suspense>} />
         <Route path="/primeira-pessoa" element={<Navigate to="/cameras" replace />} />
+        <Route path="/instalar" element={<Instalar />} />
         <Route path="/sandbox" element={<Suspense fallback={<Carregando />}><Sandbox /></Suspense>} />
         <Route path="*" element={<Vazio>Página não encontrada. <Link to="/" className="underline">Voltar ao painel</Link>.</Vazio>} />
       </Routes>
@@ -49,6 +60,8 @@ function App() {
   if (!membro) return <SemAcesso />
   return <AreaDoMembro />
 }
+
+iniciarPWA()
 
 createRoot(document.getElementById('raiz')!).render(
   <StrictMode>

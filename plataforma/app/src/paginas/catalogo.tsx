@@ -4,7 +4,7 @@ import { useAuth } from '../auth'
 import { Carregando, Erro, Vazio } from '../componentes/ui'
 import { dadosDoTxt, foraDoCatalogo, useAcoesCatalogo, useApagarItem, useAcoesSessao, useCatalogo, useNotas, useNotasAbertas, useNotasDasSessoes, usePrevia, usePreviaAnterior, useSessoes } from '../dados'
 import { baixarTxt, gerarTxt, nomeDoTxt } from '../catalogo-txt'
-import { ERROS, MARCAS, MOTIVOS_RUIDO, TAGS, comTag, errosDa, lerErro, lerMarca, lerTag, notaDeMarca, tagDoErro, tagsDa, type Erro as ErroComum, type Tag } from '../catalogo-tags'
+import { ERROS, MARCAS, MOTIVOS_RUIDO, TAGS, comParte, comTag, lerParte, partesDa, errosDa, lerErro, lerMarca, lerTag, notaDeMarca, tagDoErro, tagsDa, type Erro as ErroComum, type Tag } from '../catalogo-tags'
 import { idsComRascunho, temConteudo, useRascunho, useVersaoRascunhos, type ModoNota, type Rascunho } from '../rascunho'
 import { PlayerPrevia } from '../componentes/player-previa'
 import { ETAPAS, type Etapa, type EstadoNota, type ItemCatalogo, type Membro, type NotaCatalogo, type SessaoRevisao } from '../tipos'
@@ -216,7 +216,7 @@ function Previa({ item, video, notas, todas, grande }: {
     return () => evs.forEach((e) => a.removeEventListener(e, seguir))
   }, [lado, juntos, url, ant?.url, video])
 
-  const caixa = `mx-auto aspect-[9/16] w-full rounded-md border border-borda bg-chao ${grande ? 'max-h-[calc(100dvh-23rem)]' : 'max-h-[56vh]'}`
+  const caixa = `mx-auto aspect-[9/16] w-full rounded-md border border-borda bg-chao ${grande ? 'max-h-[calc(var(--area)-20rem)]' : 'max-h-[56vh]'}`
   if (!item.previa_path) return <div className={`${caixa} grid place-items-center p-4 text-center text-sm text-apagado`}>Sem prévia ainda<br />(catalogo.bat e subir)</div>
   if (isLoading) return <div className={`${caixa} grid place-items-center`}><Carregando /></div>
   if (error || !url) return <div className={`${caixa} grid place-items-center p-4 text-sm text-sangue`}>Prévia indisponível</div>
@@ -366,7 +366,7 @@ function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando
   campo: RefObject<HTMLTextAreaElement | null>; video: RefObject<HTMLVideoElement | null>; tempoOk: boolean; sessao: string | null
   salvando: boolean; onSalvar: (nota: string, tempo: number | null, modo: ModoNota, proximo: boolean) => void; abrir: (id: string) => void; marcar: () => void
 }) {
-  const erros = errosDa(item.categoria), tags = tagsDa(item.categoria)
+  const erros = errosDa(item.categoria), tags = tagsDa(item.categoria), partes = partesDa(item.categoria)
   const tag = TAGS.find((t) => t.id === r.tag) ?? null
   const alvoItem = r.modo === 'duplicado' ? itens.find((i) => i.id === r.alvo.trim()) : undefined
   const problema = r.modo === 'ajuste' ? (r.texto.trim() ? null : 'Escreva o ajuste')
@@ -453,6 +453,20 @@ function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando
                 className={`rounded px-1.5 py-0.5 text-[0.6875rem] font-semibold ${tag?.id === x.id ? 'bg-osso text-noite' : 'bg-chao text-osso-2 hover:text-osso'}`}>{x.nome}</button>
             ))}
           </div>
+          {partes.length > 0 && (
+            <>
+              <p className="hud mb-1 mt-2 text-apagado">Parte · {CATEGORIAS[item.categoria] ?? item.categoria}</p>
+              <div className="flex flex-wrap gap-1" role="group" aria-label="Parte do elemento">
+                {partes.map((x) => {
+                  const ativo = lerParte(r.texto) === x
+                  return (
+                    <button key={x} type="button" aria-pressed={ativo} onClick={() => mudar({ texto: comParte(r.texto, x) })} title="Acrescenta “Parte: …” no fim do texto"
+                      className={`rounded border px-1.5 py-0.5 text-[0.6875rem] font-semibold ${ativo ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:text-osso'}`}>{x}</button>
+                  )
+                })}
+              </div>
+            </>
+          )}
           <textarea id="nota" ref={campo} value={r.texto} onChange={(e) => mudar({ texto: e.target.value })} rows={3} onKeyDown={ctrlEnter}
             className={`${campoCss} mt-2`}
             placeholder={tag ? `[${tag.nome}] o que mudar (N foca aqui)` : 'Um ajuste por anotação: o que está errado e como deve ficar (N foca aqui)'} />
@@ -568,7 +582,7 @@ function Detalhe({ item, itens, membroId, membroNome, posicao, sessao, foco, ir,
   const nav = 'grid size-8 place-items-center rounded-md border border-borda text-osso-2 hover:border-osso-2 hover:text-osso'
 
   return (
-    <aside className={`rounded-lg border border-borda p-4 lg:overflow-y-auto ${foco ? 'lg:max-h-full' : 'lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)]'}`} aria-label={`Item ${item.nome}`}>
+    <aside className={`rounded-lg border border-borda p-4 lg:overflow-y-auto ${foco ? 'lg:max-h-full' : 'lg:sticky lg:top-0 lg:max-h-[calc(var(--area)-2.5rem)]'}`} aria-label={`Item ${item.nome}`}>
       <header className="mb-3 flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="hud flex items-center gap-1.5 text-osso-2" title={ETAPA[item.etapa].dica}>
@@ -904,7 +918,7 @@ ${nota}`)) return
   const listaEl = visiveis.length === 0 ? (
     <Vazio>Nenhum item com esse filtro.{soPrevia && ' Desmarque "só com prévia" para ver os itens ainda sem vídeo.'}</Vazio>
   ) : (
-    <div className={`flex min-h-0 flex-col overflow-hidden rounded-md border border-borda ${foco ? 'h-full' : 'lg:max-h-[calc(100dvh-3rem)]'}`}>
+    <div className={`flex min-h-0 flex-col overflow-hidden rounded-md border border-borda ${foco ? 'h-full' : 'lg:max-h-[calc(var(--area)-2.5rem)]'}`}>
       <p className="hud flex items-center justify-between border-b border-borda bg-chao px-3 py-1.5 text-apagado">
         <span>{visiveis.length} ite{visiveis.length === 1 ? 'm' : 'ns'}</span>
         {(rascunhosNaLista > 0 || soRascunho) && (
@@ -977,8 +991,8 @@ ${nota}`)) return
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-        <h1 className="titulo text-5xl sm:text-6xl">Catálogo</h1>
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <h1 className="sr-only">Catálogo</h1>
         <p className="max-w-[56ch] text-xs text-osso-2">
           Para cada item: está certo, <b>aprova</b> (vai para o próximo); não está, <b>anota</b> um ajuste por vez, ou marca como <b>duplicado</b> / <b>ruído</b> com o porquê.
           O que você escreve fica guardado no navegador até salvar. <b>F</b> abre o modo foco; <b>?</b> mostra os atalhos.

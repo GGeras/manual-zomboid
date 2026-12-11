@@ -41,7 +41,7 @@ export function Cameras() {
 
   return (
     <>
-      <h1 className="titulo mb-2 text-5xl sm:text-6xl">Câmeras</h1>
+      <h1 className="sr-only">Câmeras</h1>
       <p className="mb-5 max-w-3xl text-sm text-osso-2">Vídeos 3D: tudo que precisa ser especificado, trabalhado e definido. Os isométricos ficam nas outras abas.</p>
       <nav aria-label="Partes de câmeras" className="mb-8 flex gap-1.5 overflow-x-auto border-b border-borda pb-3">
         {ABAS.map((a) => (

@@ -101,6 +101,7 @@ def main():
     except Exception:
         velhos = {}
     subiu = 0
+    feito = dict(velhos)   # grava o progresso de tempos em tempos: upload interrompido continua de onde parou
     for k, p, tipo, conv in lista:
         if velhos.get(k) == novos[k]:
             continue
@@ -108,8 +109,11 @@ def main():
         req('POST', f'{url}/storage/v1/object/catalogo/modelos/{k}', cab, corpo, tipo=tipo,
             extra={'x-upsert': 'true', 'cache-control': 'max-age=3600'})
         subiu += 1
+        feito[k] = novos[k]
         if subiu % 50 == 0:
-            print(f'... {subiu}')
+            print(f'... {subiu}', flush=True)
+        if subiu % 200 == 0:
+            req('POST', f'{url}/storage/v1/object/catalogo/modelos/_hash.json', cab, feito, extra={'x-upsert': 'true'})
     req('POST', f'{url}/storage/v1/object/catalogo/modelos/_hash.json', cab, novos, extra={'x-upsert': 'true'})
     print(f'{subiu} de {len(lista)} arquivo(s) enviados')
 

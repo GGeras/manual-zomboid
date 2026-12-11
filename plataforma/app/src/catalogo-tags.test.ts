@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ERROS, comTag, errosDa, lerErro, lerMarca, lerTag, notaDeMarca, tagDoErro, tagsDa } from './catalogo-tags'
+import { ERROS, comTag, errosDa, lerErro, lerMarca, lerTag, notaDeMarca, tagDoErro, tagsDa, partesDa, comParte, lerParte } from './catalogo-tags'
 
 describe('erros comuns', () => {
   it('todo erro aponta para uma etiqueta que existe', () => {
@@ -59,5 +59,24 @@ describe('marcas duplicado / ruído', () => {
   })
   it('ajuste comum não é marca', () => {
     expect(lerMarca('[Escala] maior')).toBeNull()
+  })
+})
+
+describe('móvel 3D e partes por tipo', () => {
+  it('móvel tem forma 3D, face e apoio; objeto não', () => {
+    const m = tagsDa('movel').map((t) => t.id)
+    expect(m).toEqual(expect.arrayContaining(['forma3d', 'face', 'apoio', 'ocupacao']))
+    expect(tagsDa('objeto').map((t) => t.id)).not.toContain('forma3d')
+    expect(errosDa('movel').some((e) => e.id === 'esticada')).toBe(true)
+  })
+  it('parte entra no fim, troca e sai com o mesmo clique', () => {
+    expect(partesDa('movel')).toContain('Tampo / cima')
+    expect(partesDa('som')).not.toContain('Tampo / cima')
+    let t = comParte('Textura esticada.', 'Lado')
+    expect(t).toBe('Textura esticada. Parte: Lado.')
+    t = comParte(t, 'Tampo / cima')
+    expect(t).toBe('Textura esticada. Parte: Tampo / cima.')
+    expect(lerParte(t)).toBe('Tampo / cima')
+    expect(comParte(t, 'Tampo / cima')).toBe('Textura esticada.')
   })
 })

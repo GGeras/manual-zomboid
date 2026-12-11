@@ -1,19 +1,21 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth'
+import { usePWA } from '../pwa'
 
-const MENU: { para?: string; nome: string; etapa?: string }[] = [
-  { para: '/', nome: 'Painel' },
-  { para: '/episodios', nome: 'Episódios' },
-  { para: '/catalogo', nome: 'Catálogo' },
-  { para: '/mapas', nome: 'Mapas' },
-  { para: '/sandbox', nome: 'Sandbox' },
-  { para: '/cameras', nome: 'Câmeras' },
-  { nome: 'Prévias e finais', etapa: 'C3' },
-  { nome: 'Ao vivo', etapa: 'C3' },
-  { nome: 'Tarefas', etapa: 'C4' },
-  { nome: 'Métricas', etapa: 'C5' },
-  { nome: 'Notícias PZ', etapa: 'C6' },
+// Casca de programa (PWA): trilho de módulos à esquerda, barra de título em cima, barra de status embaixo.
+// Só a área do módulo rola; a casca fica parada, como num editor. --area = altura útil do módulo (estilo.css).
+
+const ic = (d: string) => (
+  <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+)
+export const MODULOS: { para: string; nome: string; icone: ReactNode }[] = [
+  { para: '/', nome: 'Painel', icone: ic('M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z') },
+  { para: '/episodios', nome: 'Episódios', icone: ic('M4 5h16v14H4zM10 9l5 3-5 3z') },
+  { para: '/catalogo', nome: 'Catálogo', icone: ic('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 17h6M17 14v6') },
+  { para: '/mapas', nome: 'Mapas', icone: ic('M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14') },
+  { para: '/sandbox', nome: 'Sandbox', icone: ic('M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5') },
+  { para: '/cameras', nome: 'Câmeras', icone: ic('M4 7h11v10H4zM15 10l5-3v10l-5-3') },
 ]
 
 export function Marca() {
@@ -26,71 +28,94 @@ export function Marca() {
   )
 }
 
+const ativo = (para: string, caminho: string) => (para === '/' ? caminho === '/' : caminho.startsWith(para))
+
 export function Moldura({ children }: { children: ReactNode }) {
   const { membro, sair } = useAuth()
-  /** Telas de trabalho (Sandbox) usam a largura toda. */
-  const largo = useLocation().pathname.startsWith('/sandbox')
+  const caminho = useLocation().pathname
+  const ir = useNavigate()
+  const pwa = usePWA()
+  const modulo = MODULOS.find((m) => ativo(m.para, caminho))?.nome ?? (caminho.startsWith('/instalar') ? 'Instalar' : '')
+  const largo = caminho.startsWith('/sandbox')
+
+  useEffect(() => { document.title = `${modulo ? `${modulo} · ` : ''}Central MZ` }, [modulo])
+  // Alt+1…6 troca de módulo, como abas de um programa
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return
+      const m = MODULOS[Number(e.key) - 1]
+      if (m) { e.preventDefault(); ir(m.para) }
+    }
+    addEventListener('keydown', tecla)
+    return () => removeEventListener('keydown', tecla)
+  }, [ir])
+
   return (
-    <div className={`min-h-dvh lg:grid ${largo ? 'lg:grid-cols-[168px_minmax(0,1fr)]' : 'lg:grid-cols-[220px_1fr]'}`}>
-      <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:bg-osso focus:px-3 focus:py-2 focus:text-noite">
+    <div className="casca grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden lg:grid-cols-[56px_minmax(0,1fr)] lg:grid-rows-[2.25rem_minmax(0,1fr)_1.5rem]">
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-osso focus:px-3 focus:py-2 focus:text-noite">
         Pular para o conteúdo
       </a>
-      <aside className="border-b border-borda lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-r">
-        <div className="flex items-end justify-between gap-4 px-4 pt-4 lg:block lg:px-5 lg:pt-6">
-          <div>
-            <Marca />
-            <span className="hud mt-1 block text-sangue">central</span>
-          </div>
+
+      {/* trilho de módulos (no celular vira a barra de abas de baixo) */}
+      <nav aria-label="Módulos" className="row-start-3 flex select-none border-t border-borda bg-chao lg:row-span-3 lg:row-start-1 lg:flex-col lg:border-r lg:border-t-0">
+        <Link to="/" title="Central · Manual Zomboid" className="hidden h-9 shrink-0 place-items-center border-b border-borda lg:grid" aria-label="Início">
+          <img src="/favicon.svg" alt="" className="size-6" />
+        </Link>
+        <ul className="flex flex-1 justify-around lg:mt-1 lg:flex-none lg:flex-col lg:justify-start">
+          {MODULOS.map((m, i) => (
+            <li key={m.para}>
+              <NavLink to={m.para} end={m.para === '/'} title={`${m.nome} · Alt+${i + 1}`} aria-label={m.nome}
+                className={({ isActive }) => `relative grid h-12 w-12 place-items-center rounded-md lg:mx-1 lg:my-0.5 ${isActive ? 'text-osso before:absolute before:inset-y-2 before:left-[-4px] before:w-[3px] before:rounded before:bg-sangue max-lg:before:hidden' : 'text-apagado hover:bg-noite hover:text-osso'}`}>
+                {m.icone}
+                <span className="mt-[-6px] text-[0.5625rem] font-semibold leading-none lg:hidden">{m.nome}</span>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden flex-col items-center gap-1 pb-2 lg:mt-auto lg:flex">
+          {!pwa.instalado && (
+            <NavLink to="/instalar" title="Instalar a Central como programa" aria-label="Instalar"
+              className={({ isActive }) => `grid size-10 place-items-center rounded-md ${isActive ? 'text-osso' : 'text-apagado hover:bg-noite hover:text-osso'}`}>
+              {ic('M12 4v11M7 10l5 5 5-5M5 20h14')}
+            </NavLink>
+          )}
+          <BotaoContraste />
           {membro && (
-            <button onClick={sair} className="text-sm text-osso-2 underline-offset-4 hover:underline lg:hidden">
-              Sair
+            <button onClick={sair} title={`${membro.nome} (@${membro.github}) · Sair`} aria-label="Sair"
+              className="grid size-8 place-items-center rounded-full border border-borda bg-noite text-xs font-bold uppercase text-osso-2 hover:border-sangue hover:text-sangue">
+              {membro.nome.slice(0, 1)}
             </button>
           )}
         </div>
-        <nav aria-label="Seções" className="mt-3 overflow-x-auto px-2 pb-2 lg:mt-8 lg:flex-1 lg:px-3">
-          <ul className="flex gap-1 lg:flex-col">
-            {MENU.map((m) => (
-              <li key={m.nome} className="shrink-0">
-                {m.para ? (
-                  <NavLink
-                    to={m.para}
-                    end={m.para === '/'}
-                    className={({ isActive }) =>
-                      `block rounded-md px-3 py-2 text-sm font-semibold ${isActive ? 'bg-osso text-noite' : 'text-osso hover:bg-chao'}`
-                    }
-                  >
-                    {m.nome}
-                  </NavLink>
-                ) : (
-                  <span className="flex items-center justify-between gap-3 px-3 py-2 text-sm text-apagado" title={`Chega na etapa ${m.etapa}`}>
-                    {m.nome}
-                    <span className="hud rounded border border-borda px-1 py-px text-[0.625rem]">{m.etapa}</span>
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <BotaoContraste />
-        {membro && (
-          <div className="hidden border-t border-borda px-5 py-4 lg:block">
-            <p className="text-sm font-semibold">{membro.nome}</p>
-            <p className="hud text-apagado">@{membro.github}</p>
-            <button onClick={sair} className="mt-2 text-sm text-osso-2 underline-offset-4 hover:underline">
-              Sair
-            </button>
-          </div>
-        )}
-      </aside>
-      <main id="conteudo" className={largo ? 'w-full min-w-0 px-3 py-3 lg:px-4 lg:py-4' : 'mx-auto w-full max-w-6xl px-4 py-6 lg:px-10 lg:py-10'}>
+      </nav>
+
+      {/* barra de título: no programa instalado divide espaço com os botões da janela (window-controls-overlay) */}
+      <header className="titulo-janela row-start-1 flex h-9 select-none items-center gap-3 border-b border-borda bg-chao px-3 lg:col-start-2">
+        <span className="hud text-sangue lg:hidden">central</span>
+        <span className="text-sm font-semibold">{modulo}</span>
+        <span className="hud ml-auto truncate text-apagado max-lg:hidden">Manual Zomboid · Central</span>
+        {membro && <button onClick={sair} className="ml-auto text-xs text-osso-2 hover:text-osso lg:hidden">Sair</button>}
+      </header>
+
+      <main id="conteudo" className={`row-start-2 min-w-0 overflow-y-auto overscroll-contain lg:col-start-2 ${largo ? 'p-2 lg:p-3' : 'px-4 py-4 lg:px-6 lg:py-5'}`}>
         {children}
       </main>
+
+      {/* barra de status */}
+      <footer className="hidden select-none items-center gap-4 border-t border-borda bg-chao px-3 text-[0.6875rem] text-osso-2 lg:col-start-2 lg:row-start-3 lg:flex">
+        <span className="flex items-center gap-1.5" role="status">
+          <span className={`size-1.5 rounded-full ${pwa.online ? 'bg-[#5fd38a]' : 'bg-sangue'}`} />{pwa.online ? 'Conectado' : 'Sem rede — mostrando o que já estava aberto'}
+        </span>
+        {pwa.nova && <button onClick={pwa.atualizar} className="rounded bg-alerta px-1.5 font-bold text-noite">Versão nova · atualizar</button>}
+        <span className="ml-auto text-apagado">Alt+1…6 troca de módulo</span>
+        {membro && <span>@{membro.github}</span>}
+      </footer>
     </div>
   )
 }
 
 const CHAVE_CONTRASTE = 'mz:contraste'
-/** Alto contraste (estilo.css: html.contraste): textos secundários e bordas mais claros. Fica salvo neste navegador. */
+/** Alto contraste (estilo.css: html.contraste): textos secundários e bordas mais claros. Fica salvo neste aparelho. */
 function BotaoContraste() {
   const [on, setOn] = useState(() => { try { return localStorage.getItem(CHAVE_CONTRASTE) === '1' } catch { return false } })
   useEffect(() => {
@@ -98,9 +123,9 @@ function BotaoContraste() {
     try { localStorage.setItem(CHAVE_CONTRASTE, on ? '1' : '0') } catch { /* só nesta sessão */ }
   }, [on])
   return (
-    <button onClick={() => setOn(!on)} aria-pressed={on} title="Textos e bordas mais claros"
-      className="mx-3 mb-2 rounded-md border border-borda px-2 py-1 text-left text-xs text-osso-2 hover:border-osso-2 hover:text-osso">
-      ◐ Alto contraste {on ? 'ligado' : 'desligado'}
+    <button onClick={() => setOn(!on)} aria-pressed={on} aria-label="Alto contraste" title={`Alto contraste ${on ? 'ligado' : 'desligado'}`}
+      className={`grid size-10 place-items-center rounded-md ${on ? 'text-osso' : 'text-apagado hover:bg-noite hover:text-osso'}`}>
+      <svg viewBox="0 0 24 24" aria-hidden className="size-5"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" /></svg>
     </button>
   )
 }

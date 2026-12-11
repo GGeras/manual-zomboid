@@ -11,6 +11,9 @@ type Auth = {
   sair: () => Promise<void>
 }
 
+/** Caminho para voltar depois do login pelo GitHub (o OAuth volta para a raiz). */
+export const VOLTAR = 'mz:voltar'
+
 const Ctx = createContext<Auth | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -43,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     sessao,
     membro,
     entrar: async () => {
+      try { if (location.pathname !== '/') sessionStorage.setItem(VOLTAR, location.pathname + location.search) } catch { /* sem armazenamento: volta ao painel */ }
       await supabase.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: window.location.origin } })
     },
     sair: async () => { await supabase.auth.signOut() },
