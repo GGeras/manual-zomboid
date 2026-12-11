@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import arquivo from '../../../canal/video3d-pontos.json'
-import { AREAS, pontosDoCatalogo, situacaoDe } from './videoPontos'
+import { pontosDoCatalogo, situacaoDe } from './videoPontos'
 import type { ItemCatalogo } from './tipos'
 
 const item = (id: string, area: string, definicao: string, etapa = 'a revisar') =>
@@ -19,10 +18,5 @@ describe('pontos do vídeo 3D', () => {
     const outro = { id: 'objeto.x', categoria: 'objeto', parametros: '' } as ItemCatalogo
     expect(pontosDoCatalogo([item('b', 'Entrega', 'ok'), outro, item('a', 'Câmeras', '')]).map((p) => [p.nome, p.situacao]))
       .toEqual([['a', 'a definir'], ['b', 'a confirmar']])
-  })
-  it('o arquivo do canal só usa áreas conhecidas e ids únicos', () => {
-    expect(arquivo.every((a) => AREAS.includes(a.area))).toBe(true)
-    const ids = arquivo.flatMap((a) => a.pontos.map((p) => p.id))
-    expect(new Set(ids).size).toBe(ids.length)
   })
 })

@@ -4,7 +4,7 @@ import { useAuth } from '../auth'
 import { Vazio } from '../componentes/ui'
 import { useAcoesCatalogo, useNotas } from '../dados'
 import type { ItemCatalogo } from '../tipos'
-import { AREAS, SITUACOES, pontosDoCatalogo, type Ponto, type Situacao } from '../videoPontos'
+import { SITUACOES, pontosDoCatalogo, type Ponto, type Situacao } from '../videoPontos'
 
 const COR: Record<Situacao, string> = {
   'a definir': 'var(--color-sangue)', 'a confirmar': 'var(--color-alerta)', 'em trabalho': 'var(--color-alerta)',
@@ -34,7 +34,7 @@ export function ConfiguracoesVideo({ itens }: { itens: ItemCatalogo[] }) {
   const lista = pontos.filter((p) => (!area || p.area === area) && (!situacao || p.situacao === situacao)
     && (!busca || sem(`${p.nome} ${p.pergunta} ${p.definicao}`).includes(sem(busca))))
   const ponto = pontos.find((p) => p.item.id === aberto) ?? null
-  const areas = AREAS.filter((a) => pontos.some((p) => p.area === a))
+  const areas = [...new Set(pontos.map((p) => p.area))]   // já vêm ordenados por área
   if (!pontos.length) return <Vazio>Os pontos entram na Central na próxima sincronização do catálogo.</Vazio>
 
   const linhaArea = (nome: string | null) => {
