@@ -238,13 +238,6 @@ GRUPOS.append(dict(nome="EQUIPAMENTO", cor="#B9C46A", fundo=("#0d0f05", "#2c3312
          els=[("ic", "Item_AliceBag", 170, -6, "tl", None), ("ic", "Item_TinCan", 140, 10, "tr", None),
               ("ic", "Item_Garbagebag", 130, -8, "bl", None), ("chip", "20 → 3,6", 96, 6, "br", None)]),
 ]))
-# EP43–45: EQUIPAMENTO (mochila, roupa, arma; proposta do Bruno 11/12, aguarda ok do Jose). EP43 Mochila: direita (1º publicado)
-GRUPOS.append(dict(nome="EQUIPAMENTO", cor="#B9C46A", fundo=("#0d0f05", "#2c3312"), eps=[
-    # Gancho = 1ª fala (moc-exemplo-20): 20 de peso guardado viram 3,6 na mochila nas costas
-    dict(ep="43", l1="20 DE PESO", l2="VIRA 3,6", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
-         els=[("ic", "Item_AliceBag", 170, -6, "tl", None), ("ic", "Item_TinCan", 140, 10, "tr", None),
-              ("ic", "Item_Garbagebag", 130, -8, "bl", None), ("chip", "20 → 3,6", 96, 6, "br", None)]),
-]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
     dict(ep="diario", num="3D", rotulo="NOVO", l1="DIA 34", l2="AINDA ESCREVO", slot=0, ordem=0, res=[(30, 1370, 1050, 1530)],
