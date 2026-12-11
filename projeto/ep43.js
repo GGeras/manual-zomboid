@@ -57,10 +57,14 @@ const LIVRO = new THREE.Group();
   me.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(.0177, .0107, .0062), new THREE.Quaternion().setFromEuler(new THREE.Euler(...[-11.7984, 87.0744, -81.8605].map(d => d * Math.PI / 180), 'XYZ')), new THREE.Vector3(1, 1, 1)));
   LIVRO.add(me); }
 PZ.attach(S, 'Bip01_Prop2', LIVRO); LIVRO.visible = false;
+const SACO_AF = [0, 0, -.09];   // no espaço da mão: -z = para fora do corpo
 // o saco segurado tem parte presa ao osso Bip01_Prop2, que no nosso esqueleto não fica na pose de bind do jogo: essa parte segue a MÃO
 // na mesma relação do bind (Prop2 = mão × inv(bind mão) × bind Prop2) — sem isso o saco abria no meio do corpo
 { const sk = V.saco.skeleton, i = sk.bones.indexOf(S.pz.bones.Bip01_Prop2), m = sk.bones.indexOf(S.pz.bones.Bip01_L_Hand);
-  if (i >= 0 && m >= 0) { const d = new THREE.Object3D(); d.matrixAutoUpdate = false; d.matrix.copy(sk.boneInverses[m].clone().multiply(sk.boneInverses[i].clone().invert())); S.pz.bones.Bip01_L_Hand.add(d); sk.bones[i] = d; } }
+  // AFASTA (no espaço da mão) o saco inteiro da perna: sem isso ele atravessava a coxa ao pender da mão
+  if (i >= 0 && m >= 0) { const af = new THREE.Group(); af.position.set(...SACO_AF); S.pz.bones.Bip01_L_Hand.add(af);
+    const h = new THREE.Object3D(), d = new THREE.Object3D(); d.matrixAutoUpdate = false; d.matrix.copy(sk.boneInverses[m].clone().multiply(sk.boneInverses[i].clone().invert()));
+    af.add(h, d); sk.bones[m] = h; sk.bones[i] = d; } }
 const veste = (...k) => { Object.entries(V).forEach(([n, m]) => m.visible = k.includes(n)); if (PACK) PACK.visible = k.includes('trilha');
   LIVRO.visible = k.includes('livro'); S.bat.visible = false; if (S.hammer) S.hammer.visible = false; };
 

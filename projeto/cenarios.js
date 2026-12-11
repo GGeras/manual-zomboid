@@ -335,9 +335,11 @@ export function casaDentro(x0, z0, o = {}) {
   // o.estanteCheia (EP25 v8): sprite da estante do jogo com as lombadas pintadas nas prateleiras (assets/estante_cheia.png)
   if (o.estanteCheia ?? true) { const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
     window.__TILES.push(new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = () => res(); im.src = './assets/estante_cheia.png'; })); estante.material.map = t; }
-  C.obj('furniture_storage_01_13', 1, 0);
-  // vaso de planta EM CIMA da cômoda (mesmo ladrilho, caixa um pouco maior: não briga com a da cômoda) — antes flutuava ao lado dela
-  if (!o.janelaLivre && !livreN(1)) C.obj('vegetation_indoor_01_0', 1, 0, { w: .96, d: .96 });
+  const comoda = C.obj('furniture_storage_01_13', 1, 0);
+  // 11/12 (Bruno: "remova o vaso de planta do móvel, troque por outra coisa do catálogo, 3D"): em cima da cômoda, malhas do jogo
+  // (catálogo aprovado): porta-joias e despertador. Antes: vaso de planta (sprite vegetation_indoor_01_0)
+  if (!o.janelaLivre && !livreN(1)) comLotes(['Household', 'Container'], () => { const em = (me, x, z, ry) => solto(C, me, x, comoda.userData.h, z, { ry, frente: [1, 0] });
+    em(itemJogo('jewellerybox_fancy', .8), .8, .22, Math.PI / 4); em(itemJogo('alarmclock', .5), 1.25, .3, Math.PI / 4); });   // escala: despertador ~12 cm, porta-joias ~20 cm
   // TV em cima de uma mesinha (no chão ela parecia caída)
   // o.rackTV = TV no rack do jogo (EP22, 25/11): a TV já é desenhada na altura de apoio; só sobe 7 px do desenho para assentar no meio do tampo
   // o.tvI: afasta a TV da bancada para o tampo não cortar o aparelho (EP24 v8). 04/12: padrão = rack do jogo em i = 4 (longe da cozinha)
