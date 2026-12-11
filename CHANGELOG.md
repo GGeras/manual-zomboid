@@ -4,6 +4,7 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 
 ## 2026-12
 
+- 2026-12-11 · jose (Claude) · Móveis 3D: formatos micro-ondas, vaso, balcão de canto (L, lado escolhido pelo contorno), cama e mesa de 2+ ladrilhos (desenhos do grupo colados como o jogo); famílias microondas, banheiro, cantos, camas, escrivaninhas (142 móveis, 130 modelos). Episódios: `C.obj(..., { m3d: true })` ou `EP.m3d = true` usa o modelo 3D; sem modelo = caixa projetada (`tiles.js`).
 - 2026-12-11 · jose (Claude) · Móveis 3D: `moveis3d.py --familia todas` (FAMILIAS: balcões, geladeiras, lavanderia, fogões, armários, estantes; micro-ondas e vaso ficam fora por contorno), 95 móveis em 83 modelos.
 - 2026-12-11 · jose (Claude) · Móveis 3D: família balcões (retos + aéreos do moveis.js, 51 modelos) em `moveis3d.py --familia balcoes`; tipo `balcao` (corpo, rodapé recuado, tampo); face sem desenho na cor média da peça em vez de cinza; contorno < 0,8 fica fora.
 - 2026-12-11 · jose (Claude) · EP42 final: render 1080×1920, capa v5 (grupo FORJA, esquerda: "PLACAS / NÃO PROTEGEM MAIS", cena 42 em capa3d.js), post no ep.json (instrucoes.txt).

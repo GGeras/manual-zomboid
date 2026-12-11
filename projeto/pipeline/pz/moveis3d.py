@@ -69,6 +69,39 @@ def pia(p):
     y1 = p['yb'] + p['h']
     return [[x0, x1, p['yb'], y1, z0, z1], [p['cx'] - .06, p['cx'] + .06, y1, y1 + p['hf'], z0, z0 + .12]]
 
+def mesa_inteira(p):
+    """Mesa de 2+ ladrilhos: tampo e 4 pés."""
+    x0, x1, z0, z1 = _base(p)
+    l, y = p['l'], p['h'] - p['t']
+    pes = [[a, a + l, 0, y, b, b + l] for a in (x0, x1 - l) for b in (z0, z1 - l)]
+    return pes + [[x0, x1, y, p['h'], z0, z1]]
+
+def micro(p):
+    """Aparelho de bancada (micro-ondas): caixa apoiada na altura do balcão."""
+    return suspensa(p)
+
+def vaso(p):
+    """Vaso sanitário: bacia na frente, caixa d'água atrás e mais alta."""
+    x0, x1, z0, z1 = _base(p)
+    zc = z0 + p['tc']
+    return [[x0 + p['lb'], x1 - p['lb'], 0, p['hb'], zc, z1], [x0, x1, 0, p['hc'], z0, zc]]
+
+def _canto(p, sinal):
+    """Balcão de canto em L: faixa do fundo inteira + faixa de um lado até a frente."""
+    x0, x1, z0, z1 = _base(p)
+    y = p['h'] - p['t']
+    fundo = [[x0, x1, 0, y, z0, z0 + p['f']], [x0, x1, y, p['h'], z0, z0 + p['f']]]
+    a, b = (x0, x0 + p['l']) if sinal < 0 else (x1 - p['l'], x1)
+    return fundo + [[a, b, 0, y, z0 + p['f'], z1], [a, b, y, p['h'], z0 + p['f'], z1]]
+
+def canto_e(p): return _canto(p, -1)
+def canto_d(p): return _canto(p, 1)
+
+def cama(p):
+    """Cama: estrado/colchão baixo e cabeceira no fundo."""
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, 0, p['h'], z0 + p['tc'], z1], [x0, x1, 0, p['hc'], z0, z0 + p['tc']]]
+
 # medida: (inicial, mínimo, máximo)
 PLANTA = {'w': (.8, .3, 1.1), 'd': (.8, .2, 1.1), 'cx': (0, -.35, .35), 'cz': (0, -.35, .35)}
 TIPOS = {
@@ -81,6 +114,12 @@ TIPOS = {
     'cadeira': (cadeira, {'hs': (.5, .25, .8), 'he': (1.2, .7, 1.7), 'ta': (.1, .05, .2), 'te': (.08, .04, .2), 'l': (.08, .04, .16)}),
     'mesa': (mesa, {'h': (.9, .4, 1.3), 't': (.1, .05, .25), 'l': (.1, .05, .2)}),
     'balcao': (balcao, {'h': (.9, .6, 1.2), 't': (.06, .03, .12), 'b': (.03, 0, .08), 'hr': (.08, 0, .15), 'r': (.04, 0, .1)}),
+    'mesa_inteira': (mesa_inteira, {'h': (.8, .5, 1.1), 't': (.08, .04, .2), 'l': (.08, .04, .3)}),
+    'micro': (micro, {'h': (.35, .15, .6), 'yb': (.9, .5, 1.3), 'w': (.6, .3, 1), 'd': (.4, .2, .8)}),
+    'vaso': (vaso, {'hb': (.4, .25, .6), 'hc': (.8, .5, 1.1), 'tc': (.2, .1, .35), 'lb': (.05, 0, .15), 'w': (.5, .3, .8), 'd': (.7, .4, .9)}),
+    'canto_e': (canto_e, {'h': (.9, .6, 1.2), 't': (.06, .03, .12), 'f': (.6, .3, .9), 'l': (.6, .3, .9), 'w': (1, .8, 1.1), 'd': (1, .8, 1.1)}),
+    'canto_d': (canto_d, {'h': (.9, .6, 1.2), 't': (.06, .03, .12), 'f': (.6, .3, .9), 'l': (.6, .3, .9), 'w': (1, .8, 1.1), 'd': (1, .8, 1.1)}),
+    'cama': (cama, {'h': (.5, .25, .8), 'hc': (.9, .4, 1.4), 'tc': (.1, .04, .3)}),
     'pia': (pia, {'h': (.12, .05, .35), 'yb': (.8, 0, 1.3), 'hf': (.2, .02, .45)}),
 }
 
@@ -99,10 +138,13 @@ FAMILIAS = {
     'geladeiras': (r'Fridge|Freezer', r'Build-in', lambda n: 'caixa'),
     'lavanderia': (r'Washing Machine|Clothing Dryer|Washer Dryer|Dishwasher', None, lambda n: 'caixa'),
     'fogoes': (r'Oven$', None, lambda n: 'fogao'),
-    'microondas': (r'Microwave', None, lambda n: 'tv'),
+    'microondas': (r'Microwave', None, lambda n: 'micro'),
     'armarios': (r'Wardrobe|File Cabinet|China Cabinet|Locker|Dresser', r'Wall', lambda n: 'caixa'),
     'estantes': (r'Shelves|Shelf', r'Wall|Corner', lambda n: 'caixa'),
-    'banheiro': (r'Toilet', r'Hanging', lambda n: 'caixa'),
+    'banheiro': (r'Toilet', r'Hanging', lambda n: 'vaso'),
+    'cantos': (r'Corner Counter$', r'Display|Glass|Floating|Bank|Theater', lambda n: ['canto_e', 'canto_d']),
+    'camas': (r'Bed$', r'Bunk', lambda n: ['cama', 'caixa']),
+    'escrivaninhas': (r'Desk$', r'\bL2? Desk', lambda n: ['caixa', 'mesa_inteira']),
 }
 
 
@@ -118,13 +160,14 @@ def girar_caixa(b, lado):
     lo, hi = v.min(0), v.max(0)
     return [lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]]
 
+OX, OY, TAM, PE = 64, 224, (128, 256), (1, 1)
 def tela(p):
-    return np.stack([64 + (p[..., 0] - p[..., 2]) * 64, 224 + (p[..., 0] + p[..., 2]) * 32 - p[..., 1] * PY], -1)
+    return np.stack([OX + (p[..., 0] - p[..., 2]) * 64, OY + (p[..., 0] + p[..., 2]) * 32 - p[..., 1] * PY], -1)
 
 
 # ---------- ajuste das medidas ----------
 def contorno(caixas, lado):
-    im = Image.new('1', (128, 256))
+    im = Image.new('1', TAM)
     d = ImageDraw.Draw(im)
     for b in caixas:
         x0, x1, y0, y1, z0, z1 = girar_caixa(b, lado)
@@ -137,6 +180,8 @@ def contorno(caixas, lado):
 def ajustar(tipo, vistas):
     forma, medidas = TIPOS[tipo]
     medidas = {**PLANTA, **medidas}
+    if PE != (1, 1):   # peça de vários ladrilhos: planta do tamanho do grupo
+        medidas.update({'w': (PE[0] * .95, PE[0] - .4, PE[0] + .1), 'd': (PE[1] * .95, PE[1] - .4, PE[1] + .1)})
     mascaras = {lado: np.array(im)[..., 3] >= 200 for lado, im in vistas.items()}
     def nota(p):
         c = forma(p)
@@ -278,6 +323,28 @@ def montar(caixas, vistas):
     return saida, 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
 
 
+def vistas_de(lados):
+    """Desenho de cada lado. Grupo de ladrilhos: as peças coladas numa tela só, como o jogo desenha, com a âncora no centro do grupo."""
+    global OX, OY, TAM, PE
+    if not any('@' in (n or '') for n in lados):
+        OX, OY, TAM, PE = 64, 224, (128, 256), (1, 1)
+        return {i: Image.open(os.path.join(TILES, n + '.png')).convert('RGBA') for i, n in enumerate(lados) if n}
+    partes = [[(a, float(x), float(y)) for a, x, y in (p.split('@') for p in n.split('+'))] for n in lados]
+    xs, ys = [p[1] for p in partes[0]], [p[2] for p in partes[0]]
+    PE = (round(max(xs) - min(xs) + 1), round(max(ys) - min(ys) + 1))
+    M = 64 * (max(PE) + 1)
+    OX, OY, TAM = M, 224 + M // 2, (2 * M, 256 + M)
+    vistas = {}
+    for i, ps in enumerate(partes):
+        cx, cy = sum(p[1] for p in ps) / len(ps), sum(p[2] for p in ps) / len(ps)
+        im = Image.new('RGBA', TAM, (0, 0, 0, 0))
+        for a, x, y in sorted(ps, key=lambda p: p[1] + p[2]):   # de trás para a frente, como o jogo
+            dx, dz = x - cx, y - cy
+            im.alpha_composite(Image.open(os.path.join(TILES, a + '.png')).convert('RGBA'), (round(OX - 64 + (dx - dz) * 64), round(OY - 224 + (dx + dz) * 32)))
+        vistas[i] = im
+    return vistas
+
+
 def main():
     giros = json.loads(open(os.path.join(TILES, 'giros.js'), encoding='utf-8').read().split('export default ')[1].rstrip().rstrip(';'))
     cat = json.load(open(os.path.join(PROJ, 'catalogo', 'catalogo.json'), encoding='utf-8'))['itens']
@@ -296,10 +363,15 @@ def main():
                 continue
             tipo = next((qual(n) for f in pedidas for inc, exc, qual in [FAMILIAS[f]] if re.search(inc, n) and not (exc and re.search(exc, n))), None)
             d = o['d']
-            if not tipo or not all(isinstance(d.get(k), str) for k in 'SENW'):
+            if not tipo or not all(d.get(k) for k in 'SENW'):
                 continue
-            lados = [d[k] for k in 'SENW']
-            if not all(os.path.exists(os.path.join(TILES, x + '.png')) for x in lados) or lados[0] in tipos:
+            if all(isinstance(d[k], str) for k in 'SENW'):
+                lados = [d[k] for k in 'SENW']
+            elif all(isinstance(d[k], list) and len(d[k]) == len(d['S']) for k in 'SENW'):
+                lados = ['+'.join(f'{a}@{x}@{y}' for a, x, y in d[k]) for k in 'SENW']   # grupo: sprite@x@y
+            else:
+                continue
+            if not all(os.path.exists(os.path.join(TILES, a.split('@')[0] + '.png')) for x in lados for a in x.split('+')) or lados[0] in tipos:
                 continue
             for x in lados:
                 giros[x] = lados
@@ -311,15 +383,26 @@ def main():
         itens[t] = {'m': chave, 'base': lados.index(t)}
         if chave in modelos:
             continue
-        vistas = {i: Image.open(os.path.join(TILES, n + '.png')).convert('RGBA') for i, n in enumerate(lados) if n}
+        vistas = vistas_de(lados)
         tipo = tipos.get(chave) or tipo_de(chave)
-        caixas, nota = ajustar(tipo, vistas)
+        if isinstance(tipo, list):   # vários formatos possíveis: fica o que melhor bate com os desenhos
+            tipo, (caixas, nota) = max(((t_, ajustar(t_, vistas)) for t_ in tipo), key=lambda r: r[1][1])
+        else:
+            caixas, nota = ajustar(tipo, vistas)
+        tipo = tipo if isinstance(tipo, str) else tipo[0]
         if chave in tipos and nota < .8:   # contorno não bate (peça baixa, forma diferente): fica com a caixa projetada antiga
             print(f'{chave:36} {tipo:9} contorno={nota:.2f} FORA')
             del itens[t]
             continue
         c, tex = montar(caixas, vistas)
         modelos[chave] = {'caixas': c, 'tex': tex}
+        if PE != (1, 1):
+            modelos[chave]['pe'] = PE   # ladrilhos do grupo; o modelo fica centrado no grupo
+        if '@' in chave:   # grupo: o item é o 1º sprite do lado S; c = centro do grupo a partir do ladrilho dele
+            ps = [q.split('@') for q in chave.split('+')]
+            x0, y0 = float(ps[0][1]), float(ps[0][2])
+            c = [round(sum(float(q[1]) for q in ps) / len(ps) - x0, 3), round(sum(float(q[2]) for q in ps) / len(ps) - y0, 3)]
+            itens[chave.split('@')[0]] = {**itens.pop(t), 'c': c}
         print(f'{chave:36} {tipo:9} lados={len(vistas)} contorno={nota:.2f}')
     saida = os.path.join(TILES, 'moveis3d.json')
     with open(saida, 'w', encoding='utf-8', newline='\n') as f:
