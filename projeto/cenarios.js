@@ -338,8 +338,9 @@ export function casaDentro(x0, z0, o = {}) {
   const comoda = C.obj('furniture_storage_01_13', 1, 0);
   // 11/12 (Bruno: "remova o vaso de planta do móvel, troque por outra coisa do catálogo, 3D"): em cima da cômoda, malhas do jogo
   // (catálogo aprovado): porta-joias e despertador. Antes: vaso de planta (sprite vegetation_indoor_01_0)
-  if (!o.janelaLivre && !livreN(1)) comLotes(['Household', 'Container'], () => { const em = (me, x, z, ry) => solto(C, me, x, comoda.userData.h, z, { ry, frente: [1, 0] });
-    em(itemJogo('jewellerybox_fancy', .8), .8, .22, Math.PI / 4); em(itemJogo('alarmclock', .5), 1.25, .3, Math.PI / 4); });   // escala: despertador ~12 cm, porta-joias ~20 cm
+  // posições medidas sobre o tampo (a cômoda tem frente para +z): sem 'frente' (empurrava para fora do móvel); mostrador virado à câmera
+  if (!o.janelaLivre && !livreN(1)) comLotes(['Household', 'Container'], () => { const em = (me, x, z, ry) => solto(C, me, x, comoda.userData.h, z, { ry });
+    em(itemJogo('alarmclock', .9), 1.15, .1, Math.PI * 1.25); em(itemJogo('jewellerybox_fancy', 2.08), 1.4, .06, Math.PI * 1.25); });   // escala real: despertador ~15 cm, porta-joias ~20 cm
   // TV em cima de uma mesinha (no chão ela parecia caída)
   // o.rackTV = TV no rack do jogo (EP22, 25/11): a TV já é desenhada na altura de apoio; só sobe 7 px do desenho para assentar no meio do tampo
   // o.tvI: afasta a TV da bancada para o tampo não cortar o aparelho (EP24 v8). 04/12: padrão = rack do jogo em i = 4 (longe da cozinha)

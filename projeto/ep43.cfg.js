@@ -32,12 +32,20 @@ window.EP = {
   extras(H) {
     const { C } = H, I = (n, t, at) => [n, t, at], NF = 18;
     const fim = k => k + 1 < NF ? C(k + 1) : H.VO_END;
-    const chip = (k, html, at, top) => H.chip(k, html, at, `left:230px;top:${top}px;width:620px;text-align:center`);
+    const chip = (k, html, at, top, w = 620) => H.chip(k, html, at, `left:${540 - w / 2}px;top:${top}px;width:${w}px;text-align:center;white-space:nowrap`);
     const seq = (k, top, list) => { const a = C(k), b = fim(k), n = list.length; let prev = null;
       list.forEach((html, i) => { const at = Math.round(a + (b - a) * (i + 1) / (n + 1)); if (prev) H.M.hide('#' + prev, at); prev = chip(k, html, at, top); }); };
     const pan = (k, t, rows, at, top = 520) => H.panel(k, t, rows, at, { style: `left:190px;top:${top}px;width:700px`, gap: 45 });
     // ícone do jogo dentro do texto do modal (item 'Base.X' ou arquivo de assets/items): o espectador vê DO QUE se fala
-    const ic = (n, sz = 64) => { const f = n.includes('.') ? ((window.PZ_ITENS || {})[n] || [n])[0] : n; return `<img src="./assets/items/${f}.png" style="width:${sz}px;height:${sz}px;vertical-align:middle;margin:-10px 14px -8px 0;image-rendering:pixelated">`; };
+    // ícones nos modais (refino 11/12): tamanho por uso — linha de painel 64, par comparado 52 (com "+"), chip 52; sempre centrados na linha
+    if (!document.getElementById('ic43')) { const st = document.createElement('style'); st.id = 'ic43'; st.textContent = `
+      .row{align-items:center;padding:10px 22px;gap:18px}.row span:first-child{display:flex;align-items:center}
+      .ic43{display:inline-block;vertical-align:middle;image-rendering:pixelated;flex:none;margin-right:16px}
+      .chip .ic43{margin:-12px 12px -12px 0}.chip .ic43.seg{margin-left:28px}
+      .par43{display:inline-flex;align-items:center;margin-right:16px}.par43 .ic43{margin-right:0}.par43 i{font:800 26px/1 var(--mono);color:#c9bfa8;margin:0 6px;font-style:normal}
+      .vaz43{display:inline-block;width:52px;flex:none}.pzitem b{padding:0 8px}`; document.head.appendChild(st); }
+    const ic = (n, sz = 64, cls = '') => { const f = n.includes('.') ? ((window.PZ_ITENS || {})[n] || [n])[0] : n; return `<img class="ic43 ${cls}" src="./assets/items/${f}.png" style="width:${sz}px;height:${sz}px">`; };
+    const par = (a, b, sz = 52) => `<span class="par43">${ic(a, sz)}<i>+</i>${b ? ic(b, sz) : '<span class="vaz43"></span>'}</span>`;
     const MIL = 'Base.Bag_ALICEpack', ARM = 'Base.Bag_CraftedFramepack_Large3', TRI = 'Base.Bag_BigHikingBag', BOR = 'Base.Bag_Satchel_Leather', COL = 'Base.Bag_ChestRig';
     const fila = (k, list, top, o = {}) => { const a = C(k) + (o.d ?? 10), passo = o.passo ?? 10; return H.items(k, list.map(([n, t], i) => I(n, t, a + i * passo)), Object.assign({ top, size: 150, gap: 18 }, o)); };
     // 0: a mesma carga, na mochila nas costas
@@ -59,10 +67,10 @@ window.EP = {
     // 6: cheias no corpo
     pan(6, 'CHEIA, NO CORPO', [[ic(MIL) + 'Militar (28)', '4,8', 'color:var(--green)'], [ic(ARM) + 'Com Armação (35)', '9,95', 'color:var(--red2)']], C(6) + 15);
     // 7 e 8: lentidão (barra sem escala)
-    pan(7, 'VELOCIDADE', [[ic(MIL, 56) + '<span style="display:inline-block;width:70px"></span>Vazia', '▮▮▮▮▮▮'], [ic(MIL, 56) + ic('Base.TinnedBeans', 56) + 'Cheia', '▮▮▮▮', 'color:var(--red2)']], C(7) + 15);
+    pan(7, 'VELOCIDADE', [[par(MIL, null).replace('<i>+</i>', '<i style="visibility:hidden">+</i>') + 'Vazia', '▮▮▮▮▮▮'], [par(MIL, 'Base.TinnedBeans') + 'Cheia', '▮▮▮▮', 'color:var(--red2)']], C(7) + 15);
     pan(8, 'CHEIAS: QUEM PERDE MENOS', [[ic(MIL) + 'Militar', '▮▮▮▮'], [ic(ARM) + 'Com Armação', '▮▮▮▮▮', 'color:var(--green)']], C(8) + 15);
     // 9: receita
-    chip(9, ic('Base.Hammer', 56) + 'Carpintaria <b>6</b> · ' + ic('Base.Needle', 56) + 'Costura <b>7</b>', C(9) + 10, 520);
+    chip(9, '<span style="font-size:29px;letter-spacing:1px">' + ic('Base.Hammer', 46) + 'Carpintaria <b>6</b>' + ic('Base.Needle', 46, 'seg') + 'Costura <b>7</b></span>', C(9) + 10, 520, 600);
     fila(9, [['Base.Plank', '2'], ['Base.Nails', '4'], ['Base.Hammer', ''], ['Base.Saw', '']], 610, { passo: 12, size: 130 });
     fila(9, [['Base.Leather_Crude_Large_Tan', '2'], ['Base.LeatherStrips', '8'], ['Base.Thread_Sinew', '8'], ['Base.Awl', '']], 800, { d: 70, passo: 12, size: 130 });
     // 10: aprender
@@ -71,19 +79,19 @@ window.EP = {
     H.item(10, 'Base.PackFrameLarge', 'ARMAÇÃO', C(10) + 60, { left: 570, top: 640, size: 170 });
     // 11: a do meio
     H.item(11, 'Base.Bag_BigHikingBag', 'GRANDE DE TRILHA', C(11) + 10, { left: 440, top: 520, size: 190 });
-    seq(11, 800, ['Cabe <b>22</b> · reduz <b>80%</b>', ic(TRI, 56) + '<b>4,85</b> × ' + ic(MIL, 56) + '<b>4,8</b> cheias']);
+    seq(11, 800, ['Cabe <b>22</b> · reduz <b>80%</b>', ic(TRI, 52) + '<b>4,85</b> × ' + ic(MIL, 52, 'seg') + '<b>4,8</b> cheias']);
     // 12 e 13: espaço no corpo
-    fila(12, [['Base.Bag_ALICEpack', 'COSTAS'], ['Base.Bag_Satchel_Leather', 'TRANSVERSAL'], ['Base.Bag_ChestRig', 'PEITO']], 520, { size: 150, gap: 50, passo: 18 });
+    fila(12, [['Base.Bag_ALICEpack', 'COSTAS'], ['Base.Bag_Satchel_Leather', 'TRANSVERSAL'], ['Base.Bag_ChestRig', 'PEITO']], 520, { size: 172, gap: 36, passo: 18 });
     chip(12, '+ as duas mãos', C(12) + 80, 760);
     pan(13, 'CABE · REDUZ', [[ic(BOR) + 'Bornal de Couro', '13 · 65%'], [ic(COL) + 'Colete de Carga', '5 · 85%', 'color:var(--green)']], C(13) + 15);
     // 14: não combinam
-    pan(14, 'NÃO VAI JUNTO ✗', [[ic(COL, 56) + ic('Base.Bag_FannyPackFront', 56) + 'Pochete', '✗', 'color:var(--red2)'], [ic(COL, 56) + ic('Base.JacketLong_Black', 56) + 'Casaco de Couro', '✗', 'color:var(--red2)'], [ic(COL, 56) + ic('Base.Jacket_Padded', 56) + 'Jaqueta Acolchoada', '✗', 'color:var(--red2)'], [ic(MIL, 56) + ic('Base.Shoulderpad_Metal_L', 56) + 'Ombreira', '✗', 'color:var(--red2)']], C(14) + 15);
+    pan(14, 'NÃO VAI JUNTO ✗', [[par(COL, 'Base.Bag_FannyPackFront') + 'Pochete', '✗', 'color:var(--red2)'], [par(COL, 'Base.JacketLong_Black') + 'Casaco de Couro', '✗', 'color:var(--red2)'], [par(COL, 'Base.Jacket_Padded') + 'Jaqueta Acolchoada', '✗', 'color:var(--red2)'], [par(MIL, 'Base.Shoulderpad_Metal_L') + 'Ombreira', '✗', 'color:var(--red2)']], C(14) + 15);
     // 15: saco na mão
     H.item(15, 'Base.Garbagebag', 'SACO DE LIXO', C(15) + 10, { left: 440, top: 520, size: 180 });
-    seq(15, 790, ['Cabe <b>20</b> · reduz <b>50%</b>', ic('Base.BaseballBat', 56) + 'Golpe <b style="color:var(--red2)">5%</b> mais lento']);
+    seq(15, 790, ['Cabe <b>20</b> · reduz <b>50%</b>', ic('Base.BaseballBat', 52) + 'Golpe <b style="color:var(--red2)">5%</b> mais lento']);
     // 16: Organizado
     fila(16, [['trait_organized', 'ORGANIZADO'], ['trait_disorganized', 'DESORGANIZADO']], 520, { size: 160, gap: 120, passo: 30 });
-    seq(16, 790, [ic(MIL, 56) + 'Militar: <b>28</b> → <b style="color:var(--green)">36</b>', ic('trait_disorganized', 56) + 'Desorganizado: <b style="color:var(--red2)">−30%</b>']);
+    seq(16, 790, [ic(MIL, 52) + 'Militar: <b>28</b> → <b style="color:var(--green)">36</b>', ic('trait_disorganized', 52) + 'Desorganizado: <b style="color:var(--red2)">−30%</b>']);
     // 17: fecho
     fila(17, [['Base.Bag_ALICEpack', 'ALIVIAR'], ['Base.Bag_CraftedFramepack_Large3', 'CARREGAR'], ['Base.Bag_BigHikingBag', 'NO MEIO']], 540, { size: 150, gap: 50, passo: 14 });
     chip(17, 'Comenta', C(17) + 60, 780);
