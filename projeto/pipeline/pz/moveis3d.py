@@ -93,6 +93,19 @@ def tipo_de(sprite):
     return 'caixa'
 
 
+# famílias: nome no jogo (moveis.js "n") → tipo. (inclui, exclui, tipo pelo nome). Canto, parede e peças de 2+ ladrilhos: outra família.
+FAMILIAS = {
+    'balcoes': (r'Counter$', r'Corner|Display|Glass|Trapezoid|Cantina|Mobile|Bank|Theater', lambda n: 'aereo' if 'Floating' in n else 'balcao'),
+    'geladeiras': (r'Fridge|Freezer', r'Build-in', lambda n: 'caixa'),
+    'lavanderia': (r'Washing Machine|Clothing Dryer|Washer Dryer|Dishwasher', None, lambda n: 'caixa'),
+    'fogoes': (r'Oven$', None, lambda n: 'fogao'),
+    'microondas': (r'Microwave', None, lambda n: 'tv'),
+    'armarios': (r'Wardrobe|File Cabinet|China Cabinet|Locker|Dresser', r'Wall', lambda n: 'caixa'),
+    'estantes': (r'Shelves|Shelf', r'Wall|Corner', lambda n: 'caixa'),
+    'banheiro': (r'Toilet', r'Hanging', lambda n: 'caixa'),
+}
+
+
 # ---------- câmera ----------
 def girar(pontos, lado):
     """Gira em torno do eixo vertical: lado 0..3 = frente em S, E, N, W."""
@@ -271,22 +284,26 @@ def main():
     moveis = [i['arquivo'].split('#')[1] for i in cat if i['categoria'] == 'movel' and 'orient.js#' in i['arquivo']]
     itens, modelos = {}, {}
     tipos = {}
-    if '--familia' in sys.argv and sys.argv[sys.argv.index('--familia') + 1] == 'balcoes':
-        # balcões retos do jogo (moveis.js): lados [S, E, N, W] da definição; suspenso = armário aéreo. Canto/vitrine: outra família.
+    pedidas = sys.argv[sys.argv.index('--familia') + 1].split(',') if '--familia' in sys.argv else []
+    if pedidas == ['todas']:
+        pedidas = list(FAMILIAS)
+    if pedidas:
+        # famílias do jogo (moveis.js, peças de 1 ladrilho): lados [S, E, N, W] da definição
         mv = json.loads(re.sub(r'^//.*$', '', open(os.path.join(TILES, 'moveis.js'), encoding='utf-8').read(), flags=re.M).split('export default ')[1].rstrip().rstrip(';'))
         for o in mv.values():
             n = o.get('n') or ''
-            if o['tipo'] != 'movel' or not n.endswith('Counter') or re.search(r'Corner|Display|Glass|Trapezoid|Cantina|Mobile|Bank|Theater', n):
+            if o['tipo'] != 'movel':
                 continue
+            tipo = next((qual(n) for f in pedidas for inc, exc, qual in [FAMILIAS[f]] if re.search(inc, n) and not (exc and re.search(exc, n))), None)
             d = o['d']
-            if not all(isinstance(d.get(k), str) for k in 'SENW'):
+            if not tipo or not all(isinstance(d.get(k), str) for k in 'SENW'):
                 continue
             lados = [d[k] for k in 'SENW']
-            if not all(os.path.exists(os.path.join(TILES, x + '.png')) for x in lados):
+            if not all(os.path.exists(os.path.join(TILES, x + '.png')) for x in lados) or lados[0] in tipos:
                 continue
             for x in lados:
                 giros[x] = lados
-                tipos[lados[0]] = 'aereo' if 'Floating' in n else 'balcao'
+            tipos[lados[0]] = tipo
             moveis.append(lados[0])
     for t in dict.fromkeys(moveis):
         lados = giros.get(t) or [t, None, None, None]
