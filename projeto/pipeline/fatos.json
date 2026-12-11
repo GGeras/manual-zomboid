@@ -573,6 +573,14 @@
    "fonte": "arquivos do jogo B42.22: media/scripts/generated/characters/character_professions.txt + character_traits.txt GrantedRecipes",
    "eps": []
   },
+  "arm-conjunto-extremo": {
+   "texto": "Conjunto de metal (Armadura Corporal de Placas 0,15 + Capacete Rudimentar 0,2 + Gorjal 0,3 + 2 Braçais 0,05 + 2 Caneleiras 0,05) soma 0,85 de desconforto: Desconforto Extremo. Com a Armadura Corporal de Metal no lugar, 0,9",
+   "build": "B42.22",
+   "fonte": "clothing.txt (DiscomfortModifier de Cuirass_CoatOfPlates, Cuirass_Metal, Hat_MetalHelmet, Gorget_Metal, Vambrace_Left/Right, Greave_Left/Right) + arm-desconforto-soma",
+   "eps": [
+    "42"
+   ]
+  },
   "arm-corporais-defesa": {
    "texto": "Armadura Corporal de Metal e de Placas têm a mesma defesa contra mordida (80) e arranhão (90) e o mesmo peso (4); a de Placas tem menos defesa contra bala (15 contra 20)",
    "build": "B42.22",
@@ -585,6 +593,22 @@
    "texto": "Forjar Armadura Corporal de Metal pede Ferraria 6 e Costura 3, e gasta 17 carvões, 8 Chapas de Aço - Pequenas, 6 Tiras de Couro e 4 Fivelas (mais Martelo de Bola, Pinça de Ferreiro, Agulha, Sovela e linha grossa)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 do Jose: media/scripts/generated/entities/blacksmith/craftRecipes/recipes_blacksmith_armor.txt (Forge_Body_Armor)",
+   "eps": [
+    "42"
+   ]
+  },
+  "arm-custo-beneficio": {
+   "texto": "Por chapa de aço: o Braçal de Metal dá 80 / 90 com 1 chapa e só 0,05 de desconforto, sem mexer na corrida; a Caneleira de Metal (60 / 80, 1 chapa) é a única peça pequena que baixa a corrida (0,9); o Gorjal (2 chapas) é a peça que mais incomoda (0,3); o Capacete (4 chapas) dá 100 / 100 com 0,2",
+   "build": "B42.22",
+   "fonte": "arm-membros, arm-gorjal, arm-capacete (clothing.txt + recipes_blacksmith_armor.txt)",
+   "eps": [
+    "42"
+   ]
+  },
+  "arm-desconforto-soma": {
+   "texto": "O desconforto de cada peça vestida se soma (a conta é a soma × 100, até 100) e vira o moodle Desconforto: Leve acima de 20, Desconforto acima de 40, Intenso acima de 60, Extremo acima de 80. O jogo descreve: \"Suas roupas, o ambiente ou alguma outra coisa deixam você desconfortável e infeliz\". Quem tem Dessensibilização ignora o desconforto das roupas",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.updateDiscomfortModifiers (soma Clothing.getDiscomfortModifier; sai se DESENSITIZED) + BodyDamage.UpdateDiscomfort (clamp 0–1 × 100) + moodles-limiares (UNCOMFORTABLE 20/40/60/80) + PTBR Moodles.json Moodles_Uncomfortable_*",
    "eps": [
     "42"
    ]

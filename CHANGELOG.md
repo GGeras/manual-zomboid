@@ -4,6 +4,7 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 
 ## 2026-12
 - 2026-12-10 · jose (Claude) · EP42 Armadura: fatos validados no jogo (`info-validada/armadura.md`, ids `arm-`) e roteiro v1 em rascunho (`roteiros/ep42-armadura.md`, cenário `oficinaMetal`).
+- 2026-12-10 · jose (Claude) · EP42 roteiro v2: desconforto como balanceamento (soma das peças, conjunto de metal = Desconforto Extremo) e custo-benefício por peça (`arm-desconforto-soma`, `arm-conjunto-extremo`, `arm-custo-beneficio`).
 - 2026-12-10 · bruno (Claude) · Catálogo no 3D: 18 modelos do jogo (gerador, balde, peças de carro...), 49 portas e portões de cerca e a lavanderia entram na Sandbox e no vídeo; as 210 animações passam a valer também na Sandbox.
 - 2026-12-10 · bruno (Claude) · Sandbox: animais, zumbis e personagem tocam as animações do jogo; take da câmera livre usado no vídeo (`projeto/cena.js`) com quadro 9:16 na Sandbox; textura das rodas dos veículos.
 - 2026-12-10 · bruno (Claude) · Sandbox: móveis viram modelos 3D no formato da peça, com a textura de cada face tirada do desenho do jogo, sem esticar (cinza onde não há desenho); `projeto/pipeline/pz/moveis3d.py`.

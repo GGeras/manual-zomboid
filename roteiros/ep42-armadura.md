@@ -5,11 +5,11 @@ responsavel: jose
 status: rascunho
 nicho: Armaduras
 build: B42.22
-fatos: [arm-corporais-defesa, arm-placas-receita, arm-corporal-receita, arm-placas-movimento, arm-forja-aprender, arm-capacete, arm-gorjal, arm-membros, cou-pecas-defesa]
-video: ainda não montado (roteiro v1, 10/12)
+fatos: [arm-corporais-defesa, arm-placas-receita, arm-corporal-receita, arm-placas-movimento, arm-forja-aprender, arm-capacete, arm-gorjal, arm-membros, arm-desconforto-soma, arm-conjunto-extremo, arm-custo-beneficio, cou-pecas-defesa]
+video: ainda não montado (roteiro v2, 10/12)
 ---
 
-# EP 42 — Armadura completa · ROTEIRO v1 (rascunho, 10/12/2026)
+# EP 42 — Armadura completa · ROTEIRO v2 (rascunho, 10/12/2026; v2 = pedido do Jose: desconforto como balanceamento contra o "tanque de guerra" + custo-benefício por peça)
 
 **Ideia-guia:** costura + couro + metal viram proteção, e a mais cara nem sempre protege mais.
 **Gancho:** surpresa (`arm-corporais-defesa` + `arm-placas-receita`): a armadura de placas gasta 12 chapas e Ferraria 8, e segura a mordida igualzinho à de 8 chapas.
@@ -31,7 +31,15 @@ video: ainda não montado (roteiro v1, 10/12)
 | 7 | veste o gorjal | O Gorjal de Metal também: 100 e 100 no pescoço. | arm-gorjal |
 | 8 | veste braçal e caneleira | Braçal e caneleira saem com Ferraria 4 e Costura 2: uma chapa cada. | arm-membros |
 | 9 | painel couro × metal | Compare com o couro: a jaqueta de pele segura 10 de mordida. O metal, 80. | cou-pecas-defesa, arm-corporais-defesa |
-| 10 | zumbi morde o braço, faísca no metal | Fecho: você vai de placas ou de metal? Comenta. | — |
+| 10 | personagem de conjunto completo; moodle Desconforto sobe Leve → Extremo | Então é só vestir tudo e virar um tanque? Não. Cada peça soma desconforto. | arm-desconforto-soma |
+| 11 | chips somando 0,15 + 0,2 + 0,3 + 0,05… = 0,85; texto do moodle na tela | O conjunto inteiro de metal chega a Desconforto Extremo: o jogo diz que você fica desconfortável e infeliz. É assim que ele equilibra a armadura. | arm-conjunto-extremo, arm-desconforto-soma |
+| 12 | bancada: braçal com 1 chapa, chip "0,05" verde | Custo-benefício: o braçal é o melhor negócio. Uma chapa, 80 de mordida, quase nenhum desconforto, e não mexe na corrida. | arm-custo-beneficio |
+| 13 | capacete na cabeça, chip 100 / 100 | O capacete vale as 4 chapas: 100 contra mordida e arranhão. | arm-capacete, arm-custo-beneficio |
+| 14 | gorjal e caneleira com chip vermelho | Cuidado com o gorjal, a peça que mais incomoda, e com a caneleira, que deixa você mais lento. | arm-custo-beneficio |
+| 15 | traço Dessensibilização em cartão | E quem tem Dessensibilização nem sente o desconforto das roupas. | arm-desconforto-soma |
+| 16 | zumbi morde o braço, faísca no metal | Fecho: armadura completa ou só as peças que valem? Comenta. | — |
+
+**Nota (fora da fala):** não afirmar como as velocidades de corrida se combinam entre peças (não conferido no código); falar só do valor de cada peça.
 
 ## Pendências
 - Catálogo (`catalogo_aviso.py --aprovados`) para malhas das armaduras/capacete/gorjal/braçal/caneleira, chapa pequena, fivela, tiras de couro; o que faltar vai à lista "avisar o Jose".
