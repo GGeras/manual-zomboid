@@ -5,8 +5,8 @@ responsavel: bruno
 status: rascunho
 nicho: Interior da casa
 build: B42.22
-fatos: [rou-cobre, rou-tabela, cost-defesa, rou-combate, arm-desconforto-soma, temp-roupa, rou-tecido, cost-segurou-furou, rou-peso-vestida]
-video: roteiro v1 (11/12); sem cenas ainda
+fatos: [rou-cobre, rou-tabela, cost-defesa, rou-combate, arm-desconforto-soma, temp-roupa, rou-tecido, cost-segurou-furou, rou-peso-vestida, rou-lenta-peso, rou-desconforto-soma]
+video: roteiro v1.1 (11/12: peso e Carga pelo jar); sem cenas ainda
 ---
 
 # EP 44 — Roupa · ROTEIRO v1 (rascunho, 11/12/2026)
@@ -36,7 +36,8 @@ video: roteiro v1 (11/12); sem cenas ainda
 | 11 | Jaqueta Militar no cabide/cômoda; chips 30 · 50, "golpe −3%" | No meio, a Jaqueta Militar: trinta e cinquenta, sem desconforto, os mesmos três por cento, e remenda com pano. | rou-tabela, rou-combate, rou-tecido |
 | 12 | neve lá fora pela janela; Jaqueta e Calça de Pele de Ovelha; Jaqueta Acolchoada ao lado com chip 10 | No frio, Pele de Ovelha: vinte e quarenta, e a calça isola ao máximo. A Acolchoada esquenta mais, mas segura só dez de mordida. | rou-tabela |
 | 13 | Jaqueta de Bombeiro na balança: 4 → 1,2 vestida | E o peso? Roupa vestida pesa só trinta por cento: a Jaqueta de Bombeiro, de quatro, vira um vírgula dois. | rou-peso-vestida |
-| 14 | cartão do traço Dessensibilização; moodle Desconforto some | Quem tem Dessensibilização ignora o desconforto. Para esse, o tanque sai mais barato. | arm-desconforto-soma |
+| 13b | personagem com o conjunto todo + mochila; moodle Carga aparece; barra de velocidade sem escala encurta | O que deixa lento é o peso: com muita peça e mochila cheia, o moodle de Carga aparece, e cada nível dele tira velocidade do seu passo. | rou-lenta-peso |
+| 14 | cartão do traço Dessensibilização; moodle Desconforto some | Quem tem Dessensibilização ignora o desconforto. Para esse, o tanque sai mais barato. | rou-desconforto-soma |
 | 15 | três manequins de conjunto na tela (tanque · couro · militar) e o personagem no meio | Tanque, couro ou militar? Comenta qual você veste. | — |
 
 ## Cenário e catálogo (itens apoiados, nunca flutuando)

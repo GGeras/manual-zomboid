@@ -6,7 +6,7 @@ status: rascunho
 nicho: Interior da casa
 build: B42.22
 fatos: [moc-exemplo-20, carga-equipada, moc-peso-equipada, moc-tabela, moc-cheia, moc-lentidao, moc-armacao-receita, moc-armacao-aprender, moc-extras, moc-espacos, armcc-velocidade, moc-organizado]
-video: roteiro v1 (11/12); sem cenas ainda
+video: rascunho v1 (11/12): cenas em projeto/ep43.* (casaDentro, mesa grande com as mochilas); voz provisória pelo ferramentas\previa.bat 43; sem prévia, sem capa
 ---
 
 # EP 43 — Mochila · ROTEIRO v1 (rascunho, 11/12/2026)
