@@ -72,7 +72,7 @@ export function carregarModelo(arquivo: string | undefined): Promise<THREE.Objec
       else g.computeVertexNormals()
       const src = a!.tex[f.malha]
       const map = src ? textura(src) : null
-      const mat = new THREE.MeshLambertMaterial({ map, color: map ? '#ffffff' : '#999999', alphaTest: 0.5, side: THREE.DoubleSide })
+      const mat = materialIluminado({ map, color: map ? '#ffffff' : '#999999', alphaTest: 0.5, side: THREE.DoubleSide })
       const me = new THREE.Mesh(g, mat)
       if (m.frame) me.applyMatrix4(new THREE.Matrix4().fromArray(m.frame))
       me.castShadow = me.receiveShadow = true

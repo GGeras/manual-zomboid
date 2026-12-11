@@ -103,6 +103,107 @@ export function criarLuz(f: Fonte, altura: number, sombra: boolean): THREE.Objec
   return luz
 }
 
+// ---------- luz do céu dentro de casa ----------
+/** Quanto do céu chega a cada ladrilho: 1 ao ar livre; com teto (piso de andar acima) a luz entra pelos lados abertos,
+ *  portas e janelas e cai a cada ladrilho; cômodo fechado (teto + paredes) = 0. Escolha visual, como o GANHO. */
+export const QUEDA_CEU = 0.62
+export const PASSA = { livre: 1, porta: 0.8, janela: 0.55 } as const
+/** Escuro mínimo de um cômodo fechado (só não some de vez). */
+export const CEU_MIN = 0.06
+
+type CenaCeu = { largura: number; profundidade: number; andares: number; pisos: { x: number; z: number; andar: number }[]
+  paredes: { x: number; z: number; andar: number; lado: 'n' | 'o'; abertura?: 'porta' | 'janela' }[] }
+
+/** Céu por ladrilho, andar a andar (linha = andar × profundidade + z). */
+export function mapaCeu(c: CenaCeu): Float32Array {
+  const L = c.largura, P = c.profundidade, A = Math.max(1, c.andares)
+  const v = new Float32Array(L * P * A)
+  const teto = new Set<string>()
+  for (const p of c.pisos) for (let a = 0; a < p.andar; a++) teto.add(`${a}:${p.x}:${p.z}`)
+  const borda = new Map<string, number>()   // aresta → quanto passa
+  for (const w of c.paredes) borda.set(`${w.andar}:${w.x}:${w.z}:${w.lado}`, w.abertura ? PASSA[w.abertura] : 0)
+  const passa = (a: number, x: number, z: number, l: 'n' | 'o') => borda.get(`${a}:${x}:${z}:${l}`) ?? PASSA.livre
+  for (let a = 0; a < A; a++) {
+    const i0 = a * P * L
+    const coberto: boolean[] = []
+    for (let z = 0; z < P; z++) for (let x = 0; x < L; x++) { const k = z * L + x; coberto[k] = teto.has(`${a}:${x}:${z}`); v[i0 + k] = coberto[k] ? 0 : 1 }
+    const ler = (x: number, z: number) => (x < 0 || z < 0 || x >= L || z >= P ? 1 : v[i0 + z * L + x])
+    // relaxa até parar (grid pequeno); cada passo leva a luz um ladrilho adiante
+    for (let mudou = true, n = 0; mudou && n < L + P + 4; n++) {
+      mudou = false
+      for (let z = 0; z < P; z++) for (let x = 0; x < L; x++) {
+        const k = z * L + x
+        if (!coberto[k]) continue
+        const m = Math.max(
+          ler(x, z - 1) * passa(a, x, z, 'n'), ler(x, z + 1) * passa(a, x, z + 1, 'n'),
+          ler(x - 1, z) * passa(a, x, z, 'o'), ler(x + 1, z) * passa(a, x + 1, z, 'o')) * QUEDA_CEU
+        if (m > v[i0 + k] + 1e-4) { v[i0 + k] = m; mudou = true }
+      }
+    }
+  }
+  return v
+}
+
+/** Uniformes únicos de todos os materiais iluminados (há um só visor 3D na Central). */
+const CEU = {
+  mzCeu: { value: new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat) as THREE.DataTexture },
+  mzTam: { value: new THREE.Vector3(1, 1, 1) },     // largura, profundidade, andares
+  mzAndar: { value: 1 },
+  mzTom: { value: new THREE.Color('#ffffff') },
+}
+CEU.mzCeu.value.needsUpdate = true
+
+/** Liga o mapa de céu e o tom da hora da cena montada em todos os materiais iluminados. */
+export function definirCeu(c: CenaCeu, tom: THREE.ColorRepresentation, alturaAndar: number) {
+  const f = mapaCeu(c)
+  const px = new Uint8Array(f.length)
+  for (let i = 0; i < f.length; i++) px[i] = Math.round((CEU_MIN + (1 - CEU_MIN) * f[i]) * 255)
+  const t = new THREE.DataTexture(px, c.largura, c.profundidade * Math.max(1, c.andares), THREE.RedFormat)
+  t.magFilter = t.minFilter = THREE.NearestFilter   // nítido: a luz de fora não vaza por baixo da parede
+  t.needsUpdate = true
+  CEU.mzCeu.value.dispose()
+  CEU.mzCeu.value = t
+  CEU.mzTam.value.set(c.largura, c.profundidade, Math.max(1, c.andares))
+  CEU.mzAndar.value = alturaAndar
+  CEU.mzTom.value.set(tom)
+  return f
+}
+/** Céu (0–1) de um ponto, para escolher quem projeta sombra. */
+export const ceuEm = (f: Float32Array, c: { largura: number; profundidade: number }, x: number, z: number, andar: number) => {
+  const xi = Math.min(c.largura - 1, Math.max(0, Math.floor(x))), zi = Math.min(c.profundidade - 1, Math.max(0, Math.floor(z)))
+  return f[(andar * c.profundidade + zi) * c.largura + xi] ?? 1
+}
+
+/** Céu e tom da hora no shader: luz ambiente (hemisfério) e a parte acesa do desenho caem dentro de casa. */
+function comCeu(m: THREE.MeshLambertMaterial) {
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, CEU)
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vMz;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+  vec4 mzP = vec4(transformed, 1.0);
+  vec3 mzN = objectNormal;
+  #ifdef USE_INSTANCING
+    mzP = instanceMatrix * mzP; mzN = mat3(instanceMatrix) * mzN;
+  #endif
+  // um pouco para fora da face: cada lado da parede lê o próprio ladrilho
+  vMz = (modelMatrix * mzP).xyz + normalize(mat3(modelMatrix) * mzN) * 0.2;`)
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+varying vec3 vMz;
+uniform sampler2D mzCeu; uniform vec3 mzTam; uniform float mzAndar; uniform vec3 mzTom;
+float mzLerCeu() {
+  float a = clamp(floor((vMz.y + 0.05) / mzAndar), 0.0, mzTam.z - 1.0);
+  vec2 t = clamp(vMz.xz, vec2(0.0), mzTam.xy - 0.001);
+  return texture2D(mzCeu, vec2((floor(t.x) + 0.5) / mzTam.x, (a * mzTam.y + floor(t.y) + 0.5) / (mzTam.y * mzTam.z))).r;
+}`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  float mzC = mzLerCeu();\n  totalEmissiveRadiance *= mzTom * mzC;')
+      .replace('#include <lights_fragment_end>', '  irradiance *= mzC;\n#include <lights_fragment_end>')
+  }
+  m.customProgramCacheKey = () => 'mz-ceu'
+  return m
+}
+
 /**
  * Material de desenho do jogo (piso, parede, móvel 3D, boneco) que recebe luz e sombra.
  * O desenho já vem iluminado pelo jogo: uma parte fica acesa sozinha no tom da hora (`tom`), o resto vem das luzes da cena.
@@ -110,14 +211,13 @@ export function criarLuz(f: Fonte, altura: number, sombra: boolean): THREE.Objec
  */
 export const PROPRIA = 0.35
 export const RECEBIDA = 0.72
-export function materialIluminado(p: THREE.MeshLambertMaterialParameters & { tom?: THREE.ColorRepresentation }) {
-  const { tom = '#ffffff', ...resto } = p
-  if (resto.vertexColors) return new THREE.MeshLambertMaterial(resto)   // a parte acesa ignoraria a cor por vértice
-  const base = new THREE.Color(resto.color ?? '#ffffff')
-  return new THREE.MeshLambertMaterial({
-    ...resto,
+export function materialIluminado(p: THREE.MeshLambertMaterialParameters) {
+  if (p.vertexColors) return comCeu(new THREE.MeshLambertMaterial(p))   // a parte acesa ignoraria a cor por vértice
+  const base = new THREE.Color(p.color ?? '#ffffff')
+  return comCeu(new THREE.MeshLambertMaterial({
+    ...p,
     color: base.clone().multiplyScalar(RECEBIDA),
-    emissive: base.clone().multiply(new THREE.Color(tom)).multiplyScalar(PROPRIA),
-    ...(resto.map ? { emissiveMap: resto.map } : {}),
-  })
+    emissive: base.clone().multiplyScalar(PROPRIA),   // × tom da hora e × céu no shader (comCeu)
+    ...(p.map ? { emissiveMap: p.map } : {}),
+  }))
 }

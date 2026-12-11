@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import type { Cena, Objeto, Parede } from './cena'
 import { tamanhoGirado } from './cena'
 import { estadoSol } from './sol'
-import { SOMBRAS_MAX, criarLuz, fonteDeLuz, materialIluminado } from './luzes'
+import { SOMBRAS_MAX, ceuEm, criarLuz, definirCeu, fonteDeLuz, materialIluminado } from './luzes'
 import { ALTURA_PAREDE_JOGO, uvParede, uvPiso, type SpriteTile } from './projecao'
 
 /** Andar = altura de uma parede do jogo, como no tiles.js (2º andar em WALL_H). */
@@ -54,20 +54,34 @@ export type OpcoesMontagem = {
 }
 
 const cacheSprite = new Map<string, THREE.Material>()
-/** Desenho do jogo no piso/parede: recebe sombra e as luzes da cena (luzes.ts); `tom` = parte acesa sozinha na hora do dia. */
-function materialSprite(s: SpriteTile, tom: string) {
-  const k = `${s.tex.uuid}|${tom}`
+/** Desenho do jogo no piso/parede: recebe sombra, luzes da cena, tom da hora e céu (luzes.ts). */
+function materialSprite(s: SpriteTile) {
+  const k = s.tex.uuid
   let m = cacheSprite.get(k)
-  if (!m) { m = materialIluminado({ map: s.tex, tom, alphaTest: 0.45, side: THREE.DoubleSide }); cacheSprite.set(k, m) }
+  if (!m) { m = materialIluminado({ map: s.tex, alphaTest: 0.45, side: THREE.DoubleSide }); cacheSprite.set(k, m) }
   return m
+}
+/** Andar de cima escondido continua fazendo sombra (teto): não aparece, não é clicável, só tapa o sol. */
+const FANTASMA = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide })
+function fantasma(o: THREE.Object3D) {
+  o.traverse((m) => {
+    if (!(m as THREE.Mesh).isMesh) return
+    const me = m as THREE.Mesh
+    me.material = FANTASMA
+    me.castShadow = true
+    me.receiveShadow = false
+    me.raycast = () => {}
+  })
+  o.userData = { fantasma: true }
+  return o
 }
 /** Variação estável por ladrilho (mesma conta do tiles.js chao()). */
 const variacao = (lista: string[], x: number, z: number) => lista[Math.abs((x * 7349 + z * 1931) % lista.length)]
 
-const cacheMat = new Map<string, THREE.MeshStandardMaterial>()
+const cacheMat = new Map<string, THREE.Material>()
 function material(cor: string) {
   let m = cacheMat.get(cor)
-  if (!m) { m = new THREE.MeshStandardMaterial({ color: cor, roughness: 0.9 }); cacheMat.set(cor, m) }
+  if (!m) { m = materialIluminado({ color: cor }); cacheMat.set(cor, m) }
   return m
 }
 
@@ -77,10 +91,10 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
   const topo = op.andarVisivel ?? c.andares - 1
 
   // pisos: um InstancedMesh por sprite (ou cor de teste) e andar
-  const tom = estadoSol(c.hora, c.rumo).tom
+  // céu por ladrilho (teto + paredes escurecem dentro) e tom da hora: valem para todos os materiais iluminados
+  const ceu = definirCeu(c, estadoSol(c.hora, c.rumo).tom, ALTURA_ANDAR)
   const grupos = new Map<string, { andar: number; sprite: SpriteTile | null; cor: string; tiles: { x: number; z: number }[] }>()
   for (const p of c.pisos) {
-    if (p.andar > topo) continue
     const def = TEXTURAS_PISO[p.tex]
     const nome = def ? variacao(def.sprites, p.x, p.z) : ''
     const s = nome ? op.sprite?.(nome) ?? null : null
@@ -93,7 +107,7 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
     let geo: THREE.BufferGeometry, mat: THREE.Material
     if (g.sprite) {
       geo = uvPiso(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), g.sprite)
-      mat = materialSprite(g.sprite, tom)
+      mat = materialSprite(g.sprite)
     } else {
       geo = new THREE.BoxGeometry(1, 0.05, 1).translate(0, -0.013, 0)
       mat = material(g.cor)
@@ -101,13 +115,14 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
     const im = new THREE.InstancedMesh(geo, mat, g.tiles.length)
     g.tiles.forEach((t, i) => im.setMatrixAt(i, m4.makeTranslation(t.x + 0.5, g.andar * ALTURA_ANDAR + 0.012, t.z + 0.5)))
     im.receiveShadow = true
+    im.castShadow = g.andar > 0   // piso de cima = teto do de baixo
     im.renderOrder = -1
     im.name = `piso:${k}`
-    raiz.add(im)
+    raiz.add(g.andar > topo ? fantasma(im) : im)
   }
 
   // paredes
-  for (const p of c.paredes) if (p.andar <= topo) raiz.add(montarParede(p, op.sprite, tom))
+  for (const p of c.paredes) raiz.add(p.andar <= topo ? montarParede(p, op.sprite) : fantasma(montarParede(p)))
 
   // lugar pronto (episódios), no centro do terreno
   const lugar = c.lugar ? op.lugar?.(c.lugar) : null
@@ -120,7 +135,7 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
   if (tempo) raiz.add(tempo)
 
   // objetos (fontes de luz acesas somam com o sol/lua; só as primeiras projetam sombra)
-  let sombras = 0
+  const fontes: { g: THREE.Group; f: NonNullable<ReturnType<typeof fonteDeLuz>>; altura: number; ceu: number }[] = []
   for (const o of c.objetos) {
     if (o.andar > topo) continue
     const g = new THREE.Group()
@@ -143,10 +158,12 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
       g.add(caixa, frente)
     }
     const fonte = !o.apagada ? fonteDeLuz(o.item) : null
-    if (fonte) g.add(criarLuz(fonte, altura, sombras++ < SOMBRAS_MAX))
+    if (fonte) fontes.push({ g, f: fonte, altura, ceu: ceuEm(ceu, c, o.x + o.w / 2, o.z + o.d / 2, o.andar) })
     if (o.uid === op.selecionado) g.add(contorno(o, altura))
     raiz.add(g)
   }
+  // sombra primeiro para as fontes dentro de casa: assim a luz não atravessa a parede para fora
+  fontes.sort((a, b) => a.ceu - b.ceu).forEach((l, i) => l.g.add(criarLuz(l.f, l.altura, i < SOMBRAS_MAX)))
   return raiz
 }
 
@@ -162,7 +179,7 @@ function contorno(o: Objeto, h: number) {
  * Janela = sprite de janela do jogo; porta = vão recortado na parede.
  * Geometria relativa ao centro do ladrilho (é a referência da projeção).
  */
-export function montarParede(p: Parede, sprite?: (n: string) => SpriteTile | null, tom = '#ffffff'): THREE.Group {
+export function montarParede(p: Parede, sprite?: (n: string) => SpriteTile | null): THREE.Group {
   const g = new THREE.Group()
   g.name = `parede:${p.andar}:${p.x}:${p.z}:${p.lado}`
   g.userData = { parede: { x: p.x, z: p.z, lado: p.lado, andar: p.andar } }
@@ -171,7 +188,7 @@ export function montarParede(p: Parede, sprite?: (n: string) => SpriteTile | nul
   const janela = p.abertura === 'janela' ? def?.sprites[n + 3] : ''   // sem janela no jogo: parede lisa com o vidro
   const nome = def ? janela || def.sprites[n] : null
   const s = nome ? sprite?.(nome) ?? null : null
-  const mat = s ? materialSprite(s, tom) : material(def?.cor ?? '#888888')
+  const mat = s ? materialSprite(s) : material(def?.cor ?? '#888888')
   // peças ao longo da borda: u de 0 a 1
   const pecas: { u0: number; u1: number; y0: number; y1: number }[] = []
   if (p.abertura === 'porta') {
