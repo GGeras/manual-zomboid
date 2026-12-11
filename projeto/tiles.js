@@ -75,7 +75,10 @@ function m3dGrupo(name, o) { const d = m3dDados(), it = d && d.itens[name]; if (
   const g = new THREE.Group(), r = new THREE.Group();
   for (const [w, h, p, x, y, z, faces] of md.caixas) { const b = new THREE.BoxGeometry(w, h, p).translate(x, y, z), uv = b.attributes.uv;
     faces.forEach(([u0, v0, u1, v1], f) => { for (let q = f * 4; q < f * 4 + 4; q++) uv.setXY(q, u0 + uv.getX(q) * (u1 - u0), v0 + uv.getY(q) * (v1 - v0)); }); r.add(new THREE.Mesh(b, mt)); }
-  r.rotation.y = it.base * Math.PI / 2; if (it.c) r.position.set(it.c[0], 0, it.c[1]); g.add(r); return g; }
+  r.rotation.y = it.base * Math.PI / 2; if (it.c) r.position.set(it.c[0], 0, it.c[1]); g.add(r);
+  // quem põe algo em cima (o.sobre) lê a caixa da peça em geometry: a do modelo, sem desenhar
+  g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(r), sz = bb.getSize(new THREE.Vector3()), ce = bb.getCenter(new THREE.Vector3());
+  g.geometry = new THREE.BoxGeometry(sz.x, sz.y, sz.z).translate(ce.x, ce.y, ce.z); g.userData.h = sz.y; return g; }
 
 // móvel de vários ladrilhos (mesa): as peças compostas num desenho só, como o jogo desenha (sem fresta na junção). partes = [[nome, di, dj]]
 function composto(partes) { const k = partes.map(p => p.join(',')).join('+'); if (TEX[k]) return TEX[k];
