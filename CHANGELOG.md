@@ -4,6 +4,7 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 
 ## 2026-12
 
+- 2026-12-11 · jose (Claude) · Sandbox/Catálogo (acessibilidade): rótulos ligados aos campos do painel, janela de atalhos modal com foco, visor com nome acessível e foco por teclado (Enter usa a ferramenta no centro da vista), aviso ao trocar encaixe/livre, textos de 9 px → 10 px; campo de detalhe do Catálogo com rótulo.
 - 2026-12-11 · jose (Claude) · Sandbox: posição livre (vários objetos no mesmo tile, como no jogo; G liga o encaixe no grid), altura (PgUp/PgDn) e giro livre nos 3 eixos (campos X/Y/Z; [ ] gira 15°); `cena.ts` (`elevar`, `girarEixo`, campos `y` e `giro`), montador, visor e `projeto/cena.js` (render).
 - 2026-12-11 · jose (Claude) · Móveis 3D: formatos micro-ondas, vaso, balcão de canto (L, lado escolhido pelo contorno), cama e mesa de 2+ ladrilhos (desenhos do grupo colados como o jogo); famílias microondas, banheiro, cantos, camas, escrivaninhas (142 móveis, 130 modelos). Episódios: `C.obj(..., { m3d: true })` ou `EP.m3d = true` usa o modelo 3D; sem modelo = caixa projetada (`tiles.js`).
 - 2026-12-11 · jose (Claude) · Móveis 3D: `moveis3d.py --familia todas` (FAMILIAS: balcões, geladeiras, lavanderia, fogões, armários, estantes; micro-ondas e vaso ficam fora por contorno), 95 móveis em 83 modelos.

@@ -188,7 +188,7 @@ export function Sandbox() {
     if (e.button !== 0) return
     const p = visor.current?.apontar(e)
     if (!p) return
-    ;(e.target as Element).setPointerCapture(e.pointerId)
+    try { (e.target as Element).setPointerCapture(e.pointerId) } catch { /* Enter do teclado: sem ponteiro */ }
     switch (ferr) {
       case 'piso': arrasto.current = { tipo: 'piso', a: p.tile }; break
       case 'parede': arrasto.current = { tipo: 'parede', a: p.vertice }; break
@@ -284,7 +284,14 @@ export function Sandbox() {
       }
       const f = FERRAMENTAS.find((x) => x.tecla === k)
       if (f) { setFerr(f.id); return }
-      if (k === 'g') { setEncaixe((v) => !v); return }
+      if (k === 'g') { avisarOk(encaixe ? 'Posição livre' : 'Encaixe no grid'); setEncaixe(!encaixe); return }
+      if (e.key === 'Enter' && alvo === canvas.current) {   // teclado: a ferramenta age no ponto sob o cursor ou no centro da vista
+        e.preventDefault()
+        const r = canvas.current.getBoundingClientRect()
+        const ev = { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 0, target: canvas.current }
+        onDown(ev as unknown as React.PointerEvent); onUp(ev as unknown as React.PointerEvent)
+        return
+      }
       if ((e.key === '[' || e.key === ']') && sel) {   // giro livre no eixo vertical: 15° (Shift: 1°)
         const r = girarEixo(cena, sel, 1, (e.key === ']' ? 1 : -1) * (e.shiftKey ? 1 : 15), true); aplicar(r.cena, r.erro); return
       }
@@ -310,7 +317,7 @@ export function Sandbox() {
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
-  }, [cena, sel, ferr, aplicar, ponto, andar, porId, ajuda, encaixe])
+  }, [cena, sel, ferr, aplicar, ponto, andar, porId, ajuda, encaixe, item, rot])
 
   // ---------- arquivo ----------
   const naoSalvo = salvo !== cena
@@ -404,20 +411,20 @@ export function Sandbox() {
         <nav aria-label="Ferramentas" className="flex flex-col overflow-y-auto border-r border-borda px-1.5 py-2">
           {GRUPOS.map((g) => (
             <div key={g} className="mb-2">
-              <p className="hud mb-1 px-1 text-[9px] uppercase tracking-wider text-apagado">{g}</p>
+              <p className="hud mb-1 px-1 text-[10px] uppercase tracking-wider text-apagado">{g}</p>
               {FERRAMENTAS.filter((f) => f.grupo === g).map((f) => (
                 <button
                   key={f.id} onClick={() => { setFerr(f.id); if (f.grupo === 'Construir' || f.id === 'objeto') { setAba('catalogo'); setPainel(true) } }} title={`${f.nome} (${f.tecla}) — ${f.dica}`} aria-pressed={ferr === f.id}
                   className={`relative mb-0.5 flex w-full flex-col items-center gap-0.5 rounded-md py-1.5 text-[11px] font-medium transition-colors ${ferr === f.id ? 'bg-osso text-noite' : 'text-osso-2 hover:bg-chao hover:text-osso'}`}
                 >
                   {f.icone}{f.nome}
-                  <span className={`hud absolute right-1 top-0.5 text-[9px] ${ferr === f.id ? 'text-noite/60' : 'text-apagado'}`}>{f.tecla}</span>
+                  <span className={`hud absolute right-1 top-0.5 text-[10px] ${ferr === f.id ? 'text-noite/60' : 'text-apagado'}`}>{f.tecla}</span>
                 </button>
               ))}
             </div>
           ))}
           <div className="mt-auto border-t border-borda pt-2">
-            <p className="hud mb-1 px-1 text-[9px] uppercase tracking-wider text-apagado">Câmera</p>
+            <p className="hud mb-1 px-1 text-[10px] uppercase tracking-wider text-apagado">Câmera</p>
             <button className="w-full rounded-md py-1.5 text-[11px] text-osso-2 hover:bg-chao hover:text-osso" title="Guarda o enquadramento atual como o take do cenário"
               onClick={() => { const c = visor.current?.lerCamera(); if (c) { aplicar({ ...cena, camera: c }); avisarOk('Câmera guardada') } }}>Guardar</button>
             <button className="w-full rounded-md py-1.5 text-[11px] text-osso-2 hover:bg-chao hover:text-osso disabled:opacity-40" disabled={!cena.camera} title="Volta ao enquadramento guardado"
@@ -430,7 +437,9 @@ export function Sandbox() {
         {/* visor */}
         <div className="relative min-w-0 bg-chao">
           <canvas
-            ref={canvas} className="block size-full touch-none" onContextMenu={(e) => e.preventDefault()}
+            ref={canvas} className="block size-full touch-none" tabIndex={0} role="application" aria-roledescription="visor 3D"
+            aria-label={`Visor do cenário. Ferramenta: ${FERRAMENTAS.find((f) => f.id === ferr)?.nome}. Enter usa a ferramenta no centro da vista; ? mostra os atalhos.`}
+            onContextMenu={(e) => e.preventDefault()}
             onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
             onPointerLeave={() => { setPonto(null); if (!arrasto.current) visor.current?.mostrarPrevia(null) }}
           />
@@ -679,11 +688,11 @@ function Sol({ hora, rumo, onHora, onRumo }: { hora: number; rumo: number; onHor
 
 function Linha({ rotulo, ajuda, children }: { rotulo: string; ajuda?: string; children: ReactNode }) {
   return (
-    <div>
-      <p className="mb-1 text-xs font-semibold text-osso-2">{rotulo}</p>
-      <div className="flex items-center gap-1.5">{children}</div>
-      {ajuda && <p className="hud mt-1 text-apagado">{ajuda}</p>}
-    </div>
+    <label className="block">
+      <span className="mb-1 block text-xs font-semibold text-osso-2">{rotulo}</span>
+      <span className="flex items-center gap-1.5">{children}</span>
+      {ajuda && <span className="hud mt-1 block text-apagado">{ajuda}</span>}
+    </label>
   )
 }
 
@@ -712,12 +721,14 @@ function NumTerreno({ valor, onChange, max = 100 }: { valor: number; onChange: (
 }
 
 function Ajuda({ onFechar }: { onFechar: () => void }) {
+  const fechar = useRef<HTMLButtonElement>(null)
+  useEffect(() => { const antes = document.activeElement as HTMLElement | null; fechar.current?.focus(); return () => antes?.focus?.() }, [])
   return (
-    <div role="dialog" aria-label="Atalhos" className="absolute inset-0 z-10 grid place-items-center bg-noite/60 p-4" onClick={onFechar}>
+    <div role="dialog" aria-modal="true" aria-label="Atalhos" className="absolute inset-0 z-10 grid place-items-center bg-noite/60 p-4" onClick={onFechar}>
       <div className="max-h-full w-full max-w-xl overflow-y-auto rounded-lg border border-borda bg-noite p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between">
           <p className="font-semibold">Atalhos</p>
-          <button onClick={onFechar} className="text-sm text-osso-2 hover:text-osso">Fechar (Esc)</button>
+          <button ref={fechar} onClick={onFechar} className="text-sm text-osso-2 hover:text-osso">Fechar (Esc)</button>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {ATALHOS.map(([titulo, l]) => (

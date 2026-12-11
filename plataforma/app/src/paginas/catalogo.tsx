@@ -493,7 +493,7 @@ function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando
           <input value={MOTIVOS_RUIDO.includes(r.alvo) ? '' : r.alvo} onChange={(e) => mudar({ alvo: e.target.value })} onKeyDown={ctrlEnter}
             className={`${campoCss} mt-2`} placeholder="ou escreva outro motivo" aria-label="Outro motivo" />
           <textarea ref={campo} value={r.porque} onChange={(e) => mudar({ porque: e.target.value })} rows={2} onKeyDown={ctrlEnter} className={`${campoCss} mt-2`}
-            placeholder="Detalhe (opcional): o que você viu (N foca aqui)" />
+            placeholder="Detalhe (opcional): o que você viu (N foca aqui)" aria-label="Detalhe do que você viu" />
         </>
       )}
 
