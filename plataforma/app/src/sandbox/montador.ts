@@ -2,6 +2,7 @@
  * Montador: Cena (JSON) -> Three.js. Sem DOM: serve ao editor e, depois, ao render.
  * Itens do catálogo entram por `modelo(obj)`; sem modelo, caixa no tamanho ocupado (marcador provisório).
  */
+import paletas from './paletas.json'
 import { montarClima } from './clima'
 import * as THREE from 'three'
 import type { Cena, Objeto, Parede } from './cena'
@@ -15,26 +16,16 @@ export const ALTURA_ANDAR = ALTURA_PAREDE_JOGO
 export const ESPESSURA_PAREDE = 0.06
 const PORTA = { base: 0, topo: 2.05, largura: 0.8 }
 
-const n4 = (p: string, ids: number[]) => ids.map((i) => p + i)
+type Textura = { nome: string; cor: string; grupo: string; sprites: string[] }
 /**
- * Pisos do jogo: mesma paleta do projeto/cenarios.js (PISO). Vários sprites = variação por ladrilho.
+ * Chãos e paredes-base do jogo: gerados por projeto/pipeline/pz/tiles_bases.py --aplicar (lista em tiles_bases.json).
+ * Piso: vários sprites = variação por ladrilho. Parede: [W, N, canto (sem uso), janela W, janela N]; '' = o jogo não tem.
  * `cor` = tom enquanto o sprite não carrega (ou sem as malhas subidas).
  */
-export const TEXTURAS_PISO: Record<string, { nome: string; cor: string; sprites: string[] }> = {
-  grama: { nome: 'Grama', cor: '#4f6b34', sprites: n4('blends_natural_01_', [16, 21, 22, 23]) },
-  terra: { nome: 'Terra', cor: '#6b5236', sprites: n4('blends_natural_01_', [64, 69, 70, 71]) },
-  asfalto: { nome: 'Asfalto', cor: '#3a3a3c', sprites: n4('floors_exterior_street_01_', [0, 1, 2, 3, 4, 5]) },
-  calcada: { nome: 'Calçada', cor: '#8b8a85', sprites: ['floors_exterior_tilesandstone_01_0'] },   // 1 e 2 são outros pisos (tijolinho): misturados, quebravam o desenho
-  madeira: { nome: 'Madeira', cor: '#8a6440', sprites: ['floors_interior_tilesandwood_01_42'] },
-  cozinha: { nome: 'Piso de cozinha', cor: '#c9c3b4', sprites: ['floors_interior_tilesandwood_01_0'] },
-}
-/** Paredes do jogo: paleta PAR do projeto/cenarios.js — [W, N, canto, janela W, janela N]. */
-export const TEXTURAS_PAREDE: Record<string, { nome: string; cor: string; sprites: string[] }> = {
-  siding: { nome: 'Tábuas (fachada)', cor: '#d8d0bd', sprites: [32, 33, 34, 40, 41].map((i) => 'walls_exterior_house_01_' + i) },
-  tijolo: { nome: 'Tijolo', cor: '#8c4a36', sprites: [4, 5, 6, 12, 13].map((i) => 'walls_exterior_house_01_' + i) },
-  bege: { nome: 'Interna bege', cor: '#cdbb98', sprites: [36, 37, 38, 44, 45].map((i) => 'walls_interior_house_01_' + i) },
-  tora: { nome: 'Toras', cor: '#7a5a3a', sprites: [0, 1, 2, 8, 9].map((i) => 'walls_logs_' + i) },
-}
+export const TEXTURAS_PISO: Record<string, Textura> = paletas.pisos
+export const TEXTURAS_PAREDE: Record<string, Textura> = Object.fromEntries(
+  Object.entries(paletas.paredes).map(([id, p]) => [id, { nome: p.nome, cor: p.cor, grupo: p.grupo, sprites: [p.w, p.n, '', p.jw ?? '', p.jn ?? ''] }]),
+)
 /** Tom dos sprites (já vêm iluminados pelo jogo), como tileLuz() do tiles.js. */
 
 /** Cor e altura do marcador provisório por categoria do catálogo. */
@@ -174,7 +165,8 @@ export function montarParede(p: Parede, sprite?: (n: string) => SpriteTile | nul
   g.userData = { parede: { x: p.x, z: p.z, lado: p.lado, andar: p.andar } }
   const def = TEXTURAS_PAREDE[p.tex]
   const n = p.lado === 'o' ? 0 : 1
-  const nome = def ? (p.abertura === 'janela' ? def.sprites[n + 3] : def.sprites[n]) : null
+  const janela = p.abertura === 'janela' ? def?.sprites[n + 3] : ''   // sem janela no jogo: parede lisa com o vidro
+  const nome = def ? janela || def.sprites[n] : null
   const s = nome ? sprite?.(nome) ?? null : null
   const mat = s ? materialSprite(s, tom) : material(def?.cor ?? '#888888')
   // peças ao longo da borda: u de 0 a 1
@@ -194,7 +186,7 @@ export function montarParede(p: Parede, sprite?: (n: string) => SpriteTile | nul
     m.castShadow = m.receiveShadow = true
     g.add(m)
   }
-  if (p.abertura === 'janela' && !s) {
+  if (p.abertura === 'janela' && (!s || !janela)) {
     const vidro = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.1, 0.02), new THREE.MeshStandardMaterial({ color: '#9fc4d8', transparent: true, opacity: 0.35 }))
     if (p.lado === 'o') vidro.rotation.y = Math.PI / 2
     vidro.position.set(p.lado === 'n' ? 0 : -0.5, 1.45, p.lado === 'n' ? -0.5 : 0)

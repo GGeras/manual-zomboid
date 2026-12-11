@@ -3,7 +3,7 @@
 As frentes "mega" (revisão de elementos por família, 08/12) deixaram trabalho **sem commit** em `C:\Projetos\mz-*`, no PC do Bruno.
 Não chegou na main. Está salvo nas branches de backup abaixo, uma por frente.
 
-**Retomado em 11/12:** móveis (1539), animais (328) e vegetação (92) entraram na main = 1959 itens, todos `a revisar`. **Faltam só cenários e objetos** (as branches e pastas das três frentes retomadas podem ser apagadas depois de conferir a revisão).
+**Retomado em 11/12:** móveis (1539), animais (328) e vegetação (92) entraram na main = 1959 itens, todos `a revisar`. **Faltam só cenários e objetos** (antes dos cenários, comparar com os `cenario.base_*` de chão e parede, que a main ganhou em 11/12) (as branches e pastas das três frentes retomadas podem ser apagadas depois de conferir a revisão).
 
 - Portas dos móveis usam `assets/pz/portas_moveis.js` (o `portas.js` da main é o do `add_portas.py`, formato próprio).
 - Itens do `orient.js` mantêm a prévia antiga (`movelManual`); os de `moveis.js` usam `movelJogo` (`catalogo-prev.js`).
