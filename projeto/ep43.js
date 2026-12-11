@@ -82,7 +82,7 @@ const MESA_P = K(MX - .15, MZ - .95), FOCO_M = K(MX + .05, MZ + .05), RYM = CAM;
 const IDA = [[K(5.1, 1.1).x, K(5.1, 1.1).z], [K(5.1, 3.0).x, K(5.1, 3.0).z]];   // faixa livre a leste do tapete (sem saco nem mesa no caminho)
 const PORTA = K(4.85, 3.7), SALA = K(4.5, 1.6);
 const SY = .64;
-const clip = (name, lf, o = {}) => { pose(S, Object.assign({ ry: CAM, clip: [name, lf, o.loop !== false] }, o)); PZ.apoiar(S, 0); };
+const clip = (name, lf, o = {}) => { pose(S, Object.assign({ ry: CAM }, o, { clip: [name, lf, o.loop !== false, o.up, o.mix] })); PZ.apoiar(S, 0); };   // mix = [outra, quadro, loop, peso, giro] (pz.js)
 // parado: vira suave do rumo da chegada (ry0) para a câmera
 const parado = (p, lf, ry0 = CAM) => { const k = Math.min(1, lf / 10); clip('s_idle', lf, { x: p.x, z: p.z, ry: ry0 + (CAM - ry0) * k * k * (3 - 2 * k) }); };
 const andar = (pts, lf, nome = 's_walk') => { const q = rota(pts, lf / 30, VEL[nome] || VEL.s_walk); clip(q.fim ? 's_idle' : nome, lf, { x: q.x, z: q.z, ry: q.ry }); return q; };
@@ -92,17 +92,22 @@ const vaiVolta = (lf, len, nome) => { const L = Math.hypot(IDA[1][0] - IDA[0][0]
 
 // ---------- vida no personagem (clipes do jogo) ----------
 const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
-// desfile: ao trocar de mochila ele gira no lugar e mostra as costas (para um instante de costas) e volta de frente para a câmera
-const DESF = { ini: 14, meia: 36, pausa: 18 };
+// desfile (refinado 11/12): gira 360° no próprio eixo como no jogo — dá PASSOS curtos no lugar enquanto vira (s_walkslow misturado ao
+// s_idle na medida da velocidade do giro: parado = 0, giro mais rápido = passo inteiro), acelera e freia suave, para um instante de costas
+// mostrando a mochila e completa a volta de frente para a câmera
+const DESF = { ini: 14, meia: 44, pausa: 20 };
 const giro = lf => { const t = lf - DESF.ini; if (t <= 0) return 0; if (t < DESF.meia) return Math.PI * sm(t / DESF.meia);
   if (t < DESF.meia + DESF.pausa) return Math.PI; return Math.PI + Math.PI * sm((t - DESF.meia - DESF.pausa) / DESF.meia); };
-const desfile = (p, lf, ini = 14) => { DESF.ini = ini; clip('s_idle', lf, { x: p.x, z: p.z, ry: CAM + giro(lf) }); };
-// gesto: idle → clipe do jogo uma vez (a partir de ini) → idle
+const desfile = (p, lf, ini = 14) => { DESF.ini = ini; const a = giro(lf), v = Math.abs(giro(lf + 1) - giro(lf - 1)) / 2, vmax = 1.5 * Math.PI / DESF.meia;
+  const w = clamp(v / vmax * 1.15);   // quanto do passo entra
+  clip('s_idle', lf, { x: p.x, z: p.z, ry: CAM + a, mix: w > .02 ? ['s_walkslow', lf * .9, true, w * .85, 0] : undefined }); };
+// gesto: idle → clipe do jogo uma vez (a partir de ini) → idle, com mistura de 7 quadros na entrada e na saída (sem tranco)
 const DUR = { s_thumbsup: 51, s_lootmid: 81, s_making: 21, s_breath: 21, s_stretch: 86 };
-const gesto = (p, lf, nome, ini, ry = CAM, vezes = 1) => { const d = DUR[nome] * vezes, t = lf - ini;
-  if (t >= 0 && t < d) clip(nome, t, { x: p.x, z: p.z, ry, loop: vezes > 1 }); else clip('s_idle', lf, { x: p.x, z: p.z, ry }); };
+const gesto = (p, lf, nome, ini, ry = CAM, vezes = 1) => { const d = DUR[nome] * vezes, t = lf - ini, F = 7;
+  if (t < 0 || t >= d) return clip('s_idle', lf, { x: p.x, z: p.z, ry });
+  const w = sm(Math.min(t / F, (d - t) / F)); clip('s_idle', lf, { x: p.x, z: p.z, ry, mix: [nome, vezes > 1 ? t % DUR[nome] : t, vezes > 1, w, 0] }); };
 // desfile seguido de um gesto de frente para a câmera
-const desfileE = (p, lf, nome) => { const fim = DESF.ini + 2 * DESF.meia + DESF.pausa + 6; if (lf < fim) desfile(p, lf); else gesto(p, lf, nome, fim + 4); };
+const desfileE = (p, lf, nome) => { DESF.ini = 14; const fim = DESF.ini + 2 * DESF.meia + DESF.pausa + 6; if (lf < fim) desfile(p, lf); else gesto(p, lf, nome, fim + 4); };
 const RYL = RYM;   // virado para a mesa
 const READSP = .55;
 
