@@ -8,7 +8,7 @@ import { supabase } from '../supabase'
 import type { ItemCatalogo } from '../tipos'
 import { spriteDoItem, urlSprite } from './modelos'
 
-const SIMBOLO: Record<string, string> = { movel: '▤', objeto: '◆', veiculo: '▭', animal: '◗', personagem: '☺', zumbi: '☠', modelo: '◇' }
+const SIMBOLO: Record<string, string> = { movel: '▤', vegetacao: '♣', objeto: '◆', veiculo: '▭', animal: '◗', personagem: '☺', zumbi: '☠', modelo: '◇' }
 
 function useVisivel<T extends Element>() {
   const ref = useRef<T>(null)
