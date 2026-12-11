@@ -78,6 +78,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 ## 8. Sempre atualizado (Jose, 09/12) — vale para Jose e Bruno, e para o Claude de cada um
 Evita versão velha, resultado errado e conflito.
 1. **Antes de começar** qualquer trabalho (e ao retomar depois de uma pausa): `git fetch origin` e `git pull` na main; branch nova sai de `origin/main`; branch em andamento recebe `git merge origin/main`.
+   - **Início de sessão** (Jose, 11/12): depois do pull, `python plataforma/scripts/regras_central.py --pendencias` — notas do Jose nas regras (Central › Regras). Aplicar no doc certo e `--resolver ID`. Vale sempre a regra da main; regra lembrada de sessão anterior não vale. Mapa das regras, custo em tokens e memória de como o Claude usa cada ferramenta: `plataforma/regras.md`.
 2. **Antes de render, prévia, catálogo ou PR**: de novo `git fetch` + merge da main. Resultado gerado em cima de código velho não vale.
 3. **Antes de abrir PR e antes de mesclar**: branch em dia com a main, `validar.py` com 0 erro(s). Conflito: resolver na branch (vale `COLABORACAO.md` seção 5; `fatos.json` nunca à mão: `validar.py --gerar`).
 4. **Depois do merge**: voltar à main e `git pull`; apagar a branch e a linha dela em `ferramentas/branches.txt`.

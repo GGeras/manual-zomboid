@@ -17,6 +17,7 @@ import { Ficha } from './paginas/ficha'
 import { Catalogo } from './paginas/catalogo'
 import { Mapas } from './paginas/mapas'
 import { Instalar } from './paginas/instalar'
+import { Regras } from './paginas/regras'
 import { iniciarPWA } from './pwa'
 import { VOLTAR } from './auth'
 // Câmeras usa as miniaturas da Sandbox (Three.js): mesmo carregamento sob demanda
@@ -46,6 +47,7 @@ function AreaDoMembro() {
         <Route path="/cameras/:aba?" element={<Suspense fallback={<Carregando />}><Cameras /></Suspense>} />
         <Route path="/primeira-pessoa" element={<Navigate to="/cameras" replace />} />
         <Route path="/instalar" element={<Instalar />} />
+        <Route path="/regras" element={<Regras />} />
         <Route path="/sandbox" element={<Suspense fallback={<Carregando />}><Sandbox /></Suspense>} />
         <Route path="*" element={<Vazio>Página não encontrada. <Link to="/" className="underline">Voltar ao painel</Link>.</Vazio>} />
       </Routes>

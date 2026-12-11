@@ -17,6 +17,7 @@ export const MODULOS: { para: string; nome: string; icone: ReactNode }[] = [
   { para: '/mapas', nome: 'Mapas', icone: ic('M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14') },
   { para: '/sandbox', nome: 'Sandbox', icone: ic('M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5') },
   { para: '/cameras', nome: 'Câmeras', icone: ic('M4 7h11v10H4zM15 10l5-3v10l-5-3') },
+  { para: '/regras', nome: 'Regras', icone: ic('M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 10V4M12 14v6M10 12H4M14 12h6M6 4h0M18 4h0M6 20h0M18 20h0') },
 ]
 
 export function Marca() {
@@ -40,7 +41,7 @@ export function Moldura({ children }: { children: ReactNode }) {
   const largo = caminho.startsWith('/sandbox')
 
   useEffect(() => { document.title = `${modulo ? `${modulo} · ` : ''}Central MZ` }, [modulo])
-  // Alt+1…6 troca de módulo, como abas de um programa
+  // Alt+1…7 troca de módulo, como abas de um programa
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (!e.altKey || e.ctrlKey || e.metaKey) return
@@ -113,7 +114,7 @@ export function Moldura({ children }: { children: ReactNode }) {
           <span className={`size-1.5 rounded-full ${pwa.online ? 'bg-[#5fd38a]' : 'bg-sangue'}`} />{pwa.online ? 'Conectado' : 'Sem rede — mostrando o que já estava aberto'}
         </span>
         {pwa.nova && <button onClick={pwa.atualizar} className="rounded bg-alerta px-1.5 font-bold text-noite">Versão nova · atualizar</button>}
-        <span className="ml-auto text-apagado">Ctrl+K busca · Alt+1…6 troca de módulo</span>
+        <span className="ml-auto text-apagado">Ctrl+K busca · Alt+1…7 troca de módulo</span>
         {membro && <span>@{membro.github}</span>}
       </footer>
     </div>
