@@ -12,6 +12,7 @@ Saída: projeto/out/catalogo/<id>.<ext> (fora do git) + previas.json (hash de ca
 Tipos suportados:
   animacao.s_* / z_* / animais -> .mp4 em loop (render.mjs + catalogo.html)
   personagem.* / zumbi.*       -> .jpg do modelo parado (shot.mjs + catalogo.html)
+  textura.*                    -> .jpg do ladrilho do jogo repetido no chão (ou as peças em pé), catalogo-prev.js
   objeto/veiculo/modelo (malhas de models.js, assets/pz/itens/, assets/pz/veiculos/) -> .mp4 girando 360°
   animal.*                     -> .mp4 do animal parado girando 360°
   objeto.* de sets.js/cenarios.js -> .mp4 montado em catalogo-prev.js (lista IDS de lá)
@@ -74,6 +75,8 @@ def modo(i):
     if i['categoria'] == 'animal':
         return 'video'
     if i['categoria'] in ('personagem', 'zumbi'):
+        return 'foto'
+    if i['categoria'] == 'textura':   # ladrilho de cenário do jogo (texturas.js): foto no plano, câmera dos vídeos (catalogo-prev.js)
         return 'foto'
     if i['categoria'] == 'cenario' and i['nome'] in LUGARES:
         return 'mapa'

@@ -3,6 +3,8 @@
 As frentes "mega" (revisão de elementos por família, 08/12) deixaram trabalho **sem commit** em `C:\Projetos\mz-*`, no PC do Bruno.
 Não chegou na main. Está salvo nas branches de backup abaixo, uma por frente.
 
+**Concluído em 11/12 (noite):** cenários e objetos também entraram na main: 28 `textura.*` (das 35: 7 saíram porque os `cenario.base_*` já cobrem os mesmos sprites) e os 8 objetos (`add_itens.py` da main com o que faltava; a reescrita da branch, com outra escala para todos os objetos, **não** entrou). Ficaram de fora, de propósito: mudanças da branch em `engine.js`, `sets.js`, `cenarios.js` e `tiles.js` (`telhado`) e os PNGs de `assets/clima` e `assets/fx` (a main já tem neblina, raio e fogo). As 5 branches `claude/sobra-mega-*` e as pastas `C:\Projetos\mz-*` das frentes podem ser apagadas. Falta só renderizar as prévias (`ferramentas\catalogo.bat`).
+
 **Retomado em 11/12:** móveis (1539), animais (328) e vegetação (92) entraram na main = 1959 itens, todos `a revisar`. **Faltam só cenários e objetos** (antes dos cenários, comparar com os `cenario.base_*` de chão e parede, que a main ganhou em 11/12) (as branches e pastas das três frentes retomadas podem ser apagadas depois de conferir a revisão).
 
 - Portas dos móveis usam `assets/pz/portas_moveis.js` (o `portas.js` da main é o do `add_portas.py`, formato próprio).

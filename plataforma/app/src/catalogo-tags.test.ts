@@ -27,13 +27,21 @@ describe('etiquetas por categoria', () => {
     expect(ids).not.toContain('velocidade')
     expect(errosDa('objeto').map((e) => e.id)).not.toContain('anim-errada')
   })
+  it('textura tem malha/textura e ambientação, sem animação nem posição', () => {
+    const ids = tagsDa('textura').map((t) => t.id)
+    expect(ids).toContain('malha')
+    expect(ids).toContain('ambiente')
+    expect(ids).not.toContain('animacao')
+    expect(ids).not.toContain('posicao')
+    expect(errosDa('textura').map((e) => e.id)).toContain('textura')
+  })
   it('som tem volume e não tem pose', () => {
     const ids = tagsDa('som').map((t) => t.id)
     expect(ids).toContain('volume')
     expect(ids).not.toContain('pose')
   })
   it('todo erro de uma categoria aponta para etiqueta da mesma categoria', () => {
-    for (const c of ['personagem', 'zumbi', 'animal', 'animacao', 'acao', 'efeito', 'cenario', 'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'vegetacao', 'tela', 'som']) {
+    for (const c of ['personagem', 'zumbi', 'animal', 'animacao', 'acao', 'efeito', 'cenario', 'textura', 'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'vegetacao', 'tela', 'som']) {
       const tags = tagsDa(c).map((t) => t.id)
       for (const e of errosDa(c)) expect(tags, `${c}/${e.id}`).toContain(e.tag)
     }

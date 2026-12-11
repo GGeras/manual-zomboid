@@ -4,6 +4,8 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 
 ## 2026-12
 
+- 2026-12-11 · bruno (Claude) · Catálogo: sobras mega de cenários e objetos na main. 28 `textura.*` (categoria nova na Central: grama, areia, argila, água, neve, telhados, empena, paredes de toras/madeira/comercial/banheiro, tapetes; sem as que os `cenario.base_*` já cobrem), 8 objetos (katana, facão, M16, lança, luneta x2, cinto ALICE, maçã podre, barbante: `add_itens.py` aceita arma pela malha da mão, peça na arma e variante podre; `fbxbin.py` lê malha sem UV) e 15 `modelo.*` de armadura do EP42 que faltavam no `catalogo.json`.
+
 - 2026-12-11 · jose (Claude) · EP42 final: render 1080×1920, capa v5 (grupo FORJA, esquerda: "PLACAS / NÃO PROTEGEM MAIS", cena 42 em capa3d.js), post no ep.json (instrucoes.txt).
 
 - 2026-12-11 · jose (Claude) · EP42 v3.6: armaduras corporais dentro do tampo (00:52 voando); roteiro aprovado; render final, capa e instrucoes.txt.

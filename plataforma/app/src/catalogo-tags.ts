@@ -14,7 +14,8 @@ const HUMANO = ['personagem', 'zumbi', 'animacao', 'acao']               // tem 
 const MALHA = ['personagem', 'zumbi', 'animal', 'objeto', 'modelo', 'veiculo', 'movel', 'vegetacao', 'cenario']
 const NO_MUNDO = ['objeto', 'modelo', 'veiculo', 'movel', 'vegetacao', 'cenario', 'efeito', 'acao']  // posição/rotação no lugar
 const COM_TEMPO = ['animacao', 'acao', 'animal', 'efeito', 'clima']     // tem duração / loop
-const COM_LUZ = ['personagem', 'zumbi', 'animal', 'animacao', 'acao', 'objeto', 'modelo', 'veiculo', 'movel', 'vegetacao', 'cenario', 'clima', 'efeito']
+const COM_LUZ = ['personagem', 'zumbi', 'animal', 'animacao', 'acao', 'objeto', 'modelo', 'veiculo', 'movel', 'vegetacao', 'cenario', 'clima', 'efeito', 'textura']
+// textura (frente mega 07/12): ladrilho de cenário do jogo (grama, água, neve, telhado, empena, parede) — sem malha 3D, sem tempo
 
 export const TAGS: Tag[] = [
   // movimento
@@ -25,14 +26,14 @@ export const TAGS: Tag[] = [
   { id: 'loop', nome: 'Loop / trecho', cats: COM_TEMPO, onde: 'pz.js → AJUSTE_CLIP (início, fim, volta do loop) ou duração do efeito/clima' },
   { id: 'atravessa', nome: 'Atravessa', cats: [...ANIMADO, 'objeto', 'modelo', 'veiculo', 'movel', 'vegetacao', 'cenario'], onde: 'pose ou posição: o que encosta no quê' },
   // aparência
-  { id: 'malha', nome: 'Malha / textura', cats: MALHA, onde: 'media/models_X + media/textures pelo pipeline (pipeline/pz/add_meshes.py, add_worlditems.py, add_animais.py) — regra 14' },
+  { id: 'malha', nome: 'Malha / textura', cats: [...MALHA, 'textura'], onde: 'media/models_X + media/textures pelo pipeline (pipeline/pz/add_meshes.py, add_worlditems.py, add_animais.py) — regra 14' },
   { id: 'roupa', nome: 'Roupa / cor', cats: ['personagem', 'zumbi', 'animacao', 'acao'], onde: 'pz.js (SOBREVIVENTE / ZUMBIS) ou textura do modelo' },
   { id: 'posicao', nome: 'Posição', cats: NO_MUNDO, onde: 'parâmetros do item (arquivo indicado)' },
   { id: 'rotacao', nome: 'Rotação', cats: NO_MUNDO, onde: 'parâmetros do item (arquivo indicado)' },
   { id: 'escala', nome: 'Escala', cats: [...MALHA, 'efeito'], onde: 'parâmetros do item (arquivo indicado)' },
   { id: 'intensidade', nome: 'Intensidade', cats: ['efeito', 'clima'], onde: 'parâmetros do efeito/clima (arquivo indicado): quantidade, opacidade, cor' },
   // lugar
-  { id: 'ambiente', nome: 'Ambientação', cats: ['cenario', 'clima'], onde: 'cenarios.js / tiles.js — lugar aprovado é travado (canal/lugares-de-gravacao.md); avisar o Jose' },
+  { id: 'ambiente', nome: 'Ambientação', cats: ['cenario', 'clima', 'textura'], onde: 'cenarios.js / tiles.js — lugar aprovado é travado (canal/lugares-de-gravacao.md); avisar o Jose' },
   { id: 'elementos', nome: 'Falta / sobra', cats: ['cenario'], onde: 'cenarios.js (função do lugar) — só elemento que existe no jogo; lugar aprovado é travado' },
   // tela
   { id: 'texto', nome: 'Texto / tradução', cats: ['tela'], onde: 'info-validada/nomes-ptbr.md (nunca _nao-usar.md) e a cfg da tela' },
@@ -77,7 +78,7 @@ export const ERROS: Erro[] = [
   { id: 'lenta', texto: 'Lenta demais', tag: 'velocidade', cats: COM_TEMPO },
   { id: 'loop', texto: 'Loop com pulo', tag: 'loop', cats: COM_TEMPO },
   { id: 'roupa', texto: 'Roupa ou cor errada', tag: 'roupa', cats: ['personagem', 'zumbi', 'animacao', 'acao'] },
-  { id: 'textura', texto: 'Textura errada ou faltando', tag: 'malha', cats: MALHA },
+  { id: 'textura', texto: 'Textura errada ou faltando', tag: 'malha', cats: [...MALHA, 'textura'] },
   { id: 'malha', texto: 'Forma feita à mão (o jogo tem a malha)', tag: 'malha', cats: MALHA },
   { id: 'flutua', texto: 'Flutua ou afunda no chão', tag: 'posicao', cats: ['objeto', 'modelo', 'veiculo', 'movel', 'vegetacao', 'cenario'] },
   { id: 'virado', texto: 'Virado para o lado errado', tag: 'rotacao', cats: NO_MUNDO },
