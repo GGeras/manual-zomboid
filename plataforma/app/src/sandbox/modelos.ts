@@ -147,14 +147,15 @@ function memo(chave: string, f: () => Promise<THREE.Object3D | null>): Promise<T
 type Meta = Record<string, [number, number, number, number, number, number]>
 /** [largura, altura, fundo, x, y, z, [u0, v0, u1, v1] de cada face na ordem do BoxGeometry] */
 type CaixaMovel = [number, number, number, number, number, number, [number, number, number, number][]]
+type ModeloMovel = { caixas: CaixaMovel[]; tex: string; pe?: [number, number] }
+/** Índice (tiles/moveis3d.json): sprite → modelo, lado da frente no desenho (0..3 = S, E, N, W) e pacote da família. */
 type Moveis = {
-  /** sprite do catálogo → modelo e lado da frente no desenho dele (0..3 = S, E, N, W) */
-  itens: Record<string, { m: string; base: number; c?: [number, number] }>
-  /** pe = ladrilhos do grupo (mesa de 2): o modelo já vem centrado no grupo, a Sandbox não precisa de c */
-  modelos: Record<string, { caixas: CaixaMovel[]; tex: string; pe?: [number, number] }>
+  itens: Record<string, { m: string; base: number; c?: [number, number]; p?: string }>
+  /** formato antigo (tudo num arquivo só); o novo traz os modelos em tiles/moveis3d/<p>.json, baixado só quando a cena usa */
+  modelos?: Record<string, ModeloMovel>
 }
 
-function modeloMovel(nome: string, m: Moveis['modelos'][string]) {
+function modeloMovel(nome: string, m: ModeloMovel) {
   return memo(`movel3d#${nome}`, async () => {
     const mat = new THREE.MeshBasicMaterial({ map: textura(m.tex), alphaTest: 0.5, side: THREE.DoubleSide })
     const raiz = new THREE.Group()
@@ -176,7 +177,9 @@ function modeloMovel(nome: string, m: Moveis['modelos'][string]) {
 async function moveis(sprite: string) {
   const dados = await baixarJSON<Moveis>('tiles/moveis3d.json')
   const item = dados?.itens[sprite]
-  const modelo = item && (await modeloMovel(item.m, dados.modelos[item.m]))
+  const pacote = item?.p ? (await baixarJSON<{ modelos: Record<string, ModeloMovel> }>(`tiles/moveis3d/${item.p}.json`))?.modelos : dados?.modelos
+  const m = item && pacote?.[item.m]
+  const modelo = item && m && (await modeloMovel(item.m, m))
   if (!item || !modelo) return null
   // o modelo olha para +z; o item do catálogo pode ser o desenho de outro lado
   modelo.rotation.y = item.base * (Math.PI / 2)

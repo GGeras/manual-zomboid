@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   abrirParede, avisos, bordasDaLinha, colocar, conflito, definirAndares, desfazer, duplicar, iniciarHistorico,
   lerCena, linhaParede, mover, novaCena, objetoNoTile, paraJSON, pintarPiso, redimensionarTerreno, refazer, registrar,
-  tilesDoObjeto, elevar, girarEixo, faixaDoObjeto,
+  tilesDoObjeto, elevar, girarEixo, faixaDoObjeto, encaixes, sobrepostos, inserirModelo,
 } from './cena'
 
 const obj = { item: 'mesa', categoria: 'objeto', andar: 0, rot: 0 as const, w: 2, d: 1 }
@@ -81,6 +81,28 @@ describe('objetos', () => {
     expect(mover(r.cena, r.uid!, 0, 0).erro).toMatch(/móvel nesse espaço/)  // arrastar para dentro também barra
     const t = JSON.stringify({ ...novaCena('t', 2, 2), objetos: [{ ...movel(FOGAO, 0, 0), uid: 'a' }, { ...movel(GELADEIRA, 0, 0), uid: 'b' }] })
     expect(lerCena(t).objetos).toHaveLength(2)                               // cena guardada não perde nada
+    expect(sobrepostos(lerCena(t))).toHaveLength(1)                          // ...mas avisa
+    expect(avisos(lerCena(t), () => 'aprovado').map((a) => a.tipo)).toContain('sobreposto')
+  })
+  it('móvel que não cabe: sugere em cima ou ao lado', () => {
+    const BALCAO = 'fixtures_counters_01_45', FOGAO = 'appliances_cooking_01_13'
+    const c = colocar(colocar(novaCena('t', 4, 4), movel(BALCAO, 0, 0)).cena, movel(BALCAO, 1, 0)).cena
+    const s = encaixes(c, movel(FOGAO, 0, 0))
+    expect(s.map((e) => e.texto)).toEqual([expect.stringMatching(/^Em cima/), 'Ao lado'])
+    for (const e of s) expect(colocar(c, { ...movel(FOGAO, e.x, e.z), y: e.y }).erro).toBeNull()
+    expect(s[1]).toMatchObject({ x: 0, z: 1 })                               // direita ocupada: vai para a frente
+  })
+  it('modelo: cena pronta entra em outra a partir do ladrilho escolhido', () => {
+    let m = pintarPiso(novaCena('cozinha', 6, 6), { x: 2, z: 2 }, { x: 3, z: 3 }, 0, 'madeira')
+    m = linhaParede(m, { x: 2, z: 2 }, { x: 4, z: 2 }, 0, 'siding')
+    m = colocar(m, { ...obj, x: 2.5, z: 3 }).cena
+    const r = inserirModelo(novaCena('casa', 10, 10), m, 5, 5, 0)
+    expect(r.faltaram).toBe(0)
+    expect(r.cena.pisos.map((p) => [p.x, p.z]).sort()).toEqual([[5, 5], [5, 6], [6, 5], [6, 6]])
+    expect(r.cena.paredes).toHaveLength(2)
+    expect(r.cena.objetos[0]).toMatchObject({ x: 5.5, z: 6 })
+    expect(r.cena.objetos[0].uid).not.toBe(m.objetos[0].uid)
+    expect(inserirModelo(novaCena('casa', 10, 10), m, 9, 9, 0).faltaram).toBeGreaterThan(0)   // passa do terreno: corta
   })
   it('duplica no primeiro lado livre', () => {
     const r = colocar(novaCena('t', 4, 4), { ...obj, x: 2, z: 0 })

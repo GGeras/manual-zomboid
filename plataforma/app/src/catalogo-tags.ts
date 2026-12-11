@@ -26,7 +26,7 @@ export const TAGS: Tag[] = [
   { id: 'loop', nome: 'Loop / trecho', cats: COM_TEMPO, onde: 'pz.js → AJUSTE_CLIP (início, fim, volta do loop) ou duração do efeito/clima' },
   { id: 'atravessa', nome: 'Atravessa', cats: [...ANIMADO, 'objeto', 'modelo', 'veiculo', 'movel', 'vegetacao', 'cenario'], onde: 'pose ou posição: o que encosta no quê' },
   // móvel 3D (caixas no formato da peça com o desenho do jogo: projeto/pipeline/pz/moveis3d.py)
-  { id: 'forma3d', nome: 'Forma 3D', cats: ['movel'], onde: 'projeto/pipeline/pz/moveis3d.py → FAMILIAS (qual formato a peça usa) e TIPOS (caixas do formato); depois sandbox_modelos.py' },
+  { id: 'forma3d', nome: 'Forma 3D', cats: ['movel'], onde: 'Muda sozinho na próxima geração: catalogo_central.py --ajustes3d → moveis3d.py testa todos os formatos (ou "tipo=cama2 h=0,6" na anotação trava formato e medida) → sandbox_modelos.py. Formatos: TIPOS em projeto/pipeline/pz/moveis3d.py' },
   { id: 'face', nome: 'Face / desenho', cats: ['movel'], onde: 'moveis3d.py → vistas_de/montar (desenho de cada lado, giros.js e moveis.js "d"); lado que o jogo não desenha usa o oposto só em peça simétrica' },
   { id: 'apoio', nome: 'Altura / apoio', cats: ['movel'], onde: 'moveis3d.py → TIPOS (yb, h); gera sandbox/faixas.json (convivência na Sandbox: o que divide o ladrilho)' },
   { id: 'ocupacao', nome: 'Ocupação', cats: ['movel', 'veiculo', 'objeto', 'modelo'], onde: 'peça de vários ladrilhos: moveis.js "d" (grupo); Sandbox: tamanho inicial pela medida do modelo (modelos.ts → tamanhoDoModelo)' },

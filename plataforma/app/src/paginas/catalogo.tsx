@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent as TeclaReact, type RefObject } from 'react'
 import { useSearchParams } from 'react-router'
+import { NOTA_REVISAR, nota3d, textoNota } from '../moveis3d'
 import { useAuth } from '../auth'
 import { Carregando, Erro, Vazio } from '../componentes/ui'
 import { dadosDoTxt, foraDoCatalogo, useAcoesCatalogo, useApagarItem, useAcoesSessao, useCatalogo, useNotas, useNotasAbertas, useNotasDasSessoes, usePrevia, usePreviaAnterior, useSessoes } from '../dados'
@@ -51,6 +52,19 @@ Já saiu do catálogo do repo; some com prévia, anotações e nichos. Não tem 
         {apagar.isPending ? 'Apagando…' : 'Apagar'}
       </button>
       {apagar.error && <span className="ml-2 text-xs text-sangue" role="alert">{apagar.error.message}</span>}
+    </span>
+  )
+}
+
+/** Nota do móvel 3D (contorno × desenho do jogo); abaixo de NOTA_REVISAR fica em alerta. */
+function Nota3D({ id }: { id: string }) {
+  const n = nota3d(id)
+  if (n == null) return null
+  const ruim = n < NOTA_REVISAR
+  return (
+    <span className={ruim ? 'font-bold text-alerta' : 'text-apagado'}
+      title={`Modelo 3D: o contorno bate ${Math.round(n * 100)}% com o desenho do jogo${ruim ? ' — rever (anote "[Forma 3D]"; a próxima geração testa outros formatos)' : ''}`}>
+      · 3D {textoNota(n)}{ruim ? ' ⚠' : ''}
     </span>
   )
 }
@@ -588,6 +602,7 @@ function Detalhe({ item, itens, membroId, membroNome, posicao, sessao, foco, ir,
           <p className="hud flex items-center gap-1.5 text-osso-2" title={ETAPA[item.etapa].dica}>
             <Ponto cor={ETAPA[item.etapa].cor} />{ETAPA[item.etapa].nome}
             <span className="text-apagado">· {CATEGORIAS[item.categoria] ?? item.categoria} · v{item.versao}</span>
+            <Nota3D id={item.id} />
           </p>
           <h2 className="mt-0.5 truncate text-lg font-semibold">{item.nome}</h2>
           <p className="truncate font-mono text-xs text-apagado">{item.id}</p>
@@ -667,6 +682,7 @@ export function Catalogo() {
   const abertoId = params.get('id')
   const foco = params.get('foco') === '1'           // modo foco: tela inteira, prévia grande
   const soRascunho = params.get('rasc') === '1'     // filtro: só itens com anotação escrita e não salva
+  const rever3d = params.get('m3d') === 'rever'     // filtro: móveis 3D cujo contorno não bate com o desenho do jogo
   const url = (m: Record<string, string | null>) => setParams((p) => {
     const n = new URLSearchParams(p)
     n.set('cat', cat ?? 'todas'); n.set('prev', soPrevia ? '1' : '0')
@@ -710,7 +726,8 @@ export function Catalogo() {
   const visiveis = useMemo(() => daCat.filter((i) => (!etapa || i.etapa === etapa) && (!soPrevia || i.previa_path)
     && (!ajuste || ajustes.get(i.id)?.has(ajuste))
     && (!soRascunho || comRascunho.has(i.id))
-    && (!busca || sem(`${i.id} ${i.nome}`).includes(sem(busca)))), [daCat, etapa, soPrevia, busca, ajuste, ajustes, soRascunho, comRascunho])
+    && (!rever3d || (nota3d(i.id) ?? 1) < NOTA_REVISAR)
+    && (!busca || sem(`${i.id} ${i.nome}`).includes(sem(busca)))), [daCat, etapa, soPrevia, busca, ajuste, ajustes, soRascunho, comRascunho, rever3d])
   const contaAjuste = (k: string) => daCat.filter((i) => ajustes.get(i.id)?.has(k)).length
   const cats = useMemo(() => [...new Set(itens.map((i) => i.categoria))], [itens])
   // item aberto; se saiu da lista (aprovado com filtro de etapa, por ex.), fica o que tomou o lugar dele
@@ -811,7 +828,7 @@ ${nota}`)) return
     ['Ctrl+Enter', 'salvar anotação'], ['Ctrl+Shift+Enter', 'salvar e ir ao próximo'], ['Shift+A', 'aprovar e ir ao próximo'], ['X', 'selecionar para aprovar / anotar em lote'], ['F  ·  Esc', 'modo foco · sair (no campo: sai do campo)'], ['?', 'esta ajuda']]
   const errosCat = errosDa(cat), tagsCat = tagsDa(cat)
   const select = 'rounded-md border border-borda bg-chao px-2 py-1 text-xs text-osso focus:border-osso-2 focus:outline-none'
-  const filtrando = !!(etapa || ep || ajuste || busca || soRascunho)
+  const filtrando = !!(etapa || ep || ajuste || busca || soRascunho || rever3d)
   const rascunhosNaLista = visiveis.filter((i) => comRascunho.has(i.id)).length
 
   const filtros = (
@@ -858,7 +875,12 @@ ${nota}`)) return
         <label className="flex shrink-0 items-center gap-1.5 text-xs text-osso-2">
           <input type="checkbox" checked={soPrevia} onChange={(e) => url({ prev: e.target.checked ? '1' : '0' })} className="accent-[var(--color-osso)]" /> só com prévia
         </label>
-        {filtrando && <button onClick={() => url({ etapa: null, ep: null, erro: null, q: null, rasc: null })} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline">Limpar filtros</button>}
+        {(!cat || cat === 'movel') && (
+          <label className="flex shrink-0 items-center gap-1.5 text-xs text-osso-2" title={`Móveis cujo modelo 3D tem contorno abaixo de ${textoNota(NOTA_REVISAR)} (não bate com o desenho do jogo)`}>
+            <input type="checkbox" checked={rever3d} onChange={(e) => url({ m3d: e.target.checked ? 'rever' : null })} className="accent-[var(--color-osso)]" /> 3D a rever
+          </label>
+        )}
+        {filtrando && <button onClick={() => url({ etapa: null, ep: null, erro: null, q: null, rasc: null, m3d: null })} className="text-xs font-semibold text-osso-2 underline-offset-4 hover:underline">Limpar filtros</button>}
         <span className="flex-1" />
         <button onClick={() => setFoco(!foco)} aria-pressed={foco} className={chip(foco)} title="Tela inteira, prévia grande (F)">{foco ? 'Sair do foco' : 'Modo foco'}</button>
         <button onClick={() => setAjuda(!ajuda)} aria-pressed={ajuda} className={chip(ajuda)} title="Atalhos (?)">?</button>
@@ -947,6 +969,7 @@ ${nota}`)) return
                   </span>
                 </span>
                 {marcasDoItem.map((m) => <span key={m.id} className="shrink-0 rounded bg-alerta px-1 text-[0.625rem] font-bold text-noite" title={`Marcado como ${m.nome.toLowerCase()}`}>{m.id === 'duplicado' ? 'DUP' : 'RUÍDO'}</span>)}
+                {(nota3d(i.id) ?? 1) < NOTA_REVISAR && <span className="shrink-0 rounded bg-alerta px-1 text-[0.625rem] font-bold text-noite" title={`Móvel 3D: contorno ${textoNota(nota3d(i.id)!)} — rever a forma`}>3D</span>}
                 {comRascunho.has(i.id) && <span className="shrink-0 text-alerta" title="Anotação escrita e não salva">✎</span>}
                 {i.notas_abertas > 0 && (
                   <span className="shrink-0 rounded-full px-1.5 font-mono text-[0.6875rem] font-bold text-noite" style={{ background: ETAPA[i.etapa].cor }}

@@ -2,7 +2,8 @@
 do jogo que a enxerga de frente (sem esticar). O que nenhum desenho mostra fica em preto e branco, não inventado.
 
 O formato de cada tipo está em TIPOS; as medidas são ajustadas sozinhas até o contorno bater com os desenhos (os lados vêm de
-assets/tiles/giros.js). Saída: assets/tiles/moveis3d.json = { itens: {sprite: {m, base}}, modelos: {m: {caixas, tex}} }.
+assets/tiles/giros.js). Saída: assets/tiles/moveis3d.json = { itens: {sprite: {m, base, c?}}, modelos: {m: {caixas, tex, f, n, pe?}} }.
+Anotações do Catálogo mudam a peça na próxima geração: catalogo/ajustes3d.json (python plataforma/scripts/catalogo_central.py --ajustes3d).
 Uso (pasta projeto): python pipeline/pz/moveis3d.py [--folha out/moveis3d.png]
 """
 import base64, io, json, math, os, re, sys
@@ -102,6 +103,40 @@ def cama(p):
     x0, x1, z0, z1 = _base(p)
     return [[x0, x1, 0, p['h'], z0 + p['tc'], z1], [x0, x1, 0, p['hc'], z0, z0 + p['tc']]]
 
+def parede_o(p):
+    """Placa ou armário na parede do lado esquerdo (oeste, -x): o jogo pendura nas duas paredes do fundo."""
+    return [[-.5, -.5 + p['d'], p['yb'], p['yb'] + p['h'], p['cz'] - p['w'] / 2, p['cz'] + p['w'] / 2]]
+
+def mesa_redonda(p):
+    """Mesa de pé central: tampo, coluna e pé largo no chão."""
+    x0, x1, z0, z1 = _base(p)
+    y, l, b, cx, cz = p['h'] - p['t'], p['l'] / 2, p['b'] / 2, p['cx'], p['cz']
+    return [[x0, x1, y, p['h'], z0, z1], [cx - l, cx + l, .04, y, cz - l, cz + l], [cx - b, cx + b, 0, .04, cz - b, cz + b]]
+
+def banqueta(p):
+    """Banqueta, banco: assento em 4 pés, sem encosto."""
+    x0, x1, z0, z1 = _base(p)
+    l, y = p['l'], p['hs'] - p['ta']
+    return [[a, a + l, 0, y, b, b + l] for a in (x0, x1 - l) for b in (z0, z1 - l)] + [[x0, x1, y, p['hs'], z0, z1]]
+
+def banqueta_c(p):
+    """Banqueta de bar: assento numa coluna central."""
+    x0, x1, z0, z1 = _base(p)
+    l, y, cx, cz = p['l'] / 2, p['hs'] - p['ta'], p['cx'], p['cz']
+    return [[cx - l, cx + l, 0, y, cz - l, cz + l], [x0, x1, y, p['hs'], z0, z1]]
+
+def prateleira(p):
+    """Estante aberta: 2 laterais e tábuas (o vão entre elas é vazio de verdade)."""
+    x0, x1, z0, z1 = _base(p)
+    l, t, n = p['l'], p['t'], 4
+    tabuas = [[x0 + l, x1 - l, y, y + t, z0, z1] for y in (p['h'] * k / (n - 1) - (t if k == n - 1 else 0) for k in range(n))]
+    return [[x0, x0 + l, 0, p['h'], z0, z1], [x1 - l, x1, 0, p['h'], z0, z1]] + tabuas
+
+def cama2(p):
+    """Cama com cabeceira e peseira."""
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, 0, p['h'], z0 + p['tc'], z1 - p['tc']], [x0, x1, 0, p['hc'], z0, z0 + p['tc']], [x0, x1, 0, p['hp'], z1 - p['tc'], z1]]
+
 # medida: (inicial, mínimo, máximo)
 PLANTA = {'w': (.8, .3, 1.1), 'd': (.8, .2, 1.1), 'cx': (0, -.35, .35), 'cz': (0, -.35, .35)}
 TIPOS = {
@@ -125,7 +160,16 @@ TIPOS = {
     'chao': (caixa, {'h': (.015, .005, .03)}),
     # quadro, espelho, pôster: placa fina encostada na parede do fundo
     'quadro': (aereo, {'h': (.5, .1, 1.8), 'yb': (1.2, 0, 2.2), 'd': (.04, .01, .15), 'cz': (0, 0, 0)}),
+    'quadro_o': (parede_o, {'h': (.5, .1, 1.8), 'yb': (1.2, 0, 2.2), 'd': (.04, .01, .15), 'cx': (0, 0, 0)}),
+    'aereo_o': (parede_o, {'h': (.7, .3, 1.2), 'yb': (1.5, .8, 2.2), 'cx': (0, 0, 0)}),
+    'mesa_redonda': (mesa_redonda, {'h': (.8, .4, 1.2), 't': (.06, .03, .15), 'l': (.12, .05, .3), 'b': (.4, .1, .8)}),
+    'banqueta': (banqueta, {'hs': (.5, .2, 1), 'ta': (.06, .03, .2), 'l': (.06, .03, .15), 'w': (.5, .2, 1.1), 'd': (.5, .2, 1.1)}),
+    'banqueta_c': (banqueta_c, {'hs': (.75, .3, 1.1), 'ta': (.06, .03, .2), 'l': (.08, .03, .3), 'w': (.4, .2, .8), 'd': (.4, .2, .8)}),
+    'prateleira': (prateleira, {'h': (1.6, .5, 2.3), 't': (.04, .02, .1), 'l': (.05, .02, .12)}),
+    'cama2': (cama2, {'h': (.5, .25, .8), 'hc': (.9, .4, 1.4), 'hp': (.6, .3, 1.2), 'tc': (.08, .04, .25)}),
 }
+# famílias que trocam o formato quando uma anotação pede (ajustes3d.json "todos"): todos os de chão
+TODOS = [t for t in TIPOS if t not in ('chao', 'quadro', 'quadro_o', 'tv', 'aereo', 'aereo_o', 'micro', 'pia')]
 
 def tipo_de(sprite):
     for prefixo, t in (('crafted_05_132', 'chao'), ('appliances_cooking', 'fogao'), ('fixtures_sinks', 'pia'), ('furniture_tables_high', 'mesa'),
@@ -138,23 +182,23 @@ def tipo_de(sprite):
 
 # famílias: nome no jogo (moveis.js "n") → tipo. (inclui, exclui, tipo pelo nome). Canto, parede e peças de 2+ ladrilhos: outra família.
 FAMILIAS = {
-    'balcoes': (r'Counter$', r'Corner|Display|Glass|Trapezoid|Cantina|Mobile|Bank|Theater', lambda n: 'aereo' if 'Floating' in n else 'balcao'),
+    'balcoes': (r'Counter$', r'Corner|Display|Glass|Trapezoid|Cantina|Mobile|Bank|Theater', lambda n: ['aereo', 'aereo_o'] if 'Floating' in n else 'balcao'),
     'geladeiras': (r'Fridge|Freezer', r'Build-in', lambda n: 'caixa'),
     'lavanderia': (r'Washing Machine|Clothing Dryer|Washer Dryer|Dishwasher', None, lambda n: 'caixa'),
     'fogoes': (r'Oven$', None, lambda n: 'fogao'),
     'microondas': (r'Microwave', None, lambda n: 'micro'),
     'armarios': (r'Wardrobe|File Cabinet|China Cabinet|Locker|Dresser', r'Wall', lambda n: 'caixa'),
-    'estantes': (r'Shelves|Shelf', r'Wall|Corner', lambda n: 'caixa'),
+    'estantes': (r'Shelves|Shelf', r'Wall|Corner', lambda n: ['caixa', 'prateleira']),
     'banheiro': (r'Toilet', r'Hanging', lambda n: 'vaso'),
     'cantos': (r'Corner Counter$', r'Display|Glass|Floating|Bank|Theater', lambda n: ['canto_e', 'canto_d']),
-    'camas': (r'Bed$', r'Bunk', lambda n: ['cama', 'caixa']),
+    'camas': (r'Bed$', r'Bunk', lambda n: ['cama', 'cama2', 'caixa']),
     'escrivaninhas': (r'Desk$', r'\bL2? Desk', lambda n: ['caixa', 'mesa_inteira']),
     # simétricas (*): o lado que falta no jogo é o desenho do lado oposto (mesa, tapete)
-    'mesas': (r'Table$', r'Pool|Hockey|Foosball|Craps|Poker|Roulette|Blackjack|Ping|Picnic|Display|Massage|Operating|Surgical', lambda n: ['mesa_inteira', 'caixa', '*']),
-    'assentos': (r'Chair$|Couch$|Sofa$|Bench$|Stool$|Ottoman$|Loveseat$|Armchair$', r'Wheelchair|Office|Electric|Dentist', lambda n: ['cadeira', 'poltrona', 'caixa']),
+    'mesas': (r'Table$', r'Pool|Hockey|Foosball|Craps|Poker|Roulette|Blackjack|Ping|Picnic|Display|Massage|Operating|Surgical', lambda n: ['mesa_inteira', 'mesa_redonda', 'caixa', '*']),
+    'assentos': (r'Chair$|Couch$|Sofa$|Bench$|Stool$|Ottoman$|Loveseat$|Armchair$', r'Wheelchair|Office|Electric|Dentist', lambda n: ['cadeira', 'poltrona', 'banqueta', 'banqueta_c', 'caixa']),
     'pias': (r'Sink$', r'Hanging', lambda n: 'pia'),
     'tapetes': (r'Rug$|Hide$', None, lambda n: ['chao', '*']),
-    'quadros': (r'Painting|Poster|Mirror|Picture|Photo', r'Large Mirror', lambda n: 'quadro'),
+    'quadros': (r'Painting|Poster|Mirror|Picture|Photo', r'Large Mirror', lambda n: ['quadro', 'quadro_o']),
 }
 
 
@@ -187,11 +231,13 @@ def contorno(caixas, lado):
             d.polygon([tuple(v) for v in tela(np.array(face))], fill=1)
     return np.array(im)
 
-def ajustar(tipo, vistas):
+def ajustar(tipo, vistas, fixo=None):
+    """fixo: medidas que uma anotação do catálogo travou (ajustes3d.json), ex. {'h': .6}."""
     forma, medidas = TIPOS[tipo]
     medidas = {**PLANTA, **medidas}
     if PE != (1, 1):   # peça de vários ladrilhos: planta do tamanho do grupo
         medidas.update({'w': (PE[0] * .95, PE[0] - .4, PE[0] + .1), 'd': (PE[1] * .95, PE[1] - .4, PE[1] + .1)})
+    medidas.update({k: (float(v),) * 3 for k, v in (fixo or {}).items() if k in medidas})
     mascaras = {lado: np.array(im)[..., 3] >= 200 for lado, im in vistas.items()}
     def nota(p):
         c = forma(p)
@@ -362,7 +408,10 @@ def main():
     cat = json.load(open(os.path.join(PROJ, 'catalogo', 'catalogo.json'), encoding='utf-8'))['itens']
     moveis = [i['arquivo'].split('#')[1] for i in cat if i['categoria'] == 'movel' and 'orient.js#' in i['arquivo']]
     itens, modelos = {}, {}
-    tipos, chaves_mv = {}, {}
+    tipos, chaves_mv, familia = {}, {}, {}
+    # anotações do catálogo ([Forma 3D], [Face / desenho] Textura esticada): catalogo_central.py --ajustes3d
+    f_aj = os.path.join(PROJ, 'catalogo', 'ajustes3d.json')
+    ajustes = json.load(open(f_aj, encoding='utf-8')) if os.path.exists(f_aj) else {}
     velhos = set(moveis)   # itens antigos do catálogo (orient.js): sem família que encaixe, ficam com o formato de antes
     pedidas = sys.argv[sys.argv.index('--familia') + 1].split(',') if '--familia' in sys.argv else []
     if pedidas == ['todas']:
@@ -374,9 +423,10 @@ def main():
             n = o.get('n') or ''
             if o['tipo'] != 'movel':
                 continue
-            tipo = next((qual(n) for f in pedidas for inc, exc, qual in [FAMILIAS[f]] if re.search(inc, n) and not (exc and re.search(exc, n))), None)
-            if not tipo:
+            achou = next(((f, qual(n)) for f in pedidas for inc, exc, qual in [FAMILIAS[f]] if re.search(inc, n) and not (exc and re.search(exc, n))), None)
+            if not achou:
                 continue
+            fam, tipo = achou
             simetrica = isinstance(tipo, list) and '*' in tipo
             if simetrica:
                 tipo = [t for t in tipo if t != '*']
@@ -402,6 +452,7 @@ def main():
                 if x:
                     giros[x] = lados
             tipos[lados[0]] = tipo
+            familia[lados[0]] = fam
             chaves_mv[lados[0]] = k_mv
             moveis.append(lados[0])
     da_familia = set()
@@ -413,12 +464,20 @@ def main():
             continue
         vistas = vistas_de(lados)
         tipo = tipos.get(chave) or tipo_de(chave)
+        aj = next((ajustes[a.split('@')[0]] for x in lados if x for a in x.split('+') if a.split('@')[0] in ajustes), {})
+        if aj.get('tipo') in TIPOS:
+            tipo = aj['tipo']
+        elif aj.get('todos'):   # "formato errado" / "esticada" sem dizer qual: testa todos os formatos de chão
+            tipo = list(dict.fromkeys((tipo if isinstance(tipo, list) else [tipo]) + TODOS))
+        fixo = aj.get('medidas')
         if isinstance(tipo, list):   # vários formatos possíveis: fica o que melhor bate com os desenhos
-            tipo, (caixas, nota) = max(((t_, ajustar(t_, vistas)) for t_ in tipo), key=lambda r: r[1][1])
+            tipo, (caixas, nota) = max(((t_, ajustar(t_, vistas, fixo)) for t_ in tipo), key=lambda r: r[1][1])
         else:
-            caixas, nota = ajustar(tipo, vistas)
-        corte = .6 if tipo in ('chao', 'quadro') else .8   # placa fina: o recorte do desenho (alfa) é que dá a forma
-        if chave in tipos and nota < corte and t in velhos:
+            caixas, nota = ajustar(tipo, vistas, fixo)
+        corte = .6 if tipo in ('chao', 'quadro', 'quadro_o') else .8   # placa fina: o recorte do desenho (alfa) é que dá a forma
+        if aj:
+            pass   # o Jose pediu esse formato/medida: fica, mesmo com o contorno abaixo do corte
+        elif chave in tipos and nota < corte and t in velhos:
             tipo = tipo_de(chave)
             caixas, nota = ajustar(tipo, vistas)
         elif chave in tipos and nota < corte:   # contorno não bate (peça baixa, forma diferente): fica com a caixa projetada antiga
@@ -426,7 +485,8 @@ def main():
             del itens[t]
             continue
         c, tex = montar(caixas, vistas)
-        modelos[chave] = {'caixas': c, 'tex': tex}
+        # f = família (a Sandbox baixa um pacote por família); n = nota do contorno (0..1), aparece no Catálogo
+        modelos[chave] = {'caixas': c, 'tex': tex, 'f': familia.get(chave, 'antigos'), 'n': round(float(nota), 2)}
         if PE != (1, 1):
             modelos[chave]['pe'] = PE   # ladrilhos do grupo; o modelo fica centrado no grupo
         if '@' in chave:
@@ -456,7 +516,8 @@ def main():
         json.dump({'itens': itens, 'modelos': modelos}, f, separators=(',', ':'))
     print(f'{len(itens)} móveis, {len(modelos)} modelos, {os.path.getsize(saida) // 1024} KB')
     # Sandbox: altura que cada móvel ocupa [de, até] (um armário de parede divide o ladrilho com o balcão; fogão e geladeira, não)
-    faixa = {m: [round(min(c[4] - c[1] / 2 for c in v['caixas']), 2), round(max(c[4] + c[1] / 2 for c in v['caixas']), 2)] for m, v in modelos.items()}
+    # e a nota do contorno (3º número): o Catálogo marca para revisão abaixo de 0,8
+    faixa = {m: [round(min(c[4] - c[1] / 2 for c in v['caixas']), 2), round(max(c[4] + c[1] / 2 for c in v['caixas']), 2), v['n']] for m, v in modelos.items()}
     with open(os.path.join(PROJ, '..', 'plataforma', 'app', 'src', 'sandbox', 'faixas.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump({t: faixa[i['m']] for t, i in sorted(itens.items())}, f, separators=(',', ':'))
 
