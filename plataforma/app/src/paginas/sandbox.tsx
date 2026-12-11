@@ -674,21 +674,26 @@ function NumTerreno({ valor, onChange, max = 100 }: { valor: number; onChange: (
   )
 }
 
-function Texturas({ opcoes, valor, onChange }: { opcoes: Record<string, { nome: string; cor: string; sprites: string[] }>; valor: string; onChange: (v: string) => void }) {
+function Texturas({ opcoes, valor, onChange }: { opcoes: Record<string, { nome: string; cor: string; grupo: string; sprites: string[] }>; valor: string; onChange: (v: string) => void }) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-3">
       <p className="hud mb-2 text-apagado">sprites do jogo · arraste no visor para aplicar</p>
-      <ul className="grid grid-cols-2 gap-2">
-        {Object.entries(opcoes).map(([id, t]) => (
-          <li key={id}>
-            <button onClick={() => onChange(id)} aria-pressed={valor === id}
-              className={`flex w-full flex-col items-center gap-1 rounded-lg border p-1.5 text-xs ${valor === id ? 'border-osso bg-osso/10' : 'border-borda hover:border-osso-2'}`}>
-              <Miniatura sprite={t.sprites[0]} cor={t.cor} className="h-16 w-full" />
-              <span className="truncate">{t.nome}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {[...new Set(Object.values(opcoes).map((t) => t.grupo))].map((grupo) => (
+        <section key={grupo} className="mb-3">
+          <h3 className="hud mb-1.5 text-osso-2">{grupo}</h3>
+          <ul className="grid grid-cols-2 gap-2">
+            {Object.entries(opcoes).filter(([, t]) => t.grupo === grupo).map(([id, t]) => (
+              <li key={id}>
+                <button onClick={() => onChange(id)} aria-pressed={valor === id}
+                  className={`flex w-full flex-col items-center gap-1 rounded-lg border p-1.5 text-xs ${valor === id ? 'border-osso bg-osso/10' : 'border-borda hover:border-osso-2'}`}>
+                  <Miniatura sprite={t.sprites[0]} cor={t.cor} className="h-16 w-full" />
+                  <span className="w-full truncate text-center" title={t.nome}>{t.nome}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   )
 }

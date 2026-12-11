@@ -78,6 +78,8 @@ def modo(i):
         return 'mapa'
     if i['categoria'] == 'som':
         return 'som'
+    if i['arquivo'].startswith('assets/tiles/paletas.js#'):
+        return 'folha'
     if i['categoria'] == 'tela' and i['arquivo'].startswith('referencias/'):
         return 'print'
     if i['id'] in TELAS:
@@ -88,7 +90,7 @@ def modo(i):
     return None
 
 
-EXT = {'trecho': '.mp4', 'video': '.mp4', 'foto': '.jpg', 'som': '.mp3', 'print': '.jpg', 'mapa': '.jpg', 'tela': '.jpg'}
+EXT = {'trecho': '.mp4', 'video': '.mp4', 'foto': '.jpg', 'som': '.mp3', 'print': '.jpg', 'mapa': '.jpg', 'tela': '.jpg', 'folha': '.jpg'}
 
 
 def main():
@@ -141,6 +143,8 @@ def main():
                 f.unlink()
             if tmp.exists():
                 tmp.rmdir()
+        elif m == 'folha':  # chãos/paredes-base: folha de amostra com os nomes (sem navegador)
+            r = roda([sys.executable, str(PROJ / 'pipeline' / 'pz' / 'tiles_bases.py'), '--previa', i['arquivo'].split('#')[1], str(dst)])
         elif m == 'som':    # wav/ogg do jogo -> mp3 (o bucket aceita mp3/ogg; mp3 toca em qualquer navegador)
             r = roda(['ffmpeg', '-v', 'error', '-y', '-i', str(PROJ / i['arquivo']), '-codec:a', 'libmp3lame', '-q:a', '4', str(dst)])
         else:               # print de referência -> jpg (largura máx. 1080)
