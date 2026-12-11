@@ -4,7 +4,7 @@ import {
   lerCena, linhaParede, mover, novaCena, objetoNoTile, paraJSON, pintarPiso, redimensionarTerreno, refazer, registrar,
   tilesDoObjeto, elevar, girarEixo, faixaDoObjeto, encaixes, sobrepostos, inserirModelo, alternarLuz,
 } from './cena'
-import { dadosDaFonte, fonteDeLuz } from './luzes'
+import { dadosDaFonte, fonteDeLuz, mapaCeu, PASSA, QUEDA_CEU } from './luzes'
 
 const obj = { item: 'mesa', categoria: 'objeto', andar: 0, rot: 0 as const, w: 2, d: 1 }
 const movel = (sprite: string, x: number, z: number, y?: number) => ({ item: `movel.${sprite}`, categoria: 'movel', andar: 0, rot: 0 as const, w: 1, d: 1, x, z, ...(y ? { y } : {}) })
@@ -168,5 +168,26 @@ describe('luzes', () => {
     expect(dadosDaFonte(fonteDeLuz('modelo.campfirematerials')!).raio).toBe(10)
     expect(dadosDaFonte(fonteDeLuz('objeto.flashlightground')!).cone).toBeGreaterThan(0)
     expect(fonteDeLuz('movel.lighting_indoor_01_0')?.tipo).toBe('luminaria')
+  })
+})
+
+describe('céu dentro de casa', () => {
+  const base = { largura: 5, profundidade: 5, andares: 2 }
+  const teto = [1, 2, 3].flatMap((x) => [1, 2, 3].map((z) => ({ x, z, andar: 1 })))
+  const fechar = (porta?: 'porta') => [1, 2, 3].flatMap((i) => [
+    { x: i, z: 1, andar: 0, lado: 'n' as const }, { x: i, z: 4, andar: 0, lado: 'n' as const },
+    { x: 1, z: i, andar: 0, lado: 'o' as const, ...(porta && i === 2 ? { abertura: porta } : {}) }, { x: 4, z: i, andar: 0, lado: 'o' as const }])
+  const em = (v: Float32Array, x: number, z: number) => v[z * 5 + x]
+  it('ar livre = 1; só teto: a luz entra pelos lados e cai', () => {
+    const v = mapaCeu({ ...base, pisos: teto, paredes: [] })
+    expect(em(v, 0, 0)).toBe(1)
+    expect(em(v, 1, 2)).toBeCloseTo(QUEDA_CEU)
+    expect(em(v, 2, 2)).toBeCloseTo(QUEDA_CEU ** 2)
+  })
+  it('teto + paredes = escuro; porta deixa entrar um pouco', () => {
+    expect(Math.max(...mapaCeu({ ...base, pisos: teto, paredes: fechar() }).slice(0, 25).filter((_, i) => i % 5 >= 1 && i % 5 <= 3 && i >= 5 && i < 20))).toBe(0)
+    const v = mapaCeu({ ...base, pisos: teto, paredes: fechar('porta') })
+    expect(em(v, 1, 2)).toBeCloseTo(QUEDA_CEU * PASSA.porta)
+    expect(em(v, 3, 2)).toBeLessThan(em(v, 1, 2))
   })
 })
