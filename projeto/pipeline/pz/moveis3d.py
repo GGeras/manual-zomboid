@@ -121,10 +121,14 @@ TIPOS = {
     'canto_d': (canto_d, {'h': (.9, .6, 1.2), 't': (.06, .03, .12), 'f': (.6, .3, .9), 'l': (.6, .3, .9), 'w': (1, .8, 1.1), 'd': (1, .8, 1.1)}),
     'cama': (cama, {'h': (.5, .25, .8), 'hc': (.9, .4, 1.4), 'tc': (.1, .04, .3)}),
     'pia': (pia, {'h': (.12, .05, .35), 'yb': (.8, 0, 1.3), 'hf': (.2, .02, .45)}),
+    # tapete, couro esticado no chão: placa fina deitada
+    'chao': (caixa, {'h': (.015, .005, .03)}),
+    # quadro, espelho, pôster: placa fina encostada na parede do fundo
+    'quadro': (aereo, {'h': (.5, .1, 1.8), 'yb': (1.2, 0, 2.2), 'd': (.04, .01, .15), 'cz': (0, 0, 0)}),
 }
 
 def tipo_de(sprite):
-    for prefixo, t in (('appliances_cooking', 'fogao'), ('fixtures_sinks', 'pia'), ('furniture_tables_high', 'mesa'),
+    for prefixo, t in (('crafted_05_132', 'chao'), ('appliances_cooking', 'fogao'), ('fixtures_sinks', 'pia'), ('furniture_tables_high', 'mesa'),
                        ('appliances_television', 'tv'), ('fixtures_counters_01_2', 'aereo'),
                        ('furniture_seating_indoor_01_5', 'cadeira'), ('furniture_seating', 'poltrona')):
         if sprite.startswith(prefixo):
@@ -145,6 +149,12 @@ FAMILIAS = {
     'cantos': (r'Corner Counter$', r'Display|Glass|Floating|Bank|Theater', lambda n: ['canto_e', 'canto_d']),
     'camas': (r'Bed$', r'Bunk', lambda n: ['cama', 'caixa']),
     'escrivaninhas': (r'Desk$', r'\bL2? Desk', lambda n: ['caixa', 'mesa_inteira']),
+    # simétricas (*): o lado que falta no jogo é o desenho do lado oposto (mesa, tapete)
+    'mesas': (r'Table$', r'Pool|Hockey|Foosball|Craps|Poker|Roulette|Blackjack|Ping|Picnic|Display|Massage|Operating|Surgical', lambda n: ['mesa_inteira', 'caixa', '*']),
+    'assentos': (r'Chair$|Couch$|Sofa$|Bench$|Stool$|Ottoman$|Loveseat$|Armchair$', r'Wheelchair|Office|Electric|Dentist', lambda n: ['cadeira', 'poltrona', 'caixa']),
+    'pias': (r'Sink$', r'Hanging', lambda n: 'pia'),
+    'tapetes': (r'Rug$|Hide$', None, lambda n: ['chao', '*']),
+    'quadros': (r'Painting|Poster|Mirror|Picture|Photo', r'Large Mirror', lambda n: 'quadro'),
 }
 
 
@@ -329,13 +339,15 @@ def vistas_de(lados):
     if not any('@' in (n or '') for n in lados):
         OX, OY, TAM, PE = 64, 224, (128, 256), (1, 1)
         return {i: Image.open(os.path.join(TILES, n + '.png')).convert('RGBA') for i, n in enumerate(lados) if n}
-    partes = [[(a, float(x), float(y)) for a, x, y in (p.split('@') for p in n.split('+'))] for n in lados]
+    partes = [n and [(a, float(x), float(y)) for a, x, y in (p.split('@') for p in n.split('+'))] for n in lados]
     xs, ys = [p[1] for p in partes[0]], [p[2] for p in partes[0]]
     PE = (round(max(xs) - min(xs) + 1), round(max(ys) - min(ys) + 1))
     M = 64 * (max(PE) + 1)
     OX, OY, TAM = M, 224 + M // 2, (2 * M, 256 + M)
     vistas = {}
     for i, ps in enumerate(partes):
+        if not ps:
+            continue
         cx, cy = sum(p[1] for p in ps) / len(ps), sum(p[2] for p in ps) / len(ps)
         im = Image.new('RGBA', TAM, (0, 0, 0, 0))
         for a, x, y in sorted(ps, key=lambda p: p[1] + p[2]):   # de trás para a frente, como o jogo
@@ -350,33 +362,49 @@ def main():
     cat = json.load(open(os.path.join(PROJ, 'catalogo', 'catalogo.json'), encoding='utf-8'))['itens']
     moveis = [i['arquivo'].split('#')[1] for i in cat if i['categoria'] == 'movel' and 'orient.js#' in i['arquivo']]
     itens, modelos = {}, {}
-    tipos = {}
+    tipos, chaves_mv = {}, {}
+    velhos = set(moveis)   # itens antigos do catálogo (orient.js): sem família que encaixe, ficam com o formato de antes
     pedidas = sys.argv[sys.argv.index('--familia') + 1].split(',') if '--familia' in sys.argv else []
     if pedidas == ['todas']:
         pedidas = list(FAMILIAS)
     if pedidas:
         # famílias do jogo (moveis.js, peças de 1 ladrilho): lados [S, E, N, W] da definição
         mv = json.loads(re.sub(r'^//.*$', '', open(os.path.join(TILES, 'moveis.js'), encoding='utf-8').read(), flags=re.M).split('export default ')[1].rstrip().rstrip(';'))
-        for o in mv.values():
+        for k_mv, o in mv.items():
             n = o.get('n') or ''
             if o['tipo'] != 'movel':
                 continue
             tipo = next((qual(n) for f in pedidas for inc, exc, qual in [FAMILIAS[f]] if re.search(inc, n) and not (exc and re.search(exc, n))), None)
-            d = o['d']
-            if not tipo or not all(d.get(k) for k in 'SENW'):
+            if not tipo:
                 continue
-            if all(isinstance(d[k], str) for k in 'SENW'):
-                lados = [d[k] for k in 'SENW']
-            elif all(isinstance(d[k], list) and len(d[k]) == len(d['S']) for k in 'SENW'):
-                lados = ['+'.join(f'{a}@{x}@{y}' for a, x, y in d[k]) for k in 'SENW']   # grupo: sprite@x@y
+            simetrica = isinstance(tipo, list) and '*' in tipo
+            if simetrica:
+                tipo = [t for t in tipo if t != '*']
+                tipo = tipo[0] if len(tipo) == 1 else tipo
+            d = dict(o['d'])
+            if '-' in d:   # desenho único (tapete, mesa redonda): igual dos 4 lados
+                d = {k: d['-'] for k in 'SENW'} if simetrica else {'S': d['-']}
+            if simetrica:   # o jogo só desenhou 2 lados: o oposto é o mesmo desenho
+                d['S'] = d.get('S') or d.get('N'); d['N'] = d.get('N') or d.get('S')
+                d['E'] = d.get('E') or d.get('W'); d['W'] = d.get('W') or d.get('E')
+            vals = [d.get(k) for k in 'SENW']
+            if not vals[0]:
+                continue
+            if all(v is None or isinstance(v, str) for v in vals):
+                lados = vals
+            elif isinstance(vals[0], list) and all(v is None or (isinstance(v, list) and len(v) == len(vals[0]) and all(len(q) == 3 for q in v)) for v in vals):
+                lados = [v and '+'.join(f'{a}@{x}@{y}' for a, x, y in v) for v in vals]   # grupo: sprite@x@y
             else:
                 continue
-            if not all(os.path.exists(os.path.join(TILES, a.split('@')[0] + '.png')) for x in lados for a in x.split('+')) or lados[0] in tipos:
+            if not all(os.path.exists(os.path.join(TILES, a.split('@')[0] + '.png')) for x in lados if x for a in x.split('+')) or lados[0] in tipos:
                 continue
             for x in lados:
-                giros[x] = lados
+                if x:
+                    giros[x] = lados
             tipos[lados[0]] = tipo
+            chaves_mv[lados[0]] = k_mv
             moveis.append(lados[0])
+    da_familia = set()
     for t in dict.fromkeys(moveis):
         lados = giros.get(t) or [t, None, None, None]
         chave = next(n for n in lados if n)
@@ -389,8 +417,11 @@ def main():
             tipo, (caixas, nota) = max(((t_, ajustar(t_, vistas)) for t_ in tipo), key=lambda r: r[1][1])
         else:
             caixas, nota = ajustar(tipo, vistas)
-        tipo = tipo if isinstance(tipo, str) else tipo[0]
-        if chave in tipos and nota < .8:   # contorno não bate (peça baixa, forma diferente): fica com a caixa projetada antiga
+        corte = .6 if tipo in ('chao', 'quadro') else .8   # placa fina: o recorte do desenho (alfa) é que dá a forma
+        if chave in tipos and nota < corte and t in velhos:
+            tipo = tipo_de(chave)
+            caixas, nota = ajustar(tipo, vistas)
+        elif chave in tipos and nota < corte:   # contorno não bate (peça baixa, forma diferente): fica com a caixa projetada antiga
             print(f'{chave:36} {tipo:9} contorno={nota:.2f} FORA')
             del itens[t]
             continue
@@ -398,16 +429,36 @@ def main():
         modelos[chave] = {'caixas': c, 'tex': tex}
         if PE != (1, 1):
             modelos[chave]['pe'] = PE   # ladrilhos do grupo; o modelo fica centrado no grupo
-        if '@' in chave:   # grupo: o item é o 1º sprite do lado S; c = centro do grupo a partir do ladrilho dele
-            ps = [q.split('@') for q in chave.split('+')]
-            x0, y0 = float(ps[0][1]), float(ps[0][2])
-            c = [round(sum(float(q[1]) for q in ps) / len(ps) - x0, 3), round(sum(float(q[2]) for q in ps) / len(ps) - y0, 3)]
-            itens[chave.split('@')[0]] = {**itens.pop(t), 'c': c}
+        if '@' in chave:
+            itens.pop(t, None)
+        # cada lado desenhado vira item (o 1º sprite do lado; c = centro do grupo a partir do ladrilho dele), e a chave do moveis.js
+        k_mv = chaves_mv.get(chave)
+        for base, x in enumerate(lados):
+            if not x:
+                continue
+            ps = [q.split('@') for q in x.split('+')] if '@' in x else [[x, 0, 0]]
+            for nome, x0, y0 in ps:
+                if nome != ps[0][0] and nome != k_mv:
+                    continue
+                it = {'m': chave, 'base': base}
+                if len(ps) > 1:
+                    it['c'] = [round(sum(float(q[1]) for q in ps) / len(ps) - float(x0), 3), round(sum(float(q[2]) for q in ps) / len(ps) - float(y0), 3)]
+                if nome not in da_familia or chave in tipos:
+                    if nome not in da_familia:
+                        itens[nome] = it
+                    if chave in tipos:
+                        da_familia.add(nome)
         print(f'{chave:36} {tipo:9} lados={len(vistas)} contorno={nota:.2f}')
+    usados = {i['m'] for i in itens.values()}
+    modelos = {m: v for m, v in modelos.items() if m in usados}
     saida = os.path.join(TILES, 'moveis3d.json')
     with open(saida, 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'itens': itens, 'modelos': modelos}, f, separators=(',', ':'))
     print(f'{len(itens)} móveis, {len(modelos)} modelos, {os.path.getsize(saida) // 1024} KB')
+    # Sandbox: altura que cada móvel ocupa [de, até] (um armário de parede divide o ladrilho com o balcão; fogão e geladeira, não)
+    faixa = {m: [round(min(c[4] - c[1] / 2 for c in v['caixas']), 2), round(max(c[4] + c[1] / 2 for c in v['caixas']), 2)] for m, v in modelos.items()}
+    with open(os.path.join(PROJ, '..', 'plataforma', 'app', 'src', 'sandbox', 'faixas.json'), 'w', encoding='utf-8', newline='\n') as f:
+        json.dump({t: faixa[i['m']] for t, i in sorted(itens.items())}, f, separators=(',', ':'))
 
 
 if __name__ == '__main__':

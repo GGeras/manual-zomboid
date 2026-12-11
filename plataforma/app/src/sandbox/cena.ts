@@ -7,6 +7,8 @@
  * Assim cada borda tem um dono só; a última fileira usa x = largura ou z = profundidade.
  */
 
+import FAIXAS from './faixas.json'
+
 export const VERSAO_CENA = 1
 
 export type Rot = 0 | 1 | 2 | 3
@@ -186,15 +188,53 @@ export function ocupacao(c: Cena, andar: number, ignorar?: string) {
   return m
 }
 
+// ---------- convivência dos móveis ----------
+/** Altura que cada móvel ocupa acima do piso [de, até], em tiles, medida no modelo 3D (projeto/pipeline/pz/moveis3d.py). */
+const FAIXA = FAIXAS as unknown as Record<string, [number, number]>
+/** Móvel sem modelo 3D: do chão até a altura de um balcão. */
+export const FAIXA_PADRAO: [number, number] = [0, 1]
+/** Sobra de altura que dois móveis podem dividir (pia encaixada no tampo, micro-ondas apoiado no balcão). */
+export const FOLGA_ALTURA = 0.15
+const FOLGA_PLANTA = 0.05
+
+/** Faixa de altura do móvel na cena (com a altura livre `y`); null = não ocupa espaço (objeto solto, figura, veículo). */
+export function faixaDoObjeto(o: Pick<Objeto, 'item' | 'categoria' | 'y'>): [number, number] | null {
+  if (o.categoria !== 'movel') return null
+  const [a, b] = FAIXA[o.item.replace(/^movel\./, '')] ?? FAIXA_PADRAO
+  const y = o.y ?? 0
+  return [a + y, b + y]
+}
+
+/** Primeiro móvel que já ocupa o mesmo espaço (planta e altura se cruzam), ou null. */
+export function moveisNoCaminho(c: Cena, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'andar' | 'item' | 'categoria' | 'y'>, ignorar?: string): Objeto | null {
+  const fa = faixaDoObjeto(o)
+  if (!fa) return null
+  const a = tamanhoGirado(o)
+  for (const b of c.objetos) {
+    if (b.uid === ignorar || b.andar !== o.andar) continue
+    const fb = faixaDoObjeto(b)
+    if (!fb || Math.min(fa[1], fb[1]) - Math.max(fa[0], fb[0]) <= FOLGA_ALTURA) continue
+    const g = tamanhoGirado(b)
+    const sx = Math.min(o.x + a.w, b.x + g.w) - Math.max(o.x, b.x)
+    const sz = Math.min(o.z + a.d, b.z + g.d) - Math.max(o.z, b.z)
+    if (sx > FOLGA_PLANTA && sz > FOLGA_PLANTA) return b
+  }
+  return null
+}
+
 /**
- * Motivo de não caber, ou null. Como no jogo, vários objetos dividem o mesmo tile (posição livre, sem ocupar o bloco):
- * só o andar e o terreno limitam. O centro do objeto precisa estar no terreno.
+ * Motivo de não caber, ou null. Objetos soltos, figuras e veículos dividem o tile à vontade (posição livre).
+ * Móveis, como no jogo, não entram um dentro do outro: fogão e geladeira não dividem o ladrilho, mas o armário de parede
+ * (no alto) divide com o balcão, e a pia ou o micro-ondas apoiam no tampo. O centro do objeto precisa estar no terreno.
  */
-export function conflito(c: Cena, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'andar'>, _ignorar?: string): string | null {
+export function conflito(c: Cena, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'andar'> & Partial<Pick<Objeto, 'item' | 'categoria' | 'y'>>, ignorar?: string): string | null {
   if (!andarValido(c, o.andar)) return 'Andar não existe'
   const { w, d } = tamanhoGirado(o)
   const cx = o.x + w / 2, cz = o.z + d / 2
-  return cx < 0 || cz < 0 || cx > c.largura || cz > c.profundidade ? 'Fora do terreno' : null
+  if (cx < 0 || cz < 0 || cx > c.largura || cz > c.profundidade) return 'Fora do terreno'
+  if (o.item && o.categoria && moveisNoCaminho(c, { ...o, item: o.item, categoria: o.categoria }, ignorar))
+    return 'Já tem um móvel nesse espaço, na mesma altura (suba com PgUp ou mude de lugar)'
+  return null
 }
 
 export function objetoNoTile(c: Cena, x: number, z: number, andar: number): Objeto | null {
@@ -211,8 +251,9 @@ export function novoUid() {
 export type Resultado = { cena: Cena; erro: string | null; uid?: string }
 export type NovoObjeto = Omit<Objeto, 'uid'> & { uid?: string }
 
-export function colocar(c: Cena, o: NovoObjeto): Resultado {
-  const erro = conflito(c, o)
+/** aoLer: cena guardada entra como está (móveis já sobrepostos não somem). */
+export function colocar(c: Cena, o: NovoObjeto, aoLer = false): Resultado {
+  const erro = conflito(c, aoLer ? { ...o, categoria: undefined } : o)
   if (erro) return { cena: c, erro }
   const uid = o.uid ?? novoUid()
   return { cena: { ...c, objetos: [...c.objetos, { ...o, uid }] }, erro: null, uid }
@@ -357,7 +398,7 @@ export function lerCena(texto: string): Cena {
       ...(typeof o.anim === 'string' ? { anim: o.anim } : {}),
       ...(num(o.y) && o.y !== 0 ? { y: o.y } : {}),
       ...(Array.isArray(o.giro) && o.giro.length === 3 && o.giro.every(num) ? { giro: o.giro as V3 } : {}),
-    }).cena
+    }, true).cena
   }
   return cena
 }

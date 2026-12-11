@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest'
 import {
   abrirParede, avisos, bordasDaLinha, colocar, conflito, definirAndares, desfazer, duplicar, iniciarHistorico,
   lerCena, linhaParede, mover, novaCena, objetoNoTile, paraJSON, pintarPiso, redimensionarTerreno, refazer, registrar,
-  tilesDoObjeto, elevar, girarEixo,
+  tilesDoObjeto, elevar, girarEixo, faixaDoObjeto,
 } from './cena'
 
-const obj = { item: 'mesa', categoria: 'movel', andar: 0, rot: 0 as const, w: 2, d: 1 }
+const obj = { item: 'mesa', categoria: 'objeto', andar: 0, rot: 0 as const, w: 2, d: 1 }
+const movel = (sprite: string, x: number, z: number, y?: number) => ({ item: `movel.${sprite}`, categoria: 'movel', andar: 0, rot: 0 as const, w: 1, d: 1, x, z, ...(y ? { y } : {}) })
 
 describe('pisos', () => {
   it('pinta retângulo em qualquer direção e corta no terreno', () => {
@@ -64,6 +65,22 @@ describe('objetos', () => {
     expect(r.cena.objetos[0]).toMatchObject({ x: 1.25, z: 0.5, y: 0.9, giro: [90, 0, 160] })
     expect(lerCena(paraJSON(r.cena)).objetos[0]).toMatchObject({ y: 0.9, giro: [90, 0, 160] })
     expect(conflito(r.cena, { ...obj, x: 0, z: 0 }, a)).toBeNull()
+  })
+  it('móveis: fogão e geladeira não dividem o ladrilho; armário de parede e balcão, sim', () => {
+    const BALCAO = 'fixtures_counters_01_45', AEREO = 'fixtures_counters_01_26', FOGAO = 'appliances_cooking_01_13', GELADEIRA = 'appliances_refrigeration_01_0'
+    expect(faixaDoObjeto(movel(AEREO, 0, 0))![0]).toBeGreaterThan(1)
+    let c = colocar(novaCena('t', 4, 4), movel(FOGAO, 0, 0)).cena
+    expect(colocar(c, movel(GELADEIRA, 0, 0)).erro).toMatch(/móvel nesse espaço/)
+    expect(colocar(c, movel(GELADEIRA, 0.5, 0)).erro).toMatch(/móvel nesse espaço/)
+    expect(colocar(c, movel(GELADEIRA, 1, 0)).erro).toBeNull()             // ladrilho do lado: encosta, não invade
+    expect(colocar(c, { ...obj, x: 0, z: 0 }).erro).toBeNull()               // objeto solto divide à vontade
+    c = colocar(novaCena('t', 4, 4), movel(BALCAO, 0, 0)).cena
+    expect(colocar(c, movel(AEREO, 0, 0)).erro).toBeNull()
+    expect(colocar(c, movel(FOGAO, 0, 0, 1)).erro).toBeNull()               // suspenso acima do tampo
+    const r = colocar(c, movel(FOGAO, 1, 0))
+    expect(mover(r.cena, r.uid!, 0, 0).erro).toMatch(/móvel nesse espaço/)  // arrastar para dentro também barra
+    const t = JSON.stringify({ ...novaCena('t', 2, 2), objetos: [{ ...movel(FOGAO, 0, 0), uid: 'a' }, { ...movel(GELADEIRA, 0, 0), uid: 'b' }] })
+    expect(lerCena(t).objetos).toHaveLength(2)                               // cena guardada não perde nada
   })
   it('duplica no primeiro lado livre', () => {
     const r = colocar(novaCena('t', 4, 4), { ...obj, x: 2, z: 0 })
