@@ -1135,6 +1135,48 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Broom; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
+  "armcc-cansaco": {
+   "texto": "O cansaço de cada golpe cresce com o peso da arma × o \"custo de fôlego\" dela (EnduranceMod, padrão 1). Pé de Cabra, Facão, Katana e Tacos: 2 × 1 = 2; Machado de Bombeiro 3 × 1 = 3; Machado para Lenha 3 × 3 = 9; Marreta 6 × 4 = 24. A Marreta cansa 12 vezes mais que o Pé de Cabra; o Machado para Lenha, 3 vezes mais que o de Bombeiro",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: CombatManager.processWeaponEndurance (getEffectiveWeight = max(peso, 1) × 0.18 × getEnduranceMod × … × 0.3 × 0.04) + scripting Item.<init> (enduranceMod = 1) + weapon.txt (Weight; EnduranceMod: Sledgehammer 4, WoodAxe 3)",
+   "eps": []
+  },
+  "armcc-desgaste-conta": {
+   "texto": "A cada golpe que acerta, a chance de a arma perder 1 ponto é de 1 em (desgaste da arma + nível de Manutenção + metade do nível na habilidade da arma); na investida, o desgaste cai para 1/1,5. Em média, a arma aguenta condição × esse número de golpes. Sem bônus: Pé de Cabra 15 × 70 = 1.050; Machado para Lenha 600; Taco de Beisebol de Metal 500; Machado de Bombeiro 455; Marreta 400; Facão 325; Katana 150. Com Manutenção 5 e nível 4 na arma (+7): Pé de Cabra 1.155; Katana 220",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: CombatManager.processMaintenanceCheck (fator 1, ÷ 1,5 se AttackType.CHARGE) + InventoryItem.damageCheck (Rand.NextBool(ConditionLowerChance × fator + bônus) → reduceCondition) + InventoryItem.getMaintenanceMod (Maintenance + getWeaponLevel/2, só com a arma equipada) + weapon.txt (ConditionMax, ConditionLowerChanceOneIn)",
+   "eps": []
+  },
+  "armcc-duas-maos": {
+   "texto": "Arma de duas mãos segurada com uma mão só (a outra ocupada): o golpe perde o dano mínimo da arma, o ataque fica 23% mais lento e cansa mais",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: CombatManager.getDamage (se TwoHandWeapon e não isItemInBothHands: dano − MinDamage) + IsoGameCharacter.calculateCombatSpeed (× 0.77) + CombatManager.processWeaponEndurance (soma peso ÷ 1,5 ÷ 10)",
+   "eps": []
+  },
+  "armcc-forca": {
+   "texto": "Força multiplica o dano corpo a corpo: nível 0 = 0,75; 1 = 0,8; 2 = 0,85; 3 = 0,9; 4 = 0,95; 5 = 1; 6 = 1,05; 7 = 1,1; 8 = 1,15; 9 = 1,2; 10 = 1,25",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.getHittingMod (tabela por Perks.Strength) usado em CombatManager.getDamage (dano sorteado entre mínimo e máximo × getDamageMod × getHittingMod)",
+   "eps": []
+  },
+  "armcc-nivel-dano": {
+   "texto": "Em Contundentes Longos, Machados e Lanças, o nível da habilidade multiplica o dano: × 1,1 do nível 3 ao 6 e × 1,2 do nível 7 em diante",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: HandWeapon.getDamageMod (Perks.Blunt/WeaponCategory.BLUNT, Perks.Axe/AXE, Perks.Spear/SPEAR: 3–6 → 1.1; ≥ 7 → 1.2) + PTBR IG_UI.json (Blunt = Contundentes Longos)",
+   "eps": []
+  },
+  "armcc-reparo": {
+   "texto": "Conserto: Machado de Bombeiro, Machado para Lenha, Marreta, Taco de Beisebol, Cassetete e Lança de Madeira aceitam Fita Adesiva, Fita Isolante e Cola; Taco de Beisebol de Metal, só epóxi. Pé de Cabra e Katana não aceitam nenhum desses consertos. Facão, Faca de Caça e os dois machados podem ser afiados",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/items/weapon.txt (Tags: base:repairwithtape, base:repairwithglue, base:repairwithepoxy, base:sharpenable) + recipes (FixWithAdhesiveTape, FixWithDuctTape, FixWithGlue, FixWithEpoxy) + PTBR ItemName.json",
+   "eps": []
+  },
+  "armcc-velocidade": {
+   "texto": "Velocidade de ataque: velocidade da arma × 0,8; +3% por nível na habilidade da arma; +2% por nível de Aptidão Física; −7% por nível do moodle de cansaço e por nível de carga; × 0,77 se a arma é de duas mãos e a outra mão segura outra coisa; × 0,95 com bolsa na outra mão; × o que a roupa tira (`rou-combate`); e um sorteio de 1,1 a 1,2 a cada golpe",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.calculateCombatSpeed (0.8 × HandWeapon.getBaseSpeed; 0.77; ENDURANCE e HEAVY_LOAD × 0.07; getWeaponLevel × 0.03; Fitness × 0.02; InventoryContainer na mão secundária × 0.95; Rand 1.1–1.2; × combatSpeedModifier; × getArmsInjurySpeedModifier)",
+   "eps": []
+  },
   "barr-barras-visao": {
    "texto": "Barras deixam frestas: dá pra ver lá fora",
    "build": "42.20.4",

@@ -142,20 +142,26 @@ Perfis que se repetem no arco (o personagem usa o mesmo visual, só muda o equip
 
 **Pontos de equilíbrio:** dano alto com pouca durabilidade (Katana) ou durabilidade alta com dano médio (Pé de Cabra). A Marreta derruba grupo, mas cansa (peso 6). Arma de uma mão deixa a outra livre (lanterna). A Katana tem dano 8 no script, fora da escala das outras: **conferir no jar** antes de citar.
 
-**Já achado no jar (11/12, ao validar o EP44; falta virar fato):** `IsoGameCharacter.calculateCombatSpeed` = 0,8 × velocidade da arma; arma de duas mãos com a outra mão ocupada × 0,77; −7% por nível de cansaço e por nível de carga; **+3% por nível da habilidade da arma**; **+2% por nível de Condicionamento Físico**; bolsa na mão secundária × 0,95; × sorteio 1,1–1,2; × roupa (`rou-combate`); × braço ferido.
+**Fatos: VALIDADOS (11/12, `info-validada/arma-corpo-a-corpo.md` + `ficha-armas.md`)**
+| fato | id |
+|---|---|
+| ficha de ~30 armas | `arma-*` (ficha-armas.md) |
+| golpes até quebrar = condição × (desgaste + Manutenção + nível da arma ÷ 2); Pé de Cabra 1.050, Katana 150 | `armcc-desgaste-conta` |
+| velocidade de ataque: +3%/nível da arma, +2%/nível de Aptidão Física, −7% por nível de cansaço ou carga, roupa | `armcc-velocidade` |
+| Força: dano × 0,75 (nível 0) até × 1,25 (nível 10) | `armcc-forca` |
+| Contundentes Longos, Machados e Lanças: dano × 1,1 (nível 3–6), × 1,2 (7+) | `armcc-nivel-dano` |
+| duas mãos com uma mão só: perde o dano mínimo, −23% no ataque, cansa mais | `armcc-duas-maos` |
+| cansaço por golpe = peso × custo de fôlego: Marreta 24, Machado para Lenha 9, Bombeiro 3, Pé de Cabra 2 | `armcc-cansaco` |
+| conserto: fita/cola (machados, marreta, taco, cassetete, lança), epóxi (taco de metal); Pé de Cabra e Katana não consertam | `armcc-reparo` |
 
-**Fatos necessários:**
-| fato | situação | fonte |
-|---|---|---|
-| ficha de ~30 armas (dano, alcance, condição, desgaste, peso, alvos, crítico, mãos, categoria) | **validado** `arma-*` | ficha-armas.md |
-| desgaste por golpe + bônus de Manutenção | **validado** `arma-desgaste` | ficha-armas.md |
-| fórmula de "golpes até quebrar" | **checar jar** | CombatManager / InventoryItem.damageCheck |
-| quanto o nível da habilidade muda dano/velocidade | **checar jar** | `SwipeStatePlayer`/`CombatManager` |
-| peso da arma × cansaço (fadiga por golpe) | **checar jar** | `CombatManager` (endurance) |
-| reparo (fita, cola, nível de Manutenção) | **checar jar/scripts** | `fixing.txt` |
-| onde achar cada uma | bruto | `onde-encontrar.json` |
-| Katana: dano 8 é real? | **checar jar** | weapon.txt + multiplicadores |
-
+**Achados que mudam o roteiro (equilíbrio):**
+- **Pé de Cabra:** dura mais que tudo (1.050 golpes), cansa pouco, pega até 3; mas dano médio e **não conserta**: quando acabar, acabou.
+- **Machado para Lenha:** o que mais bate (crítico 50% x12, até 3 alvos), mas **cansa 3× o de Bombeiro**. O Machado de Bombeiro é o equilíbrio: cansa pouco, conserta com fita.
+- **Marreta:** dano alto e 3 alvos, mas cansa **12× o Pé de Cabra**: arma de quem tem Força e Aptidão Física.
+- **Katana:** dano 8 no script (o maior), dura pouco (150) e não conserta nem afia: arma de "último recurso" ou de quem acha várias.
+- **Facão:** uma mão, dano 2–3, afiável: livre para a lanterna. Mas Lâminas Longas não ganham o × 1,1/1,2 de dano pelo nível.
+- **Build:** o Lenhador começa com Machados 2 (e Manutenção 1): falta 1 nível para o dano subir × 1,1. Força 10 dá +25% em qualquer arma; Força 0 tira 25%. (`profissoes.md` ainda é dado bruto: validar antes de citar o Lenhador.)
+- **Gancho validado:** "O pé de cabra aguenta mil golpes. A katana, cento e cinquenta." (`armcc-desgaste-conta`).
 ---
 
 ## Catálogo — o que já existe (11/12, `catalogo_aviso.py --aprovados` + `catalogo.json`)

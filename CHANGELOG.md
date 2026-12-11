@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-11 · bruno (Claude) · EP45 arma: 7 fatos validados no jar/scripts B42.22 (`info-validada/arma-corpo-a-corpo.md`: golpes até quebrar com Manutenção, velocidade de ataque, Força, nível × dano, duas mãos com uma mão, cansaço por golpe, conserto/afiação).
 - 2026-12-11 · bruno (Claude) · EP44 roupa: 6 fatos validados no jar/scripts B42.22 (`info-validada/roupa.md`: o que cada peça cobre, tabela, roupa deixa o ataque mais lento, "corrida" da roupa sem efeito na B42.22, peso vestida, tecido); `moc-lentidao` inclui bolsa na mão; aviso de conflito com falas do EP42 no plano.
 - 2026-12-11 · bruno (Claude) · EP43 mochila: 9 fatos validados no jar/scripts B42.22 (`info-validada/mochila.md`: peso equipada, tabela, espaços no corpo, Organizado, lentidão, receita e como aprender a Mochila Grande com Armação, exemplo de 20); `carga-equipada` corrigido (na mão também reduz); nomes PT-BR novos.
 - 2026-12-11 · bruno (Claude) · Plano EP43–45 "Equipamento certo" (mochila, roupa, arma: eixos, campeões por perfil, fatos a validar, catálogo e cenário) em `rascunho/plano-ep43-45.md`; temas "Evoluir o personagem" e "Comer sem morrer" guardados em `rascunho/ideias/temas-futuros.md`.
