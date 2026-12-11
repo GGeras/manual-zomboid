@@ -64,6 +64,24 @@ function inteiro(name) { if (!META[name]) throw new Error('tiles: sprite ausente
   linhas.forEach(v => [-a, a].forEach(x => { const p = RT.clone().multiplyScalar(x); if (v >= 0) p.y = v / UP.y; else p.addScaledVector(H, -v / D.y); p.addScaledVector(D, .1); pos.push(p.x, p.y, p.z); }));
   for (let k = 0; k < linhas.length - 1; k++) { const q = k * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return project(g, name); }
+// MÓVEL 3D (11/12, Jose): caixas no formato da peça com a textura de cada face tirada do desenho do jogo que a vê de frente (sem esticar).
+// Gerado por pipeline/pz/moveis3d.py (assets/tiles/moveis3d.json). Lido uma vez, na 1ª peça com { m3d: true }.
+let M3D;
+function m3dDados() { if (M3D !== undefined) return M3D; try { const x = new XMLHttpRequest(); x.open('GET', './assets/tiles/moveis3d.json', false); x.send(); M3D = x.status === 200 ? JSON.parse(x.responseText) : null; } catch (e) { M3D = null; } return M3D; }
+function m3dGrupo(name, o) { const d = m3dDados(), it = d && d.itens[name]; if (!it) return null; const md = d.modelos[it.m];
+  const k = it.m + '#m3d|' + (o.tint || ''); let mt = MAT[k];
+  if (!mt) { const t = filtro(new THREE.Texture()); PEND.push(new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = res; im.src = md.tex; }));
+    mt = MAT[k] = new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide }); mt.userData.tint = new THREE.Color(o.tint || '#ffffff'); mt.color.copy(mt.userData.tint); MATS.push(mt); }
+  const g = new THREE.Group(), r = new THREE.Group();
+  for (const [w, h, p, x, y, z, faces] of md.caixas) { const b = new THREE.BoxGeometry(w, h, p).translate(x, y, z), uv = b.attributes.uv;
+    faces.forEach(([u0, v0, u1, v1], f) => { for (let q = f * 4; q < f * 4 + 4; q++) uv.setXY(q, u0 + uv.getX(q) * (u1 - u0), v0 + uv.getY(q) * (v1 - v0)); }); r.add(new THREE.Mesh(b, mt)); }
+  r.rotation.y = it.base * Math.PI / 2; if (it.c) r.position.set(it.c[0], 0, it.c[1]); g.add(r);
+  // quem põe algo em cima (o.sobre) lê a caixa da peça em geometry: a do modelo, sem desenhar
+  g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(r), sz = bb.getSize(new THREE.Vector3()), ce = bb.getCenter(new THREE.Vector3());
+  g.geometry = new THREE.BoxGeometry(sz.x, sz.y, sz.z).translate(ce.x, ce.y, ce.z); g.userData.h = sz.y;
+  g.material = new THREE.MeshBasicMaterial();   // quem mexe no material da caixa (cenários antigos) não quebra; peça com material próprio usa { m3d: false }
+  return g; }
+
 // móvel de vários ladrilhos (mesa): as peças compostas num desenho só, como o jogo desenha (sem fresta na junção). partes = [[nome, di, dj]]
 function composto(partes) { const k = partes.map(p => p.join(',')).join('+'); if (TEX[k]) return TEX[k];
   const L = partes.map(([n, di, dj]) => { if (!META[n]) throw new Error('tiles: sprite ausente: ' + n); return { n, o: di + dj, x: (di - dj) * 64, y: (di + dj) * 32, w: META[n][4], h: META[n][5] }; }).sort((a, b) => a.o - b.o);
@@ -165,7 +183,7 @@ export function cena(x0, z0) {
       project(g, name); g.translate(0, o.y || 0, 0); return put(new THREE.Mesh(g, mat(name, o)), i, j, 0, name); },
     // objeto: caixa com o sprite projetado; w/d = base (1 = ladrilho inteiro), dx/dz = deslocamento da base dentro do ladrilho
     // o.yb: peça presa na parede (armário de cima), em px do desenho acima do chão: a caixa começa nessa altura e a textura cai no lugar certo
-    obj(name, i, j, o = {}) { if (FP && /^(f_|e_|d_|vegetation_|lighting_outdoor)/.test(name)) return C.placa(name, i, j, o);   // 1ª pessoa: arbusto e poste em pé (a caixa virava um cubo pintado)
+    obj(name, i, j, o = {}) { if ((o.m3d ?? (window.EP && window.EP.m3d)) && !FP) { const g3 = m3dGrupo(name, o); if (g3) { put(g3, i, j, 0, name); if (o.dy) g3.position.y = o.dy; OBJS.push([name, i, j]); return g3; } }   // m3d: modelo 3D (pipeline/pz/moveis3d.py); sem modelo = caixa projetada if (FP && /^(f_|e_|d_|vegetation_|lighting_outdoor)/.test(name)) return C.placa(name, i, j, o);   // 1ª pessoa: arbusto e poste em pé (a caixa virava um cubo pintado)
       const w = o.w || .9, d = o.d || .9, dx = o.dx || 0, dz = o.dz || 0, yb = (o.yb || 0) * PX_Y, h = o.h || autoH(name, w, d, dx, dz) - yb;
       const g = new THREE.BoxGeometry(w, h, d); g.translate(dx, yb + h / 2, dz); project(g, name); if (o.dy) g.translate(0, o.dy, 0);   // o.dy: objeto SOBRE um móvel (TV na mesa): o desenho sobe junto com a caixa
       const m = put(new THREE.Mesh(g, matProprio(name, o)), i, j, 0, name); m.userData.h = h; OBJS.push([name, i, j]);
