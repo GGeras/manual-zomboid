@@ -122,4 +122,21 @@ const PES = new THREE.Vector3(), PELVE = S.pz.bones.Bip01_Pelvis || S.pz.bones.B
 const sombraNosPes = () => { if (!S.shadow || !PELVE) return; S.g.updateMatrixWorld(true); PELVE.getWorldPosition(PES); S.g.worldToLocal(PES); S.shadow.position.x = PES.x; S.shadow.position.z = PES.z; S.shadow.position.y = .045; };   // piso de lajes fica em y .02: o disco em .015 sumia dentro da oficina
 // gestos por take (quadro = desde o início do take; takes de caminhada sem gesto)
 const GT = {0: [['s_lookleft', 25]], 1: [['s_lookright', 30]], 3: [['s_lookleft', 15]], 5: [['s_lookleft', 20], ['s_lookright', 110]], 6: [['s_lookright', 30]], 9: [['s_lookleft', 10], ['s_stretch', 120]], 10: [['s_lookright', 40]], 11: [['s_lookleft', 15], ['s_shout', 90]], 12: [['s_wipe', 30], ['s_breath', 150]], 13: [['s_thumbsup', 60]], 15: [['s_stretch', 30]], 16: [['s_shout', 20]]};
-run(shots.map((fn, k) => (t, f, n, c) => { OF.G.visible = true; luz(); GESTOS = GT[k] || []; fn(t, f, n, c); sombraNosPes(); }));
+// peças tiradas ficam deitadas na mesa mais perto do palco (v3.3, Jose 11/12): malhas e texturas do jogo, estáticas.
+// Na mesa = já vestida num take anterior e não vestida agora (a ordem dos takes é fixa, então o estado é o mesmo em qualquer quadro).
+const VESTE = [['placas'], ['metal'], [], [], ['placas'], ['placas'], ['placas', 'capacete'], ['placas', 'capacete', 'gorjal'], BASE,
+  ['placas', 'capacete', 'coxE', 'coxD', 'ombE', 'ombD', 'bcE', 'bcD', 'coquilha'], ['metal'], TUDO, TUDO, ['bracalE', 'bracalD'], ['gorjal', 'canE', 'canD'], TUDO, TUDO];
+const MALHA = { metal: ['cuirass', 'cuirass_metal'], placas: ['cuirassfull', 'cuirass_coatofplates'], gorjal: ['gorget', 'gorget_metal'], coquilha: ['codpiece', 'codpiece_metal'],
+  capacete: ['metalhelmet', 'metalhelmet'], bracalE: ['vambrace_l', 'vambrace'], bracalD: ['vambrace_r', 'vambrace'], canE: ['greave_l', 'greaves_left'], canD: ['greave_r', 'greaves_right'],
+  coxE: ['thighmetal_l', 'thighmetal_l'], coxD: ['thighmetal_r', 'thighmetal_r'], ombE: ['shoulderpad_l', 'metalshoulderpads'], ombD: ['shoulderpad_r', 'metalshoulderpads'],
+  bcE: ['vambracefull_l', 'vambracefullmetal'], bcD: ['vambracefull_r', 'vambracefullmetal'] };
+const MESA = (() => { let m = null, d = 1e9; for (const k of ['mesaFerro', 'mesaLivros', 'mesaTrabalho']) { const [x, z] = W(E[k].i + .5, E[k].j), dd = Math.hypot(x - P.palco[0], z - P.palco[1]); if (dd < d) { d = dd; m = [x, z]; } } return m; })();
+const NA_MESA = {};
+{ const ordem = ['metal', 'placas', 'capacete', 'gorjal', 'bracalE', 'bracalD', 'canE', 'canD'], esc = S.g.scale.x, bb = new THREE.Box3();
+  ordem.forEach((n, i) => { const [malha, tx] = MALHA[n], g = new THREE.Group(), m = PZ.propMesh(malha, tx); m.material = m.material.clone(); m.material.skinning = false;
+    g.add(m); g.scale.setScalar(esc); g.rotation.set(-PI / 2, 0, (i % 2 ? .25 : -.2));   // deitada, de frente para cima
+    const col = i < 2 ? i : 2 + ((i - 2) % 3), lin = i < 2 ? 0 : 1 + Math.floor((i - 2) / 3);
+    g.position.set(MESA[0] - .45 + col * .3 - (i < 2 ? 0 : .15), 0, MESA[1] - .12 + lin * .18); scene.add(g);
+    g.updateMatrixWorld(true); bb.setFromObject(g); g.position.y += MESA_Y - bb.min.y; g.visible = false; NA_MESA[n] = g; }); }
+const mesa = k => { const ja = new Set(VESTE.slice(0, k).flat()), agora = new Set(VESTE[k]); for (const [n, g] of Object.entries(NA_MESA)) g.visible = ja.has(n) && !agora.has(n); };
+run(shots.map((fn, k) => (t, f, n, c) => { OF.G.visible = true; luz(); GESTOS = GT[k] || []; mesa(k); fn(t, f, n, c); sombraNosPes(); }));
