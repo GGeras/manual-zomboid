@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   abrirParede, avisos, bordasDaLinha, colocar, conflito, definirAndares, desfazer, duplicar, iniciarHistorico,
   lerCena, linhaParede, mover, novaCena, objetoNoTile, paraJSON, pintarPiso, redimensionarTerreno, refazer, registrar,
-  tilesDoObjeto, elevar, girarEixo, faixaDoObjeto, encaixes, sobrepostos, inserirModelo,
+  tilesDoObjeto, elevar, girarEixo, faixaDoObjeto, encaixes, sobrepostos, inserirModelo, alternarLuz,
 } from './cena'
+import { dadosDaFonte, fonteDeLuz } from './luzes'
 
 const obj = { item: 'mesa', categoria: 'objeto', andar: 0, rot: 0 as const, w: 2, d: 1 }
 const movel = (sprite: string, x: number, z: number, y?: number) => ({ item: `movel.${sprite}`, categoria: 'movel', andar: 0, rot: 0 as const, w: 1, d: 1, x, z, ...(y ? { y } : {}) })
@@ -151,5 +152,21 @@ describe('JSON e avisos', () => {
     const c = colocar(novaCena(), { ...obj, x: 0, z: 0 }).cena
     expect(avisos(c, () => 'a revisar').map((a) => a.tipo)).toEqual(['nicho', 'nao-aprovado'])
     expect(avisos({ ...c, nicho: 'n' }, () => undefined).map((a) => a.tipo)).toEqual(['fora-do-catalogo'])
+  })
+})
+
+describe('luzes', () => {
+  it('acende/apaga e mantém ao salvar', () => {
+    const c0 = colocar(novaCena(), { ...obj, item: 'modelo.campfirematerials', w: 1, x: 1, z: 1 })
+    const c1 = alternarLuz(c0.cena, c0.uid!).cena
+    expect(c1.objetos[0].apagada).toBe(true)
+    expect(lerCena(paraJSON(c1)).objetos[0].apagada).toBe(true)
+    expect(alternarLuz(c1, c0.uid!).cena.objetos[0].apagada).toBeUndefined()
+  })
+  it('fontes com números do jogo', () => {
+    expect(fonteDeLuz('mesa')).toBeNull()
+    expect(dadosDaFonte(fonteDeLuz('modelo.campfirematerials')!).raio).toBe(10)
+    expect(dadosDaFonte(fonteDeLuz('objeto.flashlightground')!).cone).toBeGreaterThan(0)
+    expect(fonteDeLuz('movel.lighting_indoor_01_0')?.tipo).toBe('luminaria')
   })
 })

@@ -6,7 +6,7 @@ import { opcoesNichos } from '../nichos'
 import type { ItemCatalogo } from '../tipos'
 import {
   CLIMAS, LUGARES, TERRENO_LUGAR, type Clima,
-  abrirParede, avisos, bordaValida, encaixes, inserirModelo, type Objeto, chaveParede, colocar, conflito, definirAndares, desfazer, definirAnimacao, duplicar, girar,
+  abrirParede, avisos, bordaValida, encaixes, inserirModelo, type Objeto, chaveParede, colocar, conflito, definirAndares, desfazer, definirAnimacao, duplicar, girar, alternarLuz,
   iniciarHistorico, lerCena, linhaParede, bordasDaLinha, mover, novaCena, objetoNoTile, pintarPiso, redimensionar,
   redimensionarTerreno, refazer, registrar, remover, comHora, type Cena, type Historico, type Rot,
   tamanhoGirado, elevar, girarEixo, posicionarObjeto,
@@ -19,6 +19,7 @@ import { PainelCatalogo, Texturas } from '../sandbox/painel'
 import { estadoSol, formatarHora, NASCER, POR } from '../sandbox/sol'
 import { animacoesDaFigura, aoCarregarSprite, carregarLugar, modeloDoItem, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
 import { ALTURA_ANDAR } from '../sandbox/montador'
+import { fonteDeLuz } from '../sandbox/luzes'
 import { Visor, type ModoAlca, type Ponto, type Previa } from '../sandbox/visor'
 import type * as THREE from 'three'
 
@@ -40,7 +41,7 @@ const TAMANHO: Record<string, [number, number]> = { veiculo: [2, 4] }
 
 const SETAS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 const ATALHOS: [string, [string, string][]][] = [
-  ['Ferramentas', [['1 a 7', 'escolher ferramenta'], ['R', 'girar 90°'], ['[ ]', 'girar 15° no eixo vertical (Shift: 1°)'], ['G', 'encaixe no grid ↔ posição livre'], ['H', 'alça no objeto: mover → girar → nenhuma (arraste as setas ou os anéis)'], ['PgUp/PgDn', 'subir/descer o objeto'], ['Setas', 'mover (livre: 0,1; Shift: 0,02)'], ['P', 'pegar o item do objeto apontado'], ['Esc', 'cancelar / voltar a Selecionar']]],
+  ['Ferramentas', [['1 a 7', 'escolher ferramenta'], ['R', 'girar 90°'], ['[ ]', 'girar 15° no eixo vertical (Shift: 1°)'], ['G', 'encaixe no grid ↔ posição livre'], ['H', 'alça no objeto: mover → girar → nenhuma (arraste as setas ou os anéis)'], ['PgUp/PgDn', 'subir/descer o objeto'], ['Setas', 'mover (livre: 0,1; Shift: 0,02)'], ['P', 'pegar o item do objeto apontado'], ['L', 'acender/apagar a luz do objeto (lanterna, fogueira…)'], ['Esc', 'cancelar / voltar a Selecionar']]],
   ['Tela', [['T', 'tela cheia'], ['Tab', 'mostrar / esconder o painel']]],
   ['Objeto selecionado', [['Setas', 'andar 1 tile'], ['Ctrl+D', 'duplicar'], ['Del', 'apagar'], ['F', 'chegar perto']]],
   ['Câmera', [['W A S D', 'voar'], ['Espaço / C', 'subir / descer'], ['Shift', 'mais rápido'], ['Botão direito', 'olhar em volta'], ['Alt + direito', 'girar em volta do alvo'], ['Botão do meio', 'arrastar'], ['Roda', 'zoom'], ['Q / E', 'girar a vista 90°']]],
@@ -327,6 +328,11 @@ export function Sandbox() {
       if (k === 'h') {
         const prox: ModoAlca = alca === 'mover' ? 'girar' : alca === 'girar' ? null : 'mover'
         setAlca(prox); avisarOk(prox === 'mover' ? 'Alça: mover' : prox === 'girar' ? 'Alça: girar' : 'Alça desligada'); return
+      }
+      if (k === 'l' && sel && ferr === 'selecionar') {
+        const o = cena.objetos.find((x) => x.uid === sel)
+        if (o && fonteDeLuz(o.item)) { aplicar(alternarLuz(cena, sel).cena); avisarOk(o.apagada ? 'Luz acesa' : 'Luz apagada') }
+        return
       }
       if (k === 'r') {
         if (sel && ferr === 'selecionar') { const r = girar(cena, sel); aplicar(r.cena, r.erro) }
@@ -638,6 +644,9 @@ export function Sandbox() {
                   <Botao titulo="Duplicar (Ctrl+D)" onClick={() => { const r = duplicar(cena, objSel.uid); aplicar(r.cena, r.erro); if (r.uid) setSel(r.uid) }}>Duplicar</Botao>
                   <Botao titulo="Apagar (Del)" perigo onClick={() => aplicar(remover(cena, objSel.uid))}>Apagar</Botao>
                 </div>
+                {fonteDeLuz(objSel.item) && (
+                  <Botao titulo="Acender/apagar a luz (L)" onClick={() => aplicar(alternarLuz(cena, objSel.uid).cena)}>{objSel.apagada ? '💡 Acender luz' : '🌑 Apagar luz'}</Botao>
+                )}
                 {itemSel && membro && (anotando
                   ? <AnotarNaSandbox key={objSel.uid} item={itemSel} obj={objSel} membro={membro.id} fechar={() => { setAnotando(false); setMsg('Anotado no catálogo') }} />
                   : <Botao titulo="Anotar um ajuste deste item no Catálogo" onClick={() => setAnotando(true)}>✎ Anotar no catálogo</Botao>)}
