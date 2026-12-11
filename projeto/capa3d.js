@@ -56,6 +56,14 @@ const FRIDGE = prop(new THREE.Group());
   [[.5, 1.55], [.5, .95]].forEach(([h, y]) => { const hd = box(.04, h * .5, .05, '#8a8a8a'); hd.position.set(.3, y, .37); FRIDGE.add(hd); }); }
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const SC = {
+  // 42 Armadura completa (B42.22) — conjunto de metal do jogo vestido (placas, capacete, gorjal, braçais, caneleiras), malhas e texturas originais; sem mochila
+  '42': () => { const [x, z] = A(0, 0), est = (o, m, t) => { const g = PZ.attach(S, o, PZ.propMesh(m, t)); g.visible = true; return g; };
+    const v = PZ.vestir(S, 'cuirassfull', 'M_cuirassfull', 'cuirass_coatofplates', { folga: [1.12, 1.18] }); v.visible = true;
+    const gj = PZ.vestir(S, 'gorget', 'M_gorget', 'gorget_metal', { folga: [1.15, 1.2] }); gj.visible = true;
+    est('Bip01_Head', 'metalhelmet', 'metalhelmet'); est('Bip01_L_Forearm', 'vambrace_l', 'vambrace'); est('Bip01_R_Forearm', 'vambrace_r', 'vambrace');
+    est('Bip01_L_Calf', 'greave_l', 'greaves_left'); est('Bip01_R_Calf', 'greave_r', 'greaves_right');
+    pose(S, { x, z, ry: .75, clip: ['s_idle', 10, true] }); S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false;
+    fit([S], .82); },
   // 40 Ferraria (B42.22) — martelo do jogo numa mão e a Pinça de Ferreiro na outra (attachment Bip01_Prop2 do models_items.txt), bigorna de ferreiro ao lado com o pedaço de ferro
   '40': async () => { const [x, z] = A(0, 0), d = Math.PI / 180;
     { const IDX = (await import('./assets/pz/itens/_index.js')).default; if (IDX.tongs) await PZ.addModelos((await import('./assets/pz/itens/' + IDX.tongs.cat + '.js')).default); }   // malha da Pinça de Ferreiro (add_worlditems)
