@@ -540,6 +540,8 @@ if __name__ == '__main__':
     itens = mesclar(inventario(), antigos)
     if '--gerar' in sys.argv:
         escrever(itens)
+        sys.path.insert(0, os.path.join(PROJ, 'pipeline'))
+        __import__('sandbox_grupos').gerar(itens)   # grupo/subgrupo de cada item na Sandbox
         resumo(itens)
     elif '--checar' in sys.argv:
         velho = [(i['id'], i['hash']) for i in antigos.values()]

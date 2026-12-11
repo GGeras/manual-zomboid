@@ -14,6 +14,7 @@ Montar um lugar estático com os elementos do catálogo: piso, paredes, portas, 
 | `sol.ts` | luz pela hora do dia: sol nasce no leste (6h), passa pelo sul e se põe no oeste (20h), com altura, cor e força variando; à noite, lua fraca. `rumo` gira a bússola do cenário. Cores são escolha visual da Sandbox. |
 | `projecao.ts` | projeção dos sprites do jogo (câmera (1, .82, 1)); pisos e paredes usam as paletas de `paletas.json` (genéricas e comuns do jogo; refazer: `python pipeline/pz/tiles_bases.py`, escolher em `tiles_bases.json`, `--aplicar`), mapeados pela repetição do desenho (piso 128×64, face de parede 64 px) para os ladrilhos se encontrarem; takes no vídeo usam as mesmas contas (`encaixe` no `tiles.js`). |
 | `clima.ts` | prévia de chuva, neve, neblina e calor. |
+| `painel.tsx`, `grupos.ts` | painel direito: catálogo em grupo → subgrupo (`grupos.json`, gerado por `projeto/pipeline/sandbox_grupos.py` junto do `catalogo.py --gerar`), busca, tamanho das miniaturas, prévia ao passar o mouse; texturas por material. |
 | `../paginas/sandbox.tsx` | a tela (barra, ferramentas 1–7, catálogo, propriedades, status). |
 
 ## Regras do grid (iguais ao jogo)
