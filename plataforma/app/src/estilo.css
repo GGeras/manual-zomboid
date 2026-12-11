@@ -30,9 +30,26 @@
   /* títulos da marca: Inter 900, maiúsculas, espaçamento apertado */
   .titulo { @apply font-black uppercase leading-[0.9] tracking-[-0.03em]; }
   /* rótulo de HUD: monoespaçada negrito */
-  .hud { @apply font-mono font-bold text-[11px] tracking-normal; }
+  .hud { @apply font-mono font-bold text-[0.6875rem] tracking-normal; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Alto contraste: botão "Contraste" no menu (classe .contraste no <html>) ou pedido do sistema (prefers-contrast: more).
+   Textos secundários e bordas ficam mais claros; a marca (cores de destaque) não muda. */
+html.contraste {
+  --color-osso-2: #efe5cf;
+  --color-apagado: #d2c8b0;
+  --color-borda: #6e675b;
+  --color-chao: #000000;
+  --color-noite: #000000;
+}
+@media (prefers-contrast: more) {
+  html:not(.sem-contraste) {
+    --color-osso-2: #efe5cf;
+    --color-apagado: #d2c8b0;
+    --color-borda: #6e675b;
+  }
 }

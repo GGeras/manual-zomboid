@@ -21,7 +21,7 @@ export function Fita({ eps }: { eps: Episodio[] }) {
               <span className="absolute inset-x-0 top-0 h-[3px]" style={{ background: STATUS_INFO[e.status].cor }} />
               <span className={`titulo mt-1 text-[26px] ${e.status === 'rascunho' ? 'text-apagado' : ''}`}>{rotulo(e)}</span>
               <span className="flex flex-col gap-1.5">
-                <span className={`line-clamp-3 text-[10px] font-semibold leading-tight [overflow-wrap:anywhere] hyphens-auto ${noAr ? 'text-noite/80' : 'text-osso-2'}`}>{e.tema}</span>
+                <span className={`line-clamp-3 text-[0.625rem] font-semibold leading-tight [overflow-wrap:anywhere] hyphens-auto ${noAr ? 'text-noite/80' : 'text-osso-2'}`}>{e.tema}</span>
                 {!noAr && <Medidor status={e.status} />}
               </span>
             </Link>

@@ -33,7 +33,7 @@ function CartaoElemento({ i, fora }: { i: ItemCatalogo; fora: boolean }) {
             <Ponto cor={ETAPA[i.etapa].cor} />{ETAPA[i.etapa].nome} · {i.categoria}
             {i.notas_abertas > 0 && <> · {i.notas_abertas} anotaç{i.notas_abertas === 1 ? 'ão' : 'ões'}</>}
           </p>
-          {fora && <p className="mt-2 flex items-center gap-2 text-[11px] text-alerta">Saiu do catálogo <BotaoApagar item={i} /></p>}
+          {fora && <p className="mt-2 flex items-center gap-2 text-[0.6875rem] text-alerta">Saiu do catálogo <BotaoApagar item={i} /></p>}
         </div>
       </Link>
     </li>
@@ -63,7 +63,7 @@ function Cartao({ i, nichos, fora }: { i: ItemCatalogo; nichos: string[]; fora: 
             {nichos.length ? nichos.map((n) => <span key={n} className="hud rounded border border-borda px-1.5 py-0.5 text-osso-2">{n}</span>)
               : <span className="hud text-alerta">sem nicho definido</span>}
           </p>
-          {fora && <p className="mt-2 flex items-center gap-2 text-[11px] text-alerta">Saiu do catálogo <BotaoApagar item={i} /></p>}
+          {fora && <p className="mt-2 flex items-center gap-2 text-[0.6875rem] text-alerta">Saiu do catálogo <BotaoApagar item={i} /></p>}
         </div>
       </Link>
     </li>
@@ -180,7 +180,7 @@ function Mapa({ item, notas, novo, setNovo, foco }: {
           sol alto <span className="text-apagado">({luz < 0.25 ? 'noite' : luz < 0.75 ? 'sol baixo' : 'sol alto'})</span>
         </label>
       )}
-      <p className="mt-1.5 text-[11px] text-apagado">Arraste para mover · roda do mouse para zoom · clique para marcar o ponto do ajuste</p>
+      <p className="mt-1.5 text-[0.6875rem] text-apagado">Arraste para mover · roda do mouse para zoom · clique para marcar o ponto do ajuste</p>
     </div>
   )
 }
@@ -195,7 +195,7 @@ function Nichos({ item, atuais, todas, membro }: { item: ItemCatalogo; atuais: s
   return (
     <div className="border-t border-borda pt-3">
       <h2 className="text-sm font-semibold">Nichos / usos deste cenário</h2>
-      <p className="mt-0.5 text-[11px] text-apagado">Para que tipo de vídeo ele serve. O Claude usa isto para escolher o cenário certo; sem cenário para o nicho, ele pergunta antes de criar rascunhos.</p>
+      <p className="mt-0.5 text-[0.6875rem] text-apagado">Para que tipo de vídeo ele serve. O Claude usa isto para escolher o cenário certo; sem cenário para o nicho, ele pergunta antes de criar rascunhos.</p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {opcoes.map((n) => {
           const on = atuais.some((x) => chaveNicho(x) === chaveNicho(n))
@@ -265,7 +265,7 @@ function Lugar({ item, itens, nichos }: { item: ItemCatalogo; itens: ItemCatalog
           {/* anotar no ponto */}
           <form onSubmit={(e) => { e.preventDefault(); salvar() }} className="border-t border-borda pt-3">
             <label htmlFor="nota-mapa" className="text-sm font-semibold">Anotar ajuste {ativa && <span className="hud ml-1 text-sangue">· na revisão</span>}</label>
-            <p className="mt-0.5 text-[11px] text-apagado">
+            <p className="mt-0.5 text-[0.6875rem] text-apagado">
               {novo ? <>Ponto marcado: ladrilho ({novo.x.toFixed(1)}, {novo.z.toFixed(1)}) <button type="button" onClick={() => setNovo(null)} className="underline">tirar</button></>
                 : 'Clique no mapa para marcar onde (opcional).'}
             </p>
@@ -283,7 +283,7 @@ function Lugar({ item, itens, nichos }: { item: ItemCatalogo; itens: ItemCatalog
               className="w-full rounded-md bg-vivo px-4 py-2 text-sm font-bold text-noite disabled:opacity-40">
               {item.etapa === 'aprovado' ? `Aprovado (v${item.versao})` : abertas.length ? `Aprovar v${item.versao} e resolver ${abertas.length}` : `Aprovar v${item.versao}`}
             </button>
-            {item.aprovado_por && <p className="mt-1 text-[11px] text-apagado">aprovado por {item.aprovado_por} · {data(item.aprovado_em!)}</p>}
+            {item.aprovado_por && <p className="mt-1 text-[0.6875rem] text-apagado">aprovado por {item.aprovado_por} · {data(item.aprovado_em!)}</p>}
             {erro && <p className="mt-2 text-sm text-sangue" role="alert">Não salvou: {erro.message}</p>}
           </div>
 

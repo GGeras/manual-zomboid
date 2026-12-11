@@ -15,7 +15,7 @@ const FUNDOS = [
 const seg = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`
 const digitando = (e: KeyboardEvent) => e.target instanceof HTMLElement && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)
 const botao = (ativo = false) =>
-  `rounded px-2 py-1 font-mono text-[11px] font-semibold ${ativo ? 'bg-osso text-noite' : 'bg-chao text-osso-2 hover:text-osso'}`
+  `rounded px-2 py-1 font-mono text-[0.6875rem] font-semibold ${ativo ? 'bg-osso text-noite' : 'bg-chao text-osso-2 hover:text-osso'}`
 
 export type Marca = { tempo: number; cor: string; titulo: string }
 
@@ -97,7 +97,7 @@ export function PlayerPrevia({ url, tipo, nome, video, marcas = [], grande = fal
         ) : (
           <img src={url} alt={nome} className={midia} style={estilo} />
         )}
-        {zoom > 1 && <span className="hud absolute right-2 top-2 rounded bg-noite/80 px-1.5 py-0.5 text-[10px] text-osso">{zoom}×</span>}
+        {zoom > 1 && <span className="hud absolute right-2 top-2 rounded bg-noite/80 px-1.5 py-0.5 text-[0.625rem] text-osso">{zoom}×</span>}
       </div>
 
       {ehVideo && controles && (
@@ -119,7 +119,7 @@ export function PlayerPrevia({ url, tipo, nome, video, marcas = [], grande = fal
             <button onClick={play} className={botao()} title="Espaço">{tocando ? '❚❚' : '▶'}</button>
             <button onClick={() => quadro(-1)} className={botao()} title="Quadro anterior (←)">◀|</button>
             <button onClick={() => quadro(1)} className={botao()} title="Próximo quadro (→)">|▶</button>
-            <span className="px-1 font-mono text-[11px] text-osso-2">{seg(t)} / {seg(dur)}</span>
+            <span className="px-1 font-mono text-[0.6875rem] text-osso-2">{seg(t)} / {seg(dur)}</span>
             <span className="mx-1 h-4 w-px bg-borda" />
             {VELOCIDADES.map((s) => <button key={s} onClick={() => setVel(s)} className={botao(vel === s)} title="[ e ] mudam a velocidade">{s}×</button>)}
             <span className="mx-1 h-4 w-px bg-borda" />

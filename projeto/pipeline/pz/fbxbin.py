@@ -68,8 +68,11 @@ def fbx_bin(path, length=None, up_z=None, geom=None, real=False, bruto=False):
     V = _find(g, 'Vertices')[1][0].astype(float); PI = _find(g, 'PolygonVertexIndex')[1][0]
     if real: V = (V.reshape(-1, 3) * esc).flatten()
     ln = _find(g, 'LayerElementNormal'); N = _find(ln[2], 'Normals')[1][0].astype(float); nmap = bytes(_find(ln[2], 'MappingInformationType')[1][0]).decode()
-    lu = _find(g, 'LayerElementUV'); UV = _find(lu[2], 'UV')[1][0].astype(float); ui = _find(lu[2], 'UVIndex'); UI = ui[1][0] if ui else None
-    umap = bytes(_find(lu[2], 'MappingInformationType')[1][0]).decode()
+    lu = _find(g, 'LayerElementUV')
+    if lu is None: UV = np.zeros(2); UI = None; umap = 'sem UV'   # malha sem UV (ex.: WorldItems/String, frente mega 11/12): UV zero, a textura vira a cor do canto (0, 0)
+    else:
+        UV = _find(lu[2], 'UV')[1][0].astype(float); ui = _find(lu[2], 'UVIndex'); UI = ui[1][0] if ui else None
+        umap = bytes(_find(lu[2], 'MappingInformationType')[1][0]).decode()
     # eixo: os itens do jogo vêm em Z para cima (Blender/3ds) quando a maior extensão vertical está em Z
     P0 = V.reshape(-1, 3); ext0 = P0.max(0) - P0.min(0)
     # up_z='auto' (add_itens.py, revisão 08/12): o item do jogo nasce Z-up com a BASE em z=0 e centrado em x/y (Blender) -> a base vai para o chão (y=0). Sem isso a lata, a garrafa e a abóbora giram deitadas
@@ -84,7 +87,7 @@ def fbx_bin(path, length=None, up_z=None, geom=None, real=False, bruto=False):
             for a in range(1, len(poly) - 1):
                 for vi2, k2 in (poly[0], poly[a], poly[a + 1]):
                     pos += fix(*V[vi2 * 3:vi2 * 3 + 3]); nk = k2 if nmap == 'ByPolygonVertex' else vi2; nrm += fix(*N[nk * 3:nk * 3 + 3])
-                    u = (int(UI[k2]) if UI is not None else k2) if umap == 'ByPolygonVertex' else vi2; uv += [UV[u * 2], 1 - UV[u * 2 + 1]]
+                    u = 0 if umap == 'sem UV' else (int(UI[k2]) if UI is not None else k2) if umap == 'ByPolygonVertex' else vi2; uv += [UV[u * 2], 1 - UV[u * 2 + 1]]
             poly = []
     P = np.array(pos).reshape(-1, 3); mn, mx = P.min(0), P.max(0); c = (mn + mx) / 2
     if bruto: return {'pos': P, 'nrm': np.array(nrm).reshape(-1, 3), 'uv': np.array(uv).reshape(-1, 2)}

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { useAuth } from '../auth'
 
@@ -64,13 +64,14 @@ export function Moldura({ children }: { children: ReactNode }) {
                 ) : (
                   <span className="flex items-center justify-between gap-3 px-3 py-2 text-sm text-apagado" title={`Chega na etapa ${m.etapa}`}>
                     {m.nome}
-                    <span className="hud rounded border border-borda px-1 py-px text-[10px]">{m.etapa}</span>
+                    <span className="hud rounded border border-borda px-1 py-px text-[0.625rem]">{m.etapa}</span>
                   </span>
                 )}
               </li>
             ))}
           </ul>
         </nav>
+        <BotaoContraste />
         {membro && (
           <div className="hidden border-t border-borda px-5 py-4 lg:block">
             <p className="text-sm font-semibold">{membro.nome}</p>
@@ -85,5 +86,21 @@ export function Moldura({ children }: { children: ReactNode }) {
         {children}
       </main>
     </div>
+  )
+}
+
+const CHAVE_CONTRASTE = 'mz:contraste'
+/** Alto contraste (estilo.css: html.contraste): textos secundários e bordas mais claros. Fica salvo neste navegador. */
+function BotaoContraste() {
+  const [on, setOn] = useState(() => { try { return localStorage.getItem(CHAVE_CONTRASTE) === '1' } catch { return false } })
+  useEffect(() => {
+    document.documentElement.classList.toggle('contraste', on)
+    try { localStorage.setItem(CHAVE_CONTRASTE, on ? '1' : '0') } catch { /* só nesta sessão */ }
+  }, [on])
+  return (
+    <button onClick={() => setOn(!on)} aria-pressed={on} title="Textos e bordas mais claros"
+      className="mx-3 mb-2 rounded-md border border-borda px-2 py-1 text-left text-xs text-osso-2 hover:border-osso-2 hover:text-osso">
+      ◐ Alto contraste {on ? 'ligado' : 'desligado'}
+    </button>
   )
 }

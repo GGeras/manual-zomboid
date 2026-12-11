@@ -5,7 +5,47 @@ import { grupoDoItem, nomeCurto, semAcento } from './catalogo'
 import { arvore, lugarDoItem, procura, type Ramo } from './grupos'
 import { Miniatura, MiniaturaItem } from './miniatura'
 import { MARCADOR } from './montador'
-import { pecaParada, spriteDoItem } from './modelos'
+import { pecaParada } from './modelos'
+import ICONES from './icones.json'
+
+// ---------- ícones padronizados (do jogo) e cor de cada grupo: pipeline/sandbox_icones.py ----------
+const ICONE = ICONES as Record<string, string>
+const COR: Record<string, string> = {
+  'Móveis': '#c08a52', 'Construção': '#9aa0a6', 'Natureza': '#7fb35a', 'Comida e bebida': '#e0704a', 'Ferramentas e materiais': '#d9b24a',
+  'Armas': '#d0505a', 'Casa e pessoal': '#6fa8c8', 'Veículos': '#8c8cd8', 'Animais': '#c99a6e', 'Pessoas': '#b98ad0', 'Outros': '#8a8371',
+}
+const cor = (g: string) => COR[g] ?? '#8a8371'
+/** Quadro do ícone: mesmo tamanho, fundo e moldura para todo grupo/subgrupo; a cor do grupo marca a borda de baixo. */
+function Icone({ grupo, sub, tam = 40 }: { grupo: string; sub?: string; tam?: number }) {
+  const src = (sub && ICONE[`${grupo}›${sub}`]) || ICONE[grupo]
+  return (
+    <span aria-hidden className="grid shrink-0 place-items-center rounded-md bg-chao" style={{ width: tam, height: tam, boxShadow: `inset 0 -3px 0 ${cor(grupo)}` }}>
+      {src ? <img src={src} alt="" className="size-[82%] object-contain [image-rendering:pixelated]" /> : <span className="text-apagado">◆</span>}
+    </span>
+  )
+}
+
+/** Setas movem o foco entre os botões de uma grade (data-nav); Enter/Espaço escolhem (botão nativo). */
+function navGrade(e: React.KeyboardEvent<HTMLElement>) {
+  const k = e.key
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(k)) return
+  const bts = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button[data-nav]')]
+  const i = bts.indexOf(document.activeElement as HTMLButtonElement)
+  if (i < 0) return
+  e.preventDefault()
+  let j = i
+  if (k === 'ArrowLeft') j = i - 1
+  else if (k === 'ArrowRight') j = i + 1
+  else if (k === 'Home') j = 0
+  else if (k === 'End') j = bts.length - 1
+  else {   // ↑ ↓: mesmo x na linha de cima/baixo
+    const r = bts[i].getBoundingClientRect(), dir = k === 'ArrowDown' ? 1 : -1
+    const linha = bts.filter((b) => dir * (b.getBoundingClientRect().top - r.top) > 4)
+    const prox = linha.sort((a, b) => dir * (a.getBoundingClientRect().top - b.getBoundingClientRect().top) || Math.abs(a.getBoundingClientRect().left - r.left) - Math.abs(b.getBoundingClientRect().left - r.left))[0]
+    j = prox ? bts.indexOf(prox) : i
+  }
+  bts[Math.max(0, Math.min(bts.length - 1, j))]?.focus()
+}
 
 type Tam = 'P' | 'M' | 'G'
 const LARGURA: Record<Tam, number> = { P: 72, M: 100, G: 150 }
@@ -55,7 +95,7 @@ function Tamanhos({ valor, onChange }: { valor: Tam; onChange: (t: Tam) => void 
     <div className="flex overflow-hidden rounded-md border border-borda" role="group" aria-label="Tamanho das miniaturas">
       {(['P', 'M', 'G'] as const).map((t) => (
         <button key={t} onClick={() => onChange(t)} aria-pressed={valor === t} title={`Miniaturas ${{ P: 'pequenas', M: 'médias', G: 'grandes' }[t]}`}
-          className={`px-1.5 py-0.5 text-[11px] font-semibold ${valor === t ? 'bg-osso text-noite' : 'text-osso-2 hover:bg-chao'}`}>{t}</button>
+          className={`px-1.5 py-0.5 text-[0.6875rem] font-semibold ${valor === t ? 'bg-osso text-noite' : 'text-osso-2 hover:bg-chao'}`}>{t}</button>
       ))}
     </div>
   )
@@ -64,7 +104,7 @@ function Tamanhos({ valor, onChange }: { valor: Tam; onChange: (t: Tam) => void 
 function Chip({ ativo, n, onClick, children }: { ativo: boolean; n?: number; onClick: () => void; children: ReactNode }) {
   return (
     <button onClick={onClick} aria-pressed={ativo}
-      className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] ${ativo ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:border-osso-2'}`}>
+      className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.6875rem] ${ativo ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:border-osso-2'}`}>
       {children}{n !== undefined && <span className="ml-1 opacity-60">{n}</span>}
     </button>
   )
@@ -72,7 +112,7 @@ function Chip({ ativo, n, onClick, children }: { ativo: boolean; n?: number; onC
 
 const campo = 'w-full rounded-md border border-borda bg-noite px-2.5 py-1.5 text-sm focus:border-osso-2 focus:outline-none'
 const grade = (tam: Tam) => ({ gridTemplateColumns: `repeat(auto-fill,minmax(${LARGURA[tam]}px,1fr))` })
-const titulo = 'sticky top-0 z-10 flex items-baseline gap-2 border-b border-borda bg-noite/95 py-1.5 backdrop-blur'
+const titulo = 'sticky top-0 z-10 -mx-3 mt-2 flex items-center gap-2 border-y border-borda bg-noite/95 px-3 py-1.5 backdrop-blur first:mt-0'
 
 // ---------- catálogo ----------
 export function PainelCatalogo({ itens, item, recentes, onEscolher }: { itens: ItemCatalogo[]; item: ItemCatalogo | null; recentes: string[]; onEscolher: (i: ItemCatalogo) => void }) {
@@ -103,12 +143,12 @@ export function PainelCatalogo({ itens, item, recentes, onEscolher }: { itens: I
 
   const cartao = (i: ItemCatalogo) => (
     <li key={i.id} className="min-w-0">
-      <button onClick={() => onEscolher(i)} aria-pressed={item?.id === i.id} title={tam === 'G' ? undefined : nomeCurto(i)}
+      <button data-nav onClick={() => onEscolher(i)} aria-pressed={item?.id === i.id} title={tam === 'G' ? undefined : nomeCurto(i)}
         onPointerEnter={(e) => comMouse(e, (el) => apontar(el, { item: i, titulo: nomeCurto(i), linha: `${lugarDoItem(i).join(' › ')}${i.etapa !== 'aprovado' ? ` · ${i.etapa}` : ''}` }))}
         onPointerLeave={() => apontar(null)}
         className={`flex w-full flex-col items-center gap-1 rounded-lg border p-1 text-center ${item?.id === i.id ? 'border-osso bg-osso/10' : 'border-borda hover:border-osso-2 hover:bg-chao'}`}>
         <MiniaturaItem item={i} className="aspect-square w-full" />
-        <span className="line-clamp-2 min-h-[2lh] w-full break-words text-[11px] leading-tight">{nomeCurto(i)}</span>
+        <span className="line-clamp-2 min-h-[2lh] w-full break-words text-[0.6875rem] leading-tight">{nomeCurto(i)}</span>
       </button>
     </li>
   )
@@ -131,7 +171,7 @@ export function PainelCatalogo({ itens, item, recentes, onEscolher }: { itens: I
           sobra -= parte.length
           return !!parte.length && (
             <section key={r.grupo + r.sub}>
-              <h3 className={titulo}><button className="hud text-left text-osso-2 hover:text-osso" onClick={() => abrir(r.grupo, r.sub)}>{r.grupo} › {r.sub}</button><span className="hud text-apagado">{r.itens.length}</span></h3>
+              <h3 className={titulo}><Icone grupo={r.grupo} sub={r.sub} tam={24} /><button className="text-left text-xs font-semibold text-osso hover:underline" onClick={() => abrir(r.grupo, r.sub)}><span className="text-osso-2">{r.grupo} ›</span> {r.sub}</button><span className="hud ml-auto text-apagado">{r.itens.length}</span></h3>
               {itensDe(parte)}
             </section>
           )
@@ -158,17 +198,23 @@ export function PainelCatalogo({ itens, item, recentes, onEscolher }: { itens: I
             </ul>
           </section>
         )}
-        <ul className="grid grid-cols-2 gap-2">
-          {todos.map((g) => (
-            <li key={g.grupo} className="min-w-0">
-              <button onClick={() => abrir(g.grupo)} className="flex h-full w-full flex-col gap-1.5 rounded-lg border border-borda p-2 text-left hover:border-osso-2 hover:bg-chao">
-                <MiniaturaItem item={g.subs.flatMap((r) => r.itens).find((i) => i.previa_path || spriteDoItem(i)) ?? g.subs[0].itens[0]} className="aspect-[4/3] w-full" />
-                <span className="flex items-baseline justify-between gap-1"><b className="text-sm leading-tight">{g.grupo}</b><span className="hud text-apagado">{g.n}</span></span>
-                <span className="line-clamp-2 text-[11px] leading-tight text-apagado">{g.subs.map((r) => r.sub).join(' · ')}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <section>
+          <h3 className="hud mb-1 text-apagado">Grupos</h3>
+          <ul className="divide-y divide-borda overflow-hidden rounded-lg border border-borda" onKeyDown={navGrade}>
+            {todos.map((g) => (
+              <li key={g.grupo}>
+                <button data-nav onClick={() => abrir(g.grupo)} className="flex w-full items-center gap-2.5 px-2 py-1.5 text-left hover:bg-chao focus-visible:bg-chao">
+                  <Icone grupo={g.grupo} />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline gap-2"><b className="text-sm leading-tight">{g.grupo}</b><span className="hud text-apagado">{g.n}</span></span>
+                    <span className="block truncate text-[0.6875rem] text-apagado">{g.subs.map((r) => r.sub).join(' · ')}</span>
+                  </span>
+                  <span aria-hidden className="text-apagado">›</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     )
   } else if (sub) {
@@ -181,8 +227,9 @@ export function PainelCatalogo({ itens, item, recentes, onEscolher }: { itens: I
     corpo = ramos.map((r) => (
       <section key={r.sub}>
         <h3 className={titulo}>
-          <button className="hud text-osso-2 hover:text-osso" onClick={() => setSub(r.sub)}>{r.sub}</button><span className="hud text-apagado">{r.itens.length}</span>
-          {r.itens.length > AMOSTRA && <button className="ml-auto text-[11px] text-osso-2 underline hover:text-osso" onClick={() => setSub(r.sub)}>ver todos</button>}
+          <Icone grupo={atual.grupo} sub={r.sub} tam={24} />
+          <button className="text-xs font-semibold text-osso hover:underline" onClick={() => setSub(r.sub)}>{r.sub}</button><span className="hud text-apagado">{r.itens.length}</span>
+          {r.itens.length > AMOSTRA && <button className="ml-auto text-[0.6875rem] text-osso-2 underline hover:text-osso" onClick={() => setSub(r.sub)}>ver todos ›</button>}
         </h3>
         {itensDe(r.itens.slice(0, AMOSTRA))}
       </section>
@@ -196,6 +243,7 @@ export function PainelCatalogo({ itens, item, recentes, onEscolher }: { itens: I
           onKeyDown={(e) => {
             const primeiro = achados?.[0]?.subs[0]?.itens[0]
             if (e.key === 'Enter' && primeiro) { onEscolher(primeiro); e.currentTarget.blur() } else if (e.key === 'Escape') { setBusca(''); e.currentTarget.blur() }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); lista.current?.querySelector<HTMLButtonElement>('button[data-nav]')?.focus() }
           }}
           className={campo} />
         {!busca && atual && (
@@ -204,12 +252,20 @@ export function PainelCatalogo({ itens, item, recentes, onEscolher }: { itens: I
               <button onClick={() => (sub ? setSub(null) : abrir(null))} title="Voltar" className="rounded-md border border-borda px-1.5 py-0.5 hover:border-osso-2">←</button>
               <button onClick={() => abrir(null)} className="text-osso-2 hover:text-osso">Catálogo</button>
               <span className="text-apagado">›</span>
+              <Icone grupo={atual.grupo} tam={20} />
               <button onClick={() => setSub(null)} className={sub ? 'text-osso-2 hover:text-osso' : 'font-semibold'}>{atual.grupo}</button>
               {sub && <><span className="text-apagado">›</span><b className="truncate">{sub}</b></>}
             </nav>
-            <div className="flex max-h-32 flex-wrap gap-1 overflow-y-auto">
-              <Chip ativo={!sub} onClick={() => setSub(null)}>Tudo</Chip>
-              {atual.subs.map((r) => <Chip key={r.sub} ativo={sub === r.sub} n={r.itens.length} onClick={() => setSub(r.sub)}>{r.sub}</Chip>)}
+            <div role="group" aria-label={`Subgrupos de ${atual.grupo}`} onKeyDown={navGrade}
+              className="grid max-h-44 grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-1 overflow-y-auto">
+              {[{ sub: null as string | null, n: atual.n }, ...atual.subs.map((r) => ({ sub: r.sub as string | null, n: r.itens.length }))].map((r) => (
+                <button key={r.sub ?? '*'} data-nav onClick={() => setSub(r.sub)} aria-pressed={sub === r.sub} title={`${r.sub ?? 'Tudo'} · ${r.n}`}
+                  className={`flex flex-col items-center gap-0.5 rounded-md border p-1 text-center ${sub === r.sub ? 'border-osso bg-osso/10' : 'border-borda hover:border-osso-2 hover:bg-chao'}`}>
+                  <Icone grupo={atual.grupo} sub={r.sub ?? undefined} tam={36} />
+                  <span className="line-clamp-2 w-full text-[0.625rem] leading-tight">{r.sub ?? 'Tudo'}</span>
+                  <span className="hud text-[0.625rem] text-apagado">{r.n}</span>
+                </button>
+              ))}
             </div>
             {estados.length > 1 && (
               <div className="flex flex-wrap gap-1 border-t border-borda pt-2">
@@ -221,11 +277,11 @@ export function PainelCatalogo({ itens, item, recentes, onEscolher }: { itens: I
         )}
         <div className="flex items-center gap-2 text-xs text-osso-2">
           <label className="flex items-center gap-1.5"><input type="checkbox" checked={soAprovados} onChange={(e) => setSoAprovados(e.target.checked)} />Só aprovados</label>
-          <span className="hud ml-auto text-apagado">{quantos} itens{busca && ' · Enter usa o 1º'}</span>
+          <span className="hud ml-auto text-apagado" aria-live="polite">{quantos} itens{busca && ' · Enter usa o 1º · ↓ vai à lista'}</span>
           <Tamanhos valor={tam} onChange={setTam} />
         </div>
       </div>
-      <div ref={lista} onScroll={() => apontar(null)} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-3">
+      <div ref={lista} onScroll={() => apontar(null)} onKeyDown={navGrade} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-3">
         {corpo}
         {!quantos && <p className="py-6 text-center text-xs text-apagado">Nada aqui{soAprovados ? ' aprovado. Desmarque “Só aprovados” para ver o resto.' : '.'}</p>}
       </div>
@@ -275,7 +331,7 @@ export function Texturas({ opcoes, valor, onChange }: { opcoes: Record<string, T
                     onPointerEnter={(e) => comMouse(e, (el) => apontar(el, { sprite: t.sprites[0], cor: t.cor, titulo: t.nome, linha: t.grupo }))} onPointerLeave={() => apontar(null)}
                     className={`flex w-full flex-col items-center gap-1 rounded-lg border p-1 text-center ${valor === id ? 'border-osso bg-osso/10' : 'border-borda hover:border-osso-2 hover:bg-chao'}`}>
                     <Miniatura sprite={t.sprites[0]} cor={t.cor} className="aspect-square w-full" />
-                    <span className="line-clamp-2 min-h-[2lh] w-full text-[11px] leading-tight">{t.nome}</span>
+                    <span className="line-clamp-2 min-h-[2lh] w-full text-[0.6875rem] leading-tight">{t.nome}</span>
                   </button>
                 </li>
               ))}

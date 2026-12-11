@@ -226,6 +226,10 @@ GRUPOS.append(dict(nome="FORJA", cor="#FF7B2E", fundo=("#1a0802", "#4a1a06"), ep
     dict(ep="40", l1="SEM A PINÇA", l2="SEM FERRO", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_BlacksmithTongs", 170, -6, "S", (0, -210)), ("ic", "Item_IronScrap", 150, 10, "tr", None),
               ("ic", "Item_Charcoal", 150, -10, "tl", None), ("chip", "4 + 4", 96, 6, "br", None)]),
+    # EP42 Armadura completa (11/12): esquerda (3º publicado). Gancho = arm-corporais-defesa (80 / 90 nas duas)
+    dict(ep="42", l1="PLACAS", l2="NÃO PROTEGEM MAIS", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Metal_Cuirass", 160, -8, "tl", None), ("ic", "Item_MetalSheetSmall", 140, 10, "tr", None),
+              ("ic", "Mood_Discomfort", 120, 0, "bl", None), ("chip", "80 = 80", 96, 6, "br", None)]),
 ]))
 # EP43–45: EQUIPAMENTO (mochila, roupa, arma; proposta do Bruno 11/12, aguarda ok do Jose). EP43 Mochila: direita (1º publicado)
 GRUPOS.append(dict(nome="EQUIPAMENTO", cor="#B9C46A", fundo=("#0d0f05", "#2c3312"), eps=[

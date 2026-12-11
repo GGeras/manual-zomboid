@@ -107,8 +107,10 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
 
   for (const { o, c, anim } of usaveis) {
     const girado = o.rot % 2 ? [o.d, o.w] : [o.w, o.d];
-    const cx = o.x + (girado[0] - 1) / 2, cz = o.z + (girado[1] - 1) / 2, y = o.andar * TL.WALL_H;
-    const por = (obj, frente) => { obj.position.set(cx, y, cz); obj.rotation.y = frente + giro(o.rot); C.G.add(obj); return obj; };
+    // posição livre (x, z com fração), altura sobre o piso (o.y) e giro livre nos 3 eixos (o.giro, graus; ordem Y, X, Z), como no montador da Sandbox
+    const cx = o.x + (girado[0] - 1) / 2, cz = o.z + (girado[1] - 1) / 2, y = o.andar * TL.WALL_H + (o.y || 0);
+    const [gx, gy, gz] = (o.giro || [0, 0, 0]).map(v => v * Math.PI / 180);
+    const por = (obj, frente) => { obj.position.set(cx, y, cz); obj.rotation.set(gx, frente + giro(o.rot) + gy, gz, 'YXZ'); C.G.add(obj); return obj; };
     const movel = take && c.como === 'sprite' && await movel3d(c.sprite);
     if (movel) por(movel, 0);
     else if (c.como === 'sprite') {   // o giro troca o desenho (lados [S, E, N, W] do jogo); sem o lado, fica o do catálogo
