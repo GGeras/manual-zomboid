@@ -678,7 +678,7 @@ export function Catalogo() {
   const comRascunho = useMemo(() => idsComRascunho(), [versaoRascunhos])
 
   // com prévia primeiro, depois por id
-  const itens = useMemo(() => [...(bruto ?? [])].sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || a.id.localeCompare(b.id)), [bruto])
+  const itens = useMemo(() => (bruto ?? []).filter((i) => i.categoria !== 'camera').sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || a.id.localeCompare(b.id)), [bruto])
   const daCat = useMemo(() => itens.filter((i) => (!cat || i.categoria === cat) && (!ep || i.episodios.includes(ep))), [itens, cat, ep])
   const eps = useMemo(() => [...new Set(itens.flatMap((i) => i.episodios))].sort(), [itens])
   // item → erros comuns, etiquetas e marcas das anotações abertas

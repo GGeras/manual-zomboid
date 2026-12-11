@@ -1,0 +1,276 @@
+[
+ {
+  "area": "Câmeras",
+  "pontos": [
+   {
+    "id": "primeira_pessoa",
+    "nome": "1ª pessoa",
+    "pergunta": "Onde ficam os olhos e como a câmera se mexe?",
+    "definicao": "Olho no osso Bip01_Head; olhar com mola; perspectiva trocada só na página (engine.js não muda). Uma parte do corpo sempre visível."
+   },
+   {
+    "id": "primeira_pessoa_balanco",
+    "nome": "Balanço ao andar",
+    "pergunta": "Quanto a câmera balança?",
+    "definicao": "O balanço vem do clipe do personagem; clipe com tranco vira enjoo e não serve."
+   },
+   {
+    "id": "lente",
+    "nome": "Campo de visão (lente)",
+    "pergunta": "Que abertura cada câmera usa?",
+    "definicao": ""
+   },
+   {
+    "id": "terceira_pessoa",
+    "nome": "3ª pessoa",
+    "pergunta": "Distância, altura e movimento ao seguir o sobrevivente?",
+    "definicao": ""
+   },
+   {
+    "id": "camera_longe",
+    "nome": "Câmera de longe",
+    "pergunta": "Que enquadramento mostra o lugar?",
+    "definicao": ""
+   },
+   {
+    "id": "cortes",
+    "nome": "Cortes e movimentos",
+    "pergunta": "Quando cortar e como a câmera se move entre planos?",
+    "definicao": ""
+   },
+   {
+    "id": "tremor",
+    "nome": "Tremor de câmera",
+    "pergunta": "Quando a câmera treme?",
+    "definicao": "Câmera estável; tremor só em plano de medo."
+   }
+  ]
+ },
+ {
+  "area": "Imagem",
+  "pontos": [
+   {
+    "id": "resolucao",
+    "nome": "Resolução",
+    "pergunta": "Em que tamanho sai?",
+    "definicao": "1080×1920 (limite do Reels), nunca acima: sem 4K e sem escala 2. Qualidade vem de luz, nitidez e bitrate (--crf 16 --preset slow)."
+   },
+   {
+    "id": "quadros",
+    "nome": "Quadros por segundo",
+    "pergunta": "Qual a taxa do vídeo?",
+    "definicao": "30 quadros por segundo."
+   },
+   {
+    "id": "luz",
+    "nome": "Luz do ambiente",
+    "pergunta": "Como a luz é definida?",
+    "definicao": "Constante: definida uma vez (EP.luz) e não muda no meio do vídeo. Só muda se o roteiro pedir e então fica fixa. Luz local sai de uma fonte visível do cenário."
+   },
+   {
+    "id": "cor",
+    "nome": "Cor e contraste",
+    "pergunta": "Usa filtro de cor?",
+    "definicao": "Sem filtro de cor sobre a tela inteira; cor e contraste vêm do ambiente e das fontes de luz."
+   },
+   {
+    "id": "acabamento",
+    "nome": "Acabamento",
+    "pergunta": "Que acabamento todos os planos levam?",
+    "definicao": "Mesmo grão e vinheta em tudo; sombra de contato no chão."
+   },
+   {
+    "id": "hora",
+    "nome": "Hora do dia e céu",
+    "pergunta": "Que céu para cada hora?",
+    "definicao": "Há um céu (projeto/ceus/ceu-suave.png, pixelado). Variação por hora ainda a definir: cor + clima."
+   },
+   {
+    "id": "clima",
+    "nome": "Clima visto de perto",
+    "pergunta": "Como chuva e neblina aparecem de frente?",
+    "definicao": ""
+   }
+  ]
+ },
+ {
+  "area": "Cenário",
+  "pontos": [
+   {
+    "id": "nicho",
+    "nome": "Cenário por nicho",
+    "pergunta": "Que lugar pode ser usado?",
+    "definicao": "Só cenário marcado para o nicho do vídeo (ferramentas/cenario_para.py). Sem cenário adaptado, perguntar ao Jose antes."
+   },
+   {
+    "id": "continuidade",
+    "nome": "Continuidade",
+    "pergunta": "O que não pode destoar?",
+    "definicao": "Parede da porta com o mesmo material e acabamento das vizinhas; plano que mostra o alto tem teto."
+   },
+   {
+    "id": "objetos_fixos",
+    "nome": "Objetos fixos e apoiados",
+    "pergunta": "Como os objetos se comportam?",
+    "definicao": "Não piscam, não somem e não trocam de lugar no take; apoiados na superfície real, sem flutuar nem afundar; no chão, deitados na maior face."
+   },
+   {
+    "id": "elementos",
+    "nome": "De onde vêm os elementos",
+    "pergunta": "O que pode entrar em cena?",
+    "definicao": "Só itens do catálogo, com malha e textura do jogo; móvel sem malha vira caixa 3D com o sprite do jogo. 3D antes de ícone."
+   },
+   {
+    "id": "telhado",
+    "nome": "Telhado e interiores",
+    "pergunta": "Como mostrar telhado e interior de veículo?",
+    "definicao": "O jogo só tem sprite de telhado e não tem interior de veículo: resolver no take ou evitar."
+   }
+  ]
+ },
+ {
+  "area": "Personagem",
+  "pontos": [
+   {
+    "id": "aparencia",
+    "nome": "Aparência",
+    "pergunta": "Como é o sobrevivente?",
+    "definicao": "Sempre igual: jaqueta verde, camiseta clara, jeans, bota e mochila marrons."
+   },
+   {
+    "id": "integracao",
+    "nome": "Integração na luz",
+    "pergunta": "Como não parecer recortado?",
+    "definicao": "Brilho próprio baixo (sobrevivente ~0,035; zumbi ~0,07), luz quente de borda vinda da fonte e sombra de contato."
+   },
+   {
+    "id": "maos",
+    "nome": "Itens na mão",
+    "pergunta": "Como o item é segurado?",
+    "definicao": "Malha do jogo presa ao osso da mão ou das costas, nunca solta. Pega testada só no taco; faca, armas e ferramentas a conferir."
+   },
+   {
+    "id": "acoes",
+    "nome": "Ações",
+    "pergunta": "Quando o personagem faz uma ação?",
+    "definicao": "Só quando faz sentido com a fala e o cenário; sem animação certa, ação neutra. Junto da estação explicada, sem atravessar móvel."
+   },
+   {
+    "id": "abrir_porta",
+    "nome": "Abrir porta",
+    "pergunta": "Como a porta abre?",
+    "definicao": "O jogo não tem clipe de abrir porta: a folha gira na dobradiça. Porta quebrada cai e fica no chão."
+   }
+  ]
+ },
+ {
+  "area": "Ação e efeitos",
+  "pontos": [
+   {
+    "id": "causa_efeito",
+    "nome": "Causa antes do efeito",
+    "pergunta": "Quando aparecem sangue e dano?",
+    "definicao": "Só depois do que causou. Nada surge do nada."
+   },
+   {
+    "id": "sangue",
+    "nome": "Sangue no escuro",
+    "pergunta": "Que material usar?",
+    "definicao": "Material que reage à luz (Lambert); material Basic parece aceso. Escala conferida em cada take."
+   },
+   {
+    "id": "medir_malha",
+    "nome": "Malha nova",
+    "pergunta": "O que fazer antes de animar uma parte?",
+    "definicao": "Medir o eixo (lombada ou dobradiça) e a ilha de UV antes de animar."
+   },
+   {
+    "id": "peca_na_mao",
+    "nome": "Peça pequena na mão",
+    "pergunta": "Projeta sombra?",
+    "definicao": "Não: a sombra mancha a peça."
+   }
+  ]
+ },
+ {
+  "area": "Áudio",
+  "pontos": [
+   {
+    "id": "volume",
+    "nome": "Volume",
+    "pergunta": "Qual o nível do vídeo?",
+    "definicao": "-16 LUFS (mín -17, máx -15), pico -1,5 dBTP."
+   },
+   {
+    "id": "voz",
+    "nome": "Voz",
+    "pergunta": "Que voz e como entra?",
+    "definicao": "Jhony Tygas – Natural Mature, Eleven v4, velocidade 1.00, estabilidade 45, similaridade 75. Falas separadas, cada uma no seu plano."
+   },
+   {
+    "id": "musica",
+    "nome": "Música e efeitos",
+    "pergunta": "Quanto aparecem?",
+    "definicao": "Música em -33 LUFS (nunca acima); efeitos abaixam sob a voz."
+   },
+   {
+    "id": "sincronia",
+    "nome": "Som e imagem",
+    "pergunta": "Como alinhar?",
+    "definicao": "Som no mesmo quadro da ação, alinhado pelo ataque; cada plano começa em T + 0,2 s. Corte de cena corta o ambiente anterior (menos som de passagem)."
+   }
+  ]
+ },
+ {
+  "area": "Texto e telas",
+  "pontos": [
+   {
+    "id": "modais",
+    "nome": "Telas explicativas",
+    "pergunta": "Que padrão os modais seguem?",
+    "definicao": "Mesmo tamanho e hierarquia no vídeo todo, título com o ícone certo, completa quando aparece e sem cobrir o personagem."
+   },
+   {
+    "id": "camada_2d",
+    "nome": "Camada 2D no vídeo 3D",
+    "pergunta": "Pode ter elemento plano por cima?",
+    "definicao": "Só peças do jogo em 3D, sem camada 2D."
+   },
+   {
+    "id": "legenda",
+    "nome": "Legenda e gancho",
+    "pergunta": "Como o texto entra no vídeo 3D?",
+    "definicao": ""
+   }
+  ]
+ },
+ {
+  "area": "Entrega",
+  "pontos": [
+   {
+    "id": "roteiro",
+    "nome": "Roteiro",
+    "pergunta": "O que o cabeçalho precisa ter?",
+    "definicao": "nicho: e camera: (primeira-pessoa, terceira-pessoa, longe ou cinematografica)."
+   },
+   {
+    "id": "previa",
+    "nome": "Prévia e final",
+    "pergunta": "Quando renderizar?",
+    "definicao": "Conferir quadros-chave no navegador, render da prévia, ajustes em um lote com o tempo (ex.: 00:06), final uma vez no fim, sempre pelo .bat."
+   },
+   {
+    "id": "capa",
+    "nome": "Capa",
+    "pergunta": "Quando e como?",
+    "definicao": "Só no render final (v5, canal/padrao-capas.md)."
+   },
+   {
+    "id": "abertura",
+    "nome": "Abertura",
+    "pergunta": "O vídeo 3D usa a abertura do canal?",
+    "definicao": ""
+   }
+  ]
+ }
+]

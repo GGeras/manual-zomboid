@@ -21,7 +21,7 @@ PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAIZ = os.path.dirname(PROJ)
 SAIDA = os.path.join(PROJ, 'catalogo', 'catalogo.json')
 CATEGORIAS = ('personagem', 'zumbi', 'animal', 'animacao', 'acao', 'efeito', 'cenario',
-              'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'vegetacao', 'tela', 'som')
+              'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'vegetacao', 'tela', 'som', 'camera')
 STATUS = ('a revisar', 'aprovado', 'corrigir')
 
 
@@ -422,6 +422,13 @@ def inventario():
             chave = '%s_%s' % (tipo, slug(grupo))
             add('cenario.base_' + chave, '%s do jogo: %s (%d)' % (rotulo, grupo, len(sel)), 'cenario', 'assets/tiles/paletas.js#' + chave,
                 json.dumps(sel, ensure_ascii=False, sort_keys=True), usos(r'(?!)'), 'imagem', 'Sandbox: ' + ', '.join(v['nome'] for v in sel.values()))
+    # pontos de configuração dos vídeos 3D (aba Câmeras): a Central guarda anotação e aprovação; o texto vai em "parametros"
+    with open(os.path.join(PROJ, '..', 'canal', 'video3d-pontos.json'), encoding='utf-8') as f:
+        areas = json.load(f)
+    for a in areas:
+        for p in a['pontos']:
+            txt = json.dumps({'area': a['area'], 'pergunta': p['pergunta'], 'definicao': p['definicao']}, ensure_ascii=False)
+            add('camera.' + p['id'], 'Vídeo 3D: ' + p['nome'], 'camera', 'canal/video3d-pontos.json#' + p['id'], txt, [], 'imagem', txt)
     # chip de item (09/12): H.item com o id do jogo → ícone do script + nome PT-BR oficial (assets/items/itens.js, pipeline/pz/itens_icones.py)
     add('tela.item', 'Interface: chip de item (ícone e nome oficiais do jogo)', 'tela', 'ep-core.js#item', ''.join(l for l in ler('ep-core.js').splitlines() if 'item(k, name' in l or "name.includes('.')" in l or 'PZ_ITENS' in l)
         + ''.join(l for l in ler('ep.css').splitlines() if l.startswith('.pzitem')) + (bloco(prev, 'chipItem') or '') + (bloco(prev, 'ITENS_PREV') or ''),

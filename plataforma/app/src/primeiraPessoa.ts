@@ -1,5 +1,5 @@
 // Aba Câmeras (10/12): vídeos com câmera cinematográfica (os outros são isométricos).
-// Texto das regras e da cobertura = canal/primeira-pessoa.md (fonte para a busca do Claude): mudou lá, muda aqui.
+// Cobertura = canal/primeira-pessoa.md; regras e definições = canal/video3d-pontos.json (videoPontos.ts).
 // Iso e câmera cinematográfica usam o MESMO catálogo.
 import type { ItemCatalogo, Status } from './tipos'
 
@@ -30,27 +30,6 @@ export const VIDEOS: Video[] = [
   { nome: 'Teste: cenário do jogo', camera: 'primeira-pessoa', status: 'rascunho', arquivo: 'projeto/teste-fp-cenario.html', mostra: 'Cenário do jogo em 1ª pessoa (modoFP do tiles.js).' },
 ]
 
-export const REGRAS: { grupo: string; itens: string[] }[] = [
-  { grupo: 'O que entra nesta aba', itens: [
-    'Vídeos em 1ª pessoa, 3ª pessoa, câmera de longe e jogo de câmeras. Os isométricos ficam de fora.',
-    'O roteiro leva camera: no cabeçalho (primeira-pessoa, terceira-pessoa, longe ou cinematografica).',
-  ] },
-  { grupo: 'Conteúdo', itens: [
-    'Dado do jogo só de info-validada/; nomes PT-BR só de nomes-ptbr.md.',
-    'Personagem sempre igual: jaqueta verde, camiseta clara, jeans, bota e mochila marrons.',
-  ] },
-  { grupo: 'Elementos', itens: [
-    'Mesmo catálogo dos isométricos. Consultar no início do vídeo e antes do render final.',
-    'Malha e textura do jogo primeiro. Móvel sem malha: caixa 3D com o sprite do jogo.',
-    'Cenário só do nicho do vídeo; sem cenário adaptado, perguntar ao Jose antes.',
-  ] },
-  { grupo: 'Entrega', itens: [
-    'Prévia antes do final; o Jose aprova a prévia.',
-    'Render pelo .bat. Áudio em -16 LUFS, pico -1,5 dBTP.',
-    'Capa só no render final.',
-  ] },
-]
-
 /** Feito para as câmeras de perto e já no catálogo (a etapa vem do banco). */
 export const NOVOS: { nome: string; prefixos: string[] }[] = [
   { nome: 'Portas e portões 3D do jogo', prefixos: ['cenario.porta_'] },
@@ -58,33 +37,6 @@ export const NOVOS: { nome: string; prefixos: string[] }[] = [
   { nome: 'Pé de cabra', prefixos: ['objeto.w_crowbar'] },
   { nome: 'Arrombar porta', prefixos: ['animacao.s_crowbar'] },
   { nome: 'Pegar item a meia altura e no alto', prefixos: ['animacao.s_lootmid', 'animacao.s_loothigh'] },
-]
-
-/** Anotações para implementar depois, resumidas de canal/primeira-pessoa.md. */
-export const FUTURO: { grupo: string; diz: string; itens: string[] }[] = [
-  { grupo: 'Testar de perto', diz: 'Já existe, falta ver na câmera.', itens: [
-    'Faca, armas de fogo e ferramentas na mão: conferir pega e escala.',
-    'Chuva e neblina vistas de frente.',
-    'Sangue e golpe de perto: escala em cada take.',
-    'Objetos soltos e móveis vistos de lado.',
-    'Portas 3D, pé de cabra e pegar item no alto: estão a revisar.',
-  ] },
-  { grupo: 'Câmeras novas', diz: 'Ainda sem teste.', itens: [
-    '3ª pessoa: distância, altura e movimento.',
-    'Câmera de longe: enquadramento.',
-    'Jogo de câmeras: cortes e movimentos.',
-  ] },
-  { grupo: 'Dá para criar', diz: 'Melhorias possíveis.', itens: [
-    'Céu por hora do dia (cor + clima); hoje há 1 céu.',
-    'Mais roupas de zumbi: o jogo tem 409 peças e trajes.',
-    'Editar situação e cadastrar vídeo direto no site (exige mudar o banco).',
-  ] },
-  { grupo: 'O jogo não tem', diz: 'Não esperar do jogo; resolver de outro jeito ou evitar no take.', itens: [
-    'Interior e painel de veículo.',
-    'Malha de móvel, parede, janela e telhado (são sprites).',
-    'Clipe de abrir porta (a folha é que gira).',
-    'Textura de céu e textura do corpo acima de 256×256.',
-  ] },
 ]
 
 export type Necessidade = {
