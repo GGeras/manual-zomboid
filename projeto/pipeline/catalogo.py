@@ -21,7 +21,7 @@ PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAIZ = os.path.dirname(PROJ)
 SAIDA = os.path.join(PROJ, 'catalogo', 'catalogo.json')
 CATEGORIAS = ('personagem', 'zumbi', 'animal', 'animacao', 'acao', 'efeito', 'cenario',
-              'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'tela', 'som', 'camera')
+              'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'vegetacao', 'tela', 'som', 'camera')
 STATUS = ('a revisar', 'aprovado', 'corrigir')
 
 
@@ -105,6 +105,50 @@ def palavra(nome):
     return r'\b' + re.escape(nome) + r'\b'
 
 
+def metodo(src, nome):
+    """Texto de um método de objeto literal (ex.: obj() dentro de cena() em tiles.js), com o comentário de cima, até o próximo método."""
+    lin = src.splitlines(); ini = next((k for k, l in enumerate(lin) if re.match(r'^\s{4}' + re.escape(nome) + r'\(', l)), None)
+    if ini is None:
+        return ''
+    a = ini
+    while a > 0 and re.match(r'^\s{4}//', lin[a - 1]):
+        a -= 1
+    b = ini + 1
+    while b < len(lin) and not re.match(r'^\s{4}(//|\w+\(|\};?$)', lin[b]) and not re.match(r'^\s{2}\};', lin[b]):
+        b += 1
+    return '\n'.join(lin[a:b])
+
+
+def _sp(v):
+    return [v] if isinstance(v, str) else [x[0] if isinstance(x, list) else x for x in v]
+
+
+def sprites_movel(o):
+    """todos os sprites de um objeto de moveis.js (direções, porta aberta, estados da janela)"""
+    out = [s for v in o['d'].values() for s in _sp(v)] + list(o.get('ab', {}).values()) + [x for e in o.get('est', {}).values() for x in e.values()]
+    return list(dict.fromkeys(out))
+
+
+def sprites_previa(o):
+    """sprites que aparecem na prévia (direção da frente, porta aberta, estados da janela, textura da porta 3D)"""
+    d = next(x for x in ('S', 'E', 'W', 'N', '-') if x in o['d'])
+    out = _sp(o['d'][d]) + list(o.get('ab', {}).values()) + [x for e in o.get('est', {}).values() for x in e.values()]
+    out += [v['tex'] for v in (o.get('m3d') or {}).values() if v and 'glb' in v and '/' not in v['tex']]
+    if o['tipo'] == 'escada':
+        out = [s for v in o['d'].values() for s in _sp(v)]
+    return list(dict.fromkeys(out))
+
+
+# sprites que já eram item do catálogo pelo orient.js antes do moveis.js (1 item por DIREÇÃO, 05/12). Os outros sprites que o orient.js
+# confere (as outras direções do mesmo móvel) não viram item novo: o móvel inteiro já é esse item; os novos são 1 por objeto (moveis.js).
+MOVEL_SPRITE = {'fixtures_sinks_01_9', 'furniture_tables_low_01_13', 'appliances_cooking_01_12', 'appliances_cooking_01_13',
+                'appliances_refrigeration_01_0', 'appliances_refrigeration_01_1', 'appliances_television_01_0', 'appliances_television_01_1',
+                'furniture_storage_01_12', 'furniture_storage_01_13', 'furniture_shelving_01_40', 'fixtures_counters_01_45', 'fixtures_counters_01_26',
+                'fixtures_sinks_01_0', 'fixtures_sinks_01_1', 'furniture_seating_indoor_01_8', 'furniture_seating_indoor_01_9',
+                'furniture_seating_indoor_01_56', 'furniture_seating_indoor_01_57', 'furniture_seating_indoor_01_58', 'furniture_seating_indoor_01_59',
+                'furniture_seating_indoor_02_44', 'furniture_seating_indoor_02_45', 'furniture_seating_indoor_02_46', 'furniture_seating_indoor_02_47'}
+
+
 def citado(nome):
     return r"""['"]""" + re.escape(nome) + r"""['"]"""
 
@@ -146,28 +190,48 @@ def inventario():
     _cj = ler('catalogo.js'); MEDE = ''.join(l for l in _cj.splitlines() if 'computeBoundingBox' in l or 'bicho.alto = Math.max' in l)
     PEQ = {'chick', 'kitten', 'mouse', 'rabbit', 'rat', 'turkey', 'poult'}
     mede = lambda a: MEDE if a in PEQ else ''
-    for a in sorted(set(re.findall(r'"A_([a-z]+)":\[', animais))):
-        add('animal.' + a, 'Animal: ' + a, 'animal', 'assets/animais.js#A_' + a,
+    # animal podre (mega revisão 07/12): chave própria ligada à malha da espécie (animais.js alias), textura *_Rotting do jogo
+    for a in sorted(set(re.findall(r'"A_([a-z]+)":\[', animais)) | {k[2:] for k in _ani.get('alias', {})}):
+        add('animal.' + a, {'cowtex': 'Animal: cow (raça holstein, 2ª textura do jogo Cow_BW_02)', 'sheeptex': 'Animal: sheep (raça rambouillet, textura Sheep_White)'}.get(a, 'Animal: ' + a), 'animal', 'assets/animais.js#A_' + a,
             (''.join(re.findall(r'"A_%s[^"]*":\{"n":[^}]{0,400}' % a, animais)) or a) + (olho if a in COM_OLHO else '') + vari_txt(a) + mede(a), auso, 'imagem')
     # móveis, eletrodomésticos e construções do jogo (regra 14): sprite ORIGINAL numa caixa 3D (tiles.js obj), direção conferida em assets/tiles/orient.js.
     # O hash cobre a linha do orient.js, o desenho (PNG) e o código de obj/assento do tiles.js; prévia = a peça no ladrilho, câmera dos vídeos (catalogo-prev.js).
     tl = ler('tiles.js'); cx = (bloco(tl, 'obj') or '') + (bloco(tl, 'assento') or '')
     # desenhos que só existem como lado de outro móvel (tiles_giros.py) não viram item próprio
     so_lado = set(' '.join(re.findall(r'^// so-lado: (.*)$', ler('assets/tiles/giros.js'), re.M)).split())
+    orient_ids = set()
     for m in re.finditer(r"([a-z0-9_]+): \{ frente: '([NSEW])'(, encosta: 1)? \}", ler('assets/tiles/orient.js')):
         t, fr, enc = m.group(1), m.group(2), bool(m.group(3))
         png = os.path.join(PROJ, 'assets', 'tiles', t + '.png')
         if not os.path.exists(png) or t in so_lado:
             continue
+        orient_ids.add(t)
         dh = hashlib.md5(open(png, 'rb').read()).hexdigest()
         par = next((l for l in (bloco(ler('catalogo-prev.js'), 'PAR_MOVEL') or '').splitlines() if t + ':' in l), '')   # revisão 09/12: a outra metade (mesa de 2 ladrilhos) entra no hash
         add('movel.' + t, 'Móvel (sprite do jogo): ' + t, 'movel', 'assets/tiles/orient.js#' + t, m.group(0) + dh + cx + par,
             usos(citado(t)), 'video', "obj('%s', i, j)  # frente %s%s" % (t, fr, ', encosta na parede' if enc else ''))
+    # 07/12: os outros objetos do jogo (assets/tiles/moveis.js, gerado por pipeline/pz/add_moveis.py): 1 item por objeto, id = sprite da frente.
+    # Hash = linha do objeto + md5 dos PNG da prévia + obj/assento (+ parede para porta/janela/cortina/quadro, + placa para luz, + malha .glb e portas3d.js da porta 3D).
+    cm = metodo(tl, 'obj') + metodo(tl, 'assento')
+    mv = ler('assets/tiles/moveis.js'); pd = metodo(tl, 'parede'); pl = metodo(tl, 'placa'); p3 = ler('portas3d.js')
+    portas = ler_lfs('assets/pz/portas_moveis.js'); PJ = json.loads(portas[portas.index('{'):portas.rindex('}') + 1])['mesh']
+    for m in re.finditer(r'^"([a-z0-9_]+)":(\{.*\}),?$', mv, re.M):
+        k, o = m.group(1), json.loads(m.group(2))
+        if any(s in orient_ids for s in sprites_movel(o)):
+            continue   # já tem item pelo orient.js (correção manual)
+        pngs = [os.path.join(PROJ, 'assets', 'tiles', s + '.png') for s in sprites_previa(o)]
+        dh = ''.join(hashlib.md5(open(f, 'rb').read()).hexdigest() for f in pngs if os.path.exists(f))
+        g3 = ''.join(json.dumps(PJ.get(v['glb']), sort_keys=True) for v in (o.get('m3d') or {}).values() if v and 'glb' in v)
+        nome = o.get('pt') or o['n']
+        add('movel.' + k, '%s: %s' % ({'porta': 'Porta', 'janela': 'Janela', 'escada': 'Escada'}.get(o['tipo'], 'Móvel'), nome) + ('' if o.get('pt') else ' (nome do jogo)'),
+            'movel', 'assets/tiles/moveis.js#' + k, m.group(0) + dh + cm + (pd if o.get('b') or o['tipo'] in ('porta', 'janela') else '') + (pl if o['g'] == 'luz' else '') + (g3 + p3 if g3 else ''),
+            usos(citado(k)), 'video', '%s %s · grupo %s' % (o['tipo'], o['n'], o['g']))
     for key, vv in sorted(VARI.items()):
         a = key[2:]
         for raca, txt in sorted(vv['v'].items()):
             if raca != vv['padrao']:
-                add('animal.%s-%s' % (a, raca), 'Animal: %s (raça %s)' % (a, raca), 'animal', 'assets/animais.js#%s' % key,
+                # perua: no jogo é o estágio turkeyhen (fêmea, textura turkey_hen), não raça (o peru só tem a raça meleagris); só o nome muda
+                add('animal.%s-%s' % (a, raca), 'Animal: turkey (fêmea: estágio turkeyhen, textura Turkey_Hen)' if key + raca == 'A_turkeyperua' else 'Animal: %s (raça %s)' % ({'cowtex': 'cow', 'sheeptex': 'sheep'}.get(a, a), raca), 'animal', 'assets/animais.js#%s' % key,
                     key + raca + txt + (bloco(pz, 'animalPZ') or '') + hashlib.md5(_ani['tex'].get(txt, '').encode()).hexdigest() + mede(a), auso, 'imagem')
     # objetos do jogo em lotes (add_itens.py, regra 14): malha + textura originais; o índice (não-LFS) traz categoria, nome em PT-BR e a impressão de cada um
     DUPLICADO_OBJ = {'blockanvil'}   # = blacksmithanvil (revisão 07/12)
@@ -196,6 +260,7 @@ def inventario():
     ave = ''.join(bloco(pz, n) or '' for n in ('aveCores', 'avePecas'))
     prev = ler('catalogo-prev.js')   # prévia montada no lugar (cow_onhook no gancho do jogo, revisão 07/12): o código dela entra no hash
     MONTADA = {'cow_onhook': 'ganchoVaca'}
+    MONTADA.update({c: 'ganchoBicho' for c in ('calf_onhook', 'sheep_onhook', 'ram_onhook', 'pig_onhook', 'deer_onhook', 'doe_onhook', 'fawn_onhook')})   # mega revisão 07/12: os demais no gancho do jogo
     for c in sorted(set(re.findall(r'"([a-z]+_[A-Za-z0-9_]+)":\{"n":', animais))):
         a = AVE.get(c.split('_')[0])
         add('animacao.' + c, 'Animação do jogo (animal): ' + c, 'animacao', 'assets/animais.js',
@@ -403,6 +468,7 @@ def inventario():
         oid, tam = lfs(f)
         itens[-1]['_legado'] = [h(str(len('version https://git-lfs.github.com/spec/v1\noid sha256:%s\nsize %d\n' % (oid, tam))) + rel)]
 
+    vegetacao(add)
     lugares(itens, cen)
     cenas(itens)
     vistos = set()
@@ -469,6 +535,36 @@ def cenas(itens):
             c = {'como': 'pose', 'de': 'animal', 'clip': nome, 'em': tudo}
         if c:
             it['cena'] = c
+
+
+def vegetacao(add):
+    """Vegetação e chão do jogo (regra 14): sprites ORIGINAIS dos .pack, lista gerada do código do jogo por pipeline/pz/add_vegetacao.py
+    (assets/tiles/vegetacao.js). Um item por cultura do plantio, por espécie de árvore e por tileset (arbustos, jardinagem, secagem,
+    detritos, lixo, sujeira, sangue). Hash = lista do item + oid de cada PNG (o mesmo com ou sem LFS baixado) + código da prévia (vegetacao.js)."""
+    if not os.path.exists(os.path.join(PROJ, 'assets', 'tiles', 'vegetacao.js')):
+        return
+    src = ler('assets/tiles/vegetacao.js'); V = json.loads(src[src.index('{'):src.rindex('}') + 1]); vj = ler('vegetacao.js')
+    cod = lambda *ns: ''.join(bloco(vj, n) or '' for n in ('LX', 'chao', 'camera', 'PISOS', 'base', 'esconde') + ns)
+    oid = lambda ns: ''.join(lfs(os.path.join(PROJ, 'assets', 'tiles', n + '.png'))[0] for n in ns)
+    lista = lambda d: json.dumps(d, sort_keys=True, ensure_ascii=False)
+    ts = lambda ns: sorted({re.sub(r'_?\d+$', '', n) for n in ns})
+    uso_ts = lambda ns: usos(r"""['"](%s)_?\d+['"]""" % '|'.join(re.escape(t) for t in ts(ns)))
+    for c, v in V['plantio'].items():
+        sp = [n for l in v['estados'].values() for n in l]
+        add('vegetacao.plantio_' + c, 'Plantio: %s (%s)' % (v['nome'], c), 'vegetacao', 'assets/tiles/vegetacao.js#plantio.' + c,
+            lista(v) + oid(sp) + cod('EST', 'planta', 'previaPlantio'), usos(r"""planta\([^)]*['"]%s['"]""" % c), 'video',
+            "planta(C, i, j, '%s', estado, estágio)  # estados: saudavel, doente, morrendo, morto, pisoteado; %d estágios (farming_vegetableconf)" % (c, len(v['estados']['saudavel'])))
+    for e, v in V['arvores'].items():
+        sp = [n for l in v['sprites'].values() for n in l]
+        add('vegetacao.arvore_' + e, 'Árvore do jogo: %s (e_%s)%s' % (v['nome'], e, ' — sempre-verde' if v['sempreVerde'] else ''), 'vegetacao',
+            'assets/tiles/vegetacao.js#arvores.' + e, lista(v) + oid(sp) + cod('ESTACOES', 'TAM', 'spritesArvore', 'arvoreEspecie', 'toco', 'previaArvore'),
+            usos(r"""arvoreEspecie\([^)]*['"]%s['"]""" % e), 'video',
+            "arvoreEspecie(C, i, j, '%s', { tam: 'muda|normal|jumbo|xl|xxl', est: '%s' })  # toco(C, i, j, '%s', { k, neve })"
+            % (e, 'verao|neve' if v['sempreVerde'] else 'primavera|verao|fimVerao|outono|inverno|neve', e))
+    for g, v in V['grupos'].items():
+        sp = [n for n, _ in v['sprites']]
+        add('vegetacao.' + g, v['nome'], 'vegetacao', 'assets/tiles/vegetacao.js#grupos.' + g, lista(v) + oid(sp) + cod('previaGrupo'),
+            uso_ts(sp), 'video', "C.placa('<sprite>', i, j)  # %d sprites (%s)%s" % (len(sp), ', '.join(ts(sp)), ('; no jogo: ' + ', '.join(v['jogo'])) if v['jogo'] else ''))
 
 
 def lugares(itens, cen):

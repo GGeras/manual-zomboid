@@ -5,6 +5,7 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 ## 2026-12
 - 2026-12-11 · bruno (Claude) · Catálogo: 77 prévias renderizadas e enviadas à Central; isqueiro (`objeto.w_lighter`) saía em branco por nome de textura errado
 - 2026-12-11 · bruno (Claude) · Central: aba Câmeras vira o catálogo de configurações dos vídeos 3D (39 pontos de `canal/video3d-pontos.json`, com situação, definição, anotação e aprovação no site)
+- 2026-12-11 · bruno (Claude) · frentes "mega" retomadas: **+1959 itens** no catálogo (1539 móveis/portas/janelas/escadas, 126 animais e 202 animações, 92 de vegetação e plantio), todos `a revisar`; cenários e objetos continuam nas sobras
 - 2026-12-11 · bruno (Claude) · Sandbox: catálogo em grupos e subgrupos (dados do jogo), busca por nome ou tipo, miniaturas P/M/G, prévia grande ao passar o mouse, painel alargável; texturas com busca e filtro por material
 - 2026-12-11 · bruno (Claude) · Chãos (32) e paredes (29) genéricos do jogo por material (madeira, pedra, tijolo, metal, reboco, cerâmica, terra, carpete) na Sandbox, no vídeo e no catálogo; busca por script com a frequência de cada um no mapa (`pipeline/pz/tiles_bases.py`)
 - 2026-12-11 · bruno (Claude) · Sandbox: piso e parede sem emenda entre os tiles (também nos takes do vídeo); "Calçada" usa um piso só. Entram no 3D árvores e peças feitas em código, roupa/mochila/cabelo soltos, 9 lugares prontos dos episódios e o clima (chuva, neve, neblina, calor).
