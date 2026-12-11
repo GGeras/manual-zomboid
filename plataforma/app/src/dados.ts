@@ -71,18 +71,41 @@ export function useSalvarNichos(membro: number) {
   })
 }
 
-/** Link temporário (1 h) da prévia no bucket privado 'catalogo'. */
-export const usePrevia = (path: string | null) =>
-  useQuery({
-    queryKey: ['previa', path],
-    enabled: !!path,
-    staleTime: 50 * 60_000,
-    queryFn: async () => {
-      const { data, error } = await supabase.storage.from('catalogo').createSignedUrl(path!, 3600)
-      if (error) throw new Error(error.message)
-      return data.signedUrl
-    },
-  })
+/** Baixa a prévia inteira para a memória (blob:): trocar de item mostra na hora, sem esperar a rede. */
+async function local(url: string): Promise<string> {
+  try {
+    const r = await fetch(url)
+    return r.ok ? URL.createObjectURL(await r.blob()) : url
+  } catch { return url }   // sem rede ou CORS: usa o link direto
+}
+/** Prévia (link de 1 h do bucket privado 'catalogo', já baixada). Mesma chave do pré-carregamento (`prefetchPrevia`). */
+const opcoesPrevia = (path: string | null) => ({
+  queryKey: ['previa', path],
+  staleTime: 50 * 60_000,
+  gcTime: 20 * 60_000,
+  queryFn: async () => {
+    const { data, error } = await supabase.storage.from('catalogo').createSignedUrl(path!, 3600)
+    if (error) throw new Error(error.message)
+    return local(data.signedUrl)
+  },
+})
+export const usePrevia = (path: string | null) => useQuery({ ...opcoesPrevia(path), enabled: !!path, refetchOnWindowFocus: false })
+
+/** Pré-carrega as prévias dos próximos itens, uma de cada vez e na ordem (a mais próxima primeiro). Devolve o cancelamento. */
+export function usePrecarregarPrevias(paths: (string | null | undefined)[]) {
+  const qc = useQueryClient()
+  const chave = paths.join('|')
+  useEffect(() => {
+    let vivo = true
+    ;(async () => {
+      for (const p of paths) {
+        if (!vivo) return
+        if (p) await qc.prefetchQuery(opcoesPrevia(p)).catch(() => {})
+      }
+    })()
+    return () => { vivo = false }
+  }, [chave])   // eslint-disable-line react-hooks/exhaustive-deps
+}
 
 /** Prévia da versão anterior: o --previas guarda a que sai em anteriores/<id>_v<N>_<hash>.<ext> (só uma por item). */
 export const usePreviaAnterior = (itemId: string | null) =>

@@ -25,6 +25,11 @@ const Cameras = lazy(() => import('./paginas/primeira-pessoa').then((m) => ({ de
 const Sandbox = lazy(() => import('./paginas/sandbox').then((m) => ({ default: m.Sandbox })))
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, refetchOnWindowFocus: true } } })
+// prévia baixada (blob:) sai da memória junto com a consulta
+qc.getQueryCache().subscribe((e) => {
+  const d = e.query.state.data
+  if (e.type === 'removed' && e.query.queryKey[0] === 'previa' && typeof d === 'string' && d.startsWith('blob:')) URL.revokeObjectURL(d)
+})
 
 function AreaDoMembro() {
   useAoVivo()
