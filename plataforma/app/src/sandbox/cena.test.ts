@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  abrirParede, avisos, bordasDaLinha, colocar, conflito, definirAndares, desfazer, duplicar, girar, iniciarHistorico,
+  abrirParede, avisos, bordasDaLinha, colocar, conflito, definirAndares, desfazer, duplicar, iniciarHistorico,
   lerCena, linhaParede, mover, novaCena, objetoNoTile, paraJSON, pintarPiso, redimensionarTerreno, refazer, registrar,
-  tilesDoObjeto,
+  tilesDoObjeto, elevar, girarEixo,
 } from './cena'
 
 const obj = { item: 'mesa', categoria: 'movel', andar: 0, rot: 0 as const, w: 2, d: 1 }
@@ -45,19 +45,24 @@ describe('objetos', () => {
   it('ocupa tiles conforme a rotação', () => {
     expect(tilesDoObjeto({ x: 1, z: 1, w: 2, d: 1, rot: 1 })).toEqual([{ x: 1, z: 1 }, { x: 1, z: 2 }])
   })
-  it('barra sobreposição e fora do terreno', () => {
+  it('vários objetos no mesmo tile (posição livre); só barra fora do terreno', () => {
     const r = colocar(novaCena('t', 4, 4), { ...obj, x: 0, z: 0 })
     expect(r.erro).toBeNull()
-    expect(colocar(r.cena, { ...obj, x: 1, z: 0 }).erro).toBe('Tile ocupado')
-    expect(colocar(r.cena, { ...obj, x: 3, z: 0 }).erro).toBe('Fora do terreno')
+    expect(colocar(r.cena, { ...obj, x: 1, z: 0 }).erro).toBeNull()
+    expect(colocar(r.cena, { ...obj, x: 0.35, z: 0.2 }).erro).toBeNull()
+    expect(colocar(r.cena, { ...obj, x: 3.5, z: 0 }).erro).toBe('Fora do terreno')
     expect(objetoNoTile(r.cena, 1, 0, 0)?.uid).toBe(r.uid)
   })
-  it('mover e girar respeitam colisão, ignorando o próprio objeto', () => {
+  it('posição com fração, altura e giro nos 3 eixos', () => {
     let r = colocar(novaCena('t', 4, 4), { ...obj, x: 0, z: 0 })
     const a = r.uid!
-    r = colocar(r.cena, { ...obj, x: 0, z: 1 })
-    expect(mover(r.cena, a, 1, 0).erro).toBeNull()
-    expect(girar(r.cena, a).erro).toBe('Tile ocupado')
+    r = mover(r.cena, a, 1.25, 0.5)
+    expect(tilesDoObjeto(r.cena.objetos[0])).toHaveLength(6)   // x 1,25→3,25 e z 0,5→1,5
+    r = elevar(r.cena, a, 0.9)
+    r = girarEixo(r.cena, a, 0, 90)
+    r = girarEixo(r.cena, a, 2, -200, true)
+    expect(r.cena.objetos[0]).toMatchObject({ x: 1.25, z: 0.5, y: 0.9, giro: [90, 0, 160] })
+    expect(lerCena(paraJSON(r.cena)).objetos[0]).toMatchObject({ y: 0.9, giro: [90, 0, 160] })
     expect(conflito(r.cena, { ...obj, x: 0, z: 0 }, a)).toBeNull()
   })
   it('duplica no primeiro lado livre', () => {
@@ -100,8 +105,8 @@ describe('JSON e avisos', () => {
   it('recusa lixo e versão errada; descarta o que quebra regra', () => {
     expect(() => lerCena('{')).toThrow('JSON')
     expect(() => lerCena('{"versao":9}')).toThrow('Versão')
-    const t = JSON.stringify({ ...novaCena('t', 2, 2), objetos: [{ ...obj, uid: 'a', x: 0, z: 0 }, { ...obj, uid: 'b', x: 0, z: 0 }] })
-    expect(lerCena(t).objetos.map((o) => o.uid)).toEqual(['a'])
+    const t = JSON.stringify({ ...novaCena('t', 2, 2), objetos: [{ ...obj, uid: 'a', x: 0, z: 0 }, { ...obj, uid: 'b', x: 0, z: 0 }, { ...obj, uid: 'c', x: 5, z: 0 }] })
+    expect(lerCena(t).objetos.map((o) => o.uid)).toEqual(['a', 'b'])   // mesmo tile pode; fora do terreno sai
   })
   it('avisa nicho e itens não aprovados', () => {
     const c = colocar(novaCena(), { ...obj, x: 0, z: 0 }).cena

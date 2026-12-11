@@ -33,6 +33,10 @@ export type Objeto = {
   d: number
   /** id da animação no catálogo (personagem, zumbi ou animal) */
   anim?: string
+  /** altura acima do piso do andar (tiles; objeto sobre a bancada, quadro na parede) */
+  y?: number
+  /** giro livre em graus nos 3 eixos [x, y, z], somado ao rot (como no jogo, o objeto pode virar para qualquer lado) */
+  giro?: V3
 }
 export type Camera = { pos: V3; alvo: V3; fov: number }
 
@@ -164,10 +168,12 @@ function semUndefined<T extends object>(o: T): T {
 export function tamanhoGirado(o: Pick<Objeto, 'w' | 'd' | 'rot'>) {
   return o.rot % 2 === 0 ? { w: o.w, d: o.d } : { w: o.d, d: o.w }
 }
+/** Tiles que o objeto cobre. Posição livre (x, z com fração): os tiles que a base toca. */
 export function tilesDoObjeto(o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot'>) {
   const { w, d } = tamanhoGirado(o)
   const out: { x: number; z: number }[] = []
-  for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) out.push({ x: o.x + i, z: o.z + j })
+  const x0 = Math.floor(o.x + 1e-6), z0 = Math.floor(o.z + 1e-6), x1 = Math.ceil(o.x + w - 1e-6), z1 = Math.ceil(o.z + d - 1e-6)
+  for (let x = x0; x < x1; x++) for (let z = z0; z < z1; z++) out.push({ x, z })
   return out
 }
 
@@ -180,13 +186,15 @@ export function ocupacao(c: Cena, andar: number, ignorar?: string) {
   return m
 }
 
-/** Motivo de não caber, ou null. ignorar = uid que está sendo movido. */
-export function conflito(c: Cena, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'andar'>, ignorar?: string): string | null {
+/**
+ * Motivo de não caber, ou null. Como no jogo, vários objetos dividem o mesmo tile (posição livre, sem ocupar o bloco):
+ * só o andar e o terreno limitam. O centro do objeto precisa estar no terreno.
+ */
+export function conflito(c: Cena, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'andar'>, _ignorar?: string): string | null {
   if (!andarValido(c, o.andar)) return 'Andar não existe'
-  const tiles = tilesDoObjeto(o)
-  if (tiles.some((t) => !dentro(c, t.x, t.z))) return 'Fora do terreno'
-  const ocup = ocupacao(c, o.andar, ignorar)
-  return tiles.some((t) => ocup.has(`${t.x}:${t.z}`)) ? 'Tile ocupado' : null
+  const { w, d } = tamanhoGirado(o)
+  const cx = o.x + w / 2, cz = o.z + d / 2
+  return cx < 0 || cz < 0 || cx > c.largura || cz > c.profundidade ? 'Fora do terreno' : null
 }
 
 export function objetoNoTile(c: Cena, x: number, z: number, andar: number): Objeto | null {
@@ -210,8 +218,21 @@ export function colocar(c: Cena, o: NovoObjeto): Resultado {
   return { cena: { ...c, objetos: [...c.objetos, { ...o, uid }] }, erro: null, uid }
 }
 
+const r3 = (n: number) => Math.round(n * 1000) / 1000
 export function mover(c: Cena, uid: string, x: number, z: number): Resultado {
-  return alterarObjeto(c, uid, (o) => ({ ...o, x, z }))
+  return alterarObjeto(c, uid, (o) => ({ ...o, x: r3(x), z: r3(z) }))
+}
+/** Altura acima do piso (0 = no chão). */
+export function elevar(c: Cena, uid: string, y: number): Resultado {
+  return alterarObjeto(c, uid, ({ y: _, ...o }) => (Math.abs(y) > 1e-4 ? { ...o, y: r3(Math.max(-1, Math.min(10, y))) } : o))
+}
+/** Giro livre num eixo (0 = x, 1 = y, 2 = z), em graus, entre -180 e 180. Somar = true soma ao atual. */
+export function girarEixo(c: Cena, uid: string, eixo: 0 | 1 | 2, graus: number, somar = false): Resultado {
+  return alterarObjeto(c, uid, ({ giro, ...o }) => {
+    const g: V3 = [...(giro ?? [0, 0, 0])] as V3
+    g[eixo] = Math.round(((((somar ? g[eixo] + graus : graus) + 180) % 360 + 360) % 360 - 180) * 10) / 10
+    return g.some((v) => v !== 0) ? { ...o, giro: g } : o
+  })
 }
 export function girar(c: Cena, uid: string): Resultado {
   return alterarObjeto(c, uid, (o) => ({ ...o, rot: ((o.rot + 1) % 4) as Rot }))
@@ -231,7 +252,7 @@ export function duplicar(c: Cena, uid: string): Resultado {
   const o = c.objetos.find((x) => x.uid === uid)
   if (!o) return { cena: c, erro: 'Objeto não existe' }
   const { w, d } = tamanhoGirado(o)
-  for (const [dx, dz] of [[w, 0], [0, d], [-w, 0], [0, -d]]) {
+  for (const [dx, dz] of [[w, 0], [0, d], [-w, 0], [0, -d], [0, 0]]) {
     const r = colocar(c, { ...o, uid: undefined, x: o.x + dx, z: o.z + dz })
     if (!r.erro) return r
   }
@@ -326,6 +347,8 @@ export function lerCena(texto: string): Cena {
       uid: typeof o.uid === 'string' ? o.uid : undefined, item: o.item, categoria: String(o.categoria ?? 'objeto'),
       x: o.x, z: o.z, andar: o.andar ?? 0, rot: (((o.rot ?? 0) % 4 + 4) % 4) as Rot, w: o.w ?? 1, d: o.d ?? 1,
       ...(typeof o.anim === 'string' ? { anim: o.anim } : {}),
+      ...(num(o.y) && o.y !== 0 ? { y: o.y } : {}),
+      ...(Array.isArray(o.giro) && o.giro.length === 3 && o.giro.every(num) ? { giro: o.giro as V3 } : {}),
     }).cena
   }
   return cena

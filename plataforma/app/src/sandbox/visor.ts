@@ -9,7 +9,7 @@ import type { Camera, Cena, Lado, Objeto } from './cena'
 import { animar, virarPlacas } from './modelos'
 import { FILTRO_CLIMA } from './clima'
 import { tamanhoGirado } from './cena'
-import { ALTURA_ANDAR, montarCena, montarLuz, type OpcoesMontagem } from './montador'
+import { ALTURA_ANDAR, montarCena, montarLuz, posicionar, type OpcoesMontagem } from './montador'
 
 const TECLAS_VOO = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyC', 'ShiftLeft', 'ShiftRight'])
 
@@ -17,6 +17,8 @@ const TECLAS_VOO = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyC', 'Sh
 export type Ponto = {
   /** tile sob o ponteiro (pode estar fora do terreno) */
   tile: { x: number; z: number }
+  /** ponto exato no chão (posição livre) */
+  livre: { x: number; z: number }
   /** vértice do grid mais próximo */
   vertice: { x: number; z: number }
   /** borda mais próxima */
@@ -28,7 +30,7 @@ export type Ponto = {
 export type Previa =
   | { tipo: 'tiles'; tiles: { x: number; z: number }[]; ok: boolean }
   | { tipo: 'bordas'; bordas: { x: number; z: number; lado: Lado }[]; ok: boolean }
-  | { tipo: 'objeto'; obj: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot'>; ok: boolean; modelo?: THREE.Object3D | null }
+  | { tipo: 'objeto'; obj: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'y' | 'giro'>; ok: boolean; modelo?: THREE.Object3D | null }
   | null
 
 export class Visor {
@@ -280,7 +282,7 @@ export class Visor {
       [1 - fx, { x: tile.x + 1, z: tile.z, lado: 'o' }],
     ]
     cands.sort((a, b) => a[0] - b[0])
-    return { tile, vertice, borda: paredeAcertada ?? cands[0][1], uid }
+    return { tile, livre: { x: p.x, z: p.z }, vertice, borda: paredeAcertada ?? cands[0][1], uid }
   }
 
   mostrarPrevia(p: Previa) {
@@ -350,12 +352,10 @@ function translucido(m: THREE.Material) {
   return t
 }
 /** O próprio modelo, meio transparente, onde ele vai cair (mesma posição e giro do montador). */
-function fantasma(modelo: THREE.Object3D, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot'>, y: number) {
-  const { w, d } = tamanhoGirado(o)
+function fantasma(modelo: THREE.Object3D, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'y' | 'giro'>, y: number) {
   const g = new THREE.Group()
   g.userData.fantasma = true
-  g.position.set(o.x + w / 2, y + 0.05, o.z + d / 2)
-  g.rotation.y = -o.rot * (Math.PI / 2)
+  posicionar(g, o, y)
   const copia = modelo.clone()
   copia.traverse((x) => {
     const me = x as THREE.Mesh

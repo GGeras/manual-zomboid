@@ -8,7 +8,7 @@ import {
   abrirParede, avisos, bordaValida, chaveParede, colocar, conflito, definirAndares, desfazer, definirAnimacao, duplicar, girar,
   iniciarHistorico, lerCena, linhaParede, bordasDaLinha, mover, novaCena, objetoNoTile, pintarPiso, redimensionar,
   redimensionarTerreno, refazer, registrar, remover, comHora, type Cena, type Historico, type Rot,
-  tamanhoGirado,
+  tamanhoGirado, elevar, girarEixo,
 } from '../sandbox/cena'
 import * as guardar from '../sandbox/guardar'
 import { comRecente, lerRecentes, nomeCurto } from '../sandbox/catalogo'
@@ -39,7 +39,7 @@ const TAMANHO: Record<string, [number, number]> = { veiculo: [2, 4] }
 
 const SETAS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 const ATALHOS: [string, [string, string][]][] = [
-  ['Ferramentas', [['1 a 7', 'escolher ferramenta'], ['R', 'girar'], ['P', 'pegar o item do objeto apontado'], ['Esc', 'cancelar / voltar a Selecionar']]],
+  ['Ferramentas', [['1 a 7', 'escolher ferramenta'], ['R', 'girar 90°'], ['[ ]', 'girar 15° no eixo vertical (Shift: 1°)'], ['G', 'encaixe no grid ↔ posição livre'], ['PgUp/PgDn', 'subir/descer o objeto'], ['Setas', 'mover (livre: 0,1; Shift: 0,02)'], ['P', 'pegar o item do objeto apontado'], ['Esc', 'cancelar / voltar a Selecionar']]],
   ['Tela', [['T', 'tela cheia'], ['Tab', 'mostrar / esconder o painel']]],
   ['Objeto selecionado', [['Setas', 'andar 1 tile'], ['Ctrl+D', 'duplicar'], ['Del', 'apagar'], ['F', 'chegar perto']]],
   ['Câmera', [['W A S D', 'voar'], ['Espaço / C', 'subir / descer'], ['Shift', 'mais rápido'], ['Botão direito', 'olhar em volta'], ['Alt + direito', 'girar em volta do alvo'], ['Botão do meio', 'arrastar'], ['Roda', 'zoom'], ['Q / E', 'girar a vista 90°']]],
@@ -63,6 +63,10 @@ export function Sandbox() {
   const [texParede, setTexParede] = useState('siding')
   const [item, setItem] = useState<ItemCatalogo | null>(null)
   const [rot, setRot] = useState<Rot>(0)
+  /** encaixe no grid (G): desligado = posição livre, vários objetos no mesmo tile, como no jogo */
+  const [encaixe, setEncaixe] = useState(false)
+  /** onde o objeto cai: canto da base, com o centro sob o ponteiro (livre) ou no tile (encaixe) */
+  const base = (p: Ponto, w: number, d: number) => (encaixe ? { x: p.tile.x, z: p.tile.z } : { x: Math.round((p.livre.x - w / 2) * 100) / 100, z: Math.round((p.livre.z - d / 2) * 100) / 100 })
   const [sel, setSel] = useState<string | null>(null)
   const [andar, setAndar] = useState(0)
   const [ponto, setPonto] = useState<Ponto | null>(null)
@@ -165,12 +169,13 @@ export function Sandbox() {
     }
     if (a?.tipo === 'mover') {
       const o = cena.objetos.find((x) => x.uid === a.uid)!
-      const n = { ...o, x: p.tile.x - a.dx, z: p.tile.z - a.dz }
+      const n = { ...o, ...(encaixe ? { x: p.tile.x - a.dx, z: p.tile.z - a.dz } : { x: p.livre.x - a.dx, z: p.livre.z - a.dz }) }
       return { tipo: 'objeto', obj: n, ok: !conflito(cena, n, o.uid) } // o próprio objeto continua na cena: só o chão marca o destino
     }
     if (ferr === 'objeto' && item) {
       const [w, d] = tamanhoInicial(item)
-      const n = { x: p.tile.x, z: p.tile.z, w, d, rot, andar }
+      const g = tamanhoGirado({ w, d, rot })
+      const n = { ...base(p, g.w, g.d), w, d, rot, andar }
       return { tipo: 'objeto', obj: n, ok: !conflito(cena, n), modelo: modelos.get(item.id) }
     }
     if (ferr === 'porta' || ferr === 'janela' || (ferr === 'apagar' && !p.uid && temParede(p.borda)))
@@ -194,7 +199,8 @@ export function Sandbox() {
       case 'objeto': {
         if (!item) { setMsg('Escolha um item no catálogo'); break }
         const [w, d] = tamanhoInicial(item)
-        const r = colocar(cena, { item: item.id, categoria: item.categoria, x: p.tile.x, z: p.tile.z, andar, rot, w, d })
+        const g = tamanhoGirado({ w, d, rot })
+        const r = colocar(cena, { item: item.id, categoria: item.categoria, ...base(p, g.w, g.d), andar, rot, w, d })
         aplicar(r.cena, r.erro)
         if (!r.erro) setRecentes((l) => comRecente(l, item.id))
         break
@@ -209,7 +215,7 @@ export function Sandbox() {
       case 'selecionar': {
         const o = p.uid ? cena.objetos.find((x) => x.uid === p.uid) : objetoNoTile(cena, p.tile.x, p.tile.z, andar)
         setSel(o?.uid ?? null)
-        if (o) arrasto.current = { tipo: 'mover', uid: o.uid, dx: p.tile.x - o.x, dz: p.tile.z - o.z }
+        if (o) arrasto.current = encaixe ? { tipo: 'mover', uid: o.uid, dx: p.tile.x - o.x, dz: p.tile.z - o.z } : { tipo: 'mover', uid: o.uid, dx: p.livre.x - o.x, dz: p.livre.z - o.z }
       }
     }
     visor.current?.mostrarPrevia(previa(p))
@@ -231,7 +237,7 @@ export function Sandbox() {
       else if (a.tipo === 'parede') aplicar(linhaParede(cena, a.a, p.vertice, andar, texParede))
       else if (a.tipo === 'mover') {
         const o = cena.objetos.find((x) => x.uid === a.uid)
-        const x = p.tile.x - a.dx, z = p.tile.z - a.dz
+        const x = encaixe ? p.tile.x - a.dx : Math.round((p.livre.x - a.dx) * 100) / 100, z = encaixe ? p.tile.z - a.dz : Math.round((p.livre.z - a.dz) * 100) / 100
         if (o && (o.x !== x || o.z !== z)) { const r = mover(cena, a.uid, x, z); aplicar(r.cena, r.erro) }
       }
     }
@@ -257,7 +263,8 @@ export function Sandbox() {
         e.preventDefault()
         const o = cena.objetos.find((x) => x.uid === sel)!
         const passo = visor.current!.passoNaTela(seta[0], seta[1])
-        const r = mover(cena, sel, o.x + passo.x, o.z + passo.z)
+        const f = encaixe ? 1 : e.shiftKey ? 0.02 : 0.1   // livre: passo fino (Shift = mais fino)
+        const r = mover(cena, sel, o.x + passo.x * f, o.z + passo.z * f)
         aplicar(r.cena, r.erro)
         return
       }
@@ -277,6 +284,14 @@ export function Sandbox() {
       }
       const f = FERRAMENTAS.find((x) => x.tecla === k)
       if (f) { setFerr(f.id); return }
+      if (k === 'g') { setEncaixe((v) => !v); return }
+      if ((e.key === '[' || e.key === ']') && sel) {   // giro livre no eixo vertical: 15° (Shift: 1°)
+        const r = girarEixo(cena, sel, 1, (e.key === ']' ? 1 : -1) * (e.shiftKey ? 1 : 15), true); aplicar(r.cena, r.erro); return
+      }
+      if ((e.key === 'PageUp' || e.key === 'PageDown') && sel) {   // sobe/desce (Shift: fino)
+        e.preventDefault(); const o = cena.objetos.find((x) => x.uid === sel)!
+        const r = elevar(cena, sel, (o.y ?? 0) + (e.key === 'PageUp' ? 1 : -1) * (e.shiftKey ? 0.01 : 0.05)); aplicar(r.cena, r.erro); return
+      }
       if (k === 'r') {
         if (sel && ferr === 'selecionar') { const r = girar(cena, sel); aplicar(r.cena, r.erro) }
         else setRot((r) => ((r + 1) % 4) as Rot)
@@ -295,7 +310,7 @@ export function Sandbox() {
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
-  }, [cena, sel, ferr, aplicar, ponto, andar, porId, ajuda])
+  }, [cena, sel, ferr, aplicar, ponto, andar, porId, ajuda, encaixe])
 
   // ---------- arquivo ----------
   const naoSalvo = salvo !== cena
@@ -550,6 +565,16 @@ export function Sandbox() {
                     </select>
                   </label>
                 )}
+                <div className="grid grid-cols-4 items-center gap-1 text-xs text-osso-2">
+                  <span title="Posição livre em tiles; altura acima do piso">Posição</span>
+                  <NumLivre valor={objSel.x} passo={0.1} onChange={(v) => { const r = mover(cena, objSel.uid, v, objSel.z); aplicar(r.cena, r.erro) }} rotulo="x" />
+                  <NumLivre valor={objSel.z} passo={0.1} onChange={(v) => { const r = mover(cena, objSel.uid, objSel.x, v); aplicar(r.cena, r.erro) }} rotulo="z" />
+                  <NumLivre valor={objSel.y ?? 0} passo={0.05} onChange={(v) => { const r = elevar(cena, objSel.uid, v); aplicar(r.cena, r.erro) }} rotulo="altura" />
+                  <span title="Giro livre em graus nos 3 eixos ([ ] gira no vertical)">Giro °</span>
+                  {([0, 1, 2] as const).map((ei) => (
+                    <NumLivre key={ei} valor={objSel.giro?.[ei] ?? 0} passo={15} onChange={(v) => { const r = girarEixo(cena, objSel.uid, ei, v); aplicar(r.cena, r.erro) }} rotulo={'xyz'[ei]} />
+                  ))}
+                </div>
                 <div className="grid grid-cols-3 gap-1">
                   <Botao titulo="Girar (R)" onClick={() => { const r = girar(cena, objSel.uid); aplicar(r.cena, r.erro) }}>⟳ Girar</Botao>
                   <Botao titulo="Duplicar (Ctrl+D)" onClick={() => { const r = duplicar(cena, objSel.uid); aplicar(r.cena, r.erro); if (r.uid) setSel(r.uid) }}>Duplicar</Botao>
@@ -561,7 +586,7 @@ export function Sandbox() {
                 <MiniaturaItem item={item} className="size-12" />
                 <div className="min-w-0 text-xs">
                   <p className="truncate text-sm font-semibold" title={item.nome}>{nomeCurto(item)}</p>
-                  <p className="text-osso-2">Clique no grid para colocar · {rot * 90}°</p>
+                  <p className="text-osso-2">Clique para colocar · {rot * 90}° · {encaixe ? 'encaixe no grid' : 'posição livre'} (G)</p>
                   <button className="mt-0.5 text-osso-2 underline hover:text-osso" onClick={() => setRot((r) => ((r + 1) % 4) as Rot)}>Girar (R)</button>
                 </div>
               </div>
@@ -659,6 +684,18 @@ function Linha({ rotulo, ajuda, children }: { rotulo: string; ajuda?: string; ch
       <div className="flex items-center gap-1.5">{children}</div>
       {ajuda && <p className="hud mt-1 text-apagado">{ajuda}</p>}
     </div>
+  )
+}
+
+/** Número com fração (posição, altura, giro): aplica ao sair do campo, com Enter ou na rodinha (passo). */
+function NumLivre({ valor, onChange, passo, rotulo }: { valor: number; onChange: (v: number) => void; passo: number; rotulo: string }) {
+  const [t, setT] = useState(String(valor))
+  useEffect(() => setT(String(valor)), [valor])
+  const ok = () => { const v = Number(t.replace(',', '.')); if (Number.isFinite(v) && v !== valor) onChange(v); else setT(String(valor)) }
+  return (
+    <input value={t} inputMode="decimal" title={rotulo} aria-label={rotulo} onChange={(e) => setT(e.target.value)} onBlur={ok}
+      onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); onChange(Math.round((valor + (e.key === 'ArrowUp' ? passo : -passo)) * 1000) / 1000) } }}
+      className="w-full min-w-0 rounded-md border border-borda bg-noite px-1 py-0.5 text-center text-xs focus:border-osso-2 focus:outline-none" />
   )
 }
 

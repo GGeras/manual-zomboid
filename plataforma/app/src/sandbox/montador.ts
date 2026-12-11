@@ -123,9 +123,7 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
     const g = new THREE.Group()
     g.name = `obj:${o.uid}`
     g.userData = { uid: o.uid }
-    const { w, d } = tamanhoGirado(o)
-    g.position.set(o.x + w / 2, o.andar * ALTURA_ANDAR + 0.05, o.z + d / 2)
-    g.rotation.y = -o.rot * (Math.PI / 2)
+    posicionar(g, o, o.andar * ALTURA_ANDAR)
     const real = op.modelo?.(o)
     let altura = marcador(o.categoria).altura
     if (real) {
@@ -222,4 +220,12 @@ export function montarLuz(c: Pick<Cena, 'hora' | 'rumo' | 'largura' | 'profundid
   g.add(sol, sol.target)
   g.userData.fundo = s.fundo
   return g
+}
+
+/** Posição e giro do objeto: centro da base, altura sobre o piso e giro livre nos 3 eixos (ordem Y, X, Z: primeiro vira, depois inclina). */
+export function posicionar(g: THREE.Object3D, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'y' | 'giro'>, piso: number) {
+  const { w, d } = tamanhoGirado(o)
+  const [gx, gy, gz] = (o.giro ?? [0, 0, 0]).map((v) => (v * Math.PI) / 180)
+  g.position.set(o.x + w / 2, piso + 0.05 + (o.y ?? 0), o.z + d / 2)
+  g.rotation.set(gx, -o.rot * (Math.PI / 2) + gy, gz, 'YXZ')
 }
