@@ -4,6 +4,7 @@ import { Carregando, Erro, Selo, Vazio } from '../componentes/ui'
 import { useEpisodios } from '../dados'
 import { STATUS_INFO, contarPorStatus, ordenar, rotulo } from '../dominio'
 import { STATUS, type Status } from '../tipos'
+import { Painel } from './painel'
 
 const sem = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
@@ -23,6 +24,11 @@ export function Episodios() {
   return (
     <>
       <h1 className="sr-only">Episódios</h1>
+      {/* o antigo Painel (fita, esteira, próximas postagens) mora aqui, fechado: pouco usado */}
+      <details className="mb-5 rounded-md border border-borda px-3 py-2">
+        <summary className="cursor-pointer text-sm font-semibold text-osso-2 hover:text-osso">Resumo: esteira e próximas postagens</summary>
+        <div className="mt-3"><Painel /></div>
+      </details>
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por status">
           <button className={botao(!filtro)} aria-pressed={!filtro} onClick={() => setFiltro(null)}>

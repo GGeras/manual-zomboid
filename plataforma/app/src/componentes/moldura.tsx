@@ -11,13 +11,13 @@ const ic = (d: string) => (
   <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 )
 export const MODULOS: { para: string; nome: string; icone: ReactNode }[] = [
-  { para: '/', nome: 'Painel', icone: ic('M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z') },
-  { para: '/episodios', nome: 'Episódios', icone: ic('M4 5h16v14H4zM10 9l5 3-5 3z') },
   { para: '/catalogo', nome: 'Catálogo', icone: ic('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 17h6M17 14v6') },
   { para: '/mapas', nome: 'Mapas', icone: ic('M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14') },
   { para: '/sandbox', nome: 'Sandbox', icone: ic('M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5') },
   { para: '/cameras', nome: 'Câmeras', icone: ic('M4 7h11v10H4zM15 10l5-3v10l-5-3') },
   { para: '/regras', nome: 'Regras', icone: ic('M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 10V4M12 14v6M10 12H4M14 12h6M6 4h0M18 4h0M6 20h0M18 20h0') },
+  // Painel + Episódios viraram uma aba só, no fim (pouco usadas)
+  { para: '/episodios', nome: 'Episódios', icone: ic('M4 5h16v14H4zM10 9l5 3-5 3z') },
 ]
 
 export function Marca() {
@@ -41,7 +41,7 @@ export function Moldura({ children }: { children: ReactNode }) {
   const largo = caminho.startsWith('/sandbox')
 
   useEffect(() => { document.title = `${modulo ? `${modulo} · ` : ''}Central MZ` }, [modulo])
-  // Alt+1…7 troca de módulo, como abas de um programa
+  // Alt+1…6 troca de módulo, como abas de um programa
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (!e.altKey || e.ctrlKey || e.metaKey) return
@@ -59,22 +59,25 @@ export function Moldura({ children }: { children: ReactNode }) {
       </a>
 
       {/* trilho de módulos (no celular vira a barra de abas de baixo) */}
-      <nav aria-label="Módulos" className="row-start-3 flex select-none border-t border-borda bg-chao lg:row-span-3 lg:row-start-1 lg:flex-col lg:border-r lg:border-t-0">
-        <Link to="/" title="Central · Manual Zomboid" className="hidden h-9 shrink-0 place-items-center border-b border-borda lg:grid" aria-label="Início">
-          <img src="/favicon.svg" alt="" className="size-6" />
+      <nav aria-label="Módulos" className="group row-start-3 flex select-none border-t border-borda bg-chao lg:relative lg:z-40 lg:row-span-3 lg:row-start-1 lg:w-14 lg:flex-col lg:overflow-hidden lg:border-r lg:border-t-0 lg:transition-[width,box-shadow] lg:duration-150 lg:hover:w-48 lg:hover:shadow-2xl lg:focus-within:w-48">
+        <Link to="/" title="Central · Manual Zomboid" className="hidden h-9 shrink-0 items-center gap-3 border-b border-borda px-4 lg:flex" aria-label="Início">
+          <img src="/favicon.svg" alt="" className="size-6 shrink-0" />
+          <span className="hud whitespace-nowrap text-sangue opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">Central</span>
         </Link>
         <ul className="flex flex-1 justify-around lg:mt-1 lg:flex-none lg:flex-col lg:justify-start">
           {MODULOS.map((m, i) => (
             <li key={m.para}>
               <NavLink to={m.para} end={m.para === '/'} title={`${m.nome} · Alt+${i + 1}`} aria-label={m.nome}
-                className={({ isActive }) => `relative grid h-12 w-12 place-items-center rounded-md lg:mx-1 lg:my-0.5 ${isActive ? 'text-osso before:absolute before:inset-y-2 before:left-[-4px] before:w-[3px] before:rounded before:bg-sangue max-lg:before:hidden' : 'text-apagado hover:bg-noite hover:text-osso'}`}>
-                {m.icone}
+                className={({ isActive }) => `relative grid h-12 w-12 place-items-center rounded-md lg:mx-1 lg:my-0.5 lg:flex lg:w-auto lg:items-center lg:gap-3 lg:px-[14px] ${isActive ? 'text-osso before:absolute before:inset-y-2 before:left-[-4px] before:w-[3px] before:rounded before:bg-sangue max-lg:before:hidden' : 'text-apagado hover:bg-noite hover:text-osso'}`}>
+                <span className="shrink-0">{m.icone}</span>
+                <span className="hidden flex-1 whitespace-nowrap text-sm lg:inline lg:opacity-0 lg:transition-opacity lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">{m.nome}</span>
+                <kbd className="hidden text-[0.625rem] text-apagado lg:inline lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">Alt+{i + 1}</kbd>
                 <span className="mt-[-6px] text-[0.5625rem] font-semibold leading-none lg:hidden">{m.nome}</span>
               </NavLink>
             </li>
           ))}
         </ul>
-        <div className="hidden flex-col items-center gap-1 pb-2 lg:mt-auto lg:flex">
+        <div className="hidden w-14 shrink-0 flex-col items-center gap-1 pb-2 lg:mt-auto lg:flex">
           {!pwa.instalado && (
             <NavLink to="/instalar" title="Instalar a Central como programa" aria-label="Instalar"
               className={({ isActive }) => `grid size-10 place-items-center rounded-md ${isActive ? 'text-osso' : 'text-apagado hover:bg-noite hover:text-osso'}`}>
@@ -114,7 +117,7 @@ export function Moldura({ children }: { children: ReactNode }) {
           <span className={`size-1.5 rounded-full ${pwa.online ? 'bg-[#5fd38a]' : 'bg-sangue'}`} />{pwa.online ? 'Conectado' : 'Sem rede — mostrando o que já estava aberto'}
         </span>
         {pwa.nova && <button onClick={pwa.atualizar} className="rounded bg-alerta px-1.5 font-bold text-noite">Versão nova · atualizar</button>}
-        <span className="ml-auto text-apagado">Ctrl+K busca · Alt+1…7 troca de módulo</span>
+        <span className="ml-auto text-apagado">Ctrl+K busca · Alt+1…6 troca de módulo</span>
         {membro && <span>@{membro.github}</span>}
       </footer>
     </div>
