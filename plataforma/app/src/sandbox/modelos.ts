@@ -149,8 +149,9 @@ type Meta = Record<string, [number, number, number, number, number, number]>
 type CaixaMovel = [number, number, number, number, number, number, [number, number, number, number][]]
 type Moveis = {
   /** sprite do catálogo → modelo e lado da frente no desenho dele (0..3 = S, E, N, W) */
-  itens: Record<string, { m: string; base: number }>
-  modelos: Record<string, { caixas: CaixaMovel[]; tex: string }>
+  itens: Record<string, { m: string; base: number; c?: [number, number] }>
+  /** pe = ladrilhos do grupo (mesa de 2): o modelo já vem centrado no grupo, a Sandbox não precisa de c */
+  modelos: Record<string, { caixas: CaixaMovel[]; tex: string; pe?: [number, number] }>
 }
 
 function modeloMovel(nome: string, m: Moveis['modelos'][string]) {

@@ -7,6 +7,8 @@
  * Assim cada borda tem um dono só; a última fileira usa x = largura ou z = profundidade.
  */
 
+import FAIXAS from './faixas.json'
+
 export const VERSAO_CENA = 1
 
 export type Rot = 0 | 1 | 2 | 3
@@ -33,6 +35,10 @@ export type Objeto = {
   d: number
   /** id da animação no catálogo (personagem, zumbi ou animal) */
   anim?: string
+  /** altura acima do piso do andar (tiles; objeto sobre a bancada, quadro na parede) */
+  y?: number
+  /** giro livre em graus nos 3 eixos [x, y, z], somado ao rot (como no jogo, o objeto pode virar para qualquer lado) */
+  giro?: V3
 }
 export type Camera = { pos: V3; alvo: V3; fov: number }
 
@@ -164,10 +170,12 @@ function semUndefined<T extends object>(o: T): T {
 export function tamanhoGirado(o: Pick<Objeto, 'w' | 'd' | 'rot'>) {
   return o.rot % 2 === 0 ? { w: o.w, d: o.d } : { w: o.d, d: o.w }
 }
+/** Tiles que o objeto cobre. Posição livre (x, z com fração): os tiles que a base toca. */
 export function tilesDoObjeto(o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot'>) {
   const { w, d } = tamanhoGirado(o)
   const out: { x: number; z: number }[] = []
-  for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) out.push({ x: o.x + i, z: o.z + j })
+  const x0 = Math.floor(o.x + 1e-6), z0 = Math.floor(o.z + 1e-6), x1 = Math.ceil(o.x + w - 1e-6), z1 = Math.ceil(o.z + d - 1e-6)
+  for (let x = x0; x < x1; x++) for (let z = z0; z < z1; z++) out.push({ x, z })
   return out
 }
 
@@ -180,13 +188,53 @@ export function ocupacao(c: Cena, andar: number, ignorar?: string) {
   return m
 }
 
-/** Motivo de não caber, ou null. ignorar = uid que está sendo movido. */
-export function conflito(c: Cena, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'andar'>, ignorar?: string): string | null {
+// ---------- convivência dos móveis ----------
+/** Altura que cada móvel ocupa acima do piso [de, até], em tiles, medida no modelo 3D (projeto/pipeline/pz/moveis3d.py). */
+const FAIXA = FAIXAS as unknown as Record<string, [number, number]>
+/** Móvel sem modelo 3D: do chão até a altura de um balcão. */
+export const FAIXA_PADRAO: [number, number] = [0, 1]
+/** Sobra de altura que dois móveis podem dividir (pia encaixada no tampo, micro-ondas apoiado no balcão). */
+export const FOLGA_ALTURA = 0.15
+const FOLGA_PLANTA = 0.05
+
+/** Faixa de altura do móvel na cena (com a altura livre `y`); null = não ocupa espaço (objeto solto, figura, veículo). */
+export function faixaDoObjeto(o: Pick<Objeto, 'item' | 'categoria' | 'y'>): [number, number] | null {
+  if (o.categoria !== 'movel') return null
+  const [a, b] = FAIXA[o.item.replace(/^movel\./, '')] ?? FAIXA_PADRAO
+  const y = o.y ?? 0
+  return [a + y, b + y]
+}
+
+/** Primeiro móvel que já ocupa o mesmo espaço (planta e altura se cruzam), ou null. */
+export function moveisNoCaminho(c: Cena, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'andar' | 'item' | 'categoria' | 'y'>, ignorar?: string): Objeto | null {
+  const fa = faixaDoObjeto(o)
+  if (!fa) return null
+  const a = tamanhoGirado(o)
+  for (const b of c.objetos) {
+    if (b.uid === ignorar || b.andar !== o.andar) continue
+    const fb = faixaDoObjeto(b)
+    if (!fb || Math.min(fa[1], fb[1]) - Math.max(fa[0], fb[0]) <= FOLGA_ALTURA) continue
+    const g = tamanhoGirado(b)
+    const sx = Math.min(o.x + a.w, b.x + g.w) - Math.max(o.x, b.x)
+    const sz = Math.min(o.z + a.d, b.z + g.d) - Math.max(o.z, b.z)
+    if (sx > FOLGA_PLANTA && sz > FOLGA_PLANTA) return b
+  }
+  return null
+}
+
+/**
+ * Motivo de não caber, ou null. Objetos soltos, figuras e veículos dividem o tile à vontade (posição livre).
+ * Móveis, como no jogo, não entram um dentro do outro: fogão e geladeira não dividem o ladrilho, mas o armário de parede
+ * (no alto) divide com o balcão, e a pia ou o micro-ondas apoiam no tampo. O centro do objeto precisa estar no terreno.
+ */
+export function conflito(c: Cena, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'andar'> & Partial<Pick<Objeto, 'item' | 'categoria' | 'y'>>, ignorar?: string): string | null {
   if (!andarValido(c, o.andar)) return 'Andar não existe'
-  const tiles = tilesDoObjeto(o)
-  if (tiles.some((t) => !dentro(c, t.x, t.z))) return 'Fora do terreno'
-  const ocup = ocupacao(c, o.andar, ignorar)
-  return tiles.some((t) => ocup.has(`${t.x}:${t.z}`)) ? 'Tile ocupado' : null
+  const { w, d } = tamanhoGirado(o)
+  const cx = o.x + w / 2, cz = o.z + d / 2
+  if (cx < 0 || cz < 0 || cx > c.largura || cz > c.profundidade) return 'Fora do terreno'
+  if (o.item && o.categoria && moveisNoCaminho(c, { ...o, item: o.item, categoria: o.categoria }, ignorar))
+    return 'Já tem um móvel nesse espaço, na mesma altura (suba com PgUp ou mude de lugar)'
+  return null
 }
 
 export function objetoNoTile(c: Cena, x: number, z: number, andar: number): Objeto | null {
@@ -203,15 +251,37 @@ export function novoUid() {
 export type Resultado = { cena: Cena; erro: string | null; uid?: string }
 export type NovoObjeto = Omit<Objeto, 'uid'> & { uid?: string }
 
-export function colocar(c: Cena, o: NovoObjeto): Resultado {
-  const erro = conflito(c, o)
+/** aoLer: cena guardada entra como está (móveis já sobrepostos não somem). */
+export function colocar(c: Cena, o: NovoObjeto, aoLer = false): Resultado {
+  const erro = conflito(c, aoLer ? { ...o, categoria: undefined } : o)
   if (erro) return { cena: c, erro }
   const uid = o.uid ?? novoUid()
   return { cena: { ...c, objetos: [...c.objetos, { ...o, uid }] }, erro: null, uid }
 }
 
+const r3 = (n: number) => Math.round(n * 1000) / 1000
 export function mover(c: Cena, uid: string, x: number, z: number): Resultado {
-  return alterarObjeto(c, uid, (o) => ({ ...o, x, z }))
+  return alterarObjeto(c, uid, (o) => ({ ...o, x: r3(x), z: r3(z) }))
+}
+/** Posição, altura e giro de uma vez (a alça 3D do visor). */
+export function posicionarObjeto(c: Cena, uid: string, m: { x: number; z: number; y: number; giro: V3 }): Resultado {
+  return alterarObjeto(c, uid, ({ y: _y, giro: _g, ...o }) => ({
+    ...o, x: r3(m.x), z: r3(m.z),
+    ...(Math.abs(m.y) > 1e-4 ? { y: r3(Math.max(-1, Math.min(10, m.y))) } : {}),
+    ...(m.giro.some((v) => v !== 0) ? { giro: m.giro } : {}),
+  }))
+}
+/** Altura acima do piso (0 = no chão). */
+export function elevar(c: Cena, uid: string, y: number): Resultado {
+  return alterarObjeto(c, uid, ({ y: _, ...o }) => (Math.abs(y) > 1e-4 ? { ...o, y: r3(Math.max(-1, Math.min(10, y))) } : o))
+}
+/** Giro livre num eixo (0 = x, 1 = y, 2 = z), em graus, entre -180 e 180. Somar = true soma ao atual. */
+export function girarEixo(c: Cena, uid: string, eixo: 0 | 1 | 2, graus: number, somar = false): Resultado {
+  return alterarObjeto(c, uid, ({ giro, ...o }) => {
+    const g: V3 = [...(giro ?? [0, 0, 0])] as V3
+    g[eixo] = Math.round(((((somar ? g[eixo] + graus : graus) + 180) % 360 + 360) % 360 - 180) * 10) / 10
+    return g.some((v) => v !== 0) ? { ...o, giro: g } : o
+  })
 }
 export function girar(c: Cena, uid: string): Resultado {
   return alterarObjeto(c, uid, (o) => ({ ...o, rot: ((o.rot + 1) % 4) as Rot }))
@@ -231,7 +301,7 @@ export function duplicar(c: Cena, uid: string): Resultado {
   const o = c.objetos.find((x) => x.uid === uid)
   if (!o) return { cena: c, erro: 'Objeto não existe' }
   const { w, d } = tamanhoGirado(o)
-  for (const [dx, dz] of [[w, 0], [0, d], [-w, 0], [0, -d]]) {
+  for (const [dx, dz] of [[w, 0], [0, d], [-w, 0], [0, -d], [0, 0]]) {
     const r = colocar(c, { ...o, uid: undefined, x: o.x + dx, z: o.z + dz })
     if (!r.erro) return r
   }
@@ -326,7 +396,9 @@ export function lerCena(texto: string): Cena {
       uid: typeof o.uid === 'string' ? o.uid : undefined, item: o.item, categoria: String(o.categoria ?? 'objeto'),
       x: o.x, z: o.z, andar: o.andar ?? 0, rot: (((o.rot ?? 0) % 4 + 4) % 4) as Rot, w: o.w ?? 1, d: o.d ?? 1,
       ...(typeof o.anim === 'string' ? { anim: o.anim } : {}),
-    }).cena
+      ...(num(o.y) && o.y !== 0 ? { y: o.y } : {}),
+      ...(Array.isArray(o.giro) && o.giro.length === 3 && o.giro.every(num) ? { giro: o.giro as V3 } : {}),
+    }, true).cena
   }
   return cena
 }

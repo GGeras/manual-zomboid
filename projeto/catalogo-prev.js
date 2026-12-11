@@ -9,6 +9,7 @@ import { setCam, pose, light, S, Z, PZ, THREE, scene, strike, shoveAt, stompAt, 
 import * as CEN from './cenarios.js';
 import { fire, rain, inHand, inHandL, bottle, itGas, collector, COL, pot, potAt, tub, itPlanks, itNails, itBags, itMag, itScrap, house, HX, HZ, river, RVX, RVZ } from './sets.js';
 import { cena, MOVEIS, movelDe, ORIENT0 } from './tiles.js';
+import { TEXTURAS, spritesDe } from './texturas.js';
 import { moodleHTML, moodleBalanco } from './moodle.js';
 import { luz } from './luz.js';
 import { luzMapa } from './luzmapa.js';
@@ -300,7 +301,18 @@ export function montar(cat, nome) {
   if (cat === 'movel') return movel(nome);
   if (cat === 'tela') return tela(nome);
   if (cat === 'vegetacao') return previaVegetacao(nome);
+  if (cat === 'textura') return textura(nome);
   return null;
+}
+// ---------- texturas de cenário do jogo (texturas.js): imagem parada, luz do dia, câmera dos vídeos ----------
+// chão: os sprites do grupo sorteados por ladrilho num plano 11×11 (como o C.chao dos lugares); parede/telhado: as peças em pé lado a lado (6 por fila)
+function textura(nome) {
+  const T = TEXTURAS[nome]; if (!T) return null; const C = cena(LX, LZ), p = C.at(0, 0), lista = spritesDe(T);
+  if (T.tipo === 'chao') { C.chao(lista, -5, -5, 5, 5, { seed: 7 });
+    return { FR: 1, render: () => { soZ(); light('day'); CEN.clima('', 0); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, 7, .5, 0); } }; }
+  const COL = 6, LIN = Math.ceil(lista.length / COL);
+  lista.forEach((n, k) => { const c = k % COL - (COL - 1) / 2, r = Math.floor(k / COL) - (LIN - 1) / 2; C.placa(n, c + 4.1 * r, -c + 4.1 * r); });
+  return { FR: 1, render: () => { soZ(); light('day'); CEN.clima('', 0); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, Math.max(15.5, LIN * 3 + 3), .5, 1.2); } };
 }
 // ---------- móveis, eletrodomésticos e construções: sprite do jogo numa caixa 3D (regra 14), no ladrilho, câmera dos vídeos ----------
 // móvel de 2 ladrilhos no jogo (SpriteGridPos): a outra metade vai ao lado, senão a prévia mostra meia peça (revisão 09/12, mesa)

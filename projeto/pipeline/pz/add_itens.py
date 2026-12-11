@@ -11,6 +11,8 @@ K = 5 / 128
 ROT_REV = {l.strip() for l in open(os.path.join(HERE, 'rotacao_0712.txt'), encoding='utf8') if l.strip() and not l.startswith('#')} if os.path.exists(os.path.join(HERE, 'rotacao_0712.txt')) else set()
 ARQS = ('normal.txt', 'container.txt', 'drainable.txt', 'weapon.txt', 'radio.txt', 'alarmclock.txt', 'key.txt', 'weaponpart.txt', 'moveable.txt', 'food.txt')
 FORA = {'SkillBook', 'Literature', 'Appearance', 'Hidden', 'Clothing', 'ZedDmg', 'Wound', 'Accessory'}   # roupa, livros e ferimentos não são objetos 3D de cena
+ROUPA = {}   # modelo -> ClothingItem do item (textura de quem não tem texture no model)
+ARMA = set()   # modelos que vieram do WeaponSprite (malha da mão)
 FORA_MODELO = re.compile(r'^(Magazine|SeedPacket|BookClosed|BookHand|DeadRat)', re.I)
 
 
@@ -37,7 +39,18 @@ def itens(media):
         if not os.path.exists(p): continue
         for n, b in re.findall(r'\bitem\s+(\w+)\s*\{(.*?)\n    \}', open(p, encoding='utf8', errors='ignore').read(), re.S):
             dc = re.search(r'DisplayCategory\s*=\s*(\w+)', b); wm = re.search(r'WorldStaticModel\s*=\s*(\w+)', b)
+            ci = re.search(r'ClothingItem\s*=\s*(\w+)', b)
+            if wm and ci: ROUPA.setdefault(wm.group(1), ci.group(1))
             if wm and (dc.group(1) if dc else '') not in FORA and not FORA_MODELO.match(wm.group(1)): out.setdefault(wm.group(1), (n, dc.group(1) if dc else '', nomes.get(n, n)))
+            # frente mega-objetos (11/12): arma sem WorldStaticModel = o jogo põe no chão a malha da mão (WeaponSprite / WeaponSpritesByIndex, ItemModelRenderer)
+            if not wm and (dc.group(1) if dc else '') not in FORA:
+                ws = re.search(r'WeaponSprite\s*=\s*(\w+)', b); wsi = re.search(r'WeaponSpritesByIndex\s*=\s*([^,\n]+)', b)
+                for v in ([ws.group(1)] if ws else []) + (re.split(r'[;\s]+', wsi.group(1).strip()) if wsi else []):
+                    if v: out.setdefault(v, (n, dc.group(1) if dc else '', nomes.get(n, n))); ARMA.add(v)
+            for p in re.findall(r'ModelWeaponPart\s*=\s*([^,\n]+)', b):   # peça montada na arma (item modelo attachment attachment): mira, lanterna
+                pi, pm = p.split()[:2]; out.setdefault(pm, (pi, 'WeaponPart', nomes.get(pi, pi) + ' (na arma)'))
+    for mod, (n, c, nome) in list(out.items()):   # variante podre com model script próprio (Apple_GroundRotten)
+        if mod + 'Rotten' not in out: out.setdefault(mod + 'Rotten', (n, c, nome + ' (Podre)'))
     return out
 
 
@@ -58,8 +71,16 @@ def carrega(media, mesh):
     return fbx_bin(p, None, 'auto') if cab.startswith(b'Kaydara') else convert.fbx(p, None)
 
 
-def textura(media, tx, mesh):
-    for c in ([tx] if tx else []) + ['WorldItems/' + os.path.basename(mesh), os.path.basename(mesh)]:
+def textura(media, tx, mesh, roupa=None):
+    # frente mega-objetos (11/12): arma da mão usa a textura com o caminho da malha (weapons/2handed/Katana); model sem texture de item de roupa
+    # (ALICE no chão) usa a do ClothingItem (clothing/clothingItems/<X>.xml, textureChoices / m_BaseTextures), como o jogo
+    if roupa:
+        x = os.path.join(media, 'clothing', 'clothingItems', roupa + '.xml')
+        if os.path.exists(x) and not tx:
+            for c in re.findall(r'<(?:textureChoices|m_BaseTextures)>([^<]+)<', open(x, encoding='utf-8-sig', errors='ignore').read()):
+                p = os.path.join(media, 'textures', c.strip().replace(chr(92), '/') + '.png')
+                if os.path.exists(p): return p
+    for c in ([tx] if tx else []) + ['WorldItems/' + os.path.basename(mesh), os.path.basename(mesh), mesh]:
         for d in ('', 'WorldItems/'):
             p = os.path.join(media, 'textures', d, c + '.png') if d == '' else os.path.join(media, 'textures', c + '.png')
             if os.path.exists(p): return p
@@ -91,7 +112,8 @@ if __name__ == '__main__':
     for mod, (item, cat, nome) in sorted(IT.items()):
         k = mod.lower(); cat = cat or 'Outros'
         if k in base or (k in IDX and not (so and REFAZER)) or (so and mod not in so): continue
-        mesh, tx, sc = MS[mod]; png = textura(media, tx, mesh)
+        if mod not in MS: continue   # variante/peça sem model script
+        mesh, tx, sc = MS[mod]; png = textura(media, tx, mesh, ROUPA.get(mod))
         if not png: sem['sem textura'].append(mod); continue
         try: d = carrega(media, mesh)
         except Exception as e: sem['erro'].append((mod, str(e)[:50])); continue
@@ -113,6 +135,7 @@ if __name__ == '__main__':
         f = fator(media, mesh, sc)
         _raw = max(d['ext'])   # revisão 08/12: malha .x com scale 1.0 (latas, garrafas) ficava com 2-9 mm pelo K; se o tamanho NATIVO (raw x scale, em metros) é plausível (3-45 cm) e com o K some (< 3 cm), vale o nativo
         if _raw * f < .03 and .03 <= _raw * sc <= .45: f = sc
+        if mod in ARMA and .2 <= _raw * sc * 1.94 <= 2.5: f = sc * 1.94   # malha da mão (11/12): feita na escala do personagem (1,94 = a do PZ.weapon); fora do plausível fica o K
         d['pos'] = [round(x * f, 3) for x in d['pos']]; d['nrm'] = [round(x, 2) for x in d['nrm']]; d['uv'] = [round(x, 3) for x in d['uv']]; d['ext'] = [round(x * f, 3) for x in d['ext']]
         n = len(d['pos']) // 3; ix = d.get('idx')
         # idx = 0..n-1 (sem índice): guarda só n; PZ.addModelos expande. Malha .x indexada (latas, garrafas, talheres, rádios) guarda a lista:

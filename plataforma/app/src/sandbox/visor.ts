@@ -5,11 +5,12 @@
  */
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js'
 import type { Camera, Cena, Lado, Objeto } from './cena'
 import { animar, virarPlacas } from './modelos'
 import { FILTRO_CLIMA } from './clima'
 import { tamanhoGirado } from './cena'
-import { ALTURA_ANDAR, montarCena, montarLuz, type OpcoesMontagem } from './montador'
+import { ALTURA_ANDAR, montarCena, montarLuz, posicionar, type OpcoesMontagem } from './montador'
 
 const TECLAS_VOO = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyC', 'ShiftLeft', 'ShiftRight'])
 
@@ -17,6 +18,8 @@ const TECLAS_VOO = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyC', 'Sh
 export type Ponto = {
   /** tile sob o ponteiro (pode estar fora do terreno) */
   tile: { x: number; z: number }
+  /** ponto exato no chão (posição livre) */
+  livre: { x: number; z: number }
   /** vértice do grid mais próximo */
   vertice: { x: number; z: number }
   /** borda mais próxima */
@@ -28,8 +31,12 @@ export type Ponto = {
 export type Previa =
   | { tipo: 'tiles'; tiles: { x: number; z: number }[]; ok: boolean }
   | { tipo: 'bordas'; bordas: { x: number; z: number; lado: Lado }[]; ok: boolean }
-  | { tipo: 'objeto'; obj: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot'>; ok: boolean; modelo?: THREE.Object3D | null }
+  | { tipo: 'objeto'; obj: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'y' | 'giro'>; ok: boolean; modelo?: THREE.Object3D | null }
   | null
+
+export type ModoAlca = 'mover' | 'girar' | null
+/** O que a alça mudou no objeto: canto da base, altura sobre o piso e giro livre (graus), como no Objeto da cena. */
+export type MudancaAlca = { uid: string; x: number; z: number; y: number; giro: [number, number, number] }
 
 export class Visor {
   readonly renderer: THREE.WebGLRenderer
@@ -50,6 +57,11 @@ export class Visor {
   private olhando: { x: number; y: number } | null = null
   private antes = 0
   private solta = new AbortController()
+  /** Alça 3D (setas para mover, anéis para girar) no objeto selecionado. */
+  private alca: TransformControls
+  private modoAlca: ModoAlca = null
+  private selecionado: string | null = null
+  onAlca: ((m: MudancaAlca) => void) | null = null
 
   constructor(private canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true })
@@ -61,6 +73,14 @@ export class Visor {
     this.controles.mouseButtons = { LEFT: null as unknown as THREE.MOUSE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE }
     this.ligarVoo()
     this.controles.addEventListener('change', () => (this.sujo = true))
+    this.alca = new TransformControls(this.camera, canvas)
+    this.alca.setSize(0.9)
+    this.alca.addEventListener('change', () => (this.sujo = true))
+    this.alca.addEventListener('dragging-changed', (e) => {
+      this.controles.enabled = !e.value
+      if (!e.value) this.soltarAlca()
+    })
+    this.scene.add(this.alca.getHelper())
     this.previa.name = 'previa'
     this.scene.add(this.previa)
     this.ro = new ResizeObserver(() => this.ajustar())
@@ -162,7 +182,43 @@ export class Visor {
     }
     if (mudouTerreno || mudouAndar || !this.grid) this.montarGrid()
     if (mudouTerreno) this.vistaIso()
+    this.selecionado = op.selecionado ?? null
+    this.prenderAlca()
     this.sujo = true
+  }
+
+  /** Liga a alça: mover (setas x/y/z), girar (anéis nos 3 eixos) ou nenhuma. encaixe: passos de 1 tile e 15°. */
+  usarAlca(modo: ModoAlca, encaixe = false) {
+    this.modoAlca = modo
+    this.alca.setTranslationSnap(encaixe ? 1 : null)
+    this.alca.setRotationSnap(encaixe ? Math.PI / 12 : null)
+    this.prenderAlca()
+  }
+  /** O ponteiro está sobre a alça (o clique é dela, não da ferramenta). */
+  sobreAlca() { return !!this.alca.object && this.alca.axis !== null }
+
+  private prenderAlca() {
+    const g = this.modoAlca && this.selecionado ? this.conteudo?.getObjectByName(`obj:${this.selecionado}`) : null
+    if (!g) { this.alca.detach(); this.sujo = true; return }
+    this.alca.setMode(this.modoAlca === 'girar' ? 'rotate' : 'translate')
+    this.alca.setSpace(this.modoAlca === 'girar' ? 'local' : 'world')
+    this.alca.attach(g)
+    this.sujo = true
+  }
+
+  /** Fim do arrasto: devolve posição, altura e giro no formato da cena (o montador faz a conta inversa). */
+  private soltarAlca() {
+    const g = this.alca.object, o = g && this.cena?.objetos.find((x) => x.uid === g.userData.uid)
+    if (!g || !o || !this.onAlca) return
+    const { w, d } = tamanhoGirado(o)
+    const e = new THREE.Euler().setFromQuaternion(g.quaternion, 'YXZ')
+    const graus = (r: number) => Math.round((((r * 180) / Math.PI + 540) % 360 - 180) * 10) / 10
+    const r2 = (n: number) => Math.round(n * 100) / 100
+    this.onAlca({
+      uid: o.uid, x: r2(g.position.x - w / 2), z: r2(g.position.z - d / 2),
+      y: r2(g.position.y - o.andar * ALTURA_ANDAR - 0.05),
+      giro: [graus(e.x), graus(e.y + (o.rot * Math.PI) / 2), graus(e.z)],
+    })
   }
 
   private montarGrid() {
@@ -280,7 +336,7 @@ export class Visor {
       [1 - fx, { x: tile.x + 1, z: tile.z, lado: 'o' }],
     ]
     cands.sort((a, b) => a[0] - b[0])
-    return { tile, vertice, borda: paredeAcertada ?? cands[0][1], uid }
+    return { tile, livre: { x: p.x, z: p.z }, vertice, borda: paredeAcertada ?? cands[0][1], uid }
   }
 
   mostrarPrevia(p: Previa) {
@@ -322,6 +378,7 @@ export class Visor {
   }
 
   descartar() {
+    this.alca.detach(); this.alca.dispose()
     cancelAnimationFrame(this.quadro)
     this.solta.abort()
     this.ro.disconnect()
@@ -350,12 +407,10 @@ function translucido(m: THREE.Material) {
   return t
 }
 /** O próprio modelo, meio transparente, onde ele vai cair (mesma posição e giro do montador). */
-function fantasma(modelo: THREE.Object3D, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot'>, y: number) {
-  const { w, d } = tamanhoGirado(o)
+function fantasma(modelo: THREE.Object3D, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'y' | 'giro'>, y: number) {
   const g = new THREE.Group()
   g.userData.fantasma = true
-  g.position.set(o.x + w / 2, y + 0.05, o.z + d / 2)
-  g.rotation.y = -o.rot * (Math.PI / 2)
+  posicionar(g, o, y)
   const copia = modelo.clone()
   copia.traverse((x) => {
     const me = x as THREE.Mesh
