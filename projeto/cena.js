@@ -10,17 +10,11 @@ import { THREE, scene, PZ, S as SOBREV, Z, pose, setCam, livre, camP } from './e
 import * as TL from './tiles.js';
 import META from './assets/tiles/meta.js';
 import GIROS from './assets/tiles/giros.js';
+import PALETAS from './assets/tiles/paletas.js';
 
-const n4 = (p, ids) => ids.map(i => p + i);
-// mesmas chaves e sprites de plataforma/app/src/sandbox/montador.ts (mudou lá, muda aqui)
-export const PISOS = {
-  grama: n4('blends_natural_01_', [16, 21, 22, 23]), terra: n4('blends_natural_01_', [64, 69, 70, 71]),
-  asfalto: n4('floors_exterior_street_01_', [0, 1, 2, 3, 4, 5]), calcada: ['floors_exterior_tilesandstone_01_0'],
-  madeira: ['floors_interior_tilesandwood_01_42'], cozinha: ['floors_interior_tilesandwood_01_0'],
-};
-// [parede W, parede N, canto, janela W, janela N]; vão de porta do jogo = parede + 10
-const PARTES = { siding: ['walls_exterior_house_01_', [32, 33, 34, 40, 41]], tijolo: ['walls_exterior_house_01_', [4, 5, 6, 12, 13]],
-  bege: ['walls_interior_house_01_', [36, 37, 38, 44, 45]], tora: ['walls_logs_', [0, 1, 2, 8, 9]] };
+// chãos e paredes-base do jogo (pipeline/pz/tiles_bases.py): as mesmas da Sandbox
+export const PISOS = Object.fromEntries(Object.entries(PALETAS.pisos).map(([k, v]) => [k, v.sprites]));
+export const PAREDES = PALETAS.paredes;   // w/n = parede; jw/jn = janela; pw/pn = vão de porta (null = o jogo não tem)
 
 const giro = rot => -rot * Math.PI / 2;
 // para onde a frente de cada malha olha; a Sandbox usa frente = -z no giro 0
@@ -99,14 +93,14 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   }
 
   for (const p of cena.paredes) {
-    const def = PARTES[p.tex];
+    const def = PAREDES[p.tex];
     if (!def) { faltando.push('parede ' + p.tex); continue; }
-    const [pre, ids] = def, n = p.lado === 'o' ? 0 : 1, lado = p.lado === 'o' ? 'W' : 'N';
-    let nome = pre + ids[p.abertura === 'janela' ? n + 3 : n];
+    const l = p.lado === 'o' ? 'w' : 'n', lado = l.toUpperCase();
+    let nome = p.abertura === 'janela' && def['j' + l] || def[l];
     const o = { y: p.andar * TL.WALL_H, ...(take && { h: TL.WALL_H, encaixe: true }) };   // de perto, a sobra acima do desenho aparecia
     if (p.abertura === 'porta') {
-      const vao = pre + (ids[n] + 10);
-      if (META[vao]) nome = vao; else o.de = TL.WALL_H * .8;   // sprite do vão não extraído: só a faixa de cima
+      const vao = def['p' + l];
+      if (META[vao]) nome = vao; else o.de = TL.WALL_H * .8;   // o jogo não tem o vão: só a faixa de cima
     }
     C.parede(lado, nome, p.x, p.z, o);
   }

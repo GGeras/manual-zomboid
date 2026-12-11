@@ -347,6 +347,16 @@ def inventario():
         pre = sorted({n.rsplit('_', 2)[0] for n in re.findall(r'"([a-z]\w+?)"', linha)})
         add('cenario.sprites_' + k, 'Sprites: ' + nm, 'cenario', 'assets/tiles/familias.js#' + k, linha + cod_fam,
             usos(r"'(%s)" % '|'.join(map(re.escape, pre))), 'video')
+    # chãos e paredes-base (pipeline/pz/tiles_bases.py): um item por tipo de lugar, com folha de amostra
+    sys.path.insert(0, os.path.join(PROJ, 'pipeline', 'pz'))
+    from tiles_bases import slug
+    pal = ler('assets/tiles/paletas.js'); pal = json.loads(pal[pal.index('{'):pal.rindex('}') + 1])
+    for tipo, rotulo in (('pisos', 'Chãos'), ('paredes', 'Paredes')):
+        for grupo in dict.fromkeys(v['grupo'] for v in pal[tipo].values()):
+            sel = {k: v for k, v in pal[tipo].items() if v['grupo'] == grupo}
+            chave = '%s_%s' % (tipo, slug(grupo))
+            add('cenario.base_' + chave, '%s do jogo: %s (%d)' % (rotulo, grupo, len(sel)), 'cenario', 'assets/tiles/paletas.js#' + chave,
+                json.dumps(sel, ensure_ascii=False, sort_keys=True), usos(r'(?!)'), 'imagem', 'Sandbox: ' + ', '.join(v['nome'] for v in sel.values()))
     # chip de item (09/12): H.item com o id do jogo → ícone do script + nome PT-BR oficial (assets/items/itens.js, pipeline/pz/itens_icones.py)
     add('tela.item', 'Interface: chip de item (ícone e nome oficiais do jogo)', 'tela', 'ep-core.js#item', ''.join(l for l in ler('ep-core.js').splitlines() if 'item(k, name' in l or "name.includes('.')" in l or 'PZ_ITENS' in l)
         + ''.join(l for l in ler('ep.css').splitlines() if l.startswith('.pzitem')) + (bloco(prev, 'chipItem') or '') + (bloco(prev, 'ITENS_PREV') or ''),

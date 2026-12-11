@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-11 · bruno (Claude) · Chãos (32) e paredes (29) genéricos do jogo por material (madeira, pedra, tijolo, metal, reboco, cerâmica, terra, carpete) na Sandbox, no vídeo e no catálogo; busca por script com a frequência de cada um no mapa (`pipeline/pz/tiles_bases.py`)
 - 2026-12-11 · bruno (Claude) · Sandbox: piso e parede sem emenda entre os tiles (também nos takes do vídeo); "Calçada" usa um piso só. Entram no 3D árvores e peças feitas em código, roupa/mochila/cabelo soltos, 9 lugares prontos dos episódios e o clima (chuva, neve, neblina, calor).
 - 2026-12-10 · bruno (Claude) · Catálogo no 3D: 18 modelos do jogo (gerador, balde, peças de carro...), 49 portas e portões de cerca e a lavanderia entram na Sandbox e no vídeo; as 210 animações passam a valer também na Sandbox.
 - 2026-12-10 · bruno (Claude) · Sandbox: animais, zumbis e personagem tocam as animações do jogo; take da câmera livre usado no vídeo (`projeto/cena.js`) com quadro 9:16 na Sandbox; textura das rodas dos veículos.
