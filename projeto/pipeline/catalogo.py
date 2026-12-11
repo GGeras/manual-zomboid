@@ -347,6 +347,16 @@ def inventario():
         pre = sorted({n.rsplit('_', 2)[0] for n in re.findall(r'"([a-z]\w+?)"', linha)})
         add('cenario.sprites_' + k, 'Sprites: ' + nm, 'cenario', 'assets/tiles/familias.js#' + k, linha + cod_fam,
             usos(r"'(%s)" % '|'.join(map(re.escape, pre))), 'video')
+    # chãos e paredes-base (pipeline/pz/tiles_bases.py): um item por tipo de lugar, com folha de amostra
+    sys.path.insert(0, os.path.join(PROJ, 'pipeline', 'pz'))
+    from tiles_bases import slug
+    pal = ler('assets/tiles/paletas.js'); pal = json.loads(pal[pal.index('{'):pal.rindex('}') + 1])
+    for tipo, rotulo in (('pisos', 'Chãos'), ('paredes', 'Paredes')):
+        for grupo in dict.fromkeys(v['grupo'] for v in pal[tipo].values()):
+            sel = {k: v for k, v in pal[tipo].items() if v['grupo'] == grupo}
+            chave = '%s_%s' % (tipo, slug(grupo))
+            add('cenario.base_' + chave, '%s do jogo: %s (%d)' % (rotulo, grupo, len(sel)), 'cenario', 'assets/tiles/paletas.js#' + chave,
+                json.dumps(sel, ensure_ascii=False, sort_keys=True), usos(r'(?!)'), 'imagem', 'Sandbox: ' + ', '.join(v['nome'] for v in sel.values()))
     # chip de item (09/12): H.item com o id do jogo → ícone do script + nome PT-BR oficial (assets/items/itens.js, pipeline/pz/itens_icones.py)
     add('tela.item', 'Interface: chip de item (ícone e nome oficiais do jogo)', 'tela', 'ep-core.js#item', ''.join(l for l in ler('ep-core.js').splitlines() if 'item(k, name' in l or "name.includes('.')" in l or 'PZ_ITENS' in l)
         + ''.join(l for l in ler('ep.css').splitlines() if l.startswith('.pzitem')) + (bloco(prev, 'chipItem') or '') + (bloco(prev, 'ITENS_PREV') or ''),
@@ -395,6 +405,9 @@ def inventario():
     return itens
 
 
+CODIGO = {'objeto.arvore', 'objeto.ARBUSTO', 'objeto.arbustoFruta', 'objeto.collector', 'objeto.bottle', 'objeto.itPlanks', 'objeto.itBags'}
+
+
 def cenas(itens):
     """Campo "cena": como o item entra numa cena (Sandbox -> .cena.json -> vídeo, projeto/cena.js) e onde já funciona
     ("em"). Sem o campo = o item não se coloca numa cena (ação, efeito, tela, som, clima, lugar pronto).
@@ -418,6 +431,11 @@ def cenas(itens):
             c = {'como': 'sprite', 'sprite': nome, 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#') and not re.match(r'[MF]_', nome):   # roupa, corpo e cabelo só no boneco
             c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
+        elif cat == 'modelo' and arq.startswith('assets/pz/models.js#'):   # roupa, mochila e cabelo: soltos, na pose de repouso
+            sex = nome[0]
+            c = {'como': 'roupa', 'malha': nome, 'tex': 'f_hair_white' if '_hair_' in nome else tex.get(nome, nome), 'em': tudo} if sex in 'MF' and not nome.endswith('_body') else None
+        elif i in CODIGO:   # peças montadas por código (cenarios.js e sets.js)
+            c = {'como': 'codigo', 'peca': nome, 'em': tudo}
         elif i.startswith('movel.iso_'):
             c = {'como': 'iso', 'nome': i[len('movel.iso_'):], 'em': tudo}
         elif arq.startswith(('assets/pz/portas.js#porta_', 'assets/pz/isoobjetos.js#porta_')):
@@ -522,6 +540,8 @@ if __name__ == '__main__':
     itens = mesclar(inventario(), antigos)
     if '--gerar' in sys.argv:
         escrever(itens)
+        sys.path.insert(0, os.path.join(PROJ, 'pipeline'))
+        __import__('sandbox_grupos').gerar(itens)   # grupo/subgrupo de cada item na Sandbox
         resumo(itens)
     elif '--checar' in sys.argv:
         velho = [(i['id'], i['hash']) for i in antigos.values()]

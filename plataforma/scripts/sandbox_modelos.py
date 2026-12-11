@@ -9,7 +9,7 @@ Bucket privado 'catalogo', pasta modelos/:
   itens/_models.json        <- as malhas de models.js que o catálogo coloca numa cena (campo "cena")
   tiles/meta.json + moveis3d.json + <n>.png <- projeto/assets/tiles/ (móveis: modelo em caixas com a textura do jogo)
   veiculos/_index.json, <car>.json, skins/<s>.png <- projeto/assets/pz/veiculos/ (+ roda.png do tex.js)
-  figuras/v2/<id>.json, anim/<esqueleto>/<clipe>.json         <- projeto/out/figuras/ (animais, zumbis, personagem; gerar antes: node pipeline/figuras.mjs)
+  figuras/v3/<id>.json, anim/<esqueleto>/<clipe>.json         <- projeto/out/figuras/ (animais, zumbis, personagem; gerar antes: node pipeline/figuras.mjs)
 Pula o que já está no ar com o mesmo hash (modelos/_hash.json).
 Precisa de SUPABASE_SECRET_KEY (igual ao catalogo_central.py).
 """
@@ -79,7 +79,7 @@ def arquivos():
         yield f'veiculos/skins/{p.name}', p, 'image/png', False
     F = RAIZ / 'projeto' / 'out' / 'figuras'
     for p in sorted(F.rglob('*.json')):
-        yield f'figuras/v2/{p.relative_to(F).as_posix()}', p, 'application/json', False
+        yield f'figuras/v3/{p.relative_to(F).as_posix()}', p, 'application/json', False
 
 
 def main():

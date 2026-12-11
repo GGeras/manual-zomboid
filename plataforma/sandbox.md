@@ -12,7 +12,9 @@ Montar um lugar estático com os elementos do catálogo: piso, paredes, portas, 
 | `modelos.ts` | elementos do jogo (inclusive os objetos de `models.js`, em `itens/_models.json`) baixados do bucket `catalogo` (pasta `modelos/`): **objetos** (malha + textura, como `itemModel` do `pz.js`), **móveis** (sprite do jogo numa caixa 3D, como `tiles.js`; o desenho tem uma direção só, girar muda a ocupação), **veículos** (malha + skin + pintura do jogo, rodas). Ocupação inicial pela medida da malha. |
 | `miniatura.tsx` | miniatura dos itens e texturas no painel: prévia do catálogo (imagem ou 1º quadro do vídeo) → sprite do jogo recortado → símbolo da categoria; só baixa o que aparece na tela. |
 | `sol.ts` | luz pela hora do dia: sol nasce no leste (6h), passa pelo sul e se põe no oeste (20h), com altura, cor e força variando; à noite, lua fraca. `rumo` gira a bússola do cenário. Cores são escolha visual da Sandbox. |
-| `projecao.ts` | projeção dos sprites do jogo (câmera (1, .82, 1)); pisos e paredes usam os sprites das paletas `PISO`/`PAR` do `cenarios.js`. |
+| `projecao.ts` | projeção dos sprites do jogo (câmera (1, .82, 1)); pisos e paredes usam as paletas de `paletas.json` (genéricas e comuns do jogo; refazer: `python pipeline/pz/tiles_bases.py`, escolher em `tiles_bases.json`, `--aplicar`), mapeados pela repetição do desenho (piso 128×64, face de parede 64 px) para os ladrilhos se encontrarem; takes no vídeo usam as mesmas contas (`encaixe` no `tiles.js`). |
+| `clima.ts` | prévia de chuva, neve, neblina e calor. |
+| `painel.tsx`, `grupos.ts` | painel direito: catálogo em grupo → subgrupo (`grupos.json`, gerado por `projeto/pipeline/sandbox_grupos.py` junto do `catalogo.py --gerar`), busca, tamanho das miniaturas, prévia ao passar o mouse; texturas por material. |
 | `../paginas/sandbox.tsx` | a tela (barra, ferramentas 1–7, catálogo, propriedades, status). |
 
 ## Regras do grid (iguais ao jogo)
@@ -40,6 +42,7 @@ Câmera (voo livre): W A S D anda · Espaço sobe · C desce · Shift corre · b
 ## Próximos passos
 1. Animais, zumbis e personagem têm esqueleto e tocam as animações do jogo (seletor no item selecionado). Vêm do código do vídeo: `node pipeline/figuras.mjs` (em `projeto/`) gera `out/figuras/`, e o `sandbox_modelos.py` sobe. Rodar de novo quando uma figura ou animação mudar.
 2. Móveis são modelos em caixas com a textura do jogo (o que nenhum desenho mostra fica cinza); móvel novo: em `projeto/`, `python pipeline/pz/tiles_giros.py` e `python pipeline/pz/moveis3d.py` (formato novo entra em `TIPOS`), depois `sandbox_modelos.py`.
-3. Fora do 3D: roupas, corpo e cabelo soltos (só no boneco), árvores e peças feitas em código (`cenarios.js`, `sets.js`), cenários prontos, clima e efeitos.
+3. No 3D também: árvores e peças feitas em código, roupa/mochila/cabelo soltos, os 9 lugares prontos dos episódios (aba Cenário) e o clima (chuva, neve, neblina, calor; na Sandbox é prévia, no vídeo vale o código dos episódios).
+   Fora do 3D: efeitos de momento (impacto, sangue, fumaça, clarão, rastro, tremor), fogo, fontes de luz, corpo sem roupa e famílias de sprites.
    Mais pisos/paredes: extrair os sprites que faltam (grama seca, parede azul) e somar às paletas.
 4. Vídeo: `projeto/cena.js` monta a `.cena.json` com o código dos episódios; com take guardado, `S.camera()` usa a câmera livre e os móveis em 3D (a Sandbox mostra o recorte em "Quadro 9:16"). Falta os batentes de porta do lado oeste (sprites não extraídos).

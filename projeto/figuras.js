@@ -1,3 +1,5 @@
+// Peças paradas (porta, objeto, roupa, lugar pronto) vão sem esqueleto: { texs: [url], partes: [{pos, uv?, cor?, idx, t?, flip?, tinta, luz, op?, add?, gira?}] }
+//  gira: [x, y, z] = placa (árvore, mato) que a Sandbox vira para a câmera em volta desse ponto.
 // Animais, zumbis e personagem para a Sandbox: a figura é montada aqui com o mesmo código do vídeo (cena.js) e vai como malha
 // com pele; cada animação do jogo vira os ossos quadro a quadro, um arquivo por esqueleto (serve para todas as figuras dele).
 //  figura: { esq, anim, anims: [clipes], partes: [{pos, uv?, cor?, idx, tex?, flip?, tinta, luz, espelho, ossos, inv, si, sw}] }
@@ -55,8 +57,44 @@ function parte(m, mao, grip) {
   return r;
 }
 
+// peças paradas: tudo vai em coordenadas do ladrilho, juntando o que usa a mesma textura (um lugar tem milhares de ladrilhos)
+function parado(raizes) {
+  const texs = [], grupos = new Map(), v = new THREE.Vector3(), m4 = new THREE.Matrix4(), n = new THREE.Matrix4();
+  const juntar = (m, matriz, pivo) => {
+    const g = m.geometry, mat = Array.isArray(m.material) ? m.material[0] : m.material, p = g.attributes.position;
+    if (!p || (mat.transparent && !mat.map && !mat.vertexColors) || mat.opacity === 0) return;   // sombra e anéis desenhados: fora
+    let t = -1;
+    if (mat.map?.image?.width) { const url = textura(mat.map); t = texs.indexOf(url); if (t < 0) t = texs.push(url) - 1; }
+    const op = mat.transparent && mat.opacity < 1 ? Math.round(mat.opacity * 100) / 100 : undefined, add = mat.blending === THREE.AdditiveBlending || undefined;
+    const chave = [t, mat.color?.getHexString(), mat.isMeshBasicMaterial, op, add, mat.map?.flipY, !!(mat.vertexColors && g.attributes.color), pivo?.join()].join('|');
+    let r = grupos.get(chave);
+    if (!r) grupos.set(chave, r = { pos: [], idx: [], tinta: '#' + (mat.color?.getHexString() ?? 'ffffff'), luz: !mat.isMeshBasicMaterial, op, add, gira: pivo,
+      ...(t >= 0 ? { t, flip: mat.map.flipY, uv: [] } : {}), ...(mat.vertexColors && g.attributes.color ? { cor: [] } : {}) });
+    const base = r.pos.length / 3, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) {
+      if (m.isSkinnedMesh) m.getVertexPosition(i, v); else v.fromBufferAttribute(p, i);
+      v.applyMatrix4(matriz).sub(centro); if (pivo) v.sub(new THREE.Vector3(...pivo));
+      r.pos.push(...arred([v.x, v.y, v.z]));
+      if (r.uv) r.uv.push(...arred(uv ? [uv.getX(i), uv.getY(i)] : [0, 0]));
+      if (r.cor) r.cor.push(...arred([0, 1, 2].map(k => g.attributes.color.getComponent(i, k)), 1e3));
+    }
+    const idx = g.index ? Array.from(g.index.array) : Array.from({ length: p.count }, (_, i) => i);
+    if (matriz.determinant() < 0) for (let i = 0; i < idx.length; i += 3) [idx[i + 1], idx[i + 2]] = [idx[i + 2], idx[i + 1]];
+    for (const i of idx) r.idx.push(base + i);
+  };
+  for (const raiz of raizes) { raiz.updateMatrixWorld(true); raiz.traverse(m => {
+    if (!m.isMesh || !aparece(m)) return;
+    if (m.isSkinnedMesh) { m.normalizeSkinWeights(); m.skeleton.update(); }
+    const pivo = m.userData.base ? arred([m.getWorldPosition(v).x - centro.x, v.y - centro.y, v.z - centro.z]) : undefined;
+    if (m.isInstancedMesh) for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, n); juntar(m, m4.multiplyMatrices(m.matrixWorld, n), pivo); }
+    else juntar(m, m.matrixWorld, pivo);
+  }); }
+  return { texs, partes: [...grupos.values()] };
+}
+const OLHANDO = { pos: [0, 1, 1], alvo: [0, 0, 0], fov: 40 };   // cena com take: paredes com espessura, árvores e matos em pé
+
 const PALCO = [...scene.children];
-const FIG = ['animal', 'zumbi', 'sobrevivente', 'iso', 'porta'];   // iso e porta: peças paradas, sem esqueleto
+const FIG = ['animal', 'zumbi', 'sobrevivente', 'iso', 'porta', 'roupa', 'codigo'];   // os 3 primeiros têm esqueleto; o resto é parado
 const itens = Object.values(catalogo);
 window.__ids = itens.filter(i => FIG.includes(i.cena?.como)).map(i => i.id);
 
@@ -67,22 +105,38 @@ const anims = c => itens.filter(i => i.cena?.como === 'pose' && (c.como === 'ani
   ? i.cena.de === 'animal' && i.cena.clip.startsWith(c.clips + '_')
   : i.cena.de === c.como)).map(i => i.cena.clip);
 
-async function montar(id, anim) {
+async function montar(id, anim, extra = {}) {
   for (const c of PALCO) if (!c.isLight) c.visible = false;
   S.g.visible = false; Z.forEach(z => z.g.visible = false);
-  const r = await montarSandbox({ pisos: [], paredes: [], objetos: [{ item: id, anim, x: 0, z: 0, andar: 0, rot: 0, w: 1, d: 1 }] }, catalogo);
+  const r = await montarSandbox({ pisos: [], paredes: [], objetos: id ? [{ item: id, anim, x: 0, z: 0, andar: 0, rot: 0, w: 1, d: 1 }] : [], ...extra }, catalogo);
   if (r.faltando.length) throw new Error('sem suporte: ' + r.faltando.join(', '));
   const quadro = f => { r.atualizar(f); draw(); scene.updateMatrixWorld(true); };
   const raizes = () => [...r.C.G.children, ...[S, ...Z].filter(h => h.g.visible).map(h => h.g)];
   return { r, quadro, raizes };
 }
 
+window.__lugares = ['rua', 'fazenda', 'casaDentro', 'floresta', 'horta', 'academia', 'estrada', 'lago', 'oficinaMetal'];
+window.__lugar = async nome => {
+  const { r } = await montar(null, undefined, { lugar: nome, largura: 1, profundidade: 1, camera: OLHANDO });
+  if (!r.lugar) throw new Error('lugar não montou');
+  const f = parado([r.lugar.G]);
+  r.C.G.removeFromParent(); r.lugar.G.removeFromParent();
+  if (!f.partes.length) throw new Error('nenhuma malha');
+  return f;
+};
+
 window.__figura = async id => {
   const c = catalogo[id].cena;
-  const { r, quadro, raizes } = await montar(id);
+  const vivo = FIG.slice(0, 3).includes(c.como);
+  const { r, quadro, raizes } = await montar(id, undefined, vivo ? {} : { camera: OLHANDO });
   quadro(0);
-  const vivo = c.como !== 'iso' && c.como !== 'porta';
-  const h = !vivo || c.como === 'animal' ? null : c.como === 'zumbi' ? Z[c.n] : S;
+  if (!vivo) {
+    const f = parado(r.C.G.children);
+    r.C.G.removeFromParent();
+    if (!f.partes.length) throw new Error('nenhuma malha');
+    return f;
+  }
+  const h = c.como === 'animal' ? null : c.como === 'zumbi' ? Z[c.n] : S;
   const partes = [];
   for (const o of raizes()) o.traverse(m => {
     if (!m.isMesh || !aparece(m)) return;
@@ -92,7 +146,7 @@ window.__figura = async id => {
   });
   r.C.G.removeFromParent();
   if (!partes.length) throw new Error('nenhuma malha');
-  return vivo ? { esq: esqueleto(c), anim: padrao(c), anims: anims(c), partes } : { esq: null, anim: null, anims: [], partes };
+  return { esq: esqueleto(c), anim: padrao(c), anims: anims(c), partes };
 };
 
 // um clipe nos ossos da figura `id`: a cada 2 quadros (15 por segundo; a Sandbox interpola)

@@ -31,3 +31,31 @@ export function alturaCaixa(y0: number, h: number, w = 0.9, d = 0.9) {
   const back = new THREE.Vector3(-w / 2, 0, -d / 2).dot(UP)
   return Math.max(0.04, ((h - 32 - y0) * K - back) / UP.y + 0.03)
 }
+
+// ---------- piso e parede: pela repetição do desenho do jogo ----------
+// No sprite (128×256) o piso se repete a cada 128×64 px, centrado em (63, 224). A face de uma parede tem 64 px
+// de largura: x 60→124 na borda N, x 66→2 na W (o que passa disso é a espessura), com 193,5 px de altura.
+// Mapear a repetição no ladrilho faz o desenho de um tile continuar no do lado, sem degrau nem fresta.
+const PE = 195, QUEDA = 32, ALTO = 193.5
+const gravar = (g: THREE.BufferGeometry, s: Pick<SpriteTile, 'w' | 'h'>, px: (v: THREE.Vector3) => [number, number]) => {
+  const p = g.attributes.position, uv = new Float32Array(p.count * 2), v = new THREE.Vector3()
+  for (let i = 0; i < p.count; i++) {
+    const [x, y] = px(v.fromBufferAttribute(p, i))
+    uv[i * 2] = x / s.w
+    uv[i * 2 + 1] = 1 - y / s.h
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+  return g
+}
+
+/** Piso: ladrilho de 1×1 centrado na origem. */
+export const uvPiso = (g: THREE.BufferGeometry, s: Pick<SpriteTile, 'w' | 'h'>) =>
+  gravar(g, s, (v) => [63 + (v.x - v.z) * 64, 224 + (v.x + v.z) * 32])
+
+/** Parede na borda N ('n') ou W ('o'), posições relativas ao centro do ladrilho; `altura` = altura da parede inteira. */
+export const uvParede = (g: THREE.BufferGeometry, s: Pick<SpriteTile, 'w' | 'h'>, lado: 'n' | 'o', altura: number) =>
+  gravar(g, s, (v) => {
+    const u = (lado === 'n' ? v.x : v.z) + 0.5
+    return [lado === 'n' ? 60 + u * 64 : 66 - u * 64, PE + u * QUEDA - (v.y / altura) * ALTO]
+  })
+

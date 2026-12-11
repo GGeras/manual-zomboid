@@ -4,17 +4,19 @@ import { useCatalogo, useNichos } from '../dados'
 import { opcoesNichos } from '../nichos'
 import type { ItemCatalogo } from '../tipos'
 import {
+  CLIMAS, LUGARES, TERRENO_LUGAR, type Clima,
   abrirParede, avisos, bordaValida, chaveParede, colocar, conflito, definirAndares, desfazer, definirAnimacao, duplicar, girar,
   iniciarHistorico, lerCena, linhaParede, bordasDaLinha, mover, novaCena, objetoNoTile, pintarPiso, redimensionar,
   redimensionarTerreno, refazer, registrar, remover, comHora, type Cena, type Historico, type Rot,
   tamanhoGirado,
 } from '../sandbox/cena'
 import * as guardar from '../sandbox/guardar'
-import { combina, comRecente, grupoDoItem, lerRecentes, nomeCurto } from '../sandbox/catalogo'
-import { MARCADOR, TEXTURAS_PAREDE, TEXTURAS_PISO } from '../sandbox/montador'
+import { comRecente, lerRecentes, nomeCurto } from '../sandbox/catalogo'
+import { TEXTURAS_PAREDE, TEXTURAS_PISO } from '../sandbox/montador'
 import { Miniatura, MiniaturaItem } from '../sandbox/miniatura'
+import { PainelCatalogo, Texturas } from '../sandbox/painel'
 import { estadoSol, formatarHora, NASCER, POR } from '../sandbox/sol'
-import { animacoesDaFigura, aoCarregarSprite, modeloDoItem, pecaParada, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
+import { animacoesDaFigura, aoCarregarSprite, carregarLugar, modeloDoItem, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
 import { ALTURA_ANDAR } from '../sandbox/montador'
 import { Visor, type Ponto, type Previa } from '../sandbox/visor'
 import type * as THREE from 'three'
@@ -32,10 +34,6 @@ const FERRAMENTAS: DefFerramenta[] = [
   { id: 'apagar', nome: 'Apagar', tecla: '7', grupo: 'Corrigir', dica: 'Clique em objeto ou parede; arraste no chão para tirar piso', icone: ic('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13') },
 ]
 const GRUPOS = ['Editar', 'Construir', 'Mobiliar', 'Corrigir']
-const CATEGORIAS: [string, string][] = [
-  ['movel', 'Móveis'], ['objeto', 'Objetos'], ['veiculo', 'Veículos'], ['animal', 'Animais'],
-  ['personagem', 'Personagens'], ['zumbi', 'Zumbis'], ['modelo', 'Modelos'], ['cenario', 'Portas'],
-]
 /** Ocupação inicial por categoria (ajustável no painel). */
 const TAMANHO: Record<string, [number, number]> = { veiculo: [2, 4] }
 
@@ -77,6 +75,8 @@ export function Sandbox() {
   const [quadro, setQuadro] = useState(false)
   const [telaCheia, setTelaCheia] = useState(false)
   const [painel, setPainel] = useState(true)
+  const [largo, setLargo] = useState(() => { try { return localStorage.getItem('mz:sandbox-largo') === '1' } catch { return false } })
+  const alargar = () => setLargo((l) => { try { localStorage.setItem('mz:sandbox-largo', l ? '0' : '1') } catch { /* só nesta sessão */ } return !l })
   const canvas = useRef<HTMLCanvasElement>(null)
   const visor = useRef<Visor | null>(null)
   const arrasto = useRef<Arrasto | null>(null)
@@ -109,6 +109,17 @@ export function Sandbox() {
   }, [porId])
   useEffect(() => { for (const o of cena.objetos) pedirModelo(o.item, o.anim) }, [cena.objetos, pedirModelo])
   useEffect(() => { if (item) pedirModelo(item.id) }, [item, pedirModelo])
+  const [lugarPronto, setLugarPronto] = useState<{ nome: string; obj: THREE.Object3D } | null>(null)
+  useEffect(() => {
+    let vale = true
+    const nome = cena.lugar
+    if (nome) carregarLugar(nome).then((obj) => {
+      if (!vale) return
+      if (obj) setLugarPronto({ nome, obj })
+      else setMsg('Lugar pronto ainda não subido')
+    })
+    return () => { vale = false }
+  }, [cena.lugar])
   const escolher = (i: ItemCatalogo) => { setItem(i); setFerr('objeto'); setSel(null); setAba('catalogo') }
   /** Ocupação inicial: a da malha (se já carregou), senão a padrão da categoria. */
   const tamanhoInicial = (i: ItemCatalogo): [number, number] => {
@@ -121,8 +132,8 @@ export function Sandbox() {
   useEffect(() => aoCarregarSprite(() => setSpritesVersao((v) => v + 1)), [])
 
   useEffect(() => {
-    visor.current?.atualizar(cena, andar, { selecionado: sel, modelo: (o) => (modelos.get(chaveModelo(o.item, o.anim)) ?? modelos.get(o.item))?.clone() ?? null, sprite: spriteTile })
-  }, [cena, andar, sel, modelos, spritesVersao])
+    visor.current?.atualizar(cena, andar, { selecionado: sel, modelo: (o) => (modelos.get(chaveModelo(o.item, o.anim)) ?? modelos.get(o.item))?.clone() ?? null, sprite: spriteTile, lugar: (n) => (lugarPronto?.nome === n ? lugarPronto.obj.clone() : null) })
+  }, [cena, andar, sel, modelos, spritesVersao, lugarPronto])
   useEffect(() => { if (andar >= cena.andares) setAndar(cena.andares - 1) }, [cena.andares, andar])
   useEffect(() => { if (sel && !cena.objetos.some((o) => o.uid === sel)) setSel(null) }, [cena, sel])
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2800); return () => clearTimeout(t) }, [toast])
@@ -288,7 +299,7 @@ export function Sandbox() {
 
   // ---------- arquivo ----------
   const naoSalvo = salvo !== cena
-  const vazio = !cena.pisos.length && !cena.paredes.length && !cena.objetos.length
+  const vazio = !cena.lugar && !cena.pisos.length && !cena.paredes.length && !cena.objetos.length
   const [salvando, setSalvando] = useState(false)
   async function salvarAgora() {
     if (salvando) return
@@ -315,6 +326,15 @@ export function Sandbox() {
     const perde = cena.pisos.length - n.pisos.length + cena.paredes.length - n.paredes.length + cena.objetos.length - n.objetos.length
     if (perde && !confirm(`O terreno menor apaga ${perde} peça(s) que ficariam fora. Continuar?`)) return
     aplicar(n)
+  }
+  function escolherLugar(nome: string) {
+    if (!nome) { const { lugar: _, ...sem } = cena; aplicar(sem); return }
+    const n = redimensionarTerreno(cena, Math.max(cena.largura, TERRENO_LUGAR.largura), Math.max(cena.profundidade, TERRENO_LUGAR.profundidade))
+    aplicar({ ...n, lugar: nome })
+  }
+  function escolherClima(nome: string) {
+    const { clima: _, ...sem } = cena
+    aplicar(nome ? { ...sem, clima: nome as Clima } : sem)
   }
   function carregar(c: Cena, novoId: string) {
     setHist(iniciarHistorico(c)); setId(novoId); setSalvo(c); setSel(null); setAndar(0)
@@ -364,7 +384,7 @@ export function Sandbox() {
         </button>
       </div>
 
-      <div className={`grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] ${painel ? 'grid-cols-[76px_minmax(0,1fr)_300px] xl:grid-cols-[76px_minmax(0,1fr)_360px]' : 'grid-cols-[76px_minmax(0,1fr)]'}`}>
+      <div className={`grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] ${!painel ? 'grid-cols-[76px_minmax(0,1fr)]' : largo ? 'grid-cols-[76px_minmax(0,1fr)_440px] xl:grid-cols-[76px_minmax(0,1fr)_620px]' : 'grid-cols-[76px_minmax(0,1fr)_300px] xl:grid-cols-[76px_minmax(0,1fr)_360px]'}`}>
         {/* ferramentas, em grupos */}
         <nav aria-label="Ferramentas" className="flex flex-col overflow-y-auto border-r border-borda px-1.5 py-2">
           {GRUPOS.map((g) => (
@@ -456,6 +476,7 @@ export function Sandbox() {
               <button key={k} role="tab" aria-selected={aba === k} onClick={() => setAba(k)}
                 className={`flex-1 border-b-2 px-3 py-2 font-semibold ${aba === k ? 'border-osso text-osso' : 'border-transparent text-apagado hover:text-osso-2'}`}>{nome}</button>
             ))}
+            <button onClick={alargar} aria-pressed={largo} title={largo ? 'Estreitar o painel' : 'Alargar o painel'} className="border-l border-borda px-3 text-osso-2 hover:bg-chao hover:text-osso">{largo ? '»' : '«'}</button>
           </div>
           {aba === 'cenario' ? (
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-3 text-sm">
@@ -472,6 +493,20 @@ export function Sandbox() {
                   className={`w-full rounded-md border bg-noite px-2 py-1 text-xs ${cena.nicho ? 'border-borda' : 'border-alerta'}`}>
                   <option value="">Escolher nicho…</option>
                   {opcoesNichos(Object.values(nichos)).map((n) => <option key={n}>{n}</option>)}
+                </select>
+              </Linha>
+              <Linha rotulo="Lugar pronto" ajuda="cenário dos episódios no centro do terreno; some escolhendo Nenhum">
+                <select value={cena.lugar ?? ''} onChange={(e) => escolherLugar(e.target.value)}
+                  className="w-full rounded-md border border-borda bg-noite px-2 py-1 text-xs">
+                  <option value="">Nenhum</option>
+                  {Object.entries(LUGARES).map(([k, nome]) => <option key={k} value={k}>{nome}</option>)}
+                </select>
+              </Linha>
+              <Linha rotulo="Clima" ajuda="aqui é prévia; no vídeo vale o desenho dos episódios">
+                <select value={cena.clima ?? ''} onChange={(e) => escolherClima(e.target.value)}
+                  className="w-full rounded-md border border-borda bg-noite px-2 py-1 text-xs">
+                  <option value="">Normal</option>
+                  {Object.entries(CLIMAS).map(([k, nome]) => <option key={k} value={k}>{nome}</option>)}
                 </select>
               </Linha>
               <Linha rotulo="Andares"><span className="text-osso-2">{cena.andares}</span><span className="hud text-apagado">(troque no canto do visor)</span></Linha>
@@ -636,100 +671,6 @@ function NumTerreno({ valor, onChange, max = 100 }: { valor: number; onChange: (
     <input value={t} inputMode="numeric" onChange={(e) => setT(e.target.value.replace(/\D/g, ''))} onBlur={ok}
       onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
       className="w-12 rounded-md border border-borda bg-noite px-1 py-0.5 text-center text-xs focus:border-osso-2 focus:outline-none" />
-  )
-}
-
-function Texturas({ opcoes, valor, onChange }: { opcoes: Record<string, { nome: string; cor: string; sprites: string[] }>; valor: string; onChange: (v: string) => void }) {
-  return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-3">
-      <p className="hud mb-2 text-apagado">sprites do jogo · arraste no visor para aplicar</p>
-      <ul className="grid grid-cols-2 gap-2">
-        {Object.entries(opcoes).map(([id, t]) => (
-          <li key={id}>
-            <button onClick={() => onChange(id)} aria-pressed={valor === id}
-              className={`flex w-full flex-col items-center gap-1 rounded-lg border p-1.5 text-xs ${valor === id ? 'border-osso bg-osso/10' : 'border-borda hover:border-osso-2'}`}>
-              <Miniatura sprite={t.sprites[0]} cor={t.cor} className="h-16 w-full" />
-              <span className="truncate">{t.nome}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-function PainelCatalogo({ itens, item, recentes, onEscolher }: { itens: ItemCatalogo[]; item: ItemCatalogo | null; recentes: string[]; onEscolher: (i: ItemCatalogo) => void }) {
-  const [cat, setCat] = useState('movel')
-  const [grupo, setGrupo] = useState<string | null>(null)
-  const [busca, setBusca] = useState('')
-  const [soAprovados, setSoAprovados] = useState(true)
-  const lista = useRef<HTMLDivElement>(null)
-  const visiveis = useMemo(() => itens.filter((i) => MARCADOR[i.categoria] && (i.categoria !== 'cenario' || pecaParada(i.arquivo)) && (!soAprovados || i.etapa === 'aprovado')), [itens, soAprovados])
-  const contagem = useMemo(() => {
-    const m: Record<string, number> = {}
-    for (const i of visiveis) m[i.categoria] = (m[i.categoria] ?? 0) + 1
-    return m
-  }, [visiveis])
-  const grupos = useMemo(() => {
-    const m = new Map<string, number>()
-    for (const i of visiveis) { const g = i.categoria === cat ? grupoDoItem(i) : null; if (g) m.set(g, (m.get(g) ?? 0) + 1) }
-    return [...m].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'))
-  }, [visiveis, cat])
-  const filtrados = useMemo(() => {
-    if (cat === 'recentes' && !busca.trim()) {
-      const porId = new Map(visiveis.map((i) => [i.id, i]))
-      return recentes.flatMap((id) => porId.get(id) ?? [])
-    }
-    const l = busca.trim() ? visiveis.filter((i) => combina(i, busca)) : visiveis.filter((i) => i.categoria === cat && (!grupo || grupoDoItem(i) === grupo))
-    return [...l].sort((a, b) => nomeCurto(a).localeCompare(nomeCurto(b), 'pt-BR', { numeric: true }))
-  }, [visiveis, cat, grupo, busca, recentes])
-  useEffect(() => { lista.current?.scrollTo(0, 0) }, [cat, grupo, busca])
-  const aba = (id: string, nome: string, n: number) => (
-    <button key={id} onClick={() => { setCat(id); setGrupo(null) }} aria-pressed={cat === id} disabled={!n}
-      className={`rounded-full border px-2 py-0.5 text-[11px] disabled:opacity-35 ${cat === id ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:border-osso-2'}`}>
-      {nome} <span className="opacity-60">{n}</span>
-    </button>
-  )
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="space-y-2 border-b border-borda p-3">
-        <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar em todo o catálogo…" type="search"
-          onKeyDown={(e) => { if (e.key === 'Enter' && filtrados[0]) { onEscolher(filtrados[0]); e.currentTarget.blur() } else if (e.key === 'Escape') { setBusca(''); e.currentTarget.blur() } }}
-          className="w-full rounded-md border border-borda bg-noite px-2.5 py-1.5 text-sm focus:border-osso-2 focus:outline-none" />
-        {!busca && (
-          <div className="flex flex-wrap gap-1">
-            {aba('recentes', 'Recentes', recentes.length)}
-            {CATEGORIAS.map(([id, nome]) => aba(id, nome, contagem[id] ?? 0))}
-          </div>
-        )}
-        {!busca && grupos.length > 1 && (
-          <select value={grupo ?? ''} onChange={(e) => { setGrupo(e.target.value || null); e.target.blur() }} aria-label="Grupo"
-            className="w-full rounded-md border border-borda bg-noite px-2 py-1 text-xs">
-            <option value="">Todos os grupos</option>
-            {grupos.map(([g, n]) => <option key={g} value={g}>{g} ({n})</option>)}
-          </select>
-        )}
-        <label className="flex items-center gap-1.5 text-xs text-osso-2">
-          <input type="checkbox" checked={soAprovados} onChange={(e) => setSoAprovados(e.target.checked)} />Só aprovados
-          <span className="ml-auto hud text-apagado">{filtrados.length} itens{busca && ' · Enter usa o 1º'}</span>
-        </label>
-      </div>
-      <div ref={lista} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-3">
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-1.5">
-          {filtrados.slice(0, 120).map((i) => (
-            <li key={i.id} className="min-w-0">
-              <button onClick={() => onEscolher(i)} title={`${nomeCurto(i)}\n${i.id}${i.etapa !== 'aprovado' ? `\n(${i.etapa})` : ''}`} aria-pressed={item?.id === i.id}
-                className={`flex w-full flex-col items-center gap-1 rounded-lg border p-1 text-center ${item?.id === i.id ? 'border-osso bg-osso/10' : 'border-borda hover:border-osso-2 hover:bg-chao'}`}>
-                <MiniaturaItem item={i} className="aspect-square w-full" />
-                <span className="line-clamp-2 min-h-[2lh] w-full break-words text-[11px] leading-tight">{nomeCurto(i)}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {!filtrados.length && <p className="py-6 text-center text-xs text-apagado">Nada aqui{soAprovados ? ' aprovado. Desmarque “Só aprovados” para ver o resto.' : '.'}</p>}
-        {filtrados.length > 120 && <p className="py-2 text-center text-xs text-apagado">Mostrando 120 de {filtrados.length}: use o grupo ou a busca.</p>}
-      </div>
-    </div>
   )
 }
 

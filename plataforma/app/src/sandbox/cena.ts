@@ -40,6 +40,9 @@ export type Cena = {
   versao: typeof VERSAO_CENA
   nome: string
   nicho: string | null
+  /** Lugar pronto dos episódios (cenarios.js) no centro do terreno. */
+  lugar?: string
+  clima?: Clima
   largura: number
   profundidade: number
   andares: number
@@ -57,6 +60,17 @@ export type Cena = {
 
 /** Hora + o período que combina com ela. */
 export const comHora = (hora: number) => ({ hora: normalizarHora(hora), luz: luzDaHora(hora) })
+
+export const CLIMAS = { chuva: 'Chuva', neve: 'Neve', neblina: 'Neblina', calor: 'Calor' } as const
+export type Clima = keyof typeof CLIMAS
+
+/** Lugares prontos dos episódios (funções de projeto/cenarios.js). */
+export const LUGARES: Record<string, string> = {
+  rua: 'Rua de bairro', fazenda: 'Fazenda', casaDentro: 'Dentro da casa', floresta: 'Floresta', horta: 'Horta',
+  academia: 'Academia', estrada: 'Estrada', lago: 'Lago', oficinaMetal: 'Oficina de metal',
+}
+/** Terreno mínimo para o lugar pronto caber. */
+export const TERRENO_LUGAR = { largura: 34, profundidade: 30 }
 
 export const LIMITE_TERRENO = 100
 export const LIMITE_ANDARES = 4
@@ -295,6 +309,8 @@ export function lerCena(texto: string): Cena {
     ...comHora(num(c.hora) ? c.hora : HORA_DA_LUZ[c.luz === 'noite' || c.luz === 'entardecer' ? c.luz : 'dia']),
     rumo: num(c.rumo) ? ((c.rumo % 360) + 360) % 360 : 0,
     camera: lerCamera(c.camera),
+    ...(typeof c.lugar === 'string' && c.lugar in LUGARES ? { lugar: c.lugar } : {}),
+    ...(typeof c.clima === 'string' && c.clima in CLIMAS ? { clima: c.clima } : {}),
   }
   cena = definirAndares(cena, c.andares)
   for (const p of c.pisos) if (num(p?.x) && num(p.z) && typeof p.tex === 'string') cena = pintarPiso(cena, p, p, p.andar ?? 0, p.tex)

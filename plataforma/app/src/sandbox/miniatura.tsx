@@ -61,8 +61,8 @@ function recortar(url: string): Promise<string> {
   })
 }
 
-export function Miniatura({ previa, sprite, categoria, cor, className = 'size-14' }: {
-  previa?: string | null; sprite?: string | null; categoria?: string; cor?: string; className?: string
+export function Miniatura({ previa, sprite, categoria, cor, animar, className = 'size-14' }: {
+  previa?: string | null; sprite?: string | null; categoria?: string; cor?: string; animar?: boolean; className?: string
 }) {
   const [ref, vis] = useVisivel<HTMLDivElement>()
   const { data } = useQuery({
@@ -77,12 +77,12 @@ export function Miniatura({ previa, sprite, categoria, cor, className = 'size-14
     <div ref={ref} className={`grid shrink-0 place-items-center overflow-hidden rounded-md bg-noite ${className}`} style={cor && !data ? { background: cor } : undefined}>
       {data && !falhou ? (
         data.video
-          ? <video src={`${data.url}#t=0.6`} muted playsInline preload="metadata" className={midia} onError={() => setFalhou(true)} />
+          ? <video src={animar ? data.url : `${data.url}#t=0.6`} muted playsInline autoPlay={animar} loop={animar} preload={animar ? 'auto' : 'metadata'} className={midia} onError={() => setFalhou(true)} />
           : <img src={data.url} alt="" loading="lazy" className={midia} onError={() => setFalhou(true)} />
       ) : !cor && <span className="text-lg text-apagado">{SIMBOLO[categoria ?? ''] ?? '•'}</span>}
     </div>
   )
 }
 
-export const MiniaturaItem = ({ item, className }: { item: ItemCatalogo; className?: string }) =>
-  <Miniatura previa={item.previa_path} sprite={spriteDoItem(item)} categoria={item.categoria} className={className} />
+export const MiniaturaItem = ({ item, className, animar }: { item: ItemCatalogo; className?: string; animar?: boolean }) =>
+  <Miniatura previa={item.previa_path} sprite={spriteDoItem(item)} categoria={item.categoria} className={className} animar={animar} />
