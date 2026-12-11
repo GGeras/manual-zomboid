@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router'
 import { NOTA_REVISAR, nota3d, textoNota } from '../moveis3d'
 import { useAuth } from '../auth'
 import { Carregando, Erro, Vazio } from '../componentes/ui'
-import { dadosDoTxt, foraDoCatalogo, useAcoesCatalogo, useApagarItem, useAcoesSessao, useCatalogo, useNotas, useNotasAbertas, useNotasDasSessoes, usePrevia, usePreviaAnterior, useSessoes } from '../dados'
+import { dadosDoTxt, foraDoCatalogo, useAcoesCatalogo, useApagarItem, useAcoesSessao, useCatalogo, useNotas, useNotasAbertas, useNotasDasSessoes, usePrecarregarPrevias, usePrevia, usePreviaAnterior, useSessoes } from '../dados'
 import { baixarTxt, gerarTxt, nomeDoTxt } from '../catalogo-txt'
 import { ERROS, MARCAS, MOTIVOS_RUIDO, TAGS, comParte, comTag, lerParte, partesDa, errosDa, lerErro, lerMarca, lerTag, notaDeMarca, tagDoErro, tagsDa, type Erro as ErroComum, type Tag } from '../catalogo-tags'
 import { idsComRascunho, temConteudo, useRascunho, useVersaoRascunhos, type ModoNota, type Rascunho } from '../rascunho'
@@ -734,6 +734,8 @@ export function Catalogo() {
   const aberto = visiveis.find((i) => i.id === abertoId) ?? visiveis[Math.min(ultimo.current, visiveis.length - 1)] ?? null
   const idx = aberto ? visiveis.indexOf(aberto) : -1
   useEffect(() => { if (idx >= 0) ultimo.current = idx })
+  // as próximas 8 prévias (e a anterior) já ficam baixadas: J/K mostra na hora
+  usePrecarregarPrevias(idx < 0 ? [] : [...visiveis.slice(idx + 1, idx + 9), visiveis[idx - 1]].map((i) => i?.previa_path))
   const alterna = (id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const aprovarLote = async () => {
     const todos = itens.filter((i) => sel.has(i.id) && i.etapa !== 'aprovado')
