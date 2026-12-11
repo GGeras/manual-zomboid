@@ -126,7 +126,7 @@ const GT = {0: [['s_lookleft', 25]], 1: [['s_lookright', 30]], 3: [['s_lookleft'
 // Na mesa = já vestida num take anterior e não vestida agora (a ordem dos takes é fixa, então o estado é o mesmo em qualquer quadro).
 const VESTE = [['placas'], ['metal'], [], [], ['placas'], ['placas'], ['placas', 'capacete'], ['placas', 'capacete', 'gorjal'], BASE,
   ['placas', 'capacete', 'coxE', 'coxD', 'ombE', 'ombD', 'bcE', 'bcD', 'coquilha'], ['metal'], TUDO, TUDO, ['bracalE', 'bracalD'], ['gorjal', 'canE', 'canD'], TUDO, TUDO];
-const MALHA = { metal: ['cuirass', 'cuirass_metal'], placas: ['cuirassfull', 'cuirass_coatofplates'], gorjal: ['gorget', 'gorget_metal'], coquilha: ['codpiece', 'codpiece_metal'],
+const MALHA = { metal: ['M_cuirass', 'cuirass_metal'], placas: ['M_cuirassfull', 'cuirass_coatofplates'], gorjal: ['M_gorget', 'gorget_metal'], coquilha: ['M_codpiece', 'codpiece_metal'],
   capacete: ['metalhelmet', 'metalhelmet'], bracalE: ['vambrace_l', 'vambrace'], bracalD: ['vambrace_r', 'vambrace'], canE: ['greave_l', 'greaves_left'], canD: ['greave_r', 'greaves_right'],
   coxE: ['thighmetal_l', 'thighmetal_l'], coxD: ['thighmetal_r', 'thighmetal_r'], ombE: ['shoulderpad_l', 'metalshoulderpads'], ombD: ['shoulderpad_r', 'metalshoulderpads'],
   bcE: ['vambracefull_l', 'vambracefullmetal'], bcD: ['vambracefull_r', 'vambracefullmetal'] };
