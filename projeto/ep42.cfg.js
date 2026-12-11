@@ -37,6 +37,8 @@ window.EP = {
     // seq: chips em sequência no mesmo lugar (um sai quando o outro entra), espalhados pela fala k
     const seq = (k, top, list) => { const a = C(k), b = fim(k), n = list.length; let prev = null;
       list.forEach((html, i) => { const at = Math.round(a + (b - a) * (i + 1) / (n + 1)); if (prev) H.M.hide('#' + prev, at); prev = chip(k, html, at, top); }); };
+    // ícone do item no título da modal (padrão: título sempre com o ícone certo)
+    const ic = n => { const r = (window.PZ_ITENS || {})[n]; if (!r) throw new Error('item sem ícone: ' + n); return `<img src="./assets/items/${r[0]}.png" style="width:56px;height:56px;vertical-align:middle;margin-right:14px">`; };
     const pan = (k, t, rows, at, top = 520) => H.panel(k, t, rows, at, { style: `left:190px;top:${top}px;width:700px`, gap: 45 });
     // fila de itens com entrada escalonada (ícone + rótulo; 'Base.X' = ícone do jogo)
     const fila = (k, list, top, o = {}) => { const a = C(k) + (o.d ?? 10), passo = o.passo ?? 10; return H.items(k, list.map(([n, t], i) => I(n, t, a + i * passo)), Object.assign({ top, size: 150, gap: 18 }, o)); };
@@ -44,7 +46,7 @@ window.EP = {
     // 0: as duas armaduras
     fila(0, [['Base.Cuirass_Metal', 'METAL'], ['Base.Cuirass_CoatOfPlates', 'PLACAS']], 560, { size: 190, gap: 120, d: 20, passo: 20 });
     // 1: mesma defesa
-    fila(1, [['Base.Cuirass_Metal', 'METAL'], ['Base.Cuirass_CoatOfPlates', 'PLACAS']], 520, { size: 170, gap: 120 });
+    fila(1, [['Base.Cuirass_Metal', 'METAL'], ['Base.Cuirass_CoatOfPlates', 'PLACAS']], 520, { size: 190, gap: 120 });
     chip(1, '<b>80</b> mordida · <b>90</b> arranhão', C(1) + 20, 740);
     chip(1, 'Peso <b>4</b> · Peso <b>4</b>', C(1) + 50, 820);
     // 2 e 3: receitas — ingredientes e ferramentas
@@ -55,17 +57,17 @@ window.EP = {
     fila(3, [['Item_Charcoal', '25'], ['Item_MetalSheetSmall', '12'], ['Item_LeatherStrips', '6'], ['Item_BeltBuckle_Forged', '4']], 610, { passo: 12 });
     seq(3, 820, ['<b>+8</b> carvões · <b>+4</b> chapas', 'Mesmas ferramentas']);
     // 4: corpo (placas × metal)
-    pan(4, 'PLACAS × METAL', [['Corrida', '0,95 × 0,9'], ['Combate', '0,97 × 0,95'], ['Desconforto', '0,15 × 0,2']], C(4) + 20);
+    pan(4, ic('Base.Cuirass_CoatOfPlates') + 'PLACAS × METAL', [['Corrida', '0,95 × 0,9'], ['Combate', '0,97 × 0,95'], ['Desconforto', '0,15 × 0,2']], C(4) + 20);
     seq(4, 860, ['Mesmo peso: <b>4</b>', 'Bala: <b>15</b> × <b>20</b>']);
     // 5: aprender
-    pan(5, 'SEM APRENDER', [['Armadura de Metal', 'Ferraria 9'], ['Armadura de Placas', 'Ferraria 10']], C(5) + 20);
+    pan(5, ic('Base.Cuirass_Metal') + 'SEM APRENDER', [['Armadura de Metal', 'Ferraria 9'], ['Armadura de Placas', 'Ferraria 10']], C(5) + 20);
     fila(5, [['Base.Cuirass_Metal', '9'], ['Base.Cuirass_CoatOfPlates', '10']], 760, { d: 70, passo: 20 });
     // 6 a 8: peças, cada uma com a receita
-    H.item(6, 'Base.Hat_MetalHelmet', 'CAPACETE', C(6) + 10, { left: 440, top: 520, size: 200 });
+    H.item(6, 'Base.Hat_MetalHelmet', 'CAPACETE', C(6) + 10, { left: 445, top: 520, size: 190 });
     fila(6, [['Item_Charcoal', '9'], ['Item_MetalSheetSmall', '4'], ['Item_LeatherStrips', '1']], 780, { d: 40 });
-    H.item(7, 'Base.Gorget_Metal', 'GORJAL', C(7) + 10, { left: 440, top: 520, size: 200 });
+    H.item(7, 'Base.Gorget_Metal', 'GORJAL', C(7) + 10, { left: 445, top: 520, size: 190 });
     fila(7, [['Item_Charcoal', '5'], ['Item_MetalSheetSmall', '2'], ['Item_LeatherStrips', '1']], 780, { d: 30 });
-    fila(8, [['Base.Vambrace_Left', 'BRAÇAL'], ['Base.Greave_Left', 'CANELEIRA']], 520, { size: 170, gap: 120 });
+    fila(8, [['Base.Vambrace_Left', 'BRAÇAL'], ['Base.Greave_Left', 'CANELEIRA']], 520, { size: 190, gap: 120 });
     fila(8, [['Item_Charcoal', '3'], ['Item_MetalSheetSmall', '1'], ['Item_LeatherStrips', '2'], ['Item_BeltBuckle_Forged', '2']], 740, { d: 40 });
     chip(8, 'Ferraria <b>4</b> · Costura <b>2</b>', C(8) + 90, 920);
     // 9: desfile — cada peça entra quando o personagem a veste (um quarto da fala cada)
@@ -74,22 +76,22 @@ window.EP = {
         .forEach(([n, t], i) => H.item(9, n, t, q(i), { left: 110 + i * 220, top: 540, size: 190 }));
       seq(9, 830, ['Coxote <b>80</b> · <b>90</b>', 'Ombreira <b>60</b> · <b>80</b>', 'Braçal completo <b>100</b> · <b>100</b>', 'Pede Ferraria <b>8</b>']); }
     // 10: couro × metal
-    pan(10, 'MORDIDA', [['Jaqueta de Pele', '10'], ['Armadura de Metal', '80']], C(10) + 20);
+    pan(10, ic('Base.Jacket_Hide') + 'MORDIDA', [['Jaqueta de Pele', '10'], ['Armadura de Metal', '80']], C(10) + 20);
     fila(10, [['Base.Jacket_Hide', '10'], ['Base.Cuirass_Metal', '80']], 760, { d: 50, passo: 25 });
     // 11 e 12: desconforto soma → Extremo
     centro(H.moodle(11, 'pz:Mood_Discomfort', 'DESCONFORTO', C(11) + 30, false, null, 540, 1));
     seq(11, 760, ['Cada peça soma', 'Todas juntas?']);
-    fila2(11, [['Base.Cuirass_CoatOfPlates', ''], ['Base.Hat_MetalHelmet', ''], ['Base.Gorget_Metal', ''], ['Base.Vambrace_Left', ''], ['Base.Greave_Left', '']], 850, { size: 120, gap: 14 });
+    fila2(11, [['Base.Cuirass_CoatOfPlates', '0,15'], ['Base.Hat_MetalHelmet', '0,2'], ['Base.Gorget_Metal', '0,3'], ['Base.Vambrace_Left', '0,05'], ['Base.Greave_Left', '0,05']], 850, { size: 120, gap: 14 });
     pan(12, 'SOMA DO DESCONFORTO', [['Placas', '0,15'], ['Capacete', '0,2'], ['Gorjal', '0,3'], ['2 Braçais + 2 Caneleiras', '0,2'], ['Total', '0,85', 'color:var(--red2)']], C(12) + 10);
     seq(12, 900, ['Acima de <b>0,8</b>: Extremo', '"Desconfortável e infeliz"', 'É o equilíbrio da armadura']);
     // 13: custo-benefício
-    pan(13, 'BRAÇAL DE METAL', [['Chapas', '1'], ['Mordida · Arranhão', '80 · 90'], ['Desconforto', '0,05'], ['Corrida', 'não muda', 'color:var(--green)']], C(13) + 20);
+    pan(13, ic('Base.Vambrace_Left') + 'BRAÇAL DE METAL', [['Chapas', '1'], ['Mordida · Arranhão', '80 · 90'], ['Desconforto', '0,05'], ['Corrida', 'não muda', 'color:var(--green)']], C(13) + 20);
     seq(13, 880, ['<b>1</b> chapa = <b>80</b> de mordida', 'Quase nenhum desconforto']);
     // 14: cuidado
-    fila(14, [['Base.Gorget_Metal', '0,3'], ['Base.Greave_Left', '0,9']], 520, { size: 170, gap: 120 });
+    fila(14, [['Base.Gorget_Metal', 'GORJAL'], ['Base.Greave_Left', 'CANELEIRA']], 520, { size: 190, gap: 120 });
     pan(14, 'CUIDADO', [['Gorjal: desconforto', '0,3', 'color:var(--red2)'], ['Caneleira: corrida', '0,9', 'color:var(--red2)']], C(14) + 40, 740);
     // 15: traço
-    H.item(15, 'trait_desensitized', 'TRAÇO', C(15) + 10, { left: 440, top: 520, size: 200 });
+    H.item(15, 'trait_desensitized', 'TRAÇO', C(15) + 10, { left: 445, top: 520, size: 190 });
     seq(15, 800, ['Dessensibilização', 'Ignora o desconforto']);
     // 16: fecho
     seq(16, 560, ['Tudo de metal?', 'Ou só o que vale?', 'Comenta']);

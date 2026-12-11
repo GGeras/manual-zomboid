@@ -3,6 +3,8 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+
+- 2026-12-11 · jose (Claude) · EP42 v3.1: gancho e fecho mais diretos (roteiro md = ep.json); modais no padrão único (destaque 190, ingrediente 150, ferramenta 120), título com ícone do item, rótulos sem número repetido, desconforto por peça na fila do take 11; take 8 parte de onde o 7 terminou (cenário contínuo).
 - 11/12 EP42 rascunho v3: luz mais forte (perto do EP41), luz das forjas na boca de cada forja, bigorna com a animação de ferreiro do jogo (s_smith), sombra do personagem sob os pés também no piso de pedra.
 - 10/12 EP42 rascunho v2: sem zumbi e sem mochila, desfile (coxote, ombreira, braçal completo, coquilha), olhar na câmera, só idle/andar/martelo, mais itens nos modais, luz do EP41.
 - 2026-12-10 · jose (Claude) · EP42 rascunho v1: cenas 3D na oficina de metal (`projeto/ep42.*`), armaduras do jogo vestidas no personagem (Cuirass_Metal, CoatOfPlates, Gorget com pele; capacete, braçal e caneleira no osso; `PZ.vestir` com folga sobre a jaqueta), voz provisória; inspeção 0 avisos; prévia `ferramentas\previa.bat 42`.

@@ -98,8 +98,8 @@ const shots = [
   // 7 gorjal: martelando na bigorna (perfil: é o trabalho), faísca a cada batida
   (t, f, n, c) => { veste('placas', 'capacete', 'gorjal'); MARTELO.visible = true; pose(S, { x: P.malhar[0], z: P.malhar[1], ry: Math.atan2(P.bigornaTopo[0] - P.malhar[0], P.bigornaTopo[1] - P.malhar[1]), clip: ['s_smith', t, true] });
     { const a = (t % 20) - 8; if (a >= 0) sparks(P.bigornaTopo[0], ANV.userData.h + .01, P.bigornaTopo[1], a, 10, t - a); } foco(c, P.malhar); },
-  // 8 braçal e caneleira: anda até o palco já com elas
-  (t, f, n, c) => { veste(...BASE); vaiE([P.bigorna, [P.bigorna[0], P.palco[1]], P.palco], t); foco(c, aqui()); },
+  // 8 braçal e caneleira: sai de onde o take 7 terminou (junto da bigorna) e anda até o palco já com elas (cenário contínuo)
+  (t, f, n, c) => { veste(...BASE); vaiE([P.malhar, [P.bigorna[0], P.bigorna[1]], [P.bigorna[0], P.palco[1]], P.palco], t); foco(c, aqui()); },
   // 9 desfile: cada peça nova entra num quarto da fala (junto do cartão do item)
   (t, f, n, c) => { const q = Math.min(3, Math.floor(t / (n / 4))), add = [['coxE', 'coxD'], ['ombE', 'ombD'], ['bcE', 'bcD'], ['coquilha']].slice(0, q + 1).flat();
     veste('placas', 'capacete', ...add); parado(P.palco, t); foco(c, P.palco); },
