@@ -9,11 +9,12 @@ Uso (na pasta projeto/):  python pipeline/cinema.py entrada_120fps.mp4 saida.mp4
 """
 import sys, subprocess, json, numpy as np
 
+# v2 (Bruno 13/12): curva de celular depois da vinheta — o vídeo ficava escuro demais no telefone (brilho médio 30–55).
 GRADE = ("split=2[base][hl];[hl]curves=master='0/0 0.6/0 1/1',gblur=sigma=26,colorchannelmixer=rr=1:gg=0.6:bb=0.42[halo];"
          "[base][halo]blend=all_mode=screen:all_opacity=0.35,"
          "curves=master='0/0.03 0.2/0.22 0.5/0.58 0.8/0.88 1/0.98',"
          "colorbalance=rs=-0.04:bs=0.05:rm=0.01:bm=-0.01:rh=0.05:gh=0.02:bh=-0.03,"
-         "eq=saturation=0.86:contrast=1.04,rgbashift=rh=-2:bh=2,vignette=angle=0.32,noise=alls=6:allf=t+u,unsharp=5:5:0.35,format=yuv420p")
+         "eq=saturation=0.86:contrast=1.04,rgbashift=rh=-2:bh=2,vignette=angle=0.32,curves=master='0/0 0.07/0.15 0.22/0.40 0.5/0.69 0.75/0.87 1/0.98',eq=saturation=1.08,noise=alls=6:allf=t+u,unsharp=5:5:0.35,format=yuv420p")
 
 def main():
     a = sys.argv[1:]; src, out = a[0], a[1]

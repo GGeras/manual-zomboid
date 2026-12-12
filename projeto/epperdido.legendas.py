@@ -132,6 +132,10 @@ def montar(voz, txt):
             out.append((w, c, x + lw / 2, y)); x += lw
     return out, lento
 
+# --clarear (Bruno 13/12: "no telefone tem takes muito escuros"): levanta sombras e meios-tons do vídeo já com a cor de cinema
+# (brilho médio de ~30–55 para ~50–85 em 0–255), mantendo preto, contraste e vinheta; vem ANTES das legendas (a letra não muda).
+CLAREAR = "curves=master='0/0 0.07/0.15 0.22/0.40 0.5/0.69 0.75/0.87 1/0.98',eq=saturation=1.08,"
+
 def ms(t):
     return max(0, int(round(t * 1000)))
 
@@ -218,7 +222,7 @@ def main():
     D = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', entrada]))
     fps = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', entrada]).decode().strip()
     CAUDA = 3.0   # encerramento do canal (2,2 s) + respiro, depois do preto do vídeo
-    fc = (f"[0:v]tpad=stop_mode=add:stop_duration={CAUDA}:color=black,subtitles={ass}:fontsdir={fd}[v0];"
+    fc = (f"[0:v]{CLAREAR if '--clarear' in sys.argv else ''}tpad=stop_mode=add:stop_duration={CAUDA}:color=black,subtitles={ass}:fontsdir={fd}[v0];"
           f"[1:v]fps={fps},format=rgba[lo];[v0][lo]overlay=eof_action=pass:enable='gte(t,{D + .25})',format=yuv420p[v];"
           f"[0:a]apad=whole_dur={D + CAUDA}[a0];"
           f"[2:a]atrim=2.5:{2.5 + CAUDA + .5},asetpts=PTS-STARTPTS,volume=-15dB,afade=t=in:d=0.8,afade=t=out:st={CAUDA - 1.3:.2f}:d=1.2,adelay={int((D + .1) * 1000)}|{int((D + .1) * 1000)}[tr];"
