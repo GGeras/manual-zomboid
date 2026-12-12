@@ -4726,6 +4726,24 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_van_seats.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameVanSeats",
    "eps": []
   },
+  "zum-janela-barulho": {
+   "texto": "Quebrar janela atrai zumbis num raio de 10",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoWindow.smashWindow (WorldSoundManager.addSound raio 10, volume 20)",
+   "eps": []
+  },
+  "zum-janela-vida": {
+   "texto": "Janela de vidro simples tem 50 de vida; vidro duplo 100",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoWindow (SinglePaneWindowMaxHealth 50, DoublePaneWindowMaxHealth 100)",
+   "eps": []
+  },
+  "zum-ouvir-audicao": {
+   "texto": "Alcance com que o zumbi ouve um barulho = raio do barulho × audição: Precisa ×3; Normal ×1; Ruim ×0,45 (no padrão, cada zumbi é Normal ou Ruim). Cada andar de diferença conta como 3 quadrados de distância",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): WorldSoundManager.getHearingMultiplier (1 → 3,0; 3 → 0,45; senão 1) + getSoundAttract (z × 3; dist² > (raio×mult)² → 0) + PTBR Sandbox_ZHearing_option1-5",
+   "eps": []
+  },
   "zum-ouvir-frequencia": {
    "texto": "Nem todo passo faz barulho: em pé, 1 em 2; agachado, 1 em (4 + nível de Discrição), até 1 em 12",
    "build": "B42.22",
@@ -4736,6 +4754,12 @@
    "texto": "Barulho dos passos: descalço ×0,5; Gracioso ×0,6; Desastrado ×1,2; Discrição nível 1 ×0,9 até nível 10 ×0,2; Agilidade nível 10 ×0,5; agachado também × Furtividade (0,95 a 0,4)",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.DoFootstepSound(F) (GRACEFUL 0,6, CLUMSY 1,2, sem SHOES 0,5, getLightfootMod, 2−getNimbleMod, getSneakSpotMod)",
+   "eps": []
+  },
+  "zum-ouvir-paredes": {
+   "texto": "Barulho atrai menos atrás de paredes: cômodos diferentes pesam ×1,2 na distância; um dentro de casa e o outro na rua, mais ×1,4",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): WorldSoundManager.getSoundAttract (getRoom diferente ×1,2; um sem room ×1,4)",
    "eps": []
   },
   "zum-ouvir-passos": {
