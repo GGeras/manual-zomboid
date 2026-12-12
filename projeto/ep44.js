@@ -120,7 +120,7 @@ const P_COM = K(5.05, 8.95), RY_COM = Math.PI;          // na frente da cômoda,
 const dir = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 const RY_AX = Math.atan2(AX[0] - P_COM.x, AX[1] - P_COM.z);   // de P_COM para o machado encostado
 const A_TAP = K(1.9, 10.6);                                   // ponta W do tapete (vai e volta da cena da carga): longe da cama (pé em j 9,5)
-const SY = .64;
+const SY = .71;   // v8: cabeça sempre abaixo da faixa das modais (y 510–990)
 const clip = (name, lf, o = {}) => { pose(S, Object.assign({ ry: CAMV }, o, { clip: [name, lf, o.loop !== false, o.up, o.mix] })); PZ.apoiar(S, 0); };
 const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const L = n => PZ.clipLen(n) - 1;
@@ -170,10 +170,10 @@ const TOMADAS = [
   (lf, f, len, c) => { vestir({ jaq: null, pecas: ['colete'] }); mostra(...tira(BASE, 'colete'));
     acoes(lf, P, CAMV, [['idle', 10], ['olha', 30, { d: .7 }], ['s_painarm', null, { peso: .55 }]]); foco(c, P, lf, len, 5.6, 4.9, 0, -.1); },
   // 1 defesa = chance: já no quarto (v4: sem entrar pela porta), confere a própria jaqueta e ajeita na cintura
-  (lf, f, len, c) => { vestir({}); mostra(...BASE); acoes(lf, P, CAMV, [['idle', 12], ['olha', 36, { d: -.7 }], ['olha', 36, { d: .7 }], ['s_tying', 96, { loop: true }], ['s_breath', null]]); foco(c, K(3.5, 10.7), lf, len, 6.6, 6.0); },
+  (lf, f, len, c) => { vestir({}); mostra(...BASE); acoes(lf, P, CAMV, [['idle', 12], ['olha', 36, { d: -.7 }], ['olha', 36, { d: .7 }], ['s_tying', 96, { loop: true }], ['s_breath', null]]); foco(c, K(3.5, 10.7), lf, len, 7.0, 6.5); },
   // 2 cada peça só onde cobre: o conjunto de bombeiro aberto no tapete; ele confere as peças e olha o capacete na cômoda
   (lf, f, len, c) => { vestir({}); mostra(...BASE);
-    acoes(lf, P, CAMV, [['idle', 16], ['olha', 30, { d: .7 }], ['olha', 30, { d: -.7 }], ['vira', 16, { ry: dir(P, P_COM) }], ['olha', 30, { d: .7 }], ['vira', 16, { ry: CAMV }], ['s_tying', 48]]); foco(c, K(3.4, 10.6), lf, len, 6.4, 6.0); },
+    acoes(lf, P, CAMV, [['idle', 16], ['olha', 30, { d: .7 }], ['olha', 30, { d: -.7 }], ['vira', 16, { ry: dir(P, P_COM) }], ['olha', 30, { d: .7 }], ['vira', 16, { ry: CAMV }], ['s_tying', 48]]); foco(c, K(3.4, 10.6), lf, len, 6.9, 6.5); },
   // 3 CONJUNTO BOMBEIRO: veste jaqueta e calça do tapete (gesto de vestir do jogo), vai à cômoda e põe o capacete
   (lf, f, len, c) => { const LI = [JAQ_G, ['vira', 12, { ry: dir(P, P_COM) }], ['anda', null, { p: P_COM }], ['vira', 8, { ry: RY_COM }], CAP_G, ['vira', 14, { ry: CAMV }], ['s_thumbsup', null]];
     const a = lf >= quando(LI, 0, .55, P), b = lf >= quando(LI, 4, .5, P); vestir({ jaq: a ? 'bombeiro' : 'padrao', pecas: [...(a ? ['calB'] : []), ...(b ? ['capB'] : [])] });

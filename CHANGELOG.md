@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 12/12 (Bruno) EP44 rascunho v8 (refino geral): câmera mais baixa no vídeo todo (cabeça do personagem nunca atrás das modais; medido quadro a quadro), cenas 1–2 um pouco mais abertas (calça no tapete inteira), títulos longos (PARA REMENDAR, PRÓS E CONTRAS, PELE DE OVELHA, DESCONFORTO) menores para não encostar na borda.
 - 12/12 (Bruno) EP44 rascunho v7: todas as modais num modelo só (mesma caixa e faixa, título em barra, ícone 88 px, texto 36 px, valor verde/vermelho); aba Proteção na mesma largura com legenda das peças; quadro final com título.
 - 12/12 (Bruno) EP44 rascunho v6: Calça Militar - Camuflagem Verde no conjunto militar (malha de chão + textura do jogo, fato em info-validada/roupa.md), ícones e texto das modais maiores.
 - 2026-12-12 · bruno (Claude) · EP44 rascunho v5: `s_lookleft/right` (pose de joelho dobrado, "sentado") trocados por virar o corpo (`olha`); dor no braço do gancho mais leve (braço não atravessa o tronco); Machado de Bombeiro deitado no chão, pego e devolvido abaixando (novo `s_pickup` = Bob_FishingPickup).
