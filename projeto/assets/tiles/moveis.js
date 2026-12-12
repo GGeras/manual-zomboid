@@ -3,7 +3,7 @@
 //   pt (PT-BR de Translate/PTBR/Moveables.json; null = o jogo não tem), d (direção -> sprite, ou [[sprite, x, y]] pela SpriteGridPos), b (sprite -> borda:
 //   doorW/N, windowW/N, curtain*, attached*), enc (HEURÍSTICA, não é propriedade do jogo: container de encostar na parede ou tileset de bancada/pia/estante),
 //   senta (assento de sentar/deitar), cama (BedType), ab (porta aberta W/N), est (janela: aberta/quebrada/semvidro pelos *TileOffset do jogo),
-//   m3d (porta 3D: glb em assets/pz/portas.js, tex = sprite do jogo ou textura IsoObject, t/r/s/anim de spriteModels.txt e do jar), sem3d (por que não tem 3D),
+//   m3d (porta 3D: glb em assets/pz/portas_moveis.js, tex = sprite do jogo ou textura IsoObject, t/r/s/anim de spriteModels.txt e do jar), sem3d (por que não tem 3D),
 //   modelo (o jogo desenha um item 3D no lugar do sprite; aqui fica o sprite), v (variante).
 // Janela e escada: sem 3D (o jogo não tem .glb de janela; stairs3/stairs4.glb não têm textura e só servem de profundidade).
 // Fora (4275 peça sem nome ou não removível (sem CustomName/IsMoveAble: pedaço de cenário); 1079 placa/cartaz/aviso (texto em inglês na arte, baixa relevância); 10 porta/portão aberto (estado aberto de outra porta, spriteModels.txt animation = Close)).
