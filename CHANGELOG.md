@@ -4,6 +4,7 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 
 ## 2026-12
 - 2026-12-12 · bruno (Claude) · Mapas: 3 lugares montados na Sandbox entram no catálogo (`cenario.sb_*`, cenas em `projeto/assets/sandbox/`): Ferro-velho da rodovia, Acampamento na mata, Casa de subúrbio no inverno; mapa grande pelo `montarSandbox` (`catalogo.js`, `catalogo.py`, `previas_catalogo.py`).
+- 2026-12-12 · bruno (Claude) · Catálogo: +24 texturas principais do jogo (meio-fio puro/diagonal/misturado, faixas de rua, grama nova, neve no telhado 30°, carpete estampado, construção/carpintaria do jogador, escadas) via `texturas_jogo.py`; textura 126 → 150, "a revisar".
 - 12/12 (Bruno): `buscar_todos.py` (todas as frentes 3D do jogo em fila) + `add_roupas.py` (+764), `add_isofixos.py` (+36 rampas/escadas/cortina), `add_manequins.py` (+6), base comum `lote3d.py`; móveis atualizados.
 - 2026-12-12 · bruno (Claude) · Texturas novas: `meta.js` dos sprites refeito (as 98 prévias tinham saído pretas); `texturas_jogo.py` passa a rodar `tiles_meta.py` depois de extrair.
 - 12/12 (Bruno): busca de modelos do jogo (`add_itens.py`): +585 objetos 3D novos (total 2263) no catálogo, para aprovação na Central.
