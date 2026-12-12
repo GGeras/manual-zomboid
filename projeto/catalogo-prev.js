@@ -8,7 +8,7 @@
 import { setCam, pose, light, S, Z, PZ, THREE, scene, strike, shoveAt, stompAt, zWalk, burst, puff, flashAt, swoosh, hitFx } from './engine.js';
 import * as CEN from './cenarios.js';
 import { fire, rain, inHand, inHandL, bottle, itGas, collector, COL, pot, potAt, tub, itPlanks, itNails, itBags, itMag, itScrap, house, HX, HZ, river, RVX, RVZ } from './sets.js';
-import { cena, MOVEIS, movelDe, ORIENT0 } from './tiles.js';
+import { cena, MOVEIS, movelDe, ORIENT0, WALL_H } from './tiles.js';
 import { TEXTURAS, spritesDe } from './texturas.js';
 import { moodleHTML, moodleBalanco } from './moodle.js';
 import { luz } from './luz.js';
@@ -370,6 +370,20 @@ function movelJogo(nome) {
   const fora = o && (o.tipo === 'porta' && /fences|garage/.test(nome)), chao = fora ? CEN.PISO.grama : CEN.PISO.madeira;
   C.chao(chao, -4, -4, 4, 4);
   if (!o) { C.obj(nome, 0, 0, { w: .9, d: .9 }); }
+  else if (o.garagem) {   // portão de garagem: as 3 peças do jogo (GarageDoor 1/2/3) lado a lado na parede W; fechado e aberto (4/5/6)
+    const lado = l => { const ps = pecas(l); return ps.map(([n, , j]) => C.parede('W', n, 0, ps.length - 2 - j, { off: .02 })); };
+    const f3 = o.m3d && Array.isArray(o.m3d.W) ? o.m3d.W.filter(([, m]) => temPorta3d(m)) : [];
+    h = 7; ci = -.6;
+    if (f3.length) {   // portão duplo com as folhas 3D do jogo: cada folha na sua peça, abre (Open) e fecha (Close) junto
+      const n = pecas(o.d.W).length, o0 = C.at(0, 0);
+      const PS = f3.map(([q, m]) => { const P = porta3d(m), a = C.at(0, n - 2 - q); P.g.position.x += a.x - o0.x; P.g.position.z += a.z - o0.z; C.G.add(P.g); return P; });
+      const TF = Math.round(Math.max(...PS.map(P => P.dur('Close'))) * 30) || 14;
+      FR = 120; anima = f => PS.forEach(P => f < 12 ? P.set('Open', 0) : f < 70 ? P.set('Open', (f - 12) / 30) : P.set('Close', Math.min(TF, f - 70) / 30));
+    } else {
+    const fe = lado(o.d.W), ab = o.ab && o.ab.W && !o.duplo ? lado(o.ab.W) : [];   // duplo sem 3D: folha aberta do jogo fica fora do ladrilho (só o fechado)
+    if (ab.length) { FR = 90; anima = f => { fe.forEach(m => { m.visible = f < 45; }); ab.forEach(m => { m.visible = f >= 45; }); }; }
+    }
+  }
   else if (o.tipo === 'porta' || o.tipo === 'janela') {
     const W = PAREDE_JOGO.W, spr = o.d.W, m3 = o.m3d && temPorta3d(o.m3d.W) && o.m3d.W;
     if (!fora) for (let j = -1; j <= 1; j++) C.parede('W', j ? W[0] : W[o.tipo === 'porta' ? 1 : 2], 0, j);
@@ -382,7 +396,12 @@ function movelJogo(nome) {
       if (ab) { FR = 90; anima = f => { fe.visible = f < 45; ab.visible = f >= 45; }; }
     } else {   // janela: os estados do jogo (OpenTileOffset, SmashedTileOffset, GlassRemovedOffset), 30 quadros cada
       const est = [spr, ...['aberta', 'quebrada', 'semvidro'].map(k => o.est && o.est[k] && o.est[k].W).filter(Boolean)].map(n => C.parede('W', n, 0, 0, { off: .02 }));
-      FR = 30 * est.length; anima = f => est.forEach((m, k) => { m.visible = k === Math.min(est.length - 1, Math.floor(f / 30)); });
+      if (o.cima) {   // janela alta: a parte de cima no andar de cima (SpriteGridPos x,y,1 do jogo), com os mesmos estados quando o jogo tem
+        const cs = [o.cima.W, ...['aberta', 'quebrada', 'semvidro'].map(k => o.est && o.est[k] ? (o.cima[k] || o.cima.W) : null).filter(Boolean)]
+          .map(n => C.parede('W', n, 0, 0, { off: .02, y: WALL_H }));
+        est.forEach((m, k) => { const c = cs[k]; m.userData.cima = c; }); h = 7.5;
+      }
+      FR = 30 * est.length; anima = f => est.forEach((m, k) => { m.visible = k === Math.min(est.length - 1, Math.floor(f / 30)); if (m.userData.cima) m.userData.cima.visible = m.visible; });
     }
   } else if (o.tipo === 'escada') {   // stairsB/M/T: base a leste, topo a oeste (W) / base ao sul, topo ao norte (N)
     const [b, m, t] = o.d.W; [[t, -1], [m, 0], [b, 1]].forEach(([n, i]) => C.obj(n, i, 0, { w: 1, d: 1 })); h = 6; cj = 0;

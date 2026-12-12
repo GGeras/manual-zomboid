@@ -137,10 +137,52 @@ def montar():
         T = ts[tsn]; tl = T['t']; nomes = sorted((s for s in tl if s in pack), key=lambda s: tl[s]['i'])
         por_i = {tl[s]['i']: s for s in nomes}
         usados = set()
+        # portão de garagem: o jogo divide em 3 ladrilhos (GarageDoor 1/2/3 = esquerda/meio/direita fechado, 4/5/6 = aberto, CutawayHint
+        # GarageDoorLeft/Middle/Right). Vira 1 objeto só: d = 3 peças em linha na parede (W ao longo de y, N ao longo de x), ab = as 3 abertas.
+        def tres(i, k0):   # a peça k0 (1 ou 4) e as duas seguintes, mesma parede
+            e = [por_i.get(i + q) for q in range(3)]
+            return e if all(x and tl[x].get('GarageDoor') == str(k0 + q) for q, x in enumerate(e)) else None
+        for s in nomes:
+            p = tl[s]
+            if p.get('GarageDoor') != '1' or 'doorW' not in p: continue
+            i = p['i']; fW, fN = tres(i, 1), tres(i + 3, 1)
+            if not fW: continue
+            aW, aN = tres(i + 8, 4), tres(i + 11, 4)
+            fN = fN if fN and 'doorN' in tl[fN[0]] else None; aN = aN if fN and aN and 'doorN' in tl[aN[0]] else None
+            lin = lambda l, d: [[x, 0, q] if d == 'W' else [x, q, 0] for q, x in enumerate(l)]
+            o = {'tipo': 'porta', 'g': 'porta', 'n': 'Garage Door', 'pt': pt(p.get('GroupName'), 'Garage Door') or pt(None, 'Door'), 'garagem': 1,
+                 'd': {'W': lin(fW, 'W'), **({'N': lin(fN, 'N')} if fN else {})},
+                 'ab': {k: lin(v, k) for k, v in (('W', aW), ('N', aN)) if v},
+                 'b': {**{x: 'W' for x in fW + (aW or [])}, **{x: 'N' for x in (fN or []) + (aN or [])}}}
+            usados.update(x for l in (fW, fN, aW, aN) if l for x in l); objs[s] = o
+        # portão duplo (cerca, troncos): o jogo divide em 4 ladrilhos por parede (DoubleDoor 1..4 = fechado, da ponta 1 à ponta 4;
+        # 5..8 = as mesmas folhas abertas), num bloco de 16 sprites com o W e o N. Vira 1 objeto: 4 peças em linha, fechado e aberto.
+        blocos = collections.defaultdict(dict)
+        for s in nomes:
+            p = tl[s]
+            if p.get('DoubleDoor', '').isdigit() and s not in usados:
+                dd = 'W' if 'doorW' in p else 'N' if 'doorN' in p else None
+                if dd: blocos[p['i'] // 16].setdefault(dd, {})[int(p['DoubleDoor'])] = s
+        for b, dirs in sorted(blocos.items()):
+            W = dirs.get('W', {})
+            if not all(k in W for k in (1, 2, 3, 4)): continue
+            lin = lambda m, k0, d: [[m[k], 0, k - k0] if d == 'W' else [m[k], k - k0, 0] for k in range(k0, k0 + 4) if k in m]
+            o = {'tipo': 'porta', 'g': 'porta', 'n': tl[W[1]].get('CustomName') or 'Double Door', 'pt': pt(tl[W[1]].get('GroupName'), tl[W[1]].get('CustomName') or 'Door'),
+                 'garagem': 1, 'duplo': 1, 'd': {}, 'ab': {}, 'b': {}}
+            for d, m in dirs.items():
+                if all(k in m for k in (1, 2, 3, 4)):
+                    o['d'][d] = lin(m, 1, d)
+                    if all(k in m for k in (5, 6, 7, 8)): o['ab'][d] = [[m[k], 0, 8 - k] if d == 'W' else [m[k], 8 - k, 0] for k in (8, 7, 6, 5)]   # aberto: 8 na ponta da 1, 5 na da 4
+                    o['b'].update({x: d for x in m.values()}); usados.update(m.values())
+                    # folhas 3D do jogo (spriteModels.txt: as peças das pontas têm a malha .glb da folha inteira)
+                    f3 = [[k - 1, p3d(tsn, T, m[k])] for k in (1, 2, 3, 4)]
+                    f3 = [[q, v] for q, v in f3 if v and 'glb' in v and v.get('anim') == 'Open']
+                    if f3: o.setdefault('m3d', {})[d] = f3
+            objs[W[1]] = o
         # portas: 1 por sprite doorW (fechada W) + N fechada, W/N abertas (+2/+3 do conjunto)
         for s in nomes:
             p = tl[s]
-            if 'doorW' not in p: continue
+            if 'doorW' not in p or s in usados: continue
             i = p['i']; base = i // 4 * 4 if (SM.get((tsn, i % T['n'], i // T['n'])) or {}).get('runtime', '').startswith('standard') else i
             n = next((por_i[k] for k in (i + 1, i - 1, i + 3) if k in por_i and 'doorN' in tl[por_i[k]]), None)
             ab = {}
@@ -166,14 +208,27 @@ def montar():
         for s in nomes:
             p = tl[s]
             if 'windowW' not in p or p['i'] in alvo: continue
+            if p.get('SpriteGridPos', '').count(',') == 2: continue   # peça do andar de cima: entra junto com a de baixo (abaixo)
             i = p['i']; n = next((por_i[k] for k in (i + 1, i - 1) if k in por_i and 'windowN' in tl[por_i[k]]), None)
             est = {}
             for k, nm in (('OpenTileOffset', 'aberta'), ('SmashedTileOffset', 'quebrada'), ('GlassRemovedOffset', 'semvidro')):
                 if k in p and int(p[k]) and i + int(p[k]) in por_i: est[nm] = {'W': por_i[i + int(p[k])], **({'N': por_i[tl[n]['i'] + int(p[k])]} if n and tl[n]['i'] + int(p[k]) in por_i else {})}
+            # janela alta (igreja): o jogo põe a parte de cima no andar de cima (SpriteGridPos x,y,1), mesmo GroupName/CustomName/Facing
+            chave = lambda q: (q.get('GroupName'), q.get('CustomName'), q.get('Facing'))
+            gp = p.get('SpriteGridPos')
+            cima = next((x for x in nomes if gp and tl[x].get('SpriteGridPos') == gp + ',1' and chave(tl[x]) == chave(p) and 'windowW' in tl[x]
+                         and tl[x].get('SmashedTileOffset') == p.get('SmashedTileOffset')), None) if gp else None
             sp = [s] + ([n] if n else []) + [x for e in est.values() for x in e.values()]; usados.update(sp)
             objs[s] = {'tipo': 'janela', 'g': 'janela', 'n': ' '.join(x for x in (p.get('GroupName'), p.get('CustomName')) if x) or 'Window',
                        'pt': pt(p.get('GroupName'), p.get('CustomName')), 'd': {'W': s, **({'N': n} if n else {})}, 'est': est,
                        'b': {s: 'W', **({n: 'N'} if n else {})}}
+            if cima:
+                cn_ = next((por_i[k] for k in (tl[cima]['i'] + 1, tl[cima]['i'] - 1) if k in por_i and 'windowN' in tl[por_i[k]]), None)
+                c = {'W': cima, **({'N': cn_} if cn_ else {})}
+                for k, nm in (('OpenTileOffset', 'aberta'), ('SmashedTileOffset', 'quebrada'), ('GlassRemovedOffset', 'semvidro')):
+                    q = tl[cima]
+                    if k in q and int(q[k]) and tl[cima]['i'] + int(q[k]) in por_i: c[nm] = por_i[tl[cima]['i'] + int(q[k])]
+                objs[s]['cima'] = c; usados.update(v for v in c.values())
         if exc: continue
         # escadas: stairsB/M/T × W/N (3 ladrilhos por direção)
         esc = {}
@@ -218,11 +273,14 @@ def montar():
             objs[anc] = o
     return objs, fora, glbs
 
+def m3ds(o):   # malhas 3D de um objeto: {dir: m} ou, no portão duplo, {dir: [[peça, m], ...]}
+    return [x for v in (o.get('m3d') or {}).values() for x in ([y[1] for y in v] if isinstance(v, list) else [v])]
+
 def sprites(o):
     out = []
     for v in list(o['d'].values()) + list(o.get('ab', {}).values()) + [x for e in o.get('est', {}).values() for x in e.values()]:
         out += [v] if isinstance(v, str) else [x[0] if isinstance(x, list) else x for x in v]
-    for m in (o.get('m3d') or {}).values():
+    for m in m3ds(o):
         if m and 'glb' in m and '/' not in m['tex']: out.append(m['tex'])
     return list(dict.fromkeys(out))
 
@@ -236,11 +294,11 @@ if __name__ == '__main__':
         subprocess.run([sys.executable, os.path.join(HERE, 'tiles_meta.py'), TILES], check=True)
     # portas.js: malhas .glb (já no formato do runtime) + texturas do jogo que não são sprite (portões: IsoObject/MODELS_*)
     P = {'mesh': {}, 'tex': {}}
-    glbs = {m['glb'] for o in objs.values() for m in (o.get('m3d') or {}).values() if m and 'glb' in m}   # só as malhas usadas
+    glbs = {m['glb'] for o in objs.values() for m in m3ds(o) if m and 'glb' in m}   # só as malhas usadas
     for g in sorted(glbs):
         m, _ = glbparse.malha(os.path.join(MEDIA, 'models_X', 'IsoObject', g + '.glb')); P['mesh'][g] = m
     for o in objs.values():
-        for m in (o.get('m3d') or {}).values():
+        for m in m3ds(o):
             if m and 'glb' in m and '/' in m['tex'] and m['tex'] not in P['tex']:
                 P['tex'][m['tex']] = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(MEDIA, 'textures', m['tex'] + '.png'), 'rb').read()).decode()
     open(os.path.join(PROJ, 'assets', 'pz', 'portas_moveis.js'), 'w', encoding='utf-8', newline='\n').write(

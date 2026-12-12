@@ -7,7 +7,48 @@
  "musica": "barricading",
  "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
  "musica_lufs": -33,
- "sfx": [],
+ "sfx": [
+  [
+   "BH_MalePlayer_SubtleBoredSigh_01",
+   {
+    "c": 7,
+    "dt": 1.6
+   },
+   -12
+  ],
+  [
+   "BH_MalePlayer_SubtleSadSigh_01",
+   {
+    "c": 8,
+    "dt": 1.2
+   },
+   -12
+  ],
+  [
+   "PZ_ClothesRipping",
+   {
+    "c": 9,
+    "k": 0.78
+   },
+   -14
+  ],
+  [
+   "male_outofbreath_01",
+   {
+    "c": 15,
+    "k": 0.82
+   },
+   -14
+  ],
+  [
+   "BH_MalePlayer_SubtleReliefSigh_01",
+   {
+    "c": 16,
+    "dt": 0.8
+   },
+   -12
+  ]
+ ],
  "capa": {
   "t": 3.0,
   "zoom": 1.15,
@@ -34,14 +75,15 @@
   "sem_sufixo": true,
   "gancho": "O colete que segura 80% da mordida não protege o seu braço.",
   "pontos": [
-   "Cada peça só protege onde cobre",
-   "Bombeiro + Receptor + Hóquei: golpe 30% mais lento",
+   "Cada peça só protege onde cobre; a cabeça, só o capacete",
+   "Bombeiro: cobre tudo, mas golpe −10%, visão −25% e desconforto",
+   "Militar: colete segura bala, golpe só −3%",
    "Couro: 20/40, sem desconforto e remenda",
    "Roupa vestida pesa só 30%"
   ],
-  "pergunta": "Tanque, couro ou militar?"
+  "pergunta": "Bombeiro, militar ou couro?"
  },
- "roteiro": "[confiante] Esse colete segura oitenta por cento da mordida. E não protege o seu braço.\n[confiante] No Zomboid, a defesa da roupa é a chance de a mordida ou o arranhão não passar. E as camadas somam, até cem.\n[confiante] Mas cada peça só protege onde cobre. Jaqueta: tronco, braços e pescoço. Calça: virilha e pernas. Colete: só o tronco.\n[confiante] Quer bloquear tudo? Jaqueta de Bombeiro: cinquenta de mordida, setenta de arranhão, com braço e pescoço.\n[confiante] Com o Colete de Receptor por cima, o tronco chega no máximo: cem.\n[confiante] Nas mãos, as Luvas de Hóquei no Gelo: oitenta e cem.\n[confiante] O preço: cada uma dessas três deixa o seu golpe dez por cento mais lento. Juntas, trinta.\n[confiante] E elas somam desconforto. O jogo avisa: você fica desconfortável e infeliz.\n[confiante] Esquentam também: no calor, roupa grossa pede tirar camadas.\n[confiante] E nenhuma delas pode ser remendada. Mesmo quando segura a mordida, a roupa pode furar.\n[confiante] O outro lado é o couro. Jaqueta e calça de couro: vinte e quarenta. Golpe só três por cento mais lento, sem desconforto, e remenda com tiras de couro.\n[confiante] No meio, a Jaqueta Militar: trinta e cinquenta, sem desconforto, os mesmos três por cento, e remenda com pano.\n[confiante] No frio, Pele de Ovelha: vinte e quarenta, e a calça isola ao máximo. A Acolchoada esquenta mais, mas segura só dez de mordida.\n[confiante] E o peso? Roupa vestida pesa só trinta por cento: a Jaqueta de Bombeiro, de quatro, vira um vírgula dois.\n[confiante] O que deixa lento é o peso: com muita peça e mochila cheia, o moodle de Carga aparece, e cada nível dele tira velocidade do seu passo.\n[confiante] Quem tem Dessensibilização ignora o desconforto. Para esse, o tanque sai mais barato.\n[confiante] Tanque, couro ou militar? Comenta qual você veste.",
+ "roteiro": "[confiante] Esse colete segura oitenta por cento da mordida. E não protege o seu braço.\n[confiante] No Zomboid, a defesa da roupa é a chance de a mordida ou o arranhão não passar. E as camadas somam, até cem.\n[confiante] Mas cada peça só protege onde cobre. Jaqueta: tronco, braços e pescoço. Calça: virilha e pernas. E a cabeça? Só o capacete.\n[confiante] O conjunto de bombeiro: capacete, setenta e oitenta. Jaqueta, cinquenta e setenta. Calça, vinte e trinta.\n[confiante] O preço: o capacete fecha um quarto da sua visão, a jaqueta deixa o golpe dez por cento mais lento, e o conjunto já dá desconforto leve.\n[confiante] Quer o máximo? Colete de Receptor por cima, e o tronco chega a cem. Nas mãos, Luvas de Hóquei no Gelo: oitenta e cem.\n[confiante] Mas jaqueta, colete e luvas tiram dez por cento cada do golpe. Juntas, trinta.\n[confiante] E o desconforto soma. O jogo avisa: você fica desconfortável e infeliz.\n[confiante] Esquentam também: no calor, roupa grossa pede tirar camadas.\n[confiante] E nenhuma dessas peças pode ser remendada. Mesmo quando segura a mordida, a roupa pode furar.\n[confiante] O conjunto militar: capacete, setenta e oitenta. Botas militares, cem nos pés. E o colete balístico segura cem contra bala.\n[confiante] A vantagem: o golpe perde só três por cento. A desvantagem: o capacete também fecha a visão, e capacete e colete juntos já dão desconforto.\n[confiante] O outro lado é o couro. Jaqueta e calça de couro: vinte e quarenta. Golpe só três por cento mais lento, sem desconforto, e remenda com tiras de couro.\n[confiante] No frio, Pele de Ovelha: vinte e quarenta, e a calça isola ao máximo. A Acolchoada esquenta mais, mas segura só dez de mordida.\n[confiante] E o peso? Roupa vestida pesa só trinta por cento: a Jaqueta de Bombeiro, de quatro, vira um vírgula dois.\n[confiante] O que deixa lento é o peso: com muita peça e mochila cheia, o moodle de Carga aparece, e cada nível dele tira velocidade do seu passo.\n[confiante] Quem tem Dessensibilização ignora o desconforto. Para esse, o tanque sai mais barato.\n[confiante] Bombeiro, militar ou couro? Comenta qual você veste.",
  "fatos": [
   "rou-cobre",
   "rou-tabela",
@@ -53,6 +95,10 @@
   "cost-segurou-furou",
   "rou-peso-vestida",
   "rou-lenta-peso",
-  "rou-desconforto-soma"
+  "rou-desconforto-soma",
+  "rou-capacete",
+  "rou-visao",
+  "rou-conjunto-bombeiro",
+  "rou-conjunto-militar"
  ]
 }

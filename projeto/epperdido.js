@@ -6,6 +6,7 @@
 // sem deslizar); eles nunca param com a animação de andar; transições entre clipes misturadas (mix do pz.js); ele olha para trás ao levantar.
 import { THREE, PZ, pose, S, Z, U, livre, camP, scene, hemi, sun, puff } from './engine.js';
 import { run } from './ep3d.js';
+import { criarCameras, takesDoPlano } from './cinema/cameras.js';
 import { modoFP, fpCamera, tileLuz } from './tiles.js';
 import { floresta, raio, clarao } from './cenarios.js';
 import { rain } from './sets.js';
@@ -294,52 +295,14 @@ const olhar = (olho, alvo, f, fov = 50, a = 0) => { const o = olho.clone().add(m
   const al = TAPA_ALVO || alvo; if (MEDIR) { MEDIR.push([o.clone(), al.clone()]); return; } if (OCULTAS) PLACAS.forEach(([m], i) => { m.visible = !OCULTAS.has(i) && !m.userData.fora; }); fpCamera(camP); rain(alvo.x, alvo.z, f, 1); CIG_FP = o.distanceTo(cabeca()) < .35; if (CIG_FP) { CIG_BOCA.visible = false; BRASA.material.opacity = 0; } };   // 1ª pessoa: o cigarro não entra na lente
 const FW = V(DIR.x, 0, DIR.y), LADO = V(DIR.y, 0, -DIR.x);   // frente dele / lado direito
 const cabeca = () => S.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3());
-// 1ª pessoa sentado: cabeça escondida, olho na frente do rosto; yaw/pitch relativos à frente dele
-const primeira = (f, yaw, pitch, fov = 72) => { semCabeca(true); const o = cabeca().add(V(0, .1, 0)).addScaledVector(V(Math.sin(RY + yaw), 0, Math.cos(RY + yaw)), .2);
-  const d = V(Math.sin(RY + yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(RY + yaw) * Math.cos(pitch)); olhar(o, o.clone().add(d), f, fov); };
-// 1ª pessoa andando: olho acima e um pouco atrás da cabeça escondida, olhando para baixo e à frente: ombros, braços e botas no quadro
 let TAPA_ALVO = null;   // 1ª pessoa: o alvo que não pode ser tapado é ele mesmo
-const andando = (f, yaw, pitch) => { semCabeca(true); const fr = V(Math.sin(RY + yaw), 0, Math.cos(RY + yaw)), o = cabeca().add(V(0, .05, 0)).addScaledVector(fr, .14);
-  const d = V(fr.x * Math.cos(pitch), Math.sin(pitch), fr.z * Math.cos(pitch)); olhar(o, o.clone().add(d), f, 86); };
 const PRETO = document.getElementById('preto');
 const GRAO = document.getElementById('grao'), GX = GRAO.getContext('2d'), GI = GX.createImageData(GRAO.width, GRAO.height);
 const grao = f => { let r = (Math.floor(f) * 2654435761) >>> 0; const d = GI.data;
   for (let i = 0; i < d.length; i += 4) { r ^= r << 13; r ^= r >>> 17; r ^= r << 5; const v = (r >>> 0) & 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } GX.putImageData(GI, 0, 0); };
-const p01 = (lf, len) => lf / Math.max(len, 1);
-
-const TAKES = [
-  // 0 — MAPA, por cima: a clareira na chuva, ele pequeno sentado no meio; os zumbis saindo da mata. Desce devagar até ele.
-  (lf, f, len) => { const p = mundo(f), k = sm(p01(lf, len)), alvo = V(p.x, .3, p.z);
-    olhar(alvo.clone().addScaledVector(BK, lerp(24, 11, k)).add(V(0, lerp(12.5, 6.2, k), 0)), alvo, f, 46); },   // Bruno 12/12: mais distância que altura (ângulo raso pega a neblina em camadas)
-  // 1 — 3ª PESSOA, baixa e de lado: sentado na lama, cabeça baixa, a chuva caindo nele
-  (lf, f, len) => { const p = mundo(f), k = p01(lf, len), alvo = V(p.x, .55, p.z);
-    olhar(alvo.clone().addScaledVector(LADO, lerp(2.4, 1.9, k)).addScaledVector(FW, 1.1).add(V(0, .05, 0)), alvo, f, 38, .006); },
-  // 2 — 1ª PESSOA, sentado: olha para a esquerda, para a direita… só árvore. A mão e o joelho no quadro.
-  (lf, f, len) => { mundo(f); const yaw = lerp(0, -.85, sm((lf - 14) / 30)) + lerp(0, 1.6, sm((lf - 58) / 34)) - lerp(0, .75, sm((lf - 104) / 18));
-    primeira(f, yaw, -.42 + sm((lf - 20) / 40) * .22 - sm((lf - 100) / 18) * .22, 74); },
-  // 3 — PELOS ZUMBIS: por trás do ombro de um deles, ele ao fundo, sentado; a câmera anda junto com o zumbi
-  (lf, f, len) => { const p = mundo(f), k = p01(lf, len), q = naTraj(ZTRAJ[8], f), zp = V(q.x, 0, q.z), para = V(p.x - q.x, 0, p.z - q.z).normalize(), ld = V(para.z, 0, -para.x);
-    olhar(zp.clone().addScaledVector(para, -1.1).addScaledVector(ld, .38).add(V(0, 1.68, 0)), V(p.x, .6, p.z).lerp(V(q.x, 1.3, q.z), .22), f, lerp(40, 32, k), .006); },
-  // 4 — LEVANTA: câmera baixa na frente dele; ele se levanta devagar, olha para trás (os zumbis); relâmpago e trovão
-  (lf, f, len) => { const p = mundo(f), k = p01(lf, len), alvo = V(p.x, lerp(.6, 1.2, sm((lf - 14) / 70)), p.z);
-    olhar(V(p.x, 0, p.z).addScaledVector(FW, lerp(2.6, 2.2, k)).addScaledVector(LADO, .4).add(V(0, .45, 0)), alvo, f, 46); },
-  // 5 — O CIGARRO: 3ª pessoa de frente, bem perto do rosto. Leva o cigarro à boca, acende (a chama ilumina o rosto sujo), baixa a mão e solta a fumaça
-  (lf, f, len) => { const p = mundo(f), k = sm(p01(lf, len)), h = cabeca();
-    olhar(h.clone().addScaledVector(FW, lerp(1.45, 1.15, k)).addScaledVector(LADO, .3).add(V(0, -.02, 0)), h.clone().add(V(0, -.12, 0)), f, 38, .004); },
-  // 6 — 1ª PESSOA andando para dentro da mata: ombros e botas no quadro, a cabeça baixa
-  (lf, f, len) => { mundo(f); andando(f, Math.sin(lf / 24) * .08, -1.1 + Math.sin(lf / 17) * .03); },
-  // 7 — MAPA, por cima: ele entra na mata e os zumbis vêm atrás, em leque
-  (lf, f, len) => { const p = mundo(f), k = sm(p01(lf, len)), alvo = V(p.x, .3, p.z).addScaledVector(BK, 2.5);
-    olhar(alvo.clone().addScaledVector(BK, lerp(10, 12, k)).add(V(0, lerp(11, 14, k), 0)), alvo, f, 54); },
-  // 8 — 3ª PESSOA de frente (medo: câmera tremida): ele para, põe as mãos na cabeça; os zumbis aparecem atrás dele; a câmera fecha
-  (lf, f, len) => { const p = mundo(f), k = easeOut(p01(lf, len)), alvo = V(p.x, 1.3, p.z);
-    TREME = .004 + .012 * sm((lf - 24) / 40);
-    olhar(V(p.x, 1.5, p.z).addScaledVector(FW, lerp(2.9, 1.6, k)).addScaledVector(LADO, -.35), alvo, f, lerp(44, 34, k), .008); TREME = 0; },
-  // 9 — MAPA final: a câmera sobe, ele some entre as árvores, os zumbis atrás; tudo vai para o preto
-  (lf, f, len) => { const p = mundo(f), k = sm(p01(lf, len)), alvo = V(p.x, .3, p.z);
-    olhar(alvo.clone().addScaledVector(BK, lerp(6, 10, k)).add(V(0, lerp(7, 18, k), 0)), alvo, f, 50);
-    PRETO.style.opacity = sm((lf - (len - 45)) / 40); },
-];
+// ---------- câmeras: biblioteca de cinema (cinema/cameras.js); os planos e os números de cada um ficam em epperdido.plano.json ----------
+const CAM = criarCameras({ mundo, olhar, cabeca, semCabeca, ry: RY, treme: a => { TREME = a; }, zumbi: (f, i) => naTraj(trajetos()[i], f) });
+const TAKES = takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } });
 // vegetação que tapa a câmera em QUALQUER momento do plano some o plano todo (antes sumia e voltava no meio = piscava)
 const ocultasDo = (i, fn, f0, len, c) => { if (OCULTAS_PLANO[i]) return OCULTAS_PLANO[i]; MEDIR = [];
   for (let l = 0; l <= len; l += 4) fn(l, f0 + l, len, c); fn(len, f0 + len, len, c); const pts = MEDIR; MEDIR = null; const set = new Set();

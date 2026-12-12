@@ -225,6 +225,12 @@
     "09"
    ]
   },
+  "agua-sede-limiar": {
+   "texto": "Sede (escala 0–1): Sede Leve acima de 0,12, Com Sede acima de 0,25, Sede Intensa acima de 0,7, Morrendo de Sede acima de 0,84 (Com Sede é o nível mais longo)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): MoodleStat THIRST + Moodle.Update",
+   "eps": []
+  },
   "ani-agua-botao-direito": {
    "texto": "Água no cocho: botão direito no cocho e escolher a opção de adicionar água; cocho leva comida OU água, nunca os dois",
    "build": "B42.22.2",
@@ -1305,6 +1311,12 @@
     "17"
    ]
   },
+  "barr-resistencia": {
+   "texto": "Vida de cada barricada: tábua 1.000 (até 4 por lado); barras de metal 3.000; chapa de metal 5.000 (chapa danificada 2.500)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoBarricade (PLANK_HEALTH, METAL_BAR_HEALTH, METAL_HEALTH, METAL_HEALTH_DAMAGED, MAX_PLANKS)",
+   "eps": []
+  },
   "barr-saida": {
    "texto": "Corda de Lençol presa com martelo + prego em janela SEM barricada; 1 por andar",
    "build": "B42.22",
@@ -1473,6 +1485,12 @@
     "23"
    ]
   },
+  "carga-moodle": {
+   "texto": "Moodle tira capacidade de carga: Fome e Sede nível 2 −1, níveis 3 e 4 −2; Doença 2 −1, 3 −2, 4 −3; Ferimentos 2 −1, 3 −2, 4 −3; Sangramento nível 2 a 4 −1. Somam",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.UpdateStrength (MoodleType HUNGRY/THIRST/SICK/BLEEDING/INJURED, setMaxWeight)",
+   "eps": []
+  },
   "carga-moodles": {
    "texto": "Fome, sede, doença, sangramento e ferimento reduzem a capacidade de carga",
    "build": "B42.20.4",
@@ -1488,6 +1506,12 @@
    "eps": [
     "23"
    ]
+  },
+  "carga-traco": {
+   "texto": "Capacidade de carga multiplicada pelo traço: Musculoso ×1,5; Forte ×1,25; Fraco ×0,9; Franzino ×0,75",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoPlayer (StrongTraitMaxWeightDelta, StoutTraitMaxWeightDelta, FeebleTraitMaxWeightDelta, WeakTraitMaxWeightDelta) + BodyDamage.UpdateStrength (getMaxWeightDelta) + nomes characters/traits (strong, stout, feeble, weak)",
+   "eps": []
   },
   "carga-tracos": {
    "texto": "Traços: Musculoso e Forte = maior capacidade de carga; Fraco = menor; Franzino = extremamente baixa",
@@ -2719,6 +2743,24 @@
     "27"
    ]
   },
+  "ene-corte-luz": {
+   "texto": "Corte de Energia padrão (Apocalipse e Extinção): entre 14 e 30 dias; Surto e Reconstrução: 14 dias a 2 meses; Seis Meses Depois: instantâneo",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: lua/shared/Sandbox (ElecShut, ElecShutModifier 14) + PTBR Sandbox",
+   "eps": []
+  },
+  "ene-gerador-consumo": {
+   "texto": "Consumo do gerador por aparelho (unidade interna): geladeira+freezer 0,13; geladeira ou freezer sozinho 0,08; fogão 0,09; lavadora/secadora 0,09; TV 0,03; rádio 0,01; base do gerador 0,02. Tanque máximo 10",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGenerator (FridgeFreezerPowerConsumption, SingleFridgeOrFreezerPowerConsumption, StovePowerConsumption, ClothingAppliancePowerConsumption, TelevisionPowerConsumption, RadioPowerConsumption, GeneratorBasePowerConsumption, MaximumGeneratorFuel)",
+   "eps": []
+  },
+  "ene-gerador-falha": {
+   "texto": "Gerador ligado com condição baixa: até 40% pode dar estouro (1 em 15), até 30% (1 em 10), até 20% (1 em 5); estouro faz barulho alto (raio 40). Com 20% ou menos ainda pode pegar fogo (1 em 10) ou explodir (1 em 20), e a condição vai a 0",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGenerator.update (condition ≤40/30/20, Rand.Next 15/10/5; StartFire, explode) + campos GeneratorBackfireChance*, GeneratorFireChance, GeneratorExplodeChance",
+   "eps": []
+  },
   "est-fumante": {
    "texto": "Fumante: estresse e tristeza diminuem depois de fumar; a tristeza aumenta quando fica sem fumar",
    "build": "B42.22",
@@ -3214,6 +3256,12 @@
     "32"
    ]
   },
+  "fome-gasto-calorias": {
+   "texto": "Gasto de calorias: fazendo exercício ~8× o normal (0,13 contra 0,016); dormindo ~5× menos (0,003)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Nutrition (caloriesDecreaseMaleNormal/Exercise/Sleeping)",
+   "eps": []
+  },
   "fome-niveis": {
    "texto": "Fome: Fome Leve, Fome, Fome Intensa, Morrendo de Fome (\"A fome está tirando suas forças\"). Moodle novo da B42 quando come bem: Saciado, Bem Alimentado, Empanturrado, Cheio até Estourar",
    "build": "B42.22",
@@ -3221,6 +3269,12 @@
    "eps": [
     "26"
    ]
+  },
+  "hab-xp-nivel": {
+   "texto": "XP por nível (não acumula): habilidades comuns 75·150·300·750·1.500·3.000·4.500·6.000·7.500·9.000 (total 32.775); Força e Aptidão Física 1.500·3.000·6.000·9.000·18.000·30.000·60.000·90.000·120.000·150.000 (total 487.500)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): PerkFactory.AddPerk (PERK_XP_REQ_MULTIPLIER 1.5)",
+   "eps": []
   },
   "heli-config": {
    "texto": "Modo Apocalipse: Helicóptero = \"Uma vez\"; Metaevento (\"eventos que atraem zumbis, como tiros ao longe\") = \"Às vezes\"",
@@ -3663,10 +3717,16 @@
   "med-chance": {
    "texto": "Infecção zumbi (Knox), padrão: arranhão 7%, corte 25%, mordida 100%; sorteada uma vez, na hora do ferimento; sem cura",
    "build": "B42.22",
-   "fonte": "pindrop.gg/project-zomboid/injuries (arquivos do servidor B42, 06/11/2026) + pzwiki.net/wiki/Zombie_virus (B41, mesmos valores) + nomes PT-BR: lua/shared/Translate/PTBR (IG_UI/ItemName/ContextMenu) do jogo B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.setScratched generateZombieInfection(7), setCut (25), SetBitten (isInfected=true) + pindrop.gg/project-zomboid/injuries (arquivos do servidor B42, 06/11/2026) + pzwiki.net/wiki/Zombie_virus (B41, mesmos valores) + nomes PT-BR: lua/shared/Translate/PTBR (IG_UI/ItemName/ContextMenu) do jogo B42.22",
    "eps": [
     "15"
    ]
+  },
+  "med-cicatriz-tempo": {
+   "texto": "Tempo de cicatrização sorteado (unidade do painel): arranhão 7–15 (Cicatrização Rápida 4–10, Lenta 15–25); corte 10–20 (5–10 / 20–30); mordida 50–80 (30–50 / 80–150)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.setScratched / setCut / SetBitten",
+   "eps": []
   },
   "med-fratura": {
    "texto": "Fratura: tala pronta ou tira de pano + tábua ou galho; com tala cura bem mais rápido (não é instantâneo)",
@@ -3691,6 +3751,12 @@
    "eps": [
     "15"
    ]
+  },
+  "med-mordida-inicio": {
+   "texto": "Mordida já começa sangrando, sem curativo e com a ferida infectada (infecção comum), além da infecção zumbi",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.SetBitten (bleeding=true, setInfectedWound(true))",
+   "eps": []
   },
   "med-profundo": {
    "texto": "Ferimento profundo: costurar com agulha de sutura ou agulha e linha, e enfaixar; sem costura, só com bandagem fecha devagar",
@@ -3776,6 +3842,12 @@
    "texto": "Bolsa equipada (vestida ou segurada na mão) pesa: o que tem dentro × (1 − redução) + o peso da própria bolsa × 0,3. Guardada no inventário, pesa tudo: a bolsa + o que tem dentro, sem redução",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22: InventoryContainer.getEquippedWeight (1 − WeightReduction/100; getActualWeight × equippedOrWornEncumbranceMultiplier) + IsoGameCharacter.getInventoryWeight (isEquipped = roupa vestida ou item na mão; senão getUnequippedWeight) + media/lua/shared/defines.lua (EquippedOrWornEncumbranceMultiplier = 0.3)",
+   "eps": []
+  },
+  "moc-sacola": {
+   "texto": "Sacola Plástica: capacidade 8, reduz 50% do peso, só na mão (Saco de Lixo: 20 / 50%)",
+   "build": "B42.22",
+   "fonte": "container.txt (Base.Plasticbag, Base.Garbagebag: Capacity, WeightReduction)",
    "eps": []
   },
   "moc-tabela": {
@@ -4016,6 +4088,12 @@
     "24"
    ]
   },
+  "pan-limiar": {
+   "texto": "Pânico (escala 0–100): Nervosismo acima de 6, Em Alerta acima de 30, Medo acima de 65, Terror acima de 80",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): MoodleStat PANIC + Moodle.Update",
+   "eps": []
+  },
   "pan-mira": {
    "texto": "Os Moodles mexem na chance de acertar o tiro: sobrevivente cansado e em pânico, com péssima pontaria, não acerta muitos zumbis. Existe a opção \"Multiplicador dos Moodles na Pontaria\"",
    "build": "B42.22",
@@ -4055,6 +4133,18 @@
    "eps": [
     "24"
    ]
+  },
+  "perso-cabelo": {
+   "texto": "Cabelo cresce em 20 dias; barba em 5 dias",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter (HAIR_GROW_TIME_DAYS 20, BEARD_GROW_TIME_DAYS 5)",
+   "eps": []
+  },
+  "perso-mato": {
+   "texto": "Andar no mato: Guarda Florestal ×1,3 de velocidade, Lenhador ×1,15; correndo ×1,1; checa ferimento a cada 1,33 s",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoPlayer (IN_TREES_SPEED_PARK_RANGER_MULTIPLIER, IN_TREES_SPEED_LUMBERJACK_MULTIPLIER, IN_TREES_SPEED_RUNNING_MULTIPLIER, IN_TREES_INJURY_INTERVAL_SECONDS)",
+   "eps": []
   },
   "pesca-anzol": {
    "texto": "Anzol de verdade (de pesca, forjado ou de osso) atrai mais mordida que clipe de papel (×1,2 × ×0,8); prego fica no meio (×1)",
@@ -4241,6 +4331,12 @@
     "27"
    ]
   },
+  "rou-capacete": {
+   "texto": "Capacete de Bombeiro: 70 de mordida, 80 de arranhão, isolamento 0,65, desconforto 0,15, peso 1,5, visão 0,75. Capacete Militar: 70/80, isolamento 0,25, desconforto 0,2, visão 0,75. Os dois ficam na cabeça (BodyLocation hat, sangue/defesa na parte Cabeça), a parte que jaqueta e calça deixam de fora",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/items/clothing.txt (Hat_Fireman, Hat_Army: BiteDefense, ScratchDefense, Insulation, DiscomfortModifier, Weight, VisionModifier, BloodLocation Head) + PTBR ItemName.json (Capacete de Bombeiro, Capacete Militar)",
+   "eps": []
+  },
   "rou-cobre": {
    "texto": "O que cada peça protege: jaqueta cobre tronco, costas, braços, antebraços e pescoço; calça cobre virilha, coxas e canelas; colete (balístico, de receptor, de couro) só tronco e costas; luvas, as mãos; botas, os pés. Cabeça fica de fora",
    "build": "B42.22",
@@ -4251,6 +4347,18 @@
    "texto": "Roupa pesada deixa o ataque mais lento: cada peça vestida tira da velocidade de ataque o que falta para 1 no \"combate\", e tudo soma. Jaqueta de Bombeiro, Colete de Receptor e Luvas de Hóquei no Gelo tiram 10% cada (30% juntas); Jaqueta de Couro, Militar ou de Pele de Ovelha, 3%",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.updateSpeedModifiers (combatSpeedModifier += Clothing.getCombatSpeedModifier − 1, por peça vestida e por bolsa) + IsoGameCharacter.calculateCombatSpeed (× combatSpeedModifier)",
+   "eps": []
+  },
+  "rou-conjunto-bombeiro": {
+   "texto": "Conjunto de bombeiro (Capacete, Jaqueta e Calça de Bombeiro): cabeça 70/80, tronco e braços 50/70, pernas 20/30; desconforto 0,15 + 0,1 + 0,1 = 0,35 (moodle Desconforto Leve, acima de 20); golpe −10% (só a jaqueta mexe no combate, 0,9); peso 1,5 + 4 + 4 = 9,5, vestido conta 2,85; visão 25% menor; nenhuma das três pode ser remendada",
+   "build": "B42.22",
+   "fonte": "clothing.txt (Hat_Fireman, Jacket_Fireman, Trousers_Fireman) + `rou-capacete`, `rou-visao`, `rou-combate`, `rou-peso-vestida`, `arm-desconforto-soma`, `rou-tecido`",
+   "eps": []
+  },
+  "rou-conjunto-militar": {
+   "texto": "Conjunto militar (Capacete Militar, Colete Balístico - Militar, Jaqueta Militar - Camuflagem Verde, Calça Militar - Camuflagem Verde, Botas Militares): cabeça 70/80, pernas 10/20 (a calça), tronco 30 + 30 = 60 de mordida (colete e jaqueta somam, `cost-defesa`) e 100 contra bala no colete, pés 100/100; desconforto 0,2 + 0,25 = 0,45 (moodle Desconforto, acima de 40); golpe só −3% (a jaqueta, 0,97); colete pesa 5; visão 25% menor",
+   "build": "B42.22",
+   "fonte": "clothing.txt (Hat_Army, Vest_BulletArmy, Jacket_ArmyCamoGreen, Trousers_CamoGreen, Shoes_ArmyBoots) + `rou-capacete`, `rou-visao`, `rou-combate`, `arm-desconforto-soma`",
    "eps": []
   },
   "rou-corrida": {
@@ -4278,15 +4386,21 @@
    "eps": []
   },
   "rou-tabela": {
-   "texto": "Mordida / arranhão · isolamento · combate · desconforto: Jaqueta de Bombeiro 50/70 · 0,85 · 0,9 · 0,1; Calça de Bombeiro 20/30 · 0,85 · – · 0,1; Colete de Receptor 80/100 · 0,75 · 0,9 · 0,15; Luvas de Hóquei no Gelo 80/100 · 0,25 · 0,9 · 0,05; Jaqueta Militar 30/50 · 0,45 · 0,97 · 0; Jaqueta de Couro 20/40 · 0,4 · 0,97 · 0; Calça de Couro 20/40 · 0,65 · – · 0; Luvas de Couro 15/30 · 0,75 · – · 0; Jaqueta de Pele de Ovelha 20/40 · 0,7 · 0,97 · 0; Calça de Pele de Ovelha 20/40 · 1 · – · 0; Jaqueta Acolchoada 10/20 · 1 · 0,96 · 0; Calça Acolchoada 10/20 · 1 · – · 0; Colete Balístico - Militar 30/55 e bala 100 · 0,75 · – · 0,25; Jeans 10/20 · 0,7; Camiseta 0/0 · 0,2; Botas Militares 100/100 · 1",
+   "texto": "Mordida / arranhão · isolamento · combate · desconforto: Jaqueta de Bombeiro 50/70 · 0,85 · 0,9 · 0,1; Calça de Bombeiro 20/30 · 0,85 · – · 0,1; Colete de Receptor 80/100 · 0,75 · 0,9 · 0,15; Luvas de Hóquei no Gelo 80/100 · 0,25 · 0,9 · 0,05; Jaqueta Militar 30/50 · 0,45 · 0,97 · 0; Calça Militar - Camuflagem Verde 10/20 · 0,45 · – · 0; Jaqueta de Couro 20/40 · 0,4 · 0,97 · 0; Calça de Couro 20/40 · 0,65 · – · 0; Luvas de Couro 15/30 · 0,75 · – · 0; Jaqueta de Pele de Ovelha 20/40 · 0,7 · 0,97 · 0; Calça de Pele de Ovelha 20/40 · 1 · – · 0; Jaqueta Acolchoada 10/20 · 1 · 0,96 · 0; Calça Acolchoada 10/20 · 1 · – · 0; Colete Balístico - Militar 30/55 e bala 100 · 0,75 · – · 0,25; Jeans 10/20 · 0,7; Camiseta 0/0 · 0,2; Botas Militares 100/100 · 1",
    "build": "B42.22",
-   "fonte": "media/scripts/generated/items/clothing.txt (Jacket_Fireman, Trousers_Fireman, Vest_CatcherVest_Blue, Gloves_IceHockeyGloves, Jacket_ArmyCamoGreen, Jacket_LeatherBrown, Trousers_LeatherBlack, Gloves_LeatherGloves, Jacket_SheepSkin, Trousers_SheepSkin, Jacket_PaddedDOWN, Trousers_Padded, Vest_BulletArmy, Trousers_Denim, Tshirt_DefaultTEXTURE_TINT, Shoes_ArmyBoots: BiteDefense, ScratchDefense, BulletDefense, Insulation, CombatSpeedModifier, DiscomfortModifier) + PTBR ItemName.json",
+   "fonte": "media/scripts/generated/items/clothing.txt (Jacket_Fireman, Trousers_Fireman, Vest_CatcherVest_Blue, Gloves_IceHockeyGloves, Jacket_ArmyCamoGreen, Trousers_CamoGreen, Jacket_LeatherBrown, Trousers_LeatherBlack, Gloves_LeatherGloves, Jacket_SheepSkin, Trousers_SheepSkin, Jacket_PaddedDOWN, Trousers_Padded, Vest_BulletArmy, Trousers_Denim, Tshirt_DefaultTEXTURE_TINT, Shoes_ArmyBoots: BiteDefense, ScratchDefense, BulletDefense, Insulation, CombatSpeedModifier, DiscomfortModifier) + PTBR ItemName.json",
    "eps": []
   },
   "rou-tecido": {
    "texto": "Couro remenda com Tiras de Couro, jeans com Tiras de Jeans, algodão com Pano (defesa máxima do remendo, arranhão/mordida: 20/10, 10/5, 5/0); roupa sem tipo de tecido (Bombeiro, Receptor, Hóquei, Acolchoada, Colete Balístico) não pode ser remendada",
    "build": "B42.22",
    "fonte": "clothing.txt (FabricType: Leather, Denim, Cotton; ausente nas peças citadas) + `cost-material`, `cost-tecidos` (costura.md)",
+   "eps": []
+  },
+  "rou-visao": {
+   "texto": "Peça com \"visão\" abaixo de 1 fecha o campo de visão: o ângulo do cone de visão é multiplicado pelo valor (0,75 = 25% menor), peça por peça, limitado entre 18° e 360°. Capacete de Bombeiro e Capacete Militar: 0,75",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.updateWornItemsVisionModifier (1 ÷ VisionModifier de cada peça vestida) + getWornItemsVisionMultiplier (1 ÷ esse valor) + LightingJNI.calculateVisionCone (ângulo × multiplicador, clamp 18–360)",
    "eps": []
   },
   "sem-apodrece": {
@@ -4452,6 +4566,12 @@
     "18"
    ]
   },
+  "temp-esforco": {
+   "texto": "Esforço (metabolismo) que aquece o corpo, por atividade: dormir 0,8; dirigir 1,4; andar devagar 1,9; andar 3,1; cavar com pá 5,5; trabalho pesado 6,0; exercício 6,0 (pesado 9,0); correr 6,9; correr rápido 9,5; cortar árvore com machado 8,0; subir corda 8,0; pular cerca 4,0",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Metabolics.<clinit> (Sleeping, DrivingCar, Walking2kmh, Walking5kmh, DiggingSpade, HeavyWork, Fitness, FitnessHeavy, Running10kmh, Running15kmh, ForestryAxe, ClimbRope, JumpFence) + Thermoregulator.updateMetabolicRate",
+   "eps": []
+  },
   "temp-frio": {
    "texto": "Frio: cura natural para; depois luta/corrida mais lentas; hipotermia: quase sem ataque, sem correr, perde vida",
    "build": "B42.20",
@@ -4459,6 +4579,12 @@
    "eps": [
     "18"
    ]
+  },
+  "temp-limiar": {
+   "texto": "Temperatura do corpo: sem moodle entre 36,5 e 37,5 °C; calor nível 1 acima de 37,5, 2 acima de 39, 3 acima de 40, 4 acima de 41; frio nível 3 abaixo de 30, 4 abaixo de 25",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Moodle.Update (HYPERTHERMIA/HYPOTHERMIA)",
+   "eps": []
   },
   "temp-moodles": {
    "texto": "Nomes dos níveis: Um Pouco de Frio, Frio, Congelando, Hipotermia; Calor Desconfortável, Superaquecimento, Insolação, Hipertermia; Úmido, Molhado, Ensopado, Encharcado; Sensação de Frio Leve, Sensação de Frio Desconfortável, Sensação de Frio Congelante, Sensação de Frio Terrível (vento)",

@@ -125,15 +125,15 @@ def _sp(v):
 
 def sprites_movel(o):
     """todos os sprites de um objeto de moveis.js (direções, porta aberta, estados da janela)"""
-    out = [s for v in o['d'].values() for s in _sp(v)] + list(o.get('ab', {}).values()) + [x for e in o.get('est', {}).values() for x in e.values()]
+    out = [s for v in o['d'].values() for s in _sp(v)] + [s for v in o.get('ab', {}).values() for s in _sp(v)] + [x for e in o.get('est', {}).values() for x in e.values()] + list(o.get('cima', {}).values())
     return list(dict.fromkeys(out))
 
 
 def sprites_previa(o):
     """sprites que aparecem na prévia (direção da frente, porta aberta, estados da janela, textura da porta 3D)"""
     d = next(x for x in ('S', 'E', 'W', 'N', '-') if x in o['d'])
-    out = _sp(o['d'][d]) + list(o.get('ab', {}).values()) + [x for e in o.get('est', {}).values() for x in e.values()]
-    out += [v['tex'] for v in (o.get('m3d') or {}).values() if v and 'glb' in v and '/' not in v['tex']]
+    out = _sp(o['d'][d]) + [s for v in o.get('ab', {}).values() for s in _sp(v)] + [x for e in o.get('est', {}).values() for x in e.values()] + list(o.get('cima', {}).values())
+    out += [v['tex'] for v in [x for w in (o.get('m3d') or {}).values() for x in ([y[1] for y in w] if isinstance(w, list) else [w])] if v and 'glb' in v and '/' not in v['tex']]
     if o['tipo'] == 'escada':
         out = [s for v in o['d'].values() for s in _sp(v)]
     return list(dict.fromkeys(out))
@@ -221,7 +221,7 @@ def inventario():
             continue   # já tem item pelo orient.js (correção manual)
         pngs = [os.path.join(PROJ, 'assets', 'tiles', s + '.png') for s in sprites_previa(o)]
         dh = ''.join(hashlib.md5(open(f, 'rb').read()).hexdigest() for f in pngs if os.path.exists(f))
-        g3 = ''.join(json.dumps(PJ.get(v['glb']), sort_keys=True) for v in (o.get('m3d') or {}).values() if v and 'glb' in v)
+        g3 = ''.join(json.dumps(PJ.get(v['glb']), sort_keys=True) for v in [x for w in (o.get('m3d') or {}).values() for x in ([y[1] for y in w] if isinstance(w, list) else [w])] if v and 'glb' in v)
         nome = o.get('pt') or o['n']
         add('movel.' + k, '%s: %s' % ({'porta': 'Porta', 'janela': 'Janela', 'escada': 'Escada'}.get(o['tipo'], 'Móvel'), nome) + ('' if o.get('pt') else ' (nome do jogo)'),
             'movel', 'assets/tiles/moveis.js#' + k, m.group(0) + dh + cm + (pd if o.get('b') or o['tipo'] in ('porta', 'janela') else '') + (pl if o['g'] == 'luz' else '') + (g3 + p3 if g3 else ''),
