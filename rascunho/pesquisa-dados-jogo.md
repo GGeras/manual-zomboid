@@ -47,3 +47,23 @@ Rodada 5: barr-forcar-porta · barr-porta-barulho · zum-ver-chance. Pendente: r
 Rodada 6: zum-ver-direcao · zum-ver-luz · zum-ver-perto · zum-ver-agachado · zum-ver-carro. Pendente: ×1,2 no fim de getSneakSpotMod; movimento (parado ×0,8 → ×2); getObstacleMod; roupa do zumbi.
 Rodada 7: zum-ouvir-passos · zum-ouvir-mods · zum-ouvir-frequencia. Próximo: tiros (armas-de-fogo.md já tem raio do som), audição do zumbi (HEARING_*), barulho de ações.
 Rodada 8: zum-ouvir-audicao · zum-ouvir-paredes · zum-janela-barulho · zum-janela-vida. Obs.: os 70 do IsoWindow/IsoDoor são alcance do áudio para o jogador, não atração de zumbi. Pendente: WINDOW_FORCE_CHANCE 30.
+
+## Rodada 9 (mega busca, 12/12): 6 frentes em paralelo
+Arquivos: sono.md, tedio-e-tristeza.md, leitura.md (novo), fogo.md, agua.md, luz.md (novo), combate.md, zumbis.md, fome-e-peso.md, fadiga-muscular.md, medicina.md, exercicio.md (novo), carro.md, ficha-veiculos.md, acoes.md (novo), xp.md (novo), criacao-de-personagem.md, roupa.md, cozinhar.md.
+Corrigidos pelo código: fome-gasto-calorias (0,13 = correr, não exercício), med-limpa (desinfetar não previne infecção), peso-faixas (peso inicial pelo traço), arma-alvos (só com Ataque Múltiplo ligado), armcc-duas-maos (+ dano ×0,5); fonte trocada para o jar: criacao-bonus-xp, carro-chave-ligacao.
+Atenção EP45 (rascunho): falas "pega até três zumbis" (Pé de Cabra, Machado para Lenha) só valem com Ataque Múltiplo ligado; no padrão Apocalipse é 1 zumbi por golpe.
+
+Pendentes (sem confirmação; onde olhar):
+- Coleta: XP = máx(distância × 4 × (1 − dif. de nível × 0,05), 1) — unidade de distanceTravelled (forageSystem.giveXP).
+- VHS por habilidade (recorded_media.lua): contagem de falas com códigos negativos misturados.
+- Taxas por hora de tédio, tristeza, abstinência e embriaguez (BodyDamage.UpdateBoredom; drunkReductionValue 0,0042; GameTime.getMultiplier).
+- Álcool → pontos de Embriaguez (BodyDamage.JustDrankBoozeFluid); multiplicadores de fome trocados entre JustDrankBoozeFluid e JustDrankBooze (possível bug).
+- Duração dos comprimidos em horas (5.400/6.600 em unidade real; IsoGameCharacter.updateInternal); espera da 1ª dose do Antidepressivo (depressFirstTakeTime 10.000).
+- Velocidade de cura das feridas em horas (BodyPart.DamageUpdate é por atualização); dose de veneno da comida podre (BodyDamage.JustAteFood).
+- ISReadMapItem caloriesModifier 8 (ler mapa gasta 8×?).
+- Tempo de ação → segundos (GameTime.getMultiplier); dano no zumbi atropelado (calculateDamageFromVehicleImpact); raio do motor (VehicleEngine.updateWorldSounds); duração do alarme (VehicleAlarm.update).
+- Crítico +30 pelas costas/lança (CombatManager.isCriticalHit parece invertido); chargeTime < 2 (IsoPlayer.calculateCritChance).
+- Barulho de pancada em zumbi/porta/barricada (addWorldSoundUnlessInvisible 8/10/16; addSound 20,20): raio ou volume?
+- Portas forceLocked 2.000 e StrongWooden 800 (IsoDoor); thumpDmg das construções (IsoThumpable.Thump).
+- Distensão de artesanato zera com Força 2+? (TimedActionScript.applyMuscleStrain, 0,5).
+- sandbox.md rotula ZombieLore.Strength como "Multiplicador de Força"; o nome da opção é "Força" (Sandbox_ZStrength).
