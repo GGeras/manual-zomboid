@@ -12,46 +12,6 @@
    "batSwing",
    {
     "c": 1,
-    "dt": 1.0
-   },
-   -16
-  ],
-  [
-   "bathit",
-   {
-    "c": 1,
-    "dt": 1.2
-   },
-   -13
-  ],
-  [
-   "batSwing",
-   {
-    "c": 1,
-    "dt": 2.93
-   },
-   -16
-  ],
-  [
-   "bathit",
-   {
-    "c": 1,
-    "dt": 3.13
-   },
-   -13
-  ],
-  [
-   "zombiehit1",
-   {
-    "c": 1,
-    "dt": 1.2
-   },
-   -16
-  ],
-  [
-   "batSwing",
-   {
-    "c": 5,
     "dt": 2.33
    },
    -16
@@ -59,8 +19,48 @@
   [
    "bathit",
    {
-    "c": 5,
+    "c": 1,
     "dt": 2.53
+   },
+   -13
+  ],
+  [
+   "batSwing",
+   {
+    "c": 1,
+    "dt": 4.27
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 1,
+    "dt": 4.47
+   },
+   -13
+  ],
+  [
+   "zombiehit1",
+   {
+    "c": 1,
+    "dt": 2.53
+   },
+   -16
+  ],
+  [
+   "batSwing",
+   {
+    "c": 5,
+    "dt": 5.0
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 5,
+    "dt": 5.2
    },
    -13
   ],
@@ -68,14 +68,70 @@
    "zombiehit2",
    {
     "c": 5,
-    "dt": 2.57
+    "dt": 5.23
    },
    -15
   ],
   [
+   "batSwing",
+   {
+    "c": 6,
+    "dt": 3.0
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 6,
+    "dt": 3.2
+   },
+   -13
+  ],
+  [
+   "zombiehit3",
+   {
+    "c": 6,
+    "dt": 3.23
+   },
+   -15
+  ],
+  [
+   "batSwing",
+   {
+    "c": 10,
+    "dt": 2.0
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 10,
+    "dt": 2.2
+   },
+   -13
+  ],
+  [
+   "batSwing",
+   {
+    "c": 10,
+    "dt": 5.67
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 10,
+    "dt": 5.87
+   },
+   -13
+  ],
+  [
    "sledgehammer",
    {
-    "c": 8,
+    "c": 12,
     "dt": 3.37
    },
    -13
@@ -83,7 +139,7 @@
   [
    "zombiehit3",
    {
-    "c": 8,
+    "c": 12,
     "dt": 3.4
    },
    -15
@@ -91,7 +147,7 @@
   [
    "sledgehammer",
    {
-    "c": 9,
+    "c": 13,
     "dt": 1.23
    },
    -13
@@ -99,7 +155,7 @@
   [
    "sledgehammer",
    {
-    "c": 9,
+    "c": 13,
     "dt": 3.87
    },
    -12
@@ -107,7 +163,7 @@
   [
    "batSwing",
    {
-    "c": 13,
+    "c": 17,
     "dt": 0.67
    },
    -17
@@ -115,26 +171,66 @@
   [
    "batSwing",
    {
-    "c": 13,
-    "dt": 3.0
+    "c": 17,
+    "dt": 3.4
    },
    -17
   ],
   [
    "batSwing",
    {
-    "c": 13,
-    "dt": 5.33
+    "c": 17,
+    "dt": 6.13
    },
    -17
   ],
   [
    "batSwing",
    {
-    "c": 13,
-    "dt": 7.67
+    "c": 18,
+    "dt": 2.27
    },
-   -17
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 18,
+    "dt": 2.47
+   },
+   -13
+  ],
+  [
+   "batSwing",
+   {
+    "c": 18,
+    "dt": 5.57
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 18,
+    "dt": 5.77
+   },
+   -13
+  ],
+  [
+   "batSwing",
+   {
+    "c": 18,
+    "dt": 8.87
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 18,
+    "dt": 9.07
+   },
+   -13
   ]
  ],
  "capa": {
@@ -164,29 +260,36 @@
   "gancho": "O pé de cabra aguenta 1.050 golpes. A katana, 150.",
   "pontos": [
    "Arma leve = mais golpes antes de cansar",
-   "Pé de Cabra: dura mais que tudo, mas não tem conserto",
-   "Machado para Lenha cansa 3× o de Bombeiro",
-   "Marreta: pesa 6 e cansa 12× o pé de cabra; serve para derrubar parede",
-   "Força 10: +25% de dano"
+   "Ataque Múltiplo vem desligado no Apocalipse",
+   "Machado sem fio perde dano e crítico",
+   "Machados 10: dano 5× maior que no nível 0"
   ],
   "pergunta": "Durar, bater ou cansar menos?"
  },
- "roteiro": "[confiante] O pé de cabra aguenta mil e cinquenta golpes. A katana, cento e cinquenta.\n[confiante] Toda arma gasta: a cada golpe que acerta, ela pode perder um ponto de condição.\n[confiante] Antes de tudo, o peso. Quanto mais leve a arma, mais golpes você dá antes de cansar.\n[confiante] Quanto dura é a condição vezes o desgaste. Manutenção e o nível na arma aumentam isso.\n[confiante] Pé de Cabra: dano médio, pega até três zumbis, cansa pouco e dura mais que tudo. Mas não tem conserto.\n[confiante] Machado para Lenha: o machado mais forte. Até três zumbis, e crítico de cinquenta por cento.\n[confiante] Só que cansa três vezes mais que o Machado de Bombeiro.\n[confiante] O de Bombeiro é o equilíbrio: bate bem, cansa pouco, conserta com fita ou cola, e dura quatrocentos e cinquenta e cinco golpes.\n[confiante] Marreta: pesa seis, o triplo do pé de cabra. Cansa doze vezes mais por golpe.\n[sério] O forte dela é outro: derrubar paredes, portas e barricadas. É assim que se entra em lugar fechado.\n[confiante] Katana: o maior dano da lista. Só que dura cento e cinquenta golpes, e não conserta nem afia.\n[confiante] Facão: uma mão só, dano dois a três, e dá para afiar. A outra mão fica livre.\n[confiante] E arma de duas mãos com a outra mão ocupada perde dano, bate vinte e três por cento mais devagar e cansa mais.\n[confiante] O personagem também conta. Força dez: vinte e cinco por cento a mais de dano. Força zero: vinte e cinco a menos.\n[confiante] Em Contundentes Longos, Machados e Lanças, o nível três sobe o dano em dez por cento; o sete, em vinte.\n[confiante] E cada nível na arma deixa o golpe três por cento mais rápido. Aptidão Física, dois por nível.\n[confiante] Durar, bater ou cansar menos: qual você leva? Comenta.",
+ "roteiro": "[confiante] O pé de cabra aguenta mil e cinquenta golpes. A katana, cento e cinquenta.\n[confiante] Toda arma gasta: a cada golpe que acerta, ela pode perder um ponto de condição.\n[confiante] E Manutenção faz durar mais: com nível dez, o pé de cabra vai de mil e cinquenta para mil e duzentos golpes.\n[confiante] Agora o peso. Quanto mais leve a arma, mais golpes você dá antes de cansar.\n[confiante] Pé de Cabra: dano médio, cansa pouco e dura mais que tudo. Mas não tem conserto.\n[confiante] Acertar vários zumbis num golpe é opção da Sandbox, e vem desligada no Apocalipse. Ligada, o segundo zumbi leva metade do dano.\n[confiante] Machado para Lenha: o machado mais forte, com crítico de cinquenta por cento.\n[confiante] Só que cansa três vezes mais que o Machado de Bombeiro.\n[confiante] O de Bombeiro é o equilíbrio: bate bem, cansa pouco e conserta com fita ou cola.\n[confiante] Machados e Marreta têm cabo e cabeça. Cabo quebrou? Monte a cabeça num Cabo Grande novo e a arma volta.\n[confiante] E mantenha afiada: sem fio, o Machado de Bombeiro cai de dois para um vírgula quatro de dano máximo e perde o crítico. E o desgaste vai direto para a cabeça.\n[confiante] Afiar na Pedra de Amolar tem risco de estragar: onze por cento por passo com Manutenção zero, um por cento com dez.\n[confiante] Marreta: pesa seis, o triplo do pé de cabra. Cansa doze vezes mais por golpe.\n[confiante] O forte dela é outro: derrubar paredes, portas e barricadas. É assim que se entra em lugar fechado.\n[confiante] Katana: o maior dano da lista. Só que dura cento e cinquenta golpes, não conserta e não tem como afiar.\n[confiante] Facão: uma mão só, dano dois a três, e dá para afiar. A outra mão fica livre.\n[confiante] E arma de duas mãos com a outra mão ocupada perde dano, bate vinte e três por cento mais devagar e cansa mais.\n[confiante] Força conta: Força zero tira vinte e cinco por cento do dano; Força dez soma vinte e cinco.\n[confiante] Mas o que mais pesa é o nível na arma. Machado de Bombeiro com Machados zero: dano máximo zero vírgula seis. No sete, dois vírgula quatro. No dez, três vírgula um.\n[confiante] Machados é a que mais sobe. E o golpe fica até trinta por cento mais rápido no nível dez.\n[confiante] Durar, bater ou cansar menos: qual você leva? Comenta.",
  "fatos": [
   "armcc-desgaste-conta",
   "arma-desgaste",
-  "arma-pe-de-cabra",
+  "armcc-desgaste-exemplos",
   "armcc-cansaco",
-  "armcc-reparo",
-  "arma-machado-para-lenha",
-  "arma-machado-de-bombeiro",
-  "arma-marreta",
+  "arma-pe-de-cabra",
   "arma-katana",
   "arma-facao",
+  "arma-machado-de-bombeiro",
+  "arma-machado-para-lenha",
+  "arma-marreta",
+  "armcc-reparo",
+  "armcc-multihit",
+  "armcc-multihit-dano",
+  "armcc-cabo-cabeca",
+  "armcc-troca-cabo",
+  "armcc-afiacao-dano",
+  "armcc-afiacao-perda",
+  "armcc-afiar",
+  "armcc-marreta-destruir",
   "armcc-duas-maos",
   "armcc-forca",
-  "armcc-nivel-dano",
-  "armcc-velocidade",
-  "armcc-marreta-destruir"
+  "armcc-dano-por-nivel",
+  "armcc-nivel-arma"
  ]
 }

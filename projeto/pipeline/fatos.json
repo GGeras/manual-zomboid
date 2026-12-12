@@ -760,43 +760,43 @@
    "eps": []
   },
   "arma-alvos": {
-   "texto": "Número de zumbis atingidos num golpe vem do item (MaxHitcount): machados de duas mãos e tacos pegam até 2 ou 3; facas e chaves de fenda, só 1",
+   "texto": "Número de zumbis atingidos num golpe vem do item (MaxHitcount): machados de duas mãos e tacos pegam até 2 ou 3; facas e chaves de fenda, só 1. Só vale com Ataque Múltiplo ligado na Sandbox (desligado no Apocalipse: sempre 1; ver armcc-multihit)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Axe, Base.BaseballBat, Base.KitchenKnife; MaxHitcount)",
    "eps": []
   },
   "arma-bisturi": {
-   "texto": "Bisturi: dano 0,1–0,4; alcance 0,61–0,8; velocidade 1; condição 5; desgaste 1 em 1; peso 0,3; até 1 zumbi por golpe; crítico 10% (x10); uma mão; Lâminas Curtas",
+   "texto": "Bisturi: dano 0,1–0,4; alcance 0,61–0,8; velocidade 1; condição 5; desgaste 1 em 1; peso 0,3; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 10% (x10); uma mão; Lâminas Curtas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Scalpel; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-cassetete": {
-   "texto": "Cassetete: dano 0,6–1,1; alcance 0,61–1,2; velocidade 1; condição 15; desgaste 1 em 20; peso 1,5; até 2 zumbis por golpe; crítico 25% (x2); uma mão; Contundentes Curtos",
+   "texto": "Cassetete: dano 0,6–1,1; alcance 0,61–1,2; velocidade 1; condição 15; desgaste 1 em 20; peso 1,5; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 25% (x2); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Nightstick; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-chave-de-cano": {
-   "texto": "Chave de Cano: dano 0,5–1; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 25; peso 1,5; até 2 zumbis por golpe; crítico 25% (x2); uma mão; Contundentes Curtos",
+   "texto": "Chave de Cano: dano 0,5–1; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 25; peso 1,5; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 25% (x2); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.PipeWrench; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-chave-de-fenda": {
-   "texto": "Chave de Fenda: dano 0,3–0,7; alcance 0,61–0,85; velocidade 1; condição 10; desgaste 1 em 6; peso 0,5; até 1 zumbi por golpe; crítico 10% (x10); uma mão; Lâminas Curtas",
+   "texto": "Chave de Fenda: dano 0,3–0,7; alcance 0,61–0,85; velocidade 1; condição 10; desgaste 1 em 6; peso 0,5; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 10% (x10); uma mão; Lâminas Curtas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Screwdriver; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-chave-inglesa": {
-   "texto": "Chave Inglesa: dano 0,5–1; alcance 0,61–1,1; velocidade 1; condição 9; desgaste 1 em 15; peso 1; até 2 zumbis por golpe; crítico 20% (x2); uma mão; Contundentes Curtos",
+   "texto": "Chave Inglesa: dano 0,5–1; alcance 0,61–1,1; velocidade 1; condição 9; desgaste 1 em 15; peso 1; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x2); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Wrench; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-cutelo-de-carne": {
-   "texto": "Cutelo de Carne: dano 0,4–0,8; alcance 0,61–1; velocidade 1,2; condição 10; desgaste 1 em 15; peso 1; até 2 zumbis por golpe; crítico 15% (x5); uma mão; Machados",
+   "texto": "Cutelo de Carne: dano 0,4–0,8; alcance 0,61–1; velocidade 1,2; condição 10; desgaste 1 em 15; peso 1; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 15% (x5); uma mão; Machados",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.MeatCleaver; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
@@ -808,13 +808,13 @@
    "eps": []
   },
   "arma-enxada-de-jardim": {
-   "texto": "Enxada de Jardim: dano 0,6–1,7; alcance 0,61–1,6; velocidade 0,85; condição 10; desgaste 1 em 10; peso 2; até 3 zumbis por golpe; crítico 35% (x2); duas mãos; Contundentes Longos",
+   "texto": "Enxada de Jardim: dano 0,6–1,7; alcance 0,61–1,6; velocidade 0,85; condição 10; desgaste 1 em 10; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 35% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.GardenHoe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-espada": {
-   "texto": "Espada: dano 2–3; alcance 0,61–1,4; velocidade 1; condição 13; desgaste 1 em 20; peso 2; até 3 zumbis por golpe; crítico 20% (x5); duas mãos; Lâminas Longas",
+   "texto": "Espada: dano 2–3; alcance 0,61–1,4; velocidade 1; condição 13; desgaste 1 em 20; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x5); duas mãos; Lâminas Longas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Sword; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
@@ -844,25 +844,25 @@
    "eps": []
   },
   "arma-estaca": {
-   "texto": "Estaca: dano 0,25–0,53; alcance 0,61–0,85; velocidade 1; condição 5; desgaste 1 em 1; peso 0,5; até 1 zumbi por golpe; crítico 10% (x10); uma mão; Lâminas Curtas",
+   "texto": "Estaca: dano 0,25–0,53; alcance 0,61–0,85; velocidade 1; condição 5; desgaste 1 em 1; peso 0,5; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 10% (x10); uma mão; Lâminas Curtas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Stake; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-faca-de-caca": {
-   "texto": "Faca de Caça: dano 0,6–1,2; alcance 0,61–0,9; velocidade 1; condição 10; desgaste 1 em 15; peso 1; até 1 zumbi por golpe; crítico 50% (x3); uma mão; Lâminas Curtas",
+   "texto": "Faca de Caça: dano 0,6–1,2; alcance 0,61–0,9; velocidade 1; condição 10; desgaste 1 em 15; peso 1; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 50% (x3); uma mão; Lâminas Curtas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.HuntingKnife; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-faca-de-cozinha": {
-   "texto": "Faca de Cozinha: dano 0,3–0,7; alcance 0,61–0,9; velocidade 1; condição 10; desgaste 1 em 2; peso 0,7; até 1 zumbi por golpe; crítico 25% (x4); uma mão; Lâminas Curtas",
+   "texto": "Faca de Cozinha: dano 0,3–0,7; alcance 0,61–0,9; velocidade 1; condição 10; desgaste 1 em 2; peso 0,7; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 25% (x4); uma mão; Lâminas Curtas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.KitchenKnife; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-facao": {
-   "texto": "Facão: dano 2–3; alcance 0,61–1,23; velocidade 1; condição 13; desgaste 1 em 25; peso 2; até 2 zumbis por golpe; crítico 20% (x5); uma mão; Lâminas Longas",
+   "texto": "Facão: dano 2–3; alcance 0,61–1,23; velocidade 1; condição 13; desgaste 1 em 25; peso 2; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x5); uma mão; Lâminas Longas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Machete; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
@@ -908,55 +908,55 @@
    ]
   },
   "arma-foice-de-mao": {
-   "texto": "Foice de Mão: dano 0,6–1,2; alcance 0,61–1,1; velocidade 1,1; condição 5; desgaste 1 em 5; peso 1; até 2 zumbis por golpe; crítico 15% (x5); uma mão; Machados",
+   "texto": "Foice de Mão: dano 0,6–1,2; alcance 0,61–1,1; velocidade 1,1; condição 5; desgaste 1 em 5; peso 1; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 15% (x5); uma mão; Machados",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.HandScythe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-frigideira": {
-   "texto": "Frigideira: dano 0,3–0,5; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 12; peso 1,5; até 1 zumbi por golpe; crítico 30% (x2); uma mão; Contundentes Curtos",
+   "texto": "Frigideira: dano 0,3–0,5; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 12; peso 1,5; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 30% (x2); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Pan; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-katana": {
-   "texto": "Katana: dano 8; alcance 0,61–1,4; velocidade 1; condição 10; desgaste 1 em 15; peso 2; até 3 zumbis por golpe; crítico 35% (x6); duas mãos; Lâminas Longas",
+   "texto": "Katana: dano 8; alcance 0,61–1,4; velocidade 1; condição 10; desgaste 1 em 15; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 35% (x6); duas mãos; Lâminas Longas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Katana; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-lanca-com-faca-de-cozinha": {
-   "texto": "Lança com Faca de Cozinha: dano 1–1,6; alcance 0,98–1,45; velocidade 1; condição 7; desgaste 1 em 4; peso 2,7; até 2 zumbis por golpe; crítico 20% (x5); duas mãos; Lanças",
+   "texto": "Lança com Faca de Cozinha: dano 1–1,6; alcance 0,98–1,45; velocidade 1; condição 7; desgaste 1 em 4; peso 2,7; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x5); duas mãos; Lanças",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.SpearKnife; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-lanca-de-madeira": {
-   "texto": "Lança de Madeira: dano 1–1,4; alcance 0,98–1,4; velocidade 1; condição 5; desgaste 1 em 2; peso 2; até 2 zumbis por golpe; crítico 20% (x5); duas mãos; Lanças",
+   "texto": "Lança de Madeira: dano 1–1,4; alcance 0,98–1,4; velocidade 1; condição 5; desgaste 1 em 2; peso 2; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x5); duas mãos; Lanças",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.SpearCrafted; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-machadinha": {
-   "texto": "Machadinha: dano 0,7–1,5; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 15; peso 1,5; até 2 zumbis por golpe; crítico 15% (x5); uma mão; Machados; corta árvore (dano em árvore 15)",
+   "texto": "Machadinha: dano 0,7–1,5; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 15; peso 1,5; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 15% (x5); uma mão; Machados; corta árvore (dano em árvore 15)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.HandAxe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-machado-de-bombeiro": {
-   "texto": "Machado de Bombeiro: dano 0,8–2; alcance 0,61–1,2; velocidade 1; condição 13; desgaste 1 em 35; peso 3; até 2 zumbis por golpe; crítico 20% (x5); duas mãos; Machados; corta árvore (dano em árvore 35)",
+   "texto": "Machado de Bombeiro: dano 0,8–2; alcance 0,61–1,2; velocidade 1; condição 13; desgaste 1 em 35; peso 3; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x5); duas mãos; Machados; corta árvore (dano em árvore 35)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Axe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-machado-para-lenha": {
-   "texto": "Machado para Lenha: dano 1,3–3; alcance 0,61–1,35; velocidade 1; condição 15; desgaste 1 em 40; peso 3; até 3 zumbis por golpe; crítico 50% (x12); duas mãos; Machados; corta árvore (dano em árvore 55)",
+   "texto": "Machado para Lenha: dano 1,3–3; alcance 0,61–1,35; velocidade 1; condição 15; desgaste 1 em 40; peso 3; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 50% (x12); duas mãos; Machados; corta árvore (dano em árvore 55)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.WoodAxe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-machado-rustico-de-pedra": {
-   "texto": "Machado Rústico de Pedra: dano 0,5–1,5; alcance 0,61–1,2; velocidade 1; condição 5; desgaste 1 em 5; peso 2; até 3 zumbis por golpe; crítico 15% (x5); duas mãos; Machados; corta árvore (dano em árvore 10)",
+   "texto": "Machado Rústico de Pedra: dano 0,5–1,5; alcance 0,61–1,2; velocidade 1; condição 5; desgaste 1 em 5; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 15% (x5); duas mãos; Machados; corta árvore (dano em árvore 10)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.AxeStone; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
@@ -968,55 +968,55 @@
    "eps": []
   },
   "arma-marreta": {
-   "texto": "Marreta: dano 2–3; alcance 0,7–1,35; velocidade 0,9; condição 10; desgaste 1 em 40; peso 6; até 3 zumbis por golpe; crítico 0% (x2); duas mãos; Contundentes Longos",
+   "texto": "Marreta: dano 2–3; alcance 0,7–1,35; velocidade 0,9; condição 10; desgaste 1 em 40; peso 6; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 0% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Sledgehammer; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-marreta-pequena": {
-   "texto": "Marreta Pequena: dano 0,5–1; alcance 0,61–1; velocidade 1; condição 10; desgaste 1 em 25; peso 2; até 1 zumbi por golpe; crítico 20% (x2); uma mão; Contundentes Curtos",
+   "texto": "Marreta Pequena: dano 0,5–1; alcance 0,61–1; velocidade 1; condição 10; desgaste 1 em 25; peso 2; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x2); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.ClubHammer; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-martelo-de-bola": {
-   "texto": "Martelo de Bola: dano 0,5–1; alcance 0,61–1; velocidade 1; condição 10; desgaste 1 em 30; peso 1,5; até 1 zumbi por golpe; crítico 20% (x3); uma mão; Contundentes Curtos",
+   "texto": "Martelo de Bola: dano 0,5–1; alcance 0,61–1; velocidade 1; condição 10; desgaste 1 em 30; peso 1,5; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x3); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.BallPeenHammer; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-martelo-de-garra": {
-   "texto": "Martelo de Garra: dano 0,5–1; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 30; peso 1,5; até 1 zumbi por golpe; crítico 20% (x3); uma mão; Contundentes Curtos",
+   "texto": "Martelo de Garra: dano 0,5–1; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 30; peso 1,5; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x3); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Hammer; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-pa": {
-   "texto": "Pá: dano 0,8–1,9; alcance 0,61–1,6; velocidade 0,8; condição 10; desgaste 1 em 10; peso 2; até 3 zumbis por golpe; crítico 40% (x2); duas mãos; Contundentes Longos",
+   "texto": "Pá: dano 0,8–1,9; alcance 0,61–1,6; velocidade 0,8; condição 10; desgaste 1 em 10; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 40% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Shovel2; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-pa-de-corte": {
-   "texto": "Pá de Corte: dano 0,8–1,9; alcance 0,61–1,6; velocidade 0,8; condição 10; desgaste 1 em 10; peso 2; até 3 zumbis por golpe; crítico 40% (x2); duas mãos; Contundentes Longos",
+   "texto": "Pá de Corte: dano 0,8–1,9; alcance 0,61–1,6; velocidade 0,8; condição 10; desgaste 1 em 10; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 40% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Shovel; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-pe-de-cabra": {
-   "texto": "Pé de Cabra: dano 0,6–1,15; alcance 0,61–1,25; velocidade 1; condição 15; desgaste 1 em 70; peso 2; até 3 zumbis por golpe; crítico 20% (x2,5); duas mãos; Contundentes Longos",
+   "texto": "Pé de Cabra: dano 0,6–1,15; alcance 0,61–1,25; velocidade 1; condição 15; desgaste 1 em 70; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x2,5); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Crowbar; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-picador-de-gelo": {
-   "texto": "Picador de Gelo: dano 0,6–0,9; alcance 0,61–0,8; velocidade 1; condição 10; desgaste 1 em 7; peso 0,3; até 1 zumbi por golpe; crítico 10% (x5); uma mão; Lâminas Curtas",
+   "texto": "Picador de Gelo: dano 0,6–0,9; alcance 0,61–0,8; velocidade 1; condição 10; desgaste 1 em 7; peso 0,3; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 10% (x5); uma mão; Lâminas Curtas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.IcePick; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-picareta": {
-   "texto": "Picareta: dano 1–2,2; alcance 0,61–1,6; velocidade 0,8; condição 13; desgaste 1 em 20; peso 3; até 3 zumbis por golpe; crítico 25% (x9); duas mãos; Machados",
+   "texto": "Picareta: dano 1–2,2; alcance 0,61–1,6; velocidade 0,8; condição 13; desgaste 1 em 20; peso 3; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 25% (x9); duas mãos; Machados",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.PickAxe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
@@ -1076,64 +1076,96 @@
    "eps": []
   },
   "arma-tabua": {
-   "texto": "Tábua: dano 0,4–0,6; alcance 0,61–1,3; velocidade 0,9; condição 10; desgaste 1 em 2; peso 3; até 2 zumbis por golpe; crítico 30% (x2); duas mãos; Contundentes Longos",
+   "texto": "Tábua: dano 0,4–0,6; alcance 0,61–1,3; velocidade 0,9; condição 10; desgaste 1 em 2; peso 3; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 30% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Plank; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-tabua-com-pregos": {
-   "texto": "Tábua com Pregos: dano 0,6–1,1; alcance 0,61–1,32; velocidade 0,85; condição 10; desgaste 1 em 2; peso 3; até 2 zumbis por golpe; crítico 25% (x5); duas mãos; Contundentes Longos",
+   "texto": "Tábua com Pregos: dano 0,6–1,1; alcance 0,61–1,32; velocidade 0,85; condição 10; desgaste 1 em 2; peso 3; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 25% (x5); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Plank_Nails; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-taco-de-beisebol": {
-   "texto": "Taco de Beisebol: dano 0,8–1,1; alcance 0,61–1,25; velocidade 1; condição 15; desgaste 1 em 20; peso 2; até 2 zumbis por golpe; crítico 40% (x2); duas mãos; Contundentes Longos",
+   "texto": "Taco de Beisebol: dano 0,8–1,1; alcance 0,61–1,25; velocidade 1; condição 15; desgaste 1 em 20; peso 2; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 40% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.BaseballBat; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-taco-de-beisebol-com-pregos": {
-   "texto": "Taco de Beisebol com Pregos: dano 1–1,5; alcance 0,61–1,28; velocidade 0,95; condição 15; desgaste 1 em 10; peso 2; até 2 zumbis por golpe; crítico 30% (x5); duas mãos; Contundentes Longos",
+   "texto": "Taco de Beisebol com Pregos: dano 1–1,5; alcance 0,61–1,28; velocidade 0,95; condição 15; desgaste 1 em 10; peso 2; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 30% (x5); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.BaseballBat_Nails; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-taco-de-beisebol-de-metal": {
-   "texto": "Taco de Beisebol de Metal: dano 0,8–1,1; alcance 0,61–1,25; velocidade 1; condição 20; desgaste 1 em 25; peso 2; até 2 zumbis por golpe; crítico 40% (x2); duas mãos; Contundentes Longos",
+   "texto": "Taco de Beisebol de Metal: dano 0,8–1,1; alcance 0,61–1,25; velocidade 1; condição 20; desgaste 1 em 25; peso 2; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 40% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.BaseballBat_Metal; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-taco-de-golfe": {
-   "texto": "Taco de Golfe: dano 0,5–1; alcance 0,61–1,42; velocidade 1; condição 5; desgaste 1 em 15; peso 2; até 3 zumbis por golpe; crítico 25% (x2); duas mãos; Contundentes Longos",
+   "texto": "Taco de Golfe: dano 0,5–1; alcance 0,61–1,42; velocidade 1; condição 5; desgaste 1 em 15; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 25% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Golfclub; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-taco-de-sinuca": {
-   "texto": "Taco de Sinuca: dano 0,2–0,4; alcance 0,61–1,6; velocidade 1,2; condição 10; desgaste 1 em 10; peso 1; até 2 zumbis por golpe; crítico 0% (x1); duas mãos; Contundentes Longos",
+   "texto": "Taco de Sinuca: dano 0,2–0,4; alcance 0,61–1,6; velocidade 1,2; condição 10; desgaste 1 em 10; peso 1; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 0% (x1); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Poolcue; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-tubo-de-chumbo": {
-   "texto": "Tubo de Chumbo: dano 0,7–1,2; alcance 0,61–1,15; velocidade 0,93; condição 15; desgaste 1 em 20; peso 1,5; até 2 zumbis por golpe; crítico 30% (x2); uma mão; Contundentes Curtos",
+   "texto": "Tubo de Chumbo: dano 0,7–1,2; alcance 0,61–1,15; velocidade 0,93; condição 15; desgaste 1 em 20; peso 1,5; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 30% (x2); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.LeadPipe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-tubo-de-ferro": {
-   "texto": "Tubo de Ferro: dano 0,6–1; alcance 0,61–1,2; velocidade 0,95; condição 8; desgaste 1 em 15; peso 1,5; até 2 zumbis por golpe; crítico 30% (x2); uma mão; Contundentes Curtos",
+   "texto": "Tubo de Ferro: dano 0,6–1; alcance 0,61–1,2; velocidade 0,95; condição 8; desgaste 1 em 15; peso 1,5; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 30% (x2); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.MetalPipe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-vassoura": {
-   "texto": "Vassoura: dano 0,2–0,5; alcance 0,61–1,6; velocidade 1,2; condição 3; desgaste 1 em 2; peso 2; até 3 zumbis por golpe; crítico 5% (x1); duas mãos; Contundentes Longos",
+   "texto": "Vassoura: dano 0,2–0,5; alcance 0,61–1,6; velocidade 1,2; condição 3; desgaste 1 em 2; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 5% (x1); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Broom; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
+  },
+  "armcc-afiacao-dano": {
+   "texto": "Afiação: o dano máximo cai com ela: máximo = mínimo + (máximo − mínimo) × (1 + afiação) ÷ 2. Sem fio, o Machado de Bombeiro (0,8–2) fica 0,8–1,4. A chance de crítico é multiplicada pela afiação (sem fio = 0%) e o multiplicador do crítico, o dano em árvore e em porta, por (1 + afiação) ÷ 2",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: HandWeapon.getMaxDamage (minDamage + (maxDamage − minDamage) × getSharpnessMultiplier) + InventoryItem.getSharpnessMultiplier ((Sharpness + 1) ÷ 2) + HandWeapon.getCriticalChance (× getSharpness) + getCriticalDamageMultiplier, getTreeDamage, getDoorDamage (× getSharpnessMultiplier) + weapon.txt (Base.Axe: Sharpness 1.0)",
+   "eps": [
+    "ep45"
+   ]
+  },
+  "armcc-afiacao-perda": {
+   "texto": "A cada golpe que acerta, a chance de perder fio é 1 em 2 × (desgaste ÷ 2 + metade do bônus de Manutenção, arredondado para baixo); cada perda tira 1 ÷ condição máxima da afiação. Machado de Bombeiro sem bônus: 1 em 34, 1/13 por vez. Sem fio nenhum, a perda vai para a Condição da Cabeça (ou para a condição, em arma sem cabeça, como Facão e Katana). Abaixo de 1/3 de fio o nome mostra \"Sem Corte\"; em zero, \"Sem Ponta\"",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: InventoryItem.damageCheck (sharpnessCheck(bônus ÷ 2, fator ÷ 2)) + sharpnessCheck (Rand.NextBool(2 × (int)(ConditionLowerChance × fator + bônus))) + reduceSharpness (Sharpness ≤ 0 → reduceHeadCondition ou reduceCondition; senão − getSharpnessIncrement) + getSharpnessIncrement (1 ÷ ConditionMax) + getName (< 0,3333 Tooltip_dull; ≤ 0 Tooltip_blunt) + PTBR Tooltip.json",
+   "eps": [
+    "ep45"
+   ]
+  },
+  "armcc-afiar": {
+   "texto": "Afiar: receita \"Afiar Lâmina\" com Pedra de Amolar (ou \"Afiar Lâmina Precariamente com Lima\", com Lima). Sobe o fio de 0,1 em 0,1 até o máximo; a cada passo a arma tem (11 − Manutenção)% de chance de perder 1 ponto (da cabeça, se tiver); com Lima, (21 − Manutenção)%. O fio máximo é a Condição da Cabeça ÷ a máxima (sem cabeça: condição ÷ máxima), então cabeça gasta não volta ao fio total. Afiáveis: Machado de Bombeiro, Machado para Lenha, Machadinha, Facão, Espada, facas; a Katana perde fio, mas não tem receita de afiar",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/recipes/recipes_fixing.txt (SharpenBlade: base:whetstone; SharpenBladePoorlyWithFile: base:file; Tags base:sharpenable) + projectzomboid.jar RecipeCodeOnCreate.sharpenBlade (10; Lima 20) + sharpenBladeGeneric (− Maintenance; +0.1 por passo; Rand.Next(100) ≤ chance → HeadCondition − 1 ou condição − 1) + InventoryItem.getMaxSharpness + weapon.txt (Tags base:sharpenable; Katana só Sharpness) + PTBR Recipes.json, ItemName.json (Whetstone, File)",
+   "eps": [
+    "ep45"
+   ]
+  },
+  "armcc-cabo-cabeca": {
+   "texto": "Machado de Bombeiro, Machado para Lenha e Marreta têm duas barras na dica do item: \"Condição do Cabo\" e \"Condição da Cabeça\". A cada golpe, cada uma pode cair 1 ponto; a que chegar a zero primeiro quebra a arma. A cabeça cai com chance 1 em (desgaste × 1,5 + bônus de Manutenção) nos dois machados (Machado de Bombeiro: 1 em 52) e 1 em (desgaste + bônus) na Marreta (1 em 40). Cabeça: Machado de Bombeiro 13, Machado para Lenha 15, Marreta 10",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: HandWeapon.DoTooltip (hasHeadCondition → Tooltip_weapon_HandleCondition + Tooltip_weapon_HeadCondition) + InventoryItem.damageCheck/headConditionCheck (Rand.NextBool(getHeadConditionLowerChance × fator + bônus)) + getHeadConditionLowerChance (ConditionLowerChance × HeadConditionLowerChanceMultiplier) + setHeadCondition (≤ 0 → setCondition(0)) + weapon.txt (Axe, WoodAxe, Sledgehammer: HeadCondition, HeadConditionLowerChanceMultiplier 1.5/1.5/1.0) + PTBR Tooltip.json (\"Condição do Cabo\", \"Condição da Cabeça\")",
+   "eps": [
+    "ep45"
+   ]
   },
   "armcc-cansaco": {
    "texto": "O cansaço de cada golpe cresce com o peso da arma × o \"custo de fôlego\" dela (EnduranceMod, padrão 1). Pé de Cabra, Facão, Katana e Tacos: 2 × 1 = 2; Machado de Bombeiro 3 × 1 = 3; Machado para Lenha 3 × 3 = 9; Marreta 6 × 4 = 24. A Marreta cansa 12 vezes mais que o Pé de Cabra; o Machado para Lenha, 3 vezes mais que o de Bombeiro",
@@ -1141,11 +1173,27 @@
    "fonte": "projectzomboid.jar B42.22: CombatManager.processWeaponEndurance (getEffectiveWeight = max(peso, 1) × 0.18 × getEnduranceMod × … × 0.3 × 0.04) + scripting Item.<init> (enduranceMod = 1) + weapon.txt (Weight; EnduranceMod: Sledgehammer 4, WoodAxe 3)",
    "eps": []
   },
+  "armcc-dano-por-nivel": {
+   "texto": "Multiplicador de dano da habilidade (`armcc-nivel-dano` × `armcc-nivel-arma`), níveis 0 / 3 / 5 / 7 / 10: Machados 0,3 / 0,66 / 0,88 / 1,2 / 1,56; Contundentes Longos e Lanças 0,3 / 0,55 / 0,77 / 1,08 / 1,44; Lâminas Longas, Contundentes Curtos e Lâminas Curtas 0,3 / 0,5 / 0,7 / 0,9 / 1,2. Velocidade (`armcc-velocidade`, +3% por nível da arma): Machados +0 / 9 / 15 / 21 / 30%; demais +0 / 6 / 12 / 18 / 27%. Força (`armcc-forca`) 0 / 5 / 10: × 0,75 / 1 / 1,25. Machado de Bombeiro (0,8–2) × Força × Machados, antes dos outros fatores do golpe: Força 5 com Machados 0 = 0,24–0,6; 3 = 0,53–1,32; 7 = 0,96–2,4; 10 = 1,25–3,12. Força 0: 0,18–0,45 / 0,4–0,99 / 0,72–1,8 / 0,94–2,34. Força 10: 0,3–0,75 / 0,66–1,65 / 1,2–3 / 1,56–3,9",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: CombatManager.getDamage (Rand(MinDamage, MaxDamage) × HandWeapon.getDamageMod × IsoGameCharacter.getHittingMod) + CombatManager.applyWeaponLevelDamageModifier (0.3 + 0.1 × nível) + IsoGameCharacter.getWeaponLevel + calculateCombatSpeed (getWeaponLevel × 0.03) + weapon.txt (Base.Axe 0.8–2)",
+   "eps": [
+    "ep45"
+   ]
+  },
   "armcc-desgaste-conta": {
-   "texto": "A cada golpe que acerta, a chance de a arma perder 1 ponto é de 1 em (desgaste da arma + nível de Manutenção + metade do nível na habilidade da arma); na investida, o desgaste cai para 1/1,5. Em média, a arma aguenta condição × esse número de golpes. Sem bônus: Pé de Cabra 15 × 70 = 1.050; Machado para Lenha 600; Taco de Beisebol de Metal 500; Machado de Bombeiro 455; Marreta 400; Facão 325; Katana 150. Com Manutenção 5 e nível 4 na arma (+7): Pé de Cabra 1.155; Katana 220",
+   "texto": "A cada golpe que acerta, a chance de a arma perder 1 ponto é de 1 em (desgaste da arma + nível de Manutenção + metade do nível na habilidade da arma); na investida, o desgaste cai para 1/1,5. Em média, a arma aguenta condição × esse número de golpes. Sem bônus: Pé de Cabra 15 × 70 = 1.050; Machado para Lenha 600; Taco de Beisebol de Metal 500; Machado de Bombeiro 455; Marreta 400; Facão 325; Katana 150. Com Manutenção 5 e nível 4 na arma (+7): Pé de Cabra 1.155; Katana 220. Machado de Bombeiro, Machado para Lenha e Marreta: essa conta é só a Condição do Cabo; a cabeça também gasta (armcc-cabo-cabeca), então quebram antes. \"Nível na habilidade\" = nível de Machados para machados; nas outras categorias o jogo usa nível − 1 (armcc-nivel-arma)",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22: CombatManager.processMaintenanceCheck (fator 1, ÷ 1,5 se AttackType.CHARGE) + InventoryItem.damageCheck (Rand.NextBool(ConditionLowerChance × fator + bônus) → reduceCondition) + InventoryItem.getMaintenanceMod (Maintenance + getWeaponLevel/2, só com a arma equipada) + weapon.txt (ConditionMax, ConditionLowerChanceOneIn)",
    "eps": []
+  },
+  "armcc-desgaste-exemplos": {
+   "texto": "Golpes médios até quebrar pela conta de `armcc-desgaste-conta` (nível 0 na arma): Pé de Cabra, 15 × (70 + Manutenção): Manutenção 0 = 1.050; 3 = 1.095; 5 = 1.125; 10 = 1.200. Machado de Bombeiro, só a Condição do Cabo, 13 × (35 + Manutenção): 455; 494; 520; 585; como a cabeça também se gasta (`armcc-cabo-cabeca`, `armcc-afiacao-perda`), ele tende a quebrar antes disso",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: CombatManager.processMaintenanceCheck (fator 1) + InventoryItem.damageCheck (Rand.NextBool((int)(ConditionLowerChance + bônus)) → reduceCondition) + getMaintenanceMod (Maintenance + getWeaponLevel ÷ 2) + RandInterface.NextBool (Next(n) == 0) + weapon.txt (Crowbar: ConditionMax 15, ConditionLowerChanceOneIn 70; Axe: 13, 35)",
+   "eps": [
+    "ep45"
+   ]
   },
   "armcc-duas-maos": {
    "texto": "Arma de duas mãos segurada com uma mão só (a outra ocupada): o golpe perde o dano mínimo da arma, o ataque fica 23% mais lento e cansa mais",
@@ -1167,8 +1215,32 @@
     "ep45"
    ]
   },
+  "armcc-multihit": {
+   "texto": "Opção de Sandbox \"Ataque Múltiplo com Armas\": desligada, todo golpe corpo a corpo (inclusive o empurrão) acerta só 1 zumbi, não importa o \"até N zumbis\" da arma. Vem desligada em Apocalipse, Extinção e Seis Meses Depois; ligada em Surto e Reconstrução",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: CombatManager.calculateHitInfoList (maxHit = HandWeapon.getMaxHitCount; empurrão = 3; se não isRanged e SandboxOptions.multiHitZombies falso → 1; lista de alvos cortada em maxHit) + media/lua/shared/Sandbox/Apocalypse.lua, Extinction.lua, SixMonthsLater.lua (MultiHitZombies = false), Outbreak.lua, Rising.lua (true) + PTBR Sandbox.json (Sandbox_MultiHitZombies) e UI.json (UI_NewGame_Apocalypse/Extinction/SixMonths/Outbreak/Rising)",
+   "eps": [
+    "ep45"
+   ]
+  },
+  "armcc-multihit-dano": {
+   "texto": "Quando o golpe pega vários zumbis, o dano cai a cada alvo: o 2º leva metade do dano do 1º e o 3º, um terço",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: CombatManager.attackCollisionCheck (contador de alvos começa em 0, +1 a cada um) + CombatManager.getHitDamage (corpo a corpo: dano ÷ ((alvo + 1) × 0,5))",
+   "eps": [
+    "ep45"
+   ]
+  },
+  "armcc-nivel-arma": {
+   "texto": "Todo golpe também é multiplicado por 0,3 + 0,1 × nível da arma: nível 0 = 0,3; 3 = 0,6; 5 = 0,8; 7 = 1,0; 10 = 1,3. \"Nível da arma\" (usado aqui, na velocidade e no desgaste) é o nível de Machados para machados; nas outras habilidades (Contundentes Longos, Contundentes Curtos, Lâminas Longas, Lâminas Curtas, Lanças) o jogo usa o nível − 1 (mínimo 0)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.processHitDamage → CombatManager.applyWeaponLevelDamageModifier (dano × (BASE_WEAPON_DAMAGE_MULTIPLIER + nível × WEAPON_LEVEL_DAMAGE_MULTIPLIER_INCREMENT)) + CombatConfigKey.<clinit> (0.3; 0.1) + IsoGameCharacter.getWeaponLevel (começa em −1; AXE = Perks.Axe; SPEAR, SMALL_BLADE, LONG_BLADE, BLUNT, SMALL_BLUNT somam ao −1; −1 → 0; máx. 10)",
+   "eps": [
+    "ep45"
+   ]
+  },
   "armcc-nivel-dano": {
-   "texto": "Em Contundentes Longos, Machados e Lanças, o nível da habilidade multiplica o dano: × 1,1 do nível 3 ao 6 e × 1,2 do nível 7 em diante",
+   "texto": "Em Contundentes Longos, Machados e Lanças, o nível da habilidade multiplica o dano: × 1,1 do nível 3 ao 6 e × 1,2 do nível 7 em diante; soma-se ao multiplicador geral de nível (armcc-nivel-arma, tabela em armcc-dano-por-nivel)",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22: HandWeapon.getDamageMod (Perks.Blunt/WeaponCategory.BLUNT, Perks.Axe/AXE, Perks.Spear/SPEAR: 3–6 → 1.1; ≥ 7 → 1.2) + PTBR IG_UI.json (Blunt = Contundentes Longos)",
    "eps": []
@@ -1179,8 +1251,16 @@
    "fonte": "media/scripts/generated/items/weapon.txt (Tags: base:repairwithtape, base:repairwithglue, base:repairwithepoxy, base:sharpenable) + recipes (FixWithAdhesiveTape, FixWithDuctTape, FixWithGlue, FixWithEpoxy) + PTBR ItemName.json",
    "eps": []
   },
+  "armcc-troca-cabo": {
+   "texto": "Quando quebram, Machado de Bombeiro, Machado para Lenha e Marreta caem em Cabeça (de Machado de Bombeiro, de Machado para Lenha, de Marreta) + Cabo Grande Quebrado + Lascas de Madeira; \"Desmontar Ferramenta Longa\" (com martelo) também separa. \"Montar Ferramenta Longa\" (Manutenção 1, martelo e faca afiada) põe a cabeça num Cabo Grande novo: a arma volta com a condição do cabo novo e a cabeça com o desgaste que tinha. O Cabo Grande sai de \"Entalhar Cabo Grande\" (Entalhamento 3, faca afiada + Tábua ou Galho Grande)",
+   "build": "B42.22",
+   "fonte": "media/lua/shared/Items/OnBreak.lua (FireAxe, WoodAxe, Sledgehammer: Splinters + cabeça + LongHandle_Broken) + recipes_disassembly.txt (DismantleLongImplement: InheritHeadCondition, AllowDestroyedItem) + recipes_assembly.txt (AssembleLongImplement: Maintenance:1; cabeça IsHeadPart, LongHandle InheritCondition; Axe, WoodAxeForged, SledgehammerForged) + recipes_carving.txt (CarveLongHandle: Carving:3, Plank/LargeBranch) + projectzomboid.jar CraftRecipeData.createOutputItems (setConditionFrom, setHeadConditionFromCondition) + PTBR ItemName.json e Recipes.json",
+   "eps": [
+    "ep45"
+   ]
+  },
   "armcc-velocidade": {
-   "texto": "Velocidade de ataque: velocidade da arma × 0,8; +3% por nível na habilidade da arma; +2% por nível de Aptidão Física; −7% por nível do moodle de cansaço e por nível de carga; × 0,77 se a arma é de duas mãos e a outra mão segura outra coisa; × 0,95 com bolsa na outra mão; × o que a roupa tira (`rou-combate`); e um sorteio de 1,1 a 1,2 a cada golpe",
+   "texto": "Velocidade de ataque: velocidade da arma × 0,8; +3% por nível na habilidade da arma (Machados: o nível; outras categorias: nível − 1, ver armcc-nivel-arma); +2% por nível de Aptidão Física; −7% por nível do moodle de cansaço e por nível de carga; × 0,77 se a arma é de duas mãos e a outra mão segura outra coisa; × 0,95 com bolsa na outra mão; × o que a roupa tira (`rou-combate`); e um sorteio de 1,1 a 1,2 a cada golpe",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.calculateCombatSpeed (0.8 × HandWeapon.getBaseSpeed; 0.77; ENDURANCE e HEAVY_LOAD × 0.07; getWeaponLevel × 0.03; Fitness × 0.02; InventoryContainer na mão secundária × 0.95; Rand 1.1–1.2; × combatSpeedModifier; × getArmsInjurySpeedModifier)",
    "eps": []

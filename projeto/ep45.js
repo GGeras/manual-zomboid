@@ -19,6 +19,7 @@ const MESA_Y = .62;   // tampo da Mesa de Troncos (crafted_02_90/91), o mesmo do
 const OBJ = window.__OBJ45 = {};
 // solto() do cenarios.js: deita a malha (maior face para baixo), assenta a base em y; 'frente' = centro da mesa (o objeto desenha na frente do sprite dela)
 const deitada = (me, x, y, z, ry = 0, mesa) => solto(OF, me, x - X0, y, z - Z0, { ry, deita: true, frente: mesa });
+const LANT_ROT = [0, 0, PI / 2];   // lanterna em pé no osso, facho para a frente (conferido no navegador)
 S.g.updateMatrixWorld(true);
 const MAO_S = S.pz.bones.Bip01_Prop1.getWorldScale(new THREE.Vector3()).x;   // escala do osso da mão: a malha solta fica do mesmo tamanho que na mão
 const SOLTO = (nome, tex) => { const g = new THREE.Group(); g.add(PZ.propMesh(nome, tex)); g.scale.setScalar(MAO_S); return g; };   // malha crua do jogo na escala do personagem (mesmo tamanho que na mão)
@@ -40,17 +41,31 @@ window.__TILES.push((async () => { try {
   const [tx, tz] = W(E.bigorna.i - 2.6, E.bigorna.j + 3.9);
   OBJ.log = deitada(it('log', 1.94), tx, .02, tz, .6);
   OBJ.woodaxe = deitada(SOLTO('w_woodaxe', 'w_woodaxe'), tx, new THREE.Box3().setFromObject(OBJ.log).max.y, tz, -.9);
-  // Facão na mão (o item do jogo não traz a pega do osso): comprido no eixo x da malha; em pé no osso (giro y 90°) com a ponta da pega na mão (conferido 12/12)
+  // Facão na mão (o item do jogo não traz a pega do osso): comprido no eixo x da malha; em pé no osso (giro y 90°) com a ponta da PEGA (máx. x) na mão
+  // e a lâmina para cima/frente (prévia 12/12, Bruno 01:18: estava segurando pela lâmina)
   OBJ.macheteMao = PZ.attach(S, 'Bip01_Prop1', (() => { const g = new THREE.Group(), m = it('machete'); let me; m.traverse(o => { if (o.isMesh) me = o; });
-    me.geometry.computeBoundingBox(); m.position.x = -(me.geometry.boundingBox.min.x + .06) * m.scale.x; g.add(m); g.rotation.y = PI / 2; g.scale.setScalar(1 / MAO_S); return g; })());
+    me.geometry.computeBoundingBox(); m.position.x = -(me.geometry.boundingBox.max.x - .06) * m.scale.x; g.add(m); g.rotation.y = PI / 2; g.scale.setScalar(1 / MAO_S); return g; })());
   OBJ.macheteMao.visible = false;
+  // Lanterna na mão esquerda (objeto.handtorchground, osso Bip01_Prop2): comprida no eixo maior, ponta de trás na mão
+  await PZ.addModelos((await import('./assets/pz/itens/LightSource.js')).default);
+  OBJ.lanterna = PZ.attach(S, 'Bip01_Prop2', (() => { const g = new THREE.Group(), m = it('handtorchground', 1.94); let me; m.traverse(o => { if (o.isMesh) me = o; });
+    me.geometry.computeBoundingBox(); const bb = me.geometry.boundingBox; m.position.x = -bb.min.x * m.scale.x; m.position.y = -(bb.min.y + bb.max.y) / 2 * m.scale.y; m.position.z = -(bb.min.z + bb.max.z) / 2 * m.scale.z;
+    g.add(m); g.rotation.set(...LANT_ROT); g.scale.setScalar(1 / MAO_S); return g; })());
+  OBJ.lanterna.visible = false;
 } catch (e) { console.warn('ep45 lotes:', e); } })());
 
 // ---------- armas na mão (malhas do jogo, osso da mão como no jogo) ----------
 const MAO = { crowbar: ['w_crowbar', 'w_crowbar'], axe: ['w_axe', 'fireaxe'], woodaxe: ['w_woodaxe', 'w_woodaxe'], sledge: ['w_sledgehammer', 'w_sledgehammer'] };
 Object.keys(MAO).forEach(k => { MAO[k] = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh(...MAO[k])); MAO[k].visible = false; });
-const naMao = k => { Object.entries(MAO).forEach(([n, m]) => m.visible = n === k); if (OBJ.macheteMao) OBJ.macheteMao.visible = k === 'machete';
+const naMao = (k, esq) => { esquerda(esq); Object.entries(MAO).forEach(([n, m]) => m.visible = n === k); if (OBJ.macheteMao) OBJ.macheteMao.visible = k === 'machete';
   S.bat.visible = false; if (S.hammer) S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = true; };
+// saco de lixo SEGURADO na mão esquerda: malha do jogo GarbageBag_LHand (com pele), parte presa ao Bip01_Prop2 segue a mão na relação do bind
+const SACO = PZ.vestir(S, 'garbagehand', 'M_garbagehand', 'garbagebag_hand'); SACO.visible = false;
+{ const sk = SACO.skeleton, i = sk.bones.indexOf(S.pz.bones.Bip01_Prop2), m = sk.bones.indexOf(S.pz.bones.Bip01_L_Hand);
+  if (i >= 0 && m >= 0) { const af = new THREE.Group(); af.rotation.set(0, .3, 0); S.pz.bones.Bip01_L_Hand.add(af);
+    const h = new THREE.Object3D(), d = new THREE.Object3D(); d.matrixAutoUpdate = false; d.matrix.copy(sk.boneInverses[m].clone().multiply(sk.boneInverses[i].clone().invert()));
+    af.add(h, d); sk.bones[m] = h; sk.bones[i] = d; } }
+const esquerda = k => { SACO.visible = k === 'saco'; if (OBJ.lanterna) OBJ.lanterna.visible = k === 'lanterna'; };
 // objeto na mão some da bancada/chão
 const mostra = (k, on) => { if (OBJ[k]) OBJ[k].visible = on; };
 const bancada = () => ['crowbar', 'axe', 'bat', 'sledge', 'katana', 'machete', 'tape', 'glue', 'whet', 'woodaxe', 'log'].forEach(k => mostra(k, true));
@@ -85,70 +100,93 @@ const golpe = (p, lf, t, o = {}) => { const n = o.clip || 's_attackbat', g = o.g
   if (t < 0 || t > N(n)) return clip(g, lf, p, { ry, mix: o.mix });
   const w = clamp(Math.min(t / 6, (N(n) - t) / 10)); clip(g, lf, p, { ry, mix: [n, t, false, sm(w), 0] }); };
 const IMP = { s_attackbat: 6, s_attack2h: 22 };   // quadro do impacto (medido 12/12 no navegador: mão do golpe no ponto mais à frente / mais baixo)
-// zumbi chegando de (a) até a distância d do alvo; leva o golpe no quadro hit (morre se morre = true)
-const zumbi = (zi, f, lf, a, alvo, ini, hit, o = {}) => { if (lf < ini) return;   // ainda fora do pátio
-  const [ax, az] = a, dx = alvo[0] - ax, dz = alvo[1] - az, D = Math.hypot(dx, dz), ry = Math.atan2(dx, dz);
-  const anda = Math.min(Math.max(0, lf - ini) / 30 * VEL.z_walk * 1.25, Math.max(0, D - (o.d ?? 1.05))), x = ax + dx / D * anda, z = az + dz / D * anda;
-  if (hit != null && lf >= hit) { if (o.morre !== false) pose(Z[zi], { x, z, ry, dead: lf - hit, deadStyle: o.estilo ?? zi % 3 }); else pose(Z[zi], { x, z, ry, flinch: lf - hit });
-    return; }
-  zClip(Z[zi], anda > 0 && anda < D - (o.d ?? 1.05) ? (zi % 2 ? 'z_walk2' : 'z_walk') : 'z_idle', f + zi * 7, { x, z, ry }); };
+// zumbi chegando de (a) até a distância d do alvo, SEM SALTO (prévia 12/12, Bruno 00:07): para onde a caminhada chegou e leva os golpes ali mesmo.
+// golpes = [[quadro, morre]] (o último pode matar); entre um golpe e outro só recua o pouco do próprio tranco
+const zumbi = (zi, f, lf, a, alvo, ini, golpes = [], o = {}) => { if (lf < ini) return;   // ainda fora do pátio
+  const [ax, az] = a, dx = alvo[0] - ax, dz = alvo[1] - az, D = Math.hypot(dx, dz), ry = Math.atan2(dx, dz), d = o.d ?? 1.05;
+  const t1 = golpes.length ? golpes[0][0] : Infinity, tw = Math.min(lf, t1), anda = Math.min(Math.max(0, tw - ini) / 30 * VEL.z_walk * 1.25, Math.max(0, D - d));
+  const feitos = golpes.filter(([t]) => lf >= t), g = feitos[feitos.length - 1];
+  // recuo já sofrido nos golpes anteriores (o tranco do jogo empurra .12 para trás): o próximo golpe parte dali, sem salto
+  let rec = 0; for (let i = 0; i + 1 < feitos.length; i++) if (!feitos[i][1]) rec += .12 * (1 - Math.exp(-Math.min(feitos[i + 1][0] - feitos[i][0], 40) / 5));
+  const x = ax + dx / D * (anda - rec), z = az + dz / D * (anda - rec);
+  if (g) { const [t, morre] = g; if (morre) pose(Z[zi], { x, z, ry, dead: lf - t, deadStyle: o.estilo ?? zi % 3 }); else pose(Z[zi], { x, z, ry, flinch: lf - t, flinchDist: .12 }); PZ.apoiar(Z[zi], 0); return; }
+  zClip(Z[zi], anda < D - d - .01 ? (zi % 2 ? 'z_walk2' : 'z_walk') : 'z_idle', f + zi * 7, { x, z, ry }); };
+// ponto de chegada do zumbi (para o personagem bater nele)
+const chega = (a, alvo, d = 1.05) => { const dx = alvo[0] - a[0], dz = alvo[1] - a[1], D = Math.hypot(dx, dz); return [a[0] + dx / D * (D - d), a[1] + dz / D * (D - d)]; };
+const para = (p, q) => Math.atan2(q[0] - p[0], q[1] - p[1]);
+const B = IMP.s_attackbat, H2 = IMP.s_attack2h;
+const Z1 = W(E.bigorna.i + 2.2, E.bigorna.j + 4.4), Z2 = W(E.bigorna.i + 2.6, E.bigorna.j + 5.4);   // de onde chegam (sudeste, lado aberto)
 
 const TOMADAS = [
   // 0 gancho: Pé de Cabra e Katana lado a lado na bancada; o personagem atrás, de frente
   (lf, f, len, c) => { naMao(); clip('s_idle', lf, BANCO); foco(c, [mfx + .1, mfz + .2], lerp(4.6, 4.0, easeOut(clamp(lf / len))), .5); },
-  // 1 desgaste: Pé de Cabra na mão; zumbi chega e leva dois golpes (o 1º derruba, o 2º no chão)
-  (lf, f, len, c) => { naMao('crowbar'); mostra('crowbar', false); const g1 = 30, g2 = 88;
-    golpe(ARENA, lf, lf < g2 ? lf - g1 : lf - g2, { ry: RY_Z });
-    zumbi(1, f, lf, W(E.bigorna.i + 3.2, E.bigorna.j + 3.6), ARENA, -40, g2 + IMP.s_attackbat, { morre: true });
-    if (lf >= g1 + IMP.s_attackbat && lf < g2 + IMP.s_attackbat) pose(Z[1], { x: ARENA[0] + 1.05, z: ARENA[1] + .1, ry: -RY_Z, flinch: lf - g1 - IMP.s_attackbat });
-    foco(c, [ARENA[0] + .5, ARENA[1]], 5.6); },
-  // 2 peso: as armas na bancada; o personagem atrás
+  // 1 desgaste: Pé de Cabra; o zumbi chega andando e leva dois golpes no mesmo lugar (o 2º derruba)
+  (lf, f, len, c) => { naMao('crowbar'); mostra('crowbar', false); const g1 = 70, g2 = 128, alvo = chega(Z1, ARENA);
+    golpe(ARENA, lf, lf < g2 ? lf - g1 : lf - g2, { ry: para(ARENA, alvo) });
+    zumbi(1, f, lf, Z1, ARENA, -20, [[g1 + B, false], [g2 + B, true]]);
+    foco(c, [ARENA[0] + .5, ARENA[1] + .4], 5.6); },
+  // 2 Manutenção: conserta/trabalha na bancada (o contador do Pé de Cabra sobe no HUD)
+  (lf, f, len, c) => { naMao(); clip('s_making', lf, BANCO); foco(c, [mfx, mfz], 5.2, .7); },
+  // 3 peso: as armas na bancada; o personagem atrás
   (lf, f, len, c) => { naMao(); clip('s_idle', lf, BANCO); foco(c, [mfx + .3, mfz], 5.4, .52); },
-  // 3 a conta: mexe nas armas da bancada
-  (lf, f, len, c) => { naMao(); clip('s_lootmid', Math.min(lf, N('s_lootmid')), BANCO, { loop: false }); foco(c, [mfx, mfz], 5.0, .55); },
   // 4 Pé de Cabra: pega da bancada e segura
   (lf, f, len, c) => { const pega = 36; if (lf < pega) { naMao(); clip('s_lootmid', lf + 10, BANCO, { loop: false }); } else { naMao('crowbar'); mostra('crowbar', false); clip('s_idlebat', lf, BANCO); }
     foco(c, BANCO, 5.4); },
-  // 5 Machado para Lenha: golpe que pega dois zumbis
-  (lf, f, len, c) => { naMao('woodaxe'); mostra('woodaxe', false); const g = 70, h = g + IMP.s_attackbat;
-    golpe(ARENA, lf, lf - g, { ry: RY_Z });
-    zumbi(2, f, lf, W(E.bigorna.i + 3.4, E.bigorna.j + 3.0), ARENA, -20, h, { d: 1.0 });
-    zumbi(3, f, lf, W(E.bigorna.i + 3.6, E.bigorna.j + 5.0), [ARENA[0] - .1, ARENA[1] + .8], -10, h, { d: .95, morre: false });
-    foco(c, [ARENA[0] + .6, ARENA[1]], 6.0); },
-  // 6 cansa 3× o de Bombeiro: respira pesado com o machado
+  // 5 Ataque Múltiplo: dois zumbis chegam; um golpe pega os dois (o 2º só cambaleia: metade do dano)
+  (lf, f, len, c) => { naMao('crowbar'); mostra('crowbar', false); const g = 150, a1 = chega(Z1, ARENA), ry = para(ARENA, a1);
+    golpe(ARENA, lf, lf - g, { ry });
+    zumbi(2, f, lf, Z1, ARENA, 0, [[g + B, true]]);
+    zumbi(3, f, lf, Z2, [ARENA[0] - .15, ARENA[1] + .75], 10, [[g + B + 2, false]], { d: .95 });
+    foco(c, [ARENA[0] + .6, ARENA[1] + .5], 6.0); },
+  // 6 Machado para Lenha: pega da tora e golpeia um zumbi
+  (lf, f, len, c) => { naMao('woodaxe'); mostra('woodaxe', false); const g = 90, a1 = chega(Z1, ARENA);
+    golpe(ARENA, lf, lf - g, { ry: para(ARENA, a1) }); zumbi(4, f, lf, Z1, ARENA, 0, [[g + B, true]]);
+    foco(c, [ARENA[0] + .5, ARENA[1] + .4], 5.8); },
+  // 7 cansa 3× o de Bombeiro: respira pesado com o machado
   (lf, f, len, c) => { naMao('woodaxe'); mostra('woodaxe', false); clip('s_breath2h', lf, ARENA, { ry: CAM }); foco(c, ARENA, 5.2); },
-  // 7 Machado de Bombeiro: segura atrás da 2ª mesa (Fita Isolante e Cola estão na bancada ao lado)
+  // 8 Machado de Bombeiro: pega na 2ª mesa (Fita Isolante e Cola estão na bancada ao lado)
   (lf, f, len, c) => { const pega = 30; if (lf < pega) { naMao(); clip('s_lootmid', lf + 10, BANCO2, { loop: false }); } else { naMao('axe'); mostra('axe', false); clip('s_idlebat', lf, BANCO2); }
     foco(c, [BANCO2[0] - .2, BANCO2[1] + .6], 5.6); },
-  // 8 Marreta: levanta do chão com esforço, respira; zumbis chegam pelo lado aberto e leva golpe pesado
-  (lf, f, len, c) => { const pega = 40, g = Math.min(len - 80, N('s_lootlow') + 6), h = g + IMP.s_attack2h;
+  // 9 cabo e cabeça: segura o Machado de Bombeiro (a dica do item e a troca do cabo no HUD)
+  (lf, f, len, c) => { naMao('axe'); mostra('axe', false); clip('s_idlebat', lf, BANCO2); foco(c, BANCO2, 5.0); },
+  // 10 sem fio: golpes no zumbi com o Machado de Bombeiro
+  (lf, f, len, c) => { naMao('axe'); mostra('axe', false); const g1 = 60, g2 = 170, a1 = chega(Z1, ARENA);
+    golpe(ARENA, lf, lf < g2 ? lf - g1 : lf - g2, { ry: para(ARENA, a1) });
+    zumbi(5, f, lf, Z1, ARENA, -30, [[g1 + B, false], [g2 + B, false]]); foco(c, [ARENA[0] + .5, ARENA[1] + .4], 5.6); },
+  // 11 afiar: trabalha na bancada com a Pedra de Amolar
+  (lf, f, len, c) => { naMao(); clip('s_making', lf, BANCO); foco(c, [mfx + .35, mfz - .2], 5.0, .7); },
+  // 12 Marreta: levanta do chão com esforço, respira; zumbis chegam pelo lado aberto e leva golpe pesado
+  (lf, f, len, c) => { const pega = 40, g = Math.min(len - 80, N('s_lootlow') + 6), h = g + H2;
     if (lf < N('s_lootlow')) { if (lf < pega) { naMao(); } else { naMao('sledge'); mostra('sledge', false); } clip('s_lootlow', lf, MARR, { ry: 0, loop: false }); }
     else if (lf < g) { naMao('sledge'); mostra('sledge', false); clip('s_breath2h', lf, MARR, { ry: .15 }); }
     else { naMao('sledge'); mostra('sledge', false); golpe(MARR, lf, lf - g, { clip: 's_attack2h', guarda: 's_idle2h', ry: .15 }); }
-    zumbi(4, f, lf, W(E.bigorna.i + .7, E.bigorna.j + 4.1), MARR, 0, h, { d: 1.15 });
-    zumbi(5, f, lf, W(E.bigorna.i - .5, E.bigorna.j + 4.5), [MARR[0] - .3, MARR[1] + .85], 6, h, { d: 1.0 });
+    zumbi(4, f, lf, W(E.bigorna.i + .7, E.bigorna.j + 4.1), MARR, 0, [[h, true]], { d: 1.15 });
+    zumbi(5, f, lf, W(E.bigorna.i - .5, E.bigorna.j + 4.5), [MARR[0] - .3, MARR[1] + .85], 6, [[h + 2, true]], { d: 1.0 });
     foco(c, [MARR[0], MARR[1] + .9], 6.0); },
-  // 9 Destruir: golpes pesados na parede de pedra; no 2º a parede cai (poeira)
-  (lf, f, len, c) => { naMao('sledge'); mostra('sledge', false); const g1 = 15, g2 = 15 + N('s_attack2h') + 4, cai = g2 + IMP.s_attack2h;
+  // 13 Destruir: golpes pesados na parede de pedra; no 2º a parede cai (poeira)
+  (lf, f, len, c) => { naMao('sledge'); mostra('sledge', false); const g1 = 15, g2 = 15 + N('s_attack2h') + 4, cai = g2 + H2;
     golpe(MURO, lf, lf < g2 ? lf - g1 : lf - g2, { clip: 's_attack2h', guarda: 's_idle2h', ry: -PI / 2 });
     PAREDE.forEach(m => m.visible = lf < cai);
     if (lf >= cai) for (let i = 0; i < 4; i++) puff(MURO[0] - 1.35, .3 + i * .35, MURO[1], lf - cai + i * 2, { n: 6, seed: i, life: 40, size: .12, rise: .3, color: '#b8ae9c', op: .7 });
-    if (lf >= g1 + IMP.s_attack2h && lf < g1 + IMP.s_attack2h + 8) c.shake(lf - g1 - IMP.s_attack2h, .08); if (lf >= cai) c.shake(lf - cai, .16);
+    if (lf >= g1 + H2 && lf < g1 + H2 + 8) c.shake(lf - g1 - H2, .08); if (lf >= cai) c.shake(lf - cai, .16);
     foco(c, [MURO[0] - .3, MURO[1]], 5.6); },
-  // 10 Katana sobre a bancada
+  // 14 Katana sobre a bancada
   (lf, f, len, c) => { naMao(); clip('s_idle', lf, BANCO); foco(c, [mfx + .05, mfz], lerp(4.2, 3.8, easeOut(clamp(lf / len))), .5); },
-  // 11 Facão: pega da bancada (a Pedra de Amolar fica ao lado) e segura com uma mão
-  (lf, f, len, c) => { const pega = 32; if (lf < pega) { naMao(); clip('s_lootmid', lf + 10, BANCO, { loop: false }); } else { naMao('machete'); mostra('machete', false); clip('s_idle', lf, BANCO); }
-    foco(c, BANCO, 5.0); },
-  // 12 duas mãos com a outra ocupada: o Machado para Lenha na guarda
-  (lf, f, len, c) => { naMao('woodaxe'); mostra('woodaxe', false); clip('s_idlebat', lf, ARENA); foco(c, ARENA, 5.2); },
-  // 13 Força: golpes no ar com o Pé de Cabra
-  (lf, f, len, c) => { naMao('crowbar'); mostra('crowbar', false); golpe(ARENA, lf, (lf - 20) % 70, { ry: RY_Z }); foco(c, ARENA, 5.6); },
-  // 14 nível: Machado de Bombeiro na guarda
+  // 15 Facão pelo cabo na direita, lanterna na esquerda (a Pedra de Amolar fica na bancada)
+  (lf, f, len, c) => { const pega = 32; if (lf < pega) { naMao(); clip('s_lootmid', lf + 10, BANCO, { loop: false }); } else { naMao('machete', 'lanterna'); mostra('machete', false); clip('s_idle', lf, BANCO); }
+    foco(c, BANCO, 4.6); },
+  // 16 duas mãos com a outra ocupada: Machado para Lenha e saco de lixo na outra mão
+  (lf, f, len, c) => { naMao('woodaxe', 'saco'); mostra('woodaxe', false); clip('s_idle', lf, ARENA); foco(c, ARENA, 5.6, .6); },
+  // 17 Força: golpes no ar com o Pé de Cabra, um por nível
+  (lf, f, len, c) => { naMao('crowbar'); mostra('crowbar', false); const per = Math.round(len / 3); golpe(ARENA, lf, (lf % per) - 20, { ry: RY_Z }); foco(c, ARENA, 5.6, .68); },
+  // 18 nível na arma: Machado de Bombeiro, um golpe no zumbi por nível (0 / 7 / 10); o 3º derruba
+  (lf, f, len, c) => { naMao('axe'); mostra('axe', false); const a0 = Math.round(len * .2), st = Math.round(len * .8 / 3), gs = [a0, a0 + st, a0 + 2 * st].map(t => t - B);
+    const a1 = chega(Z1, ARENA), k = gs.filter(t => lf >= t).pop();
+    golpe(ARENA, lf, k == null ? -1 : lf - k, { ry: para(ARENA, a1) });
+    zumbi(6, f, lf, Z1, ARENA, -60, [[gs[0] + B, false], [gs[1] + B, false], [gs[2] + B, true]]); foco(c, [ARENA[0] + .5, ARENA[1] + .4], 5.6, .68); },
+  // 19 tabela: Machado de Bombeiro na guarda
   (lf, f, len, c) => { naMao('axe'); mostra('axe', false); clip('s_idlebat', lf, ARENA); foco(c, ARENA, 5.4); },
-  // 15 velocidade: golpes cada vez mais seguidos
-  (lf, f, len, c) => { naMao('axe'); mostra('axe', false); const per = Math.round(lerp(70, 44, clamp(lf / len))); golpe(ARENA, lf, (lf - 15) % per, { ry: RY_Z }); foco(c, ARENA, 5.6); },
-  // 16 fecho: as armas na bancada; o personagem atrás, de frente
+  // 20 fecho: as armas na bancada; o personagem atrás, de frente
   (lf, f, len, c) => { naMao(); clip('s_idle', lf, BANCO); foco(c, [mfx + .3, mfz - .2], lerp(5.0, 6.0, easeOut(clamp(lf / len))), .55); }
 ];
 run(TOMADAS.map(fn => (lf, f, len, c) => { OF.G.visible = true; luz(); bancada(); PAREDE.forEach(m => m.visible = true); fn(lf, f, len, c); }));
