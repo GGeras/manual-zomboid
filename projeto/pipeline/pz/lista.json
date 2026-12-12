@@ -135,7 +135,14 @@
   "M_jacketleather": "Skinned/Clothes/Bob_JacketLeather.x",
   "M_suittrousers": "Skinned/Clothes/Bob_SuitTrousers.x",
   "M_catchervest": "Skinned/Clothes/Bob_CatcherVest.x",
-  "M_icehockeygloves": "Skinned/Clothes/Bob_IceHockeyGloves.x"
+  "M_icehockeygloves": "Skinned/Clothes/Bob_IceHockeyGloves.x",
+  "firemanhat": [
+   "Static/Clothes/M_FiremanHat.x"
+  ],
+  "armyhelmet": [
+   "Static/Clothes/M_ArmyHelmet.x"
+  ],
+  "M_bulletvest": "Skinned/Clothes/Bob_BulletVest.x"
  },
  "tex": {
   "w_crowbar": "textures/weapons/1handed/Crowbar.png",
@@ -277,7 +284,10 @@
   "suittrousersmesh_sheepskin": "textures/Clothes/SuitTrousers/SuitTrousersMesh_SheepSkin.png",
   "vest_catchervest_blue": "textures/Clothes/BulletVest/Vest_CatcherVest_Blue.png",
   "icehockeygloves_black": "textures/Clothes/Armor/IceHockeyGloves_Black.png",
-  "trousers_leather_black": "textures/Clothes/Trousers_Mesh/Trousers_Leather_Black.png"
+  "trousers_leather_black": "textures/Clothes/Trousers_Mesh/Trousers_Leather_Black.png",
+  "firemanhat": "textures/Clothes/Hat/FiremanHat.png",
+  "armyhelmet": "textures/Clothes/Hat/ArmyHelmet.png",
+  "vest_bulletcamogreen": "textures/Clothes/BulletVest/Vest_BulletCamoGreen.png"
  },
  "fbx": {},
  "clips": {

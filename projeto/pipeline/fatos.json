@@ -4153,6 +4153,12 @@
     "27"
    ]
   },
+  "rou-capacete": {
+   "texto": "Capacete de Bombeiro: 70 de mordida, 80 de arranhão, isolamento 0,65, desconforto 0,15, peso 1,5, visão 0,75. Capacete Militar: 70/80, isolamento 0,25, desconforto 0,2, visão 0,75. Os dois ficam na cabeça (BodyLocation hat, sangue/defesa na parte Cabeça), a parte que jaqueta e calça deixam de fora",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/items/clothing.txt (Hat_Fireman, Hat_Army: BiteDefense, ScratchDefense, Insulation, DiscomfortModifier, Weight, VisionModifier, BloodLocation Head) + PTBR ItemName.json (Capacete de Bombeiro, Capacete Militar)",
+   "eps": []
+  },
   "rou-cobre": {
    "texto": "O que cada peça protege: jaqueta cobre tronco, costas, braços, antebraços e pescoço; calça cobre virilha, coxas e canelas; colete (balístico, de receptor, de couro) só tronco e costas; luvas, as mãos; botas, os pés. Cabeça fica de fora",
    "build": "B42.22",
@@ -4163,6 +4169,18 @@
    "texto": "Roupa pesada deixa o ataque mais lento: cada peça vestida tira da velocidade de ataque o que falta para 1 no \"combate\", e tudo soma. Jaqueta de Bombeiro, Colete de Receptor e Luvas de Hóquei no Gelo tiram 10% cada (30% juntas); Jaqueta de Couro, Militar ou de Pele de Ovelha, 3%",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.updateSpeedModifiers (combatSpeedModifier += Clothing.getCombatSpeedModifier − 1, por peça vestida e por bolsa) + IsoGameCharacter.calculateCombatSpeed (× combatSpeedModifier)",
+   "eps": []
+  },
+  "rou-conjunto-bombeiro": {
+   "texto": "Conjunto de bombeiro (Capacete, Jaqueta e Calça de Bombeiro): cabeça 70/80, tronco e braços 50/70, pernas 20/30; desconforto 0,15 + 0,1 + 0,1 = 0,35 (moodle Desconforto Leve, acima de 20); golpe −10% (só a jaqueta mexe no combate, 0,9); peso 1,5 + 4 + 4 = 9,5, vestido conta 2,85; visão 25% menor; nenhuma das três pode ser remendada",
+   "build": "B42.22",
+   "fonte": "clothing.txt (Hat_Fireman, Jacket_Fireman, Trousers_Fireman) + `rou-capacete`, `rou-visao`, `rou-combate`, `rou-peso-vestida`, `arm-desconforto-soma`, `rou-tecido`",
+   "eps": []
+  },
+  "rou-conjunto-militar": {
+   "texto": "Conjunto militar (Capacete Militar, Colete Balístico - Militar, Jaqueta Militar - Camuflagem Verde, Botas Militares): cabeça 70/80, tronco 30 + 30 = 60 de mordida (colete e jaqueta somam, `cost-defesa`) e 100 contra bala no colete, pés 100/100; desconforto 0,2 + 0,25 = 0,45 (moodle Desconforto, acima de 40); golpe só −3% (a jaqueta, 0,97); colete pesa 5; visão 25% menor",
+   "build": "B42.22",
+   "fonte": "clothing.txt (Hat_Army, Vest_BulletArmy, Jacket_ArmyCamoGreen, Shoes_ArmyBoots) + `rou-capacete`, `rou-visao`, `rou-combate`, `arm-desconforto-soma`",
    "eps": []
   },
   "rou-corrida": {
@@ -4199,6 +4217,12 @@
    "texto": "Couro remenda com Tiras de Couro, jeans com Tiras de Jeans, algodão com Pano (defesa máxima do remendo, arranhão/mordida: 20/10, 10/5, 5/0); roupa sem tipo de tecido (Bombeiro, Receptor, Hóquei, Acolchoada, Colete Balístico) não pode ser remendada",
    "build": "B42.22",
    "fonte": "clothing.txt (FabricType: Leather, Denim, Cotton; ausente nas peças citadas) + `cost-material`, `cost-tecidos` (costura.md)",
+   "eps": []
+  },
+  "rou-visao": {
+   "texto": "Peça com \"visão\" abaixo de 1 fecha o campo de visão: o ângulo do cone de visão é multiplicado pelo valor (0,75 = 25% menor), peça por peça, limitado entre 18° e 360°. Capacete de Bombeiro e Capacete Militar: 0,75",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.updateWornItemsVisionModifier (1 ÷ VisionModifier de cada peça vestida) + getWornItemsVisionMultiplier (1 ÷ esse valor) + LightingJNI.calculateVisionCone (ângulo × multiplicador, clamp 18–360)",
    "eps": []
   },
   "sem-apodrece": {

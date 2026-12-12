@@ -1,4 +1,4 @@
-// EP 44 — Roupa (B42.22) — RASCUNHO v1 (12/12/2026). Lugar: casaDentro(), quarto (nicho "Interior da casa").
+// EP 44 — Roupa (B42.22) — RASCUNHO v3 (12/12/2026: conjuntos Bombeiro e Militar, cada um com vantagens ✓ e desvantagens ✗; comparação no fecho). Lugar: casaDentro(), quarto (nicho "Interior da casa").
 // Montado só das fontes atuais (roteiros/ep44-roupa.md, info-validada/roupa.md, costura.md, armadura.md, frio-e-calor.md). Voz provisória (Piper): o previa.bat refaz T e END.
 const LAB = 'PROJECT ZOMBOID · <b>ROUPA</b>';
 window.EP = {
@@ -6,30 +6,31 @@ window.EP = {
   itens: [],
   OFF: 1.3, cauda: 45,
   luz: { padrao: 'interior-tarde' },
-  T: [0.0, 5.93, 15.86, 25.86, 33.87, 38.68, 43.94, 51.37, 57.65, 62.25, 69.33, 79.93, 89.28, 99.5, 107.28, 117.08, 122.8], END: 127.37,
-  scenes: Array.from({ length: 17 }, (_, k) => ({ at: k, lab: k > 0 && k < 16 ? LAB : undefined })),
+  T: [0.0, 5.34, 14.41, 24.31, 32.33, 41.48, 50.13, 56.07, 61.3, 65.41, 71.77, 80.79, 90.39, 100.2, 109.54, 116.71, 125.66, 130.81], END: 135.05,
+  scenes: Array.from({ length: 18 }, (_, k) => ({ at: k, lab: k > 0 && k < 17 ? LAB : undefined })),
   titles: [
     { i: 0, a: '80% NA MORDIDA', b: 'E O BRAÇO?' },
     { i: 1, a: 'DEFESA =', b: 'NÃO FERIR', col: 'bone' },
     { i: 2, a: 'SÓ ONDE', b: 'COBRE', col: 'bone' },
-    { i: 3, a: 'BOMBEIRO', b: '50 · 70', col: 'green' },
-    { i: 4, a: 'TRONCO', b: 'NO MÁXIMO', col: 'green' },
-    { i: 5, a: 'HÓQUEI', b: 'NAS MÃOS', col: 'green' },
-    { i: 6, a: 'O PREÇO', b: 'GOLPE −30%' },
+    { i: 3, a: 'CONJUNTO', b: 'BOMBEIRO', col: 'green' },
+    { i: 4, a: 'BOMBEIRO', b: 'O PREÇO' },
+    { i: 5, a: 'TRONCO', b: 'NO MÁXIMO', col: 'green' },
+    { i: 6, a: 'GOLPE', b: '−30%' },
     { i: 7, a: 'SOMA', b: 'DESCONFORTO' },
     { i: 8, a: 'ESQUENTA', b: 'NO CALOR' },
     { i: 9, a: 'NÃO DÁ', b: 'PARA REMENDAR' },
-    { i: 10, a: 'COURO', b: 'O OUTRO LADO', col: 'green' },
-    { i: 11, a: 'MILITAR', b: 'NO MEIO', col: 'bone' },
-    { i: 12, a: 'NO FRIO', b: 'PELE DE OVELHA', col: 'bone' },
-    { i: 13, a: 'VESTIDA', b: 'PESA 30%', col: 'green' },
-    { i: 14, a: 'O PESO', b: 'DEIXA LENTO' },
-    { i: 15, a: 'SEM', b: 'DESCONFORTO', col: 'green' },
-    { i: 16, a: 'QUAL VOCÊ', b: 'VESTE?' }
+    { i: 10, a: 'CONJUNTO', b: 'MILITAR', col: 'green' },
+    { i: 11, a: 'MILITAR', b: 'PRÓS E CONTRAS', col: 'bone' },
+    { i: 12, a: 'COURO', b: 'O OUTRO LADO', col: 'green' },
+    { i: 13, a: 'NO FRIO', b: 'PELE DE OVELHA', col: 'bone' },
+    { i: 14, a: 'VESTIDA', b: 'PESA 30%', col: 'green' },
+    { i: 15, a: 'O PESO', b: 'DEIXA LENTO' },
+    { i: 16, a: 'SEM', b: 'DESCONFORTO', col: 'green' },
+    { i: 17, a: 'QUAL VOCÊ', b: 'VESTE?' }
   ],
   // faixa livre entre o título (termina em 490 px) e a cabeça do personagem: modais em 510–980
   extras(H) {
-    const { C, M, el } = H, NF = 17;
+    const { C, M, el } = H, NF = 18;
     const fim = k => k + 1 < NF ? C(k + 1) : window.__VO_END;
     let n = 0; const nid = p => 'e44' + p + (n++);
     const chip = (k, html, at, top, w = 640) => H.chip(k, html, at, `left:${540 - w / 2}px;top:${top}px;width:${w}px;text-align:center;white-space:nowrap`);
@@ -72,51 +73,76 @@ window.EP = {
     const set = (lista, v) => Object.fromEntries(lista.map(q => [q, v]));
     const JAQ = ['torso_sup', 'torso_inf', 'braco_d', 'braco_e', 'antebraco_d', 'antebraco_e', 'pescoco'], CAL = ['virilha', 'coxa_d', 'coxa_e', 'canela_d', 'canela_e'], COL = ['torso_sup', 'torso_inf'];
     const BOMB = 'Base.Jacket_Fireman', REC = 'Base.Vest_CatcherVest_Blue', HOQ = 'Base.Gloves_IceHockeyGloves', JCO = 'Base.Jacket_LeatherBrown', CCO = 'Base.Trousers_LeatherBlack',
-      MIL = 'Base.Jacket_ArmyCamoGreen', JOV = 'Base.Jacket_SheepSkin', COV = 'Base.Trousers_SheepSkin', ACO = 'Base.Jacket_Padded';
+      MIL = 'Base.Jacket_ArmyCamoGreen', JOV = 'Base.Jacket_SheepSkin', COV = 'Base.Trousers_SheepSkin', ACO = 'Base.Jacket_Padded',
+      CAPB = 'Base.Hat_Fireman', CALB = 'Base.Trousers_Fireman', CAPM = 'Base.Hat_Army', BAL = 'Base.Vest_BulletArmy', BOT = 'Base.Shoes_ArmyBoots';
 
-    // 0: gancho — Colete de Receptor (80 de mordida) e o braço de fora
-    chip(0, ic(REC, 52) + 'Colete de Receptor · mordida <b style="color:var(--green)">80</b>', C(0) + 12, 520, 700);
-    protecao(0, C(0) + 60, [[C(0) + 66, set(COL, 80)], [C(0) + 96, { braco_d: 0 }]], [[C(0) + 72, 'torso_sup', 80, 100], [C(0) + 100, 'braco_d', 0, 0]], null);
-    // 1: defesa = chance de não ferir; camadas somam até 100
-    seq(1, 540, ['Defesa = chance de a mordida <b>não passar</b>', 'Camada + camada → até <b style="color:var(--green)">100</b>'], 760);
-    // 2: cada peça só onde cobre
-    protecao(2, C(2) + 10, [[C(2) + 70, set(JAQ, 100)], [C(2) + 150, set(CAL, 100)]], [], null);
-    seq(2, 990, ['Jaqueta: tronco, braços, pescoço', 'Calça: virilha e pernas', 'Colete: só o tronco'], 640);
-    // 3: Jaqueta de Bombeiro 50/70 (tronco, braços, pescoço)
-    protecao(3, C(3) + 40, [[C(3) + 50, set(JAQ, 50)]], [[C(3) + 58, 'torso_sup', 50, 70], [C(3) + 64, 'braco_d', 50, 70], [C(3) + 70, 'pescoco', 50, 70]]);
-    // 4: + Colete de Receptor: tronco 100
-    protecao(4, C(4) + 30, [[C(4) + 10, set(JAQ, 50)], [C(4) + 50, set(COL, 100)]], [[C(4) + 56, 'torso_sup', 100, 100], [C(4) + 62, 'torso_inf', 100, 100], [C(4) + 68, 'braco_d', 50, 70]]);
-    // 5: Luvas de Hóquei no Gelo 80/100
-    protecao(5, C(5) + 30, [[C(5) + 10, Object.assign(set(JAQ, 50), set(COL, 100))], [C(5) + 46, { mao_d: 80, mao_e: 80 }]], [[C(5) + 52, 'mao_d', 80, 100], [C(5) + 58, 'mao_e', 80, 100]]);
-    // 6: golpe 10% mais lento por peça, 30% juntas
-    pan(6, 'VELOCIDADE DO GOLPE', [[ic(BOMB) + 'Jaqueta de Bombeiro', '−10%', 'color:var(--red2)'], [ic(REC) + 'Colete de Receptor', '−10%', 'color:var(--red2)'], [ic(HOQ) + 'Luvas de Hóquei no Gelo', '−10%', 'color:var(--red2)'], ['<b>Juntas</b>', '−30%', 'color:var(--red2)']], C(6) + 15, 520, 30);
-    // 7: desconforto
-    H.moodle(7, 'pz:Mood_Discomfort', 'DESCONFORTO', C(7) + 30, false, null, 560, 2);
+    // ---------- quadros v3 (Bruno 12/12: "refine os conteúdos das modais", "falar bem das vantagens e desvantagens") ----------
+    // regra visual: ✓ verde = vantagem, ✗ vermelho = desvantagem; número sempre de info-validada/roupa.md; cada linha entra junto da fala
+    const G = t => `<b style="color:var(--green)">${t}</b>`, R = t => `<b style="color:var(--red2)">${t}</b>`;
+    const OK = t => `<b style="color:var(--green);margin-right:14px">✓</b>${t}`, NO = t => `<b style="color:var(--red2);margin-right:14px">✗</b>${t}`;
+    // painel cujas linhas entram espalhadas pela fala (de 'de' até 'ate', em fração da cena)
+    const pc = (k, titulo, rows, top = 520, de = .08, ate = .8) => { const a = C(k), b = fim(k), n = rows.length, at = Math.round(a + (b - a) * de), g = Math.max(8, Math.round((b - a) * (ate - de) / Math.max(1, n)));
+      return H.panel(k, titulo, rows, at, { style: `left:150px;top:${top}px;width:780px`, gap: g }); };
+    // peças do conjunto numa fileira (ícone do jogo + número), entram uma a uma
+    const fila = (k, lista, top = 515, de = .05, ate = .75, size = 120) => { const a = C(k), b = fim(k), n = lista.length;
+      H.items(k, lista.map(([id, rot], i) => [id, rot, Math.round(a + (b - a) * (de + (ate - de) * i / Math.max(1, n - 1 || 1)))]), { top, size, gap: 30 }); };
+
+    // 0: gancho — Colete de Receptor (80) e o braço de fora
+    chip(0, ic(REC, 52) + 'Colete de Receptor · mordida ' + G('80'), C(0) + 10, 520, 700);
+    protecao(0, C(0) + 40, [[C(0) + 46, set(COL, 80)], [C(0) + 78, { braco_d: 0, braco_e: 0, antebraco_d: 0, antebraco_e: 0 }]], [[C(0) + 52, 'torso_sup', 80, 100], [C(0) + 82, 'braco_d', 0, 0]], C(0) + 118);
+    chip(0, G('✓') + ' tronco 80 · ' + R('✗') + ' braço 0', C(0) + 120, 640, 620);
+    // 1: defesa = chance; camadas somam até 100
+    seq(1, 540, ['Defesa = chance de a mordida ' + G('não passar'), ic(BOMB, 52) + '50 + ' + ic(REC, 52) + '80 → ' + G('100') + ' (máximo)'], 800);
+    // 2: cada peça só onde cobre; cabeça só o capacete
+    protecao(2, C(2) + 10, [[C(2) + 60, set(JAQ, 100)], [C(2) + 130, set(CAL, 100)], [C(2) + 220, { cabeca: 100 }]], [], null);
+    seq(2, 990, [ic(BOMB, 44) + 'Jaqueta: tronco, braços, pescoço', ic(CALB, 44) + 'Calça: virilha e pernas', ic(CAPB, 44) + 'Cabeça: só o capacete'], 700);
+    // 3: CONJUNTO BOMBEIRO — a cobertura (vantagem)
+    pc(3, 'BOMBEIRO · MORDIDA / ARRANHÃO', [[ic(CAPB) + 'Capacete de Bombeiro', '70 · 80', 'color:var(--green)'], [ic(BOMB) + 'Jaqueta de Bombeiro', '50 · 70', 'color:var(--green)'], [ic(CALB) + 'Calça de Bombeiro', '20 · 30']], 520, .06, .7);
+    chip(3, G('✓') + ' cabeça, tronco, braços e pernas', C(3) + Math.round((fim(3) - C(3)) * .82), 880, 640);
+    // 4: BOMBEIRO — o preço
+    pc(4, 'BOMBEIRO · O PREÇO', [[NO(ic(CAPB, 44) + 'Visão'), '−25%', 'color:var(--red2)'], [NO(ic(BOMB, 44) + 'Golpe'), '−10%', 'color:var(--red2)'], [NO('<img class="ic44" src="./assets/moodles/Mood_Discomfort.png" style="width:44px;height:44px">Desconforto'), 'Leve', 'color:var(--red2)']], 520, .1, .85);
+    // 5: TANQUE — + Colete de Receptor (tronco 100) + Luvas de Hóquei (mãos 80/100)
+    protecao(5, C(5) + 8, [[C(5) + 12, Object.assign(set(JAQ, 50), set(CAL, 20), { cabeca: 70 })], [C(5) + 60, set(COL, 100)], [Math.round(C(5) + (fim(5) - C(5)) * .6), { mao_d: 80, mao_e: 80 }]],
+      [[C(5) + 66, 'torso_sup', 100, 100], [C(5) + 72, 'torso_inf', 100, 100], [Math.round(C(5) + (fim(5) - C(5)) * .62), 'mao_d', 80, 100]]);
+    // 6: golpe −10% por peça, −30% juntas
+    pc(6, 'VELOCIDADE DO GOLPE', [[ic(BOMB) + 'Jaqueta de Bombeiro', '−10%', 'color:var(--red2)'], [ic(REC) + 'Colete de Receptor', '−10%', 'color:var(--red2)'], [ic(HOQ) + 'Luvas de Hóquei no Gelo', '−10%', 'color:var(--red2)'], ['<b>Juntas</b>', '−30%', 'color:var(--red2);font-size:1.15em']], 520, .06, .75);
+    // 7: desconforto (moodle do jogo) + as peças que somam
+    H.moodle(7, 'pz:Mood_Discomfort', 'DESCONFORTO', C(7) + 20, false, null, 540, 2);
+    chip(7, ic(CAPB, 44) + ic(BOMB, 44) + ic(CALB, 44) + ic(REC, 44) + ic(HOQ, 44) + ' somam', C(7) + 60, 800, 560);
     // 8: calor
-    H.moodle(8, 'pz:Status_TemperatureHot', 'CALOR', C(8) + 30, false, null, 560, 2);
-    // 9: não remenda; segurou e ainda pode furar
-    pan(9, 'REMENDAR', [[ic(BOMB) + 'Jaqueta de Bombeiro', '✗', 'color:var(--red2)'], [ic(REC) + 'Colete de Receptor', '✗', 'color:var(--red2)'], [ic(HOQ) + 'Luvas de Hóquei no Gelo', '✗', 'color:var(--red2)']], C(9) + 12, 520, 25);
-    chip(9, 'Segurou a mordida? <b style="color:var(--red2)">Pode furar</b>', C(9) + 90, 820, 700);
-    // 10: couro 20/40, golpe −3%, remenda com Tiras de Couro
-    H.items(10, [[JCO, null, C(10) + 10], [CCO, null, C(10) + 22]], { top: 520, size: 170, gap: 90 });
-    seq(10, 780, ['Mordida <b>20</b> · arranhão <b>40</b>', ic('Base.BaseballBat', 52) + 'Golpe só <b>−3%</b> · sem desconforto', ic('Base.LeatherStrips', 52) + 'Remenda com Tiras de Couro <b style="color:var(--green)">✓</b>'], 760);
-    // 11: militar 30/50, −3%, remenda com pano
-    H.item(11, MIL, null, C(11) + 10, { left: 445, top: 520, size: 190 });
-    seq(11, 800, ['Mordida <b>30</b> · arranhão <b>50</b>', ic('Base.BaseballBat', 52) + 'Golpe <b>−3%</b> · sem desconforto', ic('Base.RippedSheets', 52) + 'Remenda com Pano <b style="color:var(--green)">✓</b>'], 760);
-    // 12: frio — Pele de Ovelha 20/40, calça isola ao máximo; Acolchoada só 10 de mordida
-    H.items(12, [[JOV, null, C(12) + 10], [COV, null, C(12) + 22], [ACO, null, C(12) + 120]], { top: 520, size: 160, gap: 60 });
-    seq(12, 790, ['Pele de Ovelha: <b>20</b> · <b>40</b>', 'Calça: isolamento <b style="color:var(--green)">máximo</b>', ic(ACO, 52) + 'Acolchoada: mordida <b style="color:var(--red2)">10</b>'], 760);
-    // 13: peso vestida = 30%
-    H.item(13, BOMB, null, C(13) + 10, { left: 445, top: 520, size: 190 });
-    seq(13, 800, ['No inventário: peso <b>4</b>', 'Vestida: <b style="color:var(--green)">1,2</b>'], 640);
-    // 14: Carga deixa lento (barra sem escala)
-    H.moodle(14, 'pz:Status_HeavyLoad', 'CARGA', C(14) + 40, false, null, 540, 2);
-    pan(14, 'VELOCIDADE', [['Sem Carga', '▮▮▮▮▮▮'], ['Com Carga', '▮▮▮▮', 'color:var(--red2)']], C(14) + 90, 800, 20);
-    // 15: Dessensibilização
-    H.item(15, 'trait_desensitized', 'DESSENSIBILIZAÇÃO', C(15) + 10, { left: 425, top: 520, size: 230 });
-    chip(15, 'Desconforto da roupa: <b style="color:var(--green)">0</b>', C(15) + 60, 830, 680);
-    // 16: fecho
-    H.items(16, [[BOMB, 'TANQUE', C(16) + 10], [JCO, 'COURO', C(16) + 22], [MIL, 'MILITAR', C(16) + 34]], { top: 540, size: 160, gap: 50 });
-    chip(16, 'Comenta', C(16) + 60, 790, 360);
+    H.moodle(8, 'pz:Status_TemperatureHot', 'CALOR', C(8) + 20, false, null, 540, 2);
+    chip(8, 'No calor: ' + G('tire camadas'), C(8) + 70, 800, 520);
+    // 9: TANQUE — o resumo
+    pc(9, 'TANQUE · RESUMO', [[OK('Tronco'), '100', 'color:var(--green)'], [NO('Golpe'), '−30%', 'color:var(--red2)'], [NO('Desconforto e calor'), ''], [NO('Remendar'), 'não dá', 'color:var(--red2)'], [NO('Segurou a mordida?'), 'pode furar', 'color:var(--red2)']], 520, .04, .8);
+    // 10: CONJUNTO MILITAR — a cobertura
+    pc(10, 'MILITAR · MORDIDA / ARRANHÃO', [[ic(CAPM) + 'Capacete Militar', '70 · 80', 'color:var(--green)'], [ic(BOT) + 'Botas Militares (pés)', '100 · 100', 'color:var(--green)'], [ic(BAL) + 'Colete Balístico · bala', '100', 'color:var(--green)']], 520, .08, .8);
+    // 11: MILITAR — prós e contras
+    pc(11, 'MILITAR · PRÓS E CONTRAS', [[OK(ic(MIL, 44) + 'Golpe'), 'só −3%', 'color:var(--green)'], [NO(ic(CAPM, 44) + 'Visão'), '−25%', 'color:var(--red2)'], [NO(ic(CAPM, 44) + ic(BAL, 44) + 'Desconforto'), 'nível 2', 'color:var(--red2)']], 520, .05, .75);
+    // 12: COURO — o outro lado
+    pc(12, 'COURO · PRÓS E CONTRAS', [[NO(ic(JCO, 44) + ic(CCO, 44) + 'Mordida · arranhão'), '20 · 40', 'color:var(--red2)'], [OK('Golpe'), 'só −3%', 'color:var(--green)'], [OK('Desconforto'), 'nenhum', 'color:var(--green)'], [OK(ic('Base.LeatherStrips', 44) + 'Remenda com Tiras de Couro'), '']], 520, .1, .85);
+    // 13: FRIO — Pele de Ovelha × Acolchoada
+    pc(13, 'NO FRIO', [[OK(ic(JOV, 44) + ic(COV, 44) + 'Pele de Ovelha'), '20 · 40', 'color:var(--green)'], [OK(ic(COV, 44) + 'Calça: isolamento'), 'máximo', 'color:var(--green)'], [NO(ic(ACO, 44) + 'Acolchoada: mordida'), '10', 'color:var(--red2)']], 520, .08, .78);
+    // 14: peso vestida = 30%
+    H.item(14, BOMB, null, C(14) + 8, { left: 445, top: 515, size: 190 });
+    seq(14, 790, ['Na mochila: peso <b>4</b>', 'Vestida: ' + G('1,2') + ' (30%)'], 640);
+    // 15: Carga deixa lento (barra sem escala)
+    H.moodle(15, 'pz:Status_HeavyLoad', 'CARGA', C(15) + 30, false, null, 530, 2);
+    pan(15, 'VELOCIDADE DO PASSO', [['Sem Carga', '▮▮▮▮▮▮', 'color:var(--green)'], ['Com Carga', '▮▮▮▮', 'color:var(--red2)']], C(15) + 90, 790, 20);
+    // 16: Dessensibilização
+    H.item(16, 'trait_desensitized', 'DESSENSIBILIZAÇÃO', C(16) + 8, { left: 425, top: 515, size: 220 });
+    chip(16, 'Desconforto da roupa: ' + G('0'), C(16) + 50, 830, 620);
+    // 17: fecho — comparação dos três conjuntos (números de info-validada/roupa.md)
+    if (!document.getElementById('st44b')) { const st = document.createElement('style'); st.id = 'st44b'; st.textContent = `
+      .cmp44{position:absolute;left:90px;top:510px;width:900px;background:rgba(14,12,12,.93);border:3px solid rgba(239,229,207,.35);border-radius:14px;font:800 30px/1 var(--mono);color:var(--bone);padding:8px 18px}
+      .cmp44 .r{display:grid;grid-template-columns:280px 1fr 1fr 1fr 1fr;align-items:center;height:68px;text-align:center}
+      .cmp44 .r:first-child{height:44px;font-size:21px;color:#c9bfa8}.cmp44 .r span:first-child{text-align:left;display:flex;align-items:center}
+      .cmp44 .g{color:var(--green)}.cmp44 .v{color:var(--red2)}`; document.head.appendChild(st); }
+    { const t = el('div', 'cmp44', `<div class="r"><span></span><span>CABEÇA</span><span>TRONCO</span><span>GOLPE</span><span>CONFORTO</span></div>
+      <div class="r" id="cmpA"><span>${ic(CAPB, 52)}Bombeiro</span><span class="g">70</span><span>50</span><span class="v">−10%</span><span class="v">✗</span></div>
+      <div class="r" id="cmpB"><span>${ic(CAPM, 52)}Militar</span><span class="g">70</span><span class="g">60</span><span class="g">−3%</span><span class="v">✗</span></div>
+      <div class="r" id="cmpC"><span>${ic(JCO, 52)}Couro</span><span class="v">0</span><span class="v">20</span><span class="g">−3%</span><span class="g">✓</span></div>`, H.sc(17)); t.id = nid('cmp');
+      M.enter('#' + t.id, { at: C(17) + 4, frames: 10, ease: 'snapSettle', from: { y: 60, opacity: 0 } });
+      ['cmpA', 'cmpB', 'cmpC'].forEach((r, i) => M.enter('#' + r, { at: C(17) + 12 + i * 8, frames: 7, from: { x: -60 }, ease: 'softLand' })); }
+    chip(17, 'Comenta qual você veste', C(17) + 50, 850, 560);
   }
 };
