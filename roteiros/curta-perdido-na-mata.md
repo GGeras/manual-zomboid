@@ -63,7 +63,7 @@ Direção:
 | 16 | Ninguém vem me buscar. | vazio |
 | 17 | Ninguém. | quase sem voz |
 
-Voz atual (12/12): ElevenLabs **Lax Whisper**, mixada **em dupla** (a mesma fala duas vezes ao mesmo tempo, a 2ª mais grave, 60 ms atrás e do outro lado: as duas vozes na cabeça dele) (estabilidade 30, similaridade 75, v4), escolhida pelo Bruno — **não é a voz do canal (Jhony Tygas): precisa do ok do Jose**. A fala 18 ("Ninguém vem me buscar.") não veio na geração: gerar de novo só ela.
+Voz atual (12/12): ElevenLabs **Lax Whisper**, mixada **em dupla** (a mesma fala duas vezes ao mesmo tempo, a 2ª 1,5 semitom mais grave, abafada, 140 ms atrás e do outro lado: as duas vozes na cabeça dele; mix em −17 LUFS) (estabilidade 30, similaridade 75, v4), escolhida pelo Bruno — **não é a voz do canal (Jhony Tygas): precisa do ok do Jose**. A fala 18 ("Ninguém vem me buscar.") não veio na geração: gerar de novo só ela.
 
 ## Itens usados (catálogo, conferido em 12/12)
 

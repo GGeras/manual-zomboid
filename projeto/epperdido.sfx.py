@@ -91,18 +91,20 @@ n = len(SONS)
 MUS = 'assets/music/CreepyAmbient.ogg'; ins += ['-i', MUS]
 for a, *_ in FALAS: ins += ['-i', f'out/perdido-voz/{a}.wav']
 fil.append(''.join(f'[a{k}]' for k in range(n)) + f'amix=inputs={n}:normalize=0:duration=longest,apad=whole_dur={END},atrim=0:{END},'
-           'acompressor=threshold=-24dB:ratio=4:attack=10:release=300:makeup=1,dynaudnorm=f=400:g=31:m=4,loudnorm=I=-19:TP=-3:LRA=6[s0]')
+           'acompressor=threshold=-24dB:ratio=4:attack=10:release=300:makeup=1,loudnorm=I=-24:TP=-5:LRA=8[s0]')
 # voz: cada fala no seu quadro, -15 LUFS, um pouco de grave a menos e eco curto de mata (pensamento)
 for j, (a, pl, lf, _) in enumerate(FALAS):
     # duas vozes na cabeça dele (Bruno 12/12): a mesma fala dita duas vezes ao mesmo tempo — a 1ª um pouco à esquerda, a 2ª mais grave (−4%),
     # 60 ms atrás, à direita e 4 dB abaixo: a voz falando por cima dela mesma
     ms = int(q(pl, lf) * 1000)
     fil.append(f'[{n + 1 + j}:a]aresample=48000,aformat=channel_layouts=stereo,silenceremove=start_periods=1:start_threshold=-45dB,highpass=f=90,afade=t=in:d=0.03,asplit=2[x{j}][y{j}]')
-    fil.append(f'[x{j}]pan=stereo|c0=1.0*c0|c1=0.62*c1,adelay={ms}|{ms}[p{j}]')
-    fil.append(f'[y{j}]asetrate=48000*0.96,aresample=48000,atempo=1.0417,pan=stereo|c0=0.55*c0|c1=1.0*c1,volume=-4dB,adelay={ms + 60}|{ms + 60}[s{j}]')
+    # v10 (Bruno: "melhore a percepção de ser outra voz"): 1ª = ele, perto, à esquerda; 2ª = a OUTRA, 1,5 semitom mais grave, um pouco mais lenta
+    # (descola ao longo da frase), abafada e com eco próprio, bem à direita e 2 dB abaixo — duas pessoas, não um eco
+    fil.append(f'[x{j}]pan=stereo|c0=1.0*c0|c1=0.35*c1,adelay={ms}|{ms}[p{j}]')
+    fil.append(f'[y{j}]asetrate=48000*0.917,aresample=48000,atempo=1.06,lowpass=f=3800,aecho=0.8:0.6:110:0.25,pan=stereo|c0=0.3*c0|c1=1.0*c1,volume=-2dB,adelay={ms + 140}|{ms + 140}[s{j}]')
     fil.append(f'[p{j}][s{j}]amix=inputs=2:normalize=0[v{j}]')
-fil.append(''.join(f'[v{j}]' for j in range(len(FALAS))) + f'amix=inputs={len(FALAS)}:normalize=0,aecho=0.8:0.5:60:0.18,apad=whole_dur={END},atrim=0:{END},loudnorm=I=-15:TP=-2:LRA=4,asplit=2[v][vk]')
-fil.append('[s0][vk]sidechaincompress=threshold=0.03:ratio=3:attack=40:release=700:makeup=1[s]')   # efeitos abaixam sob a voz
+fil.append(''.join(f'[v{j}]' for j in range(len(FALAS))) + f'amix=inputs={len(FALAS)}:normalize=0,aecho=0.8:0.5:60:0.18,apad=whole_dur={END},atrim=0:{END},loudnorm=I=-13:TP=-2:LRA=4,asplit=2[v][vk]')
+fil.append('[s0][vk]sidechaincompress=threshold=0.02:ratio=6:attack=30:release=700:makeup=1[s]')   # efeitos abaixam sob a voz
 # música do jogo a -33 LUFS (nunca acima — canal/padrao-audio.md), entra e sai em fade
 fil.append(f'[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{END},loudnorm=I=-33:TP=-9,afade=t=in:d=1.5,afade=t=out:st={END - 3:.2f}:d=2.6[m]')
 fil.append(f'[v][s][m]amix=inputs=3:normalize=0,afade=t=out:st={END - 1.6:.2f}:d=1.5,alimiter=limit=0.84:attack=3:release=60[o]')
@@ -110,6 +112,6 @@ os.makedirs('out', exist_ok=True); TMP = 'out/perdido-mix-bruto.wav'
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *ins, '-filter_complex', ';'.join(fil), '-map', '[o]', '-t', str(END), '-ar', '48000', TMP], check=True)
 # 2ª passada: ganho LINEAR até -16 LUFS + limitador para o pico -1,5 dBTP
 med = subprocess.run(['ffmpeg', '-hide_banner', '-i', TMP, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
-I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', med)[-1]); ga = -16 - I
+I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', med)[-1]); ga = -17 - I   # -17 LUFS (mínimo da regra: Bruno 12/12 achou o vídeo alto)
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', TMP, '-af', f'volume={ga:.2f}dB,alimiter=limit=0.83:attack=2:release=50:level=disabled', '-ar', '48000', 'out/perdido-sfx.wav'], check=True)
 os.remove(TMP); print(f'ok: out/perdido-sfx.wav ({END:.1f} s; mix {I:.1f} LUFS -> ganho {ga:+.1f} dB)')

@@ -191,8 +191,14 @@ const naBocaPose = () => { const h = S.pz.bones.Bip01_Head; h.getWorldPosition(_
 const poeNaBoca = () => { naBocaPose(); CIG_BOCA.position.copy(_bp); CIG_BOCA.quaternion.copy(_bq); };
 // cigarro no quadro l: na mão → (l 18–34) desliza para a boca → na boca
 let CIG_FP = false;
+// na mão: entre o polegar (Finger0) e o indicador (Finger1) do rig, girado como o Prop2 do Bob_IdleSmoke em relação à mão (v10: o Prop2 não fica na mão → 37 cm de erro)
+const _f0 = new THREE.Vector3(), _f1 = new THREE.Vector3(), _fq = new THREE.Quaternion(), _rq = new THREE.Quaternion(), _hq2 = new THREE.Quaternion();
+CIG_OFF.decompose(_mp, _rq, _ms);
+const pinca = () => { const B = S.pz.bones; B.Bip01_L_Finger0.getWorldPosition(_f0); B.Bip01_L_Finger1.getWorldPosition(_f1); B.Bip01_L_Finger1.getWorldQuaternion(_fq);
+  _mp.copy(_f0).add(_f1).multiplyScalar(.5).add(new THREE.Vector3(1, 0, 0).applyQuaternion(_fq).multiplyScalar(window.CIG_PF ?? .02));
+  B.Bip01_L_Hand.getWorldQuaternion(_hq2); _mq.copy(_hq2).multiply(_rq); };
 const poeCigarro = l => { CIG_BOCA.visible = l >= -12 && !CIG_FP; if (!CIG_BOCA.visible) return; const k = sm((l - 18) / 16);
-  naBocaPose(); _mm.multiplyMatrices(S.pz.bones.Bip01_L_Hand.matrixWorld, CIG_OFF).decompose(_mp, _mq, _ms);
+  naBocaPose(); pinca(); 
   CIG_BOCA.position.copy(_mp).lerp(_bp, k); CIG_BOCA.quaternion.copy(_mq).slerp(_bq, k);
   const m = l >= 58 ? MAT_ACESO : MAT_APAG; CIG_BOCA.traverse(o => { if (o.isMesh) o.material = m; }); CIG_BOCA.updateMatrixWorld(true); };
 const BRILHO = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
