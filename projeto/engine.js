@@ -379,7 +379,8 @@ function pose(h, p) {
     if (p.jolt != null && p.jolt >= 0 && p.jolt < 14) { const k = Math.exp(-p.jolt / 3) * Math.cos(p.jolt * .9); h.g.position.y += Math.abs(k) * .09; h.lL.kn.rotation.x += Math.abs(k) * .5; h.lR.l.rotation.x -= Math.abs(k) * .35; h.aL.a.rotation.x -= k * .4; h.aR.a.rotation.x += k * .3; h.neck.rotation.x += k * .5; h.spine.rotation.x += k * .12; } }
 }
 
-const S = PZ ? PZ.humanPZ(PZ.SOBREVIVENTE, scene) : human({ shirt: '#d9d4c5', jacket: '#3e5a3a', pants: '#2f4a73', skin: '#d9a77f', hair: '#4a2e1a', shoes: '#3a2414', pack: '#5b4630', bat: true, sleeveLong: true, seed: 1 });
+// EP.visual (12/12): troca de cabelo/barba só no vídeo que pede (ex.: { hair: 'grungey', beard: 'full' }); sem ele = SOBREVIVENTE de sempre
+const S = PZ ? PZ.humanPZ(Object.assign({}, PZ.SOBREVIVENTE, (window.EP && window.EP.visual) || {}), scene) : human({ shirt: '#d9d4c5', jacket: '#3e5a3a', pants: '#2f4a73', skin: '#d9a77f', hair: '#4a2e1a', shoes: '#3a2414', pack: '#5b4630', bat: true, sleeveLong: true, seed: 1 });
 S.jacketMat = PZ ? new THREE.MeshLambertMaterial() : mat('#3e5a3a');
 const ZC = [['#c9c2b0', '#3b4a5e'], ['#5d7a96', '#2a2a2a'], ['#8a3b36', '#4a4030'], ['#d8d0bf', '#28384e'], ['#556b47', '#3a3a3a'], ['#b8a074', '#2b3b55'], ['#7b6a8e', '#333'], ['#c4c0b6', '#5a4a36']];
 const Z = [];
