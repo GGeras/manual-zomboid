@@ -42,6 +42,7 @@ def tempos_palavras(txt, s, e):
 #        têm um fantasma vermelho que se descola. Bloco mais acima e à direita (o ouvido direito da mixagem). Sai se desfazendo.
 #   Uma frase por vez na tela (a próxima voz corta a anterior), como num edit. O grito é a única tremida.
 from PIL import ImageFont
+sys.path.insert(0, 'tools'); from palavras_tempo import palavras as palavras_tempo   # tempo de cada palavra medido no áudio
 FONTES = {'seguisb.ttf': 'Segoe UI Semibold', 'seguibl.ttf': 'Segoe UI Black', 'constani.ttf': 'Constantia'}
 WIN = os.path.join(os.environ.get('WINDIR', 'C:/Windows'), 'Fonts')
 
@@ -131,55 +132,82 @@ def montar(voz, txt):
             out.append((w, c, x + lw / 2, y)); x += lw
     return out, lento
 
+def ms(t):
+    return max(0, int(round(t * 1000)))
+
 def main():
     entrada, saida = sys.argv[1], sys.argv[2]
     ev = []
-    vozes = [(a, t0, txt) + fala_em(a, t0) for a, t0, txt in FALAS if not txt.startswith('(')]
-    for k, (a, t0, txt, s, e) in enumerate(vozes):
+    # v4 (Bruno 13/12: "cadê refinamento e sincronia"): o tempo de cada palavra é MEDIDO no áudio da fala (tools/palavras_tempo.py:
+    # sílabas pelos picos de vogal, fronteira no vale de energia, pausa no silêncio), não mais estimado por sílaba.
+    #   · a palavra aparece 2 quadros antes de começar (o olho lê antes do ouvido) e a animação dura o tempo que ela é dita;
+    #   · palavra de impacto (dele) bate no PICO da sílaba forte — o soco cai no mesmo quadro do som;
+    #   · palavra falada devagar ("descansa.", "esquerda...") se revela devagar; a curta ("a", "te") é seca;
+    #   · a palavra que já passou baixa um pouco (foco na que está sendo dita); a frase segura 0,45–0,7 s depois da última e sai.
+    vozes = []
+    for a, t0, txt in FALAS:
+        if txt.startswith('('): continue
+        pw = [(w, t0 + i, t0 + f, t0 + p) for w, i, f, p in palavras_tempo(f'out/perdido-voz2/{a}.wav', txt)]
+        vozes.append((a, txt, pw))
+    for k, (a, txt, pw) in enumerate(vozes):
         voz = a[0]; ele = voz == 'a'; grito = txt.endswith('!')
-        prox = vozes[k + 1][3] if k + 1 < len(vozes) else 1e9
-        fim = min(e + (.5 if ele else .8), prox - .04)          # uma frase por vez: a próxima voz corta
-        palavras, lento = montar(voz, txt)
-        tws = [tw for _, tw in tempos_palavras(txt, s, e)]
-        a0 = min(tws) - .06; D = int((fim - a0) * 1000)
+        prox = vozes[k + 1][2][0][1] if k + 1 < len(vozes) else 1e9
+        fala_fim = pw[-1][2]
+        fim = min(fala_fim + (.45 if ele else .7), prox - 2 / 24)  # uma frase por vez: a próxima voz corta 2 quadros antes
+        lay, lento = montar(voz, txt)
+        a0 = pw[0][1] - 2 / 24; D = ms(fim - a0)
         est = 'A' if ele else 'B'
-        for (w, c, x, y), tw in zip(palavras, tws):
+        sai_ms = 110 if ele else 380
+        for j, ((w, c, x, y), (_, wi, wf, wp)) in enumerate(zip(lay, pw)):
             fn, _ = fonte(voz, c); fs = TAM[voz][c]; x, y = round(x), round(y)
-            d0 = max(0, int((tw - .04 - a0) * 1000))            # a palavra entra 40 ms antes de ser dita
+            d0 = ms(wi - 2 / 24 - a0)                               # entra 2 quadros antes do som
+            dw = max(ms(wf - wi), 90)                               # quanto a palavra dura na fala
+            dp = max(ms(wp - a0), d0 + 60)                          # sílaba forte
+            nxt = ms(pw[j + 1][1] - 2 / 24 - a0) if j + 1 < len(pw) else None
             base = f'\\an2\\fn{fn}\\fs{fs}\\pos({x},{y})'
+            foco = f'\\t({nxt},{nxt + 160},\\1a&H38&)' if nxt is not None and c in 'pn' else ''   # a que já passou baixa
             if ele:
                 fsp = 1
-                if lento:   ent = f'\\alpha&HFF&\\blur6\\fscx92\\fscy92\\t({d0},{d0 + 380},0.6,\\alpha&H00&\\blur0.5\\fscx100\\fscy100)'
-                elif c in 'gG': ent = f'\\alpha&HFF&\\fscx165\\fscy165\\blur5\\t({d0},{d0 + 1},\\alpha&H00&)\\t({d0},{d0 + 100},0.5,\\fscx100\\fscy100\\blur0.4)'
-                elif c == 'n':  ent = f'\\alpha&HFF&\\fscx120\\fscy120\\t({d0},{d0 + 70},\\alpha&H00&)\\t({d0},{d0 + 120},0.6,\\fscx100\\fscy100)'
-                else:           ent = f'\\alpha&HFF&\\t({d0},{d0 + 140},\\alpha&H00&)'
-                # depois de entrar, o bloco "empurra" devagar; sai rápido
-                sai = f'\\t({d0 + 150},{D - 120},\\fscx103\\fscy103)\\t({D - 120},{D},\\alpha&HFF&\\fscx108\\fscy108)'
+                if lento:
+                    ent = f'\\alpha&HFF&\\blur6\\fscx92\\fscy92\\t({d0},{d0 + dw},0.6,\\alpha&H00&\\blur0.5\\fscx100\\fscy100)'
+                elif c in 'gG':                                     # soco: aparece grande e assenta NO pico da sílaba forte
+                    ent = f'\\alpha&HFF&\\fscx168\\fscy168\\blur5\\t({d0},{d0 + 1},\\alpha&H00&)\\t({d0},{dp},0.45,\\fscx100\\fscy100\\blur0.4)' \
+                          f'\\t({dp},{dp + 90},\\fscx104\\fscy104)\\t({dp + 90},{dp + 260},\\fscx100\\fscy100)'
+                elif c == 'n':
+                    ent = f'\\alpha&HFF&\\fscx118\\fscy118\\t({d0},{d0 + 60},\\alpha&H00&)\\t({d0},{d0 + min(dw, 160)},0.6,\\fscx100\\fscy100)'
+                else:
+                    ent = f'\\alpha&HFF&\\t({d0},{d0 + min(dw, 120)},\\alpha&H00&)'
+                sai = f'\\t({D - sai_ms},{D},\\alpha&HFF&\\fscx106\\fscy106)'
             else:
-                fsp = 2; dur = 650 if c in 'gGH' else 420
-                if txt == 'Eu sou você.' and c == 'H': dur = 1100
+                fsp = 2
+                dur = max(dw, 420 if c in 'pn' else 650)            # a outra nunca é seca: no mínimo rasteja, e acompanha o arrasto da fala
+                if c == 'H': dur = max(dw, 1000)
                 ent = f'\\alpha&HFF&\\blur9\\fsp14\\fscx112\\fscy112\\t({d0},{d0 + dur},0.5,\\alpha&H00&\\blur0.5\\fsp{fsp}\\fscx100\\fscy100)'
-                sai = f'\\t({D - 420},{D},\\alpha&HFF&\\blur9\\fsp6)'
-            corpo = f'{{{base}\\fsp{fsp}{ent}{sai}}}{w}'
-            # sombra suave por baixo
-            ev.append(linha(1, a0, fim, est, corpo.replace(f'\\pos({x},{y})', f'\\pos({x},{y + 5})').replace('\\alpha&H00&', '\\alpha&H5A&')
-                            .replace('\\blur0.5', '\\blur12').replace('\\blur0.4', '\\blur12').replace('{\\an2', '{\\1c&H000000&\\blur12\\an2', 1)))
+                sai = f'\\t({D - sai_ms},{D},\\alpha&HFF&\\blur9\\fsp6)'
+            corpo = f'{{{base}\\fsp{fsp}{ent}{foco}{sai}}}{w}'
+            sombra = (corpo.replace(f'\\pos({x},{y})', f'\\pos({x},{y + 5})').replace('\\alpha&H00&', '\\alpha&H5A&').replace('\\1a&H38&', '\\1a&H90&')
+                      .replace('\\blur0.5', '\\blur12').replace('\\blur0.4', '\\blur12').replace('{\\an2', '{\\1c&H000000&\\blur12\\an2', 1))
+            ev.append(linha(1, a0, fim, est, sombra))
             ev.append(linha(3, a0, fim, est, corpo))
+            if ele and c in 'gG' and not lento:
+                # brilho de 2 quadros no pico (o "flash" do impacto, só na palavra)
+                tp = a0 + dp / 1000
+                ev.append(linha(4, tp, tp + 2 / 24, est, f'{{{base}\\fsp{fsp}\\1c&HFFFFFF&\\blur7\\alpha&H70&\\fscx104\\fscy104}}{w}'))
             if not ele and c in 'gGH':
-                # fantasma vermelho: nasce colado, se descola devagar; um salto de 1 quadro a 60% da frase
-                g = 14 if c == 'H' else 9; tj = a0 + (fim - a0) * .6
+                # fantasma vermelho: nasce colado na palavra, se descola devagar; um salto de 1 quadro a 60% da frase
+                g = 14 if c == 'H' else 9; ta = a0 + d0 / 1000; tj = ta + (fim - ta) * .6
                 gb = f'\\an2\\fn{fn}\\fs{fs}\\1c&H2E2EB8&\\fsp{fsp}'
-                ev.append(linha(2, a0 + d0 / 1000, tj, est, f'{{{gb}\\move({x},{y},{x + g},{y + g // 2})\\blur2.4\\alpha&HFF&\\t(0,500,\\alpha&H8C&)}}{w}'))
+                ev.append(linha(2, ta, tj, est, f'{{{gb}\\move({x},{y},{x + g},{y + g // 2})\\blur2.4\\alpha&HFF&\\t(0,{max(dur, 500)},\\alpha&H8C&)}}{w}'))
                 ev.append(linha(2, tj, tj + 1 / 24, est, f'{{{gb}\\pos({x - 2 * g},{y - g // 2})\\blur1\\alpha&H48&}}{w}'))
-                r = int((fim - tj) * 1000)
-                ev.append(linha(2, tj + 1 / 24, fim, est, f'{{{gb}\\move({x + g},{y + g // 2},{x + 2 * g},{y + g})\\blur2.8\\alpha&H8C&\\t({max(1, r - 420)},{r},\\alpha&HFF&\\blur9)}}{w}'))
+                r = ms(fim - tj)
+                ev.append(linha(2, tj + 1 / 24, fim, est, f'{{{gb}\\move({x + g},{y + g // 2},{x + 2 * g},{y + g})\\blur2.8\\alpha&H8C&\\t({max(1, r - sai_ms)},{r},\\alpha&HFF&\\blur9)}}{w}'))
             if grito:
-                # o grito: cada palavra bate e o bloco treme 4 quadros, com a cor separada (vermelho/ciano)
-                t1 = a0 + d0 / 1000
+                # o grito: a palavra treme 4 quadros a partir do pico dela, com a cor separada (vermelho/ciano)
+                t1 = a0 + dp / 1000 - 1 / 24
                 for i in range(4):
                     jx, jy = [(-14, 6), (11, -8), (-7, 4), (4, -2)][i]
                     for cor, ox in (('&H3030E8&', -9 + i * 2), ('&HE8D040&', 9 - i * 2)):
-                        ev.append(linha(2, t1 + i / 24, t1 + (i + 1) / 24, est, f'{{\\an2\\fn{fn}\\fs{fs}\\pos({x + jx + ox},{y + jy})\\1c{cor}\\alpha&H58&\\blur1\\fscx{120 - 5 * i}\\fscy{120 - 5 * i}}}{w}'))
+                        ev.append(linha(2, t1 + i / 24, t1 + (i + 1) / 24, est, f'{{\\an2\\fn{fn}\\fs{fs}\\pos({x + jx + ox},{y + jy})\\1c{cor}\\alpha&H58&\\blur1\\fscx{116 - 4 * i}\\fscy{116 - 4 * i}}}{w}'))
     fd = 'out/fontes-legenda'; os.makedirs(fd, exist_ok=True)
     for f in FONTES:
         src = os.path.join(WIN, f)
