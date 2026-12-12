@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 12/12 Bruno: rodada 2 do jar: barricada, gerador, carga por moodle/traço, calorias, mato (7 fatos).
 - 12/12 Bruno: 8 fatos novos validados no jar/arquivos (hab-xp-nivel, pan-limiar, med-mordida-inicio, med-cicatriz-tempo, moc-sacola, agua-sede-limiar, temp-limiar, ene-corte-luz); med-chance com fonte do jar.
 - 12/12 Bruno: rascunho/pesquisa-dados-jogo.md (plano de busca + 10 pautas para pontuar).
 

@@ -29,3 +29,8 @@ Critério para roteiros não publicados: se o exemplo usa item/receita que o ini
 ## Pontuação do Bruno (12/12)
 Prioridade: **1, 3, 4, 8**. Todas validadas no código e salvas em `info-validada/`:
 1 med-chance (fonte trocada para o jar) · 2 moc-sacola · 3 livro-mult (já existia) · 4 hab-xp-nivel · 5 temp-limiar (frio nível 1/2 fora: conta não confirmada) · 6 med-mordida-inicio · 7 med-cicatriz-tempo · 8 pan-limiar · 9 agua-sede-limiar · 10 ene-corte-luz (energia.md).
+
+## Rodada 2 (12/12) — jar, salvos em info-validada
+barr-resistencia · ene-gerador-falha · ene-gerador-consumo · carga-moodle · carga-traco · fome-gasto-calorias · perso-mato.
+Achado e ainda sem uso claro (conferir antes): zumbi VISION_RADIUS_MAX 20; Fitness HOURS_FOR_STIFFNESS 12; IsoZombie EAT_BODY_TIME 3600.
+Próximas classes: Thermoregulator, Fitness (métodos), IsoZombie (audição/visão), SandboxOptions, Stats.
