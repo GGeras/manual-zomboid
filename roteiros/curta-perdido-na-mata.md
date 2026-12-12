@@ -23,15 +23,16 @@ Visual dele neste curta (**foge da regra 3: publicar só com o ok do Jose**): ro
 
 | # | Tempo | Câmera | Imagem | Pensamento dele (off) | Som |
 |---|---|---|---|---|---|
-| 0 | 0–3,8 s | **Mapa, por cima** (desce até ele) | Clareira na neblina, chuva. Ele sentado no meio; os grupos saindo das árvores. | "Quantos dias...?" … "Já nem sei." | chuva, vento nas copas, gemido longe |
-| 1 | 3,8–7,3 s | **3ª pessoa**, baixa, de lado | Sentado, cabeça baixa, barba molhada. | "Era só seguir a estrada." | tosse abafada, suspiro |
-| 2 | 7,3–11,7 s | **1ª pessoa**, sentado | Olha para a esquerda, para a direita… só árvore. | "Esquerda... direita..." … "Já passei aqui." | tremendo de frio |
-| 3 | 11,7–15,6 s | **Por cima do ombro de um zumbi solto** | Ele sentado na neblina; um grupo atrás dele. | "Eles não cansam." … "Eu canso." | gemidos do grupo, passos |
-| 4 | 15,6–19,4 s | **3ª pessoa**, baixa, de frente | Levanta devagar; relâmpago; olha para trás. | "Levanta." … "Levanta, droga!" | gemido de esforço, trovão no clarão, fôlego |
-| 5 | 19,4–22,6 s | **1ª pessoa** andando | Peito, mão e botas no quadro, entrando na mata. | "Um passo." … "Depois outro." | passos na grama, poça |
-| 6 | 22,6–27 s | **Mapa, por cima** | Ele entra na mata; os grupos e os soltos atrás. | "Se eu parar..." … "eles me alcançam." | grito longe, zumbi mais perto |
-| 7 | 27–31,8 s | **3ª pessoa** de frente (tremida) | Mãos na cabeça; zumbis aparecem atrás dele. | "Cala a boca." … "Cala a boca!" … "Eu tô ficando louco." | zumbido da loucura, pânico, coração |
-| 8 | 31,8–37 s | **Mapa** subindo | Ele some na mata fechada; preto. | "Ninguém vem me buscar." … "Ninguém." | grupo atrás, trovão rolando |
+| 0 | 0–3,8 s | **Mapa, por cima** (desce até ele) | Clareira na neblina forte, chuva. Ele sentado no meio; os grupos saindo das árvores. | "Quantos dias...?" … "Já nem sei." | chuva, vento, gemido longe |
+| 1 | 3,8–7,3 s | **3ª pessoa**, baixa, de lado | Sentado, cabeça baixa, rosto sujo. | "Era só seguir a estrada." | tosse abafada, suspiro |
+| 2 | 7,3–11,7 s | **1ª pessoa**, sentado | Olha para a esquerda, para a direita… só mato. | "Esquerda... direita..." … "Já passei aqui." | tremendo de frio |
+| 3 | 11,7–15,6 s | **Por cima do ombro de um zumbi solto** | Ele sentado na neblina; um grupo atrás. | "Eles não cansam." … "Eu canso." | gemidos, passos |
+| 4 | 15,6–19,4 s | **3ª pessoa**, baixa, de frente | Levanta devagar (pés plantados); clarão fraco; olha para trás. | "Levanta." … "Levanta, droga!" | esforço, trovão longe, fôlego |
+| 5 | 19,4–22,9 s | **3ª pessoa, close no rosto** | Pega o cigarro, leva à boca, acende: a chama ilumina o rosto; baixa a mão, solta a fumaça. | "Último." | isqueiro no quadro da chama, tosse abafada |
+| 6 | 22,9–26,1 s | **1ª pessoa** andando | Peito, mão e botas, fumaça do cigarro, entrando na mata. | "Que se dane." … "Um passo." … "Depois outro." | passos, poça |
+| 7 | 26,1–30,5 s | **Mapa, por cima** | Ele entra na mata fumando; os grupos atrás. | "Se eu parar..." … "eles me alcançam." | zumbis mais perto |
+| 8 | 30,5–35,3 s | **3ª pessoa** de frente (tremida) | **Trovão forte com clarão rápido**; mãos na cabeça, cigarro na boca; zumbis atrás. | "Cala a boca." … "Cala a boca!" … "Eu tô ficando louco." | trovão, zumbido da loucura, coração |
+| 9 | 35,3–40,5 s | **Mapa** subindo | Ele some na mata fechada; preto. | "Ninguém." | grupo atrás, trovão rolando |
 
 ## Prompt para o ElevenLabs (pensamento dele)
 
@@ -62,7 +63,7 @@ Direção:
 | 16 | Ninguém vem me buscar. | vazio |
 | 17 | Ninguém. | quase sem voz |
 
-Hoje está a voz provisória (Piper).
+Voz atual (12/12): ElevenLabs **Lax Whisper** (estabilidade 30, similaridade 75, v4), escolhida pelo Bruno — **não é a voz do canal (Jhony Tygas): precisa do ok do Jose**. A fala 18 ("Ninguém vem me buscar.") não veio na geração: gerar de novo só ela.
 
 ## Itens usados (catálogo, conferido em 12/12)
 

@@ -3,16 +3,17 @@
 import subprocess, os, re
 S = 'assets/sfx/'
 F = 30
-T = [0, 3.8, 7.3, 11.7, 15.6, 19.4, 22.6, 27, 31.8]   # = epperdido.cfg.js
+T = [0, 3.8, 7.3, 11.7, 15.6, 19.4, 22.9, 26.1, 30.5, 35.3]   # = epperdido.cfg.js
 CUT = [round((t + .3) * F) - 3 for t in T]        # quadro em que cada plano começa (ep-core: T + 0,2 s)
-END = (round((35.9 + .3) * F) + 24) / F            # duração do vídeo (EP.END + cauda) = 37 s
+END = (round((39.4 + .3) * F) + 24) / F            # duração do vídeo (EP.END + cauda) = 40,5 s
 q = lambda plano, lf, ataque=0: round((CUT[plano] + lf) / F - ataque, 3)
 g = lambda quadro, ataque=0: round(quadro / F - ataque, 3)
 # linha do tempo do personagem (= epperdido.js): anda de CUT[5] até CUT[7]+12 e de novo a partir de CUT[8]; s_walkslow a 60% = 35 quadros por ciclo, 2 passos
-W1, DOR, W2 = CUT[5], CUT[7] + 12, CUT[8]
+W1, DOR, W2 = CUT[6], CUT[8] + 12, CUT[9]
 PP = 21 / .6 / 2
 PASSOS = [W1 + 8 + n * PP for n in range(int((DOR - W1 - 8) / PP) + 1)] + [W2 + 8 + n * PP for n in range(int((END * F - W2 - 8) / PP) + 1)]
-RAIO = CUT[4] + 26   # clarão (epperdido.js: RAIO0)
+RAIO = CUT[4] + 26   # clarão fraco do levantar (epperdido.js: RAIO0)
+RAIO2 = CUT[8] + 2   # trovão forte com clarão, no corte para as mãos na cabeça (RAIO2)
 
 # (arquivo, início em s, volume dB, duração máx em s ou None, início dentro do arquivo em s, repetir?)
 SONS = [
@@ -34,26 +35,30 @@ SONS = [
   ('Zumbis/PZ_Female_zombie_01.wav', q(3, 60), -17, None, 0, False),
   ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', q(3, 100), -13, None, 0, False),
 ] + [(f'Zumbis/zombie_footstep_m_0{1 + k % 2}.wav', q(3, 6 + k * 13), -25, None, 0, False) for k in range(8)] + [
+  # 5: o cigarro — o isqueiro acende no quadro da chama (epperdido.js: l 44), tosse abafada depois da tragada
+  ('Personagem/player_use_lighter_01.ogg', q(5, 44, .05), -10, None, 0, False),
+  ('Personagem/JL_MalePlayer_Muffled_Cough_02.ogg', q(5, 100), -16, None, 0, False),
   # 4: levanta — gemido de esforço, fôlego curto; relâmpago e trovão no quadro do clarão
   ('Personagem/JL_MalePlayer_ExerciseGrunts_01.ogg', q(4, 24), -14, 1.6, 0, False),
   ('Personagem/male_outofbreath_01.wav', q(4, 80), -13, 2.6, 0, False),
-  ('Ambiente e Clima/thunder1.wav', g(RAIO, .45), -8, 8, 0, False),
+  ('Ambiente e Clima/thunder1.wav', g(RAIO, .45), -15, 6, 0, False),   # trovão longe (clarão fraco)
   # 5–6: andando — poça na trilha; um grito longe (outro sobrevivente?) e mais um deles, mais perto
-  ('Jogo B42/ext_world_rain_puddle_moderate.ogg', q(5, 0), -20, 7, 0, False),
-  ('Personagem/distscream1.wav', q(6, 40), -24, None, 0, False),
-  ('Jogo B42/zombie_vocal_B_aggro_V2_03.ogg', q(6, 90), -14, None, 0, False),
-  ('Zumbis/zombierand3.wav', q(6, 115), -19, None, 0, False),
-  # 7: as mãos na cabeça — o zumbido da loucura, respiração de pânico, coração
-  ('Ambiente e Clima/insanityambient.wav', q(7, 0), -14, 7.5, 0, False),
-  ('Personagem/male_heavybreathpanic.wav', q(7, 30), -13, 1.6, 0, False),
-] + [('Personagem/heart.wav', q(7, 4 + k * 22), -10, None, 0, False) for k in range(6)] + [
+  ('Jogo B42/ext_world_rain_puddle_moderate.ogg', q(6, 0), -20, 7, 0, False),
+  ('Jogo B42/zombie_vocal_B_aggro_V2_03.ogg', q(7, 90), -14, None, 0, False),
+  ('Zumbis/zombierand3.wav', q(7, 115), -19, None, 0, False),
+  # 8: trovão forte e o clarão rápido no mesmo quadro (o som 0,2 s depois, regra do doc 16)
+  ('Ambiente e Clima/thunder1.wav', g(RAIO2, .25), -5, 8, 0, False),
+  # 8: as mãos na cabeça — o zumbido da loucura, respiração de pânico, coração
+  ('Ambiente e Clima/insanityambient.wav', q(8, 0), -14, 7.5, 0, False),
+  ('Personagem/male_heavybreathpanic.wav', q(8, 30), -13, 1.6, 0, False),
+] + [('Personagem/heart.wav', q(8, 4 + k * 22), -10, None, 0, False) for k in range(6)] + [
   # 8: some na mata — o grupo atrás e o trovão rolando até o preto
-  ('Zumbis/PZ_MaleZombie_03.wav', q(8, 20), -18, None, 0, False),
-  ('Ambiente e Clima/rumbleThunder1.wav', q(8, 60, .45), -10, 4.6, 0, False),
+  ('Zumbis/PZ_MaleZombie_03.wav', q(9, 20), -18, None, 0, False),
+  ('Ambiente e Clima/rumbleThunder1.wav', q(9, 60, .45), -10, 4.6, 0, False),
 ] + [('Personagem/PZ_grassFoot_01.wav', g(p), -15, None, 0, False) for p in PASSOS]
 
 # ---- pensamento dele: fragmentos curtos, soltos (voz provisória Piper em out/perdido-voz/N.wav; ElevenLabs = mesmo nome de arquivo) ----
-FALAS = [  # (arquivo, plano, quadro do plano, texto) — roteiro mesclado (12/12): a frase inteira quebrada em pensamentos soltos
+FALAS = [  # (arquivo, plano, quadro do plano, texto) — voz do ElevenLabs (Lax Whisper, 12/12); a 18 "Ninguém vem me buscar." não veio na geração
   (0, 0, 18, 'Quantos dias...?'),
   (1, 0, 64, 'Já nem sei.'),
   (2, 1, 24, 'Era só seguir a estrada.'),
@@ -63,15 +68,16 @@ FALAS = [  # (arquivo, plano, quadro do plano, texto) — roteiro mesclado (12/1
   (6, 3, 70, 'Eu canso.'),
   (7, 4, 8, 'Levanta.'),
   (8, 4, 48, 'Levanta, droga!'),
-  (9, 5, 20, 'Um passo.'),
-  (10, 5, 58, 'Depois outro.'),
-  (11, 6, 18, 'Se eu parar...'),
-  (12, 6, 72, 'eles me alcançam.'),
-  (13, 7, 12, 'Cala a boca.'),
-  (14, 7, 46, 'Cala a boca!'),
-  (15, 7, 88, 'Eu tô ficando louco.'),
-  (16, 8, 20, 'Ninguém vem me buscar.'),
-  (17, 8, 84, 'Ninguém.'),
+  (9, 5, 70, 'Último.'),
+  (10, 6, 4, 'Que se dane.'),
+  (11, 6, 36, 'Um passo.'),
+  (12, 6, 64, 'Depois outro.'),
+  (13, 7, 18, 'Se eu parar...'),
+  (14, 7, 72, 'eles me alcançam.'),
+  (15, 8, 14, 'Cala a boca.'),
+  (16, 8, 48, 'Cala a boca!'),
+  (17, 8, 90, 'Eu tô ficando louco.'),
+  (19, 9, 40, 'Ninguém.'),
 ]
 ins, fil = [], []
 for k, (f, t, db, d, ss, rep) in enumerate(SONS):

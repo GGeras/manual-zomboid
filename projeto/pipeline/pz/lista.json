@@ -297,7 +297,9 @@
   "trousersmesh_camogreen": "textures/Clothes/Trousers_Mesh/TrousersMesh_CamoGreen.png",
   "bandage_larm_blood": "textures/BodyDmg/MaleBody01_bandages_lower_left_arm_blood.png",
   "necklacecrucifix": "textures/NecklaceCrucifix.png",
-  "crotch": "textures/Body/Masks/Crotch.png"
+  "crotch": "textures/Body/Masks/Crotch.png",
+  "bloodmask_head": "textures/BloodTextures/BloodMaskHead.png",
+  "bloodmask_neck": "textures/BloodTextures/BloodMaskNeck.png"
  },
  "fbx": {},
  "clips": {
