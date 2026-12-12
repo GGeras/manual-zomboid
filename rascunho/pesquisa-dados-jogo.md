@@ -44,3 +44,4 @@ Pendente (sentido do número não claro no código):
 ## Rodada 4 (12/12)
 Salvos: fad-cerca-queda · zum-velocidade · zum-padrao (zumbis.md).
 Rodada 5: barr-forcar-porta · barr-porta-barulho · zum-ver-chance. Pendente: resto da fórmula de visão (IsoZombie.spottedNew: distância, agachado, mirando, correndo, luz).
+Rodada 6: zum-ver-direcao · zum-ver-luz · zum-ver-perto · zum-ver-agachado · zum-ver-carro. Pendente: ×1,2 no fim de getSneakSpotMod; movimento (parado ×0,8 → ×2); getObstacleMod; roupa do zumbi.

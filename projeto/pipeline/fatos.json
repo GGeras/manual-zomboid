@@ -4738,10 +4738,40 @@
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.determineZombieSpeed (speed 4: Rand.Next(100) < sprinterPercentage → corredor; senão Rand.Next(2)+2) + lua/shared/Sandbox Apocalypse (Speed 4, SprinterPercentage 0) + PTBR Sandbox",
    "eps": []
   },
+  "zum-ver-agachado": {
+   "texto": "Agachado, a chance de ser visto cai com Furtividade: nível 0 ×0,95; 1 ×0,9; 2 ×0,8; 3 ×0,75; 4 ×0,7; 5 ×0,65; 6 ×0,6; 7 ×0,55; 8 ×0,5; 9 ×0,45; 10 ×0,4",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.getSneakSpotMod + IsoZombie.spottedNew (só se isSneaking)",
+   "eps": []
+  },
+  "zum-ver-carro": {
+   "texto": "Carro entre você e o zumbi bloqueia a visão dele (colado, a menos de 1,5: ×0,5). Zumbi comendo corpo ×0,5",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.spottedNew (isVehicleBetween → 0 ou 0,5; getEatBodyTarget ×0,5)",
+   "eps": []
+  },
   "zum-ver-chance": {
    "texto": "Chance de o zumbi te notar (multiplicadores): zumbi Olhos de Águia ×2,5, visão Ruim ×0,45; zumbi parado (inativo) ×0,25; traço Discreto ×0,8, Chamativo ×1,2. No padrão, a visão de cada zumbi é Normal ou Ruim",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.spottedNew (sight 1 ×2.5, sight 3 ×0.45, inactive ×0.25, INCONSPICUOUS 0.8, CONSPICUOUS 1.2) + PTBR Sandbox_ZSight_option1-5",
+   "eps": []
+  },
+  "zum-ver-direcao": {
+   "texto": "Visão do zumbi pela direção: bem atrás dele = não te vê; atrás de lado ÷8 e ÷4; de lado ÷2; à frente ×2, ×8, ×16 e bem de frente ×32",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.spottedNew (dot do olhar: <−0,4 → 0; −0,2 ÷8; 0 ÷4; 0,2 ÷2; 0,4 ×2; 0,6 ×8; 0,8 ×16; acima ×32)",
+   "eps": []
+  },
+  "zum-ver-luz": {
+   "texto": "Chance de o zumbi te ver é proporcional à luz do quadrado onde você está (escuro total = não vê); em outro andar cai muito (÷6 com 1 andar de diferença)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.spottedNew (100 × média RGB da luz do quadrado; ÷(5×andares+1))",
+   "eps": []
+  },
+  "zum-ver-perto": {
+   "texto": "A menos de 5 quadrados do zumbi: em pé andando ou correndo, ×3 na chance de ser visto; agachado ou mirando (sem correr) não leva esse ×3",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.spottedNew (dist < 5; isRunning / !isSneaking && !isAiming → ×3)",
    "eps": []
   }
  },
