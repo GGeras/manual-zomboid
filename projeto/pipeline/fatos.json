@@ -2732,6 +2732,12 @@
     "23"
    ]
   },
+  "fad-cerca-queda": {
+   "texto": "Chance (%) de cair ao pular cerca: base 0 andando; +10 correndo; +10 por nível de fôlego (Sem Fôlego…Exaustão), +10 por nível de Embriagado, +13 por nível de Carga Pesada, +5 por nível de Dor; Desastrado +10, Gracioso −10; Muito Abaixo do Peso +30, Muito Acima do Peso +20, Acima do Peso +10; −1 por nível de Aptidão Física",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): ClimbOverFenceState.shouldFallAfterVaultOver (VaultOverSprint 10; ENDURANCE×10, DRUNK×10, HEAVY_LOAD×13, PAIN×5; CLUMSY, GRACEFUL, VERY_UNDERWEIGHT 20+10, OBESE 20, OVERWEIGHT 10; −Fitness; Rand.Next(100))",
+   "eps": []
+  },
   "fad-exercicio": {
    "texto": "Exercício: \"Cuidado com as Distensões Musculares, ou no dia seguinte você sentirá dores terríveis\"",
    "build": "B42.22",
@@ -4682,6 +4688,18 @@
    "texto": "Franklin Valuline (VanSeats): tipo Pesado; 6 assentos; porta-malas 50; tanque 55–75; massa 916; força do motor 2600; velocidade máx. 60; freio 67; barulho do motor 100; Mecânica 5 para reparar o motor",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_van_seats.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameVanSeats",
+   "eps": []
+  },
+  "zum-padrao": {
+   "texto": "Padrão (Apocalipse): Força Normal; Resistência Aleatória; Cognição Navegação Básica; Memória Normal; Visão e Audição Aleatória entre Normal e Ruim; Rastejar Sob Veículos Frequentemente; Transmissão Sangue e Saliva",
+   "build": "B42.22",
+   "fonte": "lua/shared/Sandbox Apocalypse (ZombieLore.*) + PTBR Sandbox",
+   "eps": []
+  },
+  "zum-velocidade": {
+   "texto": "No padrão (Apocalipse), Velocidade = Aleatória com 0% de Corredores: cada zumbi sorteia meio a meio entre Cambaleante Rápido e Cambaleante. Zumbi parado (inativo) é sempre Cambaleante",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.determineZombieSpeed (speed 4: Rand.Next(100) < sprinterPercentage → corredor; senão Rand.Next(2)+2) + lua/shared/Sandbox Apocalypse (Speed 4, SprinterPercentage 0) + PTBR Sandbox",
    "eps": []
   }
  },
