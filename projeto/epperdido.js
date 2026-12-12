@@ -122,7 +122,11 @@ const desliz = f => { const t = linha(), f0 = t.up - 1, f1 = t.cig + 40;
     for (let g = f0; g <= f1; g++) { pose(S, { x: 0, z: 0, ry: RY, clip: clipS(g) }); PZ.sync(S); S.g.updateMatrixWorld(true);
       S.pz.bones.Bip01_L_Foot.getWorldPosition(a); S.pz.bones.Bip01_R_Foot.getWorldPosition(b); DESL.push({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }); }
     const o = DESL[0]; DESL = DESL.map(q => ({ x: o.x - q.x, z: o.z - q.z })); CIG_L = guarda; }
-  return DESL[Math.max(0, Math.min(DESL.length - 1, f - f0))]; };
+  const i = Math.max(0, Math.min(DESL.length - 1, f - f0)), a0 = DESL[Math.floor(i)], a1 = DESL[Math.ceil(i)], u = i - Math.floor(i);   // meio-quadro (60 fps)
+  return { x: a0.x + (a1.x - a0.x) * u, z: a0.z + (a1.z - a0.z) * u }; };
+// ponto da trajetória no quadro f (meio-quadro a 60 fps: média dos vizinhos; ry pelo caminho mais curto)
+const naTraj = (tr, f) => { const i = Math.min(f, tr.length - 1), a = tr[Math.floor(i)], b = tr[Math.min(tr.length - 1, Math.ceil(i))], u = i - Math.floor(i); if (!u) return a;
+  const dr = ((b.ry - a.ry + Math.PI * 3) % (Math.PI * 2)) - Math.PI; return { ...a, x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, ry: a.ry + dr * u, fase: a.fase + (b.fase - a.fase) * u, d: a.d + (b.d - a.d) * u }; };
 const posS = f => { const d = andou(f), o = desliz(f); return { x: P0.x + DIR.x * d + o.x, z: P0.z + DIR.y * d + o.z }; };
 const fase = f => andou(f) / PASSO_S;
 // s_smoke (91 q): a mão esquerda chega à boca no q 12 e fica até o 39. Aqui: sobe devagar (cigarro na mão), segura na boca acendendo, desce
@@ -228,7 +232,7 @@ const semCabeca = v => { S.pz.bones.Bip01_Head.scale.setScalar(v ? .001 : 1); PZ
 // põe o mundo no quadro f (igual em todos os planos)
 const mundo = f => { luzChuva(f); F.C.show(); F.vida(f, 0, true); F.luar(0);
   const p = posS(f); pose(S, { x: p.x, z: p.z, ry: RY, clip: clipS(f) }); S.olhar = olharS(f); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0); semCabeca(false);
-  trajetos().forEach((tr, k) => { const q = tr[Math.min(f, tr.length - 1)], z = ZS[k];
+  trajetos().forEach((tr, k) => { const q = naTraj(tr, f), z = ZS[k];
     pose(z, { x: q.x, z: q.z, ry: q.ry, clip: [ZCLIP[k % 3], q.fase, true] }); PZ.apoiar(z, 0); z.g.visible = true; });
   sun.position.set(p.x - 5, 14, p.z + 7); sun.target.position.set(p.x, 0, p.z); sun.target.updateMatrixWorld();
   cigarro(f); return p; };
@@ -314,7 +318,7 @@ const TAKES = [
   (lf, f, len) => { mundo(f); const yaw = lerp(0, -.85, sm((lf - 14) / 30)) + lerp(0, 1.6, sm((lf - 58) / 34)) - lerp(0, .75, sm((lf - 104) / 18));
     primeira(f, yaw, -.42 + sm((lf - 20) / 40) * .22 - sm((lf - 100) / 18) * .22, 74); },
   // 3 — PELOS ZUMBIS: por trás do ombro de um deles, ele ao fundo, sentado; a câmera anda junto com o zumbi
-  (lf, f, len) => { const p = mundo(f), k = p01(lf, len), q = ZTRAJ[8][f], zp = V(q.x, 0, q.z), para = V(p.x - q.x, 0, p.z - q.z).normalize(), ld = V(para.z, 0, -para.x);
+  (lf, f, len) => { const p = mundo(f), k = p01(lf, len), q = naTraj(ZTRAJ[8], f), zp = V(q.x, 0, q.z), para = V(p.x - q.x, 0, p.z - q.z).normalize(), ld = V(para.z, 0, -para.x);
     olhar(zp.clone().addScaledVector(para, -1.1).addScaledVector(ld, .38).add(V(0, 1.68, 0)), V(p.x, .6, p.z).lerp(V(q.x, 1.3, q.z), .22), f, lerp(40, 32, k), .006); },
   // 4 — LEVANTA: câmera baixa na frente dele; ele se levanta devagar, olha para trás (os zumbis); relâmpago e trovão
   (lf, f, len) => { const p = mundo(f), k = p01(lf, len), alvo = V(p.x, lerp(.6, 1.2, sm((lf - 14) / 70)), p.z);
