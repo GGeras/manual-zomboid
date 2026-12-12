@@ -246,7 +246,7 @@
     "id": "legenda",
     "nome": "Legenda e gancho",
     "pergunta": "Como o texto entra no vídeo 3D?",
-    "definicao": "Tipografia animada em posição fixa; tamanho pela importância da palavra. Tempo de cada palavra medido no áudio (projeto/tools/palavras_tempo.py): entra 2 quadros antes do som, o soco cai na sílaba forte. Só fontes estáticas (as variáveis não carregam no libass). Modelo: projeto/epperdido.legendas.py."
+    "definicao": "Tipografia animada em posição fixa; tamanho pela importância da palavra. Tempo de cada palavra medido no áudio (projeto/tools/palavras_tempo.py): entra 2 quadros antes do som, o soco cai na sílaba forte. Só fontes estáticas (as variáveis não carregam no libass). Gerada por projeto/cinema/legendas.py a partir das falas do plano (skill cinema-3d)."
    }
   ]
  },
@@ -263,7 +263,7 @@
     "id": "previa",
     "nome": "Prévia e final",
     "pergunta": "Quando renderizar?",
-    "definicao": "Conferir quadros-chave no navegador, render da prévia, ajustes em um lote com o tempo (ex.: 00:06), final uma vez no fim, sempre pelo .bat. Captura: esperar ~6 s e __ready/__TILES antes do __seek (senão sai preto). Antes de entregar: python ferramentas/medir_video.py <final.mp4> (brilho e volume)."
+    "definicao": "Conferir quadros-chave no navegador, render da prévia, ajustes em um lote com o tempo (ex.: 00:06), final uma vez no fim, sempre pelo .bat. Captura: esperar ~6 s e __ready/__TILES antes do __seek (senão sai preto). Antes de entregar: python ferramentas/medir_video.py <final.mp4> (brilho e volume). Vídeo de cinema: python projeto/cinema/pos.py <plano> faz rascunho/final, medição e folha de quadros."
    },
    {
     "id": "capa",
