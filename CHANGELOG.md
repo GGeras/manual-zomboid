@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 12/12 (Bruno): busca de modelos do jogo (`add_itens.py`): +585 objetos 3D novos (total 2263) no catálogo, para aprovação na Central.
 - 2026-12-11 · jose (Claude) · Catálogo: as próximas 8 prévias (e a anterior) ficam baixadas na memória enquanto você revisa; J/K e aprovar-e-próximo mostram a prévia na hora (`usePrecarregarPrevias`, `dados.ts`).
 - 2026-12-11 · jose (Claude) · Sandbox: luz dentro de casa. Teto (piso do andar de cima) + paredes = cômodo escuro; só teto = a luz entra pelos lados e cai em degradê; porta e janela deixam entrar parte; andar de cima escondido continua fazendo sombra; lanterna/fogueira dentro de casa ganham sombra primeiro (a luz não vaza pela parede); tom da hora vale para itens e móveis 3D também (`luzes.ts` mapaCeu).
 - 2026-12-11 · jose (Claude) · Central: Painel e Episódios viram uma aba só (Episódios, no fim do trilho; o Painel fica no "Resumo" fechado); `/` abre o Catálogo; trilho lateral abre com os nomes e atalhos ao passar o mouse.
