@@ -7,7 +7,7 @@
 import { THREE, PZ, pose, S, Z, U, livre, camP, scene, hemi, sun, puff } from './engine.js';
 import { run } from './ep3d.js';
 import { modoFP, fpCamera, tileLuz } from './tiles.js';
-import { floresta, raio } from './cenarios.js';
+import { floresta, raio, clarao } from './cenarios.js';
 import { rain } from './sets.js';
 const { clamp, lerp, easeOut } = U;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -100,7 +100,8 @@ for (let k = 0; k < 90; k++) { const sp = new THREE.Sprite(new THREE.SpriteMater
 const bruma = (f, o, al) => NUVENS.forEach((sp, k) => { const p = sp.userData.p; sp.position.set(p.x + Math.sin(f * sp.userData.v + k) * 1.6 + f * .004, p.y + Math.sin(f * .01 + k) * .05, p.z + Math.cos(f * sp.userData.v * .7 + k) * 1.2);
   const dc = sp.position.distanceTo(o), ds = Math.hypot(sp.position.x - al.x, sp.position.z - al.z); sp.material.opacity = sp.userData.op * sm((dc - 4) / 6) * (.25 + .75 * sm((ds - 2) / 3)); });
 
-const luzChuva = f => { const r = Math.max(raio(f, RAIO0) * .35, raio(f, RAIO2) * 1.15);
+const luzChuva = f => { const m = raio(f, RAIO2), r = Math.max(raio(f, RAIO0) * .35, m * 2.2);   // v12: MEGA trovão aos 00:30 (Bruno 13/12): mundo estoura de luz + clarão na tela
+  clarao(Math.min(.92, m * 1.05));
   hemi.color.set('#a4b0be'); hemi.groundColor.set('#30352b'); hemi.intensity = 1.45 + r * 2.6; sun.color.set('#c6d0da'); sun.intensity = 1.5 + r * 1.6;
   scene.background.set(COR_NEVOA); scene.fog = NEVOA; tileLuz(r > .05 ? '#eef2f6' : '#c3d0c0'); };   // sprites um pouco mais verdes (mata viva)
 

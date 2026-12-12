@@ -18,10 +18,10 @@ RAIO2 = CUT[8] + 2   # trovão forte com clarão, no corte para as mãos na cabe
 # (arquivo, início em s, volume dB, duração máx em s ou None, início dentro do arquivo em s, repetir?)
 SONS = [
   # base estável o vídeo inteiro: chuva forte (repete) + chuva na mata + vento nas copas, sempre no mesmo nível
-  ('Ambiente e Clima/ambientOutsideHeavyRain.ogg', 0, -11, END, 0, True),
-  ('Agricultura e Pesca/ambientOutsideLightRainWoods.ogg', 0, -17, END, 0, True),
-  ('Ambiente e Clima/ambientOutsideWindyNight.ogg', 0, -24, END, 0, True),
-  ('Zumbis/zombieambient1.ogg', 0, -27, END, 0, True),   # os grupos gemendo longe, por baixo de tudo
+  ('Ambiente e Clima/ambientOutsideHeavyRain.ogg', 0, -8, END, 0, True),
+  ('Agricultura e Pesca/ambientOutsideLightRainWoods.ogg', 0, -13, END, 0, True),
+  ('Ambiente e Clima/ambientOutsideWindyNight.ogg', 0, -13, END, 0, True),   # v12: vento nas copas bem presente
+  ('Zumbis/zombieambient1.ogg', 0, -18, END, 0, True),   # os grupos gemendo longe, por baixo de tudo
   ('Jogo B42/world_ext_os_thunder_distant_01.ogg', .5, -14, 6, 2.5, False),
   # 0: mapa — um zumbi de um dos grupos
   ('Zumbis/PZ_MaleZombie_02.wav', q(0, 70), -22, None, 0, False),
@@ -47,7 +47,9 @@ SONS = [
   ('Jogo B42/zombie_vocal_B_aggro_V2_03.ogg', q(7, 90), -14, None, 0, False),
   ('Zumbis/zombierand3.wav', q(7, 115), -19, None, 0, False),
   # 8: trovão forte e o clarão rápido no mesmo quadro (o som 0,2 s depois, regra do doc 16)
-  ('Ambiente e Clima/thunder1.wav', g(RAIO2, .25), -5, 8, 0, False),
+  ('Ambiente e Clima/thunder1.wav', g(RAIO2, .25), 0, 8, 0, False, 'bass=g=8:f=70,'),   # v12: MEGA trovão (Bruno 13/12, 00:30) — estalo + grave
+  ('Ambiente e Clima/rumbleThunder1.wav', g(RAIO2, .05), -3, 7, 0, False, 'bass=g=6:f=50,'),
+  ('Jogo B42/world_ext_os_thunder_distant_01.ogg', g(RAIO2 + 40), -6, 6, 2.5, False),
   # 8: as mãos na cabeça — o zumbido da loucura, respiração de pânico, coração
   ('Ambiente e Clima/insanityambient.wav', q(8, 0), -14, 7.5, 0, False),
   ('Personagem/male_heavybreathpanic.wav', q(8, 30), -13, 1.6, 0, False),
@@ -55,7 +57,16 @@ SONS = [
   # 8: some na mata — o grupo atrás e o trovão rolando até o preto
   ('Zumbis/PZ_MaleZombie_03.wav', q(9, 20), -18, None, 0, False),
   ('Ambiente e Clima/rumbleThunder1.wav', q(9, 60, .45), -10, 4.6, 0, False),
-] + [('Personagem/PZ_grassFoot_01.wav', g(p), -15, None, 0, False) for p in PASSOS]
+] + [('Personagem/PZ_grassFoot_01.wav', g(p), -15, None, 0, False) for p in PASSOS] + [
+  # v12 (Bruno 13/12: "imersão de confusão"): galhos e moitas no vento, pássaros assustados, coruja, gemidos e rangidos dos zumbis espalhados
+  ('Ambiente e Clima/ambientOutsideDayBirds.ogg', 2.0, -21, 6, 3, False), ('Ambiente e Clima/ambientOutsideDayBirds.ogg', 21.5, -19, 5, 12, False),
+  ('Ambiente e Clima/ambientOutsideDayBirds.ogg', 31.0, -15, 3.5, 18, False),   # revoada no mega trovão
+  ('Ambiente e Clima/PZ_Owl_01.wav', 9.0, -18, None, 0, False), ('Ambiente e Clima/PZ_Owl_01.wav', 26.6, -16, None, 0, False), ('Ambiente e Clima/PZ_Owl_01.wav', 37.2, -17, None, 0, False),
+  ('Ambiente e Clima/ambientInsideWindRain.ogg', 0, -22, END, 4, True),   # rajadas
+] + [('Agricultura e Pesca/bushes%d.ogg' % (1 + k % 2), t, -17 + (k % 3) * 2, None, 0, False) for k, t in enumerate([3.2, 8.4, 12.9, 17.8, 24.0, 28.6, 33.8, 38.0])] + [
+  (z, t, db, None, 0, False) for z, t, db in [('Zumbis/zombierand1.wav', 5.6, -16), ('Zumbis/fzombierand2.wav', 10.3, -18), ('Zumbis/zombierand5.wav', 14.2, -15),
+    ('Zumbis/zombiescratch.wav', 18.6, -18), ('Zumbis/zombierand6.wav', 23.6, -15), ('Zumbis/fzombierand1.wav', 27.4, -16), ('Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', 32.3, -13),
+    ('Zumbis/zombierand7.wav', 34.6, -14), ('Zumbis/zombierand2.wav', 36.9, -15), ('Zumbis/fzombierand3.wav', 39.0, -17)]]
 
 # ---- pensamento dele: fragmentos curtos, soltos (voz provisória Piper em out/perdido-voz/N.wav; ElevenLabs = mesmo nome de arquivo) ----
 FALAS = [  # (arquivo em out/perdido-voz2/, início em s no vídeo, texto) — ElevenLabs Lax Whisper (13/12): a* = ele (Rodada A), b* = a OUTRA voz na cabeça (Rodada B)
@@ -79,31 +90,36 @@ FALAS = [  # (arquivo em out/perdido-voz2/, início em s no vídeo, texto) — E
   ('a17', 36.3, 'Ninguém vem me buscar.'),    ('b14', 37.65, 'Eu tô aqui.'),
   ('a18', 38.55, 'Ninguém.'),                 ('b15', 39.5, '(riso baixo)'),
 ]
+def _lufs(p):
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
+GV = {a: (-20 if a[0] == 'a' else -21.5) - _lufs(f'out/perdido-voz2/{a}.wav') for a, *_ in FALAS}   # a outra 1,5 dB abaixo
 ins, fil = [], []
-for k, (f, t, db, d, ss, rep) in enumerate(SONS):
+for k, (f, t, db, d, ss, rep, *ex) in enumerate(SONS):
     p = S + f; assert os.path.exists(p), p
     ins += (['-stream_loop', '-1'] if rep else []) + ['-i', p]
     d = min(d, END - t) if d else None
     cut = f'atrim={ss}:{ss + d},asetpts=PTS-STARTPTS,afade=t=out:st={max(0, d - .35):.3f}:d=0.35,' if d else (f'atrim=start={ss},asetpts=PTS-STARTPTS,' if ss else '')
     ms = int(max(0, t) * 1000)
-    fil.append(f'[{k}:a]aresample=48000,aformat=channel_layouts=stereo,{cut}volume={db}dB,adelay={ms}|{ms}[a{k}]')
+    fil.append(f'[{k}:a]aresample=48000,aformat=channel_layouts=stereo,{cut}{ex[0] if ex else ""}volume={db}dB,adelay={ms}|{ms}[a{k}]')
 n = len(SONS)
 MUS = 'assets/music/CreepyAmbient.ogg'; ins += ['-i', MUS]
 for a, *_ in FALAS: ins += ['-i', f'out/perdido-voz2/{a}.wav']
 fil.append(''.join(f'[a{k}]' for k in range(n)) + f'amix=inputs={n}:normalize=0:duration=longest,apad=whole_dur={END},atrim=0:{END},'
-           'acompressor=threshold=-24dB:ratio=4:attack=10:release=300:makeup=1,loudnorm=I=-24:TP=-5:LRA=8[s0]')
+           'acompressor=threshold=-24dB:ratio=4:attack=10:release=300:makeup=1,loudnorm=I=-19:TP=-3:LRA=9[s0]')
 # voz: cada fala no seu quadro, -15 LUFS, um pouco de grave a menos e eco curto de mata (pensamento)
+# v12 (Bruno 13/12: "mais contínuo/coerente"): cada fala nivelada antes (mesmo volume de uma para outra, GV), mesmo filtro de voz;
+# ele no centro, perto; a outra envolve (ouvido direito + fantasma abafado à esquerda); as duas dividem o MESMO espaço (eco da cabeça no bus)
 for j, (a, t0, _) in enumerate(FALAS):
-    ms = int(t0 * 1000); src = f'[{n + 1 + j}:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=90'
-    if a[0] == 'a':   # ELE: seco, perto, um pouco à esquerda, eco curto de mata
-        fil.append(f'{src},pan=stereo|c0=1.0*c0|c1=0.6*c1,aecho=0.8:0.4:45:0.12,adelay={ms}|{ms}[v{j}]')
-    else:             # a OUTRA (Bruno 13/12: "mais nítida a loucura"): mesma voz 1,5 semitom mais grave, colada no ouvido direito,
-        # com um fantasma dela mesma do outro lado (mais grave, abafado, 90 ms atrás) e cauda longa — vem de dentro da cabeça, não da mata
-        fil.append(f'{src},asetrate=48000*0.917,aresample=48000,atempo=1.06,asplit=2[bx{j}][by{j}]')
-        fil.append(f'[bx{j}]pan=stereo|c0=0.25*c0|c1=1.0*c1,aecho=0.8:0.5:70|160:0.2|0.12[bp{j}]')
-        fil.append(f'[by{j}]asetrate=48000*0.94,aresample=48000,atempo=1.064,lowpass=f=2200,pan=stereo|c0=1.0*c0|c1=0.2*c1,volume=-11dB,adelay=90|90[bq{j}]')
-        fil.append(f'[bp{j}][bq{j}]amix=inputs=2:normalize=0,volume=-1dB,adelay={ms}|{ms}[v{j}]')
-fil.append(''.join(f'[v{j}]' for j in range(len(FALAS))) + f'amix=inputs={len(FALAS)}:normalize=0,aecho=0.8:0.5:60:0.18,apad=whole_dur={END},atrim=0:{END},loudnorm=I=-13:TP=-2:LRA=4,asplit=2[v][vk]')
+    ms = int(t0 * 1000); src = f'[{n + 1 + j}:a]aresample=48000,aformat=channel_layouts=stereo,volume={GV[a]:.2f}dB,highpass=f=100,lowpass=f=9000,afade=t=in:d=0.04'
+    if a[0] == 'a':
+        fil.append(f'{src},pan=stereo|c0=1.0*c0|c1=0.85*c1,adelay={ms}|{ms}[v{j}]')
+    else:
+        fil.append(f'{src},asetrate=48000*0.93,aresample=48000,atempo=1.075,asplit=2[bx{j}][by{j}]')
+        fil.append(f'[bx{j}]pan=stereo|c0=0.4*c0|c1=1.0*c1[bp{j}]')
+        fil.append(f'[by{j}]lowpass=f=2400,pan=stereo|c0=1.0*c0|c1=0.25*c1,volume=-12dB,adelay=70|70[bq{j}]')
+        fil.append(f'[bp{j}][bq{j}]amix=inputs=2:normalize=0,adelay={ms}|{ms}[v{j}]')
+fil.append(''.join(f'[v{j}]' for j in range(len(FALAS))) + f'amix=inputs={len(FALAS)}:normalize=0,acompressor=threshold=-22dB:ratio=3:attack=8:release=200:makeup=2,aecho=0.8:0.55:55|130:0.18|0.1,apad=whole_dur={END},atrim=0:{END},loudnorm=I=-13:TP=-2:LRA=4,asplit=2[v][vk]')
 fil.append('[s0][vk]sidechaincompress=threshold=0.02:ratio=6:attack=30:release=700:makeup=1[s]')   # efeitos abaixam sob a voz
 # música do jogo a -33 LUFS (nunca acima — canal/padrao-audio.md), entra e sai em fade
 fil.append(f'[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{END},loudnorm=I=-33:TP=-9,afade=t=in:d=1.5,afade=t=out:st={END - 3:.2f}:d=2.6[m]')
