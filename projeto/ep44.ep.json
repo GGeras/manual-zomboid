@@ -35,7 +35,7 @@
   [
    "male_outofbreath_01",
    {
-    "c": 14,
+    "c": 15,
     "k": 0.82
    },
    -14
@@ -43,7 +43,7 @@
   [
    "BH_MalePlayer_SubtleReliefSigh_01",
    {
-    "c": 15,
+    "c": 16,
     "dt": 0.8
    },
    -12
