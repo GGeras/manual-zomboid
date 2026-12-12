@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 12/12 Bruno: rodada 5: forçar porta, barulho da porta, chance do zumbi te ver.
 - 12/12 Bruno: rodada 4 do jar: queda ao pular cerca, velocidade e padrão dos zumbis.
 - 12/12 Bruno: rodada 3 do jar: esforço por atividade, cabelo/barba.
 - 12/12 Bruno: rodada 2 do jar: barricada, gerador, carga por moodle/traço, calorias, mato (7 fatos).

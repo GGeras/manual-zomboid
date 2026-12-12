@@ -1207,6 +1207,12 @@
     "17"
    ]
   },
+  "barr-forcar-porta": {
+   "texto": "Forçar porta trancada (cada tentativa): 10% de falhar de vez (Ladrão 5%); senão abre com chance (%) pela Força: nível 0–1 = 1, 2–3 = 4, 4–5 = 6, 6–7 = 10, 8–10 = 20; Ladrão +20; portão de garagem −30; mínimo = nível de Força. Porta construída: madeira nv.1 +30, madeira nv.2 +15, metal nv.1 +15, metal nv.2 −15; portões de cerca −15. Não abrindo, segue tentando",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.getBaseForceOpenChance + IsoDoor.getBaseForceOpenChance (BURGLAR 20, garagem −30, WOODEN/METAL_DOOR_LVL_1/2) + media/lua/shared/TimedActions/ISForceOpen.lua (FAIL_CHANCE 10, FAIL_CHANCE_BURGLAR 5, minimumChance)",
+   "eps": []
+  },
   "barr-lados": {
    "texto": "Até 4 tábuas por lado, dentro e fora",
    "build": "42.20.4",
@@ -1230,6 +1236,12 @@
    "eps": [
     "17"
    ]
+  },
+  "barr-porta-barulho": {
+   "texto": "Porta quebrada pelo jogador faz barulho num raio de 20; quebrada por zumbi, raio 10",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoDoor (BREAK_SOUND_RADIUS_PLAYER 20, BREAK_SOUND_RADIUS_ZOMBIE 10)",
+   "eps": []
   },
   "barr-resistencia": {
    "texto": "Vida de cada barricada: tábua 1.000 (até 4 por lado); barras de metal 3.000; chapa de metal 5.000 (chapa danificada 2.500)",
@@ -4724,6 +4736,12 @@
    "texto": "No padrão (Apocalipse), Velocidade = Aleatória com 0% de Corredores: cada zumbi sorteia meio a meio entre Cambaleante Rápido e Cambaleante. Zumbi parado (inativo) é sempre Cambaleante",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.determineZombieSpeed (speed 4: Rand.Next(100) < sprinterPercentage → corredor; senão Rand.Next(2)+2) + lua/shared/Sandbox Apocalypse (Speed 4, SprinterPercentage 0) + PTBR Sandbox",
+   "eps": []
+  },
+  "zum-ver-chance": {
+   "texto": "Chance de o zumbi te notar (multiplicadores): zumbi Olhos de Águia ×2,5, visão Ruim ×0,45; zumbi parado (inativo) ×0,25; traço Discreto ×0,8, Chamativo ×1,2. No padrão, a visão de cada zumbi é Normal ou Ruim",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.spottedNew (sight 1 ×2.5, sight 3 ×0.45, inactive ×0.25, INCONSPICUOUS 0.8, CONSPICUOUS 1.2) + PTBR Sandbox_ZSight_option1-5",
    "eps": []
   }
  },

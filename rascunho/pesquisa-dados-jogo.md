@@ -43,3 +43,4 @@ Pendente (sentido do número não claro no código):
 
 ## Rodada 4 (12/12)
 Salvos: fad-cerca-queda · zum-velocidade · zum-padrao (zumbis.md).
+Rodada 5: barr-forcar-porta · barr-porta-barulho · zum-ver-chance. Pendente: resto da fórmula de visão (IsoZombie.spottedNew: distância, agachado, mirando, correndo, luz).
