@@ -33,12 +33,59 @@ def tempos_palavras(txt, s, e):
         out.append((w, s + (e - s) * acc / tot)); acc += k
     return out
 
-# v2 (Bruno 13/12: "algo bem profissional, não apenas um texto ao vento"): tipografia de cinema, contida.
-#   Posição FIXA (nada de lugar aleatório nem tremida contínua), sombra suave em vez de contorno, par de fontes com função:
-#   ELE = Segoe UI Semibold (a voz real, limpa); A OUTRA = Constantia Itálico (a voz de dentro, literária, fria).
-#   Movimento só com intenção: a palavra dele acende quando é dita; a frase dela "respira" (o espaçamento fecha) e tem um
-#   fantasma vermelho fraco que se descola devagar (visão dupla), com UM salto de 1 quadro no meio. O grito é a única quebra.
-FONTES = {'seguisb.ttf': 'Segoe UI Semibold', 'constani.ttf': 'Constantia', 'Inter-Bold-Latin.ttf': None}
+# v3 (Bruno 13/12: "estilo EDIT, grande e pequenas, rápidas e lentas, sincronizada com a fala, de acordo com a importância e o impacto").
+#   Tipografia cinética: cada palavra é um evento próprio, medido com a fonte real (PIL) e posicionado em blocos empilhados.
+#   O TAMANHO diz a importância (p pequeno · n normal · g grande · G enorme) e a VELOCIDADE diz o peso:
+#     ELE (Segoe UI Semibold / Segoe UI Black nas palavras de impacto) — palavra de impacto bate seca (escala 165→100 em 0,1 s);
+#        fala cansada ("lento") entra devagar, desfocada. Bloco embaixo, no centro. Sai rápido.
+#     A OUTRA (Constantia itálico, minúscula) — sempre lenta, rasteja: desfocada, espaçada, fecha devagar; as palavras grandes
+#        têm um fantasma vermelho que se descola. Bloco mais acima e à direita (o ouvido direito da mixagem). Sai se desfazendo.
+#   Uma frase por vez na tela (a próxima voz corta a anterior), como num edit. O grito é a única tremida.
+from PIL import ImageFont
+FONTES = {'seguisb.ttf': 'Segoe UI Semibold', 'seguibl.ttf': 'Segoe UI Black', 'constani.ttf': 'Constantia'}
+WIN = os.path.join(os.environ.get('WINDIR', 'C:/Windows'), 'Fonts')
+
+# layout de cada fala: linhas separadas por " / ", palavra:classe (sem classe = p); "<" e ">" deslocam a linha; "~" = fala lenta
+LAYOUT = {
+    'Quantos dias...?':        'Quantos:n / DIAS...?:g',
+    'Você sabe quantos.':      'você sabe / quantos.:g',
+    'Já nem sei.':             '~ Já nem / sei.:n',
+    'Era só seguir a estrada.':'Era só seguir a / ESTRADA.:g',
+    'E você saiu dela.':       'e você saiu / dela.:g',
+    'Esquerda... direita...':  '< esquerda...:n / > direita...:n',
+    'Eu canso.':               '~ Eu / canso.:n',
+    'Então fica... descansa.': 'então fica... / descansa.:g',
+    'Levanta.':                'LEVANTA.:G',
+    'Último.':                 '~ ÚLTIMO.:g',
+    'Faz durar.':              'faz / durar.:g',
+    'Um passo.':               'Um / PASSO.:g',
+    'Mais um.':                'mais / um.:G',
+    'Se eu parar...':          '~ Se eu / parar...:n',
+    '...eles te alcançam.':    '...eles te / alcançam.:g',
+    'Cala a boca.':            'Cala a / BOCA.:g',
+    'Você ouviu eles.':        'você ouviu / eles.:g',
+    'Cala a boca!':            'CALA:G / A:n / BOCA!:G',
+    'Eu sou você.':            'eu sou:n / você.:H',
+    'Eu tô ficando louco.':    'Eu tô ficando / LOUCO.:G',
+    'Ficando?':                'ficando?:G',
+    'Eu tô aqui.':             '~ eu tô / aqui.:G',
+}
+TAM = {'a': {'p': 52, 'n': 72, 'g': 124, 'G': 172},
+       'b': {'p': 54, 'n': 74, 'g': 118, 'G': 160, 'H': 196}}
+
+def fonte(voz, cl):
+    if voz == 'b': return 'Constantia', 'constani.ttf'
+    return ('Segoe UI Black', 'seguibl.ttf') if cl in 'gG' else ('Segoe UI Semibold', 'seguisb.ttf')
+
+_cache = {}
+def largura(arq, tam, txt, fsp=0):
+    """largura em px no ASS: o tamanho do ASS é a altura da célula (ascent+descent), não o em; corrige a escala."""
+    k = (arq, tam)
+    if k not in _cache:
+        f = ImageFont.truetype(os.path.join(WIN, arq), 200); a, d = f.getmetrics(); _cache[k] = (f, tam / (a + d))
+    f, esc = _cache[k]
+    return f.getlength(txt) * esc + fsp * len(txt)
+
 HEAD = """[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -48,10 +95,8 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Ele,Segoe UI Semibold,62,&H00F2F5F7,&H00F2F5F7,&H00000000,&H00000000,0,0,0,0,100,100,1.5,0,1,0,0,2,60,60,0,1
-Style: Grito,Inter Variable,80,&H00F2F5F7,&H00F2F5F7,&H00000000,&H00000000,-1,0,0,0,100,100,4,0,1,0,0,2,60,60,0,1
-Style: Outra,Constantia,70,&H00C4D3E0,&H00C4D3E0,&H00000000,&H00000000,0,-1,0,0,100,100,3,0,1,0,0,2,60,60,0,1
-Style: Fantasma,Constantia,70,&H002E2EB8,&H002E2EB8,&H00000000,&H00000000,0,-1,0,0,100,100,3,0,1,0,0,2,60,60,0,1
+Style: A,Segoe UI Semibold,72,&H00F4F6F8,&H00F4F6F8,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,0,0,0,1
+Style: B,Constantia,72,&H00C4D3E0,&H00C4D3E0,&H00000000,&H00000000,0,-1,0,0,100,100,0,0,1,0,0,2,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -60,58 +105,84 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 def linha(layer, a0, a1, estilo, corpo):
     return f'Dialogue: {layer},{ts(a0)},{ts(a1)},{estilo},,0,0,0,,{corpo}'
 
+def montar(voz, txt):
+    """[(palavra, classe, x, y_base)] + se é lenta. Mede cada palavra e empilha as linhas."""
+    spec = LAYOUT[txt]; lento = spec.startswith('~'); spec = spec.lstrip('~ ')
+    rows = []
+    for r in spec.split(' / '):
+        dx = -150 if r.startswith('<') else 150 if r.startswith('>') else 0
+        toks = [(w.rsplit(':', 1) if ':' in w else (w, 'p')) for w in r.lstrip('<> ').split()]
+        rows.append((dx, toks))
+    assert sum(len(t) for _, t in rows) == len(txt.split()), txt
+    fsp = 2 if voz == 'b' else 1
+    out = []; alturas = [max(TAM[voz][c] for _, c in t) for _, t in rows]
+    total = sum(alturas) * .92
+    if txt == 'Eu sou você.': cx, ybase = 540, 960 + total / 2               # toma o meio da tela
+    elif voz == 'a':          cx, ybase = 540, 1470                          # embaixo, acima da faixa de botões
+    else:                     cx, ybase = 590, 1170                          # mais acima e à direita
+    y = ybase - total
+    for (dx, toks), h in zip(rows, alturas):
+        y += h * .92
+        esp = [largura(fonte(voz, c)[1], TAM[voz][c], ' ') for _, c in toks]
+        ws = [largura(fonte(voz, c)[1], TAM[voz][c], w, fsp) for w, c in toks]
+        W = sum(ws) + sum(esp[1:]); x = cx + dx - W / 2
+        for i, ((w, c), lw) in enumerate(zip(toks, ws)):
+            if i: x += esp[i]
+            out.append((w, c, x + lw / 2, y)); x += lw
+    return out, lento
+
 def main():
     entrada, saida = sys.argv[1], sys.argv[2]
     ev = []
-    vozes = [(a, t0, txt) + fala_em(a, t0) for a, t0, txt in FALAS]
+    vozes = [(a, t0, txt) + fala_em(a, t0) for a, t0, txt in FALAS if not txt.startswith('(')]
     for k, (a, t0, txt, s, e) in enumerate(vozes):
-        if txt.startswith('('): continue                       # riso: só som
-        prox = next((v[3] for v in vozes[k + 1:] if v[0][0] == a[0]), 1e9)
-        ele = a[0] == 'a'
-        fim = min(e + (.6 if ele else .85), prox - .08)
-        grito = txt.endswith('!'); centro = txt == 'Eu sou você.'
-        X, Y = 540, 1400                                        # linha dele: fixa, acima da faixa de botões do Reels/Shorts
-        if ele and grito:
-            # o grito: CAIXA ALTA, entra com um soco de escala (2 quadros) e 3 quadros de cor separada; depois fica parado e limpo
-            T = txt.upper(); a0 = s - .03; d = int((fim - a0) * 1000)
-            corpo = f'{{\\an2\\pos({X},{Y})\\fscx122\\fscy122\\t(0,125,0.6,\\fscx100\\fscy100)\\fad(0,240)}}{T}'
-            ev.append(linha(1, a0, fim, 'Grito', f'{{\\1c&H000000&\\blur12\\alpha&H50&\\an2\\pos({X},{Y + 6})\\fscx122\\fscy122\\t(0,125,0.6,\\fscx100\\fscy100)\\fad(0,240)}}{T}'))
-            for i, (dx, cor) in enumerate([(-10, '&H3030E0&'), (8, '&HE0D040&'), (-5, '&H3030E0&')]):
-                ev.append(linha(2, a0 + i / 24, a0 + (i + 1) / 24, 'Grito', f'{{\\an2\\pos({X + dx},{Y})\\fscx{118 - 6 * i}\\fscy{118 - 6 * i}\\1c{cor}\\alpha&H60&\\blur1}}{T}'))
-            ev.append(linha(3, a0, fim, 'Grito', corpo))
-        elif ele:
-            # cada palavra acende no tempo em que é dita (só opacidade e foco: 90 ms), a frase some em 240 ms
-            a0 = s - .05; partes = []
-            for w, tw in tempos_palavras(txt, s, e):
-                d = int((tw - a0) * 1000)
-                partes.append(f'{{\\alpha&HFF&\\t({d},{d + 90},\\alpha&H00&)}}{w}')
-            corpo = f'{{\\an2\\pos({X},{Y})\\fad(0,240)}}' + ' '.join(partes)
-            ev.append(linha(1, a0, fim, 'Ele', corpo.replace('\\alpha&H00&', '\\alpha&H58&').replace('\\fad', f'\\1c&H000000&\\blur10\\pos({X},{Y + 4})\\fad', 1).replace(f'\\pos({X},{Y})', '', 1)))
-            ev.append(linha(3, a0, fim, 'Ele', corpo))
-        else:
-            # a OUTRA: Constantia itálico, minúscula, mais acima e um pouco à direita (o ouvido direito da mixagem), sempre no mesmo lugar
-            low = txt.lower(); a0 = s - .12; D = int((fim - a0) * 1000)
-            if centro: x0, y0, fs, an, sp0, sp1 = 540, 960, 96, 5, 26, 7     # "Eu sou você." toma a tela, o espaçamento fecha devagar
-            else:      x0, y0, fs, an, sp0, sp1 = 590, 1268, 70, 2, 12, 3
-            resp = D if centro else min(D, 900)
-            fixo = f'\\an{an}\\fs{fs}'
-            base = fixo + f'\\fsp{sp0}\\t(0,{resp},0.5,\\fsp{sp1})'
-            ent = f'\\alpha&HFF&\\blur5\\t(0,{360 if centro else 280},\\alpha&H00&\\blur0.4)\\t({D - 380},{D},\\alpha&HFF&\\blur6)'
-            # sombra
-            ev.append(linha(1, a0, fim, 'Outra', f'{{\\pos({x0},{y0 + 4}){base}\\1c&H000000&\\alpha&HFF&\\blur12\\t(0,280,\\alpha&H60&)\\t({D - 380},{D},\\alpha&HFF&)}}{low}'))
-            # fantasma vermelho: começa colado e se descola devagar (visão dupla); um salto de 1 quadro a 60% da frase
-            gx, gy = (16, 7) if centro else (9, 4)
-            gs = 106 if centro else 100
-            tj = a0 + (fim - a0) * .6
-            cur = sp0 + (sp1 - sp0) * min(1, (tj - a0) * 1000 / resp) ** .5     # espaçamento da frase no quadro do salto
-            ev.append(linha(2, a0, tj, 'Fantasma', f'{{\\move({x0},{y0},{x0 + gx},{y0 + gy}){base}\\fscx{gs}\\fscy{gs}\\blur2.2\\alpha&HFF&\\t(0,400,\\alpha&H90&)}}{low}'))
-            ev.append(linha(2, tj, tj + 1 / 24, 'Fantasma', f'{{\\pos({x0 - 2 * gx},{y0 - gy}){fixo}\\fsp{cur + 2:.1f}\\blur1\\alpha&H50&}}{low}'))
-            ev.append(linha(2, tj + 1 / 24, fim, 'Fantasma', f'{{\\move({x0 + gx},{y0 + gy},{x0 + 2 * gx},{y0 + 2 * gy}){fixo}\\fsp{cur:.1f}\\t(0,{max(1, D - int((tj - a0) * 1000))},\\fsp{sp1})\\fscx{gs}\\fscy{gs}\\blur2.6\\alpha&H90&\\t(0,{max(1, int((fim - tj) * 1000) - 300)},\\alpha&H90&)\\t({max(1, int((fim - tj) * 1000) - 380)},{int((fim - tj) * 1000)},\\alpha&HFF&)}}{low}'))
-            # texto principal
-            ev.append(linha(3, a0, fim, 'Outra', f'{{\\pos({x0},{y0}){base}{ent}}}{low}'))
+        voz = a[0]; ele = voz == 'a'; grito = txt.endswith('!')
+        prox = vozes[k + 1][3] if k + 1 < len(vozes) else 1e9
+        fim = min(e + (.5 if ele else .8), prox - .04)          # uma frase por vez: a próxima voz corta
+        palavras, lento = montar(voz, txt)
+        tws = [tw for _, tw in tempos_palavras(txt, s, e)]
+        a0 = min(tws) - .06; D = int((fim - a0) * 1000)
+        est = 'A' if ele else 'B'
+        for (w, c, x, y), tw in zip(palavras, tws):
+            fn, _ = fonte(voz, c); fs = TAM[voz][c]; x, y = round(x), round(y)
+            d0 = max(0, int((tw - .04 - a0) * 1000))            # a palavra entra 40 ms antes de ser dita
+            base = f'\\an2\\fn{fn}\\fs{fs}\\pos({x},{y})'
+            if ele:
+                fsp = 1
+                if lento:   ent = f'\\alpha&HFF&\\blur6\\fscx92\\fscy92\\t({d0},{d0 + 380},0.6,\\alpha&H00&\\blur0.5\\fscx100\\fscy100)'
+                elif c in 'gG': ent = f'\\alpha&HFF&\\fscx165\\fscy165\\blur5\\t({d0},{d0 + 1},\\alpha&H00&)\\t({d0},{d0 + 100},0.5,\\fscx100\\fscy100\\blur0.4)'
+                elif c == 'n':  ent = f'\\alpha&HFF&\\fscx120\\fscy120\\t({d0},{d0 + 70},\\alpha&H00&)\\t({d0},{d0 + 120},0.6,\\fscx100\\fscy100)'
+                else:           ent = f'\\alpha&HFF&\\t({d0},{d0 + 140},\\alpha&H00&)'
+                # depois de entrar, o bloco "empurra" devagar; sai rápido
+                sai = f'\\t({d0 + 150},{D - 120},\\fscx103\\fscy103)\\t({D - 120},{D},\\alpha&HFF&\\fscx108\\fscy108)'
+            else:
+                fsp = 2; dur = 650 if c in 'gGH' else 420
+                if txt == 'Eu sou você.' and c == 'H': dur = 1100
+                ent = f'\\alpha&HFF&\\blur9\\fsp14\\fscx112\\fscy112\\t({d0},{d0 + dur},0.5,\\alpha&H00&\\blur0.5\\fsp{fsp}\\fscx100\\fscy100)'
+                sai = f'\\t({D - 420},{D},\\alpha&HFF&\\blur9\\fsp6)'
+            corpo = f'{{{base}\\fsp{fsp}{ent}{sai}}}{w}'
+            # sombra suave por baixo
+            ev.append(linha(1, a0, fim, est, corpo.replace(f'\\pos({x},{y})', f'\\pos({x},{y + 5})').replace('\\alpha&H00&', '\\alpha&H5A&')
+                            .replace('\\blur0.5', '\\blur12').replace('\\blur0.4', '\\blur12').replace('{\\an2', '{\\1c&H000000&\\blur12\\an2', 1)))
+            ev.append(linha(3, a0, fim, est, corpo))
+            if not ele and c in 'gGH':
+                # fantasma vermelho: nasce colado, se descola devagar; um salto de 1 quadro a 60% da frase
+                g = 14 if c == 'H' else 9; tj = a0 + (fim - a0) * .6
+                gb = f'\\an2\\fn{fn}\\fs{fs}\\1c&H2E2EB8&\\fsp{fsp}'
+                ev.append(linha(2, a0 + d0 / 1000, tj, est, f'{{{gb}\\move({x},{y},{x + g},{y + g // 2})\\blur2.4\\alpha&HFF&\\t(0,500,\\alpha&H8C&)}}{w}'))
+                ev.append(linha(2, tj, tj + 1 / 24, est, f'{{{gb}\\pos({x - 2 * g},{y - g // 2})\\blur1\\alpha&H48&}}{w}'))
+                r = int((fim - tj) * 1000)
+                ev.append(linha(2, tj + 1 / 24, fim, est, f'{{{gb}\\move({x + g},{y + g // 2},{x + 2 * g},{y + g})\\blur2.8\\alpha&H8C&\\t({max(1, r - 420)},{r},\\alpha&HFF&\\blur9)}}{w}'))
+            if grito:
+                # o grito: cada palavra bate e o bloco treme 4 quadros, com a cor separada (vermelho/ciano)
+                t1 = a0 + d0 / 1000
+                for i in range(4):
+                    jx, jy = [(-14, 6), (11, -8), (-7, 4), (4, -2)][i]
+                    for cor, ox in (('&H3030E8&', -9 + i * 2), ('&HE8D040&', 9 - i * 2)):
+                        ev.append(linha(2, t1 + i / 24, t1 + (i + 1) / 24, est, f'{{\\an2\\fn{fn}\\fs{fs}\\pos({x + jx + ox},{y + jy})\\1c{cor}\\alpha&H58&\\blur1\\fscx{120 - 5 * i}\\fscy{120 - 5 * i}}}{w}'))
     fd = 'out/fontes-legenda'; os.makedirs(fd, exist_ok=True)
     for f in FONTES:
-        src = os.path.join('runtime/hero3d/fonts', f) if os.path.exists(os.path.join('runtime/hero3d/fonts', f)) else os.path.join(os.environ.get('WINDIR', 'C:/Windows'), 'Fonts', f)
+        src = os.path.join(WIN, f)
         assert os.path.exists(src), f'fonte faltando: {src}'
         shutil.copy(src, fd)
     ass = 'out/perdido-legendas.ass'
