@@ -1,6 +1,6 @@
 # Plano: catálogo com todos os itens "base" do jogo (texturas + 3D para a Sandbox)
 
-Rascunho para revisão (Bruno/Jose, 12/12). Nada daqui foi executado ainda.
+Revisado com as decisões do Jose (12/12, seção 4). Nada daqui foi executado ainda.
 Prioridade sempre pelo **uso real no jogo**: quanto o mapa usa cada sprite e quanto cada item aparece no loot. O genérico entra antes do específico.
 
 ## 1. Onde estamos (medido em 12/12)
@@ -24,14 +24,14 @@ Prioridade sempre pelo **uso real no jogo**: quanto o mapa usa cada sprite e qua
 
 ### Onda 0 — ligar o que já existe (custo baixo, sem item novo)
 - Script `ferramentas/cobertura_catalogo.py`: mede o uso do mapa coberto por família e o loot coberto por item, e gera a lista de prioridade. Vira o número de acompanhamento deste plano.
-- Texturas aprovadas viram opção de piso e parede na Sandbox: `tiles_bases.py` lê `texturas.js` aprovado → `paletas.js`.
+- **Todo elemento aprovado alimenta os dois estilos de vídeo, 2D e 3D** (decisão 1): texturas aprovadas viram piso e parede na Sandbox (`tiles_bases.py` lê `texturas.js` aprovado → `paletas.js`), e o que tem 3D vale para a Sandbox e para os takes.
 - Commitar o `grupos.json` regerado e rodar `sandbox_modelos.py`.
 
 ### Onda 1 — chão e parede base (Sandbox monta qualquer casa)
 | o quê | origem | itens aprox. |
 |---|---|---|
 | Pisos com nome oficial (madeiras, ladrilhos, carpetes, pisos de loja) | Moveables / `floors_*` | 90 |
-| Um item por **estilo** de parede (cada folha `walls_interior_house_*` tem cerca de 8 estilos), em vez de 8 peças soltas | `walls_*` | 250 |
+| Paredes: **um item por folha** (decisão 2); completar as folhas que faltam e as peças principais de cada uma | `walls_*` | 30 |
 | Cobertura do chão e blends completos (grama, terra, asfalto: hoje a parte coberta é pequena) | `vegetation_groundcover_01`, `blends_*` | 20 |
 | Batentes, corrimão, escada completa, detalhe de parede | `fixtures_doors_frames_01`, `fixtures_railings_01`, `fixtures_stairs_01`, `walls_detailing_*` | 30 |
 
@@ -41,24 +41,25 @@ Completar as famílias que lideram o uso e ainda têm muita peça faltando: cama
 ### Onda 3 — rua e exterior genéricos
 Cerca (`fencing_01`), poste e fiação (`electricity_pylon`), pedras, cerca viva, plantas e canteiro, cone, barreira, caixa de correio, parquímetro, orelhão, placa de pare e nome de rua, bandeira, feno, varal, banco de praça (`location_community_park_01`), decoração de rua (`street_decoration_01`), trilho (`industry_railroad_*`), árvores do mapa (`vegetation_trees_01`, conferir com as 11 `vegetacao.arvore_*`).
 
-### Onda 4 — itens 3D mais achados (loot)
+### Onda 4 — itens 3D mais achados (loot); roupa no chão por último dentro dela (decisão 3)
 Por peso de spawn (`onde-encontrar.json`), modelo único por vez:
 1. Papel e leitura: `Novel1`, `BookClosedGround`, `MagazineGround`, `Paperwork1`, `BookClosedTINT`, `SheetOfPaper`, `Newspaper_Ground`, `ComicBookGround`, `MenuCard`, `Receipt`, `Notepad`, `Brochure`.
 2. Roupa no chão: `TShirt_Ground`, `Trousers_Ground`, `Shirt_Ground`, `Boots_Ground`, `Shoes_Ground`, `Gloves_Ground`, `Socks_*`, `Apron_Ground`, `BoilerSuit_Ground` e as demais `*_Ground` (cerca de 80).
 3. Proteção, acessório e jardinagem (73 + 87 + 52 modelos).
 
-### Onda 5 — específico (depois das bases)
-Letreiros e placas de loja (cerca de 100), pôsteres, avisos e neon, sobreposições (sujeira, sangue, grafite, rachadura), sons por uso nos episódios.
+### Onda 5 — específico (depois das bases, sem pressa)
+Sobreposições (sujeira, sangue, grafite, rachadura) e sons por uso nos episódios.
+Letreiros, placas de loja, pôsteres, avisos e neon (decisão 4): sem prioridade; entram poucos, um por tipo, sem catalogar variantes sem peso.
 **Fica fora:** decoração de parede por loja e marca, quando não servir a nicho nenhum (`canal/cenarios-nichos.json`).
 
 ## 3. Regras de cada onda
 - Malha e textura do jogo (regra 14); sem malha, caixa 3D com o sprite.
 - Uma onda = uma branch e um PR. `catalogo.py --gerar`, `validar.py` com 0 erro(s), prévias pelo `catalogo.bat` (conferir 2 ou 3 quadros antes do lote).
 - Itens novos entram "a revisar". A Sandbox só mostra o que tem 3D ou paleta.
-- Meta medida pelo `cobertura_catalogo.py`: Onda 1 + 2 → cerca de 70 % do uso do mapa; Onda 3 → cerca de 85 %.
+- Meta medida pelo `cobertura_catalogo.py` (3D primeiro em toda onda): Onda 1 + 2 → cerca de 70 % do uso do mapa; Onda 3 → cerca de 85 %.
 
-## 4. Decisões para o Jose
-1. Textura aprovada entra na Sandbox como piso e parede? (Onda 0)
-2. Parede: um item por estilo (cerca de 250 itens a revisar) ou por folha (como hoje)?
-3. Roupa no chão entra como objeto do catálogo, ou só a roupa vestida (`modelo.*`)?
-4. Letreiros e pôsteres de lojas: catalogar todos ou só os de nichos marcados?
+## 4. Decisões do Jose (12/12)
+1. **Todos os elementos** servem aos dois estilos de vídeo, 2D e 3D. **Prioridade sempre 3D**, porque o 3D serve aos dois.
+2. Parede (e textura): **um item por folha**, cada coisa bem separada.
+3. Roupa no chão entra como objeto, mas depois do resto (fim da Onda 4).
+4. Letreiros e pôsteres: sem prioridade; poucos, sem estender com variantes sem importância.
