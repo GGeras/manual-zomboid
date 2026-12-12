@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Curta — Perdido na mata</title>
+<meta name="viewport" content="width=1080, height=1920">
+<link rel="stylesheet" href="./runtime/fonts.css"><link rel="stylesheet" href="./ep.css">
+<style>/* acabamento único (doc 16): leve desfoque na imagem 3D; sem filtro de cor */
+#gl{filter:blur(.5px)}</style></head>
+<body><div id="main"><canvas id="gl" width="1080" height="1920"></canvas><div id="shade"></div>
+<div id="vinheta" style="position:absolute;inset:0;pointer-events:none;z-index:8;background:radial-gradient(75% 55% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)"></div>
+<canvas id="grao" width="360" height="640" style="position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;z-index:9;opacity:.07;mix-blend-mode:overlay"></canvas>
+<div id="preto" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40"></div>
+</div>
+<script src="./runtime/vendor/gsap.min.js"></script><script src="./runtime/motion.js"></script>
+<script src="./epperdido.cfg.js"></script><script src="./ep-core.js"></script>
+<script type="module" src="./epperdido.js"></script></body></html>
