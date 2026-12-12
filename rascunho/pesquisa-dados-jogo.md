@@ -38,5 +38,8 @@ Próximas classes: Thermoregulator, Fitness (métodos), IsoZombie (audição/vis
 ## Rodada 3 (12/12)
 Salvos: temp-esforco · perso-cabelo.
 Pendente (sentido do número não claro no código):
-- Escalada (corda/cerca): IsoGameCharacter.getClimbingFailChanceFloat soma Aptidão Física, Força e Agilidade ×2; Sem Fôlego −5/nível, Embriagado −8/nível, Carga Pesada −8/nível, Dor −5/nível; Obeso −25, Acima do Peso −15; Desajeitado ÷2; luva +4 (luva desajeitada ÷2); Mãos de Manteiga −4, Destro +4, Ladrão +4, Ginasta +4; zumbi atacando +25, perto +7; resultado = raiz quadrada. Ver ClimbState/ClimbOverFenceState antes de afirmar.
+- Escalada por corda (ClimbState; cerca já validada em fad-cerca-queda): IsoGameCharacter.getClimbingFailChanceFloat soma Aptidão Física, Força e Agilidade ×2; Sem Fôlego −5/nível, Embriagado −8/nível, Carga Pesada −8/nível, Dor −5/nível; Obeso −25, Acima do Peso −15; Desajeitado ÷2; luva +4 (luva desajeitada ÷2); Mãos de Manteiga −4, Destro +4, Ladrão +4, Ginasta +4; zumbi atacando +25, perto +7; resultado = raiz quadrada. Ver ClimbState/ClimbOverFenceState antes de afirmar.
 - Thermoregulator TWO_HOUR_LETHAL_COLD_DURATION 7200; BodyDamage smokerSneezeTimer 43200–129600; IsoGameCharacter CorpseBodyWeight 20.
+
+## Rodada 4 (12/12)
+Salvos: fad-cerca-queda · zum-velocidade · zum-padrao (zumbis.md).
