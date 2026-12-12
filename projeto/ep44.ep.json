@@ -7,7 +7,48 @@
  "musica": "barricading",
  "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
  "musica_lufs": -33,
- "sfx": [],
+ "sfx": [
+  [
+   "BH_MalePlayer_SubtleBoredSigh_01",
+   {
+    "c": 7,
+    "dt": 1.6
+   },
+   -12
+  ],
+  [
+   "BH_MalePlayer_SubtleSadSigh_01",
+   {
+    "c": 8,
+    "dt": 1.2
+   },
+   -12
+  ],
+  [
+   "PZ_ClothesRipping",
+   {
+    "c": 9,
+    "k": 0.78
+   },
+   -14
+  ],
+  [
+   "male_outofbreath_01",
+   {
+    "c": 14,
+    "k": 0.82
+   },
+   -14
+  ],
+  [
+   "BH_MalePlayer_SubtleReliefSigh_01",
+   {
+    "c": 15,
+    "dt": 0.8
+   },
+   -12
+  ]
+ ],
  "capa": {
   "t": 3.0,
   "zoom": 1.15,
