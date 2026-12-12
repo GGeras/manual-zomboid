@@ -1,0 +1,77 @@
+---
+name: cinema-3d
+description: Monta vídeos 3D cinematográficos do canal (curtas, histórias, trailers, qualquer vídeo com camera cinematografica) gastando pouco token — plano de tomadas em JSON, câmeras com nome, looks de cor de cinema, legenda animada medida no áudio, um comando de pós e conferência por número. Use ao criar ou ajustar um curta/história 3D ou quando o pedido falar em cinema, take cinematográfico, look, filtro de cinema, câmera de cinema.
+---
+
+# cinema-3d
+
+Vídeo 3D do canal é cinema (Bruno, 13/12): filtro, cor de cinema e efeitos liberados; fps livre (24, 30 ou 60). Regras fixas: resolução
+(rascunho 480p, final 1080×1920), brilho e volume dentro da faixa (`canal/video3d-pontos.json`), tudo do jogo e do catálogo (regras 14 e 16).
+Exemplo completo: o curta "Perdido na mata" (`projeto/epperdido.*`).
+
+## Antes de começar (ler só isto)
+1. `canal/video3d-pontos.json`: os pontos da aba Câmeras (lente, cortes, clima, legenda, brilho, volume…). É a regra.
+2. `roteiros/<curta>.md` com `nicho:` e `camera: cinematografica`; cenário pelo nicho (`python ferramentas/cenario_para.py "<nicho>"`).
+3. Catálogo: `python ferramentas/catalogo_aviso.py --aprovados <categoria>`. Não ler `catalogo.json` nem código inteiro.
+Não copiar a cena de outro episódio como modelo: só a estrutura abaixo.
+
+## Estrutura de um vídeo (arquivos em `projeto/`)
+| arquivo | o que tem | quem escreve |
+|---|---|---|
+| `epX.plano.json` | planos (tempo, câmera, números), falas (texto, voz, início, layout da legenda), look, fps, saída | dados: ajuste = trocar um campo |
+| `epX.js` | só o MUNDO: cenário, personagens e zumbis numa linha do tempo contínua (`mundo(f)`), luz, clima | código, uma vez |
+| `epX.cfg.js` + `epX.html` | casca: `window.EP = {pz: true, visual…}; carregarPlano('epX.plano.json')`; html carrega `cinema/plano.js` antes do cfg | copiar a casca do `epperdido` |
+| `epX.sfx.py` | trilha (sons do jogo no quadro de cada ação) lendo tempos e falas do plano | código |
+
+No `epX.js`, as câmeras não são escritas à mão:
+```js
+import { criarCameras, takesDoPlano } from './cinema/cameras.js';
+const CAM = criarCameras({ mundo, olhar, cabeca, semCabeca, ry: RY, treme: a => { TREME = a; }, zumbi: (f, i) => naTraj(trajetos()[i], f) });
+run(takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } }));
+```
+
+## Plano (`epX.plano.json`)
+```json
+{ "id": "x", "saida": "x", "html": "epx.html", "trilha": "epx.sfx.py", "audio": "out/x-sfx.wav",
+  "fps": 24, "look": "chuva-fria", "fim": 39.4, "logo_fim": true,
+  "vozes": { "a": {"estilo": "firme", "arquivo": "out/x-voz/{id}.wav"}, "b": {"estilo": "sussurro", "arquivo": "out/x-voz/{id}.wav"} },
+  "planos": [ {"t": 0, "camera": "longe", "nota": "o que acontece"}, {"t": 3.8, "camera": "rosto", "dist": [1.6, 1.2]} ],
+  "falas":  [ {"id": "a0", "voz": "a", "t": 1.0, "texto": "Quantos dias...?", "layout": "Quantos:n / DIAS...?:g"} ] }
+```
+- `t` de cada plano em s (o corte cai em T + 0,2 s). Parâmetro com `[início, fim]` anda ao longo do plano.
+- `"preto": 45` no último plano escurece os últimos 45 quadros.
+
+### Câmeras (`projeto/cinema/cameras.js`, padrão = o curta aprovado)
+| nome | para quê | parâmetros principais (padrão) |
+|---|---|---|
+| `longe` | mapa/estabelecer o lugar | `dist` [24,11], `altura` [12.5,6.2], `lente` 46, `recuo` 0 |
+| `lado` | 3ª pessoa baixa de lado (parado, sentado) | `lado` [2.4,1.9], `frente` 1.1, `lente` 38 |
+| `frente` | 3ª pessoa de frente baixa (levantar, encarar) | `dist` [2.6,2.2], `altura` .45, `alvoY` [.6,1.2], `lente` 46 |
+| `rosto` | close no rosto | `dist` [1.45,1.15], `lente` 38 |
+| `medo` | fecha, lente fecha, tremor sobe aos poucos | `dist` [2.9,1.6], `lente` [44,34], `treme` [.004,.016] |
+| `olhos` | 1ª pessoa parado/sentado | `pitch` -.42, `movimentos` [[quadro, duração, yaw, pitch]…], `lente` 74 |
+| `andando` | 1ª pessoa andando (ombros e botas) | `pitch` -1.1, `balanco` .08, `lente` 86 |
+| `zumbi` | pelos olhos de um zumbi | `zumbi` (índice), `lente` [40,32] |
+Câmera nova: só se nenhuma serve. Entra em `cameras.js` (nome + padrão) para o próximo vídeo usar.
+
+### Looks (`python projeto/pipeline/cinema.py --looks`)
+`chuva-fria` (chuva, sombras frias) · `noite` (azul, luzes quentes com halo) · `dia-quente` (sol, seco) · `lembranca` (flashback, pouca cor, grão) · `neutro` (só curva de celular).
+Todos levam a curva de celular (brilho no padrão). Look novo: entrada em `LOOKS` com nome e descrição.
+
+### Legenda (`projeto/cinema/legendas.py`)
+`layout`: linhas separadas por ` / `, `palavra:classe` (p pequeno · n normal · g grande · G enorme · H gigante), `<`/`>` desloca a linha, `~` no início = fala lenta, `"centro": true` = meio da tela.
+Estilos: `firme` (embaixo, impacto no pico da sílaba forte) e `sussurro` (acima à direita, itálico, rasteja, fantasma vermelho). O tempo de cada palavra é medido no áudio (`tools/palavras_tempo.py`).
+
+## Ordem de trabalho (pouco token)
+1. Roteiro → plano JSON (planos com `nota`, falas). Voz: ElevenLabs, cada fala num arquivo.
+2. Mundo no `epX.js`. Conferir 1 quadro-chave por plano no navegador (`__seek`), em 480p; nada de print de tudo.
+3. Rascunho (Git Bash na raiz, `source ferramentas/env.sh` antes: GPU, Chrome e jobs do PC): `cd projeto && python cinema/pos.py epX.plano.json --rascunho` → trilha, render 120 fps, look, fps, legenda, logo, medição de brilho/volume e folha de quadros (`out/<saida>-rascunho-final-folha.jpg`). Olhar a folha (1 imagem), não o vídeo.
+4. Ajustes do Jose/Bruno em UM lote com o tempo (ex.: "00:06") → trocar campos do plano. Só cor/fps/legenda mudou: `--pula-render --pula-trilha` (sem render).
+5. Final uma vez no fim: `python cinema/pos.py epX.plano.json`. Brilho/volume fora: o `pos.py` avisa com o tempo do trecho.
+6. Capa (só no final): cena re-renderizada com luz no rosto + montagem HTML (`projeto/capas/perdido/` como exemplo; `canal/padrao-capas.md`).
+
+## Economia de token (regras)
+- Câmera, look e legenda são escolha de nome + número, nunca código novo por vídeo.
+- Conferir por número: `ferramentas/medir_video.py` (brilho e volume), `window.__distZ` e sondas da cena; imagem só a folha de quadros.
+- Render não se assiste; um chat por curta; ajustes em lote.
+- Trilha e legenda leem o mesmo plano: mudou o tempo de uma fala, muda num lugar só.

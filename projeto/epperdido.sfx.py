@@ -1,11 +1,12 @@
 # Trilha do curta "Perdido na mata" (12/12): só sons do jogo (catálogo, assets/sfx) + música do jogo, no tempo dos planos de epperdido.cfg.js.
 # Com o pensamento dele em off (FALAS): ele e a outra voz na cabeça. Uso (na pasta projeto/):  python epperdido.sfx.py   -> out/perdido-sfx.wav (37 s, -16 LUFS, pico -1,5 dBTP, música -33 LUFS)
-import subprocess, os, re
+import subprocess, os, re, json
+PLANO = json.load(open('epperdido.plano.json', encoding='utf-8'))   # tempos dos planos e falas (skill cinema-3d)
 S = 'assets/sfx/'
 F = 30
-T = [0, 3.8, 7.3, 11.7, 15.6, 19.4, 22.9, 26.1, 30.5, 35.3]   # = epperdido.cfg.js
+T = [p['t'] for p in PLANO['planos']]
 CUT = [round((t + .3) * F) - 3 for t in T]        # quadro em que cada plano começa (ep-core: T + 0,2 s)
-END = (round((39.4 + .3) * F) + 24) / F            # duração do vídeo (EP.END + cauda) = 40,5 s
+END = (round((PLANO['fim'] + .3) * F) + 24) / F            # duração do vídeo (EP.END + cauda) = 40,5 s
 q = lambda plano, lf, ataque=0: round((CUT[plano] + lf) / F - ataque, 3)
 g = lambda quadro, ataque=0: round(quadro / F - ataque, 3)
 # linha do tempo do personagem (= epperdido.js): anda de CUT[5] até CUT[7]+12 e de novo a partir de CUT[8]; s_walkslow a 60% = 35 quadros por ciclo, 2 passos
@@ -66,24 +67,7 @@ SONS = [
     ('Zumbis/zombierand7.wav', 34.6, -14), ('Zumbis/zombierand2.wav', 36.9, -15), ('Zumbis/fzombierand3.wav', 39.0, -17)]]
 
 # ---- pensamento dele: fragmentos curtos, soltos (voz provisória Piper em out/perdido-voz/N.wav; ElevenLabs = mesmo nome de arquivo) ----
-FALAS = [  # (arquivo em out/perdido-voz2/, início em s, texto) — ElevenLabs Lax Whisper: a* = ele, b* = a OUTRA voz na cabeça
-  # v13 (Bruno 13/12: "estão comendo umas às outras", "parece texto lido"): menos falas, ninguém fala por cima (só no auge), resposta da outra
-  # 0,6–1,0 s depois dele, silêncio de 1,2–2 s entre um pensamento e outro; o ritmo aperta perto do trovão e afrouxa no fim
-  ('a0', 1.0, 'Quantos dias...?'),            ('b0', 2.95, 'Você sabe quantos.'),
-  ('a1', 5.2, 'Já nem sei.'),
-  ('a2', 7.6, 'Era só seguir a estrada.'),    ('b2', 9.6, 'E você saiu dela.'),
-  ('a3', 12.0, 'Esquerda... direita...'),     # olhando em volta
-  ('a6', 14.6, 'Eu canso.'),                  ('b5', 15.85, 'Então fica... descansa.'),
-  ('a7', 18.35, 'Levanta.'),                  # já de pé
-  ('a9', 20.15, 'Último.'),                   ('b7', 22.4, 'Faz durar.'),   # cigarro na mão / depois de acender (21,4 s)
-  ('a11', 24.6, 'Um passo.'),                 ('b8', 25.85, 'Mais um.'),
-  ('a13', 27.9, 'Se eu parar...'),            ('b9', 29.35, '...eles te alcançam.'),
-  ('a14', 31.45, 'Cala a boca.'),             # depois do mega trovão (30,8 s)
-  ('b11', 32.45, 'Você ouviu eles.'),         ('a15', 33.6, 'Cala a boca!'),   # aqui as duas quase se atropelam
-  ('b12', 34.55, 'Eu sou você.'),
-  ('a16', 36.1, 'Eu tô ficando louco.'),      ('b13', 37.55, 'Ficando?'),
-  ('b14', 38.45, 'Eu tô aqui.'),
-]
+FALAS = [(x['id'], x['t'], x['texto']) for x in PLANO['falas']]   # (arquivo em out/perdido-voz2/, início em s, texto): a* = ele, b* = a OUTRA voz
 def _lufs(p, t=None):
     r = subprocess.run(['ffmpeg', '-hide_banner'] + (['-t', str(t)] if t else []) + ['-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
