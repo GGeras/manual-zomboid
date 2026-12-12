@@ -22,7 +22,8 @@ Prioridade sempre pelo **uso real no jogo**: quanto o mapa usa cada sprite e qua
 
 ## 2. Ondas (ordem proposta)
 
-### Onda 0 — ligar o que já existe (custo baixo, sem item novo)
+### Onda 0 — ligar o que já existe (custo baixo, sem item novo) — FEITA 12/12
+Resultado: `cobertura_catalogo.py` criado (mapa 47,4 % contando as direções dos móveis, loot 64,1 %); 19 chãos + 16 paredes das texturas aprovadas na Sandbox; emendas de piso/parede conferidas e as dos móveis corrigidas (`moveis3d.py --reacabar`); `grupos.json` já estava em dia na main.
 - Script `ferramentas/cobertura_catalogo.py`: mede o uso do mapa coberto por família e o loot coberto por item, e gera a lista de prioridade. Vira o número de acompanhamento deste plano.
 - **Todo elemento aprovado alimenta os dois estilos de vídeo, 2D e 3D** (decisão 1): texturas aprovadas viram piso e parede na Sandbox (`tiles_bases.py` lê `texturas.js` aprovado → `paletas.js`), e o que tem 3D vale para a Sandbox e para os takes.
 - Commitar o `grupos.json` regerado e rodar `sandbox_modelos.py`.
