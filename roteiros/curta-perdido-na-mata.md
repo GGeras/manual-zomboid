@@ -63,7 +63,7 @@ Direção:
 | 16 | Ninguém vem me buscar. | vazio |
 | 17 | Ninguém. | quase sem voz |
 
-**v11 (13/12): diálogo com a outra voz.** Rodada A (ele, as 19 falas acima, sem a numeração antiga) e Rodada B (a outra voz, mesma Lax Whisper, estabilidade 20: calma, colada no ouvido, provoca e termina as frases dele). Arquivos cortados em `projeto/out/perdido-voz2/a0…a18.wav` e `b0…b15.wav`; tempos em `epperdido.sfx.py` (FALAS).
+**v11 (13/12): diálogo com a outra voz.** Rodada A (ele, as 19 falas acima, sem a numeração antiga) e Rodada B (a outra voz, mesma Lax Whisper, estabilidade 20: calma, colada no ouvido, provoca e termina as frases dele). v13: ficam 24 falas (saíram Sabe sim · Já passei aqui · Três vezes · Errado. Os dois. · Eles não cansam · Pra quê? · Levanta, droga! · Que se dane · Depois outro · Eles tão logo ali · Ninguém vem me buscar · Ninguém · riso) para os pensamentos terem pausa. Arquivos cortados em `projeto/out/perdido-voz2/a0…a18.wav` e `b0…b15.wav`; tempos em `epperdido.sfx.py` (FALAS).
 
 | outra voz (B) | responde a |
 |---|---|

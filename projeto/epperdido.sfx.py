@@ -69,29 +69,26 @@ SONS = [
     ('Zumbis/zombierand7.wav', 34.6, -14), ('Zumbis/zombierand2.wav', 36.9, -15), ('Zumbis/fzombierand3.wav', 39.0, -17)]]
 
 # ---- pensamento dele: fragmentos curtos, soltos (voz provisória Piper em out/perdido-voz/N.wav; ElevenLabs = mesmo nome de arquivo) ----
-FALAS = [  # (arquivo em out/perdido-voz2/, início em s no vídeo, texto) — ElevenLabs Lax Whisper (13/12): a* = ele (Rodada A), b* = a OUTRA voz na cabeça (Rodada B)
-  ('a0', .45, 'Quantos dias...?'),            ('b0', 1.7, 'Você sabe quantos.'),
-  ('a1', 3.05, 'Já nem sei.'),                ('b1', 3.8, 'Sabe sim.'),
-  ('a2', 4.65, 'Era só seguir a estrada.'),   ('b2', 6.0, 'E você saiu dela.'),
-  ('a3', 7.65, 'Esquerda... direita...'),     ('b3', 9.55, 'Errado. Os dois.'),
-  ('a4', 11.35, 'Já passei aqui.'),           ('b4', 12.2, 'Três vezes.'),
-  ('a5', 13.0, 'Eles não cansam.'),           ('a6', 14.05, 'Eu canso.'),
-  ('b5', 14.7, 'Então fica... descansa.'),    # a "descansa" encosta no "Levanta": ele corta a outra voz
-  ('a7', 16.05, 'Levanta.'),                  ('b6', 16.75, 'Pra quê?'),
-  ('a8', 17.3, 'Levanta, droga!'),            # no esforço de levantar (16,2–18,5 s)
-  ('a9', 19.9, 'Último.'),                    ('b7', 22.0, 'Faz durar.'),   # depois de acender (21,4 s)
-  ('a10', 23.15, 'Que se dane.'),             ('a11', 24.2, 'Um passo.'),
-  ('b8', 24.9, 'Mais um.'),                   ('a12', 25.5, 'Depois outro.'),
-  ('a13', 27.0, 'Se eu parar...'),            ('b9', 27.95, '...eles te alcançam.'),   # a outra termina a frase dele
-  ('b10', 29.4, 'Eles tão logo ali.'),
-  ('a14', 31.25, 'Cala a boca.'),             ('b11', 31.95, 'Você ouviu eles.'),   # dor de cabeça: as duas se atropelam
-  ('a15', 32.65, 'Cala a boca!'),             ('b12', 33.45, 'Eu sou você.'),
-  ('a16', 34.35, 'Eu tô ficando louco.'),     ('b13', 35.4, 'Ficando?'),
-  ('a17', 36.3, 'Ninguém vem me buscar.'),    ('b14', 37.65, 'Eu tô aqui.'),
-  ('a18', 38.55, 'Ninguém.'),                 ('b15', 39.5, '(riso baixo)'),
+FALAS = [  # (arquivo em out/perdido-voz2/, início em s, texto) — ElevenLabs Lax Whisper: a* = ele, b* = a OUTRA voz na cabeça
+  # v13 (Bruno 13/12: "estão comendo umas às outras", "parece texto lido"): menos falas, ninguém fala por cima (só no auge), resposta da outra
+  # 0,6–1,0 s depois dele, silêncio de 1,2–2 s entre um pensamento e outro; o ritmo aperta perto do trovão e afrouxa no fim
+  ('a0', 1.0, 'Quantos dias...?'),            ('b0', 2.95, 'Você sabe quantos.'),
+  ('a1', 5.2, 'Já nem sei.'),
+  ('a2', 7.6, 'Era só seguir a estrada.'),    ('b2', 9.6, 'E você saiu dela.'),
+  ('a3', 12.0, 'Esquerda... direita...'),     # olhando em volta
+  ('a6', 14.6, 'Eu canso.'),                  ('b5', 15.85, 'Então fica... descansa.'),
+  ('a7', 18.35, 'Levanta.'),                  # já de pé
+  ('a9', 20.15, 'Último.'),                   ('b7', 22.4, 'Faz durar.'),   # cigarro na mão / depois de acender (21,4 s)
+  ('a11', 24.6, 'Um passo.'),                 ('b8', 25.85, 'Mais um.'),
+  ('a13', 27.9, 'Se eu parar...'),            ('b9', 29.35, '...eles te alcançam.'),
+  ('a14', 31.45, 'Cala a boca.'),             # depois do mega trovão (30,8 s)
+  ('b11', 32.45, 'Você ouviu eles.'),         ('a15', 33.6, 'Cala a boca!'),   # aqui as duas quase se atropelam
+  ('b12', 34.55, 'Eu sou você.'),
+  ('a16', 36.1, 'Eu tô ficando louco.'),      ('b13', 37.55, 'Ficando?'),
+  ('b14', 38.45, 'Eu tô aqui.'),
 ]
-def _lufs(p):
-    r = subprocess.run(['ffmpeg', '-hide_banner', '-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+def _lufs(p, t=None):
+    r = subprocess.run(['ffmpeg', '-hide_banner'] + (['-t', str(t)] if t else []) + ['-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
 GV = {a: (-20 if a[0] == 'a' else -21.5) - _lufs(f'out/perdido-voz2/{a}.wav') for a, *_ in FALAS}   # a outra 1,5 dB abaixo
 ins, fil = [], []
@@ -103,7 +100,7 @@ for k, (f, t, db, d, ss, rep, *ex) in enumerate(SONS):
     ms = int(max(0, t) * 1000)
     fil.append(f'[{k}:a]aresample=48000,aformat=channel_layouts=stereo,{cut}{ex[0] if ex else ""}volume={db}dB,adelay={ms}|{ms}[a{k}]')
 n = len(SONS)
-MUS = 'assets/music/CreepyAmbient.ogg'; ins += ['-i', MUS]
+MUS = 'assets/music/wwl_tense.ogg'; ins += ['-i', MUS]   # v13 (Bruno 13/12: tensão/paranoia): faixa do jogo que cresce o tempo todo (−33 → −17 em 60 s)
 for a, *_ in FALAS: ins += ['-i', f'out/perdido-voz2/{a}.wav']
 fil.append(''.join(f'[a{k}]' for k in range(n)) + f'amix=inputs={n}:normalize=0:duration=longest,apad=whole_dur={END},atrim=0:{END},'
            'acompressor=threshold=-24dB:ratio=4:attack=10:release=300:makeup=1,loudnorm=I=-19:TP=-3:LRA=9[s0]')
@@ -122,7 +119,9 @@ for j, (a, t0, _) in enumerate(FALAS):
 fil.append(''.join(f'[v{j}]' for j in range(len(FALAS))) + f'amix=inputs={len(FALAS)}:normalize=0,acompressor=threshold=-22dB:ratio=3:attack=8:release=200:makeup=2,aecho=0.8:0.55:55|130:0.18|0.1,apad=whole_dur={END},atrim=0:{END},loudnorm=I=-13:TP=-2:LRA=4,asplit=2[v][vk]')
 fil.append('[s0][vk]sidechaincompress=threshold=0.02:ratio=6:attack=30:release=700:makeup=1[s]')   # efeitos abaixam sob a voz
 # música do jogo a -33 LUFS (nunca acima — canal/padrao-audio.md), entra e sai em fade
-fil.append(f'[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{END},loudnorm=I=-33:TP=-9,afade=t=in:d=1.5,afade=t=out:st={END - 3:.2f}:d=2.6[m]')
+TR = RAIO2 / F   # mega trovão: a música corta seco no estalo e volta 2 s depois (o silêncio pesa mais que ela)
+fil.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{END},bass=g=4:f=80,treble=g=2:f=5000,volume={-33 - _lufs(MUS, END):.2f}dB,"
+           f"volume='if(between(t,{TR - .05:.2f},{TR + 2.2:.2f}),max(0,(t-{TR + 1.2:.2f})),1)':eval=frame,afade=t=in:d=2.5,afade=t=out:st={END - 3:.2f}:d=2.6[m]")
 fil.append(f'[v][s][m]amix=inputs=3:normalize=0,afade=t=out:st={END - 1.6:.2f}:d=1.5,alimiter=limit=0.84:attack=3:release=60[o]')
 os.makedirs('out', exist_ok=True); TMP = 'out/perdido-mix-bruto.wav'
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *ins, '-filter_complex', ';'.join(fil), '-map', '[o]', '-t', str(END), '-ar', '48000', TMP], check=True)
