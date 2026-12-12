@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 12/12 (Bruno) EP44 rascunho v7: todas as modais num modelo só (mesma caixa e faixa, título em barra, ícone 88 px, texto 36 px, valor verde/vermelho); aba Proteção na mesma largura com legenda das peças; quadro final com título.
 - 12/12 (Bruno) EP44 rascunho v6: Calça Militar - Camuflagem Verde no conjunto militar (malha de chão + textura do jogo, fato em info-validada/roupa.md), ícones e texto das modais maiores.
 - 2026-12-12 · bruno (Claude) · EP44 rascunho v5: `s_lookleft/right` (pose de joelho dobrado, "sentado") trocados por virar o corpo (`olha`); dor no braço do gancho mais leve (braço não atravessa o tronco); Machado de Bombeiro deitado no chão, pego e devolvido abaixando (novo `s_pickup` = Bob_FishingPickup).
 - 2026-12-12 · bruno (Claude) · EP44 rascunho v4: sem agachar ("parece sentado"): vestir = gesto que o jogo toca (AnimSets WearClothing*: `s_band_up` jaqueta/calça, novo `s_band_head` chapéu, `s_lootmid` mochila); costura em pé (novo `s_sewing` = Bob_IdleSewingCloth) na cômoda; sem entrada pela porta, cada cena começa onde a anterior parou, nada passa pela cama; Machado de Bombeiro encostado na cômoda (pega e devolve, `s_takerack`); cabelo com capacete = `M_hair_shorthat` (hairStyles.xml, Group02), não atravessa mais o capacete.
