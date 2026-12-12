@@ -137,10 +137,28 @@ def montar():
         T = ts[tsn]; tl = T['t']; nomes = sorted((s for s in tl if s in pack), key=lambda s: tl[s]['i'])
         por_i = {tl[s]['i']: s for s in nomes}
         usados = set()
+        # portão de garagem: o jogo divide em 3 ladrilhos (GarageDoor 1/2/3 = esquerda/meio/direita fechado, 4/5/6 = aberto, CutawayHint
+        # GarageDoorLeft/Middle/Right). Vira 1 objeto só: d = 3 peças em linha na parede (W ao longo de y, N ao longo de x), ab = as 3 abertas.
+        def tres(i, k0):   # a peça k0 (1 ou 4) e as duas seguintes, mesma parede
+            e = [por_i.get(i + q) for q in range(3)]
+            return e if all(x and tl[x].get('GarageDoor') == str(k0 + q) for q, x in enumerate(e)) else None
+        for s in nomes:
+            p = tl[s]
+            if p.get('GarageDoor') != '1' or 'doorW' not in p: continue
+            i = p['i']; fW, fN = tres(i, 1), tres(i + 3, 1)
+            if not fW: continue
+            aW, aN = tres(i + 8, 4), tres(i + 11, 4)
+            fN = fN if fN and 'doorN' in tl[fN[0]] else None; aN = aN if fN and aN and 'doorN' in tl[aN[0]] else None
+            lin = lambda l, d: [[x, 0, q] if d == 'W' else [x, q, 0] for q, x in enumerate(l)]
+            o = {'tipo': 'porta', 'g': 'porta', 'n': 'Garage Door', 'pt': pt(p.get('GroupName'), 'Garage Door') or pt(None, 'Door'), 'garagem': 1,
+                 'd': {'W': lin(fW, 'W'), **({'N': lin(fN, 'N')} if fN else {})},
+                 'ab': {k: lin(v, k) for k, v in (('W', aW), ('N', aN)) if v},
+                 'b': {**{x: 'W' for x in fW + (aW or [])}, **{x: 'N' for x in (fN or []) + (aN or [])}}}
+            usados.update(x for l in (fW, fN, aW, aN) if l for x in l); objs[s] = o
         # portas: 1 por sprite doorW (fechada W) + N fechada, W/N abertas (+2/+3 do conjunto)
         for s in nomes:
             p = tl[s]
-            if 'doorW' not in p: continue
+            if 'doorW' not in p or s in usados: continue
             i = p['i']; base = i // 4 * 4 if (SM.get((tsn, i % T['n'], i // T['n'])) or {}).get('runtime', '').startswith('standard') else i
             n = next((por_i[k] for k in (i + 1, i - 1, i + 3) if k in por_i and 'doorN' in tl[por_i[k]]), None)
             ab = {}
