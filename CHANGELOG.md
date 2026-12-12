@@ -2,6 +2,8 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 12/12 Bruno: rascunho/pesquisa-dados-jogo.md (plano de busca + 10 pautas para pontuar).
+
 ## 2026-12
 - 12/12 Bruno: portão de garagem do jogo (GarageDoor 1-6) vira 1 item só (3 peças fechado + aberto), 7 portões; prévia nova.
 - 2026-12-12 · bruno (Claude) · EP45 (arma corpo a corpo): fato novo `armcc-marreta-destruir` (menu "Destruir" da Marreta derruba paredes, portas, janelas, barricadas e pisos; `ISDestroyCursor.lua`); roteiro com cena do peso (mais leve = mais golpes antes de cansar) e Marreta como ferramenta de demolição; malhas do jogo `w_sledgehammer` (Marreta) e `w_woodaxe` (Machado para Lenha) com textura original no catálogo. Por quê: pedido do Bruno.
