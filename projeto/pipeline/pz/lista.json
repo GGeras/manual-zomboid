@@ -130,7 +130,12 @@
   "M_framepack3": "Skinned/BackPacks/M_CraftedFramepack_Lrg3.x",
   "M_satchel": "Skinned/BackPacks/M_Satchel_New.x",
   "M_chestrig": "Skinned/Clothes/Bob_ChestRig.x",
-  "M_garbagehand": "Skinned/BackPacks/GarbageBag_LHand.x"
+  "M_garbagehand": "Skinned/BackPacks/GarbageBag_LHand.x",
+  "M_jacketpadded": "Skinned/Clothes/Bob_JacketPadded.x",
+  "M_jacketleather": "Skinned/Clothes/Bob_JacketLeather.x",
+  "M_suittrousers": "Skinned/Clothes/Bob_SuitTrousers.x",
+  "M_catchervest": "Skinned/Clothes/Bob_CatcherVest.x",
+  "M_icehockeygloves": "Skinned/Clothes/Bob_IceHockeyGloves.x"
  },
  "tex": {
   "w_crowbar": "textures/weapons/1handed/Crowbar.png",
@@ -262,7 +267,17 @@
   "craftedframe_lrg3": "textures/Clothes/Bag/CraftedFramepacl_Lrg2.png",
   "satchel_leather": "textures/Clothes/Bag/Satchel_Leather.png",
   "chestrig": "textures/Clothes/Bag/ChestRig.png",
-  "garbagebag_hand": "textures/Clothes/Bag/GarbageBag.png"
+  "garbagebag_hand": "textures/Clothes/Bag/GarbageBag.png",
+  "jacket_fireman": "textures/Clothes/Jacket/Jacket_Fireman.png",
+  "jacket_camogreen": "textures/Clothes/Jacket/Jacket_CamoGreen.png",
+  "jacket_sheepskin": "textures/Clothes/Jacket/Jacket_SheepSkin.png",
+  "jacketlong_brownleather": "textures/Clothes/JacketLong/JacketLong_BrownLeather.png",
+  "paddedjacket": "textures/Clothes/JacketPadded/PaddedJacket.png",
+  "trousersmesh_fireman": "textures/Clothes/Trousers_Mesh/TrousersMesh_Fireman.png",
+  "trousersmesh_leather": "textures/Clothes/Trousers_Mesh/TrousersMesh_Leather.png",
+  "suittrousersmesh_sheepskin": "textures/Clothes/SuitTrousers/SuitTrousersMesh_SheepSkin.png",
+  "vest_catchervest_blue": "textures/Clothes/BulletVest/Vest_CatcherVest_Blue.png",
+  "icehockeygloves_black": "textures/Clothes/Armor/IceHockeyGloves_Black.png"
  },
  "fbx": {},
  "clips": {
