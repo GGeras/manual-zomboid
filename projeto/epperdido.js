@@ -135,7 +135,7 @@ const TRECHOS = () => { const t = linha(); return [
   [t.dorEnd, 12, f => ['s_idle', f - t.dorEnd, true, null, ['s_breath', (f - t.dorEnd) * .7, true, .45]]],
   [t.w2, 12, f => ['s_walkslow', fase(f), true]]]; };
 const clipS = f => { const L = TRECHOS(); let k = 0; L.forEach((s, i) => { if (f >= s[0]) k = i; });
-  const c = L[k][2](f), b = L[k][1]; if (k > 0 && f - L[k][0] < b) c[4] = [...L[k - 1][2](f), 1 - sm((f - L[k][0]) / b)]; return c; };
+  const c = L[k][2](f), b = L[k][1]; if (k > 0 && f - L[k][0] < b) { const p = L[k - 1][2](f); c[4] = [p[0], p[1], p[2], 1 - sm((f - L[k][0]) / b)]; } return c; };   // v11: só [nome, quadro, loop] do anterior (com a respiração junto o peso caía no lugar errado = 0 → pulo seco, 00:18)
 // olhar para trás (por cima do clipe): depois de levantar ele vira a cabeça para os zumbis, e de novo no fim
 const olharS = f => { const t = linha(); return 1.25 * (sm((f - t.upEnd + 4) / 14) - sm((f - t.w1 + 6) / 14)) - .9 * (sm((f - t.w2 - 70) / 16) - sm((f - t.w2 - 110) / 16)); };
 // zumbis: saem da mata atrás e dos lados dele e seguem a posição dele; perto dele diminuem o ritmo (passo e deslocamento juntos)
@@ -197,7 +197,7 @@ CIG_OFF.decompose(_mp, _rq, _ms);
 const pinca = () => { const B = S.pz.bones; B.Bip01_L_Finger0.getWorldPosition(_f0); B.Bip01_L_Finger1.getWorldPosition(_f1); B.Bip01_L_Finger1.getWorldQuaternion(_fq);
   _mp.copy(_f0).add(_f1).multiplyScalar(.5).add(new THREE.Vector3(1, 0, 0).applyQuaternion(_fq).multiplyScalar(window.CIG_PF ?? .02));
   B.Bip01_L_Hand.getWorldQuaternion(_hq2); _mq.copy(_hq2).multiply(_rq); };
-const poeCigarro = l => { CIG_BOCA.visible = l >= -12 && !CIG_FP; if (!CIG_BOCA.visible) return; const k = sm((l - 18) / 16);
+const poeCigarro = l => { CIG_BOCA.visible = l >= -12 && !CIG_FP; if (!CIG_BOCA.visible) return; const k = sm((l - 16) / 24);   // v11: 0,8 s, sai dos dedos enquanto a mão ainda sobe e encaixa nos lábios sem tranco
   naBocaPose(); pinca(); 
   CIG_BOCA.position.copy(_mp).lerp(_bp, k); CIG_BOCA.quaternion.copy(_mq).slerp(_bq, k);
   const m = l >= 58 ? MAT_ACESO : MAT_APAG; CIG_BOCA.traverse(o => { if (o.isMesh) o.material = m; }); CIG_BOCA.updateMatrixWorld(true); };
@@ -215,7 +215,7 @@ const zippo = () => { const l = CIG_L, w = pesoMao(l); ZIP.visible = w > .45;   
   const fogo = ZIP.visible && l >= 52 && l < 70 ? (.75 + .25 * Math.sin(l * 2.3) * Math.sin(l * 1.7)) * Math.min(1, (l - 52) / 2) : 0;
   _e.y += ZIP_ALT + .014; CHAMA.position.copy(_e); CHAMA.scale.set(.018, .04 * (1 + fogo * .3), 1); CHAMA.material.opacity = fogo; LUZ_CHAMA.position.copy(_e); LUZ_CHAMA.intensity = fogo * .9; };
 S.posClip = () => { if (CIG_L > -1e8) { zippo(); poeCigarro(CIG_L); } };
-const cigarro = f => { const t = linha(), l = f - t.cig, naBoca = l >= 34, aceso = l >= 58; CIG_L = l;
+const cigarro = f => { const t = linha(), l = f - t.cig, naBoca = l >= 40, aceso = l >= 58; CIG_L = l;
   PZ.sync(S);   // pose da mão/cabeça neste quadro → cigarro e Zippo no lugar (posClip)
   if (naBoca) { CIG_BOCA.localToWorld(_c.set(-.045, 0, 0)); BRASA.position.copy(_c); BRASA.material.opacity = aceso ? .55 + .35 * Math.sin(f * .4) * Math.sin(f * .23) : 0; } else BRASA.material.opacity = 0;
   if (aceso) { for (let i = 0; i < 3; i++) puff(_c.x, _c.y + .03, _c.z, (f + i * 9) % 28, { n: 1, seed: i + 5, life: 28, size: .035, spread: .06, rise: .45, color: '#f4f4f4', op: .28 });   // fiapo da brasa (EP24)

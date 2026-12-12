@@ -1,5 +1,5 @@
 # Trilha do curta "Perdido na mata" (12/12): só sons do jogo (catálogo, assets/sfx) + música do jogo, no tempo dos planos de epperdido.cfg.js.
-# Com o pensamento dele em off (FALAS). Uso (na pasta projeto/):  python epperdido.sfx.py   -> out/perdido-sfx.wav (37 s, -16 LUFS, pico -1,5 dBTP, música -33 LUFS)
+# Com o pensamento dele em off (FALAS): ele e a outra voz na cabeça. Uso (na pasta projeto/):  python epperdido.sfx.py   -> out/perdido-sfx.wav (37 s, -16 LUFS, pico -1,5 dBTP, música -33 LUFS)
 import subprocess, os, re
 S = 'assets/sfx/'
 F = 30
@@ -58,26 +58,26 @@ SONS = [
 ] + [('Personagem/PZ_grassFoot_01.wav', g(p), -15, None, 0, False) for p in PASSOS]
 
 # ---- pensamento dele: fragmentos curtos, soltos (voz provisória Piper em out/perdido-voz/N.wav; ElevenLabs = mesmo nome de arquivo) ----
-FALAS = [  # (arquivo, plano, quadro do plano, texto) — voz do ElevenLabs (Lax Whisper, 12/12); a 18 "Ninguém vem me buscar." não veio na geração
-  (0, 0, 18, 'Quantos dias...?'),
-  (1, 0, 64, 'Já nem sei.'),
-  (2, 1, 24, 'Era só seguir a estrada.'),
-  (3, 2, 14, 'Esquerda... direita...'),
-  (4, 2, 80, 'Já passei aqui.'),
-  (5, 3, 20, 'Eles não cansam.'),
-  (6, 3, 70, 'Eu canso.'),
-  (7, 4, 8, 'Levanta.'),
-  (8, 4, 48, 'Levanta, droga!'),
-  (9, 5, 70, 'Último.'),
-  (10, 6, 4, 'Que se dane.'),
-  (11, 6, 36, 'Um passo.'),
-  (12, 6, 64, 'Depois outro.'),
-  (13, 7, 18, 'Se eu parar...'),
-  (14, 7, 72, 'eles me alcançam.'),
-  (15, 8, 14, 'Cala a boca.'),
-  (16, 8, 48, 'Cala a boca!'),
-  (17, 8, 90, 'Eu tô ficando louco.'),
-  (19, 9, 40, 'Ninguém.'),
+FALAS = [  # (arquivo em out/perdido-voz2/, início em s no vídeo, texto) — ElevenLabs Lax Whisper (13/12): a* = ele (Rodada A), b* = a OUTRA voz na cabeça (Rodada B)
+  ('a0', .45, 'Quantos dias...?'),            ('b0', 1.7, 'Você sabe quantos.'),
+  ('a1', 3.05, 'Já nem sei.'),                ('b1', 3.8, 'Sabe sim.'),
+  ('a2', 4.65, 'Era só seguir a estrada.'),   ('b2', 6.0, 'E você saiu dela.'),
+  ('a3', 7.65, 'Esquerda... direita...'),     ('b3', 9.55, 'Errado. Os dois.'),
+  ('a4', 11.35, 'Já passei aqui.'),           ('b4', 12.2, 'Três vezes.'),
+  ('a5', 13.0, 'Eles não cansam.'),           ('a6', 14.05, 'Eu canso.'),
+  ('b5', 14.7, 'Então fica... descansa.'),    # a "descansa" encosta no "Levanta": ele corta a outra voz
+  ('a7', 16.05, 'Levanta.'),                  ('b6', 16.75, 'Pra quê?'),
+  ('a8', 17.3, 'Levanta, droga!'),            # no esforço de levantar (16,2–18,5 s)
+  ('a9', 19.9, 'Último.'),                    ('b7', 22.0, 'Faz durar.'),   # depois de acender (21,4 s)
+  ('a10', 23.15, 'Que se dane.'),             ('a11', 24.2, 'Um passo.'),
+  ('b8', 24.9, 'Mais um.'),                   ('a12', 25.5, 'Depois outro.'),
+  ('a13', 27.0, 'Se eu parar...'),            ('b9', 27.95, '...eles te alcançam.'),   # a outra termina a frase dele
+  ('b10', 29.4, 'Eles tão logo ali.'),
+  ('a14', 31.25, 'Cala a boca.'),             ('b11', 31.95, 'Você ouviu eles.'),   # dor de cabeça: as duas se atropelam
+  ('a15', 32.65, 'Cala a boca!'),             ('b12', 33.45, 'Eu sou você.'),
+  ('a16', 34.35, 'Eu tô ficando louco.'),     ('b13', 35.4, 'Ficando?'),
+  ('a17', 36.3, 'Ninguém vem me buscar.'),    ('b14', 37.65, 'Eu tô aqui.'),
+  ('a18', 38.55, 'Ninguém.'),                 ('b15', 39.5, '(riso baixo)'),
 ]
 ins, fil = [], []
 for k, (f, t, db, d, ss, rep) in enumerate(SONS):
@@ -89,20 +89,20 @@ for k, (f, t, db, d, ss, rep) in enumerate(SONS):
     fil.append(f'[{k}:a]aresample=48000,aformat=channel_layouts=stereo,{cut}volume={db}dB,adelay={ms}|{ms}[a{k}]')
 n = len(SONS)
 MUS = 'assets/music/CreepyAmbient.ogg'; ins += ['-i', MUS]
-for a, *_ in FALAS: ins += ['-i', f'out/perdido-voz/{a}.wav']
+for a, *_ in FALAS: ins += ['-i', f'out/perdido-voz2/{a}.wav']
 fil.append(''.join(f'[a{k}]' for k in range(n)) + f'amix=inputs={n}:normalize=0:duration=longest,apad=whole_dur={END},atrim=0:{END},'
            'acompressor=threshold=-24dB:ratio=4:attack=10:release=300:makeup=1,loudnorm=I=-24:TP=-5:LRA=8[s0]')
 # voz: cada fala no seu quadro, -15 LUFS, um pouco de grave a menos e eco curto de mata (pensamento)
-for j, (a, pl, lf, _) in enumerate(FALAS):
-    # duas vozes na cabeça dele (Bruno 12/12): a mesma fala dita duas vezes ao mesmo tempo — a 1ª um pouco à esquerda, a 2ª mais grave (−4%),
-    # 60 ms atrás, à direita e 4 dB abaixo: a voz falando por cima dela mesma
-    ms = int(q(pl, lf) * 1000)
-    fil.append(f'[{n + 1 + j}:a]aresample=48000,aformat=channel_layouts=stereo,silenceremove=start_periods=1:start_threshold=-45dB,highpass=f=90,afade=t=in:d=0.03,asplit=2[x{j}][y{j}]')
-    # v10 (Bruno: "melhore a percepção de ser outra voz"): 1ª = ele, perto, à esquerda; 2ª = a OUTRA, 1,5 semitom mais grave, um pouco mais lenta
-    # (descola ao longo da frase), abafada e com eco próprio, bem à direita e 2 dB abaixo — duas pessoas, não um eco
-    fil.append(f'[x{j}]pan=stereo|c0=1.0*c0|c1=0.35*c1,adelay={ms}|{ms}[p{j}]')
-    fil.append(f'[y{j}]asetrate=48000*0.917,aresample=48000,atempo=1.06,lowpass=f=3800,aecho=0.8:0.6:110:0.25,pan=stereo|c0=0.3*c0|c1=1.0*c1,volume=-2dB,adelay={ms + 140}|{ms + 140}[s{j}]')
-    fil.append(f'[p{j}][s{j}]amix=inputs=2:normalize=0[v{j}]')
+for j, (a, t0, _) in enumerate(FALAS):
+    ms = int(t0 * 1000); src = f'[{n + 1 + j}:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=90'
+    if a[0] == 'a':   # ELE: seco, perto, um pouco à esquerda, eco curto de mata
+        fil.append(f'{src},pan=stereo|c0=1.0*c0|c1=0.6*c1,aecho=0.8:0.4:45:0.12,adelay={ms}|{ms}[v{j}]')
+    else:             # a OUTRA (Bruno 13/12: "mais nítida a loucura"): mesma voz 1,5 semitom mais grave, colada no ouvido direito,
+        # com um fantasma dela mesma do outro lado (mais grave, abafado, 90 ms atrás) e cauda longa — vem de dentro da cabeça, não da mata
+        fil.append(f'{src},asetrate=48000*0.917,aresample=48000,atempo=1.06,asplit=2[bx{j}][by{j}]')
+        fil.append(f'[bx{j}]pan=stereo|c0=0.25*c0|c1=1.0*c1,aecho=0.8:0.5:70|160:0.2|0.12[bp{j}]')
+        fil.append(f'[by{j}]asetrate=48000*0.94,aresample=48000,atempo=1.064,lowpass=f=2200,pan=stereo|c0=1.0*c0|c1=0.2*c1,volume=-11dB,adelay=90|90[bq{j}]')
+        fil.append(f'[bp{j}][bq{j}]amix=inputs=2:normalize=0,volume=-1dB,adelay={ms}|{ms}[v{j}]')
 fil.append(''.join(f'[v{j}]' for j in range(len(FALAS))) + f'amix=inputs={len(FALAS)}:normalize=0,aecho=0.8:0.5:60:0.18,apad=whole_dur={END},atrim=0:{END},loudnorm=I=-13:TP=-2:LRA=4,asplit=2[v][vk]')
 fil.append('[s0][vk]sidechaincompress=threshold=0.02:ratio=6:attack=30:release=700:makeup=1[s]')   # efeitos abaixam sob a voz
 # música do jogo a -33 LUFS (nunca acima — canal/padrao-audio.md), entra e sai em fade

@@ -63,6 +63,20 @@ Direção:
 | 16 | Ninguém vem me buscar. | vazio |
 | 17 | Ninguém. | quase sem voz |
 
+**v11 (13/12): diálogo com a outra voz.** Rodada A (ele, as 19 falas acima, sem a numeração antiga) e Rodada B (a outra voz, mesma Lax Whisper, estabilidade 20: calma, colada no ouvido, provoca e termina as frases dele). Arquivos cortados em `projeto/out/perdido-voz2/a0…a18.wav` e `b0…b15.wav`; tempos em `epperdido.sfx.py` (FALAS).
+
+| outra voz (B) | responde a |
+|---|---|
+| Você sabe quantos. / Sabe sim. | Quantos dias...? / Já nem sei. |
+| E você saiu dela. | Era só seguir a estrada. |
+| Errado. Os dois. / Três vezes. | Esquerda... direita... / Já passei aqui. |
+| Então fica... descansa. / Pra quê? | Eu canso. / Levanta. |
+| Faz durar. | Último. (depois de acender) |
+| Mais um. | Um passo. |
+| ...eles te alcançam. / Eles tão logo ali. | Se eu parar... |
+| Você ouviu eles. / Eu sou você. / Ficando? | Cala a boca. / Cala a boca! / Eu tô ficando louco. |
+| Eu tô aqui. / (riso baixo) | Ninguém vem me buscar. / Ninguém. |
+
 Voz atual (12/12): ElevenLabs **Lax Whisper**, mixada **em dupla** (a mesma fala duas vezes ao mesmo tempo, a 2ª 1,5 semitom mais grave, abafada, 140 ms atrás e do outro lado: as duas vozes na cabeça dele; mix em −17 LUFS) (estabilidade 30, similaridade 75, v4), escolhida pelo Bruno — **não é a voz do canal (Jhony Tygas): precisa do ok do Jose**. A fala 18 ("Ninguém vem me buscar.") não veio na geração: gerar de novo só ela.
 
 ## Itens usados (catálogo, conferido em 12/12)
