@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 12/12 Bruno: 8 fatos novos validados no jar/arquivos (hab-xp-nivel, pan-limiar, med-mordida-inicio, med-cicatriz-tempo, moc-sacola, agua-sede-limiar, temp-limiar, ene-corte-luz); med-chance com fonte do jar.
 - 12/12 Bruno: rascunho/pesquisa-dados-jogo.md (plano de busca + 10 pautas para pontuar).
 
 ## 2026-12

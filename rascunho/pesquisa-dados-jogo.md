@@ -25,3 +25,7 @@ Fonte de tudo: `referencias/dados-do-jogo/` (B42.22, extraído de `media/` e do 
 
 ## Revisão "avançado demais"
 Critério para roteiros não publicados: se o exemplo usa item/receita que o iniciante não acha nos 7 primeiros dias, trocar por item comum OU marcar o vídeo como VETERANO e explicar o porquê. Revisão episódio a episódio depois da pontuação.
+
+## Pontuação do Bruno (12/12)
+Prioridade: **1, 3, 4, 8**. Todas validadas no código e salvas em `info-validada/`:
+1 med-chance (fonte trocada para o jar) · 2 moc-sacola · 3 livro-mult (já existia) · 4 hab-xp-nivel · 5 temp-limiar (frio nível 1/2 fora: conta não confirmada) · 6 med-mordida-inicio · 7 med-cicatriz-tempo · 8 pan-limiar · 9 agua-sede-limiar · 10 ene-corte-luz (energia.md).

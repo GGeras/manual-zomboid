@@ -225,6 +225,12 @@
     "09"
    ]
   },
+  "agua-sede-limiar": {
+   "texto": "Sede (escala 0–1): Sede Leve acima de 0,12, Com Sede acima de 0,25, Sede Intensa acima de 0,7, Morrendo de Sede acima de 0,84 (Com Sede é o nível mais longo)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): MoodleStat THIRST + Moodle.Update",
+   "eps": []
+  },
   "ani-agua-botao-direito": {
    "texto": "Água no cocho: botão direito no cocho e escolher a opção de adicionar água; cocho leva comida OU água, nunca os dois",
    "build": "B42.22.2",
@@ -2639,6 +2645,12 @@
     "27"
    ]
   },
+  "ene-corte-luz": {
+   "texto": "Corte de Energia padrão (Apocalipse e Extinção): entre 14 e 30 dias; Surto e Reconstrução: 14 dias a 2 meses; Seis Meses Depois: instantâneo",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: lua/shared/Sandbox (ElecShut, ElecShutModifier 14) + PTBR Sandbox",
+   "eps": []
+  },
   "est-fumante": {
    "texto": "Fumante: estresse e tristeza diminuem depois de fumar; a tristeza aumenta quando fica sem fumar",
    "build": "B42.22",
@@ -3142,6 +3154,12 @@
     "26"
    ]
   },
+  "hab-xp-nivel": {
+   "texto": "XP por nível (não acumula): habilidades comuns 75·150·300·750·1.500·3.000·4.500·6.000·7.500·9.000 (total 32.775); Força e Aptidão Física 1.500·3.000·6.000·9.000·18.000·30.000·60.000·90.000·120.000·150.000 (total 487.500)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): PerkFactory.AddPerk (PERK_XP_REQ_MULTIPLIER 1.5)",
+   "eps": []
+  },
   "heli-config": {
    "texto": "Modo Apocalipse: Helicóptero = \"Uma vez\"; Metaevento (\"eventos que atraem zumbis, como tiros ao longe\") = \"Às vezes\"",
    "build": "B42.22",
@@ -3583,10 +3601,16 @@
   "med-chance": {
    "texto": "Infecção zumbi (Knox), padrão: arranhão 7%, corte 25%, mordida 100%; sorteada uma vez, na hora do ferimento; sem cura",
    "build": "B42.22",
-   "fonte": "pindrop.gg/project-zomboid/injuries (arquivos do servidor B42, 06/11/2026) + pzwiki.net/wiki/Zombie_virus (B41, mesmos valores) + nomes PT-BR: lua/shared/Translate/PTBR (IG_UI/ItemName/ContextMenu) do jogo B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.setScratched generateZombieInfection(7), setCut (25), SetBitten (isInfected=true) + pindrop.gg/project-zomboid/injuries (arquivos do servidor B42, 06/11/2026) + pzwiki.net/wiki/Zombie_virus (B41, mesmos valores) + nomes PT-BR: lua/shared/Translate/PTBR (IG_UI/ItemName/ContextMenu) do jogo B42.22",
    "eps": [
     "15"
    ]
+  },
+  "med-cicatriz-tempo": {
+   "texto": "Tempo de cicatrização sorteado (unidade do painel): arranhão 7–15 (Cicatrização Rápida 4–10, Lenta 15–25); corte 10–20 (5–10 / 20–30); mordida 50–80 (30–50 / 80–150)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.setScratched / setCut / SetBitten",
+   "eps": []
   },
   "med-fratura": {
    "texto": "Fratura: tala pronta ou tira de pano + tábua ou galho; com tala cura bem mais rápido (não é instantâneo)",
@@ -3611,6 +3635,12 @@
    "eps": [
     "15"
    ]
+  },
+  "med-mordida-inicio": {
+   "texto": "Mordida já começa sangrando, sem curativo e com a ferida infectada (infecção comum), além da infecção zumbi",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.SetBitten (bleeding=true, setInfectedWound(true))",
+   "eps": []
   },
   "med-profundo": {
    "texto": "Ferimento profundo: costurar com agulha de sutura ou agulha e linha, e enfaixar; sem costura, só com bandagem fecha devagar",
@@ -3696,6 +3726,12 @@
    "texto": "Bolsa equipada (vestida ou segurada na mão) pesa: o que tem dentro × (1 − redução) + o peso da própria bolsa × 0,3. Guardada no inventário, pesa tudo: a bolsa + o que tem dentro, sem redução",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22: InventoryContainer.getEquippedWeight (1 − WeightReduction/100; getActualWeight × equippedOrWornEncumbranceMultiplier) + IsoGameCharacter.getInventoryWeight (isEquipped = roupa vestida ou item na mão; senão getUnequippedWeight) + media/lua/shared/defines.lua (EquippedOrWornEncumbranceMultiplier = 0.3)",
+   "eps": []
+  },
+  "moc-sacola": {
+   "texto": "Sacola Plástica: capacidade 8, reduz 50% do peso, só na mão (Saco de Lixo: 20 / 50%)",
+   "build": "B42.22",
+   "fonte": "container.txt (Base.Plasticbag, Base.Garbagebag: Capacity, WeightReduction)",
    "eps": []
   },
   "moc-tabela": {
@@ -3935,6 +3971,12 @@
    "eps": [
     "24"
    ]
+  },
+  "pan-limiar": {
+   "texto": "Pânico (escala 0–100): Nervosismo acima de 6, Em Alerta acima de 30, Medo acima de 65, Terror acima de 80",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): MoodleStat PANIC + Moodle.Update",
+   "eps": []
   },
   "pan-mira": {
    "texto": "Os Moodles mexem na chance de acertar o tiro: sobrevivente cansado e em pânico, com péssima pontaria, não acerta muitos zumbis. Existe a opção \"Multiplicador dos Moodles na Pontaria\"",
@@ -4379,6 +4421,12 @@
    "eps": [
     "18"
    ]
+  },
+  "temp-limiar": {
+   "texto": "Temperatura do corpo: sem moodle entre 36,5 e 37,5 °C; calor nível 1 acima de 37,5, 2 acima de 39, 3 acima de 40, 4 acima de 41; frio nível 3 abaixo de 30, 4 abaixo de 25",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Moodle.Update (HYPERTHERMIA/HYPOTHERMIA)",
+   "eps": []
   },
   "temp-moodles": {
    "texto": "Nomes dos níveis: Um Pouco de Frio, Frio, Congelando, Hipotermia; Calor Desconfortável, Superaquecimento, Insolação, Hipertermia; Úmido, Molhado, Ensopado, Encharcado; Sensação de Frio Leve, Sensação de Frio Desconfortável, Sensação de Frio Congelante, Sensação de Frio Terrível (vento)",
