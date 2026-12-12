@@ -459,9 +459,9 @@ function figura(id: string, anim?: string) {
   })
 }
 
-/** Portas, objetos parados, roupa/cabelo solto e peças montadas por código: vão assados, sem esqueleto. */
+/** Portas, objetos parados, roupa/cabelo solto e peças montadas por código (árvores do jogo incluídas): vão assados, sem esqueleto. */
 export const pecaParada = (arquivo?: string) =>
-  /^(assets\/pz\/(portas\.js#porta_|isoobjetos\.js#|models\.js#[MF]_(?!body$))|cenarios\.js#(arvore|ARBUSTO|arbustoFruta)$|sets\.js#(collector|bottle|itPlanks|itBags)$)/.test(arquivo ?? '')
+  /^(assets\/pz\/(portas\.js#porta_|isoobjetos\.js#|models\.js#[MF]_(?!body$))|cenarios\.js#(arvore|ARBUSTO|arbustoFruta)$|assets\/tiles\/vegetacao\.js#arvores\.\w+$|sets\.js#(collector|bottle|itPlanks|itBags)$)/.test(arquivo ?? '')
 
 /** Malha do jogo para um item do catálogo; null = marcador. */
 export function modeloDoItem(i: { id: string; categoria: string; arquivo?: string }, anim?: string): Promise<THREE.Object3D | null> {
