@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 12/12 Bruno: rodada 7: barulho dos passos (raio, modificadores, frequência).
 - 12/12 Bruno: rodada 6: conta da visão do zumbi (direção, luz, perto, agachado, carro).
 - 12/12 Bruno: rodada 5: forçar porta, barulho da porta, chance do zumbi te ver.
 - 12/12 Bruno: rodada 4 do jar: queda ao pular cerca, velocidade e padrão dos zumbis.
