@@ -21,21 +21,50 @@ const TRILHA = [];
 for (let k = 1; k <= 13; k++) { const i = Math.round(DIR.x * k), j = Math.round(DIR.y * k); [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, -1]].forEach(([a, b]) => TRILHA.push([i + a, j + b])); }
 const F = floresta(150, 150, { livre: TRILHA }), A = (i, j) => F.C.at(i, j);
 const P0 = A(0, 0);
+// mata mais fechada para onde ele vai (Bruno, 12/12): árvores e arbustos do jogo (os mesmos sprites do cenário), cada vez mais juntos
+// no fim da trilha; a trilha dele fica livre até onde ele chega (~11 m), depois fecha
+const RH = s => { const x = Math.sin(s * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
+const LAT = { x: DIR.y, y: -DIR.x };
+const ARVORE = (k, i, j) => { const e = .85 + RH(k + 3) * .45, esp = RH(k + 4) < .5 ? -1 : 1, t = k % 5;
+  const pl = (n, o) => { const m = F.C.placa(n, i, j, o); m.scale.set(e * esp, e, 1); return m; };
+  if (t === 0) { pl('e_americanlinden_1_3'); pl('e_americanlinden_1_15', { fz: .55 }); } else if (t === 1 || t === 4) pl('e_canadianhemlock_1_' + (k % 2 ? 3 : 2));
+  else if (t === 2) pl('e_virginiapine_1_' + (k % 2 ? 3 : 2)); else { pl('e_riverbirch_1_3'); pl('e_riverbirch_1_15', { fz: .55 }); } };
+for (let k = 0; k < 90; k++) { const t = 5 + Math.pow(RH(k), .7) * 17; let off = (RH(k + 50) - .5) * (6 + t * .5);
+  if (t < 12.5 && Math.abs(off) < 1.7) off = Math.sign(off || 1) * (1.7 + RH(k + 9) * 1.8);
+  ARVORE(k, DIR.x * t + LAT.x * off, DIR.y * t + LAT.y * off); }
+const MOITA = ['f_bushes_1_28', 'f_bushes_1_29', 'f_bushes_1_30', 'f_bushes_1_64', 'f_bushes_1_67', 'f_bushes_1_70', 'f_bushes_1_96', 'f_bushes_1_100', 'f_bushes_1_101', 'f_bushes_1_103'];
+for (let k = 0; k < 70; k++) { const t = 4 + RH(k + 200) * 16; let off = (RH(k + 250) - .5) * (5 + t * .45);
+  if (t < 12 && Math.abs(off) < 1.2) off = Math.sign(off || 1) * (1.2 + RH(k + 260));
+  F.C.placa(MOITA[k % MOITA.length], DIR.x * t + LAT.x * off, DIR.y * t + LAT.y * off); }
 
 // ---------- personagem e zumbis integrados à luz (doc 16 §1.3) ----------
 const SOMBRA_MAT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, 'rgba(0,0,0,.8)'); g.addColorStop(.45, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
   return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }); })();
-const NZ = 7, ZS = Z.slice(0, NZ);
+const NZ = 10, ZS = Z.slice(0, NZ);   // = total de membros em GRUPOS
 [S, ...ZS].forEach(h => { h.g.traverse(m => { if (m.isMesh && m.material && m.material.emissiveMap) { m.material = m.material.clone(); m.material.emissiveIntensity = h === S ? .035 : .07; m.material.color.setRGB(.86, .83, .8); } });
   if (h.shadow) { h.shadow.material = SOMBRA_MAT; h.shadow.scale.setScalar(1.05); } });
 
 // ---------- luz: dia de chuva, fechado (constante no vídeo todo; só o relâmpago do plano 4 pisca) ----------
-const NEVOA = new THREE.Fog('#4f575f', 14, 52);
+const NEVOA = new THREE.Fog('#59626a', 8, 34), COR_NEVOA = '#59626a';
 let RAIO0 = 1e9;
+// neblina rasteira: manchas suaves no mundo (não é camada na tela), perto do chão, derivando devagar com o vento
+const BRUMA = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  for (let k = 0; k < 14; k++) { const cx = 30 + RH(k + 700) * 68, cy = 40 + RH(k + 710) * 48, r = 18 + RH(k + 720) * 26, g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, 'rgba(190,198,204,.22)'); g.addColorStop(1, 'rgba(205,212,218,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
+  return new THREE.CanvasTexture(c); })();
+const NUVENS = [];
+for (let k = 0; k < 40; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRUMA, transparent: true, depthWrite: false, fog: true })); sp.userData.op = .3 + RH(k + 800) * .25;
+  const t = -6 + RH(k + 810) * 26, off = (RH(k + 820) - .5) * 22, b = A(0, 0);
+  sp.userData.p = V(b.x + DIR.x * t + LAT.x * off, .2 + RH(k + 830) * .45, b.z + DIR.y * t + LAT.y * off); sp.userData.v = .004 + RH(k + 840) * .006;
+  const e = 3.5 + RH(k + 850) * 4; sp.scale.set(e * 1.8, e * .4, 1); scene.add(sp); NUVENS.push(sp); }
+// some perto da câmera e em volta do assunto (nunca um véu na frente do rosto); de longe, faixa baixa entre as árvores
+const bruma = (f, o, al) => NUVENS.forEach((sp, k) => { const p = sp.userData.p; sp.position.set(p.x + Math.sin(f * sp.userData.v + k) * 1.6 + f * .004, p.y + Math.sin(f * .01 + k) * .05, p.z + Math.cos(f * sp.userData.v * .7 + k) * 1.2);
+  const dc = sp.position.distanceTo(o), ds = Math.hypot(sp.position.x - al.x, sp.position.z - al.z); sp.material.opacity = sp.userData.op * sm((dc - 4) / 6) * (.25 + .75 * sm((ds - 2) / 3)); });
+
 const luzChuva = f => { const r = raio(f, RAIO0);
   hemi.color.set('#a4b0be'); hemi.groundColor.set('#30352b'); hemi.intensity = 2.3 + r * 2.4; sun.color.set('#bcc8d6'); sun.intensity = .7 + r * 1.3;
-  scene.background.set('#4f575f'); scene.fog = NEVOA; tileLuz(r > .05 ? '#eef2f6' : '#c3cbd3'); };
+  scene.background.set(COR_NEVOA); scene.fog = NEVOA; tileLuz(r > .05 ? '#eef2f6' : '#c3cbd3'); };
 
 // ---------- linha do tempo do mundo (quadros globais; cortes de window.__CUTS) ----------
 // passo medido no clipe (pé de apoio, m por quadro do clipe, 12/12): s_walkslow 0,046; z_walk 0,041; z_walk2 0,035; z_walk3 0,047
@@ -60,16 +89,23 @@ const clipS = f => { const L = TRECHOS(); let k = 0; L.forEach((s, i) => { if (f
 // olhar para trás (por cima do clipe): depois de levantar ele vira a cabeça para os zumbis, e de novo no fim
 const olharS = f => { const t = linha(); return 1.25 * (sm((f - t.upEnd + 4) / 14) - sm((f - t.w1 + 6) / 14)) - .9 * (sm((f - t.w2 - 70) / 16) - sm((f - t.w2 - 110) / 16)); };
 // zumbis: saem da mata atrás e dos lados dele e seguem a posição dele; perto dele diminuem o ritmo (passo e deslocamento juntos)
-const ZINI = [[-78, 15.5], [-48, 14.2], [-20, 16.2], [0, 14], [26, 15.8], [54, 14.6], [80, 16]];
-const ZV = [.5, .44, .54, .47, .52, .42, .5].map(v => v / 30);
+// zumbis em GRUPOS (Bruno, 12/12: mais real) + alguns soltos. Cada grupo anda como bando (formação de frente para ele, cada um balançando
+// um pouco); o passo de cada zumbi = distância que ELE andou ÷ passo medido do clipe (pé plantado). [ângulo, raio, m/s, membros [lado, atrás] m]
+const GRUPOS = [[-36, 15.5, .48, [[0, 0], [.95, .55], [-.85, .7], [.2, 1.6]]], [34, 14.6, .45, [[0, 0], [1.1, .5], [-.55, 1.25]]],
+  [-90, 13.2, .5, [[0, 0]]], [80, 17.5, .53, [[0, 0]]], [6, 21, .41, [[0, 0]]]];
 const ZCLIP = ['z_walk', 'z_walk2', 'z_walk3'], ZPASSO = [.0406, .0347, .0472];
 let ZTRAJ = null;
-const trajetos = () => { if (ZTRAJ) return ZTRAJ; const N = Math.round(window.__DUR * 30) + 2, ba = Math.atan2(BK.x, BK.z);
-  ZTRAJ = ZINI.map(([deg, r], k) => { const a = ba + deg * Math.PI / 180; let x = P0.x + Math.sin(a) * r, z = P0.z + Math.cos(a) * r, ry = a + Math.PI, dist = 0; const out = [];
-    for (let f = 0; f < N; f++) { const p = posS(f), dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), v = ZV[k] * (.35 + .65 * sm((d - 2.8) / 2.5));
-      x += dx / d * v; z += dz / d * v; dist += v;
-      const alvo = Math.atan2(dx, dz), dr = ((alvo - ry + Math.PI * 3) % (Math.PI * 2)) - Math.PI; ry += dr * .05; out.push({ x, z, ry, fase: dist / ZPASSO[k % 3] + k * 7, d }); }
-    return out; }); return ZTRAJ; };
+const trajetos = () => { if (ZTRAJ) return ZTRAJ; const N = Math.round(window.__DUR * 30) + 2, ba = Math.atan2(BK.x, BK.z); ZTRAJ = []; let n = 0;
+  GRUPOS.forEach(([deg, r, vel, mem]) => { const a = ba + deg * Math.PI / 180, u = { x: Math.sin(a), z: Math.cos(a) }, pp = { x: u.z, z: -u.x }, v0 = vel / 30, para = mem.length > 1 ? 3.6 : 2.8;
+    let x = P0.x + u.x * r, z = P0.z + u.z * r; const C = [];
+    for (let f = 0; f < N; f++) { const p = posS(f), dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), v = v0 * (.35 + .65 * sm((d - para) / 2.5)); x += dx / d * v; z += dz / d * v; C.push({ x, z }); }
+    mem.forEach(([la, at], m) => { const k = n++; let ry = a + Math.PI, dist = 0, px = null, pz = null; const out = [];
+      for (let f = 0; f < N; f++) { const c = C[f], bal = mem.length > 1 ? Math.sin(f * .021 + k * 1.7) * .18 : 0;
+        const x2 = c.x + pp.x * (la + bal) + u.x * at, z2 = c.z + pp.z * (la + bal) + u.z * at;
+        if (px !== null) { const sx = x2 - px, sz = z2 - pz, st = Math.hypot(sx, sz); dist += st; if (st > 1e-4) { const alvo = Math.atan2(sx, sz), dr = ((alvo - ry + Math.PI * 3) % (Math.PI * 2)) - Math.PI; ry += dr * .06; } }
+        px = x2; pz = z2; const p = posS(f); out.push({ x: x2, z: z2, ry, fase: dist / ZPASSO[k % 3] + k * 7, d: Math.hypot(p.x - x2, p.z - z2) }); }
+      ZTRAJ.push(out); }); });
+  return ZTRAJ; };
 window.__distZ = () => trajetos().map(tr => Math.min(...tr.map(q => q.d)).toFixed(2));   // conferência: menor distância de cada zumbi até ele
 
 const semCabeca = v => { S.pz.bones.Bip01_Head.scale.setScalar(v ? .001 : 1); PZ.sync(S); };
@@ -92,6 +128,7 @@ const tapa = (b, o, a, meia) => { const dx = a.x - o.x, dz = a.z - o.z, L2 = dx 
   if (Math.hypot(b.x - o.x, b.z - o.z) < 1.3) return true; if (t < 0 || t > .97) return false;
   return Math.hypot(b.x - (o.x + dx * t), b.z - (o.z + dz * t)) < meia * .85 + .35; };
 const olhar = (olho, alvo, f, fov = 50, a = 0) => { const o = olho.clone().add(mao(f, a)).add(tremor(f)); livre(o, alvo, fov);
+  const dA = o.distanceTo(TAPA_ALVO || alvo); NEVOA.near = dA * .6 + 2; NEVOA.far = dA + 19; bruma(f, o, TAPA_ALVO || alvo);   // o assunto nítido, o resto some na neblina
   const al = TAPA_ALVO || alvo; PLACAS.forEach(([m, b, meia]) => { m.visible = !tapa(b, o, al, meia); }); fpCamera(camP); rain(alvo.x, alvo.z, f, 1); };
 const FW = V(DIR.x, 0, DIR.y), LADO = V(DIR.y, 0, -DIR.x);   // frente dele / lado direito
 const cabeca = () => S.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3());
@@ -119,7 +156,7 @@ const TAKES = [
   (lf, f, len) => { mundo(f); const yaw = lerp(0, -.85, sm((lf - 14) / 30)) + lerp(0, 1.6, sm((lf - 58) / 34)) - lerp(0, .75, sm((lf - 104) / 18));
     primeira(f, yaw, -.42 + sm((lf - 20) / 40) * .22 - sm((lf - 100) / 18) * .22, 74); },
   // 3 — PELOS ZUMBIS: por trás do ombro de um deles, ele ao fundo, sentado; a câmera anda junto com o zumbi
-  (lf, f, len) => { const p = mundo(f), k = p01(lf, len), q = ZTRAJ[3][f], zp = V(q.x, 0, q.z), para = V(p.x - q.x, 0, p.z - q.z).normalize(), ld = V(para.z, 0, -para.x);
+  (lf, f, len) => { const p = mundo(f), k = p01(lf, len), q = ZTRAJ[8][f], zp = V(q.x, 0, q.z), para = V(p.x - q.x, 0, p.z - q.z).normalize(), ld = V(para.z, 0, -para.x);
     olhar(zp.clone().addScaledVector(para, -1.1).addScaledVector(ld, .38).add(V(0, 1.68, 0)), V(p.x, .6, p.z).lerp(V(q.x, 1.3, q.z), .22), f, lerp(40, 32, k), .006); },
   // 4 — LEVANTA: câmera baixa na frente dele; ele se levanta devagar, olha para trás (os zumbis); relâmpago e trovão
   (lf, f, len) => { const p = mundo(f), k = p01(lf, len), alvo = V(p.x, lerp(.6, 1.2, sm((lf - 14) / 70)), p.z);

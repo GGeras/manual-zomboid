@@ -19,34 +19,49 @@ Assim o "jogo de câmeras" (mapa → 3ª pessoa → 1ª pessoa) não teleporta n
 
 ## Roteiro
 
+Visual dele neste curta: **barba cerrada e cabelo médio** (malhas do jogo `Bob_Beard_Full` e `Bob_Hair_Grungey`, textura `F_Hair_White` no castanho escuro): muito tempo no apocalipse. Neblina no mundo todo (névoa a partir do assunto do plano + bruma baixa no chão). Zumbis em **2 grupos** (4 e 3) + **3 soltos**.
+
 | # | Tempo | Câmera | Imagem | Pensamento dele (off) | Som |
 |---|---|---|---|---|---|
-| 0 | 0–3,8 s | **Mapa, por cima** (desce até ele) | Clareira na mata, chuva forte. Ele pequeno, sentado no meio; os zumbis saindo das árvores. | "Quantos dias... eu já nem sei." | chuva forte + chuva na mata, trovão longe |
-| 1 | 3,8–7,3 s | **3ª pessoa**, baixa, de lado | Sentado no chão, cabeça baixa, a chuva caindo nele. | "Era só seguir a estrada." | suspiro triste |
-| 2 | 7,3–11,7 s | **1ª pessoa**, sentado | Olha para a esquerda, para a direita… só árvore. Mão e joelho no quadro. | "Esquerda... direita... é tudo igual." | suspiro |
-| 3 | 11,7–15,6 s | **Pelos zumbis** (por trás do ombro de um) | Ele ao fundo, sentado; os zumbis andando devagar até ele. | "Eles não cansam. Eu canso." | gemidos e passos |
-| 4 | 15,6–19,4 s | **3ª pessoa**, baixa, de frente | Ele se levanta devagar; relâmpago e trovão; olha para trás, para os zumbis. | "Levanta. Levanta, droga." | trovão no quadro do clarão, fôlego curto |
-| 5 | 19,4–22,6 s | **1ª pessoa** andando | Peito, mão e botas no quadro, cabeça baixa, entrando na mata. | "Um passo. Depois outro." | passos na grama no ritmo do clipe |
-| 6 | 22,6–27 s | **Mapa, por cima** | Ele entra na mata; os zumbis vêm atrás, em leque. | "Se eu parar... eles me alcançam." | gemido mais perto |
-| 7 | 27–31,8 s | **3ª pessoa** de frente (tremida: medo) | Ele para e põe as mãos na cabeça; os zumbis aparecem atrás dele. A câmera fecha. | "Cala a boca. Cala a boca! Eu tô ficando louco..." | coração, respiração de pânico, `insanityambient` |
-| 8 | 31,8–37 s | **Mapa** subindo | Ele volta a andar, olha para trás e some entre as árvores; tudo vai para o preto. | "Ninguém vem me buscar." | trovão rolando até o preto |
+| 0 | 0–3,8 s | **Mapa, por cima** (desce até ele) | Clareira na neblina, chuva. Ele sentado no meio; os grupos saindo das árvores. | "Que dia é hoje?" … "Terça?" | chuva, vento nas copas, gemido longe |
+| 1 | 3,8–7,3 s | **3ª pessoa**, baixa, de lado | Sentado, cabeça baixa, barba molhada. | "Cadê a estrada?" | tosse abafada, suspiro |
+| 2 | 7,3–11,7 s | **1ª pessoa**, sentado | Olha para a esquerda, para a direita… só árvore. | "Já passei aqui." … "Ou não?" | tremendo de frio |
+| 3 | 11,7–15,6 s | **Por cima do ombro de um zumbi solto** | Ele sentado na neblina; um grupo atrás dele. | "Eles não cansam." | gemidos do grupo, passos |
+| 4 | 15,6–19,4 s | **3ª pessoa**, baixa, de frente | Levanta devagar; relâmpago; olha para trás. | "Levanta." … "Levanta!" | gemido de esforço, trovão no clarão, fôlego |
+| 5 | 19,4–22,6 s | **1ª pessoa** andando | Peito, mão e botas no quadro, entrando na mata. | "Um passo." … "Outro." | passos na grama, poça |
+| 6 | 22,6–27 s | **Mapa, por cima** | Ele entra na mata; os grupos e os soltos atrás. | "Não para." … "Não para..." | grito longe, zumbi mais perto |
+| 7 | 27–31,8 s | **3ª pessoa** de frente (tremida) | Mãos na cabeça; zumbis aparecem atrás dele. | "Cala a boca." … "Cala a boca!" … "Tão aqui dentro." | zumbido da loucura, pânico, coração |
+| 8 | 31,8–37 s | **Mapa** subindo | Ele some na mata fechada; preto. | "Ninguém vem." … "Ninguém." | grupo atrás, trovão rolando |
 
-## Falas para o ElevenLabs (pensamento dele)
+## Prompt para o ElevenLabs (pensamento dele)
 
-Voz Jhony Tygas – Natural Mature · Eleven v4 · velocidade 1.00 · estabilidade 45 · similaridade 75. **Uma fala por arquivo**, salvar como `projeto/out/perdido-voz/N.wav` (N = número abaixo) e rodar `python epperdido.sfx.py`. Hoje está a voz provisória (Piper).
-Tom: voz baixa, cansada, quase sussurrada; pensamento, não diálogo. A 7 sobe e quebra no fim.
+Configuração: voz **Jhony Tygas – Natural Mature** · modelo **Eleven v4** · velocidade **1.00** · estabilidade **45** · similaridade **75**. Não clonar.
+Gerar **uma fala por vez** (17 arquivos), salvar como `projeto/out/perdido-voz/N.wav` e rodar `python epperdido.sfx.py` (o script corta o silêncio do começo).
 
-| N | plano | fala | máx. |
-|---|---|---|---|
-| 0 | 0 | Quantos dias... eu já nem sei. | 3 s |
-| 1 | 1 | Era só seguir a estrada. | 2,6 s |
-| 2 | 2 | Esquerda... direita... é tudo igual. | 3,8 s |
-| 3 | 3 | Eles não cansam. Eu canso. | 3,4 s |
-| 4 | 4 | Levanta. Levanta, droga. | 3,4 s |
-| 5 | 5 | Um passo. Depois outro. | 2,8 s |
-| 6 | 6 | Se eu parar... eles me alcançam. | 3,9 s |
-| 7 | 7 | Cala a boca. Cala a boca! Eu tô ficando louco... | 4 s |
-| 8 | 8 | Ninguém vem me buscar. | 3,5 s |
+Direção (colar antes de cada fala, ou usar como descrição do estilo):
+> Pensamento interno de um homem sozinho há meses no apocalipse, molhado de chuva, exausto e perdendo a cabeça. Voz baixa, rouca, quase sussurrada, perto do microfone. Frases curtas, sem atuação de teatro. Confuso, desconfiado de si mesmo.
+
+| N | fala | como |
+|---|---|---|
+| 0 | Que dia é hoje? | baixo, perdido |
+| 1 | Terça? | dúvida, quase rindo de si |
+| 2 | Cadê a estrada? | cansado |
+| 3 | Já passei aqui. | constatando |
+| 4 | Ou não? | sussurro |
+| 5 | Eles não cansam. | seco, amargo |
+| 6 | Levanta. | para si, baixo |
+| 7 | Levanta! | mais forte, raiva |
+| 8 | Um passo. | respirando |
+| 9 | Outro. | respirando |
+| 10 | Não para. | firme |
+| 11 | Não para... | sussurro, quase chorando |
+| 12 | Cala a boca. | entre dentes |
+| 13 | Cala a boca! | grito contido, desesperado |
+| 14 | Tão aqui dentro. | sussurro, com medo |
+| 15 | Ninguém vem. | vazio |
+| 16 | Ninguém. | quase sem voz |
+
+Hoje está a voz provisória (Piper).
 
 ## Itens usados (catálogo, conferido em 12/12)
 
@@ -55,7 +70,7 @@ Tom: voz baixa, cansada, quase sussurrada; pensamento, não diálogo. A 7 sobe e
 | Cenário | `cenario.floresta` (nicho Mata e sobrevivência), modo 1ª pessoa (`modoFP`) | a revisar |
 | Chuva | `clima.rain` | aprovado |
 | Sobrevivente com a mochila do jogo | `personagem.sobrevivente` (`PZ.SOBREVIVENTE`, mochila `bighikingbaggreen`) | a revisar |
-| Zumbis | `zumbi.00`–`zumbi.06` com `animacao.z_walk`, `z_walk2`, `z_walk3` (passo = distância andada ÷ passo do clipe: sem deslizar nem andar parado) | aprovados |
+| Zumbis | `zumbi.00`–`zumbi.09` com `animacao.z_walk`, `z_walk2`, `z_walk3` (passo = distância andada ÷ passo do clipe: sem deslizar nem andar parado) | aprovados |
 | Sentado / levantar | `animacao.s_sitground`, `animacao.s_sitground_in` (tocado ao contrário) | aprovados |
 | Cansado / andando devagar | `animacao.s_breath`, `animacao.s_walkslow` (60%, pé plantado: 0,83 m/s) | aprovados |
 | Mãos na cabeça | `animacao.s_painhead` | aprovado |
@@ -71,7 +86,9 @@ Nada novo foi criado: só itens e APIs que já existem (`floresta`, `rain`, `rai
 - 1ª pessoa sempre com parte do corpo no quadro (mão/joelho sentado; botas andando).
 - Tremor só no plano de medo (7).
 - Câmera nunca dentro do mato: sprite colado na câmera ou na linha até ele sai do quadro.
-- Transições entre animações misturadas (sem tranco); zumbis sempre andando, a 4–6 m dele.
+- Transições entre animações misturadas (sem tranco); zumbis sempre andando, em grupos (4 e 3) e 3 soltos, a 3,5–7 m dele.
+- Neblina sempre a partir do assunto do plano (ele nítido, o fundo some); bruma baixa some perto da câmera e dele.
+- Trilha estável: base de chuva/vento/gemidos no mesmo nível o vídeo todo; variação de volume 3,5 LU.
 - Som no quadro da ação: trovão no clarão, passos no ritmo do `s_walkslow`; efeitos abaixam sob a voz; volume final -16 LUFS, pico -1,5 dBTP, música -33 LUFS.
 
 ## Para o Jose decidir

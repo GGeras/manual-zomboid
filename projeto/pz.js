@@ -134,6 +134,8 @@ export function humanPZ(o, scene) {
   const hd = !!o.hd;
   skinned('body', sex + '_body', texture([o.skin, ...(o.layers || [])], { masks: o.masks, blood: o.blood, seed: o.seed, size: hd ? 1024 : 256, hd }));
   if (o.hair) skinned('hair', `${sex}_hair_${o.hair}`, tex('f_hair_white', o.hairColor || '#4a2e1a', undefined, hd));
+  // barba do jogo (beardStyles.xml: malha skinned/beards/bob_beard_*, textura F_Hair_White na cor do cabelo), 12/12: o.beard = 'full'
+  if (o.beard) skinned('beard', `${sex}_beard_${o.beard}`, tex('f_hair_white', o.beardColor || o.hairColor || '#4a2e1a', undefined, hd));
   (o.wear || []).forEach(([mn, tn, tint, gain], i) => skinned('wear' + i, mn, tex(tn, tint, gain, hd)));
   let pack = null; if (o.pack) pack = skinned('pack', o.pack[0], tex(o.pack[1], o.pack[2], o.pack[3], hd));
 

@@ -16,43 +16,61 @@ RAIO = CUT[4] + 26   # clarão (epperdido.js: RAIO0)
 
 # (arquivo, início em s, volume dB, duração máx em s ou None, início dentro do arquivo em s, repetir?)
 SONS = [
-  # chuva o vídeo inteiro (o arquivo tem 21 s: repete) + mata com chuva fina por baixo
-  ('Ambiente e Clima/ambientOutsideHeavyRain.ogg', 0, -10, END, 0, True),
-  ('Agricultura e Pesca/ambientOutsideLightRainWoods.ogg', 0, -18, END, 0, True),
-  ('Jogo B42/world_ext_os_thunder_distant_01.ogg', .5, -12, 6, 2.5, False),
-  # 1: sentado, cabeça baixa — suspiro triste
-  ('Personagem/BH_MalePlayer_SubtleSadSigh_01.ogg', q(1, 4), -8, None, 0, False),
-  # 2: olha em volta — outro suspiro, cansado
-  ('Personagem/BH_MalePlayer_SubtleSadSigh_02.ogg', q(2, 118), -8, None, 0, False),
-  # 3: os zumbis entre as árvores — gemidos e passos longe
-  ('Zumbis/zombieambient1.ogg', q(3, 0), -16, 25, 8, False),
-  ('Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', q(3, 18), -11, None, 0, False),
-  ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', q(3, 95), -9, None, 0, False),
-] + [(f'Zumbis/zombie_footstep_m_0{1 + k % 2}.wav', q(3, 6 + k * 13), -24, None, 0, False) for k in range(8)] + [
-  # 4: levanta — fôlego curto; relâmpago e trovão no mesmo quadro do clarão
-  ('Personagem/male_outofbreath_01.wav', q(4, 80), -10, 2.6, 0, False),
-  ('Ambiente e Clima/thunder1.wav', g(RAIO, .45), -3, 8, 0, False),
-  # 6: mapa — mais um deles, mais perto
-  ('Jogo B42/zombie_vocal_B_aggro_V2_03.ogg', q(6, 30), -10, None, 0, False),
-  # 7: as mãos na cabeça — coração e respiração de pânico, o zumbido da loucura
-  ('Ambiente e Clima/insanityambient.wav', q(7, 0), -12, 7.5, 0, False),
-  ('Personagem/male_heavybreathpanic.wav', q(7, 6), -8, 1.6, 0, False),
-] + [('Personagem/heart.wav', q(7, 4 + k * 22), -5, None, 0, False) for k in range(6)] + [
-  # 8: some na mata — trovão rolando até o preto
-  ('Ambiente e Clima/rumbleThunder1.wav', q(8, 60, .45), -6, 4.6, 0, False),
-] + [('Personagem/PZ_grassFoot_01.wav', g(p), -13, None, 0, False) for p in PASSOS]
+  # base estável o vídeo inteiro: chuva forte (repete) + chuva na mata + vento nas copas, sempre no mesmo nível
+  ('Ambiente e Clima/ambientOutsideHeavyRain.ogg', 0, -11, END, 0, True),
+  ('Agricultura e Pesca/ambientOutsideLightRainWoods.ogg', 0, -17, END, 0, True),
+  ('Ambiente e Clima/ambientOutsideWindyNight.ogg', 0, -24, END, 0, True),
+  ('Zumbis/zombieambient1.ogg', 0, -27, END, 0, True),   # os grupos gemendo longe, por baixo de tudo
+  ('Jogo B42/world_ext_os_thunder_distant_01.ogg', .5, -14, 6, 2.5, False),
+  # 0: mapa — um zumbi de um dos grupos
+  ('Zumbis/PZ_MaleZombie_02.wav', q(0, 70), -22, None, 0, False),
+  # 1: sentado — tosse abafada (molhado, doente) e suspiro
+  ('Personagem/JL_MalePlayer_Muffled_Cough_01.ogg', q(1, 2), -15, None, 0, False),
+  ('Personagem/BH_MalePlayer_SubtleSadSigh_01.ogg', q(1, 70), -12, None, 0, False),
+  # 2: 1ª pessoa — tremendo de frio na chuva
+  ('Personagem/BH_MalePlayer_FreezingShivers_01.ogg', q(2, 40), -15, 2.5, 0, False),
+  # 3: pelos zumbis — gemidos do grupo e passos
+  ('Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', q(3, 4), -14, None, 0, False),
+  ('Zumbis/PZ_Female_zombie_01.wav', q(3, 60), -17, None, 0, False),
+  ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', q(3, 100), -13, None, 0, False),
+] + [(f'Zumbis/zombie_footstep_m_0{1 + k % 2}.wav', q(3, 6 + k * 13), -25, None, 0, False) for k in range(8)] + [
+  # 4: levanta — gemido de esforço, fôlego curto; relâmpago e trovão no quadro do clarão
+  ('Personagem/JL_MalePlayer_ExerciseGrunts_01.ogg', q(4, 24), -14, 1.6, 0, False),
+  ('Personagem/male_outofbreath_01.wav', q(4, 80), -13, 2.6, 0, False),
+  ('Ambiente e Clima/thunder1.wav', g(RAIO, .45), -8, 8, 0, False),
+  # 5–6: andando — poça na trilha; um grito longe (outro sobrevivente?) e mais um deles, mais perto
+  ('Jogo B42/ext_world_rain_puddle_moderate.ogg', q(5, 0), -20, 7, 0, False),
+  ('Personagem/distscream1.wav', q(6, 40), -24, None, 0, False),
+  ('Jogo B42/zombie_vocal_B_aggro_V2_03.ogg', q(6, 90), -14, None, 0, False),
+  ('Zumbis/zombierand3.wav', q(6, 115), -19, None, 0, False),
+  # 7: as mãos na cabeça — o zumbido da loucura, respiração de pânico, coração
+  ('Ambiente e Clima/insanityambient.wav', q(7, 0), -14, 7.5, 0, False),
+  ('Personagem/male_heavybreathpanic.wav', q(7, 30), -13, 1.6, 0, False),
+] + [('Personagem/heart.wav', q(7, 4 + k * 22), -10, None, 0, False) for k in range(6)] + [
+  # 8: some na mata — o grupo atrás e o trovão rolando até o preto
+  ('Zumbis/PZ_MaleZombie_03.wav', q(8, 20), -18, None, 0, False),
+  ('Ambiente e Clima/rumbleThunder1.wav', q(8, 60, .45), -10, 4.6, 0, False),
+] + [('Personagem/PZ_grassFoot_01.wav', g(p), -15, None, 0, False) for p in PASSOS]
 
-# ---- pensamento dele (voz provisória Piper em out/perdido-voz/N.wav; trocar pelo ElevenLabs = mesmo nome de arquivo) ----
+# ---- pensamento dele: fragmentos curtos, soltos (voz provisória Piper em out/perdido-voz/N.wav; ElevenLabs = mesmo nome de arquivo) ----
 FALAS = [  # (arquivo, plano, quadro do plano, texto)
-  (0, 0, 22, 'Quantos dias... eu já nem sei.'),
-  (1, 1, 30, 'Era só seguir a estrada.'),
-  (2, 2, 14, 'Esquerda... direita... é tudo igual.'),
-  (3, 3, 12, 'Eles não cansam. Eu canso.'),
-  (4, 4, 4, 'Levanta. Levanta, droga.'),
-  (5, 5, 20, 'Um passo. Depois outro.'),
-  (6, 6, 14, 'Se eu parar... eles me alcançam.'),
-  (7, 7, 22, 'Cala a boca. Cala a boca! Eu tô ficando louco...'),
-  (8, 8, 14, 'Ninguém vem me buscar.'),
+  (0, 0, 20, 'Que dia é hoje?'),
+  (1, 0, 74, 'Terça?'),
+  (2, 1, 26, 'Cadê a estrada?'),
+  (3, 2, 16, 'Já passei aqui.'),
+  (4, 2, 84, 'Ou não?'),
+  (5, 3, 24, 'Eles não cansam.'),
+  (6, 4, 8, 'Levanta.'),
+  (7, 4, 50, 'Levanta!'),
+  (8, 5, 22, 'Um passo.'),
+  (9, 5, 60, 'Outro.'),
+  (10, 6, 18, 'Não para.'),
+  (11, 6, 72, 'Não para...'),
+  (12, 7, 14, 'Cala a boca.'),
+  (13, 7, 50, 'Cala a boca!'),
+  (14, 7, 96, 'Tão aqui dentro.'),
+  (15, 8, 24, 'Ninguém vem.'),
+  (16, 8, 80, 'Ninguém.'),
 ]
 ins, fil = [], []
 for k, (f, t, db, d, ss, rep) in enumerate(SONS):
@@ -66,12 +84,12 @@ n = len(SONS)
 MUS = 'assets/music/CreepyAmbient.ogg'; ins += ['-i', MUS]
 for a, *_ in FALAS: ins += ['-i', f'out/perdido-voz/{a}.wav']
 fil.append(''.join(f'[a{k}]' for k in range(n)) + f'amix=inputs={n}:normalize=0:duration=longest,apad=whole_dur={END},atrim=0:{END},'
-           'acompressor=threshold=-20dB:ratio=3:attack=5:release=150:makeup=1,loudnorm=I=-19:TP=-3:LRA=9[s0]')
+           'acompressor=threshold=-24dB:ratio=4:attack=10:release=300:makeup=1,dynaudnorm=f=400:g=31:m=4,loudnorm=I=-19:TP=-3:LRA=6[s0]')
 # voz: cada fala no seu quadro, -15 LUFS, um pouco de grave a menos e eco curto de mata (pensamento)
 for j, (a, pl, lf, _) in enumerate(FALAS):
-    ms = int(q(pl, lf) * 1000); fil.append(f'[{n + 1 + j}:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=90,afade=t=in:d=0.03,adelay={ms}|{ms}[v{j}]')
-fil.append(''.join(f'[v{j}]' for j in range(len(FALAS))) + f'amix=inputs={len(FALAS)}:normalize=0,aecho=0.8:0.5:60:0.18,apad=whole_dur={END},atrim=0:{END},loudnorm=I=-15:TP=-2:LRA=6,asplit=2[v][vk]')
-fil.append('[s0][vk]sidechaincompress=threshold=0.02:ratio=5:attack=20:release=400:makeup=1[s]')   # efeitos abaixam sob a voz
+    ms = int(q(pl, lf) * 1000); fil.append(f'[{n + 1 + j}:a]aresample=48000,aformat=channel_layouts=stereo,silenceremove=start_periods=1:start_threshold=-45dB,highpass=f=90,afade=t=in:d=0.03,adelay={ms}|{ms}[v{j}]')
+fil.append(''.join(f'[v{j}]' for j in range(len(FALAS))) + f'amix=inputs={len(FALAS)}:normalize=0,aecho=0.8:0.5:60:0.18,apad=whole_dur={END},atrim=0:{END},loudnorm=I=-15:TP=-2:LRA=4,asplit=2[v][vk]')
+fil.append('[s0][vk]sidechaincompress=threshold=0.03:ratio=3:attack=40:release=700:makeup=1[s]')   # efeitos abaixam sob a voz
 # música do jogo a -33 LUFS (nunca acima — canal/padrao-audio.md), entra e sai em fade
 fil.append(f'[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{END},loudnorm=I=-33:TP=-9,afade=t=in:d=1.5,afade=t=out:st={END - 3:.2f}:d=2.6[m]')
 fil.append(f'[v][s][m]amix=inputs=3:normalize=0,afade=t=out:st={END - 1.6:.2f}:d=1.5,alimiter=limit=0.84:attack=3:release=60[o]')

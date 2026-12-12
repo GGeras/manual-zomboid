@@ -130,7 +130,9 @@
   "M_framepack3": "Skinned/BackPacks/M_CraftedFramepack_Lrg3.x",
   "M_satchel": "Skinned/BackPacks/M_Satchel_New.x",
   "M_chestrig": "Skinned/Clothes/Bob_ChestRig.x",
-  "M_garbagehand": "Skinned/BackPacks/GarbageBag_LHand.x"
+  "M_garbagehand": "Skinned/BackPacks/GarbageBag_LHand.x",
+  "M_beard_full": "Skinned/Beards/Bob_Beard_Full.x",
+  "M_hair_grungey": "Skinned/Hair/Bob_Hair_Grungey.x"
  },
  "tex": {
   "w_crowbar": "textures/weapons/1handed/Crowbar.png",
