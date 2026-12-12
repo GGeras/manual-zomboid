@@ -79,6 +79,8 @@ def main(aplicar):
         print('\n'.join(linhas)); return
     for pk, nomes in extrair.items():
         unpack.run(base + pk, TILES, lambda n, s=nomes: n in s)
+    if extrair:   # sem o meta.js dos sprites novos a prévia sai preta (tiles.js mede pelo meta)
+        import subprocess; subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'tiles_meta.py'), TILES], check=True)
     corpo = '\n'.join([INI] + linhas + [FIM])
     if INI in txt: txt = re.sub(re.escape(INI) + r'.*?' + re.escape(FIM), lambda _: corpo, txt, flags=re.S)
     else: txt = txt.replace('\n};\nexport const spritesDe', '\n' + corpo + '\n};\nexport const spritesDe')
