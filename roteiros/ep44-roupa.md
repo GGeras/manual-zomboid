@@ -6,7 +6,7 @@ status: rascunho
 nicho: Interior da casa
 build: B42.22
 fatos: [rou-cobre, rou-tabela, cost-defesa, rou-combate, arm-desconforto-soma, temp-roupa, rou-tecido, cost-segurou-furou, rou-peso-vestida, rou-lenta-peso, rou-desconforto-soma]
-video: roteiro v1.1 (11/12: peso e Carga pelo jar); sem cenas ainda
+video: rascunho v1 (12/12): projeto/ep44.cfg.js + ep44.js, quarto do casaDentro, voz provisória (Piper)
 ---
 
 # EP 44 — Roupa · ROTEIRO v1 (rascunho, 11/12/2026)
@@ -49,5 +49,7 @@ video: roteiro v1.1 (11/12: peso e Carga pelo jar); sem cenas ainda
 - **Zumbi:** mordida no braço (cena 0) com `acao.bite` (aprovado).
 
 ## Pendências
-- Silhueta do corpo: réplica da aba Proteção (regra 4.1) só com print da B42; sem print, silhueta simples com as partes acendendo.
+- ~~Silhueta do corpo~~ (12/12): réplica da aba Proteção feita do print `referencias/telas-do-jogo/aba-protecao-en.png` (regiões do próprio print em `projeto/assets/ui/protecao/`, textos de IG_UI.json PTBR); catálogo `tela.aba-protecao-en`.
+- Botas Militares: no jogo são só textura do corpo (`armyboots`), usadas no conjunto tanque. Calça de Couro tem malha (`Bob_Trousers`, textura `Trousers_Leather_Black`).
+- Cena 8 (calor) e 12 (frio): sem sol/neve na janela (luz constante, sem filtro global); moodle Calor e as peças de frio no modal.
 - Voz provisória (Piper) → prévia pelo `ferramentas\previa.bat 44`.

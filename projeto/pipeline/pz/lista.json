@@ -274,10 +274,10 @@
   "jacketlong_brownleather": "textures/Clothes/JacketLong/JacketLong_BrownLeather.png",
   "paddedjacket": "textures/Clothes/JacketPadded/PaddedJacket.png",
   "trousersmesh_fireman": "textures/Clothes/Trousers_Mesh/TrousersMesh_Fireman.png",
-  "trousersmesh_leather": "textures/Clothes/Trousers_Mesh/TrousersMesh_Leather.png",
   "suittrousersmesh_sheepskin": "textures/Clothes/SuitTrousers/SuitTrousersMesh_SheepSkin.png",
   "vest_catchervest_blue": "textures/Clothes/BulletVest/Vest_CatcherVest_Blue.png",
-  "icehockeygloves_black": "textures/Clothes/Armor/IceHockeyGloves_Black.png"
+  "icehockeygloves_black": "textures/Clothes/Armor/IceHockeyGloves_Black.png",
+  "trousers_leather_black": "textures/Clothes/Trousers_Mesh/Trousers_Leather_Black.png"
  },
  "fbx": {},
  "clips": {

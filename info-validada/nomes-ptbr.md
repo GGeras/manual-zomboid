@@ -60,6 +60,8 @@ Nome que não está aqui: confira em `Translate/PTBR` antes de usar e acrescente
 | Estado Geral do Corpo | não "Estado Corporal" |
 | Exercitar-se | botão |
 | Clique com o botão direito para exibir o menu Tratamento | rodapé |
+| Parte · Mordida · Arranhão · Bala | aba Proteção, cabeçalho (IG_UI.json IGUI_health_*, B42.22) |
+| Mão Esquerda · Mão Direita · Antebraço Esquerdo · Antebraço Direito · Braço Esquerdo · Braço Direito · Tórax · Abdômen · Cabeça · Pescoço · Virilha · Coxa Esquerda · Coxa Direita · Canela Esquerda · Canela Direita · Pé Esquerdo · Pé Direito | partes do corpo, abas Saúde e Proteção (IG_UI.json IGUI_health_*, B42.22) |
 | Distensão Muscular / Leve | painel de saúde |
 
 ## Menus de contexto (botão direito)

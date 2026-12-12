@@ -19,6 +19,14 @@ ITENS = {
   'bag_framepack3': ('Clothing/CraftedFramepack_Lrg3_Grnd', .8, 'auto', 'Clothes/Bag/CraftedFramepack_Lrg3'), 'frame_framepack3': ('Clothing/CraftedFrame_Lrg3_Grnd', .8, 'auto', 'Clothes/Bag/CraftedFramepacl_Lrg2'),
   # EP43 v3 (11/12): rádio em pé no móvel (model Radio + RadioBlack) e livro grande de mesa (PhotoBook = Book_CoffeeTable)
   'radio_black': ('Radio', .3, 'auto', 'RadioBlack'), 'book_coffeetable': ('Book_CoffeeTable', .3),
+  # EP44 (12/12): roupas no chão/cama = malha de chão do jogo (models_clothes.txt WorldStaticModel) + textura do clothingItem
+  'chao_jacket_fireman': ('Clothing/Bob_Jacket_Ground', .6, 'auto', 'Clothes/Jacket/Jacket_Fireman'), 'chao_jacket_camogreen': ('Clothing/Bob_Jacket_Ground', .6, 'auto', 'Clothes/Jacket/Jacket_CamoGreen'),
+  'chao_jacket_leather': ('Clothing/Bob_CoatArmy_Ground', .65, 'auto', 'Clothes/JacketLong/JacketLong_BrownLeather'), 'chao_jacket_sheepskin': ('Clothing/Bob_CoatArmy_Ground', .65, 'auto', 'Clothes/Jacket/Jacket_SheepSkin'),
+  'chao_jacket_padded': ('Clothing/Bob_Hoodie_Ground', .6, 'auto', 'Clothes/JacketPadded/PaddedJacket'),
+  'chao_trousers_fireman': ('Clothing/Bob_Trousers_Ground', .7, 'auto', 'Clothes/Trousers_Mesh/TrousersMesh_Fireman'), 'chao_trousers_leather': ('Clothing/Bob_Trousers_Ground', .7, 'auto', 'Clothes/Trousers_Mesh/Trousers_Leather_Black'),
+  'chao_trousers_sheepskin': ('Clothing/Bob_Trousers_Ground', .7, 'auto', 'Clothes/SuitTrousers/SuitTrousersMesh_SheepSkin'),
+  'chao_boots_army': ('Clothing/Boots_Ground', .32, 'auto', 'Clothes/Shoes_Socks_Textres/ArmyBoots'), 'chao_catchervest': ('Clothing/CatcherVest_Ground', .5, 'auto', 'Clothes/BulletVest/Vest_CatcherVest_Blue'),
+  'chao_icehockeygloves': ('Clothing/IceHockeyGloves_Ground', .3, 'auto', 'Clothes/Armor/IceHockeyGloves_Black'),
 }
 if __name__ == '__main__':
     media = sys.argv[1].rstrip('/' + chr(92)); args = sys.argv[2:]; so = args[args.index('--so') + 1:] if '--so' in args else None; todos = '--todos' in args
