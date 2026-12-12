@@ -156,7 +156,10 @@ window.__distZ = () => trajetos().map(tr => Math.min(...tr.map(q => q.d)).toFixe
 
 // ---------- cigarro (Bruno, 12/12): malha do jogo (Cigarette, textura cigarette_lit), isqueiro do jogo (LighterDisposable) ----------
 // na mão esquerda (Prop2, a que o Bob_IdleSmoke leva à boca) até a boca; ali passa para a boca (presa na cabeça, mesma posição) e a mão volta com o isqueiro
-const CIG_MAO = PZ.attach(S, 'Bip01_Prop2', PZ.propMesh('cigarette', 'cigarette_lit')); CIG_MAO.rotation.y = Math.PI;   // filtro na boca, brasa para fora (EP24)
+const CIG_MAO = (() => { const tmp = PZ.attach(S, 'Bip01_Prop2', PZ.propMesh('cigarette', 'cigarette_lit')); tmp.rotation.y = Math.PI;   // pega a pega do Bob_IdleSmoke (q 15)…
+  pose(S, { x: 0, z: 0, ry: 0, clip: ['s_smoke', 15, true] }); PZ.sync(S); S.g.updateMatrixWorld(true); const mao = S.pz.bones.Bip01_L_Hand;
+  const m = new THREE.Matrix4().copy(mao.matrixWorld).invert().multiply(tmp.matrixWorld), c = PZ.propMesh('cigarette', 'cigarette_lit');
+  m.decompose(c.position, c.quaternion, c.scale); mao.add(c); tmp.parent.remove(tmp); return c; })();   // …e prende no osso da mão esquerda (Bruno 12/12 00:19: o cigarro voava)
 // isqueiro: Zippo do jogo (objeto.zippoground, FireSource) em pé NA MÃO DIREITA (Bruno, 12/12): a mão tira do bolso, sobe até a ponta do cigarro, acende, desce e guarda
 await PZ.addModelos((await import('./assets/pz/itens/FireSource.js')).default);
 const ZIP = new THREE.Group(), ZIP_M = PZ.itemModel('zippoground', 'zippoground', .58); ZIP_M.rotation.x = -Math.PI / 2; ZIP.add(ZIP_M); scene.add(ZIP); ZIP.updateMatrixWorld(true);   // ~5,8 cm de altura, como o Zippo real
@@ -218,19 +221,32 @@ let TREME = 0; const tremor = f => TREME ? V(Math.sin(f * 7.1), Math.sin(f * 9.3
 { const cx = []; F.C.G.updateMatrixWorld(true); F.C.G.traverse(m => { if (m.isMesh && !m.userData.base && /^f_bushes/.test(m.userData.tile || '') && m.geometry.type === 'BoxGeometry') cx.push(m); });
   cx.forEach(m => { const w = m.getWorldPosition(new THREE.Vector3()); m.visible = false; m.userData.oculta = true; if (!naTrilha(w.x - P0.x, w.z - P0.z)) F.C.placa(m.userData.tile, w.x - P0.x, w.z - P0.z); }); }
 // chão perto dele (Bruno, 12/12 00:07–00:11 vazio): pedras, galhos, tronco, pinhas, cogumelos e tufos de capim do jogo em 3D (objetos de chão do catálogo)
-for (const lote of ['Material', 'MaterialWeapon', 'Junk', 'Food']) await PZ.addModelos((await import('./assets/pz/itens/' + lote + '.js')).default);
-const CHAO = [['stone', 1, 14], ['flatstone', 1, 8], ['limestone', .9, 6], ['chippedstone', .9, 6], ['twigs', 1.1, 22], ['pinecone', 1.1, 14], 
-  ['mushroomgeneric1', 1.1, 3], ['mushroomgeneric2', 1.1, 3], ['acorn_ground', 1.1, 4]];
-{ let k = 0; for (const [n, e, q] of CHAO) for (let i = 0; i < q; i++, k++) { if (!PZ.hasMesh(n)) break;
-  const a = RH(k + 1500) * Math.PI * 2, r = .75 + Math.pow(RH(k + 1510), .7) * 4.2, x = Math.cos(a) * r, z = Math.sin(a) * r; if (naTrilha(x, z) && Math.hypot(x, z) > 1.6) continue;
-  const o = PZ.itemModel(n, n, 1.94 * e * (.8 + RH(k + 1520) * .45)); o.position.set(P0.x + x, 0, P0.z + z); o.rotation.y = RH(k + 1530) * 6.28;
-  o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; if (/stone/.test(n)) { m.material = m.material.clone(); m.material.color.setRGB(.62, .6, .56); } } }); scene.add(o); } }   // pedra molhada, mais escura
+for (const lote of ['Material', 'MaterialWeapon', 'Junk', 'Food', 'FirstAid', 'AnimalPart', 'WaterContainer']) await PZ.addModelos((await import('./assets/pz/itens/' + lote + '.js')).default);
+// Bruno 12/12: variar tipo e item, nada do mesmo item lado a lado. [item, escala, peso no sorteio]
+const CHAO = [['stone', 1, 5], ['flatstone', 1, 3], ['limestone', .9, 2], ['chippedstone', .9, 2],                       // pedras
+  ['twigs', 1.1, 6], ['pinecone', 1.1, 4], ['acorn_ground', 1.1, 2],                                                      // galhos, pinhas, bolotas
+  ['mushroomgeneric1', 1.1, 2], ['mushroomgeneric2', 1.1, 2], ['mushroomgeneric3', 1.1, 1],                              // cogumelos
+  ['dandelion_ground', 1.2, 2], ['nettles_ground', 1.2, 2], ['thistle_ground', 1.2, 2], ['violets', 1.2, 2], ['chamomile', 1.2, 1],
+  ['commonmallow', 1.2, 1], ['blacksage', 1.2, 1], ['rosehips', 1.1, 1], ['fourleafclover', 1.2, 1], ['garlic', 1.1, .5],   // plantas do mato
+  ['chicken_feather', 1.1, .7], ['turkey_feather', 1.1, .5], ['bones_ground', 1, .5], ['rabbit_skull', 1, .4], ['deerdoe_skull', .9, .25],   // bicho morto, penas
+  ['snail_ground', 1.2, .5], ['tincanempty', 1, .35], ['beercanemptyworld', 1, .25]].filter(([n]) => PZ.hasMesh(n));     // lixo do apocalipse, raro
+const PESO = CHAO.reduce((a, c) => a + c[2], 0), sorteia = u => { let a = u * PESO; for (const c of CHAO) if ((a -= c[2]) <= 0) return c; return CHAO[0]; };
+const POSTOS = [];   // [x, z, item]
+const poe = (x, z, k) => { for (let tent = 0; tent < 6; tent++) { const c = sorteia(RH(k * 7 + tent + 2100));
+    if (POSTOS.some(([px, pz, n]) => Math.hypot(px - x, pz - z) < (n === c[0] ? 2.2 : .35))) continue;   // mesmo item: longe; qualquer item: sem encostar
+    POSTOS.push([x, z, c[0]]); const o = PZ.itemModel(c[0], c[0], 1.94 * c[1] * (.8 + RH(k + 2200) * .45)); o.position.set(P0.x + x, 0, P0.z + z); o.rotation.y = RH(k + 2300) * 6.28;
+    o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; if (/stone/.test(c[0])) { m.material = m.material.clone(); m.material.color.setRGB(.62, .6, .56); } } }); scene.add(o); return; } };
+for (let k = 0; k < 150; k++) { const a = RH(k + 1500) * Math.PI * 2, r = .75 + Math.pow(RH(k + 1510), .8) * 5.5, x = Math.cos(a) * r, z = Math.sin(a) * r;   // em volta de onde ele senta
+  if (naTrilha(x, z) && Math.hypot(x, z) > 1.6) continue; poe(x, z, k); }
+for (let k = 0; k < 170; k++) { const t = 1.5 + RH(k + 2500) * 13, lado = (RH(k + 2510) < .5 ? -1 : 1) * (.5 + Math.pow(RH(k + 2520), .9) * 3);   // ao longo da trilha (1ª pessoa andando: 00:22)
+  poe(DIR.x * t + LAT.x * lado, DIR.y * t + LAT.y * lado, k + 400); }
+F.C.G.traverse(m => { if (m.isMesh && /^d_floorleaves/.test(m.userData.tile || '')) { m.visible = false; m.userData.fora = true; } });   // folhas secas pintadas no chão: mancha pixelada (00:22)
 const PLACAS = []; F.C.G.updateMatrixWorld(true); F.C.G.traverse(m => { if (m.isMesh && m.userData.base && m.userData.tile) { m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox;
   PLACAS.push([m, m.parent.localToWorld(m.userData.base.clone()), (bb.max.x - bb.min.x) / 2 * Math.abs(m.scale.x)]); } });
 { const troca = new Map(); F.C.G.traverse(m => { if (!m.isMesh || m.material.type !== 'MeshBasicMaterial' || !m.material.map) return;
     let n = troca.get(m.material); if (!n) { const b = m.material; n = new THREE.MeshLambertMaterial({ map: b.map, transparent: b.transparent, alphaTest: b.alphaTest, side: b.side, depthWrite: b.depthWrite, opacity: b.opacity, polygonOffset: b.polygonOffset, polygonOffsetFactor: b.polygonOffsetFactor, polygonOffsetUnits: b.polygonOffsetUnits }); troca.set(b, n); }
     m.material = n; m.receiveShadow = true; if (m.userData.base) m.castShadow = true; }); }   // luz coerente (Bruno, 12/12): o mato e o chão recebem a luz da cena e as sombras
-PLACAS.forEach(([m]) => { if (/^vegetation_foliage/.test(m.userData.tile)) { m.visible = false; m.userData.fora = true; } });   // folhagem em mosaico (00:33): fora do curta
+PLACAS.forEach(([m]) => { if (/^(vegetation_foliage|d_floorleaves)/.test(m.userData.tile)) { m.visible = false; m.userData.fora = true; } });   // folhagem em mosaico (00:33): fora do curta
 // sprite ampliado com filtro 'nearest' vira mosaico de pixels (Bruno, 12/12: vegetação bugada): neste curta a ampliação é suave
 PLACAS.forEach(([m]) => { const t = m.material.map; if (t && t.magFilter !== THREE.LinearFilter) { t.magFilter = THREE.LinearFilter; t.needsUpdate = true; } });
 let MEDIR = null, OCULTAS = null; const OCULTAS_PLANO = {};
@@ -258,7 +274,7 @@ const p01 = (lf, len) => lf / Math.max(len, 1);
 const TAKES = [
   // 0 — MAPA, por cima: a clareira na chuva, ele pequeno sentado no meio; os zumbis saindo da mata. Desce devagar até ele.
   (lf, f, len) => { const p = mundo(f), k = sm(p01(lf, len)), alvo = V(p.x, .3, p.z);
-    olhar(alvo.clone().addScaledVector(BK, lerp(12, 6.5, k)).add(V(0, lerp(18, 8.5, k), 0)), alvo, f, 54); },
+    olhar(alvo.clone().addScaledVector(BK, lerp(24, 11, k)).add(V(0, lerp(12.5, 6.2, k), 0)), alvo, f, 46); },   // Bruno 12/12: mais distância que altura (ângulo raso pega a neblina em camadas)
   // 1 — 3ª PESSOA, baixa e de lado: sentado na lama, cabeça baixa, a chuva caindo nele
   (lf, f, len) => { const p = mundo(f), k = p01(lf, len), alvo = V(p.x, .55, p.z);
     olhar(alvo.clone().addScaledVector(LADO, lerp(2.4, 1.9, k)).addScaledVector(FW, 1.1).add(V(0, .05, 0)), alvo, f, 38, .006); },
