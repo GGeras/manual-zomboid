@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Capa do curta "Perdido na mata" (estilo 3D aprovado pelo Jose em 10/12: cena do próprio vídeo recomposta, frio + grão + vinheta).
+     Cena: out/capa-perdido-cena.png (epperdido.html em 33,8 s, 1080x1920). Foto: node capas/capa1p/foto.mjs capas/perdido/capa.html saida.jpg
+     Ideia: o DUPLO vermelho dele mesmo, deslocado (a voz que é ele), e o título é a fala dela: "EU SOU / VOCÊ." -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(file:///C:/Windows/Fonts/bahnschrift.ttf)}
+@font-face{font-family:C;src:url(file:///C:/Windows/Fonts/constani.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;position:relative;overflow:hidden;background:#000}
+.ab{position:absolute}
+#cena{left:-60px;top:330px;width:1200px;filter:brightness(.8) contrast(1.25) saturate(.62)}
+#duplo{left:-128px;top:300px;width:1200px;opacity:.38;filter:grayscale(1) brightness(1.4) contrast(1.8) sepia(1) saturate(8) hue-rotate(-40deg);mix-blend-mode:screen;
+  -webkit-mask-image:radial-gradient(330px 420px at 600px 330px,#000 40%,transparent 90%)}
+#verm{inset:0;background:#c41e1e;mix-blend-mode:multiply;opacity:0}
+#tinta{inset:0;background:#123047;mix-blend-mode:soft-light;opacity:.55}
+#topo{left:0;right:0;top:0;height:600px;background:linear-gradient(180deg,#000 0%,#000 55%,rgba(0,0,0,.7) 72%,rgba(0,0,0,0) 100%)}
+#base{left:0;right:0;bottom:0;height:860px;background:linear-gradient(0deg,#000 0%,rgba(0,0,0,.92) 28%,rgba(0,0,0,.55) 60%,rgba(0,0,0,0) 100%)}
+#vin{inset:0;background:radial-gradient(80% 60% at 50% 42%,rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 100%)}
+#chuva{inset:0;opacity:.22;background:repeating-linear-gradient(103deg,rgba(255,255,255,0) 0 22px,rgba(220,230,255,.55) 22px 23px,rgba(255,255,255,0) 23px 61px);
+  -webkit-mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.2))}
+#grao{inset:0;opacity:.14;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+.rod{left:0;right:0;top:250px;text-align:center;font-family:B;font-variation-settings:'wdth' 80,'wght' 600;font-size:32px;letter-spacing:18px;color:#a89d88}
+.rod i{font-style:normal;color:#d8443c}
+.dia{left:0;right:0;top:1150px;text-align:center;font-family:C;font-style:italic;font-size:62px;letter-spacing:6px;color:#e0d3c4;text-shadow:0 4px 22px rgba(0,0,0,.95)}
+.tit{left:0;right:0;top:1250px;text-align:center;font-family:B;font-variation-settings:'wdth' 75,'wght' 700;font-size:150px;line-height:.96;letter-spacing:3px;color:#f2ece0;
+  text-shadow:0 0 30px rgba(0,0,0,.95),0 6px 0 rgba(0,0,0,.6)}
+.tit b{color:#e3423a;font-weight:inherit;font-size:196px;position:relative;text-shadow:0 0 40px rgba(220,40,30,.5),0 6px 0 rgba(0,0,0,.6)}
+.tit b::after{content:'VOCÊ.';position:absolute;left:14px;top:8px;color:rgba(227,66,58,.28);filter:blur(2px);z-index:-1}
+.logo{left:50%;bottom:44px;width:260px;transform:translateX(-50%)}
+</style></head><body>
+<img id="cena" class="ab" src="../../out/capa-perdido-cena.png">
+<img id="duplo" class="ab" src="../../out/capa-perdido-cena.png">
+<div id="tinta" class="ab"></div><div id="chuva" class="ab"></div>
+<div id="topo" class="ab"></div><div id="base" class="ab"></div><div id="vin" class="ab"></div><div id="grao" class="ab"></div>
+<div class="ab rod">NOVO <i>·</i> CURTA EM 3D</div>
+<div class="ab dia">quantos dias…?</div>
+<div class="ab tit">EU SOU<br><b>VOCÊ.</b></div>
+<img class="ab logo" src="../../assets/logo/logo-horizontal-3x1.png">
+</body></html>

@@ -107,6 +107,38 @@ Nada novo foi criado: só itens e APIs que já existem (`floresta`, `rain`, `rai
 - Trilha estável: base de chuva/vento/gemidos no mesmo nível o vídeo todo; variação de volume 3,5 LU.
 - Som no quadro da ação: trovão no clarão, passos no ritmo do `s_walkslow`; efeitos abaixam sob a voz; volume final -16 LUFS, pico -1,5 dBTP, música -33 LUFS.
 
+## Capa e publicação (proposta, 13/12 — publicar só com o ok do Jose)
+
+**Capa:** `referencias/capas/finais/curta-perdido.jpg` (estilo 3D aprovado em 10/12). Cena dos 33,8 s re-renderizada com a brasa do cigarro no rosto
+(`projeto/capas/perdido/cena.mjs`), duplo vermelho dele deslocado (a outra voz), título com a fala dela: **EU SOU / VOCÊ.**, linha "quantos dias…?",
+"NOVO · CURTA EM 3D" e logo. Montagem: `projeto/capas/perdido/capa.html` → `node capas/capa1p/foto.mjs capas/perdido/capa.html saida.jpg`.
+
+**Horário:** 18h30 (terça ou quarta), mesmo horário nas 3 redes.
+
+**YouTube Shorts**
+- Título: `Sozinho na mata com zumbis… e uma voz na cabeça | Curta 3D (B42)`
+- Descrição:
+  > Quantos dias…? Ele já nem sabe. Perdido na mata, na chuva, com os mortos atrás — e alguém respondendo dentro da cabeça dele.
+  > Curta em 3D feito com modelos, sons e música do próprio Project Zomboid (Build 42).
+  > Se inscreve pra ver os próximos curtas.
+  > Jogo: https://projectzomboid.com
+  > Canal de fã, sem ligação com a The Indie Stone.
+  > #projectzomboid #zomboid #curta3d #zumbi #shorts
+
+**Instagram Reels**
+> Quantos dias você aguentaria sozinho na mata… antes de começar a ouvir outra voz?
+> ▪ perdido na chuva, longe da estrada
+> ▪ os mortos atrás, sem pressa
+> ▪ uma voz que responde tudo o que ele pensa
+> Curta em 3D com modelos, sons e música do próprio Project Zomboid (B42).
+> E você: quantos dias aguentaria antes de ouvir a outra voz?
+> Salva e manda pra quem joga com você.
+> Canal de fã, sem ligação com a The Indie Stone.
+> #projectzomboid #zomboid #pz #zumbi #curta3d #sobrevivencia #b42
+
+**TikTok**
+> Perdido na mata, os mortos atrás… e uma voz na cabeça. Quantos dias você aguentaria? #projectzomboid #zomboid #zumbi #curta3d
+
 ## Para o Jose decidir
 1. Itens **a revisar** usados: o Bruno pediu para seguir com o que existe (12/12).
 2. Cartela final: hoje termina no preto.
