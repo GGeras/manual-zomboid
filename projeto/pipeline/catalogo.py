@@ -125,14 +125,14 @@ def _sp(v):
 
 def sprites_movel(o):
     """todos os sprites de um objeto de moveis.js (direções, porta aberta, estados da janela)"""
-    out = [s for v in o['d'].values() for s in _sp(v)] + list(o.get('ab', {}).values()) + [x for e in o.get('est', {}).values() for x in e.values()]
+    out = [s for v in o['d'].values() for s in _sp(v)] + [s for v in o.get('ab', {}).values() for s in _sp(v)] + [x for e in o.get('est', {}).values() for x in e.values()]
     return list(dict.fromkeys(out))
 
 
 def sprites_previa(o):
     """sprites que aparecem na prévia (direção da frente, porta aberta, estados da janela, textura da porta 3D)"""
     d = next(x for x in ('S', 'E', 'W', 'N', '-') if x in o['d'])
-    out = _sp(o['d'][d]) + list(o.get('ab', {}).values()) + [x for e in o.get('est', {}).values() for x in e.values()]
+    out = _sp(o['d'][d]) + [s for v in o.get('ab', {}).values() for s in _sp(v)] + [x for e in o.get('est', {}).values() for x in e.values()]
     out += [v['tex'] for v in (o.get('m3d') or {}).values() if v and 'glb' in v and '/' not in v['tex']]
     if o['tipo'] == 'escada':
         out = [s for v in o['d'].values() for s in _sp(v)]
@@ -337,6 +337,12 @@ def inventario():
         add('%s.%s' % (cat, n), n, cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else '') + (''.join(l for l in prev.splitlines() if 's_tosleep' in l) if n == 'COLCHAO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'ARBUSTO'" in l) if n == 'ARBUSTO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'neblina'" in l or 'CEN.neblina(' in l) if n == 'neblina' else ''), usos(r'neblina\(' if n == 'neblina' else palavra(n)),   # neblina(): a função do jogo, não a camada clima('neblina')
             'video' if cat == 'clima' else 'imagem')
 
+    # lugares montados na Sandbox (assets/sandbox/<fn>.cena.json, 12/12): mapa na aba Mapas pelo montarSandbox (cena.js), como no vídeo
+    for f in sorted(glob.glob(os.path.join(PROJ, 'assets', 'sandbox', '*.cena.json'))):
+        n = os.path.basename(f)[:-len('.cena.json')]
+        txt = open(f, encoding='utf-8').read()
+        add('cenario.sb_' + n, json.loads(txt)['nome'], 'cenario', 'assets/sandbox/' + os.path.basename(f), txt, [], 'imagem')
+
     # texturas de cenário do jogo (texturas.js, frente mega 07/12; entrou em 11/12 sem as que os cenario.base_* já cobrem): um item por grupo de
     # ladrilhos; hash = linha + desenho (PNG) de cada sprite
     for m in re.finditer(r"^\s{2}(\w+): \{ nome: '([^']+)', grupo: '([^']+)', tipo: '(\w+)', p: '(\w+)', ids: \[([^\]]*)\], fonte: '([^']*)' \},$", ler('texturas.js'), re.M):
@@ -490,6 +496,27 @@ def inventario():
 CODIGO = {'objeto.arvore', 'objeto.ARBUSTO', 'objeto.arbustoFruta', 'objeto.collector', 'objeto.bottle', 'objeto.itPlanks', 'objeto.itBags'}
 
 
+_PARTES = None
+
+
+def moveis_partes():
+    """sprite da frente -> ({lado: [[sprite, x, y], ...]}, lado do sprite), só dos móveis de mais de um ladrilho (assets/tiles/moveis.js)."""
+    global _PARTES
+    if _PARTES is None:
+        _PARTES = {}
+        for linha in open(os.path.join(PROJ, 'assets', 'tiles', 'moveis.js'), encoding='utf-8'):
+            m = re.match(r'"(\w+)":(\{.*\}),?$', linha.strip())
+            if not m:
+                continue
+            d = json.loads(m.group(2)).get('d') or {}
+            if not any(isinstance(v, list) and len(v) > 1 for v in d.values()):
+                continue
+            base = next((l for l, v in d.items() if isinstance(v, list) and any(p[0] == m.group(1) for p in v)), None)
+            if base:
+                _PARTES[m.group(1)] = ({l: v for l, v in d.items() if isinstance(v, list)}, base)
+    return _PARTES
+
+
 def cenas(itens):
     """Campo "cena": como o item entra numa cena (Sandbox -> .cena.json -> vídeo, projeto/cena.js) e onde já funciona
     ("em"). Sem o campo = o item não se coloca numa cena (ação, efeito, tela, som, clima, lugar pronto).
@@ -509,8 +536,13 @@ def cenas(itens):
             c = {'como': 'malha', 'arq': 'itens/' + arq.split('/')[-1].split('.js')[0], 'malha': nome, 'em': tudo}
         elif cat == 'objeto' and arq.startswith('assets/pz/models.js#'):
             c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
-        elif arq.startswith('assets/tiles/orient.js#'):
-            c = {'como': 'sprite', 'sprite': nome, 'em': tudo}
+        elif arq.startswith(('assets/tiles/orient.js#', 'assets/tiles/moveis.js#')):   # móvel = sprite do jogo (a Sandbox monta todos)
+            c = {'como': 'sprite', 'sprite': arq.split('#')[1], 'em': tudo}
+            partes = moveis_partes().get(c['sprite'])
+            if partes:   # móvel de vários ladrilhos (cama, sofá): todas as partes, por lado, como a SpriteGridPos do jogo
+                c['partes'], c['base'] = partes
+        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#arvores.'):   # árvore do jogo por espécie (vegetacao.js)
+            c = {'como': 'codigo', 'peca': 'arvore_' + arq.split('.')[-1], 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#') and not re.match(r'[MF]_', nome):   # roupa, corpo e cabelo só no boneco
             c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#'):   # roupa, mochila e cabelo: soltos, na pose de repouso

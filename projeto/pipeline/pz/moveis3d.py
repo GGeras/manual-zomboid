@@ -349,22 +349,48 @@ def fechar_bordas(cor, pronto, faixa=6):
             cheio |= novo
 
 
-def montar(caixas, vistas):
-    faces = [[pintar(caixas, k, i, vistas) for i in range(6)] for k in range(len(caixas))]
-    # empacota em prateleiras de 512 px com 2 px de folga
+# ---------- acabamento das juntas (12/12): peça encostada na vizinha (balcão com balcão, cama com criado) sem risco na emenda ----------
+JUNTA = 3      # px da borda da face que repetem o de dentro quando a borda está no limite do ladrilho (o contorno escuro do desenho sai)
+MARGEM = 2     # px de margem em volta de cada face no atlas, com a cor da borda (o filtro e o mipmap não puxam preto/transparente)
+
+def _limite(e, n):
+    """A coordenada e (x ou z) está na borda externa do grupo de n ladrilhos (centrado em 0)?"""
+    return abs(abs(e) - n / 2) < .02
+
+def juntas(img, b, i, pe=(1, 1)):
+    """Repete a faixa de dentro na borda da face que encosta no ladrilho vizinho. Ordem das faces: +x -x +y -y +z -z."""
+    x0, x1, y0, y1, z0, z1 = b
+    nx, nz = pe
+    a = np.array(img)
+    if a.shape[0] <= 2 * JUNTA + 1 or a.shape[1] <= 2 * JUNTA + 1:
+        return img
+    # (coordenada da 1ª coluna, da última, n do eixo) ; linhas só no tampo/fundo (eixo z)
+    col = {0: (z1, z0, nz), 1: (z0, z1, nz), 2: (x0, x1, nx), 3: (x0, x1, nx), 4: (x0, x1, nx), 5: (x1, x0, nx)}[i]
+    lin = {2: (z0, z1), 3: (z1, z0)}.get(i)
+    k = JUNTA
+    if _limite(col[0], col[2]): a[:, :k] = a[:, k:k + 1]
+    if _limite(col[1], col[2]): a[:, -k:] = a[:, -k - 1:-k]
+    if lin and _limite(lin[0], nz): a[:k] = a[k:k + 1]
+    if lin and _limite(lin[1], nz): a[-k:] = a[-k - 1:-k]
+    return Image.fromarray(a, 'RGBA')
+
+def empacotar(caixas, faces):
+    """faces[k][i] (já com as juntas) → atlas de 512 px com MARGEM esticada em volta de cada face; UV = a face exata."""
+    m = MARGEM
     todas = sorted(((f.height, k, i) for k, fs in enumerate(faces) for i, f in enumerate(fs)), reverse=True)
     x = y = linha = 0
     lugar = {}
     for _, k, i in todas:
         f = faces[k][i]
-        if x + f.width + 2 > 512:
+        if x + f.width + 2 * m > 512:
             x, y, linha = 0, y + linha, 0
-        lugar[k, i] = (x + 1, y + 1)
-        x, linha = x + f.width + 2, max(linha, f.height + 2)
-    atlas = Image.new('RGBA', (512, y + linha), (0, 0, 0, 0))
+        lugar[k, i] = (x + m, y + m)
+        x, linha = x + f.width + 2 * m, max(linha, f.height + 2 * m)
+    atlas = np.zeros((y + linha, 512, 4), np.uint8)
     for (k, i), (px, py) in lugar.items():
-        atlas.paste(faces[k][i], (px, py))
-    H = atlas.height
+        f = np.array(faces[k][i])
+        atlas[py - m:py + f.shape[0] + m, px - m:px + f.shape[1] + m] = np.pad(f, ((m, m), (m, m), (0, 0)), mode='edge')
+    H = atlas.shape[0]
     saida = []
     for k, b in enumerate(caixas):
         uv = []
@@ -375,8 +401,30 @@ def montar(caixas, vistas):
         x0, x1, y0, y1, z0, z1 = (float(v) for v in b)
         saida.append([*[round(v, 4) for v in (x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)], uv])
     buf = io.BytesIO()
-    atlas.save(buf, 'PNG', optimize=True)
+    Image.fromarray(atlas, 'RGBA').save(buf, 'PNG', optimize=True)
     return saida, 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+
+def montar(caixas, vistas):
+    faces = [[juntas(pintar(caixas, k, i, vistas), caixas[k], i, PE) for i in range(6)] for k in range(len(caixas))]
+    return empacotar(caixas, faces)
+
+def reacabar():
+    """--reacabar: refaz só o atlas do moveis3d.json que já existe (juntas + margem), sem medir as peças de novo."""
+    f = os.path.join(TILES, 'moveis3d.json')
+    d = json.load(open(f, encoding='utf-8'))
+    for nome, mo in d['modelos'].items():
+        at = Image.open(io.BytesIO(base64.b64decode(mo['tex'].split(',', 1)[1]))).convert('RGBA')
+        W, H = at.size
+        caixas, faces = [], []
+        for w, h, dd, cx, cy, cz, uv in mo['caixas']:
+            b = [cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2, cz - dd / 2, cz + dd / 2]
+            caixas.append(b)
+            faces.append([juntas(at.crop((round(u0 * W), round((1 - v1) * H), round(u1 * W), round((1 - v0) * H))), b, i, tuple(mo.get('pe', (1, 1))))
+                          for i, (u0, v0, u1, v1) in enumerate(uv)])
+        mo['caixas'], mo['tex'] = empacotar(caixas, faces)
+    with open(f, 'w', encoding='utf-8', newline='\n') as fh:
+        json.dump(d, fh, separators=(',', ':'))
+    print(len(d['modelos']), 'modelos com o atlas refeito;', os.path.getsize(f) // 1024, 'KB')
 
 
 def vistas_de(lados):
@@ -523,4 +571,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    reacabar() if '--reacabar' in sys.argv else main()

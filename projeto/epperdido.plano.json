@@ -1,0 +1,53 @@
+{
+ "id": "perdido",
+ "titulo": "Perdido na mata",
+ "roteiro": "roteiros/curta-perdido-na-mata.md",
+ "fps": 24,
+ "look": "chuva-fria",
+ "fim": 39.4,
+ "saida": "perdido",
+ "html": "epperdido.html",
+ "trilha": "epperdido.sfx.py",
+ "audio": "out/perdido-sfx.wav",
+ "logo_fim": true,
+ "vozes": {
+  "a": {"estilo": "firme", "arquivo": "out/perdido-voz2/{id}.wav"},
+  "b": {"estilo": "sussurro", "arquivo": "out/perdido-voz2/{id}.wav"}
+ },
+ "planos": [
+   {"t": 0, "camera": "longe", "nota": "mapa: a clareira na chuva, ele sentado no meio, os zumbis saindo da mata; desce até ele"},
+   {"t": 3.8, "camera": "lado", "nota": "sentado na lama, cabeça baixa, a chuva nele"},
+   {"t": 7.3, "camera": "olhos", "movimentos": [[14, 30, -0.85, 0], [58, 34, 1.6, 0], [104, 18, -0.75, 0], [20, 40, 0, 0.22], [100, 18, 0, -0.22]], "nota": "1ª pessoa sentado: olha para a esquerda, para a direita… só árvore; mão e joelho no quadro"},
+   {"t": 11.7, "camera": "zumbi", "zumbi": 8, "nota": "pelos olhos de um zumbi: ele ao fundo, sentado"},
+   {"t": 15.6, "camera": "frente", "nota": "levanta devagar, olha para trás; relâmpago e trovão"},
+   {"t": 19.4, "camera": "rosto", "nota": "o cigarro: leva à boca, acende, a chama ilumina o rosto"},
+   {"t": 22.9, "camera": "andando", "nota": "1ª pessoa andando para dentro da mata: ombros e botas"},
+   {"t": 26.1, "camera": "longe", "dist": [10, 12], "altura": [11, 14], "lente": 54, "recuo": 2.5, "nota": "mapa: ele entra na mata, os zumbis atrás em leque"},
+   {"t": 30.5, "camera": "medo", "nota": "para, mãos na cabeça; os zumbis aparecem atrás; a câmera fecha e treme"},
+   {"t": 35.3, "camera": "longe", "dist": [6, 10], "altura": [7, 18], "lente": 50, "preto": 45, "nota": "a câmera sobe, ele some entre as árvores; vai para o preto"}
+  ],
+ "falas": [
+   {"id": "a0", "voz": "a", "t": 1.0, "texto": "Quantos dias...?", "layout": "Quantos:n / DIAS...?:g"},
+   {"id": "b0", "voz": "b", "t": 2.95, "texto": "Você sabe quantos.", "layout": "você sabe / quantos.:g"},
+   {"id": "a1", "voz": "a", "t": 5.2, "texto": "Já nem sei.", "layout": "~ Já nem / sei.:n"},
+   {"id": "a2", "voz": "a", "t": 7.6, "texto": "Era só seguir a estrada.", "layout": "Era só seguir a / ESTRADA.:g"},
+   {"id": "b2", "voz": "b", "t": 9.6, "texto": "E você saiu dela.", "layout": "e você saiu / dela.:g"},
+   {"id": "a3", "voz": "a", "t": 12.0, "texto": "Esquerda... direita...", "layout": "< esquerda...:n / > direita...:n"},
+   {"id": "a6", "voz": "a", "t": 14.6, "texto": "Eu canso.", "layout": "~ Eu / canso.:n"},
+   {"id": "b5", "voz": "b", "t": 15.85, "texto": "Então fica... descansa.", "layout": "então fica... / descansa.:g"},
+   {"id": "a7", "voz": "a", "t": 18.35, "texto": "Levanta.", "layout": "LEVANTA.:G"},
+   {"id": "a9", "voz": "a", "t": 20.15, "texto": "Último.", "layout": "~ ÚLTIMO.:g"},
+   {"id": "b7", "voz": "b", "t": 22.4, "texto": "Faz durar.", "layout": "faz / durar.:g"},
+   {"id": "a11", "voz": "a", "t": 24.6, "texto": "Um passo.", "layout": "Um / PASSO.:g"},
+   {"id": "b8", "voz": "b", "t": 25.85, "texto": "Mais um.", "layout": "mais / um.:G"},
+   {"id": "a13", "voz": "a", "t": 27.9, "texto": "Se eu parar...", "layout": "~ Se eu / parar...:n"},
+   {"id": "b9", "voz": "b", "t": 29.35, "texto": "...eles te alcançam.", "layout": "...eles te / alcançam.:g"},
+   {"id": "a14", "voz": "a", "t": 31.45, "texto": "Cala a boca.", "layout": "Cala a / BOCA.:g"},
+   {"id": "b11", "voz": "b", "t": 32.45, "texto": "Você ouviu eles.", "layout": "você ouviu / eles.:g"},
+   {"id": "a15", "voz": "a", "t": 33.6, "texto": "Cala a boca!", "layout": "CALA:G / A:n / BOCA!:G"},
+   {"id": "b12", "voz": "b", "t": 34.55, "texto": "Eu sou você.", "layout": "eu sou:n / você.:H", "centro": true},
+   {"id": "a16", "voz": "a", "t": 36.1, "texto": "Eu tô ficando louco.", "layout": "Eu tô ficando / LOUCO.:G"},
+   {"id": "b13", "voz": "b", "t": 37.55, "texto": "Ficando?", "layout": "ficando?:G"},
+   {"id": "b14", "voz": "b", "t": 38.45, "texto": "Eu tô aqui.", "layout": "~ eu tô / aqui.:G"}
+  ]
+}

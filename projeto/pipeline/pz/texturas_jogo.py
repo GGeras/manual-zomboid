@@ -15,8 +15,23 @@ PACKS = ('Tiles2x.floor.pack', 'Tiles2x.pack')
 FORA = re.compile(r'decoration|detailing|cutaways|_on$|special')
 INI, FIM = '  // --- gerado por pipeline/pz/texturas_jogo.py (não editar à mão) ---', '  // --- fim do bloco gerado ---'
 N = 8
+# 2ª leva (12/12): texturas principais fora de floors_/walls_/roofs_/blends_
+EXTRA = re.compile(r'^(street_curbs_01\w*|street_trafficlines_\w+|construction_01|carpentry_0[123]|e_newgrass_1(_depth)?|e_roof_snow_30_01|floor_carpet_motif|fixtures_stairs_01)$')
 
+PT = {'dark_grass': 'grama escura', 'dirt': 'terra', 'gravel': 'cascalho', 'light_grass': 'grama clara', 'medium_grass': 'grama média',
+      'sand': 'areia', 'street': 'asfalto', 'white_faded': 'branca apagada', 'white_full': 'branca', 'yellow_faded': 'amarela apagada', 'yellow_full': 'amarela'}
 def classe(p):
+    if p.startswith('street_curbs'):
+        b = re.search(r'blend_(\w+)$', p); d = ' diagonal' + (' 2' if p.endswith('_2') else '') if '_diag' in p else ''
+        return 'estrada', 'chao', 'Meio-fio%s%s' % (d, ' com ' + PT[b.group(1)] if b else '')
+    if p.startswith('street_trafficlines'):
+        return 'estrada', 'chao', 'Faixa de rua' + (' no meio-fio (%s)' % PT[p.split('curb_')[1]] if 'curb_' in p else '')
+    if p.startswith('construction_01'): return 'construção', 'parede', 'Construção do jogador (tábuas)'
+    if p.startswith('carpentry'): return 'construção', 'parede', 'Carpintaria do jogador (%s)' % p[-2:]
+    if p.startswith('e_newgrass'): return 'grama/terra/areia/argila', 'chao', 'Grama' + (' (profundidade)' if 'depth' in p else '')
+    if p.startswith('e_roof_snow_30'): return 'neve', 'telhado', 'Neve no telhado 30°'
+    if p.startswith('floor_carpet_motif'): return 'piso interior', 'chao', 'Carpete estampado'
+    if p.startswith('fixtures_stairs'): return 'construção', 'parede', 'Escadas'
     num = (re.search(r'_(\d+)$', p) or [None, ''])[1]; num = ' (%s)' % num if num else ''
     q = ' queimado' if 'burnt' in p else ''
     a30 = ' 30°' if '_30_' in p else ''
@@ -60,7 +75,7 @@ def main(aplicar):
     for pk in PACKS:
         for n in unpack.run(base + pk, None, only_list=True):
             m = re.match(r'((?:floors|walls|roofs|blends)_\w*?)_?(\d+)$', n)
-            if m and not FORA.search(m.group(1)): grp[m.group(1)][pk].add(int(m.group(2)))
+            if m and not FORA.search(m.group(1)) or (m2 := re.match(r'(.+?)_?(\d+)$', n)) and EXTRA.match(m2.group(1)) and (m := m2): grp[m.group(1)][pk].add(int(m.group(2)))
     linhas, extrair = [], collections.defaultdict(set)
     for p in sorted(grp):
         if p in ja: continue

@@ -370,6 +370,12 @@ function movelJogo(nome) {
   const fora = o && (o.tipo === 'porta' && /fences|garage/.test(nome)), chao = fora ? CEN.PISO.grama : CEN.PISO.madeira;
   C.chao(chao, -4, -4, 4, 4);
   if (!o) { C.obj(nome, 0, 0, { w: .9, d: .9 }); }
+  else if (o.garagem) {   // portão de garagem: as 3 peças do jogo (GarageDoor 1/2/3) lado a lado na parede W; fechado e aberto (4/5/6)
+    const lado = l => pecas(l).map(([n, , j]) => C.parede('W', n, 0, 1 - j, { off: .02 }));
+    const fe = lado(o.d.W), ab = o.ab && o.ab.W ? lado(o.ab.W) : [];
+    h = 7; ci = -.6;
+    if (ab.length) { FR = 90; anima = f => { fe.forEach(m => { m.visible = f < 45; }); ab.forEach(m => { m.visible = f >= 45; }); }; }
+  }
   else if (o.tipo === 'porta' || o.tipo === 'janela') {
     const W = PAREDE_JOGO.W, spr = o.d.W, m3 = o.m3d && temPorta3d(o.m3d.W) && o.m3d.W;
     if (!fora) for (let j = -1; j <= 1; j++) C.parede('W', j ? W[0] : W[o.tipo === 'porta' ? 1 : 2], 0, j);

@@ -6,7 +6,7 @@
     "id": "primeira_pessoa",
     "nome": "1ª pessoa",
     "pergunta": "Onde ficam os olhos e como a câmera se mexe?",
-    "definicao": "Olho no osso Bip01_Head; olhar com mola; perspectiva trocada só na página (engine.js não muda). Uma parte do corpo sempre visível."
+    "definicao": "Olho no osso Bip01_Head; olhar com mola; perspectiva trocada só na página (engine.js não muda). Uma parte do corpo sempre visível. Andando: olho 14 cm à frente da cabeça (escondida), olhando para baixo, ombros e botas no quadro."
    },
    {
     "id": "primeira_pessoa_balanco",
@@ -18,31 +18,31 @@
     "id": "lente",
     "nome": "Campo de visão (lente)",
     "pergunta": "Que abertura cada câmera usa?",
-    "definicao": ""
+    "definicao": "1ª pessoa parado 72–74°, andando 86°. 3ª pessoa: rosto 38°, corpo inteiro 46°. Mapa/longe 46–54°. Plano de medo fecha a lente (44° → 34°)."
    },
    {
     "id": "terceira_pessoa",
     "nome": "3ª pessoa",
     "pergunta": "Distância, altura e movimento ao seguir o sobrevivente?",
-    "definicao": ""
+    "definicao": "Baixa e perto: 1,9–2,4 m de lado, ou 1,15–1,45 m no rosto, na altura do alvo. Leve balanço de câmera na mão; nunca parada."
    },
    {
     "id": "camera_longe",
     "nome": "Câmera de longe",
     "pergunta": "Que enquadramento mostra o lugar?",
-    "definicao": ""
+    "definicao": "Mais distância que altura (ex.: 24 m atrás e 12 m de altura, descendo devagar até ele): o ângulo raso mostra a neblina em camadas."
    },
    {
     "id": "cortes",
     "nome": "Cortes e movimentos",
     "pergunta": "Quando cortar e como a câmera se move entre planos?",
-    "definicao": ""
+    "definicao": "Uma linha do tempo contínua (personagens andam no mundo); cada plano só escolhe a câmera. Alternar longe → perto → 1ª pessoa; plano pelos olhos do zumbi para tensão. No corte, só o plano novo (sem fantasma do desfoque de movimento)."
    },
    {
     "id": "tremor",
     "nome": "Tremor de câmera",
     "pergunta": "Quando a câmera treme?",
-    "definicao": "Câmera estável; tremor só em plano de medo."
+    "definicao": "Câmera estável; tremor só em plano de medo, subindo aos poucos dentro do plano (nunca de uma vez)."
    }
   ]
  },
@@ -53,13 +53,13 @@
     "id": "resolucao",
     "nome": "Resolução",
     "pergunta": "Em que tamanho sai?",
-    "definicao": "1080×1920 (limite do Reels), nunca acima: sem 4K e sem escala 2. Qualidade vem de luz, nitidez e bitrate (--crf 16 --preset slow)."
+    "definicao": "Regra: rascunho/prévia 480p; final 1080×1920 (limite do Reels/Shorts), nunca acima: sem 4K e sem escala 2. Qualidade vem de luz, nitidez e bitrate (--crf 16 --preset slow)."
    },
    {
     "id": "quadros",
     "nome": "Quadros por segundo",
     "pergunta": "Qual a taxa do vídeo?",
-    "definicao": "30 quadros por segundo."
+    "definicao": "Livre: 24, 30 ou 60 fps, o que servir melhor ao vídeo (24 = cinema com desfoque de movimento; 60 = ação fluida)."
    },
    {
     "id": "luz",
@@ -68,16 +68,22 @@
     "definicao": "Constante: definida uma vez (EP.luz) e não muda no meio do vídeo. Só muda se o roteiro pedir e então fica fixa. Luz local sai de uma fonte visível do cenário."
    },
    {
+    "id": "brilho",
+    "nome": "Brilho mínimo e máximo",
+    "pergunta": "Quão escuro ou claro o vídeo pode ficar?",
+    "definicao": "Brilho médio (Y, 0–255) do vídeo entre 55 e 85; cada 0,5 s entre 35 e 140. Exceções: preto proposital (fade/corte, Y < 20) e clarão de até 0,5 s. Pensado para celular. Conferir com python ferramentas/medir_video.py."
+   },
+   {
     "id": "cor",
     "nome": "Cor e contraste",
     "pergunta": "Usa filtro de cor?",
-    "definicao": "Sem filtro de cor sobre a tela inteira; cor e contraste vêm do ambiente e das fontes de luz."
+    "definicao": "Vídeo 3D pode usar filtro, cor de cinema e efeitos de lente: o objetivo é o take cinematográfico. Limite é o brilho (ponto Brilho)."
    },
    {
     "id": "acabamento",
     "nome": "Acabamento",
     "pergunta": "Que acabamento todos os planos levam?",
-    "definicao": "Mesmo grão e vinheta em tudo; sombra de contato no chão."
+    "definicao": "Grão e vinheta iguais no vídeo todo; sombra de contato no chão. Cinema: halation nas luzes, aberração leve, desfoque de movimento (pipeline/cinema.py)."
    },
    {
     "id": "hora",
@@ -89,7 +95,7 @@
     "id": "clima",
     "nome": "Clima visto de perto",
     "pergunta": "Como chuva e neblina aparecem de frente?",
-    "definicao": ""
+    "definicao": "Neblina a partir do assunto (ele nítido, o fundo some). Relâmpago: céu e névoa acendem azulados, sombra dura, piscos irregulares, quase nada de branco na tela; trovão no mesmo quadro."
    }
   ]
  },
@@ -112,7 +118,7 @@
     "id": "objetos_fixos",
     "nome": "Objetos fixos e apoiados",
     "pergunta": "Como os objetos se comportam?",
-    "definicao": "Não piscam, não somem e não trocam de lugar no take; apoiados na superfície real, sem flutuar nem afundar; no chão, deitados na maior face."
+    "definicao": "Não piscam, não somem e não trocam de lugar no take; apoiados na superfície real, sem flutuar nem afundar; no chão, deitados na maior face. Mato que tapa a câmera em qualquer momento do plano sai do plano inteiro (sumir só um trecho = piscar)."
    },
    {
     "id": "elementos",
@@ -135,25 +141,25 @@
     "id": "aparencia",
     "nome": "Aparência",
     "pergunta": "Como é o sobrevivente?",
-    "definicao": "Sempre igual: jaqueta verde, camiseta clara, jeans, bota e mochila marrons."
+    "definicao": "Vídeos de dicas: sempre igual (jaqueta verde, camiseta clara, jeans, bota e mochila marrons). Curta/história 3D: personagens, roupas e visual livres (EP.visual); opções na Central em implementação futura."
    },
    {
     "id": "integracao",
     "nome": "Integração na luz",
     "pergunta": "Como não parecer recortado?",
-    "definicao": "Brilho próprio baixo (sobrevivente ~0,035; zumbi ~0,07), luz quente de borda vinda da fonte e sombra de contato."
+    "definicao": "Brilho próprio baixo (sobrevivente ~0,035; zumbi ~0,07), luz quente de borda vinda da fonte e sombra de contato. Luz no rosto vem de fonte visível na cena (chama, brasa)."
    },
    {
     "id": "maos",
     "nome": "Itens na mão",
     "pergunta": "Como o item é segurado?",
-    "definicao": "Malha do jogo presa ao osso da mão ou das costas, nunca solta. Pega testada só no taco; faca, armas e ferramentas a conferir."
+    "definicao": "Malha do jogo presa ao osso da mão ou das costas, nunca solta. Objeto pequeno (cigarro) preso nos ossos dos dedos (Finger0/Finger1): a peça de mão do jogo (Prop2) ficava 37 cm longe. Pega testada no taco, cigarro e Zippo; faca, armas e ferramentas a conferir."
    },
    {
     "id": "acoes",
     "nome": "Ações",
     "pergunta": "Quando o personagem faz uma ação?",
-    "definicao": "Só quando faz sentido com a fala e o cenário; sem animação certa, ação neutra. Junto da estação explicada, sem atravessar móvel."
+    "definicao": "Só quando faz sentido com a fala e o cenário; sem animação certa, ação neutra. Troca de animação misturada (sem tranco); pés plantados ao levantar e andar; zumbi com o passo = distância andada ÷ passo do clipe (sem dançar parado). Sem atravessar móvel."
    },
    {
     "id": "abrir_porta",
@@ -199,19 +205,19 @@
     "id": "volume",
     "nome": "Volume",
     "pergunta": "Qual o nível do vídeo?",
-    "definicao": "-16 LUFS (mín -17, máx -15), pico -1,5 dBTP."
+    "definicao": "Vídeo inteiro -16 LUFS (mín -17, máx -15), pico -1,5 dBTP. Janela de 3 s entre -24 e -12 LUFS (sem trecho sumindo nem estourando). Falas no mesmo nível entre si (±2 LU). Conferir com python ferramentas/medir_video.py."
    },
    {
     "id": "voz",
     "nome": "Voz",
     "pergunta": "Que voz e como entra?",
-    "definicao": "Jhony Tygas – Natural Mature, Eleven v4, velocidade 1.00, estabilidade 45, similaridade 75. Falas separadas, cada uma no seu plano."
+    "definicao": "Dicas: Jhony Tygas – Natural Mature, Eleven v4, velocidade 1.00, estabilidade 45, similaridade 75. Curta/história: vozes por personagem. Falas separadas, cada uma no seu plano; pensamento com 1,2–2 s de silêncio entre falas; 2ª voz na cabeça 1,5 semitom mais grave, do outro lado; compressor leve no bus das vozes."
    },
    {
     "id": "musica",
     "nome": "Música e efeitos",
     "pergunta": "Quanto aparecem?",
-    "definicao": "Música em -33 LUFS (nunca acima); efeitos abaixam sob a voz."
+    "definicao": "Música em -33 LUFS (nunca acima); efeitos abaixam sob a voz. Pode cortar seco no impacto e voltar 2 s depois."
    },
    {
     "id": "sincronia",
@@ -234,13 +240,13 @@
     "id": "camada_2d",
     "nome": "Camada 2D no vídeo 3D",
     "pergunta": "Pode ter elemento plano por cima?",
-    "definicao": "Só peças do jogo em 3D, sem camada 2D."
+    "definicao": "Só peças do jogo em 3D; a única camada 2D permitida é a legenda."
    },
    {
     "id": "legenda",
     "nome": "Legenda e gancho",
     "pergunta": "Como o texto entra no vídeo 3D?",
-    "definicao": ""
+    "definicao": "Tipografia animada em posição fixa; tamanho pela importância da palavra. Tempo de cada palavra medido no áudio (projeto/tools/palavras_tempo.py): entra 2 quadros antes do som, o soco cai na sílaba forte. Só fontes estáticas (as variáveis não carregam no libass). Gerada por projeto/cinema/legendas.py a partir das falas do plano (skill cinema-3d)."
    }
   ]
  },
@@ -257,19 +263,19 @@
     "id": "previa",
     "nome": "Prévia e final",
     "pergunta": "Quando renderizar?",
-    "definicao": "Conferir quadros-chave no navegador, render da prévia, ajustes em um lote com o tempo (ex.: 00:06), final uma vez no fim, sempre pelo .bat."
+    "definicao": "Conferir quadros-chave no navegador, render da prévia, ajustes em um lote com o tempo (ex.: 00:06), final uma vez no fim, sempre pelo .bat. Captura: esperar ~6 s e __ready/__TILES antes do __seek (senão sai preto). Antes de entregar: python ferramentas/medir_video.py <final.mp4> (brilho e volume). Vídeo de cinema: python projeto/cinema/pos.py <plano> faz rascunho/final, medição e folha de quadros."
    },
    {
     "id": "capa",
     "nome": "Capa",
     "pergunta": "Quando e como?",
-    "definicao": "Só no render final (v5, canal/padrao-capas.md)."
+    "definicao": "Só no render final (v5, canal/padrao-capas.md). Vídeo 3D: cena re-renderizada para a capa com luz no rosto (projeto/capas/perdido/cena.mjs + capa.html)."
    },
    {
     "id": "abertura",
     "nome": "Abertura",
     "pergunta": "O vídeo 3D usa a abertura do canal?",
-    "definicao": ""
+    "definicao": "Vídeos de dicas: sempre o take do zumbi no vermelho. Curta/história 3D: sem abertura; logo do canal (assets/logo/outro) depois do preto final."
    }
   ]
  }
