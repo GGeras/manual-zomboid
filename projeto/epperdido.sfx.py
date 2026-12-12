@@ -53,24 +53,25 @@ SONS = [
 ] + [('Personagem/PZ_grassFoot_01.wav', g(p), -15, None, 0, False) for p in PASSOS]
 
 # ---- pensamento dele: fragmentos curtos, soltos (voz provisória Piper em out/perdido-voz/N.wav; ElevenLabs = mesmo nome de arquivo) ----
-FALAS = [  # (arquivo, plano, quadro do plano, texto)
-  (0, 0, 20, 'Que dia é hoje?'),
-  (1, 0, 74, 'Terça?'),
-  (2, 1, 26, 'Cadê a estrada?'),
-  (3, 2, 16, 'Já passei aqui.'),
-  (4, 2, 84, 'Ou não?'),
-  (5, 3, 24, 'Eles não cansam.'),
-  (6, 4, 8, 'Levanta.'),
-  (7, 4, 50, 'Levanta!'),
-  (8, 5, 22, 'Um passo.'),
-  (9, 5, 60, 'Outro.'),
-  (10, 6, 18, 'Não para.'),
-  (11, 6, 72, 'Não para...'),
-  (12, 7, 14, 'Cala a boca.'),
-  (13, 7, 50, 'Cala a boca!'),
-  (14, 7, 96, 'Tão aqui dentro.'),
-  (15, 8, 24, 'Ninguém vem.'),
-  (16, 8, 80, 'Ninguém.'),
+FALAS = [  # (arquivo, plano, quadro do plano, texto) — roteiro mesclado (12/12): a frase inteira quebrada em pensamentos soltos
+  (0, 0, 18, 'Quantos dias...?'),
+  (1, 0, 64, 'Já nem sei.'),
+  (2, 1, 24, 'Era só seguir a estrada.'),
+  (3, 2, 14, 'Esquerda... direita...'),
+  (4, 2, 80, 'Já passei aqui.'),
+  (5, 3, 20, 'Eles não cansam.'),
+  (6, 3, 70, 'Eu canso.'),
+  (7, 4, 8, 'Levanta.'),
+  (8, 4, 48, 'Levanta, droga!'),
+  (9, 5, 20, 'Um passo.'),
+  (10, 5, 58, 'Depois outro.'),
+  (11, 6, 18, 'Se eu parar...'),
+  (12, 6, 72, 'eles me alcançam.'),
+  (13, 7, 12, 'Cala a boca.'),
+  (14, 7, 46, 'Cala a boca!'),
+  (15, 7, 88, 'Eu tô ficando louco.'),
+  (16, 8, 20, 'Ninguém vem me buscar.'),
+  (17, 8, 84, 'Ninguém.'),
 ]
 ins, fil = [], []
 for k, (f, t, db, d, ss, rep) in enumerate(SONS):

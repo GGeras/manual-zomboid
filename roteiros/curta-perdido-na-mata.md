@@ -19,47 +19,48 @@ Assim o "jogo de câmeras" (mapa → 3ª pessoa → 1ª pessoa) não teleporta n
 
 ## Roteiro
 
-Visual dele neste curta: **barba cerrada e cabelo médio** (malhas do jogo `Bob_Beard_Full` e `Bob_Hair_Grungey`, textura `F_Hair_White` no castanho escuro): muito tempo no apocalipse. Neblina no mundo todo (névoa a partir do assunto do plano + bruma baixa no chão). Zumbis em **2 grupos** (4 e 3) + **3 soltos**.
+Visual dele neste curta (**foge da regra 3: publicar só com o ok do Jose**): roupa de sobrevivente com peças do jogo — coturno (`Shoes_ArmyBoots`), camisa xadrez vermelha (`Shirt_Lumberjack`), calça camuflada (`Trousers_CamoGreen`), colar com cruz (`Necklace_Crucifix`), bandagem com sangue no antebraço (`Bandage_LeftLowerArm_Blood`), mochila do canal; tudo sujo, rasgado e com sangue (`BloodOverlay` + máscaras `BloodMask*`/`HoleTextures` do jogo); **barba cerrada e cabelo médio** (malhas do jogo `Bob_Beard_Full` e `Bob_Hair_Grungey`, textura `F_Hair_White` no castanho escuro): muito tempo no apocalipse. Neblina no mundo todo (névoa a partir do assunto do plano + bruma baixa no chão). Zumbis em **2 grupos** (4 e 3) + **3 soltos**.
 
 | # | Tempo | Câmera | Imagem | Pensamento dele (off) | Som |
 |---|---|---|---|---|---|
-| 0 | 0–3,8 s | **Mapa, por cima** (desce até ele) | Clareira na neblina, chuva. Ele sentado no meio; os grupos saindo das árvores. | "Que dia é hoje?" … "Terça?" | chuva, vento nas copas, gemido longe |
-| 1 | 3,8–7,3 s | **3ª pessoa**, baixa, de lado | Sentado, cabeça baixa, barba molhada. | "Cadê a estrada?" | tosse abafada, suspiro |
-| 2 | 7,3–11,7 s | **1ª pessoa**, sentado | Olha para a esquerda, para a direita… só árvore. | "Já passei aqui." … "Ou não?" | tremendo de frio |
-| 3 | 11,7–15,6 s | **Por cima do ombro de um zumbi solto** | Ele sentado na neblina; um grupo atrás dele. | "Eles não cansam." | gemidos do grupo, passos |
-| 4 | 15,6–19,4 s | **3ª pessoa**, baixa, de frente | Levanta devagar; relâmpago; olha para trás. | "Levanta." … "Levanta!" | gemido de esforço, trovão no clarão, fôlego |
-| 5 | 19,4–22,6 s | **1ª pessoa** andando | Peito, mão e botas no quadro, entrando na mata. | "Um passo." … "Outro." | passos na grama, poça |
-| 6 | 22,6–27 s | **Mapa, por cima** | Ele entra na mata; os grupos e os soltos atrás. | "Não para." … "Não para..." | grito longe, zumbi mais perto |
-| 7 | 27–31,8 s | **3ª pessoa** de frente (tremida) | Mãos na cabeça; zumbis aparecem atrás dele. | "Cala a boca." … "Cala a boca!" … "Tão aqui dentro." | zumbido da loucura, pânico, coração |
-| 8 | 31,8–37 s | **Mapa** subindo | Ele some na mata fechada; preto. | "Ninguém vem." … "Ninguém." | grupo atrás, trovão rolando |
+| 0 | 0–3,8 s | **Mapa, por cima** (desce até ele) | Clareira na neblina, chuva. Ele sentado no meio; os grupos saindo das árvores. | "Quantos dias...?" … "Já nem sei." | chuva, vento nas copas, gemido longe |
+| 1 | 3,8–7,3 s | **3ª pessoa**, baixa, de lado | Sentado, cabeça baixa, barba molhada. | "Era só seguir a estrada." | tosse abafada, suspiro |
+| 2 | 7,3–11,7 s | **1ª pessoa**, sentado | Olha para a esquerda, para a direita… só árvore. | "Esquerda... direita..." … "Já passei aqui." | tremendo de frio |
+| 3 | 11,7–15,6 s | **Por cima do ombro de um zumbi solto** | Ele sentado na neblina; um grupo atrás dele. | "Eles não cansam." … "Eu canso." | gemidos do grupo, passos |
+| 4 | 15,6–19,4 s | **3ª pessoa**, baixa, de frente | Levanta devagar; relâmpago; olha para trás. | "Levanta." … "Levanta, droga!" | gemido de esforço, trovão no clarão, fôlego |
+| 5 | 19,4–22,6 s | **1ª pessoa** andando | Peito, mão e botas no quadro, entrando na mata. | "Um passo." … "Depois outro." | passos na grama, poça |
+| 6 | 22,6–27 s | **Mapa, por cima** | Ele entra na mata; os grupos e os soltos atrás. | "Se eu parar..." … "eles me alcançam." | grito longe, zumbi mais perto |
+| 7 | 27–31,8 s | **3ª pessoa** de frente (tremida) | Mãos na cabeça; zumbis aparecem atrás dele. | "Cala a boca." … "Cala a boca!" … "Eu tô ficando louco." | zumbido da loucura, pânico, coração |
+| 8 | 31,8–37 s | **Mapa** subindo | Ele some na mata fechada; preto. | "Ninguém vem me buscar." … "Ninguém." | grupo atrás, trovão rolando |
 
 ## Prompt para o ElevenLabs (pensamento dele)
 
-Configuração: voz **Jhony Tygas – Natural Mature** · modelo **Eleven v4** · velocidade **1.00** · estabilidade **45** · similaridade **75**. Não clonar.
-Gerar **uma fala por vez** (17 arquivos), salvar como `projeto/out/perdido-voz/N.wav` e rodar `python epperdido.sfx.py` (o script corta o silêncio do começo).
+Roteiro mesclado (12/12): a frase inteira de cada plano, quebrada em pensamentos soltos. 18 falas → `projeto/out/perdido-voz/0.wav` … `17.wav` (ou um arquivo só, que o Claude corta nas pausas).
+Voz do canal (regra): Jhony Tygas – Natural Mature · Eleven v4 · velocidade 1.00 · similaridade 75. **Estilo para este curta:** estabilidade **30** (mais emoção e variação; a 45 a voz ficou "narrador").
 
-Direção (colar antes de cada fala, ou usar como descrição do estilo):
-> Pensamento interno de um homem sozinho há meses no apocalipse, molhado de chuva, exausto e perdendo a cabeça. Voz baixa, rouca, quase sussurrada, perto do microfone. Frases curtas, sem atuação de teatro. Confuso, desconfiado de si mesmo.
+Direção:
+> Não é narração. É um homem falando sozinho, baixo, para si mesmo, rouco e sem fôlego, há meses sem ver ninguém. Pausas longas, frases que morrem no fim, respiração audível. Nada de voz de locutor.
 
 | N | fala | como |
 |---|---|---|
-| 0 | Que dia é hoje? | baixo, perdido |
-| 1 | Terça? | dúvida, quase rindo de si |
-| 2 | Cadê a estrada? | cansado |
-| 3 | Já passei aqui. | constatando |
-| 4 | Ou não? | sussurro |
+| 0 | Quantos dias...? | baixo, perdido, quase sussurro |
+| 1 | Já nem sei. | sem força, morrendo no fim |
+| 2 | Era só seguir a estrada. | cansado, com raiva de si |
+| 3 | Esquerda... direita... | olhando em volta, devagar |
+| 4 | Já passei aqui. | percebendo, com medo |
 | 5 | Eles não cansam. | seco, amargo |
-| 6 | Levanta. | para si, baixo |
-| 7 | Levanta! | mais forte, raiva |
-| 8 | Um passo. | respirando |
-| 9 | Outro. | respirando |
-| 10 | Não para. | firme |
-| 11 | Não para... | sussurro, quase chorando |
-| 12 | Cala a boca. | entre dentes |
-| 13 | Cala a boca! | grito contido, desesperado |
-| 14 | Tão aqui dentro. | sussurro, com medo |
-| 15 | Ninguém vem. | vazio |
-| 16 | Ninguém. | quase sem voz |
+| 6 | Eu canso. | quase rindo, triste |
+| 7 | Levanta. | baixo, para si |
+| 8 | Levanta, droga! | raiva, esforço |
+| 9 | Um passo. | respirando pesado |
+| 10 | Depois outro. | respirando pesado |
+| 11 | Se eu parar... | baixo, firme |
+| 12 | eles me alcançam. | sussurro, medo |
+| 13 | Cala a boca. | entre dentes |
+| 14 | Cala a boca! | grito contido, desesperado |
+| 15 | Eu tô ficando louco. | voz quebrando, quase chorando |
+| 16 | Ninguém vem me buscar. | vazio |
+| 17 | Ninguém. | quase sem voz |
 
 Hoje está a voz provisória (Piper).
 

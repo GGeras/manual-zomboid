@@ -17,6 +17,7 @@ Object.assign(MODELS.mesh, PORTAS.mesh); Object.assign(TEX, PORTAS.tex);
 const IMG = {};
 export const ready = Promise.all(Object.entries(TEX).map(([k, src]) => new Promise(res => { const im = new Image(); im.onload = () => { IMG[k] = im; res(); }; im.onerror = () => res(); im.src = src; }))).then(() => loadVeiculos(VEIC_BASE));   // + os 7 carros de sempre (vehicle() síncrono)
 export const hasTex = n => !!IMG[n];
+export const img = n => IMG[n];   // imagem do jogo já carregada (ex.: blood_overlay, bloodmask_*, holemask_*)
 
 // ---------- texturas: camadas do jogo (pele + roupas pintadas no corpo), com tinta e máscaras ----------
 const cnv = (S = 256, hd = false) => { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.imageSmoothingEnabled = hd; if (hd) x.imageSmoothingQuality = 'high'; return { c, x }; };
@@ -129,8 +130,11 @@ export function humanPZ(o, scene) {
     bones.Bip01_R_Finger1.rotateX(k[0]); bones.Bip01_R_Finger1.rotateY(k[1]); bones.Bip01_R_Finger1.rotateZ(k[2]); }
   // malhas com pele
   const meshes = {};
-  const skinned = (key, meshName, map, mo) => { const m = MODELS.mesh[meshName]; const sk = new THREE.Skeleton(m.bones.map(n => bones[n]), m.inv.map(M4));
-    const me = new THREE.SkinnedMesh(geom(meshName), material(map, mo)); me.frustumCulled = false; me.castShadow = true; model.add(me); me.bind(sk, new THREE.Matrix4()); meshes[key] = me; return me; };
+  const skinned = (key, meshName, map, mo, mat0) => { const m = MODELS.mesh[meshName];
+    if (Array.isArray(m)) {   // malha do jogo em várias partes (ex.: Bob_Trousers = 2): uma SkinnedMesh por parte, mesmo material (12/12)
+      const mat = material(map, mo); m.forEach((q, i) => { MODELS.mesh[meshName + '#' + i] = q; skinned(key + (i ? '_' + i : ''), meshName + '#' + i, null, null, mat); }); return meshes[key]; }
+    const sk = new THREE.Skeleton(m.bones.map(n => bones[n]), m.inv.map(M4));
+    const me = new THREE.SkinnedMesh(geom(meshName), mat0 || material(map, mo)); me.frustumCulled = false; me.castShadow = true; model.add(me); me.bind(sk, new THREE.Matrix4()); meshes[key] = me; return me; };
   const hd = !!o.hd;
   skinned('body', sex + '_body', texture([o.skin, ...(o.layers || [])], { masks: o.masks, blood: o.blood, seed: o.seed, size: hd ? 1024 : 256, hd }));
   if (o.hair) skinned('hair', `${sex}_hair_${o.hair}`, tex('f_hair_white', o.hairColor || '#4a2e1a', undefined, hd));

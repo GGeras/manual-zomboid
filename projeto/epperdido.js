@@ -44,6 +44,31 @@ const SOMBRA_MAT = (() => { const c = document.createElement('canvas'); c.width 
 const NZ = 10, ZS = Z.slice(0, NZ);   // = total de membros em GRUPOS
 [S, ...ZS].forEach(h => { h.g.traverse(m => { if (m.isMesh && m.material && m.material.emissiveMap) { m.material = m.material.clone(); m.material.emissiveIntensity = h === S ? .035 : .07; m.material.color.setRGB(.86, .83, .8); } });
   if (h.shadow) { h.shadow.material = SOMBRA_MAT; h.shadow.scale.setScalar(1.05); } });
+// ---------- roupa gasta (Bruno, 12/12): MESMA roupa do personagem (regra 3), suja, rasgada e com sangue, pelo sistema do jogo:
+// BloodOverlay.png (sangue já no mapa de UV do corpo/roupa) recortado pelas máscaras por parte (BloodTextures/BloodMask*, HoleTextures/BloodMask*)
+const desgaste = (me, o) => { const map = me.material.map, src = map.image, N = 256;
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d'); x.drawImage(src, 0, 0);
+  const px = nm => { const t = document.createElement('canvas'); t.width = t.height = N; const tx = t.getContext('2d'); tx.drawImage(PZ.img(nm), 0, 0, N, N); return tx.getImageData(0, 0, N, N).data; };
+  const mk = (pref, parts) => { const a = new Float32Array(N * N); Object.entries(parts || {}).forEach(([p, v]) => { const m = px(pref + p); for (let i = 0; i < N * N; i++) a[i] = Math.max(a[i], m[i * 4 + 3] / 255 * v); }); return a; };
+  const ov = px('blood_overlay'), B = mk('bloodmask_', o.sangue), D = mk('bloodmask_', o.sujeira), H = mk('holemask_', o.rasgos);
+  const lay = document.createElement('canvas'); lay.width = lay.height = N; const lx = lay.getContext('2d'), L = lx.createImageData(N, N), d = L.data;
+  const hol = document.createElement('canvas'); hol.width = hol.height = N; const hx = hol.getContext('2d'), HI = hx.createImageData(N, N), h = HI.data;
+  const oa = i => ov[i * 4 + 3] / 255;
+  for (let i = 0; i < N * N; i++) { const j = (i + N * 91 + 57) % (N * N), k = (i + N * 173 + 11) % (N * N);
+    const ad = D[i] * (.45 + .5 * Math.min(1, oa(j) * 2.2)), ab = Math.min(1, B[i] * oa(i) * 1.8), a = ab + ad * (1 - ab);
+    if (a > 0) { d[i * 4] = (ov[i * 4] * .55 * ab + 62 * ad * (1 - ab)) / a; d[i * 4 + 1] = (4 * ab + 50 * ad * (1 - ab)) / a; d[i * 4 + 2] = (4 * ab + 36 * ad * (1 - ab)) / a; d[i * 4 + 3] = a * 255; }
+    if (H[i] > .3 && oa(k) > .38) h[i * 4 + 3] = 255; }
+  lx.putImageData(L, 0, 0); hx.putImageData(HI, 0, 0); x.imageSmoothingEnabled = true;
+  x.drawImage(lay, 0, 0, c.width, c.height);
+  if (o.pele) { const sk = document.createElement('canvas'); sk.width = c.width; sk.height = c.height; const sx = sk.getContext('2d');   // rasgo no jeans: aparece a pele
+    sx.drawImage(PZ.img(o.pele), 0, 0, c.width, c.height); sx.globalCompositeOperation = 'destination-in'; sx.drawImage(hol, 0, 0, c.width, c.height); x.drawImage(sk, 0, 0); }
+  else { x.globalCompositeOperation = 'destination-out'; x.drawImage(hol, 0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over'; }   // rasgo na jaqueta: aparece a camiseta
+  const t = new THREE.CanvasTexture(c); t.flipY = map.flipY; t.colorSpace = map.colorSpace; t.wrapS = map.wrapS; t.wrapT = map.wrapT; t.anisotropy = map.anisotropy;
+  me.material.map = t; if (me.material.emissiveMap) me.material.emissiveMap = t; me.material.needsUpdate = true; };
+desgaste(S.pz.meshes.body, { pele: S.o.skin || 'malebody02', sujeira: { chest: .7, stomach: .8, back: .6, uarml: .7, uarmr: .7, larml: .9, larmr: .9, handl: .8, handr: .8 },
+  sangue: { chest: .45, stomach: .35, larmr: .8, handr: .7, handl: .4 }, rasgos: { uarmr: .9, back: .7, stomach: .5 } });   // camisa: o rasgo mostra a pele (a camisa é camada da pele)
+desgaste(S.pz.meshes.wear0, { pele: S.o.skin || 'malebody02', sujeira: { ulegl: .9, ulegr: .9, llegl: 1, llegr: 1 },
+  sangue: { ulegr: .55, llegl: .35 }, rasgos: { llegl: 1, ulegr: .8 } });
 
 // ---------- luz: dia de chuva, fechado (constante no vídeo todo; só o relâmpago do plano 4 pisca) ----------
 const NEVOA = new THREE.Fog('#59626a', 8, 34), COR_NEVOA = '#59626a';
@@ -54,7 +79,7 @@ const BRUMA = (() => { const c = document.createElement('canvas'); c.width = c.h
     g.addColorStop(0, 'rgba(190,198,204,.22)'); g.addColorStop(1, 'rgba(205,212,218,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
   return new THREE.CanvasTexture(c); })();
 const NUVENS = [];
-for (let k = 0; k < 40; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRUMA, transparent: true, depthWrite: false, fog: true })); sp.userData.op = .3 + RH(k + 800) * .25;
+for (let k = 0; k < 40; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRUMA, transparent: true, depthWrite: false, fog: true })); sp.userData.op = .42 + RH(k + 800) * .3;
   const t = -6 + RH(k + 810) * 26, off = (RH(k + 820) - .5) * 22, b = A(0, 0);
   sp.userData.p = V(b.x + DIR.x * t + LAT.x * off, .2 + RH(k + 830) * .45, b.z + DIR.y * t + LAT.y * off); sp.userData.v = .004 + RH(k + 840) * .006;
   const e = 3.5 + RH(k + 850) * 4; sp.scale.set(e * 1.8, e * .4, 1); scene.add(sp); NUVENS.push(sp); }
@@ -124,12 +149,13 @@ let TREME = 0; const tremor = f => TREME ? V(Math.sin(f * 7.1), Math.sin(f * 9.3
 // e nada tapa o personagem (meia largura do desenho, já que o sprite fica de frente para a câmera)
 const PLACAS = []; F.C.G.updateMatrixWorld(true); F.C.G.traverse(m => { if (m.isMesh && m.userData.base && m.userData.tile) { m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox;
   PLACAS.push([m, m.parent.localToWorld(m.userData.base.clone()), (bb.max.x - bb.min.x) / 2 * Math.abs(m.scale.x)]); } });
+let MEDIR = null, OCULTAS = null; const OCULTAS_PLANO = {};
 const tapa = (b, o, a, meia) => { const dx = a.x - o.x, dz = a.z - o.z, L2 = dx * dx + dz * dz || 1, t = ((b.x - o.x) * dx + (b.z - o.z) * dz) / L2;
   if (Math.hypot(b.x - o.x, b.z - o.z) < 1.3) return true; if (t < 0 || t > .97) return false;
   return Math.hypot(b.x - (o.x + dx * t), b.z - (o.z + dz * t)) < meia * .85 + .35; };
 const olhar = (olho, alvo, f, fov = 50, a = 0) => { const o = olho.clone().add(mao(f, a)).add(tremor(f)); livre(o, alvo, fov);
-  const dA = o.distanceTo(TAPA_ALVO || alvo); NEVOA.near = dA * .6 + 2; NEVOA.far = dA + 19; bruma(f, o, TAPA_ALVO || alvo);   // o assunto nítido, o resto some na neblina
-  const al = TAPA_ALVO || alvo; PLACAS.forEach(([m, b, meia]) => { m.visible = !tapa(b, o, al, meia); }); fpCamera(camP); rain(alvo.x, alvo.z, f, 1); };
+  const dA = o.distanceTo(TAPA_ALVO || alvo); NEVOA.near = dA * .45 + 1.5; NEVOA.far = dA + 13; bruma(f, o, TAPA_ALVO || alvo);   // o assunto nítido, o resto some na neblina
+  const al = TAPA_ALVO || alvo; if (MEDIR) { MEDIR.push([o.clone(), al.clone()]); return; } if (OCULTAS) PLACAS.forEach(([m], i) => { m.visible = !OCULTAS.has(i); }); fpCamera(camP); rain(alvo.x, alvo.z, f, 1); };
 const FW = V(DIR.x, 0, DIR.y), LADO = V(DIR.y, 0, -DIR.x);   // frente dele / lado direito
 const cabeca = () => S.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3());
 // 1ª pessoa sentado: cabeça escondida, olho na frente do rosto; yaw/pitch relativos à frente dele
@@ -175,4 +201,8 @@ const TAKES = [
     olhar(alvo.clone().addScaledVector(BK, lerp(6, 10, k)).add(V(0, lerp(7, 18, k), 0)), alvo, f, 50);
     PRETO.style.opacity = sm((lf - (len - 45)) / 40); },
 ];
-run(TAKES.map((fn, i) => (lf, f, len, c) => { if (i < 8) PRETO.style.opacity = 0; fn(lf, f, len, c); grao(f); }));
+// vegetação que tapa a câmera em QUALQUER momento do plano some o plano todo (antes sumia e voltava no meio = piscava)
+const ocultasDo = (i, fn, f0, len, c) => { if (OCULTAS_PLANO[i]) return OCULTAS_PLANO[i]; MEDIR = [];
+  for (let l = 0; l <= len; l += 4) fn(l, f0 + l, len, c); fn(len, f0 + len, len, c); const pts = MEDIR; MEDIR = null; const set = new Set();
+  PLACAS.forEach(([m, b, meia], k) => { if (pts.some(([o, al]) => tapa(b, o, al, meia))) set.add(k); }); return (OCULTAS_PLANO[i] = set); };
+run(TAKES.map((fn, i) => (lf, f, len, c) => { OCULTAS = ocultasDo(i, fn, f - lf, len, c); if (i < 8) PRETO.style.opacity = 0; fn(lf, f, len, c); grao(f); }));
