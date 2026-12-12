@@ -70,7 +70,9 @@ def main():
 def duration(html):   # igual ao ep-core.js: DUR = (round((END+OFF)*30)+24)/30
     ep = re.search(r'ep(\w+)\.html', html).group(1)
     cfg = open(os.path.join(ROOT, f'ep{ep}.cfg.js'), encoding='utf-8').read()
-    END = float(re.search(r'END: ([\d.]+)', cfg).group(1)); m = re.search(r'OFF: ?([\d.]+)', cfg)
+    m = re.search(r"carregarPlano\('([^']+)'\)", cfg)   # vídeo de cinema (skill cinema-3d): END vem do plano
+    END = json.load(open(os.path.join(ROOT, m.group(1)), encoding='utf-8'))['fim'] if m else float(re.search(r'END: ([\d.]+)', cfg).group(1))
+    m = re.search(r'OFF: ?([\d.]+)', cfg)
     OFF = float(m.group(1)) if m else 0.3
     return (round((END + OFF) * 30) + 24) / 30
 

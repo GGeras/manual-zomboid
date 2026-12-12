@@ -1,0 +1,77 @@
+// Biblioteca de câmeras de cinema (skill cinema-3d, Bruno 13/12). Cada câmera é um tipo de plano com nome e parâmetros com padrão;
+// o plano do vídeo (epNN.plano.json) só escolhe o nome e muda os números. Valores padrão = os planos aprovados do curta "Perdido na mata".
+// Pontos da aba Câmeras: canal/video3d-pontos.json (lente, 1ª/3ª pessoa, longe, cortes, tremor).
+//
+// criarCameras(k) — k liga a biblioteca à cena:
+//   k.mundo(f)        põe o mundo no quadro f e devolve a posição do personagem {x, z}
+//   k.olhar(olho, alvo, f, lente, mao)   posiciona a câmera (a cena aplica neblina, chuva etc.)
+//   k.cabeca()        posição da cabeça (Vector3);  k.semCabeca(bool) esconde a cabeça na 1ª pessoa
+//   k.ry              ângulo da frente do personagem (frente = (sin ry, 0, cos ry))
+//   k.treme(a)        tremor de câmera (0 = parado);  k.zumbi(f, i) posição do zumbi i {x, z}  (opcional)
+// Uso:  const CAM = criarCameras(k); const TAKES = takesDoPlano(window.PLANO, CAM, k);
+import { THREE } from '../engine.js';
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const easeOut = t => 1 - Math.pow(1 - clamp(t), 3);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const ab = (v, k) => Array.isArray(v) ? lerp(v[0], v[1], k) : v;   // número fixo ou [início, fim] ao longo do plano
+const CURVA = { suave: sm, linear: x => clamp(x), sai: easeOut };
+
+// tipos de plano: padrão de cada parâmetro (os comentários dizem o efeito)
+export const PADRAO = {
+  // mapa / câmera de longe: mais distância que altura (ângulo raso mostra a neblina em camadas)
+  longe:    { dist: [24, 11], altura: [12.5, 6.2], lente: 46, alvoY: .3, recuo: 0, curva: 'suave' },
+  // 3ª pessoa baixa, de lado (personagem parado ou sentado)
+  lado:     { lado: [2.4, 1.9], frente: 1.1, sobe: .05, alvoY: .55, lente: 38, mao: .006, curva: 'linear' },
+  // 3ª pessoa de frente, baixa (levantar, encarar); o alvo sobe junto com o corpo
+  frente:   { dist: [2.6, 2.2], lado: .4, altura: .45, alvoY: [.6, 1.2], alvoSobe: [14, 70], lente: 46, mao: 0, curva: 'linear' },
+  // rosto, de frente, bem perto
+  rosto:    { dist: [1.45, 1.15], lado: .3, sobe: -.02, alvoDesce: .12, lente: 38, mao: .004, curva: 'suave' },
+  // 3ª pessoa de frente com medo: a câmera fecha, a lente fecha e o tremor sobe aos poucos
+  medo:     { dist: [2.9, 1.6], lado: -.35, altura: 1.5, alvoY: 1.3, lente: [44, 34], mao: .008, treme: [.004, .016], tremeSobe: [24, 40], curva: 'sai' },
+  // 1ª pessoa parado/sentado: olhar = base + soma de movimentos [quadro, duração, yaw, pitch]
+  olhos:    { pitch: -.42, movimentos: [], lente: 74, frente: .2, sobe: .1 },
+  // 1ª pessoa andando: olho à frente da cabeça, olhando para baixo, ombros e botas no quadro
+  andando:  { balanco: .08, pitch: -1.1, lente: 86, frente: .14, sobe: .05 },
+  // pelos olhos de um zumbi: por trás do ombro dele, o personagem ao fundo; a câmera anda junto
+  zumbi:    { zumbi: 0, atras: 1.1, ombro: .38, altura: 1.68, mira: .22, lente: [40, 32], mao: .006, curva: 'linear' },
+};
+
+export function criarCameras(k) {
+  const fw = () => V(Math.sin(k.ry), 0, Math.cos(k.ry)), lado = () => V(Math.cos(k.ry), 0, -Math.sin(k.ry));   // frente e lado direito
+  const prog = (lf, len, c) => (CURVA[c] || sm)(lf / Math.max(len, 1));
+  return {
+    longe(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), BK = fw().negate(), alvo = V(q.x, p.alvoY, q.z).addScaledVector(BK, p.recuo);
+      k.olhar(alvo.clone().addScaledVector(BK, ab(p.dist, t)).add(V(0, ab(p.altura, t), 0)), alvo, f, ab(p.lente, t), 0); },
+    lado(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), alvo = V(q.x, p.alvoY, q.z);
+      k.olhar(alvo.clone().addScaledVector(lado(), ab(p.lado, t)).addScaledVector(fw(), p.frente).add(V(0, p.sobe, 0)), alvo, f, ab(p.lente, t), p.mao); },
+    frente(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), alvo = V(q.x, ab(p.alvoY, sm((lf - p.alvoSobe[0]) / p.alvoSobe[1])), q.z);
+      k.olhar(V(q.x, 0, q.z).addScaledVector(fw(), ab(p.dist, t)).addScaledVector(lado(), p.lado).add(V(0, p.altura, 0)), alvo, f, ab(p.lente, t), p.mao); },
+    rosto(lf, f, len, p) { k.mundo(f); const t = prog(lf, len, p.curva), h = k.cabeca();
+      k.olhar(h.clone().addScaledVector(fw(), ab(p.dist, t)).addScaledVector(lado(), p.lado).add(V(0, p.sobe, 0)), h.clone().add(V(0, -p.alvoDesce, 0)), f, ab(p.lente, t), p.mao); },
+    medo(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), alvo = V(q.x, p.alvoY, q.z);
+      k.treme(lerp(p.treme[0], p.treme[1], sm((lf - p.tremeSobe[0]) / p.tremeSobe[1])));
+      k.olhar(V(q.x, p.altura, q.z).addScaledVector(fw(), ab(p.dist, t)).addScaledVector(lado(), p.lado), alvo, f, ab(p.lente, t), p.mao); k.treme(0); },
+    olhos(lf, f, len, p) { k.mundo(f); let yaw = 0, pitch = p.pitch;
+      for (const [q0, d, y, pt] of p.movimentos) { const s = sm((lf - q0) / d); yaw += y * s; pitch += pt * s; }
+      k.semCabeca(true); const a = k.ry + yaw, o = k.cabeca().add(V(0, p.sobe, 0)).addScaledVector(V(Math.sin(a), 0, Math.cos(a)), p.frente);
+      k.olhar(o, o.clone().add(V(Math.sin(a) * Math.cos(pitch), Math.sin(pitch), Math.cos(a) * Math.cos(pitch))), f, p.lente, 0); },
+    andando(lf, f, len, p) { k.mundo(f); const yaw = Math.sin(lf / 24) * p.balanco, pitch = p.pitch + Math.sin(lf / 17) * .03;
+      k.semCabeca(true); const a = k.ry + yaw, fr = V(Math.sin(a), 0, Math.cos(a)), o = k.cabeca().add(V(0, p.sobe, 0)).addScaledVector(fr, p.frente);
+      k.olhar(o, o.clone().add(V(fr.x * Math.cos(pitch), Math.sin(pitch), fr.z * Math.cos(pitch))), f, p.lente, 0); },
+    zumbi(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), z = k.zumbi(f, p.zumbi), zp = V(z.x, 0, z.z);
+      const para = V(q.x - z.x, 0, q.z - z.z).normalize(), ld = V(para.z, 0, -para.x);
+      k.olhar(zp.clone().addScaledVector(para, -p.atras).addScaledVector(ld, p.ombro).add(V(0, p.altura, 0)), V(q.x, .6, q.z).lerp(V(z.x, 1.3, z.z), p.mira), f, ab(p.lente, t), p.mao); },
+  };
+}
+
+// plano do vídeo → funções de take para o ep3d.js. Cada plano: { camera: 'longe', ...parâmetros, preto: N (escurece nos últimos N quadros) }
+export function takesDoPlano(plano, CAM, k = {}) {
+  return plano.planos.map((pl, i) => {
+    const tipo = pl.camera; if (!CAM[tipo]) throw new Error(`plano ${i}: câmera "${tipo}" não existe (${Object.keys(CAM).join(', ')})`);
+    const p = { ...PADRAO[tipo], ...pl };
+    return (lf, f, len) => { CAM[tipo](lf, f, len, p); if (pl.preto && k.preto) k.preto(sm((lf - (len - pl.preto)) / 40)); };
+  });
+}
