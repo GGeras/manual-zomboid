@@ -45,3 +45,4 @@ Pendente (sentido do número não claro no código):
 Salvos: fad-cerca-queda · zum-velocidade · zum-padrao (zumbis.md).
 Rodada 5: barr-forcar-porta · barr-porta-barulho · zum-ver-chance. Pendente: resto da fórmula de visão (IsoZombie.spottedNew: distância, agachado, mirando, correndo, luz).
 Rodada 6: zum-ver-direcao · zum-ver-luz · zum-ver-perto · zum-ver-agachado · zum-ver-carro. Pendente: ×1,2 no fim de getSneakSpotMod; movimento (parado ×0,8 → ×2); getObstacleMod; roupa do zumbi.
+Rodada 7: zum-ouvir-passos · zum-ouvir-mods · zum-ouvir-frequencia. Próximo: tiros (armas-de-fogo.md já tem raio do som), audição do zumbi (HEARING_*), barulho de ações.
