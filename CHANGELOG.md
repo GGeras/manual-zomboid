@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 12/12 Bruno: rodada 9 (mega busca no código): 206 fatos novos — sono, leitura (novo), tédio e vícios, luz (novo), fogo, água, combate, zumbis, peso, exercício (novo), medicina, veículos, ações (novo), XP (novo), traços, roupa e frio, Culinária; 7 fatos corrigidos pelo jar.
 - 12/12 Bruno: rodada 8: audição do zumbi, paredes, janela (barulho e vida).
 - 12/12 Bruno: rodada 7: barulho dos passos (raio, modificadores, frequência).
 - 12/12 Bruno: rodada 6: conta da visão do zumbi (direção, luz, perto, agachado, carro).
