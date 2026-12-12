@@ -125,14 +125,14 @@ def _sp(v):
 
 def sprites_movel(o):
     """todos os sprites de um objeto de moveis.js (direções, porta aberta, estados da janela)"""
-    out = [s for v in o['d'].values() for s in _sp(v)] + list(o.get('ab', {}).values()) + [x for e in o.get('est', {}).values() for x in e.values()]
+    out = [s for v in o['d'].values() for s in _sp(v)] + [s for v in o.get('ab', {}).values() for s in _sp(v)] + [x for e in o.get('est', {}).values() for x in e.values()]
     return list(dict.fromkeys(out))
 
 
 def sprites_previa(o):
     """sprites que aparecem na prévia (direção da frente, porta aberta, estados da janela, textura da porta 3D)"""
     d = next(x for x in ('S', 'E', 'W', 'N', '-') if x in o['d'])
-    out = _sp(o['d'][d]) + list(o.get('ab', {}).values()) + [x for e in o.get('est', {}).values() for x in e.values()]
+    out = _sp(o['d'][d]) + [s for v in o.get('ab', {}).values() for s in _sp(v)] + [x for e in o.get('est', {}).values() for x in e.values()]
     out += [v['tex'] for v in (o.get('m3d') or {}).values() if v and 'glb' in v and '/' not in v['tex']]
     if o['tipo'] == 'escada':
         out = [s for v in o['d'].values() for s in _sp(v)]
