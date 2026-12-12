@@ -2,6 +2,10 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 12/12 Bruno: rodada 2 do jar: barricada, gerador, carga por moodle/traço, calorias, mato (7 fatos).
+- 12/12 Bruno: 8 fatos novos validados no jar/arquivos (hab-xp-nivel, pan-limiar, med-mordida-inicio, med-cicatriz-tempo, moc-sacola, agua-sede-limiar, temp-limiar, ene-corte-luz); med-chance com fonte do jar.
+- 12/12 Bruno: rascunho/pesquisa-dados-jogo.md (plano de busca + 10 pautas para pontuar).
+
 ## 2026-12
 - 12/12 Bruno: portão duplo de cerca e de troncos (DoubleDoor 1-8; cerca com as folhas 3D do jogo) e janela alta de igreja (parte de cima no 2º andar) viram 1 item cada.
 - 2026-12-13 · bruno (Claude) · Skill `cinema-3d` para vídeos 3D cinematográficos com pouco token: plano de tomadas em JSON (`epNN.plano.json`: planos, câmera e números, falas com layout da legenda, look, fps), biblioteca de câmeras com nome (`projeto/cinema/cameras.js`: longe, lado, frente, rosto, medo, olhos, andando, zumbi; padrão = curta Perdido), `cinema/plano.js` (cfg carrega o plano), legenda genérica (`cinema/legendas.py`, estilos firme/sussurro), looks de cor com nome no `pipeline/cinema.py` (chuva-fria, noite, dia-quente, lembranca, neutro; todos com a curva de celular) e fps 24/30/60, um comando do plano ao vídeo (`cinema/pos.py`: trilha, render 120 fps, look, legenda, logo, medição e folha) e `ferramentas/folha_quadros.py`. O curta Perdido passa a usar o plano (`epperdido.plano.json`; `epperdido.legendas.py` sai): mesma câmera e mesma legenda (conferido). Por quê: pedido do Bruno.
