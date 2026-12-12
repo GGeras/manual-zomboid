@@ -35,8 +35,8 @@ SONS = [
   ('Zumbis/PZ_Female_zombie_01.wav', q(3, 60), -17, None, 0, False),
   ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', q(3, 100), -13, None, 0, False),
 ] + [(f'Zumbis/zombie_footstep_m_0{1 + k % 2}.wav', q(3, 6 + k * 13), -25, None, 0, False) for k in range(8)] + [
-  # 5: o cigarro — o isqueiro acende no quadro da chama (epperdido.js: l 44), tosse abafada depois da tragada
-  ('Personagem/player_use_lighter_01.ogg', q(5, 44, .05), -10, None, 0, False),
+  # 5: o cigarro — o Zippo acende no quadro da chama (epperdido.js: l 40), tosse abafada depois da tragada
+  ('Personagem/player_use_lighter_01.ogg', q(5, 40, .05), -10, None, 0, False),
   ('Personagem/JL_MalePlayer_Muffled_Cough_02.ogg', q(5, 100), -16, None, 0, False),
   # 4: levanta — gemido de esforço, fôlego curto; relâmpago e trovão no quadro do clarão
   ('Personagem/JL_MalePlayer_ExerciseGrunts_01.ogg', q(4, 24), -14, 1.6, 0, False),

@@ -96,7 +96,7 @@ const bruma = (f, o, al) => NUVENS.forEach((sp, k) => { const p = sp.userData.p;
   const dc = sp.position.distanceTo(o), ds = Math.hypot(sp.position.x - al.x, sp.position.z - al.z); sp.material.opacity = sp.userData.op * sm((dc - 4) / 6) * (.25 + .75 * sm((ds - 2) / 3)); });
 
 const luzChuva = f => { const r = Math.max(raio(f, RAIO0) * .35, raio(f, RAIO2) * 1.15);
-  hemi.color.set('#a4b0be'); hemi.groundColor.set('#30352b'); hemi.intensity = 2.3 + r * 2.4; sun.color.set('#bcc8d6'); sun.intensity = .7 + r * 1.3;
+  hemi.color.set('#a4b0be'); hemi.groundColor.set('#30352b'); hemi.intensity = 1.45 + r * 2.6; sun.color.set('#c6d0da'); sun.intensity = 1.5 + r * 1.6;
   scene.background.set(COR_NEVOA); scene.fog = NEVOA; tileLuz(r > .05 ? '#eef2f6' : '#c3d0c0'); };   // sprites um pouco mais verdes (mata viva)
 
 // ---------- linha do tempo do mundo (quadros globais; cortes de window.__CUTS) ----------
@@ -110,10 +110,10 @@ const andou = f => { const t = linha(); return VEL * (clamp(f - t.w1, 0, t.dor -
 // mede o meio dos pés quadro a quadro e desloca o corpo ao contrário (os pés ficam no chão, o corpo sobe por cima deles)
 let DESL = null;
 const desliz = f => { const t = linha(), f0 = t.up - 1, f1 = t.cig + 40;
-  if (!DESL) { DESL = []; const a = new THREE.Vector3(), b = new THREE.Vector3();
+  if (!DESL) { const guarda = CIG_L; CIG_L = -1e9; DESL = []; const a = new THREE.Vector3(), b = new THREE.Vector3();
     for (let g = f0; g <= f1; g++) { pose(S, { x: 0, z: 0, ry: RY, clip: clipS(g) }); PZ.sync(S); S.g.updateMatrixWorld(true);
       S.pz.bones.Bip01_L_Foot.getWorldPosition(a); S.pz.bones.Bip01_R_Foot.getWorldPosition(b); DESL.push({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }); }
-    const o = DESL[0]; DESL = DESL.map(q => ({ x: o.x - q.x, z: o.z - q.z })); }
+    const o = DESL[0]; DESL = DESL.map(q => ({ x: o.x - q.x, z: o.z - q.z })); CIG_L = guarda; }
   return DESL[Math.max(0, Math.min(DESL.length - 1, f - f0))]; };
 const posS = f => { const d = andou(f), o = desliz(f); return { x: P0.x + DIR.x * d + o.x, z: P0.z + DIR.y * d + o.z }; };
 const fase = f => andou(f) / PASSO_S;
@@ -123,11 +123,11 @@ const fumo = l => l < 8 ? 0 : l < 32 ? (l - 8) * .5 : l < 72 ? 12 + (l - 32) * .
 const TRECHOS = () => { const t = linha(); return [
   [0, 0, f => ['s_sitground', f * .6, true]],
   [t.up, 8, f => ['s_sitground_in', 70 - (f - t.up), false]],   // levantar = sentar ao contrário (o jogo não tem clipe de levantar do chão)
-  [t.upEnd, 10, f => ['s_breath', f - t.upEnd, true]],
+  [t.upEnd, 10, f => ['s_idle', f - t.upEnd, true, null, ['s_breath', (f - t.upEnd) * .7, true, .35]]],   // respiração ofegante leve (00:18 estava forte demais)
   [t.cig, 10, f => ['s_smoke', fumo(f - t.cig), false]],   // pega o cigarro, leva à boca, acende, baixa a mão (Bob_IdleSmoke)
   [t.w1, 12, f => ['s_walkslow', fase(f), true]],
   [t.dor, 10, f => ['s_painhead', f - t.dor, false]],
-  [t.dorEnd, 12, f => ['s_breath', f - t.dorEnd, true]],
+  [t.dorEnd, 12, f => ['s_idle', f - t.dorEnd, true, null, ['s_breath', (f - t.dorEnd) * .7, true, .45]]],
   [t.w2, 12, f => ['s_walkslow', fase(f), true]]]; };
 const clipS = f => { const L = TRECHOS(); let k = 0; L.forEach((s, i) => { if (f >= s[0]) k = i; });
   const c = L[k][2](f), b = L[k][1]; if (k > 0 && f - L[k][0] < b) c[4] = [...L[k - 1][2](f), 1 - sm((f - L[k][0]) / b)]; return c; };
@@ -157,9 +157,21 @@ window.__distZ = () => trajetos().map(tr => Math.min(...tr.map(q => q.d)).toFixe
 // ---------- cigarro (Bruno, 12/12): malha do jogo (Cigarette, textura cigarette_lit), isqueiro do jogo (LighterDisposable) ----------
 // na mão esquerda (Prop2, a que o Bob_IdleSmoke leva à boca) até a boca; ali passa para a boca (presa na cabeça, mesma posição) e a mão volta com o isqueiro
 const CIG_MAO = PZ.attach(S, 'Bip01_Prop2', PZ.propMesh('cigarette', 'cigarette_lit')); CIG_MAO.rotation.y = Math.PI;   // filtro na boca, brasa para fora (EP24)
-// isqueiro do jogo (LighterDisposable): em pé, a chama encostada na ponta do cigarro, junto da mão que está na boca
-const ISQ = new THREE.Group(), ISQ_M = PZ.itemModel('w_lighter', 'lighterdisposable', 1.94 * .5); ISQ_M.rotation.z = Math.PI / 2; ISQ.add(ISQ_M); scene.add(ISQ); ISQ.updateMatrixWorld(true);
-const _ib = new THREE.Box3().setFromObject(ISQ), ISQ_H = _ib.max.y; ISQ_M.position.y = -_ib.min.y; const ISQ_ALT = _ib.max.y - _ib.min.y;
+// isqueiro: Zippo do jogo (objeto.zippoground, FireSource) em pé NA MÃO DIREITA (Bruno, 12/12): a mão tira do bolso, sobe até a ponta do cigarro, acende, desce e guarda
+await PZ.addModelos((await import('./assets/pz/itens/FireSource.js')).default);
+const ZIP = new THREE.Group(), ZIP_M = PZ.itemModel('zippoground', 'zippoground', .58); ZIP_M.rotation.x = -Math.PI / 2; ZIP.add(ZIP_M); scene.add(ZIP); ZIP.updateMatrixWorld(true);   // ~5,8 cm de altura, como o Zippo real
+const _zb = new THREE.Box3().setFromObject(ZIP); ZIP_M.position.y -= _zb.min.y; ZIP_M.position.x -= (_zb.min.x + _zb.max.x) / 2; ZIP_M.position.z -= (_zb.min.z + _zb.max.z) / 2; const ZIP_ALT = _zb.max.y - _zb.min.y;
+ZIP.traverse(o => { if (o.isMesh) o.castShadow = true; }); ZIP.visible = false;
+// IK de 2 ossos (CCD) no braço direito: leva a mão (Prop1) até o alvo, por cima do clipe; peso w mistura com a animação
+const BR = ['Bip01_R_Forearm', 'Bip01_R_UpperArm'].map(n => S.pz.bones[n]), MAO_D = S.pz.bones.Bip01_R_Hand;   // o Prop1 do jogo é filho do Bip01 (não da mão): o alvo do IK é o osso da mão
+const _a = new THREE.Vector3(), _e = new THREE.Vector3(), _q = new THREE.Quaternion(), _wq = new THREE.Quaternion(), _pq = new THREE.Quaternion();
+const ikMao = (alvo, w) => { if (w <= 0) return; const orig = BR.map(b => b.quaternion.clone());
+  for (let it = 0; it < 14; it++) for (const b of BR) { S.g.updateMatrixWorld(true); b.getWorldPosition(_a); MAO_D.getWorldPosition(_e);
+    const v1 = _e.sub(_a).normalize(), v2 = alvo.clone().sub(_a).normalize(); _q.setFromUnitVectors(v1, v2);
+    b.getWorldQuaternion(_wq); b.parent.getWorldQuaternion(_pq); b.quaternion.copy(_pq.invert().multiply(_q.multiply(_wq))); }
+  BR.forEach((b, k) => b.quaternion.copy(orig[k].slerp(b.quaternion, w))); S.g.updateMatrixWorld(true); };
+let CIG_L = -1e9;   // quadro do cigarro (l) que o posClip usa: a pose do braço e o Zippo são refeitos depois de cada sync do clipe
+const pesoMao = l => sm((l - 12) / 24) * (1 - sm((l - 64) / 20));   // sobe do bolso (12→36), segura acendendo, desce e guarda (64→84)
 // cigarro NA BOCA: posto no mundo a partir da cabeça (eixos do osso: X = para cima, Z = para a frente): filtro nos lábios, brasa (lado −X da malha) para a frente e um pouco para baixo
 const CIG_BOCA = PZ.propMesh('cigarette', 'cigarette_lit'); scene.add(CIG_BOCA);
 const BOCA = new THREE.Vector3(window.BOCA_UP ?? .045, 0, window.BOCA_FR ?? .12), INCL = window.CIG_INCL ?? .2;
@@ -173,12 +185,17 @@ const BRASA = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRILHO, color: '#
 const CHAMA = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRILHO, color: '#ffb347', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); scene.add(CHAMA);
 const LUZ_CHAMA = new THREE.PointLight('#ff9a3c', 0, .7, 2); scene.add(LUZ_CHAMA);
 const _c = new THREE.Vector3();
-const cigarro = f => { const t = linha(), l = f - t.cig, naBoca = l >= 38, aceso = l >= 50;
-  CIG_MAO.visible = l >= 0 && !naBoca; CIG_BOCA.visible = naBoca; ISQ.visible = l >= 40 && l < 70;
-  const fogo = l >= 44 && l < 64 ? (.75 + .25 * Math.sin(f * 2.3) * Math.sin(f * 1.7)) * Math.min(1, (l - 44) / 2) : 0;
+const zippo = () => { const l = CIG_L, w = pesoMao(l); ZIP.visible = w > .06;   // perto do bolso (fora do quadro) ele aparece e some
+  if (!ZIP.visible) { CHAMA.material.opacity = 0; LUZ_CHAMA.intensity = 0; return; }
+  poeNaBoca(); CIG_BOCA.updateMatrixWorld(true); CIG_BOCA.localToWorld(_c.set(-.055, 0, 0));
+  ikMao(_c.clone().add(V(0, -ZIP_ALT - .06, 0)).addScaledVector(FW, .02), w);   // punho logo abaixo do Zippo   // mão logo abaixo da ponta: a tampa do Zippo encosta na ponta
+  MAO_D.getWorldPosition(_e); _e.y += .035; _e.addScaledVector(FW, .02); ZIP.position.copy(_e); ZIP.rotation.y = RY + .5;
+  const fogo = l >= 40 && l < 62 ? (.75 + .25 * Math.sin(l * 2.3) * Math.sin(l * 1.7)) * Math.min(1, (l - 40) / 2) : 0;
+  _e.y += ZIP_ALT + .014; CHAMA.position.copy(_e); CHAMA.scale.set(.018, .04 * (1 + fogo * .3), 1); CHAMA.material.opacity = fogo; LUZ_CHAMA.position.copy(_e); LUZ_CHAMA.intensity = fogo * .9; };
+S.posClip = () => { if (CIG_L > -1e8) zippo(); };
+const cigarro = f => { const t = linha(), l = f - t.cig, naBoca = l >= 38, aceso = l >= 50; CIG_L = l;
+  CIG_MAO.visible = l >= 0 && !naBoca; CIG_BOCA.visible = naBoca;
   S.g.updateMatrixWorld(true); if (naBoca) poeNaBoca(); CIG_BOCA.updateMatrixWorld(true);
-  CIG_BOCA.localToWorld(_c.set(-.05, 0, 0)); ISQ.position.set(_c.x, _c.y - ISQ_ALT - .025, _c.z); ISQ.rotation.y = RY + .4; _c.y -= .012; CHAMA.position.copy(_c); CHAMA.scale.set(.022, .045 * (1 + fogo * .3), 1); CHAMA.material.opacity = fogo;
-  LUZ_CHAMA.position.copy(_c); LUZ_CHAMA.intensity = fogo * .9;
   if (naBoca) { CIG_BOCA.localToWorld(_c.set(-.045, 0, 0)); BRASA.position.copy(_c); BRASA.material.opacity = aceso ? .55 + .35 * Math.sin(f * .4) * Math.sin(f * .23) : 0; } else BRASA.material.opacity = 0;
   if (aceso) { for (let i = 0; i < 3; i++) puff(_c.x, _c.y + .03, _c.z, (f + i * 9) % 28, { n: 1, seed: i + 5, life: 28, size: .035, spread: .06, rise: .45, color: '#f4f4f4', op: .28 });   // fiapo da brasa (EP24)
     const ciclo = (l - 78) % 150; if (l >= 78 && ciclo < 26) { poeNaBoca(); CIG_BOCA.localToWorld(_c.set(.04, 0, 0));   // baforada da boca: logo depois de acender e a cada 5 s
@@ -200,8 +217,19 @@ let TREME = 0; const tremor = f => TREME ? V(Math.sin(f * 7.1), Math.sin(f * 9.3
 // as moitas do cenário em caixa 3D (C.obj) viram um cubo verde chapado de perto (Bruno, 12/12 00:09): some a caixa e entra a mesma moita do jogo em pé (placa)
 { const cx = []; F.C.G.updateMatrixWorld(true); F.C.G.traverse(m => { if (m.isMesh && !m.userData.base && /^f_bushes/.test(m.userData.tile || '') && m.geometry.type === 'BoxGeometry') cx.push(m); });
   cx.forEach(m => { const w = m.getWorldPosition(new THREE.Vector3()); m.visible = false; m.userData.oculta = true; if (!naTrilha(w.x - P0.x, w.z - P0.z)) F.C.placa(m.userData.tile, w.x - P0.x, w.z - P0.z); }); }
+// chão perto dele (Bruno, 12/12 00:07–00:11 vazio): pedras, galhos, tronco, pinhas, cogumelos e tufos de capim do jogo em 3D (objetos de chão do catálogo)
+for (const lote of ['Material', 'MaterialWeapon', 'Junk', 'Food']) await PZ.addModelos((await import('./assets/pz/itens/' + lote + '.js')).default);
+const CHAO = [['stone', 1, 14], ['flatstone', 1, 8], ['limestone', .9, 6], ['chippedstone', .9, 6], ['twigs', 1.1, 22], ['pinecone', 1.1, 14], 
+  ['mushroomgeneric1', 1.1, 3], ['mushroomgeneric2', 1.1, 3], ['acorn_ground', 1.1, 4]];
+{ let k = 0; for (const [n, e, q] of CHAO) for (let i = 0; i < q; i++, k++) { if (!PZ.hasMesh(n)) break;
+  const a = RH(k + 1500) * Math.PI * 2, r = .75 + Math.pow(RH(k + 1510), .7) * 4.2, x = Math.cos(a) * r, z = Math.sin(a) * r; if (naTrilha(x, z) && Math.hypot(x, z) > 1.6) continue;
+  const o = PZ.itemModel(n, n, 1.94 * e * (.8 + RH(k + 1520) * .45)); o.position.set(P0.x + x, 0, P0.z + z); o.rotation.y = RH(k + 1530) * 6.28;
+  o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; if (/stone/.test(n)) { m.material = m.material.clone(); m.material.color.setRGB(.62, .6, .56); } } }); scene.add(o); } }   // pedra molhada, mais escura
 const PLACAS = []; F.C.G.updateMatrixWorld(true); F.C.G.traverse(m => { if (m.isMesh && m.userData.base && m.userData.tile) { m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox;
   PLACAS.push([m, m.parent.localToWorld(m.userData.base.clone()), (bb.max.x - bb.min.x) / 2 * Math.abs(m.scale.x)]); } });
+{ const troca = new Map(); F.C.G.traverse(m => { if (!m.isMesh || m.material.type !== 'MeshBasicMaterial' || !m.material.map) return;
+    let n = troca.get(m.material); if (!n) { const b = m.material; n = new THREE.MeshLambertMaterial({ map: b.map, transparent: b.transparent, alphaTest: b.alphaTest, side: b.side, depthWrite: b.depthWrite, opacity: b.opacity, polygonOffset: b.polygonOffset, polygonOffsetFactor: b.polygonOffsetFactor, polygonOffsetUnits: b.polygonOffsetUnits }); troca.set(b, n); }
+    m.material = n; m.receiveShadow = true; if (m.userData.base) m.castShadow = true; }); }   // luz coerente (Bruno, 12/12): o mato e o chão recebem a luz da cena e as sombras
 PLACAS.forEach(([m]) => { if (/^vegetation_foliage/.test(m.userData.tile)) { m.visible = false; m.userData.fora = true; } });   // folhagem em mosaico (00:33): fora do curta
 // sprite ampliado com filtro 'nearest' vira mosaico de pixels (Bruno, 12/12: vegetação bugada): neste curta a ampliação é suave
 PLACAS.forEach(([m]) => { const t = m.material.map; if (t && t.magFilter !== THREE.LinearFilter) { t.magFilter = THREE.LinearFilter; t.needsUpdate = true; } });
@@ -263,6 +291,6 @@ const TAKES = [
 // vegetação que tapa a câmera em QUALQUER momento do plano some o plano todo (antes sumia e voltava no meio = piscava)
 const ocultasDo = (i, fn, f0, len, c) => { if (OCULTAS_PLANO[i]) return OCULTAS_PLANO[i]; MEDIR = [];
   for (let l = 0; l <= len; l += 4) fn(l, f0 + l, len, c); fn(len, f0 + len, len, c); const pts = MEDIR; MEDIR = null; const set = new Set();
-  PLACAS.forEach(([m, b, meia], k) => { const arv = /^e_.*(JUMBO|_1_\d+$)/.test(m.userData.tile) && !/newgrass/.test(m.userData.tile), perto = arv ? 6.5 : /^f_bushes/.test(m.userData.tile) ? 5.5 : 3.6;
+  PLACAS.forEach(([m, b, meia], k) => { const arv = /^e_.*(JUMBO|_1_\d+$)/.test(m.userData.tile) && !/newgrass/.test(m.userData.tile), perto = arv ? 6.5 : /^f_bushes/.test(m.userData.tile) ? 4.5 : 1.25;
     if (pts.some(([o, al]) => tapa(b, o, al, meia) || (o.y < 3.5 && Math.hypot(b.x - o.x, b.z - o.z) < perto + meia))) set.add(k); }); return (OCULTAS_PLANO[i] = set); };   // sprite perto da câmera baixa vira cartão pixelado (Bruno, 12/12 00:09): some
 run(TAKES.map((fn, i) => (lf, f, len, c) => { OCULTAS = ocultasDo(i, fn, f - lf, len, c); if (i < 9) PRETO.style.opacity = 0; fn(lf, f, len, c); grao(f); }));

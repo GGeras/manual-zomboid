@@ -28,7 +28,7 @@ Visual dele neste curta (**foge da regra 3: publicar só com o ok do Jose**): ro
 | 2 | 7,3–11,7 s | **1ª pessoa**, sentado | Olha para a esquerda, para a direita… só mato. | "Esquerda... direita..." … "Já passei aqui." | tremendo de frio |
 | 3 | 11,7–15,6 s | **Por cima do ombro de um zumbi solto** | Ele sentado na neblina; um grupo atrás. | "Eles não cansam." … "Eu canso." | gemidos, passos |
 | 4 | 15,6–19,4 s | **3ª pessoa**, baixa, de frente | Levanta devagar (pés plantados); clarão fraco; olha para trás. | "Levanta." … "Levanta, droga!" | esforço, trovão longe, fôlego |
-| 5 | 19,4–22,9 s | **3ª pessoa, close no rosto** | Pega o cigarro, leva à boca, acende: a chama ilumina o rosto; baixa a mão, solta a fumaça. | "Último." | isqueiro no quadro da chama, tosse abafada |
+| 5 | 19,4–22,9 s | **3ª pessoa, close no rosto** | Leva o cigarro à boca com a esquerda; a direita tira o Zippo do bolso (objeto.zippoground), acende — a chama ilumina o rosto —, desce e guarda o Zippo; solta a fumaça. | "Último." | isqueiro no quadro da chama, tosse abafada |
 | 6 | 22,9–26,1 s | **1ª pessoa** andando | Peito, mão e botas, fumaça do cigarro, entrando na mata. | "Que se dane." … "Um passo." … "Depois outro." | passos, poça |
 | 7 | 26,1–30,5 s | **Mapa, por cima** | Ele entra na mata fumando; os grupos atrás. | "Se eu parar..." … "eles me alcançam." | zumbis mais perto |
 | 8 | 30,5–35,3 s | **3ª pessoa** de frente (tremida) | **Trovão forte com clarão rápido**; mãos na cabeça, cigarro na boca; zumbis atrás. | "Cala a boca." … "Cala a boca!" … "Eu tô ficando louco." | trovão, zumbido da loucura, coração |
