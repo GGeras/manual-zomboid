@@ -357,6 +357,7 @@
   "s_band_head": "Bob/Bob_BandageHead.x",
   "s_band_lleg": "Bob/Bob_BandageLeftLeg.x",
   "s_sewing": "Bob/Bob_IdleSewingCloth.x",
+  "s_pickup": "Bob/Bob_FishingPickup.x",
   "s_blowtorch": "Bob/Bob_IdleBlowtorch_High.x",
   "s_sneak": "Bob/Bob_WalkLowSneak.x",
   "z_sprint": "Zombie_Sprint.x",
