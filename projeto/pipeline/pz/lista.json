@@ -31,6 +31,7 @@
   "M_hair_mullet": "Skinned/Hair/Bob_Hair_Mullet.x",
   "M_hair_ponytail": "Skinned/Hair/Bob_Hair_PonyTail.x",
   "M_hair_short": "Skinned/Hair/Bob_Hair_Short.x",
+  "M_hair_shorthat": "Skinned/Hair/Bob_Hair_ShortHat.x",
   "F_hair_bob": "Skinned/Hair/Kate_Hair_Bob.x",
   "F_hair_bun": "Skinned/Hair/Kate_Hair_Bun.x",
   "F_hair_kate": "Skinned/Hair/Kate_Hair_Kate.x",
@@ -130,7 +131,19 @@
   "M_framepack3": "Skinned/BackPacks/M_CraftedFramepack_Lrg3.x",
   "M_satchel": "Skinned/BackPacks/M_Satchel_New.x",
   "M_chestrig": "Skinned/Clothes/Bob_ChestRig.x",
-  "M_garbagehand": "Skinned/BackPacks/GarbageBag_LHand.x"
+  "M_garbagehand": "Skinned/BackPacks/GarbageBag_LHand.x",
+  "M_jacketpadded": "Skinned/Clothes/Bob_JacketPadded.x",
+  "M_jacketleather": "Skinned/Clothes/Bob_JacketLeather.x",
+  "M_suittrousers": "Skinned/Clothes/Bob_SuitTrousers.x",
+  "M_catchervest": "Skinned/Clothes/Bob_CatcherVest.x",
+  "M_icehockeygloves": "Skinned/Clothes/Bob_IceHockeyGloves.x",
+  "firemanhat": [
+   "Static/Clothes/M_FiremanHat.x"
+  ],
+  "armyhelmet": [
+   "Static/Clothes/M_ArmyHelmet.x"
+  ],
+  "M_bulletvest": "Skinned/Clothes/Bob_BulletVest.x"
  },
  "tex": {
   "w_crowbar": "textures/weapons/1handed/Crowbar.png",
@@ -262,7 +275,21 @@
   "craftedframe_lrg3": "textures/Clothes/Bag/CraftedFramepacl_Lrg2.png",
   "satchel_leather": "textures/Clothes/Bag/Satchel_Leather.png",
   "chestrig": "textures/Clothes/Bag/ChestRig.png",
-  "garbagebag_hand": "textures/Clothes/Bag/GarbageBag.png"
+  "garbagebag_hand": "textures/Clothes/Bag/GarbageBag.png",
+  "jacket_fireman": "textures/Clothes/Jacket/Jacket_Fireman.png",
+  "jacket_camogreen": "textures/Clothes/Jacket/Jacket_CamoGreen.png",
+  "jacket_sheepskin": "textures/Clothes/Jacket/Jacket_SheepSkin.png",
+  "jacketlong_brownleather": "textures/Clothes/JacketLong/JacketLong_BrownLeather.png",
+  "paddedjacket": "textures/Clothes/JacketPadded/PaddedJacket.png",
+  "trousersmesh_fireman": "textures/Clothes/Trousers_Mesh/TrousersMesh_Fireman.png",
+  "trousersmesh_camogreen": "textures/Clothes/Trousers_Mesh/TrousersMesh_CamoGreen.png",
+  "suittrousersmesh_sheepskin": "textures/Clothes/SuitTrousers/SuitTrousersMesh_SheepSkin.png",
+  "vest_catchervest_blue": "textures/Clothes/BulletVest/Vest_CatcherVest_Blue.png",
+  "icehockeygloves_black": "textures/Clothes/Armor/IceHockeyGloves_Black.png",
+  "trousers_leather_black": "textures/Clothes/Trousers_Mesh/Trousers_Leather_Black.png",
+  "firemanhat": "textures/Clothes/Hat/FiremanHat.png",
+  "armyhelmet": "textures/Clothes/Hat/ArmyHelmet.png",
+  "vest_bulletcamogreen": "textures/Clothes/BulletVest/Vest_BulletCamoGreen.png"
  },
  "fbx": {},
  "clips": {
@@ -328,6 +355,10 @@
   "s_band_up": "Bob/Bob_BandageUpperBody.x",
   "s_band_larm": "Bob/Bob_BandageLeftArm.x",
   "s_band_rleg": "Bob/Bob_BandageRightLeg.x",
+  "s_band_head": "Bob/Bob_BandageHead.x",
+  "s_band_lleg": "Bob/Bob_BandageLeftLeg.x",
+  "s_sewing": "Bob/Bob_IdleSewingCloth.x",
+  "s_pickup": "Bob/Bob_FishingPickup.x",
   "s_blowtorch": "Bob/Bob_IdleBlowtorch_High.x",
   "s_sneak": "Bob/Bob_WalkLowSneak.x",
   "z_sprint": "Zombie_Sprint.x",

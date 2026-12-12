@@ -60,6 +60,8 @@ Nome que não está aqui: confira em `Translate/PTBR` antes de usar e acrescente
 | Estado Geral do Corpo | não "Estado Corporal" |
 | Exercitar-se | botão |
 | Clique com o botão direito para exibir o menu Tratamento | rodapé |
+| Parte · Mordida · Arranhão · Bala | aba Proteção, cabeçalho (IG_UI.json IGUI_health_*, B42.22) |
+| Mão Esquerda · Mão Direita · Antebraço Esquerdo · Antebraço Direito · Braço Esquerdo · Braço Direito · Tórax · Abdômen · Cabeça · Pescoço · Virilha · Coxa Esquerda · Coxa Direita · Canela Esquerda · Canela Direita · Pé Esquerdo · Pé Direito | partes do corpo, abas Saúde e Proteção (IG_UI.json IGUI_health_*, B42.22) |
 | Distensão Muscular / Leve | painel de saúde |
 
 ## Menus de contexto (botão direito)
@@ -188,4 +190,4 @@ Fonte: `media/lua/shared/Translate/PTBR` do jogo (B42.22, Steam 26486631): ItemN
 | Cama de Solteiro com Estrutura Preta · Cama Artesanal · Pia Branca · Vaso Sanitário Branco · Armário de Remédios · Televisão Premium Technologies · Caçamba de Lixo Azul · Caixa · Armário Alto Rudimentar · Churrasqueira a Carvão · Piano de Cauda Preto · Prateleiras de Madeira Artesanais | móveis; ItemName.json, Moveables.json |
 | Barril de Madeira Aberto · Prateleira Azul para Revistas | móveis; ItemName.json, Moveables.json |
 | Mochila Grande com Armação · Mochila com Armação · Mochila Simples com Armação · Armação Grande de Mochila · Bornal de Couro · Bolsa Transversal · Colete de Carga · Cinto e Suspensórios ALICE · Pochete · Saco de Lixo · Saco de Juta · Couro Grande (Bruto) · Linha de Pesca Premium · Fio de Aramida · Fio de Tendão · Organizado · Desorganizado · Alfaiate · Costureiro · Revista: Exploradores Alpinos · Pesquisar Receita · Fazer Armação Avançada Grande de Mochila · Montar Mochila Grande com Armação | bolsas, traços e receitas (EP43); ItemName.json, UI.json, Recipes.json, ContextMenu.json |
-| Jaqueta de Bombeiro · Calça de Bombeiro · Colete de Receptor · Luvas de Hóquei no Gelo · Jaqueta de Couro · Calça de Couro · Luvas de Couro · Jaqueta Militar - Camuflagem Verde · Calça - Camuflagem de Caça · Jaqueta Acolchoada · Calça Acolchoada · Colete Balístico - Militar · Botas Militares · Jaqueta de Pele de Ovelha · Calça de Pele de Ovelha · Jeans · Jaqueta de Pele · Colete de Couro · Camiseta | roupas (EP44); ItemName.json |
+| Jaqueta de Bombeiro · Calça de Bombeiro · Colete de Receptor · Luvas de Hóquei no Gelo · Jaqueta de Couro · Calça de Couro · Luvas de Couro · Jaqueta Militar - Camuflagem Verde · Calça Militar - Camuflagem Verde · Calça - Camuflagem de Caça · Jaqueta Acolchoada · Calça Acolchoada · Colete Balístico - Militar · Botas Militares · Jaqueta de Pele de Ovelha · Calça de Pele de Ovelha · Jeans · Jaqueta de Pele · Colete de Couro · Camiseta · Capacete de Bombeiro · Capacete Militar | roupas (EP44); ItemName.json |
