@@ -9,7 +9,7 @@ export function run(shots) {
     shake(age, amp = .18) { if (age >= 0 && age < 12) st.shake = Math.max(st.shake, amp * (1 - age / 12)); }
   };
   function render(t) {
-    const f = window.__SUBQ ? Math.round(t * 60) / 2 : Math.round(t * 30); frame(f); st.f = f; st.shake = 0;   // __SUBQ (curta Perdido, 13/12): meio-quadro = 60 fps de verdade
+    const f = window.__SUBQ ? Math.round(t * 120) / 4 : Math.round(t * 30); frame(f); st.f = f; st.shake = 0;   // __SUBQ (curta Perdido, 13/12): quarto de quadro = 60 e 24 fps de verdade
     let k = 0; CUTS.forEach((c, i) => { if (f >= c) k = i; });
     st.s0 = CUTS[k]; const len = (k + 1 < CUTS.length ? CUTS[k + 1] : END) - CUTS[k];
     const INTRO = window.__INTRO || 0;
