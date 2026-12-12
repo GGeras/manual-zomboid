@@ -78,7 +78,7 @@ def modo(i):
         return 'foto'
     if i['categoria'] == 'textura':   # ladrilho de cenário do jogo (texturas.js): foto no plano, câmera dos vídeos (catalogo-prev.js)
         return 'foto'
-    if i['categoria'] == 'cenario' and i['nome'] in LUGARES:
+    if i['categoria'] == 'cenario' and (i['nome'] in LUGARES or i['arquivo'].startswith('assets/sandbox/')):
         return 'mapa'
     if i['categoria'] == 'som':
         return 'som'

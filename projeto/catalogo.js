@@ -83,6 +83,14 @@ else if (cat === 'animacao' && bichoDe(nome.split('_')[0])) {
 else if (cat === 'animal' && bichoDe(nomeBase)) {   // animal parado (idle do jogo) girando 360°; sheared = ovelha tosquiada (malha A_sheared)
   bicho = novoBicho(nomeBase, true); scene.add(bicho.g); clip = bichoDe(nomeBase).pref + (bichoDe(nomeBase).morto ? '_dead' : '_idle'); FR = 120;
 }
+else if (cat === 'cenario' && nome.startsWith('sb_')) {   // lugar montado na Sandbox (assets/sandbox/<fn>.cena.json): o mesmo montarSandbox do vídeo
+  const ler = u => fetch(u).then(r => r.json());
+  const cat_ = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
+  const cena = await ler('./assets/sandbox/' + nome.slice(3) + '.cena.json');
+  const r = await (await import('./cena.js')).montarSandbox({ ...cena, camera: null, clima: undefined }, cat_, { x: LX, z: LZ });   // mapa: sem take (câmera dos vídeos) e sem clima (a neblina apagaria o mapa)
+  if (r.faltando.length) console.warn('catalogo: fora do vídeo:', r.faltando.join(', '));
+  r.atualizar(0); mapa = r.C; FR = 1;
+}
 else if (cat === 'cenario' && typeof CEN[nome] === 'function' && !IDS.cenario.includes(nome)) {   // peças (casaFora, cercado, raio): vídeo do catalogo-prev.js
   const r = CEN[nome](LX, LZ);   // longe da rua padrão do motor (como nos episódios); o .json desconta (LX, LZ): ladrilho (i, j) = (i, j)
   if (!r || !r.C) throw new Error('catalogo: ' + nome + ' não devolve uma cena (C)');
