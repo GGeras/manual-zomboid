@@ -7,7 +7,136 @@
  "musica": "barricading",
  "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
  "musica_lufs": -33,
- "sfx": [],
+ "sfx": [
+  [
+   "batSwing",
+   {
+    "c": 1,
+    "dt": 1.0
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 1,
+    "dt": 1.2
+   },
+   -13
+  ],
+  [
+   "batSwing",
+   {
+    "c": 1,
+    "dt": 2.93
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 1,
+    "dt": 3.13
+   },
+   -13
+  ],
+  [
+   "zombiehit1",
+   {
+    "c": 1,
+    "dt": 1.2
+   },
+   -16
+  ],
+  [
+   "batSwing",
+   {
+    "c": 5,
+    "dt": 2.33
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 5,
+    "dt": 2.53
+   },
+   -13
+  ],
+  [
+   "zombiehit2",
+   {
+    "c": 5,
+    "dt": 2.57
+   },
+   -15
+  ],
+  [
+   "sledgehammer",
+   {
+    "c": 8,
+    "dt": 3.37
+   },
+   -13
+  ],
+  [
+   "zombiehit3",
+   {
+    "c": 8,
+    "dt": 3.4
+   },
+   -15
+  ],
+  [
+   "sledgehammer",
+   {
+    "c": 9,
+    "dt": 1.23
+   },
+   -13
+  ],
+  [
+   "sledgehammer",
+   {
+    "c": 9,
+    "dt": 3.87
+   },
+   -12
+  ],
+  [
+   "batSwing",
+   {
+    "c": 13,
+    "dt": 0.67
+   },
+   -17
+  ],
+  [
+   "batSwing",
+   {
+    "c": 13,
+    "dt": 3.0
+   },
+   -17
+  ],
+  [
+   "batSwing",
+   {
+    "c": 13,
+    "dt": 5.33
+   },
+   -17
+  ],
+  [
+   "batSwing",
+   {
+    "c": 13,
+    "dt": 7.67
+   },
+   -17
+  ]
+ ],
  "capa": {
   "t": 3.0,
   "zoom": 1.15,
