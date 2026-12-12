@@ -9,6 +9,7 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 - 12/12 Bruno: rascunho/pesquisa-dados-jogo.md (plano de busca + 10 pautas para pontuar).
 
 ## 2026-12
+- 12/12 (Bruno) EP44 voz real (narrador, 86 s, 18 frases): `audio/n44_elevenlabs.mp3` + `n44.tempos.txt` (tempos pelas pausas; check_vo OK, custo 0,16), T/END do cfg refeitos.
 - 12/12 (Bruno) EP44 rascunho v8 (refino geral): câmera mais baixa no vídeo todo (cabeça do personagem nunca atrás das modais; medido quadro a quadro), cenas 1–2 um pouco mais abertas (calça no tapete inteira), títulos longos (PARA REMENDAR, PRÓS E CONTRAS, PELE DE OVELHA, DESCONFORTO) menores para não encostar na borda.
 - 12/12 (Bruno) EP44 rascunho v7: todas as modais num modelo só (mesma caixa e faixa, título em barra, ícone 88 px, texto 36 px, valor verde/vermelho); aba Proteção na mesma largura com legenda das peças; quadro final com título.
 - 12/12 (Bruno) EP44 rascunho v6: Calça Militar - Camuflagem Verde no conjunto militar (malha de chão + textura do jogo, fato em info-validada/roupa.md), ícones e texto das modais maiores.
