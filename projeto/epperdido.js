@@ -36,10 +36,11 @@ for (let k = 0; k < 130; k++) { const t = 5 + Math.pow(RH(k), .7) * 17; let off 
 const CAPIM = ['e_newgrass_1_40', 'e_newgrass_1_41', 'e_newgrass_1_42', 'e_newgrass_1_43', 'e_newgrass_1_16', 'e_newgrass_1_17', 'e_newgrass_1_18', 'e_newgrass_1_64', 'e_newgrass_1_65', 'e_newgrass_1_66'];
 const PLANTA = ['d_plants_1_28', 'd_plants_1_29', 'd_plants_1_32', 'd_plants_1_33', 'd_plants_1_44', 'd_plants_1_45', 'd_plants_1_61', 'd_plants_1_62'];
 const naTrilha = (i, j) => { const t = i * DIR.x + j * DIR.y, o = Math.abs(i * LAT.x + j * LAT.y); return (Math.hypot(i, j) < 1.6) || (t > 0 && t < 12.5 && o < 1); };
-for (let k = 0; k < 320; k++) { const a = RH(k + 900) * Math.PI * 2, r = 1.8 + Math.pow(RH(k + 910), .8) * 17, i = Math.cos(a) * r, j = Math.sin(a) * r; if (naTrilha(i, j)) continue;
+for (let k = 0; k < 520; k++) { const a = RH(k + 900) * Math.PI * 2, r = 2.2 + Math.pow(RH(k + 910), .9) * 17, i = Math.cos(a) * r, j = Math.sin(a) * r; if (naTrilha(i, j)) continue;
   F.C.placa(k % 4 === 0 ? PLANTA[k % PLANTA.length] : CAPIM[k % CAPIM.length], i, j); }
-for (let k = 0; k < 40; k++) { const a = RH(k + 960) * Math.PI * 2, r = 9 + RH(k + 970) * 9; ARVORE(k + 300, Math.cos(a) * r, Math.sin(a) * r); }   // mais árvores em volta
-const MOITA = ['f_bushes_1_28', 'f_bushes_1_29', 'f_bushes_1_30', 'f_bushes_1_64', 'f_bushes_1_67', 'f_bushes_1_70', 'f_bushes_1_96', 'f_bushes_1_100', 'f_bushes_1_101', 'f_bushes_1_103'];
+for (let k = 0; k < 70; k++) { const a = RH(k + 960) * Math.PI * 2, r = 8 + RH(k + 970) * 10; ARVORE(k + 300, Math.cos(a) * r, Math.sin(a) * r); }   // mais árvores em volta
+// só moitas verdes e folhosas (sai a árvore seca com neve 28–30 e as bolas chapadas amarelas 64/96/103) — Bruno 12/12: nada com cara de bug
+const MOITA = ['f_bushes_1_67', 'f_bushes_1_68', 'f_bushes_1_74', 'f_bushes_1_77', 'f_bushes_1_78', 'f_bushes_1_99', 'f_bushes_1_100', 'f_bushes_1_106', 'f_bushes_1_109', 'f_bushes_1_111'];
 for (let k = 0; k < 130; k++) { const t = 3 + RH(k + 200) * 18; let off = (RH(k + 250) - .5) * (5 + t * .45);
   if (t < 12 && Math.abs(off) < 1.2) off = Math.sign(off || 1) * (1.2 + RH(k + 260));
   F.C.placa(MOITA[k % MOITA.length], DIR.x * t + LAT.x * off, DIR.y * t + LAT.y * off); }
@@ -86,7 +87,7 @@ const BRUMA = (() => { const c = document.createElement('canvas'); c.width = c.h
     g.addColorStop(0, 'rgba(190,198,204,.22)'); g.addColorStop(1, 'rgba(205,212,218,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
   return new THREE.CanvasTexture(c); })();
 const NUVENS = [];
-for (let k = 0; k < 64; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRUMA, transparent: true, depthWrite: false, fog: true })); sp.userData.op = .55 + RH(k + 800) * .35;
+for (let k = 0; k < 96; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRUMA, transparent: true, depthWrite: false, fog: true })); sp.userData.op = .55 + RH(k + 800) * .35;
   const t = -6 + RH(k + 810) * 26, off = (RH(k + 820) - .5) * 22, b = A(0, 0);
   sp.userData.p = V(b.x + DIR.x * t + LAT.x * off, .25 + RH(k + 830) * .7, b.z + DIR.y * t + LAT.y * off); sp.userData.v = .004 + RH(k + 840) * .006;
   const e = 3.5 + RH(k + 850) * 4; sp.scale.set(e * 1.8, e * .4, 1); scene.add(sp); NUVENS.push(sp); }
@@ -156,25 +157,32 @@ window.__distZ = () => trajetos().map(tr => Math.min(...tr.map(q => q.d)).toFixe
 // ---------- cigarro (Bruno, 12/12): malha do jogo (Cigarette, textura cigarette_lit), isqueiro do jogo (LighterDisposable) ----------
 // na mão esquerda (Prop2, a que o Bob_IdleSmoke leva à boca) até a boca; ali passa para a boca (presa na cabeça, mesma posição) e a mão volta com o isqueiro
 const CIG_MAO = PZ.attach(S, 'Bip01_Prop2', PZ.propMesh('cigarette', 'cigarette_lit')); CIG_MAO.rotation.y = Math.PI;   // filtro na boca, brasa para fora (EP24)
-const ISQ = PZ.attach(S, 'Bip01_Prop2', PZ.propMesh('w_lighter', 'lighterdisposable'));
-const CIG_BOCA = (() => { pose(S, { x: 0, z: 0, ry: 0, clip: ['s_smoke', 15, true] }); PZ.sync(S); S.g.updateMatrixWorld(true);
-  const m = new THREE.Matrix4().copy(S.pz.bones.Bip01_Head.matrixWorld).invert().multiply(CIG_MAO.matrixWorld), c = PZ.propMesh('cigarette', 'cigarette_lit');
-  m.decompose(c.position, c.quaternion, c.scale); S.pz.bones.Bip01_Head.add(c); return c; })();
+// isqueiro do jogo (LighterDisposable): em pé, a chama encostada na ponta do cigarro, junto da mão que está na boca
+const ISQ = new THREE.Group(), ISQ_M = PZ.itemModel('w_lighter', 'lighterdisposable', 1.94 * .5); ISQ_M.rotation.z = Math.PI / 2; ISQ.add(ISQ_M); scene.add(ISQ); ISQ.updateMatrixWorld(true);
+const _ib = new THREE.Box3().setFromObject(ISQ), ISQ_H = _ib.max.y; ISQ_M.position.y = -_ib.min.y; const ISQ_ALT = _ib.max.y - _ib.min.y;
+// cigarro NA BOCA: posto no mundo a partir da cabeça (eixos do osso: X = para cima, Z = para a frente): filtro nos lábios, brasa (lado −X da malha) para a frente e um pouco para baixo
+const CIG_BOCA = PZ.propMesh('cigarette', 'cigarette_lit'); scene.add(CIG_BOCA);
+const BOCA = new THREE.Vector3(window.BOCA_UP ?? .045, 0, window.BOCA_FR ?? .12), INCL = window.CIG_INCL ?? .2;
+const DIR_CIG = new THREE.Vector3(-Math.sin(INCL), 0, Math.cos(INCL)), Q_CIG = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1, 0, 0), DIR_CIG);
+const _hq = new THREE.Quaternion(), _hp = new THREE.Vector3();
+const poeNaBoca = () => { const h = S.pz.bones.Bip01_Head; h.getWorldPosition(_hp); h.getWorldQuaternion(_hq);
+  const m = BOCA.clone().addScaledVector(DIR_CIG, .043).applyQuaternion(_hq).add(_hp); CIG_BOCA.position.copy(m); CIG_BOCA.quaternion.copy(_hq).multiply(Q_CIG); };
 const BRILHO = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
   g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
 const BRASA = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRILHO, color: '#ff7a2a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); BRASA.scale.setScalar(.014); scene.add(BRASA);
 const CHAMA = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRILHO, color: '#ffb347', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); scene.add(CHAMA);
-const LUZ_CHAMA = new THREE.PointLight('#ff9a3c', 0, 1.6, 2); scene.add(LUZ_CHAMA);
+const LUZ_CHAMA = new THREE.PointLight('#ff9a3c', 0, .7, 2); scene.add(LUZ_CHAMA);
 const _c = new THREE.Vector3();
 const cigarro = f => { const t = linha(), l = f - t.cig, naBoca = l >= 38, aceso = l >= 50;
-  CIG_MAO.visible = l >= 0 && !naBoca; CIG_BOCA.visible = naBoca; ISQ.visible = l >= 38 && l < 84;
+  CIG_MAO.visible = l >= 0 && !naBoca; CIG_BOCA.visible = naBoca; ISQ.visible = l >= 40 && l < 70;
   const fogo = l >= 44 && l < 64 ? (.75 + .25 * Math.sin(f * 2.3) * Math.sin(f * 1.7)) * Math.min(1, (l - 44) / 2) : 0;
-  S.g.updateMatrixWorld(true); ISQ.localToWorld(_c.set(0, .05, 0)); CHAMA.position.copy(_c); CHAMA.scale.set(.025, .05 * (1 + fogo * .3), 1); CHAMA.material.opacity = fogo;
-  LUZ_CHAMA.position.copy(_c); LUZ_CHAMA.intensity = fogo * 2;
+  S.g.updateMatrixWorld(true); if (naBoca) poeNaBoca(); CIG_BOCA.updateMatrixWorld(true);
+  CIG_BOCA.localToWorld(_c.set(-.05, 0, 0)); ISQ.position.set(_c.x, _c.y - ISQ_ALT - .025, _c.z); ISQ.rotation.y = RY + .4; _c.y -= .012; CHAMA.position.copy(_c); CHAMA.scale.set(.022, .045 * (1 + fogo * .3), 1); CHAMA.material.opacity = fogo;
+  LUZ_CHAMA.position.copy(_c); LUZ_CHAMA.intensity = fogo * .9;
   if (naBoca) { CIG_BOCA.localToWorld(_c.set(-.045, 0, 0)); BRASA.position.copy(_c); BRASA.material.opacity = aceso ? .55 + .35 * Math.sin(f * .4) * Math.sin(f * .23) : 0; } else BRASA.material.opacity = 0;
   if (aceso) { for (let i = 0; i < 3; i++) puff(_c.x, _c.y + .03, _c.z, (f + i * 9) % 28, { n: 1, seed: i + 5, life: 28, size: .035, spread: .06, rise: .45, color: '#f4f4f4', op: .28 });   // fiapo da brasa (EP24)
-    const ciclo = (l - 78) % 150; if (l >= 78 && ciclo < 26) { S.pz.bones.Bip01_Head.getWorldPosition(_c);   // baforada: logo depois de acender e a cada 5 s
-      puff(_c.x + Math.sin(RY) * .14, _c.y - .08, _c.z + Math.cos(RY) * .14, ciclo, { n: 4, seed: 17 + Math.floor(l / 150), life: 26, size: .06, spread: .12, rise: .3, color: '#f4f4f4', op: .3 }); } } };
+    const ciclo = (l - 78) % 150; if (l >= 78 && ciclo < 26) { poeNaBoca(); CIG_BOCA.localToWorld(_c.set(.04, 0, 0));   // baforada da boca: logo depois de acender e a cada 5 s
+      puff(_c.x, _c.y, _c.z, ciclo, { n: 4, seed: 17 + Math.floor(l / 150), life: 26, size: .06, spread: .12, rise: .3, color: '#f4f4f4', op: .3 }); } } };
 const semCabeca = v => { S.pz.bones.Bip01_Head.scale.setScalar(v ? .001 : 1); PZ.sync(S); };
 // põe o mundo no quadro f (igual em todos os planos)
 const mundo = f => { luzChuva(f); F.C.show(); F.vida(f, 0, true); F.luar(0);
@@ -189,15 +197,21 @@ const mao = (f, a) => V(Math.sin(f * .13) * a, Math.sin(f * .21 + 1) * a, Math.c
 let TREME = 0; const tremor = f => TREME ? V(Math.sin(f * 7.1), Math.sin(f * 9.3), Math.cos(f * 8.2)).multiplyScalar(TREME) : V(0, 0, 0);
 // mato e árvore (sprites em pé) colados na câmera ou na linha entre a câmera e o alvo saem do quadro: a câmera nunca fica dentro de uma moita
 // e nada tapa o personagem (meia largura do desenho, já que o sprite fica de frente para a câmera)
+// as moitas do cenário em caixa 3D (C.obj) viram um cubo verde chapado de perto (Bruno, 12/12 00:09): some a caixa e entra a mesma moita do jogo em pé (placa)
+{ const cx = []; F.C.G.updateMatrixWorld(true); F.C.G.traverse(m => { if (m.isMesh && !m.userData.base && /^f_bushes/.test(m.userData.tile || '') && m.geometry.type === 'BoxGeometry') cx.push(m); });
+  cx.forEach(m => { const w = m.getWorldPosition(new THREE.Vector3()); m.visible = false; m.userData.oculta = true; if (!naTrilha(w.x - P0.x, w.z - P0.z)) F.C.placa(m.userData.tile, w.x - P0.x, w.z - P0.z); }); }
 const PLACAS = []; F.C.G.updateMatrixWorld(true); F.C.G.traverse(m => { if (m.isMesh && m.userData.base && m.userData.tile) { m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox;
   PLACAS.push([m, m.parent.localToWorld(m.userData.base.clone()), (bb.max.x - bb.min.x) / 2 * Math.abs(m.scale.x)]); } });
+PLACAS.forEach(([m]) => { if (/^vegetation_foliage/.test(m.userData.tile)) { m.visible = false; m.userData.fora = true; } });   // folhagem em mosaico (00:33): fora do curta
+// sprite ampliado com filtro 'nearest' vira mosaico de pixels (Bruno, 12/12: vegetação bugada): neste curta a ampliação é suave
+PLACAS.forEach(([m]) => { const t = m.material.map; if (t && t.magFilter !== THREE.LinearFilter) { t.magFilter = THREE.LinearFilter; t.needsUpdate = true; } });
 let MEDIR = null, OCULTAS = null; const OCULTAS_PLANO = {};
 const tapa = (b, o, a, meia) => { const dx = a.x - o.x, dz = a.z - o.z, L2 = dx * dx + dz * dz || 1, t = ((b.x - o.x) * dx + (b.z - o.z) * dz) / L2;
   if (Math.hypot(b.x - o.x, b.z - o.z) < 1.3) return true; if (t < 0 || t > .97) return false;
   return Math.hypot(b.x - (o.x + dx * t), b.z - (o.z + dz * t)) < meia * .85 + .35; };
 const olhar = (olho, alvo, f, fov = 50, a = 0) => { const o = olho.clone().add(mao(f, a)).add(tremor(f)); livre(o, alvo, fov);
   const dA = o.distanceTo(TAPA_ALVO || alvo); NEVOA.near = dA * .3 + 1; NEVOA.far = dA + Math.max(9, dA * .55); bruma(f, o, TAPA_ALVO || alvo);   // o assunto nítido, o resto some na neblina
-  const al = TAPA_ALVO || alvo; if (MEDIR) { MEDIR.push([o.clone(), al.clone()]); return; } if (OCULTAS) PLACAS.forEach(([m], i) => { m.visible = !OCULTAS.has(i); }); fpCamera(camP); rain(alvo.x, alvo.z, f, 1); };
+  const al = TAPA_ALVO || alvo; if (MEDIR) { MEDIR.push([o.clone(), al.clone()]); return; } if (OCULTAS) PLACAS.forEach(([m], i) => { m.visible = !OCULTAS.has(i) && !m.userData.fora; }); fpCamera(camP); rain(alvo.x, alvo.z, f, 1); if (CIG_BOCA.visible && o.distanceTo(CIG_BOCA.position) < .45) { CIG_BOCA.visible = false; BRASA.material.opacity = 0; } };
 const FW = V(DIR.x, 0, DIR.y), LADO = V(DIR.y, 0, -DIR.x);   // frente dele / lado direito
 const cabeca = () => S.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3());
 // 1ª pessoa sentado: cabeça escondida, olho na frente do rosto; yaw/pitch relativos à frente dele
@@ -249,5 +263,6 @@ const TAKES = [
 // vegetação que tapa a câmera em QUALQUER momento do plano some o plano todo (antes sumia e voltava no meio = piscava)
 const ocultasDo = (i, fn, f0, len, c) => { if (OCULTAS_PLANO[i]) return OCULTAS_PLANO[i]; MEDIR = [];
   for (let l = 0; l <= len; l += 4) fn(l, f0 + l, len, c); fn(len, f0 + len, len, c); const pts = MEDIR; MEDIR = null; const set = new Set();
-  PLACAS.forEach(([m, b, meia], k) => { if (pts.some(([o, al]) => tapa(b, o, al, meia))) set.add(k); }); return (OCULTAS_PLANO[i] = set); };
+  PLACAS.forEach(([m, b, meia], k) => { const arv = /^e_.*(JUMBO|_1_\d+$)/.test(m.userData.tile) && !/newgrass/.test(m.userData.tile), perto = arv ? 6.5 : /^f_bushes/.test(m.userData.tile) ? 5.5 : 3.6;
+    if (pts.some(([o, al]) => tapa(b, o, al, meia) || (o.y < 3.5 && Math.hypot(b.x - o.x, b.z - o.z) < perto + meia))) set.add(k); }); return (OCULTAS_PLANO[i] = set); };   // sprite perto da câmera baixa vira cartão pixelado (Bruno, 12/12 00:09): some
 run(TAKES.map((fn, i) => (lf, f, len, c) => { OCULTAS = ocultasDo(i, fn, f - lf, len, c); if (i < 9) PRETO.style.opacity = 0; fn(lf, f, len, c); grao(f); }));
