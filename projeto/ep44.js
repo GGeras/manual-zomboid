@@ -36,7 +36,7 @@ const AX = [4.72, 9.38];   // machado deitado no chão, ao lado da cômoda (v5: 
 const J = [3.6, 10.7, -Math.PI / 4], C2 = [4.1, 11.15, Math.PI / 4];
 const lay = (nome, k, [x, z, ry], y) => chao(nome, peca(k), x, z, ry, y);
 lay('bombeiro', 'chao_jacket_fireman', J); lay('calB', 'chao_trousers_fireman', C2, .035);
-lay('militar', 'chao_jacket_camogreen', J); lay('bal', 'chao_bulletvest', [4.05, 11.05, -Math.PI / 4], .06);
+lay('militar', 'chao_jacket_camogreen', J); lay('calM', 'chao_trousers_camogreen', C2, .035); lay('bal', 'chao_bulletvest', [2.5, 10.9, -Math.PI / 4], .06);   // v6: calça militar no conjunto; colete ao lado
 chao('botas', peca('chao_boots_army'), 4.7, 10.95, .8, .03);
 lay('couroJ', 'chao_jacket_leather', J); lay('couroC', 'chao_trousers_leather', C2, .035);
 lay('ovelhaJ', 'chao_jacket_sheepskin', J); lay('ovelhaC', 'chao_trousers_sheepskin', C2, .035);
@@ -71,6 +71,7 @@ const V = {
   ovelhaJ: PZ.vestir(S, 'ovelhaJ', 'M_jacketleather', 'jacket_sheepskin'),
   ovelhaC: PZ.vestir(S, 'ovelhaC', 'M_suittrousers', 'suittrousersmesh_sheepskin'),
   calB: parTr('calB', 'trousersmesh_fireman'),
+  calM: parTr('calM', 'trousersmesh_camogreen'),
   bal: PZ.vestir(S, 'bal', 'M_bulletvest', 'vest_bulletcamogreen', { folga: [1.06, 1.1] }),
   capB: PZ.attach(S, 'Bip01_Head', PZ.propMesh('firemanhat', 'firemanhat')),
   capM: PZ.attach(S, 'Bip01_Head', PZ.propMesh('armyhelmet', 'armyhelmet'))
@@ -158,7 +159,7 @@ const JAQ_G = ['s_band_up', 80, { de: 20, sp: 2.4 }], CAP_G = ['s_band_head', 66
 const PEGA = ['s_pickup', 44];               // pega/devolve o machado do chão: o jogo abaixa o tronco (Bob_FishingPickup, quadro 15 = mão no chão)
 const BOMB_C = { jaq: 'bombeiro', pecas: ['calB', 'capB'] };
 const TANQUE = { jaq: 'bombeiro', pecas: ['calB', 'capB', 'colete', 'luvas'], botas: true };
-const MILIT = { jaq: 'militar', pecas: ['bal', 'capM'], botas: true };
+const MILIT = { jaq: 'militar', pecas: ['calM', 'bal', 'capM'], botas: true };
 // o que fica guardado em cada momento: tapete = o conjunto da vez; cômoda = capacetes/colete/luvas que não estão no corpo; machado encostado se não está na mão
 const BASE = ['bombeiro', 'calB', 'capB', 'colete', 'luvas', 'axe'];
 const GUARD = ['capB', 'colete', 'luvas', 'axe'];   // depois do conjunto tanque: as peças tiradas voltam à cômoda
@@ -199,11 +200,11 @@ const TOMADAS = [
   // 9 não remenda: na cômoda, com a caixa de costura, tenta costurar (Bob_IdleSewingCloth, em pé) e desiste olhando a manga (som de rasgo)
   (lf, f, len, c) => { vestir({ jaq: 'bombeiro', pecas: ['calB', 'colete', 'luvas'], botas: true }); mostra('capB', 'axe', 'cx', 'linha', 'tiras', 'pano');
     acoes(lf, P_COM, CAMV, [['vira', 8, { ry: RY_COM }], ['s_sewing', 110, { loop: true }], ['vira', 12, { ry: CAMV }], ['olha', 34, { d: .7 }], ['s_breath', null]]); foco(c, P_COM, lf, len, 5.6, 5.0); },
-  // 10 CONJUNTO MILITAR: vai ao tapete e veste jaqueta, colete balístico e botas (um gesto só, a fala é curta); volta à cômoda e põe o capacete
+  // 10 CONJUNTO MILITAR: vai ao tapete e veste jaqueta, calça, colete balístico e botas (um gesto só, a fala é curta); volta à cômoda e põe o capacete
   (lf, f, len, c) => { const LI = [['vira', 10, { ry: dir(P_COM, P) }], ['anda', null, { p: P }], ['vira', 10, { ry: CAMV }], JAQ_G, ['vira', 12, { ry: dir(P, P_COM) }], ['anda', null, { p: P_COM }], ['vira', 8, { ry: RY_COM }], CAP_G, ['vira', 12, { ry: CAMV }]];
     const a = lf >= quando(LI, 3, .55, P_COM), h = lf >= quando(LI, 7, .5, P_COM);
-    vestir({ jaq: a ? 'militar' : 'padrao', pecas: [...(a ? ['bal'] : []), ...(h ? ['capM'] : [])], botas: a });
-    mostra(...GUARD, ...(a ? [] : ['militar', 'bal', 'botas']), ...(h ? [] : ['capM'])); acoes(lf, P_COM, RY_COM, LI); segue(c, lf, len); },
+    vestir({ jaq: a ? 'militar' : 'padrao', pecas: [...(a ? ['calM', 'bal'] : []), ...(h ? ['capM'] : [])], botas: a });
+    mostra(...GUARD, ...(a ? [] : ['militar', 'calM', 'bal', 'botas']), ...(h ? [] : ['capM'])); acoes(lf, P_COM, RY_COM, LI); segue(c, lf, len); },
   // 11 MILITAR prós e contras: pega o machado, golpe quase normal (0,97), devolve; olha para os lados (visão)
   (lf, f, len, c) => { const LI = [['vira', 8, { ry: RY_AX }], PEGA, ['vira', 10, { ry: CAMV }], ['guarda', 6], ['golpe', MACH.N / .97 + 14, { sp: .97 }], ['guarda', 6], ['vira', 8, { ry: RY_AX }], PEGA, ['vira', 10, { ry: CAMV }], ['olha', 34, { d: .7 }], ['olha', 34, { d: -.7 }]];
     const tem = lf >= quando(LI, 1, .35, P_COM) && lf < quando(LI, 7, .35, P_COM); vestir(MILIT, { machado: tem }); mostra(...tira(GUARD, ...(tem ? ['axe'] : [])));

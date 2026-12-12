@@ -4178,9 +4178,9 @@
    "eps": []
   },
   "rou-conjunto-militar": {
-   "texto": "Conjunto militar (Capacete Militar, Colete Balístico - Militar, Jaqueta Militar - Camuflagem Verde, Botas Militares): cabeça 70/80, tronco 30 + 30 = 60 de mordida (colete e jaqueta somam, `cost-defesa`) e 100 contra bala no colete, pés 100/100; desconforto 0,2 + 0,25 = 0,45 (moodle Desconforto, acima de 40); golpe só −3% (a jaqueta, 0,97); colete pesa 5; visão 25% menor",
+   "texto": "Conjunto militar (Capacete Militar, Colete Balístico - Militar, Jaqueta Militar - Camuflagem Verde, Calça Militar - Camuflagem Verde, Botas Militares): cabeça 70/80, pernas 10/20 (a calça), tronco 30 + 30 = 60 de mordida (colete e jaqueta somam, `cost-defesa`) e 100 contra bala no colete, pés 100/100; desconforto 0,2 + 0,25 = 0,45 (moodle Desconforto, acima de 40); golpe só −3% (a jaqueta, 0,97); colete pesa 5; visão 25% menor",
    "build": "B42.22",
-   "fonte": "clothing.txt (Hat_Army, Vest_BulletArmy, Jacket_ArmyCamoGreen, Shoes_ArmyBoots) + `rou-capacete`, `rou-visao`, `rou-combate`, `arm-desconforto-soma`",
+   "fonte": "clothing.txt (Hat_Army, Vest_BulletArmy, Jacket_ArmyCamoGreen, Trousers_CamoGreen, Shoes_ArmyBoots) + `rou-capacete`, `rou-visao`, `rou-combate`, `arm-desconforto-soma`",
    "eps": []
   },
   "rou-corrida": {
@@ -4208,9 +4208,9 @@
    "eps": []
   },
   "rou-tabela": {
-   "texto": "Mordida / arranhão · isolamento · combate · desconforto: Jaqueta de Bombeiro 50/70 · 0,85 · 0,9 · 0,1; Calça de Bombeiro 20/30 · 0,85 · – · 0,1; Colete de Receptor 80/100 · 0,75 · 0,9 · 0,15; Luvas de Hóquei no Gelo 80/100 · 0,25 · 0,9 · 0,05; Jaqueta Militar 30/50 · 0,45 · 0,97 · 0; Jaqueta de Couro 20/40 · 0,4 · 0,97 · 0; Calça de Couro 20/40 · 0,65 · – · 0; Luvas de Couro 15/30 · 0,75 · – · 0; Jaqueta de Pele de Ovelha 20/40 · 0,7 · 0,97 · 0; Calça de Pele de Ovelha 20/40 · 1 · – · 0; Jaqueta Acolchoada 10/20 · 1 · 0,96 · 0; Calça Acolchoada 10/20 · 1 · – · 0; Colete Balístico - Militar 30/55 e bala 100 · 0,75 · – · 0,25; Jeans 10/20 · 0,7; Camiseta 0/0 · 0,2; Botas Militares 100/100 · 1",
+   "texto": "Mordida / arranhão · isolamento · combate · desconforto: Jaqueta de Bombeiro 50/70 · 0,85 · 0,9 · 0,1; Calça de Bombeiro 20/30 · 0,85 · – · 0,1; Colete de Receptor 80/100 · 0,75 · 0,9 · 0,15; Luvas de Hóquei no Gelo 80/100 · 0,25 · 0,9 · 0,05; Jaqueta Militar 30/50 · 0,45 · 0,97 · 0; Calça Militar - Camuflagem Verde 10/20 · 0,45 · – · 0; Jaqueta de Couro 20/40 · 0,4 · 0,97 · 0; Calça de Couro 20/40 · 0,65 · – · 0; Luvas de Couro 15/30 · 0,75 · – · 0; Jaqueta de Pele de Ovelha 20/40 · 0,7 · 0,97 · 0; Calça de Pele de Ovelha 20/40 · 1 · – · 0; Jaqueta Acolchoada 10/20 · 1 · 0,96 · 0; Calça Acolchoada 10/20 · 1 · – · 0; Colete Balístico - Militar 30/55 e bala 100 · 0,75 · – · 0,25; Jeans 10/20 · 0,7; Camiseta 0/0 · 0,2; Botas Militares 100/100 · 1",
    "build": "B42.22",
-   "fonte": "media/scripts/generated/items/clothing.txt (Jacket_Fireman, Trousers_Fireman, Vest_CatcherVest_Blue, Gloves_IceHockeyGloves, Jacket_ArmyCamoGreen, Jacket_LeatherBrown, Trousers_LeatherBlack, Gloves_LeatherGloves, Jacket_SheepSkin, Trousers_SheepSkin, Jacket_PaddedDOWN, Trousers_Padded, Vest_BulletArmy, Trousers_Denim, Tshirt_DefaultTEXTURE_TINT, Shoes_ArmyBoots: BiteDefense, ScratchDefense, BulletDefense, Insulation, CombatSpeedModifier, DiscomfortModifier) + PTBR ItemName.json",
+   "fonte": "media/scripts/generated/items/clothing.txt (Jacket_Fireman, Trousers_Fireman, Vest_CatcherVest_Blue, Gloves_IceHockeyGloves, Jacket_ArmyCamoGreen, Trousers_CamoGreen, Jacket_LeatherBrown, Trousers_LeatherBlack, Gloves_LeatherGloves, Jacket_SheepSkin, Trousers_SheepSkin, Jacket_PaddedDOWN, Trousers_Padded, Vest_BulletArmy, Trousers_Denim, Tshirt_DefaultTEXTURE_TINT, Shoes_ArmyBoots: BiteDefense, ScratchDefense, BulletDefense, Insulation, CombatSpeedModifier, DiscomfortModifier) + PTBR ItemName.json",
    "eps": []
   },
   "rou-tecido": {

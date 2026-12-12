@@ -38,9 +38,9 @@ window.EP = {
       list.forEach((html, i) => { const at = Math.round(a + (b - a) * (i + 1) / (q + 1)); if (prev) M.hide('#' + prev, at); prev = chip(k, html, at, top, w); }); };
     const pan = (k, t, rows, at, top = 520, gap = 45) => H.panel(k, t, rows, at, { style: `left:190px;top:${top}px;width:700px`, gap });
     if (!document.getElementById('st44')) { const st = document.createElement('style'); st.id = 'st44'; st.textContent = `
-      .row{align-items:center;padding:10px 22px;gap:18px}.row span:first-child{display:flex;align-items:center}
+      .row{align-items:center;padding:10px 22px;gap:18px;font-size:30px}.row span:first-child{display:flex;align-items:center}
       .ic44{display:inline-block;vertical-align:middle;image-rendering:pixelated;flex:none;margin-right:16px}
-      .chip .ic44{margin:-12px 12px -12px 0}
+      .chip .ic44{margin:-22px 14px -22px 0}
       .pr44{position:absolute;left:170px;top:505px;width:740px;height:470px;background:#080808;border:1px solid #5a5a5a;font-family:'Noto Sans','DejaVu Sans',Arial,sans-serif;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.6)}
       .pr44 .tabs{display:flex;height:34px;border-bottom:1px solid #444}
       .pr44 .tabs span{padding:0 12px;font-size:17px;line-height:34px;color:#ddd;border-right:1px solid #333}
@@ -50,7 +50,7 @@ window.EP = {
       .pr44 .hd,.pr44 .ln{position:absolute;left:240px;right:24px;display:flex;font-size:21px}
       .pr44 .hd{top:52px;font-weight:600}.pr44 .ln span:first-child,.pr44 .hd span:first-child{flex:1}
       .pr44 .ln span+span,.pr44 .hd span+span{width:120px;text-align:right}`; document.head.appendChild(st); }
-    const ic = (nm, sz = 64) => { const f = nm.includes('.') ? ((window.PZ_ITENS || {})[nm] || [nm])[0] : nm; return `<img class="ic44" src="./assets/items/${f}.png" style="width:${sz}px;height:${sz}px">`; };
+    const ic = (nm, sz = 92) => { const f = nm.includes('.') ? ((window.PZ_ITENS || {})[nm] || [nm])[0] : nm; return `<img class="ic44" src="./assets/items/${f}.png" style="width:${sz}px;height:${sz}px">`; };
 
     // ---------- RÉPLICA da aba Proteção (print referencias/telas-do-jogo/aba-protecao-en.png; textos IG_UI.json PTBR 42.22) ----------
     // silhueta = as áreas do próprio print (assets/ui/protecao/*.png, uma por parte); cor pela defesa como no jogo (verde alto, laranja médio, vermelho baixo)
@@ -74,7 +74,7 @@ window.EP = {
     const JAQ = ['torso_sup', 'torso_inf', 'braco_d', 'braco_e', 'antebraco_d', 'antebraco_e', 'pescoco'], CAL = ['virilha', 'coxa_d', 'coxa_e', 'canela_d', 'canela_e'], COL = ['torso_sup', 'torso_inf'];
     const BOMB = 'Base.Jacket_Fireman', REC = 'Base.Vest_CatcherVest_Blue', HOQ = 'Base.Gloves_IceHockeyGloves', JCO = 'Base.Jacket_LeatherBrown', CCO = 'Base.Trousers_LeatherBlack',
       MIL = 'Base.Jacket_ArmyCamoGreen', JOV = 'Base.Jacket_SheepSkin', COV = 'Base.Trousers_SheepSkin', ACO = 'Base.Jacket_Padded',
-      CAPB = 'Base.Hat_Fireman', CALB = 'Base.Trousers_Fireman', CAPM = 'Base.Hat_Army', BAL = 'Base.Vest_BulletArmy', BOT = 'Base.Shoes_ArmyBoots';
+      CAPB = 'Base.Hat_Fireman', CALB = 'Base.Trousers_Fireman', CAPM = 'Base.Hat_Army', BAL = 'Base.Vest_BulletArmy', BOT = 'Base.Shoes_ArmyBoots', CALM = 'Item_TrousersCamoGreen';
 
     // ---------- quadros v3 (Bruno 12/12: "refine os conteúdos das modais", "falar bem das vantagens e desvantagens") ----------
     // regra visual: ✓ verde = vantagem, ✗ vermelho = desvantagem; número sempre de info-validada/roupa.md; cada linha entra junto da fala
@@ -88,19 +88,19 @@ window.EP = {
       H.items(k, lista.map(([id, rot], i) => [id, rot, Math.round(a + (b - a) * (de + (ate - de) * i / Math.max(1, n - 1 || 1)))]), { top, size, gap: 30 }); };
 
     // 0: gancho — Colete de Receptor (80) e o braço de fora
-    chip(0, ic(REC, 52) + 'Colete de Receptor · mordida ' + G('80'), C(0) + 10, 520, 700);
+    chip(0, ic(REC, 80) + 'Colete de Receptor · mordida ' + G('80'), C(0) + 10, 520, 700);
     protecao(0, C(0) + 40, [[C(0) + 46, set(COL, 80)], [C(0) + 78, { braco_d: 0, braco_e: 0, antebraco_d: 0, antebraco_e: 0 }]], [[C(0) + 52, 'torso_sup', 80, 100], [C(0) + 82, 'braco_d', 0, 0]], C(0) + 118);
     chip(0, G('✓') + ' tronco 80 · ' + R('✗') + ' braço 0', C(0) + 120, 640, 620);
     // 1: defesa = chance; camadas somam até 100
-    seq(1, 540, ['Defesa = chance de a mordida ' + G('não passar'), ic(BOMB, 52) + '50 + ' + ic(REC, 52) + '80 → ' + G('100') + ' (máximo)'], 800);
+    seq(1, 540, ['Defesa = chance de a mordida ' + G('não passar'), ic(BOMB, 80) + '50 + ' + ic(REC, 80) + '80 → ' + G('100') + ' (máximo)'], 800);
     // 2: cada peça só onde cobre; cabeça só o capacete
     protecao(2, C(2) + 10, [[C(2) + 60, set(JAQ, 100)], [C(2) + 130, set(CAL, 100)], [C(2) + 220, { cabeca: 100 }]], [], null);
-    seq(2, 990, [ic(BOMB, 44) + 'Jaqueta: tronco, braços, pescoço', ic(CALB, 44) + 'Calça: virilha e pernas', ic(CAPB, 44) + 'Cabeça: só o capacete'], 700);
+    seq(2, 990, [ic(BOMB, 72) + 'Jaqueta: tronco, braços, pescoço', ic(CALB, 72) + 'Calça: virilha e pernas', ic(CAPB, 72) + 'Cabeça: só o capacete'], 700);
     // 3: CONJUNTO BOMBEIRO — a cobertura (vantagem)
     pc(3, 'BOMBEIRO · MORDIDA / ARRANHÃO', [[ic(CAPB) + 'Capacete de Bombeiro', '70 · 80', 'color:var(--green)'], [ic(BOMB) + 'Jaqueta de Bombeiro', '50 · 70', 'color:var(--green)'], [ic(CALB) + 'Calça de Bombeiro', '20 · 30']], 520, .06, .7);
     chip(3, G('✓') + ' cabeça, tronco, braços e pernas', C(3) + Math.round((fim(3) - C(3)) * .82), 880, 640);
     // 4: BOMBEIRO — o preço
-    pc(4, 'BOMBEIRO · O PREÇO', [[NO(ic(CAPB, 44) + 'Visão'), '−25%', 'color:var(--red2)'], [NO(ic(BOMB, 44) + 'Golpe'), '−10%', 'color:var(--red2)'], [NO('<img class="ic44" src="./assets/moodles/Mood_Discomfort.png" style="width:44px;height:44px">Desconforto'), 'Leve', 'color:var(--red2)']], 520, .1, .85);
+    pc(4, 'BOMBEIRO · O PREÇO', [[NO(ic(CAPB, 72) + 'Visão'), '−25%', 'color:var(--red2)'], [NO(ic(BOMB, 72) + 'Golpe'), '−10%', 'color:var(--red2)'], [NO('<img class="ic44" src="./assets/moodles/Mood_Discomfort.png" style="width:72px;height:72px">Desconforto'), 'Leve', 'color:var(--red2)']], 520, .1, .85);
     // 5: TANQUE — + Colete de Receptor (tronco 100) + Luvas de Hóquei (mãos 80/100)
     protecao(5, C(5) + 8, [[C(5) + 12, Object.assign(set(JAQ, 50), set(CAL, 20), { cabeca: 70 })], [C(5) + 60, set(COL, 100)], [Math.round(C(5) + (fim(5) - C(5)) * .6), { mao_d: 80, mao_e: 80 }]],
       [[C(5) + 66, 'torso_sup', 100, 100], [C(5) + 72, 'torso_inf', 100, 100], [Math.round(C(5) + (fim(5) - C(5)) * .62), 'mao_d', 80, 100]]);
@@ -108,20 +108,20 @@ window.EP = {
     pc(6, 'VELOCIDADE DO GOLPE', [[ic(BOMB) + 'Jaqueta de Bombeiro', '−10%', 'color:var(--red2)'], [ic(REC) + 'Colete de Receptor', '−10%', 'color:var(--red2)'], [ic(HOQ) + 'Luvas de Hóquei no Gelo', '−10%', 'color:var(--red2)'], ['<b>Juntas</b>', '−30%', 'color:var(--red2);font-size:1.15em']], 520, .06, .75);
     // 7: desconforto (moodle do jogo) + as peças que somam
     H.moodle(7, 'pz:Mood_Discomfort', 'DESCONFORTO', C(7) + 20, false, null, 540, 2);
-    chip(7, ic(CAPB, 44) + ic(BOMB, 44) + ic(CALB, 44) + ic(REC, 44) + ic(HOQ, 44) + ' somam', C(7) + 60, 800, 560);
+    chip(7, ic(CAPB, 72) + ic(BOMB, 72) + ic(CALB, 72) + ic(REC, 72) + ic(HOQ, 72) + ' somam', C(7) + 60, 800, 560);
     // 8: calor
     H.moodle(8, 'pz:Status_TemperatureHot', 'CALOR', C(8) + 20, false, null, 540, 2);
     chip(8, 'No calor: ' + G('tire camadas'), C(8) + 70, 800, 520);
     // 9: TANQUE — o resumo
     pc(9, 'TANQUE · RESUMO', [[OK('Tronco'), '100', 'color:var(--green)'], [NO('Golpe'), '−30%', 'color:var(--red2)'], [NO('Desconforto e calor'), ''], [NO('Remendar'), 'não dá', 'color:var(--red2)'], [NO('Segurou a mordida?'), 'pode furar', 'color:var(--red2)']], 520, .04, .8);
     // 10: CONJUNTO MILITAR — a cobertura
-    pc(10, 'MILITAR · MORDIDA / ARRANHÃO', [[ic(CAPM) + 'Capacete Militar', '70 · 80', 'color:var(--green)'], [ic(BOT) + 'Botas Militares (pés)', '100 · 100', 'color:var(--green)'], [ic(BAL) + 'Colete Balístico · bala', '100', 'color:var(--green)']], 520, .08, .8);
+    pc(10, 'MILITAR · MORDIDA / ARRANHÃO', [[ic(CAPM) + 'Capacete Militar', '70 · 80', 'color:var(--green)'], [ic(BOT) + 'Botas Militares (pés)', '100 · 100', 'color:var(--green)'], [ic(CALM) + 'Calça Militar (pernas)', '10 · 20'], [ic(BAL) + 'Colete Balístico · bala', '100', 'color:var(--green)']], 520, .08, .8);
     // 11: MILITAR — prós e contras
-    pc(11, 'MILITAR · PRÓS E CONTRAS', [[OK(ic(MIL, 44) + 'Golpe'), 'só −3%', 'color:var(--green)'], [NO(ic(CAPM, 44) + 'Visão'), '−25%', 'color:var(--red2)'], [NO(ic(CAPM, 44) + ic(BAL, 44) + 'Desconforto'), 'nível 2', 'color:var(--red2)']], 520, .05, .75);
+    pc(11, 'MILITAR · PRÓS E CONTRAS', [[OK(ic(MIL, 72) + 'Golpe'), 'só −3%', 'color:var(--green)'], [NO(ic(CAPM, 72) + 'Visão'), '−25%', 'color:var(--red2)'], [NO(ic(CAPM, 72) + ic(BAL, 72) + 'Desconforto'), 'nível 2', 'color:var(--red2)']], 520, .05, .75);
     // 12: COURO — o outro lado
-    pc(12, 'COURO · PRÓS E CONTRAS', [[NO(ic(JCO, 44) + ic(CCO, 44) + 'Mordida · arranhão'), '20 · 40', 'color:var(--red2)'], [OK('Golpe'), 'só −3%', 'color:var(--green)'], [OK('Desconforto'), 'nenhum', 'color:var(--green)'], [OK(ic('Base.LeatherStrips', 44) + 'Remenda com Tiras de Couro'), '']], 520, .1, .85);
+    pc(12, 'COURO · PRÓS E CONTRAS', [[NO(ic(JCO, 72) + ic(CCO, 72) + 'Mordida · arranhão'), '20 · 40', 'color:var(--red2)'], [OK('Golpe'), 'só −3%', 'color:var(--green)'], [OK('Desconforto'), 'nenhum', 'color:var(--green)'], [OK(ic('Base.LeatherStrips', 72) + 'Remenda com Tiras de Couro'), '']], 520, .1, .85);
     // 13: FRIO — Pele de Ovelha × Acolchoada
-    pc(13, 'NO FRIO', [[OK(ic(JOV, 44) + ic(COV, 44) + 'Pele de Ovelha'), '20 · 40', 'color:var(--green)'], [OK(ic(COV, 44) + 'Calça: isolamento'), 'máximo', 'color:var(--green)'], [NO(ic(ACO, 44) + 'Acolchoada: mordida'), '10', 'color:var(--red2)']], 520, .08, .78);
+    pc(13, 'NO FRIO', [[OK(ic(JOV, 72) + ic(COV, 72) + 'Pele de Ovelha'), '20 · 40', 'color:var(--green)'], [OK(ic(COV, 72) + 'Calça: isolamento'), 'máximo', 'color:var(--green)'], [NO(ic(ACO, 72) + 'Acolchoada: mordida'), '10', 'color:var(--red2)']], 520, .08, .78);
     // 14: peso vestida = 30%
     H.item(14, BOMB, null, C(14) + 8, { left: 445, top: 515, size: 190 });
     seq(14, 790, ['Na mochila: peso <b>4</b>', 'Vestida: ' + G('1,2') + ' (30%)'], 640);
@@ -138,9 +138,9 @@ window.EP = {
       .cmp44 .r:first-child{height:44px;font-size:21px;color:#c9bfa8}.cmp44 .r span:first-child{text-align:left;display:flex;align-items:center}
       .cmp44 .g{color:var(--green)}.cmp44 .v{color:var(--red2)}`; document.head.appendChild(st); }
     { const t = el('div', 'cmp44', `<div class="r"><span></span><span>CABEÇA</span><span>TRONCO</span><span>GOLPE</span><span>CONFORTO</span></div>
-      <div class="r" id="cmpA"><span>${ic(CAPB, 52)}Bombeiro</span><span class="g">70</span><span>50</span><span class="v">−10%</span><span class="v">✗</span></div>
-      <div class="r" id="cmpB"><span>${ic(CAPM, 52)}Militar</span><span class="g">70</span><span class="g">60</span><span class="g">−3%</span><span class="v">✗</span></div>
-      <div class="r" id="cmpC"><span>${ic(JCO, 52)}Couro</span><span class="v">0</span><span class="v">20</span><span class="g">−3%</span><span class="g">✓</span></div>`, H.sc(17)); t.id = nid('cmp');
+      <div class="r" id="cmpA"><span>${ic(CAPB, 80)}Bombeiro</span><span class="g">70</span><span>50</span><span class="v">−10%</span><span class="v">✗</span></div>
+      <div class="r" id="cmpB"><span>${ic(CAPM, 80)}Militar</span><span class="g">70</span><span class="g">60</span><span class="g">−3%</span><span class="v">✗</span></div>
+      <div class="r" id="cmpC"><span>${ic(JCO, 80)}Couro</span><span class="v">0</span><span class="v">20</span><span class="g">−3%</span><span class="g">✓</span></div>`, H.sc(17)); t.id = nid('cmp');
       M.enter('#' + t.id, { at: C(17) + 4, frames: 10, ease: 'snapSettle', from: { y: 60, opacity: 0 } });
       ['cmpA', 'cmpB', 'cmpC'].forEach((r, i) => M.enter('#' + r, { at: C(17) + 12 + i * 8, frames: 7, from: { x: -60 }, ease: 'softLand' })); }
     chip(17, 'Comenta qual você veste', C(17) + 50, 850, 560);
