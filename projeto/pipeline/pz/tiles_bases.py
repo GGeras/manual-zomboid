@@ -149,6 +149,10 @@ def aplicar():
     for k, v in E['paredes'].items():
         p = paredes[v['w']]
         out['paredes'][k] = {'nome': v['nome'], 'grupo': v['grupo'], **dict(zip(('w', 'n', 'jw', 'jn', 'pw', 'pn'), p))}
+    extra = texturas_aprovadas(D, out)
+    for tipo in ('pisos', 'paredes'):
+        out[tipo].update(extra[tipo])
+    print(len(extra['pisos']), 'chãos e', len(extra['paredes']), 'paredes vindos das texturas aprovadas do catálogo')
     quer = [n for v in out['pisos'].values() for n in v['sprites']]
     quer += [v[c] for v in out['paredes'].values() for c in ('w', 'n', 'jw', 'jn', 'pw', 'pn') if v[c]]
     imgs = sprites(quer)
@@ -169,6 +173,43 @@ def aplicar():
         '// gerado por pipeline/pz/tiles_bases.py --aplicar (não editar)\nexport default ' + txt + ';\n')
     open(os.path.join(PROJ, '..', 'plataforma', 'app', 'src', 'sandbox', 'paletas.json'), 'w', encoding='utf-8', newline='\n').write(txt + '\n')
     print(len(out['pisos']), 'chãos,', len(out['paredes']), 'paredes;', novos, 'sprites novos (rodar: python pipeline/pz/tiles_meta.py assets/tiles)')
+
+
+GRUPO_TX = {'piso interior': 'Pisos do jogo', 'piso exterior': 'Chão de fora do jogo', 'estrada': 'Rua do jogo',
+            'grama/terra/areia/argila': 'Natureza do jogo', 'água': 'Natureza do jogo', 'neve': 'Natureza do jogo',
+            'parede interior': 'Internas do jogo', 'parede exterior': 'Externas do jogo', 'construção': 'Construção do jogo'}
+
+
+def texturas_aprovadas(D, ja):
+    """Texturas APROVADAS no catálogo (texturas.js) → mais chãos e paredes da Sandbox (12/12, Onda 0 do plano).
+    Só entra peça que fecha o ladrilho inteiro (o mesmo filtro das bases: losango ≥ 93 % opaco, face da parede ≥ 90 %),
+    senão a emenda com o vizinho mostra fresta. Peças parecidas da mesma textura viram um chão só (variações sorteadas)."""
+    sys.path.insert(0, os.path.join(PROJ, '..', 'ferramentas'))
+    from catalogo_aviso import status_central
+    st, origem = status_central()
+    if not st:
+        print('AVISO: status do catálogo indisponível (%s): sem texturas aprovadas' % origem)
+        return {'pisos': {}, 'paredes': {}}
+    tx = open(os.path.join(PROJ, 'texturas.js'), encoding='utf-8').read()
+    usados = {n for v in ja['pisos'].values() for n in v['sprites']} | {v['w'] for v in ja['paredes'].values()}
+    pares = candidatos(D)[1]
+    out = {'pisos': {}, 'paredes': {}}
+    for k, nome, grupo, tipo, pre, ids in re.findall(r"^\s{2}(\w+): \{ nome: '([^']+)', grupo: '([^']+)', tipo: '(\w+)', p: '(\w+)', ids: \[([^\]]*)\]", tx, re.M):
+        if (st.get('textura.' + k) or {}).get('etapa') != 'aprovado' or grupo not in GRUPO_TX:
+            continue
+        g = GRUPO_TX[grupo]
+        if tipo == 'chao':
+            nomes = [pre + i.strip() for i in ids.split(',') if pre + i.strip() not in usados]
+            imgs = sprites(nomes)
+            for j, b in enumerate(bases([[n] for n in nomes], 'piso', imgs)):
+                out['pisos'][f'tx_{k}_{j}'] = {'nome': nome + (f' {j + 1}' if j else ''), 'grupo': g, 'sprites': b['nomes']}
+        elif tipo == 'parede':
+            folha = pre.rstrip('_')
+            lst = [p for p in pares if folha_de(p[0])[0] == folha and p[0] not in usados]
+            imgs = sprites([n for p in lst for n in p[:2]])
+            for j, b in enumerate(bases(lst, 'parede', imgs)):
+                out['paredes'][f'tx_{k}_{j}'] = {'nome': nome + (f' {j + 1}' if j else ''), 'grupo': g, **dict(zip(('w', 'n', 'jw', 'jn', 'pw', 'pn'), b['itens']))}
+    return out
 
 
 def slug(grupo):
