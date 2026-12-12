@@ -6,7 +6,7 @@ status: rascunho
 nicho: Forja e metal
 build: B42.22
 fatos: [armcc-desgaste-conta, arma-desgaste, armcc-desgaste-exemplos, armcc-cansaco, arma-pe-de-cabra, arma-katana, arma-facao, arma-machado-de-bombeiro, arma-machado-para-lenha, arma-marreta, armcc-reparo, armcc-multihit, armcc-multihit-dano, armcc-cabo-cabeca, armcc-troca-cabo, armcc-afiacao-dano, armcc-afiacao-perda, armcc-afiar, armcc-marreta-destruir, armcc-duas-maos, armcc-forca, armcc-dano-por-nivel, armcc-nivel-arma]
-video: rascunho v2 das cenas (12/12): 21 tomadas, voz provisória; aguarda prévia
+video: rascunho v3 das cenas (12/12): modais na fala, zumbis com causa e efeito, Facão na mão; voz provisória; aguarda prévia
 ---
 
 # EP 45 — Arma corpo a corpo · ROTEIRO v2 (rascunho, 12/12/2026)
