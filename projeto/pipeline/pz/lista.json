@@ -299,7 +299,8 @@
   "necklacecrucifix": "textures/NecklaceCrucifix.png",
   "crotch": "textures/Body/Masks/Crotch.png",
   "bloodmask_head": "textures/BloodTextures/BloodMaskHead.png",
-  "bloodmask_neck": "textures/BloodTextures/BloodMaskNeck.png"
+  "bloodmask_neck": "textures/BloodTextures/BloodMaskNeck.png",
+  "cigarette_unlit": "textures/WorldItems/Cigarette.png"
  },
  "fbx": {},
  "clips": {

@@ -35,8 +35,8 @@ SONS = [
   ('Zumbis/PZ_Female_zombie_01.wav', q(3, 60), -17, None, 0, False),
   ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', q(3, 100), -13, None, 0, False),
 ] + [(f'Zumbis/zombie_footstep_m_0{1 + k % 2}.wav', q(3, 6 + k * 13), -25, None, 0, False) for k in range(8)] + [
-  # 5: o cigarro — o Zippo acende no quadro da chama (epperdido.js: l 40), tosse abafada depois da tragada
-  ('Personagem/player_use_lighter_01.ogg', q(5, 40, .05), -10, None, 0, False),
+  # 5: o cigarro — o Zippo acende no quadro da chama (epperdido.js: l 52), tosse abafada depois da tragada
+  ('Personagem/player_use_lighter_01.ogg', q(5, 52, .05), -10, None, 0, False),
   ('Personagem/JL_MalePlayer_Muffled_Cough_02.ogg', q(5, 100), -16, None, 0, False),
   # 4: levanta — gemido de esforço, fôlego curto; relâmpago e trovão no quadro do clarão
   ('Personagem/JL_MalePlayer_ExerciseGrunts_01.ogg', q(4, 24), -14, 1.6, 0, False),
@@ -94,7 +94,13 @@ fil.append(''.join(f'[a{k}]' for k in range(n)) + f'amix=inputs={n}:normalize=0:
            'acompressor=threshold=-24dB:ratio=4:attack=10:release=300:makeup=1,dynaudnorm=f=400:g=31:m=4,loudnorm=I=-19:TP=-3:LRA=6[s0]')
 # voz: cada fala no seu quadro, -15 LUFS, um pouco de grave a menos e eco curto de mata (pensamento)
 for j, (a, pl, lf, _) in enumerate(FALAS):
-    ms = int(q(pl, lf) * 1000); fil.append(f'[{n + 1 + j}:a]aresample=48000,aformat=channel_layouts=stereo,silenceremove=start_periods=1:start_threshold=-45dB,highpass=f=90,afade=t=in:d=0.03,adelay={ms}|{ms}[v{j}]')
+    # duas vozes na cabeça dele (Bruno 12/12): a mesma fala dita duas vezes ao mesmo tempo — a 1ª um pouco à esquerda, a 2ª mais grave (−4%),
+    # 60 ms atrás, à direita e 4 dB abaixo: a voz falando por cima dela mesma
+    ms = int(q(pl, lf) * 1000)
+    fil.append(f'[{n + 1 + j}:a]aresample=48000,aformat=channel_layouts=stereo,silenceremove=start_periods=1:start_threshold=-45dB,highpass=f=90,afade=t=in:d=0.03,asplit=2[x{j}][y{j}]')
+    fil.append(f'[x{j}]pan=stereo|c0=1.0*c0|c1=0.62*c1,adelay={ms}|{ms}[p{j}]')
+    fil.append(f'[y{j}]asetrate=48000*0.96,aresample=48000,atempo=1.0417,pan=stereo|c0=0.55*c0|c1=1.0*c1,volume=-4dB,adelay={ms + 60}|{ms + 60}[s{j}]')
+    fil.append(f'[p{j}][s{j}]amix=inputs=2:normalize=0[v{j}]')
 fil.append(''.join(f'[v{j}]' for j in range(len(FALAS))) + f'amix=inputs={len(FALAS)}:normalize=0,aecho=0.8:0.5:60:0.18,apad=whole_dur={END},atrim=0:{END},loudnorm=I=-15:TP=-2:LRA=4,asplit=2[v][vk]')
 fil.append('[s0][vk]sidechaincompress=threshold=0.03:ratio=3:attack=40:release=700:makeup=1[s]')   # efeitos abaixam sob a voz
 # música do jogo a -33 LUFS (nunca acima — canal/padrao-audio.md), entra e sai em fade
