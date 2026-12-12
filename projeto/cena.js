@@ -21,10 +21,13 @@ const giro = rot => -rot * Math.PI / 2;
 const FRENTE = { malha: 0, veiculo: Math.PI / 2, animal: Math.PI, pessoa: Math.PI };
 
 // peças montadas por código: cenarios.js (com o C da cena) e sets.js (grupos prontos, que o vídeo esconde a cada quadro: vai a cópia)
-function pecaDeCodigo(nome, C, i, j, CN, SETS) {
-  if (nome === 'arvore') return CN.arvore(C, i, j);
-  if (nome === 'ARBUSTO') return C.placa(CN.ARBUSTO[0], i, j);
-  if (nome === 'arbustoFruta') return CN.arbustoFruta(C, i, j);
+// árvore e arbusto variam pelo ladrilho (k), como no jogo: a mesma peça repetida não vira cópia idêntica
+function pecaDeCodigo(nome, C, i, j, CN, SETS, VG) {
+  const k = Math.abs(Math.floor(i) * 73856093 ^ Math.floor(j) * 19349663) >>> 0;
+  if (nome === 'arvore') return CN.arvore(C, i, j, 'verao', k % 2);
+  if (nome.startsWith('arvore_')) return VG.arvoreEspecie(C, i, j, nome.slice(7), { k: k % 2 });   // espécie do jogo (vegetacao.js)
+  if (nome === 'ARBUSTO') return C.placa(CN.ARBUSTO[k % CN.ARBUSTO.length], i, j);
+  if (nome === 'arbustoFruta') return CN.arbustoFruta(C, i, j, k);
   if (nome === 'collector') SETS.collector(0, 0);
   const o = (nome === 'collector' ? SETS.COL : SETS[nome]).clone();
   o.traverse(m => (m.visible = nome !== 'collector' || m.visible)); o.visible = true; o.position.set(C.x(i) - C.G.position.x, 0, C.z(j) - C.G.position.z); C.G.add(o); return o;
@@ -69,6 +72,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   const usaCodigo = usaveis.some(i => i.c.como === 'codigo');
   const CN = (cena.lugar || cena.clima || usaCodigo) ? await import('./cenarios.js') : null;
   const SETS = (usaCodigo || cena.clima === 'chuva') ? await import('./sets.js') : null;
+  const VG = usaveis.some(i => i.c.como === 'codigo' && i.c.peca.startsWith('arvore_')) ? await import('./vegetacao.js') : null;
   // lugar pronto (cenarios.js), no meio do terreno: o mesmo código dos episódios, travado
   let lugar = null;
   if (cena.lugar) {
@@ -113,12 +117,15 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     const por = (obj, frente) => { obj.position.set(cx, y, cz); obj.rotation.set(gx, frente + giro(o.rot) + gy, gz, 'YXZ'); C.G.add(obj); return obj; };
     const movel = take && c.como === 'sprite' && await movel3d(c.sprite);
     if (movel) por(movel, 0);
-    else if (c.como === 'sprite') {   // o giro troca o desenho (lados [S, E, N, W] do jogo); sem o lado, fica o do catálogo
+    else if (c.como === 'sprite' && c.partes) {   // móvel de vários ladrilhos: cada parte no seu ladrilho, do lado que o giro pede
+      const L = ['S', 'E', 'N', 'W'], lado = L[(L.indexOf(c.base) - o.rot % 4 + 4) % 4], ps = c.partes[lado] || c.partes[c.base];
+      for (const [nome, px, py] of ps) { const m = C.obj(nome, o.x + px, o.z + py); m.position.y = y; }
+    } else if (c.como === 'sprite') {   // o giro troca o desenho (lados [S, E, N, W] do jogo); sem o lado, fica o do catálogo
       const l = GIROS[c.sprite], base = l ? l.indexOf(c.sprite) : -1, nome = base >= 0 && l[(base - o.rot + 4) % 4] || c.sprite;
       const m = C.obj(nome, cx, cz); m.position.y = y; }
     else if (c.como === 'malha') { const g = new THREE.Group(); g.add(PZ.itemModel(c.malha, c.tex)); por(g, FRENTE.malha); }
     else if (c.como === 'iso') { const g = new THREE.Group(); g.add(PZ.objetoIso(c.nome)); por(g, FRENTE.malha); }
-    else if (c.como === 'codigo') pecaDeCodigo(c.peca, C, cx, cz, CN, SETS);
+    else if (c.como === 'codigo') pecaDeCodigo(c.peca, C, cx, cz, CN, SETS, VG);
     else if (c.como === 'roupa') { const g = new THREE.Group(), p = PZ.pecaDeRoupa(c.malha, c.tex); g.add(p); g.updateMatrixWorld(true); p.position.y = -new THREE.Box3().setFromObject(g, true).min.y; por(g, FRENTE.pessoa); }
     else if (c.como === 'porta') por(PZ.porta(c.chave), FRENTE.malha);
     else if (c.como === 'veiculo') por(PZ.vehicle(c.tipo, 'vermelho'), FRENTE.veiculo);

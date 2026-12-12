@@ -496,6 +496,27 @@ def inventario():
 CODIGO = {'objeto.arvore', 'objeto.ARBUSTO', 'objeto.arbustoFruta', 'objeto.collector', 'objeto.bottle', 'objeto.itPlanks', 'objeto.itBags'}
 
 
+_PARTES = None
+
+
+def moveis_partes():
+    """sprite da frente -> ({lado: [[sprite, x, y], ...]}, lado do sprite), só dos móveis de mais de um ladrilho (assets/tiles/moveis.js)."""
+    global _PARTES
+    if _PARTES is None:
+        _PARTES = {}
+        for linha in open(os.path.join(PROJ, 'assets', 'tiles', 'moveis.js'), encoding='utf-8'):
+            m = re.match(r'"(\w+)":(\{.*\}),?$', linha.strip())
+            if not m:
+                continue
+            d = json.loads(m.group(2)).get('d') or {}
+            if not any(isinstance(v, list) and len(v) > 1 for v in d.values()):
+                continue
+            base = next((l for l, v in d.items() if isinstance(v, list) and any(p[0] == m.group(1) for p in v)), None)
+            if base:
+                _PARTES[m.group(1)] = ({l: v for l, v in d.items() if isinstance(v, list)}, base)
+    return _PARTES
+
+
 def cenas(itens):
     """Campo "cena": como o item entra numa cena (Sandbox -> .cena.json -> vídeo, projeto/cena.js) e onde já funciona
     ("em"). Sem o campo = o item não se coloca numa cena (ação, efeito, tela, som, clima, lugar pronto).
@@ -515,8 +536,13 @@ def cenas(itens):
             c = {'como': 'malha', 'arq': 'itens/' + arq.split('/')[-1].split('.js')[0], 'malha': nome, 'em': tudo}
         elif cat == 'objeto' and arq.startswith('assets/pz/models.js#'):
             c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
-        elif arq.startswith('assets/tiles/orient.js#'):
-            c = {'como': 'sprite', 'sprite': nome, 'em': tudo}
+        elif arq.startswith(('assets/tiles/orient.js#', 'assets/tiles/moveis.js#')):   # móvel = sprite do jogo (a Sandbox monta todos)
+            c = {'como': 'sprite', 'sprite': arq.split('#')[1], 'em': tudo}
+            partes = moveis_partes().get(c['sprite'])
+            if partes:   # móvel de vários ladrilhos (cama, sofá): todas as partes, por lado, como a SpriteGridPos do jogo
+                c['partes'], c['base'] = partes
+        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#arvores.'):   # árvore do jogo por espécie (vegetacao.js)
+            c = {'como': 'codigo', 'peca': 'arvore_' + arq.split('.')[-1], 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#') and not re.match(r'[MF]_', nome):   # roupa, corpo e cabelo só no boneco
             c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#'):   # roupa, mochila e cabelo: soltos, na pose de repouso
