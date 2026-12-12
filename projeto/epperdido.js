@@ -55,9 +55,9 @@ const desgaste = (me, o) => { const map = me.material.map, src = map.image, N = 
   const hol = document.createElement('canvas'); hol.width = hol.height = N; const hx = hol.getContext('2d'), HI = hx.createImageData(N, N), h = HI.data;
   const oa = i => ov[i * 4 + 3] / 255;
   for (let i = 0; i < N * N; i++) { const j = (i + N * 91 + 57) % (N * N), k = (i + N * 173 + 11) % (N * N);
-    const ad = D[i] * (.45 + .5 * Math.min(1, oa(j) * 2.2)), ab = Math.min(1, B[i] * oa(i) * 1.8), a = ab + ad * (1 - ab);
-    if (a > 0) { d[i * 4] = (ov[i * 4] * .55 * ab + 62 * ad * (1 - ab)) / a; d[i * 4 + 1] = (4 * ab + 50 * ad * (1 - ab)) / a; d[i * 4 + 2] = (4 * ab + 36 * ad * (1 - ab)) / a; d[i * 4 + 3] = a * 255; }
-    if (H[i] > .3 && oa(k) > .38) h[i * 4 + 3] = 255; }
+    const ad = Math.min(1, D[i] * (.62 + .45 * Math.min(1, oa(j) * 2.2))), ab = Math.min(1, B[i] * oa(i) * 1.8), a = ab + ad * (1 - ab);
+    if (a > 0) { d[i * 4] = (ov[i * 4] * .55 * ab + 50 * ad * (1 - ab)) / a; d[i * 4 + 1] = (4 * ab + 40 * ad * (1 - ab)) / a; d[i * 4 + 2] = (4 * ab + 28 * ad * (1 - ab)) / a; d[i * 4 + 3] = a * 255; }
+    if (H[i] > .2 && oa(k) > .27) h[i * 4 + 3] = 255; }
   lx.putImageData(L, 0, 0); hx.putImageData(HI, 0, 0); x.imageSmoothingEnabled = true;
   x.drawImage(lay, 0, 0, c.width, c.height);
   if (o.pele) { const sk = document.createElement('canvas'); sk.width = c.width; sk.height = c.height; const sx = sk.getContext('2d');   // rasgo no jeans: aparece a pele
@@ -65,10 +65,10 @@ const desgaste = (me, o) => { const map = me.material.map, src = map.image, N = 
   else { x.globalCompositeOperation = 'destination-out'; x.drawImage(hol, 0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over'; }   // rasgo na jaqueta: aparece a camiseta
   const t = new THREE.CanvasTexture(c); t.flipY = map.flipY; t.colorSpace = map.colorSpace; t.wrapS = map.wrapS; t.wrapT = map.wrapT; t.anisotropy = map.anisotropy;
   me.material.map = t; if (me.material.emissiveMap) me.material.emissiveMap = t; me.material.needsUpdate = true; };
-desgaste(S.pz.meshes.body, { pele: S.o.skin || 'malebody02', sujeira: { chest: .7, stomach: .8, back: .6, uarml: .7, uarmr: .7, larml: .9, larmr: .9, handl: .8, handr: .8 },
-  sangue: { chest: .45, stomach: .35, larmr: .8, handr: .7, handl: .4 }, rasgos: { uarmr: .9, back: .7, stomach: .5 } });   // camisa: o rasgo mostra a pele (a camisa é camada da pele)
-desgaste(S.pz.meshes.wear0, { pele: S.o.skin || 'malebody02', sujeira: { ulegl: .9, ulegr: .9, llegl: 1, llegr: 1 },
-  sangue: { ulegr: .55, llegl: .35 }, rasgos: { llegl: 1, ulegr: .8 } });
+desgaste(S.pz.meshes.body, { pele: S.o.skin || 'malebody02', sujeira: { chest: 1, stomach: 1, back: 1, uarml: 1, uarmr: 1, larml: 1, larmr: 1, handl: 1, handr: 1 },
+  sangue: { chest: .7, stomach: .6, larmr: 1, uarmr: .5, handr: 1, handl: .6 }, rasgos: { uarmr: 1, uarml: .8, back: 1, stomach: .9, chest: .6, larmr: .7 } });   // camisa: o rasgo mostra a pele
+desgaste(S.pz.meshes.wear0, { pele: S.o.skin || 'malebody02', sujeira: { ulegl: 1, ulegr: 1, llegl: 1, llegr: 1 },
+  sangue: { ulegr: .8, llegl: .55, ulegl: .3 }, rasgos: { llegl: 1, llegr: .8, ulegr: 1, ulegl: .7 } });
 
 // ---------- luz: dia de chuva, fechado (constante no vídeo todo; só o relâmpago do plano 4 pisca) ----------
 const NEVOA = new THREE.Fog('#59626a', 8, 34), COR_NEVOA = '#59626a';
