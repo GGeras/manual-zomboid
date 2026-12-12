@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 ## 2026-12
+- 2026-12-12 · bruno (Claude) · Curta "Perdido na mata" (rascunho): roteiro `roteiros/curta-perdido-na-mata.md` + cena 3D `projeto/epperdido.*` na `floresta` com chuva (modo 1ª pessoa), mapa por cima / 3ª pessoa / 1ª pessoa numa linha do tempo contínua; ele sentado, levanta cansado, anda para a mata e põe as mãos na cabeça; 7 zumbis seguindo devagar; trilha só com sons do jogo (`epperdido.sfx.py`, -16 LUFS). Por quê: pedido do Bruno.
 - 2026-12-11 · jose (Claude) · Catálogo: as próximas 8 prévias (e a anterior) ficam baixadas na memória enquanto você revisa; J/K e aprovar-e-próximo mostram a prévia na hora (`usePrecarregarPrevias`, `dados.ts`).
 - 2026-12-11 · jose (Claude) · Sandbox: luz dentro de casa. Teto (piso do andar de cima) + paredes = cômodo escuro; só teto = a luz entra pelos lados e cai em degradê; porta e janela deixam entrar parte; andar de cima escondido continua fazendo sombra; lanterna/fogueira dentro de casa ganham sombra primeiro (a luz não vaza pela parede); tom da hora vale para itens e móveis 3D também (`luzes.ts` mapaCeu).
 - 2026-12-11 · jose (Claude) · Central: Painel e Episódios viram uma aba só (Episódios, no fim do trilho; o Painel fica no "Resumo" fechado); `/` abre o Catálogo; trilho lateral abre com os nomes e atalhos ao passar o mouse.
