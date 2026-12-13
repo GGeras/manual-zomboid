@@ -18,7 +18,8 @@ const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const easeOut = t => 1 - Math.pow(1 - clamp(t), 3);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const ab = (v, k) => Array.isArray(v) ? lerp(v[0], v[1], k) : v;   // número fixo ou [início, fim] ao longo do plano
-const CURVA = { suave: sm, linear: x => clamp(x), sai: easeOut };
+// 'duas' (13/12, ferro-velho rev. 8): sobe pouco na 1ª metade (a ação ainda se lê de cima) e o resto na 2ª
+const CURVA = { suave: sm, linear: x => clamp(x), sai: easeOut, duas: x => x < .55 ? .13 * sm(x / .55) : .13 + .87 * sm((x - .55) / .45) };
 
 // tipos de plano: padrão de cada parâmetro (os comentários dizem o efeito)
 export const PADRAO = {

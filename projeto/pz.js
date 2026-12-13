@@ -281,6 +281,9 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
     const mu = cmu && UP.test(b.name) && cmu.b[b.name];
     if (cm && wm > 0 && (mu || cm.b[b.name])) { const tem = mu ? sample(mu, fmu, _qm, _pm) : sample(cm.b[b.name], fm, _qm, _pm);
       if (mix[4] && b === h.pz.order[0]) { _qm.premultiply(_qd); _pm.applyQuaternion(_qd); }
+      // 13/12 (ferro-velho, revisão): a raiz do clipe que sai segue a mesma regra do clipe principal (x/y zerados, ou relativos ao 1º quadro com
+      // AJUSTE_CLIP.raiz); antes ela entrava com o deslocamento cru e o corpo pulava 10–30 cm no 1º quadro da troca
+      if (tem && b.name === 'Bip01' && !mu && !mix[5]) { const dm = cm.b.Bip01; if ((AJUSTE_CLIP[mix[0]] || {}).raiz) { _pm.x -= dm.t[0]; _pm.y -= dm.t[1]; } else { _pm.x = 0; _pm.y = 0; } }
       b.quaternion.slerp(_qm, wm); if (tem) b.position.lerp(_pm, wm);
       if (mix[5] && b.name === 'Bip01') { b.position.x = 0; b.position.y = 0; } }   // mix[5] = no lugar (EP24 v8)
     // inclina (revisão 04/12, 2ª: "não acontece nada"): girava só o matrixWorld, que o render recalcula e apagava. Agora gira o PRÓPRIO osso

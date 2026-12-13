@@ -10,15 +10,15 @@ END = (round((PLANO['fim'] + .3) * F) + 24) / F
 q = lambda plano, lf, ataque=0: round((CUT[plano] + lf) / F - ataque, 3)
 g = lambda quadro, ataque=0: round(quadro / F - ataque, 3)
 AT = .2                                            # áudio 0,2 s depois da imagem (doc 16)
-# linha do tempo = epferro.js (linha()); rev. 6: os planos "intro" (abertura) vêm antes, NI = quantos, T0 = onde a história de antes começa
-NI = sum(1 for p in PLANO['planos'] if p.get('intro')); T0 = T[NI]
-UP, ALARME = CUT[NI + 3] + 20, CUT[NI + 4] + 20
-WIPE, SUSTO, ALIVIO = UP + 62, ALARME + 3, CUT[NI + 6] + 30
+# linha do tempo = epferro.js (linha()); rev. 8: os cortes vêm da "marca" do plano (o pensamento é no conserto, sem abertura à parte)
+CM = lambda m: CUT[next(i for i, p in enumerate(PLANO['planos']) if p.get('marca') == m)]
+UP, ALARME = CM('levanta') + 20, CM('alarme') + 20
+WIPE, SUSTO, ALIVIO = UP + 62, ALARME + 3, CM('anda') + 30
 HITS = [12, 9, 8]   # rev. 5: golpes de uma mão do jogo (epferro.js ATQ/HITS)
 # a luta (rev. 3) vem de plano.acao, igual ao epferro.js: golpes, calma e os deslocamentos dele (passos no chão)
 A = PLANO['acao']; QF = lambda s: round((s + .3) * F) - 3
 KILLS = [QF(s) for s in A['golpes']]; CALMA = QF(A['calma'])
-LUG = {'P0': (20.5, 10.6), 'A': (19.0, 16.0), 'B': (17.6, 17.9), 'C': (19.0, 12.0)}; VEL = {'anda': 1.4, 'corre': 3.6}; RAMPA = .2
+LUG = {'P0': (20.5, 10.6), 'A': (19.0, 16.0), 'B': (17.6, 17.9), 'C': (19.0, 12.0), 'V': (22.4, 9.45)}; VEL = {'anda': 1.4, 'corre': 3.6}; RAMPA = .2   # V = frente do carro (rev. 8)
 def trap(u):
     u = min(1, max(0, u)); r = RAMPA; v = 1 / (1 - r)
     return v * u * u / (2 * r) if u < r else 1 - v * (1 - u) ** 2 / (2 * r) if u > 1 - r else v * (u - r / 2)
@@ -39,25 +39,25 @@ ALARME_ARQ = next((f for f in ('Veiculos/vehicle_car_alarm_01.wav', 'Veiculos/ve
 # as cigarras (agudas, em loop), a catraca da chave em loop de 4 s e os 16 passos de zumbi em série; o fundo é o vento do jogo (grave)
 SONS = [
   ('Agricultura e Pesca/ambientOutsideWindyDay.ogg', 0, 6, END, 0, True),
-  ('Ambiente e Clima/ambientOutsideDayBirds.ogg', 0, -4, min(T0 + 14, 27.5), 0, False),   # rev. 7: o arquivo tem 27,8 s (não corta seco)
-  ('Personagem/BH_MalePlayer_SubtleReliefSigh_03.ogg', .25, -13, None, 0, False),   # rev. 6: alívio com a bateria na mão
-] + [(f'Casa e Construcao/player_building_wrench_{n}.ogg', t, db, None, 0, False) for n, t, db in [
-    ('start_01', T0 + 1.4, -20), ('end_01', T0 + 3.3, -21), ('start_01', T0 + 6.0, -21), ('end_01', T0 + 9.1, -20), ('start_01', T0 + 10.9, -22)]] + [
-  ('Personagem/BH_MalePlayer_ExerciseGrunts_03.ogg', g(UP + 24, -AT), -15, None, 0, False),
-  ('Personagem/BH_MalePlayer_SubtleReliefSigh_03.ogg', g(WIPE + 14, -AT), -13, None, 0, False),
+  ('Ambiente e Clima/ambientOutsideDayBirds.ogg', 0, -4, 27.5, 0, False),   # rev. 7: o arquivo tem 27,8 s (não corta seco)
+] + [(f'Casa e Construcao/player_building_wrench_{n}.ogg', t, db, None, 0, False) for n, t, db in [   # rev. 8: a chave para enquanto ele olha o céu
+    ('start_01', 1.4, -20), ('end_01', 3.3, -21), ('start_01', 6.0, -21), ('end_01', 9.1, -20), ('start_01', 11.4, -22), ('end_01', 13.6, -21), ('start_01', 20.9, -22)]] + [
   ('Personagem/BH_MalePlayer_HeavyBreathingHigh_01.ogg', g(SUSTO + 8, -AT), -16, 3.2, 0, False),
   ('Personagem/BH_MalePlayer_SubtleReliefSigh_05.ogg', g(ALIVIO + 6, -AT), -12, None, 0, False),
 ] + [(z, g(ALARME + a, -AT), db, None, 0, False) for z, a, db in [('Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', 40, -12), ('Zumbis/PZ_MaleZombie_02.wav', 90, -14),
-    ('Zumbis/PZ_Female_zombie_01.wav', 150, -14), ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 200, -12), ('Zumbis/zombierand5.wav', 250, -13)]] 
+    ('Zumbis/PZ_Female_zombie_01.wav', 150, -14), ('Zumbis/zombierand5.wav', 250, -13)]]   # rev. 8: sem o de 200 (embolava com o suspiro de alívio) 
 SONS += [('Personagem/PZ_grassFoot_01.wav', g(f, -AT), (-19 if t == 'anda' else -15) + (0, -2.5, -1, -3.5)[k % 4], None, 0, False) for k, (f, t) in enumerate(PASSOS)]   # rev. 5: volume variado
 for n, k in enumerate(KILLS):   # golpe: chiado da chave, pancada na cabeça, corpo no chão
     HIT = HITS[n]
     SONS += [(f'Personagem/BH_MalePlayer_MeleeHeavySlow_0{(1, 4, 7)[n % 3]}.ogg', g(k - HIT + 2, -AT), -14, None, 0, False),
-             ('Combate/batSwing.wav', g(k - HIT + 5, -AT), -16, None, 0, False), ('Combate/PZ_HeadSmash_01.wav', g(k, -AT), -9, None, 0, False),
+             ('Combate/batSwing.wav', g(k - HIT + 5, -AT), -16, None, 0, False), ('Combate/PZ_HeadSmash_01.wav', g(k, -AT), -10, None, 0, False),
              (f'Zumbis/zombiehit{n + 1}.wav', g(k + 2, -AT), -13, None, 0, False), ('Combate/splat1.wav', g(k + 26, -AT), -17, None, 0, False)]
 SONS += [('Personagem/BH_MalePlayer_HeavyBreathingLow_02.ogg', g(CALMA, -AT), -14, 3.4, 0, False), ('Personagem/BH_MalePlayer_SubtleReliefSigh_01.ogg', g(CALMA + 80, -AT), -13, None, 0, False)]
+SONS += [('Personagem/BH_MalePlayer_ExerciseGrunts_03.ogg', g(QF(A['pega']) - 10, -AT), -17, None, 0, False)]   # rev. 8: o esforço de levantar a bateria (5 kg)
 # a horda: gemidos que crescem na subida da câmera
-SONS += [(z, round(CUT[-1] / F + 1.6 + k * .55, 3), -23.5 + min(k, 10) * .8, None, 0, False) for k, z in enumerate(['Zumbis/zombierand2.wav', 'Zumbis/zombierand5.wav',
+# rev. 8: a horda está LONGE (12 a 60 m da cerca): entra quando a câmera sobe de verdade (2º tempo da curva 'duas') e abafada
+SOBE = T[-1] + .55 * PLANO['planos'][-1].get('dura', 11.6)
+SONS += [(z, round(SOBE + k * .55, 3), -25 + min(k, 10) * .6, None, 0, False, 'lowpass=f=1300,lowpass=f=1800') for k, z in enumerate(['Zumbis/zombierand2.wav', 'Zumbis/zombierand5.wav',
     'Zumbis/zombierand7.wav', 'Zumbis/fzombierand1.wav', 'Jogo B42/zombie_vocal_B_aggro_V2_03.ogg', 'Zumbis/PZ_MaleZombie_02.wav', 'Zumbis/zombierand2.wav',
     'Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', 'Zumbis/PZ_Female_zombie_01.wav', 'Zumbis/zombierand7.wav', 'Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 'Zumbis/zombierand5.wav'])]
 if ALARME_ARQ: SONS.append((ALARME_ARQ, g(ALARME, -AT), -10, END - ALARME / F, 0, True))
@@ -65,21 +65,20 @@ else: print('AVISO: alarme de carro do jogo ainda não extraído (assets/sfx/Vei
 # rev. 6: o helicóptero (o mesmo sobrevoo do jogo do curta da cabana, chopper2) passa LONGE: só a parte em que ele ainda está chegando, abafado
 # (passa-baixa: a distância come os agudos); rev. 7: já audível quando ele levanta os olhos (00:10,8) e vai sumindo enquanto ele diz "é longe";
 # fora do sidechain (é o som da história do momento); nunca aparece (no jogo ele é só som)
-IN = A.get('intro', {})
-ROTOR = (S + 'Gerador e Helicoptero/chopper2.ogg', IN.get('rotor', 8.6) + AT, 11.5)
+ROTOR = (S + 'Gerador e Helicoptero/chopper2.ogg', A['ceu']['rotor'] + AT, 11.5)   # rev. 8: ajoelhado no conserto
 FALAS = [(x['id'], x['t']) for x in PLANO.get('falas', [])]
-VENTO_SOBE = 14
+VENTO_SOBE = 13   # rev. 8: só o começo, antes da 1ª fala (o resto do conserto tem as falas)
 ins, fil = [], []
-for k, (f, t, db, d, ss, rep) in enumerate(SONS):
+for k, (f, t, db, d, ss, rep, *fx) in enumerate(SONS):   # rev. 8: 7º campo opcional = filtro (distância)
     p = S + f; assert os.path.exists(p), p
     ins += (['-stream_loop', '-1'] if rep else []) + ['-i', p]
     d = min(d, END - t) if d else None
     cut = f'atrim={ss}:{ss + d},asetpts=PTS-STARTPTS,afade=t=out:st={max(0, d - .35):.3f}:d=0.35,' if d else (f'atrim=start={ss},asetpts=PTS-STARTPTS,' if ss else '')
     ms = int(max(0, t) * 1000)
     vol = f'volume={db}dB'
-    if k == 0:   # rev. 7: o vento sobe no trabalho quieto (depois da última fala até o alarme): antes o trecho ficava em ~-36 dB (padrão: janela de 3 s >= -24 LUFS)
-        a0, b0 = T0 + 3.4, ALARME / F; vol = f"volume='pow(10,({db}+{VENTO_SOBE}*min(1,max(0,min((t-{a0:.2f})/2.5,({b0:.2f}-t)/1.5))))/20)':eval=frame"
-    fil.append(f'[{k}:a]aresample=48000,aformat=channel_layouts=stereo,{cut}{vol},adelay={ms}|{ms}[a{k}]')
+    if k == 0:   # rev. 7/8: o vento sobe no trabalho quieto (do início até a 1ª fala): antes o trecho ficava em ~-36 dB (padrão: janela de 3 s >= -24 LUFS)
+        a0, b0 = -9, PLANO['falas'][0]['t'] + 1.2; vol = f"volume='pow(10,({db}+{VENTO_SOBE}*min(1,max(0,min((t-{a0:.2f})/2.5,({b0:.2f}-t)/1.5))))/20)':eval=frame"
+    fil.append(f'[{k}:a]aresample=48000,aformat=channel_layouts=stereo,{cut}{fx[0] + "," if fx else ""}{vol},adelay={ms}|{ms}[a{k}]')
 n = len(SONS)
 ins += ['-i', ROTOR[0]]; ir = n
 fil.append(f"[{ir}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=7:{7 + ROTOR[2]},asetpts=PTS-STARTPTS,lowpass=f=650,lowpass=f=900,"
