@@ -83,8 +83,10 @@ const recuou = f => sm((f - RECUA) / (RECUA_FIM - RECUA)) * RECUO;
 // v8 o balde: do recuo ele vira para a fogueira e dá um passo (PEGA), abaixa e pega o balde cheio do chão (clipe s_pickup do jogo), anda com ele
 // nas duas mãos (s_walk2h) até 1,2 m do fogo (JOGA) e o lança no fogo (s_shove: o empurrão de duas mãos do jogo). Tudo numa linha até o fogo.
 const DIR_F = (() => { const dx = FOGO.x - RECUADO.x, dz = FOGO.z - RECUADO.z, L = Math.hypot(dx, dz); return { x: dx / L, z: dz / L }; })();
-const RY_F = Math.atan2(DIR_F.x, DIR_F.z), PEGA = { x: RECUADO.x + DIR_F.x * .25, z: RECUADO.z + DIR_F.z * .25 }, JOGA = { x: FOGO.x - DIR_F.x * 1.2, z: FOGO.z - DIR_F.z * 1.2 };
-const VAI_BALDE = Q(43.6), PEGA_T = Q(44.45), ANDA2 = Q(45.75), JOGA_T = Q(46.55), PK_FIM = 34, VP = PK_FIM / (ANDA2 - PEGA_T);   // v9: o s_pickup só até a mão subir à cintura (quadro 34; depois o clipe leva a mão ao peito, guardar no inventário)
+const RY_F = Math.atan2(DIR_F.x, DIR_F.z), PEGA = { x: RECUADO.x + DIR_F.x * .25, z: RECUADO.z + DIR_F.z * .25 }, JOGA = { x: FOGO.x - DIR_F.x * 1.45, z: FOGO.z - DIR_F.z * 1.45 };   // v10: 1,45 m do fogo (a água voa ~1 m)
+const VAI_BALDE = Q(43.6), PEGA_T = Q(44.45), ANDA2 = Q(45.75), JOGA_T = Q(46.2), PK_FIM = 34, VP = PK_FIM / (ANDA2 - PEGA_T);   // v9: o s_pickup só até a mão subir à cintura (quadro 34; depois o clipe leva a mão ao peito, guardar no inventário)
+// v10: o arremesso no s_dig (cavar) do jogo: 22 = em pé inclinando, 40 = embaixo, 49–56 = ergue e vira (a água sai), 58 = no alto; depois abaixa (66–70)
+const DIG0 = JOGA_T - 4, VIRA_J = .45, DIG = f => { const a = 22 + Math.max(0, f - DIG0) * 1.7; return a <= 58 ? a : Math.min(70, 58 + (a - 58) / 1.7); };
 const L2 = Math.hypot(JOGA.x - PEGA.x, JOGA.z - PEGA.z), andou2 = f => L2 * sm((f - ANDA2) / (JOGA_T - ANDA2));
 // corrida: de onde jogou a água até a frente da porta e para dentro (3 m/s depois de arrancar)
 const ROTA = [JOGA, PORTA_F, PORTA_D], SEG = [Math.hypot(PORTA_F.x - JOGA.x, PORTA_F.z - JOGA.z), Math.hypot(PORTA_D.x - PORTA_F.x, PORTA_D.z - PORTA_F.z)];
@@ -123,10 +125,10 @@ const ryS = f => { if (f < ANDA) return RY_FOGO; if (f < ANDA + 30) return angul
   if (f < CHEGA - 18) return RY_ANDA; if (f < TENSO0) return angulo(RY_ANDA, corpoH(f), sm((f - CHEGA + 18) / 42));   // v8: vira para o barulho e o acompanha (passos agachados)
   if (f < VIRA) return ryTenso(f);   // v7: o mato mexe de um lado, depois do outro: ele vira em passos para cada barulho
   if (f < VAI_BALDE) return angulo(R2, RY_MATA, sm((f - VIRA) / (VIRA_FIM - VIRA)));   // vira para a trilha (o barulho que ficou)
-  if (f < CORRE) return angulo(RY_MATA, RY_F, sm((f - VAI_BALDE) / (PEGA_T - VAI_BALDE - 3)));   // v8: vira em passos para o balde e o fogo
+  if (f < CORRE) return angulo(RY_MATA, RY_F, sm((f - VAI_BALDE) / (PEGA_T - VAI_BALDE - 3))) - VIRA_J * sm((f - DIG0 + 8) / 12);   // v8: vira em passos para o balde e o fogo; v10: abre o corpo para a esquerda antes de jogar
   const d = correu(f); if (f >= FECHA1 + 10) return angulo(0, Math.PI, sm((f - FECHA1 - 10) / 16));   // porta fechada: vira para dentro (encosta nela)
   if (f >= CHEGOU) return angulo(RY_PORTA, 0, sm((f - CHEGOU) / 9));   // vira de frente para a porta
-  return d < SEG[0] - .5 ? angulo(RY_F, RY_CORRE, sm((f - CORRE) / 10)) : angulo(RY_CORRE, RY_PORTA, sm((d - SEG[0] + .5) / 1)); };
+  return d < SEG[0] - .5 ? angulo(RY_F - VIRA_J, RY_CORRE, sm((f - CORRE) / 10)) : angulo(RY_CORRE, RY_PORTA, sm((d - SEG[0] + .5) / 1)); };
 const RESPIRA = (k, v = 1.3) => f => ['s_idle', f, true, null, ['s_breath', f * v, true, k]];
 // v7: em pé com medo — a respiração forte do jogo por cima do parado (mais rápida = mais medo)
 const MEDO = (k, v) => f => ['s_idle', f, true, null, ['s_breath', f * v, true, k]];
@@ -146,7 +148,7 @@ const TRECHOS = [
   [QT(38.1), 10, RESPIRA(1, 1.5)],
   [PEGA_T - 3, 8, f => ['s_pickup', Math.min(PK_FIM, Math.max(0, f - PEGA_T) * VP), false]],   // abaixa, pega o balde pela alça, levanta até a cintura
   [ANDA2 - 6, 14, f => ['s_walk2h', 8 + andou2(f) / PASSO_2H, true]],   // anda com o balde pendurado pela alça (s_walk2h: braços pesados ao lado do corpo)
-  [JOGA_T - 3, 6, f => ['s_shove', Math.max(0, f - JOGA_T + 1) * .9, false]],   // o corpo do arremesso (inclina e empurra); as mãos vão no balde por IK
+  [DIG0, 8, f => ['s_dig', DIG(f), false]],   // v10: o corpo do arremesso: abaixa com o balde e ergue jogando (cavar do jogo); a alça na mão esquerda do clipe
   [CORRE, 5, f => ['s_run', correu(f) / PASSO_CORRE, true]],
   [CHEGOU, 6, f => ['s_idle', f, true, null, ['s_breath', f * 1.5, true, 1]]],
   [EMPURRA, 4, f => ['s_shove', (f - EMPURRA) * 1.1, false]],
@@ -323,7 +325,6 @@ const BH = new THREE.Box3().setFromObject(BALDE).max.y;   // altura do balde (a 
 const BSOMBRA = contato(0, 0, .5, .5, .7);
 const GOTA = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
   gr.addColorStop(0, 'rgba(225,238,250,1)'); gr.addColorStop(.5, 'rgba(190,212,232,.6)'); gr.addColorStop(1, 'rgba(190,212,232,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
-const NG = 150, GOTAS = []; for (let i = 0; i < NG; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: GOTA, transparent: true, depthWrite: false, opacity: .7, color: '#9fb4c8' })); sp.visible = false; scene.add(sp); GOTAS.push(sp); }
 
 // ---------- mundo no quadro f ----------
 // levantar (v6, Bruno: "desliza de leve e flutua"): o clipe do jogo tem a raiz andando para a frente, que o motor zera; aqui os pés
@@ -352,7 +353,7 @@ const PEGA_MAO = (() => { let b = null; for (let k = 10; k <= 40; k++) { pose(S,
 const FG = PEGA_T + PEGA_MAO.k / VP, BALDE_CHAO = { x: PEGA_MAO.p.x, z: PEGA_MAO.p.z };
 const MAOS = new Map(); const maos = f => { const k = Math.round(f); if (!MAOS.has(k)) { const p = posS(k); pose(S, { x: p.x, z: p.z, ry: ryS(k), clip: clipS(k) }); PZ.apoiar(S, 0);
     MAOS.set(k, { L: S.pz.bones.Bip01_L_Hand.getWorldPosition(V()), R: S.pz.bones.Bip01_R_Hand.getWorldPosition(V()), ry: ryS(k) }); } return MAOS.get(k); };
-for (let k = Math.floor(FG) - 14; k <= JOGA_T + 20; k++) maos(k);   // tudo medido agora: durante o vídeo nada muda a pose dele fora do quadro
+for (let k = Math.floor(FG) - 14; k <= CORRE + 6; k++) maos(k);   // tudo medido agora: durante o vídeo nada muda a pose dele fora do quadro
 const _pq = new THREE.Quaternion(), _wq = new THREE.Quaternion(), _dq = new THREE.Quaternion(), _A = V(), _B = V(), _C = V(), _u = V(), _w = V(), _n = V(), EIXO_Y = V(0, 1, 0);
 const giraMundo = (b, dq) => { b.parent.getWorldQuaternion(_pq); b.getWorldQuaternion(_wq); b.quaternion.copy(_pq.invert().multiply(dq).multiply(_wq)); b.updateMatrixWorld(true); };
 const ikPe = (lado, T) => { const B = S.pz.bones, th = B[`Bip01_${lado}_Thigh`], ca = B[`Bip01_${lado}_Calf`], pe = B[`Bip01_${lado}_Foot`];
@@ -372,49 +373,53 @@ const GIRO_CAB = [['Bip01_Spine1', .2], ['Bip01_Neck', .35], ['Bip01_Head', .45]
 let FM = 0, AJUSTA = false;   // quadro do mundo (o motor chama posClip a cada sync); AJUSTA: só depois de medir o apoio e os pés (planta)
 S.posClip = () => { if (!AJUSTA) return; const g = olharS(FM); if (Math.abs(g) > 1e-4) GIRO_CAB.forEach(([n, k]) => giraMundo(S.pz.bones[n], _dq.setFromAxisAngle(EIXO_Y, g * k))); ikLevanta(FM); ikPassos(FM); ikBalde(FM); };
 const _bq = new THREE.Quaternion(), _bx = new THREE.Quaternion(), EIXO_X = V(1, 0, 0);
-// v9 (Bruno, 00:43–00:50: "base boa, mas bugada"): o balde agora tem um caminho só, feito à mão e medido no corpo dele, e as MÃOS vão até o
-// balde (IK de braço), não o contrário. (1) pegar: a mão esquerda desce até a ALÇA do balde no chão (antes entrava dentro dele) e sobe com ele;
-// (2) andar: pendurado pela alça, balançando com o passo (pêndulo: atrasa no embalo da mão); (3) jogar: a direita vai ao fundo, ele recua o
-// balde baixo, balança para a frente e para cima e vira a boca para o fogo (a água sai da boca, em arco); (4) abaixa o balde vazio ao lado e
-// solta: cai, quica e tomba de lado (sem água: troca para o balde vazio do jogo).
+// v9 (Bruno, 00:43–00:50): o balde tem um caminho só, medido no corpo dele, e as MÃOS vão até o balde. (1) pegar: a mão esquerda desce até a
+// ALÇA do balde no chão e sobe com ele; (2) andar: pendurado pela alça, balançando com o passo (pêndulo).
+// v10 (Bruno, 00:45–00:47: "muito bug e baixa qualidade de realidade"): (3) o arremesso refeito com o CORPO do jogo: a base é o s_dig (cavar:
+// abaixa com as duas mãos na frente e os joelhos dobrados, e ergue jogando para a frente) — o peso do balde passa pelas pernas, como de verdade.
+// A ALÇA fica sempre na mão esquerda do próprio clipe (braço do jogo, sem IK); a direita vai ao FUNDO do balde por IK e o vira em volta da alça
+// até a boca apontar para o fogo. A água sai pela boca em massa (balística de verdade: 9,8 m/s², abre no ar em gotas) e espirra no fogo;
+// vapor, faíscas e a fogueira morrendo conforme a água chega. (4) ele abaixa o balde vazio e o larga ao lado quando vira para correr.
 const ALCA = BH + .035, H0 = V(BALDE_CHAO.x, ALCA, BALDE_CHAO.z), KG = PEGA_MAO.k;   // a alça no chão; KG: quadro do clipe em que a mão chega embaixo
 const corpo = f => { const p = posS(Math.round(f)), r = ryS(Math.round(f)); return { o: V(p.x, 0, p.z), ry: r }; };
 const doCorpo = (f, x, y, z) => { const c = corpo(f); return V(x, y, z).applyAxisAngle(EIXO_Y, c.ry).add(c.o); };
-// a mão que pega (cache, sem IK): no pegar, xz puxado para a alça e nunca abaixo dela
-const PG0 = FG - 10, PG1 = ANDA2 + 2;
+const esquerda = f => V(-1, 0, 0).applyAxisAngle(EIXO_Y, ryS(Math.round(f)));   // o lado esquerdo dele no mundo
+// a mão que pega (cache, sem IK): no pegar, xz puxado para a alça e nunca abaixo dela; v10: ao levantar, a mão abre para fora (o balde
+// pendurado não entra mais na perna dele)
+const PG0 = FG - 10, PG1 = ANDA2 + 9;
+const ABRE = .2;   // quanto a mão abre para fora ao levantar com o balde (até o s_walk2h, de braço pesado ao lado do corpo, assumir)
 const maoAlca = f => { const m = maos(f), n = (PEGA_MAO.l === 'L' ? m.L : m.R).clone();
   if (f >= PG0 && f <= PG1) { const w = sm((f - PG0) / 8) * (1 - sm((f - FG - 6) / 14)); n.x = lerp(n.x, H0.x, w); n.z = lerp(n.z, H0.z, w); n.y = Math.max(n.y, f >= FG - 2 ? ALCA : n.y); if (f < FG) n.y = Math.max(n.y, lerp(n.y, ALCA, w)); }
+  if (f > FG && f <= PG1) n.addScaledVector(esquerda(f), ABRE * sm((f - FG - 3) / 10) * (1 - sm((f - ANDA2 + 1) / 10)));
   return n; };
 // pendurado pela alça: o fundo atrasa no embalo da mão (pêndulo amortecido)
 const pendurado = f => { const h = maoAlca(f), v = maoAlca(f + 2).sub(maoAlca(f - 2)).multiplyScalar(.25).setY(0), c = corpo(f), q = new THREE.Quaternion().setFromAxisAngle(EIXO_Y, c.ry);
   const ang = Math.min(.32, v.length() * 7); if (ang > 1e-3) q.premultiply(_bq.setFromAxisAngle(V(0, 1, 0).cross(v).normalize().negate(), ang));
   return { p: h.clone().sub(V(0, ALCA, 0).applyQuaternion(q)), q }; };
-// o arremesso, no corpo dele (x direita, y cima, z frente; p = fundo do balde; t = boca virada para a frente)
-// as chaves são a ALÇA (onde fica a mão esquerda) e o giro do balde; tudo ao alcance dos braços dele (medido: braço ~0,55 m do ombro)
-const TJ = JOGA_T, KEYS = [[TJ - 6, null], [TJ + 1, [-.2, .86, -.04, -.32]], [TJ + 7, [-.1, 1.15, .40, 1.3]], [TJ + 11, [-.08, 1.06, .44, 2.05]], [TJ + 16, [-.3, .82, .12, .9]]];
-const SOLTA = TJ + 17, AGUA0 = TJ + 5, AGUA1 = TJ + 11, VAZIO = TJ + 12;
-const cr = (a, b, c, d, u) => .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
-const K0 = (() => { const c = corpo(TJ - 6), l = maoAlca(TJ - 6).sub(c.o).applyAxisAngle(EIXO_Y, -c.ry); return [l.x, l.y, l.z, 0]; })();
-const kv = i => KEYS[Math.max(0, Math.min(KEYS.length - 1, i))][1] || K0;
-const arremesso = f => { let i = 0; while (i < KEYS.length - 2 && f >= KEYS[i + 1][0]) i++; const u = clamp((f - KEYS[i][0]) / (KEYS[i + 1][0] - KEYS[i][0]));
-  const a = kv(i - 1), b = kv(i), c = kv(i + 1), d = kv(i + 2), k = [0, 1, 2, 3].map(j => cr(a[j], b[j], c[j], d[j], u)), cp = corpo(f);
-  const q = new THREE.Quaternion().setFromAxisAngle(EIXO_Y, cp.ry).multiply(_bx.setFromAxisAngle(EIXO_X, k[3]));
-  return { p: doCorpo(f, k[0], k[1], k[2]).sub(V(0, ALCA, 0).applyQuaternion(q)), q, tilt: k[3] }; };
+// o arremesso: quadro do s_dig (c) → giro do balde (rad em volta do eixo de lado; + = boca para o fogo). 40 = embaixo (perto do chão),
+// 47–55 = ergue e vira (a água sai), 58 = no alto, virado; 66 = abaixa o balde vazio
+const TILT = [[22, 0], [34, -.12], [41, -.22], [46, .3], [50, 1.05], [54, 1.85], [58, 2.2], [62, 1.85], [66, 1.35], [70, 1.2]];
+const tiltDe = c => { let i = 0; while (i < TILT.length - 2 && c >= TILT[i + 1][0]) i++; const [c0, a0] = TILT[i], [c1, a1] = TILT[i + 1]; return lerp(a0, a1, sm((c - c0) / (c1 - c0))); };
+const qBalde = (yaw, tilt) => new THREE.Quaternion().setFromAxisAngle(EIXO_Y, yaw).multiply(_bx.setFromAxisAngle(EIXO_X, tilt));
+// segura (cache): a alça na mão esquerda do clipe; o balde gira em volta dela, de frente para o fogo
+const segura = f => { const c = DIG(f), h = maos(f).L.clone().add(V(0, -.03, 0)), yaw = angulo(ryS(Math.round(f)), Math.atan2(FOGO.x - h.x, FOGO.z - h.z), sm((c - 30) / 12)), q = qBalde(yaw, tiltDe(c));
+  return { p: h.clone().sub(V(0, ALCA, 0).applyQuaternion(q)), q, tilt: tiltDe(c) }; };
+const SOLTA = CORRE - 1, JA = DIG0 - 2;   // larga o balde vazio quando vira para correr; JA: a direita começa a ir ao fundo
 const baldeEm = f => { if (f < FG - 1) return { p: V(BALDE_CHAO.x, 0, BALDE_CHAO.z), q: new THREE.Quaternion().setFromAxisAngle(EIXO_Y, RY_F) };
-  if (f < TJ - 6) return pendurado(f); const a = arremesso(Math.min(f, SOLTA)); if (f < TJ - 1) { const h = pendurado(f), u = sm((f - TJ + 6) / 5); a.p.lerpVectors(h.p, a.p, u); a.q.slerpQuaternions(h.q, a.q, u); } return a; };
+  if (f < DIG0) return pendurado(f); const a = segura(Math.min(f, SOLTA)); if (f < DIG0 + 6) { const h = pendurado(f), u = sm((f - DIG0) / 6); a.p.lerpVectors(h.p, a.p, u); a.q.slerpQuaternions(h.q, a.q, u); } return a; };
 const BALDE_V = PZ.itemModel('bucket'); BALDE_V.scale.copy(BALDE.scale); BALDE_V.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); apaga(BALDE_V, 0); scene.add(BALDE_V);
-const QUEDA = (() => { const s0 = baldeEm(SOLTA - 1), s1 = baldeEm(SOLTA); return { p: s1.p, v: s1.p.clone().sub(s0.p), q: s1.q, tilt: s1.tilt }; })();
+// solto: cai com a velocidade da mão, gira, bate, quica baixo e deita de lado (o meio do balde na altura do raio), rola um pouco
+const QUEDA = (() => { const s0 = baldeEm(SOLTA - 2), s1 = baldeEm(SOLTA); return { p: s1.p, v: s1.p.clone().sub(s0.p).multiplyScalar(.5), q: s1.q, tilt: s1.tilt }; })();
 const balde = f => { let p, q;
   if (f < SOLTA) ({ p, q } = baldeEm(f));
-  else { const t = f - SOLTA, g = 9.8 / 900, v = QUEDA.v, y0 = QUEDA.p.y, T1 = (v.y + Math.sqrt(v.y * v.y + 2 * g * y0)) / g;   // cai com o embalo; no chão quica baixo e tomba
-    const tc = Math.min(t, T1); p = QUEDA.p.clone().add(V(v.x * .8, 0, v.z * .8).multiplyScalar(Math.min(t, T1 + 6))); p.y = Math.max(0, y0 + v.y * tc - .5 * g * tc * tc);
-    const tq = t - T1; if (tq > 0 && tq < 7) p.y += .05 * Math.sin(Math.PI * tq / 7);
-    const deita = sm((t - T1 * .7) / 9), ry = corpo(SOLTA).ry - .6 * sm(t / (T1 + 8));
-    q = new THREE.Quaternion().setFromAxisAngle(EIXO_Y, ry).multiply(_bx.setFromAxisAngle(EIXO_X, lerp(QUEDA.tilt, Math.PI / 2, deita)));
-    p.y += .135 * deita * (tq > 0 ? 1 : 0); }   // deitado: o lado encosta no chão (meio do balde na altura do raio)
+  else { const t = f - SOLTA, g = 9.8 / 900, v = QUEDA.v, y0 = QUEDA.p.y, T1 = (v.y + Math.sqrt(v.y * v.y + 2 * g * y0)) / g;
+    const tc = Math.min(t, T1), arr = Math.min(t, T1) + Math.min(Math.max(0, t - T1), 10) * .35; p = QUEDA.p.clone().add(V(v.x, 0, v.z).multiplyScalar(arr)); p.y = Math.max(0, y0 + v.y * tc - .5 * g * tc * tc);
+    const tq = t - T1; if (tq > 0 && tq < 6) p.y += .035 * Math.sin(Math.PI * tq / 6);
+    const deita = sm((t - T1 * .6) / 8), ry = new THREE.Euler().setFromQuaternion(QUEDA.q, 'YXZ').y + .5 * sm(t / (T1 + 10));
+    q = qBalde(ry, lerp(QUEDA.tilt, Math.PI / 2, deita)); p.y += .135 * deita * (tq > 0 ? 1 : 0); }
   const cheio = f < VAZIO; BALDE.visible = cheio; BALDE_V.visible = !cheio; const B = cheio ? BALDE : BALDE_V;
   B.position.copy(p); B.quaternion.copy(q); BSOMBRA.position.set(p.x, .014, p.z); BSOMBRA.material.opacity = .7 * (1 - sm(p.y / .5)); };
-// IK de braço (ombro–cotovelo–mão), igual ao da perna: as mãos vão até a alça e o fundo do balde
+// IK de braço (ombro–cotovelo–mão), igual ao da perna
 const ikMembro = (n0, n1, n2, T) => { const B = S.pz.bones, th = B[n0], ca = B[n1], pe = B[n2];
   th.getWorldPosition(_A); ca.getWorldPosition(_B); pe.getWorldPosition(_C);
   const a = _A.distanceTo(_B), b = _B.distanceTo(_C), c = clamp(_A.distanceTo(T), Math.abs(a - b) + .01, a + b - .004);
@@ -422,25 +427,47 @@ const ikMembro = (n0, n1, n2, T) => { const B = S.pz.bones, th = B[n0], ca = B[n
   const cur = Math.acos(clamp(_u.dot(_w), -1, 1)), want = Math.acos(clamp((a * a + b * b - c * c) / (2 * a * b), -1, 1));
   giraMundo(ca, _dq.setFromAxisAngle(_n, want - cur)); pe.getWorldPosition(_C); giraMundo(th, _dq.setFromUnitVectors(_u.subVectors(_C, _A).normalize(), _w.subVectors(T, _A).normalize())); };
 const ikBraco = (lado, T, w) => { if (w <= 0) return; const h = S.pz.bones[`Bip01_${lado}_Hand`].getWorldPosition(V()); ikMembro(`Bip01_${lado}_UpperArm`, `Bip01_${lado}_Forearm`, `Bip01_${lado}_Hand`, h.lerp(T, w)); };
-const ikBalde = f => { if (f < PG0 || f > SOLTA + 6) return; const LA = PEGA_MAO.l, LB = LA === 'L' ? 'R' : 'L';
+// pegar: a mão vai à alça (IK); andar: o balde segue a mão; arremesso: a alça já está na mão do clipe, a direita vai ao fundo do balde
+const ikBalde = f => { if (f < PG0 || f > CORRE + 4) return; const LA = PEGA_MAO.l, LB = LA === 'L' ? 'R' : 'L';
   if (f <= PG1) { ikBraco(LA, maoAlca(f), 1); return; }
-  if (f < TJ - 6) return;   // andando: o balde segue a mão (nada a corrigir)
-  const b = baldeEm(Math.min(f, SOLTA)), solta = 1 - sm((f - SOLTA) / 5);
-  ikBraco(LA, V(LA === 'L' ? -.04 : .04, ALCA, 0).applyQuaternion(b.q).add(b.p), solta);   // a alça
-  const naAlca = V(LA === 'L' ? .06 : -.06, ALCA, 0).applyQuaternion(b.q).add(b.p), noFundo = V(0, .03, -.02).applyQuaternion(b.q).add(b.p);   // a outra mão: primeiro na alça, junto; vira o balde pegando no fundo
-  ikBraco(LB, naAlca.lerp(noFundo, sm((f - TJ - 3) / 5)), sm((f - TJ + 7) / 8) * (1 - sm((f - TJ - 12) / 4))); };   // depois de virar, a direita solta; a esquerda abaixa o balde vazio e larga
-// a água: cada gota sai da boca do balde no quadro em que ele vira e cai no fogo em arco
-const boca = f => { const b = baldeEm(f); return b.p.clone().add(V(0, BH * .92, .05).applyQuaternion(b.q)); };
-const GT = GOTAS.map((_, i) => { const te = AGUA0 + (AGUA1 - AGUA0) * Math.pow(i / NG, 1.3), a = RH(i + 500) * 6.283, r = .38 * Math.sqrt(RH(i + 510));
-  return { te, alvo: V(FOGO.x + Math.cos(a) * r, .08, FOGO.z + Math.sin(a) * r), T: 7 + RH(i + 520) * 4, s: .018 + RH(i + 530) * .03, j: V(RH(i + 540) - .5, RH(i + 550) - .5, RH(i + 560) - .5).multiplyScalar(.07) }; });
-const TH = AGUA0 + 6;   // a primeira água chega no fogo
-const agua = f => GT.forEach((g, i) => { const sp = GOTAS[i], u = (f - g.te) / g.T; sp.visible = u >= 0 && u <= 1; if (!sp.visible) return; const p0 = boca(g.te);
-  sp.position.lerpVectors(p0, g.alvo, u).addScaledVector(g.j, u); sp.position.y += .38 * 4 * u * (1 - u); /* v9: arco mais alto (jogada, não derramada) */ sp.scale.set(g.s * (1 + u), g.s * (1.6 + u), 1); sp.material.opacity = .7 * (1 - u * .35); });
-const vivo = f => 1 - sm((f - TH) / 12);   // a fogueira morre em 0,4 s depois que a água chega
+  if (f < JA || f >= SOLTA + 4) return;
+  const b = baldeEm(Math.min(f, SOLTA - 1)), fundo = V(LA === 'L' ? .02 : -.02, .015, -.03).applyQuaternion(b.q).add(b.p), lado = V(LA === 'L' ? .12 : -.12, BH * .55, 0).applyQuaternion(b.q).add(b.p);
+  ikBraco(LB, lado.lerp(fundo, sm((f - DIG0 - 4) / 8)), sm((f - JA) / 7) * (1 - sm((DIG(f) - 60) / 4))); };   // primeiro no lado do balde, depois embaixo do fundo; solta no alto, já vazio
+// ---------- a água: massa que sai pela boca, cada gota balística até um ponto do fogo; espirra ao bater ----------
+const boca = f => { const b = baldeEm(f); return b.p.clone().add(V(0, BH * .96, .1).applyQuaternion(b.q)); };   // a borda da frente da boca (por onde a água escorre)
+const cDe = c => { let f = DIG0; while (DIG(f) < c && f < CORRE) f += .25; return f; };   // quadro em que o s_dig chega ao quadro c
+const AGUA0 = cDe(49), AGUA1 = cDe(56.5), VAZIO = Math.ceil(cDe(57.5));
+const NA = 520, G9 = 9.8 / 900, AG = [];
+for (let i = 0; i < NA; i++) { const u = i / NA, te = AGUA0 + (AGUA1 - AGUA0) * Math.pow(u, .8) + (RH(i + 600) - .5) * .6, b = baldeEm(te), p0 = boca(te);
+  const a = RH(i + 610) * 6.283, rr = .12 * Math.sqrt(RH(i + 620)); p0.add(V(Math.cos(a) * rr, 0, Math.sin(a) * rr * .4).applyQuaternion(b.q));   // na boca (elipse virada)
+  const ra = RH(i + 630) * 6.283, rd = .42 * Math.pow(RH(i + 640), .7) * (.55 + .45 * u), alvo = V(FOGO.x + Math.cos(ra) * rd, .06 + RH(i + 650) * .05, FOGO.z + Math.sin(ra) * rd);
+  const T = Math.max(7, Math.hypot(alvo.x - p0.x, alvo.z - p0.z) / (.068 + RH(i + 660) * .014)), v0 = alvo.clone().sub(p0).multiplyScalar(1 / T); v0.y += .5 * G9 * T;
+  const r = (.0045 + RH(i + 670) * .006) * (1.35 - .55 * u), sp = RH(i + 680) < .55;   // as primeiras saem grossas (o miolo da massa), depois finas
+  AG.push({ te, p0, v0, T, r, sp, vs: V((RH(i + 690) - .5) * .05, .012 + RH(i + 700) * .035, (RH(i + 710) - .5) * .05), ls: 6 + RH(i + 720) * 7 }); }
+const TH = Math.min(...AG.map(g => g.te + g.T)), TH1 = Math.max(...AG.map(g => g.te + g.T));   // a primeira e a última água no fogo
+const AGUA = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshPhongMaterial({ color: '#6f8598', specular: '#ffcf9a', shininess: 90, transparent: true, opacity: .42, depthWrite: false }), NA);
+AGUA.frustumCulled = false; AGUA.castShadow = false; scene.add(AGUA);
+const _m4 = new THREE.Matrix4(), _q4 = new THREE.Quaternion(), _s4 = V(1, 1, 1), _p4 = V(), _v4 = V(), _Y = V(0, 1, 0);
+const agua = f => { let n = 0;
+  AG.forEach(g => { const a = f - g.te; if (a < 0) return; let esc = 0;
+    if (a <= g.T) { _p4.copy(g.p0).addScaledVector(g.v0, a); _p4.y -= .5 * G9 * a * a; _v4.copy(g.v0); _v4.y -= G9 * a; esc = 1; }
+    else if (g.sp && a - g.T < g.ls) { const b = a - g.T; _p4.copy(g.p0).addScaledVector(g.v0, g.T); _p4.y -= .5 * G9 * g.T * g.T; _p4.addScaledVector(g.vs, b); _p4.y += -.5 * G9 * b * b + 0; _p4.y = Math.max(.03, _p4.y);
+      _v4.copy(g.vs); _v4.y -= G9 * b; esc = .55 * (1 - b / g.ls); }
+    if (esc <= 0) return; const sp = _v4.length(), lo = 1 + Math.min(2.4, sp * 40) * (a <= g.T ? 1 : .4);   // esticada no sentido da velocidade (gota caindo)
+    _q4.setFromUnitVectors(_Y, _v4.normalize()); _s4.set(g.r * esc * (1 + .25 * Math.min(1, a / 6)), g.r * esc * lo, g.r * esc); _m4.compose(_p4, _q4, _s4); AGUA.setMatrixAt(n++, _m4); });
+  AGUA.count = n; AGUA.instanceMatrix.needsUpdate = true; AGUA.visible = n > 0; };
+// a fogueira morre conforme a água chega (do primeiro ao último jato), a brasa fica
+const vivo = f => 1 - sm((f - TH) / (TH1 - TH + 8));
+// faíscas e cinza que a água levanta (laranja, aditivas, poucas)
+const FAISCAS = []; for (let i = 0; i < 26; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: GOTA, color: '#ff9a3c', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); sp.visible = false; scene.add(sp);
+  FAISCAS.push({ sp, t0: TH + RH(i + 900) * (TH1 - TH + 4), v: V((RH(i + 910) - .5) * .05, .03 + RH(i + 920) * .05, (RH(i + 930) - .5) * .05), life: 12 + RH(i + 940) * 16, s: .018 + RH(i + 950) * .02 }); }
+const faiscas = f => FAISCAS.forEach(k => { const a = f - k.t0; k.sp.visible = a >= 0 && a < k.life; if (!k.sp.visible) return;
+  k.sp.position.set(FOGO.x + k.v.x * a, .12 + k.v.y * a - .5 * G9 * .25 * a * a, FOGO.z + k.v.z * a); k.sp.scale.setScalar(k.s * (1 - a / k.life * .5)); k.sp.material.opacity = (1 - a / k.life) * .9; });
+// o vapor: um rolo que sobe rápido na hora (claro embaixo, da brasa) e depois a fumaça fina da brasa molhada
 const vapor = f => { const a = f - TH; if (a < 0) return;
-  puff(FOGO.x, .2, FOGO.z, a, { n: 10, seed: 77, life: 100, spread: .3, rise: 2.0, size: .15, color: '#4a4845', op: .3 });   // vapor: à noite é cinza (só a brasa e a lua o tocam)
-  puff(FOGO.x, .2, FOGO.z, a - 8, { n: 6, seed: 78, life: 90, spread: .25, rise: 1.8, size: .12, color: '#43413e', op: .25 });
-  for (let j = 0; j < 2; j++) { const b = a - 60 - j * 40; if (b >= 0) puff(FOGO.x, .15, FOGO.z, b % 80, { n: 4, seed: 90 + j * 7 + Math.floor(b / 80) * 13, life: 80, spread: .2, rise: 1.6, size: .13, color: '#4c4a46', op: .26 }); } };   // a brasa fumega
+  puff(FOGO.x, .18, FOGO.z, a, { n: 14, seed: 77, life: 80, spread: .32, rise: 2.4, size: .26, color: '#6f6a64', op: .34 });
+  puff(FOGO.x, .15, FOGO.z, a - 5, { n: 8, seed: 78, life: 90, spread: .28, rise: 2.0, size: .2, color: '#5a5550', op: .28 });
+  for (let j = 0; j < 2; j++) { const b = a - 50 - j * 40; if (b >= 0) puff(FOGO.x, .15, FOGO.z, b % 80, { n: 4, seed: 90 + j * 7 + Math.floor(b / 80) * 13, life: 80, spread: .2, rise: 1.6, size: .13, color: '#4c4a46', op: .24 }); } };
 // v8 (Bruno: "transições fluidas, sem teleportar/deslizar"): nos giros (agachado sob o helicóptero, a tensão, a virada para a trilha, a virada
 // para o balde) e no pegar o balde, os pés ficam PLANTADOS no chão; quando o corpo se afasta 5,5 cm do lugar que o clipe quer para um pé, esse pé
 // dá um passo (0,3 s, sobe 8 cm) até onde o clipe o quer; o outro fica. O clipe de baixo é o parado (idle, agachado, com medo), sem andar no lugar.
@@ -459,9 +486,13 @@ const PASSOS = [[VOLTA, LEVANTA2 + 22], [TENSO0, VIRA_FIM + 14], [VAI_BALDE - 8,
       PLANO_PES.set(fa + i, { L: pos.L, R: pos.R, w: sm(i / 6) * (1 - sm((i - n + 6) / 6)) }); } } }
 const ikPassos = f => { const k = Math.round(f), q = PLANO_PES.get(k); if (!q || q.w <= 0) return; for (const lado of ['L', 'R']) { const atual = S.pz.bones[`Bip01_${lado}_Foot`].getWorldPosition(V()); ikPe(lado, atual.lerp(q[lado], q.w)); } };
 const semCabeca = v => { S.pz.bones.Bip01_Head.scale.setScalar(v ? .001 : 1); S.pz.bones.Bip01_Head.children.forEach(m => { if (m.isMesh) m.visible = !v; }); PZ.sync(S); };   // v5: o chapéu (preso no osso da cabeça) entrava no quadro da 1ª pessoa
-const mundo = f => { FM = f; AJUSTA = false; const K = vivo(f); luz(f, K); MAPA.atualizar(f); porta(f); fire(FOGO.x, FOGO.z, f, { k: 1.1 * K }); FIRE.children.forEach(m => { if (m.isSprite) m.visible = false; }); chamas(f, K);
+// v10: as pedras e a lenha rente ao fogo estouravam em branco (a 30 cm da luz): material mais escuro só nelas (uma vez, com a cena montada)
+let ESCURO = false; const escurece = () => { if (ESCURO) return; ESCURO = true; const _b = new THREE.Box3(), _c = V(0, 0, 0), fora = [S.g, BALDE, BALDE_V];
+  scene.traverse(m => { if (!m.isMesh || !m.material?.color || m.material.type !== 'MeshLambertMaterial') return; for (let o = m; o; o = o.parent) if (fora.includes(o)) return;
+    _b.setFromObject(m); if (_b.isEmpty()) return; _b.getCenter(_c); if (_b.max.y < .34 && Math.hypot(_c.x - FOGO.x, _c.z - FOGO.z) < .78) { m.material = m.material.clone(); m.material.color.multiplyScalar(.4); } }); };
+const mundo = f => { FM = f; AJUSTA = false; escurece(); const K = vivo(f); luz(f, K); MAPA.atualizar(f); porta(f); fire(FOGO.x, FOGO.z, f, { k: 1.1 * K }); FIRE.children.forEach(m => { if (m.isSprite) m.visible = false; }); chamas(f, K);
   const p = posS(f); pose(S, { x: p.x, z: p.z, ry: ryS(f), clip: clipS(f) }); S.olhar = 0; S.g.visible = true;
-  if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; PZ.apoiar(S, 0); semCabeca(false); planta(f); AJUSTA = true; PZ.sync(S); balde(f); agua(f); vapor(f);
+  if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; PZ.apoiar(S, 0); semCabeca(false); planta(f); AJUSTA = true; PZ.sync(S); balde(f); agua(f); faiscas(f); vapor(f);
   ZS.forEach((z, k) => { const q = naZ(k, f), pz = k < VIG.length ? q.d : q.d + k * 3;
     pose(z, { x: q.x, z: q.z, ry: q.ry, clip: q.anda ? [ZCLIP[k % 3], pz / ZPASSO[k % 3] + k * 7, true] : ['z_idle', f * .6 + k * 5, true] }); PZ.apoiar(z, 0); z.g.visible = k === 0 ? f >= VIG[0].t0 : f >= APARECE; });   // v7: o 1º já anda no fundo da mata (longe, no escuro) enquanto o mato mexe
   { const k = f >= Q(36.2) && f < Q(38.2) ? 1 : 0; ZS[0].g.traverse(m => { if (m.isMesh && m.material) { const mt = m.material; if (!mt.userData.cor0) mt.userData.cor0 = mt.color.clone(); mt.color.copy(mt.userData.cor0).multiplyScalar(1 - .86 * k); } }); }   // v6: no plano por cima do ombro dele o 1º zumbi é só a silhueta escura contra a neblina
@@ -524,7 +555,7 @@ const olhar = (olho, alvo, f, fov = 50, a = 0) => { const o = olho.clone().add(m
   hemi.intensity = .8 * (1 + 2.3 * lua) * fp; sun.intensity = .66 * (1 + 3.3 * lua) * fp; };   // do alto a lua desenha as copas e as hordas
 const cabeca = () => S.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3());
 const MARCOS = { fogo: () => V(FOGO.x, 0, FOGO.z), mapa: () => V(MAPA_EM.x, 0, MAPA_EM.z),   // v7: o mapa dobrado em cima do banco
-  corrida: () => V(W(37.0, 39.9).x, 0, W(37.0, 39.9).z), balde: () => V(BALDE_CHAO.x, 0, BALDE_CHAO.z), joga: () => V(JOGA.x, 0, JOGA.z), clareira: () => V(CLAREIRA.x, 0, CLAREIRA.z), mata: () => { const z = naZ(0, FQ); return V(z.x, 0, z.z); } };
+  corrida: () => V(W(37.0, 39.9).x, 0, W(37.0, 39.9).z), balde: () => V(BALDE_CHAO.x, 0, BALDE_CHAO.z), joga: () => V(JOGA.x, 0, JOGA.z), meio: () => V((JOGA.x + FOGO.x) / 2, 0, (JOGA.z + FOGO.z) / 2), clareira: () => V(CLAREIRA.x, 0, CLAREIRA.z), mata: () => { const z = naZ(0, FQ); return V(z.x, 0, z.z); } };
 const PRETO = document.getElementById('preto');
 const GRAO = document.getElementById('grao'), GX = GRAO.getContext('2d'), GI = GX.createImageData(GRAO.width, GRAO.height);
 const grao = f => { let r = (Math.floor(f) * 2654435761) >>> 0; const d = GI.data;
