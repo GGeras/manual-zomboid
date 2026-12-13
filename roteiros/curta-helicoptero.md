@@ -31,7 +31,7 @@ Do alto (abertura, helicóptero, final) a lua desenha as copas e as árvores do 
 chapéu camuflado `Hat_BonnieHat_CamoGreen`, colete de caça laranja `Vest_Hunting_Orange` (feito para ser visto: é o que ele quer do helicóptero),
 camisa `Tshirt_LongSleeve_HuntingCamo`, calça `Trousers_HuntingCamo`, bota `Shoes_HikingBoots`, cabelo `Bob_Hair_ShortHat`, cavanhaque `Bob_Beard_Goatee`.
 Voz: ElevenLabs "Ronaldo Martins" (forte, 45 anos); a voz na cabeça é a mesma, sussurrada.
-v12: as falas novas (c1–c3) foram gravadas pelo Bruno com a voz `sJfod1k0iiI5CA9IP0R2` (Johnes Bittar, Eleven v3, `[whispers]`).
+**v13: todas as falas** (b2, a7, a8, a9, c1, c2, c3) regravadas pelo Bruno numa voz só: ElevenLabs **Mauricio Nocce** (Deep, Mature), Eleven v3, estabilidade Natural; pensamento com `[whispers]`, em voz alta com `[quietly]`. (v12 usava Johnes Bittar `sJfod1k0iiI5CA9IP0R2` só nas três novas; as versões antigas ficam em `projeto/out/heli-voz/v12/`.)
 **Identidade da voz (v7):** homem de uns 45 anos, cansado e contido — ele se esconde, nunca grita. Todas as falas passam pela mesma cadeia
 (`epheli.sfx.py`, `IDENT`): meio tom mais grave (tempo corrigido), graves quentes, sem o brilho dos agudos, comprimida de perto. O pensamento é a
 mesma voz, um pouco mais grave, centralizada e íntima. Próximas falas no ElevenLabs: estilo baixo e contido (estabilidade alta, sem gritar).
