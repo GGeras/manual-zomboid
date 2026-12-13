@@ -114,15 +114,15 @@
   {
    "t": 33.0,
    "camera": "andando",
-   "pitch": -0.55,
+   "pitch": -0.6,
    "balanco": 0.04,
    "frente": 0.12,
    "sobe": 0.0,
-   "lente": 80,
+   "lente": 86,
    "nota": "1ª pessoa (rev. 4): pelos olhos dele, vê só 3 zumbis (alívio), ergue a chave na guarda (braço e chave no quadro), anda até o 1º no corredor das carcaças e golpeia",
    "zumbi": 0,
-   "encara": 0.6,
-   "desvio": 0.0,
+   "encara": 0.3,
+   "desvio": 0.22,
    "marca": "anda"
   },
   {
