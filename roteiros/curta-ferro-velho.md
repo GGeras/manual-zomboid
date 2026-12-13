@@ -71,10 +71,13 @@ Rascunho 16 aprovado pelo Bruno ("conseguimos!"). Final: 1080×1920 (máximo do 
 
 ## Capa e publicação (13/12 — publicar só com o ok do Jose)
 
-**Capa:** `referencias/capas/finais/curta-ferro.jpg` (estilo 3D do "Perdido na mata"). Cena dos 47,9 s re-renderizada em 1080×1920
-(`projeto/capas/ferro/cena.mjs`): ele de costas, sujo de sangue, o zumbi caído e o carro de capô aberto no pôr do sol. Título com a fala dele:
-**ERAM SÓ / TRÊS...**, linha "e o alarme ainda toca…", "NOVO · CURTA EM 3D" e logo no topo (nada sobre o personagem).
+**Capa (v2, 13/12 — Bruno: fundo novo e leitura melhor):** `referencias/capas/finais/curta-ferro.jpg`. Fundo: a câmera alta da subida final (59,5 s)
+re-renderizada em 1080×1920 (`projeto/capas/ferro/cena.mjs`, que também imprime onde cai a cabeça dele) e girada 180°: ele pequeno no meio do ferro-velho,
+marcado por um anel vermelho, os três corpos em volta e a horda chegando por baixo, com brilho vermelho do alarme. Título com a fala dele: **ERAM SÓ / TRÊS...**
+em Bahnschrift largura normal e negrito (antes condensada), contorno e sombra; "e o **alarme** ainda toca…" logo abaixo, sem itálico; "NOVO · CURTA EM 3D"
+com menos espaço entre letras; logo no topo. Nada sobre o personagem nem sobre a horda.
 Montagem: `projeto/capas/ferro/capa.html` → `node capas/capa1p/foto.mjs capas/ferro/capa.html saida.jpg`.
+v1 (ele de costas no pôr do sol, cena dos 47,9 s): `referencias/capas/finais/versoes/curta-ferro-v1.jpg`, montagem `projeto/capas/ferro/capa-v1.html`.
 
 **Horário:** 18h30 (terça ou quarta), mesmo horário nas 3 redes.
 

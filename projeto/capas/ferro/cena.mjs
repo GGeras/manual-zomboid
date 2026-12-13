@@ -11,8 +11,10 @@ for (const t of ts) {
   const png = await p.evaluate(async t => {
     window.__seek(+t); await new Promise(r => setTimeout(r, 1200));
     const E = await import('./engine.js'); E.draw(); await new Promise(r => setTimeout(r, 300)); E.draw();
-    return document.querySelector('canvas').toDataURL('image/png');
+    const { THREE, S } = E; S.g.updateMatrixWorld(true); const cam = E.camP || E.cam;
+    const h = S.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()).project(cam);   // onde a cabeça dele cai na tela (px)
+    return [document.querySelector('canvas').toDataURL('image/png'), Math.round((h.x + 1) * 540), Math.round((1 - h.y) * 960)];
   }, t);
-  fs.writeFileSync(`${out}-${t}.png`, Buffer.from(png.split(',')[1], 'base64')); console.log('ok', t);
+  fs.writeFileSync(`${out}-${t}.png`, Buffer.from(png[0].split(',')[1], 'base64')); console.log('ok', t, 'cabeça em', png[1], png[2]);
 }
 if (errs.length) console.log(errs.slice(0, 5).join('\n')); await b.close();
