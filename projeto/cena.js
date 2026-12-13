@@ -22,10 +22,10 @@ const FRENTE = { malha: 0, veiculo: Math.PI / 2, animal: Math.PI, pessoa: Math.P
 
 // peças montadas por código: cenarios.js (com o C da cena) e sets.js (grupos prontos, que o vídeo esconde a cada quadro: vai a cópia)
 // árvore e arbusto variam pelo ladrilho (k), como no jogo: a mesma peça repetida não vira cópia idêntica
-function pecaDeCodigo(nome, C, i, j, CN, SETS, VG) {
+function pecaDeCodigo(nome, C, i, j, CN, SETS, VG, tam) {
   const k = Math.abs(Math.floor(i) * 73856093 ^ Math.floor(j) * 19349663) >>> 0;
   if (nome === 'arvore') return CN.arvore(C, i, j, 'verao', k % 2);
-  if (nome.startsWith('arvore_')) return VG.arvoreEspecie(C, i, j, nome.slice(7), { k: k % 2 });   // espécie do jogo (vegetacao.js)
+  if (nome.startsWith('arvore_')) return VG.arvoreEspecie(C, i, j, nome.slice(7), { k: k % 2, tam });   // espécie do jogo (vegetacao.js); o.tam na cena (13/12): muda/normal/jumbo/xl/xxl
   if (nome === 'ARBUSTO') return C.placa(CN.ARBUSTO[k % CN.ARBUSTO.length], i, j);
   if (nome === 'arbustoFruta') return CN.arbustoFruta(C, i, j, k);
   if (nome === 'collector') SETS.collector(0, 0);
@@ -125,7 +125,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
       const m = C.obj(nome, cx, cz); m.position.y = y; }
     else if (c.como === 'malha') { const g = new THREE.Group(); g.add(PZ.itemModel(c.malha, c.tex)); por(g, FRENTE.malha); }
     else if (c.como === 'iso') { const g = new THREE.Group(); g.add(PZ.objetoIso(c.nome)); por(g, FRENTE.malha); }
-    else if (c.como === 'codigo') pecaDeCodigo(c.peca, C, cx, cz, CN, SETS, VG);
+    else if (c.como === 'codigo') pecaDeCodigo(c.peca, C, cx, cz, CN, SETS, VG, o.tam);
     else if (c.como === 'roupa') { const g = new THREE.Group(), p = PZ.pecaDeRoupa(c.malha, c.tex); g.add(p); g.updateMatrixWorld(true); p.position.y = -new THREE.Box3().setFromObject(g, true).min.y; por(g, FRENTE.pessoa); }
     else if (c.como === 'porta') por(PZ.porta(c.chave), FRENTE.malha);
     else if (c.como === 'veiculo') por(PZ.vehicle(c.tipo, o.cor || 'vermelho'), FRENTE.veiculo);   // o.cor (13/12): pintura do carro na cena ('#rrggbb' ou faixa da PALETA_VEICULO)

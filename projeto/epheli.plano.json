@@ -11,31 +11,264 @@
  "audio": "out/heli-sfx.wav",
  "logo_fim": true,
  "vozes": {
-  "a": {"estilo": "firme", "arquivo": "out/heli-voz/{id}.wav"},
-  "b": {"estilo": "sussurro", "arquivo": "out/heli-voz/{id}.wav"}
+  "a": {
+   "estilo": "firme",
+   "arquivo": "out/heli-voz/{id}.wav"
+  },
+  "b": {
+   "estilo": "sussurro",
+   "arquivo": "out/heli-voz/{id}.wav"
+  }
  },
  "planos": [
-   {"t": 0, "camera": "longe", "dist": [30, 13], "altura": [22, 7], "lente": 44, "nota": "o acampamento na neblina à noite: barraca, fogueira acesa, ele sentado junto do fogo; a câmera desce até ele"},
-   {"t": 4.4, "camera": "lado", "lado": [2.6, 2.1], "nota": "sentado no chão olhando o fogo; a luz da fogueira no rosto"},
-   {"t": 8.0, "camera": "rosto", "lado": 0.9, "nota": "o som do helicóptero começa longe; ele levanta a cabeça"},
-   {"t": 11.0, "camera": "frente", "lado": 1.4, "alvoSobe": [10, 70], "nota": "levanta do chão olhando para o céu"},
-   {"t": 14.4, "camera": "andando", "pitch": [-1.0, -0.15], "nota": "1ª pessoa: sai do fogo para a clareira, os olhos sobem das botas para o céu entre as árvores"},
-   {"t": 19.8, "camera": "frente", "dist": [3.2, 2.6], "altura": 0.2, "alvoY": [1.4, 1.7], "alvoSobe": [0, 40], "lente": 40, "nota": "de baixo, de frente: grita e acena para o céu"},
-   {"t": 23.6, "camera": "aereo", "rumo": 0.45, "passa": [-26, 22], "altura": [24, 30], "nota": "ponto de vista do helicóptero: passa por cima, ele pequeno acenando ao lado da fogueira; não desce"},
-   {"t": 28.4, "camera": "rosto", "dist": [1.6, 1.3], "nota": "o som some; o último grito quebra"},
-   {"t": 31.6, "camera": "olhos", "pitch": 0.35, "movimentos": [[6, 50, 0.9, 0], [60, 40, 0, -0.55], [96, 34, -1.4, -0.05]], "nota": "1ª pessoa: segue o som no céu até sumir; os olhos descem para a mata escura"},
-   {"t": 36.4, "camera": "medo", "nota": "gemidos por todo lado; ele vira devagar; a câmera fecha e treme"},
-   {"t": 41.0, "camera": "longe", "dist": [8, 26], "altura": [10, 44], "lente": 46, "recuo": 0, "preto": 45, "nota": "a câmera de cima recua: zumbis saindo da mata inteira, todos indo para a fogueira; vai para o preto"}
-  ],
+  {
+   "t": 0,
+   "camera": "longe",
+   "dist": [
+    44,
+    14
+   ],
+   "altura": [
+    38,
+    8
+   ],
+   "lente": 40,
+   "nota": "de cima, a mata fechada no escuro e um só ponto de luz: a fogueira do acampamento; a câmera desce até ele"
+  },
+  {
+   "t": 4.6,
+   "camera": "marco",
+   "marco": "fogo",
+   "dist": [
+    1.7,
+    1.25
+   ],
+   "altura": 0.32,
+   "alvoY": [
+    0.3,
+    0.55
+   ],
+   "lente": 50,
+   "nota": "as chamas em primeiro plano, ele sentado atrás do fogo; brasas subindo"
+  },
+  {
+   "t": 8.2,
+   "camera": "rosto",
+   "lado": 0.6,
+   "nota": "o rosto na luz da fogueira; o som do helicóptero começa longe"
+  },
+  {
+   "t": 10.8,
+   "camera": "zumbi",
+   "zumbi": 0,
+   "atras": 1.0,
+   "altura": 1.62,
+   "lente": [
+    38,
+    30
+   ],
+   "nota": "no escuro entre as árvores grandes, um zumbi parado olha o acampamento; ele não vê"
+  },
+  {
+   "t": 12.8,
+   "camera": "frente",
+   "lado": 1.5,
+   "alvoSobe": [
+    0,
+    60
+   ],
+   "nota": "levanta do chão olhando para o céu",
+   "dist": [
+    3.0,
+    2.6
+   ]
+  },
+  {
+   "t": 15.0,
+   "camera": "andando",
+   "pitch": [
+    -0.6,
+    0.8
+   ],
+   "lente": 78,
+   "nota": "1ª pessoa: sai do fogo para o meio da clareira; os olhos sobem das botas para o céu, emoldurado pelas copas"
+  },
+  {
+   "t": 18.4,
+   "camera": "frente",
+   "dist": [
+    3.4,
+    2.8
+   ],
+   "lado": 0.5,
+   "altura": 0.15,
+   "alvoY": [
+    1.3,
+    1.6
+   ],
+   "alvoSobe": [
+    0,
+    40
+   ],
+   "lente": 38,
+   "nota": "de baixo, de frente: grita e acena para o céu, a fogueira atrás"
+  },
+  {
+   "t": 21.8,
+   "camera": "aereo",
+   "rumo": 0.45,
+   "passa": [
+    -30,
+    26
+   ],
+   "altura": [
+    36,
+    42
+   ],
+   "desvio": 4,
+   "lente": 38,
+   "nota": "ponto de vista do helicóptero: só a fogueira acesa no mar de árvores, ele pequeno acenando; não desce"
+  },
+  {
+   "t": 26.8,
+   "camera": "rosto",
+   "dist": [
+    1.6,
+    1.3
+   ],
+   "nota": "o som some; o último grito quebra"
+  },
+  {
+   "t": 29.8,
+   "camera": "olhos",
+   "pitch": 0.3,
+   "movimentos": [
+    [
+     0,
+     30,
+     0.6,
+     0
+    ],
+    [
+     36,
+     40,
+     0,
+     -0.48
+    ]
+   ],
+   "nota": "1ª pessoa: segue o som no céu; os grilos param; um galho quebra atrás e ele vira para a mata"
+  },
+  {
+   "t": 33.6,
+   "camera": "marco",
+   "marco": "mata",
+   "angulo": 2.86,
+   "dist": [
+    11.8,
+    9.6
+   ],
+   "altura": 1.95,
+   "alvoY": 1.25,
+   "lente": [
+    34,
+    27
+   ],
+   "mao": 0.006,
+   "curva": "linear",
+   "nota": "por cima do ombro dele: o primeiro zumbi sai do escuro entre os troncos para a luz do fogo"
+  },
+  {
+   "t": 37.0,
+   "camera": "medo",
+   "nota": "gemidos por todo lado; a câmera fecha e treme"
+  },
+  {
+   "t": 41.0,
+   "camera": "longe",
+   "dist": [
+    5,
+    46
+   ],
+   "altura": [
+    7,
+    58
+   ],
+   "lente": [
+    42,
+    40
+   ],
+   "alvoY": [
+    1,
+    0
+   ],
+   "recuo": 0,
+   "preto": 50,
+   "nota": "a câmera sobe e recua: hordas pelas trilhas e pela mata, de tamanhos e velocidades diferentes, todas indo para a fogueira; vai para o preto"
+  }
+ ],
  "falas": [
-   {"id": "a0", "voz": "a", "t": 5.2, "texto": "Mais uma noite.", "layout": "~ Mais uma / noite.:n"},
-   {"id": "a1", "voz": "a", "t": 9.4, "texto": "Esse barulho...", "layout": "Esse / BARULHO...:g"},
-   {"id": "a2", "voz": "a", "t": 13.0, "texto": "Helicóptero!", "layout": "HELICÓPTERO!:G"},
-   {"id": "a3", "voz": "a", "t": 20.3, "texto": "Ei!", "layout": "EI!:H"},
-   {"id": "a4", "voz": "a", "t": 21.7, "texto": "Ei! Aqui!", "layout": "EI!:G / AQUI!:G"},
-   {"id": "a5", "voz": "a", "t": 24.8, "texto": "Aqui embaixo!", "layout": "AQUI:G / embaixo!:g"},
-   {"id": "a6", "voz": "a", "t": 29.8, "texto": "Volta...", "layout": "~ Volta...:g"},
-   {"id": "b0", "voz": "b", "t": 33.0, "texto": "Ele não vai voltar.", "layout": "ele não vai / voltar.:g"},
-   {"id": "b1", "voz": "b", "t": 37.8, "texto": "E não foi só ele que ouviu.", "layout": "e não foi só ele / que ouviu.:G"}
-  ]
+  {
+   "id": "a0",
+   "voz": "a",
+   "t": 5.4,
+   "texto": "Mais uma noite.",
+   "layout": "~ Mais uma / noite.:n"
+  },
+  {
+   "id": "a1",
+   "voz": "a",
+   "t": 9.4,
+   "texto": "Esse barulho...",
+   "layout": "Esse / BARULHO...:g"
+  },
+  {
+   "id": "a2",
+   "voz": "a",
+   "t": 13.3,
+   "texto": "Helicóptero!",
+   "layout": "HELICÓPTERO!:G"
+  },
+  {
+   "id": "a3",
+   "voz": "a",
+   "t": 18.8,
+   "texto": "Ei!",
+   "layout": "EI!:H"
+  },
+  {
+   "id": "a4",
+   "voz": "a",
+   "t": 20.2,
+   "texto": "Ei! Aqui!",
+   "layout": "EI!:G / AQUI!:G"
+  },
+  {
+   "id": "a5",
+   "voz": "a",
+   "t": 23.1,
+   "texto": "Aqui embaixo!",
+   "layout": "AQUI:G / embaixo!:g"
+  },
+  {
+   "id": "a6",
+   "voz": "a",
+   "t": 27.9,
+   "texto": "Volta...",
+   "layout": "~ Volta...:g"
+  },
+  {
+   "id": "b0",
+   "voz": "b",
+   "t": 31.0,
+   "texto": "Ele não vai voltar.",
+   "layout": "ele não vai / voltar.:g"
+  },
+  {
+   "id": "b1",
+   "voz": "b",
+   "t": 37.8,
+   "texto": "E não foi só ele que ouviu.",
+   "layout": "e não foi só ele / que ouviu.:G"
+  }
+ ]
 }

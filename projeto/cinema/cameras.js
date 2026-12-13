@@ -8,6 +8,7 @@
 //   k.cabeca()        posição da cabeça (Vector3);  k.semCabeca(bool) esconde a cabeça na 1ª pessoa
 //   k.ry              ângulo da frente do personagem (frente = (sin ry, 0, cos ry))
 //   k.treme(a)        tremor de câmera (0 = parado);  k.zumbi(f, i) posição do zumbi i {x, z}  (opcional)
+//   k.marco(nome)     ponto da cena (Vector3) para a câmera 'marco'  (opcional)
 // Uso:  const CAM = criarCameras(k); const TAKES = takesDoPlano(window.PLANO, CAM, k);
 import { THREE } from '../engine.js';
 
@@ -40,13 +41,16 @@ export const PADRAO = {
   // do alto, passando (ponto de vista do helicóptero, curta "Helicóptero" 13/12): a câmera cruza o céu em linha reta sobre o personagem,
   // olhando para baixo; rumo = ângulo da passagem (rad, 0 = +z), passa = [de, até] m ao longo do rumo, desvio = m para o lado, balanço do voo
   aereo:    { altura: [26, 30], passa: [-22, 22], desvio: 5, rumo: 0, olhaAtras: .35, lente: 40, balanco: .25, curva: 'linear' },
+  // num ponto da cena (k.marco(nome): fogueira, objeto, ponto da mata), não no personagem: a câmera fica a dist do ponto no ângulo
+  // (k.ry + angulo; 0 = à frente dele, do outro lado do ponto) e gira 'orbita' rad no plano; ex.: chamas em primeiro plano com ele atrás
+  marco:    { marco: 'fogo', dist: [1.5, 1.15], altura: .4, angulo: 0, orbita: 0, alvoY: .3, lente: 48, mao: .004, curva: 'suave' },
 };
 
 export function criarCameras(k) {
   const fw = () => V(Math.sin(k.ry), 0, Math.cos(k.ry)), lado = () => V(Math.cos(k.ry), 0, -Math.sin(k.ry));   // frente e lado direito
   const prog = (lf, len, c) => (CURVA[c] || sm)(lf / Math.max(len, 1));
   return {
-    longe(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), BK = fw().negate(), alvo = V(q.x, p.alvoY, q.z).addScaledVector(BK, p.recuo);
+    longe(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), BK = fw().negate(), alvo = V(q.x, ab(p.alvoY, t), q.z).addScaledVector(BK, ab(p.recuo, t));
       k.olhar(alvo.clone().addScaledVector(BK, ab(p.dist, t)).add(V(0, ab(p.altura, t), 0)), alvo, f, ab(p.lente, t), 0); },
     lado(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), alvo = V(q.x, p.alvoY, q.z);
       k.olhar(alvo.clone().addScaledVector(lado(), ab(p.lado, t)).addScaledVector(fw(), p.frente).add(V(0, p.sobe, 0)), alvo, f, ab(p.lente, t), p.mao); },
@@ -67,6 +71,8 @@ export function criarCameras(k) {
     zumbi(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), z = k.zumbi(f, p.zumbi), zp = V(z.x, 0, z.z);
       const para = V(q.x - z.x, 0, q.z - z.z).normalize(), ld = V(para.z, 0, -para.x);
       k.olhar(zp.clone().addScaledVector(para, -p.atras).addScaledVector(ld, p.ombro).add(V(0, p.altura, 0)), V(q.x, .6, q.z).lerp(V(z.x, 1.3, z.z), p.mira), f, ab(p.lente, t), p.mao); },
+    marco(lf, f, len, p) { k.mundo(f); const t = prog(lf, len, p.curva), m = k.marco(p.marco), a = k.ry + p.angulo + p.orbita * t, alvo = m.clone().add(V(0, ab(p.alvoY, t), 0));
+      k.olhar(m.clone().add(V(Math.sin(a) * ab(p.dist, t), ab(p.altura, t), Math.cos(a) * ab(p.dist, t))), alvo, f, ab(p.lente, t), p.mao); },
     aereo(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), r = V(Math.sin(p.rumo), 0, Math.cos(p.rumo)), ld = V(r.z, 0, -r.x), s = ab(p.passa, t);
       const o = V(q.x, ab(p.altura, t), q.z).addScaledVector(r, s).addScaledVector(ld, p.desvio).add(V(Math.sin(f * .031) * p.balanco, Math.sin(f * .047) * p.balanco * .6, Math.cos(f * .027) * p.balanco));
       k.olhar(o, V(q.x, 0, q.z).addScaledVector(r, s * p.olhaAtras), f, ab(p.lente, t), 0); },
