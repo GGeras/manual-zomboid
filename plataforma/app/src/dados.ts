@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { supabase } from './supabase'
+import { baixarLocal } from './memoria'
 import type { Entrega, Episodio, Fato, ItemCatalogo, NotaCatalogo, PontoMapa, SessaoRevisao } from './tipos'
 
 async function ou<T>(p: PromiseLike<{ data: T | null; error: { message: string } | null }>): Promise<T> {
@@ -47,8 +48,37 @@ export const useEntregas = (slug: string) =>
     queryFn: () => ou<Entrega[]>(supabase.from('entregas').select('*').eq('slug', slug).order('criado_em', { ascending: false })),
   })
 
-export const useCatalogo = () =>
-  useQuery({ queryKey: ['catalogo'], queryFn: () => paginar<ItemCatalogo>(() => supabase.from('catalogo').select('*').order('id')) })
+/** Catálogo inteiro: 1ª página já diz o total; as outras vêm juntas (antes eram 3+ pedidos em fila). */
+async function lerCatalogo(): Promise<ItemCatalogo[]> {
+  const { data, error, count } = await supabase.from('catalogo').select('*', { count: 'exact' }).order('id').range(0, 999)
+  if (error) throw new Error(error.message)
+  const todos = (data ?? []) as ItemCatalogo[]
+  if (count == null) return todos.length < 1000 ? todos : paginar<ItemCatalogo>(() => supabase.from('catalogo').select('*').order('id'))
+  const resto = await Promise.all(Array.from({ length: Math.ceil(count / 1000) - 1 }, (_, k) =>
+    ou<ItemCatalogo[]>(supabase.from('catalogo').select('*').order('id').range((k + 1) * 1000, (k + 2) * 1000 - 1))))
+  return todos.concat(...resto)
+}
+export const useCatalogo = () => useQuery({ queryKey: ['catalogo'], queryFn: lerCatalogo })
+
+/** Atualiza só estes itens na lista (aprovar/anotar mexe em 1 item: não precisa baixar os 2000+ de novo). */
+export async function atualizarItens(qc: QueryClient, ids: string[]) {
+  const atuais = qc.getQueryData<ItemCatalogo[]>(['catalogo'])
+  const unicos = [...new Set(ids)]
+  if (!atuais || !unicos.length || unicos.length > 300) return qc.invalidateQueries({ queryKey: ['catalogo'] })
+  const novos: ItemCatalogo[] = []
+  try {
+    for (let i = 0; i < unicos.length; i += 100) novos.push(...await ou<ItemCatalogo[]>(supabase.from('catalogo').select('*').in('id', unicos.slice(i, i + 100))))
+  } catch { return qc.invalidateQueries({ queryKey: ['catalogo'] }) }
+  const porId = new Map(novos.map((i) => [i.id, i]))
+  qc.setQueryData<ItemCatalogo[]>(['catalogo'], (velha) => {
+    if (!velha) return velha
+    const fora = new Set(unicos.filter((id) => !porId.has(id)))   // não veio: saiu do banco
+    const lista = velha.filter((i) => !fora.has(i.id)).map((i) => porId.get(i.id) ?? i)
+    const tem = new Set(lista.map((i) => i.id))
+    const entram = novos.filter((i) => !tem.has(i.id))
+    return entram.length ? [...lista, ...entram].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) : lista
+  })
+}
 
 /** Nichos/usos de cada cenário (tabela `cenario_nichos`): item_id → lista. Cenário sem linha = sem nicho. */
 export const useNichos = () =>
@@ -71,60 +101,67 @@ export function useSalvarNichos(membro: number) {
   })
 }
 
-/** Baixa a prévia inteira para a memória (blob:): trocar de item mostra na hora, sem esperar a rede. */
-async function local(url: string): Promise<string> {
-  try {
-    const r = await fetch(url)
-    return r.ok ? URL.createObjectURL(await r.blob()) : url
-  } catch { return url }   // sem rede ou CORS: usa o link direto
+/** Prévia já baixada (blob:): trocar de item mostra na hora. Vem do aparelho (memoria.ts) se já foi vista; senão da rede e guarda. */
+async function local(path: string): Promise<string> {
+  const b = await baixarLocal(path, { onde: 'previas' })
+  if (b) return URL.createObjectURL(b)
+  const { data, error } = await supabase.storage.from('catalogo').createSignedUrl(path, 3600)   // sem memória: o link direto
+  if (error) throw new Error(error.message)
+  return data.signedUrl
 }
-/** Prévia (link de 1 h do bucket privado 'catalogo', já baixada). Mesma chave do pré-carregamento (`prefetchPrevia`). */
+/** Mesma chave do pré-carregamento (`usePrecarregar`). */
 const opcoesPrevia = (path: string | null) => ({
   queryKey: ['previa', path],
-  staleTime: 50 * 60_000,
+  staleTime: Infinity,          // o caminho muda a cada versão: o mesmo caminho é sempre o mesmo arquivo
   gcTime: 20 * 60_000,
-  queryFn: async () => {
-    const { data, error } = await supabase.storage.from('catalogo').createSignedUrl(path!, 3600)
-    if (error) throw new Error(error.message)
-    return local(data.signedUrl)
-  },
+  queryFn: () => local(path!),
 })
 export const usePrevia = (path: string | null) => useQuery({ ...opcoesPrevia(path), enabled: !!path, refetchOnWindowFocus: false })
+export const prefetchPrevia = (qc: QueryClient, path: string | null | undefined) => (path ? qc.prefetchQuery(opcoesPrevia(path)).catch(() => {}) : Promise.resolve())
 
-/** Pré-carrega as prévias dos próximos itens, uma de cada vez e na ordem (a mais próxima primeiro). Devolve o cancelamento. */
-export function usePrecarregarPrevias(paths: (string | null | undefined)[]) {
+export type PreviaAnterior = { url: string; caminho: string; versao: number | null; hash: string | null }
+/** Prévia da versão anterior: o --previas guarda a que sai em anteriores/<id>_v<N>_<hash>.<ext> (só uma por item). */
+const opcoesAnterior = (itemId: string | null) => ({
+  queryKey: ['previa-anterior', itemId],
+  staleTime: 50 * 60_000,
+  gcTime: 20 * 60_000,
+  queryFn: async (): Promise<PreviaAnterior | null> => {
+    const b = supabase.storage.from('catalogo')
+    const { data, error } = await b.list('anteriores', { search: `${itemId}_v`, limit: 10 })
+    if (error) throw new Error(error.message)
+    const f = (data ?? []).find((x) => x.name.startsWith(`${itemId}_v`))
+    if (!f) return null
+    const m = f.name.slice(itemId!.length).match(/^_v(\d+)_([^.]*)\./)
+    const caminho = `anteriores/${f.name}`
+    return { url: await local(caminho), caminho, versao: m ? Number(m[1]) || null : null, hash: m?.[2] ?? null }
+  },
+})
+export const usePreviaAnterior = (itemId: string | null) => useQuery({ ...opcoesAnterior(itemId), enabled: !!itemId, refetchOnWindowFocus: false })
+
+/**
+ * Deixa prontos os próximos itens da revisão: as prévias (uma de cada vez, a mais próxima primeiro) e, dos `perto` primeiros,
+ * as anotações e a prévia anterior. J/K mostra tudo na hora.
+ */
+export function usePrecarregar(itens: (ItemCatalogo | null | undefined)[], perto = 3) {
   const qc = useQueryClient()
-  const chave = paths.join('|')
+  const chave = itens.map((i) => i ? `${i.id}:${i.previa_path}` : '').join('|')
   useEffect(() => {
     let vivo = true
-    ;(async () => {
-      for (const p of paths) {
+    const t = window.setTimeout(async () => {   // deixa a prévia atual ir primeiro
+      const vizinhos = itens.slice(0, perto).filter((i): i is ItemCatalogo => !!i)
+      for (const i of vizinhos) qc.prefetchQuery({ ...opcoesNotas(i.id), staleTime: 30_000 }).catch(() => {})
+      for (const i of itens) {
         if (!vivo) return
-        if (p) await qc.prefetchQuery(opcoesPrevia(p)).catch(() => {})
+        if (i?.previa_path) await prefetchPrevia(qc, i.previa_path)
       }
-    })()
-    return () => { vivo = false }
+      for (const i of vizinhos) {
+        if (!vivo) return
+        if (i.previa_path) await qc.prefetchQuery(opcoesAnterior(i.id)).catch(() => {})
+      }
+    }, 150)
+    return () => { vivo = false; clearTimeout(t) }
   }, [chave])   // eslint-disable-line react-hooks/exhaustive-deps
 }
-
-/** Prévia da versão anterior: o --previas guarda a que sai em anteriores/<id>_v<N>_<hash>.<ext> (só uma por item). */
-export const usePreviaAnterior = (itemId: string | null) =>
-  useQuery({
-    queryKey: ['previa-anterior', itemId],
-    enabled: !!itemId,
-    staleTime: 50 * 60_000,
-    queryFn: async () => {
-      const b = supabase.storage.from('catalogo')
-      const { data, error } = await b.list('anteriores', { search: `${itemId}_v`, limit: 10 })
-      if (error) throw new Error(error.message)
-      const f = (data ?? []).find((x) => x.name.startsWith(`${itemId}_v`))
-      if (!f) return null
-      const m = f.name.slice(itemId!.length).match(/^_v(\d+)_([^.]*)\./)
-      const s = await b.createSignedUrl(`anteriores/${f.name}`, 3600)
-      if (s.error) throw new Error(s.error.message)
-      return { url: s.data.signedUrl, versao: m ? Number(m[1]) || null : null, hash: m?.[2] ?? null }
-    },
-  })
 
 /** Anotações abertas de todos os itens (texto curto): filtro da lista por erro comum / etiqueta. */
 export const useNotasAbertas = () =>
@@ -133,12 +170,13 @@ export const useNotasAbertas = () =>
     queryFn: () => paginar<Pick<NotaCatalogo, 'item_id' | 'nota'>>(() => supabase.from('catalogo_notas').select('item_id, nota').neq('estado', 'resolvida').order('id')),
   })
 
-export const useNotas = (itemId: string | null) =>
-  useQuery({
-    queryKey: ['catalogo-notas', itemId],
-    enabled: !!itemId,
-    queryFn: () => ou<NotaCatalogo[]>(supabase.from('catalogo_notas').select('*').eq('item_id', itemId!).order('criado_em', { ascending: false })),
-  })
+const opcoesNotas = (itemId: string | null) => ({
+  queryKey: ['catalogo-notas', itemId],
+  queryFn: () => ou<NotaCatalogo[]>(supabase.from('catalogo_notas').select('*').eq('item_id', itemId!).order('criado_em', { ascending: false })),
+})
+export const useNotas = (itemId: string | null) => useQuery({ ...opcoesNotas(itemId), enabled: !!itemId })
+/** Anotações de um item antes de abrir (passar o mouse, próximo da lista). */
+export const prefetchNotas = (qc: QueryClient, itemId: string) => qc.prefetchQuery({ ...opcoesNotas(itemId), staleTime: 30_000 }).catch(() => {})
 
 /** Itens que já saíram do catalogo.json da main: o sync regrava todos com o mesmo sincronizado_em, quem ficou 10+ min
  *  para trás saiu do repo (a Central apaga sozinha em 7 dias; o botão Apagar adianta). */
@@ -156,24 +194,31 @@ export function useApagarItem() {
   })
 }
 
-/** Anotar, resolver/reabrir, apagar anotação e aprovar um item. Tudo invalida a lista e as anotações. */
+/** Anotar, resolver/reabrir, apagar anotação e aprovar um item. Atualiza só o item mexido na lista e as anotações. */
 export function useAcoesCatalogo(membro: number, sessao: string | null = null) {
   const qc = useQueryClient()
-  const pronto = () => Promise.all([qc.invalidateQueries({ queryKey: ['catalogo'] }), qc.invalidateQueries({ queryKey: ['catalogo-notas'] })])
+  const pronto = (itemId?: string) => Promise.all([
+    itemId ? atualizarItens(qc, [itemId]) : qc.invalidateQueries({ queryKey: ['catalogo'] }),
+    qc.invalidateQueries({ queryKey: ['catalogo-notas'] }),
+  ])
   const feito = async (p: PromiseLike<{ error: { message: string } | null }>) => { const { error } = await p; if (error) throw new Error(error.message) }
   const rev = () => supabase.from('catalogo_revisoes')
   return {
     anotar: useMutation({
       mutationFn: (a: { item: ItemCatalogo; nota: string; tempo: number | null; ponto?: PontoMapa | null }) =>
         feito(rev().insert({ item_id: a.item.id, hash: a.item.hash, versao: a.item.versao, decisao: 'corrigir', nota: a.nota.trim(), tempo: a.tempo, ponto: a.ponto ?? null, autor: membro, sessao_id: sessao })),
-      onSuccess: pronto,
+      onSuccess: (_r, a) => pronto(a.item.id),
     }),
+    /** itemId (opcional): atualiza só esse item; sem ele, a lista inteira. */
     resolver: useMutation({
-      mutationFn: (a: { id: string; resolvida: boolean }) =>
+      mutationFn: (a: { id: string; resolvida: boolean; itemId?: string }) =>
         feito(rev().update(a.resolvida ? { resolvida: true, resolvida_em: new Date().toISOString(), resolvida_por: membro } : { resolvida: false, resolvida_em: null, resolvida_por: null }).eq('id', a.id)),
-      onSuccess: pronto,
+      onSuccess: (_r, a) => pronto(a.itemId),
     }),
-    apagar: useMutation({ mutationFn: (id: string) => feito(rev().delete().eq('id', id)), onSuccess: pronto }),
+    apagar: useMutation({
+      mutationFn: (a: string | { id: string; itemId?: string }) => feito(rev().delete().eq('id', typeof a === 'string' ? a : a.id)),
+      onSuccess: (_r, a) => pronto(typeof a === 'string' ? undefined : a.itemId),
+    }),
     /** Aprovar a versão atual e dar como resolvidas as anotações abertas do item. */
     aprovar: useMutation({
       mutationFn: async (item: ItemCatalogo) => {
@@ -181,7 +226,7 @@ export function useAcoesCatalogo(membro: number, sessao: string | null = null) {
           .eq('item_id', item.id).eq('decisao', 'corrigir').eq('resolvida', false))
         await feito(rev().insert({ item_id: item.id, hash: item.hash, versao: item.versao, decisao: 'aprovado', nota: '', autor: membro, sessao_id: sessao }))
       },
-      onSuccess: pronto,
+      onSuccess: (_r, item) => pronto(item.id),
     }),
   }
 }
@@ -232,19 +277,40 @@ export function useAcoesSessao(membro: number) {
   }
 }
 
-/** Mudou no banco (sync do repo, aviso do Slack)? Atualiza a tela sozinha. */
+/** Mudou no banco (sync do repo, aviso do Slack, o outro membro revisando)? Atualiza a tela sozinha.
+ *  Revisão de um item atualiza só esse item; o resto junta os avisos de um instante num pedido só. */
 export function useAoVivo() {
   const qc = useQueryClient()
   useEffect(() => {
+    const timers = new Map<string, number>()
+    const depois = (nome: string, ms: number, f: () => void) => {
+      clearTimeout(timers.get(nome))
+      timers.set(nome, window.setTimeout(() => { timers.delete(nome); f() }, ms))
+    }
+    // refetch sem cancelar o que já está a caminho (a própria ação deste membro já pediu)
+    const recarregar = (queryKey: string[]) => () => qc.invalidateQueries({ queryKey }, { cancelRefetch: false })
+    let itens = new Set<string>()
+    const revisao = (p: { new?: { item_id?: string }; old?: { item_id?: string } }) => {
+      const id = p.new?.item_id ?? p.old?.item_id
+      if (id) itens.add(id)
+      else itens.add('*')
+      depois('revisoes', 400, () => {
+        const ids = [...itens]
+        itens = new Set()
+        if (ids.includes('*')) recarregar(['catalogo'])()
+        else atualizarItens(qc, ids)
+        recarregar(['catalogo-notas'])()
+      })
+    }
     const canal = supabase
       .channel('central')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'episodios' }, () => qc.invalidateQueries({ queryKey: ['episodios'] }))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'entregas' }, () => qc.invalidateQueries({ queryKey: ['entregas'] }))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_itens' }, () => { qc.invalidateQueries({ queryKey: ['catalogo'] }); qc.invalidateQueries({ queryKey: ['previa-anterior'] }) })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_revisoes' }, () => { qc.invalidateQueries({ queryKey: ['catalogo'] }); qc.invalidateQueries({ queryKey: ['catalogo-notas'] }) })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'cenario_nichos' }, () => qc.invalidateQueries({ queryKey: ['cenario-nichos'] }))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_sessoes' }, () => qc.invalidateQueries({ queryKey: ['catalogo-sessoes'] }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'episodios' }, () => depois('episodios', 500, recarregar(['episodios'])))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'entregas' }, () => depois('entregas', 500, recarregar(['entregas'])))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_itens' }, () => depois('itens', 1500, () => { recarregar(['catalogo'])(); recarregar(['previa-anterior'])() }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_revisoes' }, (p) => revisao(p as never))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'cenario_nichos' }, () => depois('nichos', 500, recarregar(['cenario-nichos'])))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'catalogo_sessoes' }, () => depois('sessoes', 500, recarregar(['catalogo-sessoes'])))
       .subscribe()
-    return () => { supabase.removeChannel(canal) }
+    return () => { timers.forEach((t) => clearTimeout(t)); supabase.removeChannel(canal) }
   }, [qc])
 }

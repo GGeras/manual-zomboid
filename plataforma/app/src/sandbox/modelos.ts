@@ -5,7 +5,7 @@
  * textura do jogo, matriz `frame`, x espelhado e escala 1,94, pousado no chão e centrado.
  */
 import * as THREE from 'three'
-import { supabase } from '../supabase'
+import { modeloLocal } from '../memoria'
 import type { SpriteTile } from './projecao'
 import { materialIluminado } from './luzes'
 
@@ -29,12 +29,8 @@ const arquivos = new Map<string, Promise<Arquivo | null>>()
 function baixar(cat: string): Promise<Arquivo | null> {
   let p = arquivos.get(cat)
   if (!p) {
-    p = (async () => {
-      const { data, error } = await supabase.storage.from('catalogo').createSignedUrl(`modelos/itens/${cat}.json`, 3600)
-      if (error || !data) return null   // ainda não subido: marcador
-      const r = await fetch(data.signedUrl)
-      return r.ok ? ((await r.json()) as Arquivo) : null
-    })().catch(() => null)
+    // do aparelho se o hash bate (memoria.ts); ainda não subido: marcador
+    p = baixarJSON<Arquivo>(`itens/${cat}.json`)
     arquivos.set(cat, p)
   }
   return p
@@ -95,36 +91,35 @@ export function carregarModelo(arquivo: string | undefined): Promise<THREE.Objec
 }
 
 // ---------- comum ----------
-/** URL assinada de um PNG de sprite do jogo (miniaturas de móveis, pisos e paredes). */
-export const urlSprite = (nome: string) => urlAssinada(`tiles/${nome}.png`)
+// Tudo de modelos/ passa pela memória local (memoria.ts): a 2ª vez abre do aparelho, sem rede, enquanto o hash for o mesmo.
+/** PNG de sprite do jogo (miniaturas de móveis, pisos e paredes), do aparelho ou da rede. */
+export const blobSprite = (nome: string) => modeloLocal(`tiles/${nome}.png`)
 /** Nome do sprite de um móvel do catálogo (`assets/tiles/orient.js#<sprite>`). */
 export const spriteDoItem = (i: { categoria: string; arquivo?: string }) => (i.categoria === 'movel' && i.arquivo?.includes('#') ? i.arquivo.split('#')[1] : null)
 
-async function urlAssinada(caminho: string): Promise<string | null> {
-  const { data, error } = await supabase.storage.from('catalogo').createSignedUrl(`modelos/${caminho}`, 3600)
-  return error || !data ? null : data.signedUrl
-}
 const jsons = new Map<string, Promise<unknown>>()
 function baixarJSON<T>(caminho: string): Promise<T | null> {
   let p = jsons.get(caminho)
   if (!p) {
-    p = urlAssinada(caminho).then(async (u) => {
-      if (!u) return null
-      const r = await fetch(u)
-      return r.ok ? r.json() : null
-    }).catch(() => null)
+    p = modeloLocal(caminho).then(async (b) => (b ? JSON.parse(await b.text()) : null)).catch(() => null)
     jsons.set(caminho, p)
   }
   return p as Promise<T | null>
 }
+/** Imagem de modelos/ (blob local: mesma origem, o canvas pode ler os pixels). */
 function imagem(caminho: string): Promise<HTMLImageElement | null> {
-  return urlAssinada(caminho).then((u) => !u ? null : new Promise<HTMLImageElement | null>((res) => {
+  return modeloLocal(caminho).then((b) => !b ? null : new Promise<HTMLImageElement | null>((res) => {
+    const u = URL.createObjectURL(b)
     const im = new Image()
-    im.crossOrigin = 'anonymous'
-    im.onload = () => res(im)
-    im.onerror = () => res(null)
+    im.onload = () => { URL.revokeObjectURL(u); res(im) }
+    im.onerror = () => { URL.revokeObjectURL(u); res(null) }
     im.src = u
-  }))
+  })).catch(() => null)
+}
+/** Adianta o que toda cena usa (índice dos hashes, medidas dos sprites, índice dos móveis 3D) assim que a Sandbox abre. */
+export function aquecer() {
+  baixarJSON('tiles/meta.json')
+  baixarJSON('tiles/moveis3d.json')
 }
 /** Pousa no chão e centra em x/z. */
 function pousar(filho: THREE.Object3D): THREE.Group {
@@ -338,16 +333,23 @@ export async function animacoesDaFigura(id: string): Promise<string[]> {
 }
 
 const animadores = new WeakMap<THREE.Skeleton, (segundos: number) => void>()
+/** O que se mexe numa cena: ossos das figuras (mudam a sombra) e partículas do clima (não mudam). */
+export type Movimento = { ossos: ((s: number) => void)[]; clima: ((s: number) => void)[] }
+/** Junta o que se mexe (uma passada; o visor chama só quando a cena muda, não a cada quadro). */
+export function coletarMovimento(...raizes: THREE.Object3D[]): Movimento {
+  const ossos = new Set<(s: number) => void>(), clima = new Set<(s: number) => void>()
+  for (const raiz of raizes) raiz.traverse((o) => {
+    if (o.userData.mover) clima.add(o.userData.mover as (s: number) => void)   // chuva e neve
+    const f = o instanceof THREE.SkinnedMesh ? animadores.get(o.skeleton) : undefined
+    if (f) ossos.add(f)
+  })
+  return { ossos: [...ossos], clima: [...clima] }
+}
 /** Põe os ossos de tudo que está na cena no instante pedido; false = nada se mexe. */
 export function animar(raiz: THREE.Object3D, segundos: number) {
-  const feitos = new Set<(s: number) => void>()
-  raiz.traverse((o) => {
-    if (o.userData.mover) feitos.add(o.userData.mover as (s: number) => void)   // chuva e neve
-    const f = o instanceof THREE.SkinnedMesh ? animadores.get(o.skeleton) : undefined
-    if (f) feitos.add(f)
-  })
-  for (const f of feitos) f(segundos)
-  return feitos.size > 0
+  const m = coletarMovimento(raiz)
+  for (const f of [...m.ossos, ...m.clima]) f(segundos)
+  return m.ossos.length + m.clima.length > 0
 }
 
 function ossosDoClipe(c: Clipe) {
@@ -403,15 +405,30 @@ function montarParada(f: Parada) {
   return raiz
 }
 
+/** Placas (árvores, matos) que ficam de frente para a câmera. */
+export function coletarPlacas(...raizes: THREE.Object3D[]): THREE.Object3D[] {
+  const l: THREE.Object3D[] = []
+  for (const raiz of raizes) raiz.traverse((o) => { if (o.userData.gira) l.push(o) })
+  return l
+}
+const _d = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ')
+/** Vira as placas da lista de frente para a câmera; true = alguma girou (a sombra muda). */
+export function virarLista(placas: THREE.Object3D[], camera: THREE.Camera) {
+  if (!placas.length) return false
+  camera.getWorldDirection(_d)
+  const alvo = Math.atan2(-_d.x, -_d.z)
+  let girou = false
+  for (const o of placas) {
+    if (!o.parent) continue
+    _e.setFromQuaternion(o.parent.getWorldQuaternion(_q))
+    const y = alvo - _e.y
+    if (Math.abs(o.rotation.y - y) > 1e-4) { o.rotation.y = y; girou = true }
+  }
+  return girou
+}
 /** Vira as placas (árvores, matos) de frente para a câmera; chamar antes de desenhar. */
 export function virarPlacas(raiz: THREE.Object3D, camera: THREE.Camera) {
-  const d = camera.getWorldDirection(new THREE.Vector3()), alvo = Math.atan2(-d.x, -d.z)
-  const q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ')
-  raiz.traverse((o) => {
-    if (!o.userData.gira || !o.parent) return
-    e.setFromQuaternion(o.parent.getWorldQuaternion(q))
-    o.rotation.y = alvo - e.y
-  })
+  virarLista(coletarPlacas(raiz), camera)
 }
 
 /** Lugar pronto dos episódios (rua, floresta…): vem com o centro no ladrilho (0, 0). */

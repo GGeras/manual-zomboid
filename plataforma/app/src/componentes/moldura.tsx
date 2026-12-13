@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth'
 import { usePWA } from '../pwa'
 import { BuscaRapida } from './busca'
+import { carregarModulo, moduloDaRota } from '../modulos'
 
 // Casca de programa (PWA): trilho de módulos à esquerda, barra de título em cima, barra de status embaixo.
 // Só a área do módulo rola; a casca fica parada, como num editor. --area = altura útil do módulo (estilo.css).
@@ -68,6 +69,7 @@ export function Moldura({ children }: { children: ReactNode }) {
           {MODULOS.map((m, i) => (
             <li key={m.para}>
               <NavLink to={m.para} end={m.para === '/'} title={`${m.nome} · Alt+${i + 1}`} aria-label={m.nome}
+                onPointerEnter={() => { const n = moduloDaRota(m.para); if (n) carregarModulo(n) }}
                 className={({ isActive }) => `relative grid h-12 w-12 place-items-center rounded-md lg:mx-1 lg:my-0.5 lg:flex lg:w-auto lg:items-center lg:gap-3 lg:px-[14px] ${isActive ? 'text-osso before:absolute before:inset-y-2 before:left-[-4px] before:w-[3px] before:rounded before:bg-sangue max-lg:before:hidden' : 'text-apagado hover:bg-noite hover:text-osso'}`}>
                 <span className="shrink-0">{m.icone}</span>
                 <span className="hidden flex-1 whitespace-nowrap text-sm lg:inline lg:opacity-0 lg:transition-opacity lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">{m.nome}</span>

@@ -18,6 +18,15 @@ Montar um lugar estático com os elementos do catálogo: piso, paredes, portas, 
 | `painel.tsx`, `grupos.ts` | painel direito: catálogo em grupo → subgrupo (`grupos.json`, gerado por `projeto/pipeline/sandbox_grupos.py` junto do `catalogo.py --gerar`), busca, tamanho das miniaturas, prévia ao passar o mouse; texturas por material. |
 | `../paginas/sandbox.tsx` | a tela (barra, ferramentas 1–7, catálogo, propriedades, status). |
 
+### Desempenho (13/12)
+- Editar remonta a cena, mas paredes iguais voltam prontas (cache no `visor`, `chaveDaParede`), cada objeto reaproveita a cópia do modelo e o lugar pronto é copiado uma vez só; a geometria do catálogo não sobe de novo à placa de vídeo.
+- Selecionar não remonta: só contorno e alça (`visor.selecionar`).
+- Sombra só é recalculada quando algo muda (cena, alça, boneco animado, placa girando com a câmera, no máximo a cada 150 ms); antes era a cada quadro.
+- Prévia de colocar (verde/vermelha) em malhas instanciadas e reaproveitadas; mover o mouse é tratado uma vez por quadro e só redesenha a tela quando muda o ladrilho/objeto.
+- Modelos, sprites e índices vêm da memória local (`src/memoria.ts`) quando o hash não mudou; os índices de tiles são adiantados ao abrir a aba.
+- **Cenário em andamento** fica no navegador (`mz:sandbox-andamento`): trocar de aba ou recarregar volta onde estava (com a câmera); "salvo"/"mudanças não salvas" continua certo.
+- Propriedades do objeto rolam sozinhas (até 55 % da coluna): o catálogo acima não some.
+
 ## Regras do grid (iguais ao jogo)
 - 1 tile = 1 unidade. Objeto ocupa `w × d` tiles; girado em 90° troca `w` e `d`. Posição livre: objetos soltos, figuras e veículos dividem o tile. **Móveis** só barram outro móvel quando a planta E a altura se cruzam (faixa de altura de cada móvel em `sandbox/faixas.json`, medida no modelo 3D por `moveis3d.py`; sem modelo = do chão até 1; folga de 0,15 para pia ou micro-ondas no tampo): fogão e geladeira não dividem o ladrilho; armário de parede e balcão, sim. Cena guardada entra como está. Móvel que não cabe: o aviso traz **Em cima** (altura livre) e **Ao lado** (lugar livre mais perto) (`encaixes`). Cena antiga com móveis sobrepostos: aviso na barra de baixo; clicar seleciona o móvel (`sobrepostos`).
 - **Modelo de cena**: Arquivo › **⊕** num cenário salvo insere pisos, paredes e objetos dele no ladrilho sob o cursor, no andar atual (`inserirModelo`; o que não cabe fica de fora e é contado).
