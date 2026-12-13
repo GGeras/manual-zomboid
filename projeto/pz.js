@@ -141,6 +141,9 @@ export function humanPZ(o, scene) {
   // barba do jogo (beardStyles.xml: malha skinned/beards/bob_beard_*, textura F_Hair_White na cor do cabelo), 12/12: o.beard = 'full'
   if (o.beard) skinned('beard', `${sex}_beard_${o.beard}`, tex('f_hair_white', o.beardColor || o.hairColor || '#4a2e1a', undefined, hd));
   (o.wear || []).forEach(([mn, tn, tint, gain], i) => skinned('wear' + i, mn, tex(tn, tint, gain, hd)));
+  // chapéu do jogo (13/12): malha static/clothes presa ao Bip01_Head, como o m_AttachBone do clothingItem; o.hat = ['m_bonniehat', 'bonniehat_camogreen']
+  if (o.hat && MODELS.mesh[o.hat[0]]) { const m = MODELS.mesh[o.hat[0]], me = new THREE.Mesh(geom(o.hat[0]), material(tex(o.hat[1], o.hat[2], undefined, hd), { alphaTest: .3 }));
+    if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; bones.Bip01_Head.add(me); meshes.hat = me; }
   let pack = null; if (o.pack) pack = skinned('pack', o.pack[0], tex(o.pack[1], o.pack[2], o.pack[3], hd));
 
   // acessórios do personagem principal (mesmos do boneco antigo: taco, martelo, arma, atadura)

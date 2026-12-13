@@ -7,7 +7,8 @@ description: Monta vídeos 3D cinematográficos do canal (curtas, histórias, tr
 
 Vídeo 3D do canal é cinema (Bruno, 13/12): filtro, cor de cinema e efeitos liberados; fps livre (24, 30 ou 60). Regras fixas: resolução
 (rascunho 480p, final 1080×1920), brilho e volume dentro da faixa (`canal/video3d-pontos.json`), tudo do jogo e do catálogo (regras 14 e 16).
-Exemplo completo: o curta "Perdido na mata" (`projeto/epperdido.*`).
+Exemplos: "Perdido na mata" (`projeto/epperdido.*`, floresta por código) e "Helicóptero" (`projeto/epheli.*`, mapa da Sandbox pelo `montarSandbox`).
+Personagem do curta: livre (roupa, voz), peças do jogo em `EP.visual` (`layers`, `wear`, `hair`, `beard`, `hat: [malha static, textura]`); malha/textura nova do jogo entra por `pipeline/pz/lista.json` + `add_meshes.py`/`add_clips.py`.
 
 ## Antes de começar (ler só isto)
 1. `canal/video3d-pontos.json`: os pontos da aba Câmeras (lente, cortes, clima, legenda, brilho, volume…). É a regra.
@@ -52,6 +53,7 @@ run(takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } }
 | `olhos` | 1ª pessoa parado/sentado | `pitch` -.42, `movimentos` [[quadro, duração, yaw, pitch]…], `lente` 74 |
 | `andando` | 1ª pessoa andando (ombros e botas) | `pitch` -1.1, `balanco` .08, `lente` 86 |
 | `zumbi` | pelos olhos de um zumbi | `zumbi` (índice), `lente` [40,32] |
+| `aereo` | do alto passando (ponto de vista do helicóptero) | `rumo` (rad), `passa` [-22,22], `altura` [26,30], `desvio` 5, `lente` 40 |
 Câmera nova: só se nenhuma serve. Entra em `cameras.js` (nome + padrão) para o próximo vídeo usar.
 
 ### Looks (`python projeto/pipeline/cinema.py --looks`)

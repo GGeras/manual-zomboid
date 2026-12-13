@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 13/12 Bruno: curta "Helicóptero" (rascunho, skill cinema-3d): roteiro `roteiros/curta-helicoptero.md`, `projeto/epheli.*`; mapa novo `cenario.sb_acampamentoHelicoptero` (cópia adaptada do Acampamento na mata: 64×64, mata fechada, clareira para a vista de cima); personagem novo do curta (caçador: chapéu, colete laranja e roupa camuflada do jogo; `EP.visual.hat` em `pz.js`); clipes do jogo `s_wavehi`, `s_wavehi2`, `s_lookup`; câmera `aereo` e `pitch` [início, fim] na `andando` (`cinema/cameras.js`); voz ElevenLabs (Ronaldo Martins).
 - 12/12 Bruno: rodada 9 (mega busca no código): 206 fatos novos — sono, leitura (novo), tédio e vícios, luz (novo), fogo, água, combate, zumbis, peso, exercício (novo), medicina, veículos, ações (novo), XP (novo), traços, roupa e frio, Culinária; 7 fatos corrigidos pelo jar.
 - 12/12 Bruno: rodada 8: audição do zumbi, paredes, janela (barulho e vida).
 - 12/12 Bruno: rodada 7: barulho dos passos (raio, modificadores, frequência).

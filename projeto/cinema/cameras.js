@@ -37,6 +37,9 @@ export const PADRAO = {
   andando:  { balanco: .08, pitch: -1.1, lente: 86, frente: .14, sobe: .05 },
   // pelos olhos de um zumbi: por trás do ombro dele, o personagem ao fundo; a câmera anda junto
   zumbi:    { zumbi: 0, atras: 1.1, ombro: .38, altura: 1.68, mira: .22, lente: [40, 32], mao: .006, curva: 'linear' },
+  // do alto, passando (ponto de vista do helicóptero, curta "Helicóptero" 13/12): a câmera cruza o céu em linha reta sobre o personagem,
+  // olhando para baixo; rumo = ângulo da passagem (rad, 0 = +z), passa = [de, até] m ao longo do rumo, desvio = m para o lado, balanço do voo
+  aereo:    { altura: [26, 30], passa: [-22, 22], desvio: 5, rumo: 0, olhaAtras: .35, lente: 40, balanco: .25, curva: 'linear' },
 };
 
 export function criarCameras(k) {
@@ -58,12 +61,15 @@ export function criarCameras(k) {
       for (const [q0, d, y, pt] of p.movimentos) { const s = sm((lf - q0) / d); yaw += y * s; pitch += pt * s; }
       k.semCabeca(true); const a = k.ry + yaw, o = k.cabeca().add(V(0, p.sobe, 0)).addScaledVector(V(Math.sin(a), 0, Math.cos(a)), p.frente);
       k.olhar(o, o.clone().add(V(Math.sin(a) * Math.cos(pitch), Math.sin(pitch), Math.cos(a) * Math.cos(pitch))), f, p.lente, 0); },
-    andando(lf, f, len, p) { k.mundo(f); const yaw = Math.sin(lf / 24) * p.balanco, pitch = p.pitch + Math.sin(lf / 17) * .03;
+    andando(lf, f, len, p) { k.mundo(f); const yaw = Math.sin(lf / 24) * p.balanco, pitch = ab(p.pitch, prog(lf, len, p.curva)) + Math.sin(lf / 17) * .03;   // pitch [início, fim]: levanta os olhos andando
       k.semCabeca(true); const a = k.ry + yaw, fr = V(Math.sin(a), 0, Math.cos(a)), o = k.cabeca().add(V(0, p.sobe, 0)).addScaledVector(fr, p.frente);
       k.olhar(o, o.clone().add(V(fr.x * Math.cos(pitch), Math.sin(pitch), fr.z * Math.cos(pitch))), f, p.lente, 0); },
     zumbi(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), z = k.zumbi(f, p.zumbi), zp = V(z.x, 0, z.z);
       const para = V(q.x - z.x, 0, q.z - z.z).normalize(), ld = V(para.z, 0, -para.x);
       k.olhar(zp.clone().addScaledVector(para, -p.atras).addScaledVector(ld, p.ombro).add(V(0, p.altura, 0)), V(q.x, .6, q.z).lerp(V(z.x, 1.3, z.z), p.mira), f, ab(p.lente, t), p.mao); },
+    aereo(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), r = V(Math.sin(p.rumo), 0, Math.cos(p.rumo)), ld = V(r.z, 0, -r.x), s = ab(p.passa, t);
+      const o = V(q.x, ab(p.altura, t), q.z).addScaledVector(r, s).addScaledVector(ld, p.desvio).add(V(Math.sin(f * .031) * p.balanco, Math.sin(f * .047) * p.balanco * .6, Math.cos(f * .027) * p.balanco));
+      k.olhar(o, V(q.x, 0, q.z).addScaledVector(r, s * p.olhaAtras), f, ab(p.lente, t), 0); },
   };
 }
 
