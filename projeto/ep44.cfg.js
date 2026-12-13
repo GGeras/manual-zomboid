@@ -59,7 +59,7 @@ window.EP = {
       .cmp44{position:absolute;left:${X}px;top:${TOP}px;width:${W}px}
       .cmp44 .r{display:grid;grid-template-columns:300px 1fr 1fr 1fr 1fr;align-items:center;height:88px;text-align:center;padding:0 22px;font:800 38px/1 var(--mono);color:var(--bone)}
       .cmp44 .r+.r{border-top:2px solid rgba(239,229,207,.1)}
-      .cmp44 .r.h{height:50px;font-size:24px;color:#c9bfa8}.cmp44 .r span:first-child{text-align:left;display:flex;align-items:center}
+      .cmp44 .r.h{height:56px;font-size:28px;color:#c9bfa8}.cmp44 .r span:first-child{text-align:left;display:flex;align-items:center}
       .cmp44 .g{color:var(--green)}.cmp44 .v{color:var(--red2)}`; document.head.appendChild(st); }
     const ic = (nm, sz = 88) => { const f = nm.includes('.') ? ((window.PZ_ITENS || {})[nm] || [nm])[0] : nm; return `<img class="ic44" src="./assets/items/${f}.png" style="width:${sz}px;height:${sz}px">`; };
     const md = (nm, sz = 88) => `<img class="ic44" src="./assets/moodles/${nm}.png" style="width:${sz}px;height:${sz}px">`;
@@ -85,7 +85,7 @@ window.EP = {
       M.enter('#' + p.id, { at, frames: 12, ease: 'snapSettle', from: { y: 80, opacity: 0 } }); if (off != null) M.hide('#' + p.id, off);
       const sil = p.querySelector('.sil'), cont = sil.lastElementChild;
       estados.forEach(([a, mp]) => Object.entries(mp).forEach(([q, v]) => { const e = document.createElement('i'); e.id = nid('pt'); e.style.cssText = `${mask(q)};background:${cor(v)}`; sil.insertBefore(e, cont); M.hide('#' + e.id, 0); M.show('#' + e.id, a); }));
-      linhas.forEach(([a, q, b, s], i) => { const e = el('div', 'ln', `<span>${NOME[q]}</span><span style="color:${cor(b)}">${b}%</span><span style="color:${cor(s)}">${s}%</span>`, p, `top:${122 + i * 56}px`); e.id = nid('ln'); M.hide('#' + e.id, 0); M.show('#' + e.id, a); });
+      linhas.forEach(([a, q, b, s], i) => { const e = el('div', 'ln', `<span>${NOME[q]}</span><span style="color:${b ? cor(b) : 'var(--red2)'}">${b}%</span><span style="color:${s ? cor(s) : 'var(--red2)'}">${s}%</span>`, p, `top:${122 + i * 56}px`); e.id = nid('ln'); M.hide('#' + e.id, 0); M.show('#' + e.id, a); });
       legenda.forEach(([a, html], i) => { const e = el('div', 'lg', html, p, `top:${80 + i * 128}px;height:110px`); e.id = nid('lg'); M.enter('#' + e.id, { at: a, frames: 7, from: { x: -40, opacity: 0 }, ease: 'softLand' }); });
       return p.id; };
     const set = (lista, v) => Object.fromEntries(lista.map(q => [q, v]));
@@ -114,9 +114,9 @@ window.EP = {
     // 6: golpe −10% por peça, −30% juntas
     card(6, 'VELOCIDADE DO GOLPE', [[ic(BOMB) + 'Jaqueta', '−10%', VM], [ic(REC) + 'Colete', '−10%', VM], [ic(HOQ) + 'Luvas', '−10%', VM], [NO('Juntas'), '−30%', VM]], { de: .06, ate: .75 });
     // 7: desconforto (moodle do jogo) + as peças que somam
-    card(7, 'DESCONFORTO', [[md('Mood_Discomfort') + 'Moodle do jogo', '', VM], [ic(CAPB, 72) + ic(BOMB, 72) + ic(CALB, 72) + ic(REC, 72) + ic(HOQ, 72), 'somam', VM]], { de: .1, ate: .6 });
+    card(7, 'DESCONFORTO · SOMA', [[ic(CAPB, 72) + ic(BOMB, 72) + ic(CALB, 72) + ic(REC, 72) + ic(HOQ, 72), 'somam', VM], [NO(md('Mood_Discomfort') + 'Desconfortável e infeliz'), '', VM]], { de: .1, ate: .6 });
     // 8: calor
-    card(8, 'CALOR', [[md('Status_TemperatureHot') + 'Roupa pesada esquenta', '', VM], [OK('Tire camadas'), '']], { de: .1, ate: .65 });
+    card(8, 'CALOR', [[NO(md('Status_TemperatureHot') + 'Calor Desconfortável'), '', VM], [OK('Tire camadas'), '', VD]], { de: .1, ate: .65 });
     // 9: TANQUE — o resumo
     card(9, 'TANQUE · RESUMO', [[OK('Tronco'), '100', VD], [NO('Golpe'), '−30%', VM], [NO('Desconforto e calor'), ''], [NO('Remendar'), 'não dá', VM], [NO('Segurou? Pode furar'), '', VM]], { de: .04, ate: .8, compacto: true });
     // 10: CONJUNTO MILITAR — a cobertura
@@ -130,7 +130,7 @@ window.EP = {
     // 14: peso vestida = 30%
     card(14, 'PESO DA JAQUETA', [[ic(BOMB) + 'Na mochila', '4'], [ic(BOMB) + 'Vestida (30%)', '1,2', VD]], { de: .1, ate: .6 });
     // 15: Carga deixa lento (barra sem escala)
-    card(15, 'CARGA', [[md('Status_HeavyLoad') + 'Moodle do jogo', '', VM], ['Passo sem Carga', '▮▮▮▮▮▮', VD], ['Passo com Carga', '▮▮▮▮', VM]], { de: .08, ate: .6 });
+    card(15, 'CARGA', [[md('Status_HeavyLoad') + 'Carga Pesada', '', VM], ['Passo sem Carga', '▮▮▮▮▮▮', VD], ['Passo com Carga', '▮▮▮▮', VM]], { de: .08, ate: .6 });
     // 16: Dessensibilização
     card(16, 'DESSENSIBILIZAÇÃO', [[ic('trait_desensitized') + 'Desconforto da roupa', '0', VD]], { de: .06, ate: .3 });
     // 17: fecho — comparação dos três conjuntos (números de info-validada/roupa.md), no mesmo cartão
