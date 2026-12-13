@@ -1,6 +1,6 @@
 ---
 ep: ferro
-tema: curta cinematográfico — mecânico no ferro-velho; o alarme do carro chama 3 zumbis, ele vence, e a câmera revela a horda que o alarme atraiu
+tema: curta cinematográfico — mecânico num ferro-velho de beira de rodovia no deserto; o alarme do carro chama 3 zumbis, ele vence, e a câmera revela a horda que o alarme atraiu
 responsavel: bruno
 status: rascunho
 nicho: Mecânica e veículos

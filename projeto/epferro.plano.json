@@ -22,7 +22,7 @@
     12,
     8
    ],
-   "nota": "o ferro-velho no fim de tarde: carcaças, pneus, sucata e carros bons; ele ajoelhado na bateria"
+   "nota": "o ferro-velho na beira da rodovia, no meio do deserto, no fim de tarde: carcaças, pneus, sucata e carros bons; ele ajoelhado na bateria"
   },
   {
    "t": 5,
@@ -41,7 +41,7 @@
    "t": 9.5,
    "camera": "olhos",
    "pitch": -1.05,
-   "frente": -0.06,
+   "frente": 0.1,
    "sobe": 0.32,
    "lente": 92,
    "movimentos": [
@@ -180,11 +180,15 @@
    "alvoY": 1.0,
    "lente": [
     40,
-    52
+    46
    ],
    "curva": "suave",
    "preto": 75,
-   "nota": "a câmera sai dele e sobe: uma horda enorme vindo para o ferro-velho; preto"
+   "nota": "a câmera sai dele e sobe: no deserto, uma horda enorme vem para o ferro-velho (pela areia e pela rodovia); preto",
+   "recuo": [
+    0,
+    -18
+   ]
   }
  ],
  "falas": []

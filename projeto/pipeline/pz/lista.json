@@ -156,6 +156,9 @@
   "M_boilersuit": "Skinned/Clothes/Bob_BoilerSuit.x",
   "baseballcapreverse": [
    "Static/Clothes/M_BaseballCapReverse.x"
+  ],
+  "w_wrench": [
+   "weapons/1handed/Wrench.x"
   ]
  },
  "tex": {
@@ -341,7 +344,8 @@
   "w_woodaxe": "textures/weapons/2handed/WoodAxe.png",
   "boilersuit_grey": "textures/Clothes/BolierSuit/Boilersuit_Grey.png",
   "baseballcapwhitetint": "textures/Clothes/Hat/BaseballCapWhiteTINT.png",
-  "leathergloves_brown": "textures/Clothes/Gloves/LeatherGloves_Brown.png"
+  "leathergloves_brown": "textures/Clothes/Gloves/LeatherGloves_Brown.png",
+  "w_wrench": "textures/weapons/1handed/Wrench.png"
  },
  "fbx": {},
  "clips": {

@@ -43,7 +43,7 @@ export function criarCameras(k) {
   const fw = () => V(Math.sin(k.ry), 0, Math.cos(k.ry)), lado = () => V(Math.cos(k.ry), 0, -Math.sin(k.ry));   // frente e lado direito
   const prog = (lf, len, c) => (CURVA[c] || sm)(lf / Math.max(len, 1));
   return {
-    longe(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), BK = fw().negate(), alvo = V(q.x, p.alvoY, q.z).addScaledVector(BK, p.recuo);
+    longe(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), BK = fw().negate(), alvo = V(q.x, p.alvoY, q.z).addScaledVector(BK, ab(p.recuo, t));
       k.olhar(alvo.clone().addScaledVector(BK, ab(p.dist, t)).add(V(0, ab(p.altura, t), 0)), alvo, f, ab(p.lente, t), 0); },
     lado(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), alvo = V(q.x, p.alvoY, q.z);
       k.olhar(alvo.clone().addScaledVector(lado(), ab(p.lado, t)).addScaledVector(fw(), p.frente).add(V(0, p.sobe, 0)), alvo, f, ab(p.lente, t), p.mao); },
