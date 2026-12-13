@@ -43,7 +43,8 @@ export const PADRAO = {
   aereo:    { altura: [26, 30], passa: [-22, 22], desvio: 5, rumo: 0, olhaAtras: .35, lente: 40, balanco: .25, curva: 'linear' },
   // num ponto da cena (k.marco(nome): fogueira, objeto, ponto da mata), não no personagem: a câmera fica a dist do ponto no ângulo
   // (k.ry + angulo; 0 = à frente dele, do outro lado do ponto) e gira 'orbita' rad no plano; ex.: chamas em primeiro plano com ele atrás
-  marco:    { marco: 'fogo', dist: [1.5, 1.15], altura: .4, angulo: 0, orbita: 0, alvoY: .3, lente: 48, mao: .004, curva: 'suave' },
+  // fixo: true = o ângulo não segue a frente dele (0 = +z da cena); ex.: câmera parada ao lado de uma porta enquanto ele corre para ela
+  marco:    { marco: 'fogo', dist: [1.5, 1.15], altura: .4, angulo: 0, orbita: 0, alvoY: .3, lente: 48, mao: .004, curva: 'suave', fixo: false },
 };
 
 export function criarCameras(k) {
@@ -71,7 +72,7 @@ export function criarCameras(k) {
     zumbi(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), z = k.zumbi(f, p.zumbi), zp = V(z.x, 0, z.z);
       const para = V(q.x - z.x, 0, q.z - z.z).normalize(), ld = V(para.z, 0, -para.x);
       k.olhar(zp.clone().addScaledVector(para, -p.atras).addScaledVector(ld, p.ombro).add(V(0, p.altura, 0)), V(q.x, .6, q.z).lerp(V(z.x, 1.3, z.z), p.mira), f, ab(p.lente, t), p.mao); },
-    marco(lf, f, len, p) { k.mundo(f); const t = prog(lf, len, p.curva), m = k.marco(p.marco), a = k.ry + p.angulo + p.orbita * t, alvo = m.clone().add(V(0, ab(p.alvoY, t), 0));
+    marco(lf, f, len, p) { k.mundo(f); const t = prog(lf, len, p.curva), m = k.marco(p.marco), a = (p.fixo ? 0 : k.ry) + p.angulo + p.orbita * t, alvo = m.clone().add(V(0, ab(p.alvoY, t), 0));
       k.olhar(m.clone().add(V(Math.sin(a) * ab(p.dist, t), ab(p.altura, t), Math.cos(a) * ab(p.dist, t))), alvo, f, ab(p.lente, t), p.mao); },
     aereo(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), r = V(Math.sin(p.rumo), 0, Math.cos(p.rumo)), ld = V(r.z, 0, -r.x), s = ab(p.passa, t);
       const o = V(q.x, ab(p.altura, t), q.z).addScaledVector(r, s).addScaledVector(ld, p.desvio).add(V(Math.sin(f * .031) * p.balanco, Math.sin(f * .047) * p.balanco * .6, Math.cos(f * .027) * p.balanco));

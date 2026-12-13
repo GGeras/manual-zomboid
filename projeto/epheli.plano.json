@@ -3,7 +3,7 @@
  "titulo": "Helicóptero",
  "roteiro": "roteiros/curta-helicoptero.md",
  "fps": 24,
- "look": "noite",
+ "look": "fogueira",
  "fim": 50.0,
  "saida": "heli",
  "html": "epheli.html",
@@ -25,40 +25,59 @@
    "t": 0,
    "camera": "longe",
    "dist": [
-    44,
-    14
+    42,
+    12
    ],
    "altura": [
-    38,
-    8
+    34,
+    7.5
    ],
+   "alvoY": 0.5,
    "lente": 40,
-   "nota": "de cima, a mata fechada no escuro e um só ponto de luz: a fogueira do acampamento; a câmera desce até ele"
+   "nota": "de cima (como o jogo), a mata fechada no escuro e um só ponto de luz: a fogueira na frente da cabana; a câmera desce até ele"
   },
   {
-   "t": 4.6,
+   "t": 4.4,
    "camera": "marco",
    "marco": "fogo",
    "dist": [
-    1.7,
-    1.25
+    1.55,
+    1.2
    ],
-   "altura": 0.32,
+   "altura": 0.28,
    "alvoY": [
-    0.3,
-    0.55
+    0.4,
+    0.62
    ],
    "lente": 50,
-   "nota": "as chamas em primeiro plano, ele sentado atrás do fogo; brasas subindo"
+   "nota": "as chamas em primeiro plano, ele sentado do outro lado do fogo; faíscas subindo"
   },
   {
-   "t": 8.2,
+   "t": 7.4,
+   "camera": "lado",
+   "lado": [
+    -2.1,
+    -1.75
+   ],
+   "frente": 0.7,
+   "sobe": 0.15,
+   "alvoY": 0.6,
+   "lente": 36,
+   "nota": "de perfil, baixo: o rosto laranja do fogo e a cabana com o telhado atrás; o rotor começa longe"
+  },
+  {
+   "t": 9.2,
    "camera": "rosto",
-   "lado": 0.6,
-   "nota": "o rosto na luz da fogueira; o som do helicóptero começa longe"
+   "dist": [
+    1.3,
+    1.05
+   ],
+   "lado": 0.35,
+   "lente": 40,
+   "nota": "o rosto: ele ouve, levanta os olhos"
   },
   {
-   "t": 10.8,
+   "t": 11.0,
    "camera": "zumbi",
    "zumbi": 0,
    "atras": 1.0,
@@ -67,76 +86,97 @@
     38,
     30
    ],
-   "nota": "no escuro entre as árvores grandes, um zumbi parado olha o acampamento; ele não vê"
+   "nota": "pelos olhos de um zumbi parado atrás das árvores grandes: ele sentado, pequeno, na luz"
   },
   {
    "t": 12.8,
    "camera": "frente",
-   "lado": 1.5,
+   "lado": 1.3,
+   "dist": [
+    3.0,
+    2.5
+   ],
+   "altura": 0.35,
+   "alvoY": [
+    0.6,
+    1.25
+   ],
    "alvoSobe": [
     0,
     60
    ],
-   "nota": "levanta do chão olhando para o céu",
-   "dist": [
-    3.0,
-    2.6
-   ]
+   "lente": 44,
+   "nota": "ele se levanta de frente para a câmera"
   },
   {
    "t": 15.0,
    "camera": "andando",
    "pitch": [
     -0.6,
-    0.8
+    0.85
    ],
    "lente": 78,
-   "nota": "1ª pessoa: sai do fogo para o meio da clareira; os olhos sobem das botas para o céu, emoldurado pelas copas"
+   "nota": "1ª pessoa: anda até o meio da clareira e levanta os olhos para as copas"
   },
   {
    "t": 18.4,
    "camera": "frente",
    "dist": [
-    3.4,
-    2.8
+    2.6,
+    2.3
    ],
-   "lado": 0.5,
-   "altura": 0.15,
+   "lado": 0.4,
+   "altura": 0.12,
    "alvoY": [
-    1.3,
-    1.6
+    1.45,
+    1.95
    ],
-   "alvoSobe": [
-    0,
-    40
+   "lente": 30,
+   "nota": "de baixo para cima (rente ao chão): ele grita para o céu, o círculo de copas em volta"
+  },
+  {
+   "t": 20.0,
+   "camera": "longe",
+   "dist": [
+    7.2,
+    6.2
    ],
-   "lente": 38,
-   "nota": "de baixo, de frente: grita e acena para o céu, a fogueira atrás"
+   "altura": [
+    3.1,
+    3.6
+   ],
+   "alvoY": 1.1,
+   "lente": 34,
+   "nota": "por trás dele, meio aberto: acena no escuro, a fogueira e a cabana ao lado"
   },
   {
    "t": 21.8,
    "camera": "aereo",
    "rumo": 0.45,
    "passa": [
-    -30,
-    26
+    -34,
+    30
    ],
    "altura": [
-    36,
-    42
+    24,
+    28
    ],
-   "desvio": 4,
-   "lente": 38,
-   "nota": "ponto de vista do helicóptero: só a fogueira acesa no mar de árvores, ele pequeno acenando; não desce"
+   "desvio": 24,
+   "olhaAtras": 0,
+   "lente": 34,
+   "balanco": 0.3,
+   "nota": "pelos olhos do helicóptero, de lado (~40°, o ângulo do jogo): a única luz no mar de copas, ele pequeno acenando"
   },
   {
    "t": 26.8,
    "camera": "rosto",
    "dist": [
     1.6,
-    1.3
+    1.35
    ],
-   "nota": "o som some; o último grito quebra"
+   "lado": -0.45,
+   "lente": 42,
+   "nota": "do outro lado do rosto: 'Volta...'"
   },
   {
    "t": 29.8,
@@ -151,59 +191,97 @@
     ],
     [
      36,
-     40,
+     36,
      0,
-     -0.48
+     -0.42
     ]
    ],
-   "nota": "1ª pessoa: segue o som no céu; os grilos param; um galho quebra atrás e ele vira para a mata"
+   "nota": "pelos olhos dele: o céu vazio; o mato mexe, ele vira e olha a mata escura"
   },
   {
-   "t": 33.6,
-   "camera": "marco",
-   "marco": "mata",
-   "angulo": 2.86,
-   "dist": [
-    11.8,
-    9.6
-   ],
-   "altura": 1.95,
-   "alvoY": 1.25,
+   "t": 32.2,
+   "camera": "zumbi",
+   "zumbi": 2,
+   "atras": 1.1,
+   "altura": 1.6,
+   "mira": 0.25,
    "lente": [
-    34,
-    27
+    36,
+    30
    ],
-   "mao": 0.006,
-   "curva": "linear",
-   "nota": "por cima do ombro dele: o primeiro zumbi sai do escuro entre os troncos para a luz do fogo"
+   "nota": "sobre o ombro do primeiro zumbi que sai da neblina para a luz: ele recua"
   },
   {
-   "t": 37.0,
+   "t": 35.4,
    "camera": "medo",
-   "nota": "gemidos por todo lado; a câmera fecha e treme"
+   "dist": [
+    3.0,
+    1.7
+   ],
+   "lado": -0.35,
+   "altura": 1.5,
+   "alvoY": 1.35,
+   "nota": "de frente: olha para um lado, para o outro; o tremor cresce"
   },
   {
-   "t": 41.0,
+   "t": 37.6,
+   "camera": "longe",
+   "dist": [
+    6.4,
+    7.4
+   ],
+   "altura": [
+    3.3,
+    2.9
+   ],
+   "alvoY": 1.0,
+   "lente": 32,
+   "nota": "por trás dele: zumbis saindo da mata em vários pontos do anel de árvores"
+  },
+  {
+   "t": 39.4,
+   "camera": "marco",
+   "marco": "corrida",
+   "fixo": true,
+   "angulo": -2.66,
+   "dist": [
+    2.8,
+    2.75
+   ],
+   "altura": 1.3,
+   "alvoY": [
+    1.0,
+    1.1
+   ],
+   "lente": 34,
+   "mao": 0.006,
+   "nota": "câmera rente à parede, ao lado da porta: ele corre para a câmera (a fogueira e a mata atrás) e entra"
+  },
+  {
+   "t": 41.2,
    "camera": "longe",
    "dist": [
     5,
-    46
+    44
    ],
    "altura": [
-    7,
-    58
-   ],
-   "lente": [
-    42,
-    40
+    2.6,
+    36
    ],
    "alvoY": [
     1,
     0
    ],
-   "recuo": 0,
+   "recuo": [
+    0,
+    3
+   ],
+   "lente": [
+    42,
+    40
+   ],
    "preto": 50,
-   "nota": "a câmera sobe e recua: hordas pelas trilhas e pela mata, de tamanhos e velocidades diferentes, todas indo para a fogueira; vai para o preto"
+   "nota": "sobe e recua devagar: a cabana com a fogueira acesa e as hordas chegando por todas as trilhas"
   }
  ],
  "falas": [

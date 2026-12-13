@@ -57,6 +57,41 @@ async function movel3d(sprite) {
   return new THREE.Group().add(g);
 }
 
+// TELHADO 3D (13/12, curta Helicóptero): duas águas com as tábuas do jogo (textura.telhado_*: o topo plano roofs_NN_54/55 é um losango;
+// desentortado num quadrado, vira a tábua de 1 ladrilho, repetida pela água) e as empenas com a mesma parede da casa (o sprite da
+// parede W ou N com a UV da parede de perto, como um 2º andar cortado no triângulo). Cumeeira ao longo do lado maior.
+//   cena.telhados = [{ x0, z0, x1, z1 (ladrilhos de dentro da casa), tex: 'roofs_01_54', parede: 'tora', altura: 1.3, beiral: .3 }]
+const imagem = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('telhado: falta ' + src)); i.src = src; });
+async function telhado(C, t, faltando) {
+  const def = PAREDES[t.parede || 'tora'], H = TL.WALL_H, alt = t.altura ?? 1.3, b = t.beiral ?? .3, aoX = t.x1 - t.x0 >= t.z1 - t.z0;
+  if (!def || !META[t.tex || 'roofs_01_54']) { faltando.push('telhado ' + (t.tex || '') + ' ' + (t.parede || '')); return; }
+  const im = await imagem('./assets/tiles/' + (t.tex || 'roofs_01_54') + '.png'), cy = im.height - 32;   // centro do losango (âncora do piso)
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+  g.setTransform(1, 1, -2, 2, 2 * cy, -2 * cy); g.drawImage(im, 0, 0);   // (x, y) do losango → (u, v) do quadrado; as tábuas correm ao longo de v
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 4;
+  // em coordenadas da casa: c = ao longo da cumeeira, s = de um beiral ao outro
+  const [c0, c1, s0, s1] = aoX ? [t.x0 - .5, t.x1 + .5, t.z0 - .5, t.z1 + .5] : [t.z0 - .5, t.z1 + .5, t.x0 - .5, t.x1 + .5], sm = (s0 + s1) / 2, meia = (s1 - s0) / 2;
+  const ang = Math.atan2(alt, meia), L = c1 - c0 + 2 * b, rampa = (meia + b) / Math.cos(ang), M = new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide });
+  const poe = (m, c, y, s, rx) => { if (aoX) { m.position.set(c, y, s); m.rotation.x = rx; } else { m.position.set(s, y, c); m.rotation.set(0, Math.PI / 2, 0); m.rotateX(rx); }
+    m.userData.telhado = true; m.castShadow = m.receiveShadow = true; C.G.add(m); return m; };
+  for (const lado of [-1, 1]) {   // cada água: tábua fina, a UV conta 1 ladrilho por metro (tábuas descendo a água)
+    const geo = new THREE.BoxGeometry(L, .07, rampa), uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * L, uv.getY(i) * rampa);
+    const sMeio = sm + lado * (meia + b) / 2, yMeio = H + alt - alt * (meia + b) / 2 / meia + .035;   // meio da água (da cumeeira ao beiral)
+    poe(new THREE.Mesh(geo, M), (c0 + c1) / 2, yMeio, sMeio, lado * ang); }
+  poe(new THREE.Mesh(new THREE.BoxGeometry(L, .1, .22), M), (c0 + c1) / 2, H + alt + .06, sm, 0);   // cumeeira
+  // empenas: um pedaço por ladrilho da parede de ponta, com a UV da parede de perto (uvDireto do tiles.js) e subido um andar
+  const sp = await imagem('./assets/tiles/' + (aoX ? def.w : def.n) + '.png'), tp = new THREE.Texture(sp); tp.colorSpace = THREE.SRGBColorSpace; tp.needsUpdate = true;
+  const MP = new THREE.MeshBasicMaterial({ map: tp, alphaTest: .45, side: THREE.DoubleSide }), topo = s => alt * Math.max(0, 1 - Math.abs(s - sm) / meia);
+  for (const cp of [c0, c1]) for (let j = s0 + .5; j < s1; j++) {
+    const cortes = [j - .5, ...(sm > j - .5 && sm < j + .5 ? [sm] : []), j + .5], pos = [], uvs = [];
+    const uvDe = (r, y) => { const u = r + .5, px = aoX ? 66 - u * 64 : 60 + u * 64, py = 195 + u * 32 - (y / H) * 193.5; return [px / sp.width, 1 - py / sp.height]; };
+    for (let k = 0; k < cortes.length - 1; k++) { const a = cortes[k], e = cortes[k + 1], q = [[a, 0], [e, 0], [e, topo(e)], [a, 0], [e, topo(e)], [a, topo(a)]];
+      q.forEach(([s, y]) => { pos.push(...(aoX ? [cp, H + y, s] : [s, H + y, cp])); uvs.push(...uvDe(s - j, y)); }); }
+    const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    const m = new THREE.Mesh(ge, MP); m.userData.telhado = true; m.castShadow = m.receiveShadow = true; C.G.add(m); }
+}
+
 export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   const itens = cena.objetos.map(o => ({ o, c: catalogo[o.item]?.cena, anim: o.anim && catalogo[o.anim]?.cena }));
   const faltando = itens.filter(i => !i.c).map(i => i.o.item);
@@ -108,6 +143,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     }
     C.parede(lado, nome, p.x, p.z, o);
   }
+  for (const t of cena.telhados || []) await telhado(C, t, faltando);   // telhado 3D com a tábua do jogo (13/12)
 
   for (const { o, c, anim } of usaveis) {
     const girado = o.rot % 2 ? [o.d, o.w] : [o.w, o.d];
