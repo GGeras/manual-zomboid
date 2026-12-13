@@ -3,8 +3,8 @@
  "titulo": "Ferro-velho",
  "roteiro": "roteiros/curta-ferro-velho.md",
  "fps": 15,
- "look": "dia-quente",
- "fim": 47,
+ "look": "por-do-sol",
+ "fim": 51,
  "saida": "ferro",
  "html": "epferro.html",
  "trilha": "epferro.sfx.py",
@@ -103,74 +103,68 @@
    "alvoY": 0.9,
    "recuo": -2,
    "lente": 40,
-   "nota": "por trás dele: só 3 zumbis; alívio, firma a chave"
+   "nota": "por trás dele: só 3 zumbis; alívio, firma a chave e vai para o 1º"
   },
   {
-   "t": 27,
-   "camera": "frente",
-   "dist": [
-    3.0,
-    2.8
-   ],
-   "lado": -1.8,
-   "altura": 1.3,
-   "alvoY": [
-    1.0,
-    1.0
-   ],
-   "lente": 36,
-   "nota": "golpe no 1º zumbi (3ª pessoa)"
-  },
-  {
-   "t": 28.6,
-   "camera": "olhos",
-   "pitch": -0.18,
-   "frente": 0.05,
-   "sobe": 0.06,
-   "lente": 82,
-   "nota": "golpe no 2º zumbi (1ª pessoa)"
+   "t": 27.6,
+   "camera": "andando",
+   "pitch": -0.16,
+   "balanco": 0.05,
+   "frente": 0.1,
+   "sobe": 0.05,
+   "lente": 80,
+   "nota": "1º zumbi, no corredor das carcaças: pelos olhos dele, anda até o zumbi e golpeia (1ª pessoa)"
   },
   {
    "t": 30.2,
-   "camera": "frente",
-   "dist": [
-    2.8,
-    2.5
+   "camera": "fixo",
+   "olho": [
+    20.0,
+    1.25,
+    19.8
    ],
-   "lado": -0.9,
-   "altura": 1.1,
-   "alvoY": [
-    1.0,
-    1.0
+   "olho2": [
+    19.6,
+    1.2,
+    19.3
    ],
-   "lente": 38,
-   "nota": "golpe no 3º zumbi (3ª pessoa)"
-  },
-  {
-   "t": 31.8,
-   "camera": "frente",
-   "dist": [
-    4.2,
-    3.6
-   ],
-   "lado": 0.6,
-   "altura": 1.5,
-   "alvoY": [
-    0.6,
-    0.9
-   ],
-   "alvoSobe": [
-    0,
-    90
-   ],
+   "alvoY": 1.0,
    "lente": 36,
-   "nota": "os três no chão, sangue no chão e na roupa; respira, olha a bateria"
+   "mao": 0.005,
+   "nota": "2º zumbi, à esquerda, atrás da picape: da fileira de carcaças, ele vai até o zumbi e golpeia (3ª pessoa); o 3º já aparece no portão"
   },
   {
-   "t": 36,
+   "t": 33.4,
+   "camera": "zumbi",
+   "zumbi": 2,
+   "atras": 2.3,
+   "ombro": 1.0,
+   "altura": 1.85,
+   "mira": 0.15,
+   "lente": [
+    40,
+    34
+   ],
+   "nota": "3º zumbi, vindo do portão: por trás do zumbi, ele corre de frente para a câmera e golpeia"
+  },
+  {
+   "t": 36.4,
+   "camera": "fixo",
+   "olho": [
+    17.6,
+    1.45,
+    8.4
+   ],
+   "alvoY": 1.05,
+   "lente": 38,
+   "mao": 0.005,
+   "nota": "os três no chão, cada um num lugar, sangue no chão e na roupa; respira, olha em volta e volta para a bateria"
+  },
+  {
+   "t": 39.4,
    "camera": "longe",
    "dist": [
-    2.6,
+    2.8,
     40
    ],
    "altura": [
@@ -184,12 +178,45 @@
    ],
    "curva": "suave",
    "preto": 75,
-   "nota": "a câmera sai dele e sobe: no deserto, uma horda enorme vem para o ferro-velho (pela areia e pela rodovia); preto",
    "recuo": [
     0,
     -18
-   ]
+   ],
+   "nota": "ele se abaixa para pegar a bateria; a câmera sobe: no deserto, uma horda enorme vem para o ferro-velho (pela areia e pela rodovia); preto"
   }
  ],
- "falas": []
+ "falas": [],
+ "acao": {
+  "_nota": "tempos da luta em segundos do plano (como 't'); epferro.js e epferro.sfx.py leem daqui",
+  "firma": 25.9,
+  "golpes": [
+   29.3,
+   32.5,
+   35.9
+  ],
+  "anda": [
+   [
+    26.1,
+    "A",
+    "anda"
+   ],
+   [
+    30.0,
+    "B",
+    "anda"
+   ],
+   [
+    33.2,
+    "C",
+    "corre"
+   ],
+   [
+    38.6,
+    "P0",
+    "anda"
+   ]
+  ],
+  "calma": 36.7,
+  "abaixa": 40.2
+ }
 }

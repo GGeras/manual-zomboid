@@ -52,10 +52,11 @@ run(takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } }
 | `olhos` | 1ª pessoa parado/sentado | `pitch` -.42, `movimentos` [[quadro, duração, yaw, pitch]…], `lente` 74 |
 | `andando` | 1ª pessoa andando (ombros e botas) | `pitch` -1.1, `balanco` .08, `lente` 86 |
 | `zumbi` | pelos olhos de um zumbi | `zumbi` (índice), `lente` [40,32] |
+| `fixo` | tripé num ponto do lugar, mirando o personagem (com `olho2`: travelling) | `olho` [x, altura, z] (mapa, com `k.ponto`), `alvoY`, `lente` 40 |
 Câmera nova: só se nenhuma serve. Entra em `cameras.js` (nome + padrão) para o próximo vídeo usar.
 
 ### Looks (`python projeto/pipeline/cinema.py --looks`)
-`chuva-fria` (chuva, sombras frias) · `noite` (azul, luzes quentes com halo) · `dia-quente` (sol, seco) · `lembranca` (flashback, pouca cor, grão) · `neutro` (só curva de celular).
+`chuva-fria` (chuva, sombras frias) · `noite` (azul, luzes quentes com halo) · `dia-quente` (sol, seco) · `por-do-sol` (fim de tarde: sombras azuladas, luz laranja com halo) · `lembranca` (flashback, pouca cor, grão) · `neutro` (só curva de celular).
 Todos levam a curva de celular (brilho no padrão). Look novo: entrada em `LOOKS` com nome e descrição.
 
 ### Legenda (`projeto/cinema/legendas.py`)

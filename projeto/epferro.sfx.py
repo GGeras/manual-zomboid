@@ -13,7 +13,21 @@ AT = .2                                            # áudio 0,2 s depois da imag
 # linha do tempo = epferro.js (linha())
 UP, ALARME = CUT[3] + 20, CUT[4] + 20
 WIPE, SUSTO, ALIVIO = UP + 62, ALARME + 3, CUT[6] + 30
-HIT = 12; KILLS = [CUT[7] + 15, CUT[8] + 15, CUT[9] + 15]; CALMA = CUT[10] + 20
+HIT = 12
+# a luta (rev. 3) vem de plano.acao, igual ao epferro.js: golpes, calma e os deslocamentos dele (passos no chão)
+A = PLANO['acao']; QF = lambda s: round((s + .3) * F) - 3
+KILLS = [QF(s) for s in A['golpes']]; CALMA = QF(A['calma'])
+LUG = {'P0': (20.2, 12.9), 'A': (19.0, 16.0), 'B': (17.6, 17.9), 'C': (19.5, 11.3)}; VEL = {'anda': 1.4, 'corre': 3.6}; RAMPA = .2
+def trap(u):
+    u = min(1, max(0, u)); r = RAMPA; v = 1 / (1 - r)
+    return v * u * u / (2 * r) if u < r else 1 - v * (1 - u) ** 2 / (2 * r) if u > 1 - r else v * (u - r / 2)
+PASSOS = []; de = LUG['P0']
+for s0, nome, tipo in A['anda']:
+    b2 = LUG[nome]; d = ((b2[0] - de[0]) ** 2 + (b2[1] - de[1]) ** 2) ** .5; f0 = QF(s0); f1 = f0 + round(d / (VEL[tipo] * (1 - RAMPA)) * F)
+    passo = .85 if tipo == 'anda' else 1.26; prox = passo * .5
+    for f in range(f0, f1 + 1):   # um passo a cada meio ciclo do clipe (distância andada)
+        if trap((f - f0) / (f1 - f0)) * d >= prox: PASSOS.append((f, tipo)); prox += passo
+    de = b2
 FIM = (round((PLANO['fim'] + .3) * F) - 3 - 75) / F    # o preto começa 75 quadros antes do fim
 # alarme de carro do jogo (FMOD Vehicle/Alarm, ZomboidSound.bank): extraído para assets/sfx/Veiculos; sem ele, a trilha sai sem alarme e avisa
 ALARME_ARQ = next((f for f in ('Veiculos/vehicle_car_alarm_01.wav', 'Veiculos/vehicle_car_alarm_01.ogg') if os.path.exists(S + f)), None)
@@ -31,12 +45,13 @@ SONS = [
 ] + [(z, g(ALARME + a, -AT), db, None, 0, False) for z, a, db in [('Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', 40, -12), ('Zumbis/PZ_MaleZombie_02.wav', 90, -14),
     ('Zumbis/PZ_Female_zombie_01.wav', 150, -14), ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 200, -12), ('Zumbis/zombierand5.wav', 250, -13)]] + [
   (f'Zumbis/zombie_footstep_m_0{1 + k % 2}.wav', g(ALARME + 50 + k * 16, -AT), -21, None, 0, False) for k in range(16)]
+SONS += [('Personagem/PZ_grassFoot_01.wav', g(f, -AT), -19 if t == 'anda' else -15, None, 0, False) for f, t in PASSOS]
 for n, k in enumerate(KILLS):   # golpe: chiado da chave, pancada na cabeça, corpo no chão
     SONS += [('Combate/batSwing.wav', g(k - HIT + 5, -AT), -16, None, 0, False), ('Combate/PZ_HeadSmash_01.wav', g(k, -AT), -9, None, 0, False),
              (f'Zumbis/zombiehit{n + 1}.wav', g(k + 2, -AT), -13, None, 0, False), ('Combate/splat1.wav', g(k + 26, -AT), -17, None, 0, False)]
 SONS += [('Personagem/male_outofbreath_01.wav', g(CALMA, -AT), -14, 2.6, 0, False), ('Personagem/BH_MalePlayer_SubtleReliefSigh_01.ogg', g(CALMA + 80, -AT), -13, None, 0, False)]
 # a horda: gemidos que crescem na subida da câmera
-SONS += [(z, round(CUT[11] / F + 1.2 + k * .55, 3), -22 + min(k, 10) * .8, None, 0, False) for k, z in enumerate(['Zumbis/zombierand2.wav', 'Zumbis/zombierand5.wav',
+SONS += [(z, round(CUT[11] / F + 1.6 + k * .55, 3), -22 + min(k, 10) * .8, None, 0, False) for k, z in enumerate(['Zumbis/zombierand2.wav', 'Zumbis/zombierand5.wav',
     'Zumbis/zombierand7.wav', 'Zumbis/fzombierand1.wav', 'Jogo B42/zombie_vocal_B_aggro_V2_03.ogg', 'Zumbis/PZ_MaleZombie_02.wav', 'Zumbis/zombierand2.wav',
     'Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', 'Zumbis/PZ_Female_zombie_01.wav', 'Zumbis/zombierand7.wav', 'Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 'Zumbis/zombierand5.wav'])]
 if ALARME_ARQ: SONS.append((ALARME_ARQ, g(ALARME, -AT), -10, END - ALARME / F, 0, True))
