@@ -1,12 +1,13 @@
 /**
  * Miniatura de um elemento na Sandbox. Ordem: prévia do catálogo (imagem ou 1º quadro do vídeo)
  * → sprite do jogo (móveis, pisos, paredes) → símbolo da categoria. Só baixa quando aparece na tela.
+ * Os links das prévias saem em lote (uma chamada para a tela toda, memoria.ts) e o sprite vem do aparelho quando já foi baixado.
  */
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import { supabase } from '../supabase'
+import { assinar } from '../memoria'
 import type { ItemCatalogo } from '../tipos'
-import { spriteDoItem, urlSprite } from './modelos'
+import { blobSprite, spriteDoItem } from './modelos'
 
 const SIMBOLO: Record<string, string> = { movel: '▤', vegetacao: '♣', objeto: '◆', veiculo: '▭', animal: '◗', personagem: '☺', zumbi: '☠', modelo: '◇' }
 
@@ -26,10 +27,16 @@ function useVisivel<T extends Element>() {
 type Fonte = { url: string; video: boolean } | null
 async function fonteDe(previa: string | null, sprite: string | null): Promise<Fonte> {
   if (previa && !/\.(mp3|wav|ogg)$/i.test(previa)) {
-    const { data } = await supabase.storage.from('catalogo').createSignedUrl(previa, 3600)
-    if (data?.signedUrl) return { url: data.signedUrl, video: /\.(mp4|webm)$/i.test(previa) }
+    const u = await assinar(previa)
+    if (u) return { url: u, video: /\.(mp4|webm)$/i.test(previa) }
   }
-  if (sprite) { const u = await urlSprite(sprite); if (u) return { url: await recortar(u), video: false } }
+  if (sprite) {
+    const b = await blobSprite(sprite)
+    if (b) {   // recorta numa imagem nova (data:): o blob sai da memória logo
+      const u = URL.createObjectURL(b)
+      try { const r = await recortar(u); if (r.startsWith('data:')) return { url: r, video: false } } finally { URL.revokeObjectURL(u) }
+    }
+  }
   return null
 }
 
@@ -49,7 +56,7 @@ function recortar(url: string): Promise<string> {
         let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1
         for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++)
           if (d[(y * c.width + x) * 4 + 3] > 16) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
-        if (x1 < 0) return res(url)
+        if (x1 < 0) return res(c.toDataURL())
         const f = 2, w = x1 - x0 + 1 + f * 2, h = y1 - y0 + 1 + f * 2
         const o = document.createElement('canvas')
         o.width = w; o.height = h
@@ -68,7 +75,7 @@ export function Miniatura({ previa, sprite, categoria, cor, animar, className = 
   const { data } = useQuery({
     queryKey: ['sandbox-mini', previa ?? null, sprite ?? null],
     enabled: vis && !!(previa || sprite),
-    staleTime: 50 * 60_000,
+    staleTime: 40 * 60_000,   // o link vale 1 h
     queryFn: () => fonteDe(previa ?? null, sprite ?? null),
   })
   const [falhou, setFalhou] = useState(false)

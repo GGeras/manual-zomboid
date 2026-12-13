@@ -19,20 +19,33 @@ import { Instalar } from './paginas/instalar'
 import { Regras } from './paginas/regras'
 import { iniciarPWA } from './pwa'
 import { VOLTAR } from './auth'
-// Câmeras usa as miniaturas da Sandbox (Three.js): mesmo carregamento sob demanda
-const Cameras = lazy(() => import('./paginas/primeira-pessoa').then((m) => ({ default: m.Cameras })))
-// Sandbox traz o Three.js: só baixa quando a aba abre
-const Sandbox = lazy(() => import('./paginas/sandbox').then((m) => ({ default: m.Sandbox })))
+import { hidratar, persistir } from './memoria'
+import { carregarModulo } from './modulos'
+// Sandbox e Câmeras trazem o Three.js: baixam à parte (modulos.ts), logo depois da 1ª tela ou ao passar o mouse no trilho
+const Cameras = lazy(() => carregarModulo('cameras').then((m) => ({ default: m.Cameras })))
+const Sandbox = lazy(() => carregarModulo('sandbox').then((m) => ({ default: m.Sandbox })))
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, refetchOnWindowFocus: true } } })
 // prévia baixada (blob:) sai da memória junto com a consulta
 qc.getQueryCache().subscribe((e) => {
-  const d = e.query.state.data
-  if (e.type === 'removed' && e.query.queryKey[0] === 'previa' && typeof d === 'string' && d.startsWith('blob:')) URL.revokeObjectURL(d)
+  if (e.type !== 'removed') return
+  const d = e.query.state.data as unknown
+  const url = typeof d === 'string' ? d : (d as { url?: unknown } | null)?.url
+  if ((e.query.queryKey[0] === 'previa' || e.query.queryKey[0] === 'previa-anterior') && typeof url === 'string' && url.startsWith('blob:')) URL.revokeObjectURL(url)
 })
 
 function AreaDoMembro() {
   useAoVivo()
+  const { sessao } = useAuth()
+  // guarda as respostas (catálogo, nichos…) no aparelho: a próxima abertura mostra na hora
+  const uid = sessao?.user.id
+  useEffect(() => (uid ? persistir(qc, uid) : undefined), [uid])
+  // Sandbox/Câmeras (Three.js) baixam enquanto a tela está parada: trocar de aba não espera
+  useEffect(() => {
+    const ocioso = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500))
+    const id = ocioso(() => { carregarModulo('sandbox'); carregarModulo('cameras') })
+    return () => (window.cancelIdleCallback ?? clearTimeout)(id as number)
+  }, [])
   // volta para a tela de onde o login saiu (ex.: /instalar)
   const ir = useNavigate()
   useEffect(() => {
@@ -69,7 +82,8 @@ function App() {
 
 iniciarPWA()
 
-createRoot(document.getElementById('raiz')!).render(
+// a última resposta guardada entra antes da 1ª tela (no máximo 400 ms de espera; a rede atualiza logo depois)
+Promise.race([hidratar(qc), new Promise((r) => setTimeout(r, 400))]).then(() => createRoot(document.getElementById('raiz')!).render(
   <StrictMode>
     <QueryClientProvider client={qc}>
       <AuthProvider>
@@ -79,4 +93,4 @@ createRoot(document.getElementById('raiz')!).render(
       </AuthProvider>
     </QueryClientProvider>
   </StrictMode>,
-)
+))

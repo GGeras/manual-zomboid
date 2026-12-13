@@ -1,9 +1,10 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent as TeclaReact, type RefObject } from 'react'
+import { Fragment, memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent as TeclaReact, type RefObject } from 'react'
 import { useSearchParams } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { NOTA_REVISAR, nota3d, textoNota } from '../moveis3d'
 import { useAuth } from '../auth'
 import { Carregando, Erro, Vazio } from '../componentes/ui'
-import { dadosDoTxt, foraDoCatalogo, useAcoesCatalogo, useApagarItem, useAcoesSessao, useCatalogo, useNotas, useNotasAbertas, useNotasDasSessoes, usePrecarregarPrevias, usePrevia, usePreviaAnterior, useSessoes } from '../dados'
+import { dadosDoTxt, foraDoCatalogo, prefetchNotas, prefetchPrevia, useAcoesCatalogo, useApagarItem, useAcoesSessao, useCatalogo, useNotas, useNotasAbertas, useNotasDasSessoes, usePrecarregar, usePrevia, usePreviaAnterior, useSessoes } from '../dados'
 import { baixarTxt, gerarTxt, nomeDoTxt } from '../catalogo-txt'
 import { ERROS, MARCAS, MOTIVOS_RUIDO, TAGS, comParte, comTag, lerParte, partesDa, errosDa, lerErro, lerMarca, lerTag, notaDeMarca, tagDoErro, tagsDa, type Erro as ErroComum, type Tag } from '../catalogo-tags'
 import { idsComRascunho, temConteudo, useRascunho, useVersaoRascunhos, type ModoNota, type Rascunho } from '../rascunho'
@@ -37,6 +38,12 @@ export const data = (s: string) => new Date(s).toLocaleString('pt-BR', { day: '2
 export const chip = (ativo: boolean) =>
   `rounded-md border px-2.5 py-1 text-xs font-semibold ${ativo ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:border-osso-2'}`
 const digitando = (e: KeyboardEvent) => e.target instanceof HTMLElement && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)
+/** Função com identidade fixa que sempre chama a versão mais nova (deixa as linhas memorizadas não redesenharem). */
+function useEstavel<A extends unknown[], R>(f: (...a: A) => R): (...a: A) => R {
+  const r = useRef(f)
+  r.current = f
+  return useCallback((...a: A) => r.current(...a), [])
+}
 
 /** Apagar já um item que saiu do catálogo (senão a Central apaga sozinha em 7 dias). Some com anotações e nichos. */
 export function BotaoApagar({ item, className = '' }: { item: ItemCatalogo; className?: string }) {
@@ -74,7 +81,7 @@ export function Ponto({ cor }: { cor: string }) {
 }
 
 /* ---------- painel de controle: uma caixa por etapa (clicável = filtro) ---------- */
-function Controle({ itens, etapa, setEtapa }: { itens: ItemCatalogo[]; etapa: Etapa | null; setEtapa: (e: Etapa | null) => void }) {
+const Controle = memo(function Controle({ itens, etapa, setEtapa }: { itens: ItemCatalogo[]; etapa: Etapa | null; setEtapa: (e: Etapa | null) => void }) {
   const soma = (f: (i: ItemCatalogo) => number) => itens.reduce((n, i) => n + f(i), 0)
   const notas: Partial<Record<Etapa, number>> = {
     anotado: soma((i) => i.notas_anotadas), 'sem render': soma((i) => i.notas_sem_render), 'para conferir': soma((i) => i.notas_para_conferir),
@@ -83,17 +90,20 @@ function Controle({ itens, etapa, setEtapa }: { itens: ItemCatalogo[]; etapa: Et
   const abertas = soma((i) => i.notas_abertas)
   const resolvidas = soma((i) => i.notas_total - i.notas_abertas)
   return (
-    <section aria-label="Controle das anotações" className="mb-5">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+    <section aria-label="Controle das anotações" className="mb-3">
+      {/* compacto (um card por etapa, número ao lado do nome): sobra altura para a lista e o item */}
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
         {ETAPAS.map((e) => {
           const n = itens.filter((i) => i.etapa === e).length
           const ativo = etapa === e
           return (
             <button key={e} onClick={() => setEtapa(ativo ? null : e)} aria-pressed={ativo} title={ETAPA[e].dica}
-              className={`rounded-lg border p-3 text-left transition-colors ${ativo ? 'border-osso bg-chao' : 'border-borda hover:border-osso-2'}`}>
-              <span className="hud flex items-center gap-1.5 text-osso-2"><Ponto cor={ETAPA[e].cor} />{ETAPA[e].nome}</span>
-              <span className="mt-1 block font-mono text-3xl font-bold leading-none">{n}</span>
-              <span className="mt-1 block text-xs text-apagado">
+              className={`rounded-lg border px-3 py-2 text-left transition-colors ${ativo ? 'border-osso bg-chao' : 'border-borda hover:border-osso-2'}`}>
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="hud flex items-center gap-1.5 text-osso-2"><Ponto cor={ETAPA[e].cor} />{ETAPA[e].nome}</span>
+                <span className="font-mono text-2xl font-bold leading-none">{n}</span>
+              </span>
+              <span className="mt-0.5 block text-[0.6875rem] text-apagado">
                 {notas[e] !== undefined ? `${notas[e]} anotaç${notas[e] === 1 ? 'ão' : 'ões'}` : 'itens'}
               </span>
             </button>
@@ -106,7 +116,7 @@ function Controle({ itens, etapa, setEtapa }: { itens: ItemCatalogo[]; etapa: Et
       </p>
     </section>
   )
-}
+})
 
 /* ---------- sessão de revisão: começar, encerrar e baixar o .txt ---------- */
 async function baixarSessao(sessao: SessaoRevisao, revisor: string) {
@@ -115,7 +125,7 @@ async function baixarSessao(sessao: SessaoRevisao, revisor: string) {
     gerarTxt({ revisor, titulo: 'Revisão', sessaoId: sessao.id, inicio: sessao.iniciada_em, fim: sessao.encerrada_em, ...d }))
 }
 
-export function Revisao({ membro, ativa }: { membro: Membro; ativa: SessaoRevisao | null }) {
+export const Revisao = memo(function Revisao({ membro, ativa }: { membro: Membro; ativa: SessaoRevisao | null }) {
   const { data: sessoes = [] } = useSessoes()
   const { data: notas = [] } = useNotasDasSessoes()
   const acoes = useAcoesSessao(membro.id)
@@ -194,7 +204,7 @@ export function Revisao({ membro, ativa }: { membro: Membro; ativa: SessaoRevisa
       {erro && <p className="mt-2 text-sm text-sangue" role="alert">Não deu: {erro}</p>}
     </section>
   )
-}
+})
 
 /* ---------- prévia: atual, anterior ou as duas lado a lado (player com velocidade, quadro, trecho, zoom e fundo) ---------- */
 /** Tipo real da prévia, pela extensão do arquivo: o campo `previa` do catálogo diz 'imagem' para objetos/modelos/animais que são renderizados em .mp4. */
@@ -203,7 +213,7 @@ const tipoPor = (caminho: string | null | undefined, padrao: ItemCatalogo['previ
   return ext === 'mp4' || ext === 'webm' ? 'video' : ext === 'mp3' || ext === 'ogg' ? 'audio' : ext === 'jpg' || ext === 'jpeg' || ext === 'png' ? 'imagem' : padrao
 }
 type ModoPrevia = 'atual' | 'anterior' | 'lado'
-function Previa({ item, video, notas, todas, grande }: {
+const Previa = memo(function Previa({ item, video, notas, todas, grande }: {
   item: ItemCatalogo; video: RefObject<HTMLVideoElement | null>; notas: NotaCatalogo[]; todas: NotaCatalogo[]; grande: boolean
 }) {
   const { data: url, isLoading, error } = usePrevia(item.previa_path)
@@ -263,14 +273,14 @@ function Previa({ item, video, notas, todas, grande }: {
             <PlayerPrevia key={url} url={url} tipo={tipoPor(item.previa_path, item.previa)} nome={item.nome} video={video} marcas={marcasDe(notas)} grande={grande} />
           </div>
           <div className="min-w-0">{rotulo(`Anterior · ${vAnt}`)}
-            <PlayerPrevia key={ant.url} url={ant.url} tipo={tipoPor(ant.url, item.previa)} nome={item.nome} video={videoAnt} marcas={marcasDe(notasAnt)} grande={grande}
+            <PlayerPrevia key={ant.url} url={ant.url} tipo={tipoPor(ant.caminho, item.previa)} nome={item.nome} video={videoAnt} marcas={marcasDe(notasAnt)} grande={grande}
               atalhos={false} controles={!juntos} />
           </div>
         </div>
       ) : modo === 'anterior' && ant ? (
         <div className="relative">
           <span className="hud absolute left-2 top-2 z-10 rounded bg-osso-2 px-1.5 py-0.5 text-[0.625rem] text-noite">versão anterior · {vAnt}</span>
-          <PlayerPrevia key={ant.url} url={ant.url} tipo={tipoPor(ant.url, item.previa)} nome={item.nome} video={videoAnt} marcas={marcasDe(notasAnt)} grande={grande} />
+          <PlayerPrevia key={ant.url} url={ant.url} tipo={tipoPor(ant.caminho, item.previa)} nome={item.nome} video={videoAnt} marcas={marcasDe(notasAnt)} grande={grande} />
         </div>
       ) : (
         <div className="relative">
@@ -280,7 +290,7 @@ function Previa({ item, video, notas, todas, grande }: {
       )}
     </div>
   )
-}
+})
 
 /* ---------- histórico por versão: o que foi pedido em cada versão e o que já foi resolvido ---------- */
 function Historico({ notas, versao, membroNome, acoes, irPara }: {
@@ -352,11 +362,11 @@ export function Nota({ n, minha, acoes, irPara, abrir }: {
       </p>
       {n.resolvida && n.resolvida_por_nome && <p className="mt-1 text-[0.6875rem] text-apagado">resolvida por {n.resolvida_por_nome} · {data(n.resolvida_em!)}</p>}
       <div className="mt-2 flex gap-3 text-xs">
-        <button disabled={ocupado} onClick={() => acoes.resolver.mutate({ id: n.id, resolvida: !n.resolvida })} className="font-semibold text-osso underline-offset-4 hover:underline disabled:opacity-50">
+        <button disabled={ocupado} onClick={() => acoes.resolver.mutate({ id: n.id, resolvida: !n.resolvida, itemId: n.item_id })} className="font-semibold text-osso underline-offset-4 hover:underline disabled:opacity-50">
           {n.resolvida ? 'Reabrir' : 'Resolver'}
         </button>
         {minha && !n.resolvida && (
-          <button disabled={ocupado} onClick={() => { if (confirm('Apagar esta anotação?')) acoes.apagar.mutate(n.id) }} className="text-apagado underline-offset-4 hover:text-sangue hover:underline disabled:opacity-50">
+          <button disabled={ocupado} onClick={() => { if (confirm('Apagar esta anotação?')) acoes.apagar.mutate({ id: n.id, itemId: n.item_id }) }} className="text-apagado underline-offset-4 hover:text-sangue hover:underline disabled:opacity-50">
             Apagar
           </button>
         )}
@@ -549,8 +559,8 @@ function Anotar({ item, itens, r, mudar, campo, video, tempoOk, sessao, salvando
 }
 
 /* ---------- painel do item: cabeçalho + prévia + decidir (aprovar / anotar) + anotações ---------- */
-function Detalhe({ item, itens, membroId, membroNome, posicao, sessao, foco, ir, abrir }: {
-  item: ItemCatalogo; itens: ItemCatalogo[]; membroId: number; membroNome: string; posicao: string; sessao: string | null; foco: boolean
+const Detalhe = memo(function Detalhe({ item, itens, fora, membroId, membroNome, posicao, sessao, foco, ir, abrir }: {
+  item: ItemCatalogo; itens: ItemCatalogo[]; fora: boolean; membroId: number; membroNome: string; posicao: string; sessao: string | null; foco: boolean
   ir: (d: 1 | -1) => void; abrir: (id: string) => void
 }) {
   const acoes = useAcoesCatalogo(membroId, sessao)
@@ -559,7 +569,7 @@ function Detalhe({ item, itens, membroId, membroNome, posicao, sessao, foco, ir,
   const campo = useRef<HTMLTextAreaElement>(null)
   const [r, mudar] = useRascunho(item.id)
   const rascunho = temConteudo(r)
-  const abertas = notas.filter((n) => !n.resolvida)
+  const abertas = useMemo(() => notas.filter((n) => !n.resolvida), [notas])
   const marcas = abertas.flatMap((n) => { const m = lerMarca(n.nota); return m ? [{ n, m }] : [] })
   const tempoOk = tipoPor(item.previa_path, item.previa) === 'video' && !!item.previa_path
   const irPara = (t: number) => { const v = video.current; if (v) { v.pause(); v.currentTime = t } }
@@ -637,7 +647,7 @@ function Detalhe({ item, itens, membroId, membroNome, posicao, sessao, foco, ir,
             </button>
             {rascunho && !aprovado && <p className="mt-1 text-[0.6875rem] text-alerta">Tem anotação escrita: salve ou limpe para poder aprovar.</p>}
             {item.aprovado_por && <p className="mt-1 text-[0.6875rem] text-apagado">aprovado por {item.aprovado_por} · {data(item.aprovado_em!)}</p>}
-            {foraDoCatalogo(itens).has(item.id) && <p className="mt-2 flex items-center gap-2 text-[0.6875rem] text-alerta">Saiu do catálogo do repo (a Central apaga em 7 dias). <BotaoApagar item={item} /></p>}
+            {fora && <p className="mt-2 flex items-center gap-2 text-[0.6875rem] text-alerta">Saiu do catálogo do repo (a Central apaga em 7 dias). <BotaoApagar item={item} /></p>}
           </div>
 
           <Anotar item={item} itens={itens} r={r} mudar={mudar} campo={campo} video={video} tempoOk={tempoOk} sessao={sessao}
@@ -664,7 +674,44 @@ function Detalhe({ item, itens, membroId, membroNome, posicao, sessao, foco, ir,
       </dl>
     </aside>
   )
-}
+})
+
+/* ---------- uma linha da lista (memorizada: só redesenha a que mudou) ---------- */
+let antes = 0
+const LinhaItem = memo(function LinhaItem({ i, atual, marcado, rascunho, comCat, marcas, alterna, abrir, antecipar }: {
+  i: ItemCatalogo; atual: boolean; marcado: boolean; rascunho: boolean; comCat: boolean; marcas: string
+  alterna: (id: string) => void; abrir: (id: string) => void; antecipar: (i: ItemCatalogo) => void
+}) {
+  const n3 = nota3d(i.id)
+  return (
+    // content-visibility: o navegador só desenha as linhas que aparecem (a lista passa de 2000)
+    <li data-id={i.id} className="flex items-center [contain-intrinsic-size:auto_44px] [content-visibility:auto]">
+      <input type="checkbox" checked={marcado} onChange={() => alterna(i.id)} aria-label={`Selecionar ${i.id}`} title="Selecionar (X)"
+        className="ml-3 shrink-0 accent-[var(--color-vivo)]" />
+      <button onClick={() => abrir(i.id)} aria-current={atual}
+        onPointerEnter={() => { clearTimeout(antes); antes = window.setTimeout(() => antecipar(i), 120) }} onPointerLeave={() => clearTimeout(antes)}
+        className={`flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2 text-left ${atual ? 'bg-chao shadow-[inset_3px_0_0_var(--color-osso)]' : 'hover:bg-chao'}`}>
+        <Ponto cor={ETAPA[i.etapa].cor} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-mono text-sm font-semibold">{i.id.split('.').slice(1).join('.')}</span>
+          <span className="flex items-center gap-1.5 truncate text-[0.6875rem] text-apagado">
+            {comCat && <span className="rounded bg-borda px-1 text-osso-2">{CATEGORIAS[i.categoria] ?? i.categoria}</span>}
+            <span className="truncate">{ETAPA[i.etapa].nome}{i.previa_path ? '' : ' · sem prévia'}{i.episodios.length ? ` · ${i.episodios.length} eps` : ''}</span>
+          </span>
+        </span>
+        {marcas && marcas.split(',').map((m) => <span key={m} className="shrink-0 rounded bg-alerta px-1 text-[0.625rem] font-bold text-noite" title={`Marcado como ${m === 'duplicado' ? 'duplicado' : 'ruído'}`}>{m === 'duplicado' ? 'DUP' : 'RUÍDO'}</span>)}
+        {(n3 ?? 1) < NOTA_REVISAR && <span className="shrink-0 rounded bg-alerta px-1 text-[0.625rem] font-bold text-noite" title={`Móvel 3D: contorno ${textoNota(n3!)} — rever a forma`}>3D</span>}
+        {rascunho && <span className="shrink-0 text-alerta" title="Anotação escrita e não salva">✎</span>}
+        {i.notas_abertas > 0 && (
+          <span className="shrink-0 rounded-full px-1.5 font-mono text-[0.6875rem] font-bold text-noite" style={{ background: ETAPA[i.etapa].cor }}
+            title={`${i.notas_abertas} anotação(ões) aberta(s) de ${i.notas_total}`}>
+            {i.notas_abertas}
+          </span>
+        )}
+      </button>
+    </li>
+  )
+})
 
 /* ---------- página ---------- */
 // Filtros e item aberto moram na URL (F5 e link compartilhado voltam ao mesmo ponto); o rascunho mora no navegador.
@@ -690,8 +737,8 @@ export function Catalogo() {
     return n
   }, { replace: true })
   const setCat = (c: string | null) => url({ cat: c ?? 'todas', erro: null })
-  const setEtapa = (e: Etapa | null) => url({ etapa: e })
-  const setAbertoId = (id: string) => url({ id })
+  const setEtapa = useEstavel((e: Etapa | null) => url({ etapa: e }))
+  const setAbertoId = useEstavel((id: string) => url({ id }))
   const setFoco = (v: boolean) => url({ foco: v ? '1' : null })
 
   const { data: abertasTodas = [] } = useNotasAbertas()
@@ -708,9 +755,20 @@ export function Catalogo() {
   const comRascunho = useMemo(() => idsComRascunho(), [versaoRascunhos])
 
   // com prévia primeiro, depois por id
-  const itens = useMemo(() => (bruto ?? []).filter((i) => i.categoria !== 'camera').sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || a.id.localeCompare(b.id)), [bruto])
+  const itens = useMemo(() => (bruto ?? []).filter((i) => i.categoria !== 'camera').sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)), [bruto])
   const daCat = useMemo(() => itens.filter((i) => (!cat || i.categoria === cat) && (!ep || i.episodios.includes(ep))), [itens, cat, ep])
   const eps = useMemo(() => [...new Set(itens.flatMap((i) => i.episodios))].sort(), [itens])
+  // contas dos filtros: uma passada só quando a lista muda (antes era a cada tecla)
+  const porCat = useMemo(() => itens.reduce((m, i) => m.set(i.categoria, (m.get(i.categoria) ?? 0) + 1), new Map<string, number>()), [itens])
+  const faltaNoEp = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const i of itens) if (i.etapa !== 'aprovado') for (const e of i.episodios) m.set(e, (m.get(e) ?? 0) + 1)
+    return m
+  }, [itens])
+  const fora = useMemo(() => foraDoCatalogo(itens), [itens])
+  // busca: texto sem acento de cada item feito uma vez; a lista filtra sem travar a digitação
+  const textoBusca = useMemo(() => new Map(itens.map((i) => [i.id, sem(`${i.id} ${i.nome}`)])), [itens])
+  const buscaAdiada = useDeferredValue(busca)
   // item → erros comuns, etiquetas e marcas das anotações abertas
   const ajustes = useMemo(() => {
     const m = new Map<string, Set<string>>()
@@ -723,20 +781,37 @@ export function Catalogo() {
     }
     return m
   }, [abertasTodas])
-  const visiveis = useMemo(() => daCat.filter((i) => (!etapa || i.etapa === etapa) && (!soPrevia || i.previa_path)
-    && (!ajuste || ajustes.get(i.id)?.has(ajuste))
-    && (!soRascunho || comRascunho.has(i.id))
-    && (!rever3d || (nota3d(i.id) ?? 1) < NOTA_REVISAR)
-    && (!busca || sem(`${i.id} ${i.nome}`).includes(sem(busca)))), [daCat, etapa, soPrevia, busca, ajuste, ajustes, soRascunho, comRascunho, rever3d])
-  const contaAjuste = (k: string) => daCat.filter((i) => ajustes.get(i.id)?.has(k)).length
-  const cats = useMemo(() => [...new Set(itens.map((i) => i.categoria))], [itens])
+  const visiveis = useMemo(() => {
+    const b = sem(buscaAdiada)
+    return daCat.filter((i) => (!etapa || i.etapa === etapa) && (!soPrevia || i.previa_path)
+      && (!ajuste || ajustes.get(i.id)?.has(ajuste))
+      && (!soRascunho || comRascunho.has(i.id))
+      && (!rever3d || (nota3d(i.id) ?? 1) < NOTA_REVISAR)
+      && (!b || (textoBusca.get(i.id) ?? '').includes(b)))
+  }, [daCat, etapa, soPrevia, buscaAdiada, textoBusca, ajuste, ajustes, soRascunho, comRascunho, rever3d])
+  const contasAjuste = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const i of daCat) for (const k of ajustes.get(i.id) ?? []) m.set(k, (m.get(k) ?? 0) + 1)
+    return m
+  }, [daCat, ajustes])
+  const contaAjuste = (k: string) => contasAjuste.get(k) ?? 0
+  // marcas (duplicado/ruído) de cada item, em texto: a linha memorizada compara barato
+  const marcasPorItem = useMemo(() => {
+    const m = new Map<string, string>()
+    for (const [id, set] of ajustes) { const t = MARCAS.filter((x) => set.has(`tag:${x.id}`)).map((x) => x.id).join(','); if (t) m.set(id, t) }
+    return m
+  }, [ajustes])
+  const cats = useMemo(() => [...porCat.keys()], [porCat])
   // item aberto; se saiu da lista (aprovado com filtro de etapa, por ex.), fica o que tomou o lugar dele
   const aberto = visiveis.find((i) => i.id === abertoId) ?? visiveis[Math.min(ultimo.current, visiveis.length - 1)] ?? null
   const idx = aberto ? visiveis.indexOf(aberto) : -1
   useEffect(() => { if (idx >= 0) ultimo.current = idx })
-  // as próximas 8 prévias (e a anterior) já ficam baixadas: J/K mostra na hora
-  usePrecarregarPrevias(idx < 0 ? [] : [...visiveis.slice(idx + 1, idx + 9), visiveis[idx - 1]].map((i) => i?.previa_path))
-  const alterna = (id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  // as próximas 8 prévias (e as 2 de trás) já ficam baixadas; dos 3 mais perto, também anotações e prévia anterior: J/K mostra na hora
+  usePrecarregar(idx < 0 ? [] : [visiveis[idx + 1], visiveis[idx - 1], ...visiveis.slice(idx + 2, idx + 9), visiveis[idx - 2]])
+  const alterna = useCallback((id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n }), [])
+  // passar o mouse numa linha: a prévia e as anotações daquele item começam a baixar
+  const qc = useQueryClient()
+  const antecipar = useCallback((i: ItemCatalogo) => { prefetchPrevia(qc, i.previa_path); prefetchNotas(qc, i.id) }, [qc])
   const aprovarLote = async () => {
     const todos = itens.filter((i) => sel.has(i.id) && i.etapa !== 'aprovado')
     const alvo = todos.filter((i) => !comRascunho.has(i.id))
@@ -747,12 +822,12 @@ export function Catalogo() {
     try { for (const [k, i] of alvo.entries()) { await acoesLote.aprovar.mutateAsync(i); setLote({ feito: k + 1, total: alvo.length }) } setSel(new Set()) }
     finally { setLote(null) }
   }
-  const ir = (d: 1 | -1) => {
+  const ir = useEstavel((d: 1 | -1) => {
     if (!visiveis.length) return
     const n = visiveis[Math.max(0, Math.min(visiveis.length - 1, idx + d))]
     setAbertoId(n.id)
     lista.current?.querySelector(`[data-id="${CSS.escape(n.id)}"]`)?.scrollIntoView({ block: 'nearest' })
-  }
+  })
   // Shift+J / Shift+K: pula para o próximo item que pede decisão (a revisar ou para conferir)
   const irPendente = (d: 1 | -1) => {
     for (let k = idx + d; k >= 0 && k < visiveis.length; k += d) {
@@ -796,11 +871,11 @@ ${nota}`)) return
     finally { setLote(null) }
   }
   // abrir outro item (duplicado): mostra mesmo fora do filtro atual
-  const abrir = (id: string) => {
+  const abrir = useEstavel((id: string) => {
     const i = itens.find((x) => x.id === id)
     if (!i) return
     url({ id, cat: cat ? i.categoria : 'todas', etapa: null, erro: null, q: null, ep: null, prev: i.previa_path && soPrevia ? '1' : '0' })
-  }
+  })
 
   // J/K ou ↓/↑: próximo/anterior (fora de campos de texto)
   useEffect(() => {
@@ -839,7 +914,7 @@ ${nota}`)) return
         <button className={chip(!cat)} aria-pressed={!cat} onClick={() => setCat(null)}>Todas <span className="font-mono font-normal">{itens.length}</span></button>
         {cats.map((c) => (
           <button key={c} className={chip(cat === c)} aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)}>
-            {CATEGORIAS[c] ?? c} <span className="font-mono font-normal">{itens.filter((i) => i.categoria === c).length}</span>
+            {CATEGORIAS[c] ?? c} <span className="font-mono font-normal">{porCat.get(c) ?? 0}</span>
           </button>
         ))}
       </div>
@@ -854,7 +929,7 @@ ${nota}`)) return
           <select value={ep ?? ''} onChange={(e) => url({ ep: e.target.value || null })} className={select}>
             <option value="">todos</option>
             {eps.map((e) => {
-              const falta = itens.filter((i) => i.episodios.includes(e) && i.etapa !== 'aprovado').length
+              const falta = faltaNoEp.get(e) ?? 0
               return <option key={e} value={e}>EP{e}{falta ? ` · ${falta} não aprovado${falta === 1 ? '' : 's'}` : ' · tudo aprovado'}</option>
             })}
           </select>
@@ -953,42 +1028,16 @@ ${nota}`)) return
         )}
       </p>
       <ul ref={lista} className="min-h-0 flex-1 divide-y divide-borda overflow-y-auto" aria-label="Itens">
-        {visiveis.map((i) => {
-          const marcasDoItem = MARCAS.filter((m) => ajustes.get(i.id)?.has(`tag:${m.id}`))
-          const atual = i.id === aberto?.id
-          return (
-            <li key={i.id} data-id={i.id} className="flex items-center">
-              <input type="checkbox" checked={sel.has(i.id)} onChange={() => alterna(i.id)} aria-label={`Selecionar ${i.id}`} title="Selecionar (X)"
-                className="ml-3 shrink-0 accent-[var(--color-vivo)]" />
-              <button onClick={() => setAbertoId(i.id)} aria-current={atual}
-                className={`flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2 text-left ${atual ? 'bg-chao shadow-[inset_3px_0_0_var(--color-osso)]' : 'hover:bg-chao'}`}>
-                <Ponto cor={ETAPA[i.etapa].cor} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-mono text-sm font-semibold">{i.id.split('.').slice(1).join('.')}</span>
-                  <span className="flex items-center gap-1.5 truncate text-[0.6875rem] text-apagado">
-                    {!cat && <span className="rounded bg-borda px-1 text-osso-2">{CATEGORIAS[i.categoria] ?? i.categoria}</span>}
-                    <span className="truncate">{ETAPA[i.etapa].nome}{i.previa_path ? '' : ' · sem prévia'}{i.episodios.length ? ` · ${i.episodios.length} eps` : ''}</span>
-                  </span>
-                </span>
-                {marcasDoItem.map((m) => <span key={m.id} className="shrink-0 rounded bg-alerta px-1 text-[0.625rem] font-bold text-noite" title={`Marcado como ${m.nome.toLowerCase()}`}>{m.id === 'duplicado' ? 'DUP' : 'RUÍDO'}</span>)}
-                {(nota3d(i.id) ?? 1) < NOTA_REVISAR && <span className="shrink-0 rounded bg-alerta px-1 text-[0.625rem] font-bold text-noite" title={`Móvel 3D: contorno ${textoNota(nota3d(i.id)!)} — rever a forma`}>3D</span>}
-                {comRascunho.has(i.id) && <span className="shrink-0 text-alerta" title="Anotação escrita e não salva">✎</span>}
-                {i.notas_abertas > 0 && (
-                  <span className="shrink-0 rounded-full px-1.5 font-mono text-[0.6875rem] font-bold text-noite" style={{ background: ETAPA[i.etapa].cor }}
-                    title={`${i.notas_abertas} anotação(ões) aberta(s) de ${i.notas_total}`}>
-                    {i.notas_abertas}
-                  </span>
-                )}
-              </button>
-            </li>
-          )
-        })}
+        {visiveis.map((i) => (
+          <LinhaItem key={i.id} i={i} atual={i.id === aberto?.id} marcado={sel.has(i.id)} rascunho={comRascunho.has(i.id)} comCat={!cat}
+            marcas={marcasPorItem.get(i.id) ?? ''} alterna={alterna} abrir={setAbertoId} antecipar={antecipar} />
+        ))}
       </ul>
     </div>
   )
 
   const detalhe = aberto && membro && (
-    <Detalhe key={aberto.id} item={aberto} itens={itens} membroId={membro.id} membroNome={membro.nome} posicao={`${idx + 1}/${visiveis.length}`}
+    <Detalhe key={aberto.id} item={aberto} itens={itens} fora={fora.has(aberto.id)} membroId={membro.id} membroNome={membro.nome} posicao={`${idx + 1}/${visiveis.length}`}
       sessao={ativa?.id ?? null} foco={foco} ir={ir} abrir={abrir} />
   )
 
