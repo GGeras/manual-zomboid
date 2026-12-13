@@ -6,7 +6,7 @@ window.EP = {
   itens: ['Item_Crowbar', 'Item_Katana', 'Item_Axe', 'Item_WoodAxe', 'Item_Sledgehamer', 'Item_Machete_Forged'],
   OFF: 1.3, cauda: 45,
   luz: { padrao: 'interior-tarde' },
-  T: [0.0, 5.9, 15.01, 21.08, 29.28, 35.78, 41.76, 46.34, 54.78, 60.18, 66.56, 71.85, 85.74], END: 90.86,
+  T: [0.0, 4.79, 12.80, 16.79, 25.44, 30.70, 34.69, 38.53, 45.10, 49.87, 53.88, 58.25, 66.65], END: 71.65,
   scenes: Array.from({ length: 13 }, (_, k) => ({ at: k, lab: k > 0 && k < 12 ? LAB : undefined })),
   titles: [
     { i: 0, a: '1.050 GOLPES', b: 'CONTRA 150', col: 'green' },
@@ -69,8 +69,8 @@ window.EP = {
     const degraus = (ats, vals) => { const k = []; ats.forEach((t, i) => { if (i) k.push([t - 1, vals[i - 1]]); k.push([t, vals[i], i ? 'snap' : undefined]); }); return k; };
     // 0: gancho — "pé de cabra … mil e cinquenta golpes. A katana, só cento e cinquenta"
     pilha(0, 565, [
-      [[[ic(CB) + nm(CB), at(0, .05)], ['1.050', at(0, .29), 'nd', G]]],
-      [[[ic(KT) + nm(KT), at(0, .55)], ['150', at(0, .70), 'nd', R]]]]);
+      [[[ic(CB) + nm(CB), at(0, .05)], ['1.050', at(0, .26), 'nd', G]]],
+      [[[ic(KT) + nm(KT), at(0, .55)], ['150', at(0, .65), 'nd', R]]]]);
     // 1: condição desce um ponto em cada golpe que acerta (impactos da cena: 68 e 134); Manutenção 10 leva o Pé de Cabra a 1.200
     H.bar(1, 'CONDIÇÃO', [[C(1) + 68, 1], [C(1) + 72, .93, 'snap'], [C(1) + 134, .93], [C(1) + 138, .86, 'snap']], { color: 'var(--green)', text: '−1 ponto' });
     pilha(1, 565, [cab(1, CB, .54),
@@ -82,10 +82,10 @@ window.EP = {
       [[['Dura', at(2, .47)], ['1.050', at(2, .57), 'nd', G]]],
       [[['Conserto', at(2, .73)], ['✗', at(2, .79), 'nd', R]]]]);
     // 3: Machado para Lenha — crítico 50%; depois o fôlego por golpe: 9 × 3 do de Bombeiro
-    { const [, cr] = pilha(3, 565, [cab(3, LN, .02), [[['Crítico', at(3, .36)], ['50%', at(3, .44), 'nd', G]]]]), t = at(3, .58);
+    { const [, cr] = pilha(3, 565, [cab(3, LN, .02), [[['Crítico', at(3, .36)], ['50%', at(3, .51), 'nd', G]]]]), t = at(3, .58);
       M.hide('#' + cr, t);
-      bloco(3, 701, [[ic(LN) + 'Fôlego', t + 2], ['9', at(3, .69), 'nd', R]]);
-      bloco(3, 809, [[ic(BB) + 'Fôlego', at(3, .79)], ['3', at(3, .85), 'nd', G]]); }
+      bloco(3, 701, [[ic(LN) + 'Fôlego', t + 2], ['9', at(3, .73), 'nd', R]]);
+      bloco(3, 809, [[ic(BB) + 'Fôlego', at(3, .84)], ['3', at(3, .90), 'nd', G]]); }
     // 4: Machado de Bombeiro — cansa pouco, conserta com fita ou cola
     pilha(4, 565, [cab(4, BB, .04),
       [[['Fôlego', at(4, .40)], ['3', at(4, .46), 'nd', G]]],
@@ -97,10 +97,10 @@ window.EP = {
         [[['Condição da Cabeça', at(5, .24)], [barra(.85, at(5, .24)), at(5, .24), 'd']], 'cond']]);
       bloco(5, 917, [[ic('Base.FireAxeHead'), at(5, .27)], ['+', at(5, .38)], [ic('Base.LongHandle'), at(5, .40)], ['=', at(5, .63)], [ic(BB), at(5, .68)], ['✓', at(5, .79), 'nd', G]]); }
     // 6: sem fio — dano máximo 2 → 1,4 e crítico 0%
-    H.bar(6, 'FIO', [[at(6, .17), 1], [at(6, .32), .02]], { color: 'var(--bone)' });
+    H.bar(6, 'FIO', [[at(6, .30), 1], [at(6, .40), .02]], { color: 'var(--bone)' });
     pilha(6, 565, [cab(6, BB, .03),
       [[['Dano máx', at(6, .50)], ['2', at(6, .52), 'nd'], ['→', at(6, .55), 'd'], ['1,4', at(6, .57), 'nd', R]]],
-      [[['Crítico', at(6, .69)], ['0%', at(6, .74), 'nd', R]]]]);
+      [[['Crítico', at(6, .74)], ['0%', at(6, .80), 'nd', R]]]]);
     // 7: Marreta — fôlego 24 × 2 do Pé de Cabra; depois "Destruir": paredes, portas, barricadas
     { const t = at(7, .45), ids = pilha(7, 565, [cab(7, MR, .03),
         [[['Fôlego', at(7, .11)], ['24', at(7, .17), 'nd', R], [ic(CB) + '2', at(7, .34), 'd']]]]);
@@ -110,17 +110,17 @@ window.EP = {
     // 8: Katana — dano 8, sem conserto nem afiar
     pilha(8, 565, [cab(8, KT, .01),
       [[['Dano', at(8, .15)], ['8', at(8, .21), 'nd', G]]],
-      [[['Conserto', at(8, .47)], ['✗', at(8, .51), 'nd', R]]],
-      [[[ic(WS) + 'Afiar', at(8, .71)], ['✗', at(8, .79), 'nd', R]]]], 'left:40px;width:720px');   // estreita: o personagem fica à direita, atrás da bancada
+      [[['Conserto', at(8, .51)], ['✗', at(8, .56), 'nd', R]]],
+      [[[ic(WS) + 'Afiar', at(8, .80)], ['✗', at(8, .86), 'nd', R]]]], 'left:40px;width:720px');   // estreita: o personagem fica à direita, atrás da bancada
     // 9: Facão — uma mão, dá para afiar, a outra mão livre
     pilha(9, 565, [cab(9, FC, .04),
-      [[['Uma mão', at(9, .18)]]],
+      [[['Uma mão', at(9, .12)]]],
       [[[ic(WS) + 'Afiar', at(9, .42)], ['✓', at(9, .51), 'nd', G]]],
-      [[['Outra mão livre', at(9, .69)], ['✓', at(9, .83), 'nd', G]]]]);
+      [[['Outra mão livre', at(9, .55)], ['✓', at(9, .83), 'nd', G]]]]);
     // 10: duas mãos com a outra ocupada
     pilha(10, 565, [[[[ic(LN), at(10, .07)], ['+', at(10, .26)], [ic('Base.Garbagebag'), at(10, .30)], ['mão ocupada', at(10, .35), 'd']], 'cab'],
       [[['Dano', at(10, .53)], ['−', at(10, .57), 'nd', R]]],
-      [[['Mais lento', at(10, .66)], ['23%', at(10, .77), 'nd', R]]]]);
+      [[['Mais lento', at(10, .71)], ['23%', at(10, .83), 'nd', R]]]]);
     // 11: nível na arma — Machado de Bombeiro (Força 5), dano máximo com Machados 0 e 10; o golpe no zumbi cai em cada número
     pilha(11, 565, [cab(11, BB, .27),
       [[['Machados 0', at(11, .40)], ['0,6', at(11, .51), 'nd', R]]],

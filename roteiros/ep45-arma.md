@@ -2,11 +2,11 @@
 ep: 45
 tema: Arma corpo a corpo
 responsavel: bruno
-status: rascunho
+status: aprovado
 nicho: Forja e metal
 build: B42.22
 fatos: [armcc-desgaste-conta, arma-desgaste, armcc-desgaste-exemplos, armcc-cansaco, arma-pe-de-cabra, arma-katana, arma-facao, arma-machado-de-bombeiro, arma-machado-para-lenha, arma-marreta, armcc-reparo, armcc-cabo-cabeca, armcc-troca-cabo, armcc-afiacao-dano, armcc-afiar, armcc-marreta-destruir, armcc-duas-maos, armcc-dano-por-nivel, armcc-nivel-arma]
-video: rascunho v5 (13/12): zumbi pelo lado com bote sincronizado ao golpe; Marreta sem agachar; roteiro v3 (13 falas, ~1:36); voz provisória; aguarda prévia e voz do ElevenLabs
+video: final (13/12): voz real ElevenLabs (~71 s), zumbi chega andando e leva o golpe a 1,5 m (sem bote colado), pegar da mesa em pé (sem s_lootmid/s_lootlow), capa v5 EQUIPAMENTO; aprovado pelo Bruno no chat para o final
 ---
 
 # EP 45 — Arma corpo a corpo · ROTEIRO v3 (rascunho, 13/12/2026)
