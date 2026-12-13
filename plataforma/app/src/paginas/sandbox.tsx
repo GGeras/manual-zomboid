@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../auth'
 import { BarraRoteiro } from '../sandbox/barra-roteiro'
+import { AbasSandbox } from '../sandbox/abas'
 import { AnotarNaSandbox } from '../sandbox/anotar'
 import { useCatalogo, useNichos } from '../dados'
 import { opcoesNichos } from '../nichos'
@@ -434,16 +435,23 @@ export function Sandbox() {
   const naoSalvo = salvo !== cena
   const vazio = !cena.lugar && !cena.pisos.length && !cena.paredes.length && !cena.objetos.length
   const [salvando, setSalvando] = useState(false)
-  async function salvarAgora() {
-    if (salvando) return
+  async function salvarAgora(): Promise<string | null> {
+    if (salvando) return null
     setSalvando(true)
     try {
       const png = visor.current?.foto()
       const r = await guardar.salvar(id, cena, membro?.id ?? null, png ? await guardar.reduzir(png) : null)
       setId(r.id); setSalvo(cena)
-      qc.invalidateQueries({ queryKey: ['roteiro'] }); qc.invalidateQueries({ queryKey: ['roteiros'] })
+      qc.invalidateQueries({ queryKey: ['roteiro'] }); qc.invalidateQueries({ queryKey: ['roteiros'] }); qc.invalidateQueries({ queryKey: ['sandbox-cenarios'] })
       avisarOk(r.onde === 'banco' ? 'Salvo na Central' : 'Salvo neste navegador (tabela do banco ainda não criada)')
-    } catch (e) { setMsg((e as Error).message) } finally { setSalvando(false) }
+      return r.onde === 'banco' ? r.id : null
+    } catch (e) { setMsg((e as Error).message); return null } finally { setSalvando(false) }
+  }
+  /** Para levar o mapa a um roteiro: precisa estar salvo no banco (salva antes, se tiver mudança). */
+  async function garantirSalvo(): Promise<string | null> {
+    if (vazio) { setMsg('Monte algo no mapa antes de usar num roteiro'); return null }
+    if (!naoSalvo && /^[0-9a-f-]{36}$/i.test(id)) return id
+    return salvarAgora()
   }
   const salvarRef = useRef(salvarAgora)
   salvarRef.current = salvarAgora
@@ -501,11 +509,12 @@ export function Sandbox() {
       {/* barra de cima: arquivo à esquerda, histórico, salvar à direita */}
       <div className="flex items-center gap-3 border-b border-borda px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
-          <BarraRoteiro cenaId={id} onIr={(t) => setUrl({ cena: t })} />
+          <AbasSandbox />
+          <BarraRoteiro cenaId={id} onIr={(t) => setUrl({ cena: t })} garantirSalvo={garantirSalvo} onErro={setMsg} />
           <input
             aria-label="Nome do cenário" value={cena.nome} maxLength={60} placeholder="Nome do cenário"
             onChange={(e) => setHist((h) => ({ ...h, atual: { ...h.atual, nome: e.target.value } }))}
-            className="w-56 min-w-0 rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-semibold hover:border-borda focus:border-osso-2 focus:outline-none"
+            className="w-40 min-w-0 rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-semibold xl:w-56 hover:border-borda focus:border-osso-2 focus:outline-none"
           />
           <span className={`hud flex items-center gap-1.5 whitespace-nowrap ${naoSalvo && !vazio ? 'text-alerta' : 'text-apagado'}`}>
             <span className={`size-1.5 rounded-full ${naoSalvo && !vazio ? 'bg-alerta' : 'bg-osso-2/50'}`} />
@@ -513,7 +522,7 @@ export function Sandbox() {
           </span>
         </div>
         <div className="flex items-center gap-1 border-l border-borda pl-3">
-          <Botao titulo="Desfazer (Ctrl+Z)" onClick={() => setHist(desfazer)} off={!hist.passado.length}>↶ Desfazer</Botao>
+          <Botao titulo="Desfazer (Ctrl+Z)" onClick={() => setHist(desfazer)} off={!hist.passado.length}>↶<span className="hidden xl:inline"> Desfazer</span></Botao>
           <Botao titulo="Refazer (Ctrl+Y)" onClick={() => setHist(refazer)} off={!hist.futuro.length}>↷</Botao>
         </div>
         <span className="flex-1" />
