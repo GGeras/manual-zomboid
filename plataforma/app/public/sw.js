@@ -1,5 +1,6 @@
 // Service worker da Central (PWA). Abre como programa e sem rede mostra a última versão da casca.
 // Dados (Supabase) nunca passam pelo cache: sempre da rede, com o login de sempre.
+// Caches mz-* são da memória local da tela (src/memoria.ts: prévias, modelos e últimas respostas): o worker não mexe neles.
 const CASCA = 'central-casca-v1'
 const ARQUIVOS = 'central-arquivos-v1'
 
@@ -8,7 +9,7 @@ self.addEventListener('install', (e) => {
 })
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CASCA && k !== ARQUIVOS).map((k) => caches.delete(k)))).then(() => self.clients.claim()))
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CASCA && k !== ARQUIVOS && !k.startsWith('mz-')).map((k) => caches.delete(k)))).then(() => self.clients.claim()))
 })
 
 // a tela pede para trocar de versão (botão "Atualizar" na barra de status)

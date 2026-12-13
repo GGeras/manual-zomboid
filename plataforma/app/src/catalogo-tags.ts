@@ -39,7 +39,7 @@ export const TAGS: Tag[] = [
   { id: 'posicao', nome: 'Posição', cats: NO_MUNDO, onde: 'parâmetros do item (arquivo indicado)' },
   { id: 'rotacao', nome: 'Rotação', cats: NO_MUNDO, onde: 'parâmetros do item (arquivo indicado)' },
   { id: 'escala', nome: 'Escala', cats: [...MALHA, 'efeito'], onde: 'parâmetros do item (arquivo indicado)' },
-  { id: 'intensidade', nome: 'Intensidade', cats: ['efeito', 'clima'], onde: 'parâmetros do efeito/clima (arquivo indicado): quantidade, opacidade, cor' },
+  { id: 'intensidade', nome: 'Intensidade', cats: ['efeito', 'clima', 'filtro', 'ceu'], onde: 'parâmetros do efeito/clima (arquivo indicado): quantidade, opacidade, cor' },
   // lugar
   { id: 'ambiente', nome: 'Ambientação', cats: ['cenario', 'clima', 'textura'], onde: 'cenarios.js / tiles.js — lugar aprovado é travado (canal/lugares-de-gravacao.md); avisar o Jose' },
   { id: 'elementos', nome: 'Falta / sobra', cats: ['cenario'], onde: 'cenarios.js (função do lugar) — só elemento que existe no jogo; lugar aprovado é travado' },
@@ -54,6 +54,10 @@ export const TAGS: Tag[] = [
   // geral
   { id: 'luz', nome: 'Luz / câmera', cats: COM_LUZ, onde: 'prévia (catalogo.js) — avisar o Jose, não mexer sozinho' },
   { id: 'fiel', nome: 'Fidelidade', onde: 'comparar com o jogo (pasta media); corrigir só o que diverge' },
+  // vozes, céu e filtro dos vídeos 3D (13/12)
+  { id: 'voz', nome: 'Voz', cats: ['personagem', 'voz'], onde: 'canal/vozes.json: no personagem, "[Voz] voz.<id>" = vínculo (python plataforma/scripts/catalogo_central.py --vozes grava em personagens); na voz, a configuração do ElevenLabs' },
+  { id: 'ceu', nome: 'Céu', cats: ['ceu'], onde: 'projeto/ceu.js → CEUS (cores, sol, nuvens, estrelas, bruma); copiar para plataforma/app/src/sandbox/ceu.js' },
+  { id: 'look', nome: 'Cor / look', cats: ['filtro'], onde: 'projeto/cinema/looks.json (pos.py aplica); copiar para plataforma/app/src/sandbox/looks.json' },
 ]
 
 // Marcas do item no catálogo: não pedem ajuste no código, pedem limpar o catálogo. Justificativa obrigatória.

@@ -51,6 +51,19 @@ export type OpcoesMontagem = {
   sprite?: (nome: string) => SpriteTile | null
   lugar?: (nome: string) => THREE.Object3D | null
   selecionado?: string | null
+  /** Paredes da montagem anterior (o visor guarda): a que não mudou volta pronta, sem refazer geometria. */
+  paredes?: CacheParedes
+}
+/** Parede montada por chave (lugar, textura, abertura, desenho carregado, visível). Geometria marcada como compartilhada: quem tira do cache libera. */
+export type CacheParedes = Map<string, { g: THREE.Object3D }>
+
+function chaveDaParede(p: Parede, sprite: ((n: string) => SpriteTile | null) | undefined, visivel: boolean) {
+  const def = TEXTURAS_PAREDE[p.tex]
+  const n = p.lado === 'o' ? 0 : 1
+  const janela = p.abertura === 'janela' ? def?.sprites[n + 3] : ''
+  const nome = def ? janela || def.sprites[n] : null
+  const s = nome ? sprite?.(nome) ?? null : null
+  return `${p.andar}|${p.x}|${p.z}|${p.lado}|${p.tex}|${p.abertura ?? ''}|${s ? s.tex.uuid : '-'}|${visivel ? 1 : 0}`
 }
 
 const cacheSprite = new Map<string, THREE.Material>()
@@ -121,8 +134,27 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
     raiz.add(g.andar > topo ? fantasma(im) : im)
   }
 
-  // paredes
-  for (const p of c.paredes) raiz.add(p.andar <= topo ? montarParede(p, op.sprite) : fantasma(montarParede(p)))
+  // paredes (com cache: só a que mudou é refeita; as que saíram da cena são liberadas)
+  const usadas = new Set<string>()
+  for (const p of c.paredes) {
+    const visivel = p.andar <= topo
+    if (!op.paredes) { raiz.add(visivel ? montarParede(p, op.sprite) : fantasma(montarParede(p))); continue }
+    const k = chaveDaParede(p, visivel ? op.sprite : undefined, visivel)
+    let e = op.paredes.get(k)
+    if (!e) {
+      const g = visivel ? montarParede(p, op.sprite) : fantasma(montarParede(p))
+      g.traverse((m) => { const g2 = (m as THREE.Mesh).geometry; if (g2) g2.userData.compartilhado = true })
+      e = { g }
+      op.paredes.set(k, e)
+    }
+    usadas.add(k)
+    raiz.add(e.g)
+  }
+  if (op.paredes) for (const [k, e] of op.paredes) if (!usadas.has(k)) {
+    e.g.removeFromParent()
+    e.g.traverse((m) => (m as THREE.Mesh).geometry?.dispose())
+    op.paredes.delete(k)
+  }
 
   // lugar pronto (episódios), no centro do terreno
   const lugar = c.lugar ? op.lugar?.(c.lugar) : null
@@ -157,6 +189,7 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
       frente.position.set(0, mk.altura + 0.03, -o.d * 0.45)
       g.add(caixa, frente)
     }
+    g.userData.altura = altura   // contorno da seleção (visor)
     const fonte = !o.apagada ? fonteDeLuz(o.item) : null
     if (fonte) fontes.push({ g, f: fonte, altura, ceu: ceuEm(ceu, c, o.x + o.w / 2, o.z + o.d / 2, o.andar) })
     if (o.uid === op.selecionado) g.add(contorno(o, altura))

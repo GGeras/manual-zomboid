@@ -11,28 +11,13 @@ conferir o resultado com  python ../ferramentas/medir_video.py saida.mp4.
 """
 import sys, subprocess, json, numpy as np
 
-CELULAR = "curves=master='0/0 0.07/0.15 0.22/0.40 0.5/0.69 0.75/0.87 1/0.98'"   # v2 (Bruno 13/12): levanta sombras e meios-tons, preto puro
+import os
+_LOOKS = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'cinema', 'looks.json'), encoding='utf-8'))
+CELULAR = "curves=master='%s'" % _LOOKS['celular']   # v2 (Bruno 13/12): levanta sombras e meios-tons, preto puro
 
-# cada look: halo (halation nas luzes), base (curva de contraste), cor (colorbalance), sat, contraste, aberração (px), vinheta, grão, extra
-LOOKS = {
-    'chuva-fria': dict(desc='dia de chuva: sombras frias, altas quentes, preto levantado (o curta Perdido na mata)',
-                       halo=.35, base="0/0.03 0.2/0.22 0.5/0.58 0.8/0.88 1/0.98", cor="rs=-0.04:bs=0.05:rm=0.01:bm=-0.01:rh=0.05:gh=0.02:bh=-0.03",
-                       sat=.86, contraste=1.04, aberracao=2, vinheta=.32, grao=6),
-    'noite':      dict(desc='noite: azul nas sombras, luzes quentes com halo forte, menos cor, vinheta forte',
-                       halo=.5, base="0/0.02 0.25/0.27 0.5/0.6 0.8/0.87 1/0.97", cor="rs=-0.04:bs=0.05:rm=-0.01:bm=0.01:rh=0.05:gh=0.02:bh=-0.03",
-                       sat=.8, contraste=1.06, aberracao=2, vinheta=.42, grao=7),
-    'fogueira':   dict(desc='noite na mata com a fogueira como luz (curta Helicóptero v3): o noite com sombras um pouco levantadas e vinheta mais leve',
-                       halo=.5, base="0/0.02 0.25/0.3 0.5/0.63 0.8/0.89 1/0.97", cor="rs=-0.04:bs=0.05:rm=-0.01:bm=0.01:rh=0.05:gh=0.02:bh=-0.03",
-                       sat=.8, contraste=1.05, aberracao=2, vinheta=.3, grao=7),
-    'dia-quente': dict(desc='dia aberto, calor do apocalipse: tons quentes e secos, contraste mais duro',
-                       halo=.22, base="0/0.02 0.25/0.28 0.5/0.61 0.8/0.88 1/1", cor="rs=0.03:bs=-0.02:rm=0.03:bm=-0.03:rh=0.03:bh=-0.04",
-                       sat=.95, contraste=1.08, aberracao=1, vinheta=.28, grao=5),
-    'lembranca':  dict(desc='lembrança/flashback: pouca cor, quente, macio, preto bem levantado, grão forte',
-                       halo=.45, base="0/0.08 0.25/0.3 0.5/0.56 0.8/0.84 1/0.95", cor="rs=0.04:bs=-0.04:rm=0.05:bm=-0.04:rh=0.05:bh=-0.05",
-                       sat=.5, contraste=.96, aberracao=3, vinheta=.45, grao=10, extra='gblur=sigma=0.8'),
-    'neutro':     dict(desc='sem cor de cinema: só a curva de celular, vinheta leve e grão (a luz da cena já faz tudo)',
-                       halo=0, base=None, cor=None, sat=1, contraste=1, aberracao=0, vinheta=.25, grao=4),
-}
+# cada look (cinema/looks.json, 13/12 — fonte única com a Sandbox e o catálogo filtro.<id>): halo (halation nas luzes), base (curva de contraste),
+# cor (colorbalance), sat, contraste, aberração (px), vinheta, grão, extra
+LOOKS = _LOOKS['looks']
 
 def grade(nome):
     L = LOOKS[nome]; f = []

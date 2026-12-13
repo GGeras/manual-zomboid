@@ -188,6 +188,8 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     else if (cena.clima === 'neve') { CN.neve(px, pz, f); CN.clima('neve'); }
     else if (cena.clima === 'neblina') CN.neblina(f, .7, { at: [px, 0, pz] });
     else if (cena.clima === 'calor') CN.calor(f, 1); });
+  // céu 360° (ceu.js, 13/12): só com take guardado (câmera livre olha o horizonte); a cor de cinema (look) é do pos.py
+  if (cena.ceu && take) { const CEU = await import('./ceu.js'); if (CEU.CEUS[cena.ceu]) CEU.aplicarCeu(THREE, scene, cena.ceu, { largura: 2048 }); }
   const camera = () => {
     if (!take) return false;
     const [px, py, pz] = take.pos, [tx, ty, tz] = take.alvo;
