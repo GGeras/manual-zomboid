@@ -23,11 +23,10 @@ Arquivos: `projeto/epferro.plano.json` (planos), `epferro.js` (mundo), `epferro.
 | 3 | 13–18,5 s | frente | levanta devagar, enxuga a testa | esforço, suspiro |
 | 4 | 18,5–21,5 s | rosto | o alarme do carro dispara, faróis piscando; susto | alarme do jogo |
 | 5 | 21,5–24,5 s | zumbi | pelos olhos de um zumbi que sai do meio das carcaças | gemidos, passos |
-| 6 | 24,5–27,6 s | longe (atrás dele) | são só 3: alívio, firma a chave e vai até o 1º | suspiro, passos |
-| 7 | 27,6–30,2 s | andando (1ª pessoa) | anda pelo corredor das carcaças até o 1º zumbi e golpeia | passos, golpe, pancada |
-| 8 | 30,2–33,4 s | fixo (tripé, 3ª pessoa) | vai até o 2º, que sai de trás da picape, e golpeia; o 3º entra pelo portão | passos, golpe, pancada |
-| 9 | 33,4–36,4 s | zumbi (atrás do 3º) | corre até o 3º, vindo de frente para a câmera, e golpeia | corrida, golpe, corpo no chão |
-| 10 | 36,4–39,4 s | fixo | os três no chão, cada um num lugar, sangue no chão e na roupa; respira, olha os corpos e volta para a bateria | respiração, passos |
-| 11 | 39,4–51 s | longe (sobe) | ele se abaixa para pegar a bateria; a câmera sobe: uma horda enorme vem para o ferro-velho pela areia e pela rodovia; preto | alarme do jogo, horda |
+| 6 | 24,5–30,2 s | andando (1ª pessoa) | alívio, firma a chave e anda até o 1º zumbi vendo os próprios braços e a chave; golpeia | suspiro, passos, golpe, pancada |
+| 7 | 30,2–33,4 s | cima (3ª pessoa alta, inclinada) | vai até o 2º, que sai pela porta do galpão, e golpeia; o 3º entra pelo portão | passos, golpe, pancada |
+| 8 | 33,4–36,4 s | zumbi (atrás do 3º) | corre até o 3º, vindo de frente para a câmera, e golpeia | corrida, golpe, corpo no chão |
+| 9 | 36,4–39,4 s | fixo | os três no chão, cada um num lugar, sangue no chão e na roupa; respira, olha os corpos e volta para a bateria | respiração, passos |
+| 10 | 39,4–51 s | longe (sobe) | ele se abaixa para pegar a bateria; a câmera sobe com ele no centro: grupos de zumbis (tamanhos e passos diferentes) chegam de todos os lados, param no alambrado e batem; os da rodovia entram pelo portão; preto | alarme do jogo, horda |
 
 A virada: o alívio de serem só três; o alarme continua tocando e chama a horda.

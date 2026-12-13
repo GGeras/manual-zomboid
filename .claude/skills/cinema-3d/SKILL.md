@@ -44,15 +44,17 @@ run(takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } }
 ### Câmeras (`projeto/cinema/cameras.js`, padrão = o curta aprovado)
 | nome | para quê | parâmetros principais (padrão) |
 |---|---|---|
-| `longe` | mapa/estabelecer o lugar | `dist` [24,11], `altura` [12.5,6.2], `lente` 46, `recuo` 0 |
+| `longe` | mapa/estabelecer o lugar; grua que sobe no fim | `dist` [24,11], `altura` [12.5,6.2], `lente` 46, `recuo` 0, `alvoY` (aceita [início, fim]), `rumo` (rad; direção fixa, null = atrás dele) |
 | `lado` | 3ª pessoa baixa de lado (parado, sentado) | `lado` [2.4,1.9], `frente` 1.1, `lente` 38 |
 | `frente` | 3ª pessoa de frente baixa (levantar, encarar) | `dist` [2.6,2.2], `altura` .45, `alvoY` [.6,1.2], `lente` 46 |
 | `rosto` | close no rosto | `dist` [1.45,1.15], `lente` 38 |
 | `medo` | fecha, lente fecha, tremor sobe aos poucos | `dist` [2.9,1.6], `lente` [44,34], `treme` [.004,.016] |
 | `olhos` | 1ª pessoa parado/sentado | `pitch` -.42, `movimentos` [[quadro, duração, yaw, pitch]…], `lente` 74 |
-| `andando` | 1ª pessoa andando (ombros e botas) | `pitch` -1.1, `balanco` .08, `lente` 86 |
+| `andando` | 1ª pessoa andando (ombros e botas; com `pitch` ~-.34 vê os braços e a arma) | `pitch` -1.1, `balanco` .08, `lente` 86, `zumbi` (índice: o olhar vira para ele), `encara` .85 |
+| `cima` | 3ª pessoa alta e inclinada, de trás e de lado (luta vista de cima) | `atras` 3.4, `lado` 1.8, `altura` 4.6, `frente` 1, `rumo` (rad), `giro` (inclina a imagem, rad), `lente` 44 |
 | `zumbi` | pelos olhos de um zumbi | `zumbi` (índice), `lente` [40,32] |
 | `fixo` | tripé num ponto do lugar, mirando o personagem (com `olho2`: travelling) | `olho` [x, altura, z] (mapa, com `k.ponto`), `alvoY`, `lente` 40 |
+`k.olhar(olho, alvo, f, lente, mao, giro)`: `giro` gira a imagem (roll). Arma na mão em 1ª pessoa: `pz.js` aceita `mix[6]` = tronco do clipe que sai (a guarda não pula na troca de clipe); esconder só `Bip01_Head` (o pescoço leva os ombros e os braços junto).
 Câmera nova: só se nenhuma serve. Entra em `cameras.js` (nome + padrão) para o próximo vídeo usar.
 
 ### Looks (`python projeto/pipeline/cinema.py --looks`)
