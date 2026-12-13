@@ -51,6 +51,10 @@ export type Cena = {
   /** Lugar pronto dos episódios (cenarios.js) no centro do terreno. */
   lugar?: string
   clima?: Clima
+  /** Céu 360° dos vídeos 3D (id de ceu.js); sem o campo = fundo liso da hora. */
+  ceu?: string
+  /** Filtro de cinema (id de cinema/looks.json); sem o campo = sem filtro. */
+  look?: string
   largura: number
   profundidade: number
   andares: number
@@ -462,6 +466,8 @@ export function lerCena(texto: string): Cena {
     camera: lerCamera(c.camera),
     ...(typeof c.lugar === 'string' && c.lugar in LUGARES ? { lugar: c.lugar } : {}),
     ...(typeof c.clima === 'string' && c.clima in CLIMAS ? { clima: c.clima } : {}),
+    ...(typeof c.ceu === 'string' && /^[\w-]{1,40}$/.test(c.ceu) ? { ceu: c.ceu } : {}),
+    ...(typeof c.look === 'string' && /^[\w-]{1,40}$/.test(c.look) ? { look: c.look } : {}),
   }
   cena = definirAndares(cena, c.andares)
   for (const p of c.pisos) if (num(p?.x) && num(p.z) && typeof p.tex === 'string') cena = pintarPiso(cena, p, p, p.andar ?? 0, p.tex)

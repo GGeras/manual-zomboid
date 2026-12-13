@@ -11,28 +11,13 @@ conferir o resultado com  python ../ferramentas/medir_video.py saida.mp4.
 """
 import sys, subprocess, json, numpy as np
 
-CELULAR = "curves=master='0/0 0.07/0.15 0.22/0.40 0.5/0.69 0.75/0.87 1/0.98'"   # v2 (Bruno 13/12): levanta sombras e meios-tons, preto puro
+import os
+_LOOKS = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'cinema', 'looks.json'), encoding='utf-8'))
+CELULAR = "curves=master='%s'" % _LOOKS['celular']   # v2 (Bruno 13/12): levanta sombras e meios-tons, preto puro
 
-# cada look: halo (halation nas luzes), base (curva de contraste), cor (colorbalance), sat, contraste, aberração (px), vinheta, grão, extra
-LOOKS = {
-    'chuva-fria': dict(desc='dia de chuva: sombras frias, altas quentes, preto levantado (o curta Perdido na mata)',
-                       halo=.35, base="0/0.03 0.2/0.22 0.5/0.58 0.8/0.88 1/0.98", cor="rs=-0.04:bs=0.05:rm=0.01:bm=-0.01:rh=0.05:gh=0.02:bh=-0.03",
-                       sat=.86, contraste=1.04, aberracao=2, vinheta=.32, grao=6),
-    'noite':      dict(desc='noite: azul nas sombras, luzes quentes com halo forte, menos cor, vinheta forte',
-                       halo=.5, base="0/0.02 0.25/0.27 0.5/0.6 0.8/0.87 1/0.97", cor="rs=-0.04:bs=0.05:rm=-0.01:bm=0.01:rh=0.05:gh=0.02:bh=-0.03",
-                       sat=.8, contraste=1.06, aberracao=2, vinheta=.42, grao=7),
-    'dia-quente': dict(desc='dia aberto, calor do apocalipse: tons quentes e secos, contraste mais duro',
-                       halo=.22, base="0/0.02 0.25/0.28 0.5/0.61 0.8/0.88 1/1", cor="rs=0.03:bs=-0.02:rm=0.03:bm=-0.03:rh=0.03:bh=-0.04",
-                       sat=.95, contraste=1.08, aberracao=1, vinheta=.28, grao=5),
-    'por-do-sol': dict(desc='fim de tarde no deserto (curta Ferro-velho): sombras azuladas, luz laranja com halo, contraste de cinema',
-                       halo=.3, base="0/0.02 0.22/0.21 0.5/0.52 0.8/0.85 1/0.98", cor="rs=-0.05:gs=0.0:bs=0.06:rm=0.03:bm=-0.03:rh=0.06:gh=0.02:bh=-0.05",
-                       sat=1.0, contraste=1.06, aberracao=1, vinheta=.34, grao=5),
-    'lembranca':  dict(desc='lembrança/flashback: pouca cor, quente, macio, preto bem levantado, grão forte',
-                       halo=.45, base="0/0.08 0.25/0.3 0.5/0.56 0.8/0.84 1/0.95", cor="rs=0.04:bs=-0.04:rm=0.05:bm=-0.04:rh=0.05:bh=-0.05",
-                       sat=.5, contraste=.96, aberracao=3, vinheta=.45, grao=10, extra='gblur=sigma=0.8'),
-    'neutro':     dict(desc='sem cor de cinema: só a curva de celular, vinheta leve e grão (a luz da cena já faz tudo)',
-                       halo=0, base=None, cor=None, sat=1, contraste=1, aberracao=0, vinheta=.25, grao=4),
-}
+# cada look (cinema/looks.json, 13/12 — fonte única com a Sandbox e o catálogo filtro.<id>): halo (halation nas luzes), base (curva de contraste),
+# cor (colorbalance), sat, contraste, aberração (px), vinheta, grão, extra
+LOOKS = _LOOKS['looks']
 
 def grade(nome):
     L = LOOKS[nome]; f = []
@@ -58,11 +43,10 @@ def main():
     T = [float(x) for x in a[a.index('--cortes') + 1].split(',')]
     fps = int(a[a.index('--fps') + 1]) if '--fps' in a else 24
     look = a[a.index('--look') + 1] if '--look' in a else 'chuva-fria'
-    ent = int(a[a.index('--entrada') + 1]) if '--entrada' in a else 120   # fps do render (rascunho a 15 fps: render a 30, 13/12)
-    assert fps in (15, 24, 30, 60) and ent % fps == 0, 'fps: 15 (rascunho), 24, 30 ou 60; o render (--entrada) tem de ser múltiplo'
+    assert fps in (24, 30, 60), 'fps: 24, 30 ou 60 (o render sai a 120)'
     assert look in LOOKS, f'look desconhecido: {look} ({", ".join(LOOKS)})'
-    G = ent // fps; TOMA = max(1, round(G * .6))       # grupo de quadros de 120 fps por quadro de saída; obturador ~216°
-    cut120 = {ent // 30 * (round((t + .3) * 30) - 3) for t in T[1:]}   # quadro do corte a 120 fps
+    G = 120 // fps; TOMA = max(1, round(G * .6))       # grupo de quadros de 120 fps por quadro de saída; obturador ~216°
+    cut120 = {4 * (round((t + .3) * 30) - 3) for t in T[1:]}   # quadro do corte a 120 fps
     info = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,nb_frames', '-of', 'json', src]))['streams'][0]
     W, H = info['width'], info['height']; N = W * H * 3
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
@@ -81,7 +65,7 @@ def main():
             enc.stdin.write((sum(g) // len(g)).astype(np.uint8).tobytes()); g = []; n += 1
         i += 1
     enc.stdin.close(); enc.wait(); dec.wait()
-    print(f'ok: {out} ({n} quadros a {fps} fps, look {look}, de {i} a {ent} fps; cortes sem fantasma: {len(cut120)})')
+    print(f'ok: {out} ({n} quadros a {fps} fps, look {look}, de {i} a 120 fps; cortes sem fantasma: {len(cut120)})')
 
 if __name__ == '__main__':
     main()

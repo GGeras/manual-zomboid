@@ -15,6 +15,8 @@ Uso (na raiz do repo):
   python plataforma/scripts/catalogo_central.py --ajustes3d    # anotações abertas de móvel 3D -> projeto/catalogo/ajustes3d.json
       lido por projeto/pipeline/pz/moveis3d.py na próxima geração (formato errado/esticada = testa todos os formatos;
       "tipo=cama2 h=0,6" na anotação trava formato e medida). Depois: moveis3d.py --familia todas e sandbox_modelos.py.
+  python plataforma/scripts/catalogo_central.py --vozes       # vínculo voz ↔ personagem marcado na Central (anotação "[Voz] voz.<id>" no
+      personagem) -> canal/vozes.json (campo personagens) e resolve essas anotações. Depois: catalogo.py --gerar e PR.
 
 Precisa de SUPABASE_SECRET_KEY no ambiente ou em .env na raiz (fora do git: .gitignore).
 SUPABASE_URL é opcional (padrão: projeto da Central).
@@ -360,6 +362,48 @@ def ajustes3d():
     print(f'{len(out)} móvel(is) com ajuste 3D -> projeto/catalogo/ajustes3d.json')
 
 
+VOZ = re.compile(r'^\[voz\]\s*(voz\.[\w-]+|nenhuma)', re.I)
+
+
+def aplicar_vozes(dados, pedidos):
+    """pedidos: [(personagem, 'voz.x' | 'nenhuma')] na ordem em que foram feitos (o último vale). Muda dados['vozes'][*]['personagens']."""
+    ids = {v['id'] for v in dados['vozes']}
+    final = {}
+    for pid, voz in pedidos:
+        if voz == 'nenhuma' or voz.removeprefix('voz.') in ids:
+            final[pid] = voz
+    for pid, voz in final.items():
+        for v in dados['vozes']:
+            lista = [p for p in v.get('personagens', []) if p != pid]
+            if voz != 'nenhuma' and v['id'] == voz.removeprefix('voz.'):
+                lista.append(pid)
+            v['personagens'] = sorted(lista)
+    return final
+
+
+def vozes():
+    """Anotações abertas "[Voz] voz.<id>" dos personagens -> canal/vozes.json (personagens) e resolve essas anotações."""
+    url, cab = env()
+    notas = req('GET', f'{url}/rest/v1/catalogo_notas?estado=neq.resolvida&item_id=like.personagem.*&select=id,item_id,nota&order=criado_em', cab)
+    pedidos, ids = [], []
+    for n in notas:
+        if m := VOZ.match((n['nota'] or '').strip()):
+            pedidos.append((n['item_id'], m.group(1).lower()))
+            ids.append(n['id'])
+    if not pedidos:
+        print('Nenhum pedido de voz aberto.')
+        return
+    arq = RAIZ / 'canal' / 'vozes.json'
+    dados = json.loads(arq.read_text(encoding='utf-8'))
+    final = aplicar_vozes(dados, pedidos)
+    arq.write_text(json.dumps(dados, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    for pid, voz in final.items():
+        print(f'{pid} -> {voz}')
+    lista = ','.join('"%s"' % i for i in ids)
+    req('PATCH', f'{url}/rest/v1/catalogo_revisoes?id=in.({urllib.parse.quote(lista, safe=",")})', cab, {'resolvida': True}, extra={'Prefer': 'return=minimal'})
+    print(f'{len(ids)} anotação(ões) [Voz] resolvidas. Agora: python projeto/pipeline/catalogo.py --gerar, commit e PR.')
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if '--previas' in a:
@@ -374,6 +418,8 @@ if __name__ == '__main__':
         nichos()
     elif '--ajustes3d' in a:
         ajustes3d()
+    elif '--vozes' in a:
+        vozes()
     elif '--resolver' in a:
         resolver([x for x in a if not x.startswith('--')])
     else:

@@ -59,7 +59,17 @@ Câmera nova: só se nenhuma serve. Entra em `cameras.js` (nome + padrão) para 
 
 ### Looks (`python projeto/pipeline/cinema.py --looks`)
 `chuva-fria` (chuva, sombras frias) · `noite` (azul, luzes quentes com halo) · `dia-quente` (sol, seco) · `por-do-sol` (fim de tarde: sombras azuladas, luz laranja com halo) · `lembranca` (flashback, pouca cor, grão) · `neutro` (só curva de celular).
-Todos levam a curva de celular (brilho no padrão). Look novo: entrada em `LOOKS` com nome e descrição.
+Todos levam a curva de celular (brilho no padrão). Look novo: entrada em `projeto/cinema/looks.json` (fonte única: `cinema.py`, catálogo `filtro.<id>` e a Sandbox; copiar para `plataforma/app/src/sandbox/looks.json`). Escolher vendo: Central › Catálogo › Filtros de cinema (antes × depois) ou Sandbox › Cenário › Filtro de cinema.
+
+### Roteiro com mapas da Sandbox
+Pedido "implementar o roteiro 3D …": `python plataforma/scripts/sandbox_roteiro.py <id>` → `projeto/roteiros-3d/<titulo>/`. Ler `roteiro.md`; take N = `take-NN-*.cena.json` (montar com `projeto/cena.js`), na ordem. Não mudar o mapa sem pedir; ao terminar, `--status <id> feito`.
+
+### Céu 360° (`projeto/ceu.js`)
+O jogo não tem céu: céu pintado em código (equirretangular, sem arquivo baixado). `dia-limpo` · `dia-nublado` · `chuva` · `entardecer` · `amanhecer` · `noite-lua` · `noite-escura`.
+No `epX.js`: `import { aplicarCeu } from './ceu.js'; aplicarCeu(THREE, scene, 'entardecer', { largura: 2048 })` (rascunho: 1024; `sol: {azim, elev}` acompanha o sol da cena). Cena da Sandbox com `ceu` já entra no vídeo (`cena.js`). Céu novo: entrada em `CEUS` (e copiar para `plataforma/app/src/sandbox/ceu.js`).
+
+### Vozes (`canal/vozes.json`)
+Configuração do ElevenLabs de cada voz (voice_id, modelo, velocidade, estabilidade, similaridade) e os personagens que usam cada uma. Campo nulo = não registrado: perguntar antes de gerar. Vínculo novo marcado na Central (personagem › Voz) entra com `python plataforma/scripts/catalogo_central.py --vozes`.
 
 ### Legenda (`projeto/cinema/legendas.py`)
 `layout`: linhas separadas por ` / `, `palavra:classe` (p pequeno · n normal · g grande · G enorme · H gigante), `<`/`>` desloca a linha, `~` no início = fala lenta, `"centro": true` = meio da tela.

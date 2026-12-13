@@ -1,0 +1,29 @@
+{
+ "_sobre": "Vozes do canal (ElevenLabs) e a que cada personagem do catálogo usa. Catálogo: um item voz.<id> por voz (pipeline/catalogo.py). Vínculo com personagem: na Central (Catálogo › personagem › Voz) fica uma anotação [Voz]; python plataforma/scripts/catalogo_central.py --vozes grava aqui em 'personagens'. Configuração nula = não registrada (perguntar antes de gerar). Não clonar voz (CLAUDE.md). Amostra = prévia pública do ElevenLabs.",
+ "vozes": [
+  {
+   "id": "narrador",
+   "nome": "Narrador — Jhony Tygas (Natural, Mature)",
+   "uso": "Narração de todos os vídeos de dicas (voz fixa do canal).",
+   "elevenlabs": {"voice_id": "FhdOWgf0bSw3HKWefhlq", "nome": "Jhony Tygas - Natural, Mature", "modelo": "Eleven v4", "velocidade": 1.0, "estabilidade": 45, "similaridade": 75},
+   "versoes": 2,
+   "tags": ["[sério]", "[confiante]", "[sussurrando]", "[tenso]", "[misterioso]", "[calmo]", "[animado]", "[enojado]", "[urgente]", "[pausa curta]"],
+   "legenda": null,
+   "fonte": "canal/modelo-voz-elevenlabs.md",
+   "amostra": "https://storage.googleapis.com/eleven-public-prod/database/workspace/34dc3fc66d864db298afd84ab762448b/voices/FhdOWgf0bSw3HKWefhlq/a3e3194c-fcc9-420f-936e-f98bc047fc4d.mp3",
+   "personagens": []
+  },
+  {
+   "id": "lax-whisper",
+   "nome": "Lax Whisper (grave, rouco, misterioso)",
+   "uso": "Curtas/histórias 3D. Curta \"Perdido na mata\": ele (estilo firme) e a outra voz na cabeça (estilo sussurro, 1,5 semitom mais grave, abafada).",
+   "elevenlabs": {"voice_id": "EeTjZnu1OfgjhGKT6ywY", "nome": "Lax Whisper", "modelo": null, "velocidade": null, "estabilidade": null, "similaridade": null},
+   "versoes": 1,
+   "tags": [],
+   "legenda": "firme / sussurro (projeto/cinema/legendas.py)",
+   "fonte": "CHANGELOG 12/12–13/12 (curta Perdido na mata v5–v11)",
+   "amostra": "https://storage.googleapis.com/eleven-public-prod/database/user/9BSPmhBJkheqxBPDvE6kddOa9rF3/voices/EeTjZnu1OfgjhGKT6ywY/zB5leEXmDfC0LBaszWXp.mp3",
+   "personagens": []
+  }
+ ]
+}

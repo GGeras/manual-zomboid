@@ -69,6 +69,10 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - Reextrair só alguns clipes (PC com o jogo): `ferramentas\reextrair-clips.bat s_eatbowl cow_eat ...` (humanos e animais; o resto do `models.js`/`animais.js` fica igual). Depois `catalogo.bat` com os itens.
   - Clipes aprovados não foram reextraídos (continuam com o tempo antigo).
 
+## Vozes, céus 360° e filtros de cinema (13/12)
+- `voz.<id>` de `canal/vozes.json`, `ceu.<id>` de `CEUS` em `ceu.js` e `filtro.<id>` de `cinema/looks.json`. Sem render: a Central mostra a prévia ao vivo (amostra da voz no ElevenLabs, céu 360° para arrastar, filtro antes × depois numa imagem do catálogo).
+- Personagem: `parametros` traz a ficha (peças do humanPZ), o tipo (`dicas` = fixo, regra 3; `curta` = livre, regra 17) e a voz. Na Central, o painel do personagem mostra a ficha e troca a voz (anotação `[Voz] voz.<id>`; `catalogo_central.py --vozes` grava em `canal/vozes.json`).
+
 ## Central, aba Catálogo (fase 3)
 - Endereço: https://central.manualzomboid.site/catalogo (só membro logado).
 - Na aba:
