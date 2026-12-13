@@ -9,6 +9,9 @@ import { TransformControls } from 'three/examples/jsm/controls/TransformControls
 import type { Camera, Cena, Lado, Objeto } from './cena'
 import { coletarMovimento, coletarPlacas, virarLista, type Movimento } from './modelos'
 import { FILTRO_CLIMA } from './clima'
+import { CEUS, texturaCeu } from './ceu.js'
+import { PosLook } from './look'
+import { estadoSol } from './sol'
 import { tamanhoGirado } from './cena'
 import { ALTURA_ANDAR, montarCena, montarLuz, posicionar, type CacheParedes, type OpcoesMontagem } from './montador'
 
@@ -73,6 +76,12 @@ export class Visor {
   private assinaturaPrevia = ''
   private previaComModelo = false
   onAlca: ((m: MudancaAlca) => void) | null = null
+  /** Filtro de cinema (look) e céu 360° dos vídeos 3D: prévia na Sandbox (o vídeo usa pos.py e ceu.js). */
+  private pos: PosLook
+  private ceu: string | null = null
+  private ceuChave = ''
+  private ceuTex: THREE.Texture | null = null
+  private ceuEspera = 0
 
   constructor(private canvas: HTMLCanvasElement) {
     // sem preserveDrawingBuffer: foto() desenha e lê no mesmo instante (o buffer guardado custava a cada quadro)
@@ -83,6 +92,7 @@ export class Visor {
     // a câmera andando não muda a sombra: o mapa de sombra só é refeito quando a cena muda (sombra())
     this.renderer.shadowMap.autoUpdate = false
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
+    this.pos = new PosLook(this.renderer)
     this.controles = new OrbitControls(this.camera, canvas)
     this.controles.mouseButtons = { LEFT: null as unknown as THREE.MOUSE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE }
     this.ligarVoo()
@@ -110,11 +120,11 @@ export class Visor {
       for (const f of clima) f(agora / 1000)   // chuva, neve, fogo tremendo (não muda sombra)
       if (ossos.length) this.sombra()
       if (this.placaPendente && agora - this.sombraEm > 150) { this.placaPendente = false; this.sombra() }   // a câmera parou: sombra final
-      if (this.controles.update() || this.sujo || ossos.length || clima.length) {
+      if (this.controles.update() || this.sujo || ossos.length || clima.length) {   // parado não redesenha (o grão do filtro fica parado também: custo zero)
         // placa (árvore) gira com a câmera: a sombra dela muda, mas basta refazer a cada 150 ms enquanto anda
         if (virarLista(this.placas, this.camera)) { if (agora - this.sombraEm > 150) this.sombra(); else this.placaPendente = true }
         if (this.renderer.shadowMap.needsUpdate) this.sombraEm = agora
-        this.renderer.render(this.scene, this.camera)
+        this.pos.render(this.scene, this.camera, agora / 1000)
         this.sujo = false
       }
     }
@@ -219,7 +229,9 @@ export class Visor {
       if (this.luz) { this.scene.remove(this.luz); descartar(this.luz) }
       this.luz = montarLuz(c)
       this.scene.add(this.luz)
-      this.scene.background = new THREE.Color(this.luz.userData.fundo as string)
+      this.scene.background = this.ceuTex ?? new THREE.Color(this.luz.userData.fundo as string)
+      this.ceuChave = ''
+      this.pintarCeu()
     }
     if (mudouTerreno || mudouAndar || !this.grid) this.montarGrid()
     if (mudouTerreno) this.vistaIso()
@@ -441,11 +453,41 @@ export class Visor {
     this.sujo = true
   }
 
+  /** Céu 360° e filtro de cinema da cena (ids de ceu.js e looks.json; null = sem). */
+  usarAmbiente(ceu: string | null, look: string | null) {
+    if (look !== this.pos.look) { this.pos.usar(look); this.sujo = true }
+    if (ceu !== this.ceu) { this.ceu = ceu; this.ceuChave = ''; this.pintarCeu() }
+  }
+
+  /** Repinta o céu com o sol na hora da cena (só quando muda o céu ou o sol; espera o arrasto da hora parar). */
+  private pintarCeu() {
+    clearTimeout(this.ceuEspera)
+    const c = this.ceu ? CEUS[this.ceu] : null
+    if (!c || !this.cena) {
+      if (this.ceuTex) { this.ceuTex.dispose(); this.ceuTex = null }
+      if (this.luz) this.scene.background = new THREE.Color(this.luz.userData.fundo as string)
+      this.sujo = true
+      return
+    }
+    const [x, y, z] = estadoSol(this.cena.hora, this.cena.rumo).dir
+    const sol = { azim: Math.round((Math.atan2(x, -z) * 180) / Math.PI), elev: Math.round((Math.asin(y) * 180) / Math.PI) }
+    const chave = `${this.ceu}|${sol.azim}|${sol.elev}`
+    if (chave === this.ceuChave) return
+    this.ceuEspera = window.setTimeout(() => {
+      this.ceuChave = chave
+      const t = texturaCeu(THREE, c, { largura: 1024, sol })
+      this.ceuTex?.dispose()
+      this.ceuTex = t
+      this.scene.background = t
+      this.sujo = true
+    }, this.ceuTex ? 150 : 0)
+  }
+
   /** PNG do quadro atual (miniatura do cenário). */
   foto(): string {
     virarLista(this.placas, this.camera)
     this.renderer.shadowMap.needsUpdate = true
-    this.renderer.render(this.scene, this.camera)
+    this.pos.render(this.scene, this.camera)
     return this.canvas.toDataURL('image/png')   // logo depois de desenhar: o buffer ainda está lá
   }
 
@@ -458,6 +500,9 @@ export class Visor {
     descartar(this.scene)
     for (const { g } of this.paredes.values()) liberarTudo(g)
     this.paredes.clear()
+    clearTimeout(this.ceuEspera)
+    this.ceuTex?.dispose()
+    this.pos.descartar()
     this.renderer.dispose()
   }
 }

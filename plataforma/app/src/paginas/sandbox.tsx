@@ -21,6 +21,8 @@ import { animacoesDaFigura, aoCarregarSprite, aquecer, carregarLugar, modeloDoIt
 import { ALTURA_ANDAR } from '../sandbox/montador'
 import { fonteDeLuz } from '../sandbox/luzes'
 import { Visor, type ModoAlca, type Ponto, type Previa } from '../sandbox/visor'
+import { CEUS } from '../sandbox/ceu.js'
+import { LOOKS } from '../sandbox/look'
 import type * as THREE from 'three'
 
 type Ferramenta = 'selecionar' | 'piso' | 'parede' | 'porta' | 'janela' | 'objeto' | 'apagar'
@@ -195,6 +197,8 @@ export function Sandbox() {
     })
     for (const k of copias.current.keys()) if (!vivos.has(k)) copias.current.delete(k)
   }, [cena, andar, modelos, spritesVersao, lugarCopia])
+  // céu 360° e filtro de cinema (prévia do vídeo 3D)
+  useEffect(() => { visor.current?.usarAmbiente(cena.ceu && CEUS[cena.ceu] ? cena.ceu : null, cena.look && LOOKS[cena.look] ? cena.look : null) }, [cena.ceu, cena.look])
   // selecionar não remonta a cena: só o contorno e a alça
   useEffect(() => { visor.current?.selecionar(sel) }, [sel, cena])
   // alça 3D: só com Selecionar; o fim do arrasto grava posição, altura e giro (com histórico)
@@ -456,6 +460,10 @@ export function Sandbox() {
     const n = redimensionarTerreno(cena, Math.max(cena.largura, TERRENO_LUGAR.largura), Math.max(cena.profundidade, TERRENO_LUGAR.profundidade))
     aplicar({ ...n, lugar: nome })
   }
+  function escolherCampo(k: 'ceu' | 'look', v: string) {
+    const { [k]: _, ...sem } = cena
+    aplicar(v ? { ...sem, [k]: v } : sem)
+  }
   function escolherClima(nome: string) {
     const { clima: _, ...sem } = cena
     aplicar(nome ? { ...sem, clima: nome as Clima } : sem)
@@ -646,6 +654,20 @@ export function Sandbox() {
                   className="w-full rounded-md border border-borda bg-noite px-2 py-1 text-xs">
                   <option value="">Normal</option>
                   {Object.entries(CLIMAS).map(([k, nome]) => <option key={k} value={k}>{nome}</option>)}
+                </select>
+              </Linha>
+              <Linha rotulo="Céu 360°" ajuda="vídeo 3D: céu pintado em código (ceu.js); o sol segue a hora">
+                <select value={cena.ceu ?? ''} onChange={(e) => escolherCampo('ceu', e.target.value)}
+                  className="w-full rounded-md border border-borda bg-noite px-2 py-1 text-xs">
+                  <option value="">Liso (cor da hora)</option>
+                  {Object.entries(CEUS).map(([k, c]) => <option key={k} value={k}>{c.nome}</option>)}
+                </select>
+              </Linha>
+              <Linha rotulo="Filtro de cinema" ajuda="prévia do look do vídeo 3D; o final sai do pos.py com o mesmo nome">
+                <select value={cena.look ?? ''} onChange={(e) => escolherCampo('look', e.target.value)}
+                  className="w-full rounded-md border border-borda bg-noite px-2 py-1 text-xs" title={cena.look ? LOOKS[cena.look]?.desc : undefined}>
+                  <option value="">Sem filtro</option>
+                  {Object.entries(LOOKS).map(([k, l]) => <option key={k} value={k}>{l.nome}</option>)}
                 </select>
               </Linha>
               <Linha rotulo="Andares"><span className="text-osso-2">{cena.andares}</span><span className="hud text-apagado">(troque no canto do visor)</span></Linha>
