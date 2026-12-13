@@ -32,22 +32,31 @@ chapéu camuflado `Hat_BonnieHat_CamoGreen`, colete de caça laranja `Vest_Hunti
 camisa `Tshirt_LongSleeve_HuntingCamo`, calça `Trousers_HuntingCamo`, bota `Shoes_HikingBoots`, cabelo `Bob_Hair_ShortHat`, cavanhaque `Bob_Beard_Goatee`.
 Voz: ElevenLabs "Ronaldo Martins" (forte, 45 anos); a voz na cabeça é a mesma, sussurrada.
 
+## História (v5, Bruno 13/12)
+
+Mesmo mundo do vídeo do ferro-velho. Ele não está acampado por acaso: espera os amigos na cabana, num ponto combinado. Um deles passou a tarde
+no ferro-velho arrumando um carro; o plano era chegarem à noite e saírem juntos para uma cidade pequena, longe da metrópole. **Eles nunca chegam.**
+O barulho primeiro dá esperança ("é o carro?"); quando ele entende que é um helicóptero, gela: esse barulho puxa todos os zumbis da região. Não grita,
+não acena, não pede socorro: trava em pé olhando o céu, torcendo para ir embora. Do primeiro zumbi em diante, a história segue igual à v4.
+Detalhe de cenário: o **mapa rodoviário dobrado** ao lado da mochila (malha `Map` do jogo, `modelo.map`). Fica no ar: quem viu o ferro-velho entende
+por que eles não vêm; quem só vê este sente a ausência.
+
 ## Roteiro
 
 | # | Tempo | Câmera | Imagem | Fala | Som |
 |---|---|---|---|---|---|
 | 0 | 0–4,4 s | longe, desce do alto | Mata fechada no escuro e um só ponto de luz: a fogueira na frente da cabana. | — | vento, grilos, lobo longe, coruja; o fogo é um estalo distante |
-| 1 | 4,4–7,4 s | **marco** (fogueira) | As chamas em primeiro plano, ele sentado do outro lado do fogo. | "Mais uma noite." | fogo alto, estalos |
-| 2 | 7,4–9,2 s | lado (perfil, baixo) | O rosto laranja do fogo, a cabana atrás. | — | suspiro; rotor começa longe |
-| 3 | 9,2–11 s | rosto | Ele ouve, levanta os olhos. | "Esse barulho..." | rotor crescendo |
-| 4 | 11–12,8 s | longe, baixo, por trás | Ele pequeno no fogo, a cabana de porta aberta, a mata escura em volta. Nenhum zumbi. | — | rotor crescendo |
-| 5 | 12,8–15 s | frente | Levanta do chão olhando o céu. | "Helicóptero!" | esforço |
-| 6 | 15–18,4 s | andando (1ª pessoa) | Vai ao meio da clareira; os olhos sobem para o céu emoldurado pelas copas. | — | passos no capim, pássaros fogem |
-| 7 | 18,4–20 s | frente, rente ao chão | De baixo para cima: grita para o céu, o círculo de copas em volta. | "Ei!" | rotor chegando, eco da mata |
-| 8 | 20–21,8 s | longe, por trás | Acena no escuro, a fogueira e a cabana ao lado. | "Ei! Aqui!" | rotor perto |
-| 9 | 21,8–26,8 s | **aereo** (olhos do helicóptero, de lado) | Só a fogueira acesa no mar de copas, ele pequeno acenando. Não desce. | "Aqui embaixo!" (abafado, lá de baixo) | só o rotor: o chão some |
-| 10 | 26,8–29,8 s | rosto (outro lado) | O som some; o grito quebra. | "Volta..." | rotor indo embora |
-| 11 | 29,8–32,2 s | olhos (1ª pessoa) | O céu vazio; um mato mexe; ele vira para a trilha escura. | (na cabeça) "Ele não vai voltar." | **os grilos param**; mato; um gemido longe, abafado |
+| 1 | 4,4–7 s | **marco** (fogueira) | As chamas em primeiro plano, ele sentado do outro lado do fogo, esperando. | (na cabeça) "Anoiteceu... eles já deviam ter chegado com o carro." | suspiro; fogo alto, estalos |
+| 2 | 7–9,2 s | **marco** (o mapa) | O mapa rodoviário dobrado ao lado da mochila, aceso pelo fogo: a rota da cidade que iam pegar juntos. | — | rotor começa longe |
+| 3 | 9,2–11,6 s | rosto | Ele ouve algo longe e, por um instante, tem esperança. | "Esse barulho... é o carro?" | rotor crescendo |
+| 4 | 11,6–12,8 s | longe, baixo, por trás | Ele pequeno no fogo, olhando a trilha por onde o carro viria; a mata escura em volta. Nenhum zumbi. | — | rotor crescendo |
+| 5 | 12,8–15 s | frente | Levanta devagar olhando o céu: não é o carro. Ele gela. | "Não... não, não..." | esforço contido |
+| 6 | 15–18,4 s | andando (1ª pessoa) | Vai devagar ao meio da clareira; os olhos sobem para o céu emoldurado pelas copas. | — | passos lentos no capim, pássaros fogem |
+| 7 | 18,4–20 s | frente, rente ao chão | De baixo para cima: travado em pé olhando o céu, respiração curta. Não grita, não acena. | — | rotor chegando, respiração contida |
+| 8 | 20–21,8 s | longe, por trás | Imóvel no escuro, a fogueira e a cabana ao lado. | — | rotor perto |
+| 9 | 21,8–26,8 s | **aereo** (olhos do helicóptero, de lado) | Só a fogueira acesa no mar de copas, ele **pequeno e imóvel, sem acenar**: o oposto de quem quer ser visto. Não desce. | — | só o rotor: o chão some |
+| 10 | 26,8–29,8 s | rosto (outro lado) | Torcendo para o barulho ir embora. | "Vai embora... vai trazer eles pra cá." | rotor indo embora |
+| 11 | 29,8–32,2 s | olhos (1ª pessoa) | O céu vazio; um mato mexe; ele vira para a trilha escura. | — | **os grilos param**; mato; um gemido longe, abafado |
 | 12 | 32,2–35,4 s | **zumbi** (sobre o ombro) | O primeiro zumbi sai **devagar da neblina** pela trilha; ele, **longe**, na luz do fogo, começa a **recuar** de costas. | — | passos do zumbi, passos dele recuando |
 | 13 | 35,4–37,6 s | medo | Ele **olha para um lado e para o outro**; a câmera fecha e treme. | (na cabeça) "E não foi só ele que ouviu." | respiração curta, coração, um gemido de cada lado |
 | 14 | 37,6–39,4 s | longe, por trás | Outros saindo da mata, um de cada vez, em vários pontos do anel de árvores. | — | gemido, ambiente de zumbi baixo |
@@ -58,6 +67,7 @@ Voz: ElevenLabs "Ronaldo Martins" (forte, 45 anos); a voz na cabeça é a mesma,
 
 **Som (v4):** cada efeito num grupo com peso fixo de importância — helicóptero −1 dB, personagem −4, zumbi −5, natureza −9, fogo −13 — e um compressor
 por grupo que segura o nível; repetição controlada (cada gemido do final é um arquivo diferente, passos e coração em menor número, tom e volume variando).
+**Som (v5):** cada som no tempo certo (o `adelay` corrigido: antes, falas e grupos inteiros adiantavam e o fim ficava mudo); sem pássaros de dia nem batida sem fonte; passos lentos e respiração contida quando ele trava.
 O helicóptero é o sobrevoo do jogo (`chopper2.ogg`) como ele é: o próprio arquivo chega, passa e some (nada de envelope ou grave somados).
 
 Publicar só com o ok do Jose (personagem, voz, música `the_inevitable`, capa e textos).

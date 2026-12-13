@@ -30,6 +30,8 @@ ITENS = {
   'chao_icehockeygloves': ('Clothing/IceHockeyGloves_Ground', .32, 'auto', 'Clothes/Armor/IceHockeyGloves_Black'),
   'chao_trousers_camogreen': ('Clothing/Bob_Trousers_Ground', 1.0, 'auto', 'Clothes/Trousers_Mesh/TrousersMesh_CamoGreen'),
   'chao_bulletvest': ('Clothing/BulletVest_Ground', .6, 'auto', 'Clothes/BulletVest/Vest_BulletCamoGreen'),
+  # curta Helicóptero v5 (13/12): o mapa rodoviário dobrado no chão (item Map: WorldStaticModel = Map), ~25 cm dobrado
+  'map': ('Map', .25),
 }
 if __name__ == '__main__':
     media = sys.argv[1].rstrip('/' + chr(92)); args = sys.argv[2:]; so = args[args.index('--so') + 1:] if '--so' in args else None; todos = '--todos' in args

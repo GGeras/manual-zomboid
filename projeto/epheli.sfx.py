@@ -17,7 +17,7 @@ T = [p['t'] for p in PLANO['planos']]
 END = (round((PLANO['fim'] + .3) * F) + 24) / F
 c = lambda t: round(t + .2, 3)   # o corte do vídeo cai 0,2 s depois do t do plano (pos.py): o som muda no mesmo quadro
 CT = [c(t) for t in T]
-# 0 abertura, 1 chamas, 2 perfil, 3 rosto, 4 por trás de longe, 5 levanta, 6 1ª pessoa, 7 grito (de baixo), 8 por trás, 9 helicóptero,
+# 0 abertura, 1 chamas, 2 o mapa, 3 rosto, 4 por trás de longe, 5 levanta, 6 1ª pessoa, 7 travado (de baixo), 8 por trás, 9 helicóptero,
 # 10 rosto, 11 olhos, 12 ombro do 1º zumbi, 13 medo, 14 por trás (eles saem da mata), 15 a porta (corre, entra, fecha), 16 final
 R = lambda s: (math.sin(s * 91.7 + 17.3) * 43758.5453) % 1
 
@@ -31,14 +31,15 @@ def varia(g, arqs, tempos, db, pan=0, lp=None, sd=0, dv=2.0, tv=.05):   # repeti
     for k, t in enumerate(tempos):
         som(g, arqs[k % len(arqs)], t, db + (R(k + sd) - .5) * dv, pan=pan if not callable(pan) else pan(k), lp=lp, tom=1 + (R(k + sd + 50) - .5) * 2 * tv)
 
+# v5 (revisão): fora os pássaros de dia (à noite não fazia sentido) e a batida de porta distante (sem fonte)
+# v5 (revisão): o adelay deste ffmpeg desloca o relógio em vez de pôr silêncio; um grupo em que tudo começa tarde adiantava inteiro
+# (as falas vinham 5 s antes e o fade final caía aos 43,9 s: o fim ficava mudo). aresample=async=1:first_pts=0 depois de cada adelay põe o silêncio.
 # ---- natureza: vento sempre; grilos até o helicóptero passar (no plano dele não se ouve o chão) e calam de vez em 30,4 ----
 seg('natureza', 'Ambiente e Clima/ambientOutsideWindyNight.ogg', 0, END, -6)
 seg('natureza', 'Ambiente e Clima/ambientOutsideCricketsNight.ogg', 0, CT[9], -3); seg('natureza', 'Ambiente e Clima/ambientOutsideCricketsNight.ogg', CT[10], 30.4, -5)
 som('natureza', 'Ambiente e Clima/PZ_WolfHowl_01.wav', 1.0, -16, pan=-.6, lp=2500); som('natureza', 'Ambiente e Clima/PZ_Owl_01.wav', 3.2, -12, pan=.5)
-som('natureza', 'Ambiente e Clima/ambientOutsideDayBirds.ogg', 15.6, -12, 3.6, 18, pan=-.3)          # o rotor espanta os pássaros
 som('natureza', 'Agricultura e Pesca/bushes2.ogg', 30.8, -4, pan=-.7)                                   # depois do silêncio: o mato mexe atrás dele
 som('natureza', 'Agricultura e Pesca/bushes1.ogg', 33.2, -6, pan=.5)
-som('natureza', 'Portas e Janelas/Thumpdistant01.wav', 32.4, -12, pan=.6, lp=1500)
 
 # ---- fogo: um só som contínuo; o volume segue a câmera (perto nas chamas, longe no zumbi, nada dentro do helicóptero) ----
 FOGO = 'Ambiente e Clima/campfire.wav'
@@ -50,10 +51,11 @@ for a, b, db, lp in [(0, CT[1], -16, 3000), (CT[1], CT[2], -3, None), (CT[2], CT
 seg('fogo', 'Ambiente e Clima/PZ_Fire.wav', CT[1], CT[2], -12)                                            # estalos no close das chamas
 
 # ---- personagem: suspiro, levantar, passos (andando, recuando, correndo, piso da cabana), respiração e coração ----
-som('personagem', 'Personagem/BH_MalePlayer_SubtleSadSigh_01.ogg', 8.0, -8)
-som('personagem', 'Personagem/JL_MalePlayer_ExerciseGrunts_01.ogg', 12.9, -9, 1.4)
+som('personagem', 'Personagem/BH_MalePlayer_SubtleSadSigh_01.ogg', 4.5, -9)                           # v5: a espera (antes do pensamento)
+som('personagem', 'Personagem/JL_MalePlayer_ExerciseGrunts_01.ogg', 12.9, -13, 1.2)
 GRAMA = ['Personagem/PZ_grassFoot_01.wav']
-varia('personagem', GRAMA, [15.15 + n * .37 for n in range(9)], -9, sd=1)                             # anda até o meio da clareira
+varia('personagem', GRAMA, [15.2 + n * .55 for n in range(6)], -11, sd=1)                              # v5: vai devagar até o meio da clareira
+som('personagem', 'Personagem/male_heavybreathpanic.wav', 18.9, -15, 2.2, lp=2600)                    # trava olhando o céu: respiração curta, contida
 varia('personagem', GRAMA, [31.75 + n * .62 for n in range(5)], -13, sd=20, lp=3500)                   # recua devagar, de costas
 varia('personagem', GRAMA, [39.62 + n * .27 for n in range(4)], -7, sd=40, tv=.07)                     # corre para a cabana
 varia('personagem', ['Personagem/PZ_WoodFoot_01.wav'], [40.86, 41.1], -8, sd=60)                       # entra: piso de madeira
@@ -103,12 +105,12 @@ for k, (g, f, t, db, d, ss, rep, pn, lp, tom) in enumerate(SONS):
     tm = f'asetrate={48000 * tom:.0f},aresample=48000,' if abs(tom - 1) > .002 else ''
     ms = int(max(0, t) * 1000)
     pan = f',pan=stereo|c0={min(1, 1 - pn):.2f}*c0|c1={min(1, 1 + pn):.2f}*c1' if pn else ''
-    fil.append(f'[{k}:a]aresample=48000,aformat=channel_layouts=stereo,{cut}{tm}{f"lowpass=f={lp}," if lp else ""}volume={db}dB{pan},adelay={ms}|{ms}[a{k}]')
+    fil.append(f'[{k}:a]aresample=48000,aformat=channel_layouts=stereo,{cut}{tm}{f"lowpass=f={lp}," if lp else ""}volume={db}dB{pan},adelay={ms}|{ms},aresample=async=1:first_pts=0[a{k}]')
     grupos[g].append(f'[a{k}]')
 ns = len(SONS)
 ins += ['-i', HELI]; ih = ns
 fil.append(f"[{ih}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{END - H0},asetpts=PTS-STARTPTS,volume=-3dB,volume='{VOL}':eval=frame,"
-           f"afade=t=in:d=2,adelay={int(H0 * 1000)}|{int(H0 * 1000)}[x_heli]")
+           f"afade=t=in:d=2,adelay={int(H0 * 1000)}|{int(H0 * 1000)},aresample=async=1:first_pts=0,apad=whole_dur={END}[x_heli]")   # v5: o rotor dura o vídeo inteiro (silêncio depois do arquivo do jogo)
 grupos['heli'].append('[x_heli]')
 # cada grupo: soma, compressor do grupo (segura picos e o nível fica estável) e o peso de importância
 for g, rot in grupos.items():
@@ -119,16 +121,16 @@ MUS = 'assets/music/the_inevitable.ogg'; ins += ['-i', MUS]; im = ns + 1
 for a, *_ in FALAS: ins += ['-i', f'out/heli-voz/{a}.wav']
 for j, (a, t0, _) in enumerate(FALAS):
     ms = int(t0 * 1000); src = f'[{im + 1 + j}:a]aresample=48000,aformat=channel_layouts=stereo,volume={GV[a]:.2f}dB,highpass=f=90,lowpass=f=9500,afade=t=in:d=0.03'
-    if a == 'a5': fil.append(f'{src},lowpass=f=1600,volume=-9dB,aecho=0.8:0.7:260|600:0.35|0.2,adelay={ms}|{ms}[v{j}]')   # ouvido lá de cima, dentro do rotor
-    elif a in GRITOS: fil.append(f'{src},aecho=0.8:0.6:180|420:0.28|0.16,adelay={ms}|{ms}[v{j}]')
-    elif a[0] == 'a': fil.append(f'{src},aecho=0.8:0.5:60:0.12,adelay={ms}|{ms}[v{j}]')
+    if a == 'a5': fil.append(f'{src},lowpass=f=1600,volume=-9dB,aecho=0.8:0.7:260|600:0.35|0.2,adelay={ms}|{ms},aresample=async=1:first_pts=0[v{j}]')   # ouvido lá de cima, dentro do rotor
+    elif a in GRITOS: fil.append(f'{src},aecho=0.8:0.6:180|420:0.28|0.16,adelay={ms}|{ms},aresample=async=1:first_pts=0[v{j}]')
+    elif a[0] == 'a': fil.append(f'{src},aecho=0.8:0.5:60:0.12,adelay={ms}|{ms},aresample=async=1:first_pts=0[v{j}]')
     else:   # a voz na cabeça: sussurro colado no ouvido, um pouco mais grave
-        fil.append(f'{src},asetrate=48000*0.94,aresample=48000,atempo=1.064,pan=stereo|c0=0.55*c0|c1=1.0*c1,aecho=0.8:0.5:55|130:0.18|0.1,adelay={ms}|{ms}[v{j}]')
+        fil.append(f'{src},asetrate=48000*0.94,aresample=48000,atempo=1.064,pan=stereo|c0=0.55*c0|c1=1.0*c1,aecho=0.8:0.5:55|130:0.18|0.1,adelay={ms}|{ms},aresample=async=1:first_pts=0[v{j}]')
 fil.append(''.join(f'[v{j}]' for j in range(len(FALAS))) + f'amix=inputs={len(FALAS)}:normalize=0,apad=whole_dur={END},atrim=0:{END},asplit=2[v][vk]')
 fil.append('[s0][vk]sidechaincompress=threshold=0.04:ratio=3:attack=30:release=450:makeup=1[s]')   # os efeitos abaixam sob a voz
 fil.append(f"[{im}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{END},volume={-33 - _lufs(MUS, END):.2f}dB,"
            f"volume='if(lt(t,{HPICO0}),0.55,if(lt(t,{HPICO1}),0.15,if(lt(t,{CT[16]}),0.6,1)))':eval=frame,afade=t=in:d=3,afade=t=out:st={FIM - 1:.2f}:d={FIM_D + 1:.2f}[m]")
-fil.append(f'[v][s][m]amix=inputs=3:normalize=0,afade=t=out:st={FIM:.2f}:d={FIM_D:.2f}:curve=qsin,alimiter=limit=0.84:attack=3:release=60[o]')
+fil.append(f'[v][s][m]amix=inputs=3:normalize=0:duration=longest,asetpts=N/SR/TB,afade=t=out:st={FIM:.2f}:d={FIM_D:.2f}:curve=qsin,alimiter=limit=0.84:attack=3:release=60[o]')
 os.makedirs('out', exist_ok=True); TMP = 'out/heli-mix-bruto.wav'
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *ins, '-filter_complex', ';'.join(fil), '-map', '[o]', '-t', str(END), '-ar', '48000', TMP], check=True)
 # 2ª passada: ganho LINEAR até -16 LUFS + limitador para o pico -1,5 dBTP

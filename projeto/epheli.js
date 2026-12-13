@@ -48,11 +48,12 @@ MAPA.C.G.traverse(m => { if (m.isMesh && !m.userData.tile) { m.castShadow = true
 // (o balde parecia aceso): aqui só a fogueira e a lua iluminam. O personagem e os zumbis guardam um resto (leitura da silhueta).
 const apaga = (g, k) => g.traverse(m => { if (m.isMesh && m.material) [].concat(m.material).forEach(mt => { if ('emissiveIntensity' in mt) mt.emissiveIntensity = k; }); });
 apaga(MAPA.C.G, 0);
+MAPA.C.G.traverse(m => { if (m.userData.item === 'modelo.map') m.traverse(k => { if (k.isMesh) { k.castShadow = false; k.receiveShadow = false; k.geometry = k.geometry.clone(); const n = k.geometry.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, -1, 0); } }); });   // v5: o mapa dobrado é quase plano: normal única (-y aqui = para cima depois do espelho x do itemModel; a da malha ficava de costas para o fogo: preto) e sem sombra nas próprias dobras
 { const fx = 500.5 + 38.2, fz = 500.5 + 43.2; MAPA.C.G.traverse(m => { if (m.isMesh && m.userData.tile && m.userData.base && Math.hypot(m.userData.base.x + m.parent.position.x - fx, m.userData.base.z + m.parent.position.z - fz) < 11) m.castShadow = true; }); }   // mato e troncos perto do fogo: sombra comprida para fora
 
 // ---------- linha do tempo dele (s) ----------
 const Q = s => s * 30;
-const UP = Q(12.6), UP_FIM = UP + 70, ANDA = Q(15.0), CHEGA = Q(18.3), GRITA = Q(18.6), PARA = Q(28.6), VIRA = Q(30.3), RECUA = Q(31.6), RECUA_FIM = Q(34.8), CORRE = Q(39.4);
+const UP = Q(12.6), UP_FIM = UP + 70, ANDA = Q(15.0), CHEGA = Q(18.3), PARA = Q(28.6), VIRA = Q(30.3), RECUA = Q(31.6), RECUA_FIM = Q(34.8), CORRE = Q(39.4);
 const RY_FOGO = Math.atan2(FOGO.x - SENTA.x, FOGO.z - SENTA.z), RY_ANDA = Math.atan2(CLAREIRA.x - SENTA.x, CLAREIRA.z - SENTA.z);
 const RUMO = .45, RY_VEM = RUMO + Math.PI, RY_VAI = RUMO;   // o helicóptero passa no rumo .45
 const PASSO_W = .065, PASSO_LENTO = .046, PASSO_CORRE = .093;   // m por quadro do clipe (s_walk, s_walkslow, s_run: medidos nos episódios)
@@ -83,13 +84,9 @@ const TRECHOS = [
   [0, 0, f => ['s_sitground', f * .5, true]],
   [UP, 8, f => ['s_sitground_in', 70 - (f - UP), false]],   // levantar = sentar ao contrário (o jogo não tem clipe de levantar do chão)
   [UP_FIM, 10, f => ['s_lookup', 0, false, null, ['s_idle', f - UP_FIM, true, .5]]],   // olha o céu (Bob_LookUp do jogo)
-  [ANDA, 10, f => ['s_walk', andou(f) / PASSO_W, true]],
-  [GRITA, 10, f => ['s_shout', f - GRITA, false]],          // grita e acena (Bob_EmoteShout, Bob_EmoteWaveHi/Hi02): um grito por fala
-  [Q(20.1), 10, f => ['s_shout', f - Q(20.1), false]],
-  [Q(21.5), 12, f => ['s_wavehi2', f - Q(21.5), true]],
-  [Q(22.9), 10, f => ['s_shout', f - Q(22.9), false]],
-  [Q(24.4), 12, f => ['s_wavehi', f - Q(24.4), true]],
-  [Q(27.2), 16, f => ['s_lookup', 0, false, null, ['s_idle', f, true, .4]]],
+  [ANDA, 10, f => ['s_walkslow', andou(f) / PASSO_LENTO, true]],   // v5: vai devagar até onde vê o céu (não corre para ser visto)
+  [CHEGA - 6, 14, f => ['s_lookup', 0, false, null, ['s_breath', f * 1.3, true, .8]]],   // trava em pé olhando o céu, respiração curta: sem grito, sem aceno
+  [Q(23.6), 20, f => ['s_lookup', 0, false, null, ['s_breath', f * 1.5, true, 1]]],
   [PARA, 14, f => ['s_idle', f - PARA, true, null, ['s_breath', (f - PARA) * .7, true, .45]]],
   [RECUA, 10, f => ['s_walkslow', 400 - recuou(f) / PASSO_LENTO, true]],   // anda de costas: o clipe de andar ao contrário, no passo medido
   [RECUA_FIM, 10, f => ['s_idle', f - PARA, true, null, ['s_breath', (f - PARA) * 1.4, true, .9]]],   // respiração curta: medo
@@ -196,7 +193,7 @@ const porta = f => { let a = ABERTA;
   PORTA.userData.abrir(a); };
 
 // ---------- mundo no quadro f ----------
-const semCabeca = v => { S.pz.bones.Bip01_Head.scale.setScalar(v ? .001 : 1); PZ.sync(S); };
+const semCabeca = v => { S.pz.bones.Bip01_Head.scale.setScalar(v ? .001 : 1); S.pz.bones.Bip01_Head.children.forEach(m => { if (m.isMesh) m.visible = !v; }); PZ.sync(S); };   // v5: o chapéu (preso no osso da cabeça) entrava no quadro da 1ª pessoa
 const mundo = f => { luz(f); MAPA.atualizar(f); porta(f); fire(FOGO.x, FOGO.z, f, { k: 1.1 }); FIRE.children.forEach(m => { if (m.isSprite) m.visible = false; }); chamas(f);
   const p = posS(f); pose(S, { x: p.x, z: p.z, ry: ryS(f), clip: clipS(f) }); S.olhar = olharS(f); S.g.visible = true;
   if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; PZ.apoiar(S, 0); semCabeca(false);
@@ -248,7 +245,8 @@ const olhar = (olho, alvo, f, fov = 50, a = 0) => { const o = olho.clone().add(m
   scene.background.set(fp > 1 ? '#2c3c5c' : COR);   // céu de lua atrás das copas (silhueta)
   hemi.intensity = .8 * (1 + 2.3 * lua) * fp; sun.intensity = .66 * (1 + 3.3 * lua) * fp; };   // do alto a lua desenha as copas e as hordas
 const cabeca = () => S.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3());
-const MARCOS = { fogo: () => V(FOGO.x, 0, FOGO.z), corrida: () => V(W(37.1, 39.9).x, 0, W(37.1, 39.9).z), mata: () => { const z = naZ(0, FQ); return V(z.x, 0, z.z); } };
+const MARCOS = { fogo: () => V(FOGO.x, 0, FOGO.z), mapa: () => V(W(39.75, 43.82).x, 0, W(39.75, 43.82).z),   // v5: o mapa dobrado ao lado da mochila
+  corrida: () => V(W(37.1, 39.9).x, 0, W(37.1, 39.9).z), mata: () => { const z = naZ(0, FQ); return V(z.x, 0, z.z); } };
 const PRETO = document.getElementById('preto');
 const GRAO = document.getElementById('grao'), GX = GRAO.getContext('2d'), GI = GX.createImageData(GRAO.width, GRAO.height);
 const grao = f => { let r = (Math.floor(f) * 2654435761) >>> 0; const d = GI.data;

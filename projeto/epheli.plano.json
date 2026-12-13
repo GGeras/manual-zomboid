@@ -26,11 +26,11 @@
    "camera": "longe",
    "dist": [
     42,
-    12
+    15
    ],
    "altura": [
     34,
-    7.5
+    10.5
    ],
    "alvoY": 0.5,
    "lente": 40,
@@ -53,31 +53,40 @@
    "nota": "as chamas em primeiro plano, ele sentado do outro lado do fogo; faíscas subindo"
   },
   {
-   "t": 7.4,
-   "camera": "lado",
-   "lado": [
-    -2.1,
-    -1.75
+   "t": 7.0,
+   "camera": "marco",
+   "marco": "mapa",
+   "fixo": true,
+   "angulo": 4.1,
+   "dist": [
+    0.95,
+    0.72
    ],
-   "frente": 0.7,
-   "sobe": 0.15,
-   "alvoY": 0.6,
-   "lente": 36,
-   "nota": "de perfil, baixo: o rosto laranja do fogo e a cabana com o telhado atrás; o rotor começa longe"
+   "altura": [
+    0.62,
+    0.5
+   ],
+   "alvoY": [
+    0.2,
+    0.16
+   ],
+   "lente": 38,
+   "nota": "o mapa rodoviário dobrado ao lado da mochila, aceso pelo fogo: a rota da cidade que iam pegar juntos"
   },
   {
    "t": 9.2,
    "camera": "rosto",
    "dist": [
-    1.3,
-    1.05
+    1.75,
+    1.5
    ],
-   "lado": 0.35,
+   "lado": 0.55,
    "lente": 40,
-   "nota": "o rosto: ele ouve, levanta os olhos"
+   "nota": "o rosto: ele ouve algo longe e, por um instante, tem esperança",
+   "sobe": 0.12
   },
   {
-   "t": 11.0,
+   "t": 11.6,
    "camera": "longe",
    "dist": [
     6.6,
@@ -89,7 +98,7 @@
    ],
    "alvoY": 0.7,
    "lente": 30,
-   "nota": "por trás dele, de longe e baixo: ele pequeno no fogo, a cabana de porta aberta, a mata escura em volta (nenhum zumbi antes do helicóptero)"
+   "nota": "por trás dele, de longe e baixo: ele pequeno no fogo, olhando a trilha por onde o carro viria (nenhum zumbi)"
   },
   {
    "t": 12.8,
@@ -109,17 +118,17 @@
     60
    ],
    "lente": 44,
-   "nota": "ele se levanta de frente para a câmera"
+   "nota": "ele se levanta devagar olhando o céu: não é o carro"
   },
   {
    "t": 15.0,
    "camera": "andando",
    "pitch": [
-    -0.6,
-    0.85
+    -0.2,
+    0.5
    ],
    "lente": 78,
-   "nota": "1ª pessoa: anda até o meio da clareira e levanta os olhos para as copas"
+   "nota": "1ª pessoa: anda devagar até o meio da clareira, os olhos sobem para as copas"
   },
   {
    "t": 18.4,
@@ -135,7 +144,7 @@
     1.95
    ],
    "lente": 30,
-   "nota": "de baixo para cima (rente ao chão): ele grita para o céu, o círculo de copas em volta"
+   "nota": "de baixo para cima (rente ao chão): ele travado em pé olhando o céu, respiração curta; o círculo de copas em volta"
   },
   {
    "t": 20.0,
@@ -150,7 +159,7 @@
    ],
    "alvoY": 1.1,
    "lente": 34,
-   "nota": "por trás dele, meio aberto: acena no escuro, a fogueira e a cabana ao lado"
+   "nota": "por trás dele, meio aberto: imóvel no escuro, a fogueira e a cabana ao lado"
   },
   {
    "t": 21.8,
@@ -168,7 +177,7 @@
    "olhaAtras": 0,
    "lente": 34,
    "balanco": 0.3,
-   "nota": "pelos olhos do helicóptero, de lado (~40°, o ângulo do jogo): a única luz no mar de copas, ele pequeno acenando"
+   "nota": "pelos olhos do helicóptero, de lado (~40°, o ângulo do jogo): a única luz no mar de copas, ele pequeno e imóvel, sem acenar; não desce"
   },
   {
    "t": 26.8,
@@ -179,7 +188,8 @@
    ],
    "lado": -0.45,
    "lente": 42,
-   "nota": "do outro lado do rosto: 'Volta...'"
+   "nota": "do outro lado do rosto: 'Vai embora... vai trazer eles pra cá.'",
+   "sobe": 0.05
   },
   {
    "t": 29.8,
@@ -196,7 +206,7 @@
      36,
      36,
      0,
-     -0.42
+     -0.27
     ]
    ],
    "nota": "pelos olhos dele: o céu vazio; o mato mexe, ele vira e olha a mata escura"
@@ -219,11 +229,11 @@
    "camera": "medo",
    "dist": [
     3.0,
-    1.7
+    2.15
    ],
    "lado": -0.35,
    "altura": 1.5,
-   "alvoY": 1.35,
+   "alvoY": 1.45,
    "nota": "de frente: olha para um lado, para o outro; o tremor cresce"
   },
   {
@@ -242,7 +252,7 @@
    "nota": "por trás dele: zumbis saindo da mata em vários pontos do anel de árvores"
   },
   {
-   "t": 39.4,
+   "t": 39.75,
    "camera": "marco",
    "marco": "corrida",
    "fixo": true,
@@ -295,60 +305,32 @@
  ],
  "falas": [
   {
-   "id": "a0",
-   "voz": "a",
-   "t": 5.4,
-   "texto": "Mais uma noite.",
-   "layout": "~ Mais uma / noite.:n"
-  },
-  {
-   "id": "a1",
-   "voz": "a",
-   "t": 9.4,
-   "texto": "Esse barulho...",
-   "layout": "Esse / BARULHO...:g"
-  },
-  {
-   "id": "a2",
-   "voz": "a",
-   "t": 13.3,
-   "texto": "Helicóptero!",
-   "layout": "HELICÓPTERO!:G"
-  },
-  {
-   "id": "a3",
-   "voz": "a",
-   "t": 18.8,
-   "texto": "Ei!",
-   "layout": "EI!:H"
-  },
-  {
-   "id": "a4",
-   "voz": "a",
-   "t": 20.2,
-   "texto": "Ei! Aqui!",
-   "layout": "EI!:G / AQUI!:G"
-  },
-  {
-   "id": "a5",
-   "voz": "a",
-   "t": 23.1,
-   "texto": "Aqui embaixo!",
-   "layout": "AQUI:G / embaixo!:g"
-  },
-  {
-   "id": "a6",
-   "voz": "a",
-   "t": 27.9,
-   "texto": "Volta...",
-   "layout": "~ Volta...:g"
-  },
-  {
-   "id": "b0",
+   "id": "b2",
    "voz": "b",
-   "t": 31.0,
-   "texto": "Ele não vai voltar.",
-   "layout": "ele não vai / voltar.:g"
+   "t": 5.0,
+   "texto": "Anoiteceu... eles já deviam ter chegado com o carro.",
+   "layout": "anoiteceu... / eles já deviam ter chegado / com o carro.:g"
+  },
+  {
+   "id": "a7",
+   "voz": "a",
+   "t": 9.6,
+   "texto": "Esse barulho... é o carro?",
+   "layout": "Esse / barulho... / é o CARRO?:g"
+  },
+  {
+   "id": "a8",
+   "voz": "a",
+   "t": 14.2,
+   "texto": "Não... não, não...",
+   "layout": "~ Não... / não, não...:g"
+  },
+  {
+   "id": "a9",
+   "voz": "a",
+   "t": 27.2,
+   "texto": "Vai embora... vai trazer eles pra cá.",
+   "layout": "~ Vai embora... / vai trazer eles / pra cá.:g"
   },
   {
    "id": "b1",
