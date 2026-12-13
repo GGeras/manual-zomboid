@@ -159,17 +159,17 @@
    "camera": "duelo",
    "zumbi": 1,
    "dist": [
-    2.8,
-    2.5
+    3.3,
+    2.9
    ],
-   "altura": 0.55,
+   "altura": 0.8,
    "lado": 1,
-   "alvoY": 1.15,
+   "alvoY": 1.1,
    "puxa": 0.0,
    "lente": 32,
    "mao": 0.005,
    "nota": "rev. 11 (luta 2): bem baixo, de lado: o golpe (41,3 s) e a queda",
-   "angulo": -0.45
+   "angulo": 0.15
   },
   {
    "t": 42.0,
@@ -206,11 +206,11 @@
    "t": 44.42,
    "camera": "zumbi",
    "zumbi": 2,
-   "atras": 2.0,
-   "ombro": 0.75,
-   "altura": 1.75,
-   "mira": 0.45,
-   "lente": 34,
+   "atras": 2.2,
+   "ombro": 1.6,
+   "altura": 1.9,
+   "mira": 0.4,
+   "lente": 30,
    "mao": 0.007,
    "nota": "rev. 11 (luta 3, 2º golpe, 44,7 s): contraplano por trás do ombro do zumbi, o rosto dele e a chave descendo"
   },
@@ -219,17 +219,17 @@
    "camera": "duelo",
    "zumbi": 2,
    "dist": [
-    2.7,
-    2.35
+    3.2,
+    2.8
    ],
-   "altura": 0.7,
+   "altura": 0.9,
    "lado": 1,
-   "alvoY": 1.15,
+   "alvoY": 1.1,
    "puxa": 0.0,
    "lente": 32,
    "mao": 0.006,
    "nota": "rev. 11 (luta 3, 3º golpe, 45,65 s): fechado e baixo, o golpe por cima que derruba; mais sangue a cada golpe",
-   "angulo": -0.35
+   "angulo": 0.1
   },
   {
    "t": 46.3,
@@ -242,7 +242,13 @@
    "alvoY": 1.0,
    "lente": 36,
    "mao": 0.005,
-   "nota": "rev. 11: os três no chão; ele respira pesado, cansado, olha em volta preocupado e volta devagar para a bateria"
+   "nota": "rev. 11: os três no chão; ele respira pesado, cansado, olha em volta preocupado e volta devagar para a bateria",
+   "olho2": [
+    21.25,
+    1.42,
+    11.55
+   ],
+   "curva": "suave"
   },
   {
    "t": 50.9,
@@ -360,7 +366,8 @@
    [
     49.7,
     "P0",
-    "cansado"
+    "cansado",
+    52.5
    ],
    [
     55.5,

@@ -18,6 +18,8 @@ uma cidade pequena longe da metrópole. Ele nunca chega, pelo que este curta já
 passa sobre a cabana e puxa a horda lá. Rev. 8 (Bruno): o pensamento acontece AO MESMO TEMPO que ele arruma a bateria (ajoelhado, sem planos à parte); no fim, ele pega a bateria com as duas mãos e vai até o carro. Fim com respiro no último plano (o Bruno põe a imagem da cabana por cima).
 Falas: pensamento de quem está cansado, aliviado e com pressa, sem frase de efeito (voz provisória Piper no rascunho; a definitiva, ElevenLabs).
 Rev. 11 (Bruno): susto do alarme com fala ("Não... agora não!"); o 3º zumbi leva três golpes em cortes seguidos, mais sangue a cada golpe; volta cansada e preocupada até a bateria.
+
+Rev. 12 (Bruno): lapidação — cortes da luta de perfil, zumbis parados desde o alarme que viram para o som, horda chegando e batendo no alambrado no fim; rodovia com faixa, rachaduras, carcaças queimadas e corpos.
 Rev. 10 (Bruno): falas antes e depois da luta; a do helicóptero dá a entender que a cabana fica no meio de mata fechada, difícil de achar de cima.
 **Tom do personagem:** mecânico velho do interior, grave e rouco, cansado; fala baixo e sem pressa, as reticências são respiro; seco, sem frase de efeito.
 Provisória: Piper (`epferro.voz.py`, 2,6 semitons abaixo, peito, sem brilho, leve rouco). Definitiva (ElevenLabs, a escolher): voz brasileira madura e conversacional.
@@ -40,6 +42,6 @@ Arquivos: `projeto/epferro.plano.json` (planos), `epferro.js` (mundo), `epferro.
 | 9 | 39,2–42 s | ombro → duelo | anda até o 2º, que vem pela faixa oeste, e golpeia; o 3º entra pelo portão | passos, golpe, pancada |
 | 10 | 42–46,3 s | zumbi → duelo → ombro do zumbi → duelo fechado | corre até o 3º e bate três vezes (o zumbi recua e volta a cada golpe; mais sangue a cada um); o 3º golpe derruba | corrida, 3 golpes, corpo no chão |
 | 11 | 46,3–50,9 s | fixo | os três no chão, sangue no chão e na roupa; respira, olha em volta, preocupado, e volta cansado para a bateria | respiração · "Eram só três... ainda bem." · suspiro, passos |
-| 12 | 50,9–66,5 s | longe (sobe em dois tempos) | ele se abaixa, enfia a chave no cinto, pega a bateria com as duas mãos e leva até a frente do carro (a câmera ainda baixa, a ação se lê); depois a câmera sobe com ele no centro: grupos de zumbis (tamanhos e passos diferentes) vêm de longe, de todos os lados, espalhados pelo deserto e pela rodovia; segura parado 4 s (respiro: a imagem da cabana entra por cima); preto | alarme do jogo, horda |
+| 12 | 50,9–66,5 s | longe (sobe em dois tempos) | ele se abaixa (52,9 s), enfia a chave no cinto, pega a bateria com as duas mãos e leva até a frente do carro (a câmera ainda baixa, a ação se lê); depois a câmera sobe com ele no centro: grupos de zumbis (tamanhos e passos diferentes) vêm de longe, de todos os lados, espalhados pelo deserto e pela rodovia; segura parado 4 s (respiro: a imagem da cabana entra por cima); preto | alarme do jogo, horda |
 
 A virada: o alívio de serem só três; o alarme continua tocando e chama a horda.

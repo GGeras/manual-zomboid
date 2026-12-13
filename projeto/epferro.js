@@ -49,6 +49,13 @@ const DESMONTE = {
   f128: { ferrugem: 1, semRodas: [0, 1, 2, 3], kit: [['pneus', 2]] },
   r2: { ferrugem: .8 }, r3: { ferrugem: .9, dano2: .6, semRodas: [2, 3], kit: [['pneus', 3]] }, r4: { ferrugem: .85, kit: [['capo']] },
   r5: { ferrugem: .3, dano2: .5 }, r7: { ferrugem: .3, dano2: .5 }, r9: { ferrugem: .3, dano2: .5 }, r10: { ferrugem: .3, dano2: .5 } };
+// rev. 12 (Bruno: "refinar o cenário em volta para um encerramento melhor"): a rodovia vista de cima tinha só 3 carros e nenhuma marca. Agora
+// carcaças queimadas e batidas do jogo pelo acostamento (a pista do meio fica livre para os zumbis da rodovia), tortas como largadas na fuga
+// [uid, veículo do catálogo, ladrilho i, j, giro 0..3, desvio (graus), cor, ferrugem]
+[['x1', 'car_carnormal_burnt', 9.5, -.4, 1, 24], ['x2', 'car_smallcar_burnt', 13.2, 6.3, 3, -32], ['x3', 'car_pickupburnt', 26.5, 6.4, 1, 58],
+  ['x4', 'car_suv_burnt', 45, -.6, 1, 12], ['x5', 'car_van_burnt', -7, 6.2, 3, -14], ['x6', 'car_moderncarburnt', 55, -.2, 1, 38],
+  ['x7', 'car_offroadcrash_front', -22, .2, 1, -8, '#5b6b4a', .7], ['x8', 'car_smallcarcrash_left', 68, 6.0, 3, 20, '#c7bfa8', .6]]
+  .forEach(([uid, v, x, z, rot, g, cor, ferrugem]) => CENA.objetos.push({ uid, item: 'veiculo.' + v, categoria: 'veiculo', x, z, andar: 0, rot, w: 2, d: 5, giro: [0, g, 0], ...(cor ? { cor, ferrugem, dano2: .6 } : {}) }));
 CENA.objetos.forEach(o => DESMONTE[o.uid] && Object.assign(o, DESMONTE[o.uid]));
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const W = (i, j) => ({ x: X0 + .5 + i, z: Z0 + .5 + j });   // ladrilho da Sandbox → mundo (o mesmo do cena.js)
@@ -174,16 +181,24 @@ let BAT_CHAO = null, BAT_MAO = null;
 
 // ---------- deserto em volta (rev. 2): areia do jogo até o horizonte, a rodovia seguindo dos dois lados, pedras, feno seco e galhos ----------
 // tudo malha/sprite de chão do jogo (regra 14); o mapa ocupa os ladrilhos 0..39 × 0..31 (rodovia em j 0..5)
-const NO_MAPA = (i, j) => i >= 0 && i <= 39 && j >= 0 && j <= 31;
+const NO_MAPA = (i, j) => i >= 0 && i <= 39 && j >= 0 && j <= 31, FAIXA = 'street_trafficlines_01_26';
 MAPA.C.chao(['blends_natural_01_5', 'blends_natural_01_6', 'blends_natural_01_7', 'blends_natural_01_0'], -150, -110, 190, 170, { sorte: true, pula: (i, j) => NO_MAPA(i, j) || (j >= 0 && j <= 5), y: .006 });
 MAPA.C.chao(['floors_exterior_street_01_0', 'floors_exterior_street_01_1', 'floors_exterior_street_01_2', 'floors_exterior_street_01_3', 'floors_exterior_street_01_4', 'floors_exterior_street_01_5'], -150, 0, 190, 5, { sorte: true, pula: NO_MAPA, y: .006 });
-MAPA.C.chao('blends_street_01_5', -150, 6, 190, 6, { pula: NO_MAPA, y: .007 }); acender();
+MAPA.C.chao('blends_street_01_5', -150, 6, 190, 6, { pula: NO_MAPA, y: .007 });
+// rev. 12 (encerramento): de cima, a rodovia era uma faixa cinza lisa. Agora a faixa amarela tracejada do jogo no meio (street_trafficlines_01)
+// e rachaduras do asfalto do jogo (d_streetcracks_1) em parte dos ladrilhos, dentro e fora do mapa
+{ const hs = (i, j) => { const x = Math.sin(i * 41.3 + j * 289.1) * 43758.5453; return x - Math.floor(x); };
+  MAPA.C.chao(FAIXA, -150, 3, 190, 3, { pula: i => i % 2 !== 0, y: .02 });
+  MAPA.C.chao(Array.from({ length: 24 }, (_, k) => 'd_streetcracks_1_' + k), -150, 0, 190, 5, { sorte: true, seed: 3, pula: (i, j) => hs(i, j) > .2, y: .018 }); }   // só as rachaduras secas (0..23; as outras têm mato verde)
+acender();
 let SEM = 11; const rnd = () => (SEM = (SEM * 9301 + 49297) % 233280) / 233280;
 for (const [arq, ks] of [['MaterialWeapon', ['stone']], ['Food', ['haytuft']], ['Material', ['twigs']], ['JunkWeapon', ['largebranch_broken']], ['AnimalPart', ['cow_skull']]])
   await import(`./assets/pz/itens/${arq}.js`).then(m => PZ.addModelos({ mesh: Object.fromEntries(ks.map(k => [k, m.default.mesh[k]])), tex: Object.fromEntries(Object.entries(m.default.tex).filter(([t]) => ks.includes(t))) }));
-const DESERTO = new THREE.Group(); scene.add(DESERTO);
+const DESERTO = new THREE.Group(); scene.add(DESERTO); const PEDRA_COR = new THREE.Color('#a8865e');   // cor de areia (sRGB)
 const peca = (nome, i, j, esc, achata = 1, sombra = true) => { const g = PZ.itemModel(nome); g.scale.set(esc, esc * achata, esc); g.rotation.y = rnd() * 6.28;
-  g.traverse(o => { if (o.isMesh) { o.castShadow = sombra; o.material = o.material.clone(); o.material.color.multiplyScalar(.82 + rnd() * .2); } });
+  // rev. 12: a pedra do jogo é cinza-clara e, de cima, virava manchas brancas no deserto; tingida da cor da areia em volta (poeira por cima)
+  const tinta = nome === 'stone' ? PEDRA_COR : null;
+  g.traverse(o => { if (o.isMesh) { o.castShadow = sombra; o.material = o.material.clone(); o.material.color.multiplyScalar(.82 + rnd() * .2); if (tinta) o.material.color.multiply(tinta); if (o.material.emissive) o.material.emissiveIntensity = 0; } });   // rev. 12: sem o brilho próprio de 20% dos itens (as pedras brilhavam ao sol baixo)
   g.position.set(X0 + .5 + i, 0, Z0 + .5 + j); DESERTO.add(g); return g; };
 const touceira = (i, j, e) => { for (let k = 0; k < 3 + (rnd() * 3 | 0); k++) peca(k % 3 ? 'haytuft' : 'twigs', i + (rnd() - .5) * e * .5, j + (rnd() - .5) * e * .5, e * (2.2 + rnd() * 1.6), 1.4); };   // planta seca: feno e gravetos do jogo juntos
 const pedra = (i, j, e) => { peca('stone', i, j, e * (2.5 + rnd() * 4), .55 + rnd() * .4); if (rnd() < .5) peca('stone', i + (rnd() - .5) * 1.4, j + (rnd() - .5) * 1.4, e * (1.2 + rnd() * 1.6), .6); };
@@ -415,20 +430,29 @@ const zumbis = () => { if (ZT) return ZT; const t = linha();
   ZT = ROTAS.map((r, k) => { const L0 = LUG[r.lug], fim = { x: L0.x + Math.sin(r.a) * r.r, z: L0.z + Math.cos(r.a) * r.r }, pts = [...r.pts.map(([i, j]) => W(i, j)), fim];
     let L = 0; const seg = pts.slice(1).map((b, i) => { const a = pts[i], d = Math.hypot(b.x - a.x, b.z - a.z); L += d; return d; });
     const chega = t.prim[k] - 9, sai = Math.max(t.alarme + 24, chega - L / r.v * 30);
-    return { pts, seg, L, v: r.v, sai, chega, fim, lug: L0, morte: r.morte, kill: t.kills[k], hits: t.hits.filter(h => h.z === k).map(h => h.f) }; });
+    return { pts, seg, L, v: r.v, sai, chega, fim, lug: L0, morte: r.morte, kill: t.kills[k], hits: t.hits.filter(h => h.z === k).map(h => h.f), olhava: [2.3, -2.0, 1.7][k] }; });
   return ZT; };
-const naRota = (z, f) => { let d = clamp((f - z.sai) / (z.chega - z.sai)) * z.L, i = 0; while (i < z.seg.length - 1 && d > z.seg[i]) { d -= z.seg[i]; i++; }
+// rev. 12 (Bruno: "ajustar a forma que os zumbis se comportam"): saíam andando no passo cheio no primeiro quadro; agora aceleram em 0,5 s
+// (distância andada com rampa no começo; a fase do andar segue a mesma distância, sem patinar)
+const zDist = (z, f) => { const T = z.chega - z.sai, u = clamp((f - z.sai) / T), r = Math.min(.3, 15 / T); return (u < r ? u * u / (2 * r) : u - r / 2) / (1 - r / 2) * z.L; };
+const naRota = (z, f) => { let d = zDist(z, f), i = 0; while (i < z.seg.length - 1 && d > z.seg[i]) { d -= z.seg[i]; i++; }
   const a = z.pts[i], b = z.pts[i + 1], u = clamp(d / z.seg[i]); return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, ry: Math.atan2(b.x - a.x, b.z - a.z) }; };
 // posição e pose do zumbi k no quadro f (também usado pela câmera "zumbi"); no fim do caminho vira para ele
-const zEm = (k, f) => { const z = zumbis()[k], p = naRota(z, f), e = ondeS(f), para = Math.atan2(e.x - p.x, e.z - p.z);
-  if (f < z.chega) { const vira = sm((f - z.chega + 25) / 25); return { ...p, ry: p.ry + ang(para - p.ry) * vira, clip: [k % 2 ? 'z_walk2' : 'z_walk', clamp((f - z.sai) / (z.chega - z.sai)) * z.L / ZPASSO + k * 7, true] }; }
-  // rev. 11: cada golpe que não mata empurra o zumbi para trás (recuo, z_hit / z_headreact_back do jogo) e ele volta para cima; o último derruba.
+const zEm = (k, f) => { const z = zumbis()[k], p = naRota(z, f), e = ondeS(f), para = Math.atan2(e.x - p.x, e.z - p.z), andar = k % 2 ? 'z_walk2' : 'z_walk';
+  // rev. 12: antes do alarme cada um está parado (z_idle) no meio das carcaças, de costas para o carro; com o alarme vira para o som e só então
+  // sai andando (a troca parado → andar misturada em 10 quadros)
+  if (f < z.sai) { const ini = p.ry + z.olhava, vira = sm((f - z.sai + 30) / 30); return { ...p, ry: ini + ang(p.ry - ini) * vira, clip: ['z_idle', f * .8 + k * 13, true] }; }
+  if (f < z.chega) { const vira = sm((f - z.chega + 25) / 25), c = [andar, zDist(z, f) / ZPASSO + k * 7, true];
+    if (f - z.sai < 10) c[4] = ['z_idle', f * .8 + k * 13, true, 1 - sm((f - z.sai) / 10), 0, false, null];
+    return { ...p, ry: p.ry + ang(para - p.ry) * vira, clip: c }; }
+  // rev. 11: cada golpe que não mata empurra o zumbi para trás (recuo, z_hit / z_hitleft do jogo) e ele volta para cima; o último derruba.
+  // rev. 12: o z_headreact_back do jogo é a reação DEITADO (cabeça a 14 cm do chão): no 2º golpe ele caía e levantava em 0,2 s; agora o z_hitleft (em pé)
   // Troca de clipe misturada em 4 quadros (antes trocava seco: o corpo dava um tranco)
   const e2 = ondeS(Math.min(f, z.kill)), pk = Math.atan2(e2.x - p.x, e2.z - p.z), H = z.hits, ult = H.length - 1;   // encara ele (o corpo não gira depois de cair)
   let rec = 0; H.forEach((h, n) => { const a = f - h; if (a >= 0) rec += n < ult ? ZREC * sm(a / 7) * (1 - sm((a - 12) / 12)) : .16 * sm(a / 9); });
   const q = { x: p.x - Math.sin(pk) * rec, z: p.z - Math.cos(pk) * rec, ry: pk };
   const SEG = [[z.chega, a => ['z_lunge', a * 1.2, false]]];
-  H.forEach((h, n) => { if (n < ult) SEG.push([h, a => n % 2 ? ['z_headreact_back', Math.min(a * .6, 10), false] : ['z_hit', a * 1.1, false]], [h + 16, a => ['z_lunge', 5 + a * .9, false]]);
+  H.forEach((h, n) => { if (n < ult) SEG.push([h, a => n % 2 ? ['z_hitleft', a, false] : ['z_hit', a * 1.1, false]], [h + 16, a => ['z_lunge', 5 + a * .9, false]]);
     else SEG.push([h, a => [z.morte, Math.min(a * .8, 44), false]]); });
   let i = 0; SEG.forEach((g, j) => { if (f >= g[0]) i = j; });
   const c = SEG[i][1](f - SEG[i][0]); c[3] = null;
@@ -500,8 +524,13 @@ const naCerca = (sx, sz, dx, dz) => {   // onde a reta que sai de (sx, sz) na di
 // frente de cada grupo ainda está a 12–60 m do alambrado (vêm de longe, chamados pelo alarme); os da rodovia vêm espalhados pela pista e
 // pelo acostamento; retardatários soltos pelo deserto
 // [de onde vem (rad, 0 = +z, a partir do centro) ou 'leste'/'oeste' (rodovia), quantos, passo (m/s), distância da frente até a cerca no fim (m)]
-const GRUPOS = [[.15, 34, .72, 22], [.95, 12, .6, 34], [1.62, 26, .85, 14], [2.45, 8, .5, 40], [-2.35, 16, .66, 28], [-1.6, 28, .8, 18],
-  [-.85, 9, 1.0, 12], [-.3, 22, .55, 46], [.55, 10, .7, 60], [-1.95, 7, .6, 55], ['leste', 16, .9, 20], ['oeste', 12, .7, 32]];
+// rev. 12 (Bruno: "mais uma ajustada na forma que os zumbis se comportam", encerramento): antes a frente de cada grupo ainda estava a 12–60 m
+// da cerca no fim e, de cima, a horda mal aparecia. Agora os grupos mais rápidos já CHEGAM ao alambrado enquanto a câmera sobe: a primeira fila
+// para e bate na cerca (z_doorbang do jogo), os de trás se amontoam (a formação encolhe) parados no z_idle, balançando; cada um com o seu passo
+// (±12%), troca do andar para o parado misturada em 10 quadros. Os da rodovia vêm pela pista do meio (entre as carcaças) até o portão.
+// resta < 0 = a frente chegou |resta|/passo segundos antes do fim
+const GRUPOS = [[.15, 34, .72, -4], [.95, 12, .6, 5], [1.62, 26, .85, -6], [2.45, 8, .5, 12], [-2.35, 16, .66, 1], [-1.6, 28, .8, -5],
+  [-.85, 9, 1.0, -8], [-.3, 22, .55, 7], [.55, 10, .7, 16], [-1.95, 7, .6, 22], ['leste', 16, .9, 3], ['oeste', 12, .7, 8]];
 const HORDA = []; let NZ = 16;
 { let r = 11; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
   const fimF = QF(window.PLANO.fim), zr = W(0, 3.2).z, PG = { x: (PORTAO[0] + PORTAO[1]) / 2, z: zr };
@@ -509,20 +538,34 @@ const HORDA = []; let NZ = 16;
     for (let i = 0; i < n; i++) for (let k = 0; k < 400; k++) { const a = rnd() * Math.PI * 2, q = Math.sqrt(rnd()), p = [Math.cos(a) * q * lado, Math.sin(a) * q * fundo];
       if (P.every(o => Math.hypot(o[0] - p[0], o[1] - p[1]) >= sep) || k === 399) { P.push(p); break; } }
     const f0 = Math.max(...P.map(p => p[1])); return P.map(p => [p[0], p[1] - f0]); };   // fundo <= 0: a frente do grupo fica no 0
-  const novo = (alvo, u, v, resta, lat, dep, gi) => { const h = PZ.zumbiPZ(NZ++, scene); h.g.visible = false; h.shadow?.removeFromParent();
-    HORDA.push({ h, alvo, u, v, resta, lat, dep, fimF, fase: rnd() * 40, ginga: rnd() * 6.28, desvio: (rnd() - .5) * .3, clip: ['z_walk', 'z_walk2', 'z_walk3', 'z_walk4'][(gi + HORDA.length) % 4] }); };
+  const novo = (alvo, u, v, resta, lat, dep, gi, cerca) => { const h = PZ.zumbiPZ(NZ++, scene); h.g.visible = false; h.shadow?.removeFromParent();
+    const vi = v * (.88 + rnd() * .24), para = -dep * .5 + rnd() * .3;   // passo próprio; onde para (a formação encolhe pela metade no amontoado)
+    // chega quando a distância (resta − dep + v·(fim − f)) vira "para"; quadro de chegada
+    const fa = fimF - (para - (resta - dep)) * 30 / vi;
+    HORDA.push({ h, alvo, u, v: vi, resta, lat, dep, fimF, para, fa, bate: cerca && para < .9, fase: rnd() * 40, ginga: rnd() * 6.28, desvio: (rnd() - .5) * .3,
+      clip: ['z_walk', 'z_walk2', 'z_walk3', 'z_walk4'][(gi + HORDA.length) % 4] }); };
   GRUPOS.forEach(([de, n, v, resta], gi) => { let alvo, u;
     if (typeof de === 'number') { u = { x: -Math.sin(de), z: -Math.cos(de) }; alvo = naCerca(CEN.x - u.x * 200, CEN.z - u.z * 200, u.x, u.z); }
     else { const lado = de === 'leste' ? 1 : -1; u = { x: -lado, z: 0 }; alvo = { x: PG.x + lado * 3, z: zr }; }
-    const R = .8 * Math.sqrt(n) + 1.2, F = formacao(n, typeof de === 'number' ? R * 1.25 : 3.6, typeof de === 'number' ? R : R * 1.7, 1.2);
-    F.forEach(([lat, dep]) => novo(alvo, u, v * (.97 + rnd() * .06), resta, lat, dep, gi)); });
+    const R = .8 * Math.sqrt(n) + 1.2, F = formacao(n, typeof de === 'number' ? R * 1.25 : 1.5, typeof de === 'number' ? R : R * 2.2, 1.2);   // rodovia: na pista do meio
+    F.forEach(([lat, dep]) => novo(alvo, u, v, resta, lat, dep, gi, typeof de === 'number')); });
   for (let i = 0; i < 16; i++) { const de = rnd() * 6.28, u = { x: -Math.sin(de), z: -Math.cos(de) }, alvo = naCerca(CEN.x - u.x * 200, CEN.z - u.z * 200, u.x, u.z);   // soltos
-    novo(alvo, u, .45 + rnd() * .5, 20 + rnd() * 55, (rnd() - .5) * 6, 0, i); } }
+    novo(alvo, u, .45 + rnd() * .5, 8 + rnd() * 45, (rnd() - .5) * 6, 0, i, true); } }
 const horda = (f, on) => HORDA.forEach(z => { z.h.g.visible = on; if (!on) return;
   // a frente do grupo está a "resta" m do alvo no último quadro e anda v m/s; cada um mantém o lugar na formação (lat, dep) e ginga um pouco
-  const d = z.resta - z.dep + z.v * (z.fimF - f) / 30, nx = z.u.z, nz = -z.u.x, l = z.lat + Math.sin(f / 37 + z.ginga) * .18;
-  const x = z.alvo.x - z.u.x * d + nx * l, zz = z.alvo.z - z.u.z * d + nz * l;
-  pose(z.h, { x, z: zz, ry: Math.atan2(z.u.x, z.u.z) + z.desvio + Math.sin(f / 23 + z.ginga) * .06, clip: [z.clip, (400 - d) / ZPASSO + z.fase, true] }); });   // pés no chão: fase = distância andada
+  const a = f - z.fa, chegou = a >= 0, d = chegou ? z.para : z.resta - z.dep + z.v * (z.fimF - f) / 30, nx = z.u.z, nz = -z.u.x;
+  const l = z.lat + Math.sin(f / 37 + z.ginga) * (chegou ? .05 : .18), x = z.alvo.x - z.u.x * d + nx * l, zz = z.alvo.z - z.u.z * d + nz * l;
+  const anda = [z.clip, (400 - Math.max(d, z.para)) / ZPASSO + z.fase, true];   // pés no chão: fase = distância andada (para no lugar da chegada)
+  let clip = anda; if (chegou) { clip = z.bate ? ['z_doorbang', a * .9 + z.fase, true] : ['z_idle', a * .8 + z.fase, true]; if (a < 10) clip[4] = [anda[0], anda[1], true, 1 - sm(a / 10), 0, false, null]; }
+  pose(z.h, { x, z: zz, ry: Math.atan2(z.u.x, z.u.z) + z.desvio * (chegou ? .3 : 1) + Math.sin(f / 23 + z.ginga) * .06, clip }); });
+
+// rev. 12 (encerramento): corpos na rodovia, ao lado das carcaças (quem tentou fugir por ali): zumbis do jogo no último quadro da queda, no
+// acostamento (fora da pista do meio, por onde a horda da rodovia passa), com a mancha de sangue do jogo embaixo
+const CORPOS = [[11, .6, .4, 'z_death'], [25, 5.6, 2.2, 'z_deathleft'], [44.5, .4, -1.1, 'z_death'], [-5.5, 5.6, 2.9, 'z_deathleft']].map(([i, j, ry, c], k) => {
+  const h = PZ.zumbiPZ(NZ++, scene); h.shadow?.removeFromParent(); const p = W(i, j);
+  MAPA.C.chao('blood_floor_large_0' + (k + 1), Math.round(i), Math.round(j), Math.round(i), Math.round(j), { decalque: 1.4, y: .026 });
+  return { h, x: p.x, z: p.z, ry, c }; });
+const corpos = () => CORPOS.forEach(o => { o.h.g.visible = true; pose(o.h, { x: o.x, z: o.z, ry: o.ry, clip: [o.c, 44, false] }); PZ.apoiar(o.h, 0); });
 
 // alarme do carro: os faróis piscam junto (luzes do jogo no veículo, userData.lm) até o fim
 const farol = f => { const l = f - linha().alarme; if (!CARRO) return; CARRO.userData.lm.emissiveIntensity = l >= 0 ? (Math.floor(l / 9) % 2 ? .2 : 1) : 0; };
@@ -579,14 +622,15 @@ const mundo = f => { const t = linha(), c = window.__CUTS; troca = trocaF(); MAP
   CABECA = S.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()).sub(S.pz.bones.Bip01_Neck.getWorldPosition(new THREE.Vector3()));
   sujar(t.hits.filter(h => f >= h.f).length);   // rev. 11: suja mais a cada golpe
   Z.forEach(z => { z.g.visible = false; }); POCAS.forEach(m => { m.visible = false; });
-  zumbis().forEach((zz, k) => { if (f < zz.sai) return; const q = zEm(k, f), z = Z[ZI[k]]; z.g.visible = true;
+  zumbis().forEach((zz, k) => { if (f < t.alarme + 4) return;   // rev. 12: já parados ali desde o alarme (antes surgiam andando)
+    const q = zEm(k, f), z = Z[ZI[k]]; z.g.visible = true;
     pose(z, { x: q.x, z: q.z, ry: q.ry, clip: q.clip }); PZ.apoiar(z, 0);
     zz.hits.forEach((h, n) => puff(q.x, 1.55, q.z, f - h, { n: 9, seed: 17 + k * 5 + n * 11, life: 16, size: .07, spread: .3, rise: -.2, color: '#7a0d14', op: .85 }));   // jato de sangue a cada golpe
     if (q.morto >= 0) { const bx = q.x - Math.sin(q.ry) * .5, bz = q.z - Math.cos(q.ry) * .5;   // poça embaixo da cabeça
       const P = POCAS_Z[k] ||= [poca('blood_floor_large_0' + (1 + k * 2), bx - Math.sin(q.ry) * .45, bz - Math.cos(q.ry) * .45, 1.5, k * 2.1),
         poca('blood_floor_med_0' + (2 + k * 2), q.x + .3, q.z - .2, .9, k), poca('blood_floor_small_0' + (1 + k * 2), (q.x + zz.lug.x) / 2, (q.z + zz.lug.z) / 2, .7, k * 1.3)];
       sangra(P[0], sm((q.morto - 10) / 40)); sangra(P[1], sm((q.morto - 2) / 8)); sangra(P[2], q.morto >= 1 ? 1 : 0); } });
-  horda(f, f >= c[c.length - 1]);
+  horda(f, f >= c[c.length - 1]); corpos();
   farol(f);
   sun.position.set(PS.x + SOL.x, SOL.y, PS.z + SOL.z); sun.target.position.set(PS.x, 0, PS.z); sun.target.updateMatrixWorld();
   return PS; };
@@ -602,5 +646,5 @@ const grao = f => { let r = (Math.floor(f) * 2654435761) >>> 0; const d = GI.dat
   for (let i = 0; i < d.length; i += 4) { r ^= r << 13; r ^= r >>> 17; r ^= r << 5; const v = (r >>> 0) & 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } GX.putImageData(GI, 0, 0); };
 const CAM = criarCameras({ mundo, olhar, cabeca, semCabeca, get ry() { return RY; }, treme: a => { TREME = a; }, zumbi: (f, i) => zEm(i, f), ponto: a => { const w = W(a[0], a[2]); return V(w.x, a[1], w.z); } });
 const TAKES = takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } });
-window.__ferro = { travaEm, MAPA, CENA, S, CHAVE, W, zEm, ondeS, HORDA, BAT_MAO, BAT_CHAO, LUG, linha, movs, clipS, TRECHOS, ryKeys, ryS, zumbis, giros, ryG, ROLA };   // conferência no navegador
+window.__ferro = { travaEm, DESERTO, MAPA, CENA, S, CHAVE, W, zEm, ondeS, HORDA, BAT_MAO, BAT_CHAO, LUG, linha, movs, clipS, TRECHOS, ryKeys, ryS, zumbis, giros, ryG, ROLA };   // conferência no navegador
 run(TAKES.map((fn, i) => (lf, f, len, c) => { if (i < TAKES.length - 1) PRETO.style.opacity = 0; fn(lf, f, len, c); grao(f); }));

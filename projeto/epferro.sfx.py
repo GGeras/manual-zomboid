@@ -59,11 +59,18 @@ for j, (k, z, n, ult, HIT) in enumerate(GOLPES):   # golpe: esforço, chiado da 
 SONS += [('Personagem/BH_MalePlayer_HeavyBreathingLow_02.ogg', g(CALMA, -AT), -14, 1.5, 0, False), ('Personagem/BH_MalePlayer_SubtleReliefSigh_01.ogg', g(CALMA + 112, -AT), -13, None, 0, False)]
 SONS += [('Personagem/BH_MalePlayer_ExerciseGrunts_03.ogg', g(QF(A['pega']) - 10, -AT), -17, None, 0, False)]   # rev. 8: o esforço de levantar a bateria (5 kg)
 # a horda: gemidos que crescem na subida da câmera
-# rev. 8: a horda está LONGE (12 a 60 m da cerca): entra quando a câmera sobe de verdade (2º tempo da curva 'duas') e abafada
+# rev. 8: a horda está LONGE (12 a 60 m da cerca; rev. 12: os da frente já chegam): entra quando a câmera sobe de verdade (2º tempo da curva 'duas') e abafada
 SOBE = T[-1] + .55 * PLANO['planos'][-1].get('dura', 11.6)
 SONS += [(z, round(SOBE + k * .55, 3), -25 + min(k, 10) * .6, None, 0, False, 'lowpass=f=1300,lowpass=f=1800') for k, z in enumerate(['Zumbis/zombierand2.wav', 'Zumbis/zombierand5.wav',
     'Zumbis/zombierand7.wav', 'Zumbis/fzombierand1.wav', 'Jogo B42/zombie_vocal_B_aggro_V2_03.ogg', 'Zumbis/PZ_MaleZombie_02.wav', 'Zumbis/zombierand2.wav',
     'Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', 'Zumbis/PZ_Female_zombie_01.wav', 'Zumbis/zombierand7.wav', 'Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 'Zumbis/zombierand5.wav'])]
+# rev. 12: a primeira fila da horda chega ao alambrado a partir de ~58,5 s e bate na cerca (z_doorbang): pancadas de metal do jogo, longe e
+# abafadas, cada vez mais juntas (mais zumbis chegando)
+BATE = ['Jogo B42/object_barricade_metal_hit_01.ogg', 'Portas e Janelas/Thumpdistant01.wav', 'Portas e Janelas/thump2.wav']
+t, k = 58.6, 0
+while t < END - .4:
+    SONS.append((BATE[k % 3], round(t, 3), -27 + min(k, 12) * .35 + (k * 7 % 3) * -1.2, None, 0, False, 'lowpass=f=1500'))
+    t += max(.28, .75 - k * .04) + (k * 37 % 10) * .02; k += 1
 if ALARME_ARQ: SONS.append((ALARME_ARQ, g(ALARME, -AT), -10, END - ALARME / F, 0, True))
 else: print('AVISO: alarme de carro do jogo ainda não extraído (assets/sfx/Veiculos/vehicle_car_alarm_01.*): trilha sem alarme')
 # rev. 6: o helicóptero (o mesmo sobrevoo do jogo do curta da cabana, chopper2) passa LONGE: só a parte em que ele ainda está chegando, abafado
