@@ -30,7 +30,7 @@ const MAPA = await montarSandbox({ ...CENA, clima: null }, CATALOGO);
 if (MAPA.faltando.length) console.warn('heli: itens que o vídeo não sabe colocar:', MAPA.faltando);
 const O = 500.5, W = (x, z) => ({ x: O + x, z: O + z });   // ladrilho da Sandbox → mundo
 const CC = W(38.0, 41.6), FOGO = W(38.2, 43.2), SENTA = W(39.25, 44.35), CLAREIRA = W(41.2, 42.4), R_ACAMP = 5.0;
-const PORTA_F = W(37.16, 40.35), PORTA_D = W(37.16, 38.85);   // v6: no meio do vão medido (36,91–37,41)   // na frente da porta da cabana e lá dentro (perto dela: alcança a porta para fechar)
+const PORTA_F = W(37.0, 40.35), PORTA_D = W(37.0, 38.85);   // v7: no meio do vão novo (36,6–37,4)   // v6: no meio do vão medido (36,91–37,41)   // na frente da porta da cabana e lá dentro (perto dela: alcança a porta para fechar)
 const NMAPA = CENA.largura;
 // as mesmas trilhas do gerador do mapa (rumo em graus e curva): ponto da trilha i a r m do meio do acampamento
 const TRILHAS = [[-40, .10], [15, -.08], [70, .12], [118, -.10], [245, .07], [290, -.12], [328, .09]];
@@ -53,13 +53,21 @@ apaga(MAPA.C.G, 0);
 { const ld = new THREE.TextureLoader(), BASE = ['f_bushes_1_108', 'f_bushes_1_111'].map(n => { const t = ld.load(`./assets/tiles/${n}.png`); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; return t; }), feito = new Map();
   MAPA.C.G.traverse(m => { const src = m.isMesh && m.material?.map?.image?.src; const r = src && /f_bushes_1_(11[3-9]|12[0-2])\.png/.exec(src); if (!r) return;
     let n = feito.get(m.material); if (!n) { n = m.material.clone(); n.map = BASE[+r[1] % 2]; feito.set(m.material, n); } m.material = n; m.userData.mat0 = n; }); }
-MAPA.C.G.updateMatrixWorld(true); MAPA.C.G.traverse(m => { if (m.userData.item === 'modelo.map') { const bb = new THREE.Box3().setFromObject(m); m.position.y += .006 - bb.min.y; }   // v6 (Bruno, 00:08: "o mapa entra no chão"): a malha desce abaixo do pivô; a dobra mais baixa encosta no chão
+// v7 (Bruno, 00:07: "o mapa continua entrando no chão; coloque em outro lugar"): o mapa vai para cima do BANCO de tábuas do jogo (crafted_02),
+// na ponta perto do fogo, deitado sobre a madeira (a altura do tampo é medida por um raio de cima para baixo no próprio banco)
+MAPA.C.G.updateMatrixWorld(true); const BANCO = MAPA.C.G.children.find(o => o.userData.item === 'movel.crafted_02_58'), MAPA_EM = W(36.56, 43.95);
+MAPA.C.G.traverse(m => { if (m.userData.item === 'modelo.map') { const rc = new THREE.Raycaster(V(MAPA_EM.x, 3, MAPA_EM.z), V(0, -1, 0)), hit = BANCO && rc.intersectObject(BANCO, true)[0];
+    m.position.x += MAPA_EM.x - m.getWorldPosition(V()).x; m.position.z += MAPA_EM.z - m.getWorldPosition(V()).z; m.rotation.y += .9; m.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(m); m.position.y += (hit ? hit.point.y : .33) + .004 - bb.min.y; }
   if (m.userData.item === 'modelo.map') m.traverse(k => { if (k.isMesh) { k.castShadow = false; k.receiveShadow = false; k.geometry = k.geometry.clone(); const n = k.geometry.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, -1, 0); } }); });   // v5: o mapa dobrado é quase plano: normal única (-y aqui = para cima depois do espelho x do itemModel; a da malha ficava de costas para o fogo: preto) e sem sombra nas próprias dobras
 { const fx = 500.5 + 38.2, fz = 500.5 + 43.2; MAPA.C.G.traverse(m => { if (m.isMesh && m.userData.tile && m.userData.base && Math.hypot(m.userData.base.x + m.parent.position.x - fx, m.userData.base.z + m.parent.position.z - fz) < 11) m.castShadow = true; }); }   // mato e troncos perto do fogo: sombra comprida para fora
 
 // ---------- linha do tempo dele (s) ----------
 const Q = s => s * 30;
-const UP = Q(12.3), UP_FIM = UP + 70, ANDA = Q(15.0), CHEGA = Q(18.3), PARA = Q(28.6), VIRA = Q(30.3), RECUA = Q(31.6), RECUA_FIM = Q(34.8), CORRE = Q(39.4);
+// v7 (Bruno, 00:30–00:32: "o take tem que ser maior; os zumbis chegam instantaneamente"): 5,4 s de TENSÃO inseridos aos 29,8 s — o mato mexe
+// em volta dele, de vários lados, antes do 1º zumbi sair aos poucos da neblina. QT = tempo da v6 → tempo novo (depois de 29,8 s, +5,4 s).
+const DT = 5.4, QT = s => Q(s < 29.8 ? s : s + DT), TENSO0 = Q(29.8);
+const UP = Q(12.3), UP_FIM = UP + 70, ANDA = Q(15.0), CHEGA = Q(18.3), PARA = Q(28.6), VIRA = QT(30.3), RECUA = QT(31.6), RECUA_FIM = QT(34.8), CORRE = QT(39.4);
 const RY_FOGO = Math.atan2(FOGO.x - SENTA.x, FOGO.z - SENTA.z), RY_ANDA = Math.atan2(CLAREIRA.x - SENTA.x, CLAREIRA.z - SENTA.z);
 const RUMO = .45, RY_VEM = RUMO + Math.PI, RY_VAI = RUMO;   // o helicóptero passa no rumo .45
 const PASSO_W = .065, PASSO_LENTO = .046, PASSO_CORRE = .093;   // m por quadro do clipe (s_walk, s_walkslow, s_run: medidos nos episódios)
@@ -83,28 +91,44 @@ const posS = f => { if (f >= CORRE) return naRota(correu(f));
 let EMPE = SENTA, ESC_ANDA = 1;   // onde ele fica em pé (medido no levantar: planta) e a escala do passo até a clareira
 // v6 (Bruno 13/12, revisão): ele vira o corpo DANDO PASSOS (o clipe de andar no lugar enquanto gira), nunca girando parado sobre os pés
 const GIRA0 = Q(23.2), GIRA1 = Q(24.6), VOLTA = CHEGA + 24, VIRA_FIM = VIRA + 26;
+// v7 (Bruno, 00:20–00:27: "parado igual um manequim"): o rotor chegando por cima, ele se ENCOLHE (agacha, como no modo furtivo do jogo),
+// acompanha o helicóptero agachado (passos agachados) e só se levanta quando ele vai embora, tremendo
+const AGACHA = Q(21.0), LEVANTA2 = Q(25.9);
+// tensão: o mato mexe à esquerda (R1), depois atrás dele (R2), depois perto da trilha (R3, é o 1º zumbi passando); ele vira em passos
+const nrm = a => Math.atan2(Math.sin(a), Math.cos(a));
+const R1 = nrm(RY_VAI - 1.3), R2 = nrm(RY_VAI + 2.5), MEXE1 = Q(30.5), MEXE2 = Q(32.0), MEXE3 = Q(34.2), GT1 = [Q(30.85), Q(31.55)], GT2 = [Q(32.35), Q(33.4)];
+const ryTenso = f => f < GT2[0] ? angulo(RY_VAI, R1, sm((f - GT1[0]) / (GT1[1] - GT1[0]))) : angulo(R1, R2, sm((f - GT2[0]) / (GT2[1] - GT2[0])));
 const ryS = f => { if (f < ANDA) return RY_FOGO; if (f < ANDA + 30) return angulo(RY_FOGO, RY_ANDA, sm((f - ANDA) / 30));   // vira andando, não parado
   if (f < CHEGA - 18) return RY_ANDA; if (f < GIRA0) return angulo(RY_ANDA, RY_VEM, sm((f - CHEGA + 18) / 42));   // vira para o barulho nos últimos passos
-  if (f < VIRA) return angulo(RY_VEM, RY_VAI, sm((f - GIRA0) / (GIRA1 - GIRA0)));   // acompanha o helicóptero que passa por cima: meia-volta em passos
-  if (f < CORRE) return angulo(RY_VAI, RY_MATA, sm((f - VIRA) / (VIRA_FIM - VIRA)));   // vira para o barulho do mato
+  if (f < TENSO0) return angulo(RY_VEM, RY_VAI, sm((f - GIRA0) / (GIRA1 - GIRA0)));   // acompanha o helicóptero que passa por cima: meia-volta em passos (agachado)
+  if (f < VIRA) return ryTenso(f);   // v7: o mato mexe de um lado, depois do outro: ele vira em passos para cada barulho
+  if (f < CORRE) return angulo(R2, RY_MATA, sm((f - VIRA) / (VIRA_FIM - VIRA)));   // vira para a trilha (o barulho que ficou)
   const d = correu(f); if (f >= FECHA1 + 10) return angulo(0, Math.PI, sm((f - FECHA1 - 10) / 16));   // porta fechada: vira para dentro (encosta nela)
   if (f >= CHEGOU) return angulo(RY_PORTA, 0, sm((f - CHEGOU) / 9));   // vira de frente para a porta
   return d < SEG[0] - .5 ? angulo(RY_MATA, RY_CORRE, sm((f - CORRE) / 7)) : angulo(RY_CORRE, RY_PORTA, sm((d - SEG[0] + .5) / 1)); };
 const RESPIRA = (k, v = 1.3) => f => ['s_idle', f, true, null, ['s_breath', f * v, true, k]];
+// v7: em pé com medo — a respiração forte do jogo por cima do parado (mais rápida = mais medo)
+const MEDO = (k, v) => f => ['s_idle', f, true, null, ['s_breath', f * v, true, k]];
 const TRECHOS = [
   [0, 0, f => ['s_sitground', f * .5, true]],
   [UP, 8, f => ['s_sitground_in', 70 - (f - UP), false]],   // levantar = sentar ao contrário (o jogo não tem clipe de levantar do chão); pés plantados (mundo)
   [UP_FIM, 10, RESPIRA(.8)],
   [ANDA, 10, f => ['s_walkslow', andou(f) * ESC_ANDA / PASSO_LENTO + Math.max(0, f - CHEGA) * .8, true]],   // vai devagar; os últimos passos já virando para o barulho
   [VOLTA, 12, RESPIRA(.8)],
-  [GIRA0, 8, f => ['s_walkslow', 200 + (f - GIRA0) * .8, true]],   // meia-volta em passos curtos
-  [GIRA1, 10, RESPIRA(1, 1.5)],
-  [PARA, 14, RESPIRA(.45, .7)],
-  [VIRA, 8, f => ['s_walkslow', 300 + (f - VIRA) * .9, true]],   // vira para o mato em passos
+  [AGACHA, 20, f => ['s_sneakidle', f, true]],   // v7: o rotor chega por cima e ele se encolhe (agacha devagar, os pés no chão)
+  [GIRA0, 8, f => ['s_sneak', 200 + (f - GIRA0) * .8, true]],   // meia-volta em passos curtos, agachado
+  [GIRA1, 10, f => ['s_sneakidle', f, true]],
+  [LEVANTA2, 26, MEDO(1, 1.7)],   // levanta devagar quando o barulho vai embora, tremendo
+  [PARA, 14, MEDO(.7, 1)],
+  [MEXE1 + 6, 8, f => ['s_walkslow', 500 + (f - MEXE1) * .9, true]],   // v7 tensão: vira em passos para o 1º barulho
+  [GT1[1], 10, MEDO(1, 1.6)],
+  [GT2[0], 8, f => ['s_walkslow', 600 + (f - GT2[0]) * .9, true]],   // e para o 2º, atrás dele
+  [GT2[1], 10, MEDO(1, 1.6)],
+  [VIRA, 8, f => ['s_walkslow', 300 + (f - VIRA) * .9, true]],   // vira para a trilha em passos
   [VIRA_FIM, 10, RESPIRA(.9, 1.4)],
   [RECUA, 10, f => ['s_walkslow', 400 - recuou(f) / PASSO_LENTO, true]],   // anda de costas: o clipe de andar ao contrário, no passo medido
   [RECUA_FIM, 10, RESPIRA(.9, 1.4)],
-  [Q(38.1), 10, RESPIRA(1, 1.5)],
+  [QT(38.1), 10, RESPIRA(1, 1.5)],
   [CORRE, 5, f => ['s_run', correu(f) / PASSO_CORRE, true]],
   [CHEGOU, 6, f => ['s_idle', f, true, null, ['s_breath', f * 1.5, true, 1]]],
   [EMPURRA, 4, f => ['s_shove', (f - EMPURRA) * 1.1, false]],
@@ -113,24 +137,35 @@ const TRECHOS = [
 // (a pose do jogo é agachada de corpo inteiro: era o "sentado no ar")
 const ceu = f => .55 * sm((f - UP_FIM + 6) / 14) * (1 - sm((f - ANDA) / 12)) + .4 * sm((f - ANDA) / 12) * (1 - sm((f - CHEGA + 20) / 20))
   + sm((f - CHEGA + 20) / 40) * (1 - .45 * sm((f - Q(25.2)) / Q(2.4))) * (1 - sm((f - Q(27.6)) / Q(1.2)));
+// v7 (Bruno, 00:11 e 00:18: "desliza", "a cabeça teleporta"): na troca de clipe a raiz do anterior entrava na mistura (o corpo pulava 9 cm e
+// voltava deslizando) e a mistura vinha DEPOIS da camada de olhar para o céu (a cabeça caía por 12 quadros e subia). Agora: mistura no lugar
+// (mix[5]) e antes da camada de cima (mix[6], pz.js); a respiração por cima entra devagar depois da troca.
 const clipS = f => { let k = 0; TRECHOS.forEach((s, i) => { if (f >= s[0]) k = i; });
-  const c = TRECHOS[k][2](f), b = TRECHOS[k][1]; if (k > 0 && f - TRECHOS[k][0] < b) { const p = TRECHOS[k - 1][2](f); c[4] = [p[0], p[1], p[2], 1 - sm((f - TRECHOS[k][0]) / b)]; }
+  const c = TRECHOS[k][2](f), b = TRECHOS[k][1]; if (k > 0 && f - TRECHOS[k][0] < b) { const p = TRECHOS[k - 1][2](f); c[4] = [p[0], p[1], p[2], 1 - sm((f - TRECHOS[k][0]) / b), 0, true, true]; }
+  else if (c[4]) c[4] = [c[4][0], c[4][1], c[4][2], c[4][3] * sm((f - TRECHOS[k][0] - b) / 18), 0, true, true];
   const w = f < CORRE ? ceu(f) : 0; if (w > .01) c[3] = ['s_lookup', 0, false, 'Spine1|Head', w]; return c; };
 // cabeça para os lados por cima da animação: ouve o mato antes de virar; depois olha para um lado e para o outro (eles vêm de todo lado)
-const olharS = f => .8 * (sm((f - Q(29.7)) / 24) - sm((f - Q(30.8)) / 18))
-  + .85 * sm((f - Q(35.9)) / 14) * (1 - sm((f - Q(36.6)) / 14)) - .85 * sm((f - Q(36.8)) / 14) * (1 - sm((f - Q(37.7)) / 16));
+// v7 tensão: a cabeça vai antes do corpo para cada barulho (rápida, assustada) e o corpo a alcança em passos
+const cabTenso = f => { if (f < TENSO0 || f >= VIRA_FIM) return 0; let alvo = RY_VAI;
+  if (f >= MEXE1 + 3) alvo = angulo(RY_VAI, R1, sm((f - MEXE1 - 3) / 7)); if (f >= MEXE2 + 3) alvo = angulo(R1, R2, sm((f - MEXE2 - 3) / 9));
+  if (f >= MEXE3 + 3) alvo = angulo(R2, RY_MATA, .55 * sm((f - MEXE3 - 3) / 10));
+  if (f >= VIRA) alvo = angulo(angulo(R2, RY_MATA, .55), RY_MATA, sm((f - VIRA) / 12));
+  return clamp(nrm(alvo - ryS(f)), -1.15, 1.15); };
+const olharS = f => cabTenso(f)
+  + .85 * sm((f - QT(35.9)) / 14) * (1 - sm((f - QT(36.6)) / 14)) - .85 * sm((f - QT(36.8)) / 14) * (1 - sm((f - QT(37.7)) / 16));
 
 // ---------- zumbis ----------
 // (1) os primeiros (v4, Bruno: "aparecem aos poucos, devagar, do meio do mato/neblina"): ninguém na mata antes do helicóptero ir embora.
 //     O 0 vem pela trilha 2, de frente para ele, e é visto de longe (12 m, na neblina); os outros saem entre os troncos, um de cada vez,
 //     de vários lados (ele olha em volta). [rumo do meio do acampamento (rad) ou trilha, de onde (m), até onde (m), início (s), m/s]
-const VIGIA = [{ tr: 2, r0: 10.6, rf: 4.6, t0: 28.6, v: .4 }, { a: RY_MATA + .75, r0: 10.6, rf: 5.4, t0: 32.0, v: .4 }, { a: RY_MATA - .8, r0: 10.8, rf: 5.6, t0: 32.8, v: .42 },
+// v7: os tempos daqui são os da v6 (+5,4 s na conta); o 1º sai de mais fundo (12,4 m) e mais cedo: está no mesmo ponto da v6 quando aparece
+const VIGIA = [{ tr: 2, r0: 12.4, rf: 4.6, t0: 24.1, v: .4 }, { a: RY_MATA + .75, r0: 10.6, rf: 5.4, t0: 32.0, v: .4 }, { a: RY_MATA - .8, r0: 10.8, rf: 5.6, t0: 32.8, v: .42 },
   { tr: 1, r0: 11.2, rf: 5.8, t0: 33.6, v: .4 }, { a: RY_MATA + 1.6, r0: 10.2, rf: 6.0, t0: 34.2, v: .38 }, { tr: 3, r0: 11.4, rf: 5.6, t0: 34.8, v: .44 },
   { a: RY_MATA - 1.7, r0: 10.6, rf: 6.2, t0: 35.4, v: .4 }, { tr: 5, r0: 11.6, rf: 6.2, t0: 35.8, v: .46 }];
 const VIG = VIGIA.map((g, k) => { const p0 = g.tr !== undefined ? trilha(g.tr, g.r0) : { x: CC.x + Math.sin(g.a) * g.r0, z: CC.z + Math.cos(g.a) * g.r0 };
   const pf = g.tr !== undefined ? trilha(g.tr, g.rf) : { x: CC.x + Math.sin(g.a) * g.rf, z: CC.z + Math.cos(g.a) * g.rf };
-  return { x0: p0.x, z0: p0.z, xf: pf.x, zf: pf.z, t0: Q(g.t0), v: g.v * (.9 + RH(k + 14) * .2) / 30, ry0: Math.atan2(pf.x - p0.x, pf.z - p0.z) }; });
-const APARECE = Q(27.0);   // antes disso não existe zumbi na cena (nem na mata escura)
+  return { x0: p0.x, z0: p0.z, xf: pf.x, zf: pf.z, t0: Q(g.t0 + DT), v: g.v * (.9 + RH(k + 14) * .2) / 30, ry0: Math.atan2(pf.x - p0.x, pf.z - p0.z) }; });
+const APARECE = Q(27.0 + DT);   // antes disso não existe zumbi na cena (nem na mata escura)
 // (2) hordas (Bruno: "várias hordas, em velocidades e quantidades diferentes"): trilha (ou mata: tr = -1 com rumo a), quantos, m/s, início,
 //     e a que distância do meio do acampamento a cabeça da horda está no fim (50 s); largura da coluna (m)
 const HORDAS = [
@@ -143,11 +178,11 @@ const rumoMata = (a, r) => ({ x: CC.x + Math.sin(a) * r, z: CC.z + Math.cos(a) *
 const MEMBROS = [];   // { h, k, dr, lat, v, t0 }: dr = atraso na coluna (m), lat = deslocamento lateral (m)
 HORDAS.forEach((H, hi) => { const linhas = Math.max(1, Math.round(H.larg / .9));
   for (let j = 0; j < H.n; j++) { const fila = Math.floor(j / linhas), s = MEMBROS.length;
-    MEMBROS.push({ h: hi, dr: fila * (.75 + RH(s + 200) * .6) + RH(s + 210) * .5, lat: ((j % linhas) - (linhas - 1) / 2) * .9 + (RH(s + 220) - .5) * .5, v: H.v * (.86 + RH(s + 230) * .28) / 30, t0: Q(H.t0 + RH(s + 240) * 1.4) }); } });
+    MEMBROS.push({ h: hi, dr: fila * (.75 + RH(s + 200) * .6) + RH(s + 210) * .5, lat: ((j % linhas) - (linhas - 1) / 2) * .9 + (RH(s + 220) - .5) * .5, v: H.v * (.86 + RH(s + 230) * .28) / 30, t0: Q(H.t0 + DT + RH(s + 240) * 1.4) }); } });
 const ptHorda = (H, r, lat) => { const p = H.tr >= 0 ? trilha(H.tr, r) : rumoMata(H.a, r), q = H.tr >= 0 ? trilha(H.tr, r + .5) : rumoMata(H.a, r + .5);
   const dx = q.x - p.x, dz = q.z - p.z, L = Math.hypot(dx, dz) || 1; return { x: p.x - dz / L * lat, z: p.z + dx / L * lat, ry: Math.atan2(-dx, -dz) }; };
 const rMax = (H, lat) => { let r = 38; while (r > 12 && !noMapa(ptHorda(H, r, lat))) r -= .5; return r; };
-MEMBROS.forEach(m => { const H = HORDAS[m.h]; m.r0 = Math.min(H.fim + m.dr + m.v * 30 * (50 - (m.t0 / 30)), rMax(H, m.lat)); });
+MEMBROS.forEach(m => { const H = HORDAS[m.h]; m.r0 = Math.min(H.fim + m.dr + m.v * 30 * (50 + DT - (m.t0 / 30)), rMax(H, m.lat)); });
 const NZ = VIG.length + MEMBROS.length, ZS = [...Z]; for (let i = Z.length; i < NZ; i++) ZS.push(PZ.zumbiPZ(i, scene));
 ZS.forEach(z => { z.g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); apaga(z.g, .03); }); apaga(S.g, .05);
 const ZCLIP = ['z_walk', 'z_walk2', 'z_walk3'], ZPASSO = [.0406, .0347, .0472];
@@ -183,7 +218,7 @@ const chamas = f => { const vx = .05 + .04 * Math.sin(f * .021);   // vento leve
 // ---------- luz: noite muito escura; a fogueira é a luz da cena ----------
 const COR = '#0b1019', NEVOA = new THREE.Fog(COR, 5, 24);
 scene.fog = NEVOA; scene.background = new THREE.Color(COR);
-const LUZ_FOGO = new THREE.PointLight('#ff8636', 0, 17, 1.75); LUZ_FOGO.castShadow = true; LUZ_FOGO.shadow.mapSize.set(1024, 1024); LUZ_FOGO.shadow.bias = -.004; LUZ_FOGO.shadow.camera.near = .2; scene.add(LUZ_FOGO);
+const LUZ_FOGO = new THREE.PointLight('#ff8636', 0, 17, 2);   // v7: queda física (2): a luz cai ao longo da parede da cabana em vez de lavar tudo igual LUZ_FOGO.castShadow = true; LUZ_FOGO.shadow.mapSize.set(1024, 1024); LUZ_FOGO.shadow.bias = -.004; LUZ_FOGO.shadow.camera.near = .2; scene.add(LUZ_FOGO);
 const BRUMA = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
   for (let k = 0; k < 14; k++) { const cx = 30 + RH(k + 700) * 68, cy = 40 + RH(k + 710) * 48, r = 18 + RH(k + 720) * 26, g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
     g.addColorStop(0, 'rgba(120,135,160,.26)'); g.addColorStop(1, 'rgba(120,135,160,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
@@ -192,6 +227,7 @@ const NUVENS = [];   // bruma rente ao chão, entre os troncos em volta da clare
 for (let k = 0; k < 150; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRUMA, transparent: true, depthWrite: false, fog: true }));
   const a = RH(k + 3810) * Math.PI * 2, r = R_ACAMP + .8 + Math.pow(RH(k + 3820), .8) * 18; sp.userData = { op: .4 + RH(k + 800) * .35, v: .004 + RH(k + 840) * .006,
     p: V(CC.x + Math.cos(a) * r, .3 + RH(k + 3830) * 1.6, CC.z + Math.sin(a) * r) };
+  const dc = sp.userData.p, cab = dc.x > O + 33.6 && dc.x < O + 40.6 && dc.z > O + 34.6 && dc.z < O + 40.4; if (cab) sp.userData.op = 0;   // v7: nada de bruma dentro da cabana (aparecia clara pelo vão da porta)
   const e = 4 + RH(k + 3850) * 5; sp.scale.set(e * 1.8, e * .45, 1); scene.add(sp); NUVENS.push(sp); }
 const bruma = (f, o) => NUVENS.forEach((sp, k) => { const p = sp.userData.p; sp.position.set(p.x + Math.sin(f * sp.userData.v + k) * 1.6, p.y, p.z + Math.cos(f * sp.userData.v * .7 + k) * 1.2);
   const dc = sp.position.distanceTo(o), alto = lerp(1, .15, sm((o.y - 4) / 12));   // do alto vira mancha: quase some
@@ -199,16 +235,40 @@ const bruma = (f, o) => NUVENS.forEach((sp, k) => { const p = sp.userData.p; sp.
 // fogo vivo: três ritmos somados e um "sopro" lento (a luz respira nos troncos em volta)
 const chama = f => .55 * Math.sin(f * .9) + .3 * Math.sin(f * 2.3 + 1) + .15 * Math.sin(f * 5.1 + 2) + .25 * Math.sin(f * .11);
 const luz = f => { hemi.color.set('#34446a'); hemi.groundColor.set('#070706'); sun.color.set('#8ea2d2');
-  const t = chama(f); LUZ_FOGO.intensity = 30 * (1 + .12 * t); LUZ_FOGO.position.set(FOGO.x + Math.sin(f * .7) * .05, .8 + .04 * t, FOGO.z + Math.cos(f * .9) * .05); };
+  const t = chama(f); LUZ_FOGO.intensity = 36 * (1 + .12 * t); LUZ_FOGO.position.set(FOGO.x + Math.sin(f * .7) * .05, .8 + .04 * t, FOGO.z + Math.cos(f * .9) * .05); };
 
 // ---------- porta 3D do jogo (porta_madeira) no vão da parede de toras (walls_logs_11): aberta para dentro; ele entra e a fecha ----------
 const PORTA = PZ.porta('madeira'); PORTA.updateMatrixWorld(true);
-// v6 (Bruno, 00:41: "a porta não encaixa no portal"): o vão do desenho walls_logs_11 do jogo, medido na textura, vai de x 36,91 a 37,41 e
-// até 2,07 m (lintel de toras); a folha do jogo (0,80 × 1,96 m) ficava meio escondida atrás das toras. Aqui ela tem a medida do vão.
-const VAO = { x0: 36.905, x1: 37.41, alto: 2.07 };
-{ const sx = (VAO.x1 - VAO.x0 + .03) / .796, sy = VAO.alto / 1.96;   // a escala vai na FOLHA (filha da dobradiça): girando ela não entorta
-  PORTA.children[0].children.forEach(me => { me.scale.set(sx, sy, 1); me.position.x *= sx; me.position.y *= sy; }); PORTA.children[0].position.y *= sy; PORTA.updateMatrixWorld(true); }
-{ const b = new THREE.Box3().setFromObject(PORTA), c = b.getCenter(new THREE.Vector3()), v = W((VAO.x0 + VAO.x1) / 2, 39.5); PORTA.position.set(v.x - c.x, 0, v.z - c.z - .03); }
+// v7 (Bruno, 00:40: "a porta está muito ruim, encaixe melhor"): o vão do desenho walls_logs_11 do jogo é desenho em perspectiva (0,5 m, torto):
+// nenhuma porta encaixa nele. Agora a parede da porta é a parede LISA de toras do jogo (walls_logs_1) com um vão de verdade recortado no
+// tamanho da porta do jogo (folha 0,80 × 1,96 m, sem esticar) e um batente de tábuas em volta; atrás do vão, o escuro de dentro da cabana.
+const VAO = { x0: 36.6, x1: 37.4, alto: 1.99 }, BAT = .075, ZP0 = 39.5;
+{ let porta = null, lisa = null; MAPA.C.G.traverse(m => { if (!m.isMesh) return; if (m.userData.tile === 'walls_logs_11') porta = m; if (m.userData.tile === 'walls_logs_1' && !lisa) lisa = m; });
+  const img = lisa.material.map.image; if (img.complete === false) await new Promise(r => img.addEventListener('load', r, { once: true }));   // ImageBitmap já vem pronto
+  const cv = document.createElement('canvas'); cv.width = img.naturalWidth || img.width; cv.height = img.naturalHeight || img.height; const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+  porta.updateMatrixWorld(true); const G = porta.geometry, P = G.attributes.position, UV = G.attributes.uv;
+  const furo = [W(VAO.x0 - BAT, ZP0), W(VAO.x1 + BAT, ZP0)].map(w => porta.worldToLocal(V(w.x, 0, w.z)));
+  const yb = porta.worldToLocal(V(W(37, ZP0).x, 0, W(37, ZP0).z)).y, yt = porta.worldToLocal(V(W(37, ZP0).x, VAO.alto + BAT, W(37, ZP0).z)).y;
+  for (const fc of [4, 5]) {   // as duas faces grandes da caixa (frente e verso): mapa afim (x, y) → (u, v) pelos cantos da face
+    const i = fc * 4, px = k => P.getX(i + k), py = k => P.getY(i + k), u = k => UV.getX(i + k), v = k => UV.getY(i + k);
+    const dx = px(1) - px(0), dy = py(2) - py(0), du = (u(1) - u(0)) / dx, dv = (v(2) - v(0)) / dy;
+    const U = x => u(0) + (x - px(0)) * du, Vv = y => v(0) + (y - py(0)) * dv;
+    const xs = [U(furo[0].x), U(furo[1].x)].map(q => q * cv.width), ys = [Vv(yb), Vv(yt)].map(q => (1 - q) * cv.height);
+    g.clearRect(Math.min(...xs), Math.min(...ys), Math.abs(xs[1] - xs[0]), Math.abs(ys[1] - ys[0])); }
+  const t = new THREE.CanvasTexture(cv), t0 = lisa.material.map; ['colorSpace', 'magFilter', 'minFilter', 'wrapS', 'wrapT', 'flipY', 'anisotropy'].forEach(k => { t[k] = t0[k]; });
+  const mt = lisa.material.clone(); mt.map = t; mt.alphaTest = Math.max(.5, mt.alphaTest || 0); porta.material = mt;
+  // batente: tábuas da própria porta do jogo (mesma madeira), por dentro do recorte
+  const mad = new THREE.MeshLambertMaterial({ map: PORTA.children[0].children.find(m => m.isMesh)?.material?.map || null, color: '#a08468' });
+  const tab = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .16), mad), c = W(x, ZP0); m.position.set(c.x, y, c.z); m.castShadow = m.receiveShadow = true; scene.add(m); };
+  tab(BAT, VAO.alto + BAT, VAO.x0 - BAT / 2, (VAO.alto + BAT) / 2); tab(BAT, VAO.alto + BAT, VAO.x1 + BAT / 2, (VAO.alto + BAT) / 2); tab(VAO.x1 - VAO.x0 + 2 * BAT, BAT, (VAO.x0 + VAO.x1) / 2, VAO.alto + BAT / 2);
+  // dentro da cabana: escuro (antes o vão mostrava a neblina clara do outro lado); sem chão (o piso do jogo fica)
+  const esc = new THREE.MeshLambertMaterial({ color: '#2a2018', side: THREE.BackSide }), nada = new THREE.MeshBasicMaterial({ visible: false });
+  const dentro = new THREE.Mesh(new THREE.BoxGeometry(4.86, 2.44, 3.86), [esc, esc, esc, nada, esc, esc]), cd = W(37.0, 37.5); dentro.position.set(cd.x, 1.22, cd.z); dentro.receiveShadow = true; scene.add(dentro);
+  const fundo = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 2.42), new THREE.MeshLambertMaterial({ color: '#2a2018' })), cf = W(37.0, 38.42);   // 1 m para dentro (atrás dele e da folha aberta): a bruma de fora não aparece pelo vão
+  fundo.position.set(cf.x, 1.21, cf.z); fundo.receiveShadow = true; scene.add(fundo); }
+// as paredes de toras fazem sombra (a luz da fogueira entra pelo vão da porta e não atravessa as paredes)
+MAPA.C.G.traverse(m => { if (m.isMesh && /^walls_logs/.test(m.userData.tile || '')) m.castShadow = true; });
+{ const b = new THREE.Box3().setFromObject(PORTA), c = b.getCenter(new THREE.Vector3()), v = W((VAO.x0 + VAO.x1) / 2, ZP0); PORTA.position.set(v.x - c.x, 0, v.z - c.z); }
 scene.add(PORTA); apaga(PORTA, 0);
 const ABERTA = -1.72;   // dobradiça no lado leste; ângulo negativo = folha para dentro
 const porta = f => { let a = ABERTA;
@@ -216,24 +276,63 @@ const porta = f => { let a = ABERTA;
   else a = ABERTA + .03 * Math.sin(f * .05);   // o vento mexe a porta aberta
   PORTA.userData.abrir(a); };
 
+// v7 (Bruno: "a cabana, o balde e alguns detalhes parecem colados por cima, ignorando a iluminação"): sombra de contato (o escuro onde
+// o objeto encosta no chão, que a luz da fogueira sozinha não faz) embaixo de cada objeto 3D do acampamento e em volta da base da cabana
+const SOMBRA = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(0,0,0,.78)'); gr.addColorStop(.45, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const BASE_PAREDE = (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 64; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64);
+  gr.addColorStop(0, 'rgba(0,0,0,.7)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 64); return new THREE.CanvasTexture(c); })();
+const contato = (x, z, sx, sz, op, tex = SOMBRA, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(sx, sz), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: op, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  m.rotation.set(-Math.PI / 2, 0, ry); m.position.set(x, .014, z); m.renderOrder = 1; scene.add(m); return m; };
+MAPA.C.G.children.forEach(o => { if (!/^(modelo|objeto|movel)\./.test(o.userData.item || '')) return; const b = new THREE.Box3().setFromObject(o); if (b.isEmpty() || b.max.y < .08) return;
+  const c = b.getCenter(V()); if (Math.hypot(c.x - FOGO.x, c.z - FOGO.z) > 12) return; contato(c.x, c.z, (b.max.x - b.min.x) * 1.5 + .18, (b.max.z - b.min.z) * 1.5 + .18, .75); });
+{ const L = (x0, z0, x1, z1, fora) => { const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, len = Math.hypot(x1 - x0, z1 - z0);   // faixa escura rente à parede, sumindo para fora
+    contato(cx + fora[0] * .22, cz + fora[1] * .22, len + .3, .45, .85, BASE_PAREDE, Math.atan2(fora[0], fora[1])); };
+  const a = W(34.5, 35.5), b = W(39.5, 39.5); L(a.x, b.z, b.x, b.z, [0, 1]); L(a.x, a.z, b.x, a.z, [0, -1]); L(a.x, a.z, a.x, b.z, [-1, 0]); L(b.x, a.z, b.x, b.z, [1, 0]); }
+
 // ---------- mundo no quadro f ----------
 // levantar (v6, Bruno: "desliza de leve e flutua"): o clipe do jogo tem a raiz andando para a frente, que o motor zera; aqui os pés
 // ficam plantados onde ele vai ficar em pé (o corpo sobe sobre eles) e nenhum pé sai do chão. Peso sobe com o levantar.
 const pes = () => { const a = S.pz.bones.Bip01_L_Foot.getWorldPosition(V()), b = S.pz.bones.Bip01_R_Foot.getWorldPosition(V()); return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, y: Math.min(a.y, b.y) }; };
 const F_PLANTA = 42;   // quadro do clipe (ao contrário) em que os pés encostam embaixo dele e o corpo começa a subir
 const PE_PLANTA = (() => { const mede = c => { pose(S, { x: SENTA.x, z: SENTA.z, ry: RY_FOGO, clip: c }); PZ.apoiar(S, 0); const q = pes(); return { x: q.x - SENTA.x, z: q.z - SENTA.z }; };
-  const a = mede(['s_sitground_in', F_PLANTA, false]), b = mede(['s_idle', 0, true]); EMPE = { x: SENTA.x + a.x - b.x, z: SENTA.z + a.z - b.z }; ESC_ANDA = Math.hypot(CLAREIRA.x - EMPE.x, CLAREIRA.z - EMPE.z) / LEN; return a; })();
+  const a = mede(['s_sitground_in', F_PLANTA, false]), b = mede(clipS(ANDA - 1)); EMPE = { x: SENTA.x + a.x - b.x, z: SENTA.z + a.z - b.z };
+  ESC_ANDA = Math.hypot(CLAREIRA.x - EMPE.x, CLAREIRA.z - EMPE.z) / LEN; return a; })();   // v7: medido no último quadro parado (antes: no 1º do parado; 2 cm de pulo ao começar a andar)
 const planta = f => { if (f < UP + 70 - F_PLANTA - 4 || f >= ANDA) return;
   const k = sm((f - (UP + 70 - F_PLANTA - 4)) / 6), q = pes();
   S.g.position.x += (SENTA.x + PE_PLANTA.x - q.x) * k; S.g.position.z += (SENTA.z + PE_PLANTA.z - q.z) * k; S.g.position.y -= Math.max(0, q.y - .12) * k; PZ.sync(S); };
 
+// v7 (Bruno, 00:11: "ainda desliza ao levantar"): no clipe do jogo (sentar ao contrário) as pernas descruzam ARRASTANDO os dois pés no chão
+// ao mesmo tempo. Aqui cada pé dá um passo: um fica plantado enquanto o outro sobe e vai para o lugar (IK de perna coxa–canela–pé), depois o outro.
+const PASSO_UP = (() => { const m = i => { pose(S, { x: SENTA.x, z: SENTA.z, ry: RY_FOGO, clip: ['s_sitground_in', Math.max(0, 70 - i), false] }); PZ.apoiar(S, 0);
+    const B = S.pz.bones, l = B.Bip01_L_Foot.getWorldPosition(V()), r = B.Bip01_R_Foot.getWorldPosition(V()), mx = (l.x + r.x) / 2, mz = (l.z + r.z) / 2;
+    return { L: V(l.x - mx, l.y, l.z - mz), R: V(r.x - mx, r.y, r.z - mz) }; };
+  return { a: m(Q(13.4) - UP), b: m(Q(14.72) - UP), L: [Q(13.75), Q(14.18)], R: [Q(14.18), Q(14.62)] }; })();
+const _pq = new THREE.Quaternion(), _wq = new THREE.Quaternion(), _dq = new THREE.Quaternion(), _A = V(), _B = V(), _C = V(), _u = V(), _w = V(), _n = V(), EIXO_Y = V(0, 1, 0);
+const giraMundo = (b, dq) => { b.parent.getWorldQuaternion(_pq); b.getWorldQuaternion(_wq); b.quaternion.copy(_pq.invert().multiply(dq).multiply(_wq)); b.updateMatrixWorld(true); };
+const ikPe = (lado, T) => { const B = S.pz.bones, th = B[`Bip01_${lado}_Thigh`], ca = B[`Bip01_${lado}_Calf`], pe = B[`Bip01_${lado}_Foot`];
+  th.getWorldPosition(_A); ca.getWorldPosition(_B); pe.getWorldPosition(_C);
+  const a = _A.distanceTo(_B), b = _B.distanceTo(_C), c = clamp(_A.distanceTo(T), Math.abs(a - b) + .01, a + b - .004);
+  _u.subVectors(_A, _B).normalize(); _w.subVectors(_C, _B).normalize(); _n.crossVectors(_u, _w); if (_n.lengthSq() < 1e-8) return; _n.normalize();
+  const cur = Math.acos(clamp(_u.dot(_w), -1, 1)), want = Math.acos(clamp((a * a + b * b - c * c) / (2 * a * b), -1, 1));
+  giraMundo(ca, _dq.setFromAxisAngle(_n, want - cur));   // joelho: dobra até a distância certa
+  pe.getWorldPosition(_C); giraMundo(th, _dq.setFromUnitVectors(_u.subVectors(_C, _A).normalize(), _w.subVectors(T, _A).normalize())); };   // quadril: aponta o pé no alvo
+const passoUp = (f, lado) => { const P = PASSO_UP, [t0, t1] = P[lado], s = sm((f - t0) / (t1 - t0)), a = P.a[lado], b = P.b[lado], fx = SENTA.x + PE_PLANTA.x, fz = SENTA.z + PE_PLANTA.z;
+  return V(fx + lerp(a.x, b.x, s), lerp(a.y, b.y, s) + .1 * Math.sin(Math.PI * s), fz + lerp(a.z, b.z, s)); };
+const ikLevanta = f => { const w = sm((f - Q(13.35)) / 5) * (1 - sm((f - Q(14.62)) / 6)); if (w <= 0) return;
+  for (const lado of ['L', 'R']) { const atual = S.pz.bones[`Bip01_${lado}_Foot`].getWorldPosition(V()); ikPe(lado, atual.lerp(passoUp(f, lado), w)); } };
+// v7: virar a cabeça (escutar, olhar para os lados) PELAS ROTAÇÕES dos ossos. O h.olhar do motor mexia só na matriz final, que o render
+// recalcula a partir das rotações: no vídeo a cabeça nunca virava ("manequim"). Dividido entre peito, pescoço e cabeça, em volta do eixo vertical.
+const GIRO_CAB = [['Bip01_Spine1', .2], ['Bip01_Neck', .35], ['Bip01_Head', .45]];
+let FM = 0, AJUSTA = false;   // quadro do mundo (o motor chama posClip a cada sync); AJUSTA: só depois de medir o apoio e os pés (planta)
+S.posClip = () => { if (!AJUSTA) return; const g = olharS(FM); if (Math.abs(g) > 1e-4) GIRO_CAB.forEach(([n, k]) => giraMundo(S.pz.bones[n], _dq.setFromAxisAngle(EIXO_Y, g * k))); ikLevanta(FM); };
 const semCabeca = v => { S.pz.bones.Bip01_Head.scale.setScalar(v ? .001 : 1); S.pz.bones.Bip01_Head.children.forEach(m => { if (m.isMesh) m.visible = !v; }); PZ.sync(S); };   // v5: o chapéu (preso no osso da cabeça) entrava no quadro da 1ª pessoa
-const mundo = f => { luz(f); MAPA.atualizar(f); porta(f); fire(FOGO.x, FOGO.z, f, { k: 1.1 }); FIRE.children.forEach(m => { if (m.isSprite) m.visible = false; }); chamas(f);
-  const p = posS(f); pose(S, { x: p.x, z: p.z, ry: ryS(f), clip: clipS(f) }); S.olhar = olharS(f); S.g.visible = true;
-  if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; PZ.apoiar(S, 0); semCabeca(false); planta(f);
+const mundo = f => { FM = f; AJUSTA = false; luz(f); MAPA.atualizar(f); porta(f); fire(FOGO.x, FOGO.z, f, { k: 1.1 }); FIRE.children.forEach(m => { if (m.isSprite) m.visible = false; }); chamas(f);
+  const p = posS(f); pose(S, { x: p.x, z: p.z, ry: ryS(f), clip: clipS(f) }); S.olhar = 0; S.g.visible = true;
+  if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; PZ.apoiar(S, 0); semCabeca(false); planta(f); AJUSTA = true; PZ.sync(S);
   ZS.forEach((z, k) => { const q = naZ(k, f), pz = k < VIG.length ? q.d : q.d + k * 3;
-    pose(z, { x: q.x, z: q.z, ry: q.ry, clip: q.anda ? [ZCLIP[k % 3], pz / ZPASSO[k % 3] + k * 7, true] : ['z_idle', f * .6 + k * 5, true] }); PZ.apoiar(z, 0); z.g.visible = f >= APARECE; });
-  { const k = f >= Q(31.2) && f < Q(32.4) ? 1 : 0; ZS[0].g.traverse(m => { if (m.isMesh && m.material) { const mt = m.material; if (!mt.userData.cor0) mt.userData.cor0 = mt.color.clone(); mt.color.copy(mt.userData.cor0).multiplyScalar(1 - .86 * k); } }); }   // v6: no plano por cima do ombro dele o 1º zumbi é só a silhueta escura contra a neblina
+    pose(z, { x: q.x, z: q.z, ry: q.ry, clip: q.anda ? [ZCLIP[k % 3], pz / ZPASSO[k % 3] + k * 7, true] : ['z_idle', f * .6 + k * 5, true] }); PZ.apoiar(z, 0); z.g.visible = k === 0 ? f >= VIG[0].t0 : f >= APARECE; });   // v7: o 1º já anda no fundo da mata (longe, no escuro) enquanto o mato mexe
+  { const k = f >= QT(31.2) && f < QT(32.4) ? 1 : 0; ZS[0].g.traverse(m => { if (m.isMesh && m.material) { const mt = m.material; if (!mt.userData.cor0) mt.userData.cor0 = mt.color.clone(); mt.color.copy(mt.userData.cor0).multiplyScalar(1 - .86 * k); } }); }   // v6: no plano por cima do ombro dele o 1º zumbi é só a silhueta escura contra a neblina
   sun.position.set(CC.x - 10, 30, CC.z - 14); sun.target.position.set(CC.x, 0, CC.z); sun.target.updateMatrixWorld();
   return p; };
 
@@ -243,7 +342,7 @@ let TREME = 0; const tremor = f => TREME ? V(Math.sin(f * 7.1), Math.sin(f * 9.3
 // sprite do jogo (árvore, moita, capim) colado na câmera ou entre ela e o alvo vira cartão: some o plano todo (medido antes, como no Perdido)
 const PLACAS = []; MAPA.C.G.updateMatrixWorld(true); MAPA.C.G.traverse(m => { if (m.isMesh && m.userData.base && m.userData.tile) { m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox;
   PLACAS.push([m, m.parent.localToWorld(m.userData.base.clone()), (bb.max.x - bb.min.x) / 2 * Math.abs(m.scale.x), bb.max.y * Math.abs(m.scale.y), true]); } });
-MAPA.C.G.children.forEach(o => { if (o.userData.telhado || /^(floors|blends|walls)/.test(o.userData.tile || '') || PLACAS.some(([m]) => m === o)) return; const b = new THREE.Box3().setFromObject(o); if (b.isEmpty() || b.max.y < .25) return;
+MAPA.C.G.children.forEach(o => { if (o.userData.telhado || /^(floors|blends|walls)/.test(o.userData.tile || '') || PLACAS.some(([m]) => m === o) || o === BANCO || o.userData.item === 'modelo.map') return;   /* v7: o banco e o mapa em cima dele são o assunto do plano: nunca saem */ const b = new THREE.Box3().setFromObject(o); if (b.isEmpty() || b.max.y < .25) return;
   const c = b.getCenter(new THREE.Vector3()); PLACAS.push([o, c, Math.min(.6, Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2), b.max.y, false]); });
 PLACAS.forEach(([m]) => { const t = m.material?.map; if (t && t.magFilter !== THREE.LinearFilter) { t.magFilter = THREE.LinearFilter; t.needsUpdate = true; } });   // sprite ampliado: suave, sem mosaico
 let MEDIR = null, OCULTAS = null; const OCULTAS_PLANO = {};
@@ -251,7 +350,7 @@ let MEDIR = null, OCULTAS = null; const OCULTAS_PLANO = {};
 // translúcida (o desenho continua lá, a mata não abre buraco) e a horda aparece através dela
 const FANTASMA = new Map(), fantasma = mt => { let g = FANTASMA.get(mt); if (!g) { g = mt.clone(); g.transparent = true; g.opacity = .3; g.alphaTest = .08; g.depthWrite = false; FANTASMA.set(mt, g); } return g; };
 PLACAS.forEach(p => { p[0].userData.mat0 = p[0].material; });
-const ZP = [], VE_HORDA = Q(42.6);
+const ZP = [], VE_HORDA = QT(42.6);
 const tapa = (b, o, a, meia) => { const dx = a.x - o.x, dz = a.z - o.z, L2 = dx * dx + dz * dz || 1, t = ((b.x - o.x) * dx + (b.z - o.z) * dz) / L2;
   if (t < 0 || t > .97) return false; return Math.hypot(b.x - (o.x + dx * t), b.z - (o.z + dz * t)) < meia * .85 + .35; };
 const ELE = new THREE.Vector3();
@@ -259,9 +358,16 @@ const tapa3 = (b, o, a, meia, H) => { const dx = a.x - o.x, dz = a.z - o.z, L2 =
   if (t < 0 || t > .985 || Math.hypot(b.x - (o.x + dx * t), b.z - (o.z + dz * t)) > meia + 1.1) return false; return o.y + (a.y - o.y) * t < H * 1.15; };
 // do alto (helicóptero, abertura, final) a árvore do jogo é um desenho feito para ser visto de ~30° de cima: ela vira de FRENTE para a
 // câmera (gira em pé e deita para trás o ângulo da câmera), e o desenho aparece inteiro, como no jogo — sem o risco fino nem a placa torta
-const inclina = o => { const k = sm((o.y - 5) / 9); PLACAS.forEach(([m, b, , H, giram]) => { if (!giram) return; const ry = Math.atan2(o.x - b.x, o.z - b.z);
+// v7 tensão: as moitas da borda que mexem — uma em cada lado de onde vem o barulho (perto da trilha é o 1º zumbi passando por dentro do mato)
+const MOITAS = new Map(); [[R1, MEXE1, 1], [R2, MEXE2, 1], [R2 + .45, MEXE2 + 10, .6], [RY_MATA + .35, MEXE3, .75]].forEach(([a, t0, amp], j) => {
+  const alvo = { x: CLAREIRA.x + Math.sin(a) * 5.6, z: CLAREIRA.z + Math.cos(a) * 5.6 }; let best = -1, bd = 2.6;
+  PLACAS.forEach(([m, b, meia, H, giram], i) => { if (!giram || H > 3 || H < .5 || MOITAS.has(i)) return; const d = Math.hypot(b.x - alvo.x, b.z - alvo.z); if (d < bd) { bd = d; best = i; } });
+  if (best >= 0) MOITAS.set(best, { t0, amp, j }); });
+const mexe = (i, f) => { const q = MOITAS.get(i); if (!q) return [0, 0]; const e = sm((f - q.t0) / 4) * (1 - sm((f - q.t0 - 20) / 16)); if (e <= 0) return [0, 0];
+  return [q.amp * e * (.05 * Math.sin(f * 1.3 + q.j)), q.amp * e * (.13 * Math.sin(f * 1.9 + q.j * 2) + .06 * Math.sin(f * 3.7 + q.j))]; };
+const inclina = o => { const k = sm((o.y - 5) / 9); PLACAS.forEach(([m, b, , H, giram], i) => { if (!giram) return; const ry = Math.atan2(o.x - b.x, o.z - b.z), mx = mexe(i, FQ);
   const vento = (H > 2 ? .012 : .03) * Math.sin(FQ * (.045 + (b.x * 7.3 % 1) * .03) + b.x * .9 + b.z * .6);   // a mata viva: copa e moita balançam no vento, cada uma no seu ritmo
-  m.rotation.set(-Math.atan2(o.y - b.y, Math.hypot(o.x - b.x, o.z - b.z)) * k, ry, vento, 'YXZ'); }); };
+  m.rotation.set(-Math.atan2(o.y - b.y, Math.hypot(o.x - b.x, o.z - b.z)) * k + mx[0], ry, vento + mx[1], 'YXZ'); }); };
 const ocultasDo = (i, fn, f0, len, c) => { if (OCULTAS_PLANO[i]) return OCULTAS_PLANO[i]; MEDIR = [];
   for (let l = 0; l <= len; l += 4) fn(l, f0 + l, len, c); fn(len, f0 + len, len, c); const pts = MEDIR; MEDIR = null; const set = new Set();
   PLACAS.forEach(([m, b, meia], k) => { if (pts.some(([o, al]) => o.y <= 6 && (tapa(b, o, al, meia) || Math.hypot(b.x - o.x, b.z - o.z) < 2.2 + meia))) set.add(k); });
@@ -280,8 +386,8 @@ const olhar = (olho, alvo, f, fov = 50, a = 0) => { const o = olho.clone().add(m
   scene.background.set(fp > 1 ? '#2c3c5c' : COR);   // céu de lua atrás das copas (silhueta)
   hemi.intensity = .8 * (1 + 2.3 * lua) * fp; sun.intensity = .66 * (1 + 3.3 * lua) * fp; };   // do alto a lua desenha as copas e as hordas
 const cabeca = () => S.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3());
-const MARCOS = { fogo: () => V(FOGO.x, 0, FOGO.z), mapa: () => V(W(39.75, 43.82).x, 0, W(39.75, 43.82).z),   // v5: o mapa dobrado ao lado da mochila
-  corrida: () => V(W(37.2, 39.9).x, 0, W(37.2, 39.9).z), clareira: () => V(CLAREIRA.x, 0, CLAREIRA.z), mata: () => { const z = naZ(0, FQ); return V(z.x, 0, z.z); } };
+const MARCOS = { fogo: () => V(FOGO.x, 0, FOGO.z), mapa: () => V(MAPA_EM.x, 0, MAPA_EM.z),   // v7: o mapa dobrado em cima do banco
+  corrida: () => V(W(37.0, 39.9).x, 0, W(37.0, 39.9).z), clareira: () => V(CLAREIRA.x, 0, CLAREIRA.z), mata: () => { const z = naZ(0, FQ); return V(z.x, 0, z.z); } };
 const PRETO = document.getElementById('preto');
 const GRAO = document.getElementById('grao'), GX = GRAO.getContext('2d'), GI = GX.createImageData(GRAO.width, GRAO.height);
 const grao = f => { let r = (Math.floor(f) * 2654435761) >>> 0; const d = GI.data;

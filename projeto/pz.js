@@ -280,8 +280,9 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
         if (fe > 0) { _qe.fromArray(d.r, 0).conjugate(); b.quaternion.slerp(_qe, fe / aj.fecha); if (nt && b.name !== 'Bip01') b.position.lerp(_pm.fromArray(d.t, 0), fe / aj.fecha); }
         if (aj.amp && aj.amp[b.name] !== undefined) ampQ(b.quaternion, media(name, c, b.name), aj.amp[b.name]);
         if (aj.rot && aj.rot[b.name]) b.quaternion.multiply(_qe.setFromEuler(_eu.set(...aj.rot[b.name]))); } }
-    if (two && upW < 1 && c.b[b.name]) { sample(c.b[b.name], f, _qu, _pu); _qu.slerp(b.quaternion, upW); b.quaternion.copy(_qu); }   // camada de cima com peso (cabeça que acompanha devagar)
-    if (cm && wm > 0 && cm.b[b.name]) { const tem = sample(cm.b[b.name], fm, _qm, _pm);
+    const antes = mix && mix[6] && two;   // mix[6] (Helicóptero v7): a mistura vale para o clipe de BAIXO, antes da camada de cima (troca de clipe sem a cabeça cair)
+    if (two && upW < 1 && c.b[b.name]) { sample(c.b[b.name], f, _qu, _pu); if (antes && wm > 0 && cm.b[b.name]) { sample(cm.b[b.name], fm, _qm, _pm); _qu.slerp(_qm, wm); } _qu.slerp(b.quaternion, upW); b.quaternion.copy(_qu); }   // camada de cima com peso (cabeça que acompanha devagar)
+    if (cm && wm > 0 && cm.b[b.name] && !antes) { const tem = sample(cm.b[b.name], fm, _qm, _pm);
       if (mix[4] && b === h.pz.order[0]) { _qm.premultiply(_qd); _pm.applyQuaternion(_qd); }
       b.quaternion.slerp(_qm, wm); if (tem) b.position.lerp(_pm, wm);
       if (mix[5] && b.name === 'Bip01') { b.position.x = 0; b.position.y = 0; } }   // mix[5] = no lugar (EP24 v8)

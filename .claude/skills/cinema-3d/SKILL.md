@@ -12,6 +12,14 @@ Item fino e plano do jogo (mapa, papel) que sai preto na luz da fogueira: a norm
 Som (`epX.sfx.py`): o `adelay` deste ffmpeg desloca o relógio em vez de inserir silêncio; sempre `adelay=...,aresample=async=1:first_pts=0`, senão um grupo em que tudo começa tarde adianta inteiro (falas fora de hora, fade final cedo, fim mudo). Conferir a trilha por trecho (nível a cada 0,5 s), não só o LUFS total.
 1ª pessoa: `semCabeca` esconde também o que está preso no osso da cabeça (chapéu).
 Corpo (Helicóptero v6): `s_lookup`/`s_lookleft`/`s_lookright` do jogo são poses AGACHADAS de corpo inteiro (quadril 0,65 m): nunca como clipe de baixo ("sentado no ar"). Usar como camada: `clip[3] = ['s_lookup', 0, false, 'Spine1|Head', peso]` (pz.js: `up[3]` = ossos, `up[4]` = peso que sobe e desce). Conferir o quadril quadro a quadro (em pé ≈ 0,93 m). Virar o corpo sempre dando passos (`s_walkslow` no lugar enquanto gira), nunca girando parado. Levantar do chão (`s_sitground_in` ao contrário): plantar os pés no ponto em que encostam e andar dali (senão desliza e flutua).
+Lições da v7 do Helicóptero:
+- Troca de clipe: na mistura use `mix[5] = true` (sem a raiz do clipe anterior: senão o corpo pula e volta deslizando) e `mix[6] = true` (a mistura vale para o clipe de baixo, ANTES da camada de cima: senão a cabeça que olha para cima cai durante a troca).
+- `h.olhar` do motor mexe só na matriz final, e o render a recalcula: no vídeo a cabeça NÃO vira. Para virar cabeça ou ajustar perna use o gancho `S.posClip` (o motor o chama depois de cada pose) mexendo nas ROTAÇÕES dos ossos (`giraMundo` e `ikPe` no `epheli.js`: IK de perna coxa–canela–pé).
+- Pés que arrastam no clipe do jogo (descruzar as pernas ao levantar): um pé plantado enquanto o outro dá o passo (sobe ~10 cm), por IK.
+- Bruma de sprites gigantes: nenhuma com o centro dentro de construção (aparece pelo vão da porta); atrás de vão de porta, um fundo escuro.
+- Objeto que é o assunto do plano (o mapa, o banco) fica fora da lista que esconde o que está colado na câmera.
+- Textura do mapa da Sandbox pode vir como ImageBitmap (sem `complete`/`naturalWidth`): não esperar evento `load` nela.
+- Porta do jogo em parede de cartão: o vão desenhado no sprite é perspectiva e não serve. Recortar um vão de verdade na textura da parede lisa do jogo, do tamanho da porta do jogo, com batente e fundo escuro.
 Personagem do curta: livre (roupa, voz), peças do jogo em `EP.visual` (`layers`, `wear`, `hair`, `beard`, `hat: [malha static, textura]`); malha/textura nova do jogo entra por `pipeline/pz/lista.json` + `add_meshes.py`/`add_clips.py`.
 
 ## Antes de começar (ler só isto)

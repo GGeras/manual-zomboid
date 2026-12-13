@@ -31,6 +31,9 @@ Do alto (abertura, helicóptero, final) a lua desenha as copas e as árvores do 
 chapéu camuflado `Hat_BonnieHat_CamoGreen`, colete de caça laranja `Vest_Hunting_Orange` (feito para ser visto: é o que ele quer do helicóptero),
 camisa `Tshirt_LongSleeve_HuntingCamo`, calça `Trousers_HuntingCamo`, bota `Shoes_HikingBoots`, cabelo `Bob_Hair_ShortHat`, cavanhaque `Bob_Beard_Goatee`.
 Voz: ElevenLabs "Ronaldo Martins" (forte, 45 anos); a voz na cabeça é a mesma, sussurrada.
+**Identidade da voz (v7):** homem de uns 45 anos, cansado e contido — ele se esconde, nunca grita. Todas as falas passam pela mesma cadeia
+(`epheli.sfx.py`, `IDENT`): meio tom mais grave (tempo corrigido), graves quentes, sem o brilho dos agudos, comprimida de perto. O pensamento é a
+mesma voz, um pouco mais grave, centralizada e íntima. Próximas falas no ElevenLabs: estilo baixo e contido (estabilidade alta, sem gritar).
 
 ## História (v5, Bruno 13/12)
 
@@ -47,27 +50,33 @@ por que eles não vêm; quem só vê este sente a ausência.
 |---|---|---|---|---|---|
 | 0 | 0–4,4 s | longe, desce do alto | Mata fechada no escuro e um só ponto de luz: a fogueira na frente da cabana. | — | vento, grilos, lobo longe, coruja; o fogo é um estalo distante |
 | 1 | 4,4–7 s | **marco** (fogueira) | As chamas em primeiro plano, ele sentado do outro lado do fogo, esperando. | (na cabeça) "Anoiteceu... eles já deviam ter chegado com o carro." | suspiro; fogo alto, estalos |
-| 2 | 7–9,2 s | **marco** (o mapa) | O mapa rodoviário dobrado ao lado da mochila, aceso pelo fogo: a rota da cidade que iam pegar juntos. | — | rotor começa longe |
+| 2 | 7–9,2 s | **marco** (o mapa) | O mapa rodoviário dobrado em cima do banco de tábuas, aceso pelo fogo: a rota da cidade que iam pegar juntos. | — | rotor começa longe |
 | 3 | 9,2–11,6 s | rosto | Ele ouve algo longe e, por um instante, tem esperança. | "Esse barulho... é o carro?" | rotor crescendo |
 | 4 | 11,6–12,8 s | longe, baixo, por trás | Ele pequeno no fogo, olhando a trilha por onde o carro viria; a mata escura em volta. Nenhum zumbi. | — | rotor crescendo |
 | 5 | 12,8–15 s | frente | Levanta devagar olhando o céu: não é o carro. Ele gela. | "Não... não, não..." | esforço contido |
 | 6 | 15–18,4 s | andando (1ª pessoa) | Vai devagar ao meio da clareira; os olhos sobem para o céu emoldurado pelas copas. | — | passos lentos no capim, coruja longe |
 | 7 | 18,4–20 s | frente, rente ao chão | De baixo para cima: travado em pé olhando o céu, respiração curta. Não grita, não acena. | — | rotor chegando, respiração contida |
-| 8 | 20–21,8 s | **marco** (câmera de segurança na quina de cima da cabana, parada, grande-angular) | Imóvel no meio da clareira, olhando o céu, visto do alto como por uma câmera de vigilância. | — | rotor perto |
-| 9 | 21,8–26,8 s | **aereo** (olhos do helicóptero, de lado) | Só a fogueira acesa no mar de copas, ele **pequeno e imóvel, sem acenar**: o oposto de quem quer ser visto. Não desce. | — | só o rotor: o chão some |
-| 10 | 26,8–29,8 s | rosto (outro lado) | Torcendo para o barulho ir embora. | "Vai embora... vai trazer eles pra cá." | rotor indo embora |
-| 11 | 29,8–31 s | olhos (1ª pessoa) | O céu vazio; um mato mexe; ele vira para a trilha escura (em dois passos). | — | **os grilos param**; mato; passos dele virando |
-| 11b | 31–32,2 s | **marco** (por cima do ombro dele, lente longa fechando) | Ao fundo, só a **silhueta** do primeiro zumbi saindo da neblina, chegando perto. | — | um gemido longe, abafado |
-| 12 | 32,2–35,4 s | **zumbi** (sobre o ombro) | O primeiro zumbi sai **devagar da neblina** pela trilha; ele, **longe**, na luz do fogo, começa a **recuar** de costas. | — | passos do zumbi, passos dele recuando |
-| 13 | 35,4–37,6 s | medo | Ele **olha para um lado e para o outro**; a câmera fecha e treme. | (na cabeça) "E não foi só ele que ouviu." | respiração curta, coração, um gemido de cada lado |
-| 14 | 37,6–39,4 s | longe, por trás | Outros saindo da mata, um de cada vez, em vários pontos do anel de árvores. | — | gemido, ambiente de zumbi baixo |
-| 15 | 39,4–43 s | **marco** (a porta, fixo) | Ele **corre** para a cabana, entra, vira e **fecha a porta** (bate e tranca). | — | passos correndo, piso de madeira, a porta bate, a tranca |
-| 16 | 43–50 s | **longe**, pela frente, sobe e recua | **Virada:** a porta fechada, a janela barricada, a fogueira acesa e hordas de todos os tamanhos e velocidades chegando por todas as trilhas. Preto. | — | ofegante lá dentro; coro de gemidos e passos crescendo |
+| 8 | 20–21,8 s | **marco** (câmera de segurança na quina de cima da cabana, parada, grande-angular) | Olhando o céu; o rotor chega por cima e ele **se encolhe** (agacha). | — | rotor perto; respiração tremida |
+| 9 | 21,8–26,8 s | **aereo** (olhos do helicóptero, de lado) | Só a fogueira acesa no mar de copas, ele **pequeno e agachado, sem acenar**, girando em passos agachados para acompanhar o barulho: o oposto de quem quer ser visto. Não desce. | — | só o rotor: o chão some |
+| 10 | 26,8–29,8 s | rosto (outro lado) | Já de pé de novo, tremendo, torcendo para o barulho ir embora. | "Vai embora... vai trazer eles pra cá." | rotor indo embora; levanta tremendo |
+| 11 | 29,8–31 s | olhos (1ª pessoa) | **Tensão (v7):** o céu vazio; os olhos descem para a mata; o mato mexe à esquerda e o olhar vai para lá. | — | **os grilos calam**; o mato mexe (esquerda) |
+| 12 | 31–32,4 s | rosto | Respiração presa; um barulho atrás e a cabeça vira de repente. | — | respiração presa, coração baixo; o mato mexe (atrás, à direita) |
+| 13 | 32,4–33,8 s | **marco** (clareira, de baixo, do outro lado) | Ele pequeno no meio da clareira, virando em passos para duas moitas que mexem atrás dele. | — | passos dele; o 2º arbusto |
+| 14 | 33,8–35,2 s | lado | O mato parou. Um galho mexe longe, perto da trilha, e a cabeça vai devagar para lá. | — | o mato perto da trilha (é o 1º zumbi) |
+| 15 | 35,2–36,4 s | olhos (1ª pessoa) | Ele vira para a trilha escura em dois passos. | — | passos dele virando |
+| 16 | 36,4–37,6 s | **marco** (por cima do ombro dele, lente longa fechando) | Ao fundo, só a **silhueta** do primeiro zumbi saindo aos poucos da neblina. | — | um gemido longe, abafado |
+| 17 | 37,6–40,8 s | **zumbi** (sobre o ombro) | O primeiro zumbi sai **devagar da neblina** pela trilha; ele, **longe**, na luz do fogo, começa a **recuar** de costas. | — | passos do zumbi, passos dele recuando |
+| 18 | 40,8–43 s | medo | Ele **olha para um lado e para o outro** (zumbis de todo lado); a câmera fecha e treme. Entende que mandou embora o único socorro. | (na cabeça) "Ele não vai voltar." | respiração curta, coração, um gemido de cada lado |
+| 19 | 43–44,8 s | longe, por trás | Outros saindo da mata, um de cada vez, em vários pontos do anel de árvores. | — | gemido, ambiente de zumbi baixo |
+| 20 | 44,8–48,4 s | **marco** (a porta, fixo) | Ele **corre** para a cabana, entra, vira e **fecha a porta** (bate e tranca). | — | passos correndo, piso de madeira, a porta bate, a tranca |
+| 21 | 48,4–55,4 s | **longe**, pela frente, sobe e recua | **Virada:** a porta fechada, a janela barricada, a fogueira acesa e hordas de todos os tamanhos e velocidades chegando por todas as trilhas. Preto. | (na cabeça) "Mais uma noite." | ofegante lá dentro; coro de gemidos e passos crescendo |
 
 **Zumbis (v4, Bruno 13/12):** nenhum zumbi (nem som de zumbi) antes do helicóptero ir embora; os primeiros aparecem aos poucos, saindo da neblina.
 
 **Som (v4):** cada efeito num grupo com peso fixo de importância — helicóptero −1 dB, personagem −4, zumbi −5, natureza −9, fogo −13 — e um compressor
 por grupo que segura o nível; repetição controlada (cada gemido do final é um arquivo diferente, passos e coração em menor número, tom e volume variando).
+**Falas (v7):** uma por momento, sem vazio longo e sem repetir: 5 s (espera), 9,6 (esperança), 14,2 (gela), 27,2 (vai embora), 41,6 (entende), 50,6 (fim). Saiu "E não foi só ele que ouviu."
+**Corpo (v7):** levanta com um pé de cada vez (o outro plantado), agacha sob o rotor, levanta tremendo, a cabeça vira de verdade (antes só a matriz final girava e o vídeo nunca mostrava).
 **Corpo (v6):** sem pose agachada no ar (o olhar para o céu e para os lados mexe só tronco e cabeça), levanta com os pés plantados, vira sempre dando passos.
 **Legenda (v6):** cada fala no lugar do take — pensamento em negrito itálico maior e com contorno, quente no fogo, fria no medo, sempre no escuro do quadro e longe do rosto.
 **Som (v5):** cada som no tempo certo (o `adelay` corrigido: antes, falas e grupos inteiros adiantavam e o fim ficava mudo); sem pássaros de dia nem batida sem fonte; passos lentos e respiração contida quando ele trava.

@@ -4,7 +4,7 @@
  "roteiro": "roteiros/curta-helicoptero.md",
  "fps": 24,
  "look": "fogueira",
- "fim": 50.0,
+ "fim": 55.4,
  "saida": "heli",
  "html": "epheli.html",
  "trilha": "epheli.sfx.py",
@@ -63,15 +63,15 @@
     0.72
    ],
    "altura": [
-    0.62,
-    0.5
+    0.98,
+    0.86
    ],
    "alvoY": [
-    0.2,
-    0.16
+    0.52,
+    0.48
    ],
    "lente": 38,
-   "nota": "o mapa rodoviário dobrado ao lado da mochila, aceso pelo fogo: a rota da cidade que iam pegar juntos"
+   "nota": "v7 (Bruno, 00:07: 'o mapa continua entrando no chão'): o mapa dobrado em cima do banco de tábuas, aceso pelo fogo: a rota da cidade que iam pegar juntos"
   },
   {
    "t": 9.2,
@@ -195,19 +195,98 @@
   {
    "t": 29.8,
    "camera": "olhos",
-   "pitch": 0.3,
+   "pitch": 0.32,
    "movimentos": [
     [
      0,
-     30,
-     0.6,
+     14,
+     0,
+     -0.36
+    ],
+    [
+     22,
+     5,
+     -1.3,
+     0
+    ],
+    [
+     31,
+     21,
+     1.3,
      0
     ]
    ],
-   "nota": "pelos olhos dele: o céu vazio; o mato mexe, ele vira e olha a mata escura"
+   "nota": "v7 tensão (Bruno: 'perspectiva dele escutando o mato mexer em várias direções'): pelos olhos dele, o céu vazio; ele baixa os olhos para a mata; o mato mexe à esquerda e o olhar vai para lá"
   },
   {
    "t": 31.0,
+   "camera": "rosto",
+   "dist": [
+    1.25,
+    1.05
+   ],
+   "lado": 0.42,
+   "lente": 40,
+   "sobe": 0.04,
+   "nota": "v7 tensão: o rosto dele de perto, respiração curta; um barulho atrás e a cabeça vira de repente"
+  },
+  {
+   "t": 32.4,
+   "camera": "marco",
+   "marco": "clareira",
+   "fixo": true,
+   "angulo": 6.0916,
+   "dist": [
+    4.8,
+    4.3
+   ],
+   "altura": [
+    0.55,
+    0.6
+   ],
+   "alvoY": [
+    0.95,
+    1.0
+   ],
+   "lente": 38,
+   "mao": 0.004,
+   "nota": "v7 tensão: de baixo, do outro lado da clareira: ele pequeno no meio, virando em passos para o mato que mexe atrás dele (duas moitas)"
+  },
+  {
+   "t": 33.8,
+   "camera": "lado",
+   "lado": [
+    1.9,
+    1.6
+   ],
+   "frente": 0.6,
+   "alvoY": 1.25,
+   "sobe": 0.25,
+   "lente": 40,
+   "nota": "v7 tensão: de lado, ele encarando o mato que parou; um galho mexe perto da trilha e a cabeça vira devagar para lá"
+  },
+  {
+   "t": 35.2,
+   "camera": "olhos",
+   "pitch": 0.0,
+   "movimentos": [
+    [
+     0,
+     18,
+     -0.45,
+     0
+    ],
+    [
+     24,
+     20,
+     0.45,
+     0
+    ]
+   ],
+   "nota": "pelos olhos dele: ainda virado para o barulho de trás, ele vira para a trilha escura (o barulho que ficou)"
+  },
+  {
+   "t": 36.4,
    "camera": "marco",
    "marco": "mata",
    "fixo": true,
@@ -229,7 +308,7 @@
    "nota": "v6 (Bruno: \"ênfase: ele vê o zumbi vindo ao fundo, só a silhueta\"): por cima do ombro dele, lente longa fechando devagar na silhueta que sai da neblina"
   },
   {
-   "t": 32.2,
+   "t": 37.6,
    "camera": "zumbi",
    "zumbi": 0,
    "atras": 1.1,
@@ -242,7 +321,7 @@
    "nota": "por trás do primeiro zumbi, que sai da neblina pela trilha: ele, longe, na luz do fogo, começa a recuar"
   },
   {
-   "t": 35.4,
+   "t": 40.8,
    "camera": "medo",
    "dist": [
     3.0,
@@ -254,7 +333,7 @@
    "nota": "de frente: olha para um lado, para o outro; o tremor cresce"
   },
   {
-   "t": 37.6,
+   "t": 43.0,
    "camera": "longe",
    "dist": [
     6.4,
@@ -269,7 +348,7 @@
    "nota": "por trás dele: zumbis saindo da mata em vários pontos do anel de árvores"
   },
   {
-   "t": 39.75,
+   "t": 45.15,
    "camera": "marco",
    "marco": "corrida",
    "fixo": true,
@@ -294,7 +373,7 @@
    "nota": "da clareira, atrás dele, mirando a porta: ele corre para a cabana, entra, vira e fecha a porta na cara da câmera (porta 3D do jogo)"
   },
   {
-   "t": 43.0,
+   "t": 48.4,
    "camera": "longe",
    "dist": [
     8,
@@ -375,16 +454,29 @@
    "escala": 1.35
   },
   {
-   "id": "b1",
+   "id": "b0",
    "voz": "b",
-   "t": 37.8,
-   "texto": "E não foi só ele que ouviu.",
-   "layout": "e não foi só ele / que ouviu.:G",
+   "t": 41.6,
+   "texto": "Ele não vai voltar.",
+   "layout": "ele não vai / voltar.:G",
    "pos": [
     540,
-    1560
+    1700
    ],
-   "cor": "E9DCD6"
+   "cor": "D3E2F6",
+   "contorno": 3
+  },
+  {
+   "id": "a0",
+   "voz": "b",
+   "t": 50.6,
+   "texto": "Mais uma noite.",
+   "layout": "~ mais uma / noite.:G",
+   "pos": [
+    540,
+    1600
+   ],
+   "cor": "DCE4EE"
   }
  ]
 }
