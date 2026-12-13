@@ -129,7 +129,7 @@ const foco = (c, p, lf, len, h0 = 6.4, h1 = 5.8, dx = 0, dz = 0) => camOn(c, p.x
 // câmera que acompanha o personagem (cenas em que ele anda): centro = o próprio corpo, sem tremer (raiz do clipe)
 const segue = (c, lf, len, h0 = 6.2, h1 = 5.6) => camOn(c, S.g.position.x, S.g.position.z, lerp(h0, h1, sm(lf / Math.max(len, 1))), SY);
 // ---------- roteiro de ações: [[ação, duração em quadros, opções], ...] tocadas em sequência ----------
-// ação = clipe do jogo | 'idle' | 'vira' (gira para o ry pedido, com passos curtos) | 'anda' (até o ponto 'p'; o.clip = s_walk/s_walkslow)
+// ação = clipe do jogo | 'idle' (v10, Bruno 13/12: sem 'olha' — Bob_LookLeft/Right do jogo abaixa o corpo, lia como sentar e olhar para o lado) | 'vira' (gira para o ry pedido, com passos curtos) | 'anda' (até o ponto 'p'; o.clip = s_walk/s_walkslow)
 // o.de = quadro do clipe onde o gesto começa e o.sp = velocidade (os gestos de vestir do jogo são laços longos: toca só o trecho que mostra a ação)
 function acoes(lf, p0, ry0, lista) { let t = 0, p = p0, ry = ry0;
   for (const [a, d0, o = {}] of lista) { const d = d0 ?? L(a) / (o.sp || 1), u = lf - t;
@@ -139,7 +139,6 @@ function acoes(lf, p0, ry0, lista) { let t = 0, p = p0, ry = ry0;
     if (lf < t + d) {
       if (a === 'idle') clip('s_idle', lf, { x: p.x, z: p.z, ry });
       else if (a === 'vira') { const r1 = ry + curto(o.ry - ry), k = sm(u / d), r = ry + (r1 - ry) * k, v = Math.abs(r1 - ry) / d * 30; clip('s_idle', lf, { x: p.x, z: p.z, ry: r, mix: ['s_walkslow', lf * .9, true, clamp(v * 1.2) * .7 * Math.sin(Math.PI * k), 0] }); }
-      else if (a === 'olha') { const k = u / d, w = sm(Math.min(k / .35, (1 - k) / .35)); clip('s_idle', lf, { x: p.x, z: p.z, ry, mix: [o.d > 0 ? 's_lookleft' : 's_lookright', 0, true, w, 0] }); }
       else if (a === 'golpe') { pose(S, { x: p.x, z: p.z, ry, clip: MACH.ciclo(u * (o.sp || 1)) }); PZ.apoiar(S, 0); }
       else if (a === 'guarda') { pose(S, { x: p.x, z: p.z, ry, clip: MACH.ciclo(-1) }); PZ.apoiar(S, 0); }
       else { const F = o.inteiro ? 0 : 6, w = (F ? sm(Math.min(u / F, (d - u) / F)) : 1) * (o.peso || 1), g = (o.de || 0) + u * (o.sp || 1);
@@ -169,18 +168,18 @@ const tira = (lista, ...fora) => lista.filter(n => !fora.includes(n));
 const TOMADAS = [
   // 0 gancho: só o Colete de Receptor (braço de fora); olha o braço e segura o braço (dor do jogo): o colete não cobre ali
   (lf, f, len, c) => { vestir({ jaq: null, pecas: ['colete'] }); mostra(...tira(BASE, 'colete'));
-    acoes(lf, P, CAMV, [['idle', 10], ['olha', 30, { d: .7 }], ['s_painarm', null, { peso: .55 }]]); foco(c, P, lf, len, 5.6, 4.9, 0, -.1); },
+    acoes(lf, P, CAMV, [['idle', 10], ['idle', 30], ['s_painarm', null, { peso: .55 }]]); foco(c, P, lf, len, 5.6, 4.9, 0, -.1); },
   // 1 defesa = chance: já no quarto (v4: sem entrar pela porta), confere a própria jaqueta e ajeita na cintura
-  (lf, f, len, c) => { vestir({}); mostra(...BASE); acoes(lf, P, CAMV, [['idle', 12], ['olha', 36, { d: -.7 }], ['olha', 36, { d: .7 }], ['s_tying', 96, { loop: true }], ['s_breath', null]]); foco(c, K(3.5, 10.7), lf, len, 7.0, 6.5); },
+  (lf, f, len, c) => { vestir({}); mostra(...BASE); acoes(lf, P, CAMV, [['idle', 12], ['idle', 36], ['idle', 36], ['s_tying', 96, { loop: true }], ['s_breath', null]]); foco(c, K(3.5, 10.7), lf, len, 7.0, 6.5); },
   // 2 cada peça só onde cobre: o conjunto de bombeiro aberto no tapete; ele confere as peças e olha o capacete na cômoda
   (lf, f, len, c) => { vestir({}); mostra(...BASE);
-    acoes(lf, P, CAMV, [['idle', 16], ['olha', 44, { d: .7 }], ['idle', 8], ['olha', 44, { d: -.7 }], ['idle', 8], ['s_tying', 60]]); foco(c, K(3.4, 10.6), lf, len, 6.9, 6.5); },
+    acoes(lf, P, CAMV, [['idle', 16], ['idle', 44], ['idle', 8], ['idle', 44], ['idle', 8], ['s_tying', 60]]); foco(c, K(3.4, 10.6), lf, len, 6.9, 6.5); },
   // 3 CONJUNTO BOMBEIRO: veste jaqueta e calça do tapete (gesto de vestir do jogo), vai à cômoda e põe o capacete
   (lf, f, len, c) => { const LI = [JAQ_G, ['vira', 12, { ry: dir(P, P_COM) }], ['anda', null, { p: P_COM }], ['vira', 8, { ry: RY_COM }], CAP_G, ['vira', 20, { ry: CAMV }], ['s_thumbsup', null]];
     const a = lf >= quando(LI, 0, .55, P), b = lf >= quando(LI, 4, .5, P); vestir({ jaq: a ? 'bombeiro' : 'padrao', pecas: [...(a ? ['calB'] : []), ...(b ? ['capB'] : [])] });
     mostra(...tira(BASE, ...(a ? ['bombeiro', 'calB'] : []), ...(b ? ['capB'] : []))); acoes(lf, P, CAMV, LI); segue(c, lf, len); },
-  // 4 O PREÇO: olha para os lados (visão −25%), pega o machado encostado na cômoda e golpeia (−10%)
-  (lf, f, len, c) => { const LI = [['olha', 32, { d: .7 }], ['olha', 32, { d: -.7 }], ['vira', 12, { ry: RY_AX }], PEGA, ['vira', 12, { ry: CAMV }], ['guarda', 6], ['golpe', MACH.N / .9 + 14, { sp: .9 }], ['guarda', 12]];
+  // 4 O PREÇO: parado (visão −25% fica no quadro), pega o machado encostado na cômoda e golpeia (−10%)
+  (lf, f, len, c) => { const LI = [['idle', 32], ['idle', 32], ['vira', 12, { ry: RY_AX }], PEGA, ['vira', 12, { ry: CAMV }], ['guarda', 6], ['golpe', MACH.N / .9 + 14, { sp: .9 }], ['guarda', 12]];
     const tem = lf >= quando(LI, 3, .35, P_COM); vestir(BOMB_C, { machado: tem }); mostra('colete', 'luvas', ...(tem ? [] : ['axe']));
     acoes(lf, P_COM, CAMV, LI); foco(c, P_COM, lf, len, 5.8, 5.2); },
   // 5 TANQUE: devolve o machado, veste o Colete de Receptor e as Luvas de Hóquei da cômoda; joinha
@@ -192,22 +191,22 @@ const TOMADAS = [
   (lf, f, len, c) => { const sp = .7, LI = [['vira', 8, { ry: RY_AX }], PEGA, ['vira', 8, { ry: CAMV }], ['guarda', 6], ['golpe', MACH.N / sp + 18, { sp }]];
     const tem = lf >= quando(LI, 1, .35, P_COM); vestir(TANQUE, { machado: tem }); mostra(...(tem ? [] : ['axe'])); acoes(lf, P_COM, CAMV, LI); foco(c, P_COM, lf, len, 5.6, 5.0); },
   // 7 desconforto: devolve o machado, puxa a roupa pesada que incomoda (gesto de ajeitar do jogo), olha a manga e bufa (v9: sem alongar, lia como sono)
-  (lf, f, len, c) => { const LI = [['vira', 8, { ry: RY_AX }], PEGA, ['vira', 10, { ry: CAMV }], ['s_band_up', 54, { de: 20, sp: 2.2 }], ['olha', 30, { d: .7 }], ['s_band_up', 40, { de: 30, sp: 2.2 }], ['s_breath', null]];
+  (lf, f, len, c) => { const LI = [['vira', 8, { ry: RY_AX }], PEGA, ['vira', 10, { ry: CAMV }], ['s_band_up', 54, { de: 20, sp: 2.2 }], ['idle', 30], ['s_band_up', 40, { de: 30, sp: 2.2 }], ['s_breath', null]];
     const solta = lf >= quando(LI, 1, .35, P_COM); vestir(TANQUE, { machado: !solta }); mostra(...(solta ? ['axe'] : [])); acoes(lf, P_COM, CAMV, LI); foco(c, P_COM, lf, len, 5.4, 5.0); },
   // 8 calor: tira o capacete (gesto do jogo para chapéu), que volta para a cômoda, e enxuga o suor
   (lf, f, len, c) => { const LI = [['vira', 16, { ry: RY_COM }], CAP_G, ['vira', 16, { ry: CAMV }], ['s_wipe', null]];
     const t = lf >= quando(LI, 1, .5, P_COM); vestir({ jaq: 'bombeiro', pecas: ['calB', 'colete', 'luvas', ...(t ? [] : ['capB'])], botas: true }); mostra('axe', ...(t ? ['capB'] : []));
     acoes(lf, P_COM, CAMV, LI); foco(c, P_COM, lf, len, 5.4, 5.0); },
-  // 9 não remenda: na cômoda, com a caixa de costura, tenta costurar (Bob_IdleSewingCloth, em pé) e desiste olhando a manga (som de rasgo)
+  // 9 não remenda: na cômoda, com a caixa de costura, tenta costurar (Bob_IdleSewingCloth, em pé) e desiste (som de rasgo)
   (lf, f, len, c) => { vestir({ jaq: 'bombeiro', pecas: ['calB', 'colete', 'luvas'], botas: true }); mostra('capB', 'axe', 'cx', 'linha', 'tiras', 'pano');
-    acoes(lf, P_COM, CAMV, [['vira', 16, { ry: RY_COM }], ['s_sewing', 104, { loop: true }], ['vira', 16, { ry: CAMV }], ['olha', 34, { d: .7 }], ['s_breath', null]]); foco(c, P_COM, lf, len, 5.6, 5.0); },
+    acoes(lf, P_COM, CAMV, [['vira', 16, { ry: RY_COM }], ['s_sewing', 104, { loop: true }], ['vira', 16, { ry: CAMV }], ['idle', 34], ['s_breath', null]]); foco(c, P_COM, lf, len, 5.6, 5.0); },
   // 10 CONJUNTO MILITAR: vai ao tapete e veste jaqueta, calça, colete balístico e botas (um gesto só, a fala é curta); volta à cômoda e põe o capacete
   (lf, f, len, c) => { const LI = [['vira', 18, { ry: dir(P_COM, P) }], ['anda', null, { p: P }], ['vira', 12, { ry: CAMV }], JAQ_G, ['vira', 12, { ry: dir(P, P_COM) }], ['anda', null, { p: P_COM }], ['vira', 8, { ry: RY_COM }], CAP_G, ['vira', 18, { ry: CAMV }]];
     const a = lf >= quando(LI, 3, .55, P_COM), h = lf >= quando(LI, 7, .5, P_COM);
     vestir({ jaq: a ? 'militar' : 'padrao', pecas: [...(a ? ['calM', 'bal'] : []), ...(h ? ['capM'] : [])], botas: a });
     mostra(...GUARD, ...(a ? [] : ['militar', 'calM', 'bal', 'botas']), ...(h ? [] : ['capM'])); acoes(lf, P_COM, RY_COM, LI); segue(c, lf, len); },
-  // 11 MILITAR prós e contras: pega o machado, golpe quase normal (0,97), devolve; olha para os lados (visão)
-  (lf, f, len, c) => { const LI = [['vira', 8, { ry: RY_AX }], PEGA, ['vira', 10, { ry: CAMV }], ['guarda', 6], ['golpe', MACH.N / .97 + 14, { sp: .97 }], ['guarda', 6], ['vira', 8, { ry: RY_AX }], PEGA, ['vira', 10, { ry: CAMV }], ['olha', 34, { d: .7 }], ['olha', 34, { d: -.7 }]];
+  // 11 MILITAR prós e contras: pega o machado, golpe quase normal (0,97), devolve e fica parado (visão no quadro)
+  (lf, f, len, c) => { const LI = [['vira', 8, { ry: RY_AX }], PEGA, ['vira', 10, { ry: CAMV }], ['guarda', 6], ['golpe', MACH.N / .97 + 14, { sp: .97 }], ['guarda', 6], ['vira', 8, { ry: RY_AX }], PEGA, ['vira', 10, { ry: CAMV }], ['idle', 34], ['idle', 34]];
     const tem = lf >= quando(LI, 1, .35, P_COM) && lf < quando(LI, 7, .35, P_COM); vestir(MILIT, { machado: tem }); mostra(...tira(GUARD, ...(tem ? ['axe'] : [])));
     acoes(lf, P_COM, CAMV, LI); foco(c, P_COM, lf, len, 5.6, 5.1); },
   // 12 COURO: vai ao tapete, veste jaqueta e calça de couro e anda leve pelo tapete (ida e volta)
@@ -219,7 +218,7 @@ const TOMADAS = [
     const a = lf >= quando(LI, 1, .55, P); vestir(a ? { jaq: null, pecas: ['ovelhaJ', 'ovelhaC'] } : { jaq: null }); mostra(...GUARD, 'acolch', ...(a ? [] : ['ovelhaJ', 'ovelhaC']));
     acoes(lf, P, CAMV, LI); foco(c, K(2.9, 10.6), lf, len, 5.8, 5.3); },
   // 14 peso: Jaqueta de Bombeiro vestida, a mochila no tapete; põe a mochila nas costas (gesto do jogo para mochila = Looting_Mid) sem esforço
-  (lf, f, len, c) => { const LI = [['olha', 34, { d: .7 }], ['vira', 12, { ry: -Math.PI / 4 }], ['s_lootmid', null], ['vira', 12, { ry: CAMV }], ['s_thumbsup', null]]; const m = lf >= quando(LI, 2, .55, P);
+  (lf, f, len, c) => { const LI = [['idle', 34], ['vira', 12, { ry: -Math.PI / 4 }], ['s_lootmid', null], ['vira', 12, { ry: CAMV }], ['s_thumbsup', null]]; const m = lf >= quando(LI, 2, .55, P);
     vestir({ jaq: 'bombeiro' }, { mochila: m }); mostra(...GUARD, ...(m ? [] : ['mochila'])); acoes(lf, P, CAMV, LI); foco(c, P, lf, len, 5.8, 5.2); },
   // 15 Carga: conjunto todo + mochila; vai pelo tapete normal, volta devagar, vai e volta devagar, e para sem fôlego (termina onde começou)
   (lf, f, len, c) => { vestir(TANQUE, { mochila: true }); mostra('axe');
@@ -227,7 +226,7 @@ const TOMADAS = [
     acoes(lf, P, CAMV, LI); camOn(c, S.g.position.x - .3, S.g.position.z - .3, 6.4, SY); },
   // 16 Dessensibilização: o tanque à vontade — alonga sem incômodo e joinha (o mesmo alongamento da cena 7, agora tranquilo)
   (lf, f, len, c) => { vestir(TANQUE); mostra('axe'); acoes(lf, P, CAMV, [['idle', 4], ['s_stretch', null, { inteiro: true }], ['s_thumbsup', null]]); foco(c, P, lf, len, 5.8, 5.2); },
-  // 17 fecho: o personagem de sempre; olha para os lados e encara a câmera (a comparação dos três conjuntos fica no quadro)
-  (lf, f, len, c) => { vestir({}); mostra(...GUARD); acoes(lf, P, CAMV, [['idle', 10], ['olha', 34, { d: .7 }], ['olha', 34, { d: -.7 }], ['s_thumbsup', null]]); foco(c, P, lf, len, 6.0, 7.0); }
+  // 17 fecho: o personagem de sempre encara a câmera (a comparação dos três conjuntos fica no quadro)
+  (lf, f, len, c) => { vestir({}); mostra(...GUARD); acoes(lf, P, CAMV, [['idle', 10], ['idle', 34], ['idle', 34], ['s_thumbsup', null]]); foco(c, P, lf, len, 6.0, 7.0); }
 ];
 run(TOMADAS.map(fn => (lf, f, len, c) => { dentro(f); semZumbi(); SOLTA(); fn(lf, f, len, c); }));
