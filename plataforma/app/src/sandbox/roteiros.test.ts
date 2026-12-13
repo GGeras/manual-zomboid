@@ -36,3 +36,13 @@ describe('briefing igual ao do sandbox_roteiro.py', () => {
     expect(b).toBe(esperado)
   })
 })
+
+import { proximoPasso } from './roteiros'
+describe('próximo passo', () => {
+  it('segue as etapas', () => {
+    expect(proximoPasso({ status: 'rascunho', takes: [] }).acao).toBe('novo-take')
+    expect(proximoPasso({ status: 'rascunho', takes: [take('a', 1, 'A', { nota: 'x' }), take('b', 2, 'B')] }).texto).toBe('Escrever o que acontece no take 2')
+    expect(proximoPasso({ status: 'rascunho', takes: [take('a', 1, 'A', { nota: 'x' })] }).acao).toBe('pronto')
+    expect(proximoPasso({ status: 'pronto', takes: [] }).acao).toBe('entregar')
+  })
+})

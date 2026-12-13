@@ -36,6 +36,17 @@ export function mover<T>(l: readonly T[], i: number, dir: -1 | 1): T[] {
   return n
 }
 
+/** O que falta fazer neste roteiro, em uma frase (lista e cabeçalho). */
+export function proximoPasso(r: Pick<RoteiroComTakes, 'status' | 'takes'>): { texto: string; acao: 'novo-take' | 'nota' | 'pronto' | 'entregar' | 'nada' } {
+  if (r.status === 'feito') return { texto: 'Concluído', acao: 'nada' }
+  if (r.status === 'producao') return { texto: 'Com o Claude: roteiro, animações e sons', acao: 'nada' }
+  if (r.status === 'pronto') return { texto: 'Copiar o pedido e mandar ao Claude', acao: 'entregar' }
+  if (!r.takes.length) return { texto: 'Adicionar o take 1', acao: 'novo-take' }
+  const i = r.takes.findIndex((t) => !t.nota?.trim())
+  if (i >= 0) return { texto: `Escrever o que acontece no take ${i + 1}`, acao: 'nota' }
+  return { texto: 'Marcar como pronto para o Claude', acao: 'pronto' }
+}
+
 export const numeroTake = (n: number) => String(n).padStart(2, '0')
 const slug = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'roteiro'
 export const pastaDoRoteiro = (r: Pick<Roteiro, 'titulo'>) => `projeto/roteiros-3d/${slug(r.titulo)}`

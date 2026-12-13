@@ -4,13 +4,14 @@
  * (`python plataforma/scripts/sandbox_roteiro.py <id>`) e implementa roteiro, animações e sons em cima dos mapas.
  */
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { AbasSandbox } from '../sandbox/abas'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../auth'
 import { Carregando, Erro } from '../componentes/ui'
 import {
   ETAPAS_ROTEIRO, abrirRoteiro, adicionarTake, apagarRoteiro, briefing, comandoPacote, criarRoteiro, listarCenarios, listarRoteiros, mover,
-  mudarRoteiro, mudarTake, nomeStatus, numeroTake, pacote, pastaDoRoteiro, removerTake, renumerar, temRoteiros,
+  mudarRoteiro, mudarTake, nomeStatus, proximoPasso, numeroTake, pacote, pastaDoRoteiro, removerTake, renumerar, temRoteiros,
   type CenarioBase, type Fonte, type RoteiroComTakes, type StatusRoteiro, type Take,
 } from '../sandbox/roteiros'
 
@@ -70,69 +71,69 @@ export function Roteiros() {
 function Lista() {
   const { cenarios } = useBase()
   const roteiros = useQuery({ queryKey: ['roteiros'], queryFn: listarRoteiros })
-  const [filtro, setFiltro] = useState<StatusRoteiro | 'todos'>('todos')
-  const [novo, setNovo] = useState<{ base?: string } | null>(null)
+  const [url, setUrl] = useSearchParams()
+  // ?novo=<cenário> (vem do editor: "Novo roteiro com este mapa") abre o diálogo já com o mapa escolhido
+  const [novo, setNovo] = useState<{ base?: string } | null>(() => (url.has('novo') ? { base: url.get('novo') || undefined } : null))
+  useEffect(() => { if (url.has('novo')) setUrl((u) => { u.delete('novo'); return u }, { replace: true }) }, [])   // eslint-disable-line react-hooks/exhaustive-deps
+  const todos = roteiros.data ?? []
   const base = (cenarios.data ?? []).filter((c) => !c.roteiro_id)
-  const lista = (roteiros.data ?? []).filter((r) => filtro === 'todos' || r.status === filtro)
-  const conta = (s: StatusRoteiro) => (roteiros.data ?? []).filter((r) => r.status === s).length
+  const grupos: { id: string; titulo: string; dica: string; lista: RoteiroComTakes[]; fechado?: boolean }[] = [
+    { id: 'montando', titulo: 'Montando os mapas', dica: 'Com vocês: ideia, takes e o que acontece em cada um.', lista: todos.filter((r) => r.status === 'rascunho') },
+    { id: 'claude', titulo: 'Com o Claude', dica: 'Prontos para o Claude ou em produção.', lista: todos.filter((r) => r.status === 'pronto' || r.status === 'producao') },
+    { id: 'feito', titulo: 'Feitos', dica: 'Vídeo montado; os mapas ficam como registro.', lista: todos.filter((r) => r.status === 'feito'), fechado: true },
+  ]
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 pb-10">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-borda pb-4">
-        <div className="max-w-2xl">
-          <nav className="hud mb-1 text-apagado" aria-label="Caminho"><Link to="/sandbox" className="hover:text-osso">Sandbox</Link> / Roteiros</nav>
-          <h1 className="titulo text-3xl">Roteiros 3D</h1>
-          <p className="mt-1 text-sm text-osso-2">
-            Uma história, vários mapas em sequência: o <b className="text-osso">take 1</b> abre o vídeo, o <b className="text-osso">take 2</b> vem depois, e assim por diante.
-            Cada take é uma <b className="text-osso">cópia</b> do cenário escolhido: o original continua intacto.
-          </p>
+    <div className="mx-auto max-w-6xl space-y-6 pb-10">
+      <header className="space-y-4 border-b border-borda pb-4">
+        <AbasSandbox />
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <h1 className="titulo text-3xl">Roteiros 3D</h1>
+            <p className="mt-1 text-sm text-osso-2">
+              Cada história é uma fila de mapas: o <b className="text-osso">take 1</b> abre o vídeo, o <b className="text-osso">take 2</b> vem depois…
+              Cada take é uma <b className="text-osso">cópia</b>: o cenário original não muda.
+            </p>
+          </div>
+          <button className={primario} onClick={() => setNovo({})}>+ Nova história</button>
         </div>
-        <button className={primario} onClick={() => setNovo({})}>+ Novo roteiro</button>
+        <ComoFunciona aberto={!todos.length} />
       </header>
 
-      <ComoFunciona />
-
-      <section aria-labelledby="t-roteiros" className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="t-roteiros" className="titulo text-lg">Histórias</h2>
-          <div role="tablist" aria-label="Filtrar por etapa" className="flex flex-wrap gap-1">
-            {(['todos', ...ETAPAS_ROTEIRO.map((e) => e.id)] as const).map((s) => (
-              <button key={s} role="tab" aria-selected={filtro === s} onClick={() => setFiltro(s)}
-                className={`rounded-full border px-3 py-1 text-xs ${filtro === s ? 'border-osso bg-osso text-noite' : 'border-borda text-osso-2 hover:border-osso-2'}`}>
-                {s === 'todos' ? `Todas (${roteiros.data?.length ?? 0})` : `${nomeStatus(s)} (${conta(s)})`}
-              </button>
-            ))}
-          </div>
+      {roteiros.isLoading ? <Carregando /> : roteiros.error ? <Erro erro={roteiros.error} /> : !todos.length ? (
+        <div className="rounded-lg border border-dashed border-borda px-6 py-10 text-center">
+          <p className="titulo text-xl">Nenhuma história ainda</p>
+          <p className="mt-1 text-sm text-osso-2">Comece por um cenário salvo (abaixo) ou em branco.</p>
+          <button className={`${primario} mt-4`} onClick={() => setNovo({})}>Começar a primeira história</button>
         </div>
-        {roteiros.isLoading ? <Carregando /> : roteiros.error ? <Erro erro={roteiros.error} /> : !lista.length ? (
-          <div className="rounded-lg border border-dashed border-borda px-6 py-10 text-center">
-            <p className="text-osso-2">{roteiros.data?.length ? 'Nenhuma história nesta etapa.' : 'Nenhuma história ainda.'}</p>
-            {!roteiros.data?.length && <button className={`${primario} mt-4`} onClick={() => setNovo({})}>Começar a primeira</button>}
-          </div>
-        ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {lista.map((r) => <CartaoRoteiro key={r.id} r={r} />)}
-          </ul>
-        )}
-      </section>
+      ) : grupos.map((g) => !g.lista.length ? null : (
+        <details key={g.id} open={!g.fechado} className="group/g">
+          <summary className="mb-3 flex cursor-pointer list-none items-baseline gap-3 border-b border-borda pb-2">
+            <span className="text-apagado transition group-open/g:rotate-90" aria-hidden>▸</span>
+            <h2 className="titulo text-lg">{g.titulo} <span className="text-apagado">({g.lista.length})</span></h2>
+            <span className="hidden text-xs text-apagado sm:inline">{g.dica}</span>
+          </summary>
+          <ul className="space-y-3">{g.lista.map((r) => <LinhaRoteiro key={r.id} r={r} />)}</ul>
+        </details>
+      ))}
 
       <section aria-labelledby="t-base" className="space-y-3">
-        <div>
-          <h2 id="t-base" className="titulo text-lg">Cenários base</h2>
-          <p className="text-sm text-apagado">Os mapas salvos no editor. Começar um roteiro a partir de um deles cria uma cópia só para a história.</p>
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-borda pb-2">
+          <h2 id="t-base" className="titulo text-lg">Começar a partir de um cenário</h2>
+          <Link to="/sandbox" className="text-xs text-osso-2 underline hover:text-osso">Montar um cenário novo no editor</Link>
         </div>
         {cenarios.isLoading ? <Carregando /> : !base.length ? (
-          <p className="text-sm text-apagado">Nenhum cenário salvo. <Link to="/sandbox" className="underline">Montar no editor</Link>.</p>
+          <p className="text-sm text-apagado">Nenhum cenário salvo ainda.</p>
         ) : (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <ul className="flex gap-3 overflow-x-auto pb-2">
             {base.map((c) => (
-              <li key={c.id} className="overflow-hidden rounded-lg border border-borda bg-chao">
+              <li key={c.id} className="w-48 shrink-0 overflow-hidden rounded-lg border border-borda bg-chao">
                 <Foto src={c.miniatura} alt="" />
                 <div className="space-y-2 p-2">
                   <p className="truncate text-sm font-semibold" title={c.nome}>{c.nome}</p>
                   <div className="flex gap-1">
-                    <button className={`${secundario} flex-1 px-2 py-1 text-xs`} onClick={() => setNovo({ base: c.id })} aria-label={`Começar roteiro com ${c.nome}`} title="Começar um roteiro com uma cópia deste cenário">+ Roteiro</button>
-                    <Link to={`/sandbox?cena=${c.id}`} className={`${secundario} px-2 py-1 text-xs`} aria-label={`Abrir ${c.nome} no editor`} title="Abrir no editor (muda o original)">Editar</Link>
+                    <button className={`${secundario} flex-1 px-2 py-1 text-xs`} onClick={() => setNovo({ base: c.id })} aria-label={`Nova história com ${c.nome}`} title="Nova história com uma cópia deste cenário como take 1">+ História</button>
+                    <Link to={`/sandbox?cena=${c.id}`} className={`${secundario} px-2 py-1 text-xs`} aria-label={`Editar o cenário original ${c.nome}`} title="Editar o original (muda o cenário base)">Editar</Link>
                   </div>
                 </div>
               </li>
@@ -146,22 +147,80 @@ function Lista() {
   )
 }
 
-function ComoFunciona() {
+function ComoFunciona({ aberto }: { aberto: boolean }) {
   const passos = [
-    ['Ideia', 'Título e o que acontece na história.'],
-    ['Mapas em ordem', 'Take 1, take 2…: copie um cenário salvo ou continue do take anterior e mude o que a cena pede.'],
-    ['Pronto para o Claude', 'Escreva o que acontece em cada take e marque como pronto.'],
-    ['Claude implementa', 'Roteiro, animações e sons em cima dos mapas, na ordem.'],
+    ['Ideia', 'título e resumo da história'],
+    ['Mapas em ordem', 'take 1, 2…: cópia de um cenário ou do take anterior'],
+    ['O que acontece', 'ação, falas e sons de cada take'],
+    ['Pronto para o Claude', 'ele implementa em cima dos mapas'],
   ]
   return (
-    <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" aria-label="Como funciona">
-      {passos.map(([t, d], i) => (
-        <li key={t} className="flex gap-3 rounded-lg border border-borda bg-chao/60 p-3">
-          <span className="titulo grid size-7 shrink-0 place-items-center rounded-full border border-osso-2/50 text-sm" aria-hidden>{i + 1}</span>
-          <span><b className="block text-sm">{t}</b><span className="text-xs text-osso-2">{d}</span></span>
+    <details open={aberto} className="rounded-lg border border-borda bg-chao/60 px-3 py-2">
+      <summary className="cursor-pointer text-xs font-semibold text-osso-2 hover:text-osso">Como funciona</summary>
+      <ol className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs" aria-label="Como funciona">
+        {passos.map(([t, d], i) => (
+          <li key={t} className="flex items-center gap-2">
+            {i > 0 && <span className="text-apagado" aria-hidden>→</span>}
+            <span className="grid size-5 place-items-center rounded-full border border-osso-2/50 text-[11px]" aria-hidden>{i + 1}</span>
+            <span><b>{t}</b> <span className="text-apagado">— {d}</span></span>
+          </li>
+        ))}
+      </ol>
+    </details>
+  )
+}
+
+/** Barra de 4 etapas: onde a história está. */
+function Progresso({ s }: { s: StatusRoteiro }) {
+  const n = ETAPAS_ROTEIRO.findIndex((e) => e.id === s)
+  return (
+    <span className="flex items-center gap-2" aria-label={`Etapa ${n + 1} de 4: ${nomeStatus(s)}`}>
+      <span className="flex w-20 gap-[3px]" aria-hidden>
+        {ETAPAS_ROTEIRO.map((e, i) => <span key={e.id} className="h-1 flex-1 rounded-full" style={{ background: i <= n ? COR[s] : 'var(--color-borda)' }} />)}
+      </span>
+      <span className="hud whitespace-nowrap text-osso-2">{nomeStatus(s)}</span>
+    </span>
+  )
+}
+
+function LinhaRoteiro({ r }: { r: RoteiroComTakes }) {
+  const ir = useNavigate()
+  const passo = proximoPasso(r)
+  const abrir = `/sandbox/roteiros/${r.id}`
+  const MAX = 6
+  return (
+    <li className="grid gap-4 rounded-lg border border-borda bg-chao p-3 hover:border-osso-2/60 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] md:items-center">
+      <div className="min-w-0 space-y-1.5">
+        <Link to={abrir} className="block truncate text-base font-semibold hover:underline">{r.titulo}</Link>
+        <Progresso s={r.status} />
+        {r.ideia && <p className="line-clamp-2 text-xs text-apagado">{r.ideia}</p>}
+      </div>
+      {/* a fila de takes, na ordem do vídeo */}
+      <ol className="flex min-w-0 items-center gap-1 overflow-x-auto pb-1" aria-label={`${r.takes.length} take(s), na ordem`}>
+        {r.takes.slice(0, MAX).map((t, i) => (
+          <li key={t.id} className="flex shrink-0 items-center gap-1">
+            {i > 0 && <span className="text-apagado" aria-hidden>›</span>}
+            <Link to={`/sandbox?cena=${t.id}`} className="relative block w-24 overflow-hidden rounded border border-borda hover:border-osso" title={`Take ${i + 1}: ${t.nome} — abrir no editor`} aria-label={`Abrir take ${i + 1}, ${t.nome}, no editor`}>
+              <Foto src={t.miniatura} alt="" />
+              <span className="hud absolute left-0.5 top-0.5 rounded bg-noite/85 px-1 text-osso">{i + 1}</span>
+              {!t.nota?.trim() && <span className="absolute right-0.5 top-0.5 size-2 rounded-full bg-alerta" title="Sem “o que acontece”" />}
+            </Link>
+          </li>
+        ))}
+        {r.takes.length > MAX && <li className="hud shrink-0 px-1 text-apagado">+{r.takes.length - MAX}</li>}
+        <li className="flex shrink-0 items-center gap-1">
+          {r.takes.length > 0 && <span className="text-apagado" aria-hidden>›</span>}
+          <Link to={`${abrir}?take=novo`} className="grid aspect-video w-24 place-items-center rounded border border-dashed border-osso-2/40 text-xs text-osso-2 hover:border-osso hover:text-osso" aria-label={`Adicionar take ${r.takes.length + 1}`} title={`Adicionar take ${r.takes.length + 1}`}>+ take {r.takes.length + 1}</Link>
         </li>
-      ))}
-    </ol>
+      </ol>
+      <div className="flex flex-col items-stretch gap-1 md:w-52">
+        <span className="text-xs text-apagado">Próximo passo</span>
+        <button className={passo.acao === 'nada' ? secundario : primario.replace('px-4 py-2', 'px-3 py-1.5')}
+          onClick={() => ir(passo.acao === 'novo-take' ? `${abrir}?take=novo` : abrir)}>
+          {passo.texto}
+        </button>
+      </div>
+    </li>
   )
 }
 
@@ -177,33 +236,6 @@ function Foto({ src, alt, className = '' }: { src: string | null; alt: string; c
   return src
     ? <img src={src} alt={alt} className={`aspect-video w-full bg-noite object-cover ${className}`} loading="lazy" />
     : <div className={`grid aspect-video w-full place-items-center bg-noite text-center text-[11px] text-apagado ${className}`} role={alt ? 'img' : undefined} aria-label={alt || undefined}>sem miniatura<br />(salve no editor)</div>
-}
-
-function CartaoRoteiro({ r }: { r: RoteiroComTakes }) {
-  const mostra = r.takes.slice(0, 4)
-  return (
-    <li>
-      <Link to={`/sandbox/roteiros/${r.id}`} className="group block h-full rounded-lg border border-borda bg-chao p-3 hover:border-osso-2">
-        <div className="mb-2 flex items-start justify-between gap-2">
-          <h3 className="font-semibold group-hover:underline">{r.titulo}</h3>
-          <Selo s={r.status} />
-        </div>
-        {/* tira de takes numerados, na ordem do vídeo */}
-        <ol className="grid grid-cols-4 items-center gap-1" aria-label={`${r.takes.length} take(s)`}>
-          {mostra.map((t, i) => (
-            <li key={t.id} className="relative min-w-0">
-              <Foto src={t.miniatura} alt={`Take ${i + 1}: ${t.nome}`} className="rounded" />
-              <span className="hud absolute left-1 top-1 rounded bg-noite/85 px-1 text-osso">{i + 1}</span>
-            </li>
-          ))}
-          {r.takes.length > mostra.length && <li className="hud col-span-4 text-apagado">+{r.takes.length - mostra.length} take(s)</li>}
-          {!r.takes.length && <li className="col-span-4 text-xs text-apagado">sem takes</li>}
-        </ol>
-        {r.ideia && <p className="mt-2 line-clamp-2 text-xs text-osso-2">{r.ideia}</p>}
-        <p className="hud mt-2 text-apagado">{r.takes.length} take(s) · {quando(r.atualizado_em)}</p>
-      </Link>
-    </li>
-  )
 }
 
 // ======================================================================= diálogos
@@ -412,7 +444,14 @@ function Detalhe({ id }: { id: string }) {
   const { cenarios, nomeDe } = useBase()
   const q = useQuery({ queryKey: ['roteiro', id], queryFn: () => abrirRoteiro(id) })
   const acao = useAcao()
+  const [url, setUrl] = useSearchParams()
   const [novoTake, setNovoTake] = useState<number | null>(null)
+  // ?take=novo (botão + da lista ou "próximo passo") abre o diálogo de take novo no fim
+  useEffect(() => {
+    if (url.get('take') !== 'novo' || !q.data) return
+    setNovoTake(q.data.takes.length)
+    setUrl((u) => { u.delete('take'); return u }, { replace: true })
+  }, [url, q.data])   // eslint-disable-line react-hooks/exhaustive-deps
   const quem = membro?.id ?? null
   if (q.isLoading) return <Carregando />
   if (q.error || !q.data) return <div className="space-y-3"><Erro erro={q.error ?? 'Roteiro não encontrado'} /><Link to="/sandbox/roteiros" className="underline">Voltar aos roteiros</Link></div>
@@ -423,12 +462,16 @@ function Detalhe({ id }: { id: string }) {
 
   return (
     <div className="mx-auto max-w-6xl pb-10">
-      <nav className="hud mb-2 text-apagado" aria-label="Caminho">
-        <Link to="/sandbox" className="hover:text-osso">Sandbox</Link> / <Link to="/sandbox/roteiros" className="hover:text-osso">Roteiros</Link> / <span className="text-osso-2">{r.titulo}</span>
-      </nav>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <AbasSandbox />
+        <Link to="/sandbox/roteiros" className="text-sm text-osso-2 hover:text-osso">← Todas as histórias</Link>
+      </div>
       <header className="mb-4 flex flex-wrap items-center gap-3">
         <CampoSalvo grande valor={r.titulo} max={80} rotulo="Título do roteiro" className="min-w-0 flex-1" onSalvar={(v) => acao.fazer(() => mudarRoteiro(r.id, { titulo: v.trim() || r.titulo }, quem))} />
-        <Selo s={r.status} />
+        <div className="text-right">
+          <Selo s={r.status} />
+          <p className="text-xs text-apagado">Próximo passo: <span className="text-osso">{proximoPasso(r).texto}</span></p>
+        </div>
       </header>
 
       <Etapas r={r} semNota={semNota} onMudar={(s) => acao.fazer(() => mudarRoteiro(r.id, { status: s }, quem))} ocupado={acao.ocupado} />
