@@ -2,7 +2,7 @@
 ep: ferro
 tema: curta cinematográfico — mecânico num ferro-velho de beira de rodovia no deserto; o alarme do carro chama 3 zumbis, ele vence, e a câmera revela a horda que o alarme atraiu
 responsavel: bruno
-status: rascunho
+status: final
 nicho: Mecânica e veículos
 camera: cinematografica (mapa por cima, 3ª pessoa, 1ª pessoa e pelos olhos do zumbi)
 fatos: []
@@ -64,3 +64,40 @@ A virada: o alívio de serem só três; o alarme continua tocando e chama a hord
 | falas | nível | todas no mesmo nível | ganho por fala: o grito +2,5 dB, o cansaço −1,5 dB |
 | 57–66 s | subida final | vento constante | vento +4 dB lá em cima, enquanto o alarme se afasta |
 | — | passos dele | grama (`PZ_grassFoot`) no chão de terra | mantido: o jogo não tem passo de terra/areia nos sons extraídos |
+
+## Final (13/12)
+Rascunho 16 aprovado pelo Bruno ("conseguimos!"). Final: 1080×1920 (máximo do Reels), 60 fps (`"fps": 60` no plano; render a 120 fps e mistura para 60),
+`python cinema/pos.py epferro.plano.json` → `projeto/out/ferro-final.mp4`.
+
+## Capa e publicação (13/12 — publicar só com o ok do Jose)
+
+**Capa:** `referencias/capas/finais/curta-ferro.jpg` (estilo 3D do "Perdido na mata"). Cena dos 47,9 s re-renderizada em 1080×1920
+(`projeto/capas/ferro/cena.mjs`): ele de costas, sujo de sangue, o zumbi caído e o carro de capô aberto no pôr do sol. Título com a fala dele:
+**ERAM SÓ / TRÊS...**, linha "e o alarme ainda toca…", "NOVO · CURTA EM 3D" e logo no topo (nada sobre o personagem).
+Montagem: `projeto/capas/ferro/capa.html` → `node capas/capa1p/foto.mjs capas/ferro/capa.html saida.jpg`.
+
+**Horário:** 18h30 (terça ou quarta), mesmo horário nas 3 redes.
+
+**YouTube Shorts**
+- Título: `Consertando o carro no ferro-velho… e o alarme disparou | Curta 3D (B42)`
+- Descrição:
+  > Eram só três… ainda bem. Ele quase terminou o carro no ferro-velho da rodovia, mas o alarme disparou e não parou mais de tocar.
+  > Curta em 3D feito com modelos e sons do próprio Project Zomboid (Build 42).
+  > Se inscreve pra ver os próximos curtas.
+  > Jogo: https://projectzomboid.com
+  > Canal de fã, sem ligação com a The Indie Stone.
+  > #projectzomboid #zomboid #curta3d #zumbi #shorts
+
+**Instagram Reels**
+> Ele venceu os três. O problema é que o alarme continuou tocando…
+> ▪ fim de tarde num ferro-velho na beira da rodovia
+> ▪ a bateria quase pronta pra voltar pra cabana antes de escurecer
+> ▪ três zumbis e uma chave inglesa
+> Curta em 3D com modelos e sons do próprio Project Zomboid (B42).
+> E você: voltava pra bateria ou corria pro carro?
+> Salva e manda pra quem joga com você.
+> Canal de fã, sem ligação com a The Indie Stone.
+> #projectzomboid #zomboid #pz #zumbi #curta3d #sobrevivencia #b42
+
+**TikTok**
+> Eram só três… mas o alarme não parou de tocar. Você voltava pra bateria ou corria? #projectzomboid #zomboid #zumbi #curta3d

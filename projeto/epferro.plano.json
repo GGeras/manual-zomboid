@@ -2,7 +2,7 @@
  "id": "ferro",
  "titulo": "Ferro-velho",
  "roteiro": "roteiros/curta-ferro-velho.md",
- "fps": 15,
+ "fps": 60,
  "look": "por-do-sol",
  "fim": 65.5,
  "saida": "ferro",
