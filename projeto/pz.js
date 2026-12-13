@@ -324,7 +324,7 @@ function atadura(h) { const at = h.clip && (AJUSTE_CLIP[h.clip[0]] || {}).atadur
 export const ROUPAS = { pijama: { layers: [['clothingjeanstint', '#7088ab', 2.2], ['tshirt_longsleeve_white', '#7d94b6']], masks: [], wear: [], pack: null, bat: false } };
 
 // personagens dos curtas e histórias 3D (regra 17: personagem, roupa e voz livres; o SOBREVIVENTE fica só nos vídeos de dicas).
-// Cada um é uma ficha do humanPZ com peças ORIGINAIS do jogo (regra 14). Catálogo: personagem.<chave>; vídeo: window.EP.visual = PZ.PERSONAGENS.<chave>
+// Cada um é uma ficha do humanPZ com peças ORIGINAIS do jogo (regra 14). Catálogo: personagem.<chave>; vídeo: window.EP.visual = '<chave>' no cfg.js
 // (o S do engine vira esse personagem) ou PZ.humanPZ(PZ.PERSONAGENS.<chave>, scene); Sandbox: item personagem.<chave> (cena.js).
 export const PERSONAGENS = {
   // ferro-velho (Bruno, 13/12): mecânico de ferro-velho, mais velho e grisalho — macacão cinza do jogo (Boilersuit, textura Boilersuit_Grey) sujo de graxa,

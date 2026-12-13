@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 13/12 Bruno: curta "Ferro-velho" rascunho (480p, 15 fps): `roteiros/curta-ferro-velho.md`, `projeto/epferro.*` (8 planos, ~35 s, sem fala, só sons do jogo); `EP.visual = 'mecanico'` carrega o personagem de curta inteiro (engine.js); `pos.py`/`cinema.py` aceitam plano a 15 fps (render a 30 fps).
 - 13/12 Bruno: curta "Ferro-velho": mapa `sb_ferroVelhoCurta` (cópia do ferro-velho com carcaças batidas e queimadas, carro do personagem com bateria e ferramentas ao lado, pintura desbotada por carro (campo `cor`), zumbis parados entre as carcaças, clima calor) e personagem novo de curta `personagem.mecanico` (pz.js `PERSONAGENS`: macacão Boilersuit, boné virado, luvas de couro, coturno, barba grisalha — malhas e texturas do jogo); humanPZ ganha `hat`; cena.js e catalogo.js montam personagens de curta.
 - 12/12 Bruno: rodada 9 (mega busca no código): 206 fatos novos — sono, leitura (novo), tédio e vícios, luz (novo), fogo, água, combate, zumbis, peso, exercício (novo), medicina, veículos, ações (novo), XP (novo), traços, roupa e frio, Culinária; 7 fatos corrigidos pelo jar.
 - 12/12 Bruno: rodada 8: audição do zumbi, paredes, janela (barulho e vida).

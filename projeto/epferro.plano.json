@@ -1,0 +1,105 @@
+{
+ "id": "ferro",
+ "titulo": "Ferro-velho",
+ "roteiro": "roteiros/curta-ferro-velho.md",
+ "fps": 15,
+ "look": "dia-quente",
+ "fim": 35,
+ "saida": "ferro",
+ "html": "epferro.html",
+ "trilha": "epferro.sfx.py",
+ "audio": "out/ferro-sfx.wav",
+ "logo_fim": true,
+ "planos": [
+  {
+   "t": 0,
+   "camera": "longe",
+   "dist": [
+    20,
+    12
+   ],
+   "altura": [
+    11,
+    7
+   ],
+   "nota": "o ferro-velho no fim de tarde; ele ajoelhado na bateria ao lado do carro; vultos parados entre as carcaças"
+  },
+  {
+   "t": 5,
+   "camera": "lado",
+   "lado": [
+    -3.2,
+    -2.6
+   ],
+   "alvoY": 0.6,
+   "nota": "ajoelhado na bateria, o carro ao lado",
+   "frente": 0.6
+  },
+  {
+   "t": 9.5,
+   "camera": "olhos",
+   "pitch": -0.3,
+   "movimentos": [
+    [
+     18,
+     26,
+     0,
+     0.35
+    ],
+    [
+     52,
+     30,
+     0.45,
+     0.12
+    ],
+    [
+     88,
+     14,
+     -0.45,
+     -0.3
+    ]
+   ],
+   "nota": "1ª pessoa: as mãos na bateria; olha para as carcaças e os vultos; volta ao trabalho",
+   "frente": 0.38,
+   "sobe": 0.14
+  },
+  {
+   "t": 13,
+   "camera": "frente",
+   "nota": "levanta e enxuga a testa",
+   "lado": 1.5
+  },
+  {
+   "t": 17,
+   "camera": "rosto",
+   "nota": "a buzina dispara, os faróis piscam; ele se assusta"
+  },
+  {
+   "t": 20.5,
+   "camera": "zumbi",
+   "zumbi": 0,
+   "nota": "pelos olhos de um vulto: anda entre as carcaças até ele"
+  },
+  {
+   "t": 25,
+   "camera": "medo",
+   "nota": "pé de cabra na mão; os vultos saem das carcaças atrás dele"
+  },
+  {
+   "t": 30,
+   "camera": "longe",
+   "dist": [
+    7,
+    13
+   ],
+   "altura": [
+    5,
+    15
+   ],
+   "lente": 50,
+   "preto": 45,
+   "nota": "a câmera sobe: o cerco fecha; preto"
+  }
+ ],
+ "falas": []
+}
