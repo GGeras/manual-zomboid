@@ -141,9 +141,8 @@ export function humanPZ(o, scene) {
   // barba do jogo (beardStyles.xml: malha skinned/beards/bob_beard_*, textura F_Hair_White na cor do cabelo), 12/12: o.beard = 'full'
   if (o.beard) skinned('beard', `${sex}_beard_${o.beard}`, tex('f_hair_white', o.beardColor || o.hairColor || '#4a2e1a', undefined, hd));
   (o.wear || []).forEach(([mn, tn, tint, gain], i) => skinned('wear' + i, mn, tex(tn, tint, gain, hd)));
-  // chapéu do jogo (13/12): malha static/clothes presa ao Bip01_Head, como o m_AttachBone do clothingItem; o.hat = ['m_bonniehat', 'bonniehat_camogreen']
-  if (o.hat && MODELS.mesh[o.hat[0]]) { const m = MODELS.mesh[o.hat[0]], me = new THREE.Mesh(geom(o.hat[0]), material(tex(o.hat[1], o.hat[2], undefined, hd), { alphaTest: .3 }));
-    if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; bones.Bip01_Head.add(me); meshes.hat = me; }
+  // chapéu/boné do jogo (malha estática presa em Bip01_Head, m_AttachBone do clothingItem), 13/12: o.hat = [malha, textura, cor]
+  if (o.hat) { const [hm, ht, hc] = o.hat, me = new THREE.Mesh(geom(hm), material(tex(ht, hc, undefined, hd), { alphaTest: .3 })); if (MODELS.mesh[hm].frame) me.applyMatrix4(M4(MODELS.mesh[hm].frame)); me.castShadow = true; bones.Bip01_Head.add(me); meshes.hat = me; }
   let pack = null; if (o.pack) pack = skinned('pack', o.pack[0], tex(o.pack[1], o.pack[2], o.pack[3], hd));
 
   // acessórios do personagem principal (mesmos do boneco antigo: taco, martelo, arma, atadura)
@@ -323,6 +322,17 @@ function atadura(h) { const at = h.clip && (AJUSTE_CLIP[h.clip[0]] || {}).atadur
 // roupas alternativas do SOBREVIVENTE com camadas do jogo (mesma pele, cabelo e rosto): pijama = manga longa + calça claras, descalço, sem jaqueta e mochila
 // Revisão 04/12: conjunto do mesmo azul (blusa e calça combinando, como pijama); a calça clareada até sumir o brim (gain 2,2)
 export const ROUPAS = { pijama: { layers: [['clothingjeanstint', '#7088ab', 2.2], ['tshirt_longsleeve_white', '#7d94b6']], masks: [], wear: [], pack: null, bat: false } };
+
+// personagens dos curtas e histórias 3D (regra 17: personagem, roupa e voz livres; o SOBREVIVENTE fica só nos vídeos de dicas).
+// Cada um é uma ficha do humanPZ com peças ORIGINAIS do jogo (regra 14). Catálogo: personagem.<chave>; vídeo: window.EP.visual = PZ.PERSONAGENS.<chave>
+// (o S do engine vira esse personagem) ou PZ.humanPZ(PZ.PERSONAGENS.<chave>, scene); Sandbox: item personagem.<chave> (cena.js).
+export const PERSONAGENS = {
+  // ferro-velho (Bruno, 13/12): mecânico de ferro-velho, mais velho e grisalho — macacão cinza do jogo (Boilersuit, textura Boilersuit_Grey) sujo de graxa,
+  // boné virado para trás (Hat_BaseballCapTINT_Reverse) vermelho desbotado, luvas de couro marrons (Gloves_LeatherGlovesBrown), coturno; sem mochila
+  mecanico: { nome: 'Mecânico do ferro-velho', sex: 'M', skin: 'malebody04', layers: ['armyboots', 'leathergloves_brown'], masks: ['chest', 'waist', 'crotch', 'leftarm', 'rightarm', 'leftleg', 'rightleg'],
+    hair: 'shorthat', hairColor: '#7d766c', beard: 'full', beardColor: '#8a8378', wear: [['M_boilersuit', 'boilersuit_grey', '#5f625f', .8]], hat: ['baseballcapreverse', 'baseballcapwhitetint', '#8e3a30'],
+    pack: null, bat: false, blood: 0, seed: 7, hd: true },
+};
 
 // ---------- REGRA 4.7 (23/11): CONTATO COM A SUPERFÍCIE — medido com os dados do próprio jogo ----------
 // Em pé no jogo (Bob_Idle) o osso do dedo (Toe0) fica exatamente no chão (0,000) e o tornozelo (Foot) a 0,121.
