@@ -33,11 +33,11 @@ function Marca({ s }: { s: Situacao }) {
 export function Cameras() {
   const { aba = '' } = useParams()
   const catalogo = useCatalogo()
+  // só a parte Vídeos depende dos episódios: as outras abrem sem esperar por eles
   const episodios = useEpisodios()
-  if (catalogo.isLoading || episodios.isLoading) return <Carregando />
-  if (catalogo.error || episodios.error) return <Erro erro={catalogo.error ?? episodios.error} />
+  if (catalogo.isLoading) return <Carregando />
+  if (catalogo.error) return <Erro erro={catalogo.error} />
   const itens = catalogo.data ?? []
-  const eps = episodios.data ?? []
 
   return (
     <>
@@ -50,7 +50,7 @@ export function Cameras() {
           </NavLink>
         ))}
       </nav>
-      {aba === 'videos' ? <Videos eps={eps} />
+      {aba === 'videos' ? (episodios.isLoading ? <Carregando /> : episodios.error ? <Erro erro={episodios.error} /> : <Videos eps={episodios.data ?? []} />)
         : aba === 'elementos' ? <Elementos itens={itens} />
         : aba === 'pronto' ? <Pronto itens={itens} />
         : aba === '' ? <ConfiguracoesVideo itens={itens} />
