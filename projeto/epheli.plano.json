@@ -544,19 +544,19 @@
    "texto": "Não... não, não...",
    "tempos": [
     [
-     0.025,
-     0.6
+     0.03,
+     0.66
     ],
     [
-     2.1,
-     2.65
+     0.68,
+     1.13
     ],
     [
-     2.85,
-     3.42
+     1.15,
+     1.62
     ]
    ],
-   "nota": "v13: voz ElevenLabs Mauricio Nocce (Deep, Mature; v3), gravada pelo Bruno; tempos das palavras medidos no envelope (voz × ar)"
+   "nota": "v13: voz ElevenLabs Mauricio Nocce (Deep, Mature; v3), gravada pelo Bruno; tempos das palavras medidos no envelope (voz × ar) · v13b: regravada curta (1,8 s, os três \"não\" emendados; a anterior tinha 1,5 s de pausa)"
   },
   {
    "id": "a9",
