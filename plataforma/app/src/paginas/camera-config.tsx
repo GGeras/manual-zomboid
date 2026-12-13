@@ -1,5 +1,5 @@
 /** Catálogo de configurações dos vídeos 3D: cada ponto a especificar, trabalhar e definir. */
-import { useDeferredValue, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../auth'
@@ -52,6 +52,35 @@ export function ConfiguracoesVideo({ itens }: { itens: ItemCatalogo[] }) {
   const qc = useQueryClient()
   const espera = useRef(0)
   const antecipar = (id: string) => { clearTimeout(espera.current); espera.current = window.setTimeout(() => prefetchNotas(qc, id), 120) }
+  // J/K (ou ↓/↑) andam pelos pontos da lista na ordem da tela; pendente = pula os já definidos
+  const posicao = useMemo(() => new Map(pontos.map((p, i) => [p.item.id, i])), [pontos])
+  const vizinho = (d: 1 | -1, pendente = false) => {
+    const aqui = aberto ? posicao.get(aberto) ?? -1 : -1
+    const cands = (d === 1 ? lista : [...lista].reverse()).filter((p) => !pendente || p.situacao !== 'definido')
+    return cands.find((p) => (d === 1 ? posicao.get(p.item.id)! > aqui : aqui < 0 || posicao.get(p.item.id)! < aqui)) ?? null
+  }
+  const ir = (d: 1 | -1, pendente = false) => {
+    const v = vizinho(d, pendente)
+    if (!v) return
+    setAberto(v.item.id)
+    prefetchNotas(qc, v.item.id)
+    document.querySelector(`[data-ponto="${CSS.escape(v.item.id)}"]`)?.scrollIntoView({ block: 'nearest' })
+  }
+  const irRef = useRef(ir)
+  irRef.current = ir
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      const alvo = e.target as HTMLElement | null
+      if (e.ctrlKey || e.metaKey || e.altKey || alvo?.closest('input, textarea, select, [contenteditable="true"]')) return
+      if (e.key === 'Escape') { setAberto(null); return }
+      const d = e.key === 'j' || e.key === 'J' || e.key === 'ArrowDown' ? 1 : e.key === 'k' || e.key === 'K' || e.key === 'ArrowUp' ? -1 : 0
+      if (!d) return
+      e.preventDefault()
+      irRef.current(d, e.shiftKey)
+    }
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  }, [])   // eslint-disable-line react-hooks/exhaustive-deps
   if (!pontos.length) return <Vazio>Os pontos entram na Central na próxima sincronização do catálogo.</Vazio>
 
   const linhaArea = (nome: string | null) => {
@@ -86,7 +115,7 @@ export function ConfiguracoesVideo({ itens }: { itens: ItemCatalogo[] }) {
                 <h2 className="titulo mb-2 text-xl">{a}</h2>
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-2">
                   {lista.filter((p) => p.area === a).map((p) => (
-                    <li key={p.item.id} className="min-w-0">
+                    <li key={p.item.id} data-ponto={p.item.id} className="min-w-0">
                       <button onClick={() => setAberto(p.item.id)} aria-pressed={aberto === p.item.id}
                         onPointerEnter={() => antecipar(p.item.id)} onPointerLeave={() => clearTimeout(espera.current)}
                         className={`flex h-full w-full flex-col gap-1.5 rounded-lg border bg-chao p-3 text-left ${aberto === p.item.id ? 'border-osso' : 'border-borda hover:border-osso-2'}`}>
@@ -102,20 +131,35 @@ export function ConfiguracoesVideo({ itens }: { itens: ItemCatalogo[] }) {
             ))}
             {!lista.length && <Vazio>Nenhum ponto com esse filtro.</Vazio>}
           </div>
-          {ponto && <Detalhe key={ponto.item.id} ponto={ponto} onFechar={() => setAberto(null)} />}
+          {ponto && <Detalhe key={ponto.item.id} ponto={ponto} onFechar={() => setAberto(null)} onProximo={() => ir(1, true)} temProximo={!!vizinho(1, true)} />}
         </div>
       </div>
     </div>
   )
 }
 
-function Detalhe({ ponto, onFechar }: { ponto: Ponto; onFechar: () => void }) {
+function Detalhe({ ponto, onFechar, onProximo, temProximo }: { ponto: Ponto; onFechar: () => void; onProximo: () => void; temProximo: boolean }) {
   const { membro } = useAuth()
   const { data: notas = [] } = useNotas(ponto.item.id)
   const acoes = useAcoesCatalogo(membro?.id ?? 0)
   const [texto, setTexto] = useState('')
   const erro = acoes.anotar.error ?? acoes.aprovar.error ?? acoes.resolver.error
   const ocupado = acoes.anotar.isPending || acoes.aprovar.isPending
+  const podeDefinir = !!ponto.definicao && !!membro && !ocupado && ponto.situacao !== 'definido'
+  // definido → já abre o próximo pendente (como o Shift+A do Catálogo)
+  const definir = () => { if (podeDefinir) acoes.aprovar.mutate(ponto.item, { onSuccess: onProximo }) }
+  const definirRef = useRef(definir)
+  definirRef.current = definir
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      const alvo = e.target as HTMLElement | null
+      if (e.key !== 'A' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || alvo?.closest('input, textarea, select, [contenteditable="true"]')) return
+      e.preventDefault()
+      definirRef.current()
+    }
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  }, [])
   const enviar = () => {
     if (!texto.trim() || !membro || ocupado) return
     acoes.anotar.mutate({ item: ponto.item, nota: texto, tempo: null }, { onSuccess: () => setTexto('') })
@@ -136,8 +180,9 @@ function Detalhe({ ponto, onFechar }: { ponto: Ponto; onFechar: () => void }) {
         className="w-full rounded-md border border-borda bg-noite p-2 text-sm focus:border-osso-2 focus:outline-none" />
       <div className="mt-2 flex flex-wrap gap-2">
         <button onClick={enviar} disabled={!texto.trim() || !membro || ocupado} className="rounded-md border border-borda px-3 py-1.5 text-sm font-semibold hover:border-osso-2 disabled:opacity-40">Enviar</button>
-        <button onClick={() => acoes.aprovar.mutate(ponto.item)} disabled={!ponto.definicao || !membro || ocupado || ponto.situacao === 'definido'}
+        <button onClick={definir} disabled={!podeDefinir} title="Shift+A · marca e abre o próximo pendente"
           className="rounded-md bg-osso px-3 py-1.5 text-sm font-semibold text-noite hover:bg-osso-2 disabled:opacity-40">Marcar como definido</button>
+        {temProximo && <button onClick={onProximo} title="Próximo pendente (Shift+J) · J/K andam por todos" className="ml-auto rounded-md border border-borda px-3 py-1.5 text-sm text-osso-2 hover:border-osso-2">Próximo pendente ↓</button>}
       </div>
       {erro && <p className="mt-2 text-sm text-sangue">{erro.message}</p>}
 
