@@ -2,11 +2,11 @@
 ep: 44
 tema: Roupa
 responsavel: bruno
-status: rascunho
+status: aprovado
 nicho: Interior da casa
 build: B42.22
 fatos: [rou-cobre, rou-tabela, cost-defesa, rou-combate, arm-desconforto-soma, temp-roupa, rou-tecido, cost-segurou-furou, rou-peso-vestida, rou-lenta-peso, rou-desconforto-soma, rou-capacete, rou-visao, rou-conjunto-bombeiro, rou-conjunto-militar]
-video: rascunho v3 (12/12): conjuntos Bombeiro e Militar com prós e contras, sem zumbi, Machado de Bombeiro, peças no tapete (tamanho real); voz provisória (Piper)
+video: final v10 (13/12): voz real (ElevenLabs Tygas 13/12), sem giros e sem olhar para os lados; aprovado pelo Bruno no chat (13/12)
 ---
 
 # EP 44 — Roupa · ROTEIRO v3 (rascunho, 12/12/2026)
