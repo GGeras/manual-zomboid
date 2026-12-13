@@ -104,31 +104,35 @@ const golpe = (p, lf, t, o = {}) => { const n = o.clip || 's_attackbat', g = o.g
   if (t < 0 || t > N(n)) return clip(g, lf, p, { ry, mix: o.mix });
   const w = clamp(Math.min(t / 6, (N(n) - t) / 10)); clip(g, lf, p, { ry, mix: [n, t, false, sm(w), 0] }); };
 const IMP = { s_attackbat: 6, s_attack2h: 22 };   // quadro do impacto (medido 12/12 no navegador: mão do golpe no ponto mais à frente / mais baixo)
-// zumbi (rascunho v4, 13/12, Bruno: "evite o zumbi fazendo animação de correr parado no mesmo lugar"): anda de verdade até o alcance d do alvo;
-// parado, fica no z_idle do jogo (nada de bote em loop); só dá o bote (Zombie_Lunge) nos LUN quadros antes de cada golpe, e o golpe pega no fim do bote.
-// golpes = [[quadro do impacto, morre]]; depois de um golpe sem morte: tranco (flinch, recua .12) e volta ao z_idle no lugar onde parou
-const LUN = 20, DZ = 1.2;   // alcance: o zumbi para a 1,2 m (antes 1,05: no bote ele entrava no personagem)
+// zumbi (v4/v5, 13/12, Bruno: "nada de correr parado" e "nada de zumbi colado sem morder"): nunca espera encostado no personagem.
+// Anda de verdade até o alcance d e, sem parar, dá o bote (Zombie_Lunge): o golpe acerta no meio do bote, com os braços esticados para agarrar.
+// Golpe sem morte: tranco e recuo de R (flinch do jogo); se sobra tempo, espera no z_idle LONGE (d + R) e volta andando a tempo do próximo bote.
+// golpes = [[quadro do impacto, morre]]
+const LUN = 20, PICO = .6, DZ = 1.2;   // bote: 20 quadros, o golpe pega aos 60% dele; alcance 1,2 m
 const zumbi = (zi, f, lf, a, alvo, ini, golpes = [], o = {}) => { if (lf < ini) return;   // ainda fora do pátio
   const [ax, az] = a, dx = alvo[0] - ax, dz = alvo[1] - az, D = Math.hypot(dx, dz), ry = Math.atan2(dx, dz), d = o.d ?? DZ, ux = dx / D, uz = dz / D;
-  const vel = VEL.z_walk * 1.25 / 30, tA = ini + Math.max(0, D - d) / vel;
-  let s = Math.min(Math.max(0, lf - ini) * vel, Math.max(0, D - d));
-  const P = () => ({ x: ax + ux * s, z: az + uz * s, ry });
-  const em = p => { pose(Z[zi], { ...P(), ...p }); PZ.apoiar(Z[zi], 0); };
-  const parado = () => zClip(Z[zi], 'z_idle', f + zi * 5, P());
-  if (lf < tA && !(golpes.length && lf >= golpes[0][0] - LUN)) return zClip(Z[zi], zi % 2 ? 'z_walk2' : 'z_walk', f + zi * 7, P());
+  const vel = VEL.z_walk * 1.25 / 30, L0 = Math.max(0, D - d);
+  const at = s => ({ x: ax + ux * s, z: az + uz * s, ry });
+  const em = (s, p) => { pose(Z[zi], { ...at(s), ...p }); PZ.apoiar(Z[zi], 0); };
+  const anda = s => zClip(Z[zi], zi % 2 ? 'z_walk2' : 'z_walk', f + zi * 7, at(s));
+  const bote = (s, t) => em(s, { attack: (lf - t + LUN) / LUN * PICO });
+  const g0 = golpes.length ? golpes[0][0] : Infinity;
+  if (lf < g0 - LUN) { const s = Math.min((lf - ini) * vel, L0); return s < L0 ? anda(s) : zClip(Z[zi], 'z_idle', f + zi * 5, at(L0)); }
   for (let i = 0; i < golpes.length; i++) { const [t, morre] = golpes[i], nx = golpes[i + 1]?.[0];
-    if (lf < t) return lf >= t - LUN ? em({ attack: (lf - t + LUN) / LUN }) : parado();
-    if (morre) return em({ dead: lf - t, deadStyle: o.estilo ?? zi % 3 });
-    if (nx == null || lf < nx - LUN) return em({ flinch: lf - t, flinchDist: .12 });
-    s -= .12; }
-  return parado(); };
+    if (lf < t) return bote(L0, t);
+    if (morre) return em(L0, { dead: lf - t, deadStyle: o.estilo ?? zi % 3 });
+    if (nx == null) return em(L0, { flinch: lf - t, flinchDist: .3 });
+    const livre = nx - LUN - t, R = livre > 45 ? .45 : .12, volta = nx - LUN - Math.round(R / vel);   // recua mais quando há tempo de voltar andando
+    if (lf < Math.max(t + 1, volta)) return em(L0, { flinch: lf - t, flinchDist: R });
+    if (lf < nx - LUN) return anda(L0 - R + (lf - volta) * vel); }
+  return zClip(Z[zi], 'z_idle', f + zi * 5, at(L0)); };
 // ponto de partida (na direção de 'rumo', visto do alvo) para chegar ao alcance d no quadro t (bote incluso) saindo no quadro 0
 const desde = (rumo, alvo, t, d = DZ) => { const dx = rumo[0] - alvo[0], dz = rumo[1] - alvo[1], D = Math.hypot(dx, dz), L = d + t / 30 * VEL.z_walk * 1.25; return [alvo[0] + dx / D * L, alvo[1] + dz / D * L]; };
 // ponto de chegada do zumbi (para o personagem bater nele)
 const chega = (a, alvo, d = 1.05) => { const dx = alvo[0] - a[0], dz = alvo[1] - a[1], D = Math.hypot(dx, dz); return [a[0] + dx / D * (D - d), a[1] + dz / D * (D - d)]; };
 const para = (p, q) => Math.atan2(q[0] - p[0], q[1] - p[1]);
 const B = IMP.s_attackbat, H2 = IMP.s_attack2h;
-const Z1 = W(E.bigorna.i + 2.2, E.bigorna.j + 4.4), Z2 = W(E.bigorna.i + 2.6, E.bigorna.j + 5.4);   // de onde chegam (sudeste, lado aberto)
+const Z1 = W(E.bigorna.i + 1.8, E.bigorna.j + 2.6), Z2 = W(E.bigorna.i + 2.6, E.bigorna.j + 5.4);   // de onde chegam (leste, lado aberto). v5: mais de lado na tela (antes vinha na direção da câmera e parecia colado no personagem)
 
 // gesto do jogo por cima da base (entra em wi quadros, sai em wo); t0 = quadro em que o gesto começa; loop: segura até t1 (s_breath2h, s_lookleft)
 const gesto = (p, lf, base, n, t0, o = {}) => { const loop = o.t1 != null, t = lf - t0, L = loop ? o.t1 - t0 : N(n), wi = o.wi ?? 6, wo = o.wo ?? 8;
@@ -138,7 +142,7 @@ const gesto = (p, lf, base, n, t0, o = {}) => { const loop = o.t1 != null, t = l
 const gestos = (p, lf, base, lista, ry) => { for (const [n, t0, t1, o = {}] of lista) { const L = t1 != null ? t1 : t0 + N(n); if (lf >= t0 && lf <= L) return gesto(p, lf, base, n, t0, { ry, t1, ...o }); } clip(base, lf, p, { ry }); };
 // virar para o alvo (reação: percebe o zumbi chegando) entre t0 e t1
 const vira = (lf, t0, t1, r0, r1) => { let d = r1 - r0; d = Math.atan2(Math.sin(d), Math.cos(d)); return r0 + d * sm((lf - t0) / Math.max(1, t1 - t0)); };
-const COSTA = [ARENA[0] + .5, ARENA[1] + .4];
+const COSTA = [ARENA[0] + .75, ARENA[1] + .05];   // v5: centro entre o personagem e o zumbi, que agora chega pelo lado
 
 // rascunho v4 (13/12): 13 falas (~1:30). Impactos no quadro da palavra (tools/palavras_tempo.py na voz provisória); som no mesmo quadro (ep45.ep.json sfx)
 const TOMADAS = [
@@ -173,10 +177,13 @@ const TOMADAS = [
   (lf, f, len, c) => { naMao('axe'); mostra('axe', false); const h1 = 41, h2 = 101, a1 = chega(Z1, ARENA), ry = para(ARENA, a1);
     golpe(ARENA, lf, lf < h2 - B ? lf - (h1 - B) : lf - (h2 - B), { ry });
     zumbi(5, f, lf, desde(Z1, ARENA, h1 - LUN), ARENA, 0, [[h1, false], [h2, true]]); foco(c, COSTA, 5.6, .68); },
-  // 7 Marreta: levanta do chão com esforço e fica ofegante ("cansa doze vezes mais"); corte no "O forte dela": derruba a parede de pedra (impactos 136 e 212)
-  (lf, f, len, c) => { const corte = 112;
-    if (lf < corte) { if (lf < 40) naMao(); else { naMao('sledge'); mostra('sledge', false); }
-      gestos(MARR, lf, 's_idle2h', [['s_lootlow', 0, null, { wi: 0 }], ['s_breath2h', 74, corte + 10, { wi: 8 }]], .15);
+  // 7 Marreta (v5, 13/12: sem s_lootlow, que agachava no ar): chega andando com a Marreta pesada (s_walk2h) até a bigorna e para ofegante
+  // ("cansa doze vezes mais"); corte no "O forte dela": derruba a parede de pedra (impactos 136 e 212)
+  (lf, f, len, c) => { const corte = 112, chegou = 48, v = VEL.s_walk * .8 / 30, ini = [MARR[0] + .63 * chegou * v, MARR[1] + .77 * chegou * v], rr = para(ini, MARR);
+    naMao('sledge'); mostra('sledge', false);
+    if (lf < corte) { if (lf < chegou) { const k = (chegou - lf) / chegou;   // anda do começo ao fim do trecho: sem andar no lugar
+        clip('s_walk2h', lf, [lerp(MARR[0], ini[0], k), lerp(MARR[1], ini[1], k)], { ry: rr }); }
+      else gestos(MARR, lf, 's_idle2h', [['s_breath2h', chegou, corte + 10, { wi: 8 }]], vira(lf, chegou, chegou + 15, rr, .15));
       foco(c, [MARR[0], MARR[1] + .9], 5.6, .68); return; }
     naMao('sledge'); mostra('sledge', false); const g1 = 136 - H2, g2 = 212 - H2;
     golpe(MURO, lf, lf < g2 ? lf - g1 : lf - g2, { clip: 's_attack2h', guarda: 's_idle2h', ry: -PI / 2 });
@@ -200,7 +207,7 @@ const TOMADAS = [
   (lf, f, len, c) => { naMao('axe'); mostra('axe', false); const h1 = 213, h2 = 367, a1 = chega(Z1, ARENA), rz = para(ARENA, a1), ry = vira(lf, 110, 150, CAM, rz);
     if (lf < h1 - B - 2) gestos(ARENA, lf, 's_idlebat', [['s_lookright', 80, 125, { wi: 8, wo: 8 }]], ry);
     else golpe(ARENA, lf, lf < h2 - B ? lf - (h1 - B) : lf - (h2 - B), { ry });
-    zumbi(6, f, lf, desde(Z1, ARENA, h1 - LUN), ARENA, 0, [[h1, false], [h2, true]]); foco(c, [ARENA[0] + .5, ARENA[1] + .4], 5.6, .74); },
+    zumbi(6, f, lf, desde(Z1, ARENA, h1 - LUN), ARENA, 0, [[h1, false], [h2, true]]); foco(c, COSTA, 5.6, .74); },
   // 12 fecho: as armas na bancada; joinha no "Comenta"
   (lf, f, len, c) => { naMao(); gestos(BANCO, lf, 's_idle', [['s_thumbsup', 112]], CAM); foco(c, [mfx + .3, mfz - .2], lerp(5.0, 6.0, easeOut(clamp(lf / len))), .68); }
 ];

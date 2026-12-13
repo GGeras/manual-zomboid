@@ -6,7 +6,7 @@ status: rascunho
 nicho: Forja e metal
 build: B42.22
 fatos: [armcc-desgaste-conta, arma-desgaste, armcc-desgaste-exemplos, armcc-cansaco, arma-pe-de-cabra, arma-katana, arma-facao, arma-machado-de-bombeiro, arma-machado-para-lenha, arma-marreta, armcc-reparo, armcc-cabo-cabeca, armcc-troca-cabo, armcc-afiacao-dano, armcc-afiar, armcc-marreta-destruir, armcc-duas-maos, armcc-dano-por-nivel, armcc-nivel-arma]
-video: rascunho v4 (13/12): roteiro v3 enxuto (13 falas, ~1:30 contra 2:43), personagem reage (vira para o zumbi, joinha, ofegante, olha a bancada), zumbi parado em pé (sem bote em loop); voz provisória; aguarda prévia
+video: rascunho v5 (13/12): zumbi pelo lado com bote sincronizado ao golpe; Marreta sem agachar; roteiro v3 (13 falas, ~1:36); voz provisória; aguarda prévia e voz do ElevenLabs
 ---
 
 # EP 45 — Arma corpo a corpo · ROTEIRO v3 (rascunho, 13/12/2026)
@@ -29,7 +29,7 @@ video: rascunho v4 (13/12): roteiro v3 enxuto (13 falas, ~1:30 contra 2:43), per
 | 4 | pega o Machado de Bombeiro na 2ª mesa; olha a bancada no "fita ou cola" | O de Bombeiro é o equilíbrio: bate bem, cansa pouco e conserta com fita ou cola. | arma-machado-de-bombeiro, armcc-cansaco, armcc-reparo |
 | 5 | larga o machado na mesa e monta (Condição do Cabo zera; cabeça + Cabo Grande); pega de volta | Cabo quebrou? Monte a cabeça num Cabo Grande novo e o machado volta. | armcc-cabo-cabeca, armcc-troca-cabo |
 | 6 | barra "fio" descendo; 1º golpe só faz o zumbi cambalear, 2º derruba; dano máx 2 → 1,4, crítico 0% | E mantenha afiado: sem fio, ele perde dano e o crítico. | armcc-afiacao-dano |
-| 7 | levanta a Marreta do chão e fica ofegante (fôlego 24 × 2); corte: derruba a parede (menu "Destruir") | Marreta: cansa doze vezes mais que o pé de cabra. O forte dela é derrubar paredes, portas e barricadas. | arma-marreta, armcc-cansaco, armcc-marreta-destruir |
+| 7 | chega andando com a Marreta na mão e para ofegante (fôlego 24 × 2); corte: derruba a parede (menu "Destruir") | Marreta: cansa doze vezes mais que o pé de cabra. O forte dela é derrubar paredes, portas e barricadas. | arma-marreta, armcc-cansaco, armcc-marreta-destruir |
 | 8 | Katana na bancada; olha a Pedra de Amolar; dano 8, conserto ✗, afiar ✗ | Katana: o maior dano da lista, mas não conserta e não tem como afiar. | arma-katana, armcc-reparo, armcc-afiar |
 | 9 | pega o Facão pelo cabo; no "a outra mão fica livre" pega a lanterna com a esquerda | Facão: uma mão só, e dá para afiar. A outra mão fica livre. | arma-facao, armcc-afiar |
 | 10 | Machado para Lenha + saco de lixo; olha o saco; golpe no ar a 77% da velocidade; dano −, 23% mais lento | Arma de duas mãos com a outra mão ocupada perde dano e bate mais devagar. | armcc-duas-maos |
