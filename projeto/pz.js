@@ -270,14 +270,15 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
   const cmu = cm && mix[6] && MODELS.clips[mix[6][0]], fmu = cmu ? frameOf(cmu, mix[6][1], mix[6][2] !== false) : 0;   // mix[6] (13/12): tronco do clipe que sai (up dele), para a troca de trecho não pular o braço
   if (cm && mix[4]) { const A = h.pz.order[0].parent.quaternion; _qy.setFromAxisAngle(_Y, mix[4]); _qd.copy(A).invert().multiply(_qy).multiply(A); }
   f = frameOf(c, f, loop); const f2 = c2 ? frameOf(c2, up[1], up[2] !== false) : 0;
-  for (const b of h.pz.order) { const two = c2 && UPPER.test(b.name), d = (two ? c2 : c).b[b.name], par = b.parent; const ff = two ? f2 : f, i0 = Math.floor(ff), k = ff - i0;
+  const UP = h.pz.tronco || UPPER;   // h.pz.tronco (13/12): regex própria dos ossos que seguem o clipe de cima (ex.: a coluna toda)
+  for (const b of h.pz.order) { const two = c2 && UP.test(b.name), d = (two ? c2 : c).b[b.name], par = b.parent; const ff = two ? f2 : f, i0 = Math.floor(ff), k = ff - i0;
     if (d) { const nr = d.r.length / 4, a = Math.min(i0, nr - 1), a2 = Math.min(i0 + 1, nr - 1); _qa.fromArray(d.r, a * 4); _qb.fromArray(d.r, a2 * 4); b.quaternion.copy(_qa).slerp(_qb, k).conjugate();
       const nt = d.t.length / 3; if (nt) { const t = Math.min(i0, nt - 1), t2 = Math.min(i0 + 1, nt - 1); b.position.set(d.t[t * 3] + (d.t[t2 * 3] - d.t[t * 3]) * k, d.t[t * 3 + 1] + (d.t[t2 * 3 + 1] - d.t[t * 3 + 1]) * k, d.t[t * 3 + 2] + (d.t[t2 * 3 + 2] - d.t[t * 3 + 2]) * k); if (b.name === 'Bip01') { if (aj.raiz) { b.position.x -= d.t[0]; b.position.y -= d.t[1]; } else { b.position.x = 0; b.position.y = 0; } } } b.scale.setScalar(h.pz.esconde?.[b.name] ?? 1);   // esconde (13/12): ossos escondidos pela câmera de 1ª pessoa (cinema/cameras.js semCabeca)
       if (!two) { const nf = c.n - 1, fe = aj.fecha && loop ? ff - (nf - aj.fecha) : 0;   // fecha: mistura com o 1º quadro no fim do loop
         if (fe > 0) { _qe.fromArray(d.r, 0).conjugate(); b.quaternion.slerp(_qe, fe / aj.fecha); if (nt && b.name !== 'Bip01') b.position.lerp(_pm.fromArray(d.t, 0), fe / aj.fecha); }
         if (aj.amp && aj.amp[b.name] !== undefined) ampQ(b.quaternion, media(name, c, b.name), aj.amp[b.name]);
         if (aj.rot && aj.rot[b.name]) b.quaternion.multiply(_qe.setFromEuler(_eu.set(...aj.rot[b.name]))); } }
-    const mu = cmu && UPPER.test(b.name) && cmu.b[b.name];
+    const mu = cmu && UP.test(b.name) && cmu.b[b.name];
     if (cm && wm > 0 && (mu || cm.b[b.name])) { const tem = mu ? sample(mu, fmu, _qm, _pm) : sample(cm.b[b.name], fm, _qm, _pm);
       if (mix[4] && b === h.pz.order[0]) { _qm.premultiply(_qd); _pm.applyQuaternion(_qd); }
       b.quaternion.slerp(_qm, wm); if (tem) b.position.lerp(_pm, wm);

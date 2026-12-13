@@ -13,11 +13,11 @@ AT = .2                                            # áudio 0,2 s depois da imag
 # linha do tempo = epferro.js (linha())
 UP, ALARME = CUT[3] + 20, CUT[4] + 20
 WIPE, SUSTO, ALIVIO = UP + 62, ALARME + 3, CUT[6] + 30
-HIT = 12
+HITS = [12, 9, 8]   # rev. 5: golpes de uma mão do jogo (epferro.js ATQ/HITS)
 # a luta (rev. 3) vem de plano.acao, igual ao epferro.js: golpes, calma e os deslocamentos dele (passos no chão)
 A = PLANO['acao']; QF = lambda s: round((s + .3) * F) - 3
 KILLS = [QF(s) for s in A['golpes']]; CALMA = QF(A['calma'])
-LUG = {'P0': (20.2, 12.9), 'A': (19.0, 16.0), 'B': (17.6, 17.9), 'C': (19.5, 11.3)}; VEL = {'anda': 1.4, 'corre': 3.6}; RAMPA = .2
+LUG = {'P0': (20.5, 10.6), 'A': (19.0, 16.0), 'B': (17.6, 17.9), 'C': (19.0, 12.0)}; VEL = {'anda': 1.4, 'corre': 3.6}; RAMPA = .2
 def trap(u):
     u = min(1, max(0, u)); r = RAMPA; v = 1 / (1 - r)
     return v * u * u / (2 * r) if u < r else 1 - v * (1 - u) ** 2 / (2 * r) if u > 1 - r else v * (u - r / 2)
@@ -33,24 +33,23 @@ FIM = (round((PLANO['fim'] + .3) * F) - 3 - 75) / F    # o preto começa 75 quad
 ALARME_ARQ = next((f for f in ('Veiculos/vehicle_car_alarm_01.wav', 'Veiculos/vehicle_car_alarm_01.ogg') if os.path.exists(S + f)), None)
 
 # (arquivo, início em s, volume dB, duração máx em s ou None, início dentro do arquivo em s, repetir?)
-# rev. 4 ("dublagem inicial bugada"): antes eram 3 vozes diferentes do jogo (JL, BH e as genéricas) e marteladas; agora uma voz só (BH, a do
-# personagem do jogo), a chave de boca do jogo (player_building_wrench) no conserto e o vento quente do jogo no lugar das cigarras (estalavam)
+# rev. 4 ("dublagem inicial bugada"): uma voz só (BH, a do personagem do jogo) e a chave de boca do jogo (player_building_wrench) no conserto.
+# rev. 5 ("efeitos bugados, ruídos, agudos e repetitivos"): fora o vento quente (chiado: ~70% da energia acima de 5 kHz, o filme inteiro),
+# as cigarras (agudas, em loop), a catraca da chave em loop de 4 s e os 16 passos de zumbi em série; o fundo é o vento do jogo (grave)
 SONS = [
-  ('Ambiente e Clima/world_ext_wind_general_hot_moderate.ogg', 0, -11, END, 0, True),
-  ('Agricultura e Pesca/ambientOutsideWindyDay.ogg', 0, -17, END, 0, True),
-  ('Jogo B42/world_ext_wildlife_insects_cicadas_dense_01.ogg', 0, -30, END, 0, True),
-  ('Ambiente e Clima/ambientOutsideDayBirds.ogg', 0, -22, 14, 0, False),
+  ('Agricultura e Pesca/ambientOutsideWindyDay.ogg', 0, 6, END, 0, True),
+  ('Ambiente e Clima/ambientOutsideDayBirds.ogg', 0, -4, 14, 0, False),
 ] + [(f'Casa e Construcao/player_building_wrench_{n}.ogg', t, db, None, 0, False) for n, t, db in [
-    ('start_01', 1.2, -19), ('middle_01', 1.85, -20), ('end_01', 6.1, -19), ('start_01', 7.3, -19), ('middle_02', 7.95, -20), ('end_01', 12.2, -19)]] + [
+    ('start_01', 1.4, -20), ('end_01', 3.3, -21), ('start_01', 6.0, -21), ('end_01', 9.1, -20), ('start_01', 10.9, -22)]] + [
   ('Personagem/BH_MalePlayer_ExerciseGrunts_03.ogg', g(UP + 24, -AT), -15, None, 0, False),
   ('Personagem/BH_MalePlayer_SubtleReliefSigh_03.ogg', g(WIPE + 14, -AT), -13, None, 0, False),
   ('Personagem/BH_MalePlayer_HeavyBreathingHigh_01.ogg', g(SUSTO + 8, -AT), -16, 3.2, 0, False),
   ('Personagem/BH_MalePlayer_SubtleReliefSigh_05.ogg', g(ALIVIO + 6, -AT), -12, None, 0, False),
 ] + [(z, g(ALARME + a, -AT), db, None, 0, False) for z, a, db in [('Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', 40, -12), ('Zumbis/PZ_MaleZombie_02.wav', 90, -14),
-    ('Zumbis/PZ_Female_zombie_01.wav', 150, -14), ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 200, -12), ('Zumbis/zombierand5.wav', 250, -13)]] + [
-  (f'Zumbis/zombie_footstep_m_0{1 + k % 2}.wav', g(ALARME + 50 + k * 16, -AT), -21, None, 0, False) for k in range(16)]
-SONS += [('Personagem/PZ_grassFoot_01.wav', g(f, -AT), -19 if t == 'anda' else -15, None, 0, False) for f, t in PASSOS]
+    ('Zumbis/PZ_Female_zombie_01.wav', 150, -14), ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 200, -12), ('Zumbis/zombierand5.wav', 250, -13)]] 
+SONS += [('Personagem/PZ_grassFoot_01.wav', g(f, -AT), (-19 if t == 'anda' else -15) + (0, -2.5, -1, -3.5)[k % 4], None, 0, False) for k, (f, t) in enumerate(PASSOS)]   # rev. 5: volume variado
 for n, k in enumerate(KILLS):   # golpe: chiado da chave, pancada na cabeça, corpo no chão
+    HIT = HITS[n]
     SONS += [(f'Personagem/BH_MalePlayer_MeleeHeavySlow_0{(1, 4, 7)[n % 3]}.ogg', g(k - HIT + 2, -AT), -14, None, 0, False),
              ('Combate/batSwing.wav', g(k - HIT + 5, -AT), -16, None, 0, False), ('Combate/PZ_HeadSmash_01.wav', g(k, -AT), -9, None, 0, False),
              (f'Zumbis/zombiehit{n + 1}.wav', g(k + 2, -AT), -13, None, 0, False), ('Combate/splat1.wav', g(k + 26, -AT), -17, None, 0, False)]

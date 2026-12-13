@@ -3,7 +3,7 @@
 // Câmeras e tempos: epferro.plano.json (a luta: plano.acao). História: trabalha na bateria → o alarme do carro dispara → só 3 zumbis saem do meio
 // das carcaças (alívio) → vai até cada um e mata os três, cada um num lugar (o 3º vem do portão: ele corre) → calma, sangue na roupa → volta para a
 // bateria → a câmera sobe: uma horda enorme vem para o ferro-velho (o alarme chamou).
-// Clipes do jogo: s_makinglow, s_idle, s_wipe, s_hitreact, s_breath, s_idlebat, s_attackbat, s_walk, s_walkslow, s_run, s_lootlow;
+// Clipes do jogo: s_makinglow, s_idle, s_wipe, s_hitreact, s_breath, s_idleaim1h, s_walkaim1h, s_attack1h(2,3), s_walk, s_walkslow, s_run, s_lootlow;
 // z_walk, z_walk2, z_lunge, z_death, z_deathleft.
 import { THREE, PZ, pose, S, Z, U, livre, camP, scene, hemi, sun, puff } from './engine.js';
 import { run } from './ep3d.js';
@@ -63,7 +63,8 @@ const REAL = { 'objeto.gascan': .42, 'objeto.gascan_ground': .45, 'objeto.jerryc
 
 // rev. 4: telhado 3D no galpão (o mapa só tem as paredes; vazio por cima). Duas águas de chapa ondulada do jogo: o desenho da parede
 // walls_garage_02_2 endireitado (cada coluna do sprite isométrico sobe até alinhar o topo), com as ondas descendo o caimento; empenas da mesma chapa
-const GALPAO = { x0: 504.97, x1: 517.03, z0: 518.97, z1: 529.03, h: 2.45, sobe: 1.0, beiral: .35 };
+// rev. 5 ("sobrou uma construção sem teto"): o escritório de tijolo (ladrilhos 31..37 × 8..12) também leva o telhado de chapa
+const GALPOES = [{ x0: 504.97, x1: 517.03, z0: 518.97, z1: 529.03, h: 2.45, sobe: 1.0, beiral: .35 }, { x0: 530.97, x1: 537.03, z0: 507.97, z1: 512.03, h: 2.45, sobe: .55, beiral: .3 }];
 const TELHADO = new THREE.Group(); scene.add(TELHADO);
 { const img = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = './assets/tiles/walls_garage_02_2.png'; });
   const c0 = document.createElement('canvas'); c0.width = img.width; c0.height = img.height; const x0 = c0.getContext('2d'); x0.drawImage(img, 0, 0);
@@ -73,7 +74,7 @@ const TELHADO = new THREE.Group(); scene.add(TELHADO);
   const cx = c.getContext('2d'); meio.forEach(([x, t], i) => cx.drawImage(img, x, t + 2, 1, h, i, 0, 1, h));
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 8;
   const mat = new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide, color: '#c9b6a2' });   // chapa velha, um pouco enferrujada
-  const G = GALPAO, zm = (G.z0 + G.z1) / 2, meia = (G.z1 - G.z0) / 2, inc = G.sobe / meia, topo = G.h + G.sobe;
+  for (const G of GALPOES) { const zm = (G.z0 + G.z1) / 2, meia = (G.z1 - G.z0) / 2, inc = G.sobe / meia, topo = G.h + G.sobe;
   // quad em coordenadas do mundo; uv: u = metros ao longo do caimento (1 m = largura do desenho), v = metros ao longo do galpão (2,45 m = altura)
   const quad = (P, UV) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P.flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV.flat(), 2));
     g.setIndex(P.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; TELHADO.add(m); };
@@ -81,7 +82,7 @@ const TELHADO = new THREE.Group(); scene.add(TELHADO);
   for (const s of [-1, 1]) { const ze = zm + s * (meia + G.beiral), ye = G.h - G.beiral * inc;
     quad([[xa, topo, zm], [xb, topo, zm], [xb, ye, ze], [xa, ye, ze]], [[0, V(0)], [0, V(xb - xa)], [L, V(xb - xa)], [L, V(0)]]); }
   for (const x of [G.x0 + .02, G.x1 - .02])   // empenas: o triângulo entre o alto da parede e a cumeeira
-    quad([[x, G.h, G.z0], [x, G.h, G.z1], [x, topo, zm]], [[0, 0], [(G.z1 - G.z0), 0], [meia, G.sobe / 2.45]]); }
+    quad([[x, G.h, G.z0], [x, G.h, G.z1], [x, topo, zm]], [[0, 0], [(G.z1 - G.z0), 0], [meia, G.sobe / 2.45]]); } }
 
 // ---------- luz: fim de tarde no deserto (o frame() do engine chama light('day') a cada quadro: reaplicada no mundo(f)) ----------
 // rev. 3: céu de pôr do sol (zênite azul → horizonte laranja, brilho em volta do sol), neblina de poeira da mesma cor do horizonte, sol baixo
@@ -107,28 +108,21 @@ const QF = s => Math.round((s + .3) * 30) - 3;   // segundo do plano → quadro 
 const ACAO = window.PLANO.acao;
 // lugares da luta (rev. 3: cada zumbi morre num lugar): P0 = a bateria; A = no corredor das carcaças (à frente); B = à esquerda, atrás da
 // picape e do sedã; C = entre a bateria e o portão da rodovia
-const LUG = { P0: W(20.2, 12.9), A: W(19.0, 16.0), B: W(17.6, 17.9), C: W(19.5, 11.3) };
+// rev. 5 ("posição da bateria sem sentido"): a bateria saiu do meio da lateral do carro para o chão logo à frente do para-choque, junto do
+// capô aberto (ladrilho z 10,3 = frente do carro); ele se ajoelha ali, de costas para o carro (a câmera de frente não entra na lataria)
+const LUG = { P0: W(20.5, 10.6), A: W(19.0, 16.0), B: W(17.6, 17.9), C: W(19.0, 12.0) };
 const P0 = LUG.P0;
-const RY0 = 0;              // ajoelhado de frente para a bateria e, ao fundo, as carcaças (+z)
+const RY0 = 2.88;           // rev. 5: ajoelhado de frente para a bateria, o capô aberto atrás dele
 // chave inglesa do jogo na mão direita: a malha de ARMA (weapons/1handed/Wrench.x, como o w_bat), presa no osso de arma do jogo
 // (rev. 2: a malha de item ficava solta ao lado do punho)
 // o osso de arma só fica na palma nos clipes de arma (no s_idle/s_makinglow ele anda solto): a chave vai presa na MÃO, no ponto que o
 // Bip01_Prop1 ocupa no s_idlebat (medido aqui), e acompanha a mão em todos os clipes
 // rev. 3: a medida tem de vir com o esqueleto SINCRONIZADO (PZ.sync); antes saía da pose anterior e a chave ficava a 37 cm da palma (voando)
-const CHAVE = new THREE.Group(); { pose(S, { x: P0.x, z: P0.z, ry: 0, clip: ['s_idlebat', 0, true] }); S.g.visible = true; S.clip = ['s_idlebat', 0, true]; PZ.sync(S); S.g.updateMatrixWorld(true);
-  // rev. 4 ("chave invertida na mão"): o eixo do Prop1 deixava a cabeça da chave do lado oposto ao do taco do jogo. Agora a chave segue
-  // o TACO do jogo (S.bat) no mesmo clipe: cabo no ponto do eixo do taco que passa no punho, cabeça para onde vai a ponta do taco
-  S.bat.visible = true; S.g.updateMatrixWorld(true); const pts = [];
-  S.bat.traverse(m => { if (m.isMesh) { const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i += 3) pts.push(new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld)); } });
-  const cen = pts.reduce((a, v) => a.add(v), new THREE.Vector3()).multiplyScalar(1 / pts.length);
-  let eixo = new THREE.Vector3(1, 1, 1).normalize();   // eixo principal (iteração de potência na covariância)
-  for (let k = 0; k < 30; k++) { const n = new THREE.Vector3(); pts.forEach(v => { const d = v.clone().sub(cen); n.addScaledVector(d, d.dot(eixo)); }); eixo = n.normalize(); }
-  const mao = S.pz.bones.Bip01_R_Hand.getWorldPosition(new THREE.Vector3()), tm = mao.clone().sub(cen).dot(eixo);
-  if (tm > 0) eixo.negate();   // aponta do punho para a ponta
-  const pega = cen.clone().addScaledVector(eixo, -Math.abs(tm)), lado = new THREE.Vector3().setFromMatrixColumn(S.pz.bones.Bip01_R_Hand.matrixWorld, 0);
-  const zz = lado.sub(eixo.clone().multiplyScalar(lado.dot(eixo))).normalize(), xx = new THREE.Vector3().crossVectors(eixo, zz);
-  const M = new THREE.Matrix4().makeBasis(xx, eixo, zz).setPosition(pega); S.bat.visible = false;
-  const L = S.pz.bones.Bip01_R_Hand.matrixWorld.clone().invert().multiply(M); L.decompose(CHAVE.position, CHAVE.quaternion, CHAVE.scale); CHAVE.scale.setScalar(1);
+// rev. 5 ("chave ainda torta na mão"): a chave é arma de UMA mão no jogo (Wrench: SwingAnim Bat sem TwoHandWeapon → AnimSet 1HDefault,
+// Bob_Attack1Hand*); o jogo prende a malha no Bip01_Prop1 sem deslocamento. Medido na guarda de uma mão do jogo (s_idleaim1h), onde o Prop1
+// fica na palma, e preso na mão nesse ponto (no s_idle/s_makinglow o Prop1 anda solto)
+const CHAVE = new THREE.Group(); { pose(S, { x: P0.x, z: P0.z, ry: 0, clip: ['s_idleaim1h', 0, true] }); S.g.visible = true; S.clip = ['s_idleaim1h', 0, true]; PZ.sync(S); S.g.updateMatrixWorld(true);
+  const L = S.pz.bones.Bip01_R_Hand.matrixWorld.clone().invert().multiply(S.pz.bones.Bip01_Prop1.matrixWorld); L.decompose(CHAVE.position, CHAVE.quaternion, CHAVE.scale); CHAVE.scale.setScalar(1);
   CHAVE.add(PZ.propMesh('w_wrench')); PZ.attach(S, 'Bip01_R_Hand', CHAVE); }
 
 // ---------- deserto em volta (rev. 2): areia do jogo até o horizonte, a rodovia seguindo dos dois lados, pedras, feno seco e galhos ----------
@@ -191,14 +185,18 @@ let TL = null;
 const linha = () => { if (TL) return TL; const c = window.__CUTS;
   TL = { up: c[3] + 20, alarme: c[4] + 20, alivio: c[6] + 30, firma: QF(ACAO.firma), kills: ACAO.golpes.map(QF), calma: QF(ACAO.calma), abaixa: QF(ACAO.abaixa) };
   TL.wipe = TL.up + 62; TL.susto = TL.alarme + 3; TL.vira = TL.alarme + 16; return TL; };
-const HIT = 12;   // quadro do s_attackbat em que a chave encontra a cabeça
-// rev. 4: indo para a luta ele leva a chave erguida na guarda do próprio golpe do jogo (s_attackbat no quadro em que a mão volta para a frente
-// do peito): na 1ª pessoa o braço e a chave aparecem no quadro, e o golpe sai da guarda sem pulo
-const PRONTO = ['s_attackbat', 18, false];
+// rev. 5: golpes de UMA mão do jogo (1HDefault: Bob_Attack1Hand01/02/03_Hit), um por zumbi; HIT = quadro em que a chave chega à cabeça (medido)
+const ATQ = ['s_attack1h', 's_attack1h2', 's_attack1h3'], HITS = [12, 9, 8];
+// guarda de uma mão do jogo (Bob_IdleAim1Hand) e andar em guarda (Bob_WalkAim1Hand): a chave pronta, braço à frente (na 1ª pessoa aparece)
+const GUARDA = f => ['s_idleaim1h', f, true];
+// na 1ª pessoa (até o 1º zumbi) o tronco fica no quadro 20 do golpe de uma mão do jogo (Bob_Attack1Hand01, a volta do golpe): braço à frente e a chave
+// erguida, dentro do quadro; na guarda do jogo a mão fica ao lado do quadril, fora da vista da 1ª pessoa
+const PRONTO = ['s_attack1h', 20, false];
+S.pz.tronco = /Spine|Neck|Head|Clavicle|UpperArm|Forearm|_Hand|Finger|Prop/;   // a coluna toda segue a guarda (no padrão só do Spine1 para cima)
 
 // ---------- ele anda (rev. 3): de um lugar a outro com o passo do jogo (s_walk / s_run); os pés acompanham o chão (fase = distância / passo) ----------
 // velocidade sobe e desce nas pontas (rampa), o corpo vira junto com o primeiro passo; nada de girar parado no próprio eixo
-const VEL = { anda: 1.4, corre: 3.6 }, PASSO = { anda: .081, corre: .12 }, RAMPA = .2;   // passo medido do clipe (m por quadro do clipe)
+const VEL = { anda: 1.4, corre: 3.6 }, PASSO = { s_walk: .081, s_walkaim1h: .054, s_run: .12 }, RAMPA = .2;   // passo medido do clipe (m por quadro do clipe)
 const trap = u => { u = clamp(u); const r = RAMPA, v = 1 / (1 - r); return u < r ? v * u * u / (2 * r) : u > 1 - r ? 1 - v * (1 - u) * (1 - u) / (2 * r) : v * (u - r / 2); };
 let MOVS = null;
 const movs = () => MOVS || (MOVS = (() => { let de = LUG.P0; return ACAO.anda.map(([s, nome, tipo]) => { const a = de, b = LUG[nome], d = Math.hypot(b.x - a.x, b.z - a.z), f0 = QF(s);
@@ -214,14 +212,13 @@ const TRECHOS = () => { if (TR) return TR; const t = linha(), M = movs(), L = [
   [t.wipe, 20, f => ['s_wipe', (f - t.wipe) * .85, false]],
   [t.wipe + 95, 24, f => ['s_idle', f - t.wipe, true]],
   [t.susto, 6, f => ['s_hitreact', f - t.susto, false]],
-  [t.susto + 30, 18, f => ['s_idle', f - t.susto, true]],
-  [t.alivio, 20, f => ['s_breath', f - t.alivio, true]],                         // alívio: são só três
-  [t.firma, 14, f => ['s_idlebat', f - t.firma, true, PRONTO]]];
-  // andando para a luta: pernas do s_walk e tronco/braço do s_idlebat (a chave pronta); correndo: o s_run inteiro; de volta à bateria: só o s_walk
-  M.forEach((m, i) => { const luta = i < 3, cl = m.tipo === 'corre' ? 's_run' : 's_walk';
-    L.push([m.f0, 10, f => [cl, ondeS(f).d / PASSO[m.tipo], true, luta && cl === 's_walk' ? PRONTO : null]]);
-    if (luta && m.f1 < t.kills[i] - HIT - 4) L.push([m.f1, 8, f => ['s_idlebat', f - m.f1, true, PRONTO]]); });
-  t.kills.forEach((k, i) => { L.push([k - HIT, 6, f => ['s_attackbat', f - (k - HIT), false]]); L.push([k - HIT + 28, 10, f => ['s_idlebat', f - k, true, i < 2 ? PRONTO : null]]); });
+  [t.susto + 30, 18, f => GUARDA(f - t.susto)],                                 // rev. 5: depois do susto fica em guarda, olhando o zumbi
+  [t.firma, 14, f => [...GUARDA(f - t.susto), PRONTO]]];
+  // andando para a luta: o andar em guarda do jogo; correndo: o s_run inteiro; de volta à bateria: só o s_walk
+  M.forEach((m, i) => { const luta = i < 3, cl = m.tipo === 'corre' ? 's_run' : luta ? 's_walkaim1h' : 's_walk';
+    L.push([m.f0, 10, f => [cl, ondeS(f).d / PASSO[cl], true, i === 0 ? PRONTO : null]]);
+    if (luta && m.f1 < t.kills[i] - HITS[i] - 4) L.push([m.f1, 8, f => [...GUARDA(f - m.f1), i === 0 ? PRONTO : null]]); });
+  t.kills.forEach((k, i) => { const h = HITS[i]; L.push([k - h, 5, f => [ATQ[i], f - (k - h), false]]); L.push([k - h + 26, 10, f => i < 2 ? GUARDA(f - k) : ['s_idle', f - k, true]]); });
   L.push([t.calma, 26, f => ['s_breath', (f - t.calma) * .8, true]]);
   L.push([M[3].f1, 12, f => ['s_breath', (f - t.calma) * .8, true]]);
   L.push([t.abaixa, 16, f => ['s_lootlow', Math.min((f - t.abaixa) * .55, 30), false]]);   // abaixa para pegar a bateria e fica
@@ -230,7 +227,7 @@ const clipS = f => { const L = TRECHOS(); let k = 0; L.forEach((s, i) => { if (f
   const c = L[k][2](f), b = L[k][1]; if (k > 0 && f - L[k][0] < b) { const p = L[k - 1][2](f); c[4] = [p[0], p[1], p[2], 1 - sm((f - L[k][0]) / b), 0, false, p[3] || null]; }
   // virar parado (rev. 3, "girando no próprio eixo duro"): enquanto o corpo vira sem andar, entram passos do s_walkslow (pé de apoio troca)
   const gr = Math.abs(ang(ryS(f + 1) - ryS(f - 1))) / 2;
-  if (!ondeS(f).m && c[0] !== 's_attackbat' && gr > .006) { const w = clamp((gr - .006) * 30) * .8; if (!c[4] || c[4][3] < w) c[4] = ['s_walkslow', ryS(f) * 9, true, w]; }
+  if (!ondeS(f).m && !/^s_attack/.test(c[0]) && gr > .006) { const w = clamp((gr - .006) * 30) * .8; if (!c[4] || c[4][3] < w) c[4] = ['s_walkslow', ryS(f) * 9, true, w]; }
   return c; };
 
 // ---------- os 3 zumbis: saem depois do alarme, cada um de um lado, e chegam a ele no lugar de cada golpe ----------
@@ -260,9 +257,9 @@ const zEm = (k, f) => { const z = zumbis()[k], p = naRota(z, f), e = ondeS(f), p
 // para onde ele olha: o corpo vira com os passos (ao sair andando, ou com o pé de apoio quando para); [quadro, ângulo, duração]
 let RYK = null;
 const para = (p, q) => Math.atan2(q.x - p.x, q.z - p.z);
-const ryKeys = () => RYK || (RYK = (() => { const t = linha(), M = movs(), Zs = zumbis(), K = [[t.vira, .45, 30], [t.firma - 10, para(P0, Zs[0].fim), 24]];
+const ryKeys = () => RYK || (RYK = (() => { const t = linha(), M = movs(), Zs = zumbis(), K = [[t.vira, .45, 30], [t.susto + 34, para(P0, Zs[0].fim), 30]];   // rev. 5: depois do susto já encara o 1º zumbi
   M.forEach((m, i) => { K.push([m.f0 - 6, m.ry, i === 2 ? 14 : 18]);
-    if (i < 3) K.push([t.kills[i] - HIT - 8, para(m.b, Zs[i].fim), 8]); else K.push([m.f1 - 6, RY0, 18]); });
+    if (i < 3) K.push([t.kills[i] - HITS[i] - 8, para(m.b, Zs[i].fim), 8]); else K.push([m.f1 - 6, RY0, 18]); });
   K.push([t.calma + 24, para(LUG.C, { x: (LUG.A.x + LUG.B.x) / 2, z: (LUG.A.z + LUG.B.z) / 2 }), 44]);   // calma: vira para os corpos
   return K.sort((a, b) => a[0] - b[0]); })());
 const ryS = f => { let ry = RY0; for (const [f0, alvo, d] of ryKeys()) ry += ang(alvo - ry) * sm((f - f0) / d); return ry; };
@@ -280,34 +277,34 @@ const naCerca = (sx, sz, dx, dz) => {   // onde a reta que sai de (sx, sz) na di
   for (const [o, d, lo, hi] of [[sx, dx, CERCA.x0, CERCA.x1], [sz, dz, CERCA.z0, CERCA.z1]]) { if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) return null; continue; }
     const a = (lo - o) / d, b = (hi - o) / d; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }
   if (t0 > t1 || t0 < 0) return null; return { x: sx + dx * (t0 - .45), z: sz + dz * (t0 - .45) }; };
-// [de onde vem (rad, 0 = +z, a partir do centro), quantos, passo (m/s), largura do grupo (m), distância da frente até a cerca no fim (m), portão?]
-const GRUPOS = [[.15, 38, .74, 4.5, 0], [.95, 14, .6, 3, 6], [1.62, 24, .86, 4, 0], [2.45, 7, .5, 2.5, 11], [-2.35, 16, .66, 3.5, 3], [-1.6, 30, .8, 5, 0],
-  [-.85, 9, 1.0, 2, 0], [-.3, 26, .55, 4.5, 15], ['leste', 20, .9, 1.6, 0], ['oeste', 10, .7, 1.4, 9]];
+// rev. 5 ("perto demais da entrada; muitos no mesmo lugar; evite fila indiana"): cada grupo anda em formação LARGA (posições sorteadas numa
+// elipse com no mínimo 1,2 m entre um e outro) e no mesmo passo do grupo, então ninguém encosta nem ocupa o lugar do outro; no último quadro a
+// frente de cada grupo ainda está a 12–60 m do alambrado (vêm de longe, chamados pelo alarme); os da rodovia vêm espalhados pela pista e
+// pelo acostamento; retardatários soltos pelo deserto
+// [de onde vem (rad, 0 = +z, a partir do centro) ou 'leste'/'oeste' (rodovia), quantos, passo (m/s), distância da frente até a cerca no fim (m)]
+const GRUPOS = [[.15, 34, .72, 22], [.95, 12, .6, 34], [1.62, 26, .85, 14], [2.45, 8, .5, 40], [-2.35, 16, .66, 28], [-1.6, 28, .8, 18],
+  [-.85, 9, 1.0, 12], [-.3, 22, .55, 46], [.55, 10, .7, 60], [-1.95, 7, .6, 55], ['leste', 16, .9, 20], ['oeste', 12, .7, 32]];
 const HORDA = []; let NZ = 16;
-{ let r = 7; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280, g = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
-  const fimF = QF(window.PLANO.fim);
-  GRUPOS.forEach(([de, n, v, larg, resta], gi) => {
-    const porta = typeof de !== 'number', lado = de === 'leste' ? 1 : -1, zr = W(0, 3.2).z;
-    for (let i = 0; i < n; i++) { const h = PZ.zumbiPZ(NZ++, scene); h.g.visible = false;
-      const atraso = i === 0 ? 0 : Math.pow(rnd(), 1.7) * larg * 1.5 + (rnd() < .12 ? 4 + rnd() * 9 : 0);   // a maioria junta, alguns ficam para trás
-      const lat = g() * larg * (porta ? .3 : 1.25);
-      // caminho de cada um (mundo): do longe até o alambrado na reta dele (cada um para na cerca, sem atravessar) ou, pela rodovia, até dentro do portão
-      const pts = porta ? [{ x: CEN.x + lado * 150, z: zr }, { x: (PORTAO[0] + PORTAO[1]) / 2 + lado * 2.5, z: zr }, { x: 520, z: CERCA.z0 - .8 }, { x: 520, z: CERCA.z0 + 2.6 }]
-        : (() => { const dx = -Math.sin(de), dz = -Math.cos(de), sx = CEN.x - dx * 140 + Math.cos(de) * lat, sz = CEN.z - dz * 140 - Math.sin(de) * lat;   // retas paralelas: o grupo chega largo
-            return [{ x: sx, z: sz }, naCerca(sx, sz, dx, dz) || { x: CEN.x - dx * 18 + Math.cos(de) * lat, z: CEN.z - dz * 18 - Math.sin(de) * lat }]; })();
-      const seg = pts.slice(1).map((b, k) => Math.hypot(b.x - pts[k].x, b.z - pts[k].z)), L = seg.reduce((a, b) => a + b, 0);
-      HORDA.push({ h, pts, seg, L, lat: porta ? lat : 0, atraso, v: v * (.88 + rnd() * .24), resta, fimF, porta,
-        fase: rnd() * 40, clip: ['z_walk', 'z_walk2', 'z_walk3', 'z_walk4'][(gi + i) % 4], bate: rnd() < .55 }); } }); }
-const pontoEm = (z, d) => { let i = 0; while (i < z.seg.length - 1 && d > z.seg[i]) { d -= z.seg[i]; i++; }
-  const a = z.pts[i], b = z.pts[i + 1], u = clamp(d / z.seg[i]), dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
-  return { x: a.x + dx * u, z: a.z + dz * u, ry: Math.atan2(dx, dz), nx: dz / l, nz: -dx / l }; };
+{ let r = 11; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  const fimF = QF(window.PLANO.fim), zr = W(0, 3.2).z, PG = { x: (PORTAO[0] + PORTAO[1]) / 2, z: zr };
+  const formacao = (n, lado, fundo, sep) => { const P = [];   // n posições [lateral, fundo] na elipse, todas a mais de "sep" m uma da outra
+    for (let i = 0; i < n; i++) for (let k = 0; k < 400; k++) { const a = rnd() * Math.PI * 2, q = Math.sqrt(rnd()), p = [Math.cos(a) * q * lado, Math.sin(a) * q * fundo];
+      if (P.every(o => Math.hypot(o[0] - p[0], o[1] - p[1]) >= sep) || k === 399) { P.push(p); break; } }
+    const f0 = Math.max(...P.map(p => p[1])); return P.map(p => [p[0], p[1] - f0]); };   // fundo <= 0: a frente do grupo fica no 0
+  const novo = (alvo, u, v, resta, lat, dep, gi) => { const h = PZ.zumbiPZ(NZ++, scene); h.g.visible = false;
+    HORDA.push({ h, alvo, u, v, resta, lat, dep, fimF, fase: rnd() * 40, ginga: rnd() * 6.28, desvio: (rnd() - .5) * .3, clip: ['z_walk', 'z_walk2', 'z_walk3', 'z_walk4'][(gi + HORDA.length) % 4] }); };
+  GRUPOS.forEach(([de, n, v, resta], gi) => { let alvo, u;
+    if (typeof de === 'number') { u = { x: -Math.sin(de), z: -Math.cos(de) }; alvo = naCerca(CEN.x - u.x * 200, CEN.z - u.z * 200, u.x, u.z); }
+    else { const lado = de === 'leste' ? 1 : -1; u = { x: -lado, z: 0 }; alvo = { x: PG.x + lado * 3, z: zr }; }
+    const R = .8 * Math.sqrt(n) + 1.2, F = formacao(n, typeof de === 'number' ? R * 1.25 : 3.6, typeof de === 'number' ? R : R * 1.7, 1.2);
+    F.forEach(([lat, dep]) => novo(alvo, u, v * (.97 + rnd() * .06), resta, lat, dep, gi)); });
+  for (let i = 0; i < 16; i++) { const de = rnd() * 6.28, u = { x: -Math.sin(de), z: -Math.cos(de) }, alvo = naCerca(CEN.x - u.x * 200, CEN.z - u.z * 200, u.x, u.z);   // soltos
+    novo(alvo, u, .45 + rnd() * .5, 20 + rnd() * 55, (rnd() - .5) * 6, 0, i); } }
 const horda = (f, on) => HORDA.forEach(z => { z.h.g.visible = on; if (!on) return;
-  // falta (m) até o fim do caminho: no último quadro a frente do grupo está a "resta" m; cada um vem "atraso" m atrás; quem chega para (encosta nos da frente)
-  const falta = z.resta + z.atraso + z.v * (z.fimF - f) / 30, junto = z.atraso * .22, d = z.L - Math.max(junto, falta), parado = falta <= junto;
-  if (d < 0) { z.h.g.visible = false; return; }
-  const p = pontoEm(z, d), lat = z.porta ? z.lat * clamp((p.z - (CERCA.z0 - 3)) / -3 + 1, .35, 1) : z.lat;   // no portão a fila aperta
-  const clip = parado ? (z.bate && junto < .6 ? ['z_doorbang', f * .8 + z.fase, true] : ['z_idle', f * .7 + z.fase, true]) : [z.clip, (z.L - falta) / ZPASSO + z.fase, true];
-  pose(z.h, { x: p.x + p.nx * lat, z: p.z + p.nz * lat, ry: p.ry, clip }); });
+  // a frente do grupo está a "resta" m do alvo no último quadro e anda v m/s; cada um mantém o lugar na formação (lat, dep) e ginga um pouco
+  const d = z.resta - z.dep + z.v * (z.fimF - f) / 30, nx = z.u.z, nz = -z.u.x, l = z.lat + Math.sin(f / 37 + z.ginga) * .18;
+  const x = z.alvo.x - z.u.x * d + nx * l, zz = z.alvo.z - z.u.z * d + nz * l;
+  pose(z.h, { x, z: zz, ry: Math.atan2(z.u.x, z.u.z) + z.desvio + Math.sin(f / 23 + z.ginga) * .06, clip: [z.clip, (400 - d) / ZPASSO + z.fase, true] }); });   // pés no chão: fase = distância andada
 
 // alarme do carro: os faróis piscam junto (luzes do jogo no veículo, userData.lm) até o fim
 const farol = f => { const l = f - linha().alarme; if (!CARRO) return; CARRO.userData.lm.emissiveIntensity = l >= 0 ? (Math.floor(l / 9) % 2 ? .2 : 1) : 0; };

@@ -17,13 +17,13 @@ Arquivos: `projeto/epferro.plano.json` (planos), `epferro.js` (mundo), `epferro.
 
 | # | tempo | câmera | o que acontece | som |
 |---|---|---|---|---|
-| 0 | 0–5 s | longe | o ferro-velho no fim de tarde (carcaças, pneus, sucata, carros bons); ele ajoelhado na bateria | cigarras, vento |
+| 0 | 0–5 s | longe | o ferro-velho no fim de tarde (carcaças, pneus, sucata, carros bons); ele ajoelhado na bateria, no chão à frente do capô aberto | vento |
 | 1 | 5–9,5 s | lado | chave inglesa na mão, caixa de ferramentas ao lado | ferramenta no metal |
 | 2 | 9,5–13 s | olhos | 1ª pessoa: o próprio corpo e a bateria no chão; olha as carcaças | cigarras |
 | 3 | 13–18,5 s | frente | levanta devagar, enxuga a testa | esforço, suspiro |
 | 4 | 18,5–21,5 s | rosto | o alarme do carro dispara, faróis piscando; susto | alarme do jogo |
-| 5 | 21,5–24,5 s | zumbi | pelos olhos de um zumbi que sai do meio das carcaças | gemidos, passos |
-| 6 | 24,5–30,2 s | andando (1ª pessoa) | alívio, firma a chave e anda até o 1º zumbi vendo os próprios braços e a chave; golpeia | suspiro, passos, golpe, pancada |
+| 5 | 21,5–24,5 s | zumbi | pelos olhos de um zumbi que sai do meio das carcaças; ele, em guarda com a chave, encara o zumbi | gemidos, passos |
+| 6 | 24,5–30,2 s | andando (1ª pessoa) | em guarda (uma mão), anda até o 1º zumbi vendo o próprio braço e a chave; golpeia com uma mão | suspiro, passos, golpe, pancada |
 | 7 | 30,2–33,4 s | cima (3ª pessoa alta, inclinada) | vai até o 2º, que sai pela porta do galpão, e golpeia; o 3º entra pelo portão | passos, golpe, pancada |
 | 8 | 33,4–36,4 s | zumbi (atrás do 3º) | corre até o 3º, vindo de frente para a câmera, e golpeia | corrida, golpe, corpo no chão |
 | 9 | 36,4–39,4 s | fixo | os três no chão, cada um num lugar, sangue no chão e na roupa; respira, olha os corpos e volta para a bateria | respiração, passos |

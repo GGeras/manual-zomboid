@@ -36,7 +36,7 @@ export const PADRAO = {
   olhos:    { pitch: -.42, movimentos: [], lente: 74, frente: .2, sobe: .1 },
   // 1ª pessoa andando: olho à frente da cabeça, olhando para baixo, ombros e botas no quadro
   // zumbi = índice do zumbi que ele encara (opcional): o olhar vira da frente do corpo para ele (peso "encara", de 0 a 1)
-  andando:  { balanco: .08, pitch: -1.1, lente: 86, frente: .14, sobe: .05, zumbi: null, encara: .85 },
+  andando:  { balanco: .08, pitch: -1.1, lente: 86, frente: .14, sobe: .05, zumbi: null, encara: .85, desvio: 0 },   // desvio (rad, + = direita): a arma na mão direita entra no quadro
   // pelos olhos de um zumbi: por trás do ombro dele, o personagem ao fundo; a câmera anda junto
   // câmera parada num ponto do lugar (tripé), mirando o personagem: olho [x, altura, z] (k.ponto converte do mapa; sem ele, mundo); olho2 = travelling até lá
   fixo:     { olho: [0, 1.5, 0], olho2: null, alvoY: 1.0, lente: 40, mao: .004, curva: 'suave' },
@@ -67,7 +67,7 @@ export function criarCameras(k) {
       k.olhar(o, o.clone().add(V(Math.sin(a) * Math.cos(pitch), Math.sin(pitch), Math.cos(a) * Math.cos(pitch))), f, p.lente, 0); },
     andando(lf, f, len, p) { const q = k.mundo(f), yaw = Math.sin(lf / 24) * p.balanco, pitch = p.pitch + Math.sin(lf / 17) * .03;
       let base = k.ry; if (p.zumbi != null && k.zumbi) { const z = k.zumbi(f, p.zumbi), d = Math.atan2(z.x - q.x, z.z - q.z) - base; base += Math.atan2(Math.sin(d), Math.cos(d)) * p.encara; }
-      k.semCabeca(true); const a = base + yaw, fr = V(Math.sin(a), 0, Math.cos(a)), o = k.cabeca().add(V(0, p.sobe, 0)).addScaledVector(fr, p.frente);
+      k.semCabeca(true); const a = base + yaw + p.desvio, fr = V(Math.sin(a), 0, Math.cos(a)), o = k.cabeca().add(V(0, p.sobe, 0)).addScaledVector(fr, p.frente);
       k.olhar(o, o.clone().add(V(fr.x * Math.cos(pitch), Math.sin(pitch), fr.z * Math.cos(pitch))), f, p.lente, 0); },
     fixo(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), P = a => k.ponto ? k.ponto(a) : V(a[0], a[1], a[2]);
       const o = p.olho2 ? P(p.olho).lerp(P(p.olho2), t) : P(p.olho); k.olhar(o, V(q.x, ab(p.alvoY, t), q.z), f, ab(p.lente, t), p.mao); },
