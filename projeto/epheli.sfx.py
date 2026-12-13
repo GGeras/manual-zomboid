@@ -25,7 +25,7 @@
 #     quando acha o 1º zumbi, a respiração treme ao recuar, o esforço de arrancar para a cabana, o rangido da porta empurrada;
 #   · REPETIÇÃO: o mesmo arquivo de pânico tocava 4 vezes (18,9 / 31,2 / 41,0 / 46,1): agora pânico só no medo, tremor no rosto da tensão,
 #     fôlego curto no balde; o metal do balde alterna dois arquivos do jogo (place/hit); trecho diferente do arquivo a cada uso;
-#   · IMPORTÂNCIA: nada disputa com a voz — gemidos de zumbi tirados de cima das falas novas (40,95 / 42,55 / 44,95); a respiração da tensão
+#   · IMPORTÂNCIA: nada disputa com a voz — gemidos de zumbi tirados de cima das falas novas (v12, voz real: 40,55 / 45,55 / 44,95); a respiração da tensão
 #     mais baixa (o corpo agora respira menos: o som acompanha);
 #   · VOLUME: conferido em janelas de 3 s (curva no fim do render), nenhuma fora de -24…-12.
 # Uso (na pasta projeto/):  python epheli.sfx.py   -> out/heli-sfx.wav (-16 LUFS, pico -1,5 dBTP, música -33 LUFS)
@@ -162,7 +162,7 @@ varia('personagem', ['Personagem/heart.wav'], [39.8 + k * .86 for k in range(4)]
 som('zumbi', 'Zumbis/zombierand5.wav', 36.5, -32, pan=.1, lp=1500)
 som('zumbi', 'Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', CT[17] + .6, -31, pan=.1, lp=3200)
 varia('zumbi', ['Zumbis/zombie_footstep_m_01.wav', 'Zumbis/zombie_footstep_m_02.wav', 'Zumbis/zombie_footstep_m_03.wav'], [CT[17] + .35 + k * .95 for k in range(3)], -34, pan=.1, sd=100, ataque=.44)
-for f, t, db, pn in [('Zumbis/fzombierand2.wav', 40.95, -34, -.6), ('Zumbis/PZ_MaleZombie_02.wav', 42.55, -31, .6), ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 44.95, -33, -.3),
+for f, t, db, pn in [('Zumbis/fzombierand2.wav', 40.55, -34, -.6), ('Zumbis/PZ_MaleZombie_02.wav', 45.55, -31, .6), ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 44.95, -33, -.3),
                      ('Zumbis/zombierand6.wav', 46.2, -35, .5), ('Zumbis/PZ_MaleZombie_04.wav', 48.3, -33, -.5)]:
     som('zumbi', f, t, db, pan=pn, lp=3500)
 varia('zumbi', ['Agricultura e Pesca/bushes2.ogg', 'Agricultura e Pesca/bushes3.ogg'], [CT[19] + .2, CT[19] + .5], -34, pan=lambda k: [.6, -.5][k], sd=140, ataque=.6)   # eles saem da mata

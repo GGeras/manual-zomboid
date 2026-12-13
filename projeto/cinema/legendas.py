@@ -103,14 +103,16 @@ def montar(voz, fala):
 #     Reels/Shorts; no máximo 2 linhas equilibradas (~24 letras), mesmo tamanho para todas as palavras;
 #   · duas vozes, dois desenhos: a FALA dele em sans (Segoe UI Semibold, branco quente); o PENSAMENTO em serifa itálica (Constantia),
 #     um tom mais frio e um pouco mais transparente — a voz de dentro;
+#   · v12 (Bruno 13/12: "apenas 1 linha por vez, sincronize bem a voz"): UMA linha por vez, quebrada onde a voz respira; cada palavra
+#     acende quando é dita (tempos medidos no áudio; "tempos" na fala quando a medição erra). O texto abaixo é da v11.
 #   · ASSÍNCRONA: o texto não é mais escravo da sílaba. A frase aparece inteira um instante antes da voz, as palavras entram em cascata,
 #     cada uma no seu tempo (desfoque → nítido, sobe 10 px), e saem também uma a uma, ao contrário; o pensamento entra mais devagar e
 #     "respira" (o espaçamento fecha). O tempo na tela é o de LEITURA (15 letras/s + 0,4 s, mínimo 1,1 s), não o da fala;
 #   · respeita o corte: se a legenda terminaria até 0,5 s antes de um corte, ou logo depois dele, termina 2 quadros antes do corte;
 #     nunca encosta na próxima;
 #   · legibilidade sem caixa: sombra difusa larga atrás de cada palavra e um contorno fino quase transparente (lê no fogo e no escuro).
-CINE = {'firme': {'fn': 'Segoe UI Semibold', 'arq': 'seguisb.ttf', 'fs': 64, 'fsp': 1, 'cor': 'F4EEE4', 'alfa': '00', 'ent': 380, 'pas': 55, 'sai': 260},
-        'pensamento': {'fn': 'Constantia', 'arq': 'constani.ttf', 'fs': 72, 'fsp': 2, 'cor': 'DCD6CC', 'alfa': '12', 'ent': 720, 'pas': 85, 'sai': 480}}
+CINE = {'firme': {'fn': 'Segoe UI Semibold', 'arq': 'seguisb.ttf', 'fs': 64, 'fsp': 1, 'cor': 'F4EEE4', 'alfa': '00', 'ent': 380, 'pas': 55, 'sai': 260, 'kl': 1.0, 'ke': .95},
+        'pensamento': {'fn': 'Constantia', 'arq': 'constani.ttf', 'fs': 72, 'fsp': 2, 'cor': 'DCD6CC', 'alfa': '12', 'ent': 720, 'pas': 85, 'sai': 480, 'kl': .93, 'ke': .62}}   # kl/ke: largura medida × quadro (a itálica abria; a reta colava)
 CINE['sussurro'] = CINE['pensamento']
 BASE_Y, ENTRELINHA = 1455, 1.16
 
@@ -127,35 +129,70 @@ def quebra(txt, arq, fs, fsp, maxw=900):
     return [ws[:melhor[1]], ws[melhor[1]:]]
 
 
+def aparar(arq, pw, lim=-38):
+    """v12: a medição por sílaba deixa a pausa grudada na palavra seguinte ("eles" marcado 0,8 s antes de ser dito). Aqui cada palavra
+    começa na 1ª janela de 25 ms com voz (acima de lim dB) dentro dela e termina na última: a pausa fica entre as palavras, onde está."""
+    import numpy as np
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', arq, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout, np.int16) / 32768
+    n = 400; e = [20 * np.log10(np.sqrt((x[i:i + n] ** 2).mean()) + 1e-9) > lim for i in range(0, len(x) - n, n)]; out = []
+    for w, a, b, p in pw:
+        js = [j for j in range(int(a * 40), min(len(e), int(np.ceil(b * 40)))) if e[j]]
+        if not js: out.append((w, a, b, p)); continue
+        seg = [[js[0], js[0]]]                                         # trechos de voz (buraco < 0,25 s não separa)
+        for j in js[1:]:
+            if j - seg[-1][1] > 10: seg.append([j, j])
+            else: seg[-1][1] = j
+        g = max(seg, key=lambda q: q[1] - q[0])                       # a palavra é o trecho maior; a ponta de outro lado da pausa é da vizinha
+        out.append((w, g[0] / 40, (g[1] + 1) / 40, p))
+    return out
+
+
+def blocos(pw, C, maxw=860):
+    """v12 (Bruno 13/12: "apenas 1 linha por vez, sincronize bem a voz"): a fala vira blocos de UMA linha, quebrados onde a VOZ respira
+    (pausa > 0,4 s depois da palavra, medida no áudio) ou quando a linha não cabe (aí volta à última pontuação da linha)."""
+    out, cur = [], []; curta = len(' '.join(w[0] for w in pw)) <= 24
+    larg = lambda ws: C['kl'] * largura(C['arq'], C['fs'], ' '.join(w[0] for w in ws), C['fsp'])
+    for k, w in enumerate(pw):
+        if cur and larg(cur + [w]) > maxw:
+            p = max((i for i, x in enumerate(cur) if x[0][-1] in '.,?!…'), default=len(cur) - 1)
+            out.append(cur[:p + 1]); cur = cur[p + 1:]
+        cur.append(w)
+        if curta: continue                                              # frase curta fica inteira; as palavras acendem no tempo da voz
+        if k + 1 < len(pw) and pw[k + 1][1] - w[2] > .4: out.append(cur); cur = []
+    if cur: out.append(cur)
+    return out
+
+
 def eventos_cinema(P, vozes):
-    ev = []; cortes = [p['t'] + .2 for p in P['planos'][1:]]
+    """Uma linha por vez, no mesmo lugar e na mesma tipografia; cada palavra acende QUANDO É DITA (2 quadros antes do som, o olho lê antes
+    do ouvido), sai do desfoque e sobe 6 px; o bloco seguinte entra quando a voz chega nele; o último segura o tempo de leitura e não
+    atravessa corte por pouco."""
+    ev = []; cortes = [p['t'] + .2 for p in P['planos'][1:]]; Y = BASE_Y
     for k, (fala, voz, pw) in enumerate(vozes):
-        C = CINE[voz]; txt = fala['texto']; ws = txt.split()
-        ini = pw[0][1] - (.12 if voz == 'firme' else .2)                 # aparece um instante antes da voz
-        fim = max(pw[-1][2] + (.55 if voz == 'firme' else .8), ini + max(1.1, len(txt) / 15 + .4))
-        for c in cortes:                                                    # não atravessa corte por pouco
-            if 0 < c - fim < .5 or (0 <= fim - c < .4 and c - ini > 1.0): fim = c - 2 / 24; break
-        if k + 1 < len(vozes): fim = min(fim, vozes[k + 1][2][0][1] - .25)
-        linhas = quebra(txt, C['arq'], C['fs'], C['fsp']); D = ms(fim - ini); h = C['fs'] * ENTRELINHA
-        cor = f"&H{C['cor'][4:6]}{C['cor'][2:4]}{C['cor'][0:2]}&"; j = 0; n = len(ws)
-        for li, lw in enumerate(linhas):
-            y = round(BASE_Y - (len(linhas) - 1 - li) * h); esp = .62 * largura(C['arq'], C['fs'], ' ')   # medido no quadro: o espaço inteiro abria demais entre as palavras
-            larg = [.93 * largura(C['arq'], C['fs'], w, C['fsp']) for w in lw]; x = 540 - (sum(larg) + esp * (len(lw) - 1)) / 2
-            for w, lg in zip(lw, larg):
+        C = CINE[voz]; est = 'A' if voz == 'firme' else 'B'; bl = blocos(pw, C)
+        prox = vozes[k + 1][2][0][1] - .25 if k + 1 < len(vozes) else 1e9
+        cor = f"&H{C['cor'][4:6]}{C['cor'][2:4]}{C['cor'][0:2]}&"; ent = 150 if voz == 'firme' else 280
+        for b, ws in enumerate(bl):
+            ini = ws[0][1] - 2 / 24
+            if b + 1 < len(bl):
+                fim = min(bl[b + 1][0][1] - 2 / 24 - .04, ws[-1][2] + .7)            # passa a vez ao bloco seguinte (ou some na pausa longa)
+            else:
+                txt = ' '.join(w[0] for w in ws); fim = max(ws[-1][2] + (.5 if voz == 'firme' else .75), ini + max(.9, len(txt) / 15 + .35))
+                for c in cortes:
+                    if 0 < c - fim < .45 or (0 <= fim - c < .35 and c - ini > .8): fim = c - 2 / 24; break
+                fim = min(fim, prox)
+            D = ms(fim - ini); sai = min(180 if voz == 'firme' else 300, D // 4)
+            esp = C['ke'] * largura(C['arq'], C['fs'], ' '); larg = [C['kl'] * largura(C['arq'], C['fs'], w[0], C['fsp']) for w in ws]
+            x = 540 - (sum(larg) + esp * (len(ws) - 1)) / 2
+            for (w, wi, wf, wp), lg in zip(ws, larg):
                 cx = round(x + lg / 2); x += lg + esp
-                # cascata: cada palavra com o seu atraso (e um desvio pequeno, para a fila não marchar igual); saída ao contrário
-                d0 = j * C['pas'] + int(R(j + k * 13) * 40); d1 = d0 + C['ent']; s0 = max(d1 + 200, D - C['sai'] - (n - 1 - j) * 30); s1 = min(D, s0 + C['sai'])
-                base = f"\\an2\\fn{C['fn']}\\fs{C['fs']}\\1c{cor}"
-                if voz == 'firme':
-                    anim = f"\\move({cx},{y + 10},{cx},{y},{d0},{d1})\\alpha&HFF&\\blur6\\fsp{C['fsp']}\\t({d0},{d1},0.55,\\1a&H{C['alfa']}&\\3a&H68&\\blur0.5)\\t({s0},{s1},\\alpha&HFF&\\blur4)"
-                else:
-                    anim = (f"\\move({cx},{y + 8},{cx},{y},{d0},{d1})\\alpha&HFF&\\blur9\\fsp{C['fsp'] + 7}\\t({d0},{d1},0.5,\\1a&H{C['alfa']}&\\3a&H68&\\blur0.7\\fsp{C['fsp']})"
-                            f"\\t({s0},{s1},\\alpha&HFF&\\blur8\\fsp{C['fsp'] + 4})")
-                corpo = f"{{{base}\\bord1.6\\3c&H0A0806&\\3a&H68&{anim}}}{w}"
-                sombra = (f"{{\\an2\\fn{C['fn']}\\fs{C['fs']}\\1c&H000000&\\bord10\\3c&H000000&\\3a&H90&\\1a&H48&"
-                          f"\\move({cx},{y + 13},{cx},{y + 3},{d0},{d1})\\alpha&HFF&\\blur18\\fsp{C['fsp']}\\t({d0},{d1},0.55,\\1a&H48&\\3a&H90&)\\t({s0},{s1},\\alpha&HFF&)}}{w}")
-                ev.append(linha(1, ini, fim, 'A' if voz == 'firme' else 'B', sombra))
-                ev.append(linha(3, ini, fim, 'A' if voz == 'firme' else 'B', corpo)); j += 1
+                d0 = max(0, ms(wi - 2 / 24 - ini)); d1 = d0 + ent; s0 = D - sai
+                fsp = C['fsp'] + (5 if voz != 'firme' else 0)
+                corpo = (f"{{\\an2\\fn{C['fn']}\\fs{C['fs']}\\1c{cor}\\bord1.6\\3c&H0A0806&\\3a&H68&\\move({cx},{Y + 6},{cx},{Y},{d0},{d1})"
+                         f"\\alpha&HFF&\\blur6\\fsp{fsp}\\t({d0},{d1},0.6,\\1a&H{C['alfa']}&\\3a&H68&\\blur0.5\\fsp{C['fsp']})\\t({s0},{D},\\alpha&HFF&\\blur3)}}{w}")
+                sombra = (f"{{\\an2\\fn{C['fn']}\\fs{C['fs']}\\1c&H000000&\\bord10\\3c&H000000&\\3a&H90&\\1a&H48&\\move({cx},{Y + 9},{cx},{Y + 3},{d0},{d1})"
+                          f"\\alpha&HFF&\\blur18\\fsp{C['fsp']}\\t({d0},{d1},0.6,\\1a&H48&\\3a&H90&)\\t({s0},{D},\\alpha&HFF&)}}{w}")
+                ev.append(linha(1, ini, fim, est, sombra)); ev.append(linha(3, ini, fim, est, corpo))
     return ev
 
 
@@ -181,7 +218,9 @@ def main():
     for fala in P['falas']:
         txt, t0, V = fala['texto'], fala['t'], P['vozes'][fala['voz']]
         if txt.startswith('('): continue
-        pw = [(w, t0 + i, t0 + f, t0 + p) for w, i, f, p in palavras_tempo(V['arquivo'].format(id=fala['id']), txt)]
+        if fala.get('tempos'):   # v12: tempos medidos à mão (voz × ar no áudio) quando a medição automática junta pausa ou respiração à palavra
+            pw = [(w, t0 + a, t0 + b, t0 + (a + b) / 2) for w, (a, b) in zip(txt.split(), fala['tempos'])]
+        else: pw = [(w, t0 + i, t0 + f, t0 + p) for w, i, f, p in aparar(V['arquivo'].format(id=fala['id']), palavras_tempo(V['arquivo'].format(id=fala['id']), txt))]
         vozes.append((fala, V['estilo'], pw))
     if P.get('legenda') == 'cinema': ev = eventos_cinema(P, vozes)
     for k, (fala, voz, pw) in enumerate([] if P.get('legenda') == 'cinema' else vozes):

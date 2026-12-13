@@ -31,6 +31,7 @@ Do alto (abertura, helicóptero, final) a lua desenha as copas e as árvores do 
 chapéu camuflado `Hat_BonnieHat_CamoGreen`, colete de caça laranja `Vest_Hunting_Orange` (feito para ser visto: é o que ele quer do helicóptero),
 camisa `Tshirt_LongSleeve_HuntingCamo`, calça `Trousers_HuntingCamo`, bota `Shoes_HikingBoots`, cabelo `Bob_Hair_ShortHat`, cavanhaque `Bob_Beard_Goatee`.
 Voz: ElevenLabs "Ronaldo Martins" (forte, 45 anos); a voz na cabeça é a mesma, sussurrada.
+v12: as falas novas (c1–c3) foram gravadas pelo Bruno com a voz `sJfod1k0iiI5CA9IP0R2` (Johnes Bittar, Eleven v3, `[whispers]`).
 **Identidade da voz (v7):** homem de uns 45 anos, cansado e contido — ele se esconde, nunca grita. Todas as falas passam pela mesma cadeia
 (`epheli.sfx.py`, `IDENT`): meio tom mais grave (tempo corrigido), graves quentes, sem o brilho dos agudos, comprimida de perto. O pensamento é a
 mesma voz, um pouco mais grave, centralizada e íntima. Próximas falas no ElevenLabs: estilo baixo e contido (estabilidade alta, sem gritar).
@@ -82,7 +83,9 @@ por grupo que segura o nível; repetição controlada (cada gemido do final é u
 **Corpo (v7):** levanta com um pé de cada vez (o outro plantado), agacha sob o rotor, levanta tremendo, a cabeça vira de verdade (antes só a matriz final girava e o vídeo nunca mostrava).
 **Corpo (v6):** sem pose agachada no ar (o olhar para o céu e para os lados mexe só tronco e cabeça), levanta com os pés plantados, vira sempre dando passos.
 **Legenda (v6):** cada fala no lugar do take — pensamento em negrito itálico maior e com contorno, quente no fogo, fria no medo, sempre no escuro do quadro e longe do rosto.
-**v11 (Bruno, 13/12):** falas até 00:30 mantidas; depois, só pensamentos curtos ligados ao take ("Eles ouviram." 41,35 · "O fogo." 43,85 · "Ninguém vem." 53,7), **voz provisória (Piper)** até regravar no ElevenLabs. Reações sem fala: prende o ar no mato (30,6), respiração tremida no rosto (31,25), engole em seco ao achar o zumbi (36,6), respiração tremendo ao recuar (38,4), esforço ao arrancar (47,4), encosta na porta e ofega lá dentro. 00:37 sem corte: a câmera sai dos olhos e recua em arco. Legenda de cinema (modo `cinema`). Respiração do corpo mais fraca.
+**v11 (Bruno, 13/12):** falas até 00:30 mantidas; depois, só pensamentos curtos ligados ao take ("Eles ouviram." 41,35 · "O fogo." 43,85 · "Ninguém vem." 53,7), voz real do ElevenLabs desde a v12. Reações sem fala: prende o ar no mato (30,6), respiração tremida no rosto (31,25), engole em seco ao achar o zumbi (36,6), respiração tremendo ao recuar (38,4), esforço ao arrancar (47,4), encosta na porta e ofega lá dentro. 00:37 sem corte: a câmera sai dos olhos e recua em arco. Legenda de cinema (modo `cinema`). Respiração do corpo mais fraca.
+
+**Filtros por take (v12):** fogueira (acampamento) · esperança (o rosto ouve o motor, 9,2) · céu de lua (olha o céu) · vigilância (câmera da cabana, 20,0) · aéreo (olhos do helicóptero, 21,8) · pelos olhos (1ª pessoa, visão de túnel) · tensão (o mato mexe) · ameaça (zumbis, 38,2) · urgência (balde e fogo, 43,6) · fuga (corrida, 47,7) · lua (fim). Legenda: uma linha por vez, palavras no tempo da voz.
 
 **Som (v5):** cada som no tempo certo (o `adelay` corrigido: antes, falas e grupos inteiros adiantavam e o fim ficava mudo); sem pássaros de dia nem batida sem fonte; passos lentos e respiração contida quando ele trava.
 O helicóptero é o sobrevoo do jogo (`chopper2.ogg`) como ele é: o próprio arquivo chega, passa e some (nada de envelope ou grave somados).

@@ -3,7 +3,7 @@
 Uso (Git Bash na raiz: source ferramentas/env.sh; depois na pasta projeto/):  python cinema/pos.py <epNN.plano.json> [--rascunho] [--pula-trilha] [--pula-render] [--sem-legenda]
   --rascunho     480p (regra: rascunho 480p, final 1080×1920); nomes terminam em -rascunho
   --pula-trilha  usa o áudio que já existe (plano "audio")
-  --pula-render  usa o render de 120 fps que já existe (só refaz cor, fps e legendas: troca de look sem render)
+  --pula-render  usa o render de 120 fps que já existe (só refaz cor, fps e legendas: troca de look sem render; v12: com a trilha atual)
   --sem-legenda  para quando a legenda ainda não está pronta
 Lê do plano: html, trilha (script de som), audio, fps, look, saida, planos (cortes) e falas.
 Saídas em out/: <saida>[-rascunho]-120fps.mp4, -cinema.mp4, -final.mp4 e -final-folha.jpg.
@@ -33,8 +33,12 @@ def main():
     if '--pula-render' not in a:
         escala = ['--scale', '0.4444'] if '--rascunho' in a else []
         roda(py, 'pipeline/render_par.py', P['html'], r120, '--audio', P['audio'], '--fps', '120', *escala)
+    elif P.get('audio'):   # v12: sem render novo, o vídeo de 120 fps recebe a trilha ATUAL (antes ficava o áudio antigo embutido)
+        tmp = r120[:-4] + '-audio.mp4'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', r120, '-i', P['audio'], '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', tmp], cwd=PROJ, check=True)
+        os.replace(os.path.join(PROJ, tmp), os.path.join(PROJ, r120))
     cortes = ','.join(str(p['t']) for p in P['planos'])
-    roda(py, 'pipeline/cinema.py', r120, cine, '--cortes', cortes, '--fps', P.get('fps', 24), '--look', P.get('look', 'chuva-fria'))
+    roda(py, 'pipeline/cinema.py', r120, cine, '--cortes', cortes, '--fps', P.get('fps', 24), '--look', P.get('look', 'chuva-fria'), '--plano', plano)
     if '--sem-legenda' in a or not P.get('falas'):
         final = cine
     else:
