@@ -79,7 +79,7 @@ for (let k = 0; k < 150; k++) { const sp = new THREE.Sprite(new THREE.SpriteMate
 const bruma = (f, o, al) => NUVENS.forEach((sp, k) => { const p = sp.userData.p; sp.position.set(p.x + Math.sin(f * sp.userData.v + k) * 1.6, p.y, p.z + Math.cos(f * sp.userData.v * .7 + k) * 1.2);
   const dc = sp.position.distanceTo(o), ds = Math.hypot(sp.position.x - al.x, sp.position.z - al.z), alto = lerp(1, .22, sm((o.y - 4) / 12));   // do alto vira mancha: quase some
   sp.material.opacity = sp.userData.op * alto * sm((dc - 4) / 6) * (.3 + .7 * sm((ds - 2) / 3)); });
-const luz = () => { hemi.color.set('#7f90b4'); hemi.groundColor.set('#1c1a16'); hemi.intensity = 1.75; sun.color.set('#9fb2dc'); sun.intensity = 1.6; tileLuz('#8b98b2'); };
+const luz = () => { hemi.color.set('#7f90b4'); hemi.groundColor.set('#1c1a16'); hemi.intensity = 2.1; sun.color.set('#9fb2dc'); sun.intensity = 1.9; tileLuz('#a3afc8'); };
 
 // ---------- mundo no quadro f ----------
 const semCabeca = v => { S.pz.bones.Bip01_Head.scale.setScalar(v ? .001 : 1); PZ.sync(S); };
