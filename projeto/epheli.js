@@ -156,7 +156,7 @@ const naZ = (k, f) => {
     return { x: T.x0 + dx / L * d, z: T.z0 + dz / L * d, ry: angulo(T.ry0, Math.atan2(dx, dz), sm((f - T.t0) / 30)), d, anda: f > T.t0 && d < L - .02 }; }
   const m = MEMBROS[k - VIG.length], H = HORDAS[m.h], d = Math.max(0, f - m.t0) * m.v, r = Math.max(R_ACAMP + 1.2, m.r0 - d), p = ptHorda(H, r, m.lat);
   return { x: p.x, z: p.z, ry: f < m.t0 ? p.ry + (RH(k + 300) - .5) * 2.4 : angulo(p.ry + (RH(k + 300) - .5) * 2.4, p.ry, sm((f - m.t0) / 24)), d, anda: f > m.t0 && r > R_ACAMP + 1.25 }; };
-window.__S = () => S; window.__cena = () => ({ camP, scene, THREE }); window.__naZ = (k, t) => naZ(k, t * 30); window.__mapa = MAPA; window.__dbg = () => ({ cam: camP.position.toArray().map(v => +(v - 500.5).toFixed(2)), ele: [S.g.position.x - 500.5, S.g.position.z - 500.5].map(v => +v.toFixed(2)), tempos: [CORRE, CHEGOU, EMPURRA, FECHA0, FECHA1].map(q => +(q / 30).toFixed(2)) }); window.__zumbis = f => ZS.map((_, k) => { const q = naZ(k, f * 30); return Math.hypot(q.x - CC.x, q.z - CC.z).toFixed(1); });   // conferência
+window.__mapa = MAPA; window.__dbg = () => ({ cam: camP.position.toArray().map(v => +(v - 500.5).toFixed(2)), ele: [S.g.position.x - 500.5, S.g.position.z - 500.5].map(v => +v.toFixed(2)), tempos: [CORRE, CHEGOU, EMPURRA, FECHA0, FECHA1].map(q => +(q / 30).toFixed(2)) }); window.__zumbis = f => ZS.map((_, k) => { const q = naZ(k, f * 30); return Math.hypot(q.x - CC.x, q.z - CC.z).toFixed(1); });   // conferência
 
 // ---------- fogueira nova (Bruno: "mais bonita/realista") ----------
 // a base é a do jogo (no mapa: campfirematerials, anel de pedras e lenha em estrela, malhas 3D); do sets.js só ficam o brilho no chão,

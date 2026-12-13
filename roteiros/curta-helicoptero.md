@@ -51,12 +51,13 @@ por que eles não vêm; quem só vê este sente a ausência.
 | 3 | 9,2–11,6 s | rosto | Ele ouve algo longe e, por um instante, tem esperança. | "Esse barulho... é o carro?" | rotor crescendo |
 | 4 | 11,6–12,8 s | longe, baixo, por trás | Ele pequeno no fogo, olhando a trilha por onde o carro viria; a mata escura em volta. Nenhum zumbi. | — | rotor crescendo |
 | 5 | 12,8–15 s | frente | Levanta devagar olhando o céu: não é o carro. Ele gela. | "Não... não, não..." | esforço contido |
-| 6 | 15–18,4 s | andando (1ª pessoa) | Vai devagar ao meio da clareira; os olhos sobem para o céu emoldurado pelas copas. | — | passos lentos no capim, pássaros fogem |
+| 6 | 15–18,4 s | andando (1ª pessoa) | Vai devagar ao meio da clareira; os olhos sobem para o céu emoldurado pelas copas. | — | passos lentos no capim, coruja longe |
 | 7 | 18,4–20 s | frente, rente ao chão | De baixo para cima: travado em pé olhando o céu, respiração curta. Não grita, não acena. | — | rotor chegando, respiração contida |
-| 8 | 20–21,8 s | longe, por trás | Imóvel no escuro, a fogueira e a cabana ao lado. | — | rotor perto |
+| 8 | 20–21,8 s | **marco** (câmera de segurança na quina de cima da cabana, parada, grande-angular) | Imóvel no meio da clareira, olhando o céu, visto do alto como por uma câmera de vigilância. | — | rotor perto |
 | 9 | 21,8–26,8 s | **aereo** (olhos do helicóptero, de lado) | Só a fogueira acesa no mar de copas, ele **pequeno e imóvel, sem acenar**: o oposto de quem quer ser visto. Não desce. | — | só o rotor: o chão some |
 | 10 | 26,8–29,8 s | rosto (outro lado) | Torcendo para o barulho ir embora. | "Vai embora... vai trazer eles pra cá." | rotor indo embora |
-| 11 | 29,8–32,2 s | olhos (1ª pessoa) | O céu vazio; um mato mexe; ele vira para a trilha escura. | — | **os grilos param**; mato; um gemido longe, abafado |
+| 11 | 29,8–31 s | olhos (1ª pessoa) | O céu vazio; um mato mexe; ele vira para a trilha escura (em dois passos). | — | **os grilos param**; mato; passos dele virando |
+| 11b | 31–32,2 s | **marco** (por cima do ombro dele, lente longa fechando) | Ao fundo, só a **silhueta** do primeiro zumbi saindo da neblina, chegando perto. | — | um gemido longe, abafado |
 | 12 | 32,2–35,4 s | **zumbi** (sobre o ombro) | O primeiro zumbi sai **devagar da neblina** pela trilha; ele, **longe**, na luz do fogo, começa a **recuar** de costas. | — | passos do zumbi, passos dele recuando |
 | 13 | 35,4–37,6 s | medo | Ele **olha para um lado e para o outro**; a câmera fecha e treme. | (na cabeça) "E não foi só ele que ouviu." | respiração curta, coração, um gemido de cada lado |
 | 14 | 37,6–39,4 s | longe, por trás | Outros saindo da mata, um de cada vez, em vários pontos do anel de árvores. | — | gemido, ambiente de zumbi baixo |
@@ -67,6 +68,8 @@ por que eles não vêm; quem só vê este sente a ausência.
 
 **Som (v4):** cada efeito num grupo com peso fixo de importância — helicóptero −1 dB, personagem −4, zumbi −5, natureza −9, fogo −13 — e um compressor
 por grupo que segura o nível; repetição controlada (cada gemido do final é um arquivo diferente, passos e coração em menor número, tom e volume variando).
+**Corpo (v6):** sem pose agachada no ar (o olhar para o céu e para os lados mexe só tronco e cabeça), levanta com os pés plantados, vira sempre dando passos.
+**Legenda (v6):** cada fala no lugar do take — pensamento em negrito itálico maior e com contorno, quente no fogo, fria no medo, sempre no escuro do quadro e longe do rosto.
 **Som (v5):** cada som no tempo certo (o `adelay` corrigido: antes, falas e grupos inteiros adiantavam e o fim ficava mudo); sem pássaros de dia nem batida sem fonte; passos lentos e respiração contida quando ele trava.
 O helicóptero é o sobrevoo do jogo (`chopper2.ogg`) como ele é: o próprio arquivo chega, passa e some (nada de envelope ou grave somados).
 

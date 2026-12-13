@@ -11,6 +11,7 @@ Exemplos: "Perdido na mata" (`projeto/epperdido.*`, floresta por código) e "Hel
 Item fino e plano do jogo (mapa, papel) que sai preto na luz da fogueira: a normal da malha fica de costas para a luz depois do espelho x do `itemModel`; normal única (-y) e sem sombra própria resolvem (`epheli.js`). A malha de item no chão entra 1,94× maior: `escala` ≈ 0,52 para o tamanho real.
 Som (`epX.sfx.py`): o `adelay` deste ffmpeg desloca o relógio em vez de inserir silêncio; sempre `adelay=...,aresample=async=1:first_pts=0`, senão um grupo em que tudo começa tarde adianta inteiro (falas fora de hora, fade final cedo, fim mudo). Conferir a trilha por trecho (nível a cada 0,5 s), não só o LUFS total.
 1ª pessoa: `semCabeca` esconde também o que está preso no osso da cabeça (chapéu).
+Corpo (Helicóptero v6): `s_lookup`/`s_lookleft`/`s_lookright` do jogo são poses AGACHADAS de corpo inteiro (quadril 0,65 m): nunca como clipe de baixo ("sentado no ar"). Usar como camada: `clip[3] = ['s_lookup', 0, false, 'Spine1|Head', peso]` (pz.js: `up[3]` = ossos, `up[4]` = peso que sobe e desce). Conferir o quadril quadro a quadro (em pé ≈ 0,93 m). Virar o corpo sempre dando passos (`s_walkslow` no lugar enquanto gira), nunca girando parado. Levantar do chão (`s_sitground_in` ao contrário): plantar os pés no ponto em que encostam e andar dali (senão desliza e flutua).
 Personagem do curta: livre (roupa, voz), peças do jogo em `EP.visual` (`layers`, `wear`, `hair`, `beard`, `hat: [malha static, textura]`); malha/textura nova do jogo entra por `pipeline/pz/lista.json` + `add_meshes.py`/`add_clips.py`.
 
 ## Antes de começar (ler só isto)
@@ -58,6 +59,7 @@ run(takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } }
 | `zumbi` | pelos olhos de um zumbi | `zumbi` (índice), `lente` [40,32] |
 | `aereo` | do alto passando (ponto de vista do helicóptero) | `rumo` (rad), `passa` [-22,22], `altura` [26,30], `desvio` 5, `lente` 40 |
 | `marco` | num ponto da cena, não no personagem (chamas em primeiro plano, a mata de onde algo sai); o mundo dá `k.marco(nome)` | `marco`, `dist` [1.5,1.15], `altura` .4, `angulo` (0 = à frente dele, do outro lado do ponto), `orbita`, `alvoY`, `lente` 48, `fixo` (true = ângulo da cena, não segue a frente dele: câmera parada ao lado de uma porta) |
+`lente` é o ÂNGULO de visão vertical em graus (não mm): 20–30 = teleobjetiva, 70–90 = grande-angular (câmera de segurança: `marco` `fixo`, alto, `lente` ~86).
 Câmera nova: só se nenhuma serve. Entra em `cameras.js` (nome + padrão) para o próximo vídeo usar.
 
 ### Looks (`python projeto/pipeline/cinema.py --looks`)
@@ -76,7 +78,8 @@ Configuração do ElevenLabs de cada voz (voice_id, modelo, velocidade, estabili
 
 ### Legenda (`projeto/cinema/legendas.py`)
 `layout`: linhas separadas por ` / `, `palavra:classe` (p pequeno · n normal · g grande · G enorme · H gigante), `<`/`>` desloca a linha, `~` no início = fala lenta, `"centro": true` = meio da tela.
-Estilos: `firme` (embaixo, impacto no pico da sílaba forte) e `sussurro` (acima à direita, itálico, rasteja, fantasma vermelho). O tempo de cada palavra é medido no áudio (`tools/palavras_tempo.py`).
+Estilos: `firme` (embaixo, impacto no pico da sílaba forte), `sussurro` (acima à direita, itálico, rasteja, fantasma vermelho) e `pensamento` (o sussurro em negrito itálico, maior e com contorno).
+Legenda por take: cada fala pode ter `pos` [x, y_base] (1080×1920), `cor` "RRGGBB", `escala` e `contorno`. Escolher pelo quadro do take: no escuro do quadro, longe do rosto, cor da emoção (quente = fogo/esperança, fria = medo). O tempo de cada palavra é medido no áudio (`tools/palavras_tempo.py`).
 
 ## Ordem de trabalho (pouco token)
 1. Roteiro → plano JSON (planos com `nota`, falas). Voz: ElevenLabs, cada fala num arquivo.

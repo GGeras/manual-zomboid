@@ -341,9 +341,10 @@
    "layout": "Esse / barulho... / é o CARRO?:g",
    "pos": [
     540,
-    1640
+    1720
    ],
-   "contorno": 3
+   "contorno": 3,
+   "escala": 1.35
   },
   {
    "id": "a8",
@@ -356,7 +357,8 @@
     600
    ],
    "cor": "D3E2F6",
-   "contorno": 3
+   "contorno": 3,
+   "escala": 1.3
   },
   {
    "id": "a9",
@@ -366,10 +368,11 @@
    "layout": "~ Vai embora... / vai trazer eles / pra cá.:g",
    "pos": [
     540,
-    1660
+    1740
    ],
    "cor": "D3E2F6",
-   "contorno": 3
+   "contorno": 3,
+   "escala": 1.35
   },
   {
    "id": "b1",
