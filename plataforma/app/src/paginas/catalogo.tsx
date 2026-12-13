@@ -9,6 +9,7 @@ import { baixarTxt, gerarTxt, nomeDoTxt } from '../catalogo-txt'
 import { ERROS, MARCAS, MOTIVOS_RUIDO, TAGS, comParte, comTag, lerParte, partesDa, errosDa, lerErro, lerMarca, lerTag, notaDeMarca, tagDoErro, tagsDa, type Erro as ErroComum, type Tag } from '../catalogo-tags'
 import { idsComRascunho, temConteudo, useRascunho, useVersaoRascunhos, type ModoNota, type Rascunho } from '../rascunho'
 import { PlayerPrevia } from '../componentes/player-previa'
+import { COM_PAINEL, PainelTipo, PreviaViva, VIVOS } from './catalogo-tipos'
 import { ETAPAS, type Etapa, type EstadoNota, type ItemCatalogo, type Membro, type NotaCatalogo, type SessaoRevisao } from '../tipos'
 
 // Catálogo de elementos e animações. Fluxo de cada anotação:
@@ -31,6 +32,7 @@ export const ESTADO: Record<EstadoNota, { nome: string; cor: string }> = {
 const CATEGORIAS: Record<string, string> = {
   personagem: 'Personagem', zumbi: 'Zumbis', animal: 'Animais', animacao: 'Animações', acao: 'Ações v3', efeito: 'Efeitos',
   cenario: 'Cenários', textura: 'Texturas', clima: 'Clima', objeto: 'Objetos', movel: 'Móveis', vegetacao: 'Vegetação', veiculo: 'Veículos', modelo: 'Modelos', tela: 'Telas', som: 'Sons',
+  voz: 'Vozes', ceu: 'Céus 360°', filtro: 'Filtros de cinema',
 }
 const sem = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 const seg = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`
@@ -636,7 +638,7 @@ const Detalhe = memo(function Detalhe({ item, itens, fora, membroId, membroNome,
       ))}
 
       <div className={`grid gap-4 ${foco ? 'xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]' : 'xl:grid-cols-[minmax(0,320px)_1fr]'}`}>
-        <Previa item={item} video={video} notas={abertas} todas={notas} grande={foco} />
+        {VIVOS.has(item.categoria) ? <PreviaViva item={item} itens={itens} /> : <Previa item={item} video={video} notas={abertas} todas={notas} grande={foco} />}
         <div className="min-w-0 space-y-3">
           {/* decidir: aprovar só sem rascunho escrito */}
           <div>
@@ -656,6 +658,9 @@ const Detalhe = memo(function Detalhe({ item, itens, fora, membroId, membroNome,
         </div>
       </div>
 
+      {/* configuração do tipo: ficha e voz do personagem, ElevenLabs da voz, céu, filtro */}
+      {COM_PAINEL.has(item.categoria) && <PainelTipo item={item} itens={itens} notas={notas} membroId={membroId} sessao={sessao} abrir={abrir} />}
+
       {/* anotações */}
       <div className="mt-4">
         <h3 className="mb-2 text-sm font-semibold">Anotações abertas <span className="font-mono text-osso-2">{abertas.length}</span></h3>
@@ -669,7 +674,7 @@ const Detalhe = memo(function Detalhe({ item, itens, fora, membroId, membroNome,
 
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-borda pt-3 text-xs">
         <dt className="text-apagado">Código</dt><dd className="break-all font-mono">{item.arquivo}</dd>
-        {item.parametros && (<><dt className="text-apagado">Uso</dt><dd className="break-all font-mono">{item.parametros}</dd></>)}
+        {item.parametros && !COM_PAINEL.has(item.categoria) && (<><dt className="text-apagado">Uso</dt><dd className="break-all font-mono">{item.parametros}</dd></>)}
         <dt className="text-apagado">Episódios</dt><dd className="font-mono">{item.episodios.length ? item.episodios.join(', ') : '—'}</dd>
       </dl>
     </aside>

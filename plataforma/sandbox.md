@@ -25,6 +25,7 @@ Montar um lugar estático com os elementos do catálogo: piso, paredes, portas, 
 - Prévia de colocar (verde/vermelha) em malhas instanciadas e reaproveitadas; mover o mouse é tratado uma vez por quadro e só redesenha a tela quando muda o ladrilho/objeto.
 - Modelos, sprites e índices vêm da memória local (`src/memoria.ts`) quando o hash não mudou; os índices de tiles são adiantados ao abrir a aba.
 - **Cenário em andamento** fica no navegador (`mz:sandbox-andamento`): trocar de aba ou recarregar volta onde estava (com a câmera); "salvo"/"mudanças não salvas" continua certo.
+- **Céu 360° e filtro de cinema** (aba Cenário, 13/12): o céu é o de `projeto/ceu.js` (cópia em `sandbox/ceu.js`; o sol segue a hora da cena) e o filtro é o look de `projeto/cinema/looks.json` aplicado ao vivo (`sandbox/look.ts`, passe final do visor; aproximação do `pos.py`). Os dois ficam na cena (`ceu`, `look`); parado, não redesenha.
 - Propriedades do objeto rolam sozinhas (até 55 % da coluna): o catálogo acima não some.
 
 ## Regras do grid (iguais ao jogo)

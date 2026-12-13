@@ -21,7 +21,7 @@ PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAIZ = os.path.dirname(PROJ)
 SAIDA = os.path.join(PROJ, 'catalogo', 'catalogo.json')
 CATEGORIAS = ('personagem', 'zumbi', 'animal', 'animacao', 'acao', 'efeito', 'cenario', 'textura',
-              'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'vegetacao', 'tela', 'som', 'camera')
+              'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'vegetacao', 'tela', 'som', 'camera', 'voz', 'ceu', 'filtro')
 STATUS = ('a revisar', 'aprovado', 'corrigir')
 
 
@@ -47,6 +47,29 @@ def ler_lfs(rel):
     if txt.startswith('version https://git-lfs'):
         sys.exit('ERRO: %s está só com o ponteiro do LFS. Rode: git lfs pull --include="projeto/%s"' % (rel, rel))
     return txt
+
+
+def js_json(txt):
+    """Objeto literal simples de JS (chaves sem aspas, aspas simples, .5, vírgula sobrando, comentário //) -> texto JSON."""
+    t = re.sub(r'//[^\n]*', '', txt)
+    t = re.sub(r"'((?:[^'\\]|\\.)*)'", lambda m: json.dumps(m.group(1)), t)
+    t = re.sub(r'(?<=[{,\s])([A-Za-z_]\w*)\s*:', r'"\1":', t)
+    t = re.sub(r'(?<=[:\[,\s-])\.(\d)', r'0.\1', t)
+    t = re.sub(r',(\s*[}\]])', r'\1', t)
+    return t
+
+
+def ficha_js(txt):
+    """Linha da ficha do humanPZ (pz.js) -> dicionário (só as peças: sexo, pele, cabelo, roupas…); falhou = {}."""
+    if not txt:
+        return {}
+    a = txt.index('{')
+    corpo = txt[a:txt.rindex('}') + 1]
+    try:
+        d = json.loads(js_json(corpo))
+    except ValueError:
+        return {}
+    return {k: d[k] for k in ('sex', 'skin', 'hair', 'hairColor', 'beard', 'beardColor', 'layers', 'wear', 'hat', 'pack', 'masks', 'bat', 'blood') if k in d}
 
 
 def h(txt):
@@ -168,15 +191,21 @@ def inventario():
     pz, eng, sets, cen = ler('pz.js'), ler('engine.js'), ler('sets.js'), ler('cenarios.js')
     models, animais = ler_lfs('assets/pz/models.js'), ler_lfs('assets/animais.js')
 
-    # personagem e zumbis
+    # personagem e zumbis. parametros (13/12) = ficha legível para a Central (aba Catálogo › personagem): tipo, descrição e peças do jogo
+    vozes = json.load(open(os.path.join(RAIZ, 'canal', 'vozes.json'), encoding='utf-8'))['vozes']
+    voz_de = lambda pid: next((v['id'] for v in vozes if pid in v.get('personagens', [])), None)
+    sob = bloco(pz, 'SOBREVIVENTE')
     add('personagem.sobrevivente', 'Sobrevivente (personagem fixo)', 'personagem', 'pz.js#SOBREVIVENTE',
-        bloco(pz, 'SOBREVIVENTE'), usos(palavra('SOBREVIVENTE')), 'imagem',
-        'jaqueta verde, camiseta clara, jeans, bota e mochila marrons')
+        sob, usos(palavra('SOBREVIVENTE')), 'imagem',
+        json.dumps({'tipo': 'dicas', 'descricao': 'jaqueta verde, camiseta clara, jeans, bota e mochila marrons', 'ficha': ficha_js(sob),
+                    'voz': voz_de('personagem.sobrevivente')}, ensure_ascii=False))
     # personagens dos curtas/histórias 3D (pz.js PERSONAGENS, 13/12): um item por ficha; hash = a linha da ficha
     pb = bloco(pz, 'PERSONAGENS') or ''
     for m in re.finditer(r"^  (\w+): \{ nome: '([^']+)'.*?(?=^  \w+: \{|^\};)", pb, re.M | re.S):
-        add('personagem.' + m.group(1), m.group(2), 'personagem', 'pz.js#PERSONAGENS.' + m.group(1), m.group(0),
-            usos(r'PERSONAGENS\.' + m.group(1)), 'imagem', 'curta/história 3D (regra 17)')
+        pid = 'personagem.' + m.group(1)
+        add(pid, m.group(2), 'personagem', 'pz.js#PERSONAGENS.' + m.group(1), m.group(0),
+            usos(r'PERSONAGENS\.' + m.group(1)), 'imagem',
+            json.dumps({'tipo': 'curta', 'descricao': 'curta/história 3D (regra 17)', 'ficha': ficha_js(m.group(0)), 'voz': voz_de(pid)}, ensure_ascii=False))
     zb = bloco(pz, 'ZUMBIS') or ''
     zuso = usos(r'zumbiPZ|ZUMBIS')
     for i, m in enumerate(re.finditer(r"^\s*\{ nome: '([^']+)'.*$", zb, re.M)):
@@ -449,6 +478,23 @@ def inventario():
         for p in a['pontos']:
             txt = json.dumps({'area': a['area'], 'pergunta': p['pergunta'], 'definicao': p['definicao']}, ensure_ascii=False)
             add('camera.' + p['id'], 'Vídeo 3D: ' + p['nome'], 'camera', 'canal/video3d-pontos.json#' + p['id'], txt, [], 'imagem', txt)
+    # vozes (canal/vozes.json, 13/12): configuração do ElevenLabs e personagens que usam cada voz; prévia = amostra pública
+    for v in vozes:
+        add('voz.' + v['id'], 'Voz: ' + v['nome'], 'voz', 'canal/vozes.json#' + v['id'], json.dumps(v, ensure_ascii=False, sort_keys=True),
+            [], 'audio', json.dumps(v, ensure_ascii=False))
+    # céu 360° dos vídeos 3D (ceu.js, 13/12): o jogo não tem céu; pintado em código. Hash = o céu + o pintor
+    cj = ler('ceu.js')
+    ceus = json.loads(js_json(cj[cj.index('export const CEUS = ') + 20:cj.index('\n};', cj.index('export const CEUS = ')) + 2]))
+    pintor = cj[cj.index('const hex = '):]
+    for k, c in ceus.items():
+        add('ceu.' + k, 'Céu 360°: ' + c['nome'], 'ceu', 'ceu.js#CEUS.' + k, json.dumps(c, ensure_ascii=False, sort_keys=True) + pintor,
+            usos(r"aplicarCeu\([^)]*'%s'|ceu['\"]?:\s*['\"]%s" % (re.escape(k), re.escape(k))), 'imagem', json.dumps({'id': k, **c}, ensure_ascii=False))
+    # filtros/looks de cinema dos vídeos 3D (cinema/looks.json, 13/12): o pos.py aplica no vídeo; a Sandbox mostra ao vivo
+    lk = json.load(open(os.path.join(PROJ, 'cinema', 'looks.json'), encoding='utf-8'))
+    grade = (bloco(ler('pipeline/cinema.py'), 'grade') or '') + lk['celular']
+    for k, L in lk['looks'].items():
+        add('filtro.' + k, 'Filtro de cinema: ' + L['nome'], 'filtro', 'cinema/looks.json#' + k, json.dumps(L, ensure_ascii=False, sort_keys=True) + grade,
+            usos(r'"look":\s*"%s"' % re.escape(k)), 'video', json.dumps({'id': k, 'celular': lk['celular'], **L}, ensure_ascii=False))
     # chip de item (09/12): H.item com o id do jogo → ícone do script + nome PT-BR oficial (assets/items/itens.js, pipeline/pz/itens_icones.py)
     add('tela.item', 'Interface: chip de item (ícone e nome oficiais do jogo)', 'tela', 'ep-core.js#item', ''.join(l for l in ler('ep-core.js').splitlines() if 'item(k, name' in l or "name.includes('.')" in l or 'PZ_ITENS' in l)
         + ''.join(l for l in ler('ep.css').splitlines() if l.startswith('.pzitem')) + (bloco(prev, 'chipItem') or '') + (bloco(prev, 'ITENS_PREV') or ''),
