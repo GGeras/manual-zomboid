@@ -43,16 +43,17 @@ SONS = [
 ] + [(f'Casa e Construcao/player_building_wrench_{n}.ogg', t, db, None, 0, False) for n, t, db in [   # rev. 8: a chave para enquanto ele olha o céu
     ('start_01', 1.4, -20), ('end_01', 3.3, -21), ('start_01', 6.0, -21), ('end_01', 9.1, -20), ('start_01', 11.4, -22), ('end_01', 13.6, -21), ('start_01', 20.9, -22)]] + [
   ('Personagem/BH_MalePlayer_HeavyBreathingHigh_01.ogg', g(SUSTO + 8, -AT), -16, 3.2, 0, False),
-  ('Personagem/BH_MalePlayer_SubtleReliefSigh_05.ogg', g(ALIVIO + 6, -AT), -12, None, 0, False),
+  # rev. 10: sem o suspiro do começo da 1ª pessoa (00:34): ali entra a fala "Vem... um de cada vez."
 ] + [(z, g(ALARME + a, -AT), db, None, 0, False) for z, a, db in [('Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', 40, -12), ('Zumbis/PZ_MaleZombie_02.wav', 90, -14),
-    ('Zumbis/PZ_Female_zombie_01.wav', 150, -14), ('Zumbis/zombierand5.wav', 250, -13)]]   # rev. 8: sem o de 200 (embolava com o suspiro de alívio) 
+    ('Zumbis/PZ_Female_zombie_01.wav', 120, -14), ('Zumbis/zombierand5.wav', 250, -13)]]   # rev. 8: sem o de 200 (embolava com o suspiro de alívio); rev. 10: a de 150 foi para 120 (antes da fala de 00:33)
 SONS += [('Personagem/PZ_grassFoot_01.wav', g(f, -AT), (-19 if t == 'anda' else -15) + (0, -2.5, -1, -3.5)[k % 4], None, 0, False) for k, (f, t) in enumerate(PASSOS)]   # rev. 5: volume variado
 for n, k in enumerate(KILLS):   # golpe: chiado da chave, pancada na cabeça, corpo no chão
     HIT = HITS[n]
     SONS += [(f'Personagem/BH_MalePlayer_MeleeHeavySlow_0{(1, 4, 7)[n % 3]}.ogg', g(k - HIT + 2, -AT), -14, None, 0, False),
              ('Combate/batSwing.wav', g(k - HIT + 5, -AT), -16, None, 0, False), ('Combate/PZ_HeadSmash_01.wav', g(k, -AT), -10, None, 0, False),
              (f'Zumbis/zombiehit{n + 1}.wav', g(k + 2, -AT), -13, None, 0, False), ('Combate/splat1.wav', g(k + 26, -AT), -17, None, 0, False)]
-SONS += [('Personagem/BH_MalePlayer_HeavyBreathingLow_02.ogg', g(CALMA, -AT), -14, 3.4, 0, False), ('Personagem/BH_MalePlayer_SubtleReliefSigh_01.ogg', g(CALMA + 80, -AT), -13, None, 0, False)]
+# rev. 10: respiração curta (1,5 s) para a fala "Eram só três... ainda bem." (47,0 s) e o suspiro depois dela
+SONS += [('Personagem/BH_MalePlayer_HeavyBreathingLow_02.ogg', g(CALMA, -AT), -14, 1.5, 0, False), ('Personagem/BH_MalePlayer_SubtleReliefSigh_01.ogg', g(CALMA + 112, -AT), -13, None, 0, False)]
 SONS += [('Personagem/BH_MalePlayer_ExerciseGrunts_03.ogg', g(QF(A['pega']) - 10, -AT), -17, None, 0, False)]   # rev. 8: o esforço de levantar a bateria (5 kg)
 # a horda: gemidos que crescem na subida da câmera
 # rev. 8: a horda está LONGE (12 a 60 m da cerca): entra quando a câmera sobe de verdade (2º tempo da curva 'duas') e abafada

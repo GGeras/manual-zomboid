@@ -70,6 +70,7 @@ const GC = {};
 function geom(name) { if (GC[name]) return GC[name]; const m = MODELS.mesh[name]; if (!m) throw new Error('pz: malha ausente: ' + name);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(m.pos, 3));
   if (m.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(m.uv, 2)); g.setIndex(m.idx);
+  if (m.uv2) g.setAttribute('uv1', new THREE.Float32BufferAttribute(m.uv2, 2));   // 2º canal (13/12): ferrugem e dano dos veículos
   if (m.nrm) g.setAttribute('normal', new THREE.Float32BufferAttribute(m.nrm, 3)); else g.computeVertexNormals();
   if (m.si) { g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(m.si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(m.sw, 4)); }
   return GC[name] = g; }
@@ -435,7 +436,8 @@ export const veiculos = () => VEIC.veiculos;
 export async function loadVeiculos(kinds = []) { const img = n => n && !VIMG[n] ? new Promise(res => { const im = new Image(); im.onload = () => { VIMG[n] = im; res(); }; im.onerror = () => res(); im.src = vUrl('skins/' + n + '.png'); }) : null;
   await Promise.all(kinds.map(async kind => { const [k, s] = vChave(kind), V = VEIC.veiculos[k]; if (!V) throw new Error('pz: veículo desconhecido: ' + kind);
     if (!MODELS.mesh[k]) await addModelos((await import(vUrl(k + '.js'))).default);
-    const sk = vSkin(V, s); await Promise.all([sk.s, sk.a, sk.l].map(img)); })); }
+    const sk = vSkin(V, s); await Promise.all([sk.s, sk.a, sk.l].map(img)); }));
+  if (VEIC.dano) await Promise.all(Object.values(VEIC.dano).map(img)); }
 const corVeiculo = c => { if (c && typeof c === 'object') return c; if (PALETA_VEICULO[c]) return PALETA_VEICULO[c];
   const hx = new THREE.Color(c || '#7a1f1c').getHex(), r = (hx >> 16 & 255) / 255, g = (hx >> 8 & 255) / 255, b = (hx & 255) / 255;   // getHex = sRGB, como o '#rrggbb' (o jogo usa hsv sem gama)
   const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
@@ -453,7 +455,19 @@ function vPinta(sk, cor) { const key = sk.s + (sk.n ? '' : JSON.stringify(cor));
 let RODA = null;   // roda do jogo (media/models/Vehicles_Wheel.txt + vehicle_wheel.png)
 const roda = () => RODA || (RODA = (() => { const R = VEIC.roda, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(R.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(R.nrm, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(R.uv, 2)); g.setIndex(R.idx); return { g, m: material(tex(R.tex), { alphaTest: 0 }) }; })());
-export function vehicle(kind = 'normal', color = 'vermelho') { const [k, s] = vChave(kind), V = VEIC.veiculos[k]; if (!V) throw new Error('pz: veículo desconhecido: ' + kind);
+// ferrugem e dano do jogo (13/12, vehicle_multiuv.frag): no 2º canal de UV, col = mix(col, Veh_Rust.rgb, Veh_Rust.a × ferrugem) e
+// addDamage(Veh_Damage1/2: matiz da pintura, S/V somados como na pintura, alpha × .75 × dano). O jogo liga o dano por zona (máscara); aqui vale o carro
+// todo (dano1 = riscos e vidro trincado; dano2 = amassados). Camadas por cima do casco (mesma malha, polygonOffset).
+function vDano(nome, cor) { const key = 'dano|' + nome + '|' + JSON.stringify(cor || null); if (VTX[key]) return VTX[key]; const im = VIMG[nome]; if (!im) return null;
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  if (cor) { const D = x.getImageData(0, 0, c.width, c.height), d = D.data;
+    for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, M = Math.max(r, g, b), n = Math.min(r, g, b);
+      const S = Math.min(Math.max((M ? (M - n) / M : 0) + cor.s - .5, 0), .9999), V = Math.min(Math.max(M + cor.v - .5, 0), .9999), h6 = cor.h * 6, f = h6 - Math.floor(h6), p = V * (1 - S), q = V * (1 - S * f), t = V * (1 - S * (1 - f));
+      const [R, G, B] = [[V, t, p], [q, V, p], [p, V, t], [p, q, V], [t, p, V], [V, p, q]][Math.floor(h6) % 6]; d[i] = R * 255; d[i + 1] = G * 255; d[i + 2] = B * 255; d[i + 3] *= .75; }
+    x.putImageData(D, 0, 0); }
+  const T = new THREE.CanvasTexture(c); T.flipY = false; T.channel = 1; T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = 8; return VTX[key] = T; }
+// o (13/12): {ferrugem, dano1, dano2: 0..1, semRodas: [0..3] (FL, FR, RL, RR; o canto arria)}
+export function vehicle(kind = 'normal', color = 'vermelho', o = {}) { const [k, s] = vChave(kind), V = VEIC.veiculos[k]; if (!V) throw new Error('pz: veículo desconhecido: ' + kind);
   if (!MODELS.mesh[k]) throw new Error('pz: veículo não carregado (await PZ.loadVeiculos([\'' + kind + '\']) ou window.EP.veiculos): ' + kind);
   const sk = vSkin(V, s), g = new THREE.Group(), v = new THREE.Group(); v.rotation.y = Math.PI / 2; g.add(v);   // espaço do veículo do jogo: frente +z -> +x do engine
   const body = new THREE.Mesh(geom(k), material(vPinta(sk, corVeiculo(color)), { alphaTest: 0 })); body.castShadow = true; body.receiveShadow = true; v.add(body);
@@ -462,6 +476,16 @@ export function vehicle(kind = 'normal', color = 'vermelho') { const [k, s] = vC
     lmat = new THREE.MeshBasicMaterial({ map: L, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, side: THREE.DoubleSide });
     const luz = new THREE.Mesh(geom(k), lmat); luz.visible = false; v.add(luz); lmat.userData.mesh = luz; }
   const lm = { set emissiveIntensity(a) { if (!lmat) return; lmat.opacity = Math.max(0, Math.min(1, a)); lmat.userData.mesh.visible = lmat.opacity > 0; }, get emissiveIntensity() { return lmat ? lmat.opacity : 0; } };
+  const cv = sk.n ? null : corVeiculo(color);
+  [['dano2', o.dano2, VEIC.dano?.dano2, cv], ['dano1', o.dano1, VEIC.dano?.dano1, cv], ['ferrugem', o.ferrugem, VEIC.dano?.ferrugem, null]].forEach(([, a, nome, c], ii) => {
+    if (!(a > 0) || !nome || !MODELS.mesh[k]?.uv2) return; const T = vDano(nome, c); if (!T) return;
+    const m = new THREE.Mesh(geom(k), material(T, { alphaTest: 0, transparent: true, opacity: Math.min(1, a), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 - ii, polygonOffsetUnits: -1 - ii }));
+    m.receiveShadow = true; v.add(m); });
+  if (o.semRodas?.length) { const dr = .2, Y = V.rodas.map((w, i) => o.semRodas.includes(i) ? -dr : 0), n = V.rodas.length;   // plano pelos 4 cantos (mínimos quadrados)
+    const mx = V.rodas.reduce((a, w) => a + w[0], 0) / n, mz = V.rodas.reduce((a, w) => a + w[2], 0) / n, my = Y.reduce((a, y) => a + y, 0) / n;
+    let sxx = 0, szz = 0, sxy = 0, szy = 0; V.rodas.forEach((w, i) => { const dx = w[0] - mx, dz = w[2] - mz; sxx += dx * dx; szz += dz * dz; sxy += dx * (Y[i] - my); szy += dz * (Y[i] - my); });
+    const b = sxx ? sxy / sxx : 0, c = szz ? szy / szz : 0, t = new THREE.Group(); [...v.children].forEach(ch => t.add(ch)); v.add(t);
+    t.rotation.set(-Math.atan(c), 0, Math.atan(b)); t.position.y = my - b * mx - c * mz + .02; o.semRodas.forEach(i => { if (wheels[i]) wheels[i].visible = false; }); }
   g.userData = { kind, body, wheels, ext: [V.ext[2], V.ext[1], V.ext[0]], skin: sk.s, script: V, lm }; return g; }
 
 // ---------- modelos base: personagem principal e zumbis ----------

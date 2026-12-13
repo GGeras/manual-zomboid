@@ -53,18 +53,22 @@ def fbx(path, length=None, bruto=False):
     def arr(name, start=0):
         m = re.compile(r'\b' + name + r': \*\d+ \{\s*a: ([^}]*)\}').search(t, start); return [float(x) for x in m.group(1).replace('\n', '').split(',')], m.end()
     V, e = arr('Vertices'); PI, e = arr('PolygonVertexIndex', e); N, e = arr('Normals', e); UV, e = arr('UV', e); UI, e = arr('UVIndex', e)
+    # 2º canal de UV (UVChannel_2, 13/12): onde o jogo põe ferrugem e dano (Veh_Rust, Veh_Damage1/2; vehicle_multiuv.frag texCoords1)
+    try: UV2, e2 = arr('UV', e); UI2, _ = arr('UVIndex', e2)
+    except AttributeError: UV2 = UI2 = None
     pre = re.search(r'"PreRotation"[^\n]*"",([-\d.e]+),', t[t.index('Model::'):]); zup = pre and abs(float(pre.group(1)) + 90) < 1
     fix = (lambda x, y, z: (x, z, -y)) if zup else (lambda x, y, z: (x, y, z))
-    pos = []; nrm = []; uv = []; poly = []
+    pos = []; nrm = []; uv = []; uv2 = []; poly = []
     for k, i in enumerate(PI):
         i = int(i); end = i < 0; vi = -i - 1 if end else i; poly.append((vi, k))
         if end:
             for a in range(1, len(poly) - 1):
                 for vi2, k2 in (poly[0], poly[a], poly[a + 1]):
                     pos += fix(*V[vi2 * 3:vi2 * 3 + 3]); nrm += fix(*N[k2 * 3:k2 * 3 + 3]); u = int(UI[k2]); uv += [UV[u * 2], 1 - UV[u * 2 + 1]]
+                    if UV2 is not None: u = int(UI2[k2]); uv2 += [UV2[u * 2], 1 - UV2[u * 2 + 1]]
             poly = []
     P = np.array(pos).reshape(-1, 3); mn, mx = P.min(0), P.max(0); c = (mn + mx) / 2
-    if bruto: return {'pos': P, 'nrm': np.array(nrm).reshape(-1, 3), 'uv': np.array(uv).reshape(-1, 2)}
+    if bruto: return {'pos': P, 'nrm': np.array(nrm).reshape(-1, 3), 'uv': np.array(uv).reshape(-1, 2), 'uv2': np.array(uv2).reshape(-1, 2) if uv2 else None}
     P[:, 0] -= c[0]; P[:, 2] -= c[2]; P[:, 1] -= mn[1]
     ext = mx - mn; k = (length / max(ext[0], ext[2])) if length else 1; P *= k
     return {'pos': r4(P.flatten()), 'nrm': r4(nrm), 'uv': r4(uv), 'idx': list(range(len(P))), 'tex': None, 'frame': None, 'ext': r4(ext * k)}

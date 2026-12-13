@@ -222,8 +222,22 @@
    "id": "a3",
    "voz": "a",
    "t": 19.4,
-   "texto": "Mas é longe. Eles não vão achar ninguém na cabana.",
-   "layout": "Mas é longe.:n / Eles não vão achar:n / ninguém na cabana.:n"
+   "texto": "Relaxa... naquele mato fechado, nem a gente acha a cabana direito.",
+   "layout": "~ Relaxa...:n / naquele mato fechado,:g / nem a gente acha:n / a cabana direito.:n"
+  },
+  {
+   "id": "a4",
+   "voz": "a",
+   "t": 33.3,
+   "texto": "Vem... um de cada vez.",
+   "layout": "~ Vem...:g / um de cada vez.:n"
+  },
+  {
+   "id": "a5",
+   "voz": "a",
+   "t": 47.0,
+   "texto": "Eram só três... ainda bem.",
+   "layout": "Eram só três...:n / ainda bem.:n"
   }
  ],
  "acao": {
@@ -276,7 +290,8 @@
  "vozes": {
   "a": {
    "estilo": "firme",
-   "arquivo": "out/ferro-voz/{id}.wav"
+   "arquivo": "out/ferro-voz/{id}.wav",
+   "tom": "mecânico velho do interior: grave, rouco, cansado; fala baixo e sem pressa, as reticências são respiro (provisória: Piper edresson −2,6 semitons, epferro.voz.py)"
   }
  }
 }

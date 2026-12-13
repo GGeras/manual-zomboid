@@ -43,10 +43,11 @@ def main():
     T = [float(x) for x in a[a.index('--cortes') + 1].split(',')]
     fps = int(a[a.index('--fps') + 1]) if '--fps' in a else 24
     look = a[a.index('--look') + 1] if '--look' in a else 'chuva-fria'
-    assert fps in (24, 30, 60), 'fps: 24, 30 ou 60 (o render sai a 120)'
+    ent = int(a[a.index('--entrada') + 1]) if '--entrada' in a else 120   # fps do render (rascunho a 15 fps: render a 30, 13/12)
+    assert fps in (15, 24, 30, 60) and ent % fps == 0, 'fps: 15 (rascunho), 24, 30 ou 60; o render (--entrada) tem de ser múltiplo'
     assert look in LOOKS, f'look desconhecido: {look} ({", ".join(LOOKS)})'
-    G = 120 // fps; TOMA = max(1, round(G * .6))       # grupo de quadros de 120 fps por quadro de saída; obturador ~216°
-    cut120 = {4 * (round((t + .3) * 30) - 3) for t in T[1:]}   # quadro do corte a 120 fps
+    G = ent // fps; TOMA = max(1, round(G * .6))       # grupo de quadros de 120 fps por quadro de saída; obturador ~216°
+    cut120 = {ent // 30 * (round((t + .3) * 30) - 3) for t in T[1:]}   # quadro do corte a 120 fps
     info = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,nb_frames', '-of', 'json', src]))['streams'][0]
     W, H = info['width'], info['height']; N = W * H * 3
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
@@ -65,7 +66,7 @@ def main():
             enc.stdin.write((sum(g) // len(g)).astype(np.uint8).tobytes()); g = []; n += 1
         i += 1
     enc.stdin.close(); enc.wait(); dec.wait()
-    print(f'ok: {out} ({n} quadros a {fps} fps, look {look}, de {i} a 120 fps; cortes sem fantasma: {len(cut120)})')
+    print(f'ok: {out} ({n} quadros a {fps} fps, look {look}, de {i} a {ent} fps; cortes sem fantasma: {len(cut120)})')
 
 if __name__ == '__main__':
     main()

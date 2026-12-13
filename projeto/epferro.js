@@ -29,6 +29,26 @@ CENA.objetos = CENA.objetos.filter(o => !/^(personagem|zumbi)\./.test(o.item)); 
 // errado. Ferro-velho do jogo é cercado de alambrado: fencing_01_56 (WallNTrans) e fencing_01_58 (WallWTrans), dá para ver o deserto através
 PAREDES.alambrado = { nome: 'Alambrado', grupo: 'Metal', w: 'fencing_01_58', n: 'fencing_01_56', jw: null, jn: null, pw: null, pn: null, cor: '#8b8b86' };
 CENA.paredes.forEach(p => { if (p.tex === 'chapa_ondulada') p.tex = 'alambrado'; });
+// rev. 10 (Bruno: "o carro em que ele põe a bateria mais novo, no máximo arranhado ou vidro trincado; os outros mais quebrados, desmontados,
+// enferrujados, com as peças do lado do carro de onde saíram"): ferrugem e dano do jogo (Veh_Rust, Veh_Damage1/2, pz.js vehicle) e rodas tiradas
+// (o canto arria). kit = o que saiu daquele carro e fica no chão ao lado dele: roda (da roda tirada), disco (freio da roda tirada), pneus
+// (rodas empilhadas), capo (capô arrancado na batida de frente), motor (peças do motor na frente), escape (escapamento atrás)
+const DESMONTE = {
+  f120: { item: 'veiculo.car_normal', dano1: .45 },   // o carro do conserto: inteiro (era o batido de frente); só riscos e vidro trincado
+  h74: { ferrugem: .55, dano1: .7, dano2: .25, semRodas: [3], kit: [['roda', 3], ['disco', 3]] },
+  h75: { ferrugem: .75, dano2: .45, kit: [['escape']] },
+  h76: { ferrugem: .3 },
+  g33: { ferrugem: .9, dano2: .6, semRodas: [1], kit: [['roda', 1], ['disco', 1]] },
+  g48: { ferrugem: .8, dano2: .8, semRodas: [2], kit: [['roda', 2]] },
+  g49: { ferrugem: .9, dano2: .5, kit: [['capo'], ['motor']] },
+  g52: { ferrugem: .7, dano2: .7, kit: [['escape']] },
+  g53: { ferrugem: .85, dano1: .6, semRodas: [0, 1], kit: [['pneus', 0], ['disco', 1]] },
+  g59: { ferrugem: .7, dano2: .6, kit: [['motor']] },
+  g110: { ferrugem: .8, dano2: .4 }, g111: { ferrugem: .6, dano1: .5 }, f129: { ferrugem: .7, dano2: .5 },
+  f128: { ferrugem: 1, semRodas: [0, 1, 2, 3], kit: [['pneus', 2]] },
+  r2: { ferrugem: .8 }, r3: { ferrugem: .9, dano2: .6, semRodas: [2, 3], kit: [['pneus', 3]] }, r4: { ferrugem: .85, kit: [['capo']] },
+  r5: { ferrugem: .3, dano2: .5 }, r7: { ferrugem: .3, dano2: .5 }, r9: { ferrugem: .3, dano2: .5 }, r10: { ferrugem: .3, dano2: .5 } };
+CENA.objetos.forEach(o => DESMONTE[o.uid] && Object.assign(o, DESMONTE[o.uid]));
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const W = (i, j) => ({ x: X0 + .5 + i, z: Z0 + .5 + j });   // ladrilho da Sandbox → mundo (o mesmo do cena.js)
 // rev. 3 (luz): os pisos e paredes do mapa eram MeshBasic tingidos (sem luz nem sombra: imagem chapada). Agora recebem a luz do sol e as sombras
@@ -239,7 +259,7 @@ for (const [arq, ks] of [['VehicleMaintenance', ['wheel', 'muffler', 'brakedisk'
   CENA.objetos.filter(o => /^veiculo/.test(o.item)).forEach((o, k) => { if (rnd() < .7) { const i = Math.round(o.x + (rnd() - .5) * 1.5), j = Math.round(o.z + (rnd() - .5) * 1.5); MAPA.C.chao(OLEO[k % OLEO.length], i, j, i, j, { y: .024 }); } });   // óleo pingado embaixo dos carros
   acender();
   // sucata 3D do jogo
-  const SUC = [['wheel', 1, 1], ['wheel', 1, 1], ['muffler', 1, 1], ['brakedisk', 1, 1], ['carhood', 1, 1], ['engineparts', 1, 1], ['jerrycan', 1, 1], ['gascan_ground', 1, 1],
+  const SUC = [['jerrycan', 1, 1], ['gascan_ground', 1, 1],   // rev. 10: sem peças de carro soltas (vão para o lado do carro de onde saíram, abaixo)
     ['plank', 1, 1], ['plank_broken', 1, 1], ['leadpipe', 1, 1], ['metalpipe_broken', 1, 1], ['tincanempty', 1, 1], ['unusablemetal', 1.3, 1], ['unusablewood', 1.3, 1],
     ['garbagebag_ground', 1, 1], ['aluminumscrap', 1.3, 1], ['barbedwirestack', 1, 1]];
   const solta = (i, j) => { const [nm, e] = SUC[Math.floor(rnd() * SUC.length)]; peca(nm, i, j, e * (.9 + rnd() * .2), 1, true); };
@@ -250,6 +270,20 @@ for (const [arq, ks] of [['VehicleMaintenance', ['wheel', 'muffler', 'brakedisk'
     const i = lado < 2 ? 4.2 + t * 32.6 : lado === 2 ? 3.6 + de : 37.4 - de, j = lado === 0 ? 7.6 + de : lado === 1 ? 30.4 - de : 8.2 + t * 21.6;
     if ((lado === 0 && PORTAO_T(i)) || !livre(i, j, 1.6)) continue; solta(i, j); }
   for (let n = 0; n < 40; n++) { const i = 5 + rnd() * 31, j = 9 + rnd() * 20; if (livre(i, j, 1.6)) solta(i, j); }   // solta no pátio
+  // rev. 10: as peças de cada carro desmontado, no chão ao lado dele (DESMONTE.kit), na medida real do REAL
+  { const v3 = () => new THREE.Vector3(), cen = v3(), q = new THREE.Quaternion();
+    const pw = (nome, p, real, med, ry, y = 0) => { const g = peca(nome, p.x - X0 - .5, p.z - Z0 - .5, real / med); g.rotation.y = ry; g.position.y = y; return g; };
+    MAPA.C.G.children.filter(c => c.userData.script && DESMONTE[c.userData.uid]?.kit).forEach(c => { c.updateMatrixWorld(true); c.getWorldPosition(cen); c.getWorldQuaternion(q);
+      const fwd = v3().set(1, 0, 0).applyQuaternion(q).setY(0).normalize(), ry = Math.atan2(-fwd.z, fwd.x), L = c.userData.ext[0] / 2, W2 = c.userData.ext[2] / 2;
+      const roda = i => { const w = c.userData.wheels[i].getWorldPosition(v3()), out = w.clone().sub(cen); out.addScaledVector(fwd, -out.dot(fwd)).setY(0).normalize(); return { w, out }; };
+      for (const [tipo, i] of DESMONTE[c.userData.uid].kit) {
+        if (tipo === 'roda') { const { w, out } = roda(i); pw('wheel', w.clone().addScaledVector(out, .95).addScaledVector(fwd, (rnd() - .5) * .5), .64, 1.1, rnd() * 6.28); }   // deitada ao lado
+        if (tipo === 'disco') { const { w, out } = roda(i); pw('brakedisk', w.clone().addScaledVector(out, .55).addScaledVector(fwd, i < 2 ? -.45 : .45), .3, .44, rnd() * 6.28); }
+        if (tipo === 'pneus') { const { w, out } = roda(i), p = w.clone().addScaledVector(out, 1.05); pw('wheel', p, .64, 1.1, rnd() * 6.28); pw('wheel', p.clone().add(v3().set(.05, 0, -.04)), .64, 1.1, rnd() * 6.28, .16); }   // duas empilhadas
+        if (tipo === 'capo') pw('carhood', cen.clone().addScaledVector(fwd, L + 1.2).addScaledVector(v3().set(-fwd.z, 0, fwd.x), .4), 1.45, 1.52, ry + .35);   // arrancado na batida, deitado na frente
+        if (tipo === 'motor') pw('engineparts', cen.clone().addScaledVector(fwd, L + .55).addScaledVector(v3().set(-fwd.z, 0, fwd.x), -.45), .6, 1.16, rnd() * 6.28);
+        if (tipo === 'escape') pw('muffler', cen.clone().addScaledVector(fwd, -L - .65).addScaledVector(v3().set(-fwd.z, 0, fwd.x), W2 * .35), 1.0, 1.1, ry + .15);   // tirado, atrás, no sentido do carro
+      } }); }
   for (let n = 0; n < 14; n++) { const i = -30 + rnd() * 100, j = rnd() < .5 ? -1.8 - rnd() * 1.2 : 6.8 + rnd() * .8; if (!NO_MAPA(Math.floor(i), Math.floor(j)) && !PORTAO_T(i)) peca(rnd() < .5 ? 'tincanempty' : 'garbagebag_ground', i, j, 1, 1, true); } }   // beira da rodovia
 
 // sangue na roupa: a textura do macacão e do corpo do jogo com manchas por cima (nível 0..3, um por zumbi morto)
@@ -299,10 +333,11 @@ const trap = u => { u = clamp(u); const r = RAMPA, v = 1 / (1 - r); return u < r
 let MOVS = null;
 // rev. 9 (Bruno, 00:54: chegava ao lado do para-choque e girava 114° parado): a volta com a bateria até o capô é uma CURVA (Bézier): contorna o
 // para-choque e chega já de frente para o motor; o corpo segue a curva com os passos. CURVA_V = quanto o ponto de controle recua da frente (m)
-const CURVA_V = 1.3;
+const CURVA_V = .42, CHEGA_V = .45;   // alça da Bézier (× corda); quanto da virada para o carro acontece andando
 const movs = () => MOVS || (MOVS = (() => { let de = LUG.P0; return ACAO.anda.map(([s, nome, tipo], i) => { const a = de, b = LUG[nome], f0 = QF(s); de = b;
   let c = null, c1 = null; if (i === 4) { const dx = FRENTE_V.x - b.x, dz = FRENTE_V.z - b.z, n = Math.hypot(dx, dz); c = { x: b.x - dx / n * CURVA_V, z: b.z - dz / n * CURVA_V };   // Bézier cúbica:
-    const ux = c.x - a.x, uz = c.z - a.z, un = Math.hypot(ux, uz); c1 = { x: a.x + ux / un * CURVA_V * .7, z: a.z + uz / un * CURVA_V * .7 }; }   // sai na direção do 2º ponto e chega reto ao capô
+    // rev. 10 (00:55): sai na direção da corda e chega reta ao para-choque, alças iguais (a virada se espalha pelo caminho todo; antes era um gancho de 95° em 0,4 s)
+    const ch = Math.hypot(b.x - a.x, b.z - a.z), K = ch * CURVA_V, tx = (b.x - a.x) / ch * (1 - CHEGA_V) + dx / n * CHEGA_V, tz = (b.z - a.z) / ch * (1 - CHEGA_V) + dz / n * CHEGA_V, tn = Math.hypot(tx, tz); c = { x: b.x - tx / tn * K, z: b.z - tz / tn * K }; c1 = { x: a.x + (b.x - a.x) / ch * K, z: a.z + (b.z - a.z) / ch * K }; }   // chega meio virado ao carro; o resto da virada é parado, com passos
   const P = [], A = [0]; for (let k = 0; k <= 60; k++) { const u = k / 60, v = 1 - u; P.push(c ? { x: v * v * v * a.x + 3 * v * v * u * c1.x + 3 * v * u * u * c.x + u * u * u * b.x, z: v * v * v * a.z + 3 * v * v * u * c1.z + 3 * v * u * u * c.z + u * u * u * b.z } : { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u }); }
   for (let k = 1; k <= 60; k++) A.push(A[k - 1] + Math.hypot(P[k].x - P[k - 1].x, P[k].z - P[k - 1].z));
   const em = s => { let k = 1; while (k < 60 && A[k] < s) k++; const p = P[k - 1], q = P[k], u = clamp((s - A[k - 1]) / (A[k] - A[k - 1] || 1)); return { x: p.x + (q.x - p.x) * u, z: p.z + (q.z - p.z) * u, ry: Math.atan2(q.x - p.x, q.z - p.z) }; };
@@ -322,7 +357,10 @@ const TRECHOS = () => { if (TR) return TR; const t = linha(), M = movs(), L = [
   // rev. 9 (Bruno: "o braço está esticado duro"): sem o tronco parado do PRONTO; na 1ª pessoa o braço é o da guarda e do andar do jogo
   // andando para a luta: o andar em guarda do jogo; correndo: o s_run inteiro; de volta à bateria: só o s_walk
   M.forEach((m, i) => { const luta = i < 3, cl = m.tipo === 'corre' ? 's_run' : luta ? 's_walkaim1h' : 's_walk';
-    L.push([m.f0, 10, f => [cl, ondeS(f).d / PASSO[cl], true, i === 4 ? CARREGA : null]]);
+    // rev. 10 (00:55 "inclinado e flutuando"): a passada acabava no meio (pé no ar) e esse quadro ficava parado na mistura com o parado;
+    // agora a fase estica/encolhe um pouco para o último passo cair com os dois pés no chão (s_walk: quadros 7,8 e 17,8 do ciclo de 20)
+    const bruto = m.d / PASSO[cl], ct = cl === 's_walk' ? [7.8, 17.8] : null, alvo = ct && Math.round((bruto - ct[0]) / 10) * 10 + ct[0], kf = ct && alvo > 4 ? alvo / bruto : 1;
+    L.push([m.f0, 10, f => [cl, ondeS(f).d / PASSO[cl] * kf, true, i === 4 ? CARREGA : null]]);
     if (i === 4) L.push([m.f1, 12, f => ['s_idle', f - m.f1, true, CARREGA]]);
     if (luta && m.f1 < t.kills[i] - HITS[i] - 4) L.push([m.f1, 8, f => GUARDA(f - m.f1)]); });
   t.kills.forEach((k, i) => { const h = HITS[i]; L.push([k - h, 5, f => [ATQ[i], f - (k - h), false]]); L.push([k - h + 26, 10, f => i < 2 ? GUARDA(f - k) : ['s_idle', f - k, true]]); });
