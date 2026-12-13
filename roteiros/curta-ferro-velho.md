@@ -1,6 +1,6 @@
 ---
 ep: ferro
-tema: curta cinematográfico — mecânico no ferro-velho; a buzina acorda os zumbis que pareciam parte das carcaças
+tema: curta cinematográfico — mecânico no ferro-velho; o alarme do carro chama 3 zumbis, ele vence, e a câmera revela a horda que o alarme atraiu
 responsavel: bruno
 status: rascunho
 nicho: Mecânica e veículos
@@ -17,13 +17,15 @@ Arquivos: `projeto/epferro.plano.json` (planos), `epferro.js` (mundo), `epferro.
 
 | # | tempo | câmera | o que acontece | som |
 |---|---|---|---|---|
-| 0 | 0–5 s | longe | o ferro-velho no fim de tarde; o mecânico ajoelhado ao lado do carro; entre as carcaças queimadas, vultos parados | cigarras, vento quente |
-| 1 | 5–9,5 s | lado | ajoelhado, mexe no carro com a bateria ao lado | ferramenta no metal |
-| 2 | 9,5–13 s | olhos | 1ª pessoa: as mãos no trabalho; olha em volta: carcaças, tudo quieto | cigarras |
-| 3 | 13–17 s | frente | levanta, enxuga a testa | suspiro de alívio |
-| 4 | 17–20,5 s | rosto | a buzina dispara sozinha (fio em curto), os faróis piscam; ele se assusta | buzina presa |
-| 5 | 20,5–25 s | zumbi | pelos olhos de um dos vultos: ele anda entre as carcaças em direção ao mecânico | gemidos, passos |
-| 6 | 25–30 s | medo | pé de cabra na mão; atrás dele, os vultos saem das carcaças | respiração, coração |
-| 7 | 30–35 s | longe | a câmera sobe: três zumbis fecham o cerco, os da estrada vêm junto; preto | buzina para, gemidos |
+| 0 | 0–5 s | longe | o ferro-velho no fim de tarde (carcaças, pneus, sucata, carros bons); ele ajoelhado na bateria | cigarras, vento |
+| 1 | 5–9,5 s | lado | chave inglesa na mão, caixa de ferramentas ao lado | ferramenta no metal |
+| 2 | 9,5–13 s | olhos | 1ª pessoa: o próprio corpo e a bateria no chão; olha as carcaças | cigarras |
+| 3 | 13–18,5 s | frente | levanta devagar, enxuga a testa | esforço, suspiro |
+| 4 | 18,5–21,5 s | rosto | o alarme do carro dispara, faróis piscando; susto | alarme do jogo |
+| 5 | 21,5–24,5 s | zumbi | pelos olhos de um zumbi que sai do meio das carcaças | gemidos, passos |
+| 6 | 24,5–27 s | longe (atrás dele) | são só 3: alívio, firma a chave | suspiro |
+| 7–9 | 27–31,8 s | frente / olhos / frente | mata os três, um golpe cada (3ª, 1ª, 3ª pessoa) | golpe, pancada, corpo no chão |
+| 10 | 31,8–36 s | frente | os três no chão, sangue no chão e na roupa; respira, olha a bateria | respiração |
+| 11 | 36–47 s | longe (sobe) | a câmera sai dele e sobe: uma horda enorme vem para o ferro-velho (o alarme chamou); preto | alarme, horda |
 
-A virada: os "vultos" do plano 0 não eram parte do ferro-velho.
+A virada: o alívio de serem só três; o alarme continua tocando e chama a horda.

@@ -4,7 +4,7 @@
  "roteiro": "roteiros/curta-ferro-velho.md",
  "fps": 15,
  "look": "dia-quente",
- "fim": 35,
+ "fim": 47,
  "saida": "ferro",
  "html": "epferro.html",
  "trilha": "epferro.sfx.py",
@@ -15,90 +15,176 @@
    "t": 0,
    "camera": "longe",
    "dist": [
-    20,
-    12
+    22,
+    14
    ],
    "altura": [
-    11,
-    7
+    12,
+    8
    ],
-   "nota": "o ferro-velho no fim de tarde; ele ajoelhado na bateria ao lado do carro; vultos parados entre as carcaças"
+   "nota": "o ferro-velho no fim de tarde: carcaças, pneus, sucata e carros bons; ele ajoelhado na bateria"
   },
   {
    "t": 5,
    "camera": "lado",
    "lado": [
-    -3.2,
-    -2.6
+    -4.6,
+    -3.9
    ],
-   "alvoY": 0.6,
-   "nota": "ajoelhado na bateria, o carro ao lado",
-   "frente": 0.6
+   "frente": 0.2,
+   "sobe": 1.5,
+   "alvoY": 0.45,
+   "lente": 36,
+   "nota": "ajoelhado com a chave inglesa, caixa de ferramentas ao lado, o carro atrás"
   },
   {
    "t": 9.5,
    "camera": "olhos",
-   "pitch": -0.3,
+   "pitch": -1.05,
+   "frente": -0.06,
+   "sobe": 0.32,
+   "lente": 92,
    "movimentos": [
     [
-     18,
-     26,
-     0,
-     0.35
-    ],
-    [
-     52,
+     20,
      30,
-     0.45,
-     0.12
+     0.5,
+     0.75
     ],
     [
-     88,
-     14,
-     -0.45,
-     -0.3
+     62,
+     28,
+     -0.5,
+     -0.75
     ]
    ],
-   "nota": "1ª pessoa: as mãos na bateria; olha para as carcaças e os vultos; volta ao trabalho",
-   "frente": 0.38,
-   "sobe": 0.14
+   "nota": "1ª pessoa: as mãos com a chave e a bateria no chão; olha as carcaças; volta"
   },
   {
    "t": 13,
    "camera": "frente",
-   "nota": "levanta e enxuga a testa",
-   "lado": 1.5
+   "dist": [
+    3.0,
+    2.6
+   ],
+   "alvoY": [
+    0.55,
+    1.2
+   ],
+   "alvoSobe": [
+    20,
+    70
+   ],
+   "lente": 40,
+   "nota": "levanta devagar e enxuga a testa"
   },
   {
-   "t": 17,
+   "t": 18.5,
    "camera": "rosto",
-   "nota": "a buzina dispara, os faróis piscam; ele se assusta"
+   "nota": "o alarme do carro dispara, os faróis piscam; ele se assusta"
   },
   {
-   "t": 20.5,
+   "t": 21.5,
    "camera": "zumbi",
    "zumbi": 0,
-   "nota": "pelos olhos de um vulto: anda entre as carcaças até ele"
+   "nota": "pelos olhos de um zumbi: sai do meio das carcaças até ele"
   },
   {
-   "t": 25,
-   "camera": "medo",
-   "nota": "pé de cabra na mão; os vultos saem das carcaças atrás dele"
-  },
-  {
-   "t": 30,
+   "t": 24.5,
    "camera": "longe",
    "dist": [
-    7,
-    13
+    5.2,
+    4.4
    ],
    "altura": [
-    5,
-    15
+    2.6,
+    2.2
    ],
-   "lente": 50,
-   "preto": 45,
-   "nota": "a câmera sobe: o cerco fecha; preto"
+   "alvoY": 0.9,
+   "recuo": -2,
+   "lente": 40,
+   "nota": "por trás dele: só 3 zumbis; alívio, firma a chave"
+  },
+  {
+   "t": 27,
+   "camera": "frente",
+   "dist": [
+    3.0,
+    2.8
+   ],
+   "lado": -1.8,
+   "altura": 1.3,
+   "alvoY": [
+    1.0,
+    1.0
+   ],
+   "lente": 36,
+   "nota": "golpe no 1º zumbi (3ª pessoa)"
+  },
+  {
+   "t": 28.6,
+   "camera": "olhos",
+   "pitch": -0.18,
+   "frente": 0.05,
+   "sobe": 0.06,
+   "lente": 82,
+   "nota": "golpe no 2º zumbi (1ª pessoa)"
+  },
+  {
+   "t": 30.2,
+   "camera": "frente",
+   "dist": [
+    2.8,
+    2.5
+   ],
+   "lado": -0.9,
+   "altura": 1.1,
+   "alvoY": [
+    1.0,
+    1.0
+   ],
+   "lente": 38,
+   "nota": "golpe no 3º zumbi (3ª pessoa)"
+  },
+  {
+   "t": 31.8,
+   "camera": "frente",
+   "dist": [
+    4.2,
+    3.6
+   ],
+   "lado": 0.6,
+   "altura": 1.5,
+   "alvoY": [
+    0.6,
+    0.9
+   ],
+   "alvoSobe": [
+    0,
+    90
+   ],
+   "lente": 36,
+   "nota": "os três no chão, sangue no chão e na roupa; respira, olha a bateria"
+  },
+  {
+   "t": 36,
+   "camera": "longe",
+   "dist": [
+    2.6,
+    40
+   ],
+   "altura": [
+    1.9,
+    34
+   ],
+   "alvoY": 1.0,
+   "lente": [
+    40,
+    52
+   ],
+   "curva": "suave",
+   "preto": 75,
+   "nota": "a câmera sai dele e sobe: uma horda enorme vindo para o ferro-velho; preto"
   }
  ],
  "falas": []

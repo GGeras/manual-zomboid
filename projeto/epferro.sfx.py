@@ -11,37 +11,36 @@ q = lambda plano, lf, ataque=0: round((CUT[plano] + lf) / F - ataque, 3)
 g = lambda quadro, ataque=0: round(quadro / F - ataque, 3)
 AT = .2                                            # áudio 0,2 s depois da imagem (doc 16)
 # linha do tempo = epferro.js (linha())
-UP, WIPE, BUZ, BAT = CUT[3] + 6, CUT[3] + 30, CUT[4] + 24, CUT[6] - 8
-ACORDA = [BUZ + 20, BUZ + 32, BUZ + 46]
-FIM = (CUT[7] + (round((PLANO['fim'] + .3) * F) - 3 - CUT[7]) - 45) / F   # o preto começa 45 quadros antes do fim
+UP, ALARME = CUT[3] + 20, CUT[4] + 20
+WIPE, SUSTO, ALIVIO = UP + 62, ALARME + 3, CUT[6] + 30
+HIT = 12; KILLS = [CUT[7] + 15, CUT[8] + 15, CUT[9] + 15]; CALMA = CUT[10] + 20
+FIM = (round((PLANO['fim'] + .3) * F) - 3 - 75) / F    # o preto começa 75 quadros antes do fim
+# alarme de carro do jogo (FMOD Vehicle/Alarm, ZomboidSound.bank): extraído para assets/sfx/Veiculos; sem ele, a trilha sai sem alarme e avisa
+ALARME_ARQ = next((f for f in ('Veiculos/vehicle_car_alarm_01.wav', 'Veiculos/vehicle_car_alarm_01.ogg') if os.path.exists(S + f)), None)
 
 # (arquivo, início em s, volume dB, duração máx em s ou None, início dentro do arquivo em s, repetir?)
 SONS = [
-  # base: fim de tarde quente — cigarras, vento de dia, pássaros longe
   ('Jogo B42/world_ext_wildlife_insects_cicadas_dense_01.ogg', 0, -12, END, 0, True),
   ('Agricultura e Pesca/ambientOutsideWindyDay.ogg', 0, -12, END, 0, True),
-  ('Ambiente e Clima/ambientOutsideDayBirds.ogg', 0, -22, 12, 0, False),
-  # 0–2: trabalho no carro — batidas de ferramenta no metal, chave de roda
-] + [('Jogo B42/melee_hit_small_hammer_heavy_01.ogg', t, -24 + (k % 3) * 2, None, 0, False) for k, t in enumerate([1.6, 3.9, 6.2, 7.1, 8.8, 10.4, 11.9])] + [
-  ('Casa e Construcao/scrapingWood.wav', 5.4, -22, 2.5, 0, False),
-  # 3: levanta, suspiro de alívio
-  ('Personagem/JL_MalePlayer_ExerciseGrunts_02.ogg', g(UP + 4, -AT), -17, 1.4, 0, False),
-  ('Personagem/BH_MalePlayer_SubtleReliefSigh_01.ogg', g(WIPE + 10, -AT), -13, None, 0, False),
-  # 4: a buzina dispara (fio em curto) e fica presa ~11 s; o susto dele
-  ('Veiculos/vehicle_horn.wav', g(BUZ, -AT), -6, 11, 0, True),
-  ('Personagem/male_heavybreathpanic.wav', g(BUZ + 14, -AT), -15, 1.8, 0, False),
-  # 5: os vultos acordam — gemidos e passos
-] + [(z, g(a, -AT), db, None, 0, False) for z, a, db in [('Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', ACORDA[0], -11), ('Zumbis/PZ_MaleZombie_02.wav', ACORDA[1], -14),
-    ('Zumbis/PZ_Female_zombie_01.wav', ACORDA[2], -15), ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', ACORDA[0] + 120, -12), ('Zumbis/zombierand5.wav', ACORDA[1] + 150, -14),
-    ('Jogo B42/zombie_vocal_B_aggro_V2_03.ogg', ACORDA[2] + 200, -11), ('Zumbis/zombierand2.wav', ACORDA[0] + 260, -13)]] + [
-  (f'Zumbis/zombie_footstep_m_0{1 + k % 2}.wav', g(ACORDA[0] + 10 + k * 17, -AT), -20, None, 0, False) for k in range(22)] + [
-  # 6: pé de cabra na mão, coração e respiração
-  ('Combate/batSwing.wav', g(BAT + 6, -AT), -20, None, 0, False),
-] + [('Personagem/heart.wav', q(6, 6 + k * 20), -11, None, 0, False) for k in range(7)] + [
-  ('Personagem/male_outofbreath_01.wav', q(6, 40), -15, 2.4, 0, False),
-  # 7: a buzina já parou; os da estrada e o cerco
-  ('Zumbis/zombierand7.wav', q(7, 30), -13, None, 0, False), ('Zumbis/fzombierand1.wav', q(7, 70), -14, None, 0, False),
-]
+  ('Ambiente e Clima/ambientOutsideDayBirds.ogg', 0, -22, 14, 0, False),
+] + [('Jogo B42/melee_hit_small_hammer_heavy_01.ogg', t, -25 + (k % 3) * 2, None, 0, False) for k, t in enumerate([1.6, 3.9, 6.2, 7.1, 8.8, 10.4, 11.9])] + [
+  ('Personagem/JL_MalePlayer_ExerciseGrunts_02.ogg', g(UP + 24, -AT), -17, 1.4, 0, False),
+  ('Personagem/BH_MalePlayer_SubtleReliefSigh_01.ogg', g(WIPE + 14, -AT), -13, None, 0, False),
+  ('Personagem/male_heavybreathpanic.wav', g(SUSTO + 8, -AT), -15, 1.8, 0, False),
+  ('Personagem/BH_MalePlayer_SubtleReliefSigh_02.ogg', g(ALIVIO + 6, -AT), -12, None, 0, False),
+] + [(z, g(ALARME + a, -AT), db, None, 0, False) for z, a, db in [('Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', 40, -12), ('Zumbis/PZ_MaleZombie_02.wav', 90, -14),
+    ('Zumbis/PZ_Female_zombie_01.wav', 150, -14), ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 200, -12), ('Zumbis/zombierand5.wav', 250, -13)]] + [
+  (f'Zumbis/zombie_footstep_m_0{1 + k % 2}.wav', g(ALARME + 50 + k * 16, -AT), -21, None, 0, False) for k in range(16)]
+for n, k in enumerate(KILLS):   # golpe: chiado da chave, pancada na cabeça, corpo no chão
+    SONS += [('Combate/batSwing.wav', g(k - HIT + 5, -AT), -16, None, 0, False), ('Combate/PZ_HeadSmash_01.wav', g(k, -AT), -9, None, 0, False),
+             (f'Zumbis/zombiehit{n + 1}.wav', g(k + 2, -AT), -13, None, 0, False), ('Combate/splat1.wav', g(k + 26, -AT), -17, None, 0, False)]
+SONS += [('Personagem/male_outofbreath_01.wav', g(CALMA, -AT), -14, 2.6, 0, False), ('Personagem/BH_MalePlayer_SubtleReliefSigh_01.ogg', g(CALMA + 80, -AT), -13, None, 0, False)]
+# a horda: gemidos que crescem na subida da câmera
+SONS += [(z, round(CUT[11] / F + 1.2 + k * .55, 3), -22 + min(k, 10) * .8, None, 0, False) for k, z in enumerate(['Zumbis/zombierand2.wav', 'Zumbis/zombierand5.wav',
+    'Zumbis/zombierand7.wav', 'Zumbis/fzombierand1.wav', 'Jogo B42/zombie_vocal_B_aggro_V2_03.ogg', 'Zumbis/PZ_MaleZombie_02.wav', 'Zumbis/zombierand2.wav',
+    'Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', 'Zumbis/PZ_Female_zombie_01.wav', 'Zumbis/zombierand7.wav', 'Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 'Zumbis/zombierand5.wav'])]
+if ALARME_ARQ: SONS.append((ALARME_ARQ, g(ALARME, -AT), -10, END - ALARME / F, 0, True))
+else: print('AVISO: alarme de carro do jogo ainda não extraído (assets/sfx/Veiculos/vehicle_car_alarm_01.*): trilha sem alarme')
 ins, fil = [], []
 for k, (f, t, db, d, ss, rep) in enumerate(SONS):
     p = S + f; assert os.path.exists(p), p
@@ -57,7 +56,7 @@ def _lufs(p, t=None):
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
 fil.append(''.join(f'[a{k}]' for k in range(n)) + f'amix=inputs={n}:normalize=0:duration=longest,apad=whole_dur={END},atrim=0:{END},'
            'highpass=f=35,lowpass=f=14000,acompressor=threshold=-24dB:ratio=4:attack=15:release=400:makeup=1[s]')
-TM = BUZ / F + AT
+TM = ALARME / F + AT
 fil.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{END},volume={-33 - _lufs(MUS, END):.2f}dB,"
            f"volume='if(lt(t,{TM:.2f}),0,1)':eval=frame,afade=t=in:st={TM:.2f}:d=2.5,afade=t=out:st={FIM - 1:.2f}:d=2.4[m]")
 fil.append(f'[s][m]amix=inputs=2:normalize=0,afade=t=out:st={FIM:.2f}:d=1.4:curve=qsin,alimiter=limit=0.84:attack=3:release=60[o]')
