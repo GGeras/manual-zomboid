@@ -96,7 +96,8 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - **Filtro por episódio:** o menu mostra quantos itens de cada episódio ainda não estão aprovados.
   - **Aprovar em lote:** marcar os itens (caixa ou X) e clicar em **Aprovar selecionados**.
   - **Modo foco (F):** tela inteira, com a lista estreita e a prévia grande. Esc sai.
-  - **Atalhos (?):** J/K item · Espaço play · ← → quadro · [ ] velocidade · I/O/L trecho · Z zoom · B fundo · M momento · N anotar · 1–9 erro comum · Ctrl+Shift+Enter salvar e próximo · Shift+J/K próximo pendente · Shift+A aprovar e ir ao próximo · X selecionar.
+  - **Atalhos (?):** J/K item · Espaço play · ← → quadro · [ ] velocidade · I/O/L trecho · Z zoom · B fundo · M momento · N anotar · 1–9 erro comum · **Shift+1–9 anota o erro comum e vai ao próximo** (ou Shift+clique na pílula) · **R repete a última anotação** · Ctrl+Shift+Enter salvar e próximo · Shift+J/K próximo pendente · Shift+A aprovar e ir ao próximo · X selecionar.
+  - **Layout de revisão (13/12):** topo numa faixa (sessão de revisão em pílula + etapas como filtro), categorias numa linha que rola de lado; lista e item ocupam a altura da tela e rolam por dentro; **barra Decidir** fixa no pé do item (✓ Aprovar · ✎ Anotar · Próximo pendente com a contagem · ↑ ↓). Lista mostra quantos pendentes há. O texto de como revisar foi para a ajuda (?).
 - **Revisão (sessão):**
   - **Começar revisão** abre uma sessão sua (uma por membro).
   - Tudo o que você anota ou aprova a partir daí entra nela.
