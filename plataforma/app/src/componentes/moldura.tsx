@@ -39,7 +39,7 @@ export function Moldura({ children }: { children: ReactNode }) {
   const ir = useNavigate()
   const pwa = usePWA()
   const modulo = MODULOS.find((m) => ativo(m.para, caminho))?.nome ?? (caminho.startsWith('/instalar') ? 'Instalar' : '')
-  const largo = caminho.startsWith('/sandbox')
+  const largo = caminho.startsWith('/sandbox') && !caminho.startsWith('/sandbox/roteiros')   // editor ocupa tudo; Roteiros é página comum
 
   useEffect(() => { document.title = `${modulo ? `${modulo} · ` : ''}Central MZ` }, [modulo])
   // Alt+1…6 troca de módulo, como abas de um programa

@@ -24,6 +24,8 @@ import { carregarModulo } from './modulos'
 // Sandbox e Câmeras trazem o Three.js: baixam à parte (modulos.ts), logo depois da 1ª tela ou ao passar o mouse no trilho
 const Cameras = lazy(() => carregarModulo('cameras').then((m) => ({ default: m.Cameras })))
 const Sandbox = lazy(() => carregarModulo('sandbox').then((m) => ({ default: m.Sandbox })))
+// Roteiros 3D (sequência de mapas de cada história): leve, sem Three.js
+const Roteiros = lazy(() => import('./paginas/roteiros').then((m) => ({ default: m.Roteiros })))
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, refetchOnWindowFocus: true } } })
 // prévia baixada (blob:) sai da memória junto com a consulta
@@ -65,6 +67,7 @@ function AreaDoMembro() {
         <Route path="/primeira-pessoa" element={<Navigate to="/cameras" replace />} />
         <Route path="/instalar" element={<Instalar />} />
         <Route path="/regras" element={<Regras />} />
+        <Route path="/sandbox/roteiros/:id?" element={<Suspense fallback={<Carregando />}><Roteiros /></Suspense>} />
         <Route path="/sandbox" element={<Suspense fallback={<Carregando />}><Sandbox /></Suspense>} />
         <Route path="*" element={<Vazio>Página não encontrada. <Link to="/" className="underline">Voltar ao início</Link>.</Vazio>} />
       </Routes>
