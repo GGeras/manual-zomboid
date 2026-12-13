@@ -19,6 +19,7 @@ passa sobre a cabana e puxa a horda lá. Rev. 8 (Bruno): o pensamento acontece A
 Falas: pensamento de quem está cansado, aliviado e com pressa, sem frase de efeito (voz provisória Piper no rascunho; a definitiva, ElevenLabs).
 Rev. 11 (Bruno): susto do alarme com fala ("Não... agora não!"); o 3º zumbi leva três golpes em cortes seguidos, mais sangue a cada golpe; volta cansada e preocupada até a bateria.
 
+Rev. 15 (Bruno): legenda refeita (cinema, por frase, assíncrona); vinheta única e mais leve, cor por ato e tremor nos golpes; revisão de som (abaixo).
 Rev. 14 (Bruno): voz nova (Cambero); alarme baixa na subida final da câmera; postura reta andando para a luta (00:37–00:41).
 Rev. 13 (Bruno): vozes definitivas do ElevenLabs; câmera dos 00:36 mais alta; transições entre os zumbis e a pegada da bateria lapidadas.
 Rev. 12 (Bruno): lapidação — cortes da luta de perfil, zumbis parados desde o alarme que viram para o som, horda chegando e batendo no alambrado no fim; rodovia com faixa, rachaduras, carcaças queimadas e corpos.
@@ -47,3 +48,18 @@ Arquivos: `projeto/epferro.plano.json` (planos), `epferro.js` (mundo), `epferro.
 | 12 | 50,9–66,5 s | longe (sobe em dois tempos) | ele se abaixa (52,9 s), enfia a chave no cinto, pega a bateria com as duas mãos e leva até a frente do carro (a câmera ainda baixa, a ação se lê); depois a câmera sobe com ele no centro: grupos de zumbis (tamanhos e passos diferentes) vêm de longe, de todos os lados, espalhados pelo deserto e pela rodovia; segura parado 4 s (respiro: a imagem da cabana entra por cima); preto | alarme do jogo, horda |
 
 A virada: o alívio de serem só três; o alarme continua tocando e chama a horda.
+
+## Revisão de som (rev. 15)
+| tempo | som | problema | feito |
+|---|---|---|---|
+| 0–22 s | chave do jogo (`player_building_wrench`) | arquivos baixos (pico −18/−8 dBFS): a −20 dB sumiam embaixo do vento; o mesmo par 7 vezes igual; um aperto começava e ele levantava | +14/+7 dB, altura variada, o último aperto fecha (21,8 s) |
+| 27–28 s | silêncio antes do alarme | queda de −18 para −29 LUFS | mantido: é o respiro antes do susto |
+| 28–68 s | alarme do carro | 38 s a −10 dB, o som mais alto e repetitivo, por cima de falas e luta | entra a −9 (susto) e assenta 5 dB abaixo em 2,5 s; cai 16 dB na subida final |
+| 30,0 s | respiração do susto | entrava 0,7 s antes do fim de "agora não!" | no fim da fala |
+| 30–33 e 42–43,5 s | planos pelos olhos do zumbi | câmera andando sem passo nenhum | passo arrastado do zumbi do jogo, a cada 0,6 s |
+| 31–38 s | pânico até o 1º golpe | nada marcava a tensão | coração do jogo (`heart.wav`), grave, acelera de 0,82 para 0,6 s |
+| 38–46 s | 5 golpes | mesmo `PZ_HeadSmash` e mesmo `batSwing` 5 vezes | martelo pesado do B42 / `bathit` alternados, osso só no que mata, altura ±5% |
+| 39, 42, 47 s | queda do corpo | `splat1` (molhado) sozinho | baque `zombieImpact` + splat baixo |
+| falas | nível | todas no mesmo nível | ganho por fala: o grito +2,5 dB, o cansaço −1,5 dB |
+| 57–66 s | subida final | vento constante | vento +4 dB lá em cima, enquanto o alarme se afasta |
+| — | passos dele | grama (`PZ_grassFoot`) no chão de terra | mantido: o jogo não tem passo de terra/areia nos sons extraídos |

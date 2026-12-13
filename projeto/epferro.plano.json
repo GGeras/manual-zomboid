@@ -10,6 +10,59 @@
  "trilha": "epferro.sfx.py",
  "audio": "out/ferro-sfx.wav",
  "logo_fim": true,
+ "legenda": {
+  "estilo": "frase",
+  "_nota": "rev. 15 (Bruno: \"retrabalhe TODA a legenda, totalmente assíncrona\"): cinema/legendas.py eventos_frase; cada fala tem partes = [texto, início em s dentro do áudio da fala (pausas medidas no silêncio do mp3), \"forte\"?]; o tempo na tela é o de leitura"
+ },
+ "efeitos": [
+  {
+   "_nota": "rev. 15: cor por ato e tremor nos golpes (pipeline/cinema.py --efeitos); tempos em s do plano"
+  },
+  {
+   "tipo": "tom",
+   "de": 0,
+   "ate": 27.9,
+   "rgb": [
+    1.03,
+    1.0,
+    0.955
+   ],
+   "rampa": 0.5,
+   "_nota": "o conserto: tarde dourada, calma"
+  },
+  {
+   "tipo": "tom",
+   "de": 27.9,
+   "ate": 50.9,
+   "rgb": [
+    0.965,
+    0.99,
+    1.035
+   ],
+   "sat": 0.9,
+   "rampa": 1.4,
+   "_nota": "do alarme ao fim da luta: esfria e perde cor (tensão)"
+  },
+  {
+   "tipo": "tom",
+   "de": 57.5,
+   "ate": 99,
+   "rgb": [
+    0.955,
+    0.925,
+    0.99
+   ],
+   "sat": 0.92,
+   "rampa": 6,
+   "_nota": "a horda chegando: o sol se põe na subida da câmera"
+  },
+  {
+   "tipo": "tremor",
+   "golpes": true,
+   "forca": 7,
+   "_nota": "cada golpe na cabeça treme a imagem 0,25 s; o que mata treme 1,6x"
+  }
+ ],
  "planos": [
   {
    "t": 0.0,
@@ -283,49 +336,122 @@
    "voz": "a",
    "t": 5.6,
    "texto": "Consegui... essa bateria ainda tem carga.",
-   "layout": "~ Consegui...:n / essa bateria ainda tem carga.:n"
+   "partes": [
+    [
+     "Consegui...",
+     0.12
+    ],
+    [
+     "essa bateria ainda tem carga.",
+     1.06
+    ]
+   ],
+   "ganho": -1
   },
   {
    "id": "a1",
    "voz": "a",
    "t": 10.1,
    "texto": "Dá pra chegar na cabana antes de escurecer. Tomara que eles já estejam lá.",
-   "layout": "Dá pra chegar na cabana:n / antes de escurecer.:n / Tomara que eles:n / já estejam lá.:n"
+   "partes": [
+    [
+     "Dá pra chegar na cabana antes de escurecer.",
+     0.12
+    ],
+    [
+     "Tomara que eles já estejam lá.",
+     3.0
+    ]
+   ]
   },
   {
    "id": "a2",
    "voz": "a",
    "t": 16.3,
    "texto": "Helicóptero... indo pra lá.",
-   "layout": "Helicóptero...:g / indo pra lá.:n"
+   "partes": [
+    [
+     "Helicóptero...",
+     0.12
+    ],
+    [
+     "indo pra lá.",
+     1.35
+    ]
+   ],
+   "ganho": -0.5
   },
   {
    "id": "a3",
    "voz": "a",
    "t": 19.4,
    "texto": "Relaxa... naquele mato fechado, nem a gente acha a cabana direito.",
-   "layout": "~ Relaxa...:n / naquele mato fechado,:g / nem a gente acha:n / a cabana direito.:n"
+   "partes": [
+    [
+     "Relaxa...",
+     0.12
+    ],
+    [
+     "naquele mato fechado,",
+     1.51
+    ],
+    [
+     "nem a gente acha a cabana direito.",
+     3.11
+    ]
+   ]
   },
   {
    "id": "a6",
    "voz": "a",
    "t": 28.35,
    "texto": "Não... agora não!",
-   "layout": "~ Não...:n / agora não!:g"
+   "partes": [
+    [
+     "Não...",
+     0.12
+    ],
+    [
+     "agora não!",
+     1.29,
+     "forte"
+    ]
+   ],
+   "ganho": 2.5
   },
   {
    "id": "a4",
    "voz": "a",
    "t": 33.3,
    "texto": "Vem... um de cada vez.",
-   "layout": "~ Vem...:g / um de cada vez.:n"
+   "partes": [
+    [
+     "Vem...",
+     0.12
+    ],
+    [
+     "um de cada vez.",
+     1.14
+    ]
+   ],
+   "ganho": 1
   },
   {
    "id": "a5",
    "voz": "a",
    "t": 47.5,
    "texto": "Eram só três... ainda bem.",
-   "layout": "Eram só três...:n / ainda bem.:n"
+   "partes": [
+    [
+     "Eram só três...",
+     0.12
+    ],
+    [
+     "ainda bem.",
+     2.17
+    ]
+   ],
+   "ganho": -1.5
   }
  ],
  "acao": {
@@ -413,7 +539,7 @@
   "a": {
    "estilo": "firme",
    "arquivo": "out/ferro-voz/{id}.wav",
-   "tom": "rev. 14: voz definitiva ElevenLabs Cambero (canal/vozes.json, ferro-mecanico), audio/ferro/<id>.mp3 -> epferro.voz.py; Piper só se faltar o mp3"
+   "tom": "rev. 14: voz definitiva ElevenLabs Cambero (canal/vozes.json, ferro-mecanico), audio/ferro/<id>.mp3 -> epferro.voz.py; Piper só se faltar o mp3; rev. 15: \"ganho\" em cada fala = dB sobre o nível comum (o grito sobe, o cansaço desce)"
   }
  }
 }

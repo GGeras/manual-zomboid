@@ -35,7 +35,8 @@ def main():
         escala = ['--scale', '0.4444'] if '--rascunho' in a else []
         roda(py, 'pipeline/render_par.py', P['html'], r120, '--audio', P['audio'], '--fps', ENT, *escala)
     cortes = ','.join(str(p['t']) for p in P['planos'])
-    roda(py, 'pipeline/cinema.py', r120, cine, '--cortes', cortes, '--fps', P.get('fps', 24), '--look', P.get('look', 'chuva-fria'), '--entrada', ENT)
+    roda(py, 'pipeline/cinema.py', r120, cine, '--cortes', cortes, '--fps', P.get('fps', 24), '--look', P.get('look', 'chuva-fria'), '--entrada', ENT,
+         *(['--efeitos', plano] if P.get('efeitos') else []))
     if '--sem-legenda' in a or not P.get('falas'):
         final = cine
     else:

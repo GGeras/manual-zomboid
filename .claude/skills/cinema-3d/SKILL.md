@@ -74,6 +74,10 @@ Configuração do ElevenLabs de cada voz (voice_id, modelo, velocidade, estabili
 ### Legenda (`projeto/cinema/legendas.py`)
 `layout`: linhas separadas por ` / `, `palavra:classe` (p pequeno · n normal · g grande · G enorme · H gigante), `<`/`>` desloca a linha, `~` no início = fala lenta, `"centro": true` = meio da tela.
 Estilos: `firme` (embaixo, impacto no pico da sílaba forte) e `sussurro` (acima à direita, itálico, rasteja, fantasma vermelho). O tempo de cada palavra é medido no áudio (`tools/palavras_tempo.py`).
+**Por frase (assíncrona, rev. 15 do Ferro-velho):** `"legenda": {"estilo": "frase"}` no plano e `partes` em cada fala (`[texto, início em s dentro do áudio, "forte"?]`, início na pausa da fala); frase inteira, tempo de leitura (0,8 s + 45 ms/letra), 2 linhas em pirâmide, sombra macia, `"pos": "alto"` sobe a fala; gera também `out/<saida>-legendas.srt`. Falas podem ter `ganho` (dB) na trilha.
+
+### Efeitos por tempo (`"efeitos"` no plano → `pipeline/cinema.py --efeitos`)
+`{"tipo": "tom", "de", "ate", "rgb", "sat", "rampa"}` cor de um ato; `{"tipo": "tremor", "golpes": true, "forca"}` treme 0,25 s em cada golpe de `acao.golpes`. Uma vinheta só: a do look (não pôr outra no HTML).
 
 ## Ordem de trabalho (pouco token)
 1. Roteiro → plano JSON (planos com `nota`, falas). Voz: ElevenLabs, cada fala num arquivo.
