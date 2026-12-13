@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 13/12 Bruno: EP44 final (1080×1920, voz real) + capa v5 "80% NA MORDIDA / E O BRAÇO?" (grupo EQUIPAMENTO, centro; cena 44 em `capa3d.js`: só o Colete de Receptor, mão no braço) em `referencias/capas/finais/ep44.jpg`.
 - 13/12 Bruno: EP44 roteiro aprovado (Bruno, no chat) para o final.
 - 13/12 Bruno: EP44: voz real nova (ElevenLabs Tygas 13/12, 2:03, tempos alinhados).
 - 13/12 Bruno: EP44: sem "olhar para os lados" no vídeo inteiro (Bob_LookLeft/Right abaixava o corpo e lia como sentar); no lugar, personagem parado (mesmo tempo).

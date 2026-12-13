@@ -57,6 +57,14 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 44 Roupa (B42.22) — o gancho do vídeo: só o Colete de Receptor do jogo (sem jaqueta, braço de fora) e a mão no braço (Bob_EmotePainRightArm)
+  '44': () => { const [x, z] = A(0, 0), SV = PZ.SOBREVIVENTE;
+    const v = PZ.vestir(S, 'colete', 'M_catchervest', 'vest_catchervest_blue', { folga: [1.12, 1.18] }); v.visible = true;
+    S.pz.meshes.wear0.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false;
+    S.pz.meshes.body.material.map = PZ.texture([SV.skin, ...SV.layers.slice(0, 2), 'brownshoes'], { masks: [], seed: SV.seed, size: 1024, hd: true });
+    pose(S, { x, z, ry: +(new URLSearchParams(location.search).get('ry') ?? .5), clip: ['s_painarm', +(new URLSearchParams(location.search).get('f') ?? 40), false] });
+    S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false;
+    fit([S], .82); },
   // 43 Mochila (B42.22) — Mochila Militar (ALICE) do jogo nas costas, de 3/4 de costas para a mochila aparecer; sem a mochila padrão do SOBREVIVENTE
   '43': () => { const [x, z] = A(0, 0); const v = PZ.vestir(S, 'alice', 'M_alicepack', 'alicepack_green'); v.visible = true;
     if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false;

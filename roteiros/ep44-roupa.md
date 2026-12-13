@@ -2,7 +2,7 @@
 ep: 44
 tema: Roupa
 responsavel: bruno
-status: aprovado
+status: final
 nicho: Interior da casa
 build: B42.22
 fatos: [rou-cobre, rou-tabela, cost-defesa, rou-combate, arm-desconforto-soma, temp-roupa, rou-tecido, cost-segurou-furou, rou-peso-vestida, rou-lenta-peso, rou-desconforto-soma, rou-capacete, rou-visao, rou-conjunto-bombeiro, rou-conjunto-militar]
