@@ -85,6 +85,7 @@ export function takesDoPlano(plano, CAM, k = {}) {
   return plano.planos.map((pl, i) => {
     const tipo = pl.camera; if (!CAM[tipo]) throw new Error(`plano ${i}: câmera "${tipo}" não existe (${Object.keys(CAM).join(', ')})`);
     const p = { ...PADRAO[tipo], ...pl };
-    return (lf, f, len) => { CAM[tipo](lf, f, len, p); if (pl.preto && k.preto) k.preto(sm((lf - (len - pl.preto)) / 40)); };
+    // dura (s, opcional; 13/12): o movimento da câmera dura isso e depois segura parado até o corte (respiro antes do preto)
+    return (lf, f, len) => { CAM[tipo](lf, f, pl.dura ? Math.min(len, Math.round(pl.dura * 30)) : len, p); if (pl.preto && k.preto) k.preto(sm((lf - (len - pl.preto)) / 40)); };
   });
 }

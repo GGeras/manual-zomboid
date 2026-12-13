@@ -1,5 +1,5 @@
 # Trilha do curta "Ferro-velho" (13/12): só sons do jogo (catálogo, assets/sfx) + música do jogo, nos tempos de epferro.plano.json e epferro.js.
-# Sem fala. Uso (na pasta projeto/):  python epferro.sfx.py   -> out/ferro-sfx.wav (-16 LUFS, pico -1,5 dBTP, música -33 LUFS)
+# rev. 6: abertura com as falas dele (pensamento; voz provisória Piper em out/ferro-voz/{id}.wav) e o rotor do helicóptero longe. Uso (na pasta projeto/):  python epferro.sfx.py   -> out/ferro-sfx.wav (-16 LUFS, pico -1,5 dBTP, música -33 LUFS)
 import subprocess, os, re, json
 PLANO = json.load(open('epferro.plano.json', encoding='utf-8'))
 S = 'assets/sfx/'
@@ -10,9 +10,10 @@ END = (round((PLANO['fim'] + .3) * F) + 24) / F
 q = lambda plano, lf, ataque=0: round((CUT[plano] + lf) / F - ataque, 3)
 g = lambda quadro, ataque=0: round(quadro / F - ataque, 3)
 AT = .2                                            # áudio 0,2 s depois da imagem (doc 16)
-# linha do tempo = epferro.js (linha())
-UP, ALARME = CUT[3] + 20, CUT[4] + 20
-WIPE, SUSTO, ALIVIO = UP + 62, ALARME + 3, CUT[6] + 30
+# linha do tempo = epferro.js (linha()); rev. 6: os planos "intro" (abertura) vêm antes, NI = quantos, T0 = onde a história de antes começa
+NI = sum(1 for p in PLANO['planos'] if p.get('intro')); T0 = T[NI]
+UP, ALARME = CUT[NI + 3] + 20, CUT[NI + 4] + 20
+WIPE, SUSTO, ALIVIO = UP + 62, ALARME + 3, CUT[NI + 6] + 30
 HITS = [12, 9, 8]   # rev. 5: golpes de uma mão do jogo (epferro.js ATQ/HITS)
 # a luta (rev. 3) vem de plano.acao, igual ao epferro.js: golpes, calma e os deslocamentos dele (passos no chão)
 A = PLANO['acao']; QF = lambda s: round((s + .3) * F) - 3
@@ -38,9 +39,10 @@ ALARME_ARQ = next((f for f in ('Veiculos/vehicle_car_alarm_01.wav', 'Veiculos/ve
 # as cigarras (agudas, em loop), a catraca da chave em loop de 4 s e os 16 passos de zumbi em série; o fundo é o vento do jogo (grave)
 SONS = [
   ('Agricultura e Pesca/ambientOutsideWindyDay.ogg', 0, 6, END, 0, True),
-  ('Ambiente e Clima/ambientOutsideDayBirds.ogg', 0, -4, 14, 0, False),
+  ('Ambiente e Clima/ambientOutsideDayBirds.ogg', 0, -4, min(T0 + 14, 27.5), 0, False),   # rev. 7: o arquivo tem 27,8 s (não corta seco)
+  ('Personagem/BH_MalePlayer_SubtleReliefSigh_03.ogg', .25, -13, None, 0, False),   # rev. 6: alívio com a bateria na mão
 ] + [(f'Casa e Construcao/player_building_wrench_{n}.ogg', t, db, None, 0, False) for n, t, db in [
-    ('start_01', 1.4, -20), ('end_01', 3.3, -21), ('start_01', 6.0, -21), ('end_01', 9.1, -20), ('start_01', 10.9, -22)]] + [
+    ('start_01', T0 + 1.4, -20), ('end_01', T0 + 3.3, -21), ('start_01', T0 + 6.0, -21), ('end_01', T0 + 9.1, -20), ('start_01', T0 + 10.9, -22)]] + [
   ('Personagem/BH_MalePlayer_ExerciseGrunts_03.ogg', g(UP + 24, -AT), -15, None, 0, False),
   ('Personagem/BH_MalePlayer_SubtleReliefSigh_03.ogg', g(WIPE + 14, -AT), -13, None, 0, False),
   ('Personagem/BH_MalePlayer_HeavyBreathingHigh_01.ogg', g(SUSTO + 8, -AT), -16, 3.2, 0, False),
@@ -55,11 +57,18 @@ for n, k in enumerate(KILLS):   # golpe: chiado da chave, pancada na cabeça, co
              (f'Zumbis/zombiehit{n + 1}.wav', g(k + 2, -AT), -13, None, 0, False), ('Combate/splat1.wav', g(k + 26, -AT), -17, None, 0, False)]
 SONS += [('Personagem/BH_MalePlayer_HeavyBreathingLow_02.ogg', g(CALMA, -AT), -14, 3.4, 0, False), ('Personagem/BH_MalePlayer_SubtleReliefSigh_01.ogg', g(CALMA + 80, -AT), -13, None, 0, False)]
 # a horda: gemidos que crescem na subida da câmera
-SONS += [(z, round(CUT[-1] / F + 1.6 + k * .55, 3), -22 + min(k, 10) * .8, None, 0, False) for k, z in enumerate(['Zumbis/zombierand2.wav', 'Zumbis/zombierand5.wav',
+SONS += [(z, round(CUT[-1] / F + 1.6 + k * .55, 3), -23.5 + min(k, 10) * .8, None, 0, False) for k, z in enumerate(['Zumbis/zombierand2.wav', 'Zumbis/zombierand5.wav',
     'Zumbis/zombierand7.wav', 'Zumbis/fzombierand1.wav', 'Jogo B42/zombie_vocal_B_aggro_V2_03.ogg', 'Zumbis/PZ_MaleZombie_02.wav', 'Zumbis/zombierand2.wav',
     'Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', 'Zumbis/PZ_Female_zombie_01.wav', 'Zumbis/zombierand7.wav', 'Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 'Zumbis/zombierand5.wav'])]
 if ALARME_ARQ: SONS.append((ALARME_ARQ, g(ALARME, -AT), -10, END - ALARME / F, 0, True))
 else: print('AVISO: alarme de carro do jogo ainda não extraído (assets/sfx/Veiculos/vehicle_car_alarm_01.*): trilha sem alarme')
+# rev. 6: o helicóptero (o mesmo sobrevoo do jogo do curta da cabana, chopper2) passa LONGE: só a parte em que ele ainda está chegando, abafado
+# (passa-baixa: a distância come os agudos); rev. 7: já audível quando ele levanta os olhos (00:10,8) e vai sumindo enquanto ele diz "é longe";
+# fora do sidechain (é o som da história do momento); nunca aparece (no jogo ele é só som)
+IN = A.get('intro', {})
+ROTOR = (S + 'Gerador e Helicoptero/chopper2.ogg', IN.get('rotor', 8.6) + AT, 11.5)
+FALAS = [(x['id'], x['t']) for x in PLANO.get('falas', [])]
+VENTO_SOBE = 14
 ins, fil = [], []
 for k, (f, t, db, d, ss, rep) in enumerate(SONS):
     p = S + f; assert os.path.exists(p), p
@@ -67,21 +76,47 @@ for k, (f, t, db, d, ss, rep) in enumerate(SONS):
     d = min(d, END - t) if d else None
     cut = f'atrim={ss}:{ss + d},asetpts=PTS-STARTPTS,afade=t=out:st={max(0, d - .35):.3f}:d=0.35,' if d else (f'atrim=start={ss},asetpts=PTS-STARTPTS,' if ss else '')
     ms = int(max(0, t) * 1000)
-    fil.append(f'[{k}:a]aresample=48000,aformat=channel_layouts=stereo,{cut}volume={db}dB,adelay={ms}|{ms}[a{k}]')
+    vol = f'volume={db}dB'
+    if k == 0:   # rev. 7: o vento sobe no trabalho quieto (depois da última fala até o alarme): antes o trecho ficava em ~-36 dB (padrão: janela de 3 s >= -24 LUFS)
+        a0, b0 = T0 + 3.4, ALARME / F; vol = f"volume='pow(10,({db}+{VENTO_SOBE}*min(1,max(0,min((t-{a0:.2f})/2.5,({b0:.2f}-t)/1.5))))/20)':eval=frame"
+    fil.append(f'[{k}:a]aresample=48000,aformat=channel_layouts=stereo,{cut}{vol},adelay={ms}|{ms}[a{k}]')
 n = len(SONS)
-MUS = 'assets/music/IntenseAmbient.ogg'; ins += ['-i', MUS]   # música do jogo, entra depois da buzina
+ins += ['-i', ROTOR[0]]; ir = n
+fil.append(f"[{ir}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=7:{7 + ROTOR[2]},asetpts=PTS-STARTPTS,lowpass=f=650,lowpass=f=900,"
+           f"afade=t=in:d=1.8,afade=t=out:st=5.5:d={ROTOR[2] - 5.5}:curve=qsin,volume=0dB,adelay={int(ROTOR[1] * 1000)}|{int(ROTOR[1] * 1000)}[rot]")
+VOZ = []
+for k, (fid, t) in enumerate(FALAS):
+    ins += ['-i', f'out/ferro-voz/{fid}.wav']; VOZ.append((ir + 1 + k, t))
+MUS = 'assets/music/IntenseAmbient.ogg'; ins += ['-i', MUS]; im = ir + 1 + len(FALAS)   # música do jogo, entra depois da buzina
 def _lufs(p, t=None):
     r = subprocess.run(['ffmpeg', '-hide_banner'] + (['-t', str(t)] if t else []) + ['-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
 fil.append(''.join(f'[a{k}]' for k in range(n)) + f'amix=inputs={n}:normalize=0:duration=longest,apad=whole_dur={END},atrim=0:{END},'
-           'highpass=f=35,lowpass=f=14000,acompressor=threshold=-24dB:ratio=4:attack=15:release=400:makeup=1[s]')
+           'highpass=f=35,lowpass=f=14000,acompressor=threshold=-24dB:ratio=4:attack=15:release=400:makeup=1[s0]')
+# vozes (rev. 7): o volume delas sai da trilha SEM voz. Antes cada fala ia a -17 LUFS antes da normalização e puxava o filme inteiro
+# para baixo (de 00:22 a 00:36 ficava em ~-40 dB). Agora: 1º mix sem voz -> ganho que leva o filme a -16 LUFS; a voz entra para ficar em
+# ~-17 LUFS depois desse ganho; o resto abaixa embaixo dela (sidechain); de-esser na voz provisória (sibilantes)
+BASE = list(fil)
+def mixa(vg):
+    F2 = list(BASE)
+    if vg is not None and VOZ:
+        for k, (i, t) in enumerate(VOZ):
+            g = vg - _lufs(f'out/ferro-voz/{FALAS[k][0]}.wav'); ms = int(t * 1000)
+            F2.append(f'[{i}:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=90,deesser=i=0.5,volume={g:.2f}dB,adelay={ms}|{ms}[v{k}]')
+        F2.append(''.join(f'[v{k}]' for k in range(len(VOZ))) + f'amix=inputs={len(VOZ)}:normalize=0:duration=longest,apad=whole_dur={END},atrim=0:{END},asplit=2[vz][vsc]')
+        F2.append('[s0][vsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=600[s1];[s1][vz][rot]amix=inputs=3:normalize=0[s]')   # rotor fora do sidechain: é o som da história
+    else: F2.append('[s0][rot]amix=inputs=2:normalize=0[s]')
+    return F2
 TM = ALARME / F + AT
-fil.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{END},volume={-33 - _lufs(MUS, END):.2f}dB,"
-           f"volume='if(lt(t,{TM:.2f}),0,1)':eval=frame,afade=t=in:st={TM:.2f}:d=2.5,afade=t=out:st={FIM - 1:.2f}:d=2.4[m]")
-fil.append(f'[s][m]amix=inputs=2:normalize=0,afade=t=out:st={FIM:.2f}:d=1.4:curve=qsin,alimiter=limit=0.84:attack=3:release=60[o]')
+MUSF = (f"[{im}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{END},volume={-33 - _lufs(MUS, END):.2f}dB,"
+           f"volume='if(lt(t,{TM:.2f}),0,1)':eval=frame,afade=t=in:st={TM:.2f}:d=2.5,afade=t=out:st={FIM - 1:.2f}:d=2.4[m]",
+        f'[s][m]amix=inputs=2:normalize=0,afade=t=out:st={FIM:.2f}:d=1.4:curve=qsin,alimiter=limit=0.84:attack=3:release=60:level=0[o]')
 os.makedirs('out', exist_ok=True); TMP = 'out/ferro-mix-bruto.wav'
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *ins, '-filter_complex', ';'.join(fil), '-map', '[o]', '-t', str(END), '-ar', '48000', TMP], check=True)
-med = subprocess.run(['ffmpeg', '-hide_banner', '-i', TMP, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
-I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', med)[-1]); ga = -16 - I
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', TMP, '-af', f'volume={ga:.2f}dB,lowpass=f=15000,alimiter=limit=0.7:attack=1:release=50:level=disabled', '-ar', '48000', 'out/ferro-sfx.wav'], check=True)
-os.remove(TMP); print(f'ok: out/ferro-sfx.wav ({END:.1f} s; mix {I:.1f} LUFS -> ganho {ga:+.1f} dB)')
+def roda(vg):
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *ins, '-filter_complex', ';'.join(mixa(vg) + list(MUSF)), '-map', '[o]', '-t', str(END), '-ar', '48000', TMP], check=True)
+    med = subprocess.run(['ffmpeg', '-hide_banner', '-i', TMP, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', med)[-1])
+I0 = roda(None); G0 = -16 - I0             # filme sem voz -> ganho até -16 LUFS
+I = roda(-17 - G0); ga = -16 - I           # voz a ~-17 LUFS depois do ganho; ajuste fino
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', TMP, '-af', f'volume={ga:.2f}dB,lowpass=f=15000,alimiter=limit=0.75:attack=1:release=50:level=0', '-ar', '48000', 'out/ferro-sfx.wav'], check=True)
+os.remove(TMP); print(f'ok: out/ferro-sfx.wav ({END:.1f} s; sem voz {I0:.1f} LUFS, com voz {I:.1f} LUFS -> ganho {ga:+.1f} dB)')

@@ -106,6 +106,9 @@ CEU.renderOrder = -10; CEU.frustumCulled = false; scene.add(CEU);
 // ---------- quem é quem ----------
 const QF = s => Math.round((s + .3) * 30) - 3;   // segundo do plano → quadro a 30 fps (igual aos cortes: ep-core põe T + 0,2 s)
 const ACAO = window.PLANO.acao;
+// rev. 6 (abertura, mundo do curta da cabana): os planos com "intro" vêm antes da história de antes; NI = quantos, FI = quadro em que ela começa
+const NI = window.PLANO.planos.filter(p => p.intro).length, IN = ACAO.intro || {};
+let FI = 0;
 // lugares da luta (rev. 3: cada zumbi morre num lugar): P0 = a bateria; A = no corredor das carcaças (à frente); B = à esquerda, atrás da
 // picape e do sedã; C = entre a bateria e o portão da rodovia
 // rev. 5 ("posição da bateria sem sentido"): a bateria saiu do meio da lateral do carro para o chão logo à frente do para-choque, junto do
@@ -113,6 +116,9 @@ const ACAO = window.PLANO.acao;
 const LUG = { P0: W(20.5, 10.6), A: W(19.0, 16.0), B: W(17.6, 17.9), C: W(19.0, 12.0) };
 const P0 = LUG.P0;
 const RY0 = 2.88;           // rev. 5: ajoelhado de frente para a bateria, o capô aberto atrás dele
+// rev. 6 (abertura): em pé com a bateria na mão, um pouco à frente do carro; vira para o carro (capô aberto) e depois para o céu, para o lado
+// de onde vem o rotor (a mata da cabana, longe)
+const PI = W(19.6, 8.9), CARRO_V = W(22.5, 12.6), RYI = { mao: -.35, carro: Math.atan2(CARRO_V.x - PI.x, CARRO_V.z - PI.z), ceu0: -2.2, ceu1: -1.45 };
 // chave inglesa do jogo na mão direita: a malha de ARMA (weapons/1handed/Wrench.x, como o w_bat), presa no osso de arma do jogo
 // (rev. 2: a malha de item ficava solta ao lado do punho)
 // o osso de arma só fica na palma nos clipes de arma (no s_idle/s_makinglow ele anda solto): a chave vai presa na MÃO, no ponto que o
@@ -124,6 +130,16 @@ const RY0 = 2.88;           // rev. 5: ajoelhado de frente para a bateria, o cap
 const CHAVE = new THREE.Group(); { pose(S, { x: P0.x, z: P0.z, ry: 0, clip: ['s_idleaim1h', 0, true] }); S.g.visible = true; S.clip = ['s_idleaim1h', 0, true]; PZ.sync(S); S.g.updateMatrixWorld(true);
   const L = S.pz.bones.Bip01_R_Hand.matrixWorld.clone().invert().multiply(S.pz.bones.Bip01_Prop1.matrixWorld); L.decompose(CHAVE.position, CHAVE.quaternion, CHAVE.scale); CHAVE.scale.setScalar(1);
   CHAVE.add(PZ.propMesh('w_wrench')); PZ.attach(S, 'Bip01_R_Hand', CHAVE); }
+
+// rev. 6: a bateria do chão (malha do jogo, carbattery) e uma cópia dela na mão ESQUERDA na abertura (Bip01_Prop2, o osso de objeto da mão
+// esquerda do jogo: no Bob_IdleLookAtPhoto é a mão que ergue o objeto para olhar; no Bob_IdleHolding ela pende ao lado do corpo)
+let BAT_CHAO = null, BAT_MAO = null;
+{ const o = CENA.objetos.find(o => o.uid === 'f122'); let bd = .6;   // a bateria do conserto (a outra fica na sucata)
+  if (o) MAPA.C.G.children.forEach(c => { if (c.type !== 'Group') return; const d = Math.hypot(c.position.x - o.x, c.position.z - o.z); if (d < bd) { bd = d; BAT_CHAO = c; } });
+  if (BAT_CHAO) { BAT_MAO = new THREE.Group(); const b = BAT_CHAO.clone(true); b.position.set(0, 0, 0); b.rotation.set(0, 0, 0); b.updateMatrixWorld(true);
+    const cx = new THREE.Box3().setFromObject(b, true), cc = cx.getCenter(new THREE.Vector3()); b.position.sub(cc);
+    BAT_MAO.add(b); BAT_MAO.userData.base = b; BAT_MAO.visible = false; PZ.attach(S, 'Bip01_Prop2', BAT_MAO);
+    const e = new THREE.Vector3(); S.pz.bones.Bip01_Prop2.getWorldScale(e); BAT_MAO.scale.setScalar(1 / e.x); } }   // o osso vem com escala 1,86: a bateria volta ao tamanho do chão
 
 // ---------- deserto em volta (rev. 2): areia do jogo até o horizonte, a rodovia seguindo dos dois lados, pedras, feno seco e galhos ----------
 // tudo malha/sprite de chão do jogo (regra 14); o mapa ocupa os ladrilhos 0..39 × 0..31 (rodovia em j 0..5)
@@ -183,8 +199,8 @@ const POCAS_Z = [];
 // ---------- linha do tempo (quadros a 30 fps; cortes de window.__CUTS; a luta em plano.acao) ----------
 let TL = null;
 const linha = () => { if (TL) return TL; const c = window.__CUTS;
-  TL = { up: c[3] + 20, alarme: c[4] + 20, alivio: c[6] + 30, firma: QF(ACAO.firma), kills: ACAO.golpes.map(QF), calma: QF(ACAO.calma), abaixa: QF(ACAO.abaixa) };
-  TL.wipe = TL.up + 62; TL.susto = TL.alarme + 3; TL.vira = TL.alarme + 16; return TL; };
+  FI = c[NI] || 0; TL = { up: c[NI + 3] + 20, alarme: c[NI + 4] + 20, alivio: c[NI + 6] + 30, firma: QF(ACAO.firma), kills: ACAO.golpes.map(QF), calma: QF(ACAO.calma), abaixa: QF(ACAO.abaixa) };
+  TL.fi = FI; TL.wipe = TL.up + 62; TL.susto = TL.alarme + 3; TL.vira = TL.alarme + 16; return TL; };
 // rev. 5: golpes de UMA mão do jogo (1HDefault: Bob_Attack1Hand01/02/03_Hit), um por zumbi; HIT = quadro em que a chave chega à cabeça (medido)
 const ATQ = ['s_attack1h', 's_attack1h2', 's_attack1h3'], HITS = [12, 9, 8];
 // guarda de uma mão do jogo (Bob_IdleAim1Hand) e andar em guarda (Bob_WalkAim1Hand): a chave pronta, braço à frente (na 1ª pessoa aparece)
@@ -201,13 +217,15 @@ const trap = u => { u = clamp(u); const r = RAMPA, v = 1 / (1 - r); return u < r
 let MOVS = null;
 const movs = () => MOVS || (MOVS = (() => { let de = LUG.P0; return ACAO.anda.map(([s, nome, tipo]) => { const a = de, b = LUG[nome], d = Math.hypot(b.x - a.x, b.z - a.z), f0 = QF(s);
   de = b; return { a, b, d, f0, f1: f0 + Math.round(d / (VEL[tipo] * (1 - RAMPA)) * 30), tipo, ry: Math.atan2(b.x - a.x, b.z - a.z) }; }); })());
-const ondeS = f => { let p = { x: P0.x, z: P0.z, m: null, d: 0 };
+const ondeS = f => { if (f < linha().fi) return { x: PI.x, z: PI.z, m: null, d: 0 }; let p = { x: P0.x, z: P0.z, m: null, d: 0 };
   for (const m of movs()) { if (f < m.f0) break; const u = trap((f - m.f0) / (m.f1 - m.f0)); p = { x: m.a.x + (m.b.x - m.a.x) * u, z: m.a.z + (m.b.z - m.a.z) * u, m: f < m.f1 ? m : null, d: u * m.d }; }
   return p; };
 
 let TR = null;
 const TRECHOS = () => { if (TR) return TR; const t = linha(), M = movs(), L = [
-  [0, 0, f => ['s_makinglow', f, true]],
+  [0, 0, f => ['s_lookphoto', f * .8, true]],                                   // rev. 6: a bateria na mão, olhando para ela (alívio)
+  [QF(IN.ve_carro), 16, f => ['s_holding', f * .7, true]],                      // segura a bateria e olha o carro
+  [t.fi, 0, f => ['s_makinglow', f, true]],
   [t.up, 48, f => ['s_idle', f - t.up, true]],                                   // levanta devagar: 1,6 s de mistura ajoelhado → em pé
   [t.wipe, 20, f => ['s_wipe', (f - t.wipe) * .85, false]],
   [t.wipe + 95, 24, f => ['s_idle', f - t.wipe, true]],
@@ -227,7 +245,7 @@ const clipS = f => { const L = TRECHOS(); let k = 0; L.forEach((s, i) => { if (f
   const c = L[k][2](f), b = L[k][1]; if (k > 0 && f - L[k][0] < b) { const p = L[k - 1][2](f); c[4] = [p[0], p[1], p[2], 1 - sm((f - L[k][0]) / b), 0, false, p[3] || null]; }
   // virar parado (rev. 3, "girando no próprio eixo duro"): enquanto o corpo vira sem andar, entram passos do s_walkslow (pé de apoio troca)
   const gr = Math.abs(ang(ryS(f + 1) - ryS(f - 1))) / 2;
-  if (!ondeS(f).m && !/^s_attack/.test(c[0]) && gr > .006) { const w = clamp((gr - .006) * 30) * .8; if (!c[4] || c[4][3] < w) c[4] = ['s_walkslow', ryS(f) * 9, true, w]; }
+  if (Math.abs(f - linha().fi) > 2 && !ondeS(f).m && !/^s_attack/.test(c[0]) && gr > .006) { const w = clamp((gr - .006) * 30) * .8; if (!c[4] || c[4][3] < w) c[4] = ['s_walkslow', ryS(f) * 9, true, w]; }
   return c; };
 
 // ---------- os 3 zumbis: saem depois do alarme, cada um de um lado, e chegam a ele no lugar de cada golpe ----------
@@ -262,9 +280,14 @@ const ryKeys = () => RYK || (RYK = (() => { const t = linha(), M = movs(), Zs = 
     if (i < 3) K.push([t.kills[i] - HITS[i] - 8, para(m.b, Zs[i].fim), 8]); else K.push([m.f1 - 6, RY0, 18]); });
   K.push([t.calma + 24, para(LUG.C, { x: (LUG.A.x + LUG.B.x) / 2, z: (LUG.A.z + LUG.B.z) / 2 }), 44]);   // calma: vira para os corpos
   return K.sort((a, b) => a[0] - b[0]); })());
-const ryS = f => { let ry = RY0; for (const [f0, alvo, d] of ryKeys()) ry += ang(alvo - ry) * sm((f - f0) / d); return ry; };
+const ryIntro = f => { let ry = RYI.mao; for (const [s, alvo, d] of [[IN.ve_carro, RYI.carro, 24], [IN.olha_ceu - .3, RYI.ceu0, 26], [IN.acompanha, RYI.ceu1, 60]]) ry += ang(alvo - ry) * sm((f - QF(s)) / d); return ry; };
+const ryS = f => { if (f < linha().fi) return ryIntro(f); let ry = RY0; for (const [f0, alvo, d] of ryKeys()) ry += ang(alvo - ry) * sm((f - f0) / d); return ry; };
 // a cabeça procura em volta na calma (por cima da animação: h.olhar)
-const olharS = f => { const t = linha(); return sm((f - t.calma - 70) / 20) * (1 - sm((f - movs()[3].f0 + 12) / 16)) * Math.sin((f - t.calma - 70) / 20) * .7; };
+// rev. 6: na abertura a cabeça sobe para o céu (h.olharY) e segue o som (h.olhar); quando se acalma, baixa os olhos
+const olharYS = f => f >= linha().fi ? 0 : -(1 - sm((f - QF(IN.ve_carro)) / 16)) * .3 + sm((f - QF(IN.olha_ceu)) / 14) * (1 - sm((f - QF(IN.calmo)) / 30) * .75) * .75;
+// rev. 7: no 1º plano a cabeça vai para a bateria erguida na mão esquerda (olhava para a frente) e baixa os olhos para ela
+const olharIS = f => f >= linha().fi ? 0 : (1 - sm((f - QF(IN.ve_carro)) / 16)) * .55 + sm((f - QF(IN.acompanha)) / 50) * .35 - sm((f - QF(IN.calmo)) / 40) * .35;
+const olharS = f => { const t = linha(); if (f < t.fi) return olharIS(f); return sm((f - t.calma - 70) / 20) * (1 - sm((f - movs()[3].f0 + 12) / 16)) * Math.sin((f - t.calma - 70) / 20) * .7; };
 
 // ---------- a horda (o alarme chama) ----------
 // rev. 4 ("organize em grupos, quantidades e velocidades diferentes, não parecer que spawnou do nada"): grupos de tamanhos e passos diferentes
@@ -320,8 +343,8 @@ let PS = P0;
 const mundo = f => { const t = linha(), c = window.__CUTS; MAPA.atualizar(f);
   LONGE = sm((f - c[c.length - 1] - 60) / 150); tarde(); rolar(f);
   const e = ondeS(f); PS = { x: e.x, z: e.z };
-  RY = ryS(f); S.g.visible = true; pose(S, { x: PS.x, z: PS.z, ry: RY, clip: clipS(f) }); S.olhar = olharS(f);
-  if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; CHAVE.visible = true; PZ.apoiar(S, 0); semCabeca(false); S.g.updateMatrixWorld(true);
+  RY = ryS(f); S.g.visible = true; S.olharY = olharYS(f); pose(S, { x: PS.x, z: PS.z, ry: RY, clip: clipS(f) }); S.olhar = olharS(f);
+  if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; const abre = f < t.fi; CHAVE.visible = !abre; if (BAT_MAO) BAT_MAO.visible = abre; if (BAT_CHAO) BAT_CHAO.visible = !abre; PZ.apoiar(S, 0); semCabeca(false); S.g.updateMatrixWorld(true);
   CABECA = S.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()).sub(S.pz.bones.Bip01_Neck.getWorldPosition(new THREE.Vector3()));
   const mortos = t.kills.filter(k => f >= k).length; sujar(mortos);
   Z.forEach(z => { z.g.visible = false; }); POCAS.forEach(m => { m.visible = false; });
@@ -348,5 +371,5 @@ const grao = f => { let r = (Math.floor(f) * 2654435761) >>> 0; const d = GI.dat
   for (let i = 0; i < d.length; i += 4) { r ^= r << 13; r ^= r >>> 17; r ^= r << 5; const v = (r >>> 0) & 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } GX.putImageData(GI, 0, 0); };
 const CAM = criarCameras({ mundo, olhar, cabeca, semCabeca, get ry() { return RY; }, treme: a => { TREME = a; }, zumbi: (f, i) => zEm(i, f), ponto: a => { const w = W(a[0], a[2]); return V(w.x, a[1], w.z); } });
 const TAKES = takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } });
-window.__ferro = { MAPA, CENA, S, CHAVE, W, zEm, ondeS, HORDA };   // conferência no navegador
+window.__ferro = { MAPA, CENA, S, CHAVE, W, zEm, ondeS, HORDA, BAT_MAO, BAT_CHAO, PI };   // conferência no navegador
 run(TAKES.map((fn, i) => (lf, f, len, c) => { if (i < TAKES.length - 1) PRETO.style.opacity = 0; fn(lf, f, len, c); grao(f); }));

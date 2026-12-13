@@ -4,7 +4,7 @@
  "roteiro": "roteiros/curta-ferro-velho.md",
  "fps": 15,
  "look": "por-do-sol",
- "fim": 51,
+ "fim": 72.0,
  "saida": "ferro",
  "html": "epferro.html",
  "trilha": "epferro.sfx.py",
@@ -13,6 +13,54 @@
  "planos": [
   {
    "t": 0,
+   "intro": true,
+   "camera": "frente",
+   "dist": [
+    2.3,
+    1.85
+   ],
+   "lado": 0.35,
+   "altura": 1.45,
+   "alvoY": 1.3,
+   "lente": 40,
+   "mao": 0.004,
+   "nota": "abertura: ele com a bateria na mão, alívio (\"Consegui... essa bateria ainda tem carga.\")"
+  },
+  {
+   "t": 4.2,
+   "intro": true,
+   "camera": "fixo",
+   "olho": [
+    17.4,
+    1.9,
+    7.05
+   ],
+   "olho2": [
+    17.65,
+    1.8,
+    7.3
+   ],
+   "alvoY": 1.15,
+   "lente": 36,
+   "mao": 0.004,
+   "nota": "olha o carro de capô aberto: quase pronto (\"Dá pra chegar na cabana antes de escurecer...\")"
+  },
+  {
+   "t": 10.0,
+   "intro": true,
+   "camera": "rosto",
+   "dist": [
+    1.35,
+    1.15
+   ],
+   "lado": 0.4,
+   "sobe": -0.32,
+   "alvoDesce": -0.22,
+   "lente": 34,
+   "nota": "um rotor ao longe: levanta os olhos para o céu, acompanha o som e se tranquiliza (\"Helicóptero... indo pra lá. Mas é longe...\")"
+  },
+  {
+   "t": 17.0,
    "camera": "longe",
    "dist": [
     22,
@@ -22,23 +70,24 @@
     12,
     8
    ],
-   "nota": "o ferro-velho na beira da rodovia, no meio do deserto, no fim de tarde: carcaças, pneus, sucata e carros bons; ele ajoelhado na bateria"
+   "nota": "o ferro-velho na beira da rodovia, no meio do deserto, no fim de tarde: carcaças, pneus, sucata e carros bons; ele ajoelhado na bateria (rev. 7: câmera do lado das carcaças; antes ficava em cima do galpão e o telhado cortava o canto do quadro)",
+   "rumo": -2.73
   },
   {
-   "t": 5,
+   "t": 22.0,
    "camera": "lado",
    "lado": [
-    4.6,
-    3.9
+    5.0,
+    4.4
    ],
-   "frente": 0.2,
+   "frente": 1.5,
    "sobe": 1.5,
-   "alvoY": 0.45,
-   "lente": 36,
-   "nota": "ajoelhado com a chave inglesa, caixa de ferramentas ao lado, o carro atrás"
+   "alvoY": 0.55,
+   "lente": 32,
+   "nota": "ajoelhado com a chave inglesa, caixa de ferramentas ao lado, o carro atrás (rev. 7: a cabeça saía pelo canto esquerdo)"
   },
   {
-   "t": 9.5,
+   "t": 26.5,
    "camera": "olhos",
    "pitch": -1.05,
    "frente": 0.1,
@@ -48,20 +97,20 @@
     [
      20,
      30,
-     0.5,
+     -1.3,
      0.75
     ],
     [
      62,
      28,
-     -0.5,
+     1.3,
      -0.75
     ]
    ],
-   "nota": "1ª pessoa: as mãos com a chave e a bateria no chão; olha as carcaças; volta"
+   "nota": "1ª pessoa: as mãos com a chave e a bateria no chão; olha as carcaças; volta (rev. 7: olhava o deserto vazio; agora o carro de capô aberto e as carcaças)"
   },
   {
-   "t": 13,
+   "t": 30.0,
    "camera": "frente",
    "dist": [
     3.0,
@@ -79,18 +128,18 @@
    "nota": "levanta devagar e enxuga a testa"
   },
   {
-   "t": 18.5,
+   "t": 35.5,
    "camera": "rosto",
    "nota": "o alarme do carro dispara, os faróis piscam; ele se assusta"
   },
   {
-   "t": 21.5,
+   "t": 38.5,
    "camera": "zumbi",
    "zumbi": 0,
    "nota": "pelos olhos de um zumbi: sai do meio das carcaças até ele"
   },
   {
-   "t": 24.5,
+   "t": 41.5,
    "camera": "andando",
    "pitch": -0.55,
    "balanco": 0.04,
@@ -103,7 +152,7 @@
    "desvio": 0.0
   },
   {
-   "t": 30.2,
+   "t": 47.2,
    "camera": "cima",
    "rumo": -1.15,
    "atras": 2.9,
@@ -120,7 +169,7 @@
    "nota": "2º zumbi (rev. 4): 3ª pessoa por cima, alta e inclinada; ele vai até o zumbi que saiu do galpão e golpeia"
   },
   {
-   "t": 33.4,
+   "t": 50.4,
    "camera": "zumbi",
    "zumbi": 2,
    "atras": 2.3,
@@ -134,7 +183,7 @@
    "nota": "3º zumbi, vindo do portão: por trás do zumbi, ele corre de frente para a câmera e golpeia"
   },
   {
-   "t": 36.4,
+   "t": 53.4,
    "camera": "fixo",
    "olho": [
     17.6,
@@ -147,7 +196,7 @@
    "nota": "os três no chão, cada um num lugar, sangue no chão e na roupa; respira, olha em volta e volta para a bateria"
   },
   {
-   "t": 39.4,
+   "t": 56.4,
    "camera": "longe",
    "dist": [
     2.8,
@@ -168,42 +217,86 @@
    "curva": "suave",
    "preto": 75,
    "recuo": 0,
-   "nota": "ele se abaixa para pegar a bateria; a câmera sobe com ele no centro: grupos de zumbis de todos os lados, de tamanhos e passos diferentes, chegam à cerca e pelo portão; preto",
-   "rumo": 1.5708
+   "nota": "ele se abaixa para pegar a bateria; a câmera sobe com ele no centro: grupos de zumbis de todos os lados, de tamanhos e passos diferentes, chegam à cerca e pelo portão; preto (rev. 6: o movimento dura \"dura\" s e segura parado 4 s antes do preto: respiro para a imagem da cabana por cima)",
+   "rumo": 1.5708,
+   "dura": 11.6
   }
  ],
- "falas": [],
+ "falas": [
+  {
+   "id": "a0",
+   "voz": "a",
+   "t": 0.9,
+   "texto": "Consegui... essa bateria ainda tem carga.",
+   "layout": "~ Consegui...:n / essa bateria ainda tem carga.:n"
+  },
+  {
+   "id": "a1",
+   "voz": "a",
+   "t": 4.8,
+   "texto": "Dá pra chegar na cabana antes de escurecer. Tomara que eles já estejam lá.",
+   "layout": "Dá pra chegar na cabana:n / antes de escurecer.:n / Tomara que eles:n / já estejam lá.:n"
+  },
+  {
+   "id": "a2",
+   "voz": "a",
+   "t": 11.4,
+   "texto": "Helicóptero... indo pra lá.",
+   "layout": "Helicóptero...:g / indo pra lá.:n"
+  },
+  {
+   "id": "a3",
+   "voz": "a",
+   "t": 14.2,
+   "texto": "Mas é longe. Eles não vão achar ninguém na cabana.",
+   "layout": "Mas é longe.:n / Eles não vão achar:n / ninguém na cabana.:n"
+  }
+ ],
  "acao": {
   "_nota": "tempos da luta em segundos do plano (como 't'); epferro.js e epferro.sfx.py leem daqui",
-  "firma": 25.9,
+  "firma": 42.9,
   "golpes": [
-   29.3,
-   32.5,
-   35.9
+   46.3,
+   49.5,
+   52.9
   ],
   "anda": [
    [
-    26.1,
+    43.1,
     "A",
     "anda"
    ],
    [
-    30.0,
+    47.0,
     "B",
     "anda"
    ],
    [
-    33.2,
+    50.2,
     "C",
     "corre"
    ],
    [
-    38.6,
+    55.6,
     "P0",
     "anda"
    ]
   ],
-  "calma": 36.7,
-  "abaixa": 40.2
+  "calma": 53.7,
+  "abaixa": 57.2,
+  "intro": {
+   "_nota": "abertura (rev. 6): ele com a bateria na mão; tempos em s do plano",
+   "ve_carro": 4.6,
+   "rotor": 8.6,
+   "olha_ceu": 10.8,
+   "acompanha": 12.6,
+   "calmo": 14.6
+  }
+ },
+ "vozes": {
+  "a": {
+   "estilo": "firme",
+   "arquivo": "out/ferro-voz/{id}.wav"
+  }
  }
 }

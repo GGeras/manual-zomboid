@@ -287,12 +287,16 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
     // (no eixo lateral do corpo, em volta da junta): local' = pai⁻¹ · giro · pai · local
     if (h.inclina && INCLINA[b.name]) { par.matrixWorld.decompose(_p, _q, _s); _ax.set(1, 0, 0).applyQuaternion(h.g.quaternion); _qi.setFromAxisAngle(_ax, h.inclina * INCLINA[b.name]);
       b.quaternion.premultiply(_q.clone().invert().multiply(_qi).multiply(_q)); }
+    // h.olharY (rad, + = para cima; 13/12): ergue ou baixa só o pescoço e a cabeça POR CIMA da animação (olhar o céu sem mexer os braços)
+    if (h.olharY && OLHARY[b.name]) { par.matrixWorld.decompose(_p, _q, _s); _ax.set(1, 0, 0).applyQuaternion(h.g.quaternion); _qi.setFromAxisAngle(_ax, -h.olharY * OLHARY[b.name]);
+      b.quaternion.premultiply(_q.clone().invert().multiply(_qi).multiply(_q)); }
     b.updateMatrix(); b.matrixWorld.multiplyMatrices(par.matrixWorld, b.matrix);
     if (h.olhar && OLHAR[b.name]) { _p.setFromMatrixPosition(b.matrixWorld); _m.makeRotationY(h.olhar * OLHAR[b.name]); _m.setPosition(_p.clone().sub(_p.clone().applyMatrix4(_m)));
       b.matrixWorld.premultiply(_m); } } }
 // h.olhar (radianos): vira a cabeça para os lados POR CIMA da animação do jogo (procurar olhando em volta no modo de busca).
 // Dividido entre peito, pescoço e cabeça como no corpo de verdade; gira em volta do eixo vertical do mundo, no lugar de cada osso.
 const OLHAR = { Bip01_Spine1: .2, Bip01_Neck: .35, Bip01_Head: .45 };
+const OLHARY = { Bip01_Spine2: .15, Bip01_Neck: .35, Bip01_Head: .5 };
 // h.inclina (rad, + = para a frente): curva o tronco POR CIMA da animação do jogo (ação lean do engine), dividida pela coluna
 const INCLINA = { Bip01_Spine: .3, Bip01_Spine1: .45, Bip01_Neck: .25 }, _ax = new THREE.Vector3(), _qi = new THREE.Quaternion();
 export function sync(h) { if (!h.g.visible) return; h.g.updateMatrixWorld(true); const { order, s } = h.pz;
