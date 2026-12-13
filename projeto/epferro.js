@@ -148,10 +148,13 @@ const CUT = m => window.__CUTS[window.PLANO.planos.findIndex(p => p.marca === m)
 // A = o 1º vem pelo corredor entre as carcaças (sul); B = o 2º vem pela passagem entre os carros do oeste (antes saía de dentro do galpão);
 // C = o 3º entra pelo portão da rodovia. Cada corpo cai longe do caminho seguinte dele
 const LT = ACAO.lugares, LUG = Object.fromEntries(Object.entries(LT).map(([k, [i, j]]) => [k, W(i, j)]));
+// rev. 16 (Bruno: "retocar a distância entre os zumbis e o personagem nos 3 takes"): chegam a 0,95–0,98 m (eram 0,72–0,8: medido, o peito dele
+// ficava a 0,35–0,64 m da cabeça do zumbi; agora 0,56–0,84 m e a chave chega a 2–14 cm da cabeça no golpe). O 2º chega pela direção em que ele
+// anda (B mudou no plano; ele andava 17–28° de lado para o zumbi, 00:40)
 const ROTAS = [   // [caminho em ladrilhos], lugar do golpe, ângulo de chegada em volta dele (rad, 0 = +z), distância, velocidade (m/s), morte
-  { pts: [[18.6, 24.5], [18.9, 19.0]], lug: 'A', a: -.1, r: .8, v: 1.05, morte: 'z_death' },
-  { pts: [[10.5, 10.85], [16.4, 10.95]], lug: 'B', a: -2.15, r: .72, v: 1.1, morte: 'z_deathleft' },
-  { pts: [[18.2, 3.2], [18.2, 6.0]], lug: 'C', a: Math.PI, r: .74, v: 1.0, morte: 'z_death' }];
+  { pts: [[18.6, 24.5], [18.9, 19.0]], lug: 'A', a: -.1, r: .98, v: 1.05, morte: 'z_death' },
+  { pts: [[10.5, 10.85], [16.4, 10.95]], lug: 'B', a: -2.4, r: .95, v: 1.1, morte: 'z_deathleft' },
+  { pts: [[18.2, 3.2], [18.2, 6.0]], lug: 'C', a: Math.PI, r: .95, v: 1.0, morte: 'z_death' }];
 const P0 = LUG.P0;
 // rev. 8 ("no fim ele pega a bateria com as duas mãos e vai até um veículo"): V = ao lado do capô aberto do carro que ele conserta
 LUG.V = W(VEI[0], VEI[1]); const FRENTE_V = { x: 523, z: 510.8 };   // o meio do para-choque, onde fica o capô aberto
@@ -348,7 +351,7 @@ let TW = null; const trabalho = f => { if (!TW) { TW = [0]; for (let i = 1; i < 
 // golpes de uma mão do jogo [clipe, quadro em que a chave chega à cabeça]; rev. 11 (Bruno, 00:44: "2 ou 3 golpes para matar o 3º"): o 3º leva
 // golpe de lado, de volta e o de cima, que derruba
 const ATQ = { s_attack1h: 12, s_attack1h2: 9, s_attack1h3: 8 };
-const golpeDe = (z, n) => { const c = z === 2 ? ['s_attack1h3', 's_attack1h2', 's_attack1h'][n] : ['s_attack1h', 's_attack1h2'][z]; return [c, ATQ[c]]; };
+const golpeDe = (z, n) => { const c = z === 2 ? ['s_attack1h3', 's_attack1h2', 's_attack1h'][n] : ['s_attack1h', 's_attack1h3'][z]; return [c, ATQ[c]]; };   // rev. 16 (Bruno, 00:40: "de lado, inclinado"): o 2º leva o golpe reto (o 1h2 torce o tronco para trás)
 const inicioGolpe = h => h.f - h.a[1];   // quadro em que o golpe começa
 // guarda de uma mão do jogo (Bob_IdleAim1Hand) e andar em guarda (Bob_WalkAim1Hand): a chave pronta, braço à frente (na 1ª pessoa aparece)
 const GUARDA = f => ['s_idleaim1h', f, true];
@@ -657,5 +660,5 @@ const grao = f => { let r = (Math.floor(f) * 2654435761) >>> 0; const d = GI.dat
   for (let i = 0; i < d.length; i += 4) { r ^= r << 13; r ^= r >>> 17; r ^= r << 5; const v = (r >>> 0) & 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } GX.putImageData(GI, 0, 0); };
 const CAM = criarCameras({ mundo, olhar, cabeca, semCabeca, get ry() { return RY; }, treme: a => { TREME = a; }, zumbi: (f, i) => zEm(i, f), ponto: a => { const w = W(a[0], a[2]); return V(w.x, a[1], w.z); } });
 const TAKES = takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } });
-window.__ferro = { travaEm, DESERTO, MAPA, CENA, S, CHAVE, W, zEm, ondeS, HORDA, BAT_MAO, BAT_CHAO, LUG, linha, movs, clipS, TRECHOS, ryKeys, ryS, zumbis, giros, ryG, ROLA };   // conferência no navegador
+window.__ferro = { travaEm, DESERTO, MAPA, CENA, S, CHAVE, W, zEm, ondeS, HORDA, BAT_MAO, BAT_CHAO, LUG, linha, movs, clipS, TRECHOS, ryKeys, ryS, zumbis, giros, ryG, ROLA, Z, ZI };   // conferência no navegador
 run(TAKES.map((fn, i) => (lf, f, len, c) => { if (i < TAKES.length - 1) PRETO.style.opacity = 0; fn(lf, f, len, c); grao(f); }));

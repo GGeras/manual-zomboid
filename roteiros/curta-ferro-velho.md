@@ -19,6 +19,7 @@ passa sobre a cabana e puxa a horda lá. Rev. 8 (Bruno): o pensamento acontece A
 Falas: pensamento de quem está cansado, aliviado e com pressa, sem frase de efeito (voz provisória Piper no rascunho; a definitiva, ElevenLabs).
 Rev. 11 (Bruno): susto do alarme com fala ("Não... agora não!"); o 3º zumbi leva três golpes em cortes seguidos, mais sangue a cada golpe; volta cansada e preocupada até a bateria.
 
+Rev. 16 (Bruno): legenda de 1 linha por vez, sincronizada, fonte maior; 00:40 de frente para o zumbi; distância maior nos 3 combates; 00:52–00:59 mais rápido.
 Rev. 15 (Bruno): legenda refeita (cinema, por frase, assíncrona); vinheta única e mais leve, cor por ato e tremor nos golpes; revisão de som (abaixo).
 Rev. 14 (Bruno): voz nova (Cambero); alarme baixa na subida final da câmera; postura reta andando para a luta (00:37–00:41).
 Rev. 13 (Bruno): vozes definitivas do ElevenLabs; câmera dos 00:36 mais alta; transições entre os zumbis e a pegada da bateria lapidadas.

@@ -4,15 +4,15 @@
  "roteiro": "roteiros/curta-ferro-velho.md",
  "fps": 15,
  "look": "por-do-sol",
- "fim": 66.5,
+ "fim": 65.5,
  "saida": "ferro",
  "html": "epferro.html",
  "trilha": "epferro.sfx.py",
  "audio": "out/ferro-sfx.wav",
  "logo_fim": true,
  "legenda": {
-  "estilo": "frase",
-  "_nota": "rev. 15 (Bruno: \"retrabalhe TODA a legenda, totalmente assíncrona\"): cinema/legendas.py eventos_frase; cada fala tem partes = [texto, início em s dentro do áudio da fala (pausas medidas no silêncio do mp3), \"forte\"?]; o tempo na tela é o de leitura"
+  "estilo": "linha",
+  "_nota": "rev. 16 (Bruno: \"apenas 1 linha por vez bem sincronizada, aumente um pouco a fonte, facilite a leitura\"): cinema/legendas.py eventos_linha; partes = [texto, início em s dentro do áudio da fala (pausa medida no silêncio), \"forte\"?]; cada trecho vira linhas de até 860 px, no tempo da voz (sílabas)"
  },
  "efeitos": [
   {
@@ -183,8 +183,8 @@
    "camera": "duelo",
    "zumbi": 0,
    "dist": [
-    3.6,
-    3.1
+    3.9,
+    3.4
    ],
    "altura": 0.8,
    "lado": 1,
@@ -192,7 +192,7 @@
    "puxa": 0.1,
    "lente": 38,
    "mao": 0.004,
-   "nota": "rev. 11 (luta 1): 3ª pessoa baixa, de lado, os dois no quadro: ele chega, golpeia (38,2 s) e o zumbi cai aos pés dele",
+   "nota": "rev. 11 (luta 1): 3ª pessoa baixa, de lado, os dois no quadro: ele chega, golpeia (38,2 s) e o zumbi cai aos pés dele (rev. 16: zumbis a 0,95–0,98 m no golpe, antes 0,72–0,8; câmeras de lado 0,3 m mais longe)",
    "angulo": 0.6
   },
   {
@@ -212,8 +212,8 @@
    "camera": "duelo",
    "zumbi": 1,
    "dist": [
-    3.3,
-    2.9
+    3.7,
+    3.3
    ],
    "altura": 0.8,
    "lado": 1,
@@ -243,8 +243,8 @@
    "camera": "duelo",
    "zumbi": 2,
    "dist": [
-    3.5,
-    3.1
+    3.8,
+    3.4
    ],
    "altura": 1.0,
    "lado": 1,
@@ -272,8 +272,8 @@
    "camera": "duelo",
    "zumbi": 2,
    "dist": [
-    3.2,
-    2.8
+    3.5,
+    3.1
    ],
    "altura": 0.9,
    "lado": 1,
@@ -325,9 +325,9 @@
    "curva": "duas",
    "preto": 75,
    "recuo": 0,
-   "nota": "rev. 8: ele pega a bateria com as duas mãos e leva até o capô aberto do carro (de cima, a câmera ainda baixa); depois a câmera sobe com ele no centro: grupos de zumbis de todos os lados, de tamanhos e passos diferentes, chegam à cerca e pelo portão; preto (rev. 6: o movimento dura \"dura\" s e segura parado 4 s antes do preto: respiro para a imagem da cabana por cima)",
+   "nota": "rev. 8: ele pega a bateria com as duas mãos e leva até o capô aberto do carro (de cima, a câmera ainda baixa); depois a câmera sobe com ele no centro: grupos de zumbis de todos os lados, de tamanhos e passos diferentes, chegam à cerca e pelo portão; preto (rev. 6: o movimento dura \"dura\" s e segura parado 4 s antes do preto: respiro para a imagem da cabana por cima) (rev. 16, Bruno 00:52–00:59 \"lento, fora da velocidade do resto\": a volta, o pegar e a ida ao capô 2,3 s mais rápidos; a subida começa 1 s antes e o filme fica 1 s mais curto)",
    "rumo": 1.5708,
-   "dura": 11.6
+   "dura": 10.6
   }
  ],
  "falas": [
@@ -490,19 +490,20 @@
     43.45
    ],
    [
-    49.7,
+    49.6,
     "P0",
     "cansado",
-    52.5
+    51.9
    ],
    [
-    55.8,
+    54.35,
     "V",
-    "cansado"
+    "cansado",
+    56.6
    ]
   ],
   "calma": 46.3,
-  "abaixa": 52.9,
+  "abaixa": 52.15,
   "ceu": {
    "_nota": "rev. 8: o pensamento enquanto ele conserta a bateria; o rotor ao longe, ele ergue os olhos ajoelhado (tempos em s do plano)",
    "rotor": 13.2,
@@ -511,7 +512,7 @@
    "calmo": 19.3,
    "volta": 20.6
   },
-  "pega": 54.9,
+  "pega": 53.65,
   "lugares": {
    "P0": [
     20.5,
@@ -522,8 +523,8 @@
     14.0
    ],
    "B": [
-    18.6,
-    12.4
+    18.2,
+    12.7
    ],
    "C": [
     18.2,

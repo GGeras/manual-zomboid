@@ -92,7 +92,7 @@ SONS += [(z, round(SOBE + k * .55, 3), -25 + min(k, 10) * .6, None, 0, False, 'l
 # rev. 12: a primeira fila da horda chega ao alambrado a partir de ~58,5 s e bate na cerca (z_doorbang): pancadas de metal do jogo, longe e
 # abafadas, cada vez mais juntas (mais zumbis chegando)
 BATE = ['Jogo B42/object_barricade_metal_hit_01.ogg', 'Portas e Janelas/Thumpdistant01.wav', 'Portas e Janelas/thump2.wav']
-t, k = 58.6, 0
+t, k = PLANO['fim'] - 7.9, 0   # rev. 16: relativo ao fim (era 58,6 com o fim em 66,5)
 while t < END - .4:
     SONS.append((BATE[k % 3], round(t, 3), -27 + min(k, 12) * .35 + (k * 7 % 3) * -1.2, None, 0, False, 'lowpass=f=1500'))
     t += max(.28, .75 - k * .04) + (k * 37 % 10) * .02; k += 1
