@@ -4,7 +4,7 @@
  "roteiro": "roteiros/curta-helicoptero.md",
  "fps": 24,
  "look": "fogueira",
- "fim": 55.4,
+ "fim": 57.95,
  "saida": "heli",
  "html": "epheli.html",
  "trilha": "epheli.sfx.py",
@@ -272,21 +272,21 @@
    "movimentos": [
     [
      0,
-     18,
-     -0.45,
+     16,
+     -0.5,
      0
     ],
     [
-     24,
      20,
-     0.45,
-     0
+     24,
+     0.5,
+     -0.02
     ]
    ],
-   "nota": "pelos olhos dele: ainda virado para o barulho de trás, ele vira para a trilha escura (o barulho que ficou)"
+   "nota": "v8 (Bruno, 00:35: 'o olho deve parar quando encontrar o zumbi'): pelos olhos dele, olha em volta e o olhar PARA no zumbi da trilha, que sai aos poucos da neblina (segura 0,6 s nele)"
   },
   {
-   "t": 36.4,
+   "t": 37.3,
    "camera": "marco",
    "marco": "mata",
    "fixo": true,
@@ -301,14 +301,14 @@
     1.2
    ],
    "lente": [
-    30,
+    26,
     21
    ],
    "mao": 0.004,
-   "nota": "v6 (Bruno: \"ênfase: ele vê o zumbi vindo ao fundo, só a silhueta\"): por cima do ombro dele, lente longa fechando devagar na silhueta que sai da neblina"
+   "nota": "v6/v8: por cima do ombro dele, lente longa fechando na silhueta que acabou de sair da neblina (o mesmo zumbi que ele achou com os olhos)"
   },
   {
-   "t": 37.6,
+   "t": 38.2,
    "camera": "zumbi",
    "zumbi": 0,
    "atras": 1.1,
@@ -348,7 +348,54 @@
    "nota": "por trás dele: zumbis saindo da mata em vários pontos do anel de árvores"
   },
   {
-   "t": 45.15,
+   "t": 43.6,
+   "camera": "marco",
+   "marco": "balde",
+   "fixo": true,
+   "angulo": 1.437,
+   "dist": [
+    3.2,
+    2.9
+   ],
+   "altura": [
+    0.95,
+    0.85
+   ],
+   "alvoY": [
+    0.75,
+    0.6
+   ],
+   "lente": [
+    50,
+    46
+   ],
+   "mao": 0.004,
+   "nota": "v8 (Bruno, 00:42): de baixo, do lado do balde d'água: ele termina de olhar em volta, vira para o fogo, dá um passo, abaixa e pega o balde"
+  },
+  {
+   "t": 45.8,
+   "camera": "marco",
+   "marco": "fogo",
+   "fixo": true,
+   "angulo": -0.693,
+   "dist": [
+    2.5,
+    2.3
+   ],
+   "altura": [
+    0.95,
+    1.0
+   ],
+   "alvoY": [
+    0.85,
+    0.8
+   ],
+   "lente": 50,
+   "mao": 0.004,
+   "nota": "v8: do outro lado da fogueira, baixo: ele chega com o balde e joga a água; vapor, a fogueira morre e vira brasa; ele vira e corre"
+  },
+  {
+   "t": 47.7,
    "camera": "marco",
    "marco": "corrida",
    "fixo": true,
@@ -373,7 +420,7 @@
    "nota": "da clareira, atrás dele, mirando a porta: ele corre para a cabana, entra, vira e fecha a porta na cara da câmera (porta 3D do jogo)"
   },
   {
-   "t": 48.4,
+   "t": 50.95,
    "camera": "longe",
    "dist": [
     8,
@@ -469,7 +516,7 @@
   {
    "id": "a0",
    "voz": "b",
-   "t": 50.6,
+   "t": 53.15,
    "texto": "Mais uma noite.",
    "layout": "~ mais uma / noite.:G",
    "pos": [

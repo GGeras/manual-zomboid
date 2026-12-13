@@ -19,6 +19,10 @@ Lições da v7 do Helicóptero:
 - Bruma de sprites gigantes: nenhuma com o centro dentro de construção (aparece pelo vão da porta); atrás de vão de porta, um fundo escuro.
 - Objeto que é o assunto do plano (o mapa, o banco) fica fora da lista que esconde o que está colado na câmera.
 - Textura do mapa da Sandbox pode vir como ImageBitmap (sem `complete`/`naturalWidth`): não esperar evento `load` nela.
+- (v8) Giro no lugar NUNCA com clipe de andar no lugar (os pés deslizam até 10 cm por quadro): clipe parado (idle, agachado, medo) + pés plantados por IK; o pé que ficou longe do lugar que o clipe quer (5,5 cm) dá um passo (0,3 s, sobe 8 cm), o outro fica (`PASSOS`/`ikPassos` no `epheli.js`). Vale também para clipe do jogo que arrasta o pé (pegar do chão, empurrão).
+- (v8) Personagem que acompanha algo que se move (helicóptero): a direção sai da posição real do objeto a cada quadro (a mesma conta da câmera dele), com atraso de 0,35 s no corpo e a cabeça na frente; nunca "meia-volta pelo lado mais curto".
+- (v8) Objeto na mão: a posição sai dos ossos das mãos (pendurado pela alça numa mão; seguro pela borda nas duas); no chão fica EXATAMENTE onde a mão do clipe encosta (medido no clipe): pega sem pular. Quando ele solta, o objeto segue o embalo e cai. Mãos medidas antes (cache), nunca posando o personagem fora do quadro.
+- (v8) Achar algo com os olhos (1ª pessoa): o olhar varre e PARA no alvo com folga (0,6 s) antes do corte; a névoa abre devagar no alvo (`NEVOA.far` = distância do alvo + rampa) e o mato entre os olhos e o alvo sai do plano.
 - Porta do jogo em parede de cartão: o vão desenhado no sprite é perspectiva e não serve. Recortar um vão de verdade na textura da parede lisa do jogo, do tamanho da porta do jogo, com batente e fundo escuro.
 Personagem do curta: livre (roupa, voz), peças do jogo em `EP.visual` (`layers`, `wear`, `hair`, `beard`, `hat: [malha static, textura]`); malha/textura nova do jogo entra por `pipeline/pz/lista.json` + `add_meshes.py`/`add_clips.py`.
 

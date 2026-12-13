@@ -32,6 +32,8 @@ ITENS = {
   'chao_bulletvest': ('Clothing/BulletVest_Ground', .6, 'auto', 'Clothes/BulletVest/Vest_BulletCamoGreen'),
   # curta Helicóptero v5 (13/12): o mapa rodoviário dobrado no chão (item Map: WorldStaticModel = Map), ~25 cm dobrado
   'map': ('Map', .25),
+  # curta Helicóptero v8 (13/12): o balde do jogo CHEIO D'ÁGUA (model Bucket_Ground_Fluid: mesh WorldItems/BucketFull + BucketFullWater_New), ~30 cm
+  'bucketfull_water': ('BucketFull', .3, 'auto', 'BucketFullWater_New'),
 }
 if __name__ == '__main__':
     media = sys.argv[1].rstrip('/' + chr(92)); args = sys.argv[2:]; so = args[args.index('--so') + 1:] if '--so' in args else None; todos = '--todos' in args
