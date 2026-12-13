@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../auth'
+import { BarraRoteiro } from '../sandbox/barra-roteiro'
 import { AnotarNaSandbox } from '../sandbox/anotar'
 import { useCatalogo, useNichos } from '../dados'
 import { opcoesNichos } from '../nichos'
@@ -115,6 +118,8 @@ export function Sandbox() {
   const arrasto = useRef<Arrasto | null>(null)
 
   const { membro } = useAuth()
+  const qc = useQueryClient()
+  const [url, setUrl] = useSearchParams()
   const { data: itens = [] } = useCatalogo()
   const { data: nichos = {} } = useNichos()
   const porId = useMemo(() => new Map(itens.map((i) => [i.id, i])), [itens])
@@ -433,8 +438,10 @@ export function Sandbox() {
     if (salvando) return
     setSalvando(true)
     try {
-      const r = await guardar.salvar(id, cena, membro?.id ?? null)
+      const png = visor.current?.foto()
+      const r = await guardar.salvar(id, cena, membro?.id ?? null, png ? await guardar.reduzir(png) : null)
       setId(r.id); setSalvo(cena)
+      qc.invalidateQueries({ queryKey: ['roteiro'] }); qc.invalidateQueries({ queryKey: ['roteiros'] })
       avisarOk(r.onde === 'banco' ? 'Salvo na Central' : 'Salvo neste navegador (tabela do banco ainda não criada)')
     } catch (e) { setMsg((e as Error).message) } finally { setSalvando(false) }
   }
@@ -472,6 +479,14 @@ export function Sandbox() {
     setHist(iniciarHistorico(c)); setId(novoId); setSalvo(c); setSel(null); setAndar(0)
     if (c.camera) setTimeout(() => visor.current?.usarCamera(c.camera!), 0)
   }
+  // ?cena=<id>: abre um mapa salvo (vem da tela Roteiros ou do anterior/próximo da barra do roteiro)
+  const pedido = url.get('cena')
+  useEffect(() => {
+    if (!pedido) return
+    setUrl((u) => { u.delete('cena'); return u }, { replace: true })
+    if (pedido === id || !podeDescartar()) return
+    guardar.abrir({ id: pedido, onde: 'banco' }).then((c) => carregar(c, pedido)).catch((e: Error) => setMsg(e.message))
+  }, [pedido])   // eslint-disable-line react-hooks/exhaustive-deps
   function importar(f: File) {
     if (!podeDescartar()) return
     f.text().then((t) => carregar(lerCena(t), guardar.novoId())).catch((e: Error) => setMsg(e.message))
@@ -486,6 +501,7 @@ export function Sandbox() {
       {/* barra de cima: arquivo à esquerda, histórico, salvar à direita */}
       <div className="flex items-center gap-3 border-b border-borda px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
+          <BarraRoteiro cenaId={id} onIr={(t) => setUrl({ cena: t })} />
           <input
             aria-label="Nome do cenário" value={cena.nome} maxLength={60} placeholder="Nome do cenário"
             onChange={(e) => setHist((h) => ({ ...h, atual: { ...h.atual, nome: e.target.value } }))}
