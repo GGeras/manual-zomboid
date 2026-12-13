@@ -7,7 +7,7 @@
 import json, os, re, subprocess, sys
 P = json.load(open('epferro.plano.json', encoding='utf-8'))
 V = 'tools/voices/pt-br-edresson-low.onnx'
-LENTO = {'a4': 1.22, 'a5': 1.25}   # antes da luta (firme, devagar) e depois (sem fôlego)
+LENTO = {'a4': 1.22, 'a5': 1.25, 'a6': .98}   # antes da luta (firme, devagar), depois (sem fôlego) e o susto do alarme (rev. 11: mais rápido)
 os.makedirs('out/ferro-voz', exist_ok=True)
 CADEIA = ('aresample=44100,rubberband=pitch=0.86:pitchq=quality,highpass=f=70,equalizer=f=160:t=q:w=1:g=4,equalizer=f=2800:t=q:w=1.2:g=-3,'
           'lowpass=f=6500,acompressor=threshold=-22dB:ratio=3:attack=5:release=140:makeup=2,asoftclip=type=atan:threshold=0.6,adelay=120|120')

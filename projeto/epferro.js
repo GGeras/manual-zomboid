@@ -15,7 +15,8 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 // rev. 8 (medidos no navegador): VEI = ladrilho ao lado do capô aberto; CARREGA_Q = quadro do Bob_IdlePackBox com as duas mãos na caixa;
 // OLHA_CEU = quanto a cabeça sobe (rad) ajoelhado; BAT_DESLOCA = da média das palmas ao centro da bateria; BAT_GIRA = giro dela no corpo
-const VEI = [22.4, 9.45], CARREGA_Q = 27, OLHA_CEU = 1.5, BAT_DESLOCA = V(0, -.07, .05), BAT_GIRA = Math.PI / 2;   // a bateria tem 0,30 m no comprimento: de uma palma à outra
+// rev. 11 (Bruno: "aumente um pouco a bateria"): 0,39 m de comprimento; as mãos abrem junto (quadro 21,5 do Bob_IdlePackBox: palmas a 0,42 m)
+const VEI = [22.4, 9.45], CARREGA_Q = 21.5, OLHA_CEU = 1.5, BAT_DESLOCA = V(0, -.1, .06), BAT_GIRA = Math.PI / 2;   // de uma palma à outra: o comprimento da bateria
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 const ang = a => ((a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;   // diferença de ângulo em (−π, π]
 
@@ -76,7 +77,7 @@ const REAL = { 'objeto.gascan': .42, 'objeto.gascan_ground': .45, 'objeto.jerryc
   'objeto.engineparts': .6, 'modelo.generator': .7, 'objeto.biggastank': .95, 'objeto.gastank': .8, 'objeto.propanetank': .46, 'modelo.radio_black': .32,
   'objeto.smashedbottle': .26, 'modelo.beerbottle': .25, 'animal.rat': .32, 'animal.rat-white': .32, 'objeto.w_hammer': .33, 'objeto.w_blowtorch': .3,
   'objeto.w_hacksaw': .45, 'objeto.w_crowbar': .75, 'objeto.cigpack': .09, 'objeto.beercan_ground': .12, 'objeto.brakedisk': .3, 'objeto.carhood': 1.45,
-  'objeto.cartrunklid': 1.2, 'objeto.calculator': .15, 'modelo.calculator': .15, 'modelo.carbattery': .3, 'objeto.unusablemetal': .8, 'objeto.suspension': .7,
+  'objeto.cartrunklid': 1.2, 'objeto.calculator': .15, 'modelo.calculator': .15, 'modelo.carbattery': .39, 'objeto.unusablemetal': .8, 'objeto.suspension': .7,
   'objeto.muffler': 1.0, 'objeto.bowlground': .2, 'objeto.dogfoodbag': .5 };
 { const usados = new Set(), caixa = new THREE.Box3(), tam = new THREE.Vector3();
   CENA.objetos.filter(o => REAL[o.item]).forEach(o => { let g = null, bd = .6;
@@ -136,7 +137,14 @@ const CUT = m => window.__CUTS[window.PLANO.planos.findIndex(p => p.marca === m)
 // picape e do sedã; C = entre a bateria e o portão da rodovia
 // rev. 5 ("posição da bateria sem sentido"): a bateria saiu do meio da lateral do carro para o chão logo à frente do para-choque, junto do
 // capô aberto (ladrilho z 10,3 = frente do carro); ele se ajoelha ali, de costas para o carro (a câmera de frente não entra na lataria)
-const LUG = { P0: W(20.5, 10.6), A: W(19.0, 16.0), B: W(17.6, 17.9), C: W(19.0, 12.0) };
+// rev. 11 (Bruno: "zumbi longe, teleportando; 2º atravessa parede"): lugares em plano.acao.lugares (ladrilhos), perto da bateria e no chão livre:
+// A = o 1º vem pelo corredor entre as carcaças (sul); B = o 2º vem pela passagem entre os carros do oeste (antes saía de dentro do galpão);
+// C = o 3º entra pelo portão da rodovia. Cada corpo cai longe do caminho seguinte dele
+const LT = ACAO.lugares, LUG = Object.fromEntries(Object.entries(LT).map(([k, [i, j]]) => [k, W(i, j)]));
+const ROTAS = [   // [caminho em ladrilhos], lugar do golpe, ângulo de chegada em volta dele (rad, 0 = +z), distância, velocidade (m/s), morte
+  { pts: [[18.6, 24.5], [18.9, 19.0]], lug: 'A', a: -.1, r: .8, v: 1.05, morte: 'z_death' },
+  { pts: [[10.5, 10.85], [16.4, 10.95]], lug: 'B', a: -2.15, r: .72, v: 1.1, morte: 'z_deathleft' },
+  { pts: [[18.2, 3.2], [18.2, 6.0]], lug: 'C', a: Math.PI, r: .74, v: 1.0, morte: 'z_death' }];
 const P0 = LUG.P0;
 // rev. 8 ("no fim ele pega a bateria com as duas mãos e vai até um veículo"): V = ao lado do capô aberto do carro que ele conserta
 LUG.V = W(VEI[0], VEI[1]); const FRENTE_V = { x: 523, z: 510.8 };   // o meio do para-choque, onde fica o capô aberto
@@ -222,8 +230,7 @@ for (const [arq, ks] of [['VehicleMaintenance', ['wheel', 'muffler', 'brakedisk'
 { const TS = n => n.map(k => 'blends_natural_01_' + k), SECO = TS([48, 53, 54, 55]), TERRA = TS([64, 69, 70, 71]), VERM = TS([96, 101, 102, 103]), ESCURA = TS([80, 85, 86, 87]);
   const hs = (i, j, q) => { const x = Math.sin(i * 127.1 + j * 311.7 + q * 74.7) * 43758.5453; return x - Math.floor(x); };
   // caminhos dele e dos 3 zumbis (ladrilhos): ninguém tropeça em sucata nova
-  const ACAO_PTS = [[[20.5, 10.6], [19.0, 16.0], [17.6, 17.9], [19.0, 12.0], [20.5, 10.6], [22.4, 9.45]], [[19.3, 24.0], [19.9, 19.5], [19.0, 16.0]],
-    [[10.0, 21.6], [10.0, 18.0], [14.6, 17.6], [17.6, 17.9]], [[19.5, 3.2], [19.5, 8.6], [19.0, 12.0]]];
+  const ACAO_PTS = [[LT.P0, ...ACAO.anda.map(a => LT[a[1]])], ...ROTAS.map(r => [...r.pts, LT[r.lug]])];   // rev. 11: do plano
   const dSeg = (x, y, [a, b], [c, d]) => { const vx = c - a, vy = d - b, u = clamp(((x - a) * vx + (y - b) * vy) / (vx * vx + vy * vy || 1)); return Math.hypot(x - a - vx * u, y - b - vy * u); };
   const livre = (i, j, r) => ACAO_PTS.every(L => L.slice(1).every((q, k) => dSeg(i, j, L[k], q) > r)) && CENA.objetos.every(o => Math.hypot(i - o.x, j - o.z) > (/^veiculo/.test(o.item) ? 2.3 : .9));
   const RODOVIA = j => j >= -1.5 && j <= 6.5, PORTAO_T = i => i > 16.5 && i < 22.5;
@@ -296,7 +303,7 @@ const manchas = (map, n, seed) => { const img = map.image, c = document.createEl
     for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(px + (rnd() - .5) * rr * 4, py + (rnd() - .5) * rr * 4, rr * .25 * rnd() + 1, 0, 7); x.fill(); } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = map.colorSpace; t.flipY = map.flipY; t.wrapS = map.wrapS; t.wrapT = map.wrapT; return t; };
 const ROUPA = ['wear0', 'body'].map(k => S.pz.meshes[k]).filter(Boolean).map(me => {
-  const base = me.material.map, nv = [base]; for (let l = 1; l <= 3; l++) nv.push(manchas(base, l * 55, 7 + l * 13)); return { me, nv }; });
+  const base = me.material.map, nv = [base]; for (let l = 1; l <= 5; l++) nv.push(manchas(base, [0, 45, 85, 125, 175, 240][l], 7 + l * 13)); return { me, nv }; });   // rev. 11: um nível por golpe (5)
 let SUJO = -1; const sujar = l => { if (l === SUJO) return; SUJO = l; ROUPA.forEach(({ me, nv }) => { me.material.map = nv[l]; me.material.needsUpdate = true; }); };
 
 // sangue no chão (rev. 2): as manchas de chão do jogo (blood_floor_*), não mais discos chapados; crescem com o tempo
@@ -311,14 +318,20 @@ const POCAS_Z = [];
 // ---------- linha do tempo (quadros a 30 fps; cortes de window.__CUTS; a luta em plano.acao) ----------
 let TL = null;
 const linha = () => { if (TL) return TL; const c = window.__CUTS;
-  TL = { up: CUT('levanta') + 20, alarme: CUT('alarme') + 20, alivio: CUT('anda') + 30, firma: QF(ACAO.firma), kills: ACAO.golpes.map(QF), calma: QF(ACAO.calma), abaixa: QF(ACAO.abaixa), pega: QF(ACAO.pega) };
+  // rev. 11: golpes = uma lista por zumbi (o último mata); hits = todos, em ordem, com o clipe de golpe de cada um
+  TL = { up: CUT('levanta') + 20, alarme: CUT('alarme') + 20, alivio: CUT('anda') + 30, firma: QF(ACAO.firma), kills: ACAO.golpes.map(g => QF(g[g.length - 1])), prim: ACAO.golpes.map(g => QF(g[0])),
+    hits: ACAO.golpes.flatMap((g, z) => g.map((s, n) => ({ f: QF(s), z, n, ult: n === g.length - 1, a: golpeDe(z, n) }))), calma: QF(ACAO.calma), abaixa: QF(ACAO.abaixa), pega: QF(ACAO.pega) };
   TL.wipe = TL.up + 62; TL.susto = TL.alarme + 3; TL.vira = TL.alarme + 16; return TL; };
 // rev. 5: golpes de UMA mão do jogo (1HDefault: Bob_Attack1Hand01/02/03_Hit), um por zumbi; HIT = quadro em que a chave chega à cabeça (medido)
 // rev. 8: carregar com as duas mãos: o tronco no quadro do Bob_IdlePackBox do jogo em que as duas mãos seguram a caixa à frente (pernas do andar)
 const CARREGA = ['s_packbox', CARREGA_Q, false];
 const lento = f => sm((f - QF(CEUT.olha) + 6) / 12) * (1 - sm((f - QF(CEUT.volta)) / 15));
 let TW = null; const trabalho = f => { if (!TW) { TW = [0]; for (let i = 1; i < 4000; i++) TW.push(TW[i - 1] + 1 - .85 * lento(i)); } return TW[clamp(Math.round(f), 0, 3999)]; };
-const ATQ = ['s_attack1h', 's_attack1h2', 's_attack1h3'], HITS = [12, 9, 8];
+// golpes de uma mão do jogo [clipe, quadro em que a chave chega à cabeça]; rev. 11 (Bruno, 00:44: "2 ou 3 golpes para matar o 3º"): o 3º leva
+// golpe de lado, de volta e o de cima, que derruba
+const ATQ = { s_attack1h: 12, s_attack1h2: 9, s_attack1h3: 8 };
+const golpeDe = (z, n) => { const c = z === 2 ? ['s_attack1h3', 's_attack1h2', 's_attack1h'][n] : ['s_attack1h', 's_attack1h2'][z]; return [c, ATQ[c]]; };
+const inicioGolpe = h => h.f - h.a[1];   // quadro em que o golpe começa
 // guarda de uma mão do jogo (Bob_IdleAim1Hand) e andar em guarda (Bob_WalkAim1Hand): a chave pronta, braço à frente (na 1ª pessoa aparece)
 const GUARDA = f => ['s_idleaim1h', f, true];
 // na 1ª pessoa (até o 1º zumbi) o tronco fica no quadro 20 do golpe de uma mão do jogo (Bob_Attack1Hand01, a volta do golpe): braço à frente e a chave
@@ -328,20 +341,23 @@ S.pz.tronco = /Spine|Neck|Head|Clavicle|UpperArm|Forearm|_Hand|Finger|Prop/;   /
 
 // ---------- ele anda (rev. 3): de um lugar a outro com o passo do jogo (s_walk / s_run); os pés acompanham o chão (fase = distância / passo) ----------
 // velocidade sobe e desce nas pontas (rampa), o corpo vira junto com o primeiro passo; nada de girar parado no próprio eixo
-const VEL = { anda: 1.4, corre: 3.6 }, PASSO = { s_walk: .081, s_walkaim1h: .054, s_run: .12 }, RAMPA = .2;   // passo medido do clipe (m por quadro do clipe)
+// rev. 11 (Bruno: "pernas balançando/flutuando com a bateria"): passo medido de novo, travando o pé de apoio no chão (o s_walk andava 0,068 m por
+// quadro e o código dizia 0,081: o pé escorregava); cansado = a volta depois da luta, devagar
+const VEL = { anda: 1.4, corre: 3.6, cansado: 1.0 }, PASSO = { s_walk: .068, s_walkaim1h: .056, s_run: .2 }, RAMPA = .2;   // m por quadro do clipe
 const trap = u => { u = clamp(u); const r = RAMPA, v = 1 / (1 - r); return u < r ? v * u * u / (2 * r) : u > 1 - r ? 1 - v * (1 - u) * (1 - u) / (2 * r) : v * (u - r / 2); };
 let MOVS = null;
 // rev. 9 (Bruno, 00:54: chegava ao lado do para-choque e girava 114° parado): a volta com a bateria até o capô é uma CURVA (Bézier): contorna o
 // para-choque e chega já de frente para o motor; o corpo segue a curva com os passos. CURVA_V = quanto o ponto de controle recua da frente (m)
 const CURVA_V = .42, CHEGA_V = .45;   // alça da Bézier (× corda); quanto da virada para o carro acontece andando
-const movs = () => MOVS || (MOVS = (() => { let de = LUG.P0; return ACAO.anda.map(([s, nome, tipo], i) => { const a = de, b = LUG[nome], f0 = QF(s); de = b;
+const movs = () => MOVS || (MOVS = (() => { let de = LUG.P0; return ACAO.anda.map(([s, nome, tipo, ch], i) => { const a = de, b = LUG[nome], f0 = QF(s); de = b;
   let c = null, c1 = null; if (i === 4) { const dx = FRENTE_V.x - b.x, dz = FRENTE_V.z - b.z, n = Math.hypot(dx, dz); c = { x: b.x - dx / n * CURVA_V, z: b.z - dz / n * CURVA_V };   // Bézier cúbica:
     // rev. 10 (00:55): sai na direção da corda e chega reta ao para-choque, alças iguais (a virada se espalha pelo caminho todo; antes era um gancho de 95° em 0,4 s)
     const ch = Math.hypot(b.x - a.x, b.z - a.z), K = ch * CURVA_V, tx = (b.x - a.x) / ch * (1 - CHEGA_V) + dx / n * CHEGA_V, tz = (b.z - a.z) / ch * (1 - CHEGA_V) + dz / n * CHEGA_V, tn = Math.hypot(tx, tz); c = { x: b.x - tx / tn * K, z: b.z - tz / tn * K }; c1 = { x: a.x + (b.x - a.x) / ch * K, z: a.z + (b.z - a.z) / ch * K }; }   // chega meio virado ao carro; o resto da virada é parado, com passos
   const P = [], A = [0]; for (let k = 0; k <= 60; k++) { const u = k / 60, v = 1 - u; P.push(c ? { x: v * v * v * a.x + 3 * v * v * u * c1.x + 3 * v * u * u * c.x + u * u * u * b.x, z: v * v * v * a.z + 3 * v * v * u * c1.z + 3 * v * u * u * c.z + u * u * u * b.z } : { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u }); }
   for (let k = 1; k <= 60; k++) A.push(A[k - 1] + Math.hypot(P[k].x - P[k - 1].x, P[k].z - P[k - 1].z));
   const em = s => { let k = 1; while (k < 60 && A[k] < s) k++; const p = P[k - 1], q = P[k], u = clamp((s - A[k - 1]) / (A[k] - A[k - 1] || 1)); return { x: p.x + (q.x - p.x) * u, z: p.z + (q.z - p.z) * u, ry: Math.atan2(q.x - p.x, q.z - p.z) }; };
-  const d = A[60]; return { a, b, d, f0, f1: f0 + Math.round(d / (VEL[tipo] * (1 - RAMPA)) * 30), tipo, ry: em(.01).ry, em, curva: !!c }; }); })());
+  const d = A[60], f1 = ch ? QF(ch) : f0 + Math.round(d / (VEL[tipo] * (1 - RAMPA)) * 30);   // rev. 11: chegada marcada no plano (a luta: chega e golpeia)
+  return { a, b, d, f0, f1, tipo, ry: em(.01).ry, em, curva: !!c }; }); })());
 const ondeS = f => { let p = { x: P0.x, z: P0.z, m: null, d: 0 };
   for (const m of movs()) { if (f < m.f0) break; const u = trap((f - m.f0) / (m.f1 - m.f0)), q = m.em(u * m.d); p = { x: q.x, z: q.z, m: f < m.f1 ? m : null, d: u * m.d }; }
   return p; };
@@ -356,14 +372,16 @@ const TRECHOS = () => { if (TR) return TR; const t = linha(), M = movs(), L = [
   [t.susto + 30, 18, f => GUARDA(f - t.susto)]];                                // rev. 5: depois do susto fica em guarda, olhando o zumbi
   // rev. 9 (Bruno: "o braço está esticado duro"): sem o tronco parado do PRONTO; na 1ª pessoa o braço é o da guarda e do andar do jogo
   // andando para a luta: o andar em guarda do jogo; correndo: o s_run inteiro; de volta à bateria: só o s_walk
-  M.forEach((m, i) => { const luta = i < 3, cl = m.tipo === 'corre' ? 's_run' : luta ? 's_walkaim1h' : 's_walk';
+  // rev. 11 (Bruno, 00:38: "andando de lado, duro"): o andar em guarda do jogo (Bob_WalkAim1Hand) é de lado; agora as pernas do s_walk e o tronco
+  // da guarda de uma mão por cima
+  M.forEach((m, i) => { const luta = i < 3, cl = m.tipo === 'corre' ? 's_run' : 's_walk', g0 = luta && inicioGolpe(t.hits.find(h => h.z === i));
     // rev. 10 (00:55 "inclinado e flutuando"): a passada acabava no meio (pé no ar) e esse quadro ficava parado na mistura com o parado;
     // agora a fase estica/encolhe um pouco para o último passo cair com os dois pés no chão (s_walk: quadros 7,8 e 17,8 do ciclo de 20)
     const bruto = m.d / PASSO[cl], ct = cl === 's_walk' ? [7.8, 17.8] : null, alvo = ct && Math.round((bruto - ct[0]) / 10) * 10 + ct[0], kf = ct && alvo > 4 ? alvo / bruto : 1;
-    L.push([m.f0, 10, f => [cl, ondeS(f).d / PASSO[cl] * kf, true, i === 4 ? CARREGA : null]]);
+    L.push([m.f0, 10, f => [cl, ondeS(f).d / PASSO[cl] * kf, true, i === 4 ? CARREGA : luta && cl === 's_walk' ? GUARDA(f) : null]]);
     if (i === 4) L.push([m.f1, 12, f => ['s_idle', f - m.f1, true, CARREGA]]);
-    if (luta && m.f1 < t.kills[i] - HITS[i] - 4) L.push([m.f1, 8, f => GUARDA(f - m.f1)]); });
-  t.kills.forEach((k, i) => { const h = HITS[i]; L.push([k - h, 5, f => [ATQ[i], f - (k - h), false]]); L.push([k - h + 26, 10, f => i < 2 ? GUARDA(f - k) : ['s_idle', f - k, true]]); });
+    if (luta && m.f1 < g0 - 4) L.push([m.f1, 8, f => GUARDA(f - m.f1)]); });
+  t.hits.forEach(h => { const g = inicioGolpe(h); L.push([g, 5, f => [h.a[0], f - g, false]]); if (h.ult && h.z < 2) L.push([g + 26, 10, f => GUARDA(f - h.f)]); });
   L.push([t.calma, 26, f => ['s_breath', (f - t.calma) * .8, true]]);
   L.push([M[3].f1, 12, f => ['s_breath', (f - t.calma) * .8, true]]);
   L.push([t.abaixa, 16, f => ['s_lootlow', Math.min((f - t.abaixa) * .55, 30), false]]);   // abaixa até a bateria
@@ -381,7 +399,7 @@ const clipN = f => { const L = TRECHOS(), t = linha(); let k = 0; L.forEach((s, 
   // rev. 9 (Bruno: "não precisa forçar o braço, está esticado duro"): na 1ª pessoa até o 1º golpe a guarda do jogo fica só MEIO erguida (mistura
   // de ERGUE com o tronco do PRONTO): o cotovelo dobra, a chave fica na altura da barriga e o braço continua balançando com o passo
   return c; };
-const ergueS = f => { const t = linha(); return ERGUE * sm((f - t.firma) / 20) * (1 - sm((f - (t.kills[0] - HITS[0] - 10)) / 8)); };   // camada h.camadaUp (pz.js)
+const ergueS = f => { const t = linha(); return ERGUE * sm((f - t.firma) / 20) * (1 - sm((f - (inicioGolpe(t.hits[0]) - 10)) / 8)); };   // camada h.camadaUp (pz.js)
 // giro parado: o clipe de virar do jogo (entra misturado em 6 quadros); depois dele o clipe normal volta misturado com o último quadro do giro,
 // girado de volta (mix[4]) porque o S.g já saltou para o ângulo final
 const GSINAL = 1;
@@ -391,34 +409,39 @@ const clipS = f => { const g = giros().find(g => f >= g.s && f < g.e + 8), c = c
 
 // ---------- os 3 zumbis: saem depois do alarme, cada um de um lado, e chegam a ele no lugar de cada golpe ----------
 const ZI = [2, 7, 5];
-// rev. 3: o 1º desce o corredor entre as carcaças até A; o 2º sai do galpão (rev. 4: pela porta) até B; o 3º entra pelo portão da rodovia até C
-const ROTAS = [   // [caminho em ladrilhos], lugar do golpe, ângulo de chegada em volta dele (rad, 0 = +z), distância, velocidade (m/s), morte
-  { pts: [[19.3, 24.0], [19.9, 19.5]], lug: 'A', a: .1, r: 1.0, v: 1.05, morte: 'z_death' },
-  { pts: [[10.0, 21.6], [10.0, 18.0], [14.6, 17.6]], lug: 'B', a: -.75, r: 1.05, v: 1.1, morte: 'z_deathleft' },   // rev. 4: sai do galpão pela porta (antes raspava na parede)
-  { pts: [[19.5, 3.2], [19.5, 8.6]], lug: 'C', a: 3.04, r: 1.05, v: 1.0, morte: 'z_death' }];
 const ZPASSO = .0406;   // passo medido do z_walk (m por quadro do clipe)
 let ZT = null;
 const zumbis = () => { if (ZT) return ZT; const t = linha();
   ZT = ROTAS.map((r, k) => { const L0 = LUG[r.lug], fim = { x: L0.x + Math.sin(r.a) * r.r, z: L0.z + Math.cos(r.a) * r.r }, pts = [...r.pts.map(([i, j]) => W(i, j)), fim];
     let L = 0; const seg = pts.slice(1).map((b, i) => { const a = pts[i], d = Math.hypot(b.x - a.x, b.z - a.z); L += d; return d; });
-    const chega = t.kills[k] - 9, sai = Math.max(t.alarme + 24, chega - L / r.v * 30);
-    return { pts, seg, L, v: r.v, sai, chega, fim, lug: L0, morte: r.morte, kill: t.kills[k] }; });
+    const chega = t.prim[k] - 9, sai = Math.max(t.alarme + 24, chega - L / r.v * 30);
+    return { pts, seg, L, v: r.v, sai, chega, fim, lug: L0, morte: r.morte, kill: t.kills[k], hits: t.hits.filter(h => h.z === k).map(h => h.f) }; });
   return ZT; };
 const naRota = (z, f) => { let d = clamp((f - z.sai) / (z.chega - z.sai)) * z.L, i = 0; while (i < z.seg.length - 1 && d > z.seg[i]) { d -= z.seg[i]; i++; }
   const a = z.pts[i], b = z.pts[i + 1], u = clamp(d / z.seg[i]); return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, ry: Math.atan2(b.x - a.x, b.z - a.z) }; };
 // posição e pose do zumbi k no quadro f (também usado pela câmera "zumbi"); no fim do caminho vira para ele
 const zEm = (k, f) => { const z = zumbis()[k], p = naRota(z, f), e = ondeS(f), para = Math.atan2(e.x - p.x, e.z - p.z);
   if (f < z.chega) { const vira = sm((f - z.chega + 25) / 25); return { ...p, ry: p.ry + ang(para - p.ry) * vira, clip: [k % 2 ? 'z_walk2' : 'z_walk', clamp((f - z.sai) / (z.chega - z.sai)) * z.L / ZPASSO + k * 7, true] }; }
-  const pk = Math.atan2(z.lug.x - p.x, z.lug.z - p.z);
-  if (f < z.kill) return { ...p, ry: pk, clip: ['z_lunge', (f - z.chega) * 1.2, false] };
-  return { ...p, ry: pk, clip: [z.morte, Math.min((f - z.kill) * .8, 44), false], morto: f - z.kill }; };
+  // rev. 11: cada golpe que não mata empurra o zumbi para trás (recuo, z_hit / z_headreact_back do jogo) e ele volta para cima; o último derruba.
+  // Troca de clipe misturada em 4 quadros (antes trocava seco: o corpo dava um tranco)
+  const e2 = ondeS(Math.min(f, z.kill)), pk = Math.atan2(e2.x - p.x, e2.z - p.z), H = z.hits, ult = H.length - 1;   // encara ele (o corpo não gira depois de cair)
+  let rec = 0; H.forEach((h, n) => { const a = f - h; if (a >= 0) rec += n < ult ? ZREC * sm(a / 7) * (1 - sm((a - 12) / 12)) : .16 * sm(a / 9); });
+  const q = { x: p.x - Math.sin(pk) * rec, z: p.z - Math.cos(pk) * rec, ry: pk };
+  const SEG = [[z.chega, a => ['z_lunge', a * 1.2, false]]];
+  H.forEach((h, n) => { if (n < ult) SEG.push([h, a => n % 2 ? ['z_headreact_back', Math.min(a * .6, 10), false] : ['z_hit', a * 1.1, false]], [h + 16, a => ['z_lunge', 5 + a * .9, false]]);
+    else SEG.push([h, a => [z.morte, Math.min(a * .8, 44), false]]); });
+  let i = 0; SEG.forEach((g, j) => { if (f >= g[0]) i = j; });
+  const c = SEG[i][1](f - SEG[i][0]); c[3] = null;
+  if (f - SEG[i][0] < 4) { const pc = i > 0 ? SEG[i - 1][1](f - SEG[i - 1][0]) : [k % 2 ? 'z_walk2' : 'z_walk', z.L / ZPASSO + k * 7, true]; c[4] = [pc[0], pc[1], pc[2], 1 - sm((f - SEG[i][0]) / 4), 0, false, null]; }
+  return f < z.kill ? { ...q, clip: c } : { ...q, clip: c, morto: f - z.kill }; };
+const ZREC = .3;   // m
 
 // para onde ele olha: o corpo vira com os passos (ao sair andando, ou com o pé de apoio quando para); [quadro, ângulo, duração]
 let RYK = null;
 const para = (p, q) => Math.atan2(q.x - p.x, q.z - p.z);
 const ryBase = () => RYK || (RYK = (() => { const t = linha(), M = movs(), Zs = zumbis(), K = [[t.vira, .45, 30], [t.susto + 34, para(P0, Zs[0].fim), 30]];   // rev. 5: depois do susto já encara o 1º zumbi
   M.forEach((m, i) => { K.push([m.f0 - 6, m.ry, i === 2 ? 14 : 18]);
-    if (i < 3) K.push([t.kills[i] - HITS[i] - 8, para(m.b, Zs[i].fim), 8]); else K.push([m.f1 - 6, i === 4 ? para(m.b, FRENTE_V) : RY0, 22]); });
+    if (i < 3) K.push([inicioGolpe(t.hits.find(h => h.z === i)) - 8, para(m.b, Zs[i].fim), 8]); else K.push([m.f1 - 6, i === 4 ? para(m.b, FRENTE_V) : RY0, 22]); });
   // rev. 9 (Bruno, 00:45): sem a meia-volta para os corpos na calma (girava 180° e depois mais 141° para voltar à bateria); ele respira olhando
   // o 3º no chão, olha em volta (cabeça) e vira para a bateria com o giro do jogo antes de andar
   K.sort((a, b) => a[0] - b[0]);
@@ -431,7 +454,7 @@ const ryBase = () => RYK || (RYK = (() => { const t = linha(), M = movs(), Zs = 
 const GD = 24, GV = 20 / GD, GIRO_MIN = .5;
 let GIROS = null;
 const giros = () => GIROS || (GIROS = (() => { const t = linha(), M = movs(), K = ryBase(), L = TRECHOS(), G = [];
-  const ocupado = [[t.susto - 2, t.susto + 30], ...t.kills.map((k, i) => [k - HITS[i] - 2, k - HITS[i] + 36]), [t.abaixa - 2, t.pega + 18], ...M.map(m => [m.f0, m.f1 + 2])];
+  const ocupado = [[t.susto - 2, t.susto + 30], ...t.hits.map(h => [inicioGolpe(h) - 2, inicioGolpe(h) + 36]), [t.abaixa - 2, t.pega + 18], ...M.map(m => [m.f0, m.f1 + 2])];
   const misturaAte = s => Math.max(0, ...L.filter(x => x[0] <= s).map(x => x[0] + x[1]));
   let antes = RY0;
   K.forEach((k, i) => { const dl = ang(k[1] - antes); antes = k[1]; if (Math.abs(dl) < GIRO_MIN) return;
@@ -458,7 +481,8 @@ const ryG = f => { const g = giros().find(g => f >= g.s && f < g.e); return ryS(
 // rev. 8: ajoelhado no conserto, ouve o rotor, ergue a cabeça para o céu (h.olharY) e segue o som (h.olhar); acalma, baixa e volta à bateria
 const ceuS = f => sm((f - QF(CEUT.olha)) / 14) * (1 - sm((f - QF(CEUT.volta)) / 22));
 const olharYS = f => ceuS(f) * (1 - sm((f - QF(CEUT.calmo)) / 30) * .35) * OLHA_CEU;
-const olharS = f => { const t = linha(); if (f < QF(CEUT.volta) + 30) return ceuS(f) * (-.3 + sm((f - QF(CEUT.acompanha)) / 50) * .6); return sm((f - t.calma - 70) / 20) * (1 - sm((f - movs()[3].f0 + 12) / 16)) * Math.sin((f - t.calma - 70) / 20) * .7; };
+const olharS = f => { const t = linha(); if (f < QF(CEUT.volta) + 30) return ceuS(f) * (-.3 + sm((f - QF(CEUT.acompanha)) / 50) * .6); // rev. 11 (Bruno: "cansado e preocupado"): olha em volta também andando de volta para a bateria (o alarme ainda tocando)
+  return sm((f - t.calma - 40) / 20) * (1 - sm((f - movs()[3].f1 + 6) / 14)) * Math.sin((f - t.calma - 40) / 22) * .65; };
 
 // ---------- a horda (o alarme chama) ----------
 // rev. 4 ("organize em grupos, quantidades e velocidades diferentes, não parecer que spawnou do nada"): grupos de tamanhos e passos diferentes
@@ -521,24 +545,44 @@ const trocaF = () => { if (TROCA != null) return TROCA; const M = movs()[3]; let
     const d = S.pz.bones.Bip01_R_Hand.getWorldPosition(new THREE.Vector3()).distanceTo(cintoEm()); if (d < best) { best = d; TROCA = f; } }
   return TROCA; };
 let troca = 1e9;
+// rev. 11 (Bruno: "pernas balançando/flutuando" levando a bateria): o pé de apoio fica PRESO no chão. Quadro a quadro (do 0 ao fim, uma vez) o
+// corpo é posto no caminho; se o pé que está no chão (dedo ou calcanhar, o mais baixo) se mexeu desde o quadro anterior, o corpo inteiro anda o
+// contrário (o pé volta ao mesmo lugar). A diferença para o caminho volta aos poucos, no máximo 3,5 mm por quadro com o pé no chão (não se vê).
+// O pé de apoio é o que está no chão e quase parado (o outro, em balanço, anda 10 cm por quadro). Altura: o apoiar() punha a cada quadro o
+// ponto mais baixo no chão e o corpo descia até o dedo do pé em balanço raspar o chão (a perna "flutuava" e arrastava); agora vale a maior
+// altura média de um passo (±10 quadros), presa a poucos cm da altura exata (não flutua nem afunda)
+let TRAVA = null;
+const travaEm = f => { if (!TRAVA) { const N = QF(window.PLANO.fim) + 40, pts = () => ['L', 'R'].map(s => { const b = S.pz.bones, t = b[`Bip01_${s}_Toe0`].getWorldPosition(new THREE.Vector3()),
+      h = b[`Bip01_${s}_Foot`].getWorldPosition(new THREE.Vector3()); h.y -= .10; return { t, h }; });
+    TRAVA = []; let ox = 0, oz = 0, prev = null;
+    for (let q = 0; q < N; q++) { const e = ondeS(q), eg = ergueS(q); S.camadaUp = eg > .01 ? [...PRONTO, eg] : null; pose(S, { x: e.x, z: e.z, ry: ryG(q), clip: clipS(q) }); PZ.apoiar(S, 0); S.g.updateMatrixWorld(true);
+      const P = pts(), Y = S.g.position.y; let best = null;
+      if (prev) P.forEach((p, i) => { const k = p.t.y < p.h.y ? 't' : 'h', d = Math.hypot(p[k].x - prev[i][k].x, p[k].z - prev[i][k].z); if (p[k].y < .025 && prev[i][k].y < .04 && d < .06 && (!best || d < best.d)) best = { i, k, d }; });
+      if (best) { const a = prev[best.i][best.k], b = P[best.i][best.k]; ox += a.x - b.x; oz += a.z - b.z; }
+      const L = Math.hypot(ox, oz), cap = best ? .0035 : .02; if (L > cap) { ox *= (L - cap) / L; oz *= (L - cap) / L; } else { ox = 0; oz = 0; }
+      prev = P; TRAVA.push([ox, oz, Y]); } }
+  const k = clamp(f, 0, TRAVA.length - 1), i = Math.floor(k), u = k - i, a = TRAVA[i], b = TRAVA[Math.min(i + 1, TRAVA.length - 1)];
+  let y = 0; for (let q = i - 10; q <= i + 10; q++) y += TRAVA[clamp(q, 0, TRAVA.length - 1)][2] / 21;
+  const y0 = a[2] + (b[2] - a[2]) * u; y = clamp(y, y0 - .012, y0 + .015);   // média de um passo (sem o sobe-desce do apoiar), presa a +1,5/-1,2 cm do chão exato
+  return { x: a[0] + (b[0] - a[0]) * u, z: a[1] + (b[1] - a[1]) * u, y }; };
 const mundo = f => { const t = linha(), c = window.__CUTS; troca = trocaF(); MAPA.atualizar(f);
   LONGE = sm((f - c[c.length - 1] - 60) / 150); tarde(); rolar(f);
-  const e = ondeS(f); PS = { x: e.x, z: e.z };
+  const e = ondeS(f), tv = travaEm(f); PS = { x: e.x + tv.x, z: e.z + tv.z };
   [S, ...ZI.map(i => Z[i])].forEach(h => h.shadow?.removeFromParent());   // rev. 9 (Bruno): só a sombra 3D do sol, sem o disco embaixo
   RY = ryS(f); S.g.visible = true; S.olharY = olharYS(f); const eg = ergueS(f); S.camadaUp = eg > .01 ? [...PRONTO, eg] : null; pose(S, { x: PS.x, z: PS.z, ry: ryG(f), clip: clipS(f) }); S.olhar = olharS(f);
-  if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; PZ.apoiar(S, 0); semCabeca(false); S.g.updateMatrixWorld(true);
+  if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; PZ.apoiar(S, 0); S.g.position.y = tv.y; semCabeca(false); S.g.updateMatrixWorld(true);
   const leva = f >= t.pega - 12, cinto = f >= troca; CHAVE.visible = !cinto; CINTO.visible = cinto;
   if (cinto) { CINTO.position.copy(cintoEm()); CINTO.rotation.set(0, RY, 0); } if (BAT_CHAO) BAT_CHAO.visible = !leva;
   if (BAT_MAO) { BAT_MAO.visible = leva; if (leva) {   // rev. 8: entre as palmas (as duas mãos), saindo do chão no gesto de pegar
     const m = S.pz.bones.Bip01_L_Hand.getWorldPosition(new THREE.Vector3()).add(S.pz.bones.Bip01_R_Hand.getWorldPosition(new THREE.Vector3())).multiplyScalar(.5).add(BAT_DESLOCA.clone().applyAxisAngle(V(0, 1, 0), RY));
     const u = sm((f - t.pega + 12) / 12); BAT_MAO.position.copy(BAT_MAO.userData.chao).lerp(m, u); BAT_MAO.rotation.set(0, BAT_MAO.userData.ry + ang(RY + BAT_GIRA - BAT_MAO.userData.ry) * u, 0); } }
   CABECA = S.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()).sub(S.pz.bones.Bip01_Neck.getWorldPosition(new THREE.Vector3()));
-  const mortos = t.kills.filter(k => f >= k).length; sujar(mortos);
+  sujar(t.hits.filter(h => f >= h.f).length);   // rev. 11: suja mais a cada golpe
   Z.forEach(z => { z.g.visible = false; }); POCAS.forEach(m => { m.visible = false; });
   zumbis().forEach((zz, k) => { if (f < zz.sai) return; const q = zEm(k, f), z = Z[ZI[k]]; z.g.visible = true;
     pose(z, { x: q.x, z: q.z, ry: q.ry, clip: q.clip }); PZ.apoiar(z, 0);
-    if (q.morto >= 0) { const bx = q.x - Math.sin(q.ry) * .5, bz = q.z - Math.cos(q.ry) * .5;   // golpe na cabeça: jato e poça embaixo da cabeça
-      puff(q.x, 1.55, q.z, q.morto, { n: 9, seed: 17 + k * 5, life: 16, size: .07, spread: .3, rise: -.2, color: '#7a0d14', op: .85 });
+    zz.hits.forEach((h, n) => puff(q.x, 1.55, q.z, f - h, { n: 9, seed: 17 + k * 5 + n * 11, life: 16, size: .07, spread: .3, rise: -.2, color: '#7a0d14', op: .85 }));   // jato de sangue a cada golpe
+    if (q.morto >= 0) { const bx = q.x - Math.sin(q.ry) * .5, bz = q.z - Math.cos(q.ry) * .5;   // poça embaixo da cabeça
       const P = POCAS_Z[k] ||= [poca('blood_floor_large_0' + (1 + k * 2), bx - Math.sin(q.ry) * .45, bz - Math.cos(q.ry) * .45, 1.5, k * 2.1),
         poca('blood_floor_med_0' + (2 + k * 2), q.x + .3, q.z - .2, .9, k), poca('blood_floor_small_0' + (1 + k * 2), (q.x + zz.lug.x) / 2, (q.z + zz.lug.z) / 2, .7, k * 1.3)];
       sangra(P[0], sm((q.morto - 10) / 40)); sangra(P[1], sm((q.morto - 2) / 8)); sangra(P[2], q.morto >= 1 ? 1 : 0); } });
@@ -558,5 +602,5 @@ const grao = f => { let r = (Math.floor(f) * 2654435761) >>> 0; const d = GI.dat
   for (let i = 0; i < d.length; i += 4) { r ^= r << 13; r ^= r >>> 17; r ^= r << 5; const v = (r >>> 0) & 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } GX.putImageData(GI, 0, 0); };
 const CAM = criarCameras({ mundo, olhar, cabeca, semCabeca, get ry() { return RY; }, treme: a => { TREME = a; }, zumbi: (f, i) => zEm(i, f), ponto: a => { const w = W(a[0], a[2]); return V(w.x, a[1], w.z); } });
 const TAKES = takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } });
-window.__ferro = { MAPA, CENA, S, CHAVE, W, zEm, ondeS, HORDA, BAT_MAO, BAT_CHAO, LUG, linha, movs, clipS, TRECHOS, ryKeys, ryS, zumbis, giros, ryG, ROLA };   // conferência no navegador
+window.__ferro = { travaEm, MAPA, CENA, S, CHAVE, W, zEm, ondeS, HORDA, BAT_MAO, BAT_CHAO, LUG, linha, movs, clipS, TRECHOS, ryKeys, ryS, zumbis, giros, ryG, ROLA };   // conferência no navegador
 run(TAKES.map((fn, i) => (lf, f, len, c) => { if (i < TAKES.length - 1) PRETO.style.opacity = 0; fn(lf, f, len, c); grao(f); }));

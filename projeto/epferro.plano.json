@@ -4,7 +4,7 @@
  "roteiro": "roteiros/curta-ferro-velho.md",
  "fps": 15,
  "look": "por-do-sol",
- "fim": 63.5,
+ "fim": 66.5,
  "saida": "ferro",
  "html": "epferro.html",
  "trilha": "epferro.sfx.py",
@@ -119,31 +119,60 @@
    "frente": 0.12,
    "sobe": 0.0,
    "lente": 86,
-   "nota": "1ª pessoa (rev. 4): pelos olhos dele, vê só 3 zumbis (alívio), ergue a chave na guarda (braço e chave no quadro), anda até o 1º no corredor das carcaças e golpeia",
+   "nota": "1ª pessoa (rev. 4): pelos olhos dele, vê só 3 zumbis (alívio), ergue a chave na guarda e anda até o 1º, que vem pelo corredor das carcaças",
    "zumbi": 0,
    "encara": 0.3,
    "desvio": 0.22,
    "marca": "anda"
   },
   {
-   "t": 38.7,
-   "camera": "cima",
-   "rumo": -1.15,
-   "atras": 2.9,
-   "lado": 2.7,
-   "altura": [
-    4.6,
-    5.2
+   "t": 37.45,
+   "camera": "duelo",
+   "zumbi": 0,
+   "dist": [
+    3.6,
+    3.1
    ],
-   "frente": 0.9,
-   "alvoY": 0.5,
-   "giro": 0.1,
-   "lente": 44,
+   "altura": 0.8,
+   "lado": 1,
+   "alvoY": 1.0,
+   "puxa": 0.1,
+   "lente": 38,
    "mao": 0.004,
-   "nota": "2º zumbi (rev. 4): 3ª pessoa por cima, alta e inclinada; ele vai até o zumbi que saiu do galpão e golpeia"
+   "nota": "rev. 11 (luta 1): 3ª pessoa baixa, de lado, os dois no quadro: ele chega, golpeia (38,2 s) e o zumbi cai aos pés dele",
+   "angulo": 0.6
   },
   {
-   "t": 41.9,
+   "t": 39.2,
+   "camera": "ombro",
+   "zumbi": 1,
+   "atras": 2.0,
+   "ombro": 0.8,
+   "altura": 1.9,
+   "mira": 0.65,
+   "lente": 34,
+   "mao": 0.004,
+   "nota": "rev. 11 (luta 2): por cima do ombro dele: o 2º zumbi vem pela passagem entre as carcaças, ele vai ao encontro"
+  },
+  {
+   "t": 40.95,
+   "camera": "duelo",
+   "zumbi": 1,
+   "dist": [
+    2.8,
+    2.5
+   ],
+   "altura": 0.55,
+   "lado": 1,
+   "alvoY": 1.15,
+   "puxa": 0.0,
+   "lente": 32,
+   "mao": 0.005,
+   "nota": "rev. 11 (luta 2): bem baixo, de lado: o golpe (41,3 s) e a queda",
+   "angulo": -0.45
+  },
+  {
+   "t": 42.0,
    "camera": "zumbi",
    "zumbi": 2,
    "atras": 2.3,
@@ -154,23 +183,69 @@
     40,
     34
    ],
-   "nota": "3º zumbi, vindo do portão: por trás do zumbi, ele corre de frente para a câmera e golpeia"
+   "nota": "3º zumbi, vindo do portão: por trás do zumbi, ele corre de frente para a câmera"
   },
   {
-   "t": 44.9,
-   "camera": "fixo",
-   "olho": [
-    17.6,
-    1.45,
-    8.4
+   "t": 43.55,
+   "camera": "duelo",
+   "zumbi": 2,
+   "dist": [
+    3.5,
+    3.1
    ],
-   "alvoY": 1.05,
+   "altura": 1.0,
+   "lado": 1,
+   "alvoY": 1.0,
+   "puxa": 0.1,
    "lente": 38,
    "mao": 0.005,
-   "nota": "os três no chão, cada um num lugar, sangue no chão e na roupa; respira, olha em volta e volta para a bateria"
+   "nota": "rev. 11 (luta 3, 1º golpe, 43,8 s): de lado, os dois inteiros; o zumbi cambaleia para trás e volta",
+   "angulo": 0.55
   },
   {
-   "t": 47.9,
+   "t": 44.42,
+   "camera": "zumbi",
+   "zumbi": 2,
+   "atras": 2.0,
+   "ombro": 0.75,
+   "altura": 1.75,
+   "mira": 0.45,
+   "lente": 34,
+   "mao": 0.007,
+   "nota": "rev. 11 (luta 3, 2º golpe, 44,7 s): contraplano por trás do ombro do zumbi, o rosto dele e a chave descendo"
+  },
+  {
+   "t": 45.27,
+   "camera": "duelo",
+   "zumbi": 2,
+   "dist": [
+    2.7,
+    2.35
+   ],
+   "altura": 0.7,
+   "lado": 1,
+   "alvoY": 1.15,
+   "puxa": 0.0,
+   "lente": 32,
+   "mao": 0.006,
+   "nota": "rev. 11 (luta 3, 3º golpe, 45,65 s): fechado e baixo, o golpe por cima que derruba; mais sangue a cada golpe",
+   "angulo": -0.35
+  },
+  {
+   "t": 46.3,
+   "camera": "fixo",
+   "olho": [
+    21.6,
+    1.35,
+    11.9
+   ],
+   "alvoY": 1.0,
+   "lente": 36,
+   "mao": 0.005,
+   "nota": "rev. 11: os três no chão; ele respira pesado, cansado, olha em volta preocupado e volta devagar para a bateria"
+  },
+  {
+   "t": 50.9,
    "camera": "longe",
    "dist": [
     2.8,
@@ -226,6 +301,13 @@
    "layout": "~ Relaxa...:n / naquele mato fechado,:g / nem a gente acha:n / a cabana direito.:n"
   },
   {
+   "id": "a6",
+   "voz": "a",
+   "t": 28.35,
+   "texto": "Não... agora não!",
+   "layout": "~ Não...:n / agora não!:g"
+  },
+  {
    "id": "a4",
    "voz": "a",
    "t": 33.3,
@@ -235,48 +317,59 @@
   {
    "id": "a5",
    "voz": "a",
-   "t": 47.0,
+   "t": 47.5,
    "texto": "Eram só três... ainda bem.",
    "layout": "Eram só três...:n / ainda bem.:n"
   }
  ],
  "acao": {
-  "_nota": "tempos da luta em segundos do plano (como 't'); epferro.js e epferro.sfx.py leem daqui",
+  "_nota": "tempos da luta em segundos do plano (como 't'); epferro.js e epferro.sfx.py leem daqui. golpes: um por zumbi, lista de golpes (o último mata); anda: [início, lugar, tipo, chegada opcional]; lugares em ladrilhos",
   "firma": 34.0,
   "golpes": [
-   37.8,
-   41.0,
-   44.4
+   [
+    38.2
+   ],
+   [
+    41.3
+   ],
+   [
+    43.8,
+    44.7,
+    45.65
+   ]
   ],
   "anda": [
    [
-    34.6,
+    34.3,
     "A",
-    "anda"
+    "anda",
+    37.75
    ],
    [
-    38.5,
+    39.1,
     "B",
-    "anda"
+    "anda",
+    41.0
    ],
    [
-    41.7,
+    42.0,
     "C",
-    "corre"
+    "corre",
+    43.45
    ],
    [
-    47.6,
+    49.7,
     "P0",
-    "anda"
+    "cansado"
    ],
    [
-    52.5,
+    55.5,
     "V",
-    "anda"
+    "cansado"
    ]
   ],
-  "calma": 45.4,
-  "abaixa": 49.9,
+  "calma": 46.3,
+  "abaixa": 52.9,
   "ceu": {
    "_nota": "rev. 8: o pensamento enquanto ele conserta a bateria; o rotor ao longe, ele ergue os olhos ajoelhado (tempos em s do plano)",
    "rotor": 13.2,
@@ -285,7 +378,29 @@
    "calmo": 19.3,
    "volta": 20.6
   },
-  "pega": 51.9
+  "pega": 54.9,
+  "lugares": {
+   "P0": [
+    20.5,
+    10.6
+   ],
+   "A": [
+    19.4,
+    14.0
+   ],
+   "B": [
+    18.6,
+    12.4
+   ],
+   "C": [
+    18.2,
+    9.0
+   ],
+   "V": [
+    22.4,
+    9.45
+   ]
+  }
  },
  "vozes": {
   "a": {

@@ -45,6 +45,13 @@ export const PADRAO = {
   // rumo = direção fixa do plano no mundo (rad, 0 = +z; null = a frente dele, que gira junto); giro = quadro inclinado (rad)
   cima:     { atras: 3.4, lado: 1.8, altura: 4.6, frente: 1.0, alvoY: .6, rumo: null, giro: 0, lente: 44, mao: .004, curva: 'linear' },
   zumbi:    { zumbi: 0, atras: 1.1, ombro: .38, altura: 1.68, mira: .22, lente: [40, 32], mao: .006, curva: 'linear' },
+  // luta (Ferro-velho rev. 11): de lado na linha entre ele e o zumbi (regra dos 180°: lado = +1 à direita dele, -1 à esquerda), os dois no quadro;
+  // dist = afastamento do meio dos dois, puxa = desloca o centro para o lado do zumbi (+) ou dele (-), alvoY = altura do olhar no meio dos dois;
+  // angulo (rad) gira a câmera para as costas DELE (+: vê o rosto do zumbi) ou do zumbi (-: vê o rosto dele) — no quadro em pé (9:16) de lado
+  // puro os dois não cabem: em 3/4 um fica atrás do outro
+  duelo:    { zumbi: 0, dist: [3.4, 3.0], altura: .9, lado: 1, angulo: .55, puxa: 0, alvoY: 1.0, lente: 38, mao: .005, curva: 'suave' },
+  // por cima do ombro DELE, olhando o zumbi que vem (contraplano da câmera zumbi); mira = de 0 (ele) a 1 (o zumbi)
+  ombro:    { zumbi: 0, atras: 1.6, ombro: .5, altura: 1.75, mira: .6, lente: 38, mao: .004, curva: 'linear' },
 };
 
 export function criarCameras(k) {
@@ -75,6 +82,11 @@ export function criarCameras(k) {
     cima(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), r = p.rumo ?? k.ry, F = V(Math.sin(r), 0, Math.cos(r)), L = V(F.z, 0, -F.x);
       const alvo = V(q.x, p.alvoY, q.z).addScaledVector(F, ab(p.frente, t));
       k.olhar(V(q.x, 0, q.z).addScaledVector(F, -ab(p.atras, t)).addScaledVector(L, ab(p.lado, t)).add(V(0, ab(p.altura, t), 0)), alvo, f, ab(p.lente, t), p.mao, ab(p.giro, t)); },
+    duelo(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), z = k.zumbi(f, p.zumbi), u = V(z.x - q.x, 0, z.z - q.z), d = u.length(); u.divideScalar(d || 1);
+      const an = ab(p.angulo, t), n = V(-u.z, 0, u.x).multiplyScalar(p.lado * Math.cos(an)).addScaledVector(u, -Math.sin(an)), m = V((q.x + z.x) / 2, 0, (q.z + z.z) / 2).addScaledVector(u, ab(p.puxa, t));
+      k.olhar(m.clone().addScaledVector(n, ab(p.dist, t)).add(V(0, ab(p.altura, t), 0)), m.clone().add(V(0, ab(p.alvoY, t), 0)), f, ab(p.lente, t), p.mao, ab(p.giro || 0, t)); },
+    ombro(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), z = k.zumbi(f, p.zumbi), u = V(z.x - q.x, 0, z.z - q.z).normalize(), dir = V(-u.z, 0, u.x);
+      k.olhar(V(q.x, ab(p.altura, t), q.z).addScaledVector(u, -ab(p.atras, t)).addScaledVector(dir, p.ombro), V(q.x, 1.2, q.z).lerp(V(z.x, 1.3, z.z), p.mira), f, ab(p.lente, t), p.mao); },
     zumbi(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), z = k.zumbi(f, p.zumbi), zp = V(z.x, 0, z.z);
       const para = V(q.x - z.x, 0, q.z - z.z).normalize(), ld = V(para.z, 0, -para.x);
       k.olhar(zp.clone().addScaledVector(para, -p.atras).addScaledVector(ld, p.ombro).add(V(0, p.altura, 0)), V(q.x, .6, q.z).lerp(V(z.x, 1.3, z.z), p.mira), f, ab(p.lente, t), p.mao); },

@@ -14,18 +14,21 @@ AT = .2                                            # áudio 0,2 s depois da imag
 CM = lambda m: CUT[next(i for i, p in enumerate(PLANO['planos']) if p.get('marca') == m)]
 UP, ALARME = CM('levanta') + 20, CM('alarme') + 20
 WIPE, SUSTO, ALIVIO = UP + 62, ALARME + 3, CM('anda') + 30
-HITS = [12, 9, 8]   # rev. 5: golpes de uma mão do jogo (epferro.js ATQ/HITS)
 # a luta (rev. 3) vem de plano.acao, igual ao epferro.js: golpes, calma e os deslocamentos dele (passos no chão)
 A = PLANO['acao']; QF = lambda s: round((s + .3) * F) - 3
-KILLS = [QF(s) for s in A['golpes']]; CALMA = QF(A['calma'])
-LUG = {'P0': (20.5, 10.6), 'A': (19.0, 16.0), 'B': (17.6, 17.9), 'C': (19.0, 12.0), 'V': (22.4, 9.45)}; VEL = {'anda': 1.4, 'corre': 3.6}; RAMPA = .2   # V = frente do carro (rev. 8)
+# rev. 11: golpes = uma lista por zumbi (o último mata); clipe e quadro do impacto iguais ao epferro.js (golpeDe)
+ATQ = {'s_attack1h': 12, 's_attack1h2': 9, 's_attack1h3': 8}
+golpe_de = lambda z, n: (['s_attack1h3', 's_attack1h2', 's_attack1h'][n] if z == 2 else ['s_attack1h', 's_attack1h2'][z])
+GOLPES = [(QF(s), z, n, n == len(g) - 1, ATQ[golpe_de(z, n)]) for z, g in enumerate(A['golpes']) for n, s in enumerate(g)]
+CALMA = QF(A['calma'])
+LUG = {k: tuple(v) for k, v in A['lugares'].items()}; VEL = {'anda': 1.4, 'corre': 3.6, 'cansado': 1.0}; RAMPA = .2   # rev. 11: lugares do plano
 def trap(u):
     u = min(1, max(0, u)); r = RAMPA; v = 1 / (1 - r)
     return v * u * u / (2 * r) if u < r else 1 - v * (1 - u) ** 2 / (2 * r) if u > 1 - r else v * (u - r / 2)
 PASSOS = []; de = LUG['P0']
-for s0, nome, tipo in A['anda']:
-    b2 = LUG[nome]; d = ((b2[0] - de[0]) ** 2 + (b2[1] - de[1]) ** 2) ** .5; f0 = QF(s0); f1 = f0 + round(d / (VEL[tipo] * (1 - RAMPA)) * F)
-    passo = .85 if tipo == 'anda' else 1.26; prox = passo * .5
+for s0, nome, tipo, *ch in A['anda']:
+    b2 = LUG[nome]; d = ((b2[0] - de[0]) ** 2 + (b2[1] - de[1]) ** 2) ** .5; f0 = QF(s0); f1 = QF(ch[0]) if ch else f0 + round(d / (VEL[tipo] * (1 - RAMPA)) * F)
+    passo = {'anda': .68, 'cansado': .68, 'corre': 2.0}[tipo]; prox = passo * .5   # rev. 11: o passo do clipe (meio ciclo: 10 quadros × PASSO)
     for f in range(f0, f1 + 1):   # um passo a cada meio ciclo do clipe (distância andada)
         if trap((f - f0) / (f1 - f0)) * d >= prox: PASSOS.append((f, tipo)); prox += passo
     de = b2
@@ -42,16 +45,16 @@ SONS = [
   ('Ambiente e Clima/ambientOutsideDayBirds.ogg', 0, -4, 27.5, 0, False),   # rev. 7: o arquivo tem 27,8 s (não corta seco)
 ] + [(f'Casa e Construcao/player_building_wrench_{n}.ogg', t, db, None, 0, False) for n, t, db in [   # rev. 8: a chave para enquanto ele olha o céu
     ('start_01', 1.4, -20), ('end_01', 3.3, -21), ('start_01', 6.0, -21), ('end_01', 9.1, -20), ('start_01', 11.4, -22), ('end_01', 13.6, -21), ('start_01', 20.9, -22)]] + [
-  ('Personagem/BH_MalePlayer_HeavyBreathingHigh_01.ogg', g(SUSTO + 8, -AT), -16, 3.2, 0, False),
+  ('Personagem/BH_MalePlayer_HeavyBreathingHigh_01.ogg', g(SUSTO + 56, -AT), -16, 2.6, 0, False),   # rev. 11: depois da fala do susto ("Não... agora não!")
   # rev. 10: sem o suspiro do começo da 1ª pessoa (00:34): ali entra a fala "Vem... um de cada vez."
-] + [(z, g(ALARME + a, -AT), db, None, 0, False) for z, a, db in [('Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', 40, -12), ('Zumbis/PZ_MaleZombie_02.wav', 90, -14),
+] + [(z, g(ALARME + a, -AT), db, None, 0, False) for z, a, db in [('Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', 62, -12), ('Zumbis/PZ_MaleZombie_02.wav', 90, -14),
     ('Zumbis/PZ_Female_zombie_01.wav', 120, -14), ('Zumbis/zombierand5.wav', 250, -13)]]   # rev. 8: sem o de 200 (embolava com o suspiro de alívio); rev. 10: a de 150 foi para 120 (antes da fala de 00:33)
-SONS += [('Personagem/PZ_grassFoot_01.wav', g(f, -AT), (-19 if t == 'anda' else -15) + (0, -2.5, -1, -3.5)[k % 4], None, 0, False) for k, (f, t) in enumerate(PASSOS)]   # rev. 5: volume variado
-for n, k in enumerate(KILLS):   # golpe: chiado da chave, pancada na cabeça, corpo no chão
-    HIT = HITS[n]
-    SONS += [(f'Personagem/BH_MalePlayer_MeleeHeavySlow_0{(1, 4, 7)[n % 3]}.ogg', g(k - HIT + 2, -AT), -14, None, 0, False),
-             ('Combate/batSwing.wav', g(k - HIT + 5, -AT), -16, None, 0, False), ('Combate/PZ_HeadSmash_01.wav', g(k, -AT), -10, None, 0, False),
-             (f'Zumbis/zombiehit{n + 1}.wav', g(k + 2, -AT), -13, None, 0, False), ('Combate/splat1.wav', g(k + 26, -AT), -17, None, 0, False)]
+SONS += [('Personagem/PZ_grassFoot_01.wav', g(f, -AT), {'anda': -19, 'cansado': -20, 'corre': -15}[t] + (0, -2.5, -1, -3.5)[k % 4], None, 0, False) for k, (f, t) in enumerate(PASSOS)]   # rev. 5: volume variado
+for j, (k, z, n, ult, HIT) in enumerate(GOLPES):   # golpe: esforço, chiado da chave, pancada na cabeça; o que mata: corpo no chão (rev. 11: o 3º leva três)
+    SONS += [(f'Personagem/BH_MalePlayer_MeleeHeavySlow_0{(1, 4, 7)[j % 3]}.ogg', g(k - HIT + 2, -AT), -14 + (1.5 if ult else 0), None, 0, False),
+             ('Combate/batSwing.wav', g(k - HIT + 5, -AT), -16, None, 0, False), ('Combate/PZ_HeadSmash_01.wav', g(k, -AT), -10 + (0 if ult else -2), None, 0, False),
+             (f'Zumbis/zombiehit{(z + n) % 3 + 1}.wav', g(k + 2, -AT), -13, None, 0, False)]
+    if ult: SONS.append(('Combate/splat1.wav', g(k + 26, -AT), -17, None, 0, False))
 # rev. 10: respiração curta (1,5 s) para a fala "Eram só três... ainda bem." (47,0 s) e o suspiro depois dela
 SONS += [('Personagem/BH_MalePlayer_HeavyBreathingLow_02.ogg', g(CALMA, -AT), -14, 1.5, 0, False), ('Personagem/BH_MalePlayer_SubtleReliefSigh_01.ogg', g(CALMA + 112, -AT), -13, None, 0, False)]
 SONS += [('Personagem/BH_MalePlayer_ExerciseGrunts_03.ogg', g(QF(A['pega']) - 10, -AT), -17, None, 0, False)]   # rev. 8: o esforço de levantar a bateria (5 kg)
