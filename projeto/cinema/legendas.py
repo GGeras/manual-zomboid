@@ -28,7 +28,7 @@ def ts(t):
 #   Uma frase por vez na tela (a próxima voz corta a anterior), como num edit. O grito é a única tremida.
 from PIL import ImageFont
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools')); from palavras_tempo import palavras as palavras_tempo   # tempo de cada palavra medido no áudio
-FONTES = {'seguisb.ttf': 'Segoe UI Semibold', 'seguibl.ttf': 'Segoe UI Black', 'constani.ttf': 'Constantia', 'constanz.ttf': 'Constantia'}
+FONTES = {'seguisb.ttf': 'Segoe UI Semibold', 'seguibl.ttf': 'Segoe UI Black', 'constani.ttf': 'Constantia', 'constanz.ttf': 'Constantia'}   # estáticas (as variáveis não carregam no libass)
 WIN = os.path.join(os.environ.get('WINDIR', 'C:/Windows'), 'Fonts')
 
 TAM = {'firme': {'p': 52, 'n': 72, 'g': 124, 'G': 172, 'H': 196},
@@ -95,6 +95,74 @@ def montar(voz, fala):
             out.append((w, c, x + lw / 2, y)); x += lw
     return out, lento
 
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Desenho "cinema" (Helicóptero v11, Bruno 13/12: "retrabalhe TODA a forma que é feito o pensamento/design da legenda; foque em ser
+# totalmente assíncrona"). Plano com "legenda": "cinema". A legenda deixa de ser tipografia de edit (cada palavra pulando na sílaba,
+# tamanhos e lugares diferentes por take) e vira legenda de cinema:
+#   · UM lugar e UMA tipografia no vídeo inteiro (o olho sabe onde ler): bloco centrado no terço de baixo, acima da faixa de botões do
+#     Reels/Shorts; no máximo 2 linhas equilibradas (~24 letras), mesmo tamanho para todas as palavras;
+#   · duas vozes, dois desenhos: a FALA dele em sans (Segoe UI Semibold, branco quente); o PENSAMENTO em serifa itálica (Constantia),
+#     um tom mais frio e um pouco mais transparente — a voz de dentro;
+#   · ASSÍNCRONA: o texto não é mais escravo da sílaba. A frase aparece inteira um instante antes da voz, as palavras entram em cascata,
+#     cada uma no seu tempo (desfoque → nítido, sobe 10 px), e saem também uma a uma, ao contrário; o pensamento entra mais devagar e
+#     "respira" (o espaçamento fecha). O tempo na tela é o de LEITURA (15 letras/s + 0,4 s, mínimo 1,1 s), não o da fala;
+#   · respeita o corte: se a legenda terminaria até 0,5 s antes de um corte, ou logo depois dele, termina 2 quadros antes do corte;
+#     nunca encosta na próxima;
+#   · legibilidade sem caixa: sombra difusa larga atrás de cada palavra e um contorno fino quase transparente (lê no fogo e no escuro).
+CINE = {'firme': {'fn': 'Segoe UI Semibold', 'arq': 'seguisb.ttf', 'fs': 64, 'fsp': 1, 'cor': 'F4EEE4', 'alfa': '00', 'ent': 380, 'pas': 55, 'sai': 260},
+        'pensamento': {'fn': 'Constantia', 'arq': 'constani.ttf', 'fs': 72, 'fsp': 2, 'cor': 'DCD6CC', 'alfa': '12', 'ent': 720, 'pas': 85, 'sai': 480}}
+CINE['sussurro'] = CINE['pensamento']
+BASE_Y, ENTRELINHA = 1455, 1.16
+
+
+def quebra(txt, arq, fs, fsp, maxw=900):
+    """1 linha se couber (e tiver até 24 letras); senão 2 linhas equilibradas (a de baixo nunca muito mais curta)."""
+    ws = txt.split()
+    if len(txt) <= 24 and largura(arq, fs, txt, fsp) <= maxw or len(ws) < 2: return [ws]
+    melhor = None
+    for i in range(1, len(ws)):
+        a, b = ' '.join(ws[:i]), ' '.join(ws[i:]); la, lb = largura(arq, fs, a, fsp), largura(arq, fs, b, fsp)
+        custo = abs(la - lb) + (400 if max(la, lb) > maxw else 0) + (60 if lb < la * .55 else 0)
+        if melhor is None or custo < melhor[0]: melhor = (custo, i)
+    return [ws[:melhor[1]], ws[melhor[1]:]]
+
+
+def eventos_cinema(P, vozes):
+    ev = []; cortes = [p['t'] + .2 for p in P['planos'][1:]]
+    for k, (fala, voz, pw) in enumerate(vozes):
+        C = CINE[voz]; txt = fala['texto']; ws = txt.split()
+        ini = pw[0][1] - (.12 if voz == 'firme' else .2)                 # aparece um instante antes da voz
+        fim = max(pw[-1][2] + (.55 if voz == 'firme' else .8), ini + max(1.1, len(txt) / 15 + .4))
+        for c in cortes:                                                    # não atravessa corte por pouco
+            if 0 < c - fim < .5 or (0 <= fim - c < .4 and c - ini > 1.0): fim = c - 2 / 24; break
+        if k + 1 < len(vozes): fim = min(fim, vozes[k + 1][2][0][1] - .25)
+        linhas = quebra(txt, C['arq'], C['fs'], C['fsp']); D = ms(fim - ini); h = C['fs'] * ENTRELINHA
+        cor = f"&H{C['cor'][4:6]}{C['cor'][2:4]}{C['cor'][0:2]}&"; j = 0; n = len(ws)
+        for li, lw in enumerate(linhas):
+            y = round(BASE_Y - (len(linhas) - 1 - li) * h); esp = .62 * largura(C['arq'], C['fs'], ' ')   # medido no quadro: o espaço inteiro abria demais entre as palavras
+            larg = [.93 * largura(C['arq'], C['fs'], w, C['fsp']) for w in lw]; x = 540 - (sum(larg) + esp * (len(lw) - 1)) / 2
+            for w, lg in zip(lw, larg):
+                cx = round(x + lg / 2); x += lg + esp
+                # cascata: cada palavra com o seu atraso (e um desvio pequeno, para a fila não marchar igual); saída ao contrário
+                d0 = j * C['pas'] + int(R(j + k * 13) * 40); d1 = d0 + C['ent']; s0 = max(d1 + 200, D - C['sai'] - (n - 1 - j) * 30); s1 = min(D, s0 + C['sai'])
+                base = f"\\an2\\fn{C['fn']}\\fs{C['fs']}\\1c{cor}"
+                if voz == 'firme':
+                    anim = f"\\move({cx},{y + 10},{cx},{y},{d0},{d1})\\alpha&HFF&\\blur6\\fsp{C['fsp']}\\t({d0},{d1},0.55,\\1a&H{C['alfa']}&\\3a&H68&\\blur0.5)\\t({s0},{s1},\\alpha&HFF&\\blur4)"
+                else:
+                    anim = (f"\\move({cx},{y + 8},{cx},{y},{d0},{d1})\\alpha&HFF&\\blur9\\fsp{C['fsp'] + 7}\\t({d0},{d1},0.5,\\1a&H{C['alfa']}&\\3a&H68&\\blur0.7\\fsp{C['fsp']})"
+                            f"\\t({s0},{s1},\\alpha&HFF&\\blur8\\fsp{C['fsp'] + 4})")
+                corpo = f"{{{base}\\bord1.6\\3c&H0A0806&\\3a&H68&{anim}}}{w}"
+                sombra = (f"{{\\an2\\fn{C['fn']}\\fs{C['fs']}\\1c&H000000&\\bord10\\3c&H000000&\\3a&H90&\\1a&H48&"
+                          f"\\move({cx},{y + 13},{cx},{y + 3},{d0},{d1})\\alpha&HFF&\\blur18\\fsp{C['fsp']}\\t({d0},{d1},0.55,\\1a&H48&\\3a&H90&)\\t({s0},{s1},\\alpha&HFF&)}}{w}")
+                ev.append(linha(1, ini, fim, 'A' if voz == 'firme' else 'B', sombra))
+                ev.append(linha(3, ini, fim, 'A' if voz == 'firme' else 'B', corpo)); j += 1
+    return ev
+
+
+def R(s):
+    import math; x = math.sin(s * 91.7 + 17.3) * 43758.5453; return x - math.floor(x)
+
+
 CLAREAR = "curves=master='0/0 0.07/0.15 0.22/0.40 0.5/0.69 0.75/0.87 1/0.98',eq=saturation=1.08,"
 
 def ms(t):
@@ -115,7 +183,8 @@ def main():
         if txt.startswith('('): continue
         pw = [(w, t0 + i, t0 + f, t0 + p) for w, i, f, p in palavras_tempo(V['arquivo'].format(id=fala['id']), txt)]
         vozes.append((fala, V['estilo'], pw))
-    for k, (fala, voz, pw) in enumerate(vozes):
+    if P.get('legenda') == 'cinema': ev = eventos_cinema(P, vozes)
+    for k, (fala, voz, pw) in enumerate([] if P.get('legenda') == 'cinema' else vozes):
         txt = fala['texto']; ele = voz == 'firme'; grito = txt.endswith('!')
         prox = vozes[k + 1][2][0][1] if k + 1 < len(vozes) else 1e9
         fala_fim = pw[-1][2]

@@ -18,6 +18,16 @@
 #      vento), "wwl_tense" entrando baixo quando ele acha o 1º zumbi e crescendo até a corrida, "the_horde" no final (as hordas). Faixas
 #      cortadas depois do silêncio inicial, entradas e saídas suaves, -33 LUFS no total (canal) e abaixando sob cada fala (sidechain).
 #   7. Falas: as duas vozes a 1,5 LU (o canal pede ±2); efeitos abaixam sob a voz.
+# v11 (Bruno 13/12: "revisão detalhada dos efeitos sonoros, volume, momento, importância, repetição"). Passada som a som:
+#   · MOMENTO: a corrida, a porta e a tranca nos tempos novos (medidos no pé e na porta: freia, vira e empurra no embalo; a porta bate 0,43 s
+#     antes); a alça do balde soa quando a mão a pega (45,29) e quando ela para em pé (45,55), não mais num ponto chutado;
+#   · REAÇÕES no lugar das falas que saíram (o vídeo menos vazio sem falar demais): a respiração prende quando o mato mexe, ele ENGOLE EM SECO
+#     quando acha o 1º zumbi, a respiração treme ao recuar, o esforço de arrancar para a cabana, o rangido da porta empurrada;
+#   · REPETIÇÃO: o mesmo arquivo de pânico tocava 4 vezes (18,9 / 31,2 / 41,0 / 46,1): agora pânico só no medo, tremor no rosto da tensão,
+#     fôlego curto no balde; o metal do balde alterna dois arquivos do jogo (place/hit); trecho diferente do arquivo a cada uso;
+#   · IMPORTÂNCIA: nada disputa com a voz — gemidos de zumbi tirados de cima das falas novas (40,95 / 42,55 / 44,95); a respiração da tensão
+#     mais baixa (o corpo agora respira menos: o som acompanha);
+#   · VOLUME: conferido em janelas de 3 s (curva no fim do render), nenhuma fora de -24…-12.
 # Uso (na pasta projeto/):  python epheli.sfx.py   -> out/heli-sfx.wav (-16 LUFS, pico -1,5 dBTP, música -33 LUFS)
 import subprocess, os, re, json, math
 PLANO = json.load(open('epheli.plano.json', encoding='utf-8'))
@@ -35,12 +45,18 @@ R = lambda s: (math.sin(s * 91.7 + 17.3) * 43758.5453) % 1
 TH = 46.89                      # a primeira água no fogo (a última: 47,40)
 AGUA0 = 46.60                   # a água sai da boca do balde
 CHAO = 47.64                    # o balde vazio bate no chão (larga aos 47,32)
-FECHA = 49.77                   # a porta fecha
+FECHA = 49.34                   # a porta fecha (v11: freia, vira e empurra no embalo)
+FG_ALCA, ALCA_PE = 45.29, 45.55 # a mão pega a alça deitada; a alça para em pé (v11: alça articulada)
 
 # ---- nível de cada arquivo (cache): LUFS integrado; som curto (< 1,5 s) = o maior momentâneo (400 ms) ----
 CACHE = 'out/heli-sfx-niveis.json'
 NIV = json.load(open(CACHE, encoding='utf-8')) if os.path.exists(CACHE) else {}
-def nivel(f):
+def nivel(f, ss=0, dd=None):   # v11: com ss/dd mede só o trecho usado (arquivo longo e quase mudo, como o rangido de porta)
+    if dd: k = f'{f}@{ss}+{dd}'
+    if dd and k not in NIV:
+        r = subprocess.run(['ffmpeg', '-hide_banner', '-v', 'verbose', '-ss', str(ss), '-t', str(dd), '-i', S + f, '-af', 'apad=pad_dur=1,ebur128=framelog=verbose', '-f', 'null', '-'], capture_output=True, text=True).stderr
+        NIV[k] = max(float(x) for x in re.findall(r'M:\s*(-?[\d.]+)', r))
+    if dd: return NIV[k]
     if f in NIV: return NIV[f]
     p = S + f; d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
     r = subprocess.run(['ffmpeg', '-hide_banner', '-v', 'verbose', '-i', p, '-af', 'apad=pad_dur=1,ebur128=framelog=verbose', '-f', 'null', '-'], capture_output=True, text=True).stderr
@@ -52,8 +68,8 @@ def nivel(f):
 IMPORTANCIA = {'heli': 0, 'personagem': 0, 'zumbi': 0, 'natureza': 0, 'fogo': 0}
 # som: (grupo, arquivo, início s, NÍVEL-ALVO LUFS, duração máx s ou None, início no arquivo s, repetir?, pan -1..1, passa-baixa, passa-alta, tom, fade in, fade out)
 SONS = []
-def som(g, f, t, lufs, d=None, ss=0, rep=False, pan=0, lp=None, hp=None, tom=1.0, fi=0, fo=None):
-    SONS.append((g, f, round(t, 3), lufs - nivel(f), d, ss, rep, pan, lp, hp, tom, fi, fo))
+def som(g, f, t, lufs, d=None, ss=0, rep=False, pan=0, lp=None, hp=None, tom=1.0, fi=0, fo=None, trecho=False):
+    SONS.append((g, f, round(t, 3), lufs - (nivel(f, ss, d) if trecho else nivel(f)), d, ss, rep, pan, lp, hp, tom, fi, fo))
 def seg(g, f, a, b, lufs, lp=None, ss=None, fo=.04):   # trecho de um som contínuo (o mesmo ponto do arquivo: sem emenda); emendas de 40 ms no corte
     som(g, f, a, lufs, b - a + .04, a if ss is None else ss + a, True, 0, lp, None, 1.0, .04 if a > 0 else 0, fo)
 def varia(g, arqs, tempos, lufs, pan=0, lp=None, sd=0, dv=2.0, tv=.05, ataque=0):   # repetição sem cara de cópia: alterna arquivos, tom e volume
@@ -102,7 +118,8 @@ varia('personagem', GRAMA, [15.36, 15.8, 16.27, 16.73, 17.2, 17.63, 18.1, 18.53]
 som('personagem', 'Personagem/male_heavybreathpanic.wav', 18.9, -33, 2.2, lp=2600)                  # trava olhando o céu: respiração curta
 som('personagem', 'Personagem/BH_MalePlayer_FreezingShivers_01.ogg', 21.2, -34, 2.6, lp=3000)       # se encolhe sob o rotor
 som('personagem', 'Personagem/BH_MalePlayer_FreezingShivers_02.ogg', 25.9, -31, 2.4)                # levanta tremendo quando o barulho vai embora
-som('personagem', 'Personagem/male_heavybreathpanic.wav', 31.15, -31, 2.6, lp=2800)                 # tensão: a respiração presa, no rosto
+som('personagem', 'Personagem/male_heavybreathpanic.wav', 30.62, -33, .5, ss=.85, lp=3200, fo=.2)       # v11: o mato mexe: puxa o ar de uma vez
+som('personagem', 'Personagem/BH_MalePlayer_FreezingShivers_01.ogg', 31.25, -35, 2.2, ss=.4, lp=2600)    # v11: no rosto, a respiração presa e tremida (antes: o mesmo pânico de sempre)
 varia('personagem', GRAMA, [31.37, 31.67], -35, sd=7, lp=3500)                                        # vira para o 1º barulho (medidos)
 varia('personagem', GRAMA, [32.87, 33.2, 33.47, 33.93], -36, sd=9, lp=3500)                           # vira para o de trás (medidos)
 varia('personagem', GRAMA, [36.27, 36.57, 36.83, 37.3], -35, sd=12, lp=3500)                          # vira para a trilha (medidos)
@@ -110,11 +127,12 @@ varia('personagem', GRAMA, [38.2, 38.97, 39.8, 40.55], -34, sd=15, lp=3500)     
 # o balde (tempos do epheli.js v10)
 varia('personagem', GRAMA, [44.07, 44.4], -33, sd=20, lp=3800)                                        # vira para o balde em dois passos
 som('personagem', GRAMA[3], 44.78, -36, lp=1500, tom=.75)                                             # o joelho no chão
-som('personagem', 'Jogo B42/object_barricade_metal_place_01.ogg', 45.12 - .09, -38, .35, lp=5000, hp=900, tom=1.6, fo=.15)   # a mão na alça (o metal da alça)
+som('personagem', 'Jogo B42/object_barricade_metal_hit_01.ogg', FG_ALCA - .05, -41, .3, lp=5500, hp=1200, tom=1.8, fo=.12)   # v11: os dedos na alça deitada
+som('personagem', 'Jogo B42/object_barricade_metal_place_01.ogg', ALCA_PE - .09, -39, .35, lp=5000, hp=900, tom=1.6, fo=.15)   # v11: a alça para em pé (o pino)
 som('personagem', 'Itens e Comida/PZ_GetWater.wav', 45.3, -34, .9, ss=.2, lp=2600, tom=.92, fi=.08, fo=.4)   # levanta: a água balança dentro
 varia('personagem', GRAMA, [45.97, 46.33], -32, sd=23, lp=3800)                                       # dois passos com o balde pesado
 som('personagem', 'Itens e Comida/PZ_GetWater.wav', 46.0, -38, .5, ss=.6, lp=2200, tom=.85, fi=.05, fo=.25)
-som('personagem', 'Personagem/male_heavybreathpanic.wav', 46.12, -35, .45, ss=.2, lp=2800, fo=.15)   # o fôlego antes de jogar (agacha)
+som('personagem', 'Personagem/male_outofbreath_01.wav', 46.1, -35, .5, ss=.3, lp=2800, fo=.15)          # o fôlego antes de jogar (agacha); v11: outro arquivo
 varia('personagem', GRAMA, [46.47, 46.77], -35, sd=26, lp=3000, tv=.03)                               # firma os pés
 som('personagem', 'Personagem/JL_MalePlayer_ExerciseGrunts_02.ogg', 46.5, -29, .9)                  # o esforço do arremesso (ergue)
 som('personagem', 'Itens e Comida/PZ_FoodSwoosh.wav', AGUA0 - .3, -33, tom=.62, lp=3000)             # o balde balançando (o "swoosh" grave)
@@ -123,14 +141,19 @@ som('personagem', 'Agricultura e Pesca/waterSplash.ogg', TH - .08, -21)         
 som('personagem', 'Agricultura e Pesca/waterSplash.ogg', TH + .16, -28, lp=2000, tom=.74)           # o resto da água, mais grave
 som('personagem', 'Jogo B42/ext_world_rain_puddle_moderate.ogg', TH - .02, -27, 1.6, ss=8.0, hp=2600, fi=.05, fo=1.1)   # o chiado do vapor na brasa
 som('personagem', 'Jogo B42/object_barricade_metal_place_01.ogg', CHAO - .09, -27, .6, tom=1.25, lp=6000, fo=.2)   # o balde bate no chão
-som('personagem', 'Jogo B42/object_barricade_metal_place_01.ogg', CHAO + .2 - .09, -35, .4, tom=1.45, lp=4000, fo=.15)   # e quica
-varia('personagem', GRAMA, [47.3, 47.75, 48.06, 48.4, 48.7], -29, sd=40, tv=.07)                     # corre para a cabana (medidos)
-varia('personagem', MADEIRA, [49.03, 49.2], -29, sd=60)                                               # entra: piso de madeira
-varia('personagem', MADEIRA, [49.6, 49.97], -34, sd=62)                                               # vira para a porta
+som('personagem', 'Jogo B42/object_barricade_metal_hit_01.ogg', CHAO + .2 - .05, -36, .4, tom=1.3, lp=4000, fo=.15)   # e quica (v11: o outro metal do jogo)
+varia('personagem', GRAMA, [47.42, 47.77, 48.1, 48.4, 48.7], -29, sd=40, tv=.07)                     # corre para a cabana (v11: medidos de novo)
+varia('personagem', MADEIRA, [48.97, 49.1], -29, sd=60)                                               # entra: piso de madeira (freando)
+varia('personagem', MADEIRA, [49.4], -33, sd=62)                                                        # o pé que firma no empurrão
+som('personagem', 'Portas e Janelas/wooddoorcreaks.ogg', 49.12, -33, .32, ss=23.3, lp=5000, fi=.03, fo=.12, trecho=True)   # v11: a porta empurrada range
 som('personagem', 'Portas e Janelas/doorclose.wav', FECHA - .1, -20)                                 # bate a porta (o estalo no quadro em que fecha)
-som('personagem', 'Portas e Janelas/lockDoor.ogg', 50.35 - .66, -29)                                 # e tranca
-som('personagem', 'Personagem/male_heavybreathpanic.wav', CT[18] + .3, -29, 2.4)                    # o medo, de frente
-som('personagem', 'Personagem/male_outofbreath_02.wav', 50.75, -32, 2.8, lp=1800)                   # ofegante lá dentro (abafado pela porta)
+som('personagem', 'Portas e Janelas/lockDoor.ogg', FECHA + .5 - .66, -29)                              # e tranca
+som('personagem', 'Personagem/male_heavybreathpanic.wav', CT[18] + .1, -31, 2.6, ss=4.0)               # o medo, de frente (v11: outro trecho, abaixo da fala)
+som('personagem', 'Itens e Comida/PZ_Swallowing.wav', 36.62, -33)                                     # v11: acha o 1º zumbi e engole em seco
+som('personagem', 'Personagem/BH_MalePlayer_FreezingShivers_02.ogg', 38.4, -36, 1.4, ss=.6, lp=2400, fo=.4)   # v11: recua com a respiração tremendo
+som('personagem', 'Personagem/JL_MalePlayer_ExerciseGrunts_01.ogg', 47.38, -33, .5, ss=.05, tom=.95, fo=.15)   # v11: arranca para a cabana
+som('personagem', 'Jogo B42/object_fence_wood_thump_low_damage_02.ogg', FECHA + .95, -37, lp=1500)     # v11: as costas dele batem na porta (encosta), abafado
+som('personagem', 'Personagem/male_outofbreath_02.wav', FECHA + 1.05, -32, 3.0, lp=1800)               # ofegante lá dentro (abafado pela porta)
 varia('personagem', ['Personagem/heart.wav'], [31.5 + k * .95 for k in range(4)], -34, sd=70, dv=1.2, tv=.02)   # tensão: o coração começa baixo
 varia('personagem', ['Personagem/heart.wav'], [39.8 + k * .86 for k in range(4)] + [43.3 + k * .64 for k in range(5)], -31, sd=80, dv=1.2, tv=.02)   # e acelera
 
@@ -139,7 +162,7 @@ varia('personagem', ['Personagem/heart.wav'], [39.8 + k * .86 for k in range(4)]
 som('zumbi', 'Zumbis/zombierand5.wav', 36.5, -32, pan=.1, lp=1500)
 som('zumbi', 'Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', CT[17] + .6, -31, pan=.1, lp=3200)
 varia('zumbi', ['Zumbis/zombie_footstep_m_01.wav', 'Zumbis/zombie_footstep_m_02.wav', 'Zumbis/zombie_footstep_m_03.wav'], [CT[17] + .35 + k * .95 for k in range(3)], -34, pan=.1, sd=100, ataque=.44)
-for f, t, db, pn in [('Zumbis/fzombierand2.wav', 41.3, -34, -.6), ('Zumbis/PZ_MaleZombie_02.wav', 43.15, -31, .6), ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 44.5, -33, -.3),
+for f, t, db, pn in [('Zumbis/fzombierand2.wav', 40.95, -34, -.6), ('Zumbis/PZ_MaleZombie_02.wav', 42.55, -31, .6), ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 44.95, -33, -.3),
                      ('Zumbis/zombierand6.wav', 46.2, -35, .5), ('Zumbis/PZ_MaleZombie_04.wav', 48.3, -33, -.5)]:
     som('zumbi', f, t, db, pan=pn, lp=3500)
 varia('zumbi', ['Agricultura e Pesca/bushes2.ogg', 'Agricultura e Pesca/bushes3.ogg'], [CT[19] + .2, CT[19] + .5], -34, pan=lambda k: [.6, -.5][k], sd=140, ataque=.6)   # eles saem da mata

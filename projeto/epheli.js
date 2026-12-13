@@ -91,9 +91,14 @@ const L2 = Math.hypot(JOGA.x - PEGA.x, JOGA.z - PEGA.z), andou2 = f => L2 * sm((
 // corrida: de onde jogou a água até a frente da porta e para dentro (3 m/s depois de arrancar)
 const ROTA = [JOGA, PORTA_F, PORTA_D], SEG = [Math.hypot(PORTA_F.x - JOGA.x, PORTA_F.z - JOGA.z), Math.hypot(PORTA_D.x - PORTA_F.x, PORTA_D.z - PORTA_F.z)];
 const VCORRE = 3.0 / 30, ARRANCA = 8, TOTAL = SEG[0] + SEG[1];
-const correu = f => { const l = f - CORRE; if (l <= 0) return 0; const d = l < ARRANCA ? VCORRE * l * l / (2 * ARRANCA) : VCORRE * (ARRANCA / 2 + l - ARRANCA); return Math.min(d, TOTAL); };
-const CHEGOU = CORRE + ARRANCA / 2 + TOTAL / VCORRE;   // quadro em que entra (≈ 41 s)
-const EMPURRA = CHEGOU + 9, FECHA0 = EMPURRA + 7, FECHA1 = FECHA0 + 7;   // vira para a porta e a empurra (o jogo não tem clipe de fechar porta: o empurrão)
+// v11 (Bruno: "entrando na casa e fechando a porta: mais natural, menos duro, mais rápido"): antes ele chegava a 3 m/s e PARAVA seco, ficava
+// 0,3 s parado, virava parado e só então empurrava a porta. Agora freia nos últimos passos (desaceleração constante, sem tranco), já vai
+// virando enquanto freia e empurra a porta no mesmo embalo; a porta bate 0,3 s mais cedo.
+const DEC = .42;   // m de frenagem (dentro da cabana)
+const correu = f => { const l = f - CORRE; if (l <= 0) return 0; const d = l < ARRANCA ? VCORRE * l * l / (2 * ARRANCA) : VCORRE * (ARRANCA / 2 + l - ARRANCA);
+  if (d <= TOTAL - DEC) return d; const x = Math.min(2, (d - TOTAL + DEC) / DEC); return TOTAL - DEC + DEC * (x - x * x / 4); };
+const CHEGOU = CORRE + ARRANCA / 2 + (TOTAL + DEC) / VCORRE, GIRA_P = CHEGOU - 11;   // para de vez; começa a virar para a porta (freando)
+const EMPURRA = CHEGOU - 5, FECHA0 = EMPURRA + 6, FECHA1 = FECHA0 + 5;   // empurra a porta ainda no embalo (o jogo não tem clipe de fechar porta: o empurrão)
 const naRota = d => d <= SEG[0] ? { x: lerp(ROTA[0].x, ROTA[1].x, d / SEG[0]), z: lerp(ROTA[0].z, ROTA[1].z, d / SEG[0]) } : { x: lerp(ROTA[1].x, ROTA[2].x, (d - SEG[0]) / SEG[1]), z: lerp(ROTA[1].z, ROTA[2].z, (d - SEG[0]) / SEG[1]) };
 const RY_CORRE = Math.atan2(PORTA_F.x - JOGA.x, PORTA_F.z - JOGA.z), RY_PORTA = Math.atan2(PORTA_D.x - PORTA_F.x, PORTA_D.z - PORTA_F.z);
 const posS = f => { if (f >= CORRE) return naRota(correu(f));
@@ -126,12 +131,15 @@ const ryS = f => { if (f < ANDA) return RY_FOGO; if (f < ANDA + 30) return angul
   if (f < VIRA) return ryTenso(f);   // v7: o mato mexe de um lado, depois do outro: ele vira em passos para cada barulho
   if (f < VAI_BALDE) return angulo(R2, RY_MATA, sm((f - VIRA) / (VIRA_FIM - VIRA)));   // vira para a trilha (o barulho que ficou)
   if (f < CORRE) return angulo(RY_MATA, RY_F, sm((f - VAI_BALDE) / (PEGA_T - VAI_BALDE - 3))) - VIRA_J * sm((f - DIG0 + 8) / 12);   // v8: vira em passos para o balde e o fogo; v10: abre o corpo para a esquerda antes de jogar
-  const d = correu(f); if (f >= FECHA1 + 10) return angulo(0, Math.PI, sm((f - FECHA1 - 10) / 16));   // porta fechada: vira para dentro (encosta nela)
-  if (f >= CHEGOU) return angulo(RY_PORTA, 0, sm((f - CHEGOU) / 9));   // vira de frente para a porta
+  const d = correu(f); if (f >= FECHA1 + 7) return angulo(0, Math.PI, sm((f - FECHA1 - 7) / 13));   // porta fechada: vira para dentro (encosta nela)
+  if (f >= GIRA_P) return angulo(RY_PORTA, 0, sm((f - GIRA_P) / 11));   // vira de frente para a porta freando
   return d < SEG[0] - .5 ? angulo(RY_F - VIRA_J, RY_CORRE, sm((f - CORRE) / 10)) : angulo(RY_CORRE, RY_PORTA, sm((d - SEG[0] + .5) / 1)); };
-const RESPIRA = (k, v = 1.3) => f => ['s_idle', f, true, null, ['s_breath', f * v, true, k]];
+// v11 (Bruno, 00:30: "respiração forte demais, movimentando muito o corpo"): o s_breath do jogo é a respiração de quem correu (o tronco
+// inteiro sobe e desce); aqui ele entra com 38% do peso e 20% mais lento — o medo fica na cabeça, nos ombros e no ritmo, não no corpo balançando
+const FOLEGO = .38, RITMO = .8;
+const RESPIRA = (k, v = 1.3) => f => ['s_idle', f, true, null, ['s_breath', f * v * RITMO, true, k * FOLEGO]];
 // v7: em pé com medo — a respiração forte do jogo por cima do parado (mais rápida = mais medo)
-const MEDO = (k, v) => f => ['s_idle', f, true, null, ['s_breath', f * v, true, k]];
+const MEDO = (k, v) => f => ['s_idle', f, true, null, ['s_breath', f * v * RITMO, true, k * FOLEGO]];
 const TRECHOS = [
   [0, 0, f => ['s_sitground', f * .5, true]],
   [UP, 8, f => ['s_sitground_in', 70 - (f - UP), false]],   // levantar = sentar ao contrário (o jogo não tem clipe de levantar do chão); pés plantados (mundo)
@@ -150,9 +158,8 @@ const TRECHOS = [
   [ANDA2 - 6, 14, f => ['s_walk2h', 8 + andou2(f) / PASSO_2H, true]],   // anda com o balde pendurado pela alça (s_walk2h: braços pesados ao lado do corpo)
   [DIG0, 8, f => ['s_dig', DIG(f), false]],   // v10: o corpo do arremesso: abaixa com o balde e ergue jogando (cavar do jogo); a alça na mão esquerda do clipe
   [CORRE, 5, f => ['s_run', correu(f) / PASSO_CORRE, true]],
-  [CHEGOU, 6, f => ['s_idle', f, true, null, ['s_breath', f * 1.5, true, 1]]],
-  [EMPURRA, 4, f => ['s_shove', (f - EMPURRA) * 1.1, false]],
-  [EMPURRA + 26, 12, f => ['s_idle', f, true, null, ['s_breath', f * 1.6, true, 1]]]];
+  [EMPURRA - 3, 7, f => ['s_shove', Math.max(0, f - EMPURRA + 3) * 1.35, false]],   // v11: do correr direto para o empurrão (sem parar em pé antes)
+  [EMPURRA + 19, 12, f => ['s_idle', f, true, null, ['s_breath', f * 1.4, true, .6]]]];   // ofegante encostado na porta (60%: o fôlego de quem correu, sem balançar o corpo todo)
 // olhar para o céu (Bob_LookUp do jogo) só no tronco e na cabeça, com peso que sobe e desce devagar: as pernas ficam as do clipe de baixo
 // (a pose do jogo é agachada de corpo inteiro: era o "sentado no ar")
 const ceu = f => .55 * sm((f - UP_FIM + 6) / 14) * (1 - sm((f - ANDA) / 12)) + .4 * sm((f - ANDA) / 12) * (1 - sm((f - CHEGA + 20) / 20))
@@ -348,12 +355,16 @@ const PASSO_UP = (() => { const m = i => { pose(S, { x: SENTA.x, z: SENTA.z, ry:
 // no chão, exatamente onde a mão encosta: pega sem pular); as mãos durante o arremesso (a água sai da boca do balde nesses quadros)
 const PASSO_2H = (() => { const pz = []; for (let k = 0; k <= 20; k++) { pose(S, { x: 0, z: 0, ry: 0, clip: ['s_walk2h', k, true] }); PZ.apoiar(S, 0); const l = S.pz.bones.Bip01_L_Foot.getWorldPosition(V()), r = S.pz.bones.Bip01_R_Foot.getWorldPosition(V()); pz.push(l.y < r.y ? l.z : r.z); }
   let s = 0, n = 0; for (let k = 1; k < pz.length; k++) { const d = pz[k - 1] - pz[k]; if (d > 0 && d < .15) { s += d; n++; } } return n ? s / n : .05; })();
+// v11: a PALMA (o meio da mão fechada, onde a alça passa): 80% do caminho do pulso ao dedo do meio (como no empunhar.js)
+const palmaDe = l => { const B = S.pz.bones, h = B[`Bip01_${l}_Hand`].getWorldPosition(V()); return h.lerp(B[`Bip01_${l}_Finger1`].getWorldPosition(V()), .8); };
 const PEGA_MAO = (() => { let b = null; for (let k = 10; k <= 40; k++) { pose(S, { x: PEGA.x, z: PEGA.z, ry: RY_F, clip: ['s_pickup', k, false] }); PZ.apoiar(S, 0);
-    for (const l of ['R', 'L']) { const q = S.pz.bones[`Bip01_${l}_Hand`].getWorldPosition(V()); if (!b || q.y < b.p.y) b = { k, l, p: q }; } } return b; })();
-const FG = PEGA_T + PEGA_MAO.k / VP, BALDE_CHAO = { x: PEGA_MAO.p.x, z: PEGA_MAO.p.z };
+    for (const l of ['R', 'L']) { const q = S.pz.bones[`Bip01_${l}_Hand`].getWorldPosition(V()); if (!b || q.y < b.p.y) b = { k, l, p: q, palma: palmaDe(l) }; } } return b; })();
+// v11: o balde no chão gira para a alça deitada ficar do lado dele, embaixo da palma que desce (a malha do jogo tem a alça DEITADA na lateral)
+const FG = PEGA_T + PEGA_MAO.k / VP, DG = (() => { const dx = PEGA.x - PEGA_MAO.palma.x, dz = PEGA.z - PEGA_MAO.palma.z, l = Math.hypot(dx, dz) || 1; return { x: dx / l, z: dz / l }; })();
+const YG = Math.atan2(-DG.z, DG.x), BALDE_CHAO = { x: PEGA_MAO.palma.x - DG.x * .12, z: PEGA_MAO.palma.z - DG.z * .12 };
 const MAOS = new Map(); const maos = f => { const k = Math.round(f); if (!MAOS.has(k)) { const p = posS(k); pose(S, { x: p.x, z: p.z, ry: ryS(k), clip: clipS(k) }); PZ.apoiar(S, 0);
-    MAOS.set(k, { L: S.pz.bones.Bip01_L_Hand.getWorldPosition(V()), R: S.pz.bones.Bip01_R_Hand.getWorldPosition(V()), ry: ryS(k) }); } return MAOS.get(k); };
-for (let k = Math.floor(FG) - 14; k <= CORRE + 6; k++) maos(k);   // tudo medido agora: durante o vídeo nada muda a pose dele fora do quadro
+    MAOS.set(k, { L: S.pz.bones.Bip01_L_Hand.getWorldPosition(V()), R: S.pz.bones.Bip01_R_Hand.getWorldPosition(V()), PL: palmaDe('L'), PR: palmaDe('R'), ry: ryS(k) }); } return MAOS.get(k); };
+for (let k = Math.floor(FG) - 40; k <= CORRE + 6; k++) maos(k);   // tudo medido agora: durante o vídeo nada muda a pose dele fora do quadro
 const _pq = new THREE.Quaternion(), _wq = new THREE.Quaternion(), _dq = new THREE.Quaternion(), _A = V(), _B = V(), _C = V(), _u = V(), _w = V(), _n = V(), EIXO_Y = V(0, 1, 0);
 const giraMundo = (b, dq) => { b.parent.getWorldQuaternion(_pq); b.getWorldQuaternion(_wq); b.quaternion.copy(_pq.invert().multiply(dq).multiply(_wq)); b.updateMatrixWorld(true); };
 const ikPe = (lado, T) => { const B = S.pz.bones, th = B[`Bip01_${lado}_Thigh`], ca = B[`Bip01_${lado}_Calf`], pe = B[`Bip01_${lado}_Foot`];
@@ -380,44 +391,67 @@ const _bq = new THREE.Quaternion(), _bx = new THREE.Quaternion(), EIXO_X = V(1, 
 // A ALÇA fica sempre na mão esquerda do próprio clipe (braço do jogo, sem IK); a direita vai ao FUNDO do balde por IK e o vira em volta da alça
 // até a boca apontar para o fogo. A água sai pela boca em massa (balística de verdade: 9,8 m/s², abre no ar em gotas) e espirra no fogo;
 // vapor, faíscas e a fogueira morrendo conforme a água chega. (4) ele abaixa o balde vazio e o larga ao lado quando vira para correr.
-const ALCA = BH + .035, H0 = V(BALDE_CHAO.x, ALCA, BALDE_CHAO.z), KG = PEGA_MAO.k;   // a alça no chão; KG: quadro do clipe em que a mão chega embaixo
+// v11 (Bruno, 00:45–00:47: "a mão do personagem está atravessando totalmente o balde"). Três causas, medidas na malha e nos ossos:
+//   1. a malha do balde do jogo tem a ALÇA DEITADA na lateral (o arco desce até 10 cm do chão); o balde era pendurado num ponto 3,5 cm acima
+//      da boca onde não havia alça nenhuma: a mão ficava dentro da boca. Agora a alça é ARTICULADA (gira no pino de verdade): deitada no chão,
+//      a mão a levanta, fica em pé enquanto ele carrega e acompanha o arremesso;
+//   2. o balde ia no PULSO (osso da mão), não na palma: os dedos (8 cm) entravam no balde. Agora a alça passa pelo meio da mão fechada
+//      (dedos do jogo fechados em volta, da pegada do s_attack2h) e o balde é medido a partir dali;
+//   3. o eixo do giro do arremesso era perpendicular ao pino da alça (a alça teria de torcer). Agora o balde vira EM VOLTA do pino, como de
+//      verdade, e a outra mão vai por fora: primeiro na lateral de baixo, depois embaixo do fundo; e, no pegar e no carregar, a mão livre nunca entra no balde.
+const PIV = V(.025, .23, 0), LALCA = .163, DOBRADA = -2.525, EIXO_Z = V(0, 0, 1);   // pino da alça (eixo z do balde), raio do arco, ângulo deitada (medidos)
+const topo = a => V(PIV.x - LALCA * Math.sin(a), PIV.y + LALCA * Math.cos(a), 0);   // o meio do arco da alça (onde a mão pega), no balde
 const corpo = f => { const p = posS(Math.round(f)), r = ryS(Math.round(f)); return { o: V(p.x, 0, p.z), ry: r }; };
-const doCorpo = (f, x, y, z) => { const c = corpo(f); return V(x, y, z).applyAxisAngle(EIXO_Y, c.ry).add(c.o); };
 const esquerda = f => V(-1, 0, 0).applyAxisAngle(EIXO_Y, ryS(Math.round(f)));   // o lado esquerdo dele no mundo
-// a mão que pega (cache, sem IK): no pegar, xz puxado para a alça e nunca abaixo dela; v10: ao levantar, a mão abre para fora (o balde
-// pendurado não entra mais na perna dele)
-const PG0 = FG - 10, PG1 = ANDA2 + 9;
-const ABRE = .2;   // quanto a mão abre para fora ao levantar com o balde (até o s_walk2h, de braço pesado ao lado do corpo, assumir)
-const maoAlca = f => { const m = maos(f), n = (PEGA_MAO.l === 'L' ? m.L : m.R).clone();
-  if (f >= PG0 && f <= PG1) { const w = sm((f - PG0) / 8) * (1 - sm((f - FG - 6) / 14)); n.x = lerp(n.x, H0.x, w); n.z = lerp(n.z, H0.z, w); n.y = Math.max(n.y, f >= FG - 2 ? ALCA : n.y); if (f < FG) n.y = Math.max(n.y, lerp(n.y, ALCA, w)); }
-  if (f > FG && f <= PG1) n.addScaledVector(esquerda(f), ABRE * sm((f - FG - 3) / 10) * (1 - sm((f - ANDA2 + 1) / 10)));
-  return n; };
-// pendurado pela alça: o fundo atrasa no embalo da mão (pêndulo amortecido)
-const pendurado = f => { const h = maoAlca(f), v = maoAlca(f + 2).sub(maoAlca(f - 2)).multiplyScalar(.25).setY(0), c = corpo(f), q = new THREE.Quaternion().setFromAxisAngle(EIXO_Y, c.ry);
-  const ang = Math.min(.32, v.length() * 7); if (ang > 1e-3) q.premultiply(_bq.setFromAxisAngle(V(0, 1, 0).cross(v).normalize().negate(), ang));
-  return { p: h.clone().sub(V(0, ALCA, 0).applyQuaternion(q)), q }; };
-// o arremesso: quadro do s_dig (c) → giro do balde (rad em volta do eixo de lado; + = boca para o fogo). 40 = embaixo (perto do chão),
-// 47–55 = ergue e vira (a água sai), 58 = no alto, virado; 66 = abaixa o balde vazio
+const qBalde = (yaw, tilt) => new THREE.Quaternion().setFromAxisAngle(EIXO_Y, yaw).multiply(_bx.setFromAxisAngle(EIXO_Z, tilt));   // + = boca para -x do balde
+const PG0 = FG - 10, PG1 = FG + 8, PG2 = FG + 20;   // a mão chega na alça deitada; levanta a alça (o balde ainda no chão); o balde sai do chão
+const CHAO_P = V(BALDE_CHAO.x, 0, BALDE_CHAO.z), CHAO_Q = new THREE.Quaternion().setFromAxisAngle(EIXO_Y, YG);
+const naAlca = (a, fora = 0) => topo(a).add(V(fora, fora * .4, 0)).applyQuaternion(CHAO_Q).add(CHAO_P);   // a alça do balde no chão, no ângulo a, no mundo; fora: a palma por fora (os dedos enganchados na alça, sem entrar na parede)
+const ABRE = .2, ABRE_C = .07;   // a mão abre para fora ao levantar; e carrega um pouco afastada (o balde não bate na perna)
+const palmaClip = f => maos(f).PL.clone();
+// o ALVO da palma da mão que segura (a esquerda, do clipe), quadro a quadro; o balde pendura dele
+const alvoL = f => { const n = palmaClip(f);
+  if (f < PG0) return n;
+  if (f < FG) return n.lerp(naAlca(DOBRADA, .055), sm((f - PG0) / (FG - PG0)));
+  if (f < PG1) { const u = sm((f - FG) / (PG1 - FG)); return naAlca(DOBRADA * (1 - u), .055 * (1 - u)); }
+  const fora = (ABRE * (1 - sm((f - ANDA2 + 1) / 10)) + ABRE_C * sm((f - ANDA2 + 6) / 10)) * sm((f - PG1) / 10) * (1 - sm((f - DIG0) / 8));
+  n.addScaledVector(esquerda(f), fora); const u = sm((f - PG1) / (PG2 - PG1)), g = naAlca(0); n.lerpVectors(g, n, u); n.y = Math.max(n.y, topo(0).y); return n; };
+// pendurado pela alça: o fundo atrasa no embalo da mão (pêndulo amortecido); a alça em pé; o balde gira do jeito do chão para o do corpo
+const pendurado = f => { const h = alvoL(f), v = alvoL(f + 2).sub(alvoL(f - 2)).multiplyScalar(.25).setY(0), c = corpo(f), y = angulo(YG, c.ry, sm((f - PG1) / 14));
+  const q = new THREE.Quaternion().setFromAxisAngle(EIXO_Y, y), ang = Math.min(.32, v.length() * 7); if (ang > 1e-3 && f > PG1) q.premultiply(_bq.setFromAxisAngle(V(0, 1, 0).cross(v).normalize().negate(), ang));
+  return { p: h.clone().sub(topo(0).applyQuaternion(q)), q, a: 0 }; };
+// o arremesso: quadro do s_dig (c) → giro do balde em volta do pino (+ = boca para o fogo). 40 = embaixo, 47–55 = ergue e vira (a água sai), 58 = no alto
 const TILT = [[22, 0], [34, -.12], [41, -.22], [46, .3], [50, 1.05], [54, 1.85], [58, 2.2], [62, 1.85], [66, 1.35], [70, 1.2]];
 const tiltDe = c => { let i = 0; while (i < TILT.length - 2 && c >= TILT[i + 1][0]) i++; const [c0, a0] = TILT[i], [c1, a1] = TILT[i + 1]; return lerp(a0, a1, sm((c - c0) / (c1 - c0))); };
-const qBalde = (yaw, tilt) => new THREE.Quaternion().setFromAxisAngle(EIXO_Y, yaw).multiply(_bx.setFromAxisAngle(EIXO_X, tilt));
-// segura (cache): a alça na mão esquerda do clipe; o balde gira em volta dela, de frente para o fogo
-const segura = f => { const c = DIG(f), h = maos(f).L.clone().add(V(0, -.03, 0)), yaw = angulo(ryS(Math.round(f)), Math.atan2(FOGO.x - h.x, FOGO.z - h.z), sm((c - 30) / 12)), q = qBalde(yaw, tiltDe(c));
-  return { p: h.clone().sub(V(0, ALCA, 0).applyQuaternion(q)), q, tilt: tiltDe(c) }; };
-const SOLTA = CORRE - 1, JA = DIG0 - 2;   // larga o balde vazio quando vira para correr; JA: a direita começa a ir ao fundo
-const baldeEm = f => { if (f < FG - 1) return { p: V(BALDE_CHAO.x, 0, BALDE_CHAO.z), q: new THREE.Quaternion().setFromAxisAngle(EIXO_Y, RY_F) };
-  if (f < DIG0) return pendurado(f); const a = segura(Math.min(f, SOLTA)); if (f < DIG0 + 6) { const h = pendurado(f), u = sm((f - DIG0) / 6); a.p.lerpVectors(h.p, a.p, u); a.q.slerpQuaternions(h.q, a.q, u); } return a; };
+// segura: a alça na palma esquerda do clipe; a alça fica quase em pé no mundo (a mão puxa por cima) e o balde gira em volta do pino
+const segura = f => { const c = DIG(f), h = alvoL(f), t = tiltDe(c), yaw = angulo(ryS(Math.round(f)), Math.atan2(FOGO.x - h.x, FOGO.z - h.z) + Math.PI / 2, sm((c - 30) / 12)), q = qBalde(yaw, t), a = clamp(-t * .8, -2.3, 2.3);
+  return { p: h.clone().sub(topo(a).applyQuaternion(q)), q, tilt: t, a }; };
+const SOLTA = CORRE - 1, JA = DIG0 - 2;   // larga o balde vazio quando vira para correr; JA: a direita começa a ir ao balde
+const baldeEm = f => { if (f < FG) return { p: CHAO_P.clone(), q: CHAO_Q.clone(), a: DOBRADA };
+  if (f < PG1) return { p: CHAO_P.clone(), q: CHAO_Q.clone(), a: DOBRADA * (1 - sm((f - FG) / (PG1 - FG))) };
+  if (f < DIG0) return pendurado(f); const s = segura(Math.min(f, SOLTA)); if (f < DIG0 + 6) { const h = pendurado(f), u = sm((f - DIG0) / 6); s.p.lerpVectors(h.p, s.p, u); s.q.slerpQuaternions(h.q, s.q, u); s.a = lerp(0, s.a, u); } return s; };
 const BALDE_V = PZ.itemModel('bucket'); BALDE_V.scale.copy(BALDE.scale); BALDE_V.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); apaga(BALDE_V, 0); scene.add(BALDE_V);
-// solto: cai com a velocidade da mão, gira, bate, quica baixo e deita de lado (o meio do balde na altura do raio), rola um pouco
-const QUEDA = (() => { const s0 = baldeEm(SOLTA - 2), s1 = baldeEm(SOLTA); return { p: s1.p, v: s1.p.clone().sub(s0.p).multiplyScalar(.5), q: s1.q, tilt: s1.tilt }; })();
-const balde = f => { let p, q;
-  if (f < SOLTA) ({ p, q } = baldeEm(f));
+// a alça articulada: os vértices do arco (entre o anel do fundo e o da boca) giram em volta do pino; as normais junto
+const ALCAS = [BALDE, BALDE_V].map(B => { B.position.set(0, 0, 0); B.quaternion.identity(); B.updateMatrixWorld(true); const vs = [], attrs = new Set();
+  B.traverse(m => { if (!m.isMesh) return; m.frustumCulled = false; m.geometry = m.geometry.clone(); const P = m.geometry.attributes.position, N = m.geometry.attributes.normal, inv = m.matrixWorld.clone().invert();
+    const nm = new THREE.Matrix3().getNormalMatrix(m.matrixWorld), nmi = new THREE.Matrix3().getNormalMatrix(inv);
+    for (let i = 0; i < P.count; i++) { const w = V().fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld);
+      if (w.y > .02 && w.y < .262 && Math.abs(w.y - .06) > .006 && Math.abs(w.y - .25) > .006) { vs.push({ P, N, i, w, n: N ? V().fromBufferAttribute(N, i).applyMatrix3(nm).normalize() : null, inv, nmi }); attrs.add(P); if (N) attrs.add(N); } } });
+  return { vs, attrs, a: DOBRADA }; });
+const _rz = new THREE.Quaternion(), _va = V(), _vn = V();
+const alcaEm = (k, a) => { const A = ALCAS[k]; if (Math.abs(A.a - a) < 1e-4) return; A.a = a; _rz.setFromAxisAngle(EIXO_Z, a - DOBRADA);
+  A.vs.forEach(v => { _va.copy(v.w).sub(PIV).applyQuaternion(_rz).add(PIV).applyMatrix4(v.inv); v.P.setXYZ(v.i, _va.x, _va.y, _va.z);
+    if (v.n) { _vn.copy(v.n).applyQuaternion(_rz).applyMatrix3(v.nmi).normalize(); v.N.setXYZ(v.i, _vn.x, _vn.y, _vn.z); } }); A.attrs.forEach(x => { x.needsUpdate = true; }); };
+// solto: cai com a velocidade da mão, gira, bate, quica baixo e deita de lado (o meio do balde na altura do raio), rola um pouco; a alça cai
+const QUEDA = (() => { const s0 = baldeEm(SOLTA - 2), s1 = baldeEm(SOLTA); return { p: s1.p, v: s1.p.clone().sub(s0.p).multiplyScalar(.5), q: s1.q, tilt: s1.tilt, a: s1.a }; })();
+const balde = f => { let p, q, a;
+  if (f < SOLTA) ({ p, q, a } = baldeEm(f));
   else { const t = f - SOLTA, g = 9.8 / 900, v = QUEDA.v, y0 = QUEDA.p.y, T1 = (v.y + Math.sqrt(v.y * v.y + 2 * g * y0)) / g;
     const tc = Math.min(t, T1), arr = Math.min(t, T1) + Math.min(Math.max(0, t - T1), 10) * .35; p = QUEDA.p.clone().add(V(v.x, 0, v.z).multiplyScalar(arr)); p.y = Math.max(0, y0 + v.y * tc - .5 * g * tc * tc);
     const tq = t - T1; if (tq > 0 && tq < 6) p.y += .035 * Math.sin(Math.PI * tq / 6);
     const deita = sm((t - T1 * .6) / 8), ry = new THREE.Euler().setFromQuaternion(QUEDA.q, 'YXZ').y + .5 * sm(t / (T1 + 10));
-    q = qBalde(ry, lerp(QUEDA.tilt, Math.PI / 2, deita)); p.y += .135 * deita * (tq > 0 ? 1 : 0); }
-  const cheio = f < VAZIO; BALDE.visible = cheio; BALDE_V.visible = !cheio; const B = cheio ? BALDE : BALDE_V;
+    q = qBalde(ry, lerp(QUEDA.tilt, Math.PI / 2, deita)); p.y += .135 * deita * (tq > 0 ? 1 : 0); a = lerp(QUEDA.a, 1.45, sm(t / 7)); }
+  const cheio = f < VAZIO; BALDE.visible = cheio; BALDE_V.visible = !cheio; const B = cheio ? BALDE : BALDE_V; alcaEm(cheio ? 0 : 1, a);
   B.position.copy(p); B.quaternion.copy(q); BSOMBRA.position.set(p.x, .014, p.z); BSOMBRA.material.opacity = .7 * (1 - sm(p.y / .5)); };
 // IK de braço (ombro–cotovelo–mão), igual ao da perna
 const ikMembro = (n0, n1, n2, T) => { const B = S.pz.bones, th = B[n0], ca = B[n1], pe = B[n2];
@@ -426,20 +460,36 @@ const ikMembro = (n0, n1, n2, T) => { const B = S.pz.bones, th = B[n0], ca = B[n
   _u.subVectors(_A, _B).normalize(); _w.subVectors(_C, _B).normalize(); _n.crossVectors(_u, _w); if (_n.lengthSq() < 1e-8) return; _n.normalize();
   const cur = Math.acos(clamp(_u.dot(_w), -1, 1)), want = Math.acos(clamp((a * a + b * b - c * c) / (2 * a * b), -1, 1));
   giraMundo(ca, _dq.setFromAxisAngle(_n, want - cur)); pe.getWorldPosition(_C); giraMundo(th, _dq.setFromUnitVectors(_u.subVectors(_C, _A).normalize(), _w.subVectors(T, _A).normalize())); };
-const ikBraco = (lado, T, w) => { if (w <= 0) return; const h = S.pz.bones[`Bip01_${lado}_Hand`].getWorldPosition(V()); ikMembro(`Bip01_${lado}_UpperArm`, `Bip01_${lado}_Forearm`, `Bip01_${lado}_Hand`, h.lerp(T, w)); };
-// pegar: a mão vai à alça (IK); andar: o balde segue a mão; arremesso: a alça já está na mão do clipe, a direita vai ao fundo do balde
-const ikBalde = f => { if (f < PG0 || f > CORRE + 4) return; const LA = PEGA_MAO.l, LB = LA === 'L' ? 'R' : 'L';
-  if (f <= PG1) { ikBraco(LA, maoAlca(f), 1); return; }
-  if (f < JA || f >= SOLTA + 4) return;
-  const b = baldeEm(Math.min(f, SOLTA - 1)), fundo = V(LA === 'L' ? .02 : -.02, .015, -.03).applyQuaternion(b.q).add(b.p), lado = V(LA === 'L' ? .12 : -.12, BH * .55, 0).applyQuaternion(b.q).add(b.p);
-  ikBraco(LB, lado.lerp(fundo, sm((f - DIG0 - 4) / 8)), sm((f - JA) / 7) * (1 - sm((DIG(f) - 60) / 4))); };   // primeiro no lado do balde, depois embaixo do fundo; solta no alto, já vazio
+// v11: a PALMA vai ao alvo (o pulso fica onde a mão fechada precisa: duas passadas, a mão gira com o braço)
+const ikPalma = (lado, T, w) => { if (w <= 0) return; for (let it = 0; it < 2; it++) { const h = S.pz.bones[`Bip01_${lado}_Hand`].getWorldPosition(V()), o = palmaDe(lado).sub(h);
+    ikMembro(`Bip01_${lado}_UpperArm`, `Bip01_${lado}_Forearm`, `Bip01_${lado}_Hand`, h.clone().lerp(T.clone().sub(o), w)); } };
+// dedos fechados em volta de um cabo (a pegada do s_attack2h do jogo, quadro 25: as duas mãos no cabo), medidos uma vez
+const DEDOS = (() => { pose(S, { x: 0, z: 0, ry: 0, clip: ['s_attack2h', 25, false] }); const r = {};
+  for (const l of ['L', 'R']) r[l] = Object.keys(S.pz.bones).filter(n => n.startsWith(`Bip01_${l}_Finger`)).map(n => [S.pz.bones[n], S.pz.bones[n].quaternion.clone()]); return r; })();
+const fecha = (l, w) => { if (w <= 0) return; DEDOS[l].forEach(([b, q]) => b.quaternion.slerp(q, w)); S.pz.bones[`Bip01_${l}_Hand`].updateMatrixWorld(true); };
+// a mão livre nunca entra no balde: pulso e palma medidos no balde; dentro do cilindro (raio 18,5 cm, do fundo à alça) → empurrada para fora
+const _iq = new THREE.Quaternion();
+const parede = y => .10 + .038 * clamp(y / .30);   // o raio do balde na altura y (fundo 10 cm, boca 13,8 cm)
+const foraDoBalde = (lado, b, rente = false) => { _iq.copy(b.q).invert(); let pior = null; const B = S.pz.bones;   // rente: só a parede (a mão que pega a alça); senão uma folga larga
+  for (const P of [B[`Bip01_${lado}_Hand`].getWorldPosition(V()), palmaDe(lado), B[`Bip01_${lado}_Finger0`].getWorldPosition(V()), B[`Bip01_${lado}_Finger1`].getWorldPosition(V())]) {
+    const l = P.clone().sub(b.p).applyQuaternion(_iq), r = Math.hypot(l.x, l.z), R = rente ? parede(l.y) + .018 : .185;
+    if (l.y > -.04 && l.y < (rente ? .3 : .44) && r < R) { const d = r < .01 ? V(R + .015, 0, 0) : V(l.x, 0, l.z).multiplyScalar((R + .015 - r) / r); if (!pior || d.length() > pior.length()) pior = d; } }
+  if (!pior) return; const h = S.pz.bones[`Bip01_${lado}_Hand`].getWorldPosition(V()); ikMembro(`Bip01_${lado}_UpperArm`, `Bip01_${lado}_Forearm`, `Bip01_${lado}_Hand`, h.add(pior.applyQuaternion(b.q))); };
+// pegar: a palma vai à alça deitada, levanta a alça e sobe com o balde; andar: o balde pendura da palma; arremesso: a alça na palma do clipe,
+// a direita na lateral de baixo e depois embaixo do fundo (por fora)
+const ikBalde = f => { if (f < PG0 - 24 || f > SOLTA + 6) return;
+  const b = baldeEm(Math.min(f, SOLTA - 1)); 
+  const wL = f < SOLTA ? sm((f - PG0 + 2) / 6) : 1 - sm((f - SOLTA) / 5); if (wL > 0) ikPalma('L', alvoL(Math.min(f, SOLTA)), wL); fecha('L', sm((f - FG + 4) / 5) * (f < SOLTA ? 1 : 1 - sm((f - SOLTA) / 4))); if (f < PG1) foraDoBalde('L', b, true);
+  if (f < JA) { foraDoBalde('R', b); return; }
+  const lado = V(.15, .07, 0).applyQuaternion(b.q).add(b.p), fundo = V(.05, -.03, 0).applyQuaternion(b.q).add(b.p), wR = sm((f - JA) / 7) * (1 - sm((DIG(f) - 60) / 4));
+  if (wR > 0) { ikPalma('R', lado.lerp(fundo, sm((f - DIG0 - 4) / 8)), wR); fecha('R', .7 * wR); } foraDoBalde('R', b); };   // primeiro no lado do balde, depois embaixo do fundo
 // ---------- a água: massa que sai pela boca, cada gota balística até um ponto do fogo; espirra ao bater ----------
-const boca = f => { const b = baldeEm(f); return b.p.clone().add(V(0, BH * .96, .1).applyQuaternion(b.q)); };   // a borda da frente da boca (por onde a água escorre)
+const boca = f => { const b = baldeEm(f); return b.p.clone().add(V(-.11, BH * .96, 0).applyQuaternion(b.q)); };   // a borda da frente da boca (por onde a água escorre)
 const cDe = c => { let f = DIG0; while (DIG(f) < c && f < CORRE) f += .25; return f; };   // quadro em que o s_dig chega ao quadro c
 const AGUA0 = cDe(49), AGUA1 = cDe(56.5), VAZIO = Math.ceil(cDe(57.5));
 const NA = 520, G9 = 9.8 / 900, AG = [];
 for (let i = 0; i < NA; i++) { const u = i / NA, te = AGUA0 + (AGUA1 - AGUA0) * Math.pow(u, .8) + (RH(i + 600) - .5) * .6, b = baldeEm(te), p0 = boca(te);
-  const a = RH(i + 610) * 6.283, rr = .12 * Math.sqrt(RH(i + 620)); p0.add(V(Math.cos(a) * rr, 0, Math.sin(a) * rr * .4).applyQuaternion(b.q));   // na boca (elipse virada)
+  const a = RH(i + 610) * 6.283, rr = .12 * Math.sqrt(RH(i + 620)); p0.add(V(Math.cos(a) * rr * .4, 0, Math.sin(a) * rr).applyQuaternion(b.q));   // na boca (elipse virada)
   const ra = RH(i + 630) * 6.283, rd = .42 * Math.pow(RH(i + 640), .7) * (.55 + .45 * u), alvo = V(FOGO.x + Math.cos(ra) * rd, .06 + RH(i + 650) * .05, FOGO.z + Math.sin(ra) * rd);
   const T = Math.max(7, Math.hypot(alvo.x - p0.x, alvo.z - p0.z) / (.068 + RH(i + 660) * .014)), v0 = alvo.clone().sub(p0).multiplyScalar(1 / T); v0.y += .5 * G9 * T;
   const r = (.0045 + RH(i + 670) * .006) * (1.35 - .55 * u), sp = RH(i + 680) < .55;   // as primeiras saem grossas (o miolo da massa), depois finas
@@ -538,7 +588,16 @@ const ocultasDo = (i, fn, f0, len, c) => { if (OCULTAS_PLANO[i]) return OCULTAS_
   for (let l = 0; l <= len; l += 4) fn(l, f0 + l, len, c); fn(len, f0 + len, len, c); const pts = MEDIR; MEDIR = null; const set = new Set();
   PLACAS.forEach(([m, b, meia], k) => { if (pts.some(([o, al]) => o.y <= 6 && (tapa(b, o, al, meia) || Math.hypot(b.x - o.x, b.z - o.z) < 2.2 + meia))) set.add(k); });
   return (OCULTAS_PLANO[i] = set); };
-const olhar = (olho, alvo, f, fov = 50, a = 0) => { const o = olho.clone().add(mao(f, a)).add(tremor(f));
+// v11 (Bruno, 00:36–00:37: "corte seco, muito ruim; mantenha a fluidez nas transições"): plano com "funde": N no plano = os N primeiros
+// quadros SAEM da câmera do plano anterior (medida no mesmo quadro do mundo) e chegam na dele: dos olhos dele a câmera recua pela cabeça e
+// para por cima do ombro, sem corte. A cabeça dele volta a aparecer quando a câmera sai dela.
+let CAPTURA = null, FUNDE = null;
+const olhar = (olho, alvo, f, fov = 50, a = 0) => { let o = olho.clone().add(mao(f, a)).add(tremor(f));
+  if (CAPTURA) { CAPTURA.o = o; CAPTURA.alvo = alvo.clone(); CAPTURA.fov = fov; return; }
+  if (FUNDE) { const s = FUNDE.s, d0 = FUNDE.alvo.clone().sub(FUNDE.o).normalize(), d1 = alvo.clone().sub(o).normalize(), L = lerp(FUNDE.alvo.distanceTo(FUNDE.o), alvo.distanceTo(o), s);
+    const ida = o.clone().sub(FUNDE.o), lat = V(-d0.z, 0, d0.x).normalize(); if (ida.dot(lat) < 0) lat.negate();   // em arco: sobe e sai pelo lado do ombro (em linha reta atravessava o corpo dele)
+    const arco = Math.sin(Math.PI * Math.min(1, s * 1.15)); o = FUNDE.o.clone().lerp(o, s).addScaledVector(V(0, 1, 0), .55 * arco).addScaledVector(lat, .35 * arco);
+    alvo = o.clone().addScaledVector(d0.lerp(d1, s).normalize(), L); fov = lerp(FUNDE.fov, fov, s); semCabeca(o.distanceTo(cabeca()) < .3); }
   if (MEDIR) { MEDIR.push([o.clone(), alvo.clone()]); return; }
   livre(o, alvo, fov);
   if (o.y <= 6) { if (OCULTAS) PLACAS.forEach(([m], i) => { m.visible = !OCULTAS.has(i) && !(FQ >= Q(35.2) && FQ < Q(38.2) && TRILHA_LIVRE.has(i)); m.material = m.userData.mat0; }); }
@@ -550,12 +609,16 @@ const olhar = (olho, alvo, f, fov = 50, a = 0) => { const o = olho.clone().add(m
   NEVOA.near = lerp(d * .35 + 1.5, d * .7, alto); NEVOA.far = lerp(d + 8 + d * .2, d * 1.45 + 26, alto);
   if (o.y <= 6 && FQ >= Q(35.9) && FQ < Q(38.2)) { const z = naZ(0, FQ), dz = Math.hypot(z.x - o.x, z.z - o.z), k = sm((FQ - Q(36.2)) / Q(1.0));   // v8: ele vê o 1º zumbi sair AOS POUCOS da neblina (o mesmo nos dois planos)
     NEVOA.far = dz + lerp(-.6, 2.4, k); NEVOA.near = Math.min(NEVOA.near, dz - 4.5); } bruma(f, o); fpCamera(camP); inclina(o);
-  const lua = sm((o.y - 5) / 22); const fp = o.distanceTo(cabeca()) < .5 ? 2.5 : 1;   // pelos olhos dele, de costas para o fogo, a vista se acostuma ao escuro
-  scene.background.set(fp > 1 ? '#2c3c5c' : COR);   // céu de lua atrás das copas (silhueta)
-  hemi.intensity = .8 * (1 + 2.3 * lua) * fp; sun.intensity = .66 * (1 + 3.3 * lua) * fp; };   // do alto a lua desenha as copas e as hordas
+  const lua = sm((o.y - 5) / 22), ve = 1 - sm((o.distanceTo(cabeca()) - .35) / 1.6), fp = 1 + 1.5 * ve;   // pelos olhos dele, de costas para o fogo, a vista se acostuma ao escuro (v11: sem salto quando a câmera sai dos olhos)
+  scene.background.set(COR).lerp(CEU_LUA, ve);   // céu de lua atrás das copas (silhueta)
+  // v11 (luz): quando a água apaga o fogo a cena caía no preto (Y 34 aos 50 s, abaixo do padrão 55–85). Agora a LUA assume aos poucos conforme
+  // o fogo morre (o olho se acostuma ao escuro): azul frio no lugar do laranja, a mesma direção da lua de sempre, sem fonte nova
+  const apagou = 1 - vivo(FQ);
+  hemi.intensity = .8 * (1 + 2.3 * lua) * fp * (1 + 1.25 * apagou); sun.intensity = .66 * (1 + 3.3 * lua) * fp * (1 + 1.6 * apagou); };   // do alto a lua desenha as copas e as hordas
 const cabeca = () => S.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3());
 const MARCOS = { fogo: () => V(FOGO.x, 0, FOGO.z), mapa: () => V(MAPA_EM.x, 0, MAPA_EM.z),   // v7: o mapa dobrado em cima do banco
   corrida: () => V(W(37.0, 39.9).x, 0, W(37.0, 39.9).z), balde: () => V(BALDE_CHAO.x, 0, BALDE_CHAO.z), joga: () => V(JOGA.x, 0, JOGA.z), meio: () => V((JOGA.x + FOGO.x) / 2, 0, (JOGA.z + FOGO.z) / 2), clareira: () => V(CLAREIRA.x, 0, CLAREIRA.z), mata: () => { const z = naZ(0, FQ); return V(z.x, 0, z.z); } };
+const CEU_LUA = new THREE.Color('#2c3c5c');
 const PRETO = document.getElementById('preto');
 const GRAO = document.getElementById('grao'), GX = GRAO.getContext('2d'), GI = GX.createImageData(GRAO.width, GRAO.height);
 const grao = f => { let r = (Math.floor(f) * 2654435761) >>> 0; const d = GI.data;
@@ -564,4 +627,9 @@ let FQ = 0;   // quadro atual: a frente dele (k.ry) muda ao longo do curta
 const CAM = criarCameras({ mundo: f => { FQ = f; return mundo(f); }, olhar, cabeca, semCabeca, get ry() { return ryS(FQ); }, treme: a => { TREME = a; },
   zumbi: (f, i) => naZ(i, f), marco: n => MARCOS[n]() });
 const TAKES = takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } });
-run(TAKES.map((fn, i) => (lf, f, len, c) => { FQ = f; OCULTAS = ocultasDo(i, fn, f - lf, len, c); FQ = f; if (i < TAKES.length - 1) PRETO.style.opacity = 0; fn(lf, f, len, c); grao(f); }));
+const PL = window.PLANO.planos, UNIAO = {};
+run(TAKES.map((fn, i) => (lf, f, len, c) => { FQ = f; OCULTAS = ocultasDo(i, fn, f - lf, len, c); FQ = f; if (i < TAKES.length - 1) PRETO.style.opacity = 0;
+  const n = PL[i].funde; if (n && i > 0 && lf < n) { const lp = Math.round((PL[i].t - PL[i - 1].t) * 30);
+    const ant = ocultasDo(i - 1, TAKES[i - 1], f - lf - lp, lp, c); FQ = f; OCULTAS = UNIAO[i] || (UNIAO[i] = new Set([...ant, ...OCULTAS])); CAPTURA = {};   // o mato escondido pelos dois planos (nada aparece do nada)
+    TAKES[i - 1](lp, f, lp, c); const cap = CAPTURA; CAPTURA = null; FUNDE = { ...cap, s: sm(lf / n) }; }
+  fn(lf, f, len, c); FUNDE = null; grao(f); }));
