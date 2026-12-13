@@ -1,4 +1,4 @@
-// EP 45 — Arma corpo a corpo (B42.22) — RASCUNHO v2 (12/12/2026: roteiro v2, 21 falas). Lugar: oficinaMetal() (nicho "Forja e metal").
+// EP 45 — Arma corpo a corpo (B42.22) — RASCUNHO v4 (13/12/2026: roteiro v3, 13 falas, ~1:30). Lugar: oficinaMetal() (nicho "Forja e metal").
 // Montado só das fontes atuais (roteiros/ep45-arma.md, info-validada/arma-corpo-a-corpo.md, ficha-armas.md). Voz provisória (Piper): o previa.bat refaz T e END.
 const LAB = 'PROJECT ZOMBOID · <b>ARMA</b>';
 window.EP = {
@@ -6,36 +6,28 @@ window.EP = {
   itens: ['Item_Crowbar', 'Item_Katana', 'Item_Axe', 'Item_WoodAxe', 'Item_Sledgehamer', 'Item_Machete_Forged'],
   OFF: 1.3, cauda: 45,
   luz: { padrao: 'interior-tarde' },
-  T: [0.0, 5.67, 12.43, 18.66, 24.56, 30.63, 42.21, 47.61, 51.78, 58.28, 66.88, 78.04, 87.44, 93.46, 101.57, 110.58, 118.93, 128.66, 137.63, 150.98, 158.1], END: 163.21,
-  scenes: Array.from({ length: 21 }, (_, k) => ({ at: k, lab: k > 0 && k < 20 ? LAB : undefined })),
+  T: [0.0, 5.9, 15.01, 21.08, 29.28, 35.78, 41.76, 46.34, 54.78, 60.18, 66.56, 71.85, 85.74], END: 90.86,
+  scenes: Array.from({ length: 13 }, (_, k) => ({ at: k, lab: k > 0 && k < 12 ? LAB : undefined })),
   titles: [
     { i: 0, a: '1.050 GOLPES', b: 'CONTRA 150', col: 'green' },
     { i: 1, a: 'TODA ARMA', b: 'GASTA' },
-    { i: 2, a: 'MANUTENÇÃO', b: 'FAZ DURAR', col: 'green' },
-    { i: 3, a: 'AGORA', b: 'O PESO', col: 'bone' },
-    { i: 4, a: 'PÉ DE CABRA', b: 'DURA MAIS', col: 'green' },
-    { i: 5, a: 'VÁRIOS ZUMBIS', b: 'NUM GOLPE?', col: 'bone' },
-    { i: 6, a: 'MACHADO', b: 'PARA LENHA', col: 'green' },
-    { i: 7, a: 'CANSA', b: '3× MAIS' },
-    { i: 8, a: 'DE BOMBEIRO', b: 'O EQUILÍBRIO', col: 'green' },
-    { i: 9, a: 'CABO', b: 'E CABEÇA', col: 'bone' },
-    { i: 10, a: 'SEM FIO', b: 'PERDE DANO' },
-    { i: 11, a: 'AFIAR', b: 'TEM RISCO', col: 'bone' },
-    { i: 12, a: 'MARRETA', b: 'PESA 6' },
-    { i: 13, a: 'DERRUBA', b: 'PAREDE', col: 'green' },
-    { i: 14, a: 'KATANA', b: 'DANO 8', col: 'bone' },
-    { i: 15, a: 'FACÃO', b: 'UMA MÃO', col: 'green' },
-    { i: 16, a: 'OUTRA MÃO', b: 'OCUPADA' },
-    { i: 17, a: 'FORÇA', b: 'CONTA', col: 'bone' },
-    { i: 18, a: 'NÍVEL', b: 'NA ARMA', col: 'green' },
-    { i: 19, a: 'MACHADOS', b: 'SOBE MAIS', col: 'green' },
-    { i: 20, a: 'QUAL', b: 'VOCÊ LEVA?' }
+    { i: 2, a: 'PÉ DE CABRA', b: 'DURA MAIS', col: 'green' },
+    { i: 3, a: 'MACHADO', b: 'PARA LENHA', col: 'green' },
+    { i: 4, a: 'DE BOMBEIRO', b: 'O EQUILÍBRIO', col: 'green' },
+    { i: 5, a: 'CABO', b: 'E CABEÇA', col: 'bone' },
+    { i: 6, a: 'SEM FIO', b: 'PERDE DANO' },
+    { i: 7, a: 'MARRETA', b: 'PARA PAREDE' },
+    { i: 8, a: 'KATANA', b: 'DANO 8', col: 'bone' },
+    { i: 9, a: 'FACÃO', b: 'UMA MÃO', col: 'green' },
+    { i: 10, a: 'OUTRA MÃO', b: 'OCUPADA' },
+    { i: 11, a: 'NÍVEL', b: 'NA ARMA', col: 'green' },
+    { i: 12, a: 'QUAL', b: 'VOCÊ LEVA?' }
   ],
   // Modais (rodada 3, 12/12, Bruno): cada elemento entra na palavra da fala que o cita, com entrada animada (deslize do bloco, ênfase de escala
   // no número). Tempo = fração da fala medida no áudio (tools/palavras_tempo.py na voz provisória); acompanha a voz real porque segue C(k)/fim(k).
   // Padrão único para todas as modais: cabeçalho (ícone 110 + nome), linha (ícone 88 + rótulo 44 px, número 84 px), largura 900, faixa 565–1000 (abaixo da etiqueta BUILD)
   extras(H) {
-    const { C, M } = H, NF = 21, fim = k => k + 1 < NF ? C(k + 1) : H.VO_END;
+    const { C, M } = H, NF = 13, fim = k => k + 1 < NF ? C(k + 1) : H.VO_END;
     const at = (k, f) => Math.round(C(k) + 1 + f * (fim(k) - C(k)));
     if (!document.getElementById('m45css')) { const st = document.createElement('style'); st.id = 'm45css'; st.textContent = `
       .m45{position:absolute;left:90px;width:900px;box-sizing:border-box;display:flex;align-items:center;gap:20px;padding:6px 24px;min-height:96px;
@@ -75,97 +67,67 @@ window.EP = {
     const CB = 'Base.Crowbar', KT = 'Base.Katana', FC = 'Base.Machete', BB = 'Base.Axe', LN = 'Base.WoodAxe', MR = 'Base.Sledgehammer', WS = 'Base.Whetstone';
     // barra em degraus (HUD de baixo): fica no valor de cada nível até o próximo entrar
     const degraus = (ats, vals) => { const k = []; ats.forEach((t, i) => { if (i) k.push([t - 1, vals[i - 1]]); k.push([t, vals[i], i ? 'snap' : undefined]); }); return k; };
-    // 0: gancho — "pé de cabra … mil e cinquenta golpes. A katana, cento e cinquenta"
+    // 0: gancho — "pé de cabra … mil e cinquenta golpes. A katana, só cento e cinquenta"
     pilha(0, 565, [
-      [[[ic(CB) + nm(CB), at(0, .05)], ['1.050', at(0, .30), 'nd', G]]],
-      [[[ic(KT) + nm(KT), at(0, .55)], ['150', at(0, .68), 'nd', R]]]]);
-    // 1: condição descendo um ponto a cada golpe que acerta
-    H.bar(1, 'CONDIÇÃO', [[C(1) + 70, 1], [C(1) + 80, .93, 'snap'], [C(1) + 134, .93], [C(1) + 140, .86, 'snap']], { color: 'var(--green)', text: '−1 ponto' });
-    // 2: Manutenção 0 → 10 no Pé de Cabra (armcc-desgaste-exemplos)
-    pilha(2, 565, [cab(2, CB, .33),
-      [[['Manutenção 0', at(2, .49)], ['1.050', at(2, .55), 'nd']]],
-      [[['Manutenção 10', at(2, .64)], ['1.200', at(2, .71), 'nd', G]]]]);
-    // 3: peso (2 · 2 · 2 · 3 · 3 · 6) e fôlego
-    H.items(3, [[CB, '2'], [KT, '2'], [FC, '2'], [BB, '3'], [LN, '3'], [MR, '6']].map(([n, t], i) => [n, t, at(3, .17) + i * 4]), { top: 575, size: 130, gap: 10 });
-    bloco(3, 1470, [['Mais leve = mais golpes', at(3, .52)]]);
-    H.bar(3, 'FÔLEGO', [[at(3, .52), 1], [at(3, .82), .35]], { color: 'var(--bone)' });
-    // 4: Pé de Cabra — cansa pouco, dura mais, sem conserto
-    pilha(4, 565, [cab(4, CB, 0),
-      [[['Fôlego', at(4, .28)], ['2', at(4, .30), 'nd', G]]],
-      [[['Dura', at(4, .45)], ['1.050', at(4, .47), 'nd', G]]],
-      [[['Conserto', at(4, .73)], ['✗', at(4, .78), 'nd', R]]]]);
-    // 5: Ataque Múltiplo com Armas (Sandbox): desligado no Apocalipse; ligado, o 2º zumbi leva metade
-    { const t = at(5, .64); bloco(5, 565, [['Ataque Múltiplo com Armas', at(5, .25)]], 'cab');
-      const a = bloco(5, 701, [['Apocalipse', at(5, .38)], ['desligado', at(5, .40), 'd', R]]); M.hide('#' + a, t);
-      bloco(5, 701, [['Ligado', t + 2], ['2º zumbi', at(5, .72)], ['½', at(5, .83), 'nd', R]]); }
-    // 6: Machado para Lenha — crítico 50%
-    pilha(6, 565, [cab(6, LN, .02), [[['Crítico', at(6, .52)], ['50%', at(6, .66), 'nd', G]]]]);
-    // 7: fôlego por golpe: 9 × 3
-    pilha(7, 565, [[[['Fôlego por golpe', at(7, 0)]], 'cab'],
-      [[[ic(LN) + nm(LN), at(7, .10)], ['9', at(7, .23), 'nd', R]]],
-      [[[ic(BB) + nm(BB), at(7, .47)], ['3', at(7, .62), 'nd', G]]]]);
-    // 8: Machado de Bombeiro — cansa pouco, conserta com fita ou cola
-    pilha(8, 565, [cab(8, BB, .02),
-      [[['Fôlego', at(8, .38)], ['3', at(8, .42), 'nd', G]]],
-      [[['Conserta com', at(8, .51)], [ic('Base.DuctTape'), at(8, .65), 'd'], ['ou', at(8, .75), 'd'], [ic('Base.Glue'), at(8, .79), 'd']]]]);
-    // 9: dica do item — duas barras únicas e contínuas (Condição do Cabo / da Cabeça); o cabo quebra; cabeça + Cabo Grande = arma de volta
-    { const q = at(9, .40);   // "Cabo quebrou?": a barra do cabo zera
-      pilha(9, 565, [cab(9, BB, .02),
-        [[['Condição do Cabo', at(9, .20)], [barra(.3, 0, [[at(9, .20), 0], [at(9, .20) + 14, .3], [q, .3], [q + 5, 0, 'snap']]), at(9, .20), 'd']], 'cond'],
-        [[['Condição da Cabeça', at(9, .28)], [barra(.85, at(9, .28)), at(9, .28), 'd']], 'cond']]);
-      bloco(9, 917, [[ic('Base.FireAxeHead'), at(9, .53)], ['+', at(9, .60)], [ic('Base.LongHandle'), at(9, .62)], ['=', at(9, .78)], [ic(BB), at(9, .79)], ['✓', at(9, .84), 'nd', G]]); }
-    // 10: sem fio — dano máximo 2 → 1,4; perde o crítico; desgaste vai para a cabeça
-    H.bar(10, 'FIO', [[at(10, .10), 1], [at(10, .30), .02]], { color: 'var(--bone)' });
-    pilha(10, 565, [
-      [[['Dano máx', at(10, .30)], ['2', at(10, .31), 'nd'], ['→', at(10, .36), 'd'], ['1,4', at(10, .38), 'nd', R]]],
-      [[['Crítico', at(10, .58)], ['0%', at(10, .63), 'nd', R]]],
-      [[['Desgaste', at(10, .71)], ['→ Cabeça', at(10, .86), 'd']]]]);
-    // 11: risco por passo na Pedra de Amolar (11 − Manutenção)%
-    pilha(11, 565, [cab(11, WS, .07),
-      [[['Manutenção 0', at(11, .37)], ['11%', at(11, .38), 'nd', R]]],
-      [[['Manutenção 10', at(11, .77)], ['1%', at(11, .78), 'nd', G]]]]);
-    // 12: Marreta — peso 6 (Pé de Cabra 2); fôlego 24 (Pé de Cabra 2)
-    pilha(12, 565, [cab(12, MR, .02),
-      [[['Peso', at(12, .20)], ['6', at(12, .27), 'nd', R], [ic(CB) + '2', at(12, .44), 'd']]],
-      [[['Fôlego', at(12, .58)], ['24', at(12, .64), 'nd', R], [ic(CB) + '2', at(12, .70), 'd']]]]);
-    // 13: menu do jogo "Destruir": paredes, portas, barricadas
-    pilha(13, 565, [cab(13, MR, .16, 'Destruir'),
-      [[['Paredes', at(13, .22)], ['Portas', at(13, .31)], ['Barricadas', at(13, .42)]]]]);
-    // 14: Katana — dano 8, dura 150, sem conserto nem afiar
-    pilha(14, 565, [cab(14, KT, 0),
-      [[['Dano', at(14, .07)], ['8', at(14, .09), 'nd', G]]],
-      [[['Dura', at(14, .27)], ['150', at(14, .32), 'nd', R]]],
-      [[['Conserto', at(14, .53)], ['✗', at(14, .56), 'n', R], ['Afiar', at(14, .78), 'd'], ['✗', at(14, .84), 'nd', R]]]], 'left:40px;width:720px');   // estreita: o personagem fica à direita, atrás da bancada
-    // 15: Facão — uma mão, dano 2 a 3, dá para afiar
-    pilha(15, 565, [cab(15, FC, .02),
-      [[['Uma mão', at(15, .16)]]],
-      [[['Dano', at(15, .30)], ['2 a 3', at(15, .37), 'nd']]],
-      [[[ic(WS) + 'Afiar', at(15, .49)], ['✓', at(15, .58), 'nd', G]]]]);
-    // 16: duas mãos com a outra ocupada
-    pilha(16, 565, [[[[ic(LN), at(16, .07)], ['+', at(16, .26)], [ic('Base.Garbagebag'), at(16, .28)], ['mão ocupada', at(16, .29), 'd']], 'cab'],
-      [[['Dano', at(16, .34)], ['−', at(16, .39), 'nd', R]]],
-      [[['Mais lento', at(16, .47)], ['23%', at(16, .58), 'nd', R]]],
-      [[['Cansa mais', at(16, .79)]]]]);
-    // 17: Força 0 / 10 (barra sem escala do jogo)
-    { const [, f0, f10] = pilha(17, 565, [[[['Força', at(17, 0)]], 'cab'],
-        [[['Força 0', at(17, .13)], ['×0,75', at(17, .38), 'nd', R]]],
-        [[['Força 10', at(17, .66)], ['×1,25', at(17, .75), 'nd', G]]]]);
-      H.bar(17, 'FORÇA', [[at(17, .13), .02], [at(17, .66) - 1, .02], [at(17, .66), 1, 'snap']], { color: 'var(--green)' }); }
-    // 18: Machado de Bombeiro, Machados 0 / 7 / 10: dano máximo (Força 5) — o golpe no zumbi cai em cada número
-    pilha(18, 565, [cab(18, BB, .21),
-      [[['Machados 0', at(18, .34)], ['0,6', at(18, .51), 'nd', R]]],
-      [[['Machados 7', at(18, .64)], ['2,4', at(18, .69), 'nd']]],
-      [[['Machados 10', at(18, .81)], ['3,1', at(18, .84), 'nd', G]]]]);
-    H.bar(18, 'DANO MÁXIMO', degraus([at(18, .51), at(18, .69), at(18, .84)], [.19, .77, 1]), { color: 'var(--green)' });
-    // 19: nível 10: Machados é o que mais sobe; golpe até 30% mais rápido
-    { const [, , a, b] = pilha(19, 565, [[[['Nível 10 · dano', at(19, .02)]], 'cab'],
-        [[['Machados', at(19, .02)], ['×1,56', at(19, .18), 'nd', G]]],
-        [[['Contundentes Longos', at(19, .12)], ['×1,44', at(19, .13), 'd']]],
-        [[['Lâminas Longas', at(19, .15)], ['×1,2', at(19, .16), 'd']]]]);
-      const t = at(19, .33); M.hide('#' + a, t); M.hide('#' + b, t);
-      bloco(19, 809, [['Golpe', t + 2], ['+30%', at(19, .52), 'nd', G], ['mais rápido', at(19, .70), 'd']]); }
-    // 20: fecho
-    H.items(20, [[CB, 'DURAR', at(20, .03)], [LN, 'BATER', at(20, .12)], [BB, 'CANSAR MENOS', at(20, .22)]], { top: 575, size: 170, gap: 40 });
-    bloco(20, 815, [['Comenta', at(20, .74)]]);
+      [[[ic(CB) + nm(CB), at(0, .05)], ['1.050', at(0, .29), 'nd', G]]],
+      [[[ic(KT) + nm(KT), at(0, .55)], ['150', at(0, .70), 'nd', R]]]]);
+    // 1: condição desce um ponto em cada golpe que acerta (impactos da cena: 68 e 134); Manutenção 10 leva o Pé de Cabra a 1.200
+    H.bar(1, 'CONDIÇÃO', [[C(1) + 68, 1], [C(1) + 72, .93, 'snap'], [C(1) + 134, .93], [C(1) + 138, .86, 'snap']], { color: 'var(--green)', text: '−1 ponto' });
+    pilha(1, 565, [cab(1, CB, .54),
+      [[['Manutenção 0', at(1, .55)], ['1.050', at(1, .58), 'nd']]],
+      [[['Manutenção 10', at(1, .64)], ['1.200', at(1, .82), 'nd', G]]]]);
+    // 2: Pé de Cabra — cansa pouco, dura mais, sem conserto
+    pilha(2, 565, [cab(2, CB, .01),
+      [[['Fôlego', at(2, .30)], ['2', at(2, .33), 'nd', G]]],
+      [[['Dura', at(2, .47)], ['1.050', at(2, .57), 'nd', G]]],
+      [[['Conserto', at(2, .73)], ['✗', at(2, .79), 'nd', R]]]]);
+    // 3: Machado para Lenha — crítico 50%; depois o fôlego por golpe: 9 × 3 do de Bombeiro
+    { const [, cr] = pilha(3, 565, [cab(3, LN, .02), [[['Crítico', at(3, .36)], ['50%', at(3, .44), 'nd', G]]]]), t = at(3, .58);
+      M.hide('#' + cr, t);
+      bloco(3, 701, [[ic(LN) + 'Fôlego', t + 2], ['9', at(3, .69), 'nd', R]]);
+      bloco(3, 809, [[ic(BB) + 'Fôlego', at(3, .79)], ['3', at(3, .85), 'nd', G]]); }
+    // 4: Machado de Bombeiro — cansa pouco, conserta com fita ou cola
+    pilha(4, 565, [cab(4, BB, .04),
+      [[['Fôlego', at(4, .40)], ['3', at(4, .46), 'nd', G]]],
+      [[['Conserta com', at(4, .58)], [ic('Base.DuctTape'), at(4, .71), 'd'], ['ou', at(4, .77), 'd'], [ic('Base.Glue'), at(4, .80), 'd']]]]);
+    // 5: dica do item — Condição do Cabo zera ("quebrou?"); cabeça + Cabo Grande = machado de volta
+    { const q = at(5, .11);
+      pilha(5, 565, [cab(5, BB, .01),
+        [[['Condição do Cabo', at(5, .03)], [barra(.3, 0, [[at(5, .03), 0], [at(5, .03) + 10, .3], [q, .3], [q + 5, 0, 'snap']]), at(5, .03), 'd']], 'cond'],
+        [[['Condição da Cabeça', at(5, .24)], [barra(.85, at(5, .24)), at(5, .24), 'd']], 'cond']]);
+      bloco(5, 917, [[ic('Base.FireAxeHead'), at(5, .27)], ['+', at(5, .38)], [ic('Base.LongHandle'), at(5, .40)], ['=', at(5, .63)], [ic(BB), at(5, .68)], ['✓', at(5, .79), 'nd', G]]); }
+    // 6: sem fio — dano máximo 2 → 1,4 e crítico 0%
+    H.bar(6, 'FIO', [[at(6, .17), 1], [at(6, .32), .02]], { color: 'var(--bone)' });
+    pilha(6, 565, [cab(6, BB, .03),
+      [[['Dano máx', at(6, .50)], ['2', at(6, .52), 'nd'], ['→', at(6, .55), 'd'], ['1,4', at(6, .57), 'nd', R]]],
+      [[['Crítico', at(6, .69)], ['0%', at(6, .74), 'nd', R]]]]);
+    // 7: Marreta — fôlego 24 × 2 do Pé de Cabra; depois "Destruir": paredes, portas, barricadas
+    { const t = at(7, .45), ids = pilha(7, 565, [cab(7, MR, .03),
+        [[['Fôlego', at(7, .11)], ['24', at(7, .17), 'nd', R], [ic(CB) + '2', at(7, .34), 'd']]]]);
+      ids.forEach(id => M.hide('#' + id, t));
+      pilha(7, 565, [cab(7, MR, .47, 'Destruir'),
+        [[['Paredes', at(7, .64)], ['Portas', at(7, .74)], ['Barricadas', at(7, .80)]]]]); }
+    // 8: Katana — dano 8, sem conserto nem afiar
+    pilha(8, 565, [cab(8, KT, .01),
+      [[['Dano', at(8, .15)], ['8', at(8, .21), 'nd', G]]],
+      [[['Conserto', at(8, .47)], ['✗', at(8, .51), 'nd', R]]],
+      [[[ic(WS) + 'Afiar', at(8, .71)], ['✗', at(8, .79), 'nd', R]]]], 'left:40px;width:720px');   // estreita: o personagem fica à direita, atrás da bancada
+    // 9: Facão — uma mão, dá para afiar, a outra mão livre
+    pilha(9, 565, [cab(9, FC, .04),
+      [[['Uma mão', at(9, .18)]]],
+      [[[ic(WS) + 'Afiar', at(9, .42)], ['✓', at(9, .51), 'nd', G]]],
+      [[['Outra mão livre', at(9, .69)], ['✓', at(9, .83), 'nd', G]]]]);
+    // 10: duas mãos com a outra ocupada
+    pilha(10, 565, [[[[ic(LN), at(10, .07)], ['+', at(10, .26)], [ic('Base.Garbagebag'), at(10, .30)], ['mão ocupada', at(10, .35), 'd']], 'cab'],
+      [[['Dano', at(10, .53)], ['−', at(10, .57), 'nd', R]]],
+      [[['Mais lento', at(10, .66)], ['23%', at(10, .77), 'nd', R]]]]);
+    // 11: nível na arma — Machado de Bombeiro (Força 5), dano máximo com Machados 0 e 10; o golpe no zumbi cai em cada número
+    pilha(11, 565, [cab(11, BB, .27),
+      [[['Machados 0', at(11, .40)], ['0,6', at(11, .51), 'nd', R]]],
+      [[['Machados 10', at(11, .74)], ['3,1', at(11, .88), 'nd', G]]]]);
+    H.bar(11, 'DANO MÁXIMO', degraus([at(11, .51), at(11, .88)], [.19, 1]), { color: 'var(--green)' });
+    // 12: fecho
+    H.items(12, [[CB, 'DURAR', at(12, .05)], [LN, 'BATER', at(12, .14)], [BB, 'CANSAR MENOS', at(12, .24)]], { top: 575, size: 170, gap: 40 });
+    bloco(12, 815, [['Comenta', at(12, .76)]]);
   }
 };
