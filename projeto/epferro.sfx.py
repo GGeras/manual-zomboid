@@ -71,7 +71,13 @@ t, k = 58.6, 0
 while t < END - .4:
     SONS.append((BATE[k % 3], round(t, 3), -27 + min(k, 12) * .35 + (k * 7 % 3) * -1.2, None, 0, False, 'lowpass=f=1500'))
     t += max(.28, .75 - k * .04) + (k * 37 % 10) * .02; k += 1
-if ALARME_ARQ: SONS.append((ALARME_ARQ, g(ALARME, -AT), -10, END - ALARME / F, 0, True))
+# rev. 13 (Bruno: "abaixe o alarme conforme a câmera sobe"): o alarme cai 16 dB junto da 2ª metade da subida (curva 'duas' do plano longe),
+# como se a câmera se afastasse do carro; o filtro roda antes do adelay, então o tempo é contado do início do alarme
+IL = max(i for i, p in enumerate(PLANO['planos']) if p['camera'] == 'longe' and 'dura' in p); LG = PLANO['planos'][IL]
+SOBE0, SOBE1 = CUT[IL] / F + LG['dura'] * .55 + AT, CUT[IL] / F + LG['dura'] + AT
+a0, d0 = SOBE0 - g(ALARME, -AT), SOBE1 - SOBE0
+ALARME_SOBE = f"volume='pow(10,-16*(3*pow(min(1,max(0,(t-{a0:.2f})/{d0:.2f})),2)-2*pow(min(1,max(0,(t-{a0:.2f})/{d0:.2f})),3))/20)':eval=frame"
+if ALARME_ARQ: SONS.append((ALARME_ARQ, g(ALARME, -AT), -10, END - ALARME / F, 0, True, ALARME_SOBE))
 else: print('AVISO: alarme de carro do jogo ainda não extraído (assets/sfx/Veiculos/vehicle_car_alarm_01.*): trilha sem alarme')
 # rev. 6: o helicóptero (o mesmo sobrevoo do jogo do curta da cabana, chopper2) passa LONGE: só a parte em que ele ainda está chegando, abafado
 # (passa-baixa: a distância come os agudos); rev. 7: já audível quando ele levanta os olhos (00:10,8) e vai sumindo enquanto ele diz "é longe";

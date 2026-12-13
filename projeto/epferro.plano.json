@@ -413,7 +413,7 @@
   "a": {
    "estilo": "firme",
    "arquivo": "out/ferro-voz/{id}.wav",
-   "tom": "rev. 13: voz definitiva ElevenLabs Guilherme Santos - Assertive (canal/vozes.json, ferro-mecanico), audio/ferro/<id>.mp3 -> epferro.voz.py; Piper só se faltar o mp3"
+   "tom": "rev. 14: voz definitiva ElevenLabs Cambero (canal/vozes.json, ferro-mecanico), audio/ferro/<id>.mp3 -> epferro.voz.py; Piper só se faltar o mp3"
   }
  }
 }

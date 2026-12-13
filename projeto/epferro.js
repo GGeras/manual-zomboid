@@ -611,11 +611,18 @@ const travaEm = f => { if (!TRAVA) { const N = QF(window.PLANO.fim) + 40, pts = 
   let y = 0; for (let q = i - 10; q <= i + 10; q++) y += TRAVA[clamp(q, 0, TRAVA.length - 1)][2] / 21;
   const y0 = a[2] + (b[2] - a[2]) * u; y = clamp(y, y0 - .012, y0 + .015);   // média de um passo (sem o sobe-desce do apoiar), presa a +1,5/-1,2 cm do chão exato
   return { x: a[0] + (b[0] - a[0]) * u, z: a[1] + (b[1] - a[1]) * u, y }; };
+// rev. 14 (Bruno, 00:37–00:41: "muito inclinado/torto"): andando em guarda até o 1º e o 2º zumbi, o Bip01_Spine seguia o s_idleaim1h
+// (S.pz.tronco = a coluna toda) por cima das pernas do s_walk: cabeça 0,25 m à frente da pélvis e tombada para o lado (~25°; andando
+// normal são 6°). Nessas caminhadas a coluna de baixo segue o andar e só do Spine1 para cima segue a guarda (medido: reto, ±0,05 m);
+// a troca é suave porque a mistura de entrada/saída do trecho cobre o osso
+const TRONCO_TODO = S.pz.tronco, TRONCO_ANDA = /Spine1|Neck|Head|Clavicle|UpperArm|Forearm|_Hand|Finger|Prop/;
+// na 1ª pessoa (até o corte depois do início da 1ª caminhada) fica como estava: a câmera é a cabeça e a chave no quadro depende dessa coluna
+const guardaAndando = f => movs().slice(0, 2).some((m, i) => f >= m.f0 - 2 && f <= m.f1 + 10 && (i > 0 || f >= (window.__CUTS || []).find(c => c > m.f0)));
 const mundo = f => { const t = linha(), c = window.__CUTS; troca = trocaF(); MAPA.atualizar(f);
   LONGE = sm((f - c[c.length - 1] - 60) / 150); tarde(); rolar(f);
   const e = ondeS(f), tv = travaEm(f); PS = { x: e.x + tv.x, z: e.z + tv.z };
   [S, ...ZI.map(i => Z[i])].forEach(h => h.shadow?.removeFromParent());   // rev. 9 (Bruno): só a sombra 3D do sol, sem o disco embaixo
-  RY = ryS(f); S.g.visible = true; S.olharY = olharYS(f); const eg = ergueS(f); S.camadaUp = eg > .01 ? [...PRONTO, eg] : null; pose(S, { x: PS.x, z: PS.z, ry: ryG(f), clip: clipS(f) }); S.olhar = olharS(f);
+  RY = ryS(f); S.g.visible = true; S.olharY = olharYS(f); const eg = ergueS(f); S.camadaUp = eg > .01 ? [...PRONTO, eg] : null; S.pz.tronco = guardaAndando(f) ? TRONCO_ANDA : TRONCO_TODO; pose(S, { x: PS.x, z: PS.z, ry: ryG(f), clip: clipS(f) }); S.olhar = olharS(f);
   if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; PZ.apoiar(S, 0); S.g.position.y = tv.y; semCabeca(false); S.g.updateMatrixWorld(true);
   const leva = f >= t.pega - 6, cinto = f >= troca; CHAVE.visible = !cinto; CINTO.visible = cinto;
   if (cinto) { CINTO.position.copy(cintoEm()); CINTO.rotation.set(0, RY, 0); } if (BAT_CHAO) BAT_CHAO.visible = !leva;

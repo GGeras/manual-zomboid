@@ -3,7 +3,7 @@
 # Cadeia: Piper pt-br-edresson (mais lento) -> rubberband 2,6 semitons abaixo (mesmo tempo) -> peito (+4 dB em 160 Hz), menos brilho
 # (-3 dB em 2,8 kHz, corte em 6,5 kHz), compressão e um leve saturado (rouco). A definitiva é ElevenLabs (canal/vozes.json).
 # O Piper encurta a fala com reticências (engole palavras): para ele "..." vira ponto (pausa); a legenda segue com as reticências.
-# Voz DEFINITIVA (rev. 13): ElevenLabs "Guilherme Santos - Assertive" (canal/vozes.json, id ferro-mecanico) em audio/ferro/<id>.mp3.
+# Voz DEFINITIVA (rev. 14): ElevenLabs "Cambero" (canal/vozes.json, id ferro-mecanico) em audio/ferro/<id>.mp3.
 # Se o mp3 existe, ele vence o Piper: só corta o silêncio do começo, passa a mono 44,1 kHz e mantém o mesmo atraso de 120 ms.
 # Uso (na pasta projeto/):  python epferro.voz.py   -> out/ferro-voz/<id>.wav (lê as falas de epferro.plano.json)
 import json, os, re, subprocess, sys
