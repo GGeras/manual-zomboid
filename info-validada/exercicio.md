@@ -1,0 +1,17 @@
+---
+tema: exercicio
+status: validado
+atualizado: 2026-12-12
+---
+# Exercício — fatos validados (B42)
+
+| id | fato | build | fonte | usado em |
+|---|---|---|---|---|
+| exe-xp-repeticao | XP por repetição (antes dos multiplicadores): Agachamentos 4 de Aptidão Física; Abdominais 2 de Aptidão Física; Flexões 6 de Força; Burpees 4,8 de Força + 3,2 de Aptidão Física; Rosca com Barra, Desenvolvimento com Halteres e Rosca de Bíceps 7,2 de Força | B42.22 | projectzomboid.jar B42.22 (Steam 26486631): Fitness.incStats (braços 4 e peito 2 → Força; pernas 4 e abdômen 2 → Aptidão Física; × xpMod) + arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/FitnessExercises.lua (stiffness, xpMod, type) | |
+| exe-folego-repeticao | Cada repetição gasta 1,5% do fôlego; Burpees, Rosca com Barra, Desenvolvimento com Halteres e Rosca de Bíceps (exercícios pesados) gastam 30% a mais (1,95%) | B42.22 | projectzomboid.jar B42.22 (Steam 26486631): Fitness.reduceEndurance (0,015; FitnessHeavy ×1,3) + arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/FitnessExercises.lua (stiffness, xpMod, type) | |
+| exe-limites | Dá para treinar até Esforço Intenso; em Esforço Excessivo o treino para ou nem começa. Também não começa com Sobrecarga Elevada ou pior, com Agonia, sentado ou no carro. Duração de 10 a 60 min, de 10 em 10 | B42.22 | arquivos do jogo B42.22 (Steam 26486631): media/lua/client/ISUI/ISFitnessUI.lua (enduranceLevelThreshold = 2; HEAVY_LOAD > 2; PAIN > 3; duração 10–60); nomes: referencias/dados-do-jogo/moodles.md | |
+| exe-regularidade | Regularidade (0 a 100, separada por exercício): cada repetição soma ~0,09 com Aptidão Física 0 e ~0,07 no nível 10; depois de 24 h sem fazer aquele exercício cai ~0,29 por dia | B42.22 | projectzomboid.jar B42.22 (Steam 26486631): Fitness.incRegularity (0,08 × ln5 ÷ ln(Aptidão/5 + 4)) e Fitness.decreaseRegularity (−0,002 a cada 10 min após 24 h); nome: media/lua/shared/Translate/PTBR/IG_UI.json (IGUI_FitnessRegularity) | |
+| exe-calorias | Exercício gasta só 3× o parado: ~173 calorias por hora (80 kg), menos que andar (~281) e bem menos que correr (~468) | B42.22 | arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISFitnessAction.lua (caloriesModifier = 3) + projectzomboid.jar B42.22 (Steam 26486631): Nutrition.updateCalories (0,016 × caloriesModifier; 0,13 × 0,6 andando; 0,13 correndo) | |
+| exe-trava-peso | O peso trava a Aptidão Física: com Emaciação, Muito Abaixo do Peso ou Muito Acima do Peso não passa do nível 6; com Acima do Peso, do nível 9; Abaixo do Peso não trava | B42.22 | projectzomboid.jar B42.22 (Steam 26486631): Nutrition.canAddFitnessXp e IsoGameCharacter$XP.AddXP | |
+| exe-proteina-forca | Proteína rende Força: com a reserva de Proteínas entre 50 e 300 todo XP de Força vale 1,5×; abaixo de −300 vale 0,7×; acima de 300 não tem bônus | B42.22 | projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (proteínas > 50 e < 300 ×1,5; < −300 ×0,7) | |
+| exe-recuperacao-folego | Recuperação do fôlego por nível de Aptidão Física: 0 → 0,7×; 3 → 1×; 5 → 1,2×; 8 → 1,5×; 10 → 1,6× (mais que o dobro do nível 0). O peso corta: Acima do Peso e Muito Abaixo do Peso ×0,7; Muito Acima do Peso ×0,4; Emaciação ×0,3. Com Sobrecarga ou pior, parado ou andando, o fôlego não volta | B42.22 | projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.getRecoveryMod (0,7…1,6 por nível; traços de peso) e IsoPlayer.updateEndurance (HEAVY_LOAD > 1) | |

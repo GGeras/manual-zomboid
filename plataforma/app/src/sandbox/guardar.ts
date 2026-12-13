@@ -44,28 +44,34 @@ export async function listar(): Promise<Resumo[]> {
   const local = listarLocal()
   let banco: Resumo[] = []
   if (await temBanco()) {
-    const { data, error } = await supabase.from('sandbox_cenas').select('id, nome, atualizado_em').order('atualizado_em', { ascending: false })
+    // takes de roteiro (cópias) ficam na tela Roteiros; aqui só os cenários base. Sem a migração dos roteiros: todos.
+    let { data, error } = await supabase.from('sandbox_cenas').select('id, nome, atualizado_em').is('roteiro_id', null).order('atualizado_em', { ascending: false })
+    if (error) ({ data, error } = await supabase.from('sandbox_cenas').select('id, nome, atualizado_em').order('atualizado_em', { ascending: false }))
     if (error) throw new Error(error.message)
     banco = (data ?? []).map((r) => ({ id: r.id as string, nome: r.nome as string, atualizado: r.atualizado_em as string, onde: 'banco' as const }))
   }
   return [...banco, ...local].sort((a, b) => b.atualizado.localeCompare(a.atualizado))
 }
 
-/** Salva e devolve o id final (no banco, uma cena nova ganha uuid). */
-export async function salvar(id: string, c: Cena, membro: number | null): Promise<{ id: string; onde: Onde }> {
+let semMiniatura = false
+/** Salva e devolve o id final (no banco, uma cena nova ganha uuid). `miniatura` = JPEG pequeno (data URL) para as listas. */
+export async function salvar(id: string, c: Cena, membro: number | null, miniatura?: string | null): Promise<{ id: string; onde: Onde }> {
   const dados = JSON.parse(paraJSON(c)) as Cena
   if (await temBanco()) {
     const agora = new Date().toISOString()
-    const linha = { nome: c.nome.trim().slice(0, 60) || 'Cenário', nicho: c.nicho, cena: dados, atualizado_em: agora, atualizado_por: membro }
+    const linha: Record<string, unknown> = { nome: c.nome.trim().slice(0, 60) || 'Cenário', nicho: c.nicho, cena: dados, atualizado_em: agora, atualizado_por: membro }
+    if (miniatura && !semMiniatura && miniatura.length <= 120000) linha.miniatura = miniatura
     if (UUID.test(id)) {
-      const { data, error } = await supabase.from('sandbox_cenas').update(linha).eq('id', id).select('id')
+      let { data, error } = await supabase.from('sandbox_cenas').update(linha).eq('id', id).select('id')
+      if (error && 'miniatura' in linha) { semMiniatura = true; delete linha.miniatura; ({ data, error } = await supabase.from('sandbox_cenas').update(linha).eq('id', id).select('id')) }
       if (error) throw new Error(error.message)
       if (data?.length) return { id, onde: 'banco' }
     }
-    const { data, error } = await supabase.from('sandbox_cenas').insert({ ...linha, criado_por: membro }).select('id').single()
+    let { data, error } = await supabase.from('sandbox_cenas').insert({ ...linha, criado_por: membro }).select('id').single()
+    if (error && 'miniatura' in linha) { semMiniatura = true; delete linha.miniatura; ({ data, error } = await supabase.from('sandbox_cenas').insert({ ...linha, criado_por: membro }).select('id').single()) }
     if (error) throw new Error(error.message)
     if (!UUID.test(id)) localStorage.removeItem(chave(id)) // veio do navegador: passa a morar no banco
-    return { id: data.id as string, onde: 'banco' }
+    return { id: data!.id as string, onde: 'banco' }
   }
   localStorage.setItem(chave(id), JSON.stringify({ nome: c.nome, atualizado: new Date().toISOString(), cena: dados }))
   return { id, onde: 'navegador' }
@@ -98,4 +104,19 @@ export function baixarJSON(c: Cena) {
   const a = Object.assign(document.createElement('a'), { href: url, download: `${c.nome.replace(/[^\w-]+/g, '_') || 'cenario'}.cena.json` })
   a.click()
   URL.revokeObjectURL(url)
+}
+
+/** Miniatura das listas: o quadro do visor reduzido a JPEG 320 px de largura (~15 kB). */
+export function reduzir(png: string, largura = 320): Promise<string | null> {
+  return new Promise((ok) => {
+    const img = new Image()
+    img.onload = () => {
+      const c = document.createElement('canvas')
+      c.width = largura; c.height = Math.max(1, Math.round(img.height * largura / img.width))
+      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
+      ok(c.toDataURL('image/jpeg', 0.72))
+    }
+    img.onerror = () => ok(null)
+    img.src = png
+  })
 }

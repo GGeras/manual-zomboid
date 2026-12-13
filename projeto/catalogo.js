@@ -1,6 +1,7 @@
 // Prévia de um item do catálogo (pipeline/previas_catalogo.py):
 //   animacao.s_* / animacao.z_*  -> vídeo em loop (sobrevivente / zumbi 0)
 //   personagem.sobrevivente      -> imagem do SOBREVIVENTE parado (s_idle)
+//   personagem.<chave>           -> imagem do personagem de curta PZ.PERSONAGENS[chave] parado (s_idle)
 //   zumbi.NN                     -> imagem do zumbi NN (Z[NN] = PZ.ZUMBIS[NN]) parado (z_idle)
 //   animacao.cow_* / sheep_* / hen_* / rooster_* -> vídeo em loop do animal (escala do EP16)
 //   animal.<cow|sheep|sheared|hen|rooster> -> animal parado (idle) girando 360° (4 s)
@@ -28,6 +29,7 @@ const TEX = {
   M_body: 'malebody02', F_body: 'femalebody01', M_jacket: 'jacket_white', F_jacket: 'jacket_white', M_hoodie: 'hoodieup_white',
   F_hoodie: 'hoodieup_white', F_trousers: 'trousersmesh_denim', M_schoolbag: 'schoolbag_blue', F_schoolbag: 'schoolbag_blue',
   M_hikingbag: 'bighikingbaggreen', F_hikingbag: 'bighikingbaggreen', tacklebox: 'tacklebox1',
+  M_boilersuit: 'boilersuit_grey', baseballcapreverse: 'baseballcapwhitetint',
 };
 const texDe = n => TEX[n] || (/^[mf]_hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
 
@@ -97,6 +99,7 @@ else if (cat === 'cenario' && typeof CEN[nome] === 'function' && !IDS.cenario.in
   mapa = r.C; FR = 1;
 }
 else if (cat === 'personagem' && nome === 'sobrevivente') { clip = 's_idle'; zumbi = false; h = S; FR = 1; }
+else if (cat === 'personagem' && PZ.PERSONAGENS[nome]) { clip = 's_idle'; zumbi = false; S.g.visible = false; h = PZ.humanPZ(PZ.PERSONAGENS[nome], scene); FR = 1; }   // personagens dos curtas (pz.js PERSONAGENS)
 else if (cat === 'zumbi' && /^\d+$/.test(nome) && Z[+nome]) { clip = 'z_idle'; zumbi = true; h = Z[+nome]; FR = 1; }
 else if (id === 'modelo.tacklebox') { extra = montar(cat, nome); FR = extra.FR; }   // no chão ao lado do personagem (catalogo-prev.js)
 else if (['objeto', 'veiculo', 'modelo'].includes(cat) && (PZ.hasMesh(nome) || (cat === 'veiculo' && PZ.veiculos()[nomeBase]))) { obj = giro(nome, cat); FR = 120; }   // veiculo.car_<chave>[-<skin>]

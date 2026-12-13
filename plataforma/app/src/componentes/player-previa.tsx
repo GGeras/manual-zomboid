@@ -34,21 +34,26 @@ export function PlayerPrevia({ url, tipo, nome, video, marcas = [], grande = fal
   const [trecho, setTrecho] = useState<{ a: number | null; b: number | null }>({ a: null, b: null })
   const ehVideo = tipo === 'video'
 
-  // tempo preciso + trecho A–B em loop
+  // tempo preciso + trecho A–B em loop. Com requestVideoFrameCallback a conta roda a cada quadro DO VÍDEO (30/s, e nada
+  // com ele parado), não a cada quadro da tela (60–144/s); sem ele, requestAnimationFrame. Sem controles: só o trecho.
   useEffect(() => {
     if (!ehVideo) return
-    let id = 0
+    const v = video.current
+    if (!v) return
+    const rvfc = 'requestVideoFrameCallback' in v
+    let id = 0, vivo = true
     const passo = () => {
-      const v = video.current
-      if (v) {
-        if (trecho.a != null && trecho.b != null && trecho.b > trecho.a && (v.currentTime >= trecho.b || v.currentTime < trecho.a - 0.05)) v.currentTime = trecho.a
-        setT(v.currentTime)
-      }
-      id = requestAnimationFrame(passo)
+      if (!vivo) return
+      if (trecho.a != null && trecho.b != null && trecho.b > trecho.a && (v.currentTime >= trecho.b || v.currentTime < trecho.a - 0.05)) v.currentTime = trecho.a
+      if (controles) setT(v.currentTime)
+      id = rvfc ? v.requestVideoFrameCallback(passo) : requestAnimationFrame(passo)
     }
-    id = requestAnimationFrame(passo)
-    return () => cancelAnimationFrame(id)
-  }, [ehVideo, trecho, video])
+    passo()
+    // parado e mexendo na barra: o quadro novo chama o passo; o seeked garante o número certo
+    const seek = () => { if (controles) setT(v.currentTime) }
+    v.addEventListener('seeked', seek)
+    return () => { vivo = false; v.removeEventListener('seeked', seek); if (rvfc) v.cancelVideoFrameCallback(id); else cancelAnimationFrame(id) }
+  }, [ehVideo, trecho, video, controles])
 
   useEffect(() => { if (video.current) video.current.playbackRate = vel }, [vel, video, url])
 

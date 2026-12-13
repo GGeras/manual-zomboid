@@ -113,6 +113,54 @@
     "38"
    ]
   },
+  "acao-abastecer": {
+   "texto": "Tempo por litro de gasolina (tempo de ação): galão → carro 25 · bomba → carro 50 · bomba → galão (Retirar Combustível) 50 · carro → galão (Retirar Gasolina) 50; galão → gerador 70 + 50 por litro do galão",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Vehicles/TimedActions/ISAddGasolineToVehicle.lua, ISRefuelFromGasPump.lua, ISTakeGasolineFromVehicle.lua (getDuration) + media/lua/shared/TimedActions/ISTakeFuel.lua, ISAddFuel.lua (getDuration)",
+   "eps": []
+  },
+  "acao-arvore-golpes": {
+   "texto": "Golpes para Derrubar Árvore = vida ÷ dano em árvore do machado. Árvore de 160: Machado para Lenha 3 · Machado de Bombeiro 5 · Machado Grande de Pedra 6 · Machadinha 11 · Machado Rústico de Pedra 16; árvore de 560: 11 · 16 · 19 · 38 · 56. Especialista em Machados dá ×1,5 de dano em árvore (Machado para Lenha: 2 golpes na de 160); Lenhador sofre metade da distensão muscular ao cortar",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoTree.WeaponHit (TreeDamage; × 1,5 com AXEMAN e categoria AXE) + arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items (TreeDamage 55/35/30/15/10) + media/lua/shared/TimedActions/ISChopTreeAction.lua (Lenhador: modificador 0,5)",
+   "eps": []
+  },
+  "acao-arvore-vida": {
+   "texto": "Árvore: troncos que dá por tamanho (1 a 8): 1 · 1 · 2 · 3 · 4 · 5 · 6 · 8; vida = máx(40, (troncos − 1) × 80): tamanhos 1–2 = 40 · 3 = 80 · 4 = 160 · 5 = 240 · 6 = 320 · 7 = 400 · 8 = 560",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoTree (LOGS_PER_SIZE; vida max(40, (logs − 1) × 80))",
+   "eps": []
+  },
+  "acao-barricar": {
+   "texto": "Barricar (Tábuas): tempo 100 − 5 × Carpintaria (nível 10 = 50); barricada de metal: 170 − 5 × Soldagem; Habilidoso −20 nos dois. Gasta 1 Tábua + 2 Pregos (3 XP de Carpintaria) ou 1 Chapa de Aço ou 3 Haste de Aço + 1 uso do Maçarico de Solda (6 XP de Soldagem)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISBarricadeAction.lua (getDuration, complete)",
+   "eps": []
+  },
+  "acao-bomba-rende": {
+   "texto": "Na bomba de gasolina, abastecer o carro direto rende 25% mais: cada unidade da bomba vira 1,25 L no tanque do carro, mas só 1 L no galão",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Vehicles/TimedActions/ISRefuelFromGasPump.lua (pumpUnits × Vehicles.JerryCanLitres/8; JerryCanLitres = 10 em media/lua/server/Vehicles/Vehicles.lua) + media/lua/shared/TimedActions/ISTakeFuel.lua (addFluid 1 por unidade)",
+   "eps": []
+  },
+  "acao-empilhar-troncos": {
+   "texto": "Empilhar Troncos com 2 Corda ou Corda de Lençol (tempo 60): 2 Troncos (peso 18) viram Pilha de Troncos - Dois de peso 6; 3 (27) → 9; 4 (36) → 12: o mesmo peso leva o triplo de troncos; desfazer a pilha devolve os troncos e as cordas",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/recipes/recipes_carpentry.txt (MakeTwo/Three/FourLogStack, Unstack*) + media/scripts/generated/items/normal.txt (Log 9; LogStacks2 6, LogStacks3 9, LogStacks4 12) + projectzomboid.jar B42.22 (Steam 26486631): RecipeCodeOnCreate.createLogStack / splitLogStack (ropeItems)",
+   "eps": []
+  },
+  "acao-remover-barricada": {
+   "texto": "Remover Barricada: 200 − 5 × Carpintaria (Habilidoso −20), o dobro de barricar; devolve a Tábua, mas os Pregos se perdem; dá 2 XP de Carpintaria + 2 de Força por tábua. De metal: gasta 1 uso do Maçarico de Solda, faz barulho (raio 10) e devolve a Chapa de Aço ou as 3 Haste de Aço",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISUnbarricadeAction.lua (getDuration, perform, complete)",
+   "eps": []
+  },
+  "acao-tempo-nivel": {
+   "texto": "Tempos que caem com nível (tempo de ação): Destruir com Marreta 300 − 10 × Força · Desmontar Carcaça de Veículo 800 − 20 × Soldagem · Consertar Gerador 150 − 3 × Elétrica",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISDestroyStuffAction.lua, ISFixGenerator.lua e media/lua/shared/Vehicles/TimedActions/ISRemoveBurntVehicle.lua (getDuration)",
+   "eps": []
+  },
   "agr-agua-falta": {
    "texto": "Água um pouco abaixo: cresce mais devagar; bem abaixo: não cresce e perde saúde",
    "build": "B42.22",
@@ -217,6 +265,18 @@
     "28"
    ]
   },
+  "agua-beber-direto": {
+   "texto": "Beber direto da torneira, pia ou rio, sem recipiente: o personagem bebe sede × 2 litros, o exato para zerar a sede com água (1 L tira 0,5)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISTakeWaterAction.lua (new: THIRST × 2, waterNeeded)",
+   "eps": []
+  },
+  "agua-chuva-proporcao": {
+   "texto": "Na mesma chuva, os litros que entram por hora seguem o fator de chuva do recipiente: Panela 0,8 · Balde de Madeira de 20 L 0,7 · Caixa Coletora de Chuva e Ânfora 0,4 · Barril Coletor de Chuva 0,25 · Pote de Cerâmica 0,2 · Poço 0,1. Uma Panela aberta junta o dobro de litros por hora da Caixa Coletora (só que enche com 1,5 L). Neve entra pela metade; só junta ao ar livre",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): FluidContainerUpdateSystem.updateEntity (0.005 × getPrecipitationIntensity × RainFactor; neve × 0.5; isOutside) + arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/entities/outdoors/entity_raincollector.txt, entity_amphora.txt, media/scripts/generated/entities/appliances/workstations/entity_well.txt (RainFactor) + media/scripts/generated/items/*.txt (Base.Pot, Base.BucketLargeWood, Base.ClayJar: RainFactor)",
+   "eps": []
+  },
   "agua-coletor-b42": {
    "texto": "Coletor de chuva: Carpintaria 3 (caixote) ou 5 (barril), tábuas, pregos e sacos de lixo ou lona; a chuva entra contaminada",
    "build": "B42.21",
@@ -225,10 +285,58 @@
     "09"
    ]
   },
+  "agua-coletores-litros": {
+   "texto": "Capacidade: Poço 10.000 L (já começa com 20% a 100% e só junta água limpa) · Barril Coletor de Chuva 600 L (tem versão com tampa) · Caixa Coletora de Chuva 400 L · Ânfora 300 L (tem tampa). Coletores de chuva e Ânfora juntam água contaminada",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/entities/outdoors/entity_raincollector.txt (RainCollector, RainCollectorRound, RainCollectorRoundClosed: Capacity), entity_amphora.txt (Amphora, AmphoraClosed), media/scripts/generated/entities/appliances/workstations/entity_well.txt (Capacity, InitialPercentMin 0.2, InitialPercentMax 1.0, FillsWithCleanWater) + projectzomboid.jar B42.22 (Steam 26486631): FluidContainerUpdateSystem.updateEntity (TaintedWater, isFilledWithCleanWater) + PTBR Recipes.json e Fluids.json",
+   "eps": []
+  },
+  "agua-encher-carga": {
+   "texto": "Encher recipiente na torneira, pia ou rio só põe o que cabe na carga livre (1 L = 1 de peso); com o recipiente na mão ou vestido, a carga livre conta ÷ 0,3 (3 de carga livre enchem 10 L)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISTakeWaterAction.lua (new: getFreeInventoryCapacity, EquippedOrWornEncumbranceMultiplier) + media/lua/shared/defines.lua (EquippedOrWornEncumbranceMultiplier = 0.3)",
+   "eps": []
+  },
+  "agua-estomago": {
+   "texto": "Água contaminada envenena 0,75× o valor do líquido. Estômago de Ferro zera o veneno da água contaminada (outros líquidos venenosos: metade, menos Água Sanitária); Estômago Fraco: água contaminada × 1,2, outros líquidos × 2",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.DrinkFluid (isTainted × 0.75; IRON_GUT: 0 ou ÷ 2 exceto Bleach; WEAK_STOMACH: × 1.2 ou × 2)",
+   "eps": []
+  },
+  "agua-ferver-recipiente": {
+   "texto": "Ferver no fogo ou no fogão só funciona em recipiente que vai ao fogo: Panela, Chaleira, Balde, Cantil, Pote de Cerâmica, Caneca, Lata. Garrafa de Água, Garrafa Squeeze, Galão de Bebedouro, Regador e Balde Entalhado só fervem no micro-ondas. Balde de Madeira, Cantil de Couro, Cantil do Velho Oeste e Mochila de Hidratação não fervem",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/*.txt (Tags base:cookable e base:cookablemicrowave de Base.Pot, Base.Kettle, Base.Bucket, Base.Canteen, Base.ClayJar, Base.Mugl, Base.TinCanEmpty, Base.WaterBottle, Base.Sportsbottle, Base.WaterDispenserBottle, Base.WateredCan, Base.BucketCarved, Base.BucketWood, Base.BucketLargeWood, Base.Bag_LeatherWaterBag, Base.CanteenCowboy, Base.Bag_HydrationBackpack) + projectzomboid.jar B42.22 (Steam 26486631): InventoryItem.update (calor acima de 1,6 purifica)",
+   "eps": []
+  },
+  "agua-grande-demais": {
+   "texto": "Recipiente com mais de 3 L não deixa beber direto: \"Grande demais para beber diretamente. Transfira um pouco para um recipiente menor.\" (ex.: Balde, Regador, Galão de Bebedouro)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/client/ISUI/ISInventoryPaneContextMenu.lua (getCapacity() > 3.0, Tooltip_CantDrinkFrom) + media/lua/shared/Translate/PTBR/Tooltip.json",
+   "eps": []
+  },
+  "agua-pastilhas": {
+   "texto": "Pastilhas para Purificação de Água: 20 usos e peso 0,2; Purificar Água limpa até 1 L por uso: 20 L de água por embalagem",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.WaterPurificationTablets: UseDelta 0.05, Weight 0.2) + media/scripts/generated/recipes/recipes_medical.txt (PurifyWater) + projectzomboid.jar B42.22 (Steam 26486631): RecipeCodeOnCreate.purifyWater (até 1 L)",
+   "eps": []
+  },
+  "agua-recipientes": {
+   "texto": "Litros e peso vazio (cada litro pesa 1): Garrafa de Água e Garrafa Squeeze 1 L e 0,1 · Cantil 0,9 L e 0,2 · Cantil de Couro 1 L e 0,3 · Cantil do Velho Oeste 1,8 L e 0,3 · Mochila de Hidratação 2 L e 1 · Pote de Cerâmica 2,5 L e 0,3 · Panela e Chaleira 1,5 L e 1 · Regador 8 L e 2 · Balde 10 L e 1 · Galão de Bebedouro 15 L e 2 · Balde de Madeira de 20 L e 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/*.txt (FluidContainer Capacity e Weight de Base.WaterBottle, Base.Sportsbottle, Base.Canteen, Base.Bag_LeatherWaterBag, Base.CanteenCowboy, Base.Bag_HydrationBackpack, Base.ClayJar, Base.Pot, Base.Kettle, Base.WateredCan, Base.Bucket, Base.WaterDispenserBottle, Base.BucketLargeWood) + projectzomboid.jar B42.22 (Steam 26486631): InventoryItem.getContentsWeight",
+   "eps": []
+  },
   "agua-sede-limiar": {
    "texto": "Sede (escala 0–1): Sede Leve acima de 0,12, Com Sede acima de 0,25, Sede Intensa acima de 0,7, Morrendo de Sede acima de 0,84 (Com Sede é o nível mais longo)",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): MoodleStat THIRST + Moodle.Update",
+   "eps": []
+  },
+  "agua-sede-por-litro": {
+   "texto": "Quanto 1 L tira de sede (escala 0 a 1): Água, Água com Gás, Leite de Vaca, Leite de Ovelha e Leite de Animal 0,5 · café, chá, sucos e refrigerantes 0,3 · cerveja, vinho, destilados e Mel 0,2 · Leite com Chocolate e Granadina 0,15. De Morrendo de Sede (0,84) a zero: ≈1,7 L de água ou ≈2,8 L de refrigerante",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/fluids.txt, fluids_Beverages.txt, fluids_Alcoholic.txt (ThirstChange) + projectzomboid.jar B42.22 (Steam 26486631): FluidDefinitionScript.getThirstChange (÷ 100, por litro)",
    "eps": []
   },
   "ani-agua-botao-direito": {
@@ -766,43 +874,43 @@
    "eps": []
   },
   "arma-alvos": {
-   "texto": "Número de zumbis atingidos num golpe vem do item (MaxHitcount): machados de duas mãos e tacos pegam até 2 ou 3; facas e chaves de fenda, só 1. Só vale com Ataque Múltiplo ligado na Sandbox (desligado no Apocalipse: sempre 1; ver armcc-multihit)",
+   "texto": "Número máximo de zumbis atingidos num golpe vem do item (MaxHitcount): machados de duas mãos e tacos pegam até 2 ou 3; facas e chaves de fenda, só 1. Só vale com a opção Ataque Múltiplo com Armas ligada; no padrão Apocalipse ela vem desligada e todo golpe acerta 1 zumbi (ver combate-ataque-multiplo)",
    "build": "B42.22",
-   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Axe, Base.BaseballBat, Base.KitchenKnife; MaxHitcount)",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Axe, Base.BaseballBat, Base.KitchenKnife; MaxHitcount) + media/lua/shared/Sandbox/Apocalypse.lua (MultiHitZombies = false)",
    "eps": []
   },
   "arma-bisturi": {
-   "texto": "Bisturi: dano 0,1–0,4; alcance 0,61–0,8; velocidade 1; condição 5; desgaste 1 em 1; peso 0,3; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 10% (x10); uma mão; Lâminas Curtas",
+   "texto": "Bisturi: dano 0,1–0,4; alcance 0,61–0,8; velocidade 1; condição 5; desgaste 1 em 1; peso 0,3; até 1 zumbi por golpe; crítico 10% (x10); uma mão; Lâminas Curtas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Scalpel; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-cassetete": {
-   "texto": "Cassetete: dano 0,6–1,1; alcance 0,61–1,2; velocidade 1; condição 15; desgaste 1 em 20; peso 1,5; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 25% (x2); uma mão; Contundentes Curtos",
+   "texto": "Cassetete: dano 0,6–1,1; alcance 0,61–1,2; velocidade 1; condição 15; desgaste 1 em 20; peso 1,5; até 2 zumbis por golpe; crítico 25% (x2); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Nightstick; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-chave-de-cano": {
-   "texto": "Chave de Cano: dano 0,5–1; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 25; peso 1,5; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 25% (x2); uma mão; Contundentes Curtos",
+   "texto": "Chave de Cano: dano 0,5–1; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 25; peso 1,5; até 2 zumbis por golpe; crítico 25% (x2); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.PipeWrench; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-chave-de-fenda": {
-   "texto": "Chave de Fenda: dano 0,3–0,7; alcance 0,61–0,85; velocidade 1; condição 10; desgaste 1 em 6; peso 0,5; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 10% (x10); uma mão; Lâminas Curtas",
+   "texto": "Chave de Fenda: dano 0,3–0,7; alcance 0,61–0,85; velocidade 1; condição 10; desgaste 1 em 6; peso 0,5; até 1 zumbi por golpe; crítico 10% (x10); uma mão; Lâminas Curtas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Screwdriver; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-chave-inglesa": {
-   "texto": "Chave Inglesa: dano 0,5–1; alcance 0,61–1,1; velocidade 1; condição 9; desgaste 1 em 15; peso 1; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x2); uma mão; Contundentes Curtos",
+   "texto": "Chave Inglesa: dano 0,5–1; alcance 0,61–1,1; velocidade 1; condição 9; desgaste 1 em 15; peso 1; até 2 zumbis por golpe; crítico 20% (x2); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Wrench; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-cutelo-de-carne": {
-   "texto": "Cutelo de Carne: dano 0,4–0,8; alcance 0,61–1; velocidade 1,2; condição 10; desgaste 1 em 15; peso 1; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 15% (x5); uma mão; Machados",
+   "texto": "Cutelo de Carne: dano 0,4–0,8; alcance 0,61–1; velocidade 1,2; condição 10; desgaste 1 em 15; peso 1; até 2 zumbis por golpe; crítico 15% (x5); uma mão; Machados",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.MeatCleaver; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
@@ -814,13 +922,13 @@
    "eps": []
   },
   "arma-enxada-de-jardim": {
-   "texto": "Enxada de Jardim: dano 0,6–1,7; alcance 0,61–1,6; velocidade 0,85; condição 10; desgaste 1 em 10; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 35% (x2); duas mãos; Contundentes Longos",
+   "texto": "Enxada de Jardim: dano 0,6–1,7; alcance 0,61–1,6; velocidade 0,85; condição 10; desgaste 1 em 10; peso 2; até 3 zumbis por golpe; crítico 35% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.GardenHoe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-espada": {
-   "texto": "Espada: dano 2–3; alcance 0,61–1,4; velocidade 1; condição 13; desgaste 1 em 20; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x5); duas mãos; Lâminas Longas",
+   "texto": "Espada: dano 2–3; alcance 0,61–1,4; velocidade 1; condição 13; desgaste 1 em 20; peso 2; até 3 zumbis por golpe; crítico 20% (x5); duas mãos; Lâminas Longas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Sword; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
@@ -850,25 +958,25 @@
    "eps": []
   },
   "arma-estaca": {
-   "texto": "Estaca: dano 0,25–0,53; alcance 0,61–0,85; velocidade 1; condição 5; desgaste 1 em 1; peso 0,5; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 10% (x10); uma mão; Lâminas Curtas",
+   "texto": "Estaca: dano 0,25–0,53; alcance 0,61–0,85; velocidade 1; condição 5; desgaste 1 em 1; peso 0,5; até 1 zumbi por golpe; crítico 10% (x10); uma mão; Lâminas Curtas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Stake; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-faca-de-caca": {
-   "texto": "Faca de Caça: dano 0,6–1,2; alcance 0,61–0,9; velocidade 1; condição 10; desgaste 1 em 15; peso 1; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 50% (x3); uma mão; Lâminas Curtas",
+   "texto": "Faca de Caça: dano 0,6–1,2; alcance 0,61–0,9; velocidade 1; condição 10; desgaste 1 em 15; peso 1; até 1 zumbi por golpe; crítico 50% (x3); uma mão; Lâminas Curtas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.HuntingKnife; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-faca-de-cozinha": {
-   "texto": "Faca de Cozinha: dano 0,3–0,7; alcance 0,61–0,9; velocidade 1; condição 10; desgaste 1 em 2; peso 0,7; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 25% (x4); uma mão; Lâminas Curtas",
+   "texto": "Faca de Cozinha: dano 0,3–0,7; alcance 0,61–0,9; velocidade 1; condição 10; desgaste 1 em 2; peso 0,7; até 1 zumbi por golpe; crítico 25% (x4); uma mão; Lâminas Curtas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.KitchenKnife; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-facao": {
-   "texto": "Facão: dano 2–3; alcance 0,61–1,23; velocidade 1; condição 13; desgaste 1 em 25; peso 2; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x5); uma mão; Lâminas Longas",
+   "texto": "Facão: dano 2–3; alcance 0,61–1,23; velocidade 1; condição 13; desgaste 1 em 25; peso 2; até 2 zumbis por golpe; crítico 20% (x5); uma mão; Lâminas Longas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Machete; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
@@ -914,55 +1022,55 @@
    ]
   },
   "arma-foice-de-mao": {
-   "texto": "Foice de Mão: dano 0,6–1,2; alcance 0,61–1,1; velocidade 1,1; condição 5; desgaste 1 em 5; peso 1; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 15% (x5); uma mão; Machados",
+   "texto": "Foice de Mão: dano 0,6–1,2; alcance 0,61–1,1; velocidade 1,1; condição 5; desgaste 1 em 5; peso 1; até 2 zumbis por golpe; crítico 15% (x5); uma mão; Machados",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.HandScythe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-frigideira": {
-   "texto": "Frigideira: dano 0,3–0,5; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 12; peso 1,5; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 30% (x2); uma mão; Contundentes Curtos",
+   "texto": "Frigideira: dano 0,3–0,5; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 12; peso 1,5; até 1 zumbi por golpe; crítico 30% (x2); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Pan; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-katana": {
-   "texto": "Katana: dano 8; alcance 0,61–1,4; velocidade 1; condição 10; desgaste 1 em 15; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 35% (x6); duas mãos; Lâminas Longas",
+   "texto": "Katana: dano 8; alcance 0,61–1,4; velocidade 1; condição 10; desgaste 1 em 15; peso 2; até 3 zumbis por golpe; crítico 35% (x6); duas mãos; Lâminas Longas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Katana; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-lanca-com-faca-de-cozinha": {
-   "texto": "Lança com Faca de Cozinha: dano 1–1,6; alcance 0,98–1,45; velocidade 1; condição 7; desgaste 1 em 4; peso 2,7; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x5); duas mãos; Lanças",
+   "texto": "Lança com Faca de Cozinha: dano 1–1,6; alcance 0,98–1,45; velocidade 1; condição 7; desgaste 1 em 4; peso 2,7; até 2 zumbis por golpe; crítico 20% (x5); duas mãos; Lanças",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.SpearKnife; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-lanca-de-madeira": {
-   "texto": "Lança de Madeira: dano 1–1,4; alcance 0,98–1,4; velocidade 1; condição 5; desgaste 1 em 2; peso 2; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x5); duas mãos; Lanças",
+   "texto": "Lança de Madeira: dano 1–1,4; alcance 0,98–1,4; velocidade 1; condição 5; desgaste 1 em 2; peso 2; até 2 zumbis por golpe; crítico 20% (x5); duas mãos; Lanças",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.SpearCrafted; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-machadinha": {
-   "texto": "Machadinha: dano 0,7–1,5; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 15; peso 1,5; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 15% (x5); uma mão; Machados; corta árvore (dano em árvore 15)",
+   "texto": "Machadinha: dano 0,7–1,5; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 15; peso 1,5; até 2 zumbis por golpe; crítico 15% (x5); uma mão; Machados; corta árvore (dano em árvore 15)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.HandAxe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-machado-de-bombeiro": {
-   "texto": "Machado de Bombeiro: dano 0,8–2; alcance 0,61–1,2; velocidade 1; condição 13; desgaste 1 em 35; peso 3; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x5); duas mãos; Machados; corta árvore (dano em árvore 35)",
+   "texto": "Machado de Bombeiro: dano 0,8–2; alcance 0,61–1,2; velocidade 1; condição 13; desgaste 1 em 35; peso 3; até 2 zumbis por golpe; crítico 20% (x5); duas mãos; Machados; corta árvore (dano em árvore 35)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Axe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-machado-para-lenha": {
-   "texto": "Machado para Lenha: dano 1,3–3; alcance 0,61–1,35; velocidade 1; condição 15; desgaste 1 em 40; peso 3; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 50% (x12); duas mãos; Machados; corta árvore (dano em árvore 55)",
+   "texto": "Machado para Lenha: dano 1,3–3; alcance 0,61–1,35; velocidade 1; condição 15; desgaste 1 em 40; peso 3; até 3 zumbis por golpe; crítico 50% (x12); duas mãos; Machados; corta árvore (dano em árvore 55)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.WoodAxe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-machado-rustico-de-pedra": {
-   "texto": "Machado Rústico de Pedra: dano 0,5–1,5; alcance 0,61–1,2; velocidade 1; condição 5; desgaste 1 em 5; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 15% (x5); duas mãos; Machados; corta árvore (dano em árvore 10)",
+   "texto": "Machado Rústico de Pedra: dano 0,5–1,5; alcance 0,61–1,2; velocidade 1; condição 5; desgaste 1 em 5; peso 2; até 3 zumbis por golpe; crítico 15% (x5); duas mãos; Machados; corta árvore (dano em árvore 10)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.AxeStone; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
@@ -974,55 +1082,55 @@
    "eps": []
   },
   "arma-marreta": {
-   "texto": "Marreta: dano 2–3; alcance 0,7–1,35; velocidade 0,9; condição 10; desgaste 1 em 40; peso 6; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 0% (x2); duas mãos; Contundentes Longos",
+   "texto": "Marreta: dano 2–3; alcance 0,7–1,35; velocidade 0,9; condição 10; desgaste 1 em 40; peso 6; até 3 zumbis por golpe; crítico 0% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Sledgehammer; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-marreta-pequena": {
-   "texto": "Marreta Pequena: dano 0,5–1; alcance 0,61–1; velocidade 1; condição 10; desgaste 1 em 25; peso 2; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x2); uma mão; Contundentes Curtos",
+   "texto": "Marreta Pequena: dano 0,5–1; alcance 0,61–1; velocidade 1; condição 10; desgaste 1 em 25; peso 2; até 1 zumbi por golpe; crítico 20% (x2); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.ClubHammer; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-martelo-de-bola": {
-   "texto": "Martelo de Bola: dano 0,5–1; alcance 0,61–1; velocidade 1; condição 10; desgaste 1 em 30; peso 1,5; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x3); uma mão; Contundentes Curtos",
+   "texto": "Martelo de Bola: dano 0,5–1; alcance 0,61–1; velocidade 1; condição 10; desgaste 1 em 30; peso 1,5; até 1 zumbi por golpe; crítico 20% (x3); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.BallPeenHammer; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-martelo-de-garra": {
-   "texto": "Martelo de Garra: dano 0,5–1; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 30; peso 1,5; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x3); uma mão; Contundentes Curtos",
+   "texto": "Martelo de Garra: dano 0,5–1; alcance 0,61–1,1; velocidade 1; condição 10; desgaste 1 em 30; peso 1,5; até 1 zumbi por golpe; crítico 20% (x3); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Hammer; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-pa": {
-   "texto": "Pá: dano 0,8–1,9; alcance 0,61–1,6; velocidade 0,8; condição 10; desgaste 1 em 10; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 40% (x2); duas mãos; Contundentes Longos",
+   "texto": "Pá: dano 0,8–1,9; alcance 0,61–1,6; velocidade 0,8; condição 10; desgaste 1 em 10; peso 2; até 3 zumbis por golpe; crítico 40% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Shovel2; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-pa-de-corte": {
-   "texto": "Pá de Corte: dano 0,8–1,9; alcance 0,61–1,6; velocidade 0,8; condição 10; desgaste 1 em 10; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 40% (x2); duas mãos; Contundentes Longos",
+   "texto": "Pá de Corte: dano 0,8–1,9; alcance 0,61–1,6; velocidade 0,8; condição 10; desgaste 1 em 10; peso 2; até 3 zumbis por golpe; crítico 40% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Shovel; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-pe-de-cabra": {
-   "texto": "Pé de Cabra: dano 0,6–1,15; alcance 0,61–1,25; velocidade 1; condição 15; desgaste 1 em 70; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 20% (x2,5); duas mãos; Contundentes Longos",
+   "texto": "Pé de Cabra: dano 0,6–1,15; alcance 0,61–1,25; velocidade 1; condição 15; desgaste 1 em 70; peso 2; até 3 zumbis por golpe; crítico 20% (x2,5); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Crowbar; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-picador-de-gelo": {
-   "texto": "Picador de Gelo: dano 0,6–0,9; alcance 0,61–0,8; velocidade 1; condição 10; desgaste 1 em 7; peso 0,3; até 1 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 10% (x5); uma mão; Lâminas Curtas",
+   "texto": "Picador de Gelo: dano 0,6–0,9; alcance 0,61–0,8; velocidade 1; condição 10; desgaste 1 em 7; peso 0,3; até 1 zumbi por golpe; crítico 10% (x5); uma mão; Lâminas Curtas",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.IcePick; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-picareta": {
-   "texto": "Picareta: dano 1–2,2; alcance 0,61–1,6; velocidade 0,8; condição 13; desgaste 1 em 20; peso 3; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 25% (x9); duas mãos; Machados",
+   "texto": "Picareta: dano 1–2,2; alcance 0,61–1,6; velocidade 0,8; condição 13; desgaste 1 em 20; peso 3; até 3 zumbis por golpe; crítico 25% (x9); duas mãos; Machados",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.PickAxe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
@@ -1082,61 +1190,61 @@
    "eps": []
   },
   "arma-tabua": {
-   "texto": "Tábua: dano 0,4–0,6; alcance 0,61–1,3; velocidade 0,9; condição 10; desgaste 1 em 2; peso 3; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 30% (x2); duas mãos; Contundentes Longos",
+   "texto": "Tábua: dano 0,4–0,6; alcance 0,61–1,3; velocidade 0,9; condição 10; desgaste 1 em 2; peso 3; até 2 zumbis por golpe; crítico 30% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Plank; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-tabua-com-pregos": {
-   "texto": "Tábua com Pregos: dano 0,6–1,1; alcance 0,61–1,32; velocidade 0,85; condição 10; desgaste 1 em 2; peso 3; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 25% (x5); duas mãos; Contundentes Longos",
+   "texto": "Tábua com Pregos: dano 0,6–1,1; alcance 0,61–1,32; velocidade 0,85; condição 10; desgaste 1 em 2; peso 3; até 2 zumbis por golpe; crítico 25% (x5); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Plank_Nails; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-taco-de-beisebol": {
-   "texto": "Taco de Beisebol: dano 0,8–1,1; alcance 0,61–1,25; velocidade 1; condição 15; desgaste 1 em 20; peso 2; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 40% (x2); duas mãos; Contundentes Longos",
+   "texto": "Taco de Beisebol: dano 0,8–1,1; alcance 0,61–1,25; velocidade 1; condição 15; desgaste 1 em 20; peso 2; até 2 zumbis por golpe; crítico 40% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.BaseballBat; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-taco-de-beisebol-com-pregos": {
-   "texto": "Taco de Beisebol com Pregos: dano 1–1,5; alcance 0,61–1,28; velocidade 0,95; condição 15; desgaste 1 em 10; peso 2; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 30% (x5); duas mãos; Contundentes Longos",
+   "texto": "Taco de Beisebol com Pregos: dano 1–1,5; alcance 0,61–1,28; velocidade 0,95; condição 15; desgaste 1 em 10; peso 2; até 2 zumbis por golpe; crítico 30% (x5); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.BaseballBat_Nails; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-taco-de-beisebol-de-metal": {
-   "texto": "Taco de Beisebol de Metal: dano 0,8–1,1; alcance 0,61–1,25; velocidade 1; condição 20; desgaste 1 em 25; peso 2; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 40% (x2); duas mãos; Contundentes Longos",
+   "texto": "Taco de Beisebol de Metal: dano 0,8–1,1; alcance 0,61–1,25; velocidade 1; condição 20; desgaste 1 em 25; peso 2; até 2 zumbis por golpe; crítico 40% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.BaseballBat_Metal; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-taco-de-golfe": {
-   "texto": "Taco de Golfe: dano 0,5–1; alcance 0,61–1,42; velocidade 1; condição 5; desgaste 1 em 15; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 25% (x2); duas mãos; Contundentes Longos",
+   "texto": "Taco de Golfe: dano 0,5–1; alcance 0,61–1,42; velocidade 1; condição 5; desgaste 1 em 15; peso 2; até 3 zumbis por golpe; crítico 25% (x2); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Golfclub; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-taco-de-sinuca": {
-   "texto": "Taco de Sinuca: dano 0,2–0,4; alcance 0,61–1,6; velocidade 1,2; condição 10; desgaste 1 em 10; peso 1; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 0% (x1); duas mãos; Contundentes Longos",
+   "texto": "Taco de Sinuca: dano 0,2–0,4; alcance 0,61–1,6; velocidade 1,2; condição 10; desgaste 1 em 10; peso 1; até 2 zumbis por golpe; crítico 0% (x1); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Poolcue; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-tubo-de-chumbo": {
-   "texto": "Tubo de Chumbo: dano 0,7–1,2; alcance 0,61–1,15; velocidade 0,93; condição 15; desgaste 1 em 20; peso 1,5; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 30% (x2); uma mão; Contundentes Curtos",
+   "texto": "Tubo de Chumbo: dano 0,7–1,2; alcance 0,61–1,15; velocidade 0,93; condição 15; desgaste 1 em 20; peso 1,5; até 2 zumbis por golpe; crítico 30% (x2); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.LeadPipe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-tubo-de-ferro": {
-   "texto": "Tubo de Ferro: dano 0,6–1; alcance 0,61–1,2; velocidade 0,95; condição 8; desgaste 1 em 15; peso 1,5; até 2 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 30% (x2); uma mão; Contundentes Curtos",
+   "texto": "Tubo de Ferro: dano 0,6–1; alcance 0,61–1,2; velocidade 0,95; condição 8; desgaste 1 em 15; peso 1,5; até 2 zumbis por golpe; crítico 30% (x2); uma mão; Contundentes Curtos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.MetalPipe; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
   "arma-vassoura": {
-   "texto": "Vassoura: dano 0,2–0,5; alcance 0,61–1,6; velocidade 1,2; condição 3; desgaste 1 em 2; peso 2; até 3 zumbis por golpe (só com Ataque Múltiplo ligado na Sandbox; ver armcc-multihit); crítico 5% (x1); duas mãos; Contundentes Longos",
+   "texto": "Vassoura: dano 0,2–0,5; alcance 0,61–1,6; velocidade 1,2; condição 3; desgaste 1 em 2; peso 2; até 3 zumbis por golpe; crítico 5% (x1); duas mãos; Contundentes Longos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Broom; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
@@ -1202,9 +1310,9 @@
    ]
   },
   "armcc-duas-maos": {
-   "texto": "Arma de duas mãos segurada com uma mão só (a outra ocupada): o golpe perde o dano mínimo da arma, o ataque fica 23% mais lento e cansa mais",
+   "texto": "Arma de duas mãos segurada com uma mão só (a outra ocupada): o golpe perde o dano mínimo da arma, o dano final ainda cai pela metade (×0,5), o ataque fica 23% mais lento e cansa mais",
    "build": "B42.22",
-   "fonte": "projectzomboid.jar B42.22: CombatManager.getDamage (se TwoHandWeapon e não isItemInBothHands: dano − MinDamage) + IsoGameCharacter.calculateCombatSpeed (× 0.77) + CombatManager.processWeaponEndurance (soma peso ÷ 1,5 ÷ 10)",
+   "fonte": "projectzomboid.jar B42.22: CombatManager.getDamage (se TwoHandWeapon e não isItemInBothHands: dano − MinDamage) + CombatManager.applyOneHandedDamagePenalty (CombatConfigKey DAMAGE_PENALTY_ONE_HANDED_TWO_HANDED_WEAPON_MULTIPLIER 0,5) + IsoGameCharacter.calculateCombatSpeed (× 0.77) + CombatManager.processWeaponEndurance (soma peso ÷ 1,5 ÷ 10)",
    "eps": []
   },
   "armcc-forca": {
@@ -1287,6 +1395,12 @@
     "17"
    ]
   },
+  "barr-forcar-porta": {
+   "texto": "Forçar porta trancada (cada tentativa): 10% de falhar de vez (Ladrão 5%); senão abre com chance (%) pela Força: nível 0–1 = 1, 2–3 = 4, 4–5 = 6, 6–7 = 10, 8–10 = 20; Ladrão +20; portão de garagem −30; mínimo = nível de Força. Porta construída: madeira nv.1 +30, madeira nv.2 +15, metal nv.1 +15, metal nv.2 −15; portões de cerca −15. Não abrindo, segue tentando",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.getBaseForceOpenChance + IsoDoor.getBaseForceOpenChance (BURGLAR 20, garagem −30, WOODEN/METAL_DOOR_LVL_1/2) + media/lua/shared/TimedActions/ISForceOpen.lua (FAIL_CHANCE 10, FAIL_CHANCE_BURGLAR 5, minimumChance)",
+   "eps": []
+  },
   "barr-lados": {
    "texto": "Até 4 tábuas por lado, dentro e fora",
    "build": "42.20.4",
@@ -1310,6 +1424,12 @@
    "eps": [
     "17"
    ]
+  },
+  "barr-porta-barulho": {
+   "texto": "Porta quebrada pelo jogador faz barulho num raio de 20; quebrada por zumbi, raio 10",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoDoor (BREAK_SOUND_RADIUS_PLAYER 20, BREAK_SOUND_RADIUS_ZOMBIE 10)",
+   "eps": []
   },
   "barr-resistencia": {
    "texto": "Vida de cada barricada: tábua 1.000 (até 4 por lado); barras de metal 3.000; chapa de metal 5.000 (chapa danificada 2.500)",
@@ -1521,13 +1641,67 @@
     "23"
    ]
   },
+  "carro-alarme-chance": {
+   "texto": "Chance de o carro nascer com alarme (Frequência de Alarmes em Veículos): Nunca 0 · Extremamente Rara 3% · Rara 8% (padrão Apocalipse) · Às vezes 15% (padrão Extinção) · Frequente 25% · Muito Frequente 50%; carro que nasce com a porta destrancada perde o alarme; carro queimado ou batido nunca tem",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoChunk.AddVehicles_OnZone (CarAlarm 2–6 → 3/8/15/25/50) + arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Vehicles/Vehicles.lua (Vehicles.Create.Door: porta destrancada → setAlarmed(false))",
+   "eps": []
+  },
+  "carro-alarme-disparo": {
+   "texto": "Alarme do carro dispara ao abrir porta, capô ou porta-malas sem a chave (nem chave na ignição), sempre, sem sorteio; também ao danificar um vidro. Toca só uma vez por carro e para se a bateria zerar. Raio do som: alarme 150 · sirene 100 · batida 20",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Vehicles/TimedActions/ISOpenVehicleDoor.lua (complete: isAlarmed → triggerAlarm) + projectzomboid.jar B42.22 (Steam 26486631): VehicleWindow.damage, BaseVehicle.triggerAlarm (previouslyEntered), VehicleAlarm (WORLDSOUND_RADIUS 150, WORLDSOUND_VOLUME 150; update: bateria 0 → para), BaseVehicle (SIREN_WORLDSOUND_RADIUS 100), BaseVehicle.crash (som 20)",
+   "eps": []
+  },
+  "carro-chave-chance": {
+   "texto": "A chave do carro só nasce para carro nunca usado (ninguém entrou, moveu ou fez ligação direta; não queimado): chance 70%; ferro-velho e engarrafamento 20%; carro de corrida 100%",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BaseVehicle.trySpawnKey (VehicleType.getChanceToSpawnKey, padrão 70) + arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/VehicleZoneDefinition.lua (junkyard 20, trafficjam 20, racecar 100)",
+   "eps": []
+  },
   "carro-chave-ligacao": {
-   "texto": "Chave na ignição, porta-luvas, chão ou zumbi perto; ligação direta exige Elétrica 1 + Mecânica 2; sem bateria/gasolina não liga; atropelar estraga; de ré destrói o porta-malas",
+   "texto": "Chave na ignição, porta-luvas, chão ou zumbi perto; ligação direta exige Elétrica 1 + Mecânica 2 (o traço Ladrão dispensa); sem bateria/gasolina não liga; atropelar estraga; de ré destrói o porta-malas",
    "build": "B42",
-   "fonte": "pzfans car key / hotwire; xgamingserver vehicles",
+   "fonte": "pzfans car key / hotwire; xgamingserver vehicles; níveis e Ladrão: media/lua/client/Vehicles/ISUI/ISVehicleMenu.lua (Electricity >= 1 e Mechanics >= 2 ou BURGLAR) B42.22",
    "eps": [
     "07"
    ]
+  },
+  "carro-chave-onde": {
+   "texto": "Onde a chave nasce: carro não batido e com porta destrancada: 10% na ignição, senão 10% no porta-luvas (os 10% = 25 × opção Chaves; padrão Apocalipse 0,4); se não, num contêiner ou num zumbi a até 10 quadrados (engarrafamento, queimado ou batido: só em zumbi), ou caída no chão perto",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BaseVehicle.<init> (keySpawnChancedD100 = KeyLootNew × 25), BaseVehicle.trySpawnKey, addKeyToWorld, addKeyToSquare, checkSquareForVehicleKeySpotZombie",
+   "eps": []
+  },
+  "carro-ligacao-alarme": {
+   "texto": "Em carro com alarme, toda tentativa de ligação direta (dando certo ou não) dispara o alarme com chance de (12 − Elétrica)%: Elétrica 1 = 11%; Elétrica 10 = 2%",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BaseVehicle.tryHotwire (Rand.Next(100) <= 11 − Elétrica → triggerAlarm, antes do teste de sucesso)",
+   "eps": []
+  },
+  "carro-ligacao-chance": {
+   "texto": "Fazer Ligação Direta: chance de pegar = base + 4 × Elétrica + 1 (%); base = 100 − qualidade do motor, entre 5 e 50 (motor pior é mais fácil). Elétrica 1: motor 50 ou pior 55% · motor 70 35% · motor 100 10%; Elétrica 10 com motor 100: 46%",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BaseVehicle.tryHotwire (100 − getEngineQuality, max 5, min 50; + Elétrica × 4; pega se Rand.Next(100) <= chance)",
+   "eps": []
+  },
+  "carro-ligacao-tempo": {
+   "texto": "Fazer Ligação Direta leva 200 − 3 × Elétrica de tempo de ação (Elétrica 1 = 197; Elétrica 10 = 170); a opção aparece com Elétrica 1 + Mecânica 2 ou, sem esses níveis, com o traço Ladrão",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Vehicles/TimedActions/ISHotwireVehicle.lua (getDuration) + media/lua/client/Vehicles/ISUI/ISVehicleMenu.lua (Electricity >= 1 e Mechanics >= 2 ou CharacterTrait.BURGLAR)",
+   "eps": []
+  },
+  "carro-partida-chance": {
+   "texto": "Dar partida falha com chance 31 ÷ (qualidade do motor + 50); motor 100 nunca falha. A 2 °C ou menos, motor abaixo de 65 perde 2 por grau abaixo de 2 °C (até 30). Ex.: motor 90 = 22% · 70 = 26% · 50 = 31% · 30 = 39% (a −13 °C: 62%); motor até 11 a −13 °C não pega. Bateria abaixo de 10% ou sem gasolina: não pega",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): VehicleEngine.shouldFailToStartDueToCold (quality >= 100 → nunca; quality < 65 e ar <= 2 → min((2 − temp) × 2, 30); falha se Rand.Next(quality + 50 − frio) <= 30) e VehicleEngine.updateStarting (bateria < 0,1; hasEnoughGasToRun)",
+   "eps": []
+  },
+  "carro-trancado-chance": {
+   "texto": "Chance de o carro nascer trancado (Frequência de Veículos Trancados): Nunca 0 · Muito Raramente 15% · Raramente 30% · Às vezes 50% (padrão Apocalipse) · Frequentemente 65% · Muito Frequentemente 80% (padrão Extinção); as outras portas copiam a do motorista, o porta-malas sorteia à parte; cerca de 4% das portas nascem com a fechadura quebrada",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Vehicles/Vehicles.lua (Vehicles.Create.Door e Create.TrunkDoor: LockedCar 2–6 → 15/30/50/65/80; ZombRand(1,100) < 5 → setLockBroken)",
+   "eps": []
   },
   "cer-aco": {
    "texto": "O aço sai na Fornalha Avançada: Cadinho Grande de Cerâmica vazio, pinça e Carvão Coque e Calcário em partes iguais, com um item de ferro. Quanto maior o item, mais Pedaços de Aço: pequeno 2 de cada → 1 pedaço; médio 5 → 2; médio-grande 6 → 3; grande 9 → 4",
@@ -1769,6 +1943,36 @@
     "21"
    ]
   },
+  "combate-ataque-multiplo": {
+   "texto": "No padrão Apocalipse a opção Ataque Múltiplo com Armas vem desligada: todo golpe corpo a corpo e todo empurrão acerta só 1 zumbi, mesmo arma de até 3 zumbis por golpe. Ligada (padrão em Surto e Reconstrução), vale o máximo da arma, o empurrão com arma pega até 3 (sem arma 1) e o dano cai por alvo: o 2º zumbi leva metade do 1º, o 3º um terço",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.calculateHitInfoList (MaxHitCount; empurrão 3 com arma, 1 sem; multiHitZombies falso → 1) + CombatManager.getHitDamage (dano ÷ ((posição + 1) × 0,5)) + media/lua/shared/Sandbox/Apocalypse.lua (MultiHitZombies = false)",
+   "eps": []
+  },
+  "combate-cansaco-dano": {
+   "texto": "Golpe corpo a corpo cansado bate fraco: o dano é × 0,5 / 0,2 / 0,1 / 0,05 pelo nível de fôlego (Sem Fôlego, Esforço Intenso, Esforço Excessivo, Exaustão) e de novo pelo nível de sono (Sonolência, Cansaço, Cansaço Intenso, Cansaço Absurdo). Esforço Intenso com Cansaço = ×0,04",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.getHitDamage (ENDURANCE e TIRED: nível 1 × 0,5; 2 × 0,2; 3 × 0,1; 4 × 0,05; só corpo a corpo)",
+   "eps": []
+  },
+  "combate-costas-dano": {
+   "texto": "Golpe corpo a corpo que pega o zumbi de costas ou de lado faz ×1,5 de dano; fica sem o bônus só quem bate de frente (cone de ~145° na frente do zumbi). Empurrão não ganha o bônus",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.processHitDamage (direção atacante→zumbi · frente do zumbi > −0,3 → × 1,5; não vale com empurrão)",
+   "eps": []
+  },
+  "combate-critico-chance": {
+   "texto": "Chance de crítico corpo a corpo = crítico da arma + 3 por nível na habilidade da arma − 5 por nível de fôlego (Sem Fôlego a Exaustão) − 5 por nível de carga (Carga Pesada a Sobrecarga Extrema) − 1,3 por nível de pânico; arma de duas mãos numa mão só perde 1/3; Resistência Resistente −6, Frágil +6; golpe com arma pelas costas +5; fica entre 10% e 90%. Ex.: Pé de Cabra (20%) no nível 5 = 35%. O crítico multiplica o dano pelo multiplicador da arma (no mínimo ×2) e sempre derruba o zumbi",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoPlayer.calculateCritChance (+3 por nível; −5 ENDURANCE; −5 HEAVY_LOAD; −1,3 PANIC; duas mãos −1/3; toughness 1 −6, 3 +6; limite 10–90) + CombatManager.isCriticalHit (ADDITIONAL_CRITICAL_HIT_CHANCE_DEFAULT 5) + CombatManager.processHitDamage (max(2, CriticalDamageMultiplier)) + IsoZombie.hitConsequences (setKnockedDown se crítico)",
+   "eps": []
+  },
+  "combate-duas-maos-dano": {
+   "texto": "Arma de duas mãos usada com uma mão só, além de perder o dano mínimo (armcc-duas-maos), tem o dano final cortado pela metade (×0,5)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.processHitDamage (DAMAGE_PENALTY_ONE_HANDED_TWO_HANDED_WEAPON_MULTIPLIER 0,5)",
+   "eps": []
+  },
   "combate-empurrao": {
    "texto": "Empurrão (espaço) afasta e pode derrubar; pisar em zumbi caído não gasta a arma",
    "build": "B42",
@@ -1776,6 +1980,102 @@
    "eps": [
     "08"
    ]
+  },
+  "combate-empurrao-derrubar": {
+   "texto": "Empurrão derruba o zumbi quando dá crítico: chance = 35 + 2 por nível de Força − 5 por nível de fôlego − 5 por nível de carga − 1,3 por nível de pânico, entre 10% e 90% (Força 5, descansado e leve = 45%). Empurrar zumbi que ainda está cambaleando para trás derruba sempre (100%)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoPlayer.calculateCritChance (empurrão: 35; Força × 2; limite 10–90; StaggerBackState = 100) + IsoZombie.hitConsequences (setKnockedDown se crítico)",
+   "eps": []
+  },
+  "combate-faca-critico": {
+   "texto": "Armas de estocada (Faca de Cozinha, Faca de Caça, Chave de Fenda, Picador de Gelo, Bisturi, Estaca e outras) não dão crítico no golpe normal: só no golpe de perto (zumbi em pé, mais perto que o alcance mínimo da arma, sem janela no meio e no máximo 1 zumbi perseguindo você). Esse crítico mata na hora (dano ×1.000). Pelas costas, num zumbi que ainda não mirou você, o golpe de perto é crítico garantido",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.isCriticalHit (KNIFE sem closeKill = sem crítico; costas + closeKill + zumbi sem alvo = crítico) + CombatManager.isCloseKill + CombatManager.getRangeDel (KNIFE_DEATH × 1000) + arquivos do jogo B42.22 (Steam 26486631): media/AnimSets/player/melee/1handed/KnifeCrit.xml (CriticalHit → ZombieHitReaction=KnifeDeath); armas com SwingAnim = Stab em media/scripts/generated/items/weapon.txt",
+   "eps": []
+  },
+  "combate-faca-presa": {
+   "texto": "Ao matar com o crítico de faca, ela pode ficar cravada no zumbi (sai da sua mão): chance de 1 em (8 + 2 × (Lâminas Curtas + 1)), ou 1 em (3 + 2 × (Lâminas Curtas + 1)) se o zumbi estava atacando. Lâminas Curtas 0: 1 em 10 (atacando, 1 em 5); nível 10: 1 em 30 (atacando, 1 em 25)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.applyKnifeDeathEffect (8; 3 em AttackState; SmallBlade + 1; × 2; Rand.NextBool) + CombatManager.attachKnife (tira da mão; setAttachedItem JawStab)",
+   "eps": []
+  },
+  "combate-golpes-acumulados": {
+   "texto": "O zumbi conta os golpes corpo a corpo que já levou: do 4º em diante o dano é × (golpes − 2) × 1,5 (4º ×3; 5º ×4,5; 6º ×6). A conta só zera quando o zumbi é criado de novo",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.Hit (hitTime + 1; hitTime ≥ 4 → dano × (hitTime − 2) × 1,5) + VirtualZombieManager.createZombieOutsideWorld e IsoZombie.resetForReuse (setHitTime)",
+   "eps": []
+  },
+  "combate-nivel-arma": {
+   "texto": "O nível da arma multiplica o dano corpo a corpo por 0,3 + 0,1 × nível: nível 0 = ×0,3; 5 = ×0,8; 10 = ×1,3 (4,3 vezes o nível 0), além do bônus de armcc-nivel-dano. Em machado o nível é o de Machados; nas outras armas é a habilidade − 1 (habilidade 1 ainda conta 0; 10 conta 9)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.processHitDamage (0,3 + 0,1 × getWeaponLevel) + IsoGameCharacter.getWeaponLevel (começa em −1; AXE = nível de Axe; outras categorias somam o nível; −1 vira 0; máximo 10)",
+   "eps": []
+  },
+  "combate-panico-dano": {
+   "texto": "Pânico e estresse tiram dano fixo de cada golpe corpo a corpo, do nível 2 em diante: −0,1 × nível (Em Alerta −0,2; Medo −0,3; Terror −0,4); estresse igual (Agitação −0,2; Estresse −0,3; À Beira do Colapso −0,4); os dois somam e o dano não fica abaixo de 0,1. Pesa mais em arma fraca",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.getHitDamage (PANIC e STRESS > 1: − 0,1 × nível; mínimo 0,1; só corpo a corpo)",
+   "eps": []
+  },
+  "combate-peso-dano": {
+   "texto": "Magreza tira dano corpo a corpo: Abaixo do Peso ×0,8; Muito Abaixo do Peso ×0,6; Emaciação ×0,4",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CharacterTraits.getTraitDamageDealtReductionModifier (UNDERWEIGHT 0,8; VERY_UNDERWEIGHT 0,6; EMACIATED 0,4), usado em CombatManager.getDamage",
+   "eps": []
+  },
+  "combate-pisao": {
+   "texto": "Pisão (empurrão mirando o zumbi caído) tem dano base de 0,7 a 1 + 0,2 por nível de Força, × o poder de pisão do calçado: Botas Militares, Botas de Trabalho, Botas de Trilha e Botas de Cowboy 2,5; Botas 2,2; Sapatos e Botas de Chuva 2,1; Tênis 1,8; faixas para os pés 1; Chinelos e Pantufas 0,8; descalço 0,5. Bota militar pisa 5 vezes mais forte que o pé descalço",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.getHitDamage (Rand 0,7–1 + Força × 0,2; sem calçado × 0,5; senão × Clothing.getStompPower, padrão 1) + arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/clothing.txt (StompPower)",
+   "eps": []
+  },
+  "combate-ponta-da-arma": {
+   "texto": "Acertar com a ponta da arma rende mais: o dano corpo a corpo é × 2 × distância ÷ alcance máximo. Machado de Bombeiro (alcance 0,61–1,2): colado no mínimo ×1; na ponta (1,2) ×2",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.getRangeDel (distância ÷ getMaxRange × 2; abaixo de 0,3 vira 1) + CombatManager.processHitDamage (× rangeDel)",
+   "eps": []
+  },
+  "combate-rastejante": {
+   "texto": "Chance de o zumbi virar rastejante ao apanhar: golpe de arma 1 em 30; pisão 1 em 15 (1 em 7 se pegar nas pernas); empurrão em pé nunca",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.shouldBecomeCrawler (Rand.NextBool 30 / 15 / 7)",
+   "eps": []
+  },
+  "combate-roupa-zumbi": {
+   "texto": "A roupa do zumbi protege ele: defesa = (arranhão × 0,5 + mordida) da peça × 2 (Fator de Armadura do Zumbi), até 85 (Defesa Máxima de Armadura do Zumbi); o golpe perde essa % do dano. Zumbi de Jaqueta de Bombeiro (mordida 50, arranhão 70): (35 + 50) × 2 = 170 → 85, leva só 15% do dano na parte coberta",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.calculateTotalDefense (scratch × 0,5 + bite; × ZombiesArmorFactor; máximo ZombiesMaxDefense) + media/lua/shared/Sandbox/Apocalypse.lua (ZombiesArmorFactor 2,0; ZombiesMaxDefense 85)",
+   "eps": []
+  },
+  "combate-tiro-boa-pontaria": {
+   "texto": "Boa Pontaria dá +20 de chance de acerto no tiro e +10 de chance de crítico",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.calculateHitChanceData (MARKSMAN_TRAIT_TO_HIT_BONUS 20) + IsoPlayer.calculateCritChance (MARKSMAN + 10)",
+   "eps": []
+  },
+  "combate-tiro-capacete": {
+   "texto": "Capacete e máscara atrapalham o tiro: com Efeito de Acessórios na Pontaria (ligado no padrão), a chance de acerto perde 100 × (1 − visão das peças multiplicadas). Máscara de Solda, Máscara de Gás e Capacete Antitumulto (0,5): −50; Capacete de Bombeiro, Capacete Militar, Capacete de Segurança e Capacete da SWAT (0,75): −25",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.calculateHitChanceData (firearmHeadGearEffect: 100 − 100 ÷ getWornItemsVisionModifier) + IsoGameCharacter.updateWornItemsVisionModifier (1 ÷ VisionModifier de cada peça) + arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/clothing.txt (VisionModifier)",
+   "eps": []
+  },
+  "combate-tiro-moodles": {
+   "texto": "Moodles tiram chance de acerto do tiro: por nível de pânico e por nível de estresse, 4 + 0,5 × distância; por nível de sono e de fôlego, 2,5; por nível de embriaguez, 4 + 0,5 × distância; tudo × Multiplicador dos Moodles na Pontaria (1,0). Ex.: Medo (nível 3) a 10 quadrados = −27",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.getMoodlesPenalty (PANIC e STRESS 4 + distância × 0,5; TIRED 2,5; ENDURANCE 2,5; DRUNK 4 + distância × 0,5; × firearmMoodleMultiplier)",
+   "eps": []
+  },
+  "combate-tiro-perto": {
+   "texto": "Tiro a menos de 3,5 quadrados: bônus de acerto de até +40 (40 × (3,5 − distância) ÷ 3,5; ×2 se o alvo está no chão), a chance ainda é × 3,5 ÷ (1,1 × distância) e as penalidades (moodles, capacete, dor, clima, movimento) caem para (distância ÷ 3,5) ÷ 5, no máximo 1/5. O acerto final fica entre 5% e 100%",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.calculateHitChanceData (POINT_BLANK_DISTANCE 3,5; chance ÷ (distância ÷ 3,5 × 1,1); penalidades × (distância ÷ 3,5) ÷ 5; MINIMUM_TO_HIT_CHANCE 5; MAXIMUM_TO_HIT_CHANCE 100) + CombatManager.getDistanceModifierSightless (POINT_BLANK_TO_HIT_MAXIMUM_BONUS 40; SIGHTLESS_TO_HIT_PRONE_MODIFIER 2)",
+   "eps": []
+  },
+  "combate-zumbi-caido": {
+   "texto": "Golpe de arma em zumbi caído (mirando no chão) faz dano × multiplicador de crítico da arma, no mínimo ×5 (Machado para Lenha ×12). Acertar a cabeça do caído multiplica mais ×3; as pernas, ×0,05",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.processHitDamage (aimAtFloor sem empurrão: × max(5, CriticalDamageMultiplier)) + CombatManager.applyMeleeHitLocationDamage (HEAD_HIT_DAMAGE_SPLIT_MODIFIER 3; LEG_HIT_DAMAGE_SPLIT_MODIFIER 0,05)",
+   "eps": []
   },
   "comida-abacaxi": {
    "texto": "Abacaxi: fome -24; 452 calorias; sede -13; fresco 6 dias, podre 14; peso 0,3",
@@ -2663,6 +2963,12 @@
     "14"
    ]
   },
+  "cozinha-nivel-nutricao": {
+   "texto": "Prato montado (sopa, ensopado, salada, sanduíche etc.): cada nível de Culinária faz o ingrediente gastar 3% menos de si para dar a mesma fome ao prato (nível 10: 30% menos) e multiplica as calorias e nutrientes que ele passa por 1 + nível/15 (nível 5: ×1,33; nível 10: ×1,67)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): EvolvedRecipe.addItem (getPerkLevel Cooking; gasto = uso × (1 − 3 × nível/100); calorias, proteínas, carboidratos e gorduras × (nível/15 + 1))",
+   "eps": []
+  },
   "cozinha-panela": {
    "texto": "Ensopado: panela com água, até 6 ingredientes, cozinha no fogo (Panela de Ensopado)",
    "build": "B42.22",
@@ -2679,6 +2985,12 @@
     "14"
    ]
   },
+  "cozinha-podre-rende": {
+   "texto": "Ingrediente podre só entra no prato com Culinária 7 ou mais; com 7–8 ele passa só 5% da fome que tem, com 9–10 passa 10%",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): EvolvedRecipe.isItemUsableInRecipe (isRotten e nível < 7 bloqueia) + EvolvedRecipe.addItem (nível 7/8: 0,05 × fome; 9/10: 0,1 × fome)",
+   "eps": []
+  },
   "cozinha-queimada": {
    "texto": "Comida que passa do tempo no fogo queima; queimada não serve como ingrediente; tirar quando pronta",
    "build": "B42.20.4",
@@ -2688,9 +3000,9 @@
    ]
   },
   "criacao-bonus-xp": {
-   "texto": "Habilidade que começa com bônus (profissão/traço) também ganha experiência mais rápido; mais nível de bônus = mais rápido. Percentuais NÃO usados: tela do jogo mostra +75/+100/+125%, mas a PZwiki (42.13.1) diz que o valor real é outro (bug de exibição).",
+   "texto": "Habilidade que começa com bônus (profissão/traço) também ganha experiência mais rápido; mais nível de bônus = mais rápido. Percentuais NÃO usados: a tela do jogo mostra +75/+100/+125%, mas a conta real é outra (ver `xp-bonus-inicial`: sem bônus ×0,25; 1 ×1; 2 ×1,33; 3 ×1,66)",
    "build": "B42.22",
-   "fonte": "PTBR IG_UI 'Bônus de XP: +%1' + PZwiki Trait via gamever.io (42.20.4) + pzfans B42",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (0.25, 1.33, 1.66) + PTBR IG_UI 'Bônus de XP: +%1'",
    "eps": [
     "13"
    ]
@@ -2787,6 +3099,54 @@
     "24"
    ]
   },
+  "exe-calorias": {
+   "texto": "Exercício gasta só 3× o parado: ~173 calorias por hora (80 kg), menos que andar (~281) e bem menos que correr (~468)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISFitnessAction.lua (caloriesModifier = 3) + projectzomboid.jar B42.22 (Steam 26486631): Nutrition.updateCalories (0,016 × caloriesModifier; 0,13 × 0,6 andando; 0,13 correndo)",
+   "eps": []
+  },
+  "exe-folego-repeticao": {
+   "texto": "Cada repetição gasta 1,5% do fôlego; Burpees, Rosca com Barra, Desenvolvimento com Halteres e Rosca de Bíceps (exercícios pesados) gastam 30% a mais (1,95%)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Fitness.reduceEndurance (0,015; FitnessHeavy ×1,3) + arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/FitnessExercises.lua (stiffness, xpMod, type)",
+   "eps": []
+  },
+  "exe-limites": {
+   "texto": "Dá para treinar até Esforço Intenso; em Esforço Excessivo o treino para ou nem começa. Também não começa com Sobrecarga Elevada ou pior, com Agonia, sentado ou no carro. Duração de 10 a 60 min, de 10 em 10",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/client/ISUI/ISFitnessUI.lua (enduranceLevelThreshold = 2; HEAVY_LOAD > 2; PAIN > 3; duração 10–60); nomes: referencias/dados-do-jogo/moodles.md",
+   "eps": []
+  },
+  "exe-proteina-forca": {
+   "texto": "Proteína rende Força: com a reserva de Proteínas entre 50 e 300 todo XP de Força vale 1,5×; abaixo de −300 vale 0,7×; acima de 300 não tem bônus",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (proteínas > 50 e < 300 ×1,5; < −300 ×0,7)",
+   "eps": []
+  },
+  "exe-recuperacao-folego": {
+   "texto": "Recuperação do fôlego por nível de Aptidão Física: 0 → 0,7×; 3 → 1×; 5 → 1,2×; 8 → 1,5×; 10 → 1,6× (mais que o dobro do nível 0). O peso corta: Acima do Peso e Muito Abaixo do Peso ×0,7; Muito Acima do Peso ×0,4; Emaciação ×0,3. Com Sobrecarga ou pior, parado ou andando, o fôlego não volta",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.getRecoveryMod (0,7…1,6 por nível; traços de peso) e IsoPlayer.updateEndurance (HEAVY_LOAD > 1)",
+   "eps": []
+  },
+  "exe-regularidade": {
+   "texto": "Regularidade (0 a 100, separada por exercício): cada repetição soma ~0,09 com Aptidão Física 0 e ~0,07 no nível 10; depois de 24 h sem fazer aquele exercício cai ~0,29 por dia",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Fitness.incRegularity (0,08 × ln5 ÷ ln(Aptidão/5 + 4)) e Fitness.decreaseRegularity (−0,002 a cada 10 min após 24 h); nome: media/lua/shared/Translate/PTBR/IG_UI.json (IGUI_FitnessRegularity)",
+   "eps": []
+  },
+  "exe-trava-peso": {
+   "texto": "O peso trava a Aptidão Física: com Emaciação, Muito Abaixo do Peso ou Muito Acima do Peso não passa do nível 6; com Acima do Peso, do nível 9; Abaixo do Peso não trava",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Nutrition.canAddFitnessXp e IsoGameCharacter$XP.AddXP",
+   "eps": []
+  },
+  "exe-xp-repeticao": {
+   "texto": "XP por repetição (antes dos multiplicadores): Agachamentos 4 de Aptidão Física; Abdominais 2 de Aptidão Física; Flexões 6 de Força; Burpees 4,8 de Força + 3,2 de Aptidão Física; Rosca com Barra, Desenvolvimento com Halteres e Rosca de Bíceps 7,2 de Força",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Fitness.incStats (braços 4 e peito 2 → Força; pernas 4 e abdômen 2 → Aptidão Física; × xpMod) + arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/FitnessExercises.lua (stiffness, xpMod, type)",
+   "eps": []
+  },
   "fad-analgesico": {
    "texto": "Analgésico tira a dor, mas não apaga a distensão",
    "build": "B42",
@@ -2825,6 +3185,18 @@
    "eps": [
     "22"
    ]
+  },
+  "fad-exercicio-acumulo": {
+   "texto": "Distensão guardada por repetição de exercício: 0,35 com Regularidade 0; 0,21 com 50; 0,06 com 100 (6× menos). Exercício pesado ×1,3; com Cansaço Intenso ou Cansaço Absurdo ×2. Guarda no máximo 150 por região",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Fitness.incFutureStiffness (0,5 × (120 − regularidade) ÷ 170; FitnessHeavy ×1,3; TIRED ≥ 3 ×2; máx 150); nomes: referencias/dados-do-jogo/moodles.md",
+   "eps": []
+  },
+  "fad-exercicio-atraso": {
+   "texto": "A distensão do treino só começa 12 h de jogo depois; então, a cada 10 min, a região (braços, pernas, peito ou abdômen) ganha 2,5 de distensão até gastar o guardado (máximo 100 por parte). No painel aparece a partir de 5: abaixo de 20 é Distensão Muscular Leve, de 20 para cima Distensão Muscular",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Fitness.update (72 × 10 min; increasePain 2,5), BodyPart.setStiffness (0–100) + arquivos do jogo B42.22 (Steam 26486631): media/lua/client/XpSystem/ISUI/ISHealthPanel.lua (stiffness ≥ 5; < 20 leve)",
+   "eps": []
   },
   "fad-nome": {
    "texto": "No painel de saúde aparece \"Distensão Muscular\" ou \"Distensão Muscular Leve\" na parte do corpo",
@@ -3214,6 +3586,30 @@
     "33"
    ]
   },
+  "fogo-apagar-gasto": {
+   "texto": "Apagar Fogo cobre 2×2 quadrados; por quadrado em chamas gasta: Extintor 1 uso (10 no total) · Saco de Areia, Saco de Cascalho ou Saco de Terra 1 uso (4 por saco, peso 2) · água 1 L (o recipiente precisa ter 1 L ou mais; água contaminada também serve)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/FireFighting/FireFighting.lua (getExtinguisherUses, getWaterUsesInteger: Water ou TaintedWater, isExtinguisher) + media/lua/server/FireFighting/ISExtinguishCursor.lua (getSquares) + media/lua/shared/defines.lua (fireFightingFluidContainerMillilitresPerUse = 100) + media/scripts/generated/items/drainable.txt (Base.Extinguisher UseDelta 0.1; Base.Sandbag, Base.Gravelbag, Base.Dirtbag: UseDelta 0.25, Weight 2)",
+   "eps": []
+  },
+  "fogo-atrito": {
+   "texto": "Fogo por atrito (Tábua Entalhada + Galho ou Haste de Madeira): passados 20% da ação, a cada atualização há 1 chance em 300 de acender e 1 em 300 de quebrar o galho ou a haste (≈50% de acender antes de quebrar); Sobrevivencialista ou Ex-Escoteiro: 1 em 150 para acender e 1 em 450 para quebrar (≈75%). Cansa o personagem durante a ação",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Camping/TimedActions/ISLightFromKindle.lua (updateKindling: getJobDelta 0.2; randNumber 300 ou 150; randBrokeNumber 300 ou 450; WILDERNESS_KNOWLEDGE, SCOUT; ENDURANCE) + media/lua/shared/Camping/ISCampingMenu.lua (PercedWood, TreeBranch, WoodenStick)",
+   "eps": []
+  },
+  "fogo-barulho-raio": {
+   "texto": "Fogueira acesa faz barulho a cada 10 min que atrai zumbis, num raio que cresce com o combustível: mínimo 2; ao ar livre até 10 (com 6 h ou mais; com 3 h, 5); dentro de casa até 18",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Camping/SCampfireSystem.lua (EveryTenMinutes, nearCamp: addSound com fireRadius) + media/lua/server/Camping/SCampfireGlobalObject.lua (fireRadius: mínimo 2, máximo 10 fora e 18 dentro, 6 × 60 min)",
+   "eps": []
+  },
+  "fogo-churrasqueira-gas": {
+   "texto": "Churrasqueira a Gás: um Botijão de Propano cheio (5.000 usos; pesa 10, vazio 5) vale 1.200 min = 20 h de fogo (cada uso = 0,24 min)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoBarbecue.setPropaneTank (Base.PropaneTank, getCurrentUses × 0.24), IsoBarbecue.MaxFuelAmount = 1200 + arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.PropaneTank: UseDelta 0.0002, Weight 10, WeightEmpty 5) + media/lua/shared/Translate/PTBR/IG_UI.json (IGUI_BBQ_TypePropane)",
+   "eps": []
+  },
   "fogo-combustivel": {
    "texto": "Modo Apocalipse: fogueira e fogão a lenha guardam no máximo 8 horas de combustível",
    "build": "B42.22",
@@ -3221,6 +3617,30 @@
    "eps": [
     "32"
    ]
+  },
+  "fogo-conta-peso": {
+   "texto": "Regra do combustível: horas = peso × 2/3; roupa, livro, revista, mapa e bolsa: peso × 1/4; taxa própria: Carvão e Carvão Coque × 2, Feixe de Lenha × 1,35, Lenha × 0,75, Pneu - Antigo × 0,25. Uma tabela antiga ainda põe teto em alguns (Tronco 6 h, Tábua 2 h, Carvão 30 min, Lençol 15 min). Não vão ao fogo: roupa sem tecido (joias, sapatos), de couro ou molhada, bolsa com coisa dentro, recipiente com líquido, item favoritado ou equipado",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Camping/ISCampingMenu.lua (getFuelDurationForItemInHours, shouldBurn) + media/lua/server/Camping/camping_fuel.lua (campingFuelType) + media/scripts/generated/items/*.txt (FireFuelRatio)",
+   "eps": []
+  },
+  "fogo-coque": {
+   "texto": "Carvão Coque (0,5 kg) queima 1 h; Carvão e Carvão Vegetal (0,8 kg) só 30 min: o coque dá o dobro de fogo pesando menos (2 h por kg contra 37,5 min por kg)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/*.txt (Base.Coke, Base.Charcoal, Base.CharcoalCrafted: Weight, FireFuelRatio 2) + media/lua/server/Camping/camping_fuel.lua (Charcoal e CharcoalCrafted = 0.5) + media/lua/shared/Camping/ISCampingMenu.lua (getFuelDurationForItemInHours)",
+   "eps": []
+  },
+  "fogo-dentro-de-casa": {
+   "texto": "Fogueira acesa dentro de casa: a cada 10 min, 1 chance em 5 de o fogo tentar passar para um quadrado vizinho; se o piso for carpete ou certos pisos de madeira, começa um incêndio",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Camping/SCampfireSystem.lua (lowerFirelvl: not exterior, ZombRand(5) == 0, floors_interior_tilesandwood a partir de 40, floors_interior_carpet, carpet, IsoFireManager.StartFire)",
+   "eps": []
+  },
+  "fogo-espaco": {
+   "texto": "Com o máximo de 8 h de combustível (Apocalipse), o item só entra se couber inteiro, senão aparece \"Espaço Insuficiente\": Tronco (6 h) só com 2 h ou menos no fogo; Feixe de Lenha (6 h 45 min) só com 1 h 15 min ou menos; Lenha (1 h 7,5 min) entra até ≈6 h 52 min",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Camping/ISCampingMenu.lua (doAddFuelOption: ContextMenu_Fuel_Full3) + media/lua/server/Camping/camping_fuel.lua (getCampingFuelMax = MaximumFireFuelHours × 60) + media/lua/shared/TimedActions/ISBBQAddFuel.lua (isValid) + media/lua/shared/Translate/PTBR/ContextMenu.json",
+   "eps": []
   },
   "fogo-espalha": {
    "texto": "Modo Apocalipse: \"Propagação do Fogo\" ligada — o incêndio se espalha depois de iniciado",
@@ -3238,6 +3658,12 @@
     "32"
    ]
   },
+  "fogo-feixe": {
+   "texto": "Fazer Feixe de Lenha: 6 Lenha + 1 corda viram 1 Feixe de Lenha de 5 kg que queima 6 h 45 min, o mesmo que as 6 Lenhas soltas (9 kg): mesmo fogo com 4 kg a menos. Desfazer Feixe de Lenha devolve as 6 Lenhas e a corda",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/recipes/recipes_carpentry.txt (MakeFirewoodBundle, UnbundleFirewood) + media/scripts/generated/items/*.txt (Base.Firewood: Weight 1.5, FireFuelRatio 0.75; Base.FirewoodBundle: Weight 5.0, FireFuelRatio 1.35) + projectzomboid.jar B42.22 (Steam 26486631): RecipeCodeOnCreate.createLogStack, RecipeCodeOnCreate.splitLogStack (ropeItems)",
+   "eps": []
+  },
   "fogo-fogao": {
    "texto": "O jogo avisa: desligue o fogão/eletrodoméstico quando terminar, \"a menos que queira cozinhar sua casa também\"",
    "build": "B42.22",
@@ -3254,6 +3680,24 @@
     "32"
    ]
   },
+  "fogo-gasolina-gasto": {
+   "texto": "Acender fogueira ou churrasqueira com gasolina gasta 0,1 L mais 1 uso do isqueiro ou fósforo; Queimar Cadáver também gasta 0,1 L: um Galão de Gasolina (20 L) dá para 200 vezes",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/defines.lua (LightFromPetrolAmount = 0.1, BurnCorpsePetrolAmount = 0.1) + media/lua/shared/Camping/TimedActions/ISLightFromPetrol.lua, media/lua/shared/TimedActions/ISBBQLightFromPetrol.lua, media/lua/shared/TimedActions/ISBurnCorpseAction.lua (adjustAmount, lighter:UseAndSync)",
+   "eps": []
+  },
+  "fogo-horas-por-item": {
+   "texto": "Horas de fogo por item (fogueira, churrasqueira e lareira): Feixe de Lenha 6 h 45 min · Tronco 6 h · Pneu - Antigo 3 h 45 min · Tábua 2 h · Lenha 1 h 7,5 min · Galho 1 h · Carvão Coque 1 h · Sucata de Madeira 40 min · Carvão 30 min · Lençol, Livro e Haste de Madeira 15 min · Gravetos 8 min · Revista 7,5 min",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Camping/ISCampingMenu.lua (getFuelDurationForItemInHours, DefaultBurnRatio 2/3) + media/lua/server/Camping/camping_fuel.lua (campingFuelType, campingFuelCategory) + media/scripts/generated/items/*.txt (Weight, FireFuelRatio de Base.FirewoodBundle, Base.Log, Base.OldTire1, Base.Plank, Base.Firewood, Base.TreeBranch2, Base.Coke, Base.UnusableWood, Base.Charcoal, Base.Sheet, Base.Book, Base.WoodenStick2, Base.Twigs, Base.Magazine)",
+   "eps": []
+  },
+  "fogo-lareira-luz": {
+   "texto": "Lareira acesa ilumina num raio de 1 a 8 que cresce com o combustível: com 1 h ou mais de combustível, raio 8",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoFireplace.calcLightRadius (GameTime.Lerp de 1 a 8, combustível até 60 min), IsoFireplace.update",
+   "eps": []
+  },
   "fogo-pessoas": {
    "texto": "Gente e zumbi pegam fogo (status \"Em Chamas\"); zumbi em chamas espalha fogo mesmo com a propagação entre quadrados desligada",
    "build": "B42.22",
@@ -3262,10 +3706,52 @@
     "32"
    ]
   },
-  "fome-gasto-calorias": {
-   "texto": "Gasto de calorias: fazendo exercício ~8× o normal (0,13 contra 0,016); dormindo ~5× menos (0,003)",
+  "fogo-queima-ritmo": {
+   "texto": "Fogueira, churrasqueira e lareira acesas gastam 1 min de combustível por minuto de jogo (8 h no fogo = 8 h acesa). Apagar Fogo na fogueira guarda 90% do combustível que restava",
    "build": "B42.22",
-   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Nutrition (caloriesDecreaseMaleNormal/Exercise/Sleeping)",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Camping/SCampfireSystem.lua (EveryOneMinute, lowerFuelAmount: amt = 1) + media/lua/server/Camping/SCampfireGlobalObject.lua (putOut: fuelAmt × 0.90) + projectzomboid.jar B42.22 (Steam 26486631): IsoFireplace.update, IsoBarbecue.update (minuteAccumulator, useFuel)",
+   "eps": []
+  },
+  "fome-calorias-por-kg": {
+   "texto": "Mais calorias por kg entre comidas que não estragam e se comem direto: Banha 13.650; Azeite 12.400; Cereal 11.800; Margarina 10.850; Manteiga ~10.670; Óleo Vegetal 10.600; Manteiga de Amendoim ~8.870; Ketchup 7.400; Biscoitos de Escoteiro 6.000; Xarope de Bordo 5.500. Lata de Atum: ~1.230. Banha, Azeite e Óleo Vegetal deixam mais triste (30, 50, 50)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Calories ÷ Weight dos itens sem DaysFresh e sem CantEat; UnhappyChange); nomes: media/lua/shared/Translate/PTBR/ItemName.json",
+   "eps": []
+  },
+  "fome-cozida-velha-queimada": {
+   "texto": "Fome que a comida mata: cozida ×1,3 (30% a mais); velha ÷1,3; podre ÷2,2; queimada ÷3. Queimada dá só 1/5 das calorias, Carboidratos, Lipídios e Proteínas. Velha deixa +10 de tristeza e tédio; podre e queimada +20; congelada +30 (menos as boas congeladas, como sorvete)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Food.getHungerChange (isCooked ×1,3; offAge ÷1,3; offAgeMax ÷2,2; burnt ÷3), IsoGameCharacter.Eat (isBurnt: calorias e nutrientes ÷5), Food.getUnhappyChange e Food.getBoredomChange (+10/+20/+20/+30)",
+   "eps": []
+  },
+  "fome-crua-sempre": {
+   "texto": "Comer cru o que é perigoso cru (DangerousUncooked) envenena sempre, sem sorteio, na proporção do que comeu; Estômago de Ferro só livra o ovo cru e Estômago Fraco não piora. Comer cru também corta o bônus de saúde da comida",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.JustAteFood (DangerousUncooked e não cozido: veneno 15 × fração comida; IRON_GUT só para ovo; HealthFromFoodTimer = 0)",
+   "eps": []
+  },
+  "fome-fome-por-kg": {
+   "texto": "Mais fome morta por kg (comida que não estraga): Xarope de Bordo 225 (fome −45 com 0,2 kg, e ainda alegra); Cereal 200; Azeite, Óleo Vegetal e geleias 150; Pó de Queijo 140; Rolinho de Canela 120; chocolate e carne desidratada 100. Pegadinha: ervas secas (Tomilho (Seco), Orégano (Seco) etc.) dão fome −20 com só 0,4 caloria e deixam mais triste (10)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (HungerChange ÷ Weight dos itens sem DaysFresh e sem CantEat; Calories; UnhappyChange); nomes: media/lua/shared/Translate/PTBR/ItemName.json",
+   "eps": []
+  },
+  "fome-gasto-atividade": {
+   "texto": "Calorias gastas por hora de jogo (80 kg): parado ~58 (~1.380 por dia); dormindo ~11; andando ~281; correndo ~468; em disparada ~608; golpeando com arma ou pulando cerca/janela ~461. Tudo × peso ÷ 80 (com 100 kg gasta 25% a mais)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Nutrition.updateCalories (por segundo de jogo: 0,016 parado, 0,003 dormindo, 0,13 × 0,6 andando, 0,13 correndo, 0,13 × 1,3 em disparada, 8 × 0,016 golpe/escalada; × peso/80)",
+   "eps": []
+  },
+  "fome-gasto-calorias": {
+   "texto": "Gasto de calorias por segundo de jogo (80 kg): parado 0,016; andando 0,078; correndo 0,13 (~8× o parado); em disparada 0,169; dormindo 0,003 (~5× menos que parado). Golpear e pular cerca contam 8× o parado; exercício, 3×",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Nutrition.updateCalories (0,13 × 1 correndo, × 1,3 disparada, × 0,6 andando; 0,003 dormindo; 0,016 × modificador da ação; Swipe/ClimbOverFence/ClimbThroughWindow = 8) + ISFitnessAction (caloriesModifier 3)",
+   "eps": []
+  },
+  "fome-gasto-tarefa": {
+   "texto": "Tarefas multiplicam o gasto parado (~58 calorias por hora): ler livro e descansar ×0,5; desmontar ×2; exercício ×3; consertar, pintar e colher ×4; arar e limpar sangue ×5; cortar árvore, barricar e construir ×8 (~461 por hora, igual a golpear)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ e media/lua/shared/Farming/TimedActions/ e media/lua/client/BuildingObjects/TimedActions/ (caloriesModifier em ISReadABook, ISRestAction, ISDismantleAction, ISFitnessAction, ISFixAction, ISPaintAction, ISHarvestPlantAction, ISPlowAction, ISCleanBlood, ISChopTreeAction, ISBarricadeAction, ISBuildAction) + projectzomboid.jar B42.22 (Steam 26486631): Nutrition.updateCalories (0,016 × caloriesModifier)",
    "eps": []
   },
   "fome-niveis": {
@@ -3275,6 +3761,12 @@
    "eps": [
     "26"
    ]
+  },
+  "fome-podre-chance": {
+   "texto": "Comida podre: chance (%) de intoxicar = dias desde que apodreceu (1 a 5) ÷ (dias até apodrecer − dias fresco) × 100; Estômago de Ferro corta pela metade, Estômago Fraco dobra. Ex.: Bife (fresco 2, podre 4) com 1 dia de podre: 50%. Se escapar do sorteio, ainda envenena um pouco",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.JustAteFood (idade − DaysTotallyRotten, mín 1, máx 5; ÷ (DaysTotallyRotten − DaysFresh) × 100; IRON_GUT ÷2, WEAK_STOMACH ×2); bife: media/scripts/generated/items/food.txt",
+   "eps": []
   },
   "hab-xp-nivel": {
    "texto": "XP por nível (não acumula): habilidades comuns 75·150·300·750·1.500·3.000·4.500·6.000·7.500·9.000 (total 32.775); Força e Aptidão Física 1.500·3.000·6.000·9.000·18.000·30.000·60.000·90.000·120.000·150.000 (total 487.500)",
@@ -3354,6 +3846,48 @@
     "31"
    ]
   },
+  "leit-escuro": {
+   "texto": "Para ler precisa de luz: com o nível de luz do quadrado abaixo de 0,43 aparece \"Muito escuro para ler.\"; uma luz acesa na mão ou presa no corpo libera a leitura; dentro de carro com bateria carregada também",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoPlayer.tooDarkToRead (isEmittingLight na mão ou item preso; (luz ÷ modificador de visão + luz) ÷ 2 < 0,43; veículo com getBatteryCharge > 0) + PTBR ContextMenu.json ContextMenu_TooDark",
+   "eps": []
+  },
+  "leit-faixa-volume": {
+   "texto": "Cada volume só pode ser lido numa faixa de nível: Vol. I nos níveis 0 a 1; II 2 a 3; III 4 a 5; IV 6 a 7; V 8 a 9. Abaixo: \"Nível de habilidade muito baixo para ler.\"; acima: \"Nível de habilidade muito alto para se beneficiar da leitura.\". Analfabeto não lê livro, revista nem jornal (\"Você não sabe ler.\"): só \"Ver as Fotos\" em leituras com figuras (Revista em Quadrinhos, Revista: HottieZ, Catálogo, esquemas) e em fotos",
+   "build": "B42.22",
+   "fonte": "media/lua/client/ISUI/ISInventoryPaneContextMenu.lua (doLiteratureMenu: LvlSkillTrained > nível + 1; MaxLevelTrained ≤ nível; ILLITERATE só com tag picturebook ou picture) + projectzomboid.jar B42.22 (Steam 26486631): Literature.getMaxLevelTrained (LvlSkillTrained + NumLevelsTrained − 1) + arquivos do jogo: literature.txt (Tags base:picturebook) + PTBR ContextMenu.json",
+   "eps": []
+  },
+  "leit-humor-ranking": {
+   "texto": "O que cada leitura tira (valor do item, escala 0 a 100): Livro (qualquer gênero) tédio 50, tristeza 40, estresse 40; Revista em Quadrinhos e Manual de RPG tédio 30, tristeza 20, estresse 20; Revista: HottieZ tédio 40, estresse 50 (o maior alívio de estresse); Revista (inclusive as de receita) tédio 20, estresse 15; Catálogo tédio 10, estresse 10; Fotografia e Rabisco tédio 5. Por peso, HottieZ (0,5) e Revista em Quadrinhos (0,4) rendem mais tédio por kg (80 e 75) que o Livro (1,0: 50)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/literature.txt (Base.Book e Book_*, Base.ComicBook, Base.RPGmanual, Base.HottieZ, Base.Magazine e revistas de receita, Base.Catalog, Base.Photo, Base.Doodle: BoredomChange, UnhappyChange, StressChange, Weight) + PTBR ItemName.json",
+   "eps": []
+  },
+  "leit-reler": {
+   "texto": "Reler o mesmo título só volta a tirar tédio, tristeza e estresse depois do \"Intervalo de Leitura em Dias\": Apocalipse 45 dias; Surto 30; Extinção e Reconstrução 90. Antes disso o menu mostra \"Reler\" com \"Lido recentemente.\"",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.isLiteratureRead (noites sobrevividas < dia da leitura + LiteratureCooldown) e addReadLiterature + media/lua/shared/TimedActions/ISReadABook.lua (perform e complete: sem ReadLiterature se já lido) + media/lua/shared/Sandbox/Apocalypse.lua, Outbreak.lua, Extinction.lua, Rising.lua (LiteratureCooldown 45/30/90/90) + PTBR Sandbox.json, ContextMenu.json",
+   "eps": []
+  },
+  "leit-sem-paginas": {
+   "texto": "Leitura sem páginas (Livro comum, Revista, Revista em Quadrinhos, Manual de RPG, Catálogo) conta como 5 páginas: 10 min de jogo no padrão. Fotografia, Rabisco, Folheto e Panfleto (leitura rápida) têm tempo fixo bem curto. O efeito em tédio, tristeza e estresse só vem ao terminar: parar no meio não dá nada",
+   "build": "B42.22",
+   "fonte": "media/lua/shared/TimedActions/ISReadABook.lua (getDuration: sem NumberOfPages = 5 páginas; tag fastread = tempo 50; complete chama ReadLiterature; stop não) + projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.ReadLiterature + BodyDamage.JustReadSomething + arquivos do jogo: literature.txt (Tags base:fastread)",
+   "eps": []
+  },
+  "leit-tempo": {
+   "texto": "Livros de habilidade: Volume I 220 páginas; II 260; III 300; IV 340; V 380 (1.500 por habilidade, igual nas 24 habilidades com livro). Cada página = 2 min de jogo (padrão \"Minutos por Página de Livro de Habilidade\" 2,0): Vol. I 7 h 20; II 8 h 40; III 10 h; IV 11 h 20; V 12 h 40; os 5 volumes 50 h. Com Leitura Dinâmica (×0,7) 35 h; com Leitura Lenta (×1,3) 65 h",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/literature.txt (NumberOfPages 220/260/300/340/380 para LvlSkillTrained 1/3/5/7/9) + media/lua/shared/TimedActions/ISReadABook.lua (getDuration: páginas × MinutesPerPage ÷ (1 ÷ MinutesPerDay ÷ 2); FAST_READER 0,7; SLOW_READER 1,3) + projectzomboid.jar: BaseAction.update e GameTime.update (mesma escala: 1 hora de jogo = 120 × MinutesPerDay) + media/lua/shared/Sandbox/Apocalypse.lua (MinutesPerPage 2,0)",
+   "eps": []
+  },
+  "leit-tv": {
+   "texto": "TV, rádio, fitas e CDs: cada fala com efeito vale uma vez por personagem; precisa estar a até 5 quadrados do aparelho, no mesmo andar e do mesmo lado (dentro ou fora); dormindo não conta. Fala de tédio tira 5 de tédio; fala de tristeza tira 5 de tristeza; fala de habilidade dá 50 de XP (antes de multiplicadores) só enquanto a habilidade está abaixo do nível 3 (padrão \"Nível Máximo de XP de Mídia\")",
+   "build": "B42.22",
+   "fonte": "media/lua/shared/RadioCom/ISRadioInteractions.lua (playerInRange ±5 e mesmo andar; isOutside igual; isAsleep; isKnownMediaLine; tédio e tristeza × 5; doSkill 50 × valor; LevelForMediaXPCutoff) + media/radio/RadioData.xml e media/lua/shared/RecordedMedia/recorded_media.lua (códigos BOR-1, UHP-1, CRP+1 etc.) + media/lua/shared/Sandbox/Apocalypse.lua (LevelForMediaXPCutoff 3) + PTBR Sandbox.json",
+   "eps": []
+  },
   "livro-acima": {
    "texto": "Livro muito acima do nível não funciona; livro de faixa já passada não serve",
    "build": "B42.22",
@@ -3409,6 +3943,60 @@
    "eps": [
     "19"
    ]
+  },
+  "luz-acender-usos": {
+   "texto": "Acender fogo gasta 1 uso do acendedor. Usos com carga cheia: Isqueiro - Descartável e Isqueiro - Churrasqueira 66 · Acendedor de Magnésio 50 · Caixa de Fósforos de peso 0,3: 50 · Isqueiro 32 · Isqueiro - Bateria Improvisada 20 · Caixa de Fósforos de peso 0,1: 10 (são dois itens com o mesmo nome)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.LighterDisposable, Base.LighterBBQ, Base.MagnesiumFirestarter, Base.Matchbox, Base.Lighter, Base.Lighter_Battery, Base.Matches: UseDelta, Weight, base:startfire) + media/lua/shared/Camping/TimedActions/ISLightFromLiterature.lua (complete: lighter:UseAndSync)",
+   "eps": []
+  },
+  "luz-alcance": {
+   "texto": "Alcance e força da luz: Lanterna - Reforçada 25 e 2,0 · Lanterna 15 e 1,8 · Lampião a Propano 15 e 2,0 · Lampião, Lanterna em L e Lanterna Militar em L 15 e 1,5 · Caneta Lanterna e Lanterna - Improvisada 11 e 1,2 · Lanterna Elétrica Improvisada 10 e 1,5 · Vela Acesa 5 e 1,2 · Isqueiro 5 e 0,8 · Isqueiro - Descartável e Isqueiro - Churrasqueira 5 e 0,6. As lanternas iluminam em cone; lampiões, Lanterna Elétrica Improvisada e vela iluminam em volta",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.Torch, Base.HandTorch, Base.Lantern_Propane, Base.Lantern_HurricaneLit, Base.FlashLight_AngleHead, Base.FlashLight_AngleHead_Army, Base.PenLight, Base.Flashlight_Crafted, Base.Lantern_CraftedElectric, Base.CandleLit, Base.Lighter, Base.LighterDisposable, Base.LighterBBQ: LightDistance, LightStrength, TorchCone)",
+   "eps": []
+  },
+  "luz-caneta": {
+   "texto": "Caneta Lanterna: luz mais fraca que a Lanterna (alcance 11 e força 1,2, contra 15 e 1,8), mas dura 6× mais com carga cheia (999 usos contra 166) e pesa 0,2 (Lanterna 0,5)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (Base.PenLight, Base.HandTorch: LightDistance, LightStrength, UseDelta, Weight)",
+   "eps": []
+  },
+  "luz-desliga-na-mochila": {
+   "texto": "Lanterna ou isqueiro aceso que sai da mão e do corpo (guardado na mochila ou no inventário) apaga sozinho, com som; só gasta carga na mão ou preso no corpo",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): DrainableComboItem.update (canBeActivated, isActivated, isHandItem, isAttachedItem: setActivated false, playDeactivateSound)",
+   "eps": []
+  },
+  "luz-duracao": {
+   "texto": "Duração com carga cheia, acesa na mão ou presa no corpo (gasta 1 uso a cada 10 min de jogo): Caneta Lanterna 999 usos = 166 h 30 min (quase 7 dias) · Lanterna Militar em L 175 = 29 h 10 min · Lanterna e Lanterna em L 166 = 27 h 40 min · Lanterna - Reforçada, Lampião, Lampião a Propano e Lanterna Elétrica Improvisada 142 = 23 h 40 min · Lanterna - Improvisada 124 = 20 h 40 min · Isqueiro - Descartável e Isqueiro - Churrasqueira 66 = 11 h · Isqueiro 32 = 5 h 20 min",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/drainable.txt (UseDelta e ActivatedItem dos itens; usos = 1 ÷ UseDelta em float) + projectzomboid.jar B42.22 (Steam 26486631): DrainableComboItem.update (GameTime.getMinutes ÷ 10 × 10, Use, isHandItem, isAttachedItem), DrainableComboItem.getMaxUses",
+   "eps": []
+  },
+  "luz-isqueiro-recarga": {
+   "texto": "Reabastecer Isqueiro: 1 uso do Fluido para Isqueiro (20 usos) repõe 30% da carga (≈10 acendimentos). Reabastecer Isqueiro com Gasolina: Funil + 0,01 L enche o Isqueiro de vez (1 L de gasolina = 100 recargas). Só o Isqueiro recarrega; Isqueiro - Descartável e Isqueiro - Churrasqueira não",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/recipes/recipes.txt (RefillLighter, RefillLighterWithGasoline: base:refillablelighter, base:lighterfluid, base:funnel, -fluid 0.01 Petrol) + drainable.txt (Base.LighterFluid UseDelta 0.05; Tags de Base.Lighter, Base.LighterDisposable, Base.LighterBBQ) + projectzomboid.jar B42.22 (Steam 26486631): RecipeCodeOnCreate.refillLighter (+0.3), RecipeCodeOnCreate.refillLighterGasoline (getMaxUses)",
+   "eps": []
+  },
+  "luz-lampada": {
+   "texto": "Lâmpada acesa (interruptor com energia) não queima nas primeiras 10.000 min acesa (≈6,9 dias); depois, a cada hora acesa, a chance é (minutos acesa ÷ 10.000, sem a fração) em 2.000 com Durabilidade das Lâmpadas 2 (padrão Apocalipse). Na conta, metade queima antes de ≈32 dias acesa sem parar (Durabilidade 1: ≈23 dias; 3: ≈38 dias; 0: nunca queima)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoLightSwitch.update (bulbBurnMinutes, Rand.Next(0, 1000 × lightBulbLifespan), bulbBurnMinutes ÷ 10000, nextBreakUpdate 60, LightbulbBurnedOut) + media/lua/shared/Sandbox/Apocalypse.lua (LightBulbLifespan = 2.0) + media/lua/shared/Translate/PTBR/Sandbox.json (Sandbox_LightBulbLifespan_tooltip)",
+   "eps": []
+  },
+  "luz-lampiao-gasolina": {
+   "texto": "Reabastecer Lampião: cada 0,1 L de gasolina repõe 1/10 da carga (14 usos = 2 h 20 min de luz); numa ação só, tira do recipiente o que precisar até encher. Vazio a cheio: 1,1 L de gasolina para 23 h 40 min de luz",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/recipes/recipes_lightsources.txt (RefillHurricaneLantern: -fluid 0.1 Petrol) + projectzomboid.jar B42.22 (Steam 26486631): RecipeCodeOnCreate.refillHurricaneLantern (getMaxUses ÷ 10; repete enquanto o recipiente tiver 0,1 L)",
+   "eps": []
+  },
+  "luz-pilha": {
+   "texto": "Inserir Bateria só funciona com a lanterna vazia, e a lanterna fica com a mesma porcentagem da Pilha (Pilha pela metade = lanterna pela metade). A mesma Pilha cheia rende 23 h 40 min na Lanterna - Reforçada, 27 h 40 min na Lanterna e 166 h 30 min na Caneta Lanterna",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/recipes/recipes_electrical.txt (InsertBattery: tags base:flashlight e base:usesbattery com IsEmpty, Base.Battery) + projectzomboid.jar B42.22 (Steam 26486631): RecipeCodeOnCreate.torchBatteryInsert, InventoryItem.setCurrentUsesFrom",
+   "eps": []
   },
   "mat-arame": {
    "texto": "Arame: peso 1; 10 usos; arame",
@@ -3734,6 +4322,42 @@
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.setScratched / setCut / SetBitten",
    "eps": []
   },
+  "med-curativo-cura": {
+   "texto": "Com curativo a ferida fecha muito mais rápido: corte 50×, mordida 20×, queimadura 20×, arranhão 15×, ferimento profundo 10×, sangramento 10×. Sem curativo, ou com vidro dentro, o ferimento profundo nunca fecha de vez",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.DamageUpdate (arranhão 0,00015 contra 0,00001; corte 0,00005 contra 0,000001; profundo 0,00002 contra 0,000002; mordida 0,0001 contra 0,000005; sangramento 0,0002 contra 0,00002; profundo não desce de 3 sem curativo ou com vidro)",
+   "eps": []
+  },
+  "med-curativo-sujo-pior": {
+   "texto": "Curativo sujo é pior que nenhum: arranhão com curativo limpo 1 em 20.000; sem curativo 1 em 10.000 (2× a chance); com curativo sujo 1 em 5.000 (4×). Corte: limpo 1 em 15.000; sem ou sujo 1 em 5.000 (3×)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.DamageUpdate (40000 − 10000 sem curativo, − 35000 curativo com vida 0, − 20000 arranhão, − 25000 corte; mínimo 5000)",
+   "eps": []
+  },
+  "med-dano-ferida": {
+   "texto": "Ferida sem curativo tira vida da parte do corpo; comparado ao arranhão: queimadura 4×; ferimento profundo, bala alojada e fratura 3,3×; mordida 2,3×; corte 2×. O curativo zera esse dano no arranhão, corte, mordida, queimadura e sangramento; ferimento profundo e bala enfaixados ainda tiram metade; fratura só para com tala",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.DamageUpdate (por atualização: queimadura 3,75; profundo/bala/fratura 3,125; mordida 2,1875; corte 1,875; arranhão 0,9375; enfaixado profundo/bala 1,5625)",
+   "eps": []
+  },
+  "med-desinfetar-liquido": {
+   "texto": "Para desinfetar com líquido ele precisa de 40% ou mais de álcool: Vodka, Uísque, Gin, Rum, Tequila, Conhaque, Perfume, Colônia, Álcool Isopropílico (Cerveja e Vinho não servem). Força = 4 × teor: Álcool Isopropílico, Lenços Umedecidos com Álcool e Bolas de Algodão Embebidas em Álcool 4; Perfume 3,2; Colônia 2,8; destilados 1,6. Dor = força × 13 − Primeiros Socorros ÷ 2 (52 contra ~21)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/client/XpSystem/ISUI/ISHealthPanel.lua (HDisinfect.checkItem: álcool ≥ 0,4 e > 0,15; AlcoholPower = 4) e media/lua/shared/TimedActions/ISDisinfect.lua (4 × álcool ÷ quantidade; dor × 13 − nível/2); teores: referencias/dados-do-jogo/fluidos.md",
+   "eps": []
+  },
+  "med-desinfetar-trata": {
+   "texto": "Desinfetar não muda a chance de infeccionar: o álcool na ferida só cura infecção que já existe (cada ponto de álcool tira até 1 ponto de infecção, que vai até 10) e, em ferida limpa, só evapora. Antibióticos e Cataplasma de Alho Selvagem tiram no mesmo ritmo e somam; Bandagem (Esterilizada) tira 3× mais rápido",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.DamageUpdate (alcoholLevel só lido aqui: com ferida infectada álcool e infecção −0,0002 juntos; sem infecção álcool −0,0002; ReduceInfectionPower e alho −0,0002; alcoholicBandage −0,0006; infecção máx 10)",
+   "eps": []
+  },
+  "med-dor-procedimento": {
+   "texto": "Dor de cada procedimento (−1 por nível de Primeiros Socorros): Remover Bala 80; Remover Caco de Vidro 30 (com as mãos +30 e o dobro do tempo); Suturar 20, ou 10 com Agulha de Sutura ou Pinça Cirúrgica no inventário; Remover Pontos 5; Desinfetar com álcool forte 52",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISRemoveBullet.lua (80 − nível), ISRemoveGlass.lua (30 − nível; mãos +30, 300 contra 150), ISStitch.lua (20/10/5 − nível), ISDisinfect.lua; nomes: media/lua/shared/Translate/PTBR/ContextMenu.json",
+   "eps": []
+  },
   "med-fratura": {
    "texto": "Fratura: tala pronta ou tira de pano + tábua ou galho; com tala cura bem mais rápido (não é instantâneo)",
    "build": "B42.22",
@@ -3741,6 +4365,12 @@
    "eps": [
     "15"
    ]
+  },
+  "med-infeccao-sorteio": {
+   "texto": "Chance de a ferida infeccionar: 1 em N a cada atualização; N começa em 40.000 e cai: sem curativo −10.000; curativo sujo (vida 0) −35.000; arranhão −20.000; corte −25.000; ferimento profundo −30.000; vidro alojado −24.000; queimadura −23.000 (−7.000 a mais se precisa de limpeza); roupa suja na parte −20.000; roupa com sangue −24.000; mínimo 5.000. Bandagem (Esterilizada) ou Pano (Esterilizado) com vida: não sorteia",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.DamageUpdate (40000; bandaged/getBandageLife; scratch/cut/deepWound/haveGlass/burn/needBurnWash; hasDirtyClothing/hasBloodyClothing; mínimo 5000; alcoholicBandage); nomes: referencias/dados-do-jogo/medicina-e-efeitos.md",
+   "eps": []
   },
   "med-knox-painel": {
    "texto": "A infecção zumbi não aparece no painel de saúde",
@@ -3751,9 +4381,9 @@
    ]
   },
   "med-limpa": {
-   "texto": "Arranhão, corte e queimadura: enfaixar; desinfetar reduz a chance de infecção; queimadura precisa de curativo novo de tempos em tempos",
+   "texto": "Arranhão, corte e queimadura: enfaixar. Curativo esterilizado impede a infecção da ferida enquanto dura; desinfetar não previne, só trata a infecção que já existe; queimadura precisa de curativo novo de tempos em tempos",
    "build": "B42.22",
-   "fonte": "pindrop.gg/project-zomboid/injuries (B42, 06/11/2026) + pzfans.com/first-aid (42.19) + nomes PT-BR: lua/shared/Translate/PTBR (IG_UI/ItemName/ContextMenu) do jogo B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.DamageUpdate (sorteio de infecção pula com alcoholicBandage e vida do curativo > 0; alcoholLevel só age com a ferida já infectada) + pindrop.gg/project-zomboid/injuries (B42, 06/11/2026); nomes PT-BR: lua/shared/Translate/PTBR (IG_UI/ItemName/ContextMenu) do jogo B42.22",
    "eps": [
     "15"
    ]
@@ -3764,6 +4394,24 @@
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.SetBitten (bleeding=true, setInfectedWound(true))",
    "eps": []
   },
+  "med-painel-esconde": {
+   "texto": "O painel de saúde esconde coisas: Infeccionado, Bala Alojada, Queimado e Cacos de Vidro Alojados só aparecem sem curativo por cima; Infeccionado com Primeiros Socorros 0 a 2 só aparece depois que a infecção cresce (3+ vê na hora); Grave/Moderado no arranhão só com nível 3+; Precisa de Limpeza na queimadura só com nível 5+",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/client/XpSystem/ISUI/ISHealthPanel.lua (not bandaged(); WoundInfectionLevel × 10 ≥ 2,5 − nível; doctorLevel > 2 e > 4); nomes: media/lua/shared/Translate/PTBR/IG_UI.json",
+   "eps": []
+  },
+  "med-ponto": {
+   "texto": "Suturar estanca o sangramento e fecha o ferimento profundo na hora. Os pontos firmam até 50, 2,5× mais rápido com curativo por cima; tirar antes de 40 reabre a ferida e o sangramento; com 40 ou mais vira só arranhão. Primeiros Socorros alto já começa adiantado (nível 10: 11 a 27,5). 'Bom' ou 'Precisa de Tempo' no painel só aparece com nível 7+",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.setStitched e BodyPart.DamageUpdate (stitchTime até 50; 0,0005 com curativo, 0,0002 sem; retirada < 40 reabre) + arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISStitch.lua ((1 + nível) ÷ 2 × 2–5) e ISHealthPanel.lua (doctorLevel > 6)",
+   "eps": []
+  },
+  "med-ponto-infeccao": {
+   "texto": "Suturar pode infeccionar a ferida na hora: 1 em (5 + 2,5 × Primeiros Socorros), ou seja 20% no nível 0 e 1 em 30 (~3%) no nível 10. Depois de suturada: sem curativo 1 em 20.000 por atualização; com curativo 1 em 80.000 (4× mais seguro); com curativo esterilizado, zero",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISStitch.lua (ZombRand(5 + nível × 2,5) == 0) + projectzomboid.jar B42.22 (Steam 26486631): BodyPart.DamageUpdate (suturado: 20000 sem curativo, 80000 com curativo, sem sorteio com alcoholicBandage)",
+   "eps": []
+  },
   "med-profundo": {
    "texto": "Ferimento profundo: costurar com agulha de sutura ou agulha e linha, e enfaixar; sem costura, só com bandagem fecha devagar",
    "build": "B42.22",
@@ -3771,6 +4419,18 @@
    "eps": [
     "15"
    ]
+  },
+  "med-remedio-dose": {
+   "texto": "Tomar 2 de uma vez não dobra Analgésicos nem Antidepressivos: o segundo só reinicia o tempo do efeito. Calmantes somam: cada um corta 30% do pânico que surgir (15% se Levemente Embriagado ou pior), dois cortam 60% e quatro (sóbrio) zeram o pânico novo. Efeito dos Analgésicos dura ~18% menos que o de Calmantes, Antidepressivos e Comprimidos Soníferos (5.400 contra 6.600)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.JustTookPill (0,3 / 0,15 se INTOXICATION > 10), IsoGameCharacter.PainMeds/BetaAntiDepress/BetaBlockers/SleepingTablet (5400; 6600; delta só soma), IsoGameCharacter.updateInternal e BodyDamage.Update (painDelta e depressDelta sem uso no efeito), BodyDamage.IncreasePanicFloat (pânico × (1 − betaDelta), entre 0 e 1)",
+   "eps": []
+  },
+  "med-sonifero-overdose": {
+   "texto": "Comprimidos Soníferos têm overdose: o jogo conta os comprimidos; com 10 a saúde geral perde 40, com 11 perde 80, com 12 ou mais perde 100. A conta cai 1 a cada 2 h de jogo; Levemente Embriagado ou pior, cada comprimido conta 2 e a conta não cai",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.getDamageFromPills (10 → 40; 11 → 80; ≥ 12 → 100), BodyDamage.calculateOverallHealth, IsoPlayer.setSleepingPillsTaken (+1 se INTOXICATION > 10) e IsoPlayer.updateSleepingPillsTaken (7.200.000 ms)",
+   "eps": []
   },
   "med-sujo": {
    "texto": "Curativo sujo é o fator que mais aumenta a chance de infecção da ferida; trocar, ou limpar com água e reusar (42.21: máquina de lavar também limpa)",
@@ -3780,6 +4440,12 @@
     "15"
    ]
   },
+  "med-tala": {
+   "texto": "Com tala a fratura cura 5 × (Primeiros Socorros + 1) vezes mais rápido: 5× no nível 0, 30× no nível 5, 55× no nível 10. Cataplasma de Confrei soma e dobra a cura sem tala. Gravidade da fratura (Grave acima de 50, Moderado acima de 20) só aparece no painel com nível 7+",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISSplint.lua (splintFactor = (nível + 1) ÷ 2) + projectzomboid.jar B42.22 (Steam 26486631): BodyPart.DamageUpdate (0,00005 × splintFactor contra 0,000005; confrei +0,000005) + ISHealthPanel.lua (doctorLevel > 6)",
+   "eps": []
+  },
   "med-tipos": {
    "texto": "Tipos de ferida: arranhão, corte, mordida, ferimento profundo, vidro alojado, bala alojada, queimadura, fratura",
    "build": "B42.22",
@@ -3787,6 +4453,12 @@
    "eps": [
     "15"
    ]
+  },
+  "med-vida-curativo": {
+   "texto": "Quanto dura o curativo: sorteio entre (Primeiros Socorros + 1) × 0,5 e × 1, mais a força do item: Bandagem 4, Pano 2, Band-Aid 1,5 (nível 0 com Band-Aid: 2 a 2,5; nível 10 com Bandagem: 9,5 a 15). Item sujo já entra com vida 0 (conta como curativo sujo). Ferimento profundo sangrando suja o curativo ~17× mais rápido que sangramento comum",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISApplyBandage.lua (complete: ZombRandFloat((nível+1)×0,5, (nível+1)×1) + BandagePower; tipo Dirty = 0) + projectzomboid.jar B42.22 (Steam 26486631): BodyPart.DamageUpdate (desgaste 0,005 com ferimento profundo, 0,0003 sem); BandagePower: referencias/dados-do-jogo/medicina-e-efeitos.md",
+   "eps": []
   },
   "med-vidro": {
    "texto": "Vidro alojado: tirar com pinça; com o vidro lá a ferida não fecha; depois enfaixar ou costurar",
@@ -4146,10 +4818,52 @@
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter (HAIR_GROW_TIME_DAYS 20, BEARD_GROW_TIME_DAYS 5)",
    "eps": []
   },
+  "perso-fisico-custo-xp": {
+   "texto": "Traço físico em XP: Atlético e Musculoso (custam 10) pulam 300.000 de XP (níveis 6 a 9); Em Forma e Forte (custam 6) pulam 90.000 (níveis 6 e 7). Os negativos saem baratos: Fora de Forma e Fraco (devolvem 6) pedem 27.000 para voltar ao 5; Sedentário (devolve 10) 36.000; Franzino (devolve 10) 37.500",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/characters/character_traits.txt (Cost, XPBoosts) + projectzomboid.jar B42.22 (Steam 26486631): PerkFactory.AddPerk (XP por nível de Força e Aptidão Física) e IsoGameCharacter.applyTraits (começam no 5)",
+   "eps": []
+  },
+  "perso-forca-aptidao-inicial": {
+   "texto": "Força e Aptidão Física começam no nível 5 e somam profissão e traços: Atlético e Musculoso +4 (nível 9), Em Forma e Forte +2 (7), Fora de Forma e Fraco −2 (3), Sedentário −4 (1), Franzino −5 (0). O nível inicial fica entre 0 e 10: Personal Trainer (Aptidão Física +3) com Atlético daria 12 e para no 10, perdendo 2 níveis",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.applyTraits (Fitness e Strength iconst_5; Math.max 0 e Math.min 10) + media/lua/client/OptionScreens/CharacterCreationProfession.lua (checkXPBoost: +5 em Força e Aptidão Física, limite 0 a 10) + arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/characters/character_traits.txt e character_professions.txt (XPBoosts)",
+   "eps": []
+  },
   "perso-mato": {
    "texto": "Andar no mato: Guarda Florestal ×1,3 de velocidade, Lenhador ×1,15; correndo ×1,1; checa ferimento a cada 1,33 s",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoPlayer (IN_TREES_SPEED_PARK_RANGER_MULTIPLIER, IN_TREES_SPEED_LUMBERJACK_MULTIPLIER, IN_TREES_SPEED_RUNNING_MULTIPLIER, IN_TREES_INJURY_INTERVAL_SECONDS)",
+   "eps": []
+  },
+  "perso-policial-veterano": {
+   "texto": "Policial custa 4 e começa com Pontaria 4 (XP de Pontaria ×1,66), Recarga 1 e Agilidade 1; Veterano custa 8 e começa com Pontaria 2 e Recarga 2 (XP ×1,33 nas duas) e o traço Dessensibilização",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/characters/character_professions.txt (Cost, XPBoosts, GrantedTraits) + projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (1.33, 1.66) e IsoGameCharacter.applyTraits (bônus = mín(3, nível inicial))",
+   "eps": []
+  },
+  "perso-profissao-pontos": {
+   "texto": "Só três profissões dão pontos: Profissão Personalizada +8 (sem bônus), Alfaiate +2 (Costura 4) e Chapista +2 (Culinária 2, Manutenção 1, Lâminas Curtas 1 e o traço Cozinheiro). As mais caras: Veterano −8; Ferreiro, Ladrão e Personal Trainer −6",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/characters/character_professions.txt (Cost, XPBoosts, GrantedTraits) + media/lua/shared/Translate/PTBR/UI.json",
+   "eps": []
+  },
+  "perso-traco-fisico-nivel": {
+   "texto": "Os traços de Força e Aptidão Física seguem o nível e trocam sozinhos quando ele sobe ou cai. Força: 0–1 Franzino, 2–4 Fraco, 5 nenhum, 6–8 Forte, 9–10 Musculoso. Aptidão Física: 0–1 Sedentário, 2–4 Fora de Forma, 5 nenhum, 6–8 Em Forma, 9–10 Atlético",
+   "build": "B42.22",
+   "fonte": "media/lua/server/XpSystem/XpUpdate.lua (xpUpdate.levelPerk) + projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.LevelPerk e LoseLevel (disparam o evento LevelPerk) + CharacterTrait (WEAK, FEEBLE, STOUT, STRONG, UNFIT, OUT_OF_SHAPE, FIT, ATHLETIC)",
+   "eps": []
+  },
+  "perso-traco-mais-um": {
+   "texto": "Traço barato que dá +1 numa habilidade também acelera a XP dela para sempre: sem bônus a habilidade ganha ×0,25; com +1, ×1 (4 vezes mais), se a profissão já não der bônus nela. Ex.: Primeiros Socorros (custa 2) em Primeiros Socorros; Jardineiro (2) em Agricultura; Faz-tudo (4) em Manutenção; Atirador de Tiro ao Alvo (5) em Pontaria. Exceção: Corredor (4) só leva Corrida de ×1 para ×1,25",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (0.25, 1.0, 1.25; isSkillExcludedFromSpeedReduction) e IsoGameCharacter.applyTraits (bônus = mín(3, nível inicial)) + arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/characters/character_traits.txt (Cost, XPBoosts)",
+   "eps": []
+  },
+  "perso-tracos-excluem": {
+   "texto": "Traços que não combinam: Atlético não vai com Fumante, Em Forma, Fora de Forma, Sedentário, Acima do Peso, Muito Acima do Peso e Muito Abaixo do Peso; Engenhoso, Aprendiz Rápido e Aprendiz Lento se excluem; Dessensibilização (do Veterano) exclui Corajoso, Covarde, Viciado em Adrenalina, Agorafóbico, Claustrofóbico e Hemofóbico",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/characters/character_traits.txt (MutuallyExclusiveTraits de base:athletic, base:crafty, base:fastlearner, base:slowlearner, base:desensitized)",
    "eps": []
   },
   "pesca-anzol": {
@@ -4266,9 +4980,9 @@
    ]
   },
   "peso-faixas": {
-   "texto": "Faixas de peso (traço automático): Emaciação ≤50 kg; Muito Abaixo do Peso 50–65; Abaixo do Peso 65–75; sem traço 75–85; Acima do Peso 85–100; Muito Acima do Peso ≥100. Peso inicial: 80 kg (padrão), 95 (metabolismo lento), 70 (metabolismo rápido)",
+   "texto": "Faixas de peso (traço automático): Emaciação ≤50 kg; Muito Abaixo do Peso 50–65; Abaixo do Peso 65–75; sem traço 75–85; Acima do Peso 85–100; Muito Acima do Peso ≥100. Peso inicial: 80 kg (padrão); com traço de peso começa em Emaciação 50, Muito Abaixo do Peso 60, Abaixo do Peso 70, Acima do Peso 95, Muito Acima do Peso 105",
    "build": "B42.22",
-   "fonte": "pzfans.com/zomboid_nutrition_eat_smart_or_become_zombie_chow (B42.22, atualizado 14/11/2026); nomes: arquivos do jogo B42.22 UI.json",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Nutrition.applyTraitFromWeight (50, 65, 75, 85, 100) + Nutrition.applyWeightFromTraits (50, 60, 70, 95, 105); nomes: arquivos do jogo B42.22 UI.json",
    "eps": [
     "26"
    ]
@@ -4280,6 +4994,24 @@
    "eps": [
     "26"
    ]
+  },
+  "peso-limiar-ganho": {
+   "texto": "Engordar tem limite que sobe com o peso: só ganha peso com a reserva de calorias acima de 1.000 + 40 por kg acima de 80 (80 kg: 1.000; 100 kg: 1.800; 60 kg: 200). Metabolismo Lento baixa a base para 700 (abaixo de 90 kg); Metabolismo Acelerado sobe para 1.800 (acima de 70 kg)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Nutrition.updateWeight (base 1000 + (peso − 80) × 40; WEIGHT_GAIN 700 se peso < 90; WEIGHT_LOSS 1800 se peso > 70); nomes: referencias/dados-do-jogo/tracos.md (PTBR)",
+   "eps": []
+  },
+  "peso-limiar-perda": {
+   "texto": "Emagrecer: acima de 70 kg perde peso com a reserva de calorias abaixo de 0; abaixo de 70 kg o corpo segura e só perde com a reserva abaixo de −30 por kg a menos (60 kg: −300; 50 kg: −600)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Nutrition.updateWeight (perde se calorias < min(0, (peso − 70) × 30))",
+   "eps": []
+  },
+  "peso-reservas": {
+   "texto": "Reservas do corpo: calorias de −2.200 a 3.700; Carboidratos, Lipídios e Proteínas de −500 a 1.000 cada. Por dia de jogo o corpo queima ~302 de Carboidratos, ~98 de Lipídios e ~74 de Proteínas",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Nutrition.setCalories/setCarbohydrates/setLipids/setProteins (limites) e Nutrition.update (0,0035 / 0,00113 / 0,00086 por segundo de jogo); nomes: media/lua/shared/Translate/PTBR/Fluids.json (Fluid_Prop_*)",
+   "eps": []
   },
   "peso-sistema": {
    "texto": "Modo Apocalipse: \"Sistema de Nutrição\" ligado — o valor nutricional afeta a condição física; desligado, ninguém ganha nem perde peso",
@@ -4296,6 +5028,12 @@
    "eps": [
     "26"
    ]
+  },
+  "peso-velocidade": {
+   "texto": "Ritmo máximo: engorda ~1 kg por dia de jogo com a reserva de calorias cheia (3.700); com reserva de Carboidratos ou Lipídios acima de 400, ~2 kg; acima de 700, ~3 kg. Emagrece no máximo ~0,65 kg por dia (reserva no fundo, −2.200)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Nutrition.updateWeight (ganho 1,3e-5 × min(1, calorias/4000) por segundo de jogo, ×2 se carboidratos ou lipídios > 400, ×3 se > 700; perda 8,5e-6 × min(1, calorias/2500)); nomes: media/lua/shared/Translate/PTBR/Fluids.json (Fluid_Prop_*)",
+   "eps": []
   },
   "resf-causa": {
    "texto": "Chuva, neve e neblina podem deixar você congelando ou molhado — \"Não pegue um resfriado!\"; ficar molhado ou com frio por muito tempo traz o resfriado",
@@ -4337,10 +5075,28 @@
     "27"
    ]
   },
+  "rou-buraco-frio": {
+   "texto": "Buraco na roupa: naquela parte do corpo a peça furada não isola nada (nem contra vento)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Thermoregulator$ThermalNode.calculateInsulation (ItemVisual.getHole > 0 pula a peça)",
+   "eps": []
+  },
   "rou-capacete": {
    "texto": "Capacete de Bombeiro: 70 de mordida, 80 de arranhão, isolamento 0,65, desconforto 0,15, peso 1,5, visão 0,75. Capacete Militar: 70/80, isolamento 0,25, desconforto 0,2, visão 0,75. Os dois ficam na cabeça (BodyLocation hat, sangue/defesa na parte Cabeça), a parte que jaqueta e calça deixam de fora",
    "build": "B42.22",
    "fonte": "media/scripts/generated/items/clothing.txt (Hat_Fireman, Hat_Army: BiteDefense, ScratchDefense, Insulation, DiscomfortModifier, Weight, VisionModifier, BloodLocation Head) + PTBR ItemName.json (Capacete de Bombeiro, Capacete Militar)",
+   "eps": []
+  },
+  "rou-chuva": {
+   "texto": "Não molham na chuva (resistência à água 1): Poncho (isolamento 0,15, vento 0,8), Botas de Chuva (vento 1), Chapéu de Pescador - Para Chuva (isolamento 0,8), Capuz de Lona e peças de lona ou Saco de Lixo. Resistentes: Jaqueta e Calça de Bombeiro 0,8; Botas Militares e de Trabalho 0,8; Jaqueta e Calça Acolchoada 0,6",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/clothing.txt (WaterResistance, Insulation, WindResistance)",
+   "eps": []
+  },
+  "rou-chuva-conta": {
+   "texto": "A chuva molha a roupa de fora na velocidade × (1 − resistência à água): 0,6 molha a 40% da velocidade; 0,8 a 20%; 1 não molha",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): ClothingWetness.updateWetness (max(0, 1 − getWaterResistance) × ganho de umidade)",
    "eps": []
   },
   "rou-cobre": {
@@ -4379,10 +5135,34 @@
    "fonte": "projectzomboid.jar: IsoGameCharacter.updateDiscomfortModifiers (soma Clothing.getDiscomfortModifier + Item.discomfortModifier das bolsas; DESENSITIZED → 0), BodyDamage.UpdateDiscomfort",
    "eps": []
   },
+  "rou-gasta-frio": {
+   "texto": "Roupa gasta esquenta menos: a peça vale 0,5 + 0,5 × condição; com 0% de condição dá só metade do isolamento e do vento",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Thermoregulator$ThermalNode.calculateInsulation (getCurrentCondition × 0,01; 0,5 + 0,5 × c)",
+   "eps": []
+  },
+  "rou-inverno": {
+   "texto": "Isolamento / vento (0 a 1) das melhores peças para o frio: Jaqueta Acolchoada 1 / 1 (peso 3); Colete de Pele de Ovelha 1 / 1 (peso 2); Calça Acolchoada e Calça de Pele de Ovelha 1 / 1; Chapéu de Inverno 1 / 1; Luvas 1 / 1 (peso 0,1); Cachecol 1 / 1; Balaclava 1 / 1; Botas Militares e Botas de Trabalho 1 / 1; Meias - Grossas 0,55 / 0,65; Jaqueta de Bombeiro 0,85 / 0,85",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/clothing.txt (Insulation, WindResistance, Weight)",
+   "eps": []
+  },
+  "rou-isolamento-conta": {
+   "texto": "O isolamento que aparece na roupa não soma direto: o jogo usa 2 × valor + 0,5 × valor³. Peça de 0,5 vale 1,06; de 0,7 vale 1,57; de 1 vale 2,5. Por isso uma peça de 1 aquece mais que duas de 0,5 (2,5 contra 2,13). Cada peça vestida naquela parte do corpo soma ainda +0,05",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Temperature.getTrueInsulationValue (x×2 + 0,5×x³) + Thermoregulator$ThermalNode.calculateInsulation (soma por peça + nº de peças × 0,05)",
+   "eps": []
+  },
   "rou-lenta-peso": {
    "texto": "O que deixa lento com armadura é o peso: roupa vestida conta 30% do peso (`rou-peso-vestida`) e cada nível do moodle de Carga tira 0,15 da velocidade base (0,8), assim como cada nível de Cansaço",
    "build": "B42.22",
    "fonte": "projectzomboid.jar: IsoGameCharacter.calculateBaseSpeed (0,8 − 0,15 × nível ENDURANCE − 0,15 × nível HEAVY_LOAD)",
+   "eps": []
+  },
+  "rou-molhada-frio": {
+   "texto": "Roupa molhada esquenta menos: encharcada (100% de umidade) perde 75% do isolamento e 45% da proteção contra vento; meio molhada, metade disso",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Thermoregulator$ThermalNode.calculateInsulation (× (1 − umidade × 0,75) e × (1 − umidade × 0,45))",
    "eps": []
   },
   "rou-peso-vestida": {
@@ -4401,6 +5181,12 @@
    "texto": "Couro remenda com Tiras de Couro, jeans com Tiras de Jeans, algodão com Pano (defesa máxima do remendo, arranhão/mordida: 20/10, 10/5, 5/0); roupa sem tipo de tecido (Bombeiro, Receptor, Hóquei, Acolchoada, Colete Balístico) não pode ser remendada",
    "build": "B42.22",
    "fonte": "clothing.txt (FabricType: Leather, Denim, Cotton; ausente nas peças citadas) + `cost-material`, `cost-tecidos` (costura.md)",
+   "eps": []
+  },
+  "rou-vento-conta": {
+   "texto": "Proteção contra vento real = valor + 0,5 × valor² (1 vira 1,5; 0,5 vira 0,63); cada peça soma +0,05",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Temperature.getTrueWindresistanceValue + Thermoregulator$ThermalNode.calculateInsulation",
    "eps": []
   },
   "rou-visao": {
@@ -4484,6 +5270,12 @@
     "33"
    ]
   },
+  "sono-bloqueio-regra": {
+   "texto": "Regras exatas para deitar: Pânico em qualquer nível impede; Dor só impede do nível 2 (Dor) para cima e só com cansaço 0,85 ou menos (mais cansado que isso, dorme com dor); depois de acordar, 1 h sem conseguir voltar a dormir (\"Você não consegue voltar a dormir.\"). Com o efeito de Comprimidos Soníferos acima de 2000 (de 6600) dor, pânico e Mau Cheiro não impedem",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): ISWorldObjectContextMenuLogic.doSleepOption (PAIN ≥ 2 e FATIGUE ≤ 0,85; PANIC ≥ 1; NOXIOUS_SMELL ≥ 1; horas desde o último sono ≤ 1; só checa com getSleepingTabletEffect < 2000) + IsoGameCharacter.SleepingTablet (6600) + PTBR ContextMenu.json ContextMenu_NoSleepTooEarly",
+   "eps": []
+  },
   "sono-cafeina": {
    "texto": "Pílulas de Cafeína: \"Dá um pico de energia e reduz a fadiga\" — só um alívio curto, não substitui dormir",
    "build": "B42.22",
@@ -4500,6 +5292,18 @@
     "20"
    ]
   },
+  "sono-cama-mult": {
+   "texto": "Velocidade com que o sono recupera, por lugar (cama Média = 1): Bom com Travesseiro 1,15; Bom 1,1; Médio com Travesseiro 1,05; Médio 1; Ruim com Travesseiro 0,95; Ruim 0,9; chão com Travesseiro 0,75; chão 0,6. Do cansaço 1 até 0: ~10,4 h (Bom com Travesseiro), 12 h (Médio), ~13,3 h (Ruim), 20 h (chão)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoPlayer.updateStats_Sleeping (goodBedPillow 1,15; goodBed 1,1; averageBedPillow 1,05; badBedPillow 0,95; badBed 0,9; floorPillow 0,75; floor 0,6) + PTBR Tooltip.json Tooltip_BedType_*",
+   "eps": []
+  },
+  "sono-cura": {
+   "texto": "Dormindo, a vida volta 10× mais rápido (jogo solo): 0,02 por tique contra 0,002 acordado, dividido entre as partes machucadas. Acordado, Fome, Náusea ou Com Sede (nível 2) baixam para 0,0013; Fome Intensa, Doença ou Sede Intensa (nível 3) para 0,0008; Morrendo de Fome ou Morrendo de Sede zeram, até dormindo",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.<init> (standardHealthAddition 0,002; reducedHealthAddition 0,0013; severlyReducedHealthAddition 0,0008; sleepingHealthAddition 0,02) + BodyDamage.Update (níveis de HUNGRY, SICK, THIRST; isAsleep) + BodyDamage.AddGeneralHealth",
+   "eps": []
+  },
   "sono-descanso": {
    "texto": "Descansar numa cadeira recupera o fôlego; o cansaço (sono) só sai dormindo; cama confortável dá o melhor resultado",
    "build": "B42.22",
@@ -4507,6 +5311,12 @@
    "eps": [
     "20"
    ]
+  },
+  "sono-duracao": {
+   "texto": "Quanto se dorme: sorteio inteiro de cansaço×10 até cansaço×13 (topo fora), +1 h. Em Sonolência (0,6) = 7 h; cansaço 0,8 = 9 a 10 h; no máximo (1) = 11 a 13 h. Cama Boa −1 h; Ruim +1 h; chão ×0,7; Sono Leve ×0,5; Madrugador ×0,75; Dorminhoco ×1,18; mínimo 3 h, máximo 16 h",
+   "build": "B42.22",
+   "fonte": "media/lua/client/ISUI/ISWorldObjectContextMenu.lua (onSleepWalkToComplete: ZombRand(FATIGUE×10, FATIGUE×13)+1; goodBed −1; badBed +1; floor 0,7; INSOMNIAC 0,5; NEEDS_LESS_SLEEP 0,75; NEEDS_MORE_SLEEP 1,18; limites 3 e 16) + projectzomboid.jar B42.22 (Steam 26486631): LuaManager$GlobalObject.ZombRand + RandAbstract.Next (mínimo + nextInt(máximo − mínimo))",
+   "eps": []
   },
   "sono-efeito": {
    "texto": "Cansaço e exaustão limitam severamente a percepção e as capacidades",
@@ -4516,6 +5326,12 @@
     "20"
    ]
   },
+  "sono-limiar": {
+   "texto": "Cansaço (escala 0 a 1): Sonolência acima de 0,6; Cansaço acima de 0,7; Cansaço Intenso acima de 0,8; Cansaço Absurdo acima de 0,9. Com 0,3 ou menos não dá para dormir (\"Você ainda não está cansado o suficiente.\")",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): MoodleStat.<clinit> (TIRED 0,6 · 0,7 · 0,8 · 0,9) + Moodle.Update + ISWorldObjectContextMenuLogic.doSleepOption (FATIGUE ≤ 0,3: IGUI_Sleep_NotTiredEnough); PTBR IG_UI.json",
+   "eps": []
+  },
   "sono-niveis": {
    "texto": "Moodle de sono tem 4 níveis: Sonolência, Cansaço, Cansaço Intenso, Cansaço Absurdo. Textos: \"O cansaço está tirando suas forças\" (2), \"Você mal consegue pensar direito\" (3)",
    "build": "B42.22",
@@ -4523,6 +5339,30 @@
    "eps": [
     "20"
    ]
+  },
+  "sono-onde-dormir": {
+   "texto": "Conforto de cada lugar: quase toda cama e Beliches = Bom (exceções: duas armações de madeira são Ruim e algumas camas de hospital Médio); sofás, poltronas, Cama Artesanal, Colchão Improvisado e Cama de Campanha = Médio; cadeiras, bancos, qualquer Saco de Dormir no chão (até o de Alta Qualidade), Barraca vazia e banco de carro = Ruim; Barraca com um Saco de Dormir dentro sobe para Médio; sem móvel = chão. O Travesseiro conta na mão, no chão do mesmo quadrado, no banco do carro ou dentro da barraca",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/tile_definitions/newtiledefinitions.tiles.txt (BedType por móvel; Crafted Bed e Makeshift Mattress sem BedType) + media/lua/client/ISUI/ISWorldObjectContextMenu.lua (getBedQuality: carro badBed; sem móvel floor; sem BedType averageBed; Tent/Shelter com item tentbed = averageBed; travesseiro na mão, no chão, no banco ou na barraca) + PTBR Moveables.json",
+   "eps": []
+  },
+  "sono-pegar-no-sono": {
+   "texto": "Tempo até pegar no sono (antes disso o cansaço não cai): sorteio de 0 até um teto. Teto base 0,3 h (18 min); Sono Leve 1 h; dor soma 1 h + 0,2 h por nível de Dor; Estresse ×1,2; cama Boa ×0,8 (com Travesseiro ×0,6); Ruim ×1,3 (com Travesseiro ×1,25); chão ×1,6 (com Travesseiro ×1,45); Coruja da Noite ×0,5; teto máximo 2 h. Logo após Comprimidos Soníferos o teto vira 0,1 h (6 min)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): SleepingEvent.doDelayToSleep (0,3; INSOMNIAC 1; PAIN 1 + 0,2×nível; STRESS 1,2; goodBed 0,8; goodBedPillow 0,6; badBed 1,3; badBedPillow 1,25; floor 1,6; floorPillow 1,45; NIGHT_OWL 0,5; efeito do sonífero acima de 1000 = 0,1; teto 2; Rand.Next(0, teto) somado à hora do dia)",
+   "eps": []
+  },
+  "sono-pesadelo": {
+   "texto": "Pesadelo (jogo solo): chance de 5% + 10% por nível de Estresse (Dessensibilização soma mais 5%); no meio do sono o personagem acorda com Pânico +70 e Estresse +0,5 e faz barulho (raio 6). Zumbi muito perto durante o sono acorda do mesmo jeito",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): SleepingEvent.checkNightmare (5; DESENSITIZED +5; nível de STRESS × 10; Rand.Next(100); hora do pesadelo entre 3 e a duração − 2) + SleepingEvent.update (getNumVeryCloseZombies ou nightmareWakeUp: PANIC +70; STRESS +0,5; addSound raio 6)",
+   "eps": []
+  },
+  "sono-recupera": {
+   "texto": "Dormindo (cama Média, sem traço): enquanto o cansaço está acima de 0,3 ele cai 0,7 a cada 5 h (0,14 por hora); abaixo de 0,3 cai 0,3 a cada 7 h (0,043 por hora, ~3× mais devagar). Do máximo (1) até 0 = 12 h. O cansaço só começa a cair depois de pegar no sono",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoPlayer.updateStats_Sleeping (FATIGUE ≤ 0,3: tempo ÷ 7 × 0,3; acima: tempo ÷ 5 × 0,7; tempo = mesmo avanço do relógio de GameTime.update; só depois de timeOfSleep passar delayToActuallySleep)",
+   "eps": []
   },
   "sono-remedio": {
    "texto": "Comprimidos Soníferos: \"Ajuda a pegar no sono. Útil em momentos de ansiedade ou quando há dor.\" Não misturar remédio com álcool",
@@ -4532,6 +5372,24 @@
     "20"
    ]
   },
+  "sono-sobe-acordado": {
+   "texto": "Acordado, o cansaço sobe 0,124 por hora de jogo × fator de Resistência (1 − Resistência, mínimo 0,3). Com a Resistência cheia: ~0,037 por hora, cerca de 16 h de 0 até Sonolência (0,6). Sentado ou descansando ÷1,5; Madrugador ×0,7; Dorminhoco ×1,3; em Exaustão (Resistência 0,1) o fator vai a 0,9, 3× mais rápido. Conta: FatigueIncrease 0,0000345 × 3600 (soma do tempo de 1 hora de jogo) × 0,3; sandbox padrão e temperatura do corpo normal",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.updateStats_Awake (1 − ENDURANCE com mínimo 0,3; NEEDS_LESS_SLEEP 0,7; NEEDS_MORE_SLEEP 1,3; sentado ou descansando ÷1,5; getDeltaMinutesPerDay 30÷MinutesPerDay) + GameTime.update (relógio: multiplicador ÷ MinutesPerDay ÷ 60 ÷ 2) + media/lua/shared/defines.lua (FatigueIncrease 0,0000345)",
+   "eps": []
+  },
+  "sono-sonifero-efeito": {
+   "texto": "Comprimidos Soníferos: cada comprimido põe o efeito em 6600, que vai caindo; enquanto dura, um comprimido soma ao todo ~1,1 de cansaço (0,0016667 × 0,1 × 6600), o bastante para encher a barra. Com efeito acima de 1000 pega no sono em até 6 min. Bebida alcoólica também liga esse mesmo efeito",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.SleepingTablet (efeito 6600; delta + valor) + BodyDamage.JustTookPill (PillsSleepingTablets 0,1) + IsoGameCharacter.updateInternal (efeito − tique; FATIGUE + 0,0016667 × delta × tique) + SleepingEvent.doDelayToSleep (> 1000) + BodyDamage.JustDrankBooze e JustDrankBoozeFluid (SleepingTablet)",
+   "eps": []
+  },
+  "sono-sonifero-overdose": {
+   "texto": "Comprimidos Soníferos (10 por frasco): 10 acumulados tiram 40 da vida geral, 11 tiram 80, 12 ou mais tiram 100 (zera a vida). Cada um tomado com Intoxicação acima de 10 (Levemente Embriagado em diante) conta 2. A conta cai 1 a cada 2 h de jogo sem tomar",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.getDamageFromPills (10 = 40; 11 = 80; 12 ou mais = 100) + BodyDamage.calculateOverallHealth + IsoPlayer.setSleepingPillsTaken (INTOXICATION > 10: +1 extra) + IsoPlayer.updateSleepingPillsTaken (7.200.000 ms) + arquivos do jogo: media/scripts/generated/items/drainable.txt (Base.PillsSleepingTablets: UseDelta 0,1)",
+   "eps": []
+  },
   "sono-tracos": {
    "texto": "Traços: Sono Leve (o cansaço cai mais devagar dormindo), Madrugador (precisa dormir menos), Dorminhoco (precisa dormir mais)",
    "build": "B42.22",
@@ -4539,6 +5397,12 @@
    "eps": [
     "20"
    ]
+  },
+  "sono-tracos-mult": {
+   "texto": "Traços no ritmo do sono (dormindo): Sono Leve tira o cansaço na metade da velocidade (×0,5); Coruja da Noite 1,4× mais rápido; Madrugador precisa de 25% menos tempo (5 h viram 3,75 h); Dorminhoco ~18% mais (5 h viram 5,9 h). Coruja da Noite não se escolhe: vem com as profissões Enfermeiro e Segurança",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoPlayer.updateStats_Sleeping (INSOMNIAC 0,5; NIGHT_OWL 1,4; NEEDS_LESS_SLEEP 0,75; NEEDS_MORE_SLEEP 1,18) + media/scripts/generated/characters/character_traits.txt (nightowl IsProfessionTrait) + character_professions.txt (nurse e securityguard: GrantedTraits base:nightowl) + PTBR UI.json UI_trait_nightowl, UI_prof_Nurse, UI_prof_securityguard",
+   "eps": []
   },
   "sono-travesseiro": {
    "texto": "Travesseiro na cama aumenta levemente o Conforto ao Dormir",
@@ -4555,6 +5419,18 @@
    "eps": [
     "25"
    ]
+  },
+  "ted-onde-sobe": {
+   "texto": "Tédio: sobe dentro de casa e parado muito tempo no mesmo lugar na rua (à toa sobe 10× mais rápido que ocupado); fazendo ação contínua em casa ele cai. Andando na rua cai; dirigindo cai 5× mais rápido que a pé; no carro parado sobe (lendo nele, 5× menos). Intoxicação acima de 20 derruba o tédio 20× mais rápido que andar na rua. Pânico acima de 5 zera o tédio",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.UpdateBoredom (em cômodo ou getIdleSquareTime ≥ 1800: à toa + aumento × inatividade, ocupado + aumento ÷ 10, ocupado com inatividade < 0,1 − queda × 0,5; carro a mais de 0,1 km/h − queda × 0,5; carro parado + aumento, lendo + aumento ÷ 5; a pé na rua − queda × 0,1; INTOXICATION > 20 − queda × 2; PANIC > 5 zera) + media/lua/shared/defines.lua (BoredomIncrease 0,001; BoredomDecrease 0,0385)",
+   "eps": []
+  },
+  "ted-tri-limiar": {
+   "texto": "Tédio (escala 0 a 100): Um Pouco de Tédio acima de 25, Tédio acima de 50, Tédio Intenso acima de 75, Tédio Extremo acima de 90. Tristeza (0 a 100): Triste acima de 20, Vontade de Chorar acima de 45, Desolação acima de 60, Sem Esperança acima de 80",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): MoodleStat.<clinit> (BORED 25 · 50 · 75 · 90; UNHAPPY 20 · 45 · 60 · 80) + Moodle.Update; PTBR Moodles.json",
+   "eps": []
   },
   "temp-calor": {
    "texto": "Calor: mais sede (\"Você sente mais sede\") e cansaço; depois lento; hipertermia perde vida (\"O calor está consumindo sua vida\")",
@@ -4616,6 +5492,18 @@
     "18"
    ]
   },
+  "tri-acoes-lentas": {
+   "texto": "Toda ação com barra de tempo demora mais com Tristeza e bebida: × (1 + nível de Tristeza ÷ 4) × (1 + nível de Embriaguez ÷ 4). Sem Esperança = ×2; Podre de Bêbado = ×2; os dois juntos ×4. Dor nas mãos e temperatura do corpo também pesam (ler ignora a dor nas mãos)",
+   "build": "B42.22",
+   "fonte": "media/lua/shared/TimedActions/ISBaseTimedAction.lua (adjustMaxTime: nível UNHAPPY ÷ 4; nível DRUNK ÷ 4; dor das mãos ÷ 300; getTimedActionTimeModifier) + media/lua/shared/TimedActions/ISReadABook.lua (ignoreHandsWounds)",
+   "eps": []
+  },
+  "tri-alcool-teor": {
+   "texto": "Teor de álcool (0 a 1): Uísque, Uísque Escocês, Vodka, Rum, Gin, Tequila, Conhaque e Curaçao 0,4; Licor de Café 0,2; Vinho do Porto 0,16; Vermute e Xerez 0,15; Vinho e Champanhe 0,12; Hidromel 0,06; Cerveja 0,05; Cidra 0,04. Bebendo com fome acima de 0,6 a Intoxicação sobe 10% a 25% mais",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/fluids_Alcoholic.txt (alcohol) + projectzomboid.jar: BodyDamage.JustDrankBoozeFluid (HUNGER > 0,8 × 1,1; > 0,6 × 1,25) e JustDrankBooze (× 1,25; × 1,1) + PTBR Fluids.json Fluid_Name_*",
+   "eps": []
+  },
   "tri-antidep": {
    "texto": "Antidepressivos: \"Reduz a tristeza durante um período prolongado\" (efeito lento, não imediato)",
    "build": "B42.22",
@@ -4640,6 +5528,30 @@
     "25"
    ]
   },
+  "tri-embriaguez-limiar": {
+   "texto": "Intoxicação (escala 0 a 100): Levemente Embriagado acima de 10, Embriagado acima de 30, Muito Bêbado acima de 50, Podre de Bêbado acima de 70",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): MoodleStat.<clinit> (DRUNK 10 · 30 · 50 · 70) + Moodle.Update; PTBR Moodles.json Moodles_Drunk_lvl1-4, IG_UI.json IGUI_StatsAndBody_Intoxication",
+   "eps": []
+  },
+  "tri-fumante-abstinencia": {
+   "texto": "Fumante: a abstinência de nicotina soma direto no moodle de Estresse (estresse + abstinência). Ela começa depois de um tempo sem fumar e cresce em degraus, até 10× a taxa inicial",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Stats.getNicotineStress (STRESS + NICOTINE_WITHDRAWAL) + Moodle.Update (STRESS usa getNicotineStress) + BodyDamage.UpdateBoredom (timeSinceLastSmoke > 1; degrau floor(t ÷ 10) + 1, máximo 10) + PTBR IG_UI.json IGUI_StatsAndBody_NicotineWithdrawal",
+   "eps": []
+  },
+  "tri-fumar": {
+   "texto": "Estresse que cada fumo tira (valor do item, escala 0 a 100): Cachimbo com Tabaco e Cachimbo de Lata com Tabaco 15; Charuto 10; Mini Charuto 8; Cigarro 5; Cigarro Bolado 4. O Charuto ainda tira 40 de tristeza e 20 de tédio. Todo fumo tira 0,03 de fome. Fumante zera a abstinência ao fumar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.SmokingPipe_Tobacco, Base.CanPipe_Tobacco, Base.Cigar, Base.Cigarillo, Base.CigaretteSingle, Base.CigaretteRolled: StressChange, UnhappyChange, BoredomChange) + projectzomboid.jar: RecipeCodeOnEat.consumeNicotineLogic (HUNGER −0,03; NICOTINE_WITHDRAWAL zerada com o traço) + Item.InstanceItem (StressChange ÷ 100)",
+   "eps": []
+  },
+  "tri-fumar-naofumante": {
+   "texto": "Quem não é Fumante e fuma ganha Intoxicação Alimentar: Cigarro e Cigarro Bolado 14; Mini Charuto e Cachimbos 21; Charuto 28. Tosse: 1 em 10 (Cigarro, Cigarro Bolado), 1 em 5 (Mini Charuto, Cachimbos), 1 em 4 (Charuto). O Fumante não passa mal, mas tosse 1 em 2 a cada fumo",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): RecipeCodeOnEat.consumeNicotineLogic (FoodSicknessChange só sem o traço SMOKER; InverseCoughProbability ou InverseCoughProbabilitySmoker) + RandInterface.NextBool (1 em N) + arquivos do jogo: media/scripts/generated/items/food.txt (FoodSicknessChange 14/21/28; InverseCoughProbability 10/5/4; InverseCoughProbabilitySmoker 2) + PTBR IG_UI.json IGUI_StatsAndBody_FoodSickness",
+   "eps": []
+  },
   "tri-leitura": {
    "texto": "Livro e Revista em Quadrinhos tiram tédio, estresse e tristeza; Revista tira tédio e estresse",
    "build": "B42.22",
@@ -4655,6 +5567,42 @@
    "eps": [
     "25"
    ]
+  },
+  "tri-remedio-alcool": {
+   "texto": "Remédio tomado com Intoxicação acima de 10 (Levemente Embriagado em diante) rende menos: Antidepressivos e Calmantes metade (0,3 vira 0,15), Analgésicos um terço (0,45 vira 0,15), Pílulas de Cafeína metade do efeito no cansaço",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.JustTookPill (INTOXICATION > 10: BetaAntiDepress e BetaBlockers 0,15 em vez de 0,3; PainMeds 0,15 em vez de 0,45; PillsVitamins FatigueChange ÷ 2) + PTBR ItemName.json Base.PillsAntiDep, Base.PillsBeta, Base.Pills, Base.PillsVitamins",
+   "eps": []
+  },
+  "tri-talher": {
+   "texto": "Comer com Garfo ou Colher no inventário (comida de lata, de prato ou de 2 mãos; tigela pede Colher): o tédio e a tristeza que a comida tira valem ×1,25, e o que ela acrescenta vale ×0,75",
+   "build": "B42.22",
+   "fonte": "media/lua/shared/TimedActions/ISEatFoodAction.lua (getSecondItem: EatType Can, Candrink, 2hand, Plate com garfo ou colher; 2handbowl com colher) + projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.JustAteFood (com talher: negativo × 1,25, positivo × 0,75) + PTBR ItemName.json Base.Fork, Base.Spoon",
+   "eps": []
+  },
+  "tri-tedio-estresse": {
+   "texto": "Tédio do nível 2 (Tédio) para cima faz a tristeza subir, mais rápido quanto maior o nível (nível 4 = 2× o nível 2); Estresse do nível 2 para cima também, com metade da força por nível. Lendo, essas subidas param; e lendo algo que tira tristeza, a tristeza não sobe até acabar a leitura",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.UpdateBoredom (BORED > 1 e não lendo: UnhappinessIncrease × nível; STRESS > 1 e não lendo: UnhappinessIncrease ÷ 2 × nível) + media/lua/shared/defines.lua (UnhappinessIncrease 0,0005) + media/lua/shared/TimedActions/ISReadABook.lua (update: UNHAPPINESS não passa do valor do início)",
+   "eps": []
+  },
+  "veic-atropelar-dano": {
+   "texto": "Dano no carro por zumbi atropelado: zero até 5 km/h; depois 60 × t², t = (km/h − 5) ÷ 155: 40 km/h ≈ 3 · 60 ≈ 8 · 80 ≈ 14 · 100 ≈ 23 · 120 ≈ 33 · 160 = 60. Vai no Capô (sem capô ou capô em 0: 1 em 4 vai no Motor); acima de 12 (~75 km/h) também no Para-brisa; pneus da frente e faróis podem levar",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BaseVehicle.calculateDamageWithCharacter (60 × lerpFunc_EaseOutQuad((km/h − 5)/155)) e BaseVehicle.addDamageFrontHitAChr (EngineDoor, Engine 1 em 4, Windshield se > 12, pneu e faróis)",
+   "eps": []
+  },
+  "veic-bateria-inicio": {
+   "texto": "Carga da bateria ao nascer = 1 − (horas de mundo ÷ 5000 + 0,16 por mês de Meses desde o Apocalipse), ±0,15: no início 85–100%; dia ~104: 35–65%; dia ~208: 0–15%; com 6 meses desde o apocalipse já nasce com 0–19%",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Vehicles/Vehicles.lua (Vehicles.Create.Battery: worldAgeHours/5000 + (TimeSinceApo − 1) × 30 × 24/4500, ZombRandFloat ±0,15)",
+   "eps": []
+  },
+  "veic-bateria-recarga": {
+   "texto": "Motor ligado recarrega a bateria em 0,1% por minuto de jogo: de vazia a cheia em ~1000 minutos (~16,7 h de jogo)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Vehicles/Vehicles.lua (Vehicles.Update.Battery: charge + elapsedMinutes × 0,001 com isEngineRunning)",
+   "eps": []
   },
   "veic-carlightspolice": {
    "texto": "Chevalier Nyala da Polícia (CarLightsPolice): tipo Popular; 4 assentos; porta-malas 55; tanque 39–59; massa 800; força do motor 4800; velocidade máx. 100; freio 90; barulho do motor 80; Mecânica 4 para reparar o motor; porta-luvas 5",
@@ -4686,10 +5634,52 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_taxi.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameCarTaxi",
    "eps": []
   },
+  "veic-colisao-dano": {
+   "texto": "Dano no carro ao bater = força da batida ÷ fator (Dano em Veículos por Colisão: Muito Baixo 1,9 · Baixo 1,6 · Normal 1,3 · Alto 1,1 · Muito Alto 0,9); batida de traseira divide de novo pelo fator (no Normal, 77% do dano de frente)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BaseVehicle.crash (CarDamageOnImpact 1–5 → 1,9/1,6/1,3/1,1/0,9; frente amount/f, traseira amount/f/f)",
+   "eps": []
+  },
+  "veic-consumo-fatores": {
+   "texto": "Consumo de gasolina em movimento (além do giro e da marcha) é multiplicado pelo motor, 1 + (100 − qualidade) ÷ 200 (motor 100 ×1 · 50 ×1,25 · 0 ×1,5), e pelo peso, 1 + diferença da massa para 1000 ÷ 300: Franklin All-Terrain ×1,0 · Chevalier D6 ×1,1 · Mercia Lang 4000 ×1,17 · Chevalier Cerise Wagon ×1,33 · Dash Bulldriver ×1,35 · Chevalier Step Van ×1,53 · Chevalier Nyala ×1,67 · Chevalier Dart ×2,17. Aquecedor ligado: +6%; parado com motor ligado também gasta; tanque abaixo de 70 de condição vaza",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Vehicles/Vehicles.lua (Vehicles.Update.GasTank: gasMultiplier 90000, aquecedor −5000; qualityMultiplier; massMultiplier = abs(1000 − mass)/300 + 1; condição < 70 → perde 0,01)",
+   "eps": []
+  },
+  "veic-desgaste": {
+   "texto": "Desgaste rodando (motor ligado, mais de 10 km/h): pneu, suspensão e escapamento perdem 1 de condição com chance (%) = índice da peça × 4 + km/h ÷ 200 + força da curva ÷ 2; fora da estrada vale o índice off-road dividido pela aptidão off-road do carro (Pneu - Popular: 0,03 na estrada × 0,4 fora, ~13×); o freio perde 1 ao frear com chance km/h ÷ 20 (teto 80 km/h)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Vehicles/Vehicles.lua (Vehicles.LowerCondition: newSystemConditionLowerMult 4; Vehicles.Update.Brakes) + media/scripts/generated/items/normal.txt (NormalTire1 ConditionLowerStandard 0,03, ConditionLowerOffroad 0,4)",
+   "eps": []
+  },
+  "veic-escapamento-barulho": {
+   "texto": "Barulho do motor (o que atrai zumbi) × (1 + (100 − valor do escapamento) ÷ 100): Escapamento - Esportivo novo ×0,8 · Escapamento - Popular novo ×1 · Escapamento - Antigo novo ×1,2; escapamento estragado vale menos (Popular em condição 0 = ×1,8); sem escapamento ×2",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BaseVehicle.updatePartStats (engineLoudness do script × ZombieAttractionMultiplier ÷ 2 × (1 + (100 − escapamento)/100); sem escapamento × 2) e VehiclePart.getNumberByCondition",
+   "eps": []
+  },
+  "veic-forca-motor": {
+   "texto": "Força real do motor = força do modelo × qualidade × 1,6 ÷ 100, entre 60% e 100%: motor 63 ou mais = força cheia; motor 50 = 80%; motor 37 ou menos = 60%",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Vehicles/Vehicles.lua (Vehicles.Create.Engine: qualityBoosted = quality × 1,6, max 100; modifier max(0,6, boosted/100))",
+   "eps": []
+  },
   "veic-gasolina-inicio": {
    "texto": "No padrão, o carro achado tem 45% de chance de ter gasolina (20% na opção baixa, 95% na alta)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): lua/server/Vehicles/Vehicles.lua Vehicles.Create.GasTank (initialChance 45 / 20 / 95, SandboxVars.ChanceHasGas)",
+   "eps": []
+  },
+  "veic-gasolina-quantidade": {
+   "texto": "Quanto vem no tanque (quando tem gasolina), por Nível Inicial de Combustível: Baixo (padrão Apocalipse) = de 1 L até um teto sorteado entre 4 L e 1/4 do tanque; Normal = de um piso entre 3 L e 1/3 do tanque até um teto entre 1/3 e 1/2 do tanque",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Vehicles/Vehicles.lua (Vehicles.Create.GasTank: InitialGas 2 → minGas 1, maxGas ZombRand(4, cap/4); 3 → ZombRand(3, cap/3) a ZombRand(cap/3, cap/2))",
+   "eps": []
+  },
+  "veic-mecanica-instalador": {
+   "texto": "A Mecânica de quem instalou fica gravada na peça: freio ganha +2% de força por nível (Mecânica 10 = +20%); pneu ganha +0,1 de aderência por nível (teto 2,3)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BaseVehicle.updatePartStats (brake + brake/50 × getMechanicSkillInstaller; wheelFriction + 0,1 × installer, min 2,3) + arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Vehicles/TimedActions/ISInstallVehiclePart.lua (setInventoryItem com o nível de Mecânica)",
    "eps": []
   },
   "veic-moderncar": {
@@ -4704,10 +5694,40 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_car_modern02.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameModernCar02",
    "eps": []
   },
+  "veic-ocupante-batida": {
+   "texto": "Na batida (com Dano ao Personagem em Acidentes ligado), cada ocupante leva dano em 1 parte do corpo (força até 40), 1–2 (> 40) ou 2–3 (> 70). O dano é multiplicado pelo fator do modelo (maior = mais dano): Chevalier Dart, Masterson Horizon, Chevalier Cossette, Dash Rancher 0,8 · Chevalier Nyala, Táxi 1,0 · Dash Elite, Chevalier Primani, Mercia Lang 4000, Chevalier Cerise Wagon, Franklin Valuline, Chevalier Step Van 1,1 · Polícia 1,2 · Franklin All-Terrain, Chevalier D6, Dash Bulldriver, Ambulância 1,3. Acima de 40: 1 em 12 de ferida profunda; acima de 50: 1 em 10 de fratura; Cicatrização Rápida ×0,8, Lenta ×1,2",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BaseVehicle.addRandomDamageFromCrash (× getPlayerDamageProtection × 0,9; FastHealer 0,8, SlowHealer 1,2) + arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/*.txt (playerDamageProtection)",
+   "eps": []
+  },
   "veic-offroad": {
    "texto": "Dash Rancher (OffRoad): tipo Popular; 2 assentos; porta-malas 40; tanque 39–59; massa 900; força do motor 4400; velocidade máx. 90; freio 90; barulho do motor 90; fora de estrada 1,3; Mecânica 4 para reparar o motor; porta-luvas 5",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_offroad.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameOffRoad",
+   "eps": []
+  },
+  "veic-peca-condicao": {
+   "texto": "Peça gasta perde efeito em linha: valor = valor da peça × (0,2 + 0,8 × condição ÷ 100); condição 100 = 100% · 50 = 60% · 0 = 20% (força do freio, aderência do pneu, suspensão, escapamento)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): VehiclePart.getNumberByCondition (cond + 20 × (100 − cond)/100) e BaseVehicle.updatePartStats",
+   "eps": []
+  },
+  "veic-pecas-instalar": {
+   "texto": "Trocar peça (tempo base · Mecânica · ferramenta): Pneu 400 · 1 · Macaco + Alavanca para Pneu; Freio e Suspensão 300 · 3 · Macaco + Chave Inglesa (com o pneu tirado); Bateria 100 · sem nível · Chave de Fenda; Tanque de Combustível 500 · 5 · Chave de Fenda + Chave Inglesa; Escapamento 500 · 5 · Chave Inglesa; Porta 300 · 4 · Chave Inglesa; Para-brisa e Vidro Traseiro 300 · 5 · Chave de Fenda; Capô e Tampa do Porta-malas 300 · 3 · Chave Inglesa; Banco 300 · 1 · Chave de Fenda; Farol e Rádio 100 · Chave de Fenda. O tempo cai 1/15 por nível de Mecânica (Mecânica 10 = 1/3 do tempo)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/template_*.txt (install/uninstall: time, skills, items) + media/lua/client/Vehicles/ISUI/ISVehiclePartMenu.lua e media/lua/shared/Vehicles/TimedActions/ISUninstallVehiclePart.lua (time − Mecânica × time/15)",
+   "eps": []
+  },
+  "veic-pecas-qualidade": {
+   "texto": "Peças por linha (Antigo · Popular · Esportivo): Freio força 17–20 · 20–23 · 25–28; Pneu capacidade de ar 30 · 35 · 40 e aderência 1,2–1,3 · 1,4–1,6 · 1,6–1,8; Escapamento 80 · 100 · 120. Suspensão - Esportivo tem a mesma compressão e amortecimento da Suspensão - Popular: muda só o desgaste (menor)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/normal.txt (OldBrake/NormalBrake/ModernBrake brakeForce; *Tire MaxCapacity, wheelFriction; *CarMuffler engineLoudness; NormalSuspension/ModernSuspension suspensionCompression, suspensionDamping, ConditionLowerStandard)",
+   "eps": []
+  },
+  "veic-pecas-sem-nivel": {
+   "texto": "Dá para instalar ou tirar peça sem o nível de Mecânica pedido, mas o sucesso cai 20 + 15 por nível que falta: falta 1 = 65% · 2 = 50% · 3 = 35% · 4 = 20% · 5 = 5% · 6 ou mais = 0; ao falhar, a peça ainda pode perder 5–9 de condição (chance = 100 − sucesso); falha dá 1 XP de Mecânica",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Vehicles/Vehicles.lua (VehicleUtils.calculateInstallationSuccess) + media/lua/shared/Vehicles/TimedActions/ISInstallVehiclePart.lua (complete)",
    "eps": []
   },
   "veic-pickuptruck": {
@@ -4722,16 +5742,40 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_pickupvan.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNamePickUpVan",
    "eps": []
   },
+  "veic-pneu-estouro": {
+   "texto": "Rodando a mais de 10 km/h: pneu com condição abaixo de 15 pode estourar (mais chance quanto pior; em 0 estoura na hora e o pneu some); pneu com menos de 5 de ar pode se soltar e cair no chão (com 0, na hora); com o desgaste o pneu também perde ar aos poucos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Vehicles/Vehicles.lua (Vehicles.Update.Tire e VehicleUtils.RemoveTire)",
+   "eps": []
+  },
   "veic-porta-malas-dano": {
    "texto": "Porta-malas e tanque perdem capacidade com o dano (conditionAffectsCapacity)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): scripts/generated/vehicles/template_trunk.txt e template_gastank.txt (conditionAffectsCapacity = true)",
    "eps": []
   },
+  "veic-qualidade-motor": {
+   "texto": "Qualidade do motor ao nascer = qualidade do modelo × fator do lugar, ±10 e depois ±5 (0 a 100). Modelo: Chevalier Dart 60 · Chevalier Nyala, Táxi, Masterson Horizon, Dash Elite, Chevalier Primani, Mercia Lang 4000, Chevalier Cerise Wagon, Dash Rancher, Franklin Valuline, Chevalier Step Van 70 · Franklin All-Terrain e Ambulância 75 · Chevalier D6 e Dash Bulldriver 80 · Chevalier Cossette 90. Lugar: ferro-velho ×0,2 · engarrafamento ×0,3 · estacionamento ×0,7 · concessionária de luxo ×1,1 · zona esportiva ×1,2",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Vehicles/Vehicles.lua (Vehicles.Create.Engine) + media/lua/shared/VehicleZoneDefinition.lua (baseVehicleQuality: junkyard 0,2, trafficjam 0,3, parkingstall 0,7, luxuryDealership 1,1, sport 1,2) + media/scripts/generated/vehicles/*.txt (engineQuality)",
+   "eps": []
+  },
   "veic-reboque": {
    "texto": "Reboque (Trailer): porta-malas 100; massa 200",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_trailer.txt (TrailerTrunk capacity, mass) + PTBR IG_UI IGUI_VehicleNameTrailer",
+   "eps": []
+  },
+  "veic-reparar-motor": {
+   "texto": "Reparar Motor (Chave Inglesa + nível de Mecânica do modelo): cada Peças de Reposição do Motor sobe a condição em 1 + (Mecânica − nível pedido) ÷ 2, máx. 5: no nível pedido 1 · +2 níveis 2 · +4 3 · +6 4 · +8 5; gasta as peças da mochila até chegar a 100",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Vehicles/TimedActions/ISRepairEngine.lua (complete: condPerPart = 1 + skill/2, máx. 5)",
+   "eps": []
+  },
+  "veic-retirar-pecas-motor": {
+   "texto": "Retirar Peças do Motor (motor acima de 10 de condição): zera o motor e rende condição ÷ X Peças de Reposição do Motor, X sorteado entre ~1/3 e o total de máx(20 − (Mecânica − nível pedido), 5). Motor 60: no nível pedido 3 a 10 peças; 6 níveis acima 4 a 15",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Vehicles/TimedActions/ISTakeEngineParts.lua (complete: condForPart = max(20 − skill, 5); ZombRand(condForPart/3, condForPart); floor(cond/condForPart); setCondition(0))",
    "eps": []
   },
   "veic-smallcar": {
@@ -4794,16 +5838,298 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/vehicles/vehicle_van_seats.txt (+ templates: mechanicType, seats, mass, engineForce, maxSpeed, brakingForce, engineLoudness, offRoadEfficiency, engineRepairLevel, TruckBed capacity/itemType) + items/normal.txt (porta-malas/tanque MaxCapacity) + PTBR IG_UI IGUI_VehicleNameVanSeats",
    "eps": []
   },
+  "xp-agricultura": {
+   "texto": "Agricultura: só colher a planta que você mesmo plantou dá XP: metade da saúde da planta + 25 (ou −15 se ela teve problema de água), entre 1 e 100. Planta com saúde 100 bem cuidada = 75",
+   "build": "B42.22",
+   "fonte": "media/lua/server/Farming/SFarmingSystem.lua (gainXp: health/2, +25 ou −15 com badCare, 1 a 100) + media/lua/shared/Farming/TimedActions/ISHarvestPlantAction.lua (isPlayerOwn) + media/lua/server/Farming/farming_vegetableconf.lua (badPlant: badCare)",
+   "eps": []
+  },
+  "xp-aprendiz-engenhoso": {
+   "texto": "Aprendiz Rápido (custa 6): XP ×1,3 em todas as habilidades, menos Força e Aptidão Física. Engenhoso (custa 3): o mesmo ×1,3, mas só nas 12 de Fabricação (Carpintaria, Entalhamento, Culinária, Elétrica, Vidraria, Lascamento, Alvenaria, Ferraria, Mecânica, Cerâmica, Costura, Soldagem). Aprendiz Lento (devolve 6): ×0,7 em todas, menos Força, Aptidão Física e Corrida. Os três se excluem",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (FAST_LEARNER 1.3, SLOW_LEARNER 0.7, CRAFTY 1.3 se o pai da habilidade é Crafting) + PerkFactory.init (habilidades com pai Crafting) + arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/characters/character_traits.txt (Cost, MutuallyExclusiveTraits)",
+   "eps": []
+  },
+  "xp-aptidao-peso": {
+   "texto": "Aptidão Física trava pelo peso: do nível 6 em diante não ganha XP com Emaciação, Muito Acima do Peso ou Muito Abaixo do Peso; do 9 em diante também trava com Acima do Peso (Abaixo do Peso não trava)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Nutrition.canAddFitnessXp (Fitness ≥ 9 com characterHaveWeightTrouble; ≥ 6 com EMACIATED, OBESE, VERY_UNDERWEIGHT), Nutrition.characterHaveWeightTrouble e IsoGameCharacter$XP.AddXP",
+   "eps": []
+  },
+  "xp-armadilhas": {
+   "texto": "Armadilhas: só quem montou a armadilha ganha XP ao tirar o animal: vivo 10 a 19; morto = tamanho ÷ 3 (mínimo 3)",
+   "build": "B42.22",
+   "fonte": "media/lua/server/Traps/STrapGlobalObject.lua (ZombRand(10, 20); size/3 com mínimo 3; self.player == username) + projectzomboid.jar B42.22 (Steam 26486631): LuaManager$GlobalObject.ZombRand e RandAbstract.Next (sem o máximo)",
+   "eps": []
+  },
+  "xp-bonus-inicial": {
+   "texto": "Velocidade de XP pelo bônus inicial (profissão + traços, fixado na criação): sem bônus ×0,25; bônus 1 ×1; 2 ×1,33; 3 ou mais ×1,66. A tela mostra +75%, +100% e +125%, mas a conta real é essa. Corrida sem bônus fica em ×1 (bônus 1 nela dá ×1,25); Força e Aptidão Física ficam sempre em ×1",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (0.25, 1.25, 1.0, 1.33, 1.66), isSkillExcludedFromSpeedReduction (Sprinting, Fitness, Strength) e isSkillExcludedFromSpeedIncrease (Fitness, Strength); IsoGameCharacter.applyTraits (bônus = mín(3, nível inicial)) + media/lua/client/XpSystem/ISUI/ISSkillProgressBar.lua (updateTooltip: 75%, 100%, 125%)",
+   "eps": []
+  },
+  "xp-corpo-a-corpo": {
+   "texto": "Golpe corpo a corpo que acerta: XP na habilidade da arma = dano × 0,9 (no máximo 3 por acerto); a cada alvo atingido, Força ganha o número de alvos que o golpe pegou (1 em alvo único) e Aptidão Física +1 (com fôlego acima do nível de aviso). Golpear árvore com arma dá +2 de Força",
+   "build": "B42.22",
+   "fonte": "media/lua/server/XpSystem/XpUpdate.lua (onWeaponHitXp: 1*damage*0.9, máximo 3, getLastHitCount; OnWeaponHitTree 2) + projectzomboid.jar B42.22 (Steam 26486631): CombatManager.attackCollisionCheck (evento OnWeaponHitXp por alvo atingido) e CombatManager.processMaintenanceCheck (OnWeaponHitTree)",
+   "eps": []
+  },
+  "xp-exercicio": {
+   "texto": "XP por repetição de exercício: Flexões 6 de Força; Agachamentos 4 de Aptidão Física; Abdominais 2 de Aptidão Física; Burpees 4,8 de Força e 3,2 de Aptidão Física; Rosca com Barra, Desenvolvimento com Halteres e Rosca de Bíceps 7,2 de Força",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Fitness.incStats (braços 4 e peito 2 para Força; pernas 4 e abdômen 2 para Aptidão Física; × xpModifier) + media/lua/shared/Definitions/FitnessExercises.lua (stiffness, xpMod) + media/lua/shared/TimedActions/ISFitnessAction.lua (exeLooped: uma vez por repetição)",
+   "eps": []
+  },
+  "xp-fisico-perda": {
+   "texto": "Força e Aptidão Física quase não caem sem treino: só depois de ~48 dias sem ganhar XP nelas começam a perder cerca de 1 de XP a cada 20 horas (uns 10 pontos a cada ~3 semanas); cada ganho de XP adia a perda em 50 horas. Só cai de nível se a XP ficar abaixo do mínimo do nível",
+   "build": "B42.22",
+   "fonte": "media/lua/server/XpSystem/XpUpdate.lua (strengthUpTimer e fitnessUpTimer: começam em −50000, −3000 por ganho, perda acima de 20000 a cada 1200, voltam a 0 acima de 31000; everyTenMinutes; checkForLosingLevel) + projectzomboid.jar B42.22 (Steam 26486631): LuaManager$GlobalObject.getLoosingXpTick (10) e getLoosingXpValue (−1)",
+   "eps": []
+  },
+  "xp-furtividade": {
+   "texto": "Furtividade e Discrição só sobem andando agachado perto de zumbi que não te viu: a cada checagem de visão de um zumbi que falha, chance de 1 em 1.100 de +1 em cada uma. Sem zumbi por perto, ou se ele te vê, não sobe",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.spottedNew (isSneaking, isJustMoved, não visto; Rand.Next(1100 × invMultiplier) para Sneak e para Lightfoot)",
+   "eps": []
+  },
+  "xp-life-and-living": {
+   "texto": "Canal de TV Life and Living (nome mantido na tradução): falas que dão XP: Culinária 61, Carpintaria 53, Pesca 17, Coleta 12, Armadilhas 8, Agricultura 6. A 50 por fala: 3.050 de XP base em Culinária e 2.650 em Carpintaria. Sem bônus (×0,25) cada fala dá 12,5, e o nível 3 pede 525 no total",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/radio/RadioData.xml (ChannelEntry Life and Living TV: codes COO+1, CRP+1, FIS+1, FOR+1, TRA+1, FRM+1, um ID por fala) + media/lua/shared/Translate/PTBR/RadioData.json + media/lua/shared/RadioCom/ISRadioInteractions.lua (50*_amount)",
+   "eps": []
+  },
+  "xp-manutencao": {
+   "texto": "Manutenção: cada acerto corpo a corpo com arma tem 50% de chance de dar 2 de XP; arma resistente dá menos (× 10 ÷ N quando \"quebra 1 em N\" passa de 10). Ex.: Faca de Cozinha (N 2) dá 2; Taco de Beisebol (20) 1; Machado de Bombeiro (35) 0,57; Pé de Cabra (70) 0,29. Empurrão e pisão não dão",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CombatManager.processMaintenanceCheck (Rand.NextBool(2)) e InventoryItem.awardMaintenanceXP (2 × 1; × 10/ConditionLowerChance se > 10; isShoving, isDoStomp) + arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (ConditionLowerChanceOneIn de KitchenKnife, BaseballBat, Axe, Crowbar)",
+   "eps": []
+  },
+  "xp-mecanica": {
+   "texto": "Mecânica: tirar ou instalar uma peça dá XP só na 1ª vez com aquela peça naquele carro a cada 24 h de jogo: 6 a 13 se a peça pede Mecânica 6 ou mais; 6 a 9 se pede 4–5; 4 a 7 se pede 2–3; 2 (com 1 em 3 de chance de 4) se pede menos. Falhar dá 1",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoPlayer.addMechanicsItem (faixas 3–7, 3–5, 2–4 × 2; Rand.Next(mín, máx) sem o máximo), IsoPlayer.updateMechanicsItems (86400000 ms) e RandAbstract.Next + media/lua/shared/Vehicles/TimedActions/ISInstallVehiclePart.lua e ISUninstallVehiclePart.lua (falha: 1)",
+   "eps": []
+  },
+  "xp-midia": {
+   "texto": "TV e fitas VHS: cada fala que ensina dá 50 de XP base (antes dos multiplicadores), só uma vez por fala e só até o nível 3 da habilidade (padrão do sandbox Nível Máximo de XP de Mídia = 3). Precisa estar a até 5 quadrados do aparelho, no mesmo andar, no mesmo ambiente (dentro ou fora) e acordado",
+   "build": "B42.22",
+   "fonte": "media/lua/shared/RadioCom/ISRadioInteractions.lua (doSkill 50*_amount e LevelForMediaXPCutoff; playerInRange ±5; isKnownMediaLine; isAsleep; isOutside) + media/lua/shared/Sandbox/Apocalypse.lua (LevelForMediaXPCutoff = 3) + media/lua/shared/RecordedMedia/recorded_media.lua (codes em Retail-VHS e Home-VHS)",
+   "eps": []
+  },
+  "xp-movimento": {
+   "texto": "XP passiva ao se mover (no máximo 1 chance por segundo real em cada habilidade, de 1 em 20): correndo com fôlego acima do aviso, +1 de Aptidão Física e +1 de Corrida; andando com mais da metade do peso máximo, +2 de Força; mirando enquanto anda, +1 de Agilidade",
+   "build": "B42.22",
+   "fonte": "media/lua/server/XpSystem/XpUpdate.lua (onPlayerMove: checkInterval 1000, addXpChance 0.05; peso > 0,5 × máximo) + projectzomboid.jar B42.22 (Steam 26486631): IsoPlayer.isRandXp (System.currentTimeMillis + intervalo; ZombRand(1/chance) = 0)",
+   "eps": []
+  },
+  "xp-pesca": {
+   "texto": "Pesca: cada peixe tirado da água dá 2 de XP por centímetro (peixe de 30 cm = 60 de XP base); lixo pescado dá 1; conferir a rede de pesca dá 1",
+   "build": "B42.22",
+   "fonte": "media/lua/shared/TimedActions/Fishing/TimedActions/ISPickupFishAction.lua (2 * fishSize; 1 sem tamanho) + media/lua/shared/Fishing/Fish.lua (fishing_FishSize = comprimento em cm) + media/lua/shared/TimedActions/Fishing/TimedActions/ISCheckFishingNetAction.lua (1)",
+   "eps": []
+  },
+  "xp-pontaria": {
+   "texto": "Pontaria só sobe acertando: 2,7 de XP por alvo atingido até o nível 4 e 1 por alvo do nível 5 em diante; errar não dá nada. As espingardas contam só 1 acerto por tiro, mesmo atingindo vários",
+   "build": "B42.22",
+   "fonte": "media/lua/server/XpSystem/XpUpdate.lua (onWeaponHitXp: hitCount × 2.7 se Pontaria < 5) + projectzomboid.jar B42.22 (Steam 26486631): CombatManager.attackCollisionCheck (OnWeaponHitXp com hitCount 1, uma vez por tiro se isRangeFalloff) + arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (RangeFalloff = true em Shotgun, ShotgunSawnoff, DoubleBarrelShotgun, DoubleBarrelShotgunSawnoff)",
+   "eps": []
+  },
+  "xp-primeiros-socorros": {
+   "texto": "XP de Primeiros Socorros por ação: Fazer Curativo 5; Limpar Queimadura 10; Remover Caco de Vidro 15; Colocar Tala 15; Suturar 15; Remover Bala 20. Curativo com item sujo não dá XP, e trocar o curativo antes da hora também não: só volta a dar quando o curativo se gasta ou a ferida fecha",
+   "build": "B42.22",
+   "fonte": "media/lua/shared/TimedActions/ISApplyBandage.lua, ISCleanBurn.lua, ISRemoveGlass.lua, ISSplint.lua, ISStitch.lua e ISRemoveBullet.lua (addXp Doctor; Dirty = vida 0 sem XP) + projectzomboid.jar B42.22 (Steam 26486631): BodyPart.setBandaged (getBandageXp = false) e BodyPart.DamageUpdate (volta a true com tempo de arranhão, corte ou ferida profunda em 0, ou vida do curativo em 0) + media/lua/shared/Translate/PTBR/ContextMenu.json",
+   "eps": []
+  },
+  "xp-proteina": {
+   "texto": "Proteína acelera a Força: XP de Força ×1,5 com reserva de proteínas entre 50 e 300; ×0,7 se ela cair abaixo de −300",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (Strength: Nutrition.getProteins > 50 e < 300 × 1.5; < −300 × 0.7)",
+   "eps": []
+  },
+  "xp-recarga": {
+   "texto": "Recarga, abaixo do nível 5: cada bala posta direto na arma (revólver, espingarda) e cada carregador encaixado dá 4 de XP; cada bala posta no carregador dá 4 com chance de 1 em 2. Do nível 5 em diante: 1 de XP, com chance de 1 em 3 (bala na arma ou carregador encaixado) e 1 em 5 (bala no carregador)",
+   "build": "B42.22",
+   "fonte": "media/lua/shared/TimedActions/ISReloadWeaponAction.lua (loadFinished e loadAmmo: uma bala por vez), ISInsertMagazine.lua e ISLoadBulletsInMagazine.lua (chance e xp: 1 e 4, 2 e 4 abaixo de 5; 3 e 1, 5 e 1 do 5 em diante)",
+   "eps": []
+  },
+  "xp-receita-nivel": {
+   "texto": "Receitas aprendidas sozinho ao subir de nível: Consertar Gerador com Elétrica 3; Manutenção de Veículos Populares com Mecânica 8, de Veículos Pesados com 9 e de Veículos Esportivos com 10; as épocas de plantio de todas as culturas com Agricultura 10. O traço Inventor adianta 1 nível em todas. Mecânico Amador (custa 3) já começa com Populares e Pesados",
+   "build": "B42.22",
+   "fonte": "media/lua/server/XpSystem/XpUpdate.lua (levelPerk e onLoad: nível + modificador > 2, 7, 8, 9; isInventive) + projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.isInventive (INVENTIVE, INVENTIVE_PROF) + arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/characters/character_traits.txt (base:mechanics GrantedRecipes) + media/lua/shared/Translate/PTBR/Recipes.json (Recipe_Generator, Recipe_Basic_Mechanics, Recipe_Intermediate_Mechanics, Recipe_Advanced_Mechanics)",
+   "eps": []
+  },
+  "xp-regras": {
+   "texto": "Ordem da conta: XP da ação × bônus inicial × traços × livro (só se o multiplicador for maior que 1) × sandbox. Dormindo não se ganha XP nenhuma, e no nível 10 a XP para de subir",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (isAsleep; getTotalXpForLevel(10); getMultiplier > 1; xpMultiplierGlobalToggle)",
+   "eps": []
+  },
+  "xp-relutante": {
+   "texto": "Combatente Relutante (devolve 5): XP ×0,75 em Machados, Contundentes Longos, Contundentes Curtos, Lâminas Longas, Lâminas Curtas, Lanças e Pontaria. Recarga e Manutenção não são afetadas",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (PACIFIST 0.75 em SmallBlade, LongBlade, SmallBlunt, Spear, Blunt, Axe e Aiming) + arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/characters/character_traits.txt (base:pacifist Cost −5)",
+   "eps": []
+  },
+  "xp-sandbox-surto": {
+   "texto": "Multiplicador de XP do sandbox: Apocalipse usa o global (1,0 para tudo). Surto usa um por habilidade: Primeiros Socorros ×1,5; Mecânica, Soldagem e Costura ×1,4; Machados, Contundentes, Lâminas, Lanças, Pontaria, Recarga, Agilidade e Furtividade ×1,0; as demais ×1,2",
+   "build": "B42.22",
+   "fonte": "media/lua/shared/Sandbox/Outbreak.lua e Apocalypse.lua (MultiplierConfig: Global, GlobalToggle e valor por habilidade) + projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (xpMultiplierGlobalToggle, xpMultiplierGlobal ou opção da habilidade)",
+   "eps": []
+  },
+  "zum-arrastar": {
+   "texto": "Arrastar para o Chão (ligado no padrão): com 3 zumbis atacando você ao mesmo tempo (Força Normal ou Aleatória; Super-humana 2; Fraca 6) você é derrubado e morre na hora; não vale se estiver sentado no chão",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.AddRandomDamageFromZombie (zombiesDragDown; atacantes ≥ 3, strength 1 → 2, strength 3 → 6; não isSitOnGround; setHitReaction EndDeath + setDeathDragDown)",
+   "eps": []
+  },
+  "zum-ataque-costas": {
+   "texto": "Ataque pelas costas (Vulnerabilidade por Trás Alta, padrão): escapar −15, mordida +25, laceração +35; com 1 zumbi pelas costas, 1% de escapar e 39% de mordida; com mais de 2 pelas costas, mordida e laceração +15. De lado: escapar −30 (0% com 1 zumbi), mordida +7, laceração +27. Média: costas −8 / +8 / +12, lado −15 / +3 / +12. Baixa: sem efeito",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.AddRandomDamageFromZombie (atrás −15 / −25 / −35; lado −30 / −7 / −27; RearVulnerability 1 cancela; 2 devolve +7 / +17 / +23 atrás e +15 / +4 / +15 lado; mais de 2 atacantes atrás −15 mordida e laceração)",
+   "eps": []
+  },
+  "zum-ataque-ferida": {
+   "texto": "Cada ataque do zumbi que pega em você, com 1 zumbi de frente: 16% de sair sem ferida com nível de arma 2 (nível 0 ou sem arma 11%; nível 10 23%). Se fere: mordida 14%, laceração ~29%, arranhão ~57%. Casca Grossa sobe a chance de escapar para 20%; Pele Frágil baixa para 12%. Depois a roupa ainda pode segurar (cost-defesa)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.AddRandomDamageFromZombie (escapa se Rand(100) ≤ 15 + getMeleeCombatMod; laceração se > 65; mordida se > 85; THICK_SKINNED × 1,3; THIN_SKINNED ÷ 1,3) + IsoGameCharacter.getMeleeCombatMod (nível de arma 0 → −5; 2 → 0; 10 → +7)",
+   "eps": []
+  },
+  "zum-ataque-grupo": {
+   "texto": "Cada zumbi a mais atacando junto (a menos de 0,9 de você) tira 10 da chance de escapar e soma 30 à de mordida e 15 à de laceração: com 2 zumbis de frente, 6% de escapar e 44% de mordida; com 3, nenhuma chance de escapar e 74% de mordida (nível de arma 2)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.AddRandomDamageFromZombie (getSurroundingAttackingZombies: zumbis com alvo em você, distância² < 0,81, em Attack ou Lunge; por zumbi extra −10 / −30 / −15)",
+   "eps": []
+  },
+  "zum-ataque-onde": {
+   "texto": "Zumbi em pé nunca fere perna nem pé: sorteia entre mãos, antebraços, braços, tronco, cabeça e pescoço (a virilha só entra no sorteio em 1 de cada 10 ataques). Cabeça ou pescoço sorteados ficam 71% das vezes de frente, 81% de lado e 91% pelas costas (senão viram mão, braço ou tronco); pelas costas, 15% de o golpe ir direto no pescoço com 1 zumbi (+10 por zumbi a mais)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.AddRandomDamageFromZombie (1 em 10: Hand_L a Groin, senão Hand_L a Neck; Head/Neck mantém se Rand(100) ≤ 70 / 80 / 90, senão Hand_L a Torso_Lower; atrás: Neck se Rand(100) < 10 × atacantes + 5)",
+   "eps": []
+  },
+  "zum-barricada-dano": {
+   "texto": "Barricada leva dano até de 1 zumbi sozinho: cada pancada tira a Força dele (Normal 3). Uma tábua (1.000) aguenta ~334 pancadas de um zumbi Normal; barras de metal (3.000) ~1.000; chapa de metal (5.000) ~1.667. O dano vai primeiro na chapa, depois nas barras e por fim nas tábuas, da última pregada para a primeira",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoBarricade.Thump (Damage(strength × multiplicador), sem mínimo de zumbis; ordem metal → barras → tábuas 3 a 0) + vidas de barr-resistencia",
+   "eps": []
+  },
+  "zum-forca": {
+   "texto": "Força do zumbi (sandbox) é o dano de cada pancada em barricada e porta: Super-humana 5, Normal 3, Fraca 1; Aleatória sorteia de 1 a 4 por zumbi",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.DoZombieStats (strength 5 / 3 / 1; Rand.Next(1, 5)) + IsoBarricade.Thump e IsoDoor.Thump (dano = strength × multiplicador de tempo)",
+   "eps": []
+  },
+  "zum-janela-barulho": {
+   "texto": "Quebrar janela atrai zumbis num raio de 10",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoWindow.smashWindow (WorldSoundManager.addSound raio 10, volume 20)",
+   "eps": []
+  },
+  "zum-janela-vida": {
+   "texto": "Janela de vidro simples tem 50 de vida; vidro duplo 100",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoWindow (SinglePaneWindowMaxHealth 50, DoublePaneWindowMaxHealth 100)",
+   "eps": []
+  },
+  "zum-memoria": {
+   "texto": "Memória (sandbox) é quanto o zumbi aguenta sem ver você antes de desistir: Longa 1.250, Normal 800, Curta 500, Nenhuma 25; o contador sobe ~48 por segundo real na velocidade normal: cerca de 26 s, 17 s, 10 s e 0,5 s. Ver você de novo zera a conta",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.DoZombieStats (memory 1250 / 800 / 500 / 25) + IsoZombie.updateInternal (timeSinceSeenFlesh += GameTime.getMultiplier; acima de memory → setTarget null) + GameTime.getMultiplier (× 0,8 × 60 por segundo)",
+   "eps": []
+  },
+  "zum-ouvir-audicao": {
+   "texto": "Alcance com que o zumbi ouve um barulho = raio do barulho × audição: Precisa ×3; Normal ×1; Ruim ×0,45 (no padrão, cada zumbi é Normal ou Ruim). Cada andar de diferença conta como 3 quadrados de distância",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): WorldSoundManager.getHearingMultiplier (1 → 3,0; 3 → 0,45; senão 1) + getSoundAttract (z × 3; dist² > (raio×mult)² → 0) + PTBR Sandbox_ZHearing_option1-5",
+   "eps": []
+  },
+  "zum-ouvir-frequencia": {
+   "texto": "Nem todo passo faz barulho: em pé, 1 em 2; agachado, 1 em (4 + nível de Discrição), até 1 em 12",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.DoFootstepSound(F) (Rand.Next(2); agachado Rand.Next(min(12, 4+Lightfoot)))",
+   "eps": []
+  },
+  "zum-ouvir-mods": {
+   "texto": "Barulho dos passos: descalço ×0,5; Gracioso ×0,6; Desastrado ×1,2; Discrição nível 1 ×0,9 até nível 10 ×0,2; Agilidade nível 10 ×0,5; agachado também × Furtividade (0,95 a 0,4)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.DoFootstepSound(F) (GRACEFUL 0,6, CLUMSY 1,2, sem SHOES 0,5, getLightfootMod, 2−getNimbleMod, getSneakSpotMod)",
+   "eps": []
+  },
+  "zum-ouvir-paredes": {
+   "texto": "Barulho atrai menos atrás de paredes: cômodos diferentes pesam ×1,2 na distância; um dentro de casa e o outro na rua, mais ×1,4",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): WorldSoundManager.getSoundAttract (getRoom diferente ×1,2; um sem room ×1,4)",
+   "eps": []
+  },
+  "zum-ouvir-passos": {
+   "texto": "Raio do barulho dos passos (sem traço, Discrição 0, de sapato, na rua): correndo rápido 14; correndo 11; andando 7; agachado 4. Dentro de casa cai pela metade",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoPlayer.DoFootstepSound(String) (sprint 1, run 0,75, walk 0,5, sneak 0,25) + IsoGameCharacter.DoFootstepSound(F) (×1,4; ×10 arredondado p/ cima; getRoom → ×0,5) + getLightfootMod (nv.0 0,99) + getSneakSpotMod",
+   "eps": []
+  },
   "zum-padrao": {
    "texto": "Padrão (Apocalipse): Força Normal; Resistência Aleatória; Cognição Navegação Básica; Memória Normal; Visão e Audição Aleatória entre Normal e Ruim; Rastejar Sob Veículos Frequentemente; Transmissão Sangue e Saliva",
    "build": "B42.22",
    "fonte": "lua/shared/Sandbox Apocalypse (ZombieLore.*) + PTBR Sandbox",
    "eps": []
   },
+  "zum-porta-sozinho": {
+   "texto": "Zumbi sozinho não quebra porta sem barricada: a porta só leva dano com 2 ou mais zumbis juntos ali (até 1,5 de distância, contando o que bate). Cada pancada tira a Força do zumbi (Normal 3); na Super-humana soma +2 por zumbi junto. Porta comum tem 500 de vida: ~167 pancadas de zumbis Normais",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoDoor.Thump (getSurroundingThumpers ≥ 2; dano = strength; Super-humana + zumbis × 2) + IsoDoor (vida 500, WeakWooden)",
+   "eps": []
+  },
+  "zum-rastejante-ataque": {
+   "texto": "Zumbi rastejante: metade dos ataques dele não fere; quando fere, pega só da virilha para baixo (coxas, canelas e pés)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyDamage.AddRandomDamageFromZombie (rastejante: Rand.Next(2) ≠ 0 → sem dano; parte entre Groin e Foot_R, ou UpperLeg_L e Foot_R)",
+   "eps": []
+  },
   "zum-velocidade": {
    "texto": "No padrão (Apocalipse), Velocidade = Aleatória com 0% de Corredores: cada zumbi sorteia meio a meio entre Cambaleante Rápido e Cambaleante. Zumbi parado (inativo) é sempre Cambaleante",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.determineZombieSpeed (speed 4: Rand.Next(100) < sprinterPercentage → corredor; senão Rand.Next(2)+2) + lua/shared/Sandbox Apocalypse (Speed 4, SprinterPercentage 0) + PTBR Sandbox",
+   "eps": []
+  },
+  "zum-ver-agachado": {
+   "texto": "Agachado, a chance de ser visto cai com Furtividade: nível 0 ×0,95; 1 ×0,9; 2 ×0,8; 3 ×0,75; 4 ×0,7; 5 ×0,65; 6 ×0,6; 7 ×0,55; 8 ×0,5; 9 ×0,45; 10 ×0,4",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter.getSneakSpotMod + IsoZombie.spottedNew (só se isSneaking)",
+   "eps": []
+  },
+  "zum-ver-carro": {
+   "texto": "Carro entre você e o zumbi bloqueia a visão dele (colado, a menos de 1,5: ×0,5). Zumbi comendo corpo ×0,5",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.spottedNew (isVehicleBetween → 0 ou 0,5; getEatBodyTarget ×0,5)",
+   "eps": []
+  },
+  "zum-ver-chance": {
+   "texto": "Chance de o zumbi te notar (multiplicadores): zumbi Olhos de Águia ×2,5, visão Ruim ×0,45; zumbi parado (inativo) ×0,25; traço Discreto ×0,8, Chamativo ×1,2. No padrão, a visão de cada zumbi é Normal ou Ruim",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.spottedNew (sight 1 ×2.5, sight 3 ×0.45, inactive ×0.25, INCONSPICUOUS 0.8, CONSPICUOUS 1.2) + PTBR Sandbox_ZSight_option1-5",
+   "eps": []
+  },
+  "zum-ver-direcao": {
+   "texto": "Visão do zumbi pela direção: bem atrás dele = não te vê; atrás de lado ÷8 e ÷4; de lado ÷2; à frente ×2, ×8, ×16 e bem de frente ×32",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.spottedNew (dot do olhar: <−0,4 → 0; −0,2 ÷8; 0 ÷4; 0,2 ÷2; 0,4 ×2; 0,6 ×8; 0,8 ×16; acima ×32)",
+   "eps": []
+  },
+  "zum-ver-luz": {
+   "texto": "Chance de o zumbi te ver é proporcional à luz do quadrado onde você está (escuro total = não vê); em outro andar cai muito (÷6 com 1 andar de diferença)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.spottedNew (100 × média RGB da luz do quadrado; ÷(5×andares+1))",
+   "eps": []
+  },
+  "zum-ver-perto": {
+   "texto": "A menos de 5 quadrados do zumbi: em pé andando ou correndo, ×3 na chance de ser visto; agachado ou mirando (sem correr) não leva esse ×3",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoZombie.spottedNew (dist < 5; isRunning / !isSneaking && !isAiming → ×3)",
+   "eps": []
+  },
+  "zum-vida": {
+   "texto": "Vida do zumbi pela Resistência (sandbox): Resistente 3,5; Normal 1,5; Frágil 0,5; cada um + sorteio de 0 a 0,3. Aleatória (padrão Apocalipse) sorteia de 0,5 a 3,5 (+0 a 0,3): um zumbi pode ter mais de 7 vezes a vida de outro. Cadáver que se levanta (reanima), no Normal, volta com 1,8",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): VirtualZombieManager.createZombieOutsideWorld (setHealth 3,5 / 1,5 / 0,5 + Rand 0–0,3; Aleatória Rand 0,5–3,5 + Rand 0–0,3) + IsoDeadBody.reanimate (Normal 1,8)",
    "eps": []
   }
  },

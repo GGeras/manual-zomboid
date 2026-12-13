@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../auth'
+import { BarraRoteiro } from '../sandbox/barra-roteiro'
+import { AbasSandbox } from '../sandbox/abas'
 import { AnotarNaSandbox } from '../sandbox/anotar'
 import { useCatalogo, useNichos } from '../dados'
 import { opcoesNichos } from '../nichos'
@@ -17,10 +21,12 @@ import { TEXTURAS_PAREDE, TEXTURAS_PISO } from '../sandbox/montador'
 import { Miniatura, MiniaturaItem } from '../sandbox/miniatura'
 import { PainelCatalogo, Texturas } from '../sandbox/painel'
 import { estadoSol, formatarHora, NASCER, POR } from '../sandbox/sol'
-import { animacoesDaFigura, aoCarregarSprite, carregarLugar, modeloDoItem, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
+import { animacoesDaFigura, aoCarregarSprite, aquecer, carregarLugar, modeloDoItem, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
 import { ALTURA_ANDAR } from '../sandbox/montador'
 import { fonteDeLuz } from '../sandbox/luzes'
 import { Visor, type ModoAlca, type Ponto, type Previa } from '../sandbox/visor'
+import { CEUS } from '../sandbox/ceu.js'
+import { LOOKS } from '../sandbox/look'
 import type * as THREE from 'three'
 
 type Ferramenta = 'selecionar' | 'piso' | 'parede' | 'porta' | 'janela' | 'objeto' | 'apagar'
@@ -55,11 +61,32 @@ type Arrasto =
 
 const chaveModelo = (id: string, anim?: string) => (anim ? `${id}|${anim}` : id)
 
+/** Cenário em andamento guardado no navegador: trocar de aba (Catálogo, Mapas…) ou recarregar não perde o trabalho. */
+const K_ANDAMENTO = 'mz:sandbox-andamento'
+type Andamento = { id: string; cena: string; salva: boolean; andar: number }
+function lerAndamento(): { id: string; cena: Cena; salva: boolean; andar: number } | null {
+  try {
+    const a = JSON.parse(localStorage.getItem(K_ANDAMENTO) ?? 'null') as Andamento | null
+    return a ? { id: a.id, cena: lerCena(a.cena), salva: a.salva, andar: a.andar } : null
+  } catch { return null }
+}
+
+/** Geometria de modelo e lugar é do catálogo (mesma da fonte): a remontagem não a libera, senão tudo subia de novo à placa de vídeo a cada edição. */
+function fixar<T extends THREE.Object3D>(o: T): T {
+  o.traverse((m) => { const g = (m as THREE.Mesh).geometry; if (g) g.userData.compartilhado = true })
+  return o
+}
+
+/** Mesmo ponto para a tela (ladrilho, objeto, borda): mover o mouse dentro do ladrilho não redesenha a página. */
+const mesmoPonto = (a: Ponto | null, b: Ponto | null) => a === b || (!!a && !!b && a.uid === b.uid && a.tile.x === b.tile.x && a.tile.z === b.tile.z
+  && a.vertice.x === b.vertice.x && a.vertice.z === b.vertice.z && a.borda.x === b.borda.x && a.borda.z === b.borda.z && a.borda.lado === b.borda.lado)
+
 export function Sandbox() {
-  const [hist, setHist] = useState<Historico>(() => iniciarHistorico(novaCena()))
+  const [inicio] = useState(lerAndamento)
+  const [hist, setHist] = useState<Historico>(() => iniciarHistorico(inicio?.cena ?? novaCena()))
   const cena = hist.atual
-  const [id, setId] = useState(() => guardar.novoId())
-  const [salvo, setSalvo] = useState<Cena | null>(null)
+  const [id, setId] = useState(() => inicio?.id ?? guardar.novoId())
+  const [salvo, setSalvo] = useState<Cena | null>(() => (inicio?.salva ? inicio.cena : null))
   const [ferr, setFerr] = useState<Ferramenta>('selecionar')
   const [texPiso, setTexPiso] = useState('madeira')
   const [texParede, setTexParede] = useState('siding')
@@ -72,8 +99,9 @@ export function Sandbox() {
   /** onde o objeto cai: canto da base, com o centro sob o ponteiro (livre) ou no tile (encaixe) */
   const base = (p: Ponto, w: number, d: number) => (encaixe ? { x: p.tile.x, z: p.tile.z } : { x: Math.round((p.livre.x - w / 2) * 100) / 100, z: Math.round((p.livre.z - d / 2) * 100) / 100 })
   const [sel, setSel] = useState<string | null>(null)
-  const [andar, setAndar] = useState(0)
-  const [ponto, setPonto] = useState<Ponto | null>(null)
+  const [andar, setAndar] = useState(() => inicio?.andar ?? 0)
+  const [ponto, setPontoBruto] = useState<Ponto | null>(null)
+  const setPonto = useCallback((p: Ponto | null) => setPontoBruto((a) => (mesmoPonto(a, p) ? a : p)), [])
   /** acoes: o móvel não coube e há lugar perto (em cima ou ao lado) */
   const [toast, setToast] = useState<{ t: string; ok?: boolean; acoes?: { rotulo: string; fazer: () => void }[] } | null>(null)
   const setMsg = useCallback((t: string | null) => setToast(t ? { t } : null), [])
@@ -91,6 +119,8 @@ export function Sandbox() {
   const arrasto = useRef<Arrasto | null>(null)
 
   const { membro } = useAuth()
+  const qc = useQueryClient()
+  const [url, setUrl] = useSearchParams()
   const { data: itens = [] } = useCatalogo()
   const { data: nichos = {} } = useNichos()
   const porId = useMemo(() => new Map(itens.map((i) => [i.id, i])), [itens])
@@ -101,12 +131,23 @@ export function Sandbox() {
     setHist((h) => registrar(h, c))
   }, [])
 
-  // visor
+  // visor (+ adianta os índices que toda cena usa; a câmera do cenário em andamento volta)
   useEffect(() => {
     const v = new Visor(canvas.current!)
     visor.current = v
+    aquecer()
+    const cam = inicio?.cena.camera
+    if (cam) setTimeout(() => v.usarCamera(cam), 0)
+    if (inicio && (inicio.cena.pisos.length || inicio.cena.paredes.length || inicio.cena.objetos.length)) setToast({ t: `“${inicio.cena.nome}” continua de onde parou`, ok: true })
     return () => { v.descartar(); visor.current = null }
-  }, [])
+  }, [])   // eslint-disable-line react-hooks/exhaustive-deps
+  // guarda o andamento meio segundo depois de cada mudança
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try { localStorage.setItem(K_ANDAMENTO, JSON.stringify({ id, cena: JSON.stringify(cena), salva: salvo === cena, andar } satisfies Andamento)) } catch { /* cheio: só nesta aba */ }
+    }, 500)
+    return () => clearTimeout(t)
+  }, [cena, id, salvo, andar])
   // malhas do jogo: baixa sob demanda; enquanto não chega (ou não existe), fica o marcador
   const [modelos, setModelos] = useState<ReadonlyMap<string, THREE.Object3D | null>>(new Map())
   const pedidos = useRef(new Set<string>())
@@ -140,9 +181,32 @@ export function Sandbox() {
   const [spritesVersao, setSpritesVersao] = useState(0)
   useEffect(() => aoCarregarSprite(() => setSpritesVersao((v) => v + 1)), [])
 
+  // cada objeto da cena tem a sua cópia do modelo, que volta pronta na próxima montagem (antes: cópia nova de tudo a cada edição)
+  const copias = useRef(new Map<string, { fonte: THREE.Object3D; copia: THREE.Object3D }>())
+  // o lugar pronto (milhares de peças) é copiado uma vez só
+  const lugarCopia = useMemo(() => (lugarPronto ? { nome: lugarPronto.nome, obj: fixar(lugarPronto.obj.clone()) } : null), [lugarPronto])
   useEffect(() => {
-    visor.current?.atualizar(cena, andar, { selecionado: sel, modelo: (o) => (modelos.get(chaveModelo(o.item, o.anim)) ?? modelos.get(o.item))?.clone() ?? null, sprite: spriteTile, lugar: (n) => (lugarPronto?.nome === n ? lugarPronto.obj.clone() : null) })
-  }, [cena, andar, sel, modelos, spritesVersao, lugarPronto])
+    const vivos = new Set<string>()
+    visor.current?.atualizar(cena, andar, {
+      modelo: (o) => {
+        const m = modelos.get(chaveModelo(o.item, o.anim)) ?? modelos.get(o.item)
+        if (!m) return null
+        vivos.add(o.uid)
+        const c = copias.current.get(o.uid)
+        if (c?.fonte === m) return c.copia
+        const copia = fixar(m.clone())
+        copias.current.set(o.uid, { fonte: m, copia })
+        return copia
+      },
+      sprite: spriteTile,
+      lugar: (n) => (lugarCopia?.nome === n ? lugarCopia.obj : null),
+    })
+    for (const k of copias.current.keys()) if (!vivos.has(k)) copias.current.delete(k)
+  }, [cena, andar, modelos, spritesVersao, lugarCopia])
+  // céu 360° e filtro de cinema (prévia do vídeo 3D)
+  useEffect(() => { visor.current?.usarAmbiente(cena.ceu && CEUS[cena.ceu] ? cena.ceu : null, cena.look && LOOKS[cena.look] ? cena.look : null) }, [cena.ceu, cena.look])
+  // selecionar não remonta a cena: só o contorno e a alça
+  useEffect(() => { visor.current?.selecionar(sel) }, [sel, cena])
   // alça 3D: só com Selecionar; o fim do arrasto grava posição, altura e giro (com histórico)
   useEffect(() => { visor.current?.usarAlca(ferr === 'selecionar' ? alca : null, encaixe) }, [alca, encaixe, ferr, sel])
   useEffect(() => {
@@ -244,10 +308,23 @@ export function Sandbox() {
     visor.current?.mostrarPrevia(previa(p))
   }
 
+  // o navegador manda vários movimentos por quadro: só o último vira raio, ponto e prévia
+  const movimento = useRef<{ x: number; y: number } | null>(null)
+  const quadroMov = useRef(0)
+  const previaRef = useRef(previa)
+  previaRef.current = previa
+  useEffect(() => () => cancelAnimationFrame(quadroMov.current), [])
   function onMove(e: React.PointerEvent) {
-    const p = visor.current?.apontar(e) ?? null
-    setPonto(p)
-    visor.current?.mostrarPrevia(previa(p))
+    movimento.current = { x: e.clientX, y: e.clientY }
+    if (quadroMov.current) return
+    quadroMov.current = requestAnimationFrame(() => {
+      quadroMov.current = 0
+      const m = movimento.current
+      if (!m) return
+      const p = visor.current?.apontar({ clientX: m.x, clientY: m.y }) ?? null
+      setPonto(p)
+      visor.current?.mostrarPrevia(previaRef.current(p))
+    })
   }
 
   function onUp(e: React.PointerEvent) {
@@ -358,14 +435,23 @@ export function Sandbox() {
   const naoSalvo = salvo !== cena
   const vazio = !cena.lugar && !cena.pisos.length && !cena.paredes.length && !cena.objetos.length
   const [salvando, setSalvando] = useState(false)
-  async function salvarAgora() {
-    if (salvando) return
+  async function salvarAgora(): Promise<string | null> {
+    if (salvando) return null
     setSalvando(true)
     try {
-      const r = await guardar.salvar(id, cena, membro?.id ?? null)
+      const png = visor.current?.foto()
+      const r = await guardar.salvar(id, cena, membro?.id ?? null, png ? await guardar.reduzir(png) : null)
       setId(r.id); setSalvo(cena)
+      qc.invalidateQueries({ queryKey: ['roteiro'] }); qc.invalidateQueries({ queryKey: ['roteiros'] }); qc.invalidateQueries({ queryKey: ['sandbox-cenarios'] })
       avisarOk(r.onde === 'banco' ? 'Salvo na Central' : 'Salvo neste navegador (tabela do banco ainda não criada)')
-    } catch (e) { setMsg((e as Error).message) } finally { setSalvando(false) }
+      return r.onde === 'banco' ? r.id : null
+    } catch (e) { setMsg((e as Error).message); return null } finally { setSalvando(false) }
+  }
+  /** Para levar o mapa a um roteiro: precisa estar salvo no banco (salva antes, se tiver mudança). */
+  async function garantirSalvo(): Promise<string | null> {
+    if (vazio) { setMsg('Monte algo no mapa antes de usar num roteiro'); return null }
+    if (!naoSalvo && /^[0-9a-f-]{36}$/i.test(id)) return id
+    return salvarAgora()
   }
   const salvarRef = useRef(salvarAgora)
   salvarRef.current = salvarAgora
@@ -389,6 +475,10 @@ export function Sandbox() {
     const n = redimensionarTerreno(cena, Math.max(cena.largura, TERRENO_LUGAR.largura), Math.max(cena.profundidade, TERRENO_LUGAR.profundidade))
     aplicar({ ...n, lugar: nome })
   }
+  function escolherCampo(k: 'ceu' | 'look', v: string) {
+    const { [k]: _, ...sem } = cena
+    aplicar(v ? { ...sem, [k]: v } : sem)
+  }
   function escolherClima(nome: string) {
     const { clima: _, ...sem } = cena
     aplicar(nome ? { ...sem, clima: nome as Clima } : sem)
@@ -397,6 +487,14 @@ export function Sandbox() {
     setHist(iniciarHistorico(c)); setId(novoId); setSalvo(c); setSel(null); setAndar(0)
     if (c.camera) setTimeout(() => visor.current?.usarCamera(c.camera!), 0)
   }
+  // ?cena=<id>: abre um mapa salvo (vem da tela Roteiros ou do anterior/próximo da barra do roteiro)
+  const pedido = url.get('cena')
+  useEffect(() => {
+    if (!pedido) return
+    setUrl((u) => { u.delete('cena'); return u }, { replace: true })
+    if (pedido === id || !podeDescartar()) return
+    guardar.abrir({ id: pedido, onde: 'banco' }).then((c) => carregar(c, pedido)).catch((e: Error) => setMsg(e.message))
+  }, [pedido])   // eslint-disable-line react-hooks/exhaustive-deps
   function importar(f: File) {
     if (!podeDescartar()) return
     f.text().then((t) => carregar(lerCena(t), guardar.novoId())).catch((e: Error) => setMsg(e.message))
@@ -411,10 +509,12 @@ export function Sandbox() {
       {/* barra de cima: arquivo à esquerda, histórico, salvar à direita */}
       <div className="flex items-center gap-3 border-b border-borda px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
+          <AbasSandbox />
+          <BarraRoteiro cenaId={id} onIr={(t) => setUrl({ cena: t })} garantirSalvo={garantirSalvo} onErro={setMsg} />
           <input
             aria-label="Nome do cenário" value={cena.nome} maxLength={60} placeholder="Nome do cenário"
             onChange={(e) => setHist((h) => ({ ...h, atual: { ...h.atual, nome: e.target.value } }))}
-            className="w-56 min-w-0 rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-semibold hover:border-borda focus:border-osso-2 focus:outline-none"
+            className="w-40 min-w-0 rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-semibold xl:w-56 hover:border-borda focus:border-osso-2 focus:outline-none"
           />
           <span className={`hud flex items-center gap-1.5 whitespace-nowrap ${naoSalvo && !vazio ? 'text-alerta' : 'text-apagado'}`}>
             <span className={`size-1.5 rounded-full ${naoSalvo && !vazio ? 'bg-alerta' : 'bg-osso-2/50'}`} />
@@ -422,7 +522,7 @@ export function Sandbox() {
           </span>
         </div>
         <div className="flex items-center gap-1 border-l border-borda pl-3">
-          <Botao titulo="Desfazer (Ctrl+Z)" onClick={() => setHist(desfazer)} off={!hist.passado.length}>↶ Desfazer</Botao>
+          <Botao titulo="Desfazer (Ctrl+Z)" onClick={() => setHist(desfazer)} off={!hist.passado.length}>↶<span className="hidden xl:inline"> Desfazer</span></Botao>
           <Botao titulo="Refazer (Ctrl+Y)" onClick={() => setHist(refazer)} off={!hist.futuro.length}>↷</Botao>
         </div>
         <span className="flex-1" />
@@ -483,7 +583,7 @@ export function Sandbox() {
             aria-label={`Visor do cenário. Ferramenta: ${FERRAMENTAS.find((f) => f.id === ferr)?.nome}. Enter usa a ferramenta no centro da vista; ? mostra os atalhos.`}
             onContextMenu={(e) => e.preventDefault()}
             onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
-            onPointerLeave={() => { setPonto(null); if (!arrasto.current) visor.current?.mostrarPrevia(null) }}
+            onPointerLeave={() => { movimento.current = null; setPonto(null); if (!arrasto.current) visor.current?.mostrarPrevia(null) }}
           />
           {quadro && (
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -581,6 +681,20 @@ export function Sandbox() {
                   {Object.entries(CLIMAS).map(([k, nome]) => <option key={k} value={k}>{nome}</option>)}
                 </select>
               </Linha>
+              <Linha rotulo="Céu 360°" ajuda="vídeo 3D: céu pintado em código (ceu.js); o sol segue a hora">
+                <select value={cena.ceu ?? ''} onChange={(e) => escolherCampo('ceu', e.target.value)}
+                  className="w-full rounded-md border border-borda bg-noite px-2 py-1 text-xs">
+                  <option value="">Liso (cor da hora)</option>
+                  {Object.entries(CEUS).map(([k, c]) => <option key={k} value={k}>{c.nome}</option>)}
+                </select>
+              </Linha>
+              <Linha rotulo="Filtro de cinema" ajuda="prévia do look do vídeo 3D; o final sai do pos.py com o mesmo nome">
+                <select value={cena.look ?? ''} onChange={(e) => escolherCampo('look', e.target.value)}
+                  className="w-full rounded-md border border-borda bg-noite px-2 py-1 text-xs" title={cena.look ? LOOKS[cena.look]?.desc : undefined}>
+                  <option value="">Sem filtro</option>
+                  {Object.entries(LOOKS).map(([k, l]) => <option key={k} value={k}>{l.nome}</option>)}
+                </select>
+              </Linha>
               <Linha rotulo="Andares"><span className="text-osso-2">{cena.andares}</span><span className="hud text-apagado">(troque no canto do visor)</span></Linha>
               <div className="rounded-md border border-borda p-2 text-xs text-osso-2">
                 {cena.pisos.length} pisos · {cena.paredes.length} paredes · {cena.objetos.length} objetos
@@ -598,7 +712,7 @@ export function Sandbox() {
           )}
 
           {/* propriedades */}
-          <div className={`border-t border-borda bg-chao/40 p-3 text-sm ${objSel || (ferr === 'objeto' && item) ? '' : 'hidden'}`}>
+          <div className={`max-h-[55%] shrink-0 overflow-y-auto border-t border-borda bg-chao/40 p-3 text-sm ${objSel || (ferr === 'objeto' && item) ? '' : 'hidden'}`}>
             {objSel ? (
               <div className="space-y-2">
                 <div className="flex items-center gap-2.5">

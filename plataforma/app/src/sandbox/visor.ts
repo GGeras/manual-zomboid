@@ -7,10 +7,13 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js'
 import type { Camera, Cena, Lado, Objeto } from './cena'
-import { animar, virarPlacas } from './modelos'
+import { coletarMovimento, coletarPlacas, virarLista, type Movimento } from './modelos'
 import { FILTRO_CLIMA } from './clima'
+import { CEUS, texturaCeu } from './ceu.js'
+import { PosLook } from './look'
+import { estadoSol } from './sol'
 import { tamanhoGirado } from './cena'
-import { ALTURA_ANDAR, montarCena, montarLuz, posicionar, type OpcoesMontagem } from './montador'
+import { ALTURA_ANDAR, montarCena, montarLuz, posicionar, type CacheParedes, type OpcoesMontagem } from './montador'
 
 const TECLAS_VOO = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyC', 'ShiftLeft', 'ShiftRight'])
 
@@ -61,14 +64,35 @@ export class Visor {
   private alca: TransformControls
   private modoAlca: ModoAlca = null
   private selecionado: string | null = null
+  private contorno: THREE.Box3Helper | null = null
+  /** O que se mexe e as placas: juntados quando a cena muda (antes a cena inteira era percorrida a cada quadro). */
+  private movimento: Movimento = { ossos: [], clima: [] }
+  private placas: THREE.Object3D[] = []
+  /** Paredes prontas entre uma montagem e outra (só as que mudaram são refeitas). */
+  private paredes: CacheParedes = new Map()
+  /** Sombra: só refaz quando algo muda (cena, prévia com modelo, alça, figura animada, placa girando). */
+  private sombraEm = 0
+  private placaPendente = false
+  private assinaturaPrevia = ''
+  private previaComModelo = false
   onAlca: ((m: MudancaAlca) => void) | null = null
+  /** Filtro de cinema (look) e céu 360° dos vídeos 3D: prévia na Sandbox (o vídeo usa pos.py e ceu.js). */
+  private pos: PosLook
+  private ceu: string | null = null
+  private ceuChave = ''
+  private ceuTex: THREE.Texture | null = null
+  private ceuEspera = 0
 
   constructor(private canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true })
+    // sem preserveDrawingBuffer: foto() desenha e lê no mesmo instante (o buffer guardado custava a cada quadro)
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    // a câmera andando não muda a sombra: o mapa de sombra só é refeito quando a cena muda (sombra())
+    this.renderer.shadowMap.autoUpdate = false
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
+    this.pos = new PosLook(this.renderer)
     this.controles = new OrbitControls(this.camera, canvas)
     this.controles.mouseButtons = { LEFT: null as unknown as THREE.MOUSE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE }
     this.ligarVoo()
@@ -76,6 +100,7 @@ export class Visor {
     this.alca = new TransformControls(this.camera, canvas)
     this.alca.setSize(0.9)
     this.alca.addEventListener('change', () => (this.sujo = true))
+    this.alca.addEventListener('objectChange', () => this.sombra())
     this.alca.addEventListener('dragging-changed', (e) => {
       this.controles.enabled = !e.value
       if (!e.value) this.soltarAlca()
@@ -90,10 +115,35 @@ export class Visor {
       this.quadro = requestAnimationFrame(laco)
       this.voar(Math.min(0.1, (agora - this.antes) / 1000))
       this.antes = agora
-      const mexendo = animar(this.scene, agora / 1000) // figuras tocando a animação do jogo
-      if (this.controles.update() || this.sujo || mexendo) { virarPlacas(this.scene, this.camera); this.renderer.render(this.scene, this.camera); this.sujo = false }
+      const { ossos, clima } = this.movimento
+      for (const f of ossos) f(agora / 1000)   // figuras tocando a animação do jogo
+      for (const f of clima) f(agora / 1000)   // chuva, neve, fogo tremendo (não muda sombra)
+      if (ossos.length) this.sombra()
+      if (this.placaPendente && agora - this.sombraEm > 150) { this.placaPendente = false; this.sombra() }   // a câmera parou: sombra final
+      if (this.controles.update() || this.sujo || ossos.length || clima.length) {   // parado não redesenha (o grão do filtro fica parado também: custo zero)
+        // placa (árvore) gira com a câmera: a sombra dela muda, mas basta refazer a cada 150 ms enquanto anda
+        if (virarLista(this.placas, this.camera)) { if (agora - this.sombraEm > 150) this.sombra(); else this.placaPendente = true }
+        if (this.renderer.shadowMap.needsUpdate) this.sombraEm = agora
+        this.pos.render(this.scene, this.camera, agora / 1000)
+        this.sujo = false
+      }
     }
     laco()
+  }
+
+  /** Pede o mapa de sombra novo no próximo desenho. */
+  private sombra() {
+    this.renderer.shadowMap.needsUpdate = true
+    this.sujo = true
+  }
+
+  /** Junta o que se mexe e as placas da cena e da prévia (uma passada por mudança). */
+  private coletar() {
+    const raizes: THREE.Object3D[] = []
+    if (this.conteudo) raizes.push(this.conteudo)
+    if (this.previa) raizes.push(this.previa)
+    this.movimento = coletarMovimento(...raizes)
+    this.placas = coletarPlacas(...raizes)
   }
 
   /** Teclado e botão direito do voo livre; tudo é desligado em descartar(). */
@@ -172,17 +222,42 @@ export class Visor {
     this.andar = andar
     this.canvas.style.filter = c.clima ? FILTRO_CLIMA[c.clima] : ''
     if (this.conteudo) { this.scene.remove(this.conteudo); descartar(this.conteudo) }
-    this.conteudo = montarCena(c, { ...op, andarVisivel: andar })
+    // paredes iguais às da montagem anterior voltam prontas (montador); a seleção é desenhada aqui, não lá
+    this.conteudo = montarCena(c, { ...op, selecionado: null, andarVisivel: andar, paredes: this.paredes })
     this.scene.add(this.conteudo)
     if (mudouLuz) {
-      if (this.luz) this.scene.remove(this.luz)
+      if (this.luz) { this.scene.remove(this.luz); descartar(this.luz) }
       this.luz = montarLuz(c)
       this.scene.add(this.luz)
-      this.scene.background = new THREE.Color(this.luz.userData.fundo as string)
+      this.scene.background = this.ceuTex ?? new THREE.Color(this.luz.userData.fundo as string)
+      this.ceuChave = ''
+      this.pintarCeu()
     }
     if (mudouTerreno || mudouAndar || !this.grid) this.montarGrid()
     if (mudouTerreno) this.vistaIso()
-    this.selecionado = op.selecionado ?? null
+    if (op.selecionado !== undefined) this.selecionado = op.selecionado
+    this.desenharSelecao()
+    this.coletar()
+    this.sombra()
+  }
+
+  /** Troca o objeto selecionado sem remontar a cena: só o contorno e a alça mudam. */
+  selecionar(uid: string | null) {
+    if (uid === this.selecionado && (!uid || this.contorno?.parent)) return
+    this.selecionado = uid
+    this.desenharSelecao()
+  }
+
+  private desenharSelecao() {
+    if (this.contorno) { this.contorno.removeFromParent(); this.contorno.geometry.dispose(); this.contorno = null }
+    const g = this.selecionado ? this.conteudo?.getObjectByName(`obj:${this.selecionado}`) : null
+    const o = g && this.cena?.objetos.find((x) => x.uid === this.selecionado)
+    if (g && o) {
+      const h = (g.userData.altura as number | undefined) ?? 1
+      this.contorno = new THREE.Box3Helper(new THREE.Box3(new THREE.Vector3(-o.w / 2, 0, -o.d / 2), new THREE.Vector3(o.w / 2, h + 0.1, o.d / 2)), new THREE.Color('#ff3d55'))
+      this.contorno.name = 'selecao'
+      g.add(this.contorno)
+    }
     this.prenderAlca()
     this.sujo = true
   }
@@ -340,41 +415,80 @@ export class Visor {
   }
 
   mostrarPrevia(p: Previa) {
-    // o fantasma usa a geometria guardada do modelo: sai da cena sem liberar
+    // o mouse anda dentro do mesmo ladrilho o tempo todo: mesma prévia = nada a fazer
+    const assinatura = p ? JSON.stringify({ ...p, modelo: p.tipo === 'objeto' ? p.modelo?.uuid ?? null : undefined, a: this.andar }) : ''
+    if (assinatura === this.assinaturaPrevia) return
+    this.assinaturaPrevia = assinatura
+    // o fantasma usa a geometria guardada do modelo: sai da cena sem liberar; as peças verdes/vermelhas são compartilhadas
     for (const c of [...this.previa.children]) { this.previa.remove(c); if (!c.userData.fantasma) descartar(c) }
+    const tinhaModelo = this.previaComModelo
+    this.previaComModelo = false
     if (p && this.cena) {
-      const cor = p.ok ? '#8fe04a' : '#ff3d55'
-      const mat = new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0.35, depthWrite: false })
+      const mat = p.ok ? PREVIA_OK : PREVIA_ERRO
       const y = this.andar * ALTURA_ANDAR
-      if (p.tipo === 'tiles') {
-        for (const t of p.tiles) {
-          const m = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.04, 0.96), mat)
-          m.position.set(t.x + 0.5, y + 0.06, t.z + 0.5)
-          this.previa.add(m)
-        }
-      } else if (p.tipo === 'bordas') {
-        for (const b of p.bordas) {
-          const m = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 0.16), mat)
-          m.position.set(b.lado === 'n' ? b.x + 0.5 : b.x, y + 0.25, b.lado === 'n' ? b.z : b.z + 0.5)
-          if (b.lado === 'o') m.rotation.y = Math.PI / 2
-          this.previa.add(m)
-        }
+      if (p.tipo === 'tiles' || p.tipo === 'bordas') {
+        // uma malha instanciada para todos os ladrilhos/bordas (arrastar 30×30 de piso eram 900 malhas novas a cada movimento)
+        const lista: { x: number; z: number; lado?: Lado }[] = p.tipo === 'tiles' ? p.tiles : p.bordas
+        const im = new THREE.InstancedMesh(CUBO, mat, Math.max(1, lista.length))
+        im.count = lista.length
+        const m = new THREE.Matrix4(), q = new THREE.Quaternion(), giro = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2)
+        lista.forEach((t, i) => {
+          if (p.tipo === 'tiles') m.compose(new THREE.Vector3(t.x + 0.5, y + 0.06, t.z + 0.5), q, new THREE.Vector3(0.96, 0.04, 0.96))
+          else m.compose(new THREE.Vector3(t.lado === 'n' ? t.x + 0.5 : t.x, y + 0.25, t.lado === 'n' ? t.z : t.z + 0.5), t.lado === 'o' ? giro : q, new THREE.Vector3(1, 0.5, 0.16))
+          im.setMatrixAt(i, m)
+        })
+        im.raycast = () => {}
+        this.previa.add(im)
       } else {
         const { w, d } = tamanhoGirado(p.obj)
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w - 0.04, 0.06, d - 0.04), mat)
+        const m = new THREE.Mesh(CUBO, mat)
+        m.scale.set(w - 0.04, 0.06, d - 0.04)
         m.position.set(p.obj.x + w / 2, y + 0.08, p.obj.z + d / 2)
         this.previa.add(m)
-        if (p.modelo) this.previa.add(fantasma(p.modelo, p.obj, y))
+        if (p.modelo) { this.previa.add(fantasma(p.modelo, p.obj, y)); this.previaComModelo = true }
       }
     }
+    // o fantasma do modelo faz sombra: só aí a sombra muda
+    if (this.previaComModelo || tinhaModelo) { this.coletar(); this.sombra() }
     this.sujo = true
+  }
+
+  /** Céu 360° e filtro de cinema da cena (ids de ceu.js e looks.json; null = sem). */
+  usarAmbiente(ceu: string | null, look: string | null) {
+    if (look !== this.pos.look) { this.pos.usar(look); this.sujo = true }
+    if (ceu !== this.ceu) { this.ceu = ceu; this.ceuChave = ''; this.pintarCeu() }
+  }
+
+  /** Repinta o céu com o sol na hora da cena (só quando muda o céu ou o sol; espera o arrasto da hora parar). */
+  private pintarCeu() {
+    clearTimeout(this.ceuEspera)
+    const c = this.ceu ? CEUS[this.ceu] : null
+    if (!c || !this.cena) {
+      if (this.ceuTex) { this.ceuTex.dispose(); this.ceuTex = null }
+      if (this.luz) this.scene.background = new THREE.Color(this.luz.userData.fundo as string)
+      this.sujo = true
+      return
+    }
+    const [x, y, z] = estadoSol(this.cena.hora, this.cena.rumo).dir
+    const sol = { azim: Math.round((Math.atan2(x, -z) * 180) / Math.PI), elev: Math.round((Math.asin(y) * 180) / Math.PI) }
+    const chave = `${this.ceu}|${sol.azim}|${sol.elev}`
+    if (chave === this.ceuChave) return
+    this.ceuEspera = window.setTimeout(() => {
+      this.ceuChave = chave
+      const t = texturaCeu(THREE, c, { largura: 1024, sol })
+      this.ceuTex?.dispose()
+      this.ceuTex = t
+      this.scene.background = t
+      this.sujo = true
+    }, this.ceuTex ? 150 : 0)
   }
 
   /** PNG do quadro atual (miniatura do cenário). */
   foto(): string {
-    virarPlacas(this.scene, this.camera)
-    this.renderer.render(this.scene, this.camera)
-    return this.canvas.toDataURL('image/png')
+    virarLista(this.placas, this.camera)
+    this.renderer.shadowMap.needsUpdate = true
+    this.pos.render(this.scene, this.camera)
+    return this.canvas.toDataURL('image/png')   // logo depois de desenhar: o buffer ainda está lá
   }
 
   descartar() {
@@ -384,16 +498,34 @@ export class Visor {
     this.ro.disconnect()
     this.controles.dispose()
     descartar(this.scene)
+    for (const { g } of this.paredes.values()) liberarTudo(g)
+    this.paredes.clear()
+    clearTimeout(this.ceuEspera)
+    this.ceuTex?.dispose()
+    this.pos.descartar()
     this.renderer.dispose()
   }
 }
 
-/** Libera geometrias (materiais do montador são compartilhados e ficam). */
+/** Peças da prévia (verde = cabe, vermelho = não cabe): as mesmas o tempo todo. */
+const CUBO = new THREE.BoxGeometry(1, 1, 1)
+CUBO.userData.compartilhado = true
+const PREVIA_OK = new THREE.MeshBasicMaterial({ color: '#8fe04a', transparent: true, opacity: 0.35, depthWrite: false })
+const PREVIA_ERRO = new THREE.MeshBasicMaterial({ color: '#ff3d55', transparent: true, opacity: 0.35, depthWrite: false })
+
+/** Libera geometrias (materiais do montador são compartilhados e ficam) e o mapa de sombra das luzes (antes ficava na placa de vídeo a cada remontagem). */
 function descartar(o: THREE.Object3D) {
   o.traverse((x) => {
     const m = x as THREE.Mesh
     if (m.geometry && !m.geometry.userData.compartilhado) m.geometry.dispose()
+    if ((x as THREE.InstancedMesh).isInstancedMesh) (x as THREE.InstancedMesh).dispose()   // matrizes das instâncias
+    const l = x as THREE.Light
+    if (l.isLight) { l.shadow?.dispose(); l.dispose() }
   })
+}
+/** Libera mesmo as geometrias marcadas como compartilhadas (paredes que saíram do cache). */
+function liberarTudo(o: THREE.Object3D) {
+  o.traverse((x) => { const m = x as THREE.Mesh; if (m.geometry) m.geometry.dispose() })
 }
 
 const translucidos = new WeakMap<THREE.Material, THREE.Material>()
