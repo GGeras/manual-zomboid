@@ -177,6 +177,7 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
     const real = op.modelo?.(o)
     let altura = marcador(o.categoria).altura
     if (real) {
+      real.scale.setScalar(o.escala ?? 1)   // tamanho escolhido na Sandbox, igual nos 3 eixos (a base continua no chão)
       g.add(real)
       altura = new THREE.Box3().setFromObject(real).max.y
     } else {
