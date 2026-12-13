@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 13/12 Bruno: EP44: voz real nova (ElevenLabs Tygas 13/12, 2:03, tempos alinhados).
 - 13/12 Bruno: EP44: sem "olhar para os lados" no vídeo inteiro (Bob_LookLeft/Right abaixava o corpo e lia como sentar); no lugar, personagem parado (mesmo tempo).
 - 13/12 Bruno: EP44 refinamento: giro sempre pelo lado mais curto (fim do 360° na cena 10), "olhar" só com a cabeça (clipes do jogo Bob_LookLeft/Right, sem girar o corpo), cena 2 sem virar e voltar, desconforto = puxar a roupa e bufar (sem alongar/bocejo), viradas mais calmas; modais: 0% em vermelho na aba Proteção, textos do jogo (Calor Desconfortável, Carga Pesada, "desconfortável e infeliz"), cabeçalho maior no comparativo.
 - 13/12 Bruno: Câmeras › Configurações: J/K andam pelos pontos (Shift = só pendentes), definido (Shift+A) abre o próximo pendente.
