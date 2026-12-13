@@ -352,25 +352,25 @@
    "camera": "marco",
    "marco": "balde",
    "fixo": true,
-   "angulo": 1.437,
+   "angulo": -1.75,
    "dist": [
-    3.2,
-    2.9
+    2.9,
+    2.6
    ],
    "altura": [
-    0.95,
-    0.85
+    0.9,
+    0.8
    ],
    "alvoY": [
-    0.75,
-    0.6
+    0.7,
+    0.55
    ],
    "lente": [
     50,
     46
    ],
    "mao": 0.004,
-   "nota": "v8 (Bruno, 00:42): de baixo, do lado do balde d'água: ele termina de olhar em volta, vira para o fogo, dá um passo, abaixa e pega o balde"
+   "nota": "v9 (Bruno, 00:43): do lado ESQUERDO dele (a mão que pega e o balde à vista), de baixo: vira para o fogo, abaixa, pega o balde pela alça e levanta com ele pendurado"
   },
   {
    "t": 45.8,
