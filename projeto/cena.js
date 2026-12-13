@@ -80,7 +80,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     else (lugar = CN[cena.lugar](x + .5 + Math.floor((cena.largura || 1) / 2), z + .5 + Math.floor((cena.profundidade || 1) / 2)).C).show();
   }
   const C = TL.cena(x + .5, z + .5);   // ladrilho (i, j) da cena ocupa [i, i+1) como na Sandbox
-  const anims = [];
+  const anims = [], pessoas = {};
 
   // pisos: uma chamada por textura e andar (mesma variação por ladrilho da Sandbox)
   const grupos = new Map();
@@ -128,14 +128,15 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     else if (c.como === 'codigo') pecaDeCodigo(c.peca, C, cx, cz, CN, SETS, VG);
     else if (c.como === 'roupa') { const g = new THREE.Group(), p = PZ.pecaDeRoupa(c.malha, c.tex); g.add(p); g.updateMatrixWorld(true); p.position.y = -new THREE.Box3().setFromObject(g, true).min.y; por(g, FRENTE.pessoa); }
     else if (c.como === 'porta') por(PZ.porta(c.chave), FRENTE.malha);
-    else if (c.como === 'veiculo') por(PZ.vehicle(c.tipo, 'vermelho'), FRENTE.veiculo);
+    else if (c.como === 'veiculo') por(PZ.vehicle(c.tipo, o.cor || 'vermelho'), FRENTE.veiculo);   // o.cor (13/12): pintura do carro na cena ('#rrggbb' ou faixa da PALETA_VEICULO)
     else if (c.como === 'animal') {
       const a = por(PZ.animalPZ(c.malha, 1.94 * c.escala, c.raca || null), FRENTE.animal);
       const clip = anim?.como === 'pose' && anim.de === 'animal' ? anim.clip : c.clips + '_idle';
       anims.push(f => PZ.animalClip(a, clip, f, true));
-    } else if (c.como === 'zumbi' || c.como === 'sobrevivente') {
+    } else if (c.como === 'zumbi' || c.como === 'sobrevivente' || c.como === 'personagem') {
       const zumbi = c.como === 'zumbi';
-      const h = zumbi ? Z[c.n] : SOBREV;
+      // personagem de curta (pz.js PERSONAGENS): um humanPZ próprio por cena; o S do engine some para não aparecer junto
+      const h = zumbi ? Z[c.n] : c.como === 'personagem' ? (pessoas[c.chave] ||= (SOBREV.g.visible = false, PZ.humanPZ(PZ.PERSONAGENS[c.chave], scene))) : SOBREV;
       const clip = anim?.como === 'pose' && anim.de !== 'animal' ? anim.clip : (zumbi ? 'z_idle' : 's_idle');
       anims.push(f => { h.g.visible = true; if (!zumbi) { const com = !anim; if (h.bat) h.bat.visible = com; if (h.hammer) h.hammer.visible = false; } pose(h, { x: x + .5 + cx, z: z + .5 + cz, ry: FRENTE.pessoa + giro(o.rot), clip: [clip, f, true] }); h.g.position.y += y; });
     } else faltando.push(o.item);
