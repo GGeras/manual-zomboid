@@ -16,7 +16,7 @@
    "arquivo": "out/heli-voz/{id}.wav"
   },
   "b": {
-   "estilo": "sussurro",
+   "estilo": "pensamento",
    "arquivo": "out/heli-voz/{id}.wav"
   }
  },
@@ -148,18 +148,19 @@
   },
   {
    "t": 20.0,
-   "camera": "longe",
-   "dist": [
-    7.2,
-    6.2
+   "camera": "marco",
+   "marco": "clareira",
+   "fixo": true,
+   "angulo": -2.705,
+   "dist": 2.62,
+   "altura": 2.68,
+   "alvoY": [
+    0.55,
+    0.65
    ],
-   "altura": [
-    3.1,
-    3.6
-   ],
-   "alvoY": 1.1,
-   "lente": 34,
-   "nota": "por trás dele, meio aberto: imóvel no escuro, a fogueira e a cabana ao lado"
+   "lente": 86,
+   "mao": 0,
+   "nota": "v6 (Bruno): câmera de segurança na quina de cima da cabana (sob o beiral), parada, grande-angular: ele pequeno olhando o céu"
   },
   {
    "t": 21.8,
@@ -201,15 +202,31 @@
      30,
      0.6,
      0
-    ],
-    [
-     36,
-     36,
-     0,
-     -0.27
     ]
    ],
    "nota": "pelos olhos dele: o céu vazio; o mato mexe, ele vira e olha a mata escura"
+  },
+  {
+   "t": 31.0,
+   "camera": "marco",
+   "marco": "mata",
+   "fixo": true,
+   "angulo": 4.382,
+   "dist": [
+    7.6,
+    7.25
+   ],
+   "altura": 1.68,
+   "alvoY": [
+    1.1,
+    1.2
+   ],
+   "lente": [
+    30,
+    21
+   ],
+   "mao": 0.004,
+   "nota": "v6 (Bruno: \"ênfase: ele vê o zumbi vindo ao fundo, só a silhueta\"): por cima do ombro dele, lente longa fechando devagar na silhueta que sai da neblina"
   },
   {
    "t": 32.2,
@@ -309,35 +326,62 @@
    "voz": "b",
    "t": 5.0,
    "texto": "Anoiteceu... eles já deviam ter chegado com o carro.",
-   "layout": "anoiteceu... / eles já deviam ter chegado / com o carro.:g"
+   "layout": "anoiteceu... / eles já deviam ter chegado / com o carro.:g",
+   "pos": [
+    540,
+    560
+   ],
+   "cor": "F3E2C2"
   },
   {
    "id": "a7",
    "voz": "a",
    "t": 9.6,
    "texto": "Esse barulho... é o carro?",
-   "layout": "Esse / barulho... / é o CARRO?:g"
+   "layout": "Esse / barulho... / é o CARRO?:g",
+   "pos": [
+    540,
+    1640
+   ],
+   "contorno": 3
   },
   {
    "id": "a8",
    "voz": "a",
    "t": 14.2,
    "texto": "Não... não, não...",
-   "layout": "~ Não... / não, não...:g"
+   "layout": "~ Não... / não, não...:g",
+   "pos": [
+    540,
+    600
+   ],
+   "cor": "D3E2F6",
+   "contorno": 3
   },
   {
    "id": "a9",
    "voz": "a",
    "t": 27.2,
    "texto": "Vai embora... vai trazer eles pra cá.",
-   "layout": "~ Vai embora... / vai trazer eles / pra cá.:g"
+   "layout": "~ Vai embora... / vai trazer eles / pra cá.:g",
+   "pos": [
+    540,
+    1660
+   ],
+   "cor": "D3E2F6",
+   "contorno": 3
   },
   {
    "id": "b1",
    "voz": "b",
    "t": 37.8,
    "texto": "E não foi só ele que ouviu.",
-   "layout": "e não foi só ele / que ouviu.:G"
+   "layout": "e não foi só ele / que ouviu.:G",
+   "pos": [
+    540,
+    1560
+   ],
+   "cor": "E9DCD6"
   }
  ]
 }

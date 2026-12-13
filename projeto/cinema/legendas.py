@@ -9,6 +9,9 @@
 # Estilos de voz ("vozes" no plano):
 #   firme    — embaixo, no centro, Segoe UI Semibold (Black nas palavras de impacto): impacto bate seco no pico da sílaba forte.
 #   sussurro — mais acima e à direita, Constantia itálico: sempre rasteja, fantasma vermelho nas palavras grandes.
+#   pensamento — o sussurro em Constantia NEGRITO itálico, maior e com contorno escuro (Bruno 13/12, Helicóptero v6: "maior e mais grossa").
+# Legenda por take (Helicóptero v6, Bruno: "posição/formato/tamanho/cor pensado para cada take"): na fala, opcionais
+#   "pos": [x, y_base] (1080×1920) · "escala": k no tamanho · "cor": "RRGGBB" da letra · "contorno": px de borda escura.
 import os, json, shutil, subprocess, sys
 
 def ts(t):
@@ -25,15 +28,17 @@ def ts(t):
 #   Uma frase por vez na tela (a próxima voz corta a anterior), como num edit. O grito é a única tremida.
 from PIL import ImageFont
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools')); from palavras_tempo import palavras as palavras_tempo   # tempo de cada palavra medido no áudio
-FONTES = {'seguisb.ttf': 'Segoe UI Semibold', 'seguibl.ttf': 'Segoe UI Black', 'constani.ttf': 'Constantia'}
+FONTES = {'seguisb.ttf': 'Segoe UI Semibold', 'seguibl.ttf': 'Segoe UI Black', 'constani.ttf': 'Constantia', 'constanz.ttf': 'Constantia'}
 WIN = os.path.join(os.environ.get('WINDIR', 'C:/Windows'), 'Fonts')
 
 TAM = {'firme': {'p': 52, 'n': 72, 'g': 124, 'G': 172, 'H': 196},
-       'sussurro': {'p': 54, 'n': 74, 'g': 118, 'G': 160, 'H': 196}}
-POS = {'firme': (540, 1470), 'sussurro': (590, 1170)}   # centro x e base y do bloco (1080×1920)
+       'sussurro': {'p': 54, 'n': 74, 'g': 118, 'G': 160, 'H': 196},
+       'pensamento': {'p': 74, 'n': 92, 'g': 136, 'G': 176, 'H': 204}}
+POS = {'firme': (540, 1470), 'sussurro': (590, 1170), 'pensamento': (560, 1170)}   # centro x e base y do bloco (1080×1920)
 
 def fonte(voz, cl):
     if voz == 'sussurro': return 'Constantia', 'constani.ttf'
+    if voz == 'pensamento': return 'Constantia', 'constanz.ttf'
     return ('Segoe UI Black', 'seguibl.ttf') if cl in 'gG' else ('Segoe UI Semibold', 'seguisb.ttf')
 
 _cache = {}
@@ -73,16 +78,17 @@ def montar(voz, fala):
         toks = [(w.rsplit(':', 1) if ':' in w else (w, 'p')) for w in r.lstrip('<> ').split()]
         rows.append((dx, toks))
     assert sum(len(t) for _, t in rows) == len(txt.split()), txt
-    fsp = 2 if voz == 'sussurro' else 1
-    out = []; alturas = [max(TAM[voz][c] for _, c in t) for _, t in rows]
+    fsp = 1 if voz == 'firme' else 2
+    k = fala.get('escala', 1); out = []; alturas = [max(TAM[voz][c] for _, c in t) * k for _, t in rows]
     total = sum(alturas) * .92
     if fala.get('centro'): cx, ybase = 540, 960 + total / 2                # toma o meio da tela
+    elif fala.get('pos'):  cx, ybase = fala['pos']                         # posição pensada para o take
     else:                  cx, ybase = POS[voz]                             # firme: embaixo, acima da faixa de botões; sussurro: acima e à direita
     y = ybase - total
     for (dx, toks), h in zip(rows, alturas):
         y += h * .92
-        esp = [largura(fonte(voz, c)[1], TAM[voz][c], ' ') for _, c in toks]
-        ws = [largura(fonte(voz, c)[1], TAM[voz][c], w, fsp) for w, c in toks]
+        esp = [largura(fonte(voz, c)[1], TAM[voz][c] * k, ' ') for _, c in toks]
+        ws = [largura(fonte(voz, c)[1], TAM[voz][c] * k, w, fsp) for w, c in toks]
         W = sum(ws) + sum(esp[1:]); x = cx + dx - W / 2
         for i, ((w, c), lw) in enumerate(zip(toks, ws)):
             if i: x += esp[i]
@@ -119,12 +125,14 @@ def main():
         est = 'A' if ele else 'B'
         sai_ms = 110 if ele else 380
         for j, ((w, c, x, y), (_, wi, wf, wp)) in enumerate(zip(lay, pw)):
-            fn, _ = fonte(voz, c); fs = TAM[voz][c]; x, y = round(x), round(y)
+            fn, _ = fonte(voz, c); fs = round(TAM[voz][c] * fala.get('escala', 1)); x, y = round(x), round(y)
             d0 = ms(wi - 2 / 24 - a0)                               # entra 2 quadros antes do som
             dw = max(ms(wf - wi), 90)                               # quanto a palavra dura na fala
             dp = max(ms(wp - a0), d0 + 60)                          # sílaba forte
             nxt = ms(pw[j + 1][1] - 2 / 24 - a0) if j + 1 < len(pw) else None
-            base = f'\\an2\\fn{fn}\\fs{fs}\\pos({x},{y})'
+            cor = fala.get('cor'); bord = fala.get('contorno', 3 if voz == 'pensamento' else 0)
+            estilo_k = ('\\b1\\i1' if voz == 'pensamento' else '') + (f'\\1c&H{cor[4:6]}{cor[2:4]}{cor[0:2]}&' if cor else '') + (f'\\bord{bord}\\3c&H0A0806&' if bord else '')
+            base = f'\\an2\\fn{fn}\\fs{fs}{estilo_k}\\pos({x},{y})'
             foco = f'\\t({nxt},{nxt + 160},\\1a&H38&)' if nxt is not None and c in 'pn' else ''   # a que já passou baixa
             if ele:
                 fsp = 1
@@ -145,7 +153,7 @@ def main():
                 ent = f'\\alpha&HFF&\\blur9\\fsp14\\fscx112\\fscy112\\t({d0},{d0 + dur},0.5,\\alpha&H00&\\blur0.5\\fsp{fsp}\\fscx100\\fscy100)'
                 sai = f'\\t({D - sai_ms},{D},\\alpha&HFF&\\blur9\\fsp6)'
             corpo = f'{{{base}\\fsp{fsp}{ent}{foco}{sai}}}{w}'
-            sombra = (corpo.replace(f'\\pos({x},{y})', f'\\pos({x},{y + 5})').replace('\\alpha&H00&', '\\alpha&H5A&').replace('\\1a&H38&', '\\1a&H90&')
+            sombra = (corpo.replace(f'\\1c&H{cor[4:6]}{cor[2:4]}{cor[0:2]}&' if cor else '\x00', '').replace(f'\\pos({x},{y})', f'\\pos({x},{y + 5})').replace('\\alpha&H00&', '\\alpha&H5A&').replace('\\1a&H38&', '\\1a&H90&')
                       .replace('\\blur0.5', '\\blur12').replace('\\blur0.4', '\\blur12').replace('{\\an2', '{\\1c&H000000&\\blur12\\an2', 1))
             ev.append(linha(1, a0, fim, est, sombra))
             ev.append(linha(3, a0, fim, est, corpo))
