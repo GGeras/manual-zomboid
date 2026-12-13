@@ -17,7 +17,7 @@ import { TEXTURAS_PAREDE, TEXTURAS_PISO } from '../sandbox/montador'
 import { Miniatura, MiniaturaItem } from '../sandbox/miniatura'
 import { PainelCatalogo, Texturas } from '../sandbox/painel'
 import { estadoSol, formatarHora, NASCER, POR } from '../sandbox/sol'
-import { animacoesDaFigura, aoCarregarSprite, carregarLugar, modeloDoItem, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
+import { animacoesDaFigura, aoCarregarSprite, aquecer, carregarLugar, modeloDoItem, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
 import { ALTURA_ANDAR } from '../sandbox/montador'
 import { fonteDeLuz } from '../sandbox/luzes'
 import { Visor, type ModoAlca, type Ponto, type Previa } from '../sandbox/visor'
@@ -55,11 +55,32 @@ type Arrasto =
 
 const chaveModelo = (id: string, anim?: string) => (anim ? `${id}|${anim}` : id)
 
+/** Cenário em andamento guardado no navegador: trocar de aba (Catálogo, Mapas…) ou recarregar não perde o trabalho. */
+const K_ANDAMENTO = 'mz:sandbox-andamento'
+type Andamento = { id: string; cena: string; salva: boolean; andar: number }
+function lerAndamento(): { id: string; cena: Cena; salva: boolean; andar: number } | null {
+  try {
+    const a = JSON.parse(localStorage.getItem(K_ANDAMENTO) ?? 'null') as Andamento | null
+    return a ? { id: a.id, cena: lerCena(a.cena), salva: a.salva, andar: a.andar } : null
+  } catch { return null }
+}
+
+/** Geometria de modelo e lugar é do catálogo (mesma da fonte): a remontagem não a libera, senão tudo subia de novo à placa de vídeo a cada edição. */
+function fixar<T extends THREE.Object3D>(o: T): T {
+  o.traverse((m) => { const g = (m as THREE.Mesh).geometry; if (g) g.userData.compartilhado = true })
+  return o
+}
+
+/** Mesmo ponto para a tela (ladrilho, objeto, borda): mover o mouse dentro do ladrilho não redesenha a página. */
+const mesmoPonto = (a: Ponto | null, b: Ponto | null) => a === b || (!!a && !!b && a.uid === b.uid && a.tile.x === b.tile.x && a.tile.z === b.tile.z
+  && a.vertice.x === b.vertice.x && a.vertice.z === b.vertice.z && a.borda.x === b.borda.x && a.borda.z === b.borda.z && a.borda.lado === b.borda.lado)
+
 export function Sandbox() {
-  const [hist, setHist] = useState<Historico>(() => iniciarHistorico(novaCena()))
+  const [inicio] = useState(lerAndamento)
+  const [hist, setHist] = useState<Historico>(() => iniciarHistorico(inicio?.cena ?? novaCena()))
   const cena = hist.atual
-  const [id, setId] = useState(() => guardar.novoId())
-  const [salvo, setSalvo] = useState<Cena | null>(null)
+  const [id, setId] = useState(() => inicio?.id ?? guardar.novoId())
+  const [salvo, setSalvo] = useState<Cena | null>(() => (inicio?.salva ? inicio.cena : null))
   const [ferr, setFerr] = useState<Ferramenta>('selecionar')
   const [texPiso, setTexPiso] = useState('madeira')
   const [texParede, setTexParede] = useState('siding')
@@ -72,8 +93,9 @@ export function Sandbox() {
   /** onde o objeto cai: canto da base, com o centro sob o ponteiro (livre) ou no tile (encaixe) */
   const base = (p: Ponto, w: number, d: number) => (encaixe ? { x: p.tile.x, z: p.tile.z } : { x: Math.round((p.livre.x - w / 2) * 100) / 100, z: Math.round((p.livre.z - d / 2) * 100) / 100 })
   const [sel, setSel] = useState<string | null>(null)
-  const [andar, setAndar] = useState(0)
-  const [ponto, setPonto] = useState<Ponto | null>(null)
+  const [andar, setAndar] = useState(() => inicio?.andar ?? 0)
+  const [ponto, setPontoBruto] = useState<Ponto | null>(null)
+  const setPonto = useCallback((p: Ponto | null) => setPontoBruto((a) => (mesmoPonto(a, p) ? a : p)), [])
   /** acoes: o móvel não coube e há lugar perto (em cima ou ao lado) */
   const [toast, setToast] = useState<{ t: string; ok?: boolean; acoes?: { rotulo: string; fazer: () => void }[] } | null>(null)
   const setMsg = useCallback((t: string | null) => setToast(t ? { t } : null), [])
@@ -101,12 +123,23 @@ export function Sandbox() {
     setHist((h) => registrar(h, c))
   }, [])
 
-  // visor
+  // visor (+ adianta os índices que toda cena usa; a câmera do cenário em andamento volta)
   useEffect(() => {
     const v = new Visor(canvas.current!)
     visor.current = v
+    aquecer()
+    const cam = inicio?.cena.camera
+    if (cam) setTimeout(() => v.usarCamera(cam), 0)
+    if (inicio && (inicio.cena.pisos.length || inicio.cena.paredes.length || inicio.cena.objetos.length)) setToast({ t: `“${inicio.cena.nome}” continua de onde parou`, ok: true })
     return () => { v.descartar(); visor.current = null }
-  }, [])
+  }, [])   // eslint-disable-line react-hooks/exhaustive-deps
+  // guarda o andamento meio segundo depois de cada mudança
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try { localStorage.setItem(K_ANDAMENTO, JSON.stringify({ id, cena: JSON.stringify(cena), salva: salvo === cena, andar } satisfies Andamento)) } catch { /* cheio: só nesta aba */ }
+    }, 500)
+    return () => clearTimeout(t)
+  }, [cena, id, salvo, andar])
   // malhas do jogo: baixa sob demanda; enquanto não chega (ou não existe), fica o marcador
   const [modelos, setModelos] = useState<ReadonlyMap<string, THREE.Object3D | null>>(new Map())
   const pedidos = useRef(new Set<string>())
@@ -140,9 +173,30 @@ export function Sandbox() {
   const [spritesVersao, setSpritesVersao] = useState(0)
   useEffect(() => aoCarregarSprite(() => setSpritesVersao((v) => v + 1)), [])
 
+  // cada objeto da cena tem a sua cópia do modelo, que volta pronta na próxima montagem (antes: cópia nova de tudo a cada edição)
+  const copias = useRef(new Map<string, { fonte: THREE.Object3D; copia: THREE.Object3D }>())
+  // o lugar pronto (milhares de peças) é copiado uma vez só
+  const lugarCopia = useMemo(() => (lugarPronto ? { nome: lugarPronto.nome, obj: fixar(lugarPronto.obj.clone()) } : null), [lugarPronto])
   useEffect(() => {
-    visor.current?.atualizar(cena, andar, { selecionado: sel, modelo: (o) => (modelos.get(chaveModelo(o.item, o.anim)) ?? modelos.get(o.item))?.clone() ?? null, sprite: spriteTile, lugar: (n) => (lugarPronto?.nome === n ? lugarPronto.obj.clone() : null) })
-  }, [cena, andar, sel, modelos, spritesVersao, lugarPronto])
+    const vivos = new Set<string>()
+    visor.current?.atualizar(cena, andar, {
+      modelo: (o) => {
+        const m = modelos.get(chaveModelo(o.item, o.anim)) ?? modelos.get(o.item)
+        if (!m) return null
+        vivos.add(o.uid)
+        const c = copias.current.get(o.uid)
+        if (c?.fonte === m) return c.copia
+        const copia = fixar(m.clone())
+        copias.current.set(o.uid, { fonte: m, copia })
+        return copia
+      },
+      sprite: spriteTile,
+      lugar: (n) => (lugarCopia?.nome === n ? lugarCopia.obj : null),
+    })
+    for (const k of copias.current.keys()) if (!vivos.has(k)) copias.current.delete(k)
+  }, [cena, andar, modelos, spritesVersao, lugarCopia])
+  // selecionar não remonta a cena: só o contorno e a alça
+  useEffect(() => { visor.current?.selecionar(sel) }, [sel, cena])
   // alça 3D: só com Selecionar; o fim do arrasto grava posição, altura e giro (com histórico)
   useEffect(() => { visor.current?.usarAlca(ferr === 'selecionar' ? alca : null, encaixe) }, [alca, encaixe, ferr, sel])
   useEffect(() => {
@@ -244,10 +298,23 @@ export function Sandbox() {
     visor.current?.mostrarPrevia(previa(p))
   }
 
+  // o navegador manda vários movimentos por quadro: só o último vira raio, ponto e prévia
+  const movimento = useRef<{ x: number; y: number } | null>(null)
+  const quadroMov = useRef(0)
+  const previaRef = useRef(previa)
+  previaRef.current = previa
+  useEffect(() => () => cancelAnimationFrame(quadroMov.current), [])
   function onMove(e: React.PointerEvent) {
-    const p = visor.current?.apontar(e) ?? null
-    setPonto(p)
-    visor.current?.mostrarPrevia(previa(p))
+    movimento.current = { x: e.clientX, y: e.clientY }
+    if (quadroMov.current) return
+    quadroMov.current = requestAnimationFrame(() => {
+      quadroMov.current = 0
+      const m = movimento.current
+      if (!m) return
+      const p = visor.current?.apontar({ clientX: m.x, clientY: m.y }) ?? null
+      setPonto(p)
+      visor.current?.mostrarPrevia(previaRef.current(p))
+    })
   }
 
   function onUp(e: React.PointerEvent) {
@@ -483,7 +550,7 @@ export function Sandbox() {
             aria-label={`Visor do cenário. Ferramenta: ${FERRAMENTAS.find((f) => f.id === ferr)?.nome}. Enter usa a ferramenta no centro da vista; ? mostra os atalhos.`}
             onContextMenu={(e) => e.preventDefault()}
             onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
-            onPointerLeave={() => { setPonto(null); if (!arrasto.current) visor.current?.mostrarPrevia(null) }}
+            onPointerLeave={() => { movimento.current = null; setPonto(null); if (!arrasto.current) visor.current?.mostrarPrevia(null) }}
           />
           {quadro && (
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -598,7 +665,7 @@ export function Sandbox() {
           )}
 
           {/* propriedades */}
-          <div className={`border-t border-borda bg-chao/40 p-3 text-sm ${objSel || (ferr === 'objeto' && item) ? '' : 'hidden'}`}>
+          <div className={`max-h-[55%] shrink-0 overflow-y-auto border-t border-borda bg-chao/40 p-3 text-sm ${objSel || (ferr === 'objeto' && item) ? '' : 'hidden'}`}>
             {objSel ? (
               <div className="space-y-2">
                 <div className="flex items-center gap-2.5">

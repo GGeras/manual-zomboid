@@ -1,8 +1,10 @@
 /** Catálogo de configurações dos vídeos 3D: cada ponto a especificar, trabalhar e definir. */
-import { useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../auth'
 import { Vazio } from '../componentes/ui'
-import { useAcoesCatalogo, useNotas } from '../dados'
+import { prefetchNotas, useAcoesCatalogo, useNotas } from '../dados'
 import type { ItemCatalogo } from '../tipos'
 import { SITUACOES, pontosDoCatalogo, type Ponto, type Situacao } from '../videoPontos'
 
@@ -27,14 +29,29 @@ function Marca({ s }: { s: Situacao }) {
 
 export function ConfiguracoesVideo({ itens }: { itens: ItemCatalogo[] }) {
   const pontos = useMemo(() => pontosDoCatalogo(itens), [itens])
-  const [area, setArea] = useState<string | null>(null)
-  const [situacao, setSituacao] = useState<Situacao | null>(null)
-  const [busca, setBusca] = useState('')
-  const [aberto, setAberto] = useState<string | null>(null)
-  const lista = pontos.filter((p) => (!area || p.area === area) && (!situacao || p.situacao === situacao)
-    && (!busca || sem(`${p.nome} ${p.pergunta} ${p.definicao}`).includes(sem(busca))))
+  // filtros e ponto aberto ficam no endereço: voltar à aba (ou recarregar) devolve a mesma vista
+  const [q, setQ] = useSearchParams()
+  const area = q.get('area')
+  const situacao = q.get('sit') as Situacao | null
+  const aberto = q.get('ponto')
+  const [busca, setBuscaBruta] = useState(() => q.get('q') ?? '')
+  const buscaAdiada = useDeferredValue(busca)
+  const mudar = (k: string, v: string | null) => setQ((a) => { const n = new URLSearchParams(a); if (v) n.set(k, v); else n.delete(k); return n }, { replace: true })
+  const setArea = (v: string | null) => mudar('area', v)
+  const setSituacao = (v: Situacao | null) => mudar('sit', v)
+  const setAberto = (v: string | null) => mudar('ponto', v)
+  const setBusca = (v: string) => { setBuscaBruta(v); mudar('q', v || null) }
+  const textos = useMemo(() => new Map(pontos.map((p) => [p.item.id, sem(`${p.nome} ${p.pergunta} ${p.definicao}`)])), [pontos])
+  const lista = useMemo(() => {
+    const b = sem(buscaAdiada)
+    return pontos.filter((p) => (!area || p.area === area) && (!situacao || p.situacao === situacao) && (!b || textos.get(p.item.id)!.includes(b)))
+  }, [pontos, area, situacao, buscaAdiada, textos])
   const ponto = pontos.find((p) => p.item.id === aberto) ?? null
-  const areas = [...new Set(pontos.map((p) => p.area))]   // já vêm ordenados por área
+  const areas = useMemo(() => [...new Set(pontos.map((p) => p.area))], [pontos])   // já vêm ordenados por área
+  // passar o mouse num ponto já traz as anotações dele: abrir fica sem espera
+  const qc = useQueryClient()
+  const espera = useRef(0)
+  const antecipar = (id: string) => { clearTimeout(espera.current); espera.current = window.setTimeout(() => prefetchNotas(qc, id), 120) }
   if (!pontos.length) return <Vazio>Os pontos entram na Central na próxima sincronização do catálogo.</Vazio>
 
   const linhaArea = (nome: string | null) => {
@@ -71,6 +88,7 @@ export function ConfiguracoesVideo({ itens }: { itens: ItemCatalogo[] }) {
                   {lista.filter((p) => p.area === a).map((p) => (
                     <li key={p.item.id} className="min-w-0">
                       <button onClick={() => setAberto(p.item.id)} aria-pressed={aberto === p.item.id}
+                        onPointerEnter={() => antecipar(p.item.id)} onPointerLeave={() => clearTimeout(espera.current)}
                         className={`flex h-full w-full flex-col gap-1.5 rounded-lg border bg-chao p-3 text-left ${aberto === p.item.id ? 'border-osso' : 'border-borda hover:border-osso-2'}`}>
                         <Marca s={p.situacao} />
                         <b className="leading-tight">{p.nome}</b>
@@ -130,7 +148,7 @@ function Detalhe({ ponto, onFechar }: { ponto: Ponto; onFechar: () => void }) {
               <p className={n.resolvida ? 'text-apagado line-through' : ''}>{n.nota}</p>
               <p className="hud flex gap-3 text-apagado">
                 <span>{n.autor_nome} · {new Date(n.criado_em).toLocaleDateString('pt-BR')}</span>
-                <button className="underline hover:text-osso" onClick={() => acoes.resolver.mutate({ id: n.id, resolvida: !n.resolvida })}>{n.resolvida ? 'reabrir' : 'resolver'}</button>
+                <button className="underline hover:text-osso" onClick={() => acoes.resolver.mutate({ id: n.id, resolvida: !n.resolvida, itemId: ponto.item.id })}>{n.resolvida ? 'reabrir' : 'resolver'}</button>
               </p>
             </li>
           ))}
