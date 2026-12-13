@@ -9,7 +9,7 @@ import { THREE, PZ, pose, S, Z, U, livre, camP, scene, hemi, sun, puff } from '.
 import { run } from './ep3d.js';
 import { criarCameras, takesDoPlano } from './cinema/cameras.js';
 import { fpCamera } from './tiles.js';
-import { montarSandbox } from './cena.js';
+import { montarSandbox, PAREDES } from './cena.js';
 const { clamp, lerp } = U;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -22,6 +22,10 @@ PALCO.forEach(c => { if (!c.isLight) c.visible = false; });   // palco padrão d
 const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
 const CENA = await ler('./assets/sandbox/ferroVelhoCurta.cena.json');
 CENA.objetos = CENA.objetos.filter(o => !/^(personagem|zumbi)\./.test(o.item)); delete CENA.clima;
+// rev. 4: o muro do mapa (chapa_ondulada = industry_trucks_01_34/35) é o desenho de uma PORTA DE GARAGEM do jogo (GarageDoor) repetida:
+// errado. Ferro-velho do jogo é cercado de alambrado: fencing_01_56 (WallNTrans) e fencing_01_58 (WallWTrans), dá para ver o deserto através
+PAREDES.alambrado = { nome: 'Alambrado', grupo: 'Metal', w: 'fencing_01_58', n: 'fencing_01_56', jw: null, jn: null, pw: null, pn: null, cor: '#8b8b86' };
+CENA.paredes.forEach(p => { if (p.tex === 'chapa_ondulada') p.tex = 'alambrado'; });
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const W = (i, j) => ({ x: X0 + .5 + i, z: Z0 + .5 + j });   // ladrilho da Sandbox → mundo (o mesmo do cena.js)
 // rev. 3 (luz): os pisos e paredes do mapa eram MeshBasic tingidos (sem luz nem sombra: imagem chapada). Agora recebem a luz do sol e as sombras
@@ -33,16 +37,58 @@ const acender = () => MAPA.C.G.traverse(o => { const m = o.material; if (!m || !
     n.color.copy(m.color); MATL.set(m, n); }
   o.material = n; o.receiveShadow = true; if (o.geometry && o.geometry.type === 'BoxGeometry') o.castShadow = true; });
 acender();
-// rev. 3: a bateria do catálogo saía com 58 cm (o dobro de uma bateria de carro): volta ao tamanho real
-CENA.objetos.filter(o => o.item === 'modelo.carbattery').forEach(o => MAPA.C.G.children.forEach(g => { if (Math.hypot(g.position.x - o.x, g.position.z - o.z) < .02) g.scale.setScalar(.55); }));
+// alambrado: arame fino, o deserto aparece através (com mipmap o arame some ao longe como no jogo, em vez de virar um muro escuro)
+{ const vistos = new Set(); MAPA.C.G.traverse(o => { if (!o.isMesh || !/^fencing_01_/.test(o.userData.tile || '')) return; o.castShadow = true; o.renderOrder = 2; const m = o.material; if (vistos.has(m)) return; vistos.add(m);
+  m.transparent = true; m.alphaTest = .02; m.depthWrite = false; m.color.setScalar(1.35); m.map.generateMipmaps = true; m.map.minFilter = THREE.LinearMipmapLinearFilter; m.map.anisotropy = 8; m.map.needsUpdate = true; m.needsUpdate = true; }); }
 let CARRO = null; MAPA.C.G.traverse(o => { if (o.userData && o.userData.kind === 'carnormalsmash_front' && Math.abs(o.position.z - 12.5) < .2) CARRO = o; });
+// rev. 4 ("objetos brilhando, ignorando a luz"): os itens do jogo vêm com a própria textura acesa a 20% (emissiveMap, para não sumirem no escuro
+// dos episódios); ao sol baixo e na sombra isso fazia o galão, a caixa de ferramentas e as peças brilharem. Aqui só o sol e o céu iluminam
+// (os faróis do carro, userData.lm, continuam acendendo no alarme)
+const LUZES = new Set(); MAPA.C.G.traverse(o => { if (o.userData && o.userData.lm) LUZES.add(o.userData.lm); });
+MAPA.C.G.traverse(o => { const m = o.material; if (m && m.emissive && !LUZES.has(m) && m.emissiveMap) { m.emissiveIntensity = 0; m.needsUpdate = true; } });
+// rev. 4 ("proporção fora de escala"): as malhas de item do jogo entram no tamanho do ícone de chão do jogo, maiores que o objeto real (roda com
+// 1,1 m, caixa de ferramentas com 78 cm, ratos com 1 m, gerador com 1,2 m). Cada peça volta à maior medida real (m), só diminui
+const REAL = { 'objeto.gascan': .42, 'objeto.gascan_ground': .45, 'objeto.jerrycan': .47, 'objeto.toolbox_ground': .5, 'objeto.wheel': .64, 'objeto.lugwrench': .5,
+  'objeto.pipewrench': .45, 'objeto.carbatterycharger': .38, 'objeto.tirepump': .62, 'modelo.carjack': .72, 'modelo.cardoor': 1.15, 'modelo.carseat': 1.05,
+  'objeto.engineparts': .6, 'modelo.generator': .7, 'objeto.biggastank': .95, 'objeto.gastank': .8, 'objeto.propanetank': .46, 'modelo.radio_black': .32,
+  'objeto.smashedbottle': .26, 'modelo.beerbottle': .25, 'animal.rat': .32, 'animal.rat-white': .32, 'objeto.w_hammer': .33, 'objeto.w_blowtorch': .3,
+  'objeto.w_hacksaw': .45, 'objeto.w_crowbar': .75, 'objeto.cigpack': .09, 'objeto.beercan_ground': .12, 'objeto.brakedisk': .3, 'objeto.carhood': 1.45,
+  'objeto.cartrunklid': 1.2, 'objeto.calculator': .15, 'modelo.calculator': .15, 'modelo.carbattery': .3, 'objeto.unusablemetal': .8, 'objeto.suspension': .7,
+  'objeto.muffler': 1.0, 'objeto.bowlground': .2, 'objeto.dogfoodbag': .5 };
+{ const usados = new Set(), caixa = new THREE.Box3(), tam = new THREE.Vector3();
+  CENA.objetos.filter(o => REAL[o.item]).forEach(o => { let g = null, bd = .6;
+    MAPA.C.G.children.forEach(c => { if (c.type !== 'Group' || usados.has(c)) return; const d = Math.hypot(c.position.x - o.x, c.position.z - o.z); if (d < bd) { bd = d; g = c; } });
+    if (!g) return; usados.add(g); const r = g.rotation.clone(); g.rotation.set(0, 0, 0); g.updateMatrixWorld(true); caixa.setFromObject(g, true).getSize(tam); g.rotation.copy(r);
+    const k = REAL[o.item] / Math.max(tam.x, tam.y, tam.z); if (k < .95) g.scale.multiplyScalar(k); }); }
+
+// rev. 4: telhado 3D no galpão (o mapa só tem as paredes; vazio por cima). Duas águas de chapa ondulada do jogo: o desenho da parede
+// walls_garage_02_2 endireitado (cada coluna do sprite isométrico sobe até alinhar o topo), com as ondas descendo o caimento; empenas da mesma chapa
+const GALPAO = { x0: 504.97, x1: 517.03, z0: 518.97, z1: 529.03, h: 2.45, sobe: 1.0, beiral: .35 };
+const TELHADO = new THREE.Group(); scene.add(TELHADO);
+{ const img = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = './assets/tiles/walls_garage_02_2.png'; });
+  const c0 = document.createElement('canvas'); c0.width = img.width; c0.height = img.height; const x0 = c0.getContext('2d'); x0.drawImage(img, 0, 0);
+  const d = x0.getImageData(0, 0, img.width, img.height).data, cols = [];
+  for (let x = 0; x < img.width; x++) { let t = -1, b = -1; for (let y = 0; y < img.height; y++) if (d[(y * img.width + x) * 4 + 3] > 200) { if (t < 0) t = y; b = y; } if (t >= 0) cols.push([x, t, b]); }
+  const meio = cols.slice(4, -4), h = Math.min(...meio.map(([, t, b]) => b - t)) - 4, c = document.createElement('canvas'); c.width = meio.length; c.height = h;
+  const cx = c.getContext('2d'); meio.forEach(([x, t], i) => cx.drawImage(img, x, t + 2, 1, h, i, 0, 1, h));
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 8;
+  const mat = new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide, color: '#c9b6a2' });   // chapa velha, um pouco enferrujada
+  const G = GALPAO, zm = (G.z0 + G.z1) / 2, meia = (G.z1 - G.z0) / 2, inc = G.sobe / meia, topo = G.h + G.sobe;
+  // quad em coordenadas do mundo; uv: u = metros ao longo do caimento (1 m = largura do desenho), v = metros ao longo do galpão (2,45 m = altura)
+  const quad = (P, UV) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P.flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV.flat(), 2));
+    g.setIndex(P.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; TELHADO.add(m); };
+  const xa = G.x0 - G.beiral, xb = G.x1 + G.beiral, L = Math.hypot(meia + G.beiral, G.sobe + G.beiral * inc), V = l => l / 2.45;
+  for (const s of [-1, 1]) { const ze = zm + s * (meia + G.beiral), ye = G.h - G.beiral * inc;
+    quad([[xa, topo, zm], [xb, topo, zm], [xb, ye, ze], [xa, ye, ze]], [[0, V(0)], [0, V(xb - xa)], [L, V(xb - xa)], [L, V(0)]]); }
+  for (const x of [G.x0 + .02, G.x1 - .02])   // empenas: o triângulo entre o alto da parede e a cumeeira
+    quad([[x, G.h, G.z0], [x, G.h, G.z1], [x, topo, zm]], [[0, 0], [(G.z1 - G.z0), 0], [meia, G.sobe / 2.45]]); }
 
 // ---------- luz: fim de tarde no deserto (o frame() do engine chama light('day') a cada quadro: reaplicada no mundo(f)) ----------
 // rev. 3: céu de pôr do sol (zênite azul → horizonte laranja, brilho em volta do sol), neblina de poeira da mesma cor do horizonte, sol baixo
 // do oeste (sombras longas), sombra cobrindo o pátio inteiro
 let LONGE = 0;   // 0..1: na subida final a neblina abre para mostrar a horda
 const NEB = new THREE.Color('#c48c62'), SOL = V(-30, 11, -8);
-const tarde = () => { scene.background.copy(NEB); scene.fog.color.copy(NEB); scene.fog.near = lerp(26, 60, LONGE); scene.fog.far = lerp(115, 250, LONGE);
+const tarde = () => { scene.background.copy(NEB); scene.fog.color.copy(NEB); scene.fog.near = lerp(26, 85, LONGE); scene.fog.far = lerp(115, 300, LONGE);
   hemi.color.set('#a9bcd6'); hemi.groundColor.set('#8a6040'); hemi.intensity = 1.0; sun.color.set('#ffb070'); sun.intensity = 2.2; };
 Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 100 }); sun.shadow.camera.updateProjectionMatrix();
 sun.shadow.mapSize.set(4096, 4096); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } sun.shadow.normalBias = .04;
@@ -70,7 +116,19 @@ const RY0 = 0;              // ajoelhado de frente para a bateria e, ao fundo, a
 // Bip01_Prop1 ocupa no s_idlebat (medido aqui), e acompanha a mão em todos os clipes
 // rev. 3: a medida tem de vir com o esqueleto SINCRONIZADO (PZ.sync); antes saía da pose anterior e a chave ficava a 37 cm da palma (voando)
 const CHAVE = new THREE.Group(); { pose(S, { x: P0.x, z: P0.z, ry: 0, clip: ['s_idlebat', 0, true] }); S.g.visible = true; S.clip = ['s_idlebat', 0, true]; PZ.sync(S); S.g.updateMatrixWorld(true);
-  const L = S.pz.bones.Bip01_R_Hand.matrixWorld.clone().invert().multiply(S.pz.bones.Bip01_Prop1.matrixWorld); L.decompose(CHAVE.position, CHAVE.quaternion, CHAVE.scale);
+  // rev. 4 ("chave invertida na mão"): o eixo do Prop1 deixava a cabeça da chave do lado oposto ao do taco do jogo. Agora a chave segue
+  // o TACO do jogo (S.bat) no mesmo clipe: cabo no ponto do eixo do taco que passa no punho, cabeça para onde vai a ponta do taco
+  S.bat.visible = true; S.g.updateMatrixWorld(true); const pts = [];
+  S.bat.traverse(m => { if (m.isMesh) { const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i += 3) pts.push(new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld)); } });
+  const cen = pts.reduce((a, v) => a.add(v), new THREE.Vector3()).multiplyScalar(1 / pts.length);
+  let eixo = new THREE.Vector3(1, 1, 1).normalize();   // eixo principal (iteração de potência na covariância)
+  for (let k = 0; k < 30; k++) { const n = new THREE.Vector3(); pts.forEach(v => { const d = v.clone().sub(cen); n.addScaledVector(d, d.dot(eixo)); }); eixo = n.normalize(); }
+  const mao = S.pz.bones.Bip01_R_Hand.getWorldPosition(new THREE.Vector3()), tm = mao.clone().sub(cen).dot(eixo);
+  if (tm > 0) eixo.negate();   // aponta do punho para a ponta
+  const pega = cen.clone().addScaledVector(eixo, -Math.abs(tm)), lado = new THREE.Vector3().setFromMatrixColumn(S.pz.bones.Bip01_R_Hand.matrixWorld, 0);
+  const zz = lado.sub(eixo.clone().multiplyScalar(lado.dot(eixo))).normalize(), xx = new THREE.Vector3().crossVectors(eixo, zz);
+  const M = new THREE.Matrix4().makeBasis(xx, eixo, zz).setPosition(pega); S.bat.visible = false;
+  const L = S.pz.bones.Bip01_R_Hand.matrixWorld.clone().invert().multiply(M); L.decompose(CHAVE.position, CHAVE.quaternion, CHAVE.scale); CHAVE.scale.setScalar(1);
   CHAVE.add(PZ.propMesh('w_wrench')); PZ.attach(S, 'Bip01_R_Hand', CHAVE); }
 
 // ---------- deserto em volta (rev. 2): areia do jogo até o horizonte, a rodovia seguindo dos dois lados, pedras, feno seco e galhos ----------
@@ -134,6 +192,9 @@ const linha = () => { if (TL) return TL; const c = window.__CUTS;
   TL = { up: c[3] + 20, alarme: c[4] + 20, alivio: c[6] + 30, firma: QF(ACAO.firma), kills: ACAO.golpes.map(QF), calma: QF(ACAO.calma), abaixa: QF(ACAO.abaixa) };
   TL.wipe = TL.up + 62; TL.susto = TL.alarme + 3; TL.vira = TL.alarme + 16; return TL; };
 const HIT = 12;   // quadro do s_attackbat em que a chave encontra a cabeça
+// rev. 4: indo para a luta ele leva a chave erguida na guarda do próprio golpe do jogo (s_attackbat no quadro em que a mão volta para a frente
+// do peito): na 1ª pessoa o braço e a chave aparecem no quadro, e o golpe sai da guarda sem pulo
+const PRONTO = ['s_attackbat', 18, false];
 
 // ---------- ele anda (rev. 3): de um lugar a outro com o passo do jogo (s_walk / s_run); os pés acompanham o chão (fase = distância / passo) ----------
 // velocidade sobe e desce nas pontas (rampa), o corpo vira junto com o primeiro passo; nada de girar parado no próprio eixo
@@ -155,18 +216,18 @@ const TRECHOS = () => { if (TR) return TR; const t = linha(), M = movs(), L = [
   [t.susto, 6, f => ['s_hitreact', f - t.susto, false]],
   [t.susto + 30, 18, f => ['s_idle', f - t.susto, true]],
   [t.alivio, 20, f => ['s_breath', f - t.alivio, true]],                         // alívio: são só três
-  [t.firma, 14, f => ['s_idlebat', f - t.firma, true]]];
+  [t.firma, 14, f => ['s_idlebat', f - t.firma, true, PRONTO]]];
   // andando para a luta: pernas do s_walk e tronco/braço do s_idlebat (a chave pronta); correndo: o s_run inteiro; de volta à bateria: só o s_walk
   M.forEach((m, i) => { const luta = i < 3, cl = m.tipo === 'corre' ? 's_run' : 's_walk';
-    L.push([m.f0, 10, f => [cl, ondeS(f).d / PASSO[m.tipo], true, luta && cl === 's_walk' ? ['s_idlebat', f, true] : null]]);
-    if (luta && m.f1 < t.kills[i] - HIT - 4) L.push([m.f1, 8, f => ['s_idlebat', f - m.f1, true]]); });
-  t.kills.forEach(k => { L.push([k - HIT, 5, f => ['s_attackbat', f - (k - HIT), false]]); L.push([k - HIT + 28, 8, f => ['s_idlebat', f - k, true]]); });
+    L.push([m.f0, 10, f => [cl, ondeS(f).d / PASSO[m.tipo], true, luta && cl === 's_walk' ? PRONTO : null]]);
+    if (luta && m.f1 < t.kills[i] - HIT - 4) L.push([m.f1, 8, f => ['s_idlebat', f - m.f1, true, PRONTO]]); });
+  t.kills.forEach((k, i) => { L.push([k - HIT, 6, f => ['s_attackbat', f - (k - HIT), false]]); L.push([k - HIT + 28, 10, f => ['s_idlebat', f - k, true, i < 2 ? PRONTO : null]]); });
   L.push([t.calma, 26, f => ['s_breath', (f - t.calma) * .8, true]]);
   L.push([M[3].f1, 12, f => ['s_breath', (f - t.calma) * .8, true]]);
   L.push([t.abaixa, 16, f => ['s_lootlow', Math.min((f - t.abaixa) * .55, 30), false]]);   // abaixa para pegar a bateria e fica
   return TR = L.sort((a, b) => a[0] - b[0]); };
 const clipS = f => { const L = TRECHOS(); let k = 0; L.forEach((s, i) => { if (f >= s[0]) k = i; });
-  const c = L[k][2](f), b = L[k][1]; if (k > 0 && f - L[k][0] < b) { const p = L[k - 1][2](f); c[4] = [p[0], p[1], p[2], 1 - sm((f - L[k][0]) / b)]; }
+  const c = L[k][2](f), b = L[k][1]; if (k > 0 && f - L[k][0] < b) { const p = L[k - 1][2](f); c[4] = [p[0], p[1], p[2], 1 - sm((f - L[k][0]) / b), 0, false, p[3] || null]; }
   // virar parado (rev. 3, "girando no próprio eixo duro"): enquanto o corpo vira sem andar, entram passos do s_walkslow (pé de apoio troca)
   const gr = Math.abs(ang(ryS(f + 1) - ryS(f - 1))) / 2;
   if (!ondeS(f).m && c[0] !== 's_attackbat' && gr > .006) { const w = clamp((gr - .006) * 30) * .8; if (!c[4] || c[4][3] < w) c[4] = ['s_walkslow', ryS(f) * 9, true, w]; }
@@ -174,10 +235,10 @@ const clipS = f => { const L = TRECHOS(); let k = 0; L.forEach((s, i) => { if (f
 
 // ---------- os 3 zumbis: saem depois do alarme, cada um de um lado, e chegam a ele no lugar de cada golpe ----------
 const ZI = [2, 7, 5];
-// rev. 3: o 1º desce o corredor entre as carcaças até A; o 2º sai de trás da picape (pela esquerda) até B; o 3º entra pelo portão da rodovia até C
+// rev. 3: o 1º desce o corredor entre as carcaças até A; o 2º sai do galpão (rev. 4: pela porta) até B; o 3º entra pelo portão da rodovia até C
 const ROTAS = [   // [caminho em ladrilhos], lugar do golpe, ângulo de chegada em volta dele (rad, 0 = +z), distância, velocidade (m/s), morte
   { pts: [[19.3, 24.0], [19.9, 19.5]], lug: 'A', a: .1, r: 1.0, v: 1.05, morte: 'z_death' },
-  { pts: [[10.8, 18.4], [15.5, 18.3]], lug: 'B', a: -1.5, r: 1.05, v: 1.1, morte: 'z_deathleft' },
+  { pts: [[10.0, 21.6], [10.0, 18.0], [14.6, 17.6]], lug: 'B', a: -1.5, r: 1.05, v: 1.1, morte: 'z_deathleft' },   // rev. 4: sai do galpão pela porta (antes raspava na parede)
   { pts: [[19.5, 3.2], [19.5, 8.6]], lug: 'C', a: 3.04, r: 1.05, v: 1.0, morte: 'z_death' }];
 const ZPASSO = .0406;   // passo medido do z_walk (m por quadro do clipe)
 let ZT = null;
@@ -208,17 +269,45 @@ const ryS = f => { let ry = RY0; for (const [f0, alvo, d] of ryKeys()) ry += ang
 // a cabeça procura em volta na calma (por cima da animação: h.olhar)
 const olharS = f => { const t = linha(); return sm((f - t.calma - 70) / 20) * (1 - sm((f - movs()[3].f0 + 12) / 16)) * Math.sin((f - t.calma - 70) / 20) * .7; };
 
-// ---------- a horda (o alarme chama): zumbis do jogo vindo de todos os lados para a cerca ----------
-const NH = 260, HORDA = [];   // rev. 2: uma massa fechada vindo pelo deserto (atrás das carcaças) e duas colunas pela rodovia
-for (let i = 0; i < NH; i++) { const h = PZ.zumbiPZ(16 + i, scene); h.g.visible = false;
-  let r = (i * 2654435761 >>> 0) / 4294967296; const rnd = () => (r = (r * 9301 + 49297) % 1);
-  const g = () => (rnd() + rnd() + rnd() - 1.5) / 1.5, C = W(20, 16); let sx, sz, ry;
-  if (i % 9 < 7) { const a = g() * .62, d0 = 44 + Math.abs(g()) * 34 + rnd() * 6; sx = C.x + Math.sin(a) * d0 * 1.15; sz = C.z + Math.cos(a) * d0; ry = Math.atan2(C.x - sx, C.z - sz); }   // a massa: ombro a ombro
-  else { const lado = i % 2 ? 1 : -1; sx = C.x + lado * (40 + rnd() * 50); sz = W(0, 1.2 + rnd() * 3.6).z; ry = -lado * Math.PI / 2; }                                    // pela rodovia, dos dois lados
-  HORDA.push({ h, sx, sz, ry, v: (.75 + rnd() * .45) / 30, fase: rnd() * 40, clip: ['z_walk', 'z_walk2', 'z_walk3', 'z_walk4'][i % 4] }); }
-const horda = (f, on) => { const t = linha(); HORDA.forEach((z, i) => { z.h.g.visible = on; if (!on) return;
-  const d = Math.max(0, f - t.alarme) * z.v, x = z.sx + Math.sin(z.ry) * d, zz = z.sz + Math.cos(z.ry) * d;
-  pose(z.h, { x, z: zz, ry: z.ry, clip: [z.clip, d / ZPASSO + z.fase, true] }); }); };
+// ---------- a horda (o alarme chama) ----------
+// rev. 4 ("organize em grupos, quantidades e velocidades diferentes, não parecer que spawnou do nada"): grupos de tamanhos e passos diferentes
+// vindo de todos os lados desde o alarme (já andando quando a câmera sobe), com retardatários; quem chega à cerca para e bate no alambrado
+// (z_doorbang) ou fica parado atrás (z_idle) — ninguém atravessa a cerca; os da rodovia entram pelo portão. Cada um: caminho, atraso e passo
+const CERCA = { x0: 503, x1: 538, z0: 507, z1: 531 }, PORTAO = [518.2, 521.8];   // alambrado (mundo) e o vão do portão no lado da rodovia
+const CEN = { x: (CERCA.x0 + CERCA.x1) / 2, z: (CERCA.z0 + CERCA.z1) / 2 };
+const naCerca = (sx, sz, dx, dz) => {   // onde a reta que sai de (sx, sz) na direção (dx, dz) encontra o alambrado, 0,45 m do lado de fora
+  let t0 = -1e9, t1 = 1e9;
+  for (const [o, d, lo, hi] of [[sx, dx, CERCA.x0, CERCA.x1], [sz, dz, CERCA.z0, CERCA.z1]]) { if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) return null; continue; }
+    const a = (lo - o) / d, b = (hi - o) / d; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }
+  if (t0 > t1 || t0 < 0) return null; return { x: sx + dx * (t0 - .45), z: sz + dz * (t0 - .45) }; };
+// [de onde vem (rad, 0 = +z, a partir do centro), quantos, passo (m/s), largura do grupo (m), distância da frente até a cerca no fim (m), portão?]
+const GRUPOS = [[.15, 38, .74, 4.5, 0], [.95, 14, .6, 3, 6], [1.62, 24, .86, 4, 0], [2.45, 7, .5, 2.5, 11], [-2.35, 16, .66, 3.5, 3], [-1.6, 30, .8, 5, 0],
+  [-.85, 9, 1.0, 2, 0], [-.3, 26, .55, 4.5, 15], ['leste', 20, .9, 1.6, 0], ['oeste', 10, .7, 1.4, 9]];
+const HORDA = []; let NZ = 16;
+{ let r = 7; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280, g = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+  const fimF = QF(window.PLANO.fim);
+  GRUPOS.forEach(([de, n, v, larg, resta], gi) => {
+    const porta = typeof de !== 'number', lado = de === 'leste' ? 1 : -1, zr = W(0, 3.2).z;
+    for (let i = 0; i < n; i++) { const h = PZ.zumbiPZ(NZ++, scene); h.g.visible = false;
+      const atraso = i === 0 ? 0 : Math.pow(rnd(), 1.7) * larg * 1.5 + (rnd() < .12 ? 4 + rnd() * 9 : 0);   // a maioria junta, alguns ficam para trás
+      const lat = g() * larg * (porta ? .3 : 1.25);
+      // caminho de cada um (mundo): do longe até o alambrado na reta dele (cada um para na cerca, sem atravessar) ou, pela rodovia, até dentro do portão
+      const pts = porta ? [{ x: CEN.x + lado * 150, z: zr }, { x: (PORTAO[0] + PORTAO[1]) / 2 + lado * 2.5, z: zr }, { x: 520, z: CERCA.z0 - .8 }, { x: 520, z: CERCA.z0 + 2.6 }]
+        : (() => { const dx = -Math.sin(de), dz = -Math.cos(de), sx = CEN.x - dx * 140 + Math.cos(de) * lat, sz = CEN.z - dz * 140 - Math.sin(de) * lat;   // retas paralelas: o grupo chega largo
+            return [{ x: sx, z: sz }, naCerca(sx, sz, dx, dz) || { x: CEN.x - dx * 18 + Math.cos(de) * lat, z: CEN.z - dz * 18 - Math.sin(de) * lat }]; })();
+      const seg = pts.slice(1).map((b, k) => Math.hypot(b.x - pts[k].x, b.z - pts[k].z)), L = seg.reduce((a, b) => a + b, 0);
+      HORDA.push({ h, pts, seg, L, lat: porta ? lat : 0, atraso, v: v * (.88 + rnd() * .24), resta, fimF, porta,
+        fase: rnd() * 40, clip: ['z_walk', 'z_walk2', 'z_walk3', 'z_walk4'][(gi + i) % 4], bate: rnd() < .55 }); } }); }
+const pontoEm = (z, d) => { let i = 0; while (i < z.seg.length - 1 && d > z.seg[i]) { d -= z.seg[i]; i++; }
+  const a = z.pts[i], b = z.pts[i + 1], u = clamp(d / z.seg[i]), dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
+  return { x: a.x + dx * u, z: a.z + dz * u, ry: Math.atan2(dx, dz), nx: dz / l, nz: -dx / l }; };
+const horda = (f, on) => HORDA.forEach(z => { z.h.g.visible = on; if (!on) return;
+  // falta (m) até o fim do caminho: no último quadro a frente do grupo está a "resta" m; cada um vem "atraso" m atrás; quem chega para (encosta nos da frente)
+  const falta = z.resta + z.atraso + z.v * (z.fimF - f) / 30, junto = z.atraso * .22, d = z.L - Math.max(junto, falta), parado = falta <= junto;
+  if (d < 0) { z.h.g.visible = false; return; }
+  const p = pontoEm(z, d), lat = z.porta ? z.lat * clamp((p.z - (CERCA.z0 - 3)) / -3 + 1, .35, 1) : z.lat;   // no portão a fila aperta
+  const clip = parado ? (z.bate && junto < .6 ? ['z_doorbang', f * .8 + z.fase, true] : ['z_idle', f * .7 + z.fase, true]) : [z.clip, (z.L - falta) / ZPASSO + z.fase, true];
+  pose(z.h, { x: p.x + p.nx * lat, z: p.z + p.nz * lat, ry: p.ry, clip }); });
 
 // alarme do carro: os faróis piscam junto (luzes do jogo no veículo, userData.lm) até o fim
 const farol = f => { const l = f - linha().alarme; if (!CARRO) return; CARRO.userData.lm.emissiveIntensity = l >= 0 ? (Math.floor(l / 9) % 2 ? .2 : 1) : 0; };
@@ -227,10 +316,12 @@ const farol = f => { const l = f - linha().alarme; if (!CARRO) return; CARRO.use
 let RY = RY0;
 // 1ª pessoa (rev. 2): some o pescoço junto (o toco do pescoço aparecia embaixo da câmera); o olho fica onde a cabeça estava (CABECA, medido na pose)
 let CABECA = new THREE.Vector3(0, .1, 0);
-const semCabeca = v => { S.pz.esconde = v ? { Bip01_Neck: .001 } : null; S.pz.bones.Bip01_Neck.scale.setScalar(v ? .001 : 1); PZ.sync(S); };   // o clipPose respeita h.pz.esconde
+// rev. 4: escondia o Bip01_Neck, mas no esqueleto do jogo os ombros (Clavicle) são filhos do pescoço: os braços e a chave sumiam junto na 1ª pessoa.
+// Agora só a cabeça (boné, cabelo e barba vão com ela); a câmera fica um pouco à frente do pescoço
+const semCabeca = v => { S.pz.esconde = v ? { Bip01_Head: .001 } : null; S.pz.bones.Bip01_Head.scale.setScalar(v ? .001 : 1); PZ.sync(S); };   // o clipPose respeita h.pz.esconde
 let PS = P0;
 const mundo = f => { const t = linha(), c = window.__CUTS; MAPA.atualizar(f);
-  LONGE = sm((f - c[11] - 60) / 150); tarde(); rolar(f);
+  LONGE = sm((f - c[c.length - 1] - 60) / 150); tarde(); rolar(f);
   const e = ondeS(f); PS = { x: e.x, z: e.z };
   RY = ryS(f); S.g.visible = true; pose(S, { x: PS.x, z: PS.z, ry: RY, clip: clipS(f) }); S.olhar = olharS(f);
   if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; CHAVE.visible = true; PZ.apoiar(S, 0); semCabeca(false); S.g.updateMatrixWorld(true);
@@ -244,7 +335,7 @@ const mundo = f => { const t = linha(), c = window.__CUTS; MAPA.atualizar(f);
       const P = POCAS_Z[k] ||= [poca('blood_floor_large_0' + (1 + k * 2), bx - Math.sin(q.ry) * .45, bz - Math.cos(q.ry) * .45, 1.5, k * 2.1),
         poca('blood_floor_med_0' + (2 + k * 2), q.x + .3, q.z - .2, .9, k), poca('blood_floor_small_0' + (1 + k * 2), (q.x + zz.lug.x) / 2, (q.z + zz.lug.z) / 2, .7, k * 1.3)];
       sangra(P[0], sm((q.morto - 10) / 40)); sangra(P[1], sm((q.morto - 2) / 8)); sangra(P[2], q.morto >= 1 ? 1 : 0); } });
-  horda(f, f >= c[11]);
+  horda(f, f >= c[c.length - 1]);
   farol(f);
   sun.position.set(PS.x + SOL.x, SOL.y, PS.z + SOL.z); sun.target.position.set(PS.x, 0, PS.z); sun.target.updateMatrixWorld();
   return PS; };
@@ -252,7 +343,7 @@ const mundo = f => { const t = linha(), c = window.__CUTS; MAPA.atualizar(f);
 // ---------- câmera ----------
 const mao = (f, a) => V(Math.sin(f * .13) * a, Math.sin(f * .21 + 1) * a, Math.cos(f * .17) * a);
 let TREME = 0; const tremor = f => TREME ? V(Math.sin(f * 7.1), Math.sin(f * 9.3), Math.cos(f * 8.2)).multiplyScalar(TREME) : V(0, 0, 0);
-const olhar = (olho, alvo, f, fov = 50, a = 0) => { const o = olho.clone().add(mao(f, a)).add(tremor(f)); livre(o, alvo, fov); fpCamera(camP); CEU.position.copy(camP.position); };
+const olhar = (olho, alvo, f, fov = 50, a = 0, giro = 0) => { const o = olho.clone().add(mao(f, a)).add(tremor(f)); livre(o, alvo, fov); if (giro) { camP.rotateZ(giro); camP.updateMatrixWorld(); } fpCamera(camP); CEU.position.copy(camP.position); };
 const cabeca = () => S.pz.bones.Bip01_Neck.getWorldPosition(new THREE.Vector3()).add(CABECA);
 const PRETO = document.getElementById('preto');
 const GRAO = document.getElementById('grao'), GX = GRAO.getContext('2d'), GI = GX.createImageData(GRAO.width, GRAO.height);
@@ -260,4 +351,5 @@ const grao = f => { let r = (Math.floor(f) * 2654435761) >>> 0; const d = GI.dat
   for (let i = 0; i < d.length; i += 4) { r ^= r << 13; r ^= r >>> 17; r ^= r << 5; const v = (r >>> 0) & 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } GX.putImageData(GI, 0, 0); };
 const CAM = criarCameras({ mundo, olhar, cabeca, semCabeca, get ry() { return RY; }, treme: a => { TREME = a; }, zumbi: (f, i) => zEm(i, f), ponto: a => { const w = W(a[0], a[2]); return V(w.x, a[1], w.z); } });
 const TAKES = takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } });
+window.__ferro = { MAPA, CENA, S, CHAVE, W, zEm, ondeS, HORDA };   // conferência no navegador
 run(TAKES.map((fn, i) => (lf, f, len, c) => { if (i < TAKES.length - 1) PRETO.style.opacity = 0; fn(lf, f, len, c); grao(f); }));

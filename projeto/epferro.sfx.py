@@ -33,25 +33,30 @@ FIM = (round((PLANO['fim'] + .3) * F) - 3 - 75) / F    # o preto começa 75 quad
 ALARME_ARQ = next((f for f in ('Veiculos/vehicle_car_alarm_01.wav', 'Veiculos/vehicle_car_alarm_01.ogg') if os.path.exists(S + f)), None)
 
 # (arquivo, início em s, volume dB, duração máx em s ou None, início dentro do arquivo em s, repetir?)
+# rev. 4 ("dublagem inicial bugada"): antes eram 3 vozes diferentes do jogo (JL, BH e as genéricas) e marteladas; agora uma voz só (BH, a do
+# personagem do jogo), a chave de boca do jogo (player_building_wrench) no conserto e o vento quente do jogo no lugar das cigarras (estalavam)
 SONS = [
-  ('Jogo B42/world_ext_wildlife_insects_cicadas_dense_01.ogg', 0, -12, END, 0, True),
-  ('Agricultura e Pesca/ambientOutsideWindyDay.ogg', 0, -12, END, 0, True),
+  ('Ambiente e Clima/world_ext_wind_general_hot_moderate.ogg', 0, -11, END, 0, True),
+  ('Agricultura e Pesca/ambientOutsideWindyDay.ogg', 0, -17, END, 0, True),
+  ('Jogo B42/world_ext_wildlife_insects_cicadas_dense_01.ogg', 0, -30, END, 0, True),
   ('Ambiente e Clima/ambientOutsideDayBirds.ogg', 0, -22, 14, 0, False),
-] + [('Jogo B42/melee_hit_small_hammer_heavy_01.ogg', t, -25 + (k % 3) * 2, None, 0, False) for k, t in enumerate([1.6, 3.9, 6.2, 7.1, 8.8, 10.4, 11.9])] + [
-  ('Personagem/JL_MalePlayer_ExerciseGrunts_02.ogg', g(UP + 24, -AT), -17, 1.4, 0, False),
-  ('Personagem/BH_MalePlayer_SubtleReliefSigh_01.ogg', g(WIPE + 14, -AT), -13, None, 0, False),
-  ('Personagem/male_heavybreathpanic.wav', g(SUSTO + 8, -AT), -15, 1.8, 0, False),
-  ('Personagem/BH_MalePlayer_SubtleReliefSigh_02.ogg', g(ALIVIO + 6, -AT), -12, None, 0, False),
+] + [(f'Casa e Construcao/player_building_wrench_{n}.ogg', t, db, None, 0, False) for n, t, db in [
+    ('start_01', 1.2, -19), ('middle_01', 1.85, -20), ('end_01', 6.1, -19), ('start_01', 7.3, -19), ('middle_02', 7.95, -20), ('end_01', 12.2, -19)]] + [
+  ('Personagem/BH_MalePlayer_ExerciseGrunts_03.ogg', g(UP + 24, -AT), -15, None, 0, False),
+  ('Personagem/BH_MalePlayer_SubtleReliefSigh_03.ogg', g(WIPE + 14, -AT), -13, None, 0, False),
+  ('Personagem/BH_MalePlayer_HeavyBreathingHigh_01.ogg', g(SUSTO + 8, -AT), -16, 3.2, 0, False),
+  ('Personagem/BH_MalePlayer_SubtleReliefSigh_05.ogg', g(ALIVIO + 6, -AT), -12, None, 0, False),
 ] + [(z, g(ALARME + a, -AT), db, None, 0, False) for z, a, db in [('Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', 40, -12), ('Zumbis/PZ_MaleZombie_02.wav', 90, -14),
     ('Zumbis/PZ_Female_zombie_01.wav', 150, -14), ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 200, -12), ('Zumbis/zombierand5.wav', 250, -13)]] + [
   (f'Zumbis/zombie_footstep_m_0{1 + k % 2}.wav', g(ALARME + 50 + k * 16, -AT), -21, None, 0, False) for k in range(16)]
 SONS += [('Personagem/PZ_grassFoot_01.wav', g(f, -AT), -19 if t == 'anda' else -15, None, 0, False) for f, t in PASSOS]
 for n, k in enumerate(KILLS):   # golpe: chiado da chave, pancada na cabeça, corpo no chão
-    SONS += [('Combate/batSwing.wav', g(k - HIT + 5, -AT), -16, None, 0, False), ('Combate/PZ_HeadSmash_01.wav', g(k, -AT), -9, None, 0, False),
+    SONS += [(f'Personagem/BH_MalePlayer_MeleeHeavySlow_0{(1, 4, 7)[n % 3]}.ogg', g(k - HIT + 2, -AT), -14, None, 0, False),
+             ('Combate/batSwing.wav', g(k - HIT + 5, -AT), -16, None, 0, False), ('Combate/PZ_HeadSmash_01.wav', g(k, -AT), -9, None, 0, False),
              (f'Zumbis/zombiehit{n + 1}.wav', g(k + 2, -AT), -13, None, 0, False), ('Combate/splat1.wav', g(k + 26, -AT), -17, None, 0, False)]
-SONS += [('Personagem/male_outofbreath_01.wav', g(CALMA, -AT), -14, 2.6, 0, False), ('Personagem/BH_MalePlayer_SubtleReliefSigh_01.ogg', g(CALMA + 80, -AT), -13, None, 0, False)]
+SONS += [('Personagem/BH_MalePlayer_HeavyBreathingLow_02.ogg', g(CALMA, -AT), -14, 3.4, 0, False), ('Personagem/BH_MalePlayer_SubtleReliefSigh_01.ogg', g(CALMA + 80, -AT), -13, None, 0, False)]
 # a horda: gemidos que crescem na subida da câmera
-SONS += [(z, round(CUT[11] / F + 1.6 + k * .55, 3), -22 + min(k, 10) * .8, None, 0, False) for k, z in enumerate(['Zumbis/zombierand2.wav', 'Zumbis/zombierand5.wav',
+SONS += [(z, round(CUT[-1] / F + 1.6 + k * .55, 3), -22 + min(k, 10) * .8, None, 0, False) for k, z in enumerate(['Zumbis/zombierand2.wav', 'Zumbis/zombierand5.wav',
     'Zumbis/zombierand7.wav', 'Zumbis/fzombierand1.wav', 'Jogo B42/zombie_vocal_B_aggro_V2_03.ogg', 'Zumbis/PZ_MaleZombie_02.wav', 'Zumbis/zombierand2.wav',
     'Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', 'Zumbis/PZ_Female_zombie_01.wav', 'Zumbis/zombierand7.wav', 'Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 'Zumbis/zombierand5.wav'])]
 if ALARME_ARQ: SONS.append((ALARME_ARQ, g(ALARME, -AT), -10, END - ALARME / F, 0, True))

@@ -267,6 +267,7 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
   const c2 = up && MODELS.clips[up[0]]; if (up && !c2) throw new Error('pz: animação ausente: ' + up[0]);
   const cm = mix && MODELS.clips[mix[0]]; if (mix && !cm) throw new Error('pz: animação ausente: ' + mix[0]);
   const fm = cm ? frameOf(cm, mix[1], mix[2] !== false) : 0, wm = cm ? Math.max(0, Math.min(1, mix[3])) : 0;
+  const cmu = cm && mix[6] && MODELS.clips[mix[6][0]], fmu = cmu ? frameOf(cmu, mix[6][1], mix[6][2] !== false) : 0;   // mix[6] (13/12): tronco do clipe que sai (up dele), para a troca de trecho não pular o braço
   if (cm && mix[4]) { const A = h.pz.order[0].parent.quaternion; _qy.setFromAxisAngle(_Y, mix[4]); _qd.copy(A).invert().multiply(_qy).multiply(A); }
   f = frameOf(c, f, loop); const f2 = c2 ? frameOf(c2, up[1], up[2] !== false) : 0;
   for (const b of h.pz.order) { const two = c2 && UPPER.test(b.name), d = (two ? c2 : c).b[b.name], par = b.parent; const ff = two ? f2 : f, i0 = Math.floor(ff), k = ff - i0;
@@ -276,7 +277,8 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
         if (fe > 0) { _qe.fromArray(d.r, 0).conjugate(); b.quaternion.slerp(_qe, fe / aj.fecha); if (nt && b.name !== 'Bip01') b.position.lerp(_pm.fromArray(d.t, 0), fe / aj.fecha); }
         if (aj.amp && aj.amp[b.name] !== undefined) ampQ(b.quaternion, media(name, c, b.name), aj.amp[b.name]);
         if (aj.rot && aj.rot[b.name]) b.quaternion.multiply(_qe.setFromEuler(_eu.set(...aj.rot[b.name]))); } }
-    if (cm && wm > 0 && cm.b[b.name]) { const tem = sample(cm.b[b.name], fm, _qm, _pm);
+    const mu = cmu && UPPER.test(b.name) && cmu.b[b.name];
+    if (cm && wm > 0 && (mu || cm.b[b.name])) { const tem = mu ? sample(mu, fmu, _qm, _pm) : sample(cm.b[b.name], fm, _qm, _pm);
       if (mix[4] && b === h.pz.order[0]) { _qm.premultiply(_qd); _pm.applyQuaternion(_qd); }
       b.quaternion.slerp(_qm, wm); if (tem) b.position.lerp(_pm, wm);
       if (mix[5] && b.name === 'Bip01') { b.position.x = 0; b.position.y = 0; } }   // mix[5] = no lugar (EP24 v8)

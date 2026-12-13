@@ -91,47 +91,32 @@
   },
   {
    "t": 24.5,
-   "camera": "longe",
-   "dist": [
-    5.2,
-    4.4
-   ],
-   "altura": [
-    2.6,
-    2.2
-   ],
-   "alvoY": 0.9,
-   "recuo": -2,
-   "lente": 40,
-   "nota": "por trás dele: só 3 zumbis; alívio, firma a chave e vai para o 1º"
-  },
-  {
-   "t": 27.6,
    "camera": "andando",
-   "pitch": -0.16,
-   "balanco": 0.05,
-   "frente": 0.1,
-   "sobe": 0.05,
-   "lente": 80,
-   "nota": "1º zumbi, no corredor das carcaças: pelos olhos dele, anda até o zumbi e golpeia (1ª pessoa)"
+   "pitch": -0.34,
+   "balanco": 0.04,
+   "frente": 0.12,
+   "sobe": 0.0,
+   "lente": 76,
+   "nota": "1ª pessoa (rev. 4): pelos olhos dele, vê só 3 zumbis (alívio), ergue a chave na guarda (braço e chave no quadro), anda até o 1º no corredor das carcaças e golpeia",
+   "zumbi": 0,
+   "encara": 0.8
   },
   {
    "t": 30.2,
-   "camera": "fixo",
-   "olho": [
-    20.0,
-    1.25,
-    19.8
+   "camera": "cima",
+   "rumo": -1.15,
+   "atras": 2.9,
+   "lado": 2.7,
+   "altura": [
+    4.6,
+    5.2
    ],
-   "olho2": [
-    19.6,
-    1.2,
-    19.3
-   ],
-   "alvoY": 1.0,
-   "lente": 36,
-   "mao": 0.005,
-   "nota": "2º zumbi, à esquerda, atrás da picape: da fileira de carcaças, ele vai até o zumbi e golpeia (3ª pessoa); o 3º já aparece no portão"
+   "frente": 0.9,
+   "alvoY": 0.5,
+   "giro": 0.1,
+   "lente": 44,
+   "mao": 0.004,
+   "nota": "2º zumbi (rev. 4): 3ª pessoa por cima, alta e inclinada; ele vai até o zumbi que saiu do galpão e golpeia"
   },
   {
    "t": 33.4,
@@ -165,24 +150,25 @@
    "camera": "longe",
    "dist": [
     2.8,
-    40
+    30
    ],
    "altura": [
     1.9,
-    34
+    50
    ],
-   "alvoY": 1.0,
+   "alvoY": [
+    1.0,
+    0.3
+   ],
    "lente": [
     40,
-    46
+    58
    ],
    "curva": "suave",
    "preto": 75,
-   "recuo": [
-    0,
-    -18
-   ],
-   "nota": "ele se abaixa para pegar a bateria; a câmera sobe: no deserto, uma horda enorme vem para o ferro-velho (pela areia e pela rodovia); preto"
+   "recuo": 0,
+   "nota": "ele se abaixa para pegar a bateria; a câmera sobe com ele no centro: grupos de zumbis de todos os lados, de tamanhos e passos diferentes, chegam à cerca e pelo portão; preto",
+   "rumo": 1.5708
   }
  ],
  "falas": [],
