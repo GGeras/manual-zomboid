@@ -152,6 +152,10 @@
   ],
   "w_woodaxe": [
    "weapons/2handed/WoodAxe.x"
+  ],
+  "M_boilersuit": "Skinned/Clothes/Bob_BoilerSuit.x",
+  "baseballcapreverse": [
+   "Static/Clothes/M_BaseballCapReverse.x"
   ]
  },
  "tex": {
@@ -334,7 +338,10 @@
   "bloodmask_neck": "textures/BloodTextures/BloodMaskNeck.png",
   "cigarette_unlit": "textures/WorldItems/Cigarette.png",
   "w_sledgehammer": "textures/weapons/2handed/Sledgehammer.png",
-  "w_woodaxe": "textures/weapons/2handed/WoodAxe.png"
+  "w_woodaxe": "textures/weapons/2handed/WoodAxe.png",
+  "boilersuit_grey": "textures/Clothes/BolierSuit/Boilersuit_Grey.png",
+  "baseballcapwhitetint": "textures/Clothes/Hat/BaseballCapWhiteTINT.png",
+  "leathergloves_brown": "textures/Clothes/Gloves/LeatherGloves_Brown.png"
  },
  "fbx": {},
  "clips": {

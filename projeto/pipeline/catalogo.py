@@ -172,6 +172,11 @@ def inventario():
     add('personagem.sobrevivente', 'Sobrevivente (personagem fixo)', 'personagem', 'pz.js#SOBREVIVENTE',
         bloco(pz, 'SOBREVIVENTE'), usos(palavra('SOBREVIVENTE')), 'imagem',
         'jaqueta verde, camiseta clara, jeans, bota e mochila marrons')
+    # personagens dos curtas/histórias 3D (pz.js PERSONAGENS, 13/12): um item por ficha; hash = a linha da ficha
+    pb = bloco(pz, 'PERSONAGENS') or ''
+    for m in re.finditer(r"^  (\w+): \{ nome: '([^']+)'.*?(?=^  \w+: \{|^\};)", pb, re.M | re.S):
+        add('personagem.' + m.group(1), m.group(2), 'personagem', 'pz.js#PERSONAGENS.' + m.group(1), m.group(0),
+            usos(r'PERSONAGENS\.' + m.group(1)), 'imagem', 'curta/história 3D (regra 17)')
     zb = bloco(pz, 'ZUMBIS') or ''
     zuso = usos(r'zumbiPZ|ZUMBIS')
     for i, m in enumerate(re.finditer(r"^\s*\{ nome: '([^']+)'.*$", zb, re.M)):
@@ -570,6 +575,8 @@ def cenas(itens):
             c = {'como': 'zumbi', 'n': int(nome), 'em': tudo}
         elif i == 'personagem.sobrevivente':
             c = {'como': 'sobrevivente', 'em': tudo}
+        elif cat == 'personagem':
+            c = {'como': 'personagem', 'chave': nome, 'em': tudo}
         elif cat == 'animacao' and re.match(r'[sz]_', nome):
             c = {'como': 'pose', 'de': 'zumbi' if nome.startswith('z_') else 'sobrevivente', 'clip': nome, 'em': tudo}
         elif cat == 'animacao' and arq == 'assets/animais.js' and nome != 'cow_onhook':
