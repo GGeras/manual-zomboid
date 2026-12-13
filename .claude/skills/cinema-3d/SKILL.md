@@ -7,7 +7,7 @@ description: Monta vídeos 3D cinematográficos do canal (curtas, histórias, tr
 
 Vídeo 3D do canal é cinema (Bruno, 13/12): filtro, cor de cinema e efeitos liberados; fps livre (24, 30 ou 60). Regras fixas: resolução
 (rascunho 480p, final 1080×1920), brilho e volume dentro da faixa (`canal/video3d-pontos.json`), tudo do jogo e do catálogo (regras 14 e 16).
-Exemplos: "Perdido na mata" (`projeto/epperdido.*`, floresta por código) e "Helicóptero" (`projeto/epheli.*`, mapa da Sandbox pelo `montarSandbox`; luz só da fogueira com materiais Lambert, árvores com `tam` XL/XXL na cena, telhado 3D do jogo (`telhados` na cena), hordas por trilhas, árvores de frente para a câmera alta e translúcidas na frente das hordas, personagem que recua e corre para a cabana).
+Exemplos: "Perdido na mata" (`projeto/epperdido.*`, floresta por código) e "Helicóptero" (`projeto/epheli.*`, mapa da Sandbox pelo `montarSandbox`; luz só da fogueira com materiais Lambert, árvores com `tam` XL/XXL na cena, telhado 3D do jogo (`telhados` na cena), janela barricada (`barricada` 1–4 na parede), `escala` por objeto, porta 3D do jogo que ele fecha, objetos sem brilho próprio à noite, hordas por trilhas, árvores de frente para a câmera alta e translúcidas na frente das hordas, personagem que recua e corre para a cabana).
 Personagem do curta: livre (roupa, voz), peças do jogo em `EP.visual` (`layers`, `wear`, `hair`, `beard`, `hat: [malha static, textura]`); malha/textura nova do jogo entra por `pipeline/pz/lista.json` + `add_meshes.py`/`add_clips.py`.
 
 ## Antes de começar (ler só isto)

@@ -5,6 +5,9 @@
 #   cada som entra num BARRAMENTO (natureza, fogo, personagem, zumbi, helicóptero) com um peso fixo de importância (IMPORTANCIA) e um
 #   compressor próprio que segura o nível do grupo; menos repetição (batidas do coração, gemidos e passos em menor número, nunca o mesmo
 #   arquivo duas vezes seguidas, cada repetição com tom e volume levemente diferentes); passos da corrida até a cabana e piso de madeira.
+# v4 (Bruno 13/12, 3ª rodada): nenhum som de zumbi antes do helicóptero ir embora (o primeiro aparece aos 31 s); zumbis em menor número e
+#   mais baixos (importância -5); o helicóptero é o sobrevoo do jogo (chopper2.ogg) como ele é — chega, passa e some no próprio arquivo —, sem
+#   envelope nem grave somados; fogo mais baixo (-13); a porta: passos no piso, a batida (doorclose) e a tranca (lockDoor) do jogo.
 # Uso (na pasta projeto/):  python epheli.sfx.py   -> out/heli-sfx.wav (-16 LUFS, pico -1,5 dBTP, música -33 LUFS)
 import subprocess, os, re, json, math
 PLANO = json.load(open('epheli.plano.json', encoding='utf-8'))
@@ -14,12 +17,12 @@ T = [p['t'] for p in PLANO['planos']]
 END = (round((PLANO['fim'] + .3) * F) + 24) / F
 c = lambda t: round(t + .2, 3)   # o corte do vídeo cai 0,2 s depois do t do plano (pos.py): o som muda no mesmo quadro
 CT = [c(t) for t in T]
-# 0 abertura, 1 chamas, 2 perfil, 3 rosto, 4 zumbi na mata, 5 levanta, 6 1ª pessoa, 7 grito (de baixo), 8 por trás, 9 helicóptero,
-# 10 rosto, 11 olhos, 12 ombro do zumbi, 13 medo, 14 por trás (eles saem da mata), 15 corrida (porta), 16 final
+# 0 abertura, 1 chamas, 2 perfil, 3 rosto, 4 por trás de longe, 5 levanta, 6 1ª pessoa, 7 grito (de baixo), 8 por trás, 9 helicóptero,
+# 10 rosto, 11 olhos, 12 ombro do 1º zumbi, 13 medo, 14 por trás (eles saem da mata), 15 a porta (corre, entra, fecha), 16 final
 R = lambda s: (math.sin(s * 91.7 + 17.3) * 43758.5453) % 1
 
 # importância de cada grupo (dB somados ao grupo inteiro, depois do compressor do grupo). Voz e música ficam fora (regras do canal).
-IMPORTANCIA = {'heli': -1, 'zumbi': -3, 'personagem': -5, 'fogo': -7, 'natureza': -9}
+IMPORTANCIA = {'heli': -1, 'personagem': -4, 'zumbi': -5, 'natureza': -9, 'fogo': -13}
 # som: (grupo, arquivo, início s, volume dB, duração máx s ou None, início no arquivo s, repetir?, pan -1..1, passa-baixa Hz ou None, tom)
 SONS = []
 def som(g, f, t, db, d=None, ss=0, rep=False, pan=0, lp=None, tom=1.0): SONS.append((g, f, round(t, 3), db, d, ss, rep, pan, lp, tom))
@@ -39,52 +42,51 @@ som('natureza', 'Portas e Janelas/Thumpdistant01.wav', 32.4, -12, pan=.6, lp=150
 
 # ---- fogo: um só som contínuo; o volume segue a câmera (perto nas chamas, longe no zumbi, nada dentro do helicóptero) ----
 FOGO = 'Ambiente e Clima/campfire.wav'
-for a, b, db, lp in [(0, CT[1], -16, 3000), (CT[1], CT[2], 0, None), (CT[2], CT[3], -5, None), (CT[3], CT[4], -6, None), (CT[4], CT[5], -15, 2200),
+for a, b, db, lp in [(0, CT[1], -16, 3000), (CT[1], CT[2], -3, None), (CT[2], CT[3], -5, None), (CT[3], CT[4], -6, None), (CT[4], CT[5], -15, 2200),
                      (CT[5], CT[6], -6, None), (CT[6], CT[7], -10, None), (CT[7], CT[8], -9, None), (CT[8], CT[9], -9, None),
                      (CT[10], CT[11], -7, None), (CT[11], CT[12], -11, None), (CT[12], CT[13], -12, None), (CT[13], CT[14], -9, None),
                      (CT[14], CT[15], -8, None), (CT[15], CT[16], -7, None), (CT[16], END, -16, 2400)]:
     seg('fogo', FOGO, a, b, db, lp)
-seg('fogo', 'Ambiente e Clima/PZ_Fire.wav', CT[1], CT[2], -8)                                            # estalos no close das chamas
+seg('fogo', 'Ambiente e Clima/PZ_Fire.wav', CT[1], CT[2], -12)                                            # estalos no close das chamas
 
 # ---- personagem: suspiro, levantar, passos (andando, recuando, correndo, piso da cabana), respiração e coração ----
 som('personagem', 'Personagem/BH_MalePlayer_SubtleSadSigh_01.ogg', 8.0, -8)
 som('personagem', 'Personagem/JL_MalePlayer_ExerciseGrunts_01.ogg', 12.9, -9, 1.4)
 GRAMA = ['Personagem/PZ_grassFoot_01.wav']
 varia('personagem', GRAMA, [15.15 + n * .37 for n in range(9)], -9, sd=1)                             # anda até o meio da clareira
-varia('personagem', GRAMA, [31.95 + n * .62 for n in range(5)], -13, sd=20, lp=3500)                   # recua devagar, de costas
-varia('personagem', GRAMA, [39.62 + n * .27 for n in range(6)], -6, sd=40, tv=.07)                     # corre para a cabana
-varia('personagem', ['Personagem/PZ_WoodFoot_01.wav'], [41.3, 41.58], -7, sd=60)                       # entra: piso de madeira
+varia('personagem', GRAMA, [31.75 + n * .62 for n in range(5)], -13, sd=20, lp=3500)                   # recua devagar, de costas
+varia('personagem', GRAMA, [39.62 + n * .27 for n in range(4)], -7, sd=40, tv=.07)                     # corre para a cabana
+varia('personagem', ['Personagem/PZ_WoodFoot_01.wav'], [40.86, 41.1], -8, sd=60)                       # entra: piso de madeira
+som('personagem', 'Portas e Janelas/doorclose.wav', 41.86, -3)                                         # bate a porta (porta 3D fecha aos 41,9 s)
+som('personagem', 'Portas e Janelas/lockDoor.ogg', 42.45, -8)                                         # e tranca
 som('personagem', 'Personagem/male_heavybreathpanic.wav', CT[13] + .3, -9, 2.4)
-som('personagem', 'Personagem/male_outofbreath_01.wav', 41.9, -12, 2.6, lp=1800)                       # ofegante lá dentro (abafado)
+som('personagem', 'Personagem/male_outofbreath_01.wav', 42.9, -13, 2.6, lp=1800)                       # ofegante lá dentro (abafado)
 varia('personagem', ['Personagem/heart.wav'], [34.4 + k * .86 for k in range(4)] + [37.9 + k * .64 for k in range(4)], -10, sd=80, dv=1.2, tv=.02)
 
-# ---- zumbis: respiração no olhar do zumbi; o primeiro sai da mata; depois de todos os lados; final: um coro que cresce ----
-som('zumbi', 'Zumbis/zombierand4.wav', CT[4] + .3, -14, 1.6, pan=.25, lp=1800)
-som('zumbi', 'Agricultura e Pesca/bushes1.ogg', CT[4] + .9, -14, pan=.4)
-som('zumbi', 'Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', CT[12] + .4, -6, pan=.1)
-varia('zumbi', ['Zumbis/zombie_footstep_m_01.wav', 'Zumbis/zombie_footstep_m_02.wav'], [CT[12] + .2 + k * .62 for k in range(4)], -13, pan=.1, sd=100)
-for f, t, db, pn in [('Zumbis/zombierand5.wav', 35.8, -10, -.5), ('Zumbis/fzombierand2.wav', 37.5, -9, -.8), ('Zumbis/PZ_MaleZombie_02.wav', 38.4, -8, .7),
-                     ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 39.2, -8, -.3)]:
+# ---- zumbis (v4): nada antes de 31 s. O primeiro: um gemido longe e abafado quando ele sai da neblina, passos só no plano do ombro dele;
+#      depois três gemidos espaçados de lados diferentes; o ambiente de zumbi só no fim; final: um coro de 10 que cresce, sem repetir em seguida ----
+som('zumbi', 'Zumbis/zombierand5.wav', 31.3, -15, pan=.35, lp=1300)
+som('zumbi', 'Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', CT[12] + .6, -11, pan=.1, lp=3200)
+varia('zumbi', ['Zumbis/zombie_footstep_m_01.wav', 'Zumbis/zombie_footstep_m_02.wav'], [CT[12] + .3 + k * .95 for k in range(3)], -15, pan=.1, sd=100)
+for f, t, db, pn in [('Zumbis/fzombierand2.wav', 35.9, -13, -.6), ('Zumbis/PZ_MaleZombie_02.wav', 37.7, -12, .6), ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 39.1, -12, -.3)]:
     som('zumbi', f, t, db, pan=pn)
-seg('zumbi', 'Zumbis/zombieambient1.ogg', CT[11], END, -12)
+seg('zumbi', 'Zumbis/zombieambient1.ogg', CT[14], END, -17)
 GEM = ['Zumbis/zombierand1.wav', 'Zumbis/PZ_Female_zombie_01.wav', 'Zumbis/zombierand2.wav', 'Zumbis/PZ_MaleZombie_01.wav', 'Zumbis/fzombierand1.wav',
-       'Zumbis/zombierand3.wav', 'Jogo B42/zombie_vocal_B_aggro_V2_03.ogg', 'Zumbis/PZ_MaleZombie_03.wav', 'Zumbis/fzombierand3.wav', 'Zumbis/zombierand7.wav',
-       'Zumbis/PZ_Female_zombie_02.wav', 'Zumbis/zombierand6.wav']
-for k in range(16):   # final: 16 gemidos (eram 34), sem repetir em seguida, abrindo o passa-baixa conforme a câmera sobe e os vê
-    u = k / 15; t = CT[16] + .4 + (u ** .85) * 7.8 + R(k) * .25
-    som('zumbi', GEM[k % len(GEM)], t, -15 + 8 * u + (R(k + 40) - .5) * 2, pan=round(R(k + 80) * 1.6 - .8, 2), lp=1400 + int(4500 * u), tom=1 + (R(k + 90) - .5) * .1)
-varia('zumbi', ['Zumbis/zombie_footstep_m_01.wav', 'Zumbis/zombie_footstep_m_02.wav'], [CT[16] + .5 + k * .34 + R(k + 120) * .12 for k in range(22)], -18,
+       'Zumbis/zombierand3.wav', 'Jogo B42/zombie_vocal_B_aggro_V2_03.ogg', 'Zumbis/PZ_MaleZombie_03.wav', 'Zumbis/fzombierand3.wav', 'Zumbis/zombierand7.wav']
+for k in range(10):   # final: 10 gemidos, cada arquivo uma vez, abrindo o passa-baixa conforme a câmera sobe e os vê
+    u = k / 9; t = CT[16] + .5 + (u ** .9) * 5.8 + R(k) * .25
+    som('zumbi', GEM[k], t, -18 + 7 * u + (R(k + 40) - .5) * 2, pan=round(R(k + 80) * 1.6 - .8, 2), lp=1300 + int(4000 * u), tom=1 + (R(k + 90) - .5) * .1)
+varia('zumbi', ['Zumbis/zombie_footstep_m_01.wav', 'Zumbis/zombie_footstep_m_02.wav'], [CT[16] + .6 + k * .55 + R(k + 120) * .15 for k in range(12)], -20,
       pan=lambda k: round(R(k + 160) * 1.6 - .8, 2), sd=130, dv=3, tv=.08)
-varia('zumbi', ['Agricultura e Pesca/bushes1.ogg', 'Agricultura e Pesca/bushes2.ogg'], [CT[16] + 1.2 + k * 1.9 for k in range(4)], -16,
-      pan=lambda k: [-.6, .6, -.3, .4][k], sd=170, tv=.06)                                             # a mata inteira mexendo
+varia('zumbi', ['Agricultura e Pesca/bushes1.ogg', 'Agricultura e Pesca/bushes2.ogg'], [CT[16] + 1.0 + k * 2.2 for k in range(3)], -18,
+      pan=lambda k: [-.6, .6, -.2][k], sd=170, tv=.06)                                             # a mata inteira mexendo
 
 # ---- o helicóptero (chopper2 do jogo): começa longe, no plano dele fica no máximo (o chão some), depois vai embora ----
 HELI = S + 'Gerador e Helicoptero/chopper2.ogg'
-H0, HPICO0, HPICO1, H1 = 8.0, CT[9], CT[10], 38.0
-VOL = (f"if(lt(t,{HPICO0 - H0}),pow(10,(-40+34*pow(t/{HPICO0 - H0},1.7))/20),"
-       f"if(lt(t,{HPICO1 - H0}),1,pow(10,(-8-34*pow(min(1,(t-{HPICO1 - H0})/{H1 - HPICO1}),.7))/20)))")
-PAN = f"min(1,max(0,(t-{HPICO0 - H0 - 2})/{HPICO1 - HPICO0 + 4}))"   # 0 = esquerda (vem), 1 = direita (vai)
-
+# o arquivo do jogo já é um sobrevoo inteiro (45 s: chega de longe, pico entre 18 e 24 s, vai embora); começa em H0 para o pico cair no plano
+# dele. Só o ganho do grupo, uma entrada suave e +3 dB no plano pelos olhos do helicóptero (a câmera está nele).
+H0, HPICO0, HPICO1 = 3.6, CT[9], CT[10]
+VOL = f"if(between(t,{HPICO0 - H0},{HPICO1 - H0}),1.41,1)"
 FALAS = [(x['id'], x['t'], x['texto']) for x in PLANO['falas']]
 def _lufs(p, t=None):
     r = subprocess.run(['ffmpeg', '-hide_banner'] + (['-t', str(t)] if t else []) + ['-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
@@ -105,9 +107,8 @@ for k, (g, f, t, db, d, ss, rep, pn, lp, tom) in enumerate(SONS):
     grupos[g].append(f'[a{k}]')
 ns = len(SONS)
 ins += ['-i', HELI]; ih = ns
-fil.append(f"[{ih}:a]aresample=48000,aformat=channel_layouts=mono,atrim=0:{H1 - H0 + 1},asetpts=PTS-STARTPTS,volume='{VOL}':eval=frame,"
-           f"asplit=2[hl][hr];[hl]volume='1-{PAN}*.75':eval=frame[hl2];[hr]volume='.25+{PAN}*.75':eval=frame[hr2];"
-           f"[hl2][hr2]join=inputs=2:channel_layout=stereo,bass=g=5:f=60,adelay={int(H0 * 1000)}|{int(H0 * 1000)}[x_heli]")
+fil.append(f"[{ih}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{END - H0},asetpts=PTS-STARTPTS,volume=-3dB,volume='{VOL}':eval=frame,"
+           f"afade=t=in:d=2,adelay={int(H0 * 1000)}|{int(H0 * 1000)}[x_heli]")
 grupos['heli'].append('[x_heli]')
 # cada grupo: soma, compressor do grupo (segura picos e o nível fica estável) e o peso de importância
 for g, rot in grupos.items():

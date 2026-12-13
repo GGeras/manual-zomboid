@@ -142,6 +142,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
       if (META[vao]) nome = vao; else o.de = TL.WALL_H * .8;   // o jogo não tem o vão: só a faixa de cima
     }
     C.parede(lado, nome, p.x, p.z, o);
+    if (p.barricada) C.parede(lado, 'carpentry_01_' + (6 + 2 * Math.min(4, p.barricada) + (l === 'n' ? 1 : 0)), p.x, p.z, { y: o.y, off: p.off ?? .06 });   // 13/12: janela barricada (1 a 4 tábuas do jogo); p.off = lado das tábuas (+ = ladrilho da parede, - = o vizinho)
   }
   for (const t of cena.telhados || []) await telhado(C, t, faltando);   // telhado 3D com a tábua do jogo (13/12)
 
@@ -150,7 +151,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     // posição livre (x, z com fração), altura sobre o piso (o.y) e giro livre nos 3 eixos (o.giro, graus; ordem Y, X, Z), como no montador da Sandbox
     const cx = o.x + (girado[0] - 1) / 2, cz = o.z + (girado[1] - 1) / 2, y = o.andar * TL.WALL_H + (o.y || 0);
     const [gx, gy, gz] = (o.giro || [0, 0, 0]).map(v => v * Math.PI / 180);
-    const por = (obj, frente) => { obj.position.set(cx, y, cz); obj.rotation.set(gx, frente + giro(o.rot) + gy, gz, 'YXZ'); C.G.add(obj); return obj; };
+    const por = (obj, frente) => { obj.userData.item = o.item; if (o.escala) obj.scale.setScalar(o.escala); obj.position.set(cx, y, cz); obj.rotation.set(gx, frente + giro(o.rot) + gy, gz, 'YXZ'); C.G.add(obj); return obj; };
     const movel = take && c.como === 'sprite' && await movel3d(c.sprite);
     if (movel) por(movel, 0);
     else if (c.como === 'sprite' && c.partes) {   // móvel de vários ladrilhos: cada parte no seu ladrilho, do lado que o giro pede

@@ -7,6 +7,9 @@
 // v3 (Bruno 13/12, 2ª rodada): acampamento compacto (cabana com telhado 3D do jogo, fogueira na frente da porta), fogueira nova
 // (pedras e lenha 3D do jogo + chamas em camadas), mata mais fechada e mais escura; ele REAGE: recua da mata, olha para os lados e
 // corre para dentro da cabana; do alto as árvores do jogo ficam de frente para a câmera (como o desenho isométrico) e nunca coladas nela.
+// v4 (Bruno 13/12, 3ª rodada): nenhum zumbi (nem som) antes do helicóptero ir embora; eles saem devagar da neblina pelas trilhas e ele os vê
+// de longe, recua, olha em volta, corre para a cabana e FECHA A PORTA (porta 3D do jogo, aberta no começo); objetos sem brilho próprio
+// (só a fogueira e a lua os iluminam), escala real, mata que balança no vento, o mato perto do fogo faz sombra.
 import { THREE, PZ, pose, S, Z, U, livre, camP, scene, hemi, sun } from './engine.js';
 import { run } from './ep3d.js';
 import { criarCameras, takesDoPlano } from './cinema/cameras.js';
@@ -27,11 +30,13 @@ const MAPA = await montarSandbox({ ...CENA, clima: null }, CATALOGO);
 if (MAPA.faltando.length) console.warn('heli: itens que o vídeo não sabe colocar:', MAPA.faltando);
 const O = 500.5, W = (x, z) => ({ x: O + x, z: O + z });   // ladrilho da Sandbox → mundo
 const CC = W(38.0, 41.6), FOGO = W(38.2, 43.2), SENTA = W(39.25, 44.35), CLAREIRA = W(41.2, 42.4), R_ACAMP = 5.0;
-const PORTA_F = W(37.0, 40.35), PORTA_D = W(37.0, 38.25);   // na frente da porta da cabana e lá dentro
+const PORTA_F = W(36.98, 40.35), PORTA_D = W(36.98, 38.85);   // na frente da porta da cabana e lá dentro (perto dela: alcança a porta para fechar)
 const NMAPA = CENA.largura;
 // as mesmas trilhas do gerador do mapa (rumo em graus e curva): ponto da trilha i a r m do meio do acampamento
 const TRILHAS = [[-40, .10], [15, -.08], [70, .12], [118, -.10], [245, .07], [290, -.12], [328, .09]];
 const trilha = (i, r) => { const [g, cur] = TRILHAS[i], s = r - R_ACAMP + 1, a = g * Math.PI / 180 + cur * s / 10 * Math.sin(s / 7 + i); return { x: CC.x + Math.sin(a) * r, z: CC.z + Math.cos(a) * r }; };
+// o primeiro zumbi vem pela trilha 2 (a leste): é para lá que ele vira quando o mato mexe
+const T1 = trilha(2, 9.5), RY_MATA = Math.atan2(T1.x - CLAREIRA.x, T1.z - CLAREIRA.z);
 const noMapa = p => p.x - O > 1.5 && p.x - O < NMAPA - 1.5 && p.z - O > 1.5 && p.z - O < NMAPA - 1.5;
 
 // luz coerente: chão, mato, árvores e a cabana do jogo recebem a luz da fogueira e da lua (Lambert, como no Perdido)
@@ -39,12 +44,17 @@ const noMapa = p => p.x - O > 1.5 && p.x - O < NMAPA - 1.5 && p.z - O > 1.5 && p
     let n = troca.get(m.material); if (!n) { const b = m.material; n = new THREE.MeshLambertMaterial({ map: b.map, transparent: b.transparent, alphaTest: b.alphaTest, side: b.side, depthWrite: b.depthWrite, opacity: b.opacity, polygonOffset: b.polygonOffset, polygonOffsetFactor: b.polygonOffsetFactor, polygonOffsetUnits: b.polygonOffsetUnits }); troca.set(b, n); }
     m.material = n; m.receiveShadow = true; }); }
 MAPA.C.G.traverse(m => { if (m.isMesh && !m.userData.tile) { m.castShadow = true; m.receiveShadow = true; } });   // objetos 3D e telhado: sombra da fogueira
+// v4: a malha do jogo no projeto tem 20% de brilho próprio (emissive: a textura acende sozinha). À noite isso descola o objeto do cenário
+// (o balde parecia aceso): aqui só a fogueira e a lua iluminam. O personagem e os zumbis guardam um resto (leitura da silhueta).
+const apaga = (g, k) => g.traverse(m => { if (m.isMesh && m.material) [].concat(m.material).forEach(mt => { if ('emissiveIntensity' in mt) mt.emissiveIntensity = k; }); });
+apaga(MAPA.C.G, 0);
+{ const fx = 500.5 + 38.2, fz = 500.5 + 43.2; MAPA.C.G.traverse(m => { if (m.isMesh && m.userData.tile && m.userData.base && Math.hypot(m.userData.base.x + m.parent.position.x - fx, m.userData.base.z + m.parent.position.z - fz) < 11) m.castShadow = true; }); }   // mato e troncos perto do fogo: sombra comprida para fora
 
 // ---------- linha do tempo dele (s) ----------
 const Q = s => s * 30;
-const UP = Q(12.6), UP_FIM = UP + 70, ANDA = Q(15.0), CHEGA = Q(18.3), GRITA = Q(18.6), PARA = Q(28.6), VIRA = Q(30.5), RECUA = Q(31.7), RECUA_FIM = Q(34.5), CORRE = Q(39.4);
+const UP = Q(12.6), UP_FIM = UP + 70, ANDA = Q(15.0), CHEGA = Q(18.3), GRITA = Q(18.6), PARA = Q(28.6), VIRA = Q(30.3), RECUA = Q(31.6), RECUA_FIM = Q(34.8), CORRE = Q(39.4);
 const RY_FOGO = Math.atan2(FOGO.x - SENTA.x, FOGO.z - SENTA.z), RY_ANDA = Math.atan2(CLAREIRA.x - SENTA.x, CLAREIRA.z - SENTA.z);
-const RUMO = .45, RY_VEM = RUMO + Math.PI, RY_VAI = RUMO, RY_MATA = 1.75;   // o helicóptero passa no rumo .45; o barulho na mata vem do leste
+const RUMO = .45, RY_VEM = RUMO + Math.PI, RY_VAI = RUMO;   // o helicóptero passa no rumo .45
 const PASSO_W = .065, PASSO_LENTO = .046, PASSO_CORRE = .093;   // m por quadro do clipe (s_walk, s_walkslow, s_run: medidos nos episódios)
 const LEN = Math.hypot(CLAREIRA.x - SENTA.x, CLAREIRA.z - SENTA.z);
 const andou = f => clamp((f - ANDA) / (CHEGA - ANDA)) * LEN;
@@ -55,7 +65,8 @@ const recuou = f => sm((f - RECUA) / (RECUA_FIM - RECUA)) * RECUO;
 const ROTA = [RECUADO, PORTA_F, PORTA_D], SEG = [Math.hypot(PORTA_F.x - RECUADO.x, PORTA_F.z - RECUADO.z), Math.hypot(PORTA_D.x - PORTA_F.x, PORTA_D.z - PORTA_F.z)];
 const VCORRE = 3.0 / 30, ARRANCA = 8, TOTAL = SEG[0] + SEG[1];
 const correu = f => { const l = f - CORRE; if (l <= 0) return 0; const d = l < ARRANCA ? VCORRE * l * l / (2 * ARRANCA) : VCORRE * (ARRANCA / 2 + l - ARRANCA); return Math.min(d, TOTAL); };
-const CHEGOU = CORRE + ARRANCA / 2 + TOTAL / VCORRE;   // quadro em que entra (≈ 41,3 s)
+const CHEGOU = CORRE + ARRANCA / 2 + TOTAL / VCORRE;   // quadro em que entra (≈ 41 s)
+const EMPURRA = CHEGOU + 9, FECHA0 = EMPURRA + 7, FECHA1 = FECHA0 + 7;   // vira para a porta e a empurra (o jogo não tem clipe de fechar porta: o empurrão)
 const naRota = d => d <= SEG[0] ? { x: lerp(ROTA[0].x, ROTA[1].x, d / SEG[0]), z: lerp(ROTA[0].z, ROTA[1].z, d / SEG[0]) } : { x: lerp(ROTA[1].x, ROTA[2].x, (d - SEG[0]) / SEG[1]), z: lerp(ROTA[1].z, ROTA[2].z, (d - SEG[0]) / SEG[1]) };
 const RY_CORRE = Math.atan2(PORTA_F.x - RECUADO.x, PORTA_F.z - RECUADO.z), RY_PORTA = Math.atan2(PORTA_D.x - PORTA_F.x, PORTA_D.z - PORTA_F.z);
 const posS = f => { if (f >= CORRE) return naRota(correu(f));
@@ -65,7 +76,9 @@ const ryS = f => { if (f < UP_FIM) return RY_FOGO; if (f < ANDA) return angulo(R
   if (f < CHEGA - 10) return RY_ANDA; if (f < Q(22.4)) return angulo(RY_ANDA, RY_VEM, sm((f - CHEGA + 10) / 26));
   if (f < VIRA) return angulo(RY_VEM, RY_VAI, sm((f - Q(22.4)) / Q(5.4)));
   if (f < CORRE) return angulo(RY_VAI, RY_MATA, sm((f - VIRA) / 26));   // vira rápido para o barulho
-  const d = correu(f); return d < SEG[0] - .5 ? angulo(RY_MATA, RY_CORRE, sm((f - CORRE) / 7)) : angulo(RY_CORRE, RY_PORTA, sm((d - SEG[0] + .5) / 1)); };
+  const d = correu(f); if (f >= FECHA1 + 10) return angulo(0, Math.PI, sm((f - FECHA1 - 10) / 16));   // porta fechada: vira para dentro (encosta nela)
+  if (f >= CHEGOU) return angulo(RY_PORTA, 0, sm((f - CHEGOU) / 9));   // vira de frente para a porta
+  return d < SEG[0] - .5 ? angulo(RY_MATA, RY_CORRE, sm((f - CORRE) / 7)) : angulo(RY_CORRE, RY_PORTA, sm((d - SEG[0] + .5) / 1)); };
 const TRECHOS = [
   [0, 0, f => ['s_sitground', f * .5, true]],
   [UP, 8, f => ['s_sitground_in', 70 - (f - UP), false]],   // levantar = sentar ao contrário (o jogo não tem clipe de levantar do chão)
@@ -84,17 +97,24 @@ const TRECHOS = [
   [Q(36.9), 8, f => ['s_lookright', f - Q(36.9), false, null, ['s_breath', f * 1.4, true, .6]]],  // ...e para o outro: eles vêm de todo lado
   [Q(38.1), 10, f => ['s_idle', f - PARA, true, null, ['s_breath', (f - PARA) * 1.5, true, 1]]],
   [CORRE, 5, f => ['s_run', correu(f) / PASSO_CORRE, true]],
-  [CHEGOU, 14, f => ['s_idle', f, true, null, ['s_breath', f * 1.5, true, 1]]]];
+  [CHEGOU, 6, f => ['s_idle', f, true, null, ['s_breath', f * 1.5, true, 1]]],
+  [EMPURRA, 4, f => ['s_shove', (f - EMPURRA) * 1.1, false]],
+  [EMPURRA + 26, 12, f => ['s_idle', f, true, null, ['s_breath', f * 1.6, true, 1]]]];
 const clipS = f => { let k = 0; TRECHOS.forEach((s, i) => { if (f >= s[0]) k = i; });
   const c = TRECHOS[k][2](f), b = TRECHOS[k][1]; if (k > 0 && f - TRECHOS[k][0] < b) { const p = TRECHOS[k - 1][2](f); c[4] = [p[0], p[1], p[2], 1 - sm((f - TRECHOS[k][0]) / b)]; } return c; };
-const olharS = f => .8 * (sm((f - Q(29.9)) / 24) - sm((f - Q(31.0)) / 18));   // ouve o mato atrás antes de virar
+const olharS = f => .8 * (sm((f - Q(29.7)) / 24) - sm((f - Q(30.8)) / 18));   // ouve o mato antes de virar
 
 // ---------- zumbis ----------
-// (1) os que já estavam na mata, parados atrás das árvores grandes (ele não vê): depois do helicóptero, saem para a luz da fogueira.
-//     O 0 é o do plano "pelos olhos do zumbi" (atrás dele, sentado); o 2 é o que sai da mata de frente para ele (plano sobre o ombro).
-const VIGIA = [RY_FOGO + Math.PI, RY_MATA - .5, RY_MATA, RY_MATA + .55, RY_MATA + 1.1, RY_MATA - 1.15, RY_MATA + .3, RY_MATA - .85];
-const VIG = VIGIA.map((a, k) => { const ref = k === 0 ? SENTA : CLAREIRA, r = (k === 0 ? 7.6 : 4.7) + RH(k + 5) * 1.0, x0 = ref.x + Math.sin(a) * r, z0 = ref.z + Math.cos(a) * r, rf = (k === 2 ? 1.5 : 2.0) + RH(k + 9) * .9;
-  return { x0, z0, xf: ref.x + Math.sin(a) * rf, zf: ref.z + Math.cos(a) * rf, t0: Q(k === 0 ? 31.6 : k === 2 ? 31.2 : 32.0 + RH(k + 12) * 3.5), v: (k === 2 ? .42 : .32 + RH(k + 14) * .14) / 30, ry0: a + Math.PI + (RH(k + 16) - .5) * .6 }; });
+// (1) os primeiros (v4, Bruno: "aparecem aos poucos, devagar, do meio do mato/neblina"): ninguém na mata antes do helicóptero ir embora.
+//     O 0 vem pela trilha 2, de frente para ele, e é visto de longe (12 m, na neblina); os outros saem entre os troncos, um de cada vez,
+//     de vários lados (ele olha em volta). [rumo do meio do acampamento (rad) ou trilha, de onde (m), até onde (m), início (s), m/s]
+const VIGIA = [{ tr: 2, r0: 10.6, rf: 4.6, t0: 28.6, v: .4 }, { a: RY_MATA + .75, r0: 10.6, rf: 5.4, t0: 32.0, v: .4 }, { a: RY_MATA - .8, r0: 10.8, rf: 5.6, t0: 32.8, v: .42 },
+  { tr: 1, r0: 11.2, rf: 5.8, t0: 33.6, v: .4 }, { a: RY_MATA + 1.6, r0: 10.2, rf: 6.0, t0: 34.2, v: .38 }, { tr: 3, r0: 11.4, rf: 5.6, t0: 34.8, v: .44 },
+  { a: RY_MATA - 1.7, r0: 10.6, rf: 6.2, t0: 35.4, v: .4 }, { tr: 5, r0: 11.6, rf: 6.2, t0: 35.8, v: .46 }];
+const VIG = VIGIA.map((g, k) => { const p0 = g.tr !== undefined ? trilha(g.tr, g.r0) : { x: CC.x + Math.sin(g.a) * g.r0, z: CC.z + Math.cos(g.a) * g.r0 };
+  const pf = g.tr !== undefined ? trilha(g.tr, g.rf) : { x: CC.x + Math.sin(g.a) * g.rf, z: CC.z + Math.cos(g.a) * g.rf };
+  return { x0: p0.x, z0: p0.z, xf: pf.x, zf: pf.z, t0: Q(g.t0), v: g.v * (.9 + RH(k + 14) * .2) / 30, ry0: Math.atan2(pf.x - p0.x, pf.z - p0.z) }; });
+const APARECE = Q(27.0);   // antes disso não existe zumbi na cena (nem na mata escura)
 // (2) hordas (Bruno: "várias hordas, em velocidades e quantidades diferentes"): trilha (ou mata: tr = -1 com rumo a), quantos, m/s, início,
 //     e a que distância do meio do acampamento a cabeça da horda está no fim (50 s); largura da coluna (m)
 const HORDAS = [
@@ -113,14 +133,14 @@ const ptHorda = (H, r, lat) => { const p = H.tr >= 0 ? trilha(H.tr, r) : rumoMat
 const rMax = (H, lat) => { let r = 38; while (r > 12 && !noMapa(ptHorda(H, r, lat))) r -= .5; return r; };
 MEMBROS.forEach(m => { const H = HORDAS[m.h]; m.r0 = Math.min(H.fim + m.dr + m.v * 30 * (50 - (m.t0 / 30)), rMax(H, m.lat)); });
 const NZ = VIG.length + MEMBROS.length, ZS = [...Z]; for (let i = Z.length; i < NZ; i++) ZS.push(PZ.zumbiPZ(i, scene));
-ZS.forEach(z => z.g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }));
+ZS.forEach(z => { z.g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); apaga(z.g, .03); }); apaga(S.g, .05);
 const ZCLIP = ['z_walk', 'z_walk2', 'z_walk3'], ZPASSO = [.0406, .0347, .0472];
 const naZ = (k, f) => {
   if (k < VIG.length) { const T = VIG[k], dx = T.xf - T.x0, dz = T.zf - T.z0, L = Math.hypot(dx, dz), d = Math.min(Math.max(0, f - T.t0) * T.v, L);
     return { x: T.x0 + dx / L * d, z: T.z0 + dz / L * d, ry: angulo(T.ry0, Math.atan2(dx, dz), sm((f - T.t0) / 30)), d, anda: f > T.t0 && d < L - .02 }; }
   const m = MEMBROS[k - VIG.length], H = HORDAS[m.h], d = Math.max(0, f - m.t0) * m.v, r = Math.max(R_ACAMP + 1.2, m.r0 - d), p = ptHorda(H, r, m.lat);
   return { x: p.x, z: p.z, ry: f < m.t0 ? p.ry + (RH(k + 300) - .5) * 2.4 : angulo(p.ry + (RH(k + 300) - .5) * 2.4, p.ry, sm((f - m.t0) / 24)), d, anda: f > m.t0 && r > R_ACAMP + 1.25 }; };
-window.__zumbis = f => ZS.map((_, k) => { const q = naZ(k, f * 30); return Math.hypot(q.x - CC.x, q.z - CC.z).toFixed(1); });   // conferência
+window.__mapa = MAPA; window.__dbg = () => ({ cam: camP.position.toArray().map(v => +(v - 500.5).toFixed(2)), ele: [S.g.position.x - 500.5, S.g.position.z - 500.5].map(v => +v.toFixed(2)), tempos: [CORRE, CHEGOU, EMPURRA, FECHA0, FECHA1].map(q => +(q / 30).toFixed(2)) }); window.__zumbis = f => ZS.map((_, k) => { const q = naZ(k, f * 30); return Math.hypot(q.x - CC.x, q.z - CC.z).toFixed(1); });   // conferência
 
 // ---------- fogueira nova (Bruno: "mais bonita/realista") ----------
 // a base é a do jogo (no mapa: campfirematerials, anel de pedras e lenha em estrela, malhas 3D); do sets.js só ficam o brilho no chão,
@@ -165,13 +185,23 @@ const chama = f => .55 * Math.sin(f * .9) + .3 * Math.sin(f * 2.3 + 1) + .15 * M
 const luz = f => { hemi.color.set('#34446a'); hemi.groundColor.set('#070706'); sun.color.set('#8ea2d2');
   const t = chama(f); LUZ_FOGO.intensity = 30 * (1 + .12 * t); LUZ_FOGO.position.set(FOGO.x + Math.sin(f * .7) * .05, .8 + .04 * t, FOGO.z + Math.cos(f * .9) * .05); };
 
+// ---------- porta 3D do jogo (porta_madeira) no vão da parede de toras (walls_logs_11): aberta para dentro; ele entra e a fecha ----------
+const PORTA = PZ.porta('madeira'); PORTA.updateMatrixWorld(true);
+{ const b = new THREE.Box3().setFromObject(PORTA), c = b.getCenter(new THREE.Vector3()), v = W(36.98, 39.5); PORTA.position.set(v.x - c.x, 0, v.z - c.z - .03); }
+scene.add(PORTA); apaga(PORTA, 0);
+const ABERTA = -1.72;   // dobradiça no lado leste; ângulo negativo = folha para dentro
+const porta = f => { let a = ABERTA;
+  if (f >= FECHA0) { const u = clamp((f - FECHA0) / (FECHA1 - FECHA0)); a = ABERTA * (1 - u * u); if (f > FECHA1) a = .045 * Math.sin((f - FECHA1) * .9) * Math.exp(-(f - FECHA1) * .35); }   // bate e treme
+  else a = ABERTA + .03 * Math.sin(f * .05);   // o vento mexe a porta aberta
+  PORTA.userData.abrir(a); };
+
 // ---------- mundo no quadro f ----------
 const semCabeca = v => { S.pz.bones.Bip01_Head.scale.setScalar(v ? .001 : 1); PZ.sync(S); };
-const mundo = f => { luz(f); MAPA.atualizar(f); fire(FOGO.x, FOGO.z, f, { k: 1.1 }); FIRE.children.forEach(m => { if (m.isSprite) m.visible = false; }); chamas(f);
+const mundo = f => { luz(f); MAPA.atualizar(f); porta(f); fire(FOGO.x, FOGO.z, f, { k: 1.1 }); FIRE.children.forEach(m => { if (m.isSprite) m.visible = false; }); chamas(f);
   const p = posS(f); pose(S, { x: p.x, z: p.z, ry: ryS(f), clip: clipS(f) }); S.olhar = olharS(f); S.g.visible = true;
   if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; PZ.apoiar(S, 0); semCabeca(false);
   ZS.forEach((z, k) => { const q = naZ(k, f), pz = k < VIG.length ? q.d : q.d + k * 3;
-    pose(z, { x: q.x, z: q.z, ry: q.ry, clip: q.anda ? [ZCLIP[k % 3], pz / ZPASSO[k % 3] + k * 7, true] : ['z_idle', f * .6 + k * 5, true] }); PZ.apoiar(z, 0); z.g.visible = true; });
+    pose(z, { x: q.x, z: q.z, ry: q.ry, clip: q.anda ? [ZCLIP[k % 3], pz / ZPASSO[k % 3] + k * 7, true] : ['z_idle', f * .6 + k * 5, true] }); PZ.apoiar(z, 0); z.g.visible = f >= APARECE; });
   sun.position.set(CC.x - 10, 30, CC.z - 14); sun.target.position.set(CC.x, 0, CC.z); sun.target.updateMatrixWorld();
   return p; };
 
@@ -189,7 +219,7 @@ let MEDIR = null, OCULTAS = null; const OCULTAS_PLANO = {};
 // translúcida (o desenho continua lá, a mata não abre buraco) e a horda aparece através dela
 const FANTASMA = new Map(), fantasma = mt => { let g = FANTASMA.get(mt); if (!g) { g = mt.clone(); g.transparent = true; g.opacity = .3; g.alphaTest = .08; g.depthWrite = false; FANTASMA.set(mt, g); } return g; };
 PLACAS.forEach(p => { p[0].userData.mat0 = p[0].material; });
-const ZP = [], VE_HORDA = Q(41.4);
+const ZP = [], VE_HORDA = Q(42.6);
 const tapa = (b, o, a, meia) => { const dx = a.x - o.x, dz = a.z - o.z, L2 = dx * dx + dz * dz || 1, t = ((b.x - o.x) * dx + (b.z - o.z) * dz) / L2;
   if (t < 0 || t > .97) return false; return Math.hypot(b.x - (o.x + dx * t), b.z - (o.z + dz * t)) < meia * .85 + .35; };
 const ELE = new THREE.Vector3();
@@ -197,8 +227,9 @@ const tapa3 = (b, o, a, meia, H) => { const dx = a.x - o.x, dz = a.z - o.z, L2 =
   if (t < 0 || t > .985 || Math.hypot(b.x - (o.x + dx * t), b.z - (o.z + dz * t)) > meia + 1.1) return false; return o.y + (a.y - o.y) * t < H * 1.15; };
 // do alto (helicóptero, abertura, final) a árvore do jogo é um desenho feito para ser visto de ~30° de cima: ela vira de FRENTE para a
 // câmera (gira em pé e deita para trás o ângulo da câmera), e o desenho aparece inteiro, como no jogo — sem o risco fino nem a placa torta
-const inclina = o => { const k = sm((o.y - 5) / 9); PLACAS.forEach(([m, b, , , giram]) => { if (!giram) return; const ry = Math.atan2(o.x - b.x, o.z - b.z);
-  m.rotation.set(-Math.atan2(o.y - b.y, Math.hypot(o.x - b.x, o.z - b.z)) * k, ry, 0, 'YXZ'); }); };
+const inclina = o => { const k = sm((o.y - 5) / 9); PLACAS.forEach(([m, b, , H, giram]) => { if (!giram) return; const ry = Math.atan2(o.x - b.x, o.z - b.z);
+  const vento = (H > 2 ? .012 : .03) * Math.sin(FQ * (.045 + (b.x * 7.3 % 1) * .03) + b.x * .9 + b.z * .6);   // a mata viva: copa e moita balançam no vento, cada uma no seu ritmo
+  m.rotation.set(-Math.atan2(o.y - b.y, Math.hypot(o.x - b.x, o.z - b.z)) * k, ry, vento, 'YXZ'); }); };
 const ocultasDo = (i, fn, f0, len, c) => { if (OCULTAS_PLANO[i]) return OCULTAS_PLANO[i]; MEDIR = [];
   for (let l = 0; l <= len; l += 4) fn(l, f0 + l, len, c); fn(len, f0 + len, len, c); const pts = MEDIR; MEDIR = null; const set = new Set();
   PLACAS.forEach(([m, b, meia], k) => { if (pts.some(([o, al]) => o.y <= 6 && (tapa(b, o, al, meia) || Math.hypot(b.x - o.x, b.z - o.z) < 2.2 + meia))) set.add(k); });
@@ -209,7 +240,7 @@ const olhar = (olho, alvo, f, fov = 50, a = 0) => { const o = olho.clone().add(m
   if (o.y <= 6) { if (OCULTAS) PLACAS.forEach(([m], i) => { m.visible = !OCULTAS.has(i); m.material = m.userData.mat0; }); }
   else { const horda = FQ > VE_HORDA; if (horda) { ZP.length = 0; ZS.forEach(z => ZP.push(V(z.g.position.x, 1, z.g.position.z))); }
     PLACAS.forEach(([m, b, meia, H, giram]) => {   // câmera no alto: decide a cada quadro; sai o que tapa a linha de visão e o que fica perto demais (vira borrão)
-      m.visible = !(tapa3(b, o, alvo, meia, H) || tapa3(b, o, ELE.set(S.g.position.x, 1, S.g.position.z), meia, H) || o.distanceTo(b) < 9 + H * .6);
+      m.visible = !giram || !(tapa3(b, o, alvo, meia, H) || tapa3(b, o, ELE.set(S.g.position.x, 1, S.g.position.z), meia, H) || o.distanceTo(b) < 9 + H * .6);   // objeto 3D nunca sai no meio do plano (o balde piscava)
       if (giram) m.material = horda && m.visible && ZP.some(z => tapa3(b, o, z, meia, H)) ? fantasma(m.userData.mat0) : m.userData.mat0; }); }
   const d = o.distanceTo(alvo), alto = sm((o.y - 8) / 30);   // de perto a mata some no escuro logo atrás; do alto (helicóptero, final) a neblina abre
   NEVOA.near = lerp(d * .35 + 1.5, d * .7, alto); NEVOA.far = lerp(d + 8 + d * .2, d * 1.45 + 26, alto); bruma(f, o); fpCamera(camP); inclina(o);
@@ -217,7 +248,7 @@ const olhar = (olho, alvo, f, fov = 50, a = 0) => { const o = olho.clone().add(m
   scene.background.set(fp > 1 ? '#2c3c5c' : COR);   // céu de lua atrás das copas (silhueta)
   hemi.intensity = .8 * (1 + 2.3 * lua) * fp; sun.intensity = .66 * (1 + 3.3 * lua) * fp; };   // do alto a lua desenha as copas e as hordas
 const cabeca = () => S.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3());
-const MARCOS = { fogo: () => V(FOGO.x, 0, FOGO.z), corrida: () => V(W(39.1, 42.3).x, 0, W(39.1, 42.3).z), mata: () => { const z = naZ(2, FQ); return V(z.x, 0, z.z); } };
+const MARCOS = { fogo: () => V(FOGO.x, 0, FOGO.z), corrida: () => V(W(37.1, 39.9).x, 0, W(37.1, 39.9).z), mata: () => { const z = naZ(0, FQ); return V(z.x, 0, z.z); } };
 const PRETO = document.getElementById('preto');
 const GRAO = document.getElementById('grao'), GX = GRAO.getContext('2d'), GI = GX.createImageData(GRAO.width, GRAO.height);
 const grao = f => { let r = (Math.floor(f) * 2654435761) >>> 0; const d = GI.data;
