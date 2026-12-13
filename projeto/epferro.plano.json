@@ -114,7 +114,7 @@
   {
    "t": 33.0,
    "camera": "andando",
-   "pitch": -0.6,
+   "pitch": -0.38,
    "balanco": 0.04,
    "frente": 0.12,
    "sobe": 0.0,
@@ -143,13 +143,13 @@
    "angulo": 0.6
   },
   {
-   "t": 39.2,
+   "t": 39.65,
    "camera": "ombro",
    "zumbi": 1,
-   "atras": 2.0,
-   "ombro": 0.8,
+   "atras": 2.7,
+   "ombro": 1.15,
    "altura": 1.9,
-   "mira": 0.65,
+   "mira": 0.55,
    "lente": 34,
    "mao": 0.004,
    "nota": "rev. 11 (luta 2): por cima do ombro dele: o 2º zumbi vem pela passagem entre as carcaças, ele vai ao encontro"
@@ -172,7 +172,7 @@
    "angulo": 0.15
   },
   {
-   "t": 42.0,
+   "t": 42.2,
    "camera": "zumbi",
    "zumbi": 2,
    "atras": 2.3,
@@ -352,13 +352,13 @@
     37.75
    ],
    [
-    39.1,
+    39.4,
     "B",
     "anda",
     41.0
    ],
    [
-    42.0,
+    42.1,
     "C",
     "corre",
     43.45
@@ -370,7 +370,7 @@
     52.5
    ],
    [
-    55.5,
+    55.8,
     "V",
     "cansado"
    ]
@@ -413,7 +413,7 @@
   "a": {
    "estilo": "firme",
    "arquivo": "out/ferro-voz/{id}.wav",
-   "tom": "mecânico velho do interior: grave, rouco, cansado; fala baixo e sem pressa, as reticências são respiro (provisória: Piper edresson −2,6 semitons, epferro.voz.py)"
+   "tom": "rev. 13: voz definitiva ElevenLabs Guilherme Santos - Assertive (canal/vozes.json, ferro-mecanico), audio/ferro/<id>.mp3 -> epferro.voz.py; Piper só se faltar o mp3"
   }
  }
 }

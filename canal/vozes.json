@@ -24,6 +24,18 @@
    "fonte": "CHANGELOG 12/12–13/12 (curta Perdido na mata v5–v11)",
    "amostra": "https://storage.googleapis.com/eleven-public-prod/database/user/9BSPmhBJkheqxBPDvE6kddOa9rF3/voices/EeTjZnu1OfgjhGKT6ywY/zB5leEXmDfC0LBaszWXp.mp3",
    "personagens": []
+  },
+  {
+   "id": "ferro-mecanico",
+   "nome": "Guilherme Santos - Assertive (grave médio, firme)",
+   "uso": "Curta \"Ferro-velho\": o mecânico (todas as falas, uma geração por fala; arquivos em projeto/audio/ferro/<id>.mp3).",
+   "elevenlabs": {"voice_id": "CbNfj17erd366KLOAufd", "nome": "Guilherme Santos - Assertive", "modelo": "Eleven v4", "velocidade": 0.92, "estabilidade": 40, "similaridade": 75},
+   "versoes": 1,
+   "tags": ["[aliviado]", "[baixo]", "[cansado]", "[esperançoso]", "[tenso]", "[sussurrando]", "[calmo]", "[assustado]", "[urgente]", "[sério]", "[firme]", "[sem fôlego]"],
+   "legenda": "firme (projeto/cinema/legendas.py)",
+   "fonte": "CHANGELOG 13/12 (curta Ferro-velho rev. 13)",
+   "amostra": "https://storage.googleapis.com/eleven-public-prod/database/user/itaM6WTiFjMOizFwPMLnZmEeksV2/voices/CbNfj17erd366KLOAufd/37ddca35-e632-4098-9ec6-404e8215f2e9.mp3",
+   "personagens": []
   }
  ]
 }

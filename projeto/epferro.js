@@ -174,6 +174,9 @@ const CINTO = PZ.propMesh('w_wrench'); CINTO.visible = false; scene.add(CINTO);
 let BAT_CHAO = null, BAT_MAO = null;
 { const o = CENA.objetos.find(o => o.uid === 'f122'); let bd = .6;   // a bateria do conserto (a outra fica na sucata)
   if (o) MAPA.C.G.children.forEach(c => { if (c.type !== 'Group') return; const d = Math.hypot(c.position.x - o.x, c.position.z - o.z); if (d < bd) { bd = d; BAT_CHAO = c; } });
+  // rev. 13 (Bruno: "retoque ao pegar a bateria"): no chão ela fica atravessada na frente dele (comprimento de uma mão à outra), como ele a carrega;
+  // antes girava ~100° no ar ao sair do chão
+  if (BAT_CHAO) { BAT_CHAO.rotation.y = RY0 + BAT_GIRA; BAT_CHAO.updateMatrixWorld(true); }
   if (BAT_CHAO) { BAT_MAO = new THREE.Group(); const b = BAT_CHAO.clone(true); b.position.set(0, 0, 0); b.rotation.set(0, 0, 0); b.updateMatrixWorld(true);
     const cx = new THREE.Box3().setFromObject(b, true), cc = cx.getCenter(new THREE.Vector3()); b.position.sub(cc);
     BAT_MAO.add(b); BAT_MAO.userData.base = b; BAT_MAO.userData.chao = BAT_CHAO.getWorldPosition(new THREE.Vector3()).add(cc.clone().applyQuaternion(BAT_CHAO.getWorldQuaternion(new THREE.Quaternion())));
@@ -400,7 +403,7 @@ const TRECHOS = () => { if (TR) return TR; const t = linha(), M = movs(), L = [
   L.push([t.calma, 26, f => ['s_breath', (f - t.calma) * .8, true]]);
   L.push([M[3].f1, 12, f => ['s_breath', (f - t.calma) * .8, true]]);
   L.push([t.abaixa, 16, f => ['s_lootlow', Math.min((f - t.abaixa) * .55, 30), false]]);   // abaixa até a bateria
-  L.push([t.pega, 16, f => ['s_idle', f - t.pega, true, CARREGA]]);                        // rev. 8: levanta com ela nas duas mãos
+  L.push([t.pega, 24, f => ['s_idle', f - t.pega, true, CARREGA]]);                        // rev. 8: levanta com ela nas duas mãos (rev. 13: mais devagar, com o peso)
   return TR = L.sort((a, b) => a[0] - b[0]); };
 const clipN = f => { const L = TRECHOS(), t = linha(); let k = 0; L.forEach((s, i) => { if (f >= s[0]) k = i; });
   const c = L[k][2](f), b = L[k][1]; if (k > 0 && f - L[k][0] < b) { const p = L[k - 1][2](f); c[4] = [p[0], p[1], p[2], 1 - sm((f - L[k][0]) / b), 0, false, p[3] || null]; }
@@ -478,7 +481,7 @@ const ryBase = () => RYK || (RYK = (() => { const t = linha(), M = movs(), Zs = 
 const GD = 24, GV = 20 / GD, GIRO_MIN = .5;
 let GIROS = null;
 const giros = () => GIROS || (GIROS = (() => { const t = linha(), M = movs(), K = ryBase(), L = TRECHOS(), G = [];
-  const ocupado = [[t.susto - 2, t.susto + 30], ...t.hits.map(h => [inicioGolpe(h) - 2, inicioGolpe(h) + 36]), [t.abaixa - 2, t.pega + 18], ...M.map(m => [m.f0, m.f1 + 2])];
+  const ocupado = [[t.susto - 2, t.susto + 30], ...t.hits.map(h => [inicioGolpe(h) - 2, inicioGolpe(h) + 36]), [t.abaixa - 2, t.pega + 26], ...M.map(m => [m.f0, m.f1 + 2])];
   const misturaAte = s => Math.max(0, ...L.filter(x => x[0] <= s).map(x => x[0] + x[1]));
   let antes = RY0;
   K.forEach((k, i) => { const dl = ang(k[1] - antes); antes = k[1]; if (Math.abs(dl) < GIRO_MIN) return;
@@ -614,11 +617,12 @@ const mundo = f => { const t = linha(), c = window.__CUTS; troca = trocaF(); MAP
   [S, ...ZI.map(i => Z[i])].forEach(h => h.shadow?.removeFromParent());   // rev. 9 (Bruno): só a sombra 3D do sol, sem o disco embaixo
   RY = ryS(f); S.g.visible = true; S.olharY = olharYS(f); const eg = ergueS(f); S.camadaUp = eg > .01 ? [...PRONTO, eg] : null; pose(S, { x: PS.x, z: PS.z, ry: ryG(f), clip: clipS(f) }); S.olhar = olharS(f);
   if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; PZ.apoiar(S, 0); S.g.position.y = tv.y; semCabeca(false); S.g.updateMatrixWorld(true);
-  const leva = f >= t.pega - 12, cinto = f >= troca; CHAVE.visible = !cinto; CINTO.visible = cinto;
+  const leva = f >= t.pega - 6, cinto = f >= troca; CHAVE.visible = !cinto; CINTO.visible = cinto;
   if (cinto) { CINTO.position.copy(cintoEm()); CINTO.rotation.set(0, RY, 0); } if (BAT_CHAO) BAT_CHAO.visible = !leva;
   if (BAT_MAO) { BAT_MAO.visible = leva; if (leva) {   // rev. 8: entre as palmas (as duas mãos), saindo do chão no gesto de pegar
     const m = S.pz.bones.Bip01_L_Hand.getWorldPosition(new THREE.Vector3()).add(S.pz.bones.Bip01_R_Hand.getWorldPosition(new THREE.Vector3())).multiplyScalar(.5).add(BAT_DESLOCA.clone().applyAxisAngle(V(0, 1, 0), RY));
-    const u = sm((f - t.pega + 12) / 12); BAT_MAO.position.copy(BAT_MAO.userData.chao).lerp(m, u); BAT_MAO.rotation.set(0, BAT_MAO.userData.ry + ang(RY + BAT_GIRA - BAT_MAO.userData.ry) * u, 0); } }
+    // rev. 13: sai do chão só quando as palmas já estão nela
+    const u = sm((f - t.pega + 6) / 10); BAT_MAO.position.copy(BAT_MAO.userData.chao).lerp(m, u); BAT_MAO.rotation.set(0, BAT_MAO.userData.ry + ang(RY + BAT_GIRA - BAT_MAO.userData.ry) * u, 0); } }
   CABECA = S.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3()).sub(S.pz.bones.Bip01_Neck.getWorldPosition(new THREE.Vector3()));
   sujar(t.hits.filter(h => f >= h.f).length);   // rev. 11: suja mais a cada golpe
   Z.forEach(z => { z.g.visible = false; }); POCAS.forEach(m => { m.visible = false; });

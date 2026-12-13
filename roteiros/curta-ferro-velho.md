@@ -19,6 +19,7 @@ passa sobre a cabana e puxa a horda lá. Rev. 8 (Bruno): o pensamento acontece A
 Falas: pensamento de quem está cansado, aliviado e com pressa, sem frase de efeito (voz provisória Piper no rascunho; a definitiva, ElevenLabs).
 Rev. 11 (Bruno): susto do alarme com fala ("Não... agora não!"); o 3º zumbi leva três golpes em cortes seguidos, mais sangue a cada golpe; volta cansada e preocupada até a bateria.
 
+Rev. 13 (Bruno): vozes definitivas do ElevenLabs; câmera dos 00:36 mais alta; transições entre os zumbis e a pegada da bateria lapidadas.
 Rev. 12 (Bruno): lapidação — cortes da luta de perfil, zumbis parados desde o alarme que viram para o som, horda chegando e batendo no alambrado no fim; rodovia com faixa, rachaduras, carcaças queimadas e corpos.
 Rev. 10 (Bruno): falas antes e depois da luta; a do helicóptero dá a entender que a cabana fica no meio de mata fechada, difícil de achar de cima.
 **Tom do personagem:** mecânico velho do interior, grave e rouco, cansado; fala baixo e sem pressa, as reticências são respiro; seco, sem frase de efeito.
