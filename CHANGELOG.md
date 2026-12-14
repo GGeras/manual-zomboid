@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-14 · bruno (Claude) · Site, modal de entrar: Discord e Google descem para baixo, apagados e atravessados por fita amarela/preta "EM DESENVOLVIMENTO · INTERDITADO"; voltam ao topo quando listados em `comunidade.provedores` do `config.publico.json` (configurados no Supabase).
 - 2026-12-14 · bruno (Claude) · Site, lançamento (S7, código): cartão de compartilhamento por tópico e tierlist (next/og), rascunho automático no editor e nas respostas, tópicos do episódio no fim de cada Guia, função `metricas` no banco (metas do §7) no painel de moderação, app instalável (manifest, ícones, service worker com página offline), horda 3D só com GPU de verdade (Lighthouse).
 - 2026-12-14 · jose (Claude) · capa do Bases 01 (série BASES, avulsa: "A MELHOR BASE / DA BUILD 42?", Machado de Bombeiro do jogo na mão, planta baixa no fundo; `referencias/capas/finais/bases01.jpg`, cena `bases01` em `capa3d.js`, grupo BASES em `gerar_capas.py`); mapa das capas: EP19 e EP22–27 com o Bruno, EP08 duplicado a apagar.
 - 2026-12-14 · jose (Claude) · mapa das capas antigas no YouTube (`canal/capas-youtube-antigas.md`): EP01–27 com capa antiga (20 com v5 pronta, EP19 e EP22–27 a renderizar), Bases 01 sem capa, EP08 publicado 2×.

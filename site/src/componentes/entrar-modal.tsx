@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { CONFIG, comunidadeAtiva } from '@/config/publico'
+import { CONFIG, comunidadeAtiva, PROVEDORES_PRONTOS } from '@/config/publico'
 import { criarContaTeste, USUARIO_OK } from '@/lib/comunidade/local'
 import { Discord, Email, Fechar, Google } from './icones'
 
@@ -13,6 +13,9 @@ export function EntrarModal({ fechar, motivo }: { fechar: () => void; motivo?: s
   const [enviando, setEnviando] = useState(false)
 
   useEffect(() => { ref.current?.showModal() }, [])
+  // Discord/Google só entram quando estiverem configurados no Supabase (comunidade.provedores); até lá ficam "interditados" embaixo
+  const prontos = comunidadeAtiva ? (['discord', 'google'] as const).filter((p) => PROVEDORES_PRONTOS.includes(p)) : []
+  const emObras = (['discord', 'google'] as const).filter((p) => !prontos.includes(p))
   // Anti-spam (Cloudflare Turnstile) no cadastro por e-mail, quando a chave pública existir. O Supabase confere o token.
   const chaveTurnstile = comunidadeAtiva ? CONFIG.comunidade.turnstileSiteKey : null
   const caixaTs = useRef<HTMLDivElement>(null)
@@ -64,13 +67,14 @@ export function EntrarModal({ fechar, motivo }: { fechar: () => void; motivo?: s
         <h2 id="entrar-titulo" className="titulo mt-2 text-3xl">Entre e <span className="text-vivo">poste</span></h2>
         <p className="mt-2 text-sm text-osso-2">{motivo ?? 'Ler não precisa de conta. Para postar, votar e comentar, entre em 1 clique. Sem senha.'}</p>
 
-        <div className="mt-5 grid gap-2.5">
-          <button type="button" disabled={enviando} onClick={() => provedor('discord')} className="botao w-full bg-[#5865F2] text-white hover:bg-[#6873f5]"><Discord /> Entrar com Discord</button>
-          <button type="button" disabled={enviando} onClick={() => provedor('google')} className="botao w-full bg-osso text-noite hover:bg-white"><Google /> Entrar com Google</button>
-        </div>
+        {prontos.length > 0 && (
+          <div className="mt-5 grid gap-2.5">
+            {prontos.map((p) => <BotaoProvedor key={p} p={p} disabled={enviando} onClick={() => provedor(p)} />)}
+          </div>
+        )}
         <form onSubmit={porEmail} className="mt-4 flex gap-2">
           <label className="sr-only" htmlFor="entrar-email">E-mail</label>
-          <input id="entrar-email" type="email" required autoComplete="email" placeholder="ou receba um link no e-mail" value={email} onChange={(e) => setEmail(e.target.value)} className="campo !py-2.5 text-sm" />
+          <input id="entrar-email" type="email" required autoComplete="email" placeholder={prontos.length ? 'ou receba um link no e-mail' : 'Receba um link no e-mail'} value={email} onChange={(e) => setEmail(e.target.value)} className="campo !py-2.5 text-sm" />
           <button className="botao botao-contorno !min-h-0 shrink-0 !px-3" aria-label="Mandar link por e-mail" disabled={enviando}><Email /></button>
         </form>
         {chaveTurnstile && email.includes('@') && <div ref={caixaTs} className="mt-3 min-h-[65px]" />}
@@ -87,9 +91,25 @@ export function EntrarModal({ fechar, motivo }: { fechar: () => void; motivo?: s
             </div>
           </form>
         )}
+        {emObras.length > 0 && (
+          <div className="interditado mt-5" role="group" aria-labelledby="interditado-rotulo">
+            <span id="interditado-rotulo" className="fita-interditado" aria-hidden>EM DESENVOLVIMENTO · INTERDITADO · EM DESENVOLVIMENTO</span>
+            <p className="sr-only">Entrar com {emObras.map((p) => NOME[p]).join(' e ')}: em desenvolvimento.</p>
+            <div className="grid gap-2.5" aria-hidden>
+              {emObras.map((p) => <BotaoProvedor key={p} p={p} disabled tabIndex={-1} />)}
+            </div>
+          </div>
+        )}
         {aviso && <p role="status" className="mt-4 rounded-lg bg-white/[.04] p-3 text-sm text-osso-2">{aviso}</p>}
         <p className="mt-5 text-xs leading-relaxed text-apagado">Ao entrar você concorda com os <a className="underline hover:text-osso" href="/termos">termos</a>, a <a className="underline hover:text-osso" href="/privacidade">privacidade</a> e as <a className="underline hover:text-osso" href="/comunidade/regras">regras</a>.</p>
       </div>
     </dialog>
   )
+}
+
+const NOME = { discord: 'Discord', google: 'Google' } as const
+function BotaoProvedor({ p, ...resto }: { p: 'discord' | 'google' } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return p === 'discord'
+    ? <button type="button" {...resto} className="botao w-full bg-[#5865F2] text-white hover:bg-[#6873f5]"><Discord /> Entrar com Discord</button>
+    : <button type="button" {...resto} className="botao w-full bg-osso text-noite hover:bg-white"><Google /> Entrar com Google</button>
 }
