@@ -8,7 +8,7 @@ const { clamp, lerp, easeOut } = U;
 // nome, onde ver (ep, cena, trecho em fração da cena; cena -1 = a abertura antes da 1ª frase) e quando usar
 export const ANIMACOES = {
   aberturaZumbi: { nome: 'Abertura padrão do canal, fluida: zumbi no vermelho avança na câmera', ep: '33', cena: -1, uso: 'primeiro segundo de todo vídeo (mesmo take, nunca com o cenário do episódio)' },
-  aberturaFogueira: { nome: 'Abertura nova v12 (proposta 14/12) "Noite na mata": 2 s de ambientação no acampamento vivo (geral com mata, lago e lua + fogo; bichos do jogo, vento, faíscas, fumaça, vaga-lumes, zumbis na neblina) e o manual que fecha e abre no episódio', ep: '46', cena: -1, uso: 'abertura dos vídeos de dicas, sem som de susto: await prepararAbertura(); window.EP.abertura = aberturaFogueira; OFF: 2.0 no cfg' },
+  aberturaFogueira: { nome: 'Abertura nova v13 (proposta 14/12) "Noite na mata": 2 s de ambientação no acampamento vivo (geral com mata, lago e lua + fogo; bichos do jogo, vento, faíscas, fumaça, vaga-lumes, zumbis na neblina) e o manual que fecha e abre no episódio', ep: '46', cena: -1, uso: 'abertura dos vídeos de dicas, sem som de susto: await prepararAbertura(); window.EP.abertura = aberturaFogueira; OFF: 2.0 no cfg' },
   moscas: { nome: 'Moscas em volta de cadáveres', ep: '33', cena: 4, uso: 'perigo de cadáveres (cad-moscas)' },
   gramaLeve: { nome: 'Grama rala sobre o chão liso', ep: '33', cena: 0, de: .1, ate: .6, uso: 'quintal e áreas abertas' },
   cheiro: { nome: 'Cheiro: nuvens esverdeadas até o personagem', ep: '33', cena: 1, uso: 'mau cheiro de cadáveres' },
@@ -49,6 +49,7 @@ export async function prepararAbertura() {
   if (_AB) return; const [CE, TL, ST, CN, CEU] = await Promise.all([import('./cena.js'), import('./tiles.js'), import('./sets.js'), import('./cenarios.js'), import('./ceu.js')]);
   const ler = u => fetch(u).then(r => r.json()), cat = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
   const cena = await ler('./assets/sandbox/acampamentoMata.cena.json'); cena.objetos = cena.objetos.filter(o => !/^(personagem|zumbi)\./.test(o.item)); delete cena.clima;
+  cena.paredes.forEach(p => { p.tex = 'tabua_escura'; });   // v13 (Bruno: "troque a parede para outra do tema que funcione"): a tora do jogo tem pontas salientes desenhadas para a vista isométrica e não fecha a quina em 3D; a tábua escura do jogo (location_shop_bargNclothes_01) é lisa e as duas faces se encontram sem peça de quina
   // v4 (Bruno: "cenário liso, vazio, sem clima, sem iluminação, sem objetos"; "põe telhado no abrigo"): o acampamento de quem mora ali.
   // v5 (Bruno: "falta telhado 3D"; "personagem sentado no banco"; "objetos randomizados e jogados: revise a lógica e a posição"):
   // cada coisa no lugar onde quem mora ali deixaria. Malhas do jogo do catálogo; o que está "no banco" fica na altura do assento.
@@ -96,7 +97,6 @@ export async function prepararAbertura() {
   CN.enfeita(C, [6, 5.5, 31, 32], { n: 300, seed: 11, folhas: 70, livre: (i, j) => clareira(i, j) || j < 5 || (i > 20.9 && i < 22.5 && j > 23 && j < 27) });
   CN.enfeita(C, [11.5, 12.3, 23.8, 23.2], { n: 20, seed: 47, folhas: 16, livre: (i, j) => abrigo(i, j) || (i > 18.4 && j > 21) || Math.hypot(i - 19.6, j - 20.6) < 2.3 || Math.hypot(i - 19.6, j - 22.6) < 1.2 });
   CN.borda(C, [8.5, 6.5, 28.5, 29.5], { seed: 5, passo: 2.6, aberto: (i, j) => (j > 24 && i > 19 && i < 25.5) || (j < 8 && i > 18 && i < 26) });
-  [[18, 18], [13, 18], [18, 14]].forEach(([i, j]) => { const q = C.placa('walls_logs_3', i, j, { fz: .05 }), h = q && q.geometry && new THREE.Box3().setFromBufferAttribute(q.geometry.attributes.position).max.y; if (h > 2.45) q.scale.multiplyScalar(2.45 / h); });   // na altura da parede   // v12 (Bruno: "quina com a textura do jogo, não à mão"): a quina de toras cruzadas do jogo (walls_logs_3), a mesma da cabana do lago (cenarios.js casaFora canto)
   TL.modoFP(false); C.G.visible = false;   // o cenário do episódio volta a ser montado no modo normal
   const cadeira = C.obj('furniture_seating_indoor_01_59', 19.6, 22.6, { m3d: true }), banco = C.obj('crafted_02_58', 16, 19, { m3d: true }), banco2 = C.obj('crafted_02_58', 21.3, 19.2, { m3d: true }); C.G.updateMatrixWorld(true);   // v10: banco de tábua do outro lado do fogo, de frente para ele
   { const b = new THREE.Box3().setFromObject(cadeira), c = b.getCenter(new THREE.Vector3()); cadeira.position.x += AB.fogo[0] - c.x; cadeira.position.z += AB.fogo[1] + 2.0 - c.z; }
@@ -135,7 +135,7 @@ export async function prepararAbertura() {
   { const itemDe = Object.fromEntries(cena.objetos.map(o => [o.uid, o.item.split('.')[1]])), v = new THREE.Vector3(), cx = new THREE.Box3();
     mapa.C.G.traverse(o => { const t = AB_TAM[itemDe[o.userData.uid]]; if (!t || o.isMesh || o.userData.abEsc) return; o.userData.abEsc = 1;
       const r = o.rotation.clone(); o.rotation.set(0, 0, 0); o.updateMatrixWorld(true); cx.setFromObject(o).getSize(v); o.rotation.copy(r); const m = Math.max(v.x, v.y, v.z); if (m > .001) o.scale.multiplyScalar(t / m); }); }
-  mapa.C.G.traverse(m => { if (m.isMesh && /^walls_logs/.test(m.userData.tile || '')) [].concat(m.material).forEach(x => { if (x.color && !x.userData.abTom) { x.userData.abTom = 1; x.color.multiplyScalar(.58); } }); });   // v9: a tora clara do abrigo era a superfície mais acesa do quadro
+  mapa.C.G.traverse(m => { if (m.isMesh && /^location_shop_bargNclothes_01/.test(m.userData.tile || '')) [].concat(m.material).forEach(x => { if (x.color && !x.userData.abTom) { x.userData.abTom = 1; x.color.multiplyScalar(.58); } }); });   // v9: a tora clara do abrigo era a superfície mais acesa do quadro
   // luz como no jogo (luzmapa.js): noite escura de verdade; só o fogo e os lampiões abrem clarão no chão, nas paredes e nas árvores
   const LZ = await import('./luzmapa.js'), LF = await import('./luz.js'), { LUZ_ITEM } = await import('./assets/luzes.js');
   const LM = LZ.luzMapa(mapa.C, { i0: -2, j0: -2, i1: 40, j1: 40, ambiente: 'noite' }), kL = Object.keys(LUZ_ITEM).find(k => /Lantern_Hurricane/i.test(k)) || Object.keys(LUZ_ITEM).find(k => /Lantern/i.test(k));
@@ -182,7 +182,7 @@ export async function prepararAbertura() {
         sh.vertexShader = 'varying vec3 vAbW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vAbW = (modelMatrix * vec4(transformed, 1.)).xyz;');
         sh.fragmentShader = 'uniform vec3 uAbFogoW; uniform vec3 uAbCor; uniform vec3 uAbAmb; uniform float uAbR; varying vec3 vAbW;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float q = clamp(1. - distance(vAbW.xz, uAbFogoW.xz) / uAbR, 0., 1.); q = q * q * (3. - 2. * q); diffuseColor.rgb *= uAbAmb + uAbCor * q; }'); };
       m.customProgramCacheKey = () => 'abpar'; m.needsUpdate = true; return m; };
-        mapa.C.G.traverse(m => { if (m.isMesh && /^walls_logs/.test(m.userData.tile || '')) [].concat(m.material).forEach(x => { if (!x.userData.abPar) { x.userData.abPar = 1; luzW(x); } }); });
+        mapa.C.G.traverse(m => { if (m.isMesh && /^location_shop_bargNclothes_01/.test(m.userData.tile || '')) [].concat(m.material).forEach(x => { if (!x.userData.abPar) { x.userData.abPar = 1; luzW(x); } }); });
   }
   const lu = CEU.CEUS['noite-lua'], ceu = CEU.texturaCeu(THREE, { ...lu, estrelas: 1, sol: { ...lu.sol, disco: 0, brilho: 0, halo: 0 } }, { largura: 4096 });   // céu de noite do canal (ceu.js), sem a lua dele: a lua é a de baixo, baixa, ao norte, por trás da mata
   const domo = new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), new THREE.MeshBasicMaterial({ map: ceu, side: THREE.BackSide, fog: false, toneMapped: false, depthTest: false, depthWrite: false })); ceu.mapping = THREE.UVMapping; domo.scale.x = -1; domo.renderOrder = -10; domo.frustumCulled = false; G.add(domo);
