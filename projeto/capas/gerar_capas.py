@@ -242,6 +242,13 @@ GRUPOS.append(dict(nome="EQUIPAMENTO", cor="#B9C46A", fundo=("#0d0f05", "#2c3312
          els=[("ic", "Item_Crowbar", 170, -10, "tl", None), ("ic", "Item_Katana", 170, 12, "tr", None),
               ("chip", "1.050 × 150", 96, 6, "br", None)]),
 ]))
+# EP46–48: SUSTENTO (comida guardada, carne, sementes; proposta do Bruno 14/12, aguarda ok do Jose). EP47 Abate: centro (2º publicado)
+GRUPOS.append(dict(nome="SUSTENTO", cor="#E8735A", fundo=("#160705", "#421710"), eps=[
+    # Gancho = 1ª fala (aba-nivel-corte): com Abate 0 toda carne sai Corte Ruim; chip = XP por pedaço do maior e do menor (aba-xp-animal)
+    dict(ep="47", l1="ABATE 0", l2="SÓ CORTE RUIM", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_CowBlack_Dead", 170, -8, "tl", None), ("ic", "Item_Chicken_HenBrown_Dead", 150, 10, "tr", None),
+              ("chip", "25 × 7 XP", 96, 6, "br", None)]),
+]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
     dict(ep="diario", num="3D", rotulo="NOVO", l1="DIA 34", l2="AINDA ESCREVO", slot=0, ordem=0, res=[(30, 1370, 1050, 1530)],
@@ -493,6 +500,11 @@ def motivo(nome, cor):
             for k in range(min(n, 4)): L(x0 + k * 28, 1460, x0 + k * 28, 1560, 7, .4)
             if n == 5: L(x0 - 16, 1540, x0 + 3 * 28 + 16, 1476, 7, .4)
             x0 += 100
+    elif nome == "SUSTENTO":       # tábua de corte: talhos diagonais curtos ao longo da linha-base, mais fundos do EP46 (direita) para o EP48 (esquerda)
+        L(0, 1337, W3, 1337, 5, .45)
+        for k in range(46):
+            x = W3 - 40 - k * (W3 - 80) / 45; t = k / 45; h = 50 + 190 * t * (.6 + .4 * ((k * 0.618) % 1))
+            L(x, 1320, x + h * .45, 1320 - h, 6, .18 + .32 * t)
     elif nome == "OFÍCIO":         # costura: duas linhas de pontos (tracejado) atravessando as 3 capas, com uma agulha no EP37 (direita)
         for y, o in ((1137, .30), (1337, .5)):
             n = int(W3 // 70)
