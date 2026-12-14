@@ -109,6 +109,8 @@
   },
   "modelos": [
     "projeto/assets/pz/models.js",
-    "projeto/assets/pz/tex.js"
+    "projeto/assets/pz/tex.js",
+    "projeto/assets/pz/veiculos/car_normal.js",
+    "projeto/assets/pz/veiculos/car_pickup.js"
   ]
 }
