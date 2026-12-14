@@ -13,7 +13,7 @@ import { materialIluminado } from './luzes'
 import TAMANHOS from './tamanhos.json'
 
 type Malha = { pos: number[]; nrm?: number[]; uv?: number[]; idx: number[] | number; frame?: number[] | null; rot?: [number, number, number] }
-type Arquivo = { mesh: Record<string, Malha>; tex: Record<string, string> }
+type Arquivo = { mesh: Record<string, Malha>; tex: Record<string, string>; partes?: Record<string, number> }
 
 const ESCALA = 1.94
 const RE = /^assets\/pz\/itens\/(\w+)\.js#(.+)$/
@@ -44,6 +44,13 @@ function baixar(cat: string): Promise<Arquivo | null> {
   }
   return p
 }
+/** Arquivo que tem a malha: categoria grande (acima de 20 MB, ex. Roupa) sobe em partes, <Cat>.json é o índice {partes: {malha: n}}, as malhas em <Cat>-pN.json. */
+function baixarDaMalha(cat: string, malha: string): Promise<Arquivo | null> {
+  return baixar(cat).then((a) => {
+    const n = a?.partes?.[malha]
+    return n ? baixar(`${cat}-p${n}`) : a
+  })
+}
 
 const texturas = new Map<string, THREE.Texture>()
 function textura(src: string) {
@@ -65,8 +72,8 @@ export function carregarModelo(arquivo: string | undefined): Promise<THREE.Objec
   const k = `${f.cat}#${f.malha}`
   let p = moldes.get(k)
   if (!p) {
-    p = baixar(f.cat).then((a) => {
-      const m = a?.mesh[f.malha]
+    p = baixarDaMalha(f.cat, f.malha).then((a) => {
+      const m = a?.mesh?.[f.malha]
       if (!m) return null
       const g = new THREE.BufferGeometry()
       g.userData.compartilhado = true   // o visor não descarta: os clones usam a mesma
