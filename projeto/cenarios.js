@@ -920,6 +920,13 @@ export function arbustoFruta(C, i, j, v = 0) { const [b0, b1, fr] = ARBUSTO_FRUT
   const atras = C.placa(b1, i - .3, j - .3), fa = C.placa(fr, i - .3, j - .3, { fz: .52 });   // 2ª copa atrás, com fruta: arbusto mais cheio
   const base = C.obj(b0, i, j, { w: .6, d: .6 }), f = C.obj(fr, i, j, { w: .66, d: .66, h: base.userData.h + .01 }); return { base, f, atras, fa }; }
 
+// arbustos 3D (revisão 14/12, Bruno: toda a vegetação como a árvore 3D aprovada): os mesmos desenhos do jogo em placas cruzadas (C.cruzada),
+// grupo com a origem no pé. arbusto3d = 1 sprite de ARBUSTO; arbustoFruta3d = base + 2ª copa atrás + fruta, como arbustoFruta()
+export function arbusto3d(C, i, j, n) { const g = new THREE.Group(); g.add(C.cruzada(n, 0, 0)); g.position.set(i, 0, j); C.G.add(g); return g; }
+export function arbustoFruta3d(C, i, j, v = 0) { const [b0, b1, fr] = ARBUSTO_FRUTA[v % ARBUSTO_FRUTA.length], g = new THREE.Group();
+  [[b1, -.3, { n: 2 }], [b0, 0, { n: 2, ry: Math.PI / 4 }], [fr, 0, { n: 2, ry: Math.PI / 4 }]].forEach(([n, d, o]) => { const p = C.cruzada(n, 0, 0, o); p.position.set(d, 0, d); g.add(p); });
+  g.position.set(i, 0, j); C.G.add(g); return g; }
+
 // ---------- QUARTO (EP20, 24/11): cama do jogo encostada na parede N, guarda-roupa, abajur de pé, cadeira, tapete, janela com cortina, porta ----------
 // Cama de 2 ladrilhos (furniture_bedding_01_9 = cabeceira na borda N, _8 = pé ao sul). Colchão na altura das animações do jogo:
 // Bob_Asleep deita com o ponto mais baixo do corpo a 0,62–0,64 (≈ altura da cama do jogo); deitado = apoiar no colchão (o corpo fica EM CIMA, regra 4.7).

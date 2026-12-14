@@ -24,10 +24,11 @@ const FRENTE = { malha: 0, veiculo: Math.PI / 2, animal: Math.PI, pessoa: Math.P
 // árvore e arbusto variam pelo ladrilho (k), como no jogo: a mesma peça repetida não vira cópia idêntica
 function pecaDeCodigo(nome, C, i, j, CN, SETS, VG) {
   const k = Math.abs(Math.floor(i) * 73856093 ^ Math.floor(j) * 19349663) >>> 0;
-  if (nome === 'arvore') return CN.arvore(C, i, j, 'verao', k % 2);
-  if (nome.startsWith('arvore_')) return VG.arvoreEspecie(C, i, j, nome.slice(7), { k: k % 2 });   // espécie do jogo (vegetacao.js)
-  if (nome === 'ARBUSTO') return C.placa(CN.ARBUSTO[k % CN.ARBUSTO.length], i, j);
-  if (nome === 'arbustoFruta') return CN.arbustoFruta(C, i, j, k);
+  // revisão 14/12 (Bruno: o catálogo é para a Sandbox): árvores e arbustos em 3D (placas cruzadas com os desenhos do jogo), como no catálogo
+  if (nome === 'arvore') return CN.arvore3d(C, i, j, 'verao', k % 2);
+  if (nome.startsWith('arvore_')) return VG.arvoreEspecie(C, i, j, nome.slice(7), { k: k % 2, d3: true });   // espécie do jogo (vegetacao.js)
+  if (nome === 'ARBUSTO') return CN.arbusto3d(C, i, j, CN.ARBUSTO[k % CN.ARBUSTO.length]);
+  if (nome === 'arbustoFruta') return CN.arbustoFruta3d(C, i, j, k);
   if (nome === 'collector') SETS.collector(0, 0);
   const o = (nome === 'collector' ? SETS.COL : SETS[nome]).clone();
   o.traverse(m => (m.visible = nome !== 'collector' || m.visible)); o.visible = true; o.position.set(C.x(i) - C.G.position.x, 0, C.z(j) - C.G.position.z); C.G.add(o); return o;

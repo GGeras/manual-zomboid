@@ -175,8 +175,10 @@ function objeto(nome) {
   if (nome === 'collector') return { FR: 120, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); const k = f % 120; collector(p.x, p.z, Math.min(1, k / 60), k > 78 ? .6 : 0); CEN.camOn(CAM, p.x, p.z, 4.2, .5); } };   // monta, põe o saco e enche (sprite: não gira)
   // revisão 14/12 (Jose: árvore em 3D): arvore3d (placas cruzadas com os desenhos do jogo) girando uma volta, para mostrar o volume
   if (nome === 'arvore') { const A = CEN.arvore3d(C, 0, 0, 'verao', 0); return { FR: 120, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); A.rotation.y = f / 120 * Math.PI * 2; CEN.camOn(CAM, p.x, p.z, 9, .62); } }; }
-  if (nome === 'arbustoFruta') { C.chao(CEN.PISO.grama, -9, -9, 9, 9, { seed: 7 }); CEN.ARBUSTO_FRUTA.forEach((_, v) => CEN.arbustoFruta(C, (v - 1.5) * 2.1, (v - 1.5) * 2.1, v)); return parado(10.5, .5); }   // os 4 tipos, em coluna na tela
-  if (nome === 'ARBUSTO') { CEN.ARBUSTO.forEach((n, k) => C.obj(n, (k % 3 - 1) * 2, (Math.floor(k / 3) - 1) * 2, { w: .9, d: .9 })); return parado(7.5, .5); }   // revisão 09/12 (Jose: "não fiel"): cada arbusto no seu ladrilho inteiro, como no mapa do jogo (antes 9 amontoados em 3x3, flores soltas)
+  // revisão 14/12 (Bruno: toda a vegetação em 3D, como a árvore): arbustos em placas cruzadas girando no lugar
+  const girando = (gs, h, sy) => ({ FR: 120, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); gs.forEach(g => { g.rotation.y = f / 120 * Math.PI * 2; }); CEN.camOn(CAM, p.x, p.z, h, sy); } });
+  if (nome === 'arbustoFruta') { C.chao(CEN.PISO.grama, -9, -9, 9, 9, { seed: 7 }); return girando(CEN.ARBUSTO_FRUTA.map((_, v) => CEN.arbustoFruta3d(C, (v - 1.5) * 2.1, (v - 1.5) * 2.1, v)), 10.5, .5); }   // os 4 tipos, em coluna na tela
+  if (nome === 'ARBUSTO') return girando(CEN.ARBUSTO.map((n, k) => CEN.arbusto3d(C, (k % 3 - 1) * 2, (Math.floor(k / 3) - 1) * 2, n)), 7.5, .5);   // revisão 09/12 (Jose: "não fiel"): cada arbusto no seu ladrilho inteiro, como no mapa do jogo (antes 9 amontoados em 3x3, flores soltas)
   if (nome === 'COLCHAO') {   // altura do colchão: deitado na cama do jogo como no EP20 (raiz no chão; a animação do jogo já traz a altura da cama)
     const Q = CEN.quarto(LX, LZ, { cama: ['furniture_bedding_01_27', 'furniture_bedding_01_26'] }), L = Q.at(2, .35);
     const NT = PZ.clipLen('s_tosleep') - 1;   // revisão 09/12 (Jose: "certa, mas fraca"): deita (s_tosleep do jogo) e dorme (s_asleep)
@@ -375,7 +377,17 @@ const pecas = v => typeof v === 'string' ? [[v, 0, 0]] : v.map(x => Array.isArra
 // porta aberta sem malha no jogo (revisão 14/12, Jose: "a porta está sumindo ao abrir"): o sprite aberto do jogo é a folha girada, desenhada
 // fora da borda W; projetada na parede W ela era cortada e sumia. Vai inteira, como o jogo desenha (C.junto, mesmo ladrilho)
 function portaAberta(C, n) { return C.junto([[n, 0, 0]], 0, 0); }
-function movelJogo(nome, x0 = LX, z0 = LZ, raio = 4) {   // x0/z0/raio: peça de um conjunto (conjuntoMovel), em grade
+// revisão 14/12 (Bruno: "linha branca na junção das texturas"): peças vizinhas de um objeto plano (quadro/toldo de 2+ ladrilhos na parede,
+// tapete) viram 1 textura só (C.junto, o desenho do jogo inteiro, como no portão de garagem); a parede atrás vai com o encaixe (sem emenda).
+// Regra para todo o catálogo: nada de uma peça por ladrilho lado a lado quando o objeto é um desenho só. Mesma regra no catalogo.py (junta_prev).
+function pecasJuntas(C, ps, b) {
+  if (ps.some(p => p[3])) return false;   // peça no andar de cima (SpriteGridPos x,y,1): segue peça a peça
+  const L = ps.map(([n]) => b[n]), parede = (L[0] === 'W' || L[0] === 'N') && L.every(l => l === L[0]), tapete = !L.some(Boolean) && /^floors_rugs/.test(ps[0][0]);
+  if (!parede && !tapete) return false;
+  if (parede) ps.forEach(([, x, y]) => C.parede(L[0], PAREDE_JOGO[L[0]][0], x, y, { encaixe: true }));
+  C.junto(ps.map(([n, x, y]) => [n, x, y]), 0, 0); return true;
+}
+function movelJogo(nome, x0 = LX, z0 = LZ, raio = 4) {   // x0/z0/raio: centro e tamanho do chão
   const C = cena(x0, z0); let FR = 30, anima = () => {}, ci = 0, cj = 0, h = 3.6;
   const ach = MOVEIS[nome] ? { obj: MOVEIS[nome], dir: ['S', 'E', 'W', 'N', '-'].find(d => MOVEIS[nome].d[d]) } : movelDe(nome);
   const o = ach && ach.obj, dir = ach ? ach.dir : '-';
@@ -425,6 +437,7 @@ function movelJogo(nome, x0 = LX, z0 = LZ, raio = 4) {   // x0/z0/raio: peça de
     h = 3.6 + 1.3 * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
     const cabeceira = p => o.senta && ((dir === 'S' && p[2] === mj) || (dir === 'E' && p[1] === mi));
     let hs = .5;
+    if (multi && pecasJuntas(C, ps, b)) ps.length = 0;   // peças planas de um objeto: 1 textura só (abaixo)
     if (o.cama) { const pe = ps.filter(p => !cabeceira(p)); pe.forEach(([n, x, y]) => { hs = C.obj(n, x, y, { w: 1, d: 1 }).userData.h; }); }
     for (const p of ps) { const [n, x, y] = p, bb = b[n];
       if (bb) {   // peça de parede: na borda do desenho, com a parede do jogo atrás (cortina: com a janela do jogo)
@@ -442,25 +455,7 @@ function movelJogo(nome, x0 = LX, z0 = LZ, raio = 4) {   // x0/z0/raio: peça de
   return { FR, C, p, h, anima, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); anima(f); CEN.camOn(CAM, p.x, p.z, h, .5); } };
 }
 // os itens do orient.js (já revisados) mantêm a prévia deles; os objetos de moveis.js usam movelJogo
-// conjunto (revisão 14/12, Jose: "o que é separado em 2 ou mais partes vira 1 único elemento", todo o catálogo): peças e variantes do mesmo
-// objeto do jogo (mesma folha + mesmo nome + mesmo tipo, como o catalogo.py) = 1 item; cada peça montada pelo movelJogo, em grade e em ordem,
-// com o nome embaixo; a câmera dos vídeos desce pela grade
-const CONJ = {};
-for (const k of Object.keys(MOVEIS)) { if (ORIENT0[k]) continue; const o = MOVEIS[k], g = k.replace(/_\d+$/, '') + '|' + o.n + '|' + o.tipo; (CONJ[g] = CONJ[g] || []).push(k); }
-const CONJ_DE = {}; Object.values(CONJ).forEach(l => { if (l.length > 1) CONJ_DE[l[0]] = l; });
-function conjuntoMovel(nome) {
-  const L = CONJ_DE[nome], cols = L.length > 2 ? 2 : 1, rows = Math.ceil(L.length / cols), s = 5;
-  const pos = L.map((_, k) => { const c = k % cols, r = Math.floor(k / cols); return [s * (c + r), s * (r - c)]; });
-  const M = L.map((k, n) => movelJogo(k, LX + pos[n][0], LZ + pos[n][1], 2));
-  const D = document.getElementById('gl'), box = document.createElement('div'); box.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5;font:600 17px/1.15 monospace;color:#fff'; D.parentNode.appendChild(box);
-  const tag = L.map(n => { const e = document.createElement('div'); e.textContent = n; e.style.cssText = 'position:absolute;transform:translate(-50%,0);background:rgba(0,0,0,.62);padding:2px 6px;border-radius:4px;white-space:nowrap'; box.appendChild(e); return e; });
-  const v = new THREE.Vector3(), alto = Math.max(cols * s * 1.414 / .5625 * 1.1, ...M.map(m => m.h * 1.6)), P = 25, FR = Math.max(90, ...M.map(m => m.FR), P * 2 + rows * 30);
-  return { FR, render: f => { soZ(); CEN.tileLuz('#ffffff'); M.forEach(m => { m.C.show(); m.anima(f); });
-    const t = Math.min(1, Math.max(0, (f - P) / (FR - 2 * P))), r0 = Math.min(rows - 1, 1.5), rr = r0 + t * Math.max(0, rows - 1 - 2 * r0), cc = (cols - 1) / 2;
-    CEN.camOn(CAM, LX + s * (cc + rr) + .5, LZ + s * (rr - cc) + .5, alto, .5); cam.updateMatrixWorld();
-    tag.forEach((e, k) => { v.set(LX + pos[k][0] + .5, 0, LZ + pos[k][1] + 2.4).project(cam); e.style.left = ((v.x + 1) / 2 * 1080).toFixed(0) + 'px'; e.style.top = ((1 - v.y) / 2 * 1920 + 6).toFixed(0) + 'px'; e.style.display = Math.abs(v.y) < 1.05 ? '' : 'none'; }); } };
-}
-const movel = nome => (!MOVEIS[nome] || ORIENT0[nome]) ? movelManual(nome) : CONJ_DE[nome] ? conjuntoMovel(nome) : movelJogo(nome);
+const movel = nome => (!MOVEIS[nome] || ORIENT0[nome]) ? movelManual(nome) : movelJogo(nome);
 // ids que têm prévia aqui (o previas_catalogo.py usa a mesma lista: manter em dia)
 export const IDS = {
   clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior', 'neblina'],
