@@ -258,6 +258,13 @@ GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), m
     dict(ep="diario", num="3D", rotulo="NOVO", l1="DIA 34", l2="AINDA ESCREVO", slot=0, ordem=0, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_Diary2", 160, -8, "tl", None), ("ic", "Item_LighterDisposable", 130, 10, "tr", None), ("ic", "Mood_Scared", 120, 0, "Z3", (0, -170))]),
 ]))
+# Série BASES (vídeo gravado): capa avulsa, fora dos grupos de 3 (Jose, 14/12: "crie uma"); no lugar do EP vai BASES / 01
+GRUPOS.append(dict(nome="BASES", cor="#E8453C", fundo=("#140504", "#3d100c"), marca="QUARTEL", eps=[
+    # Bases 01 Quartel de Bombeiros de Rosewood (B42). Gancho = título publicado no YouTube; machado e chave inglesa = loot da garagem, vara = lago da base (falas do vídeo)
+    dict(ep="bases01", num="01", rotulo="BASES", l1="A MELHOR BASE", l2="DA BUILD 42?", slot=0, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Axe", 170, -10, "tl", None), ("ic", "Item_FishingRod", 160, 12, "tr", None),
+              ("ic", "Item_Wrench", 140, -8, "bl", None)]),
+]))
 ANCH = {"tl": (150, 680), "tr": (930, 680), "bl": (150, 1440), "br": (640, 1460), "car": (800, 640)}
 
 def fit_font(text, maxw, start, track):
@@ -505,6 +512,13 @@ def motivo(nome, cor):
                 P.append(f'<rect x="{x - q / 2:.0f}" y="{y:.0f}" width="{q}" height="{q}" rx="6" fill="{cor}" fill-opacity="{o * .3:.2f}" stroke="{cor}" stroke-width="3" opacity="{o:.2f}"/>')
                 if (k * 7 + r * 3) % 10 < 2 + 6 * t:
                     L(x - 20, y + 20, x + 20, y + q - 20, 5, o + .1); L(x + 20, y + 20, x - 20, y + q - 20, 5, o + .1)
+    elif nome == "BASES":          # planta baixa: paredes de cômodos (linhas grossas), portas com arco e a escada, atravessando a capa
+        for x1, y1, x2, y2 in ((40, 640, 1040, 640), (40, 640, 40, 1600), (1040, 640, 1040, 1600), (40, 1600, 1040, 1600),
+                               (40, 1050, 420, 1050), (560, 1050, 1040, 1050), (420, 640, 420, 900), (700, 1050, 700, 1600)):
+            L(x1, y1, x2, y2, 9, .28)
+        for cx, cy, r in ((420, 900, 150), (420, 1050, 140)):
+            P.append(f'<path d="M{cx} {cy} a{r} {r} 0 0 1 {r} {r}" fill="none" stroke="{cor}" stroke-width="4" opacity=".22" stroke-dasharray="14 10"/>')
+        for k in range(8): L(760 + k * 34, 1120, 760 + k * 34, 1300, 4, .22)
     elif nome == "TEASER":         # diário: pautas finas e riscos de contagem dos dias (34 = 6 grupos de 5 riscados + 4)
         for y in range(640, 1600, 64): L(0, y, 3240, y, 2, .12)
         L(150, 600, 150, 1600, 3, .22)
