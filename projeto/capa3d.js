@@ -101,6 +101,13 @@ const SC = {
     pose(S, { x, z, ry: .75, ph: 0, amp: 0, hold: .9, look: -.22 }); S.bat.visible = false; S.hammer.visible = false;
     const tp = icon('Item_TomatoRotten', .3); tp.visible = true; tp.position.copy(hand()).add(new THREE.Vector3(.02, .1, .03));
     fit([S, tp], .8); },
+  // 46 Pote aberto (B42.22) — o Pote de Tomates aberto do jogo (malha JarFoodRed_Open) erguido na mão: ele olha o prazo que acabou de cair
+  '46': async () => { const [x, z] = A(0, 0); await PZ.addModelos((await import('./assets/pz/itens/Food.js')).default);
+    // mesmo jeito do vídeo (ep46.js): malha de mão do jogo no osso da mão esquerda (Prop2) no s_drink, no tamanho do pote da bancada
+    const pt = PZ.attach(S, 'Bip01_Prop2', PZ.propMesh('jarfoodred_open', (PZ.MODELS.mesh.jarfoodred_open || {}).tex || 'jarfoodred_open')); pt.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .5), clip: ['s_drink', +(q.get('f') || 8), false] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    pt.updateMatrixWorld(true); const v = new THREE.Box3().setFromObject(pt).getSize(new THREE.Vector3()); pt.scale.multiplyScalar(+(q.get('s') || .26) / Math.max(v.x, v.y, v.z));
+    fit([S], .82); },
   // 35 Conservas (B42.22) — o repolho podre na mão, erguido: ele olha a colheita perdida
   '35': () => { const [x, z] = A(0, 0);
     pose(S, { x, z, ry: .75, ph: 0, amp: 0, hold: .9, look: -.22 }); S.bat.visible = false; S.hammer.visible = false;

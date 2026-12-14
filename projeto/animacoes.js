@@ -2,7 +2,7 @@
 // (ou em AJUSTE_CLIP no pz.js), entra no catálogo e sobe à Central "para revisão", com antes e depois, no render FINAL.
 // Cada função tem uma linha em ANIMACOES (o catalogo.py lê essa lista; a prévia é o trecho do episódio de exemplo).
 // Regra do arquivo: mudou a função = o hash muda = o item volta para "a revisar".
-import { pose, light, Z, S, PZ, U, THREE, prop, hemi, sun, scene, livre, camP } from './engine.js';
+import { pose, light, Z, S, PZ, U, THREE, prop, hemi, sun, scene, livre, camP, cam } from './engine.js';
 const { clamp, lerp, easeOut } = U;
 
 // nome, onde ver (ep, cena, trecho em fração da cena; cena -1 = a abertura antes da 1ª frase) e quando usar
@@ -20,6 +20,8 @@ export const ANIMACOES = {
   bichoVem: { nome: 'Bicho chegando aos pulinhos, com sombra', ep: '36', cena: 3, uso: 'animais pequenos indo à isca' },
   pocaSangue: { nome: 'Sangue no chão com as manchas do jogo (blood_floor_*), crescendo aos poucos', ep: '38', cena: 9, uso: 'sangue que escorre sem balde (aba-sangue)' },
   sumirAosPoucos: { nome: 'Personagem some aos poucos ao entrar no mato', ep: '36', cena: 0, de: 0, ate: .55, uso: 'ir embora sem sumir de uma vez no quadro' },
+  luzSandbox: { nome: 'Luz e sombra da Sandbox no vídeo: piso e parede recebem a luz da cena e a sombra real do personagem e dos objetos (céu do cômodo + sol)', ep: '46', cena: 0, uso: 'cenas internas com cenário em sprite (casaDentro etc.): troca o chapado pela luz da Sandbox' },
+  setaObjeto: { nome: 'Seta âmbar balançando em cima do objeto de que a fala trata, seguindo-o na tela', ep: '46', cena: 0, uso: 'objeto pequeno no quadro do celular (pote na bancada, item na mesa)' },
 };
 
 // ---------- abertura (04/12, Jose: "deve ser o mesmo take dos anteriores" e "a animação do zombie antiga deve ser fluida"): o MESMO take
@@ -377,4 +379,49 @@ export function pocaSangue(x, z, k = 1) {
   SANGUE.forEach(([n, dx, dz], i) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: manchaTex(n), color: '#b8b8b8', transparent: true, alphaTest: .05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 - i * .1 }));
     m.position.set(dx * k, .03 + i * .001, dz * k); m.scale.setScalar(Math.max(.6, k)); m.renderOrder = 3; g.add(m); });
   g.position.set(x, 0, z); g.crescer = f => g.children.forEach((m, i) => { m.visible = f >= i / SANGUE.length; }); g.crescer(1); prop(g); return g;
+}
+
+// ---------- luz e sombra da Sandbox (14/12, Bruno: "iluminação e sombra igual do Sandbox"): plataforma/app/src/sandbox/luzes.ts no vídeo ----------
+// No vídeo os desenhos do jogo são MeshBasicMaterial: chapados, sem luz nem sombra. Como na Sandbox (materialIluminado), piso e parede
+// viram um material que recebe luz e sombra: uma parte acesa sozinha (PROPRIA: o desenho já vem iluminado pelo jogo) e o resto vindo
+// do sol e do céu da cena (RECEBIDA). Dentro de casa o céu cai (o.ceu, como o mapa de céu da Sandbox) e o sol direto fica: é ele que a
+// sombra tira, por isso a sombra do personagem e dos objetos aparece no piso. O móvel em sprite fica como está: a caixa dele é a projeção
+// do desenho (2,9 m de altura), e luz ou sombra nela sairiam tortas. Números da Sandbox (escolha visual, não do jogo).
+// Uso: luzSandbox(C.G, { ceu: .3 }) a cada quadro (só converte o que falta). Os episódios que não chamam continuam iguais.
+export const LUZ_PROPRIA = .35, LUZ_RECEBIDA = .72;
+const LUZ_FEITO = new Map();
+function luzMaterial(m, o) {
+  if (LUZ_FEITO.has(m)) return LUZ_FEITO.get(m);
+  let n = m;
+  if (m.isMeshBasicMaterial && m.blending === THREE.NormalBlending && !m.transparent && m.map) {   // só desenho do jogo (nada de brilho nem película)
+    const base = m.color.clone(), ceu = o.ceu ?? 1;
+    n = new THREE.MeshLambertMaterial({ map: m.map, emissiveMap: m.map, alphaTest: m.alphaTest, side: m.side, depthWrite: m.depthWrite,
+      color: base.clone().multiplyScalar(LUZ_RECEBIDA), emissive: base.clone().multiplyScalar(LUZ_PROPRIA * ceu) });
+    if (ceu < 1) { n.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `irradiance *= ${ceu.toFixed(3)};\n#include <lights_fragment_end>`); };
+      n.customProgramCacheKey = () => 'luz-sandbox-' + ceu.toFixed(3); }
+    n.userData = { ...m.userData, luzSandbox: true };
+  }
+  LUZ_FEITO.set(m, n); return n;
+}
+const tileDe = me => { for (let p = me, n = 0; p && n < 4; p = p.parent, n++) if (p.userData && p.userData.tile) return p.userData.tile; return ''; };
+export function luzSandbox(grupo, o = {}) {
+  const recebe = o.recebe || (me => me.isInstancedMesh || /^(floors|walls)/.test(tileDe(me)));
+  grupo.traverse(me => {
+    if (!me.isMesh || !me.material || Array.isArray(me.material) || !recebe(me)) return;
+    const n = luzMaterial(me.material, o); if (n === me.material && !n.userData.luzSandbox) return;
+    me.material = n; me.receiveShadow = true;
+  });
+}
+
+// ---------- seta no objeto (14/12): o assunto pequeno no quadro do celular ganha uma seta âmbar que balança em cima dele ----------
+// Fica depois da tela 3D e do degradê do título no DOM (títulos e modais desenham por cima) e segue o objeto pela câmera. Uso:
+//   const seta = setaObjeto();  ... a cada quadro: seta(objeto3D ou null, quadro da cena)
+export function setaObjeto(cor = '#ffb020') {
+  const GL = document.getElementById('gl'), el = document.createElement('div'); el.textContent = '▼';
+  el.style.cssText = `position:absolute;left:0;top:0;pointer-events:none;font:900 58px/1 Inter,sans-serif;color:${cor};text-shadow:0 3px 10px #000,0 0 2px #000;display:none`;
+  (document.getElementById('shade') || GL).after(el);   // depois do degradê do título: a seta não escurece
+  return (o, lf) => { if (!o || !o.visible) { el.style.display = 'none'; return; }
+    const b = new THREE.Box3().setFromObject(o), v = new THREE.Vector3((b.min.x + b.max.x) / 2, b.max.y + .06, (b.min.z + b.max.z) / 2).project(cam);
+    const x = GL.offsetLeft + (v.x + 1) / 2 * GL.clientWidth, y = GL.offsetTop + (1 - v.y) / 2 * GL.clientHeight, entra = clamp(lf / 8), bob = Math.sin(lf / 5) * 9;
+    el.style.display = 'block'; el.style.opacity = entra; el.style.transform = `translate(${x - 29}px, ${y - 64 + bob - (1 - entra) * 30}px)`; };
 }
