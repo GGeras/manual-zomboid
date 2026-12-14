@@ -79,9 +79,9 @@ const placaEm = (m, a, k) => mostraPlaca(m, a.p.x, () => a.topo + .3 + .06 * HCA
 
 // ---------- bifes do jogo: pilha na tábua da mesa 1 (aparecem um a um na fala da vaca) e peças de osso do jogo no chão do pátio ----------
 const BIFES = [], OSSOS = [];
-// [item, i, j, giro, escala]: fora do caminho dele (i −2,2) e da fila (i −1,45); crânios e ossos do jogo (AnimalPart / AnimalPartWeapon)
-const NO_CHAO = [['bull_skull', -3.45, 1.85, 2.2, .75], ['bones_ground', -3.55, 2.7, .4, .9], ['jawbonebovide', -3.5, 4.4, 1.2, 1], ['bone', -3.6, 5.2, 2.6, .55],
-  ['deerstag_skull', -3.5, 6.9, 1.9, .8], ['bones_ground', -3.55, 7.9, 1.5, .8], ['pig_skull', -3.45, 9.6, 2.4, .8], ['bone', -3.55, 10.7, .9, .55], ['sheep_skull', -.65, 11.8, 2.1, .8], ['bones_ground', -.7, 1.4, 2.7, .7]];
+// [item, i, j, giro, escala]: fora do caminho dele (i −2,2), da fila (i −1,45) e dos pés das mesas (mesas em i −4,1, j 2,3/4,9/7,5 ±0,4): só nos vãos; crânios e ossos do jogo (AnimalPart / AnimalPartWeapon)
+const NO_CHAO = [['bull_skull', -3.6, 1.35, 2.2, .75], ['bones_ground', -3.7, 3.15, .4, .9], ['jawbonebovide', -3.7, 4.1, 1.2, 1], ['bone', -3.65, 5.75, 2.6, .55],
+  ['deerstag_skull', -3.6, 6.6, 1.9, .8], ['bones_ground', -3.7, 8.4, 1.5, .8], ['pig_skull', -3.45, 9.6, 2.4, .8], ['bone', -3.55, 10.7, .9, .55], ['sheep_skull', -.65, 11.8, 2.1, .8], ['bones_ground', -.7, 1.4, 2.7, .7]];
 window.__TILES.push((async () => { const IDX = (await import('./assets/pz/itens/_index.js')).default;
   for (const c of new Set(['Food', ...NO_CHAO.map(([n]) => IDX[n] && IDX[n].cat).filter(Boolean)])) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
   const novo = (n, esc) => { const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, 1.94 * esc), g = new THREE.Group(); g.add(it); g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(it); it.position.y -= bb.min.y;

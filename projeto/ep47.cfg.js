@@ -42,33 +42,46 @@ window.EP = {
       const id = H.chip(k, `<div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:28px"><span>${rot}</span><span style="color:${cor}">${txt}</span></div>` +
         `<div style="height:16px;border-radius:5px;overflow:hidden;background:#0d0b0b"><i style="display:block;height:100%;width:${Math.round(v * 100)}%;background:${cor};transform-origin:left center"></i></div>`, at, CX + `top:${top + n * 86}px;width:${w + 50}px;padding:8px 22px 10px`);
       const i = document.querySelector('#' + id + ' i'); i.id = id + 'i'; M.kf('#' + id + 'i', 'scaleX', [[at + 3, 0], [at + 15, 1, 'softLand']]); return id; });
-    const item = (k, nome, tag, at, left, size = 250) => { const id = H.item(k, nome, tag, at, { left, top: 1285, size }); const b = document.querySelector('#' + id + ' b'); if (b) b.style.cssText += ';font-size:28px;white-space:nowrap';
-      const im = document.querySelector('#' + id + ' img'); im.style.width = im.style.height = '120px'; return id; };
+    // quadro de inventário do jogo: ícone 120 px, nome 28 px; altura fixa para que quadro, passo e número fiquem do mesmo tamanho
+    const ALT = 228, item = (k, nome, tag, at, left, size = 250) => { const id = H.item(k, nome, tag, at, { left, top: 1285, size }); const e = document.getElementById(id);
+      e.style.height = ALT + 'px'; e.style.boxSizing = 'border-box'; const b = e.querySelector('b'); if (b) b.style.cssText += ';font-size:28px;white-space:nowrap';
+      const im = e.querySelector('img'); im.style.width = im.style.height = '120px'; return id; };
+    // linha de valor dentro do quadro (XP, quantidade), entra 6 quadros depois do ícone, na cor do valor
+    const valor = (id, html, at, cor) => { const v = document.createElement('div'); v.id = id + 'v'; v.innerHTML = html;
+      v.style.cssText = `margin-top:8px;padding:3px 14px;border-radius:6px;font:800 30px/1.1 var(--mono);letter-spacing:1px;white-space:nowrap;color:#0d0b0b;background:${cor}`;
+      document.getElementById(id).appendChild(v); M.enter('#' + v.id, { at: at + 6, frames: 8, ease: 'crashIn', from: { scale: 2, y: 10 } }); return v.id; };
+    // quadro só de texto, do mesmo tamanho do quadro de item (passo de um processo ou número grande)
+    const caixa = (k, html, at, left, size, cor = 'var(--bone)') => H.chip(k, html, at, `left:${left}px;top:1285px;width:${size}px;height:${ALT}px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:10px;color:${cor};border-color:${cor}`);
+    const seta = (k, at, x) => H.chip(k, '›', at, `left:${x - 22}px;top:${1285 + ALT / 2 - 34}px;width:44px;padding:8px 0;text-align:center;font-size:44px;background:none;border:none;color:var(--bone)`);
     const selo = (k, txt, at, top, ok, fs = 52) => { const id = H.stamp(k, txt, at, top, ok); document.getElementById(id).style.cssText += `;font-size:${fs}px;white-space:nowrap`; return id; };
     const V = '#8fe04a', A = '#ffb020', R = '#e0263f';
-    // 0: Abate zero
-    barras(0, [['ABATE', .02, R, 'NÍVEL 0', na(0, 'Corte Ruim')]], 1380);
-    // 1: XP por pedaço
-    chip(1, 'CADA PEDAÇO = XP DE ABATE', na(1, 'experiência'), 1380);
-    // 2–4: placa de XP no mundo, sobre cada animal (ep47.js) + o ícone do jogo de cada animal citado, na palavra (quadro de inventário)
-    // mesmo tamanho nas três cenas; a fila termina em x 940 (à direita ficam os botões do app)
-    const fila = (k, lista, sz = 272, gap = 16) => { const x0 = 940 - (lista.length * sz + (lista.length - 1) * gap);
-      return lista.map(([ic, nome, w], n) => item(k, ic, nome, na(k, w), x0 + n * (sz + gap), sz)); };
-    fila(2, [['Item_CowBlack_Dead', 'VACA', 'Vaca'], ['Item_CowBlackMale_Dead', 'TOURO', 'touro'], ['Item_DeerMale_Dead', 'CERVO MACHO', 'cervo']]);
-    fila(3, [['Item_PigPink_Dead', 'PORCO', 'Porco'], ['Item_CowBlack_Calf_Dead', 'BEZERRO', 'bezerro'], ['Item_SheepWhite_Dead', 'OVELHA', 'Ovelha']]);
-    const f4 = fila(4, [['Item_Chicken_HenBrown_Dead', 'GALINHA', 'Galinha'], ['Item_RabbitDead', 'COELHO MACHO', 'coelho'], ['Base.ChickenWhole', 'FRANGO (INTEIRO)', 'frango']]);
-    { const id = selo(4, 'SEM CORTE NOBRE', na(4, 'nem tem'), 1486, false, 34), e = document.getElementById(id), it = document.getElementById(f4[2]);
-      e.style.left = '0'; e.style.right = '0'; e.style.margin = '0 auto'; e.style.width = 'max-content'; e.style.padding = '6px 18px'; e.style.transform = 'none'; }   // reto e no meio: fora dos botões do app (direita) e dentro da faixa
-    // 5: pedaços da vaca
-    chip(5, 'BASE DA VACA: 10 A 18 BIFES', na(5, 'só de base'), 1380);
+    // fila de quadros que termina em x 940 (à direita ficam os botões do app); lista = [[ícone ou null, rótulo, palavra, valor?, cor?, html da caixa?]]
+    const fila = (k, lista, sz = 272, gap = 16, setas = false) => { const x0 = 940 - (lista.length * sz + (lista.length - 1) * gap);
+      return lista.map(([ic, nome, w, val, cor, html], n) => { const x = x0 + n * (sz + gap), at = na(k, w);
+        if (setas && n) seta(k, at - 2, x - gap / 2);
+        const id = ic ? item(k, ic, nome, at, x, sz) : caixa(k, html, at, x, sz, cor);
+        if (ic && val) valor(id, val, at, cor); return id; }); };
+    // 0: Abate zero → toda carne Corte Ruim (o nível, depois o resultado no ícone do jogo)
+    fila(0, [[null, '', 'Abate zero', 0, R, '<span style="font-size:30px">ABATE</span><span style="font-size:96px">0</span>'],
+      ['Base.Steak', 'BIFE', 'Corte Ruim', 'CORTE RUIM', R]], 272, 60, true);
+    // 1: o processo — esquartejar → pedaço → XP de Abate
+    fila(1, [['Base.HuntingKnife', 'ESQUARTEJAR', 'Cada pedaço'], ['Base.Steak', 'PEDAÇO', 'pedaço tirado'],
+      [null, '', 'experiência', 0, V, '<span style="font-size:64px">+XP</span><span style="font-size:30px;margin-top:8px">ABATE</span>']], 250, 50, true);
+    // 2–4: o ícone do jogo de cada animal citado, na palavra, com o XP por pedaço (a placa no mundo repete o valor sobre o corpo)
+    fila(2, [['Item_CowBlack_Dead', 'VACA', 'Vaca', '25 XP', V], ['Item_CowBlackMale_Dead', 'TOURO', 'touro', '25 XP', V], ['Item_DeerMale_Dead', 'CERVO MACHO', 'cervo', '25 XP', V]]);
+    fila(3, [['Item_PigPink_Dead', 'PORCO', 'Porco', '18 XP', A], ['Item_CowBlack_Calf_Dead', 'BEZERRO', 'bezerro', '18 XP', A], ['Item_SheepWhite_Dead', 'OVELHA', 'Ovelha', '10 XP', A]]);
+    fila(4, [['Item_Chicken_HenBrown_Dead', 'GALINHA', 'Galinha', '7 XP', R], ['Item_RabbitDead', 'COELHO MACHO', 'coelho', '7 XP', R],
+      ['Base.ChickenWhole', 'FRANGO (INTEIRO)', 'frango', 'SEM CORTES', R]]);
+    // 5: a vaca dá mais pedaços — o Bife do jogo e a base que sobe de 10 a 18
+    fila(5, [['Base.Steak', 'BIFE', 'só de base', 'POR VACA', V], [null, '', 'dez a dezoito', 0, V, '<span style="font-size:30px">BASE</span><span style="font-size:72px;margin:6px 0">10–18</span><span style="font-size:30px">BIFES</span>']], 272, 60, true);
     // 6: tamanho e carne do animal (sem escala)
     barras(6, [['TOURO MENOR: CARNE', .5, A, 'MENOS', na(6, 'o maior')], ['TOURO MAIOR: CARNE', 1, V, 'MAIS', na(6, 'o maior') + 8]], 1285);
     chip(6, 'E CADA PEDAÇO MATA MAIS FOME', na(6, 'cada pedaço'), 1470, V);
     // 7: chance de Corte Nobre no zero
     barras(7, [['CHANCE DE CORTE NOBRE', .02, R, 'ABATE 0', na(7, 'Mas com')]], 1300);
     selo(7, 'CHANCE: 0', na(7, 'é zero'), 1430);
-    // 8: conselho
-    chip(8, 'MAIOR E MAIS CARNUDO: SÓ COM NÍVEL', na(8, 'O maior'), 1380, V);
+    // 8: conselho — agora o rebanho comum, depois o maior
+    fila(8, [['Item_CowBlack_Dead', 'REBANHO COMUM', 'rebanho comum', 'TREINE AGORA', V], ['Item_CowBlackMale_Dead', 'O MAIOR', 'O maior', 'COM NÍVEL', A]], 300, 40, true);
     // 9: chamada
     chip(9, 'MANDA PRA QUEM TREINA NA GALINHA', na(9, 'Manda'), 1380);
   },
