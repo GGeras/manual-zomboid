@@ -83,7 +83,8 @@ def pacotes3d():
     return [k for k in moveis3d() if k != 'indice']
 
 
-LIMITE = 18 * 2**20   # o bucket 'catalogo' recusa arquivo acima de 20 MB
+LIMITE = 18 * 2**20   # tamanho de cada parte; o bucket 'catalogo' recusa arquivo acima de 20 MB
+DIVIDE = int(19.5 * 2**20)   # só divide o que não cabe inteiro
 _partes = {}
 
 
@@ -109,15 +110,15 @@ def arquivos():
     for p in sorted((ASSETS / 'pz' / 'itens').glob('*.js')):
         if p.name.startswith('_'):
             continue
-        if p.stat().st_size <= LIMITE:
+        if p.stat().st_size <= DIVIDE:
             yield f'itens/{p.stem}.json', p, 'application/json', True
             continue
         # 14/12: o bucket aceita até 20 MB por arquivo (Roupa tem 35 MB e nunca subia): <Cat>.json vira o índice
-        # {"partes": {malha: n}} e as malhas vão em <Cat>~n.json (modelos.ts baixa só a parte da malha)
+        # {"partes": {malha: n}} e as malhas vão em <Cat>-pN.json (o storage não aceita '~' no nome) (modelos.ts baixa só a parte da malha)
         n = len(partes_itens(p))
         yield f'itens/{p.stem}.json', p, 'application/json', lambda p=p: partes_itens(p)[0]
         for i in range(1, n):
-            yield f'itens/{p.stem}~{i}.json', p, 'application/json', lambda p=p, i=i: partes_itens(p)[i]
+            yield f'itens/{p.stem}-p{i}.json', p, 'application/json', lambda p=p, i=i: partes_itens(p)[i]
     yield 'itens/_models.json', ASSETS / 'pz' / 'models.js', 'application/json', models_json
     yield 'tiles/meta.json', ASSETS / 'tiles' / 'meta.js', 'application/json', True
     m3d = ASSETS / 'tiles' / 'moveis3d.json'

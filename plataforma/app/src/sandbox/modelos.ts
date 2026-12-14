@@ -44,11 +44,11 @@ function baixar(cat: string): Promise<Arquivo | null> {
   }
   return p
 }
-/** Arquivo que tem a malha: categoria grande (acima de 20 MB, ex. Roupa) sobe em partes, <Cat>.json é o índice {partes: {malha: n}}. */
+/** Arquivo que tem a malha: categoria grande (acima de 20 MB, ex. Roupa) sobe em partes, <Cat>.json é o índice {partes: {malha: n}}, as malhas em <Cat>-pN.json. */
 function baixarDaMalha(cat: string, malha: string): Promise<Arquivo | null> {
   return baixar(cat).then((a) => {
     const n = a?.partes?.[malha]
-    return n ? baixar(`${cat}~${n}`) : a
+    return n ? baixar(`${cat}-p${n}`) : a
   })
 }
 
