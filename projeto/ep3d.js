@@ -13,12 +13,14 @@ export function run(shots) {
     let k = 0; CUTS.forEach((c, i) => { if (f >= c) k = i; });
     st.s0 = CUTS[k]; const len = (k + 1 < CUTS.length ? CUTS[k + 1] : END) - CUTS[k];
     const INTRO = window.__INTRO || 0;
+    if (window.EP.abertura && window.EP.abertura.semSusto) { const e = document.getElementById('scarefx'); if (e) e.style.display = 'none'; }   // 14/12: abertura sem susto
     if (f < INTRO && window.EP.abertura) { cv.style.visibility = 'visible'; window.EP.abertura(f, INTRO, ctx); draw(); return; }   // 04/12: abertura do episódio (animacoes.js)
     if (f < INTRO) { // susto de abertura: zumbi avança na câmera
       cv.style.visibility = 'visible'; light('red'); const z = Z[15], p = U.clamp((f - 4) / 8), zx = 24 + p * 1.2;
       ctx.shake(f - 9, .12); cam0(24.6, -1.4, U.lerp(3.6, 2.6, U.easeOut(f / INTRO)), 1.4, { f, shake: st.shake });
       pose(z, { x: zx, z: -2 + p * 1.2, ry: Math.PI / 4, ph: f * .4, amp: .3, bite: U.clamp((f - 6) / 10) }); draw(); return;
     }
+    if (window.EP.abertura && window.EP.abertura.fim) window.EP.abertura.fim();
     const show = !RED[k] && shots[k];
     cv.style.visibility = show ? 'visible' : 'hidden';
     if (show) { shots[k](f - CUTS[k], f, len, ctx); draw(); }

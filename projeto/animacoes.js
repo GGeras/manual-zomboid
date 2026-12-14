@@ -2,12 +2,13 @@
 // (ou em AJUSTE_CLIP no pz.js), entra no catálogo e sobe à Central "para revisão", com antes e depois, no render FINAL.
 // Cada função tem uma linha em ANIMACOES (o catalogo.py lê essa lista; a prévia é o trecho do episódio de exemplo).
 // Regra do arquivo: mudou a função = o hash muda = o item volta para "a revisar".
-import { pose, light, Z, S, PZ, U, THREE, prop } from './engine.js';
+import { pose, light, Z, S, PZ, U, THREE, prop, hemi, sun, scene, livre, camP } from './engine.js';
 const { clamp, lerp, easeOut } = U;
 
 // nome, onde ver (ep, cena, trecho em fração da cena; cena -1 = a abertura antes da 1ª frase) e quando usar
 export const ANIMACOES = {
   aberturaZumbi: { nome: 'Abertura padrão do canal, fluida: zumbi no vermelho avança na câmera', ep: '33', cena: -1, uso: 'primeiro segundo de todo vídeo (mesmo take, nunca com o cenário do episódio)' },
+  aberturaFogueira: { nome: 'Abertura nova (proposta 14/12): acampamento à noite, o sobrevivente lê o manual à luz da fogueira, zumbi em silhueta na mata', ep: '46', cena: -1, uso: 'abertura dos vídeos de dicas, sem som de susto: await prepararAbertura(); window.EP.abertura = aberturaFogueira (som: assets/base/abertura-fogueira.wav)' },
   moscas: { nome: 'Moscas em volta de cadáveres', ep: '33', cena: 4, uso: 'perigo de cadáveres (cad-moscas)' },
   gramaLeve: { nome: 'Grama rala sobre o chão liso', ep: '33', cena: 0, de: .1, ate: .6, uso: 'quintal e áreas abertas' },
   cheiro: { nome: 'Cheiro: nuvens esverdeadas até o personagem', ep: '33', cena: 1, uso: 'mau cheiro de cadáveres' },
@@ -30,6 +31,48 @@ export function aberturaZumbi(f, dur, ctx) {
   const mordida = ['z_bite', b * (PZ.clipLen('z_bite') - 1), false];
   pose(Z[15], { x: 24 + p * 1.2, z: -2 + p * 1.2, ry: Math.PI / 4, clip: w < 1 ? ['z_walk', f * 1.1 + 8, true, null, [...mordida, w]] : mordida });
 }
+
+// ---------- abertura nova (14/12, Bruno: "remova o som de susto, chama a atenção mas incomoda; algo melhor, único, animação profissional";
+// "não copie a antiga; o mesmo vale para cenário, animação e posição de câmera") ----------
+// Ideia da marca: no meio do apocalipse, quem lê o manual passa a noite vivo. Nada do take antigo: cenário = "Acampamento na mata" do catálogo
+// (cenario.sb_acampamentoMata, aprovado), à noite; câmera de cinema (perspectiva, baixa, atrás do fogo, deslizando de lado); o personagem fixo
+// sentado no chão (s_sitground) lendo o livro do jogo (w_bookhand + s_read) à luz da fogueira; ao fundo, entre as árvores, um zumbi passa em
+// silhueta sem vê-lo. Sem vermelho, sem grito, sem tremor, sem clarão. Som: assets/base/abertura-fogueira.wav (pipeline/abertura_som.py).
+// Uso no episódio, ANTES de montar o cenário dele:  await prepararAbertura(); window.EP.abertura = aberturaFogueira;
+let _AB = null;
+const AB0 = 900;                                                                 // canto do mundo onde o acampamento mora (longe de qualquer cenário)
+export async function prepararAbertura() {
+  if (_AB) return; const [CE, TL, ST, CN] = await Promise.all([import('./cena.js'), import('./tiles.js'), import('./sets.js'), import('./cenarios.js')]);
+  const ler = u => fetch(u).then(r => r.json()), cat = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
+  const cena = await ler('./assets/sandbox/acampamentoMata.cena.json'); cena.objetos = cena.objetos.filter(o => !/^(personagem|zumbi)\./.test(o.item)); delete cena.clima;
+  const mapa = await CE.montarSandbox(cena, cat, { x: AB0, z: AB0 }); TL.modoFP(false); mapa.C.G.visible = false;   // o cenário do episódio volta a ser montado no modo normal
+  const G = prop(new THREE.Group());                                             // luzes: só contam enquanto o grupo está visível
+  const fogo = new THREE.PointLight('#ff8a30', 0, 9, 1.2), lua = new THREE.DirectionalLight('#8fa6e0', 0), frio = new THREE.AmbientLight('#2c3a58', 0); G.add(fogo, lua, lua.target, frio);
+  const livro = PZ.propMesh('w_bookhand', 'bookred'); livro.material.side = THREE.DoubleSide;   // pegada do livro medida no teaser (capa3d.js 'diario')
+  livro.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(.0177, .0107, .0062), new THREE.Quaternion().setFromEuler(new THREE.Euler(...[-11.7984, 87.0744, -81.8605].map(d => d * Math.PI / 180), 'XYZ')), new THREE.Vector3(1, 1, 1)));
+  const LV = prop(new THREE.Group(), S.pz.bones.Bip01_Prop2); LV.add(livro);
+  const lenha = ST.FIRE.children.filter(o => o.isMesh && /Icosahedron|Cylinder/.test(o.geometry.type));   // pedras e gravetos feitos à mão do efeito: a cena já tem a fogueira do jogo (regra 14)
+  _AB = { mapa, G, fogo, lua, frio, LV, TL, ST, CN, lenha, nevoa: new THREE.Fog('#0a0f1c', 7, 30) };
+}
+const AB = { fogo: [AB0 + 20.1, AB0 + 21.1], ele: [AB0 + 19.05, AB0 + 22.35] };  // ladrilhos da cena: fogueira (g11) e o lugar dele, ao lado do tronco-banco
+export function aberturaFogueira(f, dur, ctx) {
+  const A = _AB; if (!A) return; const s = x => { x = clamp(x); return x * x * (3 - 2 * x); }, u = f / dur;
+  if (!A.antes) { A.antes = Object.values(S.pz.meshes).map(m => [m, m.visible]); A.antes.forEach(([m]) => { if (m.userData.extra) m.visible = false; }); if (S.pz.meshes.pack) S.pz.meshes.pack.visible = true;   // personagem padrão: sem as peças que o episódio veste
+    A.fog0 = scene.fog; A.lenha.forEach(o => { o.visible = false; }); }
+  A.mapa.C.show(); A.G.visible = A.LV.visible = true; scene.fog = A.nevoa; light('dark'); hemi.intensity = .3; sun.intensity = 0;
+  const [fx, fz] = AB.fogo, [ex, ez] = AB.ele, treme = .5 * Math.sin(f * .9) + .3 * Math.sin(f * 2.3 + 1) + .2 * Math.sin(f * 4.1 + 2);
+  A.ST.fire(fx, fz, f); A.fogo.position.set(fx, .55, fz); A.fogo.intensity = 6 + .9 * treme; A.frio.intensity = 1.1;
+  A.lua.position.set(ex - 9, 10, ez + 9); A.lua.target.position.set(ex, 0, ez); A.lua.intensity = 1.3;                // luar frio por trás: recorta árvores e a silhueta
+  // ele: sentado no chão, virado para o fogo, lendo; no fim levanta os olhos do livro (ouviu algo na mata)
+  pose(S, { x: ex, z: ez, ry: U.face(ex, ez, fx, fz), clip: ['s_sitground', 20 + f * .5, true, ['s_read', 24 + f * .4, true]] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+  // zumbi do jogo ao fundo, entre as árvores: atravessa devagar, em silhueta, sem olhar para ele
+  const zx = ex - 2.0 - u * .9, zz = ez + 3.8 - u * .5; pose(Z[6], { x: zx, z: zz, ry: Math.PI / 3 + Math.PI, clip: ['z_walk2', f * .8, true] });
+  // câmera de cinema: baixa, do outro lado do fogo; desliza de lado e fecha um pouco (chamas e brasas passam na frente = profundidade)
+  const k = s(u), olho = { x: fx + 2.0 + k * .28, y: .95, z: fz - 1.4 + k * .2 }, alvo = { x: ex, y: .72, z: ez };
+  ctx.cam(fx, fz, 6, 1); livre(olho, alvo, lerp(40, 36, k)); A.TL.fpCamera(camP);
+}
+aberturaFogueira.fim = () => { const A = _AB; if (!A || !A.antes) return; A.antes.forEach(([m, v]) => { m.visible = v; }); A.antes = null; A.lenha.forEach(o => { o.visible = true; }); scene.fog = A.fog0; livre(null); A.mapa.C.G.visible = false; A.ST.FIRE.visible = false; };   // devolve o mundo do episódio (ep3d.js chama depois da abertura)
+aberturaFogueira.semSusto = true;   // ep3d.js: desliga a vinheta vermelha do susto; build.py: troca scare.wav por abertura-fogueira.wav
 
 // ---------- moscas: pontos escuros em órbita, cada um no seu ritmo. zera() no começo de cada quadro ----------
 export function moscas(max = 36) {
