@@ -430,7 +430,7 @@ def eventos_edit(P):
 
 def main():
     P = json.load(open(sys.argv[1], encoding='utf-8')); entrada, saida = sys.argv[2], sys.argv[3]
-    est = P.get('legenda', {}).get('estilo')
+    L = P.get('legenda'); est = L.get('estilo') if isinstance(L, dict) else None   # "cinema" (Helicóptero) é texto: cai em eventos_edit
     if est == 'linha':
         ev = eventos_linha(P); srt_linha(P)
     elif est == 'frase':

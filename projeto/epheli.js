@@ -215,14 +215,13 @@ const ptHorda = (H, r, lat) => { const p = H.tr >= 0 ? trilha(H.tr, r) : rumoMat
 const rMax = (H, lat) => { let r = 38; while (r > 12 && !noMapa(ptHorda(H, r, lat))) r -= .5; return r; };
 MEMBROS.forEach(m => { const H = HORDAS[m.h]; m.r0 = Math.min(H.fim + m.dr + m.v * 30 * (50 + DT + DT2 - (m.t0 / 30)), rMax(H, m.lat)); });   // v8: o fim é DT2 mais tarde: saem do mesmo jeito, um pouco mais de longe
 const NZ = VIG.length + MEMBROS.length, ZS = [...Z]; for (let i = Z.length; i < NZ; i++) ZS.push(PZ.zumbiPZ(i, scene));
-ZS.forEach(z => { z.g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); apaga(z.g, .03); }); apaga(S.g, .05);
+ZS.forEach(z => { z.g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); apaga(z.g, .03); }); apaga(S.g, .035);   // v16: brilho próprio do sobrevivente no número do doc 16 (regra 1.3: ~0,035)
 const ZCLIP = ['z_walk', 'z_walk2', 'z_walk3'], ZPASSO = [.0406, .0347, .0472];
 const naZ = (k, f) => {
   if (k < VIG.length) { const T = VIG[k], dx = T.xf - T.x0, dz = T.zf - T.z0, L = Math.hypot(dx, dz), d = Math.min(Math.max(0, f - T.t0) * T.v, L);
     return { x: T.x0 + dx / L * d, z: T.z0 + dz / L * d, ry: angulo(T.ry0, Math.atan2(dx, dz), sm((f - T.t0) / 30)), d, anda: f > T.t0 && d < L - .02 }; }
   const m = MEMBROS[k - VIG.length], H = HORDAS[m.h], d = Math.max(0, f - m.t0) * m.v, r = Math.max(R_ACAMP + 1.2, m.r0 - d), p = ptHorda(H, r, m.lat);
   return { x: p.x, z: p.z, ry: f < m.t0 ? p.ry + (RH(k + 300) - .5) * 2.4 : angulo(p.ry + (RH(k + 300) - .5) * 2.4, p.ry, sm((f - m.t0) / 24)), d, anda: f > m.t0 && r > R_ACAMP + 1.25 }; };
-window.__mapa = MAPA; window.__dbg = () => ({ cam: camP.position.toArray().map(v => +(v - 500.5).toFixed(2)), ele: [S.g.position.x - 500.5, S.g.position.z - 500.5].map(v => +v.toFixed(2)), tempos: [CORRE, CHEGOU, EMPURRA, FECHA0, FECHA1].map(q => +(q / 30).toFixed(2)) }); window.__zumbis = f => ZS.map((_, k) => { const q = naZ(k, f * 30); return Math.hypot(q.x - CC.x, q.z - CC.z).toFixed(1); });   // conferência
 
 // ---------- fogueira nova (Bruno: "mais bonita/realista") ----------
 // a base é a do jogo (no mapa: campfirematerials, anel de pedras e lenha em estrela, malhas 3D); do sets.js só ficam o brilho no chão,
@@ -513,6 +512,7 @@ const FAISCAS = []; for (let i = 0; i < 26; i++) { const sp = new THREE.Sprite(n
   FAISCAS.push({ sp, t0: TH + RH(i + 900) * (TH1 - TH + 4), v: V((RH(i + 910) - .5) * .05, .03 + RH(i + 920) * .05, (RH(i + 930) - .5) * .05), life: 12 + RH(i + 940) * 16, s: .018 + RH(i + 950) * .02 }); }
 const faiscas = f => FAISCAS.forEach(k => { const a = f - k.t0; k.sp.visible = a >= 0 && a < k.life; if (!k.sp.visible) return;
   k.sp.position.set(FOGO.x + k.v.x * a, .12 + k.v.y * a - .5 * G9 * .25 * a * a, FOGO.z + k.v.z * a); k.sp.scale.setScalar(k.s * (1 - a / k.life * .5)); k.sp.material.opacity = (1 - a / k.life) * .9; });
+const FUMACA = scene.children.filter(m => m.isSprite && m.material.map && m.material.color.getHexString() === '9a958c');   // as nuvens do puff (engine)
 // o vapor: um rolo que sobe rápido na hora (claro embaixo, da brasa) e depois a fumaça fina da brasa molhada
 const vapor = f => { const a = f - TH; if (a < 0) return;
   puff(FOGO.x, .18, FOGO.z, a, { n: 14, seed: 77, life: 80, spread: .32, rise: 2.4, size: .26, color: '#6f6a64', op: .34 });
@@ -540,8 +540,13 @@ const semCabeca = v => { S.pz.bones.Bip01_Head.scale.setScalar(v ? .001 : 1); S.
 let ESCURO = false; const escurece = () => { if (ESCURO) return; ESCURO = true; const _b = new THREE.Box3(), _c = V(0, 0, 0), fora = [S.g, BALDE, BALDE_V];
   scene.traverse(m => { if (!m.isMesh || !m.material?.color || m.material.type !== 'MeshLambertMaterial') return; for (let o = m; o; o = o.parent) if (fora.includes(o)) return;
     _b.setFromObject(m); if (_b.isEmpty()) return; _b.getCenter(_c); if (_b.max.y < .34 && Math.hypot(_c.x - FOGO.x, _c.z - FOGO.z) < .78) { m.material = m.material.clone(); m.material.color.multiplyScalar(.4); } }); };
+// v16 (revisão pelo doc 16, regra 1.3 "personagem integrado"; 00:07, 00:10, 00:44, 00:46): a menos de 1 m da fogueira o colete laranja e a
+// roupa estouravam (pareciam acesos). A cor dele escurece até 30% quanto mais perto do fogo vivo; longe dele ou com o fogo apagado, igual
+const S_MATS = []; S.g.traverse(m => { if (m.isMesh && m.material) [].concat(m.material).forEach(mt => { if (mt.color && !S_MATS.includes(mt)) { mt.userData.c0 = mt.color.clone(); S_MATS.push(mt); } }); });
+const pertoDoFogo = f => { const d = Math.hypot(S.g.position.x - FOGO.x, S.g.position.z - FOGO.z), k = 1 - .3 * (1 - sm((d - .9) / 1.8)) * vivo(f);
+  S_MATS.forEach(mt => mt.color.copy(mt.userData.c0).multiplyScalar(k)); };
 const mundo = f => { FM = f; AJUSTA = false; escurece(); const K = vivo(f); luz(f, K); MAPA.atualizar(f); porta(f); fire(FOGO.x, FOGO.z, f, { k: 1.1 * K }); FIRE.children.forEach(m => { if (m.isSprite) m.visible = false; }); chamas(f, K);
-  const p = posS(f); pose(S, { x: p.x, z: p.z, ry: ryS(f), clip: clipS(f) }); S.olhar = 0; S.g.visible = true;
+  const p = posS(f); pose(S, { x: p.x, z: p.z, ry: ryS(f), clip: clipS(f) }); S.olhar = 0; S.g.visible = true; pertoDoFogo(f);
   if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; PZ.apoiar(S, 0); semCabeca(false); planta(f); AJUSTA = true; PZ.sync(S); balde(f); agua(f); faiscas(f); vapor(f);
   ZS.forEach((z, k) => { const q = naZ(k, f), pz = k < VIG.length ? q.d : q.d + k * 3;
     pose(z, { x: q.x, z: q.z, ry: q.ry, clip: q.anda ? [ZCLIP[k % 3], pz / ZPASSO[k % 3] + k * 7, true] : ['z_idle', f * .6 + k * 5, true] }); PZ.apoiar(z, 0); z.g.visible = k === 0 ? f >= VIG[0].t0 : f >= APARECE; });   // v7: o 1º já anda no fundo da mata (longe, no escuro) enquanto o mato mexe
@@ -597,9 +602,12 @@ const olhar = (olho, alvo, f, fov = 50, a = 0) => { let o = olho.clone().add(mao
   if (FUNDE) { const s = FUNDE.s, d0 = FUNDE.alvo.clone().sub(FUNDE.o).normalize(), d1 = alvo.clone().sub(o).normalize(), L = lerp(FUNDE.alvo.distanceTo(FUNDE.o), alvo.distanceTo(o), s);
     const ida = o.clone().sub(FUNDE.o), lat = V(-d0.z, 0, d0.x).normalize(); if (ida.dot(lat) < 0) lat.negate();   // em arco: sobe e sai pelo lado do ombro (em linha reta atravessava o corpo dele)
     const arco = Math.sin(Math.PI * Math.min(1, s * 1.15)); o = FUNDE.o.clone().lerp(o, s).addScaledVector(V(0, 1, 0), .55 * arco).addScaledVector(lat, .35 * arco);
-    alvo = o.clone().addScaledVector(d0.lerp(d1, s).normalize(), L); fov = lerp(FUNDE.fov, fov, s); semCabeca(o.distanceTo(cabeca()) < .3); }
+    alvo = o.clone().addScaledVector(d0.lerp(d1, s).normalize(), L); fov = lerp(FUNDE.fov, fov, s); semCabeca(o.distanceTo(cabeca()) < .12); }
   if (MEDIR) { MEDIR.push([o.clone(), alvo.clone()]); return; }
   livre(o, alvo, fov);
+  // v16 (revisão pelo doc 16, 00:48: a parede ao lado da porta saía branca): o vapor do fogo apagado nascia a 1–2 m da câmera da corrida e
+  // cobria meia parede. Fumaça perto da lente some aos poucos (partícula suave); a 2 m ou mais fica igual
+  FUMACA.forEach(m => { if (m.visible) m.material.opacity *= sm((m.position.distanceTo(o) - m.scale.x * .5 - .25) / 1.2); });
   if (o.y <= 6) { if (OCULTAS) PLACAS.forEach(([m], i) => { m.visible = !OCULTAS.has(i) && !(FQ >= Q(35.2) && FQ < Q(38.2) && TRILHA_LIVRE.has(i)); m.material = m.userData.mat0; }); }
   else { const horda = FQ > VE_HORDA; if (horda) { ZP.length = 0; ZS.forEach(z => ZP.push(V(z.g.position.x, 1, z.g.position.z))); }
     PLACAS.forEach(([m, b, meia, H, giram]) => {   // câmera no alto: decide a cada quadro; sai o que tapa a linha de visão e o que fica perto demais (vira borrão)

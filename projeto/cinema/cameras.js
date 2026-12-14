@@ -35,10 +35,12 @@ export const PADRAO = {
   // 3ª pessoa de frente com medo: a câmera fecha, a lente fecha e o tremor sobe aos poucos
   medo:     { dist: [2.9, 1.6], lado: -.35, altura: 1.5, alvoY: 1.3, lente: [44, 34], mao: .008, treme: [.004, .016], tremeSobe: [24, 40], curva: 'sai' },
   // 1ª pessoa parado/sentado: olhar = base + soma de movimentos [quadro, duração, yaw, pitch]
-  olhos:    { pitch: -.42, movimentos: [], lente: 74, frente: .2, sobe: .1 },
+  // ombro: [lado, atras] (m; Helicóptero 14/12, regra "1ª pessoa com parte do corpo no quadro"): o olho sai da cabeça para trás e para o lado
+  // (+ = direita), a cabeça fica visível e o ombro e a borda do chapéu entram no quadro; sem ele: dentro da cabeça (que some)
+  olhos:    { pitch: -.42, movimentos: [], lente: 74, frente: .2, sobe: .1, ombro: null },
   // 1ª pessoa andando: olho à frente da cabeça, olhando para baixo, ombros e botas no quadro
   // zumbi = índice do zumbi que ele encara (opcional): o olhar vira da frente do corpo para ele (peso "encara", de 0 a 1)
-  andando:  { balanco: .08, pitch: -1.1, lente: 86, frente: .14, sobe: .05, zumbi: null, encara: .85, desvio: 0 },   // desvio (rad, + = direita): a arma na mão direita entra no quadro
+  andando:  { balanco: .08, pitch: -1.1, lente: 86, frente: .14, sobe: .05, zumbi: null, encara: .85, desvio: 0, ombro: null },   // desvio (rad, + = direita): a arma na mão direita entra no quadro
   // pelos olhos de um zumbi: por trás do ombro dele, o personagem ao fundo; a câmera anda junto
   // câmera parada num ponto do lugar (tripé), mirando o personagem: olho [x, altura, z] (k.ponto converte do mapa; sem ele, mundo); olho2 = travelling até lá
   fixo:     { olho: [0, 1.5, 0], olho2: null, alvoY: 1.0, lente: 40, mao: .004, curva: 'suave' },
@@ -65,6 +67,9 @@ export const PADRAO = {
 export function criarCameras(k) {
   const fw = () => V(Math.sin(k.ry), 0, Math.cos(k.ry)), lado = () => V(Math.cos(k.ry), 0, -Math.sin(k.ry));   // frente e lado direito
   const prog = (lf, len, c) => (CURVA[c] || sm)(lf / Math.max(len, 1));
+  // olho da 1ª pessoa no rumo a: dentro da cabeça (frente) ou por cima do ombro (p.ombro = [lado, atras])
+  const olho1p = (a, p) => { const fr = V(Math.sin(a), 0, Math.cos(a)), o = k.cabeca().add(V(0, p.sobe, 0)); k.semCabeca(!p.ombro);
+    return p.ombro ? o.addScaledVector(V(fr.z, 0, -fr.x), p.ombro[0]).addScaledVector(fr, -p.ombro[1]) : o.addScaledVector(fr, p.frente); };
   return {
     longe(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), BK = p.rumo == null ? fw().negate() : V(-Math.sin(p.rumo), 0, -Math.cos(p.rumo)), alvo = V(q.x, ab(p.alvoY, t), q.z).addScaledVector(BK, ab(p.recuo, t));
       k.olhar(alvo.clone().addScaledVector(BK, ab(p.dist, t)).add(V(0, ab(p.altura, t), 0)), alvo, f, ab(p.lente, t), 0); },
@@ -79,11 +84,11 @@ export function criarCameras(k) {
       k.olhar(V(q.x, p.altura, q.z).addScaledVector(fw(), ab(p.dist, t)).addScaledVector(lado(), p.lado), alvo, f, ab(p.lente, t), p.mao); k.treme(0); },
     olhos(lf, f, len, p) { k.mundo(f); let yaw = 0, pitch = p.pitch;
       for (const [q0, d, y, pt] of p.movimentos) { const s = sm((lf - q0) / d); yaw += y * s; pitch += pt * s; }
-      k.semCabeca(true); const a = k.ry + yaw, o = k.cabeca().add(V(0, p.sobe, 0)).addScaledVector(V(Math.sin(a), 0, Math.cos(a)), p.frente);
+      const a = k.ry + yaw, o = olho1p(a, p);
       k.olhar(o, o.clone().add(V(Math.sin(a) * Math.cos(pitch), Math.sin(pitch), Math.cos(a) * Math.cos(pitch))), f, p.lente, 0); },
     andando(lf, f, len, p) { const q = k.mundo(f), yaw = Math.sin(lf / 24) * p.balanco, pitch = ab(p.pitch, prog(lf, len, p.curva)) + Math.sin(lf / 17) * .03;   // pitch [início, fim]: levanta os olhos andando
       let base = k.ry; if (p.zumbi != null && k.zumbi) { const z = k.zumbi(f, p.zumbi), d = Math.atan2(z.x - q.x, z.z - q.z) - base; base += Math.atan2(Math.sin(d), Math.cos(d)) * p.encara; }
-      k.semCabeca(true); const a = base + yaw + p.desvio, fr = V(Math.sin(a), 0, Math.cos(a)), o = k.cabeca().add(V(0, p.sobe, 0)).addScaledVector(fr, p.frente);
+      const a = base + yaw + p.desvio, fr = V(Math.sin(a), 0, Math.cos(a)), o = olho1p(a, p);
       k.olhar(o, o.clone().add(V(fr.x * Math.cos(pitch), Math.sin(pitch), fr.z * Math.cos(pitch))), f, p.lente, 0); },
     fixo(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), P = a => k.ponto ? k.ponto(a) : V(a[0], a[1], a[2]);
       const o = p.olho2 ? P(p.olho).lerp(P(p.olho2), t) : P(p.olho); k.olhar(o, V(q.x, ab(p.alvoY, t), q.z), f, ab(p.lente, t), p.mao); },

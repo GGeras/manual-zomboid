@@ -12,6 +12,11 @@ Item fino e plano do jogo (mapa, papel) que sai preto na luz da fogueira: a norm
 Som (`epX.sfx.py`): o `adelay` deste ffmpeg desloca o relógio em vez de inserir silêncio; sempre `adelay=...,aresample=async=1:first_pts=0`, senão um grupo em que tudo começa tarde adianta inteiro (falas fora de hora, fade final cedo, fim mudo). Conferir a trilha por trecho (nível a cada 0,5 s), não só o LUFS total.
 1ª pessoa: `semCabeca` esconde também o que está preso no osso da cabeça (chapéu).
 Corpo (Helicóptero v6): `s_lookup`/`s_lookleft`/`s_lookright` do jogo são poses AGACHADAS de corpo inteiro (quadril 0,65 m): nunca como clipe de baixo ("sentado no ar"). Usar como camada: `clip[3] = ['s_lookup', 0, false, 'Spine1|Head', peso]` (pz.js: `up[3]` = ossos, `up[4]` = peso que sobe e desce). Conferir o quadril quadro a quadro (em pé ≈ 0,93 m). Virar o corpo sempre dando passos (`s_walkslow` no lugar enquanto gira), nunca girando parado. Levantar do chão (`s_sitground_in` ao contrário): plantar os pés no ponto em que encostam e andar dali (senão desliza e flutua).
+Lições da v16 do Helicóptero (revisão pelo doc 16):
+- **1ª pessoa com corpo no quadro** (regra 1.6): no quadro em pé (9:16) o campo lateral é estreito (~23° para cada lado com `lente` 74): mão só entra com o braço esticado à frente. Para o olhar que sobe (céu) ou varre o mato, usar `ombro: [±.27, .45]` em `olhos`/`andando`: o olho sai para trás do ombro, a borda da cabeça, o chapéu e o ombro ficam no quadro. O lado do ombro fica do lado oposto ao que tem de aparecer (o zumbi).
+- **Fumaça/vapor perto da lente** vira um véu branco sobre o cenário (00:48: a parede parecia de outro material): a fumaça do `puff` some a menos de ~2 m da câmera (`FUMACA` no `epheli.js`).
+- **Personagem colado na fogueira** estoura (colete laranja aceso): a cor dele escurece até 30% perto do fogo vivo; brilho próprio 0,035.
+
 Lições da v7 do Helicóptero:
 - Troca de clipe: na mistura use `mix[5] = true` (sem a raiz do clipe anterior: senão o corpo pula e volta deslizando) e `mix[7] = true` (a mistura vale para o clipe de baixo, ANTES da camada de cima: senão a cabeça que olha para cima cai durante a troca).
 - `h.olhar` do motor mexe só na matriz final, e o render a recalcula: no vídeo a cabeça NÃO vira. Para virar cabeça ou ajustar perna use o gancho `S.posClip` (o motor o chama depois de cada pose) mexendo nas ROTAÇÕES dos ossos (`giraMundo` e `ikPe` no `epheli.js`: IK de perna coxa–canela–pé).
@@ -79,8 +84,8 @@ run(takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } }
 | `frente` | 3ª pessoa de frente baixa (levantar, encarar) | `dist` [2.6,2.2], `altura` .45, `alvoY` [.6,1.2], `lente` 46 |
 | `rosto` | close no rosto | `dist` [1.45,1.15], `lente` 38 |
 | `medo` | fecha, lente fecha, tremor sobe aos poucos | `dist` [2.9,1.6], `lente` [44,34], `treme` [.004,.016] |
-| `olhos` | 1ª pessoa parado/sentado | `pitch` -.42, `movimentos` [[quadro, duração, yaw, pitch]…], `lente` 74 |
-| `andando` | 1ª pessoa andando (ombros e botas; com `pitch` ~-.34 vê os braços e a arma) | `pitch` -1.1, `balanco` .08, `lente` 86, `zumbi` (índice: o olhar vira para ele), `encara` .85, `desvio` 0 (rad; gira para a arma entrar no quadro) |
+| `olhos` | 1ª pessoa parado/sentado | `pitch` -.42, `movimentos` [[quadro, duração, yaw, pitch]…], `lente` 74, `ombro` [lado, atrás] m (cabeça, chapéu e ombro no quadro) |
+| `andando` | 1ª pessoa andando (ombros e botas; com `pitch` ~-.34 vê os braços e a arma) | `pitch` -1.1, `balanco` .08, `lente` 86, `zumbi` (índice: o olhar vira para ele), `encara` .85, `desvio` 0 (rad; gira para a arma entrar no quadro), `ombro` igual ao `olhos` |
 | `cima` | 3ª pessoa alta e inclinada, de trás e de lado (luta vista de cima) | `atras` 3.4, `lado` 1.8, `altura` 4.6, `frente` 1, `rumo` (rad), `giro` (inclina a imagem, rad), `lente` 44 |
 | `zumbi` | pelos olhos de um zumbi | `zumbi` (índice), `lente` [40,32] |
 | `aereo` | do alto passando (ponto de vista do helicóptero) | `rumo` (rad), `passa` [-22,22], `altura` [26,30], `desvio` 5, `lente` 40 |
