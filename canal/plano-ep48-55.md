@@ -108,6 +108,6 @@ Catálogo conferido em 14/12 com `catalogo_aviso.py --aprovados`; conferir de no
 Cada par usa um chat e um lote de prévia. Final só depois do ok do Jose na prévia.
 
 ## 4. Depende do Jose
-- Abertura nova (`aberturaFogueira`) e música `where_is_everyone`: sem ok, voltam `aberturaZumbi` e uma música aprovada.
+- Música `where_is_everyone`: sem ok, volta uma música aprovada. (Abertura: `aberturaFogueira` virou a padrão em 14/12, decisão do Bruno.)
 - EP52 e EP54: autorizar a extração da armadilha e da cortina, ou trocar pelos temas reserva da pauta (cons-podre, arm-isca-some, livro-parcial).
 - Prévias v2 do EP46 e do EP47.

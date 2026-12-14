@@ -19,7 +19,7 @@ com as regras de take (`canal/qualidade-de-take.md`). Não repete regra: aponta 
 | Regra prática | o que fazer | 1 frase, no imperativo |
 | Fecho | pergunta + pedido de envio | pergunta que tem resposta curta; "manda pra quem…" ligado ao tema |
 
-## 3. Abertura nova: `aberturaFogueira`, "Noite na mata" (proposta, espera a aprovação do Jose)
+## 3. Abertura nova: `aberturaFogueira`, "Noite na mata" (abertura padrão desde 14/12, decisão do Bruno)
 - **Ideia:** no apocalipse, quem lê o manual passa a noite vivo. 2 s, só ambientação: ninguém age.
 - **Cenário:** `cenario.sb_acampamentoMata` (aprovado), noite pelo mapa de luz do jogo (`luzmapa.js`): clarão só do fogo e dos lampiões, relâmpago ao longe, neblina leve. Abrigo coberto e objetos do catálogo (gerador, caixa térmica, rádio, rifle, taco, mala, carros queimados, mais árvores).
 - **Plano 1, geral:** do sul, entre as árvores: ele de costas no banco junto do fogo, o abrigo num canto, a mata, o lago e a lua ao fundo. **Plano 2, fogo:** rente ao chão, por entre as chamas, ele lendo o manual; atrás dele a mata e os zumbis parados na neblina.
@@ -35,7 +35,7 @@ com as regras de take (`canal/qualidade-de-take.md`). Não repete regra: aponta 
 - **Transição:** a capa do manual (emblema do canal) toma a cena queimando a partir da fogueira e queima de novo, em buracos de papel, para mostrar o episódio.
 - **Som:** só ambiente do jogo, sem susto: grilos, vento, fogueira, coruja, zumbi ao longe; ar e batida no fechar do manual (`python pipeline/abertura_som.py` → `assets/base/abertura-fogueira.wav`).
 - **Uso** (antes de montar o cenário do episódio): `await prepararAbertura(); window.EP.abertura = aberturaFogueira;` e `OFF: 2.0` no cfg. O `build.py` troca o som sozinho.
-- A abertura antiga (`aberturaZumbi`) continua nos episódios já feitos. A regra 9 do `CLAUDE.md` só muda quando o Jose aprovar.
+- A abertura antiga (`aberturaZumbi`) continua nos episódios já feitos. A regra 9 do `CLAUDE.md` passou a apontar para a nova em 14/12 (decisão do Bruno).
 
 ## 4. Folha de takes (tabela do roteiro)
 Uma linha por frase. Colunas, nesta ordem:
