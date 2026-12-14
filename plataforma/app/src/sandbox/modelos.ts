@@ -3,11 +3,14 @@
  * O arquivo da categoria vem do bucket 'catalogo' (modelos/itens/<Cat>.json, subido por
  * plataforma/scripts/sandbox_modelos.py). Monta igual ao `itemModel` do projeto/pz.js:
  * textura do jogo, matriz `frame`, x espelhado e escala 1,94, pousado no chão e centrado.
+ * Tamanho: o maior lado vai para o de tamanhos.json (projeto/pipeline/pz/tamanhos_jogo.py: conta do jogo + curva calibrada),
+ * esticando igual nos 3 eixos (sem distorcer).
  */
 import * as THREE from 'three'
 import { modeloLocal } from '../memoria'
 import type { SpriteTile } from './projecao'
 import { materialIluminado } from './luzes'
+import TAMANHOS from './tamanhos.json'
 
 type Malha = { pos: number[]; nrm?: number[]; uv?: number[]; idx: number[] | number; frame?: number[] | null; rot?: [number, number, number] }
 type Arquivo = { mesh: Record<string, Malha>; tex: Record<string, string> }
@@ -16,6 +19,12 @@ const ESCALA = 1.94
 const RE = /^assets\/pz\/itens\/(\w+)\.js#(.+)$/
 // objetos cuja malha mora em models.js: o sandbox_modelos.py junta só as usadas em itens/_models.json
 const RE_MODELS = /^assets\/pz\/models\.js#(.+)$/
+
+/** Maior lado do objeto no chão, em tiles (1 tile = 1 m), como o jogo desenha; null = fica a medida do arquivo. */
+export function tamanhoDoJogo(f: { cat: string; malha: string }): number | null {
+  const t = (f.cat === '_models' ? TAMANHOS.models : TAMANHOS.itens) as Record<string, number>
+  return t[f.malha] ?? null
+}
 
 /** Fonte da malha de um item do catálogo, ou null (fica o marcador). */
 export function fonteDoItem(arquivo: string | undefined): { cat: string; malha: string } | null {
@@ -81,7 +90,13 @@ export function carregarModelo(arquivo: string | undefined): Promise<THREE.Objec
       const raiz = new THREE.Group()
       raiz.add(k2)
       raiz.updateMatrixWorld(true)
-      const bb = new THREE.Box3().setFromObject(raiz)
+      let bb = new THREE.Box3().setFromObject(raiz)
+      const alvo = tamanhoDoJogo(f), lado = Math.max(...bb.getSize(new THREE.Vector3()).toArray())
+      if (alvo && lado > 1e-6) {   // mesmo fator nos 3 eixos: muda o tamanho, não a forma
+        k2.scale.multiplyScalar(alvo / lado)
+        raiz.updateMatrixWorld(true)
+        bb = new THREE.Box3().setFromObject(raiz)
+      }
       k2.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2)
       return raiz
     })
@@ -495,9 +510,9 @@ export function modeloDoItem(i: { id: string; categoria: string; arquivo?: strin
   return carregarModelo(i.arquivo)
 }
 
-/** Tiles que a malha ocupa (arredonda para cima, mínimo 1). */
-export function tamanhoDoModelo(o: THREE.Object3D): [number, number] {
+/** Tiles que a malha ocupa (arredonda para cima, mínimo 1); escala = tamanho escolhido na Sandbox. */
+export function tamanhoDoModelo(o: THREE.Object3D, escala = 1): [number, number] {
   if (o.getObjectByProperty('type', 'Mesh') && (o.userData.placa || o.children.some((c) => c.userData.placa))) return [1, 1]   // árvore: a copa passa do tile
-  const s = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3())
+  const s = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).multiplyScalar(escala)
   return [Math.max(1, Math.ceil(s.x - 0.05)), Math.max(1, Math.ceil(s.z - 0.05))]
 }

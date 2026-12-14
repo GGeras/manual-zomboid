@@ -156,6 +156,9 @@
   "M_boilersuit": "Skinned/Clothes/Bob_BoilerSuit.x",
   "baseballcapreverse": [
    "Static/Clothes/M_BaseballCapReverse.x"
+  ],
+  "w_wrench": [
+   "weapons/1handed/Wrench.x"
   ]
  },
  "tex": {
@@ -341,7 +344,8 @@
   "w_woodaxe": "textures/weapons/2handed/WoodAxe.png",
   "boilersuit_grey": "textures/Clothes/BolierSuit/Boilersuit_Grey.png",
   "baseballcapwhitetint": "textures/Clothes/Hat/BaseballCapWhiteTINT.png",
-  "leathergloves_brown": "textures/Clothes/Gloves/LeatherGloves_Brown.png"
+  "leathergloves_brown": "textures/Clothes/Gloves/LeatherGloves_Brown.png",
+  "w_wrench": "textures/weapons/1handed/Wrench.png"
  },
  "fbx": {},
  "clips": {
@@ -430,6 +434,27 @@
   "s_sneakidle": "Bob/Bob_IdleSneak.x",
   "s_idlebat": "Bob/Bob_IdleBat.x",
   "s_attackbat": "Bob/Bob_AttackBat01_Hit.x",
+  "s_idleaim1h": "Bob/Bob_IdleAim1Hand.x",
+  "s_lookphoto": "Bob/Bob_IdleLookAtPhoto.x",
+  "s_lookup": "Bob/Bob_LookUp.x",
+  "s_holding": "Bob/Bob_IdleHolding.x",
+  "s_packbox": "Bob/Bob_IdlePackBox.x",
+  "s_turn45l": "Bob/Bob_IdleTurn45L.x",
+  "s_turn45r": "Bob/Bob_IdleTurn45R.x",
+  "s_turn90l": "Bob/Bob_IdleTurn90L.x",
+  "s_turn90r": "Bob/Bob_IdleTurn90R.x",
+  "s_turn180l": "Bob/Bob_IdleTurn180L.x",
+  "s_turn180r": "Bob/Bob_IdleTurn180R.x",
+  "s_aimturn45l": "Bob/Bob_IdleAim1Hand_Turn45L.x",
+  "s_aimturn45r": "Bob/Bob_IdleAim1Hand_Turn45R.x",
+  "s_aimturn90l": "Bob/Bob_IdleAim1Hand_Turn90L.x",
+  "s_aimturn90r": "Bob/Bob_IdleAim1Hand_Turn90R.x",
+  "s_unpackbox": "Bob/Bob_IdleUnPackBox.x",
+  "s_eatbox": "Bob/Bob_IdleEating_Box.x",
+  "s_walkaim1h": "Bob/Bob_WalkAim1Hand.x",
+  "s_attack1h": "Bob/Bob_Attack1Hand01_Hit.x",
+  "s_attack1h2": "Bob/Bob_Attack1Hand02_Hit.x",
+  "s_attack1h3": "Bob/Bob_Attack1Hand03_Hit.x",
   "s_sitground_in": "Bob/Bob_SitGround_In.x",
   "s_sitground": "Bob/Bob_SitGround_Idle.x",
   "s_painhead": "Bob/Bob_EmotePainHead02.x",

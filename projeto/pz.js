@@ -70,6 +70,7 @@ const GC = {};
 function geom(name) { if (GC[name]) return GC[name]; const m = MODELS.mesh[name]; if (!m) throw new Error('pz: malha ausente: ' + name);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(m.pos, 3));
   if (m.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(m.uv, 2)); g.setIndex(m.idx);
+  if (m.uv2) g.setAttribute('uv1', new THREE.Float32BufferAttribute(m.uv2, 2));   // 2º canal (13/12): ferrugem e dano dos veículos
   if (m.nrm) g.setAttribute('normal', new THREE.Float32BufferAttribute(m.nrm, 3)); else g.computeVertexNormals();
   if (m.si) { g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(m.si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(m.sw, 4)); }
   return GC[name] = g; }
@@ -267,22 +268,35 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
   const c2 = up && MODELS.clips[up[0]]; if (up && !c2) throw new Error('pz: animação ausente: ' + up[0]);
   const cm = mix && MODELS.clips[mix[0]]; if (mix && !cm) throw new Error('pz: animação ausente: ' + mix[0]);
   const fm = cm ? frameOf(cm, mix[1], mix[2] !== false) : 0, wm = cm ? Math.max(0, Math.min(1, mix[3])) : 0;
+  const cmu = cm && mix[6] && MODELS.clips[mix[6][0]], fmu = cmu ? frameOf(cmu, mix[6][1], mix[6][2] !== false) : 0;   // mix[6] (13/12): tronco do clipe que sai (up dele), para a troca de trecho não pular o braço
   if (cm && mix[4]) { const A = h.pz.order[0].parent.quaternion; _qy.setFromAxisAngle(_Y, mix[4]); _qd.copy(A).invert().multiply(_qy).multiply(A); }
   f = frameOf(c, f, loop); const f2 = c2 ? frameOf(c2, up[1], up[2] !== false) : 0;
-  for (const b of h.pz.order) { const two = c2 && UPPER.test(b.name), d = (two ? c2 : c).b[b.name], par = b.parent; const ff = two ? f2 : f, i0 = Math.floor(ff), k = ff - i0;
+  // h.camadaUp = [clipe, quadro, loop, peso] (13/12, ferro-velho rev. 9): tronco e braços puxados para outra animação por um PESO (0..1), por cima de
+  // tudo, até da mistura de troca de trecho (o braço meio erguido não some quando o clipe troca)
+  const cu = h.camadaUp && h.camadaUp[3] > 0 && MODELS.clips[h.camadaUp[0]], fcu = cu ? frameOf(cu, h.camadaUp[1], h.camadaUp[2] !== false) : 0;
+  const UP = h.pz.tronco || UPPER;   // h.pz.tronco (13/12): regex própria dos ossos que seguem o clipe de cima (ex.: a coluna toda)
+  for (const b of h.pz.order) { const two = c2 && UP.test(b.name), d = (two ? c2 : c).b[b.name], par = b.parent; const ff = two ? f2 : f, i0 = Math.floor(ff), k = ff - i0;
     if (d) { const nr = d.r.length / 4, a = Math.min(i0, nr - 1), a2 = Math.min(i0 + 1, nr - 1); _qa.fromArray(d.r, a * 4); _qb.fromArray(d.r, a2 * 4); b.quaternion.copy(_qa).slerp(_qb, k).conjugate();
-      const nt = d.t.length / 3; if (nt) { const t = Math.min(i0, nt - 1), t2 = Math.min(i0 + 1, nt - 1); b.position.set(d.t[t * 3] + (d.t[t2 * 3] - d.t[t * 3]) * k, d.t[t * 3 + 1] + (d.t[t2 * 3 + 1] - d.t[t * 3 + 1]) * k, d.t[t * 3 + 2] + (d.t[t2 * 3 + 2] - d.t[t * 3 + 2]) * k); if (b.name === 'Bip01') { if (aj.raiz) { b.position.x -= d.t[0]; b.position.y -= d.t[1]; } else { b.position.x = 0; b.position.y = 0; } } } b.scale.setScalar(1);
+      const nt = d.t.length / 3; if (nt) { const t = Math.min(i0, nt - 1), t2 = Math.min(i0 + 1, nt - 1); b.position.set(d.t[t * 3] + (d.t[t2 * 3] - d.t[t * 3]) * k, d.t[t * 3 + 1] + (d.t[t2 * 3 + 1] - d.t[t * 3 + 1]) * k, d.t[t * 3 + 2] + (d.t[t2 * 3 + 2] - d.t[t * 3 + 2]) * k); if (b.name === 'Bip01') { if (aj.raiz) { b.position.x -= d.t[0]; b.position.y -= d.t[1]; } else { b.position.x = 0; b.position.y = 0; } } } b.scale.setScalar(h.pz.esconde?.[b.name] ?? 1);   // esconde (13/12): ossos escondidos pela câmera de 1ª pessoa (cinema/cameras.js semCabeca)
       if (!two) { const nf = c.n - 1, fe = aj.fecha && loop ? ff - (nf - aj.fecha) : 0;   // fecha: mistura com o 1º quadro no fim do loop
         if (fe > 0) { _qe.fromArray(d.r, 0).conjugate(); b.quaternion.slerp(_qe, fe / aj.fecha); if (nt && b.name !== 'Bip01') b.position.lerp(_pm.fromArray(d.t, 0), fe / aj.fecha); }
         if (aj.amp && aj.amp[b.name] !== undefined) ampQ(b.quaternion, media(name, c, b.name), aj.amp[b.name]);
         if (aj.rot && aj.rot[b.name]) b.quaternion.multiply(_qe.setFromEuler(_eu.set(...aj.rot[b.name]))); } }
-    if (cm && wm > 0 && cm.b[b.name]) { const tem = sample(cm.b[b.name], fm, _qm, _pm);
+    const mu = cmu && UP.test(b.name) && cmu.b[b.name];
+    if (cm && wm > 0 && (mu || cm.b[b.name])) { const tem = mu ? sample(mu, fmu, _qm, _pm) : sample(cm.b[b.name], fm, _qm, _pm);
       if (mix[4] && b === h.pz.order[0]) { _qm.premultiply(_qd); _pm.applyQuaternion(_qd); }
+      // 13/12 (ferro-velho, revisão): a raiz do clipe que sai segue a mesma regra do clipe principal (x/y zerados, ou relativos ao 1º quadro com
+      // AJUSTE_CLIP.raiz); antes ela entrava com o deslocamento cru e o corpo pulava 10–30 cm no 1º quadro da troca
+      if (tem && b.name === 'Bip01' && !mu && !mix[5]) { const dm = cm.b.Bip01; if ((AJUSTE_CLIP[mix[0]] || {}).raiz) { _pm.x -= dm.t[0]; _pm.y -= dm.t[1]; } else { _pm.x = 0; _pm.y = 0; } }
       b.quaternion.slerp(_qm, wm); if (tem) b.position.lerp(_pm, wm);
       if (mix[5] && b.name === 'Bip01') { b.position.x = 0; b.position.y = 0; } }   // mix[5] = no lugar (EP24 v8)
+    if (cu && UP.test(b.name) && cu.b[b.name]) { sample(cu.b[b.name], fcu, _qm, _pm); b.quaternion.slerp(_qm, Math.min(1, h.camadaUp[3])); }
     // inclina (revisão 04/12, 2ª: "não acontece nada"): girava só o matrixWorld, que o render recalcula e apagava. Agora gira o PRÓPRIO osso
     // (no eixo lateral do corpo, em volta da junta): local' = pai⁻¹ · giro · pai · local
     if (h.inclina && INCLINA[b.name]) { par.matrixWorld.decompose(_p, _q, _s); _ax.set(1, 0, 0).applyQuaternion(h.g.quaternion); _qi.setFromAxisAngle(_ax, h.inclina * INCLINA[b.name]);
+      b.quaternion.premultiply(_q.clone().invert().multiply(_qi).multiply(_q)); }
+    // h.olharY (rad, + = para cima; 13/12): ergue ou baixa só o pescoço e a cabeça POR CIMA da animação (olhar o céu sem mexer os braços)
+    if (h.olharY && OLHARY[b.name]) { par.matrixWorld.decompose(_p, _q, _s); _ax.set(1, 0, 0).applyQuaternion(h.g.quaternion); _qi.setFromAxisAngle(_ax, -h.olharY * OLHARY[b.name]);
       b.quaternion.premultiply(_q.clone().invert().multiply(_qi).multiply(_q)); }
     b.updateMatrix(); b.matrixWorld.multiplyMatrices(par.matrixWorld, b.matrix);
     if (h.olhar && OLHAR[b.name]) { _p.setFromMatrixPosition(b.matrixWorld); _m.makeRotationY(h.olhar * OLHAR[b.name]); _m.setPosition(_p.clone().sub(_p.clone().applyMatrix4(_m)));
@@ -290,6 +304,7 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
 // h.olhar (radianos): vira a cabeça para os lados POR CIMA da animação do jogo (procurar olhando em volta no modo de busca).
 // Dividido entre peito, pescoço e cabeça como no corpo de verdade; gira em volta do eixo vertical do mundo, no lugar de cada osso.
 const OLHAR = { Bip01_Spine1: .2, Bip01_Neck: .35, Bip01_Head: .45 };
+const OLHARY = { Bip01_Spine2: .15, Bip01_Neck: .35, Bip01_Head: .5 };
 // h.inclina (rad, + = para a frente): curva o tronco POR CIMA da animação do jogo (ação lean do engine), dividida pela coluna
 const INCLINA = { Bip01_Spine: .3, Bip01_Spine1: .45, Bip01_Neck: .25 }, _ax = new THREE.Vector3(), _qi = new THREE.Quaternion();
 export function sync(h) { if (!h.g.visible) return; h.g.updateMatrixWorld(true); const { order, s } = h.pz;
@@ -324,7 +339,7 @@ function atadura(h) { const at = h.clip && (AJUSTE_CLIP[h.clip[0]] || {}).atadur
 export const ROUPAS = { pijama: { layers: [['clothingjeanstint', '#7088ab', 2.2], ['tshirt_longsleeve_white', '#7d94b6']], masks: [], wear: [], pack: null, bat: false } };
 
 // personagens dos curtas e histórias 3D (regra 17: personagem, roupa e voz livres; o SOBREVIVENTE fica só nos vídeos de dicas).
-// Cada um é uma ficha do humanPZ com peças ORIGINAIS do jogo (regra 14). Catálogo: personagem.<chave>; vídeo: window.EP.visual = PZ.PERSONAGENS.<chave>
+// Cada um é uma ficha do humanPZ com peças ORIGINAIS do jogo (regra 14). Catálogo: personagem.<chave>; vídeo: window.EP.visual = '<chave>' no cfg.js
 // (o S do engine vira esse personagem) ou PZ.humanPZ(PZ.PERSONAGENS.<chave>, scene); Sandbox: item personagem.<chave> (cena.js).
 export const PERSONAGENS = {
   // ferro-velho (Bruno, 13/12): mecânico de ferro-velho, mais velho e grisalho — macacão cinza do jogo (Boilersuit, textura Boilersuit_Grey) sujo de graxa,
@@ -421,7 +436,8 @@ export const veiculos = () => VEIC.veiculos;
 export async function loadVeiculos(kinds = []) { const img = n => n && !VIMG[n] ? new Promise(res => { const im = new Image(); im.onload = () => { VIMG[n] = im; res(); }; im.onerror = () => res(); im.src = vUrl('skins/' + n + '.png'); }) : null;
   await Promise.all(kinds.map(async kind => { const [k, s] = vChave(kind), V = VEIC.veiculos[k]; if (!V) throw new Error('pz: veículo desconhecido: ' + kind);
     if (!MODELS.mesh[k]) await addModelos((await import(vUrl(k + '.js'))).default);
-    const sk = vSkin(V, s); await Promise.all([sk.s, sk.a, sk.l].map(img)); })); }
+    const sk = vSkin(V, s); await Promise.all([sk.s, sk.a, sk.l].map(img)); }));
+  if (VEIC.dano) await Promise.all(Object.values(VEIC.dano).map(img)); }
 const corVeiculo = c => { if (c && typeof c === 'object') return c; if (PALETA_VEICULO[c]) return PALETA_VEICULO[c];
   const hx = new THREE.Color(c || '#7a1f1c').getHex(), r = (hx >> 16 & 255) / 255, g = (hx >> 8 & 255) / 255, b = (hx & 255) / 255;   // getHex = sRGB, como o '#rrggbb' (o jogo usa hsv sem gama)
   const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
@@ -439,7 +455,19 @@ function vPinta(sk, cor) { const key = sk.s + (sk.n ? '' : JSON.stringify(cor));
 let RODA = null;   // roda do jogo (media/models/Vehicles_Wheel.txt + vehicle_wheel.png)
 const roda = () => RODA || (RODA = (() => { const R = VEIC.roda, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(R.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(R.nrm, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(R.uv, 2)); g.setIndex(R.idx); return { g, m: material(tex(R.tex), { alphaTest: 0 }) }; })());
-export function vehicle(kind = 'normal', color = 'vermelho') { const [k, s] = vChave(kind), V = VEIC.veiculos[k]; if (!V) throw new Error('pz: veículo desconhecido: ' + kind);
+// ferrugem e dano do jogo (13/12, vehicle_multiuv.frag): no 2º canal de UV, col = mix(col, Veh_Rust.rgb, Veh_Rust.a × ferrugem) e
+// addDamage(Veh_Damage1/2: matiz da pintura, S/V somados como na pintura, alpha × .75 × dano). O jogo liga o dano por zona (máscara); aqui vale o carro
+// todo (dano1 = riscos e vidro trincado; dano2 = amassados). Camadas por cima do casco (mesma malha, polygonOffset).
+function vDano(nome, cor) { const key = 'dano|' + nome + '|' + JSON.stringify(cor || null); if (VTX[key]) return VTX[key]; const im = VIMG[nome]; if (!im) return null;
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  if (cor) { const D = x.getImageData(0, 0, c.width, c.height), d = D.data;
+    for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, M = Math.max(r, g, b), n = Math.min(r, g, b);
+      const S = Math.min(Math.max((M ? (M - n) / M : 0) + cor.s - .5, 0), .9999), V = Math.min(Math.max(M + cor.v - .5, 0), .9999), h6 = cor.h * 6, f = h6 - Math.floor(h6), p = V * (1 - S), q = V * (1 - S * f), t = V * (1 - S * (1 - f));
+      const [R, G, B] = [[V, t, p], [q, V, p], [p, V, t], [p, q, V], [t, p, V], [V, p, q]][Math.floor(h6) % 6]; d[i] = R * 255; d[i + 1] = G * 255; d[i + 2] = B * 255; d[i + 3] *= .75; }
+    x.putImageData(D, 0, 0); }
+  const T = new THREE.CanvasTexture(c); T.flipY = false; T.channel = 1; T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = 8; return VTX[key] = T; }
+// o (13/12): {ferrugem, dano1, dano2: 0..1, semRodas: [0..3] (FL, FR, RL, RR; o canto arria)}
+export function vehicle(kind = 'normal', color = 'vermelho', o = {}) { const [k, s] = vChave(kind), V = VEIC.veiculos[k]; if (!V) throw new Error('pz: veículo desconhecido: ' + kind);
   if (!MODELS.mesh[k]) throw new Error('pz: veículo não carregado (await PZ.loadVeiculos([\'' + kind + '\']) ou window.EP.veiculos): ' + kind);
   const sk = vSkin(V, s), g = new THREE.Group(), v = new THREE.Group(); v.rotation.y = Math.PI / 2; g.add(v);   // espaço do veículo do jogo: frente +z -> +x do engine
   const body = new THREE.Mesh(geom(k), material(vPinta(sk, corVeiculo(color)), { alphaTest: 0 })); body.castShadow = true; body.receiveShadow = true; v.add(body);
@@ -448,6 +476,16 @@ export function vehicle(kind = 'normal', color = 'vermelho') { const [k, s] = vC
     lmat = new THREE.MeshBasicMaterial({ map: L, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, side: THREE.DoubleSide });
     const luz = new THREE.Mesh(geom(k), lmat); luz.visible = false; v.add(luz); lmat.userData.mesh = luz; }
   const lm = { set emissiveIntensity(a) { if (!lmat) return; lmat.opacity = Math.max(0, Math.min(1, a)); lmat.userData.mesh.visible = lmat.opacity > 0; }, get emissiveIntensity() { return lmat ? lmat.opacity : 0; } };
+  const cv = sk.n ? null : corVeiculo(color);
+  [['dano2', o.dano2, VEIC.dano?.dano2, cv], ['dano1', o.dano1, VEIC.dano?.dano1, cv], ['ferrugem', o.ferrugem, VEIC.dano?.ferrugem, null]].forEach(([, a, nome, c], ii) => {
+    if (!(a > 0) || !nome || !MODELS.mesh[k]?.uv2) return; const T = vDano(nome, c); if (!T) return;
+    const m = new THREE.Mesh(geom(k), material(T, { alphaTest: 0, transparent: true, opacity: Math.min(1, a), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 - ii, polygonOffsetUnits: -1 - ii }));
+    m.receiveShadow = true; v.add(m); });
+  if (o.semRodas?.length) { const dr = .2, Y = V.rodas.map((w, i) => o.semRodas.includes(i) ? -dr : 0), n = V.rodas.length;   // plano pelos 4 cantos (mínimos quadrados)
+    const mx = V.rodas.reduce((a, w) => a + w[0], 0) / n, mz = V.rodas.reduce((a, w) => a + w[2], 0) / n, my = Y.reduce((a, y) => a + y, 0) / n;
+    let sxx = 0, szz = 0, sxy = 0, szy = 0; V.rodas.forEach((w, i) => { const dx = w[0] - mx, dz = w[2] - mz; sxx += dx * dx; szz += dz * dz; sxy += dx * (Y[i] - my); szy += dz * (Y[i] - my); });
+    const b = sxx ? sxy / sxx : 0, c = szz ? szy / szz : 0, t = new THREE.Group(); [...v.children].forEach(ch => t.add(ch)); v.add(t);
+    t.rotation.set(-Math.atan(c), 0, Math.atan(b)); t.position.y = my - b * mx - c * mz + .02; o.semRodas.forEach(i => { if (wheels[i]) wheels[i].visible = false; }); }
   g.userData = { kind, body, wheels, ext: [V.ext[2], V.ext[1], V.ext[0]], skin: sk.s, script: V, lm }; return g; }
 
 // ---------- modelos base: personagem principal e zumbis ----------
