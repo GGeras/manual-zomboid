@@ -5,8 +5,8 @@ responsavel: bruno
 status: rascunho
 nicho: Interior da casa
 build: B42.22
-fatos: [cons-cozido, cons-abrir, cons-vegetais, cons-geladeira, cons-congelado, cons-quantidade, cons-soma, cons-tampa, cons-sem-fogo]
-video: rascunho v5 (14/12); voz provisória
+fatos: [cons-receita, cons-cozido, cons-abrir, cons-vegetais, cons-geladeira, cons-congelado, cons-quantidade, cons-soma, cons-tampa, cons-sem-fogo]
+video: rascunho v6 (14/12); voz provisória
 ---
 
 # EP 46 — Pote aberto · ROTEIRO v1 (rascunho, 14/12/2026)
@@ -32,11 +32,12 @@ Pauta: terça 15/12, 12h (`canal/pauta-semana-2026-12-15.md`). Objetivo: compart
 | 6 | O pote aberto passa de dois para dez dias fresco. O fechado, de setecentos e trinta para três mil seiscentos e cinquenta. | Ele guarda o pote na geladeira (`s_lootmid`) | geladeira | aberto 2 → 10 dias; fechado 730 → 3650 (contadores) | — | cons-geladeira, cons-abrir, cons-cozido |
 | 7 | No congelador ligado, ele congela em quatro horas, e congelado não envelhece nada. Sem energia, volta ao prazo normal. | No congelador (`s_loothigh`), depois parado | geladeira | 4 h → congelado (relógio parado); "sem energia: prazo normal" | — | cons-congelado, cons-geladeira |
 | 8 | E cada pote é muita comida: um Pote de Tomates leva quatro tomates e soma a fome e as calorias dos quatro. | Na frente da geladeira, ele come do pote (`s_drink`: sem talher, o jogo usa `FoodType drink`, mão esquerda à boca) e volta à bancada | pote aberto na mão esquerda (malha presa ao osso) | 4 chips de tomate somando em 1 pote | `PZ_Eating`* | cons-quantidade, cons-soma |
-| 9 | Então abra um por vez, e só na hora de comer. | De volta à bancada, vira para a câmera, joinha (`s_thumbsup`) | estante com os potes fechados | "1 por vez" | — | (regra prática) |
-| 10 | E nada vai para o lixo: abrir devolve a tampa, e quando você acaba de comer, o pote volta. | Bancada: tampa e pote vazio lado a lado | `objeto.lidjar`, `objeto.jarglass_ground` | chips "Tampa de Pote" e "Pote" | — | cons-abrir |
-| 11 | Só cuide da tampa: preparar outra conserva pode gastar ela. Quanto maior a sua Culinária, menor a chance. | Plano fechado na tampa na bancada; ele ao lado | `objeto.lidjar` | barra de condição da tampa sem escala; "Culinária ↑ = chance ↓" | — | cons-tampa |
-| 12 | E pote que não foi ao fogo dura bem menos: fresco trinta dias, podre em sessenta. | Fogão ao fundo; pote fechado na bancada | pote fechado | "sem fogo: 30 / 60 dias" ao lado de "com fogo: 730" | — | cons-sem-fogo, cons-cozido |
-| 13 | Quantos potes você já perdeu abertos? Manda pra quem deixa a despensa apodrecer. | Ele de frente, estante cheia atrás | estante | pergunta na tela | — | — |
+| 9 | E não é só tomate: tem pote de repolho, batata, berinjela, alho-poró, cenoura, brócolis, pimentão, rabanete e até de ovas de peixe. Dez conservas, uma receita só. | De volta à bancada, vira para a câmera; a fileira de potes atrás | fileira de potes fechados | VITRINE (v6): 10 quadros com o ícone do vegetal, o nome e quantos vão em 1 pote (×4, ×2, ×3…), em cascata na ordem da fala | — | cons-quantidade, cons-receita |
+| 10 | Então abra um por vez, e só na hora de comer. | De volta à bancada, vira para a câmera, joinha (`s_thumbsup`) logo no começo | estante com os potes fechados | "1 por vez" | — | (regra prática) |
+| 11 | E nada vai para o lixo: abrir devolve a tampa, e quando você acaba de comer, o pote volta. | Bancada: tampa e pote vazio lado a lado | `objeto.lidjar`, `objeto.jarglass_ground` | chips "Tampa de Pote" e "Pote" | — | cons-abrir |
+| 12 | Só cuide da tampa: preparar outra conserva pode gastar ela. Quanto maior a sua Culinária, menor a chance. | Plano fechado na tampa na bancada; ele ao lado | `objeto.lidjar` | barra de condição da tampa sem escala; "Culinária ↑ = chance ↓" | — | cons-tampa |
+| 13 | E pote que não foi ao fogo dura bem menos: fresco trinta dias, podre em sessenta. | Fogão ao fundo; pote fechado na bancada | pote fechado | "sem fogo: 30 / 60 dias" ao lado de "com fogo: 730" | — | cons-sem-fogo, cons-cozido |
+| 14 | Quantos potes você já perdeu abertos? Manda pra quem deixa a despensa apodrecer. | Ele de frente, estante cheia atrás | estante | pergunta na tela | — | — |
 
 `*` = item ainda "a revisar" no catálogo: só entra com o ok do Jose (ou sai o som).
 
@@ -58,3 +59,11 @@ Pauta: terça 15/12, 12h (`canal/pauta-semana-2026-12-15.md`). Objetivo: compart
 - Sons `PZ_OpenBag` e `PZ_Eating`: "a revisar".
 - Abertura nova depende da prévia aprovada pelo Jose; sem ok, volta `aberturaZumbi`.
 - Legendas por rede e capa: depois da prévia.
+
+### Rascunho v6 (14/12, Bruno)
+- **Vitrine das conservas** (cena 9, frase nova): as 10 do jogo, só com `cons-quantidade` e `cons-receita`. Nomes de `nomes-ptbr.md`.
+- **Modais num padrão único** (`ep46.cfg.js`): um cartão (ícone 80 · rótulo 28 · número 44 ou texto 34), fileira centrada com sinal no vão, mesma barra de dias, mesma linha de conclusão.
+- **Câmera** 16% mais perto, pés travados em y 1268 (logo acima das modais) em qualquer distância; título 45 px mais alto. Potes maiores, sem sobra de cadeira e grama nas laterais.
+- **Luz e sombra da Sandbox** (`animacoes.js luzSandbox`): piso e parede recebem a luz da cena e a sombra real do personagem; sol da janela (fundo à esquerda), céu da cozinha 0,3. Móvel em sprite fica como era (a caixa de projeção dele torceria a sombra).
+- **Panela do fogão** só no EP46: a do cenário tinha 0,69 m e a face de dentro sem desenho; agora a mesma malha do jogo com 0,30 m, na boca da frente, com sombra. Perguntar ao Jose se corrige no `casaDentro()` (cenário travado).
+- **Seta no pote** (`animacoes.js setaObjeto`, melhoria extra): nas cenas 0, 2, 3 e 4 uma seta âmbar balança em cima do pote de que a fala trata.

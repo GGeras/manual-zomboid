@@ -2620,7 +2620,8 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: recipes_jarring.txt MakeJar (quantidades) + items/food.txt (valores do pote batem: tomate ×4, repolho ×2)",
    "eps": [
-    "35"
+    "35",
+    "46"
    ]
   },
   "cons-receita": {
@@ -2628,7 +2629,8 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: recipes_jarring.txt craftRecipe MakeJar + PTBR Recipes.json e ItemName.json",
    "eps": [
-    "35"
+    "35",
+    "46"
    ]
   },
   "cons-sem-fogo": {
