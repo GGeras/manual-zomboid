@@ -31,7 +31,9 @@ npm run preview    # build do Worker + runtime da Cloudflare local (http://local
 - **Assets:** só o que está em `assets.json` é copiado de `projeto/assets` (no CI, só esses saem do LFS).
 - **Segredos:** nenhum no site. O que é segredo fica no Supabase ou nos GitHub Secrets (`npm run config` acusa segredo colado no lugar errado).
 
-## Modo prévia da Comunidade
-Enquanto `comunidade.aberta` não for `true` em `config.publico.json`, a Comunidade roda com tópicos de exemplo e tudo o que a pessoa faz (conta de teste, votos, tópicos com imagem, respostas, editar/apagar, denúncias) fica **só no navegador dela**. URL e chave pública do Supabase já estão preenchidas; abrir = logins configurados (`plataforma/configuracao.md` §8) + `aberta: true`.
-- Testar o modo real no PC: `NEXT_PUBLIC_COMUNIDADE_REAL=1` antes do `npm run dev` (Git Bash: `NEXT_PUBLIC_COMUNIDADE_REAL=1 npm run dev`).
-- Testes de ponta a ponta (modo prévia): `npm run e2e` (Playwright; no PC usa o Chrome instalado; no CI roda em todo PR).
+## Comunidade
+Sempre no banco real (`manual-zomboid-comunidade`, URL e chave pública em `config.publico.json`); não existe mais modo prévia nem conta de teste.
+- Formas de entrar prontas: `comunidade.provedores` (`discord`, `google`, `email`). As que faltam aparecem interditadas no modal. Lista do que falta: `plataforma/site.md` ("Interditado ou faltando").
+- App instalável: `src/app/manifest.ts` + `public/sw.js` (ligado só no build de produção); ícones gerados pelo `npm run assets`.
+- Cartão de compartilhamento: `opengraph-image.tsx` em `comunidade/t/[id]` e `comunidade/tierlists/[slug]` (molde em `src/lib/og/cartao.tsx`).
+- Testes de ponta a ponta (sem login, contra o banco real): `npm run e2e` (Playwright; no PC usa o Chrome instalado; `PW_PORTA=3111` reusa um `next dev` já aberto; no CI roda em todo PR).

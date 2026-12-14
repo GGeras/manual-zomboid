@@ -13,7 +13,7 @@ Etapas (C3, S3...): `plataforma/plano.md`.
 1. 🔒 **Trocar os segredos do Discord que foram parar num .txt** (bot token e os 2 webhooks): §6.2 e §6.3. Depois de trocar, cole os novos só no Supabase.
 2. 📋 Escrever o **#regras** do Discord e mandar o resumo (o site mostra em "Discord").
 3. §1 e §2 (fechar a Central e dar acesso ao Claude do Bruno), se ainda faltar.
-4. §7 Domínio → §8 Comunidade (projeto Supabase, logins, anti-spam, imagens). Com isso a Comunidade e as **tierlists** saem do modo prévia.
+4. §7 Domínio → §8 Comunidade (projeto Supabase, logins, anti-spam, imagens). Com isso as pessoas conseguem criar conta, postar e votar nas **tierlists**.
 5. §4 Métricas e §9 quando chegar a etapa.
 
 ---
@@ -89,7 +89,7 @@ A Comunidade precisa do domínio: login com Google, imagens (`img.<dominio>`) e 
 Especificação: `plataforma/site.md`.
 - [x] **Projeto Supabase** `manual-zomboid-comunidade` (ref `uzwfsaclfisywijoqppq`, conta do Bruno): ativo, migrações aplicadas, URL e chave pública em `site/config.publico.json` (14/12).
   - Plano grátis **pausa o projeto depois de 7 dias sem uso**: até abrir, o Claude reativa pelo conector quando precisar.
-  - **Abrir a Comunidade** (sai do modo prévia): depois do login Discord/Google e do SMTP, `comunidade.aberta: true` em `site/config.publico.json`. Testar antes no PC: `NEXT_PUBLIC_COMUNIDADE_REAL=1` antes do `npm run dev`.
+  - **Comunidade no ar (14/12)**: já lê e grava no banco real; sem modo prévia. Cada forma de entrar que ficar pronta entra em `comunidade.provedores` (`discord`, `google`, `email`) em `site/config.publico.json`; até lá ela aparece interditada no site.
   - Depois que Jose e Bruno entrarem pela 1ª vez: o Claude marca os dois como `admin` (`update perfis set papel='admin' where usuario in (...)`). Moderadores: pelo painel `/comunidade/moderacao`.
   - Redirect URLs (Supabase > Authentication > URL Configuration): `https://manualzomboid.site/comunidade/entrar/callback` e o do endereço `*.workers.dev`.
 - [ ] **Login com Discord** (usa o mesmo app do 6.3):
@@ -122,7 +122,7 @@ Especificação: `plataforma/site.md`.
 - [ ] Bot do Discord: item 6.3.
 
 ## Site: onde cada chave entra (estrutura pronta)
-O site já está no ar em modo prévia: https://manual-zomboid-site.mundomix.workers.dev. Cada chave abaixo liga uma parte sozinha, sem mexer no código.
+O site está no ar em https://manualzomboid.site. Cada chave abaixo liga uma parte sozinha, sem mexer no código.
 - 📋 **Públicas** → `site/config.publico.json` (mande no chat; o Claude preenche e abre o PR).
 - 🔒 **Segredos** → o site **não guarda nenhum**. Todos ficam no Supabase (comunidade) ou nos GitHub Secrets (deploy, já feitos).
 - Conferir o que falta: `cd site && npm run config` (também acusa segredo colado no lugar errado).
@@ -134,7 +134,8 @@ O site já está no ar em modo prévia: https://manual-zomboid-site.mundomix.wor
 | `discord.canais.*`, `discord.appId` ✅ | §6.1, §6.3 | atalhos para Jogar junto, Dicas e truques, Bases e Regras |
 | `redes.instagram`, `redes.tiktok`, `redes.threads`, `redes.facebook` | — | URL completa do perfil: aparece em `/links` e no rodapé (vazio = escondido) |
 | `site.url` ✅ (`https://manualzomboid.site`), `site.dominioImagens` | §7 | domínio, SEO liberado (hoje o `robots` bloqueia indexação) e `img.<dominio>` |
-| `comunidade.supabaseUrl`, `comunidade.supabaseChavePublica` | §8 | sai do modo prévia: contas, posts, votos e **tierlists** de verdade |
+| `comunidade.supabaseUrl`, `comunidade.supabaseChavePublica` | §8 | contas, posts, votos e **tierlists** de verdade (já preenchidos) |
+| `comunidade.provedores` | §8 | formas de entrar prontas (`discord`, `google`, `email`); as que faltam ficam interditadas |
 | `comunidade.turnstileSiteKey` | §8 | anti-spam no cadastro e no 1º post |
 | `legal.emailContato`, `legal.idadeMinima` | §8 | termos e privacidade |
 

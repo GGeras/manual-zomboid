@@ -32,7 +32,7 @@ export function Apoio({ alvo, apoios, grande = false }: { alvo: string; apoios: 
         className={cx('inline-flex items-center gap-1.5 rounded-full font-mono font-extrabold transition-colors', grande ? 'h-10 px-3.5 text-sm' : 'h-8 px-2.5 text-xs', dei ? 'bg-sangue/15 text-sangue' : 'text-osso-2 hover:bg-white/[.06] hover:text-osso')}>
         <Soco className={grande ? 'size-5' : 'size-4'} /><span className="tabular-nums">{total}</span>
       </button>
-      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para dar Brabo, entre em 1 clique. Sem senha." />}
+      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para dar Brabo, entre ou crie sua conta." />}
     </>
   )
 }
@@ -72,7 +72,7 @@ export function ConversaTierlist({ slug, servidor }: { slug: string; servidor: C
 function Comentario({ c, slug, nivel2 = false }: { c: ComentarioTier; slug: string; nivel2?: boolean }) {
   const [respondendo, setRespondendo] = useState(false)
   const conta = useConta()
-  // apagar: o autor (prévia: só o que foi criado neste navegador) ou moderador no modo real
+  // apagar: o autor ou moderador
   const podeApagar = Boolean(conta && (comunidadeAtiva ? conta.usuario === c.autor.usuario || conta.papel !== 'usuario' : conta.usuario === c.autor.usuario && c.id.startsWith('local-')))
   async function apagar() {
     if (!confirm('Apagar este comentário?')) return
@@ -125,7 +125,7 @@ function Escrever({ slug, pai, aoEnviar, autoFoco }: { slug: string; pai: string
       <div className="flex-1">
         <label htmlFor={`tl-${pai ?? 'raiz'}`} className="sr-only">{pai ? 'Sua resposta' : 'Seu comentário'}</label>
         <textarea id={`tl-${pai ?? 'raiz'}`} autoFocus={autoFoco} value={texto} onChange={(e) => setTexto(e.target.value)} readOnly={!conta} onClick={() => !conta && setEntrar(true)} onKeyDown={(e) => { if (!conta && e.key === 'Enter') setEntrar(true) }} maxLength={3000} rows={texto ? 3 : 1}
-          placeholder={conta ? (pai ? 'Responda…' : 'O que você acha do placar?') : 'Entre para comentar (1 clique, sem senha)'} className="campo resize-none !rounded-2xl" />
+          placeholder={conta ? (pai ? 'Responda…' : 'O que você acha do placar?') : 'Entre para comentar'} className="campo resize-none !rounded-2xl" />
         {texto.trim() && (
           <div className="mt-2 flex justify-end gap-2">
             <button type="button" onClick={() => { setTexto(''); aoEnviar?.() }} className="botao botao-fantasma !min-h-9 text-sm">Cancelar</button>
@@ -134,7 +134,7 @@ function Escrever({ slug, pai, aoEnviar, autoFoco }: { slug: string; pai: string
         )}
         {erro && <p role="alert" className="mt-1 text-sm text-sangue">{erro}</p>}
       </div>
-      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para comentar, entre em 1 clique. Sem senha." />}
+      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para comentar, entre ou crie sua conta." />}
     </form>
   )
 }

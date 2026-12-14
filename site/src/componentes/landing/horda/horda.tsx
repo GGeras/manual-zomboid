@@ -24,7 +24,7 @@ export function Horda({ topicos }: { topicos: TopicoHorda[] }) {
     const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number }
     const soltar = preloaderLigarPular()
     // sem 3D (movimento reduzido, economia de dados, sem WebGL): o preloader sai logo e fica a abertura estática
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || nav.connection?.saveData || !document.createElement('canvas').getContext('webgl2')) { preloaderFechar(300); return soltar }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || nav.connection?.saveData || !gpuDeVerdade()) { preloaderFechar(300); return soltar }
     let ctrl: { destruir(): void } | null = null, vivo = true
     const leve = innerWidth < 768 || (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4
     const r0 = c.getBoundingClientRect(), retrato = r0.width < r0.height // mesmo critério da cena (vista pela largura)
@@ -79,4 +79,14 @@ export function Horda({ topicos }: { topicos: TopicoHorda[] }) {
       </nav>
     </>
   )
+}
+
+/** WebGL2 com placa de vídeo de verdade. Sem GPU (SwiftShader, llvmpipe, "software"), a horda trava a página: fica a abertura estática. */
+function gpuDeVerdade() {
+  const gl = document.createElement('canvas').getContext('webgl2')
+  if (!gl) return false
+  const info = gl.getExtension('WEBGL_debug_renderer_info')
+  const placa = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER))
+  gl.getExtension('WEBGL_lose_context')?.loseContext()
+  return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(placa)
 }

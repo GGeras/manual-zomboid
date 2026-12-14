@@ -35,7 +35,7 @@ export function Brabo({ alvo, votos, vertical = false, tamanho = 'md' }: { alvo:
         <Soco key={pulso} className={cx(tamanho === 'sm' ? 'size-4' : 'size-5', 'transition-transform group-hover/brabo:-rotate-12', pulso > 0 && 'animate-[soco_.35s_var(--ease-snap)]')} />
         <span className="tabular-nums">{total}</span>
       </button>
-      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para dar Brabo, entre em 1 clique. Sem senha." />}
+      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para dar Brabo, entre ou crie sua conta." />}
     </>
   )
 }

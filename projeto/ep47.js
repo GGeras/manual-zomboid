@@ -116,8 +116,13 @@ const fora = () => { clima('', 0); clarao(0); light('day'); C.show(); tileLuz('#
 const sangue = (lf, x, y, z) => puff(x, y, z, lf % 20, { n: 2, seed: 5, life: 20, size: .06, rise: -.2, color: '#7a1010', op: .6 });
 
 const VC = () => entre(PA.PENDURADA, NA_VACA);
-const TROCA = 36;                                   // 1,2 s depois da placa entrar, o corpo vira o esqueleto do jogo da mesma espécie
-const vira = (a, k) => ossos(a, k * 10 > TROCA);    // k = ate(...) (10 quadros = 1)
+// Sincronia com a voz real (14/12, Bruno): tempos medidos nas pausas da narração (silencedetect em n47.mp3), em segundos desde o início da cena.
+// nome = quando a voz diz o animal (a placa de XP entra); troca = logo depois do número de XP terminar (o corpo vira o esqueleto do jogo).
+const VOZ = { touro: [.66, 2.45], touro2: [.8, 2.6], cervo: [1.05, 2.75],   // cena 2: "vinte e cinco" termina em ~2,4 s
+  porco: [0, 1.5], bezerro: [.45, 1.65], ovelha: [1.9, 3.62],              // cena 3: "dezoito" termina em 1,45 s; "dez" em 3,59 s
+  galinha: [0, 1.58], coelho: [.55, 1.72] };                               // cena 4: "só sete" termina em ~1,53 s
+const em = (lf, s) => (lf - s * 30) / 10;            // mesma unidade do ate(): >0 a partir do segundo s da cena
+const marca = (lf, n) => { const [a, b] = VOZ[n]; placaDe(A[n], em(lf, a)); ossos(A[n], lf >= b * 30); };
 const TODOS = () => entre(PA.PENDURADA, A.touro.p, A.coelho.p);
 const TRES = ['touro', 'touro2', 'cervo'].map(n => A[n]), SEIS = [...TRES, ...['porco', 'bezerro', 'ovelha'].map(n => A[n])];
 const TOMADAS = [
@@ -126,14 +131,14 @@ const TOMADAS = [
   // 1 plano aberto: a vaca no gancho e a fila inteira, do maior para o menor; ele vira para a câmera
   (lf, f, len, c) => { const p = ATRAS(5.0); gira(f, p, lf, 4, face(p.x, p.z, A.cervo.p.x, A.cervo.p.z), CAMV); cam(c, desliza(entre(PA.PENDURADA, p), TODOS(), lf / 30), lf, len, 9.5, 14.0); },
   // 2 vaca, touro e cervo: 25 cada, na palavra
-  (lf, f, len, c) => { const p = ATRAS(2.5); ele(f, p, CAMV); const kv = ate(lf, len, 2, 'Vaca'), kt = ate(lf, len, 2, 'touro'), kc = ate(lf, len, 2, 'cervo'); placaVaca(kv);   // a vaca no gancho vira ossos só no fim da cena 5, quando ele termina de tirar a carne
-    placaDe(A.touro, kt); placaDe(A.touro2, kt - .4); placaDe(A.cervo, kc); vira(A.touro, kt); vira(A.touro2, kt - .4); vira(A.cervo, kc);
+  (lf, f, len, c) => { const p = ATRAS(2.5); ele(f, p, CAMV); placaVaca(em(lf, 0));   // a vaca no gancho vira ossos só no fim da cena 5, quando ele termina de tirar a carne
+    ['touro', 'touro2', 'cervo'].forEach(n => marca(lf, n));
     cam(c, entre(PA.PENDURADA, A.touro2.p, A.cervo.p), lf, len, 10.2, 9.8); },
   // 3 bezerro e porco (18), ovelha (10): a câmera desce pela fila
-  (lf, f, len, c) => { const p = ATRAS(7.6); ele(f, p, CAMV); TRES.forEach(a => ossos(a, true)); [['porco', 'Porco'], ['bezerro', 'bezerro'], ['ovelha', 'Ovelha']].forEach(([n, w]) => { const k = ate(lf, len, 3, w); placaDe(A[n], k); vira(A[n], k); });
+  (lf, f, len, c) => { const p = ATRAS(7.6); ele(f, p, CAMV); TRES.forEach(a => ossos(a, true)); ['porco', 'bezerro', 'ovelha'].forEach(n => marca(lf, n));
     cam(c, desliza(entre(A.cervo.p, p), entre(A.porco.p, A.ovelha.p, p), lf / 24), lf, len, 7.4, 7.0); },
   // 4 galinha e coelho: só 7; o Frango (Inteiro) do jogo ao lado da galinha
-  (lf, f, len, c) => { const p = ATRAS(10.1); ele(f, p, CAMV); SEIS.forEach(a => ossos(a, true)); [['galinha', 'Galinha'], ['coelho', 'coelho']].forEach(([n, w]) => { const k = ate(lf, len, 4, w); placaDe(A[n], k); vira(A[n], k); }); cam(c, desliza(entre(A.ovelha.p, p), entre(A.galinha.p, A.coelho.p, p), lf / 24), lf, len, 7.2, 6.6); },
+  (lf, f, len, c) => { const p = ATRAS(10.1); ele(f, p, CAMV); SEIS.forEach(a => ossos(a, true)); ['galinha', 'coelho'].forEach(n => marca(lf, n)); cam(c, desliza(entre(A.ovelha.p, p), entre(A.galinha.p, A.coelho.p, p), lf / 24), lf, len, 7.2, 6.6); },
   // 5 a vaca dá mais pedaços: de volta ao gancho; os bifes do jogo enchem a mesa 1
   (lf, f, len, c) => { ele(f, NA_VACA, NA_VACA.ry, 's_making'); FILA.forEach(a => ossos(a, true)); const k0 = fr(5, 'só de base'); vacaOssos(lf > len * .92); BIFES.forEach((b, n) => { b.visible = lf > len * k0 + n * 4; });
     cam(c, entre(PA.PENDURADA, NA_VACA, W(PA.IM, PA.JM[0])), lf, len, 6.6, 6.0); },

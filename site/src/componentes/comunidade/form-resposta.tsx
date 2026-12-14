@@ -1,11 +1,12 @@
 'use client'
 // Formulário de resposta: carregado só quando a pessoa clica em responder (economiza JS na página do tópico).
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { comunidadeAtiva } from '@/config/publico'
 import type { ImagemPronta } from '@/lib/comunidade/imagens'
 import { ErroEspaco, mudar, novoId, useConta } from '@/lib/comunidade/local'
 import type { Comentario } from '@/lib/comunidade/tipos'
+import { apagarRascunho, lerRascunho, useRascunho } from '@/lib/comunidade/rascunho'
 import { CampoTexto } from './campo-texto'
 import { SeletorImagens } from './seletor-imagens'
 
@@ -20,6 +21,9 @@ export function FormResposta({ topico, pai, fechar }: { topico: string; pai: str
   const [entrar, setEntrar] = useState(false)
   const ponte = useRef<((a: File[]) => void) | null>(null)
   const id = `resposta-${pai ?? 'raiz'}`
+  const chave = `resposta:${topico}:${pai ?? 'raiz'}`
+  useEffect(() => { const r = lerRascunho<string>(chave); if (r) setTexto(r) }, [chave])
+  const salvoEm = useRascunho(chave, texto, (t) => !t.trim())
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault()
@@ -31,10 +35,12 @@ export function FormResposta({ topico, pai, fechar }: { topico: string; pai: str
         const real = await import('@/lib/comunidade/cliente-real')
         const subidas = await Promise.all(imagens.map((i) => real.subirImagem(i.blob, i.alt || 'Imagem da resposta', i.w, i.h)))
         await real.comentar(topico, texto.trim(), pai, subidas)
+        apagarRascunho(chave)
         location.reload()
       } else {
         const c: Comentario = { id: novoId(), topico, pai, autor: conta, corpo: texto.trim(), imagens: imagens.map((i) => ({ url: i.previa, alt: i.alt || 'Imagem da resposta', w: i.w, h: i.h })), votos: 0, melhor: false, criadoEm: new Date().toISOString(), editadoEm: null }
         mudar((s) => ({ ...s, comentarios: [...s.comentarios, c], topicos: s.topicos.map((t) => (t.id === topico ? { ...t, comentarios: t.comentarios + 1 } : t)) }))
+        apagarRascunho(chave)
       }
       fechar()
     } catch (x) {
@@ -53,7 +59,8 @@ export function FormResposta({ topico, pai, fechar }: { topico: string; pai: str
         </div>
       </div>
       {erro && <p role="alert" className="text-sm text-sangue">{erro}</p>}
-      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Seu texto fica aqui. Entre em 1 clique para enviar." />}
+      <p aria-live="polite" className="h-4 text-right text-xs text-apagado">{salvoEm ? 'Rascunho salvo neste navegador' : ''}</p>
+      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Seu texto fica aqui. Entre ou crie sua conta para enviar." />}
     </form>
   )
 }

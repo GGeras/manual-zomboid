@@ -1,9 +1,7 @@
-// Leitura da Comunidade no servidor. Uma interface, duas fontes:
-//  - modo prévia (sem chaves): dados de exemplo (demo.ts);
-//  - modo real: Supabase `manual-zomboid-comunidade` (migração em site/supabase/migrations), lendo com a chave pública + RLS.
-import { CONFIG, comunidadeAtiva, USUARIO_CANAL } from '@/config/publico'
-import { episodioDoVideo } from '../repo'
-import { dadosDemo, PERFIS } from './demo'
+// Leitura da Comunidade no servidor: Supabase `manual-zomboid-comunidade` (migrações em site/supabase/migrations),
+// lendo com a chave pública + RLS.
+import { CONFIG, USUARIO_CANAL } from '@/config/publico'
+import { episodio as episodioDoRepo, episodioDoVideo } from '../repo'
 import { arvore, buscar, ordenar } from './quente'
 import type { Comentario, Filtro, Numeros, Perfil, Topico } from './tipos'
 
@@ -16,28 +14,6 @@ export interface FonteComunidade {
   numeros(usuario: string): Promise<Numeros | null>
 }
 
-const demo: FonteComunidade = {
-  async topicos(f = {}) {
-    const { topicos } = dadosDemo()
-    const lista = buscar(topicos, f.q, f.categoria, f.build).filter((t) => !f.autor || t.autor.usuario === f.autor)
-    return ordenar(lista, f.ordem).slice(0, f.limite ?? 50)
-  },
-  async topico(id) { return dadosDemo().topicos.find((t) => t.id === id) ?? null },
-  async comentarios(topico) { return arvore(dadosDemo().comentarios.filter((c) => c.topico === topico)) },
-  async perfil(usuario) { return PERFIS[usuario] ?? null },
-  async contagem() {
-    const { topicos, comentarios } = dadosDemo()
-    return { topicos: topicos.length, comentarios: comentarios.length, pessoas: Object.keys(PERFIS).length }
-  },
-  async numeros(usuario) {
-    const p = PERFIS[usuario]; if (!p) return null
-    const { topicos, comentarios } = dadosDemo()
-    const meus = comentarios.filter((c) => c.autor.usuario === usuario)
-    return { topicos: topicos.filter((t) => t.autor.usuario === usuario).length, comentarios: meus.length, melhores: meus.filter((c) => c.melhor).length, dias: Math.floor((Date.now() - new Date(p.criadoEm).getTime()) / 864e5) }
-  },
-}
-
-// ---------- modo real (ativa sozinho quando config.publico.json tiver comunidade.supabaseUrl + chave pública) ----------
 type Linha = Record<string, unknown>
 const SELECT_TOPICO = 'id,categoria,titulo,corpo,imagens,build,dia,episodio,votos,comentarios,fixado,travado,resolvido,criado_em,editado_em,canal,video,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em)'
 /** autor dos tópicos automáticos de cada Short */
@@ -65,6 +41,11 @@ const real: FonteComunidade = {
     let q = sb.from('topicos').select(SELECT_TOPICO).eq('estado', 'publicado').limit(f.limite ?? 50)
     if (f.categoria) q = q.eq('categoria', f.categoria)
     if (f.build) q = q.eq('build', f.build)
+    if (f.episodio) {
+      // tópico do Short do canal guarda o id do vídeo; os das pessoas, o NN
+      const yt = episodioDoRepo(f.episodio)?.youtube
+      q = yt ? q.or(`episodio.eq.${f.episodio},video.eq.${yt}`) : q.eq('episodio', f.episodio)
+    }
     if (f.autor === USUARIO_CANAL) q = q.eq('canal', true)
     else if (f.autor) { const { data: p } = await sb.from('perfis').select('id').eq('usuario', f.autor).maybeSingle(); q = q.eq('autor', (p?.id as string) ?? '00000000-0000-0000-0000-000000000000') }
     if (f.q) q = q.textSearch('busca', f.q, { type: 'websearch', config: 'portuguese_unaccent' })
@@ -110,5 +91,4 @@ const real: FonteComunidade = {
   },
 }
 
-export const comunidade: FonteComunidade = comunidadeAtiva ? real : demo
-export const modoPrevia = !comunidadeAtiva
+export const comunidade: FonteComunidade = real

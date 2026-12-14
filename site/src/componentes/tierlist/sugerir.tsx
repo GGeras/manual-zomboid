@@ -56,7 +56,7 @@ export function FormSugerir() {
       </div>
       {erro && <p role="alert" className="text-sm text-sangue">{erro}</p>}
       <div className="flex justify-end"><button className="botao botao-sangue" disabled={enviando}>{enviando ? 'Enviando…' : 'Publicar sugestão'}</button></div>
-      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Sua lista fica aqui. Entre em 1 clique para publicar." />}
+      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Sua lista fica aqui. Entre ou crie sua conta para publicar." />}
     </form>
   )
 }

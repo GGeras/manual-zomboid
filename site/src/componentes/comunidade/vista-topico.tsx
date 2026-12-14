@@ -12,7 +12,7 @@ import { Galeria } from './galeria'
 import { Brabo, CompartilharBotao, Denunciar, Tempo } from './pecas'
 import { AcoesTopico } from './acoes'
 
-/** Página do tópico (pura: serve para o servidor e para os tópicos locais do modo prévia). */
+/** Página do tópico (pura, renderizada no servidor). */
 export function VistaTopico({ t, comentarios }: { t: Topico; comentarios: ReturnType<typeof arvore> }) {
   const c = cat(t.categoria)
   const ep = episodio(t.episodio)?.status === 'publicado' ? episodio(t.episodio) : undefined // só liga a vídeo que está no ar

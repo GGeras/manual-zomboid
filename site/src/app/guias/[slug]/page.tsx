@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { CartaoGuia } from '@/componentes/landing/secoes'
+import { DiscussoesDoEpisodio } from '@/componentes/comunidade/discussoes-episodio'
 import { Jogo, Relogio, Seta } from '@/componentes/icones'
 import { LiteYoutube } from '@/componentes/lite-youtube'
 import { capaDe } from '@/lib/externos'
@@ -80,6 +81,7 @@ export default async function GuiaPagina({ params }: { params: Promise<{ slug: s
           </div>
           <Link href={`/comunidade/novo?categoria=duvida${g.episodio ? `&episodio=${g.episodio}` : ''}`} className="botao botao-sangue mt-4 shrink-0 sm:mt-0">Perguntar <Seta /></Link>
         </div>
+        {g.episodio && <DiscussoesDoEpisodio nn={g.episodio} />}
         {outros.length > 0 && (
           <>
             <p className="hud mt-16 text-apagado">Leia também</p>

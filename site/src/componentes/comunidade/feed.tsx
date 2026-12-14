@@ -1,11 +1,10 @@
 import Link from 'next/link'
 import { CATEGORIAS, type Categoria } from '@/lib/comunidade/categorias'
-import { comunidade, modoPrevia } from '@/lib/comunidade/dados'
+import { comunidade } from '@/lib/comunidade/dados'
 import type { Ordem } from '@/lib/comunidade/tipos'
 import { cx } from '@/lib/util'
 import { Busca, Jogo, Mais } from '../icones'
 import { CartaoTopico } from './cartao-topico'
-import { TopicosLocais } from './topicos-locais'
 
 const ORDENS: { id: Ordem; rotulo: string }[] = [
   { id: 'quente', rotulo: 'Em alta' }, { id: 'novos', rotulo: 'Novos' }, { id: 'semana', rotulo: 'Top da semana' }, { id: 'sem-resposta', rotulo: 'Sem resposta' },
@@ -61,8 +60,8 @@ export async function Feed({ base, cat, ordem, q, build }: { base: string; cat?:
 
         {q && <p className="mt-4 text-sm text-osso-2">{topicos.length} {topicos.length === 1 ? 'resultado' : 'resultados'} para <strong className="text-osso">“{q}”</strong> · <Link href={base} className="text-alerta hover:underline">limpar</Link></p>}
 
+        <h2 className="sr-only">Tópicos</h2>
         <div className="mt-4 grid gap-2.5">
-          {modoPrevia && !q && <TopicosLocais categoria={cat?.slug} ordem={ordem} />}
           {topicos.map((t) => <CartaoTopico key={t.id} t={t} />)}
           {!topicos.length && (
             <div className="rounded-2xl border border-dashed border-white/10 px-6 py-14 text-center">

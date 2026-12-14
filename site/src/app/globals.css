@@ -263,3 +263,21 @@ html:has(#preloader[data-estado="carregando"]) { overflow: hidden; }
 .link-principal::before { opacity: .7; }
 .logo-pulso::before { content: ""; position: absolute; inset: -18px; border-radius: 2rem; background: radial-gradient(circle, rgba(255, 61, 85, .45), transparent 68%); filter: blur(10px); animation: pulso 3.4s ease-in-out infinite; }
 @keyframes pulso { 0%, 100% { opacity: .55; transform: scale(.95) } 50% { opacity: 1; transform: scale(1.08) } }
+
+/* Área interditada (login social ainda não pronto): moldura de fita amarela e preta, botões apagados e a fita atravessada */
+.interditado {
+  position: relative; overflow: hidden; border-radius: 1rem; padding: 1.15rem .9rem;
+  border: 6px solid transparent;
+  background:
+    linear-gradient(#131315, #131315) padding-box,
+    repeating-linear-gradient(-45deg, #f2c418 0 12px, #111 12px 24px) border-box;
+}
+.interditado .botao { filter: grayscale(1) brightness(.55); opacity: .55; cursor: not-allowed; pointer-events: none; }
+.fita-interditado {
+  position: absolute; left: -12%; right: -12%; top: 50%; z-index: 2; translate: 0 -50%; rotate: -7deg;
+  padding: .42rem 0; text-align: center; white-space: nowrap; overflow: hidden;
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: .78rem; font-weight: 800; letter-spacing: .12em; color: #111;
+  background: repeating-linear-gradient(-45deg, #f2c418 0 16px, #e0b30f 16px 32px);
+  border-block: 4px solid; border-image: repeating-linear-gradient(90deg, #111 0 14px, #f2c418 14px 28px) 1;
+  box-shadow: 0 6px 18px rgba(0,0,0,.55);
+}
