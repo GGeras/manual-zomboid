@@ -8,7 +8,7 @@ const { clamp, lerp, easeOut } = U;
 // nome, onde ver (ep, cena, trecho em fração da cena; cena -1 = a abertura antes da 1ª frase) e quando usar
 export const ANIMACOES = {
   aberturaZumbi: { nome: 'Abertura padrão do canal, fluida: zumbi no vermelho avança na câmera', ep: '33', cena: -1, uso: 'primeiro segundo de todo vídeo (mesmo take, nunca com o cenário do episódio)' },
-  aberturaFogueira: { nome: 'Abertura nova (proposta 14/12): acampamento à noite, o sobrevivente lê o manual à luz da fogueira, zumbi em silhueta na mata', ep: '46', cena: -1, uso: 'abertura dos vídeos de dicas, sem som de susto: await prepararAbertura(); window.EP.abertura = aberturaFogueira (som: assets/base/abertura-fogueira.wav)' },
+  aberturaFogueira: { nome: 'Abertura nova v3 (proposta 14/12) "Noite na mata": 2 s de ambientação no acampamento (geral + fogo) e o manual que fecha e abre no episódio', ep: '46', cena: -1, uso: 'abertura dos vídeos de dicas, sem som de susto: await prepararAbertura(); window.EP.abertura = aberturaFogueira; OFF: 2.0 no cfg' },
   moscas: { nome: 'Moscas em volta de cadáveres', ep: '33', cena: 4, uso: 'perigo de cadáveres (cad-moscas)' },
   gramaLeve: { nome: 'Grama rala sobre o chão liso', ep: '33', cena: 0, de: .1, ate: .6, uso: 'quintal e áreas abertas' },
   cheiro: { nome: 'Cheiro: nuvens esverdeadas até o personagem', ep: '33', cena: 1, uso: 'mau cheiro de cadáveres' },
@@ -32,47 +32,69 @@ export function aberturaZumbi(f, dur, ctx) {
   pose(Z[15], { x: 24 + p * 1.2, z: -2 + p * 1.2, ry: Math.PI / 4, clip: w < 1 ? ['z_walk', f * 1.1 + 8, true, null, [...mordida, w]] : mordida });
 }
 
-// ---------- abertura nova (14/12, Bruno: "remova o som de susto, chama a atenção mas incomoda; algo melhor, único, animação profissional";
-// "não copie a antiga; o mesmo vale para cenário, animação e posição de câmera") ----------
-// Ideia da marca: no meio do apocalipse, quem lê o manual passa a noite vivo. Nada do take antigo: cenário = "Acampamento na mata" do catálogo
-// (cenario.sb_acampamentoMata, aprovado), à noite; câmera de cinema (perspectiva, baixa, atrás do fogo, deslizando de lado); o personagem fixo
-// sentado no chão (s_sitground) lendo o livro do jogo (w_bookhand + s_read) à luz da fogueira; ao fundo, entre as árvores, um zumbi passa em
-// silhueta sem vê-lo. Sem vermelho, sem grito, sem tremor, sem clarão. Som: assets/base/abertura-fogueira.wav (pipeline/abertura_som.py).
-// Uso no episódio, ANTES de montar o cenário dele:  await prepararAbertura(); window.EP.abertura = aberturaFogueira;
+// ---------- abertura nova, v3 (14/12, Bruno: "sem som de susto"; "não copie a antiga: cenário, animação e câmera novos"; v1 "pobre, sem
+// ambientação, ângulo de câmera, bons elementos 3D e transição"; v2 "direção errada: no máximo 2 s, foco total em ambientação, esqueça
+// movimentos, ações e reações") ----------
+// "NOITE NA MATA": 2 s de ambientação pura no "Acampamento na mata" do catálogo (cenario.sb_acampamentoMata). Ninguém age: ele lê parado,
+// os zumbis estão imóveis na borda da luz. O que vive é o lugar: fogo e brasas, lampião do abrigo, luar frio, neblina passando, estrelas.
+//   1 GERAL  do alto, entre as árvores: o acampamento aceso no meio da mata escura (câmera quase parada, descendo devagar)
+//   2 FOGO   rente ao chão, por entre as chamas: ele lendo o manual, as silhuetas na neblina atrás
+// e a transição da marca: o manual fecha sobre a cena e abre no episódio (cada vídeo é uma página do manual).
+// Uso no episódio, ANTES de montar o cenário dele:  await prepararAbertura(); window.EP.abertura = aberturaFogueira;   e OFF: 2.0 no cfg
+// (a duração vem do OFF; o som assets/base/abertura-fogueira.wav, de pipeline/abertura_som.py, é montado para 2,0 s).
 let _AB = null;
-const AB0 = 900;                                                                 // canto do mundo onde o acampamento mora (longe de qualquer cenário)
+const AB0 = 900, AB_CORTE = .54, AB_FECHA = 8, AB_ABRE = 11;   // canto do mundo do acampamento; cortes (fração); quadros do manual fechando / abrindo
 export async function prepararAbertura() {
   if (_AB) return; const [CE, TL, ST, CN] = await Promise.all([import('./cena.js'), import('./tiles.js'), import('./sets.js'), import('./cenarios.js')]);
   const ler = u => fetch(u).then(r => r.json()), cat = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
   const cena = await ler('./assets/sandbox/acampamentoMata.cena.json'); cena.objetos = cena.objetos.filter(o => !/^(personagem|zumbi)\./.test(o.item)); delete cena.clima;
   const mapa = await CE.montarSandbox(cena, cat, { x: AB0, z: AB0 }); TL.modoFP(false); mapa.C.G.visible = false;   // o cenário do episódio volta a ser montado no modo normal
   const G = prop(new THREE.Group());                                             // luzes: só contam enquanto o grupo está visível
-  const fogo = new THREE.PointLight('#ff8a30', 0, 9, 1.2), lua = new THREE.DirectionalLight('#8fa6e0', 0), frio = new THREE.AmbientLight('#2c3a58', 0); G.add(fogo, lua, lua.target, frio);
+  const fogo = new THREE.PointLight('#ff8a30', 0, 16, 1.15), lua = new THREE.DirectionalLight('#8fa6e0', 0), frio = new THREE.AmbientLight('#2c3a58', 0), lamp = new THREE.PointLight('#ffb060', 0, 5, 1.6); G.add(fogo, lua, lua.target, frio, lamp);
   const livro = PZ.propMesh('w_bookhand', 'bookred'); livro.material.side = THREE.DoubleSide;   // pegada do livro medida no teaser (capa3d.js 'diario')
   livro.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(.0177, .0107, .0062), new THREE.Quaternion().setFromEuler(new THREE.Euler(...[-11.7984, 87.0744, -81.8605].map(d => d * Math.PI / 180), 'XYZ')), new THREE.Vector3(1, 1, 1)));
   const LV = prop(new THREE.Group(), S.pz.bones.Bip01_Prop2); LV.add(livro);
   const lenha = ST.FIRE.children.filter(o => o.isMesh && /Icosahedron|Cylinder/.test(o.geometry.type));   // pedras e gravetos feitos à mão do efeito: a cena já tem a fogueira do jogo (regra 14)
-  _AB = { mapa, G, fogo, lua, frio, LV, TL, ST, CN, lenha, nevoa: new THREE.Fog('#0a0f1c', 7, 30) };
+  // camada de cinema (só na abertura): vinheta + o MANUAL, duas capas de couro com o emblema do canal partido no meio
+  const main = document.getElementById('main'), div = (css, pai = main) => { const d = document.createElement('div'); d.style.cssText = css; pai.appendChild(d); return d; };
+  const vin = div('position:absolute;inset:0;pointer-events:none;z-index:30;display:none;background:radial-gradient(78% 60% at 50% 52%,rgba(0,0,0,0) 55%,rgba(0,0,0,.62) 100%)');
+  const man = div('position:absolute;inset:0;pointer-events:none;z-index:60;display:none;perspective:2600px;overflow:hidden');
+  const couro = 'position:absolute;top:0;width:50%;height:100%;backface-visibility:hidden;background-color:#3a0a0d;';
+  const emb = lado => `background-image:url(./assets/logo/logo-emblema-1x1.png),radial-gradient(120% 70% at ${lado ? 0 : 100}% 50%,#7a1418 0%,#3a0a0d 62%,#210506 100%);background-repeat:no-repeat;background-size:860px 860px,100% 100%;background-position:${lado ? '-430px' : 'calc(100% + 430px)'} 50%,0 0;`;
+  const capaE = div(couro + emb(0) + 'left:0;transform-origin:0 50%', man), capaD = div(couro + emb(1) + 'left:50%;transform-origin:100% 50%', man);
+  _AB = { mapa, G, fogo, lua, frio, lamp, LV, TL, ST, CN, lenha, vin, man, capaE, capaD, nevoa: new THREE.FogExp2('#0a101e', .038) };
 }
-const AB = { fogo: [AB0 + 20.1, AB0 + 21.1], ele: [AB0 + 19.05, AB0 + 22.35] };  // ladrilhos da cena: fogueira (g11) e o lugar dele, ao lado do tronco-banco
+const AB = { fogo: [AB0 + 20.1, AB0 + 21.1], ele: [AB0 + 19.05, AB0 + 22.35], lamp: [AB0 + 16.9, AB0 + 14.9],   // ladrilhos da cena: fogueira (g11), o lugar dele e o lampião do abrigo (g6)
+  zs: [[6, 5.4, -.7, 0], [2, 6.6, 1.0, 9], [11, 7.0, -2.4, 17]] };                 // zumbis: [modelo, distância dele, desvio de lado, fase]; parados atrás dele, do lado oposto ao fogo
+const _za = new THREE.Vector3();
 export function aberturaFogueira(f, dur, ctx) {
-  const A = _AB; if (!A) return; const s = x => { x = clamp(x); return x * x * (3 - 2 * x); }, u = f / dur;
+  const A = _AB; if (!A) return; const kc = Math.round(AB_CORTE * dur), n = f < kc ? 0 : 1, u = n ? clamp((f - kc) / (dur - kc)) : clamp(f / kc);   // plano e quanto dele já passou
   if (!A.antes) { A.antes = Object.values(S.pz.meshes).map(m => [m, m.visible]); A.antes.forEach(([m]) => { if (m.userData.extra) m.visible = false; }); if (S.pz.meshes.pack) S.pz.meshes.pack.visible = true;   // personagem padrão: sem as peças que o episódio veste
     A.fog0 = scene.fog; A.lenha.forEach(o => { o.visible = false; }); }
-  A.mapa.C.show(); A.G.visible = A.LV.visible = true; scene.fog = A.nevoa; light('dark'); hemi.intensity = .3; sun.intensity = 0;
+  A.mapa.C.show(); A.G.visible = A.LV.visible = true; A.vin.style.display = 'block'; scene.fog = A.nevoa; light('dark'); hemi.intensity = .34; sun.intensity = 0;
   const [fx, fz] = AB.fogo, [ex, ez] = AB.ele, treme = .5 * Math.sin(f * .9) + .3 * Math.sin(f * 2.3 + 1) + .2 * Math.sin(f * 4.1 + 2);
-  A.ST.fire(fx, fz, f); A.fogo.position.set(fx, .55, fz); A.fogo.intensity = 6 + .9 * treme; A.frio.intensity = 1.1;
-  A.lua.position.set(ex - 9, 10, ez + 9); A.lua.target.position.set(ex, 0, ez); A.lua.intensity = 1.3;                // luar frio por trás: recorta árvores e a silhueta
-  // ele: sentado no chão, virado para o fogo, lendo; no fim levanta os olhos do livro (ouviu algo na mata)
-  pose(S, { x: ex, z: ez, ry: U.face(ex, ez, fx, fz), clip: ['s_sitground', 20 + f * .5, true, ['s_read', 24 + f * .4, true]] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
-  // zumbi do jogo ao fundo, entre as árvores: atravessa devagar, em silhueta, sem olhar para ele
-  const zx = ex - 2.0 - u * .9, zz = ez + 3.8 - u * .5; pose(Z[6], { x: zx, z: zz, ry: Math.PI / 3 + Math.PI, clip: ['z_walk2', f * .8, true] });
-  // câmera de cinema: baixa, do outro lado do fogo; desliza de lado e fecha um pouco (chamas e brasas passam na frente = profundidade)
-  const k = s(u), olho = { x: fx + 2.0 + k * .28, y: .95, z: fz - 1.4 + k * .2 }, alvo = { x: ex, y: .72, z: ez };
-  ctx.cam(fx, fz, 6, 1); livre(olho, alvo, lerp(40, 36, k)); A.TL.fpCamera(camP);
+  A.ST.fire(fx, fz, f); A.fogo.position.set(fx, .6, fz); A.fogo.intensity = 7.5 + 1.2 * treme; A.frio.intensity = n ? 1.2 : 1.9;
+  A.lamp.position.set(AB.lamp[0], 1.0, AB.lamp[1]); A.lamp.intensity = 3.2;                                             // o lampião do abrigo aceso: segundo ponto de luz
+  A.CN.neblina(f, n ? .13 : .2, { cor: '#8fa0c0' });                                                                    // neblina do jogo passando devagar
+  // ninguém age: ele sentado, lendo (só a respiração do clipe); os zumbis do jogo parados atrás dele, na borda da luz
+  const dl = Math.hypot(ex - fx, ez - fz), D = { x: (ex - fx) / dl, z: (ez - fz) / dl }, L = { x: -D.z, z: D.x };       // D = do fogo para ele; L = de lado
+  AB.zs.forEach(([m, d, lat, fase]) => { const x = ex + D.x * d + L.x * lat, z = ez + D.z * d + L.z * lat; pose(Z[m], { x, z, ry: U.face(x, z, ex, ez), clip: ['z_idle', f * .5 + fase, true] }); });
+  pose(S, { x: ex, z: ez, ry: U.face(ex, ez, fx, fz), clip: ['s_sitground', 20 + f * .35, true, ['s_read', 24 + f * .3, true]] }); S.bat.visible = false; S.hammer.visible = false; S.posClip = null; PZ.apoiar(S, 0);
+  let olho, alvo, fov, luaDe;
+  if (n === 0) { olho = { x: fx + lerp(7.0, 6.5, u), y: lerp(5.7, 4.9, u), z: fz + lerp(8.7, 8.1, u) }; alvo = { x: fx - 1.2, y: .6, z: fz - 1.0 }; fov = 44; luaDe = [-8, 10, -10]; }
+  else { const d = lerp(1.6, 1.48, u); olho = { x: fx - D.x * d + L.x * .3, y: .62, z: fz - D.z * d + L.z * .3 }; alvo = { x: ex, y: .95, z: ez }; fov = 40; luaDe = [D.x * 9, 10, D.z * 9]; }
+  A.lua.position.set(ex + luaDe[0], luaDe[1], ez + luaDe[2]); A.lua.target.position.set(ex, 0, ez); A.lua.intensity = n ? 1.5 : 1.9;   // luar por trás de quem está em quadro (contraluz)
+  ctx.cam(fx, fz, 6, 1); livre(olho, alvo, fov); A.TL.fpCamera(camP);
+  // transição: o manual fecha sobre a cena (bate no último quadro) — abrir é com aberturaFogueira.fim()
+  const fc = clamp((f - (dur - AB_FECHA)) / (AB_FECHA - 2)), q = fc * fc * fc; A.man.style.display = fc > 0 ? 'block' : 'none';
+  A.capaE.style.transform = `translateX(${-100 * (1 - q)}%)`; A.capaD.style.transform = `translateX(${100 * (1 - q)}%)`; A.capaE.style.opacity = A.capaD.style.opacity = 1;
 }
-aberturaFogueira.fim = () => { const A = _AB; if (!A || !A.antes) return; A.antes.forEach(([m, v]) => { m.visible = v; }); A.antes = null; A.lenha.forEach(o => { o.visible = true; }); scene.fog = A.fog0; livre(null); A.mapa.C.G.visible = false; A.ST.FIRE.visible = false; };   // devolve o mundo do episódio (ep3d.js chama depois da abertura)
-aberturaFogueira.semSusto = true;   // ep3d.js: desliga a vinheta vermelha do susto; build.py: troca scare.wav por abertura-fogueira.wav
+// depois da abertura (ep3d.js chama a cada quadro com f = quadros desde o fim dela): o manual abre como livro e mostra o episódio; depois devolve o mundo
+aberturaFogueira.fim = f => { const A = _AB; if (!A) return;
+  if (A.antes) { S.posClip = null; A.antes.forEach(([m, v]) => { m.visible = v; }); A.antes = null; A.lenha.forEach(o => { o.visible = true; }); scene.fog = A.fog0; livre(null); A.CN.neblina(0, 0); A.mapa.C.G.visible = false; A.ST.FIRE.visible = false; A.vin.style.display = 'none'; }
+  const a = clamp(f / AB_ABRE), q = a * a * (3 - 2 * a); A.man.style.display = f >= 0 && a < 1 ? 'block' : 'none';
+  A.capaE.style.transform = `rotateY(${-104 * q}deg)`; A.capaD.style.transform = `rotateY(${104 * q}deg)`; A.capaE.style.opacity = A.capaD.style.opacity = a < .8 ? 1 : (1 - a) / .2; };
+aberturaFogueira.semSusto = true;   // ep3d.js: desliga a vinheta vermelha e o clarão do susto; build.py: troca scare.wav por abertura-fogueira.wav e não põe o logo solto por cima
 
 // ---------- moscas: pontos escuros em órbita, cada um no seu ritmo. zera() no começo de cada quadro ----------
 export function moscas(max = 36) {
