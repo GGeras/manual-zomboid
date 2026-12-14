@@ -51,13 +51,14 @@ window.EP = {
     // 1: XP por pedaço
     chip(1, 'CADA PEDAÇO = XP DE ABATE', na(1, 'experiência'), 1380);
     // 2–4: placa de XP no mundo, sobre cada animal (ep47.js) + o ícone do jogo de cada animal citado, na palavra (quadro de inventário)
-    const fila = (k, lista) => { const sz = 220, gap = 34, x0 = Math.round((1080 - (lista.length * sz + (lista.length - 1) * gap)) / 2);
+    const fila = (k, lista, sz = 220, gap = 34) => { const x0 = Math.round((1080 - (lista.length * sz + (lista.length - 1) * gap)) / 2);
       return lista.map(([ic, nome, w], n) => item(k, ic, nome, na(k, w), x0 + n * (sz + gap), sz)); };
     fila(2, [['Item_CowBlack_Dead', 'VACA', 'Vaca'], ['Item_CowBlackMale_Dead', 'TOURO', 'touro'], ['Item_DeerMale_Dead', 'CERVO MACHO', 'cervo']]);
     fila(3, [['Item_PigPink_Dead', 'PORCO', 'Porco'], ['Item_CowBlack_Calf_Dead', 'BEZERRO', 'bezerro'], ['Item_SheepWhite_Dead', 'OVELHA', 'Ovelha']]);
-    const f4 = fila(4, [['Item_Chicken_HenBrown_Dead', 'GALINHA', 'Galinha'], ['Item_RabbitDead', 'COELHO MACHO', 'coelho'], ['Base.ChickenWhole', 'FRANGO (INTEIRO)', 'frango']]);
+    const f4 = fila(4, [['Item_Chicken_HenBrown_Dead', 'GALINHA', 'Galinha'], ['Item_RabbitDead', 'COELHO MACHO', 'coelho'], ['Base.ChickenWhole', 'FRANGO (INTEIRO)', 'frango']], 290, 20);
+    f4.forEach(id => { document.getElementById(id).style.top = '1285px'; });
     { const id = selo(4, 'SEM CORTE NOBRE', na(4, 'nem tem'), 1486, false, 34), e = document.getElementById(id), it = document.getElementById(f4[2]);
-      e.style.left = (parseInt(it.style.left) - 50) + 'px'; e.style.width = 'max-content'; e.style.padding = '8px 18px'; }
+      e.style.left = '0'; e.style.right = '0'; e.style.margin = '0 auto'; e.style.width = 'max-content'; e.style.padding = '6px 18px'; e.style.transform = 'none'; }   // reto e no meio: fora dos botões do app (direita) e dentro da faixa
     // 5: pedaços da vaca
     chip(5, 'BASE DA VACA: 10 A 18 BIFES', na(5, 'só de base'), 1380);
     // 6: tamanho e carne do animal (sem escala)
