@@ -44,7 +44,7 @@ window.EP = {
       const i = document.querySelector('#' + id + ' i'); i.id = id + 'i'; M.kf('#' + id + 'i', 'scaleX', [[at + 3, 0], [at + 15, 1, 'softLand']]); return id; });
     const item = (k, nome, tag, at, left) => { const id = H.item(k, nome, tag, at, { left, top: 1300, size: 250 }); const b = document.querySelector('#' + id + ' b'); if (b) b.style.cssText += ';font-size:28px;white-space:nowrap';
       const im = document.querySelector('#' + id + ' img'); im.style.width = im.style.height = '120px'; return id; };
-    const selo = (k, txt, at, top, ok) => { const id = H.stamp(k, txt, at, top, ok); document.getElementById(id).style.cssText += ';font-size:52px;white-space:nowrap'; return id; };
+    const selo = (k, txt, at, top, ok, fs = 52) => { const id = H.stamp(k, txt, at, top, ok); document.getElementById(id).style.cssText += `;font-size:${fs}px;white-space:nowrap`; return id; };
     const V = '#8fe04a', A = '#ffb020', R = '#e0263f';
     // 0: Abate zero
     barras(0, [['ABATE', .02, R, 'NÍVEL 0', na(0, 'Corte Ruim')]], 1380);
@@ -53,7 +53,7 @@ window.EP = {
     // 2–3: as placas de XP ficam no mundo, sobre cada animal (ep47.js)
     // 4: frango inteiro (o Frango (Inteiro) do jogo aparece em 3D ao lado da galinha, ep47.js)
     chip(4, 'FRANGO (INTEIRO)', na(4, 'frango'), 1310);
-    selo(4, 'SEM CORTE NOBRE', na(4, 'nem tem'), 1410);
+    selo(4, 'SEM CORTE NOBRE', na(4, 'nem tem'), 1410, false, 44);
     // 5: pedaços da vaca
     chip(5, 'BASE DA VACA: 10 A 18 BIFES', na(5, 'só de base'), 1380);
     // 6: tamanho e carne do animal (sem escala)

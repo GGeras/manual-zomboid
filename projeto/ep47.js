@@ -66,7 +66,7 @@ const ele = (f, p, ry, base = 's_idle', mix, faca = true) => { pose(S, { x: p.x,
   if (!FACA && PZ.MODELS.mesh.w_knife) FACA = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_knife', 'huntingknife')); if (FACA) FACA.visible = faca; };
 const CAMV = Math.PI / 4;                                  // de frente para a câmera (que fica em +i+j)
 const NA_VACA = (() => { const x = PA.PENDURADA.x - .55, z = PA.PENDURADA.z + .55; return { x, z, ry: face(x, z, PA.PENDURADA.x, PA.PENDURADA.z) }; })();   // EP39: de três quartos, virado para a vaca
-const ATRAS = j => { const p = W(-2.35, j); return { x: p.x, z: p.z }; };   // entre a fila e as estações, de frente para a câmera
+const ATRAS = j => { const p = W(-2.2, j); return { x: p.x, z: p.z }; };   // entre a fila e as estações, de frente para a câmera
 const GIRO = 14, passo = (f, k) => ['s_walkslow', f * .9, true, .5 * Math.sin(Math.PI * clamp(k)), 0];
 const gira = (f, p, lf, t0, a, b) => { const k = clamp((lf - t0) / GIRO); ele(f, p, lerp(a, b, sm(k)), 's_idle', k > 0 && k < 1 ? passo(f, k) : undefined); };
 
@@ -92,22 +92,22 @@ const TOMADAS = [
   // 1 plano aberto: a vaca no gancho e a fila inteira, do maior para o menor; ele vira para a câmera
   (lf, f, len, c) => { const p = ATRAS(5.0); gira(f, p, lf, 4, face(p.x, p.z, A.cervo.p.x, A.cervo.p.z), CAMV); cam(c, desliza(VC(), TODOS(), lf / 30), lf, len, 9.0, 12.0); },
   // 2 vaca, touro e cervo: 25 cada, na palavra
-  (lf, f, len, c) => { const p = ATRAS(3.3); ele(f, p, CAMV); placaVaca(ate(lf, len, 2, 'Vaca')); placaDe(A.touro, ate(lf, len, 2, 'touro')); placaDe(A.touro2, ate(lf, len, 2, 'touro') - .4); placaDe(A.cervo, ate(lf, len, 2, 'cervo'));
+  (lf, f, len, c) => { const p = ATRAS(2.5); ele(f, p, CAMV); placaVaca(ate(lf, len, 2, 'Vaca')); placaDe(A.touro, ate(lf, len, 2, 'touro')); placaDe(A.touro2, ate(lf, len, 2, 'touro') - .4); placaDe(A.cervo, ate(lf, len, 2, 'cervo'));
     cam(c, entre(PA.PENDURADA, A.cervo.p), lf, len, 8.4, 8.0); },
   // 3 bezerro e porco (18), ovelha (10): a câmera desce pela fila
   (lf, f, len, c) => { const p = ATRAS(7.6); ele(f, p, CAMV); placaDe(A.porco, ate(lf, len, 3, 'Porco')); placaDe(A.bezerro, ate(lf, len, 3, 'bezerro')); placaDe(A.ovelha, ate(lf, len, 3, 'Ovelha'));
     cam(c, desliza(A.cervo.p, entre(A.bezerro.p, A.ovelha.p), lf / 24), lf, len, 6.8, 6.4); },
   // 4 galinha e coelho: só 7; o Frango (Inteiro) do jogo ao lado da galinha
-  (lf, f, len, c) => { const p = ATRAS(8.4); ele(f, p, CAMV); placaDe(A.galinha, ate(lf, len, 4, 'Galinha')); placaDe(A.coelho, ate(lf, len, 4, 'coelho'));
+  (lf, f, len, c) => { const p = ATRAS(7.5); ele(f, p, CAMV); placaDe(A.galinha, ate(lf, len, 4, 'Galinha')); placaDe(A.coelho, ate(lf, len, 4, 'coelho'));
     if (FRANGO) FRANGO.visible = lf > len * fr(4, 'frango'); cam(c, desliza(entre(A.ovelha.p, p), entre(A.galinha.p, A.coelho.p, p), lf / 24), lf, len, 7.2, 6.6); },
   // 5 a vaca dá mais pedaços: de volta ao gancho; os bifes do jogo enchem a mesa 1
   (lf, f, len, c) => { ele(f, NA_VACA, NA_VACA.ry, 's_making'); const k0 = fr(5, 'só de base'); BIFES.forEach((b, n) => { b.visible = lf > len * k0 + n * 4; });
     cam(c, entre(PA.PENDURADA, NA_VACA, W(PA.IM, PA.JM[0])), lf, len, 6.6, 6.0); },
   // 6 mesma espécie: touro maior × touro menor, lado a lado
-  (lf, f, len, c) => { const p = ATRAS(3.3); ele(f, p, CAMV); placaEm(PMAIOR, A.touro, ate(lf, len, 6, 'o maior')); placaEm(PMENOR, A.touro2, ate(lf, len, 6, 'o maior') - .5);
+  (lf, f, len, c) => { const p = ATRAS(2.5); ele(f, p, CAMV); placaEm(PMAIOR, A.touro, ate(lf, len, 6, 'o maior')); placaEm(PMENOR, A.touro2, ate(lf, len, 6, 'o maior') - .5);
     cam(c, entre(A.touro.p, A.touro2.p), lf, len, 7.0, 6.6); },
   // 7 chance de Corte Nobre: ele vira e olha o touro maior
-  (lf, f, len, c) => { const p = ATRAS(3.3); gira(f, p, lf, 0, CAMV, face(p.x, p.z, A.touro.p.x, A.touro.p.z)); cam(c, entre(A.touro.p, p), lf, len, 6.0, 5.6); },
+  (lf, f, len, c) => { const p = ATRAS(2.5); gira(f, p, lf, 0, CAMV, face(p.x, p.z, A.touro.p.x, A.touro.p.z)); cam(c, entre(A.touro.p, p), lf, len, 6.0, 5.6); },
   // 8 conselho: plano aberto da fila, joinha do jogo (entra em 6 quadros, sai em 10)
   (lf, f, len, c) => { const p = ATRAS(5.0), t = lf - 20, n = PZ.clipLen('s_thumbsup') / .8;
     ele(f, p, CAMV, 's_idle', t > 0 ? ['s_thumbsup', Math.min(t * .8, PZ.clipLen('s_thumbsup') - 1), false, sm(clamp(Math.min(t / 6, (n - t) / 10))), 0] : undefined);
