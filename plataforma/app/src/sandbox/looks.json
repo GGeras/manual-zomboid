@@ -26,6 +26,18 @@
    "vinheta": 0.42,
    "grao": 7
   },
+  "fogueira": {
+   "nome": "Fogueira",
+   "desc": "noite na mata com a fogueira como luz (curta Helicóptero v3): o noite com sombras um pouco levantadas e vinheta mais leve; v7: sombras e meios mais abertos (a luz da fogueira caiu com a distância: média 45 → padrão 55–85)",
+   "halo": 0.5,
+   "base": "0/0.03 0.15/0.3 0.4/0.63 0.75/0.9 1/0.97",
+   "cor": "rs=-0.04:bs=0.05:rm=-0.01:bm=0.01:rh=0.05:gh=0.02:bh=-0.03",
+   "sat": 0.8,
+   "contraste": 1.05,
+   "aberracao": 2,
+   "vinheta": 0.3,
+   "grao": 7
+  },
   "dia-quente": {
    "nome": "Dia quente",
    "desc": "dia aberto, calor do apocalipse: tons quentes e secos, contraste mais duro",
@@ -74,6 +86,127 @@
    "aberracao": 0,
    "vinheta": 0.25,
    "grao": 4
+  },
+  "esperanca": {
+   "nome": "Esperança",
+   "desc": "rosto aceso pelo fogo no instante em que ele ouve o motor (curta Helicóptero v12): dourado, halo mais aberto, sombra quente",
+   "halo": 0.65,
+   "base": "0/0.03 0.15/0.3 0.4/0.63 0.75/0.9 1/0.97",
+   "cor": "rs=-0.02:bs=0.02:rm=0.04:bm=-0.03:rh=0.08:gh=0.03:bh=-0.06",
+   "sat": 0.9,
+   "contraste": 1.04,
+   "aberracao": 1,
+   "vinheta": 0.36,
+   "grao": 6
+  },
+  "ceu-lua": {
+   "nome": "Céu de lua",
+   "desc": "ele olha para o céu, longe do fogo (Helicóptero v12): sombras azul-petróleo, menos cor, a lua manda",
+   "halo": 0.3,
+   "base": "0/0.03 0.15/0.3 0.4/0.63 0.75/0.9 1/0.97",
+   "cor": "rs=-0.06:bs=0.08:rm=-0.04:bm=0.05:rh=-0.02:bh=0.04",
+   "sat": 0.7,
+   "contraste": 1.06,
+   "aberracao": 2,
+   "vinheta": 0.4,
+   "grao": 8
+  },
+  "vigilancia": {
+   "nome": "Câmera de vigilância",
+   "desc": "a câmera de segurança na quina da cabana (Helicóptero v12): quase sem cor, verde de sensor, grão alto, vinheta de lente barata",
+   "halo": 0,
+   "base": "0/0.03 0.15/0.3 0.4/0.63 0.75/0.9 1/0.97",
+   "cor": "rs=-0.02:gs=0.04:bs=-0.01:rm=-0.02:gm=0.04:bm=-0.02",
+   "sat": 0.18,
+   "contraste": 1.1,
+   "aberracao": 0,
+   "vinheta": 0.55,
+   "grao": 16,
+   "extra": "gblur=sigma=0.7"
+  },
+  "aereo": {
+   "nome": "Aéreo",
+   "desc": "pelos olhos do helicóptero (Helicóptero v12): frio e nítido, a fogueira é a única cor quente",
+   "halo": 0.28,
+   "base": "0/0.03 0.15/0.3 0.4/0.63 0.75/0.9 1/0.97",
+   "cor": "rs=-0.03:bs=0.07:rm=-0.02:bm=0.04:bh=0.02",
+   "sat": 0.66,
+   "contraste": 1.08,
+   "aberracao": 1,
+   "vinheta": 0.3,
+   "grao": 6
+  },
+  "olhos": {
+   "nome": "Pelos olhos",
+   "desc": "1ª pessoa na tensão (Helicóptero v12): visão de túnel (vinheta forte), cor drenada, aberração de lente nas bordas",
+   "halo": 0.3,
+   "base": "0/0.03 0.15/0.3 0.4/0.63 0.75/0.9 1/0.97",
+   "cor": "rs=-0.05:gs=0.03:bs=0.02:rm=-0.02:gm=0.02",
+   "sat": 0.55,
+   "contraste": 1.08,
+   "aberracao": 4,
+   "vinheta": 0.7,
+   "grao": 10
+  },
+  "tensao": {
+   "nome": "Tensão",
+   "desc": "o mato mexe (Helicóptero v12): cor drenada, sombra verde-fria, contraste mais duro",
+   "halo": 0.35,
+   "base": "0/0.03 0.15/0.3 0.4/0.63 0.75/0.9 1/0.97",
+   "cor": "rs=-0.05:gs=0.03:bs=0.02:rm=-0.02:gm=0.02:rh=0.02",
+   "sat": 0.58,
+   "contraste": 1.1,
+   "aberracao": 3,
+   "vinheta": 0.5,
+   "grao": 10
+  },
+  "ameaca": {
+   "nome": "Ameaça",
+   "desc": "os zumbis saindo da neblina (Helicóptero v12): verde doentio nos meios, pele sem sangue, contraste alto",
+   "halo": 0.35,
+   "base": "0/0.03 0.15/0.3 0.4/0.63 0.75/0.9 1/0.97",
+   "cor": "rs=-0.04:gs=0.04:bs=0.01:rm=-0.03:gm=0.03:rh=0.02:gh=0.04:bh=-0.02",
+   "sat": 0.6,
+   "contraste": 1.12,
+   "aberracao": 3,
+   "vinheta": 0.45,
+   "grao": 9
+  },
+  "urgencia": {
+   "nome": "Urgência",
+   "desc": "o balde e o fogo (Helicóptero v12): laranja contra petróleo, contraste e halo altos (a ação)",
+   "halo": 0.6,
+   "base": "0/0.03 0.15/0.3 0.4/0.63 0.75/0.9 1/0.97",
+   "cor": "rs=-0.05:bs=0.06:rm=0.01:bm=-0.01:rh=0.07:gh=0.02:bh=-0.05",
+   "sat": 0.95,
+   "contraste": 1.12,
+   "aberracao": 2,
+   "vinheta": 0.35,
+   "grao": 8
+  },
+  "fuga": {
+   "nome": "Fuga",
+   "desc": "a corrida para a cabana no escuro (Helicóptero v12): frio, cor drenada, vinheta e aberração de pânico; sombras mais abertas (a corrida no escuro ficava com Y 31, padrão ≥ 35)",
+   "halo": 0.3,
+   "base": "0/0.05 0.15/0.35 0.4/0.68 0.75/0.92 1/0.98",
+   "cor": "rs=-0.04:bs=0.07:bm=0.03",
+   "sat": 0.65,
+   "contraste": 1.1,
+   "aberracao": 3,
+   "vinheta": 0.36,
+   "grao": 9
+  },
+  "lua": {
+   "nome": "Lua",
+   "desc": "o fogo apagado e as hordas chegando, visto do alto (Helicóptero v12): azul de lua, frio e aberto",
+   "halo": 0.3,
+   "base": "0/0.03 0.15/0.3 0.4/0.63 0.75/0.9 1/0.97",
+   "cor": "rs=-0.06:bs=0.09:rm=-0.03:bm=0.05:rh=-0.02:bh=0.03",
+   "sat": 0.7,
+   "contraste": 1.06,
+   "aberracao": 2,
+   "vinheta": 0.38,
+   "grao": 7
   }
  }
 }

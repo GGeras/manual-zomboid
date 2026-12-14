@@ -174,6 +174,9 @@ export const CLIPS = Object.keys(MODELS.clips || {});
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion();
 // h.clip[3] = ['s_read', quadro, loop]: tronco, braços e cabeça de OUTRA animação (ex.: sentado na cadeira + lendo), como o jogo mistura
 const UPPER = /Spine1|Neck|Head|Clavicle|UpperArm|Forearm|_Hand|Finger|Prop/;
+// up[3] = ossos da camada (regex, ex.: 'Spine1|Neck|Head': só o olhar de Bob_LookUp/LookLeft, que no jogo são poses agachadas de corpo inteiro);
+// up[4] = peso 0..1 da camada sobre a base (entra e sai sem salto). Sem os dois: como antes.
+const _upRe = {}, _qu = new THREE.Quaternion(), _pu = new THREE.Vector3();
 const frameOf = (c, f, loop) => { const n = c.n; return loop ? ((f % (n - 1)) + (n - 1)) % (n - 1) : Math.max(0, Math.min(n - 1, f)); };
 // mix = [outra, quadro, loop, peso 0..1, giro]: MISTURA duas animações do jogo (transição suave, ex.: sentado na cama → deitado), como o jogo faz
 // entre estados. "giro" (rad) = diferença de rumo entre as duas (a outra foi feita para um corpo virado "giro" a mais que este).
@@ -275,15 +278,20 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
   // tudo, até da mistura de troca de trecho (o braço meio erguido não some quando o clipe troca)
   const cu = h.camadaUp && h.camadaUp[3] > 0 && MODELS.clips[h.camadaUp[0]], fcu = cu ? frameOf(cu, h.camadaUp[1], h.camadaUp[2] !== false) : 0;
   const UP = h.pz.tronco || UPPER;   // h.pz.tronco (13/12): regex própria dos ossos que seguem o clipe de cima (ex.: a coluna toda)
-  for (const b of h.pz.order) { const two = c2 && UP.test(b.name), d = (two ? c2 : c).b[b.name], par = b.parent; const ff = two ? f2 : f, i0 = Math.floor(ff), k = ff - i0;
+  const upRe = up && up[3] ? (_upRe[up[3]] || (_upRe[up[3]] = new RegExp(up[3]))) : UP, upW = up && up[4] != null ? Math.max(0, Math.min(1, up[4])) : 1;
+  for (const b of h.pz.order) { const two = c2 && upW > 0 && upRe.test(b.name), d = (two ? c2 : c).b[b.name], par = b.parent; const ff = two ? f2 : f, i0 = Math.floor(ff), k = ff - i0;
     if (d) { const nr = d.r.length / 4, a = Math.min(i0, nr - 1), a2 = Math.min(i0 + 1, nr - 1); _qa.fromArray(d.r, a * 4); _qb.fromArray(d.r, a2 * 4); b.quaternion.copy(_qa).slerp(_qb, k).conjugate();
       const nt = d.t.length / 3; if (nt) { const t = Math.min(i0, nt - 1), t2 = Math.min(i0 + 1, nt - 1); b.position.set(d.t[t * 3] + (d.t[t2 * 3] - d.t[t * 3]) * k, d.t[t * 3 + 1] + (d.t[t2 * 3 + 1] - d.t[t * 3 + 1]) * k, d.t[t * 3 + 2] + (d.t[t2 * 3 + 2] - d.t[t * 3 + 2]) * k); if (b.name === 'Bip01') { if (aj.raiz) { b.position.x -= d.t[0]; b.position.y -= d.t[1]; } else { b.position.x = 0; b.position.y = 0; } } } b.scale.setScalar(h.pz.esconde?.[b.name] ?? 1);   // esconde (13/12): ossos escondidos pela câmera de 1ª pessoa (cinema/cameras.js semCabeca)
       if (!two) { const nf = c.n - 1, fe = aj.fecha && loop ? ff - (nf - aj.fecha) : 0;   // fecha: mistura com o 1º quadro no fim do loop
         if (fe > 0) { _qe.fromArray(d.r, 0).conjugate(); b.quaternion.slerp(_qe, fe / aj.fecha); if (nt && b.name !== 'Bip01') b.position.lerp(_pm.fromArray(d.t, 0), fe / aj.fecha); }
         if (aj.amp && aj.amp[b.name] !== undefined) ampQ(b.quaternion, media(name, c, b.name), aj.amp[b.name]);
         if (aj.rot && aj.rot[b.name]) b.quaternion.multiply(_qe.setFromEuler(_eu.set(...aj.rot[b.name]))); } }
+    // mix[7] (Helicóptero v7): a mistura vale para o clipe de BAIXO, antes da camada de cima (troca de clipe sem a cabeça cair)
+    const antes = mix && mix[7] && two;
+    // camada de cima com peso (cabeça que acompanha devagar)
+    if (two && upW < 1 && c.b[b.name]) { sample(c.b[b.name], f, _qu, _pu); if (antes && wm > 0 && cm.b[b.name]) { sample(cm.b[b.name], fm, _qm, _pm); _qu.slerp(_qm, wm); } _qu.slerp(b.quaternion, upW); b.quaternion.copy(_qu); }
     const mu = cmu && UP.test(b.name) && cmu.b[b.name];
-    if (cm && wm > 0 && (mu || cm.b[b.name])) { const tem = mu ? sample(mu, fmu, _qm, _pm) : sample(cm.b[b.name], fm, _qm, _pm);
+    if (cm && wm > 0 && (mu || cm.b[b.name]) && !antes) { const tem = mu ? sample(mu, fmu, _qm, _pm) : sample(cm.b[b.name], fm, _qm, _pm);
       if (mix[4] && b === h.pz.order[0]) { _qm.premultiply(_qd); _pm.applyQuaternion(_qd); }
       // 13/12 (ferro-velho, revisão): a raiz do clipe que sai segue a mesma regra do clipe principal (x/y zerados, ou relativos ao 1º quadro com
       // AJUSTE_CLIP.raiz); antes ela entrava com o deslocamento cru e o corpo pulava 10–30 cm no 1º quadro da troca

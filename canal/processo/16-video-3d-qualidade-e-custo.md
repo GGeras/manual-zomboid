@@ -17,6 +17,9 @@ Lições do teaser "Diário de sobrevivente" (v7 → final, 6 rodadas de ajuste)
 - **Objeto no chão** deitado e apoiado (girar até a maior face ficar para baixo). Luz/chama sempre sai de um objeto visível (isqueiro no chão), nunca solta no ar.
 - **Sangue no escuro:** material que reage à luz (Lambert). Material "Basic" parece aceso.
 - **Peça pequena presa à mão** (folha, isqueiro) não projeta sombra: a sombra dela mancha a peça de laranja.
+- **1ª pessoa no quadro em pé (9:16):** o campo lateral é estreito; mão só aparece com o braço esticado. Olhar que sobe ou varre: câmera **por cima do ombro** (cabeça, chapéu e ombro na borda), `ombro` nas câmeras `olhos`/`andando` (Helicóptero v16).
+- **Fumaça e vapor perto da lente** viram véu branco no cenário: somem a menos de ~2 m da câmera.
+- **Personagem colado numa luz forte** (fogueira) estoura e parece aceso: escurecer a cor dele conforme a distância da luz.
 - **Item fora do pacote do jogo** (ex.: `w_lighter`): converter a malha original (`fbxbin`) e anotar em `pipeline/pz/lista.json` (`_obs`).
 
 ## 3. Áudio — POSSÍVEL REGRA
