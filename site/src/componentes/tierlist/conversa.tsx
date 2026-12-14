@@ -72,7 +72,7 @@ export function ConversaTierlist({ slug, servidor }: { slug: string; servidor: C
 function Comentario({ c, slug, nivel2 = false }: { c: ComentarioTier; slug: string; nivel2?: boolean }) {
   const [respondendo, setRespondendo] = useState(false)
   const conta = useConta()
-  // apagar: o autor (prévia: só o que foi criado neste navegador) ou moderador no modo real
+  // apagar: o autor ou moderador
   const podeApagar = Boolean(conta && (comunidadeAtiva ? conta.usuario === c.autor.usuario || conta.papel !== 'usuario' : conta.usuario === c.autor.usuario && c.id.startsWith('local-')))
   async function apagar() {
     if (!confirm('Apagar este comentário?')) return

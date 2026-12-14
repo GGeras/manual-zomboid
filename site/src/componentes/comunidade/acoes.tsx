@@ -1,6 +1,6 @@
 'use client'
 // Editar e apagar (autor) e moderar (moderador/admin) um tópico ou uma resposta.
-// Modo prévia: só o que a pessoa criou neste navegador. Modo real: o banco confere quem pode (editar_topico, apagar, moderar).
+// O banco confere quem pode (editar_topico, apagar, moderar); a tela só esconde o que a pessoa não pode fazer.
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { comunidadeAtiva } from '@/config/publico'

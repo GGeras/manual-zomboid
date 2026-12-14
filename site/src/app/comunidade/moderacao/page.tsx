@@ -28,7 +28,6 @@ export default function Moderacao() {
   }, [])
   useEffect(() => { if (comunidadeAtiva && ehMod) carregar() }, [ehMod, carregar])
 
-  if (!comunidadeAtiva) return <Aviso titulo="Moderação" texto="O painel funciona quando a Comunidade abrir (modo real). No modo prévia não há nada para moderar." />
   if (!conta) return <Aviso titulo="Entre primeiro" texto="O painel é só para moderadores." />
   if (!ehMod) return <Aviso titulo="Área de moderação" texto="Só moderadores e o canal entram aqui." />
 

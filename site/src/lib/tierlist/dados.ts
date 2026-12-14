@@ -1,10 +1,7 @@
-// Leitura das tierlists no servidor. Uma interface, duas fontes (igual à Comunidade):
-//  - modo prévia: oficiais + sugestões e votos de exemplo (demo.ts);
-//  - modo real: Supabase `manual-zomboid-comunidade` (migração 20261125000000_tierlists.sql), com a chave pública + RLS.
-//    No servidor o placar vem SEM nomes (view tierlist_placar); quem votou é buscado no navegador, só com login (tierlist_votantes).
-import { CONFIG, comunidadeAtiva } from '@/config/publico'
+// Leitura das tierlists no servidor: Supabase `manual-zomboid-comunidade` (migrações *_tierlists*.sql), com a chave pública + RLS.
+// No servidor o placar vem SEM nomes (view tierlist_placar); quem votou é buscado no navegador, só com login (tierlist_votantes).
+import { CONFIG } from '@/config/publico'
 import type { Perfil } from '../comunidade/tipos'
-import { dadosDemo } from './demo'
 import { OFICIAIS } from './oficiais'
 import type { ComentarioTier, Tier, Tierlist, VotoTier } from './tipos'
 
@@ -16,15 +13,6 @@ export interface FonteTierlist {
   comentarios(slug: string): Promise<ComentarioTier[]>
 }
 
-const demo: FonteTierlist = {
-  async oficiais() { return dadosDemo().listas.filter((t) => t.tipo === 'oficial') },
-  async sugestoes() { return dadosDemo().listas.filter((t) => t.tipo === 'sugestao').sort((a, b) => b.apoios - a.apoios) },
-  async uma(slug) { return dadosDemo().listas.find((t) => t.slug === slug) ?? null },
-  async votos(slug) { return dadosDemo().votos[slug] ?? [] },
-  async comentarios(slug) { return dadosDemo().comentarios.filter((c) => c.tierlist === slug) },
-}
-
-// ---------- modo real ----------
 type Linha = Record<string, unknown>
 async function cliente() {
   const { createClient } = await import('@supabase/supabase-js')
@@ -61,4 +49,4 @@ const real: FonteTierlist = {
   },
 }
 
-export const tierlists: FonteTierlist = comunidadeAtiva ? real : demo
+export const tierlists: FonteTierlist = real

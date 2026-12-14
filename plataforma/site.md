@@ -102,15 +102,15 @@ Quem chega no site vem do Instagram, Facebook, TikTok ou YouTube: **não repetir
 Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fácil de entender e dá vontade de participar.
 | recurso | como funciona |
 |---|---|
-| **Oficiais do canal** | 3 por enquanto: melhor arma corpo a corpo, melhor mochila, traços que valem os pontos. Itens = nomes de `info-validada/nomes-ptbr.md` (Regra nº 1) |
+| **Oficiais do canal** | 5 (14/12): arma corpo a corpo (24), arma de fogo (14), mochila (8), profissão/build (as 25 do jogo) e traços. Itens = nomes de `info-validada/nomes-ptbr.md` (Regra nº 1); ícone = o do item comum no jogo (nunca o da versão forjada) |
 | **Voto** | por item, de S+ a D; sem data limite; a média decide a linha. Ler não precisa de conta; votar precisa |
 | **Anônimo ou com nome** | escolhido a cada voto. No 1º voto a pessoa escolhe o padrão (sempre anônimo, sempre com nome ou perguntar); muda quando quiser no perfil, com opção de aplicar aos votos antigos |
 | **Quem votou** | só para quem está logado: nomes por tier + "N votos anônimos". Voto anônimo nunca expõe o usuário (nem no banco: a tabela só mostra os próprios votos) |
 | **Comentários** | estilo rede social: comentar, responder (2 níveis), Brabo 👊 |
 | **Sugestões** | qualquer pessoa sugere uma tierlist nova (título + 2 a 30 itens). A sugestão também é votada (tiers + Brabo). Selo "da comunidade, não verificada pelo canal". As mais apoiadas viram oficiais (nomes conferidos antes) |
-| **Banco** | `site/supabase/migrations/20261125000000_tierlists.sql` (tabelas, RLS, views `tierlist_placar` e `tierlist_votantes`, funções de voto) |
+| **Banco** | `site/supabase/migrations/20261125000000_tierlists.sql` (tabelas, RLS, views `tierlist_placar` e `tierlist_votantes`, funções de voto) + `20261214160000_tierlists_v2.sql` (listas oficiais atuais; manter igual a `site/src/lib/tierlist/oficiais.ts`) |
 
-### v2 (etapa S5) — feita em 14/12 (código + banco; vale quando a Comunidade abrir)
+### v2 (etapa S5) — feita em 14/12 (código + banco)
 - **Editar e apagar** o próprio tópico/resposta (marca "editado"); apagar o próprio comentário de tierlist.
 - **Sino** em tempo real (Supabase Realtime): resposta no seu tópico, resposta à sua resposta, melhor resposta e menção.
 - **Menção `@usuario`**: vira link do perfil e avisa a pessoa no sino (o banco acha as menções; máx. 10 por post).
@@ -129,6 +129,25 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 - **Métricas do §7 no banco** (`metricas(dias)`): no painel de moderação e para a Central (service_role).
 - **App instalável** (PWA): manifest, ícones (normal, maskable e iPhone), atalhos (Comunidade, Criar tópico, Guias) e service worker leve (páginas: rede primeiro, sem rede a cópia ou `/offline`; nunca Supabase nem API).
 - **Desempenho**: a horda 3D só roda com placa de vídeo de verdade; sem GPU (renderização por software) fica a abertura estática.
+
+### Versão final no ar (14/12): sem modo prévia
+- A Comunidade e as tierlists leem e gravam **só** no banco real (`manual-zomboid-comunidade`). O modo prévia (conta de teste no navegador, tópicos, perfis e votos de exemplo) saiu do site; os dados fictícios ficaram só para os testes unitários (`site/src/lib/comunidade/fixtura.ts`).
+- Banco limpo: 0 contas, 0 votos; só os tópicos automáticos dos Shorts.
+- Postar, responder, Brabo, votar (mesmo anônimo) e sugerir tierlist **exigem conta** (a tela abre o Entrar; o banco recusa sem perfil).
+- Formas de entrar: só aparecem prontas as listadas em `comunidade.provedores` do `site/config.publico.json` (`discord`, `google`, `email`). As outras ficam no fim do modal, apagadas, sob a fita "EM DESENVOLVIMENTO · INTERDITADO".
+
+### Interditado ou faltando (anotar e resolver; 14/12)
+| o quê | estado no site | o que falta (onde) | quem |
+|---|---|---|---|
+| **Criar conta** (Discord, Google, e-mail) | as 3 interditadas: hoje **ninguém consegue criar conta**, então ninguém posta nem vota | **Discord** (mais rápido): Client Secret do app `1575043022515609712` em Supabase comunidade > Authentication > Providers > Discord + redirect `https://uzwfsaclfisywijoqppq.supabase.co/auth/v1/callback` no Discord Developer Portal. **E-mail**: SMTP próprio (Resend) no Supabase, porque o e-mail padrão só manda para a equipe. **Google**: OAuth no Google Cloud. Depois: pôr o nome em `comunidade.provedores` (configuracao.md §8) | Jose/Bruno (segredo no painel) + Claude (config) |
+| Redirect do login | sem conferir | Supabase comunidade > Authentication > URL Configuration: Site URL `https://manualzomboid.site` e `https://manualzomboid.site/comunidade/entrar/callback` | Jose/Bruno |
+| Anti-spam (Turnstile) | sem caixa no cadastro por e-mail | `comunidade.turnstileSiteKey` + Secret no Supabase (configuracao.md §8) | Jose/Bruno |
+| E-mail de contato e idade mínima | linhas tiradas dos termos e da privacidade; contato = botão Denunciar e Discord | `legal.emailContato` e `legal.idadeMinima` (decisão do Jose) | Jose |
+| Imagens no R2 | funcionam pelo Storage do Supabase (a privacidade diz isso) | opcional: bucket R2 + `site.dominioImagens` | Claude + Jose |
+| Aviso no Discord dos tópicos em alta | job roda, mas não manda nada | URL do webhook em `ajustes.discord_webhook` (painel do Supabase) | Jose/Bruno |
+| Web Analytics | sem medição de visitas | ligar Cloudflare Web Analytics no domínio | Jose/Bruno |
+| Lighthouse no site publicado | não medido (PageSpeed sem cota; local distorcido) | medir depois do deploy | Claude |
+| Teste e2e do fluxo logado | só fluxos sem login (postar/editar/apagar não testados ponta a ponta) | voltar com o login pronto (conta de teste no Supabase, fora do site) | Claude |
 
 ### Não fazer (nem na v2)
 Chat, mensagem privada, voto negativo, seguidores, sub-fóruns criados por usuário, vídeo hospedado no site (só link do YouTube), áudio do jogo.

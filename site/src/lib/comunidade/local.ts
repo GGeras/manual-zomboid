@@ -1,7 +1,6 @@
 'use client'
 // Estado do navegador da Comunidade.
-//  - Modo prévia: conta de teste, votos, tópicos e comentários ficam SÓ neste navegador (localStorage). Nada vai para servidor.
-//  - Modo real: a conta vem do Supabase (cliente-real.ts); aqui fica só o cache de votos para a tela responder na hora.
+// A conta vem do Supabase (cliente-real.ts); aqui fica só o cache da conta e dos votos para a tela responder na hora.
 import { useSyncExternalStore } from 'react'
 import type { ComentarioTier, Tier, Tierlist, Visibilidade } from '../tierlist/tipos'
 import type { Comentario, Perfil, Topico } from './tipos'
@@ -31,7 +30,7 @@ export class ErroEspaco extends Error {}
 export function mudar(f: (e: Estado) => Estado) {
   carregar()
   const novo = f(estado)
-  try { localStorage.setItem(CHAVE, JSON.stringify(novo)) } catch { throw new ErroEspaco('Sem espaço no navegador para guardar isso (modo prévia).') }
+  try { localStorage.setItem(CHAVE, JSON.stringify(novo)) } catch { throw new ErroEspaco('Sem espaço no navegador. Libere espaço e tente de novo.') }
   estado = novo
   ouvintes.forEach((o) => o())
 }

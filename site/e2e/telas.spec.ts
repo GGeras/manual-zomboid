@@ -1,7 +1,7 @@
 // Layout em celular (Android e iPhone) e desktop: nada pode vazar para o lado (rolagem horizontal) nas páginas principais.
 import { devices, expect, test } from '@playwright/test'
 
-const PAGINAS = ['/', '/guias', '/guias/sono', '/comunidade', '/comunidade/t/mordida-sempre-infecta', '/comunidade/novo', '/comunidade/tierlists', '/comunidade/tierlists/armas-corpo-a-corpo', '/comunidade/u/dona_marta', '/comunidade/regras', '/offline']
+const PAGINAS = ['/', '/guias', '/guias/sono', '/comunidade', '/comunidade/novo', '/comunidade/tierlists', '/comunidade/tierlists/armas-corpo-a-corpo', '/comunidade/tierlists/profissoes', '/comunidade/u/manualzomboid', '/comunidade/regras', '/offline']
 // tamanho de tela, densidade, toque e user agent de cada aparelho (o motor é o mesmo Chromium: aqui o que importa é o layout)
 const semMotor = ({ defaultBrowserType: _, ...d }: (typeof devices)[string]) => d // eslint-disable-line @typescript-eslint/no-unused-vars
 const TELAS = {
