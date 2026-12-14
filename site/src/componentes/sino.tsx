@@ -1,0 +1,71 @@
+'use client'
+// Sino (site.md §4 v2): respostas no seu tópico, respostas à sua resposta, melhor resposta e menções @usuario.
+// Só no modo real. Atualiza na hora (Supabase Realtime; a RLS só entrega as da própria pessoa).
+import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import type { Notificacao } from '@/lib/comunidade/cliente-real'
+import { tempoRelativo } from '@/lib/util'
+import { Sino as SinoIcone } from './icones'
+
+const real = () => import('@/lib/comunidade/cliente-real')
+const TEXTO: Record<Notificacao['tipo'], string> = { resposta: 'respondeu em', melhor: 'marcou sua resposta como a melhor em', mencao: 'mencionou você em' }
+
+export function Sino() {
+  const [lista, setLista] = useState<Notificacao[]>([])
+  const [aberto, setAberto] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const carregar = useCallback(async () => setLista(await (await real()).notificacoes()), [])
+
+  useEffect(() => {
+    let parar = () => {}
+    carregar().catch(() => {})
+    real().then(async (r) => { parar = await r.ouvirNotificacoes(() => { carregar().catch(() => {}) }) })
+    return () => parar()
+  }, [carregar])
+  useEffect(() => {
+    if (!aberto) return
+    const fora = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setAberto(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAberto(false) }
+    document.addEventListener('mousedown', fora); document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', fora); document.removeEventListener('keydown', esc) }
+  }, [aberto])
+
+  const novas = lista.filter((n) => !n.lida).length
+  async function abrir() {
+    const ab = !aberto
+    setAberto(ab)
+    if (ab && novas) { await (await real()).marcarLidas(); setTimeout(() => setLista((l) => l.map((n) => ({ ...n, lida: true }))), 2500) }
+  }
+
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" onClick={abrir} aria-expanded={aberto} aria-label={novas ? `Avisos: ${novas} novos` : 'Avisos'}
+        className="relative grid size-10 place-items-center rounded-full text-osso-2 hover:bg-white/[.06] hover:text-osso">
+        <SinoIcone />
+        {novas > 0 && <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-sangue px-1 font-mono text-[.6rem] font-extrabold leading-4 text-white">{novas > 9 ? '9+' : novas}</span>}
+      </button>
+      {aberto && (
+        <div className="absolute right-0 top-12 z-50 w-[min(22rem,calc(100vw-1.5rem))] rounded-xl border border-borda bg-[#141416] p-1.5 shadow-2xl shadow-black/60">
+          <p className="hud px-3 pb-1 pt-2 text-osso-2">Avisos</p>
+          {lista.length === 0 ? <p className="px-3 py-6 text-center text-sm text-apagado">Silêncio. Nenhum zumbi por perto.</p> : (
+            <ul className="max-h-[60vh] overflow-y-auto">
+              {lista.map((n) => (
+                <li key={n.id}>
+                  <Link href={n.topico ? `/comunidade/t/${n.topico}${n.comentario ? '#respostas' : ''}` : '/comunidade'} onClick={() => setAberto(false)}
+                    className="flex gap-2.5 rounded-lg px-3 py-2.5 text-sm hover:bg-white/5">
+                    <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${n.lida ? 'bg-transparent' : 'bg-sangue'}`} />
+                    <span className="min-w-0">
+                      <span className="text-osso-2"><strong className="text-osso">{n.de ?? 'Alguém'}</strong> {TEXTO[n.tipo]} </span>
+                      <span className="font-semibold text-osso">{n.titulo ?? 'um tópico'}</span>
+                      <span className="mt-0.5 block text-xs text-apagado">{tempoRelativo(n.criado_em)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

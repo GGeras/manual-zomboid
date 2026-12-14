@@ -12,3 +12,6 @@ public/jogo/
 src/gerado/
 public/og.jpg
 public/favicon.png
+# Playwright (npm run e2e)
+test-results/
+playwright-report/

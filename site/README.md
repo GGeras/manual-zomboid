@@ -6,15 +6,15 @@ Especificação: `plataforma/site.md`. Chaves: `plataforma/configuracao.md` (se�
 
 | pasta / arquivo | o que tem |
 |---|---|
-| `src/app/` | páginas (Next.js 16): landing, `/guias`, `/comunidade` (feed, categoria, tópico, criar, perfil, regras), termos, privacidade, RSS, sitemap |
+| `src/app/` | páginas (Next.js 16): landing, `/guias`, `/comunidade` (feed, categoria, tópico, criar, perfil, conta, moderação, regras), termos, privacidade, RSS, sitemap |
 | `src/componentes/` | peças visuais (landing, Comunidade, ícones) |
-| `src/lib/comunidade/` | dados da Comunidade: `dados.ts` (prévia × Supabase), `cliente-real.ts` (login e escrita, S4), `quente.ts` (ranking), `demo.ts` (exemplos) |
+| `src/lib/comunidade/` | dados da Comunidade: `dados.ts` (prévia × Supabase), `cliente-real.ts` (login, escrita, sino e moderação por função do banco), `quente.ts` (ranking), `demo.ts` (exemplos) |
 | `content/guias/*.mdx` | Guias (blog oficial). Fato só com `<Fato id="..." />` de `info-validada/` |
 | `config.publico.json` | chaves **públicas** (📋). `null` = ainda não configurado; o site mostra "em breve" |
 | `integracoes.json` | mapa de cada integração: o que precisa, tipo (público/segredo) e onde mora |
 | `assets.json` | lista curada de assets do jogo que o site pode usar (sons e músicas: nunca) |
 | `arte/` | renders do canal (modelos do jogo) usados na landing |
-| `supabase/migrations/` | banco da Comunidade (projeto `manual-zomboid-comunidade`, ainda **não** aplicado) |
+| `supabase/migrations/` | banco da Comunidade (projeto `manual-zomboid-comunidade`, todas aplicadas; nova mudança = nova migração) |
 
 ## Rodar
 ```bash
@@ -32,4 +32,6 @@ npm run preview    # build do Worker + runtime da Cloudflare local (http://local
 - **Segredos:** nenhum no site. O que é segredo fica no Supabase ou nos GitHub Secrets (`npm run config` acusa segredo colado no lugar errado).
 
 ## Modo prévia da Comunidade
-Enquanto `comunidade.supabaseUrl` estiver `null`, a Comunidade roda com tópicos de exemplo e tudo o que a pessoa faz (conta de teste, votos, tópicos com imagem, respostas, denúncias) fica **só no navegador dela**. Quando o projeto Supabase existir: aplicar a migração, preencher a URL e a chave pública em `config.publico.json` e o site passa a usar o banco sozinho.
+Enquanto `comunidade.aberta` não for `true` em `config.publico.json`, a Comunidade roda com tópicos de exemplo e tudo o que a pessoa faz (conta de teste, votos, tópicos com imagem, respostas, editar/apagar, denúncias) fica **só no navegador dela**. URL e chave pública do Supabase já estão preenchidas; abrir = logins configurados (`plataforma/configuracao.md` §8) + `aberta: true`.
+- Testar o modo real no PC: `NEXT_PUBLIC_COMUNIDADE_REAL=1` antes do `npm run dev` (Git Bash: `NEXT_PUBLIC_COMUNIDADE_REAL=1 npm run dev`).
+- Testes de ponta a ponta (modo prévia): `npm run e2e` (Playwright; no PC usa o Chrome instalado; no CI roda em todo PR).

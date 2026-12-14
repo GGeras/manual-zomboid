@@ -10,6 +10,7 @@ import { ChipCategoria, Etiquetas } from './cartao-topico'
 import { Conversa } from './conversa'
 import { Galeria } from './galeria'
 import { Brabo, CompartilharBotao, Denunciar, Tempo } from './pecas'
+import { AcoesTopico } from './acoes'
 
 /** Página do tópico (pura: serve para o servidor e para os tópicos locais do modo prévia). */
 export function VistaTopico({ t, comentarios }: { t: Topico; comentarios: ReturnType<typeof arvore> }) {
@@ -45,17 +46,17 @@ export function VistaTopico({ t, comentarios }: { t: Topico; comentarios: Return
             <Brabo alvo={`t:${t.id}`} votos={t.votos} />
             <a href="#responder" className="inline-flex h-8 items-center rounded-full px-3 text-xs font-bold text-osso-2 hover:bg-white/[.06] hover:text-osso">Responder</a>
             <CompartilharBotao caminho={`/comunidade/t/${t.id}`} titulo={t.titulo} />
-            <span className="ml-auto"><Denunciar alvo={`t:${t.id}`} /></span>
+            <span className="ml-auto flex items-center gap-0.5"><AcoesTopico t={t} />{!t.canal && <Denunciar alvo={`t:${t.id}`} />}</span>
           </footer>
         </article>
-        <p className="mt-2 px-1 text-xs text-apagado">Conteúdo da comunidade, não verificado pelo canal. Fatos conferidos: <Link href="/guias" className="underline hover:text-osso-2">Guias</Link>.</p>
+        {!t.canal && <p className="mt-2 px-1 text-xs text-apagado">Conteúdo da comunidade, não verificado pelo canal. Fatos conferidos: <Link href="/guias" className="underline hover:text-osso-2">Guias</Link>.</p>}
         <Conversa topico={t} servidor={comentarios} />
       </div>
       <aside className="hidden lg:block">
         <div className="cartao sticky top-24 p-4">
           <p className="hud text-osso-2">Sobre {c?.nome ?? 'a categoria'}</p>
           <p className="mt-2 text-sm text-osso-2">{c?.descricao}</p>
-          <Link href={`/comunidade/novo?categoria=${t.categoria}`} className="botao botao-sangue mt-4 w-full">Criar tópico</Link>
+          <Link href={t.canal ? `/comunidade/novo?categoria=duvida${t.episodio ? `&episodio=${t.episodio}` : ""}` : `/comunidade/novo?categoria=${t.categoria}`} className="botao botao-sangue mt-4 w-full">{t.canal ? "Perguntar sobre o Short" : "Criar tópico"}</Link>
           {t.categoria === 'duvida' && <p className="mt-4 flex gap-2 text-xs text-apagado"><Check className="size-4 shrink-0 text-vivo" />Em Dúvida, quem perguntou marca a melhor resposta. Ela sobe para o topo.</p>}
         </div>
       </aside>

@@ -110,17 +110,17 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 | **Sugestões** | qualquer pessoa sugere uma tierlist nova (título + 2 a 30 itens). A sugestão também é votada (tiers + Brabo). Selo "da comunidade, não verificada pelo canal". As mais apoiadas viram oficiais (nomes conferidos antes) |
 | **Banco** | `site/supabase/migrations/20261125000000_tierlists.sql` (tabelas, RLS, views `tierlist_placar` e `tierlist_votantes`, funções de voto) |
 
-### Fica para a v2 (etapa S5)
-- Sino de notificações em tempo real.
-- E-mail de resumo semanal (opcional).
-- Menção `@usuario`.
-- **Tópico automático por vídeo**: Short novo publicado abre "Discussão: EPxx", com o vídeo no topo e link na descrição do YouTube.
-- Aviso no Discord dos tópicos em alta (webhook).
-- Painel de moderação na Central.
-- Selos simples:
-  - "Sobrevivente" (1º post);
-  - "Veterano" (30 dias);
-  - "Resolveu" (10 melhores respostas).
+### v2 (etapa S5) — feita em 14/12 (código + banco; vale quando a Comunidade abrir)
+- **Editar e apagar** o próprio tópico/resposta (marca "editado"); apagar o próprio comentário de tierlist.
+- **Sino** em tempo real (Supabase Realtime): resposta no seu tópico, resposta à sua resposta, melhor resposta e menção.
+- **Menção `@usuario`**: vira link do perfil e avisa a pessoa no sino (o banco acha as menções; máx. 10 por post).
+- **Tópico automático por Short**: o banco lê o RSS do canal a cada 30 min (pg_cron + pg_net) e abre "Discussão: <título>" na categoria **Shorts do canal** (`videos`, só o canal posta), autor `manualzomboid`, com o vídeo no topo e o EP do repo ligado pelo id do vídeo.
+- **Aviso no Discord** dos tópicos em alta (1×/dia, 22h UTC): liga quando a URL do webhook entrar em `ajustes.discord_webhook` (no painel do Supabase; nunca no repo).
+- **Painel de moderação no site** (`/comunidade/moderacao`, só moderador/admin; antes previsto na Central): fila (revisão, ocultos, denúncias), publicar/ocultar/apagar/denúncia sem razão, suspender, papéis (só admin), palavras bloqueadas, log. Fixar/travar/ocultar também no menu "···" do tópico.
+- **Perfil**: editar nome e bio, sair, **apagar minha conta** (LGPD) e números (tópicos, respostas, melhores).
+- **Selos**: "Sobrevivente" (1º post), "Veterano" (30 dias), "Resolveu" (10 melhores respostas).
+- **Turnstile** no link por e-mail (quando a Site Key existir).
+- Pendente: e-mail de resumo semanal (opcional).
 
 ### Não fazer (nem na v2)
 Chat, mensagem privada, voto negativo, seguidores, sub-fóruns criados por usuário, vídeo hospedado no site (só link do YouTube), áudio do jogo.
@@ -156,7 +156,7 @@ Chat, mensagem privada, voto negativo, seguidores, sub-fóruns criados por usuá
   - Por quê: o público nunca fica no mesmo banco das prévias e dos dados internos. Um erro de regra não vaza nada da Central.
   - O site lê as views públicas da Central (`pub_videos`, `pub_noticias`) com a chave pública dela.
 - **Login:** Supabase Auth com Discord, Google e link por e-mail (SMTP do Resend). CAPTCHA Turnstile ligado no Auth.
-- **Imagens: Cloudflare R2.** Grátis até 10 GB, sem custo de banda. O Worker do site confere o login, recebe a imagem já comprimida e grava no R2. Endereço: `img.<dominio>`.
+- **Imagens:** enquanto o R2 não existe, **Supabase Storage** (bucket público `imagens`: só WebP, máx. 4 MB, cada pessoa só grava na própria pasta; o banco só aceita imagem desse endereço). Com o R2 (`site.dominioImagens`), o Worker do site confere o login e grava no R2 (`img.<dominio>`), grátis até 10 GB sem custo de banda.
 - **Tempo real:** Supabase Realtime só para o sino e os contadores. A lista de tópicos não precisa.
 
 ### Banco (projeto `manual-zomboid-comunidade`)
@@ -174,8 +174,9 @@ Chat, mensagem privada, voto negativo, seguidores, sub-fóruns criados por usuá
 
 - **RLS em tudo:**
   - anônimo lê só o que está publicado;
-  - o autor escreve o que é dele;
-  - moderador muda o `estado`.
+  - **toda escrita é por função** (`criar_topico`, `comentar`, `editar_topico`, `apagar`, `denunciar`, `moderar`, `suspender`, `editar_perfil`, `apagar_conta`…): o cliente não tem insert/update/delete direto nas tabelas; a função confere dono, papel, limites e registra no log;
+  - `ajustes` (URL do site, canal, webhook do Discord) só o banco lê.
+- Migrações: `site/supabase/migrations/` (aplicadas no projeto pelo conector; nunca editar uma aplicada, criar outra).
 - Contadores (`votos`, `comentarios`) e a nota "quente" são atualizados por trigger. Fórmula da nota (a do Reddit antigo): `log10(max(votos,1)) + segundos_desde_2026-01-01(criado_em) / 45000`.
 - Limites de postagem por função no banco: o cliente não consegue burlar.
 
