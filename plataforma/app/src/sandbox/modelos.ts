@@ -53,11 +53,15 @@ function baixarDaMalha(cat: string, malha: string): Promise<Arquivo | null> {
 }
 
 const texturas = new Map<string, THREE.Texture>()
-function textura(src: string) {
+function textura(src: string, nitida = false) {
   let t = texturas.get(src)
   if (!t) {
     t = new THREE.TextureLoader().load(src)
     t.colorSpace = THREE.SRGBColorSpace
+    if (nitida) {   // desenho do jogo (pixel art): sem borrar
+      t.generateMipmaps = false
+      t.minFilter = t.magFilter = THREE.NearestFilter
+    }
     texturas.set(src, t)
   }
   return t
@@ -175,7 +179,7 @@ type Moveis = {
 
 function modeloMovel(nome: string, m: ModeloMovel) {
   return memo(`movel3d#${nome}`, async () => {
-    const mat = materialIluminado({ map: textura(m.tex), alphaTest: 0.5, side: THREE.DoubleSide })
+    const mat = materialIluminado({ map: textura(m.tex, true), alphaTest: 0.5, side: THREE.DoubleSide })
     const raiz = new THREE.Group()
     for (const [w, h, d, x, y, z, faces] of m.caixas) {
       const g = new THREE.BoxGeometry(w, h, d).translate(x, y, z)

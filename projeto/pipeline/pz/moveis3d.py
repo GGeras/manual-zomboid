@@ -139,7 +139,48 @@ def cama2(p):
 
 # medida: (inicial, mínimo, máximo)
 PLANTA = {'w': (.8, .3, 1.1), 'd': (.8, .2, 1.1), 'cx': (0, -.35, .35), 'cz': (0, -.35, .35)}
+# ---------- moldes: forma fixa por tipo de móvel (Bruno, 14/12) ----------
+# Poucas caixas retas com proporções fixas, medidas num desenho do jogo; o ajuste só mexe em largura, fundo, posição e k
+# (escala todas as alturas juntas). A textura casa com as partes porque a forma não se deforma para seguir o contorno.
+def molde_poltrona(p):
+    """Poltrona e sofá estofados (medidas da Red Comfy Chair): 2 braços, assento e encosto entre os braços."""
+    x0, x1, z0, z1 = _base(p)
+    k, a, tb = p['k'], .2 * p['d'], .28 * p['d']
+    return [[x0, x0 + a, 0, .55 * k, z0, z1], [x1 - a, x1, 0, .55 * k, z0, z1],
+            [x0 + a, x1 - a, 0, .40 * k, z0 + tb, z1], [x0 + a, x1 - a, 0, .82 * k, z0, z0 + tb]]
+
+def molde_cadeira(p):
+    """Cadeira de jantar: 4 pés, assento fino e encosto inteiro atrás."""
+    x0, x1, z0, z1 = _base(p)
+    k, l = p['k'], .07
+    ys, yt = .42 * k, .48 * k
+    pes = [[a, a + l, 0, ys, b, b + l] for a in (x0, x1 - l) for b in (z0, z1 - l)]
+    return pes + [[x0, x1, ys, yt, z0, z1], [x0, x1, yt, 1.05 * k, z0, z0 + .08]]
+
+def molde_mesa(p):
+    """Mesa: tampo e 4 pés nos cantos."""
+    x0, x1, z0, z1 = _base(p)
+    k, l = p['k'], .08
+    y = .72 * k
+    pes = [[a, a + l, 0, y, b, b + l] for a in (x0 + .04, x1 - l - .04) for b in (z0 + .04, z1 - l - .04)]
+    return [[x0, x1, y, .8 * k, z0, z1]] + pes
+
+def molde_cama(p):
+    """Cama com cabeceira no fundo."""
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, 0, .45 * p['k'], z0 + .1, z1], [x0, x1, 0, .85 * p['k'], z0, z0 + .1]]
+
+def molde_cama_s(p):
+    """Cama sem cabeceira: só estrado e colchão."""
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, 0, .45 * p['k'], z0, z1]]
+
 TIPOS = {
+    'molde_cadeira': (molde_cadeira, {'k': (1, .6, 1.5)}),
+    'molde_mesa': (molde_mesa, {'k': (1, .6, 1.5)}),
+    'molde_cama': (molde_cama, {'k': (1, .6, 1.5)}),
+    'molde_cama_s': (molde_cama_s, {'k': (1, .6, 1.5)}),
+    'molde_poltrona': (molde_poltrona, {'k': (1, .7, 1.4)}),
     'caixa': (caixa, {'h': (.9, .15, 2.3)}),
     # fora do chão a altura e a posição se confundem na tela: o centro fica preso
     'tv': (suspensa, {'h': (.5, .2, 1), 'yb': (.3, 0, 1.3), 'cx': (0, 0, 0), 'cz': (0, 0, 0)}),
@@ -191,15 +232,24 @@ FAMILIAS = {
     'estantes': (r'Shelves|Shelf', r'Wall|Corner', lambda n: ['caixa', 'prateleira']),
     'banheiro': (r'Toilet', r'Hanging', lambda n: 'vaso'),
     'cantos': (r'Corner Counter$', r'Display|Glass|Floating|Bank|Theater', lambda n: ['canto_e', 'canto_d']),
-    'camas': (r'Bed$', r'Bunk', lambda n: ['cama', 'cama2', 'caixa']),
+    'camas': (r'Bed$', r'Bunk', lambda n: molde(n) or ['cama', 'cama2', 'caixa']),
     'escrivaninhas': (r'Desk$', r'\bL2? Desk', lambda n: ['caixa', 'mesa_inteira']),
     # simétricas (*): o lado que falta no jogo é o desenho do lado oposto (mesa, tapete)
-    'mesas': (r'Table$', r'Pool|Hockey|Foosball|Craps|Poker|Roulette|Blackjack|Ping|Picnic|Display|Massage|Operating|Surgical', lambda n: ['mesa_inteira', 'mesa_redonda', 'caixa', '*']),
-    'assentos': (r'Chair$|Couch$|Sofa$|Bench$|Stool$|Ottoman$|Loveseat$|Armchair$', r'Wheelchair|Office|Electric|Dentist', lambda n: ['cadeira', 'poltrona', 'banqueta', 'banqueta_c', 'caixa']),
+    'mesas': (r'Table$', r'Pool|Hockey|Foosball|Craps|Poker|Roulette|Blackjack|Ping|Picnic|Display|Massage|Operating|Surgical', lambda n: molde(n) or ['mesa_inteira', 'mesa_redonda', 'caixa', '*']),
+    'assentos': (r'Chair$|Couch$|Sofa$|Bench$|Stool$|Ottoman$|Loveseat$|Armchair$', r'Wheelchair|Office|Electric|Dentist', lambda n: molde(n) or ['cadeira', 'poltrona', 'banqueta', 'banqueta_c', 'caixa']),
     'pias': (r'Sink$', r'Hanging', lambda n: 'pia'),
     'tapetes': (r'Rug$|Hide$', None, lambda n: ['chao', '*']),
     'quadros': (r'Painting|Poster|Mirror|Picture|Photo', r'Large Mirror', lambda n: ['quadro', 'quadro_o']),
 }
+
+# nome no jogo → molde (vence o formato da família)
+MOLDES = [(r'(Comfy|Rattan|Lazy|Light Blue|Yellow Modern) (Chair|Couch)$', 'molde_poltrona'),
+          (r'(Dinner|Wooden|Simple|Grey) Chair$', 'molde_cadeira'),
+          (r'^(?!.*(Round|Low|Picknic|Glass|Diner|Morgue)).*Table$', ['molde_mesa', '*']),
+          (r'Bed$', ['molde_cama', 'molde_cama_s'])]   # cama: fica a que bate melhor (com ou sem cabeceira)
+SEM_MOLDE = False   # o molde não bateu com o desenho: volta aos formatos livres da família
+def molde(n):
+    return None if SEM_MOLDE else next((t for r, t in MOLDES if re.search(r, n)), None)
 
 
 # ---------- câmera ----------
@@ -292,7 +342,8 @@ def pintar(caixas, k, i, vistas):
     cor = np.zeros((alt, larg, 4), np.uint8)
     pronto = np.zeros((alt, larg), bool)
     visto = np.zeros((alt, larg), bool)   # algum desenho olha para este ponto sem nada na frente
-    for lado, im in sorted(vistas.items()):
+    # o desenho que olha a face mais de frente pinta primeiro (os outros só cobrem o que ele não vê)
+    for lado, im in sorted(vistas.items(), key=lambda kv: -float(np.dot(girar(normal, kv[0]), DIR / np.linalg.norm(DIR)))):
         n = girar(normal, lado)
         if not (n[0] > .5 or n[1] > .5 or n[2] > .5):
             continue
@@ -456,7 +507,7 @@ def main():
     cat = json.load(open(os.path.join(PROJ, 'catalogo', 'catalogo.json'), encoding='utf-8'))['itens']
     moveis = [i['arquivo'].split('#')[1] for i in cat if i['categoria'] == 'movel' and 'orient.js#' in i['arquivo']]
     itens, modelos = {}, {}
-    tipos, chaves_mv, familia = {}, {}, {}
+    tipos, chaves_mv, familia, nomes = {}, {}, {}, {}
     # anotações do catálogo ([Forma 3D], [Face / desenho] Textura esticada): catalogo_central.py --ajustes3d
     f_aj = os.path.join(PROJ, 'catalogo', 'ajustes3d.json')
     ajustes = json.load(open(f_aj, encoding='utf-8')) if os.path.exists(f_aj) else {}
@@ -500,6 +551,7 @@ def main():
                 if x:
                     giros[x] = lados
             tipos[lados[0]] = tipo
+            nomes[lados[0]] = (n, fam)
             familia[lados[0]] = fam
             chaves_mv[lados[0]] = k_mv
             moveis.append(lados[0])
@@ -522,7 +574,14 @@ def main():
             tipo, (caixas, nota) = max(((t_, ajustar(t_, vistas, fixo)) for t_ in tipo), key=lambda r: r[1][1])
         else:
             caixas, nota = ajustar(tipo, vistas, fixo)
-        corte = .6 if tipo in ('chao', 'quadro', 'quadro_o') else .8   # placa fina: o recorte do desenho (alfa) é que dá a forma
+        corte = .6 if tipo in ('chao', 'quadro', 'quadro_o') else .7 if str(tipo).startswith('molde_') else .8   # placa fina: o recorte do desenho (alfa) é que dá a forma
+        if not aj and chave in nomes and str(tipo).startswith('molde_') and nota < corte:   # o molde não bate: formatos livres da família
+            globals()['SEM_MOLDE'] = True
+            livre = FAMILIAS[nomes[chave][1]][2](nomes[chave][0])
+            globals()['SEM_MOLDE'] = False
+            livre = [t_ for t_ in (livre if isinstance(livre, list) else [livre]) if t_ != '*']
+            tipo, (caixas, nota) = max(((t_, ajustar(t_, vistas)) for t_ in livre), key=lambda r: r[1][1])
+            corte = .8
         if aj:
             pass   # o Jose pediu esse formato/medida: fica, mesmo com o contorno abaixo do corte
         elif chave in tipos and nota < corte and t in velhos:
@@ -560,6 +619,12 @@ def main():
     usados = {i['m'] for i in itens.values()}
     modelos = {m: v for m, v in modelos.items() if m in usados}
     saida = os.path.join(TILES, 'moveis3d.json')
+    if '--atualizar' in sys.argv:   # refaz só as famílias pedidas; o resto do arquivo fica como está
+        velho = json.load(open(saida, encoding='utf-8'))
+        fica = {m: v for m, v in velho['modelos'].items() if v.get('f') not in pedidas}
+        novos = {m: v for m, v in modelos.items() if v.get('f') in pedidas}
+        itens = {**{t: i for t, i in velho['itens'].items() if i['m'] in fica}, **{t: i for t, i in itens.items() if i['m'] in novos}}
+        modelos = {**fica, **novos}
     with open(saida, 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'itens': itens, 'modelos': modelos}, f, separators=(',', ':'))
     print(f'{len(itens)} móveis, {len(modelos)} modelos, {os.path.getsize(saida) // 1024} KB')
