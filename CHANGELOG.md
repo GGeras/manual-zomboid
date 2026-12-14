@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-14 · bruno (Claude) · EP47 final v2 aprovado pelo Bruno (release rascunho `ep47-final-v2`): roteiro `final`, linha do EP47 sai de `ferramentas/branches.txt`.
 - 2026-12-14 · bruno (Claude) · EP47 final v2: só as modais refeitas no padrão default `H.modal` (mesmo conteúdo e mesmos tempos na palavra). Kit `H.modal`: fileira em x 140–940 (o EP46 encostava nos botões do app nas fileiras de 3), texto que não cabe no cartão encolhe só na largura, aceita ícone `Item_*`, "25 XP"/"10–18" como número; `__ready` espera as fontes. Final anterior vai para `versoes/`. Por quê: pedido do Bruno.
 - 2026-12-14 · bruno (Claude) · EP47: troca animal → esqueleto sincronizada com a voz real (tempos medidos nas pausas da narração; placa no nome do animal, esqueleto logo depois do número de XP) — ep47.js; final refeito.
 - 2026-12-14 · bruno (Claude) · Áudio: som da aberturaFogueira nivelado no build (-24 LUFS, 4 LU abaixo da voz; antes entrava ~3,5 LU acima e o começo da fala soava fraco) — canal/padrao-audio.md; EP47 final refeito.

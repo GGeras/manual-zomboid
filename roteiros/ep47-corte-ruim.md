@@ -2,7 +2,7 @@
 ep: 47
 tema: Corte Ruim
 responsavel: bruno
-status: aprovado
+status: final
 nicho: Abate e esquartejar
 build: B42.22
 fatos: [aba-nivel-corte, aba-xp, aba-xp-animal, aba-inteiro, aba-vaca, aba-tamanho]
