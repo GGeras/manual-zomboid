@@ -54,7 +54,7 @@ por que eles não vêm; quem só vê este sente a ausência.
 | 2 | 7–9,2 s | **marco** (o mapa) | O mapa rodoviário dobrado em cima do banco de tábuas, aceso pelo fogo: a rota da cidade que iam pegar juntos. | — | rotor começa longe |
 | 3 | 9,2–11,6 s | rosto | Ele ouve algo longe e, por um instante, tem esperança. | "Esse barulho... é o carro?" | rotor crescendo |
 | 4 | 11,6–12,8 s | longe, baixo, por trás | Ele pequeno no fogo, olhando a trilha por onde o carro viria; a mata escura em volta. Nenhum zumbi. | — | rotor crescendo |
-| 5 | 12,8–15 s | frente | Levanta devagar olhando o céu: não é o carro. Ele gela. | "Não... não, não..." | esforço contido |
+| 5 | 12,8–15 s | frente | Levanta devagar olhando o céu: não é o carro. Ele gela. | "Não, não, não." | esforço contido |
 | 6 | 15–18,4 s | andando (1ª pessoa) | Vai devagar ao meio da clareira; os olhos sobem para o céu emoldurado pelas copas. | — | passos lentos no capim, coruja longe |
 | 7 | 18,4–20 s | frente, rente ao chão | De baixo para cima: travado em pé olhando o céu, respiração curta. Não grita, não acena. | — | rotor chegando, respiração contida |
 | 8 | 20–21,8 s | **marco** (câmera de segurança na quina de cima da cabana, parada, grande-angular) | Olhando o céu; o rotor chega por cima e ele **se encolhe** (agacha). | — | rotor perto; respiração tremida |
