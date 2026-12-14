@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Avatar } from '@/componentes/avatar'
 import { Apoio, ConversaTierlist } from '@/componentes/tierlist/conversa'
-import { TierlistLocal } from '@/componentes/tierlist/locais'
+import { notFound } from 'next/navigation'
 import { QuadroTierlist } from '@/componentes/tierlist/quadro'
 import { CompartilharBotao } from '@/componentes/comunidade/pecas'
 import { tierlists } from '@/lib/tierlist/dados'
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function TierlistPagina({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const t = await tierlists.uma(slug)
-  if (!t) return <TierlistLocal slug={slug} /> // modo prévia: sugestão criada neste navegador
+  if (!t) notFound()
   const [votos, comentarios] = await Promise.all([tierlists.votos(slug), tierlists.comentarios(slug)])
   return (
     <div className="mx-auto max-w-4xl px-3 pb-24 pt-6 sm:px-6">

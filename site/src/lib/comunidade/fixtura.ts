@@ -1,4 +1,4 @@
-// Dados de EXEMPLO da Comunidade (modo prévia), usados enquanto o projeto Supabase `manual-zomboid-comunidade` não existe.
+// Dados FICTÍCIOS só para os testes unitários (vitest). Nunca importar no site.
 // Regra nº 1: nenhuma afirmação sobre o jogo aqui fora do que está em info-validada/ (as respostas citam o fato e o guia).
 // Os tópicos reais de lançamento são escritos pelo Jose e pelo Bruno (site.md §5).
 import type { Comentario, Perfil, Topico } from './tipos'

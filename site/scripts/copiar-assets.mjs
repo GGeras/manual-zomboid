@@ -93,7 +93,15 @@ const PUB = path.join(SITE, 'public')
 const logoH = origem('projeto/assets/logo/logo-horizontal-3x1.png')
 const icone = origem('projeto/assets/logo/logo-icone-1x1.png')
 const cena = origem('site/arte/cena-fogueira.jpg')
-if (icone) await sharp(icone).resize(64).png().toFile(path.join(PUB, 'favicon.png'))
+if (icone) {
+  await sharp(icone).resize(64).png().toFile(path.join(PUB, 'favicon.png'))
+  // app instalável (manifest.ts): ícone normal, "maskable" (com margem segura de 20% no fundo escuro) e o do iPhone
+  for (const n of [192, 512]) await sharp(icone).resize(n).png().toFile(path.join(PUB, `icone-${n}.png`))
+  const miolo = await sharp(icone).resize(Math.round(512 * 0.62)).png().toBuffer()
+  await sharp({ create: { width: 512, height: 512, channels: 4, background: '#111111' } }).composite([{ input: miolo, gravity: 'center' }]).png().toFile(path.join(PUB, 'icone-mascara-512.png'))
+  const mioloIos = await sharp(icone).resize(150).png().toBuffer()
+  await sharp({ create: { width: 180, height: 180, channels: 4, background: '#111111' } }).composite([{ input: mioloIos, gravity: 'center' }]).png().toFile(path.join(PUB, 'apple-touch-icon.png'))
+}
 if (logoH && cena) {
   const cenaNoite = await sharp(cena).resize(480, 630, { fit: 'cover', position: 'bottom' }).modulate({ brightness: 0.55, saturation: 0.75 }).linear([0.85, 0.95, 1.15], [0, 4, 14]).toBuffer()
   const logo = await sharp(logoH).resize(620).toBuffer()

@@ -1,104 +1,63 @@
-// Fluxo completo da Comunidade no modo prévia: cadastro, postar com imagem, comentar com menção, Brabo,
-// editar e apagar a própria resposta, editar o tópico, denunciar, perfil (bio, selo) e apagar o tópico.
+// Comunidade de verdade (banco do Supabase), sem login: o que qualquer visitante vê e o que exige conta.
+// Contas e posts de teste não existem mais (nada de dado fictício no site); o fluxo logado depende do login configurado.
 import { expect, test, type Page } from '@playwright/test'
-import zlib from 'node:zlib'
 
-/** PNG sólido gerado na hora (sem arquivo no repo) */
-function png(w = 64, h = 48) {
-  const crcT = new Int32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c })
-  const crc = (b: Buffer) => { let c = -1; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0 }
-  const bloco = (tipo: string, dados: Buffer) => { const t = Buffer.concat([Buffer.from(tipo), dados]); const l = Buffer.alloc(4); l.writeUInt32BE(dados.length); const c = Buffer.alloc(4); c.writeUInt32BE(crc(t)); return Buffer.concat([l, t, c]) }
-  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2
-  const linhas = Buffer.alloc((w * 3 + 1) * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) linhas.set([140, 224, 74], y * (w * 3 + 1) + 1 + x * 3)
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bloco('IHDR', ihdr), bloco('IDAT', zlib.deflateSync(linhas)), bloco('IEND', Buffer.alloc(0))])
-}
-
-async function entrar(page: Page, usuario: string) {
+/** primeiro tópico real do feed (os Shorts abrem tópico sozinhos) */
+async function primeiroTopico(page: Page) {
   await page.goto('/comunidade')
-  await page.getByRole('button', { name: 'Entrar', exact: true }).first().click()
-  await page.locator('#entrar-usuario').fill(usuario)
-  await page.getByRole('button', { name: 'Testar' }).click()
-  await expect(page.getByLabel(`Conta de ${usuario}`)).toBeVisible()
+  const link = page.locator('a[href^="/comunidade/t/"]').first()
+  await expect(link).toBeVisible()
+  return (await link.getAttribute('href'))!
 }
 
-test('cadastro, post com imagem, resposta, Brabo, editar, denunciar, perfil e apagar', async ({ page }) => {
-  page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? 'teste' : undefined))
-  await entrar(page, 'tester_e2e')
-
-  // --- novo tópico com imagem
-  await page.goto('/comunidade/novo')
-  await expect(page.getByText('Shorts do canal')).toHaveCount(0)          // categoria do canal não aparece para postar
-  await page.locator('label').filter({ hasText: 'Dúvida' }).first().click()
-  await page.locator('#titulo').fill('Teste automático: porta aberta à noite')
-  await page.locator('#corpo').fill('Corpo do teste. Valeu @tester_e2e')
-  await page.locator('input[type=file][multiple]').setInputFiles({ name: 'print.png', mimeType: 'image/png', buffer: png() })
-  await expect(page.getByLabel('Remover imagem 1')).toBeVisible()
-  await page.getByRole('button', { name: 'Publicar' }).click()
-  await page.waitForURL(/\/comunidade\/t\/local-/)
-  await expect(page.getByRole('heading', { name: 'Teste automático: porta aberta à noite' })).toBeVisible()
-  await expect(page.locator('a.mencao', { hasText: '@tester_e2e' })).toBeVisible()
-  await expect(page.locator('article img').first()).toBeVisible()
-
-  // --- resposta
-  await page.getByRole('button', { name: /Escreva uma resposta/ }).click()
-  await page.getByRole('textbox', { name: 'Sua resposta', exact: true }).fill('Primeira resposta do teste')
-  await page.getByRole('button', { name: 'Responder', exact: true }).last().click()
-  const resposta = page.locator('article').filter({ hasText: 'Primeira resposta do teste' }).last()
-  await expect(resposta).toBeVisible()
-
-  // --- Brabo na resposta: conta 1 e volta
-  const brabo = resposta.getByRole('button', { name: /Brabo/ }).first()
-  await brabo.click()
-  await expect(brabo).toHaveAttribute('aria-pressed', 'true')
-
-  // --- editar a própria resposta
-  await resposta.getByLabel('Mais ações da resposta').click()
-  await page.getByRole('menuitem', { name: 'Editar' }).click()
-  await page.getByRole('textbox', { name: 'Editar resposta' }).fill('Resposta editada pelo teste')
-  await page.getByRole('button', { name: 'Salvar' }).click()
-  await expect(page.getByText('Resposta editada pelo teste')).toBeVisible()
-
-  // --- apagar a resposta
-  await page.locator('article').filter({ hasText: 'Resposta editada pelo teste' }).last().getByLabel('Mais ações da resposta').click()
-  await page.getByRole('menuitem', { name: 'Apagar' }).click()
-  await expect(page.getByText('Resposta editada pelo teste')).toHaveCount(0)
-
-  // --- editar o tópico
-  await page.getByLabel('Mais ações do tópico').click()
-  await page.getByRole('menuitem', { name: 'Editar' }).click()
-  await page.getByRole('dialog').locator('input').first().fill('Teste automático: título editado')
-  await page.getByRole('dialog').getByRole('button', { name: 'Salvar' }).click()
-  await expect(page.getByRole('heading', { name: 'Teste automático: título editado' })).toBeVisible()
-
-  // --- denunciar um tópico de exemplo
-  const meuTopico = page.url()
-  await page.goto('/comunidade/t/mordida-sempre-infecta')
-  await page.getByRole('button', { name: 'Denunciar' }).first().click()
-  await page.getByRole('menuitem').first().click()
-  await expect(page.getByText('Denunciado').first()).toBeVisible()
-
-  // --- perfil: bio e selo
-  await page.goto('/comunidade/u/tester_e2e')
-  await page.getByLabel('Bio').fill('Bio do teste')
-  await page.getByRole('button', { name: 'Salvar' }).click()
-  await expect(page.getByText('Salvo.')).toBeVisible()
-  await expect(page.getByText('Apagar minha conta')).toBeVisible()
-
-  // --- apagar o tópico
-  await page.goto(meuTopico)
-  await page.getByLabel('Mais ações do tópico').click()
-  await page.getByRole('menuitem', { name: 'Apagar' }).click()
-  await page.waitForURL(/\/comunidade$/)
-  await expect(page.getByText('Teste automático: título editado')).toHaveCount(0)
+test('feed real, sem dados de exemplo', async ({ page }) => {
+  const href = await primeiroTopico(page)
+  await expect(page.getByText('Mordida sempre infecta', { exact: false })).toHaveCount(0)
+  await page.goto(href)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
-test('apagar a conta de teste limpa tudo', async ({ page }) => {
-  page.on('dialog', (d) => d.accept())
-  await entrar(page, 'some_e2e')
-  await page.goto('/comunidade/u/some_e2e')
-  await page.getByText('Apagar minha conta').click()
-  await page.getByLabel(/para confirmar/).fill('some_e2e')
-  await page.getByRole('button', { name: 'Apagar conta para sempre' }).click()
-  await page.waitForURL(/\/comunidade$/)
-  await expect(page.getByRole('button', { name: 'Entrar', exact: true }).first()).toBeVisible()
+test('entrar: usuário e senha; o que não está configurado fica interditado', async ({ page }) => {
+  await page.goto('/comunidade')
+  await expect(async () => {
+    if (!(await page.locator('dialog[open]').count())) await page.getByRole('button', { name: 'Entrar', exact: true }).first().click()
+    await expect(page.locator('dialog[open]')).toBeVisible({ timeout: 2000 })
+  }).toPass({ timeout: 30_000 })
+  const modal = page.locator('dialog[open]')
+  await expect(modal.getByText('Conta de teste')).toHaveCount(0)
+  await expect(modal.getByLabel('Nome de usuário')).toBeVisible()
+  await expect(modal.getByRole('tab', { name: 'Criar conta' })).toBeVisible()
+  await expect(modal.getByText(/em desenvolvimento/i).first()).toBeAttached()
+})
+
+test('votar na tierlist exige conta', async ({ page }) => {
+  await page.goto('/comunidade/tierlists/profissoes')
+  await expect(page.getByRole('heading', { name: /Melhor profissão/i })).toBeVisible()
+  await expect(async () => {
+    if (!(await page.getByRole('button', { name: /^S\+/ }).count())) await page.locator('main button').filter({ hasText: 'Bombeiro' }).first().click()
+    await expect(page.getByRole('button', { name: /^S\+/ }).first()).toBeVisible({ timeout: 2000 })
+  }).toPass({ timeout: 30_000 })
+  await page.getByRole('button', { name: /^S\+/ }).first().click()
+  await expect(page.locator('dialog[open]').getByRole('heading', { name: /Entre e/i })).toBeVisible()
+})
+
+test('tierlists oficiais: armas, armas de fogo, mochilas, profissões e traços', async ({ page }) => {
+  await page.goto('/comunidade/tierlists')
+  for (const t of ['Melhor arma corpo a corpo', 'Melhor arma de fogo', 'Melhor mochila', 'Melhor profissão (build)', 'Traços que valem os pontos'])
+    await expect(page.getByText(t, { exact: true }).first()).toBeVisible()
+})
+
+test('cartões de compartilhamento, manifest e discussões do Guia', async ({ page, request }) => {
+  const topico = await primeiroTopico(page)
+  for (const url of [`${topico}/opengraph-image`, '/comunidade/tierlists/armas-corpo-a-corpo/opengraph-image']) {
+    const r = await request.get(url)
+    expect(r.status(), url).toBe(200)
+    expect(r.headers()['content-type']).toContain('image/png')
+    expect((await r.body()).length).toBeGreaterThan(10_000)
+  }
+  const m = await (await request.get('/manifest.webmanifest')).json()
+  expect(m.display).toBe('standalone')
+  expect(m.icons.some((i: { purpose?: string }) => i.purpose === 'maskable')).toBe(true)
+  await page.goto('/guias/ferimentos-e-infeccao')
+  await expect(page.getByRole('heading', { name: 'Na Comunidade' })).toBeVisible()
 })

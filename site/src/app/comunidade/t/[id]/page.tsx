@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { TopicoLocal } from '@/componentes/comunidade/topico-local'
 import { VistaTopico } from '@/componentes/comunidade/vista-topico'
 import { SITE_URL } from '@/config/publico'
 import { comunidade } from '@/lib/comunidade/dados'
@@ -18,7 +17,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function TopicoPagina({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  if (id.startsWith('local-')) return <TopicoLocal id={id} /> // modo prévia: tópico criado neste navegador
   const t = await comunidade.topico(id)
   if (!t) notFound()
   const comentarios = await comunidade.comentarios(id)

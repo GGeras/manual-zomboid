@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { markdown, textoPuro, youtubeId } from '../markdown'
-import { dadosDemo } from './demo'
+import { dadosDemo } from './fixtura'
 import { altDoNome } from './imagens'
 import { arvore, buscar, notaQuente, ordenar } from './quente'
 import { selosDe } from './tipos'

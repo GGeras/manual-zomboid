@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { CartaoTierlist } from '@/componentes/tierlist/cartao'
-import { SugestoesLocais } from '@/componentes/tierlist/locais'
 import { Mais } from '@/componentes/icones'
 import { tierlists } from '@/lib/tierlist/dados'
 import { placar } from '@/lib/tierlist/placar'
@@ -39,7 +38,6 @@ export default async function TierlistsPagina() {
           <p className="mt-1 text-sm text-apagado">Criadas por quem joga, não verificadas pelo canal. Dê Brabo nas que você quer ver virar oficial.</p>
         </div>
       </div>
-      <SugestoesLocais />
       <ul className="mt-3 grid gap-4 md:grid-cols-3">
         {sugestoes.map((t, i) => <li key={t.slug}><CartaoTierlist t={t} linhas={linhas(oficiais.length + i, t)} /></li>)}
       </ul>
