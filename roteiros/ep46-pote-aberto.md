@@ -2,7 +2,7 @@
 ep: 46
 tema: Pote aberto
 responsavel: bruno
-status: aprovado
+status: final
 nicho: Interior da casa
 build: B42.22
 fatos: [cons-receita, cons-cozido, cons-abrir, cons-vegetais, cons-geladeira, cons-congelado, cons-quantidade, cons-soma, cons-tampa, cons-sem-fogo]
