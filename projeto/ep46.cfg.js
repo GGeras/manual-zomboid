@@ -1,4 +1,4 @@
-// EP 46 — Pote aberto (B42.22) — RASCUNHO v7 (14/12/2026: abertura nova v14, refino: ✕/✓ desenhados, sombra nos ícones, pés nunca atrás das modais, borda lisa nos móveis, seta mais viva. v6: modais num padrão único, vitrine das 10 conservas na cena 9, título mais alto. v5: geladeira e congelador nas cenas 5–7; modais com ícones, contadores e comparações na mesma escala). Lugar: casaDentro(), cozinha (nicho "Interior da casa").
+// EP 46 — Pote aberto (B42.22) — RASCUNHO v8 (14/12/2026: câmera mais aberta, cozinha mais clara, nome da conserva sempre numa linha. v7: abertura nova v14, refino: ✕/✓ desenhados, sombra nos ícones, pés nunca atrás das modais, borda lisa nos móveis, seta mais viva. v6: modais num padrão único, vitrine das 10 conservas na cena 9, título mais alto. v5: geladeira e congelador nas cenas 5–7; modais com ícones, contadores e comparações na mesma escala). Lugar: casaDentro(), cozinha (nicho "Interior da casa").
 // Montado só das fontes atuais (roteiros/ep46-pote-aberto.md, info-validada/conservas.md). Voz provisória (Piper): o previa.bat refaz T e END.
 const LAB = 'PROJECT ZOMBOID · <b>CONSERVAS</b>';
 window.EP = {
@@ -111,7 +111,7 @@ window.EP = {
       const W = 190, G = 8, X0 = (1080 - (5 * W + 4 * G)) / 2, at0 = fr(9, .1), passo = Math.max(4, Math.round((fr(9, .72) - at0) / VEG.length));
       VEG.forEach(([n, nome, q], i) => { const col = i % 5, lin = Math.floor(i / 5), at = at0 + i * passo;
         caixa(9, `<div style="position:relative">${IMG(n, 64)}<b style="position:absolute;right:2px;top:-4px;font:900 30px/1 Inter,sans-serif;color:${V};text-shadow:0 2px 6px #000">×${q}</b></div>` +
-          `<div style="margin-top:6px;white-space:normal;line-height:1;letter-spacing:0">${nome}</div>`, at,
+          `<div style="margin-top:6px;line-height:1;letter-spacing:0;display:flex;justify-content:center"><span style="flex:none;transform:scaleX(${Math.min(1, (W - 18) / (nome.length * 17.6)).toFixed(3)})">${nome}</span></div>`, at,
           `left:${Math.round(X0 + col * (W + G))}px;top:${1285 + lin * 132}px;width:${W}px;height:124px;padding:8px 6px`, { scale: 2, y: 30 }); }); }
     // 10: abra um por vez: os fechados guardam 730, o aberto só 2
     fila(10, [['Base.CannedCabbage', 0], ['Base.CannedCarrots', 1], ['Base.CannedPotato', 2]].map(([n, i]) => ({ n, lab: 'FECHADO', val: '730', cor: V, at: fr(10, .08 + i * .06) }))

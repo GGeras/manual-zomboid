@@ -42,8 +42,8 @@ const FILA = [0, 1, 2].map(n => 'fila' + n);
 const mostra = (...ns) => Object.entries(OBJ).forEach(([n, g]) => { g.visible = ns.includes(n); });
 
 const dentro = () => { clima('', 0); clarao(0); light('dawn'); KC.show();
-  scene.traverse(o => { if (o.isHemisphereLight) { o.intensity = 2.0; o.color.set('#c8d0dc'); o.groundColor.set('#34302c'); } if (o.isDirectionalLight) { o.intensity = 2.6; o.color.set('#ffe2b8'); } });
-  tileLuz('#f0f0f0'); luzSandbox(KC.G, { ceu: CEU }); liso(KC.G); Z.forEach(z => { z.g.visible = false; }); S.bat.visible = false; S.hammer.visible = false; S.posClip = null; };
+  scene.traverse(o => { if (o.isHemisphereLight) { o.intensity = 2.35; o.color.set('#c8d0dc'); o.groundColor.set('#34302c'); } if (o.isDirectionalLight) { o.intensity = 2.6; o.color.set('#ffe2b8'); } });
+  tileLuz('#ffffff'); luzSandbox(KC.G, { ceu: CEU }); liso(KC.G); Z.forEach(z => { z.g.visible = false; }); S.bat.visible = false; S.hammer.visible = false; S.posClip = null; };
 const PX = 6.55, PZ0 = .92, P = K(PX, PZ0);       // ele em frente à bancada, ao lado do pote (a ~0,85 m, ao alcance da mão), fora da caixa do móvel (regra 4.6)
 const M = K(PX + (7.0 - PX) * .8, PZ0 + (.2 - PZ0) * .8);   // centro do quadro puxado para o pote: os potes no meio da tela, ele inteiro ao lado
 const CAMV = Math.PI / 4, RY_B = Math.atan2(K(MX, MZ).x - P.x, K(MX, MZ).z - P.z);   // de frente para a câmera · virado para o pote
@@ -62,13 +62,14 @@ const vira = (lf, a, b, n = 12) => lerp(a, b, sm(lf / n));
 // enquadramento único: o quadro centrado nos potes (ele inteiro ao lado, pés acima da faixa das modais); só a distância muda, devagar
 // v6 (Bruno 14/12: "o que ocupa espaço sem valor"): câmera 16% mais perto (ZM) — os potes crescem, saem as sobras das laterais
 // (cadeiras, grama) e o personagem ocupa o vão inteiro entre o título (subiu 45 px no cfg) e a faixa das modais
-const ZM = 1 / 1.16;
+const ZM = 1 / 1.05;   // v8 (Bruno: "câmera muito perto"): 1,16 → 1,05, mais respiro entre título, cena e modais
 const camZ = (c, x, z, h, sy) => camOn(c, x, z, h * ZM, sy);
 // pés sempre em y 1268 (logo acima das modais), qualquer distância: o alvo da câmera fica em y = 960 + (sy − ,5)·1651 e os pés estão
 // D_PE metros abaixo dele na tela (medido: 0,92 na bancada e na geladeira); a escala é 1920 px por (h·ZM) metros
 const PE_Y = 1268, D_PE = .92, syPe = h => .5 + (PE_Y - D_PE * 1920 / (h * ZM) - 960) / 1651;
 // geladeira do cenário (i 9, j 0): ele na frente dela, a câmera centrada entre ele e a porta
-const GX = 9.0, G = K(GX, 1.0), MG = K(8.95, .55), RY_G = Math.PI, RY_D = Math.PI / 2, RY_E = -Math.PI / 2;
+const GX = 9.0, G = K(GX, 1.0), MG = K(8.95 - .45, .55 + .45),   // v8: alvo da geladeira puxado para dentro da cozinha (menos grama de fora)
+  RY_G = Math.PI, RY_D = Math.PI / 2, RY_E = -Math.PI / 2;
 const ANDA = Math.round((GX - PX) / 1.3 * 30);      // quadros de caminhada (~1,3 m/s)
 const entre = (a, b, t) => ({ x: lerp(a.x, b.x, t), z: lerp(a.z, b.z, t) });
 // caminhada de A até B começando no quadro q0 (vira antes, 7 quadros a cada 45°): devolve {pos, ry, clip, anda}
@@ -93,14 +94,14 @@ const TOMADAS = [
   (lf, f, len, c) => { mostra(...FILA, 'aberto', 'tomate'); ele(lf, CAMV, 's_idle'); foco(c, lf, len, 4.6, 4.4); },
   // 5 geladeira: ele pega o pote aberto e leva até a geladeira (a câmera acompanha)
   (lf, f, len, c) => { const w = caminho(lf, 6, P, G, CAMV, RY_D, RY_G); mostra(...FILA);
-    ele(lf, w.ry, w.anda ? 's_walk' : 's_idle', w.anda ? 1 : .8, true, true, w.pos); focoEm(c, M, MG, clamp((lf - 6) / (ANDA + 14)), lerp(4.8, 4.6, sm(lf / len))); },
+    ele(lf, w.ry, w.anda ? 's_walk' : 's_idle', w.anda ? 1 : .8, true, true, w.pos); focoEm(c, M, MG, clamp((lf - 6) / (ANDA + 14)), lerp(5.2, 5.1, sm(lf / len))); },
   // 6 guarda o pote na geladeira (o pote sai da mão no meio do gesto)
-  (lf, f, len, c) => { mostra(...FILA); ele(lf, RY_G, lf < 110 ? 's_lootmid' : 's_idle', .8, lf >= 110, lf < 46, G); { const h = lerp(4.6, 4.5, sm(lf / len)); camZ(c, MG.x, MG.z, h, syPe(h)); } },
+  (lf, f, len, c) => { mostra(...FILA); ele(lf, RY_G, lf < 110 ? 's_lootmid' : 's_idle', .8, lf >= 110, lf < 46, G); { const h = lerp(5.1, 5.0, sm(lf / len)); camZ(c, MG.x, MG.z, h, syPe(h)); } },
   // 7 congelador (em cima): gesto alto, depois vira para a câmera
-  (lf, f, len, c) => { mostra(...FILA); const q = 110; ele(lf, lf < q ? RY_G : vira(lf - q, RY_G, CAMV, 21), lf < q ? 's_loothigh' : 's_idle', .8, lf >= q, false, G); { const h = lerp(4.5, 4.4, sm(lf / len)); camZ(c, MG.x, MG.z, h, syPe(h)); } },
+  (lf, f, len, c) => { mostra(...FILA); const q = 110; ele(lf, lf < q ? RY_G : vira(lf - q, RY_G, CAMV, 21), lf < q ? 's_loothigh' : 's_idle', .8, lf >= q, false, G); { const h = lerp(5.0, 4.9, sm(lf / len)); camZ(c, MG.x, MG.z, h, syPe(h)); } },
   // 8 come do pote (sem talher o jogo usa a animação de beber: EatType Candrink → FoodType drink) e volta para a bancada
-  (lf, f, len, c) => { mostra(...FILA, 'tomate'); const q = 118; if (lf < q) { ele(lf, CAMV, 's_drink', .8, false, true, G); camZ(c, MG.x, MG.z, 4.5, syPe(4.5)); return; }
-    const w = caminho(lf, q, G, P, CAMV, RY_E, RY_E, 21); ele(lf, w.ry, w.anda ? 's_walk' : 's_idle', w.anda ? 1 : .8, true, false, w.pos); focoEm(c, MG, M, clamp((lf - q - 21) / ANDA), lerp(4.5, 5.2, sm((lf - q) / (len - q)))); },
+  (lf, f, len, c) => { mostra(...FILA, 'tomate'); const q = 118; if (lf < q) { ele(lf, CAMV, 's_drink', .8, false, true, G); camZ(c, MG.x, MG.z, 5.0, syPe(5.0)); return; }
+    const w = caminho(lf, q, G, P, CAMV, RY_E, RY_E, 21); ele(lf, w.ry, w.anda ? 's_walk' : 's_idle', w.anda ? 1 : .8, true, false, w.pos); focoEm(c, MG, M, clamp((lf - q - 21) / ANDA), lerp(5.0, 5.3, sm((lf - q) / (len - q)))); },
   // 9 vitrine (v6): as 10 conservas do jogo nas modais; de volta à bancada ele vira para a câmera, a fileira de potes atrás
   (lf, f, len, c) => { mostra(...FILA, 'fechado'); ele(lf, vira(lf, RY_E + 2 * Math.PI, CAMV + 2 * Math.PI, 21), 's_idle'); foco(c, lf, len, 5.3, 5.0); },
   // 10 um por vez: joinha para a câmera, a fileira fechada atrás
@@ -116,10 +117,10 @@ const TOMADAS = [
 ];
 // sol da cozinha (luz da Sandbox, animacoes.js luzSandbox): vem do fundo à esquerda, como a luz da janela, e a sombra dele e dos objetos cai no
 // piso, à vista (o padrão do motor vem da frente e joga a sombra para trás do móvel, onde não aparece). Fixo no vídeo inteiro.
-const SOL = new THREE.Vector3(-3.5, 12, -2.5), CEU = .3;   // CEU: céu da cozinha (janela no fundo), como o mapa de céu da Sandbox
+const SOL = new THREE.Vector3(-3.5, 12, -2.5), CEU = .42;   // CEU: céu da cozinha (janela no fundo), como o mapa de céu da Sandbox
 // o disco escuro do motor embaixo dos pés fica bem mais claro: quem marca o chão agora é a sombra de verdade
 let DISCO = null;
-const sol = () => { sun.position.copy(sun.target.position).add(SOL); sun.intensity = 3.4;
+const sol = () => { sun.position.copy(sun.target.position).add(SOL); sun.intensity = 4.0;
   if (!DISCO) scene.traverse(o => { if (!DISCO && o.isMesh && o.geometry.type === 'CircleGeometry' && o.material.transparent && Math.hypot(o.getWorldPosition(new THREE.Vector3()).x - S.g.position.x, o.getWorldPosition(new THREE.Vector3()).z - S.g.position.z) < .3) DISCO = o; });
   if (DISCO) DISCO.material.opacity = .14; };
 // SETA (v6, animacoes.js setaObjeto): nas cenas em que a fala é sobre o pote da bancada, uma seta âmbar balança em cima dele

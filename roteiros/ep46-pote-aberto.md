@@ -6,7 +6,7 @@ status: rascunho
 nicho: Interior da casa
 build: B42.22
 fatos: [cons-receita, cons-cozido, cons-abrir, cons-vegetais, cons-geladeira, cons-congelado, cons-quantidade, cons-soma, cons-tampa, cons-sem-fogo]
-video: rascunho v7 (14/12); voz provisória
+video: rascunho v8 (14/12); voz provisória
 ---
 
 # EP 46 — Pote aberto · ROTEIRO v1 (rascunho, 14/12/2026)
@@ -72,3 +72,7 @@ Pauta: terça 15/12, 12h (`canal/pauta-semana-2026-12-15.md`). Objetivo: compart
 - Abertura nova `aberturaFogueira` v14 (PR 273).
 - Pés nunca atrás das modais: se ele anda ou fica mais perto da câmera (geladeira), a câmera desce o que falta.
 - Borda dos móveis em sprite sem degrau (alphaToCoverage); ✕/✓ desenhados dentro do cartão; sombra nos ícones; seta do pote mais viva.
+
+### Rascunho v8 (14/12, Bruno)
+- Câmera mais aberta (título, cena e modais com respiro); na geladeira, menos grama de fora.
+- Cozinha um pouco mais clara. "OVAS DE PEIXE" cabe no quadro da vitrine.
