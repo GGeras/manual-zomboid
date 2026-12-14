@@ -8,7 +8,7 @@ const { clamp, lerp, easeOut } = U;
 // nome, onde ver (ep, cena, trecho em fração da cena; cena -1 = a abertura antes da 1ª frase) e quando usar
 export const ANIMACOES = {
   aberturaZumbi: { nome: 'Abertura padrão do canal, fluida: zumbi no vermelho avança na câmera', ep: '33', cena: -1, uso: 'primeiro segundo de todo vídeo (mesmo take, nunca com o cenário do episódio)' },
-  aberturaFogueira: { nome: 'Abertura nova v11 (proposta 14/12) "Noite na mata": 2 s de ambientação no acampamento vivo (geral com mata, lago e lua + fogo; bichos do jogo, vento, faíscas, fumaça, vaga-lumes, zumbis na neblina) e o manual que fecha e abre no episódio', ep: '46', cena: -1, uso: 'abertura dos vídeos de dicas, sem som de susto: await prepararAbertura(); window.EP.abertura = aberturaFogueira; OFF: 2.0 no cfg' },
+  aberturaFogueira: { nome: 'Abertura nova v12 (proposta 14/12) "Noite na mata": 2 s de ambientação no acampamento vivo (geral com mata, lago e lua + fogo; bichos do jogo, vento, faíscas, fumaça, vaga-lumes, zumbis na neblina) e o manual que fecha e abre no episódio', ep: '46', cena: -1, uso: 'abertura dos vídeos de dicas, sem som de susto: await prepararAbertura(); window.EP.abertura = aberturaFogueira; OFF: 2.0 no cfg' },
   moscas: { nome: 'Moscas em volta de cadáveres', ep: '33', cena: 4, uso: 'perigo de cadáveres (cad-moscas)' },
   gramaLeve: { nome: 'Grama rala sobre o chão liso', ep: '33', cena: 0, de: .1, ate: .6, uso: 'quintal e áreas abertas' },
   cheiro: { nome: 'Cheiro: nuvens esverdeadas até o personagem', ep: '33', cena: 1, uso: 'mau cheiro de cadáveres' },
@@ -96,6 +96,7 @@ export async function prepararAbertura() {
   CN.enfeita(C, [6, 5.5, 31, 32], { n: 300, seed: 11, folhas: 70, livre: (i, j) => clareira(i, j) || j < 5 || (i > 20.9 && i < 22.5 && j > 23 && j < 27) });
   CN.enfeita(C, [11.5, 12.3, 23.8, 23.2], { n: 20, seed: 47, folhas: 16, livre: (i, j) => abrigo(i, j) || (i > 18.4 && j > 21) || Math.hypot(i - 19.6, j - 20.6) < 2.3 || Math.hypot(i - 19.6, j - 22.6) < 1.2 });
   CN.borda(C, [8.5, 6.5, 28.5, 29.5], { seed: 5, passo: 2.6, aberto: (i, j) => (j > 24 && i > 19 && i < 25.5) || (j < 8 && i > 18 && i < 26) });
+  [[18, 18], [13, 18], [18, 14]].forEach(([i, j]) => { const q = C.placa('walls_logs_3', i, j, { fz: .05 }), h = q && q.geometry && new THREE.Box3().setFromBufferAttribute(q.geometry.attributes.position).max.y; if (h > 2.45) q.scale.multiplyScalar(2.45 / h); });   // na altura da parede   // v12 (Bruno: "quina com a textura do jogo, não à mão"): a quina de toras cruzadas do jogo (walls_logs_3), a mesma da cabana do lago (cenarios.js casaFora canto)
   TL.modoFP(false); C.G.visible = false;   // o cenário do episódio volta a ser montado no modo normal
   const cadeira = C.obj('furniture_seating_indoor_01_59', 19.6, 22.6, { m3d: true }), banco = C.obj('crafted_02_58', 16, 19, { m3d: true }), banco2 = C.obj('crafted_02_58', 21.3, 19.2, { m3d: true }); C.G.updateMatrixWorld(true);   // v10: banco de tábua do outro lado do fogo, de frente para ele
   { const b = new THREE.Box3().setFromObject(cadeira), c = b.getCenter(new THREE.Vector3()); cadeira.position.x += AB.fogo[0] - c.x; cadeira.position.z += AB.fogo[1] + 2.0 - c.z; }
@@ -176,15 +177,13 @@ export async function prepararAbertura() {
       const pe = Math.max(.08, Math.min(v.x, v.z) * .5 + Math.max(v.x, v.z) * .5), L = clamp(v.y * D / .55, .06, 1.3), s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), sm.clone()); s.material.userData.semLuz = true; s.material.opacity = Math.sqrt(q);
       s.rotation.set(-Math.PI / 2, 0, -Math.atan2(dz, dx)); s.scale.set(pe * 1.25 + L, pe * 1.25, 1); s.position.set(c.x + dx / D * L * .5, .035 + sombras * .0015, c.z + dz / D * L * .5); s.renderOrder = 6 + sombras++; G.add(s); }); }
   // v11 ("quina da cabana pior"): sai o esteio redondo. A parede lia a luz por painel (um valor por ladrilho: degraus de claro e escuro na quina);
-  // agora as toras leem o fogo ponto a ponto (mesma cor, raio e ambiente da grade) e a quina ganha um filete fino de tora, na mesma luz
+  // agora as toras (e a quina do jogo, walls_logs_3) leem o fogo ponto a ponto, com a mesma cor, raio e ambiente da grade
   { const luzW = m => { m.userData.semLuz = true; m.onBeforeCompile = sh => { Object.assign(sh.uniforms, AB_U);
         sh.vertexShader = 'varying vec3 vAbW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vAbW = (modelMatrix * vec4(transformed, 1.)).xyz;');
         sh.fragmentShader = 'uniform vec3 uAbFogoW; uniform vec3 uAbCor; uniform vec3 uAbAmb; uniform float uAbR; varying vec3 vAbW;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float q = clamp(1. - distance(vAbW.xz, uAbFogoW.xz) / uAbR, 0., 1.); q = q * q * (3. - 2. * q); diffuseColor.rgb *= uAbAmb + uAbCor * q; }'); };
       m.customProgramCacheKey = () => 'abpar'; m.needsUpdate = true; return m; };
-    const cx = new THREE.Box3(), t = new THREE.Box3(); let cor = null;
-    mapa.C.G.traverse(m => { if (m.isMesh && /^walls_logs/.test(m.userData.tile || '')) { cx.union(t.setFromObject(m)); [].concat(m.material).forEach(x => { if (!x.userData.abPar) { x.userData.abPar = 1; luzW(x); cor = cor || x.color; } }); } });
-    if (!cx.isEmpty()) { const pm = luzW(new THREE.MeshBasicMaterial({ color: new THREE.Color('#6e5646').multiply(cor || new THREE.Color(1, 1, 1)) })), h = cx.max.y - .02;
-      [[cx.min.x, cx.min.z], [cx.max.x, cx.min.z], [cx.min.x, cx.max.z], [cx.max.x, cx.max.z]].forEach(([x, z]) => { const e = new THREE.Mesh(new THREE.BoxGeometry(.11, h, .11), pm); e.position.set(x, h / 2, z); G.add(e); }); } }
+        mapa.C.G.traverse(m => { if (m.isMesh && /^walls_logs/.test(m.userData.tile || '')) [].concat(m.material).forEach(x => { if (!x.userData.abPar) { x.userData.abPar = 1; luzW(x); } }); });
+  }
   const lu = CEU.CEUS['noite-lua'], ceu = CEU.texturaCeu(THREE, { ...lu, estrelas: 1, sol: { ...lu.sol, disco: 0, brilho: 0, halo: 0 } }, { largura: 4096 });   // céu de noite do canal (ceu.js), sem a lua dele: a lua é a de baixo, baixa, ao norte, por trás da mata
   const domo = new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), new THREE.MeshBasicMaterial({ map: ceu, side: THREE.BackSide, fog: false, toneMapped: false, depthTest: false, depthWrite: false })); ceu.mapping = THREE.UVMapping; domo.scale.x = -1; domo.renderOrder = -10; domo.frustumCulled = false; G.add(domo);
   const longe = new THREE.Mesh(new THREE.CircleGeometry(300, 40), new THREE.MeshBasicMaterial({ color: '#070c16', fog: false, toneMapped: false })); longe.rotation.x = -Math.PI / 2; longe.position.set(AB0 + 18, -.06, AB0 + 18); G.add(longe);
@@ -236,6 +235,8 @@ function abVida(A, f, n) { const [fx, fz] = AB.fogo, X = A.FX, V = [.3, -.12], a
 export function aberturaFogueira(f, dur, ctx) {
   const A = _AB; if (!A) return; const kc = Math.round(AB_CORTE * dur), n = f < kc ? 0 : 1, u = n ? clamp((f - kc) / (dur - kc)) : clamp(f / kc);   // plano e quanto dele já passou
   if (!A.antes) { A.antes = Object.values(S.pz.meshes).map(m => [m, m.visible]); A.antes.forEach(([m]) => { if (m.userData.extra) m.visible = false; }); if (S.pz.meshes.pack) S.pz.meshes.pack.visible = true;   // personagem padrão: sem as peças que o episódio veste
+    A.sh = [S, ...AB.zs.flat().map(([m]) => Z[m])].map(h => h.g.children.find(o => o.isMesh && o.geometry.type === 'CircleGeometry')).filter(Boolean).map(o => { const m = o.material, v = [o, o.position.y, m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits, m.depthWrite];   // v12: a sombra redonda do personagem piscava contra o chão (mesma profundidade)
+      o.position.y = .03; m.polygonOffset = true; m.polygonOffsetFactor = -4; m.polygonOffsetUnits = -40; m.depthWrite = false; m.needsUpdate = true; return v; });
     A.fog0 = scene.fog; A.lenha.forEach(o => { o.visible = false; });
     A.zcor = []; AB.zs[0].forEach(([m]) => Z[m].g.traverse(o => [].concat(o.material || []).forEach(x => { if (x.color) { A.zcor.push([x, x.color.clone()]); x.color.multiplyScalar(.1); } }))); }   // zumbis = silhuetas
   A.mapa.C.show(); A.G.visible = A.LV.visible = true; A.vin.style.display = 'block'; scene.fog = A.nevoa; light('dark'); A.nevoa.color.set(n ? '#0a101c' : '#0e1628'); A.nevoa.density = n ? .055 : .026; A.luzOn = true;   // céu de noite com lua (ceu.js) no lugar do fundo chapado
@@ -261,7 +262,7 @@ export function aberturaFogueira(f, dur, ctx) {
 }
 // depois da abertura (ep3d.js chama a cada quadro com f = quadros desde o fim dela): o manual abre como livro e mostra o episódio; depois devolve o mundo
 aberturaFogueira.fim = f => { const A = _AB; if (!A) return; if (A.luzOn) { A.luzes.LM.desligar(); A.luzOn = false; }
-  if (A.antes) { S.posClip = null; A.zcor.forEach(([x, c]) => x.color.copy(c)); A.antes.forEach(([m, v]) => { m.visible = v; }); A.antes = null; A.lenha.forEach(o => { o.visible = true; }); scene.fog = A.fog0; livre(null); A.CN.neblina(0, 0); A.mapa.C.G.visible = false; A.ST.FIRE.visible = false; A.vin.style.display = 'none'; document.getElementById('gl').style.filter = ''; }
+  if (A.antes) { S.posClip = null; A.zcor.forEach(([x, c]) => x.color.copy(c)); A.antes.forEach(([m, v]) => { m.visible = v; }); A.antes = null; A.sh.forEach(([o, y, po, pf, pu, dw]) => { o.position.y = y; Object.assign(o.material, { polygonOffset: po, polygonOffsetFactor: pf, polygonOffsetUnits: pu, depthWrite: dw }); o.material.needsUpdate = true; }); A.lenha.forEach(o => { o.visible = true; }); scene.fog = A.fog0; livre(null); A.CN.neblina(0, 0); A.mapa.C.G.visible = false; A.ST.FIRE.visible = false; A.vin.style.display = 'none'; document.getElementById('gl').style.filter = ''; }
   const a = clamp(f / AB_ABRE); A.man.style.display = f >= 0 && a < 1 ? 'block' : 'none'; if (f >= 0 && a < 1) abQueima(A.QUEIMA, 1, Math.pow(a, .85), f + 57); };
 
 aberturaFogueira.semSusto = true;   // ep3d.js: desliga a vinheta vermelha e o clarão do susto; build.py: troca scare.wav por abertura-fogueira.wav e não põe o logo solto por cima
