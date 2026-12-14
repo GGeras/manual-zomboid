@@ -7,12 +7,14 @@ import type { ComentarioTier, Tier, Tierlist, Visibilidade } from '../tierlist/t
 import type { Comentario, Perfil, Topico } from './tipos'
 
 interface Estado {
-  conta: Perfil | null; votos: Record<string, true>; topicos: Topico[]; comentarios: Comentario[]; melhores: Record<string, string>; denuncias: Record<string, true>
+  conta: Perfil | null; votos: Record<string, true>
+  /** modo real: Brabos que o servidor já conta (vindos do banco no login). O número na tela = servidor − base + votos. */
+  base: Record<string, true>; topicos: Topico[]; comentarios: Comentario[]; melhores: Record<string, string>; denuncias: Record<string, true>
   // tierlists: voto da pessoa por item (chave "slug::item"), visibilidade padrão do voto, conversas e sugestões feitas no modo prévia
   tlVotos: Record<string, { tier: Tier; anonimo: boolean }>; visibilidade: Visibilidade; tlComentarios: ComentarioTier[]; tlSugestoes: Tierlist[]
 }
 const CHAVE = 'mz-comunidade-v1'
-const VAZIO: Estado = { conta: null, votos: {}, topicos: [], comentarios: [], melhores: {}, denuncias: {}, tlVotos: {}, visibilidade: 'perguntar', tlComentarios: [], tlSugestoes: [] }
+const VAZIO: Estado = { conta: null, votos: {}, base: {}, topicos: [], comentarios: [], melhores: {}, denuncias: {}, tlVotos: {}, visibilidade: 'perguntar', tlComentarios: [], tlSugestoes: [] }
 
 let estado: Estado = VAZIO
 let carregado = false
@@ -40,6 +42,12 @@ export function useLocal<T>(sel: (e: Estado) => T, servidor: T): T {
 }
 
 export const useConta = () => useLocal((e) => e.conta, null)
+/** contador de Brabo sem contar duas vezes o voto que o servidor já tem */
+export function useTotalVoto(alvo: string, servidor: number) {
+  const votei = useLocal((e) => Boolean(e.votos[alvo]), false)
+  const base = useLocal((e) => Boolean(e.base?.[alvo]), false)
+  return { votei, total: servidor - (base ? 1 : 0) + (votei ? 1 : 0) }
+}
 
 export function criarContaTeste(usuario: string): Perfil {
   const conta: Perfil = { usuario, nome: usuario, avatar: null, bio: '', papel: 'usuario', criadoEm: new Date().toISOString() }

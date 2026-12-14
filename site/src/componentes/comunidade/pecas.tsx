@@ -2,7 +2,7 @@
 // Peças interativas pequenas da Comunidade (ilhas de JS): voto "Brabo", tempo relativo, denúncia, compartilhar.
 import { useEffect, useState } from 'react'
 import { comunidadeAtiva } from '@/config/publico'
-import { mudar, useConta, useLocal } from '@/lib/comunidade/local'
+import { mudar, useConta, useLocal, useTotalVoto } from '@/lib/comunidade/local'
 import { cx, tempoRelativo } from '@/lib/util'
 import { Bandeira, Compartilhar, Soco } from '../icones'
 import dynamic from 'next/dynamic'
@@ -12,10 +12,9 @@ const EntrarModal = dynamic(() => import('../entrar-modal').then((m) => m.Entrar
 /** Voto só positivo ("Brabo" 👊). Sem conta: abre o Entrar. */
 export function Brabo({ alvo, votos, vertical = false, tamanho = 'md' }: { alvo: string; votos: number; vertical?: boolean; tamanho?: 'sm' | 'md' }) {
   const conta = useConta()
-  const votei = useLocal((e) => Boolean(e.votos[alvo]), false)
+  const { votei, total } = useTotalVoto(alvo, votos)
   const [entrar, setEntrar] = useState(false)
   const [pulso, setPulso] = useState(0)
-  const total = votos + (votei ? 1 : 0)
   async function clicar() {
     if (!conta) return setEntrar(true)
     const ligar = !votei
@@ -57,8 +56,7 @@ export function Denunciar({ alvo }: { alvo: string }) {
     setAberto(false)
     if (comunidadeAtiva) {
       const { denunciar } = await import('@/lib/comunidade/cliente-real')
-      const [tipo, id] = alvo.split(':')
-      await denunciar(tipo === 't' ? { topico: id } : { comentario: id }, motivo).catch(() => {})
+      await denunciar(alvo, motivo).catch(() => {})
     }
   }
   if (ja) return <span className="inline-flex h-8 items-center gap-1.5 px-2 text-xs font-semibold text-apagado"><Bandeira className="size-4" /> Denunciado</span>

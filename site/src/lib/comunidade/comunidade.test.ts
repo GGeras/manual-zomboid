@@ -3,6 +3,8 @@ import { markdown, textoPuro, youtubeId } from '../markdown'
 import { dadosDemo } from './demo'
 import { altDoNome } from './imagens'
 import { arvore, buscar, notaQuente, ordenar } from './quente'
+import { selosDe } from './tipos'
+import { CATEGORIAS_POSTAVEIS } from './categorias'
 
 const agora = Date.UTC(2026, 10, 23, 12)
 
@@ -62,5 +64,23 @@ describe('imagens', () => {
   it('sugere texto alternativo pelo nome do arquivo', () => {
     expect(altDoNome('Screenshot_2026-11-20 base-na-escola.png')).toBe('Base na escola')
     expect(altDoNome('IMG_1234.jpg')).toBe('')
+  })
+})
+
+describe('Comunidade v2', () => {
+  const html = (s: string) => markdown(s).map((b) => b.valor).join('')
+  it('@usuario vira link do perfil; e-mail e @ curto não', () => {
+    expect(html('valeu @dona_marta!')).toContain('<a href="/comunidade/u/dona_marta" class="mencao">@dona_marta</a>')
+    expect(html('fale com ana@site.com')).not.toContain('mencao')
+    expect(html('@ab')).not.toContain('mencao')
+  })
+  it('selos: Sobrevivente, Veterano (30 dias), Resolveu (10 melhores)', () => {
+    expect(selosDe(null)).toEqual([])
+    expect(selosDe({ topicos: 0, comentarios: 0, melhores: 0, dias: 2 })).toEqual([])
+    expect(selosDe({ topicos: 1, comentarios: 0, melhores: 0, dias: 29 }).map((s) => s.id)).toEqual(['sobrevivente'])
+    expect(selosDe({ topicos: 3, comentarios: 40, melhores: 10, dias: 30 }).map((s) => s.id)).toEqual(['sobrevivente', 'veterano', 'resolveu'])
+  })
+  it('a categoria dos Shorts não aparece para quem posta', () => {
+    expect(CATEGORIAS_POSTAVEIS.some((c) => c.slug === 'videos')).toBe(false)
   })
 })

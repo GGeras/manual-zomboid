@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { comunidadeAtiva } from '@/config/publico'
-import { mudar, novoId, useConta, useLocal } from '@/lib/comunidade/local'
+import { mudar, novoId, useConta, useLocal, useTotalVoto } from '@/lib/comunidade/local'
 import type { ComentarioTier } from '@/lib/tierlist/tipos'
 import { cx } from '@/lib/util'
 import { Avatar } from '../avatar'
@@ -18,7 +18,7 @@ const VAZIO: ComentarioTier[] = []
 /** Brabo 👊 numa sugestão (alvo "tl:slug") ou num comentário ("tc:id") */
 export function Apoio({ alvo, apoios, grande = false }: { alvo: string; apoios: number; grande?: boolean }) {
   const conta = useConta()
-  const dei = useLocal((e) => Boolean(e.votos[alvo]), false)
+  const { votei: dei, total } = useTotalVoto(alvo, apoios)
   const [entrar, setEntrar] = useState(false)
   async function clicar() {
     if (!conta) return setEntrar(true)
@@ -26,7 +26,6 @@ export function Apoio({ alvo, apoios, grande = false }: { alvo: string; apoios: 
     mudar((e) => { const v = { ...e.votos }; if (ligar) v[alvo] = true; else delete v[alvo]; return { ...e, votos: v } })
     if (comunidadeAtiva) (await import('@/lib/comunidade/cliente-real')).apoiarTierlist(alvo, ligar).catch(() => mudar((e) => { const v = { ...e.votos }; if (ligar) delete v[alvo]; else v[alvo] = true; return { ...e, votos: v } }))
   }
-  const total = apoios + (dei ? 1 : 0)
   return (
     <>
       <button type="button" onClick={clicar} aria-pressed={dei} aria-label={`Brabo, ${total}`}
@@ -72,6 +71,14 @@ export function ConversaTierlist({ slug, servidor }: { slug: string; servidor: C
 
 function Comentario({ c, slug, nivel2 = false }: { c: ComentarioTier; slug: string; nivel2?: boolean }) {
   const [respondendo, setRespondendo] = useState(false)
+  const conta = useConta()
+  // apagar: o autor (prévia: só o que foi criado neste navegador) ou moderador no modo real
+  const podeApagar = Boolean(conta && (comunidadeAtiva ? conta.usuario === c.autor.usuario || conta.papel !== 'usuario' : conta.usuario === c.autor.usuario && c.id.startsWith('local-')))
+  async function apagar() {
+    if (!confirm('Apagar este comentário?')) return
+    if (comunidadeAtiva) { try { await (await import('@/lib/comunidade/cliente-real')).apagar(`tc:${c.id}`); location.reload() } catch (x) { alert((x as Error).message) } }
+    else mudar((s) => ({ ...s, tlComentarios: s.tlComentarios.filter((x) => x.id !== c.id && x.pai !== c.id) }))
+  }
   return (
     <article className="flex gap-3" aria-label={`Comentário de ${c.autor.usuario}`}>
       <Link href={`/comunidade/u/${c.autor.usuario}`} className="shrink-0"><Avatar perfil={c.autor} tamanho={nivel2 ? 30 : 38} /></Link>
@@ -87,6 +94,7 @@ function Comentario({ c, slug, nivel2 = false }: { c: ComentarioTier; slug: stri
           <Tempo iso={c.criadoEm} className="mr-1" />
           <Apoio alvo={`tc:${c.id}`} apoios={c.apoios} />
           {!nivel2 && <button type="button" onClick={() => setRespondendo((r) => !r)} aria-expanded={respondendo} className="inline-flex h-8 items-center rounded-full px-2.5 font-bold text-osso-2 hover:bg-white/[.06] hover:text-osso">Responder</button>}
+          {podeApagar && <button type="button" onClick={apagar} className="inline-flex h-8 items-center rounded-full px-2.5 font-bold text-apagado hover:bg-white/[.06] hover:text-sangue">Apagar</button>}
         </div>
         {respondendo && <div className="mt-2"><Escrever slug={slug} pai={c.id} aoEnviar={() => setRespondendo(false)} autoFoco /></div>}
       </div>
