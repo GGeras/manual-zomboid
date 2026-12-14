@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 14/12 · bruno · processo 3D: seção 7 em `canal/processo/16-video-3d-qualidade-e-custo.md` — POSSÍVEL REGRA tirada dos 16 rascunhos do curta Ferro-velho (animação, câmera, legenda, som, luz, cenário, processo).
 - 14/12 · bruno · catálogo: itens do curta Ferro-velho subidos à Central para revisão — personagem `personagem.mecanico`, mapa `cenario.sb_ferroVelhoCurta`, `animacao.s_pickup` e 35 novos (animações de mira/golpe 1h/giro/caixa, `objeto.w_wrench`, 11 sons); 223 veículos com prévia nova (ferrugem/dano uv2). `voz.ferro-mecanico` e `filtro.por-do-sol` entram sem prévia (categoria ainda sem gerador).
 - 13/12 · bruno · curta Ferro-velho: capa v2 (fundo = vista de cima da subida final girada, ele marcado por anel vermelho e a horda chegando; título em Bahnschrift larga e negrita com contorno, linha do alarme sem itálico) — v1 em `referencias/capas/finais/versoes/`; versão extra do vídeo em 1080×1920 a 24 fps (mesmo render de 120 fps, sem render novo).
 - 13/12 · bruno · curta Ferro-velho: FINAL — 1080×1920, 60 fps (`"fps": 60` no plano); capa `referencias/capas/finais/curta-ferro.jpg` ("ERAM SÓ / TRÊS...", cena dos 47,9 s re-renderizada: `projeto/capas/ferro/cena.mjs` + `capa.html`); título, descrição e hashtags das 3 redes no roteiro; status `final`.
