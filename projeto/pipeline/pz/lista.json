@@ -76,9 +76,29 @@
   ],
   "w_bookhand": [
    "BookHand.fbx"
+  ],
+  "M_hair_shortcurly": "Skinned/Hair/Bob_Hair_ShortCurly.x",
+  "M_hair_messycurly": "Skinned/Hair/Bob_Hair_MessyCurly.x",
+  "M_beard_moustache": "Skinned/Beards/Bob_Beard_Moustache.x",
+  "M_beard_goatee": "Skinned/Beards/Bob_Beard_Goatee.x",
+  "M_beard_chin": "Skinned/Beards/Bob_Beard_Chin.x",
+  "M_jacketleather": "Skinned/Clothes/Bob_JacketLeather.x",
+  "g_normal": [
+   "Static/Clothes/M_Glasses_Normal.x"
+  ],
+  "g_round": [
+   "Static/Clothes/M_Glasses_Round.x"
+  ],
+  "g_70s": [
+   "Static/Clothes/M_Glasses_70s.x"
   ]
  },
  "tex": {
+ "malebody03": "textures/Body/MaleBody03.png",
+ "malebody05": "textures/Body/MaleBody05.png",
+ "femalebody02": "textures/Body/FemaleBody02.png",
+ "femalebody04": "textures/Body/FemaleBody04.png",
+ "femalebody05": "textures/Body/FemaleBody05.png",
   "cowskel_butchered": "textures/Body/CowBull_Skeleton_Butchered.png",
   "w_shovel": "textures/weapons/2handed/Shovel.png",
   "w_hoe": "textures/weapons/2handed/GardenHoe.png",
@@ -186,7 +206,15 @@
   "pig": "textures/Body/FarmPig.png",
   "boar": "textures/Body/FarmPig_Boar.png",
   "deer": "textures/Body/DeerStag.png",
-  "doe": "textures/Body/DeerDoe.png"
+  "doe": "textures/Body/DeerDoe.png",
+  "jacket_sheepskin": "textures/Clothes/Jacket/Jacket_SheepSkin.png",
+  "jacket_leatherblack": "textures/Clothes/Jacket/Jacket_Leather_Black.png",
+  "shirt_lumberjackred": "textures/Shirt_LumberjackRed.png",
+  "shirt_lumberjackgrey": "textures/Shirt_LumberjackGrey.png",
+  "glasses_horn": "textures/Glasses_Normal_HornRimmed.png",
+  "glasses_round": "textures/Glasses_Round_Normal.png",
+  "glasses_70s": "textures/Glasses_70s_Gold.png",
+  "headphones_tex": "textures/WorldItems/HeadPhones.png"
  },
  "fbx": {
   "car_normal": [

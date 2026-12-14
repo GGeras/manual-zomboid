@@ -32,7 +32,7 @@ Vale para YouTube Shorts, Reels e TikTok: 1080x1920 (9:16), JPG. **Substitui o p
 | ESTAÇÕES | #E8D93A (fundo #141204→#3a3410) | 28–30 | calendário de 12 meses na base da fileira + brotos que crescem da direita (EP28) para a esquerda (EP30) |
 | ATRAÇÃO | #D6DEFF (fundo #090b14→#2a3050) | 31–33 | barulho que se espalha: anéis tracejados saindo do EP31 (direita) e esmaecendo até o EP33 (esquerda). EP31 "O HELICÓPTERO / CHAMA TODOS" · EP32 "FOGÃO ACESO / ADEUS BASE" · EP33 "ZUMBI MORTO / AINDA MATA" |
 | EP34–36 ESTOQUE | `#F0965A` | prateleiras com potes acumulando da direita (34) para a esquerda (36) | EP34 (direita, "TOMATE PODRE / VIRA HORTA"), EP35 (centro) e EP36 (esquerda) feitas |
-| EP37–39 OFÍCIO (aprovado pelo Jose, 06/12) | `#D98B5F` (fundo #160b06→#40200f) | pontos de costura: duas linhas tracejadas com travessas atravessando as 3 capas | EP38 (centro) feita: "NO CHÃO PERDE / CARNE E COURO" |
+| EP37–39 OFÍCIO (aprovado pelo Jose, 06/12; visual de couro 08/12) | `#E2B072` cor de linha encerada (fundo #120604→#3e1b10) | **couro**: textura de couro no fundo (poros, manchas, vincos), borda costurada em cada capa (tudo fica dentro dela, margem 70 px) e duas linhas de pontos de costura atravessando as 3 capas; não repetir a cara do ESTOQUE | EP38 (centro) "NO CHÃO PERDE / CARNE E COURO"; EP39 (esquerda) "NO CHÃO? / PERDEU O COURO", no cavalete do jogo; EP37 (direita) "FUROU A JAQUETA? / SEM DEFESA" (08/12, pedido do Bruno com o roteiro ainda em rascunho), segurando o braço com o zumbi atacando |
 
 ## Estilo
 - Fundo: degradê escuro da cor do grupo, vinheta, granulado leve, motivo da fileira, poucos quadradinhos de pixel.
@@ -43,6 +43,7 @@ Vale para YouTube Shorts, Reels e TikTok: 1080x1920 (9:16), JPG. **Substitui o p
 21 O MATO TEM / COMIDA · 22 SEU BRAÇO / CANSA DE BATER · 23 PEGAR TUDO / TE MATA · 24 SUA MÃO TREME / E VOCÊ ERRA · 25 ATÉ O TÉDIO / É PERIGOSO · 26 VOCÊ COME E / AINDA EMAGRECE · 27 UM ESPIRRO / CHAMA A HORDA. Os títulos 01–20 estão no doc 12 do projeto Claude.
 
 ## Poses (lições)
+- Capas do mesmo grupo nunca repetem a pose (08/12: EP34 de pé com o tomate, EP35 agachado com o repolho no chão, `s_lootlow`). Preferir clipe do jogo do tema (`s_making`, `s_lootlow`, `s_tanbucket`).
 - Pistola: arma a 90°, sem clarão, mira com uma mão, braço esquerdo baixo; zumbis a ~2 e ~3 de distância.
 - Taco erguido sem efeitos; correndo/agachado: esconder o taco.
 - Sentado no chão: marcador invisível nos pés para o enquadramento incluir as pernas.

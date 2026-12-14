@@ -14,7 +14,7 @@ ITENS = {
   'anvil_block': ('Anvil_Block', .35), 'bellows': ('Bellows', .5), 'basketball': ('BasketBall', .24), 'canteen_military': ('Canteen_Military_Floor', .22),
   'doctorbag': ('DoctorBag', .38), 'cow_skull': ('Cow_Skull', .5), 'deerstag_skull': ('DeerStag_Skull', .4), 'bull_skull': ('Bull_Skull', .5),
   'bottle': ('Bottle', .3), 'beerbottle': ('BeerBottle', .25), 'campfirematerials': ('CampfireMaterials', .6), 'calculator': ('Calculator', .12),
-  'bell': ('Bell', .12), 'barbedwire': ('BarbedWire', .3),
+  'headphones': ('HeadPhones', .19), 'bell': ('Bell', .12), 'barbedwire': ('BarbedWire', .3),
 }
 if __name__ == '__main__':
     media = sys.argv[1].rstrip('/' + chr(92)); args = sys.argv[2:]; so = args[args.index('--so') + 1:] if '--so' in args else None; todos = '--todos' in args

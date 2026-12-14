@@ -56,6 +56,17 @@ const FRIDGE = prop(new THREE.Group());
   [[.5, 1.55], [.5, .95]].forEach(([h, y]) => { const hd = box(.04, h * .5, .05, '#8a8a8a'); hd.position.set(.3, y, .37); FRIDGE.add(hd); }); }
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const SC = {
+  // 37 Costura (B42.22) — o zumbi rasgou a jaqueta: ele segura o braço (clipe do jogo), o zumbi ainda atacando
+  '37': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: .9, clip: ['s_painarm', +(q.get('f') || 14), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    pose(Z[1], { x: x + 1.5, z: z - .9, ry: face(x + 1.5, z - .9, x, z), ph: .4, amp: .3, attack: .5 });
+    fit([S, Z[1]], .82); },
+  // 39 Couro (B42.22) — no cavalete do jogo (SofteningBeam crafted_05_76), clipe de trabalho do jogo, a pele em cima: o jeito certo de tirar o couro
+  '39': () => { const [x, z] = A(0, 0); const FG = cena(LX, LZ); const cv = FG.obj('crafted_05_76', 1, 0, { w: .6, d: .6 }); FG.show(); FG.G.updateMatrixWorld(true);
+    const sx = x + .55, sz = z + .45;
+    pose(S, { x: sx, z: sz, ry: face(sx, sz, x + 1, z), clip: ['s_making', +(q.get('f') || 12), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const pl = icon('Item_LeatherHide_CowBrownPatch', .5); pl.visible = true; pl.position.set(x + .95, 1.0, z + .08);
+    fit([S, cv, pl], .8); },
   // 38 Abate (B42.22) — faca do jogo na mão, olhando o bife que o gancho rende (a faca é o requisito do menu)
   '38': () => { const [x, z] = A(0, 0);
     const fk = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_knife', 'huntingknife')); fk.visible = true;
@@ -73,10 +84,10 @@ const SC = {
     pose(S, { x, z, ry: .75, ph: 0, amp: 0, hold: .9, look: -.22 }); S.bat.visible = false; S.hammer.visible = false;
     const tp = icon('Item_TomatoRotten', .3); tp.visible = true; tp.position.copy(hand()).add(new THREE.Vector3(.02, .1, .03));
     fit([S, tp], .8); },
-  // 35 Conservas (B42.22) — o repolho podre na mão, erguido: ele olha a colheita perdida
+  // 35 Conservas (B42.22) — agachado no chão (clipe do jogo), o repolho podre à frente: a colheita perdida
   '35': () => { const [x, z] = A(0, 0);
-    pose(S, { x, z, ry: .75, ph: 0, amp: 0, hold: .9, look: -.22 }); S.bat.visible = false; S.hammer.visible = false;
-    const rp = icon('Item_CabbageRotten', .28); rp.visible = true; rp.position.copy(hand()).add(new THREE.Vector3(.02, .1, .03));
+    pose(S, { x, z, ry: .95, clip: ['s_lootlow', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const rp = icon('Item_CabbageRotten', .4); rp.visible = true; rp.position.set(x + .55, .2, z + .35);
     fit([S, rp], .8); },
   // 33 Cadáveres (B42.22) — pá na mão, tossindo com o cheiro; a pilha de zumbis mortos ao lado, moscas e nuvens do cheiro
   '33': () => { const [x, z] = A(0, 0), px = x + .75, pz_ = z + .05;

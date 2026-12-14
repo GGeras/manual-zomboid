@@ -216,11 +216,20 @@ GRUPOS[-1]["eps"].append(dict(ep="36", l1="SUA ARMADILHA", l2="SÓ PEGA LONGE", 
      els=[("ic", "Item_Carrots", 160, -6, "S", (0, -210)), ("ic", "Item_Squirrel", 150, 10, "tr", None),
           ("ic", "Item_Mousetrap", 150, -10, "tl", None), ("chip", "19H–5H", 96, 6, "br", None)]))
 # EP37–39: OFÍCIO (aprovado pelo Jose em 06/12). EP38 Abate: centro (2º publicado)
-GRUPOS.append(dict(nome="OFÍCIO", cor="#D98B5F", fundo=("#160b06", "#40200f"), eps=[
+# 08/12 (Bruno): OFÍCIO com cara de couro, diferente do ESTOQUE: textura de couro no fundo, linha encerada cor de linha e borda costurada em cada capa
+GRUPOS.append(dict(nome="OFÍCIO", cor="#E2B072", fundo=("#120604", "#3e1b10"), couro=True, eps=[
     dict(ep="38", l1="NO CHÃO PERDE", l2="CARNE E COURO", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_MeatHook", 170, -6, "S", (0, -210)), ("ic", "Item_HuntingKnife", 150, 10, "tr", None),
               ("ic", "Item_Bucket", 150, -10, "tl", None), ("chip", "4,7×", 96, 6, "br", None)]),
 ]))
+# EP37 Costura: direita (1º publicado)
+GRUPOS[-1]["eps"].insert(0, dict(ep="37", l1="FUROU A JAQUETA?", l2="SEM DEFESA", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
+     els=[("ic", "Item_Needle", 150, -6, "S", (0, -210)), ("ic", "Item_Thread", 132, 10, "tr", None),
+          ("ic", "Item_Rag", 132, -10, "br", None), ("chip", "DEFESA 0", 80, -6, "tl", None)]))
+# EP39 Couro: esquerda (3º publicado, o mais novo)
+GRUPOS[-1]["eps"].append(dict(ep="39", l1="NO CHÃO?", l2="PERDEU O COURO", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
+     els=[("ic", "Item_BackpackCrafted", 150, -6, "S", (0, -210)), ("ic", "Item_FleshingTool", 132, 10, "tr", None),
+          ("ic", "Item_BrainLarge", 132, -10, "tl", None), ("chip", "7 DIAS", 86, 6, "br", None)]))
 ANCH = {"tl": (150, 680), "tr": (930, 680), "bl": (150, 1440), "br": (640, 1460), "car": (800, 640)}
 
 def fit_font(text, maxw, start, track):
@@ -297,7 +306,7 @@ def layout(e, shrink=1.0):
                 for t in range(0, 360, 15 if r else 360):
                     px, py = cx + r * math.cos(math.radians(t)), cy + r * math.sin(math.radians(t))
                     bx0, by0, bx1, by1 = int(px - bw / 2), int(py - bh / 2), int(px + bw / 2), int(py + bh / 2)
-                    if bx0 < 15 or bx1 > W - 15 or by0 < SAFE[1] - 10 or by1 > SAFE[3] + 5: continue
+                    if bx0 < e.get('marg', 15) or bx1 > W - e.get('marg', 15) or by0 < SAFE[1] - 10 or by1 > SAFE[3] + 5: continue
                     if (resocc if free_ok else occ)[by0:by1, bx0:bx1].any(): continue
                     if free_ok and kind == "tag" and headocc[by0:by1, bx0:bx1].any(): continue
                     placed = (px, py, bx0, by0, bx1, by1); break
@@ -483,6 +492,29 @@ def motivo(nome, cor):
             f'<mask id="mk"><rect width="{W3}" height="1920" fill="url(#fd)"/></mask><filter id="gl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter></defs>'
             f'<g mask="url(#mk)"><g filter="url(#gl)" opacity=".7">{corpo}</g>{corpo}</g>{"".join(TOP)}</svg>')
 
+def couro():
+    """Textura de couro da fileira (3240x1920): poros finos, manchas largas do curtimento e vincos suaves."""
+    return ('<svg class="ab" style="left:0;top:0" width="3240" height="1920"><defs>'
+            '<filter id="poro" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="7"/>'
+            '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.25"/></filter>'
+            '<filter id="mancha" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0026 .004" numOctaves="3" seed="3"/>'
+            '<feColorMatrix values="0 0 0 0 .55  0 0 0 0 .26  0 0 0 0 .12  0 0 0 1.6 -.75"/></filter>'
+            '<filter id="vinco" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency=".004 .012" numOctaves="2" seed="11"/>'
+            '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -6 1.1"/></filter></defs>'
+            '<rect width="3240" height="1920" filter="url(#mancha)" opacity=".55"/>'
+            '<rect width="3240" height="1920" filter="url(#vinco)" opacity=".22"/>'
+            '<rect width="3240" height="1920" filter="url(#poro)" opacity=".35"/></svg>')
+
+def costura_borda(cor):
+    """Borda costurada de cada capa: vinco escuro + linha de pontos cor de linha encerada."""
+    s = ""
+    for i in range(3):
+        x = i * 1080
+        s += (f'<div class="ab" style="left:{x+20}px;top:20px;width:1040px;height:1880px;border-radius:46px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.45),inset 0 0 0 5px rgba(255,220,170,.06)"></div>'
+              f'<svg class="ab" style="left:{x}px;top:0" width="1080" height="1920"><rect x="36" y="36" width="1008" height="1848" rx="34" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="9" stroke-dasharray="26 16" transform="translate(2 3)"/>'
+              f'<rect x="36" y="36" width="1008" height="1848" rx="34" fill="none" stroke="{cor}" stroke-opacity=".8" stroke-width="7" stroke-linecap="round" stroke-dasharray="26 16"/></svg>')
+    return s
+
 def pixels(seed, cor, occs):
     import random
     r = random.Random(seed); s = ""
@@ -497,6 +529,9 @@ def pixels(seed, cor, occs):
 def row(g, gi, rep):
     cor, (f0, f1) = g["cor"], g["fundo"]
     h = f'<div class="ab" style="inset:0;background:linear-gradient(180deg,{f0},{f1} 55%,{f0})"></div>'
+    if g.get("couro"):
+        h += couro()
+        for e in g["eps"]: e.setdefault("marg", 70)   # tudo dentro da borda costurada
     h += motivo(g["nome"], cor)
     body, occs = "", {}
     for i, e in enumerate(g["eps"]):
@@ -523,7 +558,7 @@ def row(g, gi, rep):
             else: els += f'<div class="ab q" style="{st};font-size:{el["h"]:.0f}px">{el["name"]}</div>'
             rep.append(f"EP{e['ep']}: {el['name'] or el['kind']} ok (desvio {el['dist']} px da posição ideal)")
         occs[slot] = occ
-        s1 = fit_font(e["l1"], 960, 104, -.04); s2 = fit_font(e["l2"], 1000, 156, -.04)
+        mt = 2 * max(0, e.get("marg", 15) - 15); s1 = fit_font(e["l1"], 960 - mt, 104, -.04); s2 = fit_font(e["l2"], 1000 - mt, 156, -.04)
         body += f'''<div class="c" style="left:{x0}px;--c:{cor}">
   <div class="ab" style="left:90px;top:{top+hh/2-450:.0f}px;width:900px;height:900px;border-radius:50%;background:radial-gradient({cor}55,{cor}00 68%)"></div>
   {'<div class="ab chuva"></div>' if e.get('fx') == 'chuva' else ''}
@@ -538,6 +573,7 @@ def row(g, gi, rep):
   <img class="ab" src="{URI(LOGO)}" style="left:390px;top:1720px;width:300px">
 </div>'''
     h += '<div class="ab" style="inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(0,0,0,.55))"></div>'
+    if g.get("couro"): h += costura_borda(cor)
     h += pixels(gi * 7 + 3, cor, occs) + body + '<div class="grain"></div>'
     h += f'<div class="ab" style="left:0;top:1638px;width:3240px;height:4px;background:{cor};opacity:.7"></div>'
     for i, e in enumerate(g["eps"]):

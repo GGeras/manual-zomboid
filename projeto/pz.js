@@ -132,6 +132,14 @@ export function humanPZ(o, scene) {
   if (o.hair) skinned('hair', `${sex}_hair_${o.hair}`, tex('f_hair_white', o.hairColor || '#4a2e1a', undefined, hd));
   (o.wear || []).forEach(([mn, tn, tint, gain], i) => skinned('wear' + i, mn, tex(tn, tint, gain, hd)));
   let pack = null; if (o.pack) pack = skinned('pack', o.pack[0], tex(o.pack[1], o.pack[2], o.pack[3], hd));
+  // rosto e acessórios do jogo (barba = malha com pele; óculos e fone = malhas estáticas presas ao osso): beard [[malha, cor]], glasses [malha, textura], phones {osso, p, r, s}
+  (o.beard || []).forEach(([mn, c], i) => skinned('beard' + i, mn, tex('f_hair_white', c || o.hairColor || '#2a1e16', undefined, hd)));
+  if (o.glasses) { const gm = new THREE.Mesh(geom(o.glasses[0]), material(tex(o.glasses[1], o.glasses[2], o.glasses[3]), { alphaTest: .3 })); gm.castShadow = true; bones.Bip01_Head.add(gm); meshes.glasses = gm; }
+  if (o.phones) { const P = o.phones, fm = MODELS.mesh.headphones, pm = new THREE.Mesh(geom('headphones'), material(tex('headphones', P.tint, P.gain), { alphaTest: .3 }));
+    if (fm && fm.frame) pm.applyMatrix4(M4(fm.frame)); pm.castShadow = true; pm.geometry.computeBoundingBox(); pm.position.copy(pm.geometry.boundingBox.getCenter(new THREE.Vector3())).negate();   // centra a malha no próprio meio
+    const k = new THREE.Group(); k.add(pm); k.position.set(...(P.p || [0, 0, 0])); k.quaternion.setFromEuler(new THREE.Euler(...(P.r || [0, 0, 0])));
+    if (P.perm) k.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 1, 1).normalize(), 2 * Math.PI / 3)); k.scale.setScalar(P.s || 1);
+    bones[P.osso || 'Bip01_Neck'].add(k); meshes.phones = k; }
 
   // acessórios do personagem principal (mesmos do boneco antigo: taco, martelo, arma, atadura)
   const box = (w, h, d, c) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: c }));
