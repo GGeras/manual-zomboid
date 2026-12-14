@@ -2,7 +2,6 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
-
 - 2026-12-14 · jose (Claude) · mapa das capas antigas no YouTube (`canal/capas-youtube-antigas.md`): EP01–27 com capa antiga (20 com v5 pronta, EP19 e EP22–27 a renderizar), Bases 01 sem capa, EP08 publicado 2×.
 - 2026-12-14 · bruno (Claude) · EP47 capa v5 (grupo DESPENSA EP46–48, centro): "ABATE 0 / SÓ CORTE RUIM", Faca de Caça na mão, Vaca e Galinha mortas, chip 25 × 7 XP; referencias/capas/finais/ep47.jpg; catálogo com o uso no EP47.
 - 2026-12-14 · bruno (Claude) · EP47 final: voz real do ElevenLabs (46,7 s, alinhamento OK) com os tempos dela; roteiro aprovado a pedido do Bruno; render final com capa e instrucoes.txt.
