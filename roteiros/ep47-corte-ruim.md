@@ -2,11 +2,11 @@
 ep: 47
 tema: Corte Ruim
 responsavel: bruno
-status: rascunho
+status: aprovado
 nicho: Abate e esquartejar
 build: B42.22
 fatos: [aba-nivel-corte, aba-xp, aba-xp-animal, aba-inteiro, aba-vaca, aba-tamanho]
-video: rascunho v4 (14/12); voz provisória
+video: final v7 (14/12); voz real ElevenLabs (Jhony Tygas, v4, s45 sim75)
 ---
 
 # EP 47 — Corte Ruim · ROTEIRO v2 (rascunho, 14/12/2026)
