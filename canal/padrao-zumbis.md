@@ -15,7 +15,7 @@ VISUAL (modelo do canal)
   Cabelo: #2A2A22  #4A3A2A  #6B6B5A
   Olho/boca: vermelho-escuro. Sangue no peito sempre. Roupa comum de civil (camiseta + calça).
   Roupas (camisa / calça): bege/azul-escuro · azul/preto · vinho/marrom · branco/jeans · verde/cinza · caqui/jeans · roxo/cinza · cinza/marrom
-  Sobrevivente (para contraste): pele normal, jaqueta verde, calça jeans, mochila e taco.
+  Sobrevivente (para contraste): pele normal, jaqueta verde, calça jeans e taco (sem mochila desde 14/12).
 
 MOVIMENTO (fiel ao padrão do jogo)
   - Anda arrastado e manco, cabeça caída, braços soltos. NÃO corre (padrão do jogo = zumbis lentos).

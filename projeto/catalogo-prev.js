@@ -173,7 +173,8 @@ function objeto(nome) {
   const C = cena(LX, LZ), p = C.at(0, 0); C.chao(CEN.PISO.grama, -4, -4, 4, 4, { seed: 7 });
   const parado = (h, sy) => ({ FR: 60, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, h, sy); } });
   if (nome === 'collector') return { FR: 120, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); const k = f % 120; collector(p.x, p.z, Math.min(1, k / 60), k > 78 ? .6 : 0); CEN.camOn(CAM, p.x, p.z, 4.2, .5); } };   // monta, põe o saco e enche (sprite: não gira)
-  if (nome === 'arvore') { CEN.arvore(C, 0, 0, 'verao', 0); return parado(9, .62); }
+  // revisão 14/12 (Jose: árvore em 3D): arvore3d (placas cruzadas com os desenhos do jogo) girando uma volta, para mostrar o volume
+  if (nome === 'arvore') { const A = CEN.arvore3d(C, 0, 0, 'verao', 0); return { FR: 120, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); A.rotation.y = f / 120 * Math.PI * 2; CEN.camOn(CAM, p.x, p.z, 9, .62); } }; }
   if (nome === 'arbustoFruta') { C.chao(CEN.PISO.grama, -9, -9, 9, 9, { seed: 7 }); CEN.ARBUSTO_FRUTA.forEach((_, v) => CEN.arbustoFruta(C, (v - 1.5) * 2.1, (v - 1.5) * 2.1, v)); return parado(10.5, .5); }   // os 4 tipos, em coluna na tela
   if (nome === 'ARBUSTO') { CEN.ARBUSTO.forEach((n, k) => C.obj(n, (k % 3 - 1) * 2, (Math.floor(k / 3) - 1) * 2, { w: .9, d: .9 })); return parado(7.5, .5); }   // revisão 09/12 (Jose: "não fiel"): cada arbusto no seu ladrilho inteiro, como no mapa do jogo (antes 9 amontoados em 3x3, flores soltas)
   if (nome === 'COLCHAO') {   // altura do colchão: deitado na cama do jogo como no EP20 (raiz no chão; a animação do jogo já traz a altura da cama)
@@ -301,6 +302,7 @@ export function montar(cat, nome) {
   if (cat === 'movel') return movel(nome);
   if (cat === 'tela') return tela(nome);
   if (cat === 'vegetacao') return previaVegetacao(nome);
+  if (cat === 'textura' && /_faded$/.test(nome)) return texturaSobreAsfalto(nome);
   if (cat === 'textura') return textura(nome);
   return null;
 }
@@ -313,6 +315,13 @@ function textura(nome) {
   const COL = 6, LIN = Math.ceil(lista.length / COL);
   lista.forEach((n, k) => { const c = k % COL - (COL - 1) / 2, r = Math.floor(k / COL) - (LIN - 1) / 2; C.placa(n, c + 4.1 * r, -c + 4.1 * r); });
   return { FR: 1, render: () => { soZ(); light('day'); CEN.clima('', 0); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, Math.max(15.5, LIN * 3 + 3), .5, 1.2); } };
+}
+// faixa de rua apagada (revisão 14/12, Jose: prévia vazia): a marca do jogo é meio transparente (40%) e feita para ir por cima do asfalto;
+// sozinha some no fundo. Prévia = asfalto do jogo (PISO.asfalto) e as peças da faixa por cima, mesma luz e câmera das outras texturas de chão
+function texturaSobreAsfalto(nome) {
+  const T = TEXTURAS[nome]; if (!T) return null; const C = cena(LX, LZ), p = C.at(0, 0);
+  C.chao(CEN.PISO.asfalto, -5, -5, 5, 5, { seed: 7 }); C.chao(spritesDe(T), -5, -5, 5, 5, { seed: 7, y: .02 });
+  return { FR: 1, render: () => { soZ(); light('day'); CEN.clima('', 0); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, 7, .5, 0); } };
 }
 // ---------- móveis, eletrodomésticos e construções: sprite do jogo numa caixa 3D (regra 14), no ladrilho, câmera dos vídeos ----------
 // móvel de 2 ladrilhos no jogo (SpriteGridPos): a outra metade vai ao lado, senão a prévia mostra meia peça (revisão 09/12, mesa)
@@ -363,15 +372,19 @@ function familia(nome) {
 const PAREDE_JOGO = { W: ['walls_interior_house_01_36', 'walls_interior_house_01_46', 'walls_interior_house_01_44'],   // lisa, vão de porta, vão de janela
   N: ['walls_interior_house_01_37', 'walls_interior_house_01_47', 'walls_interior_house_01_45'] };
 const pecas = v => typeof v === 'string' ? [[v, 0, 0]] : v.map(x => Array.isArray(x) ? x : [x, 0, 0]);
-function movelJogo(nome) {
-  const C = cena(LX, LZ); let FR = 30, anima = () => {}, ci = 0, cj = 0, h = 3.6;
+// porta aberta sem malha no jogo (revisão 14/12, Jose: "a porta está sumindo ao abrir"): o sprite aberto do jogo é a folha girada, desenhada
+// fora da borda W; projetada na parede W ela era cortada e sumia. Vai inteira, como o jogo desenha (C.junto, mesmo ladrilho)
+function portaAberta(C, n) { return C.junto([[n, 0, 0]], 0, 0); }
+function movelJogo(nome, x0 = LX, z0 = LZ, raio = 4) {   // x0/z0/raio: peça de um conjunto (conjuntoMovel), em grade
+  const C = cena(x0, z0); let FR = 30, anima = () => {}, ci = 0, cj = 0, h = 3.6;
   const ach = MOVEIS[nome] ? { obj: MOVEIS[nome], dir: ['S', 'E', 'W', 'N', '-'].find(d => MOVEIS[nome].d[d]) } : movelDe(nome);
   const o = ach && ach.obj, dir = ach ? ach.dir : '-';
   const fora = o && (o.tipo === 'porta' && /fences|garage/.test(nome)), chao = fora ? CEN.PISO.grama : CEN.PISO.madeira;
-  C.chao(chao, -4, -4, 4, 4);
+  C.chao(chao, -raio, -raio, raio, raio);
   if (!o) { C.obj(nome, 0, 0, { w: .9, d: .9 }); }
   else if (o.garagem) {   // portão de garagem: as 3 peças do jogo (GarageDoor 1/2/3) lado a lado na parede W; fechado e aberto (4/5/6)
-    const lado = l => { const ps = pecas(l); return ps.map(([n, , j]) => C.parede('W', n, 0, ps.length - 2 - j, { off: .02 })); };
+    // revisão 14/12 (Jose: "dá para ver a costura entre as partes"): as 3 peças viram 1 desenho só (C.junto, como o jogo desenha), sem fresta
+    const lado = l => { const ps = pecas(l); return [C.junto(ps.map(([n, , j]) => [n, 0, ps.length - 2 - j]), 0, 0)]; };
     const f3 = o.m3d && Array.isArray(o.m3d.W) ? o.m3d.W.filter(([, m]) => temPorta3d(m)) : [];
     h = 7; ci = -.6;
     if (f3.length) {   // portão duplo com as folhas 3D do jogo: cada folha na sua peça, abre (Open) e fecha (Close) junto
@@ -392,7 +405,7 @@ function movelJogo(nome) {
       const P = porta3d(m3); C.G.add(P.g); const T0 = 12, TF = Math.round(P.dur('Close') * 30) || 14;
       FR = 120; anima = f => f < T0 ? P.set('Open', 0) : f < 70 ? P.set('Open', (f - T0) / 30) : P.set('Close', Math.min(TF, f - 70) / 30);
     } else if (o.tipo === 'porta') {   // sem malha no jogo: sprite fechado e o aberto (+2 do conjunto)
-      const fe = C.parede('W', spr, 0, 0, { off: .02 }), ab = o.ab && o.ab.W && C.parede('W', o.ab.W, 0, 0, { off: .02 });
+      const fe = C.parede('W', spr, 0, 0, { off: .02 }), ab = o.ab && o.ab.W && portaAberta(C, o.ab.W);
       if (ab) { FR = 90; anima = f => { fe.visible = f < 45; ab.visible = f >= 45; }; }
     } else {   // janela: os estados do jogo (OpenTileOffset, SmashedTileOffset, GlassRemovedOffset), 30 quadros cada
       const est = [spr, ...['aberta', 'quebrada', 'semvidro'].map(k => o.est && o.est[k] && o.est[k].W).filter(Boolean)].map(n => C.parede('W', n, 0, 0, { off: .02 }));
@@ -426,10 +439,28 @@ function movelJogo(nome) {
       else C.obj(n, x, y, multi ? { w: 1, d: 1 } : { w: .9, d: .9 }); }
   }
   const p = C.at(ci, cj);
-  return { FR, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); anima(f); CEN.camOn(CAM, p.x, p.z, h, .5); } };
+  return { FR, C, p, h, anima, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); anima(f); CEN.camOn(CAM, p.x, p.z, h, .5); } };
 }
 // os itens do orient.js (já revisados) mantêm a prévia deles; os objetos de moveis.js usam movelJogo
-const movel = nome => (!MOVEIS[nome] || ORIENT0[nome]) ? movelManual(nome) : movelJogo(nome);
+// conjunto (revisão 14/12, Jose: "o que é separado em 2 ou mais partes vira 1 único elemento", todo o catálogo): peças e variantes do mesmo
+// objeto do jogo (mesma folha + mesmo nome + mesmo tipo, como o catalogo.py) = 1 item; cada peça montada pelo movelJogo, em grade e em ordem,
+// com o nome embaixo; a câmera dos vídeos desce pela grade
+const CONJ = {};
+for (const k of Object.keys(MOVEIS)) { if (ORIENT0[k]) continue; const o = MOVEIS[k], g = k.replace(/_\d+$/, '') + '|' + o.n + '|' + o.tipo; (CONJ[g] = CONJ[g] || []).push(k); }
+const CONJ_DE = {}; Object.values(CONJ).forEach(l => { if (l.length > 1) CONJ_DE[l[0]] = l; });
+function conjuntoMovel(nome) {
+  const L = CONJ_DE[nome], cols = L.length > 2 ? 2 : 1, rows = Math.ceil(L.length / cols), s = 5;
+  const pos = L.map((_, k) => { const c = k % cols, r = Math.floor(k / cols); return [s * (c + r), s * (r - c)]; });
+  const M = L.map((k, n) => movelJogo(k, LX + pos[n][0], LZ + pos[n][1], 2));
+  const D = document.getElementById('gl'), box = document.createElement('div'); box.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5;font:600 17px/1.15 monospace;color:#fff'; D.parentNode.appendChild(box);
+  const tag = L.map(n => { const e = document.createElement('div'); e.textContent = n; e.style.cssText = 'position:absolute;transform:translate(-50%,0);background:rgba(0,0,0,.62);padding:2px 6px;border-radius:4px;white-space:nowrap'; box.appendChild(e); return e; });
+  const v = new THREE.Vector3(), alto = Math.max(cols * s * 1.414 / .5625 * 1.1, ...M.map(m => m.h * 1.6)), P = 25, FR = Math.max(90, ...M.map(m => m.FR), P * 2 + rows * 30);
+  return { FR, render: f => { soZ(); CEN.tileLuz('#ffffff'); M.forEach(m => { m.C.show(); m.anima(f); });
+    const t = Math.min(1, Math.max(0, (f - P) / (FR - 2 * P))), r0 = Math.min(rows - 1, 1.5), rr = r0 + t * Math.max(0, rows - 1 - 2 * r0), cc = (cols - 1) / 2;
+    CEN.camOn(CAM, LX + s * (cc + rr) + .5, LZ + s * (rr - cc) + .5, alto, .5); cam.updateMatrixWorld();
+    tag.forEach((e, k) => { v.set(LX + pos[k][0] + .5, 0, LZ + pos[k][1] + 2.4).project(cam); e.style.left = ((v.x + 1) / 2 * 1080).toFixed(0) + 'px'; e.style.top = ((1 - v.y) / 2 * 1920 + 6).toFixed(0) + 'px'; e.style.display = Math.abs(v.y) < 1.05 ? '' : 'none'; }); } };
+}
+const movel = nome => (!MOVEIS[nome] || ORIENT0[nome]) ? movelManual(nome) : CONJ_DE[nome] ? conjuntoMovel(nome) : movelJogo(nome);
 // ids que têm prévia aqui (o previas_catalogo.py usa a mesma lista: manter em dia)
 export const IDS = {
   clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior', 'neblina'],
