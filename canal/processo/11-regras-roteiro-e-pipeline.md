@@ -58,8 +58,13 @@ Revisão completa: `canal/processo/revisoes/2026-11-20-ep16-19.md`. Vale para to
   - Um lugar por vídeo sempre que der (mesmo lugar do começo ao fim, como pediu o EP19).
 - **Clima de verdade.** Frio = neve no chão, neve caindo e bordas geladas (`neve()`, `clima('gelo')`); calor = sol forte de verão
   (`clima('sol')`); chuva = poças no chão (`pocas()`, `chuvaChao()`).
-- **Modal nunca cobre o personagem nem a animação.** O personagem fica na faixa de baixo (`camOn(c, x, z, h, .74)`) e os modais na
-  faixa de cima (até y ≈ 1260). A inspeção avisa `MODAL COBRINDO O PERSONAGEM`.
+- **Modal nunca cobre o personagem nem a animação.** A inspeção avisa `MODAL COBRINDO O PERSONAGEM`.
+- **Padrão de modal (default desde 14/12, Bruno; saiu do EP46):** modais na faixa de baixo, y 1285–1545, centradas; personagem
+  inteiro acima delas (pés acima de y 1248). Montar só com o kit `H.modal` do `projeto/ep-core.js` (cartão com ícone do jogo, fileira
+  centrada com sinal no vão, barra de dias, linha de conclusão, selo, ✕/✓ desenhados, contador; cor verde/âmbar/vermelho; tempo em
+  fração da fala `Q.fr(frase, 0..1)`) e chamar `pesAcimaModais()` (`projeto/animacoes.js`) a cada quadro depois da tomada.
+  Sem helper de modal próprio no cfg do episódio. Exemplo de uso: `ep46.cfg.js` (mesma conta, helpers locais anteriores ao kit).
+  Episódios anteriores ao EP46 (modal em cima, personagem em baixo com `camOn(..., .74)`) ficam como estão.
 - **Modal harmônico:** caixa do tamanho do conteúdo, centrada, elementos grandes, sem sobra de espaço vazio (ex.: "Como levar" do EP16,
   "Clique direito na janela" do EP17).
 - **Personagem não afunda no chão** (sentado, em pé, ajoelhado). Sentar só em cadeira do jogo com a animação original
