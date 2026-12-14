@@ -1432,7 +1432,7 @@ export function patioAbate(FZ) {
   const ESC_MESA = { bowlground: .55, bowlbraintan: .55, animalbrain: 1, cuttingboard_wood_ground: .7, cow_skull: .7, bones_ground: .7, rolledhide_large: .6, twine: .5 };
   const TOPO = me => me.userData.h * .95, DEITA = { bowlground: -Math.PI / 2, bowlbraintan: -Math.PI / 2 };
   const NA_MESA = [
-    [0, 'cuttingboard_wood_ground', -.05, -.08, .3], [0, 'cow_skull', .12, .2, 2.4], [0, 'bones_ground', -.2, .22, .8], [0, 'whetstone', .22, -.22, 1.2], [0, 'sharpbone', .02, -.05, 2.0],
+    [0, 'cuttingboard_wood_ground', -.05, -.08, .3], [0, 'bones_ground', .22, .24, .8], [0, 'whetstone', .24, -.26, 1.2], [0, 'sharpbone', -.26, .26, 2.0],   // EP47: tábua livre para a pilha de carne; o crânio foi para o chão (fora da mesa)
     [1, 'fleshingtool', -.12, -.18, .5], [1, 'fleshing_tool_bone', .15, -.15, 2.2], [1, 'bowlbraintan', -.1, .18, 0], [1, 'animalbrain', .2, .16, 1.0], [1, 'bowlground', .05, .02, 0],
     [2, 'leatherstripsbundle', -.15, -.15, .4], [2, 'scissorsblunt', .18, -.18, 2.6], [2, 'awl_leather', .2, .05, 1.4], [2, 'needle', .05, .1, .7], [2, 'twine', -.18, .15, 0], [2, 'rolledhide_large', .05, .26, 1.57]];
   window.__TILES = window.__TILES || [];
