@@ -18,7 +18,7 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 45,
-  T: [0.0, 6.2, 11.6, 14.9, 19.3, 24.4, 29.6, 35.0, 40.4, 46.0], END: 51.5,
+  T: [0.0, 7.11, 13.46, 17.27, 22.22, 28.9, 35.54, 40.57, 46.54, 52.3], END: 57.34,
   scenes: Array.from({ length: 10 }, (_, k) => ({ at: k, lab: k > 0 && k < 9 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'ABATE 0', b: 'CORTE RUIM' },
