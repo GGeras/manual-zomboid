@@ -6,7 +6,7 @@ window.EP = {
   itens: [],
   OFF: 2.0, cauda: 45,
   luz: { padrao: 'interior-dia' },
-  T: [0.0, 4.94, 10.35, 13.8, 19.14, 23.78, 30.24, 38.07, 46.74, 53.42, 56.48, 62.6, 68.6, 74.58], END: 79.01,
+  T: [0.0, 5.54, 11.54, 15.37, 21.31, 26.46, 33.55, 42.2, 51.68, 58.94, 62.45, 69.21, 75.71, 82.3], END: 87.14,
   scenes: Array.from({ length: 14 }, (_, k) => ({ at: k, lab: k > 0 && k < 13 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'FECHADO', b: '730 DIAS', col: 'green' },
