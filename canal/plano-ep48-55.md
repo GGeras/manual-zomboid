@@ -6,7 +6,7 @@ Catálogo conferido em 14/12 com `catalogo_aviso.py --aprovados`; conferir de no
 
 ## 1. Molde que sai do EP46/EP47 (vale para os 8)
 - **Quadro único:** personagem inteiro no meio da tela, cabeça abaixo do título (y ≥ 520) e pés acima de y 1280. Câmera `camOn(..., .45 a .49)`, altura 4,4 a 6,5.
-- **Faixa das modais:** y 1285 a 1545, centralizadas, largura até 700 px. Nada na área dos botões nem da descrição do app.
+- **Faixa das modais:** y 1285 a 1545, centralizadas, largura até 700 px. Nada na área dos botões nem da descrição do app. Montar com o kit `H.modal` (`projeto/ep-core.js`) e `pesAcimaModais()` (`projeto/animacoes.js`), o padrão do EP46.
 - **Ritmo:** um elemento novo na tela a cada 3 s no máximo (título no corte, 1 ou 2 modais por frase).
 - **Mão:** o item da ação é a malha do jogo presa ao osso da mão. Nada solto no chão.
 - **Móvel:** personagem a pelo menos 0,7 do centro do ladrilho do móvel (fora da caixa), ainda ao alcance da mão.

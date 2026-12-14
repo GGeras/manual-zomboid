@@ -12,6 +12,7 @@ import { Check, Jogo } from '../icones'
 import { Markdown } from '../markdown'
 import { Galeria } from './galeria'
 import { Brabo, Denunciar, Tempo } from './pecas'
+import { AcoesComentario, EditarComentario } from './acoes'
 
 const FormResposta = dynamic(() => import('./form-resposta').then((m) => m.FormResposta), { ssr: false, loading: () => <div className="h-40 animate-pulse rounded-xl bg-white/[.04]" /> })
 const EntrarModal = dynamic(() => import('../entrar-modal').then((m) => m.EntrarModal), { ssr: false })
@@ -68,6 +69,7 @@ export function Conversa({ topico, servidor }: { topico: Topico; servidor: No[] 
 
 function CartaoComentario({ c, topico, nivel2 = false, podeMarcar = false, marcar }: { c: Comentario; topico: Topico; nivel2?: boolean; podeMarcar?: boolean; marcar?: (id: string) => void }) {
   const [respondendo, setRespondendo] = useState(false)
+  const [editando, setEditando] = useState(false)
   return (
     <article className={cx('rounded-xl border p-3.5 sm:p-4', c.melhor ? 'border-vivo/40 bg-vivo/[.04] shadow-[inset_3px_0_0_var(--color-vivo)]' : 'border-borda bg-chao')} aria-label={`Resposta de ${c.autor.usuario}`}>
       {c.melhor && <p className="mb-2 inline-flex items-center gap-1.5 rounded-md bg-vivo px-2 py-0.5 font-mono text-[.66rem] font-extrabold uppercase text-noite"><Check className="size-3.5" />Melhor resposta</p>}
@@ -77,13 +79,13 @@ function CartaoComentario({ c, topico, nivel2 = false, podeMarcar = false, marca
         {c.autor.papel !== 'usuario' && <span className="rounded bg-vivo/15 px-1 font-mono text-[.6rem] font-extrabold uppercase text-vivo">{c.autor.papel === 'admin' ? 'canal' : 'mod'}</span>}
         <span aria-hidden>·</span><Tempo iso={c.criadoEm} />{c.editadoEm && <span className="italic">(editado)</span>}
       </div>
-      <Markdown texto={c.corpo} className="mt-2" />
+      {editando ? <EditarComentario c={c} fechar={() => setEditando(false)} /> : <Markdown texto={c.corpo} className="mt-2" />}
       {c.imagens.length > 0 && <Galeria imagens={c.imagens} />}
       <div className="mt-2 flex flex-wrap items-center gap-0.5">
         <Brabo alvo={`c:${c.id}`} votos={c.votos} tamanho="sm" />
         {!nivel2 && !topico.travado && <button type="button" onClick={() => setRespondendo((r) => !r)} aria-expanded={respondendo} className="inline-flex h-8 items-center rounded-full px-2.5 text-xs font-bold text-osso-2 hover:bg-white/[.06] hover:text-osso">Responder</button>}
         {podeMarcar && !c.melhor && marcar && <button type="button" onClick={() => marcar(c.id)} className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-bold text-vivo hover:bg-vivo/10"><Check className="size-4" />Resolveu</button>}
-        <span className="ml-auto"><Denunciar alvo={`c:${c.id}`} /></span>
+        <span className="ml-auto flex items-center gap-0.5"><AcoesComentario c={c} editar={() => setEditando(true)} /><Denunciar alvo={`c:${c.id}`} /></span>
       </div>
       {respondendo && <div className="mt-3"><Resposta topico={topico.id} pai={c.id} aoEnviar={() => setRespondendo(false)} autoFoco /></div>}
     </article>

@@ -91,6 +91,8 @@
   .prosa-post { font-size: 1rem; line-height: 1.65; }
   .prosa-post > * + * { margin-top: .8em; }
   .prosa-post > div > * + * { margin-top: .8em; }
+  .prosa-post a.mencao { color: var(--color-alerta); font-weight: 700; text-decoration: none; }
+  .prosa-post a.mencao:hover { text-decoration: underline; }
 }
 
 /* ---------- atmosfera de Knox County (só na landing) ---------- */

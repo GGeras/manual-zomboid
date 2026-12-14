@@ -22,6 +22,7 @@ export const ANIMACOES = {
   sumirAosPoucos: { nome: 'Personagem some aos poucos ao entrar no mato', ep: '36', cena: 0, de: 0, ate: .55, uso: 'ir embora sem sumir de uma vez no quadro' },
   luzSandbox: { nome: 'Luz e sombra da Sandbox no vídeo: piso e parede recebem a luz da cena e a sombra real do personagem e dos objetos (céu do cômodo + sol)', ep: '46', cena: 0, uso: 'cenas internas com cenário em sprite (casaDentro etc.): troca o chapado pela luz da Sandbox' },
   setaObjeto: { nome: 'Seta âmbar balançando em cima do objeto de que a fala trata, seguindo-o na tela', ep: '46', cena: 0, uso: 'objeto pequeno no quadro do celular (pote na bancada, item na mesa)' },
+  pesAcimaModais: { nome: 'Câmera desce o que falta para os pés do personagem nunca ficarem atrás das modais (raiz acima de y 1248)', ep: '46', cena: 5, uso: 'padrão de todo episódio com modais na faixa de baixo (H.modal): chamar a cada quadro depois da tomada' },
 };
 
 // ---------- abertura (04/12, Jose: "deve ser o mesmo take dos anteriores" e "a animação do zombie antiga deve ser fluida"): o MESMO take
@@ -424,4 +425,13 @@ export function setaObjeto(cor = '#ffb020') {
     const b = new THREE.Box3().setFromObject(o), v = new THREE.Vector3((b.min.x + b.max.x) / 2, b.max.y + .06, (b.min.z + b.max.z) / 2).project(cam);
     const x = GL.offsetLeft + (v.x + 1) / 2 * GL.clientWidth, y = GL.offsetTop + (1 - v.y) / 2 * GL.clientHeight, entra = clamp(lf / 8), bob = Math.sin(lf / 5) * 9;
     el.style.display = 'block'; el.style.opacity = entra; el.style.transform = `translate(${x - 29}px, ${y - 64 + bob - (1 - entra) * 30}px)`; };
+}
+
+// ---------- pés acima das modais (14/12, padrão do EP46): modais na faixa y 1285–1545 (H.modal no ep-core.js) ----------
+// Depois da tomada, se a raiz do personagem (os pés) cai abaixo de max na tela (andando, ou num móvel mais perto da câmera que o alvo),
+// a câmera desce o que falta; parado no lugar certo nada muda. Uso: run(TOMADAS.map(fn => (lf, f, len, c) => { fn(lf, f, len, c); pesAcimaModais(); }))
+export function pesAcimaModais(alvo = S.g, max = 1248) {
+  cam.updateMatrixWorld(); const v = alvo.getWorldPosition(new THREE.Vector3()).project(cam), py = (1 - v.y) / 2 * 1920;
+  if (py <= max) return 0; const up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), d = py - max;
+  cam.position.addScaledVector(up, -d * (cam.top - cam.bottom) / cam.zoom / 1920); cam.updateMatrixWorld(); return d;
 }

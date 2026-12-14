@@ -36,7 +36,7 @@ Complementam `canal/processo/11-regras-roteiro-e-pipeline.md` e `canal/criterios
 
 
 ## 4. Modais e telas explicativas
-- **Padrão único de tamanho e hierarquia** para ícone, nome, número e rótulo, igual em todas as modais do vídeo.
+- **Padrão único de tamanho e hierarquia** para ícone, nome, número e rótulo, igual em todas as modais do vídeo. O padrão é o kit `H.modal` (`projeto/ep-core.js`, saiu do EP46): faixa de baixo y 1285–1545, pés do personagem acima (`pesAcimaModais()`). Regra completa: `canal/processo/11-regras-roteiro-e-pipeline.md` seção 4.2.
 - **Título sempre com ícone certo**, do item ou estação que o título nomeia; o ícone do item é o do próprio item (ex.: o ingrediente que vem dentro de um recipiente mostra o recipiente).
 - **Ícone recortado pela área visível real do sprite**, não pelo retângulo salvo.
 - **Completa quando aparece:** nada que a explicação precise entra depois do take acabar.

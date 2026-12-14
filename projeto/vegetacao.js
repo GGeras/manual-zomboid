@@ -4,9 +4,10 @@
 //   toco(C, i, j, esp, { k, neve })                 -> toco da árvore grande (JUMBOXL 12..16)
 //   planta(C, i, j, cultura, estado, estagio)       -> canteiro do jogo (sprite da cultura no estado/estágio, como getSpriteName)
 //   previaVegetacao(nome)                           -> prévia do item vegetacao.<nome> do catálogo (catalogo-prev.js)
+//   { d3: true } em arvoreEspecie/toco/planta, e cruzadas(C, i, j, nomes): o mesmo desenho do jogo em placas cruzadas (3D, Sandbox)
 // Estágios das árvores (NatureTrees.init): muda = 0/1, normal = 2/3 (tileset e_<esp>_1), JUMBO = 0/1, XL/XXL = 0 (ou 6).
 // Copa por estação (só as que perdem folha): primavera, verão, fim do verão, outono = ErosionSeason 1..4. Neve = sprite de neve (ErosionIceQueen).
-import { setCam, S, scene } from './engine.js';
+import { THREE, setCam, S, scene } from './engine.js';
 import * as CEN from './cenarios.js';
 import { cena, hasTile } from './tiles.js';
 import VEG from './assets/tiles/vegetacao.js';
@@ -14,6 +15,16 @@ export { VEG };
 
 export const ESTACOES = ['primavera', 'verao', 'fimVerao', 'outono'];
 const TAM = { muda: ['', 0], normal: ['', 2], jumbo: ['JUMBO', 0], xl: ['JUMBOXL', 0], xxl: ['JUMBOXXL', 0] };
+
+// 3D (revisão 14/12, Bruno: "faça o mesmo para toda a vegetação", depois da árvore 3D aprovada): cada desenho do jogo em placas cruzadas
+// (C.cruzada; a 1ª camada em 2 placas a 0° e 90°, as de cima em 3 giradas 15°, nunca no plano da de baixo), num grupo com a origem no pé
+export function cruzadas(C, i, j, nomes, o = {}) {
+  const g = new THREE.Group();
+  nomes.forEach((n, q) => g.add(C.cruzada(n, 0, 0, { ...o, n: q ? 3 : (o.n || 2), ry: (o.ry || 0) + (q ? Math.PI / 12 : 0) })));
+  g.position.set(i, 0, j); C.G.add(g); return g;
+}
+// grupos de vegetação em pé que viram 3D (o resto é chão, parede, varal, lixo: segue o desenho chapado do jogo)
+export const VEG3D = new Set(['f_bushes_1', 'f_bushes_2', 'f_flowerbed_1', 'jardinagem', 'plantio_outros', 'vegetation_foliage_01', 'vegetation_ornamental_01', 'd_plants_1', 'tocos']);
 
 // nomes dos sprites da árvore (base e camada de cima), na ordem de desenho
 export function spritesArvore(esp, o = {}) {
@@ -27,14 +38,17 @@ export function spritesArvore(esp, o = {}) {
   return [p + base, p + (big ? 6 * k + 2 + e : jb ? 4 + 2 * e + k : 8 + 4 * e + s0 + k)];
 }
 export function arvoreEspecie(C, i, j, esp, o = {}) {
-  return spritesArvore(esp, o).filter(hasTile).map((n, q) => C.placa(n, i, j, { fz: .5 + q * .03 }));
+  const ns = spritesArvore(esp, o).filter(hasTile);
+  if (o.d3) return [cruzadas(C, i, j, ns)];
+  return ns.map((n, q) => C.placa(n, i, j, { fz: .5 + q * .03 }));
 }
 export function toco(C, i, j, esp, o = {}) {
   const n = 'e_' + esp + 'JUMBOXL_1_' + (o.neve ? [13, 16][o.k || 0] : [12, 15, 14][o.k || 0]);
-  return hasTile(n) ? C.placa(n, i, j, { fz: .5 }) : null;
+  return hasTile(n) ? (o.d3 ? cruzadas(C, i, j, [n]) : C.placa(n, i, j, { fz: .5 })) : null;
 }
 const EST = ['saudavel', 'doente', 'morrendo', 'morto', 'pisoteado'];
-export function planta(C, i, j, cultura, estado = 'saudavel', estagio = 0) {
+export function planta(C, i, j, cultura, estado = 'saudavel', estagio = 0, o = {}) {
+  if (o.d3) return cruzadas(C, i, j, [VEG.plantio[cultura].estados[estado][estagio]]);
   return C.placa(VEG.plantio[cultura].estados[estado][estagio], i, j, { fz: .66 });   // fz da horta (EP28): o sulco não afunda no chão
 }
 
@@ -48,6 +62,8 @@ const PISOS = { grama: CEN.PISO.grama, terra: ['blends_natural_01_96', 'blends_n
   calcada: CEN.PISO.calcada, asfalto: CEN.PISO.asfalto };
 const base = (piso, r = 14) => { const C = cena(LX, LZ); C.chao(PISOS[piso] || PISOS.grama, -r, -r, r, r, { seed: 7 }); return C; };
 // sem o personagem e sem a névoa do motor (a vista larga escurecia o alto e o pé da tela; mesmo recurso do mapa do EP11)
+// prévia 3D: as peças giram no lugar (uma volta na prévia), para ver que são 3D
+const gira = (gs, f, FR) => gs.forEach(g => { if (g) g.rotation.y = f / FR * Math.PI * 2; });
 const esconde = () => { S.g.visible = false; scene.fog.near = 3000; scene.fog.far = 4000; };
 
 // plantio: uma cultura por item. Os estágios lado a lado na horta (terra), em duas fileiras (1º estágio no fundo à esquerda,
@@ -58,10 +74,10 @@ function previaPlantio(cultura) {
   for (let k = 0; k < n; k++) { const a = k % m - Math.floor((m - 1) / 2), b = Math.floor(k / m) * 4; POS.push([a + b, b - a]); }   // (a, b) -> ladrilho: 128 px na tela por coluna, 270 px por fileira
   const I = POS.map(p => p[0]), J = POS.map(p => p[1]);
   C.chao(PISOS.terra, Math.min(...I) - 1, Math.min(...J) - 1, Math.max(...I) + 1, Math.max(...J) + 1, { y: .018, seed: 4 });   // a horta em terra (como os canteiros do EP28)
-  const camadas = EST.map(e => P.estados[e].map((spr, k) => C.placa(spr, POS[k][0], POS[k][1], { fz: .66 })));
+  const camadas = EST.map(e => P.estados[e].map((spr, k) => cruzadas(C, POS[k][0], POS[k][1], [spr])));
   const FR = 24 * EST.length;
   return { FR, render: f => { esconde(); const q = Math.min(EST.length - 1, Math.floor(f / 24));
-    camadas.forEach((l, k) => l.forEach(mm => { mm.visible = k === q; }));
+    camadas.forEach((l, k) => l.forEach(mm => { mm.visible = k === q; })); gira(camadas[q], f, FR);
     CEN.tileLuz('#ffffff'); C.show(); camera(64 * ((m - 1) % 2), 135 - 60, 640 + 128 * Math.max(0, m - 4)); } };
 }
 
@@ -70,11 +86,11 @@ function previaArvore(esp) {
   const A = VEG.arvores[esp]; if (!A) return null;
   const C = base('grama', 22), FASES = A.sempreVerde ? ['verao', 'neve'] : [...ESTACOES, 'inverno', 'neve'];
   const POS = [['xxl', 0, -330], ['xl', -260, -80], ['jumbo', 260, -40], ['normal', -110, 170], ['muda', 110, 200]];
-  const camadas = FASES.map(est => POS.flatMap(([tam, X, Y]) => { const p = chao(X, Y); return arvoreEspecie(C, p.i, p.j, esp, { tam, est }); }));
-  const TOC = [[-250, 250, 0], [-20, 300, 1], [220, 260, 2]].map(([X, Y, k]) => { const p = chao(X, Y); return [toco(C, p.i, p.j, esp, { k }), toco(C, p.i, p.j, esp, { k, neve: true })]; });
+  const camadas = FASES.map(est => POS.flatMap(([tam, X, Y]) => { const p = chao(X, Y); return arvoreEspecie(C, p.i, p.j, esp, { tam, est, d3: true }); }));
+  const TOC = [[-250, 250, 0], [-20, 300, 1], [220, 260, 2]].map(([X, Y, k]) => { const p = chao(X, Y); return [toco(C, p.i, p.j, esp, { k, d3: true }), toco(C, p.i, p.j, esp, { k, neve: true, d3: true })]; });
   const FR = 120, por = FR / FASES.length;
   return { FR, render: f => { esconde(); const q = Math.min(FASES.length - 1, Math.floor(f / por));
-    camadas.forEach((l, k) => l.forEach(m => { m.visible = k === q; }));
+    camadas.forEach((l, k) => l.forEach(m => { m.visible = k === q; })); gira([...camadas[q], ...TOC.flat()], f, FR);
     TOC.forEach(([a, b]) => { const neve = FASES[q] === 'neve'; if (a) a.visible = !neve || !b; if (b) b.visible = neve; });
     CEN.tileLuz('#ffffff'); C.show(); camera(0, -380, 1180); } };
 }
@@ -83,13 +99,13 @@ function previaArvore(esp) {
 // Desenho preso na parede (WallOverlay) vai sobre um canto de parede do jogo (walls_exterior_house_01_34), 3 x 4 por página (a parede é alta).
 function previaGrupo(id) {
   const G = VEG.grupos[id]; if (!G) return null;
-  const C = base(G.chao), lista = G.sprites.filter(([n]) => hasTile(n)), pags = [];
+  const C = base(G.chao), lista = G.sprites.filter(([n]) => hasTile(n)), pags = [], d3 = VEG3D.has(id);
   const par = lista.some(([, t]) => t === 'parede'), NC = par ? 3 : 4, NL = par ? 4 : 5, DX = par ? 220 : 150, DY = par ? 290 : 200, POR = NC * NL;
   lista.forEach(([n, tipo], k) => { const q = k % POR, X = (q % NC - (NC - 1) / 2) * DX, Y = (Math.floor(q / NC) - (NL - 1) / 2) * DY + (par ? 120 : 60), p = chao(X, Y), ms = [];
     if (tipo === 'parede') ms.push(C.placa('walls_exterior_house_01_34', p.i, p.j, { fz: .5 }));
-    ms.push(C.placa(n, p.i, p.j, { fz: tipo === 'parede' ? .53 : .5 })); (pags[Math.floor(k / POR)] ||= []).push(...ms); });
+    ms.push(d3 && tipo !== 'parede' ? cruzadas(C, p.i, p.j, [n]) : C.placa(n, p.i, p.j, { fz: tipo === 'parede' ? .53 : .5 })); (pags[Math.floor(k / POR)] ||= []).push(...ms); });
   const FR = 30 * Math.max(1, pags.length);
-  return { FR, render: f => { esconde(); const q = Math.min(pags.length - 1, Math.floor(f / 30)); pags.forEach((l, k) => l.forEach(m => { m.visible = k === q; }));
+  return { FR, render: f => { esconde(); const q = Math.min(pags.length - 1, Math.floor(f / 30)); pags.forEach((l, k) => l.forEach(m => { m.visible = k === q; })); if (d3) gira(pags[q], f % 30, 30);
     CEN.tileLuz('#ffffff'); C.show(); camera(0, -40, par ? 760 : 700); } };
 }
 
