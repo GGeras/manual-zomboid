@@ -49,7 +49,7 @@ window.EP = {
     // linha de valor dentro do quadro (XP, quantidade), entra 6 quadros depois do ícone, na cor do valor
     const valor = (id, html, at, cor) => { const v = document.createElement('div'); v.id = id + 'v'; v.innerHTML = html;
       v.style.cssText = `margin-top:8px;padding:3px 14px;border-radius:6px;font:800 30px/1.1 var(--mono);letter-spacing:1px;white-space:nowrap;color:#0d0b0b;background:${cor}`;
-      document.getElementById(id).appendChild(v); M.enter('#' + v.id, { at: at + 6, frames: 8, ease: 'crashIn', from: { scale: 2, y: 10 } }); return v.id; };
+      document.getElementById(id).appendChild(v); M.enter('#' + v.id, { at: at + 6, frames: 8, ease: 'snapSettle', from: { scale: .4, y: 10 } }); return v.id; };
     // quadro só de texto, do mesmo tamanho do quadro de item (passo de um processo ou número grande)
     const caixa = (k, html, at, left, size, cor = 'var(--bone)') => H.chip(k, html, at, `left:${left}px;top:1285px;width:${size}px;height:${ALT}px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:10px;color:${cor};border-color:${cor}`);
     const seta = (k, at, x) => H.chip(k, '›', at, `left:${x - 22}px;top:${1285 + ALT / 2 - 34}px;width:44px;padding:8px 0;text-align:center;font-size:44px;background:none;border:none;color:var(--bone)`);
