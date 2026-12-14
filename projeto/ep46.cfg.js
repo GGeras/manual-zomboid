@@ -1,4 +1,4 @@
-// EP 46 — Pote aberto (B42.22) — RASCUNHO v1 (14/12/2026). Lugar: casaDentro(), cozinha (nicho "Interior da casa").
+// EP 46 — Pote aberto (B42.22) — RASCUNHO v2 (14/12/2026). Lugar: casaDentro(), cozinha (nicho "Interior da casa").
 // Montado só das fontes atuais (roteiros/ep46-pote-aberto.md, info-validada/conservas.md). Voz provisória (Piper): o previa.bat refaz T e END.
 const LAB = 'PROJECT ZOMBOID · <b>CONSERVAS</b>';
 window.EP = {
@@ -23,36 +23,47 @@ window.EP = {
   ],
   extras(H) {
     const { F, C, M, el } = H, fr = (i, k = 0) => Math.round(F[i] + (F[i + 1] !== undefined ? (F[i + 1] - F[i]) : 200) * k);
-    // barra de dias: segmentos coloridos (fresco verde, passado amarelo, podre vermelho), um por dia ou por trecho
-    const dias = (k, rot, segs, at, top) => { const id = 'd' + k + '_' + top, w = 760, tot = segs.reduce((a, s) => a + s[0], 0);
-      const box = el('div', null, `<div style="font:800 40px/1 Inter,sans-serif;color:var(--bone);margin-bottom:12px;text-shadow:0 3px 10px #000">${rot}</div><div style="display:flex;height:44px;border:4px solid #0d0b0b;border-radius:10px;overflow:hidden;background:#0d0b0b">` +
-        segs.map(([n, cor, t], i) => `<i id="${id}s${i}" style="display:block;width:${Math.round(w * n / tot)}px;background:${cor};transform-origin:left center;font:800 26px/44px Inter,sans-serif;color:#0d0b0b;text-align:center;font-style:normal">${t || ''}</i>`).join('') + '</div>', H.sc(k), `position:absolute;left:160px;top:${top}px;width:${w + 8}px`); box.id = id;
-      M.enter('#' + id, { at, frames: 9, ease: 'snapSettle', from: { y: 30 } });
-      segs.forEach((s, i) => M.kf(`#${id}s${i}`, 'scaleX', [[at + 4 + i * 8, 0], [at + 14 + i * 8, 1, 'softLand']])); return id; };
+    // Faixa das modais: y 1285–1545 (abaixo dos pés dele, acima da descrição do app). Padrão único: quadro escuro centralizado, rótulo 34 px.
+    const CX = 'left:0;right:0;margin:0 auto;width:max-content;max-width:980px;text-align:center;white-space:nowrap;box-sizing:border-box;';
+    const chip = (k, html, at, top, cor) => H.chip(k, html, at, CX + `top:${top}px` + (cor ? `;color:${cor}` : ''));
+    // barra de dias: segmentos coloridos (fresco verde, passado amarelo, podre vermelho), proporcionais aos dias
+    const dias = (k, rot, segs, at, top) => { const w = 640, tot = segs.reduce((a, s) => a + s[0], 0);
+      const id = H.chip(k, `<div style="margin-bottom:8px;font-size:30px">${rot}</div><div style="display:flex;height:30px;border-radius:6px;overflow:hidden;background:#0d0b0b">` +
+        segs.map(([n, cor, t], i) => `<i data-s="${i}" style="display:block;width:${Math.round(w * n / tot)}px;background:${cor};transform-origin:left center;font:800 20px/30px Inter,sans-serif;letter-spacing:0;color:#0d0b0b;text-align:center;font-style:normal">${t || ''}</i>`).join('') + '</div>', at, CX + `top:${top}px;width:${w + 50}px;padding:12px 22px 14px`);
+      document.querySelectorAll('#' + id + ' i').forEach((e, i) => { e.id = id + 's' + i; M.kf('#' + e.id, 'scaleX', [[at + 4 + i * 8, 0], [at + 14 + i * 8, 1, 'softLand']]); }); return id; };
+    // ícone do jogo com o nome oficial numa linha só, todos do mesmo tamanho
+    const item = (k, nome, at, n = 0, de = 1, tag) => { const sz = 250, gap = 30, x0 = Math.round((1080 - (de * sz + (de - 1) * gap)) / 2);
+      const id = H.item(k, nome, tag, at, { left: x0 + n * (sz + gap), top: 1285, size: sz }); const b = document.querySelector('#' + id + ' b'); if (b) b.style.cssText += ';font-size:22px;white-space:nowrap';
+      const im = document.querySelector('#' + id + ' img'); im.style.width = im.style.height = '120px'; return id; };
+    const selo = (k, txt, at, top, ok) => { const id = H.stamp(k, txt, at, top, ok); document.getElementById(id).style.cssText += ';font-size:52px;white-space:nowrap'; return id; };
     const V = '#8fe04a', A = '#ffb020', R = '#e0263f';
     // 0: 730 dias → 2 dias
-    H.stamp(0, 'ABERTO: 2 DIAS', fr(0, .62), 1430);
-    // 1: pote fechado
-    H.item(1, 'Base.CannedTomato', null, fr(1, .25), { left: 465, top: 1380 });
+    selo(0, 'ABERTO: 2 DIAS', fr(0, .5), 1370);
+    // 1: pote fechado que foi ao fogo
+    item(1, 'Base.CannedTomato', fr(1, .2));
+    chip(1, 'FOI AO FOGO', fr(1, .62), 1478, V);
     // 2: receita do jogo
-    H.chip(2, 'ABRIR POTE DE CONSERVA', fr(2, .5), 'top:1440px');
+    chip(2, 'ABRIR POTE DE CONSERVA', fr(2, .45), 1380);
     // 3: 2 dias fresco, podre no 4º
-    dias(3, 'POTE ABERTO', [[2, V, 'FRESCO · 2 DIAS'], [2, A, ''], [.5, R, 'PODRE']], fr(3, .3), 1400);
+    dias(3, 'POTE ABERTO', [[2, V, 'FRESCO · 2 DIAS'], [2, A, ''], [1, R, 'PODRE']], fr(3, .25), 1300);
+    selo(3, 'DIA 4: PODRE', fr(3, .72), 1450);
     // 4: tomate cru 12 × pote aberto 4
-    dias(4, 'TOMATE CRU · PODRE EM 12 DIAS', [[12, V, '']], F[4] + 14, 1340);
-    dias(4, 'POTE ABERTO · PODRE EM 4 DIAS', [[4, R, ''], [8, 'rgba(0,0,0,0)', '']], F[4] + 30, 1500);
+    dias(4, 'TOMATE CRU · PODRE EM 12 DIAS', [[12, V, '']], fr(4, .12), 1285);
+    dias(4, 'POTE ABERTO · PODRE EM 4 DIAS', [[4, R, ''], [8, 'rgba(0,0,0,0)', '']], fr(4, .52), 1412);
     // 5: 4 tomates em 1 pote
-    H.items(5, [0, 1, 2, 3].map(n => ['Base.Tomato', n === 3 ? '×4' : '', fr(5, .34) + n * 5]), { top: 1380, size: 130 });
-    H.chip(5, 'FOME E CALORIAS DOS 4', fr(5, .66), 'top:1570px');
+    item(5, 'Base.Tomato', fr(5, .3), 0, 2, '4 TOMATES'); item(5, 'Base.CannedTomato', fr(5, .42), 1, 2);
+    chip(5, 'FOME E CALORIAS DOS 4', fr(5, .68), 1478, V);
+    // 6: só na hora de comer
+    chip(6, 'SÓ NA HORA DE COMER', fr(6, .5), 1380);
     // 7: tampa e pote voltam
-    H.items(7, [['Base.JarLid', null, fr(7, .32)], ['Base.EmptyJar', null, fr(7, .7)]], { top: 1380 });
+    item(7, 'Base.JarLid', fr(7, .28), 0, 2); item(7, 'Base.EmptyJar', fr(7, .62), 1, 2);
     // 8: Culinária ↑ chance ↓
-    H.item(8, 'Base.JarLid', null, F[8] + 12, { left: 465, top: 1340 });
-    H.chip(8, 'CULINÁRIA ↑ · CHANCE DE GASTAR ↓', fr(8, .55), 'top:1570px;font-size:38px');
+    item(8, 'Base.JarLid', fr(8, .1));
+    chip(8, 'CULINÁRIA ↑ · CHANCE DE GASTAR ↓', fr(8, .55), 1478);
     // 9: sem fogo × com fogo
-    dias(9, 'SEM FOGO · FRESCO 30 · PODRE EM 60', [[30, V, ''], [30, A, ''], [4, R, '']], fr(9, .3), 1340);
-    H.chip(9, 'COM FOGO: FRESCO 730 DIAS', fr(9, .75), 'top:1520px;color:#8fe04a');
+    dias(9, 'SEM FOGO · PODRE EM 60 DIAS', [[30, V, '30'], [30, A, '60'], [6, R, '']], fr(9, .2), 1290);
+    chip(9, 'COM FOGO: FRESCO 730 DIAS', fr(9, .66), 1440, V);
     // 10: chamada
-    H.chip(10, 'MANDA PRA QUEM DEIXA APODRECER', fr(10, .5), 'top:1440px;font-size:38px');
+    chip(10, 'MANDA PRA QUEM DEIXA APODRECER', fr(10, .45), 1380);
   },
 };

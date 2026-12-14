@@ -6,7 +6,7 @@ status: rascunho
 nicho: Abate e esquartejar
 build: B42.22
 fatos: [aba-nivel-corte, aba-nivel-quantidade, aba-xp]
-video: rascunho v1 (14/12); voz provisória
+video: rascunho v2 (14/12); voz provisória
 ---
 
 # EP 47 — Corte Ruim · ROTEIRO v1 (rascunho, 14/12/2026)
