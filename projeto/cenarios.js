@@ -63,7 +63,7 @@ export function casaFora(C, i0, i1, j0, j1, o = {}) { const P = PAR[o.parede || 
 }
 // telhado de duas águas (revisão 04/12, 2ª, Jose: "adicionar telhado à cabana"): o casaFora só tampa a caixa com um piso plano. Cumeeira ao
 // longo de x, beiral de 0,18, tábuas escuras em faixas e as empenas (triângulos) com a mesma cor das toras. Telhado do jogo (roofs_*) ainda não extraído.
-function telhadoDuasAguas(C, i0, i1, j0, j1, cor) { const G = C.G, x0 = C.x(i0) - G.position.x - .5 - .18, x1 = C.x(i1) - G.position.x + .5 + .18;
+export function telhadoDuasAguas(C, i0, i1, j0, j1, cor) { const G = C.G, x0 = C.x(i0) - G.position.x - .5 - .18, x1 = C.x(i1) - G.position.x + .5 + .18;
   const z0 = C.z(j0) - G.position.z - .5, z1 = C.z(j1) - G.position.z + .5, zm = (z0 + z1) / 2, y0 = WALL_H + .02, h = .85, b = .18;
   const tab = document.createElement('canvas'); tab.width = 64; tab.height = 256; const x = tab.getContext('2d'); const c = new THREE.Color(cor);
   for (let k = 0; k < 16; k++) { const v = .82 + ((k * 37) % 7) / 30; x.fillStyle = '#' + c.clone().multiplyScalar(v).getHexString(); x.fillRect(0, k * 16, 64, 15); x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(0, k * 16 + 15, 64, 1); }
