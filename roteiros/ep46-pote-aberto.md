@@ -6,7 +6,7 @@ status: rascunho
 nicho: Interior da casa
 build: B42.22
 fatos: [cons-receita, cons-cozido, cons-abrir, cons-vegetais, cons-geladeira, cons-congelado, cons-quantidade, cons-soma, cons-tampa, cons-sem-fogo]
-video: rascunho v6 (14/12); voz provisória
+video: rascunho v7 (14/12); voz provisória
 ---
 
 # EP 46 — Pote aberto · ROTEIRO v1 (rascunho, 14/12/2026)
@@ -67,3 +67,8 @@ Pauta: terça 15/12, 12h (`canal/pauta-semana-2026-12-15.md`). Objetivo: compart
 - **Luz e sombra da Sandbox** (`animacoes.js luzSandbox`): piso e parede recebem a luz da cena e a sombra real do personagem; sol da janela (fundo à esquerda), céu da cozinha 0,3. Móvel em sprite fica como era (a caixa de projeção dele torceria a sombra).
 - **Panela do fogão** só no EP46: a do cenário tinha 0,69 m e a face de dentro sem desenho; agora a mesma malha do jogo com 0,30 m, na boca da frente, com sombra. Perguntar ao Jose se corrige no `casaDentro()` (cenário travado).
 - **Seta no pote** (`animacoes.js setaObjeto`, melhoria extra): nas cenas 0, 2, 3 e 4 uma seta âmbar balança em cima do pote de que a fala trata.
+
+### Rascunho v7 (14/12, Bruno: "refinar tudo que já existe")
+- Abertura nova `aberturaFogueira` v14 (PR 273).
+- Pés nunca atrás das modais: se ele anda ou fica mais perto da câmera (geladeira), a câmera desce o que falta.
+- Borda dos móveis em sprite sem degrau (alphaToCoverage); ✕/✓ desenhados dentro do cartão; sombra nos ícones; seta do pote mais viva.

@@ -1,7 +1,7 @@
 // EP 46 — Pote aberto — cenas 3D (rascunho v6, 14/12/2026: luz e sombra da Sandbox (animacoes.js luzSandbox), panela do fogão no tamanho do jogo, câmera mais perto, vitrine das 10 conservas na cena 9. v5: faca assentada no meio do tampo, geladeira e congelador nas cenas 5–7, come do pote com a animação do jogo sem talher: s_drink). Lugar: casaDentro(), a COZINHA (bancadas em i 6 e 7, fogão em i 8, geladeira em i 9, linha j 0).
 // Objetos = malhas do jogo do catálogo (objeto.jarfood*_ground, jarfoodred_open, tomato_ground, lidjar, jarglass_ground), na altura do tampo da bancada.
 // Personagem padrão, sem peça extra. Cada cena começa onde a anterior parou (ele não sai da frente da bancada).
-import { THREE, PZ, pose, S, Z, light, scene, U, sun } from './engine.js';
+import { THREE, PZ, pose, S, Z, light, scene, U, sun, cam } from './engine.js';
 import { run } from './ep3d.js';
 import { casaDentro, solto, tileLuz, camOn, clima, clarao } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura, luzSandbox, setaObjeto } from './animacoes.js';
@@ -43,7 +43,7 @@ const mostra = (...ns) => Object.entries(OBJ).forEach(([n, g]) => { g.visible = 
 
 const dentro = () => { clima('', 0); clarao(0); light('dawn'); KC.show();
   scene.traverse(o => { if (o.isHemisphereLight) { o.intensity = 2.0; o.color.set('#c8d0dc'); o.groundColor.set('#34302c'); } if (o.isDirectionalLight) { o.intensity = 2.6; o.color.set('#ffe2b8'); } });
-  tileLuz('#f0f0f0'); luzSandbox(KC.G, { ceu: CEU }); Z.forEach(z => { z.g.visible = false; }); S.bat.visible = false; S.hammer.visible = false; S.posClip = null; };
+  tileLuz('#f0f0f0'); luzSandbox(KC.G, { ceu: CEU }); liso(KC.G); Z.forEach(z => { z.g.visible = false; }); S.bat.visible = false; S.hammer.visible = false; S.posClip = null; };
 const PX = 6.55, PZ0 = .92, P = K(PX, PZ0);       // ele em frente à bancada, ao lado do pote (a ~0,85 m, ao alcance da mão), fora da caixa do móvel (regra 4.6)
 const M = K(PX + (7.0 - PX) * .8, PZ0 + (.2 - PZ0) * .8);   // centro do quadro puxado para o pote: os potes no meio da tela, ele inteiro ao lado
 const CAMV = Math.PI / 4, RY_B = Math.atan2(K(MX, MZ).x - P.x, K(MX, MZ).z - P.z);   // de frente para a câmera · virado para o pote
@@ -123,5 +123,14 @@ const sol = () => { sun.position.copy(sun.target.position).add(SOL); sun.intensi
   if (!DISCO) scene.traverse(o => { if (!DISCO && o.isMesh && o.geometry.type === 'CircleGeometry' && o.material.transparent && Math.hypot(o.getWorldPosition(new THREE.Vector3()).x - S.g.position.x, o.getWorldPosition(new THREE.Vector3()).z - S.g.position.z) < .3) DISCO = o; });
   if (DISCO) DISCO.material.opacity = .14; };
 // SETA (v6, animacoes.js setaObjeto): nas cenas em que a fala é sobre o pote da bancada, uma seta âmbar balança em cima dele
+// borda lisa (v7): o recorte do desenho do jogo (alphaTest) saía em degrau na borda do tampo, do fogão e da geladeira; com
+// alphaToCoverage o antisserrilhado da tela suaviza a borda sem mudar o desenho
+const LISO = new WeakSet(), liso = g => g.traverse(m => { const t = m.material; if (!m.isMesh || !t || Array.isArray(t) || LISO.has(t) || !(t.alphaTest > 0)) return;
+  t.alphaToCoverage = true; t.needsUpdate = true; LISO.add(t); });
+// pés nunca atrás das modais (v7): depois da tomada, se a raiz do personagem cai abaixo de PE_MAX na tela (andando, ou na geladeira,
+// onde ele fica mais perto da câmera que o alvo), a câmera desce o que falta; parado no lugar certo nada muda
+const PE_MAX = 1248, pe = () => { cam.updateMatrixWorld(); const v = S.g.getWorldPosition(new THREE.Vector3()).project(cam), py = (1 - v.y) / 2 * 1920;
+  if (py <= PE_MAX) return; const up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+  cam.position.addScaledVector(up, -(py - PE_MAX) * (cam.top - cam.bottom) / cam.zoom / 1920); cam.updateMatrixWorld(); };
 const SETA_EM = { 0: 'fechado', 2: 'fechado', 3: 'aberto', 4: 'aberto' }, seta0 = setaObjeto(), seta = (k, lf) => seta0(OBJ[SETA_EM[k]] || null, lf);
-run(TOMADAS.map((fn, k) => (lf, f, len, c) => { dentro(); fn(lf, f, len, c); sol(); seta(k, lf); }));
+run(TOMADAS.map((fn, k) => (lf, f, len, c) => { dentro(); fn(lf, f, len, c); pe(); sol(); seta(k, lf); }));

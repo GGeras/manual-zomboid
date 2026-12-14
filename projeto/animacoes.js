@@ -414,12 +414,12 @@ export function luzSandbox(grupo, o = {}) {
 }
 
 // ---------- seta no objeto (14/12): o assunto pequeno no quadro do celular ganha uma seta âmbar que balança em cima dele ----------
-// Fica logo depois da tela 3D no DOM (títulos e modais desenham por cima) e segue o objeto pela câmera. Uso:
+// Fica depois da tela 3D e do degradê do título no DOM (títulos e modais desenham por cima) e segue o objeto pela câmera. Uso:
 //   const seta = setaObjeto();  ... a cada quadro: seta(objeto3D ou null, quadro da cena)
 export function setaObjeto(cor = '#ffb020') {
   const GL = document.getElementById('gl'), el = document.createElement('div'); el.textContent = '▼';
   el.style.cssText = `position:absolute;left:0;top:0;pointer-events:none;font:900 58px/1 Inter,sans-serif;color:${cor};text-shadow:0 3px 10px #000,0 0 2px #000;display:none`;
-  GL.after(el);
+  (document.getElementById('shade') || GL).after(el);   // depois do degradê do título: a seta não escurece
   return (o, lf) => { if (!o || !o.visible) { el.style.display = 'none'; return; }
     const b = new THREE.Box3().setFromObject(o), v = new THREE.Vector3((b.min.x + b.max.x) / 2, b.max.y + .06, (b.min.z + b.max.z) / 2).project(cam);
     const x = GL.offsetLeft + (v.x + 1) / 2 * GL.clientWidth, y = GL.offsetTop + (1 - v.y) / 2 * GL.clientHeight, entra = clamp(lf / 8), bob = Math.sin(lf / 5) * 9;

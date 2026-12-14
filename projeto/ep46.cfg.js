@@ -1,4 +1,4 @@
-// EP 46 — Pote aberto (B42.22) — RASCUNHO v6 (14/12/2026: modais num padrão único, vitrine das 10 conservas na cena 9, título mais alto. v5: geladeira e congelador nas cenas 5–7; modais com ícones, contadores e comparações na mesma escala). Lugar: casaDentro(), cozinha (nicho "Interior da casa").
+// EP 46 — Pote aberto (B42.22) — RASCUNHO v7 (14/12/2026: abertura nova v14, refino: ✕/✓ desenhados, sombra nos ícones, pés nunca atrás das modais, borda lisa nos móveis, seta mais viva. v6: modais num padrão único, vitrine das 10 conservas na cena 9, título mais alto. v5: geladeira e congelador nas cenas 5–7; modais com ícones, contadores e comparações na mesma escala). Lugar: casaDentro(), cozinha (nicho "Interior da casa").
 // Montado só das fontes atuais (roteiros/ep46-pote-aberto.md, info-validada/conservas.md). Voz provisória (Piper): o previa.bat refaz T e END.
 const LAB = 'PROJECT ZOMBOID · <b>CONSERVAS</b>';
 window.EP = {
@@ -36,7 +36,7 @@ window.EP = {
     const V = '#8fe04a', A = '#ffb020', R = '#e0263f', B = '#efe5cf', ICO = 80, TOPO = 1295;
     let nn = 0; const nid = p => 'e46' + p + (nn++);
     const ico = n => { const r = (window.PZ_ITENS || {})[n]; if (!r) throw new Error('item sem ícone: ' + n); return r[0]; };
-    const IMG = (n, sz = ICO) => `<img src="./assets/items/${ico(n)}.png" style="width:${sz}px;height:${sz}px;image-rendering:pixelated;display:block;margin:0 auto">`;
+    const IMG = (n, sz = ICO) => `<img src="./assets/items/${ico(n)}.png" style="width:${sz}px;height:${sz}px;image-rendering:pixelated;display:block;margin:0 auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.6))">`;
     const QUADRO = 'position:absolute;box-sizing:border-box;background:rgba(13,11,11,.88);border:3px solid rgba(239,229,207,.45);border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.55);color:' + B + ';font:800 28px/1.1 var(--mono);letter-spacing:1px;text-align:center;white-space:nowrap;';
     const caixa = (k, html, at, st, from = { y: 30, scale: 1.15 }) => { const id = nid('c');
       el('div', null, html, H.sc(k), QUADRO + st).id = id; M.enter('#' + id, { at, frames: 9, ease: 'snapSettle', from }); return id; };
@@ -67,6 +67,9 @@ window.EP = {
       const b = nn - 1; segs.forEach((s, i) => M.kf('#b' + b + 's' + i, 'scaleX', [[at + 4 + i * 8, 0], [at + 16 + i * 8, 1, 'softLand']])); return id; };
     const selo = (k, txt, at, top) => { const id = H.stamp(k, txt, at, top, false); document.getElementById(id).style.cssText += ';font-size:52px;white-space:nowrap;width:max-content;left:0;right:0;margin:0 auto;padding:14px 30px'; return id; };
     const esconde = (ids, at) => ids.forEach(id => M.hide('#' + id, at));
+    // ✕ e ✓ desenhados (a fonte não tem o glifo grosso: saía fino e torto)
+    const MARCA = (d, cor) => `<svg width="38" height="38" viewBox="0 0 46 46" style="position:static;display:block;margin:0 auto"><path d="${d}" fill="none" stroke="${cor}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const NAO = MARCA('M11 11L35 35M35 11L11 35', R), SIM = MARCA('M8 24L19 35L38 11', V);
     const D = v => v + ' DIAS', TOM = 'Base.CannedTomato', ABE = 'Base.CannedTomato_Open';
 
     // 0: fechado 730 → aberto 2 (o número despenca)
@@ -76,8 +79,8 @@ window.EP = {
     dias(1, 'POTE COZIDO · FRESCO <b style="color:' + V + '">730</b> DIAS', [[730, V, 'FRESCO'], [830, A, '']], fr(1, .12), 1290, TOM);
     { const v = nid('n'); linha(1, `PODRE SÓ NO DIA <b id="${v}" style="color:${R}">0</b>`, fr(1, .55), 1450); conta('#' + v, fr(1, .55) + 6, 0, 1560, null, 26); }
     // 2: fechado não come → abrir
-    fila(2, [{ n: TOM, lab: 'FECHADO', val: '✕', cor: R, borda: R, at: fr(2, .05) }, { s: '→', at: fr(2, .3) }, { n: ABE, lab: 'ABERTO', val: '✓', cor: V, borda: V, at: fr(2, .35) }], 1285, 300);
-    linha(2, 'ABRIR POTE DE CONSERVA', fr(2, .55), 1482);
+    fila(2, [{ n: TOM, lab: 'FECHADO', val: NAO, borda: R, at: fr(2, .05) }, { s: '→', at: fr(2, .3) }, { n: ABE, lab: 'ABERTO', val: SIM, borda: V, at: fr(2, .35) }], 1285, 300);
+    linha(2, 'ABRIR POTE DE CONSERVA', fr(2, .55), 1488);
     // 3: aberto: 2 dias fresco, podre no 4º (contador de dias)
     { const v = nid('n'); dias(3, `POTE ABERTO · DIA <b id="${v}">0</b>`, [[2, V, 'FRESCO'], [1, A, ''], [1, R, 'PODRE']], fr(3, .2), 1290, ABE); conta('#' + v, fr(3, .3), 0, 4, null, 60); }
     selo(3, 'DIA 4: PODRE', fr(3, .74), 1440);
