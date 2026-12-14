@@ -21,7 +21,7 @@ com as regras de take (`canal/qualidade-de-take.md`). Não repete regra: aponta 
 
 ## 3. Abertura nova: `aberturaFogueira`, "Noite na mata" (proposta, espera a aprovação do Jose)
 - **Ideia:** no apocalipse, quem lê o manual passa a noite vivo. 2 s, só ambientação: ninguém age.
-- **Cenário:** `cenario.sb_acampamentoMata` (aprovado), noite: fogo e brasas, lampião do abrigo, luar, neblina leve.
+- **Cenário:** `cenario.sb_acampamentoMata` (aprovado), noite pelo mapa de luz do jogo (`luzmapa.js`): clarão só do fogo e dos lampiões, relâmpago ao longe, neblina leve. Abrigo coberto e objetos do catálogo (gerador, caixa térmica, rádio, rifle, taco, mala, carros queimados, mais árvores).
 - **Plano 1, geral:** do alto, o acampamento aceso no meio da mata escura. **Plano 2, fogo:** rente ao chão, por entre as chamas, ele lendo o manual e os zumbis parados na borda da luz.
 - **Transição:** o manual (capa com o emblema do canal) fecha sobre a cena e abre no episódio.
 - **Som:** só ambiente do jogo, sem susto: grilos, vento, fogueira, coruja, zumbi ao longe; ar e batida no fechar do manual (`python pipeline/abertura_som.py` → `assets/base/abertura-fogueira.wav`).
