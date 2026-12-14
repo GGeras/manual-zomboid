@@ -304,6 +304,8 @@ if __name__ == '__main__':
     open(os.path.join(PROJ, 'assets', 'pz', 'portas_moveis.js'), 'w', encoding='utf-8', newline='\n').write(
         '// portas_moveis.js — portas e portões 3D do jogo (media/models_X/IsoObject/*.glb, pipeline/pz/add_moveis.py). Não editar à mão.\nexport default '
         + json.dumps(P, separators=(',', ':')) + ';\n')
+    import tapetes   # revisão 14/12: tapete do jogo em peças sem SpriteGridPos = 1 objeto (montado pela emenda do desenho)
+    for anc, ps in tapetes.juntar(objs): print('tapete juntado:', anc, len(ps), 'peças')
     sem_png = [k for k, o in objs.items() if not os.path.exists(os.path.join(TILES, k + '.png'))]
     for k in sem_png: objs.pop(k)
     cab = ['// moveis.js — GERADO por pipeline/pz/add_moveis.py a partir dos arquivos do jogo (não editar à mão; correção manual vai em orient.js, que prevalece).',
