@@ -7,7 +7,200 @@
  "musica": "barricading",
  "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
  "musica_lufs": -33,
- "sfx": [],
+ "sfx": [
+  [
+   "batSwing",
+   {
+    "c": 1,
+    "dt": 1.87
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 1,
+    "dt": 2.07
+   },
+   -13
+  ],
+  [
+   "zombiehit1",
+   {
+    "c": 1,
+    "dt": 2.1
+   },
+   -15
+  ],
+  [
+   "batSwing",
+   {
+    "c": 1,
+    "dt": 4.8
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 1,
+    "dt": 5.0
+   },
+   -13
+  ],
+  [
+   "zombiehit2",
+   {
+    "c": 1,
+    "dt": 5.03
+   },
+   -15
+  ],
+  [
+   "batSwing",
+   {
+    "c": 3,
+    "dt": 2.87
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 3,
+    "dt": 3.07
+   },
+   -13
+  ],
+  [
+   "zombiehit3",
+   {
+    "c": 3,
+    "dt": 3.1
+   },
+   -15
+  ],
+  [
+   "batSwing",
+   {
+    "c": 6,
+    "dt": 1.2
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 6,
+    "dt": 1.4
+   },
+   -13
+  ],
+  [
+   "zombiehit1",
+   {
+    "c": 6,
+    "dt": 1.43
+   },
+   -15
+  ],
+  [
+   "batSwing",
+   {
+    "c": 6,
+    "dt": 2.8
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 6,
+    "dt": 3.0
+   },
+   -13
+  ],
+  [
+   "zombiehit2",
+   {
+    "c": 6,
+    "dt": 3.03
+   },
+   -15
+  ],
+  [
+   "sledgehammer",
+   {
+    "c": 7,
+    "dt": 3.33
+   },
+   -13
+  ],
+  [
+   "sledgehammer",
+   {
+    "c": 7,
+    "dt": 5.87
+   },
+   -12
+  ],
+  [
+   "batSwing",
+   {
+    "c": 10,
+    "dt": 3.13
+   },
+   -16
+  ],
+  [
+   "batSwing",
+   {
+    "c": 11,
+    "dt": 4.13
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 11,
+    "dt": 4.33
+   },
+   -13
+  ],
+  [
+   "zombiehit1",
+   {
+    "c": 11,
+    "dt": 4.36
+   },
+   -15
+  ],
+  [
+   "batSwing",
+   {
+    "c": 11,
+    "dt": 7.33
+   },
+   -16
+  ],
+  [
+   "bathit",
+   {
+    "c": 11,
+    "dt": 7.53
+   },
+   -13
+  ],
+  [
+   "zombiehit3",
+   {
+    "c": 11,
+    "dt": 7.56
+   },
+   -15
+  ]
+ ],
  "capa": {
   "t": 3.0,
   "zoom": 1.15,
@@ -34,30 +227,33 @@
   "sem_sufixo": true,
   "gancho": "O pé de cabra aguenta 1.050 golpes. A katana, 150.",
   "pontos": [
-   "Arma leve = mais golpes antes de cansar",
-   "Pé de Cabra: dura mais que tudo, mas não tem conserto",
-   "Machado para Lenha cansa 3× o de Bombeiro",
-   "Marreta: pesa 6 e cansa 12× o pé de cabra; serve para derrubar parede",
-   "Força 10: +25% de dano"
+   "Arma leve cansa menos a cada golpe",
+   "Machado de Bombeiro: equilíbrio e conserto com fita ou cola",
+   "Machado sem fio perde dano e crítico",
+   "Nível na arma: Machado de Bombeiro vai de 0,6 a 3,1 de dano máximo"
   ],
   "pergunta": "Durar, bater ou cansar menos?"
  },
- "roteiro": "[confiante] O pé de cabra aguenta mil e cinquenta golpes. A katana, cento e cinquenta.\n[confiante] Toda arma gasta: a cada golpe que acerta, ela pode perder um ponto de condição.\n[confiante] Antes de tudo, o peso. Quanto mais leve a arma, mais golpes você dá antes de cansar.\n[confiante] Quanto dura é a condição vezes o desgaste. Manutenção e o nível na arma aumentam isso.\n[confiante] Pé de Cabra: dano médio, pega até três zumbis, cansa pouco e dura mais que tudo. Mas não tem conserto.\n[confiante] Machado para Lenha: o machado mais forte. Até três zumbis, e crítico de cinquenta por cento.\n[confiante] Só que cansa três vezes mais que o Machado de Bombeiro.\n[confiante] O de Bombeiro é o equilíbrio: bate bem, cansa pouco, conserta com fita ou cola, e dura quatrocentos e cinquenta e cinco golpes.\n[confiante] Marreta: pesa seis, o triplo do pé de cabra. Cansa doze vezes mais por golpe.\n[sério] O forte dela é outro: derrubar paredes, portas e barricadas. É assim que se entra em lugar fechado.\n[confiante] Katana: o maior dano da lista. Só que dura cento e cinquenta golpes, e não conserta nem afia.\n[confiante] Facão: uma mão só, dano dois a três, e dá para afiar. A outra mão fica livre.\n[confiante] E arma de duas mãos com a outra mão ocupada perde dano, bate vinte e três por cento mais devagar e cansa mais.\n[confiante] O personagem também conta. Força dez: vinte e cinco por cento a mais de dano. Força zero: vinte e cinco a menos.\n[confiante] Em Contundentes Longos, Machados e Lanças, o nível três sobe o dano em dez por cento; o sete, em vinte.\n[confiante] E cada nível na arma deixa o golpe três por cento mais rápido. Aptidão Física, dois por nível.\n[confiante] Durar, bater ou cansar menos: qual você leva? Comenta.",
+ "roteiro": "[confiante] O pé de cabra aguenta mil e cinquenta golpes. A katana, só cento e cinquenta.\n[confiante] Toda arma gasta: cada golpe que acerta pode tirar um ponto de condição. Com Manutenção dez, o pé de cabra chega a mil e duzentos.\n[confiante] Pé de Cabra: dano médio, cansa pouco e dura mais que tudo. Mas não tem conserto.\n[confiante] Machado para Lenha: o machado mais forte, com crítico de cinquenta por cento. Só que cansa três vezes mais que o de Bombeiro.\n[confiante] O de Bombeiro é o equilíbrio: bate bem, cansa pouco e conserta com fita ou cola.\n[confiante] Cabo quebrou? Monte a cabeça num Cabo Grande novo e o machado volta.\n[confiante] E mantenha afiado: sem fio, ele perde dano e o crítico.\n[confiante] Marreta: cansa doze vezes mais que o pé de cabra. O forte dela é derrubar paredes, portas e barricadas.\n[confiante] Katana: o maior dano da lista, mas não conserta e não tem como afiar.\n[confiante] Facão: uma mão só, e dá para afiar. A outra mão fica livre.\n[confiante] Arma de duas mãos com a outra mão ocupada perde dano e bate mais devagar.\n[confiante] Mas o que mais pesa é o nível na arma: o Machado de Bombeiro sai de zero vírgula seis de dano máximo no nível zero para três vírgula um no dez.\n[confiante] Durar, bater ou cansar menos: qual você leva? Comenta.",
  "fatos": [
   "armcc-desgaste-conta",
   "arma-desgaste",
-  "arma-pe-de-cabra",
+  "armcc-desgaste-exemplos",
   "armcc-cansaco",
-  "armcc-reparo",
-  "arma-machado-para-lenha",
-  "arma-machado-de-bombeiro",
-  "arma-marreta",
+  "arma-pe-de-cabra",
   "arma-katana",
   "arma-facao",
+  "arma-machado-de-bombeiro",
+  "arma-machado-para-lenha",
+  "arma-marreta",
+  "armcc-reparo",
+  "armcc-cabo-cabeca",
+  "armcc-troca-cabo",
+  "armcc-afiacao-dano",
+  "armcc-afiar",
+  "armcc-marreta-destruir",
   "armcc-duas-maos",
-  "armcc-forca",
-  "armcc-nivel-dano",
-  "armcc-velocidade",
-  "armcc-marreta-destruir"
+  "armcc-dano-por-nivel",
+  "armcc-nivel-arma"
  ]
 }

@@ -2,43 +2,41 @@
 ep: 45
 tema: Arma corpo a corpo
 responsavel: bruno
-status: rascunho
+status: aprovado
 nicho: Forja e metal
 build: B42.22
-fatos: [armcc-desgaste-conta, arma-desgaste, arma-pe-de-cabra, armcc-cansaco, armcc-reparo, arma-machado-para-lenha, arma-machado-de-bombeiro, arma-marreta, arma-katana, arma-facao, armcc-duas-maos, armcc-forca, armcc-nivel-dano, armcc-velocidade, armcc-marreta-destruir]
-video: roteiro v1 (11/12); sem cenas ainda
+fatos: [armcc-desgaste-conta, arma-desgaste, armcc-desgaste-exemplos, armcc-cansaco, arma-pe-de-cabra, arma-katana, arma-facao, arma-machado-de-bombeiro, arma-machado-para-lenha, arma-marreta, armcc-reparo, armcc-cabo-cabeca, armcc-troca-cabo, armcc-afiacao-dano, armcc-afiar, armcc-marreta-destruir, armcc-duas-maos, armcc-dano-por-nivel, armcc-nivel-arma]
+video: final (13/12): voz real ElevenLabs (~71 s), zumbi chega andando e leva o golpe a 1,5 m (sem bote colado), pegar da mesa em pé (sem s_lootmid/s_lootlow), capa v5 EQUIPAMENTO; aprovado pelo Bruno no chat para o final
 ---
 
-# EP 45 — Arma corpo a corpo · ROTEIRO v1 (rascunho, 11/12/2026)
+# EP 45 — Arma corpo a corpo · ROTEIRO v3 (rascunho, 13/12/2026)
 
 **Arco:** "Equipamento certo" (EP43 mochila → EP44 roupa → EP45 arma), plano em `rascunho/plano-ep43-45.md`.
 **Ideia-guia:** toda arma troca alguma coisa: durar, bater, cansar ou consertar. O peso da arma decide quanto você aguenta bater; a Marreta é para demolir.
 **Gancho:** surpresa (`armcc-desgaste-conta`): o pé de cabra aguenta 1.050 golpes, a katana 150.
 **Números:** só de `info-validada/arma-corpo-a-corpo.md` e `ficha-armas.md`.
-**Abertura:** padrão (`aberturaZumbi`). **Lugar:** `oficinaMetal()` (aprovado): armas na bancada, na parede e encostadas; zumbis entram pelo portão para os testes de golpe. **Luz:** `interior-tarde` (luz da forja).
+**Abertura:** padrão (`aberturaZumbi`). **Lugar:** `oficinaMetal()` (aprovado): armas na bancada, na parede e encostadas; zumbis entram pelo lado aberto do pátio. **Luz:** `interior-tarde` (luz da forja).
 **Perfis:** durar (Pé de Cabra), bater (Machado para Lenha, Marreta), equilíbrio (Machado de Bombeiro), último recurso (Katana), uma mão (Facão).
 
 ## Narração
 
 | # | lugar / take | fala | fato |
 |---|---|---|---|
-| 0 | abertura padrão; corte: Pé de Cabra e Katana lado a lado na bancada, contadores 1.050 × 150 | O pé de cabra aguenta mil e cinquenta golpes. A katana, cento e cinquenta. | armcc-desgaste-conta |
-| 1 | personagem bate num zumbi; barra de condição da arma desce um ponto | Toda arma gasta: a cada golpe que acerta, ela pode perder um ponto de condição. | arma-desgaste |
-| 2 | cartão: condição × desgaste; chips "+ Manutenção" "+ nível da arma ÷ 2" | Quanto dura é a condição vezes o desgaste. Manutenção e o nível na arma aumentam isso. | armcc-desgaste-conta |
-| 2b | as seis armas numa balança/linha com chip de peso (2 · 2 · 2 · 3 · 3 · 6); barra de fôlego descendo | Antes de tudo, o peso. Quanto mais leve a arma, mais golpes você dá antes de cansar. | armcc-cansaco, arma-pe-de-cabra, arma-katana, arma-facao, arma-machado-de-bombeiro, arma-machado-para-lenha, arma-marreta |
-| 3 | Pé de Cabra encostado na bancada; personagem pega; chips "até 3 zumbis", "fôlego 2", "conserto ✗" | Pé de Cabra: dano médio, pega até três zumbis, cansa pouco e dura mais que tudo. Mas não tem conserto. | arma-pe-de-cabra, armcc-cansaco, armcc-reparo |
-| 4 | Machado para Lenha cravado na tora; golpe em dois zumbis; chip "crítico 50%" | Machado para Lenha: o machado mais forte. Até três zumbis, e crítico de cinquenta por cento. | arma-machado-para-lenha |
-| 5 | barra de fôlego: Lenha 9 × Bombeiro 3 | Só que cansa três vezes mais que o Machado de Bombeiro. | armcc-cansaco |
-| 6 | Machado de Bombeiro na parede; fita isolante e cola na bancada; contador 455 | O de Bombeiro é o equilíbrio: bate bem, cansa pouco, conserta com fita ou cola, e dura quatrocentos e cinquenta e cinco golpes. | arma-machado-de-bombeiro, armcc-cansaco, armcc-reparo, armcc-desgaste-conta |
-| 7 | Marreta no chão ao lado da bigorna; personagem levanta com esforço; chip "peso 6"; barra de fôlego 24 × 2 | Marreta: pesa seis, o triplo do pé de cabra. Cansa doze vezes mais por golpe. | arma-marreta, armcc-cansaco |
-| 7b | personagem derruba a parede/porta trancada da oficina com a Marreta | O forte dela é outro: derrubar paredes, portas e barricadas. É assim que se entra em lugar fechado. | armcc-marreta-destruir |
-| 8 | Katana sobre a bancada; chips "dano 8", "150", "conserto ✗", "afiar ✗" | Katana: o maior dano da lista. Só que dura cento e cinquenta golpes, e não conserta nem afia. | arma-katana, armcc-desgaste-conta, armcc-reparo |
-| 9 | Facão na mão direita, lanterna na esquerda; pedra de afiar na bancada | Facão: uma mão só, dano dois a três, e dá para afiar. A outra mão fica livre. | arma-facao, armcc-reparo |
-| 10 | personagem segura o Machado para Lenha com uma mão e um saco na outra; chips "−dano", "−23%" | E arma de duas mãos com a outra mão ocupada perde dano, bate vinte e três por cento mais devagar e cansa mais. | armcc-duas-maos |
-| 11 | aba de habilidades: barra de Força 0 → 10; chip 0,75 → 1,25 | O personagem também conta. Força dez: vinte e cinco por cento a mais de dano. Força zero: vinte e cinco a menos. | armcc-forca |
-| 12 | três cartões: Contundentes Longos · Machados · Lanças; chips nível 3 "+10%", nível 7 "+20%" | Em Contundentes Longos, Machados e Lanças, o nível três sobe o dano em dez por cento; o sete, em vinte. | armcc-nivel-dano |
-| 13 | barra de velocidade de ataque subindo com o nível | E cada nível na arma deixa o golpe três por cento mais rápido. Aptidão Física, dois por nível. | armcc-velocidade |
-| 14 | as seis armas em linha na bancada, personagem escolhe | Durar, bater ou cansar menos: qual você leva? Comenta. | — |
+| 0 | bancada: Pé de Cabra e Katana lado a lado; joinha no "mil e cinquenta", olha a Katana; contadores 1.050 × 150 | O pé de cabra aguenta mil e cinquenta golpes. A katana, só cento e cinquenta. | armcc-desgaste-conta |
+| 1 | zumbi chega andando, bote, dois golpes (condição −1 ponto em cada); personagem ofegante e volta para a câmera; Manutenção 0 = 1.050 / 10 = 1.200 | Toda arma gasta: cada golpe que acerta pode tirar um ponto de condição. Com Manutenção dez, o pé de cabra chega a mil e duzentos. | arma-desgaste, armcc-desgaste-exemplos |
+| 2 | pega o Pé de Cabra na bancada; olha a Fita e a Cola no "não tem conserto"; fôlego 2, dura 1.050, conserto ✗ | Pé de Cabra: dano médio, cansa pouco e dura mais que tudo. Mas não tem conserto. | arma-pe-de-cabra, armcc-cansaco, armcc-reparo |
+| 3 | golpe com o Machado para Lenha no "crítico" derruba o zumbi; fica ofegante; crítico 50%, fôlego 9 × 3 | Machado para Lenha: o machado mais forte, com crítico de cinquenta por cento. Só que cansa três vezes mais que o de Bombeiro. | arma-machado-para-lenha, armcc-cansaco |
+| 4 | pega o Machado de Bombeiro na 2ª mesa; olha a bancada no "fita ou cola" | O de Bombeiro é o equilíbrio: bate bem, cansa pouco e conserta com fita ou cola. | arma-machado-de-bombeiro, armcc-cansaco, armcc-reparo |
+| 5 | larga o machado na mesa e monta (Condição do Cabo zera; cabeça + Cabo Grande); pega de volta | Cabo quebrou? Monte a cabeça num Cabo Grande novo e o machado volta. | armcc-cabo-cabeca, armcc-troca-cabo |
+| 6 | barra "fio" descendo; 1º golpe só faz o zumbi cambalear, 2º derruba; dano máx 2 → 1,4, crítico 0% | E mantenha afiado: sem fio, ele perde dano e o crítico. | armcc-afiacao-dano |
+| 7 | chega andando com a Marreta na mão e para ofegante (fôlego 24 × 2); corte: derruba a parede (menu "Destruir") | Marreta: cansa doze vezes mais que o pé de cabra. O forte dela é derrubar paredes, portas e barricadas. | arma-marreta, armcc-cansaco, armcc-marreta-destruir |
+| 8 | Katana na bancada; olha a Pedra de Amolar; dano 8, conserto ✗, afiar ✗ | Katana: o maior dano da lista, mas não conserta e não tem como afiar. | arma-katana, armcc-reparo, armcc-afiar |
+| 9 | pega o Facão pelo cabo; no "a outra mão fica livre" pega a lanterna com a esquerda | Facão: uma mão só, e dá para afiar. A outra mão fica livre. | arma-facao, armcc-afiar |
+| 10 | Machado para Lenha + saco de lixo; olha o saco; golpe no ar a 77% da velocidade; dano −, 23% mais lento | Arma de duas mãos com a outra mão ocupada perde dano e bate mais devagar. | armcc-duas-maos |
+| 11 | zumbi vem de longe, personagem percebe e vira; golpe fraco no "zero vírgula seis" (cambaleia), forte no "três vírgula um" (derruba) | Mas o que mais pesa é o nível na arma: o Machado de Bombeiro sai de zero vírgula seis de dano máximo no nível zero para três vírgula um no dez. | armcc-dano-por-nivel, armcc-nivel-arma |
+| 12 | bancada com as armas; joinha no "Comenta" | Durar, bater ou cansar menos: qual você leva? Comenta. | — |
+
+**Cortado na v3** (Bruno, 13/12: vídeo longo, foco na informação): Ataque Múltiplo (Sandbox), introdução do peso, risco de afiar por passo, Força, tabela de habilidades e velocidade.
 
 ## Cenário e catálogo (itens apoiados, nunca flutuando)
 - **Bancada da `oficinaMetal()`:** Pé de Cabra (`objeto.w_crowbar`) deitado, Katana (`objeto.katana`), Facão (`objeto.machete`), Fita Isolante, Cola, pedra de afiar (`objeto.whetstone`); peças forjadas do EP40 ao fundo (`objeto.katana_blade`, `objeto.machetebladeforged`, `objeto.fireaxe_head`, aprovados).
