@@ -9,7 +9,7 @@ O que mudou
 - Personagem, zumbis, veículos e itens agora são os ARQUIVOS ORIGINAIS do Project Zomboid
   (pasta media do jogo: malhas, texturas de pele e roupa, cabelos, mochilas, carros e ícones).
 - O personagem principal continua com a MESMA roupa dos vídeos já postados:
-  jaqueta verde, camiseta clara, jeans azul, bota e mochila marrons, cabelo castanho, taco.
+  jaqueta verde, camiseta clara, jeans azul, bota marrom, sem mochila (14/12), cabelo castanho, taco.
 - Vídeos 01 a 10 não mudam.
 
 Arquivos desta pasta
