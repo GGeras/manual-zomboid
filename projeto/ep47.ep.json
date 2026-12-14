@@ -1,0 +1,62 @@
+{
+ "_ajuda": "Preencha e rode: python3 pipeline/build.py 47   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i",
+ "num": "47",
+ "nome": "Corte Ruim",
+ "vo": "audio/n47.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
+ "sfx": [],
+ "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
+ "capa": {
+  "t": 4.0,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "ABATE 0:",
+    "osso"
+   ],
+   [
+    "SÓ CORTE",
+    "osso"
+   ],
+   [
+    "RUIM",
+    "vermelho"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "FOME ×1",
+   "cor": "#e0263f"
+  }
+ },
+ "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
+ "post": {
+  "titulo": "Abate 0 só tira Corte Ruim no Project Zomboid (B42)",
+  "gancho": "Com Abate 0, toda carne que você tira sai Corte Ruim.",
+  "pontos": [
+   "Três cortes: Nobre, Comum e Ruim",
+   "Nobre mata 3× mais fome que o Ruim; Comum, 2×",
+   "O nível de Abate decide o corte",
+   "A cada 2 níveis, +10% de carne (nível 10: +50%)",
+   "Corte Nobre dá o triplo de XP do Ruim"
+  ],
+  "pergunta": "Você já esquartejou no zero sem saber?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ },
+ "roteiro": "Com Abate zero, toda carne que você tira sai Corte Ruim. No Zomboid, cada carne do animal sai em um de três cortes: Nobre, Comum ou Ruim. E o corte muda a comida: o Nobre mata três vezes mais fome que o Ruim. O Comum, duas. Quem decide o corte é o seu nível de Abate. No zero, a chance de corte bom é zero. Animal maior e com mais carne aumenta a chance. Mas sem nível, não adianta. O nível também traz mais carne: a cada dois níveis, dez por cento a mais. No dez, cinquenta. E como o nível sobe? Esquartejando. Cada item que você tira dá experiência de Abate. Só que o Corte Nobre dá o triplo da experiência do Ruim. O começo é o mais lento. Então não gaste o seu melhor animal com Abate zero. Suba o nível antes. Você já esquartejou no zero sem saber? Manda pra quem só tira Corte Ruim.",
+ "fatos": [
+  "aba-nivel-corte",
+  "aba-nivel-quantidade",
+  "aba-xp"
+ ]
+}

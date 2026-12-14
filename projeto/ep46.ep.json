@@ -1,0 +1,66 @@
+{
+ "_ajuda": "Preencha e rode: python3 pipeline/build.py 46   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i",
+ "num": "46",
+ "nome": "Pote aberto",
+ "vo": "audio/n46.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
+ "sfx": [],
+ "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
+ "capa": {
+  "t": 24.0,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "POTE",
+    "osso"
+   ],
+   [
+    "ABERTO:",
+    "osso"
+   ],
+   [
+    "2 DIAS",
+    "vermelho"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "FECHADO: 730",
+   "cor": "#8fe04a"
+  }
+ },
+ "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
+ "post": {
+  "titulo": "Pote de conserva aberto dura só 2 dias no Project Zomboid (B42)",
+  "gancho": "730 dias fechado. Abriu o pote? Você tem 2 dias: no quarto, está podre.",
+  "pontos": [
+   "Pote que foi ao fogo: fresco por 730 dias",
+   "Aberto: fresco 2 dias, podre no 4º",
+   "Tomate cru leva 12 dias para apodrecer",
+   "Um Pote de Tomates leva 4 tomates",
+   "Abrir devolve a tampa; comer devolve o pote"
+  ],
+  "pergunta": "Quantos potes você já perdeu abertos?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ },
+ "roteiro": "Setecentos e trinta dias fechado. Abriu o pote? Você tem dois. No Zomboid, o pote de conserva que foi ao fogo fica fresco por setecentos e trinta dias. Mas fechado não dá para comer. Você precisa abrir. E aí o prazo muda: aberto, fica fresco só dois dias. No quarto, está podre. É menos que o tomate cru, que leva doze dias para apodrecer. E cada pote é muita comida: um Pote de Tomates leva quatro tomates e soma a fome e as calorias dos quatro. Então abra um por vez, e só na hora de comer. E nada vai para o lixo: abrir devolve a tampa, e quando você acaba de comer, o pote volta. Só cuide da tampa: preparar outra conserva pode gastar ela. Quanto maior a sua Culinária, menor a chance. E pote que não foi ao fogo dura bem menos: fresco trinta dias, podre em sessenta. Quantos potes você já perdeu abertos? Manda pra quem deixa a despensa apodrecer.",
+ "fatos": [
+  "cons-cozido",
+  "cons-abrir",
+  "cons-vegetais",
+  "cons-quantidade",
+  "cons-soma",
+  "cons-tampa",
+  "cons-sem-fogo"
+ ]
+}

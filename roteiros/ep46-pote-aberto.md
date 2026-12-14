@@ -6,7 +6,7 @@ status: rascunho
 nicho: Interior da casa
 build: B42.22
 fatos: [cons-cozido, cons-abrir, cons-vegetais, cons-quantidade, cons-soma, cons-tampa, cons-sem-fogo]
-video: roteiro v1 (14/12); sem cenas ainda
+video: rascunho v1 (14/12); voz provisória
 ---
 
 # EP 46 — Pote aberto · ROTEIRO v1 (rascunho, 14/12/2026)
