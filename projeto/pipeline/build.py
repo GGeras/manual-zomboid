@@ -68,7 +68,9 @@ def st_audio():
     base, vo, sfx, mus = z(), z(), z(), z()
     # 14/12: abertura sem susto (animacoes.js aberturaFogueira): fogueira, grilos e página do livro, sons do jogo (pipeline/abertura_som.py)
     nova = os.path.exists(f'ep{ep}.js') and 'aberturaFogueira' in open(f'ep{ep}.js', encoding='utf-8').read()
-    put(base, load('assets/base/abertura-fogueira.wav' if nova else 'assets/base/scare.wav'), 0)
+    ab = load('assets/base/abertura-fogueira.wav' if nova else 'assets/base/scare.wav')
+    # 14/12 (Bruno: "som da nova abertura muito alto, o início fica fraco"): a abertura nova é ambiente, fica 6 LU abaixo da voz (antes +3,5 LU acima)
+    put(base, ab, 0, db(VOL['voz'] - 6 - medir(x=ab)['I']) if nova else 1.0)
     fala = load(MAN['vo']); put(vo, fala, OFF, db(VOL['voz'] - medir(x=fala)['I']))   # toda voz entra no mesmo nível ("vo_db" antigo não vale mais)
     W, B = load('assets/base/whoosh.wav'), load('assets/base/boom.wav')
     for k, (at, red) in enumerate(SC):
