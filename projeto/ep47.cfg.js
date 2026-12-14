@@ -42,7 +42,7 @@ window.EP = {
       const id = H.chip(k, `<div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:28px"><span>${rot}</span><span style="color:${cor}">${txt}</span></div>` +
         `<div style="height:16px;border-radius:5px;overflow:hidden;background:#0d0b0b"><i style="display:block;height:100%;width:${Math.round(v * 100)}%;background:${cor};transform-origin:left center"></i></div>`, at, CX + `top:${top + n * 86}px;width:${w + 50}px;padding:8px 22px 10px`);
       const i = document.querySelector('#' + id + ' i'); i.id = id + 'i'; M.kf('#' + id + 'i', 'scaleX', [[at + 3, 0], [at + 15, 1, 'softLand']]); return id; });
-    const item = (k, nome, tag, at, left, size = 250) => { const id = H.item(k, nome, tag, at, { left, top: 1300, size }); const b = document.querySelector('#' + id + ' b'); if (b) b.style.cssText += ';font-size:28px;white-space:nowrap';
+    const item = (k, nome, tag, at, left, size = 250) => { const id = H.item(k, nome, tag, at, { left, top: 1285, size }); const b = document.querySelector('#' + id + ' b'); if (b) b.style.cssText += ';font-size:28px;white-space:nowrap';
       const im = document.querySelector('#' + id + ' img'); im.style.width = im.style.height = '120px'; return id; };
     const selo = (k, txt, at, top, ok, fs = 52) => { const id = H.stamp(k, txt, at, top, ok); document.getElementById(id).style.cssText += `;font-size:${fs}px;white-space:nowrap`; return id; };
     const V = '#8fe04a', A = '#ffb020', R = '#e0263f';
@@ -51,12 +51,12 @@ window.EP = {
     // 1: XP por pedaço
     chip(1, 'CADA PEDAÇO = XP DE ABATE', na(1, 'experiência'), 1380);
     // 2–4: placa de XP no mundo, sobre cada animal (ep47.js) + o ícone do jogo de cada animal citado, na palavra (quadro de inventário)
-    const fila = (k, lista, sz = 220, gap = 34) => { const x0 = Math.round((1080 - (lista.length * sz + (lista.length - 1) * gap)) / 2);
+    // mesmo tamanho nas três cenas; a fila termina em x 940 (à direita ficam os botões do app)
+    const fila = (k, lista, sz = 272, gap = 16) => { const x0 = 940 - (lista.length * sz + (lista.length - 1) * gap);
       return lista.map(([ic, nome, w], n) => item(k, ic, nome, na(k, w), x0 + n * (sz + gap), sz)); };
     fila(2, [['Item_CowBlack_Dead', 'VACA', 'Vaca'], ['Item_CowBlackMale_Dead', 'TOURO', 'touro'], ['Item_DeerMale_Dead', 'CERVO MACHO', 'cervo']]);
     fila(3, [['Item_PigPink_Dead', 'PORCO', 'Porco'], ['Item_CowBlack_Calf_Dead', 'BEZERRO', 'bezerro'], ['Item_SheepWhite_Dead', 'OVELHA', 'Ovelha']]);
-    const f4 = fila(4, [['Item_Chicken_HenBrown_Dead', 'GALINHA', 'Galinha'], ['Item_RabbitDead', 'COELHO MACHO', 'coelho'], ['Base.ChickenWhole', 'FRANGO (INTEIRO)', 'frango']], 290, 20);
-    f4.forEach(id => { document.getElementById(id).style.top = '1285px'; });
+    const f4 = fila(4, [['Item_Chicken_HenBrown_Dead', 'GALINHA', 'Galinha'], ['Item_RabbitDead', 'COELHO MACHO', 'coelho'], ['Base.ChickenWhole', 'FRANGO (INTEIRO)', 'frango']]);
     { const id = selo(4, 'SEM CORTE NOBRE', na(4, 'nem tem'), 1486, false, 34), e = document.getElementById(id), it = document.getElementById(f4[2]);
       e.style.left = '0'; e.style.right = '0'; e.style.margin = '0 auto'; e.style.width = 'max-content'; e.style.padding = '6px 18px'; e.style.transform = 'none'; }   // reto e no meio: fora dos botões do app (direita) e dentro da faixa
     // 5: pedaços da vaca

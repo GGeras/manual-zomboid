@@ -10,6 +10,11 @@ const { clamp, lerp, easeOut, face } = U, sm = t => { t = clamp(t); return t * t
 
 await prepararAbertura(); window.EP.abertura = aberturaFogueira;
 const FZ = fazenda(-10, 75), PA = patioAbate(FZ), { C, W } = PA;
+// sombra real do sol no pátio: o piso é sprite (não recebe sombra), então um plano só de sombra (ShadowMaterial) fica logo acima dele.
+// Quem projeta: só as malhas 3D (personagem, animais, esqueletos, ossos, itens); caixa de sprite do cenário já tem a sombra pintada no desenho.
+{ const c = W(-2.5, 6.5), cat = new THREE.Mesh(new THREE.PlaneGeometry(34, 34).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .34, depthWrite: false }));
+  cat.position.set(c.x, .047, c.z); cat.receiveShadow = true; cat.renderOrder = 0; scene.add(cat);
+  C.G.traverse(o => { if (o.isMesh && o.material && o.material.isMeshBasicMaterial) o.castShadow = false; }); }
 
 // ---------- elenco (escalas do catálogo: catalogo.js BICHO/NOVOS) ----------
 const bicho = (key, k, raca) => { const g = PZ.animalPZ(key, 1.94 * k, raca); prop(g); return g; };   // no mundo (as posições do pátio são do mundo, como no EP39)
@@ -58,23 +63,25 @@ const COR = { 25: '#8fe04a', 18: '#ffb020', 10: '#ffb020', 7: '#e0263f' };
 const placa = (txt, cor) => { const cv = document.createElement('canvas'); cv.width = 320; cv.height = 120; const x = cv.getContext('2d');
   x.fillStyle = 'rgba(12,14,12,.88)'; x.strokeStyle = cor; x.lineWidth = 6; x.beginPath(); x.roundRect(6, 6, 308, 108, 22); x.fill(); x.stroke();
   x.font = "bold 64px 'Courier New', monospace"; x.fillStyle = cor; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 160, 64);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false }));
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: true, depthWrite: false }));   // com teste de profundidade: a placa nunca fica na frente do corpo dele
   m.renderOrder = 5; m.visible = false; scene.add(m); return m; };
 FILA.forEach(a => { a.placa = placa(a.xp + ' XP', COR[a.xp]); });
 const PMAIOR = placa('MAIOR', COR[25]), PMENOR = placa('MENOR', COR[10]);
 const PV = placa('25 XP', COR[25]), _w = new THREE.Vector3();
 // k 0..1 = entrada (sobe e cresce); some quando k <= 0
-const mostraPlaca = (m, x, y, z, k, tam = .8 * HCAM / 8) => { m.visible = k > 0; if (k <= 0) return; const e = easeOut(clamp(k)); _w.set(x, y + .25 * (1 - e), z); m.position.copy(_w);
+// a placa é desenhada depois da câmera do quadro (a altura do quadro, não a do anterior); tamanho na tela fixo = proporcional à altura
+const PEND = [], mostraPlaca = (...a) => { PEND.push(a); };
+const _mostra = (m, x, y, z, k, tam = .8 * HCAM / 8) => { m.visible = k > 0; if (k <= 0) return; const e = easeOut(clamp(k)); _w.set(x, y + .25 * (1 - e), z); m.position.copy(_w);
   m.material.opacity = e; m.scale.set(tam * e * (1 + .25 * Math.sin(clamp(k) * Math.PI)), tam * e * (1 + .25 * Math.sin(clamp(k) * Math.PI)) * 120 / 320, 1); };
-const placaDe = (a, k) => mostraPlaca(a.placa, a.p.x, a.topo + .3 + .06 * HCAM, a.p.z, k);
+const placaDe = (a, k) => mostraPlaca(a.placa, a.p.x, () => a.topo + .2 + .05 * HCAM, a.p.z, k);
 const placaVaca = k => { const b = new THREE.Box3().setFromObject(VACA, true), c = b.getCenter(new THREE.Vector3()); mostraPlaca(PV, c.x + .35, b.max.y - 1.3, c.z + .35, k); };
-const placaEm = (m, a, k) => mostraPlaca(m, a.p.x, a.topo + .45, a.p.z, k);
+const placaEm = (m, a, k) => mostraPlaca(m, a.p.x, () => a.topo + .3 + .06 * HCAM, a.p.z, k);
 
 // ---------- bifes do jogo: pilha na tábua da mesa 1 (aparecem um a um na fala da vaca) e peças de osso do jogo no chão do pátio ----------
 const BIFES = [], OSSOS = [];
 // [item, i, j, giro, escala]: fora do caminho dele (i −2,2) e da fila (i −1,45); crânios e ossos do jogo (AnimalPart / AnimalPartWeapon)
-const NO_CHAO = [['bull_skull', -3.45, 1.85, 2.2, .75], ['bones_ground', -2.75, 2.9, .4, .9], ['jawbonebovide', -3.5, 4.4, 1.2, 1], ['bone', -2.75, 5.3, 2.6, .55],
-  ['deerstag_skull', -3.5, 6.9, 1.9, .8], ['bones_ground', -2.8, 8.1, 1.5, .8], ['pig_skull', -3.45, 9.6, 2.4, .8], ['bone', -2.8, 10.4, .9, .55], ['sheep_skull', -.65, 11.8, 2.1, .8], ['bones_ground', -.7, 1.4, 2.7, .7]];
+const NO_CHAO = [['bull_skull', -3.45, 1.85, 2.2, .75], ['bones_ground', -3.55, 2.7, .4, .9], ['jawbonebovide', -3.5, 4.4, 1.2, 1], ['bone', -3.6, 5.2, 2.6, .55],
+  ['deerstag_skull', -3.5, 6.9, 1.9, .8], ['bones_ground', -3.55, 7.9, 1.5, .8], ['pig_skull', -3.45, 9.6, 2.4, .8], ['bone', -3.55, 10.7, .9, .55], ['sheep_skull', -.65, 11.8, 2.1, .8], ['bones_ground', -.7, 1.4, 2.7, .7]];
 window.__TILES.push((async () => { const IDX = (await import('./assets/pz/itens/_index.js')).default;
   for (const c of new Set(['Food', ...NO_CHAO.map(([n]) => IDX[n] && IDX[n].cat).filter(Boolean)])) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
   const novo = (n, esc) => { const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, 1.94 * esc), g = new THREE.Group(); g.add(it); g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(it); it.position.y -= bb.min.y;
@@ -86,10 +93,10 @@ window.__TILES.push((async () => { const IDX = (await import('./assets/pz/itens/
 
 // ---------- personagem ----------
 let FACA = null;
-const ele = (f, p, ry, base = 's_idle', mix, faca = true) => { pose(S, { x: p.x, z: p.z, ry, clip: [base, f * .8, true, undefined, mix] }); PZ.apoiar(S, 0); S.bat.visible = false; S.hammer.visible = false;
+const ele = (f, p, ry, base = 's_idle', mix, faca = true) => { pose(S, { x: p.x, z: p.z, ry, clip: [base, f * .8, true, undefined, mix] }); PZ.apoiar(S, 0); if (S.shadow) S.shadow.visible = false; S.bat.visible = false; S.hammer.visible = false;
   if (!FACA && PZ.MODELS.mesh.w_knife) FACA = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_knife', 'huntingknife')); if (FACA) FACA.visible = faca; };
 const CAMV = Math.PI / 4;                                  // de frente para a câmera (que fica em +i+j)
-const NA_VACA = (() => { const x = PA.PENDURADA.x - .55, z = PA.PENDURADA.z + .55; return { x, z, ry: face(x, z, PA.PENDURADA.x, PA.PENDURADA.z) }; })();   // EP39: de três quartos, virado para a vaca
+const NA_VACA = (() => { const x = PA.PENDURADA.x - .47, z = PA.PENDURADA.z + .47; return { x, z, ry: face(x, z, PA.PENDURADA.x, PA.PENDURADA.z) }; })();   // EP39: de três quartos, virado para a vaca
 const ATRAS = j => { const p = W(-2.4, j); return { x: p.x, z: p.z }; };   // entre a fila e as estações, de frente para a câmera
 const GIRO = 14, passo = (f, k) => ['s_walkslow', f * .9, true, .5 * Math.sin(Math.PI * clamp(k)), 0];
 const gira = (f, p, lf, t0, a, b) => { const k = clamp((lf - t0) / GIRO); ele(f, p, lerp(a, b, sm(k)), 's_idle', k > 0 && k < 1 ? passo(f, k) : undefined); };
@@ -117,7 +124,7 @@ const TOMADAS = [
   // 0 gancho: esquarteja a vaca pendurada, em pé, de perfil (Faca de Caça na mão)
   (lf, f, len, c) => { ele(f, NA_VACA, NA_VACA.ry, 's_making'); if (lf > 20) sangue(lf, PA.PENDURADA.x, .9, PA.PENDURADA.z - .2); cam(c, VC(), lf, len, 6.4, 5.8); },
   // 1 plano aberto: a vaca no gancho e a fila inteira, do maior para o menor; ele vira para a câmera
-  (lf, f, len, c) => { const p = ATRAS(5.0); gira(f, p, lf, 4, face(p.x, p.z, A.cervo.p.x, A.cervo.p.z), CAMV); cam(c, desliza(VC(), TODOS(), lf / 30), lf, len, 9.5, 14.0); },
+  (lf, f, len, c) => { const p = ATRAS(5.0); gira(f, p, lf, 4, face(p.x, p.z, A.cervo.p.x, A.cervo.p.z), CAMV); cam(c, desliza(entre(PA.PENDURADA, p), TODOS(), lf / 30), lf, len, 9.5, 14.0); },
   // 2 vaca, touro e cervo: 25 cada, na palavra
   (lf, f, len, c) => { const p = ATRAS(2.5); ele(f, p, CAMV); const kv = ate(lf, len, 2, 'Vaca'), kt = ate(lf, len, 2, 'touro'), kc = ate(lf, len, 2, 'cervo'); placaVaca(kv);   // a vaca no gancho vira ossos só no fim da cena 5, quando ele termina de tirar a carne
     placaDe(A.touro, kt); placaDe(A.touro2, kt - .4); placaDe(A.cervo, kc); vira(A.touro, kt); vira(A.touro2, kt - .4); vira(A.cervo, kc);
@@ -126,7 +133,7 @@ const TOMADAS = [
   (lf, f, len, c) => { const p = ATRAS(7.6); ele(f, p, CAMV); TRES.forEach(a => ossos(a, true)); [['porco', 'Porco'], ['bezerro', 'bezerro'], ['ovelha', 'Ovelha']].forEach(([n, w]) => { const k = ate(lf, len, 3, w); placaDe(A[n], k); vira(A[n], k); });
     cam(c, desliza(entre(A.cervo.p, p), entre(A.porco.p, A.ovelha.p, p), lf / 24), lf, len, 7.4, 7.0); },
   // 4 galinha e coelho: só 7; o Frango (Inteiro) do jogo ao lado da galinha
-  (lf, f, len, c) => { const p = ATRAS(10.2); ele(f, p, CAMV); SEIS.forEach(a => ossos(a, true)); [['galinha', 'Galinha'], ['coelho', 'coelho']].forEach(([n, w]) => { const k = ate(lf, len, 4, w); placaDe(A[n], k); vira(A[n], k); }); cam(c, desliza(entre(A.ovelha.p, p), entre(A.galinha.p, A.coelho.p, p), lf / 24), lf, len, 7.2, 6.6); },
+  (lf, f, len, c) => { const p = ATRAS(10.1); ele(f, p, CAMV); SEIS.forEach(a => ossos(a, true)); [['galinha', 'Galinha'], ['coelho', 'coelho']].forEach(([n, w]) => { const k = ate(lf, len, 4, w); placaDe(A[n], k); vira(A[n], k); }); cam(c, desliza(entre(A.ovelha.p, p), entre(A.galinha.p, A.coelho.p, p), lf / 24), lf, len, 7.2, 6.6); },
   // 5 a vaca dá mais pedaços: de volta ao gancho; os bifes do jogo enchem a mesa 1
   (lf, f, len, c) => { ele(f, NA_VACA, NA_VACA.ry, 's_making'); FILA.forEach(a => ossos(a, true)); const k0 = fr(5, 'só de base'); vacaOssos(lf > len * .92); BIFES.forEach((b, n) => { b.visible = lf > len * k0 + n * 4; });
     cam(c, entre(PA.PENDURADA, NA_VACA, W(PA.IM, PA.JM[0])), lf, len, 6.6, 6.0); },
@@ -142,4 +149,4 @@ const TOMADAS = [
   // 9 fecho: ele de frente, a fila (em ossos) atrás
   (lf, f, len, c) => { FILA.forEach(a => ossos(a, true)); vacaOssos(true); const p = ATRAS(5.0); ele(f, p, CAMV); cam(c, entre(p, A.cervo.p), lf, len, 7.0, 6.6); },
 ];
-run(TOMADAS.map(fn => (lf, f, len, c) => { fora(); fn(lf, f, len, c); }));
+run(TOMADAS.map(fn => (lf, f, len, c) => { fora(); PEND.length = 0; fn(lf, f, len, c); PEND.forEach(([m, x, y, z, k]) => _mostra(m, x, typeof y === 'function' ? y() : y, z, k)); }));
