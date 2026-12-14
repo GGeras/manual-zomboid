@@ -264,7 +264,7 @@ export class Visor {
     this.sujo = true
   }
 
-  /** Liga a alça: mover (setas x/y/z), girar (anéis nos 3 eixos) ou nenhuma. encaixe: passos de 1 tile e 15°. */
+  /** Liga a alça: mover (setas x/y/z), girar (anéis nos 3 eixos) ou nenhuma. encaixe: passos de 1/4 de tile e 15°. */
   usarAlca(modo: ModoAlca, encaixe = false) {
     this.modoAlca = modo
     this.encaixe = encaixe
@@ -272,13 +272,13 @@ export class Visor {
     this.alca.setRotationSnap(encaixe ? Math.PI / 12 : null)
     this.prenderAlca()
   }
-  /** Grade ligada e alça de mover: canto da base sempre num vértice do grid (x e z inteiros). */
+  /** Grade ligada e alça de mover: canto da base em passos de 1/4 de tile. */
   private prenderNoTile() {
     const g = this.alca.object, o = g && this.cena?.objetos.find((x) => x.uid === g.userData.uid)
     if (!this.encaixe || this.modoAlca !== 'mover' || !g || !o) return
     const { w, d } = tamanhoGirado(o)
-    g.position.x = Math.round(g.position.x - w / 2) + w / 2
-    g.position.z = Math.round(g.position.z - d / 2) + d / 2
+    g.position.x = Math.round((g.position.x - w / 2) * 4) / 4 + w / 2   // passo de 1/4 de tile: ajuste fino sem pular o tile
+    g.position.z = Math.round((g.position.z - d / 2) * 4) / 4 + d / 2
   }
   /** O ponteiro está sobre a alça (o clique é dela, não da ferramenta). */
   sobreAlca() { return !!this.alca.object && this.alca.axis !== null }
