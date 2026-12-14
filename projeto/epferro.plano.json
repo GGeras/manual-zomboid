@@ -1,0 +1,546 @@
+{
+ "id": "ferro",
+ "titulo": "Ferro-velho",
+ "roteiro": "roteiros/curta-ferro-velho.md",
+ "fps": 60,
+ "look": "por-do-sol",
+ "fim": 65.5,
+ "saida": "ferro",
+ "html": "epferro.html",
+ "trilha": "epferro.sfx.py",
+ "audio": "out/ferro-sfx.wav",
+ "logo_fim": true,
+ "legenda": {
+  "estilo": "linha",
+  "_nota": "rev. 16 (Bruno: \"apenas 1 linha por vez bem sincronizada, aumente um pouco a fonte, facilite a leitura\"): cinema/legendas.py eventos_linha; partes = [texto, início em s dentro do áudio da fala (pausa medida no silêncio), \"forte\"?]; cada trecho vira linhas de até 860 px, no tempo da voz (sílabas)"
+ },
+ "efeitos": [
+  {
+   "_nota": "rev. 15: cor por ato e tremor nos golpes (pipeline/cinema.py --efeitos); tempos em s do plano"
+  },
+  {
+   "tipo": "tom",
+   "de": 0,
+   "ate": 27.9,
+   "rgb": [
+    1.03,
+    1.0,
+    0.955
+   ],
+   "rampa": 0.5,
+   "_nota": "o conserto: tarde dourada, calma"
+  },
+  {
+   "tipo": "tom",
+   "de": 27.9,
+   "ate": 50.9,
+   "rgb": [
+    0.965,
+    0.99,
+    1.035
+   ],
+   "sat": 0.9,
+   "rampa": 1.4,
+   "_nota": "do alarme ao fim da luta: esfria e perde cor (tensão)"
+  },
+  {
+   "tipo": "tom",
+   "de": 57.5,
+   "ate": 99,
+   "rgb": [
+    0.955,
+    0.925,
+    0.99
+   ],
+   "sat": 0.92,
+   "rampa": 6,
+   "_nota": "a horda chegando: o sol se põe na subida da câmera"
+  },
+  {
+   "tipo": "tremor",
+   "golpes": true,
+   "forca": 7,
+   "_nota": "cada golpe na cabeça treme a imagem 0,25 s; o que mata treme 1,6x"
+  }
+ ],
+ "planos": [
+  {
+   "t": 0.0,
+   "camera": "longe",
+   "dist": [
+    22,
+    14
+   ],
+   "altura": [
+    12,
+    8
+   ],
+   "nota": "o ferro-velho na beira da rodovia, no meio do deserto, no fim de tarde: carcaças, pneus, sucata e carros bons; ele ajoelhado na bateria (rev. 7: câmera do lado das carcaças; antes ficava em cima do galpão e o telhado cortava o canto do quadro)",
+   "rumo": -2.73
+  },
+  {
+   "t": 5.0,
+   "camera": "lado",
+   "lado": [
+    5.0,
+    4.4
+   ],
+   "frente": 1.5,
+   "sobe": 1.5,
+   "alvoY": 0.55,
+   "lente": 32,
+   "nota": "ajoelhado com a chave inglesa, caixa de ferramentas ao lado, o carro atrás (rev. 7: a cabeça saía pelo canto esquerdo)"
+  },
+  {
+   "t": 9.5,
+   "camera": "olhos",
+   "pitch": -1.05,
+   "frente": 0.1,
+   "sobe": 0.32,
+   "lente": 92,
+   "movimentos": [
+    [
+     20,
+     30,
+     -1.3,
+     0.75
+    ],
+    [
+     118,
+     28,
+     1.3,
+     -0.75
+    ]
+   ],
+   "nota": "1ª pessoa: as mãos com a chave e a bateria no chão; olha o carro de capô aberto (quase pronto) enquanto pensa na cabana; volta para a bateria"
+  },
+  {
+   "t": 15.0,
+   "camera": "rosto",
+   "marca": "ceu",
+   "dist": [
+    2.1,
+    1.75
+   ],
+   "lado": 0.55,
+   "sobe": -0.4,
+   "alvoDesce": 0.05,
+   "lente": 30,
+   "nota": "rev. 8: ajoelhado na bateria, um rotor ao longe: ergue os olhos para o céu, acompanha o som e se tranquiliza; volta ao conserto (\"Helicóptero... indo pra lá. Mas é longe...\")"
+  },
+  {
+   "t": 21.5,
+   "camera": "frente",
+   "dist": [
+    3.0,
+    2.6
+   ],
+   "alvoY": [
+    0.55,
+    1.2
+   ],
+   "alvoSobe": [
+    20,
+    70
+   ],
+   "lente": 40,
+   "nota": "levanta devagar e enxuga a testa",
+   "marca": "levanta"
+  },
+  {
+   "t": 27.0,
+   "camera": "rosto",
+   "nota": "o alarme do carro dispara, os faróis piscam; ele se assusta (rev. 8: mais longe; o boné saía pelo topo do quadro no susto)",
+   "marca": "alarme",
+   "dist": [
+    1.8,
+    1.5
+   ],
+   "alvoDesce": 0.03
+  },
+  {
+   "t": 30.0,
+   "camera": "zumbi",
+   "zumbi": 0,
+   "nota": "pelos olhos de um zumbi: sai do meio das carcaças até ele"
+  },
+  {
+   "t": 33.0,
+   "camera": "andando",
+   "pitch": -0.38,
+   "balanco": 0.04,
+   "frente": 0.12,
+   "sobe": 0.0,
+   "lente": 86,
+   "nota": "1ª pessoa (rev. 4): pelos olhos dele, vê só 3 zumbis (alívio), ergue a chave na guarda e anda até o 1º, que vem pelo corredor das carcaças",
+   "zumbi": 0,
+   "encara": 0.3,
+   "desvio": 0.22,
+   "marca": "anda"
+  },
+  {
+   "t": 37.45,
+   "camera": "duelo",
+   "zumbi": 0,
+   "dist": [
+    3.9,
+    3.4
+   ],
+   "altura": 0.8,
+   "lado": 1,
+   "alvoY": 1.0,
+   "puxa": 0.1,
+   "lente": 38,
+   "mao": 0.004,
+   "nota": "rev. 11 (luta 1): 3ª pessoa baixa, de lado, os dois no quadro: ele chega, golpeia (38,2 s) e o zumbi cai aos pés dele (rev. 16: zumbis a 0,95–0,98 m no golpe, antes 0,72–0,8; câmeras de lado 0,3 m mais longe)",
+   "angulo": 0.6
+  },
+  {
+   "t": 39.65,
+   "camera": "ombro",
+   "zumbi": 1,
+   "atras": 2.7,
+   "ombro": 1.15,
+   "altura": 1.9,
+   "mira": 0.55,
+   "lente": 34,
+   "mao": 0.004,
+   "nota": "rev. 11 (luta 2): por cima do ombro dele: o 2º zumbi vem pela passagem entre as carcaças, ele vai ao encontro"
+  },
+  {
+   "t": 40.95,
+   "camera": "duelo",
+   "zumbi": 1,
+   "dist": [
+    3.7,
+    3.3
+   ],
+   "altura": 0.8,
+   "lado": 1,
+   "alvoY": 1.1,
+   "puxa": 0.0,
+   "lente": 32,
+   "mao": 0.005,
+   "nota": "rev. 11 (luta 2): bem baixo, de lado: o golpe (41,3 s) e a queda",
+   "angulo": 0.15
+  },
+  {
+   "t": 42.2,
+   "camera": "zumbi",
+   "zumbi": 2,
+   "atras": 2.3,
+   "ombro": 1.0,
+   "altura": 1.85,
+   "mira": 0.15,
+   "lente": [
+    40,
+    34
+   ],
+   "nota": "3º zumbi, vindo do portão: por trás do zumbi, ele corre de frente para a câmera"
+  },
+  {
+   "t": 43.55,
+   "camera": "duelo",
+   "zumbi": 2,
+   "dist": [
+    3.8,
+    3.4
+   ],
+   "altura": 1.0,
+   "lado": 1,
+   "alvoY": 1.0,
+   "puxa": 0.1,
+   "lente": 38,
+   "mao": 0.005,
+   "nota": "rev. 11 (luta 3, 1º golpe, 43,8 s): de lado, os dois inteiros; o zumbi cambaleia para trás e volta",
+   "angulo": 0.55
+  },
+  {
+   "t": 44.42,
+   "camera": "zumbi",
+   "zumbi": 2,
+   "atras": 2.2,
+   "ombro": 1.6,
+   "altura": 1.9,
+   "mira": 0.4,
+   "lente": 30,
+   "mao": 0.007,
+   "nota": "rev. 11 (luta 3, 2º golpe, 44,7 s): contraplano por trás do ombro do zumbi, o rosto dele e a chave descendo"
+  },
+  {
+   "t": 45.27,
+   "camera": "duelo",
+   "zumbi": 2,
+   "dist": [
+    3.5,
+    3.1
+   ],
+   "altura": 0.9,
+   "lado": 1,
+   "alvoY": 1.1,
+   "puxa": 0.0,
+   "lente": 32,
+   "mao": 0.006,
+   "nota": "rev. 11 (luta 3, 3º golpe, 45,65 s): fechado e baixo, o golpe por cima que derruba; mais sangue a cada golpe",
+   "angulo": 0.1
+  },
+  {
+   "t": 46.3,
+   "camera": "fixo",
+   "olho": [
+    21.6,
+    1.35,
+    11.9
+   ],
+   "alvoY": 1.0,
+   "lente": 36,
+   "mao": 0.005,
+   "nota": "rev. 11: os três no chão; ele respira pesado, cansado, olha em volta preocupado e volta devagar para a bateria",
+   "olho2": [
+    21.25,
+    1.42,
+    11.55
+   ],
+   "curva": "suave"
+  },
+  {
+   "t": 50.9,
+   "camera": "longe",
+   "dist": [
+    2.8,
+    30
+   ],
+   "altura": [
+    1.9,
+    50
+   ],
+   "alvoY": [
+    1.0,
+    0.3
+   ],
+   "lente": [
+    40,
+    58
+   ],
+   "curva": "duas",
+   "preto": 75,
+   "recuo": 0,
+   "nota": "rev. 8: ele pega a bateria com as duas mãos e leva até o capô aberto do carro (de cima, a câmera ainda baixa); depois a câmera sobe com ele no centro: grupos de zumbis de todos os lados, de tamanhos e passos diferentes, chegam à cerca e pelo portão; preto (rev. 6: o movimento dura \"dura\" s e segura parado 4 s antes do preto: respiro para a imagem da cabana por cima) (rev. 16, Bruno 00:52–00:59 \"lento, fora da velocidade do resto\": a volta, o pegar e a ida ao capô 2,3 s mais rápidos; a subida começa 1 s antes e o filme fica 1 s mais curto)",
+   "rumo": 1.5708,
+   "dura": 10.6
+  }
+ ],
+ "falas": [
+  {
+   "id": "a0",
+   "voz": "a",
+   "t": 5.6,
+   "texto": "Consegui... essa bateria ainda tem carga.",
+   "partes": [
+    [
+     "Consegui...",
+     0.12
+    ],
+    [
+     "essa bateria ainda tem carga.",
+     1.06
+    ]
+   ],
+   "ganho": -1
+  },
+  {
+   "id": "a1",
+   "voz": "a",
+   "t": 10.1,
+   "texto": "Dá pra chegar na cabana antes de escurecer. Tomara que eles já estejam lá.",
+   "partes": [
+    [
+     "Dá pra chegar na cabana antes de escurecer.",
+     0.12
+    ],
+    [
+     "Tomara que eles já estejam lá.",
+     3.0
+    ]
+   ]
+  },
+  {
+   "id": "a2",
+   "voz": "a",
+   "t": 16.3,
+   "texto": "Helicóptero... indo pra lá.",
+   "partes": [
+    [
+     "Helicóptero...",
+     0.12
+    ],
+    [
+     "indo pra lá.",
+     1.35
+    ]
+   ],
+   "ganho": -0.5
+  },
+  {
+   "id": "a3",
+   "voz": "a",
+   "t": 19.4,
+   "texto": "Relaxa... naquele mato fechado, nem a gente acha a cabana direito.",
+   "partes": [
+    [
+     "Relaxa...",
+     0.12
+    ],
+    [
+     "naquele mato fechado,",
+     1.51
+    ],
+    [
+     "nem a gente acha a cabana direito.",
+     3.11
+    ]
+   ]
+  },
+  {
+   "id": "a6",
+   "voz": "a",
+   "t": 28.35,
+   "texto": "Não... agora não!",
+   "partes": [
+    [
+     "Não...",
+     0.12
+    ],
+    [
+     "agora não!",
+     1.29,
+     "forte"
+    ]
+   ],
+   "ganho": 2.5
+  },
+  {
+   "id": "a4",
+   "voz": "a",
+   "t": 33.3,
+   "texto": "Vem... um de cada vez.",
+   "partes": [
+    [
+     "Vem...",
+     0.12
+    ],
+    [
+     "um de cada vez.",
+     1.14
+    ]
+   ],
+   "ganho": 1
+  },
+  {
+   "id": "a5",
+   "voz": "a",
+   "t": 47.5,
+   "texto": "Eram só três... ainda bem.",
+   "partes": [
+    [
+     "Eram só três...",
+     0.12
+    ],
+    [
+     "ainda bem.",
+     2.17
+    ]
+   ],
+   "ganho": -1.5
+  }
+ ],
+ "acao": {
+  "_nota": "tempos da luta em segundos do plano (como 't'); epferro.js e epferro.sfx.py leem daqui. golpes: um por zumbi, lista de golpes (o último mata); anda: [início, lugar, tipo, chegada opcional]; lugares em ladrilhos",
+  "firma": 34.0,
+  "golpes": [
+   [
+    38.2
+   ],
+   [
+    41.3
+   ],
+   [
+    43.8,
+    44.7,
+    45.65
+   ]
+  ],
+  "anda": [
+   [
+    34.3,
+    "A",
+    "anda",
+    37.75
+   ],
+   [
+    39.4,
+    "B",
+    "anda",
+    41.0
+   ],
+   [
+    42.1,
+    "C",
+    "corre",
+    43.45
+   ],
+   [
+    49.6,
+    "P0",
+    "cansado",
+    51.9
+   ],
+   [
+    54.35,
+    "V",
+    "cansado",
+    56.6
+   ]
+  ],
+  "calma": 46.3,
+  "abaixa": 52.15,
+  "ceu": {
+   "_nota": "rev. 8: o pensamento enquanto ele conserta a bateria; o rotor ao longe, ele ergue os olhos ajoelhado (tempos em s do plano)",
+   "rotor": 13.2,
+   "olha": 15.7,
+   "acompanha": 17.0,
+   "calmo": 19.3,
+   "volta": 20.6
+  },
+  "pega": 53.65,
+  "lugares": {
+   "P0": [
+    20.5,
+    10.6
+   ],
+   "A": [
+    19.4,
+    14.0
+   ],
+   "B": [
+    18.2,
+    12.7
+   ],
+   "C": [
+    18.2,
+    9.0
+   ],
+   "V": [
+    22.4,
+    9.45
+   ]
+  }
+ },
+ "vozes": {
+  "a": {
+   "estilo": "firme",
+   "arquivo": "out/ferro-voz/{id}.wav",
+   "tom": "rev. 14: voz definitiva ElevenLabs Cambero (canal/vozes.json, ferro-mecanico), audio/ferro/<id>.mp3 -> epferro.voz.py; Piper só se faltar o mp3; rev. 15: \"ganho\" em cada fala = dB sobre o nível comum (o grito sobe, o cansaço desce)"
+  }
+ }
+}
