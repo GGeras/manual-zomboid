@@ -7,7 +7,38 @@
  "musica": "where_is_everyone",
  "musica_lufs": -33,
  "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
- "sfx": [["PZ_FoodSlicing", {"c": 0, "dt": 0.4}, -14], ["PZ_FoodSlicing", {"c": 0, "dt": 2.6}, -15, {"trim": [0, 1.4]}], ["PZ_FoodSlicing", {"c": 6, "dt": 0.5}, -14], ["PZ_FoodSlicing", {"c": 6, "dt": 3.0}, -15]],
+ "sfx": [
+  [
+   "PZ_FoodSlicing",
+   {
+    "c": 0,
+    "dt": 0.5
+   },
+   -14
+  ],
+  [
+   "PZ_FoodSlicing",
+   {
+    "c": 0,
+    "dt": 2.8
+   },
+   -15,
+   {
+    "trim": [
+     0,
+     1.4
+    ]
+   }
+  ],
+  [
+   "PZ_FoodSlicing",
+   {
+    "c": 5,
+    "dt": 0.4
+   },
+   -14
+  ]
+ ],
  "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
  "capa": {
   "t": 4.0,
@@ -16,36 +47,36 @@
   "tint": "rgba(0,0,0,.15)",
   "linhas": [
    [
-    "ABATE 0:",
+    "ABATE 0?",
     "osso"
    ],
    [
-    "SÓ CORTE",
+    "TREINE NO",
     "osso"
    ],
    [
-    "RUIM",
+    "BICHO CERTO",
     "vermelho"
    ]
   ],
   "gancho": {
    "tipo": "selo",
-   "texto": "FOME ×1",
+   "texto": "25 XP × 7 XP",
    "cor": "#e0263f"
   }
  },
  "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
  "post": {
-  "titulo": "Abate 0 só tira Corte Ruim no Project Zomboid (B42)",
-  "gancho": "Com Abate 0, toda carne que você tira sai Corte Ruim.",
+  "titulo": "Qual animal sobe Abate mais rápido no Project Zomboid (B42)",
+  "gancho": "Com Abate 0, toda carne sai Corte Ruim. O animal que você esquarteja decide quanto tempo isso dura.",
   "pontos": [
-   "Três cortes: Nobre, Comum e Ruim",
-   "Nobre mata 3× mais fome que o Ruim; Comum, 2×",
-   "O nível de Abate decide o corte",
-   "A cada 2 níveis, +10% de carne (nível 10: +50%)",
-   "Corte Nobre dá o triplo de XP do Ruim"
+   "Cada pedaço tirado dá XP de Abate, e cada animal paga um valor",
+   "Vaca, touro e cervo: 25 por pedaço",
+   "Porco e bezerro: 18; ovelha e carneiro: 10",
+   "Galinha e coelho: 7; o frango sai inteiro, sem Corte Nobre",
+   "Tamanho e carne do animal: mais pedaços e mais fome por pedaço"
   ],
-  "pergunta": "Você já esquartejou no zero sem saber?",
+  "pergunta": "Qual bicho você esquarteja primeiro?",
   "tags": [
    "pzdicas",
    "projectzomboidbr",
@@ -53,10 +84,13 @@
    "survivalgame"
   ]
  },
- "roteiro": "Com Abate zero, toda carne que você tira sai Corte Ruim. No Zomboid, cada carne do animal sai em um de três cortes: Nobre, Comum ou Ruim. E o corte muda a comida: o Nobre mata três vezes mais fome que o Ruim. O Comum, duas. Quem decide o corte é o seu nível de Abate. No zero, a chance de corte bom é zero. Animal maior e com mais carne aumenta a chance. Mas sem nível, não adianta. O nível também traz mais carne: a cada dois níveis, dez por cento a mais. No dez, cinquenta. E como o nível sobe? Esquartejando. Cada item que você tira dá experiência de Abate. Só que o Corte Nobre dá o triplo da experiência do Ruim. O começo é o mais lento. Então não gaste o seu melhor animal com Abate zero. Suba o nível antes. Você já esquartejou no zero sem saber? Manda pra quem só tira Corte Ruim.",
+ "roteiro": "Abate zero: toda carne sai Corte Ruim. E o animal que você esquarteja decide quanto tempo isso dura. Cada pedaço tirado dá experiência de Abate. Mas cada animal paga um valor diferente. Vaca, touro e cervo: vinte e cinco por pedaço. Porco e bezerro: dezoito. Ovelha e carneiro: dez. Galinha e coelho: só sete. E o frango sai inteiro: nem tem Corte Nobre. E o bicho grande dá mais pedaços: só de base, a vaca dá de dez a dezoito bifes. Na mesma espécie, o maior e mais carnudo dá mais carne, e cada pedaço mata mais fome. Ele também tem mais chance de Corte Nobre. Mas com Abate zero, essa chance é zero. Então treine no rebanho comum. O maior e mais carnudo, guarde pra quando o nível subir. Qual bicho você esquarteja primeiro? Manda pra quem ainda treina na galinha.",
  "fatos": [
   "aba-nivel-corte",
-  "aba-nivel-quantidade",
-  "aba-xp"
+  "aba-xp",
+  "aba-xp-animal",
+  "aba-inteiro",
+  "aba-vaca",
+  "aba-tamanho"
  ]
 }
