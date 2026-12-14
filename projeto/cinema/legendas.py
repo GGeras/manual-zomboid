@@ -28,7 +28,7 @@ def ts(t):
 #   Uma frase por vez na tela (a próxima voz corta a anterior), como num edit. O grito é a única tremida.
 from PIL import ImageFont
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools')); from palavras_tempo import palavras as palavras_tempo   # tempo de cada palavra medido no áudio
-FONTES = {'seguisb.ttf': 'Segoe UI Semibold', 'seguibl.ttf': 'Segoe UI Black', 'constani.ttf': 'Constantia', 'constanz.ttf': 'Constantia'}   # estáticas (as variáveis não carregam no libass)
+FONTES = {'seguisb.ttf': 'Segoe UI Semibold', 'segoeuib.ttf': 'Segoe UI', 'seguibl.ttf': 'Segoe UI Black', 'constani.ttf': 'Constantia', 'constanz.ttf': 'Constantia'}   # estáticas (as variáveis não carregam no libass)
 WIN = os.path.join(os.environ.get('WINDIR', 'C:/Windows'), 'Fonts')
 
 TAM = {'firme': {'p': 52, 'n': 72, 'g': 124, 'G': 172, 'H': 196},
@@ -111,10 +111,14 @@ def montar(voz, fala):
 #   · respeita o corte: se a legenda terminaria até 0,5 s antes de um corte, ou logo depois dele, termina 2 quadros antes do corte;
 #     nunca encosta na próxima;
 #   · legibilidade sem caixa: sombra difusa larga atrás de cada palavra e um contorno fino quase transparente (lê no fogo e no escuro).
-CINE = {'firme': {'fn': 'Segoe UI Semibold', 'arq': 'seguisb.ttf', 'fs': 64, 'fsp': 1, 'cor': 'F4EEE4', 'alfa': '00', 'ent': 380, 'pas': 55, 'sai': 260, 'kl': 1.0, 'ke': .95},
-        'pensamento': {'fn': 'Constantia', 'arq': 'constani.ttf', 'fs': 72, 'fsp': 2, 'cor': 'DCD6CC', 'alfa': '12', 'ent': 720, 'pas': 85, 'sai': 480, 'kl': .93, 'ke': .62}}   # kl/ke: largura medida × quadro (a itálica abria; a reta colava)
+# v14 (Bruno 14/12: "legenda muito básica/fraca, ruim de ler"): letra NEGRITO e maior (fala: Segoe UI Bold 78; pensamento: Constantia
+# negrito itálico 84), contorno escuro de verdade (2,6 px), sombra deslocada e uma FAIXA de sombra difusa atrás da linha (some nas bordas:
+# não é caixa) que entra e sai com ela — lê em cima do fogo, do céu e do colete laranja. Cada palavra entra no tempo da voz com um leve
+# "pouso" (108% → 100%, sobe 8 px).
+CINE = {'firme': {'fn': 'Segoe UI', 'arq': 'segoeuib.ttf', 'fs': 78, 'fsp': 1, 'cor': 'F7F2E9', 'alfa': '00', 'tags': '\\b1\\i0', 'kl': 1.0, 'ke': .95},
+        'pensamento': {'fn': 'Constantia', 'arq': 'constanz.ttf', 'fs': 84, 'fsp': 1.5, 'cor': 'EDE4D3', 'alfa': '00', 'tags': '\\b1\\i1', 'kl': .95, 'ke': .42}}   # kl/ke: largura medida × quadro
 CINE['sussurro'] = CINE['pensamento']
-BASE_Y, ENTRELINHA = 1455, 1.16
+BASE_Y, ENTRELINHA = 1470, 1.16
 
 
 def quebra(txt, arq, fs, fsp, maxw=900):
@@ -181,17 +185,20 @@ def eventos_cinema(P, vozes):
                 for c in cortes:
                     if 0 < c - fim < .45 or (0 <= fim - c < .35 and c - ini > .8): fim = c - 2 / 24; break
                 fim = min(fim, prox)
-            D = ms(fim - ini); sai = min(180 if voz == 'firme' else 300, D // 4)
-            esp = C['ke'] * largura(C['arq'], C['fs'], ' '); larg = [C['kl'] * largura(C['arq'], C['fs'], w[0], C['fsp']) for w in ws]
-            x = 540 - (sum(larg) + esp * (len(ws) - 1)) / 2
+            D = ms(fim - ini); sai = min(160 if voz == 'firme' else 260, D // 4); F = C['fs']
+            esp = C['ke'] * largura(C['arq'], F, ' '); larg = [C['kl'] * largura(C['arq'], F, w[0], C['fsp']) for w in ws]
+            tot = sum(larg) + esp * (len(ws) - 1); x = 540 - tot / 2
+            fw, fh = round(tot + 260), round(F * 1.9)                      # faixa de sombra: maior que a linha, bordas desfocadas
+            ev.append(linha(0, ini, fim, est, f"{{\\an5\\pos(540,{round(Y - F * .42)})\\p1\\bord0\\shad0\\1c&H050403&\\alpha&HFF&\\blur38"
+                                             f"\\t(0,{min(220, D // 3)},\\alpha&H5A&)\\t({D - sai},{D},\\alpha&HFF&)}}m 0 0 l {fw} 0 {fw} {fh} 0 {fh}{{\\p0}}"))
             for (w, wi, wf, wp), lg in zip(ws, larg):
                 cx = round(x + lg / 2); x += lg + esp
                 d0 = max(0, ms(wi - 2 / 24 - ini)); d1 = d0 + ent; s0 = D - sai
-                fsp = C['fsp'] + (5 if voz != 'firme' else 0)
-                corpo = (f"{{\\an2\\fn{C['fn']}\\fs{C['fs']}\\1c{cor}\\bord1.6\\3c&H0A0806&\\3a&H68&\\move({cx},{Y + 6},{cx},{Y},{d0},{d1})"
-                         f"\\alpha&HFF&\\blur6\\fsp{fsp}\\t({d0},{d1},0.6,\\1a&H{C['alfa']}&\\3a&H68&\\blur0.5\\fsp{C['fsp']})\\t({s0},{D},\\alpha&HFF&\\blur3)}}{w}")
-                sombra = (f"{{\\an2\\fn{C['fn']}\\fs{C['fs']}\\1c&H000000&\\bord10\\3c&H000000&\\3a&H90&\\1a&H48&\\move({cx},{Y + 9},{cx},{Y + 3},{d0},{d1})"
-                          f"\\alpha&HFF&\\blur18\\fsp{C['fsp']}\\t({d0},{d1},0.6,\\1a&H48&\\3a&H90&)\\t({s0},{D},\\alpha&HFF&)}}{w}")
+                base = f"\\an2\\fn{C['fn']}{C['tags']}\\fs{F}\\fsp{C['fsp']}"
+                corpo = (f"{{{base}\\1c{cor}\\bord2.6\\3c&H0B0907&\\shad0\\move({cx},{Y + 8},{cx},{Y},{d0},{d1})\\fscx108\\fscy108"
+                         f"\\alpha&HFF&\\blur3\\t({d0},{d1},0.6,\\1a&H{C['alfa']}&\\3a&H30&\\blur0.6\\fscx100\\fscy100)\\t({s0},{D},\\alpha&HFF&\\blur2)}}{w}")
+                sombra = (f"{{{base}\\1c&H000000&\\bord5\\3c&H000000&\\shad0\\move({cx + 3},{Y + 12},{cx + 3},{Y + 4},{d0},{d1})\\fscx108\\fscy108"
+                          f"\\alpha&HFF&\\blur7\\t({d0},{d1},0.6,\\1a&H50&\\3a&H78&\\fscx100\\fscy100)\\t({s0},{D},\\alpha&HFF&)}}{w}")
                 ev.append(linha(1, ini, fim, est, sombra)); ev.append(linha(3, ini, fim, est, corpo))
     return ev
 

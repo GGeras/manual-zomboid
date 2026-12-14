@@ -633,16 +633,24 @@
    "id": "c3",
    "voz": "b",
    "t": 53.7,
-   "texto": "Ninguém vem.",
-   "nota": "v11 (Bruno, 00:53: troque a frase): trancado, as hordas chegando — nem os amigos do carro, nem o helicóptero · v12: voz real ElevenLabs (sJfod1k0iiI5CA9IP0R2, v3, [whispers]); tempos das palavras medidos (voz × ar) · v13: voz ElevenLabs Mauricio Nocce (Deep, Mature; v3), gravada pelo Bruno; tempos das palavras medidos no envelope (voz × ar)",
+   "texto": "Eles não vêm mais.",
+   "nota": "v13c (Bruno 14/12): troca \"Ninguém vem.\" por \"Eles não vêm mais.\" — fecha a história do começo (\"eles já deviam ter chegado\"); [whispers] [resigned], Mauricio Nocce",
    "tempos": [
     [
-     0.55,
-     0.85
+     0.62,
+     0.88
     ],
     [
-     0.85,
-     1.1
+     0.92,
+     1.07
+    ],
+    [
+     1.1,
+     1.33
+    ],
+    [
+     1.35,
+     1.75
     ]
    ]
   }
