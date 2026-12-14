@@ -175,7 +175,28 @@ def molde_cama_s(p):
     x0, x1, z0, z1 = _base(p)
     return [[x0, x1, 0, .45 * p['k'], z0, z1]]
 
+def molde_balcao(p):
+    """Balcão: corpo, rodapé recuado e tampo que passa da frente."""
+    x0, x1, z0, z1 = _base(p)
+    k = p['k']; h, t, hr = .9 * k, .06 * k, .08 * k
+    return [[x0, x1, hr, h - t, z0, z1 - .04], [x0 + .02, x1 - .02, 0, hr, z0, z1 - .08], [x0, x1, h - t, h, z0, z1]]
+
+def molde_armario(p):
+    """Armário e geladeira: corpo alto e rodapé recuado."""
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, .06, 1.9 * p['k'], z0, z1], [x0 + .03, x1 - .03, 0, .06, z0, z1 - .04]]
+
+def molde_espaldar(p):
+    """Poltrona de espaldar alto (Fancy): braços finos, assento e encosto alto inteiro."""
+    x0, x1, z0, z1 = _base(p)
+    k, a, tb = p['k'], .15 * p['d'], .2 * p['d']
+    return [[x0, x0 + a, 0, .62 * k, z0 + tb, z1], [x1 - a, x1, 0, .62 * k, z0 + tb, z1],
+            [x0 + a, x1 - a, 0, .45 * k, z0 + tb, z1], [x0, x1, 0, 1.12 * k, z0, z0 + tb]]
+
 TIPOS = {
+    'molde_balcao': (molde_balcao, {'k': (1, .6, 1.5)}),
+    'molde_armario': (molde_armario, {'k': (1, .35, 1.5)}),
+    'molde_espaldar': (molde_espaldar, {'k': (1, .6, 1.5)}),
     'molde_cadeira': (molde_cadeira, {'k': (1, .6, 1.5)}),
     'molde_mesa': (molde_mesa, {'k': (1, .6, 1.5)}),
     'molde_cama': (molde_cama, {'k': (1, .6, 1.5)}),
@@ -223,12 +244,12 @@ def tipo_de(sprite):
 
 # famílias: nome no jogo (moveis.js "n") → tipo. (inclui, exclui, tipo pelo nome). Canto, parede e peças de 2+ ladrilhos: outra família.
 FAMILIAS = {
-    'balcoes': (r'Counter$', r'Corner|Display|Glass|Trapezoid|Cantina|Mobile|Bank|Theater', lambda n: ['aereo', 'aereo_o'] if 'Floating' in n else 'balcao'),
-    'geladeiras': (r'Fridge|Freezer', r'Build-in', lambda n: 'caixa'),
+    'balcoes': (r'Counter$', r'Corner|Display|Glass|Trapezoid|Cantina|Mobile|Bank|Theater', lambda n: ['aereo', 'aereo_o'] if 'Floating' in n else molde(n) or 'balcao'),
+    'geladeiras': (r'Fridge|Freezer', r'Build-in', lambda n: molde(n) or 'caixa'),
     'lavanderia': (r'Washing Machine|Clothing Dryer|Washer Dryer|Dishwasher', None, lambda n: 'caixa'),
     'fogoes': (r'Oven$', None, lambda n: 'fogao'),
     'microondas': (r'Microwave', None, lambda n: 'micro'),
-    'armarios': (r'Wardrobe|File Cabinet|China Cabinet|Locker|Dresser', r'Wall', lambda n: 'caixa'),
+    'armarios': (r'Wardrobe|File Cabinet|China Cabinet|Locker|Dresser', r'Wall', lambda n: molde(n) or 'caixa'),
     'estantes': (r'Shelves|Shelf', r'Wall|Corner', lambda n: ['caixa', 'prateleira']),
     'banheiro': (r'Toilet', r'Hanging', lambda n: 'vaso'),
     'cantos': (r'Corner Counter$', r'Display|Glass|Floating|Bank|Theater', lambda n: ['canto_e', 'canto_d']),
@@ -244,7 +265,10 @@ FAMILIAS = {
 
 # nome no jogo → molde (vence o formato da família)
 MOLDES = [(r'(Comfy|Rattan|Lazy|Light Blue|Yellow Modern) (Chair|Couch)$', 'molde_poltrona'),
+          (r'^(Fancy White|Black Fancy) Chair$', 'molde_espaldar'),
           (r'(Dinner|Wooden|Simple|Grey) Chair$', 'molde_cadeira'),
+          (r'Wardrobe|File Cabinet|China Cabinet|Locker|Dresser|Fridge$', 'molde_armario'),
+          (r'Counter$', 'molde_balcao'),
           (r'^(?!.*(Round|Low|Picknic|Glass|Diner|Morgue)).*Table$', ['molde_mesa', '*']),
           (r'Bed$', ['molde_cama', 'molde_cama_s'])]   # cama: fica a que bate melhor (com ou sem cabeceira)
 SEM_MOLDE = False   # o molde não bateu com o desenho: volta aos formatos livres da família
