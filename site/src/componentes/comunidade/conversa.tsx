@@ -100,9 +100,9 @@ function Resposta({ topico, pai, aoEnviar, autoFoco }: { topico: string; pai: st
   return (
     <>
       <button type="button" onClick={() => (conta ? setAberto(true) : setEntrar(true))} className="flex w-full items-center gap-3 rounded-xl border border-borda bg-[#0f0f11] px-4 py-3.5 text-left text-[.95rem] text-apagado transition-colors hover:border-white/25">
-        {conta && <Avatar perfil={conta} tamanho={26} />}{conta ? 'Escreva uma resposta…' : 'Entre para responder (1 clique, sem senha)'}
+        {conta && <Avatar perfil={conta} tamanho={26} />}{conta ? 'Escreva uma resposta…' : 'Entre para responder'}
       </button>
-      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para responder, entre em 1 clique. Sem senha." />}
+      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para responder, entre ou crie sua conta." />}
     </>
   )
 }

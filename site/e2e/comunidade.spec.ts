@@ -17,7 +17,7 @@ test('feed real, sem dados de exemplo', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
-test('entrar: sem conta de teste; o que não está configurado fica interditado', async ({ page }) => {
+test('entrar: usuário e senha; o que não está configurado fica interditado', async ({ page }) => {
   await page.goto('/comunidade')
   await expect(async () => {
     if (!(await page.locator('dialog[open]').count())) await page.getByRole('button', { name: 'Entrar', exact: true }).first().click()
@@ -25,7 +25,8 @@ test('entrar: sem conta de teste; o que não está configurado fica interditado'
   }).toPass({ timeout: 30_000 })
   const modal = page.locator('dialog[open]')
   await expect(modal.getByText('Conta de teste')).toHaveCount(0)
-  await expect(modal.locator('#entrar-usuario')).toHaveCount(0)
+  await expect(modal.getByLabel('Nome de usuário')).toBeVisible()
+  await expect(modal.getByRole('tab', { name: 'Criar conta' })).toBeVisible()
   await expect(modal.getByText(/em desenvolvimento/i).first()).toBeAttached()
 })
 

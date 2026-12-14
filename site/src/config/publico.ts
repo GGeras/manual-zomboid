@@ -2,7 +2,7 @@
 import json from '../../config.publico.json'
 
 type T = string | null
-export type Provedor = 'discord' | 'google' | 'email'
+export type Provedor = 'senha' | 'discord' | 'google' | 'email'
 export interface ConfigPublica {
   site: { url: T; dominioImagens: T }
   youtube: { canalId: T; handle: T }
@@ -38,8 +38,8 @@ export const discord = {
 }
 /** Comunidade ligada ao projeto Supabase (contas, posts, votos e tierlists). */
 export const comunidadeAtiva = Boolean(cfg.comunidade.supabaseUrl && cfg.comunidade.supabaseChavePublica)
-/** Formas de entrar já configuradas no Supabase (configuracao.md §8): 'email' só com SMTP próprio (Resend), 'discord'/'google' com o
- *  provedor ligado. As que não estão aqui aparecem "Em desenvolvimento" no modal de entrar. */
+/** Formas de entrar já configuradas no Supabase (configuracao.md §8): 'senha' = nome de usuário + senha ("Confirm email" desligado),
+ *  'email' = link por e-mail (só com SMTP próprio, Resend), 'discord'/'google' com o provedor ligado. As que não estão aqui aparecem "Em desenvolvimento" no modal de entrar. */
 export const PROVEDORES_PRONTOS: Provedor[] = cfg.comunidade.provedores ?? []
 /** Imagens: R2 (img.<domínio>) quando configurado; senão o Storage do próprio Supabase da Comunidade. */
 export const imagensNoR2 = Boolean(cfg.site.dominioImagens)

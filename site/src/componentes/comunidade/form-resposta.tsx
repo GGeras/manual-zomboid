@@ -60,7 +60,7 @@ export function FormResposta({ topico, pai, fechar }: { topico: string; pai: str
       </div>
       {erro && <p role="alert" className="text-sm text-sangue">{erro}</p>}
       <p aria-live="polite" className="h-4 text-right text-xs text-apagado">{salvoEm ? 'Rascunho salvo neste navegador' : ''}</p>
-      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Seu texto fica aqui. Entre em 1 clique para enviar." />}
+      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Seu texto fica aqui. Entre ou crie sua conta para enviar." />}
     </form>
   )
 }

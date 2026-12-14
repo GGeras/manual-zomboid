@@ -1,6 +1,6 @@
 'use client'
-// Modo real (S4): login e escrita direto no Supabase `manual-zomboid-comunidade`, protegidos por RLS e pelos limites no banco
-// (site/supabase/migrations). Carregado sob demanda: no modo prévia este arquivo nem baixa.
+// Login e escrita direto no Supabase `manual-zomboid-comunidade`, protegidos por RLS e pelos limites no banco
+// (site/supabase/migrations). Carregado sob demanda: só baixa quando a pessoa entra ou escreve.
 // Banco: migrações em site/supabase/migrations (aplicadas no projeto). Escrita só por função (RPC); o banco confere tudo.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { CONFIG, imagensNoR2 } from '@/config/publico'
@@ -17,6 +17,37 @@ export const entrarCom = (provider: 'discord' | 'google') => supabase().auth.sig
 export const entrarEmail = (email: string, captchaToken?: string) =>
   supabase().auth.signInWithOtp({ email, options: { emailRedirectTo: volta(), captchaToken, shouldCreateUser: true } })
 export const sair = () => supabase().auth.signOut()
+
+// ---- usuário e senha (migração 20261214170000_login_usuario_senha.sql) ----
+// O Supabase só entra por e-mail: cada conta usa um e-mail interno tirado do nome (nunca recebe nada).
+// O e-mail de verdade vai para public.contatos (só o dono lê).
+const DOMINIO_CONTAS = 'usuarios.manualzomboid.site'
+const emailInterno = (usuario: string) => `${usuario}@${DOMINIO_CONTAS}`
+export const SENHA_MIN = 8
+
+export async function usuarioLivre(usuario: string) {
+  const { data, error } = await supabase().rpc('usuario_livre', { p_usuario: usuario })
+  if (error) throw new Error(traduzir(error.message))
+  return data === true
+}
+export async function criarContaSenha(usuario: string, email: string, senha: string) {
+  if (!(await usuarioLivre(usuario))) throw new Error('Esse nome já tem dono. Tente outro.')
+  const { data, error } = await supabase().auth.signUp({ email: emailInterno(usuario), password: senha, options: { data: { usuario, email_contato: email.trim() } } })
+  if (error) throw new Error(erroLogin(error.message))
+  if (!data.session) throw new Error('Conta criada, mas não deu para entrar agora. Tente entrar com o usuário e a senha.')
+}
+export async function entrarSenha(usuario: string, senha: string) {
+  const { error } = await supabase().auth.signInWithPassword({ email: emailInterno(usuario), password: senha })
+  if (error) throw new Error(erroLogin(error.message))
+}
+function erroLogin(m: string) {
+  const x = m.toLowerCase()
+  if (x.includes('invalid login')) return 'Usuário ou senha errados.'
+  if (x.includes('already registered') || x.includes('usuario_em_uso') || x.includes('database error saving')) return 'Esse nome já tem dono. Tente outro.'
+  if (x.includes('password') && (x.includes('least') || x.includes('weak') || x.includes('short'))) return `A senha precisa de pelo menos ${SENHA_MIN} caracteres.`
+  if (x.includes('rate limit') || x.includes('too many')) return 'Muitas tentativas seguidas. Espere uns minutos e tente de novo.'
+  return 'A conexão caiu como a energia no dia 7. Tente de novo.'
+}
 
 export async function definirUsuario(usuario: string) {
   const { error } = await supabase().rpc('definir_usuario', { novo: usuario })
@@ -83,11 +114,14 @@ export async function notificacoes(): Promise<Notificacao[]> {
 }
 export async function marcarLidas(ids?: number[]) { await supabase().rpc('marcar_lidas', { p_ids: ids ?? null }) }
 /** tempo real: chama `aviso` quando chega notificação nova (o banco só manda as da própria pessoa, pela RLS) */
+let canais = 0
+const novoCanal = () => `${Date.now().toString(36)}${++canais}`
 export async function ouvirNotificacoes(aviso: () => void) {
   const { data } = await supabase().auth.getSession()
   const uid = data.session?.user.id
   if (!uid) return () => {}
-  const canal = supabase().channel(`sino-${uid}`).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notificacoes', filter: `para=eq.${uid}` }, aviso).subscribe()
+  // nome único: o sino pode montar 2x (modo dev, 2 abas do cabeçalho) e o Supabase devolve o canal já assinado com o mesmo nome
+  const canal = supabase().channel(`sino-${uid}-${novoCanal()}`).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notificacoes', filter: `para=eq.${uid}` }, aviso).subscribe()
   return () => { supabase().removeChannel(canal) }
 }
 
@@ -166,7 +200,7 @@ function traduzir(m: string) {
   return 'A conexão caiu como a energia no dia 7. Tente de novo.'
 }
 
-/** Sessão do Supabase -> conta na tela (o resto do site lê a conta pelo mesmo estado do modo prévia). */
+/** Sessão do Supabase -> conta na tela (o resto do site lê a conta do estado em local.ts). */
 export async function sincronizarConta(): Promise<import('./tipos').Perfil | null> {
   const { data } = await supabase().auth.getSession()
   const uid = data.session?.user.id

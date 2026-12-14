@@ -139,12 +139,12 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
       {erro && <p role="alert" className="rounded-lg border border-sangue/30 bg-sangue/[.07] p-3 text-sm text-sangue">{erro}</p>}
       <div className="flex flex-wrap items-center gap-3 border-t border-white/[.07] pt-5">
         <button className="botao botao-sangue !min-h-12 !px-7 text-base" disabled={enviando}>{enviando ? 'Publicando…' : 'Publicar'}</button>
-        <span className="text-sm text-apagado">{conta ? <>Postando como <strong className="text-osso-2">{conta.usuario}</strong></> : 'Você entra em 1 clique na hora de publicar.'}</span>
+        <span className="text-sm text-apagado">{conta ? <>Postando como <strong className="text-osso-2">{conta.usuario}</strong></> : 'Você entra ou cria sua conta na hora de publicar.'}</span>
         <span aria-live="polite" className="ml-auto text-xs text-apagado">
           {voltou ? <>Seu rascunho voltou. <button type="button" onClick={descartar} className="underline hover:text-osso">Descartar</button></> : salvoEm ? `Rascunho salvo neste navegador${imagens.length ? ' (sem as imagens)' : ''}` : ''}
         </span>
       </div>
-      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Seu texto fica guardado. Entre em 1 clique para publicar." />}
+      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Seu texto fica guardado. Entre ou crie sua conta para publicar." />}
     </form>
   )
 }

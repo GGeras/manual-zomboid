@@ -185,7 +185,7 @@ function PainelVoto({ t, l, quem, fechar }: { t: Tierlist; l: LinhaPlacar; quem:
 
       <h3 className="hud mt-7 text-[.68rem] text-osso-2">Quem votou</h3>
       {!conta ? (
-        <button type="button" onClick={() => setEntrar(true)} className="mt-2.5 w-full rounded-xl border border-dashed border-white/15 p-4 text-sm text-osso-2 hover:border-white/30">Entre para ver quem votou em cada tier (1 clique, sem senha).</button>
+        <button type="button" onClick={() => setEntrar(true)} className="mt-2.5 w-full rounded-xl border border-dashed border-white/15 p-4 text-sm text-osso-2 hover:border-white/30">Entre para ver quem votou em cada tier.</button>
       ) : quem == null ? (
         <p className="mt-2.5 text-sm text-apagado">Carregando…</p>
       ) : (
@@ -200,7 +200,7 @@ function PainelVoto({ t, l, quem, fechar }: { t: Tierlist; l: LinhaPlacar; quem:
           {porTier.length === 0 && anonimos === 0 && <p className="text-sm text-apagado">Ninguém votou ainda.</p>}
         </div>
       )}
-      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para votar e ver quem votou, entre em 1 clique. Sem senha." />}
+      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para votar e ver quem votou, entre ou crie sua conta." />}
     </div>
   )
 }

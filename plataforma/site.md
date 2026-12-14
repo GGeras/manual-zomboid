@@ -139,7 +139,8 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 ### Interditado ou faltando (anotar e resolver; 14/12)
 | o quê | estado no site | o que falta (onde) | quem |
 |---|---|---|---|
-| **Criar conta** (Discord, Google, e-mail) | as 3 interditadas: hoje **ninguém consegue criar conta**, então ninguém posta nem vota | **Discord** (mais rápido): Client Secret do app `1575043022515609712` em Supabase comunidade > Authentication > Providers > Discord + redirect `https://uzwfsaclfisywijoqppq.supabase.co/auth/v1/callback` no Discord Developer Portal. **E-mail**: SMTP próprio (Resend) no Supabase, porque o e-mail padrão só manda para a equipe. **Google**: OAuth no Google Cloud. Depois: pôr o nome em `comunidade.provedores` (configuracao.md §8) | Jose/Bruno (segredo no painel) + Claude (config) |
+| **Criar conta** | **no ar (14/12): nome de usuário + e-mail + senha**; entrar = usuário + senha. Discord, Google e link por e-mail seguem interditados | Discord: Client Secret do app `1575043022515609712` no Supabase + redirect `https://uzwfsaclfisywijoqppq.supabase.co/auth/v1/callback`, depois `"discord"` em `comunidade.provedores` | Jose/Bruno |
+| **Esqueci a senha** | não existe ainda (o e-mail real já fica guardado em `public.contatos`) | SMTP próprio (Resend) + página de troca de senha que acha a conta pelo `contatos.email` | Claude + Bruno |
 | Redirect do login | sem conferir | Supabase comunidade > Authentication > URL Configuration: Site URL `https://manualzomboid.site` e `https://manualzomboid.site/comunidade/entrar/callback` | Jose/Bruno |
 | Anti-spam (Turnstile) | sem caixa no cadastro por e-mail | `comunidade.turnstileSiteKey` + Secret no Supabase (configuracao.md §8) | Jose/Bruno |
 | E-mail de contato e idade mínima | linhas tiradas dos termos e da privacidade; contato = botão Denunciar e Discord | `legal.emailContato` e `legal.idadeMinima` (decisão do Jose) | Jose |
@@ -147,7 +148,14 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 | Aviso no Discord dos tópicos em alta | job roda, mas não manda nada | URL do webhook em `ajustes.discord_webhook` (painel do Supabase) | Jose/Bruno |
 | Web Analytics | sem medição de visitas | ligar Cloudflare Web Analytics no domínio | Jose/Bruno |
 | Lighthouse no site publicado | não medido (PageSpeed sem cota; local distorcido) | medir depois do deploy | Claude |
-| Teste e2e do fluxo logado | só fluxos sem login (postar/editar/apagar não testados ponta a ponta) | voltar com o login pronto (conta de teste no Supabase, fora do site) | Claude |
+| Teste e2e do fluxo logado | `e2e/conta.spec.ts`: criar conta, votar, sair, senha errada, nome repetido, entrar e apagar (cria e apaga uma conta real; no CI só com `E2E_LOGIN=1`). Falta postar/editar/comentar | estender o mesmo spec | Claude |
+
+### Login por nome de usuário e senha (14/12)
+- Pedido do Bruno: quem pegar o nome primeiro, fica. "Confirm email" **desligado** no Supabase (Authentication > Sign In / Providers > Email).
+- O Supabase só entra por e-mail: cada conta usa um **e-mail interno** `<usuario>@usuarios.manualzomboid.site` (nunca recebe nada). O e-mail de verdade vai para `public.contatos` (só o dono lê; some com a conta).
+- Banco (`20261214170000_login_usuario_senha.sql`): `usuario_livre(p)` (formato, reservados, em uso) para o aviso "Livre" no cadastro; `novo_perfil()` já cria o perfil com o nome e recusa nome tomado.
+- O nome **não muda** depois (o login depende dele). Senha mínima: 8.
+- **Não religar "Confirm email"** sem antes trocar o login: o e-mail interno não recebe a confirmação e ninguém mais entraria.
 
 ### Não fazer (nem na v2)
 Chat, mensagem privada, voto negativo, seguidores, sub-fóruns criados por usuário, vídeo hospedado no site (só link do YouTube), áudio do jogo.
