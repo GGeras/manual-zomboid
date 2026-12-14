@@ -2585,6 +2585,14 @@
    "fonte": "arquivos do jogo B42.22: recipes_packing.txt",
    "eps": []
   },
+  "cons-congelado": {
+   "texto": "No congelador ligado o pote congela em 4 horas de jogo (os potes não têm CantBeFrozen); congelado, não envelhece",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: projectzomboid.jar Food.updateFreezing (+100 a cada 4 h), Food.setFreezingTime (100 = congelado), Food.isFreezing (isPowered), Food.updateAge (congelado: idade × 0) + items/food.txt Canned* sem CantBeFrozen",
+   "eps": [
+    "46"
+   ]
+  },
   "cons-cozido": {
    "texto": "Pote cozido passa a ficar fresco 730 dias e só apodrece em 1560; o desgaste que ele já tinha é mantido na mesma proporção",
    "build": "B42.22",
@@ -2605,6 +2613,14 @@
    "fonte": "arquivos do jogo B42.22: items/food.txt Canned* MinutesToCook / MinutesToBurn",
    "eps": [
     "35"
+   ]
+  },
+  "cons-geladeira": {
+   "texto": "Na geladeira ou no congelador com energia, a comida envelhece a 0,2 da velocidade (padrão Apocalipse): o prazo fica 5 vezes maior. Pote aberto de vegetais: fresco 10 dias, podre em 20; pote cozido fechado: fresco 3650 dias. Sem energia, envelhece no ritmo normal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: projectzomboid.jar Food.updateAge (isInFridge/isInFreezer + haveElectricity → idade × getFridgeFactor) + Food.getFridgeFactor (opção 3 = 0,2) + Apocalypse.lua FridgeFactor = 3",
+   "eps": [
+    "46"
    ]
   },
   "cons-onde": {
@@ -2628,7 +2644,8 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: recipes_jarring.txt MakeJar (quantidades) + items/food.txt (valores do pote batem: tomate ×4, repolho ×2)",
    "eps": [
-    "35"
+    "35",
+    "46"
    ]
   },
   "cons-receita": {
@@ -2636,7 +2653,8 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: recipes_jarring.txt craftRecipe MakeJar + PTBR Recipes.json e ItemName.json",
    "eps": [
-    "35"
+    "35",
+    "46"
    ]
   },
   "cons-sem-fogo": {
