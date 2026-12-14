@@ -3,6 +3,7 @@ import {
   abrirParede, avisos, bordasDaLinha, colocar, conflito, definirAndares, desfazer, duplicar, iniciarHistorico,
   lerCena, linhaParede, mover, novaCena, objetoNoTile, paraJSON, pintarPiso, redimensionarTerreno, refazer, registrar,
   tilesDoObjeto, elevar, girarEixo, faixaDoObjeto, encaixes, sobrepostos, inserirModelo, alternarLuz,
+  escalar, prenderAoTile,
 } from './cena'
 import { dadosDaFonte, fonteDeLuz, mapaCeu, PASSA, QUEDA_CEU } from './luzes'
 
@@ -189,5 +190,24 @@ describe('céu dentro de casa', () => {
     const v = mapaCeu({ ...base, pisos: teto, paredes: fechar('porta') })
     expect(em(v, 1, 2)).toBeCloseTo(QUEDA_CEU * PASSA.porta)
     expect(em(v, 3, 2)).toBeLessThan(em(v, 1, 2))
+  })
+})
+
+describe('tamanho e encaixe', () => {
+  it('escala é igual nos 3 eixos, limitada, e 1 some do JSON', () => {
+    let c = colocar(novaCena(), { ...obj, x: 1, z: 1 }).cena
+    const uid = c.objetos[0].uid
+    c = escalar(c, uid, 0.5).cena
+    expect(c.objetos[0].escala).toBe(0.5)
+    expect(escalar(c, uid, 99).cena.objetos[0].escala).toBe(5)
+    c = escalar(c, uid, 1, { w: 3, d: 2 }).cena
+    expect(c.objetos[0]).toMatchObject({ w: 3, d: 2 })
+    expect('escala' in c.objetos[0]).toBe(false)
+    expect(lerCena(paraJSON(escalar(c, uid, 1.5).cena)).objetos[0].escala).toBe(1.5)
+  })
+  it('prender ao tile leva o canto ao vértice mais perto', () => {
+    let c = colocar(novaCena(), { ...movel('fogao', 2.37, 4.62) }).cena
+    c = prenderAoTile(c, c.objetos[0].uid).cena
+    expect(c.objetos[0]).toMatchObject({ x: 2, z: 5 })
   })
 })

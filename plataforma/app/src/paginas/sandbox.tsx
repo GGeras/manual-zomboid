@@ -11,7 +11,7 @@ import type { ItemCatalogo } from '../tipos'
 import {
   CLIMAS, LUGARES, TERRENO_LUGAR, type Clima,
   abrirParede, avisos, bordaValida, encaixes, inserirModelo, type Objeto, chaveParede, colocar, conflito, definirAndares, desfazer, definirAnimacao, duplicar, girar, alternarLuz,
-  iniciarHistorico, lerCena, linhaParede, bordasDaLinha, mover, novaCena, objetoNoTile, pintarPiso, redimensionar,
+  iniciarHistorico, lerCena, escalar, prenderAoTile, LIMITE_ESCALA, linhaParede, bordasDaLinha, mover, novaCena, objetoNoTile, pintarPiso, redimensionar,
   redimensionarTerreno, refazer, registrar, remover, comHora, type Cena, type Historico, type Rot,
   tamanhoGirado, elevar, girarEixo, posicionarObjeto,
 } from '../sandbox/cena'
@@ -59,6 +59,8 @@ type Arrasto =
   | { tipo: 'parede'; a: { x: number; z: number } }
   | { tipo: 'mover'; uid: string; dx: number; dz: number }
 
+/** Personagem, zumbi e animal ficam sempre no tamanho do jogo (sem controle de tamanho). */
+const FIGURA = new Set(['personagem', 'zumbi', 'animal'])
 const chaveModelo = (id: string, anim?: string) => (anim ? `${id}|${anim}` : id)
 
 /** Cenário em andamento guardado no navegador: trocar de aba (Catálogo, Mapas…) ou recarregar não perde o trabalho. */
@@ -93,9 +95,15 @@ export function Sandbox() {
   const [item, setItem] = useState<ItemCatalogo | null>(null)
   const [rot, setRot] = useState<Rot>(0)
   /** encaixe no grid (G): desligado = posição livre, vários objetos no mesmo tile, como no jogo */
-  const [encaixe, setEncaixe] = useState(false)
+  const [encaixe, setEncaixeBruto] = useState(() => { try { return localStorage.getItem('mz:sandbox-grade') === '1' } catch { return false } })
+  const setEncaixe = (v: boolean) => { setEncaixeBruto(v); try { localStorage.setItem('mz:sandbox-grade', v ? '1' : '0') } catch { /* só nesta sessão */ } }
   /** alça 3D no objeto selecionado (H troca: mover → girar → nenhuma) */
   const [alca, setAlca] = useState<ModoAlca>('mover')
+  /** destino do arrasto: o ponto pego acompanha o ponteiro; com a grade, o canto da base vai para o vértice mais perto */
+  const destino = (p: Ponto, a: { dx: number; dz: number }) => {
+    const x = p.livre.x - a.dx, z = p.livre.z - a.dz
+    return encaixe ? { x: Math.round(x), z: Math.round(z) } : { x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 }
+  }
   /** onde o objeto cai: canto da base, com o centro sob o ponteiro (livre) ou no tile (encaixe) */
   const base = (p: Ponto, w: number, d: number) => (encaixe ? { x: p.tile.x, z: p.tile.z } : { x: Math.round((p.livre.x - w / 2) * 100) / 100, z: Math.round((p.livre.z - d / 2) * 100) / 100 })
   const [sel, setSel] = useState<string | null>(null)
@@ -172,6 +180,13 @@ export function Sandbox() {
   }, [cena.lugar])
   const escolher = (i: ItemCatalogo) => { setItem(i); setFerr('objeto'); setSel(null); setAba('catalogo') }
   /** Ocupação inicial: a da malha (se já carregou), senão a padrão da categoria. */
+  /** Tamanho uniforme do objeto; os tiles que ele ocupa acompanham a malha. */
+  const mudarEscala = (o: Objeto, e: number) => {
+    const m = modelos.get(chaveModelo(o.item, o.anim)) ?? modelos.get(o.item)
+    const [w, d] = m ? tamanhoDoModelo(m, e) : [o.w, o.d]
+    const r = escalar(cena, o.uid, e, { w, d })
+    aplicar(r.cena, r.erro)
+  }
   const tamanhoInicial = (i: ItemCatalogo): [number, number] => {
     const m = modelos.get(i.id)
     return m ? tamanhoDoModelo(m) : TAMANHO[i.categoria] ?? [1, 1]
@@ -246,7 +261,7 @@ export function Sandbox() {
     }
     if (a?.tipo === 'mover') {
       const o = cena.objetos.find((x) => x.uid === a.uid)!
-      const n = { ...o, ...(encaixe ? { x: p.tile.x - a.dx, z: p.tile.z - a.dz } : { x: p.livre.x - a.dx, z: p.livre.z - a.dz }) }
+      const n = { ...o, ...destino(p, a) }
       return { tipo: 'objeto', obj: n, ok: !conflito(cena, n, o.uid) } // o próprio objeto continua na cena: só o chão marca o destino
     }
     if (ferr === 'objeto' && item) {
@@ -302,7 +317,7 @@ export function Sandbox() {
       case 'selecionar': {
         const o = p.uid ? cena.objetos.find((x) => x.uid === p.uid) : objetoNoTile(cena, p.tile.x, p.tile.z, andar)
         setSel(o?.uid ?? null)
-        if (o) arrasto.current = encaixe ? { tipo: 'mover', uid: o.uid, dx: p.tile.x - o.x, dz: p.tile.z - o.z } : { tipo: 'mover', uid: o.uid, dx: p.livre.x - o.x, dz: p.livre.z - o.z }
+        if (o) arrasto.current = { tipo: 'mover', uid: o.uid, dx: p.livre.x - o.x, dz: p.livre.z - o.z }
       }
     }
     visor.current?.mostrarPrevia(previa(p))
@@ -337,7 +352,7 @@ export function Sandbox() {
       else if (a.tipo === 'parede') aplicar(linhaParede(cena, a.a, p.vertice, andar, texParede))
       else if (a.tipo === 'mover') {
         const o = cena.objetos.find((x) => x.uid === a.uid)
-        const x = encaixe ? p.tile.x - a.dx : Math.round((p.livre.x - a.dx) * 100) / 100, z = encaixe ? p.tile.z - a.dz : Math.round((p.livre.z - a.dz) * 100) / 100
+        const { x, z } = destino(p, a)
         if (o && (o.x !== x || o.z !== z)) {
           const r = mover(cena, a.uid, x, z)
           if (!(r.erro && sugerir(r.erro, { ...o, x, z }, o.uid, (e) => posicionarObjeto(cena, o.uid, { x: e.x, z: e.z, y: e.y, giro: o.giro ?? [0, 0, 0] })))) aplicar(r.cena, r.erro)
@@ -367,7 +382,8 @@ export function Sandbox() {
         const o = cena.objetos.find((x) => x.uid === sel)!
         const passo = visor.current!.passoNaTela(seta[0], seta[1])
         const f = encaixe ? 1 : e.shiftKey ? 0.02 : 0.1   // livre: passo fino (Shift = mais fino)
-        const r = mover(cena, sel, o.x + passo.x * f, o.z + passo.z * f)
+        const nx = o.x + passo.x * f, nz = o.z + passo.z * f
+        const r = mover(cena, sel, encaixe ? Math.round(nx) : nx, encaixe ? Math.round(nz) : nz)
         aplicar(r.cena, r.erro)
         return
       }
@@ -753,6 +769,21 @@ export function Sandbox() {
                     <NumLivre key={ei} valor={objSel.giro?.[ei] ?? 0} passo={15} onChange={(v) => { const r = girarEixo(cena, objSel.uid, ei, v); aplicar(r.cena, r.erro) }} rotulo={'xyz'[ei]} />
                   ))}
                 </div>
+                {!FIGURA.has(objSel.categoria) && (
+                  <div className="space-y-1 text-xs text-osso-2">
+                    <div className="flex items-center gap-2">
+                      <span title="Tamanho em relação ao do jogo, igual nos 3 eixos (não distorce)">Tamanho</span>
+                      <input type="range" aria-label="Tamanho" className="min-w-0 flex-1 accent-osso" min={Math.log(LIMITE_ESCALA[0])} max={Math.log(LIMITE_ESCALA[1])} step={0.01}
+                        value={Math.log(objSel.escala ?? 1)} onChange={(e) => mudarEscala(objSel, Math.exp(Number(e.target.value)))} />
+                      <NumLivre valor={Math.round((objSel.escala ?? 1) * 100)} passo={10} onChange={(v) => mudarEscala(objSel, v / 100)} rotulo="%" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-1">
+                      <Botao titulo="Volta ao tamanho do jogo (100%)" off={(objSel.escala ?? 1) === 1} onClick={() => mudarEscala(objSel, 1)}>Tamanho do jogo</Botao>
+                      <Botao titulo="Leva o canto do objeto para o tile mais perto" off={Number.isInteger(objSel.x) && Number.isInteger(objSel.z)}
+                        onClick={() => { const r = prenderAoTile(cena, objSel.uid); aplicar(r.cena, r.erro) }}>Prender ao tile</Botao>
+                    </div>
+                  </div>
+                )}
                 <div className="grid grid-cols-3 gap-1">
                   <Botao titulo="Girar (R)" onClick={() => { const r = girar(cena, objSel.uid); aplicar(r.cena, r.erro) }}>⟳ Girar</Botao>
                   <Botao titulo="Duplicar (Ctrl+D)" onClick={() => { const r = duplicar(cena, objSel.uid); aplicar(r.cena, r.erro); if (r.uid) setSel(r.uid) }}>Duplicar</Botao>
@@ -783,6 +814,11 @@ export function Sandbox() {
       <div className="hud flex flex-wrap gap-4 border-t border-borda px-3 py-1.5 text-apagado">
         <span className="w-20">{ponto ? `Tile ${ponto.tile.x}, ${ponto.tile.z}` : 'Tile —'}</span>
         <span>{andar === 0 ? 'Térreo' : `${andar}º andar`}</span>
+        <button type="button" aria-pressed={encaixe} title="G: objetos e móveis presos aos tiles ou em posição livre"
+          className={`underline-offset-2 hover:underline ${encaixe ? 'text-osso' : 'hover:text-osso-2'}`}
+          onClick={() => { avisarOk(encaixe ? 'Posição livre' : 'Presos ao tile'); setEncaixe(!encaixe) }}>
+          {encaixe ? '▦ Presos ao tile' : '✥ Posição livre'} (G)
+        </button>
         <span className="hidden xl:inline">{cena.largura}×{cena.profundidade} · {cena.objetos.length} objetos · {formatarHora(cena.hora)}</span>
         <button className="underline-offset-2 hover:text-osso-2 hover:underline" onClick={() => setAjuda((v) => !v)}>? atalhos</button>
         <span className="flex-1" />

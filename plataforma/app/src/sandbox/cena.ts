@@ -41,6 +41,8 @@ export type Objeto = {
   giro?: V3
   /** fonte de luz (fogueira, lanterna, vela, luminária) apagada; sem o campo = acesa */
   apagada?: boolean
+  /** tamanho em relação ao do jogo (1 = como o jogo desenha), igual nos 3 eixos: não distorce */
+  escala?: number
 }
 export type Camera = { pos: V3; alvo: V3; fov: number }
 
@@ -344,6 +346,18 @@ export function alternarLuz(c: Cena, uid: string): Resultado {
 export function definirAnimacao(c: Cena, uid: string, anim: string | undefined): Resultado {
   return alterarObjeto(c, uid, ({ anim: _, ...o }) => (anim ? { ...o, anim } : o))
 }
+export const LIMITE_ESCALA: [number, number] = [0.1, 5]
+/** Tamanho em relação ao do jogo (1 = original), igual nos 3 eixos. w e d: tiles que o objeto passa a ocupar (opcional). */
+export function escalar(c: Cena, uid: string, escala: number, ocupa?: { w: number; d: number }): Resultado {
+  const e = Math.round(Math.max(LIMITE_ESCALA[0], Math.min(LIMITE_ESCALA[1], escala)) * 100) / 100
+  return alterarObjeto(c, uid, ({ escala: _, ...o }) => ({
+    ...o, ...(ocupa ? { w: limitar(ocupa.w, 1, 20), d: limitar(ocupa.d, 1, 20) } : {}), ...(e !== 1 ? { escala: e } : {}),
+  }))
+}
+/** Leva o canto da base para o vértice do grid mais perto (objeto preso ao tile). */
+export function prenderAoTile(c: Cena, uid: string): Resultado {
+  return alterarObjeto(c, uid, (o) => ({ ...o, x: Math.round(o.x), z: Math.round(o.z) }))
+}
 export function redimensionar(c: Cena, uid: string, w: number, d: number): Resultado {
   return alterarObjeto(c, uid, (o) => ({ ...o, w: limitar(w, 1, 20), d: limitar(d, 1, 20) }))
 }
@@ -486,6 +500,7 @@ export function lerCena(texto: string): Cena {
       ...(num(o.y) && o.y !== 0 ? { y: o.y } : {}),
       ...(Array.isArray(o.giro) && o.giro.length === 3 && o.giro.every(num) ? { giro: o.giro as V3 } : {}),
       ...(o.apagada === true ? { apagada: true } : {}),
+      ...(num(o.escala) && o.escala > 0 && o.escala !== 1 ? { escala: Math.max(LIMITE_ESCALA[0], Math.min(LIMITE_ESCALA[1], o.escala)) } : {}),
     }, true).cena
   }
   return cena
