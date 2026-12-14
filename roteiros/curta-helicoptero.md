@@ -36,6 +36,16 @@ Voz: ElevenLabs "Ronaldo Martins" (forte, 45 anos); a voz na cabeça é a mesma,
 (`epheli.sfx.py`, `IDENT`): meio tom mais grave (tempo corrigido), graves quentes, sem o brilho dos agudos, comprimida de perto. O pensamento é a
 mesma voz, um pouco mais grave, centralizada e íntima. Próximas falas no ElevenLabs: estilo baixo e contido (estabilidade alta, sem gritar).
 
+**v18 (Bruno, 14/12): falas com emoção.** A dublagem estava sem emoção para o vídeo. Prompt do ElevenLabs (Mauricio Nocce, Eleven v3, estabilidade **Creative**, uma geração por fala):
+1. 00:05 `[whispers] [tired] Anoiteceu... [sighs] eles já deviam ter chegado com o carro.`
+2. 00:09,6 `[quietly] [hopeful] Esse barulho... [excited] é o carro?`
+3. 00:14,2 `[scared] [quietly] Não... não, não.`
+4. 00:26,9 `[trembling] [whispers] Vai embora... [pleading] vai trazer os mortos pra cá.`
+5. 00:41,35 `[whispers] [panicked] Todos eles... ouviram.`
+6. 00:44,0 `[whispers] [urgent] A fogueira... vão me ver.`
+7. 00:53,7 `[whispers] [breathless] [resigned] Eles não vêm mais.`
+"O fogo." saiu: logo depois de "Eles ouviram" parecia que o barulho era do fogo. Zumbi = "os mortos"/"todos eles"; "eles" fica só para os amigos (fecha com "Eles não vêm mais."). Pausa interna de cada fala limitada a 0,65 s; compressão da voz mais leve (`IDENT`).
+
 ## História (v5, Bruno 13/12)
 
 Mesmo mundo do vídeo do ferro-velho. Ele não está acampado por acaso: espera os amigos na cabana, num ponto combinado. Um deles passou a tarde
@@ -54,12 +64,12 @@ por que eles não vêm; quem só vê este sente a ausência.
 | 2 | 7–9,2 s | **marco** (o mapa) | O mapa rodoviário dobrado em cima do banco de tábuas, aceso pelo fogo: a rota da cidade que iam pegar juntos. | — | rotor começa longe |
 | 3 | 9,2–11,6 s | rosto | Ele ouve algo longe e, por um instante, tem esperança. | "Esse barulho... é o carro?" | rotor crescendo |
 | 4 | 11,6–12,8 s | longe, baixo, por trás | Ele pequeno no fogo, olhando a trilha por onde o carro viria; a mata escura em volta. Nenhum zumbi. | — | rotor crescendo |
-| 5 | 12,8–15 s | frente | Levanta devagar olhando o céu: não é o carro. Ele gela. | "Não, não, não." | esforço contido |
+| 5 | 12,8–15 s | frente | Levanta devagar olhando o céu: não é o carro. Ele gela. | "Não... não, não." | esforço contido |
 | 6 | 15–18,4 s | andando (1ª pessoa, por cima do ombro: v16) | Vai devagar ao meio da clareira; os olhos sobem para o céu emoldurado pelas copas. | — | passos lentos no capim, coruja longe |
 | 7 | 18,4–20 s | frente, rente ao chão | De baixo para cima: travado em pé olhando o céu, respiração curta. Não grita, não acena. | — | rotor chegando, respiração contida |
 | 8 | 20–21,8 s | **marco** (câmera de segurança na quina de cima da cabana, parada, grande-angular) | Olhando o céu; o rotor chega por cima e ele **se encolhe** (agacha). | — | rotor perto; respiração tremida |
 | 9 | 21,8–26,8 s | **aereo** (olhos do helicóptero, de lado) | Só a fogueira acesa no mar de copas, ele **pequeno e agachado, sem acenar**; o corpo **segue o helicóptero de verdade** (a direção dele a cada quadro, no ritmo em que passa), a cabeça na frente, os pés dando passos agachados: o oposto de quem quer ser visto. Não desce. | — | só o rotor: o chão some |
-| 10 | 26,8–29,8 s | rosto (outro lado) | Já de pé de novo, tremendo, torcendo para o barulho ir embora. | "Vai embora... vai trazer eles pra cá." | rotor indo embora; levanta tremendo |
+| 10 | 26,8–29,8 s | rosto (outro lado) | Já de pé de novo, tremendo, torcendo para o barulho ir embora. | "Vai embora... vai trazer os mortos pra cá." (v18) | rotor indo embora; levanta tremendo |
 | 11 | 29,8–31 s | olhos (1ª pessoa, por cima do ombro: v16) | **Tensão (v7):** o céu vazio; os olhos descem para a mata; o mato mexe à esquerda e o olhar vai para lá. | — | **os grilos calam**; o mato mexe (esquerda) |
 | 12 | 31–32,4 s | rosto | Respiração presa; um barulho atrás e a cabeça vira de repente. | — | respiração presa, coração baixo; o mato mexe (atrás, à direita) |
 | 13 | 32,4–33,8 s | **marco** (clareira, de baixo, do outro lado) | Ele pequeno no meio da clareira, virando em passos para duas moitas que mexem atrás dele. | — | passos dele; o 2º arbusto |
@@ -67,9 +77,9 @@ por que eles não vêm; quem só vê este sente a ausência.
 | 15 | 35,2–37,3 s | olhos (1ª pessoa, pelo ombro esquerdo: v16) | Ele olha em volta e vira para a trilha em passos; o olhar **para no zumbi**, que sai **aos poucos** da neblina no fim da trilha (segura nele). | — | passos dele virando; um gemido longe quando o acha |
 | 16 | 37,3–38,2 s | **marco** (por cima do ombro dele, lente longa fechando) | A **silhueta** do primeiro zumbi que ele acabou de achar. | — | — |
 | 17 | 38,2–40,8 s | **zumbi** (sobre o ombro) | O primeiro zumbi sai **devagar da neblina** pela trilha; ele, **longe**, na luz do fogo, começa a **recuar** de costas. | — | passos do zumbi, passos dele recuando |
-| 18 | 40,8–43 s | medo | Ele **olha para um lado e para o outro** (zumbis de todo lado); a câmera fecha e treme. Entende que mandou embora o único socorro. | (na cabeça, v11) "Eles ouviram." | respiração curta, coração, um gemido de cada lado (fora da fala) |
+| 18 | 40,8–43 s | medo | Ele **olha para um lado e para o outro** (zumbis de todo lado); a câmera fecha e treme. Entende que mandou embora o único socorro. | (na cabeça, v18) "Todos eles... ouviram." | respiração curta, coração, um gemido de cada lado (fora da fala) |
 | 19 | 43–43,6 s | longe, por trás | Outros saindo da mata, um de cada vez, em vários pontos do anel de árvores. | — | gemido, ambiente de zumbi baixo |
-| 20 | 43,6–45,8 s | **marco** (o balde, de baixo) | **v8/v9:** ele procura com os olhos, vira para a fogueira em passos, ajoelha e **pega o balde d'água** pela alça (balde do jogo, cheio, 30 cm) e levanta com ele pendurado. **v11:** a alça do jogo é articulada (vem deitada e sobe na mão), a palma fecha nela, nenhum dedo atravessa o balde. | (na cabeça, v11) "O fogo." | passos, a água balançando no balde |
+| 20 | 43,6–45,8 s | **marco** (o balde, de baixo) | **v8/v9:** ele procura com os olhos, vira para a fogueira em passos, ajoelha e **pega o balde d'água** pela alça (balde do jogo, cheio, 30 cm) e levanta com ele pendurado. **v11:** a alça do jogo é articulada (vem deitada e sobe na mão), a palma fecha nela, nenhum dedo atravessa o balde. | (na cabeça, v18) "A fogueira... vão me ver." | passos, a água balançando no balde |
 | 21 | 45,8–47,7 s | **marco** (na diagonal entre ele e o fogo; fogo em primeiro plano) | **v10:** chega com o balde ao lado do corpo, **abaixa com ele (joelhos dobrados) e ergue jogando** (o corpo do `s_dig` do jogo; uma mão na alça, a outra no fundo); a água sai em massa em arco e cai na fogueira: espirra, sobe vapor e faíscas, o fogo morre e fica a brasa; ele abaixa o balde **vazio**, larga (bate, quica e tomba) e vira para correr. | — | o fôlego, o esforço, o swoosh do balde, a água no fogo, o chiado do vapor, o fogo cala, o balde bate e quica |
 | 22 | 47,7–50,5 s | **marco** (a porta, fixo) | Ele **corre** para a cabana no escuro, entra, vira e **fecha a porta** (bate e tranca). **v11:** no embalo: freia, vira e empurra a porta (0,4 s mais rápido). | — | passos correndo, esforço, piso de madeira, a porta range e bate, a tranca, ele encosta na porta |
 | 23 | 50,5–57,95 s | **longe**, pela frente, sobe e recua | **Virada:** a porta fechada, a janela barricada, a fogueira **apagada, fumegando**, e hordas de todos os tamanhos e velocidades chegando por todas as trilhas. Preto. | (na cabeça, v13) "Eles não vêm mais." | ofegante lá dentro; coro de gemidos e passos crescendo |

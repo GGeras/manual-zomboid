@@ -160,8 +160,8 @@ varia('personagem', ['Personagem/heart.wav'], [39.8 + k * .86 for k in range(4)]
 som('zumbi', 'Zumbis/zombierand5.wav', 36.5, -32, pan=.1, lp=1500)
 som('zumbi', 'Jogo B42/zombie_vocal_B_aggro_V2_01.ogg', CT[17] + .6, -31, pan=.1, lp=3200)
 varia('zumbi', ['Zumbis/zombie_footstep_m_01.wav', 'Zumbis/zombie_footstep_m_02.wav', 'Zumbis/zombie_footstep_m_03.wav'], [CT[17] + .35 + k * .95 for k in range(3)], -34, pan=.1, sd=100, ataque=.44)
-for f, t, db, pn in [('Zumbis/fzombierand2.wav', 40.55, -34, -.6), ('Zumbis/PZ_MaleZombie_02.wav', 45.55, -31, .6), ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 44.95, -33, -.3),
-                     ('Zumbis/zombierand6.wav', 46.2, -35, .5), ('Zumbis/PZ_MaleZombie_04.wav', 48.3, -33, -.5)]:
+for f, t, db, pn in [('Zumbis/fzombierand2.wav', 40.55, -34, -.6), ('Zumbis/PZ_MaleZombie_02.wav', 47.1, -31, .6), ('Jogo B42/zombie_vocal_B_aggro_V2_05.ogg', 46.5, -33, -.3),
+                     ('Zumbis/zombierand6.wav', 47.7, -35, .5), ('Zumbis/PZ_MaleZombie_04.wav', 48.3, -33, -.5)]:
     som('zumbi', f, t, db, pan=pn, lp=3500)
 varia('zumbi', ['Agricultura e Pesca/bushes2.ogg', 'Agricultura e Pesca/bushes3.ogg'], [CT[19] + .2, CT[19] + .5], -34, pan=lambda k: [.6, -.5][k], sd=140, ataque=.6)   # eles saem da mata
 seg('zumbi', 'Zumbis/zombieambient1.ogg', CT[19], END, -35)
@@ -230,8 +230,9 @@ for j, (m, a, b, ss, fi, fo, gd) in enumerate(MUSICA):
 fil.append(''.join(f'[mu{j}]' for j in range(len(MUSICA))) + f'amix=inputs={len(MUSICA)}:normalize=0,atrim=0:{END},afade=t=out:st={FIM - 1:.2f}:d={FIM_D + 1:.2f}[mraw]')
 iv0 = im0 + len(MUSICA)
 for a, *_ in FALAS: ins += ['-i', f'out/heli-voz/{a}.wav']
+# v18: gemidos de 44,95/45,55/46,2 empurrados para 46,5/47,1/47,7 (a fala "A fogueira... vão me ver." vai de 44,0 a 46,3)
 # v7: a mesma cadeia em todas as falas dele = a identidade (homem de uns 45 anos, cansado e contido); o pensamento, mais grave e íntimo
-IDENT = 'highpass=f=85,equalizer=f=170:t=q:w=1:g=2.5,equalizer=f=3200:t=q:w=1.4:g=-2.5,asetrate=48000*0.965,aresample=48000,atempo=1.0363,acompressor=threshold=-22dB:ratio=3:attack=8:release=120:makeup=2'
+IDENT = 'highpass=f=85,equalizer=f=170:t=q:w=1:g=2.5,equalizer=f=3200:t=q:w=1.4:g=-2.5,asetrate=48000*0.965,aresample=48000,atempo=1.0363,acompressor=threshold=-24dB:ratio=2:attack=15:release=150:makeup=1.5'   # v18: compressão mais leve = a emoção da voz nova passa (antes ratio 3 achatava)
 for j, (a, t0, _) in enumerate(FALAS):
     ms = int(t0 * 1000); src = f'[{iv0 + j}:a]aresample=48000,aformat=channel_layouts=stereo,volume={GV[a]:.2f}dB,{IDENT},lowpass=f=9500,afade=t=in:d=0.03'
     if a == 'a5': fil.append(f'{src},lowpass=f=1600,volume=-9dB,aecho=0.8:0.7:260|600:0.35|0.2,adelay={ms}|{ms},aresample=async=1:first_pts=0[v{j}]')
