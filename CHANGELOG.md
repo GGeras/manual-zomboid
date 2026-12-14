@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-14 · bruno (Claude) · Áudio: som da aberturaFogueira nivelado no build (-24 LUFS, 4 LU abaixo da voz; antes entrava ~3,5 LU acima e o começo da fala soava fraco) — canal/padrao-audio.md; EP47 final refeito.
 - 2026-12-14 · bruno (Claude) · EP47 capa v5 (grupo DESPENSA EP46–48, centro): "ABATE 0 / SÓ CORTE RUIM", Faca de Caça na mão, Vaca e Galinha mortas, chip 25 × 7 XP; referencias/capas/finais/ep47.jpg; catálogo com o uso no EP47.
 - 2026-12-14 · bruno (Claude) · EP47 final: voz real do ElevenLabs (46,7 s, alinhamento OK) com os tempos dela; roteiro aprovado a pedido do Bruno; render final com capa e instrucoes.txt.
 - 2026-12-14 · bruno (Claude) · EP47 rascunho v7: abertura padrão do PR #273 (aberturaFogueira, via merge da main); modais explicativas em todas as falas de dado (Abate 0 → Bife Corte Ruim; Faca de Caça → pedaço → +XP; XP dentro do quadro de cada animal; Frango sem cortes; Bife × base 10–18 da vaca; rebanho comum agora × o maior com nível), quadros de altura única; ossos do chão só nos vãos entre as mesas.

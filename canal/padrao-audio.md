@@ -9,9 +9,11 @@ Vale para todo vídeo. Aplicado sozinho no `projeto/pipeline/build.py` (etapa `a
 | Falas entre si | mesmo nível | -2 LU | +2 LU |
 | Pico verdadeiro | | | -1,5 dBTP |
 | Voz (antes do ajuste final) | -20 LUFS | | |
+| Abertura `aberturaFogueira` (antes do ajuste final) | **-24 LUFS** (4 LU abaixo da voz) | | |
 | Música de fundo (antes do ajuste final) | **-33 LUFS** | -36 | -33 |
 
 - Voz acima de tudo: a música fica pelo menos 13 LU abaixo dela, e abaixa mais um pouco quando a narração fala.
+- Abertura (Bruno, 14/12): entrava sem nivelar, ~3,5 LU acima da voz, e o começo da fala soava fraco; o build agora mede o som da abertura e põe 4 LU abaixo da voz.
 - Voz: o build mede e coloca no alvo. `vo_db` do manifesto não é mais usado.
 - Música: `musica_lufs` fora da faixa é puxado para dentro dela.
 - Fora do padrão: o build escreve `AVISO` na etapa `audio`.
