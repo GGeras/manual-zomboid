@@ -1417,3 +1417,47 @@ export function oficinaMetal(x0, z0, o = {}) {
   }
   return { C, E, ANV, MF, MT, ML, RODA, BANC };
 }
+
+// ---------- pátio do couro/abate (EP39, Jose 07/12) como lugar reutilizável (14/12, EP47) ----------
+// Mesmo pátio do ep39.js (canal/lugares-de-gravacao.md, "fazenda · pátio do couro/abate"): faixa ao lado do celeiro (ladrilhos i −6…−1, j 0…10), sem capim,
+// terra batida + estrado; linha de trabalho na ordem do processo (gancho crafted_04_120 → cavalete crafted_05_76 → barril crafted_05_73 → suporte crafted_05_74),
+// 3 mesas furniture_tables_high_01_12 com as ferramentas do jogo em cima (malhas do jogo, regra 14). O EP39 continua com a cópia dele (aprovado).
+// Use: const FZ = fazenda(-10, 75), PA = patioAbate(FZ). Devolve { C, W, JS, ST, JM, IM, MESAS, HOOK, assenta, pendura, ESC_VACA }.
+const _pv = new THREE.Vector3(), _pb = new THREE.Box3(), _ps = new THREE.Vector3();
+export function patioAbate(FZ) {
+  const C = FZ.C, W = (i, j) => C.at(i, j);
+  { const A = W(-6.6, -.6), B = W(-.4, 11.2), x0 = Math.min(A.x, B.x), x1 = Math.max(A.x, B.x), z0 = Math.min(A.z, B.z), z1 = Math.max(A.z, B.z);   // pátio limpo: sem capim, flor e arbusto na faixa
+    C.G.traverse(o => { if (o === C.G || !(o.isMesh || o.isSprite)) return; _pb.setFromObject(o); if (_pb.isEmpty()) return; if (/^(fencing|fixtures_doors_fences)/.test((o.userData && o.userData.tile) || '')) return;
+      _pb.getSize(_ps); if (_ps.x > 3.5 || _ps.z > 3.5) return; o.getWorldPosition(_pv); if (_pv.x > x0 && _pv.x < x1 && _pv.z > z0 && _pv.z < z1) o.visible = false; }); }
+  C.chao(PISO.terra, -6, 0, -1, 10, { y: .03, seed: 21 });
+  C.chao(PISO.madeira, -5, 0, -2, 10, { y: .035 });
+  C.obj('carpentry_02_116', -5.8, .1, { w: .8, d: .8 }); C.placa('camping_01_32', -5.1, 10.1); C.placa('camping_01_34', -4.5, 10.2);
+  const JS = { gancho: 1.0, cavalete: 3.6, balde: 6.2, suporte: 8.8 }, JM = [2.3, 4.9, 7.5], IM = -4.1;
+  const ST = { gancho: W(-3, JS.gancho), cavalete: W(-3, JS.cavalete), balde: W(-3, JS.balde), suporte: W(-3, JS.suporte) };
+  C.obj('crafted_05_76', -3, JS.cavalete, { w: .6, d: .6 }); C.obj('crafted_05_73', -3, JS.balde, { w: .5, d: .5 }); C.obj('crafted_05_74', -3, JS.suporte, { w: .9, d: .9 });
+  const MESAS = JM.map(j => C.obj('furniture_tables_high_01_12', IM, j, { w: .8, d: .8 }));
+  const ESC_MESA = { bowlground: .55, bowlbraintan: .55, animalbrain: 1, cuttingboard_wood_ground: .7, cow_skull: .7, bones_ground: .7, rolledhide_large: .6, twine: .5 };
+  const TOPO = me => me.userData.h * .95, DEITA = { bowlground: -Math.PI / 2, bowlbraintan: -Math.PI / 2 };
+  const NA_MESA = [
+    [0, 'cuttingboard_wood_ground', -.05, -.08, .3], [0, 'bones_ground', .22, .24, .8], [0, 'whetstone', .24, -.26, 1.2], [0, 'sharpbone', -.26, .26, 2.0],   // EP47: tábua livre para a pilha de carne; o crânio foi para o chão (fora da mesa)
+    [1, 'fleshingtool', -.12, -.18, .5], [1, 'fleshing_tool_bone', .15, -.15, 2.2], [1, 'bowlbraintan', -.1, .18, 0], [1, 'animalbrain', .2, .16, 1.0], [1, 'bowlground', .05, .02, 0],
+    [2, 'leatherstripsbundle', -.15, -.15, .4], [2, 'scissorsblunt', .18, -.18, 2.6], [2, 'awl_leather', .2, .05, 1.4], [2, 'needle', .05, .1, .7], [2, 'twine', -.18, .15, 0], [2, 'rolledhide_large', .05, .26, 1.57]];
+  window.__TILES = window.__TILES || [];
+  window.__TILES.push((async () => { try { const IDX = (await import('./assets/pz/itens/_index.js')).default, cats = [...new Set(NA_MESA.map(([, n]) => IDX[n] && IDX[n].cat).filter(Boolean))];
+    for (const c of cats) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+    NA_MESA.forEach(([m, n, di, dj, ry]) => { if (!PZ.hasMesh(n)) return; const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, 1.94 * (ESC_MESA[n] || 1)), g = new THREE.Group(); it.rotation.x = DEITA[n] || 0; g.add(it); g.rotation.y = ry; g.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(it); it.position.y -= bb.min.y; g.position.set(IM + .01 + di * .4, TOPO(MESAS[m]), JM[m] + .05 + dj * .4); C.G.add(g); });
+  } catch (e) { console.warn('patioAbate mesas:', e); } })());
+  // animal do jogo com a pose final do clipe (quadro 1 dos clipes de 2 quadros: *_dead, *_onhook) ASSENTADO: o ponto mais baixo da malha fica em yMin
+  const assenta = (g, p, ry, nome, yMin = 0, esc = 1) => { g.visible = true; g.scale.setScalar(esc); g.position.set(p.x, 0, p.z); g.rotation.set(0, ry, 0); PZ.animalClip(g, nome, 1, false); g.updateMatrixWorld(true);
+    g.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); }); _pb.setFromObject(g, true); g.position.y = yMin - _pb.min.y; g.updateMatrixWorld(true); return _pb.max.y - _pb.min.y; };
+  // gancho do jogo (método do EP38/39): o poste cresce até a vaca pendurada (Cow_OnHook, escala .75) caber com a cabeça no chão
+  const ESC_VACA = .75, prova = PZ.animalPZ('A_cow', 1.94 * .74), ALT = assenta(prova, { x: 0, z: 0 }, 0, 'cow_onhook', 0, ESC_VACA);
+  const HOOK = C.placa('crafted_04_120', -3, JS.gancho), HKK = HOOK.geometry.parameters.width / 128, HRT = new THREE.Vector3(1, 0, 0).applyQuaternion(HOOK.quaternion), HUP = new THREE.Vector3(0, 1, 0).applyQuaternion(HOOK.quaternion);
+  const HESC = Math.max(1, (ALT - .04) / (124 * HKK * HUP.y));
+  { const P0 = HOOK.position.clone().addScaledVector(HUP, -96 * HKK); HOOK.scale.setScalar(HESC); HOOK.position.copy(P0).addScaledVector(HUP, 96 * HKK * HESC); HOOK.updateMatrix(); HOOK.updateMatrixWorld(true); }
+  const HPT = HOOK.position.clone().addScaledVector(HUP, 28 * HKK * HESC).addScaledVector(HRT, -29 * HKK * HESC);
+  const PENDURADA = { x: HPT.x + ST.gancho.x + 3, z: HPT.z + ST.gancho.z - JS.gancho };
+  const pendura = (g, nome = 'cow_onhook', esc = ESC_VACA) => assenta(g, PENDURADA, 0, nome, .06, esc);
+  return { C, W, JS, ST, JM, IM, MESAS, HOOK, PENDURADA, assenta, pendura, ESC_VACA };
+}

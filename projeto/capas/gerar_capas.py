@@ -248,6 +248,10 @@ GRUPOS.append(dict(nome="DESPENSA", cor="#E8C547", fundo=("#120e03", "#3a300c"),
     dict(ep="46", l1="POTE ABERTO", l2="PERDE PRO TOMATE", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_CannedTomatoOpen", 170, -6, "tl", None), ("ic", "Item_Tomato", 150, 10, "tr", None),
               ("chip", "4 DIAS × 12", 96, 6, "br", None)]),
+    # EP47 Abate (centro, 2º publicado). Gancho = 1ª fala (aba-nivel-corte): com Abate 0 toda carne sai Corte Ruim; chip = XP por pedaço do maior e do menor (aba-xp-animal)
+    dict(ep="47", l1="ABATE 0", l2="SÓ CORTE RUIM", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_CowBlack_Dead", 170, -8, "tl", None), ("ic", "Item_Chicken_HenBrown_Dead", 150, 10, "tr", None),
+              ("chip", "25 × 7 XP", 96, 6, "br", None)]),
 ]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)

@@ -57,6 +57,14 @@
     "38"
    ]
   },
+  "aba-inteiro": {
+   "texto": "Galinha, galo e peru saem inteiros (Frango (Inteiro), Peru (Inteiro)) e não têm Corte Nobre, Comum nem Ruim; os três cortes só existem em Bife, Carne Bovina, Carne de Porco, Costeleta de Porco, Costeleta de Carneiro, Carne de Coelho e Carne de Veado",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/AnimalPartsDefinitions.lua (parts Base.ChickenWhole / Base.TurkeyWhole; AnimalPartsDefinitions.meat[...].variants)",
+   "eps": [
+    "47"
+   ]
+  },
   "aba-nivel-corte": {
    "texto": "O nível de Abate decide o corte: com Abate 0 toda a carne sai Corte Ruim; chance de corte nobre/comum = base x tamanho x carne do animal x nível/7. Fome do corte: nobre x3, comum x2, ruim x1",
    "build": "B42.22",
@@ -89,6 +97,14 @@
     "38"
    ]
   },
+  "aba-tamanho": {
+   "texto": "O tamanho e a carne do animal multiplicam quantos pedaços de carne saem e quanta fome cada pedaço mata (fome, calorias, proteína e gordura x tamanho x carne do animal x corte)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/ButcheringUtil.lua (addAnimalPart: minNb/maxNb x getAnimalSize x meatRatio; modifyMeat: ratio = size x meatRatio x hungerBoost)",
+   "eps": [
+    "47"
+   ]
+  },
   "aba-tempo": {
    "texto": "Corpo com mais de 12 h de morto rende cada vez menos; se já apodreceu, a carne sai podre",
    "build": "B42.22",
@@ -111,6 +127,14 @@
    "fonte": "arquivos do jogo B42.22 do Jose: ButcheringUtil.lua (giveMeatModified: (variantes+1-i)*0.8) + AnimalPartsDefinitions.lua (xpPerItem)",
    "eps": [
     "38"
+   ]
+  },
+  "aba-xp-animal": {
+   "texto": "O XP de Abate por item tirado muda com o animal: vaca, touro, cervo macho e cerva 25; bezerro, porco, porca e filhote de veado 18; leitão 12; ovelha, carneiro e guaxinim 10; galinha, galo, peru, coelho e rato 7; cordeiro 6; camundongo 5; pintinho, filhote de peru e filhote de coelho 3 (antes do multiplicador do corte)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/AnimalPartsDefinitions.lua (xpPerItem de cada raça)",
+   "eps": [
+    "47"
    ]
   },
   "acao-abastecer": {

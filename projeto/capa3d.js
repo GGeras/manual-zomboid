@@ -57,6 +57,10 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // 47 Corte Ruim (B42.22) — Faca de Caça do jogo na mão, de frente (como no vídeo); os ícones dos animais e o chip ficam na arte
+  '47': () => { const [x, z] = A(0, 0); const fc = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_knife', 'huntingknife')); fc.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .55), clip: ['s_idle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    fit([S], .82); },
   // 45 Arma corpo a corpo (B42.22) — Pé de Cabra do jogo na mão, em guarda (s_idlebat: o osso Prop1 vai à mão como nos clipes de arma)
   '45': () => { const [x, z] = A(0, 0); const cb = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_crowbar', 'w_crowbar')); cb.visible = true;
     pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idlebat', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
