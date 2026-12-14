@@ -75,6 +75,7 @@
  },
  "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
  "post": {
+  "sem_sufixo": true,
   "titulo": "Pote de conserva aberto dura só 2 dias no Project Zomboid (B42)",
   "gancho": "730 dias fechado. Abriu o pote? Você tem 2 dias: no quarto, está podre.",
   "pontos": [
