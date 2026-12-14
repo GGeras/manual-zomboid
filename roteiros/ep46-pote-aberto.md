@@ -6,7 +6,7 @@ status: rascunho
 nicho: Interior da casa
 build: B42.22
 fatos: [cons-cozido, cons-abrir, cons-vegetais, cons-quantidade, cons-soma, cons-tampa, cons-sem-fogo]
-video: rascunho v2 (14/12); voz provisória
+video: rascunho v3 (14/12); voz provisória
 ---
 
 # EP 46 — Pote aberto · ROTEIRO v1 (rascunho, 14/12/2026)
@@ -24,7 +24,7 @@ Pauta: terça 15/12, 12h (`canal/pauta-semana-2026-12-15.md`). Objetivo: compart
 | # | fala | take | objetos 3D | modal | som | fato |
 |---|---|---|---|---|---|---|
 | 0 | Setecentos e trinta dias fechado. Abriu o pote? Você tem dois. | Bancada da cozinha, plano fechado no pote. Ele chega e para ao alcance da mão (`s_idle`) | `objeto.jarfoodtomatoes_ground` na bancada | "730 dias" grande; no corte da 2ª frase troca para "2 dias" | — | cons-cozido, cons-abrir |
-| 1 | No Zomboid, o pote de conserva que foi ao fogo fica fresco por setecentos e trinta dias. | Plano aberto: prateleira com a fileira de potes. Ele olha a fileira (`s_lookleft`) | 6 potes fechados na estante (tomates, repolho, cenouras, batatas) | chip "Pote de Tomates" + "fresco 730 dias" | — | cons-cozido |
+| 1 | No Zomboid, o pote de conserva que foi ao fogo fica fresco por setecentos e trinta dias. | Plano aberto: prateleira com a fileira de potes. Ele olha a fileira (`s_lookleft`) | 3 potes fechados no fundo do tampo livre da bancada (repolho, cenouras, batatas) + o Pote de Tomates do exemplo na frente, no meio | chip "Pote de Tomates" + "fresco 730 dias" | — | cons-cozido |
 | 2 | Mas fechado não dá para comer. Você precisa abrir. | Volta à bancada, pega o pote (`s_lootmid`) | o mesmo pote | texto da receita "Abrir Pote de Conserva" | `PZ_OpenBag`* no gesto | cons-abrir |
 | 3 | E aí o prazo muda: aberto, fica fresco só dois dias. No quarto, está podre. | Corte: pote aberto na bancada. Ele parado ao lado (`s_idle`) | `objeto.jarfoodred_open` (malha do Pote de Tomates aberto no jogo: `JarFoodRed_Open`) | barra de 4 dias: 2 verdes "fresco", 2 amarelos, fim "podre" | — | cons-abrir |
 | 4 | É menos que o tomate cru, que leva doze dias para apodrecer. | Mesma bancada: tomate ao lado do pote aberto | `objeto.tomato_ground` | duas barras, uma sobre a outra: tomate cru 12 dias, pote aberto 4 dias | — | cons-vegetais, cons-abrir |
@@ -49,6 +49,7 @@ Pauta: terça 15/12, 12h (`canal/pauta-semana-2026-12-15.md`). Objetivo: compart
 - Frase 8: não dizer quanto gasta nem a chance. O fato só dá o sentido (mais Culinária, menos chance; no nível 0 sempre gasta).
 
 ## Pendências
+- v3: a fileira tem 3 potes (não 6): o tampo livre da bancada (sem a pia) tem 0,9 m e cada pote ~0,25 m. Antes metade da fileira ficava sobre a pia.
 - Sons `PZ_OpenBag` e `PZ_Eating`: "a revisar".
 - Abertura nova depende da prévia aprovada pelo Jose; sem ok, volta `aberturaZumbi`.
 - Legendas por rede e capa: depois da prévia.
