@@ -44,18 +44,21 @@ run(takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } }
 ### Câmeras (`projeto/cinema/cameras.js`, padrão = o curta aprovado)
 | nome | para quê | parâmetros principais (padrão) |
 |---|---|---|
-| `longe` | mapa/estabelecer o lugar | `dist` [24,11], `altura` [12.5,6.2], `lente` 46, `recuo` 0 |
+| `longe` | mapa/estabelecer o lugar; grua que sobe no fim | `dist` [24,11], `altura` [12.5,6.2], `lente` 46, `recuo` 0, `alvoY` (aceita [início, fim]), `rumo` (rad; direção fixa, null = atrás dele) |
 | `lado` | 3ª pessoa baixa de lado (parado, sentado) | `lado` [2.4,1.9], `frente` 1.1, `lente` 38 |
 | `frente` | 3ª pessoa de frente baixa (levantar, encarar) | `dist` [2.6,2.2], `altura` .45, `alvoY` [.6,1.2], `lente` 46 |
 | `rosto` | close no rosto | `dist` [1.45,1.15], `lente` 38 |
 | `medo` | fecha, lente fecha, tremor sobe aos poucos | `dist` [2.9,1.6], `lente` [44,34], `treme` [.004,.016] |
 | `olhos` | 1ª pessoa parado/sentado | `pitch` -.42, `movimentos` [[quadro, duração, yaw, pitch]…], `lente` 74 |
-| `andando` | 1ª pessoa andando (ombros e botas) | `pitch` -1.1, `balanco` .08, `lente` 86 |
+| `andando` | 1ª pessoa andando (ombros e botas; com `pitch` ~-.34 vê os braços e a arma) | `pitch` -1.1, `balanco` .08, `lente` 86, `zumbi` (índice: o olhar vira para ele), `encara` .85, `desvio` 0 (rad; gira para a arma entrar no quadro) |
+| `cima` | 3ª pessoa alta e inclinada, de trás e de lado (luta vista de cima) | `atras` 3.4, `lado` 1.8, `altura` 4.6, `frente` 1, `rumo` (rad), `giro` (inclina a imagem, rad), `lente` 44 |
 | `zumbi` | pelos olhos de um zumbi | `zumbi` (índice), `lente` [40,32] |
+| `fixo` | tripé num ponto do lugar, mirando o personagem (com `olho2`: travelling) | `olho` [x, altura, z] (mapa, com `k.ponto`), `alvoY`, `lente` 40 |
+`k.olhar(olho, alvo, f, lente, mao, giro)`: `giro` gira a imagem (roll). Arma na mão em 1ª pessoa: `pz.js` aceita `mix[6]` = tronco do clipe que sai (a guarda não pula na troca de clipe); esconder só `Bip01_Head` (o pescoço leva os ombros e os braços junto); `h.pz.tronco` = regex dos ossos que seguem o clipe de cima (padrão: do `Spine1` para cima). Olhar o céu: `h.olharY` (rad, + = para cima; só pescoço e cabeça, por cima do clipe). Plano com `dura` (s): a câmera termina o movimento e segura parada até o corte (respiro antes do preto). Arma de uma mão (chave, martelo, faca): clipes `s_idleaim1h`, `s_walkaim1h`, `s_attack1h`/`2`/`3` (1HDefault do jogo); taco é de duas mãos (`s_idlebat`/`s_attackbat`).
 Câmera nova: só se nenhuma serve. Entra em `cameras.js` (nome + padrão) para o próximo vídeo usar.
 
 ### Looks (`python projeto/pipeline/cinema.py --looks`)
-`chuva-fria` (chuva, sombras frias) · `noite` (azul, luzes quentes com halo) · `dia-quente` (sol, seco) · `lembranca` (flashback, pouca cor, grão) · `neutro` (só curva de celular).
+`chuva-fria` (chuva, sombras frias) · `noite` (azul, luzes quentes com halo) · `dia-quente` (sol, seco) · `por-do-sol` (fim de tarde: sombras azuladas, luz laranja com halo) · `lembranca` (flashback, pouca cor, grão) · `neutro` (só curva de celular).
 Todos levam a curva de celular (brilho no padrão). Look novo: entrada em `projeto/cinema/looks.json` (fonte única: `cinema.py`, catálogo `filtro.<id>` e a Sandbox; copiar para `plataforma/app/src/sandbox/looks.json`). Escolher vendo: Central › Catálogo › Filtros de cinema (antes × depois) ou Sandbox › Cenário › Filtro de cinema.
 
 ### Roteiro com mapas da Sandbox
@@ -71,6 +74,12 @@ Configuração do ElevenLabs de cada voz (voice_id, modelo, velocidade, estabili
 ### Legenda (`projeto/cinema/legendas.py`)
 `layout`: linhas separadas por ` / `, `palavra:classe` (p pequeno · n normal · g grande · G enorme · H gigante), `<`/`>` desloca a linha, `~` no início = fala lenta, `"centro": true` = meio da tela.
 Estilos: `firme` (embaixo, impacto no pico da sílaba forte) e `sussurro` (acima à direita, itálico, rasteja, fantasma vermelho). O tempo de cada palavra é medido no áudio (`tools/palavras_tempo.py`).
+**Por linha (rev. 16 do Ferro-velho, o padrão para curta):** `"legenda": {"estilo": "linha"}` com as mesmas `partes`; uma linha por vez (fonte 84, até 860 px, longe dos botões do Shorts), o trecho dividido entre as linhas pelas sílabas da voz medida no áudio; troca seca entre linhas, a última segura 0,45 s depois da voz; gera o `.srt`.
+
+**Por frase (assíncrona, rev. 15 do Ferro-velho):** `"legenda": {"estilo": "frase"}` no plano e `partes` em cada fala (`[texto, início em s dentro do áudio, "forte"?]`, início na pausa da fala); frase inteira, tempo de leitura (0,8 s + 45 ms/letra), 2 linhas em pirâmide, sombra macia, `"pos": "alto"` sobe a fala; gera também `out/<saida>-legendas.srt`. Falas podem ter `ganho` (dB) na trilha.
+
+### Efeitos por tempo (`"efeitos"` no plano → `pipeline/cinema.py --efeitos`)
+`{"tipo": "tom", "de", "ate", "rgb", "sat", "rampa"}` cor de um ato; `{"tipo": "tremor", "golpes": true, "forca"}` treme 0,25 s em cada golpe de `acao.golpes`. Uma vinheta só: a do look (não pôr outra no HTML).
 
 ## Ordem de trabalho (pouco token)
 1. Roteiro → plano JSON (planos com `nota`, falas). Voz: ElevenLabs, cada fala num arquivo.

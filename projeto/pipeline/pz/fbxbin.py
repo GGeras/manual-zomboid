@@ -73,6 +73,9 @@ def fbx_bin(path, length=None, up_z=None, geom=None, real=False, bruto=False):
     else:
         UV = _find(lu[2], 'UV')[1][0].astype(float); ui = _find(lu[2], 'UVIndex'); UI = ui[1][0] if ui else None
         umap = bytes(_find(lu[2], 'MappingInformationType')[1][0]).decode()
+    lus = [n for n in g if n[0] == 'LayerElementUV']   # 2º canal (13/12): ferrugem e dano dos veículos (vehicle_multiuv.frag texCoords1)
+    if len(lus) > 1: UV2 = _find(lus[1][2], 'UV')[1][0].astype(float); ui2 = _find(lus[1][2], 'UVIndex'); UI2 = ui2[1][0] if ui2 else None; umap2 = bytes(_find(lus[1][2], 'MappingInformationType')[1][0]).decode()
+    else: UV2 = None
     # eixo: os itens do jogo vêm em Z para cima (Blender/3ds) quando a maior extensão vertical está em Z
     P0 = V.reshape(-1, 3); ext0 = P0.max(0) - P0.min(0)
     # up_z='auto' (add_itens.py, revisão 08/12): o item do jogo nasce Z-up com a BASE em z=0 e centrado em x/y (Blender) -> a base vai para o chão (y=0). Sem isso a lata, a garrafa e a abóbora giram deitadas
@@ -80,7 +83,7 @@ def fbx_bin(path, length=None, up_z=None, geom=None, real=False, bruto=False):
     zb = abs(mn0[2]) <= .03 * t0 and abs(c0[0]) <= .1 * t0 and abs(c0[1]) <= .1 * t0; yb = abs(mn0[1]) <= .03 * t0 and abs(c0[0]) <= .1 * t0 and abs(c0[2]) <= .1 * t0
     zup = (zb and not yb) if up_z == 'auto' else (up_z if up_z is not None else False)
     fix = (lambda x, y, z: (x, z, -y)) if zup else (lambda x, y, z: (x, y, z))
-    pos, nrm, uv, poly = [], [], [], []
+    pos, nrm, uv, uv2, poly = [], [], [], [], []
     for k, i in enumerate(PI):
         i = int(i); end = i < 0; vi = -i - 1 if end else i; poly.append((vi, k))
         if end:
@@ -88,9 +91,10 @@ def fbx_bin(path, length=None, up_z=None, geom=None, real=False, bruto=False):
                 for vi2, k2 in (poly[0], poly[a], poly[a + 1]):
                     pos += fix(*V[vi2 * 3:vi2 * 3 + 3]); nk = k2 if nmap == 'ByPolygonVertex' else vi2; nrm += fix(*N[nk * 3:nk * 3 + 3])
                     u = 0 if umap == 'sem UV' else (int(UI[k2]) if UI is not None else k2) if umap == 'ByPolygonVertex' else vi2; uv += [UV[u * 2], 1 - UV[u * 2 + 1]]
+                    if UV2 is not None: u = (int(UI2[k2]) if UI2 is not None else k2) if umap2 == 'ByPolygonVertex' else vi2; uv2 += [UV2[u * 2], 1 - UV2[u * 2 + 1]]
             poly = []
     P = np.array(pos).reshape(-1, 3); mn, mx = P.min(0), P.max(0); c = (mn + mx) / 2
-    if bruto: return {'pos': P, 'nrm': np.array(nrm).reshape(-1, 3), 'uv': np.array(uv).reshape(-1, 2)}
+    if bruto: return {'pos': P, 'nrm': np.array(nrm).reshape(-1, 3), 'uv': np.array(uv).reshape(-1, 2), 'uv2': np.array(uv2).reshape(-1, 2) if uv2 else None}
     P[:, 0] -= c[0]; P[:, 2] -= c[2]; P[:, 1] -= mn[1]
     ext = mx - mn; k = (length / max(ext)) if length else 1; P *= k
     r4 = lambda a: [round(float(x), 4) for x in a]

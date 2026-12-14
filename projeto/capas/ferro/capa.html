@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Capa do curta "Ferro-velho" v2 (Bruno, 13/12: fundo novo e leitura melhor). Estilo 3D do "Perdido na mata": cena do próprio vídeo re-renderizada em 1080x1920.
+     Cena: out/capa-ferro-cena-59.5.png (node capas/ferro/cena.mjs out/capa-ferro-cena 59.5 → imprime onde cai a cabeça dele: 542,932), a câmera alta da subida final
+     girada 180° (vista de cima: a horda fica embaixo, à mostra, e o título e a linha do alarme ficam no escuro de cima). Foto: node capas/capa1p/foto.mjs capas/ferro/capa.html saida.jpg
+     Ideia: ele pequeno no meio do ferro-velho, marcado por um anel vermelho, e a horda chegando; o título é a fala dele, "ERAM SÓ / TRÊS...". -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(file:///C:/Windows/Fonts/bahnschrift.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;position:relative;overflow:hidden;background:#120a08}
+.ab{position:absolute}
+#cena{left:0;top:0;width:1080px;height:1920px;transform:rotate(180deg);filter:brightness(1.02) contrast(1.14) saturate(.92)}
+#tinta{inset:0;background:#3a1622;mix-blend-mode:soft-light;opacity:.35}
+#topo{left:0;right:0;top:0;height:960px;background:linear-gradient(180deg,rgba(10,5,6,.97) 0%,rgba(10,5,6,.93) 50%,rgba(10,5,6,.5) 78%,rgba(10,5,6,0) 100%)}
+#base{left:0;right:0;bottom:0;height:160px;background:linear-gradient(0deg,rgba(10,5,6,.7) 0%,rgba(10,5,6,0) 100%)}
+#alarme{left:-150px;top:1500px;width:1380px;height:620px;background:radial-gradient(closest-side,rgba(255,45,35,.26),rgba(255,45,35,0));mix-blend-mode:screen}
+#vin{inset:0;background:radial-gradient(80% 60% at 50% 52%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%)}
+#luz{left:288px;top:738px;width:500px;height:500px;background:radial-gradient(closest-side,rgba(255,200,150,.22),rgba(255,200,150,0));mix-blend-mode:screen}
+.anel{left:478px;top:928px;width:120px;height:120px;border:7px solid #ff3b2f;border-radius:50%;box-shadow:0 0 26px rgba(255,50,40,.85),inset 0 0 18px rgba(255,50,40,.5)}
+#grao{inset:0;opacity:.12;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+.rod{left:0;right:0;top:186px;text-align:center;font-family:B;font-variation-settings:'wdth' 100,'wght' 600;font-size:36px;letter-spacing:8px;color:#d9ccb6;text-shadow:0 2px 8px #000}
+.rod i{font-style:normal;color:#ff4a3a}
+.tit{left:0;right:0;top:262px;text-align:center;font-family:B;font-variation-settings:'wdth' 100,'wght' 700;font-size:136px;line-height:1.06;letter-spacing:1px;color:#f6f0e4;
+  -webkit-text-stroke:3px rgba(0,0,0,.55);paint-order:stroke fill;text-shadow:0 6px 0 rgba(0,0,0,.7),0 0 34px rgba(0,0,0,.95)}
+.tit b{color:#ff4a3a;font-weight:inherit;font-size:212px;text-shadow:0 7px 0 rgba(0,0,0,.75),0 0 40px rgba(230,40,30,.5)}
+.dia{left:0;right:0;top:646px;text-align:center;font-family:B;font-variation-settings:'wdth' 100,'wght' 600;font-size:60px;letter-spacing:1px;color:#f2e6d4;text-shadow:0 3px 0 rgba(0,0,0,.8),0 0 22px rgba(0,0,0,.95)}
+.dia b{color:#ff4a3a;font-weight:inherit}
+.logo{left:50%;top:60px;width:230px;transform:translateX(-50%)}
+</style></head><body>
+<img id="cena" class="ab" src="../../out/capa-ferro-cena-59.5.png">
+<div id="tinta" class="ab"></div><div id="luz" class="ab"></div>
+<div id="topo" class="ab"></div><div id="base" class="ab"></div><div id="alarme" class="ab"></div><div id="vin" class="ab"></div><div id="grao" class="ab"></div>
+<div class="ab anel"></div>
+<div class="ab rod">NOVO <i>·</i> CURTA EM 3D</div>
+<div class="ab tit">ERAM SÓ<br><b>TRÊS...</b></div>
+<div class="ab dia">e o <b>alarme</b> ainda toca…</div>
+<img class="ab logo" src="../../assets/logo/logo-horizontal-3x1.png">
+</body></html>

@@ -380,7 +380,9 @@ function pose(h, p) {
 }
 
 // EP.visual (12/12): troca de cabelo/barba só no vídeo que pede (ex.: { hair: 'grungey', beard: 'full' }); sem ele = SOBREVIVENTE de sempre
-const S = PZ ? PZ.humanPZ(Object.assign({}, PZ.SOBREVIVENTE, (window.EP && window.EP.visual) || {}), scene) : human({ shirt: '#d9d4c5', jacket: '#3e5a3a', pants: '#2f4a73', skin: '#d9a77f', hair: '#4a2e1a', shoes: '#3a2414', pack: '#5b4630', bat: true, sleeveLong: true, seed: 1 });
+// EP.visual = 'chave' (13/12): personagem de curta inteiro (pz.js PERSONAGENS); bat fica ligado porque o frame() do engine usa S.bat (o curta esconde)
+const VIS = window.EP && window.EP.visual;
+const S = PZ ? PZ.humanPZ(Object.assign({}, PZ.SOBREVIVENTE, typeof VIS === 'string' ? { ...PZ.PERSONAGENS[VIS], bat: true } : VIS || {}), scene) : human({ shirt: '#d9d4c5', jacket: '#3e5a3a', pants: '#2f4a73', skin: '#d9a77f', hair: '#4a2e1a', shoes: '#3a2414', pack: '#5b4630', bat: true, sleeveLong: true, seed: 1 });
 S.jacketMat = PZ ? new THREE.MeshLambertMaterial() : mat('#3e5a3a');
 const ZC = [['#c9c2b0', '#3b4a5e'], ['#5d7a96', '#2a2a2a'], ['#8a3b36', '#4a4030'], ['#d8d0bf', '#28384e'], ['#556b47', '#3a3a3a'], ['#b8a074', '#2b3b55'], ['#7b6a8e', '#333'], ['#c4c0b6', '#5a4a36']];
 const Z = [];

@@ -102,16 +102,16 @@ def ler_malha(media, mesh):
         d = fbx_bin(p, up_z='auto', real=True, bruto=True)
     else:
         d = convert.fbx(p, bruto=True)
-    return d['pos'], d['nrm'], d['uv']
+    return d['pos'], d['nrm'], d['uv'], d.get('uv2')
 
 
-def indexar(P, N, UV, dp=4):
-    """sem índice -> com índice (vértices iguais juntos): o arquivo fica ~3× menor"""
-    chave = np.concatenate([np.round(P, dp), np.round(N, 3), np.round(UV, 4)], 1)
+def indexar(P, N, UV, dp=4, UV2=None):
+    """sem índice -> com índice (vértices iguais juntos): o arquivo fica ~3× menor. UV2 (13/12): 2º canal, entra na chave e sai junto"""
+    chave = np.concatenate([np.round(P, dp), np.round(N, 3), np.round(UV, 4)] + ([np.round(UV2, 4)] if UV2 is not None else []), 1)
     _, primeiro, inv = np.unique(chave, axis=0, return_index=True, return_inverse=True)
     ordem = np.argsort(primeiro); novo = np.empty_like(ordem); novo[ordem] = np.arange(len(ordem))
     sel = primeiro[ordem]
-    return P[sel], N[sel], UV[sel], novo[inv.reshape(-1)]
+    return P[sel], N[sel], UV[sel], novo[inv.reshape(-1)], (UV2[sel] if UV2 is not None else None)
 
 
 def r(a, dp):
@@ -191,12 +191,15 @@ def main():
             copiados[dst] = hashlib.md5(open(os.path.join(SKINS, dst), 'rb').read()).hexdigest()[:10]
         return dst[:-4]
 
+    # ferrugem e dano (13/12): texturas do template dos carros (textureRust / textureDamage1Shell / textureDamage2Shell), no 2º canal de UV
+    idx['dano'] = {'ferrugem': png('Vehicles/Veh_Rust', 'l'), 'dano1': png('Vehicles/Veh_Damage1', 'l'), 'dano2': png('Vehicles/Veh_Damage2', 'l')}
+
     for k, e in sorted(malhas.items()):
         # script de referência: o primeiro que aparece no mapa (senão o primeiro), para escala/offset/rodas
         vid, R, ms = next((s for s in e['scripts'] if s[0] in zona), e['scripts'][0])
         s = float(R['model'].get('scale', 1)); m = float(ms.get('scale', 1)); off = np.array(vec(R['model'].get('offset', '0 0 0'))) * s
         invx = str(ms.get('invertX', 'false')).lower() == 'true'
-        P, N, UV = ler_malha(media, e['mesh'])
+        P, N, UV, UV2 = ler_malha(media, e['mesh'])
         sx = (-1 if invx else 1)   # sem espelho (só invertX): com o espelho do UI3DScene o texto das skins saía invertido (12, POLICE, Advertise Here) — conferido na prévia 08/12
         # a malha do jogo nasce com a frente em -z (caixas de roda da carroceria em -z das rodas da frente do script, engate do reboque em -z):
         # gira 180° em y para a frente ir para +z, onde o script põe as rodas `front = true` e o engate. Revisão 09/12: antes só os reboques
@@ -207,16 +210,17 @@ def main():
             P = P * [-1, 1, -1]; N = N * [-1, 1, -1]
         P = P * [sx * s * m, s * m, s * m] + off; N = N * [sx, 1, 1]
         if sx < 0:   # espelhar troca a ordem dos vértices do triângulo (face da frente continua para fora)
-            o = np.arange(len(P)).reshape(-1, 3)[:, [0, 2, 1]].flatten(); P, N, UV = P[o], N[o], UV[o]
+            o = np.arange(len(P)).reshape(-1, 3)[:, [0, 2, 1]].flatten(); P, N, UV = P[o], N[o], UV[o]; UV2 = UV2[o] if UV2 is not None else None
         rodas = []   # pneu = parte Tire<roda> do script: `template = Tire` (as 4) ou `template = Tire/part/TireFrontLeft` (reboque de 2 rodas)
         for wn in ('FrontLeft', 'FrontRight', 'RearLeft', 'RearRight'):
             w = R['wheels'].get(wn)
             if w and ('Tire' in R['inclui'] or 'Tire/part/Tire' + wn in R['inclui']): rodas.append(np.array(vec(w['offset'])) * s + off)   # CarController.<init>: roda = offset da roda + offset do modelo (ambos × escala)
         chao = min(w[1] for w in rodas) - wraio * s if rodas else P[:, 1].min()
         P[:, 1] -= chao
-        Pi, Ni, Ui, I = indexar(P, N, UV)
+        Pi, Ni, Ui, I, U2 = indexar(P, N, UV, UV2=UV2)
         ext = P.max(0) - P.min(0)
         mesh_js = {'pos': r(Pi, 4), 'nrm': r(Ni, 3), 'uv': r(Ui, 4), 'idx': [int(x) for x in I], 'tex': None, 'frame': None, 'ext': r(ext, 4)}
+        if U2 is not None: mesh_js['uv2'] = r(U2, 4)   # 13/12: 2º canal (ferrugem e dano do jogo: pz.js vehicle(..., {ferrugem, dano}))
         txt = json.dumps({'mesh': {k: mesh_js}, 'tex': {}}, separators=(',', ':'))
         open(os.path.join(OUT, k + '.js'), 'w', encoding='utf-8', newline='\n').write('export default ' + txt + ';\n')
         skins = []

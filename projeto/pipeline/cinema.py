@@ -6,6 +6,9 @@ no grupo que tem corte de plano, só os quadros do plano novo: sem fantasma entr
 Uso (na pasta projeto/):  python pipeline/cinema.py entrada_120fps.mp4 saida.mp4 --cortes 0,3.8,7.3 [--fps 24] [--look chuva-fria]
   --cortes: início de cada plano em s (= T do plano); o corte no vídeo cai em T + 0,2 s (ep-core: quadro 30 fps − 3).
   --look:   um dos LOOKS abaixo (padrão chuva-fria).  python pipeline/cinema.py --looks  lista os looks.
+  --efeitos plano.json: efeitos por tempo do plano ("efeitos", rev. 15 do curta Ferro-velho), aplicados quadro a quadro antes do look:
+     {"tipo": "tom", "de", "ate", "rgb": [r, g, b], "sat", "rampa"}  cor de um ato (ganho por canal e saturação, entra e sai em "rampa" s);
+     {"tipo": "tremor", "golpes": true | "t": [...], "forca"}       a imagem treme 0,25 s em cada golpe (acao.golpes; o último de cada zumbi 1,6x).
 Todos os looks terminam com a curva de celular (o brilho fica dentro do padrão: canal/video3d-pontos.json, ponto Brilho);
 conferir o resultado com  python ../ferramentas/medir_video.py saida.mp4.
 """
@@ -32,7 +35,45 @@ def grade(nome):
     f += [f"vignette=angle={L['vinheta']}", CELULAR, "eq=saturation=1.08", f"noise=alls={L['grao']}:allf=t+u", "unsharp=5:5:0.35", "format=yuv420p"]
     return ','.join(f)
 
-GRADE = grade('chuva-fria')   # compatível com quem importava GRADE
+GRADE = grade('chuva-fria')
+
+def efeitos(plano, fps, H):
+    """função (n, quadro float32) -> quadro, com os efeitos do plano; None se o plano não tem efeitos."""
+    P = json.load(open(plano, encoding='utf-8')); E = [e for e in P.get('efeitos', []) if 'tipo' in e]
+    if not E: return None
+    QF = lambda s: round((s + .3) * 30) - 3                       # tempo do plano -> quadro de 30 fps (ep-core); vídeo = quadro / 30
+    sm = lambda u: (lambda v: v * v * (3 - 2 * v))(min(1., max(0., u)))
+    TOM = [(QF(e['de']) / 30, QF(e['ate']) / 30, np.array(e['rgb'], np.float32), e.get('sat', 1.), e.get('rampa', .5)) for e in E if e['tipo'] == 'tom']
+    HITS = []
+    for e in E:
+        if e['tipo'] != 'tremor': continue
+        if e.get('golpes'):
+            HITS += [(QF(t) / 30, e.get('forca', 6) * (1.6 if n == len(g) - 1 else 1)) for g in P['acao']['golpes'] for n, t in enumerate(g)]
+        HITS += [(QF(t) / 30, e.get('forca', 6)) for t in e.get('t', [])]
+    px = H / 1920
+    def fx(n, im):
+        t = n / fps
+        for a, b, rgb, sat, r in TOM:
+            w = sm((t - a) / r) * (1 - sm((t - b) / r)) if a > 0 else 1 - sm((t - b) / r)
+            if w <= 0: continue
+            if sat != 1:
+                y = im @ np.array([.299, .587, .114], np.float32); im = y[..., None] + (im - y[..., None]) * (1 + (sat - 1) * w)
+            im = im * (1 + (rgb - 1) * w)
+        dx = dy = 0.
+        for th, F in HITS:
+            d = t - th
+            if 0 <= d < .25:
+                A = F * px * np.exp(-d / .07); dx += A * np.cos(d * 95); dy += A * .7 * np.sin(d * 71 + 1)
+        dx, dy = int(round(dx)), int(round(dy))
+        if dx or dy:                                               # desloca e repete a borda (sem faixa preta)
+            im = np.roll(im, (dy, dx), (0, 1))
+            if dx > 0: im[:, :dx] = im[:, dx:dx + 1]
+            if dx < 0: im[:, dx:] = im[:, dx - 1:dx]
+            if dy > 0: im[:dy] = im[dy:dy + 1]
+            if dy < 0: im[dy:] = im[dy - 1:dy]
+        return im
+    print(f'efeitos: {len(TOM)} tons, {len(HITS)} tremores')
+    return fx   # compatível com quem importava GRADE
 
 def main():
     a = sys.argv[1:]
@@ -43,12 +84,14 @@ def main():
     T = [float(x) for x in a[a.index('--cortes') + 1].split(',')]
     fps = int(a[a.index('--fps') + 1]) if '--fps' in a else 24
     look = a[a.index('--look') + 1] if '--look' in a else 'chuva-fria'
-    assert fps in (24, 30, 60), 'fps: 24, 30 ou 60 (o render sai a 120)'
+    ent = int(a[a.index('--entrada') + 1]) if '--entrada' in a else 120   # fps do render (rascunho a 15 fps: render a 30, 13/12)
+    assert fps in (15, 24, 30, 60) and ent % fps == 0, 'fps: 15 (rascunho), 24, 30 ou 60; o render (--entrada) tem de ser múltiplo'
     assert look in LOOKS, f'look desconhecido: {look} ({", ".join(LOOKS)})'
-    G = 120 // fps; TOMA = max(1, round(G * .6))       # grupo de quadros de 120 fps por quadro de saída; obturador ~216°
-    cut120 = {4 * (round((t + .3) * 30) - 3) for t in T[1:]}   # quadro do corte a 120 fps
+    G = ent // fps; TOMA = max(1, round(G * .6))       # grupo de quadros de 120 fps por quadro de saída; obturador ~216°
+    cut120 = {ent // 30 * (round((t + .3) * 30) - 3) for t in T[1:]}   # quadro do corte a 120 fps
     info = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,nb_frames', '-of', 'json', src]))['streams'][0]
     W, H = info['width'], info['height']; N = W * H * 3
+    FX = efeitos(a[a.index('--efeitos') + 1], fps, H) if '--efeitos' in a else None
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-', '-i', src,
                             '-filter_complex', f'[0:v]{grade(look)}[v]', '-map', '[v]', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-b:v', '16M', '-maxrate', '20M', '-bufsize', '32M', '-tune', 'grain',
@@ -62,10 +105,15 @@ def main():
             if i in cut120 and k > 0: g = []          # corte no meio do obturador: começa de novo no plano novo
             g.append(np.frombuffer(b, np.uint8).astype(np.uint16))
         if k == TOMA - 1:
-            enc.stdin.write((sum(g) // len(g)).astype(np.uint8).tobytes()); g = []; n += 1
+            if FX:
+                q = FX(n, (sum(g).astype(np.float32) / len(g)).reshape(H, W, 3))
+                enc.stdin.write(np.clip(q + .5, 0, 255).astype(np.uint8).tobytes())
+            else:
+                enc.stdin.write((sum(g) // len(g)).astype(np.uint8).tobytes())
+            g = []; n += 1
         i += 1
     enc.stdin.close(); enc.wait(); dec.wait()
-    print(f'ok: {out} ({n} quadros a {fps} fps, look {look}, de {i} a 120 fps; cortes sem fantasma: {len(cut120)})')
+    print(f'ok: {out} ({n} quadros a {fps} fps, look {look}, de {i} a {ent} fps; cortes sem fantasma: {len(cut120)})')
 
 if __name__ == '__main__':
     main()
