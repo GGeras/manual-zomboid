@@ -50,6 +50,18 @@
    "vinheta": 0.28,
    "grao": 5
   },
+  "por-do-sol": {
+   "nome": "Pôr do sol",
+   "desc": "fim de tarde no deserto (curta Ferro-velho): sombras azuladas, luz laranja com halo, contraste de cinema (rev. 15: vinheta e azul das sombras mais leves, pele quente)",
+   "halo": 0.3,
+   "base": "0/0.02 0.22/0.21 0.5/0.52 0.8/0.85 1/0.98",
+   "cor": "rs=-0.035:gs=0.0:bs=0.035:rm=0.035:bm=-0.03:rh=0.06:gh=0.02:bh=-0.05",
+   "sat": 1.0,
+   "contraste": 1.06,
+   "aberracao": 1,
+   "vinheta": 0.24,
+   "grao": 5
+  },
   "lembranca": {
    "nome": "Lembrança",
    "desc": "lembrança/flashback: pouca cor, quente, macio, preto bem levantado, grão forte",

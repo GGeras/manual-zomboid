@@ -41,3 +41,62 @@ Lições do teaser "Diário de sobrevivente" (v7 → final, 6 rodadas de ajuste)
 - Capa avulsa (fora dos grupos de 3): grupo próprio em `capas/gerar_capas.py` com `num`/`rotulo` no lugar de EP/número e `marca` no selo (ex.: teaser = `NOVO 3D`, `TEASER DIÁRIO`).
 - Cabeças (`capas/meta/NN.txt`) saem no tamanho real da foto (corrigido 10/12: antes vinham em 2× no Windows e era preciso dividir à mão).
 - Windows numa worktree sem `node_modules`: `NODE_PATH=<checkout principal>/node_modules` antes do `capas/r3d.py`.
+
+## 7. Curta "Ferro-velho" (13/12, 16 rascunhos) — POSSÍVEL REGRA
+Lições dos ajustes do curta (`roteiros/curta-ferro-velho.md`, `projeto/epferro.*`).
+
+**Animação e naturalidade**
+- Pé preso no chão ao andar; velocidade tirada da passada medida do clipe.
+- Virar com passos ou com os clipes de giro do jogo (`s_turn45/90/180`, `s_aimturn*`); nunca girar parado nem em 1 quadro. Caminho em curva suave.
+- Troca de clipe sem salto: alinhar a raiz do clipe que sai; nunca cortar a mistura no meio.
+- Pose de guarda em camada: só o tronco de cima segue a pose; conferir a cabeça sobre a pelve.
+- Objeto pesado: sobe devagar, ele só anda já de pé; sai do chão só quando a mão toca e nunca gira no ar.
+- Chegada do personagem casada com o quadro da ação.
+- Tipo de arma pelo script do item (1 ou 2 mãos). Item preso ao osso de apoio medido; mão → cinto no quadro em que a mão passa.
+- Zumbi: clipe de reação certo (em pé × caído), recuo a cada golpe, cai fora do caminho seguinte.
+- Golpe: de frente para o alvo (até ~5°), clipe de ataque que não torce o tronco, ~1 m entre corpos e arma alcançando a cabeça (medido).
+- Zumbis em cena desde o início, reagindo ao som.
+- Horda: espaço ≥ 1,2 m, andar individual, para em obstáculo, nunca em fila.
+- A ação continua durante o pensamento narrado. A cabeça olha o que importa, nunca a câmera.
+
+**Câmera**
+- Cabeça nunca cortada; nada do cenário corta o quadro.
+- 1ª pessoa: sem pescoço, braço e ferramenta visíveis, alvo inteiro.
+- Corte só depois da ação terminar com o personagem em quadro, ou corte no movimento.
+- Duelo: os dois inteiros no quadro; plano por cima do ombro mostra o rosto.
+- Movimento grande de câmera só depois de a ação ser lida.
+- Último plano segura antes do preto.
+- Take lento: comprimir a ação, não a pausa.
+
+**Legenda** (`cinema/legendas.py`, estilo `linha`)
+- Uma linha por vez, no tempo da voz medida; ~84 px em 1080; longe dos botões do Shorts.
+- Quebra na vírgula ou reticência; linha nunca termina em palavra de ligação ("e", "de", "que").
+- Entra 0,06 s antes da fala; a última linha fica ~0,45 s depois da voz.
+
+**Som**
+- Sem buraco de ambiente: janela de 3 s ≥ ~−24 LUFS, salvo silêncio proposital.
+- Som repetido varia (tom ±5%, arquivos alternados); arquivo baixo demais é levantado.
+- Som alto e repetitivo (alarme) fica sob a voz e cai com a distância.
+- Tudo que se move faz som (passos em 1ª pessoa, baque do corpo caindo).
+- Nada por cima da fala: reação entra depois da frase; ganho de cada fala pela emoção.
+- Horda distante abafada e só depois de mostrada.
+- Limitador real, pico ≤ −1,5 dBTP. Só sons do jogo, sem chiado nem loop ruim.
+
+**Iluminação e cor**
+- Objeto sem brilho próprio; só fontes reais (farol).
+- Sol baixo com sombra no cenário inteiro; sem disco falso de sombra sob o personagem.
+- Uma vinheta só (html e look não se somam).
+- Cor por ato com transição gradual; tremor só no impacto.
+
+**Elementos e cenário**
+- Só 3D, sem sprite 2D; tamanho real medido.
+- Nada flutua; pilhas apoiadas umas nas outras.
+- Desgaste pela textura do jogo; peça que falta no carro fica no chão ao lado.
+- Detalhe fora do caminho da ação; chão variado; sem objeto repetido.
+- Cenário continua até o horizonte quando a câmera sobe.
+
+**Processo**
+- A cada rodada, ver quadros-chave do vídeo pronto e corrigir o **tipo** de erro no vídeo inteiro.
+- Medir em vez de olhar: ângulo, distância, brilho e LUFS por janela.
+- Tempos de ação num lugar só (`plano.acao`), lidos pelo vídeo e pelo som.
+- Rascunho 480p/15 fps; final uma vez, no fim.

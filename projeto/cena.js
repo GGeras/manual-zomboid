@@ -151,7 +151,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     // posição livre (x, z com fração), altura sobre o piso (o.y) e giro livre nos 3 eixos (o.giro, graus; ordem Y, X, Z), como no montador da Sandbox
     const cx = o.x + (girado[0] - 1) / 2, cz = o.z + (girado[1] - 1) / 2, y = o.andar * TL.WALL_H + (o.y || 0);
     const [gx, gy, gz] = (o.giro || [0, 0, 0]).map(v => v * Math.PI / 180);
-    const por = (obj, frente) => { obj.userData.item = o.item; if (o.escala) obj.scale.setScalar(o.escala); obj.position.set(cx, y, cz); obj.rotation.set(gx, frente + giro(o.rot) + gy, gz, 'YXZ'); C.G.add(obj); return obj; };
+    const por = (obj, frente) => { obj.userData.item = o.item; if (o.escala) obj.scale.setScalar(o.escala); obj.position.set(cx, y, cz); obj.rotation.set(gx, frente + giro(o.rot) + gy, gz, 'YXZ'); obj.userData.uid = o.uid; C.G.add(obj); return obj; };   // uid (13/12): o episódio acha o objeto do mapa
     const movel = take && c.como === 'sprite' && await movel3d(c.sprite);
     if (movel) por(movel, 0);
     else if (c.como === 'sprite' && c.partes) {   // móvel de vários ladrilhos: cada parte no seu ladrilho, do lado que o giro pede
@@ -165,7 +165,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     else if (c.como === 'codigo') pecaDeCodigo(c.peca, C, cx, cz, CN, SETS, VG, o.tam);
     else if (c.como === 'roupa') { const g = new THREE.Group(), p = PZ.pecaDeRoupa(c.malha, c.tex); g.add(p); g.updateMatrixWorld(true); p.position.y = -new THREE.Box3().setFromObject(g, true).min.y; por(g, FRENTE.pessoa); }
     else if (c.como === 'porta') por(PZ.porta(c.chave), FRENTE.malha);
-    else if (c.como === 'veiculo') por(PZ.vehicle(c.tipo, o.cor || 'vermelho'), FRENTE.veiculo);   // o.cor (13/12): pintura do carro na cena ('#rrggbb' ou faixa da PALETA_VEICULO)
+    else if (c.como === 'veiculo') por(PZ.vehicle(c.tipo, o.cor || 'vermelho', { ferrugem: o.ferrugem, dano1: o.dano1, dano2: o.dano2, semRodas: o.semRodas }), FRENTE.veiculo);   // 13/12: ferrugem, dano e rodas tiradas (pz.js)   // o.cor (13/12): pintura do carro na cena ('#rrggbb' ou faixa da PALETA_VEICULO)
     else if (c.como === 'animal') {
       const a = por(PZ.animalPZ(c.malha, 1.94 * c.escala, c.raca || null), FRENTE.animal);
       const clip = anim?.como === 'pose' && anim.de === 'animal' ? anim.clip : c.clips + '_idle';

@@ -2,6 +2,8 @@
 # Uso (na pasta projeto/):  python cinema/legendas.py <epNN.plano.json> <video_entrada.mp4> <saida.mp4> [--clarear] [--sem-logo]
 #   lê as falas do plano (texto, início, voz e layout), mede o tempo de cada palavra no áudio da fala (tools/palavras_tempo.py),
 #   gera out/<saida do plano>-legendas.ass (ASS/libass) e queima por cima do vídeo (depois da cor de cinema: letra limpa).
+#   "legenda": {"estilo": "frase"} no plano = legenda de cinema por frase (v5, ver eventos_frase) e também out/<saida>-legendas.srt.
+#   "legenda": {"estilo": "linha"} = uma linha por vez no tempo da voz (v6, ver eventos_linha) e também o .srt.
 #   --clarear: curva de celular (só para vídeo de cinema feito antes de a curva entrar no pipeline/cinema.py).
 #
 # Layout de cada fala ("layout" no plano): linhas separadas por " / ", palavra:classe (p pequeno · n normal · g grande · G enorme · H gigante);
@@ -212,8 +214,141 @@ CLAREAR = "curves=master='0/0 0.07/0.15 0.22/0.40 0.5/0.69 0.75/0.87 1/0.98',eq=
 def ms(t):
     return max(0, int(round(t * 1000)))
 
-def main():
-    P = json.load(open(sys.argv[1], encoding='utf-8')); entrada, saida = sys.argv[2], sys.argv[3]
+# ---------- v5: legenda de cinema por FRASE (Bruno 13/12, curta Ferro-velho: "retrabalhe toda a legenda... totalmente assíncrona") ----------
+# Plano: "legenda": {"estilo": "frase"} e, em cada fala, "partes": [[texto, início em s dentro do áudio da fala, "forte"?], ...] e "pos": "alto" (opcional).
+#   · ASSÍNCRONA: nada é medido palavra a palavra; cada parte é uma frase inteira, escrita à mão no plano, que entra junto da respiração da fala
+#     (início = pausa natural, ~0,1 s antes do som) e fica o tempo de LEITURA (0,8 s + 45 ms por letra), não o tempo do som;
+#     a última parte de uma fala ainda segura 0,6 s depois da voz. A próxima entra quando a anterior sai (nunca duas na tela).
+#   · Tipografia de legenda de cinema: uma fonte, um tamanho, frase em caixa normal, branco quente; reticências tipográficas;
+#     no máximo 2 linhas em pirâmide (a de baixo maior; corte preferido depois de vírgula/reticências), largura 800 px (longe dos botões do Shorts).
+#   · Leitura em qualquer fundo sem caixa: contorno fino escuro + uma sombra larga e macia (fumaça) por trás, que some no céu e segura na areia.
+#   · Movimento mínimo: sobe 10 px e foca (desfoque 3→0,8) em 0,3 s; sai em 0,24 s. "forte" (o grito) entra 12% maior e assenta.
+#   · Lugar fixo: base em y 1400 (terço de baixo, acima do título do Shorts); "pos": "alto" leva a fala para o terço de cima.
+FR = {'fn': 'Segoe UI Semibold', 'arq': 'seguisb.ttf', 'fs': 70, 'larg': 820, 'cx': 540, 'base': 1400, 'alto': 640,
+      'cor': '&HE4EDF6&', 'borda': '&H0B0F14&'}
+
+def quebra(txt):
+    """1 linha se cabe; senão 2 em pirâmide (a de cima menor), preferindo cortar depois de vírgula ou reticências e nunca deixando
+    palavra curta de ligação (na, de, a, que...) pendurada no fim da linha de cima."""
+    arq, fs, W = FR['arq'], FR['fs'], FR['larg']
+    if largura(arq, fs, txt) <= W: return [txt]
+    ws = txt.split(); melhor = None
+    for i in range(1, len(ws)):
+        a, b = ' '.join(ws[:i]), ' '.join(ws[i:]); la, lb = largura(arq, fs, a), largura(arq, fs, b)
+        if max(la, lb) > W: continue
+        custo = abs(la - lb) + (90 if la > lb else 0) - (260 if a[-1] in ',…;.' else 0) + (400 if len(ws[i - 1]) <= 3 else 0)
+        if melhor is None or custo < melhor[0]: melhor = (custo, [a, b])
+    return melhor[1] if melhor else [txt]
+
+def _dur(arq):
+    return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', arq]))
+
+def partes(P):
+    """[(texto, entra, sai, forte, alto)] em s do vídeo (falas no tempo do plano = tempo do áudio)."""
+    cru = []
+    for fala in P['falas']:
+        V = P['vozes'][fala['voz']]; t0 = fala['t']; fim_voz = t0 + _dur(V['arquivo'].format(id=fala['id']))
+        ps = fala.get('partes') or [[fala['texto'], 0]]
+        for j, p in enumerate(ps):
+            txt = p[0].replace('...', '…'); ini = t0 + p[1]
+            fim_som = t0 + ps[j + 1][1] if j + 1 < len(ps) else fim_voz
+            ultima = j + 1 == len(ps)
+            cru.append([txt, ini - .1, max(ini - .1 + .8 + .045 * len(txt), fim_som + (.6 if ultima else .05)), 'forte' in p[2:], fala.get('pos') == 'alto'])
+    for k in range(len(cru) - 1):
+        cru[k][2] = min(cru[k][2], cru[k + 1][1] + .04)   # a próxima entra quando esta sai (cruzam 40 ms)
+    return [tuple(c) for c in cru]
+
+def eventos_frase(P):
+    ev = []
+    for txt, a, b, forte, alto in partes(P):
+        D = ms(b - a); y = FR['alto'] if alto else FR['base']; x = FR['cx']; fs = FR['fs'] + (6 if forte else 0)
+        corpo = '\\N'.join(quebra(txt))
+        base = f"\\an2\\fn{FR['fn']}\\fs{fs}\\fsp0.6\\fad(170,240)"
+        ent = f'\\fscx112\\fscy112\\t(0,200,0.6,\\fscx100\\fscy100)' if forte else ''
+        # sombra larga e macia (fumaça) atrás: legível na areia clara sem caixa
+        ev.append(linha(0, a, b, 'A', f"{{{base}\\move({x},{y + 14},{x},{y + 4},0,300)\\1c&H000000&\\3c&H000000&\\1a&H80&\\3a&HA0&\\bord11\\blur20\\shad0{ent}}}{corpo}"))
+        ev.append(linha(2, a, b, 'A', f"{{{base}\\move({x},{y + 10},{x},{y},0,300)\\1c{FR['cor']}\\3c{FR['borda']}\\3a&H58&\\bord2.4\\shad0\\blur3\\t(0,260,\\blur0.7){ent}}}{corpo}"))
+    return ev
+
+def srt(P):
+    """a mesma legenda em .srt (pasta Final: legendas.srt para as redes)."""
+    def st(t):
+        t = max(0, t); return f'{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{int(t % 60):02d},{int(round(t % 1 * 1000)) % 1000:03d}'
+    arq = f"out/{P.get('saida', P['id'])}-legendas.srt"
+    open(arq, 'w', encoding='utf-8', newline='\n').write(''.join(f'{i}\n{st(a)} --> {st(b)}\n{chr(10).join(quebra(txt))}\n\n' for i, (txt, a, b, *_) in enumerate(partes(P), 1)))
+
+# ---------- v6: UMA LINHA por vez, no tempo da voz (Bruno 13/12, rascunho 16: "exiba apenas 1 linha por vez bem sincronizada, aumente um
+# pouco a fonte, facilite a leitura") ----------
+# Plano: "legenda": {"estilo": "linha"}; usa as mesmas "partes" da v5 (início de cada trecho = pausa medida no silêncio do mp3).
+#   · Cada trecho que não cabe em 860 px vira 2+ linhas curtas (corte depois de vírgula/reticências; nunca palavra de ligação no fim).
+#   · Tempo: a voz real de cada trecho (energia do áudio, do 1º ao último quadro com voz antes do trecho seguinte) é dividida entre as
+#     linhas pelo número de sílabas; a linha entra 60 ms antes da 1ª sílaba e sai quando a próxima entra (troca seca, sem duas na tela).
+#     A última linha da fala segura 0,45 s depois da voz (mínimo 0,9 s na tela) e sai suave.
+#   · Fonte 84 (era 70), Segoe UI Semibold, branco quente, contorno fino + sombra larga macia; base y 1400, centro x 540.
+LN = dict(FR, fs=84, larg=860)
+SIL = lambda t: max(1, len(__import__('re').findall(r'[aeiouáéíóúâêôãõà]+', t.lower())))
+LIGA = {'a', 'o', 'e', 'de', 'da', 'do', 'na', 'no', 'em', 'que', 'pra', 'um', 'uma', 'nem', 'já'}
+
+def linhas_de(txt):
+    """quebra o trecho em linhas que cabem em LN['larg'] (o menor número de linhas; entre as opções, a de corte mais natural)."""
+    arq, fs, W = LN['arq'], LN['fs'], LN['larg']
+    L = lambda s: largura(arq, fs, s, .6)
+    if L(txt) <= W: return [txt]
+    ws = txt.split()
+    def cortes(i, n):   # todas as divisões de ws[i:] em n linhas
+        if n == 1: yield [' '.join(ws[i:])]; return
+        for k in range(i + 1, len(ws) - n + 2):
+            for resto in cortes(k, n - 1): yield [' '.join(ws[i:k])] + resto
+    for n in range(2, 5):
+        ops = [c for c in cortes(0, n) if all(L(s) <= W for s in c)]
+        if ops:
+            custo = lambda c: (sum(abs(L(s) - L(txt) / n) for s in c) - sum(260 for s in c[:-1] if s[-1] in ',…;.')
+                               + sum(400 for s in c[:-1] if s.split()[-1].lower() in LIGA))
+            return min(ops, key=custo)
+    return [txt]
+
+def linhas(P):
+    """[(texto, entra, sai, forte, alto, primeira_da_fala, ultima_da_fala)] em s do vídeo (falas no tempo do plano = tempo do áudio)."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools')); from palavras_tempo import _env
+    cru = []
+    for fala in P['falas']:
+        V = P['vozes'][fala['voz']]; arq = V['arquivo'].format(id=fala['id']); t0 = fala['t']
+        _, e, dt = _env(arq); voz = e > .045; fim_arq = len(e) * dt
+        ps = fala.get('partes') or [[fala['texto'], 0]]; nl = []
+        for j, p in enumerate(ps):
+            s0, s1 = p[1], (ps[j + 1][1] if j + 1 < len(ps) else fim_arq)
+            idx = [i for i in range(int(max(0, s0 - .05) / dt), min(len(e), int((s1 - .02) / dt))) if voz[i]]
+            a, b = (idx[0] * dt, idx[-1] * dt) if idx else (s0, s1)
+            ls = linhas_de(p[0].replace('...', '…')); tot = sum(SIL(l) for l in ls); acc = 0
+            for l in ls:
+                nl.append([l, t0 + a + (b - a) * acc / tot - .06, None, 'forte' in p[2:], fala.get('pos') == 'alto', False, False, t0 + b]); acc += SIL(l)
+        for k in range(len(nl) - 1): nl[k][2] = nl[k + 1][1]
+        nl[0][5] = True; nl[-1][6] = True; nl[-1][2] = max(nl[-1][7] + .45, nl[-1][1] + .9)
+        cru += nl
+    for k in range(len(cru) - 1):
+        cru[k][2] = min(cru[k][2], cru[k + 1][1])   # nunca duas na tela
+    return [tuple(c[:7]) for c in cru]
+
+def eventos_linha(P):
+    ev = []
+    for txt, a, b, forte, alto, pri, ult in linhas(P):
+        y = LN['alto'] if alto else LN['base']; x = LN['cx']; fs = LN['fs'] + (8 if forte else 0)
+        fad = f"\\fad({150 if pri else 70},{220 if ult else 0})"
+        base = f"\\an2\\fn{LN['fn']}\\fs{fs}\\fsp0.6{fad}"
+        ent = '\\fscx110\\fscy110\\t(0,180,0.6,\\fscx100\\fscy100)' if forte else ''
+        sobe = 8 if pri else 3
+        ev.append(linha(0, a, b, 'A', f"{{{base}\\move({x},{y + 4 + sobe},{x},{y + 4},0,220)\\1c&H000000&\\3c&H000000&\\1a&H7A&\\3a&H9C&\\bord12\\blur22\\shad0{ent}}}{txt}"))
+        ev.append(linha(2, a, b, 'A', f"{{{base}\\move({x},{y + sobe},{x},{y},0,220)\\1c{LN['cor']}\\3c{LN['borda']}\\3a&H50&\\bord2.6\\shad0\\blur2\\t(0,180,\\blur0.6){ent}}}{txt}"))
+    return ev
+
+def srt_linha(P):
+    def st(t):
+        t = max(0, t); return f'{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{int(t % 60):02d},{int(round(t % 1 * 1000)) % 1000:03d}'
+    arq = f"out/{P.get('saida', P['id'])}-legendas.srt"
+    open(arq, 'w', encoding='utf-8', newline='\n').write(''.join(f'{i}\n{st(a)} --> {st(b)}\n{txt}\n\n' for i, (txt, a, b, *_) in enumerate(linhas(P), 1)))
+
+def eventos_edit(P):
+    """v3/v4 (Perdido na mata): tipografia cinética palavra a palavra, medida no áudio."""
     ev = []
     # v4 (Bruno 13/12: "cadê refinamento e sincronia"): o tempo de cada palavra é MEDIDO no áudio da fala (tools/palavras_tempo.py:
     # sílabas pelos picos de vogal, fronteira no vale de energia, pausa no silêncio), não mais estimado por sílaba.
@@ -291,6 +426,17 @@ def main():
                     jx, jy = [(-14, 6), (11, -8), (-7, 4), (4, -2)][i]
                     for cor, ox in (('&H3030E8&', -9 + i * 2), ('&HE8D040&', 9 - i * 2)):
                         ev.append(linha(2, t1 + i / 24, t1 + (i + 1) / 24, est, f'{{\\an2\\fn{fn}\\fs{fs}\\pos({x + jx + ox},{y + jy})\\1c{cor}\\alpha&H58&\\blur1\\fscx{116 - 4 * i}\\fscy{116 - 4 * i}}}{w}'))
+    return ev
+
+def main():
+    P = json.load(open(sys.argv[1], encoding='utf-8')); entrada, saida = sys.argv[2], sys.argv[3]
+    est = P.get('legenda', {}).get('estilo')
+    if est == 'linha':
+        ev = eventos_linha(P); srt_linha(P)
+    elif est == 'frase':
+        ev = eventos_frase(P); srt(P)
+    else:
+        ev = eventos_edit(P)
     fd = 'out/fontes-legenda'; os.makedirs(fd, exist_ok=True)
     for f in FONTES:
         src = os.path.join(WIN, f)

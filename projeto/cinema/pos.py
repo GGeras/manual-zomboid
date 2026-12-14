@@ -28,17 +28,19 @@ def main():
     P = json.load(open(os.path.join(PROJ, plano), encoding='utf-8'))
     py = sys.executable; nome = P.get('saida', P['id']) + ('-rascunho' if '--rascunho' in a else '')
     r120, cine, final = f'out/{nome}-120fps.mp4', f'out/{nome}-cinema.mp4', f'out/{nome}-final.mp4'
+    ENT = '30' if int(P.get('fps', 24)) == 15 else '120'   # plano a 15 fps (rascunho, 13/12): render a 30 fps, 4× mais rápido
     if P.get('trilha') and '--pula-trilha' not in a:
         roda(py, P['trilha'])
     if '--pula-render' not in a:
         escala = ['--scale', '0.4444'] if '--rascunho' in a else []
-        roda(py, 'pipeline/render_par.py', P['html'], r120, '--audio', P['audio'], '--fps', '120', *escala)
+        roda(py, 'pipeline/render_par.py', P['html'], r120, '--audio', P['audio'], '--fps', ENT, *escala)
     elif P.get('audio'):   # v12: sem render novo, o vídeo de 120 fps recebe a trilha ATUAL (antes ficava o áudio antigo embutido)
         tmp = r120[:-4] + '-audio.mp4'
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', r120, '-i', P['audio'], '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', tmp], cwd=PROJ, check=True)
         os.replace(os.path.join(PROJ, tmp), os.path.join(PROJ, r120))
     cortes = ','.join(str(p['t']) for p in P['planos'])
-    roda(py, 'pipeline/cinema.py', r120, cine, '--cortes', cortes, '--fps', P.get('fps', 24), '--look', P.get('look', 'chuva-fria'), '--plano', plano)
+    roda(py, 'pipeline/cinema.py', r120, cine, '--cortes', cortes, '--fps', P.get('fps', 24), '--look', P.get('look', 'chuva-fria'), '--entrada', ENT, '--plano', plano,
+         *(['--efeitos', plano] if P.get('efeitos') else []))
     if '--sem-legenda' in a or not P.get('falas'):
         final = cine
     else:

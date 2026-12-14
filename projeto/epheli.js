@@ -166,10 +166,10 @@ const ceu = f => .55 * sm((f - UP_FIM + 6) / 14) * (1 - sm((f - ANDA) / 12)) + .
   + sm((f - CHEGA + 20) / 40) * (1 - .45 * sm((f - Q(25.2)) / Q(2.4))) * (1 - sm((f - Q(27.6)) / Q(1.2)));
 // v7 (Bruno, 00:11 e 00:18: "desliza", "a cabeça teleporta"): na troca de clipe a raiz do anterior entrava na mistura (o corpo pulava 9 cm e
 // voltava deslizando) e a mistura vinha DEPOIS da camada de olhar para o céu (a cabeça caía por 12 quadros e subia). Agora: mistura no lugar
-// (mix[5]) e antes da camada de cima (mix[6], pz.js); a respiração por cima entra devagar depois da troca.
+// (mix[5]) e antes da camada de cima (mix[7], pz.js); a respiração por cima entra devagar depois da troca.
 const clipS = f => { let k = 0; TRECHOS.forEach((s, i) => { if (f >= s[0]) k = i; });
-  const c = TRECHOS[k][2](f), b = TRECHOS[k][1]; if (k > 0 && f - TRECHOS[k][0] < b) { const p = TRECHOS[k - 1][2](f); c[4] = [p[0], p[1], p[2], 1 - sm((f - TRECHOS[k][0]) / b), 0, true, true]; }
-  else if (c[4]) c[4] = [c[4][0], c[4][1], c[4][2], c[4][3] * sm((f - TRECHOS[k][0] - b) / 18), 0, true, true];
+  const c = TRECHOS[k][2](f), b = TRECHOS[k][1]; if (k > 0 && f - TRECHOS[k][0] < b) { const p = TRECHOS[k - 1][2](f); c[4] = [p[0], p[1], p[2], 1 - sm((f - TRECHOS[k][0]) / b), 0, true, null, true]; }
+  else if (c[4]) c[4] = [c[4][0], c[4][1], c[4][2], c[4][3] * sm((f - TRECHOS[k][0] - b) / 18), 0, true, null, true];
   const w = f < CORRE ? ceu(f) : 0; if (w > .01) c[3] = ['s_lookup', 0, false, 'Spine1|Head', w]; return c; };
 // cabeça para os lados por cima da animação: ouve o mato antes de virar; depois olha para um lado e para o outro (eles vêm de todo lado)
 // v7 tensão: a cabeça vai antes do corpo para cada barulho (rápida, assustada) e o corpo a alcança em passos
