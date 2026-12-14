@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-14 · bruno (Claude) · EP47: troca animal → esqueleto sincronizada com a voz real (tempos medidos nas pausas da narração; placa no nome do animal, esqueleto logo depois do número de XP) — ep47.js; final refeito.
 - 2026-12-14 · bruno (Claude) · Áudio: som da aberturaFogueira nivelado no build (-24 LUFS, 4 LU abaixo da voz; antes entrava ~3,5 LU acima e o começo da fala soava fraco) — canal/padrao-audio.md; EP47 final refeito.
 - 2026-12-14 · bruno (Claude) · EP47 capa v5 (grupo DESPENSA EP46–48, centro): "ABATE 0 / SÓ CORTE RUIM", Faca de Caça na mão, Vaca e Galinha mortas, chip 25 × 7 XP; referencias/capas/finais/ep47.jpg; catálogo com o uso no EP47.
 - 2026-12-14 · bruno (Claude) · EP47 final: voz real do ElevenLabs (46,7 s, alinhamento OK) com os tempos dela; roteiro aprovado a pedido do Bruno; render final com capa e instrucoes.txt.
