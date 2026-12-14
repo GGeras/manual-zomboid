@@ -23,16 +23,28 @@ Ler ANTES de roteiro, capa, `instrucoes.txt`, ideias e publicação. Não reabri
 
 ## 3. Horários — REGRA
 - **Mesmo horário nas 3 redes**: **12h** e **18h30** (Brasília). Nunca entre 0h e 8h.
-- Em teste por 2 semanas a partir de 27/11; depois o analista confirma ou troca.
+- Teste de 27/11 encerrado (análise do Instagram de 13/12): **mantidos 12h e 18h30**.
+  - Views medianas por faixa (BRT, 45 Reels de 14/11 a 13/12): 8h–11h 2.027 (pior); 12h–15h 2.920; 16h–19h 2.614; 20h–23h 2.995.
+  - Diferença pequena e amostra curta: o horário pesa menos que o tema. Evitar a manhã.
 - Base: Instagram (fuso BRT) com pico 12h–15h e 18h–21h, terça e quarta mais ativas; TikTok com pico 12h e 20h e vale às 4h.
 
 ## 4. Temas — INDICATIVO (não é certeza)
-**Sinal bom**
+**Instagram, 14/11 a 13/12** (45 Reels, export de 13/12; decisão do Jose em 14/12)
+- **Pilar: sistemas de produção da B42** (horta, conservas, animais, abate, pesca, armadilhas, couro, sementes). Média de 4.944 views contra 2.448 nos outros temas. Os 6 maiores do mês são todos desse pilar: pote/colheita 17.054, horta 14.225, gancho de açougueiro 12.961, animais 8.610, peixe 7.532, galinheiro 6.635.
+- Pelo menos 2 de cada 3 posts nesse pilar. Pauta da semana: `canal/pauta-semana-AAAA-MM-DD.md`.
+- **Compartilhamento move as views**: a correlação das views com a taxa de compartilhamento é 0,7; com o tempo assistido, 0,08. O gancho mira a dica que a pessoa manda para quem joga junto.
+- **Narrativo/história de run: cortado.** "Dia 34…" e "Quantos dias você aguentaria…" foram os piores do mês: 10 a 13 s assistidos (contra 20 a 35 s nos demais), metade pulou, 1 e 3 compartilhamentos.
+- **Repetir um tema no dia seguinte não funciona**: gancho de açougueiro 12.961 → couro no chão, no dia seguinte, 2.483. Tema que passou de 6 mil views volta com outro ângulo, uns 7 dias depois.
+- 92% do alcance vem de quem não segue; 1.341 seguidores novos em 30 dias.
+- Público: 94% homens; 25–34 anos é 43%, 18–24 é 22%.
+- Toques no link da bio vieram 0 nos 30 dias: provável falha da coleta (Windsor.ai, plano gratuito). Não usar como resultado.
+
+**Sinal bom (análise de 26/11)**
 - Produção e rotina: Horta (1º no IG, 11.704 views), Animais (1º no YT, 69% continuaram), Cozinha (1º no TikTok, 69% no YT), Sono.
 - Barricada e Livros: mais seguidores por view no IG (14,6 e 12,7 por mil).
 - Medicina: equilibrado nas 3 redes e gera comentário.
 
-**Sinal ruim**
+**Sinal ruim (análise de 26/11)**
 - Infraestrutura técnica: Gerador e Água (33% e 35% continuaram no YT), Carro.
 - Comida que estraga, Furtividade, Dia 2: muitos pulados e poucas views.
 - Distensão: quase ninguém salvou.
