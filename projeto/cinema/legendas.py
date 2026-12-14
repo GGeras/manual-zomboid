@@ -153,20 +153,39 @@ def aparar(arq, pw, lim=-38):
     return out
 
 
+QUEBRA_ANTES = {'com', 'e', 'de', 'do', 'da', 'que', 'pra', 'para', 'por', 'mas', 'porque', 'quando', 'se', 'no', 'na', 'em'}
+
+
 def blocos(pw, C, maxw=860):
     """v12 (Bruno 13/12: "apenas 1 linha por vez, sincronize bem a voz"): a fala vira blocos de UMA linha, quebrados onde a VOZ respira
-    (pausa > 0,4 s depois da palavra, medida no áudio) ou quando a linha não cabe (aí volta à última pontuação da linha)."""
+    (pausa > 0,4 s depois da palavra, medida no áudio) ou quando a linha não cabe (aí volta à última pontuação da linha).
+    v17 (doc 16, seção 7: quebra na vírgula ou reticência, nunca em palavra de ligação): sem pontuação na linha, o corte vai onde a frase
+    respira (antes de "com", "que", "pra"...); se a frase até lá cabe com a letra até 16% menor, a letra da fala inteira encolhe (mesmo tamanho em todos os blocos) em vez de partir a frase.
+    Devolve [(palavras, escala da letra)]."""
     out, cur = [], []; curta = len(' '.join(w[0] for w in pw)) <= 24
     larg = lambda ws: C['kl'] * largura(C['arq'], C['fs'], ' '.join(w[0] for w in ws), C['fsp'])
-    for k, w in enumerate(pw):
+    natural = lambda ws, nx: ws[-1][0][-1] in '.,?!…' or (nx is not None and nx[0].lower() in QUEBRA_ANTES and ws[-1][0].lower() not in LIGA)
+    k = 0
+    while k < len(pw):
+        w = pw[k]
         if cur and larg(cur + [w]) > maxw:
-            p = max((i for i, x in enumerate(cur) if x[0][-1] in '.,?!…'), default=len(cur) - 1)
-            out.append(cur[:p + 1]); cur = cur[p + 1:]
+            p = max((i for i, x in enumerate(cur) if x[0][-1] in '.,?!…'), default=None)
+            if p is None:
+                fim = None
+                for j in range(k, len(pw)):                                   # a frase até o próximo respiro cabe com a letra menor?
+                    cand = cur + pw[k:j + 1]
+                    if larg(cand) > maxw / .84: break
+                    if natural(cand, pw[j + 1] if j + 1 < len(pw) else None): fim = j; break
+                if fim is not None:
+                    cand = cur + pw[k:fim + 1]; out.append((cand, min(1, maxw / larg(cand)))); cur = []; k = fim + 1; continue
+                p = max((i for i in range(len(cur)) if natural(cur[:i + 1], cur[i + 1] if i + 1 < len(cur) else w)), default=None)
+                if p is None: p = max((i for i, x in enumerate(cur) if x[0].lower() not in LIGA), default=len(cur) - 1)
+            out.append((cur[:p + 1], 1)); cur = cur[p + 1:]
         cur.append(w)
-        if curta: continue                                              # frase curta fica inteira; as palavras acendem no tempo da voz
-        if k + 1 < len(pw) and pw[k + 1][1] - w[2] > .4: out.append(cur); cur = []
-    if cur: out.append(cur)
-    return out
+        if not curta and k + 1 < len(pw) and pw[k + 1][1] - w[2] > .4: out.append((cur, 1)); cur = []
+        k += 1
+    if cur: out.append((cur, 1))
+    e = min(e for _, e in out); return [(b, e) for b, _ in out]
 
 
 def eventos_cinema(P, vozes):
@@ -178,16 +197,16 @@ def eventos_cinema(P, vozes):
         C = CINE[voz]; est = 'A' if voz == 'firme' else 'B'; bl = blocos(pw, C)
         prox = vozes[k + 1][2][0][1] - .25 if k + 1 < len(vozes) else 1e9
         cor = f"&H{C['cor'][4:6]}{C['cor'][2:4]}{C['cor'][0:2]}&"; ent = 150 if voz == 'firme' else 280
-        for b, ws in enumerate(bl):
+        for b, (ws, esc) in enumerate(bl):
             ini = ws[0][1] - 2 / 24
             if b + 1 < len(bl):
-                fim = min(bl[b + 1][0][1] - 2 / 24 - .04, ws[-1][2] + .7)            # passa a vez ao bloco seguinte (ou some na pausa longa)
+                fim = min(bl[b + 1][0][0][1] - 2 / 24 - .04, ws[-1][2] + .7)            # passa a vez ao bloco seguinte (ou some na pausa longa)
             else:
                 txt = ' '.join(w[0] for w in ws); fim = max(ws[-1][2] + (.5 if voz == 'firme' else .75), ini + max(.9, len(txt) / 15 + .35))
                 for c in cortes:
                     if 0 < c - fim < .45 or (0 <= fim - c < .35 and c - ini > .8): fim = c - 2 / 24; break
                 fim = min(fim, prox)
-            D = ms(fim - ini); sai = min(160 if voz == 'firme' else 260, D // 4); F = C['fs']
+            D = ms(fim - ini); sai = min(160 if voz == 'firme' else 260, D // 4); F = round(C['fs'] * esc)
             esp = C['ke'] * largura(C['arq'], F, ' '); larg = [C['kl'] * largura(C['arq'], F, w[0], C['fsp']) for w in ws]
             tot = sum(larg) + esp * (len(ws) - 1); x = 540 - tot / 2
             fw, fh = round(tot + 260), round(F * 1.9)                      # faixa de sombra: maior que a linha, bordas desfocadas

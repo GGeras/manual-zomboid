@@ -98,7 +98,7 @@ const DEC = .42;   // m de frenagem (dentro da cabana)
 const correu = f => { const l = f - CORRE; if (l <= 0) return 0; const d = l < ARRANCA ? VCORRE * l * l / (2 * ARRANCA) : VCORRE * (ARRANCA / 2 + l - ARRANCA);
   if (d <= TOTAL - DEC) return d; const x = Math.min(2, (d - TOTAL + DEC) / DEC); return TOTAL - DEC + DEC * (x - x * x / 4); };
 const CHEGOU = CORRE + ARRANCA / 2 + (TOTAL + DEC) / VCORRE, GIRA_P = CHEGOU - 11;   // para de vez; começa a virar para a porta (freando)
-const EMPURRA = CHEGOU - 5, FECHA0 = EMPURRA + 6, FECHA1 = FECHA0 + 5;   // empurra a porta ainda no embalo (o jogo não tem clipe de fechar porta: o empurrão)
+const EMPURRA = CHEGOU - 5, FECHA0 = EMPURRA + 6, FECHA1 = FECHA0 + 9;   // v17 (revisão doc 16, regra 1.5): 9 quadros (0,3 s); com 5 a folha não aparecia no vão: a porta "piscava" de aberta a fechada   // empurra a porta ainda no embalo (o jogo não tem clipe de fechar porta: o empurrão)
 const naRota = d => d <= SEG[0] ? { x: lerp(ROTA[0].x, ROTA[1].x, d / SEG[0]), z: lerp(ROTA[0].z, ROTA[1].z, d / SEG[0]) } : { x: lerp(ROTA[1].x, ROTA[2].x, (d - SEG[0]) / SEG[1]), z: lerp(ROTA[1].z, ROTA[2].z, (d - SEG[0]) / SEG[1]) };
 const RY_CORRE = Math.atan2(PORTA_F.x - JOGA.x, PORTA_F.z - JOGA.z), RY_PORTA = Math.atan2(PORTA_D.x - PORTA_F.x, PORTA_D.z - PORTA_F.z);
 const posS = f => { if (f >= CORRE) return naRota(correu(f));
@@ -207,21 +207,25 @@ const HORDAS = [
   { tr: -1, a: 1.9, n: 16, v: .40, t0: 24.6, fim: 7.4, larg: 4 }, { tr: -1, a: 5.0, n: 13, v: .55, t0: 25.4, fim: 6.8, larg: 3 }];
 const rumoMata = (a, r) => ({ x: CC.x + Math.sin(a) * r, z: CC.z + Math.cos(a) * r });
 const MEMBROS = [];   // { h, k, dr, lat, v, t0 }: dr = atraso na coluna (m), lat = deslocamento lateral (m)
-HORDAS.forEach((H, hi) => { const linhas = Math.max(1, Math.round(H.larg / .9));
-  for (let j = 0; j < H.n; j++) { const fila = Math.floor(j / linhas), s = MEMBROS.length;
-    MEMBROS.push({ h: hi, dr: fila * (.75 + RH(s + 200) * .6) + RH(s + 210) * .5, lat: ((j % linhas) - (linhas - 1) / 2) * .9 + (RH(s + 220) - .5) * .5, v: H.v * (.86 + RH(s + 230) * .28) / 30, t0: Q(H.t0 + DT + RH(s + 240) * 1.4) }); } });
+// v17 (revisão pelo doc 16, seção 7: "horda com espaço >= 1,2 m, nunca em fila"): pelo menos 2 faixas, 1,4 m entre faixas e 1,5 m na
+// faixa (faixas vizinhas desencontradas). Na mesma faixa quem vem atrás anda um pouco mais rápido e chega no seu lugar: a distância
+// entre dois vizinhos só diminui até a do fim, nunca abaixo de 1,2 m (e ninguém ultrapassa ninguém).
+HORDAS.forEach((H, hi) => { const linhas = Math.max(2, Math.round(H.larg / .9)), nf = Math.ceil(H.n / linhas);
+  for (let j = 0; j < H.n; j++) { const fila = Math.floor(j / linhas), fx = j % linhas, s = MEMBROS.length;
+    MEMBROS.push({ h: hi, dr: fila * 1.5 + (fx % 2) * .75 + (RH(s + 210) - .5) * .3, lat: (fx - (linhas - 1) / 2) * 1.4 + (RH(s + 220) - .5) * .1,
+      v: H.v * (.92 + .16 * fila / Math.max(1, nf - 1)) * (1 + (RH(hi * 10 + fx + 230) - .5) * .06) / 30, t0: Q(H.t0 + DT + fila * .05 + RH(s + 240) * .4) }); } });
 const ptHorda = (H, r, lat) => { const p = H.tr >= 0 ? trilha(H.tr, r) : rumoMata(H.a, r), q = H.tr >= 0 ? trilha(H.tr, r + .5) : rumoMata(H.a, r + .5);
   const dx = q.x - p.x, dz = q.z - p.z, L = Math.hypot(dx, dz) || 1; return { x: p.x - dz / L * lat, z: p.z + dx / L * lat, ry: Math.atan2(-dx, -dz) }; };
 const rMax = (H, lat) => { let r = 38; while (r > 12 && !noMapa(ptHorda(H, r, lat))) r -= .5; return r; };
-MEMBROS.forEach(m => { const H = HORDAS[m.h]; m.r0 = Math.min(H.fim + m.dr + m.v * 30 * (50 + DT + DT2 - (m.t0 / 30)), rMax(H, m.lat)); });   // v8: o fim é DT2 mais tarde: saem do mesmo jeito, um pouco mais de longe
+MEMBROS.forEach(m => { const H = HORDAS[m.h]; m.r0 = H.fim + m.dr + m.v * 30 * (50 + DT + DT2 - (m.t0 / 30)); m.rMax = rMax(H, m.lat); });   // v17: sem encurtar o caminho (quem começaria fora do mapa só aparece ao entrar nele: não se amontoam na borda)   // v8: o fim é DT2 mais tarde: saem do mesmo jeito, um pouco mais de longe
 const NZ = VIG.length + MEMBROS.length, ZS = [...Z]; for (let i = Z.length; i < NZ; i++) ZS.push(PZ.zumbiPZ(i, scene));
 ZS.forEach(z => { z.g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); apaga(z.g, .03); }); apaga(S.g, .035);   // v16: brilho próprio do sobrevivente no número do doc 16 (regra 1.3: ~0,035)
 const ZCLIP = ['z_walk', 'z_walk2', 'z_walk3'], ZPASSO = [.0406, .0347, .0472];
 const naZ = (k, f) => {
   if (k < VIG.length) { const T = VIG[k], dx = T.xf - T.x0, dz = T.zf - T.z0, L = Math.hypot(dx, dz), d = Math.min(Math.max(0, f - T.t0) * T.v, L);
     return { x: T.x0 + dx / L * d, z: T.z0 + dz / L * d, ry: angulo(T.ry0, Math.atan2(dx, dz), sm((f - T.t0) / 30)), d, anda: f > T.t0 && d < L - .02 }; }
-  const m = MEMBROS[k - VIG.length], H = HORDAS[m.h], d = Math.max(0, f - m.t0) * m.v, r = Math.max(R_ACAMP + 1.2, m.r0 - d), p = ptHorda(H, r, m.lat);
-  return { x: p.x, z: p.z, ry: f < m.t0 ? p.ry + (RH(k + 300) - .5) * 2.4 : angulo(p.ry + (RH(k + 300) - .5) * 2.4, p.ry, sm((f - m.t0) / 24)), d, anda: f > m.t0 && r > R_ACAMP + 1.25 }; };
+  const m = MEMBROS[k - VIG.length], H = HORDAS[m.h], d = Math.max(0, f - m.t0) * m.v, r = Math.max(R_ACAMP + 1.2, m.r0 - d), p = ptHorda(H, Math.min(r, m.rMax), m.lat);
+  return { x: p.x, z: p.z, ry: f < m.t0 ? p.ry + (RH(k + 300) - .5) * 2.4 : angulo(p.ry + (RH(k + 300) - .5) * 2.4, p.ry, sm((f - m.t0) / 24)), d, anda: f > m.t0 && r > R_ACAMP + 1.25, fora: r > m.rMax + .01 }; };
 
 // ---------- fogueira nova (Bruno: "mais bonita/realista") ----------
 // a base é a do jogo (no mapa: campfirematerials, anel de pedras e lenha em estrela, malhas 3D); do sets.js só ficam o brilho no chão,
@@ -543,13 +547,13 @@ let ESCURO = false; const escurece = () => { if (ESCURO) return; ESCURO = true; 
 // v16 (revisão pelo doc 16, regra 1.3 "personagem integrado"; 00:07, 00:10, 00:44, 00:46): a menos de 1 m da fogueira o colete laranja e a
 // roupa estouravam (pareciam acesos). A cor dele escurece até 30% quanto mais perto do fogo vivo; longe dele ou com o fogo apagado, igual
 const S_MATS = []; S.g.traverse(m => { if (m.isMesh && m.material) [].concat(m.material).forEach(mt => { if (mt.color && !S_MATS.includes(mt)) { mt.userData.c0 = mt.color.clone(); S_MATS.push(mt); } }); });
-const pertoDoFogo = f => { const d = Math.hypot(S.g.position.x - FOGO.x, S.g.position.z - FOGO.z), k = 1 - .3 * (1 - sm((d - .9) / 1.8)) * vivo(f);
+const pertoDoFogo = f => { const d = Math.hypot(S.g.position.x - FOGO.x, S.g.position.z - FOGO.z), k = 1 - .45 * (1 - sm((d - .9) / 1.8)) * vivo(f);   // v17: até 45% (com 30% o colete e as mãos ainda estouravam aos 00:05)
   S_MATS.forEach(mt => mt.color.copy(mt.userData.c0).multiplyScalar(k)); };
 const mundo = f => { FM = f; AJUSTA = false; escurece(); const K = vivo(f); luz(f, K); MAPA.atualizar(f); porta(f); fire(FOGO.x, FOGO.z, f, { k: 1.1 * K }); FIRE.children.forEach(m => { if (m.isSprite) m.visible = false; }); chamas(f, K);
   const p = posS(f); pose(S, { x: p.x, z: p.z, ry: ryS(f), clip: clipS(f) }); S.olhar = 0; S.g.visible = true; pertoDoFogo(f);
   if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; PZ.apoiar(S, 0); semCabeca(false); planta(f); AJUSTA = true; PZ.sync(S); balde(f); agua(f); faiscas(f); vapor(f);
   ZS.forEach((z, k) => { const q = naZ(k, f), pz = k < VIG.length ? q.d : q.d + k * 3;
-    pose(z, { x: q.x, z: q.z, ry: q.ry, clip: q.anda ? [ZCLIP[k % 3], pz / ZPASSO[k % 3] + k * 7, true] : ['z_idle', f * .6 + k * 5, true] }); PZ.apoiar(z, 0); z.g.visible = k === 0 ? f >= VIG[0].t0 : f >= APARECE; });   // v7: o 1º já anda no fundo da mata (longe, no escuro) enquanto o mato mexe
+    pose(z, { x: q.x, z: q.z, ry: q.ry, clip: q.anda ? [ZCLIP[k % 3], pz / ZPASSO[k % 3] + k * 7, true] : ['z_idle', f * .6 + k * 5, true] }); PZ.apoiar(z, 0); z.g.visible = k === 0 ? f >= VIG[0].t0 : f >= APARECE && !q.fora; });   // v7: o 1º já anda no fundo da mata (longe, no escuro) enquanto o mato mexe
   { const k = f >= Q(36.2) && f < Q(38.2) ? 1 : 0; ZS[0].g.traverse(m => { if (m.isMesh && m.material) { const mt = m.material; if (!mt.userData.cor0) mt.userData.cor0 = mt.color.clone(); mt.color.copy(mt.userData.cor0).multiplyScalar(1 - .86 * k); } }); }   // v6: no plano por cima do ombro dele o 1º zumbi é só a silhueta escura contra a neblina
   sun.position.set(CC.x - 10, 30, CC.z - 14); sun.target.position.set(CC.x, 0, CC.z); sun.target.updateMatrixWorld();
   return p; };
@@ -634,6 +638,9 @@ const grao = f => { let r = (Math.floor(f) * 2654435761) >>> 0; const d = GI.dat
 let FQ = 0;   // quadro atual: a frente dele (k.ry) muda ao longo do curta
 const CAM = criarCameras({ mundo: f => { FQ = f; return mundo(f); }, olhar, cabeca, semCabeca, get ry() { return ryS(FQ); }, treme: a => { TREME = a; },
   zumbi: (f, i) => naZ(i, f), marco: n => MARCOS[n]() });
+// v17 (doc 16, seção 7: tempos de ação num lugar só): o som lê os tempos de PLANO.acao; aqui o vídeo confere se a animação ainda bate (1 quadro)
+{ const A = window.PLANO.acao || {}, med = { agua0: AGUA0, th: TH, fecha: FECHA1 };
+  for (const k in med) if (A[k] != null && Math.abs(med[k] / 30 - A[k]) > 1 / 30) console.error(`plano.acao.${k} = ${A[k]} s, mas a animação dá ${(med[k] / 30).toFixed(2)} s: atualizar o epheli.plano.json`); }
 const TAKES = takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } });
 const PL = window.PLANO.planos, UNIAO = {};
 run(TAKES.map((fn, i) => (lf, f, len, c) => { FQ = f; OCULTAS = ocultasDo(i, fn, f - lf, len, c); FQ = f; if (i < TAKES.length - 1) PRETO.style.opacity = 0;

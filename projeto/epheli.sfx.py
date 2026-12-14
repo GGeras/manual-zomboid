@@ -41,12 +41,10 @@ CT = [c(t) for t in T]
 # 10 rosto, 11–14 tensão (olhos, rosto, clareira de baixo, de lado), 15 olhos (acha o zumbi), 16 por cima do ombro, 17 ombro do 1º zumbi,
 # 18 medo, 19 por trás (eles saem da mata), 20 o balde, 21 joga a água no fogo, 22 a porta (corre, entra, fecha), 23 final
 R = lambda s: (math.sin(s * 91.7 + 17.3) * 43758.5453) % 1
-# tempos do vídeo medidos no epheli.js (v10): o balde e a corrida
-TH = 46.89                      # a primeira água no fogo (a última: 47,40)
-AGUA0 = 46.60                   # a água sai da boca do balde
-CHAO = 47.64                    # o balde vazio bate no chão (larga aos 47,32)
-FECHA = 49.34                   # a porta fecha (v11: freia, vira e empurra no embalo)
-FG_ALCA, ALCA_PE = 45.29, 45.55 # a mão pega a alça deitada; a alça para em pé (v11: alça articulada)
+# v17 (doc 16, seção 7): os tempos da ação vêm do plano (PLANO['acao'], conferidos pelo epheli.js), não copiados aqui
+A = PLANO['acao']
+TH, AGUA0, CHAO, FECHA = A['th'], A['agua0'], A['chao'], A['fecha']   # 1ª água no fogo; água sai da boca; balde vazio no chão; a porta bate
+FG_ALCA, ALCA_PE = A['fg_alca'], A['alca_pe']                         # a mão pega a alça deitada; a alça para em pé
 
 # ---- nível de cada arquivo (cache): LUFS integrado; som curto (< 1,5 s) = o maior momentâneo (400 ms) ----
 CACHE = 'out/heli-sfx-niveis.json'
@@ -145,7 +143,7 @@ som('personagem', 'Jogo B42/object_barricade_metal_hit_01.ogg', CHAO + .2 - .05,
 varia('personagem', GRAMA, [47.42, 47.77, 48.1, 48.4, 48.7], -29, sd=40, tv=.07)                     # corre para a cabana (v11: medidos de novo)
 varia('personagem', MADEIRA, [48.97, 49.1], -29, sd=60)                                               # entra: piso de madeira (freando)
 varia('personagem', MADEIRA, [49.4], -33, sd=62)                                                        # o pé que firma no empurrão
-som('personagem', 'Portas e Janelas/wooddoorcreaks.ogg', 49.12, -33, .32, ss=23.3, lp=5000, fi=.03, fo=.12, trecho=True)   # v11: a porta empurrada range
+som('personagem', 'Portas e Janelas/wooddoorcreaks.ogg', FECHA - .34, -33, .32, ss=23.3, lp=5000, fi=.03, fo=.12, trecho=True)   # v11: a porta empurrada range (v17: junto do giro da folha, 0,3 s)
 som('personagem', 'Portas e Janelas/doorclose.wav', FECHA - .1, -20)                                 # bate a porta (o estalo no quadro em que fecha)
 som('personagem', 'Portas e Janelas/lockDoor.ogg', FECHA + .5 - .66, -29)                              # e tranca
 som('personagem', 'Personagem/male_heavybreathpanic.wav', CT[18] + .1, -31, 2.6, ss=4.0)               # o medo, de frente (v11: outro trecho, abaixo da fala)
@@ -257,9 +255,16 @@ GVZ = -20 - _lufs(VOZ_TMP); os.remove(VOZ_TMP)
 MUS_TMP = 'out/heli-mus.wav'; mix(MUS_TMP, '[v]anullsink;[s]anullsink;[m]anull[o]')
 GM = -33 - _lufs(MUS_TMP); os.remove(MUS_TMP)
 TMP = 'out/heli-mix-bruto.wav'
-mix(TMP, f'[m]volume={GM:.2f}dB[mm];[v][s][mm]amix=inputs=3:normalize=0:duration=longest,asetpts=N/SR/TB,afade=t=out:st={FIM:.2f}:d={FIM_D:.2f}:curve=qsin,alimiter=limit=0.84:attack=3:release=60[o]')
-# última passada: ganho LINEAR até -16 LUFS + limitador para o pico -1,5 dBTP
-I = _lufs(TMP); ga = -16 - I
+# v17 (revisão pelo doc 16: a música saía em -27,6 LUFS no vídeo): os -33 valem no vídeo PRONTO, depois do ganho final que leva tudo a
+# -16 LUFS. A música entra em -33 menos esse ganho; como ela mexe pouco no total, 2–3 passadas bastam.
+GM0, ga = GM, 0
+for _ in range(4):
+    GM = GM0 - ga
+    mix(TMP, f'[m]volume={GM:.2f}dB[mm];[v][s][mm]amix=inputs=3:normalize=0:duration=longest,asetpts=N/SR/TB,afade=t=out:st={FIM:.2f}:d={FIM_D:.2f}:curve=qsin,alimiter=limit=0.84:attack=3:release=60[o]')
+    I = _lufs(TMP); ga1 = -16 - I
+    if abs(ga1 - ga) < .2: ga = ga1; break
+    ga = ga1
+MUS_TMP = 'out/heli-mus.wav'; mix(MUS_TMP, f'[v]anullsink;[s]anullsink;[m]volume={GM + ga:.2f}dB[o]'); LM = _lufs(MUS_TMP); os.remove(MUS_TMP)
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', TMP, '-af', f'volume={ga:.2f}dB,alimiter=limit=0.66:attack=2:release=50:level=disabled', '-ar', '48000', 'out/heli-sfx.wav'], check=True)
 os.remove(TMP); os.remove(FILTRO); json.dump(NIV, open(CACHE, 'w', encoding='utf-8'), indent=0)
-print(f'ok: out/heli-sfx.wav ({END:.1f} s; {ns} sons em {len(grupos)} grupos; voz {GVZ:+.1f} dB; música {GM:+.1f} dB; mix {I:.1f} LUFS -> ganho {ga:+.1f} dB)')
+print(f'ok: out/heli-sfx.wav ({END:.1f} s; {ns} sons em {len(grupos)} grupos; voz {GVZ:+.1f} dB; música {GM:+.1f} dB; mix {I:.1f} LUFS -> ganho {ga:+.1f} dB; música no vídeo {LM:.1f} LUFS)')

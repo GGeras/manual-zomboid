@@ -12,6 +12,14 @@ Item fino e plano do jogo (mapa, papel) que sai preto na luz da fogueira: a norm
 Som (`epX.sfx.py`): o `adelay` deste ffmpeg desloca o relógio em vez de inserir silêncio; sempre `adelay=...,aresample=async=1:first_pts=0`, senão um grupo em que tudo começa tarde adianta inteiro (falas fora de hora, fade final cedo, fim mudo). Conferir a trilha por trecho (nível a cada 0,5 s), não só o LUFS total.
 1ª pessoa: `semCabeca` esconde também o que está preso no osso da cabeça (chapéu).
 Corpo (Helicóptero v6): `s_lookup`/`s_lookleft`/`s_lookright` do jogo são poses AGACHADAS de corpo inteiro (quadril 0,65 m): nunca como clipe de baixo ("sentado no ar"). Usar como camada: `clip[3] = ['s_lookup', 0, false, 'Spine1|Head', peso]` (pz.js: `up[3]` = ossos, `up[4]` = peso que sobe e desce). Conferir o quadril quadro a quadro (em pé ≈ 0,93 m). Virar o corpo sempre dando passos (`s_walkslow` no lugar enquanto gira), nunca girando parado. Levantar do chão (`s_sitground_in` ao contrário): plantar os pés no ponto em que encostam e andar dali (senão desliza e flutua).
+Lições da v17 do Helicóptero (2ª revisão pelo doc 16):
+- **Música -33 LUFS no vídeo PRONTO**: medir depois do ganho final que leva o total a -16 (o `epheli.sfx.py` itera: música = -33 − ganho final; imprime "música no vídeo").
+- **Uma vinheta só**: o look já tem vinheta; nada de `#vinheta` no html.
+- **Horda sem fila**: ≥ 2 faixas, 1,4 m entre faixas, 1,5 m na faixa; na mesma faixa quem vem atrás anda um pouco mais rápido e termina no seu lugar (a distância só cai até a do fim). Quem começaria fora do mapa fica invisível até entrar nele.
+- **Legenda** (`cinema`): sem pontuação na linha, quebra antes de "com/que/pra/de..."; se a frase até ali cabe com a letra até 16% menor, a fala inteira encolhe em vez de partir a frase.
+- **Porta que fecha para dentro no escuro**: com 5 quadros a folha nem aparece (parece piscar); 9 quadros (0,3 s).
+- **Tempos de ação** em `plano.acao` (s do vídeo): o som lê; o `epheli.js` confere com a animação e avisa no console.
+
 Lições da v16 do Helicóptero (revisão pelo doc 16):
 - **1ª pessoa com corpo no quadro** (regra 1.6): no quadro em pé (9:16) o campo lateral é estreito (~23° para cada lado com `lente` 74): mão só entra com o braço esticado à frente. Para o olhar que sobe (céu) ou varre o mato, usar `ombro: [±.27, .45]` em `olhos`/`andando`: o olho sai para trás do ombro, a borda da cabeça, o chapéu e o ombro ficam no quadro. O lado do ombro fica do lado oposto ao que tem de aparecer (o zumbi).
 - **Fumaça/vapor perto da lente** vira um véu branco sobre o cenário (00:48: a parede parecia de outro material): a fumaça do `puff` some a menos de ~2 m da câmera (`FUMACA` no `epheli.js`).
