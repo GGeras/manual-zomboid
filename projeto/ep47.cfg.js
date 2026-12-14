@@ -1,4 +1,4 @@
-// EP 47 — Corte Ruim (B42.22) — RASCUNHO v2 (14/12/2026). Lugar: fazenda() (nicho "Abate e esquartejar").
+// EP 47 — Corte Ruim (B42.22) — RASCUNHO v3 (14/12/2026). Lugar: fazenda() (nicho "Abate e esquartejar").
 // Montado só das fontes atuais (roteiros/ep47-corte-ruim.md, info-validada/abate.md). Voz provisória (Piper): o previa.bat refaz T e END.
 const LAB = 'PROJECT ZOMBOID · <b>ABATE</b>';
 window.EP = {
@@ -30,7 +30,7 @@ window.EP = {
         `<div style="height:16px;border-radius:5px;overflow:hidden;background:#0d0b0b"><i style="display:block;height:100%;width:${Math.round(v * 100)}%;background:${cor};transform-origin:left center"></i></div>`, at, CX + `top:${top + n * 86}px;width:${w + 50}px;padding:8px 22px 10px`);
       const i = document.querySelector('#' + id + ' i'); i.id = id + 'i'; M.kf('#' + id + 'i', 'scaleX', [[at + 3, 0], [at + 15, 1, 'softLand']]); return id; });
     const item = (k, nome, tag, at, n, de) => { const sz = 250, gap = 30, x0 = Math.round((1080 - (de * sz + (de - 1) * gap)) / 2);
-      const id = H.item(k, nome, tag, at, { left: x0 + n * (sz + gap), top: 1300, size: sz }); const b = document.querySelector('#' + id + ' b'); if (b) b.style.cssText += ';font-size:22px;white-space:nowrap';
+      const id = H.item(k, nome, tag, at, { left: x0 + n * (sz + gap), top: 1300, size: sz }); const b = document.querySelector('#' + id + ' b'); if (b) b.style.cssText += ';font-size:28px;white-space:nowrap';
       const im = document.querySelector('#' + id + ' img'); im.style.width = im.style.height = '120px'; return id; };
     const selo = (k, txt, at, top, ok) => { const id = H.stamp(k, txt, at, top, ok); document.getElementById(id).style.cssText += ';font-size:52px;white-space:nowrap'; return id; };
     const V = '#8fe04a', A = '#ffb020', R = '#e0263f';
