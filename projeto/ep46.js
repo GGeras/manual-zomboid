@@ -10,16 +10,19 @@ const { clamp, lerp } = U, sm = t => { t = clamp(t); return t * t * (3 - 2 * t);
 await prepararAbertura(); window.EP.abertura = aberturaFogueira;
 const CASA = casaDentro(-60, 80, { preparado: false }), KC = CASA.C, K = KC.at;
 const BANC = KC.G.children.filter(m => m.userData.tile === 'fixtures_counters_01_45' && m.userData.h), TAMPO = BANC[0] ? BANC[0].userData.h : .87;
-const OBJ = window.__OBJ46 = {}, MX = 7.0, MZ = .2;   // MX, MZ = meio da frente do tampo livre: onde fica o pote do exemplo
+const OBJ = window.__OBJ46 = {}, MX = 6.7, MZ = .12;   // MX, MZ = onde fica o pote do exemplo: recuado da borda, à esquerda da faca (a faca do cenário passa em diagonal de (6,95; −0,14) a (7,31; 0,15): nada encosta nela)
 window.__TILES.push((async () => { for (const c of ['Food', 'Cooking']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
   const it = n => PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, 1.94);
-  const poe = (nome, malha, x, z, ry = 0) => { OBJ[nome] = solto(KC, it(malha), x, TAMPO, z, { ry }); OBJ[nome].visible = false; };
+  // frente: o desenho da bancada não cobre a base (o pote assenta no tampo, nunca entra no móvel)
+  // só onde o desenho cobriria (atrás do meio do móvel); na frente fica sem 'frente' e mantém a sombra no tampo (sem sombra parece voar)
+  const poe = (nome, malha, x, z, ry = 0) => { const cobre = ((7 - x) + (0 - z)) / Math.SQRT2 > -.1;
+    OBJ[nome] = solto(KC, it(malha), x, TAMPO, z, cobre ? { ry, frente: [7, 0] } : { ry }); OBJ[nome].visible = false; };
   // tudo no tampo LIVRE da bancada (i 7: x 6,55–7,45, z −0,45–0,45; a pia ocupa o i 6), centrado em x 7,0. Cada pote mede ~0,25 m: cabem 3 no fundo
   // fileira de potes fechados no fundo (frase 1 e fecho): repolho, cenouras, batatas; o de tomates é o do exemplo, na frente
-  ['jarfoodcabbage_ground', 'jarfoodcarrots_ground', 'jarfoodpotatoes_ground'].forEach((m, n) => poe('fila' + n, m, MX - .3 + n * .3, -.25, n * .7));
+  ['jarfoodcabbage_ground', 'jarfoodcarrots_ground', 'jarfoodpotatoes_ground'].forEach((m, n) => poe('fila' + n, m, [6.82, 7.08, 7.33][n], -.3, n * .7));
   // o pote do exemplo e o que sai dele ficam no MEIO da frente do tampo, à vista: lê separado da fileira
-  poe('fechado', 'jarfoodtomatoes_ground', MX, MZ, .3); poe('aberto', 'jarfoodred_open', MX, MZ, .3); poe('tomate', 'tomato_ground', MX + .28, MZ, 1.1);
-  poe('tampa', 'lidjar', MX - .15, MZ, 0); poe('vazio', 'jarglass_ground', MX + .15, MZ, 0);
+  poe('fechado', 'jarfoodtomatoes_ground', MX, MZ, .3); poe('aberto', 'jarfoodred_open', MX, MZ, .3); poe('tomate', 'tomato_ground', 7.08, .23, 1.1);
+  poe('tampa', 'lidjar', 7.08, .23, 0); poe('vazio', 'jarglass_ground', MX, MZ, 0);   // o pote vazio volta no lugar do pote; a tampa ao lado
   // as malhas do jogo vêm em escalas diferentes: pote aberto e pote vazio na ALTURA do pote fechado, tampa na LARGURA dele (mesmo pote em todos os estados)
   const tam = g => new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()), ref = tam(OBJ.fechado);
   for (const n of ['aberto', 'vazio']) OBJ[n].scale.multiplyScalar(ref.y / tam(OBJ[n]).y);
@@ -31,7 +34,7 @@ const dentro = () => { clima('', 0); clarao(0); light('dawn'); KC.show();
   scene.traverse(o => { if (o.isHemisphereLight) { o.intensity = 2.0; o.color.set('#c8d0dc'); o.groundColor.set('#34302c'); } if (o.isDirectionalLight) { o.intensity = 2.6; o.color.set('#ffe2b8'); } });
   tileLuz('#f0f0f0'); Z.forEach(z => { z.g.visible = false; }); S.bat.visible = false; S.hammer.visible = false; S.posClip = null; };
 const PX = 6.55, PZ0 = .92, P = K(PX, PZ0);       // ele em frente à bancada, ao lado do pote (a ~0,85 m, ao alcance da mão), fora da caixa do móvel (regra 4.6)
-const M = K(PX + (MX - PX) * .8, PZ0 + (MZ - PZ0) * .8);   // centro do quadro puxado para o pote: os potes no meio da tela, ele inteiro ao lado
+const M = K(PX + (7.0 - PX) * .8, PZ0 + (.2 - PZ0) * .8);   // centro do quadro puxado para o pote: os potes no meio da tela, ele inteiro ao lado
 const CAMV = Math.PI / 4, RY_B = Math.atan2(K(MX, MZ).x - P.x, K(MX, MZ).z - P.z);   // de frente para a câmera · virado para o pote
 const CN = n => PZ.MODELS.clips[n] ? PZ.MODELS.clips[n].n || PZ.MODELS.clips[n].frames || 60 : 60;
 let NA_MAO = null;                                 // pote aberto na mão dele (malha do jogo presa ao osso da mão), só enquanto come

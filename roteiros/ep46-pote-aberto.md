@@ -6,7 +6,7 @@ status: rascunho
 nicho: Interior da casa
 build: B42.22
 fatos: [cons-cozido, cons-abrir, cons-vegetais, cons-quantidade, cons-soma, cons-tampa, cons-sem-fogo]
-video: rascunho v3 (14/12); voz provisória
+video: rascunho v4 (14/12); voz provisória
 ---
 
 # EP 46 — Pote aberto · ROTEIRO v1 (rascunho, 14/12/2026)
@@ -49,6 +49,7 @@ Pauta: terça 15/12, 12h (`canal/pauta-semana-2026-12-15.md`). Objetivo: compart
 - Frase 8: não dizer quanto gasta nem a chance. O fato só dá o sentido (mais Culinária, menos chance; no nível 0 sempre gasta).
 
 ## Pendências
+- v4: a faca do cenário (aprovado) fica em diagonal no meio do tampo: o pote do exemplo vai para a esquerda dela, recuado da borda; tomate e tampa à frente da faca, sem encostar. Modais com ícones do jogo, contadores e comparações na mesma escala (cenas 0–10).
 - v3: a fileira tem 3 potes (não 6): o tampo livre da bancada (sem a pia) tem 0,9 m e cada pote ~0,25 m. Antes metade da fileira ficava sobre a pia.
 - Sons `PZ_OpenBag` e `PZ_Eating`: "a revisar".
 - Abertura nova depende da prévia aprovada pelo Jose; sem ok, volta `aberturaZumbi`.
