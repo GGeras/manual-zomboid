@@ -8,7 +8,7 @@ const { clamp, lerp, easeOut } = U;
 // nome, onde ver (ep, cena, trecho em fração da cena; cena -1 = a abertura antes da 1ª frase) e quando usar
 export const ANIMACOES = {
   aberturaZumbi: { nome: 'Abertura padrão do canal, fluida: zumbi no vermelho avança na câmera', ep: '33', cena: -1, uso: 'primeiro segundo de todo vídeo (mesmo take, nunca com o cenário do episódio)' },
-  aberturaFogueira: { nome: 'Abertura nova v10 (proposta 14/12) "Noite na mata": 2 s de ambientação no acampamento vivo (geral com mata, lago e lua + fogo; bichos do jogo, vento, faíscas, fumaça, vaga-lumes, zumbis na neblina) e o manual que fecha e abre no episódio', ep: '46', cena: -1, uso: 'abertura dos vídeos de dicas, sem som de susto: await prepararAbertura(); window.EP.abertura = aberturaFogueira; OFF: 2.0 no cfg' },
+  aberturaFogueira: { nome: 'Abertura nova v11 (proposta 14/12) "Noite na mata": 2 s de ambientação no acampamento vivo (geral com mata, lago e lua + fogo; bichos do jogo, vento, faíscas, fumaça, vaga-lumes, zumbis na neblina) e o manual que fecha e abre no episódio', ep: '46', cena: -1, uso: 'abertura dos vídeos de dicas, sem som de susto: await prepararAbertura(); window.EP.abertura = aberturaFogueira; OFF: 2.0 no cfg' },
   moscas: { nome: 'Moscas em volta de cadáveres', ep: '33', cena: 4, uso: 'perigo de cadáveres (cad-moscas)' },
   gramaLeve: { nome: 'Grama rala sobre o chão liso', ep: '33', cena: 0, de: .1, ate: .6, uso: 'quintal e áreas abertas' },
   cheiro: { nome: 'Cheiro: nuvens esverdeadas até o personagem', ep: '33', cena: 1, uso: 'mau cheiro de cadáveres' },
@@ -68,7 +68,7 @@ export async function prepararAbertura() {
     // no banco do abrigo: lampião e cantil; outro lampião ao lado da porta
     ['objeto.lantern_hurricane', 17.25, 19.08, { y: .47 }], ['objeto.canteenclay_ground', 16.5, 19.08, { y: .47 }], ['objeto.lantern_hurricane', 15.8, 18.3],
     // cozinha: junto da panela e do banco dele
-    ['objeto.cooler_ground', 22.3, 21.6, { giro: [0, 90, 0] }], ['objeto.canopendogfood', 21.6, 21.2], ['objeto.cancloseddogfood', 21.85, 21.4], ['objeto.firewoodbundle', 22.5, 19.6, { giro: [0, 30, 0] }], ['objeto.canteenclay_ground', 21.5, 19.3, { y: .47 }],
+    ['objeto.cooler_ground', 22.3, 21.6, { giro: [0, 90, 0] }], ['objeto.canopendogfood', 21.6, 21.2], ['objeto.cancloseddogfood', 21.85, 21.4], ['objeto.firewoodbundle', 22.7, 19.7, { giro: [0, 30, 0] }],
     // energia e ferramentas: encostados na parede leste do abrigo, em fila
     ['modelo.generator', 18.75, 15.4, { giro: [0, 90, 0] }], ['objeto.gascan_ground', 18.6, 16.45], ['objeto.toolbox_ground', 18.6, 17.2, { giro: [0, 90, 0] }],
     // dormir: junto da barraca (x 12, z 21)
@@ -98,7 +98,8 @@ export async function prepararAbertura() {
   CN.borda(C, [8.5, 6.5, 28.5, 29.5], { seed: 5, passo: 2.6, aberto: (i, j) => (j > 24 && i > 19 && i < 25.5) || (j < 8 && i > 18 && i < 26) });
   TL.modoFP(false); C.G.visible = false;   // o cenário do episódio volta a ser montado no modo normal
   const cadeira = C.obj('furniture_seating_indoor_01_59', 19.6, 22.6, { m3d: true }), banco = C.obj('crafted_02_58', 16, 19, { m3d: true }), banco2 = C.obj('crafted_02_58', 21.3, 19.2, { m3d: true }); C.G.updateMatrixWorld(true);   // v10: banco de tábua do outro lado do fogo, de frente para ele
-  { const b = new THREE.Box3().setFromObject(cadeira), c = b.getCenter(new THREE.Vector3()); cadeira.position.x += AB.fogo[0] - c.x; cadeira.position.z += AB.fogo[1] + 2.0 - c.z; }   // a cadeira de frente para o fogo, a 2 m
+  { const b = new THREE.Box3().setFromObject(cadeira), c = b.getCenter(new THREE.Vector3()); cadeira.position.x += AB.fogo[0] - c.x; cadeira.position.z += AB.fogo[1] + 2.0 - c.z; }
+  { const alvo = [AB.fogo[0] + 1.55, AB.fogo[1] - 1.05], b = new THREE.Box3(), c = new THREE.Vector3(); banco2.rotation.y += Math.atan2(alvo[0] - AB.fogo[0], alvo[1] - AB.fogo[1]) + Math.PI; banco2.updateMatrixWorld(true); b.setFromObject(banco2).getCenter(c); banco2.position.x += alvo[0] - c.x; banco2.position.z += alvo[1] - c.z; }   // v11: o banco perto do fogo, de frente para ele, inteiro no quadro   // a cadeira de frente para o fogo, a 2 m
   const G = prop(new THREE.Group());                                             // luzes: só contam enquanto o grupo está visível
   const fogo = new THREE.PointLight('#ff8a30', 0, 6.5, 1.6), lua = new THREE.DirectionalLight('#8fa6e0', 0), frio = new THREE.AmbientLight('#2c3a58', 0), lamp = new THREE.PointLight('#ffb060', 0, 6, 1.5), lamp2 = new THREE.PointLight('#ffc070', 0, 3.2, 1.4); G.add(fogo, lua, lua.target, frio, lamp, lamp2);
   fogo.castShadow = true; fogo.shadow.mapSize.set(1024, 1024); fogo.shadow.bias = -.004; fogo.shadow.radius = 5; fogo.shadow.camera.near = .15;   // o fogo projeta as sombras compridas do acampamento
@@ -163,20 +164,27 @@ export async function prepararAbertura() {
   // v10 (Bruno, print marcado: "objetos ignorando a iluminação do cenário e as sombras"): o material de item do catálogo tem 20% de brilho próprio
   // (pz.js material: emissive) e a parte do fogo na grade soma igual em todas as faces. Aqui cada objeto ganha material próprio: quase sem brilho
   // próprio, fogo pela face (lado virado para a fogueira aceso, o outro na sombra, mesma cor/raio da grade) e uma sombra no chão, esticada para longe do fogo.
-  const AB_U = { uAbFogo: { value: new THREE.Vector3() }, uAbCor: { value: new THREE.Vector3() }, uAbR: { value: 6.5 } };
+  const AB_U = { uAbFogo: { value: new THREE.Vector3() }, uAbCor: { value: new THREE.Vector3() }, uAbR: { value: 6.5 }, uAbFogoW: { value: new THREE.Vector3() }, uAbAmb: { value: new THREE.Vector3(.11, .13, .21) } }; let sombras = 0;
   { const itemDe = Object.fromEntries(cena.objetos.map(o => [o.uid, o.item])), cx = new THREE.Box3(), v = new THREE.Vector3(), c = new THREE.Vector3(); mapa.C.G.updateMatrixWorld(true);
     const mat = m => { const k = m.clone(); k.emissiveIntensity = .02; k.userData = { semLuz: true };
       k.onBeforeCompile = sh => { Object.assign(sh.uniforms, AB_U); sh.fragmentShader = 'uniform vec3 uAbFogo; uniform vec3 uAbCor; uniform float uAbR;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', '{ vec3 Ld = uAbFogo + vViewPosition; float d = length(Ld); float q = clamp(1. - d / uAbR, 0., 1.); q = q * q * (3. - 2. * q); /* normais das malhas de item vêm invertidas (x espelhado no catálogo) */ outgoingLight += diffuseColor.rgb * uAbCor * q * (.22 + .78 * max(-dot(normalize(normal), Ld / d), 0.)); }\n#include <opaque_fragment>'); };
       k.customProgramCacheKey = () => 'abobj'; return k; };
-    const sm = new THREE.MeshBasicMaterial({ map: ponto, color: '#000000', transparent: true, depthWrite: false, fog: false }); sm.userData.semLuz = true;
+    const sm = new THREE.MeshBasicMaterial({ map: ponto, color: '#000000', transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40 });   // v11: a sombra piscava (mesma profundidade do chão) sm.userData.semLuz = true;
     [...mapa.C.G.children].forEach(o => { if (!/^(objeto|modelo)\./.test(itemDe[o.userData.uid] || '')) return; let tem = false;
-      o.traverse(m => { if (m.isMesh && m.material && m.material.isMeshLambertMaterial) { m.material = mat(m.material); m.castShadow = m.receiveShadow = true; tem = true; } }); if (!tem) return;
-      cx.setFromObject(o); cx.getSize(v); cx.getCenter(c); if (cx.min.y > .2 || v.y < .015) return; const dx = c.x - AB.fogo[0], dz = c.z - AB.fogo[1], D = Math.hypot(dx, dz), q = clamp(1 - D / 7.5); if (q <= 0 || D < .2) return;
+      o.traverse(m => { if (m.isMesh && m.material && m.material.isMeshLambertMaterial) { m.material = mat(m.material); m.castShadow = true; m.receiveShadow = false; tem = true; } }); if (!tem) return;
+      cx.setFromObject(o); cx.getSize(v); cx.getCenter(c); if (cx.min.y > .2 || v.y < .015) return; const dx = c.x - AB.fogo[0], dz = c.z - AB.fogo[1], D = Math.hypot(dx, dz), q = clamp(1 - D / 7.5); if (q <= 0 || D < .9) return;   // pedras e lenha da fogueira: sem sombra (ficaria por cima da chama)
       const pe = Math.max(.08, Math.min(v.x, v.z) * .5 + Math.max(v.x, v.z) * .5), L = clamp(v.y * D / .55, .06, 1.3), s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), sm.clone()); s.material.userData.semLuz = true; s.material.opacity = Math.sqrt(q);
-      s.rotation.set(-Math.PI / 2, 0, -Math.atan2(dz, dx)); s.scale.set(pe * 1.25 + L, pe * 1.25, 1); s.position.set(c.x + dx / D * L * .5, .012, c.z + dz / D * L * .5); s.renderOrder = 6; G.add(s); }); }
-  // v10 ("cabana com encontro de paredes feio/bugado"): esteio de tora nos quatro cantos do abrigo, por cima da emenda das paredes
-  { const cx = new THREE.Box3(), t = new THREE.Box3(); mapa.C.G.traverse(m => { if (m.isMesh && /^walls_logs/.test(m.userData.tile || '')) cx.union(t.setFromObject(m)); });
-    if (!cx.isEmpty()) { const pm = new THREE.MeshBasicMaterial({ color: '#4a3524' }); [[cx.min.x, cx.min.z], [cx.max.x, cx.min.z], [cx.min.x, cx.max.z], [cx.max.x, cx.max.z]].forEach(([x, z]) => { const e = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, cx.max.y + .04, 10), pm); e.position.set(x, cx.max.y / 2, z); G.add(e); }); } }
+      s.rotation.set(-Math.PI / 2, 0, -Math.atan2(dz, dx)); s.scale.set(pe * 1.25 + L, pe * 1.25, 1); s.position.set(c.x + dx / D * L * .5, .035 + sombras * .0015, c.z + dz / D * L * .5); s.renderOrder = 6 + sombras++; G.add(s); }); }
+  // v11 ("quina da cabana pior"): sai o esteio redondo. A parede lia a luz por painel (um valor por ladrilho: degraus de claro e escuro na quina);
+  // agora as toras leem o fogo ponto a ponto (mesma cor, raio e ambiente da grade) e a quina ganha um filete fino de tora, na mesma luz
+  { const luzW = m => { m.userData.semLuz = true; m.onBeforeCompile = sh => { Object.assign(sh.uniforms, AB_U);
+        sh.vertexShader = 'varying vec3 vAbW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vAbW = (modelMatrix * vec4(transformed, 1.)).xyz;');
+        sh.fragmentShader = 'uniform vec3 uAbFogoW; uniform vec3 uAbCor; uniform vec3 uAbAmb; uniform float uAbR; varying vec3 vAbW;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float q = clamp(1. - distance(vAbW.xz, uAbFogoW.xz) / uAbR, 0., 1.); q = q * q * (3. - 2. * q); diffuseColor.rgb *= uAbAmb + uAbCor * q; }'); };
+      m.customProgramCacheKey = () => 'abpar'; m.needsUpdate = true; return m; };
+    const cx = new THREE.Box3(), t = new THREE.Box3(); let cor = null;
+    mapa.C.G.traverse(m => { if (m.isMesh && /^walls_logs/.test(m.userData.tile || '')) { cx.union(t.setFromObject(m)); [].concat(m.material).forEach(x => { if (!x.userData.abPar) { x.userData.abPar = 1; luzW(x); cor = cor || x.color; } }); } });
+    if (!cx.isEmpty()) { const pm = luzW(new THREE.MeshBasicMaterial({ color: new THREE.Color('#6e5646').multiply(cor || new THREE.Color(1, 1, 1)) })), h = cx.max.y - .02;
+      [[cx.min.x, cx.min.z], [cx.max.x, cx.min.z], [cx.min.x, cx.max.z], [cx.max.x, cx.max.z]].forEach(([x, z]) => { const e = new THREE.Mesh(new THREE.BoxGeometry(.11, h, .11), pm); e.position.set(x, h / 2, z); G.add(e); }); } }
   const lu = CEU.CEUS['noite-lua'], ceu = CEU.texturaCeu(THREE, { ...lu, estrelas: 1, sol: { ...lu.sol, disco: 0, brilho: 0, halo: 0 } }, { largura: 4096 });   // céu de noite do canal (ceu.js), sem a lua dele: a lua é a de baixo, baixa, ao norte, por trás da mata
   const domo = new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), new THREE.MeshBasicMaterial({ map: ceu, side: THREE.BackSide, fog: false, toneMapped: false, depthTest: false, depthWrite: false })); ceu.mapping = THREE.UVMapping; domo.scale.x = -1; domo.renderOrder = -10; domo.frustumCulled = false; G.add(domo);
   const longe = new THREE.Mesh(new THREE.CircleGeometry(300, 40), new THREE.MeshBasicMaterial({ color: '#070c16', fog: false, toneMapped: false })); longe.rotation.x = -Math.PI / 2; longe.position.set(AB0 + 18, -.06, AB0 + 18); G.add(longe);
@@ -233,7 +241,7 @@ export function aberturaFogueira(f, dur, ctx) {
   A.mapa.C.show(); A.G.visible = A.LV.visible = true; A.vin.style.display = 'block'; scene.fog = A.nevoa; light('dark'); A.nevoa.color.set(n ? '#0a101c' : '#0e1628'); A.nevoa.density = n ? .055 : .026; A.luzOn = true;   // céu de noite com lua (ceu.js) no lugar do fundo chapado
   const [fx, fz] = AB.fogo, [ex, ez] = AB.ele, treme = .5 * Math.sin(f * .9) + .3 * Math.sin(f * 2.3 + 1) + .2 * Math.sin(f * 4.1 + 2);
   A.ST.fire(fx, fz, f, { k: .8 }); document.getElementById('gl').style.filter = 'url(#abNoite)'; A.fogo.position.set(fx, .6, fz); const raio = n ? 0 : .3 * (Math.max(0, 1 - Math.abs(f - 9) / 2.5) + .6 * Math.max(0, 1 - Math.abs(f - 14) / 2));   // relâmpago ao longe no plano geral: dois clarões frios
-  A.luzes.fogo.set(f, fx, fz, .85); { const lf = A.luzes.fogo, kk = (lf.brilho ?? 1) * .85 * (1 + .06 * treme); A.AB_U.uAbCor.value.set(lf.cor[0] * kk, lf.cor[1] * kk, lf.cor[2] * kk); } A.luzes.l1.set(f, AB.lamp[0], AB.lamp[1], .12); A.luzes.l2.set(f, AB.lamp2[0], AB.lamp2[1], .1); A.luzes.LM.ambiente(raio * .42).update(f);   // o relâmpago clareia a mata inteira por um instante
+  A.luzes.fogo.set(f, fx, fz, .85); { const lf = A.luzes.fogo, kk = (lf.brilho ?? 1) * .85 * (1 + .06 * treme); A.AB_U.uAbCor.value.set(lf.cor[0] * kk, lf.cor[1] * kk, lf.cor[2] * kk); A.AB_U.uAbFogoW.value.set(fx, .45, fz); A.AB_U.uAbAmb.value.set(...A.luzes.LM.amb.spr); } A.luzes.l1.set(f, AB.lamp[0], AB.lamp[1], .12); A.luzes.l2.set(f, AB.lamp2[0], AB.lamp2[1], .1); A.luzes.LM.ambiente(raio * .42).update(f);   // o relâmpago clareia a mata inteira por um instante
   hemi.intensity += raio * .5; sun.intensity += raio * 1.5;   // v7: cenário e modelos na MESMA luz (a grade do jogo: ambiente de noite + fogo + lampiões); nada de luz extra só nos modelos
   A.fogo.intensity = .3 + .09 * treme; A.frio.intensity = raio * 3;   // o ponto de luz do fogo fica só para a sombra e o volume dos modelos
   A.lamp.position.set(AB.lamp[0], 1.1, AB.lamp[1]); A.lamp.intensity = 0; A.lamp2.position.set(AB.lamp2[0], .85, AB.lamp2[1]); A.lamp2.intensity = 0;   // luz saindo pela porta do abrigo e o lampião do banco
