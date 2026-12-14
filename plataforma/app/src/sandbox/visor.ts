@@ -63,6 +63,8 @@ export class Visor {
   /** Alça 3D (setas para mover, anéis para girar) no objeto selecionado. */
   private alca: TransformControls
   private modoAlca: ModoAlca = null
+  /** grade ligada: a alça leva o canto da base de tile em tile (o centro de um móvel 1×1 fica no meio do ladrilho) */
+  private encaixe = false
   private selecionado: string | null = null
   private contorno: THREE.Box3Helper | null = null
   /** O que se mexe e as placas: juntados quando a cena muda (antes a cena inteira era percorrida a cada quadro). */
@@ -100,7 +102,7 @@ export class Visor {
     this.alca = new TransformControls(this.camera, canvas)
     this.alca.setSize(0.9)
     this.alca.addEventListener('change', () => (this.sujo = true))
-    this.alca.addEventListener('objectChange', () => this.sombra())
+    this.alca.addEventListener('objectChange', () => { this.prenderNoTile(); this.sombra() })
     this.alca.addEventListener('dragging-changed', (e) => {
       this.controles.enabled = !e.value
       if (!e.value) this.soltarAlca()
@@ -265,9 +267,18 @@ export class Visor {
   /** Liga a alça: mover (setas x/y/z), girar (anéis nos 3 eixos) ou nenhuma. encaixe: passos de 1 tile e 15°. */
   usarAlca(modo: ModoAlca, encaixe = false) {
     this.modoAlca = modo
-    this.alca.setTranslationSnap(encaixe ? 1 : null)
+    this.encaixe = encaixe
+    this.alca.setTranslationSnap(null)   // o passo da alça é no centro; o canto vai para o tile em prenderNoTile()
     this.alca.setRotationSnap(encaixe ? Math.PI / 12 : null)
     this.prenderAlca()
+  }
+  /** Grade ligada e alça de mover: canto da base sempre num vértice do grid (x e z inteiros). */
+  private prenderNoTile() {
+    const g = this.alca.object, o = g && this.cena?.objetos.find((x) => x.uid === g.userData.uid)
+    if (!this.encaixe || this.modoAlca !== 'mover' || !g || !o) return
+    const { w, d } = tamanhoGirado(o)
+    g.position.x = Math.round(g.position.x - w / 2) + w / 2
+    g.position.z = Math.round(g.position.z - d / 2) + d / 2
   }
   /** O ponteiro está sobre a alça (o clique é dela, não da ferramenta). */
   sobreAlca() { return !!this.alca.object && this.alca.axis !== null }

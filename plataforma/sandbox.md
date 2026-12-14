@@ -41,12 +41,14 @@ Tela **Sandbox › Roteiros** (`/sandbox/roteiros`, `paginas/roteiros.tsx`, dado
 
 ## Regras do grid (iguais ao jogo)
 - 1 tile = 1 unidade. Objeto ocupa `w × d` tiles; girado em 90° troca `w` e `d`. Posição livre: objetos soltos, figuras e veículos dividem o tile. **Móveis** só barram outro móvel quando a planta E a altura se cruzam (faixa de altura de cada móvel em `sandbox/faixas.json`, medida no modelo 3D por `moveis3d.py`; sem modelo = do chão até 1; folga de 0,15 para pia ou micro-ondas no tampo): fogão e geladeira não dividem o ladrilho; armário de parede e balcão, sim. Cena guardada entra como está. Móvel que não cabe: o aviso traz **Em cima** (altura livre) e **Ao lado** (lugar livre mais perto) (`encaixes`). Cena antiga com móveis sobrepostos: aviso na barra de baixo; clicar seleciona o móvel (`sobrepostos`).
+- **Presos ao tile × posição livre** (G ou o botão na barra de baixo, lembrado no navegador): com a grade, o canto da base de qualquer objeto ou móvel vai para o vértice mais perto ao colocar, arrastar, andar com as setas (1 tile) e na alça 3D (o centro de um móvel 1×1 fica no meio do ladrilho); livre = posição em centésimos. **Prender ao tile** no painel leva o objeto selecionado para o tile mais perto.
+- **Tamanho (13/12)**: objeto do jogo entra no tamanho de `sandbox/tamanhos.json` (maior lado, m), gerado por `python projeto/pipeline/pz/tamanhos_jogo.py`: U = malha × `scale` do model script (conta do `ItemModelRenderer` no jar; FBX com o `Lcl Scaling` do nó) e **tamanho = 2,0 × U^1,31**, curva ajustada em 31 itens comuns de medida real (erro mediano 15%; o jogo aumenta os pequenos, por isso não é linear). Antes a malha já vinha em metros e levava ×1,94 de novo (mochila e bomba de ar ~2×). Recalibrar: editar `REF` no script e rodar de novo. No painel, **Tamanho** (10%–500%, igual nos 3 eixos, campo `escala` do objeto; a ocupação em tiles acompanha) e **Tamanho do jogo** volta a 100%. Personagem, zumbi e animal ficam sempre no tamanho do jogo.
 - **Modelo de cena**: Arquivo › **⊕** num cenário salvo insere pisos, paredes e objetos dele no ladrilho sob o cursor, no andar atual (`inserirModelo`; o que não cabe fica de fora e é contado).
 - Parede mora na borda: lado `n` (linha z) ou `o` (coluna x). Porta e janela são aberturas da parede.
 - Andar = 3 unidades de altura; o editor esconde os andares acima do ativo.
 
 ## Comandos
-1–7 ferramentas · R gira · Del apaga · Ctrl+D duplica · Ctrl+Z/Ctrl+Y desfaz/refaz.
+1–7 ferramentas · G presos ao tile/livre · R gira · Del apaga · Ctrl+D duplica · Ctrl+Z/Ctrl+Y desfaz/refaz.
 
 Câmera (voo livre): W A S D anda · Espaço sobe · C desce · Shift corre · botão direito olha em volta · Alt+direito gira em volta do alvo · meio arrasta · roda dá zoom · Q/E giram a vista 90°.
 
