@@ -7,7 +7,46 @@
  "musica": "where_is_everyone",
  "musica_lufs": -33,
  "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
- "sfx": [["PZ_PutInBag", {"c": 2, "dt": 0.5}, -16, {"trim": [0, 1.4]}], ["PZ_Eating", {"c": 5, "dt": 0.6}, -14], ["PZ_Eating", {"c": 5, "dt": 3.4}, -14], ["PZ_Swallowing", {"c": 5, "dt": 6.0}, -14]],
+ "sfx": [
+  [
+   "PZ_PutInBag",
+   {
+    "c": 2,
+    "dt": 0.5
+   },
+   -16,
+   {
+    "trim": [
+     0,
+     1.4
+    ]
+   }
+  ],
+  [
+   "PZ_Eating",
+   {
+    "c": 8,
+    "dt": 0.6
+   },
+   -14
+  ],
+  [
+   "PZ_Eating",
+   {
+    "c": 8,
+    "dt": 3.4
+   },
+   -14
+  ],
+  [
+   "PZ_Swallowing",
+   {
+    "c": 8,
+    "dt": 6.0
+   },
+   -14
+  ]
+ ],
  "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
  "capa": {
   "t": 24.0,
@@ -53,7 +92,7 @@
    "survivalgame"
   ]
  },
- "roteiro": "Setecentos e trinta dias fechado. Abriu o pote? Você tem dois. No Zomboid, o pote de conserva que foi ao fogo fica fresco por setecentos e trinta dias. Mas fechado não dá para comer. Você precisa abrir. E aí o prazo muda: aberto, fica fresco só dois dias. No quarto, está podre. É menos que o tomate cru, que leva doze dias para apodrecer. E cada pote é muita comida: um Pote de Tomates leva quatro tomates e soma a fome e as calorias dos quatro. Então abra um por vez, e só na hora de comer. E nada vai para o lixo: abrir devolve a tampa, e quando você acaba de comer, o pote volta. Só cuide da tampa: preparar outra conserva pode gastar ela. Quanto maior a sua Culinária, menor a chance. E pote que não foi ao fogo dura bem menos: fresco trinta dias, podre em sessenta. Quantos potes você já perdeu abertos? Manda pra quem deixa a despensa apodrecer.",
+ "roteiro": "Setecentos e trinta dias fechado. Abriu o pote? Você tem dois. No Zomboid, o pote de conserva que foi ao fogo fica fresco por setecentos e trinta dias. Mas fechado não dá para comer. Você precisa abrir. E aí o prazo muda: aberto, fica fresco só dois dias. No quarto, está podre. É menos que o tomate cru, que leva doze dias para apodrecer. Mas a geladeira ligada muda a conta: lá dentro, a comida envelhece cinco vezes mais devagar. O pote aberto passa de dois para dez dias fresco. O fechado, de setecentos e trinta para três mil seiscentos e cinquenta. No congelador ligado, ele congela em quatro horas, e congelado não envelhece nada. Sem energia, volta ao prazo normal. E cada pote é muita comida: um Pote de Tomates leva quatro tomates e soma a fome e as calorias dos quatro. Então abra um por vez, e só na hora de comer. E nada vai para o lixo: abrir devolve a tampa, e quando você acaba de comer, o pote volta. Só cuide da tampa: preparar outra conserva pode gastar ela. Quanto maior a sua Culinária, menor a chance. E pote que não foi ao fogo dura bem menos: fresco trinta dias, podre em sessenta. Quantos potes você já perdeu abertos? Manda pra quem deixa a despensa apodrecer.",
  "fatos": [
   "cons-cozido",
   "cons-abrir",
@@ -61,6 +100,8 @@
   "cons-quantidade",
   "cons-soma",
   "cons-tampa",
-  "cons-sem-fogo"
+  "cons-sem-fogo",
+  "cons-geladeira",
+  "cons-congelado"
  ]
 }

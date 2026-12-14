@@ -1,4 +1,4 @@
-// EP 46 — Pote aberto (B42.22) — RASCUNHO v3 (14/12/2026: modais com ícones, contadores e comparações na mesma escala). Lugar: casaDentro(), cozinha (nicho "Interior da casa").
+// EP 46 — Pote aberto (B42.22) — RASCUNHO v5 (14/12/2026: geladeira e congelador nas cenas 5–7; modais com ícones, contadores e comparações na mesma escala). Lugar: casaDentro(), cozinha (nicho "Interior da casa").
 // Montado só das fontes atuais (roteiros/ep46-pote-aberto.md, info-validada/conservas.md). Voz provisória (Piper): o previa.bat refaz T e END.
 const LAB = 'PROJECT ZOMBOID · <b>CONSERVAS</b>';
 window.EP = {
@@ -6,20 +6,23 @@ window.EP = {
   itens: [],
   OFF: 2.0, cauda: 45,
   luz: { padrao: 'interior-dia' },
-  T: [0.0, 5.54, 11.54, 15.37, 21.31, 26.46, 33.71, 37.22, 43.98, 50.49, 57.07], END: 61.91,
-  scenes: Array.from({ length: 11 }, (_, k) => ({ at: k, lab: k > 0 && k < 10 ? LAB : undefined })),
+  T: [0.0, 4.94, 10.35, 13.8, 19.14, 23.78, 30.24, 38.07, 46.74, 53.42, 56.48, 62.6, 68.6, 74.58], END: 79.01,
+  scenes: Array.from({ length: 14 }, (_, k) => ({ at: k, lab: k > 0 && k < 13 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'FECHADO', b: '730 DIAS', col: 'green' },
     { i: 1, a: 'FOI AO FOGO', b: 'FRESCO 730 DIAS', col: 'green', size: 100 },
     { i: 2, a: 'PARA COMER', b: 'TEM QUE ABRIR', col: 'bone', size: 104 },
     { i: 3, a: 'ABERTO', b: 'SÓ 2 DIAS' },
     { i: 4, a: 'MENOS QUE', b: 'O TOMATE CRU', size: 104 },
-    { i: 5, a: '1 POTE =', b: '4 TOMATES', col: 'green' },
-    { i: 6, a: 'ABRA', b: '1 POR VEZ', col: 'green' },
-    { i: 7, a: 'NADA VAI', b: 'PARA O LIXO', col: 'bone', size: 110 },
-    { i: 8, a: 'CUIDE', b: 'DA TAMPA', col: 'yellow' },
-    { i: 9, a: 'SEM FOGO', b: 'DURA MENOS' },
-    { i: 10, a: 'QUANTOS POTES', b: 'VOCÊ JÁ PERDEU?', col: 'bone', size: 96 },
+    { i: 5, a: 'NA GELADEIRA', b: '5× MAIS LENTO', col: 'green', size: 100 },
+    { i: 6, a: 'ABERTO', b: '2 → 10 DIAS', col: 'green' },
+    { i: 7, a: 'CONGELADO', b: 'NÃO ESTRAGA', col: 'green', size: 104 },
+    { i: 8, a: '1 POTE =', b: '4 TOMATES', col: 'green' },
+    { i: 9, a: 'ABRA', b: '1 POR VEZ', col: 'green' },
+    { i: 10, a: 'NADA VAI', b: 'PARA O LIXO', col: 'bone', size: 110 },
+    { i: 11, a: 'CUIDE', b: 'DA TAMPA', col: 'yellow' },
+    { i: 12, a: 'SEM FOGO', b: 'DURA MENOS' },
+    { i: 13, a: 'QUANTOS POTES', b: 'VOCÊ JÁ PERDEU?', col: 'bone', size: 96 },
   ],
   extras(H) {
     const { F, M, el } = H, fr = (i, k = 0) => Math.round(F[i] + (F[i + 1] !== undefined ? (F[i + 1] - F[i]) : 200) * k);
@@ -73,27 +76,47 @@ window.EP = {
     // 4: tomate cru 12 × pote aberto 4 (mesma escala)
     { const a = nid('n'); dias(4, `TOMATE CRU · PODRE EM <b id="${a}" style="color:${V}">0</b> DIAS`, [[12, V, '']], fr(4, .1), 1285, 'Base.Tomato'); conta('#' + a, fr(4, .1) + 6, 0, 12); }
     { const b = nid('n'); dias(4, `POTE ABERTO · PODRE EM <b id="${b}" style="color:${R}">0</b> DIAS`, [[4, R, ''], [8, 'rgba(0,0,0,0)', '']], fr(4, .5), 1418, 'Base.CannedTomato_Open'); conta('#' + b, fr(4, .5) + 6, 0, 4); }
-    // 5: 4 tomates = 1 pote (um a um), soma fome e calorias
-    [0, 1, 2, 3].forEach(n => { card(5, 'Base.Tomato', 'TOMATE', fr(5, .12 + n * .07), 60 + n * 175, 1295, { w: 135, img: 76 }); if (n) sinal(5, '+', fr(5, .12 + n * .07), 60 + n * 175 - 60, 1328, B, 48); });
-    sinal(5, '=', fr(5, .44), 725, 1322);
-    card(5, 'Base.CannedTomato', '1 POTE', fr(5, .46), 815, 1295, { w: 200, img: 76, borda: V });
-    linha(5, `<span style="color:${V}">FOME + CALORIAS</span> DOS 4`, fr(5, .62), 1462);
-    // 6: abra um por vez: os fechados guardam 730, o aberto só 2
-    [['Base.CannedCabbage', 0], ['Base.CannedCarrots', 1], ['Base.CannedPotato', 2]].forEach(([n, i]) => card(6, n, 'FECHADO', fr(6, .08 + i * .06), 70 + i * 240, 1295, { w: 220, img: 80, val: '730', cor: V }));
-    card(6, 'Base.CannedTomato_Open', 'ABERTO', fr(6, .4), 790, 1295, { w: 220, img: 80, val: '2', cor: R, borda: R });
-    // 7: nada vai para o lixo: a tampa volta ao abrir, o pote volta ao comer
-    card(7, 'Base.JarLid', 'TAMPA DE POTE', fr(7, .22), 120, 1295, { w: 390, val: '↩ AO ABRIR', vs: 34, cor: V });
-    card(7, 'Base.EmptyJar', 'POTE', fr(7, .58), 570, 1295, { w: 390, val: '↩ AO COMER', vs: 34, cor: V });
-    // 8: cuide da tampa: Culinária ↑ chance ↓; no nível 0 sempre gasta
-    card(8, 'Base.JarLid', 'TAMPA DE POTE', fr(8, .06), 80, 1300, { w: 300, borda: A });
-    caixa(8, `CULINÁRIA <b style="color:${V}">↑</b>`, fr(8, .38), 'left:420px;top:1295px;width:580px;padding:12px 16px;font-size:32px');
-    caixa(8, `CHANCE DE GASTAR <b style="color:${V}">↓</b>`, fr(8, .5), 'left:420px;top:1372px;width:580px;padding:12px 16px;font-size:32px');
-    caixa(8, `<span style="color:${R}">NÍVEL 0: SEMPRE GASTA</span>`, fr(8, .74), `left:420px;top:1449px;width:580px;padding:12px 16px;font-size:32px;border-color:${R}`);
-    // 9: sem fogo × com fogo na MESMA escala (60 dias some perto de 1560)
-    { const a = nid('n'); dias(9, `SEM FOGO · PODRE EM <b id="${a}" style="color:${R}">0</b> DIAS`, [[30, V, ''], [30, A, ''], [1500, 'rgba(0,0,0,0)', '']], fr(9, .12), 1285, 'Base.CannedTomato'); conta('#' + a, fr(9, .12) + 6, 0, 60); }
-    { const b = nid('n'); dias(9, `COM FOGO · PODRE EM <b id="${b}" style="color:${V}">0</b> DIAS`, [[730, V, 'FRESCO 730'], [830, A, '']], fr(9, .55), 1418, 'Base.CannedTomato'); conta('#' + b, fr(9, .55) + 6, 0, 1560, null, 26); }
-    // 10: chamada
-    card(10, 'Base.CannedTomato_Open', 'ABERTO', fr(10, .1), 110, 1295, { w: 240, val: '2 DIAS', cor: R, borda: R });
-    caixa(10, 'MANDA PRA QUEM<br>DEIXA APODRECER', fr(10, .4), 'left:390px;top:1318px;width:580px;padding:18px 16px;font-size:34px;line-height:1.3');
+    // 5: geladeira ligada: o tempo passa a 0,2 (5× mais devagar)
+    caixa(5, IMG('Base.CannedTomato_Open', 76) + `<div style="margin-top:6px">FORA</div><div style="font:900 46px/1 Inter,sans-serif;margin-top:6px;color:${A}">1 DIA</div>`, fr(5, .45), `left:110px;top:1290px;width:300px;padding:10px 8px 12px`, { scale: 2, y: 30 });
+    sinal(5, '→', fr(5, .55), 430, 1360);
+    caixa(5, IMG('Base.CannedTomato_Open', 76) + `<div style="margin-top:6px">GELADEIRA LIGADA</div><div style="font:900 46px/1 Inter,sans-serif;margin-top:6px;color:${V}">0,2 DIA</div>`, fr(5, .6), `left:530px;top:1290px;width:440px;padding:10px 8px 12px;border-color:${V}`, { scale: 2, y: 30 });
+    linha(5, `VALE TAMBÉM PARA O <span style="color:${V}">CONGELADOR</span>`, fr(5, .78), 1478);
+    // 6: aberto 4 → 20 (mesma escala); depois o fechado 730 → 3650
+    { const a = nid('n'), b = nid('n');
+      const d1 = dias(6, `ABERTO FORA · PODRE EM <b id="${a}" style="color:${R}">0</b> DIAS`, [[2, V, ''], [2, A, ''], [16, 'rgba(0,0,0,0)', '']], fr(6, .04), 1285, 'Base.CannedTomato_Open'); conta('#' + a, fr(6, .04) + 6, 0, 4);
+      const d2 = dias(6, `NA GELADEIRA · PODRE EM <b id="${b}" style="color:${V}">0</b> DIAS`, [[10, V, 'FRESCO 10'], [10, A, '']], fr(6, .2), 1418, 'Base.CannedTomato_Open'); conta('#' + b, fr(6, .2) + 6, 0, 20, null, 24);
+      M.hide('#' + d1, fr(6, .56)); M.hide('#' + d2, fr(6, .56)); }
+    { const sai = fr(6, .58);
+      card(6, 'Base.CannedTomato', 'FECHADO FORA', sai, 110, 1290, { w: 330, val: '730 DIAS', cor: A, vs: 42 });
+      sinal(6, '→', sai + 8, 460, 1360);
+      card(6, 'Base.CannedTomato', 'NA GELADEIRA', sai + 10, 560, 1290, { w: 410, val: '730 DIAS', cor: V, vs: 42, de: 730, ate: 3650, fmt: D, fr: 28, borda: V }); }
+    // 7: congelador ligado: congela em 4 h e para de envelhecer; sem energia, prazo normal
+    { const c1 = card(7, 'Base.CannedTomato', 'NO CONGELADOR', fr(7, .05), 110, 1290, { w: 330, val: '0 H', cor: B, vs: 42, de: 0, ate: 4, fmt: v => v + ' H', fr: 20 }),
+        s1 = sinal(7, '→', fr(7, .2), 460, 1360),
+        c2 = card(7, 'Base.CannedTomato', 'CONGELADO', fr(7, .24), 560, 1290, { w: 410, val: 'NÃO ENVELHECE', cor: V, vs: 34, borda: V });
+      [c1, s1, c2].forEach(id => M.hide('#' + id, fr(7, .64))); }
+    linha(7, `<span style="color:${R}">SEM ENERGIA:</span> PRAZO NORMAL`, fr(7, .66), 1360, B);
+    // 8: 4 tomates = 1 pote (um a um), soma fome e calorias
+    [0, 1, 2, 3].forEach(n => { card(8, 'Base.Tomato', 'TOMATE', fr(8, .12 + n * .07), 60 + n * 175, 1295, { w: 135, img: 76 }); if (n) sinal(8, '+', fr(8, .12 + n * .07), 60 + n * 175 - 60, 1328, B, 48); });
+    sinal(8, '=', fr(8, .44), 725, 1322);
+    card(8, 'Base.CannedTomato', '1 POTE', fr(8, .46), 815, 1295, { w: 200, img: 76, borda: V });
+    linha(8, `<span style="color:${V}">FOME + CALORIAS</span> DOS 4`, fr(8, .62), 1462);
+    // 9: abra um por vez: os fechados guardam 730, o aberto só 2
+    [['Base.CannedCabbage', 0], ['Base.CannedCarrots', 1], ['Base.CannedPotato', 2]].forEach(([n, i]) => card(9, n, 'FECHADO', fr(9, .08 + i * .06), 70 + i * 240, 1295, { w: 220, img: 80, val: '730', cor: V }));
+    card(9, 'Base.CannedTomato_Open', 'ABERTO', fr(9, .4), 790, 1295, { w: 220, img: 80, val: '2', cor: R, borda: R });
+    // 10: nada vai para o lixo: a tampa volta ao abrir, o pote volta ao comer
+    card(10, 'Base.JarLid', 'TAMPA DE POTE', fr(10, .22), 120, 1295, { w: 390, val: '↩ AO ABRIR', vs: 34, cor: V });
+    card(10, 'Base.EmptyJar', 'POTE', fr(10, .58), 570, 1295, { w: 390, val: '↩ AO COMER', vs: 34, cor: V });
+    // 11: cuide da tampa: Culinária ↑ chance ↓; no nível 0 sempre gasta
+    card(11, 'Base.JarLid', 'TAMPA DE POTE', fr(11, .06), 80, 1300, { w: 300, borda: A });
+    caixa(11, `CULINÁRIA <b style="color:${V}">↑</b>`, fr(11, .38), 'left:420px;top:1295px;width:580px;padding:12px 16px;font-size:32px');
+    caixa(11, `CHANCE DE GASTAR <b style="color:${V}">↓</b>`, fr(11, .5), 'left:420px;top:1372px;width:580px;padding:12px 16px;font-size:32px');
+    caixa(11, `<span style="color:${R}">NÍVEL 0: SEMPRE GASTA</span>`, fr(11, .74), `left:420px;top:1449px;width:580px;padding:12px 16px;font-size:32px;border-color:${R}`);
+    // 12: sem fogo × com fogo na MESMA escala (60 dias some perto de 1560)
+    { const a = nid('n'); dias(12, `SEM FOGO · PODRE EM <b id="${a}" style="color:${R}">0</b> DIAS`, [[30, V, ''], [30, A, ''], [1500, 'rgba(0,0,0,0)', '']], fr(12, .12), 1285, 'Base.CannedTomato'); conta('#' + a, fr(12, .12) + 6, 0, 60); }
+    { const b = nid('n'); dias(12, `COM FOGO · PODRE EM <b id="${b}" style="color:${V}">0</b> DIAS`, [[730, V, 'FRESCO 730'], [830, A, '']], fr(12, .55), 1418, 'Base.CannedTomato'); conta('#' + b, fr(12, .55) + 6, 0, 1560, null, 26); }
+    // 13: chamada
+    card(13, 'Base.CannedTomato_Open', 'ABERTO', fr(13, .1), 110, 1295, { w: 240, val: '2 DIAS', cor: R, borda: R });
+    caixa(13, 'MANDA PRA QUEM<br>DEIXA APODRECER', fr(13, .4), 'left:390px;top:1318px;width:580px;padding:18px 16px;font-size:34px;line-height:1.3');
   },
 };
