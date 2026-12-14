@@ -1,12 +1,12 @@
-// EP 46 — Pote aberto (B42.22) — RASCUNHO v8 (14/12/2026: câmera mais aberta, cozinha mais clara, nome da conserva sempre numa linha. v7: abertura nova v14, refino: ✕/✓ desenhados, sombra nos ícones, pés nunca atrás das modais, borda lisa nos móveis, seta mais viva. v6: modais num padrão único, vitrine das 10 conservas na cena 9, título mais alto. v5: geladeira e congelador nas cenas 5–7; modais com ícones, contadores e comparações na mesma escala). Lugar: casaDentro(), cozinha (nicho "Interior da casa").
-// Montado só das fontes atuais (roteiros/ep46-pote-aberto.md, info-validada/conservas.md). Voz provisória (Piper): o previa.bat refaz T e END.
+// EP 46 — Pote aberto (B42.22) — FINAL (14/12/2026: voz real do ElevenLabs, tempos de audio/n46.tempos.txt). v8 ( câmera mais aberta, cozinha mais clara, nome da conserva sempre numa linha. v7: abertura nova v14, refino: ✕/✓ desenhados, sombra nos ícones, pés nunca atrás das modais, borda lisa nos móveis, seta mais viva. v6: modais num padrão único, vitrine das 10 conservas na cena 9, título mais alto. v5: geladeira e congelador nas cenas 5–7; modais com ícones, contadores e comparações na mesma escala). Lugar: casaDentro(), cozinha (nicho "Interior da casa").
+// Montado só das fontes atuais (roteiros/ep46-pote-aberto.md, info-validada/conservas.md). Voz real (ElevenLabs): o final.bat aplica audio/n46.tempos.txt em T e END.
 const LAB = 'PROJECT ZOMBOID · <b>CONSERVAS</b>';
 window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 45,
   luz: { padrao: 'interior-dia' },
-  T: [0.0, 5.54, 11.54, 15.37, 21.31, 26.46, 33.55, 42.2, 51.68, 58.94, 70.27, 73.78, 80.54, 87.05, 93.63], END: 98.47,
+  T: [0.0, 5.11, 10.83, 14.39, 20.70, 24.38, 30.47, 38.78, 46.75, 54.39, 67.00, 70.07, 75.95, 81.50, 88.56], END: 93.73,
   scenes: Array.from({ length: 15 }, (_, k) => ({ at: k, lab: k > 0 && k < 14 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'FECHADO', b: '730 DIAS', col: 'green' },

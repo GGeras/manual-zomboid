@@ -2,11 +2,11 @@
 ep: 46
 tema: Pote aberto
 responsavel: bruno
-status: rascunho
+status: aprovado
 nicho: Interior da casa
 build: B42.22
 fatos: [cons-receita, cons-cozido, cons-abrir, cons-vegetais, cons-geladeira, cons-congelado, cons-quantidade, cons-soma, cons-tampa, cons-sem-fogo]
-video: rascunho v8 (14/12); voz provisória
+video: final (14/12); voz real ElevenLabs; capa v5 DESPENSA
 ---
 
 # EP 46 — Pote aberto · ROTEIRO v1 (rascunho, 14/12/2026)
@@ -76,3 +76,8 @@ Pauta: terça 15/12, 12h (`canal/pauta-semana-2026-12-15.md`). Objetivo: compart
 ### Rascunho v8 (14/12, Bruno)
 - Câmera mais aberta (título, cena e modais com respiro); na geladeira, menos grama de fora.
 - Cozinha um pouco mais clara. "OVAS DE PEIXE" cabe no quadro da vitrine.
+
+### Final (14/12, Bruno)
+- Roteiro aprovado pelo Bruno para o final (pedido no chat: "gere a versão final, com capa").
+- Voz real do ElevenLabs (`audio/n46_elevenlabs.mp3`, 92,8 s): 15 falas alinhadas (`tools/align.py`), tempos em `audio/n46.tempos.txt`. Modais e cenas seguem a fração de cada fala.
+- Capa v5: grupo novo **DESPENSA** (EP46–48, cor #E8C547, calendário de prazos com dias vencidos riscados; aguarda ok do Jose). EP46 à direita: "POTE ABERTO / PERDE PRO TOMATE" (cons-abrir + cons-vegetais), Pote de Tomates aberto do jogo na mão (`s_drink`), ícones do pote aberto e do tomate, chip "4 DIAS × 12".
