@@ -15,7 +15,7 @@ Uso (na raiz do repo ou em projeto/):
   python projeto/pipeline/catalogo.py --checar    # sai com 1 se o catálogo está desatualizado
 Só biblioteca padrão.
 """
-import os, hashlib, re, sys, json, glob, hashlib
+import collections, os, hashlib, re, sys, json, glob, hashlib
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAIZ = os.path.dirname(PROJ)
@@ -197,7 +197,7 @@ def inventario():
     sob = bloco(pz, 'SOBREVIVENTE')
     add('personagem.sobrevivente', 'Sobrevivente (personagem fixo)', 'personagem', 'pz.js#SOBREVIVENTE',
         sob, usos(palavra('SOBREVIVENTE')), 'imagem',
-        json.dumps({'tipo': 'dicas', 'descricao': 'jaqueta verde, camiseta clara, jeans, bota e mochila marrons', 'ficha': ficha_js(sob),
+        json.dumps({'tipo': 'dicas', 'descricao': 'jaqueta verde, camiseta clara, jeans e bota marrom, sem mochila', 'ficha': ficha_js(sob),
                     'voz': voz_de('personagem.sobrevivente')}, ensure_ascii=False))
     # personagens dos curtas/histórias 3D (pz.js PERSONAGENS, 13/12): um item por ficha; hash = a linha da ficha
     pb = bloco(pz, 'PERSONAGENS') or ''
@@ -248,18 +248,35 @@ def inventario():
     # Hash = linha do objeto + md5 dos PNG da prévia + obj/assento (+ parede para porta/janela/cortina/quadro, + placa para luz, + malha .glb e portas3d.js da porta 3D).
     cm = metodo(tl, 'obj') + metodo(tl, 'assento')
     mv = ler('assets/tiles/moveis.js'); pd = metodo(tl, 'parede'); pl = metodo(tl, 'placa'); p3 = ler('portas3d.js')
+    prev_cj = ler('catalogo-prev.js')
     portas = ler_lfs('assets/pz/portas_moveis.js'); PJ = json.loads(portas[portas.index('{'):portas.rindex('}') + 1])['mesh']
+    # revisão 14/12 (Jose: "tudo que é separado em 2 ou mais partes vira 1 único elemento", vale para todo o catálogo): peças e variantes do
+    # mesmo objeto do jogo (mesma folha + mesmo nome do jogo + mesmo tipo: tapete, quadro, janela, portão duplo, escada, garagem) = 1 item
+    # (movel.<1ª chave da folha>) com todas as peças em ordem; a prévia (catalogo-prev.js conjuntoMovel) mostra cada uma lado a lado.
+    conj = collections.OrderedDict()
     for m in re.finditer(r'^"([a-z0-9_]+)":(\{.*\}),?$', mv, re.M):
         k, o = m.group(1), json.loads(m.group(2))
         if any(s in orient_ids for s in sprites_movel(o)):
             continue   # já tem item pelo orient.js (correção manual)
-        pngs = [os.path.join(PROJ, 'assets', 'tiles', s + '.png') for s in sprites_previa(o)]
-        dh = ''.join(hashlib.md5(open(f, 'rb').read()).hexdigest() for f in pngs if os.path.exists(f))
-        g3 = ''.join(json.dumps(PJ.get(v['glb']), sort_keys=True) for v in [x for w in (o.get('m3d') or {}).values() for x in ([y[1] for y in w] if isinstance(w, list) else [w])] if v and 'glb' in v)
+        conj.setdefault((k.rsplit('_', 1)[0], o['n'], o['tipo']), []).append((k, o, m.group(0)))
+    for membros in conj.values():
+        k, o = membros[0][0], membros[0][1]
+        cod, us = '', []
+        for kk, oo, linha in membros:   # 1 peça: mesma conta de antes (o hash dos itens sozinhos não muda)
+            pngs = [os.path.join(PROJ, 'assets', 'tiles', s + '.png') for s in sprites_previa(oo)]
+            dh = ''.join(hashlib.md5(open(f, 'rb').read()).hexdigest() for f in pngs if os.path.exists(f))
+            g3 = ''.join(json.dumps(PJ.get(v['glb']), sort_keys=True) for v in [x for w in (oo.get('m3d') or {}).values() for x in ([y[1] for y in w] if isinstance(w, list) else [w])] if v and 'glb' in v)
+            cod += linha + dh + cm + (pd if oo.get('b') or oo['tipo'] in ('porta', 'janela') else '') + (pl if oo['g'] == 'luz' else '') + (g3 + p3 if g3 else '')
+            if oo['tipo'] == 'porta' and oo.get('ab') and not oo.get('garagem') and not g3:   # revisão 14/12: porta aberta sem malha (portaAberta) entra no hash
+                cod += bloco(prev_cj, 'portaAberta') or ''
+            us += [e for e in usos(citado(kk)) if e not in us]
         nome = o.get('pt') or o['n']
-        add('movel.' + k, '%s: %s' % ({'porta': 'Porta', 'janela': 'Janela', 'escada': 'Escada'}.get(o['tipo'], 'Móvel'), nome) + ('' if o.get('pt') else ' (nome do jogo)'),
-            'movel', 'assets/tiles/moveis.js#' + k, m.group(0) + dh + cm + (pd if o.get('b') or o['tipo'] in ('porta', 'janela') else '') + (pl if o['g'] == 'luz' else '') + (g3 + p3 if g3 else ''),
-            usos(citado(k)), 'video', '%s %s · grupo %s' % (o['tipo'], o['n'], o['g']))
+        rot = '%s: %s' % ({'porta': 'Porta', 'janela': 'Janela', 'escada': 'Escada'}.get(o['tipo'], 'Móvel'), nome) + ('' if o.get('pt') else ' (nome do jogo)')
+        if len(membros) > 1:
+            rot += ' — conjunto de %d peças' % len(membros)
+            cod += bloco(prev_cj, 'conjuntoMovel') or ''
+        add('movel.' + k, rot, 'movel', 'assets/tiles/moveis.js#' + k, cod, sorted(us, key=int), 'video',
+            '%s %s · grupo %s' % (o['tipo'], o['n'], o['g']) + ('' if len(membros) == 1 else ' · peças: ' + ', '.join(x[0] for x in membros)))
     for key, vv in sorted(VARI.items()):
         a = key[2:]
         for raca, txt in sorted(vv['v'].items()):
@@ -269,6 +286,8 @@ def inventario():
                     key + raca + txt + (bloco(pz, 'animalPZ') or '') + hashlib.md5(_ani['tex'].get(txt, '').encode()).hexdigest() + mede(a), auso, 'imagem')
     # objetos do jogo em lotes (add_itens.py, regra 14): malha + textura originais; o índice (não-LFS) traz categoria, nome em PT-BR e a impressão de cada um
     DUPLICADO_OBJ = {'blockanvil'}   # = blacksmithanvil (revisão 07/12)
+    # revisão 14/12 (Jose: [Ruído] "um monte de versão da mesma coisa"): os segmentos de rampa saem; fica só iso_ramp10segment1 (o código fica)
+    DUPLICADO_OBJ |= {'iso_ramp10segment%d' % i for i in range(2, 11)} | {'iso_ramp20segment%d' % i for i in range(1, 21)}
     if os.path.exists(os.path.join(PROJ, 'assets', 'pz', 'itens', '_index.js')):
         ix = ler('assets/pz/itens/_index.js'); IXJ = json.loads(ix[ix.index('{'):ix.rindex('}') + 1])
         for k, v in sorted(IXJ.items()):
@@ -368,8 +387,8 @@ def inventario():
             continue
         cat = 'clima' if n in CLIMA else 'objeto' if n in OBJ else 'cenario'
         # a mata viva faz parte do lugar floresta: mudou ela, a floresta volta para revisão
-        add('%s.%s' % (cat, n), n, cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else '') + (''.join(l for l in prev.splitlines() if 's_tosleep' in l) if n == 'COLCHAO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'ARBUSTO'" in l) if n == 'ARBUSTO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'neblina'" in l or 'CEN.neblina(' in l) if n == 'neblina' else ''), usos(r'neblina\(' if n == 'neblina' else palavra(n)),   # neblina(): a função do jogo, não a camada clima('neblina')
-            'video' if cat == 'clima' else 'imagem')
+        add('%s.%s' % (cat, n), n, cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else '') + (bloco(cen, 'arvore3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'arvore' else '') + (''.join(l for l in prev.splitlines() if 's_tosleep' in l) if n == 'COLCHAO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'ARBUSTO'" in l) if n == 'ARBUSTO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'neblina'" in l or 'CEN.neblina(' in l) if n == 'neblina' else ''), usos(r'neblina\(' if n == 'neblina' else palavra(n)),   # neblina(): a função do jogo, não a camada clima('neblina')
+            'video' if cat == 'clima' or n == 'arvore' else 'imagem')   # árvore 3D (14/12): girando
 
     # lugares montados na Sandbox (assets/sandbox/<fn>.cena.json, 12/12): mapa na aba Mapas pelo montarSandbox (cena.js), como no vídeo
     for f in sorted(glob.glob(os.path.join(PROJ, 'assets', 'sandbox', '*.cena.json'))):
@@ -381,9 +400,9 @@ def inventario():
     # ladrilhos; hash = linha + desenho (PNG) de cada sprite
     for m in re.finditer(r"^\s{2}(\w+): \{ nome: '([^']+)', grupo: '([^']+)', tipo: '(\w+)', p: '(\w+)', ids: \[([^\]]*)\], fonte: '([^']*)' \},$", ler('texturas.js'), re.M):
         k, nome, grupo, tipo, pre, ids, fonte = m.groups()
-        spr = [pre + i.strip() for i in ids.split(',')]
+        spr = [pre + i.strip().strip("'") for i in ids.split(',')]   # id pode vir como texto ('01_0' = folha + peça, item unificado de 2 folhas)
         dh = ''.join(hashlib.md5(open(os.path.join(PROJ, 'assets', 'tiles', s_ + '.png'), 'rb').read()).hexdigest() for s_ in spr)
-        add('textura.' + k, 'Textura do jogo (%s): %s' % (grupo, nome), 'textura', 'texturas.js#' + k, m.group(0) + dh + (bloco(prev, 'textura') or ''),
+        add('textura.' + k, 'Textura do jogo (%s): %s' % (grupo, nome), 'textura', 'texturas.js#' + k, m.group(0) + dh + (bloco(prev, 'textura') or '') + (bloco(prev, 'texturaSobreAsfalto') or '' if k.endswith('_faded') else ''),
             usos(r'\b(?:' + '|'.join(re.escape(s_) for s_ in spr) + r')\b'), 'imagem', ', '.join(s_ + '.png' for s_ in spr))
 
     # sets.js
@@ -447,7 +466,9 @@ def inventario():
         i = models.find('"%s":{' % n)
         rot = re.search(r'\b%s: \[[^\]]*\]' % re.escape(n), ITEM_ROT_TXT)   # pose do PZ.itemModel (pz.js ITEM_ROT) também muda a prévia
         add('%s.%s' % (cat, n), 'Modelo do jogo: ' + n, cat, 'assets/pz/models.js#' + n,
-            models[i:i + 4000] + (rot.group(0) if rot else '') + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else '') + (vari_txt(n[2:]) if n.startswith('a_') else '') + (bloco(prev, 'caixaPesca') or '' if n == 'tacklebox' else '') + (next((l for l in ler('catalogo.js').splitlines() if 'const alto = Math.max(sz.y' in l), '') if n == 'pillbottle' else ''),   # revisão 09/12: enquadramento pela largura
+            models[i:i + 4000] + (rot.group(0) if rot else '') + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else '') + (vari_txt(n[2:]) if n.startswith('a_') else '') + (bloco(prev, 'caixaPesca') or '' if n == 'tacklebox' else '') + (next((l for l in ler('catalogo.js').splitlines() if 'const alto = Math.max(sz.y' in l), '') if n == 'pillbottle' else '')
+            + (next((l for l in ler('catalogo.js').splitlines() if l.startswith('const TEX_VESTIR') and "%s:" % n in l), '') + (next((l for l in ler('catalogo.js').splitlines() if 'const bar = n.match' in l), '') if n.startswith(('M_beard_', 'F_beard_')) else '')),   # revisão 14/12: textura/montagem da prévia
+   # revisão 09/12: enquadramento pela largura
             usos(citado(n)), 'imagem')
 
     # interface (09/12): moodle do HUD pela regra do jogo (moodle.js = MoodlesUI.render); prévia em catalogo-prev.js (tela)

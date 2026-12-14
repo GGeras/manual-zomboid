@@ -71,6 +71,7 @@ def main(aplicar):
     txt = open(TEX, encoding='utf-8').read()
     manual = txt.split(INI)[0] if INI in txt else txt
     ja = set(re.findall(r"p: '(\w+?)_?'", manual))
+    ja |= {'walls_garage_01', 'walls_garage_02'}   # revisão 14/12: unificadas no item manual walls_garage (p: 'walls_garage_')
     grp = collections.defaultdict(lambda: collections.defaultdict(set))
     for pk in PACKS:
         for n in unpack.run(base + pk, None, only_list=True):
