@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROO
 SKILL = os.environ.get('SKILL', os.path.expanduser('~/.cache/motionmaxxing'))
 SR, FPS, OFF, TAIL = 48000, 30, 1.3, 2.2
 # PADRÃO DE VOLUME (Jose, 04/12) — tabela em canal/padrao-audio.md. LUFS; pico em dBTP.
-VOL = dict(final=-16.0, final_min=-17.0, final_max=-15.0, pico_max=-1.5, curto_max=-12.0, voz=-20.0, musica=-33.0, musica_min=-36.0, musica_max=-33.0)
+VOL = dict(final=-16.0, final_min=-17.0, final_max=-15.0, pico_max=-1.5, curto_max=-12.0, voz=-20.0, abertura=-24.0, musica=-33.0, musica_min=-36.0, musica_max=-33.0)
 ep = sys.argv[1]; stages = sys.argv[2:] or ['fatos', 'audio', 'render', 'final', 'check', 'capa', 'catalogo', 'post']
 MAN = json.load(open(f'ep{ep}.ep.json', encoding='utf-8'))
 cfg = open(f'ep{ep}.cfg.js', encoding='utf-8').read()
@@ -68,7 +68,9 @@ def st_audio():
     base, vo, sfx, mus = z(), z(), z(), z()
     # 14/12: abertura sem susto (animacoes.js aberturaFogueira): fogueira, grilos e página do livro, sons do jogo (pipeline/abertura_som.py)
     nova = os.path.exists(f'ep{ep}.js') and 'aberturaFogueira' in open(f'ep{ep}.js', encoding='utf-8').read()
-    put(base, load('assets/base/abertura-fogueira.wav' if nova else 'assets/base/scare.wav'), 0)
+    if nova:                                                  # 14/12 (Bruno: "som da abertura muito alto, o início fica fraco"): a abertura fica 4 LU abaixo da voz
+        ab = load('assets/base/abertura-fogueira.wav'); put(base, ab, 0, db(VOL['abertura'] - medir(x=ab)['I']))
+    else: put(base, load('assets/base/scare.wav'), 0)
     fala = load(MAN['vo']); put(vo, fala, OFF, db(VOL['voz'] - medir(x=fala)['I']))   # toda voz entra no mesmo nível ("vo_db" antigo não vale mais)
     W, B = load('assets/base/whoosh.wav'), load('assets/base/boom.wav')
     for k, (at, red) in enumerate(SC):
