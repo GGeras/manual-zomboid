@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 14/12 Bruno: build do site corrigido: as malhas dos carros da abertura 3D (`projeto/assets/pz/veiculos/car_normal.js`, `car_pickup.js`) entram na lista curada do LFS (`site/assets.json` › `modelos`); antes o CI lia o ponteiro do LFS e falhava (`Unexpected identifier 'https'`). Por quê: pedido do Bruno.
 - 14/12 Bruno: EP45 Arma corpo a corpo na main (final entregue: voz real, capa v5); linha do EP45 sai de `ferramentas/branches.txt`. Por quê: pedido do Bruno.
 - 13/12 Bruno: EP45 final: voz real do ElevenLabs (~71 s; cenas, golpes, sons e modais refeitos nos quadros das palavras); zumbi chega ANDANDO e leva o golpe a 1,5 m, sem `Zombie_Lunge` antes (o bote do jogo leva o corpo ~0,6 m à frente: braços encostavam e o zumbi voltava num salto no golpe); pegar da mesa em pé (trecho do `s_making`) no lugar do `s_lootmid`, que agachava no ar (00:20 e 00:34); capa v5 EP45 (grupo EQUIPAMENTO, esquerda); roteiro aprovado pelo Bruno para o final. Por quê: pedido do Bruno.
 - 13/12 Bruno: EP45 rascunho v5: zumbi chega pelo lado da tela (antes vinha na direção da câmera e parecia colado), anda e dá o bote sem parar, o golpe pega no meio do bote; golpe sem morte recua 0,45 m e ele espera longe, voltando andando para o próximo bote; câmera das lutas centrada entre os dois; Marreta sem `s_lootlow` (agachava no ar): chega andando com ela na mão (`s_walk2h`) e para ofegante. Por quê: pedido do Bruno — sincronia do ataque e personagem sem sentar no ar.
