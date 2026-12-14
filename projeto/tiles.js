@@ -207,6 +207,12 @@ export function cena(x0, z0) {
       const back = side === 'N' ? new THREE.BoxGeometry(o.w || .9, H, .14) : new THREE.BoxGeometry(.14, H, o.d || .9);   // 05/12 (Jose: poltrona sem a quina superior): o encosto tem o comprimento do assento (w/d); fixo em .9 cortava a quina do braço
       back.translate(side === 'W' ? -.38 : 0, H / 2, side === 'N' ? -.38 : 0); project(back, name);   // 07/12: estava depois do // da linha de cima (comentado): o encosto ficava no meio do ladrilho e sem o desenho
       const m = matProprio(name, o); g.add(new THREE.Mesh(seat, m), new THREE.Mesh(back, m)); g.children.forEach(c => { c.userData.tile = name; }); g.userData.hs = hs; sobreposto(g); return put(g, i, j, 0, name); },
+    // árvore 3D (revisão 14/12, Jose: "replicar a árvore em modelo 3D, fiel ao jogo/textura"): o jogo não tem malha de árvore (é sprite).
+    // O desenho original vira n placas em pé cruzadas (a 180°/n), na altura e âncora do desenho (como a placa da 1ª pessoa): volume de qualquer ângulo
+    cruzada(name, i, j, o = {}) { const [, , , , w, h] = META[name], n = o.n || 3, gr = new THREE.Group();
+      for (let k = 0; k < n; k++) { const g = new THREE.PlaneGeometry(w * K, h * PX_Y); g.translate(0, (h / 2 - 32) * PX_Y, 0);
+        const m = new THREE.Mesh(g, mat(name, o)); m.rotation.y = (o.ry || 0) + k * Math.PI / n; m.userData.tile = name; gr.add(m); }
+      gr.position.set(i, 0, j); G.add(gr); return gr; },
     // sprite em pé, de frente para a câmera (árvores, postes, plantas finas), com a âncora no ponto (i, j) do chão
     placa(name, i, j, o = {}) { const [, , , , w, h] = META[name];
       if (FP) { const g = new THREE.PlaneGeometry(w * K, h * PX_Y); g.translate(0, (h / 2 - 32 + (o.px || 0)) * PX_Y, 0);   // âncora (w/2, h-32) no chão

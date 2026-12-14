@@ -88,6 +88,13 @@ export function arvore(C, i, j, est = 'verao', k = 0) { if (ehFP()) { const L = 
   if (est === 'inverno') return C.placa(k % 2 ? 'e_redmaple_1_6' : 'e_redmaple_1_7', i, j);
   C.placa(k % 2 ? 'e_redmaple_1_2' : 'e_redmaple_1_3', i, j); return C.placa(est === 'outono' ? 'e_redmaple_1_19' : k % 2 ? 'e_redmaple_1_14' : 'e_redmaple_1_15', i, j, { fz: .55 }); }
 
+// árvore 3D (revisão 14/12, Jose): os mesmos desenhos do jogo da arvore() (tronco e_redmaple_1_3/_2 + copa da estação), cada um em placas cruzadas
+// (C.cruzada): tronco em 2 (0° e 90°), copa em 3 girada 15° (nunca no mesmo plano do tronco). Para vídeo 3D / câmera livre; os lugares seguem com arvore()
+export function arvore3d(C, i, j, est = 'verao', k = 0) {   // devolve o grupo da árvore, com a origem no pé (girar = girar no lugar)
+  const g = new THREE.Group(), P = est === 'inverno' ? [[k % 2 ? 'e_redmaple_1_6' : 'e_redmaple_1_7', {}]]
+    : [[k % 2 ? 'e_redmaple_1_2' : 'e_redmaple_1_3', { n: 2 }], [est === 'outono' ? 'e_redmaple_1_19' : k % 2 ? 'e_redmaple_1_14' : 'e_redmaple_1_15', { n: 3, ry: Math.PI / 12 }]];
+  P.forEach(([n, o]) => { const p = C.cruzada(n, 0, 0, o); g.add(p); }); g.position.set(i, 0, j); C.G.add(g); return g; }
+
 // ---------- RUA DE BAIRRO (EP18): estação = 'verao' | 'inverno' | 'chuva' | 'calor' (verão de seca: grama queimada, asfalto desbotado, sombras duras) ----------
 // estrada ao longo de x nas linhas j = 0..1, calçadas j = -1 e j = 2, jardins e duas casas ao fundo, grama, árvores e postes na frente.
 export function rua(x0, z0, est = 'verao', o = {}) {   // o.muro = [i0, i1]: muro alto de tábuas do jogo no lugar das cerquinhas (EP23); o.carro = [x, z]

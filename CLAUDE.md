@@ -24,7 +24,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 ## 4. Regras do canal (Jose)
 1. Conteúdo **sobre o jogo**, fiel em regras, sons e elementos.
 2. Visual original: modelos (`pz: true`), ícones `Item_*`, moodles `pz:Mood_*`/`pz:Status_*`, sons e músicas do jogo.
-3. Personagem sempre igual nos vídeos de dicas (`PZ.SOBREVIVENTE`; curta/história 3D tem personagens, roupas e vozes livres, regra 17): jaqueta verde, camiseta clara, jeans, bota e mochila marrons (mochila = `bighikingbaggreen` do catálogo; vale para todo episódio que mostra mochila).
+3. Personagem sempre igual nos vídeos de dicas (`PZ.SOBREVIVENTE`; curta/história 3D tem personagens, roupas e vozes livres, regra 17): jaqueta verde, camiseta clara, jeans e bota marrom, **sem mochila** (Jose, 14/12). Episódio que precisa mostrar mochila veste a do jogo só nele (`EP.visual = { pack: [...] }`, ex.: EP43 com `bighikingbaggreen`).
 4. Tela do jogo = réplica de print real (`referencias/telas-do-jogo/`) com textos de `nomes-ptbr.md`; sem print, ícone ou chip.
 5. Prévia antes do final; o Jose aprova a prévia.
 6. Respostas: poucas palavras, diretas, em blocos, em português.

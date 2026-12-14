@@ -3,6 +3,8 @@
 const LAB = 'PROJECT ZOMBOID · <b>MOCHILA</b>';
 window.EP = {
   pz: true, versao: 'BUILD 42.22',
+  // revisão 14/12: o SOBREVIVENTE fixo saiu sem mochila (Jose); este episódio é sobre mochilas e veste a Grande de Trilha do jogo (troca em ep43.js)
+  visual: { pack: ['M_hikingbag', 'bighikingbaggreen', '#8a6a48', 3.2] },
   itens: ['Item_AliceBag', 'Item_Framepack_Large_2', 'Item_Garbagebag', 'Item_WaterBottle'],
   OFF: 1.3, cauda: 45,
   luz: { padrao: 'interior-tarde' },

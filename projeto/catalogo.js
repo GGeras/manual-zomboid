@@ -31,10 +31,14 @@ const TEX = {
   M_hikingbag: 'bighikingbaggreen', F_hikingbag: 'bighikingbaggreen', tacklebox: 'tacklebox1',
   M_boilersuit: 'boilersuit_grey', baseballcapreverse: 'baseballcapwhitetint',
 };
-const texDe = n => TEX[n] || (/^[mf]_hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
+// revisão 14/12 (Jose: "Render erro"): peças vestidas do EP42/EP43 sem par de textura saíam transparentes; par = o mesmo dos episódios (PZ.vestir)
+const TEX_VESTIR = { greave_l: 'greaves_left', greave_r: 'greaves_right', M_alicepack: 'alicepack_green', M_chestrig: 'chestrig', M_codpiece: 'codpiece_metal', M_cuirass: 'cuirass_metal', M_cuirassfull: 'cuirass_coatofplates', M_framepack3: 'craftedframepack_lrg3', M_garbagehand: 'garbagebag_hand', M_gorget: 'gorget_metal', M_necklace_crucifix: 'necklacecrucifix', M_satchel: 'satchel_leather', shoulderpad_l: 'metalshoulderpads', shoulderpad_r: 'metalshoulderpads', vambrace_l: 'vambrace', vambrace_r: 'vambrace', vambracefull_l: 'vambracefullmetal', vambracefull_r: 'vambracefullmetal' };
+const texDe = n => TEX_VESTIR[n] || TEX[n] || (/^[mf]_hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
 
 // malha girando: monta o objeto, centraliza no chão e enquadra pela caixa
 function giro(n, cat) {
+  const bar = n.match(/^([MF])_beard_(\w+)$/);   // barba (revisão 14/12, Jose: "não renderizou"): como o cabelo, só existe tingida e no rosto -> num personagem, girando
+  if (bar) return { h: PZ.humanPZ({ sex: bar[1], skin: bar[1] === 'M' ? 'malebody02' : 'femalebody01', layers: [['tshirt_white', '#d9d4c5'], ['clothingjeanstint', '#3d5f96'], 'brownshoes'], hair: 'short', hairColor: '#4a2e1a', beard: bar[2], seed: 3 }, scene), alto: 2.4, cy: 1.0 };
   const cab = n.match(/^([MF])_hair_(\w+)$/);
   if (cab) {   // cabelo: só existe tingido e preso na cabeça -> num personagem sem roupa extra, girando
     const h = PZ.humanPZ({ sex: cab[1], skin: cab[1] === 'M' ? 'malebody02' : 'femalebody01', layers: [['tshirt_white', '#d9d4c5'], ['clothingjeanstint', '#3d5f96'], 'brownshoes'], hair: cab[2], hairColor: '#4a2e1a', seed: 3 }, scene);
