@@ -8,7 +8,7 @@ const { clamp, lerp, easeOut } = U;
 // nome, onde ver (ep, cena, trecho em fração da cena; cena -1 = a abertura antes da 1ª frase) e quando usar
 export const ANIMACOES = {
   aberturaZumbi: { nome: 'Abertura padrão do canal, fluida: zumbi no vermelho avança na câmera', ep: '33', cena: -1, uso: 'primeiro segundo de todo vídeo (mesmo take, nunca com o cenário do episódio)' },
-  aberturaFogueira: { nome: 'Abertura nova v9 (proposta 14/12) "Noite na mata": 2 s de ambientação no acampamento vivo (geral com mata, lago e lua + fogo; bichos do jogo, vento, faíscas, fumaça, vaga-lumes, zumbis na neblina) e o manual que fecha e abre no episódio', ep: '46', cena: -1, uso: 'abertura dos vídeos de dicas, sem som de susto: await prepararAbertura(); window.EP.abertura = aberturaFogueira; OFF: 2.0 no cfg' },
+  aberturaFogueira: { nome: 'Abertura nova v10 (proposta 14/12) "Noite na mata": 2 s de ambientação no acampamento vivo (geral com mata, lago e lua + fogo; bichos do jogo, vento, faíscas, fumaça, vaga-lumes, zumbis na neblina) e o manual que fecha e abre no episódio', ep: '46', cena: -1, uso: 'abertura dos vídeos de dicas, sem som de susto: await prepararAbertura(); window.EP.abertura = aberturaFogueira; OFF: 2.0 no cfg' },
   moscas: { nome: 'Moscas em volta de cadáveres', ep: '33', cena: 4, uso: 'perigo de cadáveres (cad-moscas)' },
   gramaLeve: { nome: 'Grama rala sobre o chão liso', ep: '33', cena: 0, de: .1, ate: .6, uso: 'quintal e áreas abertas' },
   cheiro: { nome: 'Cheiro: nuvens esverdeadas até o personagem', ep: '33', cena: 1, uso: 'mau cheiro de cadáveres' },
@@ -39,11 +39,11 @@ export function aberturaZumbi(f, dur, ctx) {
 // os zumbis estão imóveis na borda da luz. O que vive é o lugar: fogo e brasas, lampião do abrigo, luar frio, neblina passando, estrelas.
 //   1 GERAL  do alto, entre as árvores: o acampamento aceso no meio da mata escura (câmera quase parada, descendo devagar)
 //   2 FOGO   rente ao chão, por entre as chamas: ele lendo o manual, as silhuetas na neblina atrás
-// e a transição da marca: o manual fecha sobre a cena e abre no episódio (cada vídeo é uma página do manual).
+// e a transição da marca: a capa do manual toma a cena queimando a partir da fogueira e queima de novo para mostrar o episódio (abQueima).
 // Uso no episódio, ANTES de montar o cenário dele:  await prepararAbertura(); window.EP.abertura = aberturaFogueira;   e OFF: 2.0 no cfg
 // (a duração vem do OFF; o som assets/base/abertura-fogueira.wav, de pipeline/abertura_som.py, é montado para 2,0 s).
 let _AB = null;
-const AB0 = 900, AB_CORTE = .54, AB_FECHA = 8, AB_ABRE = 11;   // canto do mundo do acampamento; cortes (fração); quadros do manual fechando / abrindo
+const AB0 = 900, AB_CORTE = .54, AB_FECHA = 10, AB_ABRE = 15;   // canto do mundo do acampamento; cortes (fração); quadros do manual fechando / abrindo
 const _R = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };   // sorteio fixo por índice: cada partícula tem o seu ritmo
 export async function prepararAbertura() {
   if (_AB) return; const [CE, TL, ST, CN, CEU] = await Promise.all([import('./cena.js'), import('./tiles.js'), import('./sets.js'), import('./cenarios.js'), import('./ceu.js')]);
@@ -68,7 +68,7 @@ export async function prepararAbertura() {
     // no banco do abrigo: lampião e cantil; outro lampião ao lado da porta
     ['objeto.lantern_hurricane', 17.25, 19.08, { y: .47 }], ['objeto.canteenclay_ground', 16.5, 19.08, { y: .47 }], ['objeto.lantern_hurricane', 15.8, 18.3],
     // cozinha: junto da panela e do banco dele
-    ['objeto.cooler_ground', 22.3, 21.6, { giro: [0, 90, 0] }], ['objeto.canopendogfood', 21.6, 21.2], ['objeto.cancloseddogfood', 21.85, 21.4], ['objeto.firewoodbundle', 21.9, 17.3, { giro: [0, 30, 0] }],
+    ['objeto.cooler_ground', 22.3, 21.6, { giro: [0, 90, 0] }], ['objeto.canopendogfood', 21.6, 21.2], ['objeto.cancloseddogfood', 21.85, 21.4], ['objeto.firewoodbundle', 22.5, 19.6, { giro: [0, 30, 0] }], ['objeto.canteenclay_ground', 21.5, 19.3, { y: .47 }],
     // energia e ferramentas: encostados na parede leste do abrigo, em fila
     ['modelo.generator', 18.75, 15.4, { giro: [0, 90, 0] }], ['objeto.gascan_ground', 18.6, 16.45], ['objeto.toolbox_ground', 18.6, 17.2, { giro: [0, 90, 0] }],
     // dormir: junto da barraca (x 12, z 21)
@@ -97,7 +97,7 @@ export async function prepararAbertura() {
   CN.enfeita(C, [11.5, 12.3, 23.8, 23.2], { n: 20, seed: 47, folhas: 16, livre: (i, j) => abrigo(i, j) || (i > 18.4 && j > 21) || Math.hypot(i - 19.6, j - 20.6) < 2.3 || Math.hypot(i - 19.6, j - 22.6) < 1.2 });
   CN.borda(C, [8.5, 6.5, 28.5, 29.5], { seed: 5, passo: 2.6, aberto: (i, j) => (j > 24 && i > 19 && i < 25.5) || (j < 8 && i > 18 && i < 26) });
   TL.modoFP(false); C.G.visible = false;   // o cenário do episódio volta a ser montado no modo normal
-  const cadeira = C.obj('furniture_seating_indoor_01_59', 19.6, 22.6, { m3d: true }), banco = C.obj('crafted_02_58', 16, 19, { m3d: true }); C.G.updateMatrixWorld(true);
+  const cadeira = C.obj('furniture_seating_indoor_01_59', 19.6, 22.6, { m3d: true }), banco = C.obj('crafted_02_58', 16, 19, { m3d: true }), banco2 = C.obj('crafted_02_58', 21.3, 19.2, { m3d: true }); C.G.updateMatrixWorld(true);   // v10: banco de tábua do outro lado do fogo, de frente para ele
   { const b = new THREE.Box3().setFromObject(cadeira), c = b.getCenter(new THREE.Vector3()); cadeira.position.x += AB.fogo[0] - c.x; cadeira.position.z += AB.fogo[1] + 2.0 - c.z; }   // a cadeira de frente para o fogo, a 2 m
   const G = prop(new THREE.Group());                                             // luzes: só contam enquanto o grupo está visível
   const fogo = new THREE.PointLight('#ff8a30', 0, 6.5, 1.6), lua = new THREE.DirectionalLight('#8fa6e0', 0), frio = new THREE.AmbientLight('#2c3a58', 0), lamp = new THREE.PointLight('#ffb060', 0, 6, 1.5), lamp2 = new THREE.PointLight('#ffc070', 0, 3.2, 1.4); G.add(fogo, lua, lua.target, frio, lamp, lamp2);
@@ -106,13 +106,26 @@ export async function prepararAbertura() {
   livro.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(.0177, .0107, .0062), new THREE.Quaternion().setFromEuler(new THREE.Euler(...[-11.7984, 87.0744, -81.8605].map(d => d * Math.PI / 180), 'XYZ')), new THREE.Vector3(1, 1, 1)));
   const LV = prop(new THREE.Group(), S.pz.bones.Bip01_Prop2); LV.add(livro);
   const lenha = ST.FIRE.children.filter(o => o.isMesh && /Icosahedron|Cylinder/.test(o.geometry.type));   // pedras e gravetos feitos à mão do efeito: a cena já tem a fogueira do jogo (regra 14)
-  // camada de cinema (só na abertura): vinheta + o MANUAL, duas capas de couro com o emblema do canal partido no meio
+  // camada de cinema (só na abertura): vinheta + a capa do MANUAL (couro com o emblema do canal), desenhada num canvas que queima
   const main = document.getElementById('main'), div = (css, pai = main) => { const d = document.createElement('div'); d.style.cssText = css; pai.appendChild(d); return d; };
   const vin = div('position:absolute;inset:0;pointer-events:none;z-index:30;display:none;background:radial-gradient(82% 64% at 50% 50%,rgba(0,0,0,0) 58%,rgba(0,0,0,.5) 100%)');
   const man = div('position:absolute;inset:0;pointer-events:none;z-index:60;display:none;perspective:2600px;overflow:hidden');
-  const couro = 'position:absolute;top:0;width:50%;height:100%;backface-visibility:hidden;background-color:#3a0a0d;';
-  const emb = lado => `background-image:url(./assets/logo/logo-emblema-1x1.png),radial-gradient(120% 70% at ${lado ? 0 : 100}% 50%,#7a1418 0%,#3a0a0d 62%,#210506 100%);background-repeat:no-repeat;background-size:860px 860px,100% 100%;background-position:${lado ? '-430px' : 'calc(100% + 430px)'} 50%,0 0;`;
-  const capaE = div(couro + emb(0) + 'left:0;transform-origin:0 50%', man), capaD = div(couro + emb(1) + 'left:50%;transform-origin:100% 50%', man);
+
+
+  // v10 (Bruno: "transição simples/genérica, cara de ferramenta pronta"): a página do manual QUEIMA. Uma frente de brasa sai da fogueira e toma a
+  // cena, deixando a capa do manual; no episódio a capa queima do meio para fora, em buracos de papel, com fagulhas subindo. Tudo desenhado
+  // aqui (campo de ruído próprio, borda incandescente), nada de cortina ou virada de livro.
+  const QW = 540, QH = 960, qc = document.createElement('canvas'); qc.width = QW; qc.height = QH; qc.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; man.appendChild(qc);
+  const pag = document.createElement('canvas'); pag.width = QW; pag.height = QH; { const g = pag.getContext('2d'), r = g.createRadialGradient(QW / 2, QH / 2, 40, QW / 2, QH / 2, QH * .62); r.addColorStop(0, '#7a1418'); r.addColorStop(.62, '#3a0a0d'); r.addColorStop(1, '#180304'); g.fillStyle = r; g.fillRect(0, 0, QW, QH);
+    const im = new Image(); im.src = './assets/logo/logo-emblema-1x1.png'; await new Promise(ok => { im.onload = im.onerror = ok; }); if (im.width) g.drawImage(im, QW / 2 - 215, QH / 2 - 215, 430, 430); }
+  const QUEIMA = (() => { const h = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); }, sm = t => t * t * (3 - 2 * t);
+    const vn = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = sm(x - ix), fy = sm(y - iy); return lerp(lerp(h(ix, iy), h(ix + 1, iy), fx), lerp(h(ix, iy + 1), h(ix + 1, iy + 1), fx), fy); };
+    const N = QW * QH, d0 = new Float32Array(N), d1 = new Float32Array(N); let a0 = 9, b0 = -9, a1 = 9, b1 = -9;
+    for (let y = 0, i = 0; y < QH; y++) for (let x = 0; x < QW; x++, i++) { const n = .5 * vn(x / 90, y / 90) + .3 * vn(x / 34 + 7, y / 34 + 3) + .2 * vn(x / 11 + 19, y / 11 + 5);
+      d0[i] = Math.hypot(x - QW * .08, (y - QH * .8) * .8) / QH + (n - .5) * .5; d1[i] = Math.hypot(x - QW * .5, (y - QH * .46) * .7) / QH * .55 + n * .75;
+      a0 = Math.min(a0, d0[i]); b0 = Math.max(b0, d0[i]); a1 = Math.min(a1, d1[i]); b1 = Math.max(b1, d1[i]); }
+    for (let i = 0; i < N; i++) { d0[i] = (d0[i] - a0) / (b0 - a0); d1[i] = (d1[i] - a1) / (b1 - a1); }
+    return { d: [d0, d1], pg: pag.getContext('2d').getImageData(0, 0, QW, QH).data, g: qc.getContext('2d'), im: qc.getContext('2d').createImageData(QW, QH), W: QW, H: QH }; })();
   CN.telhadoDuasAguas(mapa.C, 13, 17, 14, 17, '#9a7850');   // telhado 3D de duas águas, de tábuas (o mesmo da cabana do lago)
   // v8 (Bruno: "taco, balde, gerador, galão e demais objetos com a escala errada, muito grande"): o catálogo monta toda malha de item em 1,94×
   // (pz.js itemModel), o que deixa o taco do chão com 1,86 m ao lado de um personagem de ~1,8 m. Aqui cada objeto fica com o MAIOR LADO em metros
@@ -147,12 +160,29 @@ export async function prepararAbertura() {
       <feComponentTransfer in="a" result="b">${f3(['r', 'g', 'b'].map(c => tab(can(c))))}</feComponentTransfer><feColorMatrix in="b" type="saturate" values="${K.sat}" result="c"/>
       <feComponentTransfer in="c" result="d">${f3(tab(celS))}</feComponentTransfer></filter></svg>`; }
   const FX = { chamas, brasa, fa: pontos(AB_N.fa, .075), vl: pontos(AB_N.vl, .13), mar: pontos(AB_N.mar, .05), fum: nuvem(10, '#807870'), vap: nuvem(4, '#cfd6e2'), halo: nuvem(3, '#ffa040', true) };
+  // v10 (Bruno, print marcado: "objetos ignorando a iluminação do cenário e as sombras"): o material de item do catálogo tem 20% de brilho próprio
+  // (pz.js material: emissive) e a parte do fogo na grade soma igual em todas as faces. Aqui cada objeto ganha material próprio: quase sem brilho
+  // próprio, fogo pela face (lado virado para a fogueira aceso, o outro na sombra, mesma cor/raio da grade) e uma sombra no chão, esticada para longe do fogo.
+  const AB_U = { uAbFogo: { value: new THREE.Vector3() }, uAbCor: { value: new THREE.Vector3() }, uAbR: { value: 6.5 } };
+  { const itemDe = Object.fromEntries(cena.objetos.map(o => [o.uid, o.item])), cx = new THREE.Box3(), v = new THREE.Vector3(), c = new THREE.Vector3(); mapa.C.G.updateMatrixWorld(true);
+    const mat = m => { const k = m.clone(); k.emissiveIntensity = .02; k.userData = { semLuz: true };
+      k.onBeforeCompile = sh => { Object.assign(sh.uniforms, AB_U); sh.fragmentShader = 'uniform vec3 uAbFogo; uniform vec3 uAbCor; uniform float uAbR;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', '{ vec3 Ld = uAbFogo + vViewPosition; float d = length(Ld); float q = clamp(1. - d / uAbR, 0., 1.); q = q * q * (3. - 2. * q); /* normais das malhas de item vêm invertidas (x espelhado no catálogo) */ outgoingLight += diffuseColor.rgb * uAbCor * q * (.22 + .78 * max(-dot(normalize(normal), Ld / d), 0.)); }\n#include <opaque_fragment>'); };
+      k.customProgramCacheKey = () => 'abobj'; return k; };
+    const sm = new THREE.MeshBasicMaterial({ map: ponto, color: '#000000', transparent: true, depthWrite: false, fog: false }); sm.userData.semLuz = true;
+    [...mapa.C.G.children].forEach(o => { if (!/^(objeto|modelo)\./.test(itemDe[o.userData.uid] || '')) return; let tem = false;
+      o.traverse(m => { if (m.isMesh && m.material && m.material.isMeshLambertMaterial) { m.material = mat(m.material); m.castShadow = m.receiveShadow = true; tem = true; } }); if (!tem) return;
+      cx.setFromObject(o); cx.getSize(v); cx.getCenter(c); if (cx.min.y > .2 || v.y < .015) return; const dx = c.x - AB.fogo[0], dz = c.z - AB.fogo[1], D = Math.hypot(dx, dz), q = clamp(1 - D / 7.5); if (q <= 0 || D < .2) return;
+      const pe = Math.max(.08, Math.min(v.x, v.z) * .5 + Math.max(v.x, v.z) * .5), L = clamp(v.y * D / .55, .06, 1.3), s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), sm.clone()); s.material.userData.semLuz = true; s.material.opacity = Math.sqrt(q);
+      s.rotation.set(-Math.PI / 2, 0, -Math.atan2(dz, dx)); s.scale.set(pe * 1.25 + L, pe * 1.25, 1); s.position.set(c.x + dx / D * L * .5, .012, c.z + dz / D * L * .5); s.renderOrder = 6; G.add(s); }); }
+  // v10 ("cabana com encontro de paredes feio/bugado"): esteio de tora nos quatro cantos do abrigo, por cima da emenda das paredes
+  { const cx = new THREE.Box3(), t = new THREE.Box3(); mapa.C.G.traverse(m => { if (m.isMesh && /^walls_logs/.test(m.userData.tile || '')) cx.union(t.setFromObject(m)); });
+    if (!cx.isEmpty()) { const pm = new THREE.MeshBasicMaterial({ color: '#4a3524' }); [[cx.min.x, cx.min.z], [cx.max.x, cx.min.z], [cx.min.x, cx.max.z], [cx.max.x, cx.max.z]].forEach(([x, z]) => { const e = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, cx.max.y + .04, 10), pm); e.position.set(x, cx.max.y / 2, z); G.add(e); }); } }
   const lu = CEU.CEUS['noite-lua'], ceu = CEU.texturaCeu(THREE, { ...lu, estrelas: 1, sol: { ...lu.sol, disco: 0, brilho: 0, halo: 0 } }, { largura: 4096 });   // céu de noite do canal (ceu.js), sem a lua dele: a lua é a de baixo, baixa, ao norte, por trás da mata
   const domo = new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), new THREE.MeshBasicMaterial({ map: ceu, side: THREE.BackSide, fog: false, toneMapped: false, depthTest: false, depthWrite: false })); ceu.mapping = THREE.UVMapping; domo.scale.x = -1; domo.renderOrder = -10; domo.frustumCulled = false; G.add(domo);
   const longe = new THREE.Mesh(new THREE.CircleGeometry(300, 40), new THREE.MeshBasicMaterial({ color: '#070c16', fog: false, toneMapped: false })); longe.rotation.x = -Math.PI / 2; longe.position.set(AB0 + 18, -.06, AB0 + 18); G.add(longe);
   const luaTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.2, 'rgba(255,255,255,1)'); r.addColorStop(.235, 'rgba(200,215,255,.42)'); r.addColorStop(.5, 'rgba(150,175,255,.13)'); r.addColorStop(1, 'rgba(120,150,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const luaS = new THREE.Sprite(new THREE.SpriteMaterial({ map: luaTex, color: '#eef2ff', transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: THREE.AdditiveBlending })); luaS.scale.setScalar(12); G.add(luaS);   // além do mapa: bruma até o horizonte, não o vazio preto   // céu numa cúpula em volta da câmera (o fundo da cena é do motor)
-  _AB = { cadeira, luzes, mapa, G, fogo, lua, frio, lamp, lamp2, LV, TL, ST, CN, lenha, vin, man, capaE, capaD, bichos, plantas, FX, domo, luaS, nevoa: new THREE.FogExp2('#16213a', .03) };
+  _AB = { cadeira, luzes, mapa, G, fogo, lua, frio, lamp, lamp2, LV, TL, ST, CN, lenha, vin, man, QUEIMA, AB_U, bichos, plantas, FX, domo, luaS, nevoa: new THREE.FogExp2('#16213a', .03) };
 }
 const AB_N = { fa: 110, vl: 48, mar: 8 };
 const AB_TAM = { baseballbat: .86, generator: .62, gascan_ground: .36, bucket: .32, cooler_ground: .5, huntingrifle: 1.1, toolbox_ground: .45, cookingpot: .3, mug_metal: .1, lantern_hurricane: .28, bag_duffel: .7,   // maior lado de cada objeto, em metros
@@ -163,6 +193,17 @@ const AB = { fogo: [AB0 + 20.1, AB0 + 21.1], ele: [AB0 + 20.1, AB0 + 23.1], lamp
   zs: [[[6, 19.3, 10.4, 0], [2, 16.9, 11.3, 9], [11, 25.6, 9.6, 17]], [[6, 22.4, 28.2, 0], [2, 18.6, 29.2, 9], [11, 24.4, 26.8, 17]]],   // zumbis [modelo, x, z, fase] por plano: parados entre as árvores, na borda da luz
   mato: [[17.1, 24.9, 1.3], [23.9, 25.3, 1.3], [12.3, 17.9, 1.2], [21.5, 10.8, 2.2], [25.6, 17.5, 1.8], [19.5, 26.8, 2.2], [24.5, 13.2, 1.6], [16.5, 22.6, 1.4], [25.4, 22.8, 1.4], [18.6, 12.0, 1.6], [22.8, 23.9, 1.2]],   // onde os vaga-lumes ficam: arbustos e beira da mata
   some1: [[22.45, 28.7]] };                                                           // árvore que taparia a câmera do plano geral
+// a queima do manual: m = 0 a capa toma a cena a partir da fogueira; m = 1 a capa queima em buracos e mostra o episódio. p = 0..1
+function abQueima(Q, m, p, f) { const d = Q.d[m], o = Q.im.data, pg = Q.pg, e = .07, lim = p * (1 + 2 * e) - e;
+  for (let i = 0, k = 0; i < d.length; i++, k += 4) { const v = m ? d[i] - lim : lim - d[i];
+    if (v <= 0) { o[k + 3] = 0; continue; } if (v >= e) { o[k] = pg[k]; o[k + 1] = pg[k + 1]; o[k + 2] = pg[k + 2]; o[k + 3] = 255; continue; }
+    const u = v / e; if (u < .3) { const w = u / .3; o[k] = 255; o[k + 1] = 200 + 40 * w; o[k + 2] = 90 + 60 * w; o[k + 3] = 110 + 145 * w; }   // a frente: brasa branca-amarela
+    else if (u < .62) { const w = (u - .3) / .32; o[k] = 255 - 40 * w; o[k + 1] = 240 - 170 * w; o[k + 2] = 150 - 140 * w; o[k + 3] = 255; }   // laranja
+    else { const w = (u - .62) / .38; o[k] = lerp(215, 22, w); o[k + 1] = lerp(70, 6, w); o[k + 2] = lerp(10, 4, w); o[k + 3] = 255; } }   // papel carbonizado, antes da capa
+  const g = Q.g; g.putImageData(Q.im, 0, 0); g.globalCompositeOperation = 'lighter';   // fagulhas soltas da borda, subindo
+  for (let i = 0; i < 46; i++) { const per = 16 + _R(i + 300) * 14, a = ((f + _R(i + 301) * per) % per) / per, x = _R(i + 302) * Q.W + Math.sin(f * .3 + i) * 8, y = (_R(i + 303) * 1.2 - a * .28) * Q.H, b = Math.sin(Math.PI * a) * Math.sin(Math.PI * clamp(p)) * .95, r = 1.2 + _R(i + 304) * 2.2;
+    g.fillStyle = `rgba(255,${150 + Math.round(_R(i + 305) * 80)},50,${b.toFixed(3)})`; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
+  g.globalCompositeOperation = 'source-over'; }
 function abVida(A, f, n) { const [fx, fz] = AB.fogo, X = A.FX, V = [.3, -.12], at = o => { o.geometry.attributes.position.needsUpdate = o.geometry.attributes.color.needsUpdate = true; };
   let p = X.fa.geometry.attributes.position.array, c = X.fa.geometry.attributes.color.array;                // faíscas: sobem tremendo, o vento leva, apagam no alto
   for (let i = 0; i < AB_N.fa; i++) { const per = 30 + _R(i) * 34, a = ((f + _R(i + 9) * per) % per) / per, h = a * (1.2 + _R(i + 3) * 3.0), b = Math.pow(1 - a, 1.4) * (.55 + .45 * Math.sin(f * 1.9 + i * 5.1));
@@ -192,7 +233,7 @@ export function aberturaFogueira(f, dur, ctx) {
   A.mapa.C.show(); A.G.visible = A.LV.visible = true; A.vin.style.display = 'block'; scene.fog = A.nevoa; light('dark'); A.nevoa.color.set(n ? '#0a101c' : '#0e1628'); A.nevoa.density = n ? .055 : .026; A.luzOn = true;   // céu de noite com lua (ceu.js) no lugar do fundo chapado
   const [fx, fz] = AB.fogo, [ex, ez] = AB.ele, treme = .5 * Math.sin(f * .9) + .3 * Math.sin(f * 2.3 + 1) + .2 * Math.sin(f * 4.1 + 2);
   A.ST.fire(fx, fz, f, { k: .8 }); document.getElementById('gl').style.filter = 'url(#abNoite)'; A.fogo.position.set(fx, .6, fz); const raio = n ? 0 : .3 * (Math.max(0, 1 - Math.abs(f - 9) / 2.5) + .6 * Math.max(0, 1 - Math.abs(f - 14) / 2));   // relâmpago ao longe no plano geral: dois clarões frios
-  A.luzes.fogo.set(f, fx, fz, .85); A.luzes.l1.set(f, AB.lamp[0], AB.lamp[1], .16); A.luzes.l2.set(f, AB.lamp2[0], AB.lamp2[1], .16); A.luzes.LM.ambiente(raio * .42).update(f);   // o relâmpago clareia a mata inteira por um instante
+  A.luzes.fogo.set(f, fx, fz, .85); { const lf = A.luzes.fogo, kk = (lf.brilho ?? 1) * .85 * (1 + .06 * treme); A.AB_U.uAbCor.value.set(lf.cor[0] * kk, lf.cor[1] * kk, lf.cor[2] * kk); } A.luzes.l1.set(f, AB.lamp[0], AB.lamp[1], .12); A.luzes.l2.set(f, AB.lamp2[0], AB.lamp2[1], .1); A.luzes.LM.ambiente(raio * .42).update(f);   // o relâmpago clareia a mata inteira por um instante
   hemi.intensity += raio * .5; sun.intensity += raio * 1.5;   // v7: cenário e modelos na MESMA luz (a grade do jogo: ambiente de noite + fogo + lampiões); nada de luz extra só nos modelos
   A.fogo.intensity = .3 + .09 * treme; A.frio.intensity = raio * 3;   // o ponto de luz do fogo fica só para a sombra e o volume dos modelos
   A.lamp.position.set(AB.lamp[0], 1.1, AB.lamp[1]); A.lamp.intensity = 0; A.lamp2.position.set(AB.lamp2[0], .85, AB.lamp2[1]); A.lamp2.intensity = 0;   // luz saindo pela porta do abrigo e o lampião do banco
@@ -205,16 +246,16 @@ export function aberturaFogueira(f, dur, ctx) {
   if (n === 0) { olho = { x: AB0 + lerp(23.3, 23.0, u), y: lerp(3.5, 3.25, u), z: AB0 + lerp(31.4, 30.8, u) }; alvo = { x: AB0 + 20.4, y: 1.35, z: AB0 + 18.8 }; fov = 44; }   // GERAL: do sul, entre as árvores; o abrigo num canto, a mata e a lua ao fundo
   else { const d = lerp(1.6, 1.48, u); olho = { x: fx - D.x * d + L.x * .55, y: .8, z: fz - D.z * d + L.z * .55 }; alvo = { x: ex - .3, y: 1.1, z: ez }; fov = 46; }   // FOGO: rente ao chão, por entre as chamas; atrás dele, a mata
   A.lua.position.set(ex - 2, 5, ez - 12); A.lua.target.position.set(ex, 0, ez); A.lua.intensity = .12 + raio * 4;   // luar vindo do norte, de onde a lua está no céu
-  ctx.cam(fx, fz, 6, 1); livre(olho, alvo, fov); A.TL.fpCamera(camP); A.domo.position.copy(camP.position); A.luaS.position.set(camP.position.x - .17 * 46, camP.position.y + .062 * 46, camP.position.z - .948 * 46); abVida(A, f, n);
-  // transição: o manual fecha sobre a cena (bate no último quadro) — abrir é com aberturaFogueira.fim()
-  const fc = clamp((f - (dur - AB_FECHA)) / (AB_FECHA - 2)), q = fc * fc * fc; A.man.style.display = fc > 0 ? 'block' : 'none';
-  A.capaE.style.transform = `translateX(${-100 * (1 - q)}%)`; A.capaD.style.transform = `translateX(${100 * (1 - q)}%)`; A.capaE.style.opacity = A.capaD.style.opacity = 1;
+  ctx.cam(fx, fz, 6, 1); livre(olho, alvo, fov); A.TL.fpCamera(camP); A.domo.position.copy(camP.position); camP.updateMatrixWorld(true); A.AB_U.uAbFogo.value.set(fx, .45, fz).applyMatrix4(camP.matrixWorldInverse.copy(camP.matrixWorld).invert()); A.luaS.position.set(camP.position.x - .17 * 46, camP.position.y + .062 * 46, camP.position.z - .948 * 46); abVida(A, f, n);
+  // transição: a capa do manual toma a cena queimando (cobre tudo no último quadro) — abrir é com aberturaFogueira.fim()
+  const fc = clamp((f - (dur - AB_FECHA)) / (AB_FECHA - 1)); A.man.style.display = fc > 0 ? 'block' : 'none'; if (fc > 0) abQueima(A.QUEIMA, 0, Math.pow(fc, 1.1), f);
+
 }
 // depois da abertura (ep3d.js chama a cada quadro com f = quadros desde o fim dela): o manual abre como livro e mostra o episódio; depois devolve o mundo
 aberturaFogueira.fim = f => { const A = _AB; if (!A) return; if (A.luzOn) { A.luzes.LM.desligar(); A.luzOn = false; }
   if (A.antes) { S.posClip = null; A.zcor.forEach(([x, c]) => x.color.copy(c)); A.antes.forEach(([m, v]) => { m.visible = v; }); A.antes = null; A.lenha.forEach(o => { o.visible = true; }); scene.fog = A.fog0; livre(null); A.CN.neblina(0, 0); A.mapa.C.G.visible = false; A.ST.FIRE.visible = false; A.vin.style.display = 'none'; document.getElementById('gl').style.filter = ''; }
-  const a = clamp(f / AB_ABRE), q = a * a * (3 - 2 * a); A.man.style.display = f >= 0 && a < 1 ? 'block' : 'none';
-  A.capaE.style.transform = `rotateY(${-104 * q}deg)`; A.capaD.style.transform = `rotateY(${104 * q}deg)`; A.capaE.style.opacity = A.capaD.style.opacity = a < .8 ? 1 : (1 - a) / .2; };
+  const a = clamp(f / AB_ABRE); A.man.style.display = f >= 0 && a < 1 ? 'block' : 'none'; if (f >= 0 && a < 1) abQueima(A.QUEIMA, 1, Math.pow(a, .85), f + 57); };
+
 aberturaFogueira.semSusto = true;   // ep3d.js: desliga a vinheta vermelha e o clarão do susto; build.py: troca scare.wav por abertura-fogueira.wav e não põe o logo solto por cima
 
 // ---------- moscas: pontos escuros em órbita, cada um no seu ritmo. zera() no começo de cada quadro ----------
