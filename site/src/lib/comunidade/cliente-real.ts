@@ -1,10 +1,10 @@
 'use client'
 // Modo real (S4): login e escrita direto no Supabase `manual-zomboid-comunidade`, protegidos por RLS e pelos limites no banco
 // (site/supabase/migrations). Carregado sob demanda: no modo prévia este arquivo nem baixa.
-// ATENÇÃO: só pode ser testado quando o projeto existir (configuracao.md §8). Os testes de ponta a ponta entram na S4.
+// Banco: migrações em site/supabase/migrations (aplicadas no projeto). Escrita só por função (RPC); o banco confere tudo.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { CONFIG } from '@/config/publico'
-import type { Imagem } from './tipos'
+import { CONFIG, imagensNoR2 } from '@/config/publico'
+import type { Imagem, Perfil } from './tipos'
 
 let sb: SupabaseClient | null = null
 export function supabase() {
@@ -42,14 +42,101 @@ export async function marcarMelhor(comentario: string) {
   const { error } = await supabase().rpc('marcar_melhor', { p_comentario: comentario })
   if (error) throw new Error(traduzir(error.message))
 }
-export async function denunciar(alvo: { topico?: string; comentario?: string }, motivo: string) {
-  const { error } = await supabase().from('denuncias').insert({ topico: alvo.topico ?? null, comentario: alvo.comentario ?? null, motivo })
+/** alvo: 't:<id>' tópico, 'c:<id>' resposta */
+export async function denunciar(alvo: string, motivo: string) {
+  const { error } = await supabase().rpc('denunciar', { p_alvo: alvo, p_motivo: motivo })
   if (error) throw new Error(traduzir(error.message))
 }
 
-/** Sobe uma imagem já comprimida (WebP) para o R2 pelo Worker do site, que confere o login. */
+// ---------- editar e apagar (só o autor; moderador apaga pelo mesmo caminho) ----------
+export async function editarTopico(id: string, dados: { titulo?: string; corpo?: string; categoria?: string }) {
+  const { error } = await supabase().rpc('editar_topico', { p_id: id, dados })
+  if (error) throw new Error(traduzir(error.message))
+}
+export async function editarComentario(id: string, corpo: string) {
+  const { error } = await supabase().rpc('editar_comentario', { p_id: id, p_corpo: corpo })
+  if (error) throw new Error(traduzir(error.message))
+}
+/** alvo: 't:<id>', 'c:<id>' ou 'tc:<id>' (comentário de tierlist) */
+export async function apagar(alvo: string) {
+  const { error } = await supabase().rpc('apagar', { p_alvo: alvo })
+  if (error) throw new Error(traduzir(error.message))
+}
+
+// ---------- conta ----------
+export async function editarPerfil(nome: string, bio: string) {
+  const { error } = await supabase().rpc('editar_perfil', { p_nome: nome, p_bio: bio })
+  if (error) throw new Error(traduzir(error.message))
+}
+/** LGPD: apaga login, perfil e votos; posts ficam como "[conta apagada]". */
+export async function apagarConta() {
+  const { error } = await supabase().rpc('apagar_conta')
+  if (error) throw new Error(traduzir(error.message))
+  await supabase().auth.signOut().catch(() => {})
+}
+
+// ---------- sino ----------
+export interface Notificacao { id: number; tipo: 'resposta' | 'melhor' | 'mencao'; lida: boolean; criado_em: string; topico: string | null; titulo: string | null; comentario: string | null; de: string | null }
+export async function notificacoes(): Promise<Notificacao[]> {
+  const { data } = await supabase().rpc('minhas_notificacoes', { p_limite: 30 })
+  return (data ?? []) as Notificacao[]
+}
+export async function marcarLidas(ids?: number[]) { await supabase().rpc('marcar_lidas', { p_ids: ids ?? null }) }
+/** tempo real: chama `aviso` quando chega notificação nova (o banco só manda as da própria pessoa, pela RLS) */
+export async function ouvirNotificacoes(aviso: () => void) {
+  const { data } = await supabase().auth.getSession()
+  const uid = data.session?.user.id
+  if (!uid) return () => {}
+  const canal = supabase().channel(`sino-${uid}`).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notificacoes', filter: `para=eq.${uid}` }, aviso).subscribe()
+  return () => { supabase().removeChannel(canal) }
+}
+
+// ---------- moderação (moderador e admin; o banco confere o papel) ----------
+export interface ItemFila { alvo: string; tipo: string; texto: string; estado: string; autor: string | null; suspenso: boolean | null; link: string; criado_em: string; fixado?: boolean; travado?: boolean; denuncias: string[] }
+export async function filaModeracao(): Promise<ItemFila[]> {
+  const { data, error } = await supabase().rpc('fila_moderacao')
+  if (error) throw new Error(traduzir(error.message))
+  return (data ?? []) as ItemFila[]
+}
+export type AcaoModeracao = 'publicar' | 'ocultar' | 'apagar' | 'fixar' | 'desafixar' | 'travar' | 'destravar' | 'ignorar'
+export async function moderar(alvo: string, acao: AcaoModeracao, motivo?: string) {
+  const { error } = await supabase().rpc('moderar', { p_alvo: alvo, p_acao: acao, p_motivo: motivo ?? null })
+  if (error) throw new Error(traduzir(error.message))
+}
+export async function suspender(usuario: string, dias: number, motivo?: string) {
+  const { error } = await supabase().rpc('suspender', { p_usuario: usuario, p_dias: dias, p_motivo: motivo ?? null })
+  if (error) throw new Error(traduzir(error.message))
+}
+export async function definirPapel(usuario: string, papel: Perfil['papel']) {
+  const { error } = await supabase().rpc('definir_papel', { p_usuario: usuario, p_papel: papel })
+  if (error) throw new Error(traduzir(error.message))
+}
+export async function logModeracao() {
+  const { data } = await supabase().rpc('log_recente', { p_limite: 50 })
+  return (data ?? []) as { quem: string | null; acao: string; alvo: string; motivo: string | null; quando: string }[]
+}
+export async function palavrasBloqueadas() {
+  const { data } = await supabase().from('palavras_bloqueadas').select('termo').order('termo')
+  return ((data ?? []) as { termo: string }[]).map((p) => p.termo)
+}
+export async function mudarPalavra(termo: string, ligar: boolean) {
+  const q = ligar ? supabase().from('palavras_bloqueadas').insert({ termo }) : supabase().from('palavras_bloqueadas').delete().eq('termo', termo)
+  const { error } = await q
+  if (error) throw new Error(traduzir(error.message))
+}
+
+/** Sobe uma imagem já comprimida (WebP, sem EXIF). R2 pelo Worker do site quando configurado; senão o Storage do Supabase
+ *  (bucket público "imagens": cada pessoa só grava na própria pasta, máx. 4 MB, só WebP; regras no banco). */
 export async function subirImagem(arquivo: Blob, alt: string, w: number, h: number): Promise<Imagem> {
   const { data } = await supabase().auth.getSession()
+  if (!imagensNoR2) {
+    const uid = data.session?.user.id
+    if (!uid) throw new Error('Entre de novo para enviar imagens.')
+    const caminho = `${uid}/${crypto.randomUUID()}.webp`
+    const { error } = await supabase().storage.from('imagens').upload(caminho, arquivo, { contentType: 'image/webp', cacheControl: '31536000', upsert: false })
+    if (error) throw new Error(error.message.includes('size') ? 'Imagem grande demais.' : 'A conexão caiu como a energia no dia 7. Tente de novo.')
+    return { url: supabase().storage.from('imagens').getPublicUrl(caminho).data.publicUrl, alt, w, h }
+  }
   const r = await fetch('/api/imagens', { method: 'POST', body: arquivo, headers: { 'content-type': 'image/webp', authorization: `Bearer ${data.session?.access_token ?? ''}` } })
   if (!r.ok) throw new Error(r.status === 413 ? 'Imagem grande demais.' : 'A conexão caiu como a energia no dia 7. Tente de novo.')
   const { url } = (await r.json()) as { url: string }
@@ -63,6 +150,12 @@ function traduzir(m: string) {
   if (m.includes('links_conta_nova')) return 'Contas com menos de 1 dia ainda não podem postar links.'
   if (m.includes('suspenso')) return 'Sua conta está suspensa.'
   if (m.includes('travado')) return 'Este tópico foi travado por um moderador.'
+  if (m.includes('sem_permissao') || m.includes('permission denied')) return 'Você não tem permissão para isso.'
+  if (m.includes('imagem_de_fora')) return 'Imagem precisa ser enviada pelo site.'
+  if (m.includes('sem_usuario')) return 'Escolha seu nome de usuário primeiro.'
+  if (m.includes('nome_grande')) return 'Nome grande demais (máx. 40).'
+  if (m.includes('topico_inexistente')) return 'Esse tópico não existe mais.'
+  if (m.includes('duplicate')) return 'Isso já existe.'
   return 'A conexão caiu como a energia no dia 7. Tente de novo.'
 }
 
@@ -74,6 +167,15 @@ export async function sincronizarConta(): Promise<import('./tipos').Perfil | nul
   const { data: p } = await supabase().from('perfis').select('usuario,nome,avatar_url,bio,papel,criado_em').eq('id', uid).maybeSingle()
   if (!p) return null
   return { usuario: p.usuario ?? '', nome: p.nome ?? '', avatar: p.avatar_url, bio: p.bio ?? '', papel: p.papel, criadoEm: p.criado_em }
+}
+/** Brabos que a pessoa já deu (o contador do servidor já conta com eles): 't:<id>', 'c:<id>', 'tl:<slug>', 'tc:<id>' */
+export async function meusBrabos(): Promise<Record<string, true>> {
+  const { data } = await supabase().from('votos').select('topico,comentario').limit(2000)
+  const r: Record<string, true> = {}
+  for (const v of (data ?? []) as { topico: string | null; comentario: string | null }[]) r[v.topico ? `t:${v.topico}` : `c:${v.comentario}`] = true
+  const { data: ap } = await supabase().from('tierlist_apoios').select('alvo').limit(2000)
+  for (const a of (ap ?? []) as { alvo: string }[]) r[a.alvo] = true
+  return r
 }
 
 // ---------- tierlists (migração 20261125000000_tierlists.sql) ----------

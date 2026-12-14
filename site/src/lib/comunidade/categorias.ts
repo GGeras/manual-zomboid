@@ -2,6 +2,7 @@
 export interface Categoria { slug: string; nome: string; curto: string; cor: string; icone: string; descricao: string }
 
 export const CATEGORIAS: Categoria[] = [
+  { slug: 'videos', nome: 'Shorts do canal', curto: 'Shorts', cor: '#FF6F91', icone: 'itens/Item_Flashlight', descricao: 'Cada Short novo abre a discussão aqui, sozinho.' },
   { slug: 'duvida', nome: 'Dúvida', curto: 'Dúvida', cor: '#FFB020', icone: 'itens/Item_Notebook', descricao: 'Pergunte. O autor marca a melhor resposta.' },
   { slug: 'minha-base', nome: 'Minha base', curto: 'Base', cor: '#8FE04A', icone: 'itens/Item_Hammer', descricao: 'Mostre onde você se trancou.' },
   { slug: 'como-morri', nome: 'Como morri', curto: 'Como morri', cor: '#FF3D55', icone: 'moodles/Mood_Dead', descricao: 'Histórias de quem não voltou.' },
@@ -13,6 +14,8 @@ export const CATEGORIAS: Categoria[] = [
   { slug: 'off-topic', nome: 'Off-topic', curto: 'Off-topic', cor: '#A39C8A', icone: 'moodles/Mood_Bored', descricao: 'Tédio também é um moodle.' },
 ]
 export const categoria = (slug: string) => CATEGORIAS.find((c) => c.slug === slug)
+/** categorias em que qualquer pessoa posta (a dos Shorts é aberta sozinha pelo canal) */
+export const CATEGORIAS_POSTAVEIS = CATEGORIAS.filter((c) => c.slug !== 'videos')
 
 /** Builds para o campo opcional do tópico. Os nomes dos modos só entram quando estiverem em info-validada/nomes-ptbr.md. */
 export const BUILDS = ['B42.22', 'B42.21', 'B42.20', 'B42 (outra)', 'B41']

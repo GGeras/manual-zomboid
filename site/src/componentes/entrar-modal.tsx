@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { comunidadeAtiva } from '@/config/publico'
+import { CONFIG, comunidadeAtiva } from '@/config/publico'
 import { criarContaTeste, USUARIO_OK } from '@/lib/comunidade/local'
 import { Discord, Email, Fechar, Google } from './icones'
 
@@ -13,6 +13,23 @@ export function EntrarModal({ fechar, motivo }: { fechar: () => void; motivo?: s
   const [enviando, setEnviando] = useState(false)
 
   useEffect(() => { ref.current?.showModal() }, [])
+  // Anti-spam (Cloudflare Turnstile) no cadastro por e-mail, quando a chave pública existir. O Supabase confere o token.
+  const chaveTurnstile = comunidadeAtiva ? CONFIG.comunidade.turnstileSiteKey : null
+  const caixaTs = useRef<HTMLDivElement>(null)
+  const [tokenTs, setTokenTs] = useState<string | null>(null)
+  useEffect(() => {
+    if (!chaveTurnstile || !email.includes('@')) return
+    type TS = { render: (el: HTMLElement, o: Record<string, unknown>) => string; remove: (id: string) => void }
+    const w = window as unknown as { turnstile?: TS }
+    let id: string | null = null
+    const montar = () => { if (caixaTs.current && w.turnstile && !id) id = w.turnstile.render(caixaTs.current, { sitekey: chaveTurnstile, theme: 'dark', language: 'pt-br', callback: (t: string) => setTokenTs(t), 'expired-callback': () => setTokenTs(null) }) }
+    if (w.turnstile) montar()
+    else if (!document.getElementById('turnstile-js')) {
+      const sc = document.createElement('script'); sc.id = 'turnstile-js'; sc.async = true
+      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.onload = montar; document.head.appendChild(sc)
+    } else document.getElementById('turnstile-js')!.addEventListener('load', montar)
+    return () => { if (id && w.turnstile) w.turnstile.remove(id) }
+  }, [chaveTurnstile, email.includes('@')]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function provedor(p: 'discord' | 'google') {
     if (!comunidadeAtiva) return setAviso('Login com Discord e Google chega em breve. Por enquanto, crie uma conta aqui embaixo.')
@@ -24,9 +41,10 @@ export function EntrarModal({ fechar, motivo }: { fechar: () => void; motivo?: s
   async function porEmail(e: React.FormEvent) {
     e.preventDefault()
     if (!comunidadeAtiva) return setAviso('O link por e-mail chega quando a Comunidade abrir.')
+    if (chaveTurnstile && !tokenTs) return setAviso('Confirme que você não é um zumbi (caixinha acima).')
     setEnviando(true)
     const { entrarEmail } = await import('@/lib/comunidade/cliente-real')
-    const { error } = await entrarEmail(email)
+    const { error } = await entrarEmail(email, tokenTs ?? undefined)
     setEnviando(false)
     setAviso(error ? 'Não deu para mandar o link. Confira o e-mail e tente de novo.' : 'Pronto. Abra o link que chegou no seu e-mail.')
   }
@@ -55,6 +73,7 @@ export function EntrarModal({ fechar, motivo }: { fechar: () => void; motivo?: s
           <input id="entrar-email" type="email" required autoComplete="email" placeholder="ou receba um link no e-mail" value={email} onChange={(e) => setEmail(e.target.value)} className="campo !py-2.5 text-sm" />
           <button className="botao botao-contorno !min-h-0 shrink-0 !px-3" aria-label="Mandar link por e-mail" disabled={enviando}><Email /></button>
         </form>
+        {chaveTurnstile && email.includes('@') && <div ref={caixaTs} className="mt-3 min-h-[65px]" />}
 
         {!comunidadeAtiva && (
           <form onSubmit={contaTeste} className="mt-5 rounded-xl border border-dashed border-alerta/40 bg-alerta/[.04] p-4">

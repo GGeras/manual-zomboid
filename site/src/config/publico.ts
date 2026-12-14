@@ -7,7 +7,7 @@ export interface ConfigPublica {
   youtube: { canalId: T; handle: T }
   discord: { servidorId: T; convite: T; appId?: T; canais?: Partial<Record<'jogarJunto' | 'dicas' | 'bases' | 'regras', string>> }
   redes: { instagram: T; tiktok: T; threads: T; facebook: T }
-  comunidade: { supabaseUrl: T; supabaseChavePublica: T; turnstileSiteKey: T }
+  comunidade: { supabaseUrl: T; supabaseChavePublica: T; turnstileSiteKey: T; aberta?: boolean }
   central: { supabaseUrl: string; supabaseChavePublica: string }
   legal: { emailContato: T; idadeMinima: number | null }
 }
@@ -35,5 +35,11 @@ export const discord = {
   /** link direto para um canal (abre no app do Discord; quem ainda não entrou no servidor vê o convite primeiro) */
   canal: (c: 'jogarJunto' | 'dicas' | 'bases' | 'regras') => (cfg.discord.servidorId && cfg.discord.canais?.[c] ? `https://discord.com/channels/${cfg.discord.servidorId}/${cfg.discord.canais[c]}` : null),
 }
-/** Comunidade "de verdade" só quando o projeto Supabase dela existir. Até lá: modo prévia (dados de exemplo, nada salvo no servidor). */
-export const comunidadeAtiva = Boolean(cfg.comunidade.supabaseUrl && cfg.comunidade.supabaseChavePublica)
+/** Comunidade "de verdade" só com o projeto Supabase ligado E aberta (logins configurados: configuracao.md §8).
+ *  Até lá: modo prévia (dados de exemplo, nada salvo no servidor). Para testar o modo real no PC, antes do `npm run dev`:
+ *  NEXT_PUBLIC_COMUNIDADE_REAL=1 (só funciona com URL e chave preenchidas). */
+export const comunidadeAtiva = Boolean(cfg.comunidade.supabaseUrl && cfg.comunidade.supabaseChavePublica && (cfg.comunidade.aberta || process.env.NEXT_PUBLIC_COMUNIDADE_REAL === '1'))
+/** Imagens: R2 (img.<domínio>) quando configurado; senão o Storage do próprio Supabase da Comunidade. */
+export const imagensNoR2 = Boolean(cfg.site.dominioImagens)
+/** Perfil do canal (autor dos tópicos automáticos de cada Short). */
+export const USUARIO_CANAL = 'manualzomboid'

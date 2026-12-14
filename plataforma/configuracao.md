@@ -87,8 +87,11 @@ A Comunidade precisa do domínio: login com Google, imagens (`img.<dominio>`) e 
 
 ## 8. Comunidade: contas, imagens e anti-spam (etapa S4)
 Especificação: `plataforma/site.md`.
-- [ ] **Projeto Supabase novo** `manual-zomboid-comunidade` (separado da Central, grátis). Diga "pode criar" ao Claude: ele cria pelo conector.
-  - O plano grátis permite 2 projetos ativos. Se já tiver outro, avise.
+- [x] **Projeto Supabase** `manual-zomboid-comunidade` (ref `uzwfsaclfisywijoqppq`, conta do Bruno): ativo, migrações aplicadas, URL e chave pública em `site/config.publico.json` (14/12).
+  - Plano grátis **pausa o projeto depois de 7 dias sem uso**: até abrir, o Claude reativa pelo conector quando precisar.
+  - **Abrir a Comunidade** (sai do modo prévia): depois do login Discord/Google e do SMTP, `comunidade.aberta: true` em `site/config.publico.json`. Testar antes no PC: `NEXT_PUBLIC_COMUNIDADE_REAL=1` antes do `npm run dev`.
+  - Depois que Jose e Bruno entrarem pela 1ª vez: o Claude marca os dois como `admin` (`update perfis set papel='admin' where usuario in (...)`). Moderadores: pelo painel `/comunidade/moderacao`.
+  - Redirect URLs (Supabase > Authentication > URL Configuration): `https://manualzomboid.site/comunidade/entrar/callback` e o do endereço `*.workers.dev`.
 - [ ] **Login com Discord** (usa o mesmo app do 6.3):
   - Developer Portal > OAuth2 > Redirects > adicionar `https://<ref-do-projeto-comunidade>.supabase.co/auth/v1/callback` (o Claude passa o `<ref>`).
   - 📋 Client ID e 🔒 Client Secret → Supabase (projeto comunidade) > Authentication > Providers > **Discord**.
@@ -102,7 +105,8 @@ Especificação: `plataforma/site.md`.
 - [ ] **Anti-spam (Cloudflare Turnstile)**: Cloudflare > Turnstile > Add widget > domínio do site > modo Managed.
   - 📋 Site Key: manda no chat.
   - 🔒 Secret Key → Supabase (projeto comunidade) > Authentication > Attack Protection > **CAPTCHA** > Turnstile.
-- [ ] **Imagens (Cloudflare R2)**: Cloudflare > R2 > ativar.
+- [ ] **Aviso no Discord dos tópicos em alta**: webhook do canal → Supabase comunidade > SQL: `update ajustes set valor = '<url>' where chave = 'discord_webhook'` (ou peça ao Claude e cole a URL só no painel). Nunca no repo.
+- [ ] **Imagens (Cloudflare R2)** — opcional: sem ele as imagens ficam no Storage do Supabase (1 GB grátis). Cloudflare > R2 > ativar.
   - Pede cartão cadastrado, mas é grátis até 10 GB e sem custo de banda.
   - Depois avise: o Claude cria o bucket e liga `img.<dominio>`.
   - Confira se o token `CLOUDFLARE_API_TOKEN` tem a permissão **Workers R2 Storage: Edit**. Se não tiver, edite o token e adicione.
