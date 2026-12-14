@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { comunidadeAtiva } from '@/config/publico'
-import type { AcaoModeracao, ItemFila } from '@/lib/comunidade/cliente-real'
+import type { AcaoModeracao, ItemFila, Metricas } from '@/lib/comunidade/cliente-real'
 import { useConta } from '@/lib/comunidade/local'
 import { cx, tempoRelativo } from '@/lib/util'
 
@@ -17,12 +17,14 @@ export default function Moderacao() {
   const [fila, setFila] = useState<ItemFila[] | null>(null)
   const [log, setLog] = useState<Log>([])
   const [palavras, setPalavras] = useState<string[]>([])
+  const [numeros, setNumeros] = useState<Metricas | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const ehMod = Boolean(conta && conta.papel !== 'usuario')
 
   const carregar = useCallback(async () => {
     const r = await real()
     try { const [f, l, p] = await Promise.all([r.filaModeracao(), r.logModeracao(), r.palavrasBloqueadas()]); setFila(f); setLog(l); setPalavras(p) } catch (x) { setMsg((x as Error).message) }
+    r.metricas(30).then(setNumeros).catch(() => {})
   }, [])
   useEffect(() => { if (comunidadeAtiva && ehMod) carregar() }, [ehMod, carregar])
 
@@ -57,6 +59,7 @@ export default function Moderacao() {
       <p className="hud text-vivo">Comunidade</p>
       <h1 className="titulo mt-1 text-4xl">Moderação</h1>
       {msg && <p role="status" className="mt-3 rounded-lg bg-white/[.04] p-3 text-sm text-osso-2">{msg}</p>}
+      {numeros && <PainelMetricas m={numeros} />}
 
       <section className="mt-8" aria-labelledby="fila-t">
         <h2 id="fila-t" className="text-lg font-extrabold">Fila {fila && <span className="font-mono text-sm text-apagado">({fila.length})</span>}</h2>
@@ -131,5 +134,33 @@ function Aviso({ titulo, texto }: { titulo: string; texto: string }) {
       <p className="mt-3 text-osso-2">{texto}</p>
       <Link href="/comunidade" className="botao botao-contorno mt-6">Voltar para a Comunidade</Link>
     </div>
+  )
+}
+
+/** As metas do lançamento (site.md §7), últimos 30 dias. Verde = na meta. */
+function PainelMetricas({ m }: { m: Metricas }) {
+  const itens: { nome: string; valor: number | null; meta: number; sufixo: string; dica: string }[] = [
+    { nome: 'Contas que postam em 7 dias', valor: m.postam_7d, meta: m.metas.postam_7d, sufixo: '%', dica: 'contas com 7+ dias que postaram na 1ª semana' },
+    { nome: 'Tópicos novos por semana', valor: m.topicos_semana, meta: m.metas.topicos_semana, sufixo: '', dica: 'sem contar os dos Shorts' },
+    { nome: 'Tópicos com resposta em 24 h', valor: m.resposta_24h, meta: m.metas.resposta_24h, sufixo: '%', dica: 'resposta de outra pessoa' },
+    { nome: 'Voltam em 7 dias', valor: m.voltam_7d, meta: m.metas.voltam_7d, sufixo: '%', dica: 'fizeram algo de novo em outro dia da 1ª semana' },
+  ]
+  return (
+    <section aria-labelledby="metricas-t" className="mt-8">
+      <h2 id="metricas-t" className="text-lg font-extrabold">Metas do lançamento <span className="font-mono text-sm text-apagado">(últimos {m.dias} dias · {m.contas_novas} contas novas)</span></h2>
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {itens.map((i) => {
+          const ok = i.valor != null && i.valor >= i.meta
+          return (
+            <li key={i.nome} title={i.dica} className="rounded-xl border border-borda bg-chao p-4">
+              <p className="text-xs font-semibold text-osso-2">{i.nome}</p>
+              <p className={cx('mt-1 font-mono text-3xl font-extrabold tabular-nums', i.valor == null ? 'text-apagado' : ok ? 'text-vivo' : 'text-alerta')}>{i.valor == null ? '—' : `${i.valor}${i.sufixo}`}</p>
+              <p className="text-xs text-apagado">meta ≥ {i.meta}{i.sufixo}</p>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="mt-2 text-xs text-apagado">Total: {m.base.contas} contas · {m.base.topicos} tópicos · {m.base.respostas} respostas · {m.base.tierlist_votos} votos em tierlist. Visitantes que criam conta: no Cloudflare Web Analytics.</p>
+    </section>
   )
 }

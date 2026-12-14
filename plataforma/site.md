@@ -122,6 +122,14 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 - **Turnstile** no link por e-mail (quando a Site Key existir).
 - Pendente: e-mail de resumo semanal (opcional).
 
+### Lançamento (etapa S7, parte de código — 14/12)
+- **Cartão de compartilhamento** gerado na hora para cada tópico e tierlist (título, categoria, autor, Brabos e respostas; tierlist com as faixas S+ a A): aparece ao colar o link no WhatsApp, Discord, X.
+- **Rascunho automático** no editor de tópico (título, texto, categoria, build, dia, episódio) e nas respostas: salvo no navegador por 7 dias, sem as imagens; aviso "Rascunho salvo" e "Descartar".
+- **Guia → Comunidade**: cada guia mostra os tópicos do mesmo episódio (o do Short e as dúvidas das pessoas), lidos na hora.
+- **Métricas do §7 no banco** (`metricas(dias)`): no painel de moderação e para a Central (service_role).
+- **App instalável** (PWA): manifest, ícones (normal, maskable e iPhone), atalhos (Comunidade, Criar tópico, Guias) e service worker leve (páginas: rede primeiro, sem rede a cópia ou `/offline`; nunca Supabase nem API).
+- **Desempenho**: a horda 3D só roda com placa de vídeo de verdade; sem GPU (renderização por software) fica a abertura estática.
+
 ### Não fazer (nem na v2)
 Chat, mensagem privada, voto negativo, seguidores, sub-fóruns criados por usuário, vídeo hospedado no site (só link do YouTube), áudio do jogo.
 
@@ -189,4 +197,4 @@ Chat, mensagem privada, voto negativo, seguidores, sub-fóruns criados por usuá
 | tópicos com resposta em 24 h | ≥ 70 % |
 | quem volta em 7 dias | ≥ 25 % |
 
-Os números entram no relatório quinzenal da Central (C5).
+Os números entram no relatório quinzenal da Central (C5): função `metricas(30)` do banco da Comunidade (service_role), também no painel `/comunidade/moderacao`. "Visitantes que criam conta" vem do Web Analytics; "quem volta" conta ação (post, resposta, Brabo, voto), não visita.

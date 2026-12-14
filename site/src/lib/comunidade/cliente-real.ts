@@ -115,6 +115,13 @@ export async function logModeracao() {
   const { data } = await supabase().rpc('log_recente', { p_limite: 50 })
   return (data ?? []) as { quem: string | null; acao: string; alvo: string; motivo: string | null; quando: string }[]
 }
+/** Métricas do lançamento (site.md §7). Percentuais 0–100; null = ainda sem base para medir. */
+export interface Metricas { dias: number; contas_novas: number; postam_7d: number | null; topicos_semana: number; resposta_24h: number | null; voltam_7d: number | null; base: { contas: number; topicos: number; respostas: number; tierlist_votos: number }; metas: Record<'postam_7d' | 'topicos_semana' | 'resposta_24h' | 'voltam_7d', number> }
+export async function metricas(dias = 30): Promise<Metricas> {
+  const { data, error } = await supabase().rpc('metricas', { p_dias: dias })
+  if (error) throw new Error(traduzir(error.message))
+  return data as Metricas
+}
 export async function palavrasBloqueadas() {
   const { data } = await supabase().from('palavras_bloqueadas').select('termo').order('termo')
   return ((data ?? []) as { termo: string }[]).map((p) => p.termo)

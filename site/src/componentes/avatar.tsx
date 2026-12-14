@@ -14,7 +14,7 @@ export function Avatar({ perfil, tamanho = 28 }: { perfil: Pick<Perfil, 'usuario
     return <img src={perfil.avatar} alt="" style={estilo} className="shrink-0 rounded-full object-cover" referrerPolicy="no-referrer" />
   const c = cor(perfil.usuario)
   return (
-    <span aria-hidden style={{ ...estilo, background: `${c}22`, color: c, borderColor: `${c}55`, fontSize: tamanho * 0.42 }}
+    <span aria-hidden style={{ ...estilo, background: `${c}3d`, color: '#f4efe6', borderColor: `${c}80`, fontSize: tamanho * 0.42 }}
       className="grid shrink-0 place-items-center rounded-full border font-mono font-extrabold uppercase">
       {perfil.usuario.slice(0, 2)}
     </span>

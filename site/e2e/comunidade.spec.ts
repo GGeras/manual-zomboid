@@ -1,6 +1,6 @@
 // Fluxo completo da Comunidade no modo prévia: cadastro, postar com imagem, comentar com menção, Brabo,
 // editar e apagar a própria resposta, editar o tópico, denunciar, perfil (bio, selo) e apagar o tópico.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import zlib from 'node:zlib'
 
 /** PNG sólido gerado na hora (sem arquivo no repo) */
@@ -11,6 +11,16 @@ function png(w = 64, h = 48) {
   const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2
   const linhas = Buffer.alloc((w * 3 + 1) * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) linhas.set([140, 224, 74], y * (w * 3 + 1) + 1 + x * 3)
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bloco('IHDR', ihdr), bloco('IDAT', zlib.deflateSync(linhas)), bloco('IEND', Buffer.alloc(0))])
+}
+
+/** abre um menu e clica no item; tenta de novo se o clique caiu antes da página hidratar */
+async function menu(page: Page, botao: Locator, item: string | RegExp | null) {
+  const alvo = item == null ? page.getByRole('menuitem').first() : page.getByRole('menuitem', { name: item })
+  await expect(async () => {
+    if (!(await alvo.isVisible())) await botao.click()
+    await expect(alvo).toBeVisible({ timeout: 2000 })
+  }).toPass({ timeout: 30_000 })
+  await alvo.click()
 }
 
 async function entrar(page: Page, usuario: string) {
@@ -52,20 +62,17 @@ test('cadastro, post com imagem, resposta, Brabo, editar, denunciar, perfil e ap
   await expect(brabo).toHaveAttribute('aria-pressed', 'true')
 
   // --- editar a própria resposta
-  await resposta.getByLabel('Mais ações da resposta').click()
-  await page.getByRole('menuitem', { name: 'Editar' }).click()
+  await menu(page, resposta.getByLabel('Mais ações da resposta'), 'Editar')
   await page.getByRole('textbox', { name: 'Editar resposta' }).fill('Resposta editada pelo teste')
   await page.getByRole('button', { name: 'Salvar' }).click()
   await expect(page.getByText('Resposta editada pelo teste')).toBeVisible()
 
   // --- apagar a resposta
-  await page.locator('article').filter({ hasText: 'Resposta editada pelo teste' }).last().getByLabel('Mais ações da resposta').click()
-  await page.getByRole('menuitem', { name: 'Apagar' }).click()
+  await menu(page, page.locator('article').filter({ hasText: 'Resposta editada pelo teste' }).last().getByLabel('Mais ações da resposta'), 'Apagar')
   await expect(page.getByText('Resposta editada pelo teste')).toHaveCount(0)
 
   // --- editar o tópico
-  await page.getByLabel('Mais ações do tópico').click()
-  await page.getByRole('menuitem', { name: 'Editar' }).click()
+  await menu(page, page.getByLabel('Mais ações do tópico'), 'Editar')
   await page.getByRole('dialog').locator('input').first().fill('Teste automático: título editado')
   await page.getByRole('dialog').getByRole('button', { name: 'Salvar' }).click()
   await expect(page.getByRole('heading', { name: 'Teste automático: título editado' })).toBeVisible()
@@ -73,8 +80,7 @@ test('cadastro, post com imagem, resposta, Brabo, editar, denunciar, perfil e ap
   // --- denunciar um tópico de exemplo
   const meuTopico = page.url()
   await page.goto('/comunidade/t/mordida-sempre-infecta')
-  await page.getByRole('button', { name: 'Denunciar' }).first().click()
-  await page.getByRole('menuitem').first().click()
+  await menu(page, page.getByRole('button', { name: 'Denunciar' }).first(), null)
   await expect(page.getByText('Denunciado').first()).toBeVisible()
 
   // --- perfil: bio e selo
@@ -86,8 +92,7 @@ test('cadastro, post com imagem, resposta, Brabo, editar, denunciar, perfil e ap
 
   // --- apagar o tópico
   await page.goto(meuTopico)
-  await page.getByLabel('Mais ações do tópico').click()
-  await page.getByRole('menuitem', { name: 'Apagar' }).click()
+  await menu(page, page.getByLabel('Mais ações do tópico'), 'Apagar')
   await page.waitForURL(/\/comunidade$/)
   await expect(page.getByText('Teste automático: título editado')).toHaveCount(0)
 })
@@ -101,4 +106,30 @@ test('apagar a conta de teste limpa tudo', async ({ page }) => {
   await page.getByRole('button', { name: 'Apagar conta para sempre' }).click()
   await page.waitForURL(/\/comunidade$/)
   await expect(page.getByRole('button', { name: 'Entrar', exact: true }).first()).toBeVisible()
+})
+
+test('rascunho do tópico volta depois de recarregar e some ao descartar', async ({ page }) => {
+  await page.goto('/comunidade/novo')
+  await page.locator('#titulo').fill('Rascunho que não pode sumir')
+  await expect(page.getByText('Rascunho salvo neste navegador')).toBeVisible()
+  await page.reload()
+  await expect(page.locator('#titulo')).toHaveValue('Rascunho que não pode sumir')
+  await page.getByRole('button', { name: 'Descartar' }).click()
+  await expect(page.locator('#titulo')).toHaveValue('')
+  await page.reload()
+  await expect(page.locator('#titulo')).toHaveValue('')
+})
+
+test('cartões de compartilhamento, manifest e discussões do Guia', async ({ page, request }) => {
+  for (const url of ['/comunidade/t/mordida-sempre-infecta/opengraph-image', '/comunidade/tierlists/armas-corpo-a-corpo/opengraph-image']) {
+    const r = await request.get(url)
+    expect(r.status(), url).toBe(200)
+    expect(r.headers()['content-type']).toContain('image/png')
+    expect((await r.body()).length).toBeGreaterThan(10_000)
+  }
+  const m = await (await request.get('/manifest.webmanifest')).json()
+  expect(m.display).toBe('standalone')
+  expect(m.icons.some((i: { purpose?: string }) => i.purpose === 'maskable')).toBe(true)
+  await page.goto('/guias/ferimentos-e-infeccao')
+  await expect(page.getByRole('heading', { name: 'Na Comunidade' })).toBeVisible()
 })

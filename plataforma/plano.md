@@ -43,7 +43,7 @@ Especificação completa (landing, guias, **Comunidade estilo Reddit**, padrão 
 | **S4b** 🟡 interface pronta em modo prévia | **Tierlists**: 3 oficiais (S+ a D), voto sem data limite, anônimo ou com nome (padrão no perfil), quem votou (só logado), comentários com respostas, sugestões da comunidade votáveis | migração `20261125000000_tierlists.sql` (junto com a S4) | — |
 | **S5** 🟡 código e banco prontos (14/12), valem quando a Comunidade abrir | **Comunidade v2**: editar/apagar, sino, menções, tópico automático por Short, aviso no Discord, painel de moderação no site, selos, apagar conta | webhook do Discord (em `ajustes`) | Jose |
 | **S6** | Atualizações do Zomboid (só aprovadas na Central) | nada | — |
-| **S7** | lançamento: Lighthouse ≥ 90, Android/iPhone/desktop, Web Analytics, 15–20 tópicos semente | Cloudflare Web Analytics | Jose + Bruno |
+| **S7** 🟡 parte de código feita (14/12: cartão de compartilhamento, rascunho, PWA, métricas, Lighthouse) | lançamento: Lighthouse ≥ 90, Android/iPhone/desktop, Web Analytics, 15–20 tópicos semente | Cloudflare Web Analytics | Jose + Bruno |
 | **S8** | futuro: newsletter, bot do Discord | Resend (já existe); bot do Discord | Jose |
 
 - Nenhuma chave entra no git nem no chat: vai direto para Supabase, GitHub Secrets ou Cloudflare.

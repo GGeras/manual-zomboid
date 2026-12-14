@@ -34,4 +34,6 @@ npm run preview    # build do Worker + runtime da Cloudflare local (http://local
 ## Modo prévia da Comunidade
 Enquanto `comunidade.aberta` não for `true` em `config.publico.json`, a Comunidade roda com tópicos de exemplo e tudo o que a pessoa faz (conta de teste, votos, tópicos com imagem, respostas, editar/apagar, denúncias) fica **só no navegador dela**. URL e chave pública do Supabase já estão preenchidas; abrir = logins configurados (`plataforma/configuracao.md` §8) + `aberta: true`.
 - Testar o modo real no PC: `NEXT_PUBLIC_COMUNIDADE_REAL=1` antes do `npm run dev` (Git Bash: `NEXT_PUBLIC_COMUNIDADE_REAL=1 npm run dev`).
+- App instalável: `src/app/manifest.ts` + `public/sw.js` (ligado só no build de produção); ícones gerados pelo `npm run assets`.
+- Cartão de compartilhamento: `opengraph-image.tsx` em `comunidade/t/[id]` e `comunidade/tierlists/[slug]` (molde em `src/lib/og/cartao.tsx`).
 - Testes de ponta a ponta (modo prévia): `npm run e2e` (Playwright; no PC usa o Chrome instalado; no CI roda em todo PR).

@@ -7,13 +7,15 @@ import { BUILDS, CATEGORIAS_POSTAVEIS as CATEGORIAS } from '@/lib/comunidade/cat
 import type { ImagemPronta } from '@/lib/comunidade/imagens'
 import { ErroEspaco, mudar, novoId, USUARIO_OK, useConta, useLocal } from '@/lib/comunidade/local'
 import type { Topico } from '@/lib/comunidade/tipos'
+import { apagarRascunho, lerRascunho, useRascunho } from '@/lib/comunidade/rascunho'
 import { cx } from '@/lib/util'
 import { Jogo } from '../icones'
 import { CampoTexto } from './campo-texto'
 import { SeletorImagens } from './seletor-imagens'
 
 const EntrarModal = dynamic(() => import('../entrar-modal').then((m) => m.EntrarModal), { ssr: false })
-const RASCUNHO = 'mz-rascunho-topico'
+const RASCUNHO = 'topico'
+type Rascunho = { titulo: string; corpo: string; categoria: string; build: string; dia: string; episodio: string }
 const MAX_TITULO = 120
 
 export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: { categoriaInicial?: string; episodioInicial?: string; episodios: { nn: string; titulo: string }[] }) {
@@ -35,10 +37,17 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
   const ponte = useRef<((a: File[]) => void) | null>(null)
 
   // rascunho: se a página fechar (ou o login redirecionar), o texto volta
+  const [voltou, setVoltou] = useState(false)
   useEffect(() => {
-    try { const r = JSON.parse(localStorage.getItem(RASCUNHO) ?? 'null'); if (r) { setTitulo(r.titulo ?? ''); setCorpo(r.corpo ?? ''); if (!categoriaInicial && r.categoria) setCategoria(r.categoria) } } catch { /* sem rascunho */ }
-  }, [categoriaInicial])
-  useEffect(() => { try { localStorage.setItem(RASCUNHO, JSON.stringify({ titulo, corpo, categoria })) } catch { /* cheio */ } }, [titulo, corpo, categoria])
+    const r = lerRascunho<Rascunho>(RASCUNHO)
+    if (!r) return
+    setTitulo(r.titulo ?? ''); setCorpo(r.corpo ?? ''); setBuild(r.build ?? ''); setDia(r.dia ?? '')
+    if (!categoriaInicial && r.categoria) setCategoria(r.categoria)
+    if (!episodioInicial && r.episodio) setEpisodio(r.episodio)
+    if (r.titulo || r.corpo) setVoltou(true)
+  }, [categoriaInicial, episodioInicial])
+  const salvoEm = useRascunho<Rascunho>(RASCUNHO, { titulo, corpo, categoria, build, dia, episodio }, (r) => !r.titulo.trim() && !r.corpo.trim())
+  function descartar() { apagarRascunho(RASCUNHO); setTitulo(''); setCorpo(''); setBuild(''); setDia(''); setVoltou(false) }
 
   const faltando = !categoria ? 'Escolha uma categoria.' : titulo.trim().length < 5 ? 'Dê um título (pelo menos 5 letras).' : imagens.some((i) => !i.alt.trim()) ? 'Descreva cada imagem (texto alternativo).' : null
 
@@ -61,7 +70,7 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
         const t: Topico = { id, autor: conta, ...campos, imagens: imagens.map((i) => ({ url: i.previa, alt: i.alt.trim(), w: i.w, h: i.h })), votos: 1, comentarios: 0, fixado: false, travado: false, resolvido: false, criadoEm: new Date().toISOString(), editadoEm: null }
         mudar((s) => ({ ...s, topicos: [t, ...s.topicos], votos: { ...s.votos } }))
       }
-      localStorage.removeItem(RASCUNHO)
+      apagarRascunho(RASCUNHO)
       router.push(`/comunidade/t/${id}`)
     } catch (x) {
       setEnviando(false)
@@ -131,6 +140,9 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
       <div className="flex flex-wrap items-center gap-3 border-t border-white/[.07] pt-5">
         <button className="botao botao-sangue !min-h-12 !px-7 text-base" disabled={enviando}>{enviando ? 'Publicando…' : 'Publicar'}</button>
         <span className="text-sm text-apagado">{conta ? <>Postando como <strong className="text-osso-2">{conta.usuario}</strong></> : 'Você entra em 1 clique na hora de publicar.'}</span>
+        <span aria-live="polite" className="ml-auto text-xs text-apagado">
+          {voltou ? <>Seu rascunho voltou. <button type="button" onClick={descartar} className="underline hover:text-osso">Descartar</button></> : salvoEm ? `Rascunho salvo neste navegador${imagens.length ? ' (sem as imagens)' : ''}` : ''}
+        </span>
       </div>
       {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Seu texto fica guardado. Entre em 1 clique para publicar." />}
     </form>

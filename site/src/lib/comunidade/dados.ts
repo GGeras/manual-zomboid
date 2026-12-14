@@ -2,7 +2,7 @@
 //  - modo prévia (sem chaves): dados de exemplo (demo.ts);
 //  - modo real: Supabase `manual-zomboid-comunidade` (migração em site/supabase/migrations), lendo com a chave pública + RLS.
 import { CONFIG, comunidadeAtiva, USUARIO_CANAL } from '@/config/publico'
-import { episodioDoVideo } from '../repo'
+import { episodio as episodioDoRepo, episodioDoVideo } from '../repo'
 import { dadosDemo, PERFIS } from './demo'
 import { arvore, buscar, ordenar } from './quente'
 import type { Comentario, Filtro, Numeros, Perfil, Topico } from './tipos'
@@ -19,7 +19,7 @@ export interface FonteComunidade {
 const demo: FonteComunidade = {
   async topicos(f = {}) {
     const { topicos } = dadosDemo()
-    const lista = buscar(topicos, f.q, f.categoria, f.build).filter((t) => !f.autor || t.autor.usuario === f.autor)
+    const lista = buscar(topicos, f.q, f.categoria, f.build).filter((t) => (!f.autor || t.autor.usuario === f.autor) && (!f.episodio || t.episodio === f.episodio))
     return ordenar(lista, f.ordem).slice(0, f.limite ?? 50)
   },
   async topico(id) { return dadosDemo().topicos.find((t) => t.id === id) ?? null },
@@ -65,6 +65,11 @@ const real: FonteComunidade = {
     let q = sb.from('topicos').select(SELECT_TOPICO).eq('estado', 'publicado').limit(f.limite ?? 50)
     if (f.categoria) q = q.eq('categoria', f.categoria)
     if (f.build) q = q.eq('build', f.build)
+    if (f.episodio) {
+      // tópico do Short do canal guarda o id do vídeo; os das pessoas, o NN
+      const yt = episodioDoRepo(f.episodio)?.youtube
+      q = yt ? q.or(`episodio.eq.${f.episodio},video.eq.${yt}`) : q.eq('episodio', f.episodio)
+    }
     if (f.autor === USUARIO_CANAL) q = q.eq('canal', true)
     else if (f.autor) { const { data: p } = await sb.from('perfis').select('id').eq('usuario', f.autor).maybeSingle(); q = q.eq('autor', (p?.id as string) ?? '00000000-0000-0000-0000-000000000000') }
     if (f.q) q = q.textSearch('busca', f.q, { type: 'websearch', config: 'portuguese_unaccent' })

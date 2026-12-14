@@ -61,6 +61,7 @@ export async function Feed({ base, cat, ordem, q, build }: { base: string; cat?:
 
         {q && <p className="mt-4 text-sm text-osso-2">{topicos.length} {topicos.length === 1 ? 'resultado' : 'resultados'} para <strong className="text-osso">“{q}”</strong> · <Link href={base} className="text-alerta hover:underline">limpar</Link></p>}
 
+        <h2 className="sr-only">Tópicos</h2>
         <div className="mt-4 grid gap-2.5">
           {modoPrevia && !q && <TopicosLocais categoria={cat?.slug} ordem={ordem} />}
           {topicos.map((t) => <CartaoTopico key={t.id} t={t} />)}
