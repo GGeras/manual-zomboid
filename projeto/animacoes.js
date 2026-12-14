@@ -8,7 +8,7 @@ const { clamp, lerp, easeOut } = U;
 // nome, onde ver (ep, cena, trecho em fração da cena; cena -1 = a abertura antes da 1ª frase) e quando usar
 export const ANIMACOES = {
   aberturaZumbi: { nome: 'Abertura padrão do canal, fluida: zumbi no vermelho avança na câmera', ep: '33', cena: -1, uso: 'primeiro segundo de todo vídeo (mesmo take, nunca com o cenário do episódio)' },
-  aberturaFogueira: { nome: 'Abertura nova v13 (proposta 14/12) "Noite na mata": 2 s de ambientação no acampamento vivo (geral com mata, lago e lua + fogo; bichos do jogo, vento, faíscas, fumaça, vaga-lumes, zumbis na neblina) e o manual que fecha e abre no episódio', ep: '46', cena: -1, uso: 'abertura dos vídeos de dicas, sem som de susto: await prepararAbertura(); window.EP.abertura = aberturaFogueira; OFF: 2.0 no cfg' },
+  aberturaFogueira: { nome: 'Abertura nova v14 (proposta 14/12) "Noite na mata": 2 s de ambientação no acampamento vivo (geral com mata, lago e lua + fogo; bichos do jogo, vento, faíscas, fumaça, vaga-lumes, zumbis na neblina) e o manual que fecha e abre no episódio', ep: '46', cena: -1, uso: 'abertura dos vídeos de dicas, sem som de susto: await prepararAbertura(); window.EP.abertura = aberturaFogueira; OFF: 2.0 no cfg' },
   moscas: { nome: 'Moscas em volta de cadáveres', ep: '33', cena: 4, uso: 'perigo de cadáveres (cad-moscas)' },
   gramaLeve: { nome: 'Grama rala sobre o chão liso', ep: '33', cena: 0, de: .1, ate: .6, uso: 'quintal e áreas abertas' },
   cheiro: { nome: 'Cheiro: nuvens esverdeadas até o personagem', ep: '33', cena: 1, uso: 'mau cheiro de cadáveres' },
@@ -128,7 +128,30 @@ export async function prepararAbertura() {
       a0 = Math.min(a0, d0[i]); b0 = Math.max(b0, d0[i]); a1 = Math.min(a1, d1[i]); b1 = Math.max(b1, d1[i]); }
     for (let i = 0; i < N; i++) { d0[i] = (d0[i] - a0) / (b0 - a0); d1[i] = (d1[i] - a1) / (b1 - a1); }
     return { d: [d0, d1], pg: pag.getContext('2d').getImageData(0, 0, QW, QH).data, g: qc.getContext('2d'), im: qc.getContext('2d').createImageData(QW, QH), W: QW, H: QH }; })();
-  CN.telhadoDuasAguas(mapa.C, 13, 17, 14, 17, '#9a7850');   // telhado 3D de duas águas, de tábuas (o mesmo da cabana do lago)
+  // v14 (Bruno: "revise a harmonia do restante da casa, telhado e encontro de telha com parede"): sai o telhado de cor chapada (CN.telhadoDuasAguas,
+  // desenhado à mão e fora da luz). Entra a telha do jogo (roofs_02_0) desentortada do desenho isométrico e repetida ladrilho a ladrilho nas duas
+  // águas; a empena é a mesma tábua da parede (continua as ripas para cima) e tudo lê a luz do fogo como a parede (userData.tile no mesmo padrão).
+  { const C = mapa.C, G = C.G, B = .22, HT = 1.05, x0 = C.x(13) - G.position.x - .5, x1 = C.x(17) - G.position.x + .5, z0 = C.z(14) - G.position.z - .5, z1 = C.z(17) - G.position.z + .5, zm = (z0 + z1) / 2, y0 = TL.WALL_H;
+    // a parede do motor sobe WALL_H + 0,2 (tiles.js), com uma faixa vazia do desenho no topo, e furava a água do telhado: aqui ela termina em WALL_H
+    // (o vértice desce e a textura acompanha, sem achatar o desenho)
+    G.traverse(o => { if (!o.isMesh || !/^location_shop_bargNclothes_01/.test(o.userData.tile || '') || o.userData.abTopo) return; o.userData.abTopo = 1; const P = o.geometry.attributes.position, U = o.geometry.attributes.uv, T = TL.WALL_H;
+      for (let k = 0; k < P.count; k++) { if (P.getY(k) <= T + .001) continue; const f = k - k % 4; let b = -1; for (let n = f; n < f + 4 && n < P.count; n++) if (n !== k && P.getY(n) < T && Math.abs(P.getX(n) - P.getX(k)) + Math.abs(P.getZ(n) - P.getZ(k)) < .001) b = n;
+        if (b >= 0) { const r = (T - P.getY(b)) / (P.getY(k) - P.getY(b)); U.setXY(k, U.getX(b) + (U.getX(k) - U.getX(b)) * r, U.getY(b) + (U.getY(k) - U.getY(b)) * r); } P.setY(k, T); }
+      P.needsUpdate = U.needsUpdate = true; });
+    const sprite = async n => { const im = new Image(); im.src = './assets/tiles/' + n + '.png'; await new Promise(ok => { im.onload = im.onerror = ok; }); return im; };
+    // retângulo W×H a partir do paralelogramo do sprite: canto P, lado E (vira x) e lado D (vira y), com folga m para não trazer o contorno
+    const reto = (im, P, E, D, W, H, m = 0) => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+      const px = P[0] + m * (E[0] + D[0]), py = P[1] + m * (E[1] + D[1]), k = 1 - 2 * m, a = E[0] * k / W, b = E[1] * k / W, c = D[0] * k / H, d = D[1] * k / H, det = a * d - b * c;
+      g.imageSmoothingEnabled = false; g.setTransform(d / det, -b / det, -c / det, a / det, -(d * px - c * py) / det, (b * px - a * py) / det); if (im.width) g.drawImage(im, 0, 0);
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; return t; };
+    const telha = reto(await sprite('roofs_02_0'), [63, 127], [64, 33], [-63, 95], 128, 192, .03), tabua = reto(await sprite('location_shop_bargNclothes_01_24'), [65, 1], [-64, 31], [0, 193], 64, 192);
+    const peca = (pos, uv, map, luz) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, color: new THREE.Color(luz, luz, luz), side: THREE.DoubleSide })); m.userData.tile = 'location_shop_bargNclothes_01_abrigo'; G.add(m); return m; };
+    const xa = x0 - B, xb = x1 + B, dy = HT / (zm - z0), nv = 2 * (zm - z0 + B) / (zm - z0);   // 2 fiadas de telha por ladrilho de profundidade
+    [[z0 - B, .6], [z1 + B, 1]].forEach(([ze, luz]) => { const ye = y0 + .035 - dy * B, yr = y0 + .035 + HT,   // 3,5 cm acima do topo da parede: a quina de fora da tábua (6 cm de espessura) não atravessa a água
+       u0 = xa - x0, u1 = xb - x0;
+      peca([xa, ye, ze, xb, ye, ze, xb, yr, zm, xa, ye, ze, xb, yr, zm, xa, yr, zm], [u0, 0, u1, 0, u1, nv, u0, 0, u1, nv, u0, nv], telha, luz); });
+    [[x0 - .031, .7], [x1 + .031, 1]].forEach(([xe, luz]) => peca([xe, y0, z0, xe, y0, z1, xe, y0 + HT, zm], [0, 1, z1 - z0, 1, (z1 - z0) / 2, 1 + HT / TL.WALL_H], tabua, luz)); }
   // v8 (Bruno: "taco, balde, gerador, galão e demais objetos com a escala errada, muito grande"): o catálogo monta toda malha de item em 1,94×
   // (pz.js itemModel), o que deixa o taco do chão com 1,86 m ao lado de um personagem de ~1,8 m. Aqui cada objeto fica com o MAIOR LADO em metros
   // reais (AB_TAM), medido na caixa da malha e proporcional ao personagem. Carros, árvores e móveis ficam como vêm.
