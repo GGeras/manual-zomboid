@@ -22,7 +22,8 @@ com as regras de take (`canal/qualidade-de-take.md`). Não repete regra: aponta 
 ## 3. Abertura nova: `aberturaFogueira`, "Noite na mata" (proposta, espera a aprovação do Jose)
 - **Ideia:** no apocalipse, quem lê o manual passa a noite vivo. 2 s, só ambientação: ninguém age.
 - **Cenário:** `cenario.sb_acampamentoMata` (aprovado), noite pelo mapa de luz do jogo (`luzmapa.js`): clarão só do fogo e dos lampiões, relâmpago ao longe, neblina leve. Abrigo coberto e objetos do catálogo (gerador, caixa térmica, rádio, rifle, taco, mala, carros queimados, mais árvores).
-- **Plano 1, geral:** do alto, o acampamento aceso no meio da mata escura. **Plano 2, fogo:** rente ao chão, por entre as chamas, ele lendo o manual e os zumbis parados na borda da luz.
+- **Plano 1, geral:** do sul, entre as árvores: ele de costas no banco junto do fogo, o abrigo num canto, a mata, o lago e a lua ao fundo. **Plano 2, fogo:** rente ao chão, por entre as chamas, ele lendo o manual; atrás dele a mata e os zumbis parados na neblina.
+- **O que vive (v6, sem ninguém agir):** bichos do cenário com o clipe do jogo (guaxinim, coelho, cervos), vento nas árvores e arbustos, faíscas e fumaça do fogo, vapor da panela, vaga-lumes na beira da mata, mariposas nos lampiões, capim nas bordas da clareira, céu de noite (`ceu.js`) com lua baixa.
 - **Transição:** o manual (capa com o emblema do canal) fecha sobre a cena e abre no episódio.
 - **Som:** só ambiente do jogo, sem susto: grilos, vento, fogueira, coruja, zumbi ao longe; ar e batida no fechar do manual (`python pipeline/abertura_som.py` → `assets/base/abertura-fogueira.wav`).
 - **Uso** (antes de montar o cenário do episódio): `await prepararAbertura(); window.EP.abertura = aberturaFogueira;` e `OFF: 2.0` no cfg. O `build.py` troca o som sozinho.
