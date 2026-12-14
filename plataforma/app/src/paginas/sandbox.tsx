@@ -45,9 +45,12 @@ const GRUPOS = ['Editar', 'Construir', 'Mobiliar', 'Corrigir']
 /** Ocupação inicial por categoria (ajustável no painel). */
 const TAMANHO: Record<string, [number, number]> = { veiculo: [2, 4] }
 
+/** com a grade, mover vai de 1/4 de tile (ajuste fino sem pular o tile inteiro) */
+const PASSO_GRADE = 0.25
+const quarto = (v: number) => Math.round(v / PASSO_GRADE) * PASSO_GRADE
 const SETAS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 const ATALHOS: [string, [string, string][]][] = [
-  ['Ferramentas', [['1 a 7', 'escolher ferramenta'], ['R', 'girar 90°'], ['[ ]', 'girar 15° no eixo vertical (Shift: 1°)'], ['G', 'encaixe no grid ↔ posição livre'], ['H', 'alça no objeto: mover → girar → nenhuma (arraste as setas ou os anéis)'], ['PgUp/PgDn', 'subir/descer o objeto'], ['Setas', 'mover (livre: 0,1; Shift: 0,02)'], ['P', 'pegar o item do objeto apontado'], ['L', 'acender/apagar a luz do objeto (lanterna, fogueira…)'], ['Esc', 'cancelar / voltar a Selecionar']]],
+  ['Ferramentas', [['1 a 7', 'escolher ferramenta'], ['R', 'girar 90°'], ['[ ]', 'girar 15° no eixo vertical (Shift: 1°)'], ['G', 'encaixe no grid (passo de 1/4 de tile) ↔ posição livre'], ['H', 'alça no objeto: mover → girar → nenhuma (arraste as setas ou os anéis)'], ['PgUp/PgDn', 'subir/descer o objeto'], ['Setas', 'mover (grade: 1/4 de tile; livre: 0,1; Shift: 0,02)'], ['P', 'pegar o item do objeto apontado'], ['L', 'acender/apagar a luz do objeto (lanterna, fogueira…)'], ['Esc', 'cancelar / voltar a Selecionar']]],
   ['Tela', [['T', 'tela cheia'], ['Tab', 'mostrar / esconder o painel']]],
   ['Objeto selecionado', [['Setas', 'andar 1 tile'], ['Ctrl+D', 'duplicar'], ['Del', 'apagar'], ['F', 'chegar perto']]],
   ['Câmera', [['W A S D', 'voar'], ['Espaço / C', 'subir / descer'], ['Shift', 'mais rápido'], ['Botão direito', 'olhar em volta'], ['Alt + direito', 'girar em volta do alvo'], ['Botão do meio', 'arrastar'], ['Roda', 'zoom'], ['Q / E', 'girar a vista 90°']]],
@@ -102,7 +105,7 @@ export function Sandbox() {
   /** destino do arrasto: o ponto pego acompanha o ponteiro; com a grade, o canto da base vai para o vértice mais perto */
   const destino = (p: Ponto, a: { dx: number; dz: number }) => {
     const x = p.livre.x - a.dx, z = p.livre.z - a.dz
-    return encaixe ? { x: Math.round(x), z: Math.round(z) } : { x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 }
+    return encaixe ? { x: quarto(x), z: quarto(z) } : { x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 }
   }
   /** onde o objeto cai: canto da base, com o centro sob o ponteiro (livre) ou no tile (encaixe) */
   const base = (p: Ponto, w: number, d: number) => (encaixe ? { x: p.tile.x, z: p.tile.z } : { x: Math.round((p.livre.x - w / 2) * 100) / 100, z: Math.round((p.livre.z - d / 2) * 100) / 100 })
@@ -381,9 +384,9 @@ export function Sandbox() {
         e.preventDefault()
         const o = cena.objetos.find((x) => x.uid === sel)!
         const passo = visor.current!.passoNaTela(seta[0], seta[1])
-        const f = encaixe ? 1 : e.shiftKey ? 0.02 : 0.1   // livre: passo fino (Shift = mais fino)
+        const f = encaixe ? PASSO_GRADE : e.shiftKey ? 0.02 : 0.1   // livre: passo fino (Shift = mais fino)
         const nx = o.x + passo.x * f, nz = o.z + passo.z * f
-        const r = mover(cena, sel, encaixe ? Math.round(nx) : nx, encaixe ? Math.round(nz) : nz)
+        const r = mover(cena, sel, encaixe ? quarto(nx) : nx, encaixe ? quarto(nz) : nz)
         aplicar(r.cena, r.erro)
         return
       }
