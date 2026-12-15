@@ -29,4 +29,4 @@ Entra: (1) sem prévia; (2) prévia de versão velha (hash mudou); (3) **luz**: 
 
 - Reaproveitar: 25 prévias da stoic-spence na versão atual (`reaproveitar_stoic.txt`, o script copia).
 - Fora: 59 itens sem tipo de prévia suportado. Luz em animação/ação/efeito/clima antigos: não validado, não entra.
-- **Rodar** num checkout de `claude/catalogo-frentes-main` (`git pull` + `git lfs pull`), com esta pasta copiada: `bash fila-catalogo/rodar_fila.sh`. Lotes `luz_*` rodam com `--refazer` (mesmo hash, motor novo; `refeitas.json` faz subir). Tudo com `SEM_SUBIR=1`; no fim, `python plataforma/scripts/catalogo_central.py --previas`.
+- **Rodar** na main (frentes entraram pelo PR #306): `git pull` + `git lfs pull`, depois `bash fila-catalogo/rodar_fila.sh`. Lotes `luz_*` rodam com `--refazer` (mesmo hash, motor novo; `refeitas.json` faz subir). Tudo com `SEM_SUBIR=1`; no fim, `python plataforma/scripts/catalogo_central.py --previas`.
