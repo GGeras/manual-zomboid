@@ -92,3 +92,4 @@ Evita versão velha, resultado errado e conflito.
 4. **Depois do merge**: voltar à main e `git pull`; apagar a branch e a linha dela em `ferramentas/branches.txt`.
 5. Checkout/worktree com a main parado e atrás do `origin/main` é erro: atualizar antes de usar. Se tiver mudança local não commitada, commitar numa branch ou avisar o dono; nunca descartar.
 6. Trabalho só no PC não existe: commit + push da branch no fim de cada sessão.
+7. **Divisão de serviços** (Bruno, 15/12): sem GPU = Jose (LFS, lotes do catálogo, dados, Central, PRs de dados e docs); com GPU (render) = Bruno, que sobe as próprias prévias. Lista e passagem de lote: `COLABORACAO.md` seção 2.
