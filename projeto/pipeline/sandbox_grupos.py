@@ -96,6 +96,8 @@ def grupo(i, jogo):
             return ['Natureza', 'Árvores e arbustos']
         if peca.startswith('plantio_'):
             return ['Natureza', 'Horta']
+        if peca.startswith('grupo_'):   # folhas, pedras, rachadura, lixo, feno (15/12)
+            return ['Natureza', 'Chão e detalhes']
         return ['Natureza', 'Arbustos e plantas'] if peca.startswith('veg_') else None
     v = jogo.get(i['nome'].replace('Objeto do jogo: ', ''))
     if v:
