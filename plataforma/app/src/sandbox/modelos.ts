@@ -504,6 +504,59 @@ function figura(id: string, anim?: string) {
   })
 }
 
+// ---------- vegetação: plantio da horta e folhas em pé, o desenho do jogo em placas cruzadas (projeto/vegetacao.js cruzadas, cenarios.js arbusto3d) ----------
+type Vegetacao = { plantio: Record<string, { nome: string; estados: Record<string, string[]> }>; grupos: Record<string, { sprites: [string, string][] }> }
+// grupos em pé = VEG3D de projeto/vegetacao.js (o resto é chão, parede, varal, lixo: não se coloca)
+const RE_VEG = /^assets\/tiles\/vegetacao\.js#(plantio|grupos)\.(\w+)$/
+const VEG3D = new Set(['f_bushes_1', 'f_bushes_2', 'f_flowerbed_1', 'jardinagem', 'plantio_outros', 'vegetation_foliage_01', 'vegetation_ornamental_01', 'd_plants_1', 'tocos'])
+const ESTADO: Record<string, string> = { saudavel: 'saudável', doente: 'doente', morrendo: 'morrendo', morto: 'morta', pisoteado: 'pisoteada' }
+// tiles.js: 1 px do sprite = K de largura e PX_Y de altura; âncora (w/2, h-32) no chão
+const K_PX = Math.SQRT2 / 128
+const PX_Y = (() => { const D = new THREE.Vector3(1, 0.82, 1).normalize(); return K_PX / new THREE.Vector3(0, 1, 0).addScaledVector(D, -D.y).normalize().y })()
+/** Item de vegetação que vira placa cruzada (cultura da horta ou folha em pé). */
+export const vegetal = (arquivo?: string) => { const m = RE_VEG.exec(arquivo ?? ''); return !!m && (m[1] === 'plantio' || VEG3D.has(m[2])) }
+/** Desenhos do item: [sprite, rótulo]; o 1º é o padrão (plantio: saudável no último estágio). */
+export async function variantesVegetal(arquivo?: string): Promise<[string, string][]> {
+  const m = RE_VEG.exec(arquivo ?? ''), V = m && (await baixarJSON<Vegetacao>('tiles/vegetacao.json'))
+  if (!m || !V) return []
+  if (m[1] === 'plantio') {
+    const P = V.plantio[m[2]]
+    if (!P) return []
+    const l = Object.entries(P.estados).flatMap(([e, ss]) => ss.map((s, k): [string, string] => [s, `${ESTADO[e] ?? e} · estágio ${k + 1}`]))
+    const pad = P.estados.saudavel?.length ? P.estados.saudavel.length - 1 : 0
+    return [l[pad], ...l.filter((_, k) => k !== pad)]
+  }
+  return (V.grupos[m[2]]?.sprites ?? []).map(([s], k) => [s, `desenho ${k + 1}`])
+}
+function cruzadaVegetal(arquivo: string, anim?: string) {
+  return memo(`veg#${arquivo}#${anim ?? ''}`, async () => {
+    const vs = await variantesVegetal(arquivo)
+    const nome = (anim && vs.find(([s]) => s === anim)?.[0]) || vs[0]?.[0]
+    const meta = nome ? await baixarJSON<Meta>('tiles/meta.json') : null
+    const md = nome && meta?.[nome]
+    const im = md ? await imagem(`tiles/${nome}.png`) : null
+    if (!md || !im) return null
+    const t = new THREE.Texture(im)
+    t.colorSpace = THREE.SRGBColorSpace
+    t.generateMipmaps = false
+    t.minFilter = t.magFilter = THREE.NearestFilter
+    t.needsUpdate = true
+    const [w, h] = [md[4], md[5]], n = arquivo.includes('#plantio.') ? 2 : 3   // planta({ d3 }) = 2 placas; arbusto3d = 3
+    const mat = materialIluminado({ map: t, alphaTest: 0.45, side: THREE.DoubleSide })
+    const g = new THREE.PlaneGeometry(w * K_PX, h * PX_Y).translate(0, (h / 2 - 32) * PX_Y, 0)
+    g.userData.compartilhado = true
+    const raiz = new THREE.Group()
+    for (let k = 0; k < n; k++) {
+      const me = new THREE.Mesh(g, mat)
+      me.rotation.y = k * Math.PI / n
+      me.castShadow = me.receiveShadow = true
+      raiz.add(me)
+    }
+    raiz.userData.placa = true   // a folha passa do tile: ocupa 1
+    return raiz
+  })
+}
+
 /** Portas, objetos parados, roupa/cabelo solto e peças montadas por código (árvores do jogo incluídas): vão assados, sem esqueleto. */
 export const pecaParada = (arquivo?: string) =>
   /^(assets\/pz\/(portas\.js#porta_|isoobjetos\.js#|models\.js#[MF]_(?!body$))|cenarios\.js#(arvore|ARBUSTO|arbustoFruta)$|assets\/tiles\/vegetacao\.js#arvores\.\w+$|sets\.js#(collector|bottle|itPlanks|itBags)$)/.test(arquivo ?? '')
@@ -511,6 +564,7 @@ export const pecaParada = (arquivo?: string) =>
 /** Malha do jogo para um item do catálogo; null = marcador. */
 export function modeloDoItem(i: { id: string; categoria: string; arquivo?: string }, anim?: string): Promise<THREE.Object3D | null> {
   if (pecaParada(i.arquivo)) return figura(i.id)
+  if (vegetal(i.arquivo)) return cruzadaVegetal(i.arquivo!, anim)
   if (i.categoria === 'movel') {
     const s = i.arquivo?.split('#')[1]
     return s ? moveis(s) : Promise.resolve(null)

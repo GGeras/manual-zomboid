@@ -605,6 +605,7 @@ def cenas(itens):
     bicho.update({n: (m, .74, p) for n, m, p in re.findall(r"(\w+): \['(A_\w+)', '(\w+)'\]", tabela('NOVOS'))})
     clips = dict(re.findall(r"(\w+): '(\w+)'", tabela('CLIPDE')))
     vid, tudo = ['video'], ['video', 'sandbox']
+    veg3d = set(re.findall(r"'(\w+)'", (re.search(r'VEG3D = new Set\(\[(.*?)\]\)', ler('vegetacao.js')) or [None, ''])[1]))
     for it in itens:
         i, cat, arq = it['id'], it['categoria'], it['arquivo']
         nome = i.split('.', 1)[1]
@@ -620,6 +621,10 @@ def cenas(itens):
                 c['partes'], c['base'] = partes
         elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#arvores.'):   # árvore do jogo por espécie (vegetacao.js)
             c = {'como': 'codigo', 'peca': 'arvore_' + arq.split('.')[-1], 'em': tudo}
+        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#plantio.'):   # cultura da horta: placa cruzada (planta d3), estado/estágio no objeto
+            c = {'como': 'codigo', 'peca': 'plantio_' + arq.split('.')[-1], 'em': tudo}
+        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#grupos.') and arq.split('.')[-1] in veg3d:   # folhas em pé: 1 desenho do tileset, como o arbusto3d
+            c = {'como': 'codigo', 'peca': 'veg_' + arq.split('.')[-1], 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#') and not re.match(r'[MF]_', nome):   # roupa, corpo e cabelo só no boneco
             c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#'):   # roupa, mochila e cabelo: soltos, na pose de repouso

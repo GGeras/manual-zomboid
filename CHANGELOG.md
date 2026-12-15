@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-15 · bruno (Claude) · Sandbox: **vegetação colocável** — 11 árvores por espécie (`vegetacao.arvore_*`), 56 culturas da horta (`vegetacao.plantio_*`, seletor Estado: saudável/doente/morrendo/morta/pisoteada × estágio) e 9 grupos de folhas em pé (`VEG3D`: arbustos, canteiros, folhagens, ornamentais, jardinagem, plantas baixas, tocos; seletor Desenho = 1 sprite do tileset) no grupo Natureza; placa cruzada com o sprite do jogo (regra 14), igual no vídeo (`cena.js` pecaDeCodigo/spriteVegetal) e na Sandbox (`modelos.ts` cruzadaVegetal, `tiles/vegetacao.json` no upload). Por quê: Bruno (catálogo existe para a Sandbox).
 - 2026-12-15 · jose (Claude) · Divisão de serviços Jose × Bruno registrada (`COLABORACAO.md` seção 2, `CLAUDE.md` seção 8): sem GPU = Jose, com GPU = Bruno. Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · EP48 revisado pelas regras novas de qualidade de take: luzMapa + luzSandbox, giros pelo lado curto sem salto, modal nível A (fila verde contando 0→5), certo × errado no take 3, variações (pacotes de repolho, cenoura e batata*), cabeçalho luz/acao/destaque/variacoes. Pendente: inspect.mjs (sem Chromium), contraste de luz (cerca), nomes das sementes. Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · EP48, EP49 e EP50 montados em rascunho (cfg/js/html/ep.json + voz Piper), conferidos por quadro no navegador; pendências nos roteiros (boia fora de quadro no EP49, quadros 8,6/9,6/22,3 s e frases 5–6 do EP50 a reconferir). Por quê: Bruno.
