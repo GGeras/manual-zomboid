@@ -8,6 +8,8 @@
 // Animações de PESCA do jogo (v3, Bruno 15/12: "existe no jogo a animação"): media/anims_X/Bob/Bob_Fishing*.x → s_fishidle (segurando a vara),
 // s_fishstrike (fisgada), s_fishcast (lançar), s_fishbait (trocar a isca, de pé; tirou o s_makinglow, que parecia sentar no ar), s_fishpull.
 // Vara de Pesca (malha fishingrod_modern) presa ao osso Bip01_Prop1 como no jogo: a animação move a vara; a linha sai da ponta até a boia.
+// v6 (Bruno 15/12: "segurando com as duas mãos juntas e uma leve postura"): pegada por cima do clipe (pegada(), IK do empunhar.js), a vara
+// passando pelas duas palmas e o tronco um pouco para a frente; câmeras mais calmas (zoom 30–50% mais longo).
 // Outros clipes: s_shiver (misturado meio a meio no parado de pesca, no frio), s_thumbsup (chamada). Nada de clipe sentado (s_lookleft/right, s_makinglow).
 import { THREE, PZ, pose, S, light, scene, prop, U, hemi, sun } from './engine.js';
 import { run } from './ep3d.js';
@@ -15,6 +17,7 @@ import { camOn, clima, manchasNeve, neblina } from './cenarios.js';
 import { rain } from './sets.js';
 import { aberturaFogueira, prepararAbertura, setaObjeto, pesAcimaModais, luzSandbox } from './animacoes.js';
 import { montarSandbox } from './cena.js';
+import { gira, ik, tronco } from './empunhar.js';
 const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 
@@ -60,15 +63,46 @@ const ANEIS = Array.from({ length: 3 }, () => { const m = prop(new THREE.Mesh(ne
 window.__TILES.push((async () => {
   for (const c of ['FishingWeapon', 'Fishing']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
   ROD = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('fishingrod_modern')); ROD.visible = false;   // na mão como no jogo (malha crua no osso)
-  ROD.geometry.computeBoundingBox(); const bb = ROD.geometry.boundingBox; PONTA.set(bb.max.x, (bb.min.y + bb.max.y) / 2, 0);   // cabo na mão (x 0), ponta em x máx
+  ROD.geometry.computeBoundingBox(); const bb = ROD.geometry.boundingBox; PONTA.set(bb.max.x, .086, -.064);   // cabo em x 0, ponta em x máx (eixo da vara: y .086; z vai de +.03 a −.064 na malha)
   const boia = () => { const it = PZ.itemModel('bobbermodel', null, 1.94); const g = new THREE.Group(); g.add(it); const b = new THREE.Box3().setFromObject(it).getSize(new THREE.Vector3());
     it.scale.multiplyScalar(.12 / Math.max(b.x, b.y, b.z)); prop(g); scene.add(g); g.visible = false; sombras(g); return g; };   // boia: 12 cm (o real ~5 cm some no celular; os anéis na água ajudam a achar)
   BOIA = boia(); sombras(ROD); })());
 // vara(): a vara na mão (segue a animação); devolve a ponta no mundo
 const _ws = new THREE.Vector3();
-const vara = () => { if (!ROD) return null; ROD.visible = true; S.g.updateMatrixWorld(true);
-  if (!ROD.userData.esc) { ROD.parent.getWorldScale(_ws); ROD.userData.esc = 2.0 / (_ws.x * PONTA.x * ROD.scale.x); ROD.scale.multiplyScalar(ROD.userData.esc); ROD.updateMatrixWorld(true); }   // vara com 2 m (escala real)
-  return ROD.localToWorld(PONTA.clone()); };
+const escala = () => { if (ROD.userData.esc) return; S.g.updateMatrixWorld(true); ROD.parent.getWorldScale(_ws);
+  ROD.userData.esc = 2.0 / (_ws.x * PONTA.x * ROD.scale.x); ROD.scale.multiplyScalar(ROD.userData.esc); };   // vara com 2 m (escala real)
+const vara = () => { if (!ROD) return null; ROD.visible = true; escala(); S.g.updateMatrixWorld(true); return ROD.localToWorld(PONTA.clone()); };
+// PEGADA COM AS DUAS MÃOS (v6, Bruno 15/12: "deve ser com as duas mãos juntas e uma leve postura"): no parado de pesca do jogo as mãos ficam
+// lado a lado na cintura e o osso Bip01_Prop1 a ~10 cm delas, então a vara passava por cima das mãos, presa pela ponta do cabo. Por cima do
+// clipe (posClip, como o empunhar.js): o eixo da vara segue o osso Prop1 do jogo (mesma direção, +ELEVA de inclinação, então a fisgada e o
+// lançamento continuam do jogo); as duas mãos vão por IK para cima desse eixo, VAO cm uma da outra (a de trás no cabo, a da frente depois do
+// molinete); a vara é recolocada passando pelas duas palmas; o tronco inclina um pouco para a frente (LEAN) e os ombros descem com os braços.
+// PEGA = peso (0 = vara solta no osso como antes; as tomadas misturam nas trocas de clipe).
+const V3 = THREE.Vector3, Q4 = THREE.Quaternion, ELEVA = .26, VAO = .2, TRAS = .07, LEAN = .09, ALTO = .05;
+const EIXO = new V3(1.354, 0, -.094).normalize(), EIXO0 = new V3(0, .086, .03);   // eixo do cabo na malha (cm do jogo) e o ponto dele no x 0
+const _P = n => new V3().setFromMatrixPosition(S.pz.bones[n].matrixWorld);
+const palma = L => _P(`Bip01_${L}_Hand`).lerp(_P(`Bip01_${L}_Finger1`), .55);
+let PEGA = 0;
+const pegada = () => { if (!ROD || PEGA <= 0) { if (ROD) { ROD.position.set(0, 0, 0); ROD.quaternion.identity(); } return; }
+  escala(); const w = PEGA, B = S.pz.bones, up = new V3(0, 1, 0); S.g.updateMatrixWorld(true);
+  // postura: tronco um pouco para a frente
+  const T = tronco(S); gira(B.Bip01_Spine1, new Q4().setFromAxisAngle(new V3().crossVectors(T.up, T.fwd).normalize(), LEAN * w));
+  // eixo da vara: direção do Prop1 do jogo, mais inclinada para cima
+  const d0 = new V3(1, 0, 0).transformDirection(B.Bip01_Prop1.matrixWorld), hz = d0.clone().setY(0).normalize();
+  const pit = Math.min(1.2, Math.asin(clamp(d0.y, -1, 1)) + ELEVA), d = hz.multiplyScalar(Math.cos(pit)).addScaledVector(up, Math.sin(pit));
+  const pr = palma('R'), pl = palma('L'), [tr, fr] = pl.clone().sub(pr).dot(d) > 0 ? ['R', 'L'] : ['L', 'R'];
+  const C = pr.add(pl).multiplyScalar(.5).addScaledVector(up, ALTO), alvo = { [tr]: C.clone().addScaledVector(d, -VAO / 2), [fr]: C.clone().addScaledVector(d, VAO / 2) };
+  for (const L of [tr, fr]) { const U = B[`Bip01_${L}_UpperArm`], F = B[`Bip01_${L}_Forearm`], antes = [U.quaternion.clone(), F.quaternion.clone()];
+    const ombro = _P(U.name), polo = up.clone().negate().addScaledVector(ombro.clone().sub(C).setY(0).normalize(), .7);
+    for (let k = 0; k < 3; k++) { const off = palma(L).sub(_P(`Bip01_${L}_Hand`)); ik(B, L, alvo[L].clone().sub(off), polo); }
+    const nv = [U.quaternion.clone(), F.quaternion.clone()]; U.quaternion.copy(antes[0]).slerp(nv[0], w); F.quaternion.copy(antes[1]).slerp(nv[1], w); U.updateMatrixWorld(true); }
+  // a vara passando pelas duas palmas (a de trás a TRAS do fim do cabo)
+  const a = palma(tr), dd = palma(fr).sub(a).normalize(), yv = up.clone().addScaledVector(dd, -up.dot(dd)).normalize();
+  const R = new THREE.Matrix4().makeBasis(dd, yv, new V3().crossVectors(dd, yv)).multiply(new THREE.Matrix4().makeBasis(EIXO, up, new V3().crossVectors(EIXO, up)).transpose());
+  const q = new Q4().setFromRotationMatrix(R), pai = ROD.parent; pai.updateMatrixWorld(true); pai.getWorldScale(_ws);
+  const s = _ws.x * ROD.scale.x, pos = a.addScaledVector(EIXO0.clone().addScaledVector(EIXO, TRAS / s).applyQuaternion(q), -s);
+  const qp = pai.getWorldQuaternion(new Q4()).invert();
+  ROD.position.set(0, 0, 0).lerp(pai.worldToLocal(pos), w); ROD.quaternion.identity().slerp(qp.multiply(q), w); ROD.updateMatrixWorld(true); };
 // boia na água: balança na chuva; afunda (0..1) na mordida; anéis na água a cada toque; linha da ponta da vara até ela (com barriga)
 const linha = (L, a, p, barriga = .25) => { const g = L.geometry.attributes.position, n = g.count, e = p.clone().add(new THREE.Vector3(0, .04, 0));
   for (let i = 0; i < n; i++) { const u = i / (n - 1); g.setXYZ(i, lerp(a.x, e.x, u), lerp(a.y, e.y, u) - barriga * 4 * u * (1 - u), lerp(a.z, e.z, u)); } g.needsUpdate = true; L.visible = true; };
@@ -81,7 +115,7 @@ const pesca = (f, alvo, mord = 0, t0 = -99) => { boiaEm(BOIA, alvo, f, mord); co
   aneis(alvo, f, t0, 1 + mord); };
 
 // ---------- personagem ----------
-const ele = (p, ry, clip, f, o = {}) => { pose(S, { x: p.x, z: p.z, ry, clip: [clip, f, o.loop !== false, undefined, o.mix] }); PZ.apoiar(S, 0);
+const ele = (p, ry, clip, f, o = {}) => { PEGA = o.pega ?? 0; S.posClip = pegada; pose(S, { x: p.x, z: p.z, ry, clip: [clip, f, o.loop !== false, undefined, o.mix] }); PZ.apoiar(S, 0);
   S.bat.visible = false; S.hammer.visible = false; };
 const mix = (de, f, k) => (k < 1 ? [de, f, true, 1 - sm(k), 0] : undefined);   // ponte de 8 quadros entre dois clipes (§3a)
 // um clipe do jogo tocado uma vez a partir de `t` (quadro local), misturado sobre a base: entra em 4 quadros, sai nos 8 do fim
@@ -92,7 +126,7 @@ const umaVez = (clip, lf, t, vel = .8, entra = 4, sai = 8, ate = 1) => { const n
 const RYP = 1.66;
 // fisgada: só a 1ª metade do s_fishstrike (puxa a vara para cima); a 2ª metade agacha para pegar o peixe (parecia sentar no ar)
 const FISGA = (lf, t) => umaVez('s_fishstrike', lf, t - 2, .8, 4, 8, .52);
-const pescar = (p, ry, f, lf, t = -999, o = {}) => ele(p, ry + RYP, 's_fishidle', f * .6, { mix: o.mix || FISGA(lf, t) });
+const pescar = (p, ry, f, lf, t = -999, o = {}) => ele(p, ry + RYP, 's_fishidle', f * .6, { mix: o.mix || FISGA(lf, t), pega: o.pega ?? 1 });
 const giro = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * sm(k);
 const para = (p, q) => face(p.x, p.z, q.x, q.z);
 const CAMV = Math.PI / 4;              // de frente para a câmera
@@ -135,7 +169,9 @@ const tempo = (f, modo = 'chuva', k = 1) => { const L = LUZ[modo], B = LUZ.chuva
   const chove = modo !== 'neblina' || k < 1; rain(PE.x + 2, PE.z, f, chove ? 1 : .6); clima(modo === 'frio' ? 'neve' : 'chuva', modo === 'frio' ? .3 : modo === 'tarde' ? lerp(.28, .16, q) : .28);
   lamp.intensity = modo === 'frio' ? 1.6 : 2.2 + Math.sin(f * .3) * .08; NEVE.visible = modo === 'frio'; neblina(f, modo === 'neblina' ? k * .68 : 0, { at: [PE.x, 1, PE.z], raio: 420 }); BRILHO.material.opacity = modo === 'frio' ? .5 : .85; };
 
-const TXT0 = window.TXT || [], fr = (i, frag) => { const t = TXT0[i] || ''; return t ? Math.max(0, t.indexOf(frag)) / t.length : 0; };
+// fr(i, frag): fração do trecho em que a voz diz `frag` (só a parte falada: o trecho inclui a pausa depois da fala, EP.pausas)
+const TXT0 = window.TXT || [], VOZ = i => { const E = window.EP, d = (i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i]; return Math.max(.5, 1 - ((E.pausas || [])[i] || 0) / d); };
+const fr = (i, frag) => { const t = TXT0[i] || ''; return t ? Math.max(0, t.indexOf(frag)) / t.length * VOZ(i) : 0; };
 const seta = setaObjeto(), setaR = setaObjeto('#e0263f');
 // anel vermelho de 3 quadrados em volta dele (pesca-perto): mostra a distância na água
 const RAIO3 = prop(new THREE.Group()); RAIO3.rotation.x = -Math.PI / 2; scene.add(RAIO3);
@@ -154,12 +190,12 @@ const TOMADAS = [
     ZOOM(c, GERAL, HG, MEIO(.35), 8.5, lf, len * .55); },
   // 1 espera e sorteio — perto da boia e da linha; a boia fica parada, depois o toque no "sorteia"
   (lf, f, len, c) => { tempo(f); const t = len * fr(1, 'sorteia'); pescar(PE, para(PE, LONGE), f, lf); pesca(f, LONGE, bate(lf, t, 12), t);
-    ZOOM(c, MEIO(.35), 8.5, MEIO(.62), 6.2, lf, 30); },
+    ZOOM(c, MEIO(.35), 8.5, MEIO(.62), 6.2, lf, 42); },
   // 2 anzol de verdade — de pé na ponta do píer, junto da caixa de anzóis e da isca, troca a isca/anzol (s_fishbait do jogo, em pé; a boia
   // está recolhida: sem linha na água)
-  (lf, f, len, c) => { tempo(f); const n = PZ.clipLen('s_fishbait'), q = lf * .7; ele(CAIXA, CAMV - .5 + RYP, 's_fishbait', Math.min(q, n - 1), { loop: false, mix: mix('s_fishidle', f * .6, lf / 8) });
-    if (q > n - 1) ele(CAIXA, CAMV - .5 + RYP, 's_fishidle', f * .6, { mix: ['s_fishbait', n - 1, false, 1 - sm(clamp((q - n + 1) / 6)), 0] });
-    vara(); ZOOM(c, MEIO(.2), 9, W(24.6, 28.6), 6.4, lf, 26); },
+  (lf, f, len, c) => { tempo(f); const n = PZ.clipLen('s_fishbait'), q = lf * .7; ele(CAIXA, CAMV - .5 + RYP, 's_fishbait', Math.min(q, n - 1), { loop: false, mix: mix('s_fishidle', f * .6, lf / 8), pega: 1 - sm(clamp(lf / 8)) });
+    if (q > n - 1) ele(CAIXA, CAMV - .5 + RYP, 's_fishidle', f * .6, { mix: ['s_fishbait', n - 1, false, 1 - sm(clamp((q - n + 1) / 6)), 0], pega: sm(clamp((q - n + 1) / 6)) });
+    vara(); ZOOM(c, MEIO(.2), 9, W(24.6, 28.6), 6.4, lf, 38); },
   // 3 a espera tem mínimo — de volta ao ponto (corte com motivo: anzol trocado), plano médio; a boia afunda logo (dia bom = mínimo)
   (lf, f, len, c) => { tempo(f); const t = len * .62; pescar(PE, para(PE, LONGE), f, lf, t); pesca(f, LONGE, bate(lf, t), t);
     ZOOM(c, MEIO(.25), 9.5, MEIO(.4), 8, lf, len); },
@@ -174,7 +210,7 @@ const TOMADAS = [
   // a boia só afunda em "Chuva no amanhecer, sim" e ele fisga
   (lf, f, len, c) => { tempo(f, 'frio'); const t = len * fr(6, 'sim') - 4;
     pescar(PE, para(PE, LONGE), f, lf, t, { mix: lf < t - 8 ? ['s_shiver', f * .8, true, .55, -RYP] : FISGA(lf, t) }); pesca(f, LONGE, bate(lf, t), t);
-    ZOOM(c, W(26, 25.5), 13, MEIO(.3), 8.4, lf, 30); },
+    ZOOM(c, W(26, 25.5), 13, MEIO(.3), 8.4, lf, 42); },
   // 7 neblina e vento — a névoa do jogo entra e engole o lago; ele gira o corpo olhando em volta
   (lf, f, len, c) => { tempo(f, 'neblina', sm(lf / 30)); const a = para(PE, LONGE); pescar(PE, a + .45 * Math.sin(Math.PI * clamp((lf - 14) / 50)) - .35 * Math.sin(Math.PI * clamp((lf - 64) / 50)), f, lf);
     pesca(f, LONGE, 0); ZOOM(c, MEIO(.3), 8.4, MEIO(.15), 11, lf, len); },
@@ -189,16 +225,16 @@ const TOMADAS = [
     const ponta = vara(); if (ponta) linha(LINHA, ponta, BOIA.position, .18);
     if (k >= 1) aneis(LONGE, f, tl + 18); else if (k <= 0) aneis(PERTO, f, -99);
     RAIO3.position.set(PE.x, AGUA_Y + .02, PE.z); raio3(.9 * sm(clamp(lf / 10)) * (1 - sm(clamp((lf - tl - 30) / 12))));
-    if (k <= 0) setaR(BOIA, lf); else if (k >= 1) seta(BOIA, lf - tl - 18); ZOOM(c, MEIO(.3), 10, MEIO(.45), 11.5, lf, 20); },
+    if (k <= 0) setaR(BOIA, lf); else if (k >= 1) seta(BOIA, lf - tl - 18); ZOOM(c, MEIO(.3), 10, MEIO(.45), 11.5, lf, 32); },
   // 10 margem — corte para a praia oeste: ele pesca na beira (seta vermelha na boia); em "Pesca longe" volta à ponta do píer (seta verde)
   (lf, f, len, c) => { tempo(f); const tv = len * fr(10, 'Pesca longe') - 3;
     if (lf < tv) { rain(PRAIA.x + 2, PRAIA.z, f, 1); pescar(PRAIA, para(PRAIA, BEIRA), f, lf); pesca(f, BEIRA, 0); setaR(BOIA, lf - 10); const m = W(14.2, 28.9); ZOOM(c, m, 10, m, 8.6, lf, tv); }
-    else { pescar(PE, para(PE, LONGE), f, lf); pesca(f, LONGE, 0); seta(BOIA, lf - tv - 4); ZOOM(c, MEIO(.4), 9.5, MEIO(.45), 9, lf - tv, 30); } },
+    else { pescar(PE, para(PE, LONGE), f, lf); pesca(f, LONGE, 0); seta(BOIA, lf - tv - 4); ZOOM(c, MEIO(.4), 9.5, MEIO(.45), 9, lf - tv, 38); } },
   // 11 regra prática — plano aberto do lago na chuva ao entardecer; a boia afunda e ele fisga (s_fishstrike)
   (lf, f, len, c) => { tempo(f); const t = len * fr(11, 'Vai pescar') - 4; pescar(PE, para(PE, LONGE), f, lf, t); pesca(f, LONGE, bate(lf, t, 20), t);
-    ZOOM(c, MEIO(.45), 10, GERAL, HG - 1, lf, 40); },
+    ZOOM(c, MEIO(.45), 10, GERAL, HG - 1, lf, 52); },
   // 12 chamada — vira de frente e faz joinha (s_thumbsup misturado no parado de pesca); vara na mão; câmera volta a ele
-  (lf, f, len, c) => { tempo(f); pescar(PE, giro(para(PE, LONGE), CAMV, lf / 12), f, lf, -999, { mix: lf > 4 ? ['s_thumbsup', clamp((lf - 10) * .8, 0, PZ.clipLen('s_thumbsup') - 1), false, sm(clamp((lf - 4) / 6)), -RYP] : undefined });
-    pesca(f, LONGE, 0); ZOOM(c, GERAL, HG - 1, MEIO(.1), 9, lf, 24); },
+  (lf, f, len, c) => { tempo(f); const wj = sm(clamp((lf - 4) / 6)); pescar(PE, giro(para(PE, LONGE), CAMV, lf / 12), f, lf, -999, { mix: lf > 4 ? ['s_thumbsup', clamp((lf - 10) * .8, 0, PZ.clipLen('s_thumbsup') - 1), false, wj, -RYP] : undefined, pega: 1 - wj });
+    pesca(f, LONGE, 0); ZOOM(c, GERAL, HG - 1, MEIO(.1), 9, lf, 34); },
 ];
 run(TOMADAS.map(fn => (lf, f, len, c) => { mundo(f); fn(lf, f, len, c); solTarde(); pesAcimaModais(); }));

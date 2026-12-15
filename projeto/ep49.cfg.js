@@ -3,7 +3,8 @@
 // também sobe a CHANCE de morder (Bobber.lua attractFish), então "na chuva num dia bom não adianta" caiu; entram anzol, horário, neblina/vento,
 // janela de pesca e distância da boia. Fatos (info-validada/pesca.md): pesca-chance, pesca-espera, pesca-temperatura, pesca-hora-clima,
 // pesca-janela, pesca-perto, pesca-margem, pesca-anzol. Lugar: o lago novo do Sandbox (assets/sandbox/lago.cena.json, Jose 15/12), píer.
-// Modais só pelo kit H.modal: entram na palavra (fr) e saem por Q.esconde (fade de 6 quadros) antes da frase seguinte; ≤2 ao mesmo tempo.
+// Modais só pelo kit H.modal, todas no Q.bloco (v4: cabeçalho ícone + título, corpo em células/barras/frase): entram na palavra (fr) e saem por
+// Q.esconde (fade de 6 quadros) quando a fala seguinte começa; um bloco por vez. Ritmo (v4): pausas por fala no ep49.ep.json ("pausas").
 // Ícones do jogo: Item_FishingRod, Item_FishHook, Item_Paperclip, Item_Nails, Item_bobber, Item_AlarmClock, Item_Fish_BassLargemouth, Item_Fish_Bluegill;
 // moodles do jogo: Status_Wet (chuva).
 const LAB = 'PROJECT ZOMBOID · <b>PESCA</b>';
@@ -28,7 +29,8 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 45,
-  T: [0.0, 9.48, 17.01, 24.7, 30.38, 37.06, 43.6, 52.57, 59.94, 67.53, 74.32, 79.13, 86.75], END: 89.86,
+  pausas: [1.0, 0.75, 1.15, 0.75, 0.75, 0.75, 1.15, 0.75, 1.15, 0.75, 1.15, 0.9, 0.6],  // = "pausas" do ep49.ep.json (silêncio depois de cada fala): as marcas na palavra contam só a parte falada
+  T: [0.0, 9.88, 17.56, 25.8, 31.63, 38.46, 45.15, 54.67, 62.19, 70.33, 77.27, 82.63, 90.55], END: 93.66,
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'CHUVA + ANZOL', b: 'MORDE SEMPRE' },
@@ -46,89 +48,109 @@ window.EP = {
     { i: 12, a: 'MANDA PRA QUEM', b: 'GUARDA A VARA', col: 'bone' },
   ],
   extras(H) {
-    const Q = H.modal, { fr, V, R, A, B } = Q;
-    const na = (i, frag) => { const t = TXT[i]; const p = t.indexOf(frag); if (p < 0) throw new Error('fala ' + i + ' sem "' + frag + '"'); return fr(i, p / t.length); };   // quadro em que a voz chega à palavra
-    const ROD = 'Item_FishingRod', HOOK = 'Item_FishHook', BASS = 'Item_Fish_BassLargemouth', GILL = 'Item_Fish_Bluegill';
-    const BOIA = 'Item_bobber', CLIPE = 'Item_Paperclip', PREGO = 'Item_Nails', RELOGIO = 'Item_AlarmClock', CHUVA = 'Status_Wet';
+    const Q = H.modal, { fr, V, R, A, bloco, esconde } = Q;
+    const E = window.EP, voz = i => { const d = (i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i]; return Math.max(.5, 1 - (E.pausas[i] || 0) / d); };   // parte falada do trecho (sem a pausa)
+    const na = (i, frag) => { const t = TXT[i]; const p = t.indexOf(frag); if (p < 0) throw new Error('fala ' + i + ' sem "' + frag + '"'); return fr(i, p / t.length * voz(i)); };   // quadro em que a voz chega à palavra
+    const ROD = 'Item_FishingRod', HOOK = 'Item_FishHook', BASS = 'Item_Fish_BassLargemouth', GILL = 'Item_Fish_Bluegill', BOIA = 'Item_bobber';
+    const CLIPE = 'Item_Paperclip', PREGO = 'Item_Nails', RELOGIO = 'Item_AlarmClock', CHUVA = 'Status_Wet', FRIO = 'Status_TemperatureLow';
+    const VENTO = 'Status_Windchill', NEBLINA = 'weather/fog_0', PESCA = 'trait_fishing';
     const pc = v => Math.round(v) + '%';
-    // v3 (Bruno 15/12: "revise o uso da modal e seus tamanhos; takes vazios podem ter mais informação/exemplo visual"): todo cartão com
-    // ícone do jogo (item ou moodle) e largura cheia da faixa; cada fala ganha modal desde o começo (sem trecho vazio); a chuva é sempre o
-    // moodle Molhado (Status_Wet), o horário o Despertador (Item_AlarmClock), a boia o ícone Item_bobber.
+    const XIS = '<svg width="58" height="58" viewBox="0 0 46 46"><path d="M11 11L35 35M35 11L11 35" fill="none" stroke="#e0263f" stroke-width="8" stroke-linecap="round"/></svg>';
+    // v4 (Bruno 15/12: "sempre um ícone de referência; títulos e estruturas padronizadas e harmônicas em posição, margem, padding e fontes"):
+    // TODA modal é um Q.bloco (ep-core.js): o mesmo quadro de 800 px no topo da faixa, cabeçalho com ícone do jogo + título (+ selo), e o corpo
+    // em células (ícone · rótulo · valor), barras de espera (mesma escala 1.000) ou uma frase. Ícones do jogo: itens (vara, anzol, clipe, pregos,
+    // boia, despertador, peixes), moodles (Molhado = chuva, Temperatura baixa = frio, Vento frio = vento), habilidade Pesca (trait_fishing) e a
+    // textura de neblina do jogo (assets/weather/fog_0, em círculo). O bloco fica até a fala seguinte começar (cobre a pausa entre as falas).
+    const ESC = 1000, seg = (d, cor, t) => [[d, cor, t], [ESC - d, 'transparent', '']];   // esperas do código: mínimo 500 · 650 · 1.000
 
-    // 0 gancho (A, pesca-chance): CHUVA + ANZOL = 100% (na ordem da fala) (o número conta até 100 na palavra "mordida")
-    const m0 = Q.fila(0, [{ n: CHUVA, lab: 'CHUVA', val: '×1,2', cor: V, borda: V, at: na(0, 'chuva') }, { s: '+', at: na(0, 'anzol') - 2 },
-      { n: HOOK, lab: 'ANZOL', val: '×1,2', at: na(0, 'anzol') }, { s: '=', at: na(0, 'toda') - 2 },
-      { n: ROD, lab: 'MORDIDA', val: '100%', de: 80, ate: 100, fmt: pc, fr: 16, cor: V, borda: V, at: na(0, 'toda') }], Q.TOPO, 260);
-    Q.esconde(m0, na(0, 'Mas um') - 1);
-    const m0b = Q.fila(0, [{ n: CHUVA, lab: 'BÔNUS DA CHUVA', val: 'UM CLIMA APAGA', cor: R, borda: R, at: na(0, 'Mas um') }], Q.TOPO, 520);
-    Q.esconde(m0b, fr(1, 0));
+    // 0 gancho (A, pesca-chance): CHUVA + ANZOL = MORDIDA 100%; em "Mas um": o bônus da chuva tem um clima que apaga
+    const b0 = bloco(0, { n: ROD, titulo: 'CHANCE DE MORDER', at: na(0, 'chuva') }, [{ cel: [
+      { n: CHUVA, lab: 'CHUVA', val: '×1,2', cor: V, at: na(0, 'chuva') }, { s: '+', at: na(0, 'anzol') - 2 },
+      { n: HOOK, lab: 'ANZOL', val: '×1,2', cor: V, at: na(0, 'anzol') }, { s: '=', at: na(0, 'toda') - 2 },
+      { n: BASS, lab: 'MORDIDA', val: '100%', de: 80, ate: 100, fmt: pc, fr: 16, cor: V, borda: V, at: na(0, 'toda') }] }]);
+    esconde(b0, na(0, 'Mas um') - 1);
+    const b0b = bloco(0, { n: CHUVA, titulo: 'BÔNUS DA CHUVA', tag: 'CUIDADO', cor: R, at: na(0, 'Mas um') }, [{ cel: [
+      { n: CHUVA, lab: 'CHUVA', val: '×1,2', cor: V, at: na(0, 'Mas um') }, { s: '→', cor: R, at: na(0, 'apaga') - 2 },
+      { icone: XIS, lab: 'UM CLIMA', val: 'APAGA', cor: R, borda: R, at: na(0, 'apaga') }] }]);
+    esconde(b0b, fr(1, 0));
 
-    // 1 (pesca-chance): boia na água → espera → sorteio de 80%
-    const m1 = Q.fila(1, [{ n: BOIA, lab: 'BOIA NA ÁGUA', val: 'ESPERA', cor: A, at: na(1, 'boia') }, { s: '→', at: na(1, 'sorteia') - 2 },
-      { n: ROD, lab: 'SORTEIO', val: '80%', de: 0, ate: 80, fmt: pc, fr: 16, cor: V, borda: V, at: na(1, 'sorteia') }], Q.TOPO, 340);
-    Q.esconde(m1, fr(2, 0));
+    // 1 (pesca-chance): boia na água → o jogo espera → sorteio de 80%
+    const b1 = bloco(1, { n: BOIA, titulo: 'A MORDIDA É SORTEADA', at: na(1, 'boia') }, [{ cel: [
+      { n: BOIA, lab: 'BOIA', val: 'NA ÁGUA', at: na(1, 'boia') }, { s: '→', at: na(1, 'espera') - 2 },
+      { n: RELOGIO, lab: 'O JOGO', val: 'ESPERA', cor: A, at: na(1, 'espera') }, { s: '→', at: na(1, 'sorteia') - 2 },
+      { n: BASS, lab: 'SORTEIO', val: '80%', de: 0, ate: 80, fmt: pc, fr: Math.max(12, na(1, 'oitenta') - na(1, 'sorteia')), cor: V, borda: V, at: na(1, 'sorteia') }] }]);
+    esconde(b1, fr(2, 0));
 
-    // 2 (A, pesca-anzol + pesca-chance): os três anzóis (clipe ×0,8 · pregos ×1 · anzol de verdade ×1,2), depois a conta 80% × 1,2 × 1,2 = 115%
-    const m2a = Q.fila(2, [{ n: CLIPE, lab: 'CLIPE', val: '×0,8', cor: R, at: na(2, 'Anzol') }, { n: PREGO, lab: 'PREGOS', val: '×1', cor: A, at: na(2, 'Anzol') + 4 },
-      { n: HOOK, lab: 'ANZOL', val: '×1,2', cor: V, borda: V, at: na(2, 'multiplica') }], Q.TOPO, 250);
-    Q.esconde(m2a, na(2, 'A chuva') - 1);
-    const m2 = Q.fila(2, [{ n: HOOK, lab: 'ANZOL', val: '96%', de: 80, ate: 96, fmt: pc, fr: 10, at: na(2, 'A chuva') },
-      { s: '×', at: na(2, 'A chuva') + 4 }, { n: CHUVA, lab: 'CHUVA', val: '115%', de: 96, ate: 115, fmt: pc, fr: 14, cor: V, borda: V, at: na(2, 'por mais') }, { s: '→', at: na(2, 'Passou') - 2 },
-      { n: ROD, lab: 'MORDE', val: Q.SIM, cor: V, borda: V, at: na(2, 'morde sempre') }], Q.TOPO, 250);
-    Q.esconde(m2, fr(3, 0));
+    // 2 (A, pesca-anzol + pesca-chance): os três anzóis; depois a conta 80% × 1,2 (anzol) × 1,2 (chuva) = 115% → morde sempre
+    const b2 = bloco(2, { n: HOOK, titulo: 'O ANZOL MULTIPLICA', at: na(2, 'Anzol') }, [{ cel: [
+      { n: CLIPE, lab: 'CLIPE', val: '×0,8', cor: R, at: na(2, 'Anzol') }, { n: PREGO, lab: 'PREGOS', val: '×1', cor: A, at: na(2, 'Anzol') + 5 },
+      { n: HOOK, lab: 'ANZOL', val: '×1,2', cor: V, borda: V, at: na(2, 'multiplica') }] }]);
+    esconde(b2, na(2, 'A chuva') - 1);
+    const b2b = bloco(2, { n: BASS, titulo: 'A CONTA DA MORDIDA', at: na(2, 'A chuva') }, [{ cel: [
+      { n: HOOK, lab: '80% × ANZOL', val: '96%', de: 80, ate: 96, fmt: pc, fr: 10, at: na(2, 'A chuva') }, { s: '→', at: na(2, 'por mais') - 2 },
+      { n: CHUVA, lab: '× CHUVA', val: '115%', de: 96, ate: 115, fmt: pc, fr: 14, cor: V, at: na(2, 'por mais') }, { s: '→', at: na(2, 'Passou') - 2 },
+      { n: BASS, lab: 'MORDE', val: Q.SIM, cor: V, borda: V, at: na(2, 'morde sempre') }] }]);
+    esconde(b2b, fr(3, 0));
 
-    // 3–6: barra da ESPERA (pesca-espera, pesca-temperatura, pesca-hora-clima), com o Despertador do jogo. Esperas do código: mínimo 500 · 650 · 1.000; mesma escala (1.000)
-    const barra = (k, rot, segs, at, top) => Q.dias(k, rot, segs, at, top, RELOGIO);
-    const ESC = 1000, seg = (d, cor, t) => [[d, cor, t], [ESC - d, 'transparent', '']];
-    // 3: 15 a 29 °C = mínimo
-    const m3 = barra(3, 'ESPERA · 15 A 29 °C', seg(500, V, 'MÍNIMO'), na(3, 'mínimo'), Q.TOPO + 20);
-    Q.esconde(m3, fr(4, 0));
-    // 4: 0 a 14 °C = 650 → com chuva = mínimo
-    const m4a = barra(4, '0 A 14 °C', seg(650, A, 'MAIOR'), na(4, 'zero a catorze'), Q.TOPO);
-    const m4b = barra(4, '0 A 14 °C + CHUVA', seg(500, V, 'MÍNIMO'), na(4, 'a chuva'), Q.TOPO + 128);
-    Q.esconde([m4a, m4b], fr(5, 0));
-    // 5: horário bom ×1,2 = igual à chuva
-    const m5 = Q.fila(5, [{ n: RELOGIO, lab: 'AMANHECER', val: '4H–7H', cor: A, borda: A, at: na(5, 'quatro') }, { n: RELOGIO, lab: 'FIM DE TARDE', val: '18H–21H', cor: A, borda: A, at: na(5, 'dezoito') },
-      { s: '=', at: na(5, 'dezoito') + 8 }, { n: CHUVA, lab: 'CHUVA', val: '×1,2', cor: V, borda: V, at: na(5, 'dezoito') + 10 }], Q.TOPO, 240);
-    const m5a = Q.fila(5, [{ n: RELOGIO, lab: 'HORÁRIO BOM', val: '×1,2', cor: A, borda: A, at: na(5, 'Amanhecer') }, { s: '=', at: na(5, 'valem') }, { n: CHUVA, lab: 'CHUVA', val: '×1,2', cor: V, borda: V, at: na(5, 'chuva') }], Q.TOPO, 300);
-    Q.esconde(m5a, na(5, 'quatro') - 1);
-    Q.esconde(m5, fr(6, 0));
-    // 6: os dois somam; entre 0 e −10 °C: só chuva = 1.000 (igual), chuva + amanhecer = 650
-    const m6s = Q.fila(6, [{ n: CHUVA, lab: 'CHUVA', val: '×1,2', cor: V, at: na(6, 'os dois') }, { s: '+', at: na(6, 'somam') - 2 }, { n: RELOGIO, lab: 'HORÁRIO', val: '×1,2', cor: A, at: na(6, 'somam') }], Q.TOPO, 300);
-    Q.esconde(m6s, na(6, 'zero e menos dez') - 1);
-    const m6a = barra(6, '0 A −10 °C + CHUVA', seg(1000, R, 'IGUAL'), na(6, 'zero e menos dez'), Q.TOPO);
-    const m6b = barra(6, '+ CHUVA + AMANHECER', seg(650, A, 'MENOR'), na(6, 'Chuva no amanhecer'), Q.TOPO + 128);
-    Q.esconde([m6a, m6b], fr(7, 0));
+    // 3 (pesca-espera, pesca-temperatura): a espera tem mínimo; 15 a 29 °C = mínimo
+    const b3 = bloco(3, { n: RELOGIO, titulo: 'TEMPO DE ESPERA', at: na(3, 'espera') }, [{ barra: seg(500, V, 'MÍNIMO'), rot: '15 A 29 °C', at: na(3, 'quinze') }]);
+    esconde(b3, fr(4, 0));
+    // 4: 0 a 14 °C = espera maior; com chuva volta ao mínimo
+    const b4 = bloco(4, { n: FRIO, titulo: 'ESPERA NO FRESCO', at: na(4, 'zero a catorze') }, [
+      { barra: seg(650, A, 'MAIOR'), rot: '0 A 14 °C', n: FRIO, at: na(4, 'zero a catorze') + 4 },
+      { barra: seg(500, V, 'MÍNIMO'), rot: '+ CHUVA', n: CHUVA, at: na(4, 'a chuva') }]);
+    esconde(b4, fr(5, 0));
+    // 5 (pesca-hora-clima): amanhecer e fim de tarde ×1,2 = o mesmo que a chuva
+    const b5 = bloco(5, { n: RELOGIO, titulo: 'HORÁRIO BOM', tag: '×1,2', cor: A, at: na(5, 'Amanhecer') }, [{ cel: [
+      { n: RELOGIO, lab: 'AMANHECER', val: '4H–7H', cor: A, at: na(5, 'Amanhecer') }, { n: RELOGIO, lab: 'FIM DE TARDE', val: '18H–21H', cor: A, at: na(5, 'fim de tarde') },
+      { s: '=', at: na(5, 'valem') }, { n: CHUVA, lab: 'CHUVA', val: '×1,2', cor: V, borda: V, at: na(5, 'chuva') }] }]);
+    esconde(b5, fr(6, 0));
+    // 6: os dois somam; entre 0 e −10 °C só a chuva não encurta (1.000 = igual), chuva no amanhecer encurta (650)
+    const b6 = bloco(6, { n: CHUVA, titulo: 'OS DOIS SOMAM', cor: V, at: na(6, 'os dois') }, [{ cel: [
+      { n: CHUVA, lab: 'CHUVA', val: '×1,2', cor: V, at: na(6, 'os dois') }, { s: '+', at: na(6, 'somam') - 2 }, { n: RELOGIO, lab: 'HORÁRIO', val: '×1,2', cor: A, at: na(6, 'somam') }] }]);
+    esconde(b6, na(6, 'Entre zero') - 1);
+    const b6b = bloco(6, { n: FRIO, titulo: 'ESPERA DE 0 A −10 °C', at: na(6, 'Entre zero') }, [
+      { barra: seg(1000, R, 'IGUAL'), rot: 'SÓ CHUVA', n: CHUVA, at: na(6, 'só a chuva') },
+      { barra: seg(650, V, 'MENOR'), rot: 'CHUVA + AMANHECER', n: RELOGIO, at: na(6, 'Chuva no amanhecer') }]);
+    esconde(b6b, fr(7, 0));
 
-    // 7 (pesca-hora-clima + pesca-chance): neblina / vento forte → chuva ✕; a chance cai: 80% × 0,8 × 1,2 (anzol) = 77% (dia bom, cardume normal)
-    const m7 = Q.fila(7, [{ lab: 'NEBLINA', val: '×0,8', cor: R, borda: R, at: na(7, 'neblina') }, { lab: 'VENTO FORTE', val: '×0,8', cor: R, borda: R, at: na(7, 'vento') },
-      { s: '→', at: na(7, 'a chuva') - 2 }, { n: CHUVA, lab: 'CHUVA', val: Q.NAO, cor: R, borda: R, at: na(7, 'não conta') }], Q.TOPO + 20, 250);
-    Q.esconde(m7, na(7, 'chance de morder') - 1);
-    const m7b = Q.fila(7, [{ n: ROD, lab: 'CHANCE DE MORDER', val: '77%', de: 115, ate: 77, fmt: pc, fr: 18, cor: R, borda: R, at: na(7, 'chance de morder') }], Q.TOPO, 420);
-    Q.esconde(m7b, fr(8, 0));
+    // 7 (pesca-hora-clima + pesca-chance): neblina ou vento forte ×0,8 e a chuva não conta; a chance cai: 115% → 77% (80% × 0,8 × 1,2 do anzol)
+    const b7 = bloco(7, { n: VENTO, titulo: 'O QUE APAGA A CHUVA', cor: R, at: na(7, 'neblina') }, [{ cel: [
+      { n: NEBLINA, lab: 'NEBLINA', val: '×0,8', cor: R, at: na(7, 'neblina') }, { n: VENTO, lab: 'VENTO FORTE', val: '×0,8', cor: R, at: na(7, 'vento') },
+      { s: '→', cor: R, at: na(7, 'a chuva') - 2 }, { n: CHUVA, lab: 'CHUVA', val: Q.NAO, cor: R, borda: R, at: na(7, 'não conta') }] }]);
+    esconde(b7, na(7, 'chance de morder') - 1);
+    const b7b = bloco(7, { n: BASS, titulo: 'CHANCE DE MORDER', cor: R, at: na(7, 'chance de morder') }, [{ cel: [
+      { n: CHUVA, lab: 'CHUVA + ANZOL', val: '115%', cor: V, at: na(7, 'chance de morder') }, { s: '→', cor: R, at: na(7, 'chance de morder') + 5 },
+      { n: NEBLINA, lab: 'NEBLINA + ANZOL', val: '77%', de: 115, ate: 77, fmt: pc, fr: 18, cor: R, borda: R, at: na(7, 'cai') - 4 }] }]);
+    esconde(b7b, fr(8, 0));
 
-    // 8 (pesca-janela): linhas da janela de pesca do jogo (IG_UI PT-BR): "Tempo: Ruim" só com Pesca 6; "Vento: Ruim" só com Pesca 8; antes, "Desconhecido"
-    const m8 = Q.fila(8, [{ n: ROD, lab: 'PESCA 6', val: 'TEMPO: RUIM', cor: R, borda: R, at: na(8, 'neblina') }, { n: ROD, lab: 'PESCA 8', val: 'VENTO: RUIM', cor: R, borda: R, at: na(8, 'O vento') }], Q.TOPO, 360);
-    Q.esconde(m8, na(8, 'Pesca oito') + 10);
-    const m8c = Q.fila(8, [{ n: ROD, lab: 'ANTES', val: 'DESCONHECIDO', at: na(8, 'Pesca oito') + 10 }], Q.TOPO, 420);
-    Q.esconde(m8c, fr(9, 0));
+    // 8 (pesca-janela): a janela de pesca do jogo (IG_UI PT-BR) só mostra "Tempo: Ruim" com Pesca 6 e "Vento: Ruim" com Pesca 8; antes, "Desconhecido"
+    const b8 = bloco(8, { n: PESCA, titulo: 'JANELA DE PESCA', at: na(8, 'janela') }, [{ cel: [
+      { n: NEBLINA, lab: 'COM PESCA 6', val: 'TEMPO: RUIM', cor: R, at: na(8, 'Pesca seis') }, { n: VENTO, lab: 'COM PESCA 8', val: 'VENTO: RUIM', cor: R, at: na(8, 'Pesca oito') }] }]);
+    esconde(b8, na(8, 'Pesca oito') + 16);
+    const b8b = bloco(8, { n: PESCA, titulo: 'ANTES DISSO, A JANELA MOSTRA', cor: A, at: na(8, 'Pesca oito') + 16 }, [{ frase: 'DESCONHECIDO', cor: A, at: na(8, 'Pesca oito') + 18 }]);
+    esconde(b8b, fr(9, 0));
 
     // 9 (pesca-perto): boia a < 3 quadrados = cada nova espera ×3
-    const m9 = Q.fila(9, [{ n: BOIA, lab: 'BOIA < 3 QUADRADOS', val: 'PERTO', cor: R, borda: R, at: na(9, 'Boia') }, { s: '→', at: na(9, 'três vezes') - 2 },
-      { n: RELOGIO, lab: 'CADA NOVA ESPERA', val: '×3', cor: R, borda: R, at: na(9, 'três vezes') }], Q.TOPO, 340);
-    Q.esconde(m9, fr(10, 0));
+    const b9 = bloco(9, { n: BOIA, titulo: 'DISTÂNCIA DA BOIA', cor: R, at: na(9, 'distância') }, [{ cel: [
+      { n: BOIA, lab: 'BOIA PERTO', val: '< 3 QUADRADOS', cor: R, at: na(9, 'Boia') }, { s: '→', cor: R, at: na(9, 'cada nova') - 2 },
+      { n: RELOGIO, lab: 'CADA NOVA ESPERA', val: '×3', cor: R, borda: R, at: na(9, 'três vezes') }] }]);
+    esconde(b9, fr(10, 0));
 
-    // 10 (pesca-margem): margem = espera ×2 e peixe menor (médio e grande pela metade)
-    const m10 = Q.fila(10, [{ n: RELOGIO, lab: 'MARGEM', val: '×2', cor: R, borda: R, at: na(10, 'dobra') }, { s: '→', at: na(10, 'peixe pequeno') - 2 },
-      { n: GILL, lab: 'PEQUENO', val: '+', cor: A, at: na(10, 'peixe pequeno') }, { n: BASS, lab: 'GRANDE', val: '÷2', cor: R, at: na(10, 'peixe pequeno') + 4 }], Q.TOPO, 240);
-    Q.esconde(m10, na(10, 'Pesca longe') - 1);
-    const m10b = Q.fila(10, [{ n: BOIA, lab: 'LONGE DA BEIRA', val: Q.SIM, cor: V, borda: V, at: na(10, 'Pesca longe') }], Q.TOPO, 420);
-    Q.esconde(m10b, fr(11, 0));
+    // 10 (pesca-margem): margem = espera ×2 e mais peixe pequeno (médio e grande pela metade); a regra: longe da beira
+    const b10 = bloco(10, { n: BOIA, titulo: 'PERTO DA MARGEM', cor: R, at: na(10, 'margem') }, [{ cel: [
+      { n: RELOGIO, lab: 'ESPERA', val: '×2', cor: R, borda: R, at: na(10, 'dobra') }, { s: '+', at: na(10, 'vem mais') - 2 },
+      { n: GILL, lab: 'PEIXE PEQUENO', val: 'MAIS', cor: A, at: na(10, 'peixe pequeno') }, { n: BASS, lab: 'PEIXE GRANDE', val: '÷2', cor: R, at: na(10, 'peixe pequeno') + 5 }] }]);
+    esconde(b10, na(10, 'Pesca longe') - 1);
+    const b10b = bloco(10, { n: BOIA, titulo: 'ONDE JOGAR A BOIA', cor: V, at: na(10, 'Pesca longe') }, [{ cel: [
+      { n: BOIA, lab: 'LONGE DA BEIRA', val: Q.SIM, cor: V, borda: V, at: na(10, 'longe da beira') }], max: 320 }]);
+    esconde(b10b, fr(11, 0));
 
     // 11 regra prática (A): os três itens que marcam, um por vez
-    const m11 = Q.fila(11, [{ n: CHUVA, lab: 'CHUVA', val: 'SEM NEBLINA', cor: V, borda: V, at: na(11, 'chuva') }, { n: HOOK, lab: 'ANZOL', val: Q.SIM, cor: V, borda: V, at: na(11, 'anzol') },
-      { n: BOIA, lab: 'BOIA', val: 'LONGE', cor: V, borda: V, at: na(11, 'boia longe') }], Q.TOPO, 260);
-    Q.esconde(m11, fr(12, 0));
-    // 12: chamada falada, sem modal
+    const b11 = bloco(11, { n: ROD, titulo: 'RESUMINDO', cor: V, at: na(11, 'Resumindo') }, [{ cel: [
+      { n: CHUVA, lab: 'CHUVA', val: 'SEM NEBLINA', cor: V, borda: V, at: na(11, 'chuva') }, { n: HOOK, lab: 'ANZOL', val: 'DE VERDADE', cor: V, borda: V, at: na(11, 'anzol') },
+      { n: BOIA, lab: 'BOIA', val: 'LONGE', cor: V, borda: V, at: na(11, 'boia longe') }] }]);
+    esconde(b11, fr(12, 0));
+    // 12: chamada falada, sem modal (título grande + joinha)
   },
 };

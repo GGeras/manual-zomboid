@@ -7,8 +7,8 @@ nicho: pesca
 build: B42.22
 fatos: [pesca-chance, pesca-anzol, pesca-espera, pesca-temperatura, pesca-hora-clima, pesca-janela, pesca-perto, pesca-margem]
 luz: fim de tarde chuvoso (18h–21h, o próprio horário bom da pesca): céu azul-acinzentado, sol baixo e fraco do oeste com sombra 3D longa e macia, lampião aceso na ponta do píer; frio azul na fala 6, neblina do jogo nas falas 7–8; luzSandbox + sombra do sol em tudo que tem malha, sem sombra redonda
-acao: animações de PESCA do jogo (Bob_Fishing*.x, importadas no v3): parado com a vara (s_fishidle), fisgada na mordida (s_fishstrike, só a 1ª metade: a 2ª agacha), lançar (s_fishcast), trocar a isca de pé (s_fishbait); Vara de Pesca (malha do jogo, 2 m) presa ao osso da mão como no jogo, linha da ponta até a boia; tremer de frio (s_shiver misturado), girar o corpo para o sol e para a neblina, joinha do jogo (s_thumbsup). Nada sentado ou agachado (s_makinglow saiu: parecia sentar no ar)
-destaque: nível A no take 0 (CHUVA ×1,2 + ANZOL ×1,2 = MORDIDA contando 80→100%) e no take 2 (CLIPE ×0,8 · PREGOS ×1 · ANZOL ×1,2, depois ANZOL 96% × CHUVA 115% → MORDE ✓). Todo cartão com ícone do jogo: chuva = moodle Molhado (Status_Wet), horário/espera = Despertador (Item_AlarmClock), boia = Item_bobber
+acao: animações de PESCA do jogo (Bob_Fishing*.x, importadas no v3): parado com a vara (s_fishidle), fisgada na mordida (s_fishstrike, só a 1ª metade: a 2ª agacha), lançar (s_fishcast), trocar a isca de pé (s_fishbait); Vara de Pesca (malha do jogo, 2 m) segura com AS DUAS MÃOS (v6: IK por cima do clipe, a vara passa pelas duas palmas com o molinete entre elas, tronco levemente à frente; a direção e a inclinação seguem o osso da vara do jogo, então fisgada e lançamento continuam do jogo), linha da ponta até a boia; tremer de frio (s_shiver misturado), girar o corpo para o sol e para a neblina, joinha do jogo (s_thumbsup). Nada sentado ou agachado (s_makinglow saiu: parecia sentar no ar)
+destaque: nível A no take 0 (CHANCE DE MORDER: CHUVA ×1,2 + ANZOL ×1,2 = MORDIDA contando 80→100%) e no take 2 (O ANZOL MULTIPLICA: CLIPE ×0,8 · PREGOS ×1 · ANZOL ×1,2, depois A CONTA DA MORDIDA: 96% → 115% → MORDE ✓). Toda modal é um `Q.bloco` (v4): mesmo quadro de 800 px, cabeçalho ícone do jogo + título, corpo em células, barras ou frase. Ícones do jogo: chuva = moodle Molhado (Status_Wet), frio = Temperatura baixa (Status_TemperatureLow), vento = Vento frio (Status_Windchill), neblina = textura de neblina do jogo (weather/fog_0), habilidade Pesca = trait_fishing, horário/espera = Despertador, boia = Item_bobber
 variacoes: boia (bobbermodel), caixa de anzóis, isca, linha, peixes do jogo no píer (achigã, bluegill), barril de chuva, lampião, praia oeste (fala 10)
 ---
 
@@ -70,8 +70,10 @@ Ritmo: 13 falas, ~66 s.
 - **Gancho mudou** de novo (o código desmentiu a v4); capa nova CHUVA + ANZOL MORDE SEMPRE.
 - **Música:** `what_was_lost` provisória (nenhuma música aprovada no catálogo).
 - Clipes do jogo e sons de pesca (`waterSplash`, `fishingline`, `getFish`) ainda "a revisar" no catálogo.
+- **Modal nova `Q.bloco`** (padrão pedido pelo Bruno, vale para os próximos vídeos) e ícone de neblina = textura de neblina do jogo em círculo (o jogo não tem ícone de neblina).
 
 ## Pendências (montagem)
+- Ritmo (v4, Bruno 15/12: "pausa leve entre blocos, sem speedrun"): `pausas` no `ep49.ep.json` (1,15 s no fim de cada bloco: chance · espera · o que apaga · distância; 0,75 s dentro; 1,0 depois do gancho) — a voz provisória já sai com elas (`tts_rascunho.py`). Voz real: o `roteiro` do ep.json tem um parágrafo por bloco (pausa maior no ElevenLabs); depois do `check_vo.py`, conferir se as pausas ficaram e copiar as mesmas para `pausas` do cfg (as marcas na palavra descontam a pausa).
 - Voz provisória (Piper); tempos por `check_vo.py` com a voz real (ElevenLabs), depois recalcular os `dt` dos sons do `ep49.ep.json`.
 - `s_lookleft`/`s_lookright` do catálogo são do personagem sentado: não servem de pé (ele gira o corpo no lugar).
 - Clipes de pesca novos no `models.js` (s_fishidle, s_fishcast, s_fishstrike, s_fishpull, s_fishbait, s_fishpickup): entram no catálogo como "a revisar" pelo lote do Jose. Os clipes de pesca deixam o corpo ~95° de lado em relação ao s_idle: `RYP` no ep49.js compensa.

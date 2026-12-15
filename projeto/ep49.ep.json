@@ -4,6 +4,22 @@
  "nome": "Pesca na chuva",
  "vo": "audio/n49.mp3",
  "vo_db": 1.5,
+ "pausas": [
+  1.0,
+  0.75,
+  1.15,
+  0.75,
+  0.75,
+  0.75,
+  1.15,
+  0.75,
+  1.15,
+  0.75,
+  1.15,
+  0.9,
+  0.6
+ ],
+ "_pausas": "segundos de silêncio depois de cada fala na voz provisória (tts_rascunho.py); 1,15 s = fim de um bloco (chance · espera · o que apaga · distância), 0,75 s dentro do bloco. Voz real: o roteiro tem um parágrafo por bloco (pausa maior no ElevenLabs)",
  "musica": "what_was_lost",
  "musica_lufs": -33,
  "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
@@ -175,7 +191,7 @@
    "survivalgame"
   ]
  },
- "roteiro": "Num dia bom de chuva, com anzol de verdade, toda tentativa vira mordida. Mas um clima apaga esse bônus. Com a boia na água, o jogo espera um tempo e sorteia a mordida. A chance começa em oitenta por cento. Anzol de verdade multiplica por um vírgula dois. A chuva, por mais um vírgula dois. Passou de cem: morde sempre. E a espera tem um mínimo. De quinze a vinte e nove graus, você já está nele. Mas de zero a catorze graus a espera aumenta, e a chuva traz ela de volta ao mínimo. Amanhecer e fim de tarde valem o mesmo que a chuva: das quatro às sete, e das dezoito às vinte e uma. E os dois somam. Entre zero e menos dez graus, só a chuva não encurta a espera. Chuva no amanhecer, sim. Agora o que apaga tudo: com neblina ou vento forte, a chuva não conta, e a chance de morder cai. E a janela de pesca só mostra a neblina a partir de Pesca seis. O vento, só com Pesca oito. Por fim, distância. Boia a menos de três quadrados de você deixa cada nova espera três vezes maior. E perto da margem, a espera dobra e vem mais peixe pequeno. Pesca longe da beira. Resumindo: chuva sem neblina nem vento, anzol de verdade e boia longe. Vai pescar. Manda pra quem guarda a vara quando chove.",
+ "roteiro": "Num dia bom de chuva, com anzol de verdade, toda tentativa vira mordida. Mas um clima apaga esse bônus.\n\nCom a boia na água, o jogo espera um tempo e sorteia a mordida. A chance começa em oitenta por cento. Anzol de verdade multiplica por um vírgula dois. A chuva, por mais um vírgula dois. Passou de cem: morde sempre.\n\nE a espera tem um mínimo. De quinze a vinte e nove graus, você já está nele. Mas de zero a catorze graus a espera aumenta, e a chuva traz ela de volta ao mínimo. Amanhecer e fim de tarde valem o mesmo que a chuva: das quatro às sete, e das dezoito às vinte e uma. E os dois somam. Entre zero e menos dez graus, só a chuva não encurta a espera. Chuva no amanhecer, sim.\n\nAgora o que apaga tudo: com neblina ou vento forte, a chuva não conta, e a chance de morder cai. E a janela de pesca só mostra a neblina a partir de Pesca seis. O vento, só com Pesca oito.\n\nPor fim, distância. Boia a menos de três quadrados de você deixa cada nova espera três vezes maior. E perto da margem, a espera dobra e vem mais peixe pequeno. Pesca longe da beira.\n\nResumindo: chuva sem neblina nem vento, anzol de verdade e boia longe. Vai pescar.\n\nManda pra quem guarda a vara quando chove.",
  "fatos": [
   "pesca-chance",
   "pesca-anzol",
