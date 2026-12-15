@@ -36,7 +36,7 @@ Arquivos (estrutura do `cinema-3d`): `projeto/epsite.plano.json` (planos e falas
 - Recursos de humor: corte seco na piada, zoom de soco, congela-quadro (takes 2 e 20), o zumbi que entra, cai, levanta e "vira amigo".
 - Telão troca de tela por corte, nunca com fade lento. Modal entra na palavra (`canal/qualidade-de-take.md` 4).
 
-## 4. Decisões que precisam do ok do Jose
+## 4. Decisões (ok do Jose em 15/12 nos 5 pontos; voz final Jhony Tygas, rascunho Piper)
 1. **Telas do site no 3D.** `canal/video3d-pontos.json` (`camada_2d`): "só peças do jogo em 3D; a única camada 2D é a legenda".
    Proposta: a tela do site entra como **textura de um telão 3D da cena** (iluminado, com sombra, o personagem na frente dele),
    não como sobreposição 2D. Alternativa mais fiel ao jogo: a TV do jogo (`movel.appliances_television_01_0`) mostrando o site, só no take 4.
@@ -49,3 +49,6 @@ Arquivos (estrutura do `cinema-3d`): `projeto/epsite.plano.json` (planos e falas
 1. Jose grava as 7 telas (`roteiros/curta-site.md`, "Telas a gravar").
 2. Montar plano + mundo; conferir 1 quadro por plano (`__seek`).
 3. Rascunho 480p com voz Piper (Bruno, GPU) → Jose aprova a prévia → voz ElevenLabs → final 1080×1920 + capa.
+
+## 6. Rascunho 1 (15/12)
+Feito: plano, mundo, voz Piper, trilha e rascunho 480p (ver `roteiros/curta-site.md`, "Rascunho 1"). Falta: telas do chat/perfil com dados reais (PC do Jose), voz ElevenLabs, final 1080×1920 (Bruno, GPU).

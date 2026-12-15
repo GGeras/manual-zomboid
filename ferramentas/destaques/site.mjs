@@ -1,5 +1,6 @@
 // Prints do site no ar, como tela de celular (390x844, 2x = 780x1688), para os stories e o vídeo do site.
 // Uso (raiz do repo): node ferramentas/destaques/site.mjs [nome ...]   (sem nome = todos)
+//   --longa: página inteira (até 6000 px de CSS) em projeto/assets/site/<nome>.jpg, para o telão do especial 3D do site (epsite.js)
 // Saída: projeto/out/destaques/_site/<nome>.png (fora do git). Precisa de acesso a manualzomboid.site.
 // O que o navegador não carrega (dados ao vivo do chat) aparece como no site sem conexão: prints só de telas que fazem sentido assim.
 import { createRequire } from 'node:module';
@@ -21,6 +22,8 @@ export const TELAS = {
   guias: ['/guias', 0],
 };
 
+const LONGA = process.argv.includes('--longa'), OUT_LONGA = path.join(RAIZ, 'projeto', 'assets', 'site');
+if (LONGA) fs.mkdirSync(OUT_LONGA, { recursive: true });
 const pedidos = process.argv.slice(2).filter((a) => TELAS[a]);
 const nomes = pedidos.length ? pedidos : Object.keys(TELAS);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -36,7 +39,15 @@ for (const nome of nomes) {
     if (await el.count()) await el.evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 80));
   } else if (rolar) await p.evaluate((y) => window.scrollTo(0, y), rolar);
   await p.waitForTimeout(2500);
-  await p.screenshot({ path: path.join(OUT, `${nome}.png`) });
+  if (LONGA) { await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(800);
+    // a tela do celular (cabeçalho e menu de baixo fixos) e a página sem os fixos: o telão monta cabeçalho + conteúdo rolando + menu
+    await p.screenshot({ path: path.join(OUT_LONGA, `${nome}-tela.jpg`), type: 'jpeg', quality: 85 });
+    await p.evaluate(() => document.querySelectorAll('body *').forEach((e) => { const c = getComputedStyle(e).position;
+      if (c === 'fixed' || c === 'sticky') { if (e.getBoundingClientRect().top > 400) e.style.visibility = 'hidden'; else e.style.position = 'absolute'; } }));
+    await p.waitForTimeout(300);
+    const h = Math.min(6000, await p.evaluate(() => document.documentElement.scrollHeight));
+    await p.screenshot({ path: path.join(OUT_LONGA, `${nome}.jpg`), type: 'jpeg', quality: 85, fullPage: true, clip: { x: 0, y: 0, width: 390, height: h } }); }
+  else await p.screenshot({ path: path.join(OUT, `${nome}.png`) });
   console.log('tela', nome);
   await p.close();
 }

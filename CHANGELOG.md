@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-15 · jose (Claude) · Especial 3D do site "Tem um lugar pra isso", rascunho 1 (ok do Jose nos 4 pontos): `projeto/epsite.*` (plano, mundo vazio com telão 3D das telas reais do site, zumbi de piada, voz Piper `epsite.voz.py`, trilha `epsite.sfx.py`), telas em `projeto/assets/site/` (`site.mjs --longa`); rascunho 480p/15 fps a -16,1 LUFS, brilho 59. Falta: chat/perfil com dados reais (PC do Jose), voz ElevenLabs Jhony Tygas, final (Bruno).
 - 2026-12-15 · jose (Claude) · Destaques do Instagram v4: site manualzomboid.site, ênfase em CHAT AO VIVO (substitui JOGAR JUNTO), COMUNIDADE e TIERLISTS com o que o site tem hoje (login @ e senha, perfil, avaliação, sugestão de tierlist), DISCORD = 1 story de link, prints reais do site no celular (`ferramentas/destaques/site.mjs`, campo `print`); roteiro do especial 3D "Tem um lugar pra isso" (`roteiros/curta-site.md`, rascunho) e análise de produção com as decisões para o Jose (`canal/especial-site-producao.md`).
 - 15/12 site: primeira visita mais fácil — Comece por aqui (Tierlists, Comunidade, Chat ao vivo) na Início, menu com Chat ao vivo, "Novo por aqui?" na Comunidade, como funciona nas Tierlists e caixa do chat visível no celular.
 - 2026-12-15 · bruno (Claude) · Fila final de prévias (5254 itens, 51 lotes) a partir de `claude/catalogo-frentes-main`: falta, versão velha e prévias 3D anteriores à luz dinâmica de 09/12 (validado por amostra, `fila-catalogo/comparar/`). Por quê: Bruno.

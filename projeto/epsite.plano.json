@@ -1,0 +1,579 @@
+{
+ "id": "site",
+ "titulo": "Tem um lugar pra isso",
+ "roteiro": "roteiros/curta-site.md",
+ "fps": 15,
+ "look": "neutro",
+ "fim": 59.88,
+ "saida": "site",
+ "html": "epsite.html",
+ "trilha": "epsite.sfx.py",
+ "audio": "out/site-sfx.wav",
+ "logo_fim": true,
+ "legenda": {
+  "estilo": "linha"
+ },
+ "vozes": {
+  "a": {
+   "estilo": "firme",
+   "arquivo": "out/site-voz/{id}.wav",
+   "tom": "rascunho Piper (epsite.voz.py); definitiva ElevenLabs Jhony Tygas em audio/site/<id>.mp3 (Jose 15/12)"
+  }
+ },
+ "planos": [
+  {
+   "t": 0,
+   "camera": "rosto",
+   "nota": "encara a lente: morreu sozinho de novo",
+   "fala": "f01"
+  },
+  {
+   "t": 2.5,
+   "camera": "rosto",
+   "dist": [
+    0.95,
+    0.8
+   ],
+   "lente": [
+    36,
+    26
+   ],
+   "congela": 0.5,
+   "nota": "zoom de soco no olho, congela",
+   "fala": "f02"
+  },
+  {
+   "t": 3.65,
+   "camera": "frente",
+   "dist": [
+    5.2,
+    4.8
+   ],
+   "altura": 0.8,
+   "alvoY": [
+    1.3,
+    1.45
+   ],
+   "lado": 0.1,
+   "foco": "meio",
+   "nota": "joinha; o telão desce do alto atrás dele e bate no chão",
+   "fala": "f03"
+  },
+  {
+   "t": 6.48,
+   "camera": "fixo",
+   "olho": [
+    1.9,
+    1.5,
+    2.6
+   ],
+   "alvoY": 1.45,
+   "lente": 42,
+   "foco": "meio",
+   "tela": [
+    "home",
+    1550,
+    1650
+   ],
+   "nota": "de lado: ele olha o telão (início do site)",
+   "fala": "f04"
+  },
+  {
+   "t": 9.13,
+   "camera": "frente",
+   "dist": [
+    2.2,
+    1.9
+   ],
+   "altura": 1.0,
+   "alvoY": [
+    1.35,
+    1.4
+   ],
+   "lado": 0.25,
+   "tela": [
+    "chat",
+    0,
+    0
+   ],
+   "nota": "pega o rádio e fala nele",
+   "fala": "f05"
+  },
+  {
+   "t": 10.53,
+   "camera": "fixo",
+   "olho": [
+    -0.55,
+    1.9,
+    1.1
+   ],
+   "alvoY": 2.35,
+   "lente": 36,
+   "foco": "telao",
+   "tela": [
+    "chat",
+    0,
+    0
+   ],
+   "nota": "close no telão: sala Jogar junto",
+   "fala": "f06"
+  },
+  {
+   "t": 12.35,
+   "camera": "rosto",
+   "dist": [
+    1.3,
+    1.1
+   ],
+   "tela": [
+    "chat",
+    0,
+    0
+   ],
+   "nota": "no rádio: modo e horário",
+   "fala": "f07"
+  },
+  {
+   "t": 14.14,
+   "camera": "fixo",
+   "olho": [
+    1.0,
+    1.35,
+    4.4
+   ],
+   "alvoY": 1.05,
+   "lente": 40,
+   "foco": "zumbi",
+   "tela": [
+    "chat",
+    0,
+    300
+   ],
+   "nota": "o zumbi entra pelo lado e para do lado dele, posando",
+   "fala": "f08"
+  },
+  {
+   "t": 17.35,
+   "camera": "fixo",
+   "olho": [
+    1.1,
+    1.2,
+    3.4
+   ],
+   "alvoY": 0.95,
+   "lente": 42,
+   "foco": "zumbi",
+   "treme": 0.012,
+   "nota": "vira e empurra; o zumbi cai",
+   "fala": "f09"
+  },
+  {
+   "t": 19.38,
+   "camera": "frente",
+   "dist": [
+    2.6,
+    2.3
+   ],
+   "altura": 1.0,
+   "alvoY": 1.3,
+   "lado": 0.1,
+   "foco": "meio",
+   "tela": [
+    "comunidade",
+    1500,
+    2300
+   ],
+   "nota": "lê a prancheta; telão = feed da Comunidade",
+   "fala": "f10"
+  },
+  {
+   "t": 22.24,
+   "camera": "fixo",
+   "olho": [
+    -0.5,
+    2.0,
+    1.15
+   ],
+   "alvoY": 2.2,
+   "lente": 36,
+   "foco": "telao",
+   "tela": [
+    "comunidade",
+    380,
+    700
+   ],
+   "nota": "close no telão: pergunta, conta como morreu",
+   "fala": "f11"
+  },
+  {
+   "t": 24.72,
+   "camera": "rosto",
+   "dist": [
+    1.25,
+    1.05
+   ],
+   "nota": "sem graça, mão na cabeça",
+   "fala": "f12"
+  },
+  {
+   "t": 26.4,
+   "camera": "frente",
+   "dist": [
+    2.0,
+    1.6
+   ],
+   "altura": 1.1,
+   "alvoY": 1.4,
+   "lado": 0.15,
+   "lente": [
+    46,
+    40
+   ],
+   "nota": "joinha = 👊 Brabo, estoura",
+   "fala": "f13"
+  },
+  {
+   "t": 28.64,
+   "camera": "fixo",
+   "olho": [
+    1.6,
+    1.6,
+    2.8
+   ],
+   "alvoY": 1.6,
+   "lente": 44,
+   "foco": "meio",
+   "tela": [
+    "comunidade",
+    2600,
+    3300
+   ],
+   "nota": "ele olha o telão: perfil e avaliação (rascunho: feed)",
+   "fala": "f14"
+  },
+  {
+   "t": 32.84,
+   "camera": "fixo",
+   "olho": [
+    1.0,
+    1.35,
+    4.4
+   ],
+   "alvoY": 1.0,
+   "lente": 40,
+   "foco": "zumbi",
+   "nota": "o zumbi levanta e fica do lado dele: o amigo",
+   "fala": "f15"
+  },
+  {
+   "t": 35.6,
+   "camera": "frente",
+   "dist": [
+    2.6,
+    2.4
+   ],
+   "altura": 0.8,
+   "alvoY": 1.2,
+   "lado": -0.2,
+   "nota": "se alonga para a briga",
+   "fala": "f16"
+  },
+  {
+   "t": 37.16,
+   "camera": "fixo",
+   "olho": [
+    -0.5,
+    1.95,
+    1.15
+   ],
+   "alvoY": 2.25,
+   "lente": 36,
+   "foco": "telao",
+   "tela": [
+    "tierlists",
+    1250,
+    1700
+   ],
+   "nota": "telão: tierlists oficiais",
+   "fala": "f17"
+  },
+  {
+   "t": 38.39,
+   "camera": "frente",
+   "dist": [
+    2.5,
+    2.2
+   ],
+   "altura": 1.0,
+   "alvoY": 1.3,
+   "lado": 0.1,
+   "foco": "meio",
+   "tela": [
+    "tierlist-armas",
+    850,
+    1200
+   ],
+   "nota": "anota na prancheta; telão = quadro S+ a D",
+   "fala": "f18"
+  },
+  {
+   "t": 41.97,
+   "camera": "fixo",
+   "olho": [
+    1.7,
+    1.5,
+    2.7
+   ],
+   "alvoY": 1.6,
+   "lente": 44,
+   "foco": "meio",
+   "tela": [
+    "tierlists",
+    0,
+    0
+   ],
+   "nota": "olha para cima/câmera; telão: Sugerir tierlist",
+   "fala": "f19"
+  },
+  {
+   "t": 44.96,
+   "camera": "rosto",
+   "dist": [
+    1.0,
+    0.95
+   ],
+   "lente": 30,
+   "congela": 0.35,
+   "nota": "congela: cara séria",
+   "fala": "f20"
+  },
+  {
+   "t": 47.07,
+   "camera": "fixo",
+   "olho": [
+    1.9,
+    1.5,
+    2.6
+   ],
+   "alvoY": 1.45,
+   "lente": 42,
+   "foco": "meio",
+   "tela": [
+    "guias",
+    0,
+    1300
+   ],
+   "nota": "telão: Guias rolando",
+   "fala": "f21"
+  },
+  {
+   "t": 49.45,
+   "camera": "frente",
+   "dist": [
+    2.2,
+    2.0
+   ],
+   "altura": 1.0,
+   "alvoY": 1.35,
+   "lado": 0.25,
+   "nota": "o rádio de novo: tem Discord",
+   "fala": "f22"
+  },
+  {
+   "t": 50.69,
+   "camera": "frente",
+   "dist": [
+    3.2,
+    4.6
+   ],
+   "altura": 1.0,
+   "alvoY": 1.3,
+   "lado": 0,
+   "foco": "meio",
+   "tela": [
+    "home",
+    2350,
+    2950
+   ],
+   "nota": "abre: telão no Comece por aqui; o zumbi do lado",
+   "fala": "f23"
+  },
+  {
+   "t": 54.62,
+   "camera": "rosto",
+   "dist": [
+    1.5,
+    1.25
+   ],
+   "nota": "fecho para a câmera, joinha",
+   "fala": "f24"
+  }
+ ],
+ "falas": [
+  {
+   "id": "f01",
+   "voz": "a",
+   "t": 0.5,
+   "texto": "Morreu sozinho de novo, né?"
+  },
+  {
+   "id": "f02",
+   "voz": "a",
+   "t": 2.8,
+   "texto": "Eu vi."
+  },
+  {
+   "id": "f03",
+   "voz": "a",
+   "t": 3.95,
+   "texto": "Relaxa: tem um lugar pra isso."
+  },
+  {
+   "id": "f04",
+   "voz": "a",
+   "t": 6.78,
+   "texto": "manualzomboid.site",
+   "tts": "manual zômboid ponto saite."
+  },
+  {
+   "id": "f05",
+   "voz": "a",
+   "t": 9.43,
+   "texto": "Chat ao vivo."
+  },
+  {
+   "id": "f06",
+   "voz": "a",
+   "t": 10.83,
+   "texto": "Entra na sala Jogar junto,",
+   "tts": "Entra na sala jogar junto."
+  },
+  {
+   "id": "f07",
+   "voz": "a",
+   "t": 12.65,
+   "texto": "fala o modo e o horário,",
+   "tts": "fala o modo e o horário."
+  },
+  {
+   "id": "f08",
+   "voz": "a",
+   "t": 14.44,
+   "texto": "e pronto: arrumou parceiro pra morrer junto."
+  },
+  {
+   "id": "f09",
+   "voz": "a",
+   "t": 17.65,
+   "texto": "Você não."
+  },
+  {
+   "id": "f10",
+   "voz": "a",
+   "t": 19.68,
+   "texto": "Na Comunidade você posta print da base,",
+   "tts": "Na comunidade você posta print da base."
+  },
+  {
+   "id": "f11",
+   "voz": "a",
+   "t": 22.54,
+   "texto": "pergunta, conta como morreu."
+  },
+  {
+   "id": "f12",
+   "voz": "a",
+   "t": 25.02,
+   "texto": "Eu conto as minhas."
+  },
+  {
+   "id": "f13",
+   "voz": "a",
+   "t": 26.7,
+   "texto": "Gostou do post? Brabo."
+  },
+  {
+   "id": "f14",
+   "voz": "a",
+   "t": 28.94,
+   "texto": "Perfil com foto, avaliação dos outros sobreviventes...",
+   "tts": "Perfil com foto. Avaliação dos outros sobreviventes."
+  },
+  {
+   "id": "f15",
+   "voz": "a",
+   "t": 33.14,
+   "texto": "é assim que se faz amigo no fim do mundo.",
+   "tts": "É assim que se faz amigo no fim do mundo."
+  },
+  {
+   "id": "f16",
+   "voz": "a",
+   "t": 35.9,
+   "texto": "E a briga do século:",
+   "tts": "E a briga do século."
+  },
+  {
+   "id": "f17",
+   "voz": "a",
+   "t": 37.46,
+   "texto": "qual a melhor arma?",
+   "tts": "Qual a melhor arma?"
+  },
+  {
+   "id": "f18",
+   "voz": "a",
+   "t": 38.69,
+   "texto": "Você vota do S+ ao D. A média decide.",
+   "tts": "Você vota do ésse mais ao dê. A média decide."
+  },
+  {
+   "id": "f19",
+   "voz": "a",
+   "t": 42.27,
+   "texto": "Discordou? Sugere a sua tierlist.",
+   "tts": "Discordou? Sugere a sua tíerlist."
+  },
+  {
+   "id": "f20",
+   "voz": "a",
+   "t": 45.26,
+   "texto": "Eu discordei de tudo."
+  },
+  {
+   "id": "f21",
+   "voz": "a",
+   "t": 47.37,
+   "texto": "Os vídeos inteiros estão nos Guias."
+  },
+  {
+   "id": "f22",
+   "voz": "a",
+   "t": 49.75,
+   "texto": "Tem Discord também.",
+   "tts": "Tem díscord também."
+  },
+  {
+   "id": "f23",
+   "voz": "a",
+   "t": 50.99,
+   "texto": "Tudo de graça. Da comunidade, pra comunidade."
+  },
+  {
+   "id": "f24",
+   "voz": "a",
+   "t": 54.92,
+   "texto": "Manda pra quem joga com você. Ou pra quem sempre morre primeiro."
+  }
+ ],
+ "telao": {
+  "_nota": "telas reais do site (projeto/assets/site, ferramentas/destaques/site.mjs --longa); tela = [nome, y0, y1] em px da imagem (780 de largura), rola de y0 a y1 no plano",
+  "desce": "f03",
+  "pos": [
+   -0.5,
+   -1.1
+  ],
+  "largura": 1.25
+ },
+ "_fps": "rascunho a 15 fps (render a 30, 4x mais rápido); final: 30"
+}
