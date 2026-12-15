@@ -18,6 +18,13 @@ ETAPAS = {
     'roupas':     ('add_roupas.py', 'clothing/clothingItems -> models_X/Static|Skinned', 'roupas, chapéus, óculos, máscaras'),
     'isofixos':   ('add_isofixos.py', 'models_X/IsoObject (fora das portas)', 'rampas, escadas, cortina-porta, portas avulsas'),
     'manequins':  ('add_manequins.py', 'scripts mannequins.txt -> models_X/Skinned', 'manequins (corpo, espantalho, esqueleto)'),
+    # frentes novas (15/12, catalogo/frentes-faltantes.md): script None = a fazer
+    'carcacas':      (None, 'models_X/Skinned (raiz) + textures/Body',            'cadáveres, esqueletos e carcaças de animal (inteira, sem cabeça, podre, abatida)'),
+    'corpo-marcas':  (None, 'clothingItems Wound_/Bandage_/ZedDmg_ + BloodTextures', 'ferimento, curativo, sangue e dano no corpo (só textura)'),
+    'zumbis-trajes': (None, 'clothing/clothing.xml (outfits)',                     'zumbis vestidos pelos trajes do jogo'),
+    'cabelos':       (None, 'models_X/Skinned/Hair + Beards + hairStyles',         'cabelos e barbas'),
+    'fx-tiro':       (None, 'models_X/weapons/firearm/fx + media/effects',         'clarão de tiro e traçante por arma'),
+    'mapas':         (None, 'ui/LootableMaps + textures/worldMap + maps/*/worldmap.xml', 'tela do mapa por cidade (sem 3D)'),
 }
 if __name__ == '__main__':
     a = sys.argv[1:]

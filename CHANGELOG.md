@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-15 · bruno (Claude) · Catálogo: levantamento do que falta do jogo, por frente e prioridade (`projeto/catalogo/frentes-faltantes.md`: clipes de zumbi e sobrevivente, cadáveres, ferimentos, trajes de zumbi, cabelos, clarão de tiro, mapas); 6 etapas novas "a fazer" no `pipeline/pz/buscar_todos.py`. Nenhum item mudou.
 - 2026-12-15 · bruno (Claude) · Site: **painel de moderação e controle** (`/comunidade/moderacao`, 8 abas: visão geral, acessos, comunidade, moderação, usuários, conteúdo, sistema, ajustes) + **medição própria de visitas** sem cookie (páginas mais vistas, origem, aparelho, tempo, rolagem, funil, eventos). Moderação nova: advertência no sino, notas da equipe, limpar conta, ação em lote, pausar Comunidade, fechar cadastro, aviso no topo, webhook do Discord pelo painel. Migrações `painel_moderacao` aplicadas. Por quê: Bruno (Bruno e Jose moderam).
 - 2026-12-15 · bruno (Claude) · móveis 3D: molde Victorian (pés à mostra, assento, braços e encosto alto) para as 6 poltronas Victorian no `pipeline/pz/moveis3d.py`; regerados só os assentos (nenhum item saiu, 16 novos). Por quê: Bruno (molde aprovado).
 - 2026-12-15 · bruno (Claude) · Site: Lighthouse no site publicado; home sem pulo de layout ao ligar o 3D (CLS 0,51 → 0); tierlist com acessibilidade 100 (nome dos itens, contraste, Denunciar/Compartilhar no celular).
