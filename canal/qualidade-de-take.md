@@ -143,8 +143,7 @@ A modal existe para quem assiste **entender mais rápido** e **sentir o que é i
 
 **Fazer — forma**
 - **Padrão único** de tamanho e hierarquia em todas as modais do vídeo: faixa de baixo y 1285–1545, centrada em x 140–940, pés do personagem acima (`pesAcimaModais()`). Sem helper de modal próprio no cfg do episódio. Áreas dos apps: `11-…` seção 4.3.
-- **Bloco padrão** (Bruno, 15/12, EP49: "sempre um ícone de referência; títulos e estruturas padronizadas e harmônicas em posição, margem, padding e fontes"): `Q.bloco(frase, { n, titulo, tag, cor, at }, linhas)` monta toda modal no mesmo quadro (800 px, topo 1285, até ~1540): cabeçalho = ícone do jogo + TÍTULO do assunto (+ selo), filete na cor do bloco, corpo em `cel` (células ícone · rótulo · valor, sinais no vão), `barra` (esperas/tempos, mesma escala) ou `frase` (conclusão). Um bloco por vez; fica até a fala seguinte começar. Sem ícone do jogo para o assunto: moodle, ícone de habilidade (`trait_*`) ou textura do jogo (`weather/fog_0`), nunca desenho próprio.
-- **Ritmo** (Bruno, 15/12: "pausa leve entre blocos/etapas, nem speedrun nem lento"): o roteiro é dividido em blocos (gancho · cada regra · resumo); entre blocos ~1,1 s de silêncio, dentro do bloco ~0,75 s (`pausas` no `epNN.ep.json`, lido pelo `tts_rascunho.py`; voz real: um parágrafo por bloco no `roteiro`). Marca na palavra conta só a parte falada do trecho.
+- **Bloco padrão e ritmo:** regras na subseção **Modal (padrão Q.bloco)** no fim desta seção.
 - **Ícone certo**, do item ou estação que o texto nomeia (o ingrediente que vem dentro de um recipiente mostra o recipiente); recortado pela área visível do sprite.
 - **Texto do jogo, não rótulo genérico.** Nome de item, moodle e estado como o jogo mostra; nunca "moodle do jogo" ou descrição inventada. Número só de `info-validada/`.
 - **O que é a mensagem tem que aparecer.** Valor que é o ponto do take não some no fundo: destacar (vermelho para o que falta).
@@ -162,6 +161,22 @@ A modal existe para quem assiste **entender mais rápido** e **sentir o que é i
 - Fala com item, número, quantidade ou estado e sem modal.
 - Vídeo só com modais de nível C, ou todas do mesmo tipo.
 - Item citado sem ícone do jogo ou sem o nome do jogo.
+
+### Modal (padrão Q.bloco, desde o EP49 — Bruno 15/12)
+Toda modal sai do kit `H.modal` / `Q.bloco` (`projeto/ep-core.js`). Nada de modal própria no cfg nem copiada de episódio antigo.
+
+1. **Estrutura única:** `Q.bloco(frase, { n, titulo, tag, cor, at }, linhas)`.
+2. **Cabeçalho:** ícone do jogo 40 px + TÍTULO em mono 28 px (osso); selo opcional (`tag`) em pílula na cor do bloco; filete de 3 px na cor do bloco embaixo.
+3. **Ícone sempre:** item `Item_*` → moodle `Status_*`/`Mood_*` → habilidade `trait_*` → textura do jogo (ex.: `weather/fog_0`, em círculo). Nunca desenho próprio (só sinais neutros ✕ ✓ →).
+4. **Corpo em 3 formatos:**
+   - `cel` (ícone · rótulo · valor) para números e multiplicadores; sinais `+ = → ×` entre células; ícone 56, rótulo mono 28, valor Inter 40 (número) ou 30 (texto); borda 2 px, destaque por `borda`.
+   - `barra` para tempos e esperas, sempre na mesma escala (rótulo + barra de 500 px).
+   - `frase` para conclusão ou regra prática (Inter 34).
+5. **Medidas fixas:** 800 px de largura (x 140–940), topo y 1285, faixa 1285–1545; padding 12/22/14, raio 12; nenhum texto abaixo de 28 px; pés do personagem acima das modais (`pesAcimaModais()`).
+6. **Nomes e valores:** só de `info-validada/` e `nomes-ptbr.md`; número só se estiver na tabela.
+7. **Tempo:** cada elemento entra na palavra da fala (`at` = `na(i, 'palavra')`, só a parte falada, sem a pausa); um bloco por vez; sai com fade quando a fala seguinte começa (`Q.esconde`); contadores correm junto com a fala.
+8. **Quantidade:** toda fala com item, número, quantidade ou estado tem modal; 1 ou 2 de nível A por vídeo (a conta principal: cartões + resultado).
+9. **Ritmo:** roteiro em blocos com `pausas` no `epNN.ep.json` (~1,1 s entre blocos, ~0,75 s dentro); voz real com um parágrafo por bloco; se a voz sair com pausa curta, inserir silêncio até as `pausas`.
 
 ## 5. Identidade e variação — cada vídeo é único dentro do padrão
 **Fixo em todo vídeo de dicas (o padrão):** abertura "Noite na mata", personagem (`PZ.SOBREVIVENTE`), estrutura do roteiro (`17-…` seção 2), kit de modais e faixa de tela, áudio (`canal/padrao-audio.md`), capa v5, fidelidade ao jogo.
