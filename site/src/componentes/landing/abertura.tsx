@@ -31,11 +31,11 @@ export function Abertura({ fatos, guias, votos }: { fatos: number; guias: number
           <img src="/jogo/cena-fogueira-540.webp" srcSet="/jogo/cena-fogueira-540.webp 540w, /jogo/cena-fogueira-1080.webp 1080w" sizes="100vw" alt="" width={1080} height={1920} decoding="async" className="cena-noite absolute inset-x-0 bottom-0 mx-auto w-full max-w-3xl opacity-25" />
           <div className="neblina" />
         </div>
-        <div className="relative h-[calc(100svh-4rem)] min-h-[34rem] max-h-[64rem]">
+        <div className="abertura-altura relative min-h-[34rem] max-h-[64rem]">
           <Horda topicos={caminhos()} />
         </div>
         {/* convite para rolar: só um ícone, nada de texto em cima da rua */}
-        <a href="#recado" aria-label="Rolar para baixo" className="seta-rolar absolute bottom-5 left-1/2 z-20 grid size-10 -translate-x-1/2 place-items-center rounded-full border border-white/15 bg-black/40 text-osso-2 backdrop-blur transition-colors hover:text-osso">
+        <a href="#recado" aria-label="Rolar para baixo" className="seta-rolar absolute bottom-5 left-1/2 z-20 grid size-10 pointer-coarse:size-11 -translate-x-1/2 place-items-center rounded-full border border-white/15 bg-black/40 text-osso-2 backdrop-blur transition-colors hover:text-osso">
           <Seta className="size-4 rotate-90" />
         </a>
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-gradient-to-t from-noite to-transparent" />

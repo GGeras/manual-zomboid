@@ -5,8 +5,8 @@ import { Apoio, ConversaTierlist } from '@/componentes/tierlist/conversa'
 import { notFound } from 'next/navigation'
 import { QuadroTierlist } from '@/componentes/tierlist/quadro'
 import { CompartilharBotao, Denunciar } from '@/componentes/comunidade/pecas'
-import { tierlists } from '@/lib/tierlist/dados'
-import { comDadosDoJogo } from '@/lib/tierlist/jogo'
+import { COMENTARIOS_MAX, tierlists } from '@/lib/tierlist/dados'
+import { comDadosDoJogo, listaDoJogo, semFicha } from '@/lib/tierlist/jogo'
 
 export const revalidate = 120
 
@@ -36,8 +36,8 @@ export default async function TierlistPagina({ params }: { params: Promise<{ slu
           {t.tipo === 'sugestao' && <Denunciar alvo={`tl:${t.slug}`} />}
         </div>
       </header>
-      <div className="mt-6"><QuadroTierlist t={t} votosServidor={votos} /></div>
-      <ConversaTierlist slug={t.slug} servidor={comentarios} />
+      <div className="mt-6"><QuadroTierlist t={semFicha(t)} votosServidor={votos} fichaSobDemanda={Boolean(listaDoJogo(t.slug))} /></div>
+      <ConversaTierlist slug={t.slug} servidor={comentarios} contagem={t.comentarios} limite={COMENTARIOS_MAX} />
     </div>
   )
 }

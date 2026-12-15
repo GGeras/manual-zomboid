@@ -234,7 +234,20 @@ export function RankingSobreviventes() {
   type Linha = { usuario: string; avatar: string | null; pontos?: number; media?: number; total?: number }
   const [r, setR] = useState<{ ativos: Linha[]; avaliados: Linha[] } | null>(null)
   const [aba, setAba] = useState<'ativos' | 'avaliados'>('ativos')
-  useEffect(() => { if (comunidadeAtiva) rpcPublico<{ ativos: Linha[]; avaliados: Linha[] }>('ranking_sobreviventes', {}).then(setR).catch(() => {}) }, [])
+  // fica na lateral, que só aparece em tela larga (lg): no celular não busca nada
+  useEffect(() => {
+    if (!comunidadeAtiva) return
+    const mq = matchMedia('(min-width: 64rem)')
+    let feito = false
+    const buscar = () => {
+      if (feito || !mq.matches) return
+      feito = true
+      rpcPublico<{ ativos: Linha[]; avaliados: Linha[] }>('ranking_sobreviventes', {}).then(setR).catch(() => {})
+    }
+    buscar()
+    mq.addEventListener('change', buscar)
+    return () => mq.removeEventListener('change', buscar)
+  }, [])
   if (!r || (!r.ativos.length && !r.avaliados.length)) return null
   const lista = aba === 'ativos' && r.ativos.length ? r.ativos : r.avaliados.length ? r.avaliados : r.ativos
   const atual = lista === r.ativos ? 'ativos' : 'avaliados'

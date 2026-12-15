@@ -1,0 +1,353 @@
+{
+ "clouds_0": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "clouds_0",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   512,
+   256
+  ]
+ },
+ "clouds_1": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "clouds_1",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   512,
+   256
+  ]
+ },
+ "clouds_2": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "clouds_2",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   512,
+   256
+  ]
+ },
+ "clouds_3": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "clouds_3",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   512,
+   256
+  ]
+ },
+ "clouds_4": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "clouds_4",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   512,
+   256
+  ]
+ },
+ "clouds_5": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "clouds_5",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   512,
+   256
+  ]
+ },
+ "fire_01": {
+  "grupo": "fogo",
+  "pack": "Tiles2x.pack",
+  "sprites": "Fire_01_0..29",
+  "quadros": 30,
+  "colunas": 10,
+  "quadro": [
+   128,
+   256
+  ]
+ },
+ "fire_02": {
+  "grupo": "fogo",
+  "pack": "Tiles2x.pack",
+  "sprites": "Fire_02_0..29",
+  "quadros": 30,
+  "colunas": 10,
+  "quadro": [
+   128,
+   256
+  ]
+ },
+ "fire_03": {
+  "grupo": "fogo",
+  "pack": "Tiles2x.pack",
+  "sprites": "Fire_03_0..29",
+  "quadros": 30,
+  "colunas": 10,
+  "quadro": [
+   128,
+   256
+  ]
+ },
+ "fog_0": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "fog_0",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   512,
+   256
+  ]
+ },
+ "fog_1": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "fog_1",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   512,
+   256
+  ]
+ },
+ "fog_2": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "fog_2",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   512,
+   256
+  ]
+ },
+ "fog_3": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "fog_3",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   512,
+   256
+  ]
+ },
+ "fog_4": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "fog_4",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   512,
+   256
+  ]
+ },
+ "fog_5": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "fog_5",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   512,
+   256
+  ]
+ },
+ "fogcircle": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "fogcircle",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   512,
+   512
+  ]
+ },
+ "fogwhite": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "fogwhite",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   1,
+   1
+  ]
+ },
+ "rain_00_0": {
+  "grupo": "chuva",
+  "pack": "Tiles2x.pack",
+  "sprites": "Rain_00_0",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   1,
+   64
+  ]
+ },
+ "rainsplash_00": {
+  "grupo": "chuva",
+  "pack": "Tiles2x.pack",
+  "sprites": "RainSplash_00_0..3",
+  "quadros": 4,
+  "colunas": 4,
+  "quadro": [
+   16,
+   8
+  ]
+ },
+ "smoke_01": {
+  "grupo": "fumaca",
+  "pack": "Tiles2x.pack",
+  "sprites": "Smoke_01_0..29",
+  "quadros": 30,
+  "colunas": 10,
+  "quadro": [
+   128,
+   256
+  ]
+ },
+ "smoke_02": {
+  "grupo": "fumaca",
+  "pack": "Tiles2x.pack",
+  "sprites": "Smoke_02_0..29",
+  "quadros": 30,
+  "colunas": 10,
+  "quadro": [
+   128,
+   256
+  ]
+ },
+ "smoke_03": {
+  "grupo": "fumaca",
+  "pack": "Tiles2x.pack",
+  "sprites": "Smoke_03_0..29",
+  "quadros": 30,
+  "colunas": 10,
+  "quadro": [
+   128,
+   256
+  ]
+ },
+ "snow_0": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "snow_0",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   3,
+   3
+  ]
+ },
+ "snow_1": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "snow_1",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   5,
+   5
+  ]
+ },
+ "snow_2": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "snow_2",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   7,
+   6
+  ]
+ },
+ "snow_3": {
+  "grupo": "nuvens",
+  "pack": "WeatherFx.pack",
+  "sprites": "snow_3",
+  "quadros": 1,
+  "colunas": 1,
+  "quadro": [
+   9,
+   8
+  ]
+ },
+ "som:HeavyRainFall.ogg": {
+  "grupo": "sons",
+  "origem": "media/sound/HeavyRainFall.ogg",
+  "bytes": 259359
+ },
+ "som:ambientInsideWind.ogg": {
+  "grupo": "sons",
+  "origem": "media/sound/ambientInsideWind.ogg",
+  "bytes": 400901
+ },
+ "som:ambientOutsideLightRainWoods.ogg": {
+  "grupo": "sons",
+  "origem": "media/sound/ambientOutsideLightRainWoods.ogg",
+  "bytes": 462894
+ },
+ "som:ambientOutsideRainWindThunder.ogg": {
+  "grupo": "sons",
+  "origem": "media/sound/ambientOutsideRainWindThunder.ogg",
+  "bytes": 2692990
+ },
+ "som:ambientOutsideWindyDay.ogg": {
+  "grupo": "sons",
+  "origem": "media/sound/ambientOutsideWindyDay.ogg",
+  "bytes": 428820
+ },
+ "som:heavyRain.wav": {
+  "grupo": "sons",
+  "origem": "media/sound/heavyRain.wav",
+  "bytes": 2446586
+ },
+ "som:rain.ogg": {
+  "grupo": "sons",
+  "origem": "media/sound/rain.ogg",
+  "bytes": 296559
+ },
+ "som:rumbleThunder2.wav": {
+  "grupo": "sons",
+  "origem": "media/sound/rumbleThunder2.wav",
+  "bytes": 2585132
+ },
+ "som:rumbleThunder3.wav": {
+  "grupo": "sons",
+  "origem": "media/sound/rumbleThunder3.wav",
+  "bytes": 2999020
+ },
+ "som:thunder.ogg": {
+  "grupo": "sons",
+  "origem": "media/sound/thunder.ogg",
+  "bytes": 629741
+ },
+ "som:thunder2.wav": {
+  "grupo": "sons",
+  "origem": "media/sound/thunder2.wav",
+  "bytes": 1474604
+ },
+ "som:thunder3.wav": {
+  "grupo": "sons",
+  "origem": "media/sound/thunder3.wav",
+  "bytes": 1569700
+ },
+ "som:thundereffect.ogg": {
+  "grupo": "sons",
+  "origem": "media/sound/thundereffect.ogg",
+  "bytes": 123845
+ }
+}

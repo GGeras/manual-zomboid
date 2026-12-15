@@ -12,6 +12,8 @@ interface Estado {
   base: Record<string, true>; topicos: Topico[]; comentarios: Comentario[]; melhores: Record<string, string>; denuncias: Record<string, true>
   // tierlists: voto da pessoa por item (chave "slug::item"), visibilidade padrão do voto, conversas e sugestões feitas no modo prévia
   tlVotos: Record<string, { tier: Tier; anonimo: boolean }>; visibilidade: Visibilidade; tlComentarios: ComentarioTier[]; tlSugestoes: Tierlist[]
+  /** ids de comentários de tierlist apagados agora (a página vem do cache por até 2 min) */
+  tlApagados?: string[]
 }
 const CHAVE = 'mz-comunidade-v1'
 const VAZIO: Estado = { conta: null, votos: {}, base: {}, topicos: [], comentarios: [], melhores: {}, denuncias: {}, tlVotos: {}, visibilidade: 'perguntar', tlComentarios: [], tlSugestoes: [] }

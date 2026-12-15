@@ -16,3 +16,27 @@ export function comDadosDoJogo(t: Tierlist): Tierlist {
   const por = new Map(l.itens.map((i) => [i.id, i]))
   return { ...t, grupos: l.grupos, colunas: l.colunas, fonte: FONTE_JOGO, itens: t.itens.map((i) => ({ ...por.get(i.id), ...i, icone: i.icone ?? por.get(i.id)?.icone ?? null })) }
 }
+
+/** Campos longos do painel de voto (descrição, ficha, traços, receitas): saem do HTML da página e vêm sob demanda
+ *  por /comunidade/tierlists/<slug>/ficha quando alguém abre um item. */
+export type FichaTier = Pick<ItemTier, 'ficha' | 'texto' | 'lista' | 'tracos'>
+const LONGOS = ['ficha', 'texto', 'lista', 'tracos'] as const
+
+export const slugsDoJogo = () => Object.keys(LISTAS)
+
+export function fichasDe(slug: string): Record<string, FichaTier> | null {
+  const l = LISTAS[slug]
+  if (!l) return null
+  const r: Record<string, FichaTier> = {}
+  for (const i of l.itens) {
+    const f: FichaTier = {}
+    for (const k of LONGOS) if (i[k] != null) (f as Record<string, unknown>)[k] = i[k]
+    if (Object.keys(f).length) r[i.id] = f
+  }
+  return r
+}
+
+/** a tierlist sem os campos longos (o quadro mostra o resto) */
+export function semFicha(t: Tierlist): Tierlist {
+  return { ...t, itens: t.itens.map((i) => { const c = { ...i }; for (const k of LONGOS) delete c[k]; return c }) }
+}

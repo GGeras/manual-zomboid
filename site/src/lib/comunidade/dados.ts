@@ -30,15 +30,22 @@ const topicoDe = (r: Linha): Topico => ({
   criadoEm: String(r.criado_em), editadoEm: (r.editado_em as string) ?? null,
 })
 
-async function cliente() {
-  const { createClient } = await import('@supabase/supabase-js')
-  return createClient(CONFIG.comunidade.supabaseUrl!, CONFIG.comunidade.supabaseChavePublica!, { auth: { persistSession: false } })
+// um cliente por módulo (sem sessão: só leitura pública), criado na 1ª leitura
+let clienteP: Promise<import('@supabase/supabase-js').SupabaseClient> | null = null
+function cliente() {
+  clienteP ??= import('@supabase/supabase-js').then(({ createClient }) =>
+    createClient(CONFIG.comunidade.supabaseUrl!, CONFIG.comunidade.supabaseChavePublica!, { auth: { persistSession: false } }))
+  return clienteP
 }
+// números da lateral mudam devagar: guarda por 2 min no processo (não depende do cache do Next)
+const TTL_CONTAGEM = 120_000
+let contagemCache: { ate: number; valor: Promise<{ topicos: number; comentarios: number; pessoas: number }> } | null = null
 
 const real: FonteComunidade = {
   async topicos(f = {}) {
     const sb = await cliente()
-    let q = sb.from('topicos').select(SELECT_TOPICO).eq('estado', 'publicado').limit(f.limite ?? 50)
+    const limite = f.limite ?? 50, pular = Math.max(0, f.pular ?? 0)
+    let q = sb.from('topicos').select(SELECT_TOPICO).eq('estado', 'publicado').range(pular, pular + limite - 1)
     if (f.categoria) q = q.eq('categoria', f.categoria)
     if (f.build) q = q.eq('build', f.build)
     if (f.episodio) {
@@ -78,11 +85,18 @@ const real: FonteComunidade = {
     const { data } = await sb.from('perfis').select('usuario,nome,avatar_url,bio,papel,criado_em').ilike('usuario', usuario.replace(/_/g, '\\_')).maybeSingle()
     return data ? perfilDe(data as Linha) : null
   },
-  async contagem() {
-    const sb = await cliente()
-    const { data } = await sb.from('comunidade_numeros').select('*').maybeSingle()
-    const d = (data ?? {}) as Linha
-    return { topicos: Number(d.topicos ?? 0), comentarios: Number(d.comentarios ?? 0), pessoas: Number(d.pessoas ?? 0) }
+  contagem() {
+    if (contagemCache && contagemCache.ate > Date.now()) return contagemCache.valor
+    const valor = (async () => {
+      const sb = await cliente()
+      const { data, error } = await sb.from('comunidade_numeros').select('*').maybeSingle()
+      if (error) contagemCache = null // erro não fica guardado
+      const d = (data ?? {}) as Linha
+      return { topicos: Number(d.topicos ?? 0), comentarios: Number(d.comentarios ?? 0), pessoas: Number(d.pessoas ?? 0) }
+    })()
+    contagemCache = { ate: Date.now() + TTL_CONTAGEM, valor }
+    valor.catch(() => { contagemCache = null })
+    return valor
   },
   async numeros(usuario) {
     const sb = await cliente()

@@ -287,9 +287,10 @@ export async function apoiarTierlist(alvo: string, ligar: boolean) {
   const { error } = await supabase().rpc('apoiar_tierlist', { p_alvo: alvo, ligar })
   if (error) throw new Error(traduzir(error.message))
 }
-/** quem votou (só votos visíveis; a view só responde para quem está logado) */
-export async function votantes(tierlist: string) {
-  const { data } = await supabase().from('tierlist_votantes').select('item,tier,usuario,criado_em').eq('tierlist', tierlist)
+/** quem votou num item (só votos visíveis; a view só responde para quem está logado). Por item: a lista inteira passaria do limite de 1000 linhas da API */
+export async function votantes(tierlist: string, item: string) {
+  const { data, error } = await supabase().from('tierlist_votantes').select('item,tier,usuario,criado_em').eq('tierlist', tierlist).eq('item', item).limit(1000)
+  if (error) throw new Error(traduzir(error.message))
   return (data ?? []) as { item: string; tier: TierRpc; usuario: string; criado_em: string }[]
 }
 /** placar de agora (a página vem do cache e pode ainda não contar o voto da pessoa) */
