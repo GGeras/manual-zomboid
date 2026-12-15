@@ -33,7 +33,7 @@ export function CampoTexto({ id, valor, setValor, ponte, placeholder, linhas = 6
 
   return (
     <div className="overflow-hidden rounded-xl border border-borda bg-[#0f0f11] focus-within:border-white/30">
-      <div className="flex items-center gap-0.5 border-b border-white/[.06] px-1.5 py-1">
+      <div className="flex flex-wrap items-center gap-0.5 border-b border-white/[.06] px-1.5 py-1">
         <div role="tablist" aria-label={rotulo} className="mr-1 flex">
           {[['Escrever', false], ['Prévia', true]].map(([r, p]) => (
             <button key={String(r)} type="button" role="tab" aria-selected={previa === p} onClick={() => setPrevia(p as boolean)}
@@ -41,9 +41,9 @@ export function CampoTexto({ id, valor, setValor, ponte, placeholder, linhas = 6
           ))}
         </div>
         {!previa && ACOES.map((a) => (
-          <button key={a.rotulo} type="button" onClick={() => aplicar(a)} title={a.rotulo} aria-label={a.rotulo} className="rounded-md p-1.5 text-apagado hover:bg-white/[.06] hover:text-osso"><a.icone className="size-4" /></button>
+          <button key={a.rotulo} type="button" onClick={() => aplicar(a)} title={a.rotulo} aria-label={a.rotulo} className="grid size-8 place-items-center rounded-md text-apagado hover:bg-white/[.06] hover:text-osso"><a.icone className="size-4" /></button>
         ))}
-        <span className={cx('ml-auto pr-2 font-mono text-[.66rem]', valor.length > max * 0.9 ? 'text-alerta' : 'text-apagado')}>{valor.length > max * 0.7 && `${valor.length}/${max}`}</span>
+        <span className={cx('ml-auto pr-2 font-mono text-[.7rem]', valor.length > max * 0.9 ? 'text-alerta' : 'text-apagado')}>{valor.length > max * 0.7 && `${valor.length}/${max}`}</span>
       </div>
       {previa ? (
         <div className="min-h-[9rem] p-4">{valor.trim() ? <Markdown texto={valor} /> : <p className="text-sm text-apagado">Nada para mostrar ainda.</p>}</div>

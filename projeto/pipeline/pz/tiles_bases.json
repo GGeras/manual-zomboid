@@ -63,5 +63,18 @@
   "azul_claro": {"nome": "Azul claro", "grupo": "Reboco e pintura", "w": "walls_interior_house_02_52"},
   "azulejo_faixa": {"nome": "Azulejo branco com faixa", "grupo": "Azulejo", "w": "walls_interior_bathroom_01_0"},
   "azulejo_azul": {"nome": "Azulejo azul", "grupo": "Azulejo", "w": "walls_interior_bathroom_01_32"}
+},
+"cercas": {
+  "cerca_arame": {"nome": "Cerca de arame (pasto)", "w": "fencing_01_16", "n": "fencing_01_17", "poste": "fencing_01_19"},
+  "cerca_branca": {"nome": "Cerca branca de ripas", "w": "fencing_01_4", "n": "fencing_01_5", "poste": "fencing_01_7"},
+  "cerca_ferro": {"nome": "Grade de ferro baixa", "w": "fencing_01_2", "n": "fencing_01_1", "poste": "fencing_01_0"},
+  "cerca_tela": {"nome": "Alambrado baixo", "w": "fencing_01_27", "n": "fencing_01_24", "poste": "fencing_01_29"},
+  "cerca_madeira": {"nome": "Cerca de tábuas baixa", "w": "fencing_01_35", "n": "fencing_01_32", "poste": "fencing_01_37"},
+  "cerca_ripada": {"nome": "Cerca de ripas rústica", "w": "fencing_01_121", "n": "fencing_01_120", "poste": "fencing_01_123"},
+  "cerca_tabua_alta": {"nome": "Cerca alta de tábuas", "w": "fencing_01_72", "n": "fencing_01_73", "poste": "fencing_01_74"},
+  "cerca_tela_alta": {"nome": "Alambrado alto", "w": "fencing_01_59", "n": "fencing_01_56", "poste": "fencing_01_61"},
+  "cerca_ferro_alta": {"nome": "Grade de ferro alta", "w": "fencing_01_67", "n": "fencing_01_64", "poste": "fencing_01_69"},
+  "cordas_ringue": {"nome": "Cordas do ringue de boxe", "w": "recreational_sports_01_81", "n": "recreational_sports_01_80", "poste": "recreational_sports_01_95"},
+  "cerca_concreto": {"nome": "Muro de concreto", "w": "fencing_01_40", "n": "fencing_01_41", "poste": "fencing_01_43"}
 }
 }

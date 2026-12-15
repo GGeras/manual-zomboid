@@ -149,6 +149,41 @@ function bairro(C, correio = []) {
   [[-3.5, 3.4, 28], [1.6, 4.2, 44], [5.6, 3.2, 28], [-.4, -3.1, 44]].forEach(([i, j, n]) => C.placa('d_plants_1_' + n, i, j, { fz: .2 }));
 }
 
+// cocho do jogo já CHEIO (15/12): a peça vazia com o conteúdo do próprio jogo por cima (FeedingTroughDefinitions.lua: comida farm_01_28..31, água
+// farm_01_60..63). Entra no Sandbox como objeto.cocho_comida e objeto.cocho_agua. (i, j) = ladrilho noroeste; aoLongoDeX = deitado em x, senão em z
+export function cochoCheio(C, i, j, agua = false, aoLongoDeX = true, d3 = false) {
+  const A = 'location_farm_accesories_01_', F = n => 'farm_01_' + (n + (agua ? 32 : 0));
+  const p = aoLongoDeX ? [[A + 6, F(30), 0, 0], [A + 7, F(31), 1, 0]] : [[A + 5, F(29), 0, 0], [A + 4, F(28), 0, 1]];
+  if (d3) return p.flatMap(([c, f, di, dj]) => [c, f].map(n => C.obj(n, i + di, j + dj, { w: 1, d: 1 })));   // câmera livre: caixas (o desenho único só vale na câmera do jogo)
+  return C.junto(p.flatMap(([c, f, di, dj]) => [[c, di, dj], [f, di, dj]]), i, j);
+}
+
+// porteira de ferro do jogo FECHADA, 2 ladrilhos com o mourão (fixtures_doors_fences_01): objeto.porteira_ferro no Sandbox (15/12). (i, j) = ladrilho noroeste
+export function porteiraFerro(C, i, j, aoLongoDeX = true) {
+  const F = n => 'fixtures_doors_fences_01_' + n;
+  return (aoLongoDeX ? [['N', 114, 0, 0], ['N', 115, 1, 0]] : [['W', 113, 0, 0], ['W', 112, 0, 1]]).map(([l, n, di, dj]) => C.face(l, F(n), i + di, j + dj));
+}
+
+// peças do jogo que são só desenho no mapa (não viram móvel no inventário), para colocar numa cena: objeto.<nome> no catálogo (15/12).
+// [tipo, sprites]: 'pe' = em pé; 'caixa' = ladrilho cheio; 'chao' = pintado no chão; 'grupo' = várias peças num objeto ([sprite, di, dj], di/dj a partir do noroeste)
+// galinheiro = lua/shared/Definitions/animal/HutchDefinitions.lua (hutchhen): base _50, extras _42/_43/_41 e a porta com rampa aberta _46/_47
+const FZ = n => 'location_farm_accesories_01_' + n;
+export const PECAS_JOGO = {
+  galinheiro: ['grupo', [[FZ(41), 0, 0], [FZ(43), 1, 0], [FZ(50), 0, 1], [FZ(42), 1, 1], [FZ(46), 0, 1], [FZ(47), 1, 1]]],
+  abrigo_animal: ['caixa', [FZ(114)]],
+  fogueira: ['caixa', ['camping_01_4']], lenha_empilhada: ['caixa', ['camping_01_32']],
+  placa_pare: ['pe', ['street_decoration_01_0']], placa_curva: ['pe', ['street_roadsigns_01_9']], poste_rua: ['pe', ['lighting_outdoor_01_1']],
+  caixa_correio: ['pe', ['street_decoration_01_18']], caixa_correio_azul: ['caixa', ['street_decoration_01_8']], hidrante: ['pe', ['street_decoration_01_12']],
+  cone_transito: ['pe', ['street_decoration_01_26']], barril_transito: ['pe', ['street_decoration_01_27']], barreira_concreto: ['caixa', ['street_decoration_01_28']], bueiro: ['chao', ['street_decoration_01_15']],
+  faixa_rua: ['chao', ['street_trafficlines_01_26', 'street_trafficlines_01_30', 'street_trafficlines_01_14', 'street_trafficlines_01_8', 'street_trafficlines_01_0', 'street_trafficlines_01_49', 'street_trafficlines_01_34']],   // variação: 0/1 amarela em x, 2 branca em x, 3/4 branca em z (vaga), 5/6 branca grossa em x
+};
+export function pecaDoJogo(C, nome, i, j, o = {}) {
+  const [tipo, l] = PECAS_JOGO[nome], n = l[(o.v || 0) % l.length];
+  if (tipo === 'chao') { C.chao([n], 0, 0, 0, 0, { y: .03 }); const m = C.G.children[C.G.children.length - 1]; m.position.set(i, 0, j); return m; }
+  if (tipo === 'grupo') return o.d3 ? l.map(([s, di, dj]) => C.obj(s, i + di, j + dj, { w: 1, d: 1 })) : C.junto(l, i, j);
+  return tipo === 'pe' ? C.placa(n, i, j, { fz: .3 }) : C.obj(n, i, j, { w: .98, d: .98 });
+}
+
 // ---------- FAZENDA (EP16): três cercados separados (vaca, ovelha, galinhas), celeiro, feno, cocho ----------
 // cerca de madeira de criação: location_farm_accesories_01 (postes + tábuas). Cercado = retângulo de ladrilhos (i0..i1, j0..j1).
 export function cercado(C, i0, i1, j0, j1, o = {}) { const N = o.n || 'fencing_01_17', Wn = o.w || 'fencing_01_16', gate = o.portao || [];

@@ -6,6 +6,7 @@ import { mudar, useConta, useLocal, useTotalVoto } from '@/lib/comunidade/local'
 import { cx, tempoRelativo } from '@/lib/util'
 import { evento } from '@/lib/medidor'
 import { Bandeira, Compartilhar, Soco } from '../icones'
+import { MenuAcoes } from '../menu-acoes'
 import dynamic from 'next/dynamic'
 
 const EntrarModal = dynamic(() => import('../entrar-modal').then((m) => m.EntrarModal), { ssr: false })
@@ -49,30 +50,30 @@ export function Tempo({ iso, className }: { iso: string; className?: string }) {
 }
 
 const MOTIVOS = ['Spam ou propaganda', 'Ofensa ou assédio', 'Conteúdo impróprio ou ilegal', 'Informação errada de propósito', 'Outro']
+/** alvo: t:, c:, m:, tl: ou tc:. Só marca "Denunciado" depois que o banco aceitou. */
 export function Denunciar({ alvo }: { alvo: string }) {
+  const conta = useConta()
   const ja = useLocal((e) => Boolean(e.denuncias[alvo]), false)
-  const [aberto, setAberto] = useState(false)
+  const [entrar, setEntrar] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
   async function enviar(motivo: string) {
-    mudar((e) => ({ ...e, denuncias: { ...e.denuncias, [alvo]: true } }))
-    setAberto(false)
-    if (comunidadeAtiva) {
-      const { denunciar } = await import('@/lib/comunidade/cliente-real')
-      await denunciar(alvo, motivo).catch(() => {})
-    }
+    if (!conta) return setEntrar(true)
+    setErro(null)
+    try {
+      if (comunidadeAtiva) await (await import('@/lib/comunidade/cliente-real')).denunciar(alvo, motivo)
+      mudar((e) => ({ ...e, denuncias: { ...e.denuncias, [alvo]: true } }))
+    } catch (x) { setErro((x as Error).message) }
   }
-  if (ja) return <span className="inline-flex h-8 items-center gap-1.5 px-2 text-xs font-semibold text-apagado"><Bandeira className="size-4" /> Denunciado</span>
+  if (ja) return <span role="status" className="inline-flex h-8 items-center gap-1.5 px-2 text-xs font-semibold text-apagado"><Bandeira className="size-4" /> Denunciado</span>
   return (
-    <div className="relative">
-      <button type="button" onClick={() => setAberto((a) => !a)} aria-expanded={aberto} className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-apagado hover:bg-white/[.06] hover:text-osso">
+    <>
+      <MenuAcoes titulo="Qual o problema? Um moderador vai ver." largura="w-64" itens={MOTIVOS.map((m) => ({ texto: m, acao: () => enviar(m) }))}
+        classeBotao="inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-semibold text-apagado hover:bg-white/[.06] hover:text-osso">
         <Bandeira className="size-4" /> <span className="sr-only sm:not-sr-only">Denunciar</span>
-      </button>
-      {aberto && (
-        <div role="menu" className="absolute bottom-10 right-0 z-20 w-64 rounded-xl border border-borda bg-[#141416] p-1.5 shadow-2xl shadow-black/60">
-          <p className="px-3 pb-1 pt-2 text-xs text-apagado">Qual o problema? Um moderador vai ver.</p>
-          {MOTIVOS.map((m) => <button key={m} role="menuitem" type="button" onClick={() => enviar(m)} className="block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/5">{m}</button>)}
-        </div>
-      )}
-    </div>
+      </MenuAcoes>
+      {erro && <span role="alert" className="text-xs text-sangue">{erro}</span>}
+      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para denunciar, entre ou crie sua conta." />}
+    </>
   )
 }
 

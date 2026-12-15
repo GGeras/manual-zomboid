@@ -37,6 +37,22 @@ Regra do Jose (27/11/2026). Vale para todo episódio.
 | floresta | `floresta()` (05/12, EP36: **mata viva** ligada por padrão — folhas e capim no chão, samambaias, flores, tocos, árvores no fundo, vento, passarinho com `Item_Bird` em `EP.itens`, sol filtrado pela copa de dia, fachos frios e luar à noite; chamar `F.vida(f, k, noite)` a cada quadro e `F.luar(op)` se a cena pedir; `{ viva: false }` desliga, `{ corredor }` muda a faixa livre; EP21, 25 e 27 ficam como eram) | 21, 25, 27, 36 | em construção | sprite da ratoeira (usa o ícone) |
 | ferro-velho (curta) | `assets/sandbox/ferroVelhoCurta.cena.json` (13/12, Bruno: cópia de `sb_ferroVelho` para o curta "Ferro-velho"; o original fica intacto). Carros inteiros viram carcaças (picape batida, carro pequeno batido) + 3ª fileira (picape van e SUV queimadas, perua enferrujada) e step van batida na estrada; carro do personagem batido na frente (22, 11) com capô no chão, bateria, caixa de ferramentas, chave de roda e peças ao lado; personagem `personagem.mecanico` (19,5, 13,2) (pé de cabra entra na mão no vídeo); carros com pintura desbotada (campo `cor` do objeto, novo no cena.js); 3 zumbis parados entre as carcaças (a virada), 2 andando na estrada; clima calor | curta Ferro-velho | em construção (aguarda prévia e ok do Jose) | |
 
+### Cenários refeitos para o Sandbox 3D (15/12, anotações do Jose no catálogo; aguarda a revisão dele)
+- Cada lugar é um mapa em `projeto/assets/sandbox/<nome>.cena.json`, gerado por `python pipeline/cenarios_sandbox.py [nome]` a partir de `projeto/pipeline/lugares/<nome>.py` (mudar o `.py`, nunca o JSON). Só entra item do catálogo; o gerador para se faltar item, sair do mapa ou sobrepor.
+- O item `cenario.<nome>` do catálogo mostra o mapa novo. `fazenda()`, `lago()` etc. em `cenarios.js` não mudaram: são dos episódios já feitos.
+
+| lugar | tamanho | o que tem |
+|---|---|---|
+| academia | 34×30 | salão de pesos com espelhos, ringue, esteiras, recepção, vestiário com chuveiros, estacionamento |
+| casaDentro | 30×28 | sala, quarto, banheiro, cozinha, canto de sobrevivente, quintal e calçada |
+| estrada | 60×30 | engavetamento, barreira policial, acostamento de cascalho, cerca de arame e mata |
+| fazenda | 56×46 | casa, celeiro com baias, 4 cercados com porteira de ferro fechada e cochos cheios, lavoura |
+| floresta | 46×46 | clareira com acampamento, riacho, trilhas e mata fechada |
+| horta | 40×36 | casa de campo, horta cercada com 8 culturas, bancada de mudas, composteira, galinhas |
+| lago | 48×44 | lago com praia, píer de pesca, cabana de toras com telhado, acampamento |
+| oficinaMetal | 34×28 | forja, bancadas, solda, estoque, balcão e pátio de sucata |
+| rua | 52×42 | 3 casas mobiliadas, rua com faixa de pedestre, praça e parquinho |
+
 ### Revisão do catálogo 07/12 (Jose) — o que mudou (aguarda prévia e ok do Jose; lugar aprovado = avisar antes de usar em vídeo)
 - **casa** (`casaDentro`): tapete centralizado no quarto (`RT`), mesa de centro grande do jogo (`furniture_tables_high_01_0/_1`); quarto preparado: escopetas e machado encostados, pistola e faca no tapete, mochila ALICE, bolsa de viagem, galão e garrafas (`{ preparado: false }` = como era).
 - **fazenda**: mais vida — faixas de terra, capim/plantas em manchas, mata nas bordas, lenha/caixote/barril/toras/pedras; cochos cheios (1 ração + 1 água por cercado); vacas, ovelhas e galinhas paradas nos cercados (`{ vida: false }`, `{ animais: false }`). **Portão de metal** do jogo (`fixtures_doors_fences_01_124/_125`) nas passagens dos cercados (`{ portaoMetal: false }` = estacas de madeira).

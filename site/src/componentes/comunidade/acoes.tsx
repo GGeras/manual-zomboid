@@ -6,30 +6,16 @@ import { useRouter } from 'next/navigation'
 import { comunidadeAtiva } from '@/config/publico'
 import { mudar, useConta } from '@/lib/comunidade/local'
 import type { Comentario, Topico } from '@/lib/comunidade/tipos'
-import { cx } from '@/lib/util'
+import { MenuAcoes, type ItemMenu } from '../menu-acoes'
+import { Modal } from '../modal'
 import { CampoTexto } from './campo-texto'
 
 const real = () => import('@/lib/comunidade/cliente-real')
 const ehLocal = (id: string) => id.startsWith('local-')
 
-function Menu({ itens, rotulo }: { itens: { texto: string; acao: () => void; perigo?: boolean }[]; rotulo: string }) {
-  const [aberto, setAberto] = useState(false)
-  if (!itens.length) return null
-  return (
-    <div className="relative">
-      <button type="button" onClick={() => setAberto((a) => !a)} aria-expanded={aberto} aria-haspopup="menu" aria-label={rotulo}
-        className="inline-flex h-8 items-center rounded-full px-2.5 text-sm font-extrabold tracking-widest text-apagado hover:bg-white/[.06] hover:text-osso">···</button>
-      {aberto && (
-        <div role="menu" className="absolute bottom-10 right-0 z-20 w-52 rounded-xl border border-borda bg-[#141416] p-1.5 shadow-2xl shadow-black/60">
-          {itens.map((i) => (
-            <button key={i.texto} role="menuitem" type="button" onClick={() => { setAberto(false); i.acao() }}
-              className={cx('block w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold hover:bg-white/5', i.perigo && 'text-sangue')}>{i.texto}</button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
+const Menu = ({ itens, rotulo }: { itens: ItemMenu[]; rotulo: string }) => (
+  <MenuAcoes itens={itens} rotulo={rotulo} classeBotao="inline-flex h-8 items-center rounded-full px-2.5 text-sm font-extrabold tracking-widest text-apagado hover:bg-white/[.06] hover:text-osso">···</MenuAcoes>
+)
 
 async function moderarComMotivo(alvo: string, acao: import('@/lib/comunidade/cliente-real').AcaoModeracao, perguntar = true) {
   const motivo = perguntar ? prompt('Motivo (fica no log de moderação):') : null
@@ -93,9 +79,9 @@ function EditarTopico({ t, fechar }: { t: Topico; fechar: () => void }) {
     } catch (x) { setErro((x as Error).message); setSalvando(false) }
   }
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="editar-titulo" className="fixed inset-0 z-[60] grid place-items-center bg-black/70 p-3 backdrop-blur-sm" onClick={(e) => { if (e.target === e.currentTarget) fechar() }}>
-      <form onSubmit={salvar} className="grid max-h-[92vh] w-[min(40rem,100%)] gap-4 overflow-y-auto rounded-2xl border border-borda bg-[#131315] p-5 sm:p-6">
-        <h2 id="editar-titulo" className="text-lg font-extrabold">Editar tópico</h2>
+    <Modal aberto fechar={fechar} titulo="Editar tópico" largura="max-w-[40rem]">
+      <form onSubmit={salvar} className="grid gap-4 p-5 sm:p-6">
+        <h2 className="text-lg font-extrabold">Editar tópico</h2>
         <label className="grid gap-1.5 text-sm font-bold">Título
           <input value={titulo} onChange={(e) => setTitulo(e.target.value.slice(0, 120))} className="campo text-base font-semibold" />
         </label>
@@ -107,7 +93,7 @@ function EditarTopico({ t, fechar }: { t: Topico; fechar: () => void }) {
           <button className="botao botao-sangue !min-h-10 text-sm" disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</button>
         </div>
       </form>
-    </div>
+    </Modal>
   )
 }
 
