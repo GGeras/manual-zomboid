@@ -354,9 +354,9 @@ export function noChao(m, C, i, j, y = .3, k = 1) { const p = C.at(i, j); m.visi
 // ---------- bicho chegando aos pulinhos de (i0, j0) até (i1, j1) entre os momentos a e b (0..1 da cena); true = chegou ----------
 export const pulinho = (t, h = .22) => Math.abs(Math.sin(t * Math.PI)) * h;
 export function bichoVem(m, C, k, a, b, i0, j0, i1, j1) { if (k < a) { m.visible = false; return false; } const u = clamp((k - a) / (b - a)); noChao(m, C, lerp(i0, i1, u), lerp(j0, j1, u), .3 + (u < 1 ? pulinho(u * 4) : 0)); return u >= 1; }
-// sombra redonda sob o bicho; chamar o retorno no fim de cada quadro
+// sombra redonda sob o bicho: DESLIGADA (Bruno 15/12, só sombra 3D); fica a função para os episódios antigos não quebrarem
 export function sombraBicho(m) {
-  const s = prop(new THREE.Mesh(new THREE.CircleGeometry(.2, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: .32, depthWrite: false }))); s.renderOrder = 1;
+  const s = prop(new THREE.Mesh(new THREE.CircleGeometry(.2, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: .32, depthWrite: false, visible: false }))); s.renderOrder = 1;   // Bruno 15/12: sombra redonda desligada
   return () => { s.visible = m.visible && m.position.y < .9; if (s.visible) { s.position.copy(m.position).sub(PARA_CAM); s.position.y = .04; } };
 }
 
