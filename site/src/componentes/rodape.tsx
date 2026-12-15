@@ -37,9 +37,9 @@ function Coluna({ titulo, links }: { titulo: string; links: { href: string; rotu
   return (
     <div>
       <p className="hud text-osso-2">{titulo}</p>
-      <ul className="mt-4 space-y-2.5">
+      <ul className="mt-3 space-y-0.5">
         {links.map((l) => {
-          const cls = 'text-sm text-apagado transition-colors hover:text-osso'
+          const cls = 'inline-block py-1.5 text-sm text-apagado transition-colors hover:text-osso pointer-coarse:py-3' // alvo de toque >= 44 px
           return <li key={l.rotulo}>{/^https?:/.test(l.href) ? <a href={l.href} target="_blank" rel="noopener noreferrer" className={cls}>{l.rotulo}</a> : <Link href={l.href} className={cls}>{l.rotulo}</Link>}</li>
         })}
       </ul>

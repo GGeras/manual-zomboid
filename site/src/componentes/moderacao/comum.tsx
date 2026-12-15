@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 export const painel = () => import('@/lib/comunidade/painel')
 export const real = () => import('@/lib/comunidade/cliente-real')
@@ -8,10 +8,19 @@ export const real = () => import('@/lib/comunidade/cliente-real')
 export function useDados<T>(f: () => Promise<T>, chave: unknown[]) {
   const [dados, setDados] = useState<T | null>(null)
   const [erro, setErro] = useState<string | null>(null)
+  const [carregando, setCarregando] = useState(true)
+  const pedido = useRef(0)
+  // só a resposta do último pedido entra (trocar o filtro rápido não deixa a resposta antiga sobrescrever a nova)
+  const carregar = useCallback(() => {
+    const n = ++pedido.current
+    setCarregando(true)
+    return f().then((d) => { if (n === pedido.current) { setDados(d); setErro(null) } })
+      .catch((x: Error) => { if (n === pedido.current) setErro(x.message) })
+      .finally(() => { if (n === pedido.current) setCarregando(false) })
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const carregar = useCallback(() => f().then((d) => { setDados(d); setErro(null) }).catch((x: Error) => setErro(x.message)), chave)
-  useEffect(() => { carregar() }, [carregar])
-  return { dados, erro, recarregar: carregar }
+  }, chave)
+  useEffect(() => { carregar(); return () => { pedido.current++ } }, [carregar])
+  return { dados, erro, carregando, recarregar: carregar }
 }
 
 export function Estado({ erro, carregando }: { erro: string | null; carregando: boolean }) {

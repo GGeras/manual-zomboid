@@ -43,7 +43,7 @@ export interface Comentario {
   criadoEm: string
   editadoEm: string | null
 }
-export interface Filtro { ordem?: Ordem; categoria?: string; q?: string; build?: string; autor?: string; limite?: number; /** NN do episódio do canal */ episodio?: string }
+export interface Filtro { ordem?: Ordem; categoria?: string; q?: string; build?: string; autor?: string; limite?: number; /** quantos pular (página seguinte do feed) */ pular?: number; /** NN do episódio do canal */ episodio?: string }
 /** Números do perfil e selos (site.md §4 v2): Sobrevivente = 1º post · Veterano = 30 dias · Resolveu = 10 melhores respostas */
 export interface Numeros { topicos: number; comentarios: number; melhores: number; dias: number }
 export function selosDe(n: Numeros | null) {

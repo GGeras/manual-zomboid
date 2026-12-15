@@ -9,13 +9,46 @@ import dynamic from 'next/dynamic'
 
 const EntrarModal = dynamic(() => import('./entrar-modal').then((m) => m.EntrarModal), { ssr: false })
 
+/** há sessão do Supabase (sb-<projeto>-auth-token) ou conta guardada neste navegador? */
+function temSessaoGuardada() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token$/.test(localStorage.key(i) ?? '')) return true
+    return Boolean(JSON.parse(localStorage.getItem('mz-comunidade-v1') ?? '{}')?.conta)
+  } catch { return true } // sem acesso ao armazenamento: confere do jeito antigo
+}
+
+/** fecha o <details> ao clicar num link dele, fora dele ou com Esc */
+export function useFecharDetalhes(ref: React.RefObject<HTMLDetailsElement | null>) {
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const fechar = () => { el.open = false }
+    const fora = (e: PointerEvent) => { if (el.open && !el.contains(e.target as Node)) fechar() }
+    const esc = (e: KeyboardEvent) => { if (el.open && e.key === 'Escape') { fechar(); el.querySelector('summary')?.focus() } }
+    const link = (e: MouseEvent) => { if ((e.target as Element).closest('a')) fechar() }
+    document.addEventListener('pointerdown', fora); document.addEventListener('keydown', esc); el.addEventListener('click', link)
+    return () => { document.removeEventListener('pointerdown', fora); document.removeEventListener('keydown', esc); el.removeEventListener('click', link) }
+  })
+}
+
+/** <details> que fecha sozinho (link, clique fora, Esc): para menus de componentes do servidor (cabeçalho) */
+export function DetalhesMenu(props: React.DetailsHTMLAttributes<HTMLDetailsElement>) {
+  const ref = useRef<HTMLDetailsElement>(null)
+  useFecharDetalhes(ref)
+  return <details ref={ref} {...props} />
+}
+
 export function ContaBotao() {
   const conta = useConta()
   const [aberto, setAberto] = useState(false)
+  const menu = useRef<HTMLDetailsElement>(null)
+  useFecharDetalhes(menu)
   const saiu = useRef(false) // clicou em Sair com a sessão ainda sendo conferida: a resposta atrasada não religa a conta
   // modo real: a conta vem da sessão do Supabase
   useEffect(() => {
     if (!comunidadeAtiva) return
+    // visitante sem sessão (nem do Supabase, nem conta guardada): não baixa o supabase-js
+    if (!temSessaoGuardada()) return
     import('@/lib/comunidade/cliente-real').then(async (r) => {
       const p = await r.sincronizarConta()
       const extras = p && (await Promise.all([r.meusBrabos(), r.minhaVisibilidade()]))
@@ -38,7 +71,7 @@ export function ContaBotao() {
   return (
     <>
     {comunidadeAtiva && <Sino />}
-    <details className="relative">
+    <details ref={menu} className="relative">
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full p-1 pr-2 hover:bg-white/5 [&::-webkit-details-marker]:hidden" aria-label={`Conta de ${conta.usuario}`}>
         <Avatar perfil={conta} tamanho={32} />
         <span className="hidden text-sm font-semibold sm:inline">{conta.usuario || 'sobrevivente'}</span>
@@ -47,7 +80,7 @@ export function ContaBotao() {
         <Link href={conta.usuario ? `/comunidade/u/${conta.usuario}` : '/comunidade/conta'} className="block rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-white/5">{conta.usuario ? 'Meu perfil' : 'Escolher meu nome'}</Link>
         <Link href="/comunidade/novo" className="block rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-white/5">Criar tópico</Link>
         {conta.papel !== 'usuario' && comunidadeAtiva && <Link href="/comunidade/moderacao" className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-vivo hover:bg-white/5">Moderação</Link>}
-        <button type="button" onClick={sair} className="block w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-osso-2 hover:bg-white/5">Sair</button>
+        <button type="button" onClick={() => { if (menu.current) menu.current.open = false; sair() }} className="block w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-osso-2 hover:bg-white/5">Sair</button>
       </div>
     </details>
     </>

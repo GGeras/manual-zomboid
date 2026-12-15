@@ -66,7 +66,7 @@ export default async function GuiaPagina({ params }: { params: Promise<{ slug: s
           <span className="inline-flex items-center gap-1.5"><Relogio className="size-4" />{g.minutos} min de leitura</span>
           <time dateTime={g.data}>{dataCurta(g.data)}</time>
         </div>
-        {ep?.youtube && <LiteYoutube id={ep.youtube} titulo={ep.titulo ?? ep.tema} vertical capa={capaDe(ep.nn, ep.youtube)} className="mx-auto mt-8 max-w-[18rem]" />}
+        {ep?.youtube && <LiteYoutube id={ep.youtube} titulo={ep.titulo ?? ep.tema} vertical capa={capaDe(ep.nn, ep.youtube)} className="mx-auto mt-8 max-w-[18rem]" prioridade sizes="(min-width: 20rem) 18rem, calc(100vw - 2rem)" />}
       </header>
 
       <div className="prosa mx-auto max-w-3xl px-4 pb-6 pt-8 sm:px-6">

@@ -2,7 +2,7 @@
 // No servidor o placar vem SEM nomes (view tierlist_placar); quem votou é buscado no navegador, só com login (tierlist_votantes).
 import { CONFIG } from '@/config/publico'
 import type { Perfil } from '../comunidade/tipos'
-import { lerPlacar } from './ler-placar'
+import { lerPlacar, lerPlacares } from './ler-placar'
 import { OFICIAIS } from './oficiais'
 import type { ComentarioTier, Tierlist, VotoTier } from './tipos'
 
@@ -11,13 +11,16 @@ export interface FonteTierlist {
   sugestoes(): Promise<Tierlist[]>
   uma(slug: string): Promise<Tierlist | null>
   votos(slug: string): Promise<VotoTier[]>
+  /** placar de várias listas numa consulta só */
+  votosDe(slugs: string[]): Promise<Map<string, VotoTier[]>>
   comentarios(slug: string): Promise<ComentarioTier[]>
 }
 
 type Linha = Record<string, unknown>
-async function cliente() {
-  const { createClient } = await import('@supabase/supabase-js')
-  return createClient(CONFIG.comunidade.supabaseUrl!, CONFIG.comunidade.supabaseChavePublica!, { auth: { persistSession: false } })
+// um cliente por processo (só leitura com a chave pública: não guarda sessão de ninguém)
+let unico: Promise<import('@supabase/supabase-js').SupabaseClient> | null = null
+function cliente() {
+  return (unico ??= import('@supabase/supabase-js').then(({ createClient }) => createClient(CONFIG.comunidade.supabaseUrl!, CONFIG.comunidade.supabaseChavePublica!, { auth: { persistSession: false } })))
 }
 const perfilDe = (p: Linha | null): Perfil | null => (p ? { usuario: String(p.usuario), nome: String(p.nome ?? p.usuario), avatar: (p.avatar_url as string) ?? null, bio: String(p.bio ?? ''), papel: p.papel as Perfil['papel'], criadoEm: String(p.criado_em) } : null)
 const SELECT = 'slug,titulo,descricao,tipo,apoios,comentarios,votos,criado_em,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em),itens:tierlist_itens(id,nome,icone,ordem)'
@@ -41,6 +44,9 @@ const real: FonteTierlist = {
   },
   async votos(slug) {
     return lerPlacar(await cliente(), slug).catch(() => [])
+  },
+  async votosDe(slugs) {
+    return lerPlacares(await cliente(), slugs).catch(() => new Map(slugs.map((s) => [s, []])))
   },
   async comentarios(slug) {
     const { data } = await (await cliente()).from('tierlist_comentarios').select('id,tierlist,pai,corpo,apoios,criado_em,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em)').eq('tierlist', slug).eq('estado', 'publicado').order('criado_em')

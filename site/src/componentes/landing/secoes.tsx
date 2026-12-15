@@ -69,7 +69,7 @@ export function EmAlta({ topicos, numeros }: { topicos: Topico[]; numeros: { top
           </div>
           <ul data-revelar className="mt-10 flex flex-wrap gap-1.5" aria-label="Categorias">
             {CATEGORIAS.map((c) => (
-              <li key={c.slug}><Link href={`/comunidade/c/${c.slug}`} className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors hover:bg-white/5" style={{ borderColor: `${c.cor}40`, color: c.cor }}><Jogo nome={c.icone} tamanho={14} className="size-3.5" />{c.curto}</Link></li>
+              <li key={c.slug}><Link href={`/comunidade/c/${c.slug}`} className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors hover:bg-white/5 pointer-coarse:min-h-11" style={{ borderColor: `${c.cor}40`, color: c.cor }}><Jogo nome={c.icone} tamanho={14} className="size-3.5" />{c.curto}</Link></li>
             ))}
           </ul>
         </div>
@@ -140,7 +140,7 @@ export function DiscordSecao({ widget }: { widget: DiscordWidget | null }) {
               {ATALHOS.some((x) => discord.canal(x.c)) && (
                 <ul className="mt-6 flex flex-wrap gap-2" aria-label="Ir direto para um canal">
                   {ATALHOS.map((x) => { const url = discord.canal(x.c); return url && (
-                    <li key={x.c}><a href={url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-full border border-[#5865F2]/35 bg-black/25 px-3 py-1.5 text-sm font-semibold text-[#c3c8ff] transition-colors hover:border-[#8b95ff] hover:text-white"><span className="font-mono text-[#8b95ff]">#</span>{x.nome}</a></li>
+                    <li key={x.c}><a href={url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-full border border-[#5865F2]/35 bg-black/25 px-3 py-1.5 pointer-coarse:min-h-11 text-sm font-semibold text-[#c3c8ff] transition-colors hover:border-[#8b95ff] hover:text-white"><span className="font-mono text-[#8b95ff]">#</span>{x.nome}</a></li>
                   ) })}
                 </ul>
               )}
