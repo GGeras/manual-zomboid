@@ -400,6 +400,7 @@ export class Visor {
     if (this.conteudo) {
       // o primeiro objeto ou parede do andar ativo que o raio acerta
       for (const hit of this.ray.intersectObjects(this.conteudo.children, true)) {
+        if (hit.object.userData.copa) continue   // árvore em caixas: só o tronco seleciona
         let o: THREE.Object3D | null = hit.object
         while (o && !o.userData.uid && !o.userData.parede) o = o.parent
         if (!o) continue

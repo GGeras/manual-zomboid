@@ -341,7 +341,7 @@ type Parte = {
 }
 type Figura = { esq: string; anim: string; anims: string[]; partes: Parte[] }
 /** Peça parada: sem esqueleto, texturas repetidas uma vez só; `gira` = placa (árvore, mato) que fica de frente para a câmera. */
-type ParteParada = Pick<Parte, 'pos' | 'uv' | 'cor' | 'idx' | 'flip' | 'tinta' | 'luz'> & { t?: number; op?: number; add?: boolean; gira?: [number, number, number] }
+type ParteParada = Pick<Parte, 'pos' | 'uv' | 'cor' | 'idx' | 'flip' | 'tinta' | 'luz'> & { t?: number; op?: number; add?: boolean; gira?: [number, number, number]; copa?: boolean }
 type Parada = { texs: string[]; partes: ParteParada[] }
 /** d: base64 int16 [quadros][ossos][12] (3x3 ×16000 e posição ×4000); periodo e passo em quadros de 30 por segundo */
 type Clipe = { periodo: number; passo: number; ossos: string[]; d: string }
@@ -426,6 +426,8 @@ function montarParada(f: Parada) {
     me.receiveShadow = true
     me.castShadow = !vazado
     if (p.gira) { me.position.set(...p.gira); me.userData.gira = true; raiz.userData.placa = true }
+    // árvore em caixas (projeto/pipeline/pz/arvores3d.py): a copa não pega o clique; a peça ocupa só o ladrilho do tronco
+    if (p.copa) { me.userData.copa = true; raiz.userData.tronco = true }
     raiz.add(me)
   }
   return raiz
@@ -523,7 +525,7 @@ export function modeloDoItem(i: { id: string; categoria: string; arquivo?: strin
 
 /** Tiles que a malha ocupa (arredonda para cima, mínimo 1); escala = tamanho escolhido na Sandbox. */
 export function tamanhoDoModelo(o: THREE.Object3D, escala = 1): [number, number] {
-  if (o.getObjectByProperty('type', 'Mesh') && (o.userData.placa || o.children.some((c) => c.userData.placa))) return [1, 1]   // árvore: a copa passa do tile
+  if (o.getObjectByProperty('type', 'Mesh') && [o, ...o.children].some((c) => c.userData.placa || c.userData.tronco)) return [1, 1]   // árvore: a copa passa do tile
   const s = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).multiplyScalar(escala)
   return [Math.max(1, Math.ceil(s.x - 0.05)), Math.max(1, Math.ceil(s.z - 0.05))]
 }
