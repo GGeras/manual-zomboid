@@ -6,7 +6,8 @@ O jogo não tem malha de árvore (é sprite): o mesmo desenho nos 4 lados mede e
 Silhueta fechada (alfa >= 40, MaxFilter(21) + MinFilter(21)) e pintada sobre a cor média x 0,6: copa sem buracos.
 Variantes: e_redmapleJUMBOXX?L_1_N (só copa: sem os galhos sem folha _0/_6, a neve nos galhos _1/_7 e os tocos _12.._16) e
 e_americanhollyJUMBOXX?L_1_N (0/6 copa, 1/7 neve). Face de baixo da copa: cor média escurecida (sem traço).
-Saída: assets/tiles/arvores3d.json = { itens: {sprite: {m, base}}, modelos: {sprite: {caixas, tex, n}} } (formato do moveis3d.json).
+Saída (como o moveis3d da Sandbox): assets/tiles/arvores3d.json = { itens: {sprite: {m, base, p}} } + assets/tiles/arvores3d/<espécie>.json =
+{ modelos: {sprite: {caixas, tex, n}} }; atlas a 1/2 em PNG de paleta (reduzir). --reempacotar <json antigo> refaz só isso.
 Uso (pasta projeto): python pipeline/pz/arvores3d.py
 """
 import json, os, re, sys
@@ -58,7 +59,36 @@ def modelo(spr, tipo):
     return {'caixas': c, 'tex': tex, 'n': round(nota, 3)}
 
 
+ESCALA = .5   # atlas da copa a 1/2 (48 texels/unidade): sem perda visível na escala da cena
+
+
+def reduzir(tex):
+    """Atlas a ESCALA (UV normalizado: não muda); PNG com paleta de 256 cores e alfa."""
+    import base64, io
+    im = Image.open(io.BytesIO(base64.b64decode(tex.split(',', 1)[1]))).convert('RGBA')
+    im = im.resize((max(1, round(im.width * ESCALA)), max(1, round(im.height * ESCALA))), Image.LANCZOS)
+    buf = io.BytesIO(); im.quantize(256, method=Image.FASTOCTREE).save(buf, 'PNG', optimize=True)
+    return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+
+
+def gravar(itens, modelos):
+    """Índice leve (assets/tiles/arvores3d.json: sprite -> {m, base, p}) + um pacote por espécie (assets/tiles/arvores3d/<p>.json)."""
+    os.makedirs(os.path.join(M.TILES, 'arvores3d'), exist_ok=True)
+    for esp in ESPECIES:
+        pac = {m: {**v, 'tex': reduzir(v['tex'])} for m, v in modelos.items() if m.startswith(f'e_{esp}JUMBO')}
+        f = os.path.join(M.TILES, 'arvores3d', esp + '.json')
+        with open(f, 'w', encoding='utf-8', newline='\n') as fh:
+            json.dump({'modelos': pac}, fh, separators=(',', ':'))
+        print(esp, len(pac), 'modelos', os.path.getsize(f) // 1024, 'KB')
+    ind = {s: {**v, 'p': next(e for e in ESPECIES if s.startswith(f'e_{e}JUMBO'))} for s, v in itens.items()}
+    with open(os.path.join(M.TILES, 'arvores3d.json'), 'w', encoding='utf-8', newline='\n') as fh:
+        json.dump({'itens': ind}, fh, separators=(',', ':'))
+
+
 def main():
+    if '--reempacotar' in sys.argv:   # refaz índice, pacotes e atlas a partir de um arvores3d.json antigo (tudo num arquivo)
+        d = json.load(open(sys.argv[sys.argv.index('--reempacotar') + 1], encoding='utf-8'))
+        return gravar({s: {'m': v['m'], 'base': v['base']} for s, v in d['itens'].items()}, d['modelos'])
     itens, modelos = {}, {}
     for esp, tipo in ESPECIES.items():
         for f in sorted(os.listdir(M.TILES)):
@@ -69,10 +99,7 @@ def main():
             modelos[spr] = modelo(spr, tipo)
             itens[spr] = {'m': spr, 'base': 0}
             print(spr, tipo, 'contorno', modelos[spr]['n'], flush=True)
-    saida = os.path.join(M.TILES, 'arvores3d.json')
-    with open(saida, 'w', encoding='utf-8', newline='\n') as fh:
-        json.dump({'itens': itens, 'modelos': modelos}, fh, separators=(',', ':'))
-    print(len(modelos), 'árvores em', saida, os.path.getsize(saida) // 1024, 'KB')
+    gravar(itens, modelos)
 
 
 if __name__ == '__main__':
