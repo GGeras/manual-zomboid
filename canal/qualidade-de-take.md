@@ -47,6 +47,7 @@ A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. 
 **Conferir**
 - Para **cada objeto novo ou movido**: um quadro fechado, de lado, na altura da superfície. Tem de aparecer a linha de contato, sem fresta e sem a base sumindo no chão ou no móvel.
 - Conta rápida no console: `min.y` do objeto − altura da superfície, entre −0,01 e +0,01 m.
+- `node pipeline/inspect.mjs NN`: 0 avisos de `OBJETO AFUNDANDO` e `OBJETO FLUTUANDO` (mede toda malha de item do jogo parada no cenário contra o piso e o topo do móvel embaixo dela; lista em `inspecao/objetos.json`). Objeto pendurado ou no ar de propósito: `obj.userData.semApoio = true`. Não mede sprite nem móvel: esses continuam na conferência de lado.
 
 **Reprova**
 - Qualquer objeto com parte dentro do chão ou do móvel, ou com fresta visível embaixo.

@@ -387,7 +387,7 @@ export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]
   g.add(k); g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g); k.position.y = -bb.min.y; k.position.x = -(bb.min.x + bb.max.x) / 2; k.position.z = -(bb.min.z + bb.max.z) / 2; g.userData.item = name; return g; }
 
 // malha do jogo "crua" (unidades e eixos do jogo) para prender num osso com attach(h, 'Bip01_Prop1', ...): fica na mão como no jogo
-export function propMesh(name, texName) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName || name), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; return me; }
+export function propMesh(name, texName) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName || name), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; me.userData.item = name; return me; }   // userData.item: a inspeção confere o apoio (ep3d.js objetos)
 // ---------- portas 3D do jogo (add_portas.py; B42 media/models_X/IsoObject, textura do jogo) ----------
 // A folha gira na dobradiça (osso DoorBone do jogo); batente e parede continuam sprites (tiles.js). g.userData.abrir(ang) abre (rad).
 export const PORTAS_3D = Object.keys(PORTAS.mesh).filter(k => !k.includes('__')).map(k => k.slice(6));
