@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 15/12 site: primeira visita mais fácil — Comece por aqui (Tierlists, Comunidade, Chat ao vivo) na Início, menu com Chat ao vivo, "Novo por aqui?" na Comunidade, como funciona nas Tierlists e caixa do chat visível no celular.
 - 2026-12-15 · bruno (Claude) · Fila final de prévias (5254 itens, 51 lotes) a partir de `claude/catalogo-frentes-main`: falta, versão velha e prévias 3D anteriores à luz dinâmica de 09/12 (validado por amostra, `fila-catalogo/comparar/`). Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · Central: prévia nova sobe com a data do render no caminho (`<id>-<hash>-AAAAMMDDHHMM.<ext>`, `catalogo_central.py --previas`), referência para conflito de versão de motor/script. Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · Fila única de prévias do catálogo revisada contra a Central: 3459 itens em 33 lotes (main + frentes 15/12, 2 prévias de versão velha, 25 reaproveitadas da stoic-spence), `fila-catalogo/LEIA.md`. Por quê: Bruno.

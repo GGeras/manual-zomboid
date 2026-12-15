@@ -54,7 +54,8 @@ Quem chega no site vem do Instagram, Facebook, TikTok ou YouTube: **não repetir
    - Os zumbis seguem o mouse (ou o dedo), dão o bote quando alcançam e levam golpe no clique; a lanterna segue o ponteiro.
    - **Cada caminho é um zumbi** com a placa do tópico na cabeça: Tierlists, Comunidade, Discord, Guias, Shorts. A placa é um link de verdade (teclado e leitor de tela).
    - Carrega depois da página aparecer; sem WebGL, com movimento reduzido ou economia de dados: noite estática + cartões dos caminhos. Celular: palco embaixo do texto, menos zumbis.
-   - Botões: Votar nas tierlists, Entrar no Discord.
+   - Logo abaixo do título (`#recado`): **Comece por aqui** (Bruno, 15/12) com os 3 caminhos que quem chega mais usa, em cartões grandes: **Tierlists, Comunidade, Chat ao vivo** (`componentes/atalhos.tsx`). Guias e Discord ficam como links menores embaixo.
+- **Primeira visita (Bruno, 15/12):** o menu começa por Tierlists, Comunidade e Chat ao vivo (Vídeos e Discord só em tela larga). A Comunidade mostra "Novo por aqui?" a quem não entrou, com os mesmos 3 caminhos (o do meio vira "Faça uma pergunta"); fechou, não volta (`comunidade/boas-vindas.tsx`). Tierlists: "como funciona" em 3 passos e prévia dos ícones dos itens nos cartões sem voto. Chat: no celular a caixa de mensagem cabe acima da barra de baixo; aviso "ler é livre, para falar entre com um @".
 2. **Tierlists da comunidade:** as 3 oficiais com o placar ao vivo (S+, S, A) e o convite para sugerir.
 3. **Shorts recentes:** a **capa oficial** de cada vídeo (`referencias/capas/oficiais/epNN.jpg` → WebP no build; sem capa oficial, a miniatura do YouTube); o clique abre uma modal com o player e o **resumo do guia** (fatos de `info-validada/` com "✓ Conferido · build · ver fonte").
 4. **O que você aprende:** cada tema abre uma modal com dicas diretas (fatos validados) e os vídeos do tema.
