@@ -1,0 +1,51 @@
+# Especial "Tem um lugar pra isso" — análise de produção (15/12/2026)
+
+Roteiro: `roteiros/curta-site.md` (status rascunho). Vídeo 3D, ~45 s, 9:16, quebra a quarta parede, humor, edição rápida.
+
+## 1. O que vai ser feito
+- **Objetivo:** quem assiste sai sabendo que o site existe, que é de graça e o que fazer nele. Ordem pela ênfase pedida:
+  **chat ao vivo** (achar parceiro, marcar run na sala Jogar junto) → **Comunidade** (post com print, 👊 Brabo, perfil, fazer amigos)
+  → **Tierlists** (vota do S+ ao D, sugere a sua) → Guias e Discord numa frase → "de graça, da comunidade, pra comunidade".
+- **Formato:** o sobrevivente do canal fala direto com a câmera num espaço vazio; ao lado, um **telão 3D** com a tela real do site rolando.
+  Ele reage, demonstra (rádio = chat, prancheta = comunidade, lápis = tierlist) e um zumbi invade os takes como piada recorrente.
+- **Gancho:** perda concreta + identificação ("Morreu sozinho de novo, né?"), regra de `canal/regras-conteudo-redes.md`.
+- **Fecho:** pedido de envio ("manda pra quem joga com você"), o que mais gera alcance.
+- **Sem fato do jogo:** nada de número ou regra do jogo; só o que o site tem (`plataforma/site.md`). `fatos: []`.
+
+## 2. Como vai ser feito (custo zero)
+| etapa | como | custo |
+|---|---|---|
+| personagem | `PZ.SOBREVIVENTE` (jaqueta verde, sem mochila), clipes aprovados: `s_idle`, `s_thumbsup`, `s_holding`, `s_shove`, `s_read`, `s_painhead`, `s_stretch`, `s_making`, `s_lookright`, `s_lookup` | 0 (catálogo) |
+| zumbi da piada | `zumbi.03` com `z_walk`, `z_shovefall`, `z_getup`, `z_idle` | 0 |
+| objetos | `objeto.walkietalkieusarmy`, `objeto.clipboard`, `objeto.pencil` | 0 |
+| efeitos | `efeito.swoosh`, `puff`, `burst`, `shake` | 0 |
+| espaço vazio | chão preto infinito com reflexo leve + névoa; key quente no rosto, luz fria do telão | código pequeno, uma vez |
+| telão | plano 3D com textura de vídeo (gravação do site), moldura escura, emite luz na cena | código pequeno, reaproveitável |
+| telas do site | gravação rolando no celular (390×844 @2x), conta da equipe, sem usuário de terceiro na tela | 0 (base: `ferramentas/destaques/site.mjs`, falta o modo vídeo; rodar no PC do Jose: na nuvem o chat e o banco da comunidade não carregam) |
+| câmera | `frente`, `rosto`, `fixo` (`projeto/cinema/cameras.js`); zoom de soco = `lente` [38,30] num plano curto | 0 |
+| look | `neutro` (cor do site fiel) | 0 |
+| legenda | `{"estilo": "linha"}`, medida no áudio | 0 |
+| voz | rascunho: Piper (`tts_rascunho.py`); final: ElevenLabs, só depois da prévia aprovada | 0 até a aprovação |
+| render | `python cinema/pos.py epsite.plano.json --rascunho` (480p) no PC com GPU (Bruno); final 1080×1920 uma vez | 0 |
+
+Arquivos (estrutura do `cinema-3d`): `projeto/epsite.plano.json` (planos e falas), `epsite.js` (mundo: vazio, telão, personagem, zumbi),
+`epsite.cfg.js` + `epsite.html` (casca), `epsite.sfx.py` (sons do jogo no quadro de cada ação).
+
+## 3. Ritmo (edição rápida)
+- 24 takes em ~45 s: média de 1,9 s por take; nenhum passa de 3 s.
+- Recursos de humor: corte seco na piada, zoom de soco, congela-quadro (takes 2 e 20), o zumbi que entra, cai, levanta e "vira amigo".
+- Telão troca de tela por corte, nunca com fade lento. Modal entra na palavra (`canal/qualidade-de-take.md` 4).
+
+## 4. Decisões que precisam do ok do Jose
+1. **Telas do site no 3D.** `canal/video3d-pontos.json` (`camada_2d`): "só peças do jogo em 3D; a única camada 2D é a legenda".
+   Proposta: a tela do site entra como **textura de um telão 3D da cena** (iluminado, com sombra, o personagem na frente dele),
+   não como sobreposição 2D. Alternativa mais fiel ao jogo: a TV do jogo (`movel.appliances_television_01_0`) mostrando o site, só no take 4.
+2. **Espaço vazio** sem cenário do nicho (não existe cenário para "Comunidade"; o pedido foi vazio/cromakey).
+3. **Voz:** Jhony Tygas (voz do canal) falando como o sobrevivente do canal. Alternativa: voz de curta nova (`canal/vozes.json`).
+4. **Zumbi de piada:** empurrão, levanta e fica parado ao lado como "amigo". Humor, sem realismo.
+5. **Telas com a conta da equipe** e mensagens combinadas no chat (público tem menores; nada de usuário real na tela).
+
+## 5. Próximos passos (depois do ok)
+1. Jose grava as 7 telas (`roteiros/curta-site.md`, "Telas a gravar").
+2. Montar plano + mundo; conferir 1 quadro por plano (`__seek`).
+3. Rascunho 480p com voz Piper (Bruno, GPU) → Jose aprova a prévia → voz ElevenLabs → final 1080×1920 + capa.
