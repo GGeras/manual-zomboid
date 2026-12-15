@@ -20,6 +20,7 @@ import collections, os, hashlib, re, sys, json, glob, hashlib
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAIZ = os.path.dirname(PROJ)
 SAIDA = os.path.join(PROJ, 'catalogo', 'catalogo.json')
+CLIPS_LOTE = {}   # clipe -> lote (assets/pz/clips), preenchido no gerar
 CATEGORIAS = ('personagem', 'zumbi', 'animal', 'animacao', 'acao', 'efeito', 'cenario', 'textura',
               'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'vegetacao', 'tela', 'som', 'camera', 'voz', 'ceu', 'filtro')
 STATUS = ('a revisar', 'aprovado', 'corrigir')
@@ -333,6 +334,18 @@ def inventario():
         add('animacao.' + c, 'Animação do jogo (%s): %s' % (quem, c), 'animacao', 'assets/pz/models.js',
             clip_json(models, c) + ajuste(c) + na_mao.get(c, ''), usos(citado(c)), 'video', "pose(h, { clip: ['%s', quadro, loop] })" % c)
 
+    # clipes em lote (15/12, pipeline/pz/add_clips_lote.py): assets/pz/clips/<lote>.js, carregados sob demanda (PZ.addClips)
+    try: idx_txt = ler('assets/pz/clips/_index.js')
+    except Exception: idx_txt = ''
+    CLIPS_LOTE.clear()
+    if idx_txt and not idx_txt.startswith('version https://git-lfs'):
+        idx = json.loads(idx_txt[idx_txt.index('{'):idx_txt.rindex('}') + 1]); lote_txt = {}
+        for c, (lote, n, arq_jogo) in idx.items():
+            if lote not in lote_txt: lote_txt[lote] = ler_lfs('assets/pz/clips/%s.js' % lote)
+            quem = 'zumbi' if c.startswith('z_') else 'sobrevivente'; CLIPS_LOTE[c] = lote
+            add('animacao.' + c, 'Animação do jogo (%s): %s' % (quem, c), 'animacao', 'assets/pz/clips/%s.js' % lote,
+                (clip_json(lote_txt[lote], c) or '') + ajuste(c), usos(citado(c)), 'video', "await PZ.addClips('%s'); pose(h, { clip: ['%s', quadro, loop] })  // %s" % (c, c, arq_jogo))
+
     # animações e efeitos criados nos episódios (animacoes.js): uma linha em ANIMACOES + a função; prévia = trecho do episódio de exemplo
     anim = ler('animacoes.js')
     # revisão 07/12 (Jose: "Ruído - não é usado em nada"): saem do catálogo; a função fica em animacoes.js
@@ -632,6 +645,7 @@ def cenas(itens):
     bicho = {n: (m, float(k), n) for n, m, k in re.findall(r"(\w+): \['(A_\w+)', ([\d.]+),", tabela('BICHO'))}
     bicho.update({n: (m, .74, p) for n, m, p in re.findall(r"(\w+): \['(A_\w+)', '(\w+)'\]", tabela('NOVOS'))})
     clips = dict(re.findall(r"(\w+): '(\w+)'", tabela('CLIPDE')))
+    esp = dict(re.findall(r"(\w+): '(\w+)'", tabela('ESP')))   # abate e podre (<esp>podre/headless/skel/skelnh): malha+textura do jogo, clipes da espécie, deitado (<esp>_dead)
     vid, tudo = ['video'], ['video', 'sandbox']
     veg3d = set(re.findall(r"'(\w+)'", (re.search(r'VEG3D = new Set\(\[(.*?)\]\)', ler('vegetacao.js')) or [None, ''])[1]))
     for it in itens:
@@ -676,10 +690,15 @@ def cenas(itens):
                 base_b = ('A_sheared', .82, 'sheep')
             else:
                 base_b = bicho.get(base)
+            morto = re.match(r'([a-z]+?)(podre|headless|skelnh|skel)$', base)
+            if not base_b and morto and morto.group(1) in esp:
+                base_b = ('A_' + base, .74, esp[morto.group(1)])
             if base_b:
                 c = {'como': 'animal', 'malha': base_b[0], 'escala': base_b[1], 'clips': clips.get(base, base_b[2]), 'em': tudo}
-                if raca:
+                if raca:   # raça (textura) ou estado do abate (abatido/limpo = textureSkeletonBloody/textureSkeleton, add_animais.py)
                     c['raca'] = raca
+                if not bicho.get(base) and morto:
+                    c['parado'] = base_b[2] + '_dead'
         elif cat == 'zumbi' and nome.isdigit():
             c = {'como': 'zumbi', 'n': int(nome), 'em': tudo}
         elif i == 'personagem.sobrevivente':
@@ -688,9 +707,10 @@ def cenas(itens):
             c = {'como': 'personagem', 'chave': nome, 'em': tudo}
         elif cat == 'animacao' and re.match(r'[sz]_', nome):
             c = {'como': 'pose', 'de': 'zumbi' if nome.startswith('z_') else 'sobrevivente', 'clip': nome, 'em': tudo}
+            if nome in CLIPS_LOTE: c['lote'] = CLIPS_LOTE[nome]
         elif cat == 'acao' and nome in ACOES:   # ação v3 do engine (pose() dos episódios) tocada em loop: cena.js ACOES
             c = {'como': 'pose', 'de': ACOES[nome], 'clip': 'acao_' + nome, 'em': tudo}
-        elif cat == 'animacao' and arq == 'assets/animais.js' and nome != 'cow_onhook':
+        elif cat == 'animacao' and arq == 'assets/animais.js':   # cow_onhook: pose da vaca pendurada (o gancho do jogo é sprite, crafted_04_120, não malha)
             c = {'como': 'pose', 'de': 'animal', 'clip': nome, 'em': tudo}
         if c:
             it['cena'] = c

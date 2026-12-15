@@ -81,6 +81,7 @@ const mortoDe = n => { const m = n.match(/^([a-z]+?)(podre|headless|skelnh|skel)
 const [nomeBase, raca] = nome.split('-');   // 'cow-holstein' = vaca da raça holstein (textura do jogo)
 const bichoDe = n => BICHO[n] ? { key: BICHO[n][0], k: BICHO[n][1], alto: BICHO[n][2], cy: BICHO[n][3], pref: CLIPDE[n] || n } : NOVOS[n] ? { key: NOVOS[n][0], k: .74, auto: true, pref: NOVOS[n][1] } : mortoDe(n);
 const novoBicho = (n, gira) => { const d = bichoDe(n); return { g: PZ.animalPZ(d.key, 1.94 * d.k, raca), alto: d.alto, cy: d.cy, auto: d.auto, gira }; };
+if (cat === 'animacao' && /^[sz]_/.test(nome) && !PZ.CLIPS.includes(nome)) await PZ.addClips(nome);   // clipe em lote (assets/pz/clips)
 if (cat === 'animacao' && /^[sz]_/.test(nome)) { clip = nome; zumbi = nome.startsWith('z_'); h = zumbi ? Z[0] : S; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180); }
 else if (cat === 'animacao' && /_onhook$/.test(nome)) { extra = montar(cat, nome); FR = extra.FR; }   // pendurado no gancho do jogo (catalogo-prev.js)
 else if (cat === 'animacao' && bichoDe(nome.split('_')[0])) {
