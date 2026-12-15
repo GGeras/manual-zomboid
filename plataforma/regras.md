@@ -28,7 +28,7 @@ de cada uma e notas do Jose, como no catálogo. Gerado da **main** a cada deploy
 | `plataforma/scripts/sandbox_modelos.py` | modelos novos para a Sandbox | envia só o que mudou |
 
 ## Onde gasta token
-- **Por vídeo**: `canal/processo/11-regras-roteiro-e-pipeline.md` (~6 mil) — seções datadas por episódio (4.2 a 4.11) repetem regras que já estão em `qualidade-de-take.md` e `16-video-3d…`. Consolidar em regras sem data corta a leitura pela metade.
+- **Por vídeo**: `canal/processo/11-regras-roteiro-e-pipeline.md` (~6 mil) — seções datadas por episódio (4.2 a 4.11) repetem regras que já estão em `qualidade-de-take.md` e `16-video-3d…`. Desde 15/12 o `qualidade-de-take.md` é o dono de luz, objetos, personagem, transição e modais (formato Fazer / Conferir / Reprova); falta enxugar as seções datadas do doc 11.
 - `canal/lugares-de-gravacao.md` (~4 mil) e `projeto/README.md` (~3 mil): lidos inteiros quando só um lugar ou uma API interessa. Partir por lugar / por módulo.
 - **Ruído**: `canal/passagem-epNN.md` e `.bat` de um episódio só (`ferramentas/previa-epNN.bat`, `final-epNN.bat`…): a regra 4.8 já manda usar os universais.
 - **Conferência visual**: cada rodada de prévia sem lote de ajustes custa uma leitura inteira de cfg + quadros. Lote único com tempos (regra de economia).
