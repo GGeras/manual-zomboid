@@ -55,5 +55,6 @@ export interface Tierlist {
   criadoEm: string
 }
 /** um voto. usuario = null quando o voto é anônimo (ou quando quem lê não está logado). */
-export interface VotoTier { item: string; tier: Tier; usuario: string | null; criadoEm: string }
+/** `n` = quantos votos iguais esta linha representa (placar agregado do banco; sem `n` = 1 voto) */
+export interface VotoTier { item: string; tier: Tier; usuario: string | null; criadoEm: string; n?: number }
 export interface ComentarioTier { id: string; tierlist: string; pai: string | null; autor: Perfil; corpo: string; apoios: number; criadoEm: string }

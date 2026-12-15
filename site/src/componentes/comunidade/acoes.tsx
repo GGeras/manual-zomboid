@@ -14,7 +14,7 @@ const real = () => import('@/lib/comunidade/cliente-real')
 const ehLocal = (id: string) => id.startsWith('local-')
 
 const Menu = ({ itens, rotulo }: { itens: ItemMenu[]; rotulo: string }) => (
-  <MenuAcoes itens={itens} rotulo={rotulo} classeBotao="inline-flex h-8 items-center rounded-full px-2.5 text-sm font-extrabold tracking-widest text-apagado hover:bg-white/[.06] hover:text-osso">···</MenuAcoes>
+  <MenuAcoes itens={itens} rotulo={rotulo} classeBotao="inline-flex h-11 min-w-11 items-center justify-center rounded-full px-2.5 text-sm sm:h-8 sm:min-w-0 font-extrabold tracking-widest text-apagado hover:bg-white/[.06] hover:text-osso">···</MenuAcoes>
 )
 
 async function moderarComMotivo(alvo: string, acao: import('@/lib/comunidade/cliente-real').AcaoModeracao, perguntar = true) {
@@ -44,7 +44,7 @@ export function AcoesTopico({ t }: { t: Topico }) {
     } catch (x) { setErro((x as Error).message) }
   }
   async function mod_(acao: import('@/lib/comunidade/cliente-real').AcaoModeracao) {
-    try { if (await moderarComMotivo(`t:${t.id}`, acao, acao === 'ocultar')) location.reload() } catch (x) { setErro((x as Error).message) }
+    try { if (await moderarComMotivo(`t:${t.id}`, acao, acao === 'ocultar')) router.refresh() } catch (x) { setErro((x as Error).message) }
   }
   const itens = [
     ...(meu && !t.travado ? [{ texto: 'Editar', acao: () => setEditando(true) }] : []),
@@ -65,6 +65,7 @@ export function AcoesTopico({ t }: { t: Topico }) {
 }
 
 function EditarTopico({ t, fechar }: { t: Topico; fechar: () => void }) {
+  const router = useRouter()
   const [titulo, setTitulo] = useState(t.titulo)
   const [corpo, setCorpo] = useState(t.corpo)
   const [erro, setErro] = useState<string | null>(null)
@@ -75,7 +76,7 @@ function EditarTopico({ t, fechar }: { t: Topico; fechar: () => void }) {
     setSalvando(true); setErro(null)
     try {
       if (ehLocal(t.id)) { mudar((s) => ({ ...s, topicos: s.topicos.map((x) => (x.id === t.id ? { ...x, titulo: titulo.trim(), corpo: corpo.trim(), editadoEm: new Date().toISOString() } : x)) })); fechar() }
-      else { await (await real()).editarTopico(t.id, { titulo: titulo.trim(), corpo: corpo.trim() }); location.reload() }
+      else { await (await real()).editarTopico(t.id, { titulo: titulo.trim(), corpo: corpo.trim() }); router.refresh(); fechar() }
     } catch (x) { setErro((x as Error).message); setSalvando(false) }
   }
   return (
@@ -100,6 +101,7 @@ function EditarTopico({ t, fechar }: { t: Topico; fechar: () => void }) {
 /** Menu "···" da resposta + edição no lugar. */
 export function AcoesComentario({ c, editar }: { c: Comentario; editar: () => void }) {
   const conta = useConta()
+  const router = useRouter()
   const [erro, setErro] = useState<string | null>(null)
   if (!conta) return null
   const meu = conta.usuario === c.autor.usuario && (comunidadeAtiva || ehLocal(c.id))
@@ -109,11 +111,16 @@ export function AcoesComentario({ c, editar }: { c: Comentario; editar: () => vo
     if (!confirm('Apagar esta resposta?')) return
     try {
       if (ehLocal(c.id)) mudar((s) => ({ ...s, comentarios: s.comentarios.filter((x) => x.id !== c.id && x.pai !== c.id), topicos: s.topicos.map((t) => (t.id === c.topico ? { ...t, comentarios: Math.max(0, t.comentarios - 1) } : t)) }))
-      else { await (await real()).apagar(`c:${c.id}`); location.reload() }
+      else {
+        await (await real()).apagar(`c:${c.id}`)
+        // tira também a cópia guardada no navegador (resposta recém-publicada), senão ela volta na tela
+        mudar((s) => ({ ...s, comentarios: s.comentarios.filter((x) => x.id !== c.id && x.pai !== c.id) }))
+        router.refresh()
+      }
     } catch (x) { setErro((x as Error).message) }
   }
   async function ocultar() {
-    try { if (await moderarComMotivo(`c:${c.id}`, 'ocultar')) location.reload() } catch (x) { setErro((x as Error).message) }
+    try { if (await moderarComMotivo(`c:${c.id}`, 'ocultar')) { mudar((s) => ({ ...s, comentarios: s.comentarios.filter((x) => x.id !== c.id) })); router.refresh() } } catch (x) { setErro((x as Error).message) }
   }
   return (
     <>
@@ -128,6 +135,7 @@ export function AcoesComentario({ c, editar }: { c: Comentario; editar: () => vo
 }
 
 export function EditarComentario({ c, fechar }: { c: Comentario; fechar: () => void }) {
+  const router = useRouter()
   const [texto, setTexto] = useState(c.corpo)
   const [erro, setErro] = useState<string | null>(null)
   const [salvando, setSalvando] = useState(false)
@@ -137,7 +145,11 @@ export function EditarComentario({ c, fechar }: { c: Comentario; fechar: () => v
     setSalvando(true); setErro(null)
     try {
       if (ehLocal(c.id)) { mudar((s) => ({ ...s, comentarios: s.comentarios.map((x) => (x.id === c.id ? { ...x, corpo: texto.trim(), editadoEm: new Date().toISOString() } : x)) })); fechar() }
-      else { await (await real()).editarComentario(c.id, texto.trim()); location.reload() }
+      else {
+        await (await real()).editarComentario(c.id, texto.trim())
+        mudar((s) => ({ ...s, comentarios: s.comentarios.map((x) => (x.id === c.id ? { ...x, corpo: texto.trim(), editadoEm: new Date().toISOString() } : x)) }))
+        router.refresh(); fechar()
+      }
     } catch (x) { setErro((x as Error).message); setSalvando(false) }
   }
   return (
@@ -145,8 +157,8 @@ export function EditarComentario({ c, fechar }: { c: Comentario; fechar: () => v
       <CampoTexto id={`editar-${c.id}`} rotulo="Editar resposta" valor={texto} setValor={setTexto} linhas={3} max={5000} autoFoco />
       {erro && <p role="alert" className="text-sm text-sangue">{erro}</p>}
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={fechar} className="botao botao-fantasma !min-h-9 text-sm">Cancelar</button>
-        <button className="botao botao-sangue !min-h-9 text-sm" disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</button>
+        <button type="button" onClick={fechar} className="botao botao-fantasma !min-h-11 text-sm sm:!min-h-9">Cancelar</button>
+        <button className="botao botao-sangue !min-h-11 text-sm sm:!min-h-9" disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</button>
       </div>
     </form>
   )

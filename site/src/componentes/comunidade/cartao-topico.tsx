@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { categoria as cat } from '@/lib/comunidade/categorias'
-import type { Topico } from '@/lib/comunidade/tipos'
+import { srcFeed, type Topico } from '@/lib/comunidade/tipos'
 import { textoPuro } from '@/lib/markdown'
 import { cx } from '@/lib/util'
 import { Avatar } from '../avatar'
@@ -54,15 +54,15 @@ export function CartaoTopico({ t, compacto = false }: { t: Topico; compacto?: bo
         {!compacto && img && (
           <div className="relative mt-3 overflow-hidden rounded-lg border border-white/5 bg-black" style={{ aspectRatio: '16 / 9', maxHeight: 360 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={img.url} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover opacity-40 blur-xl" loading="lazy" />
+            <img src={srcFeed(img)} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover opacity-40 blur-xl" loading="lazy" decoding="async" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={img.url} alt={img.alt} width={img.w} height={img.h} loading="lazy" decoding="async" className="relative mx-auto h-full w-auto object-contain" />
+            <img src={srcFeed(img)} alt={img.alt} width={img.w} height={img.h} loading="lazy" decoding="async" className="relative mx-auto h-full w-auto object-contain" />
             {t.imagens.length > 1 && <span className="absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 font-mono text-xs font-bold">+{t.imagens.length - 1}</span>}
           </div>
         )}
         <div className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-2">
           <span className={cx('relative z-10', !compacto && 'sm:hidden')}><Brabo alvo={`t:${t.id}`} votos={t.votos} tamanho="sm" /></span>
-          <Link href={`${href}#respostas`} className="relative z-10 inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-osso-2 hover:bg-white/[.06] hover:text-osso">
+          <Link href={`${href}#respostas`} className="relative z-10 inline-flex h-11 items-center gap-1.5 rounded-full px-2.5 text-xs sm:h-8 font-semibold text-osso-2 hover:bg-white/[.06] hover:text-osso">
             <Balao className="size-4" /> {t.comentarios} <span className="hidden sm:inline">{t.comentarios === 1 ? 'resposta' : 'respostas'}</span>
           </Link>
           <span className="ml-auto"><Etiquetas t={t} /></span>

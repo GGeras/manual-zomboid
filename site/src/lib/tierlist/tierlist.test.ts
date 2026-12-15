@@ -52,4 +52,13 @@ describe('placar depois do meu voto (banco real)', () => {
   it('voto tirado sai; voto igual não muda nada', () => {
     expect(comMudanca([v('a', 'S'), v('b', 'A')], { a: 'S', b: 'A' }, { b: 'A' })).toEqual([v('b', 'A')])
   })
+  it('placar agregado do banco (n votos por linha) dá o mesmo resultado que voto a voto', () => {
+    const um = placar(itens, [v('a', 'S+'), v('a', 'S+'), v('a', 'D'), v('b', 'A')])
+    const ag = placar(itens, [{ ...v('a', 'S+'), n: 2 }, v('a', 'D'), { ...v('b', 'A'), n: 1 }])
+    expect(ag.map((l) => [l.votos, l.media, l.tier, l.anonimos, l.porTier['S+']])).toEqual(um.map((l) => [l.votos, l.media, l.tier, l.anonimos, l.porTier['S+']]))
+  })
+  it('mudança da pessoa tira 1 da linha agregada sem apagar os outros votos', () => {
+    const r = comMudanca([{ ...v('a', 'S'), n: 3 }], { a: 'S' }, { a: 'D' })
+    expect(r).toEqual([{ ...v('a', 'S'), n: 2 }, v('a', 'D')])
+  })
 })

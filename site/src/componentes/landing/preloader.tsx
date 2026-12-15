@@ -46,18 +46,36 @@ export function preloaderProgresso(p: number, etapa: EtapaCarga) {
   if (e && e.textContent !== ETAPAS[etapa]) e.textContent = ETAPAS[etapa]
   if (n) n.textContent = `${pct}%`
 }
+// Enquanto carrega, o resto da página fica inerte (o Tab cai direto no "Pular", nada de foco em link escondido atrás).
+let inertes: Element[] = []
+function travarFundo(el: Element) {
+  for (let n: Element = el, pai = n.parentElement; pai && n !== document.body; n = pai, pai = n.parentElement) {
+    for (const irmao of Array.from(pai.children)) {
+      if (irmao === n || irmao.hasAttribute('inert') || irmao.tagName === 'SCRIPT') continue
+      irmao.setAttribute('inert', ''); inertes.push(irmao)
+    }
+  }
+}
+function soltarFundo() { inertes.forEach((e) => e.removeAttribute('inert')); inertes = [] }
+
 /** Fecha o preloader (com a saída animada). minimo: tempo mínimo na tela desde a entrada, para não piscar. */
 export function preloaderFechar(minimo = 700) {
-  const el = document.getElementById('preloader'); if (!el || el.dataset.estado !== 'carregando') return
+  const el = document.getElementById('preloader'); if (!el || el.dataset.estado !== 'carregando') { soltarFundo(); return }
   const falta = Math.max(0, minimo - performance.now())
   window.setTimeout(() => {
     preloaderProgresso(1, 'acendendo')
     el.dataset.estado = 'pronto'
+    soltarFundo()
+    if (el.contains(document.activeElement)) (document.activeElement as HTMLElement).blur()
     window.setTimeout(() => { el.dataset.estado = 'fim' }, 1100)
   }, falta)
 }
-/** botão "Pular": fecha na hora (a rua continua carregando por trás) */
+/** botão "Pular": fecha na hora (a rua continua carregando por trás). Também deixa o fundo inerte enquanto carrega e fecha
+ *  sozinho no mesmo limite de 16 s do CSS (se a carga travar, a página volta a responder). */
 export function preloaderLigarPular() {
-  const b = document.querySelector<HTMLButtonElement>('#preloader [data-pular]'); if (!b) return () => {}
-  const f = () => preloaderFechar(0); b.addEventListener('click', f); return () => b.removeEventListener('click', f)
+  const el = document.getElementById('preloader'), b = el?.querySelector<HTMLButtonElement>('[data-pular]'); if (!el || !b) return () => {}
+  if (el.dataset.estado === 'carregando') travarFundo(el)
+  const f = () => preloaderFechar(0); b.addEventListener('click', f)
+  const limite = window.setTimeout(() => preloaderFechar(0), Math.max(0, 16_000 - performance.now()))
+  return () => { b.removeEventListener('click', f); clearTimeout(limite); soltarFundo() }
 }

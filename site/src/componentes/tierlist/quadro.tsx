@@ -1,13 +1,14 @@
 'use client'
 // Quadro da tierlist: a média dos votos de cada item decide a linha (S+ ... D). Clique num item -> painel de voto:
 // escolher o tier, votar anônimo ou com nome, e ver quem votou (só logado; voto anônimo aparece só na contagem).
-import { useEffect, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { comunidadeAtiva } from '@/config/publico'
 import { mudar, useConta, useLocal } from '@/lib/comunidade/local'
 import { comMudanca, comVotoLocal, placar, quadro as montarQuadro, type LinhaPlacar } from '@/lib/tierlist/placar'
 import { TIERS, type ItemTier, type Tier, type Tierlist, type Visibilidade, type VotoTier } from '@/lib/tierlist/tipos'
+import type { FichaTier } from '@/lib/tierlist/jogo'
 import { cx, semAcento } from '@/lib/util'
 import { Jogo } from '../icones'
 import { Modal } from '../modal'
@@ -37,28 +38,27 @@ export function Maos({ n, className }: { n: 1 | 2; className?: string }) {
 }
 
 function Etiqueta({ e }: { e: NonNullable<ItemTier['etiqueta']> }) {
-  return <span className={cx('rounded px-1 font-mono text-[.7rem] font-extrabold tabular-nums', e.bom ? 'bg-vivo/15 text-vivo' : 'bg-sangue/15 text-sangue')}>{e.texto}</span>
+  return <span className={cx('rounded px-1 font-mono text-[.75rem] font-extrabold tabular-nums', e.bom ? 'bg-vivo/15 text-vivo' : 'bg-sangue/15 text-sangue')}>{e.texto}</span>
 }
 
 const num = (v: number | undefined) => (v == null ? '—' : v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }))
 const LIMITE = 60
 
-export function QuadroTierlist({ t, votosServidor }: { t: Tierlist; votosServidor: VotoTier[] }) {
+export function QuadroTierlist({ t, votosServidor, fichaSobDemanda = false }: { t: Tierlist; votosServidor: VotoTier[]; fichaSobDemanda?: boolean }) {
   const conta = useConta()
   const meus = useLocal((e) => e.tlVotos, VAZIO)
   const [aberto, setAberto] = useState<string | null>(null)
-  const [nomesReais, setNomesReais] = useState<VotoTier[] | null>(null)
+  const [aviso, setAviso] = useState('')
   // placar lido agora + os votos da pessoa que ele já conta
   const [fresco, setFresco] = useState<{ votos: VotoTier[]; contado: Record<string, Tier> } | null>(null)
 
-  // modo real + logado: busca quem votou (view tierlist_votantes) e os próprios votos (para marcar "seu voto")
+  // modo real + logado: os próprios votos (para marcar "seu voto") e o placar de agora. Quem votou é buscado por item, no painel.
   useEffect(() => {
-    if (!comunidadeAtiva || !conta) { setNomesReais(null); setFresco(null); return }
+    if (!comunidadeAtiva || !conta) { setFresco(null); return }
     let vivo = true
     import('@/lib/comunidade/cliente-real').then(async (r) => {
-      const [vs, mv, agora] = await Promise.all([r.votantes(t.slug), r.meusVotos(t.slug), r.placarAgora(t.slug)])
+      const [mv, agora] = await Promise.all([r.meusVotos(t.slug), r.placarAgora(t.slug)])
       if (!vivo) return
-      setNomesReais(vs.map((v) => ({ item: v.item, tier: v.tier, usuario: v.usuario, criadoEm: v.criado_em })))
       setFresco({ votos: agora, contado: Object.fromEntries(mv.map((v) => [v.item, v.tier])) })
       mudar((e) => { const tl = Object.fromEntries(Object.entries(e.tlVotos).filter(([k]) => !k.startsWith(`${t.slug}::`))); mv.forEach((v) => (tl[`${t.slug}::${v.item}`] = { tier: v.tier, anonimo: v.anonimo })); return { ...e, tlVotos: tl } })
     }).catch(() => {})
@@ -75,10 +75,6 @@ export function QuadroTierlist({ t, votosServidor }: { t: Tierlist; votosServido
     return comVotoLocal(votosServidor, meus, conta?.usuario ?? null, t.slug)
   }, [votosServidor, fresco, meus, conta, t.slug])
   const linhas = useMemo(() => placar(t.itens, votos), [t.itens, votos])
-  const quem = useMemo(() => {
-    if (!comunidadeAtiva || !nomesReais) return comunidadeAtiva ? nomesReais : votos
-    return comVotoLocal(nomesReais, meus, conta?.usuario ?? null, t.slug) // o meu nome entra e sai na hora
-  }, [nomesReais, votos, meus, conta, t.slug])
   const linhaAberta = linhas.find((l) => l.item.id === aberto) ?? null
   const total = linhas.reduce((n, l) => n + l.votos, 0)
 
@@ -92,6 +88,7 @@ export function QuadroTierlist({ t, votosServidor }: { t: Tierlist; votosServido
     const q = semAcento(busca.trim())
     return linhas.filter((l) => (grupo === 'todos' || l.item.grupo === grupo) && (!q || semAcento(l.item.nome).includes(q)))
   }, [linhas, grupo, busca])
+  const porGrupo = useMemo(() => { const n: Record<string, number> = {}; for (const l of linhas) if (l.item.grupo) n[l.item.grupo] = (n[l.item.grupo] ?? 0) + 1; return n }, [linhas])
   const q = useMemo(() => montarQuadro(filtradas), [filtradas])
   const nomeGrupo = (id?: string) => t.grupos?.find((g) => g.id === id)?.nome ?? ''
   const semVotos = todos ? q.semVotos : q.semVotos.slice(0, LIMITE)
@@ -103,10 +100,10 @@ export function QuadroTierlist({ t, votosServidor }: { t: Tierlist; votosServido
           {t.grupos && t.grupos.length > 1 && (
             <div role="group" aria-label="Tipo" className="trilho flex gap-1.5 overflow-x-auto py-1 sm:flex-wrap">
               {[{ id: 'todos', nome: 'Todos' }, ...t.grupos].map((g) => {
-                const n = g.id === 'todos' ? linhas.length : linhas.filter((l) => l.item.grupo === g.id).length
+                const n = g.id === 'todos' ? linhas.length : porGrupo[g.id] ?? 0
                 return (
                   <button key={g.id} type="button" aria-pressed={grupo === g.id} onClick={() => { setGrupo(g.id); setTodos(false) }}
-                    className={cx('min-h-9 shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors', grupo === g.id ? 'border-alerta/60 bg-alerta/10 text-osso' : 'border-white/10 text-osso-2 hover:border-white/25 hover:text-osso')}>
+                    className={cx('min-h-11 shrink-0 rounded-full border px-3.5 py-1.5 sm:min-h-9 text-sm font-semibold transition-colors', grupo === g.id ? 'border-alerta/60 bg-alerta/10 text-osso' : 'border-white/10 text-osso-2 hover:border-white/25 hover:text-osso')}>
                     {g.nome} <span className="font-mono text-xs text-apagado">{n}</span>
                   </button>
                 )
@@ -114,10 +111,10 @@ export function QuadroTierlist({ t, votosServidor }: { t: Tierlist; votosServido
             </div>
           )}
           <div className="flex flex-wrap items-center gap-2">
-            <input type="search" value={busca} onChange={(e) => { setBusca(e.target.value); setTodos(false) }} placeholder={`Buscar entre ${linhas.length} itens`} aria-label="Buscar item" className="campo !min-h-10 min-w-0 flex-1 text-sm" />
+            <input type="search" value={busca} onChange={(e) => { setBusca(e.target.value); setTodos(false) }} placeholder={`Buscar entre ${linhas.length} itens`} aria-label="Buscar item" className="campo !min-h-11 min-w-0 flex-1" />
             <div role="group" aria-label="Visão" className="flex rounded-xl bg-white/[.04] p-1">
               {(['quadro', 'tabela'] as const).map((v) => (
-                <button key={v} type="button" aria-pressed={visao === v} onClick={() => setVisao(v)} className={cx('rounded-lg px-3 py-1.5 text-sm font-bold', visao === v ? 'bg-chao-2 text-osso shadow' : 'text-osso-2 hover:text-osso')}>{v === 'quadro' ? 'Quadro' : 'Tabela'}</button>
+                <button key={v} type="button" aria-pressed={visao === v} onClick={() => setVisao(v)} className={cx('min-h-10 rounded-lg px-3.5 py-1.5 text-sm font-bold', visao === v ? 'bg-chao-2 text-osso shadow' : 'text-osso-2 hover:text-osso')}>{v === 'quadro' ? 'Quadro' : 'Tabela'}</button>
               ))}
             </div>
           </div>
@@ -132,20 +129,20 @@ export function QuadroTierlist({ t, votosServidor }: { t: Tierlist; votosServido
             <div key={linha.id} className="flex min-h-[3.4rem] border-b border-white/[.06] last:border-b-0 sm:min-h-[5.2rem]">
               <div className="flex w-16 shrink-0 flex-col items-center justify-center sm:w-24" style={{ background: `color-mix(in srgb, ${linha.cor} 16%, #0f0f11)`, boxShadow: `inset -3px 0 0 ${linha.cor}` }}>
                 <span className="titulo text-3xl sm:text-4xl" style={{ color: linha.cor }}>{linha.id}</span>
-                <span className="mt-0.5 hidden px-1 text-center text-[.7rem] font-semibold leading-tight text-osso-2 sm:block">{linha.frase}</span>
+                <span className="mt-0.5 hidden px-1 text-center text-[.75rem] font-semibold leading-tight text-osso-2 sm:block">{linha.frase}</span>
               </div>
               <ul className="flex flex-1 flex-wrap content-center gap-2 p-2.5">
-                {linha.itens.map((l) => <li key={l.item.id}><Peca l={l} meu={meus[`${t.slug}::${l.item.id}`]?.tier} cor={linha.cor} abrir={() => setAberto(l.item.id)} /></li>)}
+                {linha.itens.map((l) => <li key={l.item.id}><Peca l={l} meu={meus[`${t.slug}::${l.item.id}`]?.tier} cor={linha.cor} abrir={setAberto} /></li>)}
                 {linha.itens.length === 0 && <li className="self-center px-2 text-xs text-apagado">ninguém aqui (ainda)</li>}
               </ul>
             </div>
           ))}
           {q.semVotos.length > 0 && (
             <div className="flex min-h-[4.5rem] border-t border-dashed border-white/10 bg-black/20">
-              <div className="flex w-16 shrink-0 flex-col items-center justify-center text-center font-mono text-[.7rem] font-extrabold uppercase leading-tight text-apagado sm:w-24">sem<br />votos<span className="mt-1 text-[.7rem] text-osso-2">{q.semVotos.length}</span></div>
+              <div className="flex w-16 shrink-0 flex-col items-center justify-center text-center font-mono text-[.75rem] font-extrabold uppercase leading-tight text-apagado sm:w-24">sem<br />votos<span className="mt-1 text-[.75rem] text-osso-2">{q.semVotos.length}</span></div>
               <div className="flex-1 p-2.5">
                 <ul className="flex flex-wrap content-center gap-2">
-                  {semVotos.map((l) => <li key={l.item.id}><Peca l={l} meu={meus[`${t.slug}::${l.item.id}`]?.tier} cor="#8f8875" abrir={() => setAberto(l.item.id)} /></li>)}
+                  {semVotos.map((l) => <li key={l.item.id}><Peca l={l} meu={meus[`${t.slug}::${l.item.id}`]?.tier} cor="#8f8875" abrir={setAberto} /></li>)}
                 </ul>
                 {q.semVotos.length > semVotos.length && (
                   <button type="button" onClick={() => setTodos(true)} className="mt-3 w-full rounded-xl border border-dashed border-white/15 py-2.5 text-sm font-semibold text-osso-2 hover:border-white/30 hover:text-osso">Mostrar todos ({q.semVotos.length})</button>
@@ -156,11 +153,12 @@ export function QuadroTierlist({ t, votosServidor }: { t: Tierlist; votosServido
           {filtradas.length === 0 && <p className="p-6 text-center text-sm text-apagado">Nada com esse nome{grupo !== 'todos' ? ` em ${nomeGrupo(grupo)}` : ''}.</p>}
         </div>
       )}
-      <p className="mt-3 text-sm text-apagado">{total.toLocaleString('pt-BR')} votos · a média decide a linha · votação aberta, sem data pra acabar. <span className="text-osso-2">Toque num item para votar.</span></p>
+      <p role="status" aria-live="polite" className="mt-3 min-h-5 text-sm font-semibold text-vivo">{aviso}</p>
+      <p className="mt-1 text-sm text-apagado">{total.toLocaleString('pt-BR')} votos · a média decide a linha · votação aberta, sem data pra acabar. <span className="text-osso-2">Toque num item para votar.</span></p>
       {t.fonte && <p className="mt-1 text-xs text-apagado">Números e textos: {t.fonte}.</p>}
 
       <Modal aberto={Boolean(linhaAberta)} fechar={() => setAberto(null)} titulo={linhaAberta?.item.nome ?? ''} largura="max-w-xl">
-        {linhaAberta && <PainelVoto t={t} l={linhaAberta} quem={quem} fechar={() => setAberto(null)} />}
+        {linhaAberta && <PainelVoto t={t} l={linhaAberta} fechar={() => setAberto(null)} avisar={setAviso} sobDemanda={fichaSobDemanda} />}
       </Modal>
     </>
   )
@@ -207,7 +205,7 @@ function TabelaTier({ t, linhas, meus, grupo, nomeGrupo, abrir }: { t: Tierlist;
                 <td className="px-2.5 text-right"><span className="titulo text-lg" style={{ color: cor(l.tier) }}>{l.tier ?? '—'}</span></td>
                 <td className="px-2.5 text-right font-mono tabular-nums text-apagado">{l.votos}</td>
                 <td className="px-2.5 text-right">
-                  <button type="button" onClick={() => abrir(l.item.id)} className={cx('rounded-lg border px-2.5 py-1 text-xs font-bold', meu ? 'text-noite' : 'border-white/15 text-osso-2 hover:border-white/30')} style={meu ? { background: cor(meu), borderColor: cor(meu) } : undefined}>{meu ?? 'Votar'}</button>
+                  <button type="button" onClick={() => abrir(l.item.id)} className={cx('min-h-10 min-w-14 rounded-lg border px-2.5 py-1 text-xs font-bold', meu ? 'text-noite' : 'border-white/15 text-osso-2 hover:border-white/30')} style={meu ? { background: cor(meu), borderColor: cor(meu) } : undefined}>{meu ?? 'Votar'}</button>
                 </td>
               </tr>
             )
@@ -219,28 +217,29 @@ function TabelaTier({ t, linhas, meus, grupo, nomeGrupo, abrir }: { t: Tierlist;
   )
 }
 
-function Peca({ l, meu, cor, abrir }: { l: LinhaPlacar; meu?: Tier; cor: string; abrir: () => void }) {
+// memo: abrir o painel (setAberto) não redesenha as centenas de peças
+const Peca = memo(function Peca({ l, meu, cor, abrir }: { l: LinhaPlacar; meu?: Tier; cor: string; abrir: (id: string) => void }) {
   return (
     // nome acessível = o texto visível (nome, votos, "você: X") + o que só o leitor de tela precisa (tier e a ação)
-    <button type="button" onClick={abrir} aria-haspopup="dialog"
+    <button type="button" onClick={() => abrir(l.item.id)} aria-haspopup="dialog"
       className="group relative flex w-[6.2rem] flex-col items-center gap-1 rounded-xl border border-white/[.08] bg-chao px-1.5 pb-2 pt-2.5 text-center transition-all hover:-translate-y-0.5 hover:border-white/25 sm:w-[6.8rem]"
       style={{ boxShadow: meu ? `0 0 0 1.5px ${cor}` : undefined }}>
       <span className="grid size-10 place-items-center"><IconeItem item={l.item} /></span>
-      <span className="line-clamp-2 text-[.72rem] font-bold leading-tight text-osso">{l.item.nome}</span>
+      <span className="line-clamp-2 text-[.78rem] font-bold leading-tight text-osso">{l.item.nome}</span>
       {(l.item.maos || l.item.etiqueta) && (
         <span className="flex items-center gap-1.5 text-osso-2">{l.item.maos && <Maos n={l.item.maos} />}{l.item.etiqueta && <Etiqueta e={l.item.etiqueta} />}</span>
       )}
       {l.item.resumo && l.item.resumo.length > 0 && !l.item.etiqueta && (
-        <span className="font-mono text-[.7rem] leading-tight text-osso-2">{l.item.resumo.join(' · ')}</span>
+        <span className="font-mono text-[.75rem] leading-tight text-osso-2">{l.item.resumo.join(' · ')}</span>
       )}
-      <span className="font-mono text-[.7rem] font-extrabold tabular-nums text-apagado">{l.votos} {l.votos === 1 ? 'voto' : 'votos'}</span>
-      {meu && <span className="absolute -right-1.5 -top-1.5 rounded-md px-1 font-mono text-[.7rem] font-extrabold text-noite" style={{ background: TIERS.find((x) => x.id === meu)!.cor }}>você: {meu}</span>}
+      <span className="font-mono text-[.75rem] font-extrabold tabular-nums text-apagado">{l.votos} {l.votos === 1 ? 'voto' : 'votos'}</span>
+      {meu && <span className="absolute -right-1.5 -top-1.5 rounded-md px-1 font-mono text-[.75rem] font-extrabold text-noite" style={{ background: TIERS.find((x) => x.id === meu)!.cor }}>você: {meu}</span>}
       <span className="sr-only">{l.tier ? `, tier ${l.tier}` : ''}. Votar</span>
     </button>
   )
-}
+})
 
-function PainelVoto({ t, l, quem, fechar }: { t: Tierlist; l: LinhaPlacar; quem: VotoTier[] | null; fechar: () => void }) {
+function PainelVoto({ t, l, fechar, avisar, sobDemanda }: { t: Tierlist; l: LinhaPlacar; fechar: () => void; avisar: (texto: string) => void; sobDemanda: boolean }) {
   const conta = useConta()
   const chave = `${t.slug}::${l.item.id}`
   const meu = useLocal((e) => e.tlVotos[chave], undefined)
@@ -249,88 +248,119 @@ function PainelVoto({ t, l, quem, fechar }: { t: Tierlist; l: LinhaPlacar; quem:
   const [lembrar, setLembrar] = useState(true)
   const [entrar, setEntrar] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
+  const [enviando, setEnviando] = useState(false)
   const maior = Math.max(1, ...TIERS.map((x) => l.porTier[x.id]))
 
-  async function votar(tier: Tier | null) {
+  // quem votou neste item (só logado; modo real busca na hora, só deste item)
+  const [nomes, setNomes] = useState<VotoTier[] | null>(null)
+  const [erroNomes, setErroNomes] = useState(false)
+  const [tentativa, setTentativa] = useState(0)
+  useEffect(() => {
+    if (!conta || !comunidadeAtiva) return
+    let vivo = true
+    setErroNomes(false)
+    import('@/lib/comunidade/cliente-real')
+      .then((r) => r.votantes(t.slug, l.item.id))
+      .then((vs) => { if (vivo) setNomes(vs.map((v) => ({ item: v.item, tier: v.tier, usuario: v.usuario, criadoEm: v.criado_em }))) })
+      .catch(() => { if (vivo) setErroNomes(true) })
+    return () => { vivo = false }
+  }, [conta, t.slug, l.item.id, tentativa])
+
+  async function votar(tier: Tier | null, anon = anonimo) {
     if (!conta) return setEntrar(true)
-    setErro(null)
+    if (enviando) return
+    setErro(null); setEnviando(true)
     const antes = meu
     const primeiraEscolha = pref === 'perguntar' && lembrar && tier
     mudar((e) => {
-      const tl = { ...e.tlVotos }; if (tier) tl[chave] = { tier, anonimo }; else delete tl[chave]
-      return { ...e, tlVotos: tl, visibilidade: primeiraEscolha ? (anonimo ? 'anonimo' : 'visivel') : e.visibilidade }
+      const tl = { ...e.tlVotos }; if (tier) tl[chave] = { tier, anonimo: anon }; else delete tl[chave]
+      return { ...e, tlVotos: tl, visibilidade: primeiraEscolha ? (anon ? 'anonimo' : 'visivel') : e.visibilidade }
     })
     if (comunidadeAtiva) {
       try {
         const r = await import('@/lib/comunidade/cliente-real')
-        await r.votarTier(t.slug, l.item.id, tier, anonimo)
-        if (primeiraEscolha) await r.definirVisibilidade(anonimo ? 'anonimo' : 'visivel', false)
+        await r.votarTier(t.slug, l.item.id, tier, anon)
+        if (primeiraEscolha) await r.definirVisibilidade(anon ? 'anonimo' : 'visivel', false)
       } catch (x) {
         mudar((e) => { const tl = { ...e.tlVotos }; if (antes) tl[chave] = antes; else delete tl[chave]; return { ...e, tlVotos: tl } })
+        setEnviando(false)
         return setErro((x as Error).message)
       }
     }
-    if (tier) setTimeout(fechar, 350)
+    setEnviando(false)
+    avisar(tier ? `Voto ${tier} em ${l.item.nome} salvo${anon ? ' (anônimo)' : ''}.` : `Voto em ${l.item.nome} retirado.`)
+    if (tier && tier !== antes?.tier) setTimeout(fechar, 350)
+  }
+  /** mudar anônimo/com nome depois de votar regrava o voto com a nova escolha */
+  function escolher(anon: boolean) {
+    setAnonimo(anon)
+    if (meu && meu.anonimo !== anon) votar(meu.tier, anon)
   }
 
+  // o meu nome entra e sai na hora (o voto acabou de mudar e a busca pode ser de antes)
+  const quem = nomes || !comunidadeAtiva ? comVotoLocal(nomes ?? [], { [chave]: meu }, conta?.usuario ?? null, t.slug) : null
   const visiveis = (quem ?? []).filter((v) => v.item === l.item.id && v.usuario)
   const porTier = TIERS.map((x) => ({ ...x, nomes: [...new Set(visiveis.filter((v) => v.tier === x.id).map((v) => v.usuario!))] })).filter((x) => x.nomes.length)
   const anonimos = Math.max(0, l.votos - visiveis.length)
 
   return (
-    <div className="p-5 pr-14 sm:p-7 sm:pr-14">
-      <div className="flex items-center gap-3.5">
+    <div className="p-4 sm:p-7">
+      <div className="flex items-center gap-3.5 pr-10">
         <span className="grid size-14 shrink-0 place-items-center rounded-xl border border-white/10 bg-chao"><IconeItem item={l.item} tamanho={52} /></span>
         <div className="min-w-0">
-          <p className="hud text-[.7rem] text-apagado">{t.titulo}</p>
+          <p className="hud text-[.75rem] text-apagado">{t.titulo}</p>
           <h2 className="truncate text-xl font-black tracking-tight">{l.item.nome}</h2>
           <p className="text-sm text-osso-2">{l.tier ? <>A comunidade diz <b style={{ color: TIERS.find((x) => x.id === l.tier)!.cor }}>{l.tier}</b> · {l.votos} votos</> : 'Ninguém votou ainda. Seja o primeiro.'}</p>
         </div>
       </div>
 
-      <FichaItem item={l.item} />
+      {sobDemanda ? <FichaSobDemanda slug={t.slug} item={l.item} /> : <FichaItem item={l.item} />}
 
       {/* distribuição dos votos */}
-      <div className="mt-5 grid grid-cols-6 items-end gap-1.5" aria-label="Votos por tier">
+      <h3 className="sr-only">Votos por tier</h3>
+      <ul className="mt-5 grid grid-cols-6 items-end gap-1.5">
         {TIERS.map((x) => (
-          <div key={x.id} className="flex flex-col items-center gap-1">
-            <span className="font-mono text-[.7rem] font-bold tabular-nums text-apagado">{l.porTier[x.id]}</span>
-            <span className="w-full rounded-t-sm" style={{ height: `${6 + (l.porTier[x.id] / maior) * 46}px`, background: x.cor, opacity: l.tier === x.id ? 1 : 0.45 }} />
-          </div>
+          <li key={x.id} className="flex flex-col items-center gap-1">
+            <span className="font-mono text-[.75rem] font-bold tabular-nums text-apagado"><span className="sr-only">{x.id}: </span>{l.porTier[x.id]}<span className="sr-only"> {l.porTier[x.id] === 1 ? 'voto' : 'votos'}</span></span>
+            <span aria-hidden className="w-full rounded-t-sm" style={{ height: `${6 + (l.porTier[x.id] / maior) * 46}px`, background: x.cor, opacity: l.tier === x.id ? 1 : 0.45 }} />
+          </li>
         ))}
-      </div>
+      </ul>
 
-      <h3 className="hud mt-6 text-[.7rem] text-osso-2">{meu ? 'Seu voto (pode mudar quando quiser)' : 'Seu voto'}</h3>
-      <div className="mt-2.5 grid grid-cols-6 gap-1.5">
-        {TIERS.map((x) => (
-          <button key={x.id} type="button" onClick={() => votar(x.id)} aria-pressed={meu?.tier === x.id}
-            className={cx('titulo grid h-14 place-items-center rounded-xl border-2 text-2xl transition-transform hover:-translate-y-0.5', meu?.tier === x.id ? 'text-noite' : 'bg-transparent')}
-            style={{ borderColor: x.cor, color: meu?.tier === x.id ? undefined : x.cor, background: meu?.tier === x.id ? x.cor : undefined }}>{x.id}</button>
-        ))}
-      </div>
-
-      <fieldset className="mt-4">
-        <legend className="sr-only">Como seu voto aparece</legend>
-        <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-white/[.04] p-1">
+      <fieldset className="mt-6">
+        <legend className="hud text-[.75rem] text-osso-2">Como seu voto aparece</legend>
+        <div className="mt-2 grid grid-cols-2 gap-1.5 rounded-xl bg-white/[.04] p-1">
           {[[true, 'Votar anônimo', 'só conta no placar'], [false, 'Mostrar meu nome', 'aparece em "quem votou"']].map(([v, r, d]) => (
-            <label key={String(v)} className={cx('cursor-pointer rounded-lg px-3 py-2 text-center transition-colors', anonimo === v ? 'bg-chao-2 text-osso shadow' : 'text-osso-2 hover:text-osso')}>
-              <input type="radio" name="visibilidade" className="sr-only" checked={anonimo === v} onChange={() => setAnonimo(v as boolean)} />
-              <span className="block text-sm font-bold">{r as string}</span><span className="block text-[.7rem] text-apagado">{d as string}</span>
+            <label key={String(v)} className={cx('min-h-11 cursor-pointer rounded-lg px-3 py-2 text-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-alerta', anonimo === v ? 'bg-chao-2 text-osso shadow' : 'text-osso-2 hover:text-osso')}>
+              <input type="radio" name="visibilidade" className="sr-only" checked={anonimo === v} onChange={() => escolher(v as boolean)} disabled={enviando} />
+              <span className="block text-sm font-bold">{r as string}</span><span className="block text-[.75rem] text-apagado">{d as string}</span>
             </label>
           ))}
         </div>
         {pref === 'perguntar' ? (
-          <label className="mt-2.5 flex items-center gap-2 text-sm text-osso-2"><input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} className="size-4 accent-[var(--color-alerta)]" />Usar essa escolha nos próximos votos (muda no seu perfil)</label>
+          <label className="mt-2.5 flex min-h-11 items-center gap-2 text-sm text-osso-2"><input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} className="size-5 accent-[var(--color-alerta)]" />Usar essa escolha nos próximos votos (muda no seu perfil)</label>
         ) : (
           <p className="mt-2.5 text-xs text-apagado">Padrão: {pref === 'anonimo' ? 'sempre anônimo' : 'sempre com nome'}. {conta && <Link href={`/comunidade/u/${conta.usuario}#votos`} className="font-semibold text-alerta hover:underline">Mudar no perfil</Link>}</p>
         )}
       </fieldset>
-      {meu && <button type="button" onClick={() => votar(null)} className="mt-3 text-xs font-semibold text-apagado hover:text-sangue">Tirar meu voto</button>}
+
+      <h3 className="hud mt-5 text-[.75rem] text-osso-2">{meu ? 'Seu voto (pode mudar quando quiser)' : 'Seu voto'}</h3>
+      <div className="mt-2.5 grid grid-cols-6 gap-1.5" aria-busy={enviando}>
+        {TIERS.map((x) => (
+          <button key={x.id} type="button" onClick={() => votar(x.id)} aria-pressed={meu?.tier === x.id} disabled={enviando}
+            className={cx('titulo grid h-14 place-items-center rounded-xl border-2 text-2xl transition-transform hover:-translate-y-0.5 disabled:opacity-60', meu?.tier === x.id ? 'text-noite' : 'bg-transparent')}
+            style={{ borderColor: x.cor, color: meu?.tier === x.id ? undefined : x.cor, background: meu?.tier === x.id ? x.cor : undefined }}>{x.id}</button>
+        ))}
+      </div>
+      {enviando && <p className="mt-2 text-xs text-apagado">Salvando…</p>}
+      {meu && <button type="button" onClick={() => votar(null)} disabled={enviando} className="mt-2 inline-flex min-h-11 items-center px-1 text-sm font-semibold text-apagado hover:text-sangue">Tirar meu voto</button>}
       {erro && <p role="alert" className="mt-2 text-sm text-sangue">{erro}</p>}
 
-      <h3 className="hud mt-7 text-[.7rem] text-osso-2">Quem votou</h3>
+      <h3 className="hud mt-7 text-[.75rem] text-osso-2">Quem votou</h3>
       {!conta ? (
         <button type="button" onClick={() => setEntrar(true)} className="mt-2.5 w-full rounded-xl border border-dashed border-white/15 p-4 text-sm text-osso-2 hover:border-white/30">Entre para ver quem votou em cada tier.</button>
+      ) : erroNomes ? (
+        <p className="mt-2.5 text-sm text-apagado">Não deu para carregar. <button type="button" onClick={() => setTentativa((n) => n + 1)} className="inline-flex min-h-11 items-center font-semibold text-alerta hover:underline">Tentar de novo</button></p>
       ) : quem == null ? (
         <p className="mt-2.5 text-sm text-apagado">Carregando…</p>
       ) : (
@@ -338,7 +368,7 @@ function PainelVoto({ t, l, quem, fechar }: { t: Tierlist; l: LinhaPlacar; quem:
           {porTier.map((x) => (
             <div key={x.id} className="flex items-start gap-2.5">
               <span className="titulo w-8 shrink-0 text-center text-lg" style={{ color: x.cor }}>{x.id}</span>
-              <p className="flex flex-wrap gap-1.5">{x.nomes.map((n) => <Link key={n} href={`/comunidade/u/${n}`} className="rounded-full bg-white/[.06] px-2.5 py-1 text-xs font-semibold text-osso-2 hover:bg-white/10 hover:text-osso">{n}</Link>)}</p>
+              <p className="flex flex-wrap gap-1.5">{x.nomes.map((n) => <Link key={n} href={`/comunidade/u/${n}`} className="inline-flex min-h-9 items-center rounded-full bg-white/[.06] px-3 text-xs font-semibold text-osso-2 hover:bg-white/10 hover:text-osso">{n}</Link>)}</p>
             </div>
           ))}
           {anonimos > 0 && <p className="text-xs text-apagado">+ {anonimos} {anonimos === 1 ? 'voto anônimo' : 'votos anônimos'}</p>}
@@ -348,6 +378,31 @@ function PainelVoto({ t, l, quem, fechar }: { t: Tierlist; l: LinhaPlacar; quem:
       {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para votar e ver quem votou, entre ou crie sua conta." />}
     </div>
   )
+}
+
+// fichas de cada lista: um pedido por lista, guardado enquanto a página estiver aberta
+const fichas = new Map<string, Promise<Record<string, FichaTier>>>()
+function pedirFichas(slug: string) {
+  let p = fichas.get(slug)
+  if (!p) {
+    p = fetch(`/comunidade/tierlists/${slug}/ficha`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() })
+    p.catch(() => fichas.delete(slug)) // falhou: a próxima abertura tenta de novo
+    fichas.set(slug, p)
+  }
+  return p
+}
+
+/** a ficha vem só quando o painel abre (tira ~60 KB do HTML da lista de armas) */
+function FichaSobDemanda({ slug, item }: { slug: string; item: ItemTier }) {
+  const [todas, setTodas] = useState<Record<string, FichaTier> | null | 'erro'>(null)
+  useEffect(() => {
+    let vivo = true
+    pedirFichas(slug).then((f) => vivo && setTodas(f), () => vivo && setTodas('erro'))
+    return () => { vivo = false }
+  }, [slug])
+  if (todas === 'erro') return <p className="mt-4 text-sm text-apagado">Não deu para carregar a ficha do item agora.</p>
+  if (!todas) return <div aria-hidden className="mt-4 h-24 animate-pulse rounded-xl border border-white/[.07] bg-white/[.02]" />
+  return <FichaItem item={{ ...item, ...todas[item.id] }} />
 }
 
 /** o que o jogo diz do item: descrição, números, traços que vêm junto e receitas */

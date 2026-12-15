@@ -4,14 +4,22 @@
 // Só moderador e admin: o banco confere o papel em cada função (migração 20261215100000_painel_moderacao.sql).
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { comunidadeAtiva } from '@/config/publico'
 import { useConta } from '@/lib/comunidade/local'
 import { cx } from '@/lib/util'
-import { AbaAcessos, AbaComunidade, VisaoGeral } from '@/componentes/moderacao/abas-dados'
-import { AbaModeracao } from '@/componentes/moderacao/aba-moderacao'
-import { AbaConteudo, AbaUsuarios } from '@/componentes/moderacao/aba-usuarios'
-import { AbaAjustes, AbaSistema } from '@/componentes/moderacao/aba-sistema'
-import { AbaChat } from '@/componentes/moderacao/aba-chat'
+
+// cada aba só é baixada quando aberta (quem não é da equipe não baixa nenhuma)
+const carregandoAba = () => <p className="mt-6 text-sm text-apagado">Carregando…</p>
+const VisaoGeral = dynamic(() => import('@/componentes/moderacao/abas-dados').then((m) => m.VisaoGeral), { ssr: false, loading: carregandoAba })
+const AbaAcessos = dynamic(() => import('@/componentes/moderacao/abas-dados').then((m) => m.AbaAcessos), { ssr: false, loading: carregandoAba })
+const AbaComunidade = dynamic(() => import('@/componentes/moderacao/abas-dados').then((m) => m.AbaComunidade), { ssr: false, loading: carregandoAba })
+const AbaModeracao = dynamic(() => import('@/componentes/moderacao/aba-moderacao').then((m) => m.AbaModeracao), { ssr: false, loading: carregandoAba })
+const AbaUsuarios = dynamic(() => import('@/componentes/moderacao/aba-usuarios').then((m) => m.AbaUsuarios), { ssr: false, loading: carregandoAba })
+const AbaConteudo = dynamic(() => import('@/componentes/moderacao/aba-usuarios').then((m) => m.AbaConteudo), { ssr: false, loading: carregandoAba })
+const AbaSistema = dynamic(() => import('@/componentes/moderacao/aba-sistema').then((m) => m.AbaSistema), { ssr: false, loading: carregandoAba })
+const AbaAjustes = dynamic(() => import('@/componentes/moderacao/aba-sistema').then((m) => m.AbaAjustes), { ssr: false, loading: carregandoAba })
+const AbaChat = dynamic(() => import('@/componentes/moderacao/aba-chat').then((m) => m.AbaChat), { ssr: false, loading: carregandoAba })
 
 const ABAS = { geral: 'Visão geral', acessos: 'Acessos', comunidade: 'Comunidade', moderacao: 'Moderação', chat: 'Chat', usuarios: 'Usuários', conteudo: 'Conteúdo', sistema: 'Sistema', ajustes: 'Ajustes' } as const
 type Aba = keyof typeof ABAS
@@ -61,7 +69,7 @@ export default function Moderacao() {
           {(Object.keys(ABAS) as Aba[]).map((a) => (
             <li key={a}>
               <button type="button" onClick={() => ir(a)} aria-current={aba === a ? 'page' : undefined}
-                className={cx('whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold', aba === a ? 'border-vivo text-osso' : 'border-transparent text-apagado hover:text-osso')}>{ABAS[a]}</button>
+                className={cx('min-h-11 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold', aba === a ? 'border-vivo text-osso' : 'border-transparent text-apagado hover:text-osso')}>{ABAS[a]}</button>
             </li>
           ))}
         </ul>
@@ -72,13 +80,14 @@ export default function Moderacao() {
           <div role="group" aria-label="Período" className="flex gap-1 rounded-full border border-borda p-0.5">
             {PERIODOS.map(([d, t]) => (
               <button key={d} type="button" aria-pressed={dias === d} onClick={() => setDias(d)}
-                className={cx('rounded-full px-3 py-1 text-xs font-semibold', dias === d ? 'bg-white/10 text-osso' : 'text-apagado hover:text-osso')}>{t}</button>
+                className={cx('min-h-10 rounded-full px-3 py-1 text-xs font-semibold sm:min-h-8', dias === d ? 'bg-white/10 text-osso' : 'text-apagado hover:text-osso')}>{t}</button>
             ))}
           </div>
         )}
-        <button type="button" onClick={() => setVersao((v) => v + 1)} className="ml-auto text-xs font-semibold text-alerta hover:underline">Recarregar dados</button>
+        <button type="button" onClick={() => setVersao((v) => v + 1)} className="ml-auto min-h-10 px-2 text-xs font-semibold text-alerta hover:underline">Recarregar dados</button>
       </div>
-      {msg && <p role="status" className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-borda bg-[#141416] px-4 py-2.5 text-sm text-osso shadow-2xl">{msg}</p>}
+      {/* sempre montado: leitor de tela só anuncia região viva que já existia */}
+      <p role="status" className="fixed bottom-[calc(1rem+var(--nav-inferior,0px)+env(safe-area-inset-bottom))] left-1/2 z-50 -translate-x-1/2 rounded-lg border border-borda bg-[#141416] px-4 py-2.5 text-sm text-osso shadow-2xl empty:hidden">{msg}</p>
 
       <div key={`${aba}-${versao}`} className="mt-4">
         {aba === 'geral' && <VisaoGeral dias={dias} />}
