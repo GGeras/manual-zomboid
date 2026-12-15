@@ -139,8 +139,11 @@ const H = {
 Object.defineProperty(H, 'modal', { configurable: true, get() {
   const V = '#8fe04a', A = '#ffb020', R = '#e0263f', B = '#efe5cf', ICO = 80, TOPO = 1295, FUNDO = 1545;
   const fr = (i, k = 0) => Math.round(F[i] + (F[i + 1] !== undefined ? (F[i + 1] - F[i]) : 200) * k);
-  const ico = n => { if (/^Item_/.test(n)) return n; const r = (window.PZ_ITENS || {})[n]; if (!r) throw new Error('item sem ícone: ' + n); return r[0]; };
-  const img = (n, sz = ICO) => `<img src="./assets/items/${ico(n)}.png" style="width:${sz}px;height:${sz}px;image-rendering:pixelated;display:block;margin:0 auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.6))">`;
+  const ico = n => { if (/^(Item_|trait_|profession_)/.test(n)) return n; const r = (window.PZ_ITENS || {})[n]; if (!r) throw new Error('item sem ícone: ' + n); return r[0]; };
+  // n = item do jogo ('Base.X' / 'Item_X' / 'trait_X'), moodle do jogo ('Status_X' / 'Mood_X', assets/moodles; EP49) ou textura do jogo com
+  // pasta ('weather/fog_0' = assets/weather/fog_0.png, recortada em círculo; EP49: a neblina não tem ícone no jogo)
+  const src = n => n.includes('/') ? './assets/' + n : /^(Status|Mood)_/.test(n) ? './assets/moodles/' + n : './assets/items/' + ico(n);
+  const img = (n, sz = ICO) => `<img src="${src(n)}.png" style="width:${sz}px;height:${sz}px;image-rendering:pixelated;display:block;margin:0 auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.6))${n.includes('/') ? ';border-radius:50%;border:2px solid rgba(239,229,207,.45);box-sizing:border-box' : ''}">`;
   const QUADRO = 'position:absolute;box-sizing:border-box;background:rgba(13,11,11,.88);border:3px solid rgba(239,229,207,.45);border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.55);color:' + B + ';font:800 28px/1.1 var(--mono);letter-spacing:1px;text-align:center;white-space:nowrap;';
   const caixa = (k, html, at, st, from = { y: 30, scale: 1.15 }) => { const id = nid('mq');
     el('div', null, html, SC[k].sec, QUADRO + st).id = id; M.enter('#' + id, { at, frames: 9, ease: 'snapSettle', from }); return id; };
@@ -152,7 +155,8 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(ajusta);
   // cartão: { n: id do item ('Base.X') ou ícone ('Item_X'), lab, val (número ou texto; ou Q.SIM/Q.NAO), cor, lcor, borda, img, at, de/ate/fmt/fr (contador) }
   const card = (k, c, left, top, w) => { const vid = nid('mv'), txt = typeof c.val === 'string' && !/^[\d.,–]+( DIAS?| H| XP)?$/.test(c.val);
-    const id = caixa(k, (c.n ? img(c.n, c.img) : '') + `<div style="margin-top:6px;color:${c.lcor || B}">${cabe(c.lab)}</div>` + (c.val != null ? `<div style="font:900 ${txt ? 34 : 44}px/1 Inter,sans-serif;margin-top:8px;color:${c.cor || B}">${cabe(c.val, vid)}</div>` : ''),
+    const id = caixa(k, (c.n ? img(c.n, c.img) : '') + (c.lab ? `<div style="margin-top:6px;color:${c.lcor || B}">${cabe(c.lab)}</div>` : '') +   // sem rótulo: sem a linha vazia (Bruno 15/12)
+      (c.val != null ? `<div style="font:900 ${txt ? 34 : 44}px/1 Inter,sans-serif;margin-top:8px;color:${c.cor || B}">${cabe(c.val, vid)}</div>` : ''),
       c.at, `left:${left}px;top:${top}px;width:${w}px;padding:10px 8px 12px` + (c.borda ? `;border-color:${c.borda}` : ''), { scale: 2, y: 30 });
     if (c.de != null) conta('#' + vid, c.at + 8, c.de, c.ate, c.fmt, c.fr || 24); return id; };
   const sinal = (k, txt, at, cx, top, cor = B) => { const id = nid('ms');
@@ -174,6 +178,43 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
       segs.map(([d, cor, t], i) => `<i id="${b}s${i}" style="display:block;flex:none;width:${Math.max(4, Math.round(w * d / tot))}px;background:${cor};transform-origin:left center;font:800 28px/38px Inter,sans-serif;color:#0d0b0b;text-align:center;font-style:normal;overflow:hidden">${t || ''}</i>`).join('') + '</div></div></div>',
       at, `left:0;right:0;margin:0 auto;width:max-content;top:${top}px;padding:10px 22px 12px`, { y: 30, scale: 1.1 });
     segs.forEach((s, i) => M.kf(`#${b}s${i}`, 'scaleX', [[at + 4 + i * 8, 0], [at + 16 + i * 8, 1, 'softLand']])); return id; };
+  // BLOCO (Bruno 15/12, EP49: "modais com títulos e estruturas padronizadas e harmônicas em posição, margem, padding e fontes"): o mesmo quadro
+  // em toda fala: largura 800 (x 140–940), topo 1285 (começo da faixa; até ~1540); CABEÇALHO = ícone do jogo 40 px + TÍTULO (mono 28 px, osso) + selo opcional à direita
+  // (tag, fundo na cor do bloco); filete na cor do bloco; CORPO em linhas, 12 px entre elas:
+  //   { cel: [células e sinais] } célula = ícone 56 · rótulo mono 28 · valor Inter 40 (número) ou 30 (texto), fundo e borda finos, mesma
+  //     largura na linha (borda colorida = a célula que importa); sinal { s: '→', at } 56 px no vão
+  //   { barra: [[valor, cor, texto], ...], rot, n, at } rótulo (ícone 36 opcional) à esquerda + barra de 500 px; comparar = mesmo total
+  //   { frase: html, cor, at } uma linha de conclusão, Inter 34
+  // Padding 12/22/14, cantos 12 (quadro) e 10 (célula); nenhum texto abaixo de 28 px. Tudo entra na palavra: o quadro e o cabeçalho em h.at, cada célula/barra/frase no seu at
+  // (snapSettle 9 quadros). Devolve o id do quadro (Q.esconde tira tudo junto).
+  const bloco = (k, h, linhas, top = TOPO - 10) => { const id = nid('mk'), cor = h.cor || B, IN = 750, ent = [];
+    let html = `<div style="display:flex;align-items:center;gap:14px;height:42px">${h.n ? `<div style="flex:none">${img(h.n, 40)}</div>` : ''}` +
+      `<div style="flex:1;min-width:0;text-align:left;font:800 28px/1 var(--mono);letter-spacing:2px;color:${B}">${cabe(h.titulo)}</div>` +
+      (h.tag ? `<div style="flex:none;font:900 28px/1 Inter,sans-serif;color:#0d0b0b;background:${cor};border-radius:8px;padding:7px 12px">${h.tag}</div>` : '') +
+      `</div><div style="height:3px;margin:8px 0 10px;background:${cor};opacity:.6;border-radius:2px"></div>`;
+    linhas.forEach((L, li) => { if (li) html += '<div style="height:12px"></div>';
+      if (L.barra) { const rid = nid('mkb'), tot = L.barra.reduce((a, s) => a + s[0], 0), BW = 500;
+        html += `<div id="${rid}" style="display:flex;align-items:center;gap:14px"><div style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;font:800 28px/1.1 var(--mono);white-space:normal">` +
+          `${L.n ? `<div style="flex:none">${img(L.n, 36)}</div>` : ''}<div>${L.rot}</div></div><div style="flex:none;display:flex;height:42px;width:${BW}px;border-radius:6px;overflow:hidden;background:#0d0b0b;border:2px solid rgba(239,229,207,.2);box-sizing:border-box">` +
+          L.barra.map(([d, c, t], i) => `<i id="${rid}s${i}" style="display:block;flex:none;width:${Math.max(4, Math.round((BW - 4) * d / tot))}px;background:${c};transform-origin:left center;font:800 28px/38px Inter,sans-serif;color:#0d0b0b;text-align:center;font-style:normal;overflow:hidden">${t || ''}</i>`).join('') + '</div></div>';
+        ent.push(() => { M.enter('#' + rid, { at: L.at, frames: 9, ease: 'snapSettle', from: { y: 20, scale: 1.08 } });
+          L.barra.forEach((_, i) => M.kf(`#${rid}s${i}`, 'scaleX', [[L.at + 4 + i * 8, 0], [L.at + 16 + i * 8, 1, 'softLand']])); }); return; }
+      if (L.frase != null) { const fid = nid('mkf'); html += `<div id="${fid}" style="font:900 34px/1.1 Inter,sans-serif;color:${L.cor || B}">${cabe(L.frase)}</div>`;
+        ent.push(() => M.enter('#' + fid, { at: L.at, frames: 9, ease: 'snapSettle', from: { y: 20, scale: 1.3 } })); return; }
+      const cs = L.cel, nc = cs.filter(c => !c.s).length, vs = cs.filter(c => c.s).length; let cola = 0, a = null;
+      cs.forEach(c => { if (!c.s && a === 'c') cola++; a = c.s ? 's' : 'c'; });
+      const w = Math.min(L.max || 250, Math.floor((IN - vs * 56 - cola * 12) / nc)); a = null; html += '<div style="display:flex;justify-content:center;align-items:center">';
+      cs.forEach(c => { if (c.s) { const sid = nid('mks'); html += `<div id="${sid}" style="flex:none;width:56px;text-align:center;font:900 48px/1 Inter,sans-serif;color:${c.cor || B};text-shadow:0 4px 14px #000">${c.s}</div>`;
+          ent.push(() => M.enter('#' + sid, { at: c.at, frames: 8, ease: 'crashIn', from: { scale: 2.2 } })); a = 's'; return; }
+        const cid = nid('mkc'), vid = nid('mv'), txt = typeof c.val === 'string' && !/^[\d.,–×÷%+−-]+( DIAS?| H| XP| °C)?$/.test(c.val);
+        html += (a === 'c' ? '<div style="flex:none;width:12px"></div>' : '') + `<div id="${cid}" style="flex:none;box-sizing:border-box;width:${w}px;padding:8px 6px 10px;border:2px solid ${c.borda || 'rgba(239,229,207,.18)'};border-radius:10px;background:rgba(239,229,207,.05)">` +
+          `<div style="height:56px;display:flex;align-items:center;justify-content:center">${c.icone || (c.n ? img(c.n, 56) : '')}</div>` +
+          (c.lab ? `<div style="margin-top:6px;font:800 28px/1 var(--mono);color:${c.lcor || B}">${cabe(c.lab)}</div>` : '') +
+          (c.val != null ? `<div style="margin-top:6px;font:900 ${txt ? 30 : 40}px/1 Inter,sans-serif;color:${c.cor || B}">${cabe(c.val, vid)}</div>` : '') + '</div>';
+        ent.push(() => { M.enter('#' + cid, { at: c.at, frames: 9, ease: 'snapSettle', from: { y: 20, scale: 1.5 } }); if (c.de != null) conta('#' + vid, c.at + 6, c.de, c.ate, c.fmt, c.fr || 24); }); a = 'c'; });
+      html += '</div>'; });
+    el('div', null, html, SC[k].sec, QUADRO + `left:140px;top:${top}px;width:800px;padding:12px 22px 14px;border-radius:12px;border-color:${h.cor ? cor + '99' : 'rgba(239,229,207,.45)'}`).id = id;
+    M.enter('#' + id, { at: h.at, frames: 9, ease: 'snapSettle', from: { y: 30, scale: 1.1 } }); ent.forEach(f => f()); return id; };
   // número que conta dentro de um texto: Q.num(id) no html + Q.conta('#'+id, at, de, ate)
   const num = (id, cor) => `<b id="${id}"${cor ? ` style="color:${cor}"` : ''}>0</b>`;
   const selo = (k, txt, at, top) => { const id = H.stamp(k, txt, at, top, false); document.getElementById(id).style.cssText += ';font-size:52px;white-space:nowrap;width:max-content;left:0;right:0;margin:0 auto;padding:14px 30px'; return id; };
@@ -182,7 +223,7 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   const MARCA = (d, cor) => `<svg width="38" height="38" viewBox="0 0 46 46" style="position:static;display:block;margin:0 auto"><path d="${d}" fill="none" stroke="${cor}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   // título 45 px mais alto (mais vão para a cena 3D quando a câmera chega perto); opcional, como no EP46
   const tituloAlto = () => el('style', null, '.lab{top:141px!important}.t1{top:205px!important}.t2{top:317px!important}', document.head);
-  const Q = { V, A, R, B, ICO, TOPO, FUNDO, fr, img, caixa, conta, card, sinal, fila, linha, dias, num, selo, esconde, tituloAlto,
+  const Q = { V, A, R, B, ICO, TOPO, FUNDO, fr, img, caixa, conta, card, sinal, fila, linha, dias, bloco, num, selo, esconde, tituloAlto,
     NAO: MARCA('M11 11L35 35M35 11L11 35', R), SIM: MARCA('M8 24L19 35L38 11', V), nid: () => nid('mn') };
   Object.defineProperty(H, 'modal', { value: Q }); return Q; } });
 if (EP.extras) EP.extras(H);
