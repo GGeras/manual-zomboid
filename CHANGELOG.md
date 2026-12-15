@@ -2,6 +2,9 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 15/12 canal/passagem-tierlists.md: o que falta do site (tierlists + maiúsculas) para o Jose.
+- 15/12 site(tierlists): oficiais com todos os itens do jogo (armas 314+20, bolsas 87, traços 81, profissões 24), todos com ícone; filtro por tipo, busca, tabela ordenável, ficha do jogo no voto (mãos, peso, dano, capacidade, redução, custo, descrição); Discord do menu abre em outra aba. Gerador: ferramentas/dados_jogo/tierlists_site.py.
+- 2026-12-15 · bruno (Claude) · Site: nome de usuário aceita **maiúsculas** (o @ guarda como foi escrito; único, login, menção e perfil sem olhar maiúscula/minúscula). Migração `usuario_maiusculas` aplicada. Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · EP48: primeira prévia (360p, voz Piper, 36 s) entregue ao Bruno para análise; tempos da voz aplicados no cfg pelo previa.bat. Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · Sandbox: **vegetação colocável** — 11 árvores por espécie (`vegetacao.arvore_*`), 56 culturas da horta (`vegetacao.plantio_*`, seletor Estado: saudável/doente/morrendo/morta/pisoteada × estágio) e 9 grupos de folhas em pé (`VEG3D`: arbustos, canteiros, folhagens, ornamentais, jardinagem, plantas baixas, tocos; seletor Desenho = 1 sprite do tileset) no grupo Natureza; placa cruzada com o sprite do jogo (regra 14), igual no vídeo (`cena.js` pecaDeCodigo/spriteVegetal) e na Sandbox (`modelos.ts` cruzadaVegetal, `tiles/vegetacao.json` no upload). Por quê: Bruno (catálogo existe para a Sandbox).
 - 2026-12-15 · jose (Claude) · Divisão de serviços Jose × Bruno registrada (`COLABORACAO.md` seção 2, `CLAUDE.md` seção 8): sem GPU = Jose, com GPU = Bruno. Por quê: Bruno.

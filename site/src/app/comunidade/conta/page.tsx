@@ -36,7 +36,7 @@ export default function Conta() {
       <p className="mt-3 text-osso-2">Escolha uma vez. Aparece nos seus tópicos, respostas e votos com nome.</p>
       <label htmlFor="conta-usuario" className="sr-only">Nome de usuário</label>
       <input id="conta-usuario" value={usuario} maxLength={20} autoComplete="off" spellCheck={false} placeholder="seu_usuario"
-        onChange={(e) => setUsuario(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} className="campo mt-6 font-mono" />
+        onChange={(e) => setUsuario(e.target.value.replace(/[^A-Za-z0-9_]/g, ''))} className="campo mt-6 font-mono" />
       {erro && <p role="alert" className="mt-2 text-sm text-sangue">{erro}</p>}
       <button className="botao botao-sangue mt-4 w-full">Salvar</button>
     </form>

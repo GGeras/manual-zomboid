@@ -15,7 +15,29 @@ export const ehTier = (t: unknown): t is Tier => TIERS.some((x) => x.id === t)
 
 export type Visibilidade = 'perguntar' | 'anonimo' | 'visivel'
 
-export interface ItemTier { id: string; nome: string; icone: string | null }
+/** item da tierlist. Nas oficiais, os campos opcionais vêm dos arquivos do jogo (jogo.json, gerado por ferramentas/dados_jogo/tierlists_site.py). */
+export interface ItemTier {
+  id: string; nome: string; icone: string | null
+  grupo?: string
+  /** 1 ou 2 mãos (armas) */
+  maos?: 1 | 2
+  /** custo/pontos como o jogo mostra; bom = verde */
+  etiqueta?: { texto: string; bom: boolean }
+  /** números curtos no cartão (peso, dano, capacidade...) */
+  resumo?: string[]
+  /** ficha completa no painel de voto */
+  ficha?: [string, string][]
+  /** descrição do jogo */
+  texto?: string
+  /** receitas conhecidas (só as que o jogo traduz) */
+  lista?: string[]
+  /** traços que vêm junto (profissão) */
+  tracos?: { nome: string; icone: string | null }[]
+  /** números para ordenar a tabela, por coluna */
+  valores?: Record<string, number>
+}
+export interface GrupoTier { id: string; nome: string }
+export interface ColunaTier { id: string; rotulo: string }
 export interface Tierlist {
   slug: string
   titulo: string
@@ -23,6 +45,10 @@ export interface Tierlist {
   tipo: 'oficial' | 'sugestao'
   autor: Perfil | null
   itens: ItemTier[]
+  /** oficiais: tipos (filtro) e colunas da tabela; dados do jogo */
+  grupos?: GrupoTier[]
+  colunas?: ColunaTier[]
+  fonte?: string
   apoios: number
   comentarios: number
   votos: number
