@@ -13,7 +13,7 @@ export function CartaoTierlist({ t, linhas, destaque = false }: { t: Tierlist; l
   return (
     <Link href={`/comunidade/tierlists/${t.slug}`} className={cx('group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-chao p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,.9)]', destaque ? 'border-alerta/30 hover:border-alerta/60' : 'border-borda hover:border-white/25')}>
       <div className="flex items-center gap-2">
-        <span className={cx('chip h-5 text-[.58rem]', t.tipo === 'oficial' ? 'border-alerta/50 text-alerta' : 'border-white/20 text-osso-2')}>{t.tipo === 'oficial' ? 'Oficial do canal' : 'Sugestão da comunidade'}</span>
+        <span className={cx('chip h-5 text-[.7rem]', t.tipo === 'oficial' ? 'border-alerta/50 text-alerta' : 'border-white/20 text-osso-2')}>{t.tipo === 'oficial' ? 'Oficial do canal' : 'Sugestão da comunidade'}</span>
       </div>
       <h3 className="mt-3 text-lg font-extrabold leading-tight tracking-tight text-pretty">{t.titulo}</h3>
       <ol className="mt-4 grid gap-1.5" aria-label="Topo do placar">

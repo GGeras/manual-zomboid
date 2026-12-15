@@ -181,6 +181,15 @@ export function cena(x0, z0) {
       const g = FP ? new THREE.BoxGeometry(lado === 'N' ? 1.07 : 1.035, H - de, FP_ESP) : new THREE.PlaneGeometry(lado === 'N' ? 1.07 : 1.035, H - de); g.translate(lado === 'N' ? -.035 : .0175, de + (H - de) / 2, 0);
       if (lado === 'N') g.translate(0, 0, -.5 + off); else { g.rotateY(Math.PI / 2); g.translate(-.5 + off, 0, 0); }
       project(g, name); g.translate(0, o.y || 0, 0); return put(new THREE.Mesh(g, mat(name, o)), i, j, 0, name); },
+    // face plana de uma borda (15/12): o mesmo encaixe da parede, ladrilho a ladrilho, para o que a parede comum não atende (parede() fica igual: o código dela é o hash de portas e janelas)
+    //   cerca e portão (desenho vazado): plano sem espessura, sem sangrar a borda; o.corte = parede cortada nessa altura, como o jogo faz com a da frente de quem está dentro de casa
+    face(lado, name, i, j, o = {}) { const H = WALL_H, alto = o.corte || H, g = o.corte ? new THREE.BoxGeometry(1, alto, FP_ESP) : new THREE.PlaneGeometry(1, alto); g.translate(0, alto / 2, 0);
+      if (lado === 'W') g.rotateY(Math.PI / 2);
+      uvDireto(g, name, v => { const u = (lado === 'N' ? v.x : v.z) + .5; return [lado === 'N' ? 60 + u * 64 : 66 - u * 64, 195 + u * 32 - (v.y / H) * 193.5]; });
+      g.translate(lado === 'N' ? 0 : -.5, o.y || 0, lado === 'N' ? -.5 : 0); return put(new THREE.Mesh(g, o.corte ? matEncaixe(name, o) : mat(name, o)), i, j, 0, name); },
+    // mourão da cerca no vértice noroeste do ladrilho (i, j): fecha a ponta e a quina, onde o jogo põe a peça própria (15/12)
+    mourao(name, i, j, o = {}) { const L = .15, h = autoH(name, L, L, -.5, -.5), g = new THREE.BoxGeometry(L, h, L).translate(-.5, h / 2, -.5);
+      project(g, name); return put(new THREE.Mesh(g, mat(name, o)), i, j, o.y || 0, name); },
     // objeto: caixa com o sprite projetado; w/d = base (1 = ladrilho inteiro), dx/dz = deslocamento da base dentro do ladrilho
     // o.yb: peça presa na parede (armário de cima), em px do desenho acima do chão: a caixa começa nessa altura e a textura cai no lugar certo
     obj(name, i, j, o = {}) { if ((o.m3d ?? (window.EP && window.EP.m3d)) && !FP) { const g3 = m3dGrupo(name, o); if (g3) { put(g3, i, j, 0, name); if (o.dy) g3.position.y = o.dy; OBJS.push([name, i, j]); return g3; } }   // m3d: modelo 3D (pipeline/pz/moveis3d.py); sem modelo = caixa projetada if (FP && /^(f_|e_|d_|vegetation_|lighting_outdoor)/.test(name)) return C.placa(name, i, j, o);   // 1ª pessoa: arbusto e poste em pé (a caixa virava um cubo pintado)

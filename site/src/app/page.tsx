@@ -1,4 +1,5 @@
 import { Abertura } from '@/componentes/landing/abertura'
+import { jsonParaScript } from '@/lib/seguranca'
 import { Olhos } from '@/componentes/landing/olhos'
 import { Atualizacoes, DiscordSecao, EmAlta, Guias, Shorts, Temas } from '@/componentes/landing/secoes'
 import type { ShortCartao, TemaCartao } from '@/componentes/landing/shorts-temas'
@@ -40,7 +41,7 @@ export default async function Inicio() {
   }
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonParaScript(jsonLd) }} />
       <Abertura fatos={Object.keys(FATOS).length} guias={lista.length} votos={votos} />
       <TierlistsVitrine listas={listas} />
       <Shorts lista={shortsCartoes} fonte={shorts.fonte} />
