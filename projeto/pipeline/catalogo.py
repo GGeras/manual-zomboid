@@ -645,6 +645,7 @@ def cenas(itens):
     bicho = {n: (m, float(k), n) for n, m, k in re.findall(r"(\w+): \['(A_\w+)', ([\d.]+),", tabela('BICHO'))}
     bicho.update({n: (m, .74, p) for n, m, p in re.findall(r"(\w+): \['(A_\w+)', '(\w+)'\]", tabela('NOVOS'))})
     clips = dict(re.findall(r"(\w+): '(\w+)'", tabela('CLIPDE')))
+    esp = dict(re.findall(r"(\w+): '(\w+)'", tabela('ESP')))   # abate e podre (<esp>podre/headless/skel/skelnh): malha+textura do jogo, clipes da espécie, deitado (<esp>_dead)
     vid, tudo = ['video'], ['video', 'sandbox']
     veg3d = set(re.findall(r"'(\w+)'", (re.search(r'VEG3D = new Set\(\[(.*?)\]\)', ler('vegetacao.js')) or [None, ''])[1]))
     for it in itens:
@@ -689,10 +690,15 @@ def cenas(itens):
                 base_b = ('A_sheared', .82, 'sheep')
             else:
                 base_b = bicho.get(base)
+            morto = re.match(r'([a-z]+?)(podre|headless|skelnh|skel)$', base)
+            if not base_b and morto and morto.group(1) in esp:
+                base_b = ('A_' + base, .74, esp[morto.group(1)])
             if base_b:
                 c = {'como': 'animal', 'malha': base_b[0], 'escala': base_b[1], 'clips': clips.get(base, base_b[2]), 'em': tudo}
-                if raca:
+                if raca:   # raça (textura) ou estado do abate (abatido/limpo = textureSkeletonBloody/textureSkeleton, add_animais.py)
                     c['raca'] = raca
+                if not bicho.get(base) and morto:
+                    c['parado'] = base_b[2] + '_dead'
         elif cat == 'zumbi' and nome.isdigit():
             c = {'como': 'zumbi', 'n': int(nome), 'em': tudo}
         elif i == 'personagem.sobrevivente':
@@ -704,7 +710,7 @@ def cenas(itens):
             if nome in CLIPS_LOTE: c['lote'] = CLIPS_LOTE[nome]
         elif cat == 'acao' and nome in ACOES:   # ação v3 do engine (pose() dos episódios) tocada em loop: cena.js ACOES
             c = {'como': 'pose', 'de': ACOES[nome], 'clip': 'acao_' + nome, 'em': tudo}
-        elif cat == 'animacao' and arq == 'assets/animais.js' and nome != 'cow_onhook':
+        elif cat == 'animacao' and arq == 'assets/animais.js':   # cow_onhook: pose da vaca pendurada (o gancho do jogo é sprite, crafted_04_120, não malha)
             c = {'como': 'pose', 'de': 'animal', 'clip': nome, 'em': tudo}
         if c:
             it['cena'] = c
