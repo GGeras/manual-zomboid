@@ -343,6 +343,60 @@ def inventario():
             add('animacao.' + c, 'Animação do jogo (%s): %s' % (quem, c), 'animacao', 'assets/pz/clips/%s.js' % lote,
                 (clip_json(lote_txt[lote], c) or '') + ajuste(c), usos(citado(c)), 'video', "await PZ.addClips('%s'); pose(h, { clip: ['%s', quadro, loop] })  // %s" % (c, c, arq_jogo))
 
+    # frentes de 15/12 (Jose conferiu, projeto/catalogo/prontos-para-render-2026-12-15.md): módulos extra/*.js + índices gerados pelos add_*.py.
+    # Prévia montada em catalogo-prev.js (frentes15); o código da prévia entra no hash (correção = versão nova).
+    def _jidx(p):
+        try: t = ler_lfs(p) if p.endswith('.js') else ler(p)
+        except Exception: return None
+        if not t or t.startswith('version https://git-lfs'): return None
+        i = t.index('{', t.index('export default') if 'export default' in t else 0)
+        return json.JSONDecoder().raw_decode(t[i:])[0]
+    _prev15 = bloco(ler('catalogo-prev.js'), 'frentes15') or ''
+    _h = lambda *x: json.dumps(x, sort_keys=True, ensure_ascii=False) + _prev15
+    # clipes de animal (add_clips_animais.py): {clipe: [lote, quadros, arquivo do jogo, malha]}
+    for c, (lote, nq, arq_jogo, malha) in sorted((_jidx('assets/pz/clips/_index_animais.js') or {}).items()):
+        add('animacao.' + c, 'Animação do jogo (animal): %s' % c, 'animacao', 'assets/pz/clips/%s.js' % lote,
+            _h(c, lote, nq, arq_jogo, malha, hashlib.md5(ler_lfs('assets/pz/clips/%s.js' % lote).encode()).hexdigest()) + ajuste(c), usos(citado(c)), 'video',
+            "await addClipsAnimais('%s'); PZ.animalClip(o, '%s', quadro, loop)  // %s" % (c, c, arq_jogo))
+    # ferimento, curativo, sangue, sujeira e dano de zumbi (add_marcas.py); 'mascara' = apoio, sem prévia
+    for k, v in sorted((_jidx('assets/pz/marcas/_index.js') or {}).items()):
+        if v.get('g') == 'mascara' or v.get('tipo') == 'mascara': continue
+        add('efeito.marca_' + k.replace('.', '_', 1), 'Marca do jogo no corpo: ' + v.get('nome', k), 'efeito', 'extra/marcas.js#' + k,
+            _h(k, v), usos(palavra(k.split('.')[0])), 'video', "await aplicarMarca(h, '%s')" % k)
+    # cabelos e barbas que não estão em models.js (add_cabelos.py, lote Cabelo)
+    _cab = _jidx('assets/pz/cabelos.js') or {}
+    _vistos = set()
+    for sx, est in sorted((_cab.get('estilos') or {}).items()):
+        for e, v in sorted(est.items()):
+            if v.get('lote') != 'Cabelo' or not v.get('malha') or v['malha'] in _vistos: continue
+            _vistos.add(v['malha'])
+            add('modelo.cabelo_' + v['malha'], 'Cabelo do jogo: %s (%s)' % (v['nome'], sx), 'modelo', 'extra/cabelos.js#%s:%s' % (sx, e),
+                _h(sx, e, v), usos('cabelo'), 'video', "...cabelo('%s', '%s', cor)" % (sx, e))
+    for e, v in sorted((_cab.get('barbas') or {}).items()):
+        if v.get('lote') != 'Cabelo' or not v.get('malha') or v['malha'] in _vistos: continue
+        _vistos.add(v['malha'])
+        add('modelo.cabelo_' + v['malha'], 'Barba do jogo: %s' % v['nome'], 'modelo', 'extra/cabelos.js#barba:%s' % e,
+            _h('barba', e, v), usos('barba'), 'video', "...barba('%s', cor)" % e)
+    # clarão de tiro e traçante (add_fx.py); pedaços de sangue (gibs) ficam fora até aparecerem na cena (Jose, 15/12)
+    _fx = _jidx('assets/pz/fx/_index.js') or {}
+    for k, v in sorted((_fx.get('clarao') or {}).items()):
+        armas = sorted(a for a, d in (_fx.get('armas') or {}).items() if d.get('clarao') == k)
+        add('efeito.clarao_' + k.replace('muzzle_flash_', ''), 'Clarão de tiro do jogo: %s' % (', '.join(_fx['armas'][a]['nome'] for a in armas) or k), 'efeito', 'extra/fx.js#clarao:' + k,
+            _h(k, v, armas), usos('tiro'), 'video', "FX.disparo(FX.armaNaMao(S, '%s'), quadro)" % (armas[0] if armas else k))
+    for k, v in sorted((_fx.get('tracantes') or {}).items()):
+        add('efeito.tracante_' + k, 'Traçante do jogo: %s' % k, 'efeito', 'extra/fx.js#tracante:' + k,
+            _h(k, v), usos('tiro'), 'video', "FX.tracante('%s', de, para)" % k)
+    # interface do jogo (add_ui.py): 1 item por família de tela; prévia = folha das peças originais (pipeline/pz/ui_folha.py, sem GPU)
+    try: _ui = json.loads(ler('assets/ui-jogo/_index.json'))['familias']
+    except Exception: _ui = {}
+    for k, v in sorted(_ui.items()):
+        add('tela.ui_' + k, 'Interface do jogo: %s' % v['nome'], 'tela', 'assets/ui-jogo/_index.json#' + k,
+            _h(k, v, ler('pipeline/pz/ui_folha.py')), usos(palavra(k)), 'imagem', "assets/ui-jogo/%s/<peça>.png  // %s" % (k, v.get('tela', '')))
+    # zumbis pelos trajes do jogo (add_zumbis.py): foto do traje padrão
+    for k, v in sorted((_jidx('assets/pz/zumbis/_trajes.js') or {}).items()):
+        add('zumbi.traje_' + k.lower(), 'Zumbi do jogo com traje: %s' % (v.get('nome', k) if isinstance(v, dict) else k), 'zumbi', 'extra/zumbis.js#' + k,
+            _h(k, v), usos('zumbi'), 'imagem', "await zumbiDoTraje('%s', scene)" % k)
+
     # animações e efeitos criados nos episódios (animacoes.js): uma linha em ANIMACOES + a função; prévia = trecho do episódio de exemplo
     anim = ler('animacoes.js')
     # revisão 07/12 (Jose: "Ruído - não é usado em nada"): saem do catálogo; a função fica em animacoes.js
