@@ -64,3 +64,8 @@ Ritmo: 6 falas, ~20 s; no máximo 1 barra nova por meio de frase. O número de c
 ## Pendências (montagem)
 - Sem clipe de pescar novo: as ações usam pose parada, olhar, recolher/lançar se o clipe estiver aprovado (senão, só pose e boia).
 - Voz provisória (Piper), tempos por `check_vo.py` com a voz real.
+- **Lugar (15/12, montagem do rascunho):** o dono mandou seguir sem esperar a aprovação: usado o `lago` como está (não aprovado/travado em `lugares-de-gravacao.md`); nenhum cenário criado nem adaptado. Ok do Jose para o `lago` continua pendente.
+- **Enquadramento × EP30:** outro ponto da margem (terra pisada em i 4, o EP30 usou i 0), personagem de perfil olhando a água na diagonal, plano médio (altura 4,6 a 5,6, `camOn` .47) com ele inteiro no meio; o EP30 filmava de costas, mais alto.
+- **Vara sem clipe de pesca:** a malha do jogo `fishingrod_modern` fica com o cabo na mão (posição do osso `Bip01_Prop1`) e a ponta apontada para a boia, 35° acima; em `s_idle` o giro do osso deixava a vara deitada. Recolher/lançar (fala 2) ficou de fora: só pose e boia.
+- **Modal:** 6 linhas curtas ("DIA BOM", "+ CHUVA", "0 A 14 °C", "+ CHUVA", "ABAIXO DE 0 °C", "+ CHUVA") para caber na faixa 1285–1545; o "PISO" é uma linha tracejada no fim das barras verdes, com o rótulo PISO no alto (não o `Q.selo` grande, que sairia da faixa). Última barra entra em "a chuva" (fala 4), não em "nada", para ficar mais que meio segundo antes da saída.
+- **Música:** `what_was_lost` provisória no `ep49.ep.json` (sem ok para `where_is_everyone`); conferir qual está aprovada.

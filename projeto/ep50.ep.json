@@ -1,0 +1,77 @@
+{
+ "_ajuda": "Preencha e rode: python3 pipeline/build.py 50   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i",
+ "num": "50",
+ "nome": "Couro no Frio",
+ "vo": "audio/n50.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
+ "sfx": [
+  [
+   "ambientOutsideDayBirds",
+   {
+    "f": 0
+   },
+   -30,
+   {
+    "ate": {
+     "c": 6,
+     "dt": 4.0
+    },
+    "fin": 0.5,
+    "fout": 1.0
+   }
+  ]
+ ],
+ "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
+ "capa": {
+  "t": 14.8,
+  "zoom": 1.15,
+  "pos": "50% 50%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "COURO",
+    "osso"
+   ],
+   [
+    "SECANDO?",
+    "osso"
+   ],
+   [
+    "10 °C = 28 DIAS",
+    "vermelho"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "20 °C = 7 DIAS",
+   "cor": "#8fe04a"
+  }
+ },
+ "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
+ "post": {
+  "titulo": "Quanto tempo o couro leva pra secar no Project Zomboid (B42)",
+  "gancho": "Dez graus não é metade do calor: pro couro, é quatro vezes a espera.",
+  "pontos": [
+   "Todo couro curtido vai molhado pro Suporte para Secagem de Couro",
+   "20 °C ou mais: seca em 7 dias de jogo",
+   "10 °C: 28 dias",
+   "0 °C ou menos: não seca"
+  ],
+  "pergunta": "Quanto tempo seu couro ficou no suporte?",
+  "tags": [
+   "projectzomboid",
+   "b42",
+   "couro",
+   "sobrevivencia"
+  ]
+ },
+ "roteiro": "Dez graus não é metade do calor. Pro couro, é quatro vezes a espera. Todo couro curtido vai molhado pro suporte. Com vinte graus ou mais, seca em sete dias de jogo. Com dez graus, não dobra. São vinte e oito dias. Com zero grau ou menos, não seca. Então seque o couro com vinte graus ou mais. Quanto tempo seu couro ficou no suporte? Manda pra quem curte couro.",
+ "fatos": [
+  "cou-secar",
+  "cou-estacoes",
+  "cou-secar-prazo"
+ ]
+}

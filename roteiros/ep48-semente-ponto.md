@@ -59,5 +59,9 @@ Ritmo: 1 elemento novo a cada ≤3 s; ≤2 modais ao mesmo tempo; ~26 s com a ab
 - `*` itens do catálogo: sprite do repolho no estágio de semente, ícones do pacote/semente/`Item_Cabbage`.
 
 ## Pendências
-- `catalogo_aviso.py --ficha 48` e `--aprovados` no dia do cfg.
-- Conferência 17 §6, `node pipeline/inspect.mjs 48`, CHANGELOG: depois do cfg.
+- **Lugar (15/12):** o nicho "horta e plantio" não tem cenário adaptado na Central; por ordem do dono, seguiu sem esperar aprovação com a `horta()` já existente (EP28/EP34, `cenarios.js`), sem cenário novo. Falta o Jose marcar o nicho na Central › Mapas.
+- Rascunho de vídeo montado (15/12): `projeto/ep48.cfg.js`, `ep48.ep.json`, `ep48.html`, `ep48.js`; voz provisória Piper (`audio/n48.mp3`). `catalogo_aviso.py --ficha 48`: 0 itens no catálogo (só sprites da horta e ícones do jogo).
+- Personagem no corredor central da horta (i 0), ao lado do canteiro, não na frente: na frente a cerca branca cobria os pés.
+- Take 2: não há clipe de apontar no jogo; ele vira e olha cada quadrado. Take 6: idem, vira para o 5º quadrado + seta no mundo.
+- Ícones: pacote = `Item_Seeds_Lettuce` (é o Icon de CabbageBagSeed2 no jogo), semente = `Item_Seeds_Generic` (CabbageSeed); cartões sem nome do item; cartão do pacote vazio com o rótulo "VAZIO".
+- Conferência 17 §6 e CHANGELOG: depois da prévia. `node pipeline/inspect.mjs 48` não rodou (Playwright sem o Chromium instalado neste PC).
