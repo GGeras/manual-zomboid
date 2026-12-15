@@ -7,6 +7,7 @@ import { cx, tempoRelativo } from '@/lib/util'
 import { COR_ESTADO } from './aba-moderacao'
 import { dataHora, Estado, painel, real, useDados } from './comum'
 import { Bloco, num, Numero, Tabela } from './graficos'
+import { Tags } from '@/componentes/comunidade/perfil-social'
 
 const ORDENS = { recentes: 'Mais novas', ativos: 'Mais ativas', ultima: 'Última atividade', denunciados: 'Mais denunciadas', brabos: 'Mais Brabos' } as const
 
@@ -18,7 +19,7 @@ export function AbaUsuarios({ avisar, aberto, abrir }: { avisar: (m: string) => 
   const lista = useDados(async () => (await painel()).usuariosAdmin(q, ordem, 50, pagina * 50), [q, ordem, pagina])
   useEffect(() => { const t = setTimeout(() => { setQ(busca.trim()); setPagina(0) }, 350); return () => clearTimeout(t) }, [busca])
 
-  if (aberto) return <Ficha usuario={aberto} voltar={() => { abrir(null); lista.recarregar() }} avisar={avisar} />
+  if (aberto) return <Ficha usuario={aberto} voltar={() => { abrir(null); lista.recarregar() }} avisar={avisar} abrirOutro={(u) => abrir(u)} />
   const total = lista.dados?.total ?? 0
   return (
     <Bloco titulo={`Contas${lista.dados ? ` (${num(total)})` : ''}`}>
@@ -30,12 +31,12 @@ export function AbaUsuarios({ avisar, aberto, abrir }: { avisar: (m: string) => 
       </div>
       <div className="mt-3">
         {!lista.dados ? <Estado erro={lista.erro} carregando /> : (
-          <Tabela vazio="Nenhuma conta." cab={['Conta', 'Papel', 'Criada', 'Última atividade', { t: 'Tópicos', num: true }, { t: 'Respostas', num: true }, { t: 'Votos', num: true }, { t: 'Brabos', num: true }, { t: 'Denunciada', num: true }, { t: 'Notas', num: true }]}
+          <Tabela vazio="Nenhuma conta." cab={['Conta', 'Papel', 'Criada', 'Última atividade', { t: 'Tópicos', num: true }, { t: 'Respostas', num: true }, { t: 'Chat', num: true }, { t: 'Votos', num: true }, { t: 'Brabos', num: true }, { t: 'Denunciada', num: true }, { t: 'Notas', num: true }]}
             linhas={lista.dados.itens.map((u) => [
               u.usuario ? <button key="u" type="button" onClick={() => abrir(u.usuario)} className="font-semibold text-osso hover:underline">@{u.usuario}</button> : <span className="text-apagado">(sem nome)</span>,
               <span key="p" className={cx(u.papel !== 'usuario' && 'text-vivo')}>{u.papel}{u.suspenso_ate && new Date(u.suspenso_ate) > new Date() ? <span className="ml-1 text-sangue">suspensa</span> : null}</span>,
               tempoRelativo(u.criado_em), u.ultima ? tempoRelativo(u.ultima) : u.ultimo_login ? `login ${tempoRelativo(u.ultimo_login)}` : '—',
-              num(u.topicos), num(u.respostas), num(u.votos), num(u.brabos),
+              num(u.topicos), num(u.respostas), num(u.chat ?? 0), num(u.votos), num(u.brabos),
               <span key="d" className={cx(u.denunciado > 0 && 'text-sangue')}>{num(u.denunciado)}</span>, num(u.notas),
             ])} />
         )}
@@ -51,7 +52,7 @@ export function AbaUsuarios({ avisar, aberto, abrir }: { avisar: (m: string) => 
   )
 }
 
-function Ficha({ usuario, voltar, avisar }: { usuario: string; voltar: () => void; avisar: (m: string) => void }) {
+function Ficha({ usuario, voltar, avisar, abrirOutro }: { usuario: string; voltar: () => void; avisar: (m: string) => void; abrirOutro: (u: string) => void }) {
   const f = useDados(async () => (await painel()).usuarioDetalhe(usuario), [usuario])
   const [nota, setNota] = useState('')
   const [adv, setAdv] = useState('')
@@ -82,10 +83,10 @@ function Ficha({ usuario, voltar, avisar }: { usuario: string; voltar: () => voi
       </div>
       <p className="text-xs text-apagado">Conta criada {dataHora(u.criado_em)} · entra por {u.login} · último login {u.ultimo_login ? tempoRelativo(u.ultimo_login) : '—'}{u.nome && u.nome !== u.usuario ? ` · nome: ${u.nome}` : ''}</p>
       {u.bio && <p className="rounded-lg bg-white/[.03] p-3 text-sm text-osso-2">{u.bio}</p>}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
         <Numero rotulo="Tópicos" valor={num(n.topicos)} /><Numero rotulo="Respostas" valor={num(n.respostas)} /><Numero rotulo="Coment. tierlist" valor={num(n.coment_tier)} />
         <Numero rotulo="Brabos dados" valor={num(n.brabos_dados)} /><Numero rotulo="Votos tierlist" valor={num(n.votos_tier)} />
-        <Numero rotulo="Brabos recebidos" valor={num(n.brabos_recebidos)} /><Numero rotulo="Denúncias feitas" valor={num(n.denuncias_feitas)} />
+        <Numero rotulo="Brabos recebidos" valor={num(n.brabos_recebidos)} /><Numero rotulo="Denúncias feitas" valor={num(n.denuncias_feitas)} /><Numero rotulo="Mensagens no chat" valor={num(n.chat ?? 0)} />
       </div>
 
       {u.papel === 'usuario' && (
@@ -103,7 +104,7 @@ function Ficha({ usuario, voltar, avisar }: { usuario: string; voltar: () => voi
             </div>
           </Bloco>
           <Bloco titulo="Limpar a conta" extra="spam ou ataque">
-            <p className="text-xs text-apagado">Esconde ou apaga de uma vez tudo o que a conta escreveu (tópicos, respostas e comentários de tierlist).</p>
+            <p className="text-xs text-apagado">Esconde ou apaga de uma vez tudo o que a conta escreveu (tópicos, respostas, comentários de tierlist e chat).</p>
             <div className="mt-2 flex gap-2">
               <button type="button" onClick={() => limpar('ocultar')} className="botao botao-fantasma !min-h-9 text-xs text-alerta">Ocultar tudo</button>
               <button type="button" onClick={() => limpar('apagar')} className="botao botao-fantasma !min-h-9 text-xs text-sangue">Apagar tudo</button>
@@ -130,6 +131,8 @@ function Ficha({ usuario, voltar, avisar }: { usuario: string; voltar: () => voi
           </>}
         </Bloco>
       </div>
+
+      <AvaliacoesFicha usuario={usuario} avisar={avisar} abrir={abrirOutro} />
 
       <Bloco titulo={`O que escreveu (${u.conteudo.length})`} extra="todos os estados">
         <ListaConteudo itens={u.conteudo.map((c) => ({ ...c, autor: u.usuario, titulo: null, denuncias: 0 }))} agir={agir} />
@@ -171,7 +174,7 @@ function ListaConteudo({ itens, agir, marcados, marcar }: { itens: ItemC[]; agir
   )
 }
 
-const TIPOS = { todos: 'Tudo', t: 'Tópicos', c: 'Respostas', tc: 'Comentários em tierlist' } as const
+const TIPOS = { todos: 'Tudo', t: 'Tópicos', c: 'Respostas', tc: 'Comentários em tierlist', m: 'Chat' } as const
 const ESTADOS = { todos: 'Qualquer estado', publicado: 'Publicado', revisao: 'Em revisão', oculto: 'Oculto', apagado: 'Apagado' } as const
 
 export function AbaConteudo({ avisar }: { avisar: (m: string) => void }) {
@@ -218,5 +221,35 @@ export function AbaConteudo({ avisar }: { avisar: (m: string) => void }) {
         {!lista.dados ? <Estado erro={lista.erro} carregando /> : <ListaConteudo itens={lista.dados.map((c) => ({ ...c }))} agir={agir} marcados={marcados} marcar={marcar} />}
       </div>
     </Bloco>
+  )
+}
+
+/** avaliações recebidas e feitas; a equipe apaga avaliação abusiva (vingança, combinada, conta falsa) */
+function AvaliacoesFicha({ usuario, avisar, abrir }: { usuario: string; avisar: (m: string) => void; abrir: (u: string) => void }) {
+  const a = useDados(async () => (await painel()).avaliacoesAdmin(usuario), [usuario])
+  if (!a.dados) return <Estado erro={a.erro} carregando />
+  const { resumo, recebidas, feitas } = a.dados
+  function apagar(de: string, para: string) {
+    const motivo = prompt(`Apagar a avaliação de @${de} para @${para}. Motivo (fica no log):`)
+    if (motivo === null) return
+    painel().then((p) => p.apagarAvaliacao(de, para, motivo || undefined)).then(() => { avisar('Avaliação apagada.'); a.recarregar() }).catch((x: Error) => avisar(x.message))
+  }
+  const linha = (x: { usuario: string; nota: number; marcas: string[]; em: string; conta_criada?: string }, de: string, para: string) => [
+    <button key="u" type="button" onClick={() => abrir(x.usuario)} className="font-semibold text-osso hover:underline">@{x.usuario}</button>,
+    <span key="n" className="text-alerta">{'★'.repeat(x.nota)}</span>,
+    <span key="m" className={cx(x.marcas.includes('negativo') && 'text-sangue')}>{x.marcas.join(', ') || '—'}</span>,
+    <span key="e" title={x.conta_criada ? `conta criada ${dataHora(x.conta_criada)}` : undefined}>{tempoRelativo(x.em)}</span>,
+    <button key="a" type="button" onClick={() => apagar(de, para)} className="text-xs font-semibold text-sangue hover:underline">Apagar</button>,
+  ]
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Bloco titulo={`Avaliações recebidas (${recebidas.length})`} extra={resumo.media != null ? `média ${String(resumo.media).replace('.', ',')}` : undefined}>
+        <Tags tags={resumo.tags} />
+        <div className="mt-2"><Tabela vazio="Ninguém avaliou." cab={['De', 'Nota', 'Marcas', 'Quando', '']} linhas={recebidas.map((x) => linha(x, x.usuario, usuario))} /></div>
+      </Bloco>
+      <Bloco titulo={`Avaliações feitas (${feitas.length})`} extra="avaliou quem">
+        <Tabela vazio="Não avaliou ninguém." cab={['Para', 'Nota', 'Marcas', 'Quando', '']} linhas={feitas.map((x) => linha(x, usuario, x.usuario))} />
+      </Bloco>
+    </div>
   )
 }
