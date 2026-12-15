@@ -499,7 +499,13 @@
   "s_cough": "Bob/Bob_EmoteCough.x",
   "s_vomit": "Bob/Bob_EmoteVomit.x",
   "s_death": "Bob/Bob_HitDeath_Walking.x",
-  "s_deadfront": "Bob/Bob_Deadbody_OnFront.x"
+  "s_deadfront": "Bob/Bob_Deadbody_OnFront.x",
+  "s_fishidle": "Bob/Bob_FishingIdle.x",
+  "s_fishcast": "Bob/Bob_FishingCast.x",
+  "s_fishstrike": "Bob/Bob_FishingStrike.x",
+  "s_fishpull": "Bob/Bob_FishingPull_Centre.x",
+  "s_fishbait": "Bob/Bob_FishingChangeBait.x",
+  "s_fishpickup": "Bob/Bob_FishingPickup.x"
  },
  "fbxbin": {
   "bag_school": [

@@ -140,7 +140,8 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   const V = '#8fe04a', A = '#ffb020', R = '#e0263f', B = '#efe5cf', ICO = 80, TOPO = 1295, FUNDO = 1545;
   const fr = (i, k = 0) => Math.round(F[i] + (F[i + 1] !== undefined ? (F[i + 1] - F[i]) : 200) * k);
   const ico = n => { if (/^Item_/.test(n)) return n; const r = (window.PZ_ITENS || {})[n]; if (!r) throw new Error('item sem ícone: ' + n); return r[0]; };
-  const img = (n, sz = ICO) => `<img src="./assets/items/${ico(n)}.png" style="width:${sz}px;height:${sz}px;image-rendering:pixelated;display:block;margin:0 auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.6))">`;
+  // n = item do jogo ('Base.X' / 'Item_X') ou moodle do jogo ('Status_X' / 'Mood_X', assets/moodles; EP49)
+  const img = (n, sz = ICO) => `<img src="${/^(Status|Mood)_/.test(n) ? './assets/moodles/' + n : './assets/items/' + ico(n)}.png" style="width:${sz}px;height:${sz}px;image-rendering:pixelated;display:block;margin:0 auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.6))">`;
   const QUADRO = 'position:absolute;box-sizing:border-box;background:rgba(13,11,11,.88);border:3px solid rgba(239,229,207,.45);border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.55);color:' + B + ';font:800 28px/1.1 var(--mono);letter-spacing:1px;text-align:center;white-space:nowrap;';
   const caixa = (k, html, at, st, from = { y: 30, scale: 1.15 }) => { const id = nid('mq');
     el('div', null, html, SC[k].sec, QUADRO + st).id = id; M.enter('#' + id, { at, frames: 9, ease: 'snapSettle', from }); return id; };
