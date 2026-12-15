@@ -51,6 +51,8 @@ type Tam = 'P' | 'M' | 'G'
 const LARGURA: Record<Tam, number> = { P: 72, M: 100, G: 150 }
 const CHAVE_TAM = 'mz:sandbox-miniatura'
 const PASSO = 120
+/** Corpo nu do boneco (M_body/F_body): no jogo é só a pele por baixo da roupa, nunca um objeto solto; o personagem e o sobrevivente já o vestem. */
+const CORPO_NU = /models\.js#[MF]_body$/
 const AMOSTRA = 8
 
 function useTamanho(): [Tam, (t: Tam) => void] {
@@ -126,7 +128,7 @@ export function PainelCatalogo({ itens, item, recentes, onEscolher }: { itens: I
   const [previa, apontar] = usePrevia()
   const lista = useRef<HTMLDivElement>(null)
 
-  const visiveis = useMemo(() => itens.filter((i) => MARCADOR[i.categoria] && (i.categoria !== 'cenario' || pecaParada(i.arquivo)) && (!soAprovados || i.etapa === 'aprovado')), [itens, soAprovados])
+  const visiveis = useMemo(() => itens.filter((i) => MARCADOR[i.categoria] && !CORPO_NU.test(i.arquivo ?? '') && (i.categoria !== 'cenario' || pecaParada(i.arquivo)) && (!soAprovados || i.etapa === 'aprovado')), [itens, soAprovados])
   const todos = useMemo(() => arvore(visiveis), [visiveis])
   const achados = useMemo(() => (busca.trim() ? arvore(visiveis.filter((i) => procura(i, busca))) : null), [visiveis, busca])
   const atual = todos.find((g) => g.grupo === grupo) ?? null

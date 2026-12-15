@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-15 · bruno (Claude) · Sandbox, animais e corpo: 38 animais podres, 75 esqueletos e 9 sem cabeça passam a se colocar (malha e textura do jogo `A_<esp>podre/skel/headless`, pose final parada do `<esp>_dead`; `catalogo.py`, `cena.js`, `figuras.js`); `animacao.cow_onhook` vira pose de animal; `M_body`/`F_body` saem do painel da Sandbox (é a pele sob a roupa, já vestida pelo personagem). Por quê: Bruno (catálogo é para a Sandbox).
 - 2026-12-15 · bruno (Claude) · Site: **painel de moderação e controle** (`/comunidade/moderacao`, 8 abas: visão geral, acessos, comunidade, moderação, usuários, conteúdo, sistema, ajustes) + **medição própria de visitas** sem cookie (páginas mais vistas, origem, aparelho, tempo, rolagem, funil, eventos). Moderação nova: advertência no sino, notas da equipe, limpar conta, ação em lote, pausar Comunidade, fechar cadastro, aviso no topo, webhook do Discord pelo painel. Migrações `painel_moderacao` aplicadas. Por quê: Bruno (Bruno e Jose moderam).
 - 2026-12-15 · bruno (Claude) · móveis 3D: molde Victorian (pés à mostra, assento, braços e encosto alto) para as 6 poltronas Victorian no `pipeline/pz/moveis3d.py`; regerados só os assentos (nenhum item saiu, 16 novos). Por quê: Bruno (molde aprovado).
 - 2026-12-15 · bruno (Claude) · Site: Lighthouse no site publicado; home sem pulo de layout ao ligar o 3D (CLS 0,51 → 0); tierlist com acessibilidade 100 (nome dos itens, contraste, Denunciar/Compartilhar no celular).

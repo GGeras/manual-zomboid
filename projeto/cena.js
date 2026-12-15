@@ -132,8 +132,9 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     else if (c.como === 'veiculo') por(PZ.vehicle(c.tipo, o.cor || 'vermelho', { ferrugem: o.ferrugem, dano1: o.dano1, dano2: o.dano2, semRodas: o.semRodas }), FRENTE.veiculo);   // 13/12: ferrugem, dano e rodas tiradas (pz.js)   // o.cor (13/12): pintura do carro na cena ('#rrggbb' ou faixa da PALETA_VEICULO)
     else if (c.como === 'animal') {
       const a = por(PZ.animalPZ(c.malha, 1.94 * c.escala, c.raca || null), FRENTE.animal);
-      const clip = anim?.como === 'pose' && anim.de === 'animal' ? anim.clip : c.clips + '_idle';
-      anims.push(f => PZ.animalClip(a, clip, f, true));
+      const clip = anim?.como === 'pose' && anim.de === 'animal' ? anim.clip : c.parado || c.clips + '_idle';
+      const fixo = clip === c.parado;   // morto, podre, sem cabeça, esqueleto: pose final do clipe do jogo (<esp>_dead, 2 quadros), sem repetir
+      anims.push(f => PZ.animalClip(a, clip, fixo ? 1 : f, !fixo));
     } else if (c.como === 'zumbi' || c.como === 'sobrevivente' || c.como === 'personagem') {
       const zumbi = c.como === 'zumbi';
       // personagem de curta (pz.js PERSONAGENS): um humanPZ próprio por cena; o S do engine some para não aparecer junto
