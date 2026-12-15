@@ -147,8 +147,8 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 | Imagens no R2 | funcionam pelo Storage do Supabase (a privacidade diz isso) | opcional: bucket R2 + `site.dominioImagens` | Claude + Jose |
 | Aviso no Discord dos tópicos em alta | job roda, mas não manda nada | URL do webhook em `ajustes.discord_webhook` (painel do Supabase) | Jose/Bruno |
 | Web Analytics | sem medição de visitas | ligar Cloudflare Web Analytics no domínio | Jose/Bruno |
-| Lighthouse no site publicado | não medido (PageSpeed sem cota; local distorcido) | medir depois do deploy | Claude |
-| Teste e2e do fluxo logado | `e2e/conta.spec.ts`: criar conta, votar, sair, senha errada, nome repetido, entrar e apagar (cria e apaga uma conta real; no CI só com `E2E_LOGIN=1`). Falta postar/editar/comentar | estender o mesmo spec | Claude |
+| Lighthouse no site publicado | medido 15/12 (celular): acessibilidade, boas práticas e SEO 100 em `/`, `/comunidade` e tierlist (a tierlist tinha 91: corrigido). Performance: `/comunidade` 64, tierlist 40, `/` 11. Na home o CLS era 0,51 (o menu de placas mudava de lugar ao ligar o 3D): corrigido, CLS 0. O TBT da home vem da cena 3D rodando (já pausa fora da tela e com a aba escondida): custo da abertura aprovada | medir de novo depois de cada mudança grande; se a nota da home pesar, opção: ligar o 3D só depois do 1º toque/rolagem no celular (decisão do Jose) | Claude |
+| Teste e2e do fluxo logado | `e2e/conta.spec.ts`: criar conta, votar, sair, senha errada, nome repetido, entrar e apagar (cria e apaga uma conta real; no CI só com `E2E_LOGIN=1`). **Postar/comentar não**: apagar a conta deixa os posts no ar sem autor, então o teste deixaria conteúdo de teste na Comunidade publicada | banco de teste separado (branch do Supabase) ou ok do Jose para postar e apagar no real | Claude + Jose |
 
 ### Login por nome de usuário e senha (14/12)
 - Pedido do Bruno: quem pegar o nome primeiro, fica. "Confirm email" **desligado** no Supabase (Authentication > Sign In / Providers > Email).

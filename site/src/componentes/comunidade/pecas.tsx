@@ -63,7 +63,7 @@ export function Denunciar({ alvo }: { alvo: string }) {
   return (
     <div className="relative">
       <button type="button" onClick={() => setAberto((a) => !a)} aria-expanded={aberto} className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-apagado hover:bg-white/[.06] hover:text-osso">
-        <Bandeira className="size-4" /> <span className="hidden sm:inline">Denunciar</span>
+        <Bandeira className="size-4" /> <span className="sr-only sm:not-sr-only">Denunciar</span>
       </button>
       {aberto && (
         <div role="menu" className="absolute bottom-10 right-0 z-20 w-64 rounded-xl border border-borda bg-[#141416] p-1.5 shadow-2xl shadow-black/60">
@@ -85,7 +85,7 @@ export function CompartilharBotao({ caminho, titulo }: { caminho: string; titulo
   }
   return (
     <button type="button" onClick={clicar} className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-apagado hover:bg-white/[.06] hover:text-osso">
-      <Compartilhar className="size-4" /> <span className="hidden sm:inline" aria-live="polite">{ok ? 'Link copiado' : 'Compartilhar'}</span>
+      <Compartilhar className="size-4" /> <span className="sr-only sm:not-sr-only" aria-live="polite">{ok ? 'Link copiado' : 'Compartilhar'}</span>
     </button>
   )
 }
