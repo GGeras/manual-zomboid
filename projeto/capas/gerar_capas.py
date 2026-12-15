@@ -252,6 +252,17 @@ GRUPOS.append(dict(nome="DESPENSA", cor="#E8C547", fundo=("#120e03", "#3a300c"),
     dict(ep="47", l1="ABATE 0", l2="SÓ CORTE RUIM", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_CowBlack_Dead", 170, -8, "tl", None), ("ic", "Item_Chicken_HenBrown_Dead", 150, 10, "tr", None),
               ("chip", "25 × 7 XP", 96, 6, "br", None)]),
+    # EP48 Sementes (esquerda, 3º publicado). Gancho = 1ª fala (sem-pacote): bem usado, o pacote nunca acaba; chip = a conta que fecha o ciclo (sem-paga)
+    dict(ep="48", l1="1 PACOTE", l2="NUNCA ACABA", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Seeds_Lettuce", 170, -6, "tl", None), ("ic", "Item_Cabbage", 150, 10, "tr", None),
+              ("chip", "5 → 5", 96, 6, "br", None)]),
+]))
+# EP49–51: DETALHE, as regras escondidas (pesca na chuva, couro no frio, curativo sujo; proposta do Bruno 15/12, aguarda ok do Jose). EP49 Pesca na chuva: direita (1º publicado)
+GRUPOS.append(dict(nome="DETALHE", cor="#5CC6E8", fundo=("#03101a", "#0b3048"), eps=[
+    # Gancho = 1ª fala (pesca-chance): chuva + anzol de verdade = morde sempre; chip = os dois multiplicadores (×1,2 ×1,2)
+    dict(ep="49", l1="CHUVA + ANZOL", l2="MORDE SEMPRE", fx="chuva", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_FishHook", 150, -8, "tl", None), ("ic", "Item_bobber", 140, 10, "tr", None),
+              ("chip", "×1,2 ×1,2", 96, 6, "br", None)]),
 ]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
@@ -512,6 +523,13 @@ def motivo(nome, cor):
                 P.append(f'<rect x="{x - q / 2:.0f}" y="{y:.0f}" width="{q}" height="{q}" rx="6" fill="{cor}" fill-opacity="{o * .3:.2f}" stroke="{cor}" stroke-width="3" opacity="{o:.2f}"/>')
                 if (k * 7 + r * 3) % 10 < 2 + 6 * t:
                     L(x - 20, y + 20, x + 20, y + q - 20, 5, o + .1); L(x + 20, y + 20, x - 20, y + q - 20, 5, o + .1)
+    elif nome == "DETALHE":        # gotas na água: anéis de onda na linha-base, mais e maiores da direita (EP49) para a esquerda (EP51)
+        L(0, 1337, W3, 1337, 5, .45)
+        for k in range(26):
+            t = k / 25; cx = W3 - 60 - k * (W3 - 120) / 25; cy = 1240 + 70 * ((k * .618) % 1)
+            for r in range(1 + int(3 * t) if t > .05 else 1):
+                rx = 40 + 34 * r + 30 * t; o = (.4 - .1 * r) * (.5 + .5 * t)
+                P.append(f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="{rx:.0f}" ry="{rx * .28:.0f}" fill="none" stroke="{cor}" stroke-width="3" opacity="{max(.08, o):.2f}"/>')
     elif nome == "BASES":          # planta baixa: paredes de cômodos (linhas grossas), portas com arco e a escada, atravessando a capa
         for x1, y1, x2, y2 in ((40, 640, 1040, 640), (40, 640, 40, 1600), (1040, 640, 1040, 1600), (40, 1600, 1040, 1600),
                                (40, 1050, 420, 1050), (560, 1050, 1040, 1050), (420, 640, 420, 900), (700, 1050, 700, 1600)):
