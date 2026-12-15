@@ -530,7 +530,17 @@
      3.12
     ]
    ],
-   "nota": "v13: voz ElevenLabs Mauricio Nocce (Deep, Mature; v3), gravada pelo Bruno; tempos das palavras medidos no envelope (voz × ar) · v18 (Bruno 14/12): regravada com emoção (Mauricio Nocce, v3, estabilidade Creative, tags de emoção); pausa interna limitada a 0,65 s"
+   "nota": "v13: voz ElevenLabs Mauricio Nocce (Deep, Mature; v3), gravada pelo Bruno; tempos das palavras medidos no envelope (voz × ar) · v18 (Bruno 14/12): regravada com emoção (Mauricio Nocce, v3, estabilidade Creative, tags de emoção); pausa interna limitada a 0,65 s",
+   "partes": [
+    [
+     "Anoiteceu...",
+     0.28
+    ],
+    [
+     "eles já deviam ter chegado com o carro.",
+     1.48
+    ]
+   ]
   },
   {
    "id": "a7",
@@ -559,7 +569,17 @@
      2.36
     ]
    ],
-   "nota": "v13: voz ElevenLabs Mauricio Nocce (Deep, Mature; v3), gravada pelo Bruno; tempos das palavras medidos no envelope (voz × ar) · v18 (Bruno 14/12): regravada com emoção (Mauricio Nocce, v3, estabilidade Creative, tags de emoção); pausa interna limitada a 0,65 s"
+   "nota": "v13: voz ElevenLabs Mauricio Nocce (Deep, Mature; v3), gravada pelo Bruno; tempos das palavras medidos no envelope (voz × ar) · v18 (Bruno 14/12): regravada com emoção (Mauricio Nocce, v3, estabilidade Creative, tags de emoção); pausa interna limitada a 0,65 s",
+   "partes": [
+    [
+     "Esse barulho...",
+     0
+    ],
+    [
+     "é o carro?",
+     1.6
+    ]
+   ]
   },
   {
    "id": "a8",
@@ -580,7 +600,13 @@
      1.14
     ]
    ],
-   "nota": "v13: voz ElevenLabs Mauricio Nocce (Deep, Mature; v3), gravada pelo Bruno; tempos das palavras medidos no envelope (voz × ar) · v13b: regravada curta (1,8 s, os três \"não\" emendados; a anterior tinha 1,5 s de pausa) · v15: regravada (1,5 s, cresce até o último \"não\") · v18 (Bruno 14/12): regravada com emoção (Mauricio Nocce, v3, estabilidade Creative, tags de emoção); pausa interna limitada a 0,65 s"
+   "nota": "v13: voz ElevenLabs Mauricio Nocce (Deep, Mature; v3), gravada pelo Bruno; tempos das palavras medidos no envelope (voz × ar) · v13b: regravada curta (1,8 s, os três \"não\" emendados; a anterior tinha 1,5 s de pausa) · v15: regravada (1,5 s, cresce até o último \"não\") · v18 (Bruno 14/12): regravada com emoção (Mauricio Nocce, v3, estabilidade Creative, tags de emoção); pausa interna limitada a 0,65 s",
+   "partes": [
+    [
+     "Não... não, não.",
+     0
+    ]
+   ]
   },
   {
    "id": "a9",
@@ -621,7 +647,17 @@
      3.1
     ]
    ],
-   "nota": "v13: voz ElevenLabs Mauricio Nocce (Deep, Mature; v3), gravada pelo Bruno; tempos das palavras medidos no envelope (voz × ar) · v18 (Bruno 14/12): regravada com emoção (Mauricio Nocce, v3, estabilidade Creative, tags de emoção); pausa interna limitada a 0,65 s"
+   "nota": "v13: voz ElevenLabs Mauricio Nocce (Deep, Mature; v3), gravada pelo Bruno; tempos das palavras medidos no envelope (voz × ar) · v18 (Bruno 14/12): regravada com emoção (Mauricio Nocce, v3, estabilidade Creative, tags de emoção); pausa interna limitada a 0,65 s",
+   "partes": [
+    [
+     "Vai embora...",
+     0
+    ],
+    [
+     "vai trazer os mortos pra cá.",
+     1.4
+    ]
+   ]
   },
   {
    "id": "c1",
@@ -641,6 +677,16 @@
     [
      1.72,
      2.4
+    ]
+   ],
+   "partes": [
+    [
+     "Todos eles...",
+     0
+    ],
+    [
+     "ouviram.",
+     1.7
     ]
    ]
   },
@@ -671,6 +717,16 @@
      1.88,
      2.16
     ]
+   ],
+   "partes": [
+    [
+     "A fogueira...",
+     0
+    ],
+    [
+     "vão me ver.",
+     1.54
+    ]
    ]
   },
   {
@@ -696,12 +752,22 @@
      0.92,
      1.4
     ]
+   ],
+   "partes": [
+    [
+     "Eles não vêm mais.",
+     0.04
+    ]
    ]
   }
  ],
- "legenda": "cinema",
+ "legenda": {
+  "estilo": "linha",
+  "_nota": "v19 (revisão pelas regras novas de vídeo 3D, 15/12): padrão de curta (rev. 16 do Ferro-velho, skill cinema-3d) = uma linha por vez no tempo da voz medida; partes de cada fala tiradas dos tempos medidos (corte nas reticências). A anterior (cinema, v11–v18) fica em legenda_v18."
+ },
  "nota_legenda": "v11: legenda de cinema (cinema/legendas.py, desenho 'cinema'): um lugar, uma tipografia, assíncrona (cascata própria, tempo de leitura), respeita o corte",
  "nota_look": "v12 (Bruno 13/12: filtro por take): fogueira (o acampamento) · esperanca (o rosto ouve o motor) · ceu-lua (ele olha o céu) · vigilancia (câmera da cabana) · aereo (olhos do helicóptero) · olhos/tensao (o mato mexe; 1ª pessoa com visão de túnel) · ameaca (zumbis) · urgencia (balde e fogo) · fuga (corrida) · lua (fogo apagado, hordas). Na transição sem corte (37,3) o look se funde.",
  "nota_voz": "v13 (Bruno 13/12): roteiro de fala inteiro regravado na mesma voz (Mauricio Nocce, Eleven v3). As anteriores ficam em out/heli-voz/v12/. · v18: roteiro de fala revisto (zumbis = \"os mortos\"/\"todos eles\"; \"O fogo.\" virou \"A fogueira... vão me ver.\") e regravado com emoção; as anteriores em out/heli-voz/v17/.",
- "nota_1p": "v16 (regra 1.6 do doc 16: '1ª pessoa, parte do corpo sempre visível'): os três planos pelos olhos dele (00:15, 00:29.8, 00:35.2) saem da cabeça para trás do ombro (ombro [lado, atrás] em m): a borda da cabeça, o chapéu e o ombro ficam no quadro; o de 00:35.2 pelo ombro esquerdo (o zumbi aparece no meio/direita)."
+ "nota_1p": "v16 (regra 1.6 do doc 16: '1ª pessoa, parte do corpo sempre visível'): os três planos pelos olhos dele (00:15, 00:29.8, 00:35.2) saem da cabeça para trás do ombro (ombro [lado, atrás] em m): a borda da cabeça, o chapéu e o ombro ficam no quadro; o de 00:35.2 pelo ombro esquerdo (o zumbi aparece no meio/direita).",
+ "legenda_v18": "cinema"
 }

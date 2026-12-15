@@ -52,12 +52,12 @@ NIV = json.load(open(CACHE, encoding='utf-8')) if os.path.exists(CACHE) else {}
 def nivel(f, ss=0, dd=None):   # v11: com ss/dd mede só o trecho usado (arquivo longo e quase mudo, como o rangido de porta)
     if dd: k = f'{f}@{ss}+{dd}'
     if dd and k not in NIV:
-        r = subprocess.run(['ffmpeg', '-hide_banner', '-v', 'verbose', '-ss', str(ss), '-t', str(dd), '-i', S + f, '-af', 'apad=pad_dur=1,ebur128=framelog=verbose', '-f', 'null', '-'], capture_output=True, text=True).stderr
+        r = subprocess.run(['ffmpeg', '-hide_banner', '-v', 'verbose', '-ss', str(ss), '-t', str(dd), '-i', S + f, '-af', 'apad=pad_dur=1,ebur128=framelog=verbose', '-f', 'null', '-'], capture_output=True, text=True, errors='replace').stderr
         NIV[k] = max(float(x) for x in re.findall(r'M:\s*(-?[\d.]+)', r))
     if dd: return NIV[k]
     if f in NIV: return NIV[f]
-    p = S + f; d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
-    r = subprocess.run(['ffmpeg', '-hide_banner', '-v', 'verbose', '-i', p, '-af', 'apad=pad_dur=1,ebur128=framelog=verbose', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    p = S + f; d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True, errors='replace').stdout)
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-v', 'verbose', '-i', p, '-af', 'apad=pad_dur=1,ebur128=framelog=verbose', '-f', 'null', '-'], capture_output=True, text=True, errors='replace').stderr
     if d < 1.5: v = max(float(x) for x in re.findall(r'M:\s*(-?[\d.]+)', r))
     else: v = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
     NIV[f] = v; return v
@@ -186,7 +186,7 @@ HELI_DB = -23.5 - nivel(HELI)   # o arquivo inteiro (integrado) a -23,5: no pico
 FALAS = [(x['id'], x['t'], x['texto']) for x in PLANO['falas']]
 VOZ = {x['id']: x['voz'] for x in PLANO['falas']}
 def _lufs(p, t=None, ss=0):
-    r = subprocess.run(['ffmpeg', '-hide_banner'] + (['-ss', str(ss)] if ss else []) + (['-t', str(t)] if t else []) + ['-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    r = subprocess.run(['ffmpeg', '-hide_banner'] + (['-ss', str(ss)] if ss else []) + (['-t', str(t)] if t else []) + ['-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, errors='replace').stderr
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
 GV = {a: (-19 if VOZ[a] == 'a' else -20.5) - _lufs(f'out/heli-voz/{a}.wav') for a, *_ in FALAS}   # v10: as duas vozes a 1,5 LU (canal: ±2)
 GRITOS = {'a3', 'a4', 'a5'}

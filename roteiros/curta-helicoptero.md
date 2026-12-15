@@ -7,6 +7,11 @@ nicho: Mata e sobrevivência
 camera: cinematografica (longe, marco, 3ª pessoa, 1ª pessoa, olhos do zumbi, ponto de vista do helicóptero)
 fatos: []
 abertura: nenhuma (curta 3D: logo no fim)
+luz: noite; exterior; fonte dominante = fogueira (até 00:47), depois a lua (céu noite-lua do ceu.js)
+acao: apagar a fogueira com o balde d'água (s_dig do jogo + balde cheio Bucket_Ground_Fluid)
+destaque: sem modal (curta); a virada é visual: a fogueira apagando e as hordas chegando (00:46–00:58)
+variacoes: nenhuma: curta de história, sem explicação de item (os elementos do acampamento são do catálogo e fixos)
+legenda: linha (v19, padrão de curta: uma linha por vez no tempo da voz)
 ---
 
 # Curta: "Helicóptero"
@@ -45,6 +50,11 @@ mesma voz, um pouco mais grave, centralizada e íntima. Próximas falas no Eleve
 6. 00:44,0 `[whispers] [urgent] A fogueira... vão me ver.`
 7. 00:53,7 `[whispers] [breathless] [resigned] Eles não vêm mais.`
 "O fogo." saiu: logo depois de "Eles ouviram" parecia que o barulho era do fogo. Zumbi = "os mortos"/"todos eles"; "eles" fica só para os amigos (fecha com "Eles não vêm mais."). Pausa interna de cada fala limitada a 0,65 s; compressão da voz mais leve (`IDENT`).
+
+**v19 (15/12): revisão inteira pelas regras novas de vídeo 3D** (`canal/qualidade-de-take.md`, doc 16, `canal/video3d-pontos.json`, skill `cinema-3d`):
+legenda no padrão de curta (`estilo: linha`, rev. 16 do Ferro-velho: uma linha por vez no tempo da voz; partes cortadas nas reticências, tiradas dos tempos medidos);
+céu 360° `noite-lua` (`ceu.js`) no lugar da cor chapada de fundo, com a lua na direção da luz da lua (clareia pelos olhos dele, como o antigo `CEU_LUA`);
+cabeçalho com `luz:`, `acao:`, `destaque:`, `variacoes:`; merge da main (206 commits). Falas, planos e tempos de ação mantidos (v18).
 
 ## História (v5, Bruno 13/12)
 

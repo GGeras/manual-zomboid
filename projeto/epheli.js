@@ -16,6 +16,7 @@ import { criarCameras, takesDoPlano } from './cinema/cameras.js';
 import { fpCamera } from './tiles.js';
 import { montarSandbox } from './cena.js';
 import { fire, FIRE } from './sets.js';
+import { aplicarCeu } from './ceu.js';
 const { clamp, lerp } = U;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -26,7 +27,8 @@ const angulo = (a, b, t) => a + ((((b - a) % (Math.PI * 2)) + Math.PI * 3) % (Ma
 // ---------- cenário ----------
 const CENA = await ler('./assets/sandbox/acampamentoHelicoptero.cena.json');
 const CATALOGO = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
-const MAPA = await montarSandbox({ ...CENA, clima: null }, CATALOGO);
+// v19: placas2d = árvores e moitas como os desenhos do jogo de frente para a câmera (a main passou a montar em 3D/caixas: do alto virava blocos)
+const MAPA = await montarSandbox({ ...CENA, clima: null, placas2d: true }, CATALOGO);
 if (MAPA.faltando.length) console.warn('heli: itens que o vídeo não sabe colocar:', MAPA.faltando);
 const O = 500.5, W = (x, z) => ({ x: O + x, z: O + z });   // ladrilho da Sandbox → mundo
 const CC = W(38.0, 41.6), FOGO = W(38.2, 43.2), SENTA = W(39.25, 44.35), CLAREIRA = W(41.2, 42.4), R_ACAMP = 5.0;
@@ -252,6 +254,9 @@ const chamas = (f, K = 1) => { const vx = .05 + .04 * Math.sin(f * .021);   // v
 // ---------- luz: noite muito escura; a fogueira é a luz da cena ----------
 const COR = '#0b1019', NEVOA = new THREE.Fog(COR, 5, 24);
 scene.fog = NEVOA; scene.background = new THREE.Color(COR);
+// v19 (regras 3D, céu 360° do ceu.js): o jogo não tem céu; noite com lua pintada em código, a lua na direção da luz da lua (sun, ~60° de altura).
+// Só aparece onde a câmera olha para cima entre as copas (00:15–00:22); a neblina segue escondendo o fundo da mata.
+aplicarCeu(THREE, scene, 'noite-lua', { largura: 2048, sol: { azim: 324, elev: 60 } });
 const LUZ_FOGO = new THREE.PointLight('#ff8636', 0, 17, 2);   // v7: queda física (2): a luz cai ao longo da parede da cabana em vez de lavar tudo igual
 LUZ_FOGO.castShadow = true; LUZ_FOGO.shadow.mapSize.set(1024, 1024); LUZ_FOGO.shadow.bias = -.004; LUZ_FOGO.shadow.camera.near = .2; scene.add(LUZ_FOGO);
 const BRUMA = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
@@ -622,7 +627,7 @@ const olhar = (olho, alvo, f, fov = 50, a = 0) => { let o = olho.clone().add(mao
   if (o.y <= 6 && FQ >= Q(35.9) && FQ < Q(38.2)) { const z = naZ(0, FQ), dz = Math.hypot(z.x - o.x, z.z - o.z), k = sm((FQ - Q(36.2)) / Q(1.0));   // v8: ele vê o 1º zumbi sair AOS POUCOS da neblina (o mesmo nos dois planos)
     NEVOA.far = dz + lerp(-.6, 2.4, k); NEVOA.near = Math.min(NEVOA.near, dz - 4.5); } bruma(f, o); fpCamera(camP); inclina(o);
   const lua = sm((o.y - 5) / 22), ve = 1 - sm((o.distanceTo(cabeca()) - .35) / 1.6), fp = 1 + 1.5 * ve;   // pelos olhos dele, de costas para o fogo, a vista se acostuma ao escuro (v11: sem salto quando a câmera sai dos olhos)
-  scene.background.set(COR).lerp(CEU_LUA, ve);   // céu de lua atrás das copas (silhueta)
+  scene.backgroundIntensity = lerp(.7, 1.9, ve);   // v19: céu de lua (ceu.js) atrás das copas; pelos olhos dele o céu clareia (silhueta), como antes o CEU_LUA
   // v11 (luz): quando a água apaga o fogo a cena caía no preto (Y 34 aos 50 s, abaixo do padrão 55–85). Agora a LUA assume aos poucos conforme
   // o fogo morre (o olho se acostuma ao escuro): azul frio no lugar do laranja, a mesma direção da lua de sempre, sem fonte nova
   const apagou = 1 - vivo(FQ);
