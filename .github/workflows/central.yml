@@ -28,6 +28,7 @@ jobs:
           # app + o que o mapa das regras lê (plataforma/scripts/regras.py)
           sparse-checkout: |
             plataforma/
+            projeto/assets/sandbox/
             /*.md
             canal/
             ferramentas/
