@@ -6,6 +6,7 @@ import './globals.css'
 import { Cabecalho } from '@/componentes/cabecalho'
 import { Rodape } from '@/componentes/rodape'
 import { RegistrarSW } from '@/componentes/registrar-sw'
+import { Medidor } from '@/componentes/medidor'
 import { SITE_URL } from '@/config/publico'
 
 export const metadata: Metadata = {
@@ -30,6 +31,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <main id="conteudo" className="flex-1">{children}</main>
         <Rodape />
         <RegistrarSW />
+        <Medidor />
       </body>
     </html>
   )

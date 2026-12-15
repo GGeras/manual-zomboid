@@ -107,7 +107,7 @@ export async function apagarConta() {
 }
 
 // ---------- sino ----------
-export interface Notificacao { id: number; tipo: 'resposta' | 'melhor' | 'mencao'; lida: boolean; criado_em: string; topico: string | null; titulo: string | null; comentario: string | null; de: string | null }
+export interface Notificacao { id: number; tipo: 'resposta' | 'melhor' | 'mencao' | 'moderacao'; lida: boolean; criado_em: string; topico: string | null; titulo: string | null; comentario: string | null; de: string | null; texto: string | null }
 export async function notificacoes(): Promise<Notificacao[]> {
   const { data } = await supabase().rpc('minhas_notificacoes', { p_limite: 30 })
   return (data ?? []) as Notificacao[]
@@ -185,7 +185,7 @@ export async function subirImagem(arquivo: Blob, alt: string, w: number, h: numb
 }
 
 // mensagens do banco (RAISE EXCEPTION) -> texto curto para a pessoa
-function traduzir(m: string) {
+export function traduzir(m: string) {
   if (m.includes('limite_topicos')) return 'Calma, sobrevivente: você chegou no limite de tópicos por hoje.'
   if (m.includes('limite_comentarios')) return 'Muitos comentários em pouco tempo. Respira e tenta daqui a pouco.'
   if (m.includes('links_conta_nova')) return 'Contas com menos de 1 dia ainda não podem postar links.'
@@ -197,6 +197,13 @@ function traduzir(m: string) {
   if (m.includes('nome_grande')) return 'Nome grande demais (máx. 40).'
   if (m.includes('topico_inexistente')) return 'Esse tópico não existe mais.'
   if (m.includes('duplicate')) return 'Isso já existe.'
+  if (m.includes('comunidade_pausada')) return 'A Comunidade está em pausa: dá para ler, mas não postar agora.'
+  if (m.includes('cadastro_fechado')) return 'Cadastro fechado no momento.'
+  if (m.includes('webhook_invalido')) return 'Link de webhook inválido (precisa ser https://discord.com/api/webhooks/…).'
+  if (m.includes('usuario_inexistente')) return 'Não existe conta com esse nome.'
+  if (m.includes('texto_invalido')) return 'Texto curto ou longo demais (3 a 500 caracteres).'
+  if (m.includes('ajuste_invalido')) return 'Valor inválido para esse ajuste.'
+  if (m.includes('acao_invalida')) return 'Ação inválida.'
   return 'A conexão caiu como a energia no dia 7. Tente de novo.'
 }
 

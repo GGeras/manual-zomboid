@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-15 · bruno (Claude) · Site: **painel de moderação e controle** (`/comunidade/moderacao`, 8 abas: visão geral, acessos, comunidade, moderação, usuários, conteúdo, sistema, ajustes) + **medição própria de visitas** sem cookie (páginas mais vistas, origem, aparelho, tempo, rolagem, funil, eventos). Moderação nova: advertência no sino, notas da equipe, limpar conta, ação em lote, pausar Comunidade, fechar cadastro, aviso no topo, webhook do Discord pelo painel. Migrações `painel_moderacao` aplicadas. Por quê: Bruno (Bruno e Jose moderam).
 - 2026-12-15 · bruno (Claude) · móveis 3D: molde Victorian (pés à mostra, assento, braços e encosto alto) para as 6 poltronas Victorian no `pipeline/pz/moveis3d.py`; regerados só os assentos (nenhum item saiu, 16 novos). Por quê: Bruno (molde aprovado).
 - 2026-12-15 · bruno (Claude) · Site: Lighthouse no site publicado; home sem pulo de layout ao ligar o 3D (CLS 0,51 → 0); tierlist com acessibilidade 100 (nome dos itens, contraste, Denunciar/Compartilhar no celular).
 - 2026-12-14 · bruno (Claude) · móveis 3D: moldes de armário/geladeira (corpo alto e rodapé), balcão (corpo, rodapé recuado e tampo) e poltrona de espaldar alto (Fancy White, Black Fancy) no `pipeline/pz/moveis3d.py`; regerados balcões, armários, geladeiras e assentos (nenhum item saiu, 28 novos). Victorian fica no formato atual. Por quê: Bruno (moldes aprovados).
