@@ -1,3 +1,4 @@
+animacao.s_climbfence_loop
 animacao.s_climbfence_pulldown
 animacao.s_climbfence_start
 animacao.s_climbfence_success
@@ -147,4 +148,3 @@ animacao.s_emotepaintorso
 animacao.s_emotepassout_back
 animacao.s_emotepassout_front
 animacao.s_emotepullatcollar
-animacao.s_emotepullatcollar2h

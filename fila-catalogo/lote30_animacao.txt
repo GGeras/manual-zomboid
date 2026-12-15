@@ -1,3 +1,4 @@
+animacao.s_walksneak_bag
 animacao.s_walksneak_bat
 animacao.s_walksneak_bat_slow
 animacao.s_walksneak_chainsaw
@@ -147,4 +148,3 @@ animacao.z_idleagainstwall_getup
 animacao.z_idleagainstwall_hitreact
 animacao.z_idleagainstwall_tofloor
 animacao.z_idleeating
-animacao.z_idleeating_onknees

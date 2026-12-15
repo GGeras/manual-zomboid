@@ -1,3 +1,4 @@
+animacao.s_emotepullatcollar2h
 animacao.s_emotesalute_casual
 animacao.s_emotesalute_formal
 animacao.s_emoteshiftweight
@@ -147,4 +148,3 @@ animacao.s_hitreact2h_01
 animacao.s_hitreact2h_heavy_01
 animacao.s_hitreact_01
 animacao.s_hitreact_running
-animacao.s_hitreact_walkbwdaim

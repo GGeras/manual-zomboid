@@ -1,3 +1,4 @@
+animacao.s_idleunscrewcork
 animacao.s_idleuntieoffrack_high
 animacao.s_idleuntieoffrack_low
 animacao.s_idleuntieoffrack_mid
@@ -147,4 +148,3 @@ animacao.s_runsneak_2h_heavy_slow
 animacao.s_runsneak_bag
 animacao.s_runsneak_bat
 animacao.s_runsneak_bat_slow
-animacao.s_runsneak_chainsaw

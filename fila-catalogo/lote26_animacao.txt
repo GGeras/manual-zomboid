@@ -1,3 +1,4 @@
+animacao.s_runsneak_chainsaw
 animacao.s_runsneak_chainsaw_slow
 animacao.s_runsneak_handgun
 animacao.s_runsneak_handgun_slow
@@ -147,4 +148,3 @@ animacao.s_sitfishingpull_up
 animacao.s_sitfishingpull_up02
 animacao.s_sitfishingpull_up03
 animacao.s_sitfishingpull_upl
-animacao.s_sitfishingpull_upl02

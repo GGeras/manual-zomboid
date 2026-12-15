@@ -1,3 +1,4 @@
+animacao.s_hitreact_walkbwdaim
 animacao.s_hitreact_walking
 animacao.s_hitreactbehind2h_01
 animacao.s_hitreactbehind2h_heavy_01
@@ -147,4 +148,3 @@ animacao.s_idleglassblowing
 animacao.s_idlehammer_surface
 animacao.s_idlehandgunext01
 animacao.s_idlehandgunext02
-animacao.s_idlehandgunext03

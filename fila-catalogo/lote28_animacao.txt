@@ -1,3 +1,4 @@
+animacao.s_stealthemotepainstomach02
 animacao.s_stealthemotepainstomach022h
 animacao.s_stealthemotepainstomach2h
 animacao.s_stealthemotepaintorso
@@ -147,4 +148,3 @@ animacao.s_walkaim2h_heavy_diagl
 animacao.s_walkaim2h_heavy_diagr
 animacao.s_walkaim2h_heavytowalk
 animacao.s_walkaim_bag
-animacao.s_walkaimbat

@@ -1,3 +1,4 @@
+animacao.s_walkaimbat
 animacao.s_walkaimbat_diagl
 animacao.s_walkaimbat_diagr
 animacao.s_walkaimbattowalk
@@ -147,4 +148,3 @@ animacao.s_walkslow_rifle
 animacao.s_walksneak
 animacao.s_walksneak_2h_heavy
 animacao.s_walksneak_2h_heavy_slow
-animacao.s_walksneak_bag

@@ -1,3 +1,4 @@
+animacao.s_idlehandgunext03
 animacao.s_idlehandgunext04
 animacao.s_idlehandgunext05
 animacao.s_idlehandgunext06
@@ -147,4 +148,3 @@ animacao.s_idleumbrella
 animacao.s_idleunpackbox_small
 animacao.s_idleunpacksack
 animacao.s_idleunpacksmallbag
-animacao.s_idleunscrewcork

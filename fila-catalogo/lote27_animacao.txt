@@ -1,3 +1,4 @@
+animacao.s_sitfishingpull_upl02
 animacao.s_sitfishingpull_upl03
 animacao.s_sitfishingpull_upr
 animacao.s_sitfishingpull_upr02
@@ -147,4 +148,3 @@ animacao.s_stealthemotepainrightleg
 animacao.s_stealthemotepainrightleg2h
 animacao.s_stealthemotepainrleg_heavy
 animacao.s_stealthemotepainstomach
-animacao.s_stealthemotepainstomach02
