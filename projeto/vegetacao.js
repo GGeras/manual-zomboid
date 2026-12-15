@@ -141,3 +141,14 @@ export function previaVegetacao(nome) {
   if (nome.startsWith('arvore_')) return previaArvore(nome.slice(7));
   return previaGrupo(nome);
 }
+
+// grupos que entram numa cena (Sandbox, 15/12): em pé (placas cruzadas) ou deitados no chão (folhas, rachadura, sujeira)
+const DEITADO = /^(d_floorleaves_1|d_streetcracks_1|overlay_grime_floor_01|blood_floor)$/;
+// feno, cerca viva e canteiro de flores enchem o ladrilho: caixa com o desenho projetado, como os móveis
+const BLOCO = (g, k) => (g === 'vegetation_farm_01' && k > 5 && k < 16) || g === 'f_flowerbed_1' || (g === 'vegetation_ornamental_01' && (k < 8 || (k > 9 && k < 22) || (k > 25 && k < 37) || (k > 40 && k < 44)));
+export function doGrupo(C, i, j, g, k = 0, d3 = false) {
+  const l = VEG.grupos[g].sprites, n = l[k % l.length][0];
+  if (DEITADO.test(g)) { C.chao([n], 0, 0, 0, 0, { y: .02, decalque: 2 }); const m = C.G.children[C.G.children.length - 1]; m.position.set(i, 0, j); return m; }
+  if (BLOCO(g, k % l.length)) return C.obj(n, i, j, { w: 1, d: 1 });
+  return d3 && VEG3D.has(g) ? cruzadas(C, i, j, [n]) : C.placa(n, i, j, { fz: .3 });
+}

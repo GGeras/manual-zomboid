@@ -2,11 +2,13 @@
 //   node pipeline/figuras.mjs [id ...]      depois: python ../plataforma/scripts/sandbox_modelos.py (sobe)
 import { createRequire } from 'node:module'; const { chromium } = (() => { const r = createRequire(import.meta.url); try { return r('playwright'); } catch { return r('playwright-core'); } })();
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
+// variações usadas nos lugares prontos (anim de peça parada): id@variação
+const variacoes = () => [...new Set(fs.readdirSync('assets/sandbox').filter(f => f.endsWith('.cena.json')).flatMap(f => JSON.parse(fs.readFileSync('assets/sandbox/' + f, 'utf8')).objetos).filter(o => o.anim && /^(vegetacao|objeto)\./.test(o.item)).map(o => o.item + '@' + o.anim))];
 const b = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage(); const erros = []; p.on('pageerror', e => erros.push(String(e))); p.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
 await p.goto(pathToFileURL(path.resolve('figuras.html')).href);
 try { await p.waitForFunction(() => window.__done === true, null, { timeout: 90000 }); } catch { console.log(erros.join('\n') || 'timeout'); await b.close(); process.exit(1); }
-const ids = process.argv.length > 2 ? process.argv.slice(2) : await p.evaluate(() => window.__ids);
+const ids = process.argv.length > 2 ? process.argv.slice(2) : [...await p.evaluate(() => window.__ids), ...variacoes()];
 fs.mkdirSync('out/figuras', { recursive: true });
 let ok = 0, clipes = 0, falhas = 0;
 const feitos = new Set();

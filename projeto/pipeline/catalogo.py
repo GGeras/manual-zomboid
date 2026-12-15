@@ -275,6 +275,8 @@ def inventario():
         cod = m.group(0) + dh + cm + (pd if o.get('b') or o['tipo'] in ('porta', 'janela') else '') + (pl if o['g'] == 'luz' else '') + (g3 + p3 if g3 else '')
         if o['tipo'] == 'porta' and o.get('ab') and not o.get('garagem') and not g3:   # revisão 14/12: porta aberta sem malha (portaAberta) entra no hash
             cod += bloco(prev_cj, 'portaAberta') or ''
+        if k in ('walls_garage_01_0', 'walls_garage_02_0'):   # 15/12 (Jose: "dá para ver a costura entre as partes"): as 3 peças num plano só também na cena e na Sandbox
+            cod += metodo(tl, 'face')
         if junta_prev(o):   # revisão 14/12: peças vizinhas numa textura só (sem linha na emenda)
             cod += bloco(prev_cj, 'pecasJuntas') or ''
         nome = o.get('pt') or o['n']
@@ -382,6 +384,7 @@ def inventario():
     OBJ = {'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'}
     UTIL = {'camOn', 'rota', 'VEL', 'PISO',  # ajudantes, não são elementos visuais
             'ARBUSTO_FRUTA', 'animalParado', 'borda', 'enfeita',
+            'cochoCheio', 'porteiraFerro', 'PECAS_JOGO', 'pecaDoJogo',   # 15/12: viram objeto.cocho_comida, cocho_agua, porteira_ferro e as peças de PECAS_JOGO (abaixo)
             'arvore3d', 'arbusto3d', 'arbustoFruta3d'}  # 14/12: a versão 3D entra no hash do item (arvore, ARBUSTO, arbustoFruta), não é item próprio
             # 10/12: auxiliares dos lugares (lista de arbustos, animal parado, mato de borda, enfeite), não cenários
     # revisão 07/12 (Jose: "apagar cenário/elemento, ruído"): saem do catálogo; o código fica (episódios publicados usam)
@@ -395,10 +398,24 @@ def inventario():
         add('%s.%s' % (cat, n), n, cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else '') + (bloco(cen, 'arvore3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'arvore' else '') + (''.join(l for l in prev.splitlines() if 's_tosleep' in l) if n == 'COLCHAO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'ARBUSTO'" in l or 'const girando' in l) + bloco(cen, 'arbusto3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'ARBUSTO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'arbustoFruta'" in l or 'const girando' in l) + bloco(cen, 'arbustoFruta3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'arbustoFruta' else '') + (''.join(l for l in prev.splitlines() if "nome === 'neblina'" in l or 'CEN.neblina(' in l) if n == 'neblina' else ''), usos(r'neblina\(' if n == 'neblina' else palavra(n)),   # neblina(): a função do jogo, não a camada clima('neblina')
             'video' if cat == 'clima' or n == 'arvore' else 'imagem')   # árvore 3D (14/12): girando
 
+    for n, nome in (('cocho_comida', 'Cocho cheio de ração'), ('cocho_agua', 'Cocho cheio de água')):   # 15/12: peça vazia + conteúdo do jogo
+        add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, n + bloco(cen, 'cochoCheio'), [], 'imagem')
+
+    for n, nome in PECAS_JOGO.items():   # peças do jogo que são só desenho no mapa (15/12)
+        add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, next(l for l in cen.split('PECAS_JOGO = {')[1].splitlines() if n + ': [' in l) + bloco(cen, 'pecaDoJogo'), [], 'imagem')
+    add('objeto.porteira_ferro', 'Porteira de ferro fechada (2 ladrilhos)', 'objeto', 'cenarios.js#porteira_ferro', bloco(cen, 'porteiraFerro') + metodo(ler('tiles.js'), 'face'), [], 'imagem')
+
     # lugares montados na Sandbox (assets/sandbox/<fn>.cena.json, 12/12): mapa na aba Mapas pelo montarSandbox (cena.js), como no vídeo
     for f in sorted(glob.glob(os.path.join(PROJ, 'assets', 'sandbox', '*.cena.json'))):
         n = os.path.basename(f)[:-len('.cena.json')]
         txt = open(f, encoding='utf-8').read()
+        # 15/12 (Jose: "recrie TODO o cenário compatível com o Sandbox 3D"): arquivo com o nome de um lugar de cenarios.js = a versão nova DELE.
+        # Mesmo item (a nota e o histórico seguem), hash com o mapa; a função antiga fica para os episódios que já a usam
+        velho = next((i for i in itens if i['id'] == 'cenario.' + n), None)
+        if velho:
+            velho['hash'] = h(velho['hash'] + txt)
+            velho['parametros'] = 'assets/sandbox/%s (Sandbox); %s() = versão dos episódios antigos' % (os.path.basename(f), n)
+            continue
         add('cenario.sb_' + n, json.loads(txt)['nome'], 'cenario', 'assets/sandbox/' + os.path.basename(f), txt, [], 'imagem')
 
     # texturas de cenário do jogo (texturas.js, frente mega 07/12; entrou em 11/12 sem as que os cenario.base_* já cobrem): um item por grupo de
@@ -570,7 +587,13 @@ def inventario():
     return itens
 
 
-CODIGO = {'objeto.arvore', 'objeto.ARBUSTO', 'objeto.arbustoFruta', 'objeto.collector', 'objeto.bottle', 'objeto.itPlanks', 'objeto.itBags'}
+# grupos de vegetação e chão que se colocam numa cena: 1 desenho por objeto (campo anim = número do desenho; sem ele, varia pelo ladrilho)
+GRUPO_CENA = {'f_bushes_1', 'f_bushes_2', 'f_flowerbed_1', 'vegetation_foliage_01', 'vegetation_ornamental_01', 'd_plants_1', 'd_generic_1', 'd_floorleaves_1',
+              'd_streetcracks_1', 'd_trash_1', 'trash_01', 'vegetation_farm_01', 'tocos', 'overlay_grime_floor_01', 'blood_floor'}
+PECAS_JOGO = {'galinheiro': 'Galinheiro do jogo (2×2, porta aberta)', 'abrigo_animal': 'Abrigo de animal', 'fogueira': 'Fogueira acesa', 'lenha_empilhada': 'Lenha empilhada',
+              'placa_pare': 'Placa Pare', 'placa_curva': 'Placa de curva', 'poste_rua': 'Poste de rua', 'caixa_correio': 'Caixa de correio de casa', 'caixa_correio_azul': 'Caixa de correio da rua',
+              'hidrante': 'Hidrante', 'cone_transito': 'Cone de trânsito', 'barril_transito': 'Barril de trânsito', 'barreira_concreto': 'Barreira de concreto', 'bueiro': 'Bueiro', 'faixa_rua': 'Faixa pintada na rua'}
+CODIGO = {'objeto.arvore', 'objeto.ARBUSTO', 'objeto.arbustoFruta', 'objeto.collector', 'objeto.bottle', 'objeto.itPlanks', 'objeto.itBags', 'objeto.cocho_comida', 'objeto.cocho_agua', 'objeto.porteira_ferro'} | {'objeto.' + n for n in PECAS_JOGO}
 
 
 _PARTES = None
@@ -618,8 +641,14 @@ def cenas(itens):
             partes = moveis_partes().get(c['sprite'])
             if partes:   # móvel de vários ladrilhos (cama, sofá): todas as partes, por lado, como a SpriteGridPos do jogo
                 c['partes'], c['base'] = partes
+                if it['nome'].startswith('Porta'):   # portão de garagem e de cerca: plano contínuo na borda (cena.js), sem costura
+                    c['porta'] = 1
         elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#arvores.'):   # árvore do jogo por espécie (vegetacao.js)
             c = {'como': 'codigo', 'peca': 'arvore_' + arq.split('.')[-1], 'em': tudo}
+        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#plantio.'):   # canteiro do jogo (15/12)
+            c = {'como': 'codigo', 'peca': 'plantio_' + arq.split('.')[-1], 'em': tudo}
+        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#grupos.') and nome in GRUPO_CENA:   # mato, flor, folha, pedra, toco (15/12)
+            c = {'como': 'codigo', 'peca': 'grupo_' + nome, 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#') and not re.match(r'[MF]_', nome):   # roupa, corpo e cabelo só no boneco
             c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#'):   # roupa, mochila e cabelo: soltos, na pose de repouso
