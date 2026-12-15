@@ -2,7 +2,7 @@
 ep: 49
 tema: Pesca na chuva
 responsavel: bruno
-status: aprovado
+status: final
 nicho: pesca
 build: B42.22
 fatos: [pesca-chance, pesca-anzol, pesca-espera, pesca-temperatura, pesca-hora-clima, pesca-janela, pesca-perto, pesca-margem]
@@ -12,7 +12,7 @@ destaque: nível A no take 0 (CHANCE DE MORDER: CHUVA ×1,2 + ANZOL ×1,2 = MORD
 variacoes: boia (bobbermodel), caixa de anzóis, isca, linha, peixes do jogo no píer (achigã, bluegill), barril de chuva, lampião, praia oeste (fala 10)
 ---
 
-# EP49 — Pesca na chuva · ROTEIRO v5 (rascunho, 15/12/2026)
+# EP49 — Pesca na chuva · ROTEIRO v5 (final, 15/12/2026)
 
 Pauta: `canal/pauta-semana-2026-12-15.md` (qua 16, 18h30). Formato: `canal/processo/17-roteiro-profissional.md`. Molde: EP48 v5 (escala real, `H.modal`, luz do tema, câmera aberta e perto só na demonstração).
 v4 em `versoes/ep49-pesca-chuva-roteiro-v4.md`. **Por que a v5 (Bruno 15/12: "mesmas regras do 48; pesca é o conteúdo que o público mais valoriza"):** relendo o código (`media/lua/shared/Fishing/Bobber.lua`), a chuva também entra no **sorteio da mordida** (`attractFish`: 0,8 × temperatura × clima × horário × anzol × cardume), e não só na espera. O gancho da v4 ("na chuva num dia bom não adianta nada") estava errado. O código também deu dicas novas e práticas: boia perto de você (×3 na espera) e perto da margem (×2 e peixe menor), e a janela de pesca, que só mostra o vento com Pesca 8. Fatos corrigidos/novos em `info-validada/pesca.md`: `pesca-espera` (corrigido), `pesca-janela` (corrigido: tem linha "Vento"), `pesca-chance`, `pesca-margem`, `pesca-perto` (novos).
@@ -65,7 +65,7 @@ Ritmo: 13 falas, ~66 s.
 - Boia perto (< 3 quadrados) e margem (beira a até 7 quadrados da boia) valem para **cada nova espera** (a 1ª, logo no lançamento, não muda). A fala diz "cada nova espera".
 - Nomes da tela: `nomes-ptbr.md` (Anzol de Pesca, Pesca, Tempo, Vento, Ruim, Desconhecido; ItemName/IG_UI).
 
-## Precisa do ok do Jose
+## Ok do Jose (15/12: "Jose deu Ok", repassado pelo Bruno) — tudo abaixo aprovado para o final
 - **Lugar:** lago novo do Sandbox (o seu de 15/12), ainda em revisão; ajuste só no vídeo (caixa de anzóis e linha na ponta do píer).
 - **Gancho mudou** de novo (o código desmentiu a v4); capa nova CHUVA + ANZOL MORDE SEMPRE, grupo de capas novo DETALHE (EP49–51), proposta.
 - **Roteiro aprovado pelo Bruno** para o final (15/12: "Ficou bom" na prévia v8).
