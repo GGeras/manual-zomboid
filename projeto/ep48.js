@@ -41,6 +41,16 @@ const ALVO = x => { const p = PLANTA[x] ? PLANTA[x]._orig[0].getWorldPosition(ne
 estagios(23, [21]); estagios(25, [23]);
 const FLOR = ALVO(23), PODRE = ALVO(25);
 luzSandbox(MAPA.C.G, { ceu: 1 });
+// escala real (Bruno 15/12: balde, enxada, foice fora de escala): o catálogo monta malha de item em 1,94× (pz.js itemModel); aqui cada objeto
+// solto fica com o MAIOR LADO em metros reais, medido na caixa da malha (mesma regra do AB_TAM da abertura, animacoes.js). Móveis e plantas ficam como vêm.
+const TAM = { bucket_ground: .32, gardenhoe: 1.45, gardenhoeforged: 1.45, gardenfork: 1.2, handscythe: .5, wateringcanground: .45, gardensprayground: .5,
+  fertilizer_ground: .45, dirtbag_ground: .6, compostbag: .6, bag_gunny_ground: .7, gardenbasket_ground: .45, bowlcraftedfired: .18, lantern_hurricane: .28,
+  jarfoodtomatoes_ground: .15, jarfoodcarrots_ground: .15, jarfoodcabbage_ground: .15, cuttingboard_wood_ground: .38, carrots_ground: .2, cabbage_ground: .2,
+  corn_ground: .25, lettuce_ground: .2, apple_ground: .08 };
+{ const itemDe = Object.fromEntries(CENA.objetos.map(o => [o.uid, o.item.split('.')[1]])), v = new THREE.Vector3(), cx = new THREE.Box3();
+  MAPA.C.G.children.forEach(o => { const t = TAM[itemDe[o.userData.uid]]; if (!t || o.userData.esc48) return; o.userData.esc48 = 1;
+    const r = o.rotation.clone(); o.rotation.set(0, 0, 0); o.updateMatrixWorld(true); cx.setFromObject(o).getSize(v); o.rotation.copy(r);
+    const m = Math.max(v.x, v.y, v.z); if (m > .001) o.scale.multiplyScalar(t / m); }); }
 
 // ---------- personagem ----------
 const ele = (x, z, ry, clip, f, o = {}) => { pose(S, { x, z, ry, clip: [clip, f, o.loop !== false, undefined, o.mix] }); PZ.apoiar(S, 0);
@@ -54,6 +64,10 @@ const BANC = W(20.6, 6.2);            // de pé na frente da bancada de mudas (z
 const PLANTAR = W(29, 22.15);         // na faixa de terra entre as fileiras 21 e 23, de frente para os 5 arados
 const COLHER = W(20, 22.15), FLORP = W(23.5, 22.15);
 const CAM = (c, p, h, dx = 0, dz = 0) => camOn(c, p.x + dx, p.z + dz, h, .47);
+// câmera (Bruno 15/12): aberta mostrando a horta inteira; aproxima só para demonstrar (ação na mão), como o cam/desliza do EP47
+const GERAL = W(22, 17), HG = 17;                       // a horta toda: casa, bancada, 8 fileiras, galinheiro
+const mid = (a, b, k) => ({ x: lerp(a.x, b.x, sm(k)), z: lerp(a.z, b.z, sm(k)) });
+const ZOOM = (c, de, hDe, ate, hAte, lf, n = 24, d0 = 0) => { const k = clamp((lf - d0) / n); CAM(c, mid(de, ate, k), lerp(hDe, hAte, sm(k))); };
 const CAMV = Math.PI / 4;              // de frente para a câmera
 
 const TXT0 = window.TXT || [], fr = (i, frag) => { const t = TXT0[i] || ''; return t ? Math.max(0, t.indexOf(frag)) / t.length : 0; };
@@ -65,35 +79,35 @@ const mundo = f => { light('day'); MAPA.atualizar(f);
 const TOMADAS = [
   // 0 gancho — plano aberto da horta; ele entra andando pela faixa de terra até a fileira de repolho (s_walk)
   (lf, f, len, c) => { const r = rota([[W(17.6, 22.15).x, W(17.6, 22.15).z], [COLHER.x + 1.5, COLHER.z]], lf / 30, 1.35);
-    ele(r.x, r.z, r.fim ? giro(r.ry, CAMV, (lf - 75) / 10) : r.ry, r.fim ? 's_idle' : 's_walk', f * .8); CAM(c, W(23, 22), lerp(13, 11, sm(lf / len))); },
+    ele(r.x, r.z, r.fim ? giro(r.ry, CAMV, (lf - 75) / 10) : r.ry, r.fim ? 's_idle' : 's_walk', f * .8); CAM(c, mid(GERAL, W(21, 20), lf / len), lerp(HG, 15, sm(lf / len))); },
   // 1 ler o pacote — na bancada de mudas, lendo (s_read, o pacote é literatura no jogo: ReadType photo)
-  (lf, f, len, c) => { ele(BANC.x, BANC.z, para(BANC, 20.6, 5), 's_read', lf * .8); CAM(c, BANC, 8.5, .8, .6); },
+  (lf, f, len, c) => { ele(BANC.x, BANC.z, para(BANC, 20.6, 5), 's_read', lf * .8); ZOOM(c, W(21, 12), 15, W(21.4, 6.8), 7.5, lf, 30, 6); },
   // 2 água e época — plano aberto sobre as 8 fileiras; ele anda devagar pela faixa olhando o canteiro (s_walkslow)
   (lf, f, len, c) => { const r = rota([[W(21, 22.15).x, W(21, 22.15).z], [W(26.4, 22.15).x, W(26.4, 22.15).z]], lf / 30, .75);
-    ele(r.x, r.z, r.fim ? giro(r.ry, para(W(26.4, 22.15), 26.4, 23), (lf - len * .7) / 10) : r.ry, r.fim ? 's_idle' : 's_walkslow', f * .8); CAM(c, W(25, 23), lerp(11, 12.5, sm(lf / len))); },
+    ele(r.x, r.z, r.fim ? giro(r.ry, para(W(26.4, 22.15), 26.4, 23), (lf - len * .7) / 10) : r.ry, r.fim ? 's_idle' : 's_walkslow', f * .8); ZOOM(c, W(21.4, 6.8), 7.5, W(24, 20), 15, lf, 30); },
   // 3 plantar — ajoelhado na terra (s_makinglow); cada arado vira semente (_16) um a um, na contagem
   (lf, f, len, c) => { ele(PLANTAR.x, PLANTAR.z, para(PLANTAR, 29, 23), 's_makinglow', lf * .8);
-    [27, 28, 29, 30, 31].forEach((x, k) => { if (lf >= len * (.3 + k * .13)) ver(x, 16); }); CAM(c, PLANTAR, 8.5, 0, .5); },
+    [27, 28, 29, 30, 31].forEach((x, k) => { if (lf >= len * (.3 + k * .13)) ver(x, 16); }); ZOOM(c, W(24, 20), 15, W(29, 22.65), 7, lf, 26); },
   // 4 comida × semente — levanta (ponte do s_makinglow para o s_idle) e vira para a câmera; os 5 plantados
   (lf, f, len, c) => { [27, 28, 29, 30, 31].forEach(x => ver(x, 16));
-    ele(PLANTAR.x, PLANTAR.z, giro(para(PLANTAR, 29, 23), CAMV, (lf - 8) / 10), 's_idle', f * .8, { mix: mix('s_makinglow', (len + lf) * .8, lf / 8) }); CAM(c, PLANTAR, 9, 0, .5); },
+    ele(PLANTAR.x, PLANTAR.z, giro(para(PLANTAR, 29, 23), CAMV, (lf - 8) / 10), 's_idle', f * .8, { mix: mix('s_makinglow', (len + lf) * .8, lf / 8) }); ZOOM(c, W(29, 22.65), 7, W(26, 21.5), 12, lf, 30); },
   // 5 colheita — no repolho pronto, pega do chão (s_lootlow); o quadrado fica só com a terra depois da colheita
-  (lf, f, len, c) => { ele(COLHER.x, COLHER.z, para(COLHER, 20, 23), 's_lootlow', lf * .8); if (lf > 30) ver(20, 1); CAM(c, COLHER, lerp(8.5, 10, sm(lf / len)), 1, .5); },
+  (lf, f, len, c) => { ele(COLHER.x, COLHER.z, para(COLHER, 20, 23), 's_lootlow', lf * .8); if (lf > 30) ver(20, 1); ZOOM(c, W(26, 21.5), 12, W(21, 22.65), 7, lf, 24); },
   // 6 deixa florescer — anda até o pé florescendo (s_walk) e olha para ele; seta no mundo
   (lf, f, len, c) => { ver(20, 1); const r = rota([[COLHER.x, COLHER.z], [FLORP.x, FLORP.z]], lf / 30, 1.35);
-    ele(r.x, r.z, r.fim ? giro(r.ry, para(FLORP, 23, 23), (lf - 50) / 8) : r.ry, r.fim ? 's_idle' : 's_walk', f * .8); if (lf >= 20) seta(FLOR, lf - 20); CAM(c, W(22, 22.6), 9.5); },
+    ele(r.x, r.z, r.fim ? giro(r.ry, para(FLORP, 23, 23), (lf - 50) / 8) : r.ry, r.fim ? 's_idle' : 's_walk', f * .8); if (lf >= 20) seta(FLOR, lf - 20); ZOOM(c, W(21, 22.65), 7, W(22.5, 22.4), 10, lf, 30); },
   // 7 semente por pé — ajoelha no florescendo e colhe (s_makinglow); a seta fica
-  (lf, f, len, c) => { ver(20, 1); ele(FLORP.x, FLORP.z, para(FLORP, 23, 23), 's_makinglow', lf * .8, { mix: mix('s_idle', f * .8, lf / 8) }); seta(FLOR, lf + 40); CAM(c, FLORP, 8.5, 0, .5); },
+  (lf, f, len, c) => { ver(20, 1); ele(FLORP.x, FLORP.z, para(FLORP, 23, 23), 's_makinglow', lf * .8, { mix: mix('s_idle', f * .8, lf / 8) }); seta(FLOR, lf + 40); ZOOM(c, W(22.5, 22.4), 10, W(24, 22.65), 6.5, lf, 20); },
   // 8 apodrece — levanta e vira para o pé podre ao lado; seta vermelha nele
   (lf, f, len, c) => { ver(20, 1); ele(FLORP.x, FLORP.z, giro(para(FLORP, 23, 23), para(FLORP, 25, 23), lf / 12), 's_idle', f * .8, { mix: mix('s_makinglow', (lf + 200) * .8, lf / 8) });
-    setaR(PODRE, lf); CAM(c, W(24.2, 22.4), 8.5); },
+    setaR(PODRE, lf); ZOOM(c, W(24, 22.65), 6.5, W(25, 22.8), 7, lf, 16); },
   // 9 pacote de novo — corte para a bancada: ele monta o pacote em pé (s_making); a modal A carrega a virada
-  (lf, f, len, c) => { ele(BANC.x, BANC.z, para(BANC, 20.6, 5), 's_making', lf * .8); CAM(c, BANC, lerp(8, 9, sm(lf / len)), .8, .6); },
+  (lf, f, len, c) => { ele(BANC.x, BANC.z, para(BANC, 20.6, 5), 's_making', lf * .8); ZOOM(c, W(21, 12), 14, W(21.4, 6.8), 8, lf, 30); },
   // 10 inverno — plano bem aberto da horta inteira (casa, fileiras, galinhas); ele parado na bancada, de frente
-  (lf, f, len, c) => { ele(BANC.x, BANC.z, giro(para(BANC, 20.6, 5), CAMV, lf / 12), 's_idle', f * .8); CAM(c, W(22, 15), lerp(12, 16, sm(lf / len))); },
+  (lf, f, len, c) => { ele(BANC.x, BANC.z, giro(para(BANC, 20.6, 5), CAMV, lf / 12), 's_idle', f * .8); ZOOM(c, W(21.4, 6.8), 8, GERAL, HG + 1, lf, 40); },
   // 11 chamada — de frente, joinha do jogo (s_thumbsup, mistura de 6 quadros); câmera volta a ele
   (lf, f, len, c) => { const t = lf - 4, n = PZ.clipLen('s_thumbsup') / .8;
     ele(BANC.x, BANC.z, CAMV, 's_idle', f * .8, { mix: t > 0 ? ['s_thumbsup', Math.min(t * .8, PZ.clipLen('s_thumbsup') - 1), false, sm(clamp(Math.min(t / 6, (n - t) / 10))), 0] : undefined });
-    CAM(c, BANC, lerp(12, 8.5, sm(lf / 20)), .4, .4); },
+    ZOOM(c, GERAL, HG + 1, W(21.2, 8), 11, lf, 24); },
 ];
 run(TOMADAS.map(fn => (lf, f, len, c) => { mundo(f); fn(lf, f, len, c); pesAcimaModais(); }));
