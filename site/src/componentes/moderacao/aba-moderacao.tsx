@@ -52,7 +52,7 @@ export function AbaModeracao({ dias, admin, avisar, abrirUsuario }: { dias: numb
           <Numero rotulo="Denúncias no período" valor={num(d.denuncias_periodo)} sub={Object.entries(d.por_estado).map(([k, n]) => `${n} ${k}`).join(' · ') || '—'} />
           <Numero rotulo="Tempo para resolver" valor={d.resolucao_horas == null ? '—' : `${String(d.resolucao_horas).replace('.', ',')} h`} sub="média" />
           <Numero rotulo="Aberta mais antiga" valor={d.aberta_mais_antiga ? tempoRelativo(d.aberta_mais_antiga) : '—'} tom={d.aberta_mais_antiga ? 'sangue' : undefined} />
-          <Numero rotulo="Em revisão" valor={num(Object.values(d.revisao).reduce((a, b) => a + b, 0))} sub={`${d.revisao.topicos} tóp · ${d.revisao.respostas} resp · ${d.revisao.comentarios_tierlist} tierlist · ${d.revisao.sugestoes} sugest.`} />
+          <Numero rotulo="Em revisão" valor={num(Object.values(d.revisao).reduce((a, b) => a + b, 0))} sub={`${d.revisao.topicos} tóp · ${d.revisao.respostas} resp · ${d.revisao.comentarios_tierlist} tierlist · ${d.revisao.sugestoes} sugest. · ${d.revisao.chat ?? 0} chat`} />
           <Numero rotulo="Ocultos" valor={num(d.ocultos)} sub="podem voltar (Publicar)" />
           <Numero rotulo="Suspensos agora" valor={num(d.suspensos.length)} />
         </div>

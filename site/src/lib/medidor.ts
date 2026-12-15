@@ -74,7 +74,7 @@ export function evento(nome: NomeEvento, valor?: string | null) {
   rpcPublico('registrar_evento', { p_nome: nome, p_valor: valor ? valor.slice(0, 160) : null, p_caminho: location.pathname, p_visitante: visitante().id }, true).catch(() => {})
 }
 
-export interface AjustesPublicos { pausada: boolean; cadastro_fechado: boolean; aviso: string | null }
+export interface AjustesPublicos { pausada: boolean; cadastro_fechado: boolean; aviso: string | null; chat_fechado?: boolean; chat_intervalo?: number }
 let ajustes: Promise<AjustesPublicos | null> | null = null
 /** controle da Comunidade feito pelo painel (pausada, cadastro fechado, aviso no topo). Uma chamada por carregamento. */
 export function ajustesPublicos(): Promise<AjustesPublicos | null> {

@@ -4,8 +4,9 @@ import { useState } from 'react'
 import { cx, tempoRelativo } from '@/lib/util'
 import { Estado, painel, useDados } from './comum'
 import { Bloco, bytes, num, Numero, Tabela } from './graficos'
+import type { ChaveAjuste } from '@/lib/comunidade/painel'
 
-const JOBS: Record<string, string> = { 'videos-do-canal': 'Shorts novos viram tópico', 'discord-em-alta': 'Em alta no Discord (22 h)', 'limpar-acessos': 'Apaga visitas com mais de 400 dias' }
+const JOBS: Record<string, string> = { 'videos-do-canal': 'Shorts novos viram tópico', 'discord-em-alta': 'Em alta no Discord (22 h)', 'limpar-acessos': 'Apaga visitas com mais de 400 dias', 'limpar-chat-remocoes': 'Limpa avisos de mensagens tiradas do chat' }
 const LIMITE_BANCO = 500 * 1024 ** 2 // plano grátis do Supabase
 const LIMITE_ARQUIVOS = 1024 ** 3
 
@@ -51,7 +52,7 @@ export function AbaAjustes({ admin, avisar }: { admin: boolean; avisar: (m: stri
   const [hook, setHook] = useState('')
   if (!s) return <Estado erro={erro} carregando />
   const a = s.ajustes
-  const salvar = (chave: 'comunidade_pausada' | 'cadastro_fechado' | 'aviso_comunidade' | 'discord_webhook', valor: string, ok: string) =>
+  const salvar = (chave: ChaveAjuste, valor: string, ok: string) =>
     painel().then((p) => p.definirAjuste(chave, valor)).then(() => { avisar(ok); recarregar() }).catch((x: Error) => avisar(x.message))
   const texto = aviso ?? a.aviso ?? ''
   return (
@@ -64,6 +65,19 @@ export function AbaAjustes({ admin, avisar }: { admin: boolean; avisar: (m: stri
         <Chave titulo="Fechar o cadastro" ligado={a.cadastro_fechado} admin={admin}
           texto="Fechado: ninguém cria conta nova (o banco recusa). Quem já tem conta continua entrando. Use em onda de contas falsas."
           mudar={(v) => salvar('cadastro_fechado', v ? 'sim' : '', v ? 'Cadastro fechado.' : 'Cadastro aberto.')} />
+        <Chave titulo="Fechar o chat" ligado={a.chat_fechado} admin={admin}
+          texto="Fechado: todo mundo lê o chat, mas só a equipe manda mensagem. Use em flood, briga ou ataque de spam."
+          mudar={(v) => salvar('chat_fechado', v ? 'sim' : '', v ? 'Chat fechado.' : 'Chat aberto.')} />
+        <div className="rounded-xl border border-borda bg-chao p-4">
+          <h3 className="text-sm font-extrabold">Intervalo entre mensagens no chat</h3>
+          <p className="mt-2 text-xs text-osso-2">Segundos que cada pessoa espera entre uma mensagem e outra (a equipe não espera). Aumente em flood; 0 tira a espera.</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {[0, 3, 10, 30, 60].map((n) => (
+              <button key={n} type="button" disabled={!admin} onClick={() => salvar('chat_intervalo', String(n), `Intervalo do chat: ${n} s.`)}
+                className={cx('rounded-full border px-3 py-1 font-mono text-xs font-bold disabled:opacity-50', a.chat_intervalo === n ? 'border-vivo bg-vivo/10 text-vivo' : 'border-borda text-apagado hover:text-osso')}>{n} s</button>
+            ))}
+          </div>
+        </div>
       </div>
       <Bloco titulo="Aviso no topo da Comunidade" extra={`${texto.length}/280`}>
         <form onSubmit={(e) => { e.preventDefault(); salvar('aviso_comunidade', texto.trim(), texto.trim() ? 'Aviso publicado.' : 'Aviso removido.').then(() => setAviso(null)) }} className="grid gap-2">
