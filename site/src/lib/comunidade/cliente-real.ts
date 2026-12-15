@@ -204,6 +204,14 @@ export function traduzir(m: string) {
   if (m.includes('texto_invalido')) return 'Texto curto ou longo demais (3 a 500 caracteres).'
   if (m.includes('ajuste_invalido')) return 'Valor inválido para esse ajuste.'
   if (m.includes('acao_invalida')) return 'Ação inválida.'
+  if (m.includes('avaliar_si')) return 'Você não pode avaliar a si mesmo.'
+  if (m.includes('avaliar_conta_nova')) return 'Contas com menos de 1 dia ainda não avaliam outros sobreviventes.'
+  if (m.includes('avaliacao_invalida')) return 'Avaliação inválida: nota de 1 a 5 e até 3 marcas (negativo não combina com respeitoso ou prestativo).'
+  if (m.includes('limite_avaliacoes')) return 'Você chegou no limite de avaliações por hoje.'
+  if (m.includes('chat_devagar')) return 'Devagar, sobrevivente: espere uns segundos antes da próxima mensagem.'
+  if (m.includes('chat_repetido')) return 'Você já mandou essa mensagem agora há pouco.'
+  if (m.includes('chat_fechado')) return 'O chat está fechado no momento.'
+  if (m.includes('sala_invalida')) return 'Sala inválida.'
   return 'A conexão caiu como a energia no dia 7. Tente de novo.'
 }
 
@@ -258,4 +266,28 @@ export async function votantes(tierlist: string) {
 export async function meusVotos(tierlist: string) {
   const { data } = await supabase().from('tierlist_votos').select('item,tier,anonimo').eq('tierlist', tierlist)
   return (data ?? []) as { item: string; tier: TierRpc; anonimo: boolean }[]
+}
+
+// ---------- perfil: foto, avaliação e tags (migração 20261215130000_perfil_avaliacao_tags.sql) ----------
+export type Marca = 'respeitoso' | 'inteligente' | 'prestativo' | 'negativo'
+export interface AvaliacaoPerfil {
+  total: number; media: number | null; notas: Record<'1' | '2' | '3' | '4' | '5', number>; marcas: Record<Marca, number>; tags: string[]
+  minha: { nota: number; marcas: Marca[] } | null
+}
+export async function definirAvatar(url: string | null) {
+  const { error } = await supabase().rpc('definir_avatar', { p_url: url })
+  if (error) throw new Error(traduzir(error.message))
+}
+export async function avaliacaoPerfil(usuario: string): Promise<AvaliacaoPerfil | null> {
+  const { data, error } = await supabase().rpc('avaliacao_perfil', { p_usuario: usuario })
+  if (error) throw new Error(traduzir(error.message))
+  return data
+}
+export async function avaliar(usuario: string, nota: number, marcas: Marca[]) {
+  const { error } = await supabase().rpc('avaliar', { p_usuario: usuario, p_nota: nota, p_marcas: marcas })
+  if (error) throw new Error(traduzir(error.message))
+}
+export async function tirarAvaliacao(usuario: string) {
+  const { error } = await supabase().rpc('tirar_avaliacao', { p_usuario: usuario })
+  if (error) throw new Error(traduzir(error.message))
 }
