@@ -1,0 +1,2 @@
+fila antiga: id saiu do catálogo: pin
+fila antiga: id saiu do catálogo: objeto.rolling

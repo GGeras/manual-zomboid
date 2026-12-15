@@ -16,6 +16,7 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - `catalogo.bat animacao.s_pills animacao.z_walk` faz só esses itens.
   - `catalogo.bat --refazer` refaz todos.
 - Saída: `projeto/out/catalogo/<id>.<ext>`, fora do git. `previas.json` guarda o hash de cada prévia.
+- Na Central a prévia fica em `<id>-<hash>-AAAAMMDDHHMM.<ext>` (data do render, desde 15/12): comparar com a data da última mudança do motor/script do grupo (`render.mjs`, `shot.mjs`, `catalogo.html`, `catalogo-prev.js`, `previas_catalogo.py`) para achar prévia feita com versão velha. Prévias de antes de 15/12 não têm a data no nome: usar o `created_at` do arquivo no storage.
 - Tipos com prévia (página `projeto/catalogo.html?id=<id>`, motor atual, `pz: true`):
   - animações `s_*` e `z_*`: `.mp4` em loop (432×768, de 1 a 6 s), no `SOBREVIVENTE` ou no zumbi 0;
   - animações de animais (`cow_*`, `sheep_*`, `hen_*`, `rooster_*`): `.mp4` em loop, na escala do EP16;

@@ -140,9 +140,10 @@ def previas():
         if item['previa_hash'] == h and id_ not in refeitas:
             continue
         # caminho novo a cada versão (<id>-<hash>.<ext>): sobrescrever o mesmo caminho fazia o cache servir a prévia velha como "atual"
-        refeita = item['previa_hash'] == h   # mesmo hash: caminho com a hora, para não servir a prévia velha do cache
+        # data do render no caminho (<id>-<hash>-AAAAMMDDHHMM.<ext>, 15/12): referência para conflito de versão de motor/script;
+        # também deixa o caminho novo a cada render (o cache não serve a prévia velha)
         pr.inicia(id_)
-        caminho = f'{id_}-{h}' + (f'-{int(time.time())}' if refeita else '') + arq.suffix
+        caminho = f'{id_}-{h}-' + time.strftime('%Y%m%d%H%M', time.localtime(arq.stat().st_mtime)) + arq.suffix
         guardar_anterior(url, cab, id_, item)
         meta = arq.with_suffix('.json')   # mapa de cenário: conversão pixel -> mundo (mapa_catalogo.mjs)
         mapa = {'mapa': json.loads(meta.read_text(encoding='utf-8'))} if meta.exists() else {}
