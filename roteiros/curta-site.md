@@ -87,3 +87,14 @@ Ok nos 4 pontos: telão 3D com o site, espaço vazio, voz Jhony Tygas na final (
 - Modais: no vídeo 3D a única camada 2D é a legenda (`video3d-pontos.json`); o nome do site, as salas e as tiers aparecem **no telão** e na legenda.
 - Rascunho a 15 fps e 480p (`pos.py --rascunho`); final a 30 fps, 1080×1920, voz ElevenLabs Jhony Tygas em `projeto/audio/site/<id>.mp3`.
 - Música: tema do jogo (`PZ.ogg`), a confirmar (nenhuma faixa aprovada em `assets/music/aprovadas.json`).
+
+## Rascunho 2 (15/12) — pedido do Jose: personagem sempre dinâmico, rosto falando, câmeras, telão visível, toon force
+- **Rosto falando:** o modelo do jogo não tem osso de mandíbula. A boca, a piscada e a sobrancelha são **pintadas na textura do jogo**
+  (região do rosto em `malebody02`, medida nas UVs da cabeça: boca 512×190, olhos 492/532×139 na textura de 1024). A boca abre pelo volume
+  da voz (`out/site-voz/boca.json`, gerado no `epsite.sfx.py`); com a voz ElevenLabs a boca segue a voz final sem mudar nada.
+- **Conversa:** cabeça acena no ritmo da voz, tronco balança, braços gesticulam quando estão livres (por cima das animações do jogo).
+- **Roupa e ferramentas:** frigideira do nada (puf), megafone, capacete militar e colete do jogo na "briga do século" (troca girando), rádio, prancheta e lápis.
+- **Toon force:** braço que estica até o telão (toca e rola a tela), pulo de susto com squash/stretch quando o telão cai, cabeça que cresce
+  no "Eu vi.", joinha gigante no "Brabo", zumbi panqueca com estrelinhas que desamassa como borracha, cabeça vermelha com vapor no
+  "Eu discordei de tudo." e a mão que bate na lente no fim (4ª parede).
+- **Câmeras:** mais ângulos (contra-plongée, por cima do ombro, contraplano, câmera torta, soco de zoom); toda fala sobre o site tem o telão no quadro.

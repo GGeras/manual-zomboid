@@ -52,3 +52,8 @@ Arquivos (estrutura do `cinema-3d`): `projeto/epsite.plano.json` (planos e falas
 
 ## 6. Rascunho 1 (15/12)
 Feito: plano, mundo, voz Piper, trilha e rascunho 480p (ver `roteiros/curta-site.md`, "Rascunho 1"). Falta: telas do chat/perfil com dados reais (PC do Jose), voz ElevenLabs, final 1080×1920 (Bruno, GPU).
+
+## 7. Rascunho 2 (15/12)
+Personagem dinâmico, rosto falando (textura), gestos de conversa, toon force e câmeras novas (ver `roteiros/curta-site.md`, "Rascunho 2").
+Rosto falando: **fácil e sem custo** — o jogo não tem mandíbula; a boca é pintada na textura do rosto a cada quadro, pelo volume da voz.
+Limite: é boca de "boneco" (abre e fecha), não leitura labial por fonema. Depois da aprovação, rosto, conversa e braço elástico vão para `projeto/animacoes.js` (catálogo).

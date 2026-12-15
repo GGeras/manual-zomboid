@@ -15,7 +15,8 @@ g = lambda quadro: round(quadro / F + AT, 3)
 # linha do tempo = epsite.js (linha())
 DESCE, POUSA = C['f03'] + 6, C['f03'] + 22
 ZENTRA, ZPARA = C['f08'] + 4, C['f08'] + 60
-EMPURRA = C['f09'] + 9; CONTATO = EMPURRA + 12; LEVANTA = C['f15'] + 6
+BATE = C['f09'] + 9; CONTATO = BATE + 9; LEVANTA = C['f15'] + 6; LENTE = C['f24'] + 40   # = epsite.js linha()
+SACA = [C['f09'] + 3, CONTATO + 26, C['f16'] + 8, C['f18']]; TROCA = [C['f16'] + 1, C['f21'] + 1]
 PIT = lambda j: f'asetrate=48000*{(1.0, .95, 1.05, .97, 1.03)[j % 5]},aresample=48000'
 
 # (arquivo, início em s, volume dB, duração máx em s ou None, início dentro do arquivo, repetir?, filtro?)
@@ -28,24 +29,31 @@ for fid in ('f02', 'f20'):   # congela-quadro: pancada seca
 ant = None   # clique a cada troca de tela do telão
 for i, p in enumerate(PL):
     if p.get('tela') and p['tela'][0] != ant: SONS.append(('Casa e Construcao/lightswitch.wav', g(CUT[i] + 4), -14, None, 0, False)); ant = p['tela'][0]
-for fid in ('f05', 'f22'):   # aperta o botão do rádio
+for fid in ('f05', 'f07', 'f22'):   # aperta o botão do rádio
     SONS.append(('Casa e Construcao/lightswitch.wav', g(C[fid] + 14), -16, None, 0, False, 'asetrate=48000*1.3,aresample=48000'))
 t, k = ZENTRA / F + AT + .2, 0   # passos arrastados do zumbi
 while t < ZPARA / F + AT:
     SONS.append(('Zumbis/zombie_footstep_m_02.wav', round(t, 3), -15 - (k % 2) * 2.5, None, 0, False, PIT(k))); t += .62; k += 1
 SONS += [('Zumbis/zombierand2.wav', g(ZENTRA + 20), -12, None, 0, False),
-         ('Personagem/JL_MalePlayer_ExerciseGrunts_01.ogg', g(EMPURRA + 6), -12, None, 0, False),
+         ('Personagem/JL_MalePlayer_ExerciseGrunts_01.ogg', g(BATE + 3), -12, None, 0, False),
+         ('Combate/batSwing.wav', g(BATE + 4), -10, None, 0, False, 'asetrate=48000*1.25,aresample=48000'),
+         ('Jogo B42/object_barricade_metal_hit_01.ogg', g(CONTATO), -5, None, 0, False, 'asetrate=48000*1.35,aresample=48000'),   # PÃ! frigideira
          ('Combate/bathit.wav', g(CONTATO), -11, None, 0, False, 'lowpass=f=2500'),
          ('Zumbis/zombiehit2.wav', g(CONTATO + 2), -13, None, 0, False),
          ('Zumbis/zombieImpact.wav', g(CONTATO + 26), -12, None, 0, False, 'lowpass=f=2500'),
          ('Jogo B42/player_reading_book_page_flip_01.ogg', g(C['f10'] + 10), -12, None, 0, False),
          ('Personagem/BH_MalePlayer_SubtleSadSigh_01.ogg', g(C['f12'] + 4), -13, None, 0, False),
-         ('Personagem/levelup.wav', g(C['f13'] + 12), -8, None, 0, False),                     # 👊 Brabo
+         ('Personagem/levelup.wav', g(C['f13'] + 38), -8, None, 0, False),                     # 👊 Brabo
          ('Zumbis/zombierand5.wav', g(LEVANTA + 10), -15, None, 0, False, 'lowpass=f=1800'),
-         ('Personagem/BH_MalePlayer_ExerciseGrunts_03.ogg', g(C['f16'] + 8), -14, None, 0, False),
+         ('Personagem/BH_MalePlayer_ExerciseGrunts_03.ogg', g(C['f16'] + 18), -14, None, 0, False),
+         ('Jogo B42/BH_MalePlayer_ShoutingHey_01.ogg', g(C['f20'] + 10), -16, None, 0, False, 'asetrate=48000*.9,aresample=48000'),
+         ('Personagem/male_heavybreathpanic.wav', g(C['f20'] + 14), -17, 2.2, 0, False, 'highpass=f=900'),   # vapor
+         ('Portas e Janelas/thump2.wav', g(LENTE + 6), -8, None, 0, False, 'highpass=f=300'),   # bate na lente
          ('Jogo B42/player_reading_book_page_flip_01.ogg', g(C['f18'] + 6), -13, None, 0, False, PIT(1)),
          ('Zumbis/fzombierand1.wav', g(C['f23'] + 40), -17, None, 0, False, 'lowpass=f=1600'),
          ('Portas e Janelas/thump2.wav', g(C['f24'] + 30), -10, None, 0, False, 'lowpass=f=1200')]
+SONS += [('Casa e Construcao/lightswitch.wav', g(q), -13, None, 0, False, 'asetrate=48000*1.6,aresample=48000') for q in SACA]   # puf: objeto do nada
+SONS += [('Combate/batSwing.wav', g(q + k * 4), -13, None, 0, False, 'asetrate=48000*1.5,aresample=48000') for q in TROCA for k in range(3)]   # giro da troca de roupa
 FALAS = [(x['id'], x['t'], x.get('ganho', 0)) for x in PLANO['falas']]
 MUS = 'assets/music/PZ.ogg'   # tema do jogo (rascunho; música a confirmar com o Jose)
 
@@ -88,3 +96,15 @@ I0 = roda(None); G0 = -16 - I0
 I = roda(-17 - G0); ga = -16 - I
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', TMP, '-af', f'volume={ga:.2f}dB,lowpass=f=15000,alimiter=limit=0.7:attack=1:release=50:level=0', '-ar', '48000', 'out/site-sfx.wav'], check=True)
 os.remove(TMP); print(f'ok: out/site-sfx.wav ({END:.1f} s; sem voz {I0:.1f} LUFS, com voz {I:.1f} LUFS -> ganho {ga:+.1f} dB)')
+
+# boca do personagem (epsite.js pintaRosto): volume de cada fala a 30 quadros/s, 0..1 relativo ao topo da própria fala (topo-12 dB → 0, topo-2 dB → 1), em out/site-voz/boca.json
+import array, math
+BOCA = {}
+for fid, _, _ in FALAS:
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'out/site-voz/{fid}.wav', '-ac', '1', '-ar', '24000', '-f', 's16le', '-'], capture_output=True, check=True).stdout
+    a = array.array('h', raw); h = 800; env = []
+    for i in range(0, len(a), h):
+        q = a[i:i + h]; env.append(20 * math.log10(math.sqrt(sum(x * x for x in q) / max(1, len(q))) / 32768 + 1e-9))
+    topo = sorted(env)[int(len(env) * .9)]   # relativo à própria fala: sílaba forte abre tudo, consoante fecha
+    BOCA[fid] = [round(min(1, max(0, (d - topo + 12) / 10)), 2) for d in env]
+json.dump(BOCA, open('out/site-voz/boca.json', 'w')); print('ok: out/site-voz/boca.json')

@@ -24,389 +24,480 @@
   {
    "t": 0,
    "camera": "rosto",
-   "nota": "encara a lente: morreu sozinho de novo",
-   "fala": "f01"
+   "fala": "f01",
+   "nota": "entra fechando nele, câmera torta (abre falando direto com quem assiste)",
+   "dist": [
+    1.9,
+    1.2
+   ],
+   "lente": [
+    44,
+    36
+   ],
+   "giro": [
+    -0.06,
+    0.02
+   ],
+   "lado": 0.25,
+   "curva": "sai"
   },
   {
    "t": 2.5,
    "camera": "rosto",
+   "fala": "f02",
+   "congela": 0.5,
+   "nota": "soco de zoom: cabeça cresce, sobrancelha sobe (toon), congela",
    "dist": [
-    0.95,
-    0.8
+    1.25,
+    1.0
    ],
    "lente": [
-    36,
-    26
+    40,
+    30
    ],
-   "congela": 0.5,
-   "nota": "zoom de soco no olho, congela",
-   "fala": "f02"
+   "curva": "sai"
   },
   {
    "t": 3.65,
    "camera": "frente",
+   "fala": "f03",
+   "nota": "contra-plongée aberto: o telão cai, ele pula de susto (squash/stretch)",
    "dist": [
-    5.2,
-    4.8
+    5.4,
+    4.9
    ],
-   "altura": 0.8,
+   "altura": 0.45,
    "alvoY": [
-    1.3,
+    1.2,
     1.45
    ],
    "lado": 0.1,
    "foco": "meio",
-   "nota": "joinha; o telão desce do alto atrás dele e bate no chão",
-   "fala": "f03"
+   "lente": 40,
+   "giro": [
+    0.05,
+    0
+   ]
   },
   {
    "t": 6.48,
    "camera": "fixo",
-   "olho": [
-    1.9,
-    1.5,
-    2.6
-   ],
-   "alvoY": 1.45,
-   "lente": 42,
-   "foco": "meio",
+   "fala": "f04",
    "tela": [
     "home",
     1550,
     1650
    ],
-   "nota": "de lado: ele olha o telão (início do site)",
-   "fala": "f04"
+   "nota": "braço estica e toca o endereço no telão",
+   "olho": [
+    0.1,
+    1.35,
+    3.1
+   ],
+   "olho2": [
+    0.3,
+    1.45,
+    2.8
+   ],
+   "alvoY": 1.6,
+   "lente": 40,
+   "foco": "meio",
+   "giro": -0.04
   },
   {
    "t": 9.13,
    "camera": "frente",
-   "dist": [
-    2.2,
-    1.9
-   ],
-   "altura": 1.0,
-   "alvoY": [
-    1.35,
-    1.4
-   ],
-   "lado": 0.25,
+   "fala": "f05",
    "tela": [
     "chat",
     0,
     0
    ],
-   "nota": "pega o rádio e fala nele",
-   "fala": "f05"
+   "nota": "rádio na boca, telão do chat atrás",
+   "dist": [
+    3.1,
+    2.8
+   ],
+   "altura": 1.1,
+   "alvoY": 1.45,
+   "lado": 0.6,
+   "foco": "meio",
+   "lente": 40
   },
   {
    "t": 10.53,
    "camera": "fixo",
-   "olho": [
-    -0.55,
-    1.9,
-    1.1
-   ],
-   "alvoY": 2.35,
-   "lente": 36,
-   "foco": "telao",
+   "fala": "f06",
    "tela": [
     "chat",
     0,
     0
    ],
-   "nota": "close no telão: sala Jogar junto",
-   "fala": "f06"
+   "nota": "por cima do ombro: a mão esticada arrasta o chat",
+   "olho": [
+    0.9,
+    1.7,
+    1.9
+   ],
+   "olho2": [
+    0.7,
+    1.75,
+    1.6
+   ],
+   "alvoY": 1.85,
+   "lente": 34,
+   "foco": "telao"
   },
   {
    "t": 12.35,
-   "camera": "rosto",
-   "dist": [
-    1.3,
-    1.1
-   ],
+   "camera": "fixo",
+   "fala": "f07",
    "tela": [
     "chat",
     0,
     0
    ],
-   "nota": "no rádio: modo e horário",
-   "fala": "f07"
+   "nota": "contraplano: rádio na boca na frente do telão",
+   "olho": [
+    -0.3,
+    1.35,
+    2.7
+   ],
+   "alvoY": 1.5,
+   "lente": 38,
+   "foco": "meio",
+   "giro": 0.05
   },
   {
    "t": 14.14,
    "camera": "fixo",
-   "olho": [
-    1.0,
-    1.35,
-    4.4
-   ],
-   "alvoY": 1.05,
-   "lente": 40,
-   "foco": "zumbi",
+   "fala": "f08",
    "tela": [
     "chat",
     0,
     300
    ],
-   "nota": "o zumbi entra pelo lado e para do lado dele, posando",
-   "fala": "f08"
+   "nota": "o zumbi entra e posa (telão no fundo)",
+   "olho": [
+    1.4,
+    1.25,
+    4.0
+   ],
+   "olho2": [
+    1.1,
+    1.3,
+    3.6
+   ],
+   "alvoY": 1.15,
+   "lente": 38,
+   "foco": "zumbi"
   },
   {
    "t": 17.35,
    "camera": "fixo",
+   "fala": "f09",
+   "nota": "frigideira do nada, PÃ, zumbi panqueca com estrelinhas",
    "olho": [
-    1.1,
+    1.0,
     1.2,
-    3.4
+    3.7
    ],
-   "alvoY": 0.95,
-   "lente": 42,
+   "alvoY": 1.05,
+   "lente": [
+    42,
+    36
+   ],
    "foco": "zumbi",
-   "treme": 0.012,
-   "nota": "vira e empurra; o zumbi cai",
-   "fala": "f09"
+   "curva": "sai"
   },
   {
    "t": 19.38,
    "camera": "frente",
-   "dist": [
-    2.6,
-    2.3
-   ],
-   "altura": 1.0,
-   "alvoY": 1.3,
-   "lado": 0.1,
-   "foco": "meio",
+   "fala": "f10",
    "tela": [
     "comunidade",
     1500,
     2300
    ],
-   "nota": "lê a prancheta; telão = feed da Comunidade",
-   "fala": "f10"
+   "nota": "prancheta; comunidade no telão",
+   "dist": [
+    3.3,
+    3.0
+   ],
+   "altura": 0.9,
+   "alvoY": 1.35,
+   "lado": 0.35,
+   "foco": "meio",
+   "lente": 40
   },
   {
    "t": 22.24,
    "camera": "fixo",
-   "olho": [
-    -0.5,
-    2.0,
-    1.15
-   ],
-   "alvoY": 2.2,
-   "lente": 36,
-   "foco": "telao",
+   "fala": "f11",
    "tela": [
     "comunidade",
     380,
     700
    ],
-   "nota": "close no telão: pergunta, conta como morreu",
-   "fala": "f11"
+   "nota": "por cima do ombro: rola a comunidade com o braço esticado",
+   "olho": [
+    1.3,
+    1.75,
+    1.5
+   ],
+   "olho2": [
+    1.05,
+    1.8,
+    1.25
+   ],
+   "alvoY": 1.9,
+   "lente": 32,
+   "foco": "telao",
+   "giro": 0.04
   },
   {
    "t": 24.72,
    "camera": "rosto",
+   "fala": "f12",
+   "nota": "Eu conto as minhas (sobrancelha triste)",
    "dist": [
     1.25,
     1.05
    ],
-   "nota": "sem graça, mão na cabeça",
-   "fala": "f12"
+   "lado": -0.3,
+   "lente": 36,
+   "giro": -0.05
   },
   {
    "t": 26.4,
    "camera": "frente",
+   "fala": "f13",
+   "nota": "joinha gigante no Brabo",
    "dist": [
-    2.0,
-    1.6
+    2.2,
+    1.8
    ],
-   "altura": 1.1,
-   "alvoY": 1.4,
+   "altura": 1.0,
+   "alvoY": 1.35,
    "lado": 0.15,
    "lente": [
-    46,
-    40
+    44,
+    38
    ],
-   "nota": "joinha = 👊 Brabo, estoura",
-   "fala": "f13"
+   "curva": "sai"
   },
   {
    "t": 28.64,
    "camera": "fixo",
-   "olho": [
-    1.6,
-    1.6,
-    2.8
-   ],
-   "alvoY": 1.6,
-   "lente": 44,
-   "foco": "meio",
+   "fala": "f14",
    "tela": [
     "comunidade",
     2600,
     3300
    ],
-   "nota": "ele olha o telão: perfil e avaliação (rascunho: feed)",
-   "fala": "f14"
+   "nota": "rola o perfil com o braço esticado",
+   "olho": [
+    1.8,
+    1.45,
+    2.6
+   ],
+   "olho2": [
+    1.5,
+    1.5,
+    2.3
+   ],
+   "alvoY": 1.65,
+   "lente": 40,
+   "foco": "meio"
   },
   {
    "t": 32.84,
    "camera": "fixo",
+   "fala": "f15",
+   "nota": "o zumbi desamassa e vira amigo",
    "olho": [
     1.0,
-    1.35,
-    4.4
+    1.3,
+    4.2
    ],
-   "alvoY": 1.0,
+   "olho2": [
+    1.1,
+    1.35,
+    3.7
+   ],
+   "alvoY": 1.05,
    "lente": 40,
-   "foco": "zumbi",
-   "nota": "o zumbi levanta e fica do lado dele: o amigo",
-   "fala": "f15"
+   "foco": "zumbi"
   },
   {
    "t": 35.6,
    "camera": "frente",
+   "fala": "f16",
+   "nota": "giro de troca de roupa: capacete, colete e megafone",
    "dist": [
-    2.6,
-    2.4
+    3.0,
+    2.6
    ],
-   "altura": 0.8,
-   "alvoY": 1.2,
-   "lado": -0.2,
-   "nota": "se alonga para a briga",
-   "fala": "f16"
+   "altura": 0.6,
+   "alvoY": [
+    1.2,
+    1.55
+   ],
+   "lado": -0.3,
+   "lente": 34,
+   "giro": [
+    0.0,
+    0.12
+   ]
   },
   {
    "t": 37.16,
    "camera": "fixo",
-   "olho": [
-    -0.5,
-    1.95,
-    1.15
-   ],
-   "alvoY": 2.25,
-   "lente": 36,
-   "foco": "telao",
+   "fala": "f17",
    "tela": [
     "tierlists",
     1250,
     1700
    ],
-   "nota": "telão: tierlists oficiais",
-   "fala": "f17"
+   "nota": "contra-plongée herói: megafone e tierlist no telão",
+   "olho": [
+    1.15,
+    0.55,
+    2.0
+   ],
+   "alvoY": 1.9,
+   "lente": 30,
+   "foco": "meio",
+   "giro": 0.1
   },
   {
    "t": 38.39,
    "camera": "frente",
-   "dist": [
-    2.5,
-    2.2
-   ],
-   "altura": 1.0,
-   "alvoY": 1.3,
-   "lado": 0.1,
-   "foco": "meio",
+   "fala": "f18",
    "tela": [
     "tierlist-armas",
     850,
     1200
    ],
-   "nota": "anota na prancheta; telão = quadro S+ a D",
-   "fala": "f18"
+   "nota": "prancheta e lápis; tierlist de armas no telão",
+   "dist": [
+    2.7,
+    2.4
+   ],
+   "altura": 1.0,
+   "alvoY": 1.35,
+   "lado": 0.2,
+   "foco": "meio",
+   "lente": 40
   },
   {
    "t": 41.97,
    "camera": "fixo",
-   "olho": [
-    1.7,
-    1.5,
-    2.7
-   ],
-   "alvoY": 1.6,
-   "lente": 44,
-   "foco": "meio",
+   "fala": "f19",
    "tela": [
     "tierlists",
     0,
     0
    ],
-   "nota": "olha para cima/câmera; telão: Sugerir tierlist",
-   "fala": "f19"
+   "nota": "braço estica e toca \"sugerir\"",
+   "olho": [
+    -0.9,
+    1.45,
+    2.7
+   ],
+   "alvoY": 1.6,
+   "lente": 40,
+   "foco": "meio",
+   "giro": 0.05
   },
   {
    "t": 44.96,
    "camera": "rosto",
-   "dist": [
-    1.0,
-    0.95
-   ],
-   "lente": 30,
+   "fala": "f20",
    "congela": 0.35,
-   "nota": "congela: cara séria",
-   "fala": "f20"
+   "nota": "cabeça vermelha incha e solta vapor; congela",
+   "dist": [
+    1.3,
+    0.85
+   ],
+   "lente": [
+    38,
+    26
+   ],
+   "curva": "sai"
   },
   {
    "t": 47.07,
    "camera": "fixo",
-   "olho": [
-    1.9,
-    1.5,
-    2.6
-   ],
-   "alvoY": 1.45,
-   "lente": 42,
-   "foco": "meio",
+   "fala": "f21",
    "tela": [
     "guias",
     0,
     1300
    ],
-   "nota": "telão: Guias rolando",
-   "fala": "f21"
+   "nota": "giro de volta à roupa dele; rola os guias",
+   "olho": [
+    1.9,
+    1.45,
+    2.6
+   ],
+   "olho2": [
+    1.6,
+    1.5,
+    2.3
+   ],
+   "alvoY": 1.55,
+   "lente": 40,
+   "foco": "meio"
   },
   {
    "t": 49.45,
    "camera": "frente",
+   "fala": "f22",
+   "nota": "rádio na boca",
    "dist": [
-    2.2,
-    2.0
+    2.6,
+    2.3
    ],
    "altura": 1.0,
-   "alvoY": 1.35,
-   "lado": 0.25,
-   "nota": "o rádio de novo: tem Discord",
-   "fala": "f22"
+   "alvoY": 1.4,
+   "lado": 0.5,
+   "foco": "meio",
+   "lente": 40,
+   "giro": 0.04
   },
   {
    "t": 50.69,
    "camera": "frente",
-   "dist": [
-    3.2,
-    4.6
-   ],
-   "altura": 1.0,
-   "alvoY": 1.3,
-   "lado": 0,
-   "foco": "meio",
+   "fala": "f23",
    "tela": [
     "home",
     2350,
     2950
    ],
-   "nota": "abre: telão no Comece por aqui; o zumbi do lado",
-   "fala": "f23"
+   "nota": "abre: ele, o zumbi amigo e o telão",
+   "dist": [
+    3.2,
+    4.8
+   ],
+   "altura": 1.2,
+   "alvoY": 1.3,
+   "lado": 0,
+   "foco": "meio",
+   "lente": 40
   },
   {
    "t": 54.62,
-   "camera": "rosto",
-   "dist": [
-    1.5,
-    1.25
+   "camera": "fixo",
+   "fala": "f24",
+   "nota": "ele anda até a câmera e bate na lente (4ª parede)",
+   "olho": [
+    0.15,
+    1.6,
+    2.45
    ],
-   "nota": "fecho para a câmera, joinha",
-   "fala": "f24"
+   "alvoY": 1.55,
+   "lente": 34
   }
  ],
  "falas": [
