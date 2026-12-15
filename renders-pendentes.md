@@ -59,3 +59,14 @@ Juntadas as frentes de 15/12 (854 ids, branch `claude/catalogo-carcacas`, lista 
 - Texto espelhado na roupa: decidir com o Jose antes de mexer.
 - Cabelos: 87 itens × 92 malhas no doc do Jose (diferença não conferida).
 - Frentes não ligadas: sons/música, clima, avulsos.
+
+## Sandbox: figuras e envio (15/12, vindo de outro chat)
+1. **11 árvores** (`vegetacao.arvore_*`, PR #298 mesclado): figuras não geradas (LFS falhou; `figuras.html` parou em "skin não carregada: vehicle_carnormalshell"). Sem elas não aparecem na Sandbox. Fazer: main atualizada + `git lfs pull` → `node pipeline/figuras.mjs` (sem navegador: `PZ_CHROME` = Chrome do sistema).
+2. **Reenvio pela main** (risco do PR #296: envio das ações saiu de worktree, 1165 arquivos, pode haver versão velha). Depois do 1: `python plataforma/scripts/sandbox_modelos.py --paralelo 4`. Conferir os 198 que não subiram no envio da vegetação.
+3. **Animais** (worktree `wf_b6a4920e-bf0-1`, branch `claude/animais-corpo`, 1 commit local + merge da main pela metade, nada no GitHub): 38 podres, 74 esqueletos, 9 sem cabeça, cow_onhook como pose, M_body/F_body fora do painel. Falta: concluir merge → `validar` 0 erro + tsc/vitest → push, PR, CI verde, merge → `figuras.mjs` + envio à Sandbox. Dono: o chat dessa frente.
+
+## Ordem geral (quando o EP liberar a GPU)
+1. Figuras das árvores + reenvio pela main (item 1 e 2 acima; curto).
+2. Testar 1 id de cada grupo novo das frentes 15/12.
+3. Fila `fila-catalogo/` lote 01 → 31 (menor primeiro), `SEM_SUBIR=1`; copiar antes os 29 clipes prontos da stoic-spence.
+4. Animais: figuras + envio depois que o PR deles mesclar.
