@@ -75,7 +75,7 @@ Quem chega no site vem do Instagram, Facebook, TikTok ou YouTube: **não repetir
    - Arrastar imagens ou abrir a câmera no celular.
    - Até 10 imagens por post.
    - O navegador comprime para WebP (máx. 2048 px) antes de enviar, então print do F12 da Steam sobe em segundos.
-3. **Pouca coisa, bem-feita.** Sem chat, sem DM, sem seguidores, sem "karma" complicado na v1.
+3. **Pouca coisa, bem-feita.** Sem DM e sem seguidores. Chat público por salas desde 15/12 (pedido do Bruno).
 4. **Motivo para voltar:** resposta no seu tópico avisa você (sino no site; e-mail e Discord opcionais).
 5. **Tom do canal:** textos de interface curtos e com humor de sobrevivente. Exemplos:
    - estado vazio: "Nenhum sobrevivente postou aqui ainda. Seja o primeiro.";
@@ -92,7 +92,7 @@ Quem chega no site vem do Instagram, Facebook, TikTok ou YouTube: **não repetir
 | **Melhor resposta** | em "Dúvida", o autor marca a resposta que resolveu. Ela aparece logo abaixo da pergunta, com selo verde |
 | **Ordenar** | Em alta (votos + recência) · Novos · Top da semana · Sem resposta |
 | **Busca** | título e texto, em português e sem acento (Postgres full-text `portuguese` + `unaccent`), com filtro por categoria e build |
-| **Perfil** | avatar (do Discord ou Google), nome, bio curta, tópicos e comentários, data de entrada |
+| **Perfil** | foto (profissão do jogo, sorteada pelo nome se a pessoa não escolher, ou imagem enviada), nome, bio curta, tags, avaliação dos sobreviventes, tópicos e comentários, data de entrada |
 | **Editar e apagar** | o autor edita (fica "editado") e apaga o que é dele |
 | **Denunciar** | botão em todo post, com motivo. 3 denúncias escondem o post até um moderador ver |
 | **Links** | link do YouTube vira player leve; link da Steam ou do Workshop vira cartão |
@@ -162,7 +162,24 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 - **Sistema:** tamanho do banco e das imagens (× limite grátis), tarefas automáticas (última execução, falhas em 7 dias), logins em 24 h/7 d, último Short que virou tópico, erros de JavaScript no site, tabelas.
 - **Ajustes (só admin):** pausar a Comunidade (todos leem, só a equipe posta), fechar o cadastro, aviso no topo da Comunidade, webhook do Discord (fica só no banco; a tela mostra só "configurado"). Tudo vai para o log.
 - **Medição própria de visitas** (`src/lib/medidor.ts`, `componentes/medidor.tsx`): sem cookie e sem IP; o navegador guarda só um id aleatório (`mz-v`) e a sessão (`mz-s`, 30 min). Só em `manualzomboid.site`; não mede robôs, o dev, "não rastrear"/GPC nem as páginas do painel. Tabelas `acessos` e `eventos` sem acesso direto (só funções); apagadas em 400 dias (job `limpar-acessos`). Limite: 240 páginas e 120 eventos por hora por navegador.
-- **Sem chat por decisão** (lista "Não fazer"). Ofensas: denúncia + palavras bloqueadas + advertência/suspensão. Não há lista pronta de palavrões: o filtro é por trecho e pegaria palavras inocentes; a equipe adiciona o que aparecer.
+- **Chat:** aba própria no painel (mensagens, quem fala, salas, hora do dia, todas as mensagens em qualquer estado com publicar/ocultar/apagar) e, em Ajustes, fechar o chat e o intervalo entre mensagens (0 a 120 s).
+- Ofensas: denúncia + palavras bloqueadas + advertência/suspensão. Não há lista pronta de palavrões: o filtro é por trecho e pegaria palavras inocentes; a equipe adiciona o que aparecer.
+
+### Chat (15/12)
+`/comunidade/chat`, pedido do Bruno. Migração `20261215120000_chat.sql`.
+- Público, em tempo real (Supabase Realtime), salas **Geral**, **Ajuda** e **Jogar junto** (`?sala=`). Ler: qualquer pessoa. Escrever: com conta, pela função `enviar_chat`. "Quem está aqui" pelo Presence (não grava nada).
+- Regras no banco: até 500 caracteres; intervalo entre mensagens (padrão 3 s, Ajustes › chat); 20 por minuto; a mesma mensagem no máximo 2 vezes em 10 min; link só com conta de 1 dia; palavra bloqueada = vai para revisão; suspenso e Comunidade pausada ou chat fechado = só a equipe fala.
+- Denúncia em cada mensagem (alvo `m:<id>`); 3 denúncias = some do chat até a equipe ver. A equipe vê Ocultar/Apagar na própria sala. Mensagem tirada do ar some na hora para todos (`chat_remocoes`, limpa em 2 dias).
+- **Sem mensagem privada**: o público tem menores; tudo fica à vista da equipe.
+- Entra nas contas do painel (ativos, posts, ficha, limpar conta, conteúdo).
+
+### Foto, avaliação e tags do perfil (15/12)
+Pedido do Bruno. Migração `20261215130000_perfil_avaliacao_tags.sql`.
+- **Foto:** 24 ícones de profissão do jogo (`public/jogo/itens/profession_*.png`, lista em `src/lib/comunidade/avatares.ts`). Sem escolha, a conta ganha uma sorteada pelo nome (sempre a mesma, só na tela). Ou a pessoa envia uma imagem: recortada em quadrado de 256 px, WebP, sem EXIF, mesmo armazenamento das imagens dos posts. O banco (`definir_avatar`) aceita só esses dois tipos.
+- **Avaliar outro sobrevivente:** no perfil, nota de 1 a 5 estrelas + até 3 marcas (respeitoso, inteligente, prestativo, negativo; negativo não combina com respeitoso nem prestativo). Uma por pessoa (pode mudar ou tirar). Só conta com 1 dia ou mais; 30 avaliações novas por dia; ninguém se avalia.
+- **Tags** (calculadas na hora pelo banco, `tags_de`): Equipe · Pioneiro (100 primeiras contas) · Mais ativo (top 10 em 30 dias: tópico 3 pts, resposta 2, comentário de tierlist 1, voto 0,5, chat 0,2; mínimo 10) · Bem avaliado (média 4,5+ com 5+ notas) · Respeitoso / Inteligente / Prestativo (5+ marcas e metade ou mais de quem avaliou) · Negativo (5+ marcas e 40% ou mais).
+- **Destaques** na lateral da Comunidade: mais ativos e mais bem avaliados (3+ notas).
+- **Equipe:** a ficha do painel mostra avaliações recebidas e feitas (quem, nota, marcas, idade da conta) e apaga avaliação abusiva (vingança, combinada, conta falsa); fica no log.
 
 ### Login por nome de usuário e senha (14/12)
 - Pedido do Bruno: quem pegar o nome primeiro, fica. "Confirm email" **desligado** no Supabase (Authentication > Sign In / Providers > Email).
@@ -172,7 +189,7 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 - **Não religar "Confirm email"** sem antes trocar o login: o e-mail interno não recebe a confirmação e ninguém mais entraria.
 
 ### Não fazer (nem na v2)
-Chat, mensagem privada, voto negativo, seguidores, sub-fóruns criados por usuário, vídeo hospedado no site (só link do YouTube), áudio do jogo.
+Mensagem privada, voto negativo em post, seguidores, sub-fóruns criados por usuário, vídeo hospedado no site (só link do YouTube), áudio do jogo.
 
 ## 5. Comunidade — começo e moderação
 ### Para não nascer vazia

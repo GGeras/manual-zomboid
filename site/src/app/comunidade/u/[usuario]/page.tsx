@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Avatar } from '@/componentes/avatar'
 import { CartaoTopico } from '@/componentes/comunidade/cartao-topico'
 import { MinhaConta, Selos } from '@/componentes/comunidade/minha-conta'
+import { AvaliacaoSobrevivente } from '@/componentes/comunidade/perfil-social'
 import { notFound } from 'next/navigation'
 import { PreferenciaVoto } from '@/componentes/tierlist/preferencia'
 import { comunidade } from '@/lib/comunidade/dados'
@@ -33,6 +34,7 @@ export default async function PerfilPagina({ params }: { params: Promise<{ usuar
           <Selos selos={selosDe(numeros)} />
         </div>
       </header>
+      <AvaliacaoSobrevivente usuario={usuario} />
       <MinhaConta usuario={usuario} />
       <PreferenciaVoto usuario={usuario} />
       <h2 className="mt-8 px-1 text-lg font-extrabold">Tópicos</h2>
