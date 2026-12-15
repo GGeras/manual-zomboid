@@ -72,11 +72,11 @@ function CartaoComentario({ c, topico, nivel2 = false, podeMarcar = false, marca
   const [editando, setEditando] = useState(false)
   return (
     <article className={cx('rounded-xl border p-3.5 sm:p-4', c.melhor ? 'border-vivo/40 bg-vivo/[.04] shadow-[inset_3px_0_0_var(--color-vivo)]' : 'border-borda bg-chao')} aria-label={`Resposta de ${c.autor.usuario}`}>
-      {c.melhor && <p className="mb-2 inline-flex items-center gap-1.5 rounded-md bg-vivo px-2 py-0.5 font-mono text-[.66rem] font-extrabold uppercase text-noite"><Check className="size-3.5" />Melhor resposta</p>}
+      {c.melhor && <p className="mb-2 inline-flex items-center gap-1.5 rounded-md bg-vivo px-2 py-0.5 font-mono text-[.7rem] font-extrabold uppercase text-noite"><Check className="size-3.5" />Melhor resposta</p>}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[.8rem] text-apagado">
         <Link href={`/comunidade/u/${c.autor.usuario}`} className="inline-flex items-center gap-2 font-semibold text-osso-2 hover:text-osso"><Avatar perfil={c.autor} tamanho={22} />{c.autor.usuario}</Link>
-        {c.autor.usuario === topico.autor.usuario && <span className="rounded bg-alerta/15 px-1 font-mono text-[.6rem] font-extrabold uppercase text-alerta">autor</span>}
-        {c.autor.papel !== 'usuario' && <span className="rounded bg-vivo/15 px-1 font-mono text-[.6rem] font-extrabold uppercase text-vivo">{c.autor.papel === 'admin' ? 'canal' : 'mod'}</span>}
+        {c.autor.usuario === topico.autor.usuario && <span className="rounded bg-alerta/15 px-1 font-mono text-[.7rem] font-extrabold uppercase text-alerta">autor</span>}
+        {c.autor.papel !== 'usuario' && <span className="rounded bg-vivo/15 px-1 font-mono text-[.7rem] font-extrabold uppercase text-vivo">{c.autor.papel === 'admin' ? 'canal' : 'mod'}</span>}
         <span aria-hidden>·</span><Tempo iso={c.criadoEm} />{c.editadoEm && <span className="italic">(editado)</span>}
       </div>
       {editando ? <EditarComentario c={c} fechar={() => setEditando(false)} /> : <Markdown texto={c.corpo} className="mt-2" />}

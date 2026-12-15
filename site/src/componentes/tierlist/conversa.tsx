@@ -10,7 +10,7 @@ import type { ComentarioTier } from '@/lib/tierlist/tipos'
 import { cx } from '@/lib/util'
 import { Avatar } from '../avatar'
 import { Soco } from '../icones'
-import { Tempo } from '../comunidade/pecas'
+import { Denunciar, Tempo } from '../comunidade/pecas'
 
 const EntrarModal = dynamic(() => import('../entrar-modal').then((m) => m.EntrarModal), { ssr: false })
 const VAZIO: ComentarioTier[] = []
@@ -48,7 +48,7 @@ export function ConversaTierlist({ slug, servidor }: { slug: string; servidor: C
   return (
     <section aria-labelledby="conversa-titulo" className="mt-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="conversa-titulo" className="text-xl font-black tracking-tight">{total} {total === 1 ? 'comentário' : 'comentários'}</h2>
+        <h2 id="conversa-titulo" className="scroll-mt-20 text-xl font-black tracking-tight">{total} {total === 1 ? 'comentário' : 'comentários'}</h2>
         <Link href="/comunidade/tierlists/sugerir" className="text-sm font-bold text-alerta hover:underline">Tem ideia de tierlist nova? Sugira →</Link>
       </div>
       <div className="mt-4"><Escrever slug={slug} pai={null} /></div>
@@ -81,12 +81,12 @@ function Comentario({ c, slug, nivel2 = false }: { c: ComentarioTier; slug: stri
   }
   return (
     <article className="flex gap-3" aria-label={`Comentário de ${c.autor.usuario}`}>
-      <Link href={`/comunidade/u/${c.autor.usuario}`} className="shrink-0"><Avatar perfil={c.autor} tamanho={nivel2 ? 30 : 38} /></Link>
+      <Link href={`/comunidade/u/${c.autor.usuario}`} className="shrink-0" aria-label={`Perfil de ${c.autor.usuario}`}><Avatar perfil={c.autor} tamanho={nivel2 ? 30 : 38} /></Link>
       <div className="min-w-0 flex-1">
         <div className="rounded-2xl rounded-tl-md bg-chao px-3.5 py-2.5">
           <p className="flex flex-wrap items-center gap-x-2 text-[.8rem]">
             <Link href={`/comunidade/u/${c.autor.usuario}`} className="font-bold text-osso hover:underline">{c.autor.usuario}</Link>
-            {c.autor.papel !== 'usuario' && <span className="rounded bg-vivo/15 px-1 font-mono text-[.58rem] font-extrabold uppercase text-vivo">{c.autor.papel === 'admin' ? 'canal' : 'mod'}</span>}
+            {c.autor.papel !== 'usuario' && <span className="rounded bg-vivo/15 px-1 font-mono text-[.7rem] font-extrabold uppercase text-vivo">{c.autor.papel === 'admin' ? 'canal' : 'mod'}</span>}
           </p>
           <p className="mt-0.5 whitespace-pre-line break-words text-[.95rem] leading-relaxed text-osso-2">{c.corpo}</p>
         </div>
@@ -95,6 +95,7 @@ function Comentario({ c, slug, nivel2 = false }: { c: ComentarioTier; slug: stri
           <Apoio alvo={`tc:${c.id}`} apoios={c.apoios} />
           {!nivel2 && <button type="button" onClick={() => setRespondendo((r) => !r)} aria-expanded={respondendo} className="inline-flex h-8 items-center rounded-full px-2.5 font-bold text-osso-2 hover:bg-white/[.06] hover:text-osso">Responder</button>}
           {podeApagar && <button type="button" onClick={apagar} className="inline-flex h-8 items-center rounded-full px-2.5 font-bold text-apagado hover:bg-white/[.06] hover:text-sangue">Apagar</button>}
+          {conta?.usuario !== c.autor.usuario && <span className="ml-auto flex items-center"><Denunciar alvo={`tc:${c.id}`} /></span>}
         </div>
         {respondendo && <div className="mt-2"><Escrever slug={slug} pai={c.id} aoEnviar={() => setRespondendo(false)} autoFoco /></div>}
       </div>

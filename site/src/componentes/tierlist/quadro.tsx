@@ -6,9 +6,9 @@ import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { comunidadeAtiva } from '@/config/publico'
 import { mudar, useConta, useLocal } from '@/lib/comunidade/local'
-import { comVotoLocal, placar, quadro as montarQuadro, type LinhaPlacar } from '@/lib/tierlist/placar'
+import { comMudanca, comVotoLocal, placar, quadro as montarQuadro, type LinhaPlacar } from '@/lib/tierlist/placar'
 import { TIERS, type ItemTier, type Tier, type Tierlist, type Visibilidade, type VotoTier } from '@/lib/tierlist/tipos'
-import { cx } from '@/lib/util'
+import { cx, semAcento } from '@/lib/util'
 import { Jogo } from '../icones'
 import { Modal } from '../modal'
 
@@ -21,61 +21,143 @@ export function IconeItem({ item, tamanho = 40 }: { item: ItemTier; tamanho?: nu
   return <span aria-hidden className="grid place-items-center rounded-md bg-white/[.06] font-mono text-[.8rem] font-extrabold text-osso-2" style={{ width: tamanho * 0.8, height: tamanho * 0.8 }}>{ini}</span>
 }
 
+/** 1 ou 2 mãos: ícone de mão (desenho do site) + texto para leitor de tela */
+export function Maos({ n, className }: { n: 1 | 2; className?: string }) {
+  const mao = (x: number, esp = false) => (
+    <path key={x} transform={`translate(${x} 0)${esp ? ' scale(-1 1) translate(-11 0)' : ''}`} d="M3 10V4.6a1 1 0 0 1 2 0V9M5 9V3.4a1 1 0 0 1 2 0V9M7 9V3.8a1 1 0 0 1 2 0V9.5M9 9.5V6a1 1 0 0 1 2 0v4.5c0 2.6-1.8 4.5-4.3 4.5H6.3C4.5 15 3.4 14 2.6 12.6L1.2 10a1 1 0 0 1 1.7-1L3 10" />
+  )
+  return (
+    <span className={cx('inline-flex items-center', className)} title={n === 2 ? '2 mãos' : '1 mão'}>
+      <svg aria-hidden viewBox={n === 2 ? '0 0 24 16' : '0 0 12 16'} className={n === 2 ? 'h-3.5 w-[1.3rem]' : 'h-3.5 w-[.66rem]'} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+        {n === 2 ? [mao(0, true), mao(12)] : mao(0)}
+      </svg>
+      <span className="sr-only">{n === 2 ? '2 mãos' : '1 mão'}</span>
+    </span>
+  )
+}
+
+function Etiqueta({ e }: { e: NonNullable<ItemTier['etiqueta']> }) {
+  return <span className={cx('rounded px-1 font-mono text-[.7rem] font-extrabold tabular-nums', e.bom ? 'bg-vivo/15 text-vivo' : 'bg-sangue/15 text-sangue')}>{e.texto}</span>
+}
+
+const num = (v: number | undefined) => (v == null ? '—' : v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }))
+const LIMITE = 60
+
 export function QuadroTierlist({ t, votosServidor }: { t: Tierlist; votosServidor: VotoTier[] }) {
   const conta = useConta()
   const meus = useLocal((e) => e.tlVotos, VAZIO)
   const [aberto, setAberto] = useState<string | null>(null)
   const [nomesReais, setNomesReais] = useState<VotoTier[] | null>(null)
+  // placar lido agora + os votos da pessoa que ele já conta
+  const [fresco, setFresco] = useState<{ votos: VotoTier[]; contado: Record<string, Tier> } | null>(null)
 
   // modo real + logado: busca quem votou (view tierlist_votantes) e os próprios votos (para marcar "seu voto")
   useEffect(() => {
-    if (!comunidadeAtiva || !conta) return
+    if (!comunidadeAtiva || !conta) { setNomesReais(null); setFresco(null); return }
     let vivo = true
     import('@/lib/comunidade/cliente-real').then(async (r) => {
-      const [vs, mv] = await Promise.all([r.votantes(t.slug), r.meusVotos(t.slug)])
+      const [vs, mv, agora] = await Promise.all([r.votantes(t.slug), r.meusVotos(t.slug), r.placarAgora(t.slug)])
       if (!vivo) return
       setNomesReais(vs.map((v) => ({ item: v.item, tier: v.tier, usuario: v.usuario, criadoEm: v.criado_em })))
-      mudar((e) => { const tl = { ...e.tlVotos }; mv.forEach((v) => (tl[`${t.slug}::${v.item}`] = { tier: v.tier, anonimo: v.anonimo })); return { ...e, tlVotos: tl } })
+      setFresco({ votos: agora, contado: Object.fromEntries(mv.map((v) => [v.item, v.tier])) })
+      mudar((e) => { const tl = Object.fromEntries(Object.entries(e.tlVotos).filter(([k]) => !k.startsWith(`${t.slug}::`))); mv.forEach((v) => (tl[`${t.slug}::${v.item}`] = { tier: v.tier, anonimo: v.anonimo })); return { ...e, tlVotos: tl } })
     }).catch(() => {})
     return () => { vivo = false }
   }, [conta, t.slug])
 
   const votos = useMemo(() => {
-    // modo real: o servidor já contou o voto da pessoa; o local só substitui quando ela muda o voto nesta visita
-    if (comunidadeAtiva) return votosServidor
+    // modo real: parte do placar lido agora e aplica o que a pessoa mudou nesta visita
+    if (comunidadeAtiva) {
+      if (!fresco) return votosServidor
+      const agora = Object.fromEntries(Object.entries(meus).filter(([k]) => k.startsWith(`${t.slug}::`)).map(([k, v]) => [k.slice(t.slug.length + 2), v.tier]))
+      return comMudanca(fresco.votos, fresco.contado, agora)
+    }
     return comVotoLocal(votosServidor, meus, conta?.usuario ?? null, t.slug)
-  }, [votosServidor, meus, conta, t.slug])
+  }, [votosServidor, fresco, meus, conta, t.slug])
   const linhas = useMemo(() => placar(t.itens, votos), [t.itens, votos])
-  const q = useMemo(() => montarQuadro(linhas), [linhas])
-  const quem = comunidadeAtiva ? nomesReais : votos
+  const quem = useMemo(() => {
+    if (!comunidadeAtiva || !nomesReais) return comunidadeAtiva ? nomesReais : votos
+    return comVotoLocal(nomesReais, meus, conta?.usuario ?? null, t.slug) // o meu nome entra e sai na hora
+  }, [nomesReais, votos, meus, conta, t.slug])
   const linhaAberta = linhas.find((l) => l.item.id === aberto) ?? null
   const total = linhas.reduce((n, l) => n + l.votos, 0)
 
+  // filtro por tipo e busca (as oficiais têm centenas de itens)
+  const [grupo, setGrupo] = useState('todos')
+  const [busca, setBusca] = useState('')
+  const [visao, setVisao] = useState<'quadro' | 'tabela'>('quadro')
+  const [todos, setTodos] = useState(false)
+  const grande = Boolean(t.grupos?.length) || t.itens.length > 30
+  const filtradas = useMemo(() => {
+    const q = semAcento(busca.trim())
+    return linhas.filter((l) => (grupo === 'todos' || l.item.grupo === grupo) && (!q || semAcento(l.item.nome).includes(q)))
+  }, [linhas, grupo, busca])
+  const q = useMemo(() => montarQuadro(filtradas), [filtradas])
+  const nomeGrupo = (id?: string) => t.grupos?.find((g) => g.id === id)?.nome ?? ''
+  const semVotos = todos ? q.semVotos : q.semVotos.slice(0, LIMITE)
+
   return (
     <>
-      <div className="overflow-hidden rounded-2xl border border-borda bg-[#0f0f11]">
-        {q.tiers.map((linha) => (
-          <div key={linha.id} className="flex min-h-[5.2rem] border-b border-white/[.06] last:border-b-0">
-            <div className="flex w-16 shrink-0 flex-col items-center justify-center sm:w-24" style={{ background: `color-mix(in srgb, ${linha.cor} 16%, #0f0f11)`, boxShadow: `inset -3px 0 0 ${linha.cor}` }}>
-              <span className="titulo text-3xl sm:text-4xl" style={{ color: linha.cor }}>{linha.id}</span>
-              <span className="mt-0.5 hidden px-1 text-center text-[.62rem] font-semibold leading-tight text-osso-2 sm:block">{linha.frase}</span>
+      {grande && (
+        <div className="mb-3 grid gap-2.5">
+          {t.grupos && t.grupos.length > 1 && (
+            <div role="group" aria-label="Tipo" className="trilho flex gap-1.5 overflow-x-auto py-1 sm:flex-wrap">
+              {[{ id: 'todos', nome: 'Todos' }, ...t.grupos].map((g) => {
+                const n = g.id === 'todos' ? linhas.length : linhas.filter((l) => l.item.grupo === g.id).length
+                return (
+                  <button key={g.id} type="button" aria-pressed={grupo === g.id} onClick={() => { setGrupo(g.id); setTodos(false) }}
+                    className={cx('min-h-9 shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors', grupo === g.id ? 'border-alerta/60 bg-alerta/10 text-osso' : 'border-white/10 text-osso-2 hover:border-white/25 hover:text-osso')}>
+                    {g.nome} <span className="font-mono text-xs text-apagado">{n}</span>
+                  </button>
+                )
+              })}
             </div>
-            <ul className="flex flex-1 flex-wrap content-center gap-2 p-2.5">
-              {linha.itens.map((l) => <li key={l.item.id}><Peca l={l} meu={meus[`${t.slug}::${l.item.id}`]?.tier} cor={linha.cor} abrir={() => setAberto(l.item.id)} /></li>)}
-              {linha.itens.length === 0 && <li className="self-center px-2 text-xs text-apagado">ninguém aqui (ainda)</li>}
-            </ul>
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <input type="search" value={busca} onChange={(e) => { setBusca(e.target.value); setTodos(false) }} placeholder={`Buscar entre ${linhas.length} itens`} aria-label="Buscar item" className="campo !min-h-10 min-w-0 flex-1 text-sm" />
+            <div role="group" aria-label="Visão" className="flex rounded-xl bg-white/[.04] p-1">
+              {(['quadro', 'tabela'] as const).map((v) => (
+                <button key={v} type="button" aria-pressed={visao === v} onClick={() => setVisao(v)} className={cx('rounded-lg px-3 py-1.5 text-sm font-bold', visao === v ? 'bg-chao-2 text-osso shadow' : 'text-osso-2 hover:text-osso')}>{v === 'quadro' ? 'Quadro' : 'Tabela'}</button>
+              ))}
+            </div>
           </div>
-        ))}
-        {q.semVotos.length > 0 && (
-          <div className="flex min-h-[4.5rem] border-t border-dashed border-white/10 bg-black/20">
-            <div className="flex w-16 shrink-0 items-center justify-center text-center font-mono text-[.6rem] font-extrabold uppercase leading-tight text-apagado sm:w-24">sem<br />votos</div>
-            <ul className="flex flex-1 flex-wrap content-center gap-2 p-2.5">
-              {q.semVotos.map((l) => <li key={l.item.id}><Peca l={l} meu={meus[`${t.slug}::${l.item.id}`]?.tier} cor="#8f8875" abrir={() => setAberto(l.item.id)} /></li>)}
-            </ul>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
+
+      {visao === 'tabela' ? (
+        <TabelaTier t={t} linhas={filtradas} meus={meus} grupo={grupo} nomeGrupo={nomeGrupo} abrir={setAberto} />
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-borda bg-[#0f0f11]">
+          {q.tiers.map((linha) => (
+            <div key={linha.id} className="flex min-h-[3.4rem] border-b border-white/[.06] last:border-b-0 sm:min-h-[5.2rem]">
+              <div className="flex w-16 shrink-0 flex-col items-center justify-center sm:w-24" style={{ background: `color-mix(in srgb, ${linha.cor} 16%, #0f0f11)`, boxShadow: `inset -3px 0 0 ${linha.cor}` }}>
+                <span className="titulo text-3xl sm:text-4xl" style={{ color: linha.cor }}>{linha.id}</span>
+                <span className="mt-0.5 hidden px-1 text-center text-[.7rem] font-semibold leading-tight text-osso-2 sm:block">{linha.frase}</span>
+              </div>
+              <ul className="flex flex-1 flex-wrap content-center gap-2 p-2.5">
+                {linha.itens.map((l) => <li key={l.item.id}><Peca l={l} meu={meus[`${t.slug}::${l.item.id}`]?.tier} cor={linha.cor} abrir={() => setAberto(l.item.id)} /></li>)}
+                {linha.itens.length === 0 && <li className="self-center px-2 text-xs text-apagado">ninguém aqui (ainda)</li>}
+              </ul>
+            </div>
+          ))}
+          {q.semVotos.length > 0 && (
+            <div className="flex min-h-[4.5rem] border-t border-dashed border-white/10 bg-black/20">
+              <div className="flex w-16 shrink-0 flex-col items-center justify-center text-center font-mono text-[.7rem] font-extrabold uppercase leading-tight text-apagado sm:w-24">sem<br />votos<span className="mt-1 text-[.7rem] text-osso-2">{q.semVotos.length}</span></div>
+              <div className="flex-1 p-2.5">
+                <ul className="flex flex-wrap content-center gap-2">
+                  {semVotos.map((l) => <li key={l.item.id}><Peca l={l} meu={meus[`${t.slug}::${l.item.id}`]?.tier} cor="#8f8875" abrir={() => setAberto(l.item.id)} /></li>)}
+                </ul>
+                {q.semVotos.length > semVotos.length && (
+                  <button type="button" onClick={() => setTodos(true)} className="mt-3 w-full rounded-xl border border-dashed border-white/15 py-2.5 text-sm font-semibold text-osso-2 hover:border-white/30 hover:text-osso">Mostrar todos ({q.semVotos.length})</button>
+                )}
+              </div>
+            </div>
+          )}
+          {filtradas.length === 0 && <p className="p-6 text-center text-sm text-apagado">Nada com esse nome{grupo !== 'todos' ? ` em ${nomeGrupo(grupo)}` : ''}.</p>}
+        </div>
+      )}
       <p className="mt-3 text-sm text-apagado">{total.toLocaleString('pt-BR')} votos · a média decide a linha · votação aberta, sem data pra acabar. <span className="text-osso-2">Toque num item para votar.</span></p>
+      {t.fonte && <p className="mt-1 text-xs text-apagado">Números e textos: {t.fonte}.</p>}
 
       <Modal aberto={Boolean(linhaAberta)} fechar={() => setAberto(null)} titulo={linhaAberta?.item.nome ?? ''} largura="max-w-xl">
         {linhaAberta && <PainelVoto t={t} l={linhaAberta} quem={quem} fechar={() => setAberto(null)} />}
@@ -84,16 +166,75 @@ export function QuadroTierlist({ t, votosServidor }: { t: Tierlist; votosServido
   )
 }
 
+function TabelaTier({ t, linhas, meus, grupo, nomeGrupo, abrir }: { t: Tierlist; linhas: LinhaPlacar[]; meus: Record<string, { tier: Tier } | undefined>; grupo: string; nomeGrupo: (id?: string) => string; abrir: (id: string) => void }) {
+  const cols = t.colunas ?? []
+  const [ordem, setOrdem] = useState<{ col: string; desc: boolean }>({ col: 'tier', desc: true })
+  const valor = (l: LinhaPlacar, col: string) => (col === 'tier' ? l.media ?? -1 : col === 'votos' ? l.votos : col === 'nome' ? 0 : l.item.valores?.[col] ?? -Infinity)
+  const ord = [...linhas].sort((a, b) => {
+    if (ordem.col === 'nome') return (ordem.desc ? -1 : 1) * a.item.nome.localeCompare(b.item.nome)
+    return (ordem.desc ? -1 : 1) * (valor(a, ordem.col) - valor(b, ordem.col)) || a.item.nome.localeCompare(b.item.nome)
+  })
+  const cab = (col: string, rotulo: string, num = true) => (
+    <th scope="col" aria-sort={ordem.col === col ? (ordem.desc ? 'descending' : 'ascending') : undefined} className={cx('whitespace-nowrap px-2.5 py-2 font-semibold', num && 'text-right')}>
+      <button type="button" onClick={() => setOrdem((o) => ({ col, desc: o.col === col ? !o.desc : col !== 'nome' }))} className="hover:text-osso">
+        {rotulo}{ordem.col === col ? (ordem.desc ? ' ↓' : ' ↑') : ''}
+      </button>
+    </th>
+  )
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-borda bg-[#0f0f11]">
+      <table className="w-full min-w-[36rem] text-sm">
+        <thead className="border-b border-white/[.08] text-left text-xs text-osso-2">
+          <tr>{cab('nome', 'Item', false)}{grupo === 'todos' && t.grupos && <th scope="col" className="px-2.5 py-2 font-semibold">Tipo</th>}{cols.map((c) => cab(c.id, c.rotulo))}{cab('tier', 'Comunidade')}{cab('votos', 'Votos')}<th scope="col" className="px-2.5 py-2 text-right font-semibold">Seu voto</th></tr>
+        </thead>
+        <tbody>
+          {ord.map((l) => {
+            const meu = meus[`${t.slug}::${l.item.id}`]?.tier
+            const cor = (tier: Tier | null | undefined) => TIERS.find((x) => x.id === tier)?.cor
+            return (
+              <tr key={l.item.id} className="border-b border-white/[.05] last:border-b-0 hover:bg-white/[.03]">
+                <td className="px-2.5 py-1.5">
+                  <button type="button" onClick={() => abrir(l.item.id)} aria-haspopup="dialog" className="flex items-center gap-2.5 text-left font-semibold text-osso hover:underline">
+                    <span className="grid size-8 shrink-0 place-items-center"><IconeItem item={l.item} /></span>{l.item.nome}
+                  </button>
+                </td>
+                {grupo === 'todos' && t.grupos && <td className="whitespace-nowrap px-2.5 text-xs text-apagado">{nomeGrupo(l.item.grupo)}</td>}
+                {cols.map((c) => (
+                  <td key={c.id} className="whitespace-nowrap px-2.5 text-right font-mono tabular-nums text-osso-2">
+                    {c.id === 'maos' && l.item.maos ? <Maos n={l.item.maos} /> : (c.id === 'custo' || c.id === 'pontos') && l.item.etiqueta ? <Etiqueta e={l.item.etiqueta} /> : num(l.item.valores?.[c.id])}
+                  </td>
+                ))}
+                <td className="px-2.5 text-right"><span className="titulo text-lg" style={{ color: cor(l.tier) }}>{l.tier ?? '—'}</span></td>
+                <td className="px-2.5 text-right font-mono tabular-nums text-apagado">{l.votos}</td>
+                <td className="px-2.5 text-right">
+                  <button type="button" onClick={() => abrir(l.item.id)} className={cx('rounded-lg border px-2.5 py-1 text-xs font-bold', meu ? 'text-noite' : 'border-white/15 text-osso-2 hover:border-white/30')} style={meu ? { background: cor(meu), borderColor: cor(meu) } : undefined}>{meu ?? 'Votar'}</button>
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+      {ord.length === 0 && <p className="p-6 text-center text-sm text-apagado">Nada encontrado.</p>}
+    </div>
+  )
+}
+
 function Peca({ l, meu, cor, abrir }: { l: LinhaPlacar; meu?: Tier; cor: string; abrir: () => void }) {
   return (
     // nome acessível = o texto visível (nome, votos, "você: X") + o que só o leitor de tela precisa (tier e a ação)
     <button type="button" onClick={abrir} aria-haspopup="dialog"
-      className="group relative flex w-[5.6rem] flex-col items-center gap-1.5 rounded-xl border border-white/[.08] bg-chao px-1.5 pb-2 pt-2.5 text-center transition-all hover:-translate-y-0.5 hover:border-white/25 sm:w-[6.4rem]"
+      className="group relative flex w-[6.2rem] flex-col items-center gap-1 rounded-xl border border-white/[.08] bg-chao px-1.5 pb-2 pt-2.5 text-center transition-all hover:-translate-y-0.5 hover:border-white/25 sm:w-[6.8rem]"
       style={{ boxShadow: meu ? `0 0 0 1.5px ${cor}` : undefined }}>
       <span className="grid size-10 place-items-center"><IconeItem item={l.item} /></span>
       <span className="line-clamp-2 text-[.72rem] font-bold leading-tight text-osso">{l.item.nome}</span>
-      <span className="font-mono text-[.6rem] font-extrabold tabular-nums text-apagado">{l.votos} {l.votos === 1 ? 'voto' : 'votos'}</span>
-      {meu && <span className="absolute -right-1.5 -top-1.5 rounded-md px-1 font-mono text-[.58rem] font-extrabold text-noite" style={{ background: TIERS.find((x) => x.id === meu)!.cor }}>você: {meu}</span>}
+      {(l.item.maos || l.item.etiqueta) && (
+        <span className="flex items-center gap-1.5 text-osso-2">{l.item.maos && <Maos n={l.item.maos} />}{l.item.etiqueta && <Etiqueta e={l.item.etiqueta} />}</span>
+      )}
+      {l.item.resumo && l.item.resumo.length > 0 && !l.item.etiqueta && (
+        <span className="font-mono text-[.7rem] leading-tight text-osso-2">{l.item.resumo.join(' · ')}</span>
+      )}
+      <span className="font-mono text-[.7rem] font-extrabold tabular-nums text-apagado">{l.votos} {l.votos === 1 ? 'voto' : 'votos'}</span>
+      {meu && <span className="absolute -right-1.5 -top-1.5 rounded-md px-1 font-mono text-[.7rem] font-extrabold text-noite" style={{ background: TIERS.find((x) => x.id === meu)!.cor }}>você: {meu}</span>}
       <span className="sr-only">{l.tier ? `, tier ${l.tier}` : ''}. Votar</span>
     </button>
   )
@@ -141,23 +282,25 @@ function PainelVoto({ t, l, quem, fechar }: { t: Tierlist; l: LinhaPlacar; quem:
       <div className="flex items-center gap-3.5">
         <span className="grid size-14 shrink-0 place-items-center rounded-xl border border-white/10 bg-chao"><IconeItem item={l.item} tamanho={52} /></span>
         <div className="min-w-0">
-          <p className="hud text-[.62rem] text-apagado">{t.titulo}</p>
+          <p className="hud text-[.7rem] text-apagado">{t.titulo}</p>
           <h2 className="truncate text-xl font-black tracking-tight">{l.item.nome}</h2>
           <p className="text-sm text-osso-2">{l.tier ? <>A comunidade diz <b style={{ color: TIERS.find((x) => x.id === l.tier)!.cor }}>{l.tier}</b> · {l.votos} votos</> : 'Ninguém votou ainda. Seja o primeiro.'}</p>
         </div>
       </div>
 
+      <FichaItem item={l.item} />
+
       {/* distribuição dos votos */}
       <div className="mt-5 grid grid-cols-6 items-end gap-1.5" aria-label="Votos por tier">
         {TIERS.map((x) => (
           <div key={x.id} className="flex flex-col items-center gap-1">
-            <span className="font-mono text-[.62rem] font-bold tabular-nums text-apagado">{l.porTier[x.id]}</span>
+            <span className="font-mono text-[.7rem] font-bold tabular-nums text-apagado">{l.porTier[x.id]}</span>
             <span className="w-full rounded-t-sm" style={{ height: `${6 + (l.porTier[x.id] / maior) * 46}px`, background: x.cor, opacity: l.tier === x.id ? 1 : 0.45 }} />
           </div>
         ))}
       </div>
 
-      <h3 className="hud mt-6 text-[.68rem] text-osso-2">{meu ? 'Seu voto (pode mudar quando quiser)' : 'Seu voto'}</h3>
+      <h3 className="hud mt-6 text-[.7rem] text-osso-2">{meu ? 'Seu voto (pode mudar quando quiser)' : 'Seu voto'}</h3>
       <div className="mt-2.5 grid grid-cols-6 gap-1.5">
         {TIERS.map((x) => (
           <button key={x.id} type="button" onClick={() => votar(x.id)} aria-pressed={meu?.tier === x.id}
@@ -185,7 +328,7 @@ function PainelVoto({ t, l, quem, fechar }: { t: Tierlist; l: LinhaPlacar; quem:
       {meu && <button type="button" onClick={() => votar(null)} className="mt-3 text-xs font-semibold text-apagado hover:text-sangue">Tirar meu voto</button>}
       {erro && <p role="alert" className="mt-2 text-sm text-sangue">{erro}</p>}
 
-      <h3 className="hud mt-7 text-[.68rem] text-osso-2">Quem votou</h3>
+      <h3 className="hud mt-7 text-[.7rem] text-osso-2">Quem votou</h3>
       {!conta ? (
         <button type="button" onClick={() => setEntrar(true)} className="mt-2.5 w-full rounded-xl border border-dashed border-white/15 p-4 text-sm text-osso-2 hover:border-white/30">Entre para ver quem votou em cada tier.</button>
       ) : quem == null ? (
@@ -203,6 +346,41 @@ function PainelVoto({ t, l, quem, fechar }: { t: Tierlist; l: LinhaPlacar; quem:
         </div>
       )}
       {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para votar e ver quem votou, entre ou crie sua conta." />}
+    </div>
+  )
+}
+
+/** o que o jogo diz do item: descrição, números, traços que vêm junto e receitas */
+function FichaItem({ item }: { item: ItemTier }) {
+  if (!item.ficha?.length && !item.texto) return null
+  return (
+    <div className="mt-4 grid gap-3 rounded-xl border border-white/[.07] bg-white/[.02] p-3.5">
+      {item.texto && <p className="whitespace-pre-line text-sm leading-relaxed text-osso-2">{item.texto}</p>}
+      {item.ficha && item.ficha.length > 0 && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+          {item.ficha.map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="text-apagado">{k}</dt>
+              <dd className="font-semibold text-osso">{k === 'Mãos' && item.maos ? <span className="inline-flex items-center gap-1.5"><Maos n={item.maos} />{v}</span> : v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {item.tracos && item.tracos.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5" aria-label="Traços que vêm junto">
+          {item.tracos.map((x) => (
+            <li key={x.nome} className="inline-flex items-center gap-1.5 rounded-lg bg-white/[.05] py-1 pl-1 pr-2.5 text-xs font-semibold text-osso-2">
+              {x.icone && <Jogo nome={`itens/${x.icone}`} tamanho={18} alt="" />}{x.nome}
+            </li>
+          ))}
+        </ul>
+      )}
+      {item.lista && item.lista.length > 0 && (
+        <details className="text-sm">
+          <summary className="cursor-pointer font-semibold text-osso-2 hover:text-osso">Receitas que já começa sabendo ({item.lista.length} com nome no jogo)</summary>
+          <p className="mt-1.5 text-xs leading-relaxed text-apagado">{item.lista.join(' · ')}</p>
+        </details>
+      )}
     </div>
   )
 }

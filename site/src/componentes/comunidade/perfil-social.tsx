@@ -33,7 +33,7 @@ export function Tags({ tags }: { tags: string[] }) {
     <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Tags">
       {tags.filter((t) => TAGS[t]).map((t) => {
         const { nome, cor, dica } = TAGS[t]
-        return <li key={t} title={dica} className="rounded-md px-2 py-0.5 font-mono text-[.66rem] font-extrabold uppercase tracking-wide" style={{ color: cor, background: `${cor}14`, boxShadow: `inset 0 0 0 1px ${cor}40` }}>{nome}</li>
+        return <li key={t} title={dica} className="rounded-md px-2 py-0.5 font-mono text-[.7rem] font-extrabold uppercase tracking-wide" style={{ color: cor, background: `${cor}14`, boxShadow: `inset 0 0 0 1px ${cor}40` }}>{nome}</li>
       })}
     </ul>
   )
@@ -210,7 +210,7 @@ export function EscolherFoto() {
         </div>
       </div>
       <p className="text-xs text-apagado">Ou escolha uma profissão do jogo:</p>
-      <ul className="grid grid-cols-8 gap-1.5 sm:grid-cols-12">
+      <ul className="grid grid-cols-6 gap-1.5 sm:grid-cols-12">
         {AVATARES.map((url, i) => {
           const escolhida = (atual ?? avatarPadrao(conta.usuario)) === url
           return (

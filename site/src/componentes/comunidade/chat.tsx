@@ -167,20 +167,22 @@ export function Chat({ sala }: { sala: Sala }) {
               const junto = anterior && anterior.usuario === m.usuario && +new Date(m.criado_em) - +new Date(anterior.criado_em) < 5 * 60_000
               const minha = conta?.usuario === m.usuario
               return (
-                <li key={m.id} className={cx('group relative flex gap-3 rounded-lg px-2 hover:bg-white/[.03]', junto ? 'py-0.5' : 'mt-2 py-1.5')}>
+                <li key={m.id} className={cx('group relative flex gap-3 rounded-lg px-2 hover:bg-white/[.03]', ehEquipe && '[@media(hover:none)]:flex-wrap', junto ? 'py-0.5' : 'mt-2 py-1.5')}>
                   <div className="w-8 shrink-0">{!junto && <Link href={`/comunidade/u/${m.usuario}`} aria-label={`Perfil de ${m.usuario}`}><Avatar perfil={{ usuario: m.usuario, avatar: m.avatar ?? null, papel: m.papel }} tamanho={32} /></Link>}</div>
                   <div className="min-w-0 flex-1">
                     {!junto && (
                       <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
                         <button type="button" onClick={() => mencionar(m.usuario)} title="Mencionar" className={cx('font-bold hover:underline', minha ? 'text-vivo' : 'text-osso')}>{m.usuario}</button>
-                        {m.papel !== 'usuario' && <span className="rounded border border-alerta/40 px-1 font-mono text-[10px] font-bold uppercase tracking-wider text-alerta">equipe</span>}
+                        {m.papel !== 'usuario' && <span className="rounded border border-alerta/40 px-1 font-mono text-[.7rem] font-bold uppercase tracking-wider text-alerta">equipe</span>}
                         <Tempo iso={m.criado_em} className="text-xs text-apagado" />
                       </p>
                     )}
                     <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-osso-2">{m.texto}</p>
                   </div>
                   {conta && (
-                    <div className="absolute -top-3 right-2 hidden items-center gap-0.5 rounded-full border border-borda bg-[#141416] px-1 shadow-lg group-focus-within:flex group-hover:flex">
+                    <div className={cx('absolute -top-3 right-2 hidden items-center gap-0.5 rounded-full border border-borda bg-[#141416] px-1 shadow-lg group-focus-within:flex group-hover:flex',
+                      // tela de toque não tem "passar o mouse": as ações ficam sempre à vista, na linha da mensagem
+                      '[@media(hover:none)]:static [@media(hover:none)]:flex [@media(hover:none)]:shrink-0 [@media(hover:none)]:self-start [@media(hover:none)]:border-transparent [@media(hover:none)]:bg-transparent [@media(hover:none)]:px-0 [@media(hover:none)]:shadow-none', ehEquipe && '[@media(hover:none)]:basis-full [@media(hover:none)]:pl-9')}>
                       {!minha && <Denunciar alvo={`m:${m.id}`} />}
                       {ehEquipe && <>
                         <button type="button" onClick={() => moderar(m.id, 'ocultar')} className="h-8 rounded-full px-2.5 text-xs font-semibold text-apagado hover:bg-white/[.06] hover:text-osso">Ocultar</button>
