@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-15 · bruno (Claude) · Fila de prévias do catálogo: render do catálogo inteiro (stoic-spence, ~26 h) parado; 2628 itens sem prévia na Central em 20 lotes (`fila-catalogo/`, `rodar_fila.sh`), anotação em `renders-pendentes.md`. Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · EP48: primeira prévia (360p, voz Piper, 36 s) entregue ao Bruno para análise; tempos da voz aplicados no cfg pelo previa.bat. Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · Sandbox: **vegetação colocável** — 11 árvores por espécie (`vegetacao.arvore_*`), 56 culturas da horta (`vegetacao.plantio_*`, seletor Estado: saudável/doente/morrendo/morta/pisoteada × estágio) e 9 grupos de folhas em pé (`VEG3D`: arbustos, canteiros, folhagens, ornamentais, jardinagem, plantas baixas, tocos; seletor Desenho = 1 sprite do tileset) no grupo Natureza; placa cruzada com o sprite do jogo (regra 14), igual no vídeo (`cena.js` pecaDeCodigo/spriteVegetal) e na Sandbox (`modelos.ts` cruzadaVegetal, `tiles/vegetacao.json` no upload). Por quê: Bruno (catálogo existe para a Sandbox).
 - 2026-12-15 · jose (Claude) · Divisão de serviços Jose × Bruno registrada (`COLABORACAO.md` seção 2, `CLAUDE.md` seção 8): sem GPU = Jose, com GPU = Bruno. Por quê: Bruno.
