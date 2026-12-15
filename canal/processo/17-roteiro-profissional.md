@@ -19,6 +19,20 @@ com as regras de take (`canal/qualidade-de-take.md`). Não repete regra: aponta 
 | Regra prática | o que fazer | 1 frase, no imperativo |
 | Fecho | pergunta + pedido de envio | pergunta que tem resposta curta; "manda pra quem…" ligado ao tema |
 
+## 2a. Receita do v1: o primeiro rascunho já sai completo (Bruno 15/12, lição do EP49)
+O EP49 saiu do rascunho v4 com 6 falas (~20 s), câmera fixa, uma modal e pose parada, e só chegou ao final (13 falas, ~78 s) depois de 4 rodadas. O que mudou entre os dois vale desde o **v1**:
+
+1. **Pesquisar o sistema inteiro, não só o fato da pauta.** Ler no código a função que decide o tema (EP49: `Bobber.lua` inteiro: sorteio, espera, horário, clima, distância, margem, janela de pesca) e listar tudo que liga, desliga ou multiplica o resultado. Fato novo é validado antes do roteiro (`CLAUDE.md` seção 3). A pauta dá o tema, não o tamanho. (No v4, "uma ideia só, para não abrir duas" deixou o vídeo curto e o gancho errado.)
+2. **3 a 4 blocos de informação**, cada um com 2 a 4 falas no padrão regra → número → consequência (EP49: chance · espera · o que apaga · distância). O tema central continua um só (`11-…` seção 2): os blocos são partes do mesmo sistema. A dica que não cabe vai para "Ideias para outros vídeos".
+3. **Câmera própria em cada fala:** coluna `câmera` na folha (seção 4). Variar entre aberta do lugar, plano médio, perto do objeto do assunto, de cima (distância e área) e chegar ou abrir durante a fala. A mesma câmera em duas falas seguidas só vale se a segunda chega ou abre.
+4. **O cenário mostra a condição falada:** dentro do lugar aprovado, 2 a 4 pontos ou estados (EP49: ponta do píer, praia, frio com neve velha, neblina do jogo). Luz e clima mudam quando a fala muda a condição, sempre por corte com motivo ou transição (`qualidade-de-take.md` 1 e 3a). A luz de base é a hora e o clima que a própria dica recomenda.
+5. **Ação do tema, do jogo:** sem o clipe do tema no catálogo, importar do jogo já no v1 (regra 14; EP49: `Bob_Fishing*.x`), não pose parada. O item da ação vai preso à mão como o jogo prende (attachment de `models_weapons.txt`).
+6. **Modal em toda fala com item, número, quantidade ou estado**, sempre `Q.bloco` (`qualidade-de-take.md` seção 4, "Modal (padrão Q.bloco)"); 1 ou 2 de nível A.
+7. **Ritmo em blocos desde o v1:** `pausas` no `epNN.ep.json` (~1,1 s entre blocos, ~0,75 s dentro); o `roteiro` do ElevenLabs com um parágrafo por bloco.
+8. **Objetos do nicho em volta da ação:** 4 ou mais, em escala real (EP49: caixa de anzóis, isca, peixes do jogo, barril de chuva, lampião).
+
+Duração continua consequência do conteúdo, nunca meta (`regras-conteudo-redes.md` seção 2). Com a receita, o v1 costuma dar 60 a 80 s; v1 abaixo de 45 s = conferir se faltou bloco.
+
 ## 3. Abertura nova: `aberturaFogueira`, "Noite na mata" (abertura padrão desde 14/12, decisão do Bruno)
 - **Ideia:** no apocalipse, quem lê o manual passa a noite vivo. 2 s, só ambientação: ninguém age.
 - **Cenário:** `cenario.sb_acampamentoMata` (aprovado), noite pelo mapa de luz do jogo (`luzmapa.js`): clarão só do fogo e dos lampiões, relâmpago ao longe, neblina leve. Abrigo coberto e objetos do catálogo (gerador, caixa térmica, rádio, rifle, taco, mala, carros queimados, mais árvores).
@@ -53,7 +67,8 @@ Uma linha por frase. Colunas, nesta ordem:
 |---|---|
 | # | número da frase |
 | fala | texto da narração |
-| take | lugar, enquadramento e a ação do personagem: clipe do catálogo pelo nome, ou `sem ação: <motivo>` |
+| take | lugar (ponto ou estado do cenário) e a ação do personagem: clipe do catálogo pelo nome, ou `sem ação: <motivo>` |
+| câmera | enquadramento e movimento (aberta, média, perto de X, de cima, chega, abre); muda a cada fala (seção 2a) |
 | transição | como o corpo sai do take anterior: `mistura`, `passagem`, `deslocamento`, `giro` ou `corte` (`qualidade-de-take.md` 3a) |
 | luz | a fonte acesa e o que ela destaca neste take |
 | objetos 3D | id do catálogo de cada objeto em cena e a superfície onde está apoiado; marcar as variações do nicho |
@@ -71,8 +86,8 @@ Regras de preenchimento:
 - **Catálogo:** conferir id e etapa no dia (`catalogo_aviso.py --aprovados <categoria>`). Item não aprovado é marcado com `*` e listado em "Precisa do ok do Jose".
 
 ## 5. Custo-benefício
-- Um lugar por vídeo, aprovado para o nicho (`cenario_para.py`). Trocar de lugar só se a fala pedir.
-- Reusar objeto, clipe e modal aprovados. Criar algo novo só quando a virada do vídeo depende dele.
+- Um lugar por vídeo, aprovado para o nicho (`cenario_para.py`). Trocar de lugar só se a fala pedir. A variação vem de pontos, estados e câmeras dentro dele (seção 2a).
+- Reusar objeto, clipe e modal aprovados. Criar algo novo quando o tema depende dele (clipe do tema, item da ação), já no v1.
 - Um lote de ajustes por prévia, com o tempo de cada um. Final uma vez.
 
 ## 6. Conferência antes da prévia
@@ -81,3 +96,4 @@ Regras de preenchimento:
 3. Toda frase tem take, e todo item, número e estado falado está na tela?
 4. O fecho pede resposta curta e envio?
 5. Os 7 portões de `canal/qualidade-de-take.md` seção 6 (luz, objetos, ação, transição, modais, identidade, inspeção).
+6. A receita do v1 (seção 2a): 3 ou mais blocos de informação, câmera mudando a cada fala, cenário mostrando cada condição falada, ação do tema do jogo, `pausas` por bloco.
