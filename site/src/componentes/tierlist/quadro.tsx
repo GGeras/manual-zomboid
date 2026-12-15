@@ -8,6 +8,7 @@ import { comunidadeAtiva } from '@/config/publico'
 import { mudar, useConta, useLocal } from '@/lib/comunidade/local'
 import { comMudanca, comVotoLocal, placar, quadro as montarQuadro, type LinhaPlacar } from '@/lib/tierlist/placar'
 import { TIERS, type ItemTier, type Tier, type Tierlist, type Visibilidade, type VotoTier } from '@/lib/tierlist/tipos'
+import type { FichaTier } from '@/lib/tierlist/jogo'
 import { cx, semAcento } from '@/lib/util'
 import { Jogo } from '../icones'
 import { Modal } from '../modal'
@@ -43,7 +44,7 @@ function Etiqueta({ e }: { e: NonNullable<ItemTier['etiqueta']> }) {
 const num = (v: number | undefined) => (v == null ? '—' : v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }))
 const LIMITE = 60
 
-export function QuadroTierlist({ t, votosServidor }: { t: Tierlist; votosServidor: VotoTier[] }) {
+export function QuadroTierlist({ t, votosServidor, fichaSobDemanda = false }: { t: Tierlist; votosServidor: VotoTier[]; fichaSobDemanda?: boolean }) {
   const conta = useConta()
   const meus = useLocal((e) => e.tlVotos, VAZIO)
   const [aberto, setAberto] = useState<string | null>(null)
@@ -157,7 +158,7 @@ export function QuadroTierlist({ t, votosServidor }: { t: Tierlist; votosServido
       {t.fonte && <p className="mt-1 text-xs text-apagado">Números e textos: {t.fonte}.</p>}
 
       <Modal aberto={Boolean(linhaAberta)} fechar={() => setAberto(null)} titulo={linhaAberta?.item.nome ?? ''} largura="max-w-xl">
-        {linhaAberta && <PainelVoto t={t} l={linhaAberta} fechar={() => setAberto(null)} avisar={setAviso} />}
+        {linhaAberta && <PainelVoto t={t} l={linhaAberta} fechar={() => setAberto(null)} avisar={setAviso} sobDemanda={fichaSobDemanda} />}
       </Modal>
     </>
   )
@@ -238,7 +239,7 @@ const Peca = memo(function Peca({ l, meu, cor, abrir }: { l: LinhaPlacar; meu?: 
   )
 })
 
-function PainelVoto({ t, l, fechar, avisar }: { t: Tierlist; l: LinhaPlacar; fechar: () => void; avisar: (texto: string) => void }) {
+function PainelVoto({ t, l, fechar, avisar, sobDemanda }: { t: Tierlist; l: LinhaPlacar; fechar: () => void; avisar: (texto: string) => void; sobDemanda: boolean }) {
   const conta = useConta()
   const chave = `${t.slug}::${l.item.id}`
   const meu = useLocal((e) => e.tlVotos[chave], undefined)
@@ -313,7 +314,7 @@ function PainelVoto({ t, l, fechar, avisar }: { t: Tierlist; l: LinhaPlacar; fec
         </div>
       </div>
 
-      <FichaItem item={l.item} />
+      {sobDemanda ? <FichaSobDemanda slug={t.slug} item={l.item} /> : <FichaItem item={l.item} />}
 
       {/* distribuição dos votos */}
       <h3 className="sr-only">Votos por tier</h3>
@@ -377,6 +378,31 @@ function PainelVoto({ t, l, fechar, avisar }: { t: Tierlist; l: LinhaPlacar; fec
       {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para votar e ver quem votou, entre ou crie sua conta." />}
     </div>
   )
+}
+
+// fichas de cada lista: um pedido por lista, guardado enquanto a página estiver aberta
+const fichas = new Map<string, Promise<Record<string, FichaTier>>>()
+function pedirFichas(slug: string) {
+  let p = fichas.get(slug)
+  if (!p) {
+    p = fetch(`/comunidade/tierlists/${slug}/ficha`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() })
+    p.catch(() => fichas.delete(slug)) // falhou: a próxima abertura tenta de novo
+    fichas.set(slug, p)
+  }
+  return p
+}
+
+/** a ficha vem só quando o painel abre (tira ~60 KB do HTML da lista de armas) */
+function FichaSobDemanda({ slug, item }: { slug: string; item: ItemTier }) {
+  const [todas, setTodas] = useState<Record<string, FichaTier> | null | 'erro'>(null)
+  useEffect(() => {
+    let vivo = true
+    pedirFichas(slug).then((f) => vivo && setTodas(f), () => vivo && setTodas('erro'))
+    return () => { vivo = false }
+  }, [slug])
+  if (todas === 'erro') return <p className="mt-4 text-sm text-apagado">Não deu para carregar a ficha do item agora.</p>
+  if (!todas) return <div aria-hidden className="mt-4 h-24 animate-pulse rounded-xl border border-white/[.07] bg-white/[.02]" />
+  return <FichaItem item={{ ...item, ...todas[item.id] }} />
 }
 
 /** o que o jogo diz do item: descrição, números, traços que vêm junto e receitas */

@@ -50,7 +50,8 @@ export function VistaTopico({ t, comentarios }: { t: Topico; comentarios: Return
           </footer>
         </article>
         {!t.canal && <p className="mt-2 px-1 text-xs text-apagado">Conteúdo da comunidade, não verificado pelo canal. Fatos conferidos: <Link href="/guias" className="underline hover:text-osso-2">Guias</Link>.</p>}
-        <Conversa topico={t} servidor={comentarios} />
+        {/* a conversa não usa o texto nem as imagens do tópico: não manda de novo no pacote da página */}
+        <Conversa topico={{ ...t, corpo: '', imagens: [] }} servidor={comentarios} />
         {/* celular: "Responder" ao alcance do polegar (acima da barra de baixo, se houver) */}
         {!t.travado && (
           <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4 md:hidden" style={{ bottom: 'calc(var(--nav-inferior, 0px) + env(safe-area-inset-bottom) + .75rem)' }}>

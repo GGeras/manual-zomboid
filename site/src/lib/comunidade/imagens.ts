@@ -10,6 +10,8 @@ export interface ImagemPronta {
   blob: Blob; previa: string; w: number; h: number; alt: string; nome: string
   /** já subiu (numa tentativa anterior): reenviar o post não sobe de novo */
   subida?: import('./tipos').Imagem
+  /** miniatura do feed já enviada (url) ou dispensada (null); undefined = ainda não tentou */
+  mini?: string | null
 }
 
 /** "Screenshot_2026-11-20 base-na-escola.png" -> "base na escola" (sugestão de texto alternativo; a pessoa corrige). */
@@ -62,6 +64,29 @@ export async function subirTodas(
     prontas.push({ ...s, alt }) // texto alternativo pode ter mudado depois de subir
   }
   return prontas
+}
+
+/** Miniatura para o feed (só a 1ª imagem do tópico aparece lá): até 960 px, WebP mais leve.
+ *  O plano grátis do Supabase não redimensiona no servidor, então sai daqui. Null se a original já é leve. */
+export async function gerarMini(img: ImagemPronta, lado = 960, q = 0.72): Promise<Blob | null> {
+  if (Math.max(img.w, img.h) <= lado && img.blob.size <= 200_000) return null
+  const bmp = await createImageBitmap(img.blob)
+  try {
+    const k = Math.min(1, lado / Math.max(bmp.width, bmp.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bmp.width * k); canvas.height = Math.round(bmp.height * k)
+    canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height)
+    const b = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/webp', q))
+    return b && b.type === 'image/webp' && b.size < img.blob.size * 0.8 ? b : null
+  } finally { bmp.close() }
+}
+
+/** Gera e sobe a miniatura; se falhar, o post segue sem ela (o feed usa a original). */
+export async function subirMini(img: ImagemPronta, subir: (blob: Blob, alt: string, w: number, h: number) => Promise<import('./tipos').Imagem>): Promise<string | null> {
+  try {
+    const b = await gerarMini(img)
+    return b ? (await subir(b, img.alt || 'miniatura', img.w, img.h)).url : null
+  } catch { return null }
 }
 
 /** Pega imagens de um evento de colar (Ctrl+V de print). */

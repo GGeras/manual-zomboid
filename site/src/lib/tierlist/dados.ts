@@ -17,6 +17,8 @@ export interface FonteTierlist {
 }
 
 type Linha = Record<string, unknown>
+/** a página traz no máximo os últimos N comentários (lista popular não vira um HTML gigante) */
+export const COMENTARIOS_MAX = 300
 // um cliente por processo (só leitura com a chave pública: não guarda sessão de ninguém)
 let unico: Promise<import('@supabase/supabase-js').SupabaseClient> | null = null
 function cliente() {
@@ -49,8 +51,8 @@ const real: FonteTierlist = {
     return lerPlacares(await cliente(), slugs).catch(() => new Map(slugs.map((s) => [s, []])))
   },
   async comentarios(slug) {
-    const { data } = await (await cliente()).from('tierlist_comentarios').select('id,tierlist,pai,corpo,apoios,criado_em,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em)').eq('tierlist', slug).eq('estado', 'publicado').order('criado_em')
-    return ((data as Linha[]) ?? []).map((r) => ({ id: String(r.id), tierlist: String(r.tierlist), pai: (r.pai as string) ?? null, autor: perfilDe(r.autor as Linha) ?? { usuario: 'conta-apagada', nome: '[conta apagada]', avatar: null, bio: '', papel: 'usuario', criadoEm: '' }, corpo: String(r.corpo), apoios: Number(r.apoios), criadoEm: String(r.criado_em) }))
+    const { data } = await (await cliente()).from('tierlist_comentarios').select('id,tierlist,pai,corpo,apoios,criado_em,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em)').eq('tierlist', slug).eq('estado', 'publicado').order('criado_em', { ascending: false }).limit(COMENTARIOS_MAX)
+    return ((data as Linha[]) ?? []).reverse().map((r) => ({ id: String(r.id), tierlist: String(r.tierlist), pai: (r.pai as string) ?? null, autor: perfilDe(r.autor as Linha) ?? { usuario: 'conta-apagada', nome: '[conta apagada]', avatar: null, bio: '', papel: 'usuario', criadoEm: '' }, corpo: String(r.corpo), apoios: Number(r.apoios), criadoEm: String(r.criado_em) }))
   },
 }
 

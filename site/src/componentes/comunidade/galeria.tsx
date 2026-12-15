@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import type { Imagem } from '@/lib/comunidade/tipos'
+import { srcFeed, type Imagem } from '@/lib/comunidade/tipos'
 import { cx } from '@/lib/util'
 import { Fechar, Seta } from '../icones'
 
@@ -33,7 +33,7 @@ export function Galeria({ imagens }: { imagens: Imagem[] }) {
             <button type="button" onClick={() => setAberta(i)} className="group relative block size-full overflow-hidden bg-black" aria-label={`Ampliar imagem ${i + 1}: ${img.alt}`}>
               {imagens.length === 1 && img.h > img.w && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={img.url} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover opacity-35 blur-2xl" />
+                <img src={srcFeed(img)} alt="" aria-hidden decoding="async" className="absolute inset-0 size-full scale-110 object-cover opacity-35 blur-2xl" />
               )}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={img.url} alt={img.alt} width={img.w} height={img.h} loading={i === 0 ? 'eager' : 'lazy'} decoding="async"

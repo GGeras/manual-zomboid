@@ -16,6 +16,8 @@ const EntrarModal = dynamic(() => import('../entrar-modal').then((m) => m.Entrar
 const VAZIO: ComentarioTier[] = []
 const VAZIO_IDS: string[] = []
 const UM_DIA = 864e5
+/** comentários (com as respostas) desenhados de cada vez: o resto entra no "Ver mais" */
+const POR_VEZ = 20
 /** guarda no navegador o comentário recém-feito (some sozinho depois de 1 dia: o servidor já tem) */
 const guardar = (c: ComentarioTier) => mudar((s) => ({ ...s, tlComentarios: [...s.tlComentarios.filter((x) => x.id.startsWith('local-') || Date.now() - Date.parse(x.criadoEm) < UM_DIA), c] }))
 
@@ -41,18 +43,24 @@ export function Apoio({ alvo, apoios, grande = false }: { alvo: string; apoios: 
   )
 }
 
-export function ConversaTierlist({ slug, servidor }: { slug: string; servidor: ComentarioTier[] }) {
+export function ConversaTierlist({ slug, servidor, contagem = 0, limite = Infinity }: { slug: string; servidor: ComentarioTier[]; contagem?: number; limite?: number }) {
+  const [mostrar, setMostrar] = useState(POR_VEZ)
   const locais = useLocal((e) => e.tlComentarios, VAZIO)
   const apagados = useLocal((e) => e.tlApagados ?? VAZIO_IDS, VAZIO_IDS)
   const lista = useMemo(() => {
     // a página vem do cache (ISR): o que a pessoa acabou de comentar ou apagar entra/sai aqui na hora
     const ids = new Set(servidor.map((c) => c.id))
     const fora = new Set(apagados)
-    const todos = [...servidor, ...locais.filter((c) => c.tierlist === slug && !ids.has(c.id))].filter((c) => !fora.has(c.id) && !(c.pai && fora.has(c.pai)))
-    const raiz = todos.filter((c) => !c.pai).sort((a, b) => b.apoios - a.apoios || b.criadoEm.localeCompare(a.criadoEm))
+    const novos = locais.filter((c) => c.tierlist === slug && !ids.has(c.id))
+    const meus = new Set(novos.map((c) => c.id))
+    const todos = [...servidor, ...novos].filter((c) => !fora.has(c.id) && !(c.pai && fora.has(c.pai)))
+    // o que a pessoa acabou de comentar fica no topo (senão sumiria atrás do "Ver mais")
+    const raiz = todos.filter((c) => !c.pai).sort((a, b) => Number(meus.has(b.id)) - Number(meus.has(a.id)) || b.apoios - a.apoios || b.criadoEm.localeCompare(a.criadoEm))
     return raiz.map((c) => ({ ...c, respostas: todos.filter((r) => r.pai === c.id).sort((a, b) => a.criadoEm.localeCompare(b.criadoEm)) }))
   }, [servidor, locais, apagados, slug])
-  const total = lista.reduce((n, c) => n + 1 + c.respostas.length, 0)
+  const soma = lista.reduce((n, c) => n + 1 + c.respostas.length, 0)
+  // o servidor manda só os últimos `limite`: aí o total vem do contador do banco
+  const total = servidor.length >= limite ? Math.max(soma, contagem) : soma
   return (
     <section aria-labelledby="conversa-titulo" className="mt-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -61,7 +69,7 @@ export function ConversaTierlist({ slug, servidor }: { slug: string; servidor: C
       </div>
       <div className="mt-4"><Escrever slug={slug} pai={null} /></div>
       <ol className="mt-6 grid gap-4">
-        {lista.map((c) => (
+        {lista.slice(0, mostrar).map((c) => (
           <li key={c.id}>
             <Comentario c={c} slug={slug} />
             {c.respostas.length > 0 && (
@@ -72,6 +80,11 @@ export function ConversaTierlist({ slug, servidor }: { slug: string; servidor: C
           </li>
         ))}
       </ol>
+      {lista.length > mostrar && (
+        <button type="button" onClick={() => setMostrar((n) => n + POR_VEZ)} className="botao botao-fantasma mt-4 !min-h-11 w-full text-sm">
+          Ver mais comentários ({lista.length - mostrar})
+        </button>
+      )}
       {lista.length === 0 && <p className="mt-6 rounded-2xl border border-dashed border-white/10 p-8 text-center text-osso-2">Ninguém comentou ainda. Discorda do placar? Fala aí.</p>}
     </section>
   )

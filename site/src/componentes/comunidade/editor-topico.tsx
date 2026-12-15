@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { comunidadeAtiva } from '@/config/publico'
 import { BUILDS, CATEGORIAS_POSTAVEIS as CATEGORIAS } from '@/lib/comunidade/categorias'
-import { subirTodas, type ImagemPronta } from '@/lib/comunidade/imagens'
+import { subirMini, subirTodas, type ImagemPronta } from '@/lib/comunidade/imagens'
 import { ErroEspaco, mudar, novoId, USUARIO_OK, useConta, useLocal } from '@/lib/comunidade/local'
 import type { Topico } from '@/lib/comunidade/tipos'
 import { apagarRascunho, lerRascunho, useRascunho } from '@/lib/comunidade/rascunho'
@@ -83,6 +83,13 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
         const subidas = await subirTodas(imagens, real.subirImagem, 'Imagem do tópico',
           (img, s) => setImagens((l) => l.map((x) => (x === img ? { ...x, subida: s } : x))),
           (k, n) => setProgresso(`Enviando imagem ${k}/${n}…`))
+        // miniatura da 1ª imagem (a que o feed mostra): o feed baixa ~100 KB em vez da original de até 4 MB
+        const primeira = imagens[0]
+        if (primeira && subidas[0]) {
+          const mini = primeira.mini !== undefined ? primeira.mini : await subirMini(primeira, real.subirImagem)
+          if (primeira.mini === undefined) setImagens((l) => l.map((x) => (x === primeira ? { ...x, mini } : x)))
+          if (mini) subidas[0] = { ...subidas[0], mini }
+        }
         setProgresso('Publicando…')
         id = await real.criarTopico({ ...campos, imagens: subidas })
       } else {
