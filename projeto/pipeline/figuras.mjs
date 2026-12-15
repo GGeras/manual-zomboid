@@ -3,7 +3,8 @@
 import { createRequire } from 'node:module'; const { chromium } = (() => { const r = createRequire(import.meta.url); try { return r('playwright'); } catch { return r('playwright-core'); } })();
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
 // variações usadas nos lugares prontos (anim de peça parada): id@variação
-const variacoes = () => [...new Set(fs.readdirSync('assets/sandbox').filter(f => f.endsWith('.cena.json')).flatMap(f => JSON.parse(fs.readFileSync('assets/sandbox/' + f, 'utf8')).objetos).filter(o => o.anim && /^(vegetacao|objeto)\./.test(o.item)).map(o => o.item + '@' + o.anim))];
+const peca = Object.fromEntries(JSON.parse(fs.readFileSync('catalogo/catalogo.json', 'utf8')).itens.map(i => [i.id, i.cena?.peca || '']));
+const variacoes = () => [...new Set(fs.readdirSync('assets/sandbox').filter(f => f.endsWith('.cena.json')).flatMap(f => JSON.parse(fs.readFileSync('assets/sandbox/' + f, 'utf8')).objetos).filter(o => o.anim && !/^(plantio|veg)_|^$/.test(peca[o.item] || '')).map(o => o.item + '@' + o.anim))];
 const b = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage(); const erros = []; p.on('pageerror', e => erros.push(String(e))); p.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
 await p.goto(pathToFileURL(path.resolve('figuras.html')).href);

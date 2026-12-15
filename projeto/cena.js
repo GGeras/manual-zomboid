@@ -50,15 +50,21 @@ const FRENTE = { malha: 0, veiculo: Math.PI / 2, animal: Math.PI, pessoa: Math.P
 
 // peças montadas por código: cenarios.js (com o C da cena) e sets.js (grupos prontos, que o vídeo esconde a cada quadro: vai a cópia)
 // árvore e arbusto variam pelo ladrilho (k), como no jogo: a mesma peça repetida não vira cópia idêntica
+// plantio_<cultura> e veg_<grupo> (vegetacao.js): o desenho escolhido na Sandbox (o.anim = nome do sprite; padrão: saudável no último
+// estágio / 1º desenho do tileset), em placas cruzadas: plantio como planta({ d3 }), folhas como o arbusto3d
+export function spriteVegetal(VG, nome, s) {
+  const P = nome.startsWith('plantio_') && VG.VEG.plantio[nome.slice(8)], G = /^(veg|grupo)_/.test(nome) && VG.VEG.grupos[nome.slice(nome.indexOf('_') + 1)];
+  const lista = P ? Object.values(P.estados).flat() : G ? G.sprites.map(([n]) => n) : [];
+  return s && lista.includes(s) ? s : P ? P.estados.saudavel[P.estados.saudavel.length - 1] : lista[0];
+}
 function pecaDeCodigo(nome, C, i, j, CN, SETS, VG, o = {}) {
   const k = Math.abs(Math.floor(i) * 73856093 ^ Math.floor(j) * 19349663) >>> 0;
   // revisão 14/12 (Bruno: o catálogo é para a Sandbox): árvores e arbustos em 3D (placas cruzadas com os desenhos do jogo), como no catálogo
   if (nome === 'arvore') return CN.arvore3d(C, i, j, 'verao', k % 2);
   if (nome.startsWith('arvore_')) { const esp = nome.slice(7);   // espécie do jogo (vegetacao.js); bordo e azevinho: árvore em caixas (XL)
     return VG.arvoreEspecie(C, i, j, esp, { k: k % 2, d3: true, ...(VG.CAIXAS.has(esp) ? { tam: 'xl' } : {}), ...(o.anim ? { tam: o.anim } : {}) }); }   // o.anim (15/12) = variação da peça: tamanho da árvore
-  if (nome.startsWith('plantio_')) { const n = nome.slice(8), e = VG.VEG.plantio[n].estados.saudavel;   // canteiro do jogo; sem variação = maduro (antes de dar semente)
-    return VG.planta(C, i, j, n, 'saudavel', Math.min(e.length - 1, o.anim ? +o.anim : e.length - 3), { d3: o.d3 }); }
-  if (nome.startsWith('grupo_')) return VG.doGrupo(C, i, j, nome.slice(6), o.anim ? +o.anim : k, o.d3);   // arbusto, flor, mato, folha, pedra, toco: 1 desenho da folha do jogo
+  if (nome.startsWith('plantio_')) { const s = spriteVegetal(VG, nome, o.anim); return o.d3 ? VG.cruzadas(C, i, j, [s]) : C.placa(s, i, j, { fz: .3 }); }   // na câmera do jogo, o desenho inteiro de frente
+  if (nome.startsWith('veg_') || nome.startsWith('grupo_')) return VG.doGrupo(C, i, j, nome.slice(nome.indexOf('_') + 1), spriteVegetal(VG, nome, o.anim), o.d3);   // em pé (veg_) ou no chão (grupo_: folhas, rachadura, lixo, feno)
   if (nome === 'porteira_ferro') { const r = (o.rot % 4 + 4) % 4; return CN.porteiraFerro(C, o.x + (r === 1), o.z + (r === 2), r % 2 === 0); }   // giro 0 = borda norte, 1 leste, 2 sul, 3 oeste
   if (nome === 'cocho_comida' || nome === 'cocho_agua') return CN.cochoCheio(C, o.x, o.z, nome === 'cocho_agua', o.rot % 2 === 0, o.d3);
   if (CN.PECAS_JOGO[nome]) { const g = CN.PECAS_JOGO[nome][0] === 'grupo'; return CN.pecaDoJogo(C, nome, g ? o.x : i, g ? o.z : j, { v: +o.anim || 0, d3: o.d3 }); }
@@ -108,7 +114,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   const usaCodigo = usaveis.some(i => i.c.como === 'codigo');
   const CN = (cena.lugar || cena.clima || usaCodigo) ? await import('./cenarios.js') : null;
   const SETS = (usaCodigo || cena.clima === 'chuva') ? await import('./sets.js') : null;
-  const VG = usaveis.some(i => i.c.como === 'codigo' && /^(arvore|plantio|grupo)_/.test(i.c.peca)) ? await import('./vegetacao.js') : null;
+  const VG = usaveis.some(i => i.c.como === 'codigo' && /^(arvore|plantio|veg|grupo)_/.test(i.c.peca)) ? await import('./vegetacao.js') : null;
   // lugar pronto (cenarios.js), no meio do terreno: o mesmo código dos episódios, travado
   let lugar = null;
   if (cena.lugar) {

@@ -110,6 +110,11 @@ else if (['objeto', 'veiculo', 'modelo'].includes(cat) && (PZ.hasMesh(nome) || (
 else if ((extra = await montar(cat, nome))) FR = extra.FR;   // await: prévia que carrega dados (tela.item)
 else throw new Error('catalogo: prévia ainda não suportada para ' + id);
 if (h && !PZ.CLIPS.includes(clip)) throw new Error('catalogo: animação ausente: ' + clip);
+// objeto que o jogo põe na mão nesse clipe (revisão 15/12, Jose: "atualize a prévia antiga"): malha do jogo no osso do jogo; a linha entra no hash da animação (catalogo.py)
+const NA_MAO = {
+  s_crowbar_r_fail: ['w_crowbar', 'w_crowbar'],
+};
+if (cat === 'animacao' && NA_MAO[nome]) PZ.attach(S, 'Bip01_Prop1', PZ.propMesh(...NA_MAO[nome])).visible = true;
 const aj = (cat === 'animacao' && (PZ.AJUSTE_CLIP || {})[clip]) || {};   // correções da revisão (pz.js AJUSTE_CLIP)
 if (aj.previa) FR = Math.max(FR, Math.round(aj.previa * 30));
 if (aj.vel) FR = Math.min(Math.max(FR, Math.round((PZ.clipLen(clip) - 1) / aj.vel)), 240);

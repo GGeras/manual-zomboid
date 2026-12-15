@@ -34,6 +34,9 @@ def carregar():
 CAT, MOV, GIROS, PAL = carregar()
 
 
+_v = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'tiles', 'vegetacao.js'), encoding='utf-8').read()
+VEG = json.loads(_v[_v.index('{'):_v.rindex('}') + 1])   # desenhos por cultura e por grupo: o objeto guarda o nome do sprite (cena.js spriteVegetal)
+
 # malhas que nascem em pé: deitam 90° e sobem o próprio raio (senão afundam no tampo)
 # a origem da malha fica na ponta: recua metade do comprimento para o x, z ser o meio. {item: (raio, meio comprimento)}
 DEITA = {'dumbbell': (.2, .45), 'baseballbat_nails': (.2, .93), 'fryingpan': (.05, .52)}   # medidas da malha na cena
@@ -191,11 +194,13 @@ class Cena:
         s._add('vegetacao.arvore_' + esp, x, z, anim=tam)
 
     def veg(s, grupo, n, x, z):
-        s._add('vegetacao.' + grupo, x, z, anim=str(n))
+        l = VEG['grupos'][grupo]['sprites']
+        s._add('vegetacao.' + grupo, x, z, anim=l[n % len(l)][0])
 
     def planta(s, cultura, x, z, estagio=None):
         s.ocupado.setdefault((x, z), cultura)
-        s._add('vegetacao.plantio_' + cultura, x, z, anim=None if estagio is None else str(estagio))
+        e = VEG['plantio'][cultura]['estados']['saudavel']   # sem estágio = maduro, antes de dar semente
+        s._add('vegetacao.plantio_' + cultura, x, z, anim=e[min(len(e) - 1, len(e) - 3 if estagio is None else estagio)])
 
     # ---------- espalhar (sem repetir desenho vizinho, sem cair em cima de nada) ----------
     def espalha(s, n, dist, onde, usa, em=('grama', 'grama_seca'), ocupa=False, tenta=60):

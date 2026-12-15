@@ -322,7 +322,7 @@ function textura(nome) {
 // sozinha some no fundo. Prévia = asfalto do jogo (PISO.asfalto) e as peças da faixa por cima, mesma luz e câmera das outras texturas de chão
 function texturaSobreAsfalto(nome) {
   const T = TEXTURAS[nome]; if (!T) return null; const C = cena(LX, LZ), p = C.at(0, 0);
-  C.chao(CEN.PISO.asfalto, -5, -5, 5, 5, { seed: 7 }); C.chao(spritesDe(T), -5, -5, 5, 5, { seed: 7, y: .02 });
+  C.chao(CEN.PISO.asfalto, -5, -5, 5, 5, { seed: 7 }); C.chao(spritesDe(T), -5, -5, 5, 5, { seed: 7, y: .02, op: 1 });
   return { FR: 1, render: () => { soZ(); light('day'); CEN.clima('', 0); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, 7, .5, 0); } };
 }
 // ---------- móveis, eletrodomésticos e construções: sprite do jogo numa caixa 3D (regra 14), no ladrilho, câmera dos vídeos ----------
@@ -479,7 +479,7 @@ function pecaDeLugar(nome) {
   if (nome === 'porteira_ferro') CEN.porteiraFerro(C, 0, 0, true);
   else if (nome.startsWith('cocho_')) CEN.cochoCheio(C, 0, 0, nome === 'cocho_agua', true);
   else CEN.pecaDoJogo(C, nome, 0, 0);
-  const alto = { poste_rua: [8.5, .72], galinheiro: [5.6, .5], abrigo_animal: [4.6, .5], placa_pare: [4.6, .62], placa_curva: [4.6, .62] }[nome] || [3.6, .5];
-  const dx = /^cocho_|^porteira_|^galinheiro$/.test(nome) ? .5 : 0;
-  return { FR: 60, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x + dx, p.z + (nome === 'galinheiro' ? .5 : 0), alto[0], alto[1]); } };
+  const alto = { poste_rua: [8.5, .72], galinheiro: [5.6, .5], porteira_ferro: [4.2, .5], abrigo_animal: [4.6, .5], placa_pare: [4.6, .62], placa_curva: [4.6, .62] }[nome] || [3.6, .5];
+  const dx = /^cocho_|^porteira_|^galinheiro$/.test(nome) ? .5 : 0, dz = nome === 'galinheiro' ? .5 : nome === 'porteira_ferro' ? -.5 : 0;   // porteira: na borda norte
+  return { FR: 60, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x + dx, p.z + dz, alto[0], alto[1]); } };
 }

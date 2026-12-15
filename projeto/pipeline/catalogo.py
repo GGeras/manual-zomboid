@@ -327,10 +327,11 @@ def inventario():
 
     # 100 animações do jogo (humanos/zumbis)
 
+    na_mao = dict(re.findall(r"^  (s_\w+): (\[.*\]),$", ler('catalogo.js').split('const NA_MAO = {', 1)[1].split('};', 1)[0].replace('\r', ''), re.M))   # 15/12: objeto do jogo na mão, na prévia
     for c in re.findall(r'"([sz]_[A-Za-z0-9_]+)":\{"n":', models):
         quem = 'zumbi' if c.startswith('z_') else 'sobrevivente'
         add('animacao.' + c, 'Animação do jogo (%s): %s' % (quem, c), 'animacao', 'assets/pz/models.js',
-            clip_json(models, c) + ajuste(c), usos(citado(c)), 'video', "pose(h, { clip: ['%s', quadro, loop] })" % c)
+            clip_json(models, c) + ajuste(c) + na_mao.get(c, ''), usos(citado(c)), 'video', "pose(h, { clip: ['%s', quadro, loop] })" % c)
 
     # animações e efeitos criados nos episódios (animacoes.js): uma linha em ANIMACOES + a função; prévia = trecho do episódio de exemplo
     anim = ler('animacoes.js')
@@ -587,9 +588,8 @@ def inventario():
     return itens
 
 
-# grupos de vegetação e chão que se colocam numa cena: 1 desenho por objeto (campo anim = número do desenho; sem ele, varia pelo ladrilho)
-GRUPO_CENA = {'f_bushes_1', 'f_bushes_2', 'f_flowerbed_1', 'vegetation_foliage_01', 'vegetation_ornamental_01', 'd_plants_1', 'd_generic_1', 'd_floorleaves_1',
-              'd_streetcracks_1', 'd_trash_1', 'trash_01', 'vegetation_farm_01', 'tocos', 'overlay_grime_floor_01', 'blood_floor'}
+# grupos de vegetação e chão que se colocam numa cena: os que não são folha em pé (VEG3D); 1 desenho por objeto (campo anim = nome do sprite)
+GRUPO_CENA = {'d_generic_1', 'd_floorleaves_1', 'd_streetcracks_1', 'd_trash_1', 'trash_01', 'vegetation_farm_01', 'overlay_grime_floor_01', 'blood_floor'}
 PECAS_JOGO = {'galinheiro': 'Galinheiro do jogo (2×2, porta aberta)', 'abrigo_animal': 'Abrigo de animal', 'fogueira': 'Fogueira acesa', 'lenha_empilhada': 'Lenha empilhada',
               'placa_pare': 'Placa Pare', 'placa_curva': 'Placa de curva', 'poste_rua': 'Poste de rua', 'caixa_correio': 'Caixa de correio de casa', 'caixa_correio_azul': 'Caixa de correio da rua',
               'hidrante': 'Hidrante', 'cone_transito': 'Cone de trânsito', 'barril_transito': 'Barril de trânsito', 'barreira_concreto': 'Barreira de concreto', 'bueiro': 'Bueiro', 'faixa_rua': 'Faixa pintada na rua'}
@@ -628,6 +628,7 @@ def cenas(itens):
     bicho.update({n: (m, .74, p) for n, m, p in re.findall(r"(\w+): \['(A_\w+)', '(\w+)'\]", tabela('NOVOS'))})
     clips = dict(re.findall(r"(\w+): '(\w+)'", tabela('CLIPDE')))
     vid, tudo = ['video'], ['video', 'sandbox']
+    veg3d = set(re.findall(r"'(\w+)'", (re.search(r'VEG3D = new Set\(\[(.*?)\]\)', ler('vegetacao.js')) or [None, ''])[1]))
     for it in itens:
         i, cat, arq = it['id'], it['categoria'], it['arquivo']
         nome = i.split('.', 1)[1]
@@ -645,9 +646,11 @@ def cenas(itens):
                     c['porta'] = 1
         elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#arvores.'):   # árvore do jogo por espécie (vegetacao.js)
             c = {'como': 'codigo', 'peca': 'arvore_' + arq.split('.')[-1], 'em': tudo}
-        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#plantio.'):   # canteiro do jogo (15/12)
+        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#plantio.'):   # cultura da horta: placa cruzada (planta d3), estado/estágio no objeto
             c = {'como': 'codigo', 'peca': 'plantio_' + arq.split('.')[-1], 'em': tudo}
-        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#grupos.') and nome in GRUPO_CENA:   # mato, flor, folha, pedra, toco (15/12)
+        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#grupos.') and arq.split('.')[-1] in veg3d:   # folhas em pé: 1 desenho do tileset, como o arbusto3d
+            c = {'como': 'codigo', 'peca': 'veg_' + arq.split('.')[-1], 'em': tudo}
+        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#grupos.') and nome in GRUPO_CENA:   # no chão: folhas, pedras, rachadura, lixo, feno (15/12, Jose)
             c = {'como': 'codigo', 'peca': 'grupo_' + nome, 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#') and not re.match(r'[MF]_', nome):   # roupa, corpo e cabelo só no boneco
             c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
@@ -792,6 +795,10 @@ if __name__ == '__main__':
     antigos = carregar()
     itens = mesclar(inventario(), antigos)
     if '--gerar' in sys.argv:
+        # sem as imagens do LFS o md5 dos sprites é o do ponteiro: 1.608 itens "mudaram" assim em 15/12 (PR 298) e voltariam todos para a revisão
+        so_ponteiro = [p for p in glob.glob(os.path.join(PROJ, 'assets', 'tiles', '*.png')) if os.path.getsize(p) < 200 and open(p, 'rb').read(20).startswith(b'version https')]
+        if so_ponteiro:
+            sys.exit('ERRO: %d sprites só com o ponteiro do LFS: rode `git lfs pull` antes de --gerar (catálogo não gravado)' % len(so_ponteiro))
         escrever(itens)
         sys.path.insert(0, os.path.join(PROJ, 'pipeline'))
         __import__('sandbox_grupos').gerar(itens)   # grupo/subgrupo de cada item na Sandbox
