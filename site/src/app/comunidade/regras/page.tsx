@@ -12,7 +12,7 @@ export default function Regras() {
       <h2>2. Poste no lugar certo</h2>
       <ul><li>Escolha a categoria que combina. Pergunta vai em Dúvida; história de morte em Como morri.</li><li>Título que diz do que se trata. &quot;Ajuda&quot; não diz nada.</li><li>Resolveu sua dúvida? Marque a melhor resposta: ajuda quem chegar depois.</li></ul>
       <h2>3. Nada de spam</h2>
-      <ul><li>Sem propaganda, link repetido ou divulgação fora de contexto.</li><li>Contas novas só postam links depois do primeiro dia.</li></ul>
+      <ul><li>Sem propaganda, link repetido ou divulgação fora de contexto.</li><li>Contas novas só postam links depois do primeiro dia.</li><li>No chat: nada de flood (mensagem repetida ou uma atrás da outra). Ele é público: nunca passe telefone, endereço ou senha.</li><li>Avaliação de outro sobrevivente é pelo que a pessoa faz aqui. Avaliação de vingança ou combinada é apagada.</li></ul>
       <h2>4. Imagens</h2>
       <ul><li>Prints e fotos do jogo: à vontade. Descreva a imagem quando subir (o site sugere um texto).</li><li>Arte ou print de outra pessoa: só com crédito e permissão.</li><li>Nada de conteúdo adulto, violento fora do jogo, ilegal, ou dados pessoais (seus ou de outros).</li></ul>
       <h2>5. Fatos do jogo</h2>

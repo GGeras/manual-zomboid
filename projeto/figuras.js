@@ -1,5 +1,6 @@
 // Peças paradas (porta, objeto, roupa, lugar pronto) vão sem esqueleto: { texs: [url], partes: [{pos, uv?, cor?, idx, t?, flip?, tinta, luz, op?, add?, gira?}] }
 //  gira: [x, y, z] = placa (árvore, mato) que a Sandbox vira para a câmera em volta desse ponto.
+//  copa: copa da árvore em caixas (vegetacao.js caixas3d): a Sandbox não clica nela e a peça ocupa só o ladrilho do tronco.
 // Animais, zumbis e personagem para a Sandbox: a figura é montada aqui com o mesmo código do vídeo (cena.js) e vai como malha
 // com pele; cada animação do jogo vira os ossos quadro a quadro, um arquivo por esqueleto (serve para todas as figuras dele).
 //  figura: { esq, anim, anims: [clipes], partes: [{pos, uv?, cor?, idx, tex?, flip?, tinta, luz, espelho, ossos, inv, si, sw}] }
@@ -66,9 +67,9 @@ function parado(raizes) {
     let t = -1;
     if (mat.map?.image?.width) { const url = textura(mat.map); t = texs.indexOf(url); if (t < 0) t = texs.push(url) - 1; }
     const op = mat.transparent && mat.opacity < 1 ? Math.round(mat.opacity * 100) / 100 : undefined, add = mat.blending === THREE.AdditiveBlending || undefined;
-    const chave = [t, mat.color?.getHexString(), mat.isMeshBasicMaterial, op, add, mat.map?.flipY, !!(mat.vertexColors && g.attributes.color), pivo?.join()].join('|');
+    const chave = [t, mat.color?.getHexString(), mat.isMeshBasicMaterial, op, add, mat.map?.flipY, !!(mat.vertexColors && g.attributes.color), pivo?.join(), !!m.userData.copa].join('|');
     let r = grupos.get(chave);
-    if (!r) grupos.set(chave, r = { pos: [], idx: [], tinta: '#' + (mat.color?.getHexString() ?? 'ffffff'), luz: !mat.isMeshBasicMaterial, op, add, gira: pivo,
+    if (!r) grupos.set(chave, r = { pos: [], idx: [], tinta: '#' + (mat.color?.getHexString() ?? 'ffffff'), luz: !mat.isMeshBasicMaterial, op, add, gira: pivo, ...(m.userData.copa ? { copa: true } : {}),
       ...(t >= 0 ? { t, flip: mat.map.flipY, uv: [] } : {}), ...(mat.vertexColors && g.attributes.color ? { cor: [] } : {}) });
     const base = r.pos.length / 3, uv = g.attributes.uv;
     for (let i = 0; i < p.count; i++) {

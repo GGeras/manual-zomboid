@@ -11,11 +11,12 @@ import { AbaAcessos, AbaComunidade, VisaoGeral } from '@/componentes/moderacao/a
 import { AbaModeracao } from '@/componentes/moderacao/aba-moderacao'
 import { AbaConteudo, AbaUsuarios } from '@/componentes/moderacao/aba-usuarios'
 import { AbaAjustes, AbaSistema } from '@/componentes/moderacao/aba-sistema'
+import { AbaChat } from '@/componentes/moderacao/aba-chat'
 
-const ABAS = { geral: 'Visão geral', acessos: 'Acessos', comunidade: 'Comunidade', moderacao: 'Moderação', usuarios: 'Usuários', conteudo: 'Conteúdo', sistema: 'Sistema', ajustes: 'Ajustes' } as const
+const ABAS = { geral: 'Visão geral', acessos: 'Acessos', comunidade: 'Comunidade', moderacao: 'Moderação', chat: 'Chat', usuarios: 'Usuários', conteudo: 'Conteúdo', sistema: 'Sistema', ajustes: 'Ajustes' } as const
 type Aba = keyof typeof ABAS
 const PERIODOS = [[1, '24 h'], [7, '7 dias'], [30, '30 dias'], [90, '90 dias'], [365, '1 ano']] as const
-const COM_PERIODO: Aba[] = ['geral', 'acessos', 'comunidade', 'moderacao']
+const COM_PERIODO: Aba[] = ['geral', 'acessos', 'comunidade', 'moderacao', 'chat']
 
 export default function Moderacao() {
   const conta = useConta()
@@ -84,6 +85,7 @@ export default function Moderacao() {
         {aba === 'acessos' && <AbaAcessos dias={dias} />}
         {aba === 'comunidade' && <AbaComunidade dias={dias} />}
         {aba === 'moderacao' && <AbaModeracao dias={dias} admin={admin} avisar={avisar} abrirUsuario={(u) => ir('usuarios', u)} />}
+        {aba === 'chat' && <AbaChat dias={dias} avisar={avisar} abrirUsuario={(u) => ir('usuarios', u)} />}
         {aba === 'usuarios' && <AbaUsuarios avisar={avisar} aberto={usuario} abrir={(u) => ir('usuarios', u)} />}
         {aba === 'conteudo' && <AbaConteudo avisar={avisar} />}
         {aba === 'sistema' && <AbaSistema />}

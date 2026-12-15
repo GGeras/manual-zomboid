@@ -45,7 +45,8 @@ function pecaDeCodigo(nome, C, i, j, CN, SETS, VG) {
   const k = Math.abs(Math.floor(i) * 73856093 ^ Math.floor(j) * 19349663) >>> 0;
   // revisão 14/12 (Bruno: o catálogo é para a Sandbox): árvores e arbustos em 3D (placas cruzadas com os desenhos do jogo), como no catálogo
   if (nome === 'arvore') return CN.arvore3d(C, i, j, 'verao', k % 2);
-  if (nome.startsWith('arvore_')) return VG.arvoreEspecie(C, i, j, nome.slice(7), { k: k % 2, d3: true });   // espécie do jogo (vegetacao.js)
+  if (nome.startsWith('arvore_')) { const esp = nome.slice(7);   // espécie do jogo (vegetacao.js); bordo e azevinho: árvore em caixas (XL)
+    return VG.arvoreEspecie(C, i, j, esp, { k: k % 2, d3: true, ...(VG.CAIXAS.has(esp) ? { tam: 'xl' } : {}) }); }
   if (nome === 'ARBUSTO') return CN.arbusto3d(C, i, j, CN.ARBUSTO[k % CN.ARBUSTO.length]);
   if (nome === 'arbustoFruta') return CN.arbustoFruta3d(C, i, j, k);
   if (nome === 'collector') SETS.collector(0, 0);
