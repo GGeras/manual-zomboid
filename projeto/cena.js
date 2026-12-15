@@ -60,6 +60,7 @@ async function movel3d(sprite) {
 
 export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   const itens = cena.objetos.map(o => ({ o, c: catalogo[o.item]?.cena, anim: o.anim && catalogo[o.anim]?.cena }));
+  await PZ.addClips(itens.filter(i => i.anim?.como === 'pose' && i.anim.de !== 'animal' && i.anim.lote).map(i => i.anim.clip));   // clipes em lote (assets/pz/clips)
   const faltando = itens.filter(i => !i.c).map(i => i.o.item);
   const usaveis = itens.filter(i => i.c);
   for (const { c } of usaveis) {
