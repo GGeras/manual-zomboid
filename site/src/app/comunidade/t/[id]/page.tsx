@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { jsonParaScript } from '@/lib/seguranca'
 import { notFound } from 'next/navigation'
 import { VistaTopico } from '@/componentes/comunidade/vista-topico'
 import { SITE_URL } from '@/config/publico'
@@ -29,7 +30,7 @@ export default async function TopicoPagina({ params }: { params: Promise<{ id: s
   }
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonParaScript(jsonLd) }} />
       <VistaTopico t={t} comentarios={comentarios} />
     </>
   )

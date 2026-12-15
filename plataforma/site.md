@@ -94,7 +94,7 @@ Quem chega no site vem do Instagram, Facebook, TikTok ou YouTube: **não repetir
 | **Busca** | título e texto, em português e sem acento (Postgres full-text `portuguese` + `unaccent`), com filtro por categoria e build |
 | **Perfil** | foto (profissão do jogo, sorteada pelo nome se a pessoa não escolher, ou imagem enviada), nome, bio curta, tags, avaliação dos sobreviventes, tópicos e comentários, data de entrada |
 | **Editar e apagar** | o autor edita (fica "editado") e apaga o que é dele |
-| **Denunciar** | botão em todo post, com motivo. 3 denúncias escondem o post até um moderador ver |
+| **Denunciar** | botão em todo post (tópico, resposta, chat, sugestão de tierlist e comentário de tierlist; lista oficial não), com motivo. Sem conta, abre o Entrar. 3 denúncias escondem o post até um moderador ver |
 | **Links** | link do YouTube vira player leve; link da Steam ou do Workshop vira cartão |
 | **SEO** | cada tópico é uma página real (renderizada no servidor), com imagem de compartilhamento própria. Perguntas do Google trazem gente |
 
@@ -112,14 +112,14 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 
 ### v2 (etapa S5) — feita em 14/12 (código + banco)
 - **Editar e apagar** o próprio tópico/resposta (marca "editado"); apagar o próprio comentário de tierlist.
-- **Sino** em tempo real (Supabase Realtime): resposta no seu tópico, resposta à sua resposta, melhor resposta e menção.
+- **Sino** em tempo real (Supabase Realtime): resposta no seu tópico, comentário na tierlist que você sugeriu, resposta ao seu comentário em tierlist, resposta à sua resposta, melhor resposta e menção.
 - **Menção `@usuario`**: vira link do perfil e avisa a pessoa no sino (o banco acha as menções; máx. 10 por post).
 - **Tópico automático por Short**: o banco lê o RSS do canal a cada 30 min (pg_cron + pg_net) e abre "Discussão: <título>" na categoria **Shorts do canal** (`videos`, só o canal posta), autor `manualzomboid`, com o vídeo no topo e o EP do repo ligado pelo id do vídeo.
 - **Aviso no Discord** dos tópicos em alta (1×/dia, 22h UTC): liga quando a URL do webhook entrar em `ajustes.discord_webhook` (no painel do Supabase; nunca no repo).
 - **Painel de moderação no site** (`/comunidade/moderacao`, só moderador/admin; antes previsto na Central): fila (revisão, ocultos, denúncias), publicar/ocultar/apagar/denúncia sem razão, suspender, papéis (só admin), palavras bloqueadas, log. Fixar/travar/ocultar também no menu "···" do tópico.
 - **Perfil**: editar nome e bio, sair, **apagar minha conta** (LGPD) e números (tópicos, respostas, melhores).
 - **Selos**: "Sobrevivente" (1º post), "Veterano" (30 dias), "Resolveu" (10 melhores respostas).
-- **Turnstile** no link por e-mail (quando a Site Key existir).
+- **Turnstile** no Entrar, no Criar conta e no link por e-mail (quando a Site Key existir; `site/src/componentes/turnstile.tsx`). Ligar a chave no site **antes** do CAPTCHA no Supabase: lá ele vale para toda entrada por senha.
 - Pendente: e-mail de resumo semanal (opcional).
 
 ### Lançamento (etapa S7, parte de código — 14/12)
@@ -142,7 +142,8 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 | **Criar conta** | **no ar (14/12): nome de usuário + e-mail + senha**; entrar = usuário + senha. Discord, Google e link por e-mail seguem interditados | Discord: Client Secret do app `1575043022515609712` no Supabase + redirect `https://uzwfsaclfisywijoqppq.supabase.co/auth/v1/callback`, depois `"discord"` em `comunidade.provedores` | Jose/Bruno |
 | **Esqueci a senha** | não existe ainda (o e-mail real já fica guardado em `public.contatos`) | SMTP próprio (Resend) + página de troca de senha que acha a conta pelo `contatos.email` | Claude + Bruno |
 | Redirect do login | sem conferir | Supabase comunidade > Authentication > URL Configuration: Site URL `https://manualzomboid.site` e `https://manualzomboid.site/comunidade/entrar/callback` | Jose/Bruno |
-| Anti-spam (Turnstile) | sem caixa no cadastro por e-mail | `comunidade.turnstileSiteKey` + Secret no Supabase (configuracao.md §8) | Jose/Bruno |
+| **Migração `20261215160000_seguranca_denuncia_tierlist.sql`** | o site já está pronto para ela. **Até aplicar**, denunciar tierlist/comentário de tierlist mostra erro e resposta em tierlist não avisa no sino | aplicar no projeto da Comunidade (conta do Bruno), depois de o site desta versão estar no ar. Testada com todas as migrações num Postgres local (46 casos). Depois de aplicar: pôr nos termos que apagar a conta apaga também as imagens | Bruno + Claude |
+| Anti-spam (Turnstile) | código pronto no Entrar e no Criar conta; caixa escondida sem a chave | `comunidade.turnstileSiteKey` + Secret no Supabase (configuracao.md §8) | Jose/Bruno |
 | E-mail de contato e idade mínima | linhas tiradas dos termos e da privacidade; contato = botão Denunciar e Discord | `legal.emailContato` e `legal.idadeMinima` (decisão do Jose) | Jose |
 | Imagens no R2 | funcionam pelo Storage do Supabase (a privacidade diz isso) | opcional: bucket R2 + `site.dominioImagens` | Claude + Jose |
 | Aviso no Discord dos tópicos em alta | job roda, mas não manda nada | colar a URL do webhook no painel de moderação › Ajustes (só admin) | Jose/Bruno |
@@ -199,13 +200,14 @@ Mensagem privada, voto negativo em post, seguidores, sub-fóruns criados por usu
 - Teste com 5 pessoas do Discord antes do lançamento: tarefa "crie um tópico com print". Mede o tempo; corrige o que travar.
 
 ### Moderação e segurança
-- **Papéis:** usuário · moderador · admin (Jose e Bruno). Moderador esconde, trava, fixa e suspende.
+- **Papéis:** usuário · moderador · admin (Jose e Bruno). Moderador esconde, trava, fixa e suspende; só admin suspende moderador.
+- **Cabeçalhos e saída de dados** (`site/src/lib/seguranca.ts`): CSP, HSTS, nosniff e afins em todas as páginas; serviço externo novo (script, iframe, API) precisa entrar na CSP de lá. JSON dentro de `<script>` sempre por `jsonParaScript`; endereço de volta sempre por `destinoInterno`.
 - **Anti-spam:**
   - Cloudflare Turnstile no cadastro e no 1º post;
   - limites no banco: conta nova (< 24 h) faz 3 tópicos/dia, depois 10; 30 comentários/hora;
   - links só depois do 1º dia de conta.
 - **Filtro de palavras** (lista no banco): o post vai para revisão em vez de publicar.
-- **Imagens:** só imagem (jpeg, png, webp, gif), máx. 8 MB antes de comprimir. Os metadados (EXIF, localização) são apagados na compressão.
+- **Imagens:** só imagem (jpeg, png, webp, gif), máx. 8 MB antes de comprimir, até 60 por pessoa em 24 h. Os metadados (EXIF, localização) são apagados na compressão.
 - **Log de moderação:** quem fez o quê e quando.
 - **Regras da Comunidade:** página própria + resumo no editor no 1º post.
 - **Lei (Brasil):**
@@ -228,7 +230,7 @@ Mensagem privada, voto negativo em post, seguidores, sub-fóruns criados por usu
 ### Banco (projeto `manual-zomboid-comunidade`)
 | tabela | campos principais |
 |---|---|
-| `perfis` | id (= auth.uid), usuario (único, 3–20, `a-z0-9_`), nome, avatar_url, bio, papel (`usuario`/`moderador`/`admin`), suspenso_ate, criado_em |
+| `perfis` | id (= auth.uid), usuario (único sem olhar maiúscula/minúscula, 3–20, letras, números e `_`), nome, avatar_url, bio, papel (`usuario`/`moderador`/`admin`), criado_em; `suspenso_ate` e `voto_visibilidade` não são públicos |
 | `categorias` | slug, nome, cor, ordem, descricao |
 | `topicos` | id, autor, categoria, titulo, corpo, imagens jsonb (url, alt, w, h), build, modo, dia, episodio, votos, comentarios, quente (nota), fixado, travado, estado (`publicado`/`revisao`/`oculto`/`apagado`), busca tsvector, criado_em, editado_em |
 | `comentarios` | id, topico, pai (1 nível), autor, corpo, imagens, votos, melhor, estado, criado_em, editado_em |

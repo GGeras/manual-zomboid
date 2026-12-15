@@ -23,7 +23,7 @@ export default function Conta() {
   if (conta.usuario) return <p role="status" className="px-4 py-24 text-center text-osso-2">Abrindo seu perfil…</p>
   async function salvar(e: React.FormEvent) {
     e.preventDefault()
-    if (!USUARIO_OK.test(usuario)) return setErro('Use de 3 a 20 letras minúsculas, números ou _.')
+    if (!USUARIO_OK.test(usuario)) return setErro('Use de 3 a 20 letras, números ou _.')
     try {
       if (comunidadeAtiva) await (await import('@/lib/comunidade/cliente-real')).definirUsuario(usuario)
       mudar((s) => ({ ...s, conta: s.conta && { ...s.conta, usuario } }))

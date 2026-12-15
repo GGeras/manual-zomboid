@@ -46,7 +46,7 @@ const real: FonteComunidade = {
       const yt = episodioDoRepo(f.episodio)?.youtube
       q = yt ? q.or(`episodio.eq.${f.episodio},video.eq.${yt}`) : q.eq('episodio', f.episodio)
     }
-    if (f.autor === USUARIO_CANAL) q = q.eq('canal', true)
+    if (f.autor?.toLowerCase() === USUARIO_CANAL) q = q.eq('canal', true)
     else if (f.autor) { const { data: p } = await sb.from('perfis').select('id').ilike('usuario', f.autor.replace(/_/g, '\\_')).maybeSingle(); q = q.eq('autor', (p?.id as string) ?? '00000000-0000-0000-0000-000000000000') }
     if (f.q) q = q.textSearch('busca', f.q, { type: 'websearch', config: 'portuguese_unaccent' })
     if (f.ordem === 'novos') q = q.order('criado_em', { ascending: false })
@@ -56,7 +56,7 @@ const real: FonteComunidade = {
     const { data, error } = await q
     if (error) throw error
     const lista = (data as Linha[]).map(topicoDe)
-    return f.autor ? lista.filter((t) => t.autor.usuario === f.autor) : lista
+    return f.autor ? lista.filter((t) => t.autor.usuario.toLowerCase() === f.autor!.toLowerCase()) : lista
   },
   async topico(id) {
     const sb = await cliente()
@@ -73,7 +73,7 @@ const real: FonteComunidade = {
     })))
   },
   async perfil(usuario) {
-    if (usuario === USUARIO_CANAL) return PERFIL_CANAL
+    if (usuario.toLowerCase() === USUARIO_CANAL) return PERFIL_CANAL
     const sb = await cliente()
     const { data } = await sb.from('perfis').select('usuario,nome,avatar_url,bio,papel,criado_em').ilike('usuario', usuario.replace(/_/g, '\\_')).maybeSingle()
     return data ? perfilDe(data as Linha) : null

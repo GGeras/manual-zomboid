@@ -55,7 +55,7 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
     e.preventDefault()
     if (faltando) return setErro(faltando)
     if (!conta) return setEntrar(true)
-    if (precisaUsuario && !USUARIO_OK.test(usuario)) return setErro('Escolha um nome de usuário: 3 a 20 letras minúsculas, números ou _.')
+    if (precisaUsuario && !USUARIO_OK.test(usuario)) return setErro('Escolha um nome de usuário: 3 a 20 letras, números ou _.')
     setErro(null); setEnviando(true)
     const campos = { categoria, titulo: titulo.trim(), corpo: corpo.trim(), build: build || null, dia: dia ? Number(dia) : null, episodio: episodio || null }
     try {
@@ -132,7 +132,7 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
       {precisaUsuario && (
         <label className="block rounded-xl border border-vivo/30 bg-vivo/[.04] p-4">
           <span className="block text-sm font-bold">Seu nome na Comunidade <span className="text-sangue">*</span></span>
-          <span className="mt-0.5 block text-xs text-osso-2">Só desta vez. 3 a 20 letras minúsculas, números ou _.</span>
+          <span className="mt-0.5 block text-xs text-osso-2">Só desta vez. 3 a 20 letras, números ou _.</span>
           <input value={usuario} maxLength={20} onChange={(e) => setUsuario(e.target.value.replace(/[^A-Za-z0-9_]/g, ''))} placeholder="seu_usuario" autoComplete="off" spellCheck={false} className="campo mt-3 font-mono" />
         </label>
       )}

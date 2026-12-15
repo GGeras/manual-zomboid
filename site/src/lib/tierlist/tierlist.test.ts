@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { comVotoLocal, placar, quadro, tierDaMedia } from './placar'
+import { comMudanca, comVotoLocal, placar, quadro, tierDaMedia } from './placar'
 import { OFICIAIS } from './oficiais'
 import { comDadosDoJogo } from './jogo'
-import type { VotoTier } from './tipos'
+import type { Tier, VotoTier } from './tipos'
 
 const v = (item: string, tier: VotoTier['tier'], usuario: string | null = null): VotoTier => ({ item, tier, usuario, criadoEm: '' })
 const itens = [{ id: 'a', nome: 'Alfa', icone: null }, { id: 'b', nome: 'Beta', icone: null }, { id: 'c', nome: 'Gama', icone: null }]
@@ -38,5 +38,18 @@ describe('placar das tierlists', () => {
       const c = comDadosDoJogo(t)
       for (const i of c.itens) expect(c.grupos!.some((g) => g.id === i.grupo), `${t.slug}/${i.id}`).toBe(true)
     }
+  })
+})
+
+describe('placar depois do meu voto (banco real)', () => {
+  const v = (item: string, tier: Tier) => ({ item, tier, usuario: null, criadoEm: '' })
+  it('voto novo entra na conta', () => {
+    expect(comMudanca([v('a', 'S')], {}, { a: 'D' }).map((x) => x.tier).sort()).toEqual(['D', 'S'])
+  })
+  it('voto trocado sai de um tier e entra no outro, sem mudar o total', () => {
+    expect(comMudanca([v('a', 'S'), v('a', 'B')], { a: 'S' }, { a: 'D' }).map((x) => x.tier).sort()).toEqual(['B', 'D'])
+  })
+  it('voto tirado sai; voto igual não muda nada', () => {
+    expect(comMudanca([v('a', 'S'), v('b', 'A')], { a: 'S', b: 'A' }, { b: 'A' })).toEqual([v('b', 'A')])
   })
 })

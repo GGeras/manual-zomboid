@@ -1,8 +1,8 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { comunidadeAtiva } from '@/config/publico'
-import { mudar, sairLocal, useConta } from '@/lib/comunidade/local'
+import { entrarLocal, sairLocal, useConta } from '@/lib/comunidade/local'
 import { Avatar } from './avatar'
 import { Sino } from './sino'
 import dynamic from 'next/dynamic'
@@ -12,16 +12,20 @@ const EntrarModal = dynamic(() => import('./entrar-modal').then((m) => m.EntrarM
 export function ContaBotao() {
   const conta = useConta()
   const [aberto, setAberto] = useState(false)
+  const saiu = useRef(false) // clicou em Sair com a sessão ainda sendo conferida: a resposta atrasada não religa a conta
   // modo real: a conta vem da sessão do Supabase
   useEffect(() => {
     if (!comunidadeAtiva) return
     import('@/lib/comunidade/cliente-real').then(async (r) => {
       const p = await r.sincronizarConta()
-      const brabos = p ? await r.meusBrabos() : {}
-      mudar((e) => ({ ...e, conta: p, votos: brabos, base: brabos }))
-    })
+      const extras = p && (await Promise.all([r.meusBrabos(), r.minhaVisibilidade()]))
+      if (saiu.current) return
+      if (p && extras) entrarLocal(p, ...extras)
+      else sairLocal(false) // sessão acabou: o rascunho fica para quando a pessoa entrar de novo
+    }).catch(() => {}) // sem rede: fica como estava
   }, [])
   async function sair() {
+    saiu.current = true
     if (comunidadeAtiva) await (await import('@/lib/comunidade/cliente-real')).sair()
     sairLocal()
   }
