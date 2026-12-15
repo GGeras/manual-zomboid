@@ -5,6 +5,7 @@
 //   planta(C, i, j, cultura, estado, estagio)       -> canteiro do jogo (sprite da cultura no estado/estágio, como getSpriteName)
 //   previaVegetacao(nome)                           -> prévia do item vegetacao.<nome> do catálogo (catalogo-prev.js)
 //   { d3: true } em arvoreEspecie/toco/planta, e cruzadas(C, i, j, nomes): o mesmo desenho do jogo em placas cruzadas (3D, Sandbox)
+//   { d3: true } no bordo e no azevinho XL/XXL: árvore em caixas (arvores3d.json, pipeline/pz/arvores3d.py); sem o modelo = placas cruzadas
 // Estágios das árvores (NatureTrees.init): muda = 0/1, normal = 2/3 (tileset e_<esp>_1), JUMBO = 0/1, XL/XXL = 0 (ou 6).
 // Copa por estação (só as que perdem folha): primavera, verão, fim do verão, outono = ErosionSeason 1..4. Neve = sprite de neve (ErosionIceQueen).
 import { THREE, setCam, S, scene } from './engine.js';
@@ -26,6 +27,30 @@ export function cruzadas(C, i, j, nomes, o = {}) {
 // grupos de vegetação em pé que viram 3D (o resto é chão, parede, varal, lixo: segue o desenho chapado do jogo)
 export const VEG3D = new Set(['f_bushes_1', 'f_bushes_2', 'f_flowerbed_1', 'jardinagem', 'plantio_outros', 'vegetation_foliage_01', 'vegetation_ornamental_01', 'd_plants_1', 'tocos']);
 
+// árvore em "molde de caixas" (15/12, Bruno): só as espécies de CAIXAS, tamanho XL/XXL (o desenho grande mede e pinta as caixas).
+// Tronco = 1ª caixa (seleção e colisão só nele, num ladrilho: userData.copa nas outras, que a Sandbox não clica).
+export const CAIXAS = new Set(['redmaple', 'americanholly']);
+let A3D;
+function arv3dDados() {
+  if (A3D !== undefined) return A3D;
+  try { const x = new XMLHttpRequest(); x.open('GET', new URL('./assets/tiles/arvores3d.json', import.meta.url).href, false); x.send(); A3D = x.status === 200 ? JSON.parse(x.responseText) : null; } catch (e) { A3D = null; }
+  return A3D;
+}
+const TEX3D = new Map();
+export function caixas3d(C, i, j, spr) {
+  const d = arv3dDados(), it = d && d.itens[spr], m = it && d.modelos[it.m];
+  if (!m) return null;
+  let mat = TEX3D.get(it.m);
+  if (!mat) { const t = new THREE.TextureLoader().load(m.tex); t.colorSpace = THREE.SRGBColorSpace; mat = new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide }); TEX3D.set(it.m, mat); }
+  const g = new THREE.Group();
+  m.caixas.forEach(([w, h, p, x, y, z, faces], q) => {
+    const geo = new THREE.BoxGeometry(w, h, p).translate(x, y, z), uv = geo.attributes.uv;
+    faces.forEach(([u0, v0, u1, v1], f) => { for (let k = f * 4; k < f * 4 + 4; k++) uv.setXY(k, u0 + uv.getX(k) * (u1 - u0), v0 + uv.getY(k) * (v1 - v0)); });
+    const me = new THREE.Mesh(geo, mat); me.castShadow = true; me.userData.tile = spr; if (q) me.userData.copa = true; g.add(me);
+  });
+  g.rotation.y = it.base * Math.PI / 2; g.position.set(i, 0, j); C.G.add(g); return g;
+}
+
 // nomes dos sprites da árvore (base e camada de cima), na ordem de desenho
 export function spritesArvore(esp, o = {}) {
   const A = VEG.arvores[esp]; if (!A) throw new Error('vegetacao: espécie desconhecida: ' + esp);
@@ -39,7 +64,7 @@ export function spritesArvore(esp, o = {}) {
 }
 export function arvoreEspecie(C, i, j, esp, o = {}) {
   const ns = spritesArvore(esp, o).filter(hasTile);
-  if (o.d3) return [cruzadas(C, i, j, ns)];
+  if (o.d3) { const cx = CAIXAS.has(esp) && ns.length && caixas3d(C, i, j, ns[ns.length - 1]); return [cx || cruzadas(C, i, j, ns)]; }   // a copa (último desenho) dá o modelo
   return ns.map((n, q) => C.placa(n, i, j, { fz: .5 + q * .03 }));
 }
 export function toco(C, i, j, esp, o = {}) {
