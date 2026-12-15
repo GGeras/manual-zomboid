@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { comunidadeAtiva } from '@/config/publico'
 import { mudar, useConta, useLocal, useTotalVoto } from '@/lib/comunidade/local'
 import { cx, tempoRelativo } from '@/lib/util'
+import { evento } from '@/lib/medidor'
 import { Bandeira, Compartilhar, Soco } from '../icones'
 import dynamic from 'next/dynamic'
 
@@ -79,6 +80,7 @@ export function CompartilharBotao({ caminho, titulo }: { caminho: string; titulo
   const [ok, setOk] = useState(false)
   async function clicar() {
     const url = location.origin + caminho
+    evento('compartilhar', caminho)
     if (navigator.share) { try { await navigator.share({ url, title: titulo }); return } catch { return } }
     await navigator.clipboard.writeText(url).catch(() => {})
     setOk(true); setTimeout(() => setOk(false), 1800)

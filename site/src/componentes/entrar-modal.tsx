@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CONFIG, PROVEDORES_PRONTOS, type Provedor } from '@/config/publico'
 import { mudar, USUARIO_OK } from '@/lib/comunidade/local'
 import { cx } from '@/lib/util'
+import { ajustesPublicos, evento } from '@/lib/medidor'
 import { Discord, Email, Fechar, Google } from './icones'
 
 /** Entrar com nome de usuário e senha (quem pegar o nome primeiro, fica). Forma de entrar ainda não configurada aparece interditada. */
@@ -10,7 +11,7 @@ export function EntrarModal({ fechar, motivo }: { fechar: () => void; motivo?: s
   const ref = useRef<HTMLDialogElement>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
-  useEffect(() => { ref.current?.showModal() }, [])
+  useEffect(() => { ref.current?.showModal(); evento('abrir_entrar') }, [])
 
   // só aparece pronto o que está configurado (comunidade.provedores); o resto fica "interditado" embaixo
   const senhaPronta = PROVEDORES_PRONTOS.includes('senha')
@@ -101,8 +102,10 @@ function PorSenha({ enviando, setEnviando, setAviso, entrou }: Envio & { entrou:
     setEnviando(true)
     try {
       const r = await import('@/lib/comunidade/cliente-real')
-      if (modo === 'criar') await r.criarContaSenha(usuario, email, senha)
-      else await r.entrarSenha(usuario, senha)
+      if (modo === 'criar') {
+        if ((await ajustesPublicos())?.cadastro_fechado) throw new Error('Cadastro fechado no momento. Quem já tem conta continua entrando normalmente.')
+        await r.criarContaSenha(usuario, email, senha); evento('criar_conta')
+      } else { await r.entrarSenha(usuario, senha); evento('entrar') }
       await entrou()
     } catch (x) {
       setAviso((x as Error).message)
