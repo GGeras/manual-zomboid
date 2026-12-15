@@ -193,7 +193,17 @@ def molde_espaldar(p):
     return [[x0, x0 + a, 0, .62 * k, z0 + tb, z1], [x1 - a, x1, 0, .62 * k, z0 + tb, z1],
             [x0 + a, x1 - a, 0, .45 * k, z0 + tb, z1], [x0, x1, 0, 1.12 * k, z0, z0 + tb]]
 
+def molde_victoriana(p):
+    """Poltrona vitoriana: pés à mostra, assento estofado, braços sobre o assento e encosto alto."""
+    x0, x1, z0, z1 = _base(p)
+    k, l, tb, a = p['k'], .08, .2 * p['d'], .14 * p['d']
+    hp, hs = .16 * k, .45 * k
+    pes = [[x, x + l, 0, hp, z, z + l] for x in (x0 + .03, x1 - l - .03) for z in (z0 + .03, z1 - l - .03)]
+    return pes + [[x0, x1, hp, hs, z0, z1], [x0, x0 + a, hs, .66 * k, z0 + tb, z1], [x1 - a, x1, hs, .66 * k, z0 + tb, z1],
+                  [x0, x1, hs, 1.05 * k, z0, z0 + tb]]
+
 TIPOS = {
+    'molde_victoriana': (molde_victoriana, {'k': (1, .6, 1.5)}),
     'molde_balcao': (molde_balcao, {'k': (1, .6, 1.5)}),
     'molde_armario': (molde_armario, {'k': (1, .35, 1.5)}),
     'molde_espaldar': (molde_espaldar, {'k': (1, .6, 1.5)}),
@@ -266,6 +276,7 @@ FAMILIAS = {
 # nome no jogo → molde (vence o formato da família)
 MOLDES = [(r'(Comfy|Rattan|Lazy|Light Blue|Yellow Modern) (Chair|Couch)$', 'molde_poltrona'),
           (r'^(Fancy White|Black Fancy) Chair$', 'molde_espaldar'),
+          (r'^Victorian \d Chair$', 'molde_victoriana'),
           (r'(Dinner|Wooden|Simple|Grey) Chair$', 'molde_cadeira'),
           (r'Wardrobe|File Cabinet|China Cabinet|Locker|Dresser|Fridge$', 'molde_armario'),
           (r'Counter$', 'molde_balcao'),
