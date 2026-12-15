@@ -22,3 +22,10 @@ Rodar um lote por vez, na pasta da main atualizada (Git Bash):
 2. Montar a fila só com os ~2500 ids novos (sem prévia na Central), menos os 102 já feitos.
 3. Rodar essa fila em lotes por categoria, do menor para o maior: som → veículo → móvel → animação → objeto.
 4. Um `catalogo.bat` por vez na RTX 5050; subir só prévias (SEM_SUBIR=1 no render, Jose sobe).
+
+## Parado para o EP (15/12 16:00)
+- Fila (`rodar_fila.sh`): **nenhum lote rodou** (esperava as carcaças). Os 20 lotes seguem em `fila-catalogo/`.
+- Carcaças (90 ids): paradas ainda no `catalogo.py --gerar`, nenhum vídeo feito. Refazer o lote inteiro.
+- Outro `catalogo.bat` (ids `animacao.s_actiontositidle_*`, de outra sessão) e renders reabertos na stoic-spence: parados.
+- Prévias prontas em `stoic-spence-6edddd/projeto/out/catalogo`: 149 (animal 99, zumbi 16, animação 29, personagem 2, móvel 3) — não subidas.
+- Retomar: `bash fila-catalogo/rodar_fila.sh` (carcaças antes, se quiser).
