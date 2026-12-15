@@ -194,7 +194,7 @@ function human(o) {
     const gb = box(.07, .1, .3, '#1c1c1e'); gb.position.z = .14; gun.add(gb); const gg = box(.06, .14, .07, '#2a2a2a'); gg.position.set(0, -.08, .02); gun.add(gg);
     flash = new THREE.Mesh(new THREE.IcosahedronGeometry(.16, 0), new THREE.MeshBasicMaterial({ color: '#ffe27a' })); flash.position.z = .42; gun.add(flash);
   }
-  const sh = new THREE.Mesh(new THREE.CircleGeometry(.42, 16), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .35 })); sh.rotation.x = -Math.PI / 2; sh.position.y = .015; g.add(sh);
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(.42, 16), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .35, visible: false }));   // Bruno 15/12: sem sombra redonda; só a 3D do sol sh.rotation.x = -Math.PI / 2; sh.position.y = .015; g.add(sh);
   scene.add(g);
   return { g, hips, spine, neck, aL, aR, lL, lR, pack, bat, band, hammer, gun, flash, grip, mouth, shadow: sh, o };
 }

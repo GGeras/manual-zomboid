@@ -40,14 +40,19 @@ const ALVO = x => { const p = PLANTA[x] ? PLANTA[x]._orig[0].getWorldPosition(ne
   m.position.set(p.x, .5, p.z); m.userData.semApoio = true; scene.add(m); return m; };
 estagios(23, [21]); estagios(25, [23]);
 const FLOR = ALVO(23), PODRE = ALVO(25);
-luzSandbox(MAPA.C.G, { ceu: 1 });
+luzSandbox(MAPA.C.G, { ceu: 1, recebe: me => me.isInstancedMesh || /^(floors|walls|vegetation_farming|blends_natural|e_|d_|f_)/.test((() => { for (let q = me, n = 0; q && n < 4; q = q.parent, n++) if (q.userData?.tile) return q.userData.tile; return ''; })()) });   // v5.2: plantas e mato recebem a sombra do sol
 // sol do tema (Bruno 15/12): manhã clara de plantio, sol quente e baixo; sombra 3D de verdade (mapa de sombra do sol) em tudo que tem malha,
 // nunca a sombra redonda genérica (o disco preto do humanPZ/animais some). Caixa da sombra cobre o plano aberto da horta (h 18).
 sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 90 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.map?.dispose(); sun.shadow.map = null;
 const BOLA = m => m.isMesh && m.geometry?.type === 'CircleGeometry' && m.material?.isMeshBasicMaterial && m.material.color?.getHex() === 0;
 const sombras = g => g.traverse(m => { if (BOLA(m)) { m.visible = false; m.userData.semBola = 1; return; } if (m.isMesh && !m.material?.isMeshBasicMaterial && !m.isPoints) { m.castShadow = true; m.receiveShadow = true; } });
 sombras(MAPA.C.G); sombras(S.g);
-const SOL = () => { hemi.color.set('#d6e4f2'); hemi.groundColor.set('#5a4a30'); hemi.intensity = 2.0; sun.color.set('#ffdca6'); sun.intensity = 3.0; };
+// v5.2 (Bruno 15/12: "mais de tarde, laranja, mais luz e sombra, natural"): sol baixo de fim de tarde vindo da esquerda-fundo, sombras longas;
+// céu mais fraco e quente para a sombra ter contraste; os desenhos chapados (plantas, móveis) ganham o mesmo tom quente
+const SOL = () => { hemi.color.set('#d9b08c'); hemi.groundColor.set('#3a2614'); hemi.intensity = 1.35; sun.color.set('#ff9e52'); sun.intensity = 4.2; };
+const SOLDIR = new THREE.Vector3(-1, .42, -.25).normalize().multiplyScalar(40);
+const solTarde = () => { sun.position.copy(sun.target.position).add(SOLDIR); };
+{ const QUENTE = new THREE.Color(1, .8, .6); MAPA.C.G.traverse(m => { if (m.isMesh && m.material?.isMeshBasicMaterial && m.material.map && !m.material.userData.tarde) { m.material.userData.tarde = 1; m.material.color.multiply(QUENTE); } }); }
 // escala real (Bruno 15/12: balde, enxada, foice fora de escala): o catálogo monta malha de item em 1,94× (pz.js itemModel); aqui cada objeto
 // solto fica com o MAIOR LADO em metros reais, medido na caixa da malha (mesma regra do AB_TAM da abertura, animacoes.js). Móveis e plantas ficam como vêm.
 const TAM = { bucket_ground: .32, gardenhoe: 1.45, gardenhoeforged: 1.45, gardenfork: 1.2, handscythe: .5, wateringcanground: .45, gardensprayground: .5,
@@ -117,4 +122,4 @@ const TOMADAS = [
     ele(BANC.x, BANC.z, CAMV, 's_idle', f * .8, { mix: t > 0 ? ['s_thumbsup', Math.min(t * .8, PZ.clipLen('s_thumbsup') - 1), false, sm(clamp(Math.min(t / 6, (n - t) / 10))), 0] : undefined });
     ZOOM(c, GERAL, HG + 1, W(21.2, 8), 11, lf, 24); },
 ];
-run(TOMADAS.map(fn => (lf, f, len, c) => { mundo(f); fn(lf, f, len, c); pesAcimaModais(); }));
+run(TOMADAS.map(fn => (lf, f, len, c) => { mundo(f); fn(lf, f, len, c); solTarde(); pesAcimaModais(); }));

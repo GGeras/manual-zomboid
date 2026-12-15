@@ -161,7 +161,7 @@ export function humanPZ(o, scene) {
     [...hammer.children].forEach(c => hammer.remove(c)); hammer.add(weapon('w_hammer', 'hammer'));
     [...gun.children].forEach(c => { if (c !== flash) gun.remove(c); }); const wg = MODELS.mesh.w_m9 ? weapon('w_m9', 'm9_pistol') : weapon('w_handgun', 'handgun'); gun.add(wg); flash.position.z = wg.userData.len + .08; }
   const band = box(.15, .17, .15, '#f7f5ee'); band.position.y = -aL.fore * .5; band.visible = false; aL.el.add(band);
-  const sh = new THREE.Mesh(new THREE.CircleGeometry(.4, 16), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .35 })); sh.rotation.x = -Math.PI / 2; sh.position.y = .015; g.add(sh);
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(.4, 16), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .35, visible: false }));   // Bruno 15/12: sem sombra redonda; só a 3D do sol sh.rotation.x = -Math.PI / 2; sh.position.y = .015; g.add(sh);
   if (scene) scene.add(g);
   const h = { g, hips, spine, neck, aL, aR, lL, lR, pack, bat, band, hammer, gun, flash, grip, mouth: null, shadow: sh, o, pz: { bones, order, model, meshes, s, sex, hand } };
   ALL.push(h); return h;
