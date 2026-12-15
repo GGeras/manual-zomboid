@@ -23,7 +23,7 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 45,
-  T: [0.0, 7.14, 13.22, 20.25, 25.74, 30.06, 36.86, 41.74, 47.2, 51.32, 58.35, 63.42], END: 66.96,
+  T: [0.0, 7.14, 15.9, 25.06, 30.56, 34.87, 44.48, 49.35, 54.82, 58.94, 65.97, 71.03], END: 74.58,
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: '1 PACOTE', b: 'NUNCA ACABA' },
