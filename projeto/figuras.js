@@ -6,7 +6,7 @@
 //  clipe:  { periodo, passo (quadros a 30 por segundo), ossos: [nomes], d: base64 int16 [quadros][ossos][12] }
 // Coordenadas no ladrilho da Sandbox: centro em x/z = 0, chão em y = 0, frente = -z.
 import { THREE, scene, draw, S, Z, PZ } from './engine.js';
-import { montarSandbox } from './cena.js';
+import { montarSandbox, acaoDoClipe } from './cena.js';
 
 const ler = url => new Promise((ok, erro) => { const r = new XMLHttpRequest(); r.onload = () => ok(JSON.parse(r.responseText)); r.onerror = erro; r.open('GET', url); r.send(); });
 const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
@@ -157,7 +157,8 @@ window.__clipe = async (id, clip) => {
   quadro(0);   // a figura só fica visível depois do primeiro quadro
   const ossos = [];
   for (const o of raizes()) o.traverse(m => { if (m.isBone && !ossos.includes(m)) ossos.push(m); });
-  const periodo = Math.max(1, (PZ.clipLen(clip) - 1) / ((humano && PZ.AJUSTE_CLIP[clip]?.vel) || 1));
+  const acao = acaoDoClipe(clip);   // ação v3 do engine: o loop que cena.js ACOES define
+  const periodo = acao ? acao.periodo() : Math.max(1, (PZ.clipLen(clip) - 1) / ((humano && PZ.AJUSTE_CLIP[clip]?.vel) || 1));
   const passo = periodo / Math.max(1, Math.round(periodo / 2)), n = Math.round(periodo / passo);
   const d = new Int16Array(n * ossos.length * 12), m4 = new THREE.Matrix4();
   let k = 0;
