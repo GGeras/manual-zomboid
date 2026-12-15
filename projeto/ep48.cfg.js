@@ -18,7 +18,7 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 45,
-  T: [0.0, 4.13, 8.14, 11.87, 16.7, 20.79, 24.96], END: 27.99,
+  T: [0.0, 4.54, 8.98, 13.29, 18.54, 23.08, 27.73], END: 31.16,
   scenes: Array.from({ length: 7 }, (_, k) => ({ at: k, lab: k > 0 && k < 6 ? LAB : undefined })),
   titles: [
     { i: 0, a: '1 PACOTE', b: '5 QUADRADOS' },

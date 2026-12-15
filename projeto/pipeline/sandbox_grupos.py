@@ -10,7 +10,7 @@ import json, os, re, unicodedata
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAIZ = os.path.dirname(PROJ)
 SAIDA = os.path.join(RAIZ, 'plataforma', 'app', 'src', 'sandbox', 'grupos.json')
-COLOCAVEIS = ('movel', 'objeto', 'veiculo', 'animal', 'personagem', 'zumbi', 'modelo', 'cenario')
+COLOCAVEIS = ('movel', 'objeto', 'veiculo', 'animal', 'personagem', 'zumbi', 'modelo', 'cenario', 'vegetacao')
 
 MOVEIS = (('furniture_seating', 'Assentos'), ('furniture_tables', 'Mesas'), ('furniture_storage', 'Armários e prateleiras'),
           ('furniture_shelving', 'Armários e prateleiras'), ('appliances_cooking', 'Cozinha e banheiro'),
@@ -90,6 +90,13 @@ def grupo(i, jogo):
         return ['Pessoas', 'Corpo' if chave.endswith('_body') else 'Roupas']
     if chave in ('arvore', 'ARBUSTO', 'arbustoFruta'):
         return ['Natureza', 'Árvores e arbustos']
+    if cat == 'vegetacao':   # só o que tem cena (catalogo.py): árvore por espécie, cultura da horta, folhas em pé; o resto é chão/parede
+        peca = (i.get('cena') or {}).get('peca', '')
+        if peca.startswith('arvore_'):
+            return ['Natureza', 'Árvores e arbustos']
+        if peca.startswith('plantio_'):
+            return ['Natureza', 'Horta']
+        return ['Natureza', 'Arbustos e plantas'] if peca.startswith('veg_') else None
     v = jogo.get(i['nome'].replace('Objeto do jogo: ', ''))
     if v:
         dc = v.get('DisplayCategory', '')
