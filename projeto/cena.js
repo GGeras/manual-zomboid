@@ -122,6 +122,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   // anim da Sandbox = 'animacao.<clipe>'; as ações v3 (clipe 'acao_<nome>') vivem no item acao.<nome>
   const animDe = a => a && (catalogo[a]?.cena || catalogo[a.replace(/^animacao\.acao_/, 'acao.')]?.cena);
   const itens = cena.objetos.map(o => ({ o, c: catalogo[o.item]?.cena, anim: animDe(o.anim) }));
+  await PZ.addClips(itens.filter(i => i.anim?.como === 'pose' && i.anim.de !== 'animal' && i.anim.lote).map(i => i.anim.clip));   // clipes em lote (assets/pz/clips)
   const faltando = itens.filter(i => !i.c).map(i => i.o.item);
   const usaveis = itens.filter(i => i.c);
   for (const { c } of usaveis) {
