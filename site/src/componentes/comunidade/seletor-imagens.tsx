@@ -6,7 +6,11 @@ import { Camera, Fechar, Imagem } from '../icones'
 
 /** Arrastar, escolher, abrir a câmera (celular) ou colar (o colar é ligado no campo de texto pelo pai). Pede o texto alternativo. */
 export type Ponte = React.MutableRefObject<((a: File[]) => void) | null>
-export function SeletorImagens({ imagens, setImagens, max, ponte, compacto = false }: { imagens: ImagemPronta[]; setImagens: (f: (a: ImagemPronta[]) => ImagemPronta[]) => void; max: number; ponte?: Ponte; compacto?: boolean }) {
+export function SeletorImagens({ imagens, setImagens, max, ponte, compacto = false, erroAlt }: {
+  imagens: ImagemPronta[]; setImagens: (f: (a: ImagemPronta[]) => ImagemPronta[]) => void; max: number; ponte?: Ponte; compacto?: boolean
+  /** id da mensagem de erro quando falta texto alternativo (marca os campos vazios como inválidos) */
+  erroAlt?: string
+}) {
   const input = useRef<HTMLInputElement>(null)
   const camera = useRef<HTMLInputElement>(null)
   const [arrastando, setArrastando] = useState(false)
@@ -28,20 +32,20 @@ export function SeletorImagens({ imagens, setImagens, max, ponte, compacto = fal
   return (
     <div>
       {imagens.length > 0 && (
-        <ul className={cx('mb-3 grid gap-2.5', compacto ? 'grid-cols-4' : 'grid-cols-2 sm:grid-cols-3')}>
+        <ul className={cx('mb-3 grid gap-2.5', compacto ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3')}>
           {imagens.map((img, i) => (
             <li key={img.previa.slice(-40) + i} className="overflow-hidden rounded-xl border border-borda bg-black">
               <div className="relative aspect-[4/3]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={img.previa} alt="" className="absolute inset-0 size-full object-cover" />
-                <button type="button" onClick={() => setImagens((x) => x.filter((_, j) => j !== i))} className="absolute right-1.5 top-1.5 rounded-full bg-black/75 p-1.5 text-osso hover:bg-sangue hover:text-noite" aria-label={`Remover imagem ${i + 1}`}><Fechar className="size-4" /></button>
+                <button type="button" onClick={() => setImagens((x) => x.filter((_, j) => j !== i))} className="absolute right-0.5 top-0.5 grid size-11 place-items-center rounded-full text-osso sm:right-1.5 sm:top-1.5 sm:size-8 [&>svg]:rounded-full [&>svg]:bg-black/75 [&>svg]:p-1 hover:[&>svg]:bg-sangue hover:[&>svg]:text-noite" aria-label={`Remover imagem ${i + 1}`}><Fechar className="size-6" /></button>
               </div>
-              {!compacto && (
-                <label className="block p-2">
-                  <span className="sr-only">Descreva a imagem {i + 1}</span>
-                  <input value={img.alt} maxLength={200} onChange={(e) => setImagens((x) => x.map((y, j) => (j === i ? { ...y, alt: e.target.value } : y)))} placeholder="Descreva a imagem (quem não vê agradece)" className="w-full bg-transparent text-xs text-osso placeholder:text-apagado focus:outline-none" />
-                </label>
-              )}
+              <label className="block p-2">
+                <span className="sr-only">Descreva a imagem {i + 1}</span>
+                <input data-alt value={img.alt} maxLength={200} onChange={(e) => setImagens((x) => x.map((y, j) => (j === i ? { ...y, alt: e.target.value } : y)))}
+                  aria-invalid={(erroAlt && !img.alt.trim()) || undefined} aria-describedby={erroAlt && !img.alt.trim() ? erroAlt : undefined}
+                  placeholder={compacto ? 'Descreva a imagem' : 'Descreva a imagem (quem não vê agradece)'} className="min-h-8 w-full bg-transparent text-base text-osso placeholder:text-apagado focus:outline-none aria-[invalid=true]:placeholder:text-sangue sm:text-xs" />
+              </label>
             </li>
           ))}
           {Array.from({ length: processando }, (_, i) => <li key={`p${i}`} className="aspect-[4/3] animate-pulse rounded-xl bg-white/[.06]" />)}
@@ -51,8 +55,8 @@ export function SeletorImagens({ imagens, setImagens, max, ponte, compacto = fal
         <div onDragOver={(e) => { e.preventDefault(); setArrastando(true) }} onDragLeave={() => setArrastando(false)}
           onDrop={(e) => { e.preventDefault(); setArrastando(false); adicionar([...e.dataTransfer.files]) }}
           className={cx('flex flex-wrap items-center gap-2 rounded-xl border border-dashed transition-colors', compacto ? 'border-transparent' : 'border-white/15 p-3 sm:p-4', arrastando && '!border-vivo bg-vivo/[.06]')}>
-          <button type="button" onClick={() => input.current?.click()} className="botao botao-contorno !min-h-9 !px-3 text-sm"><Imagem className="size-4" /> Imagem</button>
-          <button type="button" onClick={() => camera.current?.click()} className="botao botao-contorno !min-h-9 !px-3 text-sm sm:hidden"><Camera className="size-4" /> Câmera</button>
+          <button type="button" onClick={() => input.current?.click()} className="botao botao-contorno !min-h-11 !px-3 text-sm sm:!min-h-9"><Imagem className="size-4" /> Imagem</button>
+          <button type="button" onClick={() => camera.current?.click()} className="botao botao-contorno !min-h-11 !px-3 text-sm sm:hidden"><Camera className="size-4" /> Câmera</button>
           {!compacto && <span className="text-xs text-apagado">ou arraste, ou cole o print (Ctrl+V) no texto · até {max}</span>}
           <input ref={input} type="file" accept={TIPOS_OK.join(',')} multiple hidden onChange={(e) => { adicionar([...(e.target.files ?? [])]); e.target.value = '' }} />
           <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { adicionar([...(e.target.files ?? [])]); e.target.value = '' }} />

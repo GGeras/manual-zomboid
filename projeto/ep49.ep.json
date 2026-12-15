@@ -1,0 +1,94 @@
+{
+ "_ajuda": "Preencha e rode: python3 pipeline/build.py 49   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i",
+ "num": "49",
+ "nome": "Pesca na chuva",
+ "vo": "audio/n49.mp3",
+ "vo_db": 1.5,
+ "musica": "what_was_lost",
+ "musica_lufs": -33,
+ "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
+ "sfx": [
+  [
+   "ambientOutsideHeavyRain",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -22,
+   {
+    "ate": {
+     "f": 5,
+     "dt": 2.7
+    },
+    "fin": 0.3,
+    "fout": 0.6
+   }
+  ],
+  [
+   "ext_world_rain_puddle_moderate",
+   {
+    "f": 0,
+    "dt": 0
+   },
+   -24,
+   {
+    "ate": {
+     "f": 5,
+     "dt": 2.7
+    },
+    "fin": 0.3,
+    "fout": 0.6
+   }
+  ]
+ ],
+ "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
+ "capa": {
+  "t": 9.5,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "CHUVA SALVA",
+    "osso"
+   ],
+   [
+    "O DIA",
+    "osso"
+   ],
+   [
+    "FRESCO",
+    "verde"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "DIA BOM: NADA",
+   "cor": "#e0263f"
+  }
+ },
+ "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
+ "post": {
+  "titulo": "Pescar na chuva vale a pena? (Project Zomboid B42)",
+  "gancho": "Pescar na chuva num dia bom não adianta nada.",
+  "pontos": [
+   "A espera até o peixe morder tem um piso",
+   "No dia bom a espera já está no piso: a chuva não muda nada",
+   "De 0 a 14 °C a espera aumenta, e a chuva traz de volta ao piso",
+   "Abaixo de zero, a chuva sozinha não muda nada"
+  ],
+  "pergunta": "Você pesca na chuva?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ },
+ "roteiro": "Pescar na chuva num dia bom não adianta nada. A espera até o peixe morder tem um piso, e o dia bom já está nele. Mas de zero a catorze graus a espera aumenta, e a chuva traz de volta ao piso. Abaixo de zero, a chuva sozinha não muda nada. Dia fresco e chovendo? Vai pescar. Manda pra quem guarda a vara quando chove.",
+ "fatos": [
+  "pesca-espera",
+  "pesca-temperatura",
+  "pesca-hora-clima"
+ ]
+}

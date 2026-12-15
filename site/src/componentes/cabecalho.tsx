@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { discord } from '@/config/publico'
 import { Menu } from './icones'
-import { ContaBotao } from './conta-botao'
+import { ContaBotao, DetalhesMenu } from './conta-botao'
 
 const NAV = [
   { href: '/#shorts', rotulo: 'Vídeos' },
@@ -10,6 +10,8 @@ const NAV = [
   { href: '/comunidade', rotulo: 'Comunidade' },
   { href: discord.convite ?? '/#discord', rotulo: 'Discord' },
 ]
+// link de fora do site (Discord) abre em outra aba
+const fora = (href: string) => (/^https?:/.test(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})
 
 export function Cabecalho() {
   return (
@@ -22,20 +24,20 @@ export function Cabecalho() {
         <nav aria-label="Principal" className="ml-4 hidden md:block">
           <ul className="flex items-center gap-1">
             {NAV.map((n) => (
-              <li key={n.rotulo}><Link href={n.href} className="rounded-md px-3 py-2 text-[.93rem] font-semibold text-osso-2 transition-colors hover:bg-white/[.05] hover:text-osso">{n.rotulo}</Link></li>
+              <li key={n.rotulo}><Link href={n.href} {...fora(n.href)} className="rounded-md px-3 py-2 text-[.93rem] font-semibold text-osso-2 transition-colors hover:bg-white/[.05] hover:text-osso">{n.rotulo}</Link></li>
             ))}
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <Link href="/comunidade/novo" className="botao botao-contorno hidden !min-h-10 !px-3.5 text-sm sm:inline-flex">Criar tópico</Link>
           <ContaBotao />
-          <details className="group relative md:hidden">
-            <summary className="botao botao-fantasma !min-h-10 !px-2.5 list-none [&::-webkit-details-marker]:hidden" aria-label="Abrir menu"><Menu /></summary>
+          <DetalhesMenu className="group relative md:hidden">
+            <summary className="botao botao-fantasma !min-h-11 !min-w-11 !px-2.5 sm:!min-h-10 list-none [&::-webkit-details-marker]:hidden" aria-label="Abrir menu"><Menu /></summary>
             <nav aria-label="Menu" className="absolute right-0 top-12 w-60 rounded-xl border border-borda bg-[#141416] p-2 shadow-2xl shadow-black/60">
-              {NAV.map((n) => <Link key={n.rotulo} href={n.href} className="block rounded-lg px-3 py-3 font-semibold text-osso-2 hover:bg-white/5 hover:text-osso">{n.rotulo}</Link>)}
+              {NAV.map((n) => <Link key={n.rotulo} href={n.href} {...fora(n.href)} className="block rounded-lg px-3 py-3 font-semibold text-osso-2 hover:bg-white/5 hover:text-osso">{n.rotulo}</Link>)}
               <Link href="/comunidade/novo" className="botao botao-sangue mt-2 w-full">Criar tópico</Link>
             </nav>
-          </details>
+          </DetalhesMenu>
         </div>
       </div>
     </header>

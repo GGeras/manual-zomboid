@@ -13,7 +13,8 @@ import { CEUS, texturaCeu } from './ceu.js'
 import { PosLook } from './look'
 import { estadoSol } from './sol'
 import { tamanhoGirado } from './cena'
-import { ALTURA_ANDAR, montarCena, montarLuz, posicionar, type CacheParedes, type OpcoesMontagem } from './montador'
+import { ALTURA_ANDAR, PISO_TOPO, montarCena, montarLuz, posicionar, type CacheParedes, type OpcoesMontagem } from './montador'
+import { ehPorta, encaixarPorta } from './portas'
 
 const TECLAS_VOO = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyC', 'ShiftLeft', 'ShiftRight'])
 
@@ -34,7 +35,7 @@ export type Ponto = {
 export type Previa =
   | { tipo: 'tiles'; tiles: { x: number; z: number }[]; ok: boolean }
   | { tipo: 'bordas'; bordas: { x: number; z: number; lado: Lado }[]; ok: boolean }
-  | { tipo: 'objeto'; obj: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'y' | 'giro'>; ok: boolean; modelo?: THREE.Object3D | null }
+  | { tipo: 'objeto'; obj: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'y' | 'giro'> & Partial<Pick<Objeto, 'item' | 'escala'>>; ok: boolean; modelo?: THREE.Object3D | null }
   | null
 
 export type ModoAlca = 'mover' | 'girar' | null
@@ -264,7 +265,7 @@ export class Visor {
     this.sujo = true
   }
 
-  /** Liga a alça: mover (setas x/y/z), girar (anéis nos 3 eixos) ou nenhuma. encaixe: passos de 1 tile e 15°. */
+  /** Liga a alça: mover (setas x/y/z), girar (anéis nos 3 eixos) ou nenhuma. encaixe: passos de 1/4 de tile e 15°. */
   usarAlca(modo: ModoAlca, encaixe = false) {
     this.modoAlca = modo
     this.encaixe = encaixe
@@ -272,13 +273,13 @@ export class Visor {
     this.alca.setRotationSnap(encaixe ? Math.PI / 12 : null)
     this.prenderAlca()
   }
-  /** Grade ligada e alça de mover: canto da base sempre num vértice do grid (x e z inteiros). */
+  /** Grade ligada e alça de mover: canto da base em passos de 1/4 de tile. */
   private prenderNoTile() {
     const g = this.alca.object, o = g && this.cena?.objetos.find((x) => x.uid === g.userData.uid)
     if (!this.encaixe || this.modoAlca !== 'mover' || !g || !o) return
     const { w, d } = tamanhoGirado(o)
-    g.position.x = Math.round(g.position.x - w / 2) + w / 2
-    g.position.z = Math.round(g.position.z - d / 2) + d / 2
+    g.position.x = Math.round((g.position.x - w / 2) * 4) / 4 + w / 2   // passo de 1/4 de tile: ajuste fino sem pular o tile
+    g.position.z = Math.round((g.position.z - d / 2) * 4) / 4 + d / 2
   }
   /** O ponteiro está sobre a alça (o clique é dela, não da ferramenta). */
   sobreAlca() { return !!this.alca.object && this.alca.axis !== null }
@@ -400,6 +401,7 @@ export class Visor {
     if (this.conteudo) {
       // o primeiro objeto ou parede do andar ativo que o raio acerta
       for (const hit of this.ray.intersectObjects(this.conteudo.children, true)) {
+        if (hit.object.userData.copa) continue   // árvore em caixas: só o tronco seleciona
         let o: THREE.Object3D | null = hit.object
         while (o && !o.userData.uid && !o.userData.parede) o = o.parent
         if (!o) continue
@@ -550,11 +552,22 @@ function translucido(m: THREE.Material) {
   return t
 }
 /** O próprio modelo, meio transparente, onde ele vai cair (mesma posição e giro do montador). */
-function fantasma(modelo: THREE.Object3D, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'y' | 'giro'>, y: number) {
+function fantasma(modelo: THREE.Object3D, o: Pick<Objeto, 'x' | 'z' | 'w' | 'd' | 'rot' | 'y' | 'giro'> & Partial<Pick<Objeto, 'item' | 'escala'>>, y: number) {
   const g = new THREE.Group()
   g.userData.fantasma = true
   posicionar(g, o, y)
   const copia = modelo.clone()
+  if (o.item && ehPorta(o.item)) {
+    // porta: o fantasma já aparece encaixado na borda, como o montador vai pôr
+    copia.scale.setScalar(o.escala ?? 1)
+    copia.updateMatrixWorld(true)
+    const b = new THREE.Box3().setFromObject(copia)
+    if (!b.isEmpty()) {
+      const e = encaixarPorta({ ...o, andar: 0 }, { min: b.min.toArray(), max: b.max.toArray() }, y, PISO_TOPO)
+      g.position.set(...e.pos)
+      g.rotation.set(0, -o.rot * (Math.PI / 2), 0)
+    }
+  }
   copia.traverse((x) => {
     const me = x as THREE.Mesh
     if (me.material) me.material = Array.isArray(me.material) ? me.material.map(translucido) : translucido(me.material)

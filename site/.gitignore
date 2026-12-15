@@ -12,3 +12,8 @@ public/jogo/
 src/gerado/
 public/og.jpg
 public/favicon.png
+public/icone-*.png
+public/apple-touch-icon.png
+# Playwright (npm run e2e)
+test-results/
+playwright-report/

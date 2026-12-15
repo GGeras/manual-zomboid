@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 /** Liga a entrada suave dos blocos [data-revelar] quando aparecem na tela (uma vez). Sem JS ou com movimento reduzido: tudo já visível. */
 export function Revelar() {
   useEffect(() => {
+    document.documentElement.setAttribute('data-revelar-ok', '') // desliga a rede de segurança de 3 s do CSS
     const pendentes = () => [...document.querySelectorAll<HTMLElement>('[data-revelar]:not(.visivel)')]
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { pendentes().forEach((e) => e.classList.add('visivel')); return }
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visivel'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' })

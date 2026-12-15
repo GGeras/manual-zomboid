@@ -15,11 +15,12 @@ Uso (na raiz do repo ou em projeto/):
   python projeto/pipeline/catalogo.py --checar    # sai com 1 se o catálogo está desatualizado
 Só biblioteca padrão.
 """
-import os, hashlib, re, sys, json, glob, hashlib
+import collections, os, hashlib, re, sys, json, glob, hashlib
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAIZ = os.path.dirname(PROJ)
 SAIDA = os.path.join(PROJ, 'catalogo', 'catalogo.json')
+CLIPS_LOTE = {}   # clipe -> lote (assets/pz/clips), preenchido no gerar
 CATEGORIAS = ('personagem', 'zumbi', 'animal', 'animacao', 'acao', 'efeito', 'cenario', 'textura',
               'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'vegetacao', 'tela', 'som', 'camera', 'voz', 'ceu', 'filtro')
 STATUS = ('a revisar', 'aprovado', 'corrigir')
@@ -152,6 +153,18 @@ def sprites_movel(o):
     return list(dict.fromkeys(out))
 
 
+def junta_prev(o):
+    """peças planas de um objeto (quadro/toldo de 2+ ladrilhos na parede, tapete) que a prévia junta numa textura só (catalogo-prev.js pecasJuntas)"""
+    if o['tipo'] != 'movel' or o.get('garagem'):
+        return False
+    ps = o['d'][next(x for x in ('S', 'E', 'W', 'N', '-') if x in o['d'])]
+    if not isinstance(ps, list) or len(ps) < 2 or any(isinstance(p, list) and len(p) > 3 and p[3] for p in ps):
+        return False
+    b = o.get('b', {}); L = [b.get(p[0] if isinstance(p, list) else p) for p in ps]
+    n0 = ps[0][0] if isinstance(ps[0], list) else ps[0]
+    return (L[0] in ('W', 'N') and all(l == L[0] for l in L)) or (not any(L) and n0.startswith('floors_rugs'))
+
+
 def sprites_previa(o):
     """sprites que aparecem na prévia (direção da frente, porta aberta, estados da janela, textura da porta 3D)"""
     d = next(x for x in ('S', 'E', 'W', 'N', '-') if x in o['d'])
@@ -197,7 +210,7 @@ def inventario():
     sob = bloco(pz, 'SOBREVIVENTE')
     add('personagem.sobrevivente', 'Sobrevivente (personagem fixo)', 'personagem', 'pz.js#SOBREVIVENTE',
         sob, usos(palavra('SOBREVIVENTE')), 'imagem',
-        json.dumps({'tipo': 'dicas', 'descricao': 'jaqueta verde, camiseta clara, jeans, bota e mochila marrons', 'ficha': ficha_js(sob),
+        json.dumps({'tipo': 'dicas', 'descricao': 'jaqueta verde, camiseta clara, jeans e bota marrom, sem mochila', 'ficha': ficha_js(sob),
                     'voz': voz_de('personagem.sobrevivente')}, ensure_ascii=False))
     # personagens dos curtas/histórias 3D (pz.js PERSONAGENS, 13/12): um item por ficha; hash = a linha da ficha
     pb = bloco(pz, 'PERSONAGENS') or ''
@@ -248,7 +261,11 @@ def inventario():
     # Hash = linha do objeto + md5 dos PNG da prévia + obj/assento (+ parede para porta/janela/cortina/quadro, + placa para luz, + malha .glb e portas3d.js da porta 3D).
     cm = metodo(tl, 'obj') + metodo(tl, 'assento')
     mv = ler('assets/tiles/moveis.js'); pd = metodo(tl, 'parede'); pl = metodo(tl, 'placa'); p3 = ler('portas3d.js')
+    prev_cj = ler('catalogo-prev.js')
     portas = ler_lfs('assets/pz/portas_moveis.js'); PJ = json.loads(portas[portas.index('{'):portas.rindex('}') + 1])['mesh']
+    # 1 item por objeto do jogo (moveis.js): as peças de um mesmo objeto já vêm juntas em "d" (SpriteGridPos do jogo; tapete sem
+    # SpriteGridPos: add_moveis.py monta pela emenda do desenho). Variantes com o mesmo nome (v) são objetos DIFERENTES (cada quadro,
+    # cada lixo, cada porta) e seguem 1 item cada (revisão 14/12, Bruno: o agrupamento por nome tirava itens da Sandbox).
     for m in re.finditer(r'^"([a-z0-9_]+)":(\{.*\}),?$', mv, re.M):
         k, o = m.group(1), json.loads(m.group(2))
         if any(s in orient_ids for s in sprites_movel(o)):
@@ -256,10 +273,16 @@ def inventario():
         pngs = [os.path.join(PROJ, 'assets', 'tiles', s + '.png') for s in sprites_previa(o)]
         dh = ''.join(hashlib.md5(open(f, 'rb').read()).hexdigest() for f in pngs if os.path.exists(f))
         g3 = ''.join(json.dumps(PJ.get(v['glb']), sort_keys=True) for v in [x for w in (o.get('m3d') or {}).values() for x in ([y[1] for y in w] if isinstance(w, list) else [w])] if v and 'glb' in v)
+        cod = m.group(0) + dh + cm + (pd if o.get('b') or o['tipo'] in ('porta', 'janela') else '') + (pl if o['g'] == 'luz' else '') + (g3 + p3 if g3 else '')
+        if o['tipo'] == 'porta' and o.get('ab') and not o.get('garagem') and not g3:   # revisão 14/12: porta aberta sem malha (portaAberta) entra no hash
+            cod += bloco(prev_cj, 'portaAberta') or ''
+        if k in ('walls_garage_01_0', 'walls_garage_02_0'):   # 15/12 (Jose: "dá para ver a costura entre as partes"): as 3 peças num plano só também na cena e na Sandbox
+            cod += metodo(tl, 'face')
+        if junta_prev(o):   # revisão 14/12: peças vizinhas numa textura só (sem linha na emenda)
+            cod += bloco(prev_cj, 'pecasJuntas') or ''
         nome = o.get('pt') or o['n']
         add('movel.' + k, '%s: %s' % ({'porta': 'Porta', 'janela': 'Janela', 'escada': 'Escada'}.get(o['tipo'], 'Móvel'), nome) + ('' if o.get('pt') else ' (nome do jogo)'),
-            'movel', 'assets/tiles/moveis.js#' + k, m.group(0) + dh + cm + (pd if o.get('b') or o['tipo'] in ('porta', 'janela') else '') + (pl if o['g'] == 'luz' else '') + (g3 + p3 if g3 else ''),
-            usos(citado(k)), 'video', '%s %s · grupo %s' % (o['tipo'], o['n'], o['g']))
+            'movel', 'assets/tiles/moveis.js#' + k, cod, usos(citado(k)), 'video', '%s %s · grupo %s' % (o['tipo'], o['n'], o['g']))
     for key, vv in sorted(VARI.items()):
         a = key[2:]
         for raca, txt in sorted(vv['v'].items()):
@@ -269,6 +292,8 @@ def inventario():
                     key + raca + txt + (bloco(pz, 'animalPZ') or '') + hashlib.md5(_ani['tex'].get(txt, '').encode()).hexdigest() + mede(a), auso, 'imagem')
     # objetos do jogo em lotes (add_itens.py, regra 14): malha + textura originais; o índice (não-LFS) traz categoria, nome em PT-BR e a impressão de cada um
     DUPLICADO_OBJ = {'blockanvil'}   # = blacksmithanvil (revisão 07/12)
+    # revisão 14/12 (Jose: [Ruído] "um monte de versão da mesma coisa"): os segmentos de rampa saem; fica só iso_ramp10segment1 (o código fica)
+    DUPLICADO_OBJ |= {'iso_ramp10segment%d' % i for i in range(2, 11)} | {'iso_ramp20segment%d' % i for i in range(1, 21)}
     if os.path.exists(os.path.join(PROJ, 'assets', 'pz', 'itens', '_index.js')):
         ix = ler('assets/pz/itens/_index.js'); IXJ = json.loads(ix[ix.index('{'):ix.rindex('}') + 1])
         for k, v in sorted(IXJ.items()):
@@ -303,10 +328,23 @@ def inventario():
 
     # 100 animações do jogo (humanos/zumbis)
 
+    na_mao = dict(re.findall(r"^  (s_\w+): (\[.*\]),$", ler('catalogo.js').split('const NA_MAO = {', 1)[1].split('};', 1)[0].replace('\r', ''), re.M))   # 15/12: objeto do jogo na mão, na prévia
     for c in re.findall(r'"([sz]_[A-Za-z0-9_]+)":\{"n":', models):
         quem = 'zumbi' if c.startswith('z_') else 'sobrevivente'
         add('animacao.' + c, 'Animação do jogo (%s): %s' % (quem, c), 'animacao', 'assets/pz/models.js',
-            clip_json(models, c) + ajuste(c), usos(citado(c)), 'video', "pose(h, { clip: ['%s', quadro, loop] })" % c)
+            clip_json(models, c) + ajuste(c) + na_mao.get(c, ''), usos(citado(c)), 'video', "pose(h, { clip: ['%s', quadro, loop] })" % c)
+
+    # clipes em lote (15/12, pipeline/pz/add_clips_lote.py): assets/pz/clips/<lote>.js, carregados sob demanda (PZ.addClips)
+    try: idx_txt = ler('assets/pz/clips/_index.js')
+    except Exception: idx_txt = ''
+    CLIPS_LOTE.clear()
+    if idx_txt and not idx_txt.startswith('version https://git-lfs'):
+        idx = json.loads(idx_txt[idx_txt.index('{'):idx_txt.rindex('}') + 1]); lote_txt = {}
+        for c, (lote, n, arq_jogo) in idx.items():
+            if lote not in lote_txt: lote_txt[lote] = ler_lfs('assets/pz/clips/%s.js' % lote)
+            quem = 'zumbi' if c.startswith('z_') else 'sobrevivente'; CLIPS_LOTE[c] = lote
+            add('animacao.' + c, 'Animação do jogo (%s): %s' % (quem, c), 'animacao', 'assets/pz/clips/%s.js' % lote,
+                (clip_json(lote_txt[lote], c) or '') + ajuste(c), usos(citado(c)), 'video', "await PZ.addClips('%s'); pose(h, { clip: ['%s', quadro, loop] })  // %s" % (c, c, arq_jogo))
 
     # animações e efeitos criados nos episódios (animacoes.js): uma linha em ANIMACOES + a função; prévia = trecho do episódio de exemplo
     anim = ler('animacoes.js')
@@ -359,7 +397,10 @@ def inventario():
     CLIMA = {'neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'calor', 'calorOff', 'clarao', 'clima', 'luzInterior', 'coneLuz', 'neblina'}
     OBJ = {'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'}
     UTIL = {'camOn', 'rota', 'VEL', 'PISO',  # ajudantes, não são elementos visuais
-            'ARBUSTO_FRUTA', 'animalParado', 'borda', 'enfeita'}  # 10/12: auxiliares dos lugares (lista de arbustos, animal parado, mato de borda, enfeite), não cenários
+            'ARBUSTO_FRUTA', 'animalParado', 'borda', 'enfeita',
+            'cochoCheio', 'porteiraFerro', 'PECAS_JOGO', 'pecaDoJogo',   # 15/12: viram objeto.cocho_comida, cocho_agua, porteira_ferro e as peças de PECAS_JOGO (abaixo)
+            'arvore3d', 'arbusto3d', 'arbustoFruta3d'}  # 14/12: a versão 3D entra no hash do item (arvore, ARBUSTO, arbustoFruta), não é item próprio
+            # 10/12: auxiliares dos lugares (lista de arbustos, animal parado, mato de borda, enfeite), não cenários
     # revisão 07/12 (Jose: "apagar cenário/elemento, ruído"): saem do catálogo; o código fica (episódios publicados usam)
     RUIDO = {'casaFora', 'centro', 'cercado', 'condominio', 'praca', 'quarto', 'sobrado'}
     RUIDO |= {'luzInterior', 'COLCHAO'}   # revisão 10/12 (Jose: ruído): saem do catálogo; o código fica
@@ -368,22 +409,36 @@ def inventario():
             continue
         cat = 'clima' if n in CLIMA else 'objeto' if n in OBJ else 'cenario'
         # a mata viva faz parte do lugar floresta: mudou ela, a floresta volta para revisão
-        add('%s.%s' % (cat, n), n, cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else '') + (''.join(l for l in prev.splitlines() if 's_tosleep' in l) if n == 'COLCHAO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'ARBUSTO'" in l) if n == 'ARBUSTO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'neblina'" in l or 'CEN.neblina(' in l) if n == 'neblina' else ''), usos(r'neblina\(' if n == 'neblina' else palavra(n)),   # neblina(): a função do jogo, não a camada clima('neblina')
-            'video' if cat == 'clima' else 'imagem')
+        add('%s.%s' % (cat, n), n, cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else '') + (bloco(cen, 'arvore3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'arvore' else '') + (''.join(l for l in prev.splitlines() if 's_tosleep' in l) if n == 'COLCHAO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'ARBUSTO'" in l or 'const girando' in l) + bloco(cen, 'arbusto3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'ARBUSTO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'arbustoFruta'" in l or 'const girando' in l) + bloco(cen, 'arbustoFruta3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'arbustoFruta' else '') + (''.join(l for l in prev.splitlines() if "nome === 'neblina'" in l or 'CEN.neblina(' in l) if n == 'neblina' else ''), usos(r'neblina\(' if n == 'neblina' else palavra(n)),   # neblina(): a função do jogo, não a camada clima('neblina')
+            'video' if cat == 'clima' or n == 'arvore' else 'imagem')   # árvore 3D (14/12): girando
+
+    for n, nome in (('cocho_comida', 'Cocho cheio de ração'), ('cocho_agua', 'Cocho cheio de água')):   # 15/12: peça vazia + conteúdo do jogo
+        add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, n + bloco(cen, 'cochoCheio'), [], 'imagem')
+
+    for n, nome in PECAS_JOGO.items():   # peças do jogo que são só desenho no mapa (15/12)
+        add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, next(l for l in cen.split('PECAS_JOGO = {')[1].splitlines() if n + ': [' in l) + bloco(cen, 'pecaDoJogo'), [], 'imagem')
+    add('objeto.porteira_ferro', 'Porteira de ferro fechada (2 ladrilhos)', 'objeto', 'cenarios.js#porteira_ferro', bloco(cen, 'porteiraFerro') + metodo(ler('tiles.js'), 'face'), [], 'imagem')
 
     # lugares montados na Sandbox (assets/sandbox/<fn>.cena.json, 12/12): mapa na aba Mapas pelo montarSandbox (cena.js), como no vídeo
     for f in sorted(glob.glob(os.path.join(PROJ, 'assets', 'sandbox', '*.cena.json'))):
         n = os.path.basename(f)[:-len('.cena.json')]
         txt = open(f, encoding='utf-8').read()
+        # 15/12 (Jose: "recrie TODO o cenário compatível com o Sandbox 3D"): arquivo com o nome de um lugar de cenarios.js = a versão nova DELE.
+        # Mesmo item (a nota e o histórico seguem), hash com o mapa; a função antiga fica para os episódios que já a usam
+        velho = next((i for i in itens if i['id'] == 'cenario.' + n), None)
+        if velho:
+            velho['hash'] = h(velho['hash'] + txt)
+            velho['parametros'] = 'assets/sandbox/%s (Sandbox); %s() = versão dos episódios antigos' % (os.path.basename(f), n)
+            continue
         add('cenario.sb_' + n, json.loads(txt)['nome'], 'cenario', 'assets/sandbox/' + os.path.basename(f), txt, [], 'imagem')
 
     # texturas de cenário do jogo (texturas.js, frente mega 07/12; entrou em 11/12 sem as que os cenario.base_* já cobrem): um item por grupo de
     # ladrilhos; hash = linha + desenho (PNG) de cada sprite
     for m in re.finditer(r"^\s{2}(\w+): \{ nome: '([^']+)', grupo: '([^']+)', tipo: '(\w+)', p: '(\w+)', ids: \[([^\]]*)\], fonte: '([^']*)' \},$", ler('texturas.js'), re.M):
         k, nome, grupo, tipo, pre, ids, fonte = m.groups()
-        spr = [pre + i.strip() for i in ids.split(',')]
+        spr = [pre + i.strip().strip("'") for i in ids.split(',')]   # id pode vir como texto ('01_0' = folha + peça, item unificado de 2 folhas)
         dh = ''.join(hashlib.md5(open(os.path.join(PROJ, 'assets', 'tiles', s_ + '.png'), 'rb').read()).hexdigest() for s_ in spr)
-        add('textura.' + k, 'Textura do jogo (%s): %s' % (grupo, nome), 'textura', 'texturas.js#' + k, m.group(0) + dh + (bloco(prev, 'textura') or ''),
+        add('textura.' + k, 'Textura do jogo (%s): %s' % (grupo, nome), 'textura', 'texturas.js#' + k, m.group(0) + dh + (bloco(prev, 'textura') or '') + (bloco(prev, 'texturaSobreAsfalto') or '' if k.endswith('_faded') else ''),
             usos(r'\b(?:' + '|'.join(re.escape(s_) for s_ in spr) + r')\b'), 'imagem', ', '.join(s_ + '.png' for s_ in spr))
 
     # sets.js
@@ -447,7 +502,9 @@ def inventario():
         i = models.find('"%s":{' % n)
         rot = re.search(r'\b%s: \[[^\]]*\]' % re.escape(n), ITEM_ROT_TXT)   # pose do PZ.itemModel (pz.js ITEM_ROT) também muda a prévia
         add('%s.%s' % (cat, n), 'Modelo do jogo: ' + n, cat, 'assets/pz/models.js#' + n,
-            models[i:i + 4000] + (rot.group(0) if rot else '') + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else '') + (vari_txt(n[2:]) if n.startswith('a_') else '') + (bloco(prev, 'caixaPesca') or '' if n == 'tacklebox' else '') + (next((l for l in ler('catalogo.js').splitlines() if 'const alto = Math.max(sz.y' in l), '') if n == 'pillbottle' else ''),   # revisão 09/12: enquadramento pela largura
+            models[i:i + 4000] + (rot.group(0) if rot else '') + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else '') + (vari_txt(n[2:]) if n.startswith('a_') else '') + (bloco(prev, 'caixaPesca') or '' if n == 'tacklebox' else '') + (next((l for l in ler('catalogo.js').splitlines() if 'const alto = Math.max(sz.y' in l), '') if n == 'pillbottle' else '')
+            + (next((l for l in ler('catalogo.js').splitlines() if l.startswith('const TEX_VESTIR') and "%s:" % n in l), '') + (next((l for l in ler('catalogo.js').splitlines() if 'const bar = n.match' in l), '') if n.startswith(('M_beard_', 'F_beard_')) else '')),   # revisão 14/12: textura/montagem da prévia
+   # revisão 09/12: enquadramento pela largura
             usos(citado(n)), 'imagem')
 
     # interface (09/12): moodle do HUD pela regra do jogo (moodle.js = MoodlesUI.render); prévia em catalogo-prev.js (tela)
@@ -544,7 +601,12 @@ def inventario():
     return itens
 
 
-CODIGO = {'objeto.arvore', 'objeto.ARBUSTO', 'objeto.arbustoFruta', 'objeto.collector', 'objeto.bottle', 'objeto.itPlanks', 'objeto.itBags'}
+# grupos de vegetação e chão que se colocam numa cena: os que não são folha em pé (VEG3D); 1 desenho por objeto (campo anim = nome do sprite)
+GRUPO_CENA = {'d_generic_1', 'd_floorleaves_1', 'd_streetcracks_1', 'd_trash_1', 'trash_01', 'vegetation_farm_01', 'overlay_grime_floor_01', 'blood_floor'}
+PECAS_JOGO = {'galinheiro': 'Galinheiro do jogo (2×2, porta aberta)', 'abrigo_animal': 'Abrigo de animal', 'fogueira': 'Fogueira acesa', 'lenha_empilhada': 'Lenha empilhada',
+              'placa_pare': 'Placa Pare', 'placa_curva': 'Placa de curva', 'poste_rua': 'Poste de rua', 'caixa_correio': 'Caixa de correio de casa', 'caixa_correio_azul': 'Caixa de correio da rua',
+              'hidrante': 'Hidrante', 'cone_transito': 'Cone de trânsito', 'barril_transito': 'Barril de trânsito', 'barreira_concreto': 'Barreira de concreto', 'bueiro': 'Bueiro', 'faixa_rua': 'Faixa pintada na rua'}
+CODIGO = {'objeto.arvore', 'objeto.ARBUSTO', 'objeto.arbustoFruta', 'objeto.collector', 'objeto.bottle', 'objeto.itPlanks', 'objeto.itBags', 'objeto.cocho_comida', 'objeto.cocho_agua', 'objeto.porteira_ferro'} | {'objeto.' + n for n in PECAS_JOGO}
 
 
 _PARTES = None
@@ -568,6 +630,11 @@ def moveis_partes():
     return _PARTES
 
 
+# ações v3 (engine.js pose/jogo) que a Sandbox toca em loop num personagem: nome -> quem faz (cena.js ACOES tem o tempo)
+ACOES = {**{n: 'sobrevivente' for n in ('swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold')},
+         **{n: 'zumbi' for n in ('flinch', 'jolt', 'attack', 'bite', 'zdead1', 'zdead2')}}
+
+
 def cenas(itens):
     """Campo "cena": como o item entra numa cena (Sandbox -> .cena.json -> vídeo, projeto/cena.js) e onde já funciona
     ("em"). Sem o campo = o item não se coloca numa cena (ação, efeito, tela, som, clima, lugar pronto).
@@ -578,7 +645,9 @@ def cenas(itens):
     bicho = {n: (m, float(k), n) for n, m, k in re.findall(r"(\w+): \['(A_\w+)', ([\d.]+),", tabela('BICHO'))}
     bicho.update({n: (m, .74, p) for n, m, p in re.findall(r"(\w+): \['(A_\w+)', '(\w+)'\]", tabela('NOVOS'))})
     clips = dict(re.findall(r"(\w+): '(\w+)'", tabela('CLIPDE')))
+    esp = dict(re.findall(r"(\w+): '(\w+)'", tabela('ESP')))   # abate e podre (<esp>podre/headless/skel/skelnh): malha+textura do jogo, clipes da espécie, deitado (<esp>_dead)
     vid, tudo = ['video'], ['video', 'sandbox']
+    veg3d = set(re.findall(r"'(\w+)'", (re.search(r'VEG3D = new Set\(\[(.*?)\]\)', ler('vegetacao.js')) or [None, ''])[1]))
     for it in itens:
         i, cat, arq = it['id'], it['categoria'], it['arquivo']
         nome = i.split('.', 1)[1]
@@ -592,8 +661,16 @@ def cenas(itens):
             partes = moveis_partes().get(c['sprite'])
             if partes:   # móvel de vários ladrilhos (cama, sofá): todas as partes, por lado, como a SpriteGridPos do jogo
                 c['partes'], c['base'] = partes
+                if it['nome'].startswith('Porta'):   # portão de garagem e de cerca: plano contínuo na borda (cena.js), sem costura
+                    c['porta'] = 1
         elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#arvores.'):   # árvore do jogo por espécie (vegetacao.js)
             c = {'como': 'codigo', 'peca': 'arvore_' + arq.split('.')[-1], 'em': tudo}
+        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#plantio.'):   # cultura da horta: placa cruzada (planta d3), estado/estágio no objeto
+            c = {'como': 'codigo', 'peca': 'plantio_' + arq.split('.')[-1], 'em': tudo}
+        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#grupos.') and arq.split('.')[-1] in veg3d:   # folhas em pé: 1 desenho do tileset, como o arbusto3d
+            c = {'como': 'codigo', 'peca': 'veg_' + arq.split('.')[-1], 'em': tudo}
+        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#grupos.') and nome in GRUPO_CENA:   # no chão: folhas, pedras, rachadura, lixo, feno (15/12, Jose)
+            c = {'como': 'codigo', 'peca': 'grupo_' + nome, 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#') and not re.match(r'[MF]_', nome):   # roupa, corpo e cabelo só no boneco
             c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#'):   # roupa, mochila e cabelo: soltos, na pose de repouso
@@ -613,10 +690,15 @@ def cenas(itens):
                 base_b = ('A_sheared', .82, 'sheep')
             else:
                 base_b = bicho.get(base)
+            morto = re.match(r'([a-z]+?)(podre|headless|skelnh|skel)$', base)
+            if not base_b and morto and morto.group(1) in esp:
+                base_b = ('A_' + base, .74, esp[morto.group(1)])
             if base_b:
                 c = {'como': 'animal', 'malha': base_b[0], 'escala': base_b[1], 'clips': clips.get(base, base_b[2]), 'em': tudo}
-                if raca:
+                if raca:   # raça (textura) ou estado do abate (abatido/limpo = textureSkeletonBloody/textureSkeleton, add_animais.py)
                     c['raca'] = raca
+                if not bicho.get(base) and morto:
+                    c['parado'] = base_b[2] + '_dead'
         elif cat == 'zumbi' and nome.isdigit():
             c = {'como': 'zumbi', 'n': int(nome), 'em': tudo}
         elif i == 'personagem.sobrevivente':
@@ -625,7 +707,10 @@ def cenas(itens):
             c = {'como': 'personagem', 'chave': nome, 'em': tudo}
         elif cat == 'animacao' and re.match(r'[sz]_', nome):
             c = {'como': 'pose', 'de': 'zumbi' if nome.startswith('z_') else 'sobrevivente', 'clip': nome, 'em': tudo}
-        elif cat == 'animacao' and arq == 'assets/animais.js' and nome != 'cow_onhook':
+            if nome in CLIPS_LOTE: c['lote'] = CLIPS_LOTE[nome]
+        elif cat == 'acao' and nome in ACOES:   # ação v3 do engine (pose() dos episódios) tocada em loop: cena.js ACOES
+            c = {'como': 'pose', 'de': ACOES[nome], 'clip': 'acao_' + nome, 'em': tudo}
+        elif cat == 'animacao' and arq == 'assets/animais.js':   # cow_onhook: pose da vaca pendurada (o gancho do jogo é sprite, crafted_04_120, não malha)
             c = {'como': 'pose', 'de': 'animal', 'clip': nome, 'em': tudo}
         if c:
             it['cena'] = c
@@ -637,6 +722,7 @@ def vegetacao(add):
     detritos, lixo, sujeira, sangue). Hash = lista do item + oid de cada PNG (o mesmo com ou sem LFS baixado) + código da prévia (vegetacao.js)."""
     if not os.path.exists(os.path.join(PROJ, 'assets', 'tiles', 'vegetacao.js')):
         return
+    VEG3D = set(re.findall(r"'(\w+)'", (re.search(r'VEG3D = new Set\(\[(.*?)\]\)', ler('vegetacao.js')) or [None, ''])[1]))
     src = ler('assets/tiles/vegetacao.js'); V = json.loads(src[src.index('{'):src.rindex('}') + 1]); vj = ler('vegetacao.js')
     cod = lambda *ns: ''.join(bloco(vj, n) or '' for n in ('LX', 'chao', 'camera', 'PISOS', 'base', 'esconde') + ns)
     oid = lambda ns: ''.join(lfs(os.path.join(PROJ, 'assets', 'tiles', n + '.png'))[0] for n in ns)
@@ -646,18 +732,18 @@ def vegetacao(add):
     for c, v in V['plantio'].items():
         sp = [n for l in v['estados'].values() for n in l]
         add('vegetacao.plantio_' + c, 'Plantio: %s (%s)' % (v['nome'], c), 'vegetacao', 'assets/tiles/vegetacao.js#plantio.' + c,
-            lista(v) + oid(sp) + cod('EST', 'planta', 'previaPlantio'), usos(r"""planta\([^)]*['"]%s['"]""" % c), 'video',
+            lista(v) + oid(sp) + cod('EST', 'planta', 'previaPlantio', 'cruzadas', 'gira') + metodo(ler('tiles.js'), 'cruzada'), usos(r"""planta\([^)]*['"]%s['"]""" % c), 'video',
             "planta(C, i, j, '%s', estado, estágio)  # estados: saudavel, doente, morrendo, morto, pisoteado; %d estágios (farming_vegetableconf)" % (c, len(v['estados']['saudavel'])))
     for e, v in V['arvores'].items():
         sp = [n for l in v['sprites'].values() for n in l]
         add('vegetacao.arvore_' + e, 'Árvore do jogo: %s (e_%s)%s' % (v['nome'], e, ' — sempre-verde' if v['sempreVerde'] else ''), 'vegetacao',
-            'assets/tiles/vegetacao.js#arvores.' + e, lista(v) + oid(sp) + cod('ESTACOES', 'TAM', 'spritesArvore', 'arvoreEspecie', 'toco', 'previaArvore'),
+            'assets/tiles/vegetacao.js#arvores.' + e, lista(v) + oid(sp) + cod('ESTACOES', 'TAM', 'spritesArvore', 'arvoreEspecie', 'toco', 'previaArvore', 'cruzadas', 'gira') + metodo(ler('tiles.js'), 'cruzada'),
             usos(r"""arvoreEspecie\([^)]*['"]%s['"]""" % e), 'video',
             "arvoreEspecie(C, i, j, '%s', { tam: 'muda|normal|jumbo|xl|xxl', est: '%s' })  # toco(C, i, j, '%s', { k, neve })"
             % (e, 'verao|neve' if v['sempreVerde'] else 'primavera|verao|fimVerao|outono|inverno|neve', e))
     for g, v in V['grupos'].items():
         sp = [n for n, _ in v['sprites']]
-        add('vegetacao.' + g, v['nome'], 'vegetacao', 'assets/tiles/vegetacao.js#grupos.' + g, lista(v) + oid(sp) + cod('previaGrupo'),
+        add('vegetacao.' + g, v['nome'], 'vegetacao', 'assets/tiles/vegetacao.js#grupos.' + g, lista(v) + oid(sp) + cod('previaGrupo') + (cod('VEG3D', 'cruzadas', 'gira') + metodo(ler('tiles.js'), 'cruzada') if g in VEG3D else ''),
             uso_ts(sp), 'video', "C.placa('<sprite>', i, j)  # %d sprites (%s)%s" % (len(sp), ', '.join(ts(sp)), ('; no jogo: ' + ', '.join(v['jogo'])) if v['jogo'] else ''))
 
 
@@ -736,6 +822,10 @@ if __name__ == '__main__':
     antigos = carregar()
     itens = mesclar(inventario(), antigos)
     if '--gerar' in sys.argv:
+        # sem as imagens do LFS o md5 dos sprites é o do ponteiro: 1.608 itens "mudaram" assim em 15/12 (PR 298) e voltariam todos para a revisão
+        so_ponteiro = [p for p in glob.glob(os.path.join(PROJ, 'assets', 'tiles', '*.png')) if os.path.getsize(p) < 200 and open(p, 'rb').read(20).startswith(b'version https')]
+        if so_ponteiro:
+            sys.exit('ERRO: %d sprites só com o ponteiro do LFS: rode `git lfs pull` antes de --gerar (catálogo não gravado)' % len(so_ponteiro))
         escrever(itens)
         sys.path.insert(0, os.path.join(PROJ, 'pipeline'))
         __import__('sandbox_grupos').gerar(itens)   # grupo/subgrupo de cada item na Sandbox

@@ -1,0 +1,96 @@
+{
+ "_ajuda": "Preencha e rode: python3 pipeline/build.py 47   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i",
+ "num": "47",
+ "nome": "Corte Ruim",
+ "vo": "audio/n47.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
+ "sfx": [
+  [
+   "PZ_FoodSlicing",
+   {
+    "c": 0,
+    "dt": 0.5
+   },
+   -14
+  ],
+  [
+   "PZ_FoodSlicing",
+   {
+    "c": 0,
+    "dt": 2.8
+   },
+   -15,
+   {
+    "trim": [
+     0,
+     1.4
+    ]
+   }
+  ],
+  [
+   "PZ_FoodSlicing",
+   {
+    "c": 5,
+    "dt": 0.4
+   },
+   -14
+  ]
+ ],
+ "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
+ "capa": {
+  "t": 4.0,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "ABATE 0?",
+    "osso"
+   ],
+   [
+    "TREINE NO",
+    "osso"
+   ],
+   [
+    "BICHO CERTO",
+    "vermelho"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "25 XP × 7 XP",
+   "cor": "#e0263f"
+  }
+ },
+ "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
+ "post": {
+  "titulo": "Qual animal sobe Abate mais rápido no Project Zomboid (B42)",
+  "gancho": "Com Abate 0, toda carne sai Corte Ruim. O animal que você esquarteja decide quanto tempo isso dura.",
+  "pontos": [
+   "Cada pedaço tirado dá XP de Abate, e cada animal paga um valor",
+   "Vaca, touro e cervo: 25 por pedaço",
+   "Porco e bezerro: 18; ovelha e carneiro: 10",
+   "Galinha e coelho: 7; o frango sai inteiro, sem Corte Nobre",
+   "Tamanho e carne do animal: mais pedaços e mais fome por pedaço"
+  ],
+  "pergunta": "Qual bicho você esquarteja primeiro?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ },
+ "roteiro": "Abate zero: toda carne sai Corte Ruim. E o animal que você esquarteja decide quanto tempo isso dura. Cada pedaço tirado dá experiência de Abate. Mas cada animal paga um valor diferente. Vaca, touro e cervo: vinte e cinco por pedaço. Porco e bezerro: dezoito. Ovelha e carneiro: dez. Galinha e coelho: só sete. E o frango sai inteiro: nem tem Corte Nobre. E o bicho grande dá mais pedaços: só de base, a vaca dá de dez a dezoito bifes. Na mesma espécie, o maior e mais carnudo dá mais carne, e cada pedaço mata mais fome. Ele também tem mais chance de Corte Nobre. Mas com Abate zero, essa chance é zero. Então treine no rebanho comum. O maior e mais carnudo, guarde pra quando o nível subir. Qual bicho você esquarteja primeiro? Manda pra quem ainda treina na galinha.",
+ "fatos": [
+  "aba-nivel-corte",
+  "aba-xp",
+  "aba-xp-animal",
+  "aba-inteiro",
+  "aba-vaca",
+  "aba-tamanho"
+ ]
+}

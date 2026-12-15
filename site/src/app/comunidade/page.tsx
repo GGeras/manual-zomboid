@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Feed, lerOrdem } from '@/componentes/comunidade/feed'
+import { Feed, lerOrdem, lerPagina } from '@/componentes/comunidade/feed'
 
 export const metadata: Metadata = {
   title: 'Comunidade',
@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/comunidade' },
 }
 
-export default async function ComunidadePagina({ searchParams }: { searchParams: Promise<{ ordem?: string; q?: string; build?: string }> }) {
+export default async function ComunidadePagina({ searchParams }: { searchParams: Promise<{ ordem?: string; q?: string; build?: string; pagina?: string }> }) {
   const sp = await searchParams
-  return <Feed base="/comunidade" ordem={lerOrdem(sp.ordem)} q={sp.q?.slice(0, 80)} build={sp.build} />
+  return <Feed base="/comunidade" ordem={lerOrdem(sp.ordem)} q={sp.q?.slice(0, 80)} build={sp.build} pagina={lerPagina(sp.pagina)} />
 }

@@ -181,6 +181,15 @@ export function cena(x0, z0) {
       const g = FP ? new THREE.BoxGeometry(lado === 'N' ? 1.07 : 1.035, H - de, FP_ESP) : new THREE.PlaneGeometry(lado === 'N' ? 1.07 : 1.035, H - de); g.translate(lado === 'N' ? -.035 : .0175, de + (H - de) / 2, 0);
       if (lado === 'N') g.translate(0, 0, -.5 + off); else { g.rotateY(Math.PI / 2); g.translate(-.5 + off, 0, 0); }
       project(g, name); g.translate(0, o.y || 0, 0); return put(new THREE.Mesh(g, mat(name, o)), i, j, 0, name); },
+    // face plana de uma borda (15/12): o mesmo encaixe da parede, ladrilho a ladrilho, para o que a parede comum não atende (parede() fica igual: o código dela é o hash de portas e janelas)
+    //   cerca e portão (desenho vazado): plano sem espessura, sem sangrar a borda; o.corte = parede cortada nessa altura, como o jogo faz com a da frente de quem está dentro de casa
+    face(lado, name, i, j, o = {}) { const H = WALL_H, alto = o.corte || H, g = o.corte ? new THREE.BoxGeometry(1, alto, FP_ESP) : new THREE.PlaneGeometry(1, alto); g.translate(0, alto / 2, 0);
+      if (lado === 'W') g.rotateY(Math.PI / 2);
+      uvDireto(g, name, v => { const u = (lado === 'N' ? v.x : v.z) + .5; return [lado === 'N' ? 60 + u * 64 : 66 - u * 64, 195 + u * 32 - (v.y / H) * 193.5]; });
+      g.translate(lado === 'N' ? 0 : -.5, o.y || 0, lado === 'N' ? -.5 : 0); return put(new THREE.Mesh(g, o.corte ? matEncaixe(name, o) : mat(name, o)), i, j, 0, name); },
+    // mourão da cerca no vértice noroeste do ladrilho (i, j): fecha a ponta e a quina, onde o jogo põe a peça própria (15/12)
+    mourao(name, i, j, o = {}) { const L = .15, h = autoH(name, L, L, -.5, -.5), g = new THREE.BoxGeometry(L, h, L).translate(-.5, h / 2, -.5);
+      project(g, name); return put(new THREE.Mesh(g, mat(name, o)), i, j, o.y || 0, name); },
     // objeto: caixa com o sprite projetado; w/d = base (1 = ladrilho inteiro), dx/dz = deslocamento da base dentro do ladrilho
     // o.yb: peça presa na parede (armário de cima), em px do desenho acima do chão: a caixa começa nessa altura e a textura cai no lugar certo
     obj(name, i, j, o = {}) { if ((o.m3d ?? (window.EP && window.EP.m3d)) && !FP) { const g3 = m3dGrupo(name, o); if (g3) { put(g3, i, j, 0, name); if (o.dy) g3.position.y = o.dy; OBJS.push([name, i, j]); return g3; } }   // m3d: modelo 3D (pipeline/pz/moveis3d.py); sem modelo = caixa projetada if (FP && /^(f_|e_|d_|vegetation_|lighting_outdoor)/.test(name)) return C.placa(name, i, j, o);   // 1ª pessoa: arbusto e poste em pé (a caixa virava um cubo pintado)
@@ -207,6 +216,12 @@ export function cena(x0, z0) {
       const back = side === 'N' ? new THREE.BoxGeometry(o.w || .9, H, .14) : new THREE.BoxGeometry(.14, H, o.d || .9);   // 05/12 (Jose: poltrona sem a quina superior): o encosto tem o comprimento do assento (w/d); fixo em .9 cortava a quina do braço
       back.translate(side === 'W' ? -.38 : 0, H / 2, side === 'N' ? -.38 : 0); project(back, name);   // 07/12: estava depois do // da linha de cima (comentado): o encosto ficava no meio do ladrilho e sem o desenho
       const m = matProprio(name, o); g.add(new THREE.Mesh(seat, m), new THREE.Mesh(back, m)); g.children.forEach(c => { c.userData.tile = name; }); g.userData.hs = hs; sobreposto(g); return put(g, i, j, 0, name); },
+    // árvore 3D (revisão 14/12, Jose: "replicar a árvore em modelo 3D, fiel ao jogo/textura"): o jogo não tem malha de árvore (é sprite).
+    // O desenho original vira n placas em pé cruzadas (a 180°/n), na altura e âncora do desenho (como a placa da 1ª pessoa): volume de qualquer ângulo
+    cruzada(name, i, j, o = {}) { const [, , , , w, h] = META[name], n = o.n || 3, gr = new THREE.Group();
+      for (let k = 0; k < n; k++) { const g = new THREE.PlaneGeometry(w * K, h * PX_Y); g.translate(0, (h / 2 - 32) * PX_Y, 0);
+        const m = new THREE.Mesh(g, mat(name, o)); m.rotation.y = (o.ry || 0) + k * Math.PI / n; m.userData.tile = name; gr.add(m); }
+      gr.position.set(i, 0, j); G.add(gr); return gr; },
     // sprite em pé, de frente para a câmera (árvores, postes, plantas finas), com a âncora no ponto (i, j) do chão
     placa(name, i, j, o = {}) { const [, , , , w, h] = META[name];
       if (FP) { const g = new THREE.PlaneGeometry(w * K, h * PX_Y); g.translate(0, (h / 2 - 32 + (o.px || 0)) * PX_Y, 0);   // âncora (w/2, h-32) no chão

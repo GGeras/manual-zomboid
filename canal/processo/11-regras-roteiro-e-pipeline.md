@@ -1,6 +1,7 @@
 # Regras de roteiro e pipeline — formato v4 (a partir do EP13, definido em 18/11/2026)
 
 Vale para todo vídeo novo. Em conflito com docs antigos, este manda no ROTEIRO e na EDIÇÃO.
+**Luz, objetos, ação do personagem, transição entre ações e modais** (Bruno, 15/12): a regra atual, por tema e com o que reprova, está em `canal/qualidade-de-take.md`; em conflito com as seções 4.2 a 4.11 abaixo (datadas por episódio), vale ela. As seções daqui ficam como detalhe e histórico.
 
 ## 0. REGRA NOVA (18/11, bronca do Jose) — NÃO perguntar wiki ao Jose
 - "Ou você sabe e confirma, ou não faz." Claude é o responsável pelos fatos.
@@ -58,8 +59,13 @@ Revisão completa: `canal/processo/revisoes/2026-11-20-ep16-19.md`. Vale para to
   - Um lugar por vídeo sempre que der (mesmo lugar do começo ao fim, como pediu o EP19).
 - **Clima de verdade.** Frio = neve no chão, neve caindo e bordas geladas (`neve()`, `clima('gelo')`); calor = sol forte de verão
   (`clima('sol')`); chuva = poças no chão (`pocas()`, `chuvaChao()`).
-- **Modal nunca cobre o personagem nem a animação.** O personagem fica na faixa de baixo (`camOn(c, x, z, h, .74)`) e os modais na
-  faixa de cima (até y ≈ 1260). A inspeção avisa `MODAL COBRINDO O PERSONAGEM`.
+- **Modal nunca cobre o personagem nem a animação.** A inspeção avisa `MODAL COBRINDO O PERSONAGEM`.
+- **Padrão de modal (default desde 14/12, Bruno; saiu do EP46):** modais na faixa de baixo, y 1285–1545, centradas; personagem
+  inteiro acima delas (pés acima de y 1248). Montar só com o kit `H.modal` do `projeto/ep-core.js` (cartão com ícone do jogo, fileira
+  centrada com sinal no vão, barra de dias, linha de conclusão, selo, ✕/✓ desenhados, contador; cor verde/âmbar/vermelho; tempo em
+  fração da fala `Q.fr(frase, 0..1)`) e chamar `pesAcimaModais()` (`projeto/animacoes.js`) a cada quadro depois da tomada.
+  Sem helper de modal próprio no cfg do episódio. Exemplo de uso: `ep46.cfg.js` (mesma conta, helpers locais anteriores ao kit).
+  Episódios anteriores ao EP46 (modal em cima, personagem em baixo com `camOn(..., .74)`) ficam como estão.
 - **Modal harmônico:** caixa do tamanho do conteúdo, centrada, elementos grandes, sem sobra de espaço vazio (ex.: "Como levar" do EP16,
   "Clique direito na janela" do EP17).
 - **Personagem não afunda no chão** (sentado, em pé, ajoelhado). Sentar só em cadeira do jogo com a animação original
@@ -110,6 +116,7 @@ No jogo cada móvel, cortina, tábua e janela tem um desenho para cada direção
 
 ## 4.5 ILUMINAÇÃO DE ACORDO COM O AMBIENTE (23/11, pedido do Bruno) — vale para TODO vídeo novo
 A luz é o que faz parecer o jogo e dá imersão. Luz chapada (tudo com a mesma claridade) parece maquete.
+- **Desde 15/12:** cena nova liga a luz dinâmica (`luzMapa` + `luz()` das fontes do cenário, ou `luzSandbox` no interior de dia) e usa a luz para destacar o assunto: `canal/qualidade-de-take.md` seção 1.
 - **Cada episódio declara o ambiente** em `epNN.cfg.js`: `window.EP.luz = { padrao: 'interior-tarde', 3: 'exterior-dia' }` (padrão + exceção por cena). Ambientes: `exterior-dia`, `interior-dia`, `interior-tarde`, `interior-noite`, `exterior-noite`, `chuva`.
 - **Interior tem fonte de luz visível**: facho de sol entrando pela janela (com poeira no ar) e/ou abajur/luminária acesa com poça de luz no chão e brilho na parede (`luzInterior()` em `cenarios.js`). Cantos mais escuros que o centro (vinheta leve).
 - **Tarde = luz quente** (laranja/âmbar); **noite = fria e baixa**, só a fonte acesa ilumina; **dia lá fora = claro e com sombra dura**; **chuva = acinzentado, sem sombra dura**.

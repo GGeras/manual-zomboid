@@ -63,7 +63,7 @@ export function casaFora(C, i0, i1, j0, j1, o = {}) { const P = PAR[o.parede || 
 }
 // telhado de duas águas (revisão 04/12, 2ª, Jose: "adicionar telhado à cabana"): o casaFora só tampa a caixa com um piso plano. Cumeeira ao
 // longo de x, beiral de 0,18, tábuas escuras em faixas e as empenas (triângulos) com a mesma cor das toras. Telhado do jogo (roofs_*) ainda não extraído.
-function telhadoDuasAguas(C, i0, i1, j0, j1, cor) { const G = C.G, x0 = C.x(i0) - G.position.x - .5 - .18, x1 = C.x(i1) - G.position.x + .5 + .18;
+export function telhadoDuasAguas(C, i0, i1, j0, j1, cor) { const G = C.G, x0 = C.x(i0) - G.position.x - .5 - .18, x1 = C.x(i1) - G.position.x + .5 + .18;
   const z0 = C.z(j0) - G.position.z - .5, z1 = C.z(j1) - G.position.z + .5, zm = (z0 + z1) / 2, y0 = WALL_H + .02, h = .85, b = .18;
   const tab = document.createElement('canvas'); tab.width = 64; tab.height = 256; const x = tab.getContext('2d'); const c = new THREE.Color(cor);
   for (let k = 0; k < 16; k++) { const v = .82 + ((k * 37) % 7) / 30; x.fillStyle = '#' + c.clone().multiplyScalar(v).getHexString(); x.fillRect(0, k * 16, 64, 15); x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(0, k * 16 + 15, 64, 1); }
@@ -87,6 +87,13 @@ const ARV_FP = { verao: ['e_redmapleJUMBOXL_1_3', 'e_americanlindenJUMBOXL_1_3',
 export function arvore(C, i, j, est = 'verao', k = 0) { if (ehFP()) { const L = ARV_FP[est] || ARV_FP.verao; return C.placa(L[k % L.length], i, j); }
   if (est === 'inverno') return C.placa(k % 2 ? 'e_redmaple_1_6' : 'e_redmaple_1_7', i, j);
   C.placa(k % 2 ? 'e_redmaple_1_2' : 'e_redmaple_1_3', i, j); return C.placa(est === 'outono' ? 'e_redmaple_1_19' : k % 2 ? 'e_redmaple_1_14' : 'e_redmaple_1_15', i, j, { fz: .55 }); }
+
+// árvore 3D (revisão 14/12, Jose): os mesmos desenhos do jogo da arvore() (tronco e_redmaple_1_3/_2 + copa da estação), cada um em placas cruzadas
+// (C.cruzada): tronco em 2 (0° e 90°), copa em 3 girada 15° (nunca no mesmo plano do tronco). Para vídeo 3D / câmera livre; os lugares seguem com arvore()
+export function arvore3d(C, i, j, est = 'verao', k = 0) {   // devolve o grupo da árvore, com a origem no pé (girar = girar no lugar)
+  const g = new THREE.Group(), P = est === 'inverno' ? [[k % 2 ? 'e_redmaple_1_6' : 'e_redmaple_1_7', {}]]
+    : [[k % 2 ? 'e_redmaple_1_2' : 'e_redmaple_1_3', { n: 2 }], [est === 'outono' ? 'e_redmaple_1_19' : k % 2 ? 'e_redmaple_1_14' : 'e_redmaple_1_15', { n: 3, ry: Math.PI / 12 }]];
+  P.forEach(([n, o]) => { const p = C.cruzada(n, 0, 0, o); g.add(p); }); g.position.set(i, 0, j); C.G.add(g); return g; }
 
 // ---------- RUA DE BAIRRO (EP18): estação = 'verao' | 'inverno' | 'chuva' | 'calor' (verão de seca: grama queimada, asfalto desbotado, sombras duras) ----------
 // estrada ao longo de x nas linhas j = 0..1, calçadas j = -1 e j = 2, jardins e duas casas ao fundo, grama, árvores e postes na frente.
@@ -140,6 +147,41 @@ function bairro(C, correio = []) {
     if (!frente && (Math.abs(i + 6) < .8 || Math.abs(i - 5) < .8)) continue;
     C.placa('e_newgrass_1_' + capim[k % capim.length], i, j, { fz: .15 }); }
   [[-3.5, 3.4, 28], [1.6, 4.2, 44], [5.6, 3.2, 28], [-.4, -3.1, 44]].forEach(([i, j, n]) => C.placa('d_plants_1_' + n, i, j, { fz: .2 }));
+}
+
+// cocho do jogo já CHEIO (15/12): a peça vazia com o conteúdo do próprio jogo por cima (FeedingTroughDefinitions.lua: comida farm_01_28..31, água
+// farm_01_60..63). Entra no Sandbox como objeto.cocho_comida e objeto.cocho_agua. (i, j) = ladrilho noroeste; aoLongoDeX = deitado em x, senão em z
+export function cochoCheio(C, i, j, agua = false, aoLongoDeX = true, d3 = false) {
+  const A = 'location_farm_accesories_01_', F = n => 'farm_01_' + (n + (agua ? 32 : 0));
+  const p = aoLongoDeX ? [[A + 6, F(30), 0, 0], [A + 7, F(31), 1, 0]] : [[A + 5, F(29), 0, 0], [A + 4, F(28), 0, 1]];
+  if (d3) return p.flatMap(([c, f, di, dj]) => [c, f].map(n => C.obj(n, i + di, j + dj, { w: 1, d: 1 })));   // câmera livre: caixas (o desenho único só vale na câmera do jogo)
+  return C.junto(p.flatMap(([c, f, di, dj]) => [[c, di, dj], [f, di, dj]]), i, j);
+}
+
+// porteira de ferro do jogo FECHADA, 2 ladrilhos com o mourão (fixtures_doors_fences_01): objeto.porteira_ferro no Sandbox (15/12). (i, j) = ladrilho noroeste
+export function porteiraFerro(C, i, j, aoLongoDeX = true) {
+  const F = n => 'fixtures_doors_fences_01_' + n;
+  return (aoLongoDeX ? [['N', 114, 0, 0], ['N', 115, 1, 0]] : [['W', 113, 0, 0], ['W', 112, 0, 1]]).map(([l, n, di, dj]) => C.face(l, F(n), i + di, j + dj));
+}
+
+// peças do jogo que são só desenho no mapa (não viram móvel no inventário), para colocar numa cena: objeto.<nome> no catálogo (15/12).
+// [tipo, sprites]: 'pe' = em pé; 'caixa' = ladrilho cheio; 'chao' = pintado no chão; 'grupo' = várias peças num objeto ([sprite, di, dj], di/dj a partir do noroeste)
+// galinheiro = lua/shared/Definitions/animal/HutchDefinitions.lua (hutchhen): base _50, extras _42/_43/_41 e a porta com rampa aberta _46/_47
+const FZ = n => 'location_farm_accesories_01_' + n;
+export const PECAS_JOGO = {
+  galinheiro: ['grupo', [[FZ(41), 0, 0], [FZ(43), 1, 0], [FZ(50), 0, 1], [FZ(42), 1, 1], [FZ(46), 0, 1], [FZ(47), 1, 1]]],
+  abrigo_animal: ['caixa', [FZ(114)]],
+  fogueira: ['caixa', ['camping_01_4']], lenha_empilhada: ['caixa', ['camping_01_32']],
+  placa_pare: ['pe', ['street_decoration_01_0']], placa_curva: ['pe', ['street_roadsigns_01_9']], poste_rua: ['pe', ['lighting_outdoor_01_1']],
+  caixa_correio: ['pe', ['street_decoration_01_18']], caixa_correio_azul: ['caixa', ['street_decoration_01_8']], hidrante: ['pe', ['street_decoration_01_12']],
+  cone_transito: ['pe', ['street_decoration_01_26']], barril_transito: ['pe', ['street_decoration_01_27']], barreira_concreto: ['caixa', ['street_decoration_01_28']], bueiro: ['chao', ['street_decoration_01_15']],
+  faixa_rua: ['chao', ['street_trafficlines_01_26', 'street_trafficlines_01_30', 'street_trafficlines_01_14', 'street_trafficlines_01_8', 'street_trafficlines_01_0', 'street_trafficlines_01_49', 'street_trafficlines_01_34']],   // variação: 0/1 amarela em x, 2 branca em x, 3/4 branca em z (vaga), 5/6 branca grossa em x
+};
+export function pecaDoJogo(C, nome, i, j, o = {}) {
+  const [tipo, l] = PECAS_JOGO[nome], n = l[(o.v || 0) % l.length];
+  if (tipo === 'chao') { C.chao([n], 0, 0, 0, 0, { y: .03 }); const m = C.G.children[C.G.children.length - 1]; m.position.set(i, 0, j); return m; }
+  if (tipo === 'grupo') return o.d3 ? l.map(([s, di, dj]) => C.obj(s, i + di, j + dj, { w: 1, d: 1 })) : C.junto(l, i, j);
+  return tipo === 'pe' ? C.placa(n, i, j, { fz: .3 }) : C.obj(n, i, j, { w: .98, d: .98 });
 }
 
 // ---------- FAZENDA (EP16): três cercados separados (vaca, ovelha, galinhas), celeiro, feno, cocho ----------
@@ -913,6 +955,13 @@ export function arbustoFruta(C, i, j, v = 0) { const [b0, b1, fr] = ARBUSTO_FRUT
   const atras = C.placa(b1, i - .3, j - .3), fa = C.placa(fr, i - .3, j - .3, { fz: .52 });   // 2ª copa atrás, com fruta: arbusto mais cheio
   const base = C.obj(b0, i, j, { w: .6, d: .6 }), f = C.obj(fr, i, j, { w: .66, d: .66, h: base.userData.h + .01 }); return { base, f, atras, fa }; }
 
+// arbustos 3D (revisão 14/12, Bruno: toda a vegetação como a árvore 3D aprovada): os mesmos desenhos do jogo em placas cruzadas (C.cruzada),
+// grupo com a origem no pé. arbusto3d = 1 sprite de ARBUSTO; arbustoFruta3d = base + 2ª copa atrás + fruta, como arbustoFruta()
+export function arbusto3d(C, i, j, n) { const g = new THREE.Group(); g.add(C.cruzada(n, 0, 0)); g.position.set(i, 0, j); C.G.add(g); return g; }
+export function arbustoFruta3d(C, i, j, v = 0) { const [b0, b1, fr] = ARBUSTO_FRUTA[v % ARBUSTO_FRUTA.length], g = new THREE.Group();
+  [[b1, -.3, { n: 2 }], [b0, 0, { n: 2, ry: Math.PI / 4 }], [fr, 0, { n: 2, ry: Math.PI / 4 }]].forEach(([n, d, o]) => { const p = C.cruzada(n, 0, 0, o); p.position.set(d, 0, d); g.add(p); });
+  g.position.set(i, 0, j); C.G.add(g); return g; }
+
 // ---------- QUARTO (EP20, 24/11): cama do jogo encostada na parede N, guarda-roupa, abajur de pé, cadeira, tapete, janela com cortina, porta ----------
 // Cama de 2 ladrilhos (furniture_bedding_01_9 = cabeceira na borda N, _8 = pé ao sul). Colchão na altura das animações do jogo:
 // Bob_Asleep deita com o ponto mais baixo do corpo a 0,62–0,64 (≈ altura da cama do jogo); deitado = apoiar no colchão (o corpo fica EM CIMA, regra 4.7).
@@ -1409,4 +1458,48 @@ export function oficinaMetal(x0, z0, o = {}) {
     [[-5.5, 7], [-5, 20], [8, 24], [18, 24.5], [28.5, 22], [28, 1], [22.5, -1.5], [3, -5]].forEach(([i, j], k) => arvore(C, i, j, 'verao', k));
   }
   return { C, E, ANV, MF, MT, ML, RODA, BANC };
+}
+
+// ---------- pátio do couro/abate (EP39, Jose 07/12) como lugar reutilizável (14/12, EP47) ----------
+// Mesmo pátio do ep39.js (canal/lugares-de-gravacao.md, "fazenda · pátio do couro/abate"): faixa ao lado do celeiro (ladrilhos i −6…−1, j 0…10), sem capim,
+// terra batida + estrado; linha de trabalho na ordem do processo (gancho crafted_04_120 → cavalete crafted_05_76 → barril crafted_05_73 → suporte crafted_05_74),
+// 3 mesas furniture_tables_high_01_12 com as ferramentas do jogo em cima (malhas do jogo, regra 14). O EP39 continua com a cópia dele (aprovado).
+// Use: const FZ = fazenda(-10, 75), PA = patioAbate(FZ). Devolve { C, W, JS, ST, JM, IM, MESAS, HOOK, assenta, pendura, ESC_VACA }.
+const _pv = new THREE.Vector3(), _pb = new THREE.Box3(), _ps = new THREE.Vector3();
+export function patioAbate(FZ) {
+  const C = FZ.C, W = (i, j) => C.at(i, j);
+  { const A = W(-6.6, -.6), B = W(-.4, 11.2), x0 = Math.min(A.x, B.x), x1 = Math.max(A.x, B.x), z0 = Math.min(A.z, B.z), z1 = Math.max(A.z, B.z);   // pátio limpo: sem capim, flor e arbusto na faixa
+    C.G.traverse(o => { if (o === C.G || !(o.isMesh || o.isSprite)) return; _pb.setFromObject(o); if (_pb.isEmpty()) return; if (/^(fencing|fixtures_doors_fences)/.test((o.userData && o.userData.tile) || '')) return;
+      _pb.getSize(_ps); if (_ps.x > 3.5 || _ps.z > 3.5) return; o.getWorldPosition(_pv); if (_pv.x > x0 && _pv.x < x1 && _pv.z > z0 && _pv.z < z1) o.visible = false; }); }
+  C.chao(PISO.terra, -6, 0, -1, 10, { y: .03, seed: 21 });
+  C.chao(PISO.madeira, -5, 0, -2, 10, { y: .035 });
+  C.obj('carpentry_02_116', -5.8, .1, { w: .8, d: .8 }); C.placa('camping_01_32', -5.1, 10.1); C.placa('camping_01_34', -4.5, 10.2);
+  const JS = { gancho: 1.0, cavalete: 3.6, balde: 6.2, suporte: 8.8 }, JM = [2.3, 4.9, 7.5], IM = -4.1;
+  const ST = { gancho: W(-3, JS.gancho), cavalete: W(-3, JS.cavalete), balde: W(-3, JS.balde), suporte: W(-3, JS.suporte) };
+  C.obj('crafted_05_76', -3, JS.cavalete, { w: .6, d: .6 }); C.obj('crafted_05_73', -3, JS.balde, { w: .5, d: .5 }); C.obj('crafted_05_74', -3, JS.suporte, { w: .9, d: .9 });
+  const MESAS = JM.map(j => C.obj('furniture_tables_high_01_12', IM, j, { w: .8, d: .8 }));
+  const ESC_MESA = { bowlground: .55, bowlbraintan: .55, animalbrain: 1, cuttingboard_wood_ground: .7, cow_skull: .7, bones_ground: .7, rolledhide_large: .6, twine: .5 };
+  const TOPO = me => me.userData.h * .95, DEITA = { bowlground: -Math.PI / 2, bowlbraintan: -Math.PI / 2 };
+  const NA_MESA = [
+    [0, 'cuttingboard_wood_ground', -.05, -.08, .3], [0, 'bones_ground', .22, .24, .8], [0, 'whetstone', .24, -.26, 1.2], [0, 'sharpbone', -.26, .26, 2.0],   // EP47: tábua livre para a pilha de carne; o crânio foi para o chão (fora da mesa)
+    [1, 'fleshingtool', -.12, -.18, .5], [1, 'fleshing_tool_bone', .15, -.15, 2.2], [1, 'bowlbraintan', -.1, .18, 0], [1, 'animalbrain', .2, .16, 1.0], [1, 'bowlground', .05, .02, 0],
+    [2, 'leatherstripsbundle', -.15, -.15, .4], [2, 'scissorsblunt', .18, -.18, 2.6], [2, 'awl_leather', .2, .05, 1.4], [2, 'needle', .05, .1, .7], [2, 'twine', -.18, .15, 0], [2, 'rolledhide_large', .05, .26, 1.57]];
+  window.__TILES = window.__TILES || [];
+  window.__TILES.push((async () => { try { const IDX = (await import('./assets/pz/itens/_index.js')).default, cats = [...new Set(NA_MESA.map(([, n]) => IDX[n] && IDX[n].cat).filter(Boolean))];
+    for (const c of cats) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+    NA_MESA.forEach(([m, n, di, dj, ry]) => { if (!PZ.hasMesh(n)) return; const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, 1.94 * (ESC_MESA[n] || 1)), g = new THREE.Group(); it.rotation.x = DEITA[n] || 0; g.add(it); g.rotation.y = ry; g.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(it); it.position.y -= bb.min.y; g.position.set(IM + .01 + di * .4, TOPO(MESAS[m]), JM[m] + .05 + dj * .4); C.G.add(g); });
+  } catch (e) { console.warn('patioAbate mesas:', e); } })());
+  // animal do jogo com a pose final do clipe (quadro 1 dos clipes de 2 quadros: *_dead, *_onhook) ASSENTADO: o ponto mais baixo da malha fica em yMin
+  const assenta = (g, p, ry, nome, yMin = 0, esc = 1) => { g.visible = true; g.scale.setScalar(esc); g.position.set(p.x, 0, p.z); g.rotation.set(0, ry, 0); PZ.animalClip(g, nome, 1, false); g.updateMatrixWorld(true);
+    g.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); }); _pb.setFromObject(g, true); g.position.y = yMin - _pb.min.y; g.updateMatrixWorld(true); return _pb.max.y - _pb.min.y; };
+  // gancho do jogo (método do EP38/39): o poste cresce até a vaca pendurada (Cow_OnHook, escala .75) caber com a cabeça no chão
+  const ESC_VACA = .75, prova = PZ.animalPZ('A_cow', 1.94 * .74), ALT = assenta(prova, { x: 0, z: 0 }, 0, 'cow_onhook', 0, ESC_VACA);
+  const HOOK = C.placa('crafted_04_120', -3, JS.gancho), HKK = HOOK.geometry.parameters.width / 128, HRT = new THREE.Vector3(1, 0, 0).applyQuaternion(HOOK.quaternion), HUP = new THREE.Vector3(0, 1, 0).applyQuaternion(HOOK.quaternion);
+  const HESC = Math.max(1, (ALT - .04) / (124 * HKK * HUP.y));
+  { const P0 = HOOK.position.clone().addScaledVector(HUP, -96 * HKK); HOOK.scale.setScalar(HESC); HOOK.position.copy(P0).addScaledVector(HUP, 96 * HKK * HESC); HOOK.updateMatrix(); HOOK.updateMatrixWorld(true); }
+  const HPT = HOOK.position.clone().addScaledVector(HUP, 28 * HKK * HESC).addScaledVector(HRT, -29 * HKK * HESC);
+  const PENDURADA = { x: HPT.x + ST.gancho.x + 3, z: HPT.z + ST.gancho.z - JS.gancho };
+  const pendura = (g, nome = 'cow_onhook', esc = ESC_VACA) => assenta(g, PENDURADA, 0, nome, .06, esc);
+  return { C, W, JS, ST, JM, IM, MESAS, HOOK, PENDURADA, assenta, pendura, ESC_VACA };
 }

@@ -237,11 +237,33 @@ GRUPOS.append(dict(nome="EQUIPAMENTO", cor="#B9C46A", fundo=("#0d0f05", "#2c3312
     dict(ep="43", l1="20 DE PESO", l2="VIRA 3,6", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_AliceBag", 170, -6, "tl", None), ("ic", "Item_TinCan", 140, 10, "tr", None),
               ("ic", "Item_Garbagebag", 130, -8, "bl", None), ("chip", "20 → 3,6", 96, 6, "br", None)]),
+    # EP45 Arma (esquerda, 3º publicado). Gancho = 1ª fala (armcc-desgaste-exemplos): Pé de Cabra aguenta 1.050 golpes, Katana só 150
+    dict(ep="45", l1="PÉ DE CABRA 1.050", l2="KATANA SÓ 150", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Crowbar", 170, -10, "tl", None), ("ic", "Item_Katana", 170, 12, "tr", None),
+              ("chip", "1.050 × 150", 96, 6, "br", None)]),
+]))
+# EP46–48: DESPENSA (prazos da comida; proposta do Bruno 14/12, aguarda ok do Jose). EP46 Pote aberto: direita (1º publicado)
+GRUPOS.append(dict(nome="DESPENSA", cor="#E8C547", fundo=("#120e03", "#3a300c"), eps=[
+    # Gancho = virada do roteiro (cons-abrir + cons-vegetais): aberto, o pote apodrece antes do tomate cru (4 × 12 dias)
+    dict(ep="46", l1="POTE ABERTO", l2="PERDE PRO TOMATE", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_CannedTomatoOpen", 170, -6, "tl", None), ("ic", "Item_Tomato", 150, 10, "tr", None),
+              ("chip", "4 DIAS × 12", 96, 6, "br", None)]),
+    # EP47 Abate (centro, 2º publicado). Gancho = 1ª fala (aba-nivel-corte): com Abate 0 toda carne sai Corte Ruim; chip = XP por pedaço do maior e do menor (aba-xp-animal)
+    dict(ep="47", l1="ABATE 0", l2="SÓ CORTE RUIM", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_CowBlack_Dead", 170, -8, "tl", None), ("ic", "Item_Chicken_HenBrown_Dead", 150, 10, "tr", None),
+              ("chip", "25 × 7 XP", 96, 6, "br", None)]),
 ]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
     dict(ep="diario", num="3D", rotulo="NOVO", l1="DIA 34", l2="AINDA ESCREVO", slot=0, ordem=0, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_Diary2", 160, -8, "tl", None), ("ic", "Item_LighterDisposable", 130, 10, "tr", None), ("ic", "Mood_Scared", 120, 0, "Z3", (0, -170))]),
+]))
+# Série BASES (vídeo gravado): capa avulsa, fora dos grupos de 3 (Jose, 14/12: "crie uma"); no lugar do EP vai BASES / 01
+GRUPOS.append(dict(nome="BASES", cor="#E8453C", fundo=("#140504", "#3d100c"), marca="QUARTEL", eps=[
+    # Bases 01 Quartel de Bombeiros de Rosewood (B42). Gancho = título publicado no YouTube; machado e chave inglesa = loot da garagem, vara = lago da base (falas do vídeo)
+    dict(ep="bases01", num="01", rotulo="BASES", l1="A MELHOR BASE", l2="DA BUILD 42?", slot=0, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Axe", 170, -10, "tl", None), ("ic", "Item_FishingRod", 160, 12, "tr", None),
+              ("ic", "Item_Wrench", 140, -8, "bl", None)]),
 ]))
 ANCH = {"tl": (150, 680), "tr": (930, 680), "bl": (150, 1440), "br": (640, 1460), "car": (800, 640)}
 
@@ -480,6 +502,23 @@ def motivo(nome, cor):
             o = .16 + .34 * t
             P.append(f'<rect x="{x - 20:.0f}" y="{1325 - h:.0f}" width="40" height="{h:.0f}" rx="4" fill="{cor}" fill-opacity="{o * .35:.2f}" stroke="{cor}" stroke-width="3" opacity="{o:.2f}"/>')
         L(0, 905, W3, 905, 3, .35, 'stroke-dasharray="18 14"')
+    elif nome == "DESPENSA":       # calendário de prazos: fileira contínua de quadrados de dia; riscados (vencidos) crescem da direita (EP46) para a esquerda (EP48)
+        L(0, 1337, W3, 1337, 5, .45)
+        n = 40; passo = W3 / n
+        for k in range(n):
+            x = W3 - (k + .5) * passo; t = k / (n - 1)
+            for r, y in enumerate((1090, 1200)):
+                o = .18 + .32 * t; q = 64
+                P.append(f'<rect x="{x - q / 2:.0f}" y="{y:.0f}" width="{q}" height="{q}" rx="6" fill="{cor}" fill-opacity="{o * .3:.2f}" stroke="{cor}" stroke-width="3" opacity="{o:.2f}"/>')
+                if (k * 7 + r * 3) % 10 < 2 + 6 * t:
+                    L(x - 20, y + 20, x + 20, y + q - 20, 5, o + .1); L(x + 20, y + 20, x - 20, y + q - 20, 5, o + .1)
+    elif nome == "BASES":          # planta baixa: paredes de cômodos (linhas grossas), portas com arco e a escada, atravessando a capa
+        for x1, y1, x2, y2 in ((40, 640, 1040, 640), (40, 640, 40, 1600), (1040, 640, 1040, 1600), (40, 1600, 1040, 1600),
+                               (40, 1050, 420, 1050), (560, 1050, 1040, 1050), (420, 640, 420, 900), (700, 1050, 700, 1600)):
+            L(x1, y1, x2, y2, 9, .28)
+        for cx, cy, r in ((420, 900, 150), (420, 1050, 140)):
+            P.append(f'<path d="M{cx} {cy} a{r} {r} 0 0 1 {r} {r}" fill="none" stroke="{cor}" stroke-width="4" opacity=".22" stroke-dasharray="14 10"/>')
+        for k in range(8): L(760 + k * 34, 1120, 760 + k * 34, 1300, 4, .22)
     elif nome == "TEASER":         # diário: pautas finas e riscos de contagem dos dias (34 = 6 grupos de 5 riscados + 4)
         for y in range(640, 1600, 64): L(0, y, 3240, y, 2, .12)
         L(150, 600, 150, 1600, 3, .22)

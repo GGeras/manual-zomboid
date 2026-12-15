@@ -1,12 +1,13 @@
 // Peças paradas (porta, objeto, roupa, lugar pronto) vão sem esqueleto: { texs: [url], partes: [{pos, uv?, cor?, idx, t?, flip?, tinta, luz, op?, add?, gira?}] }
 //  gira: [x, y, z] = placa (árvore, mato) que a Sandbox vira para a câmera em volta desse ponto.
+//  copa: copa da árvore em caixas (vegetacao.js caixas3d): a Sandbox não clica nela e a peça ocupa só o ladrilho do tronco.
 // Animais, zumbis e personagem para a Sandbox: a figura é montada aqui com o mesmo código do vídeo (cena.js) e vai como malha
 // com pele; cada animação do jogo vira os ossos quadro a quadro, um arquivo por esqueleto (serve para todas as figuras dele).
 //  figura: { esq, anim, anims: [clipes], partes: [{pos, uv?, cor?, idx, tex?, flip?, tinta, luz, espelho, ossos, inv, si, sw}] }
 //  clipe:  { periodo, passo (quadros a 30 por segundo), ossos: [nomes], d: base64 int16 [quadros][ossos][12] }
 // Coordenadas no ladrilho da Sandbox: centro em x/z = 0, chão em y = 0, frente = -z.
 import { THREE, scene, draw, S, Z, PZ } from './engine.js';
-import { montarSandbox } from './cena.js';
+import { montarSandbox, acaoDoClipe } from './cena.js';
 
 const ler = url => new Promise((ok, erro) => { const r = new XMLHttpRequest(); r.onload = () => ok(JSON.parse(r.responseText)); r.onerror = erro; r.open('GET', url); r.send(); });
 const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
@@ -66,9 +67,9 @@ function parado(raizes) {
     let t = -1;
     if (mat.map?.image?.width) { const url = textura(mat.map); t = texs.indexOf(url); if (t < 0) t = texs.push(url) - 1; }
     const op = mat.transparent && mat.opacity < 1 ? Math.round(mat.opacity * 100) / 100 : undefined, add = mat.blending === THREE.AdditiveBlending || undefined;
-    const chave = [t, mat.color?.getHexString(), mat.isMeshBasicMaterial, op, add, mat.map?.flipY, !!(mat.vertexColors && g.attributes.color), pivo?.join()].join('|');
+    const chave = [t, mat.color?.getHexString(), mat.isMeshBasicMaterial, op, add, mat.map?.flipY, !!(mat.vertexColors && g.attributes.color), pivo?.join(), !!m.userData.copa].join('|');
     let r = grupos.get(chave);
-    if (!r) grupos.set(chave, r = { pos: [], idx: [], tinta: '#' + (mat.color?.getHexString() ?? 'ffffff'), luz: !mat.isMeshBasicMaterial, op, add, gira: pivo,
+    if (!r) grupos.set(chave, r = { pos: [], idx: [], tinta: '#' + (mat.color?.getHexString() ?? 'ffffff'), luz: !mat.isMeshBasicMaterial, op, add, gira: pivo, ...(m.userData.copa ? { copa: true } : {}),
       ...(t >= 0 ? { t, flip: mat.map.flipY, uv: [] } : {}), ...(mat.vertexColors && g.attributes.color ? { cor: [] } : {}) });
     const base = r.pos.length / 3, uv = g.attributes.uv;
     for (let i = 0; i < p.count; i++) {
@@ -100,15 +101,17 @@ window.__ids = itens.filter(i => FIG.includes(i.cena?.como)).map(i => i.id);
 
 // esqueleto = quem pode usar o mesmo arquivo de animação: homens, mulheres e cada bicho
 const esqueleto = c => c.como === 'animal' ? c.malha : (c.como === 'zumbi' ? Z[c.n].pz.sex : S.pz.sex);
-const padrao = c => c.como === 'animal' ? c.clips + '_idle' : c.como === 'zumbi' ? 'z_idle' : 's_idle';
+const padrao = c => c.como === 'animal' ? c.parado || c.clips + '_idle' : c.como === 'zumbi' ? 'z_idle' : 's_idle';
 const anims = c => itens.filter(i => i.cena?.como === 'pose' && (c.como === 'animal'
   ? i.cena.de === 'animal' && i.cena.clip.startsWith(c.clips + '_')
   : i.cena.de === c.como)).map(i => i.cena.clip);
 
+// peças de código que passam de 1 ladrilho: centro no meio do lugar ocupado, como a Sandbox espera
+const OCUPA = { 'objeto.cocho_comida': [2, 1], 'objeto.cocho_agua': [2, 1], 'objeto.porteira_ferro': [2, 1], 'objeto.galinheiro': [2, 2] };
 async function montar(id, anim, extra = {}) {
   for (const c of PALCO) if (!c.isLight) c.visible = false;
   S.g.visible = false; Z.forEach(z => z.g.visible = false);
-  const r = await montarSandbox({ pisos: [], paredes: [], objetos: id ? [{ item: id, anim, x: 0, z: 0, andar: 0, rot: 0, w: 1, d: 1 }] : [], ...extra }, catalogo);
+  const r = await montarSandbox({ pisos: [], paredes: [], objetos: id ? [{ item: id, anim, x: 0, z: 0, andar: 0, rot: 0, w: (OCUPA[id] || [1])[0], d: (OCUPA[id] || [1, 1])[1] }] : [], ...extra }, catalogo);
   if (r.faltando.length) throw new Error('sem suporte: ' + r.faltando.join(', '));
   const quadro = f => { r.atualizar(f); draw(); scene.updateMatrixWorld(true); };
   const raizes = () => [...r.C.G.children, ...[S, ...Z].filter(h => h.g.visible).map(h => h.g)];
@@ -125,12 +128,14 @@ window.__lugar = async nome => {
   return f;
 };
 
-window.__figura = async id => {
+window.__figura = async chave => {
+  const [id, variacao] = chave.split('@');   // id@variação: tamanho da árvore, estágio do plantio, desenho do grupo
   const c = catalogo[id].cena;
   const vivo = FIG.slice(0, 3).includes(c.como);
-  const { r, quadro, raizes } = await montar(id, undefined, vivo ? {} : { camera: OLHANDO });
+  const { r, quadro, raizes } = await montar(id, variacao, vivo ? {} : { camera: OLHANDO });
   quadro(0);
   if (!vivo) {
+    const [w, d] = OCUPA[id] || [1, 1]; r.C.G.position.x -= (w - 1) / 2; r.C.G.position.z -= (d - 1) / 2; r.C.G.updateMatrixWorld(true);
     const f = parado(r.C.G.children);
     r.C.G.removeFromParent();
     if (!f.partes.length) throw new Error('nenhuma malha');
@@ -157,7 +162,8 @@ window.__clipe = async (id, clip) => {
   quadro(0);   // a figura só fica visível depois do primeiro quadro
   const ossos = [];
   for (const o of raizes()) o.traverse(m => { if (m.isBone && !ossos.includes(m)) ossos.push(m); });
-  const periodo = Math.max(1, (PZ.clipLen(clip) - 1) / ((humano && PZ.AJUSTE_CLIP[clip]?.vel) || 1));
+  const acao = acaoDoClipe(clip);   // ação v3 do engine: o loop que cena.js ACOES define
+  const periodo = acao ? acao.periodo() : Math.max(1, (PZ.clipLen(clip) - 1) / ((humano && PZ.AJUSTE_CLIP[clip]?.vel) || 1));
   const passo = periodo / Math.max(1, Math.round(periodo / 2)), n = Math.round(periodo / passo);
   const d = new Int16Array(n * ossos.length * 12), m4 = new THREE.Matrix4();
   let k = 0;

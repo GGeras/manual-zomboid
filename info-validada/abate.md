@@ -1,7 +1,7 @@
 ---
 tema: abate
 status: validado
-atualizado: 2026-12-06
+atualizado: 2026-12-14
 ---
 # Abate e carne — fatos validados (B42)
 
@@ -19,6 +19,9 @@ Menus e nomes (PTBR oficial): habilidade **Abate**, ação **Esquartejar**, **Ga
 | aba-nivel-quantidade | A cada 2 níveis de Abate o máximo de carne sobe 10% (nível 10: +50%) | B42.22 | arquivos do jogo B42.22 do Jose: ButcheringUtil.lua (addAnimalPart: skillIndex = floor(nivel/2)/10 + 1) | 38 |
 | aba-nivel-corte | O nível de Abate decide o corte: com Abate 0 toda a carne sai Corte Ruim; chance de corte nobre/comum = base x tamanho x carne do animal x nível/7. Fome do corte: nobre x3, comum x2, ruim x1 | B42.22 | arquivos do jogo B42.22 do Jose: ButcheringUtil.lua (getPartChance, giveMeatModified) + AnimalPartsDefinitions.lua (baseChance 20 / 50, hungerBoost 3 / 2 / 1) | 38 |
 | aba-xp | Cada item tirado dá XP de Abate, e o corte nobre dá o triplo do ruim (nobre x2,4, comum x1,6, ruim x0,8 do XP base; vaca: 25 por item) | B42.22 | arquivos do jogo B42.22 do Jose: ButcheringUtil.lua (giveMeatModified: (variantes+1-i)*0.8) + AnimalPartsDefinitions.lua (xpPerItem) | 38 |
+| aba-xp-animal | O XP de Abate por item tirado muda com o animal: vaca, touro, cervo macho e cerva 25; bezerro, porco, porca e filhote de veado 18; leitão 12; ovelha, carneiro e guaxinim 10; galinha, galo, peru, coelho e rato 7; cordeiro 6; camundongo 5; pintinho, filhote de peru e filhote de coelho 3 (antes do multiplicador do corte) | B42.22 | arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/AnimalPartsDefinitions.lua (xpPerItem de cada raça) | 47 |
+| aba-inteiro | Galinha, galo e peru saem inteiros (Frango (Inteiro), Peru (Inteiro)) e não têm Corte Nobre, Comum nem Ruim; os três cortes só existem em Bife, Carne Bovina, Carne de Porco, Costeleta de Porco, Costeleta de Carneiro, Carne de Coelho e Carne de Veado | B42.22 | arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/AnimalPartsDefinitions.lua (parts Base.ChickenWhole / Base.TurkeyWhole; AnimalPartsDefinitions.meat[...].variants) | 47 |
+| aba-tamanho | O tamanho e a carne do animal multiplicam quantos pedaços de carne saem e quanta fome cada pedaço mata (fome, calorias, proteína e gordura x tamanho x carne do animal x corte) | B42.22 | arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/ButcheringUtil.lua (addAnimalPart: minNb/maxNb x getAnimalSize x meatRatio; modifyMeat: ratio = size x meatRatio x hungerBoost) | 47 |
 | aba-vaca | A vaca dá Bife, Carne Bovina e Tendão de Animal; a base é 10 a 18 de cada carne e 3 a 7 de tendão, antes do tamanho, da carne do animal, do gancho e do nível | B42.22 | arquivos do jogo B42.22 do Jose: AnimalPartsDefinitions.lua (cowparts) + nomes em itens.tsv | 38 |
 | aba-tempo | Corpo com mais de 12 h de morto rende cada vez menos; se já apodreceu, a carne sai podre | B42.22 | arquivos do jogo B42.22 do Jose: ButcheringUtil.lua (deathAge > 12: divide por deathAge/13; rotten) | 38 |
 | aba-atropelado | Animal atropelado rende metade e com carne bem pior (proporção de 0,2 a 0,4) | B42.22 | arquivos do jogo B42.22 do Jose: ButcheringUtil.lua (roadKill: minNb/2, maxNb/2, meatRatio 0.2-0.4) | 38 |

@@ -9,7 +9,7 @@ CRITÉRIOS DE ACEITE — um vídeo só é entregue se passar em TODOS (vale do v
 [ ] Toda regra falada está em pipeline/fatos.json, com fonte e build 42.20+
 [ ] Nada da lista "nao_usar"; nada de dica de sobrevivência da vida real
 [ ] Personagem, zumbis e veículos são os modelos do jogo (pz: true)
-[ ] Personagem principal com a roupa de sempre (jaqueta verde, jeans azul, mochila marrom; taco, salvo quando o tema pede outra arma)
+[ ] Personagem principal com a roupa de sempre (jaqueta verde, jeans azul, sem mochila; taco, salvo quando o tema pede outra arma)
 [ ] Zumbis variados (homem/mulher, roupas e cabelos diferentes) — nunca todos iguais, nunca verdes
 [ ] Todo item citado aparece com o ícone original do jogo
 [ ] Objeto novo (construção, móvel, ferramenta) foi conferido na pasta media do jogo antes de desenhar

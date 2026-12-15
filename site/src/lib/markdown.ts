@@ -1,7 +1,7 @@
 // Markdown simples e SEGURO para posts da Comunidade: tudo é escapado primeiro; só sobram negrito, itálico, código,
 // links http(s)/relativos, listas, citações e parágrafos. YouTube vira player leve; Steam/Workshop vira cartão.
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
-const URL_OK = /^(https?:\/\/[^\s"'<>]+|\/[^\s"'<>]*)$/
+const URL_OK = /^(https?:\/\/[^\s"'<>]+|\/(?![\/\\])[^\s"'<>]*)$/
 
 export function youtubeId(url: string): string | null {
   const m = url.match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/)
@@ -24,6 +24,8 @@ function inline(t: string): string {
       const h = href.replace(/&amp;/g, '&')
       return URL_OK.test(h) ? `${pre}<a href="${esc(h)}" rel="nofollow ugc noopener" target="_blank">${href}</a>` : m
     })
+    // menção @usuario (mesmas regras do nome: 3 a 20 letras, números e _). O banco avisa a pessoa no sino.
+    .replace(/(^|[\s(])@([A-Za-z0-9_]{3,20})\b/g, '$1<a href="/comunidade/u/$2" class="mencao">@$2</a>')
 }
 
 export interface Bloco { tipo: 'html' | 'youtube' | 'steam'; valor: string }

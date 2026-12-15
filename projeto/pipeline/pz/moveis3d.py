@@ -139,7 +139,696 @@ def cama2(p):
 
 # medida: (inicial, mínimo, máximo)
 PLANTA = {'w': (.8, .3, 1.1), 'd': (.8, .2, 1.1), 'cx': (0, -.35, .35), 'cz': (0, -.35, .35)}
+# ---------- moldes: forma fixa por tipo de móvel (Bruno, 14/12) ----------
+# Poucas caixas retas com proporções fixas, medidas num desenho do jogo; o ajuste só mexe em largura, fundo, posição e k
+# (escala todas as alturas juntas). A textura casa com as partes porque a forma não se deforma para seguir o contorno.
+def molde_poltrona(p):
+    """Poltrona e sofá estofados (medidas da Red Comfy Chair): 2 braços, assento e encosto entre os braços."""
+    x0, x1, z0, z1 = _base(p)
+    k, a, tb = p['k'], .2 * p['d'], .28 * p['d']
+    return [[x0, x0 + a, 0, .55 * k, z0, z1], [x1 - a, x1, 0, .55 * k, z0, z1],
+            [x0 + a, x1 - a, 0, .40 * k, z0 + tb, z1], [x0 + a, x1 - a, 0, .82 * k, z0, z0 + tb]]
+
+def molde_cadeira(p):
+    """Cadeira de jantar: 4 pés, assento fino e encosto inteiro atrás."""
+    x0, x1, z0, z1 = _base(p)
+    k, l = p['k'], .07
+    ys, yt = .42 * k, .48 * k
+    pes = [[a, a + l, 0, ys, b, b + l] for a in (x0, x1 - l) for b in (z0, z1 - l)]
+    return pes + [[x0, x1, ys, yt, z0, z1], [x0, x1, yt, 1.05 * k, z0, z0 + .08]]
+
+def molde_mesa(p):
+    """Mesa: tampo e 4 pés nos cantos."""
+    x0, x1, z0, z1 = _base(p)
+    k, l = p['k'], .08
+    y = .72 * k
+    pes = [[a, a + l, 0, y, b, b + l] for a in (x0 + .04, x1 - l - .04) for b in (z0 + .04, z1 - l - .04)]
+    return [[x0, x1, y, .8 * k, z0, z1]] + pes
+
+def molde_cama(p):
+    """Cama com cabeceira no fundo."""
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, 0, .45 * p['k'], z0 + .1, z1], [x0, x1, 0, .85 * p['k'], z0, z0 + .1]]
+
+def molde_cama_s(p):
+    """Cama sem cabeceira: só estrado e colchão."""
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, 0, .45 * p['k'], z0, z1]]
+
+def molde_balcao(p):
+    """Balcão: corpo, rodapé recuado e tampo que passa da frente."""
+    x0, x1, z0, z1 = _base(p)
+    k = p['k']; h, t, hr = .9 * k, .06 * k, .08 * k
+    return [[x0, x1, hr, h - t, z0, z1 - .04], [x0 + .02, x1 - .02, 0, hr, z0, z1 - .08], [x0, x1, h - t, h, z0, z1]]
+
+def molde_armario(p):
+    """Armário e geladeira: corpo alto e rodapé recuado."""
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, .06, 1.9 * p['k'], z0, z1], [x0 + .03, x1 - .03, 0, .06, z0, z1 - .04]]
+
+def molde_espaldar(p):
+    """Poltrona de espaldar alto (Fancy): braços finos, assento e encosto alto inteiro."""
+    x0, x1, z0, z1 = _base(p)
+    k, a, tb = p['k'], .15 * p['d'], .2 * p['d']
+    return [[x0, x0 + a, 0, .62 * k, z0 + tb, z1], [x1 - a, x1, 0, .62 * k, z0 + tb, z1],
+            [x0 + a, x1 - a, 0, .45 * k, z0 + tb, z1], [x0, x1, 0, 1.12 * k, z0, z0 + tb]]
+
+def molde_victoriana(p):
+    """Poltrona vitoriana: pés à mostra, assento estofado, braços sobre o assento e encosto alto."""
+    x0, x1, z0, z1 = _base(p)
+    k, l, tb, a = p['k'], .08, .2 * p['d'], .14 * p['d']
+    hp, hs = .16 * k, .45 * k
+    pes = [[x, x + l, 0, hp, z, z + l] for x in (x0 + .03, x1 - l - .03) for z in (z0 + .03, z1 - l - .03)]
+    return pes + [[x0, x1, hp, hs, z0, z1], [x0, x0 + a, hs, .66 * k, z0 + tb, z1], [x1 - a, x1, hs, .66 * k, z0 + tb, z1],
+                  [x0, x1, hs, 1.05 * k, z0, z0 + tb]]
+
+# estantes
+def molde_estante(p):
+    """Estante aberta alta (loja, madeira, metal): 2 laterais, fundo, rodapé, tampo e 3 tábuas (vãos vazios de verdade)."""
+    x0, x1, z0, z1 = _base(p)
+    k, l, f, t = p['k'], .05, .04, .04
+    h = 1.8 * k
+    tab = [[x0 + l, x1 - l, y * k, y * k + t, z0 + f, z1] for y in (.5, .95, 1.4)]
+    return [[x0, x0 + l, 0, h, z0, z1], [x1 - l, x1, 0, h, z0, z1], [x0 + l, x1 - l, 0, h, z0, z0 + f],
+            [x0 + l, x1 - l, 0, .12 * k, z0 + f, z1], [x0 + l, x1 - l, h - t, h, z0 + f, z1]] + tab
+
+def molde_gondola(p):
+    """Gôndola baixa de loja: laterais, painel de fundo, base e 2 tábuas."""
+    x0, x1, z0, z1 = _base(p)
+    k, l, f, t = p['k'], .04, .05, .04
+    h = 1.0 * k
+    tab = [[x0 + l, x1 - l, y * k, y * k + t, z0 + f, z1] for y in (.45, .8)]
+    return [[x0, x0 + l, 0, h, z0, z1], [x1 - l, x1, 0, h, z0, z1], [x0 + l, x1 - l, 0, h, z0, z0 + f],
+            [x0 + l, x1 - l, 0, .12 * k, z0 + f, z1]] + tab
+
+def molde_revisteiro(p):
+    """Revisteiro: 3 degraus subindo para o fundo, laterais e fundo alto."""
+    x0, x1, z0, z1 = _base(p)
+    k, l, d = p['k'], .04, z1 - z0
+    h = 1.3 * k
+    degraus = [[x0 + l, x1 - l, 0, (.35 + .3 * i) * k, z0 + d * (.75 - .25 * i), z0 + d * (1 - .25 * i)] for i in range(3)]
+    return [[x0, x0 + l, 0, h, z0, z1], [x1 - l, x1, 0, h, z0, z1], [x0 + l, x1 - l, 0, h, z0, z0 + .25 * d]] + degraus
+
+def molde_estante_caseira(p):
+    """Estante de madeira caseira: laterais grossas, tampo e 3 tábuas, sem fundo."""
+    x0, x1, z0, z1 = _base(p)
+    k, l, t = p['k'], .07, .05
+    h = 1.2 * k
+    tab = [[x0 + l, x1 - l, y * k, y * k + t, z0, z1] for y in (.05, .45, .85)]
+    return [[x0, x0 + l, 0, h, z0, z1], [x1 - l, x1, 0, h, z0, z1], [x0, x1, h - t, h, z0, z1]] + tab
+
+def molde_rack(p):
+    """Rack de metal: 4 colunas nos cantos e 3 tábuas, sem fundo nem laterais."""
+    x0, x1, z0, z1 = _base(p)
+    k, l, t = p['k'], .07, .04
+    h = 1.6 * k
+    col = [[a, a + l, 0, h, b, b + l] for a in (x0, x1 - l) for b in (z0, z1 - l)]
+    return col + [[x0, x1, y * k, y * k + t, z0, z1] for y in (.05, .7, 1.35)]
+
+# bancos e banquetas
+def molde_banco_ripa(p):
+    """Banco comprido sem encosto (Long Wooden, Oakwood, Log): tampo fino e cavaletes finos nas pontas."""
+    x0, x1, z0, z1 = _base(p)
+    k, l = p['k'], .07
+    y = .36 * k
+    return [[x0, x1, y, .42 * k, z0, z1], [x0 + .08, x0 + .08 + l, 0, y, z0 + .03, z1 - .03],
+            [x1 - .08 - l, x1 - .08, 0, y, z0 + .03, z1 - .03]]
+
+def molde_banco_3pes(p):
+    """Banco comprido de 3 pés de metal (Birchwood, Sports): tampo fino e 3 pés no meio do fundo."""
+    x0, x1, z0, z1 = _base(p)
+    k, l = p['k'], .06
+    y, zc = .36 * k, (z0 + z1) / 2
+    return [[x0, x1, y, .41 * k, z0, z1]] + [[x, x + l, 0, y, zc - .1, zc + .1]
+                                             for x in (x0 + .1, (x0 + x1) / 2 - l / 2, x1 - .1 - l)]
+
+def molde_banco_praca(p):
+    """Banco de praça (Park, Fancy Outdoors): pés finos nas pontas, assento de ripas e encosto atrás com vão."""
+    x0, x1, z0, z1 = _base(p)
+    k, l, d = p['k'], .05, p['d']
+    ys, te = .4 * k, .1 * d
+    pes = [[x, x + l, 0, ys, z, z + l] for x in (x0 + .06, x1 - .06 - l) for z in (z0 + .05, z1 - l - .02)]
+    return pes + [[x0, x1, ys, ys + .05 * k, z0 + .12 * d, z1], [x0, x1, ys + .12 * k, .9 * k, z0, z0 + te],
+                  [x0 + .06, x0 + .06 + l, ys, .9 * k, z0, z0 + te], [x1 - .06 - l, x1 - .06, ys, .9 * k, z0, z0 + te]]
+
+def molde_banco_macico(p):
+    """Banco maciço (alvenaria do shopping, caixote de madeira): bloco único com assento."""
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, 0, .45 * p['k'], z0, z1]]
+
+def molde_banco_estofado(p):
+    """Banco maciço com encosto baixo (Sturdy): bloco e encosto atrás."""
+    x0, x1, z0, z1 = _base(p)
+    k, d = p['k'], p['d']
+    return [[x0, x1, 0, .42 * k, z0 + .15 * d, z1], [x0, x1, 0, .62 * k, z0, z0 + .15 * d]]
+
+def molde_pufe(p):
+    """Pufe: 4 pezinhos e bloco estofado."""
+    x0, x1, z0, z1 = _base(p)
+    k, l = p['k'], .06
+    hp = .08 * k
+    return [[x, x + l, 0, hp, z, z + l] for x in (x0 + .03, x1 - l - .03) for z in (z0 + .03, z1 - l - .03)] + [[x0, x1, hp, .45 * k, z0, z1]]
+
+def molde_banq_banco(p):
+    """Banco de tábuas / galho (Wooden, Branch Stool): tampo grosso e 4 pés recuados."""
+    x0, x1, z0, z1 = _base(p)
+    k, l = p['k'], .07
+    hs, ta, r = .5 * k, .08 * k, .05
+    pes = [[a, a + l, 0, hs - ta, b, b + l] for a in (x0 + r, x1 - l - r) for b in (z0 + r, z1 - l - r)]
+    return pes + [[x0, x1, hs - ta, hs, z0, z1]]
+
+# cadeiras
+def molde_cadeira_m(p):
+    """Cadeira moderna ou de plástico (medidas da Modern Red Chair): 4 pés finos nos cantos, assento grosso e encosto alto."""
+    x0, x1, z0, z1 = _base(p)
+    k, l = p['k'], .04
+    hs, ht = .33 * k, .52 * k
+    pes = [[a, a + l, 0, hs, b, b + l] for a in (x0, x1 - l) for b in (z0, z1 - l)]
+    return pes + [[x0, x1, hs, ht, z0, z1], [x0, x1, ht, 1.08 * k, z0, z0 + .05]]
+
+def molde_cadeira_b(p):
+    """Cadeira de bistrô/plástico baixa (medidas da Pile o' Crepe Chair): 4 pés finos, assento médio e encosto mais baixo."""
+    x0, x1, z0, z1 = _base(p)
+    k, l = p['k'], .04
+    hs, ht = .33 * k, .45 * k
+    pes = [[a, a + l, 0, hs, b, b + l] for a in (x0, x1 - l) for b in (z0, z1 - l)]
+    return pes + [[x0, x1, hs, ht, z0, z1], [x0, x1, ht, .8 * k, z0, z0 + .07]]
+
+def molde_cadeira_f(p):
+    """Cadeira de carpintaria (medidas da Poor quality Chair): 4 pés, assento fino e encosto alto de tábuas."""
+    x0, x1, z0, z1 = _base(p)
+    k, l = p['k'], .04
+    hs, ht = .31 * k, .36 * k
+    pes = [[a, a + l, 0, hs, b, b + l] for a in (x0, x1 - l) for b in (z0, z1 - l)]
+    return pes + [[x0, x1, hs, ht, z0, z1], [x0, x1, ht, .98 * k, z0, z0 + .1]]
+
+def molde_plastico(p):
+    """Cadeira de plástico com braços (monobloco): pés largos, assento, braços e encosto."""
+    x0, x1, z0, z1 = _base(p)
+    k, l, a, tb = p['k'], .06, .06, .06
+    hs, ht = .33 * k, .4 * k
+    pes = [[x, x + l, 0, hs, z, z + l] for x in (x0, x1 - l) for z in (z0, z1 - l)]
+    return pes + [[x0, x1, hs, ht, z0, z1], [x0, x0 + a, ht, .6 * k, z0 + tb, z1], [x1 - a, x1, ht, .6 * k, z0 + tb, z1],
+                  [x0, x1, ht, .93 * k, z0, z0 + tb]]
+
+def molde_teatro(p):
+    """Poltrona de teatro (2 lugares): pé em T nas pontas, assento, braços (pontas e meio) e encosto alto."""
+    x0, x1, z0, z1 = _base(p)
+    k, a, tb, m, cz = p['k'], .05, .1, (x0 + x1) / 2, (z0 + z1) / 2
+    hs, ht, hb = .32 * k, .5 * k, .66 * k
+    pe = [[x, x + a, 0, hs, cz - .03, cz + .03] for x in (x0, x1 - a)] + [[x, x + a, 0, .04, z0, z1] for x in (x0, x1 - a)]
+    return pe + [[x0, x1, hs, ht, z0, z1], [x0, x0 + a, ht, hb, z0 + tb, z1], [x1 - a, x1, ht, hb, z0 + tb, z1],
+                 [m - a / 2, m + a / 2, ht, hb, z0 + tb, z1], [x0, x1, ht, 1.06 * k, z0, z0 + tb]]
+
+def molde_pedestal(p):
+    """Cadeira de pé central (Mall Chair): base, coluna, assento grosso e encosto."""
+    x0, x1, z0, z1 = _base(p)
+    k, cx, cz = p['k'], (x0 + x1) / 2, (z0 + z1) / 2
+    hs, ht = .34 * k, .54 * k
+    return [[x0 + .06, x1 - .06, 0, .04, z0 + .06, z1 - .06], [cx - .05, cx + .05, .04, hs, cz - .05, cz + .05],
+            [x0, x1, hs, ht, z0, z1], [x0, x1, ht, .95 * k, z0, z0 + .08]]
+
+def molde_salao(p):
+    """Cadeira de salão: base, coluna, assento, braços, encosto e apoio de pé na frente."""
+    x0, x1, z0, z1 = _base(p)
+    k, cx, cz, a, tb = p['k'], (x0 + x1) / 2, (z0 + z1) / 2, .06, .1
+    hs, ht = .36 * k, .48 * k
+    return [[x0 + .08, x1 - .08, 0, .04, z0 + .08, z1 - .15], [cx - .05, cx + .05, .04, hs, cz - .1, cz],
+            [x0, x1, hs, ht, z0, z1 - .15], [x0, x0 + a, ht, .6 * k, z0 + tb, z1 - .15], [x1 - a, x1, ht, .6 * k, z0 + tb, z1 - .15],
+            [x0, x1, ht, .98 * k, z0, z0 + tb], [x0 + .1, x1 - .1, .12 * k, .17 * k, z1 - .18, z1]]
+
+def molde_improvisada(p):
+    """Cadeira improvisada: pilha de tábuas baixa e encosto de tábuas atrás."""
+    x0, x1, z0, z1 = _base(p)
+    k = p['k']
+    return [[x0, x1, 0, .35 * k, z0 + .12, z1], [x0, x1, 0, .7 * k, z0, z0 + .12]]
+
+def _sofa_vit(p, hb):
+    x0, x1, z0, z1 = _base(p)
+    k, l, tb, a = p['k'], .07, .16 * p['d'], .08
+    hp, hs = .14 * k, .45 * k
+    pes = [[x, x + l, 0, hp, z, z + l] for x in (x0 + .03, x1 - l - .03) for z in (z0 + .03, z1 - l - .03)]
+    return pes + [[x0, x1, hp, hs, z0, z1], [x0, x0 + a, hs, hb * k, z0 + tb, z1], [x1 - a, x1, hs, hb * k, z0 + tb, z1],
+                  [x0, x1, hs, 1 * k, z0, z0 + tb]]
+
+def molde_sofa_vit(p):
+    """Sofá vitoriano (2 ladrilhos), encosto acima dos braços: pés à mostra, assento, braços nas pontas e encosto."""
+    return _sofa_vit(p, .8)
+
+def molde_sofa_vit_b(p):
+    """Sofá vitoriano (2 ladrilhos), braços na altura do encosto (C4, C5)."""
+    return _sofa_vit(p, 1)
+
+def molde_paciente(p):
+    """Poltrona de paciente (2 ladrilhos): bloco estofado comprido e encosto um pouco mais alto atrás."""
+    x0, x1, z0, z1 = _base(p)
+    k, tb = p['k'], .1 * p['d']
+    return [[x0, x1, 0, .72 * k, z0 + tb, z1], [x0, x1, 0, .8 * k, z0, z0 + tb]]
+
+# mesas e escrivaninhas
+def molde_mesa_baixa(p):
+    """Mesa baixa de centro: tampo grosso e 4 pés curtos."""
+    x0, x1, z0, z1 = _base(p); k, l = p['k'], .07
+    y = .32 * k
+    pes = [[a, a + l, 0, y, b, b + l] for a in (x0 + .03, x1 - l - .03) for b in (z0 + .03, z1 - l - .03)]
+    return [[x0, x1, y, .42 * k, z0, z1]] + pes
+
+def molde_mesa_redonda(p):
+    """Mesa redonda de pé central: tampo, coluna fina e base."""
+    x0, x1, z0, z1 = _base(p); k, cx, cz = p['k'], p['cx'], p['cz']
+    y, l, b = .74 * k, .05, .15 * min(p['w'], p['d'])
+    return [[x0, x1, y, .8 * k, z0, z1], [cx - l, cx + l, .05 * k, y, cz - l, cz + l], [cx - b, cx + b, 0, .05 * k, cz - b, cz + b]]
+
+def molde_piquenique(p):
+    """Mesa de piquenique: tampo no meio, banco na frente e no fundo, 2 cavaletes."""
+    x0, x1, z0, z1 = _base(p); k, d = p['k'], p['d']
+    tb, l, e = .25 * d, .06, .1 * (x1 - x0)
+    out = [[x0, x1, .66 * k, .74 * k, z0 + tb, z1 - tb],
+           [x0, x1, .38 * k, .44 * k, z0, z0 + tb], [x0, x1, .38 * k, .44 * k, z1 - tb, z1]]
+    return out + [[a, a + l, 0, .66 * k, z0 + .05 * d, z1 - .05 * d] for a in (x0 + e, x1 - e - l)]
+
+def molde_necroterio(p):
+    """Mesa de necrotério / lanchonete: tampo e pedestal central largo."""
+    x0, x1, z0, z1 = _base(p); k, w, d = p['k'], p['w'], p['d']
+    y = .78 * k
+    return [[x0, x1, y, .86 * k, z0, z1], [x0 + .3 * w, x1 - .3 * w, .06 * k, y, z0 + .3 * d, z1 - .3 * d],
+            [x0 + .2 * w, x1 - .2 * w, 0, .06 * k, z0 + .2 * d, z1 - .2 * d]]
+
+def molde_escrivaninha(p):
+    """Escrivaninha: tampo, gaveteiro num lado, painel no outro e painel de fundo."""
+    x0, x1, z0, z1 = _base(p); k, w = p['k'], p['w']
+    y, g, l = .72 * k, .42 * w, .05
+    return [[x0, x1, y, .78 * k, z0, z1], [x1 - g, x1, 0, y, z0 + .03, z1 - .03], [x0, x0 + l, 0, y, z0 + .03, z1 - .03],
+            [x0 + l, x1 - g, .35 * k, y, z0 + .03, z0 + .06]]
+
+# cozinha
+def molde_fogao(p):
+    """Fogão: corpo e painel de trás baixo acima da chapa."""
+    x0, x1, z0, z1 = _base(p)
+    k = p['k']
+    return [[x0, x1, 0, .9 * k, z0, z1], [x0, x1, .9 * k, 1.05 * k, z0, z0 + .08]]
+
+def molde_fogao_ind(p):
+    """Fogão industrial: corpo e chapa alta de inox atrás."""
+    x0, x1, z0, z1 = _base(p)
+    k = p['k']
+    return [[x0, x1, 0, .9 * k, z0, z1], [x0, x1, .9 * k, 1.5 * k, z0, z0 + .04]]
+
+def molde_fogao_lenha(p):
+    """Fogão a lenha: corpo sobre pés curtos e chaminé atrás."""
+    x0, x1, z0, z1 = _base(p)
+    k, l = p['k'], .08; hp, h = .15 * k, .8 * k
+    pes = [[x, x + l, 0, hp, z, z + l] for x in (x0 + .02, x1 - l - .02) for z in (z0 + .02, z1 - l - .02)]
+    c = (x0 + x1) / 2
+    return pes + [[x0, x1, hp, h, z0, z1], [c - .08, c + .08, h, 1.6 * k, z0 + .04, z0 + .2]]
+
+def molde_micro(p):
+    """Micro-ondas: caixa baixa apoiada na altura do balcão."""
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, p['yb'], p['yb'] + .32 * p['k'], z0, z1]]
+
+def molde_freezer(p):
+    """Freezer horizontal: corpo, rodapé recuado e tampa."""
+    x0, x1, z0, z1 = _base(p)
+    k = p['k']; hr, h = .05 * k, .85 * k
+    return [[x0, x1, hr, h - .06 * k, z0, z1], [x0 + .03, x1 - .03, 0, hr, z0 + .03, z1 - .03],
+            [x0 - .01, x1 + .01, h - .06 * k, h, z0 - .01, z1 + .01]]
+
+def molde_pia(p):
+    """Pia de bancada: cuba e torneira no fundo."""
+    x0, x1, z0, z1 = _base(p)
+    y1 = p['yb'] + .12 * p['k']; c = (x0 + x1) / 2
+    return [[x0, x1, p['yb'], y1, z0, z1], [c - .05, c + .05, y1, y1 + .18 * p['k'], z0, z0 + .1]]
+
+def molde_pia_pe(p):
+    """Pia de coluna: coluna, cuba e torneira."""
+    x0, x1, z0, z1 = _base(p)
+    k = p['k']; c = (x0 + x1) / 2; zc = (z0 + z1) / 2
+    return [[c - .1, c + .1, 0, .7 * k, zc - .14, zc + .02], [x0, x1, .7 * k, .85 * k, z0, z1],
+            [c - .04, c + .04, .85 * k, .97 * k, z0, z0 + .08]]
+
+def molde_tanque(p):
+    """Tanque industrial: 4 pés, prateleira, cuba funda e torneira alta."""
+    x0, x1, z0, z1 = _base(p)
+    k, l = p['k'], .05; hc, h = .5 * k, .9 * k; c = (x0 + x1) / 2
+    pes = [[x, x + l, 0, hc, z, z + l] for x in (x0 + .02, x1 - l - .02) for z in (z0 + .02, z1 - l - .02)]
+    return pes + [[x0 + .02, x1 - .02, .12 * k, .15 * k, z0 + .02, z1 - .02], [x0, x1, hc, h, z0, z1],
+                  [c - .04, c + .04, h, 1.45 * k, z0, z0 + .08]]
+
+# lavanderia e banheiro
+def molde_eletro(p):
+    """Lava-louça e lava e seca de abrir na frente: corpo com rodapé recuado."""
+    x0, x1, z0, z1 = _base(p)
+    k = p['k']; hr = .05 * k
+    return [[x0, x1, hr, .85 * k, z0, z1], [x0 + .02, x1 - .02, 0, hr, z0, z1 - .04]]
+
+def molde_lavadora(p):
+    """Lavadora e secadora de abrir em cima: corpo, pés baixos e painel de controle no fundo."""
+    x0, x1, z0, z1 = _base(p)
+    k = p['k']; hr, h, tp = .04 * k, .88 * k, .14 * p['d']
+    return [[x0, x1, hr, h, z0, z1], [x0 + .03, x1 - .03, 0, hr, z0 + .03, z1 - .03], [x0, x1, h, 1.0 * k, z0, z0 + tp]]
+
+def molde_vaso(p):
+    """Vaso com caixa acoplada: pé estreito, bacia na frente e caixa d'água alta atrás."""
+    x0, x1, z0, z1 = _base(p)
+    k, w, d = p['k'], p['w'], p['d']
+    tc = .3 * d
+    return [[x0 + .25 * w, x1 - .25 * w, 0, .25 * k, z0 + tc, z1 - .15 * d],
+            [x0 + .1 * w, x1 - .1 * w, .25 * k, .42 * k, z0 + tc, z1],
+            [x0, x1, .42 * k, .85 * k, z0, z0 + tc], [x0 + .15 * w, x1 - .15 * w, .25 * k, .42 * k, z0, z0 + tc]]
+
+def molde_vaso_pedestal(p):
+    """Vaso de exposição (galeria): pedestal quadrado e o vaso com caixa em cima."""
+    x0, x1, z0, z1 = _base(p)
+    k, w, d = p['k'], p['w'], p['d']
+    hp = .5 * k
+    a0, a1, b0, b1 = x0 + .25 * w, x1 - .25 * w, z0 + .1 * d, z1 - .25 * d
+    vw, vd = a1 - a0, b1 - b0
+    return [[x0, x1, 0, hp, z0, z1],
+            [a0 + .2 * vw, a1 - .2 * vw, hp, hp + .25 * k, b0 + .35 * vd, b1],
+            [a0, a1, hp + .25 * k, hp + .5 * k, b0, b0 + .35 * vd]]
+
+def molde_vaso_valvula(p):
+    """Vaso sem caixa (válvula de descarga): pé, bacia e cano no fundo."""
+    x0, x1, z0, z1 = _base(p)
+    k, w, d = p['k'], p['w'], p['d']
+    return [[x0 + .2 * w, x1 - .2 * w, 0, .25 * k, z0 + .2 * d, z1 - .15 * d],
+            [x0, x1, .25 * k, .42 * k, z0 + .15 * d, z1],
+            [x0 + .4 * w, x1 - .4 * w, 0, .85 * k, z0, z0 + .15 * d]]
+
+def molde_vaso_metal(p):
+    """Vaso de aço (presídio): bloco de fundo e bacia na frente."""
+    x0, x1, z0, z1 = _base(p)
+    k, w, d = p['k'], p['w'], p['d']
+    tc = .45 * d
+    return [[x0, x1, 0, .5 * k, z0, z0 + tc], [x0 + .2 * w, x1 - .2 * w, 0, .4 * k, z0 + tc, z1]]
+
+def molde_latrina(p):
+    """Latrina de madeira: caixote com o assento em cima."""
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, 0, .5 * p['k'], z0, z1]]
+
+# lixo e caixotes
+def molde_lixo_caixotes_caixote(p):
+    """Caixote/caixa: corpo cúbico e tampa que passa 2 cm dos lados."""
+    x0, x1, z0, z1 = _base(p)
+    k, b = p['k'], .02
+    h, t = .62 * k, .05 * k
+    return [[x0 + b, x1 - b, 0, h - t, z0 + b, z1 - b], [x0, x1, h - t, h, z0, z1]]
+
+def molde_lixo_caixotes_lixeira(p):
+    """Lixeira: base recuada, corpo e tampa que passa do corpo."""
+    x0, x1, z0, z1 = _base(p)
+    k, b = p['k'], .04
+    h, t, hb = .95 * k, .08 * k, .06 * k
+    return [[x0 + 2 * b, x1 - 2 * b, 0, hb, z0 + 2 * b, z1 - 2 * b], [x0 + b, x1 - b, hb, h - t, z0 + b, z1 - b], [x0, x1, h - t, h, z0, z1]]
+
+def molde_lixo_caixotes_cacamba(p):
+    """Caçamba (2 ladrilhos): base/rodas recuada, corpo e tampa."""
+    x0, x1, z0, z1 = _base(p)
+    k = p['k']
+    hb, h, t = .1 * k, 1.15 * k, .06 * k
+    return [[x0 + .08, x1 - .08, 0, hb, z0 + .08, z1 - .08], [x0, x1, hb, h - t, z0 + .04, z1], [x0, x1, h - t, h, z0, z1]]
+
+# tambores
+def molde_tambores_barril(p):
+    """Barril/tambor: corpo redondo feito de 2 caixas em cruz (octógono)."""
+    x0, x1, z0, z1 = _base(p)
+    k, cx, cz = p['k'], .15 * (x1 - x0), .15 * (z1 - z0)
+    h = .9 * k
+    return [[x0 + cx, x1 - cx, 0, h, z0, z1], [x0, x1, 0, h, z0 + cz, z1 - cz]]
+
+def molde_tambores_caixote(p):
+    """Coletor de chuva em caixote: corpo e borda de cima um pouco mais larga."""
+    x0, x1, z0, z1 = _base(p)
+    k = p['k']
+    return [[x0 + .03, x1 - .03, 0, .55 * k, z0 + .03, z1 - .03], [x0, x1, .55 * k, .65 * k, z0, z1]]
+
+def molde_tambores_botijao(p):
+    """Botijão de gás: corpo em cruz e pescoço/aro em cima."""
+    x0, x1, z0, z1 = _base(p)
+    k, cx, cz = p['k'], .15 * (x1 - x0), .15 * (z1 - z0)
+    mx, mz, a = (x0 + x1) / 2, (z0 + z1) / 2, .25 * (x1 - x0)
+    return [[x0 + cx, x1 - cx, 0, .6 * k, z0, z1], [x0, x1, 0, .6 * k, z0 + cz, z1 - cz],
+            [mx - a, mx + a, .6 * k, .78 * k, mz - a, mz + a]]
+
+# luzes e plantas
+MESA = .78   # altura do tampo onde o jogo pousa abajur e vaso pequeno (medida nos desenhos: base em 0,8-0,93)
+
+def molde_luzes_plantas_abajur(p):
+    """Abajur de mesa: pé, haste e cúpula, pousado no tampo (altura fixa)."""
+    x0, x1, z0, z1 = _base(p)
+    k, cx, cz, w, d = p['k'], p['cx'], p['cz'], p['w'], p['d']
+    y = MESA
+    return [[cx - .27 * w, cx + .27 * w, y, y + .05 * k, cz - .27 * d, cz + .27 * d],
+            [cx - .07 * w, cx + .07 * w, y + .05 * k, y + .38 * k, cz - .07 * d, cz + .07 * d],
+            [x0, x1, y + .38 * k, y + .72 * k, z0, z1]]
+
+def molde_luzes_plantas_luminaria(p):
+    """Luminária articulada de mesa: base, braço e cabeça no alto, inclinada para a frente."""
+    x0, x1, z0, z1 = _base(p)
+    k, w, d = p['k'], p['w'], p['d']
+    y = MESA
+    return [[x0, x0 + .55 * w, y, y + .06 * k, z0, z0 + .55 * d],
+            [x0 + .2 * w, x0 + .32 * w, y + .06 * k, y + .62 * k, z0 + .2 * d, z0 + .32 * d],
+            [x0 + .15 * w, x1, y + .45 * k, y + .72 * k, z0 + .3 * d, z1]]
+
+def molde_luzes_plantas_coluna(p):
+    """Poste/coluna de chão (luminária de pé, refletor, crânio no poste): base, haste fina e cabeça no alto."""
+    x0, x1, z0, z1 = _base(p)
+    k, cx, cz, w, d = p['k'], p['cx'], p['cz'], p['w'], p['d']
+    return [[cx - .4 * w, cx + .4 * w, 0, .05 * k, cz - .4 * d, cz + .4 * d],
+            [cx - .04, cx + .04, .05 * k, 1.7 * k, cz - .04, cz + .04],
+            [x0, x1, 1.7 * k, 2.0 * k, z0, z1]]
+
+def _arandela(p, parede):
+    """Arandela: espelho na parede e corpo (cúpula, globo) saindo dela um pouco acima. parede: 0 fundo (-z), 1 oeste (-x), 2 leste (+x)."""
+    k, w, d = p['k'], p['w'], p['d']
+    y0 = 1.55 * k
+    esp = (y0, y0 + .3 * k, 0, .04)            # espelho: altura, recuo
+    cor = (y0 + .1 * k, y0 + .45 * k, .02, d)   # corpo
+    def bx(yy0, yy1, r0, r1, larg):
+        if parede == 0:
+            return [p['cx'] - larg / 2, p['cx'] + larg / 2, yy0, yy1, -.5 + r0, -.5 + r1]
+        x = (-.5 + r0, -.5 + r1) if parede == 1 else (.5 - r1, .5 - r0)
+        return [x[0], x[1], yy0, yy1, p['cz'] - larg / 2, p['cz'] + larg / 2]
+    return [bx(esp[0], esp[1], esp[2], esp[3], .5 * w), bx(cor[0], cor[1], cor[2], cor[3], w)]
+
+def molde_luzes_plantas_arandela(p): return _arandela(p, 0)
+def molde_luzes_plantas_arandela_o(p): return _arandela(p, 1)
+def molde_luzes_plantas_arandela_l(p): return _arandela(p, 2)
+
+def molde_luzes_plantas_tubo(p):
+    """Calha fluorescente de parede: barra fina e comprida no alto da parede do fundo."""
+    k, w, cx = p['k'], p['w'], p['cx']
+    return [[cx - w / 2, cx + w / 2, 2.15 * k, 2.27 * k, -.5, -.38]]
+
+def molde_luzes_plantas_tubo_o(p):
+    """Calha fluorescente na parede oeste."""
+    k, w, cz = p['k'], p['w'], p['cz']
+    return [[-.5, -.38, 2.15 * k, 2.27 * k, cz - w / 2, cz + w / 2]]
+
+def molde_luzes_plantas_vaso(p):
+    """Planta em vaso no chão: vaso e copa mais larga em cima."""
+    x0, x1, z0, z1 = _base(p)
+    k, cx, cz, w, d = p['k'], p['cx'], p['cz'], p['w'], p['d']
+    return [[cx - .25 * w, cx + .25 * w, 0, .3 * k, cz - .25 * d, cz + .25 * d],
+            [x0, x1, .3 * k, 1.5 * k, z0, z1]]
+
+def molde_luzes_plantas_vaso_mesa(p):
+    """Vasinho de mesa (cacto, flor, bonsai): vaso e copa pousados no tampo."""
+    x0, x1, z0, z1 = _base(p)
+    k, cx, cz, w, d = p['k'], p['cx'], p['cz'], p['w'], p['d']
+    y = MESA
+    return [[cx - .3 * w, cx + .3 * w, y, y + .12 * k, cz - .3 * d, cz + .3 * d],
+            [x0, x1, y + .12 * k, y + .55 * k, z0, z1]]
+
+def molde_luzes_plantas_canteiro(p):
+    """Canteiro elevado: caixa de madeira e folhagem saindo por cima."""
+    x0, x1, z0, z1 = _base(p)
+    k, w, d = p['k'], p['w'], p['d']
+    return [[x0, x1, 0, .5 * k, z0, z1], [x0 + .1 * w, x1 - .1 * w, .5 * k, .85 * k, z0 + .1 * d, z1 - .1 * d]]
+
+# loja e balcões
+def molde_loja_balcoes_vitrine(p):
+    """Balcão-vitrine de loja: base opaca com rodapé recuado, caixa de vidro em cima e tampo fino."""
+    x0, x1, z0, z1 = _base(p)
+    k = p['k']; hr, hb, h = .06 * k, .45 * k, .95 * k
+    return [[x0 + .02, x1 - .02, 0, hr, z0, z1 - .05], [x0, x1, hr, hb, z0, z1],
+            [x0, x1, hb, h - .03 * k, z0 + .02, z1 - .02], [x0, x1, h - .03 * k, h, z0, z1]]
+
+def molde_loja_balcoes_bar(p):
+    """Balcão alto (bar): corpo, rodapé recuado e tampo largo que passa da frente."""
+    x0, x1, z0, z1 = _base(p)
+    k = p['k']; h, t, hr = 1.05 * k, .06 * k, .1 * k
+    return [[x0, x1, hr, h - t, z0, z1 - .1], [x0 + .02, x1 - .02, 0, hr, z0, z1 - .14], [x0, x1, h - t, h, z0, z1]]
+
+def molde_loja_balcoes_gaveteiro(p):
+    """Cômoda de gavetas: corpo médio, rodapé recuado e tampo que passa um pouco."""
+    x0, x1, z0, z1 = _base(p)
+    k = p['k']; h, t, hr = .85 * k, .04 * k, .07 * k
+    return [[x0 + .01, x1 - .01, hr, h - t, z0, z1 - .02], [x0 + .03, x1 - .03, 0, hr, z0, z1 - .05], [x0, x1, h - t, h, z0, z1]]
+
+# máquinas e diversos
+def molde_maquinas_diversos_maquina(p):
+    """Máquina de venda: corpo alto e rodapé recuado."""
+    x0, x1, z0, z1 = _base(p); k = p['k']
+    return [[x0, x1, .05, 1.8 * k, z0, z1], [x0 + .03, x1 - .03, 0, .05, z0, z1 - .04]]
+
+def molde_maquinas_diversos_arcade(p):
+    """Fliperama: gabinete alto atrás, painel de controle saliente na frente."""
+    x0, x1, z0, z1 = _base(p); k = p['k']; d = z1 - z0
+    return [[x0, x1, 0, 1.75 * k, z0, z1 - .25 * d], [x0, x1, 0, .95 * k, z1 - .25 * d, z1]]
+
+def molde_maquinas_diversos_lapide(p):
+    """Lápide: base baixa e pedra em pé no meio."""
+    x0, x1, z0, z1 = _base(p); k = p['k']; d = z1 - z0
+    return [[x0, x1, 0, .08 * k, z0, z1], [x0 + .1 * (x1 - x0), x1 - .1 * (x1 - x0), .08 * k, .75 * k, z0 + .3 * d, z1 - .3 * d]]
+
+def molde_maquinas_diversos_estatua(p):
+    """Túmulo com estátua: pedestal largo e figura estreita em cima."""
+    x0, x1, z0, z1 = _base(p); k = p['k']; w = x1 - x0; d = z1 - z0
+    return [[x0, x1, 0, .7 * k, z0, z1], [x0 + .2 * w, x1 - .2 * w, .7 * k, 2.2 * k, z0 + .2 * d, z1 - .2 * d]]
+
+def molde_maquinas_diversos_box(p):
+    """Banco de lanchonete (booth): base, assento estofado e encosto alto atrás."""
+    x0, x1, z0, z1 = _base(p); k = p['k']; d = z1 - z0
+    return [[x0 + .03, x1 - .03, 0, .25 * k, z0 + .1 * d, z1 - .1 * d], [x0, x1, .25 * k, .45 * k, z0, z1], [x0, x1, .45 * k, 1.1 * k, z0, z0 + .2 * d]]
+
+def molde_maquinas_diversos_pequeno(p):
+    """Objeto pequeno no chão (rádio de mão): caixinha em pé."""
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, 0, .3 * p['k'], z0, z1]]
+
+# arquitetura (cortina, toldo e trilho ficam na parede do fundo; _o = a mesma peça na parede oeste)
+FUNDO = -.5
+def _o(caixas):
+    """Mesmo molde na parede oeste (-x): troca x por z."""
+    return [[z0, z1, y0, y1, x0, x1] for x0, x1, y0, y1, z0, z1 in caixas]
+
+def molde_arquitetura_cortina(p):
+    """Cortina fechada: varão no alto e pano inteiro, colados na parede do fundo."""
+    x0, x1, _, _ = _base(p)
+    k = p['k']; yt, yb = 2.0 * k, p['yb']
+    return [[x0, x1, yt - .04, yt, FUNDO + .02, FUNDO + .07], [x0 + .03, x1 - .03, yb, yt - .04, FUNDO + .03, FUNDO + .03 + p['d']]]
+
+def molde_arquitetura_cortina_aberta(p):
+    """Cortina aberta: varão e dois panos nas pontas."""
+    x0, x1, _, _ = _base(p)
+    k = p['k']; yt, yb, a = 2.0 * k, p['yb'], .2 * p['w']
+    pano = lambda u0, u1: [u0, u1, yb, yt - .04, FUNDO + .03, FUNDO + .03 + p['d']]
+    return [[x0, x1, yt - .04, yt, FUNDO + .02, FUNDO + .07], pano(x0 + .02, x0 + .02 + a), pano(x1 - .02 - a, x1 - .02)]
+
+def molde_arquitetura_toldo(p):
+    """Toldo reto: lona saindo da parede e saia na frente."""
+    x0, x1, _, _ = _base(p)
+    k = p['k']; yt = 2.3 * k; z1 = FUNDO + p['d']
+    return [[x0, x1, yt - .05, yt, FUNDO, z1], [x0, x1, yt - .28 * k, yt - .05, z1 - .03, z1]]
+
+def molde_arquitetura_trilho(p):
+    """Trilho de cortina de hospital: barra no teto e suporte curto."""
+    x0, x1, _, _ = _base(p)
+    k, c = p['k'], p['cz']
+    return [[x0, x1, 2.3 * k, 2.35 * k, c - .03, c + .03], [-.03, .03, 2.35 * k, 2.55 * k, c - .03, c + .03]]
+
+def molde_arquitetura_felpudo(p):
+    """Tapete felpudo: placa grossa no chão."""
+    x0, x1, z0, z1 = _base(p)
+    return [[x0, x1, 0, .06 * p['k'], z0, z1]]
+
+def molde_arquitetura_cortina_o(p): return _o(molde_arquitetura_cortina(p))
+def molde_arquitetura_cortina_aberta_o(p): return _o(molde_arquitetura_cortina_aberta(p))
+def molde_arquitetura_toldo_o(p): return _o(molde_arquitetura_toldo(p))
+
+# medidas das peças de parede (cortina, toldo): yb solto, centro preso na parede
+PAREDE = {'yb': (.55, .1, 1.6), 'k': (1, .6, 1.3), 'd': (.06, .02, .15), 'cx': (0, -.35, .35), 'cz': (0, 0, 0)}
 TIPOS = {
+    'molde_victoriana': (molde_victoriana, {'k': (1, .6, 1.5)}),
+    'molde_balcao': (molde_balcao, {'k': (1, .6, 1.5)}),
+    'molde_armario': (molde_armario, {'k': (1, .35, 1.5)}),
+    'molde_espaldar': (molde_espaldar, {'k': (1, .6, 1.5)}),
+    'molde_cadeira': (molde_cadeira, {'k': (1, .6, 1.5)}),
+    'molde_mesa': (molde_mesa, {'k': (1, .6, 1.5)}),
+    'molde_cama': (molde_cama, {'k': (1, .6, 1.5)}),
+    'molde_cama_s': (molde_cama_s, {'k': (1, .6, 1.5)}),
+    'molde_poltrona': (molde_poltrona, {'k': (1, .7, 1.4)}),
+    'molde_estante': (molde_estante, {'k': (1, .4, 1.6)}),
+    'molde_gondola': (molde_gondola, {'k': (1, .4, 1.6)}),
+    'molde_revisteiro': (molde_revisteiro, {'k': (1, .4, 1.6)}),
+    'molde_estante_caseira': (molde_estante_caseira, {'k': (1, .4, 1.6)}),
+    'molde_rack': (molde_rack, {'k': (1, .4, 1.6)}),
+    'molde_banco_ripa': (molde_banco_ripa, {'k': (1, .5, 1.6)}),
+    'molde_banco_3pes': (molde_banco_3pes, {'k': (1, .5, 1.6)}),
+    'molde_banco_praca': (molde_banco_praca, {'k': (1, .5, 1.6)}),
+    'molde_banco_macico': (molde_banco_macico, {'k': (1, .5, 1.6)}),
+    'molde_banco_estofado': (molde_banco_estofado, {'k': (1, .5, 1.6)}),
+    'molde_pufe': (molde_pufe, {'k': (1, .5, 1.6)}),
+    'molde_banq_banco': (molde_banq_banco, {'k': (1, .5, 1.6)}),
+    'molde_cadeira_m': (molde_cadeira_m, {'k': (1, .6, 1.5)}),
+    'molde_cadeira_b': (molde_cadeira_b, {'k': (1, .6, 1.5)}),
+    'molde_cadeira_f': (molde_cadeira_f, {'k': (1, .6, 1.5)}),
+    'molde_plastico': (molde_plastico, {'k': (1, .6, 1.5)}),
+    'molde_teatro': (molde_teatro, {'k': (1, .6, 1.5)}),
+    'molde_pedestal': (molde_pedestal, {'k': (1, .6, 1.5)}),
+    'molde_salao': (molde_salao, {'k': (1, .6, 1.5)}),
+    'molde_improvisada': (molde_improvisada, {'k': (1, .6, 1.5)}),
+    'molde_sofa_vit': (molde_sofa_vit, {'k': (1, .6, 1.5)}),
+    'molde_sofa_vit_b': (molde_sofa_vit_b, {'k': (1, .6, 1.5)}),
+    'molde_paciente': (molde_paciente, {'k': (1, .6, 1.5)}),
+    'molde_mesa_baixa': (molde_mesa_baixa, {'k': (1, .4, 1.6)}),
+    'molde_mesa_redonda': (molde_mesa_redonda, {'k': (1, .4, 1.6)}),
+    'molde_piquenique': (molde_piquenique, {'k': (1, .4, 1.6)}),
+    'molde_necroterio': (molde_necroterio, {'k': (1, .4, 1.6)}),
+    'molde_escrivaninha': (molde_escrivaninha, {'k': (1, .4, 1.6)}),
+    'molde_fogao': (molde_fogao, {'k': (1, .6, 1.4)}),
+    'molde_fogao_ind': (molde_fogao_ind, {'k': (1, .6, 1.4)}),
+    'molde_fogao_lenha': (molde_fogao_lenha, {'k': (1, .6, 1.4)}),
+    'molde_micro': (molde_micro, {'k': (1, .5, 1.8), 'yb': (.9, .5, 1.3), 'w': (.6, .3, 1), 'd': (.4, .2, .8)}),
+    'molde_freezer': (molde_freezer, {'k': (1, .6, 1.4)}),
+    'molde_pia': (molde_pia, {'k': (1, .5, 2.5), 'yb': (.8, 0, 1.3)}),
+    'molde_pia_pe': (molde_pia_pe, {'k': (1, .7, 1.3)}),
+    'molde_tanque': (molde_tanque, {'k': (1, .6, 1.4)}),
+    'molde_eletro': (molde_eletro, {'k': (1, .6, 1.5)}),
+    'molde_lavadora': (molde_lavadora, {'k': (1, .6, 1.5)}),
+    'molde_vaso': (molde_vaso, {'k': (1, .6, 1.5)}),
+    'molde_vaso_pedestal': (molde_vaso_pedestal, {'k': (1, .6, 1.5)}),
+    'molde_vaso_valvula': (molde_vaso_valvula, {'k': (1, .6, 1.5)}),
+    'molde_vaso_metal': (molde_vaso_metal, {'k': (1, .6, 1.5)}),
+    'molde_latrina': (molde_latrina, {'k': (1, .6, 1.5), 'w': (.9, .3, 1.1)}),
+    'molde_lixo_caixotes_caixote': (molde_lixo_caixotes_caixote, {'k': (1, .4, 1.6)}),
+    'molde_lixo_caixotes_lixeira': (molde_lixo_caixotes_lixeira, {'k': (1, .4, 1.6)}),
+    'molde_lixo_caixotes_cacamba': (molde_lixo_caixotes_cacamba, {'k': (1, .4, 1.6)}),
+    'molde_tambores_barril': (molde_tambores_barril, {'k': (1, .35, 1.5)}),
+    'molde_tambores_caixote': (molde_tambores_caixote, {'k': (1, .35, 1.5)}),
+    'molde_tambores_botijao': (molde_tambores_botijao, {'k': (1, .35, 1.5)}),
+    'molde_luzes_plantas_abajur': (molde_luzes_plantas_abajur, {'k': (1, .5, 1.6), 'w': (.6, .15, .8), 'd': (.6, .15, .8), 'cx': (0, -.5, .5), 'cz': (0, -.5, .5)}),
+    'molde_luzes_plantas_luminaria': (molde_luzes_plantas_luminaria, {'k': (1, .5, 1.6), 'w': (.6, .15, .8), 'd': (.6, .15, .8), 'cx': (0, -.5, .5), 'cz': (0, -.5, .5)}),
+    'molde_luzes_plantas_coluna': (molde_luzes_plantas_coluna, {'k': (1, .4, 1.4), 'w': (.4, .1, 1), 'd': (.4, .1, 1)}),
+    'molde_luzes_plantas_arandela': (molde_luzes_plantas_arandela, {'k': (1, .5, 1.5), 'w': (.5, .1, 1), 'd': (.3, .08, .6), 'cx': (0, -.5, .5), 'cz': (0, 0, 0)}),
+    'molde_luzes_plantas_arandela_o': (molde_luzes_plantas_arandela_o, {'k': (1, .5, 1.5), 'w': (.5, .1, 1), 'd': (.3, .08, .6), 'cz': (0, -.5, .5), 'cx': (0, 0, 0)}),
+    'molde_luzes_plantas_arandela_l': (molde_luzes_plantas_arandela_l, {'k': (1, .5, 1.5), 'w': (.5, .1, 1), 'd': (.3, .08, .6), 'cz': (0, -.5, .5), 'cx': (0, 0, 0)}),
+    'molde_luzes_plantas_tubo': (molde_luzes_plantas_tubo, {'k': (1, .7, 1.2), 'w': (.8, .2, 1), 'cx': (0, -.5, .5), 'cz': (0, 0, 0)}),
+    'molde_luzes_plantas_tubo_o': (molde_luzes_plantas_tubo_o, {'k': (1, .7, 1.2), 'w': (.8, .2, 1), 'cz': (0, -.5, .5), 'cx': (0, 0, 0)}),
+    'molde_luzes_plantas_vaso': (molde_luzes_plantas_vaso, {'k': (1, .3, 1.8), 'w': (.6, .2, 1.1), 'd': (.6, .2, 1.1)}),
+    'molde_luzes_plantas_vaso_mesa': (molde_luzes_plantas_vaso_mesa, {'k': (1, .4, 1.8), 'w': (.6, .1, .8), 'd': (.6, .1, .8), 'cx': (0, -.5, .5), 'cz': (0, -.5, .5)}),
+    'molde_luzes_plantas_canteiro': (molde_luzes_plantas_canteiro, {'k': (1, .6, 1.5)}),
+    'molde_loja_balcoes_vitrine': (molde_loja_balcoes_vitrine, {'k': (1, .5, 1.5)}),
+    'molde_loja_balcoes_bar': (molde_loja_balcoes_bar, {'k': (1, .5, 1.5)}),
+    'molde_loja_balcoes_gaveteiro': (molde_loja_balcoes_gaveteiro, {'k': (1, .5, 1.5)}),
+    'molde_maquinas_diversos_maquina': (molde_maquinas_diversos_maquina, {'k': (1, .5, 1.5)}),
+    'molde_maquinas_diversos_arcade': (molde_maquinas_diversos_arcade, {'k': (1, .5, 1.5)}),
+    'molde_maquinas_diversos_lapide': (molde_maquinas_diversos_lapide, {'k': (1, .5, 1.5)}),
+    'molde_maquinas_diversos_estatua': (molde_maquinas_diversos_estatua, {'k': (1, .5, 1.5)}),
+    'molde_maquinas_diversos_box': (molde_maquinas_diversos_box, {'k': (1, .5, 1.5)}),
+    'molde_maquinas_diversos_pequeno': (molde_maquinas_diversos_pequeno, {'k': (1, .5, 1.5), 'w': (.15, .05, .4), 'd': (.15, .05, .4)}),
+    'molde_arquitetura_cortina': (molde_arquitetura_cortina, {**PAREDE, 'w': (.9, .4, 1.05)}),
+    'molde_arquitetura_cortina_o': (molde_arquitetura_cortina_o, {**PAREDE, 'w': (.9, .4, 1.05)}),
+    'molde_arquitetura_cortina_aberta': (molde_arquitetura_cortina_aberta, {**PAREDE, 'w': (.9, .4, 1.05)}),
+    'molde_arquitetura_cortina_aberta_o': (molde_arquitetura_cortina_aberta_o, {**PAREDE, 'w': (.9, .4, 1.05)}),
+    'molde_arquitetura_toldo': (molde_arquitetura_toldo, {'k': (1, .6, 1.3), 'd': (.6, .3, 1.1), 'w': (1, .5, 1.1), 'cz': (0, 0, 0)}),
+    'molde_arquitetura_toldo_o': (molde_arquitetura_toldo_o, {'k': (1, .6, 1.3), 'd': (.6, .3, 1.1), 'w': (1, .5, 1.1), 'cz': (0, 0, 0)}),
+    'molde_arquitetura_trilho': (molde_arquitetura_trilho, {'k': (1, .8, 1.2), 'w': (.9, .4, 1.05), 'cx': (0, 0, 0)}),
+    'molde_arquitetura_felpudo': (molde_arquitetura_felpudo, {'k': (1, .3, 2)}),
     'caixa': (caixa, {'h': (.9, .15, 2.3)}),
     # fora do chão a altura e a posição se confundem na tela: o centro fica preso
     'tv': (suspensa, {'h': (.5, .2, 1), 'yb': (.3, 0, 1.3), 'cx': (0, 0, 0), 'cz': (0, 0, 0)}),
@@ -169,7 +858,11 @@ TIPOS = {
     'cama2': (cama2, {'h': (.5, .25, .8), 'hc': (.9, .4, 1.4), 'hp': (.6, .3, 1.2), 'tc': (.08, .04, .25)}),
 }
 # famílias que trocam o formato quando uma anotação pede (ajustes3d.json "todos"): todos os de chão
-TODOS = [t for t in TIPOS if t not in ('chao', 'quadro', 'quadro_o', 'tv', 'aereo', 'aereo_o', 'micro', 'pia')]
+FORA_DO_CHAO = ('molde_micro', 'molde_pia', 'molde_luzes_plantas_abajur', 'molde_luzes_plantas_luminaria', 'molde_luzes_plantas_arandela',
+                'molde_luzes_plantas_arandela_o', 'molde_luzes_plantas_arandela_l', 'molde_luzes_plantas_tubo', 'molde_luzes_plantas_tubo_o',
+                'molde_luzes_plantas_vaso_mesa', 'molde_arquitetura_cortina', 'molde_arquitetura_cortina_o', 'molde_arquitetura_cortina_aberta',
+                'molde_arquitetura_cortina_aberta_o', 'molde_arquitetura_toldo', 'molde_arquitetura_toldo_o', 'molde_arquitetura_trilho')
+TODOS = [t for t in TIPOS if t not in ('chao', 'quadro', 'quadro_o', 'tv', 'aereo', 'aereo_o', 'micro', 'pia') + FORA_DO_CHAO]
 
 def tipo_de(sprite):
     for prefixo, t in (('crafted_05_132', 'chao'), ('appliances_cooking', 'fogao'), ('fixtures_sinks', 'pia'), ('furniture_tables_high', 'mesa'),
@@ -182,24 +875,139 @@ def tipo_de(sprite):
 
 # famílias: nome no jogo (moveis.js "n") → tipo. (inclui, exclui, tipo pelo nome). Canto, parede e peças de 2+ ladrilhos: outra família.
 FAMILIAS = {
-    'balcoes': (r'Counter$', r'Corner|Display|Glass|Trapezoid|Cantina|Mobile|Bank|Theater', lambda n: ['aereo', 'aereo_o'] if 'Floating' in n else 'balcao'),
-    'geladeiras': (r'Fridge|Freezer', r'Build-in', lambda n: 'caixa'),
-    'lavanderia': (r'Washing Machine|Clothing Dryer|Washer Dryer|Dishwasher', None, lambda n: 'caixa'),
-    'fogoes': (r'Oven$', None, lambda n: 'fogao'),
-    'microondas': (r'Microwave', None, lambda n: 'micro'),
-    'armarios': (r'Wardrobe|File Cabinet|China Cabinet|Locker|Dresser', r'Wall', lambda n: 'caixa'),
-    'estantes': (r'Shelves|Shelf', r'Wall|Corner', lambda n: ['caixa', 'prateleira']),
-    'banheiro': (r'Toilet', r'Hanging', lambda n: 'vaso'),
+    'balcoes': (r'Counter$', r'Corner|Display|Glass|Trapezoid|Cantina|Mobile|Bank|Theater', lambda n: ['aereo', 'aereo_o'] if 'Floating' in n else molde(n) or 'balcao'),
+    'geladeiras': (r'Fridge|Freezer', r'Build-in', lambda n: molde(n) or 'caixa'),
+    'lavanderia': (r'Washing Machine|Clothing Dryer|Washer Dryer|Dishwasher', None, lambda n: molde(n) or 'caixa'),
+    'fogoes': (r'Oven$', None, lambda n: molde(n) or 'fogao'),
+    'microondas': (r'Microwave', None, lambda n: molde(n) or 'micro'),
+    'armarios': (r'Wardrobe|File Cabinet|China Cabinet|Locker|Dresser', r'Wall', lambda n: molde(n) or 'caixa'),
+    'estantes': (r'Shelves|Shelf', r'Wall|Corner', lambda n: molde(n) or ['caixa', 'prateleira']),
+    'banheiro': (r'Toilet', r'Hanging', lambda n: molde(n) or 'vaso'),
     'cantos': (r'Corner Counter$', r'Display|Glass|Floating|Bank|Theater', lambda n: ['canto_e', 'canto_d']),
-    'camas': (r'Bed$', r'Bunk', lambda n: ['cama', 'cama2', 'caixa']),
-    'escrivaninhas': (r'Desk$', r'\bL2? Desk', lambda n: ['caixa', 'mesa_inteira']),
+    'camas': (r'Bed$', r'Bunk', lambda n: molde(n) or ['cama', 'cama2', 'caixa']),
+    'escrivaninhas': (r'Desk$', r'\bL2? Desk', lambda n: molde(n) or ['caixa', 'mesa_inteira']),
     # simétricas (*): o lado que falta no jogo é o desenho do lado oposto (mesa, tapete)
-    'mesas': (r'Table$', r'Pool|Hockey|Foosball|Craps|Poker|Roulette|Blackjack|Ping|Picnic|Display|Massage|Operating|Surgical', lambda n: ['mesa_inteira', 'mesa_redonda', 'caixa', '*']),
-    'assentos': (r'Chair$|Couch$|Sofa$|Bench$|Stool$|Ottoman$|Loveseat$|Armchair$', r'Wheelchair|Office|Electric|Dentist', lambda n: ['cadeira', 'poltrona', 'banqueta', 'banqueta_c', 'caixa']),
-    'pias': (r'Sink$', r'Hanging', lambda n: 'pia'),
+    'mesas': (r'Table$', r'Pool|Hockey|Foosball|Craps|Poker|Roulette|Blackjack|Ping|Picnic|Display|Massage|Operating|Surgical', lambda n: molde(n) or ['mesa_inteira', 'mesa_redonda', 'caixa', '*']),
+    'assentos': (r'Chair$|Couch$|Sofa$|Bench$|Stool$|Ottoman$|Loveseat$|Armchair$', r'Wheelchair|Office|Electric|Dentist', lambda n: molde(n) or ['cadeira', 'poltrona', 'banqueta', 'banqueta_c', 'caixa']),
+    'pias': (r'Sink$', r'Hanging', lambda n: molde(n) or 'pia'),
     'tapetes': (r'Rug$|Hide$', None, lambda n: ['chao', '*']),
     'quadros': (r'Painting|Poster|Mirror|Picture|Photo', r'Large Mirror', lambda n: ['quadro', 'quadro_o']),
+    # famílias novas (14/12): lixo e caixotes, tambores, luzes e plantas, loja, máquinas e diversos, arquitetura
+    'lixo_caixotes_caixotes': (r'Crate$|^Cartbox$|Cartboard Box$|^Washing Bin$', None, lambda n: molde(n) or 'caixa'),
+    'lixo_caixotes_lixeiras': (r'Garbage Bin$|^Wheelie Bin$|^Recycle Bin$|^Round Bin$|Dumpster$', None, lambda n: molde(n) or 'caixa'),
+    'lixo_caixotes_parede': (r'^Wall Bin$', None, lambda n: ['quadro', 'quadro_o']),
+    'tambores': (r'Barrel$|^Metal Drum$|^Propane Tank$', None, lambda n: molde(n) or ['caixa', '*']),
+    'luzes_plantas_luzes': (r'Lamp$|Wall Light$|^Flood Lights$|Lamp on Lights$|^Barber Pole$|on (Pole|Pillar)$',
+                            r'Light (Wood|Blue|Green|School|Round|Low)|Canopy|^(Fancy Green|Black|Alluminum|Bar Wall) Lamp$|Double Fluorescent',
+                            lambda n: molde(n) or ['micro', 'aereo', 'aereo_o']),
+    'luzes_plantas_plantas': (r'Plant$|Tree$|Plantbed$|^Ficus$|^Chinese Evergreen$|^Cactus$|Fly Trap$|Flowers$', r'Plant Pot|Planter',
+                              lambda n: molde(n) or ['caixa', 'micro']),
+    'loja_balcoes_vitrines': (r'Display Counter$|Display Stand$|Candy Stand$|(Glass |Square )?Theater Counter$|Bank Counter$|Cantina Food Counter$|Mobile Tool (Counter|Cabinet)$|Trapezoid Counter$',
+                              r'Corner|Rounded', lambda n: molde(n) or ['balcao', 'caixa']),
+    'loja_balcoes_bares': (r'Bar Wall Bar$|^Bar Bar$', None, lambda n: molde(n) or ['balcao', 'caixa']),
+    'loja_balcoes_gaveteiros': (r'Drawers$|Speaker Cabinet$', r'Mirror', lambda n: molde(n) or 'caixa'),
+    'loja_balcoes_estantes_parede': (r'Wall (Shop )?Shelves$', r'Corner', lambda n: ['prateleira', 'caixa']),
+    'loja_balcoes_cubiculos': (r'^(Type [AB] )?(Grey|Blue) Cubicle$', None, lambda n: 'caixa'),
+    'maquinas_diversos': (r'Machine$|Ham Radio$|Walkie Talkie$|Radio$|Phone$|Seat$|Seating$|Gravestone$|Drawing$|Office Chair$|Stacked Tires$|^Tire$|Mannequin Stand$',
+                          r'Washing|Sewing', lambda n: ['quadro', 'quadro_o'] if 'Drawing' in n else 'micro' if re.search(r'Radio$|Phone$|Tabletop', n)
+                          else molde(n) or ['caixa', 'micro', 'banqueta', 'poltrona']),
+    'arquitetura_cortinas': (r'Curtain$', r'Hospital', lambda n: molde(n) or ['quadro', 'quadro_o']),
+    'arquitetura_trilhos': (r'^Blue Hospital Curtain [A-D]$', None, lambda n: molde(n) or ['tv', 'quadro']),
+    'arquitetura_toldos': (r'Canopy$', r'Curved', lambda n: molde(n) or ['quadro', 'quadro_o', 'aereo', 'aereo_o']),
+    'arquitetura_carpetes': (r'Shag Carpet$', None, lambda n: molde(n) or ['chao', '*']),
 }
+
+# nome no jogo → molde (vence o formato da família). Vale a 1ª regex que casa: a mais específica vem antes
+MOLDES = [(r'(Comfy|Rattan|Lazy|Light Blue|Yellow Modern) (Chair|Couch)$', 'molde_poltrona'),
+          (r'^(Fancy White|Black Fancy) Chair$', 'molde_espaldar'),
+          (r'^Victorian \d Chair$', 'molde_victoriana'),
+          (r'(Dinner|Wooden|Simple|Grey) Chair$', 'molde_cadeira'),
+          # estantes
+          (r'^Large Metal Shelves$', 'molde_rack'),
+          (r'^(Blue|Red) Magazine Shelf$|^(Comics|Fancy Wooden|Wooden) Shop Shelves$', ['molde_revisteiro', 'molde_gondola', 'molde_estante']),
+          (r"^(Beige Rack Shop|Greene's Grocery|Long|Large Rental|Small Rental|Large Shop|Generic Cooled|T all Branch|Oakwood|White Fancy|Crafted Wooden|Branch|Low|Middle|Trapzoid Shop|Fossoil Low|Gas2Go Low|Generic Shop Low) Shelves$|^Zippee Shelves Rack$",
+           ['molde_estante', 'molde_gondola', 'molde_estante_caseira']),
+          # bancos e banquetas
+          (r'^(Long Wooden|Oakwood|Log) Bench$', 'molde_banco_ripa'),
+          (r'^(Birchwood|Sports) Bench$', 'molde_banco_3pes'),
+          (r'^(Park|Fancy Outdoors) Bench$', 'molde_banco_praca'),
+          (r'^(Brick Mall|Wooden) Bench$', 'molde_banco_macico'),
+          (r'^Sturdy Bench$', 'molde_banco_estofado'),
+          (r'^Orange Ottoman$', 'molde_pufe'),
+          (r'^(Branch|Wooden) Stool$', 'molde_banq_banco'),
+          # cadeiras
+          (r'^Makeshift Chair$', 'molde_improvisada'),
+          (r'^(Poor quality|Exceptionally crafted) Chair$', 'molde_cadeira_f'),
+          (r'^Plastic Chair$', 'molde_plastico'),
+          (r"^(Modern Red|Darkblue Modern|Blue Plastic|Grey Plastic|Pile o' Crepe) Chair$", ['molde_cadeira_m', 'molde_cadeira_b']),
+          (r'^Modern White Chair$', 'molde_poltrona'),
+          (r'^(Blue|Red) Theatre Chair$', 'molde_teatro'),
+          (r'^Mall Chair$', 'molde_pedestal'),
+          (r'^Salon Chair$', ['molde_salao', 'molde_pedestal']),
+          (r'^Victorian C\d Couch$', ['molde_sofa_vit', 'molde_sofa_vit_b']),
+          (r'^Patient Chair$', 'molde_paciente'),
+          # mesas e escrivaninhas
+          (r'^(50s Diner|Morgue) Table$', 'molde_necroterio'),
+          (r'Round Table$', 'molde_mesa_redonda'),
+          (r'Picknic Table$', 'molde_piquenique'),
+          (r'^(Fancy|Light|White|Long|Long Branch) Low Table$', 'molde_mesa_baixa'),
+          (r'^(Lightwood|Medical|Office 2) Desk$', 'molde_escrivaninha'),
+          # cozinha
+          (r'^(Antique|Crafted) Oven$', 'molde_fogao_lenha'),
+          (r'^Industrial Oven$', 'molde_fogao_ind'),
+          (r'^Large Modern Oven$', 'molde_armario'),
+          (r'^(Green|Grey|Red|Modern) Oven$', 'molde_fogao'),
+          (r'^(Chrome|White) Microwave$', 'molde_micro'),
+          (r'^(Chest|Popsicle) Freezer$', 'molde_freezer'),
+          (r'^White Standing Sink$', 'molde_pia_pe'),
+          (r'^Large Industrial Sink$', 'molde_tanque'),
+          (r'^(Beige|Chrome|Dark Industrial|Industrial|White) Sink$', 'molde_pia'),
+          # lavanderia e banheiro
+          (r'^(Blue Combo Washer Dryer|(Brown|Metal) Dishwasher)$', 'molde_eletro'),
+          (r'^White (Clothing Dryer|Washing Machine)$', 'molde_lavadora'),
+          (r'^Chemical Toilet$', 'molde_vaso_metal'),
+          (r'^Fancy Toilet$', 'molde_vaso'),
+          (r'^Gallery Toilet$', 'molde_vaso_pedestal'),
+          (r'^Low Toilet$', 'molde_vaso_valvula'),
+          (r'^(Wooden )?Toilet$', 'molde_latrina'),
+          # lixo e caixotes
+          (r'Dumpster$', 'molde_lixo_caixotes_cacamba'),
+          (r'Garbage Bin$|^Wheelie Bin$|^Recycle Bin$|^Round Bin$', 'molde_lixo_caixotes_lixeira'),
+          (r'Crate$|^Cartbox$|Cartboard Box$|^Washing Bin$', 'molde_lixo_caixotes_caixote'),
+          # tambores
+          (r'Barrel$|^Metal Drum$', ['molde_tambores_barril', 'molde_tambores_caixote']),
+          (r'^Propane Tank$', 'molde_tambores_botijao'),
+          # luzes e plantas (parede antes de mesa; caveira no poste só coluna)
+          (r'Fluorescent Wall Light$', ['molde_luzes_plantas_tubo', 'molde_luzes_plantas_tubo_o']),
+          (r'Wall Lamp$|Outdoor Lamp$|^Barber Pole$', ['molde_luzes_plantas_arandela', 'molde_luzes_plantas_arandela_o', 'molde_luzes_plantas_arandela_l']),
+          (r'on (Pole|Pillar|Lights)$|^Flood Lights$', 'molde_luzes_plantas_coluna'),
+          (r'Lamp$', ['molde_luzes_plantas_abajur', 'molde_luzes_plantas_luminaria']),
+          (r'Plantbed$', 'molde_luzes_plantas_canteiro'),
+          (r'^(Bonsai Tree|Orange Plant|Cactus|Venus Fly Trap|Voilet Flowers)$', 'molde_luzes_plantas_vaso_mesa'),
+          (r'Plant$|Tree$|^Ficus$|^Chinese Evergreen$', 'molde_luzes_plantas_vaso'),
+          # loja (antes do balcão comum)
+          (r'Display Counter$|Display Stand$|Candy Stand$|(Glass |Square )?Theater Counter$|Trapezoid Counter$', 'molde_loja_balcoes_vitrine'),
+          (r'Bar Wall Bar$|^Bar Bar$|Bank Counter$|Mobile Tool Cabinet$', 'molde_loja_balcoes_bar'),
+          (r'Drawers$|Speaker Cabinet$', 'molde_loja_balcoes_gaveteiro'),
+          # máquinas e diversos
+          (r'Soda Machine$|Large Machine$', 'molde_maquinas_diversos_maquina'),
+          (r'Arcade Machine$', 'molde_maquinas_diversos_arcade'),
+          (r'^(Round|Arched|Square|Battered) Gravestone$', 'molde_maquinas_diversos_lapide'),
+          (r'^Angelic Gravestone$', 'molde_maquinas_diversos_estatua'),
+          (r'Walkie Talkie$', 'molde_maquinas_diversos_pequeno'),
+          (r'^(?!Hanging).*Seat$|Bar Seating$', 'molde_maquinas_diversos_box'),
+          # arquitetura (trilho antes da cortina)
+          (r'^Blue Hospital Curtain', 'molde_arquitetura_trilho'),
+          (r'Curtain$', ['molde_arquitetura_cortina', 'molde_arquitetura_cortina_o', 'molde_arquitetura_cortina_aberta', 'molde_arquitetura_cortina_aberta_o']),
+          (r'^(?!Curved).*Canopy$', ['molde_arquitetura_toldo', 'molde_arquitetura_toldo_o']),
+          (r'Shag Carpet$', ['molde_arquitetura_felpudo', '*']),
+          (r'Wardrobe|File Cabinet|China Cabinet|Locker|Dresser|Fridge$', 'molde_armario'),
+          (r'Counter$', 'molde_balcao'),
+          (r'^(?!.*(Round|Low|Picknic|Glass|Diner|Morgue)).*Table$', ['molde_mesa', '*']),
+          (r'Bed$', ['molde_cama', 'molde_cama_s'])]   # cama: fica a que bate melhor (com ou sem cabeceira)
+SEM_MOLDE = False   # o molde não bateu com o desenho: volta aos formatos livres da família
+def molde(n):
+    return None if SEM_MOLDE else next((t for r, t in MOLDES if re.search(r, n)), None)
 
 
 # ---------- câmera ----------
@@ -292,7 +1100,8 @@ def pintar(caixas, k, i, vistas):
     cor = np.zeros((alt, larg, 4), np.uint8)
     pronto = np.zeros((alt, larg), bool)
     visto = np.zeros((alt, larg), bool)   # algum desenho olha para este ponto sem nada na frente
-    for lado, im in sorted(vistas.items()):
+    # o desenho que olha a face mais de frente pinta primeiro (os outros só cobrem o que ele não vê)
+    for lado, im in sorted(vistas.items(), key=lambda kv: -float(np.dot(girar(normal, kv[0]), DIR / np.linalg.norm(DIR)))):
         n = girar(normal, lado)
         if not (n[0] > .5 or n[1] > .5 or n[2] > .5):
             continue
@@ -456,7 +1265,7 @@ def main():
     cat = json.load(open(os.path.join(PROJ, 'catalogo', 'catalogo.json'), encoding='utf-8'))['itens']
     moveis = [i['arquivo'].split('#')[1] for i in cat if i['categoria'] == 'movel' and 'orient.js#' in i['arquivo']]
     itens, modelos = {}, {}
-    tipos, chaves_mv, familia = {}, {}, {}
+    tipos, chaves_mv, familia, nomes = {}, {}, {}, {}
     # anotações do catálogo ([Forma 3D], [Face / desenho] Textura esticada): catalogo_central.py --ajustes3d
     f_aj = os.path.join(PROJ, 'catalogo', 'ajustes3d.json')
     ajustes = json.load(open(f_aj, encoding='utf-8')) if os.path.exists(f_aj) else {}
@@ -500,6 +1309,7 @@ def main():
                 if x:
                     giros[x] = lados
             tipos[lados[0]] = tipo
+            nomes[lados[0]] = (n, fam)
             familia[lados[0]] = fam
             chaves_mv[lados[0]] = k_mv
             moveis.append(lados[0])
@@ -522,7 +1332,14 @@ def main():
             tipo, (caixas, nota) = max(((t_, ajustar(t_, vistas, fixo)) for t_ in tipo), key=lambda r: r[1][1])
         else:
             caixas, nota = ajustar(tipo, vistas, fixo)
-        corte = .6 if tipo in ('chao', 'quadro', 'quadro_o') else .8   # placa fina: o recorte do desenho (alfa) é que dá a forma
+        corte = .6 if tipo in ('chao', 'quadro', 'quadro_o') else .7 if str(tipo).startswith('molde_') else .8   # placa fina: o recorte do desenho (alfa) é que dá a forma
+        if not aj and chave in nomes and str(tipo).startswith('molde_') and nota < corte:   # o molde não bate: formatos livres da família
+            globals()['SEM_MOLDE'] = True
+            livre = FAMILIAS[nomes[chave][1]][2](nomes[chave][0])
+            globals()['SEM_MOLDE'] = False
+            livre = [t_ for t_ in (livre if isinstance(livre, list) else [livre]) if t_ != '*']
+            tipo, (caixas, nota) = max(((t_, ajustar(t_, vistas)) for t_ in livre), key=lambda r: r[1][1])
+            corte = .8
         if aj:
             pass   # o Jose pediu esse formato/medida: fica, mesmo com o contorno abaixo do corte
         elif chave in tipos and nota < corte and t in velhos:
@@ -560,6 +1377,12 @@ def main():
     usados = {i['m'] for i in itens.values()}
     modelos = {m: v for m, v in modelos.items() if m in usados}
     saida = os.path.join(TILES, 'moveis3d.json')
+    if '--atualizar' in sys.argv:   # refaz só as famílias pedidas; o resto do arquivo fica como está
+        velho = json.load(open(saida, encoding='utf-8'))
+        fica = {m: v for m, v in velho['modelos'].items() if v.get('f') not in pedidas}
+        novos = {m: v for m, v in modelos.items() if v.get('f') in pedidas}
+        itens = {**{t: i for t, i in velho['itens'].items() if i['m'] in fica}, **{t: i for t, i in itens.items() if i['m'] in novos}}
+        modelos = {**fica, **novos}
     with open(saida, 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'itens': itens, 'modelos': modelos}, f, separators=(',', ':'))
     print(f'{len(itens)} móveis, {len(modelos)} modelos, {os.path.getsize(saida) // 1024} KB')

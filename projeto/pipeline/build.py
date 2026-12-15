@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROO
 SKILL = os.environ.get('SKILL', os.path.expanduser('~/.cache/motionmaxxing'))
 SR, FPS, OFF, TAIL = 48000, 30, 1.3, 2.2
 # PADRÃO DE VOLUME (Jose, 04/12) — tabela em canal/padrao-audio.md. LUFS; pico em dBTP.
-VOL = dict(final=-16.0, final_min=-17.0, final_max=-15.0, pico_max=-1.5, curto_max=-12.0, voz=-20.0, musica=-33.0, musica_min=-36.0, musica_max=-33.0)
+VOL = dict(final=-16.0, final_min=-17.0, final_max=-15.0, pico_max=-1.5, curto_max=-12.0, voz=-20.0, abertura=-24.0, musica=-33.0, musica_min=-36.0, musica_max=-33.0)
 ep = sys.argv[1]; stages = sys.argv[2:] or ['fatos', 'audio', 'render', 'final', 'check', 'capa', 'catalogo', 'post']
 MAN = json.load(open(f'ep{ep}.ep.json', encoding='utf-8'))
 cfg = open(f'ep{ep}.cfg.js', encoding='utf-8').read()
@@ -66,7 +66,11 @@ def st_audio():
         s = int(t * SR); e = min(N, s + len(x))
         if s < N and e > s: buf[s:e] += x[:e - s] * g
     base, vo, sfx, mus = z(), z(), z(), z()
-    put(base, load('assets/base/scare.wav'), 0)
+    # 14/12: abertura sem susto (animacoes.js aberturaFogueira): fogueira, grilos e página do livro, sons do jogo (pipeline/abertura_som.py)
+    nova = os.path.exists(f'ep{ep}.js') and 'aberturaFogueira' in open(f'ep{ep}.js', encoding='utf-8').read()
+    if nova:                                                  # 14/12 (Bruno: "som da abertura muito alto, o início fica fraco"): a abertura fica 4 LU abaixo da voz
+        ab = load('assets/base/abertura-fogueira.wav'); put(base, ab, 0, db(VOL['abertura'] - medir(x=ab)['I']))
+    else: put(base, load('assets/base/scare.wav'), 0)
     fala = load(MAN['vo']); put(vo, fala, OFF, db(VOL['voz'] - medir(x=fala)['I']))   # toda voz entra no mesmo nível ("vo_db" antigo não vale mais)
     W, B = load('assets/base/whoosh.wav'), load('assets/base/boom.wav')
     for k, (at, red) in enumerate(SC):
@@ -164,6 +168,8 @@ def st_final():
     D = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'raw{ep}.mp4']))
     fc = (f"[0:v]tpad=stop_mode=clone:stop_duration={TAIL}[v0];[v0][1:v]overlay=36:36:enable='between(t,{OFF},{D})'[v1];"
           "[v1][3:v]overlay=eof_action=pass[v2];[v2][2:v]overlay=eof_action=pass,format=yuv420p[v]")
+    if os.path.exists(f'ep{ep}.js') and 'aberturaFogueira' in open(f'ep{ep}.js', encoding='utf-8').read():   # 14/12: na abertura nova o emblema já vem na capa do manual (sem o logo solto por cima)
+        fc = fc.replace("[v1][3:v]overlay=eof_action=pass[v2]", "[v1]null[v2]")
     run('ffmpeg', '-loglevel', 'error', '-y', '-i', f'raw{ep}.mp4', '-i', 'assets/logo/icone-132.png',
         '-framerate', '30', '-itsoffset', str(D), '-i', 'assets/logo/outro/%03d.png',
         '-framerate', '30', '-itsoffset', '0.78', '-i', 'assets/logo/intro/%03d.png', '-i', f'audio/final{ep}.wav',

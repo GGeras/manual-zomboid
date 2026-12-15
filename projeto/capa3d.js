@@ -57,6 +57,18 @@ const FRIDGE = prop(new THREE.Group());
 const CAN = prop(PZ.itemModel('gascan')); scene.add(CAN);
 const CAPA43_RY = +(new URLSearchParams(location.search).get('ry') ?? 3.0);
 const SC = {
+  // Bases 01 Quartel de Bombeiros de Rosewood (vídeo gravado, B42) — Machado de Bombeiro do jogo (malha w_axe, textura fireaxe) na mão, em guarda
+  'bases01': () => { const [x, z] = A(0, 0); const ax = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_axe', 'fireaxe')); ax.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idlebat', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    fit([S], .82); },
+  // 47 Corte Ruim (B42.22) — Faca de Caça do jogo na mão, de frente (como no vídeo); os ícones dos animais e o chip ficam na arte
+  '47': () => { const [x, z] = A(0, 0); const fc = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_knife', 'huntingknife')); fc.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .55), clip: ['s_idle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    fit([S], .82); },
+  // 45 Arma corpo a corpo (B42.22) — Pé de Cabra do jogo na mão, em guarda (s_idlebat: o osso Prop1 vai à mão como nos clipes de arma)
+  '45': () => { const [x, z] = A(0, 0); const cb = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_crowbar', 'w_crowbar')); cb.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idlebat', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    fit([S], .82); },
   // 43 Mochila (B42.22) — Mochila Militar (ALICE) do jogo nas costas, de 3/4 de costas para a mochila aparecer; sem a mochila padrão do SOBREVIVENTE
   '43': () => { const [x, z] = A(0, 0); const v = PZ.vestir(S, 'alice', 'M_alicepack', 'alicepack_green'); v.visible = true;
     if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false;
@@ -97,6 +109,13 @@ const SC = {
     pose(S, { x, z, ry: .75, ph: 0, amp: 0, hold: .9, look: -.22 }); S.bat.visible = false; S.hammer.visible = false;
     const tp = icon('Item_TomatoRotten', .3); tp.visible = true; tp.position.copy(hand()).add(new THREE.Vector3(.02, .1, .03));
     fit([S, tp], .8); },
+  // 46 Pote aberto (B42.22) — o Pote de Tomates aberto do jogo (malha JarFoodRed_Open) erguido na mão: ele olha o prazo que acabou de cair
+  '46': async () => { const [x, z] = A(0, 0); await PZ.addModelos((await import('./assets/pz/itens/Food.js')).default);
+    // mesmo jeito do vídeo (ep46.js): malha de mão do jogo no osso da mão esquerda (Prop2) no s_drink, no tamanho do pote da bancada
+    const pt = PZ.attach(S, 'Bip01_Prop2', PZ.propMesh('jarfoodred_open', (PZ.MODELS.mesh.jarfoodred_open || {}).tex || 'jarfoodred_open')); pt.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .5), clip: ['s_drink', +(q.get('f') || 8), false] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    pt.updateMatrixWorld(true); const v = new THREE.Box3().setFromObject(pt).getSize(new THREE.Vector3()); pt.scale.multiplyScalar(+(q.get('s') || .26) / Math.max(v.x, v.y, v.z));
+    fit([S], .82); },
   // 35 Conservas (B42.22) — o repolho podre na mão, erguido: ele olha a colheita perdida
   '35': () => { const [x, z] = A(0, 0);
     pose(S, { x, z, ry: .75, ph: 0, amp: 0, hold: .9, look: -.22 }); S.bat.visible = false; S.hammer.visible = false;

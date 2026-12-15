@@ -171,6 +171,13 @@ export function humanPZ(o, scene) {
 const _m = new THREE.Matrix4(), _i = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
 // h.clip = ['z_walk', quadro, loop=true]: toca uma animação ORIGINAL do jogo (30 fps) no lugar da pose do engine
 export const CLIPS = Object.keys(MODELS.clips || {});
+// clipes em lote (15/12, pipeline/pz/add_clips_lote.py): famílias que não moram no models.js ficam em assets/pz/clips/<lote>.js e só carregam
+// quando pedidas. Uso: await PZ.addClips('z_crawl', 'z_dooropen') antes de posar com eles. CLIPS_LOTE = {clipe: [lote, quadros, arquivo do jogo]}
+let CLIPS_LOTE = {}; const _lotesClip = {};
+export const clipsLote = async () => { if (!_lotesClip._idx) _lotesClip._idx = import('./assets/pz/clips/_index.js').then(m => (CLIPS_LOTE = m.default), () => ({})); return _lotesClip._idx; };
+export async function addClips(...nomes) { const I = await clipsLote();
+  await Promise.all(nomes.flat().filter(n => !MODELS.clips[n]).map(n => { const l = I[n]; if (!l) throw new Error('pz: animação ausente: ' + n);
+    return _lotesClip[l[0]] || (_lotesClip[l[0]] = import('./assets/pz/clips/' + l[0] + '.js').then(m => { Object.assign(MODELS.clips, m.default.clips); for (const k in m.default.clips) if (!CLIPS.includes(k)) CLIPS.push(k); })); })); }
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion();
 // h.clip[3] = ['s_read', quadro, loop]: tronco, braços e cabeça de OUTRA animação (ex.: sentado na cadeira + lendo), como o jogo mistura
 const UPPER = /Spine1|Neck|Head|Clavicle|UpperArm|Forearm|_Hand|Finger|Prop/;
@@ -384,7 +391,7 @@ export function vestir(h, key, meshName, texName, { tint, hd = true, folga = nul
   const B = h.pz.bones, sk = new THREE.Skeleton(m.bones.map(n => B[n]), m.inv.map(M4));
   let g = geom(meshName); if (folga) { g = g.clone(); g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x, 0, -c.z); g.scale(folga[0], 1, folga[1]); g.translate(c.x, 0, c.z); }
   const mt = material(tex(texName, tint, undefined, hd)); mt.polygonOffset = true; mt.polygonOffsetFactor = -6; mt.polygonOffsetUnits = -6;
-  const me = new THREE.SkinnedMesh(g, mt); me.frustumCulled = false; me.castShadow = true; h.pz.model.add(me); me.bind(sk, new THREE.Matrix4()); h.pz.meshes[key] = me; return me; }
+  const me = new THREE.SkinnedMesh(g, mt); me.frustumCulled = false; me.castShadow = true; h.pz.model.add(me); me.bind(sk, new THREE.Matrix4()); me.userData.extra = true; h.pz.meshes[key] = me; return me; }   // extra = peça vestida por um episódio (a abertura mostra só o personagem padrão)
 
 // item do jogo como modelo 3D (galão, garrafa, panela...). Devolve um grupo já na escala do personagem.
 const ITEM_ROT = { cookingpot: [-Math.PI / 2, 0, 0],   // acerto de pose: alguns modelos vêm deitados (feitos para a mão). Revisão 09/12: panela estava de boca para baixo (+90)
@@ -395,7 +402,7 @@ export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]
   g.add(k); g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g); k.position.y = -bb.min.y; k.position.x = -(bb.min.x + bb.max.x) / 2; k.position.z = -(bb.min.z + bb.max.z) / 2; g.userData.item = name; return g; }
 
 // malha do jogo "crua" (unidades e eixos do jogo) para prender num osso com attach(h, 'Bip01_Prop1', ...): fica na mão como no jogo
-export function propMesh(name, texName) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName || name), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; return me; }
+export function propMesh(name, texName) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName || name), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; me.userData.item = name; return me; }   // userData.item: a inspeção confere o apoio (ep3d.js objetos)
 // ---------- portas 3D do jogo (add_portas.py; B42 media/models_X/IsoObject, textura do jogo) ----------
 // A folha gira na dobradiça (osso DoorBone do jogo); batente e parede continuam sprites (tiles.js). g.userData.abrir(ang) abre (rad).
 export const PORTAS_3D = Object.keys(PORTAS.mesh).filter(k => !k.includes('__')).map(k => k.slice(6));
@@ -499,7 +506,7 @@ export function vehicle(kind = 'normal', color = 'vermelho', o = {}) { const [k,
 // ---------- modelos base: personagem principal e zumbis ----------
 // Personagem principal: MESMA roupa e cores dos vídeos anteriores (jaqueta verde, camiseta clara, jeans azul, bota marrom, mochila marrom, cabelo castanho, taco).
 export const SOBREVIVENTE = { sex: 'M', skin: 'malebody02', layers: [['clothingjeanstint', '#3d5f96'], ['tshirt_white', '#d9d4c5'], 'brownshoes'], masks: ['leftarm', 'rightarm'],
-  hair: 'short', hairColor: '#4a2e1a', wear: [['M_jacket', 'jacket_white', '#46663f']], pack: ['M_hikingbag', 'bighikingbaggreen', '#8a6a48', 3.2], bat: true, seed: 1,
+  hair: 'short', hairColor: '#4a2e1a', wear: [['M_jacket', 'jacket_white', '#46663f']], bat: true, seed: 1,   // revisão 14/12 (Jose): sem mochila
   hd: true };   // revisão 04/12 (Jose: "melhore a resolução, mais identidade"): texturas do jogo montadas em alta (ver texture hd);
 // 2ª revisão 04/12 ("melhorar resolução e roupa/textura"): no hd cada roupa ganha a trama do tecido (sarja no jeans, lona na jaqueta e na mochila,
 // malha na camiseta, couro na bota — ver TRAMA) e a textura montada passa pela nitidez (costuras e bolsos voltam a ficar marcados)

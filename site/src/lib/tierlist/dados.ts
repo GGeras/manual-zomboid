@@ -1,34 +1,28 @@
-// Leitura das tierlists no servidor. Uma interface, duas fontes (igual à Comunidade):
-//  - modo prévia: oficiais + sugestões e votos de exemplo (demo.ts);
-//  - modo real: Supabase `manual-zomboid-comunidade` (migração 20261125000000_tierlists.sql), com a chave pública + RLS.
-//    No servidor o placar vem SEM nomes (view tierlist_placar); quem votou é buscado no navegador, só com login (tierlist_votantes).
-import { CONFIG, comunidadeAtiva } from '@/config/publico'
+// Leitura das tierlists no servidor: Supabase `manual-zomboid-comunidade` (migrações *_tierlists*.sql), com a chave pública + RLS.
+// No servidor o placar vem SEM nomes (view tierlist_placar); quem votou é buscado no navegador, só com login (tierlist_votantes).
+import { CONFIG } from '@/config/publico'
 import type { Perfil } from '../comunidade/tipos'
-import { dadosDemo } from './demo'
+import { lerPlacar, lerPlacares } from './ler-placar'
 import { OFICIAIS } from './oficiais'
-import type { ComentarioTier, Tier, Tierlist, VotoTier } from './tipos'
+import type { ComentarioTier, Tierlist, VotoTier } from './tipos'
 
 export interface FonteTierlist {
   oficiais(): Promise<Tierlist[]>
   sugestoes(): Promise<Tierlist[]>
   uma(slug: string): Promise<Tierlist | null>
   votos(slug: string): Promise<VotoTier[]>
+  /** placar de várias listas numa consulta só */
+  votosDe(slugs: string[]): Promise<Map<string, VotoTier[]>>
   comentarios(slug: string): Promise<ComentarioTier[]>
 }
 
-const demo: FonteTierlist = {
-  async oficiais() { return dadosDemo().listas.filter((t) => t.tipo === 'oficial') },
-  async sugestoes() { return dadosDemo().listas.filter((t) => t.tipo === 'sugestao').sort((a, b) => b.apoios - a.apoios) },
-  async uma(slug) { return dadosDemo().listas.find((t) => t.slug === slug) ?? null },
-  async votos(slug) { return dadosDemo().votos[slug] ?? [] },
-  async comentarios(slug) { return dadosDemo().comentarios.filter((c) => c.tierlist === slug) },
-}
-
-// ---------- modo real ----------
 type Linha = Record<string, unknown>
-async function cliente() {
-  const { createClient } = await import('@supabase/supabase-js')
-  return createClient(CONFIG.comunidade.supabaseUrl!, CONFIG.comunidade.supabaseChavePublica!, { auth: { persistSession: false } })
+/** a página traz no máximo os últimos N comentários (lista popular não vira um HTML gigante) */
+export const COMENTARIOS_MAX = 300
+// um cliente por processo (só leitura com a chave pública: não guarda sessão de ninguém)
+let unico: Promise<import('@supabase/supabase-js').SupabaseClient> | null = null
+function cliente() {
+  return (unico ??= import('@supabase/supabase-js').then(({ createClient }) => createClient(CONFIG.comunidade.supabaseUrl!, CONFIG.comunidade.supabaseChavePublica!, { auth: { persistSession: false } })))
 }
 const perfilDe = (p: Linha | null): Perfil | null => (p ? { usuario: String(p.usuario), nome: String(p.nome ?? p.usuario), avatar: (p.avatar_url as string) ?? null, bio: String(p.bio ?? ''), papel: p.papel as Perfil['papel'], criadoEm: String(p.criado_em) } : null)
 const SELECT = 'slug,titulo,descricao,tipo,apoios,comentarios,votos,criado_em,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em),itens:tierlist_itens(id,nome,icone,ordem)'
@@ -51,14 +45,15 @@ const real: FonteTierlist = {
     return data ? tierlistDe(data as Linha) : null
   },
   async votos(slug) {
-    // placar agregado -> um "voto" sem nome por unidade (o quadro só precisa da contagem; nomes vêm do navegador com login)
-    const { data } = await (await cliente()).from('tierlist_placar').select('item,tier,votos').eq('tierlist', slug)
-    return ((data as Linha[]) ?? []).flatMap((l) => Array.from({ length: Number(l.votos) }, () => ({ item: String(l.item), tier: l.tier as Tier, usuario: null, criadoEm: '' })))
+    return lerPlacar(await cliente(), slug).catch(() => [])
+  },
+  async votosDe(slugs) {
+    return lerPlacares(await cliente(), slugs).catch(() => new Map(slugs.map((s) => [s, []])))
   },
   async comentarios(slug) {
-    const { data } = await (await cliente()).from('tierlist_comentarios').select('id,tierlist,pai,corpo,apoios,criado_em,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em)').eq('tierlist', slug).eq('estado', 'publicado').order('criado_em')
-    return ((data as Linha[]) ?? []).map((r) => ({ id: String(r.id), tierlist: String(r.tierlist), pai: (r.pai as string) ?? null, autor: perfilDe(r.autor as Linha) ?? { usuario: 'conta-apagada', nome: '[conta apagada]', avatar: null, bio: '', papel: 'usuario', criadoEm: '' }, corpo: String(r.corpo), apoios: Number(r.apoios), criadoEm: String(r.criado_em) }))
+    const { data } = await (await cliente()).from('tierlist_comentarios').select('id,tierlist,pai,corpo,apoios,criado_em,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em)').eq('tierlist', slug).eq('estado', 'publicado').order('criado_em', { ascending: false }).limit(COMENTARIOS_MAX)
+    return ((data as Linha[]) ?? []).reverse().map((r) => ({ id: String(r.id), tierlist: String(r.tierlist), pai: (r.pai as string) ?? null, autor: perfilDe(r.autor as Linha) ?? { usuario: 'conta-apagada', nome: '[conta apagada]', avatar: null, bio: '', papel: 'usuario', criadoEm: '' }, corpo: String(r.corpo), apoios: Number(r.apoios), criadoEm: String(r.criado_em) }))
   },
 }
 
-export const tierlists: FonteTierlist = comunidadeAtiva ? real : demo
+export const tierlists: FonteTierlist = real

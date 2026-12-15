@@ -129,7 +129,63 @@ const H = {
   vig(color, keys) { M.kf('#vig', 'opacity', keys); document.getElementById('vig').style.background = `radial-gradient(120% 80% at 50% 55%, rgba(0,0,0,0) 35%, ${color} 100%)`; },
   VO_END
 };
+// ---- MODAIS NO PADRÃO DO EP46 (default desde 14/12, Bruno) ----
+// Faixa y 1285–1545 (abaixo dos pés, acima da descrição do app), tudo centrado. Um só cartão (ícone do jogo 80 px com sombra ·
+// rótulo 28 px mono · número 44 px ou texto 34 px), uma só fileira centrada com sinal (→ + = ✕) no vão, uma só barra de dias
+// (mesma escala quando compara), uma só linha de conclusão, selo, ✕/✓ desenhados. Cor: verde = bom/fresco, âmbar = passando/normal,
+// vermelho = ruim/perde. Entrada igual em tudo (snapSettle, 9 quadros). Tempo sempre em fração da fala: at = Q.fr(frase, 0..1).
+// Uso no cfg:  extras(H) { const Q = H.modal; Q.fila(0, [{ n: 'Base.CannedTomato', lab: 'FECHADO', val: '730 DIAS', cor: Q.V, at: Q.fr(0, .1) }, ...]); }
+// Os episódios antigos não chamam H.modal e ficam iguais. Exemplo completo: ep46.cfg.js (helpers locais, mesma conta).
+Object.defineProperty(H, 'modal', { configurable: true, get() {
+  const V = '#8fe04a', A = '#ffb020', R = '#e0263f', B = '#efe5cf', ICO = 80, TOPO = 1295, FUNDO = 1545;
+  const fr = (i, k = 0) => Math.round(F[i] + (F[i + 1] !== undefined ? (F[i + 1] - F[i]) : 200) * k);
+  const ico = n => { if (/^Item_/.test(n)) return n; const r = (window.PZ_ITENS || {})[n]; if (!r) throw new Error('item sem ícone: ' + n); return r[0]; };
+  const img = (n, sz = ICO) => `<img src="./assets/items/${ico(n)}.png" style="width:${sz}px;height:${sz}px;image-rendering:pixelated;display:block;margin:0 auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.6))">`;
+  const QUADRO = 'position:absolute;box-sizing:border-box;background:rgba(13,11,11,.88);border:3px solid rgba(239,229,207,.45);border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.55);color:' + B + ';font:800 28px/1.1 var(--mono);letter-spacing:1px;text-align:center;white-space:nowrap;';
+  const caixa = (k, html, at, st, from = { y: 30, scale: 1.15 }) => { const id = nid('mq');
+    el('div', null, html, SC[k].sec, QUADRO + st).id = id; M.enter('#' + id, { at, frames: 9, ease: 'snapSettle', from }); return id; };
+  const conta = (sel, at, de, ate, fmt, n = 22) => M.count(sel, { at, from: de, to: ate, frames: n, format: fmt });
+  // texto que não cabe na largura do cartão encolhe só na horizontal (a altura da letra fica, ≥ 28 px; nunca quebra nem vaza)
+  const cabe = (html, id) => `<span${id ? ` id="${id}"` : ''} data-cabe style="display:inline-block;transform-origin:center">${html}</span>`;
+  const ajusta = () => document.querySelectorAll('[data-cabe]').forEach(e => { const w = e.parentElement.clientWidth, n = e.scrollWidth;
+    e.style.transform = n > w && w > 0 ? `scaleX(${(w / n).toFixed(3)})` : ''; });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(ajusta);
+  // cartão: { n: id do item ('Base.X') ou ícone ('Item_X'), lab, val (número ou texto; ou Q.SIM/Q.NAO), cor, lcor, borda, img, at, de/ate/fmt/fr (contador) }
+  const card = (k, c, left, top, w) => { const vid = nid('mv'), txt = typeof c.val === 'string' && !/^[\d.,–]+( DIAS?| H| XP)?$/.test(c.val);
+    const id = caixa(k, (c.n ? img(c.n, c.img) : '') + `<div style="margin-top:6px;color:${c.lcor || B}">${cabe(c.lab)}</div>` + (c.val != null ? `<div style="font:900 ${txt ? 34 : 44}px/1 Inter,sans-serif;margin-top:8px;color:${c.cor || B}">${cabe(c.val, vid)}</div>` : ''),
+      c.at, `left:${left}px;top:${top}px;width:${w}px;padding:10px 8px 12px` + (c.borda ? `;border-color:${c.borda}` : ''), { scale: 2, y: 30 });
+    if (c.de != null) conta('#' + vid, c.at + 8, c.de, c.ate, c.fmt, c.fr || 24); return id; };
+  const sinal = (k, txt, at, cx, top, cor = B) => { const id = nid('ms');
+    el('div', null, txt, SC[k].sec, `position:absolute;left:${cx - 40}px;top:${top}px;width:80px;text-align:center;font:900 56px/1 Inter,sans-serif;color:${cor};text-shadow:0 4px 14px #000`).id = id;
+    M.enter('#' + id, { at, frames: 8, ease: 'crashIn', from: { scale: 2.4 } }); return id; };
+  // fileira: cartões e sinais ({ s: '→', at }) na ordem, centrada em x 140–940 (largura útil 800: à direita ficam os botões do app,
+  // x > 940; o EP46 usava 960 e encostava neles nas fileiras de 3+); devolve os ids
+  const fila = (k, itens, top = TOPO, max = 400) => { const nc = itens.filter(c => !c.s).length, vaos = itens.filter(c => c.s).length, cola = Math.max(0, nc - 1 - vaos);
+    const w = Math.min(max, Math.floor((800 - vaos * 76 - cola * 20) / nc)), tot = nc * w + vaos * 76 + cola * 20; let x = 540 - tot / 2, ant = null; const ids = [];
+    const alto = itens.some(c => c.val != null) ? 186 : 136;
+    itens.forEach(c => { if (c.s) { ids.push(sinal(k, c.s, c.at, x + 38, top + alto / 2 - 30, c.cor)); x += 76; ant = 's'; return; }
+      if (ant === 'c') x += 20; ids.push(card(k, c, Math.round(x), top, w)); x += w; ant = 'c'; });
+    return ids; };
+  // linha de conclusão centrada
+  const linha = (k, html, at, top, cor = B) => caixa(k, html, at, `left:0;right:0;margin:0 auto;width:max-content;top:${top}px;padding:14px 24px;font-size:32px;color:${cor}`);
+  // barra de dias: segs = [[dias, cor, texto], ...] proporcionais, crescem da esquerda; ícone n à esquerda. Comparar = mesmo total (seg transparente)
+  const dias = (k, rot, segs, at, top, n) => { const w = 600, tot = segs.reduce((a, s) => a + s[0], 0), b = nid('mb');
+    const id = caixa(k, `<div style="display:flex;align-items:center;gap:16px">${n ? img(n) : ''}<div><div style="margin-bottom:8px;text-align:left">${rot}</div><div style="display:flex;height:38px;width:${w}px;border-radius:6px;overflow:hidden;background:#0d0b0b">` +
+      segs.map(([d, cor, t], i) => `<i id="${b}s${i}" style="display:block;flex:none;width:${Math.max(4, Math.round(w * d / tot))}px;background:${cor};transform-origin:left center;font:800 28px/38px Inter,sans-serif;color:#0d0b0b;text-align:center;font-style:normal;overflow:hidden">${t || ''}</i>`).join('') + '</div></div></div>',
+      at, `left:0;right:0;margin:0 auto;width:max-content;top:${top}px;padding:10px 22px 12px`, { y: 30, scale: 1.1 });
+    segs.forEach((s, i) => M.kf(`#${b}s${i}`, 'scaleX', [[at + 4 + i * 8, 0], [at + 16 + i * 8, 1, 'softLand']])); return id; };
+  // número que conta dentro de um texto: Q.num(id) no html + Q.conta('#'+id, at, de, ate)
+  const num = (id, cor) => `<b id="${id}"${cor ? ` style="color:${cor}"` : ''}>0</b>`;
+  const selo = (k, txt, at, top) => { const id = H.stamp(k, txt, at, top, false); document.getElementById(id).style.cssText += ';font-size:52px;white-space:nowrap;width:max-content;left:0;right:0;margin:0 auto;padding:14px 30px'; return id; };
+  // saída padrão (Bruno, 15/12): fade de 6 quadros terminando em at; canal/qualidade-de-take.md §4
+  const esconde = (ids, at, q = 6) => [].concat(ids).forEach(id => { M.kf('#' + id, 'opacity', [[at - q, 1], [at, 0, 'softLand']]); M.hide('#' + id, at); });
+  const MARCA = (d, cor) => `<svg width="38" height="38" viewBox="0 0 46 46" style="position:static;display:block;margin:0 auto"><path d="${d}" fill="none" stroke="${cor}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  // título 45 px mais alto (mais vão para a cena 3D quando a câmera chega perto); opcional, como no EP46
+  const tituloAlto = () => el('style', null, '.lab{top:141px!important}.t1{top:205px!important}.t2{top:317px!important}', document.head);
+  const Q = { V, A, R, B, ICO, TOPO, FUNDO, fr, img, caixa, conta, card, sinal, fila, linha, dias, num, selo, esconde, tituloAlto,
+    NAO: MARCA('M11 11L35 35M35 11L11 35', R), SIM: MARCA('M8 24L19 35L38 11', V), nid: () => nid('mn') };
+  Object.defineProperty(H, 'modal', { value: Q }); return Q; } });
 if (EP.extras) EP.extras(H);
 window.__worldReady = new Promise(r => window.__resolveWorld = r);
-window.__ready = Promise.all([Motion.loaded(), window.__worldReady]);
+window.__ready = Promise.all([Motion.loaded(), window.__worldReady, document.fonts ? document.fonts.ready : 0]);   // fontes: H.modal mede o texto
 })();

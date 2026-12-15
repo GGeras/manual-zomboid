@@ -1,16 +1,15 @@
-// As 3 tierlists oficiais do canal. Itens = nomes EXATOS de info-validada/nomes-ptbr.md (Regra nº 1); ícones = os mesmos
-// já usados nos episódios (ep17, ep23, ep30). Item sem ícone conferido fica sem ícone (o quadro mostra as iniciais).
-// Mantenha igual ao seed de supabase/migrations/20261125000000_tierlists.sql.
-import type { ItemTier, Tierlist } from './tipos'
+// As tierlists oficiais do canal (reserva quando o banco não responde). Itens = todos os do jogo, com ícone,
+// gerados de referencias/dados-do-jogo por ferramentas/dados_jogo/tierlists_site.py (jogo.json + migração *_tierlists_jogo.sql).
+import { listaDoJogo } from './jogo'
+import type { Tierlist } from './tipos'
 
-const i = (id: string, nome: string, icone: string | null = null): ItemTier => ({ id, nome, icone })
 const base = { tipo: 'oficial' as const, autor: null, apoios: 0, comentarios: 0, votos: 0, criadoEm: '2026-11-25T12:00:00Z' }
+const itens = (slug: string) => (listaDoJogo(slug)?.itens ?? []).map(({ id, nome, icone }) => ({ id, nome, icone }))
 
 export const OFICIAIS: Tierlist[] = [
-  { ...base, slug: 'armas-corpo-a-corpo', titulo: 'Melhor arma corpo a corpo', descricao: 'Qual arma você leva quando a horda chega? Vote em cada uma.',
-    itens: [i('machado-de-bombeiro', 'Machado de Bombeiro', 'Item_Axe'), i('marreta', 'Marreta', 'Item_Sledgehamer'), i('martelo-de-garra', 'Martelo de Garra', 'Item_Hammer'), i('pa', 'Pá', 'Item_Shovel'), i('marreta-pequena', 'Marreta Pequena'), i('pa-de-corte', 'Pá de Corte')] },
-  { ...base, slug: 'mochilas', titulo: 'Melhor mochila', descricao: 'Espaço, peso e onde achar: qual mochila merece as suas costas?',
-    itens: [i('mochila-militar', 'Mochila Militar', 'Item_AliceBag'), i('mochila-grande-de-trilha', 'Mochila Grande de Trilha', 'Item_BigHiking_Green'), i('mochila-de-trilha', 'Mochila de Trilha', 'Item_Hiking_Green'), i('bolsa-de-viagem', 'Bolsa de Viagem', 'Item_Duffelbag'), i('mochila-pequena', 'Mochila Pequena', 'Item_Backpack_Black')] },
-  { ...base, slug: 'tracos', titulo: 'Traços que valem os pontos', descricao: 'Na criação de personagem, quais traços você sempre pega?',
-    itens: [i('corajoso', 'Corajoso'), i('dessensibilizacao', 'Dessensibilização'), i('forte', 'Forte'), i('musculoso', 'Musculoso'), i('resiliente', 'Resiliente'), i('sono-leve', 'Sono Leve'), i('madrugador', 'Madrugador'), i('leitura-dinamica', 'Leitura Dinâmica'), i('herbalista', 'Herbalista')] },
+  { ...base, slug: 'armas-corpo-a-corpo', titulo: 'Melhor arma corpo a corpo', descricao: 'Todas as armas corpo a corpo do jogo, por tipo, com mãos, peso e dano. Qual você leva quando a horda chega?', itens: itens('armas-corpo-a-corpo') },
+  { ...base, slug: 'armas-de-fogo', titulo: 'Melhor arma de fogo', descricao: 'Todas as armas de fogo, com dano, peso, alcance e barulho. Qual vale a munição?', itens: itens('armas-de-fogo') },
+  { ...base, slug: 'mochilas', titulo: 'Melhor mochila ou bolsa', descricao: 'Capacidade, redução de peso e peso de cada uma. Qual merece as suas costas?', itens: itens('mochilas') },
+  { ...base, slug: 'profissoes', titulo: 'Melhor profissão (build)', descricao: 'O que cada profissão dá: pontos, habilidades, traços e receitas. Com qual você sobrevive mais?', itens: itens('profissoes') },
+  { ...base, slug: 'tracos', titulo: 'Traços que valem os pontos', descricao: 'Todos os traços da criação de personagem, com o custo e o texto do jogo. Quais valem os pontos?', itens: itens('tracos') },
 ]

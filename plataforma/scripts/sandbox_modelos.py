@@ -8,6 +8,7 @@ Bucket privado 'catalogo', pasta modelos/:
   itens/<Cat>.json          <- projeto/assets/pz/itens/<Cat>.js      (objetos: malha + textura)
   itens/_models.json        <- as malhas de models.js que o catálogo coloca numa cena (campo "cena")
   tiles/meta.json + <n>.png <- projeto/assets/tiles/ (desenhos do jogo)
+  tiles/vegetacao.json      <- assets/tiles/vegetacao.js (sprites do plantio por estado/estágio e das folhas, para a placa cruzada)
   tiles/moveis3d.json (índice: sprite -> modelo e pacote) + tiles/moveis3d/<família>.json (caixas e textura) <- assets/tiles/moveis3d.json
     (a Sandbox baixa só o pacote da família que a cena usa, não os ~15 MB)
   veiculos/_index.json, <car>.json, skins/<s>.png <- projeto/assets/pz/veiculos/ (+ roda.png do tex.js)
@@ -83,13 +84,45 @@ def pacotes3d():
     return [k for k in moveis3d() if k != 'indice']
 
 
+LIMITE = 18 * 2**20   # tamanho de cada parte; o bucket 'catalogo' recusa arquivo acima de 20 MB
+DIVIDE = int(19.5 * 2**20)   # só divide o que não cabe inteiro
+_partes = {}
+
+
+def partes_itens(p: Path) -> list:
+    """Categoria grande em partes: [índice, parte 1, parte 2, ...] (bytes JSON), cada parte abaixo do LIMITE."""
+    if p not in _partes:
+        d = json.loads(js_para_json(p))
+        grupos, atual, tam = [], {}, 0
+        for k in sorted(d['mesh']):
+            t = len(json.dumps(d['mesh'][k], separators=(',', ':'))) + len(d['tex'].get(k) or '') + 64
+            if atual and tam + t > LIMITE:
+                grupos.append(atual); atual, tam = {}, 0
+            atual[k] = d['mesh'][k]; tam += t
+        grupos.append(atual)
+        idx = {k: i + 1 for i, g in enumerate(grupos) for k in g}
+        _partes[p] = [json.dumps({'partes': idx}, separators=(',', ':')).encode()] + [
+            json.dumps({'mesh': g, 'tex': {k: d['tex'][k] for k in g if k in d['tex']}}, separators=(',', ':')).encode() for g in grupos]
+    return _partes[p]
+
+
 def arquivos():
     """(caminho no bucket, arquivo local, tipo, converter?)"""
     for p in sorted((ASSETS / 'pz' / 'itens').glob('*.js')):
-        if not p.name.startswith('_'):
+        if p.name.startswith('_'):
+            continue
+        if p.stat().st_size <= DIVIDE:
             yield f'itens/{p.stem}.json', p, 'application/json', True
+            continue
+        # 14/12: o bucket aceita até 20 MB por arquivo (Roupa tem 35 MB e nunca subia): <Cat>.json vira o índice
+        # {"partes": {malha: n}} e as malhas vão em <Cat>-pN.json (o storage não aceita '~' no nome) (modelos.ts baixa só a parte da malha)
+        n = len(partes_itens(p))
+        yield f'itens/{p.stem}.json', p, 'application/json', lambda p=p: partes_itens(p)[0]
+        for i in range(1, n):
+            yield f'itens/{p.stem}-p{i}.json', p, 'application/json', lambda p=p, i=i: partes_itens(p)[i]
     yield 'itens/_models.json', ASSETS / 'pz' / 'models.js', 'application/json', models_json
     yield 'tiles/meta.json', ASSETS / 'tiles' / 'meta.js', 'application/json', True
+    yield 'tiles/vegetacao.json', ASSETS / 'tiles' / 'vegetacao.js', 'application/json', True   # plantio e folhas: estados/desenhos (modelos.ts vegetal)
     m3d = ASSETS / 'tiles' / 'moveis3d.json'
     yield 'tiles/moveis3d.json', m3d, 'application/json', lambda: moveis3d()['indice']
     for f in pacotes3d():

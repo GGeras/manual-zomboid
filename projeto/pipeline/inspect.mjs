@@ -6,6 +6,7 @@
 //   (regra 4.4) direção dos sprites: móvel de lado/solto do canto, cortina/tábua desenhada para outra borda da janela
 //   (regra 4.5) luz de acordo com o ambiente (window.EP.luz): brilho, contraste, personagem legível, nada estourado
 //   (regra 4.6) personagem atravessando móvel (cadeira, poltrona, mesa, bancada)
+//   (qualidade-de-take 2) objeto do jogo afundando no piso/móvel ou flutuando (malhas de PZ.itemModel / PZ.propMesh; sonda em ep3d.js objetos)
 //   zonas.png       meio de cada cena COM textos + áreas da interface dos apps (vermelho) e área segura (verde) — regra 4.3
 import { createRequire } from 'node:module';
 const { chromium } = (() => { const r = createRequire(import.meta.url); try { return r('playwright'); } catch { return r('playwright-core'); } })();
@@ -44,6 +45,7 @@ const warn = []; const add = (t, msg) => warn.push([t, msg]);
 for (const m of await page.evaluate(() => window.__ORIENT ? window.__ORIENT() : [])) add(0, 'DIREÇÃO DO SPRITE: ' + m);
 const PROBE = [];
 let lastNew = 0, prevIds = new Set(), prevCut = -1, prevH = new Set();
+let prevO = new Set(); const vistoO = new Set(), OBJ = [];   // objetos: só o parado (mesma posição em 2 sondagens), um aviso por objeto e lugar
 for (let t = 0; t < dur; t += STEP) {
   await page.evaluate(t => window.__seek(t), t);
   const r = await page.evaluate(({ TEXT, IMPORTANT, SAFE, MARGEM, BOXES }) => {
@@ -116,6 +118,12 @@ for (let t = 0; t < dur; t += STEP) {
       if (p.assento != null && Math.abs(p.assento) > .04) add(t, 'NÁDEGA FORA DO ASSENTO (' + (p.assento > 0 ? Math.round(p.assento * 100) + ' cm acima' : Math.round(-p.assento * 100) + ' cm dentro') + ' — regra 4.7)'); }
     else if (p.feet != null && p.feet + p.y < -.05) add(t, 'PERSONAGEM AFUNDANDO NO CHÃO (pés ' + (p.feet + p.y).toFixed(2) + ' abaixo do piso)');   // medida absoluta: o que o espectador vê
     [...new Set(r.cover)].forEach(m => add(t, 'MODAL COBRINDO O PERSONAGEM: ' + m)); }
+  // qualidade-de-take 2: objeto apoiado na superfície (nem dentro do piso/móvel, nem no ar). Tolerância: 2 cm para dentro, 3 cm para cima.
+  { const nowO = new Set(); (r.p && r.p.O || []).forEach(o => { const key = o.n + '@' + o.pos.join(','); nowO.add(key); if (!prevO.has(key) || vistoO.has(key)) return;
+      const cm = Math.round(Math.abs(o.d) * 100), onde = o.em === 'piso' ? 'no piso' : 'no móvel ' + o.em; let msg = null;
+      if (o.d < -.02) msg = 'OBJETO AFUNDANDO: ' + o.n + ' (' + cm + ' cm dentro, ' + onde + ' — qualidade-de-take 2)';
+      else if (o.d > .03 && !o.sobMovel) msg = 'OBJETO FLUTUANDO: ' + o.n + ' (' + cm + ' cm acima, ' + onde + ' — qualidade-de-take 2)';
+      if (msg) { vistoO.add(key); add(t, msg); OBJ.push({ t: +t.toFixed(2), ...o }); } }); prevO = nowO; }
   const ids = new Set(r.ids); let fresh = false; ids.forEach(i => { if (!prevIds.has(i)) fresh = true; }); prevIds = ids;
   if (fresh) lastNew = t; else if (t - lastNew > 3.2 && t > 2) { add(t, 'NADA NOVO NA TELA há mais de 3 s (ritmo)'); lastNew = t; }
 }
@@ -181,5 +189,6 @@ merged.sort((a, b) => a.t0 - b.t0);
 const fmt = s => s.toFixed(1).padStart(5) + 's';
 const lines = merged.map(w => `${fmt(w.t0)}${w.t1 > w.t0 ? ' a ' + fmt(w.t1) : '        '}  ${w.m}`);
 fs.writeFileSync(`${out}/sonda.json`, JSON.stringify(PROBE));
+fs.writeFileSync(`${out}/objetos.json`, JSON.stringify(OBJ));   // objetos com aviso de apoio: tempo, posição e distância à superfície
 fs.writeFileSync(`${out}/relatorio.txt`, `INSPEÇÃO — episódio ${ep} (${man.nome})\n${merged.length} aviso(s)\n\n` + (lines.join('\n') || 'Nenhum problema encontrado.') + '\n');
 console.log(`inspeção: ${merged.length} aviso(s) -> ${out}/relatorio.txt | folha: ${rows.length} ações -> ${out}/folha.png`);

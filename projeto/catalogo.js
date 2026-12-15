@@ -31,10 +31,14 @@ const TEX = {
   M_hikingbag: 'bighikingbaggreen', F_hikingbag: 'bighikingbaggreen', tacklebox: 'tacklebox1',
   M_boilersuit: 'boilersuit_grey', baseballcapreverse: 'baseballcapwhitetint',
 };
-const texDe = n => TEX[n] || (/^[mf]_hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
+// revisão 14/12 (Jose: "Render erro"): peças vestidas do EP42/EP43 sem par de textura saíam transparentes; par = o mesmo dos episódios (PZ.vestir)
+const TEX_VESTIR = { greave_l: 'greaves_left', greave_r: 'greaves_right', M_alicepack: 'alicepack_green', M_chestrig: 'chestrig', M_codpiece: 'codpiece_metal', M_cuirass: 'cuirass_metal', M_cuirassfull: 'cuirass_coatofplates', M_framepack3: 'craftedframepack_lrg3', M_garbagehand: 'garbagebag_hand', M_gorget: 'gorget_metal', M_necklace_crucifix: 'necklacecrucifix', M_satchel: 'satchel_leather', shoulderpad_l: 'metalshoulderpads', shoulderpad_r: 'metalshoulderpads', vambrace_l: 'vambrace', vambrace_r: 'vambrace', vambracefull_l: 'vambracefullmetal', vambracefull_r: 'vambracefullmetal' };
+const texDe = n => TEX_VESTIR[n] || TEX[n] || (/^[mf]_hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
 
 // malha girando: monta o objeto, centraliza no chão e enquadra pela caixa
 function giro(n, cat) {
+  const bar = n.match(/^([MF])_beard_(\w+)$/);   // barba (revisão 14/12, Jose: "não renderizou"): como o cabelo, só existe tingida e no rosto -> num personagem, girando
+  if (bar) return { h: PZ.humanPZ({ sex: bar[1], skin: bar[1] === 'M' ? 'malebody02' : 'femalebody01', layers: [['tshirt_white', '#d9d4c5'], ['clothingjeanstint', '#3d5f96'], 'brownshoes'], hair: 'short', hairColor: '#4a2e1a', beard: bar[2], seed: 3 }, scene), alto: 2.4, cy: 1.0 };
   const cab = n.match(/^([MF])_hair_(\w+)$/);
   if (cab) {   // cabelo: só existe tingido e preso na cabeça -> num personagem sem roupa extra, girando
     const h = PZ.humanPZ({ sex: cab[1], skin: cab[1] === 'M' ? 'malebody02' : 'femalebody01', layers: [['tshirt_white', '#d9d4c5'], ['clothingjeanstint', '#3d5f96'], 'brownshoes'], hair: cab[2], hairColor: '#4a2e1a', seed: 3 }, scene);
@@ -60,7 +64,7 @@ const [cat, nome] = id.split('.');
 const ANTES = [...scene.children];   // o que o palco já tinha (rua, faixa amarela em y=.01, caixas...): objeto e bicho giram SEM isso (revisão 08/12: pedaço da faixa cortava o objeto pequeno, 'atravessa')
 
 const LX = 500, LZ = 500;
-let h, clip, FR, zumbi, obj = null, bicho = null, mapa = null, extra = null;
+let CENA_SB = null, h, clip, FR, zumbi, obj = null, bicho = null, mapa = null, extra = null;
 // animais: mesma escala do EP16 (vaca na altura do peito do personagem); câmera pelo tamanho
 const BICHO = { cow: ['A_cow', .74, 7, .7], sheep: ['A_sheep', .82, 4, .45], hen: ['A_hen', 1, 2.2, .22], rooster: ['A_rooster', 1, 2.4, .25], cowskel: ['A_cowskel', .74, 7, .7],   // cowskel (EP38): esqueleto da vaca, usa os clipes cow_*
   sheared: ['A_sheared', .82, 4, .45], pig: ['A_pig', .5, 2.6, .3], boar: ['A_boar', .5, 2.6, .3], deer: ['A_deer', .65, 4, .5], doe: ['A_doe', .6, 4, .5] };   // lote 07/12: porco e veado (textura do jogo); boar usa os clipes pig_*, doe os deer_*
@@ -77,6 +81,7 @@ const mortoDe = n => { const m = n.match(/^([a-z]+?)(podre|headless|skelnh|skel)
 const [nomeBase, raca] = nome.split('-');   // 'cow-holstein' = vaca da raça holstein (textura do jogo)
 const bichoDe = n => BICHO[n] ? { key: BICHO[n][0], k: BICHO[n][1], alto: BICHO[n][2], cy: BICHO[n][3], pref: CLIPDE[n] || n } : NOVOS[n] ? { key: NOVOS[n][0], k: .74, auto: true, pref: NOVOS[n][1] } : mortoDe(n);
 const novoBicho = (n, gira) => { const d = bichoDe(n); return { g: PZ.animalPZ(d.key, 1.94 * d.k, raca), alto: d.alto, cy: d.cy, auto: d.auto, gira }; };
+if (cat === 'animacao' && /^[sz]_/.test(nome) && !PZ.CLIPS.includes(nome)) await PZ.addClips(nome);   // clipe em lote (assets/pz/clips)
 if (cat === 'animacao' && /^[sz]_/.test(nome)) { clip = nome; zumbi = nome.startsWith('z_'); h = zumbi ? Z[0] : S; FR = Math.min(Math.max(PZ.clipLen(nome) - 1, 30), 180); }
 else if (cat === 'animacao' && /_onhook$/.test(nome)) { extra = montar(cat, nome); FR = extra.FR; }   // pendurado no gancho do jogo (catalogo-prev.js)
 else if (cat === 'animacao' && bichoDe(nome.split('_')[0])) {
@@ -85,10 +90,10 @@ else if (cat === 'animacao' && bichoDe(nome.split('_')[0])) {
 else if (cat === 'animal' && bichoDe(nomeBase)) {   // animal parado (idle do jogo) girando 360°; sheared = ovelha tosquiada (malha A_sheared)
   bicho = novoBicho(nomeBase, true); scene.add(bicho.g); clip = bichoDe(nomeBase).pref + (bichoDe(nomeBase).morto ? '_dead' : '_idle'); FR = 120;
 }
-else if (cat === 'cenario' && nome.startsWith('sb_')) {   // lugar montado na Sandbox (assets/sandbox/<fn>.cena.json): o mesmo montarSandbox do vídeo
+else if (cat === 'cenario' && (CENA_SB = await fetch('./assets/sandbox/' + nome.replace(/^sb_/, '') + '.cena.json').then(r => r.json(), () => null))) {   // lugar montado na Sandbox (assets/sandbox/<fn>.cena.json): o mesmo montarSandbox do vídeo
   const ler = u => fetch(u).then(r => r.json());
   const cat_ = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
-  const cena = await ler('./assets/sandbox/' + nome.slice(3) + '.cena.json');
+  const cena = CENA_SB;   // 15/12: cenario.<fn> com arquivo próprio = a versão nova do lugar (a função de cenarios.js fica para os episódios antigos)
   const r = await (await import('./cena.js')).montarSandbox({ ...cena, camera: null, clima: undefined }, cat_, { x: LX, z: LZ });   // mapa: sem take (câmera dos vídeos) e sem clima (a neblina apagaria o mapa)
   if (r.faltando.length) console.warn('catalogo: fora do vídeo:', r.faltando.join(', '));
   r.atualizar(0); mapa = r.C; FR = 1;
@@ -106,6 +111,11 @@ else if (['objeto', 'veiculo', 'modelo'].includes(cat) && (PZ.hasMesh(nome) || (
 else if ((extra = await montar(cat, nome))) FR = extra.FR;   // await: prévia que carrega dados (tela.item)
 else throw new Error('catalogo: prévia ainda não suportada para ' + id);
 if (h && !PZ.CLIPS.includes(clip)) throw new Error('catalogo: animação ausente: ' + clip);
+// objeto que o jogo põe na mão nesse clipe (revisão 15/12, Jose: "atualize a prévia antiga"): malha do jogo no osso do jogo; a linha entra no hash da animação (catalogo.py)
+const NA_MAO = {
+  s_crowbar_r_fail: ['w_crowbar', 'w_crowbar'],
+};
+if (cat === 'animacao' && NA_MAO[nome]) PZ.attach(S, 'Bip01_Prop1', PZ.propMesh(...NA_MAO[nome])).visible = true;
 const aj = (cat === 'animacao' && (PZ.AJUSTE_CLIP || {})[clip]) || {};   // correções da revisão (pz.js AJUSTE_CLIP)
 if (aj.previa) FR = Math.max(FR, Math.round(aj.previa * 30));
 if (aj.vel) FR = Math.min(Math.max(FR, Math.round((PZ.clipLen(clip) - 1) / aj.vel)), 240);

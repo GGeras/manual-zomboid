@@ -57,6 +57,14 @@
     "38"
    ]
   },
+  "aba-inteiro": {
+   "texto": "Galinha, galo e peru saem inteiros (Frango (Inteiro), Peru (Inteiro)) e não têm Corte Nobre, Comum nem Ruim; os três cortes só existem em Bife, Carne Bovina, Carne de Porco, Costeleta de Porco, Costeleta de Carneiro, Carne de Coelho e Carne de Veado",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/AnimalPartsDefinitions.lua (parts Base.ChickenWhole / Base.TurkeyWhole; AnimalPartsDefinitions.meat[...].variants)",
+   "eps": [
+    "47"
+   ]
+  },
   "aba-nivel-corte": {
    "texto": "O nível de Abate decide o corte: com Abate 0 toda a carne sai Corte Ruim; chance de corte nobre/comum = base x tamanho x carne do animal x nível/7. Fome do corte: nobre x3, comum x2, ruim x1",
    "build": "B42.22",
@@ -89,6 +97,14 @@
     "38"
    ]
   },
+  "aba-tamanho": {
+   "texto": "O tamanho e a carne do animal multiplicam quantos pedaços de carne saem e quanta fome cada pedaço mata (fome, calorias, proteína e gordura x tamanho x carne do animal x corte)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/ButcheringUtil.lua (addAnimalPart: minNb/maxNb x getAnimalSize x meatRatio; modifyMeat: ratio = size x meatRatio x hungerBoost)",
+   "eps": [
+    "47"
+   ]
+  },
   "aba-tempo": {
    "texto": "Corpo com mais de 12 h de morto rende cada vez menos; se já apodreceu, a carne sai podre",
    "build": "B42.22",
@@ -111,6 +127,14 @@
    "fonte": "arquivos do jogo B42.22 do Jose: ButcheringUtil.lua (giveMeatModified: (variantes+1-i)*0.8) + AnimalPartsDefinitions.lua (xpPerItem)",
    "eps": [
     "38"
+   ]
+  },
+  "aba-xp-animal": {
+   "texto": "O XP de Abate por item tirado muda com o animal: vaca, touro, cervo macho e cerva 25; bezerro, porco, porca e filhote de veado 18; leitão 12; ovelha, carneiro e guaxinim 10; galinha, galo, peru, coelho e rato 7; cordeiro 6; camundongo 5; pintinho, filhote de peru e filhote de coelho 3 (antes do multiplicador do corte)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/AnimalPartsDefinitions.lua (xpPerItem de cada raça)",
+   "eps": [
+    "47"
    ]
   },
   "acao-abastecer": {
@@ -1249,17 +1273,65 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/weapon.txt (Base.Broom; MinDamage, MaxDamage, MinRange, MaxRange, BaseSpeed, ConditionMax, ConditionLowerChanceOneIn, Weight, MaxHitcount, CriticalChance, CritDmgMultiplier, TwoHandWeapon, Categories)",
    "eps": []
   },
+  "armcc-afiacao-dano": {
+   "texto": "Afiação: o dano máximo cai com ela: máximo = mínimo + (máximo − mínimo) × (1 + afiação) ÷ 2. Sem fio, o Machado de Bombeiro (0,8–2) fica 0,8–1,4. A chance de crítico é multiplicada pela afiação (sem fio = 0%) e o multiplicador do crítico, o dano em árvore e em porta, por (1 + afiação) ÷ 2",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: HandWeapon.getMaxDamage (minDamage + (maxDamage − minDamage) × getSharpnessMultiplier) + InventoryItem.getSharpnessMultiplier ((Sharpness + 1) ÷ 2) + HandWeapon.getCriticalChance (× getSharpness) + getCriticalDamageMultiplier, getTreeDamage, getDoorDamage (× getSharpnessMultiplier) + weapon.txt (Base.Axe: Sharpness 1.0)",
+   "eps": [
+    "ep45"
+   ]
+  },
+  "armcc-afiacao-perda": {
+   "texto": "A cada golpe que acerta, a chance de perder fio é 1 em 2 × (desgaste ÷ 2 + metade do bônus de Manutenção, arredondado para baixo); cada perda tira 1 ÷ condição máxima da afiação. Machado de Bombeiro sem bônus: 1 em 34, 1/13 por vez. Sem fio nenhum, a perda vai para a Condição da Cabeça (ou para a condição, em arma sem cabeça, como Facão e Katana). Abaixo de 1/3 de fio o nome mostra \"Sem Corte\"; em zero, \"Sem Ponta\"",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: InventoryItem.damageCheck (sharpnessCheck(bônus ÷ 2, fator ÷ 2)) + sharpnessCheck (Rand.NextBool(2 × (int)(ConditionLowerChance × fator + bônus))) + reduceSharpness (Sharpness ≤ 0 → reduceHeadCondition ou reduceCondition; senão − getSharpnessIncrement) + getSharpnessIncrement (1 ÷ ConditionMax) + getName (< 0,3333 Tooltip_dull; ≤ 0 Tooltip_blunt) + PTBR Tooltip.json",
+   "eps": [
+    "ep45"
+   ]
+  },
+  "armcc-afiar": {
+   "texto": "Afiar: receita \"Afiar Lâmina\" com Pedra de Amolar (ou \"Afiar Lâmina Precariamente com Lima\", com Lima). Sobe o fio de 0,1 em 0,1 até o máximo; a cada passo a arma tem (11 − Manutenção)% de chance de perder 1 ponto (da cabeça, se tiver); com Lima, (21 − Manutenção)%. O fio máximo é a Condição da Cabeça ÷ a máxima (sem cabeça: condição ÷ máxima), então cabeça gasta não volta ao fio total. Afiáveis: Machado de Bombeiro, Machado para Lenha, Machadinha, Facão, Espada, facas; a Katana perde fio, mas não tem receita de afiar",
+   "build": "B42.22",
+   "fonte": "media/scripts/generated/recipes/recipes_fixing.txt (SharpenBlade: base:whetstone; SharpenBladePoorlyWithFile: base:file; Tags base:sharpenable) + projectzomboid.jar RecipeCodeOnCreate.sharpenBlade (10; Lima 20) + sharpenBladeGeneric (− Maintenance; +0.1 por passo; Rand.Next(100) ≤ chance → HeadCondition − 1 ou condição − 1) + InventoryItem.getMaxSharpness + weapon.txt (Tags base:sharpenable; Katana só Sharpness) + PTBR Recipes.json, ItemName.json (Whetstone, File)",
+   "eps": [
+    "ep45"
+   ]
+  },
+  "armcc-cabo-cabeca": {
+   "texto": "Machado de Bombeiro, Machado para Lenha e Marreta têm duas barras na dica do item: \"Condição do Cabo\" e \"Condição da Cabeça\". A cada golpe, cada uma pode cair 1 ponto; a que chegar a zero primeiro quebra a arma. A cabeça cai com chance 1 em (desgaste × 1,5 + bônus de Manutenção) nos dois machados (Machado de Bombeiro: 1 em 52) e 1 em (desgaste + bônus) na Marreta (1 em 40). Cabeça: Machado de Bombeiro 13, Machado para Lenha 15, Marreta 10",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: HandWeapon.DoTooltip (hasHeadCondition → Tooltip_weapon_HandleCondition + Tooltip_weapon_HeadCondition) + InventoryItem.damageCheck/headConditionCheck (Rand.NextBool(getHeadConditionLowerChance × fator + bônus)) + getHeadConditionLowerChance (ConditionLowerChance × HeadConditionLowerChanceMultiplier) + setHeadCondition (≤ 0 → setCondition(0)) + weapon.txt (Axe, WoodAxe, Sledgehammer: HeadCondition, HeadConditionLowerChanceMultiplier 1.5/1.5/1.0) + PTBR Tooltip.json (\"Condição do Cabo\", \"Condição da Cabeça\")",
+   "eps": [
+    "ep45"
+   ]
+  },
   "armcc-cansaco": {
    "texto": "O cansaço de cada golpe cresce com o peso da arma × o \"custo de fôlego\" dela (EnduranceMod, padrão 1). Pé de Cabra, Facão, Katana e Tacos: 2 × 1 = 2; Machado de Bombeiro 3 × 1 = 3; Machado para Lenha 3 × 3 = 9; Marreta 6 × 4 = 24. A Marreta cansa 12 vezes mais que o Pé de Cabra; o Machado para Lenha, 3 vezes mais que o de Bombeiro",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22: CombatManager.processWeaponEndurance (getEffectiveWeight = max(peso, 1) × 0.18 × getEnduranceMod × … × 0.3 × 0.04) + scripting Item.<init> (enduranceMod = 1) + weapon.txt (Weight; EnduranceMod: Sledgehammer 4, WoodAxe 3)",
    "eps": []
   },
+  "armcc-dano-por-nivel": {
+   "texto": "Multiplicador de dano da habilidade (`armcc-nivel-dano` × `armcc-nivel-arma`), níveis 0 / 3 / 5 / 7 / 10: Machados 0,3 / 0,66 / 0,88 / 1,2 / 1,56; Contundentes Longos e Lanças 0,3 / 0,55 / 0,77 / 1,08 / 1,44; Lâminas Longas, Contundentes Curtos e Lâminas Curtas 0,3 / 0,5 / 0,7 / 0,9 / 1,2. Velocidade (`armcc-velocidade`, +3% por nível da arma): Machados +0 / 9 / 15 / 21 / 30%; demais +0 / 6 / 12 / 18 / 27%. Força (`armcc-forca`) 0 / 5 / 10: × 0,75 / 1 / 1,25. Machado de Bombeiro (0,8–2) × Força × Machados, antes dos outros fatores do golpe: Força 5 com Machados 0 = 0,24–0,6; 3 = 0,53–1,32; 7 = 0,96–2,4; 10 = 1,25–3,12. Força 0: 0,18–0,45 / 0,4–0,99 / 0,72–1,8 / 0,94–2,34. Força 10: 0,3–0,75 / 0,66–1,65 / 1,2–3 / 1,56–3,9",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: CombatManager.getDamage (Rand(MinDamage, MaxDamage) × HandWeapon.getDamageMod × IsoGameCharacter.getHittingMod) + CombatManager.applyWeaponLevelDamageModifier (0.3 + 0.1 × nível) + IsoGameCharacter.getWeaponLevel + calculateCombatSpeed (getWeaponLevel × 0.03) + weapon.txt (Base.Axe 0.8–2)",
+   "eps": [
+    "ep45"
+   ]
+  },
   "armcc-desgaste-conta": {
-   "texto": "A cada golpe que acerta, a chance de a arma perder 1 ponto é de 1 em (desgaste da arma + nível de Manutenção + metade do nível na habilidade da arma); na investida, o desgaste cai para 1/1,5. Em média, a arma aguenta condição × esse número de golpes. Sem bônus: Pé de Cabra 15 × 70 = 1.050; Machado para Lenha 600; Taco de Beisebol de Metal 500; Machado de Bombeiro 455; Marreta 400; Facão 325; Katana 150. Com Manutenção 5 e nível 4 na arma (+7): Pé de Cabra 1.155; Katana 220",
+   "texto": "A cada golpe que acerta, a chance de a arma perder 1 ponto é de 1 em (desgaste da arma + nível de Manutenção + metade do nível na habilidade da arma); na investida, o desgaste cai para 1/1,5. Em média, a arma aguenta condição × esse número de golpes. Sem bônus: Pé de Cabra 15 × 70 = 1.050; Machado para Lenha 600; Taco de Beisebol de Metal 500; Machado de Bombeiro 455; Marreta 400; Facão 325; Katana 150. Com Manutenção 5 e nível 4 na arma (+7): Pé de Cabra 1.155; Katana 220. Machado de Bombeiro, Machado para Lenha e Marreta: essa conta é só a Condição do Cabo; a cabeça também gasta (armcc-cabo-cabeca), então quebram antes. \"Nível na habilidade\" = nível de Machados para machados; nas outras categorias o jogo usa nível − 1 (armcc-nivel-arma)",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22: CombatManager.processMaintenanceCheck (fator 1, ÷ 1,5 se AttackType.CHARGE) + InventoryItem.damageCheck (Rand.NextBool(ConditionLowerChance × fator + bônus) → reduceCondition) + InventoryItem.getMaintenanceMod (Maintenance + getWeaponLevel/2, só com a arma equipada) + weapon.txt (ConditionMax, ConditionLowerChanceOneIn)",
    "eps": []
+  },
+  "armcc-desgaste-exemplos": {
+   "texto": "Golpes médios até quebrar pela conta de `armcc-desgaste-conta` (nível 0 na arma): Pé de Cabra, 15 × (70 + Manutenção): Manutenção 0 = 1.050; 3 = 1.095; 5 = 1.125; 10 = 1.200. Machado de Bombeiro, só a Condição do Cabo, 13 × (35 + Manutenção): 455; 494; 520; 585; como a cabeça também se gasta (`armcc-cabo-cabeca`, `armcc-afiacao-perda`), ele tende a quebrar antes disso",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: CombatManager.processMaintenanceCheck (fator 1) + InventoryItem.damageCheck (Rand.NextBool((int)(ConditionLowerChance + bônus)) → reduceCondition) + getMaintenanceMod (Maintenance + getWeaponLevel ÷ 2) + RandInterface.NextBool (Next(n) == 0) + weapon.txt (Crowbar: ConditionMax 15, ConditionLowerChanceOneIn 70; Axe: 13, 35)",
+   "eps": [
+    "ep45"
+   ]
   },
   "armcc-duas-maos": {
    "texto": "Arma de duas mãos segurada com uma mão só (a outra ocupada): o golpe perde o dano mínimo da arma, o dano final ainda cai pela metade (×0,5), o ataque fica 23% mais lento e cansa mais",
@@ -1281,8 +1353,32 @@
     "ep45"
    ]
   },
+  "armcc-multihit": {
+   "texto": "Opção de Sandbox \"Ataque Múltiplo com Armas\": desligada, todo golpe corpo a corpo (inclusive o empurrão) acerta só 1 zumbi, não importa o \"até N zumbis\" da arma. Vem desligada em Apocalipse, Extinção e Seis Meses Depois; ligada em Surto e Reconstrução",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: CombatManager.calculateHitInfoList (maxHit = HandWeapon.getMaxHitCount; empurrão = 3; se não isRanged e SandboxOptions.multiHitZombies falso → 1; lista de alvos cortada em maxHit) + media/lua/shared/Sandbox/Apocalypse.lua, Extinction.lua, SixMonthsLater.lua (MultiHitZombies = false), Outbreak.lua, Rising.lua (true) + PTBR Sandbox.json (Sandbox_MultiHitZombies) e UI.json (UI_NewGame_Apocalypse/Extinction/SixMonths/Outbreak/Rising)",
+   "eps": [
+    "ep45"
+   ]
+  },
+  "armcc-multihit-dano": {
+   "texto": "Quando o golpe pega vários zumbis, o dano cai a cada alvo: o 2º leva metade do dano do 1º e o 3º, um terço",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: CombatManager.attackCollisionCheck (contador de alvos começa em 0, +1 a cada um) + CombatManager.getHitDamage (corpo a corpo: dano ÷ ((alvo + 1) × 0,5))",
+   "eps": [
+    "ep45"
+   ]
+  },
+  "armcc-nivel-arma": {
+   "texto": "Todo golpe também é multiplicado por 0,3 + 0,1 × nível da arma: nível 0 = 0,3; 3 = 0,6; 5 = 0,8; 7 = 1,0; 10 = 1,3. \"Nível da arma\" (usado aqui, na velocidade e no desgaste) é o nível de Machados para machados; nas outras habilidades (Contundentes Longos, Contundentes Curtos, Lâminas Longas, Lâminas Curtas, Lanças) o jogo usa o nível − 1 (mínimo 0)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.processHitDamage → CombatManager.applyWeaponLevelDamageModifier (dano × (BASE_WEAPON_DAMAGE_MULTIPLIER + nível × WEAPON_LEVEL_DAMAGE_MULTIPLIER_INCREMENT)) + CombatConfigKey.<clinit> (0.3; 0.1) + IsoGameCharacter.getWeaponLevel (começa em −1; AXE = Perks.Axe; SPEAR, SMALL_BLADE, LONG_BLADE, BLUNT, SMALL_BLUNT somam ao −1; −1 → 0; máx. 10)",
+   "eps": [
+    "ep45"
+   ]
+  },
   "armcc-nivel-dano": {
-   "texto": "Em Contundentes Longos, Machados e Lanças, o nível da habilidade multiplica o dano: × 1,1 do nível 3 ao 6 e × 1,2 do nível 7 em diante",
+   "texto": "Em Contundentes Longos, Machados e Lanças, o nível da habilidade multiplica o dano: × 1,1 do nível 3 ao 6 e × 1,2 do nível 7 em diante; soma-se ao multiplicador geral de nível (armcc-nivel-arma, tabela em armcc-dano-por-nivel)",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22: HandWeapon.getDamageMod (Perks.Blunt/WeaponCategory.BLUNT, Perks.Axe/AXE, Perks.Spear/SPEAR: 3–6 → 1.1; ≥ 7 → 1.2) + PTBR IG_UI.json (Blunt = Contundentes Longos)",
    "eps": []
@@ -1293,8 +1389,16 @@
    "fonte": "media/scripts/generated/items/weapon.txt (Tags: base:repairwithtape, base:repairwithglue, base:repairwithepoxy, base:sharpenable) + recipes (FixWithAdhesiveTape, FixWithDuctTape, FixWithGlue, FixWithEpoxy) + PTBR ItemName.json",
    "eps": []
   },
+  "armcc-troca-cabo": {
+   "texto": "Quando quebram, Machado de Bombeiro, Machado para Lenha e Marreta caem em Cabeça (de Machado de Bombeiro, de Machado para Lenha, de Marreta) + Cabo Grande Quebrado + Lascas de Madeira; \"Desmontar Ferramenta Longa\" (com martelo) também separa. \"Montar Ferramenta Longa\" (Manutenção 1, martelo e faca afiada) põe a cabeça num Cabo Grande novo: a arma volta com a condição do cabo novo e a cabeça com o desgaste que tinha. O Cabo Grande sai de \"Entalhar Cabo Grande\" (Entalhamento 3, faca afiada + Tábua ou Galho Grande)",
+   "build": "B42.22",
+   "fonte": "media/lua/shared/Items/OnBreak.lua (FireAxe, WoodAxe, Sledgehammer: Splinters + cabeça + LongHandle_Broken) + recipes_disassembly.txt (DismantleLongImplement: InheritHeadCondition, AllowDestroyedItem) + recipes_assembly.txt (AssembleLongImplement: Maintenance:1; cabeça IsHeadPart, LongHandle InheritCondition; Axe, WoodAxeForged, SledgehammerForged) + recipes_carving.txt (CarveLongHandle: Carving:3, Plank/LargeBranch) + projectzomboid.jar CraftRecipeData.createOutputItems (setConditionFrom, setHeadConditionFromCondition) + PTBR ItemName.json e Recipes.json",
+   "eps": [
+    "ep45"
+   ]
+  },
   "armcc-velocidade": {
-   "texto": "Velocidade de ataque: velocidade da arma × 0,8; +3% por nível na habilidade da arma; +2% por nível de Aptidão Física; −7% por nível do moodle de cansaço e por nível de carga; × 0,77 se a arma é de duas mãos e a outra mão segura outra coisa; × 0,95 com bolsa na outra mão; × o que a roupa tira (`rou-combate`); e um sorteio de 1,1 a 1,2 a cada golpe",
+   "texto": "Velocidade de ataque: velocidade da arma × 0,8; +3% por nível na habilidade da arma (Machados: o nível; outras categorias: nível − 1, ver armcc-nivel-arma); +2% por nível de Aptidão Física; −7% por nível do moodle de cansaço e por nível de carga; × 0,77 se a arma é de duas mãos e a outra mão segura outra coisa; × 0,95 com bolsa na outra mão; × o que a roupa tira (`rou-combate`); e um sorteio de 1,1 a 1,2 a cada golpe",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22: IsoGameCharacter.calculateCombatSpeed (0.8 × HandWeapon.getBaseSpeed; 0.77; ENDURANCE e HEAVY_LOAD × 0.07; getWeaponLevel × 0.03; Fitness × 0.02; InventoryContainer na mão secundária × 0.95; Rand 1.1–1.2; × combatSpeedModifier; × getArmsInjurySpeedModifier)",
    "eps": []
@@ -1363,6 +1467,14 @@
    "fonte": "projectzomboid.wiki/guides/sheet-ropes (42.22) + PTBR ItemName SheetRope",
    "eps": [
     "17"
+   ]
+  },
+  "barr-tabuas-soma": {
+   "texto": "O dano gasta uma tábua por vez (da de fora para dentro); acabou uma, a próxima segura. Num lado com 4 tábuas: 4 × 1.000 = 4.000, mais que barras de metal (3.000)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: IsoBarricade.Damage (metalHealth → metalBarHealth → plankHealth[3..0]) + barr-resistencia",
+   "eps": [
+    "54"
    ]
   },
   "barr-vida": {
@@ -2481,6 +2593,14 @@
    "fonte": "arquivos do jogo B42.22: recipes_packing.txt",
    "eps": []
   },
+  "cons-congelado": {
+   "texto": "No congelador ligado o pote congela em 4 horas de jogo (os potes não têm CantBeFrozen); congelado, não envelhece",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: projectzomboid.jar Food.updateFreezing (+100 a cada 4 h), Food.setFreezingTime (100 = congelado), Food.isFreezing (isPowered), Food.updateAge (congelado: idade × 0) + items/food.txt Canned* sem CantBeFrozen",
+   "eps": [
+    "46"
+   ]
+  },
   "cons-cozido": {
    "texto": "Pote cozido passa a ficar fresco 730 dias e só apodrece em 1560; o desgaste que ele já tinha é mantido na mesma proporção",
    "build": "B42.22",
@@ -2501,6 +2621,14 @@
    "fonte": "arquivos do jogo B42.22: items/food.txt Canned* MinutesToCook / MinutesToBurn",
    "eps": [
     "35"
+   ]
+  },
+  "cons-geladeira": {
+   "texto": "Na geladeira ou no congelador com energia, a comida envelhece a 0,2 da velocidade (padrão Apocalipse): o prazo fica 5 vezes maior. Pote aberto de vegetais: fresco 10 dias, podre em 20; pote cozido fechado: fresco 3650 dias. Sem energia, envelhece no ritmo normal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: projectzomboid.jar Food.updateAge (isInFridge/isInFreezer + haveElectricity → idade × getFridgeFactor) + Food.getFridgeFactor (opção 3 = 0,2) + Apocalypse.lua FridgeFactor = 3",
+   "eps": [
+    "46"
    ]
   },
   "cons-onde": {
@@ -2524,7 +2652,8 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: recipes_jarring.txt MakeJar (quantidades) + items/food.txt (valores do pote batem: tomate ×4, repolho ×2)",
    "eps": [
-    "35"
+    "35",
+    "46"
    ]
   },
   "cons-receita": {
@@ -2532,7 +2661,8 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: recipes_jarring.txt craftRecipe MakeJar + PTBR Recipes.json e ItemName.json",
    "eps": [
-    "35"
+    "35",
+    "46"
    ]
   },
   "cons-sem-fogo": {
@@ -4802,6 +4932,12 @@
     "30"
    ]
   },
+  "pesca-cardume": {
+   "texto": "Peixe no ponto (cardume): nenhum = espera mais longa (2.000); menos de 10 ×0,5; 10 a 25 ×1; mais de 25 ×1,5",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/shared/Fishing/Bobber.lua getNibbleTime (getFishAbundance)",
+   "eps": []
+  },
   "pesca-equipamento": {
    "texto": "Pescar com vara precisa de vara, linha, anzol e isca; sem anzol não há mordida; sem isca só vem lixo",
    "build": "B42.21",
@@ -4810,13 +4946,28 @@
     "30"
    ]
   },
-  "pesca-hora-clima": {
-   "texto": "Morde mais no amanhecer (4h–6h) e no anoitecer (18h–20h) e na chuva (×1,2); neblina ou vento forte atrapalham (×0,8); frio forte reduz ainda mais (até ×0,25 abaixo de −10 °C)",
-   "build": "B42.22.2",
-   "fonte": "pindrop.gg how-to-fish (B42.22.2) + pindrop.gg skills/fishing (Bobber.lua) + build42guide.wiki (42.20)",
+  "pesca-espera": {
+   "texto": "Cardume × temperatura × clima × horário viram uma de 5 esperas até a mordida: 80% ou mais = a mais curta (500); 65–79% = 650; 40–64% = 1.000; abaixo de 40% = 1.500 (3× a mais curta); sem peixe = 2.000. Passou de 80%, não encurta mais: bônus de chuva ou horário só ajuda quando algo está abaixo do normal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/shared/Fishing/Bobber.lua getNibbleTime (nibbleChance → attractTimer)",
    "eps": [
-    "30"
+    "49"
    ]
+  },
+  "pesca-hora-clima": {
+   "texto": "Horário bom: das 4h às 6h59 e das 18h às 20h59 (×1,2). Chuva ×1,2; neblina ou vento forte ×0,8, e com neblina ou vento forte a chuva não conta",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/shared/Fishing/Bobber.lua getNibbleTime + media/lua/shared/Fishing/FishingUtils.lua getWeatherParams/getTimeParams (neblina ≥ 0,4, vento ≥ 0,5)",
+   "eps": [
+    "30",
+    "49"
+   ]
+  },
+  "pesca-janela": {
+   "texto": "Na janela de pesca, a linha \"Tempo\" (horário) aparece a partir de Pesca 2, \"Temperatura\" a partir de Pesca 4 e \"Tempo\" (clima) a partir de Pesca 6, como Bom / Normal / Ruim; antes disso, \"Desconhecido\". O clima só mostra Ruim com neblina (vento forte aparece Normal)",
+   "build": "B42.22",
+   "fonte": "media/lua/client/PZAPI/ui/organisms/FishWindow.lua + Translate/PTBR (Sandbox_TimeOptions, IGUI_Temperature, IGUI_ClimateControl_Weather, IGUI_health_Good, Sandbox_Normal, IGUI_Fishing_BadParam, Fluid_Unknown)",
+   "eps": []
   },
   "pesca-lancar": {
    "texto": "Lançar: perto da água, em posição de combate (mira), apontar o cursor nas ondulações; botão esquerdo lança e segurar o esquerdo recolhe",
@@ -4848,6 +4999,14 @@
    "fonte": "pindrop.gg/project-zomboid/guides/how-to-fish (B42.22.2) + pindrop.gg/project-zomboid/skills/fishing (tabela 0–10) + pzfans fishing guide B42",
    "eps": [
     "30"
+   ]
+  },
+  "pesca-temperatura": {
+   "texto": "Temperatura do ar: 15 a 29 °C ×1; 0 a 14 °C ou 30 a 39 °C ×0,75; entre −10 e 0 °C ou 40 °C ou mais ×0,5; −10 °C ou menos ×0,25",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/shared/Fishing/Bobber.lua getNibbleTime + media/lua/shared/Fishing/FishingUtils.lua getTemperatureParams",
+   "eps": [
+    "49"
    ]
   },
   "pesca-tensao-linha": {

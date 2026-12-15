@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
+import { jsonParaScript } from '@/lib/seguranca'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { CartaoGuia } from '@/componentes/landing/secoes'
+import { DiscussoesDoEpisodio } from '@/componentes/comunidade/discussoes-episodio'
 import { Jogo, Relogio, Seta } from '@/componentes/icones'
 import { LiteYoutube } from '@/componentes/lite-youtube'
 import { capaDe } from '@/lib/externos'
@@ -48,7 +50,7 @@ export default async function GuiaPagina({ params }: { params: Promise<{ slug: s
   }
   return (
     <article className="relative">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonParaScript(jsonLd) }} />
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(60%_100%_at_50%_0%,#1b2431,transparent)]" />
       <header className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-16">
         <nav aria-label="Trilha" className="text-sm text-apagado"><Link href="/guias" className="hover:text-osso">Guias</Link> <span aria-hidden>/</span></nav>
@@ -64,7 +66,7 @@ export default async function GuiaPagina({ params }: { params: Promise<{ slug: s
           <span className="inline-flex items-center gap-1.5"><Relogio className="size-4" />{g.minutos} min de leitura</span>
           <time dateTime={g.data}>{dataCurta(g.data)}</time>
         </div>
-        {ep?.youtube && <LiteYoutube id={ep.youtube} titulo={ep.titulo ?? ep.tema} vertical capa={capaDe(ep.nn, ep.youtube)} className="mx-auto mt-8 max-w-[18rem]" />}
+        {ep?.youtube && <LiteYoutube id={ep.youtube} titulo={ep.titulo ?? ep.tema} vertical capa={capaDe(ep.nn, ep.youtube)} className="mx-auto mt-8 max-w-[18rem]" prioridade sizes="(min-width: 20rem) 18rem, calc(100vw - 2rem)" />}
       </header>
 
       <div className="prosa mx-auto max-w-3xl px-4 pb-6 pt-8 sm:px-6">
@@ -80,6 +82,7 @@ export default async function GuiaPagina({ params }: { params: Promise<{ slug: s
           </div>
           <Link href={`/comunidade/novo?categoria=duvida${g.episodio ? `&episodio=${g.episodio}` : ''}`} className="botao botao-sangue mt-4 shrink-0 sm:mt-0">Perguntar <Seta /></Link>
         </div>
+        {g.episodio && <DiscussoesDoEpisodio nn={g.episodio} />}
         {outros.length > 0 && (
           <>
             <p className="hud mt-16 text-apagado">Leia também</p>
