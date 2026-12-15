@@ -29,3 +29,33 @@ Rodar um lote por vez, na pasta da main atualizada (Git Bash):
 - Outro `catalogo.bat` (ids `animacao.s_actiontositidle_*`, de outra sessão) e renders reabertos na stoic-spence: parados.
 - Prévias prontas em `stoic-spence-6edddd/projeto/out/catalogo`: 149 (animal 99, zumbi 16, animação 29, personagem 2, móvel 3) — não subidas.
 - Retomar: `bash fila-catalogo/rodar_fila.sh` (carcaças antes, se quiser).
+
+## Fila unificada (15/12 16:30) — este chat é o responsável pelo render do catálogo
+Juntadas as frentes de 15/12 (854 ids, branch `claude/catalogo-carcacas`, lista `projeto/catalogo/fila-render-2026-12-15.txt`). Fila em `fila-catalogo/`, 31 lotes, menor primeiro, 3482 itens:
+| lote | grupo | itens |
+|---|---|---|
+| 01 | modelo | 1 |
+| 02 | efeito.tracante | 8 |
+| 03 | som | 13 |
+| 04 | efeito.clarao (3 tiros à noite) | 18 |
+| 05 | tela.ui (folha jpg, sem GPU: `pipeline/pz/ui_folha.py`) | 22 |
+| 06 | animacao.* clipes de animais | 27 |
+| 07 | modelo.cabelo (busto) | 87 |
+| 08 | cadáveres (corpo 78 + esqueleto 12) | 90 |
+| 09–10 | efeito.marca (giro 360°) | 193 |
+| 11–13 | zumbi.traje (foto) | 409 |
+| 14–19 | objeto | 894 |
+| 20–31 | animação | 1720 |
+
+**Onde rodar:** os ids das frentes só existem em `claude/catalogo-carcacas` (commit 2f4699db; lotes 1–7 dela no LFS). Rodar num checkout dessa branch: `git fetch` → `git checkout claude/catalogo-carcacas` → `git pull` → `git lfs pull`, copiar `fila-catalogo/` para lá e `bash fila-catalogo/rodar_fila.sh`.
+- Essa branch tem conflito com a main (`grupos.json`, `catalogo.json`, `cena.js`, `pipeline/catalogo.py`): resolver na branch dela antes do PR (`catalogo.json` → regenerar).
+
+**Antes do render grande:** abrir 1 id de cada grupo novo em `catalogo.html?id=<id>` (cenas em `frentes15()`, `projeto/catalogo-prev.js`, nunca testadas).
+**Depois:** `python plataforma/scripts/catalogo_central.py --previas` (só prévias), `validar.py` 0 erro, CHANGELOG, commit, push, PR rascunho.
+**Não religar:** render da stoic-spence e `cadeia.sh` (refaziam o catálogo inteiro).
+
+**Fora da fila:**
+- FX.gibs: pedaços de sangue não aparecem na cena (investigar).
+- Texto espelhado na roupa: decidir com o Jose antes de mexer.
+- Cabelos: 87 itens × 92 malhas no doc do Jose (diferença não conferida).
+- Frentes não ligadas: sons/música, clima, avulsos.
