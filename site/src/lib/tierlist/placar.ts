@@ -44,3 +44,15 @@ export function comVotoLocal(votos: VotoTier[], meus: Record<string, { tier: Tie
   })
   return [...resto, ...locais]
 }
+
+/** placar do banco (sem nomes) com a mudança que a pessoa fez depois: tira o voto que o banco contou e põe o de agora. item -> tier */
+export function comMudanca(votos: VotoTier[], contado: Record<string, Tier | undefined>, agora: Record<string, Tier | undefined>): VotoTier[] {
+  const lista = [...votos]
+  for (const item of new Set([...Object.keys(contado), ...Object.keys(agora)])) {
+    const antes = contado[item], depois = agora[item]
+    if (antes === depois) continue
+    if (antes) { const i = lista.findIndex((v) => v.item === item && v.tier === antes); if (i >= 0) lista.splice(i, 1) }
+    if (depois) lista.push({ item, tier: depois, usuario: null, criadoEm: '' })
+  }
+  return lista
+}

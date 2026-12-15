@@ -4,6 +4,7 @@
 // Banco: migrações em site/supabase/migrations (aplicadas no projeto). Escrita só por função (RPC); o banco confere tudo.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { CONFIG, imagensNoR2 } from '@/config/publico'
+import { lerPlacar } from '../tierlist/ler-placar'
 import type { Imagem, Perfil } from './tipos'
 
 let sb: SupabaseClient | null = null
@@ -30,19 +31,20 @@ export async function usuarioLivre(usuario: string) {
   if (error) throw new Error(traduzir(error.message))
   return data === true
 }
-export async function criarContaSenha(usuario: string, email: string, senha: string) {
+export async function criarContaSenha(usuario: string, email: string, senha: string, captchaToken?: string) {
   if (!(await usuarioLivre(usuario))) throw new Error('Esse nome já tem dono. Tente outro.')
-  const { data, error } = await supabase().auth.signUp({ email: emailInterno(usuario), password: senha, options: { data: { usuario, email_contato: email.trim() } } })
+  const { data, error } = await supabase().auth.signUp({ email: emailInterno(usuario), password: senha, options: { captchaToken, data: { usuario, email_contato: email.trim() } } })
   if (error) throw new Error(erroLogin(error.message))
   if (!data.session) throw new Error('Conta criada, mas não deu para entrar agora. Tente entrar com o usuário e a senha.')
 }
-export async function entrarSenha(usuario: string, senha: string) {
-  const { error } = await supabase().auth.signInWithPassword({ email: emailInterno(usuario), password: senha })
+export async function entrarSenha(usuario: string, senha: string, captchaToken?: string) {
+  const { error } = await supabase().auth.signInWithPassword({ email: emailInterno(usuario), password: senha, options: { captchaToken } })
   if (error) throw new Error(erroLogin(error.message))
 }
 function erroLogin(m: string) {
   const x = m.toLowerCase()
   if (x.includes('invalid login')) return 'Usuário ou senha errados.'
+  if (x.includes('captcha')) return 'A verificação anti-robô falhou. Tente de novo.'
   if (x.includes('already registered') || x.includes('usuario_em_uso') || x.includes('database error saving')) return 'Esse nome já tem dono. Tente outro.'
   if (x.includes('password') && (x.includes('least') || x.includes('weak') || x.includes('short'))) return `A senha precisa de pelo menos ${SENHA_MIN} caracteres.`
   if (x.includes('rate limit') || x.includes('too many')) return 'Muitas tentativas seguidas. Espere uns minutos e tente de novo.'
@@ -51,7 +53,7 @@ function erroLogin(m: string) {
 
 export async function definirUsuario(usuario: string) {
   const { error } = await supabase().rpc('definir_usuario', { novo: usuario })
-  if (error) throw new Error(error.message.includes('duplicate') ? 'Esse nome já tem dono. Tente outro.' : error.message)
+  if (error) throw new Error(/duplicate|usuario_em_uso/.test(error.message) ? 'Esse nome já tem dono ou é reservado. Tente outro.' : traduzir(error.message))
 }
 
 export interface NovoTopico { categoria: string; titulo: string; corpo: string; imagens: Imagem[]; build: string | null; dia: number | null; episodio: string | null }
@@ -73,7 +75,7 @@ export async function marcarMelhor(comentario: string) {
   const { error } = await supabase().rpc('marcar_melhor', { p_comentario: comentario })
   if (error) throw new Error(traduzir(error.message))
 }
-/** alvo: 't:<id>' tópico, 'c:<id>' resposta */
+/** alvo: 't:<id>' tópico, 'c:<id>' resposta, 'm:<id>' chat, 'tl:<slug>' sugestão de tierlist, 'tc:<id>' comentário de tierlist */
 export async function denunciar(alvo: string, motivo: string) {
   const { error } = await supabase().rpc('denunciar', { p_alvo: alvo, p_motivo: motivo })
   if (error) throw new Error(traduzir(error.message))
@@ -99,15 +101,28 @@ export async function editarPerfil(nome: string, bio: string) {
   const { error } = await supabase().rpc('editar_perfil', { p_nome: nome, p_bio: bio })
   if (error) throw new Error(traduzir(error.message))
 }
-/** LGPD: apaga login, perfil e votos; posts ficam como "[conta apagada]". */
+/** arquivos da pasta da pessoa no Storage (o banco não apaga arquivo: tem que ser pela API) */
+async function apagarMinhasImagens() {
+  const uid = (await supabase().auth.getSession()).data.session?.user.id
+  if (!uid) return
+  const pasta = supabase().storage.from('imagens')
+  for (let volta = 0; volta < 100; volta++) {
+    const { data, error } = await pasta.list(uid, { limit: 100 })
+    if (!error && !data?.length) return
+    const r = error ? null : await pasta.remove(data!.map((a) => `${uid}/${a.name}`))
+    if (error || r?.error || !r?.data?.length) throw new Error('Não deu para apagar suas imagens agora. Tente de novo.')
+  }
+}
+/** LGPD: apaga imagens, login, perfil e votos; posts ficam como "[conta apagada]". */
 export async function apagarConta() {
+  await apagarMinhasImagens()
   const { error } = await supabase().rpc('apagar_conta')
   if (error) throw new Error(traduzir(error.message))
   await supabase().auth.signOut().catch(() => {})
 }
 
 // ---------- sino ----------
-export interface Notificacao { id: number; tipo: 'resposta' | 'melhor' | 'mencao' | 'moderacao'; lida: boolean; criado_em: string; topico: string | null; titulo: string | null; comentario: string | null; de: string | null; texto: string | null }
+export interface Notificacao { id: number; tipo: 'resposta' | 'melhor' | 'mencao' | 'moderacao'; lida: boolean; criado_em: string; topico: string | null; titulo: string | null; comentario: string | null; de: string | null; texto: string | null; tierlist?: string | null }
 export async function notificacoes(): Promise<Notificacao[]> {
   const { data } = await supabase().rpc('minhas_notificacoes', { p_limite: 30 })
   return (data ?? []) as Notificacao[]
@@ -175,7 +190,7 @@ export async function subirImagem(arquivo: Blob, alt: string, w: number, h: numb
     if (!uid) throw new Error('Entre de novo para enviar imagens.')
     const caminho = `${uid}/${crypto.randomUUID()}.webp`
     const { error } = await supabase().storage.from('imagens').upload(caminho, arquivo, { contentType: 'image/webp', cacheControl: '31536000', upsert: false })
-    if (error) throw new Error(error.message.includes('size') ? 'Imagem grande demais.' : 'A conexão caiu como a energia no dia 7. Tente de novo.')
+    if (error) throw new Error(error.message.includes('size') ? 'Imagem grande demais.' : /row-level|policy/i.test(error.message) ? 'Não deu para enviar: limite de 60 imagens por dia, Comunidade em pausa ou conta suspensa.' : 'A conexão caiu como a energia no dia 7. Tente de novo.')
     return { url: supabase().storage.from('imagens').getPublicUrl(caminho).data.publicUrl, alt, w, h }
   }
   const r = await fetch('/api/imagens', { method: 'POST', body: arquivo, headers: { 'content-type': 'image/webp', authorization: `Bearer ${data.session?.access_token ?? ''}` } })
@@ -203,6 +218,10 @@ export function traduzir(m: string) {
   if (m.includes('usuario_inexistente')) return 'Não existe conta com esse nome.'
   if (m.includes('texto_invalido')) return 'Texto curto ou longo demais (3 a 500 caracteres).'
   if (m.includes('ajuste_invalido')) return 'Valor inválido para esse ajuste.'
+  if (m.includes('alvo_invalido')) return 'Isso não existe mais ou não dá para fazer aqui.'
+  if (m.includes('tierlist_inexistente')) return 'Essa tierlist não está mais no ar.'
+  if (m.includes('nivel_maximo')) return 'Esse comentário não aceita mais resposta.'
+  if (m.includes('sem_conta')) return 'Entre na sua conta primeiro.'
   if (m.includes('acao_invalida')) return 'Ação inválida.'
   if (m.includes('avaliar_si')) return 'Você não pode avaliar a si mesmo.'
   if (m.includes('avaliar_conta_nova')) return 'Contas com menos de 1 dia ainda não avaliam outros sobreviventes.'
@@ -217,12 +236,22 @@ export function traduzir(m: string) {
 
 /** Sessão do Supabase -> conta na tela (o resto do site lê a conta do estado em local.ts). */
 export async function sincronizarConta(): Promise<import('./tipos').Perfil | null> {
-  const { data } = await supabase().auth.getSession()
+  const { data, error: e1 } = await supabase().auth.getSession()
+  if (e1) throw e1 // sem rede não é "sem conta"
   const uid = data.session?.user.id
   if (!uid) return null
-  const { data: p } = await supabase().from('perfis').select('usuario,nome,avatar_url,bio,papel,criado_em').eq('id', uid).maybeSingle()
+  const { data: p, error } = await supabase().from('perfis').select('usuario,nome,avatar_url,bio,papel,criado_em').eq('id', uid).maybeSingle()
+  if (error) throw error
   if (!p) return null
   return { usuario: p.usuario ?? '', nome: p.nome ?? '', avatar: p.avatar_url, bio: p.bio ?? '', papel: p.papel, criadoEm: p.criado_em }
+}
+/** como os votos da pessoa aparecem. Antes da migração 20261215160000 a função não existe: lê a coluna. */
+export async function minhaVisibilidade(): Promise<import('../tierlist/tipos').Visibilidade> {
+  const r = await supabase().rpc('minha_visibilidade')
+  if (!r.error) return r.data ?? 'perguntar'
+  const uid = (await supabase().auth.getSession()).data.session?.user.id
+  const { data } = await supabase().from('perfis').select('voto_visibilidade').eq('id', uid ?? '').maybeSingle()
+  return data?.voto_visibilidade ?? 'perguntar'
 }
 /** Brabos que a pessoa já deu (o contador do servidor já conta com eles): 't:<id>', 'c:<id>', 'tl:<slug>', 'tc:<id>' */
 export async function meusBrabos(): Promise<Record<string, true>> {
@@ -263,6 +292,8 @@ export async function votantes(tierlist: string) {
   const { data } = await supabase().from('tierlist_votantes').select('item,tier,usuario,criado_em').eq('tierlist', tierlist)
   return (data ?? []) as { item: string; tier: TierRpc; usuario: string; criado_em: string }[]
 }
+/** placar de agora (a página vem do cache e pode ainda não contar o voto da pessoa) */
+export const placarAgora = (tierlist: string) => lerPlacar(supabase(), tierlist)
 export async function meusVotos(tierlist: string) {
   const { data } = await supabase().from('tierlist_votos').select('item,tier,anonimo').eq('tierlist', tierlist)
   return (data ?? []) as { item: string; tier: TierRpc; anonimo: boolean }[]

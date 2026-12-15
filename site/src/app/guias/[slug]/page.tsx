@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { jsonParaScript } from '@/lib/seguranca'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { CartaoGuia } from '@/componentes/landing/secoes'
@@ -49,7 +50,7 @@ export default async function GuiaPagina({ params }: { params: Promise<{ slug: s
   }
   return (
     <article className="relative">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonParaScript(jsonLd) }} />
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(60%_100%_at_50%_0%,#1b2431,transparent)]" />
       <header className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-16">
         <nav aria-label="Trilha" className="text-sm text-apagado"><Link href="/guias" className="hover:text-osso">Guias</Link> <span aria-hidden>/</span></nav>
