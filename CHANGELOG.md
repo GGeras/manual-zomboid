@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-15 · bruno (Claude) · Central: prévia nova sobe com a data do render no caminho (`<id>-<hash>-AAAAMMDDHHMM.<ext>`, `catalogo_central.py --previas`), referência para conflito de versão de motor/script. Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · Fila única de prévias do catálogo revisada contra a Central: 3459 itens em 33 lotes (main + frentes 15/12, 2 prévias de versão velha, 25 reaproveitadas da stoic-spence), `fila-catalogo/LEIA.md`. Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · Fila de prévias do catálogo: render do catálogo inteiro (stoic-spence, ~26 h) parado; 2628 itens sem prévia na Central em 20 lotes (`fila-catalogo/`, `rodar_fila.sh`), anotação em `renders-pendentes.md`. Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · Sandbox, animais e corpo: 38 animais podres, 75 esqueletos e 9 sem cabeça passam a se colocar (malha e textura do jogo `A_<esp>podre/skel/headless`, pose final parada do `<esp>_dead`; `catalogo.py`, `cena.js`, `figuras.js`); `animacao.cow_onhook` vira pose de animal; `M_body`/`F_body` saem do painel da Sandbox (é a pele sob a roupa, já vestida pelo personagem). Por quê: Bruno (catálogo é para a Sandbox).
