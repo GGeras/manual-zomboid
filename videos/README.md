@@ -33,3 +33,4 @@ Só os **finais** entram nesta tabela.
 | bases-01-quartel-rosewood | final | | |
 | referência: estilo de animação | — | | |
 | referência: Bases 01 (padrão gravado) | — | | |
+| ep49-pesca-chuva | final | GitHub Release `ep49-final` (rascunho) | |
