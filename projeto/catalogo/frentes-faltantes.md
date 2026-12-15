@@ -75,3 +75,22 @@ Ficam de fora: livros, revistas, tintas e maquiagem. Móveis do jogo (329 itens 
 | **Clima do jogo** | vento, tempestade, incêndio | 12 (sem os 3) | cena de clima e de fogo |
 | **Vídeos das cidades** | 115 `.bik` em `media/videos` | 0 | só referência de lugar; conferir se dá para usar |
 | **Rádio e TV** | `media/radio/RadioData.xml` | 0 | é fato, não elemento: vai por `info-validada/`, não pelo catálogo |
+
+## Estado em 15/12 (fim da sessão): o que ficou por fazer
+Feito e ligado ao catálogo (com prévia): clipes de zumbi (165) e do sobrevivente (1554) em lotes sob demanda (`assets/pz/clips`, `PZ.addClips`, `add_clips_lote.py`).
+
+Script e arquivos prontos, **sem conferência e sem ligação** (não aparecem no catálogo nem entram em cena):
+| Frente | Script | Saída | Falta |
+|---|---|---|---|
+| Clipes de animais (27) | `add_clips_animais.py` | `clips/a_*.js`, `_index_animais.js` | `pz.js` ler o 2º índice; `catalogo.py` criar `animacao.*`; prévia |
+| Cadáveres e carcaças | `add_carcacas.py` | `itens/Carcaca.js` | conferir; `catalogo.py` (`objeto.corpo_*`); cena |
+| Ferimento, curativo, sangue | `add_marcas.py` | `assets/pz/marcas`, `extra/marcas.js` | conferir; ligar no `pz.js`; item `efeito.marca_*` |
+| Zumbis por traje | `add_zumbis.py` | `assets/pz/zumbis`, `extra/zumbis.js` | conferir quantos montam; `zumbi.*` no catálogo |
+| Cabelos e barbas | `add_cabelos.py` | `itens/Cabelo.js`, `pz/cabelos.js` | conferente não rodou; `pz.js` aceitar o estilo; `modelo.cabelo_*` |
+| Clarão, traçante, pedaços de sangue | `add_fx.py` | `itens/Fx.js`, `pz/fx`, `extra/fx.js` | conferir; `efeito.*` no catálogo e em `IDS` |
+| Objetos avulsos, mapa dobrado, maquiagem | `add_avulsos.py`, `add_itens.py` (mudado) | `itens/Avulso.js`, `Appearance.js`, `Cartography.js` + lotes mexidos | conferir tamanho/eixo (`checar_itens.py`); armas na mão, IsoObject e veículos não confirmados |
+| Interface | `add_ui.py` | `assets/ui-jogo/<tela>` | inventário escrito; itens `tela.*` |
+| Música e sons | `add_musica.py`, `add_sons_lote.py`, `fsbbank.py` | `assets/musica-jogo`, `assets/sfx` | conferir duplicados; `som.*`/`musica.*` |
+| Clima: vento, tempestade, incêndio | `add_clima.py` | `assets/clima`, `extra/clima2.js` | conferir; ligar em `cenarios.js`, `IDS`, `catalogo.py` |
+
+Também falta: tirar as páginas `teste_*.html/js` depois de ligar cada frente; marcar as etapas em `buscar_todos.py`; mapas (pausado pelo Bruno).
