@@ -74,9 +74,10 @@
   "gancho": "Um pacote de semente de repolho rende cinco quadrados. Bem usado, ele nunca acaba.",
   "pontos": [
    "Ler o pacote mostra água, tempo e época no menu de plantar",
-   "Repolho: água 80, plantio de fevereiro a julho; março e maio podem render mais",
+   "Com Agricultura 6, a ficha aparece sem ler o pacote",
+   "Repolho: água 80, plantio de fevereiro a julho; março e maio podem render mais, julho é arriscado",
    "Abrir dá 5 sementes e o pacote vazio; cada quadrado gasta 1",
-   "Cada pé dá 2 a 4 repolhos; com saúde alta, até 9",
+   "Cada pé dá 2 a 4 repolhos; com saúde alta, até 9 (pulgões e lesmas tiram)",
    "Colhido florescendo, cada pé devolve no mínimo 1 semente: 5 pés pagam o pacote",
    "Passou do florescer, apodrece",
    "5 sementes + pacote vazio = pacote de novo; semente não estraga",
@@ -90,7 +91,7 @@
    "survivalgame"
   ]
  },
- "roteiro": "Um pacote de semente de repolho rende cinco quadrados. Bem usado, ele nunca acaba. Antes de abrir, lê o pacote: ele libera água, tempo e época no menu de plantar. Repolho pede água oitenta e se planta de fevereiro a julho; março e maio podem render mais. Abriu: cinco sementes e o pacote vazio. Cada quadrado gasta uma. E repolho não se planta com a comida: só com a semente dele. Cada pé dá de dois a quatro repolhos. Com saúde alta, até nove: um pacote vira dezenas. Agora o segredo: deixa o pé florescer antes de colher. Vem o repolho e no mínimo uma semente por pé. Cinco pés pagam o pacote. Só não demora: passou do florescer, apodrece. Cinco sementes e o pacote vazio viram pacote de novo. E semente não estraga. E o repolho ainda aguenta o inverno ao ar livre. Manda pra quem joga o pacote vazio fora.",
+ "roteiro": "Um pacote de semente de repolho rende cinco quadrados. Bem usado, ele nunca acaba. Antes de abrir, lê o pacote: ele libera água, tempo e época no menu de plantar. Com Agricultura seis, nem precisa. Repolho pede água oitenta e se planta de fevereiro a julho. Março e maio podem render mais; julho é arriscado. Abriu: cinco sementes e o pacote vazio. Cada quadrado gasta uma. E repolho não se planta com a comida: só com a semente dele. Cada pé dá de dois a quatro repolhos. Com saúde alta, até nove: um pacote vira dezenas. Pulgões e lesmas tiram da conta. Agora o segredo: deixa o pé florescer antes de colher. Vem o repolho e no mínimo uma semente por pé. Cinco pés pagam o pacote. Só não demora: passou do florescer, apodrece. Cinco sementes e o pacote vazio viram pacote de novo. E semente não estraga. E o repolho ainda aguenta o inverno ao ar livre. Manda pra quem joga o pacote vazio fora.",
  "fatos": [
   "sem-pacote",
   "sem-uma",

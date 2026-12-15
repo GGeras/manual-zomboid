@@ -5,11 +5,11 @@
 const LAB = 'PROJECT ZOMBOID · <b>SEMENTES</b>';
 const TXT = [
   "Um pacote de semente de repolho rende cinco quadrados. Bem usado, ele nunca acaba.",
-  "Antes de abrir, lê o pacote: ele libera água, tempo e época no menu de plantar.",
-  "Repolho pede água oitenta e se planta de fevereiro a julho; março e maio podem render mais.",
+  "Antes de abrir, lê o pacote: ele libera água, tempo e época no menu de plantar. Com Agricultura seis, nem precisa.",
+  "Repolho pede água oitenta e se planta de fevereiro a julho. Março e maio podem render mais; julho é arriscado.",
   "Abriu: cinco sementes e o pacote vazio. Cada quadrado gasta uma.",
   "E repolho não se planta com a comida: só com a semente dele.",
-  "Cada pé dá de dois a quatro repolhos. Com saúde alta, até nove: um pacote vira dezenas.",
+  "Cada pé dá de dois a quatro repolhos. Com saúde alta, até nove: um pacote vira dezenas. Pulgões e lesmas tiram da conta.",
   "Agora o segredo: deixa o pé florescer antes de colher.",
   "Vem o repolho e no mínimo uma semente por pé. Cinco pés pagam o pacote.",
   "Só não demora: passou do florescer, apodrece.",
@@ -54,13 +54,17 @@ window.EP = {
     // 1 (B, sem-ficha): ler o pacote libera a ficha da planta
     const m1a = Q.fila(1, [{ n: PAC, lab: 'LER', val: Q.SIM, cor: V, borda: V, at: na(1, 'lê o pacote') }], Q.TOPO, 220);
     const m1b = Q.linha(1, 'ÁGUA · TEMPO · ÉPOCA', na(1, 'água'), Q.TOPO + 210, V);
-    Q.esconde([...m1a, m1b], fr(2, 0));
+    Q.esconde(m1a, na(1, 'Com Agricultura') - 1);
+    const m1c = Q.linha(1, 'AGRICULTURA 6 = JÁ MOSTRA', na(1, 'Com Agricultura'), Q.TOPO + 90, A);
+    Q.esconde([m1b, m1c], fr(2, 0));
     // 2 (B, rep-agua, agr-mes-repolho-cenoura, rep-meses)
     const m2a = contaLinha(2, 'ÁGUA ', 0, 80, '', na(2, 'oitenta'), Q.TOPO);
     const m2b = Q.linha(2, 'PLANTIO: FEV → JUL', na(2, 'fevereiro'), Q.TOPO + 90, V);
-    const m2c = Q.linha(2, 'MAR · MAI = CHANCE DE MAIS', na(2, 'março'), Q.TOPO + 180, A);
-    Q.esconde(m2a, na(2, 'março') - 1);
-    Q.esconde([m2b, m2c], fr(3, 0));
+    const m2c = Q.linha(2, 'MAR · MAI = CHANCE DE MAIS', na(2, 'Março'), Q.TOPO + 180, A);
+    Q.esconde(m2a, na(2, 'Março') - 1);
+    Q.esconde(m2b, na(2, 'julho é') - 1);
+    const m2d = Q.linha(2, 'JUL = ARRISCADO', na(2, 'julho é'), Q.TOPO + 90, R);
+    Q.esconde([m2c, m2d], fr(3, 0));
     // 3 (sem-pacote, sem-uma): variações (repolho, cenoura, batata contando até 5) → 1 PACOTE = 5 QUADRADOS
     const CEN = 'Item_Seeds_Carrot', BAT = 'Item_Seeds_Potato';
     const s3 = na(3, 'cinco sementes');
@@ -78,7 +82,8 @@ window.EP = {
       { n: REP, lab: 'SAÚDE ALTA', val: '9', de: 4, ate: 9, fmt: n, fr: 14, cor: V, borda: V, at: na(5, 'Com saúde') }], Q.TOPO, 260);
     Q.esconde(m5, na(5, 'um pacote') - 1);
     const m5b = contaLinha(5, '1 PACOTE = ATÉ ', 5, 45, ' REPOLHOS', na(5, 'um pacote'), Q.TOPO + 40);
-    Q.esconde(m5b, fr(6, 0));
+    const m5c = Q.linha(5, 'PULGÕES · LESMAS = MENOS', na(5, 'Pulgões'), Q.TOPO + 130, R);
+    Q.esconde([m5b, m5c], fr(6, 0));
     // 6: sem modal (seta no mundo sobre o quadrado florescendo, no ep48.js)
     // 7 (B, sem-paga): repolho + ≥1 semente por pé → 5 pés = 1 pacote ✓
     const m7 = Q.fila(7, [{ n: REP, lab: '', at: na(7, 'o repolho') }, { s: '+', at: na(7, 'uma semente') - 2 },
