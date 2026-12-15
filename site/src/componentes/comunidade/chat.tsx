@@ -134,7 +134,7 @@ export function Chat({ sala }: { sala: Sala }) {
   const info = SALAS.find((s) => s.id === sala)!
 
   return (
-    <div className="mx-auto max-w-5xl px-3 py-6 sm:px-6 lg:py-8">
+    <div className="mx-auto max-w-5xl px-3 py-4 sm:px-6 sm:py-6 lg:py-8">
       <nav aria-label="Caminho" className="text-sm text-apagado"><Link href="/comunidade" className="hover:text-osso">← Comunidade</Link></nav>
       <header className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -160,7 +160,7 @@ export function Chat({ sala }: { sala: Sala }) {
       </nav>
 
       <section aria-label={`Mensagens da sala ${info.nome}`} className="relative mt-4 overflow-hidden rounded-2xl border border-borda bg-chao">
-        <div ref={caixa} onScroll={rolou} className="h-[min(62dvh,40rem)] overflow-y-auto overscroll-contain px-2 py-3 sm:px-4">
+        <div ref={caixa} onScroll={rolou} className="h-[max(15rem,calc(100dvh-var(--nav-inferior)-env(safe-area-inset-bottom)-27rem))] overflow-y-auto sm:h-[min(62dvh,40rem)] overscroll-contain px-2 py-3 sm:px-4">
           {!comunidadeAtiva && <Centro>O chat abre junto com a Comunidade.</Centro>}
           {erro && <Centro>{erro}</Centro>}
           {comunidadeAtiva && !erro && lista === null && <Centro>Sintonizando o rádio…</Centro>}
@@ -187,7 +187,7 @@ export function Chat({ sala }: { sala: Sala }) {
       ) : !conta ? (
         <button type="button" onClick={() => setEntrar(true)} disabled={!comunidadeAtiva}
           className="mt-3 flex w-full items-center justify-between gap-3 rounded-2xl border border-borda bg-chao px-4 py-3.5 text-left text-sm text-apagado hover:border-white/25 hover:text-osso">
-          Entre ou crie sua conta para falar no chat <span className="botao botao-sangue !min-h-[2.4rem] !px-4">Entrar</span>
+          <span>Ler é livre. <span className="text-osso-2">Para falar, entre ou crie sua conta</span> (só um @ e uma senha).</span> <span className="botao botao-sangue !min-h-[2.4rem] !px-4">Entrar</span>
         </button>
       ) : (
         <form onSubmit={enviar} className="mt-3">
