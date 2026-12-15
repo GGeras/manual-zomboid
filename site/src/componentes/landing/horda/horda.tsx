@@ -17,6 +17,7 @@ export function Horda({ topicos }: { topicos: TopicoHorda[] }) {
   const placas = useRef<(HTMLAnchorElement | null)[]>([])
   const [modo, setModo] = useState<'estatico' | 'carregando' | '3d'>('estatico')
   const [mirado, setMirado] = useState<number | null>(null)
+  const focoPlaca = useRef(-1) // placa com o foco do teclado na troca cartões -> 3D (o nav é trocado inteiro: devolve o foco)
   const router = useRouter()
 
   useEffect(() => {
@@ -37,19 +38,29 @@ export function Horda({ topicos }: { topicos: TopicoHorda[] }) {
         ctrl = await iniciarHorda({
           canvas: c, placas: placas.current, horda: leve ? 2 : 4, leve, tamanhoPacote: ABERTURA.bytes, aoProgresso: preloaderProgresso,
           topicos: topicos.map((t) => ({ modelo: t.modelo, casa: retrato ? t.casaRetrato : t.casa })),
-          aoPronto: () => { if (!vivo) return; setModo('3d'); document.getElementById('abertura')?.setAttribute('data-horda', ''); preloaderFechar() },
+          aoPronto: () => { if (!vivo) return; focoPlaca.current = placas.current.findIndex((p) => p && p === document.activeElement); setModo('3d'); document.getElementById('abertura')?.setAttribute('data-horda', ''); preloaderFechar() },
           aoMirar: (i) => setMirado(i),
           aoAbrir: (i) => { const t = topicos[i]; if (t.externo) window.open(t.href, '_blank', 'noopener'); else router.push(t.href) },
         })
         if (!vivo) ctrl.destruir()
       } catch { if (vivo) setModo('estatico'); preloaderFechar(0) }
     }
-    // com o preloader na tela, carrega já (é para isso que ele existe); sem ele (navegação dentro do site), espera a página aparecer
-    const comPreloader = document.getElementById('preloader')?.dataset.estado === 'carregando'
+    // com o preloader na tela, carrega já (é para isso que ele existe); sem ele (navegação dentro do site), espera a página aparecer.
+    // Celular/aparelho fraco: o preloader sai logo e a rua carrega depois da página aparecer (a noite estática e os cartões ficam
+    // na tela enquanto isso; plataforma/site.md: "Carrega depois da página aparecer").
+    if (leve) preloaderFechar(300)
+    const comPreloader = !leve && document.getElementById('preloader')?.dataset.estado === 'carregando'
     const ric = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback
     const id = comPreloader ? window.setTimeout(iniciar, 0) : ric ? ric(iniciar, { timeout: 2500 }) : window.setTimeout(iniciar, 1200)
     return () => { vivo = false; if (comPreloader || !ric) clearTimeout(id); ctrl?.destruir(); soltar() }
   }, [topicos, router])
+
+  // depois da troca cartões -> 3D, o foco volta para a mesma placa (quem navega pelo teclado não perde o lugar)
+  useEffect(() => {
+    const i = focoPlaca.current; if (modo !== '3d' || i < 0) return
+    focoPlaca.current = -1
+    placas.current[i]?.focus({ preventScroll: true })
+  }, [modo])
 
   const tres = modo === '3d'
   return (

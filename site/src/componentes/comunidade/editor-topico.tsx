@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { comunidadeAtiva } from '@/config/publico'
 import { BUILDS, CATEGORIAS_POSTAVEIS as CATEGORIAS } from '@/lib/comunidade/categorias'
-import type { ImagemPronta } from '@/lib/comunidade/imagens'
+import { subirMini, subirTodas, type ImagemPronta } from '@/lib/comunidade/imagens'
 import { ErroEspaco, mudar, novoId, USUARIO_OK, useConta, useLocal } from '@/lib/comunidade/local'
 import type { Topico } from '@/lib/comunidade/tipos'
 import { apagarRascunho, lerRascunho, useRascunho } from '@/lib/comunidade/rascunho'
@@ -35,6 +35,10 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
   const [usuario, setUsuario] = useState('')
   const precisaUsuario = Boolean(conta && !conta.usuario) // modo real: o nome é pedido uma vez, no 1º post
   const ponte = useRef<((a: File[]) => void) | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  // entrou pelo modal: publica assim que a conta chegar na tela
+  const [publicarDepois, setPublicarDepois] = useState(false)
+  useEffect(() => { if (publicarDepois && conta) { setPublicarDepois(false); formRef.current?.requestSubmit() } }, [publicarDepois, conta])
 
   // rascunho: se a página fechar (ou o login redirecionar), o texto volta
   const [voltou, setVoltou] = useState(false)
@@ -49,21 +53,44 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
   const salvoEm = useRascunho<Rascunho>(RASCUNHO, { titulo, corpo, categoria, build, dia, episodio }, (r) => !r.titulo.trim() && !r.corpo.trim())
   function descartar() { apagarRascunho(RASCUNHO); setTitulo(''); setCorpo(''); setBuild(''); setDia(''); setVoltou(false) }
 
-  const faltando = !categoria ? 'Escolha uma categoria.' : titulo.trim().length < 5 ? 'Dê um título (pelo menos 5 letras).' : imagens.some((i) => !i.alt.trim()) ? 'Descreva cada imagem (texto alternativo).' : null
+  // o que falta e qual campo recebe o foco (o primeiro inválido)
+  const falta: { campo: 'categoria' | 'titulo' | 'alt'; texto: string } | null = !categoria ? { campo: 'categoria', texto: 'Escolha uma categoria.' }
+    : titulo.trim().length < 5 ? { campo: 'titulo', texto: 'Dê um título (pelo menos 5 letras).' }
+    : imagens.some((i) => !i.alt.trim()) ? { campo: 'alt', texto: 'Descreva cada imagem (texto alternativo).' } : null
+  const [invalido, setInvalido] = useState<'categoria' | 'titulo' | 'alt' | 'usuario' | null>(null)
+  const [progresso, setProgresso] = useState<string | null>(null)
+  function focar(campo: 'categoria' | 'titulo' | 'alt' | 'usuario') {
+    const el = campo === 'categoria' ? document.querySelector<HTMLInputElement>('input[name="categoria"]')
+      : campo === 'titulo' ? document.getElementById('titulo')
+      : campo === 'usuario' ? document.getElementById('novo-usuario')
+      : [...document.querySelectorAll<HTMLInputElement>('input[data-alt]')].find((i) => !i.value.trim()) ?? null
+    el?.focus()
+  }
 
   async function publicar(e: React.FormEvent) {
     e.preventDefault()
-    if (faltando) return setErro(faltando)
+    if (falta) { setErro(falta.texto); setInvalido(falta.campo); focar(falta.campo); return }
     if (!conta) return setEntrar(true)
-    if (precisaUsuario && !USUARIO_OK.test(usuario)) return setErro('Escolha um nome de usuário: 3 a 20 letras minúsculas, números ou _.')
-    setErro(null); setEnviando(true)
+    if (precisaUsuario && !USUARIO_OK.test(usuario)) { setErro('Escolha um nome de usuário: 3 a 20 letras, números ou _.'); setInvalido('usuario'); focar('usuario'); return }
+    setErro(null); setInvalido(null); setEnviando(true)
     const campos = { categoria, titulo: titulo.trim(), corpo: corpo.trim(), build: build || null, dia: dia ? Number(dia) : null, episodio: episodio || null }
     try {
       let id: string
       if (comunidadeAtiva) {
         const real = await import('@/lib/comunidade/cliente-real')
         if (precisaUsuario) { await real.definirUsuario(usuario); mudar((s) => ({ ...s, conta: s.conta && { ...s.conta, usuario } })) }
-        const subidas = await Promise.all(imagens.map((i) => real.subirImagem(i.blob, i.alt.trim(), i.w, i.h)))
+        // uma por vez, com "k/n"; as que já subiram numa tentativa que falhou não sobem de novo
+        const subidas = await subirTodas(imagens, real.subirImagem, 'Imagem do tópico',
+          (img, s) => setImagens((l) => l.map((x) => (x === img ? { ...x, subida: s } : x))),
+          (k, n) => setProgresso(`Enviando imagem ${k}/${n}…`))
+        // miniatura da 1ª imagem (a que o feed mostra): o feed baixa ~100 KB em vez da original de até 4 MB
+        const primeira = imagens[0]
+        if (primeira && subidas[0]) {
+          const mini = primeira.mini !== undefined ? primeira.mini : await subirMini(primeira, real.subirImagem)
+          if (primeira.mini === undefined) setImagens((l) => l.map((x) => (x === primeira ? { ...x, mini } : x)))
+          if (mini) subidas[0] = { ...subidas[0], mini }
+        }
+        setProgresso('Publicando…')
         id = await real.criarTopico({ ...campos, imagens: subidas })
       } else {
         id = novoId()
@@ -73,20 +100,20 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
       apagarRascunho(RASCUNHO)
       router.push(`/comunidade/t/${id}`)
     } catch (x) {
-      setEnviando(false)
+      setEnviando(false); setProgresso(null)
       setErro(x instanceof ErroEspaco ? 'O navegador guarda pouco. Tente com menos imagens.' : (x as Error).message || 'A conexão caiu como a energia no dia 7. Tente de novo.')
     }
   }
 
   return (
-    <form onSubmit={publicar} noValidate className="grid gap-6">
-      <fieldset>
+    <form ref={formRef} onSubmit={publicar} noValidate className="grid gap-6">
+      <fieldset aria-invalid={invalido === 'categoria' || undefined} aria-describedby={invalido === 'categoria' ? 'editor-erro' : undefined}>
         <legend className="mb-3 text-sm font-bold">Categoria <span className="text-sangue">*</span></legend>
         <div className="flex flex-wrap gap-2">
           {CATEGORIAS.map((c) => (
-            <label key={c.slug} className={cx('flex cursor-pointer items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold transition-all has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-alerta', categoria === c.slug ? 'text-noite' : 'border-white/12 text-osso-2 hover:border-white/30')}
+            <label key={c.slug} className={cx('flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold sm:min-h-0 transition-all has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-alerta', categoria === c.slug ? 'text-noite' : 'border-white/12 text-osso-2 hover:border-white/30')}
               style={categoria === c.slug ? { background: c.cor, borderColor: c.cor } : undefined}>
-              <input type="radio" name="categoria" value={c.slug} checked={categoria === c.slug} onChange={() => setCategoria(c.slug)} className="sr-only" />
+              <input type="radio" name="categoria" value={c.slug} checked={categoria === c.slug} onChange={() => { setCategoria(c.slug); if (invalido === 'categoria') setInvalido(null) }} className="sr-only" />
               <Jogo nome={c.icone} tamanho={16} className="size-4" />{c.nome}
             </label>
           ))}
@@ -98,13 +125,14 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
           <label htmlFor="titulo" className="text-sm font-bold">Título <span className="text-sangue">*</span></label>
           <span className={cx('font-mono text-xs', titulo.length > MAX_TITULO - 15 ? 'text-alerta' : 'text-apagado')}>{titulo.length}/{MAX_TITULO}</span>
         </div>
-        <input id="titulo" value={titulo} onChange={(e) => setTitulo(e.target.value.slice(0, MAX_TITULO))} required autoComplete="off" placeholder={categoria === 'duvida' ? 'Ex.: Por que meu personagem não dorme?' : categoria === 'como-morri' ? 'Ex.: Fui pegar comida e esqueci a porta aberta' : 'Do que se trata?'} className="campo text-lg font-semibold" />
+        <input id="titulo" value={titulo} onChange={(e) => { setTitulo(e.target.value.slice(0, MAX_TITULO)); if (invalido === 'titulo') setInvalido(null) }} required
+          aria-invalid={invalido === 'titulo' || undefined} aria-describedby={invalido === 'titulo' ? 'editor-erro' : undefined} autoComplete="off" placeholder={categoria === 'duvida' ? 'Ex.: Por que meu personagem não dorme?' : categoria === 'como-morri' ? 'Ex.: Fui pegar comida e esqueci a porta aberta' : 'Do que se trata?'} className="campo text-lg font-semibold" />
       </div>
 
       <div>
         <p className="mb-2 text-sm font-bold">Texto e imagens</p>
         <CampoTexto id="corpo" rotulo="Texto do tópico" valor={corpo} setValor={setCorpo} ponte={ponte} placeholder="Conte tudo. Cole o print direto aqui (Ctrl+V)." linhas={7} />
-        <div className="mt-3"><SeletorImagens imagens={imagens} setImagens={setImagens} max={10} ponte={ponte} /></div>
+        <div className="mt-3"><SeletorImagens imagens={imagens} setImagens={setImagens} max={10} ponte={ponte} erroAlt={invalido === 'alt' ? 'editor-erro' : undefined} /></div>
       </div>
 
       <details className="group rounded-xl border border-borda bg-chao open:pb-4">
@@ -132,19 +160,20 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
       {precisaUsuario && (
         <label className="block rounded-xl border border-vivo/30 bg-vivo/[.04] p-4">
           <span className="block text-sm font-bold">Seu nome na Comunidade <span className="text-sangue">*</span></span>
-          <span className="mt-0.5 block text-xs text-osso-2">Só desta vez. 3 a 20 letras minúsculas, números ou _.</span>
-          <input value={usuario} maxLength={20} onChange={(e) => setUsuario(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} placeholder="seu_usuario" autoComplete="off" spellCheck={false} className="campo mt-3 font-mono" />
+          <span className="mt-0.5 block text-xs text-osso-2">Só desta vez. 3 a 20 letras, números ou _.</span>
+          <input id="novo-usuario" aria-invalid={invalido === 'usuario' || undefined} aria-describedby={invalido === 'usuario' ? 'editor-erro' : undefined} autoCapitalize="none" autoCorrect="off" value={usuario} maxLength={20} onChange={(e) => setUsuario(e.target.value.replace(/[^A-Za-z0-9_]/g, ''))} placeholder="seu_usuario" autoComplete="off" spellCheck={false} className="campo mt-3 font-mono" />
         </label>
       )}
-      {erro && <p role="alert" className="rounded-lg border border-sangue/30 bg-sangue/[.07] p-3 text-sm text-sangue">{erro}</p>}
+      <div role="alert">{erro && <p id="editor-erro" className="rounded-lg border border-sangue/30 bg-sangue/[.07] p-3 text-sm text-sangue">{erro}</p>}</div>
       <div className="flex flex-wrap items-center gap-3 border-t border-white/[.07] pt-5">
-        <button className="botao botao-sangue !min-h-12 !px-7 text-base" disabled={enviando}>{enviando ? 'Publicando…' : 'Publicar'}</button>
+        <button className="botao botao-sangue !min-h-12 !px-7 text-base" disabled={enviando}>{enviando ? (progresso ?? 'Publicando…') : 'Publicar'}</button>
         <span className="text-sm text-apagado">{conta ? <>Postando como <strong className="text-osso-2">{conta.usuario}</strong></> : 'Você entra ou cria sua conta na hora de publicar.'}</span>
+        <span className="sr-only" aria-live="polite">{progresso ?? ''}</span>
         <span aria-live="polite" className="ml-auto text-xs text-apagado">
           {voltou ? <>Seu rascunho voltou. <button type="button" onClick={descartar} className="underline hover:text-osso">Descartar</button></> : salvoEm ? `Rascunho salvo neste navegador${imagens.length ? ' (sem as imagens)' : ''}` : ''}
         </span>
       </div>
-      {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Seu texto fica guardado. Entre ou crie sua conta para publicar." />}
+      {entrar && <EntrarModal fechar={() => setEntrar(false)} aoEntrar={() => setPublicarDepois(true)} motivo="Seu texto fica guardado. Entre ou crie sua conta para publicar." />}
     </form>
   )
 }

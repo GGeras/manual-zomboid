@@ -5,6 +5,7 @@ Uso (pasta projeto):
   python pipeline/pz/tiles_bases.py            folhas numeradas em out/bases/ (pisos.png, paredes.png) para escolher
   python pipeline/pz/tiles_bases.py --aplicar  lê pipeline/pz/tiles_bases.json (as escolhidas), extrai os sprites para
                                                assets/tiles/ e grava as paletas usadas pela Sandbox e pelo cena.js
+  python pipeline/pz/tiles_bases.py --cercas   só as cercas, sem mexer no resto da paleta
 Chão = solidfloor com o losango inteiro; parede = par WallW/WallN da mesma folha (com a janela e o vão de porta, se houver).
 Versões parecidas (mesmo desenho e cor próxima) viram uma só: junta por semelhança, sem gastar olho nem token.
 O número em cada amostra é em quantas células do mapa do jogo a base aparece: escolher as genéricas e comuns.
@@ -149,12 +150,13 @@ def aplicar():
     for k, v in E['paredes'].items():
         p = paredes[v['w']]
         out['paredes'][k] = {'nome': v['nome'], 'grupo': v['grupo'], **dict(zip(('w', 'n', 'jw', 'jn', 'pw', 'pn'), p))}
+    cercas(E, out)
     extra = texturas_aprovadas(D, out)
     for tipo in ('pisos', 'paredes'):
         out[tipo].update(extra[tipo])
     print(len(extra['pisos']), 'chãos e', len(extra['paredes']), 'paredes vindos das texturas aprovadas do catálogo')
     quer = [n for v in out['pisos'].values() for n in v['sprites']]
-    quer += [v[c] for v in out['paredes'].values() for c in ('w', 'n', 'jw', 'jn', 'pw', 'pn') if v[c]]
+    quer += [v[c] for v in out['paredes'].values() for c in ('w', 'n', 'jw', 'jn', 'pw', 'pn', 'poste') if v.get(c)]
     imgs = sprites(quer)
     tiles = os.path.join(PROJ, 'assets', 'tiles')
     novos = 0
@@ -164,15 +166,43 @@ def aplicar():
             novos += 1
     for v in out['paredes'].values():   # janela/porta que o pacote não tem
         v.update({c: None for c in ('jw', 'jn', 'pw', 'pn') if v[c] not in imgs})
+    gravar(out, imgs)
+    print(len(out['pisos']), 'chãos,', len(out['paredes']), 'paredes;', novos, 'sprites novos (rodar: python pipeline/pz/tiles_meta.py assets/tiles)')
+
+
+def cercas(E, out):
+    """Cercas do jogo (fencing_01, WallWTrans/WallNTrans): paredes vazadas, com o mourão que fecha ponta e quina. 'cerca': 1 = cena.js e montador.ts."""
+    for k, v in E['cercas'].items():
+        out['paredes'][k] = {'nome': v['nome'], 'grupo': 'Cercas', 'w': v['w'], 'n': v['n'], 'jw': None, 'jn': None, 'pw': None, 'pn': None, 'poste': v['poste'], 'cerca': 1}
+
+
+def so_cercas():
+    """--cercas: refaz só as cercas na paleta gravada (o --aplicar relê os aprovados da Central e pode mudar o resto)."""
+    E = json.load(open(os.path.join(AQUI, 'tiles_bases.json'), encoding='utf-8'))
+    tiles = os.path.join(PROJ, 'assets', 'tiles')
+    pal = open(os.path.join(tiles, 'paletas.js'), encoding='utf-8').read()
+    out = json.loads(pal[pal.index('{'):pal.rindex('}') + 1])
+    cercas(E, out)
+    imgs = sprites([n for v in E['cercas'].values() for n in (v['w'], v['n'], v['poste'])])
+    for n, im in imgs.items():
+        if not os.path.exists(os.path.join(tiles, n + '.png')):
+            im.save(os.path.join(tiles, n + '.png'))
+    gravar(out, imgs)
+    print(len(E['cercas']), 'cercas (rodar: python pipeline/pz/tiles_meta.py assets/tiles)')
+
+
+def gravar(out, imgs):
+    tiles = os.path.join(PROJ, 'assets', 'tiles')
     for tipo, d in out.items():   # cor média: aparece enquanto a textura não chega
         for v in d.values():
+            if (v['sprites'][0] if tipo == 'pisos' else v['w']) not in imgs:
+                continue
             a = np.asarray(imgs[v['sprites'][0] if tipo == 'pisos' else v['w']], dtype=np.float32)
             v['cor'] = '#%02x%02x%02x' % tuple(int(c) for c in a[a[..., 3] > 200][:, :3].mean(0))
     txt = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
     open(os.path.join(tiles, 'paletas.js'), 'w', encoding='utf-8', newline='\n').write(
         '// gerado por pipeline/pz/tiles_bases.py --aplicar (não editar)\nexport default ' + txt + ';\n')
     open(os.path.join(PROJ, '..', 'plataforma', 'app', 'src', 'sandbox', 'paletas.json'), 'w', encoding='utf-8', newline='\n').write(txt + '\n')
-    print(len(out['pisos']), 'chãos,', len(out['paredes']), 'paredes;', novos, 'sprites novos (rodar: python pipeline/pz/tiles_meta.py assets/tiles)')
 
 
 GRUPO_TX = {'piso interior': 'Pisos do jogo', 'piso exterior': 'Chão de fora do jogo', 'estrada': 'Rua do jogo',
@@ -249,6 +279,8 @@ def previa(chave, destino):
 def main():
     if '--previa' in sys.argv:
         return previa(*sys.argv[sys.argv.index('--previa') + 1:][:2])
+    if '--cercas' in sys.argv:
+        return so_cercas()
     if '--aplicar' in sys.argv:
         return aplicar()
     os.makedirs(SAIDA, exist_ok=True)

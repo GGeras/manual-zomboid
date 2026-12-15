@@ -3,6 +3,7 @@
 // A conta vem do Supabase (cliente-real.ts); aqui fica só o cache da conta e dos votos para a tela responder na hora.
 import { useSyncExternalStore } from 'react'
 import type { ComentarioTier, Tier, Tierlist, Visibilidade } from '../tierlist/tipos'
+import { apagarRascunhos } from './rascunho'
 import type { Comentario, Perfil, Topico } from './tipos'
 
 interface Estado {
@@ -11,6 +12,8 @@ interface Estado {
   base: Record<string, true>; topicos: Topico[]; comentarios: Comentario[]; melhores: Record<string, string>; denuncias: Record<string, true>
   // tierlists: voto da pessoa por item (chave "slug::item"), visibilidade padrão do voto, conversas e sugestões feitas no modo prévia
   tlVotos: Record<string, { tier: Tier; anonimo: boolean }>; visibilidade: Visibilidade; tlComentarios: ComentarioTier[]; tlSugestoes: Tierlist[]
+  /** ids de comentários de tierlist apagados agora (a página vem do cache por até 2 min) */
+  tlApagados?: string[]
 }
 const CHAVE = 'mz-comunidade-v1'
 const VAZIO: Estado = { conta: null, votos: {}, base: {}, topicos: [], comentarios: [], melhores: {}, denuncias: {}, tlVotos: {}, visibilidade: 'perguntar', tlComentarios: [], tlSugestoes: [] }
@@ -53,7 +56,14 @@ export function criarContaTeste(usuario: string): Perfil {
   mudar((e) => ({ ...e, conta }))
   return conta
 }
-export const sairLocal = () => mudar((e) => ({ ...e, conta: null }))
+/** conta aberta: se for outra pessoa, nada da anterior fica (votos, denúncias, escolhas) */
+export const entrarLocal = (conta: Perfil, brabos: Record<string, true>, visibilidade: Visibilidade) =>
+  mudar((e) => ({ ...(e.conta?.usuario === conta.usuario ? e : VAZIO), conta, votos: brabos, base: brabos, visibilidade }))
+/** sem conta: limpa tudo que é da pessoa neste navegador. `rascunhos` = apaga também os textos não publicados (quando ela clica em Sair). */
+export function sairLocal(rascunhos = true) {
+  mudar(() => VAZIO)
+  if (rascunhos) apagarRascunhos()
+}
 
-export const USUARIO_OK = /^[a-z0-9_]{3,20}$/
+export const USUARIO_OK = /^[A-Za-z0-9_]{3,20}$/
 export const novoId = () => `local-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`

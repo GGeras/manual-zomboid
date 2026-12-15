@@ -33,7 +33,7 @@ export function Tags({ tags }: { tags: string[] }) {
     <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Tags">
       {tags.filter((t) => TAGS[t]).map((t) => {
         const { nome, cor, dica } = TAGS[t]
-        return <li key={t} title={dica} className="rounded-md px-2 py-0.5 font-mono text-[.66rem] font-extrabold uppercase tracking-wide" style={{ color: cor, background: `${cor}14`, boxShadow: `inset 0 0 0 1px ${cor}40` }}>{nome}</li>
+        return <li key={t} title={dica} className="rounded-md px-2 py-0.5 font-mono text-[.7rem] font-extrabold uppercase tracking-wide" style={{ color: cor, background: `${cor}14`, boxShadow: `inset 0 0 0 1px ${cor}40` }}>{nome}</li>
       })}
     </ul>
   )
@@ -210,7 +210,7 @@ export function EscolherFoto() {
         </div>
       </div>
       <p className="text-xs text-apagado">Ou escolha uma profissão do jogo:</p>
-      <ul className="grid grid-cols-8 gap-1.5 sm:grid-cols-12">
+      <ul className="grid grid-cols-6 gap-1.5 sm:grid-cols-12">
         {AVATARES.map((url, i) => {
           const escolhida = (atual ?? avatarPadrao(conta.usuario)) === url
           return (
@@ -234,7 +234,20 @@ export function RankingSobreviventes() {
   type Linha = { usuario: string; avatar: string | null; pontos?: number; media?: number; total?: number }
   const [r, setR] = useState<{ ativos: Linha[]; avaliados: Linha[] } | null>(null)
   const [aba, setAba] = useState<'ativos' | 'avaliados'>('ativos')
-  useEffect(() => { if (comunidadeAtiva) rpcPublico<{ ativos: Linha[]; avaliados: Linha[] }>('ranking_sobreviventes', {}).then(setR).catch(() => {}) }, [])
+  // fica na lateral, que só aparece em tela larga (lg): no celular não busca nada
+  useEffect(() => {
+    if (!comunidadeAtiva) return
+    const mq = matchMedia('(min-width: 64rem)')
+    let feito = false
+    const buscar = () => {
+      if (feito || !mq.matches) return
+      feito = true
+      rpcPublico<{ ativos: Linha[]; avaliados: Linha[] }>('ranking_sobreviventes', {}).then(setR).catch(() => {})
+    }
+    buscar()
+    mq.addEventListener('change', buscar)
+    return () => mq.removeEventListener('change', buscar)
+  }, [])
   if (!r || (!r.ativos.length && !r.avaliados.length)) return null
   const lista = aba === 'ativos' && r.ativos.length ? r.ativos : r.avaliados.length ? r.avaliados : r.ativos
   const atual = lista === r.ativos ? 'ativos' : 'avaliados'

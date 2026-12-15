@@ -352,7 +352,7 @@ export function montar(cat, nome) {
   if (cat === 'cenario' && nome.startsWith('porta_')) return portaPrev(nome);
   if (cat === 'animacao' && /_onhook$/.test(nome)) return ganchoBicho(nome);
   if (cat === 'cenario') return cenario(nome);
-  if (cat === 'objeto') return objeto(nome);
+  if (cat === 'objeto') return LUGAR_NOVO.test(nome) || CEN.PECAS_JOGO[nome] ? pecaDeLugar(nome) : objeto(nome);
   if (cat === 'clima') return clima(nome);
   if (cat === 'acao') return acao(nome);
   if (cat === 'efeito') return efeito(nome);
@@ -378,7 +378,7 @@ function textura(nome) {
 // sozinha some no fundo. Prévia = asfalto do jogo (PISO.asfalto) e as peças da faixa por cima, mesma luz e câmera das outras texturas de chão
 function texturaSobreAsfalto(nome) {
   const T = TEXTURAS[nome]; if (!T) return null; const C = cena(LX, LZ), p = C.at(0, 0);
-  C.chao(CEN.PISO.asfalto, -5, -5, 5, 5, { seed: 7 }); C.chao(spritesDe(T), -5, -5, 5, 5, { seed: 7, y: .02 });
+  C.chao(CEN.PISO.asfalto, -5, -5, 5, 5, { seed: 7 }); C.chao(spritesDe(T), -5, -5, 5, 5, { seed: 7, y: .02, op: 1 });
   return { FR: 1, render: () => { soZ(); light('day'); CEN.clima('', 0); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x, p.z, 7, .5, 0); } };
 }
 // ---------- móveis, eletrodomésticos e construções: sprite do jogo numa caixa 3D (regra 14), no ladrilho, câmera dos vídeos ----------
@@ -522,5 +522,20 @@ export const IDS = {
     'sprites_academia', 'sprites_construcao', 'sprites_acampamento', 'sprites_rua', 'sprites_lugares', 'porta_banheiro', 'porta_banheiro_w', 'porta_baixa', 'porta_baixa_w', 'porta_casa_d', 'porta_casa_d_w', 'porta_casa_e', 'porta_casa_e_w', 'porta_casa_se', 'porta_madeira', 'porta_madeira_w',
     'porta_cerca_0', 'porta_cerca_1', 'porta_cerca_4', 'porta_cerca_5', 'porta_cerca_8', 'porta_cerca_9', 'porta_cerca_12', 'porta_cerca_13', 'porta_cerca_16', 'porta_cerca_17', 'porta_cerca_20', 'porta_cerca_21', 'porta_cerca_24', 'porta_cerca_25', 'porta_cerca_28', 'porta_cerca_29', 'porta_cerca_33', 'porta_cerca_34', 'porta_cerca_40', 'porta_cerca_43', 'porta_cerca_49', 'porta_cerca_50', 'porta_cerca_56', 'porta_cerca_59', 'porta_cerca_65', 'porta_cerca_66', 'porta_cerca_72', 'porta_cerca_75', 'porta_cerca_81', 'porta_cerca_82', 'porta_cerca_88', 'porta_cerca_91', 'porta_cerca_97', 'porta_cerca_98', 'porta_cerca_104', 'porta_cerca_107', 'porta_cerca_128', 'porta_cerca_129'],   // portas e portões 3D do jogo (add_portas.py; manter = PZ.PORTAS_3D + cerca_*)   // 09/12: sprites do jogo por família (assets/tiles/familias.js)   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
   tela: ['moodle', 'item'],   // 09/12: moodles do HUD (moodle.js)
-  objeto: ['collector', 'pot', 'bottle', 'tubWater', 'itPlanks', 'itBags', 'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'],
+  objeto: ['collector', 'pot', 'bottle', 'tubWater', 'itPlanks', 'itBags', 'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO',
+    'cocho_comida', 'cocho_agua', 'porteira_ferro', 'galinheiro', 'abrigo_animal', 'fogueira', 'lenha_empilhada', 'placa_pare', 'placa_curva', 'poste_rua', 'caixa_correio', 'caixa_correio_azul', 'hidrante', 'cone_transito', 'barril_transito', 'barreira_concreto', 'bueiro', 'faixa_rua'],
 };
+
+// peças dos lugares novos (15/12): a mesma função que monta o cenário, 1 ou 2 ladrilhos, câmera do jogo.
+// No fim do arquivo de propósito: o código de objeto() entra no hash de outros itens.
+const LUGAR_NOVO = /^cocho_|^porteira_ferro$/;
+function pecaDeLugar(nome) {
+  const C = cena(LX, LZ), p = C.at(0, 0), rua = nome === 'faixa_rua' || nome === 'bueiro';
+  C.chao(rua ? CEN.PISO.asfalto : CEN.PISO.grama, -4, -4, 4, 4, { seed: 7 });
+  if (nome === 'porteira_ferro') CEN.porteiraFerro(C, 0, 0, true);
+  else if (nome.startsWith('cocho_')) CEN.cochoCheio(C, 0, 0, nome === 'cocho_agua', true);
+  else CEN.pecaDoJogo(C, nome, 0, 0);
+  const alto = { poste_rua: [8.5, .72], galinheiro: [5.6, .5], porteira_ferro: [4.2, .5], abrigo_animal: [4.6, .5], placa_pare: [4.6, .62], placa_curva: [4.6, .62] }[nome] || [3.6, .5];
+  const dx = /^cocho_|^porteira_|^galinheiro$/.test(nome) ? .5 : 0, dz = nome === 'galinheiro' ? .5 : nome === 'porteira_ferro' ? -.5 : 0;   // porteira: na borda norte
+  return { FR: 60, render: () => { soZ(); CEN.tileLuz('#ffffff'); C.show(); CEN.camOn(CAM, p.x + dx, p.z + dz, alto[0], alto[1]); } };
+}

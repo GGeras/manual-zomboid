@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { RankingSobreviventes } from './perfil-social'
+import { FiltroBuild } from './filtro-build'
 import { CATEGORIAS, type Categoria } from '@/lib/comunidade/categorias'
 import { comunidade } from '@/lib/comunidade/dados'
 import type { Ordem } from '@/lib/comunidade/tipos'
@@ -11,10 +12,17 @@ const ORDENS: { id: Ordem; rotulo: string }[] = [
   { id: 'quente', rotulo: 'Em alta' }, { id: 'novos', rotulo: 'Novos' }, { id: 'semana', rotulo: 'Top da semana' }, { id: 'sem-resposta', rotulo: 'Sem resposta' },
 ]
 export const lerOrdem = (o?: string): Ordem => (ORDENS.some((x) => x.id === o) ? (o as Ordem) : 'quente')
+/** ?pagina=2 → 2 (1 a 40; o resto vira 1) */
+export const lerPagina = (p?: string) => { const n = Number(p); return Number.isInteger(n) && n >= 1 && n <= 40 ? n : 1 }
+const POR_PAGINA = 50
 
-export async function Feed({ base, cat, ordem, q, build }: { base: string; cat?: Categoria; ordem: Ordem; q?: string; build?: string }) {
-  const [topicos, numeros] = await Promise.all([comunidade.topicos({ ordem, categoria: cat?.slug, q, build }), comunidade.contagem()])
-  const url = (o: Ordem) => `${base}?${new URLSearchParams({ ...(o !== 'quente' && { ordem: o }), ...(q && { q }), ...(build && { build }) })}`.replace(/\?$/, '')
+export async function Feed({ base, cat, ordem, q, build, pagina = 1 }: { base: string; cat?: Categoria; ordem: Ordem; q?: string; build?: string; pagina?: number }) {
+  // pede 1 a mais para saber se existe a página seguinte
+  const [lidos, numeros] = await Promise.all([comunidade.topicos({ ordem, categoria: cat?.slug, q, build, limite: POR_PAGINA + 1, pular: (pagina - 1) * POR_PAGINA }), comunidade.contagem()])
+  const temMais = lidos.length > POR_PAGINA
+  const topicos = lidos.slice(0, POR_PAGINA)
+  const url = (o: Ordem, p = 1) => `${base}?${new URLSearchParams({ ...(o !== 'quente' && { ordem: o }), ...(q && { q }), ...(build && { build }), ...(p > 1 && { pagina: String(p) }) })}`.replace(/\?$/, '')
+  const novo = `/comunidade/novo${cat ? `?categoria=${cat.slug}` : ''}`
   return (
     <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-3 py-6 sm:px-6 lg:grid-cols-[13.5rem_minmax(0,1fr)_18rem] lg:py-8">
       {/* categorias: lateral no desktop, trilho no celular */}
@@ -28,7 +36,7 @@ export async function Feed({ base, cat, ordem, q, build }: { base: string; cat?:
         </ul>
       </nav>
 
-      <div className="min-w-0">
+      <div className="min-w-0 pb-20 sm:pb-0">
         {cat ? (
           <header className="mb-5 flex items-center gap-4 rounded-2xl border border-borda bg-chao p-4 sm:p-5" style={{ boxShadow: `inset 3px 0 0 ${cat.cor}` }}>
             <span className="moodle size-14 shrink-0"><Jogo nome={cat.icone} tamanho={40} className="size-9" /></span>
@@ -42,25 +50,28 @@ export async function Feed({ base, cat, ordem, q, build }: { base: string; cat?:
         )}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <form role="search" action={base} className="relative flex-1">
-            <label htmlFor="busca" className="sr-only">Buscar tópicos</label>
-            <Busca className="pointer-events-none absolute left-3.5 top-1/2 size-[1.1rem] -translate-y-1/2 text-apagado" />
-            <input id="busca" name="q" type="search" defaultValue={q} placeholder={cat ? `Buscar em ${cat.curto}` : 'Buscar (sem acento também vale)'} className="campo !rounded-full !py-2.5 !pl-10" />
+          <form role="search" action={base} className="flex flex-1 gap-2">
+            <div className="relative flex-1">
+              <label htmlFor="busca" className="sr-only">Buscar tópicos</label>
+              <Busca className="pointer-events-none absolute left-3.5 top-1/2 size-[1.1rem] -translate-y-1/2 text-apagado" />
+              <input id="busca" name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder={cat ? `Buscar em ${cat.curto}` : 'Buscar (sem acento também vale)'} className="campo !rounded-full !py-2.5 !pl-10" />
+            </div>
+            <FiltroBuild valor={build} />
             {ordem !== 'quente' && <input type="hidden" name="ordem" value={ordem} />}
           </form>
-          <Link href={`/comunidade/novo${cat ? `?categoria=${cat.slug}` : ''}`} className="botao botao-sangue shrink-0"><Mais /> Criar tópico</Link>
+          <Link href={novo} className="botao botao-sangue hidden shrink-0 sm:inline-flex"><Mais /> Criar tópico</Link>
         </div>
 
         <nav aria-label="Ordenar" className="trilho -mx-3 mt-4 flex gap-1 overflow-x-auto border-b border-white/[.07] px-3 sm:mx-0 sm:px-0">
           {ORDENS.map((o) => (
             <Link key={o.id} href={url(o.id)} aria-current={ordem === o.id ? 'page' : undefined} scroll={false}
-              className={cx('relative shrink-0 px-3.5 pb-3 pt-2 text-sm font-bold transition-colors', ordem === o.id ? 'text-osso after:absolute after:inset-x-2 after:bottom-[-1px] after:h-0.5 after:rounded-full after:bg-sangue' : 'text-apagado hover:text-osso-2')}>
+              className={cx('relative flex min-h-11 shrink-0 items-end px-3.5 pb-3 pt-2 text-sm font-bold transition-colors', ordem === o.id ? 'text-osso after:absolute after:inset-x-2 after:bottom-[-1px] after:h-0.5 after:rounded-full after:bg-sangue' : 'text-apagado hover:text-osso-2')}>
               {o.rotulo}
             </Link>
           ))}
         </nav>
 
-        {q && <p className="mt-4 text-sm text-osso-2">{topicos.length} {topicos.length === 1 ? 'resultado' : 'resultados'} para <strong className="text-osso">“{q}”</strong> · <Link href={base} className="text-alerta hover:underline">limpar</Link></p>}
+        {q && <p className="mt-4 text-sm text-osso-2">{topicos.length}{temMais && '+'} {topicos.length === 1 ? 'resultado' : 'resultados'} para <strong className="text-osso">“{q}”</strong> · <Link href={base} className="text-alerta hover:underline">limpar</Link></p>}
 
         <h2 className="sr-only">Tópicos</h2>
         <div className="mt-4 grid gap-2.5">
@@ -69,10 +80,20 @@ export async function Feed({ base, cat, ordem, q, build }: { base: string; cat?:
             <div className="rounded-2xl border border-dashed border-white/10 px-6 py-14 text-center">
               <Jogo nome="moodles/Mood_Bored" tamanho={56} className="mx-auto size-14 opacity-80" />
               <p className="mt-4 font-bold">{q ? 'Nada encontrado. Tente outra palavra.' : 'Nenhum sobrevivente postou aqui ainda. Seja o primeiro.'}</p>
-              <Link href={`/comunidade/novo${cat ? `?categoria=${cat.slug}` : ''}`} className="botao botao-contorno mt-5">Criar tópico</Link>
+              <Link href={novo} className="botao botao-contorno mt-5">Criar tópico</Link>
             </div>
           )}
         </div>
+        {(temMais || pagina > 1) && (
+          <nav aria-label="Páginas" className="mt-5 flex items-center justify-between gap-3">
+            {pagina > 1 ? <Link href={url(ordem, pagina - 1)} className="botao botao-fantasma !min-h-11 text-sm">← Mais recentes</Link> : <span />}
+            <span className="font-mono text-xs text-apagado">pág. {pagina}</span>
+            {temMais ? <Link href={url(ordem, pagina + 1)} className="botao botao-contorno !min-h-11 text-sm">Carregar mais →</Link> : <span />}
+          </nav>
+        )}
+        {/* celular: criar tópico sempre ao alcance do polegar (acima da barra de baixo, se houver) */}
+        <Link href={novo} aria-label="Criar tópico" style={{ bottom: 'calc(var(--nav-inferior, 0px) + env(safe-area-inset-bottom) + 1rem)' }}
+          className="botao botao-sangue fixed right-4 z-40 !min-h-14 !rounded-full !px-5 shadow-2xl shadow-black/70 sm:hidden"><Mais /> Criar</Link>
       </div>
 
       <aside className="hidden space-y-4 lg:block lg:sticky lg:top-24 lg:self-start">
@@ -108,7 +129,7 @@ export async function Feed({ base, cat, ordem, q, build }: { base: string; cat?:
 function ItemCat({ href, ativo, rotulo, curto, icone, cor }: { href: string; ativo: boolean; rotulo: string; curto?: string; icone: string; cor: string }) {
   return (
     <Link href={href} aria-current={ativo ? 'page' : undefined}
-      className={cx('flex shrink-0 items-center gap-2.5 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors lg:rounded-lg lg:border-transparent lg:py-2',
+      className={cx('flex min-h-11 shrink-0 items-center gap-2.5 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors lg:min-h-0 lg:rounded-lg lg:border-transparent lg:py-2',
         ativo ? 'border-transparent bg-white/[.08] text-osso' : 'border-white/10 text-osso-2 hover:bg-white/[.04] hover:text-osso')}>
       <span className="grid size-6 place-items-center rounded-md" style={{ background: `${cor}1f` }}><Jogo nome={icone} tamanho={16} className="size-4" /></span>
       <span className="lg:hidden">{curto ?? rotulo}</span><span className="hidden lg:inline">{rotulo}</span>

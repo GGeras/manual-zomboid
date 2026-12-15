@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { comVotoLocal, placar, quadro, tierDaMedia } from './placar'
+import { comMudanca, comVotoLocal, placar, quadro, tierDaMedia } from './placar'
 import { OFICIAIS } from './oficiais'
-import type { VotoTier } from './tipos'
+import { comDadosDoJogo } from './jogo'
+import type { Tier, VotoTier } from './tipos'
 
 const v = (item: string, tier: VotoTier['tier'], usuario: string | null = null): VotoTier => ({ item, tier, usuario, criadoEm: '' })
 const itens = [{ id: 'a', nome: 'Alfa', icone: null }, { id: 'b', nome: 'Beta', icone: null }, { id: 'c', nome: 'Gama', icone: null }]
@@ -29,5 +30,35 @@ describe('placar das tierlists', () => {
   })
   it('oficiais: ids únicos e nada de item repetido', () => {
     for (const t of OFICIAIS) expect(new Set(t.itens.map((i) => i.id)).size).toBe(t.itens.length)
+  })
+  it('oficiais: todo item tem ícone e grupo do jogo', () => {
+    for (const t of OFICIAIS) {
+      expect(t.itens.length).toBeGreaterThan(15)
+      for (const i of t.itens) expect(i.icone, `${t.slug}/${i.id}`).toBeTruthy()
+      const c = comDadosDoJogo(t)
+      for (const i of c.itens) expect(c.grupos!.some((g) => g.id === i.grupo), `${t.slug}/${i.id}`).toBe(true)
+    }
+  })
+})
+
+describe('placar depois do meu voto (banco real)', () => {
+  const v = (item: string, tier: Tier) => ({ item, tier, usuario: null, criadoEm: '' })
+  it('voto novo entra na conta', () => {
+    expect(comMudanca([v('a', 'S')], {}, { a: 'D' }).map((x) => x.tier).sort()).toEqual(['D', 'S'])
+  })
+  it('voto trocado sai de um tier e entra no outro, sem mudar o total', () => {
+    expect(comMudanca([v('a', 'S'), v('a', 'B')], { a: 'S' }, { a: 'D' }).map((x) => x.tier).sort()).toEqual(['B', 'D'])
+  })
+  it('voto tirado sai; voto igual não muda nada', () => {
+    expect(comMudanca([v('a', 'S'), v('b', 'A')], { a: 'S', b: 'A' }, { b: 'A' })).toEqual([v('b', 'A')])
+  })
+  it('placar agregado do banco (n votos por linha) dá o mesmo resultado que voto a voto', () => {
+    const um = placar(itens, [v('a', 'S+'), v('a', 'S+'), v('a', 'D'), v('b', 'A')])
+    const ag = placar(itens, [{ ...v('a', 'S+'), n: 2 }, v('a', 'D'), { ...v('b', 'A'), n: 1 }])
+    expect(ag.map((l) => [l.votos, l.media, l.tier, l.anonimos, l.porTier['S+']])).toEqual(um.map((l) => [l.votos, l.media, l.tier, l.anonimos, l.porTier['S+']]))
+  })
+  it('mudança da pessoa tira 1 da linha agregada sem apagar os outros votos', () => {
+    const r = comMudanca([{ ...v('a', 'S'), n: 3 }], { a: 'S' }, { a: 'D' })
+    expect(r).toEqual([{ ...v('a', 'S'), n: 2 }, v('a', 'D')])
   })
 })

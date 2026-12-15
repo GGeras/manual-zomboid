@@ -64,7 +64,7 @@ const [cat, nome] = id.split('.');
 const ANTES = [...scene.children];   // o que o palco já tinha (rua, faixa amarela em y=.01, caixas...): objeto e bicho giram SEM isso (revisão 08/12: pedaço da faixa cortava o objeto pequeno, 'atravessa')
 
 const LX = 500, LZ = 500;
-let h, clip, FR, zumbi, obj = null, bicho = null, mapa = null, extra = null;
+let CENA_SB = null, h, clip, FR, zumbi, obj = null, bicho = null, mapa = null, extra = null;
 // animais: mesma escala do EP16 (vaca na altura do peito do personagem); câmera pelo tamanho
 const BICHO = { cow: ['A_cow', .74, 7, .7], sheep: ['A_sheep', .82, 4, .45], hen: ['A_hen', 1, 2.2, .22], rooster: ['A_rooster', 1, 2.4, .25], cowskel: ['A_cowskel', .74, 7, .7],   // cowskel (EP38): esqueleto da vaca, usa os clipes cow_*
   sheared: ['A_sheared', .82, 4, .45], pig: ['A_pig', .5, 2.6, .3], boar: ['A_boar', .5, 2.6, .3], deer: ['A_deer', .65, 4, .5], doe: ['A_doe', .6, 4, .5] };   // lote 07/12: porco e veado (textura do jogo); boar usa os clipes pig_*, doe os deer_*
@@ -91,10 +91,10 @@ else if (cat === 'animacao' && bichoDe(nome.split('_')[0])) {
 else if (cat === 'animal' && bichoDe(nomeBase)) {   // animal parado (idle do jogo) girando 360°; sheared = ovelha tosquiada (malha A_sheared)
   bicho = novoBicho(nomeBase, true); scene.add(bicho.g); clip = bichoDe(nomeBase).pref + (bichoDe(nomeBase).morto ? '_dead' : '_idle'); FR = 120;
 }
-else if (cat === 'cenario' && nome.startsWith('sb_')) {   // lugar montado na Sandbox (assets/sandbox/<fn>.cena.json): o mesmo montarSandbox do vídeo
+else if (cat === 'cenario' && (CENA_SB = await fetch('./assets/sandbox/' + nome.replace(/^sb_/, '') + '.cena.json').then(r => r.json(), () => null))) {   // lugar montado na Sandbox (assets/sandbox/<fn>.cena.json): o mesmo montarSandbox do vídeo
   const ler = u => fetch(u).then(r => r.json());
   const cat_ = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
-  const cena = await ler('./assets/sandbox/' + nome.slice(3) + '.cena.json');
+  const cena = CENA_SB;   // 15/12: cenario.<fn> com arquivo próprio = a versão nova do lugar (a função de cenarios.js fica para os episódios antigos)
   const r = await (await import('./cena.js')).montarSandbox({ ...cena, camera: null, clima: undefined }, cat_, { x: LX, z: LZ });   // mapa: sem take (câmera dos vídeos) e sem clima (a neblina apagaria o mapa)
   if (r.faltando.length) console.warn('catalogo: fora do vídeo:', r.faltando.join(', '));
   r.atualizar(0); mapa = r.C; FR = 1;
@@ -112,6 +112,11 @@ else if (['objeto', 'veiculo', 'modelo'].includes(cat) && (PZ.hasMesh(nome) || (
 else if ((extra = await montar(cat, nome))) FR = extra.FR;   // await: prévia que carrega dados (tela.item)
 else throw new Error('catalogo: prévia ainda não suportada para ' + id);
 if (h && !PZ.CLIPS.includes(clip)) throw new Error('catalogo: animação ausente: ' + clip);
+// objeto que o jogo põe na mão nesse clipe (revisão 15/12, Jose: "atualize a prévia antiga"): malha do jogo no osso do jogo; a linha entra no hash da animação (catalogo.py)
+const NA_MAO = {
+  s_crowbar_r_fail: ['w_crowbar', 'w_crowbar'],
+};
+if (cat === 'animacao' && NA_MAO[nome]) PZ.attach(S, 'Bip01_Prop1', PZ.propMesh(...NA_MAO[nome])).visible = true;
 const aj = (cat === 'animacao' && (PZ.AJUSTE_CLIP || {})[clip]) || {};   // correções da revisão (pz.js AJUSTE_CLIP)
 if (aj.previa) FR = Math.max(FR, Math.round(aj.previa * 30));
 if (aj.vel) FR = Math.min(Math.max(FR, Math.round((PZ.clipLen(clip) - 1) / aj.vel)), 240);

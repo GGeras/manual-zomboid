@@ -1,12 +1,18 @@
 import type { Metadata } from 'next'
+import { jsonParaScript } from '@/lib/seguranca'
 import { notFound } from 'next/navigation'
 import { VistaTopico } from '@/componentes/comunidade/vista-topico'
 import { SITE_URL } from '@/config/publico'
 import { comunidade } from '@/lib/comunidade/dados'
 import { textoPuro } from '@/lib/markdown'
+import { cache } from 'react'
+
+// uma leitura por pedido: generateMetadata e a página dividem o mesmo resultado
+const lerTopico = cache((id: string) => comunidade.topico(id))
+const lerComentarios = cache((id: string) => comunidade.comentarios(id))
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const t = await comunidade.topico((await params).id)
+  const t = await lerTopico((await params).id)
   if (!t) return { title: 'Tópico', robots: { index: false } }
   const img = t.imagens[0]
   return {
@@ -17,9 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function TopicoPagina({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const t = await comunidade.topico(id)
+  const [t, comentarios] = await Promise.all([lerTopico(id), lerComentarios(id)])
   if (!t) notFound()
-  const comentarios = await comunidade.comentarios(id)
   // SEO: fórum com resposta aceita aparece melhor no Google
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'DiscussionForumPosting', headline: t.titulo, text: textoPuro(t.corpo, 500), url: `${SITE_URL}/comunidade/t/${t.id}`,
@@ -29,7 +34,7 @@ export default async function TopicoPagina({ params }: { params: Promise<{ id: s
   }
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonParaScript(jsonLd) }} />
       <VistaTopico t={t} comentarios={comentarios} />
     </>
   )

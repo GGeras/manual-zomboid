@@ -1,13 +1,14 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { CONFIG, PROVEDORES_PRONTOS, type Provedor } from '@/config/publico'
-import { mudar, USUARIO_OK } from '@/lib/comunidade/local'
+import { PROVEDORES_PRONTOS, type Provedor } from '@/config/publico'
+import { entrarLocal, USUARIO_OK } from '@/lib/comunidade/local'
 import { cx } from '@/lib/util'
 import { ajustesPublicos, evento } from '@/lib/medidor'
+import { CHAVE_TURNSTILE, Turnstile } from './turnstile'
 import { Discord, Email, Fechar, Google } from './icones'
 
 /** Entrar com nome de usuário e senha (quem pegar o nome primeiro, fica). Forma de entrar ainda não configurada aparece interditada. */
-export function EntrarModal({ fechar, motivo }: { fechar: () => void; motivo?: string }) {
+export function EntrarModal({ fechar, motivo, aoEntrar }: { fechar: () => void; motivo?: string; /** chamado depois de entrar (continua o que a pessoa ia fazer) */ aoEntrar?: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
@@ -30,9 +31,10 @@ export function EntrarModal({ fechar, motivo }: { fechar: () => void; motivo?: s
   async function entrou() {
     const r = await import('@/lib/comunidade/cliente-real')
     const p = await r.sincronizarConta()
-    const brabos = p ? await r.meusBrabos() : {}
-    mudar((e) => ({ ...e, conta: p, votos: brabos, base: brabos }))
+    if (!p) throw new Error('Não deu para abrir sua conta agora. Tente de novo.')
+    entrarLocal(p, ...(await Promise.all([r.meusBrabos(), r.minhaVisibilidade()])))
     ref.current?.close()
+    aoEntrar?.()
   }
 
   return (
@@ -52,7 +54,8 @@ export function EntrarModal({ fechar, motivo }: { fechar: () => void; motivo?: s
         )}
         {emailPronto && <PorLinkEmail enviando={enviando} setEnviando={setEnviando} setAviso={setAviso} />}
 
-        {aviso && <p role="status" className="mt-4 rounded-lg bg-white/[.04] p-3 text-sm text-osso-2">{aviso}</p>}
+        {/* sempre no DOM: leitor de tela anuncia cada aviso novo */}
+        <div role="alert" aria-atomic="true">{aviso && <p className="mt-4 rounded-lg bg-white/[.04] p-3 text-sm text-osso-2">{aviso}</p>}</div>
 
         {emObras.length > 0 && (
           <div className="interditado mt-5" role="group" aria-labelledby="interditado-rotulo">
@@ -80,6 +83,8 @@ function PorSenha({ enviando, setEnviando, setAviso, entrou }: Envio & { entrou:
   const [verSenha, setVerSenha] = useState(false)
   const [livre, setLivre] = useState<boolean | null>(null)
   const MIN = 8
+  const [codigo, setCodigo] = useState<string | null>(null) // anti-robô: vale uma tentativa
+  const [tentativa, setTentativa] = useState(0)
 
   // criar conta: confere o nome enquanto a pessoa digita (quem pegar primeiro, fica)
   useEffect(() => {
@@ -96,19 +101,21 @@ function PorSenha({ enviando, setEnviando, setAviso, entrou }: Envio & { entrou:
   async function enviar(e: React.FormEvent) {
     e.preventDefault()
     setAviso(null)
-    if (!USUARIO_OK.test(usuario)) return setAviso('Nome de usuário: de 3 a 20 letras minúsculas, números ou _.')
+    if (!USUARIO_OK.test(usuario)) return setAviso('Nome de usuário: de 3 a 20 letras, números ou _.')
     if (modo === 'criar' && senha.length < MIN) return setAviso(`A senha precisa de pelo menos ${MIN} caracteres.`)
     if (modo === 'criar' && livre === false) return setAviso('Esse nome já tem dono. Tente outro.')
+    if (CHAVE_TURNSTILE && !codigo) return setAviso('Confirme que você não é um zumbi (caixinha acima do botão).')
     setEnviando(true)
     try {
       const r = await import('@/lib/comunidade/cliente-real')
       if (modo === 'criar') {
         if ((await ajustesPublicos())?.cadastro_fechado) throw new Error('Cadastro fechado no momento. Quem já tem conta continua entrando normalmente.')
-        await r.criarContaSenha(usuario, email, senha); evento('criar_conta')
-      } else { await r.entrarSenha(usuario, senha); evento('entrar') }
+        await r.criarContaSenha(usuario, email, senha, codigo ?? undefined); evento('criar_conta')
+      } else { await r.entrarSenha(usuario, senha, codigo ?? undefined); evento('entrar') }
       await entrou()
     } catch (x) {
       setAviso((x as Error).message)
+      setTentativa((t) => t + 1)
     } finally {
       setEnviando(false)
     }
@@ -126,33 +133,34 @@ function PorSenha({ enviando, setEnviando, setAviso, entrou }: Envio & { entrou:
       <label htmlFor="entrar-usuario" className="mt-4 block text-sm font-semibold">Nome de usuário</label>
       <div className="relative mt-1.5">
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-sm text-apagado" aria-hidden>@</span>
-        <input id="entrar-usuario" required autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={20} value={usuario}
-          onChange={(e) => setUsuario(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
-          aria-describedby="entrar-usuario-dica" className="campo !py-2.5 !pl-7 font-mono text-sm" placeholder="seu_nome" />
+        <input id="entrar-usuario" required autoComplete="username" autoCapitalize="none" autoCorrect="off" enterKeyHint="next" spellCheck={false} maxLength={20} value={usuario}
+          onChange={(e) => setUsuario(e.target.value.replace(/[^A-Za-z0-9_]/g, ''))}
+          aria-describedby="entrar-usuario-dica" className="campo !py-2.5 !pl-7 font-mono" placeholder="seu_nome" />
       </div>
       <p id="entrar-usuario-dica" aria-live="polite" className={cx('mt-1 text-xs', modo === 'criar' && livre === false ? 'text-sangue' : modo === 'criar' && livre ? 'text-vivo' : 'text-apagado')}>
         {modo === 'entrar' ? 'O mesmo nome que aparece no seu perfil.'
           : livre === false ? 'Esse nome já tem dono.'
           : livre ? 'Livre. É seu se criar agora.'
-          : '3 a 20: letras minúsculas, números e _. Quem pegar primeiro, fica.'}
+          : '3 a 20: letras, números e _. Quem pegar primeiro, fica.'}
       </p>
 
       {modo === 'criar' && (
         <>
           <label htmlFor="entrar-email" className="mt-3 block text-sm font-semibold">E-mail</label>
-          <input id="entrar-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="campo mt-1.5 !py-2.5 text-sm" placeholder="voce@exemplo.com" aria-describedby="entrar-email-dica" />
+          <input id="entrar-email" type="email" inputMode="email" required autoComplete="email" autoCapitalize="none" autoCorrect="off" enterKeyHint="next" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} className="campo mt-1.5 !py-2.5" placeholder="voce@exemplo.com" aria-describedby="entrar-email-dica" />
           <p id="entrar-email-dica" className="mt-1 text-xs text-apagado">Não aparece no site. Serve para recuperar a senha.</p>
         </>
       )}
 
       <label htmlFor="entrar-senha" className="mt-3 block text-sm font-semibold">Senha</label>
       <div className="relative mt-1.5">
-        <input id="entrar-senha" type={verSenha ? 'text' : 'password'} required minLength={modo === 'criar' ? MIN : undefined} autoComplete={modo === 'criar' ? 'new-password' : 'current-password'}
-          value={senha} onChange={(e) => setSenha(e.target.value)} className="campo !py-2.5 !pr-16 text-sm" aria-describedby={modo === 'criar' ? 'entrar-senha-dica' : undefined} />
+        <input id="entrar-senha" type={verSenha ? 'text' : 'password'} autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint={modo === 'criar' ? 'done' : 'go'} required minLength={modo === 'criar' ? MIN : undefined} autoComplete={modo === 'criar' ? 'new-password' : 'current-password'}
+          value={senha} onChange={(e) => setSenha(e.target.value)} className="campo !py-2.5 !pr-16" aria-describedby={modo === 'criar' ? 'entrar-senha-dica' : undefined} />
         <button type="button" onClick={() => setVerSenha((v) => !v)} aria-pressed={verSenha} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-xs font-semibold text-osso-2 hover:text-osso">{verSenha ? 'Ocultar' : 'Mostrar'}</button>
       </div>
       {modo === 'criar' && <p id="entrar-senha-dica" className="mt-1 text-xs text-apagado">Pelo menos {MIN} caracteres.</p>}
 
+      <Turnstile key={tentativa} aoMudar={setCodigo} />
       <button type="submit" disabled={enviando || (modo === 'criar' && livre === false)} className="botao botao-sangue mt-4 w-full">
         {enviando ? 'Um momento…' : modo === 'criar' ? 'Criar conta' : 'Entrar'}
       </button>
@@ -163,27 +171,11 @@ function PorSenha({ enviando, setEnviando, setAviso, entrou }: Envio & { entrou:
 /** Link de entrada por e-mail (só quando houver SMTP próprio no Supabase). Anti-spam: Cloudflare Turnstile, se a chave existir. */
 function PorLinkEmail({ enviando, setEnviando, setAviso }: Envio) {
   const [email, setEmail] = useState('')
-  const chaveTurnstile = CONFIG.comunidade.turnstileSiteKey
-  const caixaTs = useRef<HTMLDivElement>(null)
   const [tokenTs, setTokenTs] = useState<string | null>(null)
-  const temArroba = email.includes('@')
-  useEffect(() => {
-    if (!chaveTurnstile || !temArroba) return
-    type TS = { render: (el: HTMLElement, o: Record<string, unknown>) => string; remove: (id: string) => void }
-    const w = window as unknown as { turnstile?: TS }
-    let id: string | null = null
-    const montar = () => { if (caixaTs.current && w.turnstile && !id) id = w.turnstile.render(caixaTs.current, { sitekey: chaveTurnstile, theme: 'dark', language: 'pt-br', callback: (t: string) => setTokenTs(t), 'expired-callback': () => setTokenTs(null) }) }
-    if (w.turnstile) montar()
-    else if (!document.getElementById('turnstile-js')) {
-      const sc = document.createElement('script'); sc.id = 'turnstile-js'; sc.async = true
-      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.onload = montar; document.head.appendChild(sc)
-    } else document.getElementById('turnstile-js')!.addEventListener('load', montar)
-    return () => { if (id && w.turnstile) w.turnstile.remove(id) }
-  }, [chaveTurnstile, temArroba])
 
   async function porEmail(e: React.FormEvent) {
     e.preventDefault()
-    if (chaveTurnstile && !tokenTs) return setAviso('Confirme que você não é um zumbi (caixinha acima).')
+    if (CHAVE_TURNSTILE && !tokenTs) return setAviso('Confirme que você não é um zumbi (caixinha acima).')
     setEnviando(true)
     const { entrarEmail } = await import('@/lib/comunidade/cliente-real')
     const { error } = await entrarEmail(email, tokenTs ?? undefined)
@@ -194,10 +186,10 @@ function PorLinkEmail({ enviando, setEnviando, setAviso }: Envio) {
     <>
       <form onSubmit={porEmail} className="mt-4 flex gap-2">
         <label className="sr-only" htmlFor="entrar-link-email">E-mail</label>
-        <input id="entrar-link-email" type="email" required autoComplete="email" placeholder="ou receba um link no e-mail" value={email} onChange={(e) => setEmail(e.target.value)} className="campo !py-2.5 text-sm" />
+        <input id="entrar-link-email" type="email" inputMode="email" required autoComplete="email" autoCapitalize="none" autoCorrect="off" enterKeyHint="send" spellCheck={false} placeholder="ou receba um link no e-mail" value={email} onChange={(e) => setEmail(e.target.value)} className="campo !py-2.5" />
         <button className="botao botao-contorno !min-h-0 shrink-0 !px-3" aria-label="Mandar link por e-mail" disabled={enviando}><Email /></button>
       </form>
-      {chaveTurnstile && temArroba && <div ref={caixaTs} className="mt-3 min-h-[65px]" />}
+      {email.includes('@') && <Turnstile aoMudar={setTokenTs} />}
     </>
   )
 }

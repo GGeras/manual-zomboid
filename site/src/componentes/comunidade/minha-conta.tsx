@@ -1,6 +1,7 @@
 'use client'
 // Perfil (só a própria pessoa vê): editar nome e bio, sair e apagar a conta (LGPD: posts viram "[conta apagada]").
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { comunidadeAtiva } from '@/config/publico'
 import { mudar, sairLocal, useConta } from '@/lib/comunidade/local'
 import { EscolherFoto } from './perfil-social'
@@ -10,6 +11,7 @@ const CHAVE_PREVIA = 'mz-comunidade-v1'
 
 export function MinhaConta({ usuario }: { usuario: string }) {
   const conta = useConta()
+  const router = useRouter()
   const [nome, setNome] = useState<string | null>(null)
   const [bio, setBio] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
@@ -24,7 +26,7 @@ export function MinhaConta({ usuario }: { usuario: string }) {
       if (comunidadeAtiva) await (await real()).editarPerfil(n.trim(), b.trim())
       mudar((s) => ({ ...s, conta: s.conta && { ...s.conta, nome: n.trim(), bio: b.trim().slice(0, 280) } }))
       setMsg('Salvo.')
-      if (comunidadeAtiva) location.reload()
+      if (comunidadeAtiva) router.refresh() // só os dados do servidor, sem baixar a página de novo
     } catch (x) { setMsg((x as Error).message) }
   }
   async function sair() {
@@ -77,7 +79,7 @@ export function Selos({ selos }: { selos: { id: string; nome: string; dica: stri
   return (
     <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Selos">
       {selos.map((s) => (
-        <li key={s.id} title={s.dica} className="rounded-md px-2 py-0.5 font-mono text-[.66rem] font-extrabold uppercase tracking-wide" style={{ color: COR[s.id], background: `${COR[s.id]}14`, boxShadow: `inset 0 0 0 1px ${COR[s.id]}40` }}>{s.nome}</li>
+        <li key={s.id} title={s.dica} className="rounded-md px-2 py-0.5 font-mono text-[.7rem] font-extrabold uppercase tracking-wide" style={{ color: COR[s.id], background: `${COR[s.id]}14`, boxShadow: `inset 0 0 0 1px ${COR[s.id]}40` }}>{s.nome}</li>
       ))}
     </ul>
   )

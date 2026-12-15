@@ -31,11 +31,11 @@ export function PreferenciaVoto({ usuario }: { usuario: string }) {
         {OPCOES.map((o) => (
           <button key={o.v} type="button" role="radio" aria-checked={atual === o.v} onClick={() => escolher(o.v)}
             className={cx('rounded-xl border p-3 text-left transition-colors', atual === o.v ? 'border-alerta/60 bg-alerta/[.07]' : 'border-borda hover:border-white/25')}>
-            <span className="block text-sm font-bold">{o.titulo}</span><span className="mt-0.5 block text-xs text-apagado">{o.texto}</span>
+            <span className="block text-sm font-bold">{o.titulo}</span><span className="mt-0.5 block text-xs text-osso-2">{o.texto}</span>
           </button>
         ))}
       </div>
-      <label className="mt-3 flex items-center gap-2 text-sm text-osso-2"><input type="checkbox" checked={aplicar} onChange={(e) => setAplicar(e.target.checked)} className="size-4 accent-[var(--color-alerta)]" />Aplicar também aos votos que já dei</label>
+      <label className="mt-3 flex min-h-8 items-center gap-2 text-sm text-osso-2"><input type="checkbox" checked={aplicar} onChange={(e) => setAplicar(e.target.checked)} className="size-4 accent-[var(--color-alerta)]" />Aplicar também aos votos que já dei</label>
       <p aria-live="polite" className="mt-2 h-4 text-xs text-vivo">{ok ? 'Salvo.' : ''}</p>
     </section>
   )

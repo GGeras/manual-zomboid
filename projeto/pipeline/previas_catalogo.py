@@ -108,7 +108,8 @@ def main():
     refazer = '--refazer' in sys.argv
     itens = json.loads((PROJ / 'catalogo' / 'catalogo.json').read_text(encoding='utf-8'))['itens']
     if args:
-        itens = [i for i in itens if i['id'] in args]
+        from fnmatch import fnmatchcase   # aceita curinga: catalogo.bat animacao.s_*
+        itens = [i for i in itens if any(fnmatchcase(i['id'], a) for a in args)]
     alvo = [i for i in itens if modo(i)]
     pulados = [i['id'] for i in itens if not modo(i)]
     if pulados:

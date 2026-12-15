@@ -9,7 +9,8 @@ import type { Cena, Objeto, Parede } from './cena'
 import { tamanhoGirado } from './cena'
 import { estadoSol } from './sol'
 import { SOMBRAS_MAX, ceuEm, criarLuz, definirCeu, fonteDeLuz, materialIluminado } from './luzes'
-import { ALTURA_PAREDE_JOGO, uvParede, uvPiso, type SpriteTile } from './projecao'
+import { ALTURA_PAREDE_JOGO, projetarUV, uvParede, uvPiso, type SpriteTile } from './projecao'
+import { bordasDoChao } from './bordas'
 import { chaveBorda, ehPorta, encaixarPorta, type Encaixe, type Vao } from './portas'
 
 /** Andar = altura de uma parede do jogo, como no tiles.js (2º andar em WALL_H). */
@@ -31,6 +32,12 @@ export const TEXTURAS_PISO: Record<string, Textura> = paletas.pisos
 export const TEXTURAS_PAREDE: Record<string, Textura> = Object.fromEntries(
   Object.entries(paletas.paredes).map(([id, p]) => [id, { nome: p.nome, cor: p.cor, grupo: p.grupo, sprites: [p.w, p.n, '', p.jw ?? '', p.jn ?? ''] }]),
 )
+/** Cerca do jogo: desenho vazado (2 faces, sem miolo) e mourão na quina e na ponta. */
+export const CERCAS: Record<string, string> = Object.fromEntries(
+  Object.entries(paletas.paredes as Record<string, { cerca?: number; poste?: string }>).filter(([, p]) => p.cerca).map(([id, p]) => [id, p.poste ?? '']),
+)
+/** Altura da parede cortada (igual ao CORTE do projeto/cena.js). */
+export const ALTURA_CORTE = 0.32
 /** Tom dos sprites (já vêm iluminados pelo jogo), como tileLuz() do tiles.js. */
 
 /** Cor e altura do marcador provisório por categoria do catálogo. */
@@ -68,7 +75,7 @@ function chaveDaParede(p: Parede, sprite: ((n: string) => SpriteTile | null) | u
   const janela = p.abertura === 'janela' ? def?.sprites[n + 3] : ''
   const nome = def ? janela || def.sprites[n] : null
   const s = nome ? sprite?.(nome) ?? null : null
-  return `${p.andar}|${p.x}|${p.z}|${p.lado}|${p.tex}|${p.abertura ?? ''}|${s ? s.tex.uuid : '-'}|${visivel ? 1 : 0}|${vao ? `${vao.largura.toFixed(4)}x${vao.topo.toFixed(4)}` : ''}`
+  return `${p.andar}|${p.x}|${p.z}|${p.lado}|${p.tex}|${p.abertura ?? ''}${p.corte ? 'c' : ''}|${s ? s.tex.uuid : '-'}|${visivel ? 1 : 0}|${vao ? `${vao.largura.toFixed(4)}x${vao.topo.toFixed(4)}` : ''}`
 }
 
 const cacheSprite = new Map<string, THREE.Material>()
@@ -139,6 +146,17 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
     raiz.add(g.andar > topo ? fantasma(im) : im)
   }
 
+  if (c.encaixe) for (const [nome, b] of bordasDoChao(c, (t) => t in CERCAS)) {
+    const s = op.sprite?.(nome)
+    if (!s) continue
+    const im = new THREE.InstancedMesh(uvPiso(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), s), materialSprite(s), b.tiles.length)
+    b.tiles.forEach(([x, z], i) => im.setMatrixAt(i, m4.makeTranslation(x + 0.5, 0.0145 + b.ordem * 0.0006, z + 0.5)))
+    im.receiveShadow = true
+    im.renderOrder = -1
+    im.name = `borda:${nome}`
+    raiz.add(im)
+  }
+
   // portas do catálogo: medem a malha, vão para a borda do ladrilho e abrem na parede um vão do tamanho delas
   const reais = new Map<string, THREE.Object3D | null>()
   const portas = new Map<string, Encaixe>()
@@ -181,6 +199,16 @@ export function montarCena(c: Cena, op: OpcoesMontagem = {}): THREE.Group {
     e.g.removeFromParent()
     e.g.traverse((m) => (m as THREE.Mesh).geometry?.dispose())
     op.paredes.delete(k)
+  }
+
+  for (const m of mouroes(c.paredes)) {
+    const s = m.andar <= topo ? op.sprite?.(m.poste) : null
+    if (!s) continue
+    const geo = projetarUV(new THREE.BoxGeometry(0.16, 1.02, 0.16).translate(-0.42, 0.51, -0.42), s)
+    const me = new THREE.Mesh(geo, materialSprite(s))
+    me.position.set(m.x + 0.5, m.andar * ALTURA_ANDAR, m.z + 0.5)
+    me.castShadow = me.receiveShadow = true
+    raiz.add(me)
   }
 
   // lugar pronto (episódios), no centro do terreno
@@ -243,6 +271,21 @@ function contorno(o: Objeto, h: number) {
  * (portas.ts); sem porta do catálogo, o vão padrão da ferramenta Porta.
  * Geometria relativa ao centro do ladrilho (é a referência da projeção).
  */
+/** Vértices de cerca que são quina, cruzamento ou ponta: ganham o mourão do jogo. */
+export function mouroes(paredes: Parede[]) {
+  const v = new Map<string, { x: number; z: number; andar: number; poste: string; lados: string }>()
+  const marca = (x: number, z: number, p: Parede, l: string) => {
+    const k = `${x},${z},${p.andar}`
+    if (!v.has(k)) v.set(k, { x, z, andar: p.andar, poste: CERCAS[p.tex], lados: '' })
+    v.get(k)!.lados += l
+  }
+  for (const p of paredes) {
+    if (!CERCAS[p.tex]) continue
+    if (p.lado === 'o') { marca(p.x, p.z, p, 's'); marca(p.x, p.z + 1, p, 'n') } else { marca(p.x, p.z, p, 'e'); marca(p.x + 1, p.z, p, 'o') }
+  }
+  return [...v.values()].filter((q) => !['eo', 'oe', 'ns', 'sn'].includes(q.lados))
+}
+
 export function montarParede(p: Parede, sprite?: (n: string) => SpriteTile | null, vao?: Vao): THREE.Group {
   const g = new THREE.Group()
   g.name = `parede:${p.andar}:${p.x}:${p.z}:${p.lado}`
@@ -255,12 +298,25 @@ export function montarParede(p: Parede, sprite?: (n: string) => SpriteTile | nul
   const mat = s ? materialSprite(s) : material(def?.cor ?? '#888888')
   // peças ao longo da borda: u de 0 a 1
   const pecas: { u0: number; u1: number; y0: number; y1: number }[] = []
-  const v = vao ?? (p.abertura === 'porta' ? PORTA : null)
+  if (p.tex in CERCAS) {
+    if (!s) return posta(g, p)
+    const geo = new THREE.PlaneGeometry(1, ALTURA_PAREDE)
+    if (p.lado === 'o') geo.rotateY(Math.PI / 2)
+    geo.translate(p.lado === 'n' ? 0 : -0.5, ALTURA_PAREDE / 2, p.lado === 'n' ? -0.5 : 0)
+    const m = new THREE.Mesh(uvParede(geo, s, p.lado, ALTURA_PAREDE), mat)
+    m.castShadow = m.receiveShadow = true
+    g.add(m)
+    return posta(g, p)
+  }
+  if (p.corte) {
+    if (p.abertura !== 'porta' && !vao) pecas.push({ u0: 0, u1: 1, y0: 0, y1: ALTURA_CORTE })
+  }
+  const v = p.corte ? null : vao ?? (p.abertura === 'porta' ? PORTA : null)
   if (v) {
     const a = (1 - v.largura) / 2, b = a + v.largura
     if (a > 0) pecas.push({ u0: 0, u1: a, y0: 0, y1: ALTURA_PAREDE }, { u0: b, u1: 1, y0: 0, y1: ALTURA_PAREDE })
     if (v.topo < ALTURA_PAREDE) pecas.push({ u0: Math.max(0, a), u1: Math.min(1, b), y0: v.topo, y1: ALTURA_PAREDE })
-  } else pecas.push({ u0: 0, u1: 1, y0: 0, y1: ALTURA_PAREDE })
+  } else if (!p.corte) pecas.push({ u0: 0, u1: 1, y0: 0, y1: ALTURA_PAREDE })
   for (const q of pecas) {
     const geo = new THREE.BoxGeometry(q.u1 - q.u0, q.y1 - q.y0, ESPESSURA_PAREDE)
     if (p.lado === 'o') geo.rotateY(Math.PI / 2)
@@ -272,12 +328,15 @@ export function montarParede(p: Parede, sprite?: (n: string) => SpriteTile | nul
     m.castShadow = m.receiveShadow = true
     g.add(m)
   }
-  if (p.abertura === 'janela' && (!s || !janela)) {
+  if (p.abertura === 'janela' && !p.corte && (!s || !janela)) {
     const vidro = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.1, 0.02), new THREE.MeshStandardMaterial({ color: '#9fc4d8', transparent: true, opacity: 0.35 }))
     if (p.lado === 'o') vidro.rotation.y = Math.PI / 2
     vidro.position.set(p.lado === 'n' ? 0 : -0.5, 1.45, p.lado === 'n' ? -0.5 : 0)
     g.add(vidro)
   }
+  return posta(g, p)
+}
+function posta(g: THREE.Group, p: Parede) {
   g.position.set(p.x + 0.5, p.andar * ALTURA_ANDAR, p.z + 0.5)
   return g
 }

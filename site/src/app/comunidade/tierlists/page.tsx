@@ -14,8 +14,8 @@ export const revalidate = 300
 
 export default async function TierlistsPagina() {
   const [oficiais, sugestoes] = await Promise.all([tierlists.oficiais(), tierlists.sugestoes()])
-  const votos = await Promise.all([...oficiais, ...sugestoes].map((t) => tierlists.votos(t.slug)))
-  const linhas = (i: number, t: (typeof oficiais)[number]) => placar(t.itens, votos[i])
+  const votos = await tierlists.votosDe([...oficiais, ...sugestoes].map((t) => t.slug))
+  const linhas = (_i: number, t: (typeof oficiais)[number]) => placar(t.itens, votos.get(t.slug) ?? [])
   return (
     <div className="mx-auto max-w-7xl px-3 pb-24 pt-8 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-4">

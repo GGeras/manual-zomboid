@@ -17,10 +17,15 @@ export function Sino() {
   const carregar = useCallback(async () => setLista(await (await real()).notificacoes()), [])
 
   useEffect(() => {
-    let parar = () => {}
+    // vivo: se desmontar antes da assinatura terminar, ela é desfeita na hora (não fica canal aberto)
+    let vivo = true
+    let parar: (() => void) | null = null
     carregar().catch(() => {})
-    real().then(async (r) => { parar = await r.ouvirNotificacoes(() => { carregar().catch(() => {}) }) })
-    return () => parar()
+    real().then((r) => r.ouvirNotificacoes(() => { if (vivo) carregar().catch(() => {}) })).then((p) => {
+      if (vivo) parar = p
+      else p()
+    }).catch(() => {})
+    return () => { vivo = false; parar?.() }
   }, [carregar])
   useEffect(() => {
     if (!aberto) return
@@ -39,10 +44,11 @@ export function Sino() {
 
   return (
     <div ref={ref} className="relative">
+      <p className="sr-only" aria-live="polite">{novas ? `${novas} ${novas === 1 ? 'aviso novo' : 'avisos novos'}` : ''}</p>
       <button type="button" onClick={abrir} aria-expanded={aberto} aria-label={novas ? `Avisos: ${novas} novos` : 'Avisos'}
-        className="relative grid size-10 place-items-center rounded-full text-osso-2 hover:bg-white/[.06] hover:text-osso">
+        className="relative grid size-11 place-items-center sm:size-10 rounded-full text-osso-2 hover:bg-white/[.06] hover:text-osso">
         <SinoIcone />
-        {novas > 0 && <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-sangue px-1 font-mono text-[.6rem] font-extrabold leading-4 text-white">{novas > 9 ? '9+' : novas}</span>}
+        {novas > 0 && <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-sangue px-1 font-mono text-[.7rem] font-extrabold leading-4 text-white">{novas > 9 ? '9+' : novas}</span>}
       </button>
       {aberto && (
         <div className="absolute right-0 top-12 z-50 w-[min(22rem,calc(100vw-1.5rem))] rounded-xl border border-borda bg-[#141416] p-1.5 shadow-2xl shadow-black/60">
@@ -61,7 +67,7 @@ export function Sino() {
                       </span>
                     </Link>
                   ) : (
-                  <Link href={n.topico ? `/comunidade/t/${n.topico}${n.comentario ? '#respostas' : ''}` : '/comunidade'} onClick={() => setAberto(false)}
+                  <Link href={n.tierlist ? `/comunidade/tierlists/${n.tierlist}#conversa-titulo` : n.topico ? `/comunidade/t/${n.topico}${n.comentario ? `#c-${n.comentario}` : ''}` : '/comunidade'} onClick={() => setAberto(false)}
                     className="flex gap-2.5 rounded-lg px-3 py-2.5 text-sm hover:bg-white/5">
                     <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${n.lida ? 'bg-transparent' : 'bg-sangue'}`} />
                     <span className="min-w-0">
