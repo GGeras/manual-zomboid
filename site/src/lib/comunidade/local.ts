@@ -55,5 +55,5 @@ export function criarContaTeste(usuario: string): Perfil {
 }
 export const sairLocal = () => mudar((e) => ({ ...e, conta: null }))
 
-export const USUARIO_OK = /^[a-z0-9_]{3,20}$/
+export const USUARIO_OK = /^[A-Za-z0-9_]{3,20}$/
 export const novoId = () => `local-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`

@@ -133,7 +133,7 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
         <label className="block rounded-xl border border-vivo/30 bg-vivo/[.04] p-4">
           <span className="block text-sm font-bold">Seu nome na Comunidade <span className="text-sangue">*</span></span>
           <span className="mt-0.5 block text-xs text-osso-2">Só desta vez. 3 a 20 letras minúsculas, números ou _.</span>
-          <input value={usuario} maxLength={20} onChange={(e) => setUsuario(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))} placeholder="seu_usuario" autoComplete="off" spellCheck={false} className="campo mt-3 font-mono" />
+          <input value={usuario} maxLength={20} onChange={(e) => setUsuario(e.target.value.replace(/[^A-Za-z0-9_]/g, ''))} placeholder="seu_usuario" autoComplete="off" spellCheck={false} className="campo mt-3 font-mono" />
         </label>
       )}
       {erro && <p role="alert" className="rounded-lg border border-sangue/30 bg-sangue/[.07] p-3 text-sm text-sangue">{erro}</p>}

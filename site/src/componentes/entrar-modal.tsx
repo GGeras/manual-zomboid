@@ -127,7 +127,7 @@ function PorSenha({ enviando, setEnviando, setAviso, entrou }: Envio & { entrou:
       <div className="relative mt-1.5">
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-sm text-apagado" aria-hidden>@</span>
         <input id="entrar-usuario" required autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={20} value={usuario}
-          onChange={(e) => setUsuario(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+          onChange={(e) => setUsuario(e.target.value.replace(/[^A-Za-z0-9_]/g, ''))}
           aria-describedby="entrar-usuario-dica" className="campo !py-2.5 !pl-7 font-mono text-sm" placeholder="seu_nome" />
       </div>
       <p id="entrar-usuario-dica" aria-live="polite" className={cx('mt-1 text-xs', modo === 'criar' && livre === false ? 'text-sangue' : modo === 'criar' && livre ? 'text-vivo' : 'text-apagado')}>

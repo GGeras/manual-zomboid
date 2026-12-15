@@ -22,7 +22,7 @@ export const sair = () => supabase().auth.signOut()
 // O Supabase só entra por e-mail: cada conta usa um e-mail interno tirado do nome (nunca recebe nada).
 // O e-mail de verdade vai para public.contatos (só o dono lê).
 const DOMINIO_CONTAS = 'usuarios.manualzomboid.site'
-const emailInterno = (usuario: string) => `${usuario}@${DOMINIO_CONTAS}`
+const emailInterno = (usuario: string) => `${usuario.toLowerCase()}@${DOMINIO_CONTAS}`
 export const SENHA_MIN = 8
 
 export async function usuarioLivre(usuario: string) {

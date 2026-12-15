@@ -47,7 +47,7 @@ const real: FonteComunidade = {
       q = yt ? q.or(`episodio.eq.${f.episodio},video.eq.${yt}`) : q.eq('episodio', f.episodio)
     }
     if (f.autor === USUARIO_CANAL) q = q.eq('canal', true)
-    else if (f.autor) { const { data: p } = await sb.from('perfis').select('id').eq('usuario', f.autor).maybeSingle(); q = q.eq('autor', (p?.id as string) ?? '00000000-0000-0000-0000-000000000000') }
+    else if (f.autor) { const { data: p } = await sb.from('perfis').select('id').ilike('usuario', f.autor.replace(/_/g, '\\_')).maybeSingle(); q = q.eq('autor', (p?.id as string) ?? '00000000-0000-0000-0000-000000000000') }
     if (f.q) q = q.textSearch('busca', f.q, { type: 'websearch', config: 'portuguese_unaccent' })
     if (f.ordem === 'novos') q = q.order('criado_em', { ascending: false })
     else if (f.ordem === 'semana') q = q.gte('criado_em', new Date(Date.now() - 7 * 864e5).toISOString()).order('votos', { ascending: false })
@@ -75,7 +75,7 @@ const real: FonteComunidade = {
   async perfil(usuario) {
     if (usuario === USUARIO_CANAL) return PERFIL_CANAL
     const sb = await cliente()
-    const { data } = await sb.from('perfis').select('usuario,nome,avatar_url,bio,papel,criado_em').eq('usuario', usuario).maybeSingle()
+    const { data } = await sb.from('perfis').select('usuario,nome,avatar_url,bio,papel,criado_em').ilike('usuario', usuario.replace(/_/g, '\\_')).maybeSingle()
     return data ? perfilDe(data as Linha) : null
   },
   async contagem() {

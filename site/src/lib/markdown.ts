@@ -25,7 +25,7 @@ function inline(t: string): string {
       return URL_OK.test(h) ? `${pre}<a href="${esc(h)}" rel="nofollow ugc noopener" target="_blank">${href}</a>` : m
     })
     // menção @usuario (mesmas regras do nome: 3 a 20, minúsculas, números e _). O banco avisa a pessoa no sino.
-    .replace(/(^|[\s(])@([a-z0-9_]{3,20})\b/g, '$1<a href="/comunidade/u/$2" class="mencao">@$2</a>')
+    .replace(/(^|[\s(])@([A-Za-z0-9_]{3,20})\b/g, '$1<a href="/comunidade/u/$2" class="mencao">@$2</a>')
 }
 
 export interface Bloco { tipo: 'html' | 'youtube' | 'steam'; valor: string }
