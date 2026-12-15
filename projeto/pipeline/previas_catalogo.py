@@ -68,6 +68,12 @@ def modo(i):
         return 'trecho'
     if (re.match(r'^animacao\.([sz]|cow|sheep|hen|rooster|pig|deer)_', i['id']) or (i['id'].startswith('animacao.') and i['arquivo'] == 'assets/animais.js')):
         return 'video'
+    if i['id'].startswith('animacao.') and i['arquivo'].startswith('assets/pz/clips/a_'):   # 15/12: clipes de animal em lote
+        return 'video'
+    if i['arquivo'].startswith('assets/ui-jogo/_index.json#'):   # 15/12: família de peças da interface (folha sem navegador)
+        return 'ui'
+    if i['arquivo'].startswith('extra/') and i['categoria'] in ('efeito', 'modelo'):   # 15/12: marcas, cabelos, clarão e traçante (catalogo-prev.js frentes15)
+        return 'video'
     if i['categoria'] in ('objeto', 'veiculo', 'modelo') and ('models.js#' in i['arquivo'] or 'itens/' in i['arquivo'] or 'veiculos/' in i['arquivo']):
         return 'video'
     if i['categoria'] in ('movel', 'vegetacao'):   # vegetacao.*: montado em vegetacao.js (plantio, árvores, páginas do tileset)
@@ -94,7 +100,7 @@ def modo(i):
     return None
 
 
-EXT = {'trecho': '.mp4', 'video': '.mp4', 'foto': '.jpg', 'som': '.mp3', 'print': '.jpg', 'mapa': '.jpg', 'tela': '.jpg', 'folha': '.jpg'}
+EXT = {'trecho': '.mp4', 'video': '.mp4', 'foto': '.jpg', 'som': '.mp3', 'print': '.jpg', 'mapa': '.jpg', 'tela': '.jpg', 'folha': '.jpg', 'ui': '.jpg'}
 
 
 def main():
@@ -150,6 +156,8 @@ def main():
                 tmp.rmdir()
         elif m == 'folha':  # chãos/paredes-base: folha de amostra com os nomes (sem navegador)
             r = roda([sys.executable, str(PROJ / 'pipeline' / 'pz' / 'tiles_bases.py'), '--previa', i['arquivo'].split('#')[1], str(dst)])
+        elif m == 'ui':     # interface do jogo: folha das peças da família (pipeline/pz/ui_folha.py)
+            r = roda([sys.executable, str(PROJ / 'pipeline' / 'pz' / 'ui_folha.py'), i['arquivo'].split('#')[1], str(dst)])
         elif m == 'som':    # wav/ogg do jogo -> mp3 (o bucket aceita mp3/ogg; mp3 toca em qualquer navegador)
             r = roda(['ffmpeg', '-v', 'error', '-y', '-i', str(PROJ / i['arquivo']), '-codec:a', 'libmp3lame', '-q:a', '4', str(dst)])
         else:               # print de referência -> jpg (largura máx. 1080)

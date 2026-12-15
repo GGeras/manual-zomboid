@@ -20,7 +20,9 @@ def main():
     ruins = {'pequeno': [], 'eixo fino': [], 'apoio': []}; n = 0
     for f in sorted(os.listdir(DIR)):
         if not f.endswith('.js') or f == '_index.js': continue
-        for k, d in le(os.path.join(DIR, f)).get('mesh', {}).items():   # 15/12: lote de outra frente sem 'mesh'/'ext' (cabelos, índice de carcaças) não é objeto de chão
+        try: lote = le(os.path.join(DIR, f))
+        except ValueError: print('  sem JSON (ponteiro LFS? rode git lfs pull):', f); continue
+        for k, d in lote.get('mesh', {}).items():   # 15/12: lote de outra frente sem 'mesh'/'ext' (cabelos, índice de carcaças) não é objeto de chão
             if k in aprov or 'ext' not in d: continue
             n += 1; ex, ey, ez = d['ext']; o = sorted((ex, ey, ez)); ys = d['pos'][1::3]
             if o[2] < .03: ruins['pequeno'].append(k)
