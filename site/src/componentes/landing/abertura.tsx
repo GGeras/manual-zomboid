@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { discord } from '@/config/publico'
 import { Discord, Seta } from '../icones'
+import { Atalhos } from '../atalhos'
 import { Horda, type TopicoHorda } from './horda/horda'
 import { Preloader } from './preloader'
 
@@ -42,7 +43,7 @@ export function Abertura({ fatos, guias, votos }: { fatos: number; guias: number
       </section>
 
       <section id="recado" aria-labelledby="abertura-titulo" className="relative bg-noite">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:py-20">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:pb-10 md:pt-20">
           <div className="max-w-[40rem]">
             <p className="hud flex flex-wrap items-center gap-x-3 gap-y-1 text-osso-2">
               <span className="text-sangue">Project Zomboid</span><span aria-hidden className="text-white/20">/</span><span>Build 42</span><span aria-hidden className="text-white/20">/</span><span className="cursor">Knox County</span>
@@ -52,18 +53,23 @@ export function Abertura({ fatos, guias, votos }: { fatos: number; guias: number
               <span className="text-sangue [text-shadow:0_0_40px_rgba(255,61,85,.35)]">Só que mais tarde.</span>
             </h1>
             <p className="mt-5 max-w-[34rem] text-[1.02rem] leading-relaxed text-osso-2 sm:text-lg">
-              Vote nas tierlists da comunidade, ache grupo no Discord e aprenda com dicas conferidas no arquivo do jogo.
+              A comunidade brasileira de Project Zomboid: vote nas tierlists, pergunte no fórum, converse no chat ao vivo e aprenda com dicas conferidas no arquivo do jogo.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/comunidade/tierlists" className="botao botao-sangue !min-h-[3.2rem] !px-6 text-base">Votar nas tierlists <Seta /></Link>
-              {discord.convite && <a href={discord.convite} target="_blank" rel="noopener" className="botao botao-contorno !min-h-[3.2rem] !px-6 text-base"><Discord /> Entrar no Discord</a>}
-            </div>
           </div>
           <dl className="grid grid-cols-3 gap-6 border-t border-white/[.08] pt-5 md:border-l md:border-t-0 md:pl-8 md:pt-0">
             {[[votos, 'votos nas tierlists'], [fatos, 'fatos conferidos'], [guias, 'guias']].map(([n, r]) => (
               <div key={r}><dt className="sr-only">{r}</dt><dd><span className="block font-mono text-3xl font-extrabold tabular-nums text-osso">{n}</span><span className="mt-1 block text-xs font-semibold text-apagado">{r}</span></dd></div>
             ))}
           </dl>
+        </div>
+        {/* comece por aqui: os 3 caminhos que quem chega mais usa, logo abaixo da rua */}
+        <div className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 md:pb-20">
+          <h2 className="hud text-[.72rem] text-osso-2">Comece por aqui</h2>
+          <Atalhos className="mt-3" />
+          <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-apagado">
+            <Link href="/guias" className="font-semibold text-osso-2 hover:text-osso">Guias com as dicas conferidas <Seta className="inline size-3" /></Link>
+            {discord.convite && <a href={discord.convite} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-osso-2 hover:text-osso"><Discord className="size-4" /> Discord do canal</a>}
+          </p>
         </div>
       </section>
     </>

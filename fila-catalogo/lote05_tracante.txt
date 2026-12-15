@@ -1,0 +1,8 @@
+efeito.tracante_bullets_223
+efeito.tracante_bullets_308
+efeito.tracante_bullets_38
+efeito.tracante_bullets_44
+efeito.tracante_bullets_45
+efeito.tracante_bullets_556
+efeito.tracante_bullets_9mm
+efeito.tracante_shotgun_shells
