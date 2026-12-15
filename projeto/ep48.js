@@ -49,10 +49,11 @@ const sombras = g => g.traverse(m => { if (BOLA(m)) { m.visible = false; m.userD
 sombras(MAPA.C.G); sombras(S.g);
 // v5.2 (Bruno 15/12: "mais de tarde, laranja, mais luz e sombra, natural"): sol baixo de fim de tarde vindo da esquerda-fundo, sombras longas;
 // céu mais fraco e quente para a sombra ter contraste; os desenhos chapados (plantas, móveis) ganham o mesmo tom quente
-const SOL = () => { hemi.color.set('#d9b08c'); hemi.groundColor.set('#3a2614'); hemi.intensity = 1.35; sun.color.set('#ff9e52'); sun.intensity = 4.2; };
+const SOL = () => { hemi.color.set('#d29a6e'); hemi.groundColor.set('#341f10'); hemi.intensity = 1.15; sun.color.set('#ff8838'); sun.intensity = 4.8; };
 const SOLDIR = new THREE.Vector3(-1, .42, -.25).normalize().multiplyScalar(40);
 const solTarde = () => { sun.position.copy(sun.target.position).add(SOLDIR); };
-{ const QUENTE = new THREE.Color(1, .8, .6); MAPA.C.G.traverse(m => { if (m.isMesh && m.material?.isMeshBasicMaterial && m.material.map && !m.material.userData.tarde) { m.material.userData.tarde = 1; m.material.color.multiply(QUENTE); } }); }
+{ const QUENTE = new THREE.Color(1, .74, .5); MAPA.C.G.traverse(m => { const x = m.isMesh && m.material; if (!x || Array.isArray(x) || x.userData.tarde) return; x.userData.tarde = 1;
+  if (x.isMeshBasicMaterial && x.map) x.color.multiply(QUENTE); else if (x.emissive && x.emissiveMap) x.emissive.multiply(QUENTE); }); }   // a parte acesa sozinha do piso também esquenta
 // escala real (Bruno 15/12: balde, enxada, foice fora de escala): o catálogo monta malha de item em 1,94× (pz.js itemModel); aqui cada objeto
 // solto fica com o MAIOR LADO em metros reais, medido na caixa da malha (mesma regra do AB_TAM da abertura, animacoes.js). Móveis e plantas ficam como vêm.
 const TAM = { bucket_ground: .32, gardenhoe: 1.45, gardenhoeforged: 1.45, gardenfork: 1.2, handscythe: .5, wateringcanground: .45, gardensprayground: .5,
