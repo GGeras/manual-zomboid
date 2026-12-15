@@ -760,7 +760,7 @@ export function Sandbox() {
                     Animação
                     <select className="min-w-0 flex-1 rounded-md border border-borda bg-noite px-2 py-1 text-osso" value={objSel.anim?.replace('animacao.', '') ?? anims[0]}
                       onChange={(e) => { const r = definirAnimacao(cena, objSel.uid, e.target.value === anims[0] ? undefined : `animacao.${e.target.value}`); aplicar(r.cena, r.erro); e.target.blur() }}>
-                      {anims.map((a, i) => <option key={a} value={a}>{i ? a.replace(/^[a-z]+_/, '') : 'parado'}</option>)}
+                      {anims.map((a, i) => <option key={a} value={a}>{!i ? 'parado' : a.startsWith('acao_') ? `ação: ${a.slice(5)}` : a.replace(/^[a-z]+_/, '')}</option>)}
                     </select>
                   </label>
                 )}

@@ -6,7 +6,7 @@
 // Cena com take (câmera guardada na Sandbox): S.camera() usa a câmera livre e devolve true; paredes ganham espessura
 // e os móveis entram em 3D (pipeline/pz/moveis3d.py). Sem take devolve false e a câmera é a do episódio (setCam).
 // O vídeo mostra a faixa central 9:16 do visor (a Sandbox tem o "Quadro do vídeo").
-import { THREE, scene, PZ, S as SOBREV, Z, pose, setCam, livre, camP } from './engine.js';
+import { THREE, scene, PZ, S as SOBREV, Z, pose, setCam, livre, camP, ACTD, relogio } from './engine.js';
 import * as TL from './tiles.js';
 import META from './assets/tiles/meta.js';
 import GIROS from './assets/tiles/giros.js';
@@ -45,6 +45,25 @@ function bordasDoChao(C, cena) {
 }
 const CORTE = .32;   // parede cortada (p.corte): altura do rodapé que sobra
 const giro = rot => -rot * Math.PI / 2;
+
+// Ações v3 do engine (acao.* do catálogo; clipe 'acao_<nome>') em loop: o mesmo pose()/jogo() dos episódios, com o tempo
+// dando a volta a cada `periodo` quadros. p(f) = parâmetros do pose no quadro f do loop; arma = taco na mão (golpes e guarda).
+const L = n => PZ.clipLen(n) - 1;
+const golpe = (k, base) => { const d = ACTD[k][0], per = Math.max(d + 12, L(base)); return { arma: true, periodo: () => per, p: f => ({ guard: 1, [k]: f <= d ? f / d : -1 }) }; };
+const parado = (k, base, v = 1) => ({ periodo: () => L(base), p: () => ({ [k]: v }) });
+export const ACOES = {
+  swing: golpe('swing', 's_idlebat'), shove: golpe('shove', 's_idlebat'), stomp: golpe('stomp', 's_idlebat'),
+  guard: { ...parado('guard', 's_idlebat'), arma: true }, slump: parado('slump', 's_breath'), crouch: parado('crouch', 's_sneakidle'),
+  hold: parado('hold', 's_read'), lean: parado('lean', 's_idle', .5),
+  sit: { periodo: () => L('s_sitground_in') + L('s_sitground'), p: f => ({ sit: Math.min(1, f / L('s_sitground_in')) }) },
+  flinch: { periodo: () => L('z_hit') + 30, p: f => ({ flinch: f }) },
+  attack: { periodo: () => L('z_lunge'), p: f => ({ attack: Math.max(.001, f / L('z_lunge')) }) },
+  bite: { periodo: () => L('z_bite'), p: f => ({ bite: Math.max(.001, f / L('z_bite')) }) },
+  zdead1: { periodo: () => L('z_deathleft') + 30, p: f => ({ dead: f, deadStyle: 1 }) },
+  zdead2: { periodo: () => L('z_death') + 30, p: f => ({ dead: f, deadStyle: 2 }) },
+  jolt: { periodo: () => 30, p: f => ({ dead: 999, deadStyle: 0, jolt: f }) },
+};
+export const acaoDoClipe = clip => /^acao_/.test(clip || '') ? ACOES[clip.slice(5)] : null;
 // para onde a frente de cada malha olha; a Sandbox usa frente = -z no giro 0
 const FRENTE = { malha: 0, veiculo: Math.PI / 2, animal: Math.PI, pessoa: Math.PI };
 
@@ -100,7 +119,9 @@ async function movel3d(sprite) {
 }
 
 export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
-  const itens = cena.objetos.map(o => ({ o, c: catalogo[o.item]?.cena, anim: o.anim && catalogo[o.anim]?.cena }));
+  // anim da Sandbox = 'animacao.<clipe>'; as ações v3 (clipe 'acao_<nome>') vivem no item acao.<nome>
+  const animDe = a => a && (catalogo[a]?.cena || catalogo[a.replace(/^animacao\.acao_/, 'acao.')]?.cena);
+  const itens = cena.objetos.map(o => ({ o, c: catalogo[o.item]?.cena, anim: animDe(o.anim) }));
   const faltando = itens.filter(i => !i.c).map(i => i.o.item);
   const usaveis = itens.filter(i => i.c);
   for (const { c } of usaveis) {
@@ -192,8 +213,11 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
       const zumbi = c.como === 'zumbi';
       // personagem de curta (pz.js PERSONAGENS): um humanPZ próprio por cena; o S do engine some para não aparecer junto
       const h = zumbi ? Z[c.n] : c.como === 'personagem' ? (pessoas[c.chave] ||= (SOBREV.g.visible = false, PZ.humanPZ(PZ.PERSONAGENS[c.chave], scene))) : SOBREV;
-      const clip = anim?.como === 'pose' && anim.de !== 'animal' ? anim.clip : (zumbi ? 'z_idle' : 's_idle');
-      anims.push(f => { h.g.visible = true; if (!zumbi) { const com = !anim; if (h.bat) h.bat.visible = com; if (h.hammer) h.hammer.visible = false; } pose(h, { x: x + .5 + cx, z: z + .5 + cz, ry: FRENTE.pessoa + giro(o.rot), clip: [clip, f, true] }); h.g.position.y += y; });
+      const clip = anim?.como === 'pose' && anim.de !== 'animal' ? anim.clip : (zumbi ? 'z_idle' : 's_idle'), acao = acaoDoClipe(clip);
+      anims.push(f => { h.g.visible = true; if (!zumbi) { const com = !anim || !!acao?.arma; if (h.bat) h.bat.visible = com; if (h.hammer) h.hammer.visible = false; }
+        const lugar = { x: x + .5 + cx, z: z + .5 + cz, ry: FRENTE.pessoa + giro(o.rot) };
+        if (acao) { const q = f % acao.periodo(); relogio(q); pose(h, { ...lugar, ...acao.p(q) }); } else pose(h, { ...lugar, clip: [clip, f, true] });
+        h.g.position.y += y; });
     } else faltando.push(o.item);
   }
 

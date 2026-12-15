@@ -617,6 +617,11 @@ def moveis_partes():
     return _PARTES
 
 
+# ações v3 (engine.js pose/jogo) que a Sandbox toca em loop num personagem: nome -> quem faz (cena.js ACOES tem o tempo)
+ACOES = {**{n: 'sobrevivente' for n in ('swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold')},
+         **{n: 'zumbi' for n in ('flinch', 'jolt', 'attack', 'bite', 'zdead1', 'zdead2')}}
+
+
 def cenas(itens):
     """Campo "cena": como o item entra numa cena (Sandbox -> .cena.json -> vídeo, projeto/cena.js) e onde já funciona
     ("em"). Sem o campo = o item não se coloca numa cena (ação, efeito, tela, som, clima, lugar pronto).
@@ -683,6 +688,8 @@ def cenas(itens):
             c = {'como': 'personagem', 'chave': nome, 'em': tudo}
         elif cat == 'animacao' and re.match(r'[sz]_', nome):
             c = {'como': 'pose', 'de': 'zumbi' if nome.startswith('z_') else 'sobrevivente', 'clip': nome, 'em': tudo}
+        elif cat == 'acao' and nome in ACOES:   # ação v3 do engine (pose() dos episódios) tocada em loop: cena.js ACOES
+            c = {'como': 'pose', 'de': ACOES[nome], 'clip': 'acao_' + nome, 'em': tudo}
         elif cat == 'animacao' and arq == 'assets/animais.js' and nome != 'cow_onhook':
             c = {'como': 'pose', 'de': 'animal', 'clip': nome, 'em': tudo}
         if c:
