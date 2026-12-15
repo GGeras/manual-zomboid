@@ -544,6 +544,8 @@ scene.traverse(o => { if (o.isMesh) { o.castShadow = !(o.material && o.material.
 ground.castShadow = false; road.castShadow = false;
 smoke.forEach(m => { m.castShadow = false; m.receiveShadow = false; }); glassP.forEach(m => m.castShadow = false);
 
+// relógio das poses (NOW) sem zerar o resto do frame: cena.js toca as ações v3 em loop na Sandbox
+const relogio = f => { NOW = f; };
 // zera o estado do frame (chamar no início de cada frame)
 function frame(f = 0) {
   NOW = f; si = 0; gi = 0; ki = 0; smoke.forEach(m => m.visible = false); glassP.forEach(m => m.visible = false); sparkP.forEach(m => m.visible = false); flashL.intensity = 0; flashG.visible = flashChao.visible = flashMiolo.visible = false; dust.visible = true;
@@ -584,5 +586,5 @@ function hitFx(x, y, z, age, slot = 0, dir = null) { if (age < 0 || age > 26) re
 export { livre, camP };
 export const U = { R, clamp, lerp, ss, easeOut, face, T };
 export { PZ };
-export { cv, scene, cam, setCam, light, human, pose, S, Z, zWalk, splat, burst, shards, houses, frame, draw, puff, glass, sparks, flashAt, beam, beamSpot, dust, waves, planks, bottles, cans, gen, heli, rotor, cars, sirenMat, alarmLight, winMat, prop, box, mat, strike, shoveAt, stompAt, ACTD, swoosh, hitFx };
+export { cv, scene, cam, setCam, light, human, pose, S, Z, zWalk, splat, burst, shards, houses, frame, draw, puff, glass, sparks, flashAt, beam, beamSpot, dust, waves, planks, bottles, cans, gen, heli, rotor, cars, sirenMat, alarmLight, winMat, prop, box, mat, strike, shoveAt, stompAt, ACTD, swoosh, hitFx, relogio };
 export { hemi, sun };   // luzmapa.js: ambiente dos modelos 3D (09/12)
