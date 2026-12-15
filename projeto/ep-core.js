@@ -177,7 +177,8 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   // número que conta dentro de um texto: Q.num(id) no html + Q.conta('#'+id, at, de, ate)
   const num = (id, cor) => `<b id="${id}"${cor ? ` style="color:${cor}"` : ''}>0</b>`;
   const selo = (k, txt, at, top) => { const id = H.stamp(k, txt, at, top, false); document.getElementById(id).style.cssText += ';font-size:52px;white-space:nowrap;width:max-content;left:0;right:0;margin:0 auto;padding:14px 30px'; return id; };
-  const esconde = (ids, at) => [].concat(ids).forEach(id => M.hide('#' + id, at));
+  // saída padrão (Bruno, 15/12): fade de 6 quadros terminando em at; canal/qualidade-de-take.md §4
+  const esconde = (ids, at, q = 6) => [].concat(ids).forEach(id => { M.kf('#' + id, 'opacity', [[at - q, 1], [at, 0, 'softLand']]); M.hide('#' + id, at); });
   const MARCA = (d, cor) => `<svg width="38" height="38" viewBox="0 0 46 46" style="position:static;display:block;margin:0 auto"><path d="${d}" fill="none" stroke="${cor}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   // título 45 px mais alto (mais vão para a cena 3D quando a câmera chega perto); opcional, como no EP46
   const tituloAlto = () => el('style', null, '.lab{top:141px!important}.t1{top:205px!important}.t2{top:317px!important}', document.head);
