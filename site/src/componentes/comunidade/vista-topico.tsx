@@ -44,13 +44,20 @@ export function VistaTopico({ t, comentarios }: { t: Topico; comentarios: Return
           )}
           <footer className="mt-5 flex flex-wrap items-center gap-1 border-t border-white/[.06] pt-3">
             <Brabo alvo={`t:${t.id}`} votos={t.votos} />
-            <a href="#responder" className="inline-flex h-8 items-center rounded-full px-3 text-xs font-bold text-osso-2 hover:bg-white/[.06] hover:text-osso">Responder</a>
+            <a href="#responder" className="inline-flex h-11 items-center rounded-full px-3 text-xs font-bold sm:h-8 text-osso-2 hover:bg-white/[.06] hover:text-osso">Responder</a>
             <CompartilharBotao caminho={`/comunidade/t/${t.id}`} titulo={t.titulo} />
             <span className="ml-auto flex items-center gap-0.5"><AcoesTopico t={t} />{!t.canal && <Denunciar alvo={`t:${t.id}`} />}</span>
           </footer>
         </article>
         {!t.canal && <p className="mt-2 px-1 text-xs text-apagado">Conteúdo da comunidade, não verificado pelo canal. Fatos conferidos: <Link href="/guias" className="underline hover:text-osso-2">Guias</Link>.</p>}
-        <Conversa topico={t} servidor={comentarios} />
+        {/* a conversa não usa o texto nem as imagens do tópico: não manda de novo no pacote da página */}
+        <Conversa topico={{ ...t, corpo: '', imagens: [] }} servidor={comentarios} />
+        {/* celular: "Responder" ao alcance do polegar (acima da barra de baixo, se houver) */}
+        {!t.travado && (
+          <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4 md:hidden" style={{ bottom: 'calc(var(--nav-inferior, 0px) + env(safe-area-inset-bottom) + .75rem)' }}>
+            <a href="#responder" className="botao botao-sangue pointer-events-auto !min-h-12 w-full max-w-sm !rounded-full shadow-2xl shadow-black/70">Responder</a>
+          </div>
+        )}
       </div>
       <aside className="hidden lg:block">
         <div className="cartao sticky top-24 p-4">

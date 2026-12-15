@@ -1,13 +1,26 @@
 import type { Metadata, Viewport } from 'next'
-import '@fontsource-variable/inter'
-import '@fontsource/jetbrains-mono/700.css'
-import '@fontsource/jetbrains-mono/800.css'
+import localFont from 'next/font/local'
 import './globals.css'
 import { Cabecalho } from '@/componentes/cabecalho'
 import { Rodape } from '@/componentes/rodape'
 import { RegistrarSW } from '@/componentes/registrar-sw'
 import { Medidor } from '@/componentes/medidor'
+import { NavInferior } from '@/componentes/nav-inferior'
 import { SITE_URL } from '@/config/publico'
+
+// Fontes servidas pelo próprio site (next/font/local): pré-carregadas e com fonte reserva de mesmo tamanho (sem pulo de layout).
+// Mesmos arquivos do @fontsource, só o subconjunto latino (cobre o português). Mono: só os pesos usados (700 e 800).
+const inter = localFont({
+  src: '../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+  weight: '100 900', style: 'normal', display: 'swap', variable: '--fonte-inter',
+})
+const jetbrainsMono = localFont({
+  src: [
+    { path: '../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2', weight: '700', style: 'normal' },
+    { path: '../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-800-normal.woff2', weight: '800', style: 'normal' },
+  ],
+  display: 'swap', variable: '--fonte-mono', adjustFontFallback: false, // reserva já é monoespaçada
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -20,16 +33,18 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: '/favicon.png', type: 'image/png' }], apple: '/apple-touch-icon.png' },
   alternates: { types: { 'application/rss+xml': '/rss.xml' } },
 }
-export const viewport: Viewport = { themeColor: '#111111', colorScheme: 'dark' }
+// viewportFit cover: no iPhone instalado a barra de status é translúcida; o conteúdo respeita as margens seguras (globals.css)
+export const viewport: Viewport = { themeColor: '#111111', colorScheme: 'dark', viewportFit: 'cover' }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="min-h-dvh flex flex-col">
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] botao botao-vivo">Pular para o conteúdo</a>
         <Cabecalho />
         <main id="conteudo" className="flex-1">{children}</main>
         <Rodape />
+        <NavInferior />
         <RegistrarSW />
         <Medidor />
       </body>

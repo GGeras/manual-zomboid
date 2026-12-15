@@ -724,20 +724,6 @@
      "h": 221
     },
     {
-     "id": "janela.tab_selected",
-     "arquivo": "assets/ui-jogo/janela/tab_selected.png",
-     "origem": "texturepacks/UI2.pack#tab_selected",
-     "w": 43,
-     "h": 19
-    },
-    {
-     "id": "janela.tab_unselected",
-     "arquivo": "assets/ui-jogo/janela/tab_unselected.png",
-     "origem": "texturepacks/UI2.pack#tab_unselected",
-     "w": 43,
-     "h": 19
-    },
-    {
      "id": "janela.gradient_highlight",
      "arquivo": "assets/ui-jogo/janela/gradient_highlight.png",
      "origem": "texturepacks/UI2.pack#gradient_highlight",
@@ -757,6 +743,20 @@
      "origem": "texturepacks/UI2.pack#gradient_highlight_right",
      "w": 128,
      "h": 128
+    },
+    {
+     "id": "janela.tab_selected",
+     "arquivo": "assets/ui-jogo/janela/tab_selected.png",
+     "origem": "texturepacks/UI2.pack#tab_selected",
+     "w": 43,
+     "h": 19
+    },
+    {
+     "id": "janela.tab_unselected",
+     "arquivo": "assets/ui-jogo/janela/tab_unselected.png",
+     "origem": "texturepacks/UI2.pack#tab_unselected",
+     "w": 43,
+     "h": 19
     }
    ]
   },
@@ -5575,6 +5575,664 @@
      "origem": "texturepacks/UI2.pack#male_base_white",
      "w": 123,
      "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_abdomen",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_abdomen.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_abdomen",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_chest",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_chest.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_chest",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_groin",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_groin.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_groin",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_head",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_head.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_head",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_left_calf",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_left_calf.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_left_calf",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_left_foot",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_left_foot.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_left_foot",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_left_hand",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_left_hand.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_left_hand",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_left_thigh",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_left_thigh.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_left_thigh",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_lower_left_arm",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_lower_left_arm.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_lower_left_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_lower_right_arm",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_lower_right_arm.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_lower_right_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_neck",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_neck.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_neck",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_right_calf",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_right_calf.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_right_calf",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_right_foot",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_right_foot.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_right_foot",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_right_hand",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_right_hand.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_right_hand",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_right_thigh",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_right_thigh.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_right_thigh",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_upper_left_arm",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_upper_left_arm.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_upper_left_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_blood_upper_right_arm",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_blood_upper_right_arm.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_blood_upper_right_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_holes_abdomen",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_holes_abdomen.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_holes_abdomen",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_holes_chest",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_holes_chest.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_holes_chest",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_holes_groin",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_holes_groin.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_holes_groin",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_holes_left_calf",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_holes_left_calf.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_holes_left_calf",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_holes_left_foot",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_holes_left_foot.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_holes_left_foot",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_holes_left_hand",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_holes_left_hand.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_holes_left_hand",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_holes_left_thigh",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_holes_left_thigh.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_holes_left_thigh",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_holes_lower_left_arm",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_holes_lower_left_arm.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_holes_lower_left_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_holes_lower_right_arm",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_holes_lower_right_arm.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_holes_lower_right_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_holes_right_calf",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_holes_right_calf.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_holes_right_calf",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_holes_right_foot",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_holes_right_foot.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_holes_right_foot",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_holes_right_hand",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_holes_right_hand.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_holes_right_hand",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_holes_right_thigh",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_holes_right_thigh.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_holes_right_thigh",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_holes_upper_left_arm",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_holes_upper_left_arm.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_holes_upper_left_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_holes_upper_right_arm",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_holes_upper_right_arm.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_holes_upper_right_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_patches_abdomen",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_patches_abdomen.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_patches_abdomen",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_patches_chest",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_patches_chest.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_patches_chest",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_patches_groin",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_patches_groin.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_patches_groin",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_patches_left_calf",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_patches_left_calf.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_patches_left_calf",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_patches_left_foot",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_patches_left_foot.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_patches_left_foot",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_patches_left_hand",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_patches_left_hand.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_patches_left_hand",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_patches_left_thigh",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_patches_left_thigh.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_patches_left_thigh",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_patches_lower_left_arm",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_patches_lower_left_arm.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_patches_lower_left_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_patches_lower_right_arm",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_patches_lower_right_arm.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_patches_lower_right_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_patches_right_calf",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_patches_right_calf.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_patches_right_calf",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_patches_right_foot",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_patches_right_foot.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_patches_right_foot",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_patches_right_hand",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_patches_right_hand.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_patches_right_hand",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_patches_right_thigh",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_patches_right_thigh.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_patches_right_thigh",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_patches_upper_left_arm",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_patches_upper_left_arm.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_patches_upper_left_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.female_clothing_overlays_patches_upper_right_arm",
+     "arquivo": "assets/ui-jogo/saude/female_clothing_overlays_patches_upper_right_arm.png",
+     "origem": "texturepacks/UI2.pack#female_clothing_overlays_patches_upper_right_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_abdomen",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_abdomen.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_abdomen",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_chest",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_chest.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_chest",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_groin",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_groin.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_groin",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_head",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_head.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_head",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_left_calf",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_left_calf.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_left_calf",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_left_foot",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_left_foot.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_left_foot",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_left_hand",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_left_hand.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_left_hand",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_left_thigh",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_left_thigh.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_left_thigh",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_lower_left_arm",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_lower_left_arm.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_lower_left_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_lower_right_arm",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_lower_right_arm.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_lower_right_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_neck",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_neck.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_neck",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_right_calf",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_right_calf.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_right_calf",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_right_foot",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_right_foot.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_right_foot",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_right_hand",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_right_hand.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_right_hand",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_right_thigh",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_right_thigh.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_right_thigh",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_upper_left_arm",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_upper_left_arm.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_upper_left_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_blood_upper_right_arm",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_blood_upper_right_arm.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_blood_upper_right_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_holes_abdomen",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_holes_abdomen.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_holes_abdomen",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_holes_chest",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_holes_chest.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_holes_chest",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_holes_groin",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_holes_groin.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_holes_groin",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_holes_left_calf",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_holes_left_calf.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_holes_left_calf",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_holes_left_foot",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_holes_left_foot.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_holes_left_foot",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_holes_left_hand",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_holes_left_hand.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_holes_left_hand",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_holes_left_thigh",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_holes_left_thigh.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_holes_left_thigh",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_holes_lower_left_arm",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_holes_lower_left_arm.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_holes_lower_left_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_holes_lower_right_arm",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_holes_lower_right_arm.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_holes_lower_right_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_holes_right_calf",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_holes_right_calf.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_holes_right_calf",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_holes_right_foot",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_holes_right_foot.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_holes_right_foot",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_holes_right_hand",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_holes_right_hand.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_holes_right_hand",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_holes_right_thigh",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_holes_right_thigh.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_holes_right_thigh",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_holes_upper_left_arm",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_holes_upper_left_arm.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_holes_upper_left_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_holes_upper_right_arm",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_holes_upper_right_arm.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_holes_upper_right_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_patches_abdomen",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_patches_abdomen.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_patches_abdomen",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_patches_chest",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_patches_chest.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_patches_chest",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_patches_groin",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_patches_groin.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_patches_groin",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_patches_left_calf",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_patches_left_calf.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_patches_left_calf",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_patches_left_foot",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_patches_left_foot.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_patches_left_foot",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_patches_left_hand",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_patches_left_hand.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_patches_left_hand",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_patches_left_thigh",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_patches_left_thigh.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_patches_left_thigh",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_patches_lower_left_arm",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_patches_lower_left_arm.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_patches_lower_left_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_patches_lower_right_arm",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_patches_lower_right_arm.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_patches_lower_right_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_patches_right_calf",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_patches_right_calf.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_patches_right_calf",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_patches_right_foot",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_patches_right_foot.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_patches_right_foot",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_patches_right_hand",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_patches_right_hand.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_patches_right_hand",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_patches_right_thigh",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_patches_right_thigh.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_patches_right_thigh",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_patches_upper_left_arm",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_patches_upper_left_arm.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_patches_upper_left_arm",
+     "w": 123,
+     "h": 302
+    },
+    {
+     "id": "saude.male_clothing_overlays_patches_upper_right_arm",
+     "arquivo": "assets/ui-jogo/saude/male_clothing_overlays_patches_upper_right_arm.png",
+     "origem": "texturepacks/UI2.pack#male_clothing_overlays_patches_upper_right_arm",
+     "w": 123,
+     "h": 302
     }
    ]
   },
@@ -8846,6 +9504,27 @@
      "id": "construcao.Build_KilnSmall",
      "arquivo": "assets/ui-jogo/construcao/Build_KilnSmall.png",
      "origem": "texturepacks/UI2.pack#Build_KilnSmall",
+     "w": 48,
+     "h": 48
+    },
+    {
+     "id": "construcao.Build_LadderMetalBasic",
+     "arquivo": "assets/ui-jogo/construcao/Build_LadderMetalBasic.png",
+     "origem": "texturepacks/UI2.pack#Build_LadderMetalBasic",
+     "w": 48,
+     "h": 48
+    },
+    {
+     "id": "construcao.Build_LadderMetalCraftsmen",
+     "arquivo": "assets/ui-jogo/construcao/Build_LadderMetalCraftsmen.png",
+     "origem": "texturepacks/UI2.pack#Build_LadderMetalCraftsmen",
+     "w": 48,
+     "h": 48
+    },
+    {
+     "id": "construcao.Build_LadderWood",
+     "arquivo": "assets/ui-jogo/construcao/Build_LadderWood.png",
+     "origem": "texturepacks/UI2.pack#Build_LadderWood",
      "w": 48,
      "h": 48
     },
@@ -16503,7 +17182,7 @@
   "botoes de controle (PS4/Xbox/Steam Deck)": 72,
   "depuracao": 9,
   "fonte em atlas": 7,
-  "icone de item (ja em assets/items)": 4522,
+  "icone de item (ja em assets/items)": 4523,
   "logos e creditos": 22,
   "menu principal / janela do sistema": 26,
   "moodle antigo do pack (ja em assets/moodles)": 20,

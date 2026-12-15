@@ -14,6 +14,9 @@ import { discordWidget, noticiasAprovadas, shortsRecentes } from '@/lib/externos
 // Landing estática, refeita a cada build (e a cada hora quando houver cache de revalidação).
 export const revalidate = 3600
 
+// os textos das dicas vêm só quando o modal abre (/dicas); aqui vai só o pedido e a contagem do selo "✓ n"
+const refDicas = (eps: string[], limite: number) => ({ eps, limite, total: dicasDosEpisodios(eps, limite).length })
+
 export default async function Inicio() {
   const [shorts, emAlta, numeros, widget, noticias, listas] = await Promise.all([
     shortsRecentes(), comunidade.topicos({ ordem: 'quente', limite: 5 }), comunidade.contagem(), discordWidget(), noticiasAprovadas(), tierlists.oficiais(),
@@ -24,13 +27,13 @@ export default async function Inicio() {
   // Shorts: cada capa abre o resumo do guia = fatos validados do episódio (ou do tema, nos vídeos antigos sem fatos marcados)
   const shortsCartoes: ShortCartao[] = shorts.lista.map((s, i) => {
     const tema = temaDo(s.nn)
-    const doEp = s.nn ? dicasDosEpisodios([s.nn], 6) : []
-    return { chave: s.id ?? s.nn ?? String(i), id: s.id, titulo: s.titulo, capa: s.capa, nn: s.nn, tema: tema ? { nome: tema.nome, moodle: tema.moodle, guia: tema.guia } : null, dicas: doEp.length ? doEp : tema ? dicasDosEpisodios(tema.eps, 4) : [] }
+    const doEp = s.nn ? refDicas([s.nn], 6) : null
+    return { chave: s.id ?? s.nn ?? String(i), id: s.id, titulo: s.titulo, capa: s.capa, nn: s.nn, tema: tema ? { nome: tema.nome, moodle: tema.moodle, guia: tema.guia } : null, dicas: doEp?.total ? doEp : tema ? refDicas(tema.eps, 4) : null }
   })
   const status = new Map(EPISODIOS.map((e) => [e.nn, e.status]))
   const temas: TemaCartao[] = TEMAS.map((t) => ({
     nome: t.nome, texto: t.texto, moodle: t.moodle, guia: t.guia, videos: t.eps.length, noAr: t.eps.filter((e) => status.get(e) === 'publicado').length,
-    dicas: dicasDosEpisodios(t.eps, 8),
+    dicas: refDicas(t.eps, 8),
     shorts: shorts.lista.filter((s) => s.id && s.capa && s.nn && t.eps.includes(s.nn)).map((s) => ({ id: s.id!, titulo: s.titulo, capa: s.capa! })),
   }))
   const votos = listas.reduce((n, l) => n + l.votos, 0)

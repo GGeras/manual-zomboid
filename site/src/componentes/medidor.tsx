@@ -37,7 +37,9 @@ export function Medidor() {
     }
   }, [])
 
-  // uma visita por página: registra, bate a cada minuto com a aba visível e manda a última batida ao sair
+  // uma visita por página: registra e manda o tempo e a rolagem quando a aba some (troca de aba, app em segundo plano) e ao sair.
+  // O tempo soma só com a aba visível e segue na próxima batida (o servidor guarda o maior valor). Com a aba aberta, uma batida
+  // leve a cada 4 min só para o "online agora" do painel (janela de 5 min em visto_em); antes era a cada minuto.
   useEffect(() => {
     if (!medirLigado()) return
     const v = visitante()
@@ -67,9 +69,9 @@ export function Medidor() {
       acumular(); rolar()
       id.then((i) => { if (i) rpcPublico('ping_acesso', { p_id: i, p_segundos: Math.round(segundos), p_rolagem: rolagem }, keepalive).catch(() => {}) })
     }
-    const visivel = () => { if (document.visibilityState === 'visible') desde = Date.now(); else bater(true) }
+    const visivel = () => { if (document.visibilityState === 'visible') { desde = Date.now(); sessao() } else bater(true) }
     const sair = () => bater(true)
-    const relogio = setInterval(() => { if (document.visibilityState === 'visible' && segundos < MAX_SEG) { sessao(); bater() } }, 60_000)
+    const relogio = setInterval(() => { if (document.visibilityState === 'visible' && segundos < MAX_SEG) { sessao(); bater() } }, 240_000)
     rolar()
     addEventListener('scroll', rolar, { passive: true })
     document.addEventListener('visibilitychange', visivel)

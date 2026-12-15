@@ -2,16 +2,18 @@
 // "Meu perfil": leva ao perfil público. Conta real que ainda não escolheu o nome escolhe aqui (ou no 1º post).
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { comunidadeAtiva } from '@/config/publico'
 import { mudar, USUARIO_OK, useConta } from '@/lib/comunidade/local'
 
 export default function Conta() {
   const conta = useConta()
+  const router = useRouter()
   const [pronto, setPronto] = useState(false)
   const [usuario, setUsuario] = useState('')
   const [erro, setErro] = useState<string | null>(null)
   useEffect(() => setPronto(true), [])
-  useEffect(() => { if (conta?.usuario) location.replace(`/comunidade/u/${conta.usuario}`) }, [conta?.usuario])
+  useEffect(() => { if (conta?.usuario) router.replace(`/comunidade/u/${conta.usuario}`) }, [conta?.usuario, router])
   if (!pronto) return null
   if (!conta) return (
     <div className="mx-auto max-w-xl px-4 py-24 text-center">

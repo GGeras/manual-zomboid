@@ -8,7 +8,7 @@ import { CHAVE_TURNSTILE, Turnstile } from './turnstile'
 import { Discord, Email, Fechar, Google } from './icones'
 
 /** Entrar com nome de usuário e senha (quem pegar o nome primeiro, fica). Forma de entrar ainda não configurada aparece interditada. */
-export function EntrarModal({ fechar, motivo }: { fechar: () => void; motivo?: string }) {
+export function EntrarModal({ fechar, motivo, aoEntrar }: { fechar: () => void; motivo?: string; /** chamado depois de entrar (continua o que a pessoa ia fazer) */ aoEntrar?: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
@@ -34,6 +34,7 @@ export function EntrarModal({ fechar, motivo }: { fechar: () => void; motivo?: s
     if (!p) throw new Error('Não deu para abrir sua conta agora. Tente de novo.')
     entrarLocal(p, ...(await Promise.all([r.meusBrabos(), r.minhaVisibilidade()])))
     ref.current?.close()
+    aoEntrar?.()
   }
 
   return (
@@ -53,7 +54,8 @@ export function EntrarModal({ fechar, motivo }: { fechar: () => void; motivo?: s
         )}
         {emailPronto && <PorLinkEmail enviando={enviando} setEnviando={setEnviando} setAviso={setAviso} />}
 
-        {aviso && <p role="status" className="mt-4 rounded-lg bg-white/[.04] p-3 text-sm text-osso-2">{aviso}</p>}
+        {/* sempre no DOM: leitor de tela anuncia cada aviso novo */}
+        <div role="alert" aria-atomic="true">{aviso && <p className="mt-4 rounded-lg bg-white/[.04] p-3 text-sm text-osso-2">{aviso}</p>}</div>
 
         {emObras.length > 0 && (
           <div className="interditado mt-5" role="group" aria-labelledby="interditado-rotulo">
@@ -131,9 +133,9 @@ function PorSenha({ enviando, setEnviando, setAviso, entrou }: Envio & { entrou:
       <label htmlFor="entrar-usuario" className="mt-4 block text-sm font-semibold">Nome de usuário</label>
       <div className="relative mt-1.5">
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-sm text-apagado" aria-hidden>@</span>
-        <input id="entrar-usuario" required autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={20} value={usuario}
+        <input id="entrar-usuario" required autoComplete="username" autoCapitalize="none" autoCorrect="off" enterKeyHint="next" spellCheck={false} maxLength={20} value={usuario}
           onChange={(e) => setUsuario(e.target.value.replace(/[^A-Za-z0-9_]/g, ''))}
-          aria-describedby="entrar-usuario-dica" className="campo !py-2.5 !pl-7 font-mono text-sm" placeholder="seu_nome" />
+          aria-describedby="entrar-usuario-dica" className="campo !py-2.5 !pl-7 font-mono" placeholder="seu_nome" />
       </div>
       <p id="entrar-usuario-dica" aria-live="polite" className={cx('mt-1 text-xs', modo === 'criar' && livre === false ? 'text-sangue' : modo === 'criar' && livre ? 'text-vivo' : 'text-apagado')}>
         {modo === 'entrar' ? 'O mesmo nome que aparece no seu perfil.'
@@ -145,15 +147,15 @@ function PorSenha({ enviando, setEnviando, setAviso, entrou }: Envio & { entrou:
       {modo === 'criar' && (
         <>
           <label htmlFor="entrar-email" className="mt-3 block text-sm font-semibold">E-mail</label>
-          <input id="entrar-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="campo mt-1.5 !py-2.5 text-sm" placeholder="voce@exemplo.com" aria-describedby="entrar-email-dica" />
+          <input id="entrar-email" type="email" inputMode="email" required autoComplete="email" autoCapitalize="none" autoCorrect="off" enterKeyHint="next" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} className="campo mt-1.5 !py-2.5" placeholder="voce@exemplo.com" aria-describedby="entrar-email-dica" />
           <p id="entrar-email-dica" className="mt-1 text-xs text-apagado">Não aparece no site. Serve para recuperar a senha.</p>
         </>
       )}
 
       <label htmlFor="entrar-senha" className="mt-3 block text-sm font-semibold">Senha</label>
       <div className="relative mt-1.5">
-        <input id="entrar-senha" type={verSenha ? 'text' : 'password'} required minLength={modo === 'criar' ? MIN : undefined} autoComplete={modo === 'criar' ? 'new-password' : 'current-password'}
-          value={senha} onChange={(e) => setSenha(e.target.value)} className="campo !py-2.5 !pr-16 text-sm" aria-describedby={modo === 'criar' ? 'entrar-senha-dica' : undefined} />
+        <input id="entrar-senha" type={verSenha ? 'text' : 'password'} autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint={modo === 'criar' ? 'done' : 'go'} required minLength={modo === 'criar' ? MIN : undefined} autoComplete={modo === 'criar' ? 'new-password' : 'current-password'}
+          value={senha} onChange={(e) => setSenha(e.target.value)} className="campo !py-2.5 !pr-16" aria-describedby={modo === 'criar' ? 'entrar-senha-dica' : undefined} />
         <button type="button" onClick={() => setVerSenha((v) => !v)} aria-pressed={verSenha} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-xs font-semibold text-osso-2 hover:text-osso">{verSenha ? 'Ocultar' : 'Mostrar'}</button>
       </div>
       {modo === 'criar' && <p id="entrar-senha-dica" className="mt-1 text-xs text-apagado">Pelo menos {MIN} caracteres.</p>}
@@ -184,7 +186,7 @@ function PorLinkEmail({ enviando, setEnviando, setAviso }: Envio) {
     <>
       <form onSubmit={porEmail} className="mt-4 flex gap-2">
         <label className="sr-only" htmlFor="entrar-link-email">E-mail</label>
-        <input id="entrar-link-email" type="email" required autoComplete="email" placeholder="ou receba um link no e-mail" value={email} onChange={(e) => setEmail(e.target.value)} className="campo !py-2.5 text-sm" />
+        <input id="entrar-link-email" type="email" inputMode="email" required autoComplete="email" autoCapitalize="none" autoCorrect="off" enterKeyHint="send" spellCheck={false} placeholder="ou receba um link no e-mail" value={email} onChange={(e) => setEmail(e.target.value)} className="campo !py-2.5" />
         <button className="botao botao-contorno !min-h-0 shrink-0 !px-3" aria-label="Mandar link por e-mail" disabled={enviando}><Email /></button>
       </form>
       {email.includes('@') && <Turnstile aoMudar={setTokenTs} />}
