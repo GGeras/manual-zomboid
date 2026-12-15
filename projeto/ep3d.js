@@ -51,6 +51,27 @@ export function run(shots) {
       if (corpo.some(p => bb.containsPoint(p))) atravessa.push(o.userData.tile); });
     return { scr, hid, feet, y: h.g.position.y, piso, assento, atravessa: [...new Set(atravessa)] };
   }
-  window.__probe = () => ({ S: probe(S), Z: Z.filter(z => z.g.visible).length });
+  // qualidade-de-take 2 (15/12): OBJETO apoiado na superfície. Toda malha de item do jogo (PZ.itemModel / PZ.propMesh: userData.item) solta no
+  // cenário tem a base (min.y da caixa) no piso ou no topo do móvel que está embaixo dela. Fora da conta: item preso a osso (mão, costas, cinto),
+  // item dentro de personagem/zumbi e o que a cena marcar com userData.semApoio = true (pendurado, arremessado, caindo de propósito).
+  // Superfícies: piso (0 e a altura do grupo da cena) e o topo de cada móvel do jogo (userData.tile + userData.h) cuja pegada contém o centro do objeto.
+  // d = base − superfície mais próxima (m). A inspeção só avisa objeto PARADO (mesma posição em 2 sondagens).
+  function objetos() {
+    if (cv.style.visibility === 'hidden') return [];
+    const preso = o => { for (let p = o.parent; p; p = p.parent) { if (p.isBone || p.userData.semApoio) return true; if (p === S.g || Z.some(z => z.g === p)) return true; } return false; };
+    const itens = [], moveis = []; scene.updateMatrixWorld(true);
+    scene.traverse(o => { if (o.userData.item && seen(o) && !o.userData.semApoio && !preso(o)) { let dentro = false; for (let p = o.parent; p; p = p.parent) if (p.userData.item) dentro = true; if (!dentro) itens.push(o); }
+      else if (o.userData.tile && typeof o.userData.h === 'number' && seen(o) && !/^(floors|blends|walls|fencing|f_bushes|e_|vegetation|lighting)/.test(o.userData.tile)) moveis.push(o); });
+    const bb = new THREE.Box3(), bm = new THREE.Box3(), c = new THREE.Vector3(), w = new THREE.Vector3(), out = [];
+    const tops = moveis.map(m => { bm.setFromObject(m); return { n: m.userData.tile, x0: bm.min.x + .03, x1: bm.max.x - .03, z0: bm.min.z + .03, z1: bm.max.z - .03, y: m.getWorldPosition(w).y + m.userData.h }; });
+    itens.forEach(o => { bb.setFromObject(o); if (bb.isEmpty()) return; bb.getCenter(c); let raiz = o; while (raiz.parent && raiz.parent !== scene) raiz = raiz.parent;
+      const sup = [{ n: 'piso', y: 0 }, { n: 'piso', y: raiz.getWorldPosition(w).y }, ...tops.filter(t => c.x > t.x0 && c.x < t.x1 && c.z > t.z0 && c.z < t.z1)];
+      const perto = sup.reduce((a, s) => Math.abs(bb.min.y - s.y) < Math.abs(bb.min.y - a.y) ? s : a);
+      const corta = sup.find(s => bb.min.y < s.y - .02 && bb.max.y > s.y + .02);   // a superfície passa pelo meio do objeto
+      const sobMovel = sup.some(s => s.n !== 'piso' && s.y > bb.max.y);            // embaixo/dentro de um móvel (prateleira): "flutuando" não vale
+      out.push({ n: o.userData.item, pos: [c.x, bb.min.y, c.z].map(q => +q.toFixed(2)), d: +(bb.min.y - (corta || perto).y).toFixed(3), em: (corta || perto).n, corta: !!corta, sobMovel }); });
+    return out;
+  }
+  window.__probe = () => { let O = []; try { O = objetos(); } catch (e) { console.warn("sonda de objetos:", e); } return { S: probe(S), Z: Z.filter(z => z.g.visible).length, O }; };   // erro na sonda de objetos nunca derruba a inspeção
   const orig = window.__seek; window.__seek = t => { orig(t); render(t); }; Promise.all(window.__TILES || []).then(() => { render(0); window.__resolveWorld(); });   // espera os sprites do jogo (tiles.js)
 }
