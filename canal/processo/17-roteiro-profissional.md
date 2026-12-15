@@ -15,7 +15,7 @@ com as regras de take (`canal/qualidade-de-take.md`). Não repete regra: aponta 
 | Gancho | surpresa ou perda concreta | 1 frase, com o número na tela na mesma hora. Nada de lista |
 | Base | como o sistema funciona | 1 ideia por frase; termo do jogo explicado na 1ª vez |
 | Virada | o detalhe que quase ninguém sabe | é a frase que a pessoa repete para o amigo: vira o texto da capa |
-| Exemplo | o personagem faz | ação do jogo, objeto 3D do catálogo |
+| Exemplo | o personagem faz | a ação-assinatura do vídeo (`acao:`), objeto 3D do catálogo e as variações do nicho (`variacoes:`) |
 | Regra prática | o que fazer | 1 frase, no imperativo |
 | Fecho | pergunta + pedido de envio | pergunta que tem resposta curta; "manda pra quem…" ligado ao tema |
 
@@ -38,22 +38,35 @@ com as regras de take (`canal/qualidade-de-take.md`). Não repete regra: aponta 
 - A abertura antiga (`aberturaZumbi`) continua nos episódios já feitos. A regra 9 do `CLAUDE.md` passou a apontar para a nova em 14/12 (decisão do Bruno).
 
 ## 4. Folha de takes (tabela do roteiro)
+**Cabeçalho do roteiro** (além de `ep`, `tema`, `nicho`, `responsavel`, `status`, `fatos`), a identidade do vídeo (`qualidade-de-take.md` 5):
+
+| campo | exemplo |
+|---|---|
+| `luz:` | `noite, interior, fonte: vela na bancada` |
+| `acao:` | a ação-assinatura (clipe do catálogo pelo nome) |
+| `destaque:` | a modal de nível A: o número ou fato da virada e a cor |
+| `variacoes:` | 2 a 4 ids aprovados do catálogo, do mesmo nicho (ou `nenhuma: <motivo>`) |
+
 Uma linha por frase. Colunas, nesta ordem:
 
 | coluna | o que traz |
 |---|---|
 | # | número da frase |
 | fala | texto da narração |
-| take | lugar, enquadramento e o que o personagem faz (clipe do jogo pelo nome do catálogo) |
-| objetos 3D | id do catálogo de cada objeto em cena, e onde ele está apoiado |
-| modal | o que aparece na tela (número, chip de item, moodle, tela-réplica) e quando entra |
+| take | lugar, enquadramento e a ação do personagem: clipe do catálogo pelo nome, ou `sem ação: <motivo>` |
+| transição | como o corpo sai do take anterior: `mistura`, `passagem`, `deslocamento`, `giro` ou `corte` (`qualidade-de-take.md` 3a) |
+| luz | a fonte acesa e o que ela destaca neste take |
+| objetos 3D | id do catálogo de cada objeto em cena e a superfície onde está apoiado; marcar as variações do nicho |
+| modal | nível (A, B ou C), componente do kit (`card`, `fila`, `dias`, contador, `linha`, `selo`), o que mostra (ícone, nome do jogo, quantidade, número) e a palavra em que entra; ou `sem modal: <motivo>` |
 | som | som do jogo e o momento |
 | fato | id em `info-validada/` |
 
 Regras de preenchimento:
-- **Take:** uma ação por frase. Sem ação certa no catálogo, ação neutra (`qualidade-de-take.md` 3). Cada take começa onde o anterior parou.
-- **Objetos:** 3D do catálogo antes de ícone. O que muda de estado entra pelo corte (`qualidade-de-take.md` 2).
-- **Modal:** entra completo junto com a palavra que o explica e não cobre o personagem. No máximo 1 número novo por frase.
+- **Take:** antes de escrever a ação, procurar no catálogo a que faz sentido lógico com a fala e o cenário (`qualidade-de-take.md` 3: ação do tema → ação de contexto → `sem ação: <motivo>`). A ação não é obrigatória; a busca é. Nada de gesto para preencher.
+- **Transição:** cada take começa onde o anterior parou, em pose e posição. Sem ponte declarada, o take não está pronto (`qualidade-de-take.md` 3a).
+- **Luz:** o assunto do take fica no clarão da fonte dominante; toda fonte de luz do cenário entra acesa (`qualidade-de-take.md` 1).
+- **Objetos:** 3D do catálogo antes de ícone, apoiado pela base na superfície medida. O que muda de estado entra pelo corte (`qualidade-de-take.md` 2).
+- **Modal:** toda fala com item, número, quantidade ou estado tem modal, do tipo e do nível certos, entrando na palavra que explica; não cobre o personagem. No máximo 1 número novo por frase. O vídeo tem 1 ou 2 modais de nível A (`qualidade-de-take.md` 4).
 - **Som:** no mesmo quadro da ação.
 - **Catálogo:** conferir id e etapa no dia (`catalogo_aviso.py --aprovados <categoria>`). Item não aprovado é marcado com `*` e listado em "Precisa do ok do Jose".
 
@@ -65,6 +78,6 @@ Regras de preenchimento:
 ## 6. Conferência antes da prévia
 1. O gancho é fato e cabe em uma frase?
 2. A virada vira texto de capa?
-3. Toda frase tem take, e todo número falado está na tela?
-4. Algum objeto pisca, flutua ou troca de lugar no meio do take?
-5. O fecho pede resposta curta e envio?
+3. Toda frase tem take, e todo item, número e estado falado está na tela?
+4. O fecho pede resposta curta e envio?
+5. Os 7 portões de `canal/qualidade-de-take.md` seção 6 (luz, objetos, ação, transição, modais, identidade, inspeção).
