@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-15 · bruno (Claude) · Rascunhos EP48–54 (sementes/pacote, pesca no frio, couro 7→28 dias, curativo sujo, armadilha viva, batata estoque de muda, barricada tábua×barra) reescritos com ângulo único e 3 críticos cada; regra de saída da modal e placa no mundo × modal (`canal/qualidade-de-take.md` §4); `Q.esconde` com fade de 6 quadros (`projeto/ep-core.js`). Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · móveis 3D: molde Victorian (pés à mostra, assento, braços e encosto alto) para as 6 poltronas Victorian no `pipeline/pz/moveis3d.py`; regerados só os assentos (nenhum item saiu, 16 novos). Por quê: Bruno (molde aprovado).
 - 2026-12-15 · bruno (Claude) · Site: Lighthouse no site publicado; home sem pulo de layout ao ligar o 3D (CLS 0,51 → 0); tierlist com acessibilidade 100 (nome dos itens, contraste, Denunciar/Compartilhar no celular).
 - 2026-12-14 · bruno (Claude) · móveis 3D: moldes de armário/geladeira (corpo alto e rodapé), balcão (corpo, rodapé recuado e tampo) e poltrona de espaldar alto (Fancy White, Black Fancy) no `pipeline/pz/moveis3d.py`; regerados balcões, armários, geladeiras e assentos (nenhum item saiu, 28 novos). Victorian fica no formato atual. Por quê: Bruno (moldes aprovados).

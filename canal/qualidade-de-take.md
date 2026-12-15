@@ -44,6 +44,8 @@ Complementam `canal/processo/11-regras-roteiro-e-pipeline.md` e `canal/criterios
 - **Texto do jogo, não rótulo genérico.** Moodle, estado e aviso aparecem pelo nome ou frase que o jogo mostra (`info-validada/nomes-ptbr.md` ou o fato validado), nunca "moodle do jogo" ou descrição inventada.
 - **O que é a mensagem tem que aparecer.** Valor que é o ponto do take (ex.: 0% numa réplica de tela) não pode sumir no fundo pela cor do jogo: destacar (vermelho para o que falta).
 - **Legível no celular:** nenhum texto de modal abaixo de 28 px no quadro 1080 (cabeçalho de tabela incluído).
+- **Saída da modal** (Bruno, 15/12): a modal fica enquanto a fala a explica e **sai antes da próxima ideia entrar**, nunca junto e nunca por cima dela. Sai na troca de frase (ou de take), em 6 quadros (opacidade 1→0, sem escala nem salto), pelo `Q.esconde(ids, at)` com `at` = início da frase seguinte (o fade acontece nos 6 quadros antes). Exceções: (1) a modal que a frase seguinte **completa** (mesma conta, mesma fila) fica e só ganha o item novo; (2) a conclusão da virada (`Q.linha`/`Q.selo`) pode ficar até o corte do take. No máximo 2 modais na tela ao mesmo tempo; nada some no meio da palavra que o explica. Nunca corte seco (`M.hide` sozinho) no meio do take.
+- **Placa no mundo × modal:** a coisa existe no cenário (objeto, animal, estação) → seta, placa ou número **no mundo**, preso ao objeto; conta, comparação, regra ou tempo → modal. Nunca as duas para a mesma informação.
 - **Título do take cabe na largura** da tela com folga: conferir o comprimento (texto longo estoura); se não couber, trocar por sinônimo mais curto.
 
 ## 5. Como aplicar
