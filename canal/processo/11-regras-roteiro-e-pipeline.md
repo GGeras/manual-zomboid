@@ -36,7 +36,7 @@ Vale para todo vídeo novo. Em conflito com docs antigos, este manda no ROTEIRO 
 - Todo fato vai para `pipeline/fatos.json`, com build e fonte por fato.
 
 ## 2. Estrutura do roteiro
-- Um tema central por vídeo, com uma ideia-guia.
+- Um tema central por vídeo, com uma ideia-guia. Tema central não é uma dica só: o vídeo cobre o sistema do tema em 3 a 4 blocos (`17-…` seção 2a).
 - Ordem: **GANCHO → BASE (como o sistema funciona) → EXEMPLO prático → armadilhas/regras → FECHO/CTA**.
 - A BASE tem que ser entendida por quem nunca jogou: uma ideia por frase, com o número na tela no mesmo momento.
 - Linguagem de leigo: todo termo do jogo é explicado na primeira vez.
