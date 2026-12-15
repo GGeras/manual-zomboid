@@ -145,10 +145,24 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 | Anti-spam (Turnstile) | sem caixa no cadastro por e-mail | `comunidade.turnstileSiteKey` + Secret no Supabase (configuracao.md §8) | Jose/Bruno |
 | E-mail de contato e idade mínima | linhas tiradas dos termos e da privacidade; contato = botão Denunciar e Discord | `legal.emailContato` e `legal.idadeMinima` (decisão do Jose) | Jose |
 | Imagens no R2 | funcionam pelo Storage do Supabase (a privacidade diz isso) | opcional: bucket R2 + `site.dominioImagens` | Claude + Jose |
-| Aviso no Discord dos tópicos em alta | job roda, mas não manda nada | URL do webhook em `ajustes.discord_webhook` (painel do Supabase) | Jose/Bruno |
-| Web Analytics | sem medição de visitas | ligar Cloudflare Web Analytics no domínio | Jose/Bruno |
+| Aviso no Discord dos tópicos em alta | job roda, mas não manda nada | colar a URL do webhook no painel de moderação › Ajustes (só admin) | Jose/Bruno |
+| Medição de visitas | **própria desde 15/12** (painel › Acessos; sem cookie, sem IP) | opcional: Cloudflare Web Analytics para comparar (Core Web Vitals) | Jose/Bruno |
+| Equipe no painel | ninguém é moderador ainda | Bruno e Jose criam conta no site; o Claude roda `update perfis set papel='admin' where usuario in (...)` | Bruno/Jose + Claude |
 | Lighthouse no site publicado | medido 15/12 (celular): acessibilidade, boas práticas e SEO 100 em `/`, `/comunidade` e tierlist (a tierlist tinha 91: corrigido). Performance: `/comunidade` 64, tierlist 40, `/` 11. Na home o CLS era 0,51 (o menu de placas mudava de lugar ao ligar o 3D): corrigido, CLS 0. O TBT da home vem da cena 3D rodando (já pausa fora da tela e com a aba escondida): custo da abertura aprovada | medir de novo depois de cada mudança grande; se a nota da home pesar, opção: ligar o 3D só depois do 1º toque/rolagem no celular (decisão do Jose) | Claude |
 | Teste e2e do fluxo logado | `e2e/conta.spec.ts`: criar conta, votar, sair, senha errada, nome repetido, entrar e apagar (cria e apaga uma conta real; no CI só com `E2E_LOGIN=1`). **Postar/comentar não**: apagar a conta deixa os posts no ar sem autor, então o teste deixaria conteúdo de teste na Comunidade publicada | banco de teste separado (branch do Supabase) ou ok do Jose para postar e apagar no real | Claude + Jose |
+
+### Painel de moderação e controle (15/12)
+`/comunidade/moderacao`, só moderador/admin (o banco confere o papel em cada função; migrações `20261215100000_painel_moderacao.sql` e `20261215100100_painel_tabelas_privadas.sql`). Abas (endereço com `#aba`, ex.: `#acessos`, `#usuarios/fulano`); período 24 h / 7 / 30 / 90 dias / 1 ano:
+- **Visão geral:** online agora, visitantes hoje e no período, contas, ativos 1/7/30 d, denúncias abertas, em revisão, totais (tópicos, respostas, Brabos, votos em tierlist); gráfico por dia (visitas, visitantes, contas, posts, votos; tabela embaixo); funil visitante → Comunidade → abriu Entrar → criou conta → participou; metas do §7.
+- **Acessos** (medição própria, abaixo): páginas mais vistas (visitas, visitantes, tempo, rolagem), seções, páginas de entrada e saída, de onde vieram (YouTube, TikTok, Instagram, Discord, Google, direto…) e quais sites, eventos, hora do dia e dia da semana, aparelho, sistema, navegador, largura da tela, idioma, fuso, buscas na Comunidade, links externos clicados, o que compartilharam, quem está no site agora e últimas visitas. Números: páginas por sessão, rejeição, tempo por sessão e por página, rolagem média, % logados, % pelo app instalado, novos × voltaram.
+- **Comunidade:** categorias (tópicos, novos, respostas, visitas), tópicos em alta, sem resposta há 2 h+, tempo até a 1ª resposta (mediana), quem mais escreve e vota, tierlists (visitas, votantes, votos, anônimos, quem lidera), hora das postagens, posts com imagem, resolvidos, fixados, travados.
+- **Moderação:** fila (publicar, denúncia sem razão, ocultar, apagar, fixar, travar), denúncias por motivo e estado, tempo médio para resolver, aberta mais antiga, contas mais denunciadas, quem mais denuncia (e quantas sem razão), ações de cada moderador, contas novas para olhar (< 3 dias com muita ação, link ou denúncia), suspensos, suspender/liberar, papéis (só admin), palavras bloqueadas (com quantos posts pegariam), log.
+- **Usuários:** lista com busca e ordem (novas, ativas, última atividade, denunciadas, Brabos) e ficha: números, login, último login, **advertir** (chega no sino como "Aviso da moderação"), suspender, **limpar a conta** (oculta ou apaga tudo o que escreveu), **notas da equipe**, histórico, denúncias recebidas, tudo o que escreveu (qualquer estado).
+- **Conteúdo:** todo tópico, resposta e comentário de tierlist em qualquer estado, com busca sem acento, filtro e ação em lote.
+- **Sistema:** tamanho do banco e das imagens (× limite grátis), tarefas automáticas (última execução, falhas em 7 dias), logins em 24 h/7 d, último Short que virou tópico, erros de JavaScript no site, tabelas.
+- **Ajustes (só admin):** pausar a Comunidade (todos leem, só a equipe posta), fechar o cadastro, aviso no topo da Comunidade, webhook do Discord (fica só no banco; a tela mostra só "configurado"). Tudo vai para o log.
+- **Medição própria de visitas** (`src/lib/medidor.ts`, `componentes/medidor.tsx`): sem cookie e sem IP; o navegador guarda só um id aleatório (`mz-v`) e a sessão (`mz-s`, 30 min). Só em `manualzomboid.site`; não mede robôs, o dev, "não rastrear"/GPC nem as páginas do painel. Tabelas `acessos` e `eventos` sem acesso direto (só funções); apagadas em 400 dias (job `limpar-acessos`). Limite: 240 páginas e 120 eventos por hora por navegador.
+- **Sem chat por decisão** (lista "Não fazer"). Ofensas: denúncia + palavras bloqueadas + advertência/suspensão. Não há lista pronta de palavrões: o filtro é por trecho e pegaria palavras inocentes; a equipe adiciona o que aparecer.
 
 ### Login por nome de usuário e senha (14/12)
 - Pedido do Bruno: quem pegar o nome primeiro, fica. "Confirm email" **desligado** no Supabase (Authentication > Sign In / Providers > Email).
@@ -215,7 +229,7 @@ Chat, mensagem privada, voto negativo, seguidores, sub-fóruns criados por usuá
 - Contadores (`votos`, `comentarios`) e a nota "quente" são atualizados por trigger. Fórmula da nota (a do Reddit antigo): `log10(max(votos,1)) + segundos_desde_2026-01-01(criado_em) / 45000`.
 - Limites de postagem por função no banco: o cliente não consegue burlar.
 
-## 7. Como medir se deu certo (Cloudflare Web Analytics + consultas no banco)
+## 7. Como medir se deu certo (medição própria + consultas no banco)
 | métrica | meta inicial (3 meses) |
 |---|---|
 | visitantes que criam conta | ≥ 3 % |
@@ -224,4 +238,4 @@ Chat, mensagem privada, voto negativo, seguidores, sub-fóruns criados por usuá
 | tópicos com resposta em 24 h | ≥ 70 % |
 | quem volta em 7 dias | ≥ 25 % |
 
-Os números entram no relatório quinzenal da Central (C5): função `metricas(30)` do banco da Comunidade (service_role), também no painel `/comunidade/moderacao`. "Visitantes que criam conta" vem do Web Analytics; "quem volta" conta ação (post, resposta, Brabo, voto), não visita.
+Os números entram no relatório quinzenal da Central (C5): função `metricas(30)` do banco da Comunidade (service_role), também no painel `/comunidade/moderacao`. "Visitantes que criam conta" vem da medição própria (painel › Visão geral, funil); "quem volta" conta ação (post, resposta, Brabo, voto), não visita.

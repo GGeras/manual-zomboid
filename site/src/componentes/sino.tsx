@@ -8,7 +8,7 @@ import { tempoRelativo } from '@/lib/util'
 import { Sino as SinoIcone } from './icones'
 
 const real = () => import('@/lib/comunidade/cliente-real')
-const TEXTO: Record<Notificacao['tipo'], string> = { resposta: 'respondeu em', melhor: 'marcou sua resposta como a melhor em', mencao: 'mencionou você em' }
+const TEXTO: Record<Exclude<Notificacao['tipo'], 'moderacao'>, string> = { resposta: 'respondeu em', melhor: 'marcou sua resposta como a melhor em', mencao: 'mencionou você em' }
 
 export function Sino() {
   const [lista, setLista] = useState<Notificacao[]>([])
@@ -51,6 +51,16 @@ export function Sino() {
             <ul className="max-h-[60vh] overflow-y-auto">
               {lista.map((n) => (
                 <li key={n.id}>
+                  {n.tipo === 'moderacao' ? (
+                    <Link href="/comunidade/regras" onClick={() => setAberto(false)} className="flex gap-2.5 rounded-lg border border-alerta/30 bg-alerta/[.06] px-3 py-2.5 text-sm hover:bg-alerta/10">
+                      <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${n.lida ? 'bg-transparent' : 'bg-alerta'}`} />
+                      <span className="min-w-0">
+                        <strong className="text-alerta">Aviso da moderação</strong>
+                        <span className="mt-0.5 block whitespace-pre-line break-words text-osso">{n.texto}</span>
+                        <span className="mt-0.5 block text-xs text-apagado">{tempoRelativo(n.criado_em)} · ver as regras</span>
+                      </span>
+                    </Link>
+                  ) : (
                   <Link href={n.topico ? `/comunidade/t/${n.topico}${n.comentario ? '#respostas' : ''}` : '/comunidade'} onClick={() => setAberto(false)}
                     className="flex gap-2.5 rounded-lg px-3 py-2.5 text-sm hover:bg-white/5">
                     <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${n.lida ? 'bg-transparent' : 'bg-sangue'}`} />
@@ -60,6 +70,7 @@ export function Sino() {
                       <span className="mt-0.5 block text-xs text-apagado">{tempoRelativo(n.criado_em)}</span>
                     </span>
                   </Link>
+                  )}
                 </li>
               ))}
             </ul>

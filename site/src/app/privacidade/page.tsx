@@ -11,7 +11,7 @@ export default function Privacidade() {
       <h2>O que guardamos</h2>
       <ul><li>Da conta: nome de usuário, nome de exibição, e-mail (não aparece no site; serve para recuperar a senha) e a senha, guardada embaralhada (ninguém vê, nem a equipe).</li><li>O que você posta: tópicos, respostas, imagens, votos e denúncias.</li><li>Registros técnicos de acesso pelo tempo exigido pelo Marco Civil da Internet.</li></ul>
       <h2>O que não fazemos</h2>
-      <ul><li>Não vendemos dados. Não usamos cookies de propaganda.</li><li>As imagens que você sobe são recomprimidas no seu navegador: dados escondidos (como a localização da foto) são apagados antes do envio.</li><li>A medição de visitas é sem cookie (Cloudflare Web Analytics).</li></ul>
+      <ul><li>Não vendemos dados. Não usamos cookies de propaganda.</li><li>As imagens que você sobe são recomprimidas no seu navegador: dados escondidos (como a localização da foto) são apagados antes do envio.</li><li>A medição de visitas é nossa, sem cookie e sem guardar IP: o navegador recebe só um número aleatório, e guardamos a página vista, de que site você veio, o tipo de aparelho e navegador, idioma, fuso horário, tempo na página e até onde rolou. Serve só para saber o que funciona no site e some em 400 dias. Se o navegador pede &quot;não rastrear&quot;, nada é medido.</li></ul>
       <h2>Onde fica</h2>
       <p>{imagensNoR2 ? 'Banco de dados no Supabase e imagens no Cloudflare R2.' : 'Banco de dados e imagens no Supabase.'}</p>
       <h2>Seus direitos</h2>
