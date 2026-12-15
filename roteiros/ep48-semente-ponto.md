@@ -2,7 +2,7 @@
 ep: 48
 tema: Sementes: o pacote de repolho que nunca acaba
 responsavel: bruno
-status: rascunho
+status: aprovado
 nicho: horta e plantio
 build: B42.22
 fatos: [sem-pacote, sem-uma, sem-ficha, rep-agua, agr-mes-repolho-cenoura, rep-meses, sem-direto, rep-colheita, sem-estagio, sem-paga, sem-apodrece, sem-nao-estraga, agr-inverno]
