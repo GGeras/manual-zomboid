@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 15/12 canal/passagem-tierlists.md: o que falta do site (tierlists + maiúsculas) para o Jose.
 - 15/12 site(tierlists): oficiais com todos os itens do jogo (armas 314+20, bolsas 87, traços 81, profissões 24), todos com ícone; filtro por tipo, busca, tabela ordenável, ficha do jogo no voto (mãos, peso, dano, capacidade, redução, custo, descrição); Discord do menu abre em outra aba. Gerador: ferramentas/dados_jogo/tierlists_site.py.
 - 2026-12-15 · bruno (Claude) · Site: nome de usuário aceita **maiúsculas** (o @ guarda como foi escrito; único, login, menção e perfil sem olhar maiúscula/minúscula). Migração `usuario_maiusculas` aplicada. Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · EP48 revisado pelas regras novas de qualidade de take: luzMapa + luzSandbox, giros pelo lado curto sem salto, modal nível A (fila verde contando 0→5), certo × errado no take 3, variações (pacotes de repolho, cenoura e batata*), cabeçalho luz/acao/destaque/variacoes. Pendente: inspect.mjs (sem Chromium), contraste de luz (cerca), nomes das sementes. Por quê: Bruno.
