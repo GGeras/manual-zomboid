@@ -23,7 +23,7 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 45,
-  T: [0.0, 7.14, 15.9, 25.06, 30.56, 34.87, 44.48, 49.35, 54.82, 58.94, 65.97, 71.03], END: 74.58,
+  T: [0.0, 5.73, 13.42, 20.6, 25.32, 28.86, 35.33, 38.58, 43.69, 46.8, 52.48, 56.6], END: 58.59,
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: '1 PACOTE', b: 'NUNCA ACABA' },
@@ -48,8 +48,9 @@ window.EP = {
       document.getElementById(id).textContent = String(de); Q.conta('#' + id, at + 2, de, ate, n, 18); return m; };
     // 0 gancho (sem-pacote, sem-uma): pacote → cinco sementes
     const s0 = na(0, 'cinco');
-    const m0 = Q.fila(0, [{ n: PAC, lab: '', at: na(0, 'pacote') }, { s: '→', at: s0 - 2 },
-      ...[0, 1, 2, 3, 4].map(k => ({ n: SEM, lab: '', at: s0 + k * 3 }))]);
+    // v5.3 (Bruno 15/12, 00:06: cartão com tamanho de ícone + número mostrando só ícone): cada cartão leva rótulo e número
+    const m0 = Q.fila(0, [{ n: PAC, lab: 'PACOTE', val: '1', at: na(0, 'pacote') }, { s: '→', at: s0 - 2 },
+      { n: SEM, lab: 'QUADRADOS', val: '5', de: 0, ate: 5, fmt: n, fr: 14, cor: V, borda: V, at: s0 }], Q.TOPO, 260);
     Q.esconde(m0, fr(1, 0));
     // 1 (B, sem-ficha): ler o pacote libera a ficha da planta
     const m1a = Q.fila(1, [{ n: PAC, lab: 'LER', val: Q.SIM, cor: V, borda: V, at: na(1, 'lê o pacote') }], Q.TOPO, 220);
@@ -68,13 +69,13 @@ window.EP = {
     // 3 (sem-pacote, sem-uma): variações (repolho, cenoura, batata contando até 5) → 1 PACOTE = 5 QUADRADOS
     const CEN = 'Item_Seeds_Carrot', BAT = 'Item_Seeds_Potato';
     const s3 = na(3, 'cinco sementes');
-    const m3a = Q.fila(3, [PAC, CEN, BAT].map((it, k) => ({ n: it, lab: '', val: '5', de: 0, ate: 5, fmt: n, fr: 12, at: s3 + k * 4 })), Q.TOPO, 200);
+    const m3a = Q.fila(3, [PAC, CEN, BAT].map((it, k) => ({ n: it, lab: ['REPOLHO', 'CENOURAS', 'BATATA'][k], val: '5', de: 0, ate: 5, fmt: n, fr: 12, at: s3 + k * 4 })), Q.TOPO, 200);
     Q.esconde(m3a, na(3, 'Cada quadrado'));
     const m3b = contaLinha(3, '1 PACOTE = ', 1, 5, ' QUADRADOS', na(3, 'gasta'), Q.TOPO + 40);
     Q.esconde(m3b, fr(4, 0));
     // 4 (B, certo × errado, sem-direto)
     const m4 = Q.fila(4, [{ n: REP, lab: 'REPOLHO', val: Q.NAO, cor: R, borda: R, at: na(4, 'comida') }, { s: '→', at: na(4, 'semente') - 2 },
-      { n: SEM, lab: '', val: Q.SIM, cor: V, borda: V, at: na(4, 'semente') }], Q.TOPO, 260);
+      { n: SEM, lab: 'SEMENTE', val: Q.SIM, cor: V, borda: V, at: na(4, 'semente') }], Q.TOPO, 260);
     Q.esconde(m4, fr(5, 0));
     // 5 (B, rep-colheita, custo-benefício): 2–4 por pé → saudável até 9 → 1 pacote = até 45
     const m5 = Q.fila(5, [{ n: REP, lab: 'SAÚDE 50', val: '2–4', at: na(5, 'dois') },
@@ -86,7 +87,7 @@ window.EP = {
     Q.esconde([m5b, m5c], fr(6, 0));
     // 6: sem modal (seta no mundo sobre o quadrado florescendo, no ep48.js)
     // 7 (B, sem-paga): repolho + ≥1 semente por pé → 5 pés = 1 pacote ✓
-    const m7 = Q.fila(7, [{ n: REP, lab: '', at: na(7, 'o repolho') }, { s: '+', at: na(7, 'uma semente') - 2 },
+    const m7 = Q.fila(7, [{ n: REP, lab: 'REPOLHO', val: Q.SIM, at: na(7, 'o repolho') }, { s: '+', at: na(7, 'uma semente') - 2 },
       { n: SEM, lab: 'POR PÉ', val: '≥ 1', cor: V, borda: V, at: na(7, 'uma semente') }], Q.TOPO, 240);
     Q.esconde(m7, na(7, 'Cinco pés') - 1);
     const m7b = Q.linha(7, '5 PÉS = 1 PACOTE ✓', na(7, 'Cinco pés'), Q.TOPO + 40, V);
@@ -95,9 +96,9 @@ window.EP = {
     const m8 = Q.linha(8, 'PASSOU DO PONTO = APODRECE', na(8, 'apodrece'), Q.TOPO + 40, R);
     Q.esconde(m8, fr(9, 0));
     // 9 (A, a virada, sem-pacote + sem-nao-estraga): cinco sementes + pacote vazio → pacote cheio
-    const m9 = Q.fila(9, [{ n: SEM, lab: '', val: '5', de: 0, ate: 5, fmt: n, fr: 14, cor: V, borda: V, at: na(9, 'Cinco') }, { s: '+', at: na(9, 'pacote vazio') - 2 },
-      { n: PAC, lab: 'VAZIO', at: na(9, 'pacote vazio') }, { s: '→', at: na(9, 'vira') - 2 },
-      { n: PAC, lab: '', val: Q.SIM, cor: V, borda: V, img: 104, at: na(9, 'vira') }], Q.TOPO, 230);
+    const m9 = Q.fila(9, [{ n: SEM, lab: 'SEMENTES', val: '5', de: 0, ate: 5, fmt: n, fr: 14, cor: V, borda: V, at: na(9, 'Cinco') }, { s: '+', at: na(9, 'pacote vazio') - 2 },
+      { n: PAC, lab: 'VAZIO', val: '1', at: na(9, 'pacote vazio') }, { s: '→', at: na(9, 'vira') - 2 },
+      { n: PAC, lab: 'CHEIO', val: Q.SIM, cor: V, borda: V, img: 104, at: na(9, 'vira') }], Q.TOPO, 230);
     document.getElementById(m9[m9.length - 1]).style.cssText += ';box-shadow:0 0 34px rgba(143,224,74,.55),0 10px 26px rgba(0,0,0,.55);border-width:5px';
     Q.esconde(m9, na(9, 'E semente') - 1);
     const m9b = Q.linha(9, 'NÃO ESTRAGA', na(9, 'não estraga'), Q.TOPO + 40, V);

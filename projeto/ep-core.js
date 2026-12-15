@@ -152,7 +152,8 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(ajusta);
   // cartão: { n: id do item ('Base.X') ou ícone ('Item_X'), lab, val (número ou texto; ou Q.SIM/Q.NAO), cor, lcor, borda, img, at, de/ate/fmt/fr (contador) }
   const card = (k, c, left, top, w) => { const vid = nid('mv'), txt = typeof c.val === 'string' && !/^[\d.,–]+( DIAS?| H| XP)?$/.test(c.val);
-    const id = caixa(k, (c.n ? img(c.n, c.img) : '') + `<div style="margin-top:6px;color:${c.lcor || B}">${cabe(c.lab)}</div>` + (c.val != null ? `<div style="font:900 ${txt ? 34 : 44}px/1 Inter,sans-serif;margin-top:8px;color:${c.cor || B}">${cabe(c.val, vid)}</div>` : ''),
+    const id = caixa(k, (c.n ? img(c.n, c.img) : '') + (c.lab ? `<div style="margin-top:6px;color:${c.lcor || B}">${cabe(c.lab)}</div>` : '') +   // sem rótulo: sem a linha vazia (Bruno 15/12)
+      (c.val != null ? `<div style="font:900 ${txt ? 34 : 44}px/1 Inter,sans-serif;margin-top:8px;color:${c.cor || B}">${cabe(c.val, vid)}</div>` : ''),
       c.at, `left:${left}px;top:${top}px;width:${w}px;padding:10px 8px 12px` + (c.borda ? `;border-color:${c.borda}` : ''), { scale: 2, y: 30 });
     if (c.de != null) conta('#' + vid, c.at + 8, c.de, c.ate, c.fmt, c.fr || 24); return id; };
   const sinal = (k, txt, at, cx, top, cor = B) => { const id = nid('ms');

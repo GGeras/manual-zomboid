@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-15 · bruno (Claude) · EP48 v5.3: voz real (ElevenLabs, 58,6 s) e tempos; modais com rótulo e número em todo cartão (00:06: pacote 1 → 5 quadrados; `ep-core.js` card sem rótulo não deixa linha vazia); capa v5 (DESPENSA, esquerda: 1 PACOTE / NUNCA ACABA, chip 5 → 5).
 - 2026-12-15 · bruno (Claude) · EP48 v5.2: luz de fim de tarde (sol baixo laranja, sombras 3D longas, céu mais fraco, desenhos e piso em tom quente; plantas recebem a sombra). Sombra redonda desligada em todo o projeto (`engine.js` human, `pz.js` humanPZ, `animacoes.js` sombraBicho): só a sombra 3D do sol.
 - 2026-12-15 · bruno (Claude) · EP48 v5.1: objetos soltos da horta em escala real (balde, enxadas, forcado, foice, regador, sacos, cestos; maior lado em metros, regra do AB_TAM); câmera aberta na horta inteira com zoom só na demonstração (ler, plantar, colher, florescendo, podre); sol de manhã do tema e sombra 3D do sol, sem a sombra redonda.
 - 2026-12-15 · bruno (Claude) · EP48 v4: roteiro ampliado (12 frases, ~55 s): ler o pacote libera a ficha, água 80, época fev–jul (março/maio rendem mais), colheita 2–4 até 9, 5 pés florescendo pagam o pacote, apodrece, inverno; 5 fatos novos do código (sem-ficha, rep-agua, rep-meses, rep-colheita, sem-paga) e nomes do pacote/semente em nomes-ptbr.md; cfg/js/ep.json refeitos; v1 em versoes/. Por quê: Bruno (vídeo simples demais).
