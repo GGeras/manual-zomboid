@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Teste — marcas do corpo (ferimento, curativo, sangue, ZedDmg)</title>
+<meta name="viewport" content="width=1080, height=1920">
+<link rel="stylesheet" href="./runtime/fonts.css"><link rel="stylesheet" href="./ep.css"></head>
+<body><div id="main" data-composition-id="main" data-width="1080" data-height="1920"><canvas id="gl" width="1080" height="1920"></canvas><div id="shade"></div></div>
+<!-- teste da frente corpo-marcas: teste_marcas.html?quem=sn,z0&marcas=ferimento.mordida_antebraco_e,sangue.torax:1.2[&ry=0.4][&dist=3][&alt=1.1]
+     quem: s = SOBREVIVENTE, sn = sobrevivente sem jaqueta (camiseta), sp = só a pele, z<N> = zumbi N, zp<N> = zumbi N só a pele, f = mulher só a pele
+     marcas: id[:nivel ou variante][:sobre]   de projeto/: node pipeline/shot.mjs "teste_marcas.html?quem=sn,z0&marcas=..." out/marcas_x.png 432 768 -->
+<script>window.EP = { pz: true, T: [0], END: 1, scenes: [{ at: 0 }], titles: [], extras() {} };
+  window.__ready = new Promise(r => { window.__pronto = r; });</script>
+<script type="module" src="./teste_marcas.js"></script></body></html>

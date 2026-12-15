@@ -101,7 +101,7 @@ window.__ids = itens.filter(i => FIG.includes(i.cena?.como)).map(i => i.id);
 
 // esqueleto = quem pode usar o mesmo arquivo de animação: homens, mulheres e cada bicho
 const esqueleto = c => c.como === 'animal' ? c.malha : (c.como === 'zumbi' ? Z[c.n].pz.sex : S.pz.sex);
-const padrao = c => c.como === 'animal' ? c.clips + '_idle' : c.como === 'zumbi' ? 'z_idle' : 's_idle';
+const padrao = c => c.como === 'animal' ? c.parado || c.clips + '_idle' : c.como === 'zumbi' ? 'z_idle' : 's_idle';
 const anims = c => itens.filter(i => i.cena?.como === 'pose' && (c.como === 'animal'
   ? i.cena.de === 'animal' && i.cena.clip.startsWith(c.clips + '_')
   : i.cena.de === c.como)).map(i => i.cena.clip);

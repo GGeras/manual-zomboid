@@ -1,0 +1,92 @@
+// zumbis.js — zumbis vestidos pelos TRAJES do jogo (frente zumbis-trajes; regra 14: malha e textura originais).
+// Dados: assets/pz/zumbis/_trajes.js (gerado por pipeline/pz/add_zumbis.py a partir de media/clothing/clothing.xml + clothingItems).
+// Malhas (assets/pz/zumbis/malhas/<chave>.js) e texturas (assets/pz/zumbis/tex/<chave>.png) entram sob demanda, só as do traje pedido.
+// Monta com a API do pz.js (humanPZ, attach, propMesh, tex, addModelos); o pz.js não muda.
+//
+//   import { zumbiDoTraje, TRAJES } from './extra/zumbis.js';
+//   const z = await zumbiDoTraje('Police', scene);                    // traje "padrão": peças com probabilidade >= 0,5, 1ª opção de cada vaga
+//   const z = await zumbiDoTraje('Nurse', scene, { sexo: 'F', seed: 7 });   // sorteio como o jogo (probability de cada vaga + subItems), repetível pelo seed
+//   pose(z, { x, z, ry, clip: ['z_idle', f, true] });                 // é um humanPZ comum (h.traje = ficha sorteada)
+//
+// O que o jogo sorteia e o traje não fixa (cabelo, cor do cabelo, pele, tinta das peças TINT) sai do seed:
+//   tinta = OutfitRNG.randomImmutableColor do jar (matiz 0..1, saturação 0..0,6, brilho 0,1..0,9); cabelo = um dos que o models.js tem;
+//   sob chapéu vale a alternativa do hairStyles.xml (categoria do m_HatCategory). Cor do cabelo e pele: as mesmas já usadas em PZ.ZUMBIS.
+import * as PZ from '../pz.js';
+import TRAJES_JOGO, { ITENS, CABELOS, FALTAM } from '../assets/pz/zumbis/_trajes.js';
+
+export { ITENS, FALTAM };
+export const TRAJES = Object.keys(TRAJES_JOGO);                                          // 'Police_M', 'Police_F', ...
+export const NOMES = [...new Set(Object.values(TRAJES_JOGO).map(t => t.nome))];          // 'Police', 'Fireman', ... (nome do jogo)
+// trajes mais reconhecíveis (nome do jogo), para o catálogo começar por eles; todos os outros também montam
+export const DESTAQUES = ['Police', 'PoliceState', 'PoliceRiot', 'Fireman', 'FiremanFullSuit', 'ArmyCamoGreen', 'ArmyCamoDesert', 'Doctor', 'Nurse', 'AmbulanceDriver', 'Inmate', 'InmateEscaped',
+  'Chef', 'Cook_Generic', 'Farmer', 'Bride', 'WeddingDress', 'Groom', 'Santa', 'SantaGreen', 'Priest', 'Biker', 'Postal', 'ConstructionWorker', 'HazardSuit', 'Ranger', 'Waiter_Diner', 'Spiffo']
+  .filter(n => TRAJES_JOGO[n + '_M'] || TRAJES_JOGO[n + '_F']);
+
+const URL_ = (p) => new URL('../assets/pz/zumbis/' + p, import.meta.url).href;
+const rng = seed => { let r = (seed * 9301 + 49297) % 233280; return () => (r = (r * 9301 + 49297) % 233280) / 233280; };
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; };
+function hsb(h, s, v) { const i = Math.floor(h * 6), f = h * 6 - i, p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s);
+  const [r, g, b] = [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][i % 6]; return '#' + [r, g, b].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); }
+
+// chave do traje: 'Police' (acha _M, senão _F), 'Police_F' ou { sexo: 'F' }
+export function chaveDoTraje(nome, sexo) { if (TRAJES_JOGO[nome]) return nome;
+  const k = sexo ? nome + '_' + sexo : TRAJES_JOGO[nome + '_M'] ? nome + '_M' : nome + '_F';
+  if (!TRAJES_JOGO[k]) throw new Error('zumbis: traje do jogo desconhecido: ' + nome + (sexo ? ' (' + sexo + ')' : '') + ' — ver TRAJES'); return k; }
+export const traje = (nome, sexo) => TRAJES_JOGO[chaveDoTraje(nome, sexo)];
+
+// sorteia as peças do traje. Sem seed: padrão (probabilidade >= 0,5; 1ª opção). Com seed: como ClothingItemReference.randomize do jar
+// (cada vaga passa pela probability; depois 1 entre [item, ...subItems] com a mesma chance).
+export function fichaDoTraje(nome, { sexo, seed, todas = false } = {}) { const k = chaveDoTraje(nome, sexo), T = TRAJES_JOGO[k], sx = T.sexo;
+  const sorteio = seed != null, R = rng(sorteio ? seed : hash(k)), porLocal = new Map();
+  for (const pc of T.pecas) { const p = pc.prob ?? 1, ops = (pc.semPrincipal ? [] : [pc.item]).concat(pc.alt || []).filter(Boolean);
+    if (!ops.length) continue;
+    if (!todas && (sorteio ? R() >= p : p < .5)) continue;
+    const item = sorteio ? ops[Math.floor(R() * ops.length)] : ops[0], I = ITENS[item]; if (!I || I.tipo === 'vazio') continue;
+    const malha = I.tipo === 'malha' ? I[sx === 'M' ? 'mM' : 'mF'] : null, lista = I.tipo === 'malha' ? I.tex : (I.base.length ? I.base : I.tex);
+    if ((I.tipo === 'malha' && !malha) || !lista.length) continue;   // peça que falta (FALTAM): fica de fora sem quebrar o traje
+    const peca = { item, loc: I.loc, ordem: I.ordem, tipo: I.tipo, malha, textura: lista[sorteio ? Math.floor(R() * lista.length) : 0], mascaras: I.masc || [],
+      parada: !!I.est || !!(malha && I.semPele?.includes(malha)), osso: I.osso || 'Bip01_Head', chapeu: I.chapeu || null, tinta: I.tint ? hsb(R(), R() * .6, .1 + R() * .8) : null };
+    porLocal.set(I.loc || item, peca); }   // um item por BodyLocation: o último da lista fica (o jogo desequipa o anterior)
+  const pecas = [...porLocal.values()].sort((a, b) => a.ordem - b.ordem);
+  // cabelo: o traje não define (o jogo sorteia); sob chapéu vale a alternativa do hairStyles.xml
+  const tem = n => n && PZ.hasMesh(sx + '_hair_' + n.toLowerCase()), estilos = Object.keys(CABELOS[sx]).filter(tem);
+  let cabelo = estilos.length && R() > .12 ? estilos[Math.floor(R() * estilos.length)] : null;
+  for (const pc of pecas) if (pc.chapeu && cabelo) { const alt = CABELOS[sx][cabelo]?.alt?.[pc.chapeu]; if (alt && alt !== cabelo) cabelo = tem(alt) ? alt : null; }
+  if (pecas.some(pc => pc.mascaras.some(m => /_head$/.test(m)))) cabelo = null;   // peça que esconde a cabeça (máscara Head): sem cabelo
+  const cores = PZ.ZUMBIS.map(z => z.hairColor).filter(Boolean), peles = PZ.ZUMBIS.filter(z => z.sex === sx).map(z => z.skin).filter(PZ.hasTex);
+  return { chave: k, nome: T.nome, sexo: sx, completo: T.completo, pecas, cabelo: cabelo && cabelo.toLowerCase(), corCabelo: cores[Math.floor(R() * cores.length)],
+    pele: peles[Math.floor(R() * peles.length)], seed: sorteio ? seed : hash(k) }; }
+
+// carrega (uma vez) as malhas e texturas da frente que a ficha usa; as do models.js/tex.js já estão no PZ
+const _carga = {};
+function carregar(ficha) { const ps = [];
+  for (const pc of ficha.pecas) { for (const t of [pc.textura, ...pc.mascaras]) if (t && t.startsWith('zt_') && !PZ.hasTex(t)) ps.push(_carga['t:' + t] ||= PZ.addModelos({ mesh: {}, tex: { [t]: URL_('tex/' + t + '.png') } }));
+    const m = pc.malha; if (m && m.startsWith('zt_') && !PZ.hasMesh(m)) ps.push(_carga[m] ||= import('../assets/pz/zumbis/malhas/' + m + '.js').then(o => PZ.addModelos(o.default))); }
+  return Promise.all(ps); }
+
+// textura do corpo: pele + roupas pintadas (m_BaseTextures) na ordem do BodyLocations.lua. A máscara (m_Masks) de cada peça esconde o que está POR BAIXO dela:
+// peça de malha apaga pele e roupas pintadas de baixo (o corpo não atravessa a malha); peça pintada apaga só as roupas pintadas de baixo e depois é desenhada.
+// (PZ.texture aplica as máscaras no fim, por cima de tudo: a calça pintada com máscara de perna apagaria a si mesma.)
+function corpo(ficha, S = 256) { const T = PZ.texture([], { size: S }), pele = T.image, xp = pele.getContext('2d'), roupa = document.createElement('canvas'); roupa.width = roupa.height = S;
+  const xr = roupa.getContext('2d'); xp.imageSmoothingEnabled = xr.imageSmoothingEnabled = false; xp.drawImage(PZ.img(ficha.pele), 0, 0, S, S);
+  for (const p of ficha.pecas) {
+    for (const m of p.mascaras) { const im = PZ.img(m); if (!im) continue;
+      for (const x of p.tipo === 'malha' ? [xp, xr] : [xr]) { x.globalCompositeOperation = 'destination-out'; x.drawImage(im, 0, 0, S, S); x.globalCompositeOperation = 'source-over'; } }
+    if (p.tipo === 'pintura' && PZ.img(p.textura)) xr.drawImage(p.tinta ? PZ.texture([[p.textura, p.tinta]], { size: S }).image : PZ.img(p.textura), 0, 0, S, S); }
+  xp.drawImage(roupa, 0, 0); T.needsUpdate = true; return T; }
+
+// monta o zumbi de uma ficha já carregada (síncrono). extra = campos do humanPZ por cima (ex.: { hd: true }); faca cravada: PZ.attach como no zumbiPZ
+export function montarZumbi(ficha, scene, extra = {}) { const sx = ficha.sexo;
+  const pele = ficha.pecas.filter(p => p.tipo === 'malha' && !p.parada), parada = ficha.pecas.filter(p => p.parada);
+  const o = Object.assign({ sex: sx, skin: ficha.pele, layers: [], masks: [], hair: ficha.cabelo && PZ.hasMesh(sx + '_hair_' + ficha.cabelo) ? ficha.cabelo : null, hairColor: ficha.corCabelo,
+    wear: pele.map(p => [p.malha, p.textura, p.tinta || undefined]), zombie: true, blood: 0, seed: ficha.seed }, extra);
+  const h = PZ.humanPZ(o, scene), tc = corpo(ficha), mb = h.pz.meshes.body.material; mb.map = tc; mb.emissiveMap = tc; mb.needsUpdate = true; h.traje = ficha;
+  parada.forEach((p, i) => { const me = PZ.propMesh(p.malha, p.textura);   // peça parada (chapéu, óculos, brinco...): presa no osso do m_AttachBone, como o o.hat do humanPZ
+    if (p.tinta) { const t = PZ.tex(p.textura, p.tinta); me.material.map = t; me.material.emissiveMap = t; }
+    PZ.attach(h, h.pz.bones[p.osso] ? p.osso : 'Bip01_Head', me); h.pz.meshes['parada' + i] = me; });
+  return h; }
+
+// zumbi do traje do jogo: carrega o que falta e devolve o humanPZ (Promise). o = { sexo: 'M'|'F', seed, todas, extra: {...} }
+export async function zumbiDoTraje(nome, scene, o = {}) { const ficha = fichaDoTraje(nome, o); await carregar(ficha); return montarZumbi(ficha, scene, o.extra); }
+// pré-carrega vários trajes (ex.: antes do 1º quadro de um episódio) para usar montarZumbi(fichaDoTraje(...)) sem esperar
+export const prepararTrajes = (nomes, o = {}) => Promise.all(nomes.map(n => carregar(fichaDoTraje(n, o))));
