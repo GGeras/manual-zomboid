@@ -1469,6 +1469,14 @@
     "17"
    ]
   },
+  "barr-tabuas-soma": {
+   "texto": "O dano gasta uma tábua por vez (da de fora para dentro); acabou uma, a próxima segura. Num lado com 4 tábuas: 4 × 1.000 = 4.000, mais que barras de metal (3.000)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: IsoBarricade.Damage (metalHealth → metalBarHealth → plankHealth[3..0]) + barr-resistencia",
+   "eps": [
+    "54"
+   ]
+  },
   "barr-vida": {
    "texto": "Barricada tem durabilidade (\"Durabilidade da Barricada\"); zumbi bate e gasta; zerou, entra",
    "build": "B42.22",

@@ -5,7 +5,7 @@ responsavel: bruno
 status: rascunho
 nicho: barricada
 build: B42.22
-fatos: [barr-resistencia, barr-ferr, barr-ordem]
+fatos: [barr-resistencia, barr-tabuas-soma, barr-ferr, barr-ordem]
 ---
 
 # EP54 — Barricada: quatro tábuas passam a barra · ROTEIRO v3 (rascunho, 15/12/2026)
@@ -36,7 +36,7 @@ Câmera `camOn(personagem, .47)` na sala, janela A à esquerda, B à direita. Mo
 | 1 | Barra de metal aguenta o triplo da tábua. | Ele bate de leve na grade da janela A (mostra de que fala). | janela A com barras | placa no mundo "3.000" na janela A em "triplo" `Q.fr(1,.5)`; sai em `Q.esconde` no início da fala 2 | batida na grade * | barr-resistencia |
 | 2 | Quatro tábuas aguentam mais. | Ele vira para a janela B, ainda vazia, Tábua na mão. | janela B, Tábua | `Q.linha` "4 TÁBUAS > BARRA?" `Q.fr(2,.4)`; sai no início da fala 3 | — | barr-resistencia |
 | 3 | Uma tábua: mil. No mesmo lado, cabem quatro. | 1 martelada visível na janela B (martelo bate → tábua aparece), corte para B com 4 tábuas. | janela B, Martelo de Garra | placa no mundo "1.000" na 1ª tábua pregada em "mil"; `Q.conta` "TÁBUAS" 1→4 em "quatro" `Q.fr(3,.6)`; fica no take 4 (exceção 1: mesma conta) | martelo pregando (do jogo) ×1 | barr-resistencia |
-| 4 | O zumbi gasta uma por vez: quatro mil. Passa a barra. | Ele dá um passo para trás; A e B no quadro (comparação). | janelas A e B | a conta vira `Q.linha` "4.000 > 3.000" `Q.V` em "passa" `Q.fr(4,.7)` (virada = capa; fica até o corte, exceção 2); placa "4.000" na B ao lado da "3.000" na A | — | barr-resistencia (+ fato novo, ver pendências) |
+| 4 | O zumbi gasta uma por vez: quatro mil. Passa a barra. | Ele dá um passo para trás; A e B no quadro (comparação). | janelas A e B | a conta vira `Q.linha` "4.000 > 3.000" `Q.V` em "passa" `Q.fr(4,.7)` (virada = capa; fica até o corte, exceção 2); placa "4.000" na B ao lado da "3.000" na A | — | barr-resistencia, barr-tabuas-soma |
 | 5 | E a barra pede maçarico. A tábua, martelo e prego. | Ele levanta o Martelo de Garra (o custo na mão). | Martelo de Garra | sai a anterior no início da fala; `Q.card` 2 linhas: "BARRA: MAÇARICO DE SOLDA" `Q.NAO` / "TÁBUA: MARTELO + PREGO" `Q.SIM` `Q.fr(5,.5)`; sai no início da fala 6 | — | barr-ordem, barr-ferr |
 | 6 | Sem maçarico? Quatro tábuas no lado. | Ele prega a última tábua que faltava numa 2ª janela (ação concreta da regra). | janela B | placas no mundo saem com fade de 6 quadros no início da fala 6; sem modal nova | martelo pregando | barr-resistencia |
 | 7 | Quantas tábuas tem a sua janela? | Ele de frente, conferindo a janela B. | janela B | chamada final | — | — |
@@ -57,7 +57,6 @@ Ritmo: 1 elemento novo a cada ~3 s; ~24 s com a abertura.
 - Música: aprovada da lista (não usar `barricading` sem ok).
 
 ## Pendências técnicas
-- Fato novo (ex.: `barr-tabuas-soma`): "dano vai na tábua de fora; 4 tábuas num lado = 4.000" com fonte `projectzomboid.jar B42.22: IsoBarricade.Damage (plankHealth[3..0])` → `validar.py --gerar`.
 - Arquivo ainda se chama `ep54-luz-janela.md`; renomear para `ep54-tabuas-barra.md` (não feito nesta rodada: só este arquivo podia mudar).
 - Som `*` da grade no catálogo.
 - Depois do cfg: conferência 17 §6, `validar.py --ep 54` com 0 erros, CHANGELOG.

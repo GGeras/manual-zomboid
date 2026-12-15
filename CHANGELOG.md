@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-15 · bruno (Claude) · Fato `barr-tabuas-soma` (4 tábuas num lado = 4.000 > barras 3.000; jar IsoBarricade.Damage) em `info-validada/barricadas.md`, ligado ao EP54. Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · Rascunhos EP48–54 (sementes/pacote, pesca no frio, couro 7→28 dias, curativo sujo, armadilha viva, batata estoque de muda, barricada tábua×barra) reescritos com ângulo único e 3 críticos cada; regra de saída da modal e placa no mundo × modal (`canal/qualidade-de-take.md` §4); `Q.esconde` com fade de 6 quadros (`projeto/ep-core.js`). Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · móveis 3D: molde Victorian (pés à mostra, assento, braços e encosto alto) para as 6 poltronas Victorian no `pipeline/pz/moveis3d.py`; regerados só os assentos (nenhum item saiu, 16 novos). Por quê: Bruno (molde aprovado).
 - 2026-12-15 · bruno (Claude) · Site: Lighthouse no site publicado; home sem pulo de layout ao ligar o 3D (CLS 0,51 → 0); tierlist com acessibilidade 100 (nome dos itens, contraste, Denunciar/Compartilhar no celular).
