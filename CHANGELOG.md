@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-15 · bruno (Claude) · EP48 revisado pelas regras novas de qualidade de take: luzMapa + luzSandbox, giros pelo lado curto sem salto, modal nível A (fila verde contando 0→5), certo × errado no take 3, variações (pacotes de repolho, cenoura e batata*), cabeçalho luz/acao/destaque/variacoes. Pendente: inspect.mjs (sem Chromium), contraste de luz (cerca), nomes das sementes. Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · EP48, EP49 e EP50 montados em rascunho (cfg/js/html/ep.json + voz Piper), conferidos por quadro no navegador; pendências nos roteiros (boia fora de quadro no EP49, quadros 8,6/9,6/22,3 s e frases 5–6 do EP50 a reconferir). Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · Pesca conferida no código (Bobber.lua getNibbleTime, FishingUtils, FishWindow): `pesca-hora-clima` refeito com fonte do jogo (horário 4h–6h59/18h–20h59; neblina/vento anulam a chuva); novos `pesca-temperatura`, `pesca-cardume`, `pesca-espera` (5 esperas com piso: chuva não ajuda em dia bom) e `pesca-janela`. EP49 v4 ("chuva salva o dia fresco"; a v3 dizia "morde só um quarto", que o código não sustenta; v3 em `versoes/`); gancho da pauta de qua 16 corrigido. Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · Fato `barr-tabuas-soma` (4 tábuas num lado = 4.000 > barras 3.000; jar IsoBarricade.Damage) em `info-validada/barricadas.md`, ligado ao EP54. Por quê: Bruno.

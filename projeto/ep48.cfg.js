@@ -38,21 +38,29 @@ window.EP = {
     const m0 = Q.fila(0, [{ n: PAC, lab: '', at: na(0, 'pacote') }, { s: '→', at: s0 - 2 },
       ...[0, 1, 2, 3, 4].map(k => ({ n: SEM, lab: '', at: s0 + k * 3 }))]);
     Q.esconde(m0, fr(1, 0));
-    // 2: um pacote = cinco quadrados (o número conta na palavra "gasta")
+    // 2 (B): "Abriu, são cinco sementes" = a família (variações *: pacote de repolho, cenoura e batata; sem-pacote vale para todo pacote) → sai em "Cada quadrado"
+    const CEN = 'Item_Seeds_Carrot', BAT = 'Item_Seeds_Potato';   // ícones do jogo de CarrotBagSeed2 / PotatoBagSeed2 (sem nome escrito: fora de nomes-ptbr.md)
+    const s1 = na(1, 'cinco sementes');
+    const m1a = Q.fila(1, [PAC, CEN, BAT].map((n, k) => ({ n, lab: '', val: '5', de: 0, ate: 5, fmt: v => Math.round(v), fr: 12, at: s1 + k * 4 })), Q.TOPO, 200);
+    Q.esconde(m1a, na(1, 'Cada quadrado'));
+    // 2 (B): cada quadrado gasta uma → 1 PACOTE = 5 QUADRADOS (o número conta na palavra "gasta")
     const nid = Q.nid();
     const m1 = Q.linha(1, `1 PACOTE = ${Q.num(nid, V)} QUADRADOS`, na(1, 'gasta'), Q.TOPO + 40);
     document.getElementById(nid).textContent = '1';
     Q.conta('#' + nid, na(1, 'gasta') + 2, 1, 5, v => Math.round(v), 18);
     Q.esconde(m1, fr(2, 0));
     // 3: repolho (comida) não planta
-    const m2 = Q.fila(2, [{ n: 'Item_Cabbage', lab: 'REPOLHO', val: Q.NAO, cor: R, borda: R, at: na(2, 'comida') }]);
+    // 3 (B, certo × errado): repolho (comida) ✕ → só a semente dele ✓
+    const m2 = Q.fila(2, [{ n: 'Item_Cabbage', lab: 'REPOLHO', val: Q.NAO, cor: R, borda: R, at: na(2, 'comida') }, { s: '→', at: na(2, 'semente') - 2 },
+      { n: SEM, lab: '', val: Q.SIM, cor: V, borda: V, at: na(2, 'semente') }], Q.TOPO, 260);
     Q.esconde(m2, fr(3, 0));
-    // 4: cinco sementes + pacote vazio → pacote cheio
-    const m3 = Q.fila(3, [{ n: SEM, lab: '', val: '5', at: na(3, 'Junta') }, { s: '+', at: na(3, 'pacote vazio') - 2 },
+    // 4 (A, a virada): cinco sementes (contando) + pacote vazio → pacote cheio, tudo em verde; o pacote cheio entra maior
+    const m3 = Q.fila(3, [{ n: SEM, lab: '', val: '5', de: 0, ate: 5, fmt: v => Math.round(v), fr: 14, cor: V, borda: V, at: na(3, 'Junta') }, { s: '+', at: na(3, 'pacote vazio') - 2 },
       { n: PAC, lab: 'VAZIO', at: na(3, 'pacote vazio') }, { s: '→', at: na(3, 'vira') - 2 },
-      { n: PAC, lab: '', val: Q.SIM, cor: V, borda: V, at: na(3, 'vira') }]);
+      { n: PAC, lab: '', val: Q.SIM, cor: V, borda: V, img: 104, at: na(3, 'vira') }], Q.TOPO, 230);
+    document.getElementById(m3[m3.length - 1]).style.cssText += ';box-shadow:0 0 34px rgba(143,224,74,.55),0 10px 26px rgba(0,0,0,.55);border-width:5px';
     Q.esconde(m3, fr(4, 0));
-    // 5: não estraga
+    // 5 (B, conclusão): não estraga
     // linha de conclusão (o selo do H.stamp atravessa a tela e cobria o personagem)
     const m4 = Q.linha(4, 'NÃO ESTRAGA', na(4, 'não estraga'), Q.TOPO + 40, V);
     document.getElementById(m4).style.cssText += ';font-size:52px;border-color:' + V;
