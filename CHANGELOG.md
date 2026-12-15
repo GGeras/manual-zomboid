@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-15 · bruno (Claude) · receita do v1 (`canal/processo/17-roteiro-profissional.md` seção 2a): o primeiro rascunho já sai com o sistema inteiro do tema lido no código, 3 a 4 blocos de informação, câmera própria em cada fala (coluna `câmera` na folha de takes), cenário mostrando cada condição falada, ação do tema importada do jogo, `Q.bloco` e `pausas` por bloco; custo-benefício (seção 5), conferência (seção 6), `11-…` seção 2 e `plano-ep48-55.md` §1 apontam para ela. Por quê: Bruno (os v1 saíam com 30–40 s e pouca informação; lição do EP49, v4 de 20 s → final de 78 s).
 - 15/12 site: primeira visita mais fácil — Comece por aqui (Tierlists, Comunidade, Chat ao vivo) na Início, menu com Chat ao vivo, "Novo por aqui?" na Comunidade, como funciona nas Tierlists e caixa do chat visível no celular.
 - 2026-12-15 · bruno (Claude) · Fila final de prévias (5254 itens, 51 lotes) a partir de `claude/catalogo-frentes-main`: falta, versão velha e prévias 3D anteriores à luz dinâmica de 09/12 (validado por amostra, `fila-catalogo/comparar/`). Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · Central: prévia nova sobe com a data do render no caminho (`<id>-<hash>-AAAAMMDDHHMM.<ext>`, `catalogo_central.py --previas`), referência para conflito de versão de motor/script. Por quê: Bruno.
