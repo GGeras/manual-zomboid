@@ -1,27 +1,32 @@
-# Fila única de prévias do catálogo (revisada 15/12 16:50)
+# Fila única de prévias do catálogo (final, 15/12 18h)
 
-Fonte: catálogo da main (1abc56cb) + frentes 15/12 (`claude/catalogo-carcacas`), cruzado com a Central (prévia e hash de cada item).
-Entra: item **sem prévia** na Central ou com **prévia de versão velha** (hash mudou). Não entra: o que já está em dia.
+Fonte: `claude/catalogo-frentes-main` (b2e0c8bd = main + frentes de 15/12, catálogo 9678 itens), cruzado com a Central.
+Entra: (1) sem prévia; (2) prévia de versão velha (hash mudou); (3) **luz**: prévia 3D feita antes da luz dinâmica (09/12 21h, commit 3a8fcacc) — validado em 5 amostras (`comparar/comparar_risco.png`). O corte de 14/12 17h não entra: 5 amostras iguais (`comparar/comparar_corte.png`).
 
 | lotes | grupo | itens |
 |---|---|---|
 | 01 | modelo | 1 |
-| 02 | atualizar (prévia de versão velha: 1 animal, 1 tela) | 2 |
-| 03 | efeito.tracante | 8 |
-| 04 | som | 13 |
-| 05 | efeito.clarao | 18 |
-| 06 | tela.ui (folha, sem GPU) | 22 |
-| 07 | clipes de animais | 28 |
-| 08 | modelo.cabelo | 87 |
-| 09 | cadáveres (corpo 78 + esqueleto 12) | 90 |
-| 10–11 | animacao.z_* | 165 |
-| 12–13 | efeito.marca | 193 |
-| 14–16 | zumbi.traje | 409 |
-| 17–22 | objeto | 894 |
-| 23–33 | animacao.s_* | 1529 |
-| | **total** | **3459** |
+| 02–03 | versão velha (1 animação, 1 tela) | 2 |
+| 04 | luz: cenário | 1 |
+| 05 | traçante | 8 |
+| 06 | som | 13 |
+| 07 | clarão | 18 |
+| 08 | luz: veículo | 18 |
+| 09 | luz: móvel | 19 |
+| 10 | interface (sem GPU) | 22 |
+| 11 | luz: animal | 22 |
+| 12 | clipes de animais | 28 |
+| 13 | luz: modelo | 40 |
+| 14 | cabelos | 87 |
+| 15 | cadáveres | 90 |
+| 16–17 | zumbi `animacao.z_*` | 165 |
+| 18–19 | marcas | 193 |
+| 20–22 | trajes de zumbi | 409 |
+| 23–28 | objeto | 894 |
+| 29–39 | sobrevivente `animacao.s_*` | 1529 |
+| 40–51 | luz: objeto | 1695 |
+| | **total** | **5254** |
 
-- **Reaproveitar:** 25 prévias prontas da stoic-spence com a versão atual (`reaproveitar_stoic.txt`); o `rodar_fila.sh` copia antes de começar. As outras 4 de lá são versão velha e foram refeitas na fila.
-- **Conflitos:** 2 ids da fila antiga saíram do catálogo (`conflitos.txt`): ignorados. Nenhum id das frentes bate com a main com versão diferente.
-- **Onde rodar:** checkout de `claude/catalogo-carcacas` **com a main mesclada** (ela tem conflito em `grupos.json`, `catalogo.json`, `cena.js`, `pipeline/catalogo.py`; resolver antes). Lotes 01, 04, 10–11, 17–33 rodam também na main pura.
-- **Rodar:** `bash fila-catalogo/rodar_fila.sh` (um lote por vez, `SEM_SUBIR=1`). Fim: `catalogo_central.py --previas`.
+- Reaproveitar: 25 prévias da stoic-spence na versão atual (`reaproveitar_stoic.txt`, o script copia).
+- Fora: 59 itens sem tipo de prévia suportado. Luz em animação/ação/efeito/clima antigos: não validado, não entra.
+- **Rodar** num checkout de `claude/catalogo-frentes-main` (`git pull` + `git lfs pull`), com esta pasta copiada: `bash fila-catalogo/rodar_fila.sh`. Lotes `luz_*` rodam com `--refazer` (mesmo hash, motor novo; `refeitas.json` faz subir). Tudo com `SEM_SUBIR=1`; no fim, `python plataforma/scripts/catalogo_central.py --previas`.

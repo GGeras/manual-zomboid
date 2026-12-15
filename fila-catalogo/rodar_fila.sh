@@ -8,6 +8,7 @@ while [ "$(outro)" != "0" ]; do echo "$(date +%H:%M) esperando outro catalogo.ba
 for f in fila-catalogo/lote*.txt; do
   [ -e "$f" ] || break
   echo "== $(date +%H:%M) $f ($(wc -l < "$f") itens)"
-  SEM_SUBIR=1 NOPAUSE=1 SEM_BARRA=1 cmd //c "ferramentas\\catalogo.bat $(tr '\n' ' ' < "$f")" && mv "$f" fila-catalogo/feitos/ || echo "ERRO no $f (fica na fila)"
+  R=""; case "$f" in *_luz_*) R="--refazer";; esac   # luz: mesmo hash, motor novo -> refeitas.json faz subir
+  SEM_SUBIR=1 NOPAUSE=1 SEM_BARRA=1 cmd //c "ferramentas\\catalogo.bat $R $(tr '\n' ' ' < "$f")" && mv "$f" fila-catalogo/feitos/ || echo "ERRO no $f (fica na fila)"
 done
 echo "== $(date +%H:%M) fila terminada"
