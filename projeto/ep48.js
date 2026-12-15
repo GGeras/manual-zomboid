@@ -5,7 +5,7 @@
 // Fileira de repolho do mapa (z 23, x 18..34, o corredor é x 26): estágios do jogo (farming_vegetableconf_vegetables_sprites.lua Cabbages):
 // _1 terra arada · _16 semente · _22 pronto · _21 florescendo (dá semente) · _23 podre.
 // Clipes do jogo (catálogo, a revisar): s_walk, s_walkslow, s_read, s_makinglow, s_lootlow, s_making, s_thumbsup, s_idle.
-import { THREE, PZ, pose, S, light, scene, U } from './engine.js';
+import { THREE, PZ, pose, S, light, scene, U, hemi, sun } from './engine.js';
 import { run } from './ep3d.js';
 import { camOn, rota } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura, setaObjeto, pesAcimaModais, luzSandbox } from './animacoes.js';
@@ -41,6 +41,13 @@ const ALVO = x => { const p = PLANTA[x] ? PLANTA[x]._orig[0].getWorldPosition(ne
 estagios(23, [21]); estagios(25, [23]);
 const FLOR = ALVO(23), PODRE = ALVO(25);
 luzSandbox(MAPA.C.G, { ceu: 1 });
+// sol do tema (Bruno 15/12): manhã clara de plantio, sol quente e baixo; sombra 3D de verdade (mapa de sombra do sol) em tudo que tem malha,
+// nunca a sombra redonda genérica (o disco preto do humanPZ/animais some). Caixa da sombra cobre o plano aberto da horta (h 18).
+sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 90 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.map?.dispose(); sun.shadow.map = null;
+const BOLA = m => m.isMesh && m.geometry?.type === 'CircleGeometry' && m.material?.isMeshBasicMaterial && m.material.color?.getHex() === 0;
+const sombras = g => g.traverse(m => { if (BOLA(m)) { m.visible = false; m.userData.semBola = 1; return; } if (m.isMesh && !m.material?.isMeshBasicMaterial && !m.isPoints) { m.castShadow = true; m.receiveShadow = true; } });
+sombras(MAPA.C.G); sombras(S.g);
+const SOL = () => { hemi.color.set('#d6e4f2'); hemi.groundColor.set('#5a4a30'); hemi.intensity = 2.0; sun.color.set('#ffdca6'); sun.intensity = 3.0; };
 // escala real (Bruno 15/12: balde, enxada, foice fora de escala): o catálogo monta malha de item em 1,94× (pz.js itemModel); aqui cada objeto
 // solto fica com o MAIOR LADO em metros reais, medido na caixa da malha (mesma regra do AB_TAM da abertura, animacoes.js). Móveis e plantas ficam como vêm.
 const TAM = { bucket_ground: .32, gardenhoe: 1.45, gardenhoeforged: 1.45, gardenfork: 1.2, handscythe: .5, wateringcanground: .45, gardensprayground: .5,
@@ -72,7 +79,7 @@ const CAMV = Math.PI / 4;              // de frente para a câmera
 
 const TXT0 = window.TXT || [], fr = (i, frag) => { const t = TXT0[i] || ''; return t ? Math.max(0, t.indexOf(frag)) / t.length : 0; };
 const seta = setaObjeto(), setaR = setaObjeto('#e0263f');
-const mundo = f => { light('day'); MAPA.atualizar(f);
+const mundo = f => { light('day'); SOL(); MAPA.atualizar(f); if (S.shadow) S.shadow.visible = false;
   const F = window.__F || [], depois = (i, d = 0) => F[i] != null && f >= F[i] + d;   // continuidade: o que foi plantado/colhido fica assim até o fim
   [27, 28, 29, 30, 31].forEach(x => ver(x, depois(4) ? 16 : 1)); ver(20, depois(5, 30) ? 1 : 22); ver(23, 21); ver(25, 23); seta(null, 0); setaR(null, 0); };
 
