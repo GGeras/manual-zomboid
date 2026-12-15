@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { comVotoLocal, placar, quadro, tierDaMedia } from './placar'
 import { OFICIAIS } from './oficiais'
+import { comDadosDoJogo } from './jogo'
 import type { VotoTier } from './tipos'
 
 const v = (item: string, tier: VotoTier['tier'], usuario: string | null = null): VotoTier => ({ item, tier, usuario, criadoEm: '' })
@@ -29,5 +30,13 @@ describe('placar das tierlists', () => {
   })
   it('oficiais: ids únicos e nada de item repetido', () => {
     for (const t of OFICIAIS) expect(new Set(t.itens.map((i) => i.id)).size).toBe(t.itens.length)
+  })
+  it('oficiais: todo item tem ícone e grupo do jogo', () => {
+    for (const t of OFICIAIS) {
+      expect(t.itens.length).toBeGreaterThan(15)
+      for (const i of t.itens) expect(i.icone, `${t.slug}/${i.id}`).toBeTruthy()
+      const c = comDadosDoJogo(t)
+      for (const i of c.itens) expect(c.grupos!.some((g) => g.id === i.grupo), `${t.slug}/${i.id}`).toBe(true)
+    }
   })
 })

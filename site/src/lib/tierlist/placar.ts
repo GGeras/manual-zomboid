@@ -10,8 +10,10 @@ export function tierDaMedia(m: number): Tier {
 }
 
 export function placar(itens: ItemTier[], votos: VotoTier[]): LinhaPlacar[] {
+  const porItem = new Map<string, VotoTier[]>()
+  for (const v of votos) { const l = porItem.get(v.item); if (l) l.push(v); else porItem.set(v.item, [v]) }
   return itens.map((item) => {
-    const meus = votos.filter((v) => v.item === item.id)
+    const meus = porItem.get(item.id) ?? []
     const porTier = Object.fromEntries(TIERS.map((t) => [t.id, 0])) as Record<Tier, number>
     const visiveis: Partial<Record<Tier, string[]>> = {}
     let anonimos = 0

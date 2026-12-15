@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import { QuadroTierlist } from '@/componentes/tierlist/quadro'
 import { CompartilharBotao } from '@/componentes/comunidade/pecas'
 import { tierlists } from '@/lib/tierlist/dados'
+import { comDadosDoJogo } from '@/lib/tierlist/jogo'
 
 export const revalidate = 120
 
@@ -17,11 +18,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function TierlistPagina({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const t = await tierlists.uma(slug)
-  if (!t) notFound()
+  const doBanco = await tierlists.uma(slug)
+  if (!doBanco) notFound()
+  const t = comDadosDoJogo(doBanco)
   const [votos, comentarios] = await Promise.all([tierlists.votos(slug), tierlists.comentarios(slug)])
   return (
-    <div className="mx-auto max-w-4xl px-3 pb-24 pt-6 sm:px-6">
+    <div className="mx-auto max-w-5xl px-3 pb-24 pt-6 sm:px-6">
       <nav aria-label="Caminho" className="text-sm text-apagado"><Link href="/comunidade/tierlists" className="hover:text-osso">← Tierlists</Link></nav>
       <header className="mt-4">
         <span className={t.tipo === 'oficial' ? 'chip border-alerta/50 text-alerta' : 'chip border-white/20 text-osso-2'}>{t.tipo === 'oficial' ? 'Oficial do canal' : 'Sugestão da comunidade · não verificada pelo canal'}</span>
