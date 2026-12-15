@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-15 · jose (Claude) · `canal/passagem-comunidade.md`: o que falta na Comunidade para o Bruno (migração, anti-robô, teste da conta) e a revisão geral, que passa para ele. Por quê: Jose.
 - 2026-12-15 · jose (Claude) · Site, revisão geral da Comunidade: reforço de segurança (cabeçalhos, escapes, regras de conta e imagem), **Denunciar em tierlists e comentários**, voto aparece no placar na hora, sair limpa os dados da conta no navegador, perfil abre com qualquer caixa no endereço, menus por teclado, editar em janela acessível, ações do chat no celular, nada vaza para o lado em 320 px, textos ≥ 11 px. Anti-robô pronto no Entrar/Criar conta (falta a chave). **Migração `seguranca_denuncia_tierlist` pendente** (conta do Bruno; `plataforma/site.md`, "Interditado ou faltando"). Por quê: Jose.
 - 15/12 canal/passagem-tierlists.md: o que falta do site (tierlists + maiúsculas) para o Jose.
 - 15/12 site(tierlists): oficiais com todos os itens do jogo (armas 314+20, bolsas 87, traços 81, profissões 24), todos com ícone; filtro por tipo, busca, tabela ordenável, ficha do jogo no voto (mãos, peso, dano, capacidade, redução, custo, descrição); Discord do menu abre em outra aba. Gerador: ferramentas/dados_jogo/tierlists_site.py.
