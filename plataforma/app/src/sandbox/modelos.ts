@@ -559,12 +559,13 @@ function cruzadaVegetal(arquivo: string, anim?: string) {
 
 /** Portas, objetos parados, roupa/cabelo solto e peças montadas por código (árvores do jogo incluídas): vão assados, sem esqueleto. */
 export const pecaParada = (arquivo?: string) =>
-  /^(assets\/pz\/(portas\.js#porta_|isoobjetos\.js#|models\.js#[MF]_(?!body$))|cenarios\.js#(arvore|ARBUSTO|arbustoFruta)$|assets\/tiles\/vegetacao\.js#arvores\.\w+$|sets\.js#(collector|bottle|itPlanks|itBags)$)/.test(arquivo ?? '')
+  /^(assets\/pz\/(portas\.js#porta_|isoobjetos\.js#|models\.js#[MF]_(?!body$))|cenarios\.js#(arvore|ARBUSTO|arbustoFruta|cochoCheio|cocho_\w+|porteira\w+|galinheiro|abrigo_animal|fogueira|lenha_empilhada|placa_pare|placa_curva|poste_rua|caixa_correio|caixa_correio_azul|hidrante|cone_transito|barril_transito|barreira_concreto|bueiro|faixa_rua)$|assets\/tiles\/vegetacao\.js#(arvores\.\w+|grupos\.(d_generic_1|d_floorleaves_1|d_streetcracks_1|d_trash_1|trash_01|vegetation_farm_01|overlay_grime_floor_01|blood_floor))$|sets\.js#(collector|bottle|itPlanks|itBags)$)/.test(arquivo ?? '')
 
 /** Malha do jogo para um item do catálogo; null = marcador. */
 export function modeloDoItem(i: { id: string; categoria: string; arquivo?: string }, anim?: string): Promise<THREE.Object3D | null> {
-  if (pecaParada(i.arquivo)) return figura(i.id)
   if (vegetal(i.arquivo)) return cruzadaVegetal(i.arquivo!, anim)
+  // anim numa peça parada = variação (tamanho da árvore, desenho no chão); sem o arquivo dela, a padrão
+  if (pecaParada(i.arquivo)) return anim ? figura(`${i.id}@${anim}`).then((m) => m ?? figura(i.id)) : figura(i.id)
   if (i.categoria === 'movel') {
     const s = i.arquivo?.split('#')[1]
     return s ? moveis(s) : Promise.resolve(null)

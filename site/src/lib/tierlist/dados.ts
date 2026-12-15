@@ -2,8 +2,9 @@
 // No servidor o placar vem SEM nomes (view tierlist_placar); quem votou é buscado no navegador, só com login (tierlist_votantes).
 import { CONFIG } from '@/config/publico'
 import type { Perfil } from '../comunidade/tipos'
+import { lerPlacar } from './ler-placar'
 import { OFICIAIS } from './oficiais'
-import type { ComentarioTier, Tier, Tierlist, VotoTier } from './tipos'
+import type { ComentarioTier, Tierlist, VotoTier } from './tipos'
 
 export interface FonteTierlist {
   oficiais(): Promise<Tierlist[]>
@@ -39,9 +40,7 @@ const real: FonteTierlist = {
     return data ? tierlistDe(data as Linha) : null
   },
   async votos(slug) {
-    // placar agregado -> um "voto" sem nome por unidade (o quadro só precisa da contagem; nomes vêm do navegador com login)
-    const { data } = await (await cliente()).from('tierlist_placar').select('item,tier,votos').eq('tierlist', slug)
-    return ((data as Linha[]) ?? []).flatMap((l) => Array.from({ length: Number(l.votos) }, () => ({ item: String(l.item), tier: l.tier as Tier, usuario: null, criadoEm: '' })))
+    return lerPlacar(await cliente(), slug).catch(() => [])
   },
   async comentarios(slug) {
     const { data } = await (await cliente()).from('tierlist_comentarios').select('id,tierlist,pai,corpo,apoios,criado_em,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em)').eq('tierlist', slug).eq('estado', 'publicado').order('criado_em')

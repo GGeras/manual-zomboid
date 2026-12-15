@@ -7,7 +7,7 @@
 //  clipe:  { periodo, passo (quadros a 30 por segundo), ossos: [nomes], d: base64 int16 [quadros][ossos][12] }
 // Coordenadas no ladrilho da Sandbox: centro em x/z = 0, chão em y = 0, frente = -z.
 import { THREE, scene, draw, S, Z, PZ } from './engine.js';
-import { montarSandbox } from './cena.js';
+import { montarSandbox, acaoDoClipe } from './cena.js';
 
 const ler = url => new Promise((ok, erro) => { const r = new XMLHttpRequest(); r.onload = () => ok(JSON.parse(r.responseText)); r.onerror = erro; r.open('GET', url); r.send(); });
 const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
@@ -106,10 +106,12 @@ const anims = c => itens.filter(i => i.cena?.como === 'pose' && (c.como === 'ani
   ? i.cena.de === 'animal' && i.cena.clip.startsWith(c.clips + '_')
   : i.cena.de === c.como)).map(i => i.cena.clip);
 
+// peças de código que passam de 1 ladrilho: centro no meio do lugar ocupado, como a Sandbox espera
+const OCUPA = { 'objeto.cocho_comida': [2, 1], 'objeto.cocho_agua': [2, 1], 'objeto.porteira_ferro': [2, 1], 'objeto.galinheiro': [2, 2] };
 async function montar(id, anim, extra = {}) {
   for (const c of PALCO) if (!c.isLight) c.visible = false;
   S.g.visible = false; Z.forEach(z => z.g.visible = false);
-  const r = await montarSandbox({ pisos: [], paredes: [], objetos: id ? [{ item: id, anim, x: 0, z: 0, andar: 0, rot: 0, w: 1, d: 1 }] : [], ...extra }, catalogo);
+  const r = await montarSandbox({ pisos: [], paredes: [], objetos: id ? [{ item: id, anim, x: 0, z: 0, andar: 0, rot: 0, w: (OCUPA[id] || [1])[0], d: (OCUPA[id] || [1, 1])[1] }] : [], ...extra }, catalogo);
   if (r.faltando.length) throw new Error('sem suporte: ' + r.faltando.join(', '));
   const quadro = f => { r.atualizar(f); draw(); scene.updateMatrixWorld(true); };
   const raizes = () => [...r.C.G.children, ...[S, ...Z].filter(h => h.g.visible).map(h => h.g)];
@@ -126,12 +128,14 @@ window.__lugar = async nome => {
   return f;
 };
 
-window.__figura = async id => {
+window.__figura = async chave => {
+  const [id, variacao] = chave.split('@');   // id@variação: tamanho da árvore, estágio do plantio, desenho do grupo
   const c = catalogo[id].cena;
   const vivo = FIG.slice(0, 3).includes(c.como);
-  const { r, quadro, raizes } = await montar(id, undefined, vivo ? {} : { camera: OLHANDO });
+  const { r, quadro, raizes } = await montar(id, variacao, vivo ? {} : { camera: OLHANDO });
   quadro(0);
   if (!vivo) {
+    const [w, d] = OCUPA[id] || [1, 1]; r.C.G.position.x -= (w - 1) / 2; r.C.G.position.z -= (d - 1) / 2; r.C.G.updateMatrixWorld(true);
     const f = parado(r.C.G.children);
     r.C.G.removeFromParent();
     if (!f.partes.length) throw new Error('nenhuma malha');
@@ -158,7 +162,8 @@ window.__clipe = async (id, clip) => {
   quadro(0);   // a figura só fica visível depois do primeiro quadro
   const ossos = [];
   for (const o of raizes()) o.traverse(m => { if (m.isBone && !ossos.includes(m)) ossos.push(m); });
-  const periodo = Math.max(1, (PZ.clipLen(clip) - 1) / ((humano && PZ.AJUSTE_CLIP[clip]?.vel) || 1));
+  const acao = acaoDoClipe(clip);   // ação v3 do engine: o loop que cena.js ACOES define
+  const periodo = acao ? acao.periodo() : Math.max(1, (PZ.clipLen(clip) - 1) / ((humano && PZ.AJUSTE_CLIP[clip]?.vel) || 1));
   const passo = periodo / Math.max(1, Math.round(periodo / 2)), n = Math.round(periodo / passo);
   const d = new Int16Array(n * ossos.length * 12), m4 = new THREE.Matrix4();
   let k = 0;

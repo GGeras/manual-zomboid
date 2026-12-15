@@ -77,7 +77,7 @@ export function Selos({ selos }: { selos: { id: string; nome: string; dica: stri
   return (
     <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Selos">
       {selos.map((s) => (
-        <li key={s.id} title={s.dica} className="rounded-md px-2 py-0.5 font-mono text-[.66rem] font-extrabold uppercase tracking-wide" style={{ color: COR[s.id], background: `${COR[s.id]}14`, boxShadow: `inset 0 0 0 1px ${COR[s.id]}40` }}>{s.nome}</li>
+        <li key={s.id} title={s.dica} className="rounded-md px-2 py-0.5 font-mono text-[.7rem] font-extrabold uppercase tracking-wide" style={{ color: COR[s.id], background: `${COR[s.id]}14`, boxShadow: `inset 0 0 0 1px ${COR[s.id]}40` }}>{s.nome}</li>
       ))}
     </ul>
   )
