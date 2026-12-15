@@ -1,4 +1,4 @@
-// EP 48 — Sementes: o pacote rende cinco quadrados — cenas 3D (rascunho v1, 15/12/2026). Roteiro v3: roteiros/ep48-semente-ponto.md.
+// EP 48 — Sementes: o pacote rende cinco quadrados — cenas 3D (rascunho v2, 15/12/2026: 12 frases). Roteiro v4: roteiros/ep48-semente-ponto.md.
 // Lugar: horta() do EP28/EP34 (cenarios.js), sem cenário novo; o nicho "horta e plantio" ainda não tem cenário adaptado (Pendências do roteiro).
 // Um plano só, de dia, luz fixa. Canteiro de repolho (sprites do jogo, vegetation_farming_01): 4 quadrados prontos (_22),
 // o 5º (ponta direita) florescendo (_21, o estágio que dá semente) desde o take 1; o 6º quadrado do canteiro fica só com a terra arada (_1).
@@ -52,23 +52,33 @@ const fora = f => { clima('', 0); clarao(0); light('day'); HC.show(); tileLuz(LU
 
 // ação (§3): no catálogo não há clipe de plantar, abrir pacote nem apontar; o resto é
 // giro (transição §3a) e o joinha do jogo na chamada (ação de contexto). Ver a folha de takes do roteiro (coluna ação/transição).
+const F5 = para(QUAD[4]);
 const TOMADAS = [
-  // 1 gancho — sem ação: apresenta o canteiro; parado de frente, o canteiro atrás é o assunto
+  // 0 gancho — sem ação: apresenta o canteiro; parado de frente, o canteiro atrás é o assunto
   (lf, f, len, c) => { ele(f, CAMV); cam(c, 5.6); },
-  // 2 "cada quadrado gasta uma" — giro para o canteiro (lado curto) e fica olhando a fileira. Sem ação: não há clipe de plantar/abrir pacote/apontar
-  //   no catálogo, e o agachar aprovado (acao.crouch = Bob_IdleSneak) lê como furtividade, não como mexer na terra; a modal conta os quadrados
-  (lf, f, len, c) => { const ng = nGiro(CAMV, CENTRO), t0 = len * fr(1, 'Cada quadrado') - ng;
-    ele(f, giro(CAMV, CENTRO, (lf - t0) / ng)); cam(c, 5.6); },
-  // 3 repolho não se planta com a comida — de pé, gira do canteiro para a câmera (lado curto) e fica (sem ação: fala de regra, a modal carrega)
+  // 1 "lê o pacote" — sem ação: não há clipe de ler pacote no catálogo; parado de frente, a modal carrega
+  (lf, f, len, c) => { ele(f, CAMV); cam(c, 5.6); },
+  // 2 água e época — sem ação: fala de regra; câmera aproxima de leve (contínuo)
+  (lf, f, len, c) => { ele(f, CAMV); cam(c, lerp(5.6, 5.3, sm(lf / len))); },
+  // 3 "cada quadrado gasta uma" — giro para o canteiro (lado curto) e fica olhando a fileira
+  (lf, f, len, c) => { const ng = nGiro(CAMV, CENTRO), t0 = len * fr(3, 'Cada quadrado') - ng;
+    ele(f, giro(CAMV, CENTRO, (lf - t0) / ng)); cam(c, lerp(5.3, 5.6, sm(lf / 20))); },
+  // 4 comida × semente — gira do canteiro para a câmera (lado curto)
   (lf, f, len, c) => { ele(f, giro(CENTRO, CAMV, lf / nGiro(CENTRO, CAMV))); cam(c, 5.6); },
-  // 4 virada — sem ação: a virada é a modal A; parado de frente, câmera aproxima levemente
-  (lf, f, len, c) => { ele(f, CAMV); cam(c, lerp(5.6, 5.1, sm(lf / len))); },
-  // 5 não estraga — sem ação: conclusão na modal; parado de frente
-  (lf, f, len, c) => { ele(f, CAMV); cam(c, 5.1); },
-  // 6 passar do ponto: gira para o 5º quadrado (lado curto); seta no mundo sobre ele (placa no mundo, sem modal)
-  (lf, f, len, c) => { ele(f, giro(CAMV, para(QUAD[4]), lf / nGiro(CAMV, para(QUAD[4])))); cam(c, lerp(5.1, 5.6, sm(lf / 20))); if (lf >= 6) seta(ALVO_SETA, lf - 6); },
-  // 7 chamada: volta de frente (lado curto) e faz o joinha do jogo (s_thumbsup) na conclusão; a seta já saiu
-  (lf, f, len, c) => { const ng = nGiro(para(QUAD[4]), CAMV), t = lf - ng - 2, n = PZ.clipLen('s_thumbsup') / .8;
-    ele(f, giro(para(QUAD[4]), CAMV, lf / ng), 's_idle', t > 0 ? ['s_thumbsup', Math.min(t * .8, PZ.clipLen('s_thumbsup') - 1), false, sm(clamp(Math.min(t / 6, (n - t) / 10))), 0] : undefined); cam(c, 5.6); },
+  // 5 colheita 2–4 / até 9 — sem ação: a modal conta; parado de frente
+  (lf, f, len, c) => { ele(f, CAMV); cam(c, 5.6); },
+  // 6 "deixa florescer" — giro para o 5º quadrado (florescendo, ação de contexto: olhar o que fala); seta no mundo
+  (lf, f, len, c) => { ele(f, giro(CAMV, F5, lf / nGiro(CAMV, F5))); cam(c, 5.6); if (lf >= 6) seta(ALVO_SETA, lf - 6); },
+  // 7 semente por pé — continua olhando o 5º quadrado; a seta fica
+  (lf, f, len, c) => { ele(f, F5); cam(c, 5.6); seta(ALVO_SETA, lf + 30); },
+  // 8 apodrece — continua no 5º quadrado; a seta fica
+  (lf, f, len, c) => { ele(f, F5); cam(c, 5.6); seta(ALVO_SETA, lf + 60); },
+  // 9 virada (modal A) — volta de frente (lado curto); câmera aproxima de leve
+  (lf, f, len, c) => { ele(f, giro(F5, CAMV, lf / nGiro(F5, CAMV))); cam(c, lerp(5.6, 5.1, sm(lf / len))); },
+  // 10 inverno — sem ação: parado de frente
+  (lf, f, len, c) => { ele(f, CAMV); cam(c, lerp(5.1, 5.6, sm(lf / 20))); },
+  // 11 chamada: joinha do jogo (s_thumbsup) com mistura de 6 quadros
+  (lf, f, len, c) => { const t = lf - 4, n = PZ.clipLen('s_thumbsup') / .8;
+    ele(f, CAMV, 's_idle', t > 0 ? ['s_thumbsup', Math.min(t * .8, PZ.clipLen('s_thumbsup') - 1), false, sm(clamp(Math.min(t / 6, (n - t) / 10))), 0] : undefined); cam(c, 5.6); },
 ];
 run(TOMADAS.map(fn => (lf, f, len, c) => { fora(f); fn(lf, f, len, c); pesAcimaModais(); }));

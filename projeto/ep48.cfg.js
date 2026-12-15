@@ -1,70 +1,106 @@
-// EP 48 — Sementes: o pacote rende cinco quadrados (B42.22) — RASCUNHO v1 (15/12/2026). Roteiro v3: roteiros/ep48-semente-ponto.md.
-// Lugar: horta() do EP28/EP34 (cenarios.js), canteiro de repolho. Fatos: info-validada/sementes.md. Voz provisória (Piper): o previa.bat refaz T e END.
-// Modais só pelo kit H.modal (ep-core.js): entram na palavra (Q.fr) e saem por Q.esconde (fade de 6 quadros) antes da frase seguinte.
-// Ícones do jogo: pacote de sementes de repolho = Item_Seeds_Lettuce (CabbageBagSeed2/_Empty, Icon = Seeds_Lettuce), semente = Item_Seeds_Generic
-// (CabbageSeed, Icon = Seeds_Generic), repolho = Item_Cabbage. Sem nome escrito do pacote/semente até entrarem em nomes-ptbr.md.
+// EP 48 — Sementes: o pacote que nunca acaba (B42.22) — RASCUNHO v2 (15/12/2026, roteiro v4 com mais informação). Roteiro: roteiros/ep48-semente-ponto.md.
+// Lugar: horta() do EP28/EP34 (cenarios.js), canteiro de repolho. Fatos: info-validada/sementes.md (sem-*, rep-*) e agricultura (agr-*). Voz provisória (Piper): o previa.bat refaz T e END.
+// Modais só pelo kit H.modal (ep-core.js): entram na palavra (Q.fr) e saem por Q.esconde (fade de 6 quadros) antes da frase seguinte; ≤2 ao mesmo tempo.
+// Ícones do jogo: pacote = Item_Seeds_Lettuce (CabbageBagSeed2/_Empty), semente = Item_Seeds_Generic (CabbageSeed), repolho = Item_Cabbage.
 const LAB = 'PROJECT ZOMBOID · <b>SEMENTES</b>';
 const TXT = [
-  "Um pacote de semente de repolho rende só cinco quadrados.",
-  "Abriu, são cinco sementes. Cada quadrado gasta uma.",
+  "Um pacote de semente de repolho rende cinco quadrados. Bem usado, ele nunca acaba.",
+  "Antes de abrir, lê o pacote: ele libera água, tempo e época no menu de plantar.",
+  "Repolho pede água oitenta e se planta de fevereiro a julho; março e maio podem render mais.",
+  "Abriu: cinco sementes e o pacote vazio. Cada quadrado gasta uma.",
   "E repolho não se planta com a comida: só com a semente dele.",
-  "Sobrou semente? Junta cinco com o pacote vazio: vira pacote de novo.",
-  "E guarda sem medo: semente de repolho não estraga.",
-  "Pra encher o pacote de novo, deixa um quadrado passar do ponto.",
-  "Manda pra quem planta o pacote inteiro de uma vez.",
+  "Cada pé dá de dois a quatro repolhos. Com saúde alta, até nove: um pacote vira dezenas.",
+  "Agora o segredo: deixa o pé florescer antes de colher.",
+  "Vem o repolho e no mínimo uma semente por pé. Cinco pés pagam o pacote.",
+  "Só não demora: passou do florescer, apodrece.",
+  "Cinco sementes e o pacote vazio viram pacote de novo. E semente não estraga.",
+  "E o repolho ainda aguenta o inverno ao ar livre.",
+  "Manda pra quem joga o pacote vazio fora.",
 ];
 window.TXT = TXT;
+const NF = TXT.length;
 window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 45,
-  T: [0.0, 4.54, 8.98, 13.29, 18.54, 23.08, 27.73], END: 31.16,
-  scenes: Array.from({ length: 7 }, (_, k) => ({ at: k, lab: k > 0 && k < 6 ? LAB : undefined })),
+  T: [0.0, 5.2, 10.9, 16.6, 20.9, 24.6, 30.3, 33.6, 38.6, 41.4, 47.0, 49.9], END: 52.6,
+  scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
-    { i: 0, a: '1 PACOTE', b: '5 QUADRADOS' },
-    { i: 1, a: 'CADA QUADRADO', b: 'GASTA 1', col: 'bone', size: 100 },
-    { i: 2, a: 'REPOLHO', b: 'SÓ COM SEMENTE', col: 'red', size: 100 },
-    { i: 3, a: 'SOBROU?', b: 'VOLTA PRO PACOTE', col: 'green', size: 100 },
-    { i: 4, a: 'SEMENTE', b: 'NÃO ESTRAGA', col: 'green' },
-    { i: 5, a: 'PASSA', b: 'DO PONTO', col: 'yellow' },
-    { i: 6, a: 'MANDA PRA', b: 'QUEM PLANTA', col: 'bone' },
+    { i: 0, a: '1 PACOTE', b: 'NUNCA ACABA' },
+    { i: 1, a: 'LÊ O', b: 'PACOTE', col: 'bone', size: 100 },
+    { i: 2, a: 'FEV', b: 'A JULHO', col: 'green', size: 100 },
+    { i: 3, a: 'CADA QUADRADO', b: 'GASTA 1', col: 'bone', size: 100 },
+    { i: 4, a: 'REPOLHO', b: 'SÓ COM SEMENTE', col: 'red', size: 100 },
+    { i: 5, a: 'ATÉ 9', b: 'POR PÉ', col: 'green', size: 100 },
+    { i: 6, a: 'DEIXA', b: 'FLORESCER', col: 'yellow', size: 100 },
+    { i: 7, a: '5 PÉS', b: 'PAGAM O PACOTE', col: 'green', size: 100 },
+    { i: 8, a: 'PASSOU?', b: 'APODRECE', col: 'red', size: 100 },
+    { i: 9, a: 'SOBROU?', b: 'VOLTA PRO PACOTE', col: 'green', size: 100 },
+    { i: 10, a: 'AGUENTA', b: 'O INVERNO', col: 'bone', size: 100 },
+    { i: 11, a: 'MANDA PRA', b: 'QUEM JOGA FORA', col: 'bone' },
   ],
   extras(H) {
-    const Q = H.modal, { fr, V, R } = Q;
+    const Q = H.modal, { fr, V, R, A } = Q;
     const na = (i, frag) => { const t = TXT[i]; return fr(i, Math.max(0, t.indexOf(frag)) / t.length); };   // quadro em que a voz chega à palavra
-    const PAC = 'Item_Seeds_Lettuce', SEM = 'Item_Seeds_Generic';
-    // 1: pacote → cinco sementes (sem texto: nomes ainda fora de nomes-ptbr.md)
+    const PAC = 'Item_Seeds_Lettuce', SEM = 'Item_Seeds_Generic', REP = 'Item_Cabbage';
+    const n = v => Math.round(v);
+    const contaLinha = (k, antes, de, ate, depois, at, top, cor) => { const id = Q.nid(); const m = Q.linha(k, `${antes}${Q.num(id, cor || V)}${depois}`, at, top, cor);
+      document.getElementById(id).textContent = String(de); Q.conta('#' + id, at + 2, de, ate, n, 18); return m; };
+    // 0 gancho (sem-pacote, sem-uma): pacote → cinco sementes
     const s0 = na(0, 'cinco');
     const m0 = Q.fila(0, [{ n: PAC, lab: '', at: na(0, 'pacote') }, { s: '→', at: s0 - 2 },
       ...[0, 1, 2, 3, 4].map(k => ({ n: SEM, lab: '', at: s0 + k * 3 }))]);
     Q.esconde(m0, fr(1, 0));
-    // 2 (B): "Abriu, são cinco sementes" = a família (variações *: pacote de repolho, cenoura e batata; sem-pacote vale para todo pacote) → sai em "Cada quadrado"
-    const CEN = 'Item_Seeds_Carrot', BAT = 'Item_Seeds_Potato';   // ícones do jogo de CarrotBagSeed2 / PotatoBagSeed2 (sem nome escrito: fora de nomes-ptbr.md)
-    const s1 = na(1, 'cinco sementes');
-    const m1a = Q.fila(1, [PAC, CEN, BAT].map((n, k) => ({ n, lab: '', val: '5', de: 0, ate: 5, fmt: v => Math.round(v), fr: 12, at: s1 + k * 4 })), Q.TOPO, 200);
-    Q.esconde(m1a, na(1, 'Cada quadrado'));
-    // 2 (B): cada quadrado gasta uma → 1 PACOTE = 5 QUADRADOS (o número conta na palavra "gasta")
-    const nid = Q.nid();
-    const m1 = Q.linha(1, `1 PACOTE = ${Q.num(nid, V)} QUADRADOS`, na(1, 'gasta'), Q.TOPO + 40);
-    document.getElementById(nid).textContent = '1';
-    Q.conta('#' + nid, na(1, 'gasta') + 2, 1, 5, v => Math.round(v), 18);
-    Q.esconde(m1, fr(2, 0));
-    // 3: repolho (comida) não planta
-    // 3 (B, certo × errado): repolho (comida) ✕ → só a semente dele ✓
-    const m2 = Q.fila(2, [{ n: 'Item_Cabbage', lab: 'REPOLHO', val: Q.NAO, cor: R, borda: R, at: na(2, 'comida') }, { s: '→', at: na(2, 'semente') - 2 },
-      { n: SEM, lab: '', val: Q.SIM, cor: V, borda: V, at: na(2, 'semente') }], Q.TOPO, 260);
-    Q.esconde(m2, fr(3, 0));
-    // 4 (A, a virada): cinco sementes (contando) + pacote vazio → pacote cheio, tudo em verde; o pacote cheio entra maior
-    const m3 = Q.fila(3, [{ n: SEM, lab: '', val: '5', de: 0, ate: 5, fmt: v => Math.round(v), fr: 14, cor: V, borda: V, at: na(3, 'Junta') }, { s: '+', at: na(3, 'pacote vazio') - 2 },
-      { n: PAC, lab: 'VAZIO', at: na(3, 'pacote vazio') }, { s: '→', at: na(3, 'vira') - 2 },
-      { n: PAC, lab: '', val: Q.SIM, cor: V, borda: V, img: 104, at: na(3, 'vira') }], Q.TOPO, 230);
-    document.getElementById(m3[m3.length - 1]).style.cssText += ';box-shadow:0 0 34px rgba(143,224,74,.55),0 10px 26px rgba(0,0,0,.55);border-width:5px';
-    Q.esconde(m3, fr(4, 0));
-    // 5 (B, conclusão): não estraga
-    // linha de conclusão (o selo do H.stamp atravessa a tela e cobria o personagem)
-    const m4 = Q.linha(4, 'NÃO ESTRAGA', na(4, 'não estraga'), Q.TOPO + 40, V);
-    document.getElementById(m4).style.cssText += ';font-size:52px;border-color:' + V;
+    // 1 (B, sem-ficha): ler o pacote libera a ficha da planta
+    const m1a = Q.fila(1, [{ n: PAC, lab: 'LER', val: Q.SIM, cor: V, borda: V, at: na(1, 'lê o pacote') }], Q.TOPO, 220);
+    const m1b = Q.linha(1, 'ÁGUA · TEMPO · ÉPOCA', na(1, 'água'), Q.TOPO + 210, V);
+    Q.esconde([...m1a, m1b], fr(2, 0));
+    // 2 (B, rep-agua, agr-mes-repolho-cenoura, rep-meses)
+    const m2a = contaLinha(2, 'ÁGUA ', 0, 80, '', na(2, 'oitenta'), Q.TOPO);
+    const m2b = Q.linha(2, 'PLANTIO: FEV → JUL', na(2, 'fevereiro'), Q.TOPO + 90, V);
+    const m2c = Q.linha(2, 'MAR · MAI = CHANCE DE MAIS', na(2, 'março'), Q.TOPO + 180, A);
+    Q.esconde(m2a, na(2, 'março') - 1);
+    Q.esconde([m2b, m2c], fr(3, 0));
+    // 3 (sem-pacote, sem-uma): variações (repolho, cenoura, batata contando até 5) → 1 PACOTE = 5 QUADRADOS
+    const CEN = 'Item_Seeds_Carrot', BAT = 'Item_Seeds_Potato';
+    const s3 = na(3, 'cinco sementes');
+    const m3a = Q.fila(3, [PAC, CEN, BAT].map((it, k) => ({ n: it, lab: '', val: '5', de: 0, ate: 5, fmt: n, fr: 12, at: s3 + k * 4 })), Q.TOPO, 200);
+    Q.esconde(m3a, na(3, 'Cada quadrado'));
+    const m3b = contaLinha(3, '1 PACOTE = ', 1, 5, ' QUADRADOS', na(3, 'gasta'), Q.TOPO + 40);
+    Q.esconde(m3b, fr(4, 0));
+    // 4 (B, certo × errado, sem-direto)
+    const m4 = Q.fila(4, [{ n: REP, lab: 'REPOLHO', val: Q.NAO, cor: R, borda: R, at: na(4, 'comida') }, { s: '→', at: na(4, 'semente') - 2 },
+      { n: SEM, lab: '', val: Q.SIM, cor: V, borda: V, at: na(4, 'semente') }], Q.TOPO, 260);
     Q.esconde(m4, fr(5, 0));
-    // 6 e 7: sem modal (6: seta no mundo sobre o quadrado que passou do ponto, no ep48.js; 7: chamada falada)
+    // 5 (B, rep-colheita, custo-benefício): 2–4 por pé → saudável até 9 → 1 pacote = até 45
+    const m5 = Q.fila(5, [{ n: REP, lab: 'SAÚDE 50', val: '2–4', at: na(5, 'dois') },
+      { s: '→', at: na(5, 'Com saúde') - 2 },
+      { n: REP, lab: 'SAÚDE ALTA', val: '9', de: 4, ate: 9, fmt: n, fr: 14, cor: V, borda: V, at: na(5, 'Com saúde') }], Q.TOPO, 260);
+    Q.esconde(m5, na(5, 'um pacote') - 1);
+    const m5b = contaLinha(5, '1 PACOTE = ATÉ ', 5, 45, ' REPOLHOS', na(5, 'um pacote'), Q.TOPO + 40);
+    Q.esconde(m5b, fr(6, 0));
+    // 6: sem modal (seta no mundo sobre o quadrado florescendo, no ep48.js)
+    // 7 (B, sem-paga): repolho + ≥1 semente por pé → 5 pés = 1 pacote ✓
+    const m7 = Q.fila(7, [{ n: REP, lab: '', at: na(7, 'o repolho') }, { s: '+', at: na(7, 'uma semente') - 2 },
+      { n: SEM, lab: 'POR PÉ', val: '≥ 1', cor: V, borda: V, at: na(7, 'uma semente') }], Q.TOPO, 240);
+    Q.esconde(m7, na(7, 'Cinco pés') - 1);
+    const m7b = Q.linha(7, '5 PÉS = 1 PACOTE ✓', na(7, 'Cinco pés'), Q.TOPO + 40, V);
+    Q.esconde(m7b, fr(8, 0));
+    // 8 (B, sem-apodrece)
+    const m8 = Q.linha(8, 'PASSOU DO PONTO = APODRECE', na(8, 'apodrece'), Q.TOPO + 40, R);
+    Q.esconde(m8, fr(9, 0));
+    // 9 (A, a virada, sem-pacote + sem-nao-estraga): cinco sementes + pacote vazio → pacote cheio
+    const m9 = Q.fila(9, [{ n: SEM, lab: '', val: '5', de: 0, ate: 5, fmt: n, fr: 14, cor: V, borda: V, at: na(9, 'Cinco') }, { s: '+', at: na(9, 'pacote vazio') - 2 },
+      { n: PAC, lab: 'VAZIO', at: na(9, 'pacote vazio') }, { s: '→', at: na(9, 'vira') - 2 },
+      { n: PAC, lab: '', val: Q.SIM, cor: V, borda: V, img: 104, at: na(9, 'vira') }], Q.TOPO, 230);
+    document.getElementById(m9[m9.length - 1]).style.cssText += ';box-shadow:0 0 34px rgba(143,224,74,.55),0 10px 26px rgba(0,0,0,.55);border-width:5px';
+    Q.esconde(m9, na(9, 'E semente') - 1);
+    const m9b = Q.linha(9, 'NÃO ESTRAGA', na(9, 'não estraga'), Q.TOPO + 40, V);
+    document.getElementById(m9b).style.cssText += ';font-size:52px;border-color:' + V;
+    Q.esconde(m9b, fr(10, 0));
+    // 10 (B, agr-inverno)
+    const m10 = Q.fila(10, [{ n: REP, lab: 'INVERNO', val: Q.SIM, cor: V, borda: V, at: na(10, 'inverno') }], Q.TOPO, 260);
+    Q.esconde(m10, fr(11, 0));
+    // 11: chamada falada, sem modal
   },
 };

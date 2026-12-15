@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-15 · bruno (Claude) · EP48 v4: roteiro ampliado (12 frases, ~55 s): ler o pacote libera a ficha, água 80, época fev–jul (março/maio rendem mais), colheita 2–4 até 9, 5 pés florescendo pagam o pacote, apodrece, inverno; 5 fatos novos do código (sem-ficha, rep-agua, rep-meses, rep-colheita, sem-paga) e nomes do pacote/semente em nomes-ptbr.md; cfg/js/ep.json refeitos; v1 em versoes/. Por quê: Bruno (vídeo simples demais).
 - 2026-12-15 · bruno (Claude) · EP48: primeira prévia (360p, voz Piper, 36 s) entregue ao Bruno para análise; tempos da voz aplicados no cfg pelo previa.bat. Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · Sandbox: **vegetação colocável** — 11 árvores por espécie (`vegetacao.arvore_*`), 56 culturas da horta (`vegetacao.plantio_*`, seletor Estado: saudável/doente/morrendo/morta/pisoteada × estágio) e 9 grupos de folhas em pé (`VEG3D`: arbustos, canteiros, folhagens, ornamentais, jardinagem, plantas baixas, tocos; seletor Desenho = 1 sprite do tileset) no grupo Natureza; placa cruzada com o sprite do jogo (regra 14), igual no vídeo (`cena.js` pecaDeCodigo/spriteVegetal) e na Sandbox (`modelos.ts` cruzadaVegetal, `tiles/vegetacao.json` no upload). Por quê: Bruno (catálogo existe para a Sandbox).
 - 2026-12-15 · jose (Claude) · Divisão de serviços Jose × Bruno registrada (`COLABORACAO.md` seção 2, `CLAUDE.md` seção 8): sem GPU = Jose, com GPU = Bruno. Por quê: Bruno.

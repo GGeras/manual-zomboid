@@ -177,6 +177,8 @@ Fonte: `media/lua/shared/Translate/PTBR` do jogo (B42.22, Steam 26486631): ItemN
 | Botijão de Propano · Tinta - Vermelha · Caixa de Parafusos | materiais; ItemName.json |
 | Lata de Feijão (Aberta) · Maçã · Banana · Laranja · Pêssego · Pera · Uvas · Melancia · Abacaxi · Manga · Limão Siciliano · Abóbora | comidas; ItemName.json |
 | Milho · Alface · Cebola · Alho · Repolho · Tomate · Batata · Cenouras · Pão · Queijo · Manteiga · Banha | comidas; ItemName.json |
+| Pacote de Sementes - Repolho · Pacote Vazio de Sementes - Repolho · Sementes de Repolho · Abrir Pacote de Sementes · Colocar 5 Sementes no Pacote | horta (EP48); ItemName.json / Recipes (CabbageBagSeed2, CabbageBagSeed2_Empty, CabbageSeed, OpenPacketOfSeeds, PutSeedsInPacket) |
+| Época de Plantio · Melhor Mês · Mês Desfavorável · Fora de Época · Estações de Crescimento das Plantas | horta (EP48); Farming.json Farming_Tooltip_* · Sandbox.json |
 | Óleo Vegetal · Coxa de Frango · Frango (Inteiro) · Carne de Porco · Carne de Veado · Carne de Coelho · Carne de Roedor · Carne de Pássaro Pequeno · Carne de Rã · Filé de Peixe · Bluegill · Presunto | comidas; ItemName.json |
 | Bacon · Salame · Linguiça · Carne Bovina Desidratada · Cereal · Arroz · Macarrão · Feijão Preto (Seco) · Farinha · Açúcar Refinado · Mel · Manteiga de Amendoim | comidas; ItemName.json |
 | Barra de Chocolate ao Leite · Salgadinho - Tradicional · Biscoitos Salgados · Sorvete · Iogurte · Lámen Instantâneo Seco · Pipoca de Micro-ondas · Hambúrguer · Fatia de Pizza · Cachorro-Quente · Sanduíche · Minhoca | comidas; ItemName.json |

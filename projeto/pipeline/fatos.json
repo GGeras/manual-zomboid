@@ -5114,6 +5114,30 @@
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): Nutrition.updateWeight (ganho 1,3e-5 × min(1, calorias/4000) por segundo de jogo, ×2 se carboidratos ou lipídios > 400, ×3 se > 700; perda 8,5e-6 × min(1, calorias/2500)); nomes: media/lua/shared/Translate/PTBR/Fluids.json (Fluid_Prop_*)",
    "eps": []
   },
+  "rep-agua": {
+   "texto": "Repolho pede nível de água 80 no solo",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Farming/farming_vegetableconf_vegetables.lua Cabbages waterLvl 80 / waterNeeded 80",
+   "eps": [
+    "48"
+   ]
+  },
+  "rep-colheita": {
+   "texto": "Cada pé de repolho dá 2 a 4 repolhos com saúde 50; cada 10 de saúde acima disso soma 1, até 6 a 8 (7 a 9 com a colheita extra do melhor mês); pulgão e lesma tiram",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): farming_vegetableconf.lua getVegetablesNumber (healthModifier, minVegAutorized/maxVegAutorized, bonusYield, pestModifier); Cabbages minVeg 2 maxVeg 4 minVegAutorized 6 maxVegAutorized 8",
+   "eps": [
+    "48"
+   ]
+  },
+  "rep-meses": {
+   "texto": "Repolho: melhor mês março e maio (chance de colheita extra, maior com Agricultura alta); julho é mês desfavorável (chance de a planta nascer condenada). Vale com \"Estações de Crescimento das Plantas\" ligada, o padrão",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): farming_vegetableconf_vegetables.lua Cabbages bestMonth {3,5} riskMonth {7}; SPlantGlobalObject.lua seed() (isBestMonth: ZombRand(20) < 9+skill → bonusYield; isRiskMonth: ZombRand(20) < 11−skill → cursed); Sandbox/Apocalypse.lua PlantGrowingSeasons = true",
+   "eps": [
+    "48"
+   ]
+  },
   "resf-causa": {
    "texto": "Chuva, neve e neblina podem deixar você congelando ou molhado — \"Não pegue um resfriado!\"; ficar molhado ou com frio por muito tempo traz o resfriado",
    "build": "B42.22",
@@ -5298,6 +5322,14 @@
    "fonte": "arquivos do jogo B42.22: media/lua/server/Farming/farming_vegetableconf.lua grow() (nbOfGrow == fullGrown → hasSeed) + SFarmingSystem.lua harvest(); farming_vegetableconf.lua getObjectPhase (hasSeed → Farming_In_bloom); PTBR Farming.json",
    "eps": []
   },
+  "sem-ficha": {
+   "texto": "Ler o pacote de sementes (ou o pacote vazio) de repolho ensina a receita da época do repolho; com ela, ou com Agricultura 6, o menu de plantar mostra a ficha da planta: nível de água, tempo de crescer e época de plantio",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items (CabbageBagSeed2/_Empty: LearnedRecipes base:cabbage growing season, ReadType photo); media/lua/client/Farming/ISUI/ISFarmingMenu.lua canPlow/plantInfo (isRecipeActuallyKnown or getPerkLevel(Farming) >= 6)",
+   "eps": [
+    "48"
+   ]
+  },
   "sem-fruto": {
    "texto": "\"Coletar Sementes\" tira semente de tomate, pimentão, pepino, abóbora, melancia, abobrinha, morango, habanero e jalapeño: 1 fruto inteiro dá 1 semente, com faca ou pinça; aceita até fruto podre",
    "build": "B42.22",
@@ -5321,6 +5353,14 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: media/scripts/generated/recipes/recipes_farming.txt OpenPacketOfSeeds/PutSeedsInPacket",
    "eps": []
+  },
+  "sem-paga": {
+   "texto": "Colhendo florescendo, cada pé devolve pelo menos 1 semente: 5 pés florescendo devolvem 5 ou mais sementes, o bastante para um pacote",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Farming/SFarmingSystem.lua harvest() (math.max(floor(numberOfVeg × 0,5), 1)) + recipes_farming.txt PutSeedsInPacket",
+   "eps": [
+    "48"
+   ]
   },
   "sem-proprio": {
    "texto": "Batata, batata-doce, cebola, alho, milho, ervilha e soja podem ser plantados com o próprio alimento",

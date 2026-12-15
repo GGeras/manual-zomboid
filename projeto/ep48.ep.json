@@ -1,7 +1,7 @@
 {
  "_ajuda": "Preencha e rode: python3 pipeline/build.py 47   | tempos: numero = segundos no video final, {\"c\": i, \"dt\": s} = corte da frase i, {\"f\": i} = inicio da frase i",
  "num": "48",
- "nome": "Pacote de Sementes",
+ "nome": "Pacote de Sementes que nunca acaba",
  "vo": "audio/n48.mp3",
  "vo_db": 1.5,
  "musica": "where_is_everyone",
@@ -14,7 +14,7 @@
    -26,
    {
     "ate": {
-     "f": 6,
+     "f": 11,
      "dt": 3.0
     },
     "fin": 1,
@@ -24,7 +24,7 @@
   [
    "PZ_OpenBag",
    {
-    "c": 1,
+    "f": 3,
     "dt": 0.1
    },
    -16
@@ -32,7 +32,7 @@
   [
    "PZ_PutInBag",
    {
-    "c": 3,
+    "f": 9,
     "dt": 1.6
    },
    -16
@@ -40,7 +40,7 @@
   [
    "PZ_grassFoot_01",
    {
-    "c": 5,
+    "f": 6,
     "dt": 0.2
    },
    -18
@@ -58,28 +58,31 @@
     "osso"
    ],
    [
-    "5 QUADRADOS",
+    "NUNCA ACABA",
     "verde"
    ]
   ],
   "gancho": {
    "tipo": "selo",
-   "texto": "SOBROU? VOLTA",
+   "texto": "DEIXA FLORESCER",
    "cor": "#8fe04a"
   }
  },
  "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
  "post": {
-  "titulo": "Um pacote de semente de repolho rende só 5 quadrados no Project Zomboid (B42)",
-  "gancho": "Um pacote de semente de repolho rende só cinco quadrados.",
+  "titulo": "O pacote de semente de repolho que nunca acaba no Project Zomboid (B42)",
+  "gancho": "Um pacote de semente de repolho rende cinco quadrados. Bem usado, ele nunca acaba.",
   "pontos": [
-   "Abrir o pacote dá 5 sementes e o pacote vazio",
-   "Cada quadrado plantado gasta 1 semente",
-   "Repolho só se planta com a semente dele",
-   "5 sementes + pacote vazio = pacote de novo",
-   "Semente de repolho não estraga"
+   "Ler o pacote mostra água, tempo e época no menu de plantar",
+   "Repolho: água 80, plantio de fevereiro a julho; março e maio podem render mais",
+   "Abrir dá 5 sementes e o pacote vazio; cada quadrado gasta 1",
+   "Cada pé dá 2 a 4 repolhos; com saúde alta, até 9",
+   "Colhido florescendo, cada pé devolve no mínimo 1 semente: 5 pés pagam o pacote",
+   "Passou do florescer, apodrece",
+   "5 sementes + pacote vazio = pacote de novo; semente não estraga",
+   "Repolho aguenta o inverno ao ar livre"
   ],
-  "pergunta": "Você planta o pacote inteiro de uma vez?",
+  "pergunta": "Você guarda o pacote vazio ou joga fora?",
   "tags": [
    "pzdicas",
    "projectzomboidbr",
@@ -87,12 +90,20 @@
    "survivalgame"
   ]
  },
- "roteiro": "Um pacote de semente de repolho rende só cinco quadrados. Abriu, são cinco sementes. Cada quadrado gasta uma. E repolho não se planta com a comida: só com a semente dele. Sobrou semente? Junta cinco com o pacote vazio: vira pacote de novo. E guarda sem medo: semente de repolho não estraga. Pra encher o pacote de novo, deixa um quadrado passar do ponto. Manda pra quem planta o pacote inteiro de uma vez.",
+ "roteiro": "Um pacote de semente de repolho rende cinco quadrados. Bem usado, ele nunca acaba. Antes de abrir, lê o pacote: ele libera água, tempo e época no menu de plantar. Repolho pede água oitenta e se planta de fevereiro a julho; março e maio podem render mais. Abriu: cinco sementes e o pacote vazio. Cada quadrado gasta uma. E repolho não se planta com a comida: só com a semente dele. Cada pé dá de dois a quatro repolhos. Com saúde alta, até nove: um pacote vira dezenas. Agora o segredo: deixa o pé florescer antes de colher. Vem o repolho e no mínimo uma semente por pé. Cinco pés pagam o pacote. Só não demora: passou do florescer, apodrece. Cinco sementes e o pacote vazio viram pacote de novo. E semente não estraga. E o repolho ainda aguenta o inverno ao ar livre. Manda pra quem joga o pacote vazio fora.",
  "fatos": [
   "sem-pacote",
   "sem-uma",
+  "sem-ficha",
+  "rep-agua",
+  "agr-mes-repolho-cenoura",
+  "rep-meses",
   "sem-direto",
+  "rep-colheita",
+  "sem-estagio",
+  "sem-paga",
+  "sem-apodrece",
   "sem-nao-estraga",
-  "sem-estagio"
+  "agr-inverno"
  ]
 }
