@@ -2,7 +2,7 @@
 ep: 49
 tema: Pesca na chuva
 responsavel: bruno
-status: rascunho
+status: aprovado
 nicho: pesca
 build: B42.22
 fatos: [pesca-chance, pesca-anzol, pesca-espera, pesca-temperatura, pesca-hora-clima, pesca-janela, pesca-perto, pesca-margem]
@@ -67,13 +67,14 @@ Ritmo: 13 falas, ~66 s.
 
 ## Precisa do ok do Jose
 - **Lugar:** lago novo do Sandbox (o seu de 15/12), ainda em revisão; ajuste só no vídeo (caixa de anzóis e linha na ponta do píer).
-- **Gancho mudou** de novo (o código desmentiu a v4); capa nova CHUVA + ANZOL MORDE SEMPRE.
+- **Gancho mudou** de novo (o código desmentiu a v4); capa nova CHUVA + ANZOL MORDE SEMPRE, grupo de capas novo DETALHE (EP49–51), proposta.
+- **Roteiro aprovado pelo Bruno** para o final (15/12: "Ficou bom" na prévia v8).
 - **Música:** `what_was_lost` provisória (nenhuma música aprovada no catálogo).
 - Clipes do jogo e sons de pesca (`waterSplash`, `fishingline`, `getFish`) ainda "a revisar" no catálogo.
 - **Modal nova `Q.bloco`** (padrão pedido pelo Bruno, vale para os próximos vídeos) e ícone de neblina = textura de neblina do jogo em círculo (o jogo não tem ícone de neblina).
 
 ## Pendências (montagem)
 - Ritmo (v4, Bruno 15/12: "pausa leve entre blocos, sem speedrun"): `pausas` no `ep49.ep.json` (1,15 s no fim de cada bloco: chance · espera · o que apaga · distância; 0,75 s dentro; 1,0 depois do gancho) — a voz provisória já sai com elas (`tts_rascunho.py`). Voz real: o `roteiro` do ep.json tem um parágrafo por bloco (pausa maior no ElevenLabs); depois do `check_vo.py`, conferir se as pausas ficaram e copiar as mesmas para `pausas` do cfg (as marcas na palavra descontam a pausa).
-- Voz provisória (Piper); tempos por `check_vo.py` com a voz real (ElevenLabs), depois recalcular os `dt` dos sons do `ep49.ep.json`.
+- Voz real (ElevenLabs, 15/12): 70,3 s com pausas curtas; as pausas de bloco entram como silêncio entre as falas (77,9 s, `audio/n49.tempos.txt`, check_vo OK); `dt` dos sons recalculados.
 - `s_lookleft`/`s_lookright` do catálogo são do personagem sentado: não servem de pé (ele gira o corpo no lugar).
 - Clipes de pesca novos no `models.js` (s_fishidle, s_fishcast, s_fishstrike, s_fishpull, s_fishbait, s_fishpickup): entram no catálogo como "a revisar" pelo lote do Jose. Os clipes de pesca deixam o corpo ~95° de lado em relação ao s_idle: `RYP` no ep49.js compensa.

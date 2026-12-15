@@ -30,7 +30,7 @@ window.EP = {
   itens: [],
   OFF: 2.0, cauda: 45,
   pausas: [1.0, 0.75, 1.15, 0.75, 0.75, 0.75, 1.15, 0.75, 1.15, 0.75, 1.15, 0.9, 0.6],  // = "pausas" do ep49.ep.json (silêncio depois de cada fala): as marcas na palavra contam só a parte falada
-  T: [0.0, 9.88, 17.56, 25.8, 31.63, 38.46, 45.15, 54.67, 62.19, 70.33, 77.27, 82.63, 90.55], END: 93.66,
+  T: [0.0, 7.32, 13.26, 20.04, 25.7, 31.07, 38.15, 44.18, 50.57, 56.82, 63.6, 70.26, 75.76], END: 77.91,
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'CHUVA + ANZOL', b: 'MORDE SEMPRE' },

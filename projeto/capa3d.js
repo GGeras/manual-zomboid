@@ -61,6 +61,13 @@ const SC = {
   'bases01': () => { const [x, z] = A(0, 0); const ax = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_axe', 'fireaxe')); ax.visible = true;
     pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idlebat', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
     fit([S], .82); },
+  // 49 Pesca na chuva (B42.22) — Vara de Pesca do jogo (fishingrod_modern) no encaixe do jogo (Prop2 rotate 0 −85,274 0, medido no Prop1 como no ep49.js), parado de pesca do jogo (s_fishidle)
+  '49': async () => { const [x, z] = A(0, 0);
+    for (const c of ['FishingWeapon', 'Fishing']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+    const rod = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('fishingrod_modern')); rod.visible = true;
+    rod.position.set(.0655, -.0649, -.0605); rod.quaternion.set(.2025, .1487, .525, .8132);
+    pose(S, { x, z, ry: +(q.get('ry') ?? .55), clip: ['s_fishidle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    fit([S, rod], .86); },
   // 48 Sementes (B42.22) — de pé, de frente (s_idle; o s_read sem o livro na mão ficou curvado e de mãos vazias); pacote, repolho e chip na arte
   '48': () => { const [x, z] = A(0, 0);
     pose(S, { x, z, ry: +(q.get('ry') ?? .55), clip: ['s_idle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);

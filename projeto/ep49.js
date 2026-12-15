@@ -192,7 +192,7 @@ const TOMADAS = [
   (lf, f, len, c) => { tempo(f, 'neblina'); pescar(PE, para(PE, LONGE), f, lf); pesca(f, LONGE, 0); ZOOM(c, MEIO(.15), 11, MEIO(.25), 8.6, lf, len); },
   // 9 distância — a névoa abre; plano de cima: a boia CAÍDA PERTO (dentro do anel de 3 quadrados, vermelho); em "três vezes" ele relança
   // com o lançamento do jogo (s_fishcast) e a boia voa num arco até o lago aberto
-  (lf, f, len, c) => { tempo(f); const tl = len * fr(9, 'três vezes') + 10, nc = PZ.clipLen('s_fishcast'), tc = tl - 24;   // o clipe solta a linha ~2/3 dele
+  (lf, f, len, c) => { tempo(f); const tl = len * fr(9, 'três vezes') + 2, nc = PZ.clipLen('s_fishcast'), tc = tl - 24;   // o clipe solta a linha ~2/3 dele
     pescar(PE, para(PE, LONGE), f, lf, -999, { mix: umaVez('s_fishcast', lf, tc, .8, 6, 10) });
     const k = clamp((lf - tl) / 18), alvo = new THREE.Vector3(lerp(PERTO.x, LONGE.x, sm(k)), 0, lerp(PERTO.z, LONGE.z, sm(k)));
     boiaEm(BOIA, alvo, f); if (k > 0 && k < 1) BOIA.position.y += Math.sin(Math.PI * k) * 1.6;
