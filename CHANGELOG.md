@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-15 · bruno (Claude) · padrão de modal Q.bloco aprovado pelo Bruno, sobe para a main sem o EP49: `canal/qualidade-de-take.md` §4 ganha a subseção "Modal (padrão Q.bloco, desde o EP49)" com as 9 regras; kit `H.modal` (`projeto/ep-core.js`) ganha `Q.bloco` (cabeçalho ícone do jogo + título, corpo `cel`/`barra`/`frase`, 800 px, nada abaixo de 28 px), ícones de moodle (`Status_*`/`Mood_*`), `trait_*` e textura com pasta (`weather/fog_0`), cartão sem rótulo sem linha vazia; `tts_rascunho.py` lê `pausas` do `epNN.ep.json` (silêncio por fala). Episódios feitos não mudam. Por quê: Bruno.
 - 15/12 site: primeira visita mais fácil — Comece por aqui (Tierlists, Comunidade, Chat ao vivo) na Início, menu com Chat ao vivo, "Novo por aqui?" na Comunidade, como funciona nas Tierlists e caixa do chat visível no celular.
 - 2026-12-15 · bruno (Claude) · Fila final de prévias (5254 itens, 51 lotes) a partir de `claude/catalogo-frentes-main`: falta, versão velha e prévias 3D anteriores à luz dinâmica de 09/12 (validado por amostra, `fila-catalogo/comparar/`). Por quê: Bruno.
 - 2026-12-15 · bruno (Claude) · Central: prévia nova sobe com a data do render no caminho (`<id>-<hash>-AAAAMMDDHHMM.<ext>`, `catalogo_central.py --previas`), referência para conflito de versão de motor/script. Por quê: Bruno.
