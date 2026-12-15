@@ -62,7 +62,7 @@ export function QuadroTierlist({ t, votosServidor }: { t: Tierlist; votosServido
             </div>
             <ul className="flex flex-1 flex-wrap content-center gap-2 p-2.5">
               {linha.itens.map((l) => <li key={l.item.id}><Peca l={l} meu={meus[`${t.slug}::${l.item.id}`]?.tier} cor={linha.cor} abrir={() => setAberto(l.item.id)} /></li>)}
-              {linha.itens.length === 0 && <li className="self-center px-2 text-xs text-apagado/70">ninguém aqui (ainda)</li>}
+              {linha.itens.length === 0 && <li className="self-center px-2 text-xs text-apagado">ninguém aqui (ainda)</li>}
             </ul>
           </div>
         ))}
@@ -86,13 +86,15 @@ export function QuadroTierlist({ t, votosServidor }: { t: Tierlist; votosServido
 
 function Peca({ l, meu, cor, abrir }: { l: LinhaPlacar; meu?: Tier; cor: string; abrir: () => void }) {
   return (
-    <button type="button" onClick={abrir} aria-haspopup="dialog" aria-label={`${l.item.nome}: ${l.votos} votos${l.tier ? `, tier ${l.tier}` : ''}${meu ? `, seu voto ${meu}` : ''}. Votar`}
+    // nome acessível = o texto visível (nome, votos, "você: X") + o que só o leitor de tela precisa (tier e a ação)
+    <button type="button" onClick={abrir} aria-haspopup="dialog"
       className="group relative flex w-[5.6rem] flex-col items-center gap-1.5 rounded-xl border border-white/[.08] bg-chao px-1.5 pb-2 pt-2.5 text-center transition-all hover:-translate-y-0.5 hover:border-white/25 sm:w-[6.4rem]"
       style={{ boxShadow: meu ? `0 0 0 1.5px ${cor}` : undefined }}>
       <span className="grid size-10 place-items-center"><IconeItem item={l.item} /></span>
       <span className="line-clamp-2 text-[.72rem] font-bold leading-tight text-osso">{l.item.nome}</span>
       <span className="font-mono text-[.6rem] font-extrabold tabular-nums text-apagado">{l.votos} {l.votos === 1 ? 'voto' : 'votos'}</span>
       {meu && <span className="absolute -right-1.5 -top-1.5 rounded-md px-1 font-mono text-[.58rem] font-extrabold text-noite" style={{ background: TIERS.find((x) => x.id === meu)!.cor }}>você: {meu}</span>}
+      <span className="sr-only">{l.tier ? `, tier ${l.tier}` : ''}. Votar</span>
     </button>
   )
 }

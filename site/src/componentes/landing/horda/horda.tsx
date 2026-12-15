@@ -56,7 +56,8 @@ export function Horda({ topicos }: { topicos: TopicoHorda[] }) {
     <>
       <canvas ref={canvas} aria-hidden className={cx('absolute inset-0 z-0 size-full touch-pan-y transition-opacity duration-[1400ms]', tres ? 'opacity-100' : 'opacity-0')} />
       <div aria-hidden className="vinheta z-[5]" />
-      <nav aria-label="Escolha seu caminho" className={cx(tres ? 'pointer-events-none absolute inset-0 z-20' : 'absolute inset-x-0 bottom-0 z-20 mx-auto max-w-7xl px-4 pb-20 sm:px-6')}>
+      {/* key: ao ligar o 3D entra um nav NOVO em vez de o mesmo mudar de lugar (mudar de lugar conta como CLS; aparecer, não) */}
+      <nav key={tres ? '3d' : 'cartoes'} aria-label="Escolha seu caminho" className={cx(tres ? 'pointer-events-none absolute inset-0 z-20' : 'absolute inset-x-0 bottom-0 z-20 mx-auto max-w-7xl px-4 pb-20 sm:px-6')}>
         {!tres && <p className="hud mb-3 text-[.66rem] text-apagado">Escolha seu caminho</p>}
         <ul className={cx(tres ? 'contents' : 'grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5')}>
           {topicos.map((t, i) => (
