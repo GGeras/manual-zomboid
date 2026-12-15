@@ -38,6 +38,7 @@ export function VisaoGeral({ dias }: { dias: number }) {
         <Numero rotulo="Respostas" valor={num(r.comentarios)} sub={`+${num(r.comentarios_periodo)} no período`} />
         <Numero rotulo="Brabos 👊" valor={num(r.brabos)} sub={`+${num(r.brabos_periodo)} no período`} />
         <Numero rotulo="Votos em tierlist" valor={num(r.votos_tier)} sub={`+${num(r.votos_tier_periodo)} · ${num(r.coment_tier)} comentários`} />
+        <Numero rotulo="Mensagens no chat" valor={num(r.chat_periodo ?? 0)} sub="no período" />
       </div>
       <Bloco titulo={`Por dia (últimos ${dias} dias)`}><Linha dados={r.serie} series={SERIES} inicial="visitantes" /></Bloco>
       <div className="grid gap-4 lg:grid-cols-2">

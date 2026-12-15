@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { comunidadeAtiva } from '@/config/publico'
 import { mudar, sairLocal, useConta } from '@/lib/comunidade/local'
+import { EscolherFoto } from './perfil-social'
 
 const real = () => import('@/lib/comunidade/cliente-real')
 const CHAVE_PREVIA = 'mz-comunidade-v1'
@@ -42,6 +43,7 @@ export function MinhaConta({ usuario }: { usuario: string }) {
   return (
     <section aria-labelledby="conta-titulo" className="mt-6 rounded-2xl border border-borda bg-chao p-5">
       <h2 id="conta-titulo" className="text-lg font-extrabold">Sua conta</h2>
+      <div className="mt-4"><EscolherFoto /></div>
       <form onSubmit={salvar} className="mt-4 grid gap-3">
         <label className="grid gap-1.5 text-sm font-semibold text-osso-2">Nome de exibição
           <input value={n} maxLength={40} onChange={(e) => setNome(e.target.value)} className="campo !py-2.5" autoComplete="nickname" />
