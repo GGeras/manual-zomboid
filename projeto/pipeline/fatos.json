@@ -1469,6 +1469,14 @@
     "17"
    ]
   },
+  "barr-tabuas-soma": {
+   "texto": "O dano gasta uma tábua por vez (da de fora para dentro); acabou uma, a próxima segura. Num lado com 4 tábuas: 4 × 1.000 = 4.000, mais que barras de metal (3.000)",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22: IsoBarricade.Damage (metalHealth → metalBarHealth → plankHealth[3..0]) + barr-resistencia",
+   "eps": [
+    "54"
+   ]
+  },
   "barr-vida": {
    "texto": "Barricada tem durabilidade (\"Durabilidade da Barricada\"); zumbi bate e gasta; zerou, entra",
    "build": "B42.22",
@@ -4924,6 +4932,12 @@
     "30"
    ]
   },
+  "pesca-cardume": {
+   "texto": "Peixe no ponto (cardume): nenhum = espera mais longa (2.000); menos de 10 ×0,5; 10 a 25 ×1; mais de 25 ×1,5",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/shared/Fishing/Bobber.lua getNibbleTime (getFishAbundance)",
+   "eps": []
+  },
   "pesca-equipamento": {
    "texto": "Pescar com vara precisa de vara, linha, anzol e isca; sem anzol não há mordida; sem isca só vem lixo",
    "build": "B42.21",
@@ -4932,13 +4946,28 @@
     "30"
    ]
   },
-  "pesca-hora-clima": {
-   "texto": "Morde mais no amanhecer (4h–6h) e no anoitecer (18h–20h) e na chuva (×1,2); neblina ou vento forte atrapalham (×0,8); frio forte reduz ainda mais (até ×0,25 abaixo de −10 °C)",
-   "build": "B42.22.2",
-   "fonte": "pindrop.gg how-to-fish (B42.22.2) + pindrop.gg skills/fishing (Bobber.lua) + build42guide.wiki (42.20)",
+  "pesca-espera": {
+   "texto": "Cardume × temperatura × clima × horário viram uma de 5 esperas até a mordida: 80% ou mais = a mais curta (500); 65–79% = 650; 40–64% = 1.000; abaixo de 40% = 1.500 (3× a mais curta); sem peixe = 2.000. Passou de 80%, não encurta mais: bônus de chuva ou horário só ajuda quando algo está abaixo do normal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/shared/Fishing/Bobber.lua getNibbleTime (nibbleChance → attractTimer)",
    "eps": [
-    "30"
+    "49"
    ]
+  },
+  "pesca-hora-clima": {
+   "texto": "Horário bom: das 4h às 6h59 e das 18h às 20h59 (×1,2). Chuva ×1,2; neblina ou vento forte ×0,8, e com neblina ou vento forte a chuva não conta",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/shared/Fishing/Bobber.lua getNibbleTime + media/lua/shared/Fishing/FishingUtils.lua getWeatherParams/getTimeParams (neblina ≥ 0,4, vento ≥ 0,5)",
+   "eps": [
+    "30",
+    "49"
+   ]
+  },
+  "pesca-janela": {
+   "texto": "Na janela de pesca, a linha \"Tempo\" (horário) aparece a partir de Pesca 2, \"Temperatura\" a partir de Pesca 4 e \"Tempo\" (clima) a partir de Pesca 6, como Bom / Normal / Ruim; antes disso, \"Desconhecido\". O clima só mostra Ruim com neblina (vento forte aparece Normal)",
+   "build": "B42.22",
+   "fonte": "media/lua/client/PZAPI/ui/organisms/FishWindow.lua + Translate/PTBR (Sandbox_TimeOptions, IGUI_Temperature, IGUI_ClimateControl_Weather, IGUI_health_Good, Sandbox_Normal, IGUI_Fishing_BadParam, Fluid_Unknown)",
+   "eps": []
   },
   "pesca-lancar": {
    "texto": "Lançar: perto da água, em posição de combate (mira), apontar o cursor nas ondulações; botão esquerdo lança e segurar o esquerdo recolhe",
@@ -4970,6 +4999,14 @@
    "fonte": "pindrop.gg/project-zomboid/guides/how-to-fish (B42.22.2) + pindrop.gg/project-zomboid/skills/fishing (tabela 0–10) + pzfans fishing guide B42",
    "eps": [
     "30"
+   ]
+  },
+  "pesca-temperatura": {
+   "texto": "Temperatura do ar: 15 a 29 °C ×1; 0 a 14 °C ou 30 a 39 °C ×0,75; entre −10 e 0 °C ou 40 °C ou mais ×0,5; −10 °C ou menos ×0,25",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/shared/Fishing/Bobber.lua getNibbleTime + media/lua/shared/Fishing/FishingUtils.lua getTemperatureParams",
+   "eps": [
+    "49"
    ]
   },
   "pesca-tensao-linha": {

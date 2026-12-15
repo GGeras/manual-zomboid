@@ -13,6 +13,7 @@ Exemplo completo: o curta "Perdido na mata" (`projeto/epperdido.*`).
 1. `canal/video3d-pontos.json`: os pontos da aba Câmeras (lente, cortes, clima, legenda, brilho, volume…). É a regra.
 2. `roteiros/<curta>.md` com `nicho:` e `camera: cinematografica`; cenário pelo nicho (`python ferramentas/cenario_para.py "<nicho>"`).
 3. Catálogo: `python ferramentas/catalogo_aviso.py --aprovados <categoria>`. Não ler `catalogo.json` nem código inteiro.
+4. `canal/qualidade-de-take.md`: luz que dirige o olhar (1), objeto apoiado pela base (2), ação com sentido lógico (3), **transição fluida entre ações (3a)** e os portões antes da prévia (6). Valem em toda tomada.
 Não copiar a cena de outro episódio como modelo: só a estrutura abaixo.
 
 ## Estrutura de um vídeo (arquivos em `projeto/`)
