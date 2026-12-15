@@ -289,7 +289,63 @@ function tela(nome) {
     let y = 300; MOODLES_PREV.forEach(([, , , ent], k) => { const m = el[k], a = f - ent; m.style.opacity = a >= 0 ? 1 : 0; if (a < 0) return;
       m.style.left = (1080 - 10 * 2.2 - TAM + moodleBalanco(a) * 2.2).toFixed(1) + 'px'; m.style.top = y + 'px'; y += TAM + GAP * 2.2; }); } };   // 2,2 = escala do HUD do jogo (1080 px de largura)
 }
+// ---------- frentes de 15/12 (módulos extra/*.js; dados do jogo gerados pelos add_*.py, conferidos pelo Jose) ----------
+//   efeito.marca_<grupo>_<parte> -> marca do jogo (extra/marcas.js) no corpo sem roupa (zeddmg: no zumbi), girando 360°
+//   modelo.cabelo_<malha>        -> cabelo/barba do jogo (extra/cabelos.js) num personagem, girando 360° (busto)
+//   efeito.clarao_<chave>        -> arma do jogo na mão atirando 3 vezes à noite; câmera na boca do cano (extra/fx.js)
+//   efeito.tracante_<calibre>    -> a mesma arma atirando com o traçante do calibre, quadro aberto
+//   zumbi.traje_<traje>          -> foto do zumbi com o traje padrão do jogo (extra/zumbis.js)
+// Pedaços de sangue (FX.gibs) ficam fora: não aparecem na cena (Jose, 15/12).
+export async function frentes15(cat, nome) {
+  const PALCO = [...scene.children], CH = new THREE.Mesh(new THREE.CircleGeometry(8, 64), new THREE.MeshLambertMaterial({ color: '#68794d' }));
+  CH.rotation.x = -Math.PI / 2; CH.position.y = -.001; CH.receiveShadow = true; scene.add(CH);
+  const limpa = () => { for (const c of PALCO) if (!c.isLight) c.visible = false; S.g.visible = false; Z.forEach(z => z.g.visible = false); CH.visible = true; };
+  const clip = async c => { if (!PZ.CLIPS.includes(c)) await PZ.addClips(c).catch(() => {}); };
+  const NU = { layers: [], masks: [], wear: [], blood: 0 };
+  if (cat === 'efeito' && nome.startsWith('marca_')) {
+    const M = await import('./extra/marcas.js'), [g, ...r] = nome.slice(6).split('_'), id = g + '.' + r.join('_'), z = g === 'zeddmg';
+    await clip(z ? 'z_idle' : 's_idle');
+    const h = z ? PZ.zumbiPZ(0, scene, NU) : PZ.humanPZ({ ...PZ.SOBREVIVENTE, bat: false, ...NU }, scene);
+    await M.aplicarMarca(h, id, g === 'sangue' || g === 'sujeira' ? { nivel: 1 } : {});
+    return { FR: 120, render: f => { light('day'); limpa(); pose(h, { x: 0, z: 0, ry: RY + f / 120 * Math.PI * 2, clip: [z ? 'z_idle' : 's_idle', f, true] }); setCam(0, 0, 2.4 * 1.75, 1.0, { still: true }); } };
+  }
+  if (cat === 'modelo' && nome.startsWith('cabelo_')) {
+    const C = await import('./extra/cabelos.js'); await C.prepararCabelos(); await clip('s_idle');
+    const malha = nome.slice(7), cor = '#4a2e1a';
+    let sx = null, est = null, bar = null;
+    for (const s of ['M', 'F']) for (const [e, v] of Object.entries(C.CABELOS[s] || {})) if (!est && v.malha === malha) { sx = s; est = e; }
+    if (!est) for (const [e, v] of Object.entries(C.BARBAS)) if (v.malha === malha) { bar = e; sx = 'M'; }
+    if (!est && !bar) return null;
+    const h = C.tingir(PZ.humanPZ({ sex: sx, skin: sx === 'M' ? 'malebody02' : 'femalebody01', layers: [['tshirt_white', '#d9d4c5'], ['clothingjeanstint', '#3d5f96'], 'brownshoes'],
+      ...(est ? C.cabelo(sx, est, cor) : C.cabelo('M', 'CrewCut', cor)), ...(bar ? C.barba(bar, cor) : {}), seed: 3, hd: true }, scene));
+    return { FR: 120, render: f => { light('day'); limpa(); pose(h, { x: 0, z: 0, ry: RY + f / 120 * Math.PI * 2, clip: ['s_idle', 0, true] }); setCam(0, 0, 1.4, 1.35, { still: true }); } };
+  }
+  if (cat === 'efeito' && (nome.startsWith('clarao_') || nome.startsWith('tracante_'))) {
+    const FX = await import('./extra/fx.js'); await PZ.ready; await FX.pronto();
+    const tr = nome.startsWith('tracante_'), chave = tr ? nome.slice(9) : 'muzzle_flash_' + nome.slice(7);
+    const armas = Object.keys(FX.DADOS.armas).filter(a => FX.DADOS.armas[a][tr ? 'tracante' : 'clarao'] === chave).sort();
+    if (!armas.length) return null;
+    const item = armas[0], curta = /pistol|revolver|handgun/i.test(item + ' ' + FX.DADOS.armas[item].malhaArma), cl = curta ? 's_shoothg' : 's_idlesneak_shotgun';
+    await clip(cl);
+    const arma = FX.armaNaMao(S, item), c = arma.userData.fx.clarao, T = 20; let t = null;
+    return { FR: 3 * T, render: f => { const l = f % T; light('dark'); limpa(); S.g.visible = true;
+      pose(S, { x: 0, z: 0, ry: RY, clip: [cl, curta ? l : 0, false] }); soS(); arma.visible = true; PZ.apoiar(S, 0); PZ.sync(S);
+      FX.disparo(arma, l, { tiro: Math.floor(f / T), luz: 1 });
+      const v = FX.bocaNoMundo(c);
+      if (tr) { if (!t) { t = FX.tracante(chave, v, v.clone().addScaledVector(FX.direcaoNoMundo(c), 8)); scene.add(t.g); } t.atualizar(l); setCam(.6, .6, 4.2, 1.0, { still: true }); }
+      else setCam(v.x, v.z, 1.6, v.y, { still: true }); } };
+  }
+  if (cat === 'zumbi' && nome.startsWith('traje_')) {
+    const ZT = await import('./extra/zumbis.js'), k = ZT.TRAJES.find(x => x.toLowerCase() === nome.slice(6));
+    if (!k) return null;
+    const h = await ZT.zumbiDoTraje(k, scene);
+    return { FR: 1, render: () => { light('day'); limpa(); pose(h, { x: 0, z: 0, ry: RY }); setCam(0, 0, 3.2, 1.0, { still: true }); } };
+  }
+  return null;
+}
+
 export function montar(cat, nome) {
+  if ((cat === 'efeito' && /^(marca|clarao|tracante)_/.test(nome)) || (cat === 'modelo' && nome.startsWith('cabelo_')) || (cat === 'zumbi' && nome.startsWith('traje_'))) return frentes15(cat, nome);
   if (cat === 'modelo' && nome === 'tacklebox') return caixaPesca();
   if (cat === 'animacao' && nome === 'cow_onhook') return ganchoVaca();
   if (cat === 'cenario' && nome.startsWith('sprites_')) return familia(nome.slice(8));
