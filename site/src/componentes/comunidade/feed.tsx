@@ -7,6 +7,7 @@ import type { Ordem } from '@/lib/comunidade/tipos'
 import { cx } from '@/lib/util'
 import { Busca, Jogo, Mais } from '../icones'
 import { CartaoTopico } from './cartao-topico'
+import { BoasVindas } from './boas-vindas'
 
 const ORDENS: { id: Ordem; rotulo: string }[] = [
   { id: 'quente', rotulo: 'Em alta' }, { id: 'novos', rotulo: 'Novos' }, { id: 'semana', rotulo: 'Top da semana' }, { id: 'sem-resposta', rotulo: 'Sem resposta' },
@@ -48,6 +49,7 @@ export async function Feed({ base, cat, ordem, q, build, pagina = 1 }: { base: s
             <p className="mt-2 text-osso-2">A rede social do Zomboid. Pergunte, mostre, conte como morreu.</p>
           </header>
         )}
+        {!cat && !q && pagina === 1 && <BoasVindas />}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <form role="search" action={base} className="flex flex-1 gap-2">

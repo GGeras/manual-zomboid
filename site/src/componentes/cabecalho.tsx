@@ -4,10 +4,11 @@ import { Menu } from './icones'
 import { ContaBotao, DetalhesMenu } from './conta-botao'
 
 const NAV = [
-  { href: '/#shorts', rotulo: 'Vídeos' },
-  { href: '/guias', rotulo: 'Guias' },
   { href: '/comunidade/tierlists', rotulo: 'Tierlists' },
   { href: '/comunidade', rotulo: 'Comunidade' },
+  { href: '/comunidade/chat', rotulo: 'Chat ao vivo' },
+  { href: '/guias', rotulo: 'Guias' },
+  { href: '/#shorts', rotulo: 'Vídeos' },
   { href: discord.convite ?? '/#discord', rotulo: 'Discord' },
 ]
 // link de fora do site (Discord) abre em outra aba
@@ -23,8 +24,8 @@ export function Cabecalho() {
         </Link>
         <nav aria-label="Principal" className="ml-4 hidden md:block">
           <ul className="flex items-center gap-1">
-            {NAV.map((n) => (
-              <li key={n.rotulo}><Link href={n.href} {...fora(n.href)} className="rounded-md px-3 py-2 text-[.93rem] font-semibold text-osso-2 transition-colors hover:bg-white/[.05] hover:text-osso">{n.rotulo}</Link></li>
+            {NAV.map((n, i) => (
+              <li key={n.rotulo} className={i >= 4 ? 'hidden lg:block' : undefined}><Link href={n.href} {...fora(n.href)} className="whitespace-nowrap rounded-md px-3 py-2 text-[.93rem] font-semibold text-osso-2 transition-colors hover:bg-white/[.05] hover:text-osso">{n.rotulo}</Link></li>
             ))}
           </ul>
         </nav>

@@ -45,7 +45,7 @@ export function fichaDoTraje(nome, { sexo, seed, todas = false } = {}) { const k
     const malha = I.tipo === 'malha' ? I[sx === 'M' ? 'mM' : 'mF'] : null, lista = I.tipo === 'malha' ? I.tex : (I.base.length ? I.base : I.tex);
     if ((I.tipo === 'malha' && !malha) || !lista.length) continue;   // peça que falta (FALTAM): fica de fora sem quebrar o traje
     const peca = { item, loc: I.loc, ordem: I.ordem, tipo: I.tipo, malha, textura: lista[sorteio ? Math.floor(R() * lista.length) : 0], mascaras: I.masc || [],
-      parada: !!I.est || !!(malha && I.semPele?.includes(malha)), osso: I.osso || 'Bip01_Head', chapeu: I.chapeu || null, tinta: I.tint ? hsb(R(), R() * .6, .1 + R() * .8) : null };
+      parada: !!malha && (!!I.est || !!I.semPele?.includes(malha)), osso: I.osso || 'Bip01_Head', chapeu: I.chapeu || null, tinta: I.tint ? hsb(R(), R() * .6, .1 + R() * .8) : null };
     porLocal.set(I.loc || item, peca); }   // um item por BodyLocation: o último da lista fica (o jogo desequipa o anterior)
   const pecas = [...porLocal.values()].sort((a, b) => a.ordem - b.ordem);
   // cabelo: o traje não define (o jogo sorteia); sob chapéu vale a alternativa do hairStyles.xml

@@ -1,0 +1,15 @@
+animacao.z_stairfall
+animacao.z_turn00_alerted
+animacao.z_turnl135_alerted
+animacao.z_turnl180_alerted
+animacao.z_turnl45_alerted
+animacao.z_turnl90_alerted
+animacao.z_turnr135_alerted
+animacao.z_turnr180_alerted
+animacao.z_turnr45_alerted
+animacao.z_turnr90_alerted
+animacao.z_walk5
+animacao.z_walk5_faster
+animacao.z_walkstumble
+animacao.z_walktrees
+animacao.z_windowlungehitreact
