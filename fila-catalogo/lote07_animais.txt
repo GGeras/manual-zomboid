@@ -13,6 +13,7 @@ animacao.deer_sitdeath
 animacao.deer_walklimp
 animacao.doe_sitdeath
 animacao.doe_walklimp
+animacao.ep.pesAcimaModais
 animacao.fawn_sitdeath
 animacao.fawn_walklimp
 animacao.hen_attack
