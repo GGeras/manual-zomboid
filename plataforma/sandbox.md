@@ -6,6 +6,7 @@ Montar um lugar estático com os elementos do catálogo: piso, paredes, portas, 
 | arquivo | o que faz |
 |---|---|
 | `cena.ts` | formato da cena (JSON, `versao: 1`) e regras do grid: piso, parede na borda do tile, porta/janela, objetos com ocupação e colisão, giro de 90°, andares, terreno, desfazer/refazer, leitura segura do JSON, avisos do canal. Puro (sem Three.js), com testes em `cena.test.ts`. |
+| `bordas.ts` | emenda do terreno com a borda do próprio jogo (`blends_natural`), ligada por `encaixe` na cena. Teste: `lugares.test.ts` abre os 9 lugares do catálogo sem perder peça. |
 | `montador.ts` | cena → Three.js (pisos instanciados, paredes com vão, marcador por categoria, luz dia/entardecer/noite). Sem DOM: será usado também no render. |
 | `visor.ts` | renderer, câmera (vista iso, giro de 90°, zoom), grid do andar ativo, ponteiro (tile, vértice, borda, objeto, parede) e prévia verde/vermelha. |
 | `guardar.ts` | salvar/abrir na tabela `sandbox_cenas` (Supabase, compartilhada); sem a tabela, cai para o navegador. Exportar/importar `.cena.json`. |
@@ -45,6 +46,8 @@ Tela **Sandbox › Roteiros** (`/sandbox/roteiros`, `paginas/roteiros.tsx`, dado
 - **Tamanho (13/12)**: objeto do jogo entra no tamanho de `sandbox/tamanhos.json` (maior lado, m), gerado por `python projeto/pipeline/pz/tamanhos_jogo.py`: U = malha × `scale` do model script (conta do `ItemModelRenderer` no jar; FBX com o `Lcl Scaling` do nó) e **tamanho = 2,0 × U^1,31**, curva ajustada em 31 itens comuns de medida real (erro mediano 15%; o jogo aumenta os pequenos, por isso não é linear). Antes a malha já vinha em metros e levava ×1,94 de novo (mochila e bomba de ar ~2×). Recalibrar: editar `REF` no script e rodar de novo. No painel, **Tamanho** (10%–500%, igual nos 3 eixos, campo `escala` do objeto; a ocupação em tiles acompanha) e **Tamanho do jogo** volta a 100%. Personagem, zumbi e animal ficam sempre no tamanho do jogo.
 - **Modelo de cena**: Arquivo › **⊕** num cenário salvo insere pisos, paredes e objetos dele no ladrilho sob o cursor, no andar atual (`inserirModelo`; o que não cabe fica de fora e é contado).
 - Parede mora na borda: lado `n` (linha z) ou `o` (coluna x). Porta e janela são aberturas da parede.
+- **Cerca** (paleta com `cerca`): desenho vazado nas duas faces e mourão na quina e na ponta. **`corte`** na parede: só o rodapé (0,32), como o jogo mostra por dentro. **`anim`** em peça parada: variação (tamanho da árvore, desenho no chão), arquivo `figuras/v3/<id>@<variação>.json`.
+- **Porta do catálogo na parede** (`portas.ts`, testes em `portas.test.ts`): a porta 3D (`cenario.porta_*`, sem os portões de cerca) vai para a borda do ladrilho que o giro aponta (R: norte, leste, sul, oeste), centrada, rente ao piso e no meio da espessura da parede; a parede abre um vão do tamanho da malha (caixa medida do modelo, na escala escolhida), por isso cada porta tem o seu vão. A ferramenta Porta (sem porta do catálogo) segue com o vão padrão.
 - Andar = 3 unidades de altura; o editor esconde os andares acima do ativo.
 
 ## Comandos

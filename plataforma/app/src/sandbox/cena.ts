@@ -20,7 +20,7 @@ export type Luz = 'dia' | 'entardecer' | 'noite'
 export type V3 = [number, number, number]
 
 export type Piso = { x: number; z: number; andar: number; tex: string }
-export type Parede = { x: number; z: number; andar: number; lado: Lado; tex: string; abertura?: Abertura }
+export type Parede = { x: number; z: number; andar: number; lado: Lado; tex: string; abertura?: Abertura; corte?: true }   // corte: parede da frente baixa, como o jogo mostra por dentro
 export type Objeto = {
   uid: string
   /** id do item no catálogo */
@@ -50,6 +50,8 @@ export type Cena = {
   versao: typeof VERSAO_CENA
   nome: string
   nicho: string | null
+  /** Emenda do terreno com a borda do próprio jogo (lugares de projeto/pipeline/cenarios_sandbox.py). */
+  encaixe?: true
   /** Lugar pronto dos episódios (cenarios.js) no centro do terreno. */
   lugar?: string
   clima?: Clima
@@ -150,7 +152,7 @@ export function linhaParede(c: Cena, a: { x: number; z: number }, b: { x: number
   for (const e of bordasDaLinha(a, b)) {
     if (!bordaValida(c, e.x, e.z, e.lado)) continue
     const k = chaveParede(e.x, e.z, andar, e.lado)
-    if (tex) mapa.set(k, semUndefined({ ...e, andar, tex, abertura: mapa.get(k)?.abertura }))
+    if (tex) mapa.set(k, semUndefined({ ...e, andar, tex, abertura: mapa.get(k)?.abertura, corte: mapa.get(k)?.corte }))
     else mapa.delete(k)
   }
   return { ...c, paredes: [...mapa.values()] }
@@ -479,6 +481,7 @@ export function lerCena(texto: string): Cena {
     rumo: num(c.rumo) ? ((c.rumo % 360) + 360) % 360 : 0,
     camera: lerCamera(c.camera),
     ...(typeof c.lugar === 'string' && c.lugar in LUGARES ? { lugar: c.lugar } : {}),
+    ...(c.encaixe === true ? { encaixe: true as const } : {}),
     ...(typeof c.clima === 'string' && c.clima in CLIMAS ? { clima: c.clima } : {}),
     ...(typeof c.ceu === 'string' && /^[\w-]{1,40}$/.test(c.ceu) ? { ceu: c.ceu } : {}),
     ...(typeof c.look === 'string' && /^[\w-]{1,40}$/.test(c.look) ? { look: c.look } : {}),
@@ -490,6 +493,7 @@ export function lerCena(texto: string): Cena {
     const b = p.lado === 'n' ? { x: p.x + 1, z: p.z } : { x: p.x, z: p.z + 1 }
     cena = linhaParede(cena, p, b, p.andar ?? 0, p.tex)
     if (p.abertura === 'porta' || p.abertura === 'janela') cena = abrirParede(cena, p.x, p.z, p.andar ?? 0, p.lado, p.abertura)
+    if (p.corte === true) { const k = chaveParede(p.x, p.z, p.andar ?? 0, p.lado); cena = { ...cena, paredes: cena.paredes.map((q) => (chaveParede(q.x, q.z, q.andar, q.lado) === k ? { ...q, corte: true as const } : q)) } }
   }
   for (const o of c.objetos) {
     if (typeof o?.item !== 'string' || !num(o.x) || !num(o.z)) continue

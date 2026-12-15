@@ -171,6 +171,13 @@ export function humanPZ(o, scene) {
 const _m = new THREE.Matrix4(), _i = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
 // h.clip = ['z_walk', quadro, loop=true]: toca uma animação ORIGINAL do jogo (30 fps) no lugar da pose do engine
 export const CLIPS = Object.keys(MODELS.clips || {});
+// clipes em lote (15/12, pipeline/pz/add_clips_lote.py): famílias que não moram no models.js ficam em assets/pz/clips/<lote>.js e só carregam
+// quando pedidas. Uso: await PZ.addClips('z_crawl', 'z_dooropen') antes de posar com eles. CLIPS_LOTE = {clipe: [lote, quadros, arquivo do jogo]}
+let CLIPS_LOTE = {}; const _lotesClip = {};
+export const clipsLote = async () => { if (!_lotesClip._idx) _lotesClip._idx = import('./assets/pz/clips/_index.js').then(m => (CLIPS_LOTE = m.default), () => ({})); return _lotesClip._idx; };
+export async function addClips(...nomes) { const I = await clipsLote();
+  await Promise.all(nomes.flat().filter(n => !MODELS.clips[n]).map(n => { const l = I[n]; if (!l) throw new Error('pz: animação ausente: ' + n);
+    return _lotesClip[l[0]] || (_lotesClip[l[0]] = import('./assets/pz/clips/' + l[0] + '.js').then(m => { Object.assign(MODELS.clips, m.default.clips); for (const k in m.default.clips) if (!CLIPS.includes(k)) CLIPS.push(k); })); })); }
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion();
 // h.clip[3] = ['s_read', quadro, loop]: tronco, braços e cabeça de OUTRA animação (ex.: sentado na cadeira + lendo), como o jogo mistura
 const UPPER = /Spine1|Neck|Head|Clavicle|UpperArm|Forearm|_Hand|Finger|Prop/;
@@ -387,7 +394,7 @@ export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]
   g.add(k); g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g); k.position.y = -bb.min.y; k.position.x = -(bb.min.x + bb.max.x) / 2; k.position.z = -(bb.min.z + bb.max.z) / 2; g.userData.item = name; return g; }
 
 // malha do jogo "crua" (unidades e eixos do jogo) para prender num osso com attach(h, 'Bip01_Prop1', ...): fica na mão como no jogo
-export function propMesh(name, texName) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName || name), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; return me; }
+export function propMesh(name, texName) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName || name), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; me.userData.item = name; return me; }   // userData.item: a inspeção confere o apoio (ep3d.js objetos)
 // ---------- portas 3D do jogo (add_portas.py; B42 media/models_X/IsoObject, textura do jogo) ----------
 // A folha gira na dobradiça (osso DoorBone do jogo); batente e parede continuam sprites (tiles.js). g.userData.abrir(ang) abre (rad).
 export const PORTAS_3D = Object.keys(PORTAS.mesh).filter(k => !k.includes('__')).map(k => k.slice(6));

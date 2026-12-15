@@ -43,7 +43,7 @@ test('votar na tierlist exige conta', async ({ page }) => {
 
 test('tierlists oficiais: armas, armas de fogo, mochilas, profissões e traços', async ({ page }) => {
   await page.goto('/comunidade/tierlists')
-  for (const t of ['Melhor arma corpo a corpo', 'Melhor arma de fogo', 'Melhor mochila', 'Melhor profissão (build)', 'Traços que valem os pontos'])
+  for (const t of ['Melhor arma corpo a corpo', 'Melhor arma de fogo', 'Melhor mochila ou bolsa', 'Melhor profissão (build)', 'Traços que valem os pontos'])
     await expect(page.getByText(t, { exact: true }).first()).toBeVisible()
 })
 

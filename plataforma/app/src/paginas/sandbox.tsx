@@ -21,7 +21,7 @@ import { TEXTURAS_PAREDE, TEXTURAS_PISO } from '../sandbox/montador'
 import { Miniatura, MiniaturaItem } from '../sandbox/miniatura'
 import { PainelCatalogo, Texturas } from '../sandbox/painel'
 import { estadoSol, formatarHora, NASCER, POR } from '../sandbox/sol'
-import { animacoesDaFigura, aoCarregarSprite, aquecer, carregarLugar, modeloDoItem, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
+import { animacoesDaFigura, variantesVegetal, vegetal, aoCarregarSprite, aquecer, carregarLugar, modeloDoItem, spriteTile, tamanhoDoModelo } from '../sandbox/modelos'
 import { ALTURA_ANDAR } from '../sandbox/montador'
 import { fonteDeLuz } from '../sandbox/luzes'
 import { Visor, type ModoAlca, type Ponto, type Previa } from '../sandbox/visor'
@@ -246,6 +246,15 @@ export function Sandbox() {
     if (itemDaFigura) animacoesDaFigura(itemDaFigura).then((a) => { if (vale) setAnims(a) })
     return () => { vale = false }
   }, [itemDaFigura])
+  // plantio da horta e folhas: estado/estágio ou desenho do tileset (o.anim = nome do sprite; projeto/cena.js spriteVegetal)
+  const arqVegetal = objSel && objSel.categoria === 'vegetacao' && vegetal(porId.get(objSel.item)?.arquivo) ? porId.get(objSel.item)!.arquivo! : null
+  const [variantes, setVariantes] = useState<[string, string][]>([])
+  useEffect(() => {
+    let vale = true
+    setVariantes([])
+    if (arqVegetal) variantesVegetal(arqVegetal).then((v) => { if (vale) setVariantes(v) })
+    return () => { vale = false }
+  }, [arqVegetal])
   const temParede = (b: Ponto['borda']) => cena.paredes.some((p) => chaveParede(p.x, p.z, p.andar, p.lado) === chaveParede(b.x, b.z, andar, b.lado))
 
   // ---------- ponteiro ----------
@@ -751,7 +760,16 @@ export function Sandbox() {
                     Animação
                     <select className="min-w-0 flex-1 rounded-md border border-borda bg-noite px-2 py-1 text-osso" value={objSel.anim?.replace('animacao.', '') ?? anims[0]}
                       onChange={(e) => { const r = definirAnimacao(cena, objSel.uid, e.target.value === anims[0] ? undefined : `animacao.${e.target.value}`); aplicar(r.cena, r.erro); e.target.blur() }}>
-                      {anims.map((a, i) => <option key={a} value={a}>{i ? a.replace(/^[a-z]+_/, '') : 'parado'}</option>)}
+                      {anims.map((a, i) => <option key={a} value={a}>{!i ? 'parado' : a.startsWith('acao_') ? `ação: ${a.slice(5)}` : a.replace(/^[a-z]+_/, '')}</option>)}
+                    </select>
+                  </label>
+                )}
+                {variantes.length > 1 && (
+                  <label className="flex items-center gap-2 text-xs text-osso-2">
+                    {arqVegetal?.includes('#plantio.') ? 'Estado' : 'Desenho'}
+                    <select className="min-w-0 flex-1 rounded-md border border-borda bg-noite px-2 py-1 text-osso" value={objSel.anim ?? variantes[0][0]}
+                      onChange={(e) => { const r = definirAnimacao(cena, objSel.uid, e.target.value === variantes[0][0] ? undefined : e.target.value); aplicar(r.cena, r.erro); e.target.blur() }}>
+                      {variantes.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
                     </select>
                   </label>
                 )}

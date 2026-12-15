@@ -16,7 +16,7 @@ Regras aplicadas (`canal/regras-conteudo-redes.md`):
 | Ter 15 | 12h | Conservas | "730 dias fechado. Abriu o pote, você tem 2 dias: em 4 ele apodrece." | cons-abrir, cons-cozido | compartilhar |
 | Ter 15 | 18h30 | Abate | "Com Abate 0, toda carne que você tira sai Corte Ruim." | aba-nivel-corte | salvar |
 | Qua 16 | 12h | Sementes | "Colheu no ponto? Ficou sem semente. Ela só vem depois que a planta passa do ponto." | sem-estagio, sem-apodrece | salvar |
-| Qua 16 | 18h30 | Pesca | "Chuva não estraga a pescaria: com chuva o peixe morde mais." | pesca-hora-clima | compartilhar |
+| Qua 16 | 18h30 | Pesca | "Pescar na chuva num dia bom não adianta nada." (código 15/12: chuva só encurta a espera no dia fresco) | pesca-espera, pesca-temperatura | compartilhar |
 | Qui 17 | 12h | Couro | "No frio seu couro não seca: a 0 °C ele fica molhado no varal." | cou-secar-prazo | compartilhar |
 | Qui 17 | 18h30 | Medicina (apoio) | "A bandagem que você não troca é o que mais infecciona sua ferida." | med-sujo | comentar |
 | Sex 18 | 12h | Armadilhas | "O coelho cai vivo na armadilha. Se você demora, ele morre de fome e sede lá dentro." | arm-vivo | compartilhar |

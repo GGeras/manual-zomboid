@@ -5,6 +5,7 @@
 //   planta(C, i, j, cultura, estado, estagio)       -> canteiro do jogo (sprite da cultura no estado/estágio, como getSpriteName)
 //   previaVegetacao(nome)                           -> prévia do item vegetacao.<nome> do catálogo (catalogo-prev.js)
 //   { d3: true } em arvoreEspecie/toco/planta, e cruzadas(C, i, j, nomes): o mesmo desenho do jogo em placas cruzadas (3D, Sandbox)
+//   { d3: true } no bordo e no azevinho XL/XXL: árvore em caixas (arvores3d.json + arvores3d/<espécie>.json, pipeline/pz/arvores3d.py); sem o modelo = placas cruzadas
 // Estágios das árvores (NatureTrees.init): muda = 0/1, normal = 2/3 (tileset e_<esp>_1), JUMBO = 0/1, XL/XXL = 0 (ou 6).
 // Copa por estação (só as que perdem folha): primavera, verão, fim do verão, outono = ErosionSeason 1..4. Neve = sprite de neve (ErosionIceQueen).
 import { THREE, setCam, S, scene } from './engine.js';
@@ -26,6 +27,32 @@ export function cruzadas(C, i, j, nomes, o = {}) {
 // grupos de vegetação em pé que viram 3D (o resto é chão, parede, varal, lixo: segue o desenho chapado do jogo)
 export const VEG3D = new Set(['f_bushes_1', 'f_bushes_2', 'f_flowerbed_1', 'jardinagem', 'plantio_outros', 'vegetation_foliage_01', 'vegetation_ornamental_01', 'd_plants_1', 'tocos']);
 
+// árvore em "molde de caixas" (15/12, Bruno): só as espécies de CAIXAS, tamanho XL/XXL (o desenho grande mede e pinta as caixas).
+// Tronco = 1ª caixa (seleção e colisão só nele, num ladrilho: userData.copa nas outras, que a Sandbox não clica).
+export const CAIXAS = new Set(['redmaple', 'americanholly']);
+// índice leve (arvores3d.json: sprite -> {m, base, p}) + um pacote por espécie (arvores3d/<p>.json), baixado só quando a cena usa
+const A3D = new Map();
+function lerJSON(rel) {
+  if (A3D.has(rel)) return A3D.get(rel);
+  let r = null;
+  try { const x = new XMLHttpRequest(); x.open('GET', new URL(rel, import.meta.url).href, false); x.send(); r = x.status === 200 ? JSON.parse(x.responseText) : null; } catch (e) { r = null; }
+  A3D.set(rel, r); return r;
+}
+const TEX3D = new Map();
+export function caixas3d(C, i, j, spr) {
+  const d = lerJSON('./assets/tiles/arvores3d.json'), it = d && d.itens[spr], pac = it && lerJSON(`./assets/tiles/arvores3d/${it.p}.json`), m = pac && pac.modelos[it.m];
+  if (!m) return null;
+  let mat = TEX3D.get(it.m);
+  if (!mat) { const t = new THREE.TextureLoader().load(m.tex); t.colorSpace = THREE.SRGBColorSpace; mat = new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide }); TEX3D.set(it.m, mat); }
+  const g = new THREE.Group();
+  m.caixas.forEach(([w, h, p, x, y, z, faces], q) => {
+    const geo = new THREE.BoxGeometry(w, h, p).translate(x, y, z), uv = geo.attributes.uv;
+    faces.forEach(([u0, v0, u1, v1], f) => { for (let k = f * 4; k < f * 4 + 4; k++) uv.setXY(k, u0 + uv.getX(k) * (u1 - u0), v0 + uv.getY(k) * (v1 - v0)); });
+    const me = new THREE.Mesh(geo, mat); me.castShadow = true; me.userData.tile = spr; if (q) me.userData.copa = true; g.add(me);
+  });
+  g.rotation.y = it.base * Math.PI / 2; g.position.set(i, 0, j); C.G.add(g); return g;
+}
+
 // nomes dos sprites da árvore (base e camada de cima), na ordem de desenho
 export function spritesArvore(esp, o = {}) {
   const A = VEG.arvores[esp]; if (!A) throw new Error('vegetacao: espécie desconhecida: ' + esp);
@@ -39,7 +66,7 @@ export function spritesArvore(esp, o = {}) {
 }
 export function arvoreEspecie(C, i, j, esp, o = {}) {
   const ns = spritesArvore(esp, o).filter(hasTile);
-  if (o.d3) return [cruzadas(C, i, j, ns)];
+  if (o.d3) { const cx = CAIXAS.has(esp) && ns.length && caixas3d(C, i, j, ns[ns.length - 1]); return [cx || cruzadas(C, i, j, ns)]; }   // a copa (último desenho) dá o modelo
   return ns.map((n, q) => C.placa(n, i, j, { fz: .5 + q * .03 }));
 }
 export function toco(C, i, j, esp, o = {}) {
@@ -113,4 +140,15 @@ export function previaVegetacao(nome) {
   if (nome.startsWith('plantio_') && VEG.plantio[nome.slice(8)]) return previaPlantio(nome.slice(8));
   if (nome.startsWith('arvore_')) return previaArvore(nome.slice(7));
   return previaGrupo(nome);
+}
+
+// grupos que entram numa cena (Sandbox, 15/12): em pé (placas cruzadas) ou deitados no chão (folhas, rachadura, sujeira)
+const DEITADO = /^(d_floorleaves_1|d_streetcracks_1|overlay_grime_floor_01|blood_floor)$/;
+// feno, cerca viva e canteiro de flores enchem o ladrilho: caixa com o desenho projetado, como os móveis
+const BLOCO = (g, k) => (g === 'vegetation_farm_01' && k > 5 && k < 16) || g === 'f_flowerbed_1' || (g === 'vegetation_ornamental_01' && (k < 8 || (k > 9 && k < 22) || (k > 25 && k < 37) || (k > 40 && k < 44)));
+export function doGrupo(C, i, j, g, n, d3 = false) {   // n = nome do sprite
+  const k = VEG.grupos[g].sprites.findIndex(([s]) => s === n);
+  if (DEITADO.test(g)) { C.chao([n], 0, 0, 0, 0, { y: .02, decalque: 2 }); const m = C.G.children[C.G.children.length - 1]; m.position.set(i, 0, j); return m; }
+  if (BLOCO(g, k)) return C.obj(n, i, j, { w: 1, d: 1 });
+  return d3 && VEG3D.has(g) ? cruzadas(C, i, j, [n]) : C.placa(n, i, j, { fz: .3 });
 }

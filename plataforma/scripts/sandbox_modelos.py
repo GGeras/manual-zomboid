@@ -8,6 +8,7 @@ Bucket privado 'catalogo', pasta modelos/:
   itens/<Cat>.json          <- projeto/assets/pz/itens/<Cat>.js      (objetos: malha + textura)
   itens/_models.json        <- as malhas de models.js que o catálogo coloca numa cena (campo "cena")
   tiles/meta.json + <n>.png <- projeto/assets/tiles/ (desenhos do jogo)
+  tiles/vegetacao.json      <- assets/tiles/vegetacao.js (sprites do plantio por estado/estágio e das folhas, para a placa cruzada)
   tiles/moveis3d.json (índice: sprite -> modelo e pacote) + tiles/moveis3d/<família>.json (caixas e textura) <- assets/tiles/moveis3d.json
     (a Sandbox baixa só o pacote da família que a cena usa, não os ~15 MB)
   veiculos/_index.json, <car>.json, skins/<s>.png <- projeto/assets/pz/veiculos/ (+ roda.png do tex.js)
@@ -121,6 +122,7 @@ def arquivos():
             yield f'itens/{p.stem}-p{i}.json', p, 'application/json', lambda p=p, i=i: partes_itens(p)[i]
     yield 'itens/_models.json', ASSETS / 'pz' / 'models.js', 'application/json', models_json
     yield 'tiles/meta.json', ASSETS / 'tiles' / 'meta.js', 'application/json', True
+    yield 'tiles/vegetacao.json', ASSETS / 'tiles' / 'vegetacao.js', 'application/json', True   # plantio e folhas: estados/desenhos (modelos.ts vegetal)
     m3d = ASSETS / 'tiles' / 'moveis3d.json'
     yield 'tiles/moveis3d.json', m3d, 'application/json', lambda: moveis3d()['indice']
     for f in pacotes3d():

@@ -19,6 +19,19 @@
   - `canal/*`.
 - **Nunca edite** `projeto/pipeline/fatos.json`: ele é gerado por `validar.py --gerar`.
 
+### Divisão de serviços Jose × Bruno (Bruno, 15/12)
+**Regra: tarefa sem GPU = Jose. Tarefa com GPU (render) = Bruno**, que também sobe as próprias prévias à Central.
+
+| Quem | Serviço |
+|---|---|
+| **Jose** | **Internet pesada:** `git lfs pull` completo, downloads grandes, push dos lotes LFS |
+| **Jose** | **Lotes do catálogo:** gerar com `projeto/pipeline/pz/add_*.py` usando o `media/` do jogo no PC dele e dar push do LFS |
+| **Jose** | **Sem GPU:** `catalogo.py --gerar`, `checar_itens.py`, `validar.py` (+ `--gerar`), fatos e `info-validada/`, roteiros, voz, Central (`--pendencias`, `--resolver`, `--nichos`, `--ajustes3d`, `--vozes`, `--conferir`), aprovação, PRs de dados e docs, CHANGELOG, publicação nas redes |
+| **Bruno** | **GPU:** render de prévia e final; sobe as prévias à Central |
+| **Bruno** | **Código do catálogo:** commita só o código (scripts, ligação no `pz.js` e no `catalogo.py`) |
+
+**Passagem de um lote:** Jose roda o script e o `checar_itens.py`, lista os problemas de tamanho, eixo e apoio, dá push do LFS e avisa o Bruno com os ids prontos para render → Bruno liga ao `pz.js`/`catalogo.py`, renderiza e sobe as prévias → Jose aprova na Central.
+
 ## 3. Fluxo (branch → PR → main)
 **Regra de ouro: sempre atualizado** (`CLAUDE.md` seção 8): `git fetch` + `git pull`/merge da main antes de começar, antes de render/prévia/catálogo e antes de abrir ou mesclar PR.
 ```bash

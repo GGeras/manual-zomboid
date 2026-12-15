@@ -2,6 +2,7 @@
 
 Lições do teaser "Diário de sobrevivente" (v7 → final, 6 rodadas de ajuste). Ler antes de montar ou ajustar qualquer vídeo em 3D (câmera livre, 1ª pessoa, cinemático).
 **REGRA** = pedido do Jose. **POSSÍVEL REGRA** = aprendido nos ajustes; seguir, salvo pedido contrário.
+**Valem aqui também** (Bruno, 15/12), de `canal/qualidade-de-take.md`: luz que dirige o olhar (1), objeto apoiado pela base (2), ação com sentido lógico (3), **transição fluida entre ações (3a)** e os portões antes da prévia (6). No curta sem modal, a seção 4 vale para a legenda e os textos de tela.
 
 ## 1. Imagem — REGRA (Jose)
 1. **Causa antes do efeito.** Sangue, detrito ou dano só depois do que o causou. Nada surge do nada.

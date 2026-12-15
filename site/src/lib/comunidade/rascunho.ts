@@ -13,6 +13,10 @@ export function lerRascunho<T>(chave: string): T | null {
   } catch { return null }
 }
 export function apagarRascunho(chave: string) { try { localStorage.removeItem(PREFIXO + chave) } catch { /* nada */ } }
+/** todos de uma vez (a pessoa saiu da conta) */
+export function apagarRascunhos() {
+  try { for (const k of Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i))) if (k?.startsWith(PREFIXO)) localStorage.removeItem(k) } catch { /* nada */ }
+}
 
 /** Salva `valor` 600 ms depois da última mudança (vazio = apaga). Devolve quando salvou por último (para o aviso). */
 export function useRascunho<T>(chave: string, valor: T, vazio: (v: T) => boolean) {

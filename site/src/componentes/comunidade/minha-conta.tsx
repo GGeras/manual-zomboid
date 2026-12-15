@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { comunidadeAtiva } from '@/config/publico'
 import { mudar, sairLocal, useConta } from '@/lib/comunidade/local'
+import { EscolherFoto } from './perfil-social'
 
 const real = () => import('@/lib/comunidade/cliente-real')
 const CHAVE_PREVIA = 'mz-comunidade-v1'
@@ -42,6 +43,7 @@ export function MinhaConta({ usuario }: { usuario: string }) {
   return (
     <section aria-labelledby="conta-titulo" className="mt-6 rounded-2xl border border-borda bg-chao p-5">
       <h2 id="conta-titulo" className="text-lg font-extrabold">Sua conta</h2>
+      <div className="mt-4"><EscolherFoto /></div>
       <form onSubmit={salvar} className="mt-4 grid gap-3">
         <label className="grid gap-1.5 text-sm font-semibold text-osso-2">Nome de exibição
           <input value={n} maxLength={40} onChange={(e) => setNome(e.target.value)} className="campo !py-2.5" autoComplete="nickname" />
@@ -75,7 +77,7 @@ export function Selos({ selos }: { selos: { id: string; nome: string; dica: stri
   return (
     <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Selos">
       {selos.map((s) => (
-        <li key={s.id} title={s.dica} className="rounded-md px-2 py-0.5 font-mono text-[.66rem] font-extrabold uppercase tracking-wide" style={{ color: COR[s.id], background: `${COR[s.id]}14`, boxShadow: `inset 0 0 0 1px ${COR[s.id]}40` }}>{s.nome}</li>
+        <li key={s.id} title={s.dica} className="rounded-md px-2 py-0.5 font-mono text-[.7rem] font-extrabold uppercase tracking-wide" style={{ color: COR[s.id], background: `${COR[s.id]}14`, boxShadow: `inset 0 0 0 1px ${COR[s.id]}40` }}>{s.nome}</li>
       ))}
     </ul>
   )

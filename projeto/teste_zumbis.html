@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Teste — zumbis pelos trajes do jogo</title>
+<meta name="viewport" content="width=1080, height=1920">
+<link rel="stylesheet" href="./runtime/fonts.css"><link rel="stylesheet" href="./ep.css"></head>
+<body><div id="main" data-composition-id="main" data-width="1080" data-height="1920"><canvas id="gl" width="1080" height="1920"></canvas><div id="shade"></div></div>
+<!-- teste da frente zumbis-trajes: teste_zumbis.html?trajes=Police,Fireman,Nurse_F[&seed=3][&ry=0.5][&todas=1]
+     de projeto/: node pipeline/shot.mjs "teste_zumbis.html?trajes=Police,Fireman" out/zumbis_x.png 432 768 -->
+<script>window.EP = { pz: true, T: [0], END: 1, scenes: [{ at: 0 }], titles: [], extras() {} };
+  window.__ready = new Promise(r => { window.__pronto = r; });</script>
+<script type="module" src="./teste_zumbis.js"></script></body></html>

@@ -28,9 +28,9 @@ export function VistaTopico({ t, comentarios }: { t: Topico; comentarios: Return
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[.82rem] text-apagado">
               <ChipCategoria slug={t.categoria} />
               <Link href={`/comunidade/u/${t.autor.usuario}`} className="inline-flex items-center gap-2 font-semibold text-osso-2 hover:text-osso"><Avatar perfil={t.autor} tamanho={22} />{t.autor.usuario}</Link>
-              {t.autor.papel !== 'usuario' && <span className="rounded bg-vivo/15 px-1 font-mono text-[.6rem] font-extrabold uppercase text-vivo">{t.autor.papel === 'admin' ? 'canal' : 'mod'}</span>}
+              {t.autor.papel !== 'usuario' && <span className="rounded bg-vivo/15 px-1 font-mono text-[.7rem] font-extrabold uppercase text-vivo">{t.autor.papel === 'admin' ? 'canal' : 'mod'}</span>}
               <span aria-hidden>·</span><Tempo iso={t.criadoEm} />{t.editadoEm && <span className="italic">(editado)</span>}
-              {t.fixado && <span className="inline-flex items-center gap-1 font-mono text-[.66rem] font-extrabold uppercase text-alerta"><Pino className="size-3.5" />Fixado</span>}
+              {t.fixado && <span className="inline-flex items-center gap-1 font-mono text-[.7rem] font-extrabold uppercase text-alerta"><Pino className="size-3.5" />Fixado</span>}
             </div>
             <h1 id="titulo-topico" className="mt-3 text-[1.55rem] font-extrabold leading-tight tracking-tight text-pretty sm:text-[1.9rem]">{t.titulo}</h1>
             <div className="mt-3"><Etiquetas t={t} /></div>
