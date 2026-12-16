@@ -68,14 +68,14 @@ const CAMV = Math.PI / 4;              // de frente para a câmera
 // lugares (ladrilho do mapa)
 const TRAP = W(21, 26.5);                         // a armadilha de caixa na clareira
 const AGACHA = W(20.1, 26.0);                     // agachado junto da caixa, ao alcance da mão
-const OUTRO = W(21.9, 27.4);                      // o outro lado da caixa (fala 10)
+const OUTRO = W(21.9, 25.9);                      // o outro lado da caixa (fala 10)
 const PARADO = W(19.4, 25.3);                     // em pé na clareira, olhando a caixa
 const TRILHA = [W(20.4, 26.3), W(24.5, 25.4), W(30.5, 26.8), W(36, 29)];   // trilha para leste
 const MATA = W(25.4, 31.0);                       // mata fechada: bichos e armadilhas
-const GAIOLA = W(18.2, 30.6), AGAIOLA = W(17.2, 29.9);   // gaiola com o coelho morto; ele agachado ao lado
-const CLAREIRA = W(14.8, 28.2), ACOELHOS = W(17.0, 29.6);
+const GAIOLA = W(18.2, 30.6), AGAIOLA = W(17.4, 31.3);   // gaiola com o coelho morto; ele agachado ao lado
+const CLAREIRA = W(14.8, 28.2), ACOELHOS = W(14.0, 29.4);
 const DUAS = W(21.5, 28.1), ADUAS = W(19.8, 27.4);   // gravetos e ratoeira lado a lado (take 3)
-const AMATA = W(21.9, 28.3), FIM = W(21.6, 24.8);
+const AMATA = W(21.8, 30.5), FIM = W(21.6, 24.8);
 const CAM = (c, p, h, dx = 0, dz = 0, sy = .47) => camOn(c, p.x + dx, p.z + dz, h, sy);
 const mid = (a, b, k) => ({ x: lerp(a.x, b.x, sm(k)), z: lerp(a.z, b.z, sm(k)) });
 const ZOOM = (c, de, hDe, ate, hAte, lf, n = 24, d0 = 0) => { const k = clamp((lf - d0) / n); CAM(c, mid(de, ate, k), lerp(hDe, hAte, sm(k))); };
@@ -111,9 +111,10 @@ const atua = (lf, f, len, pos, ry, gestos = []) => { let m;
   ele(pos, ry, 's_idle', f * .8, { mix: m }); };
 // agachado mexendo (até o quadro `ate`), depois levanta e vira para a câmera com os gestos
 const mexe = (lf, f, len, pos, alvoObj, ate, gestos = []) => atua(lf, f, len, pos, giro(para(pos, alvoObj), CAMV, (lf - ate) / 12), [[0, 's_lootlow', true, ate + 6], ...gestos]);
-// plano: [[quadro, alvo, altura inicial, altura final]] — o último plano cujo quadro já passou vale (corte na palavra, aproximação lenta)
+// plano: [[quadro, alvo, altura inicial, altura final]] (+1,5 m: a cabeça não entra no título); o assunto citado pela seta também fica acima da modal — o último plano cujo quadro já passou vale (corte na palavra, aproximação lenta)
 const plano = (c, lf, len, ...ps) => { let k = 0; ps.forEach((q, i) => { if (lf >= q[0]) k = i; }); const [t0, a, h0, h1] = ps[k], t1 = ps[k + 1] ? ps[k + 1][0] : len;
-  camOn(c, a.x, a.z, lerp(h0, h1, sm((lf - t0) / Math.max(1, t1 - t0))), .47); pesAcimaModais(); };
+  camOn(c, a.x, a.z, 1.5 + lerp(h0, h1, sm((lf - t0) / Math.max(1, t1 - t0))), .45); pesAcimaModais(); if (FOCO && UID[FOCO]?.visible) pesAcimaModais(UID[FOCO], 1240); };
+let FOCO = null;   // assunto do take, sempre acima da faixa das modais
 const entre = (a, b, k = .5) => ({ x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) });
 // seta no item citado: [[quadro, uid]] (depois da câmera ajustada)
 const aponta = (lf, ...passos) => { let o, t = 0; passos.forEach(([t0, u]) => { if (lf >= t0) { o = u && UID[u]; t = t0; } }); seta(o || null, lf - t); };
@@ -121,10 +122,10 @@ const anda = (pts, lf, ate, f) => { const q = rota(pts.map(p => [p.x, p.z]), Mat
 
 const TOMADAS = [
   // 0 gancho: parado junto da caixa com isca, de frente; dá de ombros em "não pega", limpa o suor em "perde"
-  (lf, f, len, c) => { const w = x => na(0, x, len); manha(f); so('e1', 'e1c'); atua(lf, f, len, PARADO, CAMV, [[w('não pega'), 's_emoteshrug'], [w('E ainda'), 's_emotewipebrow']]);
+  (lf, f, len, c) => { const w = x => na(0, x, len); FOCO = 'e1'; manha(f); so('e1', 'e1c'); atua(lf, f, len, PARADO, CAMV, [[w('não pega'), 's_emoteshrug'], [w('E ainda'), 's_emotewipebrow']]);
     plano(c, lf, len, [0, entre(PARADO, TRAP), 6.6, 5.8], [w('E ainda'), entre(PARADO, TRAP, .75), 4.6, 4.3]); aponta(lf, [w('Armadilha'), 'e1'], [w('a isca'), 'e1c']); },
   // 1 põe a isca agachado; em "vai embora" levanta e acena; em "sorteia" confirma
-  (lf, f, len, c) => { const w = x => na(1, x, len); manha(f); so('e1', 'e1c'); mexe(lf, f, len, AGACHA, TRAP, w('vai embora') - 6, [[w('vai embora') + 6, 's_emotewavehi'], [w('ela sorteia'), 's_emoteyes']]);
+  (lf, f, len, c) => { const w = x => na(1, x, len); FOCO = 'e1'; manha(f); so('e1', 'e1c'); mexe(lf, f, len, AGACHA, TRAP, w('vai embora') - 6, [[w('vai embora') + 6, 's_emotewavehi'], [w('ela sorteia'), 's_emoteyes']]);
     plano(c, lf, len, [0, entre(AGACHA, TRAP), 4.4, 4.0], [w('vai embora'), entre(AGACHA, TRAP, .3), 5.6, 5.2]); aponta(lf, [w('a isca'), 'e1c'], [w('vai embora'), null]); },
   // 2 anda pela trilha com a faixa da distância (vermelha → verde no "oitenta"); para de frente; a câmera acompanha
   (lf, f, len, c) => { const w = x => na(2, x, len), v = w('oitenta') + 10; manha(f); so('e1', 'e1c', 'e2', 'e3'); const q = anda(TRILHA, lf, v, f);
@@ -132,37 +133,37 @@ const TOMADAS = [
     faixa(TRAP, q, lf >= w('oitenta') ? '#3fae5a' : '#e0263f');
     plano(c, lf, len, [0, entre(TRAP, q, .72), 6.4, 8], [w('oitenta'), entre(TRAP, q, .85), 7.2, 6.6], [w('Um quadrado'), q, 4.8, 4.4]); aponta(lf, [w('Caixa'), 'e1'], [w('gaiola'), 'e2'], [w('laço'), 'e3'], [w('as que'), null]); },
   // 3 gravetos e ratoeira, ele de frente entre as duas; indeciso em "trinta", confirma em "quinze"
-  (lf, f, len, c) => { const w = x => na(3, x, len); manha(f); so('e4', 'e5'); atua(lf, f, len, ADUAS, CAMV, [[w('pede trinta'), 's_emoteundecided'], [w('quinze'), 's_emoteyes']]);
+  (lf, f, len, c) => { const w = x => na(3, x, len); FOCO = 'e5'; manha(f); so('e4', 'e5'); atua(lf, f, len, ADUAS, CAMV, [[w('pede trinta'), 's_emoteundecided'], [w('quinze'), 's_emoteyes']]);
     plano(c, lf, len, [0, entre(ADUAS, W(19.2, 28.2)), 5.6, 5.0], [w('E a ratoeira'), entre(ADUAS, W(20.4, 28.5)), 4.8, 4.4]); aponta(lf, [w('gravetos'), 'e4'], [w('E a ratoeira'), 'e5']); },
   // 4 volta andando; em "nem sorteia" para: mão de parar, não, e dá de ombros em "online"
   (lf, f, len, c) => { const w = x => na(4, x, len), v = w('ela nem'); manha(f, .8); so('e1', 'e1c'); const q = anda([W(25.4, 25.7), W(21.6, 25.2)], lf, v, f);
     if (!q.parou) ele(q, q.ry, 's_walk', lf); else atua(lf, f, len, q, giro(q.ry, CAMV, (lf - v) / 12), [[v + 2, 's_emotestop'], [w('sorteia'), 's_emoteno'], [w('online'), 's_emoteshrug']]);
-    plano(c, lf, len, [0, entre(q, TRAP, .35), 5.6, 5.0], [w('E jogando'), q, 4.4, 4.1]); aponta(lf, [v, 'e1'], [w('E jogando'), null]); },
+    plano(c, lf, len, [0, entre(q, TRAP, .1), 5.6, 5.0], [w('E jogando'), q, 4.4, 4.1]); aponta(lf, [v, 'e1'], [w('E jogando'), null]); },
   // 5 (corte, passa o tempo) a isca sumiu: agachado olhando; em "com você" levanta e dá de ombros
-  (lf, f, len, c) => { const w = x => na(5, x, len); manha(f); so('e1'); mexe(lf, f, len, AGACHA, TRAP, w('com você') - 8, [[w('com você') + 4, 's_emoteshrug']]);
+  (lf, f, len, c) => { const w = x => na(5, x, len); FOCO = 'e1'; manha(f); so('e1'); mexe(lf, f, len, AGACHA, TRAP, w('com você') - 8, [[w('com você') + 4, 's_emoteshrug']]);
     plano(c, lf, len, [0, entre(AGACHA, TRAP, .7), 4.2, 3.8], [w('A cada'), entre(AGACHA, TRAP), 5.0, 4.6]); aponta(lf, [w('a isca'), 'e1']); },
   // 6 62%: limpa o suor, polegar para baixo em "sessenta"
-  (lf, f, len, c) => { const w = x => na(6, x, len); manha(f); so('e1'); atua(lf, f, len, AGACHA, CAMV, [[w('chance'), 's_emotewipebrow'], [w('sessenta'), 's_emotethumbsdown']]);
+  (lf, f, len, c) => { const w = x => na(6, x, len); FOCO = 'e1'; manha(f); so('e1'); atua(lf, f, len, AGACHA, CAMV, [[w('chance'), 's_emotewipebrow'], [w('sessenta'), 's_emotethumbsdown']]);
     plano(c, lf, len, [0, entre(AGACHA, TRAP), 4.6, 5.0], [w('passa de'), AGACHA, 4.3, 4.0]); aponta(lf, [w('caixa'), 'e1'], [w('a chance'), null]); },
   // 7 mata: bichos vivos; ele de frente atrás deles: confirma nos vivos, nega nos mortos
-  (lf, f, len, c) => { const w = x => na(7, x, len); manha(f, .4); so('mata'); atua(lf, f, len, AMATA, CAMV, [[w('podem'), 's_emoteyes'], [w('sempre'), 's_emotethumbsdown']]);
+  (lf, f, len, c) => { const w = x => na(7, x, len); FOCO = 'b1'; manha(f, .4); so('mata'); atua(lf, f, len, AMATA, CAMV, [[w('podem'), 's_emoteyes'], [w('sempre'), 's_emotethumbsdown']]);
     plano(c, lf, len, [0, entre(AMATA, W(23.0, 29.6), .6), 5.4, 4.6], [w('Esquilo'), entre(AMATA, W(23.6, 30.9), .65), 5.0, 4.6]);
     aponta(lf, [w('Coelho'), 'b1'], [w('guaxinim'), 'b2'], [w('rato'), 'b3'], [w('Esquilo'), 'b4']); },
   // 8 agachado junto da gaiola; em "demorou" levanta de frente e nega
-  (lf, f, len, c) => { const w = x => na(8, x, len); manha(f, .8); so('morto'); mexe(lf, f, len, AGAIOLA, GAIOLA, w('Você demorou') - 4, [[w('Ele pode'), 's_emoteno']]);
+  (lf, f, len, c) => { const w = x => na(8, x, len); FOCO = 'd2'; manha(f, .8); so('morto'); mexe(lf, f, len, AGAIOLA, GAIOLA, w('Você demorou') - 4, [[w('Ele pode'), 's_emoteno']]);
     plano(c, lf, len, [0, entre(AGAIOLA, GAIOLA, .6), 4.8, 4.3], [w('Você demorou'), entre(AGAIOLA, GAIOLA, .35), 4.2, 3.9]); aponta(lf, [w('Vivo'), 'd2']); },
   // 9 coelhos na clareira; palmas em "de três a sete"
-  (lf, f, len, c) => { const w = x => na(9, x, len); manha(f); so('clareira'); atua(lf, f, len, ACOELHOS, CAMV, [[w('vale mais'), 's_emoteyes'], [w('de três'), 's_emoteclap']]);
+  (lf, f, len, c) => { const w = x => na(9, x, len); FOCO = 'c1'; manha(f); so('clareira'); atua(lf, f, len, ACOELHOS, CAMV, [[w('vale mais'), 's_emoteyes'], [w('de três'), 's_emoteclap']]);
     plano(c, lf, len, [0, entre(ACOELHOS, CLAREIRA, .55), 5.6, 5.0], [w('uma coelha'), entre(ACOELHOS, CLAREIRA, .7), 4.4, 4.0]); aponta(lf, [w('uma coelha'), 'c1'], [w('filhotes'), null]); },
   // 10 (corte) do outro lado: repõe a cenoura; joinha em "Coloque"
-  (lf, f, len, c) => { const w = x => na(10, x, len); manha(f); so('e1', 'e1c'); mexe(lf, f, len, OUTRO, TRAP, w('antes') - 4, [[w('antes') + 8, 's_thumbsup']]);
+  (lf, f, len, c) => { const w = x => na(10, x, len); FOCO = 'e1'; manha(f); so('e1', 'e1c'); mexe(lf, f, len, OUTRO, TRAP, w('antes') - 4, [[w('antes') + 8, 's_thumbsup']]);
     plano(c, lf, len, [0, entre(OUTRO, TRAP), 4.4, 4.0], [w('Coloque'), entre(OUTRO, TRAP, .4), 4.8, 4.5]); aponta(lf, [w('A isca'), 'e1c']); },
   // 11 resumindo: sai andando e para de frente em "isca nova"; confirma e bate palmas
   (lf, f, len, c) => { const w = x => na(11, x, len), v = w('isca nova'); manha(f); so('e1', 'e1c', 'e2', 'e3'); const q = anda(TRILHA, lf, v, f);
     if (!q.parou) ele(q, q.ry, 's_walk', lf); else atua(lf, f, len, q, giro(q.ry, CAMV, (lf - v) / 12), [[v + 4, 's_emoteyes'], [w('ronda'), 's_emoteclap']]);
-    plano(c, lf, len, [0, entre(TRAP, q, .65), 6.6, 7.4], [v, q, 4.8, 4.4]); aponta(lf, [w('caixa'), 'e1'], [w('gaiola'), 'e2'], [w('laço'), 'e3'], [w('a oitenta'), null]); },
+    plano(c, lf, len, [0, entre(TRAP, q, .9), 6.6, 7.4], [v, q, 4.8, 4.4]); aponta(lf, [w('caixa'), 'e1'], [w('gaiola'), 'e2'], [w('laço'), 'e3'], [w('a oitenta'), null]); },
   // 12 chamada: acena e faz joinha
   (lf, f, len, c) => { const w = x => na(12, x, len); manha(f); so('e1', 'e1c'); atua(lf, f, len, FIM, CAMV, [[2, 's_emotewavehi'], [w('quintal') - 8, 's_thumbsup']]);
     plano(c, lf, len, [0, FIM, 4.6, 5.2]); },
 ];
-run(TOMADAS.map(fn => (lf, f, len, c) => { mundo(f); fn(lf, f, len, c); }));
+run(TOMADAS.map(fn => (lf, f, len, c) => { mundo(f); FOCO = null; fn(lf, f, len, c); }));
