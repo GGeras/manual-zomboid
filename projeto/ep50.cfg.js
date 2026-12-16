@@ -121,7 +121,7 @@ window.EP = {
     esconde(b11, fr(12, 0));
     // 12: regra prática
     const b12 = bloco(12, { n: COURO, titulo: 'REGRA PRÁTICA', cor: V, at: na(12, 'suporte') }, [{ cel: [
-      { icone: OK, lab: 'EM CASA', val: 'SECA', cor: V, borda: V, at: na(12, 'suporte') + 4 }, { icone: XIS, lab: 'NA NEVE', val: 'NÃO SECA', cor: R, at: na(12, 'neve') }] },
+      { icone: OK, lab: 'EM CASA', val: 'SECA', cor: V, borda: V, at: na(12, 'suporte') + 4 }, { icone: XIS, lab: 'NA NEVE', val: 'NÃO SECA', cor: R, at: na(12, 'nada') }] },
       { frase: 'SUPORTE DENTRO DE CASA', cor: V, at: na(12, 'onde') }]);
     esconde(b12, fr(13, 0));
     // 13: chamada, sem modal
