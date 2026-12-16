@@ -80,7 +80,7 @@ const NO_MUNDO = (nome, k, cima, frente, cabo, bocal) => { const m = PZ.itemMode
   m.traverse(o => { if (o.isMesh) o.castShadow = true; }); return { g, k, cima, frente, cabo, bocal }; };
 const OBJ_M = {
   radio: NO_MUNDO('walkietalkieusarmy', 1.35, V(-1, 0, 0), V(0, 1, 0), V(.052, .014, -.003), V(-.03, .028, -.003)),
-  megafone: NO_MUNDO('megaphone', 2.4, V(-1, 0, 0), V(0, 0, 1), V(.012, .02, .003), V(-.031, .03, -.056)),
+  megafone: NO_MUNDO('megaphone', 2.4, V(-1, 0, 0), V(0, 0, 1), V(.045, .02, .003), V(-.031, .03, -.056)),
   // 00:48 (rascunho 5): prancheta (face +y, prendedor em +z) e lápis (ponta em −x), medidos na malha do jogo
   prancheta: NO_MUNDO('clipboard', 2.7, V(0, 0, 1), V(0, 1, 0), V(-.036, .003, -.012), V(0, .005, 0)),
   lapis: NO_MUNDO('pencil', 1.1, V(1, 0, 0), V(0, 1, 0), V(-.1, .0085, 0), V(-.123, .0085, 0)) };
@@ -165,7 +165,7 @@ const T = {}; const linha = () => { if (T.ok) return T; PL.planos.forEach((p, i)
   T.troca1 = T.f16 + 1; T.troca2 = T.f21 + 1;
   T.GIROS = [[T.gira, 44, 'chap', 7], [T.desvira, 16, 'normal', 2], [T.troca1, 16, 'briga', 2], [T.troca2, 16, 'normal', 2]];   // [início, quadros, roupa, voltas]
   T.bravo = T.vinh; T.olhaCam = T.vinh + 16; T.puxa = T.vinh + 24; T.solta = T.vinh + 40; T.fecha = T.vinh + 50;   // 00:43: encara bravo → puxa a vinheta
-  T.lente = T.f24 + 235;   // rascunho 10: depois de f25 ("deixa que eu dou")   // rascunho 8: o soco vem depois do pedido de like (fala f24 inteira)
+  T.lente = T.f24 + 254;   // rascunho 10: depois de f25 ("deixa que eu dou")   // rascunho 8: o soco vem depois do pedido de like (fala f24 inteira)
   T.arma = T.lente - 20; T.soco = T.lente - 3; return T; };   // soco na lente: carrega (arma) → solta (soco) → bate em lente + 6
 const ZCLIP = { walk: PZ.clipLen('z_walk'), fall: PZ.clipLen('z_shovefall'), up: PZ.clipLen('z_getup') };
 const um = (nome, ini, vel = 1) => f => { const n = PZ.clipLen(nome), q = (f - ini) * vel; return q < n - 1 ? [nome, q, false] : ['s_idle', q - n, true]; };
@@ -306,7 +306,7 @@ const seguraObj = (h, f, X, Y, Zf) => { Object.values(OBJ_M).forEach(o => { o.g.
   for (const [nome, L, a, b] of SEGURA()) { if (f < a || f >= b) continue; const O = OBJ_M[nome], w = janela(f, a, b, 7), dentro = L === 'L' ? X : X.clone().negate();
     const boca = wp(B.Bip01_Head).addScaledVector(Y, .05).addScaledVector(Zf, .1);
     const D = nome === 'radio' ? poseObj(O, O.bocal, boca.clone().addScaledVector(Zf, .04).addScaledVector(Y, -.02).addScaledVector(dentro, -.01), Y, Zf.clone().negate())
-      : poseObj(O, O.bocal, boca.clone().addScaledVector(Zf, .015), Y, Zf.clone().addScaledVector(Y, .12));
+      : poseObj(O, O.bocal, boca.clone().addScaledVector(Zf, .015), Y, Zf.clone().multiplyScalar(.55).addScaledVector(dentro, -.85).addScaledVector(Y, .1).normalize());   // rascunho 11 (00:51): boca do megafone de lado, rosto livre
     const G = O.cabo.clone().multiplyScalar(O.k).applyQuaternion(D.q).add(D.p);
     const A = maoAlvo(L, G, O.cima.clone().applyQuaternion(D.q), dentro);
     pegaMao(h, L, A, Y.clone().negate().addScaledVector(dentro, -.35).addScaledVector(Zf, -.45), w);   // cotovelo baixo, junto do corpo
@@ -600,7 +600,7 @@ const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.
   // zumbi primeiro: a marreta mira a cabeça dele neste quadro
   const z = zumbi(f); if (z) { ZB.g.scale.set(1 / Math.sqrt(z[4]), z[4], 1 / Math.sqrt(z[4])); pose(ZB, { x: z[0], z: z[1], ry: z[2], clip: z[3] }); PZ.apoiar(ZB, 0); ZB.g.visible = true; }
   else if (f >= t.f16) { ZB.g.scale.set(PRENSA[0], PRENSA[1], PRENSA[2]); pose(ZB, { x: 1.05, z: -2.2, ry: -.42 + PRENSA[4], clip: ['z_getup', PRENSA[3], false] }); PZ.apoiar(ZB, 0);
-    ZB.g.updateMatrixWorld(true); ZB.g.position.add(V(1.05, .48, -2.12).sub(wp(ZB.pz.bones.Bip01_Head))); ZB.g.visible = true; }   // a cabeça amassada sai em cima, na quina da frente   // o corpo do jogo dentro do bloco, braços e cabeça pra fora
+    ZB.g.updateMatrixWorld(true); ZB.g.position.add(V(1.05, .48, -2.12).sub(wp(ZB.pz.bones.Bip01_Head))); { const q = (f - t.f16) / 9; ZB.g.position.y += q < 1 ? 7 * (1 - q * q) : mola((f - t.f16 - 9), .12, 1.3, 3); }   // rascunho 11 (00:50): o bloco cai do céu no começo do take ZB.g.visible = true; }   // a cabeça amassada sai em cima, na quina da frente   // o corpo do jogo dentro do bloco, braços e cabeça pra fora
   else ZB.g.visible = false;
   const [px, pz] = posS(f), cs = corpoS(f); S.g.scale.set(cs.sx, cs.sy, cs.sx);
   veste(roupa(f));

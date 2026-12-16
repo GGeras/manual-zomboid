@@ -16,7 +16,7 @@ g = lambda quadro: round(quadro / F + AT, 3)
 DESCE, POUSA = C['f03'] + 6, C['f03'] + 22
 ZENTRA, ZPARA = C['f08'] + 4, C['f08'] + 60
 GIRA = C['chap1'] + 2; POP = GIRA + 44; CONTATO = POP + 20; BATE = CONTATO - 6; RISO = CONTATO + 28; DESVIRA = RISO + 146   # Chapolin (Jose 16/12)
-LEVANTA = C['f15'] + 6; LENTE = C['f24'] + 235   # = epsite.js linha()
+LEVANTA = C['f15'] + 6; LENTE = C['f24'] + 254   # = epsite.js linha()
 VINH = C['vinh']; PUXA = VINH + 24; SOLTA = VINH + 40; FECHA = VINH + 50; ARMA = LENTE - 20; SOCO = LENTE - 3   # rascunho 4 (= epsite.js)
 SACA = [C['f16'] + 8, C['f18']]; TROCA = [C['f16'] + 1, C['f21'] + 1]
 
@@ -56,6 +56,9 @@ SONS = [('Ambiente e Clima/ambientInsideWind.ogg', 0, -12, END, 0, True)]   # fu
 SONS += [('Combate/batSwing.wav', 0, -9, None, 0, False, 'asetrate=48000*.6,aresample=48000'),   # gancho: a câmera voa até ele
          ('Portas e Janelas/thump2.wav', g(9), -7, None, 0, False, 'highpass=f=300'),
          ('Zumbis/zombierand2.wav', 0, -13, None, 0, False, 'afade=t=out:st=0.6:d=0.4')]   # rascunho 9: rosnado no 1º quadro   # chega no rosto
+SONS += [('Portas e Janelas/thump1.wav', g(C['f16'] + 9), -8, None, 0, False, 'lowpass=f=900'),   # rascunho 11: o bloco do zumbi cai do céu
+         ('Combate/batSwing.wav', g(C['f16']), -13, None, 0, False, 'asetrate=48000*.55,aresample=48000')]
+SONS += [('audio/site/opa-meme.mp3', 0, -6, None, 0, False, "volume='1-0.7*min(t/1.4\\,1)':eval=frame")]   # rascunho 11 (Jose): meme no 1º quadro, começa mais alto e abaixa sob a voz
 SONS += [('Combate/batSwing.wav', g(DESCE + 4), -8, None, 0, False, 'asetrate=48000*.7,aresample=48000'),   # o telão cai do alto
          (TS('apito_desce'), g(DESCE), -12, None, 0, False), (TS('boing'), g(POUSA + 1), -11, None, 0, False),
          ('Jogo B42/object_barricade_metal_place_01.ogg', g(POUSA), -6, None, 0, False),

@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 16/12 especial site rascunho 11: bloco do zumbi cai do céu (00:50), megafone de lado (00:51), meme "Baixa a mão monark kkkkjota" (00:57), soco no "dou!", áudio opa-meme no início, legenda com tempo medido por palavra e 1 linha mais curta.
 - 2026-12-16 · bruno (Claude) · EP50: final aprovado pelo Bruno; roteiro `final`
 - 2026-12-16 · bruno (Claude) · EP50 final: voz ElevenLabs; correção em `build.py`/`post.py` (a voz usa o `OFF` do cfg e não mais 1,3 s fixo, entrava 0,7 s antes da imagem); 19 sons por fala; capa v5 (`referencias/capas/finais/ep50.jpg`, cena 50 em `capa3d.js`); roteiro `aprovado` a pedido do Bruno; `render_par.py` passa a respeitar a `cauda` do cfg (cortava o fim); release em rascunho `ep50-final`
 - 2026-12-16 · bruno (Claude) · EP50 revisão 4: modais e cortes presos às pausas medidas na voz (`pipeline/ancoras.py` → `epNN.voz.js`, gerado pelo build; `--tempos` gera o `nNN.tempos.txt` da voz final), cortes de aproximação na palavra, suportes na ordem pequeno/médio/grande, pilha de lenha inteira (`camping_01_33` + `32`; o `patioAbate` segue com as duas frentes, corrigido só no episódio).
