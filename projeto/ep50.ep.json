@@ -16,7 +16,7 @@
    -30,
    {
     "ate": {
-     "c": 6,
+     "c": 1,
      "dt": 4.0
     },
     "fin": 0.5,
@@ -26,7 +26,7 @@
  ],
  "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
  "capa": {
-  "t": 14.8,
+  "t": 10.0,
   "zoom": 1.15,
   "pos": "50% 50%",
   "tint": "rgba(0,0,0,.15)",
@@ -36,31 +36,31 @@
     "osso"
    ],
    [
-    "SECANDO?",
+    "NA NEVE?",
     "osso"
    ],
    [
-    "10 °C = 28 DIAS",
-    "vermelho"
+    "SECA EM CASA",
+    "verde"
    ]
   ],
   "gancho": {
    "tipo": "selo",
-   "texto": "20 °C = 7 DIAS",
-   "cor": "#8fe04a"
+   "texto": "RUA 0 °C = NUNCA",
+   "cor": "#e0263f"
   }
  },
  "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
  "post": {
-  "titulo": "Quanto tempo o couro leva pra secar no Project Zomboid (B42)",
-  "gancho": "Dez graus não é metade do calor: pro couro, é quatro vezes a espera.",
+  "titulo": "Onde secar o couro no Project Zomboid (B42)",
+  "gancho": "A zero grau, couro na rua nunca seca. Dentro de casa, em menos de uma semana.",
   "pontos": [
-   "Todo couro curtido vai molhado pro Suporte para Secagem de Couro",
-   "20 °C ou mais: seca em 7 dias de jogo",
-   "10 °C: 28 dias",
-   "0 °C ou menos: não seca"
+   "Todo couro curtido sai molhado do preparo",
+   "20 °C ou mais: 7 dias · 10 °C: 28 dias · 0 °C: não seca",
+   "Com energia da cidade, todo cômodo fica a 22 °C",
+   "Gerador não aquece; longe, vale a temperatura da rua"
   ],
-  "pergunta": "Quanto tempo seu couro ficou no suporte?",
+  "pergunta": "Onde você pendura seu couro?",
   "tags": [
    "projectzomboid",
    "b42",
@@ -68,10 +68,32 @@
    "sobrevivencia"
   ]
  },
- "roteiro": "Dez graus não é metade do calor. Pro couro, é quatro vezes a espera. Todo couro curtido vai molhado pro suporte. Com vinte graus ou mais, seca em sete dias de jogo. Com dez graus, não dobra. São vinte e oito dias. Com zero grau ou menos, não seca. Então seque o couro com vinte graus ou mais. Quanto tempo seu couro ficou no suporte? Manda pra quem curte couro.",
+ "roteiro": "A zero grau, couro pendurado na rua não seca. Dentro de casa, pode secar em menos de uma semana.\n\nCouro vira mochila, jaqueta e luva. Mas a pele tratada, que o jogo chama de couro curtido, sai molhada e ainda não serve. Pra secar, pendure num suporte de secagem. São três tamanhos, um pra cada tamanho de couro. Quem manda no tempo é a temperatura. Com vinte graus ou mais, seca em sete dias de jogo. Com dez graus, vinte e oito dias: metade do calor, quatro vezes a espera. E a zero grau, não seca.\n\nAgora o truque: enquanto a cidade tem energia, todo cômodo fica a vinte e dois graus. Mesmo com neve lá fora. Então monte o suporte dentro de casa. Lá, o couro seca em menos de sete dias, no verão ou no inverno. Quando a energia da cidade acaba, a casa esfria. E gerador não resolve: ele liga aparelho, mas não aquece o ar. Mesmo assim, dentro ganha. Com zero grau na rua, o cômodo fica perto de dez. Demora, mas seca.\n\nLá fora ainda tem a chuva. Ela para a contagem, mas não apaga os dias que já passaram. Só que o couro precisa perder essa água antes. A vinte graus, pode levar quase uma hora e meia de jogo pra voltar a contar.\n\nE um detalhe: os vinte e dois graus só valem com você por perto. Longe, o jogo usa a temperatura da rua. Resumindo: suporte dentro da casa onde você mora, e nada de deixar couro na neve. Manda pra quem pendura couro na neve.",
  "fatos": [
   "cou-secar",
   "cou-estacoes",
-  "cou-secar-prazo"
+  "cou-secar-prazo",
+  "cou-secar-comodo",
+  "cou-secar-chuva",
+  "cou-secar-longe",
+  "cou-mochila",
+  "cou-jaqueta",
+  "cou-luvas-calca"
+ ],
+ "pausas": [
+  1.1,
+  0.75,
+  0.75,
+  0.75,
+  1.1,
+  0.75,
+  0.75,
+  0.75,
+  1.1,
+  0.75,
+  1.1,
+  0.75,
+  0.75,
+  0.6
  ]
 }
