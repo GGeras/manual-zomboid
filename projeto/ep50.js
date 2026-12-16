@@ -28,8 +28,8 @@ const suporte = (c, tam, i, j) => { const o = { vazio: c.junto(BASE[tam], i, j) 
   o.ver = est => ['vazio', 'molhado', 'seco'].forEach(e => { o[e].visible = e === est; }); o.ver('vazio'); return o; };
 // o suporte vazio que o patioAbate já põe no mesmo lugar sai só neste episódio (o cenário não muda)
 C.G.children.filter(o => o.userData.tile === CF(74)).forEach(o => { o.visible = false; });
-const SUP = suporte(C, 'P', -3, JS.suporte), SUP_M = suporte(C, 'M', -1.8, JS.suporte + 1.2), SUP_G = suporte(C, 'G', -1.6, JS.suporte - 2.5);
-const CT = W(-2, 8.2);   // centro dos três suportes (enquadramento aberto)
+const SUP = suporte(C, 'P', -3, JS.suporte), SUP_M = suporte(C, 'M', -3.7, JS.suporte + 1.8), SUP_G = suporte(C, 'G', -1.6, JS.suporte - 2.5);
+const CT = W(-2.4, 8.7);   // centro dos três suportes (enquadramento aberto)
 // suporte dentro de casa (posição em ladrilhos do cômodo)
 const DI = 1.6, DJ = 1.4;
 const SUP_I = suporte(KC, 'P', DI, DJ);
