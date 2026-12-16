@@ -49,7 +49,7 @@ Texto curto, 1 ideia por story. Print real do site (celular) onde ajuda a entend
 | Discord | https://discord.gg/gxsn9SYPFu |
 | jogo | https://projectzomboid.com |
 
-- Bio do perfil: link do **site** (ele já leva a Discord, Comunidade e tudo). Destaques reforçam.
+- Bio do perfil: texto e link em `canal/modelo-descricoes.md` ("Bio dos perfis"). Destaques reforçam.
 - A Central interna (revisão de vídeos) **não** vai para o público.
 
 ## 6. Manutenção
