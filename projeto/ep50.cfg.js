@@ -66,7 +66,7 @@ window.EP = {
       { frase: 'MAS SAI MOLHADO: SEQUE ANTES', cor: A, at: na(1, 'molhada') }]);
     esconde(b1, fr(2, 0));
     // 2 (B): os três tamanhos do suporte, um por vez, com o desenho de cada um
-    const sup = (t, h) => `<img src="./assets/ep50/suporte_${t}.png" style="height:${h}px;display:block;margin:0 auto">`;
+    const sup = (t, h) => `<img src="./assets/ep50/suporte_${t}.png" style="height:${h}px;display:block;margin:0 auto;filter:brightness(1.8)">`;
     const b2 = bloco(2, { n: COURO, titulo: 'SUPORTE PARA SECAGEM', at: na(2, 'suporte') }, [{ cel: [
       { icone: sup('p', 40), lab: 'PEQUENO', at: na(2, 'três') }, { icone: sup('m', 48), lab: 'MÉDIO', at: na(2, 'três') + 14 }, { icone: sup('g', 56), lab: 'GRANDE', at: na(2, 'um pra') }] },
       { frase: 'UM PARA CADA TAMANHO DE COURO', at: na(2, 'um pra') + 8 }]);
@@ -88,7 +88,7 @@ window.EP = {
       { icone: OK, lab: 'CÔMODO 22 °C', val: 'SECA', cor: V, borda: V, at: na(5, 'vinte e dois') }] }]);
     esconde(b5, fr(6, 0));
     // 6 (B): dentro de casa, menos de 7 dias
-    const b6 = bloco(6, { n: RELOGIO, titulo: 'DENTRO DE CASA', at: na(6, 'Lá') }, [{ barra: [[7, V, 'MENOS DE 7'], [ESC - 7, 'transparent', '']], rot: 'SECA', at: na(6, 'menos de sete') }, { cel: [
+    const b6 = bloco(6, { n: RELOGIO, titulo: 'DENTRO DE CASA', at: na(6, 'Lá') }, [{ barra: [[7, V, '< 7'], [ESC - 7, 'transparent', '']], rot: 'SECA', at: na(6, 'menos de sete') }, { cel: [
       { n: QUENTE, lab: 'VERÃO', val: '22 °C', cor: V, at: na(6, 'verão') }, { n: FRIO, lab: 'INVERNO', val: '22 °C', cor: V, at: na(6, 'inverno') }] }]);
     esconde(b6, fr(7, 0));
     // 7 (B): energia da cidade 22 °C ✓ · gerador ✕

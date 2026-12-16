@@ -28,7 +28,8 @@ const suporte = (c, tam, i, j) => { const o = { vazio: c.junto(BASE[tam], i, j) 
   o.ver = est => ['vazio', 'molhado', 'seco'].forEach(e => { o[e].visible = e === est; }); o.ver('vazio'); return o; };
 // o suporte vazio que o patioAbate já põe no mesmo lugar sai só neste episódio (o cenário não muda)
 C.G.children.filter(o => o.userData.tile === CF(74)).forEach(o => { o.visible = false; });
-const SUP = suporte(C, 'P', -3, JS.suporte), SUP_M = suporte(C, 'M', -3.5, JS.suporte + 1.7), SUP_G = suporte(C, 'G', -3.5, JS.suporte - 3.9);
+const SUP = suporte(C, 'P', -3, JS.suporte), SUP_M = suporte(C, 'M', -1.8, JS.suporte + 1.2), SUP_G = suporte(C, 'G', -1.6, JS.suporte - 2.5);
+const CT = W(-2, 8.2);   // centro dos três suportes (enquadramento aberto)
 // suporte dentro de casa (posição em ladrilhos do cômodo)
 const DI = 1.6, DJ = 1.4;
 const SUP_I = suporte(KC, 'P', DI, DJ);
@@ -78,11 +79,11 @@ const TOMADAS = [
   (lf, f, len, c) => { FORA({ f, tile: '#d8dbe0' }); SUP.ver('vazio'); ele(P_FORA, PARA_SUP, f, 's_holding'); if (NAMAO) NAMAO.visible = true; cam(c, entre(P_FORA, ST.suporte), lf, len, 6, 5.6); },
   // 2 pendura e amarra (s_takerack → s_tying); no fim a câmera abre para os três suportes
   (lf, f, len, c) => { FORA({ f, tres: true, tile: '#d8dbe0' }); const t = lf / len; SUP.ver(t > .35 ? 'molhado' : 'vazio');
-    ele(P_FORA, PARA_SUP, f, 's_idle', gesto(lf - 4, t < .5 ? 's_takerack' : 's_tying', 6, 10)); cam(c, entre(P_FORA, ST.suporte), lf, len, 5, 8); },
+    ele(P_FORA, PARA_SUP, f, 's_idle', gesto(lf - 4, t < .5 ? 's_takerack' : 's_tying', 6, 10)); const a = entre(P_FORA, ST.suporte), k = sm((t - .45) / .4); cam(c, { x: lerp(a.x, CT.x, k), z: lerp(a.z, CT.z, k) }, lf, len, 5, 10.5); },
   // 3 sem ação: espera junto do couro; câmera chega devagar
-  (lf, f, len, c) => { FORA({ f, tres: true, tile: '#d8dbe0' }); ele(P_FORA, PARA_SUP, f); cam(c, ST.suporte, lf, len, 7, 5); },
+  (lf, f, len, c) => { FORA({ f, tres: true, tile: '#d8dbe0' }); ele(P_FORA, PARA_SUP, f); cam(c, CT, lf, len, 10.5, 9); },
   // 4 neve chega em "zero" (corte); ele se encolhe (s_shiver); câmera de cima desce
-  (lf, f, len, c) => { const z = lf >= len * fr(4, 'zero'); FORA({ f, neve: z, tres: true, luz: z ? 'dawn' : 'day', tile: z ? '#cfd9ea' : '#d8dbe0' }); ele(P_FORA, PARA_SUP, f, z ? 's_shiver' : 's_idle'); cam(c, entre(P_FORA, ST.suporte), lf, len, 9, 6); },
+  (lf, f, len, c) => { const z = lf >= len * fr(4, 'zero'); FORA({ f, neve: z, tres: true, luz: z ? 'dawn' : 'day', tile: z ? '#cfd9ea' : '#d8dbe0' }); ele(P_FORA, PARA_SUP, f, z ? 's_shiver' : 's_idle'); cam(c, CT, lf, len, 10.5, 9); },
   // 5 cômodo: amarra o couro (s_tying), neve na janela, luz acesa
   (lf, f, len, c) => { DENTRO({ f, neveJanela: true }); ele(P_DENTRO, PARA_DENTRO, f, 's_idle', gesto(lf - 8, 's_tying')); cam(c, entre(P_DENTRO, K(DI, DJ)), lf, len, 6.4, 5.6); },
   // 6 toca o couro para conferir (s_making); couro já mais seco
@@ -93,7 +94,7 @@ const TOMADAS = [
   // 8 sem ação: de frente para o couro, lampião perto, janela com neve ao fundo
   (lf, f, len, c) => { DENTRO({ f, apagada: true, lampiao: true, neveJanela: true, pele: 'seco' }); ele(P_DENTRO, PARA_DENTRO, f); cam(c, entre(P_DENTRO, K(DI, DJ)), lf, len, 5, 4.6); },
   // 9 pátio na chuva: ele olha o couro encharcado (sem ação: nada a fazer na chuva)
-  (lf, f, len, c) => { FORA({ f, chuva: true, tres: true, luz: 'dawn', tile: '#aeb6c2', pele: 'molhado' }); ele(P_FORA, PARA_SUP, f); cam(c, entre(P_FORA, ST.suporte), lf, len, 8, 6); },
+  (lf, f, len, c) => { FORA({ f, chuva: true, tres: true, luz: 'dawn', tile: '#aeb6c2', pele: 'molhado' }); ele(P_FORA, PARA_SUP, f); cam(c, CT, lf, len, 10.5, 9); },
   // 10 a chuva parou; toca o couro pingando (s_making); sol baixo
   (lf, f, len, c) => { FORA({ f, tres: true, tile: '#f0dcc0', pele: 'molhado' }); ele(P_FORA, PARA_SUP, f, 's_idle', gesto(lf - 8, 's_making')); cam(c, entre(P_FORA, ST.suporte), lf, len, 6, 5.2); },
   // 11 sai andando do cômodo (s_walk); em "Longe", o couro sozinho; câmera de cima afasta
