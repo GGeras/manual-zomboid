@@ -244,21 +244,7 @@
   ]
  },
  "roteiro": "Armadilha do lado de casa não pega coelho com você ali. E ainda perde a isca.\n\nFunciona assim: você põe a isca e vai embora. A cada hora do jogo, ela sorteia se pegou um bicho. Mas longe quanto? Caixa, gaiola e laço, as que pegam coelho: oitenta quadrados de você. Um quadrado é um pedaço do piso do jogo. A de gravetos, que só pega pássaro, pede trinta. E a ratoeira, quinze. Chegou mais perto que isso, ela nem sorteia. E jogando online, vale qualquer jogador por perto.\n\nEnquanto isso, a isca corre risco. A cada hora sem pegar nada, ela pode sumir, com você perto ou longe. Na caixa, em um dia inteiro, a chance de perder a isca passa de sessenta por cento.\n\nE quando pega? Coelho, guaxinim e rato podem vir vivos. Esquilo e pássaro, sempre mortos. Vivo, ele sente fome e sede a cada hora preso. Você demorou? Ele pode morrer lá dentro. E vivo ele vale mais: uma coelha dá de três a sete filhotes por cria.\n\nPegou um? A isca foi embora junto. Coloque outra antes de sair. Resumindo: caixa, gaiola e laço a oitenta quadrados da base, isca nova e ronda todo dia. Manda pra quem montou armadilha no quintal.",
- "pausas": [
-  1.1,
-  0.75,
-  0.75,
-  0.75,
-  1.1,
-  0.75,
-  1.1,
-  0.75,
-  0.75,
-  0.75,
-  1.1,
-  0.75,
-  0.6
- ],
+ "pausas": [0.9, 0.6, 0.6, 0.6, 0.9, 0.6, 0.9, 0.6, 0.6, 0.9, 0.6, 0.6, 0.5],
  "fatos": [
   "arm-longe",
   "arm-distancia",

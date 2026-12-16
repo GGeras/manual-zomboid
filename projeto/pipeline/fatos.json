@@ -884,7 +884,7 @@
    "eps": []
   },
   "arm-receitas": {
-   "texto": "Gravetos: 4 gravetos + barbante. Laço: tábua + 2 barbantes (serra; Armadilhas 1). Caixa de madeira: 3 tábuas + 5 pregos (serra, martelo). Caixa: 4 tábuas + 7 pregos (serra, martelo; Carpintaria 1, Armadilhas 2). Gaiola: 5 arames (alicate; Armadilhas 3)",
+   "texto": "Armadilha de Gravetos: 4 Hastes de Madeira + barbante. Laço: tábua + 2 barbantes (serra; Armadilhas 1). Caixa de madeira: 3 tábuas + 5 pregos (serra, martelo). Caixa: 4 tábuas + 7 pregos (serra, martelo; Carpintaria 1, Armadilhas 2). Gaiola: 5 arames (alicate; Armadilhas 3)",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: media/scripts/generated/recipes/recipes_trapping.txt",
    "eps": []

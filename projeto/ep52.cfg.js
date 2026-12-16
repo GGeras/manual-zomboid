@@ -25,7 +25,7 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 45,
-  pausas: [1.1, .75, .75, .75, 1.1, .75, 1.1, .75, .75, 1.1, .75, .75, .6],   // = "pausas" do ep52.ep.json (silêncio depois de cada fala)
+  pausas: [.9, .6, .6, .6, .9, .6, .9, .6, .6, .9, .6, .6, .5],   // = "pausas" do ep52.ep.json (silêncio depois de cada fala)
   T: [0.0, 6.63, 15.55, 26.64, 32.04, 40.65, 50.49, 57.23, 66.27, 73.34, 78.09, 84.02, 92.57], END: 96.6,            // provisório: o previa.bat refaz com a voz (aplicar_tempos.py)
   PAL: [[0.25, 0.91, 1.07, 1.42, 1.59, 1.93, 2.07, 2.48, 2.87, 2.92, 3.29, 4.25, 4.54, 4.93, 5.2, 5.39], [0.29, 0.81, 1.09, 1.49, 1.59, 1.89, 2.21, 2.29, 2.55, 3.35, 3.61, 4.74, 5.19, 5.36, 5.71, 6.14, 6.47, 6.69, 7.29, 7.45], [0.44, 0.69, 1.07, 1.7, 2.2, 2.7, 2.91, 3.49, 3.7, 4.21, 4.7, 5.79, 6.5, 7.03, 7.15, 7.96, 8.14, 8.63, 8.84, 8.92, 9.36, 9.59, 9.92, 10.12], [0.28, 0.45, 0.6, 1.62, 1.77, 1.96, 2.43, 3.44, 3.79, 5.69, 5.82, 6.0, 6.5], [1.52, 1.76, 1.87, 2.06, 2.2, 2.62, 3.17, 3.36, 4.14, 4.29, 4.9, 5.69, 6.06, 6.48, 6.98, 7.16], [0.28, 0.94, 1.47, 1.66, 2.12, 2.53, 3.05, 3.29, 3.66, 4.0, 4.29, 4.63, 5.51, 5.92, 6.29, 6.9, 7.0, 7.27, 7.57, 7.63], [-1.38, -1.11, 0.3, 0.59, 0.97, 1.21, 2.05, 2.47, 2.69, 3.02, 3.33, 3.47, 3.99, 4.35, 4.67, 5.12, 5.28], [0.42, 0.59, 0.99, 1.7, 2.52, 3.79, 4.1, 4.55, 4.84, 5.07, 5.98, 6.7, 6.88, 7.63, 8.09], [0.32, 0.61, 0.9, 1.13, 1.53, 1.6, 2.02, 2.2, 2.37, 2.73, 3.33, 3.76, 4.66, 5.09, 5.41, 5.74, 5.98], [0.32, 0.51, 0.8, 1.22, 1.54, 1.78, 2.19, 2.47, 2.62, 2.77, 2.88, 2.96, 3.3, 3.82, 3.95], [0.55, 0.97, 1.06, 1.23, 1.71, 1.79, 2.3, 3.13, 3.62, 4.07, 4.37, 4.58], [0.63, 1.87, 2.78, 3.42, 3.54, 3.93, 4.09, 4.74, 5.52, 5.73, 6.4, 6.86, 7.04, 7.19, 7.52, 7.77], [0.52, 1.03, 1.27, 1.42, 1.73, 2.6, 2.79]],   // segundo de cada palavra dentro do take, medido no áudio (aplicar_tempos.py)
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
@@ -143,9 +143,17 @@ window.EP = {
       frag ? na(i, frag) : ini(i) + 6, `left:28px;top:${600 + s * 205}px;width:250px;padding:10px 6px 12px;border-color:${cor}`); if (i + 1 < E.T.length) esconde(id, fr(i + 1, 0)); };
     const PREGO = 'Item_Nails', ARAME = 'Item_Wire', BARBANTE = 'Item_Twine', TABUA = 'Item_Plank', LIVRO = 'Item_Book';
     chip(0, 0, COELHO, 'COELHO', 'NÃO CAI', R, 'não pega'); chip(0, 1, CENOURA, 'ISCA', 'SOME', A, 'perde');
-    chip(1, 0, TABUA, 'CAIXA', '4 TÁBUAS', B, 'isca'); chip(1, 1, PREGO, 'CAIXA', '7 PREGOS', B, 'vai embora');
-    chip(2, 0, ARAME, 'GAIOLA', '5 ARAMES', B, 'gaiola'); chip(2, 1, BARBANTE, 'LAÇO', '2 BARBANTES', B, 'laço');
-    chip(3, 0, PASSARO, 'GRAVETOS', 'PÁSSARO', A, 'pássaro'); chip(3, 1, RATO, 'RATOEIRA', 'RATO', A, 'ratoeira');
+    // receita (arm-receitas): ingredientes somados e, embaixo da seta, o item feito
+    const HASTE = 'Item_WoodenStick';
+    const craft = (i, ing, res, nome, de, ate) => {
+      const um = ([ic, q, n]) => `<div style="display:flex;align-items:center;justify-content:center;gap:12px">${img(ic, 56)}<div style="text-align:left"><div style="font:900 40px/1 Inter,sans-serif">×${q}</div><div style="margin-top:4px;font:800 28px/1 var(--mono)">${n}</div></div></div>`;
+      const id = Q.caixa(i, `<div style="margin-bottom:10px;font:800 28px/1 var(--mono);color:${A}">RECEITA</div>` + ing.map(um).join('<div style="margin:4px 0;font:900 44px/1 Inter,sans-serif">+</div>') +
+        `<div style="margin:6px 0;font:900 52px/1 Inter,sans-serif;color:${V}">↓</div><div style="padding:8px 4px 10px;border:3px solid ${V};border-radius:10px">${img(res, 84)}<div style="margin-top:6px;font:900 30px/1.1 Inter,sans-serif;color:${V}">ARMADILHA<br>${nome}</div></div>`,
+        de, `left:28px;top:540px;width:272px;padding:12px 6px;border-color:${V}`); esconde(id, ate); };
+    craft(1, [[TABUA, 4, 'TÁBUAS'], [PREGO, 7, 'PREGOS']], CAIXA, 'DE CAIXA', na(1, 'isca'), fr(2, 0));
+    craft(2, [[ARAME, 5, 'ARAMES']], GAIOLA, 'DE GAIOLA', na(2, 'gaiola'), na(2, 'Um quadrado') - 1);
+    craft(2, [[TABUA, 1, 'TÁBUA'], [BARBANTE, 2, 'BARBANTES']], LACO, 'DE LAÇO', na(2, 'Um quadrado'), fr(3, 0));
+    craft(3, [[HASTE, 4, 'HASTES'], [BARBANTE, 1, 'BARBANTE']], GRAVETO, 'DE GRAVETOS', na(3, 'gravetos'), fr(4, 0));
     chip(4, 0, CAIXA, 'JANELA', 'NÃO COLOCA', R, 'Chegou'); chip(4, 1, GAIOLA, 'ÁRVORE', 'NÃO COLOCA', R, 'qualquer');
     chip(5, 0, LACO, 'LAÇO · HORA', '1 EM 20', A, 'A cada'); chip(5, 1, GAIOLA, 'GAIOLA · HORA', '1 EM 30', A, 'com você');
     chip(6, 0, LACO, 'LAÇO · DIA', '~71%', R, 'chance'); chip(6, 1, GAIOLA, 'GAIOLA · DIA', '~56%', A, 'passa');
