@@ -49,7 +49,7 @@ window.__TILES.push((async () => {
   const novo = (n, m, pai) => { const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n), g = new THREE.Group(); g.add(it);
     const v = new THREE.Vector3(); g.updateMatrixWorld(true); cx.setFromObject(it).getSize(v); it.scale.multiplyScalar(m / Math.max(v.x, v.y, v.z, .001));
     g.updateMatrixWorld(true); cx.setFromObject(it); it.position.y -= cx.min.y; it.position.x -= (cx.min.x + cx.max.x) / 2; it.position.z -= (cx.min.z + cx.max.z) / 2; sombras(g); pai.add(g); g.visible = false; return g; };
-  const noTopo = n => ({ x: MESA.position.x + (n % 2 ? .2 : -.2), z: MESA.position.z - .42 + Math.floor(n / 2) * .28 });
+  const noTopo = n => ({ x: MESA.position.x + (n % 2 ? .2 : -.2), z: MESA.position.z + [.16, -.1, -.36, .38][Math.floor(n / 2)] });   // as que sobram ficam no meio do tampo
   for (let n = 0; n < 8; n++) { const g = novo('venison', .26, CF.G), p = noTopo(n); g.position.set(p.x, TOPO, p.z); CARNES.push(g); }
   for (let n = 0; n < 4; n++) { const g = novo('venisonrotten', .26, CF.G), p = noTopo(n + 2); g.position.set(p.x, TOPO, p.z); PODRES.push(g); }
   // obra do gancho: tábuas, pregos, gancho grande e martelo no tampo da bancada; ripas encostadas no chão
@@ -143,10 +143,10 @@ const TOMADAS = [
     ele(NO_GANCHO, NO_GANCHO.ry, 's_idle', f * .8); plano(c, lf, len, [0, CENA_GANCHO, 6.6, 5.6]); },
   // 4 26 h: metade dos pedaços some da mesa e o que sobra encolhe
   (lf, f, len, c) => { const w = x => na(4, x, len); patio('manha'); const m = w('metade dos') + 4, m2 = w('metade da') + 4;
-    carnes(lf < m ? 8 : 4, 1 - .35 * sm((lf - m2) / 10)); atua(lf, f, NA_MESA, CAMV, [[m2 + 8, 's_emotethumbsdown']]);
+    carnes(lf < m ? 8 : 4, 1 - .2 * sm((lf - m2) / 10)); atua(lf, f, NA_MESA, CAMV, [[m2 + 8, 's_emotethumbsdown']]);
     plano(c, lf, len, [0, entre(M0, NA_MESA, .4), 4.8, 4.3]); },
   // 5 39 h: um terço
-  (lf, f, len, c) => { const w = x => na(5, x, len); patio('tarde'); carnes(lf < w('um terço') ? 4 : 3, .65); atua(lf, f, NA_MESA, CAMV, [[w('um terço') + 6, 's_emoteno']]);
+  (lf, f, len, c) => { const w = x => na(5, x, len); patio('tarde'); carnes(lf < w('um terço') ? 4 : 3, .85); atua(lf, f, NA_MESA, CAMV, [[w('um terço') + 6, 's_emoteno']]);
     plano(c, lf, len, [0, entre(M0, NA_MESA, .4), 4.8, 4.3]); },
   // 6 apodreceu: carne podre na mesa, corpo podre no estrado; tapa o nariz
   (lf, f, len, c) => { patio(['manha', 'tarde'], .5); PODRES.forEach(g => { g.visible = true; }); const p = NA_MESA;
