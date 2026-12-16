@@ -17,25 +17,25 @@ const OBJ = window.__OBJ51 = {};
 
 // itens do jogo (malha + textura do jogo, regra 14): cada um assentado pela base na superfície; some/aparece só pelo corte (mostra())
 const LUZ_ITEM = 'Base.Lantern_HurricaneLit', LAMP = luz(LUZ_ITEM);
-window.__TILES.push((async () => { for (const c of ['FirstAid', 'Household', 'Food', 'Cooking']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+window.__TILES.push((async () => { for (const c of ['FirstAid', 'Household', 'Food', 'Cooking', 'LightSource']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
   const it = n => PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, 1.94);
   const medida = (g, lado) => { const b = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()); g.scale.multiplyScalar(lado / Math.max(b.x, b.y, b.z)); };
   // quarto (criado-mudo, tampo em TOPO_C): lampião no fundo, curativos na frente
   const poeQ = (nome, malha, x, z, lado, ry = 0) => { if (!PZ.hasMesh(malha)) return; const g = it(malha); medida(g, lado); OBJ[nome] = solto(KC, g, x, TOPO_C, z, { ry }); OBJ[nome].visible = false; };
-  poeQ('bandagem', 'bandage', 1.18, 7.98, .13, .4); poeQ('suja', 'bandagedirty', .86, 8.1, .13, -.5);
-  poeQ('pano', 'rippedsheets', 1.18, 8.16, .16, .2); poeQ('panoSujo', 'rippedsheetsdirty', .86, 8.18, .16, 1);
-  poeQ('anti', 'antibiotics', 1.0, 7.84, .1, .3); poeQ('desinf', 'disinfectant', .82, 7.84, .14, 0);
+  poeQ('lampiao', 'lantern_hurricane', .8, 7.86, .3, 0); poeQ('bandagem', 'bandage', 1.18, 7.98, .2, .4); poeQ('suja', 'bandagedirty', 1.0, 8.2, .2, -.5);
+  poeQ('pano', 'rippedsheets', 1.2, 8.2, .24, .2); poeQ('panoSujo', 'rippedsheetsdirty', .8, 8.2, .24, 1);
+  poeQ('anti', 'antibiotics', 1.12, 7.86, .16, .3); poeQ('desinf', 'disinfectant', 1.3, 8.0, .22, 0);
   // cozinha (tampo da bancada)
   const poeC = (nome, malha, x, z, lado, ry = 0) => { if (!PZ.hasMesh(malha)) return; const g = it(malha); medida(g, lado); OBJ[nome] = solto(KC, g, x, TAMPO, z, { ry }); OBJ[nome].visible = false; };
-  poeC('kPano', 'rippedsheets', 6.95, .12, .16, .3); poeC('kBand', 'bandage', 7.2, .12, .13, -.4); poeC('kPanoSujo', 'rippedsheetsdirty', 6.95, -.2, .16, 1);
-  poeC('kVodka', 'vodkabottle', 7.35, -.3, .3); poeC('kUisque', 'whiskeybottleground', 7.55, -.3, .26); })());
-const mostra = (...ns) => Object.entries(OBJ).forEach(([n, g]) => { g.visible = ns.includes(n); });
+  poeC('kPano', 'rippedsheets', 7.0, .2, .26, .3); poeC('kBand', 'bandage', 7.3, .2, .2, -.4); poeC('kPanoSujo', 'rippedsheetsdirty', 7.0, -.15, .26, 1);
+  poeC('kVodka', 'vodkabottle', 7.3, -.3, .3); poeC('kUisque', 'whiskeybottleground', 7.5, -.3, .28); })());
+const mostra = (...ns) => Object.entries(OBJ).forEach(([n, g]) => { g.visible = n === 'lampiao' ? !/^k/.test(ns[0] || '') : ns.includes(n); });
 
 const NOITE = () => { light('night'); tileLuz('#ffffff'); luzSandbox(KC.G, { ceu: .12 }); };
 const dentro = () => { clima('', 0); clarao(0); KC.show(); NOITE(); Z.forEach(z => { z.g.visible = false; }); S.bat.visible = false; S.hammer.visible = false; S.posClip = null; };
 
 // posições (coordenadas do cenário): quarto, ao sul do criado-mudo (1, 8); cozinha, junto da bancada (pia i 6, fogão i 8)
-const PQ = K(1.0, 9.15), CQ = K(1.0, 8.4), PK = K(6.9, .95), CK = K(7.3, 0);
+const PQ = K(1.0, 9.15), CQ = K(1.0, 8.4), PK = K(6.9, 1.35), CK = K(7.0, 0);
 const CAMV = Math.PI / 4, RY_Q = Math.atan2(CQ.x - PQ.x, CQ.z - PQ.z), RY_K = Math.atan2(CK.x - PK.x, CK.z - PK.z);
 const CN = n => PZ.MODELS.clips[n] ? PZ.MODELS.clips[n].n || PZ.MODELS.clips[n].frames || 60 : 60;
 const vira = (lf, a, b, n = 12) => lerp(a, b, sm(lf / n));
@@ -54,21 +54,21 @@ const TOMADAS = [
   // 2 termina de enfaixar, baixa o braço (parado depois do gesto)
   (lf, f, len, c) => { mostra('bandagem', 'anti'); ele(lf, PQ, CAMV, 's_idle'); quarto(c, lf, len, 5.2, 5.0, .4); },
   // 3 corte (passa o tempo): confere o braço; bandagem e bandagem suja lado a lado, de cima da cabeceira
-  (lf, f, len, c) => { mostra('bandagem', 'suja'); ele(lf, PQ, RY_Q, 's_idle'); quarto(c, lf, len, 3.6, 3.2, .85); },
+  (lf, f, len, c) => { mostra('bandagem', 'suja'); ele(lf, PQ, RY_Q, 's_idle'); quarto(c, lf, len, 4.6, 4.3, .3); },
   // 4 sem ação: de frente, a fala separa as duas infecções; antibióticos e desinfetante na cabeceira
-  (lf, f, len, c) => { mostra('anti', 'desinf'); ele(lf, PQ, vira(lf, RY_Q, CAMV, 14), 's_idle'); quarto(c, lf, len, 5.4, 5.1, .4); },
+  (lf, f, len, c) => { mostra('anti', 'desinf'); ele(lf, PQ, vira(lf, RY_Q, CAMV, 14), 's_idle'); quarto(c, lf, len, 4.8, 4.5, .5); },
   // 5 braço sem curativo, dor; bandagem suja na cabeceira (corte: muda o estado)
   (lf, f, len, c) => { mostra('suja'); gesto(lf, PQ, CAMV, 's_painarm'); quarto(c, lf, len, 4.4, 4.0, .2); },
   // 6 enfaixa de novo com o sujo (s_band_larm)
   (lf, f, len, c) => { mostra('suja'); gesto(lf, PQ, CAMV, 's_band_larm'); quarto(c, lf, len, 4.8, 4.5, .3); },
   // 7 cozinha (corte: muda o lugar): em pé junto da bancada; pano, bandagem e panela
-  (lf, f, len, c) => { mostra('kPano', 'kBand'); ele(lf, PK, vira(lf, CAMV, RY_K, 16), 's_idle'); cozinha(c, lf, len, 6.2, 5.0, .45); },
+  (lf, f, len, c) => { mostra('kPano', 'kBand'); ele(lf, PK, vira(lf, CAMV, RY_K, 16), 's_idle'); cozinha(c, lf, len, 5.6, 4.8, .5); },
   // 8 enche a panela na pia (s_fillpot); depois álcool, vodka e uísque na bancada
   (lf, f, len, c) => { mostra('kPano', 'kVodka', 'kUisque'); gesto(lf, PK, RY_K, 's_fillpot'); cozinha(c, lf, len, 4.8, 4.4, .5); },
   // 9 esfrega o pano (s_making) junto da pia, de cima
-  (lf, f, len, c) => { mostra('kPanoSujo', 'kPano'); gesto(lf, PK, RY_K, 's_making'); cozinha(c, lf, len, 4.2, 3.8, .6); },
+  (lf, f, len, c) => { mostra('kPanoSujo', 'kPano'); gesto(lf, PK, RY_K, 's_making'); cozinha(c, lf, len, 4.6, 4.2, .5); },
   // 10 quarto (corte): pano e bandagem na cabeceira, compara os dois
-  (lf, f, len, c) => { mostra('pano', 'bandagem'); ele(lf, PQ, RY_Q, 's_idle'); quarto(c, lf, len, 3.8, 3.4, .8); },
+  (lf, f, len, c) => { mostra('pano', 'bandagem'); ele(lf, PQ, RY_Q, 's_idle'); quarto(c, lf, len, 4.4, 4.0, .6); },
   // 11 troca o curativo (s_band_larm), chega no braço
   (lf, f, len, c) => { mostra('bandagem'); gesto(lf, PQ, CAMV, 's_band_larm'); quarto(c, lf, len, 5.0, 4.2, .2); },
   // 12 resumindo: de pé junto da cabeceira, três panos e a bandagem; a câmera abre para o quarto

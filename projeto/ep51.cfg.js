@@ -27,7 +27,7 @@ window.EP = {
   OFF: 2.0, cauda: 45,
   pausas: [1.1, 0.75, 0.75, 1.1, 0.75, 0.75, 0.75, 1.1, 0.75, 0.75, 1.1, 0.75, 0.75, 0.6],  // = "pausas" do ep51.ep.json
   // estimativa por caracteres (~14,2 car/s) + pausas; o previa.bat troca pelos tempos da voz
-  T: [0, 5.9, 13.2, 19.3, 28.4, 33.9, 42.2, 49.1, 57.6, 66.9, 73.3, 82.7, 87.9, 94.6], END: 98.5,
+  T: [0.0, 6.76, 14.7, 22.28, 30.8, 38.93, 48.58, 55.55, 64.7, 74.07, 79.67, 89.28, 94.88, 100.69], END: 103.97,
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'SEM NADA', b: 'É PIOR', col: 'red' },
@@ -38,12 +38,12 @@ window.EP = {
     { i: 5, a: 'SEM NADA', b: '15× MAIS ABERTA', col: 'red', size: 100 },
     { i: 6, a: 'SEM OUTRO LIMPO?', b: 'DEIXA O SUJO', col: 'yellow', size: 100 },
     { i: 7, a: 'ESTERILIZADO', b: 'RISCO 0', col: 'green' },
-    { i: 8, a: 'PANO + ÁGUA QUENTE', b: '0,5 L', col: 'bone', size: 100 },
+    { i: 8, a: 'PANO + ÁGUA', b: 'QUENTE 0,5 L', col: 'bone', size: 100 },
     { i: 9, a: 'LAVE ANTES', b: 'DEPOIS ESTERILIZE', col: 'bone', size: 100 },
     { i: 10, a: 'UM PANO', b: 'NÃO BASTA', col: 'yellow', size: 100 },
     { i: 11, a: 'CURATIVO SUJO?', b: 'TROQUE', col: 'yellow', size: 100 },
     { i: 12, a: 'SÓ TIRE', b: 'PARA TROCAR', col: 'green', size: 100 },
-    { i: 13, a: 'MANDA PRA QUEM', b: 'ARRANCA O CURATIVO', col: 'bone' },
+    { i: 13, a: 'MANDA PRA QUEM', b: 'ARRANCA CURATIVO', col: 'bone', size: 92 },
   ],
   extras(H) {
     const Q = H.modal, { fr, V, R, A, bloco, esconde } = Q;
