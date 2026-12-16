@@ -29,20 +29,20 @@ obj('e2', 'objeto.trapcage', 22.6, 27.6, 340); obj('e3', 'objeto.trapsnare', 23.
 obj('e4', 'objeto.trapstick', 19.2, 28.2, 30); obj('e5', 'objeto.trapmouse', 20.4, 28.5, 80);
 // v3: coelhos das três raças do jogo junto das armadilhas
 obj('r0', 'animal.rabbit', 21.8, 25.9, 300, { anim: 'animacao.rabbit_idle' }); obj('r1', 'animal.rabbit-cottontail', 23.3, 26.9, 300, { anim: 'animacao.rabbit_eat' });
-obj('r2', 'animal.rabbit-swamp', 24.6, 25.9, 300, { anim: 'animacao.rabbit_idle2' });
+obj('r2', 'animal.rabbit-swamp', 24.6, 25.9, 300, { anim: 'animacao.rabbit_idle' });
 // quem cai na de gravetos (pássaro) e na ratoeira (rato e camundongo)
 obj('p1', 'objeto.deadbird', 19.6, 28.6, 60); obj('p2', 'animal.rat', 20.9, 28.9, 250, { anim: 'animacao.rat_idle' }); obj('p3', 'animal.mouse-white', 20.2, 29.1, 40, { anim: 'animacao.mouse_idle' });
 // mata fechada: bichos vivos junto das armadilhas
 obj('m1', 'objeto.trapbox', 22.9, 29.0, 200); obj('m2', 'objeto.trapcage', 24.6, 30.2, 150); obj('m3', 'objeto.trapsnare', 21.4, 30.6, 100);
 obj('b1', 'animal.rabbit', 23.0, 29.7, 140, { anim: 'animacao.rabbit_idle' }); obj('b2', 'animal.raccoon', 23.9, 29.0, 200, { anim: 'animacao.raccoon_idle' });
 obj('b3', 'animal.rat-white', 22.3, 29.9, 120, { anim: 'animacao.rat_idle' }); obj('b4', 'objeto.deadsquirrel', 22.9, 30.5, 30);
-obj('b5', 'objeto.deadbird', 23.6, 30.2, 100); obj('b6', 'animal.rabbit-cottontail', 23.7, 29.7, 180, { anim: 'animacao.rabbit_eat' }); obj('b7', 'animal.rabbit-swamp', 22.3, 29.0, 90, { anim: 'animacao.rabbit_idle3' });
+obj('b5', 'objeto.deadbird', 23.6, 30.2, 100); obj('b6', 'animal.rabbit-cottontail', 23.7, 29.7, 180, { anim: 'animacao.rabbit_eat' }); obj('b7', 'animal.rabbit-swamp', 22.3, 29.0, 90, { anim: 'animacao.rabbit_eat' });
 // bicho morto na gaiola (fala 8) e coelhos vivos na clareira (fala 9)
 obj('d1', 'animal.rabbit', 18.2, 30.6, 90, { anim: 'animacao.rabbit_dead' }); obj('d2', 'objeto.trapcage', 18.2, 30.6, 90);
-obj('c1', 'animal.rabbit', 14.6, 28.0, 60, { anim: 'animacao.rabbit_eat' }); obj('c2', 'animal.rabbit-cottontail', 15.6, 28.9, 100, { anim: 'animacao.rabbit_idle2' });
+obj('c1', 'animal.rabbit', 14.6, 28.0, 60, { anim: 'animacao.rabbit_eat' }); obj('c2', 'animal.rabbit-cottontail', 15.6, 28.9, 100, { anim: 'animacao.rabbit_idle' });
 obj('c3', 'animal.rabbit-swamp', 14.9, 27.1, 20, { anim: 'animacao.rabbit_idle' });
 // filhotes (rabkitten) em volta da coelha: aparecem no corte de "de três a sete"
-[['kitten', 14.2, 28.3, 80], ['kitten-cottontail', 14.5, 28.6, 130], ['kitten-swamp', 15.0, 28.3, 250], ['kitten', 14.1, 27.8, 40], ['kitten-cottontail', 15.1, 27.8, 300]].forEach(([k, x, z, g], n) => obj('k' + n, 'animal.' + k, x, z, g, { anim: 'animacao.rabbit_idle' + (n % 2 ? '2' : '') }));
+[['kitten', 14.27, 28.26, 280], ['kitten-cottontail', 14.88, 27.58, 100], ['kitten-swamp', 13.93, 27.82, 300], ['kitten', 14.39, 27.29, 80], ['kitten-cottontail', 13.93, 27.33, 110]].forEach(([k, x, z, g], n) => obj('k' + n, 'animal.' + k, x, z, g, { anim: 'animacao.kitten_' + (n % 2 ? 'eat' : 'idle') }));
 window.__TILES.push(PZ.addClips('s_lootlow', 's_thumbsup', 's_emoteno', 's_emoteyes', 's_emoteshrug', 's_emoteclap', 's_emotewipebrow', 's_emotethumbsdown', 's_emotestop', 's_emotewavehi', 's_emoteundecided'));
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const W = (i, j, y = 0) => new THREE.Vector3(X0 + .5 + i, y, Z0 + .5 + j);   // ladrilho → mundo (igual ao cena.js)

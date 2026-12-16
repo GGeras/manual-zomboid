@@ -67,7 +67,7 @@ window.EP = {
 
     // 1 (B, arm-longe): isca → você longe → 1 sorteio por hora
     const b1 = bloco(1, { n: RELOGIO, titulo: 'COMO FUNCIONA', at: na(1, 'isca') }, [{ cel: [
-      { n: CENOURA, lab: 'ISCA', val: 'NA ARMADILHA', at: na(1, 'isca') }, { s: '→', at: na(1, 'embora') - 2 },
+      { n: CENOURA, lab: 'ISCA', val: 'NA CAIXA', at: na(1, 'isca') }, { s: '→', at: na(1, 'embora') - 2 },
       { n: CAIXA, lab: 'VOCÊ', val: 'LONGE', cor: V, at: na(1, 'embora') }, { s: '→', at: na(1, 'A cada hora') - 2 },
       { n: RELOGIO, lab: 'SORTEIO', val: '1 POR HORA', cor: A, borda: A, at: na(1, 'A cada hora') }] }]);
     esconde(b1, fr(2, 0));
@@ -96,7 +96,7 @@ window.EP = {
     // 5 (B, arm-isca-some): isca, 1 em 25 por hora (Armadilha de Caixa)
     const b5 = bloco(5, { n: CENOURA, titulo: 'A ISCA CORRE RISCO', cor: A, at: na(5, 'isca corre') }, [{ cel: [
       { n: CENOURA, lab: 'ISCA', val: 'PODE SUMIR', cor: A, at: na(5, 'ela pode sumir') }, { s: '·', at: na(5, 'com você') - 2 },
-      { n: RELOGIO, lab: 'CAIXA · POR HORA', val: '1 EM 25', cor: A, borda: A, at: na(5, 'A cada hora') }] }]);
+      { n: RELOGIO, lab: 'CAIXA/HORA', val: '1 EM 25', cor: A, borda: A, at: na(5, 'A cada hora') }] }]);
     esconde(b5, fr(6, 0));
 
     // 6 (A, arm-isca-dia): 1 dia → 62% de perder a isca (vermelho)
