@@ -44,7 +44,12 @@ const piso = new THREE.Mesh(new THREE.CircleGeometry(16, 64), new THREE.MeshLamb
 const NEVOA = new THREE.Fog(FUNDO, 9, 24);
 const CONTRA = new THREE.PointLight('#c8102e', 7, 7, 1.6); CONTRA.position.set(1.4, 2.4, -2.4); scene.add(CONTRA);
 const LUZ_TELA = new THREE.PointLight('#9cbcff', 0, 5, 1.4); scene.add(LUZ_TELA);
-const luz = () => { scene.background.set(FUNDO); scene.fog = NEVOA; hemi.color.set('#8a90a8'); hemi.groundColor.set('#1a1a1e'); hemi.intensity = .95;
+// cenário (Jose, 15/12): ferro-velho no fim da tarde, um ângulo do pátio por plano ("cen" no plano; epsite.cenario.js). ?fundo=vazio = o espaço vazio dos rascunhos 1 a 5
+const LUGAR = new URLSearchParams(location.search).get('fundo') === 'vazio' ? null : await (await import('./epsite.cenario.js')).montarCenario(PL.luz);
+if (LUGAR) { piso.visible = false; CONTRA.intensity = 0; }
+const CENS = PL.planos.reduce((l, p) => [...l, p.cen || l[l.length - 1]], []);   // sem "cen" = o do plano anterior
+const camsDe = p => p.olho ? [p.olho, p.olho2 || p.olho] : [].concat(p.dist).map(d => [.4 + p.lado, p.altura, d]);   // por onde a câmera passa (câmeras fixo e frente)
+const luz = () => { if (LUGAR) { LUGAR.luz(CENS[CUR], PL.planos[CUR].luz); LUGAR.poe(CENS[CUR], camsDe(PL.planos[CUR])); scene.traverse(o => { if (o.userData.foraSite) o.intensity = 0; }); return; } scene.background.set(FUNDO); scene.fog = NEVOA; hemi.color.set('#8a90a8'); hemi.groundColor.set('#1a1a1e'); hemi.intensity = .95;
   sun.color.set('#ffd7b0'); sun.intensity = 3.0; scene.traverse(o => { if (o.userData.foraSite) o.intensity = 0; }); };
 
 // ---------- quem atua ----------
@@ -635,14 +640,14 @@ const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.
   // telão
   const tl = telaDe(f), al = alcance(f), toque = al.w > .6 && al.mao === 'perto' ? (() => { const l = TELAO.worldToLocal(al.alvo.clone()); return [l.x / (TW / 2), (l.y - TH / 2 - .19) / (TH / 2), al.w]; })() : null;
   if (tl) desenhaTela(tl[0], tl[1], toque); else if (f >= t.desce) desenhaTela('home', 0, toque);
-  LUZ_TELA.position.set(TX + .5, 1.7 + ty, TZ + 1.2); LUZ_TELA.intensity = TELAO.visible ? 4.2 : 0;
+  LUZ_TELA.position.set(TX + .5, 1.7 + ty, TZ + 1.2); LUZ_TELA.intensity = TELAO.visible ? (LUGAR ? LUGAR.telao() : 4.2) : 0;
   // efeitos
   if (f >= t.pousa) puff(TX, .05, TZ + .2, f - t.pousa, { n: 10, seed: 3, life: 34, spread: 1.4, rise: .35, size: .55, color: '#5d5c62', op: .45 });
   SAQUES().forEach((a, i) => { const ob = i < 2 ? B.Bip01_R_Hand : B.Bip01_L_Hand, p = wp(ob); puff(p.x, p.y - .1, p.z, f - a, { n: 6, seed: 11 + i * 5, life: 12, spread: .25, rise: .2, size: .12, color: '#e8e6df', op: .4 }); });
   for (const [a, d] of t.GIROS) puff(px, 1.1, pz, f - a - d + 2, { n: 10, seed: 23, life: 14, spread: .8, rise: .5, size: .3, color: '#f4f3ee', op: .45 });   // PÓ: a nuvem se desfaz
   if (f >= t.contato) { const hz = MARTELO_ALVO(t.contato); hitFx(hz.x - .05, hz.y + .05, hz.z + .1, f - t.contato, 0); }   // PÃ! (marreta)
   if (f >= t.f13 + 38) hitFx(px - .2, 1.5, .5, f - t.f13 - 38, 1);                         // 👊 Brabo
-  sun.position.set(SX + 3, 6, 6); sun.target.position.set(SX - .3, 0, -.4); sun.target.updateMatrixWorld();
+  sun.position.set(SX + 3, 6, 6); sun.target.position.set(SX - .3, 0, -.4); LUGAR?.sol(); sun.target.updateMatrixWorld();
   TREME = f >= t.contato && f < t.contato + 14 ? .035 * (1 - (f - t.contato) / 14) : f >= t.pop && f < t.pop + 8 ? .015 : f >= t.pousa && f < t.pousa + 12 ? .03 * (1 - (f - t.pousa) / 12) :
     f >= t.lente + 6 && f < t.lente + 16 ? .02 : f >= t.f20 + 5 && f < t.f21 ? .007 : 0;
   const foco = PL.planos[CUR].foco;
@@ -656,7 +661,7 @@ const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.
 const mao = (f, a) => V(Math.sin(f * .13) * a, Math.sin(f * .21 + 1) * a, Math.cos(f * .17) * a);
 const olhar = (olho, alvo, f, fov = 50, a = 0, giro = 0) => { const o = olho.clone().add(mao(f, a));
   if (TREME) o.add(V(Math.sin(f * 7.1), Math.sin(f * 9.3), Math.cos(f * 8.2)).multiplyScalar(TREME));
-  livre(o, alvo, fov); if (giro) camP.rotateZ(giro); CAM_POS.copy(o);
+  livre(o, alvo, fov); if (giro) camP.rotateZ(giro); CAM_POS.copy(o); LUGAR?.camera();
   TRINCA.update(f - linha().lente - 6); };                                           // quebra onde ele bateu (4ª parede)
 const PRETO = document.getElementById('preto');
 const CAM = criarCameras({ mundo, olhar, cabeca, semCabeca, ry: 0, treme: () => {}, zumbi: f => { const z = zumbi(f); return z ? { x: z[0], z: z[1] } : { x: ZX1, z: .12 }; } });

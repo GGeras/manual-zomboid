@@ -4,14 +4,14 @@ tema: especial 3D, quebra a quarta parede — o sobrevivente do canal apresenta 
 responsavel: jose
 status: rascunho
 nicho: Comunidade e site
-cenario: espaço vazio, sem cenário do jogo (ok do Jose 15/12)
+cenario: ferro-velho da rodovia no fim da tarde, um ângulo do pátio por plano (Jose 15/12; trocou o espaço vazio; canal/especial-site-luz.md)
 camera: cinematografica (frente, rosto e fixo; cortes rápidos, zoom de soco)
 fatos: []
 abertura: nenhuma (curta, regra 9); logo no fim
-luz: espaço vazio escuro; key quente no rosto + luz fria vinda do telão (o site ilumina o personagem)
+luz: pôr do sol preso ao oeste do mapa (sombra longa, contraluz na rodovia), sombra azulada, rebatedor no rosto + luz fria do telão; look por-do-sol
 acao: animacao.s_thumbsup (assinatura: o "joinha" vira o 👊 Brabo)
 destaque: A — "manualzomboid.site" (selo vermelho do canal) no 1º e no último take; A — sala "Jogar junto" no telão
-variacoes: nenhuma: não há cenário do nicho (vazio pedido pelo Jose); objetos do catálogo listados na folha
+variacoes: ferro-velho pedido pelo Jose (não há cenário do nicho); objetos do catálogo listados na folha
 ---
 
 # Especial: "Tem um lugar pra isso" (o site em 45 s)
