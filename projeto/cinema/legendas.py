@@ -175,14 +175,15 @@ _LQ = {}   # fonte/tamanho/largura da quebra (o v7 troca)
 def linhas_de(txt):
     """quebra o trecho em linhas que cabem em LN['larg'] (o menor número de linhas; entre as opções, a de corte mais natural)."""
     arq, fs, W = _LQ.get('arq', LN['arq']), _LQ.get('fs', LN['fs']), _LQ.get('larg', LN['larg'])
-    L = lambda s: largura(arq, fs, s, .6)
+    L0 = lambda s: largura(arq, fs, s, .6)
+    L = lambda s: max(L0(s), len(s) * fs * .40) if _LQ else L0(s)   # rascunho 12: teto por caractere (fonte do render pode ser mais larga que a medida)
     if L(txt) <= W: return [txt]
     ws = txt.split()
     def cortes(i, n):   # todas as divisões de ws[i:] em n linhas
         if n == 1: yield [' '.join(ws[i:])]; return
         for k in range(i + 1, len(ws) - n + 2):
             for resto in cortes(k, n - 1): yield [' '.join(ws[i:k])] + resto
-    for n in range(2, 5):
+    for n in range(2, 8):
         ops = [c for c in cortes(0, n) if all(L(s) <= W for s in c)]
         if ops:
             custo = lambda c: (sum(abs(L(s) - L(txt) / n) for s in c) - sum(260 for s in c[:-1] if s[-1] in ',…;.')
