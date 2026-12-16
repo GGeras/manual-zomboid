@@ -73,7 +73,7 @@ const DENTRO = (c = {}) => { reset(); C.hide && C.hide(); KC.show && KC.show(); 
   light(c.apagada ? 'dark' : 'day'); tileLuz(c.apagada ? '#6a6f86' : '#ffffff'); luzSandbox(KC.G, { ceu: c.apagada ? .08 : .42 });
   PL.visible = false;
   if (c.lampiao && LAMP) { const p = K(DI - .9, DJ + .5); LAMP.visible = true; LAMP.position.set(p.x, .03, p.z); LZ = LZ || luz('Base.Lantern_HurricaneLit'); LZ.set(c.f || 0, p.x, p.z, 1, 0);
-    PL.visible = true; PL.position.set(p.x, .9, p.z); PL.intensity = 5.8 + .4 * Math.sin((c.f || 0) * .7); }
+    PL.visible = true; PL.position.set(p.x, .9, p.z); PL.intensity = 7 + .4 * Math.sin((c.f || 0) * .7); }
   if (c.neveJanela) { clima('neve', .35); } };
 
 // pátio visto da rua: quadro-chave de cada fala. `lf` = quadro dentro do take, `f` = quadro global
@@ -82,7 +82,7 @@ const TOMADAS = [
   (lf, f, len, c) => { if (lf < na(0, 'Dentro') - 2) { FORA({ neve: true, f, luz: 'dawn', tile: '#cfd9ea' }); ele(P_FORA, PARA_SUP, f, 's_shiver'); cam(c, entre(P_FORA, ST_P), lf, len, 7, 6.4); }
     else { DENTRO({ f }); ele(P_DENTRO, PARA_DENTRO, f); cam(c, entre(P_DENTRO, K(DI, DJ)), lf, len, 5.4, 5); } },
   // 1 pátio sem neve: couro molhado na mão (s_holding); dia nublado
-  (lf, f, len, c) => { FORA({ f, tile: '#d8dbe0' }); SUP.ver('vazio'); ele(P_FORA, PARA_SUP, f, 's_holding'); if (NAMAO) NAMAO.visible = true; const k = na(1, 'Mas a pele'); if (lf < k) cam(c, entre(P_FORA, ST_P), lf, len, 6, 5.6); else cam(c, P_FORA, lf - k, len - k, 4.2, 3.8); },
+  (lf, f, len, c) => { FORA({ f, tile: '#d8dbe0' }); SUP.ver('vazio'); ele(P_FORA, PARA_SUP, f, 's_holding'); if (NAMAO) NAMAO.visible = true; const k = na(1, 'Mas a pele'); if (lf < k) cam(c, entre(P_FORA, ST_P), lf, len, 6, 5.6); else cam(c, entre(P_FORA, ST_P), lf - k, len - k, 5.2, 4.9); },
   // 2 pendura e amarra (s_takerack → s_tying); no fim a câmera abre para os três suportes
   (lf, f, len, c) => { const t3 = na(2, 'São três') - 3; FORA({ f, tres: lf >= t3, tile: '#d8dbe0' }); SUP.ver(lf > t3 * .7 ? 'molhado' : 'vazio');
     ele(P_FORA, PARA_SUP, f, 's_idle', gesto(lf - 4, lf < t3 * .55 ? 's_takerack' : 's_tying', 6, 10)); if (lf < t3) cam(c, entre(P_FORA, ST_P), lf, t3, 5.2, 4.8); else cam(c, CT, lf - t3, len - t3, 12.5, 14); },
@@ -98,11 +98,11 @@ const TOMADAS = [
   (lf, f, len, c) => { const ap = lf >= na(7, 'acaba'); DENTRO({ f, apagada: ap, lampiao: ap, pele: 'seco' }); ele(P_DENTRO, PARA_DENTRO, f, ap ? 's_shiver' : 's_idle');
     if (GER) { const g = K(DI + 4, DJ + 6); GER.visible = true; GER.position.set(g.x, 0, g.z); } cam(c, entre(P_DENTRO, K(DI, DJ)), lf, len, 5.6, 7); },
   // 8 sem ação: de frente para o couro, lampião perto, janela com neve ao fundo
-  (lf, f, len, c) => { DENTRO({ f, apagada: true, lampiao: true, neveJanela: true, pele: 'seco' }); ele(P_DENTRO, PARA_DENTRO, f); const k = na(8, 'Com zero') - 3; if (lf < k) cam(c, entre(P_DENTRO, K(DI, DJ)), lf, k, 6.4, 6); else cam(c, K(DI, DJ), lf - k, len - k, 4.4, 4); },
+  (lf, f, len, c) => { DENTRO({ f, apagada: true, lampiao: true, neveJanela: true, pele: 'seco' }); ele(P_DENTRO, PARA_DENTRO, f); const k = na(8, 'Com zero') - 3; if (lf < k) cam(c, entre(P_DENTRO, K(DI, DJ)), lf, k, 6.4, 6); else cam(c, entre(P_DENTRO, K(DI, DJ)), lf - k, len - k, 5, 4.6); },
   // 9 pátio na chuva: ele olha o couro encharcado (sem ação: nada a fazer na chuva)
   (lf, f, len, c) => { const k = na(9, 'Ela para') - 3; FORA({ f, chuva: true, tres: lf < k, luz: 'dawn', tile: '#aeb6c2', pele: 'molhado' }); ele(P_FORA, PARA_SUP, f); if (lf < k) cam(c, CT, lf, k, 14, 13); else cam(c, entre(P_FORA, ST_P), lf - k, len - k, 5.6, 5); },
   // 10 a chuva parou; toca o couro pingando (s_making); sol baixo
-  (lf, f, len, c) => { FORA({ f, tile: '#f0dcc0', pele: 'molhado' }); ele(P_FORA, PARA_SUP, f, 's_idle', gesto(lf - 8, 's_making')); const k = na(10, 'A vinte') - 3; if (lf < k) cam(c, entre(P_FORA, ST_P), lf, k, 6, 5.6); else cam(c, ST_P, lf - k, len - k, 4.2, 3.8); },
+  (lf, f, len, c) => { FORA({ f, tile: '#f0dcc0', pele: 'molhado' }); ele(P_FORA, PARA_SUP, f, 's_idle', gesto(lf - 8, 's_making')); const k = na(10, 'A vinte') - 3; if (lf < k) cam(c, entre(P_FORA, ST_P), lf, k, 6, 5.6); else cam(c, entre(P_FORA, ST_P), lf - k, len - k, 5.1, 4.8); },
   // 11 sai andando do cômodo (s_walk); em "Longe", o couro sozinho; câmera de cima afasta
   (lf, f, len, c) => { const lg = lf >= na(11, 'Longe') - 2, t = clamp(lf / na(11, 'Longe'));
     if (!lg) { DENTRO({ f, pele: 'seco' }); const p = { x: lerp(P_DENTRO.x, K(DI + 4, DJ + 1).x, sm(t)), z: lerp(P_DENTRO.z, K(DI + 4, DJ + 1).z, sm(t)) }; ele(p, face(P_DENTRO.x, P_DENTRO.z, K(DI + 4, DJ + 1).x, K(DI + 4, DJ + 1).z), f, 's_walk'); cam(c, entre(p, K(DI, DJ)), lf, len, 6, 8); }
