@@ -28,8 +28,8 @@ obj('e1', 'objeto.trapbox', 21, 26.5, 20); obj('e1c', 'objeto.carrots_ground', 2
 obj('e2', 'objeto.trapcage', 22.6, 27.6, 340); obj('e3', 'objeto.trapsnare', 23.9, 26.6, 10);
 obj('e4', 'objeto.trapstick', 19.2, 28.2, 30); obj('e5', 'objeto.trapmouse', 20.4, 28.5, 80);
 // v3: coelhos das três raças do jogo junto das armadilhas (w1 vem pulando no take 1)
-obj('r0', 'animal.rabbit', 21.8, 25.9, 300, { anim: 'animacao.rabbit_idle' }); obj('r1', 'animal.rabbit-cottontail', 23.3, 28.2, 200, { anim: 'animacao.rabbit_eat' });
-obj('r2', 'animal.rabbit-swamp', 24.6, 27.3, 250, { anim: 'animacao.rabbit_idle2' }); obj('w1', 'animal.rabbit', 23.6, 25.0, 0, { anim: 'animacao.rabbit_walk' });
+obj('r0', 'animal.rabbit', 21.8, 25.9, 300, { anim: 'animacao.rabbit_idle' }); obj('r1', 'animal.rabbit-cottontail', 23.3, 26.9, 300, { anim: 'animacao.rabbit_eat' });
+obj('r2', 'animal.rabbit-swamp', 24.6, 25.9, 300, { anim: 'animacao.rabbit_idle2' }); obj('w1', 'animal.rabbit', 22.8, 25.1, 0, { anim: 'animacao.rabbit_walk' });
 // quem cai na de gravetos (pássaro) e na ratoeira (rato e camundongo)
 obj('p1', 'objeto.deadbird', 19.6, 28.6, 60); obj('p2', 'animal.rat', 20.9, 28.9, 250, { anim: 'animacao.rat_idle' }); obj('p3', 'animal.mouse-white', 20.2, 29.1, 40, { anim: 'animacao.mouse_idle' });
 // mata fechada: bichos vivos junto das armadilhas
@@ -140,15 +140,15 @@ const TOMADAS = [
     plano(c, lf, len, [0, entre(PARADO, TRAP), 6.6, 5.8], [w('pega coelho'), entre(TRAP, W(21.8, 25.9)), 2.9, 2.6, 'r0'], [w('E ainda'), entre(PARADO, TRAP, .75), 4.6, 4.3]); aponta(lf, [w('Armadilha'), 'e1'], [w('a isca'), 'e1c']); },
   // 1 põe a isca agachado; em "vai embora" levanta e acena; em "sorteia" confirma
   (lf, f, len, c) => { const w = x => na(1, x, len); FOCO = 'e1'; manha(f); const s = w('ela sorteia'); so('e1', 'e1c', ...(lf >= s ? ['w1'] : []));
-    if (lf >= s) { const de = W(23.6, 25.0), ate = W(21.7, 26.0), k = clamp((lf - s) / (len - s)), o = UID.w1; o.userData.b ||= o.position.clone();
+    if (lf >= s) { const de = W(22.8, 25.1), ate = W(21.7, 25.9), k = clamp((lf - s) / (len - s)), o = UID.w1; o.userData.b ||= o.position.clone();
       o.position.set(o.userData.b.x + (lerp(de.x, ate.x, k) - de.x), o.userData.b.y, o.userData.b.z + (lerp(de.z, ate.z, k) - de.z)); o.rotation.y = face(de.x, de.z, ate.x, ate.z); }
     mexe(lf, f, len, AGACHA, TRAP, w('vai embora') - 6, [[w('vai embora') + 6, 's_emotewavehi'], [w('ela sorteia'), 's_emoteyes']]);
-    plano(c, lf, len, [0, entre(AGACHA, TRAP), 4.4, 4.0], [w('vai embora'), entre(AGACHA, TRAP, .3), 5.6, 5.2], [w('ela sorteia'), entre(TRAP, W(22.2, 25.7)), 3.2, 2.7, 'e1']); aponta(lf, [w('a isca'), 'e1c'], [w('vai embora'), null]); },
+    plano(c, lf, len, [0, entre(AGACHA, TRAP), 4.4, 4.0], [w('vai embora'), entre(AGACHA, TRAP, .3), 5.6, 5.2], [w('ela sorteia'), entre(TRAP, W(22.0, 25.7)), 3.0, 2.7, 'e1']); aponta(lf, [w('a isca'), 'e1c'], [w('vai embora'), null]); },
   // 2 anda pela trilha com a faixa da distância (vermelha → verde no "oitenta"); para de frente; a câmera acompanha
   (lf, f, len, c) => { const w = x => na(2, x, len), v = w('oitenta') + 10; manha(f); so('e1', 'e1c', 'e2', 'e3', 'r0', 'r1', 'r2'); const q = anda(TRILHA, lf, v, f);
     if (!q.parou) ele(q, q.ry, 's_walk', lf); else atua(lf, f, len, q, giro(q.ry, CAMV, (lf - v) / 12), [[v + 4, 's_emotestop'], [w('pedaço'), 's_emoteyes']]);
     faixa(TRAP, q, lf >= w('oitenta') ? '#3fae5a' : '#e0263f');
-    plano(c, lf, len, [0, W(22.9, 27.8), 3.4, 3.1, 'e2'], [w('as que'), W(24.2, 27.0), 2.8, 2.6, 'e3'], [w('oitenta'), entre(TRAP, q, .85), 7.2, 6.6], [w('Um quadrado'), q, 4.8, 4.4]); aponta(lf, [w('Caixa'), 'e1'], [w('gaiola'), 'e2'], [w('laço'), 'e3'], [w('as que'), null]); },
+    plano(c, lf, len, [0, W(22.95, 27.25), 2.9, 2.7, 'e2'], [w('as que'), W(24.25, 26.25), 2.7, 2.5, 'e3'], [w('oitenta'), entre(TRAP, q, .85), 7.2, 6.6], [w('Um quadrado'), q, 4.8, 4.4]); aponta(lf, [w('Caixa'), 'e1'], [w('gaiola'), 'e2'], [w('laço'), 'e3'], [w('as que'), null]); },
   // 3 gravetos e ratoeira, ele de frente entre as duas; indeciso em "trinta", confirma em "quinze"
   (lf, f, len, c) => { const w = x => na(3, x, len); FOCO = 'e5'; manha(f); so('e4', 'e5', 'p1', 'p2', 'p3'); atua(lf, f, len, ADUAS, CAMV, [[w('pede trinta'), 's_emoteundecided'], [w('quinze'), 's_emoteyes']]);
     plano(c, lf, len, [0, entre(ADUAS, W(19.2, 28.2)), 5.6, 5.0], [w('que só'), W(19.4, 28.4), 2.3, 2.1, 'p1'], [w('E a ratoeira'), W(20.5, 28.8), 2.3, 2.0, 'p2']); aponta(lf, [w('gravetos'), 'e4'], [w('E a ratoeira'), 'e5']); },
@@ -171,14 +171,14 @@ const TOMADAS = [
     plano(c, lf, len, [0, entre(AGAIOLA, GAIOLA, .6), 4.8, 4.3], [w('a cada hora'), GAIOLA, 3.2, 2.9], [w('Você demorou'), entre(AGAIOLA, GAIOLA, .35), 4.2, 3.9]); aponta(lf, [w('Vivo'), 'd2']); },
   // 9 coelhos na clareira; palmas em "de três a sete"
   (lf, f, len, c) => { const w = x => na(9, x, len); FOCO = 'c1'; manha(f); so('clareira', ...(lf >= w('de três') ? ['filhotes'] : [])); atua(lf, f, len, ACOELHOS, CAMV, [[w('vale mais'), 's_emoteyes'], [w('de três'), 's_emoteclap']]);
-    plano(c, lf, len, [0, entre(ACOELHOS, CLAREIRA, .55), 5.6, 5.0], [w('uma coelha'), CLAREIRA, 3.0, 2.7, 'c1'], [w('de três'), W(14.6, 28.2), 2.8, 2.4, 'c1']); aponta(lf, [w('uma coelha'), 'c1'], [w('filhotes'), null]); },
+    plano(c, lf, len, [0, entre(ACOELHOS, CLAREIRA, .55), 5.6, 5.0], [w('uma coelha'), W(15.0, 28.3), 4.0, 3.6, 'c1'], [w('de três'), W(14.6, 28.2), 2.8, 2.4, 'c1']); aponta(lf, [w('uma coelha'), 'c1'], [w('filhotes'), null]); },
   // 10 (corte) do outro lado: repõe a cenoura; joinha em "Coloque"
   (lf, f, len, c) => { const w = x => na(10, x, len); FOCO = 'e1'; manha(f); so('e1', 'e1c'); mexe(lf, f, len, OUTRO, TRAP, w('antes') - 4, [[w('antes') + 8, 's_thumbsup']]);
     plano(c, lf, len, [0, entre(OUTRO, TRAP), 4.4, 4.0], [w('Coloque'), entre(OUTRO, TRAP, .4), 4.8, 4.5]); aponta(lf, [w('A isca'), 'e1c']); },
   // 11 resumindo: sai andando e para de frente em "isca nova"; confirma e bate palmas
   (lf, f, len, c) => { const w = x => na(11, x, len), v = w('isca nova'); manha(f); so('e1', 'e1c', 'e2', 'e3', 'r0', 'r1', 'r2'); const q = anda(TRILHA, lf, v, f);
     if (!q.parou) ele(q, q.ry, 's_walk', lf); else atua(lf, f, len, q, giro(q.ry, CAMV, (lf - v) / 12), [[v + 4, 's_emoteyes'], [w('ronda'), 's_emoteclap']]);
-    plano(c, lf, len, [0, W(22.9, 27.8), 3.6, 3.2, 'e2'], [w('a oitenta'), entre(TRAP, q, .9), 6.6, 7.4], [v, q, 4.8, 4.4]); aponta(lf, [w('caixa'), 'e1'], [w('gaiola'), 'e2'], [w('laço'), 'e3'], [w('a oitenta'), null]); },
+    plano(c, lf, len, [0, W(22.95, 27.25), 3.2, 2.8, 'e2'], [w('a oitenta'), entre(TRAP, q, .9), 6.6, 7.4], [v, q, 4.8, 4.4]); aponta(lf, [w('caixa'), 'e1'], [w('gaiola'), 'e2'], [w('laço'), 'e3'], [w('a oitenta'), null]); },
   // 12 chamada: acena e faz joinha
   (lf, f, len, c) => { const w = x => na(12, x, len); manha(f); so('e1', 'e1c'); atua(lf, f, len, FIM, CAMV, [[2, 's_emotewavehi'], [w('quintal') - 8, 's_thumbsup']]);
     plano(c, lf, len, [0, FIM, 4.6, 5.2]); },
