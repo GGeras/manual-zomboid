@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-16 · bruno (Claude) · Correção em `pipeline/build.py`: voz, música, sons e legendas passam a usar o `OFF` do cfg (antes 1,3 s fixo; com abertura de 2,0 s a voz saía 0,7 s adiantada). EP51: capa v5 (DETALHE, esquerda).
 - 2026-12-16 · bruno (Claude) · Regra de reações do personagem (`canal/qualidade-de-take.md` §3, `CLAUDE.md` 15). EP51: contadores ×15/×50 entram antes, roteiro `aprovado` a pedido do Bruno, final 1080×1920 e release.
 - 2026-12-16 · bruno (Claude) · EP51 v4: voz real aplicada (77,6 s), alinhamento por oração (`tools/alinhar_oracoes.py`), prévia 480p.
 - 2026-12-16 · bruno (Claude) · EP51 v3: modais, fichas e gestos presos à palavra medida no áudio (`PAL` no cfg, gerado por `aplicar_tempos.py`), corte 0,25 s antes da fala, planos alternados, personagem fora da bancada.

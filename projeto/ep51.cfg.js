@@ -24,7 +24,7 @@ const NF = TXT.length;
 window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
-  OFF: 2.0, cauda: 45,
+  OFF: 2.0, cauda: 30,
   pausas: [1.1, 0.75, 0.75, 1.1, 0.75, 0.75, 0.75, 1.1, 0.75, 0.75, 1.1, 0.75, 0.75, 0.6],  // = "pausas" do ep51.ep.json
   // estimativa por caracteres (~14,2 car/s) + pausas; o previa.bat troca pelos tempos da voz
   T: [0.0, 5.1, 11.2, 16.88, 23.91, 28.69, 35.95, 41.34, 47.2, 54.2, 59.2, 65.94, 69.91, 74.74], END: 77.56,
