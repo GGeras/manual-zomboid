@@ -45,3 +45,6 @@ projeto/capas/saida_v5/
 projeto/capas/tmp_*
 projeto/capas/capa1p/cena1p.png
 plataforma/app/public/regras.json
+
+# gerado pelo build (pipeline/ancoras.py)
+projeto/ep*.voz.js
