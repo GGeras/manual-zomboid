@@ -21,7 +21,7 @@ delete CENA.clima;
 CENA.objetos = CENA.objetos.filter(o => !/^(animal|personagem|zumbi)\./.test(o.item) && o.uid !== 'l23');   // sem os bichos soltos e sem o coelho morto do acampamento
 // o que tapa o assunto do lado da câmera sai nestes três pontos (só vegetação; o fundo da mata fica)
 const limpa = (cx, cz) => { CENA.objetos = CENA.objetos.filter(o => !(/^vegetacao\./.test(o.item) && o.x > cx - 1.2 && o.x < cx + 5.5 && o.z > cz - 1.2 && o.z < cz + 5.5)); };
-[[22.9, 29.4], [18.2, 30.6], [14.8, 28.2]].forEach(([x, z]) => limpa(x, z));
+[[22.9, 29.4], [18.2, 30.6], [14.8, 28.2], [22.2, 25.6]].forEach(([x, z]) => limpa(x, z));
 const obj = (uid, item, x, z, giro = 0, extra = {}) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1, giro: [0, giro, 0], ...extra });
 // clareira do acampamento (a "casa"): caixa com isca, e as outras armadilhas junto, na beira da trilha
 obj('e1', 'objeto.trapbox', 21, 26.5, 20); obj('e1c', 'objeto.carrots_ground', 21.1, 26.4, 0);
@@ -103,6 +103,10 @@ const faixa = (a, b, cor) => { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hy
 // visibilidade por take: o que não é do ponto some (corte entre takes, nunca dentro dele)
 const GRUPOS = { casa: ['e1', 'e1c', 'e2', 'e3', 'e4', 'e5'], mata: ['m1', 'm2', 'm3', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], morto: ['d1', 'd2'], clareira: ['c1', 'c2', 'c3'], bichos: ['r0', 'r1', 'r2', 'w1', 'p1', 'p2', 'p3'], filhotes: ['k0', 'k1', 'k2', 'k3', 'k4'] };
 const mundo = f => { MAPA.atualizar(f); if (S.shadow) S.shadow.visible = false; FAIXA.visible = false; seta(null, 0); setaR(null, 0); };
+// close no bicho: árvores e moitas que ficam entre a câmera e o alvo somem só naquele plano (troca no corte)
+const VEG = CENA.objetos.filter(o => /^vegetacao\./.test(o.item));
+const abre = a => VEG.forEach(o => { const m = UID[o.uid]; if (!m) return; const dx = o.x + .5 + X0 - a?.x, dz = o.z + .5 + Z0 - a?.z;
+  m.visible = !(a && dx + dz > -1 && dx + dz < 18 && Math.abs(dx - dz) < 6); });
 const so = (...gs) => { const ok = new Set(gs.flatMap(g => GRUPOS[g] || [g])); Object.values(GRUPOS).flat().forEach(u => { if (UID[u]) UID[u].visible = ok.has(u); }); };
 
 // ---------- v2: palavra → quadro, reações de frente, seta e câmera (padrão dos EP50/51) ----------
@@ -122,7 +126,7 @@ const mexe = (lf, f, len, pos, alvoObj, ate, gestos = []) => atua(lf, f, len, po
 // plano: [[quadro, alvo, altura inicial, altura final]] (+1,5 m: a cabeça não entra no título); o assunto citado pela seta também fica acima da modal — o último plano cujo quadro já passou vale (corte na palavra, aproximação lenta)
 const plano = (c, lf, len, ...ps) => { let k = 0; ps.forEach((q, i) => { if (lf >= q[0]) k = i; }); const [t0, a, h0, h1] = ps[k], t1 = ps[k + 1] ? ps[k + 1][0] : len;
   const perto = ps[k][4], h = lerp(h0, h1, sm((lf - t0) / Math.max(1, t1 - t0)));
-  camOn(c, a.x, a.z, (perto ? 0 : 1.5) + h, .45); if (perto) { pesAcimaModais(UID[perto], 1180); return; }
+  camOn(c, a.x, a.z, (perto ? 0 : 1.5) + h, .45); if (perto) { abre(a); pesAcimaModais(UID[perto], 1180); return; }
   pesAcimaModais(); if (FOCO && UID[FOCO]?.visible) pesAcimaModais(UID[FOCO], 1240); };
 let FOCO = null;   // assunto do take, sempre acima da faixa das modais
 const entre = (a, b, k = .5) => ({ x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) });
@@ -179,4 +183,4 @@ const TOMADAS = [
   (lf, f, len, c) => { const w = x => na(12, x, len); manha(f); so('e1', 'e1c'); atua(lf, f, len, FIM, CAMV, [[2, 's_emotewavehi'], [w('quintal') - 8, 's_thumbsup']]);
     plano(c, lf, len, [0, FIM, 4.6, 5.2]); },
 ];
-run(TOMADAS.map(fn => (lf, f, len, c) => { mundo(f); FOCO = null; fn(lf, f, len, c); }));
+run(TOMADAS.map(fn => (lf, f, len, c) => { mundo(f); abre(null); FOCO = null; fn(lf, f, len, c); }));
