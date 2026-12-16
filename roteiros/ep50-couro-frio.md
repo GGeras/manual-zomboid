@@ -2,7 +2,7 @@
 ep: 50
 tema: Couro no frio
 responsavel: bruno
-status: aprovado
+status: final
 nicho: Couro
 build: B42.22
 fatos: [cou-secar, cou-estacoes, cou-secar-prazo, cou-secar-comodo, cou-secar-chuva, cou-secar-longe, cou-mochila, cou-jaqueta, cou-luvas-calca]
