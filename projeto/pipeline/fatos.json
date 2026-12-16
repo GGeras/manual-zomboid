@@ -113,6 +113,14 @@
     "38"
    ]
   },
+  "aba-tempo-metade": {
+   "texto": "Na conta do jogo, depois de 12 h o rendimento é dividido por (horas de morto ÷ 13): com 26 h, metade dos pedaços e cada um com metade da carne; com 39 h, um terço. A carne do corpo também pesa na chance de corte nobre e comum",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/ButcheringUtil.lua (addAnimalPart: deathAge > 12, delta = deathAge/13 em minNb, maxNb e meatRatio; giveMeatModified: getPartChance usa meatRatio)",
+   "eps": [
+    "55"
+   ]
+  },
   "aba-vaca": {
    "texto": "A vaca dá Bife, Carne Bovina e Tendão de Animal; a base é 10 a 18 de cada carne e 3 a 7 de tendão, antes do tamanho, da carne do animal, do gancho e do nível",
    "build": "B42.22",
@@ -1429,6 +1437,22 @@
     "17"
    ]
   },
+  "barr-custo-metal": {
+   "texto": "Barricada de metal usa o Maçarico de Solda (gasta um uso): barras de metal pedem 3 Haste de Aço; chapa de metal pede 1 Chapa de Aço",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISBarricadeAction.lua (isValid, perform, complete) + itens.tsv (MetalBar = Haste de Aço, SheetMetal = Chapa de Aço)",
+   "eps": [
+    "54"
+   ]
+  },
+  "barr-custo-tabua": {
+   "texto": "Cada tábua pregada gasta 1 Tábua e 2 Pregos, com um martelo na mão",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISBarricadeAction.lua (isValid e complete)",
+   "eps": [
+    "54"
+   ]
+  },
   "barr-ferr": {
    "texto": "Tábua: martelo (CanBarricade) + tábua + pregos soltos, clique direito \"Barricar (Tábuas)\"; Marreta NÃO tem CanBarricade (Marreta Pequena tem); caixa de pregos fechada não conta",
    "build": "B42.22",
@@ -1501,6 +1525,30 @@
    "fonte": "arquivos do jogo B42.22 do Jose: PTBR ContextMenu_BarricadeHealth + pzfans barricade 42.20.4",
    "eps": [
     "17"
+   ]
+  },
+  "bat-agua": {
+   "texto": "Batata pede nível de água 70 no primeiro estágio e 60 depois",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Farming/farming_vegetableconf_vegetables.lua Potatoes (waterNeeded 70, waterLvl 60)",
+   "eps": [
+    "53"
+   ]
+  },
+  "bat-colheita": {
+   "texto": "Cada pé de batata dá 3 ou 4 batatas com saúde 50; cada 10 de saúde acima soma 1, até 5 a 9 (mais 1 com a colheita extra); pulgão tira, lesma não ataca a batata",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): farming_vegetableconf.lua getVegetablesNumber + Potatoes minVeg 3 maxVeg 4 minVegAutorized 5 maxVegAutorized 9 slugsProof",
+   "eps": [
+    "53"
+   ]
+  },
+  "bat-meses": {
+   "texto": "Batata: março é o melhor mês (chance de colheita extra) e abril é mês de risco (chance de a planta nascer condenada)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): farming_vegetableconf_vegetables.lua Potatoes bestMonth {3} riskMonth {4}; SPlantGlobalObject.lua seed()",
+   "eps": [
+    "53"
    ]
   },
   "cad-arrastar": {
