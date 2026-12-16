@@ -190,7 +190,9 @@ Toda modal sai do kit `H.modal` / `Q.bloco` (`projeto/ep-core.js`). Nada de moda
 6. **Nomes e valores:** só de `info-validada/` e `nomes-ptbr.md`; número só se estiver na tabela.
 7. **Tempo:** cada elemento entra na palavra da fala (`at` = `na(i, 'palavra')`, só a parte falada, sem a pausa); um bloco por vez; sai com fade quando a fala seguinte começa (`Q.esconde`); contadores correm junto com a fala.
 8. **Quantidade:** toda fala com item, número, quantidade ou estado tem modal; 1 ou 2 de nível A por vídeo (a conta principal: cartões + resultado).
-9. **Ritmo:** roteiro em blocos com `pausas` no `epNN.ep.json` (~1,1 s entre blocos, ~0,75 s dentro); voz real com um parágrafo por bloco; se a voz sair com pausa curta, inserir silêncio até as `pausas`.
+9. **Receita lateral** (EP52, ok do Bruno 16/12): craft citado vai em `Q.receita`, coluna da esquerda: ingredientes com quantidade somados (`+`), seta, o item feito embaixo e os **requisitos** (ferramenta e nível, só os de `info-validada/`). Vale junto com o bloco de baixo.
+10. **Ficha lateral:** dado curto de apoio em `Q.ficha`; no máximo **1 ficha + 1 bloco** na tela (a ficha nova tira a anterior). Ícone é o do próprio item citado; sem o ícone certo, não vai ficha.
+11. **Ritmo:** roteiro em blocos com `pausas` no `epNN.ep.json` (~1,1 s entre blocos, ~0,75 s dentro); voz real com um parágrafo por bloco; se a voz sair com pausa curta, inserir silêncio até as `pausas`.
 
 ## 5. Identidade e variação — cada vídeo é único dentro do padrão
 **Fixo em todo vídeo de dicas (o padrão):** abertura "Noite na mata", personagem (`PZ.SOBREVIVENTE`), estrutura do roteiro (`17-…` seção 2), kit de modais e faixa de tela, áudio (`canal/padrao-audio.md`), capa v5, fidelidade ao jogo.

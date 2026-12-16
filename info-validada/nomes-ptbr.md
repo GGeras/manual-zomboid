@@ -172,6 +172,7 @@ Fonte: `media/lua/shared/Translate/PTBR` do jogo (B42.22, Steam 26486631): ItemN
 | Rifle MSR700 · Rifle MSR788 · Rifle de Assalto M16 · Rifle M1A | armas; ItemName.json |
 | Martelo de Pedra · Arco de Serra · Serrote · Arco de Serra Pequeno · Pá de Jardinagem · Forcado de Jardim · Ancinho · Rastelo · Tesoura · Alicate · Pinça de Ferreiro · Furadeira Manual | ferramentas; ItemName.json |
 | Abridor de Latas · Vara de Pesca · Maçarico de Solda · Lanterna · Galão de Gasolina · Panela · Panela com Cabo | ferramentas; ItemName.json |
+| Haste de Madeira | item (Base.WoodenStick2, receita da Armadilha de Gravetos); itens.tsv |
 | Tronco · Gravetos · Caixa de Pregos · Dobradiça de Porta · Maçaneta · Haste de Aço · Sucata Metálica · Sucata de Chapa Metálica · Lingote de Ferro · Arame · Arame Farpado · Sucata Eletrônica | materiais; ItemName.json |
 | Lençol · Barbante · Fita Isolante · Cola · Cola Madeira · Lona · Saco de Lixo · Saco de Cascalho · Saco de Terra · Tijolo · Saco de Concreto em Pó · Carvão | materiais; ItemName.json |
 | Botijão de Propano · Tinta - Vermelha · Caixa de Parafusos | materiais; ItemName.json |

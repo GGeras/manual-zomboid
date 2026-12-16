@@ -223,7 +223,20 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   const MARCA = (d, cor) => `<svg width="38" height="38" viewBox="0 0 46 46" style="position:static;display:block;margin:0 auto"><path d="${d}" fill="none" stroke="${cor}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   // título 45 px mais alto (mais vão para a cena 3D quando a câmera chega perto); opcional, como no EP46
   const tituloAlto = () => el('style', null, '.lab{top:141px!important}.t1{top:205px!important}.t2{top:317px!important}', document.head);
-  const Q = { V, A, R, B, ICO, TOPO, FUNDO, fr, img, caixa, conta, card, sinal, fila, linha, dias, bloco, num, selo, esconde, tituloAlto,
+  // RECEITA LATERAL (EP52, ok do Bruno 16/12): craft na coluna da esquerda — ingredientes somados, seta e o item feito embaixo, com os requisitos.
+  //   receita(k, { ing: [[ícone, quantidade, NOME]], res: ícone, nome: 'ARMADILHA<br>DE CAIXA', req: ['SERRA + MARTELO', 'ARMADILHAS 2'], at, ate })
+  const receita = (k, r) => {
+    const um = ([ic, q, n]) => `<div style="display:grid;grid-template-columns:64px 160px;column-gap:14px;align-items:center;justify-content:center;height:66px">${img(ic, 60)}<div style="text-align:left"><div style="font:900 40px/1 Inter,sans-serif">×${q}</div><div style="margin-top:5px;font:800 28px/1 var(--mono)">${n}</div></div></div>`;
+    const req = (r.req || []).map(t => `<div style="margin-top:8px;font:800 28px/1 var(--mono);white-space:nowrap">${cabe(t)}</div>`).join('');
+    const id = caixa(k, `<div style="margin-bottom:8px;font:800 28px/1 var(--mono);color:${A}">RECEITA</div>` + r.ing.map(um).join('<div style="font:900 36px/1 Inter,sans-serif">+</div>') +
+      `<div style="margin:2px 0 6px;font:900 44px/1 Inter,sans-serif;color:${V}">↓</div><div style="margin:0 8px;padding:8px 4px 10px;border:3px solid ${V};border-radius:10px">${img(r.res, 72)}<div style="margin-top:6px;font:900 30px/1.1 Inter,sans-serif;color:${V}">${r.nome}</div></div>` + req,
+      r.at, `left:28px;top:540px;width:272px;padding:12px 6px;border-color:${V}`); if (r.ate != null) esconde(id, r.ate); return id; };
+  // FICHA LATERAL (EP51/52): ícone + rótulo + valor. No máximo 1 ficha na tela junto da modal: a ficha nova tira a anterior do mesmo take.
+  const fichas = {};
+  const ficha = (k, f) => { const ic = /^(Mood|Status)_/.test(f.n) ? `<div style="width:74px;margin:0 auto;padding:6px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(f.n, 62)}</div>` : img(f.n, 62);
+    const id = caixa(k, `${ic}<div style="margin-top:6px">${cabe(f.lab)}</div><div style="margin-top:6px;font:900 30px/1 Inter,sans-serif;color:${f.cor}">${cabe(f.val)}</div>`,
+      f.at, `left:28px;top:560px;width:272px;padding:10px 6px 12px;border-color:${f.cor}`); if (fichas[k]) esconde(fichas[k], f.at); fichas[k] = id; if (f.ate != null) esconde(id, f.ate); return id; };
+  const Q = { V, A, R, B, ICO, receita, ficha, TOPO, FUNDO, fr, img, caixa, conta, card, sinal, fila, linha, dias, bloco, num, selo, esconde, tituloAlto,
     NAO: MARCA('M11 11L35 35M35 11L11 35', R), SIM: MARCA('M8 24L19 35L38 11', V), nid: () => nid('mn') };
   Object.defineProperty(H, 'modal', { value: Q }); return Q; } });
 if (EP.extras) EP.extras(H);
