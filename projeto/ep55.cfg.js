@@ -47,7 +47,7 @@ window.EP = {
       return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 3, fr(i, 0) + dur(i) - 30)); };
     const RELOGIO = 'Item_Pocketwatch', CERVO = 'Item_DeerMale_Dead', CARNE = 'Item_Venison', PODRE = 'Item_VenisonRotten', FACA = 'Item_HuntingKnife';
     const GANCHO = 'Item_MeatHook', MARTELO = 'Item_Hammer', TABUA = 'Item_Plank', PREGO = 'Item_Nails';
-    const b = (k, h, linhas) => Q.bloco(k, h, linhas);
+    const b = (k, h, linhas) => { const p = linhas[0]; if (p.cel) p.cel[0].at = h.at + 4; else if (p.at != null) p.at = h.at + 4; return Q.bloco(k, h, linhas); };   // a modal nunca entra vazia
     const fim = k => (k + 1 < NF ? fr(k + 1, 0) : null), tira = (k, id) => { const f = fim(k); if (f != null) esconde(id, f); };
 
     tira(0, b(0, { n: RELOGIO, titulo: '26 HORAS DE MORTO', cor: R, at: ini(0) + 4 }, [{ cel: [

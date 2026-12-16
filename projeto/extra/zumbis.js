@@ -90,3 +90,13 @@ export function montarZumbi(ficha, scene, extra = {}) { const sx = ficha.sexo;
 export async function zumbiDoTraje(nome, scene, o = {}) { const ficha = fichaDoTraje(nome, o); await carregar(ficha); return montarZumbi(ficha, scene, o.extra); }
 // pré-carrega vários trajes (ex.: antes do 1º quadro de um episódio) para usar montarZumbi(fichaDoTraje(...)) sem esperar
 export const prepararTrajes = (nomes, o = {}) => Promise.all(nomes.map(n => carregar(fichaDoTraje(n, o))));
+
+// PERSONAGEM VIVO VESTIDO COM PEÇAS DO JOGO (EP55): itens = nomes do clothing do jogo ('Jacket_HuntingCamo'...). extra = campos do humanPZ (skin, hair...).
+export async function vestidoCom(itens, scene, extra = {}) {
+  const pecas = itens.map(item => { const I = ITENS[item]; if (!I) throw new Error('roupa do jogo desconhecida: ' + item);
+    const malha = I.tipo === 'malha' ? I.mM : null, lista = I.tipo === 'malha' ? I.tex : (I.base.length ? I.base : I.tex);
+    return { item, loc: I.loc, ordem: I.ordem, tipo: I.tipo, malha, textura: lista[0], mascaras: I.masc || [],
+      parada: !!malha && (!!I.est || !!I.semPele?.includes(malha)), osso: I.osso || 'Bip01_Head', chapeu: I.chapeu || null, tinta: null }; }).sort((a, b) => a.ordem - b.ordem);
+  const ficha = { sexo: 'M', pecas, pele: extra.skin || 'malebody02', cabelo: extra.hair || 'short', corCabelo: extra.hairColor || '#4a2e1a', seed: 1 };
+  await carregar(ficha); return montarZumbi(ficha, scene, { zombie: false, hd: true, ...extra });
+}

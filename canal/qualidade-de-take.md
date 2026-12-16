@@ -8,6 +8,20 @@ Complementa `canal/processo/11-regras-roteiro-e-pipeline.md`, `canal/processo/17
 
 Os 5 erros que mais voltam nas revisões e que este doc existe para barrar: **luz chapada**, **objeto afundado ou flutuando**, **personagem parado ou com gesto sem sentido**, **troca de ação com salto** e **modal simples ou ausente**.
 
+## Decupagem pelo catálogo, ANTES de escrever a cena (Bruno, 16/12, EP55)
+A cena parte do que existe, não do texto. Cada tomada é um **lugar montado com uma ação do jogo**, nunca um canto liso com o personagem parado.
+Antes do primeiro código, escrever no roteiro uma linha por tomada com as 5 colunas (buscar no `catalogo.json` por categoria; reprovar a tomada com coluna vazia):
+
+| coluna | de onde | exemplo (EP55) |
+|---|---|---|
+| lugar | construtor pronto do nicho (`cenarios.js`: `floresta`, `estrada`, `fazenda`+`patioAbate`...) ou mapa do Sandbox; nunca um retângulo de chão | caça: `floresta({densa:true})` + árvores |
+| roupa e item na mão | trajes do jogo (`extra/zumbis.js` `vestidoCom`), malha na mão (`FX.armaNaMao`, `w_*`) | traje de caçador + rifle |
+| ação | clipes `animacao.*` (mira, tiro, esquartejar, martelar em bancada) com a distância real da ação | `s_idleaimrifle` → `s_attackrifle`, alvo a 6 ladrilhos |
+| detalhes que contam a história | veículos destruídos, peças soltas, sprites de chão, marcas, ferramentas e móveis na bancada | picape batida, pneu, porta, frenagem, sangue no chão |
+| luz e efeito | hora, clarão, fumaça, neblina, lampião | tarde → noite dentro da tomada |
+
+Sem nenhum canto repetido por mais de 2 tomadas seguidas sem mudança visível (hora, enquadramento, objetos).
+
 ## 1. Luz — dirige o olhar e dá contraste
 A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. Ela existe para **mostrar onde olhar**. Cena com tudo na mesma claridade é erro, mesmo que esteja "bonita".
 
