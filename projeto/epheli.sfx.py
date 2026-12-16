@@ -40,8 +40,15 @@ T = [0, 4.4, 7.0, 9.2, 11.6, 12.8, 15.0, 18.4, 20.0, 21.8, 26.8, 29.8, 31.0, 32.
 FIM_MUNDO = 57.95
 PV = PLANO['planos']
 for i, p in enumerate(PV): p.setdefault('w', PV[i - 1]['w'] - PV[i - 1]['t'] + p['t'] if i else p['t'])
-def vid(w):   # tempo do mundo -> tempo do vídeo (pelo plano que mostra esse trecho; o último que começa antes)
-    q = [p for p in PV if p['w'] <= w + 1e-6][-1]; return w - q['w'] + q['t']
+# v21: o mundo é contínuo nos cortes; plano i roda w(i)→w(i+1) na velocidade VEL[i] (só o plano com "elipse" pula tempo), pivô em t + 0,2 s
+VEL = [((PV[i + 1]['w'] - p['w']) / (PV[i + 1]['t'] - p['t'])) if i + 1 < len(PV) and not PV[i + 1].get('elipse') else 1 for i, p in enumerate(PV)]
+mw = lambda i, v: PV[i]['w'] + .2 + (v - PV[i]['t'] - .2) * VEL[i]   # tempo do vídeo -> tempo do mundo, no plano i
+def vid(w):   # tempo do mundo -> tempo do vídeo (o plano que mostra esse trecho; no salto da elipse, o começo do plano seguinte)
+    for i, p in enumerate(PV):
+        a = 0 if i == 0 else p['t'] + .2; b = PV[i + 1]['t'] + .2 if i + 1 < len(PV) else 1e9
+        if w < mw(i, a) - 1e-6: return a
+        if w <= mw(i, b) + 1e-6: return a + (w - mw(i, a)) / VEL[i]
+    return PV[-1]['t']
 END_V = (round((PLANO['fim'] + .3) * F) + 24) / F
 END = max(END_V, (round((FIM_MUNDO + .3) * F) + 24) / F)
 c = lambda t: round(t + .2, 3)   # o corte do vídeo cai 0,2 s depois do t do plano (pos.py): o som muda no mesmo quadro
@@ -261,14 +268,14 @@ for j, (a, t0, _) in enumerate(FALAS):
     else:   # a voz na cabeça: colada no ouvido, um pouco mais grave
         fil.append(f'{src},asetrate=48000*0.975,aresample=48000,atempo=1.0256,lowpass=f=7200,aecho=0.8:0.55:45|110:0.2|0.12,adelay={ms}|{ms},aresample=async=1:first_pts=0[v{j}]')
 fil.append(''.join(f'[v{j}]' for j in range(len(FALAS))) + f'amix=inputs={len(FALAS)}:normalize=0,apad=whole_dur={END},atrim=0:{END},volume=GVZ_dB,asplit=3[v][vk][vm]')
-SEGS = []   # (início no vídeo, início no mundo, duração): planos seguidos com o mesmo deslocamento viram um trecho só
+SEGS = []   # (início no mundo, duração no mundo, velocidade): um trecho por plano; atempo leva a duração do mundo para a do plano
 for i, p in enumerate(PV):
-    a = 0 if i == 0 else p['t'] + .2; b = PV[i + 1]['t'] + .2 if i + 1 < len(PV) else END_V; dw = p['w'] - p['t']
-    if SEGS and abs(SEGS[-1][1] - SEGS[-1][0] - dw) < 1e-6: SEGS[-1][2] = b - SEGS[-1][0]
-    else: SEGS.append([a, a + dw, b - a])
+    a = 0 if i == 0 else p['t'] + .2; b = PV[i + 1]['t'] + .2 if i + 1 < len(PV) else END_V
+    SEGS.append((mw(i, a), (b - a) * VEL[i], VEL[i]))
 fil.append('[s0]asplit=%d%s' % (len(SEGS), ''.join(f'[sg{j}]' for j in range(len(SEGS)))))
-for j, (a, w, d) in enumerate(SEGS):
-    fil.append(f'[sg{j}]atrim=start={w:.4f}:end={w + d:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st={max(0, d - .02):.4f}:d=0.02[sh{j}]')
+for j, (w, d, v) in enumerate(SEGS):
+    dv = d / v; fil.append(f'[sg{j}]atrim=start={max(0, w):.4f}:end={w + d:.4f},asetpts=PTS-STARTPTS' + (f',atempo={v:.4f}' if abs(v - 1) > 1e-4 else '') +
+                           f',afade=t=in:d=0.02,afade=t=out:st={max(0, dv - .02):.4f}:d=0.02[sh{j}]')
 fil.append(''.join(f'[sh{j}]' for j in range(len(SEGS))) + f'concat=n={len(SEGS)}:v=0:a=1,apad=whole_dur={END},atrim=0:{END}[s0v]')
 fil.append('[s0v][vk]sidechaincompress=threshold=0.04:ratio=3:attack=30:release=450:makeup=1[s]')        # os efeitos abaixam sob a voz
 fil.append('[mraw][vm]sidechaincompress=threshold=0.02:ratio=4:attack=60:release=700:makeup=1[m]')     # a música abaixa mais sob a voz

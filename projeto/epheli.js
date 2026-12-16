@@ -390,7 +390,24 @@ const ikLevanta = f => { const w = sm((f - Q(13.35)) / 5) * (1 - sm((f - Q(14.62
 // recalcula a partir das rotações: no vídeo a cabeça nunca virava ("manequim"). Dividido entre peito, pescoço e cabeça, em volta do eixo vertical.
 const GIRO_CAB = [['Bip01_Spine1', .2], ['Bip01_Neck', .35], ['Bip01_Head', .45]];
 let FM = 0, AJUSTA = false;   // quadro do mundo (o motor chama posClip a cada sync); AJUSTA: só depois de medir o apoio e os pés (planta)
-S.posClip = () => { if (!AJUSTA) return; const g = olharS(FM); if (Math.abs(g) > 1e-4) GIRO_CAB.forEach(([n, k]) => giraMundo(S.pz.bones[n], _dq.setFromAxisAngle(EIXO_Y, g * k))); ikLevanta(FM); ikPassos(FM); ikBalde(FM); };
+// v21 (Bruno 16/12: "personagem menos duro, ombros soltos, o corpo conversa por si só"): camada de corpo por cima do clipe do jogo, pela
+// emoção de cada momento (tens, 0 = cansado e solto, 1 = travado de medo): ombros caídos → sobem e travam; peito respira devagar → curto e
+// rápido; o tronco fecha para a frente no medo; balanço leve do peso. No susto sobe de uma vez; no alívio solta o ar e os ombros caem.
+const TENS = [[0, 0], [9.4, 0], [10.4, .35], [13.8, .4], [14.6, .55], [20.6, .6], [21.6, .75], [26.4, .7], [27.4, .5], [29.8, .55], [31.2, .85],
+  [31.95, .85], [32.1, 1.0], [33.0, .95], [33.25, .45], [33.9, .3], [34.3, .4], [35.0, .9], [36.5, 1.0], [43.0, 1.0], [44.0, .7]];
+const tensao = f => { const s = f / 30; let i = 0; while (i < TENS.length - 2 && s >= TENS[i + 1][0]) i++; const [a0, b0] = TENS[i], [a1, b1] = TENS[i + 1]; return lerp(b0, b1, sm((s - a0) / (a1 - a0))); };
+const FASE = [0]; for (let f = 1; f < 2400; f++) FASE.push(FASE[f - 1] + 2 * Math.PI * (.22 + .5 * tensao(f)) / 30);   // respiração: ritmo pela emoção, fase contínua
+const _r = V(), _fw = V(), _d = V(), _ax = V(), _p0 = V(), _p1 = V();
+const gm = (b, q) => { if (b) giraMundo(b, q); };   // osso que a malha não tem: pula
+const corpoVivo = f => { const T = tensao(f), w = 1 - .65 * sm((f - VAI_BALDE + 10) / 20), x = clamp(f, 0, 2398), i = Math.floor(x), fa = lerp(FASE[i], FASE[i + 1], x - i);
+  const br = Math.sin(fa), ry = ryS(f), B = S.pz.bones; _fw.set(Math.sin(ry), 0, Math.cos(ry)); _r.set(Math.cos(ry), 0, -Math.sin(ry));
+  gm(B.Bip01_Spine, _dq.setFromAxisAngle(_fw, w * .022 * Math.sin(f * .019 + 1.3) * (1 - .5 * T)));   // o peso passa de uma perna para a outra
+  gm(B.Bip01_Spine1, _dq.setFromAxisAngle(_r, w * ((.02 + .08 * T) - .018 * br * (1 + T))));   // fecha para a frente no medo; o peito abre na inspiração
+  gm(B.Bip01_Neck, _dq.setFromAxisAngle(_r, w * (.05 * T - .012 * br)));
+  for (const L of ['L', 'R']) { const c = B[`Bip01_${L}_Clavicle`], u = B[`Bip01_${L}_UpperArm`]; if (!c || !u) continue; c.getWorldPosition(_p0); u.getWorldPosition(_p1);
+    _ax.crossVectors(_d.subVectors(_p1, _p0), EIXO_Y); if (_ax.lengthSq() < 1e-8) continue; _ax.normalize();
+    giraMundo(c, _dq.setFromAxisAngle(_ax, w * (-.07 + .2 * T + .035 * br * (.5 + T) + (L === 'L' ? .012 : -.008)))); } };
+S.posClip = () => { if (!AJUSTA) return; corpoVivo(FM); const g = olharS(FM); if (Math.abs(g) > 1e-4) GIRO_CAB.forEach(([n, k]) => giraMundo(S.pz.bones[n], _dq.setFromAxisAngle(EIXO_Y, g * k))); ikLevanta(FM); ikPassos(FM); ikBalde(FM); };
 const _bq = new THREE.Quaternion(), _bx = new THREE.Quaternion(), EIXO_X = V(1, 0, 0);
 // v9 (Bruno, 00:43–00:50): o balde tem um caminho só, medido no corpo dele, e as MÃOS vão até o balde. (1) pegar: a mão esquerda desce até a
 // ALÇA do balde no chão e sobe com ele; (2) andar: pendurado pela alça, balançando com o passo (pêndulo).
@@ -557,6 +574,13 @@ const pertoDoFogo = f => { const d = Math.hypot(S.g.position.x - FOGO.x, S.g.pos
 // v20 (Bruno 15/12: "imersão, tensão, susto, alívio e mais medo"): o susto falso. O mato de trás (R2) explode e é um CERVO (animal.deer do
 // catálogo, malha e clipe deer_run do jogo) fugindo pela clareira, a 2 m dele, para o outro lado da mata: alívio curto. Ele fugia de alguma coisa
 // (o galho que estala perto da trilha logo depois é o 1º zumbi). Tempos no mundo (s): sai às 31,95 e some na mata às ~33,6.
+// v21 (Bruno 16/12: "muitos takes teleportando"): o mundo é contínuo nos cortes. Plano i mostra o trecho w(i)→w(i+1) no tempo do plano
+// (velocidade VEL[i], 0,86–1,15); só o plano com "elipse" começa num tempo novo. O pivô fica em t + 0,2 s (onde o corte cai).
+const PLW = window.PLANO.planos, VEL = PLW.map((p, i) => { const n = PLW[i + 1]; return n && !n.elipse ? (n.w - p.w) / (n.t - p.t) : 1; });
+const mundoDe = (i, fv) => Q(PLW[i].w + .2) + (fv - Q(PLW[i].t + .2)) * VEL[i];   // quadro do vídeo → quadro do mundo
+const fimMundo = i => i + 1 < PLW.length ? mundoDe(i, Q(PLW[i + 1].t + .2)) : 1e9;
+// a janela do 1º zumbi saindo da neblina (trilha aberta, neblina medida nele, silhueta) vai até o fim do plano por cima do ombro: nada muda no meio do plano
+const ZFIM = (() => { const i = PLW.findIndex(p => p.camera === 'ombro'); return i < 0 ? Q(38.2) : fimMundo(i); })();
 const CERVO_T0 = Q(31.95), CERVO_V = 7.6 / 30;   // m por quadro (corrida de cervo, ~27 km/h)
 const CERVO = PZ.animalPZ('A_deer', 1.94 * .65); scene.add(CERVO); CERVO.visible = false;
 CERVO.traverse(m => { if (m.isMesh) { m.castShadow = true; if (m.material) { m.material = m.material.clone(); m.material.emissive?.set('#000000'); } } });
@@ -576,13 +600,15 @@ const mundo = f => { FM = f; AJUSTA = false; escurece(); const K = vivo(f); luz(
   if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; PZ.apoiar(S, 0); semCabeca(false); planta(f); AJUSTA = true; PZ.sync(S); balde(f); agua(f); faiscas(f); vapor(f); cervo(f);
   ZS.forEach((z, k) => { const q = naZ(k, f), pz = k < VIG.length ? q.d : q.d + k * 3;
     pose(z, { x: q.x, z: q.z, ry: q.ry, clip: q.anda ? [ZCLIP[k % 3], pz / ZPASSO[k % 3] + k * 7, true] : ['z_idle', f * .6 + k * 5, true] }); PZ.apoiar(z, 0); z.g.visible = k === 0 ? f >= VIG[0].t0 : f >= APARECE && !q.fora; });   // v7: o 1º já anda no fundo da mata (longe, no escuro) enquanto o mato mexe
-  { const k = f >= Q(36.2) && f < Q(38.2) ? 1 : 0; ZS[0].g.traverse(m => { if (m.isMesh && m.material) { const mt = m.material; if (!mt.userData.cor0) mt.userData.cor0 = mt.color.clone(); mt.color.copy(mt.userData.cor0).multiplyScalar(1 - .86 * k); } }); }   // v6: no plano por cima do ombro dele o 1º zumbi é só a silhueta escura contra a neblina
+  { const k = sm((f - Q(36.0)) / 12) * (f < ZFIM ? 1 : 0); ZS[0].g.traverse(m => { if (m.isMesh && m.material) { const mt = m.material; if (!mt.userData.cor0) mt.userData.cor0 = mt.color.clone(); mt.color.copy(mt.userData.cor0).multiplyScalar(1 - .86 * k); } }); }   // v6: no plano por cima do ombro dele o 1º zumbi é só a silhueta escura contra a neblina
   sun.position.set(CC.x - 10, 30, CC.z - 14); sun.target.position.set(CC.x, 0, CC.z); sun.target.updateMatrixWorld();
   return p; };
 
 // ---------- câmera ----------
-const mao = (f, a) => V(Math.sin(f * .13) * a, Math.sin(f * .21 + 1) * a, Math.cos(f * .17) * a);
-let TREME = 0; const tremor = f => TREME ? V(Math.sin(f * 7.1), Math.sin(f * 9.3), Math.cos(f * 8.2)).multiplyScalar(TREME) : V(0, 0, 0);
+// v21 (câmera mais suave): mão = respiração do operador (ondas lentas que não se repetem), não um seno só
+const onda = (f, s) => .62 * Math.sin(f * .047 + s) + .28 * Math.sin(f * .113 + s * 2.3) + .1 * Math.sin(f * .29 + s * 4.1);
+const mao = (f, a) => V(onda(f, 0) * a, onda(f, 1.7) * a * .7, onda(f, 3.1) * a);
+let TREME = 0; const tremor = f => TREME ? V(Math.sin(f * .83) + .5 * Math.sin(f * 1.91 + 2), Math.sin(f * 1.07 + 1) + .5 * Math.sin(f * 2.3), Math.sin(f * .71 + 4) + .5 * Math.sin(f * 1.63 + 3)).multiplyScalar(TREME * .7) : V(0, 0, 0);
 // sprite do jogo (árvore, moita, capim) colado na câmera ou entre ela e o alvo vira cartão: some o plano todo (medido antes, como no Perdido)
 const PLACAS = []; MAPA.C.G.updateMatrixWorld(true); MAPA.C.G.traverse(m => { if (m.isMesh && m.userData.base && m.userData.tile) { m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox;
   PLACAS.push([m, m.parent.localToWorld(m.userData.base.clone()), (bb.max.x - bb.min.x) / 2 * Math.abs(m.scale.x), bb.max.y * Math.abs(m.scale.y), true]); } });
@@ -615,8 +641,8 @@ const mexe = (i, f) => { const q = MOITAS.get(i); if (!q) return [0, 0]; const e
 const inclina = o => { const k = sm((o.y - 5) / 9); PLACAS.forEach(([m, b, , H, giram], i) => { if (!giram) return; const ry = Math.atan2(o.x - b.x, o.z - b.z), mx = mexe(i, FQ);
   const vento = (H > 2 ? .012 : .03) * Math.sin(FQ * (.045 + (b.x * 7.3 % 1) * .03) + b.x * .9 + b.z * .6);   // a mata viva: copa e moita balançam no vento, cada uma no seu ritmo
   m.rotation.set(-Math.atan2(o.y - b.y, Math.hypot(o.x - b.x, o.z - b.z)) * k + mx[0], ry, vento + mx[1], 'YXZ'); }); };
-const ocultasDo = (i, fn, f0, len, c) => { if (OCULTAS_PLANO[i]) return OCULTAS_PLANO[i]; MEDIR = [];
-  for (let l = 0; l <= len; l += 4) fn(l, f0 + l, len, c); fn(len, f0 + len, len, c); const pts = MEDIR; MEDIR = null; const set = new Set();
+const ocultasDo = (i, fn, f0, len, c, v = 1) => { if (OCULTAS_PLANO[i]) return OCULTAS_PLANO[i]; MEDIR = [];
+  for (let l = 0; l <= len; l += 4) fn(l, f0 + l * v, len, c); fn(len, f0 + len * v, len, c); const pts = MEDIR; MEDIR = null; const set = new Set();
   PLACAS.forEach(([m, b, meia], k) => { if (pts.some(([o, al]) => o.y <= 6 && (tapa(b, o, al, meia) || Math.hypot(b.x - o.x, b.z - o.z) < 2.2 + meia))) set.add(k); });
   return (OCULTAS_PLANO[i] = set); };
 // v11 (Bruno, 00:36–00:37: "corte seco, muito ruim; mantenha a fluidez nas transições"): plano com "funde": N no plano = os N primeiros
@@ -634,14 +660,14 @@ const olhar = (olho, alvo, f, fov = 50, a = 0) => { let o = olho.clone().add(mao
   // v16 (revisão pelo doc 16, 00:48: a parede ao lado da porta saía branca): o vapor do fogo apagado nascia a 1–2 m da câmera da corrida e
   // cobria meia parede. Fumaça perto da lente some aos poucos (partícula suave); a 2 m ou mais fica igual
   FUMACA.forEach(m => { if (m.visible) m.material.opacity *= sm((m.position.distanceTo(o) - m.scale.x * .5 - .25) / 1.2); });
-  if (o.y <= 6) { if (OCULTAS) PLACAS.forEach(([m], i) => { m.visible = !OCULTAS.has(i) && !(FQ >= Q(35.2) && FQ < Q(38.2) && TRILHA_LIVRE.has(i)); m.material = m.userData.mat0; }); }
+  if (o.y <= 6) { if (OCULTAS) PLACAS.forEach(([m], i) => { m.visible = !OCULTAS.has(i) && !(FQ >= Q(35.2) && FQ < ZFIM && TRILHA_LIVRE.has(i)); m.material = m.userData.mat0; }); }
   else { const horda = FQ > VE_HORDA; if (horda) { ZP.length = 0; ZS.forEach(z => ZP.push(V(z.g.position.x, 1, z.g.position.z))); }
     PLACAS.forEach(([m, b, meia, H, giram]) => {   // câmera no alto: decide a cada quadro; sai o que tapa a linha de visão e o que fica perto demais (vira borrão)
       m.visible = !giram || !(tapa3(b, o, alvo, meia, H) || tapa3(b, o, ELE.set(S.g.position.x, 1, S.g.position.z), meia, H) || o.distanceTo(b) < 9 + H * .6);   // objeto 3D nunca sai no meio do plano (o balde piscava)
       if (giram) m.material = horda && m.visible && ZP.some(z => tapa3(b, o, z, meia, H)) ? fantasma(m.userData.mat0) : m.userData.mat0; }); }
   const d = o.distanceTo(alvo), alto = sm((o.y - 8) / 30);   // de perto a mata some no escuro logo atrás; do alto (helicóptero, final) a neblina abre
   NEVOA.near = lerp(d * .35 + 1.5, d * .7, alto); NEVOA.far = lerp(d + 8 + d * .2, d * 1.45 + 26, alto);
-  if (o.y <= 6 && FQ >= Q(35.9) && FQ < Q(38.2)) { const z = naZ(0, FQ), dz = Math.hypot(z.x - o.x, z.z - o.z), k = sm((FQ - Q(36.2)) / Q(1.0));   // v8: ele vê o 1º zumbi sair AOS POUCOS da neblina (o mesmo nos dois planos)
+  if (o.y <= 6 && FQ >= Q(35.9) && FQ < ZFIM) { const z = naZ(0, FQ), dz = Math.hypot(z.x - o.x, z.z - o.z), k = sm((FQ - Q(36.2)) / Q(1.0));   // v8: ele vê o 1º zumbi sair AOS POUCOS da neblina (o mesmo nos dois planos)
     NEVOA.far = dz + lerp(-.6, 2.4, k); NEVOA.near = Math.min(NEVOA.near, dz - 4.5); } bruma(f, o); fpCamera(camP); inclina(o);
   const lua = sm((o.y - 5) / 22), ve = 1 - sm((o.distanceTo(cabeca()) - .35) / 1.6), fp = 1 + 1.5 * ve;   // pelos olhos dele, de costas para o fogo, a vista se acostuma ao escuro (v11: sem salto quando a câmera sai dos olhos)
   scene.backgroundIntensity = lerp(.7, 1.9, ve);   // v19: céu de lua (ceu.js) atrás das copas; pelos olhos dele o céu clareia (silhueta), como antes o CEU_LUA
@@ -658,7 +684,11 @@ const GRAO = document.getElementById('grao'), GX = GRAO.getContext('2d'), GI = G
 const grao = f => { let r = (Math.floor(f) * 2654435761) >>> 0; const d = GI.data;
   for (let i = 0; i < d.length; i += 4) { r ^= r << 13; r ^= r >>> 17; r ^= r << 5; const v = (r >>> 0) & 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } GX.putImageData(GI, 0, 0); };
 let FQ = 0;   // quadro atual: a frente dele (k.ry) muda ao longo do curta
-const CAM = criarCameras({ mundo: f => { FQ = f; return mundo(f); }, olhar, cabeca, semCabeca, get ry() { return ryS(FQ); }, treme: a => { TREME = a; },
+// v21: a câmera segue com peso (operador): a frente e a posição dele que a câmera usa são a média dos últimos 12 quadros (pesos em
+// triângulo); o corpo vira e a câmera o alcança, sem girar presa a ele
+const SUAVE = 12, sua = f => { let x = 0, z = 0, s = 0, c = 0, w0 = 0; for (let j = 0; j < SUAVE; j++) { const w = SUAVE - j, g = Math.max(0, f - j), p = posS(g), r = ryS(g);
+  x += p.x * w; z += p.z * w; s += Math.sin(r) * w; c += Math.cos(r) * w; w0 += w; } return { x: x / w0, z: z / w0, ry: Math.atan2(s, c) }; };
+const CAM = criarCameras({ mundo: f => { FQ = f; mundo(f); return sua(f); }, olhar, cabeca, semCabeca, get ry() { return sua(FQ).ry; }, treme: a => { TREME = a; },
   zumbi: (f, i) => naZ(i, f), marco: n => MARCOS[n]() });
 // v17 (doc 16, seção 7: tempos de ação num lugar só): o som lê os tempos de PLANO.acao; aqui o vídeo confere se a animação ainda bate (1 quadro)
 { const A = window.PLANO.acao || {}, med = { agua0: AGUA0, th: TH, fecha: FECHA1 };
@@ -667,9 +697,8 @@ const TAKES = takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacit
 const PL = window.PLANO.planos, UNIAO = {};
 // v20 edição (Bruno 15/12: duração de cada take pensada para imersão): cada plano aponta para um trecho do TEMPO DO MUNDO (plano.w, s;
 // sem w = continua do plano anterior). O mundo é a mesma linha do tempo contínua; a montagem escolhe o que entra e quanto dura.
-const DW = []; PL.forEach((p, i) => { DW[i] = p.w != null ? Math.round((p.w - p.t) * 30) : (i ? DW[i - 1] : 0); }); window.__DW = DW;
-const fM = (i, f) => f + DW[i];
-run(TAKES.map((fn, i) => (lf, fv, len, c) => { const f = fM(i, fv); FQ = f; OCULTAS = ocultasDo(i, fn, f - lf, len, c); FQ = f; if (i < TAKES.length - 1) PRETO.style.opacity = 0;
+window.__VEL = VEL; const fM = mundoDe;
+run(TAKES.map((fn, i) => (lf, fv, len, c) => { const f = fM(i, fv); FQ = f; OCULTAS = ocultasDo(i, fn, f - lf * VEL[i], len, c, VEL[i]); FQ = f; if (i < TAKES.length - 1) PRETO.style.opacity = 0;
   const n = PL[i].funde; if (n && i > 0 && lf < n) { const lp = Math.round((PL[i].t - PL[i - 1].t) * 30);
     const ant = ocultasDo(i - 1, TAKES[i - 1], f - lf - lp, lp, c); FQ = f; OCULTAS = UNIAO[i] || (UNIAO[i] = new Set([...ant, ...OCULTAS])); CAPTURA = {};   // o mato escondido pelos dois planos (nada aparece do nada)
     TAKES[i - 1](lp, f, lp, c); const cap = CAPTURA; CAPTURA = null; FUNDE = { ...cap, s: sm(lf / n) }; }

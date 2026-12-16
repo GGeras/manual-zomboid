@@ -16,6 +16,8 @@ legenda: linha (v19, padrão de curta: uma linha por vez no tempo da voz)
 
 # Curta: "Helicóptero"
 
+**v21 (Bruno 16/12: "refinar o que existe: transições suaves, sem teleporte, principalmente no 1º zumbi; câmera mais suave; personagem menos duro, ombros soltos"):** sem take novo. O mundo corre contínuo de um plano para o outro (velocidade de cada plano entre 0,86 e 1,15×; só o corte para a vista aérea pula tempo). A câmera acompanha com atraso de operador. O corpo dele fala pela emoção: solto e cansado na espera, ombros sobem no barulho, travam no susto, caem no alívio e voltam a travar com o galho.
+
 **v20 (Bruno 15/12: "revisão geral para mais imersão e tensão; câmeras e filtros forçados demais; duração de cada take para o espectador
 se assustar, sentir medo, leve alívio e mais medo"). Fixos: a fala do carro (b2) e a cabana.** Montagem por atos, as mesmas 7 falas gravadas:
 | ato | vídeo | o que o espectador sente | planos |
