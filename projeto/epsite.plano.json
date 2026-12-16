@@ -4,7 +4,7 @@
  "roteiro": "roteiros/curta-site.md",
  "fps": 15,
  "look": "neutro",
- "fim": 59.88,
+ "fim": 67.7,
  "saida": "site",
  "html": "epsite.html",
  "trilha": "epsite.sfx.py",
@@ -23,38 +23,32 @@
  "planos": [
   {
    "t": 0,
-   "camera": "rosto",
    "fala": "f01",
    "nota": "entra fechando nele, câmera torta (abre falando direto com quem assiste)",
+   "camera": "frente",
    "dist": [
-    1.9,
-    1.2
+    2.4,
+    2.0
    ],
-   "lente": [
-    44,
-    36
-   ],
-   "giro": [
-    -0.06,
-    0.02
-   ],
+   "altura": 1.35,
+   "alvoY": 1.35,
    "lado": 0.25,
-   "curva": "sai"
+   "lente": 40,
+   "giro": [
+    -0.04,
+    0.02
+   ]
   },
   {
    "t": 2.5,
-   "camera": "rosto",
    "fala": "f02",
-   "congela": 0.5,
-   "nota": "soco de zoom: cabeça cresce, sobrancelha sobe (toon), congela",
-   "dist": [
-    1.25,
-    1.0
-   ],
-   "lente": [
-    40,
-    30
-   ],
+   "nota": "olhos saltam da cara (awooga) e voltam com mola (toon)",
+   "camera": "frente",
+   "dist": 1.6,
+   "altura": 1.62,
+   "alvoY": 1.64,
+   "lado": 0.1,
+   "lente": 38,
    "curva": "sai"
   },
   {
@@ -81,7 +75,6 @@
   },
   {
    "t": 6.48,
-   "camera": "fixo",
    "fala": "f04",
    "tela": [
     "home",
@@ -89,24 +82,24 @@
     1650
    ],
    "nota": "braço estica e toca o endereço no telão",
+   "camera": "fixo",
    "olho": [
-    0.1,
-    1.35,
-    3.1
+    -0.1,
+    1.45,
+    4.6
    ],
    "olho2": [
-    0.3,
-    1.45,
-    2.8
+    0,
+    1.5,
+    4.2
    ],
-   "alvoY": 1.6,
+   "alvoY": 1.5,
    "lente": 40,
    "foco": "meio",
-   "giro": -0.04
+   "giro": -0.03
   },
   {
    "t": 9.13,
-   "camera": "frente",
    "fala": "f05",
    "tela": [
     "chat",
@@ -114,19 +107,18 @@
     0
    ],
    "nota": "rádio na boca, telão do chat atrás",
-   "dist": [
-    3.1,
-    2.8
+   "camera": "fixo",
+   "olho": [
+    1.5,
+    1.3,
+    4.3
    ],
-   "altura": 1.1,
    "alvoY": 1.45,
-   "lado": 0.6,
-   "foco": "meio",
-   "lente": 40
+   "lente": 40,
+   "foco": "meio"
   },
   {
    "t": 10.53,
-   "camera": "fixo",
    "fala": "f06",
    "tela": [
     "chat",
@@ -134,23 +126,23 @@
     0
    ],
    "nota": "por cima do ombro: a mão esticada arrasta o chat",
+   "camera": "fixo",
    "olho": [
-    0.9,
-    1.7,
-    1.9
+    1.4,
+    1.75,
+    3.4
    ],
    "olho2": [
-    0.7,
-    1.75,
-    1.6
+    1.2,
+    1.8,
+    3.1
    ],
-   "alvoY": 1.85,
-   "lente": 34,
-   "foco": "telao"
+   "alvoY": 1.7,
+   "lente": 38,
+   "foco": "meio"
   },
   {
    "t": 12.35,
-   "camera": "fixo",
    "fala": "f07",
    "tela": [
     "chat",
@@ -158,19 +150,19 @@
     0
    ],
    "nota": "contraplano: rádio na boca na frente do telão",
+   "camera": "fixo",
    "olho": [
-    -0.3,
+    -1.6,
     1.35,
-    2.7
+    3.9
    ],
-   "alvoY": 1.5,
-   "lente": 38,
+   "alvoY": 1.45,
+   "lente": 40,
    "foco": "meio",
-   "giro": 0.05
+   "giro": 0.04
   },
   {
    "t": 14.14,
-   "camera": "fixo",
    "fala": "f08",
    "tela": [
     "chat",
@@ -178,41 +170,102 @@
     300
    ],
    "nota": "o zumbi entra e posa (telão no fundo)",
+   "camera": "fixo",
    "olho": [
-    1.4,
-    1.25,
-    4.0
+    2.2,
+    1.3,
+    5.6
    ],
    "olho2": [
-    1.1,
-    1.3,
-    3.6
+    1.9,
+    1.35,
+    5.1
    ],
-   "alvoY": 1.15,
-   "lente": 38,
-   "foco": "zumbi"
+   "alvoY": 1.3,
+   "lente": 40,
+   "foco": "tudo"
   },
   {
    "t": 17.35,
-   "camera": "fixo",
    "fala": "f09",
    "nota": "frigideira do nada, PÃ, zumbi panqueca com estrelinhas",
+   "camera": "fixo",
    "olho": [
     1.0,
-    1.2,
-    3.7
+    1.35,
+    5.0
    ],
-   "alvoY": 1.05,
-   "lente": [
-    42,
-    36
-   ],
-   "foco": "zumbi",
-   "curva": "sai"
+   "alvoY": 1.35,
+   "lente": 40,
+   "foco": "tudo"
   },
   {
-   "t": 19.38,
-   "camera": "frente",
+   "t": 18.65,
+   "fala": null,
+   "marca": "chap1",
+   "nota": "TOON: gira dentro da nuvem de briga, braços e pernas pulando pra fora; vira Chapolin",
+   "camera": "fixo",
+   "olho": [
+    0.5,
+    1.1,
+    4.8
+   ],
+   "olho2": [
+    0.45,
+    1.2,
+    4.3
+   ],
+   "alvoY": 1.45,
+   "lente": 40,
+   "foco": "meio",
+   "giro": [
+    0,
+    0.06
+   ]
+  },
+  {
+   "t": 20.133,
+   "fala": null,
+   "marca": "chap2",
+   "nota": "pose de herói (marreta pra cima), gira pro zumbi e PÃ: marretada sincronizada com o áudio do Jose",
+   "camera": "fixo",
+   "olho": [
+    1.3,
+    0.7,
+    5.0
+   ],
+   "olho2": [
+    1.2,
+    0.8,
+    4.6
+   ],
+   "alvoY": 1.35,
+   "lente": 40,
+   "foco": "tudo",
+   "giro": 0.05
+  },
+  {
+   "t": 21.633,
+   "fala": null,
+   "marca": "chap3",
+   "nota": "'Não aguenta a brincadeira!' olhando pra câmera; na claque ele procura de onde vêm as risadas e dá de ombros pra quem assiste",
+   "camera": "fixo",
+   "olho": [
+    0.4,
+    1.3,
+    4.4
+   ],
+   "olho2": [
+    0.4,
+    1.38,
+    3.9
+   ],
+   "alvoY": 1.4,
+   "lente": 40,
+   "foco": "meio"
+  },
+  {
+   "t": 27.2,
    "fala": "f10",
    "tela": [
     "comunidade",
@@ -220,19 +273,18 @@
     2300
    ],
    "nota": "prancheta; comunidade no telão",
-   "dist": [
-    3.3,
-    3.0
+   "camera": "fixo",
+   "olho": [
+    0.9,
+    1.35,
+    4.4
    ],
-   "altura": 0.9,
-   "alvoY": 1.35,
-   "lado": 0.35,
-   "foco": "meio",
-   "lente": 40
+   "alvoY": 1.45,
+   "lente": 40,
+   "foco": "meio"
   },
   {
-   "t": 22.24,
-   "camera": "fixo",
+   "t": 30.06,
    "fala": "f11",
    "tela": [
     "comunidade",
@@ -240,55 +292,59 @@
     700
    ],
    "nota": "por cima do ombro: rola a comunidade com o braço esticado",
+   "camera": "fixo",
    "olho": [
-    1.3,
-    1.75,
-    1.5
+    1.5,
+    1.7,
+    3.4
    ],
    "olho2": [
-    1.05,
-    1.8,
-    1.25
+    1.3,
+    1.75,
+    3.1
    ],
-   "alvoY": 1.9,
-   "lente": 32,
-   "foco": "telao",
+   "alvoY": 1.75,
+   "lente": 38,
+   "foco": "meio",
    "giro": 0.04
   },
   {
-   "t": 24.72,
-   "camera": "rosto",
+   "t": 32.54,
    "fala": "f12",
-   "nota": "Eu conto as minhas (sobrancelha triste)",
-   "dist": [
-    1.25,
-    1.05
+   "nota": "nuvem de chuva só em cima dele + trombone triste",
+   "camera": "fixo",
+   "olho": [
+    -0.5,
+    1.5,
+    3.9
    ],
-   "lado": -0.3,
-   "lente": 36,
-   "giro": -0.05
+   "olho2": [
+    -0.4,
+    1.55,
+    3.5
+   ],
+   "alvoY": 1.6,
+   "lente": 38,
+   "foco": "meio",
+   "giro": -0.04
   },
   {
-   "t": 26.4,
-   "camera": "frente",
+   "t": 34.22,
    "fala": "f13",
    "nota": "joinha gigante no Brabo",
-   "dist": [
-    2.2,
-    1.8
+   "camera": "fixo",
+   "olho": [
+    0.8,
+    1.2,
+    4.0
    ],
-   "altura": 1.0,
-   "alvoY": 1.35,
-   "lado": 0.15,
-   "lente": [
-    44,
-    38
-   ],
+   "alvoY": 1.45,
+   "lente": 40,
+   "foco": "meio",
    "curva": "sai"
   },
   {
-   "t": 28.64,
-   "camera": "fixo",
+   "t": 36.46,
    "fala": "f14",
    "tela": [
     "comunidade",
@@ -296,63 +352,63 @@
     3300
    ],
    "nota": "rola o perfil com o braço esticado",
+   "camera": "fixo",
    "olho": [
     1.8,
     1.45,
-    2.6
+    4.0
    ],
    "olho2": [
     1.5,
     1.5,
-    2.3
+    3.7
    ],
-   "alvoY": 1.65,
+   "alvoY": 1.6,
    "lente": 40,
    "foco": "meio"
   },
   {
-   "t": 32.84,
-   "camera": "fixo",
+   "t": 40.66,
    "fala": "f15",
    "nota": "o zumbi desamassa e vira amigo",
+   "camera": "fixo",
    "olho": [
-    1.0,
-    1.3,
-    4.2
+    1.6,
+    1.35,
+    5.6
    ],
    "olho2": [
-    1.1,
-    1.35,
-    3.7
+    1.5,
+    1.4,
+    5.0
    ],
-   "alvoY": 1.05,
+   "alvoY": 1.3,
    "lente": 40,
-   "foco": "zumbi"
+   "foco": "tudo"
   },
   {
-   "t": 35.6,
-   "camera": "frente",
+   "t": 43.42,
    "fala": "f16",
    "nota": "giro de troca de roupa: capacete, colete e megafone",
-   "dist": [
-    3.0,
-    2.6
+   "camera": "fixo",
+   "olho": [
+    0.2,
+    0.8,
+    4.6
    ],
-   "altura": 0.6,
    "alvoY": [
-    1.2,
+    1.3,
     1.55
    ],
-   "lado": -0.3,
-   "lente": 34,
+   "lente": 38,
+   "foco": "meio",
    "giro": [
-    0.0,
-    0.12
+    0,
+    0.1
    ]
   },
   {
-   "t": 37.16,
-   "camera": "fixo",
+   "t": 44.98,
    "fala": "f17",
    "tela": [
     "tierlists",
@@ -360,19 +416,19 @@
     1700
    ],
    "nota": "contra-plongée herói: megafone e tierlist no telão",
+   "camera": "fixo",
    "olho": [
-    1.15,
+    1.2,
     0.55,
-    2.0
+    3.4
    ],
-   "alvoY": 1.9,
-   "lente": 30,
+   "alvoY": 1.8,
+   "lente": 36,
    "foco": "meio",
-   "giro": 0.1
+   "giro": 0.08
   },
   {
-   "t": 38.39,
-   "camera": "frente",
+   "t": 46.21,
    "fala": "f18",
    "tela": [
     "tierlist-armas",
@@ -380,19 +436,18 @@
     1200
    ],
    "nota": "prancheta e lápis; tierlist de armas no telão",
-   "dist": [
-    2.7,
-    2.4
+   "camera": "fixo",
+   "olho": [
+    1.0,
+    1.35,
+    4.3
    ],
-   "altura": 1.0,
-   "alvoY": 1.35,
-   "lado": 0.2,
-   "foco": "meio",
-   "lente": 40
+   "alvoY": 1.45,
+   "lente": 40,
+   "foco": "meio"
   },
   {
-   "t": 41.97,
-   "camera": "fixo",
+   "t": 49.79,
    "fala": "f19",
    "tela": [
     "tierlists",
@@ -400,10 +455,11 @@
     0
    ],
    "nota": "braço estica e toca \"sugerir\"",
+   "camera": "fixo",
    "olho": [
-    -0.9,
-    1.45,
-    2.7
+    -1.0,
+    1.5,
+    3.6
    ],
    "alvoY": 1.6,
    "lente": 40,
@@ -411,24 +467,28 @@
    "giro": 0.05
   },
   {
-   "t": 44.96,
-   "camera": "rosto",
+   "t": 52.78,
    "fala": "f20",
    "congela": 0.35,
-   "nota": "cabeça vermelha incha e solta vapor; congela",
-   "dist": [
-    1.3,
-    0.85
+   "nota": "cabeça vermelha incha, vapor e apito de chaleira",
+   "camera": "fixo",
+   "olho": [
+    0.9,
+    1.5,
+    3.6
    ],
-   "lente": [
-    38,
-    26
+   "olho2": [
+    0.8,
+    1.55,
+    3.1
    ],
+   "alvoY": 1.6,
+   "lente": 38,
+   "foco": "meio",
    "curva": "sai"
   },
   {
-   "t": 47.07,
-   "camera": "fixo",
+   "t": 54.89,
    "fala": "f21",
    "tela": [
     "guias",
@@ -436,39 +496,38 @@
     1300
    ],
    "nota": "giro de volta à roupa dele; rola os guias",
+   "camera": "fixo",
    "olho": [
     1.9,
     1.45,
-    2.6
+    3.9
    ],
    "olho2": [
     1.6,
     1.5,
-    2.3
+    3.5
    ],
    "alvoY": 1.55,
    "lente": 40,
    "foco": "meio"
   },
   {
-   "t": 49.45,
-   "camera": "frente",
+   "t": 57.27,
    "fala": "f22",
    "nota": "rádio na boca",
-   "dist": [
-    2.6,
-    2.3
+   "camera": "fixo",
+   "olho": [
+    -1.2,
+    1.35,
+    4.1
    ],
-   "altura": 1.0,
-   "alvoY": 1.4,
-   "lado": 0.5,
-   "foco": "meio",
+   "alvoY": 1.45,
    "lente": 40,
+   "foco": "meio",
    "giro": 0.04
   },
   {
-   "t": 50.69,
-   "camera": "frente",
+   "t": 58.51,
    "fala": "f23",
    "tela": [
     "home",
@@ -476,28 +535,34 @@
     2950
    ],
    "nota": "abre: ele, o zumbi amigo e o telão",
-   "dist": [
-    3.2,
-    4.8
+   "camera": "fixo",
+   "olho": [
+    0.6,
+    1.4,
+    4.6
    ],
-   "altura": 1.2,
-   "alvoY": 1.3,
-   "lado": 0,
-   "foco": "meio",
-   "lente": 40
+   "olho2": [
+    0.7,
+    1.5,
+    6.0
+   ],
+   "alvoY": 1.35,
+   "lente": 40,
+   "foco": "tudo"
   },
   {
-   "t": 54.62,
+   "t": 62.44,
    "camera": "fixo",
    "fala": "f24",
-   "nota": "ele anda até a câmera e bate na lente (4ª parede)",
+   "nota": "ele anda até a câmera, o braço estica até a lente e ela TRINCA (4ª parede); telão no fundo",
    "olho": [
     0.15,
-    1.6,
-    2.45
+    1.55,
+    3.0
    ],
-   "alvoY": 1.55,
-   "lente": 34
+   "alvoY": 1.5,
+   "lente": 38,
+   "foco": "meio"
   }
  ],
  "falas": [
@@ -559,101 +624,118 @@
    "texto": "Você não."
   },
   {
+   "id": "f09b",
+   "voz": "a",
+   "t": 22.167,
+   "texto": "Não aguenta a brincadeira!",
+   "audio": "audio/site/chapolin-nao-aguenta.mp3",
+   "de": 0.7,
+   "ate": 2.3,
+   "partes": [
+    [
+     "Não aguenta a brincadeira!",
+     0.75,
+     "forte"
+    ]
+   ],
+   "_nota": "áudio enviado pelo Jose (16/12): fala do Chapolin + risadas da claque, mantidas inteiras; boca e legenda só no trecho da fala (de..ate, s do arquivo)"
+  },
+  {
    "id": "f10",
    "voz": "a",
-   "t": 19.68,
+   "t": 27.5,
    "texto": "Na Comunidade você posta print da base,",
    "tts": "Na comunidade você posta print da base."
   },
   {
    "id": "f11",
    "voz": "a",
-   "t": 22.54,
+   "t": 30.36,
    "texto": "pergunta, conta como morreu."
   },
   {
    "id": "f12",
    "voz": "a",
-   "t": 25.02,
+   "t": 32.84,
    "texto": "Eu conto as minhas."
   },
   {
    "id": "f13",
    "voz": "a",
-   "t": 26.7,
+   "t": 34.52,
    "texto": "Gostou do post? Brabo."
   },
   {
    "id": "f14",
    "voz": "a",
-   "t": 28.94,
+   "t": 36.76,
    "texto": "Perfil com foto, avaliação dos outros sobreviventes...",
    "tts": "Perfil com foto. Avaliação dos outros sobreviventes."
   },
   {
    "id": "f15",
    "voz": "a",
-   "t": 33.14,
+   "t": 40.96,
    "texto": "é assim que se faz amigo no fim do mundo.",
    "tts": "É assim que se faz amigo no fim do mundo."
   },
   {
    "id": "f16",
    "voz": "a",
-   "t": 35.9,
+   "t": 43.72,
    "texto": "E a briga do século:",
    "tts": "E a briga do século."
   },
   {
    "id": "f17",
    "voz": "a",
-   "t": 37.46,
+   "t": 45.28,
    "texto": "qual a melhor arma?",
    "tts": "Qual a melhor arma?"
   },
   {
    "id": "f18",
    "voz": "a",
-   "t": 38.69,
+   "t": 46.51,
    "texto": "Você vota do S+ ao D. A média decide.",
    "tts": "Você vota do ésse mais ao dê. A média decide."
   },
   {
    "id": "f19",
    "voz": "a",
-   "t": 42.27,
+   "t": 50.09,
    "texto": "Discordou? Sugere a sua tierlist.",
    "tts": "Discordou? Sugere a sua tíerlist."
   },
   {
    "id": "f20",
    "voz": "a",
-   "t": 45.26,
+   "t": 53.08,
    "texto": "Eu discordei de tudo."
   },
   {
    "id": "f21",
    "voz": "a",
-   "t": 47.37,
+   "t": 55.19,
    "texto": "Os vídeos inteiros estão nos Guias."
   },
   {
    "id": "f22",
    "voz": "a",
-   "t": 49.75,
+   "t": 57.57,
    "texto": "Tem Discord também.",
    "tts": "Tem díscord também."
   },
   {
    "id": "f23",
    "voz": "a",
-   "t": 50.99,
+   "t": 58.81,
    "texto": "Tudo de graça. Da comunidade, pra comunidade."
   },
   {
    "id": "f24",
    "voz": "a",
-   "t": 54.92,
+   "t": 62.74,
    "texto": "Manda pra quem joga com você. Ou pra quem sempre morre primeiro."
   }
  ],

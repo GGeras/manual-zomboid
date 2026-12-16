@@ -98,3 +98,17 @@ Ok nos 4 pontos: telão 3D com o site, espaço vazio, voz Jhony Tygas na final (
   no "Eu vi.", joinha gigante no "Brabo", zumbi panqueca com estrelinhas que desamassa como borracha, cabeça vermelha com vapor no
   "Eu discordei de tudo." e a mão que bate na lente no fim (4ª parede).
 - **Câmeras:** mais ângulos (contra-plongée, por cima do ombro, contraplano, câmera torta, soco de zoom); toda fala sobre o site tem o telão no quadro.
+
+## Rascunho 3 (16/12) — pedido do Jose: Chapolin no 00:18, toon force mais óbvio, câmera recuada
+- **Take do zumbi (00:17–00:27, +7,8 s no vídeo):** "Você não." (dedo estica até o nariz do zumbi) → gira dentro da **nuvem de briga**
+  (braços e pernas pulando pra fora, estilo Luffy/Máskara) → sai **Chapolin** (pose da foto do Jose: marreta pra cima) → gira pro zumbi e
+  **PÃ** no tempo do áudio do Jose (martelada em 1,04 s do `chapolin-pancada.mp3`) → zumbi sanfona e panqueca com estrelinhas →
+  **"Não aguenta a brincadeira!"** (áudio do Jose, fala + claque mantidas inteiras) olhando pra câmera; na claque ele procura de onde vêm as
+  risadas e dá de ombros pra quem assiste → desvira na nuvem e o vídeo segue.
+- **Figurino:** uniforme vermelho pintado na textura do jogo (capuz deixando o rosto, short amarelo, coração amarelo com CH), anteninhas,
+  marreta = `woodenmallet` do jogo, grande e em vermelho/amarelo.
+- **Toon force a mais:** olhos saltando ("Eu vi.", buzina awooga), apito descendo + boing no telão, marreta que estica no golpe (smear),
+  nuvem de chuva + trombone triste ("Eu conto as minhas"), chaleira na cabeça vermelha, nuvem de briga também nas trocas de roupa, lente que
+  **trinca** quando ele bate nela no fim. Sons de desenho **sintetizados** no `epsite.sfx.py` (custo zero, nada baixado).
+- **Câmeras:** todas recuadas; personagem e telão no quadro em toda fala (menos 00:00–00:03, antes do telão cair).
+- **Áudios do Jose:** `projeto/audio/site/chapolin-pancada.mp3` e `chapolin-nao-aguenta.mp3` (trecho de TV: pode dar Content ID ao publicar).

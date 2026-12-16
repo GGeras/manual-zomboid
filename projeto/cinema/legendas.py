@@ -195,7 +195,7 @@ def linhas(P):
     cru = []
     for fala in P['falas']:
         V = P['vozes'][fala['voz']]; arq = V['arquivo'].format(id=fala['id']); t0 = fala['t']
-        _, e, dt = _env(arq); voz = e > .045; fim_arq = len(e) * dt
+        _, e, dt = _env(arq); voz = e > .045; fim_arq = min(len(e) * dt, fala.get('ate', 1e9))   # ate: fala com som depois (risada) — legenda só até ali
         ps = fala.get('partes') or [[fala['texto'], 0]]; nl = []
         for j, p in enumerate(ps):
             s0, s1 = p[1], (ps[j + 1][1] if j + 1 < len(ps) else fim_arq)

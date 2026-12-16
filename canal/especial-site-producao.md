@@ -57,3 +57,7 @@ Feito: plano, mundo, voz Piper, trilha e rascunho 480p (ver `roteiros/curta-site
 Personagem dinâmico, rosto falando (textura), gestos de conversa, toon force e câmeras novas (ver `roteiros/curta-site.md`, "Rascunho 2").
 Rosto falando: **fácil e sem custo** — o jogo não tem mandíbula; a boca é pintada na textura do rosto a cada quadro, pelo volume da voz.
 Limite: é boca de "boneco" (abre e fecha), não leitura labial por fonema. Depois da aprovação, rosto, conversa e braço elástico vão para `projeto/animacoes.js` (catálogo).
+## 8. Rascunho 3 (16/12)
+Chapolin no take do zumbi (ver `roteiros/curta-site.md`, "Rascunho 3"); vídeo passa de 59,9 s para 67,7 s.
+Planos sem fala usam `"marca"` (chap1–chap3) no lugar de `"fala"`; fala com áudio pronto usa `"audio"` (`epsite.voz.py`) e `"de"`/`"ate"`
+(boca e legenda só no trecho falado; `cinema/legendas.py` respeita `ate`). Sons de desenho: `TOON` no `epsite.sfx.py` (aevalsrc do ffmpeg).

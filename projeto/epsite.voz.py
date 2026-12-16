@@ -12,7 +12,9 @@ ELEVEN = 'aresample=44100,silenceremove=start_periods=1:start_threshold=-50dB:st
 dur = lambda p: float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
 for f in P['falas']:
     out, mp3 = f'out/site-voz/{f["id"]}.wav', f'audio/site/{f["id"]}.mp3'
-    if os.path.exists(mp3):
+    if f.get('audio'):   # áudio pronto (ex.: f09b, Chapolin enviado pelo Jose 16/12): entra inteiro, sem cortar silêncio (tempos do arquivo valem)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f['audio'], '-map_metadata', '-1', '-af', 'aresample=44100', '-ac', '1', out], check=True)
+    elif os.path.exists(mp3):
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', mp3, '-af', ELEVEN, '-ac', '1', out], check=True)
     else:
         bruto = out.replace('.wav', '.piper.wav')
