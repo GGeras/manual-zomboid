@@ -537,6 +537,12 @@ const CUBO = new THREE.Group(); {
   bloco.position.y = .5; bloco.castShadow = bloco.receiveShadow = true; CUBO.add(bloco);
   const aco = new THREE.MeshPhongMaterial({ color: '#5d6066', specular: '#c8cad0', shininess: 50 });
   for (const z of [-.28, .28]) { const c = new THREE.Mesh(new THREE.BoxGeometry(1.03, 1.03, .05), aco); c.position.set(0, .5, z); c.castShadow = true; CUBO.add(c); }   // cintas (o miolo fica dentro do bloco)
+  { const fita = new THREE.MeshPhongMaterial({ color: '#c8102e', specular: '#ff9aa8', shininess: 70 });   // rascunho 16: laço de presente (fitas em cruz + laço no canto de cima)
+    for (const [w, d] of [[1.04, .1], [.1, 1.04]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(w, 1.035, d), fita); r.position.set(.0, .5, 0); r.castShadow = true; CUBO.add(r); }
+    const L = new THREE.Group(); L.position.set(.3, 1.04, .3);
+    for (const s of [-1, 1]) { const al = new THREE.Mesh(new THREE.TorusGeometry(.13, .04, 10, 24), fita); al.scale.set(1, .7, .6); al.position.set(s * .13, .06, 0); al.rotation.set(0, 0, s * .5); al.castShadow = true; L.add(al);
+      const pt = new THREE.Mesh(new THREE.BoxGeometry(.07, .22, .02), fita); pt.position.set(s * .07, -.04, .06); pt.rotation.z = s * .5; L.add(pt); }
+    const no = new THREE.Mesh(new THREE.SphereGeometry(.06, 12, 10), fita); no.position.y = .05; L.add(no); L.rotation.y = .8; CUBO.add(L); }
   CUBO.position.set(1.05, 0, -2.2); CUBO.rotation.y = -.42; CUBO.scale.setScalar(.5); CUBO.visible = false; scene.add(CUBO); }   // rascunho 5: menor (50 cm)
 
 // ---------- telão: celular gigante em pé no chão, com a tela do site ----------
@@ -598,9 +604,9 @@ const cabeca = () => wp(B.Bip01_Head);
 const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.visible = false; }); dust.visible = false; shards.forEach(s => { s.m.visible = false; });
   const ty = telaoY(f), te = telaoEsc(f); TELAO.visible = f >= t.desce; TELAO.position.y = ty; TELAO.scale.set(te[0], te[1], te[0]); TELAO.updateMatrixWorld(true);
   // zumbi primeiro: a marreta mira a cabeça dele neste quadro
-  const z = zumbi(f); if (z) { ZB.g.scale.set(1 / Math.sqrt(z[4]), z[4], 1 / Math.sqrt(z[4])); pose(ZB, { x: z[0], z: z[1], ry: z[2], clip: z[3] }); PZ.apoiar(ZB, 0); ZB.g.visible = true; }
-  else if (f >= t.f16) { ZB.g.scale.set(PRENSA[0], PRENSA[1], PRENSA[2]); pose(ZB, { x: 1.05, z: -2.2, ry: -.42 + PRENSA[4], clip: ['z_getup', PRENSA[3], false] }); PZ.apoiar(ZB, 0);
-    ZB.g.updateMatrixWorld(true); ZB.g.position.add(V(1.05, .48, -2.12).sub(wp(ZB.pz.bones.Bip01_Head))); { const q = (f - t.f16) / 9; ZB.g.position.y += q < 1 ? 7 * (1 - q * q) : mola((f - t.f16 - 9), .12, 1.3, 3); } ZB.g.visible = true; }   // rascunho 11: bloco cai do céu
+  ZB.pz.bones.Bip01_Head.scale.setScalar(1); const z = zumbi(f); if (z) { ZB.g.scale.set(1 / Math.sqrt(z[4]), z[4], 1 / Math.sqrt(z[4])); pose(ZB, { x: z[0], z: z[1], ry: z[2], clip: z[3] }); PZ.apoiar(ZB, 0); ZB.g.visible = true; }
+  else if (f >= t.f16) { ZB.g.scale.set(PRENSA[0], PRENSA[1], PRENSA[2]); pose(ZB, { x: 1.05, z: -2.2, ry: -.42 + PRENSA[4], clip: ['z_getup', PRENSA[3], false] }); ZB.pz.bones.Bip01_Head.scale.set(2.2, 2.4, 2.2); PZ.sync(ZB); PZ.apoiar(ZB, 0);
+    ZB.g.updateMatrixWorld(true); ZB.g.position.add(V(1.05, .57, -2.2).sub(wp(ZB.pz.bones.Bip01_Head))); { const q = (f - t.f16) / 9, dy = q < 1 ? 7 * (1 - q * q) : mola((f - t.f16 - 9), .12, 1.3, 3); ZB.g.position.y += dy; CUBO.position.y = dy; } ZB.g.visible = true; }   // rascunho 16: cabeça do zumbi saindo do topo; o bloco cai junto   // rascunho 11: bloco cai do céu
   else ZB.g.visible = false;
   const [px, pz] = posS(f), cs = corpoS(f); S.g.scale.set(cs.sx, cs.sy, cs.sx);
   veste(roupa(f));
