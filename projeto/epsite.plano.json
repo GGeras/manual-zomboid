@@ -4,7 +4,7 @@
  "roteiro": "roteiros/curta-site.md",
  "fps": 15,
  "look": "por-do-sol",
- "fim": 79.37,
+ "fim": 81.77,
  "saida": "site",
  "html": "epsite.html",
  "trilha": "epsite.sfx.py",
@@ -804,6 +804,13 @@
    "t": 70.24,
    "tts": "Se te ajudou, deixa o like. É assim que o vídeo chega em outro sobrevivente.",
    "texto": "Se te ajudou, deixa o like: é assim que o vídeo chega em outro sobrevivente."
+  },
+  {
+   "id": "f25",
+   "voz": "a",
+   "t": 75.95,
+   "texto": "Ainda não deu like? Deixa que eu dou!",
+   "_nota": "rascunho 10 (Jose 16/12): motivo do soco na tela"
   }
  ],
  "telao": {

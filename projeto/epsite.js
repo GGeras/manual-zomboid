@@ -83,7 +83,7 @@ const OBJ_M = {
   megafone: NO_MUNDO('megaphone', 2.4, V(-1, 0, 0), V(0, 0, 1), V(.012, .02, .003), V(-.031, .03, -.056)),
   // 00:48 (rascunho 5): prancheta (face +y, prendedor em +z) e lápis (ponta em −x), medidos na malha do jogo
   prancheta: NO_MUNDO('clipboard', 2.7, V(0, 0, 1), V(0, 1, 0), V(-.036, .003, -.012), V(0, .005, 0)),
-  lapis: NO_MUNDO('pencil', 1.1, V(1, 0, 0), V(0, 1, 0), V(-.075, .0085, 0), V(-.123, .0085, 0)) };
+  lapis: NO_MUNDO('pencil', 1.1, V(1, 0, 0), V(0, 1, 0), V(-.1, .0085, 0), V(-.123, .0085, 0)) };
 
 // roupa de "briga do século" (troca girando): capacete militar e colete do jogo; com capacete o jogo troca o cabelo curto pelo "ShortHat"
 const CAPACETE = PZ.attach(S, 'Bip01_Head', PZ.propMesh('armyhelmet', 'armyhelmet')); CAPACETE.visible = false;
@@ -165,7 +165,7 @@ const T = {}; const linha = () => { if (T.ok) return T; PL.planos.forEach((p, i)
   T.troca1 = T.f16 + 1; T.troca2 = T.f21 + 1;
   T.GIROS = [[T.gira, 44, 'chap', 7], [T.desvira, 16, 'normal', 2], [T.troca1, 16, 'briga', 2], [T.troca2, 16, 'normal', 2]];   // [início, quadros, roupa, voltas]
   T.bravo = T.vinh; T.olhaCam = T.vinh + 16; T.puxa = T.vinh + 24; T.solta = T.vinh + 40; T.fecha = T.vinh + 50;   // 00:43: encara bravo → puxa a vinheta
-  T.lente = T.f24 + 165;   // rascunho 8: o soco vem depois do pedido de like (fala f24 inteira)
+  T.lente = T.f24 + 235;   // rascunho 10: depois de f25 ("deixa que eu dou")   // rascunho 8: o soco vem depois do pedido de like (fala f24 inteira)
   T.arma = T.lente - 20; T.soco = T.lente - 3; return T; };   // soco na lente: carrega (arma) → solta (soco) → bate em lente + 6
 const ZCLIP = { walk: PZ.clipLen('z_walk'), fall: PZ.clipLen('z_shovefall'), up: PZ.clipLen('z_getup') };
 const um = (nome, ini, vel = 1) => f => { const n = PZ.clipLen(nome), q = (f - ini) * vel; return q < n - 1 ? [nome, q, false] : ['s_idle', q - n, true]; };
@@ -324,7 +324,7 @@ const escreve = (h, f, X, Y, Zf) => { const t = linha(), a = t.f18, b = t.f19; i
     P.g.quaternion.copy(ql).multiply(rl).multiply(D.q); P.g.position.copy(D.p).sub(Al.punho).applyQuaternion(rl).applyQuaternion(ql).add(wp(Hl)); P.g.visible = true; }
   const ri = q > 6 ? .045 * Math.sin(q * 1.1) + .02 * Math.sin(q * .37) : 0, li = .05 - (((q * .006) % .1));   // risca e desce de linha
   const ponta = C.clone().addScaledVector(X, ri + .01).addScaledVector(topo, li).addScaledVector(n, .006 + (q > 6 ? .004 * Math.max(0, Math.sin(q * .55)) : .03));
-  const ax = Y.clone().multiplyScalar(.75).addScaledVector(X, .35).addScaledVector(Zf, .45).normalize();   // o lápis aponta pra cima e pra frente: aparece pra câmera
+  const ax = n.clone().multiplyScalar(.6).addScaledVector(X, .55 * (LADO ? LADO.R : 1)).addScaledVector(topo, -.5).normalize();   // rascunho 10: deitado como quem escreve (ponta na folha, borracha pro ombro direito)   // o lápis aponta pra cima e pra frente: aparece pra câmera
   const E = poseObj(Lp, Lp.bocal, ponta, ax, X.clone().cross(ax).negate()), Gr = Lp.cabo.clone().multiplyScalar(Lp.k).applyQuaternion(E.q).add(E.p);
   pegaMao(h, 'R', maoAlvo('R', Gr, ax.clone().negate(), X.clone().negate().addScaledVector(n, .5)), Y.clone().negate().addScaledVector(X, .7), w);
   const H = B.Bip01_R_Hand, A = maoAlvo('R', Gr, ax.clone().negate(), X.clone().negate().addScaledVector(n, .5)), rel = A.q.clone().invert(), qa = qMundo(H);

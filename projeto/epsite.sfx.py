@@ -16,7 +16,7 @@ g = lambda quadro: round(quadro / F + AT, 3)
 DESCE, POUSA = C['f03'] + 6, C['f03'] + 22
 ZENTRA, ZPARA = C['f08'] + 4, C['f08'] + 60
 GIRA = C['chap1'] + 2; POP = GIRA + 44; CONTATO = POP + 20; BATE = CONTATO - 6; RISO = CONTATO + 28; DESVIRA = RISO + 146   # Chapolin (Jose 16/12)
-LEVANTA = C['f15'] + 6; LENTE = C['f24'] + 165   # = epsite.js linha()
+LEVANTA = C['f15'] + 6; LENTE = C['f24'] + 235   # = epsite.js linha()
 VINH = C['vinh']; PUXA = VINH + 24; SOLTA = VINH + 40; FECHA = VINH + 50; ARMA = LENTE - 20; SOCO = LENTE - 3   # rascunho 4 (= epsite.js)
 SACA = [C['f16'] + 8, C['f18']]; TROCA = [C['f16'] + 1, C['f21'] + 1]
 
@@ -90,7 +90,7 @@ SONS += [('Zumbis/zombierand2.wav', g(ZENTRA + 20), -12, None, 0, False),
          ('Portas e Janelas/thump1.wav', g(FECHA), -20, None, 0, False, 'lowpass=f=700'),
          ('Jogo B42/player_reading_book_page_flip_01.ogg', g(C['f10'] + 10), -12, None, 0, False),
          ('Personagem/BH_MalePlayer_SubtleSadSigh_01.ogg', g(C['f12'] + 4), -13, None, 0, False),
-         ('Personagem/levelup.wav', g(C['f13'] + 60), -8, None, 0, False),                     # 👊 Brabo
+         ('Personagem/levelup.wav', g(C['f13'] + 60), -15, 0.9, 0, False),                     # 👊 Brabo
          ('Zumbis/zombierand5.wav', g(LEVANTA + 10), -15, None, 0, False, 'lowpass=f=1800'),
          ('Personagem/BH_MalePlayer_ExerciseGrunts_03.ogg', g(C['f16'] + 18), -14, None, 0, False),
          ('Jogo B42/BH_MalePlayer_ShoutingHey_01.ogg', g(C['f20'] + 10), -16, None, 0, False, 'asetrate=48000*.9,aresample=48000'),
@@ -170,7 +170,7 @@ def musf(mt):   # mt = alvo de cada bloco ANTES do ganho final (rascunho 8: o ga
         d = b - a; lu = _lufs_trecho(f'assets/music/{nm}.ogg', ss, d); ms = int(a * 1000)
         _mf.append(f"[{im + j}:a]aresample=48000,aformat=channel_layouts=stereo,atrim={ss}:{ss + d},asetpts=PTS-STARTPTS,volume={mt - lu:.2f}dB,afade=t=in:d={fi},afade=t=out:st={max(0, d - fo):.2f}:d={fo},adelay={ms}|{ms}[m{j}]")
     return (';'.join(_mf) + ';' + ''.join(f'[m{j}]' for j in range(len(MUSICAS))) + f'amix=inputs={len(MUSICAS)}:normalize=0:duration=longest,apad=whole_dur={END},atrim=0:{END}[m]',
-            '[m][vmu]sidechaincompress=threshold=0.02:ratio=3:attack=80:release=900[md]',   # música abaixa ~3 dB sob a voz (rascunho 8)
+            '[m][vmu]sidechaincompress=threshold=0.012:ratio=6:attack=40:release=700[md]',   # música abaixa ~3 dB sob a voz (rascunho 8)
             f'[md][s]amix=inputs=2:normalize=0,afade=t=out:st={FIM:.2f}:d=1.4:curve=qsin,alimiter=limit=0.84:attack=3:release=60:level=0[o]')
 os.makedirs('out', exist_ok=True); TMP = 'out/site-mix-bruto.wav'
 def roda(vg):

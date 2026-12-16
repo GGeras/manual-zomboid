@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 16/12 especial site rascunho 10: fala f25 "Ainda não deu like? Deixa que eu dou!" antes do soco, música abaixa mais sob a voz, levelup do Brabo curto e baixo, lápis deitado na prancheta.
 - 16/12 especial site rascunho 9: gancho (quadro torto que endireita, pulo na câmera, rosnado + impacto), gesto de conversa suavizado, sola encostada no chão.
 - 2026-12-16 · jose (Claude) · especial 3D do site, rascunho 8: fim pede o like antes do soco na tela; "Brabo" explicado como o like do site; textos de Comunidade, conta própria e tierlist mais claros; braço do 00:18 sem esticar; efeitos por camada de importância; música corrigida para -33 LUFS e abaixando sob a voz
 - 2026-12-16 · jose (Claude) · especial 3D do site, rascunho 7: braço esticado fino com mão um pouco mais grossa; sons novos (borracha do braço, lápis, chiado e filtro de rádio, megafone, fogo e tampa na cara brava, glitch da tela voltando); trilha em blocos com músicas do jogo
