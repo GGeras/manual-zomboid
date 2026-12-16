@@ -4,7 +4,7 @@
  "roteiro": "roteiros/curta-site.md",
  "fps": 15,
  "look": "neutro",
- "fim": 69.7,
+ "fim": 70.15,
  "saida": "site",
  "html": "epsite.html",
  "trilha": "epsite.sfx.py",
@@ -154,7 +154,7 @@
    "foco": "meio"
   },
   {
-   "t": 12.35,
+   "t": 12.5,
    "fala": "f07",
    "tela": [
     "chat",
@@ -174,7 +174,7 @@
    "giro": 0.04
   },
   {
-   "t": 14.14,
+   "t": 14.39,
    "fala": "f08",
    "tela": [
     "chat",
@@ -198,7 +198,7 @@
    "foco": "tudo"
   },
   {
-   "t": 17.35,
+   "t": 17.6,
    "fala": "f09",
    "nota": "frigideira do nada, PÃ, zumbi panqueca com estrelinhas",
    "camera": "fixo",
@@ -212,7 +212,7 @@
    "foco": "tudo"
   },
   {
-   "t": 18.65,
+   "t": 18.9,
    "fala": null,
    "marca": "chap1",
    "nota": "TOON: gira dentro da nuvem de briga, braços e pernas pulando pra fora; vira Chapolin",
@@ -235,7 +235,7 @@
    ]
   },
   {
-   "t": 20.133,
+   "t": 20.383,
    "fala": null,
    "marca": "chap2",
    "nota": "pose de herói (marreta pra cima), gira pro zumbi e PÃ: marretada sincronizada com o áudio do Jose",
@@ -256,7 +256,7 @@
    "giro": 0.05
   },
   {
-   "t": 21.633,
+   "t": 21.883,
    "fala": null,
    "marca": "chap3",
    "nota": "'Não aguenta a brincadeira!' olhando pra câmera; na claque ele procura de onde vêm as risadas e dá de ombros pra quem assiste",
@@ -276,7 +276,7 @@
    "foco": "meio"
   },
   {
-   "t": 27.2,
+   "t": 27.45,
    "fala": "f10",
    "tela": [
     "comunidade",
@@ -295,7 +295,7 @@
    "foco": "meio"
   },
   {
-   "t": 30.06,
+   "t": 30.31,
    "fala": "f11",
    "tela": [
     "comunidade",
@@ -497,7 +497,7 @@
    "giro": 0.05
   },
   {
-   "t": 54.78,
+   "t": 54.93,
    "fala": "f20",
    "nota": "EXPLODE: bocarra, fogo na cabeça levantando o capacete, ondas de raiva e vermelho nas bordas",
    "camera": "fixo",
@@ -516,7 +516,7 @@
    "curva": "sai"
   },
   {
-   "t": 56.89,
+   "t": 57.04,
    "fala": "f21",
    "tela": [
     "guias",
@@ -540,7 +540,7 @@
    "foco": "meio"
   },
   {
-   "t": 59.27,
+   "t": 59.57,
    "fala": "f22",
    "nota": "rádio na boca",
    "camera": "fixo",
@@ -555,7 +555,7 @@
    "giro": 0.04
   },
   {
-   "t": 60.51,
+   "t": 60.96,
    "fala": "f23",
    "tela": [
     "home",
@@ -579,7 +579,7 @@
    "foco": "tudo"
   },
   {
-   "t": 64.44,
+   "t": 64.89,
    "camera": "fixo",
    "fala": "f24",
    "nota": "ele anda até a câmera, o braço estica até a lente e ela TRINCA (4ª parede); telão no fundo",
@@ -635,26 +635,26 @@
   {
    "id": "f07",
    "voz": "a",
-   "t": 12.65,
+   "t": 12.8,
    "texto": "fala o modo e o horário,",
    "tts": "fala o modo e o horário."
   },
   {
    "id": "f08",
    "voz": "a",
-   "t": 14.44,
+   "t": 14.69,
    "texto": "e pronto: arrumou parceiro pra morrer junto."
   },
   {
    "id": "f09",
    "voz": "a",
-   "t": 17.65,
+   "t": 17.9,
    "texto": "Você não."
   },
   {
    "id": "f09b",
    "voz": "a",
-   "t": 22.167,
+   "t": 22.417,
    "texto": "Não aguenta a brincadeira!",
    "audio": "audio/site/chapolin-nao-aguenta.mp3",
    "de": 0.7,
@@ -671,14 +671,14 @@
   {
    "id": "f10",
    "voz": "a",
-   "t": 27.5,
+   "t": 27.75,
    "texto": "Na Comunidade você posta print da base,",
    "tts": "Na comunidade você posta print da base."
   },
   {
    "id": "f11",
    "voz": "a",
-   "t": 30.36,
+   "t": 30.61,
    "texto": "pergunta, conta como morreu."
   },
   {
@@ -738,32 +738,32 @@
   {
    "id": "f20",
    "voz": "a",
-   "t": 55.08,
+   "t": 55.23,
    "texto": "Eu discordei de tudo."
   },
   {
    "id": "f21",
    "voz": "a",
-   "t": 57.19,
+   "t": 57.34,
    "texto": "Os vídeos inteiros estão nos Guias."
   },
   {
    "id": "f22",
    "voz": "a",
-   "t": 59.57,
+   "t": 59.87,
    "texto": "Tem Discord também.",
    "tts": "Tem díscord também."
   },
   {
    "id": "f23",
    "voz": "a",
-   "t": 60.81,
+   "t": 61.26,
    "texto": "Tudo de graça. Da comunidade, pra comunidade."
   },
   {
    "id": "f24",
    "voz": "a",
-   "t": 64.74,
+   "t": 65.19,
    "texto": "Manda pra quem joga com você. Ou pra quem sempre morre primeiro."
   }
  ],

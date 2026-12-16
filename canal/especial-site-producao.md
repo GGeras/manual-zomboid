@@ -67,3 +67,9 @@ Ajustes do Jose (ver `roteiros/curta-site.md`, "Rascunho 4"). Plano novo `vinh` 
 (commit do PR) entram junto. Técnica no `epsite.js`: `olha()` (cabeça mira a câmera do plano), `MAO`/`maoAlvo`/`pegaMao` (mão fechada no cabo,
 IK do `empunhar.js`), `OBJ_M` (rádio e megafone no mundo), `PERS`/`persiana()` (vinheta puxada), `CUBO` (zumbi prensado), `TRINCA` nova.
 Legenda v7: `"legenda": {"estilo": "linha", "forte": {fs, bord, larg, realce}}` (sem `forte` o `linha` segue igual para os outros vídeos).
+
+## 10. Rascunho 5 (16/12) — pedido do Jose
+- 00:48: prancheta inclinada à frente do peito (mão esquerda) e lápis de ponta na folha (mão direita), riscando e descendo as linhas; olha a folha e volta pra câmera.
+- 00:55: bloco prensado menor (50 cm) e com o corpo do zumbi do jogo dentro (tronco e cabeça em cima, tênis saindo pela frente); retalhos sem contorno.
+- Efeitos novos do commit do Jose no render: tela quebrada que volta com linhas de pixel, cara triste (f12), cara brava (f20).
+- Tempos: +0,15 s em f06, f19, f21, f22 e +0,1 s em f07 (fala colava na próxima); −0,25 s em f11 (silêncio). Total 70,15 s.

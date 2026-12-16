@@ -125,3 +125,9 @@ Ok nos 4 pontos: telão 3D com o site, espaço vazio, voz Jhony Tygas na final (
 - **Soco na lente (01:05):** gira o tronco pra trás com o punho atrás do ombro (carrega), solta com passo à frente e o braço estica até a lente;
   o vidro trinca **realista** (teia com ramificações, anéis quebrados, lascas com brilho diferente, miolo esmagado, pó de vidro).
 - Vídeo passa de 67,7 s para 69,7 s.
+
+## Rascunho 5 (16/12) — pedido do Jose
+- 00:48: prancheta inclinada à frente do peito (mão esquerda) e lápis de ponta na folha (mão direita), riscando e descendo as linhas; olha a folha e volta pra câmera.
+- 00:55: bloco prensado menor (50 cm) e com o corpo do zumbi do jogo dentro (tronco e cabeça em cima, tênis saindo pela frente); retalhos sem contorno.
+- Efeitos novos do commit do Jose no render: tela quebrada que volta com linhas de pixel, cara triste (f12), cara brava (f20).
+- Tempos: +0,15 s em f06, f19, f21, f22 e +0,1 s em f07 (fala colava na próxima); −0,25 s em f11 (silêncio). Total 70,15 s.
