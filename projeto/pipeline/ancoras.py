@@ -13,6 +13,7 @@ frases = json.load(open(f'audio/ns{n}.json', encoding='utf-8'))
 dur = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp3]))
 if '--tempos' in sys.argv:
     r = align(mp3, frases); T = [0.0] + [round(s - .1, 2) for s in r['starts'][1:]]
+    if any(y <= x for x, y in zip(T, T[1:])): sys.exit(f'ERRO: {mp3} ({dur:.1f} s) nao bate com as {len(frases)} falas do ns{n}.json (audio incompleto ou de outro roteiro)')
     open(f'audio/n{n}.tempos.txt', 'w').write(f"T: {json.dumps(T)} END: {round(dur, 2)}\n"); print('tempos:', T, 'END', round(dur, 2))
 else:
     cfg = open(f'ep{n}.cfg.js', encoding='utf-8').read()
