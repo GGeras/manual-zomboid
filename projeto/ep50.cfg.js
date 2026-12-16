@@ -26,12 +26,12 @@ window.EP = {
   itens: [],
   OFF: 2.0, cauda: 45,
   pausas: [1.1, 0.75, 0.75, 0.75, 1.1, 0.75, 0.75, 0.75, 1.1, 0.75, 1.1, 0.75, 0.75, 0.6],  // = "pausas" do ep50.ep.json
-  T: [0, 7.72, 16.82, 23.84, 30.66, 38.52, 46.79, 54.5, 62.91, 70.49, 77.17, 86.75, 94.68, 101.01], END: 104.2,
+  T: [0.0, 8.12, 17.39, 23.91, 31.56, 40.91, 50.46, 59.49, 68.94, 77.18, 83.43, 92.18, 100.93, 107.68], END: 110.84,
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'RUA 0 °C', b: 'NÃO SECA', col: 'red' },
     { i: 1, a: 'COURO CURTIDO', b: 'SAI MOLHADO', col: 'bone', size: 100 },
-    { i: 2, a: 'SUPORTE DE', b: 'SECAGEM · 3 TAMANHOS', col: 'bone', size: 100 },
+    { i: 2, a: 'SUPORTE DE SECAGEM', b: '3 TAMANHOS', col: 'bone', size: 90 },
     { i: 3, a: '20 °C', b: '7 DIAS', col: 'green' },
     { i: 4, a: '10 °C', b: '28 DIAS', col: 'red' },
     { i: 5, a: 'CÔMODO', b: '22 °C', col: 'green' },
@@ -42,7 +42,7 @@ window.EP = {
     { i: 10, a: 'PERDE A ÁGUA', b: 'ATÉ 1 H 23', col: 'yellow', size: 100 },
     { i: 11, a: 'LONGE', b: 'USA A RUA', col: 'red', size: 100 },
     { i: 12, a: 'SUPORTE', b: 'DENTRO DE CASA', col: 'green', size: 100 },
-    { i: 13, a: 'MANDA PRA QUEM', b: 'PENDURA NA NEVE', col: 'bone' },
+    { i: 13, a: 'MANDA PRA QUEM', b: 'PENDURA NA NEVE', col: 'bone', size: 90 },
   ],
   extras(H) {
     const Q = H.modal, { fr, V, R, A, bloco, esconde } = Q;
@@ -71,7 +71,7 @@ window.EP = {
     Q.conta('#n50a', na(3, 'sete'), 0, 7, null, 12);
     // 4 (A): 10 °C · 28 dias contando 7→28; depois 0 °C ✕ (vermelho). O bloco da 3 sai no início da 4.
     esconde(b3, fr(4, 0));
-    const b4 = bloco(4, { n: RELOGIO, titulo: 'METADE DO CALOR', tag: '4× A ESPERA', cor: R, at: na(4, 'Com dez') }, [{ barra: [[ESC, R, '']], rot: '10 °C · <b id="n50b" style="color:' + R + '">7</b> DIAS', at: na(4, 'Com dez') }]);
+    const b4 = bloco(4, { n: RELOGIO, titulo: '10 °C · METADE DO CALOR', tag: '4× A ESPERA', cor: R, at: na(4, 'Com dez') }, [{ barra: [[ESC, R, '']], rot: '<b id="n50b" style="color:' + R + '">7</b> DIAS', at: na(4, 'Com dez') }]);
     Q.conta('#n50b', na(4, 'vinte e oito'), 7, 28, null, 22);
     esconde(b4, na(4, 'E a zero') - 1);
     const b4b = bloco(4, { n: FRIO, titulo: 'A ZERO GRAU', tag: 'NÃO SECA', cor: R, at: na(4, 'E a zero') }, [{ cel: [
@@ -96,7 +96,9 @@ window.EP = {
       { icone: OK, lab: 'CÔMODO ~10 °C', val: 'SECA', cor: A, borda: A, at: na(8, 'perto de dez') }] }]);
     esconde(b8, fr(9, 0));
     // 9 (B): 4 dias congelada, parado · não perde (exemplo)
-    const b9 = bloco(9, { n: MOLHADO, titulo: 'CHUVA (EXEMPLO)', at: na(9, 'chuva') }, [{ barra: [[4, A, 'PARADO'], [ESC - 4, 'transparent', '']], rot: '4 DIAS · CONGELADA', at: na(9, 'Ela para') },
+    const b9 = bloco(9, { n: MOLHADO, titulo: 'CHUVA (EXEMPLO)', at: na(9, 'chuva') }, [{ cel: [
+      { n: RELOGIO, lab: 'CONTAGEM', val: '4 DIAS', cor: A, at: na(9, 'Ela para') }, { s: '→', at: na(9, 'Ela para') + 12 },
+      { n: MOLHADO, lab: 'CHUVA', val: 'PARADA', cor: A, borda: A, at: na(9, 'Ela para') + 16 }] },
       { frase: 'NÃO PERDE OS DIAS', cor: V, at: na(9, 'não apaga') }]);
     esconde(b9, fr(10, 0));
     // 10 (B): depois da chuva, até 1 h 23 min
