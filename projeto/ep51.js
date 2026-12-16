@@ -40,8 +40,8 @@ const CAMV = Math.PI / 4;
 const vira = (lf, a, b, n = 12) => lerp(a, b, sm(lf / n));
 // v2 (16/12, Bruno): de frente para a câmera quando parado e reações do jogo presas à palavra da fala. Base = parado; cada gesto entra por
 // mistura (7 quadros) e sai para o parado (9), então não há salto de pose entre gestos nem entre takes
-window.__TILES.push(PZ.clipsLote(['s_painarm', 's_band_larm', 's_fillpot', 's_thumbsup', 's_emoteno', 's_emoteyes', 's_emoteshrug', 's_emoteclap',
-  's_emotewipebrow', 's_emotethumbsdown', 's_emotestop', 's_emotepainleftarm', 's_emotewipeleftarm', 's_emotewavehi', 's_emoteundecided', 's_idlescrubclothwithsoap']));
+window.__TILES.push(PZ.addClips('s_painarm', 's_band_larm', 's_fillpot', 's_thumbsup', 's_emoteno', 's_emoteyes', 's_emoteshrug', 's_emoteclap',
+  's_emotewipebrow', 's_emotethumbsdown', 's_emotestop', 's_emotepainleftarm', 's_emotewipeleftarm', 's_emotewavehi', 's_emoteundecided', 's_idlescrubclothwithsoap'));
 const NE = 3 * Math.PI / 4;   // de perfil para a câmera, voltado para a bancada (gesto na pia sem dar as costas)
 // quadro em que a palavra é dita, dentro do take (só a parte falada, sem a pausa)
 const na = (k, frag, len) => { const E = window.EP, d = (k + 1 < E.T.length ? E.T[k + 1] : E.END) - E.T[k], i = window.TXT[k].indexOf(frag);
