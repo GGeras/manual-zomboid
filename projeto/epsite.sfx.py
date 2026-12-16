@@ -33,6 +33,13 @@ TOON = {
   'tada':        (.8, "(lt(t,0.13)*(sin(2*PI*392*t)+sin(4*PI*392*t)/3)+gte(t,0.16)*(sin(2*PI*523*t+0.3*sin(2*PI*6*t))+sin(4*PI*523*t)/3+sin(2*PI*659*t)/2))*0.35*min(1,(0.8-t)*5)", 'lowpass=f=3500'),
   'persiana':    (.55, "(random(0)*2-1)*0.55*(0.45+0.55*abs(sin(2*PI*22*t)))*min(1,t*25)*min(1,(0.55-t)*9)", 'bandpass=f=1800:w=1600'),
   'cai':         (.32, "(random(0)*2-1)*0.6*min(1,t*30)*min(1,(0.32-t)*10)", 'highpass=f=300,lowpass=f=2600'),
+  # rascunho 7: borracha do braço (estica sobe / volta desce), risco do lápis, chiado do rádio, glitch da tela voltando, tampa (capacete) chacoalhando
+  'estica':      (.38, "0.35*sin(2*PI*(260*t+900*t*t)+2*sin(2*PI*28*t))*min(1,t*30)*min(1,(0.38-t)*10)", 'lowpass=f=3000'),
+  'volta':       (.22, "0.4*sin(2*PI*(700*t-1200*t*t)+1.5*sin(2*PI*30*t))*min(1,t*40)*min(1,(0.22-t)*14)", 'lowpass=f=3000'),
+  'risco':       (1.9, "(random(0)*2-1)*0.5*pow(abs(sin(2*PI*3.1*t)),0.6)*(0.6+0.4*sin(2*PI*0.9*t))*min(1,t*20)*min(1,(1.9-t)*8)", 'bandpass=f=3800:w=3000'),
+  'radio_ch':    (.22, "(random(0)*2-1)*0.45*min(1,t*60)*min(1,(0.22-t)*12)", 'bandpass=f=2600:w=2200'),
+  'glitch':      (.24, "0.35*(gt(sin(2*PI*(80+900*floor(t*40)/40)*t),0)*2-1)*gt(sin(2*PI*31*t),-0.3)*min(1,(0.24-t)*12)", 'lowpass=f=6000'),
+  'tampa':       (1.2, "(0.25*sin(2*PI*1650*t)+0.18*sin(2*PI*2470*t))*pow(abs(sin(2*PI*8*t)),8)*min(1,t*10)*min(1,(1.2-t)*5)", ''),
   'chaleira':    (1.7, "(0.3*sin(2*PI*2850*t+0.8*sin(2*PI*8*t))+0.06*(random(0)*2-1))*min(1,t*1.1)*min(1,(1.7-t)*6)", ''),
 }
 for k, hz in enumerate((233, 220, 208, 196)):   # trombone triste: uá uá uá uááá
@@ -70,7 +77,8 @@ SONS += [('Zumbis/zombierand2.wav', g(ZENTRA + 20), -12, None, 0, False),
          ('Zumbis/zombiehit2.wav', g(CONTATO + 2), -15, None, 0, False),
          ('Zumbis/zombieImpact.wav', g(CONTATO + 14), -14, None, 0, False, 'lowpass=f=2500'),
          (TS('tornado_c'), g(DESVIRA), -12, None, 0, False), (TS('pop'), g(DESVIRA + 15), -11, None, 0, False),   # desvira
-         (TS('chaleira'), g(C['f20'] + 12), -20, None, 0, False),
+         ('Ambiente e Clima/PZ_Fire.wav', g(C['f20'] + 3), -13, 1.9, 0, False, 'highpass=f=150'),    # cabeça em chamas
+         (TS('tampa'), g(C['f20'] + 10), -19, None, 0, False),                                       # o capacete pula como tampa de panela
          ('Portas e Janelas/BrokenGlass.wav', g(LENTE + 6), -10, None, 0, False, 'highpass=f=400'),       # a lente trinca (vidro de verdade)
          (TS('tornado_c'), g(ARMA + 4), -22, None, 0, False, 'asetrate=48000*.7,aresample=48000'),         # carrega o soco
          ('Combate/batSwing.wav', g(SOCO), -10, None, 0, False, 'asetrate=48000*.8,aresample=48000'),        # solta o soco
@@ -83,17 +91,31 @@ SONS += [('Zumbis/zombierand2.wav', g(ZENTRA + 20), -12, None, 0, False),
          ('Zumbis/zombierand5.wav', g(LEVANTA + 10), -15, None, 0, False, 'lowpass=f=1800'),
          ('Personagem/BH_MalePlayer_ExerciseGrunts_03.ogg', g(C['f16'] + 18), -14, None, 0, False),
          ('Jogo B42/BH_MalePlayer_ShoutingHey_01.ogg', g(C['f20'] + 10), -16, None, 0, False, 'asetrate=48000*.9,aresample=48000'),
-         ('Personagem/male_heavybreathpanic.wav', g(C['f20'] + 14), -17, 2.2, 0, False, 'highpass=f=900'),   # vapor
          ('Portas e Janelas/thump2.wav', g(LENTE + 6), -8, None, 0, False, 'highpass=f=300'),   # bate na lente
          ('Jogo B42/player_reading_book_page_flip_01.ogg', g(C['f18'] + 6), -13, None, 0, False, PIT(1)),
          ('Zumbis/fzombierand1.wav', g(C['f23'] + 40), -17, None, 0, False, 'lowpass=f=1600'),
          ('Portas e Janelas/thump2.wav', g(C['f24'] + 30), -10, None, 0, False, 'lowpass=f=1200')]
 SONS += [('Casa e Construcao/lightswitch.wav', g(q), -13, None, 0, False, 'asetrate=48000*1.6,aresample=48000') for q in SACA]   # puf: objeto do nada
 SONS += [(TS('tornado_c'), g(q), -13, None, 0, False) for q in TROCA] + [(TS('pop'), g(q + 15), -12, None, 0, False) for q in TROCA]   # giro da troca de roupa
+ALC = [(C['f04'] + 8, C['f05'] - 10), (C['f06'] + 12, C['f07'] - 10), (C['f11'] + 4, C['f12'] - 3), (C['f14'] + 4, C['f15'] - 4), (C['f19'] + 6, C['f20'] - 3), (C['f21'] + 18, C['f22'] - 10)]   # = alcance() do epsite.js
+SONS += [(TS('estica'), g(a - 8), -15, None, 0, False, PIT(j)) for j, (a, b) in enumerate(ALC)] + [(TS('volta'), g(b), -16, None, 0, False, PIT(j + 2)) for j, (a, b) in enumerate(ALC)]
+SONS += [(TS('risco'), g(C['f18'] + 14), -17, None, 0, False), (TS('risco'), g(C['f18'] + 14) + 1.9, -18, 1.4, 0, False, PIT(2))]   # lápis na prancheta
+SONS += [(TS('radio_ch'), g(C[a]) - .05, -19, None, 0, False) for a in ('f06', 'f08', 'f23')]                                 # chiado ao soltar o botão
+SONS += [(TS('glitch'), g(LENTE + 6) + d, -16 - 2 * k, None, 0, False, PIT(k)) for k, d in enumerate((.9, 1.5, 2.1, 2.5))]  # a tela quebrada volta com linhas de pixel
 SONS += [(TS(f'trombone{k}'), g(C['f12'] + 6) + (0, .33, .66, .99)[k], -17, None, 0, False) for k in range(4)]   # "Eu conto as minhas": trombone triste
 FALAS = [(x['id'], x['t'], x.get('ganho', 0)) for x in PLANO['falas']]
 JANELA = {x['id']: (x.get('de', 0), x.get('ate', 1e9)) for x in PLANO['falas']}   # boca só no trecho de fala (f09b: risadas depois)
-MUS = 'assets/music/PZ.ogg'   # tema do jogo (rascunho; música a confirmar com o Jose)
+# voz no rádio (f05, f07, f22) e no megafone (f17): filtro de banda estreita, mesmo volume percebido
+RADIO = 'highpass=f=350,lowpass=f=3200,acrusher=bits=10:mix=0.12,volume=3dB'
+VOZFX = {'f05': RADIO, 'f07': RADIO, 'f22': RADIO, 'f17': 'highpass=f=550,lowpass=f=4200,aecho=0.8:0.5:35:0.3,volume=4dB'}
+# TRILHA em blocos (rascunho 7), só músicas do jogo, cada bloco a -33 LUFS: [arquivo, de (s), até (s), início no arquivo, fade entra, fade sai]
+#  tema do jogo na abertura → silêncio no Chapolin (os áudios do Jose mandam) → ritmo "trabalho" no tour do site → corta na vinheta (preto)
+#  → "maybe we can win this" na briga do século → corta seco no soco (vidro) → tema volta no joinha e no logo
+MUSICAS = [('PZ', 0, g(GIRA) - .2, 0, 1.5, .6),
+           ('work_fast', g(DESVIRA + 10), g(VINH + 20), 0, 1.2, .8),
+           ('maybe_we_can_win_this', g(C['f16']), g(SOCO), 0, .4, .15),
+           ('PZ', g(LENTE + 60), END, 20, 1.0, 1.6)]
+MUS = 'assets/music/PZ.ogg'
 
 ins, fil = [], []
 for k, (f, t, db, d, ss, rep, *fx) in enumerate(SONS):
@@ -106,7 +128,8 @@ for k, (f, t, db, d, ss, rep, *fx) in enumerate(SONS):
 n = len(SONS); VOZ = []
 for k, (fid, t, _) in enumerate(FALAS):
     ins += ['-i', f'out/site-voz/{fid}.wav']; VOZ.append((n + k, t))
-im = n + len(FALAS); ins += ['-stream_loop', '-1', '-i', MUS]
+im = n + len(FALAS)
+for m in MUSICAS: ins += ['-i', f'assets/music/{m[0]}.ogg']
 def _lufs(p, t=None):
     r = subprocess.run(['ffmpeg', '-hide_banner'] + (['-t', str(t)] if t else []) + ['-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, errors='replace').stderr
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
@@ -118,12 +141,20 @@ def mixa(vg):
     if vg is None: F2.append('[s0]anull[s]'); return F2
     for k, (i, t) in enumerate(VOZ):
         gg = vg - _lufs(f'out/site-voz/{FALAS[k][0]}.wav') + FALAS[k][2]; ms = int(t * 1000)
-        F2.append(f'[{i}:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=90,deesser=i=0.5,volume={gg:.2f}dB,adelay={ms}|{ms}[v{k}]')
+        vf = VOZFX.get(FALAS[k][0], ''); vf = vf + ',' if vf else ''
+        F2.append(f'[{i}:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=90,deesser=i=0.5,{vf}volume={gg:.2f}dB,adelay={ms}|{ms}[v{k}]')
     F2.append(''.join(f'[v{k}]' for k in range(len(VOZ))) + f'amix=inputs={len(VOZ)}:normalize=0:duration=longest,apad=whole_dur={END},atrim=0:{END},asplit=2[vz][vsc]')
     F2.append('[s0][vsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=600[s1];[s1][vz]amix=inputs=2:normalize=0[s]')
     return F2
 FIM = END - 1.6
-MUSF = (f"[{im}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{END},volume={-33 - _lufs(MUS, END):.2f}dB,afade=t=in:d=1.5,afade=t=out:st={FIM - 1:.2f}:d=2.4[m]",
+def _lufs_trecho(p, ss, d):
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-ss', str(ss), '-t', str(d), '-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, errors='replace').stderr
+    return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
+_mf = []
+for j, (nm, a, b, ss, fi, fo) in enumerate(MUSICAS):
+    d = b - a; lu = _lufs_trecho(f'assets/music/{nm}.ogg', ss, d); ms = int(a * 1000)
+    _mf.append(f"[{im + j}:a]aresample=48000,aformat=channel_layouts=stereo,atrim={ss}:{ss + d},asetpts=PTS-STARTPTS,volume={-33 - lu:.2f}dB,afade=t=in:d={fi},afade=t=out:st={max(0, d - fo):.2f}:d={fo},adelay={ms}|{ms}[m{j}]")
+MUSF = (';'.join(_mf) + ';' + ''.join(f'[m{j}]' for j in range(len(MUSICAS))) + f'amix=inputs={len(MUSICAS)}:normalize=0:duration=longest,apad=whole_dur={END},atrim=0:{END}[m]',
         f'[s][m]amix=inputs=2:normalize=0,afade=t=out:st={FIM:.2f}:d=1.4:curve=qsin,alimiter=limit=0.84:attack=3:release=60:level=0[o]')
 os.makedirs('out', exist_ok=True); TMP = 'out/site-mix-bruto.wav'
 def roda(vg):

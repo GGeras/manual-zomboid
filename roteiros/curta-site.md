@@ -135,3 +135,8 @@ Ok nos 4 pontos: telão 3D com o site, espaço vazio, voz Jhony Tygas na final (
 ## Rascunho 6 (16/12) — pedido do Jose
 - 00:46–00:52: megafone com cotovelo baixo junto do corpo; prancheta e lápis entram junto com as mãos (antes flutuavam na troca); puf do saque menor (parecia um borrão branco na mão).
 - Braço esticado (toon force): engrossa conforme estica, mão cresce na ponta, ondula de leve enquanto fica esticado.
+
+## Rascunho 7 (16/12) — pedido do Jose
+- Braço esticado: fino (afina até 70%), mão só um pouco mais grossa que o braço.
+- Sons: borracha ao esticar e ao voltar (6 vezes), risco do lápis (00:48), voz com filtro de rádio (f05, f07, f22) + chiado ao soltar o botão, voz de megafone (f17), fogo + capacete chacoalhando na cara brava (sai a chaleira/vapor), glitch da tela quebrada voltando.
+- Trilha (só do jogo, cada bloco a -33 LUFS): tema PZ na abertura → silêncio no Chapolin → work_fast no tour → corta na vinheta → maybe_we_can_win_this na briga → corta seco no soco → tema volta no fim. Faixas ainda "a ouvir" em assets/music/aprovadas.json: aprovar ou trocar.

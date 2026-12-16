@@ -432,7 +432,7 @@ S.posClip = h => { const f = FR; for (const n of ['R_UpperArm', 'L_UpperArm', 'R
     // passa do ponto e volta (mola) e ondula de leve enquanto fica esticado
     const mo = al.mao === 'longe' ? 0 : .07 * Math.sin(f * .7) * ext * al.w;
     for (const b of [Fo, Ha]) { b.userData.antes = b.position.clone(); b.position.multiplyScalar(k * (1 + mo)); b.userData.escrito = b.position.clone(); }
-    if (ext > .01) { const th = 1 + .55 * ext, mh = 1 + .7 * ext; Ua.scale.set(1, th, th); Ha.scale.set(mh, mh / th, mh / th);
+    if (ext > .01) { const th = 1 - .3 * ext, mh = 1 + .1 * ext;   // rascunho 7: braço fino, mão um pouco mais grossa que o braço Ua.scale.set(1, th, th); Ha.scale.set(mh, mh / th, mh / th);
       giraW(Fo, Zf, .18 * Math.sin(f * .45) * ext * al.w); }
     refaz(h); }
   seguraObj(h, f, X, Y, Zf); escreve(h, f, X, Y, Zf); };
