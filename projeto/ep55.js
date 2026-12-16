@@ -49,7 +49,7 @@ window.__TILES.push((async () => {
   const novo = (n, m, pai) => { const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n), g = new THREE.Group(); g.add(it);
     const v = new THREE.Vector3(); g.updateMatrixWorld(true); cx.setFromObject(it).getSize(v); it.scale.multiplyScalar(m / Math.max(v.x, v.y, v.z, .001));
     g.updateMatrixWorld(true); cx.setFromObject(it); it.position.y -= cx.min.y; it.position.x -= (cx.min.x + cx.max.x) / 2; it.position.z -= (cx.min.z + cx.max.z) / 2; sombras(g); pai.add(g); g.visible = false; return g; };
-  const noTopo = n => ({ x: MESA.position.x + (n % 2 ? .2 : -.2), z: MESA.position.z + [.16, -.1, -.36, .38][Math.floor(n / 2)] });   // as que sobram ficam no meio do tampo
+  const noTopo = n => ({ x: MESA.position.x + (n % 2 ? .14 : -.14), z: MESA.position.z + [.12, -.08, -.28, .28][Math.floor(n / 2)] });   // as que sobram ficam no meio do tampo
   for (let n = 0; n < 8; n++) { const g = novo('venison', .26, CF.G), p = noTopo(n); g.position.set(p.x, TOPO, p.z); CARNES.push(g); }
   for (let n = 0; n < 4; n++) { const g = novo('venisonrotten', .26, CF.G), p = noTopo(n + 2); g.position.set(p.x, TOPO, p.z); PODRES.push(g); }
   // obra do gancho: tábuas, pregos, gancho grande e martelo no tampo da bancada; ripas encostadas no chão
