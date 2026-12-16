@@ -76,10 +76,10 @@ if os.path.exists(ns):
     fr = json.load(open(ns, encoding='utf-8')); cfg = open(f'ep{ep}.cfg.js', encoding='utf-8').read()
     T = json.loads(re.search(r'T: (\[[^\]]*\])', cfg).group(1)); END = float(re.search(r'END: ([\d.]+)', cfg).group(1))
     ts = lambda x: f'{int(x // 3600):02d}:{int(x % 3600 // 60):02d}:{int(x % 60):02d},{int(round(x % 1 * 1000)) % 1000:03d}'
+    _off = re.search(r'\bOFF: ([\d.]+)', cfg); OFF = float(_off.group(1)) if _off else 1.3   # mesmo da voz no build.py
     blocks = []
     for i, t in enumerate(T):
-        o = re.search(r'\bOFF:\s*([\d.]+)', cfg); o = float(o.group(1)) if o else 1.3
-        a, b = t + o, (T[i + 1] if i + 1 < len(T) else END) + o - .05
+        a, b = t + OFF, (T[i + 1] if i + 1 < len(T) else END) + OFF - .05
         blocks.append(f'{i + 1}\n{ts(a)} --> {ts(b)}\n{fr[i] if i < len(fr) else ""}\n')
     open(os.path.join(out, 'legendas.srt'), 'w', encoding='utf-8').write('\n'.join(blocks))
     print('legendas:', os.path.join(out, 'legendas.srt'))

@@ -63,9 +63,9 @@ export function criarCameras(k) {
     lado(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), alvo = V(q.x, p.alvoY, q.z);
       k.olhar(alvo.clone().addScaledVector(lado(), ab(p.lado, t)).addScaledVector(fw(), p.frente).add(V(0, p.sobe, 0)), alvo, f, ab(p.lente, t), p.mao); },
     frente(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), alvo = V(q.x, ab(p.alvoY, sm((lf - p.alvoSobe[0]) / p.alvoSobe[1])), q.z);
-      k.olhar(V(q.x, 0, q.z).addScaledVector(fw(), ab(p.dist, t)).addScaledVector(lado(), p.lado).add(V(0, p.altura, 0)), alvo, f, ab(p.lente, t), p.mao); },
+      k.olhar(V(q.x, 0, q.z).addScaledVector(fw(), ab(p.dist, t)).addScaledVector(lado(), p.lado).add(V(0, p.altura, 0)), alvo, f, ab(p.lente, t), p.mao, ab(p.giro || 0, t)); },
     rosto(lf, f, len, p) { k.mundo(f); const t = prog(lf, len, p.curva), h = k.cabeca();
-      k.olhar(h.clone().addScaledVector(fw(), ab(p.dist, t)).addScaledVector(lado(), p.lado).add(V(0, p.sobe, 0)), h.clone().add(V(0, -p.alvoDesce, 0)), f, ab(p.lente, t), p.mao); },
+      k.olhar(h.clone().addScaledVector(fw(), ab(p.dist, t)).addScaledVector(lado(), p.lado).add(V(0, p.sobe, 0)), h.clone().add(V(0, -p.alvoDesce, 0)), f, ab(p.lente, t), p.mao, ab(p.giro || 0, t)); },
     medo(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), alvo = V(q.x, p.alvoY, q.z);
       k.treme(lerp(p.treme[0], p.treme[1], sm((lf - p.tremeSobe[0]) / p.tremeSobe[1])));
       k.olhar(V(q.x, p.altura, q.z).addScaledVector(fw(), ab(p.dist, t)).addScaledVector(lado(), p.lado), alvo, f, ab(p.lente, t), p.mao); k.treme(0); },
@@ -78,7 +78,7 @@ export function criarCameras(k) {
       k.semCabeca(true); const a = base + yaw + p.desvio, fr = V(Math.sin(a), 0, Math.cos(a)), o = k.cabeca().add(V(0, p.sobe, 0)).addScaledVector(fr, p.frente);
       k.olhar(o, o.clone().add(V(fr.x * Math.cos(pitch), Math.sin(pitch), fr.z * Math.cos(pitch))), f, p.lente, 0); },
     fixo(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), P = a => k.ponto ? k.ponto(a) : V(a[0], a[1], a[2]);
-      const o = p.olho2 ? P(p.olho).lerp(P(p.olho2), t) : P(p.olho); k.olhar(o, V(q.x, ab(p.alvoY, t), q.z), f, ab(p.lente, t), p.mao); },
+      const o = p.olho2 ? P(p.olho).lerp(P(p.olho2), t) : P(p.olho); k.olhar(o, V(q.x, ab(p.alvoY, t), q.z), f, ab(p.lente, t), p.mao, ab(p.giro || 0, t)); },
     cima(lf, f, len, p) { const q = k.mundo(f), t = prog(lf, len, p.curva), r = p.rumo ?? k.ry, F = V(Math.sin(r), 0, Math.cos(r)), L = V(F.z, 0, -F.x);
       const alvo = V(q.x, p.alvoY, q.z).addScaledVector(F, ab(p.frente, t));
       k.olhar(V(q.x, 0, q.z).addScaledVector(F, -ab(p.atras, t)).addScaledVector(L, ab(p.lado, t)).add(V(0, ab(p.altura, t), 0)), alvo, f, ab(p.lente, t), p.mao, ab(p.giro, t)); },
