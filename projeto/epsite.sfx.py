@@ -116,7 +116,7 @@ VOZFX = {'f05': RADIO, 'f07': RADIO, 'f22': RADIO, 'f17': 'highpass=f=550,lowpas
 #  tema do jogo na abertura → silêncio no Chapolin (os áudios do Jose mandam) → ritmo "trabalho" no tour do site → corta na vinheta (preto)
 #  → "maybe we can win this" na briga do século → corta seco no soco (vidro) → tema volta no joinha e no logo
 MUSICAS = [('PZ', 0, g(GIRA) - .2, 0, 1.5, .6),
-           ('work_fast', g(DESVIRA + 10), g(VINH + 20), 0, 1.2, .8),
+           ('RhythmicAmbient', g(DESVIRA + 10), g(VINH + 20), 0, 1.2, .8),
            ('maybe_we_can_win_this', g(C['f16']), g(SOCO), 0, .4, .15),
            ('PZ', g(LENTE + 60), END, 20, 1.0, 1.6)]
 MUS = 'assets/music/PZ.ogg'

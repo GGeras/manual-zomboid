@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 16/12 especial site rascunho 15: meme em 01:04–01:07; tela de perfil do site do 01:16 ao fim (print novo `perfil`); trilha do tour do site trocada para RhythmicAmbient (menos tensa).
 - 16/12 especial site rascunho 14: f04 novo, sem som de livro em 00:31, respiro de 0,3 s entre falas e corte de 0,8 s de silêncio depois de f10.
 - 16/12 especial site rascunho 13: dublagem ElevenLabs Jhony Tygas (audio/site/f01–f25.mp3), falas reencaixadas sem sobrepor, Brabo e soco medidos na voz nova; corrige sons de ruído quase mudos (bandpass sem t=h) que viravam apito estourado (00:53).
 - 16/12 especial site rascunho 12: "Opaa" no quadro 0 (sem rosnado), dedo no zumbi para antes da cabeça e transição mais suave (00:18), legenda mais estreita (00:39), caixa leve atrás do meme.
