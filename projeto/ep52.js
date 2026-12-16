@@ -27,9 +27,9 @@ const obj = (uid, item, x, z, giro = 0, extra = {}) => CENA.objetos.push({ uid, 
 obj('e1', 'objeto.trapbox', 21, 26.5, 20); obj('e1c', 'objeto.carrots_ground', 21.1, 26.4, 0);
 obj('e2', 'objeto.trapcage', 22.6, 27.6, 340); obj('e3', 'objeto.trapsnare', 23.9, 26.6, 10);
 obj('e4', 'objeto.trapstick', 19.2, 28.2, 30); obj('e5', 'objeto.trapmouse', 20.4, 28.5, 80);
-// v3: coelhos das três raças do jogo junto das armadilhas (w1 vem pulando no take 1)
+// v3: coelhos das três raças do jogo junto das armadilhas
 obj('r0', 'animal.rabbit', 21.8, 25.9, 300, { anim: 'animacao.rabbit_idle' }); obj('r1', 'animal.rabbit-cottontail', 23.3, 26.9, 300, { anim: 'animacao.rabbit_eat' });
-obj('r2', 'animal.rabbit-swamp', 24.6, 25.9, 300, { anim: 'animacao.rabbit_idle2' }); obj('w1', 'animal.rabbit', 22.8, 25.1, 0, { anim: 'animacao.rabbit_walk' });
+obj('r2', 'animal.rabbit-swamp', 24.6, 25.9, 300, { anim: 'animacao.rabbit_idle2' });
 // quem cai na de gravetos (pássaro) e na ratoeira (rato e camundongo)
 obj('p1', 'objeto.deadbird', 19.6, 28.6, 60); obj('p2', 'animal.rat', 20.9, 28.9, 250, { anim: 'animacao.rat_idle' }); obj('p3', 'animal.mouse-white', 20.2, 29.1, 40, { anim: 'animacao.mouse_idle' });
 // mata fechada: bichos vivos junto das armadilhas
@@ -101,7 +101,7 @@ FAIXA.rotation.x = -Math.PI / 2; scene.add(FAIXA); FAIXA.visible = false; FAIXA.
 const faixa = (a, b, cor) => { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz); FAIXA.visible = L > .05; FAIXA.position.set((a.x + b.x) / 2, .04, (a.z + b.z) / 2);
   FAIXA.rotation.set(-Math.PI / 2, 0, -Math.atan2(dz, dx)); FAIXA.scale.set(Math.max(.01, L), 1, 1); FAIXA.material.color.set(cor); };
 // visibilidade por take: o que não é do ponto some (corte entre takes, nunca dentro dele)
-const GRUPOS = { casa: ['e1', 'e1c', 'e2', 'e3', 'e4', 'e5'], mata: ['m1', 'm2', 'm3', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], morto: ['d1', 'd2'], clareira: ['c1', 'c2', 'c3'], bichos: ['r0', 'r1', 'r2', 'w1', 'p1', 'p2', 'p3'], filhotes: ['k0', 'k1', 'k2', 'k3', 'k4'] };
+const GRUPOS = { casa: ['e1', 'e1c', 'e2', 'e3', 'e4', 'e5'], mata: ['m1', 'm2', 'm3', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], morto: ['d1', 'd2'], clareira: ['c1', 'c2', 'c3'], bichos: ['r0', 'r1', 'r2', 'p1', 'p2', 'p3'], filhotes: ['k0', 'k1', 'k2', 'k3', 'k4'] };
 const mundo = f => { MAPA.atualizar(f); if (S.shadow) S.shadow.visible = false; FAIXA.visible = false; seta(null, 0); setaR(null, 0); };
 // close no bicho: árvores e moitas que ficam entre a câmera e o alvo somem só naquele plano (troca no corte)
 const VEG = CENA.objetos.filter(o => /^vegetacao\./.test(o.item));
@@ -139,11 +139,9 @@ const TOMADAS = [
   (lf, f, len, c) => { const w = x => na(0, x, len); FOCO = 'e1'; manha(f); so('e1', 'e1c', 'r0'); atua(lf, f, len, PARADO, CAMV, [[w('não pega'), 's_emoteshrug'], [w('E ainda'), 's_emotewipebrow']]);
     plano(c, lf, len, [0, entre(PARADO, TRAP), 6.6, 5.8], [w('pega coelho'), entre(TRAP, W(21.8, 25.9)), 2.9, 2.6, 'r0'], [w('E ainda'), entre(PARADO, TRAP, .75), 4.6, 4.3]); aponta(lf, [w('Armadilha'), 'e1'], [w('a isca'), 'e1c']); },
   // 1 põe a isca agachado; em "vai embora" levanta e acena; em "sorteia" confirma
-  (lf, f, len, c) => { const w = x => na(1, x, len); FOCO = 'e1'; manha(f); const s = w('ela sorteia'); so('e1', 'e1c', ...(lf >= s ? ['w1'] : []));
-    if (lf >= s) { const de = W(22.8, 25.1), ate = W(21.7, 25.9), k = clamp((lf - s) / (len - s)), o = UID.w1; o.userData.b ||= o.position.clone();
-      o.position.set(o.userData.b.x + (lerp(de.x, ate.x, k) - de.x), o.userData.b.y, o.userData.b.z + (lerp(de.z, ate.z, k) - de.z)); o.rotation.y = face(de.x, de.z, ate.x, ate.z); }
+  (lf, f, len, c) => { const w = x => na(1, x, len); FOCO = 'e1'; manha(f); so('e1', 'e1c', 'r0');
     mexe(lf, f, len, AGACHA, TRAP, w('vai embora') - 6, [[w('vai embora') + 6, 's_emotewavehi'], [w('ela sorteia'), 's_emoteyes']]);
-    plano(c, lf, len, [0, entre(AGACHA, TRAP), 4.4, 4.0], [w('vai embora'), entre(AGACHA, TRAP, .3), 5.6, 5.2], [w('ela sorteia'), entre(TRAP, W(22.0, 25.7)), 3.0, 2.7, 'e1']); aponta(lf, [w('a isca'), 'e1c'], [w('vai embora'), null]); },
+    plano(c, lf, len, [0, entre(AGACHA, TRAP), 4.4, 4.0], [w('vai embora'), entre(AGACHA, TRAP, .3), 5.6, 5.2], [w('ela sorteia'), entre(TRAP, W(21.8, 25.9)), 3.0, 2.6, 'r0']); aponta(lf, [w('a isca'), 'e1c'], [w('vai embora'), null]); },
   // 2 anda pela trilha com a faixa da distância (vermelha → verde no "oitenta"); para de frente; a câmera acompanha
   (lf, f, len, c) => { const w = x => na(2, x, len), v = w('oitenta') + 10; manha(f); so('e1', 'e1c', 'e2', 'e3', 'r0', 'r1', 'r2'); const q = anda(TRILHA, lf, v, f);
     if (!q.parou) ele(q, q.ry, 's_walk', lf); else atua(lf, f, len, q, giro(q.ry, CAMV, (lf - v) / 12), [[v + 4, 's_emotestop'], [w('pedaço'), 's_emoteyes']]);
