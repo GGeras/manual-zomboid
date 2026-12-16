@@ -57,6 +57,7 @@
  "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
  "post": {
   "titulo": "Onde secar o couro no Project Zomboid (B42)",
+  "sem_sufixo": true,
   "gancho": "A zero grau, couro na rua nunca seca. Dentro de casa, em menos de uma semana.",
   "pontos": [
    "Todo couro curtido sai molhado do preparo",
@@ -66,7 +67,6 @@
   ],
   "pergunta": "Onde você pendura seu couro?",
   "tags": [
-   "projectzomboid",
    "b42",
    "couro",
    "sobrevivencia"
