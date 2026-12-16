@@ -62,7 +62,21 @@ O personagem **faz o que a fala diz, com o que o cenário tem**. A busca pela a�
    - **Ação do tema:** existe clipe que é a ação da fala (martelar, costurar, mexer a panela, ler, ordenhar) → usa, com o item do jogo na mão e alvo visível (o objeto que ele mexe está em cena).
    - **Ação de contexto:** não existe a ação exata, mas existe uma que qualquer jogador faria ali e que não contradiz a fala (pegar o item da bancada, guardar, examinar o item na mão, andar até a estação seguinte) → usa.
    - **Sem ação:** nada do catálogo faz sentido → fica **parado, junto do assunto, olhando para ele**, e a folha registra `sem ação: <motivo>`. A cena é carregada pela luz, pelo objeto e pela modal.
-3. **Nunca:** gesto genérico só para preencher (olhar em volta, virar e voltar, acenar, alongar), ação que a explicação desmente (fazer o que a fala diz que já está pronto) ou emote que lê outra coisa.
+3. **Nunca:** gesto genérico só para preencher (olhar em volta, virar e voltar, acenar sem falar com o público, alongar), ação que a explicação desmente (fazer o que a fala diz que já está pronto) ou emote que lê outra coisa.
+
+**Reações que falam com o público** (Bruno, 16/12, EP51: "ficou muito bom"): quando o roteiro ou a cena fizer sentido, o personagem reage de frente para a câmera com o emote do jogo que diz o mesmo que a fala. Parado = de frente (`ry` = π/4).
+| a fala | clipe |
+|---|---|
+| concorda, confirma, solução | `s_emoteyes` |
+| nega, erro, "não faça" | `s_emoteno`, `s_emotethumbsdown` |
+| "não sei", dúvida, "tanto faz" | `s_emoteshrug`, `s_emoteundecided` |
+| aprovação, dica boa | `s_thumbsup` |
+| comemoração, número bom | `s_emoteclap` |
+| alerta, "calma" | `s_emotestop` |
+| dor, ferida, alívio de sufoco | `s_painarm`, `s_emotepainleftarm`, `s_emotewipeleftarm`, `s_emotewipebrow` |
+| chamada final, despedida | `s_emotewavehi` |
+
+O gesto entra na palavra (`E.PAL`), com mistura para o parado na entrada e na saída (exemplo: `atua()` em `projeto/ep51.js`); clipes com `PZ.addClips`. Sem sentido na fala, fica parado.
 
 **Fazer — como a ação é executada**
 - **Variar entre os takes.** A mesma ação repetida no vídeo inteiro é erro: cada bloco do roteiro (base, exemplo, regra prática) busca a sua. Parado em dois takes seguidos pede uma segunda busca.
