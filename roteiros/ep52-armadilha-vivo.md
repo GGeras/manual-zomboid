@@ -47,6 +47,8 @@ Modais em `Q.bloco`, entrando na palavra e saindo no início da fala seguinte.
 
 **Blocos (`pausas`):** gancho 0 · distância 1–4 · isca 5–6 · bicho vivo 7–9 · regra 10–12. 1,1 s entre blocos, 0,75 s dentro.
 
+**Ajustes da prévia v3 (Bruno, 16/12):** modais de receita ao lado (ingredientes somados e o item feito embaixo) nos takes 1 a 3; coelhos das três raças, guaxinim, rato, camundongo, pássaro e filhotes em close; takes longos cortados em planos menores. Pássaro agora em 3D (`objeto.deadbird`).
+
 ## Voz (ElevenLabs)
 Armadilha do lado de casa não pega coelho com você ali. E ainda perde a isca.
 
