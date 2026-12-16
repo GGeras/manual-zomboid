@@ -47,8 +47,8 @@ SONS += [('Combate/batSwing.wav', g(DESCE + 4), -8, None, 0, False, 'asetrate=48
          (TS('apito_desce'), g(DESCE), -12, None, 0, False), (TS('boing'), g(POUSA + 1), -11, None, 0, False),
          ('Jogo B42/object_barricade_metal_place_01.ogg', g(POUSA), -6, None, 0, False),
          ('Portas e Janelas/thump1.wav', g(POUSA), -10, None, 0, False, 'lowpass=f=900')]
-for fid in ('f20',):   # congela-quadro: pancada seca
-    SONS.append(('Portas e Janelas/thump2.wav', g(C[fid] + round([p for p in PL if p['fala'] == fid][0]['congela'] * F)), -9, None, 0, False, 'lowpass=f=1400'))
+for fid in ('f20',):   # a raiva explode (cara brava): pancada seca
+    SONS.append(('Portas e Janelas/thump2.wav', g(C[fid] + round(.23 * F)), -9, None, 0, False, 'lowpass=f=1400'))
 ant = None   # clique a cada troca de tela do telão
 for i, p in enumerate(PL):
     if p.get('tela') and p['tela'][0] != ant: SONS.append(('Casa e Construcao/lightswitch.wav', g(CUT[i] + 4), -14, None, 0, False)); ant = p['tela'][0]

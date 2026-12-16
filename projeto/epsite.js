@@ -5,7 +5,7 @@
 //    rosto em malebody02, medida nas UVs da cabeça), a boca abre pelo volume da voz (out/site-voz/boca.json, gerado no epsite.sfx.py).
 //  - CONVERSA: cabeça, tronco e braços gesticulam por cima das animações do jogo, no ritmo da voz (posClip do pz.js).
 //  - TOON FORCE: braço que estica até o telão, pulo de susto com squash/stretch, cabeça que cresce, joinha gigante, frigideira do nada,
-//    zumbi panqueca com estrelinhas, troca de roupa girando, cabeça vermelha soltando vapor e a mão que bate na lente no fim (4ª parede).
+//    zumbi panqueca com estrelinhas, troca de roupa girando, cabeça em chamas e a mão que bate na lente no fim (4ª parede).
 // Rascunho 3 (Jose 16/12: "universos/ideias fora do jogo" + "toon force mais óbvio: Luffy, O Máskara, Tom e Jerry" + "câmera recuada"):
 //  - 00:18 vira CHAPOLIN: "Você não." (dedo esticado no nariz do zumbi) → gira dentro da nuvem de briga (braços e pernas pulando pra fora)
 //    → pose de herói (marreta pra cima, como a foto do Jose) → gira pro zumbi e PÃ, sincronizado no áudio do Jose (martelada em 1,04 s)
@@ -20,7 +20,7 @@
 import { THREE, PZ, pose, S, Z, U, livre, camP, scene, hemi, sun, puff, hitFx, dust, shards } from './engine.js';
 import { run } from './ep3d.js';
 import { criarCameras, takesDoPlano } from './cinema/cameras.js';
-import { criarMarreta, criarPiao, criarOlhos } from './cinema/toon.js';
+import { criarMarreta, criarPiao, criarOlhos, criarTelaQuebrada, criarCaraTriste, criarCaraBrava } from './cinema/toon.js';
 const { clamp, lerp } = U;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -116,14 +116,16 @@ const volume = f => { const s = f / 30 + .04; let v = 0;                        
   for (const [id, t] of FALA_T) { const e = BOCA[id]; if (!e || s < t) continue; const i = (s - t) * 30, a = Math.floor(i); if (a < e.length - 1) v = Math.max(v, lerp(e[a], e[a + 1], i - a)); } return v; };
 const piscar = f => { const p = f % 97, q = (f + 41) % 151; return Math.max(sino(p / 5), sino(q / 5)); };   // pisca a cada ~3 s, às vezes dupla
 let ROSTO = '';
-const pintaRosto = r => { const k = [r.boca, r.olho, r.sob, r.raiva, r.vermelho].map(v => Math.round(v * 20)).join(); if (k === ROSTO) return; ROSTO = k;
+const pintaRosto = r => { const k = [r.boca, r.olho, r.sob, r.raiva, r.vermelho, r.lisa].map(v => Math.round(v * 20)).join(); if (k === ROSTO) return; ROSTO = k;
   const X = PX; X.drawImage(BASE_AT, ...RX, ...RX);
-  if (r.vermelho > 0) { X.save(); X.globalCompositeOperation = 'source-atop'; X.fillStyle = `rgba(215,25,20,${.55 * r.vermelho})`; X.fillRect(...RX); X.restore(); }
+  if (r.vermelho > 0) { X.save(); X.globalCompositeOperation = 'source-atop'; X.fillStyle = `rgba(215,25,20,${.8 * r.vermelho})`; X.fillRect(...RX); X.restore(); }
   X.save(); X.scale(kx, kx);
   if (r.sob || r.raiva) { const dy = -r.sob * 6, br = BASE_AT;                                   // sobrancelha: sobe (surpresa) ou desce e fecha no meio (raiva)
     X.fillStyle = C_PALP; X.fillRect(468, 117, 88, 16);
     for (const [x0, lado] of [[468, -1], [514, 1]]) { X.save(); X.translate(x0 + 21, 125 + dy + r.raiva * 3); X.rotate(lado * -r.raiva * .35);
       X.drawImage(br, (x0) * kx, 117 * kx, 42 * kx, 16 * kx, -21, -8, 42, 16); X.restore(); } }
+  if (r.lisa) { const g = X.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, C_PALP); g.addColorStop(.6, C_PALP); g.addColorStop(1, C_PALP.replace('rgb', 'rgba').replace(')', ',0)'));   // apaga a testa franzida da textura (cara triste)
+    X.save(); X.translate(512, 127); X.scale(30, 17); X.fillStyle = g; X.fillRect(-1, -1, 2, 2); X.restore(); }
   if (r.olho > .05) for (const ox of [492, 532]) { X.fillStyle = C_PALP; X.beginPath(); X.ellipse(ox, 139 - 4 + 4 * r.olho, 8.5, 4.5 * r.olho + .5, 0, 0, 7); X.fill();
     X.strokeStyle = 'rgba(40,20,15,.8)'; X.lineWidth = 1.2; X.beginPath(); X.moveTo(ox - 8, 139 + 3 * r.olho - 1); X.lineTo(ox + 8, 139 + 3 * r.olho - 1); X.stroke(); }
   const a = r.boca; if (a > .04) { const w = 9 + 2.5 * a, h = .8 + 7 * a, cy = 190 + h * .35;
@@ -167,7 +169,7 @@ const TRECHOS = () => { const t = linha(); return [
   [t.desvira, 4, sempre('s_idle', 0), 0],
   [t.f10, 10, sempre('s_read', t.f10), 0],
   [t.f11, 8, sempre('s_idle', 0), .5],
-  [t.f12, 6, um('s_painhead', t.f12, 1.1), 0],
+  [t.f12, 6, sempre('s_idle', 0), 0],                                // braços caídos: o rosto triste fica livre
   [t.f13, 6, sempre('s_idle', 0), 1],
   [t.f13 + 22, 5, segura('s_thumbsup', t.f13 + 22, 24), 0],
   [t.f14, 8, sempre('s_idle', 0), .5],
@@ -182,7 +184,7 @@ const TRECHOS = () => { const t = linha(); return [
   [t.f23, 8, sempre('s_idle', 0), 1],
   [t.f24, 8, sempre('s_walk', t.f24, .8), .6],
   [t.f24 + 34, 10, sempre('s_idle', 0), 1],
-  [t.lente + 34, 6, um('s_thumbsup', t.lente + 30, 1.1), 0]]; };
+  [t.lente + 66, 6, um('s_thumbsup', t.lente + 62, 1.1), 0]]; };
 const trecho = f => { const L = TRECHOS(); let k = 0; L.forEach((s, i) => { if (f >= s[0]) k = i; }); return [L, k]; };
 const clipS = f => { const [L, k] = trecho(f), c = L[k][2](f), b = L[k][1];
   if (k > 0 && f - L[k][0] < b) { const p = L[k - 1][2](f); c[4] = [p[0], p[1], p[2], 1 - sm((f - L[k][0]) / b)]; } return c; };
@@ -220,7 +222,8 @@ const corpoS = f => { const t = linha(); let sy = 1, dy = 0;
   return { sx: 1 / Math.sqrt(sy), sy, dy }; };
 const cabecaK = f => { const t = linha(); let k = 1;
   { const q = f - t.f02; if (q >= 0 && q < 40) k += .5 * sm(q / 3) + mola(q - 3, .12, 1.1, 4); }     // "Eu vi." — cabeça cresce (olhos arregalados)
-  { const q = f - t.f20; if (q >= 0 && q < 80) k += .3 * sm(q / 8) + .04 * Math.sin(q * 2.3); }       // "Eu discordei de tudo." — incha
+  { const q = f - t.f20; if (q >= 0 && f < t.f21) k += .4 * sm(q / 8) + .025 * Math.sin(q * 2.3); }                // "Eu discordei de tudo." — incha
+  { const q = f - t.f12; if (q >= 0 && f < t.f13) k += .5 * sm(q / 8); }                               // "Eu conto as minhas": olhão de choro
   return k; };
 const maoK = f => { const t = linha(), q = f - t.f13 - 34;   // "Brabo" = f13 + 38 (medido na voz)
   return q < 0 ? 1 : 1 + (1.6 * sm(q / 5) + mola(q - 5, .25, 1.2, 4)) * (1 - sm((f - t.f14 + 6) / 6)); };   // joinha gigante
@@ -284,6 +287,10 @@ S.posClip = h => { const f = FR;
     giraW(B[`Bip01_${s}_UpperArm`], Zf, LADO[s] * w * (.12 + .3 * abre * fala)); refaz(h);
     giraW(B[`Bip01_${s}_Forearm`], X, -w * (.95 + bate) * (.55 + .45 * fala));
     giraW(B[`Bip01_${s}_Hand`], Zf, LADO[s] * w * .35 * abre * fala); refaz(h); }
+  // raiva: cotovelos abertos e punhos à frente, tremendo
+  { const q = f - t.f20 - 3, wb = f < t.f21 ? sm(q / 6) : 0; if (wb > 0) for (const s of ['R', 'L']) { const sd = X.clone().multiplyScalar(LADO[s]), tr = .05 * Math.sin(q * 2.6 + (s === 'R' ? 0 : 2)), Ua = B[`Bip01_${s}_UpperArm`], Fo = B[`Bip01_${s}_Forearm`], Ha = B[`Bip01_${s}_Hand`];
+      let q0 = Ua.quaternion.clone(); alinhaW(Ua, wp(Fo).sub(wp(Ua)).normalize(), sd.clone().multiplyScalar(.62).add(V(0, -.8, 0)).normalize()); Ua.quaternion.copy(q0.slerp(Ua.quaternion, wb)); refaz(h);
+      q0 = Fo.quaternion.clone(); alinhaW(Fo, wp(Ha).sub(wp(Fo)).normalize(), Zf.clone().multiplyScalar(.75).addScaledVector(sd, -.35).add(V(0, .45 + tr, 0)).normalize()); Fo.quaternion.copy(q0.slerp(Fo.quaternion, wb)); refaz(h); } }
   // claque: procura de onde vêm as risadas (esquerda, direita, cima)
   { const q = f - t.olha; if (q >= 0 && q < t.ombro - t.olha) { const e = sino(q / (t.ombro - t.olha));
       giraW(B.Bip01_Neck, Y, .5 * Math.sin(q * .16) * e); giraW(B.Bip01_Head, Y, .45 * Math.sin(q * .16) * e); giraW(B.Bip01_Head, X, -.25 * sm((q - 26) / 6) * e); refaz(h); } }
@@ -352,17 +359,12 @@ const nuvem = (f, px, pz) => { PIOES.forEach(p => { p.grupo.visible = false; });
 const OLHOS = criarOlhos({ distancia: .5, tamanho: .85 }); {                    // presos ao osso da cabeça: seguem posição, giro e tamanho dela
   pose(S, { x: SX, z: 0, ry: 0, clip: ['s_idle', 0, true] }); PZ.apoiar(S, 0); S.g.updateMatrixWorld(true);
   OLHOS.grupo.position.copy(B.Bip01_Head.getWorldPosition(new THREE.Vector3())).add(V(0, .085, .1)); scene.add(OLHOS.grupo); B.Bip01_Head.attach(OLHOS.grupo); }
+const TRISTE = criarCaraTriste({ pele: C_PALP }), BRAVA = criarCaraBrava(); scene.add(BRAVA.tela);      // "Eu conto as minhas" e "Eu discordei de tudo" (referências do Jose, 15/12)
+for (const c of [TRISTE, BRAVA]) { c.grupo.position.copy(B.Bip01_Head.getWorldPosition(new THREE.Vector3())).add(V(0, .085, .1)); scene.add(c.grupo); B.Bip01_Head.attach(c.grupo); }
+const CAP_P = CAPACETE.position.clone();
 const GOTAS = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(18 * 6), 3)), new THREE.LineBasicMaterial({ color: '#8fb0ff', transparent: true, opacity: .8, fog: false }));
 GOTAS.frustumCulled = false; GOTAS.visible = false; scene.add(GOTAS);
-const TRINCA = (() => { const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'); x.lineCap = 'round';
-  const raio = (a, l, w, n) => { let px = 512, py = 512; x.beginPath(); x.moveTo(px, py); for (let i = 1; i <= n; i++) { const r = l * i / n, aa = a + (RND(a * 9 + i) - .5) * .35; px = 512 + Math.cos(aa) * r; py = 512 + Math.sin(aa) * r; x.lineTo(px, py); } x.lineWidth = w; x.stroke(); };
-  for (const [cor, w] of [['rgba(0,0,0,.55)', 7], ['rgba(255,255,255,.95)', 2.6]]) { x.strokeStyle = cor;
-    for (let i = 0; i < 13; i++) raio(i * .4833 + RND(i) * .3, 260 + RND(i + 20) * 230, w, 7);
-    for (const r of [70, 150, 245]) { x.beginPath(); for (let i = 0; i <= 26; i++) { const a = i / 26 * 6.283, rr = r * (1 + (RND(i + r) - .5) * .25); i ? x.lineTo(512 + Math.cos(a) * rr, 512 + Math.sin(a) * rr) : x.moveTo(512 + Math.cos(a) * rr, 512 + Math.sin(a) * rr); } x.lineWidth = w * .7; x.stroke(); } }
-  x.fillStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.arc(512, 512, 26, 0, 7); x.fill();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
-  m.renderOrder = 999; m.visible = false; scene.add(m); return m; })();
+const TRINCA = criarTelaQuebrada({ impacto: [.47, .55] }); scene.add(TRINCA.malha);   // o soco quebra a tela inteira; a imagem volta aos poucos (cinema/toon.js)
 
 // ---------- telão: celular gigante em pé no chão, com a tela do site ----------
 const carrega = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { console.warn('telão: sem', src); res(null); }; im.src = src; });
@@ -419,18 +421,23 @@ const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.
       const qa = f - t.contato; MARRETA.userData.aperta(qa < 0 ? 0 : clamp(mola(qa, 1, .9, 5)), zb.y < 0 ? 1 : -1); } }
   ANTENAS.children.forEach((a, i) => { a.rotation.z = a.userData.lado * (.25 * Math.sin(f * .45 + i) * (giro(f) ? 1 : .3) + mola(f - t.pop, .5, 1.2, 6) + mola(f - t.contato, .4, 1.4, 5)); });
   nuvem(f, px, pz);
+  { const v = clamp(volume(f) * 1.2); TRISTE.update(f < t.f13 ? f - t.f12 - 2 : -1, 999, v); BRAVA.update(f - t.f20 - 3, t.f21 - t.f20 - 3, v);
+    // o fogo levanta o capacete como tampa de panela
+    const q = f - t.f20 - 3, sobe = q > 0 && f < t.f21 ? lerp(.62 + .06 * Math.sin(q * 1.3), .07, sm((f - t.f21 + 7) / 5)) * sm(q / 8) : 0; CAPACETE.position.copy(CAP_P); CAPACETE.updateMatrixWorld(true);
+    if (sobe) { const w = CAPACETE.getWorldPosition(new THREE.Vector3()).add(V(.02 * Math.sin(q * .9), sobe, 0)); CAPACETE.position.copy(CAPACETE.parent.worldToLocal(w)); } }
   OLHOS.update(f - t.f02 - 2, 32);                                                  // olhos que saltam ("Eu vi.")
   // nuvem de chuva só em cima dele ("Eu conto as minhas")
   { const q = f - t.f12 - 4, on = q >= 0 && f < t.f13 - 2, h = cabeca(); CHUVA_N.forEach((s, i) => { s.visible = on; if (!on) return; const e = sm(q / 6);
       s.material.color.set('#6c7280'); s.position.set(h.x + (i - 3) * .09, h.y + .5 + .05 * Math.sin(i * 2.1 + f * .1), h.z + .04 * Math.sin(i * 1.7)); s.scale.setScalar((.2 + .08 * RND(i + 40)) * e); });
-    GOTAS.visible = on; if (on) { const P = GOTAS.geometry.attributes.position; for (let i = 0; i < 18; i++) { const x = h.x + (RND(i) - .5) * .5, z = h.z + (RND(i + 9) - .5) * .25, y = h.y + .45 - ((f * .05 + RND(i + 3) * .7) % .7);
+    GOTAS.visible = on && q >= 7; if (GOTAS.visible) { const P = GOTAS.geometry.attributes.position; for (let i = 0; i < 18; i++) { const x = h.x + (RND(i) - .5) * .5, z = h.z + (RND(i + 9) - .5) * .25, y = h.y + .45 - ((f * .05 + RND(i + 3) * .7) % .7);
         P.setXYZ(i * 2, x, y, z); P.setXYZ(i * 2 + 1, x, y - .07, z); } P.needsUpdate = true; } }
   // rosto
   const ft = PL.planos[CUR].marca || PL.planos[CUR].fala, raiva = f >= t.f20 && f < t.f21 ? sm((f - t.f20) / 6) : 0;
-  pintaRosto({ boca: clamp(volume(f) * 1.2) * (.35 + .65 * Math.abs(Math.sin(f * .48))),   // sílabas: abre e fecha ~4,5 vezes/s
-    olho: raiva ? .35 : (f >= t.f02 && f < t.f03 ? 0 : piscar(f)),
-    sob: (f >= t.f02 && f < t.f03) || (f >= t.f09 && f < t.f09 + 30) || (f >= t.olha && f < t.ombro + 30) || (f >= t.lente + 6 && f < t.lente + 30) ? 1 : (ft === 'f12' ? .5 : ft === 'f08' || ft === 'f15' ? .6 * (.5 + .5 * Math.sin(f * .2)) : 0),
-    raiva: raiva || (f >= t.pop && f < t.contato + 4 ? .6 : 0), vermelho: raiva });
+  const cara = TRISTE.grupo.visible || BRAVA.grupo.visible;                        // a cara 3D cobre a pintada
+  pintaRosto({ boca: cara ? 0 : clamp(volume(f) * 1.2) * (.35 + .65 * Math.abs(Math.sin(f * .48))),   // sílabas: abre e fecha ~4,5 vezes/s
+    olho: cara ? 0 : (f >= t.f02 && f < t.f03 ? 0 : piscar(f)),
+    sob: cara ? 0 : (f >= t.f02 && f < t.f03) || (f >= t.f09 && f < t.f09 + 30) || (f >= t.olha && f < t.ombro + 30) || (f >= t.lente + 6 && f < t.lente + 30) ? 1 : (ft === 'f12' ? .5 : ft === 'f08' || ft === 'f15' ? .6 * (.5 + .5 * Math.sin(f * .2)) : 0),
+    raiva: (f >= t.pop && f < t.contato + 4 ? .6 : 0), vermelho: raiva, lisa: TRISTE.grupo.visible ? 1 : 0 });
   // zumbi
   const estr = f >= t.contato + 4 && f < t.levanta + 8, zc = z ? wp(ZB.pz.bones.Bip01_Head) : V(0, 0, 0);
   ESTRELAS.forEach((s, i) => { s.visible = estr; if (estr) { const a = f * .25 + i * 2.094; s.position.set(zc.x + Math.cos(a) * .3, zc.y + .22 + Math.sin(f * .3 + i) * .04, zc.z + Math.sin(a) * .3); } });
@@ -442,12 +449,11 @@ const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.
   if (f >= t.pousa) puff(TX, .05, TZ + .2, f - t.pousa, { n: 10, seed: 3, life: 34, spread: 1.4, rise: .35, size: .55, color: '#5d5c62', op: .45 });
   SAQUES().forEach((a, i) => { const ob = i < 2 ? B.Bip01_R_Hand : B.Bip01_L_Hand, p = wp(ob); puff(p.x, p.y - .1, p.z, f - a, { n: 7, seed: 11 + i * 5, life: 18, spread: .35, rise: .25, size: .22, color: '#e8e6df', op: .7 }); });
   for (const [a, d] of t.GIROS) puff(px, 1.1, pz, f - a - d + 2, { n: 10, seed: 23, life: 14, spread: .8, rise: .5, size: .3, color: '#f4f3ee', op: .45 });   // PÓ: a nuvem se desfaz
-  if (f >= t.f20 + 8 && f < t.f21) { const h = cabeca(); for (let k = 0; k < 3; k++) puff(h.x + (k - 1) * .12, h.y + .15, h.z, (f - t.f20 - 8) % 22 - k * 7, { n: 3, seed: 40 + k, life: 20, spread: .12, rise: .6, size: .16, color: '#f2f2f2', op: .7 }); }
   if (f >= t.contato) { const hz = MARTELO_ALVO(t.contato); hitFx(hz.x - .05, hz.y + .05, hz.z + .1, f - t.contato, 0); }   // PÃ! (marreta)
   if (f >= t.f13 + 38) hitFx(px - .2, 1.5, .5, f - t.f13 - 38, 1);                         // 👊 Brabo
   sun.position.set(SX + 3, 6, 6); sun.target.position.set(SX - .3, 0, -.4); sun.target.updateMatrixWorld();
   TREME = f >= t.contato && f < t.contato + 14 ? .035 * (1 - (f - t.contato) / 14) : f >= t.pop && f < t.pop + 8 ? .015 : f >= t.pousa && f < t.pousa + 12 ? .03 * (1 - (f - t.pousa) / 12) :
-    f >= t.lente + 6 && f < t.lente + 16 ? .02 : 0;
+    f >= t.lente + 6 && f < t.lente + 16 ? .02 : f >= t.f20 + 5 && f < t.f21 ? .007 : 0;
   const foco = PL.planos[CUR].foco;
   if (foco === 'telao') return { x: TX, z: TZ };
   if (foco === 'meio') return { x: (px + TX) / 2, z: (pz + TZ) / 2 };
@@ -460,9 +466,7 @@ const mao = (f, a) => V(Math.sin(f * .13) * a, Math.sin(f * .21 + 1) * a, Math.c
 const olhar = (olho, alvo, f, fov = 50, a = 0, giro = 0) => { const o = olho.clone().add(mao(f, a));
   if (TREME) o.add(V(Math.sin(f * 7.1), Math.sin(f * 9.3), Math.cos(f * 8.2)).multiplyScalar(TREME));
   livre(o, alvo, fov); if (giro) camP.rotateZ(giro); CAM_POS.copy(o);
-  const t = linha(), q = f - t.lente - 6; TRINCA.visible = q >= 0;   // a lente trinca onde ele bateu (4ª parede)
-  if (TRINCA.visible) { const d = .3, hh = 2 * d * Math.tan(camP.fov * Math.PI / 360); camP.updateMatrixWorld(); TRINCA.position.set(.08 * hh, .06 * hh, -d).applyMatrix4(camP.matrixWorld);
-    TRINCA.quaternion.copy(camP.quaternion); TRINCA.scale.setScalar(hh * .95 * (1 + .04 * mola(q, 1, 2, 3))); } };
+  TRINCA.update(f - linha().lente - 6); };                                           // quebra onde ele bateu (4ª parede)
 const PRETO = document.getElementById('preto');
 const CAM = criarCameras({ mundo, olhar, cabeca, semCabeca, ry: 0, treme: () => {}, zumbi: f => { const z = zumbi(f); return z ? { x: z[0], z: z[1] } : { x: ZX1, z: .12 }; } });
 const TAKES = takesDoPlano(PL, CAM, { preto: v => { PRETO.style.opacity = v; } });

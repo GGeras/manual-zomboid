@@ -316,21 +316,20 @@
   {
    "t": 32.54,
    "fala": "f12",
-   "nota": "nuvem de chuva só em cima dele + trombone triste",
+   "nota": "olhão de choro, beiço tremendo e lágrimas; nuvem de chuva só em cima dele + trombone triste",
    "camera": "fixo",
    "olho": [
-    -0.5,
-    1.5,
-    3.9
+    0.15,
+    1.55,
+    3.0
    ],
    "olho2": [
-    -0.4,
-    1.55,
-    3.5
+    0.2,
+    1.58,
+    2.05
    ],
-   "alvoY": 1.6,
+   "alvoY": 1.7,
    "lente": 38,
-   "foco": "meio",
    "giro": -0.04
   },
   {
@@ -474,22 +473,20 @@
   {
    "t": 52.78,
    "fala": "f20",
-   "congela": 0.35,
-   "nota": "cabeça vermelha incha, vapor e apito de chaleira",
+   "nota": "EXPLODE: bocarra, fogo na cabeça levantando o capacete, ondas de raiva e vermelho nas bordas",
    "camera": "fixo",
    "olho": [
-    0.9,
+    0.65,
     1.5,
-    3.6
+    3.5
    ],
    "olho2": [
-    0.8,
+    0.55,
     1.55,
-    3.1
+    2.5
    ],
-   "alvoY": 1.6,
+   "alvoY": 1.76,
    "lente": 38,
-   "foco": "meio",
    "curva": "sai"
   },
   {
