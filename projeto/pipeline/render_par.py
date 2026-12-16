@@ -74,7 +74,8 @@ def duration(html):   # igual ao ep-core.js: DUR = (round((END+OFF)*30)+24)/30
     END = json.load(open(os.path.join(ROOT, m.group(1)), encoding='utf-8'))['fim'] if m else float(re.search(r'END: ([\d.]+)', cfg).group(1))
     m = re.search(r'OFF: ?([\d.]+)', cfg)
     OFF = float(m.group(1)) if m else 0.3
-    return (round((END + OFF) * 30) + 24) / 30
+    c = re.search(r'cauda: (\d+)', cfg)   # mesma cauda do ep-core.js e do build.py
+    return (round((END + OFF) * 30) + (int(c.group(1)) if c else 24)) / 30
 
 def kill(p):   # mata o node e o Chrome filho dele
     try:
