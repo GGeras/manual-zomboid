@@ -1,4 +1,4 @@
-// EP 52 — Armadilha: distância e bicho vivo (B42.22) — v1 (16/12/2026). Roteiro: roteiros/ep52-armadilha-vivo.md (v4, texto aprovado pelo Jose).
+// EP 52 — Armadilha: distância e bicho vivo (B42.22) — v2 (16/12/2026, ajustes dos EP50/51: modais no começo do take, palavra medida, fichas). Roteiro: roteiros/ep52-armadilha-vivo.md (v4, texto aprovado pelo Jose).
 // Fatos (info-validada/armadilhas.md): arm-longe, arm-distancia, arm-presas, arm-isca-some, arm-isca-dia, arm-vivo, arm-vivo-horas, arm-recolocar, anim-coelho-cria.
 // Lugar: floresta (Sandbox, assets/sandbox/floresta.cena.json). Modais só pelo kit H.modal (Q.bloco): entram na palavra (na) e saem por Q.esconde.
 // Ícones do jogo: Item_TrapBox, Item_TrapCage, Item_TrapSnare, Item_TrapStick, Item_Mousetrap, Item_Carrots, Item_AlarmClock, Item_Rabbit, Item_Raccoon,
@@ -27,6 +27,7 @@ window.EP = {
   OFF: 2.0, cauda: 45,
   pausas: [1.1, .75, .75, .75, 1.1, .75, 1.1, .75, .75, 1.1, .75, .75, .6],   // = "pausas" do ep52.ep.json (silêncio depois de cada fala)
   T: [0.0, 6.88, 15.8, 26.89, 32.29, 40.9, 50.74, 57.48, 66.52, 73.59, 78.34, 84.27, 92.82], END: 96.6,            // provisório: o previa.bat refaz com a voz (aplicar_tempos.py)
+  PAL: [],   // segundo de cada palavra dentro do take, medido no áudio (aplicar_tempos.py)
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'PERTO DE CASA', b: 'NÃO PEGA', col: 'red' },
@@ -44,9 +45,14 @@ window.EP = {
     { i: 12, a: 'MANDA PRA QUEM', b: 'FEZ ARMADILHA', col: 'bone', size: 100 },
   ],
   extras(H) {
-    const Q = H.modal, { fr, V, R, A, bloco, esconde } = Q;
-    const E = window.EP, voz = i => { const d = (i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i]; return Math.max(.5, 1 - (E.pausas[i] || 0) / d); };   // parte falada do trecho (sem a pausa)
-    const na = (i, frag) => { const t = TXT[i]; const p = t.indexOf(frag); if (p < 0) throw new Error('fala ' + i + ' sem "' + frag + '"'); return fr(i, p / t.length * voz(i)); };   // quadro em que a voz chega à palavra
+    const Q = H.modal, { fr, V, R, A, B, img, esconde } = Q;
+    const E = window.EP, ini = i => fr(i, 0) + 2, dur = i => Math.round(((i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i]) * 30);
+    // quadro em que a voz chega à palavra (E.PAL), no máximo 1,8 s antes do corte para dar tempo de ler
+    const na = (i, frag) => { const t = TXT[i], p = t.indexOf(frag); if (p < 0) throw new Error('fala ' + i + ' sem "' + frag + '"');
+      const w = t.slice(0, p).split(/\s+/).filter(Boolean).length, seg = E.PAL[i] ? E.PAL[i][w] : p / t.length * dur(i) / 30 * .85;
+      return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 3, fr(i, 0) + dur(i) - 54)); };
+    // a 1ª modal de cada fala abre o take (quadro + 1ª célula); o resto entra na palavra
+    const abertas = new Set(), bloco = (k, h, linhas) => { if (!abertas.has(k)) { abertas.add(k); h.at = ini(k); const l = linhas[0], c = l.cel ? l.cel.find(x => x.at != null) : l; c.at = ini(k) + 4; } return Q.bloco(k, h, linhas); };
     const CAIXA = 'Item_TrapBox', GAIOLA = 'Item_TrapCage', LACO = 'Item_TrapSnare', GRAVETO = 'Item_TrapStick', RATOEIRA = 'Item_Mousetrap';
     const CENOURA = 'Item_Carrots', RELOGIO = 'Item_AlarmClock', COELHO = 'Item_Rabbit', GUAXINIM = 'Item_Raccoon', RATO = 'Item_Rat', ESQUILO = 'Item_Squirrel', PASSARO = 'Item_Bird';
     const FOME = 'Status_Hunger', SEDE = 'Status_Thirst';
@@ -132,5 +138,22 @@ window.EP = {
       { n: RELOGIO, lab: 'RONDA', val: 'TODO DIA ✓', cor: V, borda: V, at: na(11, 'todo dia') }] }]);
     esconde(b11, fr(12, 0));
     // 12: chamada falada, sem modal
+    // ---------- fichas ao lado do personagem (só o que está em info-validada/armadilhas.md e ficha-animais.md) ----------
+    const chip = (i, s, n, l1, l2, cor, frag) => { const id = Q.caixa(i, `${/^(Mood|Status)_/.test(n) ? `<div style="width:74px;margin:0 auto;padding:6px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(n, 62)}</div>` : img(n, 62)}<div style="margin-top:6px">${l1}</div><div style="margin-top:6px;font:900 30px/1 Inter,sans-serif;color:${cor}">${l2}</div>`,
+      frag ? na(i, frag) : ini(i) + 6, `left:28px;top:${600 + s * 205}px;width:250px;padding:10px 6px 12px;border-color:${cor}`); if (i + 1 < E.T.length) esconde(id, fr(i + 1, 0)); };
+    const PREGO = 'Item_Nails', ARAME = 'Item_Wire', BARBANTE = 'Item_Twine', TABUA = 'Item_Plank', LIVRO = 'Item_Book';
+    chip(0, 0, COELHO, 'COELHO', 'NÃO CAI', R, 'não pega'); chip(0, 1, CENOURA, 'ISCA', 'SOME', A, 'perde');
+    chip(1, 0, TABUA, 'CAIXA', '4 TÁBUAS', B, 'isca'); chip(1, 1, PREGO, 'CAIXA', '7 PREGOS', B, 'vai embora');
+    chip(2, 0, ARAME, 'GAIOLA', '5 ARAMES', B, 'gaiola'); chip(2, 1, BARBANTE, 'LAÇO', '2 BARBANTES', B, 'laço');
+    chip(3, 0, PASSARO, 'GRAVETOS', 'PÁSSARO', A, 'pássaro'); chip(3, 1, RATO, 'RATOEIRA', 'RATO', A, 'ratoeira');
+    chip(4, 0, CAIXA, 'JANELA', 'NÃO COLOCA', R, 'Chegou'); chip(4, 1, GAIOLA, 'ÁRVORE', 'NÃO COLOCA', R, 'qualquer');
+    chip(5, 0, LACO, 'LAÇO · HORA', '1 EM 20', A, 'A cada'); chip(5, 1, GAIOLA, 'GAIOLA · HORA', '1 EM 30', A, 'com você');
+    chip(6, 0, LACO, 'LAÇO · DIA', '~71%', R, 'chance'); chip(6, 1, GAIOLA, 'GAIOLA · DIA', '~56%', A, 'passa');
+    chip(7, 0, RATO, 'CAMUNDONGO', 'PODE VIR VIVO', V, 'rato'); chip(7, 1, PASSARO, 'PÁSSARO', 'SEMPRE MORTO', R, 'pássaro');
+    chip(8, 0, COELHO, 'SAIU VIVO', 'NAS 2 MÃOS', V, 'demorou');
+    chip(9, 0, COELHO, 'GESTAÇÃO', '43 DIAS', B, 'coelha'); chip(9, 1, COELHO, 'NOVA CRIA', '+20 DIAS', A, 'filhotes');
+    chip(10, 0, CAIXA, 'LONGE', 'PODE QUEBRAR', R, 'Pegou'); chip(10, 1, CENOURA, 'CENOURA', 'DURA 6 DIAS', B, 'Coloque');
+    chip(11, 0, LIVRO, 'RECEITA', 'EM REVISTA', B, 'caixa'); chip(11, 1, GRAVETO, 'G. FLORESTAL', 'JÁ SABE', B, 'ronda');
+    chip(12, 0, CAIXA, 'PERTO?', 'NÃO PEGA', R, 'armadilha'); chip(12, 1, RELOGIO, 'RONDA', 'TODO DIA', V, 'quintal');
   },
 };

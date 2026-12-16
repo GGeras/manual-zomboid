@@ -25,6 +25,7 @@ VOL = dict(final=-16.0, final_min=-17.0, final_max=-15.0, pico_max=-1.5, curto_m
 ep = sys.argv[1]; stages = sys.argv[2:] or ['fatos', 'audio', 'render', 'final', 'check', 'capa', 'catalogo', 'post']
 MAN = json.load(open(f'ep{ep}.ep.json', encoding='utf-8'))
 cfg = open(f'ep{ep}.cfg.js', encoding='utf-8').read()
+_off = re.search(r'\bOFF:\s*([\d.]+)', cfg); OFF = float(_off.group(1)) if _off else OFF   # a página usa EP.OFF: a voz tem de entrar no mesmo instante
 T = json.loads(re.search(r'T: (\[[^\]]*\])', cfg).group(1)); END = float(re.search(r'END: ([\d.]+)', cfg).group(1))
 SC = re.findall(r'\{ at: (\d+)(, red: true)?', cfg)
 F = [round((t + OFF) * FPS) for t in T]; C = lambda i: F[i] - 3

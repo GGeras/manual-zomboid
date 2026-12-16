@@ -78,7 +78,8 @@ if os.path.exists(ns):
     ts = lambda x: f'{int(x // 3600):02d}:{int(x % 3600 // 60):02d}:{int(x % 60):02d},{int(round(x % 1 * 1000)) % 1000:03d}'
     blocks = []
     for i, t in enumerate(T):
-        a, b = t + 1.3, (T[i + 1] if i + 1 < len(T) else END) + 1.3 - .05
+        o = re.search(r'\bOFF:\s*([\d.]+)', cfg); o = float(o.group(1)) if o else 1.3
+        a, b = t + o, (T[i + 1] if i + 1 < len(T) else END) + o - .05
         blocks.append(f'{i + 1}\n{ts(a)} --> {ts(b)}\n{fr[i] if i < len(fr) else ""}\n')
     open(os.path.join(out, 'legendas.srt'), 'w', encoding='utf-8').write('\n'.join(blocks))
     print('legendas:', os.path.join(out, 'legendas.srt'))

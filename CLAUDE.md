@@ -46,7 +46,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 15. **Qualidade de take** (Jose, 10/12; estruturada pelo Bruno em 15/12): `canal/qualidade-de-take.md` manda em luz, objetos, personagem, transição e modais, para todo vídeo (2D, 3D, dicas, curta). Ler antes de montar um episódio; passar pelos **portões da seção 6** antes de cada prévia. Resumo do que reprova o take:
     - **Luz:** cena nova sem luz dinâmica (`luzMapa`/`luzSandbox`), fonte de luz do cenário apagada sem motivo, assunto mais escuro que o fundo.
     - **Objeto:** afundado no chão ou no móvel, flutuando ou piscando (apoiar pela base na superfície medida).
-    - **Personagem:** procurar sempre uma ação do catálogo com **sentido lógico** com a fala e o cenário; usar só se existir (senão `sem ação: <motivo>`); nunca gesto para preencher.
+    - **Personagem:** procurar sempre uma ação do catálogo com **sentido lógico** com a fala e o cenário; usar só se existir (senão `sem ação: <motivo>`); nunca gesto para preencher. Reações do jogo de frente para a câmera (concordar, negar, "não sei", joinha, acenar) quando a fala pedir (tabela na seção 3).
     - **Transição:** toda troca de ação com ponte (mistura, passagem, deslocamento, giro ou corte com motivo); nunca teleporte, pisca ou salto de pose.
     - **Modal:** toda fala com item, número, quantidade ou estado tem modal do kit `H.modal`, com ícone e nome do jogo, entrando na palavra; 1 ou 2 de nível A por vídeo.
     - **Identidade:** cabeçalho do roteiro com `luz:`, `acao:`, `destaque:` e `variacoes:` (2 a 4 elementos aprovados do mesmo nicho).

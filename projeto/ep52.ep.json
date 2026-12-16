@@ -11,7 +11,7 @@
   [
    "ambientOutsideDayBirds",
    0,
-   -26,
+   -27,
    {
     "ate": {
      "f": 12,
@@ -22,60 +22,180 @@
    }
   ],
   [
-   "PZ_grassFoot_01",
+   "player_rope_animal_attach_01",
    {
-    "f": 2,
+    "f": 1,
+    "dt": 0.5
+   },
+   -18
+  ],
+  [
+   "bushes1",
+   {
+    "f": 1,
+    "dt": 2.6
+   },
+   -20
+  ],
+  [
+   "bushes2",
+   {
+    "f": 3,
+    "dt": 0.2
+   },
+   -20
+  ],
+  [
+   "bushes1",
+   {
+    "f": 5,
+    "dt": 0.3
+   },
+   -21
+  ],
+  [
+   "bushes2",
+   {
+    "f": 7,
+    "dt": 0.1
+   },
+   -19
+  ],
+  [
+   "bushes1",
+   {
+    "f": 8,
+    "dt": 0.4
+   },
+   -22
+  ],
+  [
+   "bushes2",
+   {
+    "f": 9,
+    "dt": 0.3
+   },
+   -22
+  ],
+  [
+   "player_rope_animal_attach_01",
+   {
+    "f": 10,
+    "dt": 0.5
+   },
+   -18
+  ],
+  [
+   "bushes1",
+   {
+    "f": 10,
     "dt": 2.0
    },
-   -18
+   -21
   ],
   [
    "PZ_grassFoot_01",
    {
     "f": 2,
-    "dt": 3.4
-   },
-   -18
-  ],
-  [
-   "PZ_grassFoot_01",
-   {
-    "f": 2,
-    "dt": 4.8
-   },
-   -18
-  ],
-  [
-   "PZ_grassFoot_01",
-   {
-    "f": 4,
     "dt": 0.6
    },
-   -18
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 2,
+    "dt": 1.25
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 2,
+    "dt": 1.9
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 2,
+    "dt": 2.55
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 2,
+    "dt": 3.2
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 2,
+    "dt": 3.85
+   },
+   -19
   ],
   [
    "PZ_grassFoot_01",
    {
     "f": 4,
-    "dt": 2.0
+    "dt": 0.3
    },
-   -18
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 4,
+    "dt": 0.95
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 4,
+    "dt": 1.6
+   },
+   -19
   ],
   [
    "PZ_grassFoot_01",
    {
     "f": 11,
-    "dt": 1.5
+    "dt": 0.4
    },
-   -18
+   -19
   ],
   [
    "PZ_grassFoot_01",
    {
     "f": 11,
-    "dt": 3.0
+    "dt": 1.05
    },
-   -18
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 11,
+    "dt": 1.7
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 11,
+    "dt": 2.35
+   },
+   -19
   ]
  ],
  "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
@@ -148,6 +268,11 @@
   "arm-vivo",
   "arm-vivo-horas",
   "arm-recolocar",
-  "anim-coelho-cria"
+  "anim-coelho-cria",
+  "arm-receitas",
+  "arm-colocar",
+  "arm-quebra",
+  "arm-isca-fresca",
+  "arm-aprender", "arm-comeca"
  ]
 }

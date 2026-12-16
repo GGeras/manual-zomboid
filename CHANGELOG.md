@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-16 · bruno (Claude) · EP52 v2: ajustes dos EP50/51 replicados — modais no começo do take e presas à palavra medida no áudio (`PAL`, `tools/alinhar_oracoes.py`), fichas laterais com fatos validados, personagem de frente com reações do jogo, seta no item citado, câmera que acompanha a caminhada, sons por fala; correções de `OFF` (`build.py`/`post.py`) e `cauda` (`render_par.py`) e regra de reações trazidas das branches dos EP50/51. Por quê: pedido do Bruno.
 - 2026-12-16 · bruno (Claude) · EP52 v1 na branch `bruno/ep52-armadilha-vivo`: `ep52.cfg.js` (falas, títulos, modais Q.bloco), `ep52.js` (floresta do Sandbox: caixa, gaiola, laço, gravetos e ratoeira, coelho, guaxinim e rato do catálogo; luz de manhã) e `ep52.ep.json` (voz, pausas, capa, post, sons). Prévia 480p com voz provisória (Piper) gerada e revisada; catálogo não conferido (sem chave).
 - 2026-12-16 · bruno (Claude) · Catálogo: render em lotes das prévias que faltavam (9599/9625 em dia na Central); os 26 que falharam (clarões, traçantes, marca de sangue, rolling pin) e como retomar em `projeto/catalogo/previas-pendentes-2026-12-16.md`. Por quê: pedido do Bruno.
 - 2026-12-16 · bruno (Claude) · Bios novas de Instagram, TikTok e YouTube com o site (`canal/modelo-descricoes.md`, "Bio dos perfis") e lembrete do site nas descrições das 3 redes (`projeto/pipeline/post.py`). Por quê: pedido do Bruno.

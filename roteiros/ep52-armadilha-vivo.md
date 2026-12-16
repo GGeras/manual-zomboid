@@ -5,7 +5,7 @@ responsavel: bruno
 status: validado
 nicho: Mata e sobrevivência
 build: B42.22
-fatos: [arm-longe, arm-distancia, arm-presas, arm-isca-some, arm-isca-dia, arm-vivo, arm-vivo-horas, arm-recolocar, anim-coelho-cria]
+fatos: [arm-longe, arm-distancia, arm-presas, arm-isca-some, arm-isca-dia, arm-vivo, arm-vivo-horas, arm-recolocar, anim-coelho-cria, arm-receitas, arm-colocar, arm-quebra, arm-isca-fresca, arm-aprender, arm-comeca]
 luz: solBaixo de manhã na mata (a hora da ronda), sol entre as árvores e sombra longa; a armadilha fica na mancha de sol
 acao: agachar e mexer na armadilha no chão (s_lootlow)
 destaque: nível A na fala 2 (80 QUADRADOS, vermelho) e na fala 6 (1 DIA = 62% DE PERDER A ISCA, vermelho)
