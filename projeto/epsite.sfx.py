@@ -17,6 +17,7 @@ DESCE, POUSA = C['f03'] + 6, C['f03'] + 22
 ZENTRA, ZPARA = C['f08'] + 4, C['f08'] + 60
 GIRA = C['chap1'] + 2; POP = GIRA + 44; CONTATO = POP + 20; BATE = CONTATO - 6; RISO = CONTATO + 28; DESVIRA = RISO + 146   # Chapolin (Jose 16/12)
 LEVANTA = C['f15'] + 6; LENTE = C['f24'] + 40   # = epsite.js linha()
+VINH = C['vinh']; PUXA = VINH + 24; SOLTA = VINH + 40; FECHA = VINH + 50; ARMA = LENTE - 20; SOCO = LENTE - 3   # rascunho 4 (= epsite.js)
 SACA = [C['f16'] + 8, C['f18']]; TROCA = [C['f16'] + 1, C['f21'] + 1]
 
 # ---------- sons de desenho animado SINTETIZADOS (custo zero, nada baixado; Jose 16/12: "efeitos sonoros clássicos") ----------
@@ -30,6 +31,8 @@ TOON = {
   'tornado':     (1.5, "(random(0)*2-1)*0.7*(0.55+0.45*sin(2*PI*13*t))*min(1,t*5)*min(1,(1.5-t)*5)", 'bandpass=f=700:w=900'),
   'tornado_c':   (.55, "(random(0)*2-1)*0.7*(0.55+0.45*sin(2*PI*16*t))*min(1,t*12)*min(1,(0.55-t)*9)", 'bandpass=f=800:w=900'),
   'tada':        (.8, "(lt(t,0.13)*(sin(2*PI*392*t)+sin(4*PI*392*t)/3)+gte(t,0.16)*(sin(2*PI*523*t+0.3*sin(2*PI*6*t))+sin(4*PI*523*t)/3+sin(2*PI*659*t)/2))*0.35*min(1,(0.8-t)*5)", 'lowpass=f=3500'),
+  'persiana':    (.55, "(random(0)*2-1)*0.55*(0.45+0.55*abs(sin(2*PI*22*t)))*min(1,t*25)*min(1,(0.55-t)*9)", 'bandpass=f=1800:w=1600'),
+  'cai':         (.32, "(random(0)*2-1)*0.6*min(1,t*30)*min(1,(0.32-t)*10)", 'highpass=f=300,lowpass=f=2600'),
   'chaleira':    (1.7, "(0.3*sin(2*PI*2850*t+0.8*sin(2*PI*8*t))+0.06*(random(0)*2-1))*min(1,t*1.1)*min(1,(1.7-t)*6)", ''),
 }
 for k, hz in enumerate((233, 220, 208, 196)):   # trombone triste: uá uá uá uááá
@@ -68,7 +71,12 @@ SONS += [('Zumbis/zombierand2.wav', g(ZENTRA + 20), -12, None, 0, False),
          ('Zumbis/zombieImpact.wav', g(CONTATO + 14), -14, None, 0, False, 'lowpass=f=2500'),
          (TS('tornado_c'), g(DESVIRA), -12, None, 0, False), (TS('pop'), g(DESVIRA + 15), -11, None, 0, False),   # desvira
          (TS('chaleira'), g(C['f20'] + 12), -20, None, 0, False),
-         ('Portas e Janelas/BrokenGlass.wav', g(LENTE + 6), -14, None, 0, False, 'highpass=f=500'),       # a lente trinca
+         ('Portas e Janelas/BrokenGlass.wav', g(LENTE + 6), -10, None, 0, False, 'highpass=f=400'),       # a lente trinca (vidro de verdade)
+         (TS('tornado_c'), g(ARMA + 4), -22, None, 0, False, 'asetrate=48000*.7,aresample=48000'),         # carrega o soco
+         ('Combate/batSwing.wav', g(SOCO), -10, None, 0, False, 'asetrate=48000*.8,aresample=48000'),        # solta o soco
+         ('Zumbis/zombierand2.wav', g(VINH + 6), -20, None, 0, False, 'asetrate=48000*1.25,aresample=48000'),   # o zumbi engole seco
+         (TS('persiana'), g(PUXA), -16, None, 0, False), (TS('cai'), g(SOLTA), -18, None, 0, False),        # puxa a vinheta (leve)
+         ('Portas e Janelas/thump1.wav', g(FECHA), -20, None, 0, False, 'lowpass=f=700'),
          ('Jogo B42/player_reading_book_page_flip_01.ogg', g(C['f10'] + 10), -12, None, 0, False),
          ('Personagem/BH_MalePlayer_SubtleSadSigh_01.ogg', g(C['f12'] + 4), -13, None, 0, False),
          ('Personagem/levelup.wav', g(C['f13'] + 38), -8, None, 0, False),                     # 👊 Brabo

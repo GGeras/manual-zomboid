@@ -61,3 +61,9 @@ Limite: é boca de "boneco" (abre e fecha), não leitura labial por fonema. Depo
 Chapolin no take do zumbi (ver `roteiros/curta-site.md`, "Rascunho 3"); vídeo passa de 59,9 s para 67,7 s.
 Planos sem fala usam `"marca"` (chap1–chap3) no lugar de `"fala"`; fala com áudio pronto usa `"audio"` (`epsite.voz.py`) e `"de"`/`"ate"`
 (boca e legenda só no trecho falado; `cinema/legendas.py` respeita `ate`). Sons de desenho: `TOON` no `epsite.sfx.py` (aevalsrc do ffmpeg).
+
+## 9. Rascunho 4 (16/12)
+Ajustes do Jose (ver `roteiros/curta-site.md`, "Rascunho 4"). Plano novo `vinh` (+2 s, sem fala); a marreta, o pião e os olhos de `cinema/toon.js`
+(commit do PR) entram junto. Técnica no `epsite.js`: `olha()` (cabeça mira a câmera do plano), `MAO`/`maoAlvo`/`pegaMao` (mão fechada no cabo,
+IK do `empunhar.js`), `OBJ_M` (rádio e megafone no mundo), `PERS`/`persiana()` (vinheta puxada), `CUBO` (zumbi prensado), `TRINCA` nova.
+Legenda v7: `"legenda": {"estilo": "linha", "forte": {fs, bord, larg, realce}}` (sem `forte` o `linha` segue igual para os outros vídeos).

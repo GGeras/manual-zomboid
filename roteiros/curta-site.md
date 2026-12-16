@@ -112,3 +112,16 @@ Ok nos 4 pontos: telão 3D com o site, espaço vazio, voz Jhony Tygas na final (
   **trinca** quando ele bate nela no fim. Sons de desenho **sintetizados** no `epsite.sfx.py` (custo zero, nada baixado).
 - **Câmeras:** todas recuadas; personagem e telão no quadro em toda fala (menos 00:00–00:03, antes do telão cair).
 - **Áudios do Jose:** `projeto/audio/site/chapolin-pancada.mp3` e `chapolin-nao-aguenta.mp3` (trecho de TV: pode dar Content ID ao publicar).
+
+## Rascunho 4 (16/12) — pedido do Jose: olhar, legenda, pegada, celular, vinheta, zumbi prensado, soco
+- **Olhar:** cabeça e pescoço miram a câmera do plano (não olha mais pro chão); vira pro zumbi quando fala com ele e pro telão quando toca nele.
+- **Legenda:** Segoe UI Black 92, contorno preto sólido, a palavra da vez acende em amarelo (`"legenda": {"forte": ...}`, v7 do `cinema/legendas.py`).
+- **Pegada:** mão fechada em volta do cabo. Rádio em pé na boca (antena pra cima), megafone com o bocal na boca e a boca pra frente,
+  marreta (a de `cinema/toon.js`) com o cabo passando pela palma.
+- **Celular:** cantos arredondados, aro de metal, bordinha preta fina, ilha da câmera, barra de status (9:41), botões, reflexo no vidro, suporte.
+- **00:43 (+2 s, plano `vinh`, sem fala):** ele olha BRAVO pro zumbi, olha pra câmera, estica o braço até o alto do quadro e **puxa a vinheta**
+  (persiana preta) até a cintura; ela cai e fecha o quadro (som leve) → corta pro take da roupa militar.
+- **Zumbi prensado:** dali em diante o zumbi é um **bloco de 1 m³** de ferro-velho no fundo (retalhos da textura dele, a cara na frente, cintas de aço).
+- **Soco na lente (01:05):** gira o tronco pra trás com o punho atrás do ombro (carrega), solta com passo à frente e o braço estica até a lente;
+  o vidro trinca **realista** (teia com ramificações, anéis quebrados, lascas com brilho diferente, miolo esmagado, pó de vidro).
+- Vídeo passa de 67,7 s para 69,7 s.
