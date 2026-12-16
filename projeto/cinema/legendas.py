@@ -171,9 +171,10 @@ LN = dict(FR, fs=84, larg=860)
 SIL = lambda t: max(1, len(__import__('re').findall(r'[aeiouáéíóúâêôãõà]+', t.lower())))
 LIGA = {'a', 'o', 'e', 'de', 'da', 'do', 'na', 'no', 'em', 'que', 'pra', 'um', 'uma', 'nem', 'já'}
 
+_LQ = {}   # fonte/tamanho/largura da quebra (o v7 troca)
 def linhas_de(txt):
     """quebra o trecho em linhas que cabem em LN['larg'] (o menor número de linhas; entre as opções, a de corte mais natural)."""
-    arq, fs, W = LN['arq'], LN['fs'], LN['larg']
+    arq, fs, W = _LQ.get('arq', LN['arq']), _LQ.get('fs', LN['fs']), _LQ.get('larg', LN['larg'])
     L = lambda s: largura(arq, fs, s, .6)
     if L(txt) <= W: return [txt]
     ws = txt.split()
@@ -195,7 +196,7 @@ def linhas(P):
     cru = []
     for fala in P['falas']:
         V = P['vozes'][fala['voz']]; arq = V['arquivo'].format(id=fala['id']); t0 = fala['t']
-        _, e, dt = _env(arq); voz = e > .045; fim_arq = len(e) * dt
+        _, e, dt = _env(arq); voz = e > .045; fim_arq = min(len(e) * dt, fala.get('ate', 1e9))   # ate: fala com som depois (risada) — legenda só até ali
         ps = fala.get('partes') or [[fala['texto'], 0]]; nl = []
         for j, p in enumerate(ps):
             s0, s1 = p[1], (ps[j + 1][1] if j + 1 < len(ps) else fim_arq)
@@ -211,7 +212,37 @@ def linhas(P):
         cru[k][2] = min(cru[k][2], cru[k + 1][1])   # nunca duas na tela
     return [tuple(c[:7]) for c in cru]
 
+# v7 (Jose 16/12, especial do site: "melhore a legenda: leitura, tamanho, fonte"): opções no plano, "legenda": {"estilo": "linha", "forte": {...}}
+#   fn/arq = fonte (padrão Segoe UI Black), fs = tamanho, larg = largura máx., bord = contorno preto sólido (px), realce = cor da palavra
+#   que está sendo falada (ASS &HBBGGRR&; a linha fica branca e a palavra da vez acende, no tempo das sílabas), base = altura da linha.
+def _v7(P):
+    o = P.get('legenda', {}).get('forte')
+    if not o: return None
+    return dict(LN, fn=o.get('fn', 'Segoe UI Black'), arq=o.get('arq', 'seguibl.ttf'), fs=o.get('fs', 92), larg=o.get('larg', 900), bord=o.get('bord', 7),
+                realce=o.get('realce', '&H1AD2FF&'), cor=o.get('cor', '&HFFFFFF&'), base=o.get('base', LN['base']))
+
+def eventos_v7(P, O):
+    ev = []
+    for txt, a, b, forte, alto, pri, ult in linhas(P):
+        y = O['alto'] if alto else O['base']; x = O['cx']; fs = O['fs'] + (8 if forte else 0)
+        ws = txt.split(); sil = [SIL(w) for w in ws]; tot = sum(sil); fim_voz = b - (.45 if ult else 0); fim_voz = max(a + .25, fim_voz)
+        ts_ = [a + .06 + (fim_voz - a - .06) * sum(sil[:k]) / tot for k in range(len(ws))] + [b]; ts_[0] = a
+        for k in range(len(ws)):
+            t0, t1 = ts_[k], ts_[k + 1]
+            if t1 - t0 < .01: continue
+            corpo = ' '.join((f"{{\\1c{O['realce']}\\fscx106\\fscy106}}{w}{{\\1c{O['cor']}\\fscx100\\fscy100}}" if j == k else w) for j, w in enumerate(ws))
+            fad = f"\\fad({140 if (pri and k == 0) else 0},{200 if (ult and k == len(ws) - 1) else 0})"
+            base = f"\\an2\\fn{O['fn']}\\fs{fs}\\fsp0.5{fad}"
+            mv = f"\\move({x},{y + 10},{x},{y},0,180)" if k == 0 else f"\\pos({x},{y})"
+            mv0 = f"\\move({x},{y + 16},{x},{y + 6},0,180)" if k == 0 else f"\\pos({x},{y + 6})"
+            ent = '\\fscx112\\fscy112\\t(0,160,\\fscx100\\fscy100)' if (forte and k == 0) else ''
+            ev.append(linha(0, t0, t1, 'A', f"{{{base}{mv0}\\1c&H000000&\\3c&H000000&\\1a&H60&\\3a&H80&\\bord{O['bord'] + 10}\\blur18\\shad0}}{txt}"))
+            ev.append(linha(2, t0, t1, 'A', f"{{{base}{mv}\\1c{O['cor']}\\3c&H000000&\\3a&H00&\\bord{O['bord']}\\shad0\\blur0.8{ent}}}{corpo}"))
+    return ev
+
 def eventos_linha(P):
+    O = _v7(P)
+    if O: _LQ.update(arq=O['arq'], fs=O['fs'], larg=O['larg']); return eventos_v7(P, O)
     ev = []
     for txt, a, b, forte, alto, pri, ult in linhas(P):
         y = LN['alto'] if alto else LN['base']; x = LN['cx']; fs = LN['fs'] + (8 if forte else 0)
