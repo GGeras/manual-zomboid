@@ -56,7 +56,7 @@ const atua = (lf, f, len, pos, ry, gestos = []) => { let mix;
 const SETA = setaObjeto();
 // seta no item citado: [[quadro, nome em OBJ]]
 const aponta = (lf, ...passos) => { let o, t = 0; passos.forEach(([t0, n]) => { if (lf >= t0) { o = OBJ[n]; t = t0; } }); SETA(o, lf - t); };
-const alvo = (c, a, b, t, h, sy = .52) => { const x = lerp(a.x, b.x, t), z = lerp(a.z, b.z, t); camOn(c, x, z, h, sy); };
+const alvo = (c, a, b, t, h, sy = .52) => { const x = lerp(a.x, b.x, t), z = lerp(a.z, b.z, t); camOn(c, x, z, h, sy); pesAcimaModais(); };   // antes da seta: ela se posiciona pela câmera já ajustada
 const quarto = (c, lf, len, h0, h1, t = .5) => alvo(c, PQ, CQ, t, lerp(h0, h1, sm(lf / Math.max(len, 1))));
 const cozinha = (c, lf, len, h0, h1, t = .5) => alvo(c, PK, CK, t, lerp(h0, h1, sm(lf / Math.max(len, 1))));
 
@@ -79,10 +79,10 @@ const TOMADAS = [
   (lf, f, len, c) => { const w = x => na(7, x, len); mostra('kPano', 'kBand'); atua(lf, f, len, PK, CAMV, [[w('o esterilizado'), 's_emoteyes'], [w('o risco'), 's_thumbsup']]); cozinha(c, lf, len, 5.6, 4.8, .5); aponta(lf, [w('esterilizado'), 'kPano']); },
   // 8 vira para a pia e enche a panela → volta de frente e dá de ombros ("também servem")
   (lf, f, len, c) => { const w = x => na(8, x, len), v = w('Álcool'); mostra('kPano', 'kVodka', 'kUisque');
-    atua(lf, f, len, PK, lf < v ? vira(lf, CAMV, NE, 14) : vira(lf - v, NE, CAMV, 14), [[w('um pano'), 's_fillpot', false, v - w('um pano')], [w('também'), 's_emoteshrug']]); cozinha(c, lf, len, 4.4, 4.1, .5); aponta(lf, [w('um pano'), 'kPano'], [w('vodka'), 'kVodka'], [w('uísque'), 'kUisque']); },
+    atua(lf, f, len, PK, lf < v ? vira(lf, CAMV, NE, 14) : vira(lf - v, NE, CAMV, 14), [[w('um pano'), 's_fillpot', false, v - w('um pano')], [w('também'), 's_emoteshrug']]); cozinha(c, lf, len, 4.6, 4.3, .2); aponta(lf, [w('um pano'), 'kPano'], [w('vodka'), 'kVodka'], [w('uísque'), 'kUisque']); },
   // 9 "não serve direto" → esfrega o pano junto da pia (perfil)
   (lf, f, len, c) => { const w = x => na(9, x, len), v = w('Lave'); mostra('kPanoSujo', 'kPano');
-    atua(lf, f, len, PK, vira(lf - v + 10, CAMV, NE, 12), [[0, 's_emotethumbsdown'], [v, 's_idlescrubclothwithsoap', true]]); cozinha(c, lf, len, 5.2, 4.8, .5); aponta(lf, [0, 'kPanoSujo'], [w('esterilize'), 'kPano']); },
+    atua(lf, f, len, PK, vira(lf - v + 10, CAMV, NE, 12), [[0, 's_emotethumbsdown'], [v, 's_idlescrubclothwithsoap', true]]); cozinha(c, lf, len, 5.2, 4.8, .25); aponta(lf, [0, 'kPanoSujo'], [w('esterilize'), 'kPano']); },
   // 10 quarto (corte): não basta; indeciso; joinha na bandagem
   (lf, f, len, c) => { const w = x => na(10, x, len); mostra('pano', 'bandagem'); atua(lf, f, len, PQ, CAMV, [[0, 's_emoteno'], [w('no começo'), 's_emoteundecided'], [w('A bandagem'), 's_thumbsup']]); quarto(c, lf, len, 4.2, 3.9, .6); aponta(lf, [w('um pano'), 'pano'], [w('A bandagem'), 'bandagem']); },
   // 11 olha o braço → troca o curativo
@@ -93,4 +93,4 @@ const TOMADAS = [
   (lf, f, len, c) => { const w = x => na(13, x, len); mostra(); atua(lf, f, len, PQ, CAMV, [[0, 's_emotewavehi'], [w('sai'), 's_thumbsup']]); quarto(c, lf, len, 5.0, 5.4, .5); },
 ];
 // lampião aceso na cabeceira (cena do quarto) e luz do cômodo na cozinha; mesma luz do jogo (luz.js), sem luz extra só nos modelos
-run(TOMADAS.map((fn, k) => (lf, f, len, c) => { dentro(); SETA(null, 0); const naCozinha = k >= 7 && k <= 9; LAMP.set(f, ...(naCozinha ? [CK.x, CK.z, .6] : [CQ.x, CQ.z, 1])); fn(lf, f, len, c); pesAcimaModais(); }));
+run(TOMADAS.map((fn, k) => (lf, f, len, c) => { dentro(); SETA(null, 0); const naCozinha = k >= 7 && k <= 9; LAMP.set(f, ...(naCozinha ? [CK.x, CK.z, .6] : [CQ.x, CQ.z, 1])); fn(lf, f, len, c); }));

@@ -55,7 +55,7 @@ window.EP = {
       return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 3, fr(i, 0) + dur(i) - 54)); };
     // fichas ao lado do personagem (ícone do jogo + 2 linhas): informação a mais, entra no começo e sai com a fala seguinte
     const chip = (i, s, n, l1, l2, cor, frag) => { const id = Q.caixa(i, `${/^(Mood|Status)_/.test(n) ? `<div style="width:74px;margin:0 auto;padding:6px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(n, 62)}</div>` : img(n, 62)}<div style="margin-top:6px">${l1}</div><div style="margin-top:6px;font:900 30px/1 Inter,sans-serif;color:${cor}">${l2}</div>`,
-      frag ? na(i, frag) : ini(i) + 6, `left:28px;top:${600 + s * 205}px;width:250px;padding:10px 6px 12px;border-color:${cor}`); esconde(id, i + 1 < E.T.length ? fr(i + 1, 0) : Math.round(E.END * 30) - 2); };
+      frag ? na(i, frag) : ini(i) + 6, `left:28px;top:${600 + s * 205}px;width:250px;padding:10px 6px 12px;border-color:${cor}`); if (i + 1 < E.T.length) esconde(id, fr(i + 1, 0)); };
     const BAND = 'Item_Bandage', SUJA = 'Item_BandageDirty', PANO = 'Item_Rag', PANOS = 'Item_RagDirty', ANTI = 'Item_Antibiotics',
       PANELA = 'Item_Pot', ALC = 'Item_Alcohol', VODKA = 'Item_Vodka', UISQUE = 'Item_Whiskey';
     const XIS = '<svg width="58" height="58" viewBox="0 0 46 46"><path d="M11 11L35 35M35 11L11 35" fill="none" stroke="#e0263f" stroke-width="8" stroke-linecap="round"/></svg>';
@@ -83,12 +83,12 @@ window.EP = {
     esconde(b3, fr(4, 0));
     // 4 (B): da ferida · tem tratamento ✓ / do zumbi · sem cura ✕
     const b4 = bloco(4, { n: ANTI, titulo: 'DUAS INFECÇÕES', at: ini(4) }, [{ cel: [
-      { n: ANTI, lab: 'DA FERIDA', val: 'TEM TRATAMENTO', cor: V, borda: V, at: ini(4) + 4 }, { s: '×', at: na(4, 'não a do') - 2 },
+      { n: ANTI, lab: 'DA FERIDA', val: 'TRATÁVEL', cor: V, borda: V, at: ini(4) + 4 }, { s: '×', at: na(4, 'não a do') - 2 },
       { icone: XIS, lab: 'DO ZUMBI', val: 'SEM CURA', cor: R, borda: R, at: na(4, 'zumbi') }] }]);
     esconde(b4, fr(5, 0));
     // 5 (A): barra COM CURATIVO (1) × SEM NADA (15, vermelho), mesma escala
     const b5 = bloco(5, { n: BAND, titulo: 'TEMPO COM A FERIDA ABERTA', tag: '15× MAIS', cor: R, at: ini(5) }, [
-      { barra: [[1, V, ''], [14, 'transparent', '']], rot: 'COM ELE · 1', at: ini(5) + 4 },
+      { barra: [[1, V, ''], [14, 'transparent', '']], rot: 'ENFAIXADO · 1', at: ini(5) + 4 },
       { barra: [[15, R, '']], rot: 'SEM NADA · <b id="n51c" style="color:' + R + '">1</b>', at: na(5, 'quinze') }]);
     Q.conta('#n51c', na(5, 'quinze'), 1, 15, null, 14);
     esconde(b5, fr(6, 0));
