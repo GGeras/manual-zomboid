@@ -88,12 +88,12 @@ window.EP = {
     esconde(b4, fr(5, 0));
     // 5 (A): barra COM CURATIVO (1) × SEM NADA (15, vermelho), mesma escala
     const b5 = bloco(5, { n: BAND, titulo: 'TEMPO COM A FERIDA ABERTA', tag: '15× MAIS', cor: R, at: ini(5) }, [
-      { barra: [[1, V, ''], [14, 'transparent', '']], rot: 'COM CURATIVO · 1', at: ini(5) + 4 },
+      { barra: [[1, V, ''], [14, 'transparent', '']], rot: 'COM ELE · 1', at: ini(5) + 4 },
       { barra: [[15, R, '']], rot: 'SEM NADA · <b id="n51c" style="color:' + R + '">1</b>', at: na(5, 'quinze') }]);
     Q.conta('#n51c', na(5, 'quinze'), 1, 15, null, 14);
     esconde(b5, fr(6, 0));
     // 6: frase âmbar
-    const b6 = bloco(6, { n: SUJA, titulo: 'SEM OUTRO LIMPO', at: ini(6) }, [{ frase: 'DEIXA O SUJO', cor: A, at: na(6, 'deixa') }]);
+    const b6 = bloco(6, { n: SUJA, titulo: 'SEM OUTRO LIMPO', at: na(6, 'deixa') - 4 }, [{ frase: 'DEIXA O SUJO', cor: A, at: na(6, 'deixa') }]);
     esconde(b6, fr(7, 0));
     // 7 (A): limpo ×1 → esterilizado 0 (verde), contador até 0
     const b7 = bloco(7, { n: PANO, titulo: 'RISCO DE INFECÇÃO', tag: 'RISCO ZERO', cor: V, at: ini(7) }, [{ cel: [
@@ -124,7 +124,7 @@ window.EP = {
       { n: BAND, lab: 'BANDAGEM', val: 'ESTERILIZADA', cor: V, borda: V, at: na(11, 'esterilizado') }] }]);
     esconde(b11, fr(12, 0));
     // 12: regra prática
-    const b12 = bloco(12, { n: PANO, titulo: 'REGRA PRÁTICA', cor: V, at: ini(12) }, [{ frase: 'SÓ TIRE PARA TROCAR ✓', cor: V, at: na(12, 'só tire') }]);
+    const b12 = bloco(12, { n: PANO, titulo: 'REGRA PRÁTICA', cor: V, at: na(12, 'só tire') - 4 }, [{ frase: 'SÓ TIRE PARA TROCAR ✓', cor: V, at: na(12, 'só tire') }]);
     esconde(b12, fr(13, 0));
     // 13: chamada, sem modal
     // ---------- fichas (só o que está em info-validada) ----------
