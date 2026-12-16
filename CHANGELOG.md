@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-16 · jose (Claude) · especial 3D do site, rascunho 6: megafone com cotovelo baixo, prancheta sobe junto com a mão, puf do saque menor (00:46–00:52); braço esticado de borracha (engrossa, mão grande, ondula)
 - 2026-12-16 · jose (Claude) · especial 3D do site, rascunho 5: lápis de ponta na prancheta escrevendo (00:48), zumbi prensado menor (50 cm) com o corpo do jogo dentro do bloco, tela quebrada/cara triste/cara brava do commit do Jose no render, tempos dos takes refinados (+0,45 s)
 - 2026-12-15 · jose (Claude) · especial 3D do site: cara triste ("Eu conto as minhas": olhão de choro, beiço e lágrimas) e cara brava ("Eu discordei de tudo": bocarra, fogo levantando o capacete, ondas e vermelho nas bordas) em `projeto/cinema/toon.js`; o plano da raiva não congela mais (pancada do som em tempo fixo no `epsite.sfx.py`).
 - 2026-12-15 · jose (Claude) · especial 3D do site: tela quebrada nova no soco final (`criarTelaQuebrada` em `projeto/cinema/toon.js`): o vidro trinca inteiro, o painel apaga e a imagem volta coluna por coluna, com linhas de pixel bugando de ponta a ponta. Ver: `projeto/toon-visor.html`.

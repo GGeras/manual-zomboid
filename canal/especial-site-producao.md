@@ -73,3 +73,7 @@ Legenda v7: `"legenda": {"estilo": "linha", "forte": {fs, bord, larg, realce}}` 
 - 00:55: bloco prensado menor (50 cm) e com o corpo do zumbi do jogo dentro (tronco e cabeça em cima, tênis saindo pela frente); retalhos sem contorno.
 - Efeitos novos do commit do Jose no render: tela quebrada que volta com linhas de pixel, cara triste (f12), cara brava (f20).
 - Tempos: +0,15 s em f06, f19, f21, f22 e +0,1 s em f07 (fala colava na próxima); −0,25 s em f11 (silêncio). Total 70,15 s.
+
+## 11. Rascunho 6 (16/12) — pedido do Jose
+- 00:46–00:52: megafone com cotovelo baixo junto do corpo; prancheta e lápis entram junto com as mãos (antes flutuavam na troca); puf do saque menor (parecia um borrão branco na mão).
+- Braço esticado (toon force): engrossa conforme estica, mão cresce na ponta, ondula de leve enquanto fica esticado.

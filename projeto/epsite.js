@@ -302,18 +302,19 @@ const seguraObj = (h, f, X, Y, Zf) => { Object.values(OBJ_M).forEach(o => { o.g.
       : poseObj(O, O.bocal, boca.clone().addScaledVector(Zf, .015), Y, Zf.clone().addScaledVector(Y, .12));
     const G = O.cabo.clone().multiplyScalar(O.k).applyQuaternion(D.q).add(D.p);
     const A = maoAlvo(L, G, O.cima.clone().applyQuaternion(D.q), dentro);
-    pegaMao(h, L, A, Y.clone().negate().addScaledVector(dentro, -.7).addScaledVector(Zf, -.2), w);
+    pegaMao(h, L, A, Y.clone().negate().addScaledVector(dentro, -.35).addScaledVector(Zf, -.45), w);   // cotovelo baixo, junto do corpo
     // o objeto vai junto com a mão (mesma relação mão × objeto da pose final)
     const H = B[`Bip01_${L}_Hand`], qa = qMundo(H), pa = wp(H), rel = A.q.clone().invert();
     O.g.quaternion.copy(qa).multiply(rel).multiply(D.q); O.g.position.copy(D.p).sub(A.punho).applyQuaternion(rel).applyQuaternion(qa).add(pa); O.g.visible = true; } };
 // 00:48 (rascunho 5, Jose 16/12: "ajuste como o personagem usa o lápis"): prancheta inclinada à frente do peito na mão esquerda,
 // lápis de ponta na folha na direita, riscando em zigue-zague e descendo as linhas
-const escreve = (h, f, X, Y, Zf) => { const t = linha(), a = t.f18, b = t.f19; if (f < a || f >= b) return; const w = janela(f, a, b, 8), q = f - a;
+const escreve = (h, f, X, Y, Zf) => { const t = linha(), a = t.f18, b = t.f19; if (f < a || f >= b) return; const w = janela(f, a, b, 12), q = f - a;
   const P = OBJ_M.prancheta, Lp = OBJ_M.lapis, n = Y.clone().multiplyScalar(.9).addScaledVector(Zf, -.44).normalize(), topo = Zf.clone().multiplyScalar(.9).addScaledVector(Y, .44).normalize();
   const C = wp(B.Bip01_Spine1).addScaledVector(Zf, .34).addScaledVector(Y, -.16).addScaledVector(X, -.04);
   const D = poseObj(P, P.bocal, C, topo, n), Gl = P.cabo.clone().multiplyScalar(P.k).applyQuaternion(D.q).add(D.p);
-  pegaMao(h, 'L', maoAlvo('L', Gl, topo, X), Y.clone().negate().addScaledVector(X, -.7), w);
-  P.g.quaternion.copy(D.q); P.g.position.copy(D.p); P.g.visible = true;
+  const Al = maoAlvo('L', Gl, topo, X); pegaMao(h, 'L', Al, Y.clone().negate().addScaledVector(X, -.7), w);
+  { const Hl = B.Bip01_L_Hand, rl = Al.q.clone().invert(), ql = qMundo(Hl);                       // a prancheta vem junto com a mão (não flutua na entrada)
+    P.g.quaternion.copy(ql).multiply(rl).multiply(D.q); P.g.position.copy(D.p).sub(Al.punho).applyQuaternion(rl).applyQuaternion(ql).add(wp(Hl)); P.g.visible = true; }
   const ri = q > 6 ? .045 * Math.sin(q * 1.1) + .02 * Math.sin(q * .37) : 0, li = .05 - (((q * .006) % .1));   // risca e desce de linha
   const ponta = C.clone().addScaledVector(X, ri + .01).addScaledVector(topo, li).addScaledVector(n, .006 + (q > 6 ? .004 * Math.max(0, Math.sin(q * .55)) : .03));
   const ax = Y.clone().multiplyScalar(.75).addScaledVector(X, .35).addScaledVector(Zf, .45).normalize();   // o lápis aponta pra cima e pra frente: aparece pra câmera
@@ -365,7 +366,7 @@ const chapBracos = (f, X, Y, F) => { const t = linha(); if (f < t.pop || f >= t.
 const MARTELO_ALVO = f => { const z = zumbi(f), t = linha(); if (f >= t.contato) return V(ZX1 + .02, lerp(1.0, .82, sm((f - t.contato - 10) / 6)), .12);   // ponto fixo da batida: a face fica em cima do zumbi achatado
   return z ? wp(ZB.pz.bones.Bip01_Head).add(V(0, .3, 0)) : V(SX + 1, 1.7, 0); };
 const ESTICA = ['Bip01_L_Forearm', 'Bip01_L_Hand', 'Bip01_R_Forearm', 'Bip01_R_Hand'];
-S.posClip = h => { const f = FR;
+S.posClip = h => { const f = FR; for (const n of ['R_UpperArm', 'L_UpperArm', 'R_Hand', 'L_Hand']) B['Bip01_' + n].scale.set(1, 1, 1);
   for (const n of ESTICA) { const b = B[n], u = b.userData; if (u.escrito && b.position.equals(u.escrito)) b.position.copy(u.antes); u.escrito = null; }
   refaz(h);
   const ry = h.g.rotation.y, X = V(Math.cos(ry), 0, -Math.sin(ry)), Y = V(0, 1, 0), Zf = V(Math.sin(ry), 0, Math.cos(ry));
@@ -426,8 +427,13 @@ S.posClip = h => { const f = FR;
     alinhaW(Fo, ph0.clone().sub(pf0).normalize(), pf0.clone().sub(pu0).normalize()); refaz(h);
     const ph1 = wp(Ha); alinhaW(Ua, ph1.sub(pu0).normalize(), al.alvo.clone().sub(pu0).normalize());
     Ua.quaternion.copy(q0.slerp(Ua.quaternion, al.w)); Fo.quaternion.copy(q1.slerp(Fo.quaternion, al.w));
-    const k = lerp(1, Math.max(1, al.alvo.distanceTo(pu0) / l0), al.w);
-    for (const b of [Fo, Ha]) { b.userData.antes = b.position.clone(); b.position.multiplyScalar(k); b.userData.escrito = b.position.clone(); }
+    const k = lerp(1, Math.max(1, al.alvo.distanceTo(pu0) / l0), al.w), ext = clamp((k - 1) / 1.2);
+    // rascunho 6 (Jose 16/12: "braço esticado muito feio/fraco"): borracha de desenho — engrossa com o esticão, mão grande na ponta,
+    // passa do ponto e volta (mola) e ondula de leve enquanto fica esticado
+    const mo = al.mao === 'longe' ? 0 : .07 * Math.sin(f * .7) * ext * al.w;
+    for (const b of [Fo, Ha]) { b.userData.antes = b.position.clone(); b.position.multiplyScalar(k * (1 + mo)); b.userData.escrito = b.position.clone(); }
+    if (ext > .01) { const th = 1 + .55 * ext, mh = 1 + .7 * ext; Ua.scale.set(1, th, th); Ha.scale.set(mh, mh / th, mh / th);
+      giraW(Fo, Zf, .18 * Math.sin(f * .45) * ext * al.w); }
     refaz(h); }
   seguraObj(h, f, X, Y, Zf); escreve(h, f, X, Y, Zf); };
 
@@ -632,7 +638,7 @@ const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.
   LUZ_TELA.position.set(TX + .5, 1.7 + ty, TZ + 1.2); LUZ_TELA.intensity = TELAO.visible ? 4.2 : 0;
   // efeitos
   if (f >= t.pousa) puff(TX, .05, TZ + .2, f - t.pousa, { n: 10, seed: 3, life: 34, spread: 1.4, rise: .35, size: .55, color: '#5d5c62', op: .45 });
-  SAQUES().forEach((a, i) => { const ob = i < 2 ? B.Bip01_R_Hand : B.Bip01_L_Hand, p = wp(ob); puff(p.x, p.y - .1, p.z, f - a, { n: 7, seed: 11 + i * 5, life: 18, spread: .35, rise: .25, size: .22, color: '#e8e6df', op: .7 }); });
+  SAQUES().forEach((a, i) => { const ob = i < 2 ? B.Bip01_R_Hand : B.Bip01_L_Hand, p = wp(ob); puff(p.x, p.y - .1, p.z, f - a, { n: 6, seed: 11 + i * 5, life: 12, spread: .25, rise: .2, size: .12, color: '#e8e6df', op: .4 }); });
   for (const [a, d] of t.GIROS) puff(px, 1.1, pz, f - a - d + 2, { n: 10, seed: 23, life: 14, spread: .8, rise: .5, size: .3, color: '#f4f3ee', op: .45 });   // PÓ: a nuvem se desfaz
   if (f >= t.contato) { const hz = MARTELO_ALVO(t.contato); hitFx(hz.x - .05, hz.y + .05, hz.z + .1, f - t.contato, 0); }   // PÃ! (marreta)
   if (f >= t.f13 + 38) hitFx(px - .2, 1.5, .5, f - t.f13 - 38, 1);                         // 👊 Brabo
