@@ -62,6 +62,10 @@ const SC = {
     pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idlebat', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
     fit([S], .82); },
   // 49 Pesca na chuva (B42.22) — Vara de Pesca do jogo (fishingrod_modern) no encaixe do jogo (Prop2 rotate 0 −85,274 0, medido no Prop1 como no ep49.js), parado de pesca do jogo (s_fishidle)
+  // 50 Couro no Frio (B42.22) — de frente, tremendo de frio (s_shiver, clipe do jogo, o mesmo do vídeo); suporte com couro, moodle de frio e chip na arte
+  '50': () => { const [x, z] = A(0, 0);
+    pose(S, { x, z, ry: +(q.get('ry') ?? .55), clip: ['s_shiver', +(q.get('f') || 12), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    fit([S], .82); },
   '49': async () => { const [x, z] = A(0, 0);
     for (const c of ['FishingWeapon', 'Fishing']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
     const rod = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('fishingrod_modern')); rod.visible = true;

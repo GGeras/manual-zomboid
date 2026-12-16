@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-16 · bruno (Claude) · EP50 final: voz ElevenLabs; correção em `build.py`/`post.py` (a voz usa o `OFF` do cfg e não mais 1,3 s fixo, entrava 0,7 s antes da imagem); 19 sons por fala; capa v5 (`referencias/capas/finais/ep50.jpg`, cena 50 em `capa3d.js`); roteiro `aprovado` a pedido do Bruno
 - 2026-12-16 · bruno (Claude) · EP50 revisão 4: modais e cortes presos às pausas medidas na voz (`pipeline/ancoras.py` → `epNN.voz.js`, gerado pelo build; `--tempos` gera o `nNN.tempos.txt` da voz final), cortes de aproximação na palavra, suportes na ordem pequeno/médio/grande, pilha de lenha inteira (`camping_01_33` + `32`; o `patioAbate` segue com as duas frentes, corrigido só no episódio).
 - 2026-12-16 · bruno (Claude) · EP50 revisão 3: suportes de secagem completos como no jogo (médio 2 ladrilhos, grande 4) e couro desenhado por cima da armação (molhado/seco do jogo), sprites `crafted_05_104/105/124/125`; modais com mais ícones e informação (só fatos já validados), miniaturas em `assets/ep50/`.
 - 2026-12-16 · claude · EP51 v1.1: prévia 480p renderizada e revisada quadro a quadro (voz provisória Piper, `audio/ns51.json`, tempos reais no cfg); objetos e lampião do jogo na cabeceira maiores, personagem fora da bancada na cozinha, títulos das falas 8 e 13 ajustados, enquadramento da fala 3. Falta `inspect.mjs` na versão final e voz real.

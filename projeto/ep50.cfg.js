@@ -94,7 +94,7 @@ window.EP = {
       { icone: OK, lab: 'CÔMODO 22 °C', val: 'SECA', cor: V, borda: V, at: na(5, 'vinte e dois') }] }]);
     esconde(b5, fr(6, 0));
     // 6 (B): dentro de casa, menos de 7 dias
-    const b6 = bl(6, { n: RELOGIO, titulo: 'DENTRO DE CASA', at: na(6, 'Lá') }, [{ barra: [[7, V, '< 7'], [ESC - 7, 'transparent', '']], rot: 'SECA', at: na(6, 'menos de sete') }, { cel: [
+    const b6 = bl(6, { n: RELOGIO, titulo: 'DENTRO DE CASA', at: na(6, 'Lá') }, [{ barra: [[7, V, '< 7'], [ESC - 7, 'transparent', '']], rot: 'SECA', at: na(6, 'o couro') }, { cel: [
       { n: QUENTE, lab: 'VERÃO', val: '22 °C', cor: V, at: na(6, 'menos de sete') + 8 }, { n: FRIO, lab: 'INVERNO', val: '22 °C', cor: V, at: na(6, 'menos de sete') + 22 }] }]);
     esconde(b6, fr(7, 0));
     // 7 (B): energia da cidade 22 °C ✓ · gerador ✕
