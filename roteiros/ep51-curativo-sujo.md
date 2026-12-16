@@ -2,7 +2,7 @@
 ep: 51
 tema: Curativo Sujo
 responsavel: bruno
-status: validado
+status: aprovado
 nicho: Interior da casa
 build: B42.22
 fatos: [med-dano-ferida, med-curativo-cura, med-curativo-sujo-pior, med-sujo-ou-nada, med-antibiotico, med-esterilizar, med-pano-dura, med-vida-curativo]

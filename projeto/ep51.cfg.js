@@ -73,8 +73,8 @@ window.EP = {
     // 2 (B): arranhão ×15 · corte ×50, contando
     const b2 = bloco(2, { n: BAND, titulo: 'FECHA MAIS RÁPIDO', at: ini(2) }, [{ cel: [
       { n: BAND, lab: 'ARRANHÃO', val: '×<b id="n51a">1</b>', cor: V, borda: V, at: ini(2) + 4 },
-      { n: BAND, lab: 'CORTE', val: '×<b id="n51b">1</b>', cor: V, borda: V, at: na(2, 'cinquenta') }] }]);
-    Q.conta('#n51a', na(2, 'quinze'), 1, 15, null, 10); Q.conta('#n51b', na(2, 'cinquenta'), 1, 50, null, 14);
+      { n: BAND, lab: 'CORTE', val: '×<b id="n51b">1</b>', cor: V, borda: V, at: na(2, 'O corte') }] }]);
+    Q.conta('#n51a', na(2, 'o arranhão'), 1, 15, null, 16); Q.conta('#n51b', na(2, 'O corte'), 1, 50, null, 14);
     esconde(b2, fr(3, 0));
     // 3 (B): limpo ×1 → sujo ×4 (vermelho)
     const b3 = bloco(3, { n: SUJA, titulo: 'RISCO NO ARRANHÃO', at: ini(3) }, [{ cel: [
