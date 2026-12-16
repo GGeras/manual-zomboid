@@ -263,6 +263,10 @@ GRUPOS.append(dict(nome="DETALHE", cor="#5CC6E8", fundo=("#03101a", "#0b3048"), 
     dict(ep="49", l1="CHUVA + ANZOL", l2="MORDE SEMPRE", fx="chuva", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_FishHook", 150, -8, "tl", None), ("ic", "Item_bobber", 140, 10, "tr", None),
               ("chip", "×1,2 ×1,2", 96, 6, "br", None)]),
+    # EP51 (esquerda, 3º): virada do roteiro (não arranque) + selo da regra esterilizado = risco zero
+    dict(ep="51", l1="NÃO ARRANQUE", l2="CURATIVO SUJO", fx="chuva", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_BandageDirty", 160, -8, "tl", None), ("ic", "Item_Pot", 140, 10, "tr", None),
+              ("chip", "RISCO 0", 96, 6, "br", None)]),
 ]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
