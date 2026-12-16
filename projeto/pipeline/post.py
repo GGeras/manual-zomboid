@@ -12,6 +12,7 @@ yt = f"""{p['gancho']}
 {chr(10).join(f'{i + 1}. {x}' for i, x in enumerate(pts))}
 
 Inscreva-se no Manual Zomboid: dicas rápidas de Project Zomboid, com as regras reais do jogo.
+Tierlists, Comunidade, Chat e Guias no nosso site: https://manualzomboid.site
 Jogo: https://projectzomboid.com
 Canal de fã, sem ligação com a The Indie Stone.
 
@@ -23,10 +24,13 @@ ig = f"""{p['gancho']}
 {p['pergunta']} Comenta aí 👇
 Salva pra não esquecer e manda pra quem joga com você.
 
+🧟 Tierlists e Comunidade no nosso site: link na bio.
+
 Canal de fã, não oficial.
 .
 {h(tags[:6] + ['jogosdesobrevivencia', 'gamerbr'])}"""
 tk = f"""{p['gancho']} {p['pergunta']}
+🧟 Tierlists e Comunidade: manualzomboid.site
 {h(tags[:3] + ['jogosdesobrevivencia', 'gamerbr'])}"""
 roteiro = re.sub(r'\[[^\]]*\]\s*', '', M.get('roteiro', '')).strip()
 warn = []
