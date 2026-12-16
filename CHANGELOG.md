@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-16 · bruno (Claude) · EP52, revisão do Bruno (código e regras; sem novo render, o vídeo da release segue o de antes): sem a faixa no chão, sem vegetação sumindo nos closes e sem as fichas de ícone aproximado; receita lateral com requisitos e ficha lateral (1 + 1 modal) viram kit (`Q.receita`, `Q.ficha`) e regra (`qualidade-de-take.md` §4); `apoiaNoChao` em animacoes.js; folha de takes atualizada; ok do Jose (música, capas CAÇA, armadilhas 3D) informado pelo Bruno.
 - 2026-12-16 · bruno (Claude) · EP52 FINAL: voz real do ElevenLabs (68,3 s) com as pausas de bloco (71,9 s; `audio/n52.tempos.txt`, check_vo OK); capa v5 EP52 (grupo novo CAÇA EP52–54: "PERTO DE CASA / NÃO PEGA", cena 52 em capa3d.js); roteiro `aprovado` a pedido do Bruno. Falta o ok do Jose para a música where_is_everyone, o grupo de capas e os itens do catálogo não aprovados.
 - 2026-12-16 · bruno (Claude) · EP52 v5: textos que vazavam das células ("Na armadilha", "Caixa · por hora") encurtados; filhotes com o clipe próprio (o do coelho adulto esticava a malha), de perfil em volta da coelha.
 - 2026-12-16 · bruno (Claude) · EP52 v4: bichos apoiados no chão a cada quadro (o rato afundava 4,6 cm) e modais alinhadas (receita em colunas, fichas no mesmo topo, célula única com a mesma largura, barra com rótulo numa linha, sem quadro vazio).

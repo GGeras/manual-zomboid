@@ -6,7 +6,7 @@
 import { THREE, PZ, pose, S, light, scene, prop, U, hemi, sun } from './engine.js';
 import { run } from './ep3d.js';
 import { camOn, rota, VEL, neblina } from './cenarios.js';
-import { aberturaFogueira, prepararAbertura, setaObjeto, pesAcimaModais, luzSandbox } from './animacoes.js';
+import { aberturaFogueira, prepararAbertura, setaObjeto, pesAcimaModais, luzSandbox, apoiaNoChao } from './animacoes.js';
 import { montarSandbox } from './cena.js';
 const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
@@ -65,11 +65,8 @@ const TAM = { trapbox: .75, trapcage: .8, trapsnare: .6, trapstick: .65, trapmou
 { const cx = new THREE.Box3(); Object.keys(TAM).forEach(() => 0);
   MAPA.C.G.children.forEach(o => { if (!TAM[ITEM[o.userData.uid]]) return; o.updateMatrixWorld(true); cx.setFromObject(o); o.position.y -= cx.min.y; }); }
 
-// bichos: o clipe de repouso do jogo deixa a malha (rato: 1/3 do corpo) abaixo do piso; a cada quadro o ponto mais baixo encosta no chão
-const BICHOS = CENA.objetos.filter(o => /^animal\./.test(o.item)).map(o => UID[o.uid]).filter(Boolean), PONTO = new THREE.Vector3();
-const apoiaBichos = () => BICHOS.forEach(g => { g.updateMatrixWorld(true); let y = Infinity;
-  g.traverse(m => { if (!m.isMesh) return; const P = m.geometry.attributes.position; for (let i = 0; i < P.count; i++) { PONTO.fromBufferAttribute(P, i); if (m.isSkinnedMesh) m.applyBoneTransform(i, PONTO); y = Math.min(y, PONTO.applyMatrix4(m.matrixWorld).y); } });
-  if (y < Infinity) g.position.y -= y; });
+// bichos: o clipe de repouso do jogo deixa a malha abaixo do piso (rato: 1/3 do corpo); apoiaNoChao (animacoes.js) a cada quadro
+const apoiaBichos = apoiaNoChao(CENA.objetos.filter(o => /^animal\./.test(o.item)).map(o => UID[o.uid]));
 
 // ---------- personagem ----------
 const ele = (p, ry, clip, f, o = {}) => { S.g.visible = true; pose(S, { x: p.x, z: p.z, ry, clip: [clip, f, o.loop !== false, undefined, o.mix] }); PZ.apoiar(S, 0); S.bat.visible = false; S.hammer.visible = false; };
@@ -101,18 +98,9 @@ const manha = (f, sombra = 0) => { light('day'); hemi.color.set('#b9c8d8'); hemi
 
 const fr = (i, frag) => { const t = (window.TXT || [])[i] || '', E = window.EP, d = (i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i], v = Math.max(.5, 1 - (E.pausas[i] || 0) / d); return t ? Math.max(0, t.indexOf(frag)) / t.length * v : 0; };
 const seta = setaObjeto(), setaR = setaObjeto('#e0263f');
-// faixa no chão da trilha: mostra a distância que ele percorre (vermelha até completar, verde em 80)
-const FAIXA = prop(new THREE.Mesh(new THREE.PlaneGeometry(1, .16), new THREE.MeshBasicMaterial({ color: '#e0263f', transparent: true, opacity: .85, depthWrite: false })));
-FAIXA.rotation.x = -Math.PI / 2; scene.add(FAIXA); FAIXA.visible = false; FAIXA.renderOrder = 2;
-const faixa = (a, b, cor) => { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz); FAIXA.visible = L > .05; FAIXA.position.set((a.x + b.x) / 2, .04, (a.z + b.z) / 2);
-  FAIXA.rotation.set(-Math.PI / 2, 0, -Math.atan2(dz, dx)); FAIXA.scale.set(Math.max(.01, L), 1, 1); FAIXA.material.color.set(cor); };
 // visibilidade por take: o que não é do ponto some (corte entre takes, nunca dentro dele)
 const GRUPOS = { casa: ['e1', 'e1c', 'e2', 'e3', 'e4', 'e5'], mata: ['m1', 'm2', 'm3', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], morto: ['d1', 'd2'], clareira: ['c1', 'c2', 'c3'], bichos: ['r0', 'r1', 'r2', 'p1', 'p2', 'p3'], filhotes: ['k0', 'k1', 'k2', 'k3', 'k4'] };
-const mundo = f => { MAPA.atualizar(f); apoiaBichos(); if (S.shadow) S.shadow.visible = false; FAIXA.visible = false; seta(null, 0); setaR(null, 0); };
-// close no bicho: árvores e moitas que ficam entre a câmera e o alvo somem só naquele plano (troca no corte)
-const VEG = CENA.objetos.filter(o => /^vegetacao\./.test(o.item));
-const abre = a => VEG.forEach(o => { const m = UID[o.uid]; if (!m) return; const dx = o.x + .5 + X0 - a?.x, dz = o.z + .5 + Z0 - a?.z;
-  m.visible = !(a && dx + dz > -1 && dx + dz < 18 && Math.abs(dx - dz) < 6); });
+const mundo = f => { MAPA.atualizar(f); apoiaBichos(); if (S.shadow) S.shadow.visible = false; seta(null, 0); setaR(null, 0); };
 const so = (...gs) => { const ok = new Set(gs.flatMap(g => GRUPOS[g] || [g])); Object.values(GRUPOS).flat().forEach(u => { if (UID[u]) UID[u].visible = ok.has(u); }); };
 
 // ---------- v2: palavra → quadro, reações de frente, seta e câmera (padrão dos EP50/51) ----------
@@ -132,7 +120,7 @@ const mexe = (lf, f, len, pos, alvoObj, ate, gestos = []) => atua(lf, f, len, po
 // plano: [[quadro, alvo, altura inicial, altura final]] (+1,5 m: a cabeça não entra no título); o assunto citado pela seta também fica acima da modal — o último plano cujo quadro já passou vale (corte na palavra, aproximação lenta)
 const plano = (c, lf, len, ...ps) => { let k = 0; ps.forEach((q, i) => { if (lf >= q[0]) k = i; }); const [t0, a, h0, h1] = ps[k], t1 = ps[k + 1] ? ps[k + 1][0] : len;
   const perto = ps[k][4], h = lerp(h0, h1, sm((lf - t0) / Math.max(1, t1 - t0)));
-  camOn(c, a.x, a.z, (perto ? 0 : 1.5) + h, .45); if (perto) { abre(a); pesAcimaModais(UID[perto], 1180); return; }
+  camOn(c, a.x, a.z, (perto ? 0 : 1.5) + h, .45); if (perto) { pesAcimaModais(UID[perto], 1180); return; }
   pesAcimaModais(); if (FOCO && UID[FOCO]?.visible) pesAcimaModais(UID[FOCO], 1240); };
 let FOCO = null;   // assunto do take, sempre acima da faixa das modais
 const entre = (a, b, k = .5) => ({ x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) });
@@ -148,10 +136,9 @@ const TOMADAS = [
   (lf, f, len, c) => { const w = x => na(1, x, len); FOCO = 'e1'; manha(f); so('e1', 'e1c', 'r0');
     mexe(lf, f, len, AGACHA, TRAP, w('vai embora') - 6, [[w('vai embora') + 6, 's_emotewavehi'], [w('ela sorteia'), 's_emoteyes']]);
     plano(c, lf, len, [0, entre(AGACHA, TRAP), 4.4, 4.0], [w('vai embora'), entre(AGACHA, TRAP, .3), 5.6, 5.2], [w('ela sorteia'), entre(TRAP, W(21.8, 25.9)), 3.0, 2.6, 'r0']); aponta(lf, [w('a isca'), 'e1c'], [w('vai embora'), null]); },
-  // 2 anda pela trilha com a faixa da distância (vermelha → verde no "oitenta"); para de frente; a câmera acompanha
+  // 2 anda pela trilha; para de frente; a câmera acompanha
   (lf, f, len, c) => { const w = x => na(2, x, len), v = w('oitenta') + 10; manha(f); so('e1', 'e1c', 'e2', 'e3', 'r0', 'r1', 'r2'); const q = anda(TRILHA, lf, v, f);
     if (!q.parou) ele(q, q.ry, 's_walk', lf); else atua(lf, f, len, q, giro(q.ry, CAMV, (lf - v) / 12), [[v + 4, 's_emotestop'], [w('pedaço'), 's_emoteyes']]);
-    faixa(TRAP, q, lf >= w('oitenta') ? '#3fae5a' : '#e0263f');
     plano(c, lf, len, [0, W(22.95, 27.25), 2.9, 2.7, 'e2'], [w('as que'), W(24.25, 26.25), 2.7, 2.5, 'e3'], [w('oitenta'), entre(TRAP, q, .85), 7.2, 6.6], [w('Um quadrado'), q, 4.8, 4.4]); aponta(lf, [w('Caixa'), 'e1'], [w('gaiola'), 'e2'], [w('laço'), 'e3'], [w('as que'), null]); },
   // 3 gravetos e ratoeira, ele de frente entre as duas; indeciso em "trinta", confirma em "quinze"
   (lf, f, len, c) => { const w = x => na(3, x, len); FOCO = 'e5'; manha(f); so('e4', 'e5', 'p1', 'p2', 'p3'); atua(lf, f, len, ADUAS, CAMV, [[w('pede trinta'), 's_emoteundecided'], [w('quinze'), 's_emoteyes']]);
@@ -187,4 +174,4 @@ const TOMADAS = [
   (lf, f, len, c) => { const w = x => na(12, x, len); manha(f); so('e1', 'e1c'); atua(lf, f, len, FIM, CAMV, [[2, 's_emotewavehi'], [w('quintal') - 8, 's_thumbsup']]);
     plano(c, lf, len, [0, FIM, 4.6, 5.2]); },
 ];
-run(TOMADAS.map(fn => (lf, f, len, c) => { mundo(f); abre(null); FOCO = null; fn(lf, f, len, c); }));
+run(TOMADAS.map(fn => (lf, f, len, c) => { mundo(f); FOCO = null; fn(lf, f, len, c); }));
