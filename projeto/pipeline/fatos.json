@@ -751,6 +751,12 @@
     "42"
    ]
   },
+  "arm-distancia": {
+   "texto": "Distância mínima para a armadilha capturar: Caixa, Gaiola e Laço 80 quadrados; Gravetos 30; Ratoeira 15. Com qualquer jogador mais perto que isso, a hora passa sem sorteio de captura. No multiplayer contam todos os jogadores online",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Traps/TrapDefinition.lua (minimumRange) + media/lua/server/Traps/STrapGlobalObject.lua checkForAnimal (DistanceTo < minimumRange = return)",
+   "eps": []
+  },
   "arm-forja-aprender": {
    "texto": "As duas armaduras corporais precisam ser aprendidas; sem isso, o jogo libera sozinho só em Ferraria 9 (de Metal) e Ferraria 10 (de Placas)",
    "build": "B42.22",
@@ -789,6 +795,12 @@
     "ep36"
    ]
   },
+  "arm-isca-dia": {
+   "texto": "Um dia de jogo sem captura: a isca some em ~62% das vezes na Caixa e na de Gravetos (24 sorteios de 1 em 25), ~71% no Laço, ~56% na Gaiola e ~33% na Ratoeira, com você perto ou longe",
+   "build": "B42.22",
+   "fonte": "conta sobre arm-isca-some: arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Traps/STrapGlobalObject.lua checkDestroy (por hora, sem teste de distância) + TrapDefinition.lua trapStrength",
+   "eps": []
+  },
   "arm-isca-fresca": {
    "texto": "A isca só funciona fresca e envelhece 1 por dia na armadilha. Ex. em dias: Repolho 2; Alface e Pão 3; Tomate e Minhoca 4; Maçã e Pimentão 5; Cenouras 6; Queijo e insetos 14; Batata 28; Cereal, Amendoins e Manteiga de Amendoim não estragam",
    "build": "B42.22",
@@ -804,7 +816,7 @@
    "eps": []
   },
   "arm-longe": {
-   "texto": "A armadilha com isca só captura quando você está longe o bastante (área descarregada); a conta é feita a cada hora do jogo",
+   "texto": "A armadilha com isca só captura quando você está longe o bastante (distância de cada armadilha em `arm-distancia`); a conta é feita a cada hora do jogo",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: media/lua/server/Traps/STrapGlobalObject.lua checkForAnimal + SurvivalGuide_trapping_description",
    "eps": [
@@ -895,6 +907,12 @@
    "texto": "Coelho, guaxinim, rato e camundongo podem sair vivos; quanto mais tempo presos, mais fome e sede (podem morrer). Pássaro e esquilo saem mortos",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22: media/lua/server/Traps/STrapGlobalObject.lua addAliveAnimal + media/lua/server/Traps/TrapDefinition.lua canBeAlive",
+   "eps": []
+  },
+  "arm-vivo-horas": {
+   "texto": "O bicho vivo passa fome e sede por hora presa, e ao abrir o jogo ainda soma de 0 a 14 horas sorteadas; se não aguentar, sai morto. Vivo, ele vai para as duas mãos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Traps/STrapGlobalObject.lua calculTrap (animalAliveHour) e addAliveAnimal (ZombRand(h, h + 15); updateHungerAndThirst; isDead)",
    "eps": []
   },
   "arma-alvos": {
@@ -2949,6 +2967,30 @@
     "39"
    ]
   },
+  "cou-secar-chuva": {
+   "texto": "Chuva só molha o couro com o suporte ao ar livre (neve molha metade). Molhado, a contagem para, mas os dias já contados não se perdem. Depois da chuva o couro precisa perder essa água antes de voltar a contar: no máximo 5.000 s de jogo (~1 h 23 min) a 20 °C, 4× isso a 10 °C; a 0 °C não perde",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): DryingCraftLogic.onUpdate (+0,001 × intensidade por segundo de jogo, neve × 0,5, máximo 1; −0,0002 × fator; com água o tempo fica no valor anterior)",
+   "eps": []
+  },
+  "cou-secar-comodo": {
+   "texto": "A secagem usa a temperatura do ar do lugar do suporte. Com a rede elétrica da cidade ligada, qualquer cômodo fica a 22 °C (o couro seca em ~6,4 dias). Sem a rede, o cômodo fica entre a temperatura de fora e 22 °C: com 0 °C lá fora, de 8,8 °C (noite) a 13,2 °C (dia). Gerador não entra na conta: só a rede elétrica aquece o cômodo",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): DryingCraftLogic.getDryingFactor + CraftUtil.getEntityTemperature + ClimateManager.getAirTemperatureForSquare (isInARoom e isHydroPowerOn = 22; senão T + (22 − T) × (0,4 + 0,2 × luz do dia))",
+   "eps": []
+  },
+  "cou-secar-lareira": {
+   "texto": "Sem a rede elétrica, lareira acesa aquece o ar em volta: até 2 quadrados dela (sem parede no meio, com 1 h ou mais de combustível) passa de 20 °C mesmo com 0 °C lá fora",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoFireplace.updateHeatSource (35 °C, raio = calcLightRadius) + IsoCell.getHeatSourceHighestTemperature",
+   "eps": []
+  },
+  "cou-secar-longe": {
+   "texto": "Com você longe (área descarregada) o couro continua secando, mas pela temperatura da rua, mesmo com o suporte dentro de casa; a chuva segue contando só para suporte ao ar livre",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): CraftUtil.getEntityTemperature (MetaEntity = ClimateManager.getTemperature) + MetaEntity.isOutside (isOutsideCached) + CraftLogicSystem.updateSimulation",
+   "eps": []
+  },
   "cou-secar-prazo": {
    "texto": "O couro leva 7 dias de jogo para secar com 20 °C ou mais (a 40 °C, metade); abaixo de 20 °C seca bem mais devagar (10 °C: 28 dias) e a 0 °C ou menos não seca. Chuva sobre o suporte ao ar livre molha o couro e para a secagem",
    "build": "B42.22",
@@ -4408,6 +4450,12 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISRemoveBullet.lua (80 − nível), ISRemoveGlass.lua (30 − nível; mãos +30, 300 contra 150), ISStitch.lua (20/10/5 − nível), ISDisinfect.lua; nomes: media/lua/shared/Translate/PTBR/ContextMenu.json",
    "eps": []
   },
+  "med-esterilizar": {
+   "texto": "Esterilizar Pano ou Bandagem limpos: 0,5 L de água quente num recipiente (Desinfetar Bandagem) ou 0,1 L de Álcool Isopropílico, Vodka ou Uísque (Desinfetar Pano). O sujo precisa ser lavado antes, com 0,5 L de água (Lavar Bandagem). Esterilizado, a ferida não infecciona enquanto o curativo não suja",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/recipes/recipes_medical.txt (DisinfectBandage + RecipeCodeOnTest.hotFluidContainer, DisinfectRag, CleanBandage) + jar BodyPart.DamageUpdate e setBandageLife (vida ≤ 0 tira o efeito) + PTBR Recipes.json",
+   "eps": []
+  },
   "med-fratura": {
    "texto": "Fratura: tala pronta ou tira de pano + tábua ou galho; com tala cura bem mais rápido (não é instantâneo)",
    "build": "B42.22",
@@ -4450,6 +4498,12 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/client/XpSystem/ISUI/ISHealthPanel.lua (not bandaged(); WoundInfectionLevel × 10 ≥ 2,5 − nível; doctorLevel > 2 e > 4); nomes: media/lua/shared/Translate/PTBR/IG_UI.json",
    "eps": []
   },
+  "med-pano-dura": {
+   "texto": "No arranhão sem sangramento, com Primeiros Socorros 0: um Pano suja antes de o arranhão fechar (cobre 4,7 a 5,6 de 7 a 15; com Cicatrização Rápida pode bastar); a Bandagem cobre 8,4 a 9,4, ou seja, dura ~1,7× o Pano. No painel aparece 'Curativo Sujo'",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.DamageUpdate (arranhão −0,00015, vida do curativo −0,00008) + med-vida-curativo + med-cicatriz-tempo + PTBR IG_UI.json IGUI_health_DirtyBandage",
+   "eps": []
+  },
   "med-ponto": {
    "texto": "Suturar estanca o sangramento e fecha o ferimento profundo na hora. Os pontos firmam até 50, 2,5× mais rápido com curativo por cima; tirar antes de 40 reabre a ferida e o sangramento; com 40 ou mais vira só arranhão. Primeiros Socorros alto já começa adiantado (nível 10: 11 a 27,5). 'Bom' ou 'Precisa de Tempo' no painel só aparece com nível 7+",
    "build": "B42.22",
@@ -4489,6 +4543,12 @@
    "eps": [
     "15"
    ]
+  },
+  "med-sujo-ou-nada": {
+   "texto": "Curativo sujo ainda cura e protege: a ferida fecha na mesma velocidade do curativo limpo (arranhão 15×, corte 50× mais rápido que sem curativo) e o dano no arranhão e no corte continua zerado; só o risco de infecção sobe. Sem curativo o risco por instante do arranhão é metade do sujo, mas a ferida fica aberta 15× mais tempo e tirando vida. Sem outro limpo à mão, deixar o sujo é melhor que ficar sem",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): BodyPart.DamageUpdate (cura e dano testam só bandaged(), não getBandageLife; arranhão 0,00015 contra 0,00001; corte 0,00005 contra 0,000001; sorteio 5.000 contra 10.000)",
+   "eps": []
   },
   "med-tala": {
    "texto": "Com tala a fratura cura 5 × (Primeiros Socorros + 1) vezes mais rápido: 5× no nível 0, 30× no nível 5, 55× no nível 10. Cataplasma de Confrei soma e dobra a cura sem tala. Gravidade da fratura (Grave acima de 50, Moderado acima de 20) só aparece no painel com nível 7+",
