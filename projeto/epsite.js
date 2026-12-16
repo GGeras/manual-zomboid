@@ -221,7 +221,7 @@ const SAQUES = () => { const t = linha(); return [t.f16 + 8, t.f18]; };
 const giro = f => { for (const [a, d, r, v] of linha().GIROS) { const u = (f - a) / d; if (u >= 0 && u <= 1) return { u, d, a, r, v }; } return null; };
 const roupa = f => { let r = 'normal'; for (const [a, d, ro] of [...linha().GIROS].sort((x, y) => x[0] - y[0])) if (f >= a + d * .5) r = ro; return r; };
 const ryS = f => { const t = linha();
-  let r = Math.PI / 2 * (sm((f - t.encara) / 6) - sm(f - t.pop + 1) + sm((f - t.vira) / 4) - sm((f - t.chap3) / 8));   // zumbi → câmera (pose) → zumbi (PÃ) → câmera
+  let r = Math.PI / 2 * (sm((f - t.encara) / 9) - sm((f - t.pop + 3) / 5) + sm((f - t.vira) / 7) - sm((f - t.chap3) / 8));   // zumbi → câmera (pose) → zumbi (PÃ) → câmera
   { const al = alcance(f); if (al.mao === 'perto') r += -.75 * al.w; }                                                                         // vira 3/4 para o telão quando o braço estica
   r += .5 * (sm((f - t.f15 - 4) / 8) - sm((f - t.f15 - 48) / 10));                                  // olha o zumbi "amigo"
   r += 1.1 * (sm((f - t.bravo) / 5) - sm((f - t.olhaCam) / 6));                                       // vira BRAVO pro zumbi, depois pra câmera
@@ -239,7 +239,7 @@ const corpoS = f => { const t = linha(); let sy = 1, dy = 0;
     if (q >= 12) sy += mola(q - 12, -.16, .8, 5); }
   { const g = giro(f); if (g) { sy += (g.v > 2 ? .22 : .12) * sino(g.u) + .06 * Math.sin(f * 1.7) * sino(g.u); dy += (g.v > 2 ? .35 : .18) * sino(g.u); } }
   if (f < 14) { sy += mola(f, .2, 1.2, 5); dy += .1 * sino(f / 8); }   // rascunho 9 (gancho): já entra pulando pra cima da câmera
-  { const q = f - t.pop; if (q >= 0 && q < 30) { sy += mola(q, .28, 1.1, 5); dy += .12 * sino(q / 7); } }       // PÓ: surge esticado e assenta
+  { const q = f - t.pop; if (q >= 0 && q < 30) { sy += mola(q, .18, .9, 7); dy += .08 * sino(q / 9); } }       // PÓ: surge esticado e assenta
   { const q = f - t.bate; if (q >= -6 && q < 0) sy -= .1 * sino((q + 6) / 6); }                                 // antecipação da marretada
   { const q = f - t.contato; if (q >= 0) sy += mola(q, -.1, 1.3, 4); }
   { const q = f - t.f20; if (q >= 0 && q < 90) sy += .05 * Math.sin(q * 1.9) * Math.exp(-q / 40); }
@@ -263,7 +263,7 @@ const alcance = f => { const t = linha(), J = [
     [t.f19 + 6, t.f20 - 3, q => pontoTela(-.5, .52 + .02 * Math.sin(q * .6))],                      // toca "sugerir tierlist"
     [t.f21 + 18, t.f22 - 10, q => pontoTela(0, lerp(-.3, .3, sm(q / 55)))]];                         // rola os guias
   for (const [a, b, alvo] of J) if (f >= a - 8 && f < b + 8) return { w: sm((f - a + 8) / 8) * (1 - sm((f - b) / 8)), alvo: alvo(f - a), mao: 'perto' };
-  if (f >= t.encara + 8 && f < t.gira + 2) return { w: sm((f - t.encara - 8) / 5) * (1 - sm((f - t.gira + 6) / 6)), alvo: wp(ZB.pz.bones.Bip01_Head).add(V(-.14, -.05, 0)), mao: 'zumbi' };   // dedo no nariz
+  if (f >= t.encara + 8 && f < t.gira + 2) return { w: sm((f - t.encara - 8) / 9) * (1 - sm((f - t.gira + 8) / 8)), alvo: wp(ZB.pz.bones.Bip01_Head).add(V(-.14, -.05, 0)), mao: 'zumbi' };   // rascunho 12: entra e sai mais devagar   // dedo no nariz
   if (f >= t.soco && f < t.lente + 26) { const q = f - t.soco, ida = clamp(q / 9); return { w: ida * ida * ida * (1 - sm((f - t.lente - 16) / 10)), alvo: CAM_POS.clone().lerp(cabeca(), .3), mao: 'longe' }; }   // soco: acelera até a lente
   if (f >= t.olhaCam && f < t.solta + 6) { const P = persiana(f); return { w: sm((f - t.olhaCam) / 8) * (1 - sm((f - t.solta) / 6)), alvo: P.mao, mao: 'longe' }; }   // pega a borda da vinheta
   return { w: 0 }; };
@@ -435,7 +435,7 @@ S.posClip = h => { const f = FR; for (const n of ['R_UpperArm', 'L_UpperArm', 'R
     alinhaW(Fo, ph0.clone().sub(pf0).normalize(), pf0.clone().sub(pu0).normalize()); refaz(h);
     const ph1 = wp(Ha); alinhaW(Ua, ph1.sub(pu0).normalize(), al.alvo.clone().sub(pu0).normalize());
     Ua.quaternion.copy(q0.slerp(Ua.quaternion, al.w)); Fo.quaternion.copy(q1.slerp(Fo.quaternion, al.w));
-    const k = al.mao === 'zumbi' ? 1 : lerp(1, Math.max(1, al.alvo.distanceTo(pu0) / l0), al.w), ext = clamp((k - 1) / 1.2);   // rascunho 8 (00:18): aponta o zumbi sem esticar
+    const k = al.mao === 'zumbi' ? lerp(1, Math.min(1, Math.max(.55, (al.alvo.distanceTo(pu0) - .3) / l0)), al.w) : lerp(1, Math.max(1, al.alvo.distanceTo(pu0) / l0), al.w), ext = clamp((k - 1) / 1.2);   // rascunho 12: no zumbi o braço encolhe (k<1) e o dedo para antes da cabeça   // rascunho 8 (00:18): aponta o zumbi sem esticar
     // rascunho 6 (Jose 16/12: "braço esticado muito feio/fraco"): borracha de desenho — engrossa com o esticão, mão grande na ponta,
     // passa do ponto e volta (mola) e ondula de leve enquanto fica esticado
     const mo = al.mao === 'longe' ? 0 : .07 * Math.sin(f * .7) * ext * al.w;

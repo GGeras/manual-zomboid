@@ -54,11 +54,10 @@ PIT = lambda j: f'asetrate=48000*{(1.0, .95, 1.05, .97, 1.03)[j % 5]},aresample=
 # (arquivo, início em s, volume dB, duração máx em s ou None, início dentro do arquivo, repetir?, filtro?)
 SONS = [('Ambiente e Clima/ambientInsideWind.ogg', 0, -12, END, 0, True)]   # fundo do vazio (grave, baixo)
 SONS += [('Combate/batSwing.wav', 0, -9, None, 0, False, 'asetrate=48000*.6,aresample=48000'),   # gancho: a câmera voa até ele
-         ('Portas e Janelas/thump2.wav', g(9), -7, None, 0, False, 'highpass=f=300'),
-         ('Zumbis/zombierand2.wav', 0, -13, None, 0, False, 'afade=t=out:st=0.6:d=0.4')]   # rascunho 9: rosnado no 1º quadro   # chega no rosto
+         ('Portas e Janelas/thump2.wav', g(9), -7, None, 0, False, 'highpass=f=300')]   # chega no rosto
 SONS += [('Portas e Janelas/thump1.wav', g(C['f16'] + 9), -8, None, 0, False, 'lowpass=f=900'),   # rascunho 11: o bloco do zumbi cai do céu
          ('Combate/batSwing.wav', g(C['f16']), -13, None, 0, False, 'asetrate=48000*.55,aresample=48000')]
-SONS += [('audio/site/opa-meme.mp3', 0, -6, None, 0, False, "volume='1-0.7*min(t/1.4\\,1)':eval=frame")]   # rascunho 11 (Jose): meme no 1º quadro, começa mais alto e abaixa sob a voz
+SONS += [('audio/site/opa-meme.mp3', 0, -6, None, 0, False, "atrim=start=0.5,asetpts=PTS-STARTPTS,volume='1-0.7*min(t/1.2\\,1)':eval=frame")]   # sem o silêncio do arquivo: o 'Opaa' sai no quadro 0   # rascunho 11 (Jose): meme no 1º quadro, começa mais alto e abaixa sob a voz
 SONS += [('Combate/batSwing.wav', g(DESCE + 4), -8, None, 0, False, 'asetrate=48000*.7,aresample=48000'),   # o telão cai do alto
          (TS('apito_desce'), g(DESCE), -12, None, 0, False), (TS('boing'), g(POUSA + 1), -11, None, 0, False),
          ('Jogo B42/object_barricade_metal_place_01.ogg', g(POUSA), -6, None, 0, False),

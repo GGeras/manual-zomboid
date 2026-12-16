@@ -255,6 +255,8 @@ def eventos_v7(P, O):
     # textos de detalhe do plano (rascunho 11, Jose 16/12): frase solta na tela, sem ênfase, opacidade média ("alfa" ASS: 00 opaco → FF invisível)
     for T in P.get('legenda', {}).get('textos') or P.get('legenda', {}).get('forte', {}).get('textos', []):
         _LQ.update(arq='seguisb.ttf', fs=T.get('fs', 46), larg=T.get('larg', 400)); corpo = '\\N'.join(linhas_de(T['texto']))
+        bw, bh = T.get('larg', 400) // 2 + 24, 34 * len(corpo.split('\\N')) + 14   # leve caixa de fundo (rascunho 12)
+        ev.append(linha(2, T['de'], T['ate'], 'A', f"{{\\an7\\pos({T['x']},{T['y']})\\fad(250,250)\\bord0\\shad0\\blur3\\1c&H000000&\\1a&HA8&\\p1}}m {-bw} {-bh} l {bw} {-bh} {bw} {bh} {-bw} {bh}{{\\p0}}"))
         ev.append(linha(3, T['de'], T['ate'], 'A', f"{{\\an5\\pos({T['x']},{T['y']})\\fnSegoe UI Semibold\\fs{T.get('fs', 46)}\\fad(250,250)\\1c&HFFFFFF&\\1a{T.get('alfa', '&H88&')}\\3c&H000000&\\3a&HB0&\\bord2\\shad0}}{corpo}"))
     return ev
 
