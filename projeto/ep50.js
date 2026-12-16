@@ -32,8 +32,9 @@ C.G.children.filter(o => o.userData.tile === CF(74)).forEach(o => { o.visible = 
 const JP = 9.8, ST_P = W(-3, JP);
 const SUP = suporte(C, 'P', -3, JP), SUP_M = suporte(C, 'M', -3, 7.8), SUP_G = suporte(C, 'G', -2.2, 5.1);
 // lenha do pátio (16/12, "metades em direção errada"): o patioAbate põe duas FRENTES lado a lado; a pilha do jogo é fundo (33) + frente (32) em 2 ladrilhos
-C.G.children.filter(o => /^camping_01_3[24]$/.test(o.userData.tile || '') && o.position.x < -3).forEach(o => { o.visible = false; });
-C.junto([['camping_01_33', 0, 0], ['camping_01_32', 0, 1]], -.4, 9.6);
+// (a placa não guarda o nome do sprite: acha pelo material, que é o mesmo para o mesmo desenho)
+for (const n of ['camping_01_32', 'camping_01_34']) { const m = C.placa(n, 0, 0), mt = m.material; C.G.remove(m); C.G.children.filter(o => o.material === mt && o.position.z > 8).forEach(o => { o.visible = false; }); }
+const PILHA = C.junto([['camping_01_33', 0, 0], ['camping_01_32', 0, 1]], -.4, 9.6);
 const CT = W(-2, 7.6);   // centro dos três suportes (enquadramento aberto)
 // suporte dentro de casa (posição em ladrilhos do cômodo)
 const DI = 1.6, DJ = 1.4;
@@ -64,9 +65,9 @@ const na = (i, frag) => 3 + Math.round(window.quando(i, frag) * 30);
 
 // ---------- estados de lugar ----------
 const todos = (v, ...o) => o.forEach(x => { if (x) x.visible = v; });
-const reset = () => { clima('', 0); clarao(0); neve(0, 0, 0, 0); rain(0, 0, 0, 0); todos(false, LAMP, GER); SUP.ver('molhado'); SUP_M.ver(''); SUP_G.ver(''); };
+const reset = () => { clima('', 0); clarao(0); neve(0, 0, 0, 0); rain(0, 0, 0, 0); todos(false, LAMP, GER); SUP.ver('molhado'); SUP_M.ver(''); SUP_G.ver(''); PILHA.visible = false; };
 const FORA = (c = {}) => { reset(); C.show(); KC.hide && KC.hide(); light(c.luz || 'day'); tileLuz(c.tile || '#e6e9ee'); SUP.ver(c.pele || 'molhado');
-  if (c.neve) { clima('neve', .8); neve(P_FORA.x, P_FORA.z, c.f || 0, 1); } if (c.chuva) { clima('chuva', .8); rain(P_FORA.x, P_FORA.z, c.f || 0, 1); } if (c.tres) { SUP_M.ver(c.pele || 'molhado'); SUP_G.ver(c.pele || 'molhado'); } };
+  if (c.neve) { clima('neve', .8); neve(P_FORA.x, P_FORA.z, c.f || 0, 1); } if (c.chuva) { clima('chuva', .8); rain(P_FORA.x, P_FORA.z, c.f || 0, 1); } if (c.tres) { PILHA.visible = true; SUP_M.ver(c.pele || 'molhado'); SUP_G.ver(c.pele || 'molhado'); } };
 let LZ = null;
 const PL = new THREE.PointLight('#ffb35c', 5, 7, 1.6); PL.visible = false; scene.add(PL);   // brilho do lampião (luz do próprio item)
 const DENTRO = (c = {}) => { reset(); C.hide && C.hide(); KC.show && KC.show(); SUP_I.ver(c.pele || 'molhado');
