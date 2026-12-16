@@ -1,4 +1,4 @@
-// EP 51 — Curativo sujo (B42.22) — v1 (15/12/2026, roteiro v4). Roteiro: roteiros/ep51-curativo-sujo.md.
+// EP 51 — Curativo sujo (B42.22) — v2 (16/12/2026, roteiro v4; Bruno: modais cedo, fichas, reações de frente). Roteiro: roteiros/ep51-curativo-sujo.md.
 // Fatos (info-validada): med-dano-ferida, med-curativo-cura, med-curativo-sujo-pior, med-sujo-ou-nada, med-antibiotico, med-esterilizar, med-pano-dura, med-vida-curativo.
 // Lugar: casaDentro (quarto à noite, lampião na cabeceira; cozinha para a água quente). Modais só pelo kit H.modal (Q.bloco): entram na palavra, saem por Q.esconde.
 // Voz provisória: T e END são estimados por caracteres; o previa.bat refaz com a voz. Ícones: Item_Bandage, Item_BandageDirty, Item_Rag, Item_RagDirty, Item_Antibiotics, Item_Pot, Item_Alcohol, Item_Vodka, Item_Whiskey.
@@ -46,9 +46,12 @@ window.EP = {
     { i: 13, a: 'MANDA PRA QUEM', b: 'ARRANCA CURATIVO', col: 'bone', size: 92 },
   ],
   extras(H) {
-    const Q = H.modal, { fr, V, R, A, bloco, esconde } = Q;
+    const Q = H.modal, { fr, V, R, A, B, img, bloco, esconde } = Q;
     const E = window.EP, voz = i => { const d = (i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i]; return Math.max(.5, 1 - (E.pausas[i] || 0) / d); };
-    const na = (i, frag) => { const t = TXT[i]; const p = t.indexOf(frag); if (p < 0) throw new Error('fala ' + i + ' sem "' + frag + '"'); return fr(i, p / t.length * voz(i)); };
+    const na = (i, frag) => { const t = TXT[i]; const p = t.indexOf(frag); if (p < 0) throw new Error('fala ' + i + ' sem "' + frag + '"'); return fr(i, .02 + p / t.length * .28); };   // v2 (Bruno 16/12): tudo entra no primeiro terço do take, na ordem da fala, para dar tempo de ler
+    // fichas ao lado do personagem (ícone do jogo + 2 linhas): informação a mais, entra no começo e sai com a fala seguinte
+    const chip = (i, s, n, l1, l2, cor = B) => { const id = Q.caixa(i, `${img(n, 62)}<div style="margin-top:6px">${l1}</div><div style="margin-top:6px;font:900 30px/1 Inter,sans-serif;color:${cor}">${l2}</div>`,
+      fr(i, .08 + s * .14), `left:28px;top:${600 + s * 205}px;width:250px;padding:10px 6px 12px;border-color:${cor}`); esconde(id, i + 1 < E.T.length ? fr(i + 1, 0) : Math.round(E.END * 30) - 2); };
     const BAND = 'Item_Bandage', SUJA = 'Item_BandageDirty', PANO = 'Item_Rag', PANOS = 'Item_RagDirty', ANTI = 'Item_Antibiotics',
       PANELA = 'Item_Pot', ALC = 'Item_Alcohol', VODKA = 'Item_Vodka', UISQUE = 'Item_Whiskey';
     const XIS = '<svg width="58" height="58" viewBox="0 0 46 46"><path d="M11 11L35 35M35 11L11 35" fill="none" stroke="#e0263f" stroke-width="8" stroke-linecap="round"/></svg>';
@@ -120,5 +123,20 @@ window.EP = {
     const b12 = bloco(12, { n: PANO, titulo: 'REGRA PRÁTICA', cor: V, at: na(12, 'Resumindo') }, [{ frase: 'SÓ TIRE PARA TROCAR ✓', cor: V, at: na(12, 'só tire') }]);
     esconde(b12, fr(13, 0));
     // 13: chamada, sem modal
+    // ---------- fichas (só o que está em info-validada) ----------
+    chip(0, 0, 'Mood_Pained', 'ARRANCOU?', 'É PIOR', R); chip(0, 1, PANELA, 'ÁGUA QUENTE', 'RESOLVE', V);
+    chip(1, 0, 'Status_InjuredMinor', 'MORDIDA', 'PARA ✓', V); chip(1, 1, 'Item_Splint', 'FRATURA', 'SÓ TALA', A);
+    chip(2, 0, 'Status_InjuredMajor', 'MORDIDA', '×20', V); chip(2, 1, 'Status_Bleeding', 'SANGRAMENTO', '×10', V);
+    chip(3, 0, 'Status_InjuredMinor', 'SEM NADA', '×2', A); chip(3, 1, 'Status_InjuredMajor', 'CORTE SUJO', '×3', R);
+    chip(4, 0, 'Item_AlcoholWipes', 'LENÇOS', 'AJUDAM', V); chip(4, 1, 'Mood_Zombified', 'ZUMBI', 'SEM CURA', R);
+    chip(5, 0, 'Mood_Pained', 'VIDA', 'CAINDO', R); chip(5, 1, SUJA, 'COM O SUJO', 'PARADA', V);
+    chip(6, 0, SUJA, 'CURA IGUAL', '✓', V); chip(6, 1, 'Status_InjuredMinor', 'INFECÇÃO', 'SOBE', A);
+    chip(7, 0, PANO, 'PANO', 'LIMPO', B); chip(7, 1, BAND, 'BANDAGEM', 'LIMPA', B);
+    chip(8, 0, PANELA, 'NA ÁGUA', '0,5 L', A); chip(8, 1, ALC, 'NO ÁLCOOL', '0,1 L', A);
+    chip(9, 0, 'Item_WaterBottle', 'PARA LAVAR', '0,5 L', A); chip(9, 1, PANOS, 'SUJO', 'NÃO VAI', R);
+    chip(10, 0, 'Item_Bandaid', 'BAND-AID', 'DURA MENOS', A); chip(10, 1, 'trait_firstaid', '1º SOCORROS', 'DURA MAIS', V);
+    chip(11, 0, 'Status_Bleeding', 'FERIDA FUNDA', 'SUJA JÁ', R); chip(11, 1, BAND, 'PRIMEIRO', 'ESTERILIZE', V);
+    chip(12, 0, PANO, 'PANOS', 'PRONTOS', V); chip(12, 1, PANELA, 'ÁGUA', 'QUENTE', A);
+    chip(13, 0, SUJA, 'ARRANCAR?', 'NÃO', R); chip(13, 1, PANELA, 'ÁGUA QUENTE', 'RISCO 0', V);
   },
 };
