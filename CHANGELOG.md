@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 16/12 especial site rascunho 14: f04 novo, sem som de livro em 00:31, respiro de 0,3 s entre falas e corte de 0,8 s de silêncio depois de f10.
 - 16/12 especial site rascunho 13: dublagem ElevenLabs Jhony Tygas (audio/site/f01–f25.mp3), falas reencaixadas sem sobrepor, Brabo e soco medidos na voz nova; corrige sons de ruído quase mudos (bandpass sem t=h) que viravam apito estourado (00:53).
 - 16/12 especial site rascunho 12: "Opaa" no quadro 0 (sem rosnado), dedo no zumbi para antes da cabeça e transição mais suave (00:18), legenda mais estreita (00:39), caixa leve atrás do meme.
 - 16/12 especial site rascunho 11: bloco do zumbi cai do céu (00:50), megafone de lado (00:51), meme "Baixa a mão monark kkkkjota" (00:57), soco no "dou!", áudio opa-meme no início, legenda com tempo medido por palavra e 1 linha mais curta.

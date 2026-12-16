@@ -90,7 +90,7 @@ SONS += [('Zumbis/zombierand2.wav', g(ZENTRA + 20), -12, None, 0, False),
          ('Zumbis/zombierand2.wav', g(VINH + 6), -20, None, 0, False, 'asetrate=48000*1.25,aresample=48000'),   # o zumbi engole seco
          (TS('persiana'), g(PUXA), -16, None, 0, False), (TS('cai'), g(SOLTA), -18, None, 0, False),        # puxa a vinheta (leve)
          ('Portas e Janelas/thump1.wav', g(FECHA), -20, None, 0, False, 'lowpass=f=700'),
-         ('Jogo B42/player_reading_book_page_flip_01.ogg', g(C['f10'] + 10), -12, None, 0, False),
+         
          ('Personagem/BH_MalePlayer_SubtleSadSigh_01.ogg', g(C['f12'] + 4), -13, None, 0, False),
          ('Personagem/levelup.wav', g(C['f13'] + 64), -15, 0.9, 0, False),                     # 👊 Brabo
          ('Zumbis/zombierand5.wav', g(LEVANTA + 10), -15, None, 0, False, 'lowpass=f=1800'),
