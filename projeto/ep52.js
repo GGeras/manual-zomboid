@@ -29,12 +29,12 @@ obj('e2', 'objeto.trapcage', 22.6, 27.6, 340); obj('e3', 'objeto.trapsnare', 23.
 obj('e4', 'objeto.trapstick', 19.2, 28.2, 30); obj('e5', 'objeto.trapmouse', 20.4, 28.5, 80);
 // mata fechada: bichos vivos junto das armadilhas
 obj('m1', 'objeto.trapbox', 22.9, 29.0, 200); obj('m2', 'objeto.trapcage', 24.6, 30.2, 150); obj('m3', 'objeto.trapsnare', 21.4, 30.6, 100);
-obj('b1', 'animal.rabbit', 22.7, 29.8, 140, { anim: 'animacao.rabbit_idle' }); obj('b2', 'animal.raccoon', 24.3, 29.4, 200, { anim: 'animacao.raccoon_idle' });
-obj('b3', 'animal.mouse', 21.6, 29.7, 120, { anim: 'animacao.mouse_idle' }); obj('b4', 'objeto.deadsquirrel', 23.6, 30.9, 30);
+obj('b1', 'animal.rabbit', 23.0, 29.7, 140, { anim: 'animacao.rabbit_idle' }); obj('b2', 'animal.raccoon', 23.9, 29.0, 200, { anim: 'animacao.raccoon_idle' });
+obj('b3', 'animal.mouse', 22.2, 29.1, 120, { anim: 'animacao.mouse_idle' }); obj('b4', 'objeto.deadsquirrel', 23.6, 30.9, 30);
 // bicho morto na gaiola (fala 8) e coelhos vivos na clareira (fala 9)
 obj('d1', 'animal.rabbit', 18.2, 30.6, 90, { anim: 'animacao.rabbit_dead' }); obj('d2', 'objeto.trapcage', 18.2, 30.6, 90);
-obj('c1', 'animal.rabbit', 14.0, 28.4, 60, { anim: 'animacao.rabbit_eat' }); obj('c2', 'animal.rabbit-cottontail', 15.4, 29.0, 100, { anim: 'animacao.rabbit_idle2' });
-obj('c3', 'animal.rabbit', 14.8, 27.2, 20, { anim: 'animacao.rabbit_idle' });
+obj('c1', 'animal.rabbit', 14.6, 28.0, 60, { anim: 'animacao.rabbit_eat' }); obj('c2', 'animal.rabbit-cottontail', 15.6, 28.9, 100, { anim: 'animacao.rabbit_idle2' });
+obj('c3', 'animal.rabbit', 14.9, 27.1, 20, { anim: 'animacao.rabbit_idle' });
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const W = (i, j, y = 0) => new THREE.Vector3(X0 + .5 + i, y, Z0 + .5 + j);   // ladrilho → mundo (igual ao cena.js)
 const ITEM = Object.fromEntries(CENA.objetos.map(o => [o.uid, o.item.split('.')[1]]));
@@ -47,7 +47,7 @@ const sombras = g => g.traverse(m => { if (BOLA(m)) { m.visible = false; return;
 sombras(MAPA.C.G); sombras(S.g);
 
 // escala real: o catálogo monta malha de item em 1,94×; cada objeto fica com o MAIOR LADO em metros reais
-const TAM = { trapbox: .5, trapcage: .55, trapsnare: .4, trapstick: .45, trapmouse: .2, carrots_ground: .22, deadsquirrel: .3 };
+const TAM = { trapbox: .75, trapcage: .8, trapsnare: .6, trapstick: .65, trapmouse: .3, carrots_ground: .22, deadsquirrel: .3 };
 { const v = new THREE.Vector3(), cx = new THREE.Box3();
   MAPA.C.G.children.forEach(o => { const t = TAM[ITEM[o.userData.uid]]; if (!t || o.userData.esc52) return; o.userData.esc52 = 1;
     const r = o.rotation.clone(); o.rotation.set(0, 0, 0); o.updateMatrixWorld(true); cx.setFromObject(o).getSize(v); o.rotation.copy(r);
@@ -117,11 +117,11 @@ const TOMADAS = [
   // 6 62% — ele levanta e fica olhando a armadilha vazia; a câmera abre devagar
   (lf, f, len, c) => { manha(f); so('e1'); ele(AGACHA, para(AGACHA, TRAP), 's_idle', f, { mix: mix('s_lootlow', f * .8, lf / 12) }); ZOOM(c, W(20.7, 26.1), 6.5, W(21.4, 25.6), 9, lf, len); },
   // 7 pode vir vivo — mata fechada: coelho, guaxinim e rato vivos junto das armadilhas, o esquilo morto; câmera baixa na altura dos bichos
-  (lf, f, len, c) => { manha(f, .4); so('mata'); sem(); ZOOM(c, W(23.6, 29.9), 7, W(22.9, 29.8), 5.6, lf, len); },
+  (lf, f, len, c) => { manha(f, .4); so('mata'); sem(); ZOOM(c, W(23.6, 29.8), 5.6, W(23.0, 29.5), 4.4, lf, len); },
   // 8 fome e sede — corte em "demorou": ele agachado junto da gaiola com o coelho morto; a câmera chega
-  (lf, f, len, c) => { manha(f, .8); so('morto'); ele(AGAIOLA, para(AGAIOLA, GAIOLA), 's_lootlow', f * .8); ZOOM(c, W(18.5, 30.3), 8, W(17.7, 30.2), 6, lf, len); },
+  (lf, f, len, c) => { manha(f, .8); so('morto'); ele(AGAIOLA, para(AGAIOLA, GAIOLA), 's_lootlow', f * .8); ZOOM(c, W(18.5, 30.3), 7, W(17.7, 30.2), 5.4, lf, len); },
   // 9 filhotes — coelhos vivos comendo na clareira; ele observa (sem ação: os coelhos são o assunto)
-  (lf, f, len, c) => { manha(f); so('clareira'); ele(ACOELHOS, para(ACOELHOS, CLAREIRA), 's_idle', f); ZOOM(c, W(16.5, 28.2), 9.5, W(15.9, 28.9), 7.5, lf, len); },
+  (lf, f, len, c) => { manha(f); so('clareira'); ele(ACOELHOS, para(ACOELHOS, CLAREIRA), 's_idle', f); ZOOM(c, W(16.2, 28.6), 6.5, W(15.3, 28.3), 5.0, lf, len); },
   // 10 isca nova — corte: agacha do outro lado e repõe a cenoura (a cenoura volta pelo corte)
   (lf, f, len, c) => { manha(f); so('e1', 'e1c'); ele(OUTRO, para(OUTRO, TRAP), 's_lootlow', f * .8); ZOOM(c, W(21.9, 27.6), 7.5, W(21.5, 27.0), 6.3, lf, len); },
   // 11 resumindo — sai andando pela trilha; de cima, acompanha
