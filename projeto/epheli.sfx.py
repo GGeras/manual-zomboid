@@ -33,8 +33,17 @@ import subprocess, os, re, json, math
 PLANO = json.load(open('epheli.plano.json', encoding='utf-8'))
 S = 'assets/sfx/'
 F = 30
-T = [p['t'] for p in PLANO['planos']]
-END = (round((PLANO['fim'] + .3) * F) + 24) / F
+# v20 (Bruno 15/12, revisão para imersão e tensão): a MONTAGEM nova escolhe trechos do mundo (plano.w). Os efeitos continuam no TEMPO DO
+# MUNDO (os tempos abaixo, a mesma linha do tempo do epheli.js); no fim cada trecho é levado para o seu lugar no vídeo (REMAP, emendas de 20 ms).
+# Voz e música ficam no tempo do VÍDEO (plano.falas[].t e vid()). T = os cortes da v19, só como âncoras do mundo.
+T = [0, 4.4, 7.0, 9.2, 11.6, 12.8, 15.0, 18.4, 20.0, 21.8, 26.8, 29.8, 31.0, 32.4, 33.8, 35.2, 37.3, 38.2, 40.8, 43.0, 43.6, 45.8, 47.7, 50.5]
+FIM_MUNDO = 57.95
+PV = PLANO['planos']
+for i, p in enumerate(PV): p.setdefault('w', PV[i - 1]['w'] - PV[i - 1]['t'] + p['t'] if i else p['t'])
+def vid(w):   # tempo do mundo -> tempo do vídeo (pelo plano que mostra esse trecho; o último que começa antes)
+    q = [p for p in PV if p['w'] <= w + 1e-6][-1]; return w - q['w'] + q['t']
+END_V = (round((PLANO['fim'] + .3) * F) + 24) / F
+END = max(END_V, (round((FIM_MUNDO + .3) * F) + 24) / F)
 c = lambda t: round(t + .2, 3)   # o corte do vídeo cai 0,2 s depois do t do plano (pos.py): o som muda no mesmo quadro
 CT = [c(t) for t in T]
 # 0 abertura, 1 chamas, 2 o mapa, 3 rosto, 4 por trás de longe, 5 levanta, 6 1ª pessoa, 7 travado (de baixo), 8 câmera da cabana, 9 helicóptero,
@@ -87,8 +96,16 @@ som('natureza', 'Ambiente e Clima/PZ_Owl_02.wav', 16.6, -37, pan=-.5, lp=2800, t
 som('natureza', 'Ambiente e Clima/PZ_WolfHowl_03.wav', CT[10] + 1.2, -40, pan=.7, lp=1800)    # depois do helicóptero: longe, e a mata fica quieta
 # tensão: o mato mexe à esquerda (30,55), atrás à direita (32,05 e um 2º arbusto logo depois), um galho estala longe perto da trilha (34,25)
 som('natureza', 'Agricultura e Pesca/bushes2.ogg', 30.55 - .6, -27, pan=-.7)
-som('natureza', 'Agricultura e Pesca/bushes1.ogg', 32.05 - .6, -29, pan=.55, lp=3600)
-som('natureza', 'Agricultura e Pesca/bushes3.ogg', 32.5 - .4, -33, pan=.35, lp=2600, tom=.94)
+# v20 o susto falso: o mato de trás EXPLODE e um cervo atravessa a clareira a 2 m dele (sons do jogo: bufo de cervo assustado, cascos na grama)
+som('natureza', 'Agricultura e Pesca/bushes1.ogg', 31.95 - .35, -21, pan=.5)
+som('natureza', 'Agricultura e Pesca/bushes3.ogg', 32.1 - .3, -25, pan=.35, tom=.92)
+som('natureza', 'Jogo B42/animal_buck_vocal_stressed_02.ogg', 31.98, -20, pan=.4)
+CASCOS = [f'Jogo B42/animal_hooves_large_run_grass_0{k}.ogg' for k in range(1, 7)]
+varia('natureza', CASCOS, [32.0 + k * .27 for k in range(7)], -24, pan=lambda k: .45 - k * .17, sd=1, tv=.04)
+som('natureza', 'Agricultura e Pesca/bushes2.ogg', 33.75 - .4, -31, pan=-.65, lp=3000)          # some na mata do outro lado
+som('natureza', 'Jogo B42/world_ext_forest_os_creak_branch_03.ogg', 29.2, -36, pan=-.5, lp=3000)  # o silêncio: a mata range
+som('natureza', 'Jogo B42/wildlife_bird_owl_great_horn_03.ogg', 6.8, -36, pan=-.45, lp=3500)
+som('natureza', 'Jogo B42/world_ext_wildlife_mammal_red_fox_howl_distant_05.ogg', 27.6, -40, pan=.6, lp=2400)
 som('natureza', 'Casa e Construcao/PZ_WoodSnap.wav', 34.25, -34, pan=-.35, lp=2400, tom=.85)  # um passo num galho, longe: é o 1º zumbi
 som('natureza', 'Agricultura e Pesca/bushes1.ogg', 34.45 - .6, -35, pan=-.35, lp=2000, tom=.9)
 
@@ -117,7 +134,9 @@ som('personagem', 'Personagem/male_heavybreathpanic.wav', 18.9, -33, 2.2, lp=260
 som('personagem', 'Personagem/BH_MalePlayer_FreezingShivers_01.ogg', 21.2, -34, 2.6, lp=3000)       # se encolhe sob o rotor
 som('personagem', 'Personagem/BH_MalePlayer_FreezingShivers_02.ogg', 25.9, -31, 2.4)                # levanta tremendo quando o barulho vai embora
 som('personagem', 'Personagem/male_heavybreathpanic.wav', 30.62, -33, .5, ss=.85, lp=3200, fo=.2)       # v11: o mato mexe: puxa o ar de uma vez
-som('personagem', 'Personagem/BH_MalePlayer_FreezingShivers_01.ogg', 31.25, -35, 2.2, ss=.4, lp=2600)    # v11: no rosto, a respiração presa e tremida (antes: o mesmo pânico de sempre)
+som('personagem', 'Personagem/BH_MalePlayer_FreezingShivers_01.ogg', 31.05, -35, .85, ss=.4, lp=2600, fo=.2)    # v11: no rosto, a respiração presa e tremida (antes: o mesmo pânico de sempre)
+som('personagem', 'Personagem/male_heavybreathpanic.wav', 32.0, -30, .45, ss=.85, lp=3600, fo=.15)        # v20: o susto (o cervo): o ar entra de uma vez
+som('personagem', 'Personagem/male_outofbreath_01.wav', 33.15, -36, 1.1, ss=.3, lp=2600, fi=.1, fo=.5)    # v20: o alívio, o ar sai devagar
 varia('personagem', GRAMA, [31.37, 31.67], -35, sd=7, lp=3500)                                        # vira para o 1º barulho (medidos)
 varia('personagem', GRAMA, [32.87, 33.2, 33.47, 33.93], -36, sd=9, lp=3500)                           # vira para o de trás (medidos)
 varia('personagem', GRAMA, [36.27, 36.57, 36.83, 37.3], -35, sd=12, lp=3500)                          # vira para a trilha (medidos)
@@ -190,7 +209,7 @@ def _lufs(p, t=None, ss=0):
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
 GV = {a: (-19 if VOZ[a] == 'a' else -20.5) - _lufs(f'out/heli-voz/{a}.wav') for a, *_ in FALAS}   # v10: as duas vozes a 1,5 LU (canal: ±2)
 GRITOS = {'a3', 'a4', 'a5'}
-FIM, FIM_D = (round((T[-1] + .3) * F) - 3 + round((PLANO['fim'] - T[-1]) * F) - 45 + 6) / F, 1.4   # fecha junto com o preto do último plano
+FIM, FIM_D = (round((PV[-1]['t'] + .3) * F) - 3 + round((PLANO['fim'] - PV[-1]['t']) * F) - 45 + 6) / F, 1.4   # fecha junto com o preto do último plano
 
 ins, fil, grupos = [], [], {g: [] for g in IMPORTANCIA}
 for k, (g, f, t, db, d, ss, rep, pn, lp, hp, tom, fi, fo) in enumerate(SONS):
@@ -218,9 +237,10 @@ for g, rot in grupos.items():
                (',aecho=0.8:0.6:140|310:0.22|0.12' if g == 'zumbi' else '') + f'[g_{g}]')   # zumbis: a reverberação da mata (vêm de longe)
 fil.append(''.join(f'[g_{g}]' for g in grupos) + f'amix=inputs={len(grupos)}:normalize=0,acompressor=threshold=-18dB:ratio=2:attack=20:release=400:makeup=1[s0]')
 # ---- música do jogo em blocos (arquivo, de, até, início no arquivo, entrada s, saída s, ganho relativo dB) ----
-MUSICA = [('alone', 0, 21.2, 3.0, .8, 2.2, 0),                     # a espera: a solidão; sai sob o rotor que chega
-          ('wwl_tense', 36.2, CT[23] + .6, 3.5, 2.5, 1.4, 0),      # acha o 1º zumbi: entra baixo e cresce sozinha até a corrida
-          ('the_horde', CT[23] - .3, END, 4.0, 1.2, 0, 1.5)]        # o final: as hordas
+# v20: no tempo do vídeo; nada de música do rotor até o alívio do cervo (o silêncio é a tensão); a tensa entra no que o cervo fugia
+MUSICA = [('alone', 0, vid(20.6), 3.0, .8, 2.2, 0),                # a espera: a solidão; sai sob o rotor que chega
+          ('wwl_tense', vid(34.3), vid(T[23]) + .8, 3.5, 3.0, 1.4, 0),   # o galho estala: entra baixo e cresce sozinha até a corrida
+          ('the_horde', vid(T[23]) - .1, END_V, 4.0, 1.2, 0, 1.5)]   # o final: as hordas
 im0 = ns + 1
 for j, (m, a, b, ss, fi, fo, gd) in enumerate(MUSICA):
     ins += ['-i', f'assets/music/{m}.ogg']
@@ -241,7 +261,16 @@ for j, (a, t0, _) in enumerate(FALAS):
     else:   # a voz na cabeça: colada no ouvido, um pouco mais grave
         fil.append(f'{src},asetrate=48000*0.975,aresample=48000,atempo=1.0256,lowpass=f=7200,aecho=0.8:0.55:45|110:0.2|0.12,adelay={ms}|{ms},aresample=async=1:first_pts=0[v{j}]')
 fil.append(''.join(f'[v{j}]' for j in range(len(FALAS))) + f'amix=inputs={len(FALAS)}:normalize=0,apad=whole_dur={END},atrim=0:{END},volume=GVZ_dB,asplit=3[v][vk][vm]')
-fil.append('[s0][vk]sidechaincompress=threshold=0.04:ratio=3:attack=30:release=450:makeup=1[s]')        # os efeitos abaixam sob a voz
+SEGS = []   # (início no vídeo, início no mundo, duração): planos seguidos com o mesmo deslocamento viram um trecho só
+for i, p in enumerate(PV):
+    a = 0 if i == 0 else p['t'] + .2; b = PV[i + 1]['t'] + .2 if i + 1 < len(PV) else END_V; dw = p['w'] - p['t']
+    if SEGS and abs(SEGS[-1][1] - SEGS[-1][0] - dw) < 1e-6: SEGS[-1][2] = b - SEGS[-1][0]
+    else: SEGS.append([a, a + dw, b - a])
+fil.append('[s0]asplit=%d%s' % (len(SEGS), ''.join(f'[sg{j}]' for j in range(len(SEGS)))))
+for j, (a, w, d) in enumerate(SEGS):
+    fil.append(f'[sg{j}]atrim=start={w:.4f}:end={w + d:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st={max(0, d - .02):.4f}:d=0.02[sh{j}]')
+fil.append(''.join(f'[sh{j}]' for j in range(len(SEGS))) + f'concat=n={len(SEGS)}:v=0:a=1,apad=whole_dur={END},atrim=0:{END}[s0v]')
+fil.append('[s0v][vk]sidechaincompress=threshold=0.04:ratio=3:attack=30:release=450:makeup=1[s]')        # os efeitos abaixam sob a voz
 fil.append('[mraw][vm]sidechaincompress=threshold=0.02:ratio=4:attack=60:release=700:makeup=1[m]')     # a música abaixa mais sob a voz
 os.makedirs('out', exist_ok=True)
 FILTRO = 'out/heli-filtro.txt'
@@ -266,6 +295,6 @@ for _ in range(4):
     if abs(ga1 - ga) < .2: ga = ga1; break
     ga = ga1
 MUS_TMP = 'out/heli-mus.wav'; mix(MUS_TMP, f'[v]anullsink;[s]anullsink;[m]volume={GM + ga:.2f}dB[o]'); LM = _lufs(MUS_TMP); os.remove(MUS_TMP)
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', TMP, '-af', f'volume={ga:.2f}dB,alimiter=limit=0.66:attack=2:release=50:level=disabled', '-ar', '48000', 'out/heli-sfx.wav'], check=True)
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', TMP, '-af', f'volume={ga:.2f}dB,alimiter=limit=0.66:attack=2:release=50:level=disabled', '-t', f'{END_V:.3f}', '-ar', '48000', 'out/heli-sfx.wav'], check=True)
 os.remove(TMP); os.remove(FILTRO); json.dump(NIV, open(CACHE, 'w', encoding='utf-8'), indent=0)
 print(f'ok: out/heli-sfx.wav ({END:.1f} s; {ns} sons em {len(grupos)} grupos; voz {GVZ:+.1f} dB; música {GM:+.1f} dB; mix {I:.1f} LUFS -> ganho {ga:+.1f} dB; música no vídeo {LM:.1f} LUFS)')

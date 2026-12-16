@@ -554,9 +554,26 @@ let ESCURO = false; const escurece = () => { if (ESCURO) return; ESCURO = true; 
 const S_MATS = []; S.g.traverse(m => { if (m.isMesh && m.material) [].concat(m.material).forEach(mt => { if (mt.color && !S_MATS.includes(mt)) { mt.userData.c0 = mt.color.clone(); S_MATS.push(mt); } }); });
 const pertoDoFogo = f => { const d = Math.hypot(S.g.position.x - FOGO.x, S.g.position.z - FOGO.z), k = 1 - .45 * (1 - sm((d - .9) / 1.8)) * vivo(f);   // v17: até 45% (com 30% o colete e as mãos ainda estouravam aos 00:05)
   S_MATS.forEach(mt => mt.color.copy(mt.userData.c0).multiplyScalar(k)); };
+// v20 (Bruno 15/12: "imersão, tensão, susto, alívio e mais medo"): o susto falso. O mato de trás (R2) explode e é um CERVO (animal.deer do
+// catálogo, malha e clipe deer_run do jogo) fugindo pela clareira, a 2 m dele, para o outro lado da mata: alívio curto. Ele fugia de alguma coisa
+// (o galho que estala perto da trilha logo depois é o 1º zumbi). Tempos no mundo (s): sai às 31,95 e some na mata às ~33,6.
+const CERVO_T0 = Q(31.95), CERVO_V = 7.6 / 30;   // m por quadro (corrida de cervo, ~27 km/h)
+const CERVO = PZ.animalPZ('A_deer', 1.94 * .65); scene.add(CERVO); CERVO.visible = false;
+CERVO.traverse(m => { if (m.isMesh) { m.castShadow = true; if (m.material) { m.material = m.material.clone(); m.material.emissive?.set('#000000'); } } });
+// o cervo cruza o primeiro plano da câmera do susto (marco 'clareira'): a 2 m da lente, entre ela e ele, saindo do lado do mato de trás (R2)
+const CERVO_P = (window.PLANO.planos.find(p => p.marco === 'clareira' && p.angulo != null) || { angulo: R2 }), CERVO_U = { x: Math.sin(CERVO_P.angulo), z: Math.cos(CERVO_P.angulo) };
+const CERVO_D = Math.max(1.6, (Array.isArray(CERVO_P.dist) ? CERVO_P.dist[0] : CERVO_P.dist || 4) - 2.0), CERVO_N0 = { x: -CERVO_U.z, z: CERVO_U.x };
+const CERVO_S = Math.sign(CERVO_N0.x * Math.sin(R2) + CERVO_N0.z * Math.cos(R2)) || 1, CERVO_N = { x: CERVO_N0.x * CERVO_S, z: CERVO_N0.z * CERVO_S };
+const CERVO_A = { x: CLAREIRA.x + CERVO_U.x * CERVO_D + CERVO_N.x * 6.5, z: CLAREIRA.z + CERVO_U.z * CERVO_D + CERVO_N.z * 6.5 };
+const CERVO_B = { x: CLAREIRA.x + CERVO_U.x * (CERVO_D + 1.2) - CERVO_N.x * 8, z: CLAREIRA.z + CERVO_U.z * (CERVO_D + 1.2) - CERVO_N.z * 8 };
+const CERVO_L = Math.hypot(CERVO_B.x - CERVO_A.x, CERVO_B.z - CERVO_A.z), CERVO_RY = Math.atan2(CERVO_B.x - CERVO_A.x, CERVO_B.z - CERVO_A.z);
+const CERVO_FIM = CERVO_T0 + CERVO_L / CERVO_V;
+const cervo = f => { const d = (f - CERVO_T0) * CERVO_V; CERVO.visible = f >= CERVO_T0 - 1 && f <= CERVO_FIM + 2; if (!CERVO.visible) return;
+  const u = Math.max(0, d) / CERVO_L;
+  CERVO.position.set(CERVO_A.x + (CERVO_B.x - CERVO_A.x) * u, 0, CERVO_A.z + (CERVO_B.z - CERVO_A.z) * u); CERVO.rotation.y = CERVO_RY + Math.PI; PZ.animalClip(CERVO, 'deer_run', Math.max(0, f - CERVO_T0) * 1.15 + 3, true); };
 const mundo = f => { FM = f; AJUSTA = false; escurece(); const K = vivo(f); luz(f, K); MAPA.atualizar(f); porta(f); fire(FOGO.x, FOGO.z, f, { k: 1.1 * K }); FIRE.children.forEach(m => { if (m.isSprite) m.visible = false; }); chamas(f, K);
   const p = posS(f); pose(S, { x: p.x, z: p.z, ry: ryS(f), clip: clipS(f) }); S.olhar = 0; S.g.visible = true; pertoDoFogo(f);
-  if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; PZ.apoiar(S, 0); semCabeca(false); planta(f); AJUSTA = true; PZ.sync(S); balde(f); agua(f); faiscas(f); vapor(f);
+  if (S.bat) S.bat.visible = false; if (S.hammer) S.hammer.visible = false; PZ.apoiar(S, 0); semCabeca(false); planta(f); AJUSTA = true; PZ.sync(S); balde(f); agua(f); faiscas(f); vapor(f); cervo(f);
   ZS.forEach((z, k) => { const q = naZ(k, f), pz = k < VIG.length ? q.d : q.d + k * 3;
     pose(z, { x: q.x, z: q.z, ry: q.ry, clip: q.anda ? [ZCLIP[k % 3], pz / ZPASSO[k % 3] + k * 7, true] : ['z_idle', f * .6 + k * 5, true] }); PZ.apoiar(z, 0); z.g.visible = k === 0 ? f >= VIG[0].t0 : f >= APARECE && !q.fora; });   // v7: o 1º já anda no fundo da mata (longe, no escuro) enquanto o mato mexe
   { const k = f >= Q(36.2) && f < Q(38.2) ? 1 : 0; ZS[0].g.traverse(m => { if (m.isMesh && m.material) { const mt = m.material; if (!mt.userData.cor0) mt.userData.cor0 = mt.color.clone(); mt.color.copy(mt.userData.cor0).multiplyScalar(1 - .86 * k); } }); }   // v6: no plano por cima do ombro dele o 1º zumbi é só a silhueta escura contra a neblina
@@ -648,7 +665,11 @@ const CAM = criarCameras({ mundo: f => { FQ = f; return mundo(f); }, olhar, cabe
   for (const k in med) if (A[k] != null && Math.abs(med[k] / 30 - A[k]) > 1 / 30) console.error(`plano.acao.${k} = ${A[k]} s, mas a animação dá ${(med[k] / 30).toFixed(2)} s: atualizar o epheli.plano.json`); }
 const TAKES = takesDoPlano(window.PLANO, CAM, { preto: v => { PRETO.style.opacity = v; } });
 const PL = window.PLANO.planos, UNIAO = {};
-run(TAKES.map((fn, i) => (lf, f, len, c) => { FQ = f; OCULTAS = ocultasDo(i, fn, f - lf, len, c); FQ = f; if (i < TAKES.length - 1) PRETO.style.opacity = 0;
+// v20 edição (Bruno 15/12: duração de cada take pensada para imersão): cada plano aponta para um trecho do TEMPO DO MUNDO (plano.w, s;
+// sem w = continua do plano anterior). O mundo é a mesma linha do tempo contínua; a montagem escolhe o que entra e quanto dura.
+const DW = []; PL.forEach((p, i) => { DW[i] = p.w != null ? Math.round((p.w - p.t) * 30) : (i ? DW[i - 1] : 0); }); window.__DW = DW;
+const fM = (i, f) => f + DW[i];
+run(TAKES.map((fn, i) => (lf, fv, len, c) => { const f = fM(i, fv); FQ = f; OCULTAS = ocultasDo(i, fn, f - lf, len, c); FQ = f; if (i < TAKES.length - 1) PRETO.style.opacity = 0;
   const n = PL[i].funde; if (n && i > 0 && lf < n) { const lp = Math.round((PL[i].t - PL[i - 1].t) * 30);
     const ant = ocultasDo(i - 1, TAKES[i - 1], f - lf - lp, lp, c); FQ = f; OCULTAS = UNIAO[i] || (UNIAO[i] = new Set([...ant, ...OCULTAS])); CAPTURA = {};   // o mato escondido pelos dois planos (nada aparece do nada)
     TAKES[i - 1](lp, f, lp, c); const cap = CAPTURA; CAPTURA = null; FUNDE = { ...cap, s: sm(lf / n) }; }

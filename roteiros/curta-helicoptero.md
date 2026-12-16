@@ -8,13 +8,28 @@ camera: cinematografica (longe, marco, 3ª pessoa, 1ª pessoa, olhos do zumbi, p
 fatos: []
 abertura: nenhuma (curta 3D: logo no fim)
 luz: noite; exterior; fonte dominante = fogueira (até 00:47), depois a lua (céu noite-lua do ceu.js)
-acao: apagar a fogueira com o balde d'água (s_dig do jogo + balde cheio Bucket_Ground_Fluid)
+acao: apagar a fogueira com o balde d'água (s_dig do jogo + balde cheio Bucket_Ground_Fluid); v20: o cervo do catálogo (animal.deer, clipe deer_run) cruza a clareira no susto falso
 destaque: sem modal (curta); a virada é visual: a fogueira apagando e as hordas chegando (00:46–00:58)
-variacoes: nenhuma: curta de história, sem explicação de item (os elementos do acampamento são do catálogo e fixos)
+variacoes: nenhuma: curta de história, sem explicação de item (os elementos do acampamento são do catálogo e fixos); v20: animal.deer + sons do jogo (bufo de cervo, cascos na grama, galho rangendo, coruja, raposa)
 legenda: linha (v19, padrão de curta: uma linha por vez no tempo da voz)
 ---
 
 # Curta: "Helicóptero"
+
+**v20 (Bruno 15/12: "revisão geral para mais imersão e tensão; câmeras e filtros forçados demais; duração de cada take para o espectador
+se assustar, sentir medo, leve alívio e mais medo"). Fixos: a fala do carro (b2) e a cabana.** Montagem por atos, as mesmas 7 falas gravadas:
+| ato | vídeo | o que o espectador sente | planos |
+|---|---|---|---|
+| 1 imersão | 00:00–00:10 | a mata enorme, um só ponto de luz; espera | do alto descendo devagar (5 s) → de lado no fogo (4 s, "Anoiteceu...") → o mapa |
+| 2 esperança | 00:10–00:28 | um motor: é o carro? não é | rosto ("é o carro?") → levanta → ombro andando, olhos no céu → de frente, travado → pelos olhos do helicóptero → rosto ("vai trazer os mortos") |
+| 3 silêncio | 00:28–00:30.8 | os grilos calam; nada acontece (segura) | olhos dele → close lento no rosto |
+| 4 susto | 00:30.8 | o mato de trás explode | do outro lado da clareira: um **cervo** cruza a frente da lente a 2 m (bufo + cascos do jogo) |
+| 5 alívio | 00:31.8 | ele solta o ar | de lado, o cervo some na mata |
+| 6 mais medo | 00:32.8 | o cervo fugia de alguma coisa | pelos olhos do 1º zumbi, do escuro; um galho estala → olhos dele param no zumbi → contraplano por cima do ombro → medo (lente fecha, tremor) → por trás, saem mais |
+| 7 fuga e virada | 00:41.6–00:56 | ação, depois o vazio | balde → água no fogo → corre para a cabana → a cabana fechada e as hordas; preto |
+Câmeras: saíram a câmera de segurança (lente 86), o contra-plongée rente ao chão e a teleobjetiva de silhueta; 3ª pessoa em 36–45, 1ª pessoa em 66–72, tremor só no plano do medo.
+Filtro por ato (fogueira → céu de lua → tensão → ameaça → lua), não por take. Técnica: cada plano aponta para um trecho do tempo do mundo (`w` no plano);
+o mundo do `epheli.js` é o mesmo, a trilha (`epheli.sfx.py`) monta os efeitos no tempo do mundo e leva cada trecho para o vídeo.
 
 Curta em 3D, ~50 s, skill `cinema-3d`. Arquivos: `projeto/epheli.plano.json` (planos e falas), `epheli.js` (mundo), `epheli.cfg.js` + `epheli.html`, `epheli.sfx.py`.
 Nenhum fato do jogo é dito. Fiel ao jogo: o helicóptero **nunca aparece** (no jogo ele é invisível, só som); o barulho dele puxa os zumbis da região.

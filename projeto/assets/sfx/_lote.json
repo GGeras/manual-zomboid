@@ -1,0 +1,163 @@
+{
+ "Jogo B42/animal_buck_vocal_stressed_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#animal_buck_vocal_stressed_01",
+  "familia": "avulso",
+  "grupo": "animal_buck_vocal_stressed",
+  "dur": 1.97,
+  "canais": 1
+ },
+ "Jogo B42/animal_buck_vocal_stressed_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#animal_buck_vocal_stressed_02",
+  "familia": "avulso",
+  "grupo": "animal_buck_vocal_stressed",
+  "dur": 1.76,
+  "canais": 1
+ },
+ "Jogo B42/animal_buck_vocal_stressed_03.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#animal_buck_vocal_stressed_03",
+  "familia": "avulso",
+  "grupo": "animal_buck_vocal_stressed",
+  "dur": 0.87,
+  "canais": 1
+ },
+ "Jogo B42/animal_buck_vocal_stressed_04.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#animal_buck_vocal_stressed_04",
+  "familia": "avulso",
+  "grupo": "animal_buck_vocal_stressed",
+  "dur": 1.03,
+  "canais": 1
+ },
+ "Jogo B42/animal_buck_vocal_stressed_05.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#animal_buck_vocal_stressed_05",
+  "familia": "avulso",
+  "grupo": "animal_buck_vocal_stressed",
+  "dur": 1.91,
+  "canais": 1
+ },
+ "Jogo B42/animal_hooves_large_run_grass_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#animal_hooves_large_run_grass_01",
+  "familia": "avulso",
+  "grupo": "animal_hooves_large_run_grass",
+  "dur": 0.7,
+  "canais": 1
+ },
+ "Jogo B42/animal_hooves_large_run_grass_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#animal_hooves_large_run_grass_02",
+  "familia": "avulso",
+  "grupo": "animal_hooves_large_run_grass",
+  "dur": 0.6,
+  "canais": 1
+ },
+ "Jogo B42/animal_hooves_large_run_grass_03.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#animal_hooves_large_run_grass_03",
+  "familia": "avulso",
+  "grupo": "animal_hooves_large_run_grass",
+  "dur": 0.6,
+  "canais": 1
+ },
+ "Jogo B42/animal_hooves_large_run_grass_04.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#animal_hooves_large_run_grass_04",
+  "familia": "avulso",
+  "grupo": "animal_hooves_large_run_grass",
+  "dur": 0.6,
+  "canais": 1
+ },
+ "Jogo B42/animal_hooves_large_run_grass_05.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#animal_hooves_large_run_grass_05",
+  "familia": "avulso",
+  "grupo": "animal_hooves_large_run_grass",
+  "dur": 0.6,
+  "canais": 1
+ },
+ "Jogo B42/animal_hooves_large_run_grass_06.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#animal_hooves_large_run_grass_06",
+  "familia": "avulso",
+  "grupo": "animal_hooves_large_run_grass",
+  "dur": 0.6,
+  "canais": 1
+ },
+ "Jogo B42/wildlife_bird_crow_american_single_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#wildlife_bird_crow_american_single_01",
+  "familia": "avulso",
+  "grupo": "wildlife_bird_crow_american_single",
+  "dur": 1.13,
+  "canais": 1
+ },
+ "Jogo B42/wildlife_bird_owl_great_horn_03.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#wildlife_bird_owl_great_horn_03",
+  "familia": "avulso",
+  "grupo": "wildlife_bird_owl_great_horn",
+  "dur": 2.67,
+  "canais": 1
+ },
+ "Jogo B42/world_ext_forest_os_creak_branch_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#world_ext_forest_os_creak_branch_01",
+  "familia": "avulso",
+  "grupo": "world_ext_forest_os_creak_branch",
+  "dur": 2.49,
+  "canais": 1
+ },
+ "Jogo B42/world_ext_forest_os_creak_branch_02.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#world_ext_forest_os_creak_branch_02",
+  "familia": "avulso",
+  "grupo": "world_ext_forest_os_creak_branch",
+  "dur": 1.03,
+  "canais": 1
+ },
+ "Jogo B42/world_ext_forest_os_creak_branch_03.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#world_ext_forest_os_creak_branch_03",
+  "familia": "avulso",
+  "grupo": "world_ext_forest_os_creak_branch",
+  "dur": 2.15,
+  "canais": 1
+ },
+ "Jogo B42/world_ext_forest_os_creak_branch_04.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#world_ext_forest_os_creak_branch_04",
+  "familia": "avulso",
+  "grupo": "world_ext_forest_os_creak_branch",
+  "dur": 1.63,
+  "canais": 1
+ },
+ "Jogo B42/world_ext_forest_os_creak_branch_05.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#world_ext_forest_os_creak_branch_05",
+  "familia": "avulso",
+  "grupo": "world_ext_forest_os_creak_branch",
+  "dur": 3.17,
+  "canais": 1
+ },
+ "Jogo B42/world_ext_forest_os_creak_branch_06.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#world_ext_forest_os_creak_branch_06",
+  "familia": "avulso",
+  "grupo": "world_ext_forest_os_creak_branch",
+  "dur": 2.28,
+  "canais": 1
+ },
+ "Jogo B42/world_ext_forest_os_creak_branch_07.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#world_ext_forest_os_creak_branch_07",
+  "familia": "avulso",
+  "grupo": "world_ext_forest_os_creak_branch",
+  "dur": 1.4,
+  "canais": 1
+ },
+ "Jogo B42/world_ext_forest_os_creak_branch_08.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#world_ext_forest_os_creak_branch_08",
+  "familia": "avulso",
+  "grupo": "world_ext_forest_os_creak_branch",
+  "dur": 0.95,
+  "canais": 1
+ },
+ "Jogo B42/world_ext_wildlife_insects_crickets_chorus_04.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#world_ext_wildlife_insects_crickets_chorus_04",
+  "familia": "avulso",
+  "grupo": "world_ext_wildlife_insects_crickets_chorus",
+  "dur": 63.84,
+  "canais": 1
+ },
+ "Jogo B42/world_ext_wildlife_mammal_red_fox_howl_distant_05.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#world_ext_wildlife_mammal_red_fox_howl_distant_05",
+  "familia": "avulso",
+  "grupo": "world_ext_wildlife_mammal_red_fox_howl_distant",
+  "dur": 2.43,
+  "canais": 2
+ }
+}

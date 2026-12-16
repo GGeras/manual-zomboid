@@ -4,7 +4,7 @@
  "roteiro": "roteiros/curta-helicoptero.md",
  "fps": 24,
  "look": "fogueira",
- "fim": 57.95,
+ "fim": 55.95,
  "acao": {
   "agua0": 46.6,
   "th": 46.84,
@@ -13,7 +13,7 @@
   "fg_alca": 45.29,
   "alca_pe": 45.55
  },
- "nota_acao": "v17 (doc 16, seção 7: tempos de ação num lugar só): segundos do vídeo em que a ação acontece (água sai do balde, 1ª água no fogo, balde no chão, porta bate, mão na alça, alça em pé). O som (epheli.sfx.py) lê daqui; o epheli.js confere agua0/th/fecha com a animação e avisa no console se não baterem.",
+ "nota_acao": "v17 (doc 16, seção 7: tempos de ação num lugar só): segundos do vídeo em que a ação acontece (água sai do balde, 1ª água no fogo, balde no chão, porta bate, mão na alça, alça em pé). O som (epheli.sfx.py) lê daqui; o epheli.js confere agua0/th/fecha com a animação e avisa no console se não baterem. v20: TEMPO DO MUNDO (a montagem leva para o vídeo pelo plano.w).",
  "saida": "heli",
  "html": "epheli.html",
  "trilha": "epheli.sfx.py",
@@ -32,38 +32,36 @@
  "planos": [
   {
    "t": 0,
+   "w": 0,
    "camera": "longe",
    "dist": [
-    42,
-    15
+    34,
+    16
    ],
    "altura": [
-    34,
-    10.5
+    26,
+    9.5
    ],
    "alvoY": 0.5,
+   "lente": 42,
+   "look": "fogueira",
+   "nota": "ATO 1 imersão (5 s, devagar): do alto no ângulo do jogo, a mata fechada no escuro e um só ponto de luz; a câmera desce sem pressa até a fogueira"
+  },
+  {
+   "t": 5.0,
+   "w": 4.4,
+   "camera": "lado",
+   "lado": [
+    2.7,
+    2.1
+   ],
+   "frente": 1.0,
+   "alvoY": 0.55,
+   "sobe": 0.25,
    "lente": 40,
-   "nota": "de cima (como o jogo), a mata fechada no escuro e um só ponto de luz: a fogueira na frente da cabana; a câmera desce até ele",
-   "look": "fogueira"
+   "nota": "de lado, ele sentado no fogo esperando; aproxima devagar enquanto ele pensa no carro"
   },
   {
-   "t": 4.4,
-   "camera": "marco",
-   "marco": "fogo",
-   "dist": [
-    1.55,
-    1.2
-   ],
-   "altura": 0.28,
-   "alvoY": [
-    0.4,
-    0.62
-   ],
-   "lente": 50,
-   "nota": "as chamas em primeiro plano, ele sentado do outro lado do fogo; faíscas subindo"
-  },
-  {
-   "t": 7.0,
    "camera": "marco",
    "marco": "mapa",
    "fixo": true,
@@ -80,141 +78,112 @@
     0.52,
     0.48
    ],
-   "lente": 38,
-   "nota": "v7 (Bruno, 00:07: 'o mapa continua entrando no chão'): o mapa dobrado em cima do banco de tábuas, aceso pelo fogo: a rota da cidade que iam pegar juntos"
+   "lente": 45,
+   "t": 9.0,
+   "w": 7.4,
+   "nota": "o mapa dobrado no banco (a rota que iam pegar juntos): o detalhe que conta a história"
   },
   {
-   "t": 9.2,
+   "t": 10.6,
+   "w": 9.2,
    "camera": "rosto",
    "dist": [
-    1.75,
-    1.5
-   ],
-   "lado": 0.55,
-   "lente": 40,
-   "nota": "o rosto: ele ouve algo longe e, por um instante, tem esperança",
-   "sobe": 0.12,
-   "look": "esperanca"
-  },
-  {
-   "t": 11.6,
-   "camera": "longe",
-   "dist": [
-    6.6,
-    5.4
-   ],
-   "altura": [
-    1.7,
+    1.8,
     1.35
    ],
-   "alvoY": 0.7,
-   "lente": 30,
-   "nota": "por trás dele, de longe e baixo: ele pequeno no fogo, olhando a trilha por onde o carro viria (nenhum zumbi)",
-   "look": "fogueira"
+   "lado": 0.5,
+   "sobe": 0.1,
+   "lente": 44,
+   "nota": "ATO 2 esperança: o rosto; um motor longe e por um instante ele acha que é o carro"
   },
   {
-   "t": 12.8,
+   "t": 13.3,
+   "w": 12.2,
    "camera": "frente",
-   "lado": -1.3,
+   "lado": -1.0,
    "dist": [
-    3.4,
+    3.3,
     2.9
    ],
-   "altura": 1.0,
+   "altura": 0.85,
    "alvoY": [
     0.6,
-    1.25
+    1.3
    ],
    "alvoSobe": [
     0,
     60
    ],
-   "lente": 44,
-   "nota": "ele se levanta devagar olhando o céu: não é o carro v16 (revisão pelo doc 16, 00:13.5: o banco entrava como uma faixa lisa no pé do quadro): câmera do outro lado (lado -1,3). v17 (revisão doc 16, 00:13.3: o banco ainda cortava o pé do quadro como um bloco escuro): câmera a 1 m de altura e mais longe, olhando por cima do banco.",
-   "look": "ceu-lua"
+   "lente": 42,
+   "nota": "levanta devagar olhando o céu: não é o carro"
   },
   {
-   "t": 15.0,
+   "t": 16.1,
+   "w": 15.0,
    "camera": "andando",
    "pitch": [
-    -0.2,
-    0.5
+    -0.25,
+    0.45
    ],
-   "lente": 78,
-   "nota": "1ª pessoa: anda devagar até o meio da clareira, os olhos sobem para as copas",
+   "lente": 72,
    "ombro": [
     0.27,
     0.45
    ],
-   "sobe": 0.04
+   "sobe": 0.04,
+   "look": "ceu-lua",
+   "nota": "por cima do ombro, anda até o meio da clareira; os olhos sobem para o céu entre as copas"
   },
   {
-   "t": 18.4,
+   "t": 18.9,
+   "w": 18.4,
    "camera": "frente",
    "dist": [
-    2.6,
-    2.3
+    2.8,
+    2.5
    ],
-   "lado": 0.4,
-   "altura": 0.12,
+   "lado": 0.5,
+   "altura": 0.45,
    "alvoY": [
-    1.45,
-    1.95
+    1.4,
+    1.8
    ],
-   "lente": 30,
-   "nota": "de baixo para cima (rente ao chão): ele travado em pé olhando o céu, respiração curta; o círculo de copas em volta"
+   "lente": 36,
+   "nota": "de frente, baixo (sem exagero): travado olhando o céu, o rotor chegando; começa a se encolher"
   },
   {
-   "t": 20.0,
-   "camera": "marco",
-   "marco": "clareira",
-   "fixo": true,
-   "angulo": -2.705,
-   "dist": 2.62,
-   "altura": 2.68,
-   "alvoY": [
-    0.55,
-    0.65
-   ],
-   "lente": 86,
-   "mao": 0,
-   "nota": "v6 (Bruno): câmera de segurança na quina de cima da cabana (sob o beiral), parada, grande-angular: ele pequeno olhando o céu",
-   "look": "vigilancia"
-  },
-  {
-   "t": 21.8,
+   "t": 21.3,
+   "w": 22.6,
    "camera": "aereo",
    "rumo": 0.45,
    "passa": [
-    -34,
-    30
+    -23.8,
+    14.6
    ],
    "altura": [
-    24,
+    26,
     28
    ],
    "desvio": 24,
    "olhaAtras": 0,
-   "lente": 34,
-   "balanco": 0.3,
-   "nota": "pelos olhos do helicóptero, de lado (~40°, o ângulo do jogo): a única luz no mar de copas, ele pequeno e imóvel, sem acenar; não desce",
-   "look": "aereo"
+   "lente": 36,
+   "balanco": 0.1,
+   "nota": "pelos olhos do helicóptero (passa = a posição real dele no mundo): a única luz no mar de copas e ele agachado, sem acenar"
   },
   {
-   "t": 26.8,
+   "t": 24.3,
+   "w": 25.6,
    "camera": "rosto",
    "dist": [
-    1.6,
+    1.65,
     1.35
    ],
    "lado": -0.45,
-   "lente": 42,
-   "nota": "do outro lado do rosto: 'Vai embora... vai trazer eles pra cá.'",
    "sobe": 0.05,
-   "look": "ceu-lua"
+   "lente": 44,
+   "nota": "o barulho vai embora; de pé, tremendo: \"vai trazer os mortos pra cá\""
   },
   {
-   "t": 29.8,
    "camera": "olhos",
    "pitch": 0.32,
    "movimentos": [
@@ -237,64 +206,80 @@
      0
     ]
    ],
-   "nota": "v7 tensão (Bruno: 'perspectiva dele escutando o mato mexer em várias direções'): pelos olhos dele, o céu vazio; ele baixa os olhos para a mata; o mato mexe à esquerda e o olhar vai para lá",
-   "look": "olhos",
    "ombro": [
     0.27,
     0.45
    ],
-   "sobe": 0.04
+   "sobe": 0.04,
+   "lente": 68,
+   "t": 28.6,
+   "w": 29.8,
+   "look": "tensao",
+   "nota": "ATO 3 silêncio: os grilos calaram; pelos olhos dele o céu vazio, desce para a mata, o mato mexe à esquerda"
   },
   {
-   "t": 31.0,
+   "t": 29.8,
+   "w": 31.0,
    "camera": "rosto",
    "dist": [
-    1.45,
-    1.3
+    1.55,
+    1.15
    ],
    "lado": 0.42,
-   "lente": 40,
    "sobe": 0.04,
-   "nota": "v7 tensão: o rosto dele de perto, respiração curta; um barulho atrás e a cabeça vira de repente v17 (revisão doc 16, 00:32: o chapéu saía pelo topo): mais longe (1,45→1,3 m), a cabeça inteira no quadro.",
-   "look": "tensao"
+   "lente": 42,
+   "nota": "fecha devagar no rosto: respiração presa, coração; nada acontece (segura)"
   },
   {
-   "t": 32.4,
    "camera": "marco",
    "marco": "clareira",
    "fixo": true,
    "angulo": 6.0916,
    "dist": [
-    4.8,
-    4.3
+    4.4,
+    4.0
    ],
-   "altura": [
-    0.55,
-    0.6
-   ],
+   "altura": 0.7,
    "alvoY": [
     0.95,
     1.0
    ],
-   "lente": 38,
+   "lente": 36,
    "mao": 0.004,
-   "nota": "v7 tensão: de baixo, do outro lado da clareira: ele pequeno no meio, virando em passos para o mato que mexe atrás dele (duas moitas)"
+   "t": 30.8,
+   "w": 32.0,
+   "nota": "SUSTO: do outro lado da clareira, baixo; o mato atrás dele explode e um cervo atravessa correndo a 2 m dele"
   },
   {
-   "t": 33.8,
+   "t": 31.8,
+   "w": 33.0,
    "camera": "lado",
    "lado": [
-    1.9,
-    1.6
+    2.1,
+    1.8
    ],
    "frente": 0.6,
-   "alvoY": 1.25,
+   "alvoY": 1.2,
    "sobe": 0.25,
    "lente": 40,
-   "nota": "v7 tensão: de lado, ele encarando o mato que parou; um galho mexe perto da trilha e a cabeça vira devagar para lá"
+   "nota": "ALÍVIO curto: o cervo some na mata; ele solta o ar"
   },
   {
-   "t": 35.2,
+   "t": 32.8,
+   "w": 34.0,
+   "camera": "zumbi",
+   "zumbi": 0,
+   "atras": 1.0,
+   "ombro": 0.35,
+   "altura": 1.62,
+   "mira": 0.12,
+   "lente": [
+    40,
+    36
+   ],
+   "nota": "MAIS MEDO (ironia): pelos olhos do que o cervo fugia — do escuro da trilha, ele aliviado ao longe na luz do fogo; um galho estala sob o pé"
+  },
+  {
    "camera": "olhos",
    "pitch": 0.0,
    "movimentos": [
@@ -311,66 +296,53 @@
      -0.02
     ]
    ],
-   "nota": "v8 (Bruno, 00:35: 'o olho deve parar quando encontrar o zumbi'): pelos olhos dele, olha em volta e o olhar PARA no zumbi da trilha, que sai aos poucos da neblina (segura 0,6 s nele)",
-   "look": "olhos",
    "ombro": [
     -0.27,
     0.45
    ],
-   "sobe": 0.04
+   "sobe": 0.04,
+   "lente": 66,
+   "t": 33.8,
+   "w": 35.2,
+   "look": "ameaca",
+   "nota": "ele procura de onde veio o estalo e o olhar para no zumbi que sai da neblina"
   },
   {
-   "t": 37.3,
-   "camera": "marco",
-   "marco": "mata",
-   "fixo": true,
-   "angulo": 4.382,
-   "dist": [
-    7.6,
-    7.25
-   ],
-   "altura": 1.68,
-   "alvoY": [
-    1.1,
-    1.2
-   ],
-   "lente": [
-    26,
-    21
-   ],
-   "funde": 24,
-   "mao": 0.004,
-   "nota": "v11 (Bruno, 00:36–00:37: corte seco): sem corte — a câmera sai dos olhos dele (o plano anterior) e recua pela cabeça até por cima do ombro em 0,8 s (funde); v6/v8: por cima do ombro dele, lente longa fechando na silhueta que acabou de sair da neblina (o mesmo zumbi que ele achou com os olhos)",
-   "look": "tensao"
-  },
-  {
-   "t": 38.2,
-   "camera": "zumbi",
+   "t": 35.9,
+   "w": 37.9,
+   "camera": "ombro",
    "zumbi": 0,
-   "atras": 1.1,
-   "altura": 1.6,
-   "mira": 0.25,
-   "lente": [
-    36,
-    30
-   ],
-   "nota": "por trás do primeiro zumbi, que sai da neblina pela trilha: ele, longe, na luz do fogo, começa a recuar",
-   "look": "ameaca"
+   "atras": 1.6,
+   "ombro": 0.5,
+   "altura": 1.75,
+   "mira": 0.6,
+   "lente": 38,
+   "nota": "por cima do ombro dele (contraplano): o zumbi vem pela trilha; ele recua de costas"
   },
   {
-   "t": 40.8,
+   "t": 38.6,
+   "w": 40.6,
    "camera": "medo",
    "dist": [
     3.0,
-    2.15
+    2.2
    ],
    "lado": -0.35,
    "altura": 1.5,
    "alvoY": 1.45,
-   "nota": "de frente: olha para um lado, para o outro; o tremor cresce"
+   "lente": [
+    42,
+    36
+   ],
+   "treme": [
+    0.003,
+    0.012
+   ],
+   "nota": "de frente: gemidos dos dois lados, ele olha um, olha outro; a câmera fecha e o tremor sobe"
   },
   {
-   "t": 43.0,
+   "t": 41.0,
+   "w": 43.0,
    "camera": "longe",
    "dist": [
     6.4,
@@ -381,11 +353,10 @@
     2.9
    ],
    "alvoY": 1.0,
-   "lente": 32,
-   "nota": "por trás dele: zumbis saindo da mata em vários pontos do anel de árvores"
+   "lente": 34,
+   "nota": "por trás dele: mais deles saindo da mata, um de cada vez"
   },
   {
-   "t": 43.6,
    "camera": "marco",
    "marco": "balde",
    "fixo": true,
@@ -407,11 +378,11 @@
     46
    ],
    "mao": 0.004,
-   "nota": "v9 (Bruno, 00:43): do lado ESQUERDO dele (a mão que pega e o balde à vista), de baixo: vira para o fogo, abaixa, pega o balde pela alça e levanta com ele pendurado",
-   "look": "urgencia"
+   "t": 41.6,
+   "w": 43.6,
+   "nota": "\"A fogueira... vão me ver.\": pega o balde"
   },
   {
-   "t": 45.8,
    "camera": "marco",
    "marco": "meio",
    "fixo": true,
@@ -430,10 +401,11 @@
     36
    ],
    "mao": 0.004,
-   "nota": "v10 (Bruno, 00:45–00:47): na diagonal, entre ele e o fogo (fogo em primeiro plano à direita): ele chega com o balde, abaixa, ergue e joga; o arco da água cai na fogueira, vapor e faíscas, o fogo morre; ele larga o balde e vira para correr"
+   "t": 43.8,
+   "w": 45.8,
+   "nota": "joga a água: a fogueira morre, vapor e brasa"
   },
   {
-   "t": 47.7,
    "camera": "marco",
    "marco": "corrida",
    "fixo": true,
@@ -455,11 +427,11 @@
     50
    ],
    "mao": 0.006,
-   "nota": "da clareira, atrás dele, mirando a porta: ele corre para a cabana, entra, vira e fecha a porta na cara da câmera (porta 3D do jogo)",
-   "look": "fuga"
+   "t": 45.7,
+   "w": 47.7,
+   "nota": "corre para a cabana no escuro e fecha a porta"
   },
   {
-   "t": 50.5,
    "camera": "longe",
    "dist": [
     8,
@@ -482,15 +454,17 @@
     40
    ],
    "preto": 50,
-   "nota": "v11: entra 0,45 s antes (a porta agora fecha 0,4 s mais cedo: sem a porta parada na tela). pela frente: a fogueira, a porta fechada; a câmera sobe e recua e as hordas saem da mata por todos os lados. Preto.",
-   "look": "lua"
+   "t": 48.5,
+   "w": 50.5,
+   "look": "lua",
+   "nota": "virada: a cabana fechada, a fogueira fumegando e as hordas chegando por todas as trilhas; preto"
   }
  ],
  "falas": [
   {
    "id": "b2",
    "voz": "b",
-   "t": 5.0,
+   "t": 5.6,
    "texto": "Anoiteceu... eles já deviam ter chegado com o carro.",
    "tempos": [
     [
@@ -540,12 +514,13 @@
      "eles já deviam ter chegado com o carro.",
      1.48
     ]
-   ]
+   ],
+   "w": 5.0
   },
   {
    "id": "a7",
    "voz": "a",
-   "t": 9.6,
+   "t": 11.0,
    "texto": "Esse barulho... é o carro?",
    "tempos": [
     [
@@ -579,12 +554,13 @@
      "é o carro?",
      1.6
     ]
-   ]
+   ],
+   "w": 9.6
   },
   {
    "id": "a8",
    "voz": "a",
-   "t": 14.2,
+   "t": 15.3,
    "texto": "Não... não, não.",
    "tempos": [
     [
@@ -606,12 +582,13 @@
      "Não... não, não.",
      0
     ]
-   ]
+   ],
+   "w": 14.2
   },
   {
    "id": "a9",
    "voz": "a",
-   "t": 26.9,
+   "t": 25.6,
    "texto": "Vai embora... vai trazer os mortos pra cá.",
    "tempos": [
     [
@@ -657,12 +634,13 @@
      "vai trazer os mortos pra cá.",
      1.4
     ]
-   ]
+   ],
+   "w": 26.9
   },
   {
    "id": "c1",
    "voz": "b",
-   "t": 41.35,
+   "t": 39.35,
    "texto": "Todos eles... ouviram.",
    "nota": "v11 (Bruno, 00:42: troque a frase): no medo, olhando de um lado para o outro — a volta do 'vai trazer eles pra cá' · v12: voz real ElevenLabs (sJfod1k0iiI5CA9IP0R2, v3, [whispers]); tempos das palavras medidos (voz × ar) · v13: voz ElevenLabs Mauricio Nocce (Deep, Mature; v3), gravada pelo Bruno; tempos das palavras medidos no envelope (voz × ar) · v18 (Bruno 14/12): regravada com emoção (Mauricio Nocce, v3, estabilidade Creative, tags de emoção); pausa interna limitada a 0,65 s",
    "tempos": [
@@ -688,12 +666,13 @@
      "ouviram.",
      1.7
     ]
-   ]
+   ],
+   "w": 41.35
   },
   {
    "id": "c2",
    "voz": "b",
-   "t": 44.0,
+   "t": 42.0,
    "texto": "A fogueira... vão me ver.",
    "nota": "v11: ele entende que a luz o entrega e procura o balde (o motivo de apagar a fogueira) · v12: voz real ElevenLabs (sJfod1k0iiI5CA9IP0R2, v3, [whispers]); tempos das palavras medidos (voz × ar) · v13: voz ElevenLabs Mauricio Nocce (Deep, Mature; v3), gravada pelo Bruno; tempos das palavras medidos no envelope (voz × ar) · v18 (Bruno 14/12): regravada com emoção (Mauricio Nocce, v3, estabilidade Creative, tags de emoção); pausa interna limitada a 0,65 s",
    "tempos": [
@@ -727,12 +706,13 @@
      "vão me ver.",
      1.54
     ]
-   ]
+   ],
+   "w": 44.0
   },
   {
    "id": "c3",
    "voz": "b",
-   "t": 53.7,
+   "t": 51.7,
    "texto": "Eles não vêm mais.",
    "nota": "v13c (Bruno 14/12): troca \"Ninguém vem.\" por \"Eles não vêm mais.\" — fecha a história do começo (\"eles já deviam ter chegado\"); [whispers] [resigned], Mauricio Nocce · v15: regravada (1,3 s, sem a pausa inicial) · v18 (Bruno 14/12): regravada com emoção (Mauricio Nocce, v3, estabilidade Creative, tags de emoção); pausa interna limitada a 0,65 s",
    "tempos": [
@@ -758,7 +738,8 @@
      "Eles não vêm mais.",
      0.04
     ]
-   ]
+   ],
+   "w": 53.7
   }
  ],
  "legenda": {
@@ -769,5 +750,6 @@
  "nota_look": "v12 (Bruno 13/12: filtro por take): fogueira (o acampamento) · esperanca (o rosto ouve o motor) · ceu-lua (ele olha o céu) · vigilancia (câmera da cabana) · aereo (olhos do helicóptero) · olhos/tensao (o mato mexe; 1ª pessoa com visão de túnel) · ameaca (zumbis) · urgencia (balde e fogo) · fuga (corrida) · lua (fogo apagado, hordas). Na transição sem corte (37,3) o look se funde.",
  "nota_voz": "v13 (Bruno 13/12): roteiro de fala inteiro regravado na mesma voz (Mauricio Nocce, Eleven v3). As anteriores ficam em out/heli-voz/v12/. · v18: roteiro de fala revisto (zumbis = \"os mortos\"/\"todos eles\"; \"O fogo.\" virou \"A fogueira... vão me ver.\") e regravado com emoção; as anteriores em out/heli-voz/v17/.",
  "nota_1p": "v16 (regra 1.6 do doc 16: '1ª pessoa, parte do corpo sempre visível'): os três planos pelos olhos dele (00:15, 00:29.8, 00:35.2) saem da cabeça para trás do ombro (ombro [lado, atrás] em m): a borda da cabeça, o chapéu e o ombro ficam no quadro; o de 00:35.2 pelo ombro esquerdo (o zumbi aparece no meio/direita).",
- "legenda_v18": "cinema"
+ "legenda_v18": "cinema",
+ "nota_v20": "v20 (Bruno 15/12, revisão geral para imersão e tensão): montagem por atos (imersão → esperança → silêncio → susto falso do cervo → alívio curto → o que o cervo fugia → medo → fuga → virada). Cada plano aponta para um trecho do tempo do mundo (w, s); sem w continua do anterior. Lentes contidas (36–45 na 3ª pessoa, 66–72 na 1ª), sem câmera de segurança, sem contra-plongée rente ao chão, sem teleobjetiva de silhueta; filtro por ato (fogueira, céu de lua, tensão, ameaça, lua), não por take. plano.acao e falas[].w em tempo do mundo; falas[].t em tempo do vídeo."
 }
