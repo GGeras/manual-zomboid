@@ -4,14 +4,20 @@
  "roteiro": "roteiros/curta-site.md",
  "fps": 15,
  "look": "neutro",
- "fim": 67.7,
+ "fim": 69.7,
  "saida": "site",
  "html": "epsite.html",
  "trilha": "epsite.sfx.py",
  "audio": "out/site-sfx.wav",
  "logo_fim": true,
  "legenda": {
-  "estilo": "linha"
+  "estilo": "linha",
+  "forte": {
+   "_nota": "rascunho 4 (Jose 16/12): Segoe UI Black 92, contorno preto sólido, palavra da vez em amarelo",
+   "fs": 92,
+   "bord": 7,
+   "larg": 900
+  }
  },
  "vozes": {
   "a": {
@@ -392,6 +398,26 @@
   },
   {
    "t": 43.42,
+   "fala": null,
+   "marca": "vinh",
+   "nota": "rascunho 4 (Jose 16/12, 00:43): sem fala; ele olha bravo pro zumbi, olha pra câmera, estica o braço até o alto do quadro e PUXA a tela preta (persiana) de cima pra baixo; fecha no preto e corta pro próximo take (o zumbi some: vira o bloco prensado do fundo)",
+   "camera": "fixo",
+   "olho": [
+    1.25,
+    1.4,
+    4.6
+   ],
+   "olho2": [
+    1.1,
+    1.42,
+    4.2
+   ],
+   "alvoY": 1.35,
+   "lente": 40,
+   "foco": "tudo"
+  },
+  {
+   "t": 45.42,
    "fala": "f16",
    "nota": "giro de troca de roupa: capacete, colete e megafone",
    "camera": "fixo",
@@ -412,7 +438,7 @@
    ]
   },
   {
-   "t": 44.98,
+   "t": 46.98,
    "fala": "f17",
    "tela": [
     "tierlists",
@@ -432,7 +458,7 @@
    "giro": 0.08
   },
   {
-   "t": 46.21,
+   "t": 48.21,
    "fala": "f18",
    "tela": [
     "tierlist-armas",
@@ -451,7 +477,7 @@
    "foco": "meio"
   },
   {
-   "t": 49.79,
+   "t": 51.79,
    "fala": "f19",
    "tela": [
     "tierlists",
@@ -471,7 +497,7 @@
    "giro": 0.05
   },
   {
-   "t": 52.78,
+   "t": 54.78,
    "fala": "f20",
    "nota": "EXPLODE: bocarra, fogo na cabeça levantando o capacete, ondas de raiva e vermelho nas bordas",
    "camera": "fixo",
@@ -490,7 +516,7 @@
    "curva": "sai"
   },
   {
-   "t": 54.89,
+   "t": 56.89,
    "fala": "f21",
    "tela": [
     "guias",
@@ -514,7 +540,7 @@
    "foco": "meio"
   },
   {
-   "t": 57.27,
+   "t": 59.27,
    "fala": "f22",
    "nota": "rádio na boca",
    "camera": "fixo",
@@ -529,14 +555,14 @@
    "giro": 0.04
   },
   {
-   "t": 58.51,
+   "t": 60.51,
    "fala": "f23",
    "tela": [
     "home",
     2350,
     2950
    ],
-   "nota": "abre: ele, o zumbi amigo e o telão",
+   "nota": "abre: ele, o zumbi prensado (bloco de 1 m no fundo) e o telão",
    "camera": "fixo",
    "olho": [
     0.6,
@@ -553,7 +579,7 @@
    "foco": "tudo"
   },
   {
-   "t": 62.44,
+   "t": 64.44,
    "camera": "fixo",
    "fala": "f24",
    "nota": "ele anda até a câmera, o braço estica até a lente e ela TRINCA (4ª parede); telão no fundo",
@@ -684,60 +710,60 @@
   {
    "id": "f16",
    "voz": "a",
-   "t": 43.72,
+   "t": 45.72,
    "texto": "E a briga do século:",
    "tts": "E a briga do século."
   },
   {
    "id": "f17",
    "voz": "a",
-   "t": 45.28,
+   "t": 47.28,
    "texto": "qual a melhor arma?",
    "tts": "Qual a melhor arma?"
   },
   {
    "id": "f18",
    "voz": "a",
-   "t": 46.51,
+   "t": 48.51,
    "texto": "Você vota do S+ ao D. A média decide.",
    "tts": "Você vota do ésse mais ao dê. A média decide."
   },
   {
    "id": "f19",
    "voz": "a",
-   "t": 50.09,
+   "t": 52.09,
    "texto": "Discordou? Sugere a sua tierlist.",
    "tts": "Discordou? Sugere a sua tíerlist."
   },
   {
    "id": "f20",
    "voz": "a",
-   "t": 53.08,
+   "t": 55.08,
    "texto": "Eu discordei de tudo."
   },
   {
    "id": "f21",
    "voz": "a",
-   "t": 55.19,
+   "t": 57.19,
    "texto": "Os vídeos inteiros estão nos Guias."
   },
   {
    "id": "f22",
    "voz": "a",
-   "t": 57.57,
+   "t": 59.57,
    "texto": "Tem Discord também.",
    "tts": "Tem díscord também."
   },
   {
    "id": "f23",
    "voz": "a",
-   "t": 58.81,
+   "t": 60.81,
    "texto": "Tudo de graça. Da comunidade, pra comunidade."
   },
   {
    "id": "f24",
    "voz": "a",
-   "t": 62.74,
+   "t": 64.74,
    "texto": "Manda pra quem joga com você. Ou pra quem sempre morre primeiro."
   }
  ],

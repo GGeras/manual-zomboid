@@ -15,12 +15,16 @@
 //  - TOON: olhos saltando ("Eu vi."), apito descendo + boing no telão, nuvem de chuva + trombone triste ("Eu conto as minhas"),
 //    marreta que estica (smear) no golpe, chaleira na cabeça vermelha, lente que TRINCA quando ele bate nela no fim.
 //  - Câmeras recuadas: ele e o telão sempre no quadro.
+// Rascunho 4 (Jose 16/12): olha pra câmera (olha()); mão FECHADA no cabo (rádio em pé na boca, megafone de bocal na boca, marreta pela palma);
+//   celular de verdade (cantos, aro, ilha, barra de status, reflexo); 00:43 olha bravo pro zumbi e PUXA a vinheta preta (plano vinh, persiana());
+//   o zumbi vira um bloco prensado de 1 m³ no fundo (CUBO); soco carregado na lente com a tela quebrada de cinema/toon.js (TRINCA).
 // Tudo do jogo e do catálogo: PZ.SOBREVIVENTE (sem mochila), zumbi do jogo, clipes do jogo, objetos do jogo (walkietalkieusarmy, clipboard,
 // pencil, fryingpan, megaphone), capacete militar e colete do jogo. Planos, câmeras, falas e telas: epsite.plano.json. UMA linha do tempo (mundo(f)).
 import { THREE, PZ, pose, S, Z, U, livre, camP, scene, hemi, sun, puff, hitFx, dust, shards } from './engine.js';
 import { run } from './ep3d.js';
 import { criarCameras, takesDoPlano } from './cinema/cameras.js';
 import { criarMarreta, criarPiao, criarOlhos, criarTelaQuebrada, criarCaraTriste, criarCaraBrava } from './cinema/toon.js';
+import { ik, gira } from './empunhar.js';
 const { clamp, lerp } = U;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -45,7 +49,8 @@ const luz = () => { scene.background.set(FUNDO); scene.fog = NEVOA; hemi.color.s
 
 // ---------- quem atua ----------
 const SX = .4;
-const [TX, TZ] = TEL.pos, TW = TEL.largura, TH = TW * 1688 / 780;
+const BARRA = 58, HC = 1688 + BARRA;   // tela do celular = barra de status + a captura do site (780 × 1688)
+const [TX, TZ] = TEL.pos, TW = TEL.largura, TH = TW * HC / 780;
 const ZB = Z[3];
 [S, ZB].forEach(h => h.g.traverse(m => { if (m.isMesh) m.castShadow = true; }));
 const B = S.pz.bones;
@@ -61,10 +66,16 @@ const naMao = (mao, nome, giro = [0, 0, 0], k = 1, desloca = [0, 0, 0]) => { con
   const [t, q] = PEGA[mao], d = new THREE.Group(); d.position.set(...t); d.quaternion.set(...q).normalize(); B[mao].add(d); d.add(g);
   g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.visible = false; return g; };
 const OBJ = {
-  radio: naMao('Bip01_L_Hand', 'walkietalkieusarmy', [0, 0, Math.PI / 2]),
   prancheta: naMao('Bip01_L_Hand', 'clipboard', [Math.PI / 2, 0, 0]),
-  lapis: naMao('Bip01_R_Hand', 'pencil', [0, 0, Math.PI / 2]),
-  megafone: naMao('Bip01_L_Hand', 'megaphone', [0, -Math.PI / 2, 0], 2.4) };
+  lapis: naMao('Bip01_R_Hand', 'pencil', [0, 0, Math.PI / 2]) };
+// rádio e megafone (rascunho 4, Jose 16/12: "segurando todos os elementos errado"): ficam no MUNDO no sentido real e a mão vai até o cabo.
+// Eixos medidos na malha do jogo (itemModel, escala 1): rádio deitado (antena em −x, grade em +y); megafone deitado de lado
+// (boca em +z, bocal em −z, cabo pistola em +x). cabo = onde a palma fecha; bocal = ponto que encosta na boca.
+const NO_MUNDO = (nome, k, cima, frente, cabo, bocal) => { const m = PZ.itemModel(nome, nome, k), g = new THREE.Group(); g.add(m); scene.add(g); g.visible = false;
+  m.traverse(o => { if (o.isMesh) o.castShadow = true; }); return { g, k, cima, frente, cabo, bocal }; };
+const OBJ_M = {
+  radio: NO_MUNDO('walkietalkieusarmy', 1.35, V(-1, 0, 0), V(0, 1, 0), V(.052, .014, -.003), V(-.03, .028, -.003)),
+  megafone: NO_MUNDO('megaphone', 2.4, V(-1, 0, 0), V(0, 0, 1), V(.012, .02, .003), V(-.031, .03, -.056)) };
 
 // roupa de "briga do século" (troca girando): capacete militar e colete do jogo; com capacete o jogo troca o cabelo curto pelo "ShortHat"
 const CAPACETE = PZ.attach(S, 'Bip01_Head', PZ.propMesh('armyhelmet', 'armyhelmet')); CAPACETE.visible = false;
@@ -96,7 +107,7 @@ const ANTENAS = new THREE.Group(); {
     const tb = new THREE.Mesh(new THREE.TubeGeometry(c, 16, .007, 6), haste), b = new THREE.Mesh(new THREE.SphereGeometry(.034, 14, 10), bola); b.position.copy(c.getPoint(1));
     const g = new THREE.Group(); g.add(tb, b); g.userData.lado = sx; ANTENAS.add(g); }
   ANTENAS.position.copy(top); ANTENAS.traverse(o => { if (o.isMesh) o.castShadow = true; }); scene.add(ANTENAS); B.Bip01_Head.attach(ANTENAS); ANTENAS.visible = false; }
-// marreta de brinquedo do Chapolin (referência do Jose 15/12, cinema/toon.js): cabo no +Y do grupo, cabeça no alto, faces no ±Z
+// marreta de brinquedo do Chapolin (referência do Jose 15/12, cinema/toon.js): cabo no +Y do grupo, cabeça no alto, faces no ±Z; origem = onde a mão fecha
 const MARRETA = criarMarreta({ escala: 1.5 }), MAR_L = MARRETA.userData.alcance; scene.add(MARRETA); MARRETA.visible = false;
 // troca de roupa: normal | briga (capacete e colete) | chap (Chapolin)
 let ROUPA = 'normal', BASE_AT = null;
@@ -145,7 +156,8 @@ const T = {}; const linha = () => { if (T.ok) return T; PL.planos.forEach((p, i)
   T.levanta = T.f15 + 6;
   T.troca1 = T.f16 + 1; T.troca2 = T.f21 + 1;
   T.GIROS = [[T.gira, 44, 'chap', 7], [T.desvira, 16, 'normal', 2], [T.troca1, 16, 'briga', 2], [T.troca2, 16, 'normal', 2]];   // [início, quadros, roupa, voltas]
-  T.lente = T.f24 + 40; return T; };
+  T.bravo = T.vinh; T.olhaCam = T.vinh + 16; T.puxa = T.vinh + 24; T.solta = T.vinh + 40; T.fecha = T.vinh + 50;   // 00:43: encara bravo → puxa a vinheta
+  T.lente = T.f24 + 40; T.arma = T.lente - 20; T.soco = T.lente - 3; return T; };   // soco na lente: carrega (arma) → solta (soco) → bate em lente + 6
 const ZCLIP = { walk: PZ.clipLen('z_walk'), fall: PZ.clipLen('z_shovefall'), up: PZ.clipLen('z_getup') };
 const um = (nome, ini, vel = 1) => f => { const n = PZ.clipLen(nome), q = (f - ini) * vel; return q < n - 1 ? [nome, q, false] : ['s_idle', q - n, true]; };
 const sempre = (nome, ini, vel = 1) => f => [nome, (f - ini) * vel, true];
@@ -157,9 +169,9 @@ const TRECHOS = () => { const t = linha(); return [
   [t.f02, 3, sempre('s_idle', 0), .3],
   [t.f03, 6, um('s_thumbsup', t.f03 - 4, 1.15), 0],
   [t.pousa + 30, 8, sempre('s_idle', 0), 1],
-  [t.f05, 8, boca(t.f05), 0],
+  [t.f05, 8, sempre('s_idle', 0), 0],
   [t.f06, 8, sempre('s_idle', 0), .5],
-  [t.f07, 8, boca(t.f07), 0],
+  [t.f07, 8, sempre('s_idle', 0), 0],
   [t.f08, 8, sempre('s_idle', 0), 1],
   [t.f09, 6, sempre('s_idle', 0), .6],
   [t.gira, 3, sempre('s_idle', 0), 0],
@@ -175,12 +187,12 @@ const TRECHOS = () => { const t = linha(); return [
   [t.f14, 8, sempre('s_idle', 0), .5],
   [t.f15, 8, um('s_lookleft', t.f15, .9), .4],
   [t.f15 + 50, 8, sempre('s_idle', 0), 1],
-  [t.f16 + 6, 6, boca(t.f16 + 6), 0],
+  [t.f16 + 6, 6, sempre('s_idle', 0), 0],
   [t.f18, 8, sempre('s_making', t.f18), 0],
   [t.f19, 8, sempre('s_idle', 0), .5],
   [t.f20, 4, sempre('s_idle', 0), .2],
   [t.f21, 8, sempre('s_idle', 0), .5],
-  [t.f22, 8, boca(t.f22), 0],
+  [t.f22, 8, sempre('s_idle', 0), 0],
   [t.f23, 8, sempre('s_idle', 0), 1],
   [t.f24, 8, sempre('s_walk', t.f24, .8), .6],
   [t.f24 + 34, 10, sempre('s_idle', 0), 1],
@@ -203,10 +215,13 @@ const ryS = f => { const t = linha();
   let r = Math.PI / 2 * (sm((f - t.encara) / 6) - sm(f - t.pop + 1) + sm((f - t.vira) / 4) - sm((f - t.chap3) / 8));   // zumbi → câmera (pose) → zumbi (PÃ) → câmera
   { const al = alcance(f); if (al.mao === 'perto') r += -.75 * al.w; }                                                                         // vira 3/4 para o telão quando o braço estica
   r += .5 * (sm((f - t.f15 - 4) / 8) - sm((f - t.f15 - 48) / 10));                                  // olha o zumbi "amigo"
+  r += 1.1 * (sm((f - t.bravo) / 5) - sm((f - t.olhaCam) / 6));                                       // vira BRAVO pro zumbi, depois pra câmera
+  r += -.45 * (sm((f - t.arma) / 8) - sm((f - t.soco) / 3)) + .2 * (sm((f - t.soco) / 3) - sm((f - t.lente - 18) / 8));   // soco: gira pra trás carregando e solta
   const g = giro(f); if (g) r += Math.PI * 2 * g.v * sm(g.u);                                        // pião dentro da nuvem
   return r; };
 const posS = f => { const t = linha(), u = sm((f - t.f24) / 34), l = -.15 * (sm((f - t.bate - 2) / 4) - sm((f - t.chap3) / 10));   // recua meio passo: a marreta (comprida) cabe entre ele e o zumbi
-  return [SX - .25 * u + l, 0 + .75 * u]; };
+  const pu = .14 * (sm((f - t.soco) / 4) - sm((f - t.lente - 20) / 10)) - .06 * (sm((f - t.arma) / 8) - sm((f - t.soco) / 3));   // recua carregando, avança no soco
+  return [SX - .25 * u + l, 0 + .75 * u + pu]; };
 
 // ---------- TOON: squash/stretch, pulo, cabeça e mão gigantes ----------
 const corpoS = f => { const t = linha(); let sy = 1, dy = 0;
@@ -219,6 +234,7 @@ const corpoS = f => { const t = linha(); let sy = 1, dy = 0;
   { const q = f - t.contato; if (q >= 0) sy += mola(q, -.1, 1.3, 4); }
   { const q = f - t.f20; if (q >= 0 && q < 90) sy += .05 * Math.sin(q * 1.9) * Math.exp(-q / 40); }
   { const q = f - t.f13 - 38; if (q >= 0) sy += mola(q, .08, .9, 6); }
+  sy -= .08 * (sm((f - t.arma) / 8) - sm((f - t.soco) / 2)); { const q = f - t.lente - 6; if (q >= 0) sy += mola(q, -.07, 1.4, 4); }   // carrega agachando; tranco na batida
   return { sx: 1 / Math.sqrt(sy), sy, dy }; };
 const cabecaK = f => { const t = linha(); let k = 1;
   { const q = f - t.f02; if (q >= 0 && q < 40) k += .5 * sm(q / 3) + mola(q - 3, .12, 1.1, 4); }     // "Eu vi." — cabeça cresce (olhos arregalados)
@@ -230,15 +246,16 @@ const maoK = f => { const t = linha(), q = f - t.f13 - 34;   // "Brabo" = f13 + 
 // braço que estica até um ponto (toon): [mão, alvo(f), peso]
 const pontoTela = (u, v) => TELAO.localToWorld(V(u * TW / 2, TH / 2 + .19 + v * TH / 2, .1));
 const alcance = f => { const t = linha(), J = [
-    [t.f04 + 8, t.f05 - 4, q => pontoTela(-.1, .36 - .02 * Math.sin(q * .5))],                    // toca o endereço
-    [t.f06 + 4, t.f07 - 2, q => pontoTela(.15, lerp(-.35, .25, sm(q / 40)))],                       // arrasta o chat
+    [t.f04 + 8, t.f05 - 10, q => pontoTela(-.1, .36 - .02 * Math.sin(q * .5))],                    // toca o endereço
+    [t.f06 + 12, t.f07 - 10, q => pontoTela(.15, lerp(-.35, .25, sm(q / 40)))],                       // arrasta o chat
     [t.f11 + 4, t.f12 - 3, q => pontoTela(.1, lerp(-.3, .3, sm(q / 55)))],                          // rola a comunidade
     [t.f14 + 4, t.f15 - 4, q => pontoTela(.2, lerp(-.35, .3, sm(q / 90)))],                         // rola o perfil
     [t.f19 + 6, t.f20 - 3, q => pontoTela(-.5, .52 + .02 * Math.sin(q * .6))],                      // toca "sugerir tierlist"
-    [t.f21 + 18, t.f22 - 3, q => pontoTela(0, lerp(-.3, .3, sm(q / 55)))]];                         // rola os guias
+    [t.f21 + 18, t.f22 - 10, q => pontoTela(0, lerp(-.3, .3, sm(q / 55)))]];                         // rola os guias
   for (const [a, b, alvo] of J) if (f >= a - 8 && f < b + 8) return { w: sm((f - a + 8) / 8) * (1 - sm((f - b) / 8)), alvo: alvo(f - a), mao: 'perto' };
   if (f >= t.encara + 8 && f < t.gira + 2) return { w: sm((f - t.encara - 8) / 5) * (1 - sm((f - t.gira + 6) / 6)), alvo: wp(ZB.pz.bones.Bip01_Head).add(V(-.14, -.05, 0)), mao: 'zumbi' };   // dedo no nariz
-  if (f >= t.lente - 8 && f < t.lente + 22) return { w: sm((f - t.lente + 8) / 8) * (1 - sm((f - t.lente - 14) / 8)), alvo: CAM_POS.clone().lerp(cabeca(), .3), mao: 'longe' };
+  if (f >= t.soco && f < t.lente + 26) { const q = f - t.soco, ida = clamp(q / 9); return { w: ida * ida * ida * (1 - sm((f - t.lente - 16) / 10)), alvo: CAM_POS.clone().lerp(cabeca(), .3), mao: 'longe' }; }   // soco: acelera até a lente
+  if (f >= t.olhaCam && f < t.solta + 6) { const P = persiana(f); return { w: sm((f - t.olhaCam) / 8) * (1 - sm((f - t.solta) / 6)), alvo: P.mao, mao: 'longe' }; }   // pega a borda da vinheta
   return { w: 0 }; };
 
 // ---------- CONVERSA + braço elástico: por cima da animação do jogo (pz.js chama h.posClip depois do clipe) ----------
@@ -247,7 +264,65 @@ const giraW = (b, eixo, ang) => { if (!ang) return; b.parent.matrixWorld.decompo
 const alinhaW = (b, de, para) => { b.parent.matrixWorld.decompose(_p, _q, _s); _qw.setFromUnitVectors(de, para); _qa.copy(_q).invert().multiply(_qw).multiply(_q); b.quaternion.premultiply(_qa); };
 const refaz = h => { for (const b of h.pz.order) { b.updateMatrix(); b.matrixWorld.multiplyMatrices(b.parent.matrixWorld, b.matrix); } };
 const wp = b => b.getWorldPosition(new THREE.Vector3());
-let FR = 0, LADO = null;
+let FR = 0, LADO = null, CUR = 0, TREME = 0, CAM_POS = V(0, 1.6, 3);
+// ---------- PEGADA (rascunho 4): mão FECHADA em volta do cabo ----------
+// medida da mão no s_idle: f = punho → dedos, c = eixo em que os dedos dobram (z do Finger1), n = c × f (lado da palma), t = lado do polegar em c
+const _p0 = new THREE.Vector3(), _q0 = new THREE.Quaternion(), _s0 = new THREE.Vector3();
+const qMundo = b => { b.matrixWorld.decompose(_p0, _q0, _s0); return _q0.clone(); };
+const PALMA = [.62, .03];   // ponto da palma: fração punho→dedos e afastamento para o lado da palma (m)
+const MAO = {}; {
+  pose(S, { x: SX, z: 0, ry: 0, clip: ['s_idle', 0, true] }); PZ.sync(S);
+  for (const L of ['L', 'R']) { const H = B[`Bip01_${L}_Hand`], pH = wp(H), qi = qMundo(H).invert(), loc = v => v.applyQuaternion(qi), F1 = B[`Bip01_${L}_Finger1`];
+    const pF = loc(wp(F1).sub(pH)), f = pF.clone().normalize(), c = loc(V(0, 0, 1).applyQuaternion(qMundo(F1)));
+    c.addScaledVector(f, -c.dot(f)).normalize(); const n = c.clone().cross(f), t = Math.sign(loc(wp(B[`Bip01_${L}_Finger0`]).sub(pH)).dot(c)) || 1;
+    MAO[L] = { f, c, n, t, palma: pF.clone().multiplyScalar(PALMA[0]).addScaledVector(n, PALMA[1]), base: new THREE.Matrix4().makeBasis(f, c, n) }; } }
+const _m1 = new THREE.Matrix4(), _m2 = new THREE.Matrix4();
+const base3 = (fr, ci) => { const c = ci.clone().normalize(), f = fr.clone().addScaledVector(c, -fr.dot(c)).normalize(); return _m1.clone().makeBasis(f, c, f.clone().cross(c)); };
+// mão L com a palma em G, o lado do polegar para "polegar" e a palma virada para "palmaN" → { q (mundo), punho (posição do osso da mão) }
+const maoAlvo = (L, G, polegar, palmaN) => { const M = MAO[L], c = polegar.clone().normalize().multiplyScalar(M.t), n = palmaN.clone().addScaledVector(c, -palmaN.dot(c)).normalize(), f = n.clone().cross(c);
+  const q = new THREE.Quaternion().setFromRotationMatrix(_m1.makeBasis(f, c, n).multiply(_m2.copy(M.base).transpose()));
+  return { q, punho: G.clone().sub(M.palma.clone().applyQuaternion(q)) }; };
+const fecha = (L, w) => { B[`Bip01_${L}_Finger1`].rotateZ(1.25 * w); B[`Bip01_${L}_Finger0`].rotateZ(.35 * w); };
+const pegaMao = (h, L, A, polo, w) => { const U = B[`Bip01_${L}_UpperArm`], Fo = B[`Bip01_${L}_Forearm`], H = B[`Bip01_${L}_Hand`], o = [U, Fo, H].map(b => b.quaternion.clone());
+  ik(B, L, A.punho, polo); refaz(h); gira(H, A.q.clone().multiply(qMundo(H).invert()));
+  [U, Fo, H].forEach((b, i) => { const nq = b.quaternion.clone(); b.quaternion.copy(o[i]).slerp(nq, w); }); refaz(h); fecha(L, w); refaz(h); };
+// objeto no mundo: ponto "anc" (local, escala 1) no ponto W, com os eixos locais cima/frente nos do mundo
+const poseObj = (O, anc, W, cimaW, frenteW) => { const q = new THREE.Quaternion().setFromRotationMatrix(base3(frenteW, cimaW).multiply(base3(O.frente, O.cima).transpose()));
+  return { q, p: W.clone().sub(anc.clone().multiplyScalar(O.k).applyQuaternion(q)) }; };
+const janela = (f, a, b, r = 6) => sm((f - a) / r) * (1 - sm((f - b + r) / r));
+// o que ele segura em cada quadro: [objeto, lado, início, fim]
+const SEGURA = () => { const t = linha(); return [['radio', 'L', t.f05, t.f06], ['radio', 'L', t.f07, t.f08], ['radio', 'L', t.f22, t.f23], ['megafone', 'L', t.f16 + 8, t.f18]]; };
+const seguraObj = (h, f, X, Y, Zf) => { Object.values(OBJ_M).forEach(o => { o.g.visible = false; });
+  for (const [nome, L, a, b] of SEGURA()) { if (f < a || f >= b) continue; const O = OBJ_M[nome], w = janela(f, a, b, 7), dentro = L === 'L' ? X : X.clone().negate();
+    const boca = wp(B.Bip01_Head).addScaledVector(Y, .05).addScaledVector(Zf, .1);
+    const D = nome === 'radio' ? poseObj(O, O.bocal, boca.clone().addScaledVector(Zf, .04).addScaledVector(Y, -.02).addScaledVector(dentro, -.01), Y, Zf.clone().negate())
+      : poseObj(O, O.bocal, boca.clone().addScaledVector(Zf, .015), Y, Zf.clone().addScaledVector(Y, .12));
+    const G = O.cabo.clone().multiplyScalar(O.k).applyQuaternion(D.q).add(D.p);
+    const A = maoAlvo(L, G, O.cima.clone().applyQuaternion(D.q), dentro);
+    pegaMao(h, L, A, Y.clone().negate().addScaledVector(dentro, -.7).addScaledVector(Zf, -.2), w);
+    // o objeto vai junto com a mão (mesma relação mão × objeto da pose final)
+    const H = B[`Bip01_${L}_Hand`], qa = qMundo(H), pa = wp(H), rel = A.q.clone().invert();
+    O.g.quaternion.copy(qa).multiply(rel).multiply(D.q); O.g.position.copy(D.p).sub(A.punho).applyQuaternion(rel).applyQuaternion(qa).add(pa); O.g.visible = true; } };
+// marreta: o cabo passa pela palma; eixo = cabo (cabeça do lado do polegar)
+const eixoMar = (f, X, Y, F) => { const sd = X.clone().multiplyScalar(LADO ? LADO.R : 1), ch = chapBracos(f, X, Y, F), fa = wp(B.Bip01_R_Hand).sub(wp(B.Bip01_R_Forearm)).normalize();
+  const e = ch && ch.wR > .01 ? ch.eixo(sd).lerp(fa, 1 - ch.wR).normalize() : fa, ph = wp(B.Bip01_R_Hand);
+  { const min = -(ph.y - .02) / (MAR_L + .26); if (e.y < min) { const h = V(e.x, 0, e.z).addScaledVector(sd, .5).normalize(); e.copy(h.multiplyScalar(Math.sqrt(1 - min * min))); e.y = min; } }   // abaixada, encosta no chão em vez de atravessar
+  return e; };
+const palmaW = L => MAO[L].palma.clone().applyQuaternion(qMundo(B[`Bip01_${L}_Hand`])).add(wp(B[`Bip01_${L}_Hand`]));
+// OLHAR (rascunho 4, Jose 16/12: "deve OLHAR para a câmera, está olhando para o chão"): cabeça e pescoço miram o alvo do quadro
+const camAlvo = f => { const p = PL.planos[CUR], i = CUR, len = (i + 1 < PL.planos.length ? CUT(i + 1) : CUT(i) + 120) - CUT(i), u = sm((f - CUT(i)) / Math.max(1, len));
+  if (p.olho) return V(...p.olho).lerp(V(...(p.olho2 || p.olho)), u);
+  const ab = v => Array.isArray(v) ? lerp(v[0], v[1], u) : v, [px, pz] = posS(f); return V(px + (p.lado || 0), p.altura ?? 1.5, pz + ab(p.dist ?? 2.5)); };
+const olhaPara = f => { const t = linha(); if (giro(f) || (f >= t.olha - 2 && f < t.ombro + 4)) return null;
+  const alvo = camAlvo(f).add(V(0, .04, 0));
+  if (ZB.g.visible) { const z = Math.max(janela(f, t.encara, t.pop + 1, 4), janela(f, t.vira, t.chap3 + 2, 4), janela(f, t.f15 + 4, t.f15 + 50, 6), janela(f, t.bravo, t.olhaCam + 2, 3));
+    if (z > 0) alvo.lerp(wp(ZB.pz.bones.Bip01_Head).add(V(0, .05, 0)), z); }
+  const al = alcance(f); if (al.w > 0 && al.mao === 'perto') alvo.lerp(al.alvo, .6 * al.w);
+  return alvo; };
+const CARA = V(0, 0, 1);   // frente do rosto no osso da cabeça (medida no s_idle: z local)
+const olha = (h, f, Zf) => { const alvo = olhaPara(f); if (!alvo) return; const Hd = B.Bip01_Head;
+  let d = alvo.clone().sub(wp(Hd)).normalize(); const a = d.angleTo(Zf); if (a > 1.15) d = Zf.clone().lerp(d, 1.15 / a).normalize();   // sem virar a cabeça de coruja
+  for (const [b, k] of [[B.Bip01_Neck, .45], [Hd, 1]]) { const cur = CARA.clone().applyQuaternion(qMundo(Hd)), q0 = b.quaternion.clone(); alinhaW(b, cur, d); b.quaternion.copy(q0.slerp(b.quaternion, k)); refaz(h); } };
 // braços do Chapolin: direções no mundo (sd = lado direito dele, Y = cima, F = frente) e peso; ch.eixo = cabo da marreta
 const nv = (...p) => p.reduce((a, b) => a.add(b), V(0, 0, 0)).normalize();
 const chapBracos = (f, X, Y, F) => { const t = linha(); if (f < t.pop || f >= t.desvira + 8) return null;
@@ -279,6 +354,7 @@ S.posClip = h => { const f = FR;
   // conversa: cabeça acena no volume da voz, tronco balança, braços marcam o ritmo quando estão livres
   const t = linha(), a = volume(f), a2 = volume(f - 4), w = livreS(f), fala = clamp(a * 3);
   giraW(B.Bip01_Spine1, Y, .07 * Math.sin(f * .027) + .04 * Math.sin(f * .061)); giraW(B.Bip01_Spine1, X, .05 * a); refaz(h);
+  olha(h, f, Zf);
   giraW(B.Bip01_Neck, X, .06 * (a - a2) + .02 * Math.sin(f * .13)); giraW(B.Bip01_Head, X, .12 * a + .03 * Math.sin(f * .11));
   giraW(B.Bip01_Head, Y, .12 * Math.sin(f * .031) + .05 * Math.sin(f * .083)); giraW(B.Bip01_Head, Zf, .07 * Math.sin(f * .023 + .5)); refaz(h);
   if (w > .01) for (const [s, ph] of [['R', 0], ['L', 2.1]]) {
@@ -301,6 +377,8 @@ S.posClip = h => { const f = FR;
       const Ua = B[`Bip01_${s}_UpperArm`], Fo = B[`Bip01_${s}_Forearm`], Ha = B[`Bip01_${s}_Hand`], d = v => v(sd);
       let q0 = Ua.quaternion.clone(); alinhaW(Ua, wp(Fo).sub(wp(Ua)).normalize(), d(dU)); Ua.quaternion.copy(q0.slerp(Ua.quaternion, w)); refaz(h);
       q0 = Fo.quaternion.clone(); alinhaW(Fo, wp(Ha).sub(wp(Fo)).normalize(), d(dF)); Fo.quaternion.copy(q0.slerp(Fo.quaternion, w)); refaz(h); } }
+  // marreta: a mão direita fecha com o cabo no eixo pedido (polegar para a cabeça da marreta)
+  if (ROUPA === 'chap') { const e = eixoMar(f, X, Y, Zf), Hr = B.Bip01_R_Hand; alinhaW(Hr, MAO.R.c.clone().multiplyScalar(MAO.R.t).applyQuaternion(qMundo(Hr)), e); refaz(h); fecha('R', 1); refaz(h); }
   // nuvem de briga: braços e pernas pulam pra fora (esticados), um de cada vez
   { const g = giro(f); if (g && g.u > .1 && g.u < .9) { const k = Math.floor(f / 4), sd = X.clone().multiplyScalar(LADO.R);
       for (const [s, ph] of [['R', 0], ['L', 1]]) { const r1 = (Math.sin(k * 12.9898 + ph * 78.2) * 43758.5) % 1, r2 = (Math.sin(k * 4.1 + ph * 9.7) * 1e4) % 1;
@@ -311,6 +389,15 @@ S.posClip = h => { const f = FR;
         const r3 = (Math.sin(k * 7.7 + ph * 3.3) * 9e3) % 1; if (Math.abs(r3) > .5) { const Th = B[`Bip01_${s}_Thigh`], Ca = B[`Bip01_${s}_Calf`];
           const dl = sd.clone().multiplyScalar((s === 'R' ? 1 : -1) * .9).add(Y.clone().multiplyScalar(-.25)).add(Zf.clone().multiplyScalar(r3 * .6)).normalize();
           alinhaW(Th, wp(Ca).sub(wp(Th)).normalize(), dl); refaz(h); } } } }
+  // SOCO na lente (rascunho 4, Jose 16/12: "carregando um soco e batendo na tela"): tronco gira pra trás, punho fechado atrás do ombro, depois solta
+  { const wa = sm((f - t.arma) / 8) * (1 - sm((f - t.soco) / 3)), ws = sm((f - t.soco) / 3) * (1 - sm((f - t.lente - 18) / 8));
+    if (wa + ws > .001) { const sd = X.clone().multiplyScalar(LADO.R), tremor = .03 * Math.sin(f * 2.1) * sm((f - t.arma - 8) / 4) * wa;
+      giraW(B.Bip01_Spine, Y, -LADO.R * (.55 * wa) + LADO.R * .35 * ws); giraW(B.Bip01_Spine1, X, -.12 * wa + .22 * ws + tremor); refaz(h);
+      const Ua = B.Bip01_R_UpperArm, Fo = B.Bip01_R_Forearm, Ha = B.Bip01_R_Hand;
+      const du = sd.clone().multiplyScalar(.55).addScaledVector(Zf, -.75).addScaledVector(Y, -.1).normalize(), df = Y.clone().multiplyScalar(.7).addScaledVector(Zf, .55).addScaledVector(sd, -.3).normalize();
+      for (const [b, c, d] of [[Ua, Fo, du], [Fo, Ha, df]]) { const q0 = b.quaternion.clone(); alinhaW(b, wp(c).sub(wp(b)).normalize(), d); b.quaternion.copy(q0.slerp(b.quaternion, wa)); refaz(h); }
+      fecha('R', Math.max(wa, ws)); refaz(h); } }
+  if (f >= t.olhaCam && f < t.solta + 6) { fecha('R', sm((f - t.puxa + 3) / 3) * (1 - sm((f - t.solta) / 3))); refaz(h); }   // agarra a borda da vinheta
   // braço elástico (toon force): estica a mão até o alvo, sem cotovelo dobrado
   const al = alcance(f); if (al.w > .001) {
     const lado = al.mao === 'perto' || al.mao === 'zumbi' ? (wp(B.Bip01_L_UpperArm).distanceTo(al.alvo) < wp(B.Bip01_R_UpperArm).distanceTo(al.alvo) ? 'L' : 'R') : 'R';
@@ -322,12 +409,13 @@ S.posClip = h => { const f = FR;
     Ua.quaternion.copy(q0.slerp(Ua.quaternion, al.w)); Fo.quaternion.copy(q1.slerp(Fo.quaternion, al.w));
     const k = lerp(1, Math.max(1, al.alvo.distanceTo(pu0) / l0), al.w);
     for (const b of [Fo, Ha]) { b.userData.antes = b.position.clone(); b.position.multiplyScalar(k); b.userData.escrito = b.position.clone(); }
-    refaz(h); } };
+    refaz(h); }
+  seguraObj(h, f, X, Y, Zf); };
 
 // ---------- zumbi: [x, z, ry, clipe, achata] ----------
 const ZX0 = 3.6, ZX1 = SX + .95;
 const zumbi = f => { const t = linha();
-  if (f < t.zEntra) return null;
+  if (f < t.zEntra || f >= t.f16) return null;   // depois da vinheta ele é o bloco prensado do fundo
   if (f < t.zPara) { const u = (f - t.zEntra) / (t.zPara - t.zEntra); return [lerp(ZX0, ZX1, u), .12, -Math.PI / 2, ['z_walk', (f - t.zEntra) * .95, true], 1]; }
   const ryPose = -Math.PI / 2 * (1 - sm((f - t.zPose) / 10));
   if (f < t.contato) return [ZX1, .12, f < t.encara ? ryPose : lerp(ryPose, -Math.PI / 2, sm((f - t.encara) / 8)), ['z_idle', f - t.zPara, true], 1];
@@ -366,26 +454,101 @@ const GOTAS = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('po
 GOTAS.frustumCulled = false; GOTAS.visible = false; scene.add(GOTAS);
 const TRINCA = criarTelaQuebrada({ impacto: [.47, .55] }); scene.add(TRINCA.malha);   // o soco quebra a tela inteira; a imagem volta aos poucos (cinema/toon.js)
 
+// ---------- VINHETA PUXADA (rascunho 4, Jose 16/12, 00:43): ele puxa a "tela preta" de cima pra baixo, como uma persiana na frente da câmera ----------
+// Um pano preto com régua na borda, a 35 cm à frente dele (entre ele e a câmera), do tamanho do quadro. A borda começa no alto do quadro, desce
+// presa na mão dele até a cintura (puxa → solta) e cai sozinha até fechar o quadro (fecha). Câmera do plano "vinh" (olho/olho2 e lente).
+const PERS = new THREE.Group(); {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#060607'; x.fillRect(0, 0, 64, 512);
+  for (let y = 0; y < 512; y += 32) { x.fillStyle = 'rgba(255,255,255,.045)'; x.fillRect(0, y, 64, 2); x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(0, y + 2, 64, 2); }   // gomos de persiana
+  const t = new THREE.CanvasTexture(c); t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 6); t.colorSpace = THREE.SRGBColorSpace;
+  const pano = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, fog: false, side: THREE.DoubleSide })); pano.position.y = .5; pano.name = 'pano';
+  const metal = new THREE.MeshPhongMaterial({ color: '#2a2b30', specular: '#9a9ca4', shininess: 60 });
+  const regua = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1, 12), metal); regua.rotation.z = Math.PI / 2; regua.name = 'regua';
+  const argola = new THREE.Mesh(new THREE.TorusGeometry(1, .28, 8, 20), metal); argola.name = 'argola';
+  PERS.add(pano, regua, argola); PERS.traverse(o => { if (o.isMesh) { o.material.depthTest = false; o.material.depthWrite = false; o.material.transparent = true; o.renderOrder = o.name === "pano" ? 990 : 991; } });   // sempre na frente: é a "tela" do vídeo
+  PERS.visible = false; scene.add(PERS); }
+const persiana = f => { const t = linha(), i = PL.planos.findIndex(p => p.marca === 'vinh'), p = PL.planos[i], len = CUT(i + 1) - CUT(i), u = sm((f - CUT(i)) / len);
+  const E = V(...p.olho).lerp(V(...p.olho2), u), [px, pz] = posS(f), alvo = V((px + ZX1 + TX) / 3, p.alvoY, (pz + TZ + .1) / 3);
+  const dir = alvo.clone().sub(E).normalize(), dx = V(0, 1, 0).cross(dir).negate().normalize(), up = dx.clone().cross(dir).normalize();   // dx = direita da tela
+  const d = V(px, 1.2, pz).sub(E).dot(dir) - .35, hh = d * Math.tan(p.lente * Math.PI / 360), hw = hh * 9 / 16;
+  const proj = w => { const v = w.clone().sub(E); return [v.dot(dx) * d / v.dot(dir), v.dot(up) * d / v.dot(dir)]; };
+  const [xo] = proj(wp(B.Bip01_R_UpperArm)), [, yc] = proj(wp(B.Bip01_Pelvis).add(V(0, .1, 0)));
+  const topo = hh * .86, xm = clamp(xo + hw * .12, -hw * .7, hw * .7);
+  let y;   // altura da borda (no plano, em m a partir do centro do quadro)
+  if (f < t.olhaCam) y = hh * 1.3; else if (f < t.puxa) y = lerp(hh * 1.3, topo, sm((f - t.olhaCam) / 6));
+  else if (f < t.solta) y = lerp(topo, yc, sm((f - t.puxa) / (t.solta - t.puxa)));
+  else { const q = (f - t.solta) / (t.fecha - t.solta); y = q < 1 ? lerp(yc, -hh * 1.05, q * q) : -hh * 1.05 + mola((f - t.fecha) * 1, .05 * hh, 1.6, 3); }
+  const base = E.clone().addScaledVector(dir, d), pos = base.clone().addScaledVector(up, y);
+  return { E, dir, dx, up, d, hh, hw, y, pos, mao: pos.clone().addScaledVector(dx, xm).addScaledVector(up, -.03).addScaledVector(dir, -.03), xm }; };
+const poePersiana = f => { const t = linha(); PERS.visible = f >= t.olhaCam && f < t.f16; if (!PERS.visible) return; const P = persiana(f), W = P.hw * 2.6, H = P.hh * 2.6;
+  PERS.position.copy(P.pos); PERS.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(P.dx, P.up, P.dir.clone().negate()));
+  const pano = PERS.getObjectByName('pano'), regua = PERS.getObjectByName('regua'), arg = PERS.getObjectByName('argola');
+  pano.scale.set(W, H, 1); pano.position.set(0, H / 2, 0); pano.material.map.repeat.set(1, H / .35); pano.material.map.offset.y = -P.y / .35;   // os gomos descem junto
+  regua.scale.set(.018, W, .018); regua.position.set(0, 0, .01); arg.scale.setScalar(.03); arg.position.set(P.xm, -.04, .02); arg.visible = f < t.solta + 2; };
+// ZUMBI PRENSADO (rascunho 4, Jose 16/12, 00:55): depois da vinheta o zumbi vira um bloco de 1 m³ de ferro-velho no fundo, com a cara dele, retalhos
+// da própria textura (roupa e pele do zumbi do jogo), vincos da prensa e duas cintas de aço
+const CUBO = new THREE.Group(); {
+  const src = ZB.pz.meshes.body.material.map.image, faces = [];
+  for (let k = 0; k < 6; k++) { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#3d3630'; x.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 46; i++) { const r = j => RND(k * 97 + i * 7 + j), sw = 40 + r(1) * 90, sh = 30 + r(2) * 70;
+      x.save(); x.translate(r(3) * 512, r(4) * 512); x.rotate((r(5) - .5) * 1.6); x.drawImage(src, r(6) * (256 - sw * .5), 60 + r(7) * (196 - sh * .5), sw * .5, sh * .5, -sw / 2 * 1.6, -sh / 2 * 1.6, sw * 1.6, sh * 1.6);
+      x.strokeStyle = 'rgba(0,0,0,.55)'; x.lineWidth = 3; x.strokeRect(-sw / 2 * 1.6, -sh / 2 * 1.6, sw * 1.6, sh * 1.6); x.restore(); }
+    x.strokeStyle = 'rgba(0,0,0,.5)'; x.lineWidth = 4; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(0, RND(k + i * 3) * 512); for (let j = 1; j <= 6; j++) x.lineTo(j * 86, RND(k * 5 + i + j) * 512); x.stroke(); }   // vincos
+    if (k === 4) { x.save(); x.translate(256, 250); x.rotate(-.12); x.drawImage(src, 128 - 26, 18, 52, 60, -95, -110, 190, 220); x.restore(); }   // a cara dele na frente
+    const g = x.createRadialGradient(256, 256, 120, 256, 256, 380); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)'); x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; faces.push(new THREE.MeshLambertMaterial({ map: t })); }
+  const bloco = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1, 6, 6, 6), faces); { const P = bloco.geometry.attributes.position;   // amassado: cantos irregulares
+    for (let i = 0; i < P.count; i++) { const n = (Math.sin(P.getX(i) * 13 + P.getY(i) * 7) + Math.cos(P.getZ(i) * 11 - P.getY(i) * 5)) * .018; P.setXYZ(i, P.getX(i) * (1 + n), P.getY(i) * (1 + n * .6), P.getZ(i) * (1 + n)); } bloco.geometry.computeVertexNormals(); }
+  bloco.position.y = .5; bloco.castShadow = bloco.receiveShadow = true; CUBO.add(bloco);
+  const aco = new THREE.MeshPhongMaterial({ color: '#5d6066', specular: '#c8cad0', shininess: 50 });
+  for (const z of [-.28, .28]) { const c = new THREE.Mesh(new THREE.BoxGeometry(1.03, 1.03, .05), aco); c.position.set(0, .5, z); c.castShadow = true; CUBO.add(c); }   // cintas (o miolo fica dentro do bloco)
+  CUBO.position.set(1.05, 0, -2.2); CUBO.rotation.y = -.42; CUBO.visible = false; scene.add(CUBO); }
+
 // ---------- telão: celular gigante em pé no chão, com a tela do site ----------
 const carrega = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { console.warn('telão: sem', src); res(null); }; im.src = src; });
 const NOMES = [...new Set(PL.planos.filter(p => p.tela).map(p => p.tela[0]))];
 const IM = {}; await Promise.all(NOMES.map(async n => { IM[n] = { longa: await carrega(`assets/site/${n}.jpg`), tela: await carrega(`assets/site/${n}-tela.jpg`) }; }));
-const TC = document.createElement('canvas'); TC.width = 780; TC.height = 1688; const TX2 = TC.getContext('2d');
+const TC = document.createElement('canvas'); TC.width = 780; TC.height = HC; const TX2 = TC.getContext('2d');
 const TEX = new THREE.CanvasTexture(TC); TEX.colorSpace = THREE.SRGBColorSpace; TEX.anisotropy = 8;
-const CAB_PX = 118, MENU = 112;
+const CAB_PX = 118, MENU = 112, RAIO_TELA = 92;   // raio do canto da tela em px
 let TELA_K = '';
+// barra de status do celular (hora, sinal, wi-fi, bateria) e cantos arredondados da tela: lê como celular de verdade
+const barra = X => { X.fillStyle = '#0d0d10'; X.fillRect(0, 0, 780, BARRA); X.fillStyle = '#f2f2f4'; X.font = '600 30px Inter, Arial, sans-serif'; X.textBaseline = 'middle'; X.fillText('9:41', 58, BARRA / 2 + 2);
+  for (let i = 0; i < 4; i++) X.fillRect(586 + i * 10, BARRA / 2 + 9 - (6 + i * 4), 7, 6 + i * 4);
+  X.lineWidth = 4; X.strokeStyle = '#f2f2f4'; for (const r of [6, 13, 20]) { X.beginPath(); X.arc(648, BARRA / 2 + 10, r, -Math.PI * .75, -Math.PI * .25); X.stroke(); }
+  X.lineWidth = 2.5; X.beginPath(); X.roundRect(676, BARRA / 2 - 9, 44, 20, 6); X.stroke(); X.fillRect(680, BARRA / 2 - 5, 30, 12); X.fillRect(722, BARRA / 2 - 3, 3, 8); };
+const cantos = X => { X.save(); X.fillStyle = '#050506'; X.beginPath(); X.rect(0, 0, 780, HC); X.roundRect(0, 0, 780, HC, RAIO_TELA); X.fill('evenodd'); X.restore(); };
 const desenhaTela = (nome, y, toque) => { const I = IM[nome]; if (!I || !I.longa) return; const yy = Math.round(clamp(y, 0, Math.max(0, I.longa.height - 1688)));
   const k = nome + yy + (toque ? toque.map(v => v.toFixed(2)).join() : ''); if (k === TELA_K) return; TELA_K = k;
-  TX2.fillStyle = '#111'; TX2.fillRect(0, 0, 780, 1688); TX2.drawImage(I.longa, 0, yy, 780, Math.min(1688, I.longa.height - yy), 0, 0, 780, Math.min(1688, I.longa.height - yy));
-  if (I.tela) { TX2.drawImage(I.tela, 0, 0, 780, CAB_PX, 0, 0, 780, CAB_PX); TX2.drawImage(I.tela, 0, 1688 - MENU, 780, MENU, 0, 1688 - MENU, 780, MENU); }
-  if (toque) { const [u, v, a] = toque; TX2.fillStyle = `rgba(255,255,255,${.35 * a})`; TX2.beginPath(); TX2.arc((u + 1) / 2 * 780, (1 - (v + 1) / 2) * 1688, 46 + 30 * (1 - a), 0, 7); TX2.fill(); }
-  TEX.needsUpdate = true; };
+  TX2.fillStyle = '#111'; TX2.fillRect(0, 0, 780, HC); TX2.drawImage(I.longa, 0, yy, 780, Math.min(1688, I.longa.height - yy), 0, BARRA, 780, Math.min(1688, I.longa.height - yy));
+  if (I.tela) { TX2.drawImage(I.tela, 0, 0, 780, CAB_PX, 0, BARRA, 780, CAB_PX); TX2.drawImage(I.tela, 0, 1688 - MENU, 780, MENU, 0, HC - MENU, 780, MENU); }
+  if (toque) { const [u, v, a] = toque; TX2.fillStyle = `rgba(255,255,255,${.35 * a})`; TX2.beginPath(); TX2.arc((u + 1) / 2 * 780, (1 - (v + 1) / 2) * HC, 46 + 30 * (1 - a), 0, 7); TX2.fill(); }
+  barra(TX2); cantos(TX2); TEX.needsUpdate = true; };
 const TELAO = new THREE.Group(); scene.add(TELAO);
-{ const borda = .07, corpo = new THREE.Mesh(new THREE.BoxGeometry(TW + borda * 2, TH + borda * 2, .09), new THREE.MeshLambertMaterial({ color: '#141416' }));
-  corpo.position.y = TH / 2 + borda + .12; corpo.castShadow = true; TELAO.add(corpo);
+// CELULAR (rascunho 4, Jose 16/12: "melhore a borda do celular"): corpo de cantos arredondados com aro de metal, tela de vidro com bordinha
+// preta fina, ilha da câmera, botões na lateral, reflexo no vidro e um suporte de mesa
+{ const bz = .045, W2 = TW / 2 + bz, H2 = TH / 2 + bz, R = .16, cy = TH / 2 + .19, prof = .05;
+  const forma = (w, h, r) => { const s = new THREE.Shape(); s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.quadraticCurveTo(w, -h, w, -h + r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h);
+    s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, -h + r); s.quadraticCurveTo(-w, -h, -w + r, -h); return s; };
+  const corpoG = new THREE.ExtrudeGeometry(forma(W2, H2, R), { depth: prof, bevelEnabled: true, bevelThickness: .018, bevelSize: .018, bevelSegments: 4, curveSegments: 10 });
+  const vidro = new THREE.MeshPhongMaterial({ color: '#050507', specular: '#3a3a44', shininess: 90 }), aro = new THREE.MeshPhongMaterial({ color: '#6e7078', specular: '#d8dae2', shininess: 60 });
+  const corpo = new THREE.Mesh(corpoG, [vidro, aro]); corpo.position.set(0, cy, -prof / 2 - .018); corpo.castShadow = true; TELAO.add(corpo);
   const tela = new THREE.Mesh(new THREE.PlaneGeometry(TW, TH), new THREE.MeshBasicMaterial({ map: TEX, toneMapped: false, fog: false }));
-  tela.position.set(0, corpo.position.y, .047); TELAO.add(tela);
-  const pe = new THREE.Mesh(new THREE.BoxGeometry(.9, .12, .55), new THREE.MeshLambertMaterial({ color: '#1b1b1e' })); pe.position.y = .06; pe.castShadow = pe.receiveShadow = true; TELAO.add(pe); }
+  tela.position.set(0, cy, prof / 2 + .0015); TELAO.add(tela);
+  const ilha = new THREE.Mesh(new THREE.ShapeGeometry(forma(.075, .022, .022), 6), new THREE.MeshBasicMaterial({ color: '#000', fog: false }));
+  ilha.position.set(0, cy + TH / 2 - BARRA / HC * TH / 2, prof / 2 + .003); TELAO.add(ilha);
+  const lente = new THREE.Mesh(new THREE.CircleGeometry(.009, 16), new THREE.MeshBasicMaterial({ color: '#1b2440', fog: false })); lente.position.set(.05, ilha.position.y, prof / 2 + .0035); TELAO.add(lente);
+  const brilho = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 512);
+    g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(.32, 'rgba(255,255,255,.03)'); g.addColorStop(.36, 'rgba(255,255,255,.12)'); g.addColorStop(.42, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 256, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const reflexo = new THREE.Mesh(new THREE.PlaneGeometry(TW, TH), new THREE.MeshBasicMaterial({ map: brilho, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false }));
+  reflexo.position.set(0, cy, prof / 2 + .004); TELAO.add(reflexo);
+  for (const [x, y, h] of [[-W2 - .016, cy + TH * .28, .16], [-W2 - .016, cy + TH * .18, .16], [-W2 - .016, cy + TH * .36, .07], [W2 + .016, cy + TH * .24, .24]]) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(.018, h, .03), aro); b.position.set(x, y, 0); TELAO.add(b); }
+  const sup = new THREE.MeshPhongMaterial({ color: '#202126', specular: '#555', shininess: 30 });
+  const pe = new THREE.Mesh(new THREE.CylinderGeometry(.42, .46, .05, 40), sup); pe.position.set(0, .025, -.12); pe.castShadow = pe.receiveShadow = true; TELAO.add(pe);
+  const haste = new THREE.Mesh(new THREE.BoxGeometry(.12, .5, .05), sup); haste.position.set(0, .26, -.2); haste.rotation.x = -.18; haste.castShadow = true; TELAO.add(haste);
+  const garra = new THREE.Mesh(new THREE.BoxGeometry(TW * .7, .06, .14), sup); garra.position.set(0, .14, .01); garra.castShadow = true; TELAO.add(garra); }
 TELAO.position.set(TX, 0, TZ); TELAO.rotation.y = .32;
 const telaoY = f => { const t = linha(); if (f < t.desce) return 9; const u = (f - t.desce) / (t.pousa - t.desce);
   if (u < 1) return 9 * (1 - u * u); const q = f - t.pousa; return Math.abs(Math.sin(q * .5)) * .1 * Math.exp(-q / 5); };
@@ -394,7 +557,7 @@ const telaDe = f => { let k = -1; PL.planos.forEach((p, i) => { if (p.tela && CU
   const p = PL.planos[k], fim = k + 1 < PL.planos.length ? CUT(k + 1) : CUT(k) + 90, u = sm((f - CUT(k) - 6) / Math.max(1, fim - CUT(k) - 10));
   return [p.tela[0], lerp(p.tela[1], p.tela[2], u)]; };
 
-let CUR = 0, TREME = 0, CAM_POS = V(0, 1.6, 3);
+
 const semCabeca = v => { B.Bip01_Head.scale.setScalar(v ? .001 : 1); PZ.sync(S); };
 const cabeca = () => wp(B.Bip01_Head);
 const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.visible = false; }); dust.visible = false; shards.forEach(s => { s.m.visible = false; });
@@ -407,20 +570,18 @@ const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.
   B.Bip01_Head.scale.setScalar(cabecaK(f)); const mk = maoK(f), hi = wp(B.Bip01_R_Hand).y > wp(B.Bip01_L_Hand).y ? 'R' : 'L';
   B.Bip01_R_Hand.scale.setScalar(hi === 'R' ? mk : 1); B.Bip01_L_Hand.scale.setScalar(hi === 'L' ? mk : 1);
   PZ.apoiar(S, 0); S.g.position.y += cs.dy; S.g.updateMatrixWorld(true);
-  const m = NA_MAO(f); Object.entries(OBJ).forEach(([k, o]) => { o.visible = !!m[k]; });
+  const m = NA_MAO(f); Object.entries(OBJ).forEach(([k, o]) => { o.visible = !!m[k]; });   // rádio e megafone: segura() no posClip
   // marreta do Chapolin: na mão direita, cabo na direção pedida (chapBracos) ou do antebraço; estica no golpe (smear)
   { const ry = S.g.rotation.y, X = V(Math.cos(ry), 0, -Math.sin(ry)), Y = V(0, 1, 0), F = V(Math.sin(ry), 0, Math.cos(ry)), sd = X.clone().multiplyScalar(LADO ? LADO.R : 1);
-    MARRETA.visible = ROUPA === 'chap'; if (MARRETA.visible) { const ch = chapBracos(f, X, Y, F), ph = wp(B.Bip01_R_Hand), fa = ph.clone().sub(wp(B.Bip01_R_Forearm)).normalize();
-      const e = ch && ch.wR > .01 ? ch.eixo(sd).lerp(fa, 1 - ch.wR).normalize() : fa;
-      { const min = -(ph.y - .02) / (MAR_L + .26); if (e.y < min) { const h = V(e.x, 0, e.z).addScaledVector(sd, .5).normalize(); e.copy(h.multiplyScalar(Math.sqrt(1 - min * min))); e.y = min; } }   // abaixada, encosta no chão em vez de atravessar
-      const xb = sd.clone().addScaledVector(e, -sd.dot(e)).normalize(), zb = xb.clone().cross(e);
-      MARRETA.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xb, e, zb)); MARRETA.position.copy(ph).addScaledVector(e, -.03);
+    MARRETA.visible = ROUPA === 'chap'; if (MARRETA.visible) { const ph = palmaW('R');   // o cabo passa pela palma (mão fechada no posClip)
+      const e = eixoMar(f, X, Y, F), xb = sd.clone().addScaledVector(e, -sd.dot(e)).normalize(), zb = xb.clone().cross(e);
+      MARRETA.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xb, e, zb)); MARRETA.position.copy(ph);
       MARRETA.rotateY(Math.PI / 2 * (1 - sm((f - t.vira) / 5) + sm((f - t.chap3) / 10)));   // na pose e no ombro a cabeça aparece de lado; no golpe a face aponta pro zumbi
       let sy = 1; if (f >= t.bate && f < t.chap3) { const al = MARTELO_ALVO(f); sy = f >= t.contato - 1 ? clamp(al.distanceTo(ph) / MAR_L, .6, 1.6) : 1 + .45 * sino((f - t.bate) / (t.contato - t.bate)); }
       MARRETA.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
       const qa = f - t.contato; MARRETA.userData.aperta(qa < 0 ? 0 : clamp(mola(qa, 1, .9, 5)), zb.y < 0 ? 1 : -1); } }
   ANTENAS.children.forEach((a, i) => { a.rotation.z = a.userData.lado * (.25 * Math.sin(f * .45 + i) * (giro(f) ? 1 : .3) + mola(f - t.pop, .5, 1.2, 6) + mola(f - t.contato, .4, 1.4, 5)); });
-  nuvem(f, px, pz);
+  nuvem(f, px, pz); poePersiana(f); CUBO.visible = f >= t.f16;
   { const v = clamp(volume(f) * 1.2); TRISTE.update(f < t.f13 ? f - t.f12 - 2 : -1, 999, v); BRAVA.update(f - t.f20 - 3, t.f21 - t.f20 - 3, v);
     // o fogo levanta o capacete como tampa de panela
     const q = f - t.f20 - 3, sobe = q > 0 && f < t.f21 ? lerp(.62 + .06 * Math.sin(q * 1.3), .07, sm((f - t.f21 + 7) / 5)) * sm(q / 8) : 0; CAPACETE.position.copy(CAP_P); CAPACETE.updateMatrixWorld(true);
@@ -437,7 +598,8 @@ const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.
   pintaRosto({ boca: cara ? 0 : clamp(volume(f) * 1.2) * (.35 + .65 * Math.abs(Math.sin(f * .48))),   // sílabas: abre e fecha ~4,5 vezes/s
     olho: cara ? 0 : (f >= t.f02 && f < t.f03 ? 0 : piscar(f)),
     sob: cara ? 0 : (f >= t.f02 && f < t.f03) || (f >= t.f09 && f < t.f09 + 30) || (f >= t.olha && f < t.ombro + 30) || (f >= t.lente + 6 && f < t.lente + 30) ? 1 : (ft === 'f12' ? .5 : ft === 'f08' || ft === 'f15' ? .6 * (.5 + .5 * Math.sin(f * .2)) : 0),
-    raiva: (f >= t.pop && f < t.contato + 4 ? .6 : 0), vermelho: raiva, lisa: TRISTE.grupo.visible ? 1 : 0 });
+    raiva: (f >= t.pop && f < t.contato + 4 ? .6 : 0) || (f >= t.bravo && f < t.fecha + 10 ? sm((f - t.bravo) / 4) : 0) || (f >= t.arma && f < t.lente + 8 ? .8 : 0),
+    vermelho: raiva || (f >= t.bravo && f < t.olhaCam + 4 ? .35 * sino((f - t.bravo) / 20) : 0), lisa: TRISTE.grupo.visible ? 1 : 0 });
   // zumbi
   const estr = f >= t.contato + 4 && f < t.levanta + 8, zc = z ? wp(ZB.pz.bones.Bip01_Head) : V(0, 0, 0);
   ESTRELAS.forEach((s, i) => { s.visible = estr; if (estr) { const a = f * .25 + i * 2.094; s.position.set(zc.x + Math.cos(a) * .3, zc.y + .22 + Math.sin(f * .3 + i) * .04, zc.z + Math.sin(a) * .3); } });
