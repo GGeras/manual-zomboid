@@ -1,7 +1,8 @@
-# CHANGELOG — o que cada um adicionou
+﻿# CHANGELOG — o que cada um adicionou
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-16 · bruno (Claude) · Catálogo: render em lotes das prévias que faltavam (9599/9625 em dia na Central); os 26 que falharam (clarões, traçantes, marca de sangue, rolling pin) e como retomar em `projeto/catalogo/previas-pendentes-2026-12-16.md`. Por quê: pedido do Bruno.
 - 2026-12-16 · bruno (Claude) · Bios novas de Instagram, TikTok e YouTube com o site (`canal/modelo-descricoes.md`, "Bio dos perfis") e lembrete do site nas descrições das 3 redes (`projeto/pipeline/post.py`). Por quê: pedido do Bruno.
 - 2026-12-15 · jose (Claude) · Roteiros EP50, EP51 e EP52 v4 (texto aprovado pelo Jose, status `validado`) na receita do v1 (`canal/processo/17-…` 2a), em linguagem para iniciante e com um diferencial do código cada: couro seca dentro de casa (22 °C com a rede elétrica), curativo sujo só se tira para trocar (a v3 mandava arrancar) e água quente esteriliza, distância mínima das armadilhas (80/30/15) e isca que some. v3 em `versoes/`. 10 fatos novos em `couro.md`, `medicina.md` e `armadilhas.md`; nomes de curativo e secagem em `nomes-ptbr.md`. Por quê: pedido do Jose.
 - 2026-12-15 · bruno (Claude) · Passagem do lote **catálogo 3D na Sandbox** (PRs #290, #292, #294, #296, #298, #305): feito, o que falta renderizar/subir e lotes futuros (`canal/passagem-sandbox-3d.md`). Por quê: Bruno.
