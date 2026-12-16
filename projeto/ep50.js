@@ -54,9 +54,12 @@ const reset = () => { clima('', 0); clarao(0); neve(0, 0, 0, 0); rain(0, 0, 0, 0
 const FORA = (c = {}) => { reset(); C.show(); KC.hide && KC.hide(); light(c.luz || 'day'); tileLuz(c.tile || '#e6e9ee'); tinta(PELE, c.pele || MOLHADO);
   if (c.neve) { clima('neve', .8); neve(P_FORA.x, P_FORA.z, c.f || 0, 1); } if (c.chuva) { clima('chuva', .8); rain(P_FORA.x, P_FORA.z, c.f || 0, 1); } if (c.tres) todos(true, ...SUPS_F); };
 let LZ = null;
+const PL = new THREE.PointLight('#ffb35c', 5, 7, 1.6); PL.visible = false; scene.add(PL);   // brilho do lampião (luz do próprio item)
 const DENTRO = (c = {}) => { reset(); C.hide && C.hide(); KC.show && KC.show(); PELE.visible = false; todos(true, PELE_I); tinta(PELE_I, c.pele || MOLHADO);
-  light(c.apagada ? 'dark' : 'day'); tileLuz(c.apagada ? '#3a3f52' : '#ffffff'); luzSandbox(KC.G, { ceu: c.apagada ? .02 : .42 });
-  if (c.lampiao && LAMP) { const p = K(DI - .9, DJ + .5); LAMP.visible = true; LAMP.position.set(p.x, .03, p.z); LZ = LZ || luz('Base.Lantern_HurricaneLit'); LZ.set(c.f || 0, p.x, p.z, 1, 0); }
+  light(c.apagada ? 'dark' : 'day'); tileLuz(c.apagada ? '#6a6f86' : '#ffffff'); luzSandbox(KC.G, { ceu: c.apagada ? .08 : .42 });
+  PL.visible = false;
+  if (c.lampiao && LAMP) { const p = K(DI - .9, DJ + .5); LAMP.visible = true; LAMP.position.set(p.x, .03, p.z); LZ = LZ || luz('Base.Lantern_HurricaneLit'); LZ.set(c.f || 0, p.x, p.z, 1, 0);
+    PL.visible = true; PL.position.set(p.x, .9, p.z); PL.intensity = 5 + .4 * Math.sin((c.f || 0) * .7); }
   if (c.neveJanela) { clima('neve', .35); } };
 
 // pátio visto da rua: quadro-chave de cada fala. `lf` = quadro dentro do take, `f` = quadro global

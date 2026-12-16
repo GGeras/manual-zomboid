@@ -31,7 +31,7 @@ window.EP = {
   titles: [
     { i: 0, a: 'RUA 0 °C', b: 'NÃO SECA', col: 'red' },
     { i: 1, a: 'COURO CURTIDO', b: 'SAI MOLHADO', col: 'bone', size: 100 },
-    { i: 2, a: 'SUPORTE DE SECAGEM', b: '3 TAMANHOS', col: 'bone', size: 90 },
+    { i: 2, a: 'SUPORTE', b: '3 TAMANHOS', col: 'bone', size: 100 },
     { i: 3, a: '20 °C', b: '7 DIAS', col: 'green' },
     { i: 4, a: '10 °C', b: '28 DIAS', col: 'red' },
     { i: 5, a: 'CÔMODO', b: '22 °C', col: 'green' },
