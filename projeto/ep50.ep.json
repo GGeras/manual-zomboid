@@ -8,21 +8,25 @@
  "musica_lufs": -33,
  "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
  "sfx": [
-  [
-   "ambientOutsideDayBirds",
-   {
-    "f": 0
-   },
-   -30,
-   {
-    "ate": {
-     "c": 1,
-     "dt": 4.0
-    },
-    "fin": 0.5,
-    "fout": 1.0
-   }
-  ]
+  ["ambientOutsideWindyDay", {"f": 0, "dt": 0}, -24, {"ate": {"f": 0, "dt": 3.45}, "fin": 0.4, "fout": 0.6}],
+  ["ambientInsideWind", {"f": 0, "dt": 3.45}, -27, {"ate": {"f": 1, "dt": 0}, "fin": 0.4, "fout": 0.6}],
+  ["ambientOutsideDayBirds", {"f": 1, "dt": 0}, -30, {"ate": {"f": 4, "dt": 0}, "fin": 0.4, "fout": 0.6}],
+  ["player_rope_animal_attach_01", {"f": 2, "dt": 0.85}, -18],
+  ["player_rope_animal_attach_01", {"f": 2, "dt": 4.05}, -20],
+  ["ambientOutsideDayBirds", {"f": 4, "dt": 0}, -31, {"ate": {"f": 4, "dt": 5.35}, "fin": 0.4, "fout": 0.6}],
+  ["ambientOutsideWindyDay", {"f": 4, "dt": 5.35}, -23, {"ate": {"f": 5, "dt": 0}, "fin": 0.4, "fout": 0.6}],
+  ["ambientInsideWind", {"f": 5, "dt": 0}, -28, {"ate": {"f": 7, "dt": 1.37}, "fin": 0.4, "fout": 0.6}],
+  ["player_rope_animal_attach_01", {"f": 5, "dt": 2.16}, -21],
+  ["lightswitch", {"f": 7, "dt": 1.37}, -16],
+  ["stopGenerator", {"f": 7, "dt": 1.52}, -22],
+  ["generator", {"f": 7, "dt": 2.9}, -20, {"trim": [0, 0.46]}],
+  ["ambientInsideWind", {"f": 7, "dt": 1.37}, -25, {"ate": {"f": 9, "dt": 0}, "fin": 0.4, "fout": 0.6}],
+  ["rain", {"f": 9, "dt": 0}, -25, {"ate": {"f": 10, "dt": 0.1}, "fin": 0.3, "fout": 0.8}],
+  ["waterdrip1", {"f": 10, "dt": 1.36}, -19],
+  ["ambientOutsideDayBirds", {"f": 10, "dt": 0}, -31, {"ate": {"f": 11, "dt": 0}, "fin": 0.4, "fout": 0.6}],
+  ["dooropen", {"f": 11, "dt": 3.55}, -19],
+  ["ambientOutsideWindyDay", {"f": 11, "dt": 3.85}, -27, {"ate": {"f": 12, "dt": 0}, "fin": 0.4, "fout": 0.6}],
+  ["ambientInsideWind", {"f": 12, "dt": 0}, -28, {"ate": {"f": 13, "dt": 1.75}, "fin": 0.4, "fout": 1.2, "livre": true}]
  ],
  "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
  "capa": {

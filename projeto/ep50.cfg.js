@@ -31,7 +31,7 @@ window.EP = {
   itens: [],
   OFF: 2.0, cauda: 45,
   pausas: [1.1, 0.75, 0.75, 0.75, 1.1, 0.75, 0.75, 0.75, 1.1, 0.75, 1.1, 0.75, 0.75, 0.6],  // = "pausas" do ep50.ep.json
-  T: [0.0, 8.12, 17.39, 23.91, 31.56, 40.91, 50.46, 59.49, 68.94, 77.18, 83.43, 92.18, 100.93, 107.68], END: 110.84,
+  T: [0.0, 6.33, 14.44, 20.09, 25.44, 31.69, 37.73, 45.99, 52.52, 59.11, 64.32, 71.35, 77.54, 82.66], END: 84.69,
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'RUA 0 °C', b: 'NÃO SECA', col: 'red' },
@@ -78,7 +78,7 @@ window.EP = {
       { frase: 'UM PARA CADA TAMANHO DE COURO', at: na(2, 'um pra') + 8 }]);
     esconde(b2, fr(3, 0));
     // 3 (B): 20 °C · 7 dias, escala de 28
-    const b3 = bl(3, { n: RELOGIO, titulo: 'TEMPO PARA SECAR', at: na(3, 'Com vinte') }, [{ barra: [[7, V, ''], [ESC - 7, 'transparent', '']], rot: '20 °C · <b id="n50a" style="color:' + V + '">0</b> DIAS', at: na(3, 'Com vinte') }, { frase: 'A 40 °C: METADE DO TEMPO', cor: A, at: na(3, 'sete') + 20 }]);
+    const b3 = bl(3, { n: RELOGIO, titulo: 'TEMPO PARA SECAR', at: na(3, 'Com vinte') }, [{ barra: [[7, V, ''], [ESC - 7, 'transparent', '']], rot: '20 °C · <b id="n50a" style="color:' + V + '">0</b> DIAS', at: na(3, 'Com vinte') }, { frase: 'A 40 °C: METADE DO TEMPO', cor: A, at: na(3, 'sete') }]);
     Q.conta('#n50a', na(3, 'sete'), 0, 7, null, 12);
     // 4 (A): 10 °C · 28 dias contando 7→28; depois 0 °C ✕ (vermelho). O bloco da 3 sai no início da 4.
     esconde(b3, fr(4, 0));
@@ -90,12 +90,12 @@ window.EP = {
     esconde(b4b, fr(5, 0));
     // 5 (A): RUA 0 °C ✕ × CÔMODO 22 °C ✓ em "vinte e dois" (verde)
     const b5 = bl(5, { n: QUENTE, titulo: 'COM ENERGIA DA CIDADE', tag: 'O TRUQUE', cor: V, at: na(5, 'enquanto') }, [{ cel: [
-      { icone: XIS, lab: 'RUA 0 °C', val: 'NÃO SECA', cor: R, at: na(5, 'neve') }, { s: '×', at: na(5, 'vinte e dois') - 2 },
+      { icone: XIS, lab: 'RUA 0 °C', val: 'NÃO SECA', cor: R, at: na(5, 'tem energia') }, { s: '×', at: na(5, 'vinte e dois') - 2 },
       { icone: OK, lab: 'CÔMODO 22 °C', val: 'SECA', cor: V, borda: V, at: na(5, 'vinte e dois') }] }]);
     esconde(b5, fr(6, 0));
     // 6 (B): dentro de casa, menos de 7 dias
     const b6 = bl(6, { n: RELOGIO, titulo: 'DENTRO DE CASA', at: na(6, 'Lá') }, [{ barra: [[7, V, '< 7'], [ESC - 7, 'transparent', '']], rot: 'SECA', at: na(6, 'menos de sete') }, { cel: [
-      { n: QUENTE, lab: 'VERÃO', val: '22 °C', cor: V, at: na(6, 'verão') }, { n: FRIO, lab: 'INVERNO', val: '22 °C', cor: V, at: na(6, 'inverno') }] }]);
+      { n: QUENTE, lab: 'VERÃO', val: '22 °C', cor: V, at: na(6, 'menos de sete') + 8 }, { n: FRIO, lab: 'INVERNO', val: '22 °C', cor: V, at: na(6, 'menos de sete') + 22 }] }]);
     esconde(b6, fr(7, 0));
     // 7 (B): energia da cidade 22 °C ✓ · gerador ✕
     const b7 = bl(7, { n: GER, titulo: 'ENERGIA × GERADOR', at: na(7, 'Quando') }, [{ cel: [
@@ -117,13 +117,13 @@ window.EP = {
     const b10 = bl(10, { n: RELOGIO, titulo: 'DEPOIS DA CHUVA', at: na(10, 'perder') }, [{ cel: [
       { n: MOLHADO, lab: 'COURO', val: 'ENCHARCADO', cor: A, at: na(10, 'perder') }, { s: '→', at: na(10, 'A vinte') - 2 },
       { n: RELOGIO, lab: 'ATÉ', val: '1 H 23 MIN', cor: A, borda: A, at: na(10, 'uma hora') }] },
-      { frase: 'A 10 °C: ATÉ 4× MAIS', cor: R, at: na(10, 'voltar') }]);
+      { frase: 'A 10 °C: ATÉ 4× MAIS', cor: R, at: na(10, 'de jogo') }]);
     esconde(b10, fr(11, 0));
     // 11 (B): perto 22 °C ✓ · longe = rua (âmbar)
     const b11 = bl(11, { n: QUENTE, titulo: 'SÓ COM VOCÊ POR PERTO', at: na(11, 'só valem') }, [{ cel: [
       { icone: OK, lab: 'PERTO', val: '22 °C', cor: V, borda: V, at: na(11, 'por perto') }, { s: '×', at: na(11, 'Longe') - 2 },
       { n: FRIO, lab: 'LONGE', val: 'TEMP. DA RUA', cor: A, borda: A, at: na(11, 'Longe') }] },
-      { frase: 'CHUVA SÓ MOLHA SUPORTE NA RUA', at: na(11, 'rua') }]);
+      { frase: 'CHUVA SÓ MOLHA SUPORTE NA RUA', at: na(11, 'o jogo usa') }]);
     esconde(b11, fr(12, 0));
     // 12: regra prática
     const b12 = bl(12, { n: COURO, titulo: 'REGRA PRÁTICA', cor: V, at: na(12, 'suporte') }, [{ cel: [
