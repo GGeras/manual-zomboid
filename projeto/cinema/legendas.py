@@ -253,7 +253,7 @@ def eventos_v7(P, O):
             ev.append(linha(0, t0, t1, 'A', f"{{{base}{mv0}\\1c&H000000&\\3c&H000000&\\1a&H60&\\3a&H80&\\bord{O['bord'] + 10}\\blur18\\shad0}}{txt}"))
             ev.append(linha(2, t0, t1, 'A', f"{{{base}{mv}\\1c{O['cor']}\\3c&H000000&\\3a&H00&\\bord{O['bord']}\\shad0\\blur0.8{ent}}}{corpo}"))
     # textos de detalhe do plano (rascunho 11, Jose 16/12): frase solta na tela, sem ênfase, opacidade média ("alfa" ASS: 00 opaco → FF invisível)
-    for T in P.get('legenda', {}).get('textos', []):
+    for T in P.get('legenda', {}).get('textos') or P.get('legenda', {}).get('forte', {}).get('textos', []):
         _LQ.update(arq='seguisb.ttf', fs=T.get('fs', 46), larg=T.get('larg', 400)); corpo = '\\N'.join(linhas_de(T['texto']))
         ev.append(linha(3, T['de'], T['ate'], 'A', f"{{\\an5\\pos({T['x']},{T['y']})\\fnSegoe UI Semibold\\fs{T.get('fs', 46)}\\fad(250,250)\\1c&HFFFFFF&\\1a{T.get('alfa', '&H88&')}\\3c&H000000&\\3a&HB0&\\bord2\\shad0}}{corpo}"))
     return ev
