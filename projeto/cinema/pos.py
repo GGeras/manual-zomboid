@@ -28,7 +28,8 @@ def main():
     P = json.load(open(os.path.join(PROJ, plano), encoding='utf-8'))
     py = sys.executable; nome = P.get('saida', P['id']) + ('-rascunho' if '--rascunho' in a else '')
     r120, cine, final = f'out/{nome}-120fps.mp4', f'out/{nome}-cinema.mp4', f'out/{nome}-final.mp4'
-    ENT = '30' if int(P.get('fps', 24)) == 15 else '120'   # plano a 15 fps (rascunho, 13/12): render a 30 fps, 4× mais rápido
+    ENT = '30' if int(P.get('fps', 24)) == 15 else '120'
+    ENT = os.environ.get('PZ_ENTRADA', ENT)   # fps do render de entrada (ex.: 60 para saída 60 fps sem renderizar a 120)   # plano a 15 fps (rascunho, 13/12): render a 30 fps, 4× mais rápido
     if P.get('trilha') and '--pula-trilha' not in a:
         roda(py, P['trilha'])
     if '--pula-render' not in a:
