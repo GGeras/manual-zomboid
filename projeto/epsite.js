@@ -165,7 +165,7 @@ const T = {}; const linha = () => { if (T.ok) return T; PL.planos.forEach((p, i)
   T.troca1 = T.f16 + 1; T.troca2 = T.f21 + 1;
   T.GIROS = [[T.gira, 44, 'chap', 7], [T.desvira, 16, 'normal', 2], [T.troca1, 16, 'briga', 2], [T.troca2, 16, 'normal', 2]];   // [início, quadros, roupa, voltas]
   T.bravo = T.vinh; T.olhaCam = T.vinh + 16; T.puxa = T.vinh + 24; T.solta = T.vinh + 40; T.fecha = T.vinh + 50;   // 00:43: encara bravo → puxa a vinheta
-  T.lente = T.f24 + 254;   // rascunho 10: depois de f25 ("deixa que eu dou")   // rascunho 8: o soco vem depois do pedido de like (fala f24 inteira)
+  T.lente = T.f24 + 256;   // rascunho 10: depois de f25 ("deixa que eu dou")   // rascunho 8: o soco vem depois do pedido de like (fala f24 inteira)
   T.arma = T.lente - 20; T.soco = T.lente - 3; return T; };   // soco na lente: carrega (arma) → solta (soco) → bate em lente + 6
 const ZCLIP = { walk: PZ.clipLen('z_walk'), fall: PZ.clipLen('z_shovefall'), up: PZ.clipLen('z_getup') };
 const um = (nome, ini, vel = 1) => f => { const n = PZ.clipLen(nome), q = (f - ini) * vel; return q < n - 1 ? [nome, q, false] : ['s_idle', q - n, true]; };
@@ -192,7 +192,7 @@ const TRECHOS = () => { const t = linha(); return [
   [t.f11, 8, sempre('s_idle', 0), .5],
   [t.f12, 6, sempre('s_idle', 0), 0],                                // braços caídos: o rosto triste fica livre
   [t.f13, 6, sempre('s_idle', 0), 1],
-  [t.f13 + 44, 5, segura('s_thumbsup', t.f13 + 44, 24), 0],
+  [t.f13 + 48, 5, segura('s_thumbsup', t.f13 + 48, 24), 0],
   [t.f14, 8, sempre('s_idle', 0), .5],
   [t.f15, 8, um('s_lookleft', t.f15, .9), .4],
   [t.f15 + 50, 8, sempre('s_idle', 0), 1],
@@ -243,7 +243,7 @@ const corpoS = f => { const t = linha(); let sy = 1, dy = 0;
   { const q = f - t.bate; if (q >= -6 && q < 0) sy -= .1 * sino((q + 6) / 6); }                                 // antecipação da marretada
   { const q = f - t.contato; if (q >= 0) sy += mola(q, -.1, 1.3, 4); }
   { const q = f - t.f20; if (q >= 0 && q < 90) sy += .05 * Math.sin(q * 1.9) * Math.exp(-q / 40); }
-  { const q = f - t.f13 - 60; if (q >= 0) sy += mola(q, .08, .9, 6); }
+  { const q = f - t.f13 - 64; if (q >= 0) sy += mola(q, .08, .9, 6); }
   sy -= .08 * (sm((f - t.arma) / 8) - sm((f - t.soco) / 2)); { const q = f - t.lente - 6; if (q >= 0) sy += mola(q, -.07, 1.4, 4); }   // carrega agachando; tranco na batida
   return { sx: 1 / Math.sqrt(sy), sy, dy }; };
 const cabecaK = f => { const t = linha(); let k = 1;
@@ -251,7 +251,7 @@ const cabecaK = f => { const t = linha(); let k = 1;
   { const q = f - t.f20; if (q >= 0 && f < t.f21) k += .4 * sm(q / 8) + .025 * Math.sin(q * 2.3); }                // "Eu discordei de tudo." — incha
   { const q = f - t.f12; if (q >= 0 && f < t.f13) k += .5 * sm(q / 8); }                               // "Eu conto as minhas": olhão de choro
   return k; };
-const maoK = f => { const t = linha(), q = f - t.f13 - 56;   // "Brabo" = f13 + 60 (medido na voz)
+const maoK = f => { const t = linha(), q = f - t.f13 - 60;   // "Brabo" = f13 + 64 (dublagem) (medido na voz)
   return q < 0 ? 1 : 1 + (1.6 * sm(q / 5) + mola(q - 5, .25, 1.2, 4)) * (1 - sm((f - t.f14 + 6) / 6)); };   // joinha gigante
 // braço que estica até um ponto (toon): [mão, alvo(f), peso]
 const pontoTela = (u, v) => TELAO.localToWorld(V(u * TW / 2, TH / 2 + .19 + v * TH / 2, .1));
@@ -650,7 +650,7 @@ const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.
   SAQUES().forEach((a, i) => { const ob = i < 2 ? B.Bip01_R_Hand : B.Bip01_L_Hand, p = wp(ob); puff(p.x, p.y - .1, p.z, f - a, { n: 6, seed: 11 + i * 5, life: 12, spread: .25, rise: .2, size: .12, color: '#e8e6df', op: .4 }); });
   for (const [a, d] of t.GIROS) puff(px, 1.1, pz, f - a - d + 2, { n: 10, seed: 23, life: 14, spread: .8, rise: .5, size: .3, color: '#f4f3ee', op: .45 });   // PÓ: a nuvem se desfaz
   if (f >= t.contato) { const hz = MARTELO_ALVO(t.contato); hitFx(hz.x - .05, hz.y + .05, hz.z + .1, f - t.contato, 0); }   // PÃ! (marreta)
-  if (f >= t.f13 + 60) hitFx(px - .2, 1.5, .5, f - t.f13 - 60, 1);                         // 👊 Brabo
+  if (f >= t.f13 + 64) hitFx(px - .2, 1.5, .5, f - t.f13 - 64, 1);                         // 👊 Brabo
   sun.position.set(SX + 3, 6, 6); sun.target.position.set(SX - .3, 0, -.4); LUGAR?.sol(); sun.target.updateMatrixWorld();
   TREME = f >= t.contato && f < t.contato + 14 ? .035 * (1 - (f - t.contato) / 14) : f >= t.pop && f < t.pop + 8 ? .015 : f >= t.pousa && f < t.pousa + 12 ? .03 * (1 - (f - t.pousa) / 12) :
     f >= t.lente + 6 && f < t.lente + 16 ? .02 : f >= t.f20 + 5 && f < t.f21 ? .007 : 0;
