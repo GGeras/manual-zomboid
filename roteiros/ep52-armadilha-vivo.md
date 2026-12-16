@@ -2,7 +2,7 @@
 ep: 52
 tema: Armadilha: distância e bicho vivo
 responsavel: bruno
-status: validado
+status: aprovado
 nicho: Mata e sobrevivência
 build: B42.22
 fatos: [arm-longe, arm-distancia, arm-presas, arm-isca-some, arm-isca-dia, arm-vivo, arm-vivo-horas, arm-recolocar, anim-coelho-cria, arm-receitas, arm-colocar, arm-quebra, arm-isca-fresca, arm-aprender, arm-comeca]

@@ -61,6 +61,16 @@ const SC = {
   'bases01': () => { const [x, z] = A(0, 0); const ax = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_axe', 'fireaxe')); ax.visible = true;
     pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idlebat', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
     fit([S], .82); },
+  // 52 Armadilha (B42.22) — agachado pondo a isca na Armadilha de Caixa (malha do jogo), o coelho do jogo ao lado esperando ele sair
+  '52': async () => { const [x, z] = A(0, 0);
+    const IDX = (await import('./assets/pz/itens/_index.js')).default; await PZ.addModelos((await import('./assets/pz/itens/' + IDX.trapbox.cat + '.js')).default);
+    pose(S, { x, z, ry: +(q.get('ry') ?? 1.25), clip: ['s_lootlow', +(q.get('f') || 14), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const chao = o => { o.updateMatrixWorld(true); o.position.y -= new THREE.Box3().setFromObject(o, true).min.y; };
+    const me = PZ.propMesh('trapbox', (PZ.MODELS.mesh.trapbox || {}).tex || 'trapbox'), cx = new THREE.Group(); cx.add(me); me.visible = true; scene.add(cx);
+    const tam = new THREE.Box3().setFromObject(me).getSize(new THREE.Vector3()); cx.scale.setScalar(.8 / Math.max(tam.x, tam.y, tam.z));
+    cx.position.set(x + .62, 0, z + .2); cx.rotation.y = .5; chao(cx);
+    const co = PZ.animalPZ('A_rabbit', 1.94 * .74 * 1.25); scene.add(co); co.position.set(x + .5, 0, z - .75); co.rotation.y = -.5; PZ.animalClip(co, 'rabbit_idle', 6); chao(co);
+    fit([S, cx, co], .84); },
   // 51 Curativo sujo (B42.22) — de frente, segurando o braço ferido (s_painarm do jogo); curativo sujo, panela e chip na arte
   '51': async () => { const [x, z] = A(0, 0); await PZ.addClips('s_painarm');
     pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_painarm', +(q.get('f') || 20), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
