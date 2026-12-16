@@ -1,0 +1,129 @@
+{
+ "_ajuda": "EP55 (rascunho). python pipeline/build.py 55",
+ "num": "55",
+ "nome": "O Relogio do Corpo",
+ "vo": "audio/n55.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientOutsideDayBirds",
+   0,
+   -27,
+   {
+    "ate": {
+     "f": 3
+    },
+    "fin": 1,
+    "fout": 1
+   }
+  ],
+  [
+   "ambientOutsideCricketsNight",
+   {
+    "c": 3
+   },
+   -24,
+   {
+    "ate": {
+     "c": 4
+    },
+    "fin": 0.3,
+    "fout": 0.3
+   }
+  ],
+  [
+   "ambientOutsideDayBirds",
+   {
+    "c": 4
+   },
+   -27,
+   {
+    "ate": {
+     "f": 10,
+     "dt": 4
+    },
+    "fin": 1,
+    "fout": 1
+   }
+  ],
+  [
+   "hunterShot",
+   {
+    "f": 1,
+    "dt": 0.2
+   },
+   -10
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 1,
+    "dt": 0.9
+   },
+   -19
+  ],
+  [
+   "PZ_grassFoot_01",
+   {
+    "f": 1,
+    "dt": 1.5
+   },
+   -19
+  ],
+  [
+   "melee_hit_small_hammer_heavy_01",
+   {
+    "f": 2,
+    "dt": 0.6
+   },
+   -22
+  ],
+  [
+   "VehicleCrash1",
+   {
+    "c": 7
+   },
+   -14
+  ],
+  [
+   "hammernail",
+   {
+    "f": 9,
+    "dt": 0.4
+   },
+   -18
+  ],
+  [
+   "hammernail",
+   {
+    "f": 9,
+    "dt": 1.8
+   },
+   -18
+  ]
+ ],
+ "pausas": [
+  0.9,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.6,
+  0.9,
+  0.9,
+  0.6,
+  0.6,
+  0.5
+ ],
+ "fatos": [
+  "aba-tempo",
+  "aba-tempo-metade",
+  "aba-atropelado",
+  "aba-gancho-quem",
+  "aba-gancho-fator",
+  "aba-gancho-receita"
+ ],
+ "roteiro": "Deixou o cervo pra amanhã? Com vinte e seis horas, metade sumiu, e a que sobrou vale metade.\nMatou? O relógio começou.\nAté doze horas, não perde nada.\nPassou disso, cada hora tira um pouco.\nCom vinte e seis, são metade dos pedaços, e cada um com metade da carne.\nCom trinta e nove, um terço. E a chance de corte bom cai junto.\nSe apodreceu, a carne sai podre.\nE o atropelado? Metade dos pedaços, com carne bem pior.\nEntão leva pra casa e pendura no gancho: rende quase cinco vezes mais que no chão.\nO gancho: Carpintaria três, martelo, duas tábuas, dois pregos e um gancho grande.\nEsquarteja no mesmo dia. Manda pra quem deixa a caça pra amanhã."
+}

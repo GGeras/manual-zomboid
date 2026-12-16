@@ -40,7 +40,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1).
 | 5 | Com trinta e nove, um terço. E a chance de corte bom cai junto. | nega (s_emoteno) | close nos pedaços | mistura | bifes 4 → 3 | B `barra`: 12 H 100 · 26 H ½ · 39 H ⅓; ficha: CORTE NOBRE ↓ | — | aba-tempo-metade |
 | 6 | Se apodreceu, a carne sai podre. | tapa o nariz (s_emotesmellbad) | perto do corpo | passagem | deerpodre, beefrotten | C `cel`: PODRE → CARNE PODRE ✕ | moscas | aba-tempo |
 | 7 | E o atropelado? Metade dos pedaços, com carne bem pior. | estrada: carro amassado, cervo no asfalto | aberta → rente ao para-choque | corte (muda o lugar) | car_pickup (batida), doe ou fawn_dead, sangue no chão | A `cel`: ATROPELADO = ½ + CARNE PIOR | motor, pancada | aba-atropelado |
-| 8 | Então caça com tiro, leva pra casa e pendura no gancho: rende cerca de quatro vezes e meia mais. | fazenda: ergue o cervo no gancho, joinha | média, gancho inteiro | corte | deer_onhook, car_livestocktrailer ao fundo | B `fila`: CHÃO ✕ → GANCHO ✓ ×4,7 | corrente | aba-gancho-fator, aba-gancho-quem |
+| 8 | Então leva pra casa e pendura no gancho: rende quase cinco vezes mais que no chão. | fazenda: ergue o cervo no gancho, joinha | média, gancho inteiro | corte | deer_onhook, car_livestocktrailer ao fundo | B `fila`: CHÃO ✕ → GANCHO ✓ ×4,7 | corrente | aba-gancho-fator, aba-gancho-quem |
 | 9 | O gancho: Carpintaria três, martelo, duas tábuas, dois pregos e um gancho grande. | prega (s_hammer) | close nas mãos | passagem | hammer, plank ×2, nails | receita lateral | martelada | aba-gancho-receita |
 | 10 | Esquarteja no mesmo dia. Manda pra quem deixa a caça pra amanhã. | de frente com a faca: confirma e acena | volta a ele | giro | cervo ao fundo | `selo`: ANTES DE 12 H | — | — |
 
@@ -53,7 +53,7 @@ Matou? O relógio começou. Até doze horas, não perde nada. Passou disso, cada
 
 E o atropelado? Metade dos pedaços, com carne bem pior.
 
-Então caça com tiro, leva pra casa e pendura no gancho: rende cerca de quatro vezes e meia mais. O gancho: Carpintaria três, martelo, duas tábuas, dois pregos e um gancho grande. Esquarteja no mesmo dia. Manda pra quem deixa a caça pra amanhã.
+Então leva pra casa e pendura no gancho: rende quase cinco vezes mais que no chão. O gancho: Carpintaria três, martelo, duas tábuas, dois pregos e um gancho grande. Esquarteja no mesmo dia. Manda pra quem deixa a caça pra amanhã.
 
 ## Cuidados
 - Os bifes na mesa são exemplo de proporção, não quantidade do jogo: sem número neles.
