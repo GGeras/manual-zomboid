@@ -140,7 +140,7 @@ window.EP = {
     // 12: chamada falada, sem modal
     // ---------- fichas ao lado do personagem (só o que está em info-validada/armadilhas.md e ficha-animais.md) ----------
     const chip = (i, s, n, l1, l2, cor, frag) => { const id = Q.caixa(i, `${/^(Mood|Status)_/.test(n) ? `<div style="width:74px;margin:0 auto;padding:6px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(n, 62)}</div>` : img(n, 62)}<div style="margin-top:6px">${l1}</div><div style="margin-top:6px;font:900 30px/1 Inter,sans-serif;color:${cor}">${l2}</div>`,
-      frag ? na(i, frag) : ini(i) + 6, `left:28px;top:${600 + s * 205}px;width:250px;padding:10px 6px 12px;border-color:${cor}`); if (i + 1 < E.T.length) esconde(id, fr(i + 1, 0)); };
+      frag ? na(i, frag) : ini(i) + 6, `left:28px;top:${600 + s * 205}px;width:272px;padding:10px 6px 12px;border-color:${cor}`); if (i + 1 < E.T.length) esconde(id, fr(i + 1, 0)); };
     const PREGO = 'Item_Nails', ARAME = 'Item_Wire', BARBANTE = 'Item_Twine', TABUA = 'Item_Plank', LIVRO = 'Item_Book';
     chip(0, 0, COELHO, 'COELHO', 'NÃO CAI', R, 'não pega'); chip(0, 1, CENOURA, 'ISCA', 'SOME', A, 'perde');
     // receita (arm-receitas): ingredientes somados e, embaixo da seta, o item feito
@@ -157,7 +157,7 @@ window.EP = {
     chip(4, 0, CAIXA, 'JANELA', 'NÃO COLOCA', R, 'Chegou'); chip(4, 1, GAIOLA, 'ÁRVORE', 'NÃO COLOCA', R, 'qualquer');
     chip(5, 0, LACO, 'LAÇO · HORA', '1 EM 20', A, 'A cada'); chip(5, 1, GAIOLA, 'GAIOLA · HORA', '1 EM 30', A, 'com você');
     chip(6, 0, LACO, 'LAÇO · DIA', '~71%', R, 'chance'); chip(6, 1, GAIOLA, 'GAIOLA · DIA', '~56%', A, 'passa');
-    chip(7, 0, RATO, 'CAMUNDONGO', 'PODE VIR VIVO', V, 'rato'); chip(7, 1, PASSARO, 'PÁSSARO', 'SEMPRE MORTO', R, 'pássaro');
+    chip(7, 0, RATO, 'CAMUNDONGO', 'PODE VIR VIVO', V, 'rato');
     chip(8, 0, COELHO, 'SAIU VIVO', 'NAS 2 MÃOS', V, 'demorou');
     chip(9, 0, COELHO, 'GESTAÇÃO', '43 DIAS', B, 'coelha'); chip(9, 1, COELHO, 'NOVA CRIA', '+20 DIAS', A, 'filhotes');
     chip(10, 0, CAIXA, 'LONGE', 'PODE QUEBRAR', R, 'Pegou'); chip(10, 1, CENOURA, 'CENOURA', 'DURA 6 DIAS', B, 'Coloque');
