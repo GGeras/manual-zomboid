@@ -35,7 +35,7 @@ const NOITE = () => { light('night'); tileLuz('#ffffff'); luzSandbox(KC.G, { ceu
 const dentro = () => { clima('', 0); clarao(0); KC.show(); NOITE(); Z.forEach(z => { z.g.visible = false; }); S.bat.visible = false; S.hammer.visible = false; S.posClip = null; };
 
 // posições (coordenadas do cenário): quarto, ao sul do criado-mudo (1, 8); cozinha, junto da bancada (pia i 6, fogão i 8)
-const PQ = K(1.0, 9.15), CQ = K(1.0, 8.4), PK = K(6.9, 1.35), CK = K(7.0, 0);
+const PQ = K(1.0, 9.15), CQ = K(1.0, 8.4), PK = K(6.9, 1.12), CK = K(7.0, 0);
 const CAMV = Math.PI / 4;
 const vira = (lf, a, b, n = 12) => lerp(a, b, sm(lf / n));
 // v2 (16/12, Bruno): de frente para a câmera quando parado e reações do jogo presas à palavra da fala. Base = parado; cada gesto entra por
