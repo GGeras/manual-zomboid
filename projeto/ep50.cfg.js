@@ -56,18 +56,23 @@ window.EP = {
     // 0 gancho (B): RUA 0 °C ✕ em "não seca"; CASA ✓ em "Dentro"
     const b0 = bloco(0, { n: FRIO, titulo: 'ONDE O COURO SECA', at: na(0, 'zero') }, [{ cel: [
       { n: FRIO, lab: 'RUA 0 °C', val: 'NÃO SECA', cor: R, borda: R, at: na(0, 'não seca') }, { s: '→', at: na(0, 'Dentro') - 2 },
-      { n: QUENTE, lab: 'EM CASA', val: 'SECA', cor: V, borda: V, at: na(0, 'Dentro') }] }]);
+      { n: QUENTE, lab: 'EM CASA', val: 'SECA', cor: V, borda: V, at: na(0, 'Dentro') }] },
+      { frase: 'EM MENOS DE 1 SEMANA', cor: V, at: na(0, 'menos') }]);
     esconde(b0, fr(1, 0));
-    // 1 (C): o couro curtido sai molhado
-    const b1 = bloco(1, { n: COURO, titulo: 'COURO CURTIDO', at: na(1, 'couro curtido') }, [{ cel: [
-      { n: COURO, lab: 'COURO', val: 'MOLHADO', cor: A, borda: A, at: na(1, 'molhada') }] }]);
+    // 1 (C): o que o couro vira (nível de Costura) → o couro curtido sai molhado
+    const b1 = bloco(1, { n: COURO, titulo: 'O QUE O COURO VIRA', at: na(1, 'Couro vira') }, [{ cel: [
+      { n: 'Base.Bag_CrudeLeatherBag', lab: 'MOCHILA', val: 'COSTURA 5', at: na(1, 'mochila') }, { n: 'Base.Jacket_Hide', lab: 'JAQUETA', val: 'COSTURA 4', at: na(1, 'jaqueta') },
+      { n: 'Base.Gloves_LeatherGlovesBrown', lab: 'LUVAS', val: 'COSTURA 6', at: na(1, 'luva') }] },
+      { frase: 'MAS SAI MOLHADO: SEQUE ANTES', cor: A, at: na(1, 'molhada') }]);
     esconde(b1, fr(2, 0));
-    // 2 (B): os três tamanhos do suporte, um por vez
-    const b2 = bloco(2, { n: COURO, titulo: 'SUPORTE PARA SECAGEM', at: na(2, 'três') }, [{ cel: [
-      { n: COURO, lab: 'PEQUENO', val: '1', at: na(2, 'três') }, { n: COURO, lab: 'MÉDIO', val: '2', at: na(2, 'três') + 14 }, { n: COURO, lab: 'GRANDE', val: '3', at: na(2, 'um pra') }] }]);
+    // 2 (B): os três tamanhos do suporte, um por vez, com o desenho de cada um
+    const sup = (t, h) => `<img src="./assets/ep50/suporte_${t}.png" style="height:${h}px;display:block;margin:0 auto">`;
+    const b2 = bloco(2, { n: COURO, titulo: 'SUPORTE PARA SECAGEM', at: na(2, 'suporte') }, [{ cel: [
+      { icone: sup('p', 40), lab: 'PEQUENO', at: na(2, 'três') }, { icone: sup('m', 48), lab: 'MÉDIO', at: na(2, 'três') + 14 }, { icone: sup('g', 56), lab: 'GRANDE', at: na(2, 'um pra') }] },
+      { frase: 'UM PARA CADA TAMANHO DE COURO', at: na(2, 'um pra') + 8 }]);
     esconde(b2, fr(3, 0));
     // 3 (B): 20 °C · 7 dias, escala de 28
-    const b3 = bloco(3, { n: RELOGIO, titulo: 'TEMPO PARA SECAR', at: na(3, 'Com vinte') }, [{ barra: [[7, V, ''], [ESC - 7, 'transparent', '']], rot: '20 °C · <b id="n50a" style="color:' + V + '">0</b> DIAS', at: na(3, 'Com vinte') }]);
+    const b3 = bloco(3, { n: RELOGIO, titulo: 'TEMPO PARA SECAR', at: na(3, 'Com vinte') }, [{ barra: [[7, V, ''], [ESC - 7, 'transparent', '']], rot: '20 °C · <b id="n50a" style="color:' + V + '">0</b> DIAS', at: na(3, 'Com vinte') }, { frase: 'A 40 °C: METADE DO TEMPO', cor: A, at: na(3, 'sete') + 20 }]);
     Q.conta('#n50a', na(3, 'sete'), 0, 7, null, 12);
     // 4 (A): 10 °C · 28 dias contando 7→28; depois 0 °C ✕ (vermelho). O bloco da 3 sai no início da 4.
     esconde(b3, fr(4, 0));
@@ -83,7 +88,8 @@ window.EP = {
       { icone: OK, lab: 'CÔMODO 22 °C', val: 'SECA', cor: V, borda: V, at: na(5, 'vinte e dois') }] }]);
     esconde(b5, fr(6, 0));
     // 6 (B): dentro de casa, menos de 7 dias
-    const b6 = bloco(6, { n: RELOGIO, titulo: 'DENTRO DE CASA', at: na(6, 'Lá') }, [{ barra: [[7, V, 'MENOS DE 7'], [ESC - 7, 'transparent', '']], rot: 'VERÃO OU INVERNO', at: na(6, 'menos de sete') }]);
+    const b6 = bloco(6, { n: RELOGIO, titulo: 'DENTRO DE CASA', at: na(6, 'Lá') }, [{ barra: [[7, V, 'MENOS DE 7'], [ESC - 7, 'transparent', '']], rot: 'SECA', at: na(6, 'menos de sete') }, { cel: [
+      { n: QUENTE, lab: 'VERÃO', val: '22 °C', cor: V, at: na(6, 'verão') }, { n: FRIO, lab: 'INVERNO', val: '22 °C', cor: V, at: na(6, 'inverno') }] }]);
     esconde(b6, fr(7, 0));
     // 7 (B): energia da cidade 22 °C ✓ · gerador ✕
     const b7 = bloco(7, { n: GER, titulo: 'ENERGIA × GERADOR', at: na(7, 'Quando') }, [{ cel: [
@@ -104,15 +110,19 @@ window.EP = {
     // 10 (B): depois da chuva, até 1 h 23 min
     const b10 = bloco(10, { n: RELOGIO, titulo: 'DEPOIS DA CHUVA', at: na(10, 'perder') }, [{ cel: [
       { n: MOLHADO, lab: 'COURO', val: 'ENCHARCADO', cor: A, at: na(10, 'perder') }, { s: '→', at: na(10, 'A vinte') - 2 },
-      { n: RELOGIO, lab: 'ATÉ', val: '1 H 23 MIN', cor: A, borda: A, at: na(10, 'uma hora') }] }]);
+      { n: RELOGIO, lab: 'ATÉ', val: '1 H 23 MIN', cor: A, borda: A, at: na(10, 'uma hora') }] },
+      { frase: 'A 10 °C: ATÉ 4× MAIS', cor: R, at: na(10, 'voltar') }]);
     esconde(b10, fr(11, 0));
     // 11 (B): perto 22 °C ✓ · longe = rua (âmbar)
     const b11 = bloco(11, { n: QUENTE, titulo: 'SÓ COM VOCÊ POR PERTO', at: na(11, 'só valem') }, [{ cel: [
       { icone: OK, lab: 'PERTO', val: '22 °C', cor: V, borda: V, at: na(11, 'por perto') }, { s: '×', at: na(11, 'Longe') - 2 },
-      { n: FRIO, lab: 'LONGE', val: 'TEMP. DA RUA', cor: A, borda: A, at: na(11, 'Longe') }] }]);
+      { n: FRIO, lab: 'LONGE', val: 'TEMP. DA RUA', cor: A, borda: A, at: na(11, 'Longe') }] },
+      { frase: 'CHUVA SÓ MOLHA SUPORTE NA RUA', at: na(11, 'rua') }]);
     esconde(b11, fr(12, 0));
     // 12: regra prática
-    const b12 = bloco(12, { n: COURO, titulo: 'REGRA PRÁTICA', cor: V, at: na(12, 'suporte') }, [{ frase: 'SUPORTE DENTRO DE CASA ✓', cor: V, at: na(12, 'suporte') }]);
+    const b12 = bloco(12, { n: COURO, titulo: 'REGRA PRÁTICA', cor: V, at: na(12, 'suporte') }, [{ cel: [
+      { icone: OK, lab: 'EM CASA', val: 'SECA', cor: V, borda: V, at: na(12, 'dentro') }, { icone: XIS, lab: 'NA NEVE', val: 'NÃO SECA', cor: R, at: na(12, 'neve') }] },
+      { frase: 'SUPORTE DENTRO DE CASA', cor: V, at: na(12, 'suporte') }]);
     esconde(b12, fr(13, 0));
     // 13: chamada, sem modal
   },
