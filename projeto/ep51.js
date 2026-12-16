@@ -35,7 +35,7 @@ const NOITE = () => { light('night'); tileLuz('#ffffff'); luzSandbox(KC.G, { ceu
 const dentro = () => { clima('', 0); clarao(0); KC.show(); NOITE(); Z.forEach(z => { z.g.visible = false; }); S.bat.visible = false; S.hammer.visible = false; S.posClip = null; };
 
 // posições (coordenadas do cenário): quarto, ao sul do criado-mudo (1, 8); cozinha, junto da bancada (pia i 6, fogão i 8)
-const PQ = K(1.0, 9.15), CQ = K(1.0, 8.4), PK = K(6.9, 1.12), CK = K(7.0, 0);
+const PQ = K(1.0, 9.15), CQ = K(1.0, 8.4), PK = K(6.9, 1.35), CK = K(7.0, 0);
 const CAMV = Math.PI / 4;
 const vira = (lf, a, b, n = 12) => lerp(a, b, sm(lf / n));
 // v2 (16/12, Bruno): de frente para a câmera quando parado e reações do jogo presas à palavra da fala. Base = parado; cada gesto entra por
@@ -43,9 +43,10 @@ const vira = (lf, a, b, n = 12) => lerp(a, b, sm(lf / n));
 window.__TILES.push(PZ.addClips('s_painarm', 's_band_larm', 's_fillpot', 's_thumbsup', 's_emoteno', 's_emoteyes', 's_emoteshrug', 's_emoteclap',
   's_emotewipebrow', 's_emotethumbsdown', 's_emotestop', 's_emotepainleftarm', 's_emotewipeleftarm', 's_emotewavehi', 's_emoteundecided', 's_idlescrubclothwithsoap'));
 const NE = 3 * Math.PI / 4;   // de perfil para a câmera, voltado para a bancada (gesto na pia sem dar as costas)
-// quadro em que a palavra é dita, dentro do take (só a parte falada, sem a pausa)
-const na = (k, frag, len) => { const E = window.EP, d = (k + 1 < E.T.length ? E.T[k + 1] : E.END) - E.T[k], i = window.TXT[k].indexOf(frag);
-  if (i < 0) throw new Error('fala ' + k + ' sem "' + frag + '"'); return len * (i / window.TXT[k].length) * (1 - (E.pausas[k] || 0) / d); };
+// quadro em que a palavra é dita, dentro do take (E.PAL, medido no áudio; sem ele, proporcional)
+const na = (k, frag, len) => { const E = window.EP, t = window.TXT[k], i = t.indexOf(frag);
+  if (i < 0) throw new Error('fala ' + k + ' sem "' + frag + '"'); const w = t.slice(0, i).split(/\s+/).filter(Boolean).length;
+  return E.PAL[k] ? E.PAL[k][w] * 30 : len * i / t.length * .85; };
 // atua: [[quadro, clipe, laço, duração]] em ordem; o gesto seguinte corta o anterior
 const atua = (lf, f, len, pos, ry, gestos = []) => { let mix;
   gestos.forEach(([t0, nome, loop = false, dur], i) => { const n = PZ.clipLen(nome), prox = gestos[i + 1] ? gestos[i + 1][0] + 4 : len;
@@ -63,33 +64,33 @@ const TOMADAS = [
   // 0 gancho: dor no braço; em "Mas arrancar" balança a cabeça que não
   (lf, f, len, c) => { const w = x => na(0, x, len); mostra('suja'); atua(lf, f, len, PQ, CAMV, [[0, 's_painarm'], [w('Mas'), 's_emoteno']]); quarto(c, lf, len, 5.8, 4.8, .6); aponta(lf, [w('Curativo'), 'suja']); },
   // 1 sente o braço → enfaixa
-  (lf, f, len, c) => { const w = x => na(1, x, len); mostra('bandagem'); atua(lf, f, len, PQ, CAMV, [[0, 's_emotepainleftarm'], [w('No arranhão'), 's_band_larm']]); quarto(c, lf, len, 4.6, 4.2, .2); aponta(lf, [w('o curativo'), 'bandagem']); },
+  (lf, f, len, c) => { const w = x => na(1, x, len); mostra('bandagem'); atua(lf, f, len, PQ, CAMV, [[0, 's_emotepainleftarm'], [w('No arranhão'), 's_band_larm']]); quarto(c, lf, len, 4.3, 4.0, .2); aponta(lf, [w('o curativo'), 'bandagem']); },
   // 2 comemora os multiplicadores
-  (lf, f, len, c) => { const w = x => na(2, x, len); mostra('bandagem', 'anti'); atua(lf, f, len, PQ, CAMV, [[w('o arranhão'), 's_emoteyes'], [w('O corte'), 's_emoteclap']]); quarto(c, lf, len, 5.2, 5.0, .4); },
+  (lf, f, len, c) => { const w = x => na(2, x, len); mostra('bandagem', 'anti'); atua(lf, f, len, PQ, CAMV, [[w('o arranhão'), 's_emoteyes'], [w('O corte'), 's_emoteclap']]); quarto(c, lf, len, 5.4, 5.0, .4); },
   // 3 (corte, passa o tempo) limpa o braço, depois o polegar para baixo no "quatro vezes"
-  (lf, f, len, c) => { const w = x => na(3, x, len); mostra('bandagem', 'suja'); atua(lf, f, len, PQ, CAMV, [[2, 's_emotewipeleftarm'], [w('quatro'), 's_emotethumbsdown']]); quarto(c, lf, len, 4.6, 4.3, .3); aponta(lf, [w('curativo suja'), 'suja'], [w('limpo'), 'bandagem']); },
+  (lf, f, len, c) => { const w = x => na(3, x, len); mostra('bandagem', 'suja'); atua(lf, f, len, PQ, CAMV, [[2, 's_emotewipeleftarm'], [w('quatro'), 's_emotethumbsdown']]); quarto(c, lf, len, 4.3, 4.0, .3); aponta(lf, [w('curativo suja'), 'suja'], [w('limpo'), 'bandagem']); },
   // 4 "Calma" (mão para parar), "não a do zumbi" (não), "tem tratamento" (sim)
-  (lf, f, len, c) => { const w = x => na(4, x, len); mostra('anti', 'desinf'); atua(lf, f, len, PQ, CAMV, [[0, 's_emotestop'], [w('não a do'), 's_emoteno'], [w('Essa tem'), 's_emoteyes']]); quarto(c, lf, len, 4.8, 4.5, .5); aponta(lf, [w('Essa tem'), 'anti']); },
+  (lf, f, len, c) => { const w = x => na(4, x, len); mostra('anti', 'desinf'); atua(lf, f, len, PQ, CAMV, [[0, 's_emotestop'], [w('não a do'), 's_emoteno'], [w('Essa tem'), 's_emoteyes']]); quarto(c, lf, len, 5.2, 4.9, .5); aponta(lf, [w('Essa tem'), 'anti']); },
   // 5 o erro: não; dor no braço; limpa o suor
-  (lf, f, len, c) => { const w = x => na(5, x, len); mostra('suja'); atua(lf, f, len, PQ, CAMV, [[0, 's_emoteno'], [w('O arranhão'), 's_painarm'], [w('quinze'), 's_emotewipebrow']]); quarto(c, lf, len, 4.4, 4.0, .2); },
+  (lf, f, len, c) => { const w = x => na(5, x, len); mostra('suja'); atua(lf, f, len, PQ, CAMV, [[0, 's_emoteno'], [w('O arranhão'), 's_painarm'], [w('quinze'), 's_emotewipebrow']]); quarto(c, lf, len, 4.2, 3.9, .2); },
   // 6 dá de ombros → enfaixa de novo com o sujo → joinha
-  (lf, f, len, c) => { const w = x => na(6, x, len); mostra('suja'); atua(lf, f, len, PQ, CAMV, [[0, 's_emoteshrug'], [w('deixa'), 's_band_larm'], [w('ainda cura'), 's_thumbsup']]); quarto(c, lf, len, 4.8, 4.5, .3); aponta(lf, [w('deixa'), 'suja']); },
+  (lf, f, len, c) => { const w = x => na(6, x, len); mostra('suja'); atua(lf, f, len, PQ, CAMV, [[0, 's_emoteshrug'], [w('deixa'), 's_band_larm'], [w('ainda cura'), 's_thumbsup']]); quarto(c, lf, len, 5.1, 4.7, .3); aponta(lf, [w('deixa'), 'suja']); },
   // 7 cozinha (corte): de frente para a câmera
   (lf, f, len, c) => { const w = x => na(7, x, len); mostra('kPano', 'kBand'); atua(lf, f, len, PK, CAMV, [[w('o esterilizado'), 's_emoteyes'], [w('o risco'), 's_thumbsup']]); cozinha(c, lf, len, 5.6, 4.8, .5); aponta(lf, [w('esterilizado'), 'kPano']); },
   // 8 vira para a pia e enche a panela → volta de frente e dá de ombros ("também servem")
   (lf, f, len, c) => { const w = x => na(8, x, len), v = w('Álcool'); mostra('kPano', 'kVodka', 'kUisque');
-    atua(lf, f, len, PK, lf < v ? vira(lf, CAMV, NE, 14) : vira(lf - v, NE, CAMV, 14), [[w('um pano'), 's_fillpot', false, v - w('um pano')], [w('também'), 's_emoteshrug']]); cozinha(c, lf, len, 4.8, 4.4, .5); aponta(lf, [w('um pano'), 'kPano'], [w('vodka'), 'kVodka'], [w('uísque'), 'kUisque']); },
+    atua(lf, f, len, PK, lf < v ? vira(lf, CAMV, NE, 14) : vira(lf - v, NE, CAMV, 14), [[w('um pano'), 's_fillpot', false, v - w('um pano')], [w('também'), 's_emoteshrug']]); cozinha(c, lf, len, 4.4, 4.1, .5); aponta(lf, [w('um pano'), 'kPano'], [w('vodka'), 'kVodka'], [w('uísque'), 'kUisque']); },
   // 9 "não serve direto" → esfrega o pano junto da pia (perfil)
   (lf, f, len, c) => { const w = x => na(9, x, len), v = w('Lave'); mostra('kPanoSujo', 'kPano');
-    atua(lf, f, len, PK, vira(lf - v + 10, CAMV, NE, 12), [[0, 's_emotethumbsdown'], [v, 's_idlescrubclothwithsoap', true]]); cozinha(c, lf, len, 4.6, 4.2, .5); aponta(lf, [0, 'kPanoSujo'], [w('esterilize'), 'kPano']); },
+    atua(lf, f, len, PK, vira(lf - v + 10, CAMV, NE, 12), [[0, 's_emotethumbsdown'], [v, 's_idlescrubclothwithsoap', true]]); cozinha(c, lf, len, 5.2, 4.8, .5); aponta(lf, [0, 'kPanoSujo'], [w('esterilize'), 'kPano']); },
   // 10 quarto (corte): não basta; indeciso; joinha na bandagem
-  (lf, f, len, c) => { const w = x => na(10, x, len); mostra('pano', 'bandagem'); atua(lf, f, len, PQ, CAMV, [[0, 's_emoteno'], [w('no começo'), 's_emoteundecided'], [w('A bandagem'), 's_thumbsup']]); quarto(c, lf, len, 4.4, 4.0, .6); aponta(lf, [w('um pano'), 'pano'], [w('A bandagem'), 'bandagem']); },
+  (lf, f, len, c) => { const w = x => na(10, x, len); mostra('pano', 'bandagem'); atua(lf, f, len, PQ, CAMV, [[0, 's_emoteno'], [w('no começo'), 's_emoteundecided'], [w('A bandagem'), 's_thumbsup']]); quarto(c, lf, len, 4.2, 3.9, .6); aponta(lf, [w('um pano'), 'pano'], [w('A bandagem'), 'bandagem']); },
   // 11 olha o braço → troca o curativo
-  (lf, f, len, c) => { const w = x => na(11, x, len); mostra('bandagem'); atua(lf, f, len, PQ, CAMV, [[0, 's_emotewipeleftarm'], [w('Troque'), 's_band_larm']]); quarto(c, lf, len, 5.0, 4.2, .2); aponta(lf, [w('Troque'), 'bandagem']); },
+  (lf, f, len, c) => { const w = x => na(11, x, len); mostra('bandagem'); atua(lf, f, len, PQ, CAMV, [[0, 's_emotewipeleftarm'], [w('Troque'), 's_band_larm']]); quarto(c, lf, len, 5.2, 4.6, .2); aponta(lf, [w('Troque'), 'bandagem']); },
   // 12 resumindo: sim e palmas; a câmera abre
   (lf, f, len, c) => { const w = x => na(12, x, len); mostra('pano', 'bandagem', 'panoSujo'); atua(lf, f, len, PQ, CAMV, [[w('deixe'), 's_emoteyes'], [w('só tire'), 's_emoteclap']]); quarto(c, lf, len, 4.2, 5.8, .5); aponta(lf, [w('panos'), 'pano']); },
   // 13 fecho: acena e faz joinha
-  (lf, f, len, c) => { const w = x => na(13, x, len); mostra(); atua(lf, f, len, PQ, CAMV, [[0, 's_emotewavehi'], [w('sai'), 's_thumbsup']]); quarto(c, lf, len, 5.6, 5.2, .5); },
+  (lf, f, len, c) => { const w = x => na(13, x, len); mostra(); atua(lf, f, len, PQ, CAMV, [[0, 's_emotewavehi'], [w('sai'), 's_thumbsup']]); quarto(c, lf, len, 5.0, 5.4, .5); },
 ];
 // lampião aceso na cabeceira (cena do quarto) e luz do cômodo na cozinha; mesma luz do jogo (luz.js), sem luz extra só nos modelos
 run(TOMADAS.map((fn, k) => (lf, f, len, c) => { dentro(); SETA(null, 0); const naCozinha = k >= 7 && k <= 9; LAMP.set(f, ...(naCozinha ? [CK.x, CK.z, .6] : [CQ.x, CQ.z, 1])); fn(lf, f, len, c); pesAcimaModais(); }));
