@@ -263,6 +263,7 @@ const alcance = f => { const t = linha(), J = [
     [t.f21 + 18, t.f22 - 10, q => pontoTela(0, lerp(-.3, .3, sm(q / 55)))]];                         // rola os guias
   for (const [a, b, alvo] of J) if (f >= a - 8 && f < b + 8) return { w: sm((f - a + 8) / 8) * (1 - sm((f - b) / 8)), alvo: alvo(f - a), mao: 'perto' };
   if (f >= t.encara + 8 && f < t.gira + 2) return { w: sm((f - t.encara - 8) / 5) * (1 - sm((f - t.gira + 6) / 6)), alvo: wp(ZB.pz.bones.Bip01_Head).add(V(-.14, -.05, 0)), mao: 'zumbi' };   // dedo no nariz
+  if (f < 54) return { w: sm((f - 8) / 5) * (1 - sm((f - 44) / 9)), alvo: CAM_POS.clone().lerp(cabeca(), .25), mao: 'longe' };   // gancho (rascunho 8b): "Morreu sozinho" com o dedo esticando até a lente
   if (f >= t.soco && f < t.lente + 26) { const q = f - t.soco, ida = clamp(q / 9); return { w: ida * ida * ida * (1 - sm((f - t.lente - 16) / 10)), alvo: CAM_POS.clone().lerp(cabeca(), .3), mao: 'longe' }; }   // soco: acelera até a lente
   if (f >= t.olhaCam && f < t.solta + 6) { const P = persiana(f); return { w: sm((f - t.olhaCam) / 8) * (1 - sm((f - t.solta) / 6)), alvo: P.mao, mao: 'longe' }; }   // pega a borda da vinheta
   return { w: 0 }; };
