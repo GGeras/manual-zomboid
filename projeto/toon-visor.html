@@ -1,0 +1,27 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Elementos toon 3D</title><meta name="viewport" content="width=device-width">
+<style>body{margin:0;background:#18181e;color:#eee;font:15px system-ui;overflow:hidden}#b{position:fixed;left:0;right:0;bottom:0;padding:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#0009}
+button{font:inherit;padding:7px 12px;border:1px solid #555;border-radius:6px;background:#26262e;color:#eee;cursor:pointer}button[aria-pressed=true]{background:#d3121c;border-color:#d3121c}input{flex:1;min-width:140px}#d{position:fixed;top:12px;left:14px;color:#aaa}canvas{display:block;touch-action:none}</style></head>
+<body><div id="d">Arraste para girar · roda do mouse aproxima</div><canvas id="c"></canvas>
+<div id="b"><button data-m="marreta">Marreta</button><button data-m="piao">Pião de fumaça</button><button data-m="olhos">Olhos</button><button id="p">Pausar</button><input id="t" type="range" min="0" max="1" step=".001" aria-label="Tempo"><span id="q"></span></div>
+<script type="module">
+import * as THREE from './runtime/hero3d/vendor/three.module.js';
+import { criarMarreta, criarPiao, criarOlhos } from './cinema/toon.js';
+const $ = i => document.getElementById(i), R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, preserveDrawingBuffer: true }), S = new THREE.Scene(), C = new THREE.PerspectiveCamera(35, 1, .05, 50); S.background = new THREE.Color('#34343e');
+S.add(new THREE.HemisphereLight('#b8bdd0', '#3a3a40', 1.5)); const L = new THREE.DirectionalLight('#ffe4c8', 2.6); L.position.set(2, 4, 4); S.add(L);
+const chao = new THREE.Mesh(new THREE.CircleGeometry(3, 48), new THREE.MeshLambertMaterial({ color: '#3b3b46' })); chao.rotation.x = -Math.PI / 2; S.add(chao);
+const marreta = criarMarreta(), piao = criarPiao(), olhos = criarOlhos();
+const rosto = new THREE.Mesh(new THREE.SphereGeometry(.13, 32, 24), new THREE.MeshLambertMaterial({ color: '#d8a888' })); rosto.scale.set(.85, 1.2, 1); rosto.position.z = -.12; const cab = new THREE.Group(); cab.add(rosto, olhos.grupo); cab.position.y = .7;
+marreta.position.y = .4; S.add(marreta, piao.grupo, cab);
+const MODOS = { marreta: { dur: 60, alvo: [0, .8, 0], d: 1.9, ry: 1.0, rx: .2, f: q => { const k = q < 30 ? 0 : Math.exp(-(q - 30) / 6) * Math.abs(Math.cos((q - 30) * .5)); marreta.userData.aperta(k, 1); } },
+  piao: { dur: 62, alvo: [0, .98, 0], d: 4.2, ry: 0, rx: .12, f: q => piao.update(q, 44) }, olhos: { dur: 44, alvo: [0, .7, .25], d: 2.1, ry: .95, rx: .08, f: q => olhos.update(q - 4, 34) } };
+let M, nome, ry, rx, d, q = 0, roda = true;
+const vai = n => { nome = n; M = MODOS[n]; ({ ry, rx, d } = M); q = 0; marreta.visible = n === 'marreta'; cab.visible = n === 'olhos'; if (n !== 'piao') piao.grupo.visible = false; chao.visible = n === 'piao'; document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === n)); };
+const pinta = () => { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix(); M.f(q); C.position.set(Math.sin(ry) * Math.cos(rx) * d, Math.sin(rx) * d, Math.cos(ry) * Math.cos(rx) * d).add(new THREE.Vector3(...M.alvo)); C.lookAt(...M.alvo); R.render(S, C); $('t').value = q / M.dur; $('q').textContent = 'quadro ' + Math.floor(q); };
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => vai(b.dataset.m)); const tocar = v => { roda = v; $('p').textContent = v ? 'Pausar' : 'Tocar'; }; $('p').onclick = () => tocar(!roda); $('t').oninput = e => { tocar(false); q = e.target.value * M.dur; };
+let arr = null; $('c').onpointerdown = e => { arr = [e.clientX, e.clientY]; $('c').setPointerCapture(e.pointerId); }; $('c').onpointermove = e => { if (!arr) return; ry -= (e.clientX - arr[0]) * .008; rx = Math.max(-.4, Math.min(1.4, rx + (e.clientY - arr[1]) * .006)); arr = [e.clientX, e.clientY]; }; $('c').onpointerup = () => { arr = null; }; $('c').onwheel = e => { d = Math.max(.6, Math.min(9, d * (1 + e.deltaY * .001))); };
+let ant = performance.now(); const passo = t => { if (roda) q = (q + (t - ant) * .03) % M.dur; ant = t; pinta(); requestAnimationFrame(passo); }; vai('marreta'); requestAnimationFrame(passo);
+// folha de quadros para conferência: __folha([[modo, quadro, ry], …]) devolve um canvas na tela
+window.__folha = (lista, col = 4) => { tocar(false); const W = 330, H = 420, f = document.createElement('canvas'); f.width = W * col; f.height = H * Math.ceil(lista.length / col); const x = f.getContext('2d');
+  lista.forEach(([n, qq, r], i) => { vai(n); q = qq; if (r != null) ry = r; M.f(q); R.setSize(W, H, false); C.aspect = W / H; C.updateProjectionMatrix(); const dd = d * 1.25; C.position.set(Math.sin(ry) * Math.cos(rx) * dd, Math.sin(rx) * dd, Math.cos(ry) * Math.cos(rx) * dd).add(new THREE.Vector3(...M.alvo)); C.lookAt(...M.alvo); R.render(S, C); x.drawImage(R.domElement, i % col * W, Math.floor(i / col) * H); x.fillStyle = '#fe5'; x.font = '18px sans-serif'; x.fillText(n + ' ' + qq, i % col * W + 8, Math.floor(i / col) * H + 22); });
+  document.getElementById('folha')?.remove(); f.id = 'folha'; f.style.cssText = 'position:fixed;inset:0;max-width:100vw;max-height:100vh;z-index:9'; document.body.append(f); };
+</script></body></html>

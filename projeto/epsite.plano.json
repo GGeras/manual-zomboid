@@ -42,14 +42,20 @@
   {
    "t": 2.5,
    "fala": "f02",
-   "nota": "olhos saltam da cara (awooga) e voltam com mola (toon)",
-   "camera": "frente",
-   "dist": 1.6,
-   "altura": 1.62,
-   "alvoY": 1.64,
-   "lado": 0.1,
-   "lente": 38,
-   "curva": "sai"
+   "nota": "olhos saltam da cara (awooga) e voltam com mola (toon); câmera de lado para ver o salto",
+   "camera": "fixo",
+   "olho": [
+    2.5,
+    1.6,
+    2.15
+   ],
+   "olho2": [
+    2.55,
+    1.6,
+    1.95
+   ],
+   "alvoY": 1.6,
+   "lente": 42
   },
   {
    "t": 3.65,
@@ -206,18 +212,17 @@
    "nota": "TOON: gira dentro da nuvem de briga, braços e pernas pulando pra fora; vira Chapolin",
    "camera": "fixo",
    "olho": [
-    0.5,
-    1.1,
-    4.8
+    0.2,
+    1.15,
+    5.6
    ],
    "olho2": [
-    0.45,
+    0.2,
     1.2,
-    4.3
+    5.2
    ],
-   "alvoY": 1.45,
+   "alvoY": 1.15,
    "lente": 40,
-   "foco": "meio",
    "giro": [
     0,
     0.06
@@ -241,7 +246,7 @@
    ],
    "alvoY": 1.35,
    "lente": 40,
-   "foco": "tudo",
+   "foco": "zumbi",
    "giro": 0.05
   },
   {

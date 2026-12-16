@@ -11,7 +11,7 @@
 //    → pose de herói (marreta pra cima, como a foto do Jose) → gira pro zumbi e PÃ, sincronizado no áudio do Jose (martelada em 1,04 s)
 //    → zumbi sanfona + panqueca → "Não aguenta a brincadeira!" (áudio do Jose, fala + claque) olhando pra câmera; na claque ele procura de onde
 //    vêm as risadas e dá de ombros pra quem assiste (sabe que está num vídeo) → desvira na nuvem. Uniforme pintado na textura do jogo
-//    (vermelho, short amarelo, coração com CH, capuz deixando o rosto), anteninhas, marreta = woodenmallet do jogo em vermelho e amarelo.
+//    (vermelho, short amarelo, coração com CH, capuz deixando o rosto), anteninhas, marreta, pião da transformação e olhos: cinema/toon.js (referências do Jose, 15/12).
 //  - TOON: olhos saltando ("Eu vi."), apito descendo + boing no telão, nuvem de chuva + trombone triste ("Eu conto as minhas"),
 //    marreta que estica (smear) no golpe, chaleira na cabeça vermelha, lente que TRINCA quando ele bate nela no fim.
 //  - Câmeras recuadas: ele e o telão sempre no quadro.
@@ -20,6 +20,7 @@
 import { THREE, PZ, pose, S, Z, U, livre, camP, scene, hemi, sun, puff, hitFx, dust, shards } from './engine.js';
 import { run } from './ep3d.js';
 import { criarCameras, takesDoPlano } from './cinema/cameras.js';
+import { criarMarreta, criarPiao, criarOlhos } from './cinema/toon.js';
 const { clamp, lerp } = U;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -95,15 +96,8 @@ const ANTENAS = new THREE.Group(); {
     const tb = new THREE.Mesh(new THREE.TubeGeometry(c, 16, .007, 6), haste), b = new THREE.Mesh(new THREE.SphereGeometry(.034, 14, 10), bola); b.position.copy(c.getPoint(1));
     const g = new THREE.Group(); g.add(tb, b); g.userData.lado = sx; ANTENAS.add(g); }
   ANTENAS.position.copy(top); ANTENAS.traverse(o => { if (o.isMesh) o.castShadow = true; }); scene.add(ANTENAS); B.Bip01_Head.attach(ANTENAS); ANTENAS.visible = false; }
-// marreta: woodenmallet do jogo (regra 14) grande (toon) e pintada de vermelho e amarelo; cabo no +Y do grupo, cabeça do lado +Y, face no ±Z
-const MARRETA = new THREE.Group(), MK = 2.1; let MAR_L = 0; {
-  const m = PZ.itemModel('woodenmallet', 'woodenmallet', MK); m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), L = bb.max.x - bb.min.x;
-  m.traverse(o => { if (!o.isMesh) return; o.geometry = o.geometry.clone(); const P = o.geometry.attributes.position, cor = [], v = new THREE.Vector3(), c = new THREE.Color();
-    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); o.localToWorld(v); const u = (v.x - bb.min.x) / L;
-      c.set(u < .2 ? '#e0201b' : u > .9 ? '#ffd21a' : '#f3dfae'); cor.push(c.r, c.g, c.b); }
-    o.geometry.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3)); o.material = new THREE.MeshLambertMaterial({ vertexColors: true }); o.castShadow = true; });
-  const pega = new THREE.Group(); m.position.x -= bb.max.x - .05 * MK; pega.add(m); pega.rotation.z = -Math.PI / 2;   // -x (cabeça) → +y
-  MARRETA.add(pega); MAR_L = L - .05 * MK - .1 * MK; scene.add(MARRETA); MARRETA.visible = false; }
+// marreta de brinquedo do Chapolin (referência do Jose 15/12, cinema/toon.js): cabo no +Y do grupo, cabeça no alto, faces no ±Z
+const MARRETA = criarMarreta({ escala: 1.5 }), MAR_L = MARRETA.userData.alcance; scene.add(MARRETA); MARRETA.visible = false;
 // troca de roupa: normal | briga (capacete e colete) | chap (Chapolin)
 let ROUPA = 'normal', BASE_AT = null;
 const veste = r => { if (r === ROUPA) return; ROUPA = r; const ch = r === 'chap'; BASE_AT = ch ? PELE_C : BASE; PX.drawImage(BASE_AT, 0, 0); ROSTO = ''; PELE.needsUpdate = true;
@@ -209,7 +203,7 @@ const ryS = f => { const t = linha();
   r += .5 * (sm((f - t.f15 - 4) / 8) - sm((f - t.f15 - 48) / 10));                                  // olha o zumbi "amigo"
   const g = giro(f); if (g) r += Math.PI * 2 * g.v * sm(g.u);                                        // pião dentro da nuvem
   return r; };
-const posS = f => { const t = linha(), u = sm((f - t.f24) / 34), l = .32 * (sm((f - t.bate - 2) / 4) - sm((f - t.chap3) / 10));   // bote da marretada
+const posS = f => { const t = linha(), u = sm((f - t.f24) / 34), l = -.15 * (sm((f - t.bate - 2) / 4) - sm((f - t.chap3) / 10));   // recua meio passo: a marreta (comprida) cabe entre ele e o zumbi
   return [SX - .25 * u + l, 0 + .75 * u]; };
 
 // ---------- TOON: squash/stretch, pulo, cabeça e mão gigantes ----------
@@ -255,12 +249,12 @@ let FR = 0, LADO = null;
 const nv = (...p) => p.reduce((a, b) => a.add(b), V(0, 0, 0)).normalize();
 const chapBracos = (f, X, Y, F) => { const t = linha(); if (f < t.pop || f >= t.desvira + 8) return null;
   const m = (v, k) => v.clone().multiplyScalar(k), out = 1 - sm((f - t.desvira) / 6);
-  const POSE = { uR: sd => nv(m(sd, .5), m(Y, .85), m(F, .1)), fR: sd => nv(m(Y, .95), m(sd, -.3), m(F, .15)), eixo: sd => nv(m(Y, .55), m(F, -.55), m(sd, -.35)),
+  const POSE = { uR: sd => nv(m(sd, .5), m(Y, .85), m(F, .1)), fR: sd => nv(m(Y, .95), m(sd, -.3), m(F, .15)), eixo: sd => nv(m(Y, 1), m(F, -.1), m(sd, .15)),
     uL: sd => nv(m(sd, -.85), m(Y, -.4), m(F, .25)), fL: sd => nv(m(sd, -.6), m(Y, -.45), m(F, .6)) };
   const ARMA = { uR: sd => nv(m(sd, .3), m(Y, .8), m(F, -.45)), fR: sd => nv(m(Y, .6), m(F, -.8)), eixo: sd => nv(m(F, -.75), m(Y, -.55)) };   // recua (antecipação)
   const CIMA = { uR: sd => nv(m(Y, 1), m(F, .25)), fR: sd => nv(m(Y, .8), m(F, .6)), eixo: sd => nv(m(Y, .6), m(F, .8)) };
   const alvo = MARTELO_ALVO(f), ombro = wp(B.Bip01_R_UpperArm), dg = alvo.clone().sub(ombro).normalize();
-  const GOLPE = { uR: () => dg.clone(), fR: () => dg.clone(), eixo: () => alvo.clone().sub(wp(B.Bip01_R_Hand)).normalize() };   // cabeça da marreta cai em cima do alvo
+  const bateu = f >= t.contato, GOLPE = { uR: sd => bateu ? nv(m(Y, -.75), m(F, .3), m(sd, .25)) : dg.clone(), fR: sd => bateu ? nv(m(F, .9), m(Y, -.2)) : dg.clone(), eixo: () => alvo.clone().sub(wp(B.Bip01_R_Hand)).normalize() };   // cabeça da marreta cai em cima do alvo
   const OMBRO = { uR: sd => nv(m(Y, -.75), m(sd, .35), m(F, .35)), fR: sd => nv(m(Y, .75), m(F, .45), m(sd, -.25)), eixo: sd => nv(m(Y, .5), m(F, -.85), m(sd, .1)),
     uL: sd => nv(m(Y, -1), m(sd, -.25)), fL: sd => nv(m(Y, -.3), m(F, .9)) };
   const mix = (A, Bk, u) => { const r = {}; for (const k of ['uR', 'fR', 'eixo', 'uL', 'fL']) { const a = A[k] || Bk[k], b = Bk[k] || A[k]; if (a && b) r[k] = sd => a(sd).lerp(b(sd), u).normalize(); } return r; };
@@ -271,7 +265,8 @@ const chapBracos = (f, X, Y, F) => { const t = linha(); if (f < t.pop || f >= t.
   else if (f < t.chap3) { K = GOLPE; }
   else { K = mix(GOLPE, OMBRO, sm((f - t.chap3) / 10)); wR *= 1 - sm((f - t.ombro + 4) / 6); wL *= 1 - sm((f - t.chap3) / 10); }   // na claque o braço esquerdo gesticula; no ombro solta a marreta
   return { uR: K.uR, fR: K.fR, uL: K.uL || POSE.uL, fL: K.fL || POSE.fL, eixo: K.eixo, wR, wL }; };
-const MARTELO_ALVO = f => { const z = zumbi(f); return z ? wp(ZB.pz.bones.Bip01_Head).add(V(0, .3, 0)) : V(SX + 1, 1.7, 0); };
+const MARTELO_ALVO = f => { const z = zumbi(f), t = linha(); if (f >= t.contato) return V(ZX1 + .02, lerp(1.0, .82, sm((f - t.contato - 10) / 6)), .12);   // ponto fixo da batida: a face fica em cima do zumbi achatado
+  return z ? wp(ZB.pz.bones.Bip01_Head).add(V(0, .3, 0)) : V(SX + 1, 1.7, 0); };
 const ESTICA = ['Bip01_L_Forearm', 'Bip01_L_Hand', 'Bip01_R_Forearm', 'Bip01_R_Hand'];
 S.posClip = h => { const f = FR;
   for (const n of ESTICA) { const b = B[n], u = b.userData; if (u.escrito && b.position.equals(u.escrito)) b.position.copy(u.antes); u.escrito = null; }
@@ -346,19 +341,17 @@ const NUVEM_TX = (() => { const c = document.createElement('canvas'); c.width = 
   g.addColorStop(0, '#ffffff'); g.addColorStop(.7, '#f1f0ea'); g.addColorStop(1, '#c9c8c0'); x.fillStyle = g; x.beginPath(); x.arc(64, 64, 54, 0, 7); x.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 const tufo = () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: NUVEM_TX, transparent: true, depthWrite: false, fog: false })); s.visible = false; scene.add(s); return s; };
-const NUVEM = Array.from({ length: 46 }, tufo), CHUVA_N = Array.from({ length: 7 }, tufo);
+const CHUVA_N = Array.from({ length: 7 }, tufo);
 const RND = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-const nuvem = (f, px, pz) => { const g = giro(f); NUVEM.forEach(s => { s.visible = false; }); if (!g) return;
-  const k = g.v > 2 ? 1 : .8, ent = sm(g.u / .07), sai = g.u > .9 ? (g.u - .9) / .1 : 0;
-  NUVEM.forEach((s, i) => { if (i >= (g.v > 2 ? 46 : 30)) return; const h = RND(i) * 2 - 1, a = i * 2.39996 + f * .55 * (1 + RND(i + 7) * .6), rr = Math.sqrt(1 - h * h);
-    const R = (.48 + .08 * Math.sin(f * .9 + i)) * k * (1 + sai * 1.2), y = 1.15 + h * .95 * k * (1 + sai * .5);
-    s.visible = true; s.position.set(px + Math.cos(a) * rr * R, y + .04 * Math.sin(f * 1.3 + i * 2), pz + Math.sin(a) * rr * R);
-    s.scale.setScalar((.34 + .16 * RND(i + 3)) * k * ent * (1 + .12 * Math.sin(f * 1.1 + i))); s.material.opacity = 1 - sai; s.material.rotation = a; }); };
-const olhoM = () => { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(.032, 18, 12), new THREE.MeshLambertMaterial({ color: '#fbfbf6', emissive: '#3a3a36' }));
-  const p = new THREE.Mesh(new THREE.SphereGeometry(.015, 12, 8), new THREE.MeshBasicMaterial({ color: '#111' })); p.position.z = .025; const l = new THREE.Mesh(new THREE.SphereGeometry(.005, 6, 4), new THREE.MeshBasicMaterial({ color: '#fff' })); l.position.set(.006, .007, .038);
-  const haste = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, 1, 6), new THREE.MeshLambertMaterial({ color: '#c98b78' })); haste.rotation.x = Math.PI / 2; haste.position.z = -.5; haste.name = 'haste';
-  const hg = new THREE.Group(); hg.add(haste); g.add(b, p, l, hg); g.userData.haste = hg; g.visible = false; scene.add(g); return g; };
-const OLHOS = [olhoM(), olhoM()];
+// pião da transformação (cinema/toon.js): cada giro tem o seu; enquanto o pião cobre, o personagem some (a troca de roupa fica escondida)
+const COR_N = { cabelo: '#4a2c1c', camadas: ['#3f7a45', '#3f7a45', '#3f7a45', '#2f5da0', '#2f5da0', '#2f5da0', '#6b4128'] }, COR_C = { cabelo: '#d3121c', camadas: ['#e0201b', '#e0201b', '#ffd21a', '#ffc21a', '#c4121a', '#c4121a', '#8a0a0a'] };
+const PIOES = [criarPiao({ antes: COR_N, depois: COR_C }), criarPiao({ antes: COR_C, depois: COR_N }), criarPiao({ antes: COR_N, depois: COR_N })]; PIOES.forEach(p => scene.add(p.grupo));
+const nuvem = (f, px, pz) => { PIOES.forEach(p => { p.grupo.visible = false; }); let cobre = false;
+  linha().GIROS.forEach(([a, d], i) => { const dur = d > 20 ? d - 6 : d, q = f - a; if (q < 0 || q > dur * 1.3) return; const p = PIOES[Math.min(i, 2)]; p.grupo.position.set(px, 0, pz); p.grupo.scale.setScalar(d > 20 ? 1 : .85); cobre = p.update(q, dur).cobre || cobre; });
+  S.g.visible = !cobre; const t = linha(); if (cobre || (f >= t.gira && f < t.pop)) MARRETA.visible = false; };   // a marreta só surge na pose de herói
+const OLHOS = criarOlhos({ distancia: .5, tamanho: .85 }); {                    // presos ao osso da cabeça: seguem posição, giro e tamanho dela
+  pose(S, { x: SX, z: 0, ry: 0, clip: ['s_idle', 0, true] }); PZ.apoiar(S, 0); S.g.updateMatrixWorld(true);
+  OLHOS.grupo.position.copy(B.Bip01_Head.getWorldPosition(new THREE.Vector3())).add(V(0, .085, .1)); scene.add(OLHOS.grupo); B.Bip01_Head.attach(OLHOS.grupo); }
 const GOTAS = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(18 * 6), 3)), new THREE.LineBasicMaterial({ color: '#8fb0ff', transparent: true, opacity: .8, fog: false }));
 GOTAS.frustumCulled = false; GOTAS.visible = false; scene.add(GOTAS);
 const TRINCA = (() => { const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'); x.lineCap = 'round';
@@ -416,18 +409,17 @@ const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.
   // marreta do Chapolin: na mão direita, cabo na direção pedida (chapBracos) ou do antebraço; estica no golpe (smear)
   { const ry = S.g.rotation.y, X = V(Math.cos(ry), 0, -Math.sin(ry)), Y = V(0, 1, 0), F = V(Math.sin(ry), 0, Math.cos(ry)), sd = X.clone().multiplyScalar(LADO ? LADO.R : 1);
     MARRETA.visible = ROUPA === 'chap'; if (MARRETA.visible) { const ch = chapBracos(f, X, Y, F), ph = wp(B.Bip01_R_Hand), fa = ph.clone().sub(wp(B.Bip01_R_Forearm)).normalize();
-      const e = ch && ch.wR > .01 ? ch.eixo(sd).lerp(fa, 1 - ch.wR).normalize() : fa, xb = sd.clone().addScaledVector(e, -sd.dot(e)).normalize(), zb = xb.clone().cross(e);
+      const e = ch && ch.wR > .01 ? ch.eixo(sd).lerp(fa, 1 - ch.wR).normalize() : fa;
+      { const min = -(ph.y - .02) / (MAR_L + .26); if (e.y < min) { const h = V(e.x, 0, e.z).addScaledVector(sd, .5).normalize(); e.copy(h.multiplyScalar(Math.sqrt(1 - min * min))); e.y = min; } }   // abaixada, encosta no chão em vez de atravessar
+      const xb = sd.clone().addScaledVector(e, -sd.dot(e)).normalize(), zb = xb.clone().cross(e);
       MARRETA.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xb, e, zb)); MARRETA.position.copy(ph).addScaledVector(e, -.03);
+      MARRETA.rotateY(Math.PI / 2 * (1 - sm((f - t.vira) / 5) + sm((f - t.chap3) / 10)));   // na pose e no ombro a cabeça aparece de lado; no golpe a face aponta pro zumbi
       let sy = 1; if (f >= t.bate && f < t.chap3) { const al = MARTELO_ALVO(f); sy = f >= t.contato - 1 ? clamp(al.distanceTo(ph) / MAR_L, .6, 1.6) : 1 + .45 * sino((f - t.bate) / (t.contato - t.bate)); }
-      MARRETA.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy)); } }
+      MARRETA.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
+      const qa = f - t.contato; MARRETA.userData.aperta(qa < 0 ? 0 : clamp(mola(qa, 1, .9, 5)), zb.y < 0 ? 1 : -1); } }
   ANTENAS.children.forEach((a, i) => { a.rotation.z = a.userData.lado * (.25 * Math.sin(f * .45 + i) * (giro(f) ? 1 : .3) + mola(f - t.pop, .5, 1.2, 6) + mola(f - t.contato, .4, 1.4, 5)); });
   nuvem(f, px, pz);
-  // olhos que saltam ("Eu vi.")
-  { const q = f - t.f02 - 2, on = q >= 0 && q < 30; OLHOS.forEach(o => { o.visible = on; }); if (on) { const ry = S.g.rotation.y, F = V(Math.sin(ry), 0, Math.cos(ry)), X = V(Math.cos(ry), 0, -Math.sin(ry));
-      const sai = (.24 * sm(q / 3) + mola(q - 3, .05, 1.3, 4)) * (1 - sm((q - 24) / 3)), h = cabeca();
-      OLHOS.forEach((o, i) => { const base = h.clone().add(V(0, .085, 0)).addScaledVector(F, .07).addScaledVector(X, (i ? 1 : -1) * (.034 + .02 * sm(q / 3)));
-        o.position.copy(base).addScaledVector(F, sai); o.lookAt(o.position.clone().add(F)); o.scale.setScalar(1 + .9 * sm(q / 3) * (1 - sm((q - 24) / 3)));
-        o.userData.haste.scale.set(1, 1, Math.max(.001, sai / o.scale.x)); o.userData.haste.children[0].position.z = -.5; } ); } }
+  OLHOS.update(f - t.f02 - 2, 32);                                                  // olhos que saltam ("Eu vi.")
   // nuvem de chuva só em cima dele ("Eu conto as minhas")
   { const q = f - t.f12 - 4, on = q >= 0 && f < t.f13 - 2, h = cabeca(); CHUVA_N.forEach((s, i) => { s.visible = on; if (!on) return; const e = sm(q / 6);
       s.material.color.set('#6c7280'); s.position.set(h.x + (i - 3) * .09, h.y + .5 + .05 * Math.sin(i * 2.1 + f * .1), h.z + .04 * Math.sin(i * 1.7)); s.scale.setScalar((.2 + .08 * RND(i + 40)) * e); });
