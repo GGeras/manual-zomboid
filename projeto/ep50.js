@@ -32,8 +32,8 @@ C.G.children.filter(o => o.userData.tile === CF(74)).forEach(o => { o.visible = 
 const JP = 9.8, ST_P = W(-3, JP);
 const SUP = suporte(C, 'P', -3, JP), SUP_M = suporte(C, 'M', -3, 7.8), SUP_G = suporte(C, 'G', -2.2, 5.1);
 // lenha do pátio (16/12, "metades em direção errada"): o patioAbate põe duas FRENTES lado a lado; a pilha do jogo é fundo (33) + frente (32) em 2 ladrilhos
-C.G.children.filter(o => /^camping_01_3[24]$/.test(o.userData.tile || '') && o.position.x < C.x(-3)).forEach(o => { o.visible = false; });
-C.junto([['camping_01_33', 0, 0], ['camping_01_32', 0, 1]], -5.2, 9.4);
+C.G.children.filter(o => /^camping_01_3[24]$/.test(o.userData.tile || '') && o.position.x < -3).forEach(o => { o.visible = false; });
+C.junto([['camping_01_33', 0, 0], ['camping_01_32', 0, 1]], -.4, 9.6);
 const CT = W(-2, 7.6);   // centro dos três suportes (enquadramento aberto)
 // suporte dentro de casa (posição em ladrilhos do cômodo)
 const DI = 1.6, DJ = 1.4;
@@ -82,7 +82,7 @@ const TOMADAS = [
   (lf, f, len, c) => { if (lf < na(0, 'Dentro') - 2) { FORA({ neve: true, f, luz: 'dawn', tile: '#cfd9ea' }); ele(P_FORA, PARA_SUP, f, 's_shiver'); cam(c, entre(P_FORA, ST_P), lf, len, 7, 6.4); }
     else { DENTRO({ f }); ele(P_DENTRO, PARA_DENTRO, f); cam(c, entre(P_DENTRO, K(DI, DJ)), lf, len, 5.4, 5); } },
   // 1 pátio sem neve: couro molhado na mão (s_holding); dia nublado
-  (lf, f, len, c) => { FORA({ f, tile: '#d8dbe0' }); SUP.ver('vazio'); ele(P_FORA, PARA_SUP, f, 's_holding'); if (NAMAO) NAMAO.visible = true; const k = na(1, 'Mas a pele'); if (lf < k) cam(c, entre(P_FORA, ST_P), lf, len, 6, 5.6); else cam(c, entre(P_FORA, ST_P), lf - k, len - k, 5.2, 4.9); },
+  (lf, f, len, c) => { FORA({ f, tile: '#d8dbe0' }); SUP.ver('vazio'); ele(P_FORA, PARA_SUP, f, 's_holding'); if (NAMAO) NAMAO.visible = true; const k = na(1, 'Mas a pele'); if (lf >= k) SUP.ver('molhado'); if (lf < k) cam(c, entre(P_FORA, ST_P), lf, len, 6, 5.6); else cam(c, entre(P_FORA, ST_P), lf - k, len - k, 5.2, 4.9); },
   // 2 pendura e amarra (s_takerack → s_tying); no fim a câmera abre para os três suportes
   (lf, f, len, c) => { const t3 = na(2, 'São três') - 3; FORA({ f, tres: lf >= t3, tile: '#d8dbe0' }); SUP.ver(lf > t3 * .7 ? 'molhado' : 'vazio');
     ele(P_FORA, PARA_SUP, f, 's_idle', gesto(lf - 4, lf < t3 * .55 ? 's_takerack' : 's_tying', 6, 10)); if (lf < t3) cam(c, entre(P_FORA, ST_P), lf, t3, 5.2, 4.8); else cam(c, CT, lf - t3, len - t3, 12.5, 14); },
