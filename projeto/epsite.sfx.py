@@ -16,7 +16,7 @@ g = lambda quadro: round(quadro / F + AT, 3)
 DESCE, POUSA = C['f03'] + 6, C['f03'] + 22
 ZENTRA, ZPARA = C['f08'] + 4, C['f08'] + 60
 GIRA = C['chap1'] + 2; POP = GIRA + 44; CONTATO = POP + 20; BATE = CONTATO - 6; RISO = CONTATO + 28; DESVIRA = RISO + 146   # Chapolin (Jose 16/12)
-LEVANTA = C['f15'] + 6; LENTE = C['f24'] + 40   # = epsite.js linha()
+LEVANTA = C['f15'] + 6; LENTE = C['f24'] + 165   # = epsite.js linha()
 VINH = C['vinh']; PUXA = VINH + 24; SOLTA = VINH + 40; FECHA = VINH + 50; ARMA = LENTE - 20; SOCO = LENTE - 3   # rascunho 4 (= epsite.js)
 SACA = [C['f16'] + 8, C['f18']]; TROCA = [C['f16'] + 1, C['f21'] + 1]
 
@@ -87,14 +87,13 @@ SONS += [('Zumbis/zombierand2.wav', g(ZENTRA + 20), -12, None, 0, False),
          ('Portas e Janelas/thump1.wav', g(FECHA), -20, None, 0, False, 'lowpass=f=700'),
          ('Jogo B42/player_reading_book_page_flip_01.ogg', g(C['f10'] + 10), -12, None, 0, False),
          ('Personagem/BH_MalePlayer_SubtleSadSigh_01.ogg', g(C['f12'] + 4), -13, None, 0, False),
-         ('Personagem/levelup.wav', g(C['f13'] + 38), -8, None, 0, False),                     # 👊 Brabo
+         ('Personagem/levelup.wav', g(C['f13'] + 60), -8, None, 0, False),                     # 👊 Brabo
          ('Zumbis/zombierand5.wav', g(LEVANTA + 10), -15, None, 0, False, 'lowpass=f=1800'),
          ('Personagem/BH_MalePlayer_ExerciseGrunts_03.ogg', g(C['f16'] + 18), -14, None, 0, False),
          ('Jogo B42/BH_MalePlayer_ShoutingHey_01.ogg', g(C['f20'] + 10), -16, None, 0, False, 'asetrate=48000*.9,aresample=48000'),
          ('Portas e Janelas/thump2.wav', g(LENTE + 6), -8, None, 0, False, 'highpass=f=300'),   # bate na lente
          ('Jogo B42/player_reading_book_page_flip_01.ogg', g(C['f18'] + 6), -13, None, 0, False, PIT(1)),
-         ('Zumbis/fzombierand1.wav', g(C['f23'] + 40), -17, None, 0, False, 'lowpass=f=1600'),
-         ('Portas e Janelas/thump2.wav', g(C['f24'] + 30), -10, None, 0, False, 'lowpass=f=1200')]
+         ('Zumbis/fzombierand1.wav', g(C['f23'] + 40), -17, None, 0, False, 'lowpass=f=1600')]   # rascunho 8: sai o thump no meio do pedido de like
 SONS += [('Casa e Construcao/lightswitch.wav', g(q), -13, None, 0, False, 'asetrate=48000*1.6,aresample=48000') for q in SACA]   # puf: objeto do nada
 SONS += [(TS('tornado_c'), g(q), -13, None, 0, False) for q in TROCA] + [(TS('pop'), g(q + 15), -12, None, 0, False) for q in TROCA]   # giro da troca de roupa
 ALC = [(C['f04'] + 8, C['f05'] - 10), (C['f06'] + 12, C['f07'] - 10), (C['f11'] + 4, C['f12'] - 3), (C['f14'] + 4, C['f15'] - 4), (C['f19'] + 6, C['f20'] - 3), (C['f21'] + 18, C['f22'] - 10)]   # = alcance() do epsite.js
@@ -117,9 +116,21 @@ MUSICAS = [('PZ', 0, g(GIRA) - .2, 0, 1.5, .6),
            ('PZ', g(LENTE + 60), END, 20, 1.0, 1.6)]
 MUS = 'assets/music/PZ.ogg'
 
+# rascunho 8 (Jose 16/12: "volume de cada efeito a partir da importância"): cada som é medido (pico do arquivo) e vai ao pico da sua camada.
+#  A = batida que conta a piada (soco, vidro, Brabo, pop, pancada)  B = ação (estica, passos, giro, clique)  C = textura (risco, chiado, glitch, vento)
+#  a camada sai do volume escrito na lista (>= -10 A, -11..-15 B, <= -16 C); o áudio do Jose (chapolin) fica como veio.
+CAMADA = {'A': -7.0, 'B': -13.0, 'C': -19.0}
+_pico = {}
+def pico(p):
+    if p not in _pico:
+        r = subprocess.run(['ffmpeg', '-hide_banner', '-i', p, '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True, errors='replace').stderr
+        _pico[p] = float(re.findall(r'max_volume: (-?[\d.]+) dB', r)[-1])
+    return _pico[p]
+def camada(db): return 'A' if db >= -10 else ('B' if db >= -15 else 'C')
 ins, fil = [], []
 for k, (f, t, db, d, ss, rep, *fx) in enumerate(SONS):
     p = f if f.startswith(('out/', 'audio/')) else S + f; assert os.path.exists(p), p
+    if not f.startswith('audio/') and not rep: db = CAMADA[camada(db)] - pico(p) + (db - round(db))   # mantém a variação fina (passos alternados)
     ins += (['-stream_loop', '-1'] if rep else []) + ['-i', p]
     d = min(d, END - t) if d else None
     cut = f'atrim={ss}:{ss + d},asetpts=PTS-STARTPTS,afade=t=out:st={max(0, d - .35):.3f}:d=0.35,' if d else ''
@@ -138,33 +149,36 @@ fil.append(''.join(f'[a{k}]' for k in range(n)) + f'amix=inputs={n}:normalize=0:
 BASE = list(fil)
 def mixa(vg):
     F2 = list(BASE)
-    if vg is None: F2.append('[s0]anull[s]'); return F2
+    if vg is None: F2.append(f'[s0]anull[s];anullsrc=r=48000:cl=stereo,atrim=0:{END}[vmu]'); return F2
     for k, (i, t) in enumerate(VOZ):
         gg = vg - _lufs(f'out/site-voz/{FALAS[k][0]}.wav') + FALAS[k][2]; ms = int(t * 1000)
         vf = VOZFX.get(FALAS[k][0], ''); vf = vf + ',' if vf else ''
         F2.append(f'[{i}:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=90,deesser=i=0.5,{vf}volume={gg:.2f}dB,adelay={ms}|{ms}[v{k}]')
-    F2.append(''.join(f'[v{k}]' for k in range(len(VOZ))) + f'amix=inputs={len(VOZ)}:normalize=0:duration=longest,apad=whole_dur={END},atrim=0:{END},asplit=2[vz][vsc]')
+    F2.append(''.join(f'[v{k}]' for k in range(len(VOZ))) + f'amix=inputs={len(VOZ)}:normalize=0:duration=longest,apad=whole_dur={END},atrim=0:{END},asplit=3[vz][vsc][vmu]')
     F2.append('[s0][vsc]sidechaincompress=threshold=0.03:ratio=4:attack=40:release=600[s1];[s1][vz]amix=inputs=2:normalize=0[s]')
     return F2
 FIM = END - 1.6
 def _lufs_trecho(p, ss, d):
     r = subprocess.run(['ffmpeg', '-hide_banner', '-ss', str(ss), '-t', str(d), '-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, errors='replace').stderr
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
-_mf = []
-for j, (nm, a, b, ss, fi, fo) in enumerate(MUSICAS):
-    d = b - a; lu = _lufs_trecho(f'assets/music/{nm}.ogg', ss, d); ms = int(a * 1000)
-    _mf.append(f"[{im + j}:a]aresample=48000,aformat=channel_layouts=stereo,atrim={ss}:{ss + d},asetpts=PTS-STARTPTS,volume={-33 - lu:.2f}dB,afade=t=in:d={fi},afade=t=out:st={max(0, d - fo):.2f}:d={fo},adelay={ms}|{ms}[m{j}]")
-MUSF = (';'.join(_mf) + ';' + ''.join(f'[m{j}]' for j in range(len(MUSICAS))) + f'amix=inputs={len(MUSICAS)}:normalize=0:duration=longest,apad=whole_dur={END},atrim=0:{END}[m]',
-        f'[s][m]amix=inputs=2:normalize=0,afade=t=out:st={FIM:.2f}:d=1.4:curve=qsin,alimiter=limit=0.84:attack=3:release=60:level=0[o]')
+def musf(mt):   # mt = alvo de cada bloco ANTES do ganho final (rascunho 8: o ganho final subia a música para ~-22 LUFS)
+    _mf = []
+    for j, (nm, a, b, ss, fi, fo) in enumerate(MUSICAS):
+        d = b - a; lu = _lufs_trecho(f'assets/music/{nm}.ogg', ss, d); ms = int(a * 1000)
+        _mf.append(f"[{im + j}:a]aresample=48000,aformat=channel_layouts=stereo,atrim={ss}:{ss + d},asetpts=PTS-STARTPTS,volume={mt - lu:.2f}dB,afade=t=in:d={fi},afade=t=out:st={max(0, d - fo):.2f}:d={fo},adelay={ms}|{ms}[m{j}]")
+    return (';'.join(_mf) + ';' + ''.join(f'[m{j}]' for j in range(len(MUSICAS))) + f'amix=inputs={len(MUSICAS)}:normalize=0:duration=longest,apad=whole_dur={END},atrim=0:{END}[m]',
+            '[m][vmu]sidechaincompress=threshold=0.02:ratio=3:attack=80:release=900[md]',   # música abaixa ~3 dB sob a voz (rascunho 8)
+            f'[md][s]amix=inputs=2:normalize=0,afade=t=out:st={FIM:.2f}:d=1.4:curve=qsin,alimiter=limit=0.84:attack=3:release=60:level=0[o]')
 os.makedirs('out', exist_ok=True); TMP = 'out/site-mix-bruto.wav'
 def roda(vg):
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *ins, '-filter_complex', ';'.join(mixa(vg) + list(MUSF)), '-map', '[o]', '-t', str(END), '-ar', '48000', TMP], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *ins, '-filter_complex', ';'.join(mixa(vg) + list(musf(MT))), '-map', '[o]', '-t', str(END), '-ar', '48000', TMP], check=True)
     med = subprocess.run(['ffmpeg', '-hide_banner', '-i', TMP, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, errors='replace').stderr
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', med)[-1])
-I0 = roda(None); G0 = -16 - I0
-I = roda(-17 - G0); ga = -16 - I
+MT = -33.0; I0 = roda(None); G0 = -16 - I0
+for _ in range(3):   # música a -33 LUFS no arquivo final: compensa o ganho final
+    I = roda(-17 - G0); ga = -16 - I; MT = -33 - ga - .5
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', TMP, '-af', f'volume={ga:.2f}dB,lowpass=f=15000,alimiter=limit=0.7:attack=1:release=50:level=0', '-ar', '48000', 'out/site-sfx.wav'], check=True)
-os.remove(TMP); print(f'ok: out/site-sfx.wav ({END:.1f} s; sem voz {I0:.1f} LUFS, com voz {I:.1f} LUFS -> ganho {ga:+.1f} dB)')
+os.remove(TMP); print(f'ok: out/site-sfx.wav ({END:.1f} s; sem voz {I0:.1f} LUFS, com voz {I:.1f} LUFS -> ganho {ga:+.1f} dB; música {MT + .5 + ga - ga:.1f}→ ~{-33.5:.1f} LUFS)')
 
 # boca do personagem (epsite.js pintaRosto): volume de cada fala a 30 quadros/s, 0..1 relativo ao topo da própria fala (topo-12 dB → 0, topo-2 dB → 1), em out/site-voz/boca.json
 import array, math

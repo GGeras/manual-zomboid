@@ -82,3 +82,12 @@ Legenda v7: `"legenda": {"estilo": "linha", "forte": {fs, bord, larg, realce}}` 
 - Braço esticado: fino (afina até 70%), mão só um pouco mais grossa que o braço.
 - Sons: borracha ao esticar e ao voltar (6 vezes), risco do lápis (00:48), voz com filtro de rádio (f05, f07, f22) + chiado ao soltar o botão, voz de megafone (f17), fogo + capacete chacoalhando na cara brava (sai a chaleira/vapor), glitch da tela quebrada voltando.
 - Trilha (só do jogo, cada bloco a -33 LUFS): tema PZ na abertura → silêncio no Chapolin → work_fast no tour → corta na vinheta → maybe_we_can_win_this na briga → corta seco no soco → tema volta no fim. Faixas ainda "a ouvir" em assets/music/aprovadas.json: aprovar ou trocar.
+
+## 13. Rascunho 8 (16/12) — pedido do Jose
+- Fim: "Tudo de graça, feito pela comunidade." / "Se te ajudou, deixa o like: é assim que o vídeo chega em outro sobrevivente." → só então o soco na tela (lente = f24 + 165 quadros).
+- 00:18: aponta o zumbi com o braço do tamanho normal (sem esticar).
+- 00:35: "Curtiu o post? Dá um Brabo: é o like daqui." (joinha e 👊 no "Brabo", f13 + 60).
+- Palavras do site: "Na aba Comunidade", "Com conta própria: perfil com foto e avaliação…", "Na tierlist, cada um vota do S+ ao D", "Monta a sua tierlist e sugere".
+- Tempos: planos depois de f10, f13, f14, f18, f19 empurrados para caber as falas novas; f24 puxado 0,6 s; fim 79,37 s.
+- Som: cada efeito medido e posto no pico da camada de importância (A batida -7, B ação -13, C textura -19 dBFS antes da mix); sai o thump no meio do pedido de like.
+- Música: o ganho final da mix subia a trilha para ~-22 LUFS; agora compensado (≈-33,5 LUFS no arquivo final) e abaixa ~3 dB sob a voz.

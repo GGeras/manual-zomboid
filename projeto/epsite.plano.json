@@ -4,7 +4,7 @@
  "roteiro": "roteiros/curta-site.md",
  "fps": 15,
  "look": "por-do-sol",
- "fim": 70.15,
+ "fim": 79.37,
  "saida": "site",
  "html": "epsite.html",
  "trilha": "epsite.sfx.py",
@@ -39,7 +39,7 @@
  },
  "planos": [
   {
-   "t": 0,
+   "t": 0.0,
    "cen": [23.6, 27.4, 345],
    "fala": "f01",
    "nota": "entra fechando nele, câmera torta (abre falando direto com quem assiste)",
@@ -319,7 +319,7 @@
    "foco": "meio"
   },
   {
-   "t": 30.31,
+   "t": 32.06,
    "cen": [10, 15.5, 200],
    "fala": "f11",
    "tela": [
@@ -345,7 +345,7 @@
    "giro": 0.04
   },
   {
-   "t": 32.54,
+   "t": 34.29,
    "cen": [10.5, 15, 320],
    "fala": "f12",
    "nota": "olhão de choro, beiço tremendo e lágrimas; nuvem de chuva só em cima dele + trombone triste",
@@ -365,7 +365,7 @@
    "giro": -0.04
   },
   {
-   "t": 34.22,
+   "t": 35.97,
    "cen": [31, 22, 315],
    "fala": "f13",
    "nota": "joinha gigante no Brabo",
@@ -381,7 +381,7 @@
    "curva": "sai"
   },
   {
-   "t": 36.46,
+   "t": 39.51,
    "cen": [31, 16.5, 0],
    "fala": "f14",
    "tela": [
@@ -406,7 +406,7 @@
    "foco": "meio"
   },
   {
-   "t": 40.66,
+   "t": 44.71,
    "cen": [23.6, 27.4, 288],
    "fala": "f15",
    "nota": "o zumbi desamassa e vira amigo",
@@ -426,7 +426,7 @@
    "foco": "tudo"
   },
   {
-   "t": 43.42,
+   "t": 47.47,
    "cen": [23.6, 27.4, 300],
    "fala": null,
    "marca": "vinh",
@@ -447,7 +447,7 @@
    "foco": "tudo"
   },
   {
-   "t": 45.42,
+   "t": 49.47,
    "cen": [23.6, 27.4, 90],
    "fala": "f16",
    "nota": "giro de troca de roupa: capacete, colete e megafone",
@@ -469,7 +469,7 @@
    ]
   },
   {
-   "t": 46.98,
+   "t": 51.03,
    "cen": [23.6, 27.4, 105],
    "fala": "f17",
    "tela": [
@@ -490,7 +490,7 @@
    "giro": 0.08
   },
   {
-   "t": 48.21,
+   "t": 52.26,
    "cen": [23.6, 27.4, 60],
    "fala": "f18",
    "tela": [
@@ -510,7 +510,7 @@
    "foco": "meio"
   },
   {
-   "t": 51.79,
+   "t": 56.94,
    "cen": [36, 28, 315],
    "fala": "f19",
    "tela": [
@@ -531,7 +531,7 @@
    "giro": 0.05
   },
   {
-   "t": 54.93,
+   "t": 60.58,
    "cen": [25, 16, 180],
    "fala": "f20",
    "nota": "EXPLODE: bocarra, fogo na cabeça levantando o capacete, ondas de raiva e vermelho nas bordas",
@@ -551,7 +551,7 @@
    "curva": "sai"
   },
   {
-   "t": 57.04,
+   "t": 62.69,
    "cen": [20, 3, 90],
    "fala": "f21",
    "tela": [
@@ -576,7 +576,7 @@
    "foco": "meio"
   },
   {
-   "t": 59.57,
+   "t": 65.22,
    "cen": [20, 3, 110],
    "fala": "f22",
    "nota": "rádio na boca",
@@ -592,7 +592,7 @@
    "giro": 0.04
   },
   {
-   "t": 60.96,
+   "t": 66.61,
    "cen": [20, 3, 277],
    "fala": "f23",
    "tela": [
@@ -617,7 +617,7 @@
    "foco": "tudo"
   },
   {
-   "t": 64.89,
+   "t": 69.94,
    "cen": [20, 3, 277],
    "camera": "fixo",
    "fala": "f24",
@@ -711,99 +711,100 @@
    "id": "f10",
    "voz": "a",
    "t": 27.75,
-   "texto": "Na Comunidade você posta print da base,",
-   "tts": "Na comunidade você posta print da base."
+   "texto": "Na aba Comunidade, você posta print da base,",
+   "tts": "Na aba comunidade, você posta print da base."
   },
   {
    "id": "f11",
    "voz": "a",
-   "t": 30.61,
+   "t": 32.36,
    "texto": "pergunta, conta como morreu."
   },
   {
    "id": "f12",
    "voz": "a",
-   "t": 32.84,
+   "t": 34.59,
    "texto": "Eu conto as minhas."
   },
   {
    "id": "f13",
    "voz": "a",
-   "t": 34.52,
-   "texto": "Gostou do post? Brabo."
+   "t": 36.27,
+   "texto": "Curtiu o post? Dá um Brabo: é o like daqui."
   },
   {
    "id": "f14",
    "voz": "a",
-   "t": 36.76,
-   "texto": "Perfil com foto, avaliação dos outros sobreviventes...",
-   "tts": "Perfil com foto. Avaliação dos outros sobreviventes."
+   "t": 39.81,
+   "texto": "Com conta própria: perfil com foto e avaliação dos outros sobreviventes.",
+   "tts": "Com conta própria: perfil com foto. E avaliação dos outros sobreviventes."
   },
   {
    "id": "f15",
    "voz": "a",
-   "t": 40.96,
+   "t": 45.01,
    "texto": "é assim que se faz amigo no fim do mundo.",
    "tts": "É assim que se faz amigo no fim do mundo."
   },
   {
    "id": "f16",
    "voz": "a",
-   "t": 45.72,
+   "t": 49.77,
    "texto": "E a briga do século:",
    "tts": "E a briga do século."
   },
   {
    "id": "f17",
    "voz": "a",
-   "t": 47.28,
+   "t": 51.33,
    "texto": "qual a melhor arma?",
    "tts": "Qual a melhor arma?"
   },
   {
    "id": "f18",
    "voz": "a",
-   "t": 48.51,
-   "texto": "Você vota do S+ ao D. A média decide.",
-   "tts": "Você vota do ésse mais ao dê. A média decide."
+   "t": 52.56,
+   "texto": "Na tierlist, cada um vota do S+ ao D. A média decide.",
+   "tts": "Na tíerlist, cada um vota do ésse mais ao dê. A média decide."
   },
   {
    "id": "f19",
    "voz": "a",
-   "t": 52.09,
-   "texto": "Discordou? Sugere a sua tierlist.",
-   "tts": "Discordou? Sugere a sua tíerlist."
+   "t": 57.24,
+   "texto": "Discordou? Monta a sua tierlist e sugere.",
+   "tts": "Discordou? Monta a sua tíerlist e sugere."
   },
   {
    "id": "f20",
    "voz": "a",
-   "t": 55.23,
+   "t": 60.88,
    "texto": "Eu discordei de tudo."
   },
   {
    "id": "f21",
    "voz": "a",
-   "t": 57.34,
+   "t": 62.99,
    "texto": "Os vídeos inteiros estão nos Guias."
   },
   {
    "id": "f22",
    "voz": "a",
-   "t": 59.87,
+   "t": 65.52,
    "texto": "Tem Discord também.",
    "tts": "Tem díscord também."
   },
   {
    "id": "f23",
    "voz": "a",
-   "t": 61.26,
-   "texto": "Tudo de graça. Da comunidade, pra comunidade."
+   "t": 66.91,
+   "texto": "Tudo de graça, feito pela comunidade."
   },
   {
    "id": "f24",
    "voz": "a",
-   "t": 65.19,
-   "texto": "Manda pra quem joga com você. Ou pra quem sempre morre primeiro."
+   "t": 70.24,
+   "tts": "Se te ajudou, deixa o like. É assim que o vídeo chega em outro sobrevivente.",
+   "texto": "Se te ajudou, deixa o like: é assim que o vídeo chega em outro sobrevivente."
   }
  ],
  "telao": {
