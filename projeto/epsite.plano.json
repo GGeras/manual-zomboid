@@ -3,7 +3,7 @@
  "titulo": "Tem um lugar pra isso",
  "roteiro": "roteiros/curta-site.md",
  "fps": 15,
- "look": "neutro",
+ "look": "por-do-sol",
  "fim": 70.15,
  "saida": "site",
  "html": "epsite.html",
@@ -26,9 +26,21 @@
    "tom": "rascunho Piper (epsite.voz.py); definitiva ElevenLabs Jhony Tygas em audio/site/<id>.mp3 (Jose 15/12)"
   }
  },
+ "luz": {
+  "_nota": "fim de tarde do ferro-velho (Jose 15/12), feito para o look por-do-sol. Guia: canal/especial-site-luz.md. Um plano pode ter o próprio \"luz\" só com o que muda",
+  "exposicao": 0.15,
+  "sol": {"cor": "#ff8752", "forca": 9, "rumo": 262, "altura": 22},
+  "ceu": {"cor": "#9496d8", "chao": "#8a5248", "forca": 2},
+  "rosto": {"cor": "#ff9f92", "forca": 0.9, "contraluz": 3},
+  "recorte": {"cor": "#ff7a35", "forca": 16},
+  "telao": {"forca": 2.2},
+  "nevoa": {"sol": "#f5773c", "sombra": "#8c5f86", "de": 16, "ate": 95},
+  "sombra": {"mapa": 4096, "alcance": 20, "maciez": 4}
+ },
  "planos": [
   {
    "t": 0,
+   "cen": [23.6, 27.4, 345],
    "fala": "f01",
    "nota": "entra fechando nele, câmera torta (abre falando direto com quem assiste)",
    "camera": "frente",
@@ -47,6 +59,7 @@
   },
   {
    "t": 2.5,
+   "cen": [31, 22, 270],
    "fala": "f02",
    "nota": "olhos saltam da cara (awooga) e voltam com mola (toon); câmera de lado para ver o salto",
    "camera": "fixo",
@@ -65,6 +78,7 @@
   },
   {
    "t": 3.65,
+   "cen": [16, 16, 60],
    "camera": "frente",
    "fala": "f03",
    "nota": "contra-plongée aberto: o telão cai, ele pula de susto (squash/stretch)",
@@ -87,6 +101,7 @@
   },
   {
    "t": 6.48,
+   "cen": [16, 16, 40],
    "fala": "f04",
    "tela": [
     "home",
@@ -112,6 +127,7 @@
   },
   {
    "t": 9.13,
+   "cen": [26, 16.5, 30],
    "fala": "f05",
    "tela": [
     "chat",
@@ -131,6 +147,7 @@
   },
   {
    "t": 10.53,
+   "cen": [26, 16.5, 330],
    "fala": "f06",
    "tela": [
     "chat",
@@ -155,6 +172,7 @@
   },
   {
    "t": 12.5,
+   "cen": [26, 16.5, 10],
    "fala": "f07",
    "tela": [
     "chat",
@@ -175,6 +193,7 @@
   },
   {
    "t": 14.39,
+   "cen": [20, 12.5, 0],
    "fala": "f08",
    "tela": [
     "chat",
@@ -199,6 +218,7 @@
   },
   {
    "t": 17.6,
+   "cen": [20, 12.5, 330],
    "fala": "f09",
    "nota": "frigideira do nada, PÃ, zumbi panqueca com estrelinhas",
    "camera": "fixo",
@@ -213,6 +233,7 @@
   },
   {
    "t": 18.9,
+   "cen": [25, 16, 180],
    "fala": null,
    "marca": "chap1",
    "nota": "TOON: gira dentro da nuvem de briga, braços e pernas pulando pra fora; vira Chapolin",
@@ -236,6 +257,7 @@
   },
   {
    "t": 20.383,
+   "cen": [25, 16, 205],
    "fala": null,
    "marca": "chap2",
    "nota": "pose de herói (marreta pra cima), gira pro zumbi e PÃ: marretada sincronizada com o áudio do Jose",
@@ -257,6 +279,7 @@
   },
   {
    "t": 21.883,
+   "cen": [25, 16, 150],
    "fala": null,
    "marca": "chap3",
    "nota": "'Não aguenta a brincadeira!' olhando pra câmera; na claque ele procura de onde vêm as risadas e dá de ombros pra quem assiste",
@@ -277,6 +300,7 @@
   },
   {
    "t": 27.45,
+   "cen": [10, 15.5, 180],
    "fala": "f10",
    "tela": [
     "comunidade",
@@ -296,6 +320,7 @@
   },
   {
    "t": 30.31,
+   "cen": [10, 15.5, 200],
    "fala": "f11",
    "tela": [
     "comunidade",
@@ -321,6 +346,7 @@
   },
   {
    "t": 32.54,
+   "cen": [10.5, 15, 320],
    "fala": "f12",
    "nota": "olhão de choro, beiço tremendo e lágrimas; nuvem de chuva só em cima dele + trombone triste",
    "camera": "fixo",
@@ -340,6 +366,7 @@
   },
   {
    "t": 34.22,
+   "cen": [31, 22, 315],
    "fala": "f13",
    "nota": "joinha gigante no Brabo",
    "camera": "fixo",
@@ -355,6 +382,7 @@
   },
   {
    "t": 36.46,
+   "cen": [31, 16.5, 0],
    "fala": "f14",
    "tela": [
     "comunidade",
@@ -379,6 +407,7 @@
   },
   {
    "t": 40.66,
+   "cen": [23.6, 27.4, 288],
    "fala": "f15",
    "nota": "o zumbi desamassa e vira amigo",
    "camera": "fixo",
@@ -398,6 +427,7 @@
   },
   {
    "t": 43.42,
+   "cen": [23.6, 27.4, 300],
    "fala": null,
    "marca": "vinh",
    "nota": "rascunho 4 (Jose 16/12, 00:43): sem fala; ele olha bravo pro zumbi, olha pra câmera, estica o braço até o alto do quadro e PUXA a tela preta (persiana) de cima pra baixo; fecha no preto e corta pro próximo take (o zumbi some: vira o bloco prensado do fundo)",
@@ -418,6 +448,7 @@
   },
   {
    "t": 45.42,
+   "cen": [23.6, 27.4, 90],
    "fala": "f16",
    "nota": "giro de troca de roupa: capacete, colete e megafone",
    "camera": "fixo",
@@ -439,6 +470,7 @@
   },
   {
    "t": 46.98,
+   "cen": [23.6, 27.4, 105],
    "fala": "f17",
    "tela": [
     "tierlists",
@@ -459,6 +491,7 @@
   },
   {
    "t": 48.21,
+   "cen": [23.6, 27.4, 60],
    "fala": "f18",
    "tela": [
     "tierlist-armas",
@@ -478,6 +511,7 @@
   },
   {
    "t": 51.79,
+   "cen": [36, 28, 315],
    "fala": "f19",
    "tela": [
     "tierlists",
@@ -498,6 +532,7 @@
   },
   {
    "t": 54.93,
+   "cen": [25, 16, 180],
    "fala": "f20",
    "nota": "EXPLODE: bocarra, fogo na cabeça levantando o capacete, ondas de raiva e vermelho nas bordas",
    "camera": "fixo",
@@ -517,6 +552,7 @@
   },
   {
    "t": 57.04,
+   "cen": [20, 3, 90],
    "fala": "f21",
    "tela": [
     "guias",
@@ -541,6 +577,7 @@
   },
   {
    "t": 59.57,
+   "cen": [20, 3, 110],
    "fala": "f22",
    "nota": "rádio na boca",
    "camera": "fixo",
@@ -556,6 +593,7 @@
   },
   {
    "t": 60.96,
+   "cen": [20, 3, 277],
    "fala": "f23",
    "tela": [
     "home",
@@ -580,6 +618,7 @@
   },
   {
    "t": 64.89,
+   "cen": [20, 3, 277],
    "camera": "fixo",
    "fala": "f24",
    "nota": "ele anda até a câmera, o braço estica até a lente e ela TRINCA (4ª parede); telão no fundo",

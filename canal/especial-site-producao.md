@@ -19,11 +19,11 @@ Roteiro: `roteiros/curta-site.md` (status rascunho). Vídeo 3D, ~45 s, 9:16, que
 | zumbi da piada | `zumbi.03` com `z_walk`, `z_shovefall`, `z_getup`, `z_idle` | 0 |
 | objetos | `objeto.walkietalkieusarmy`, `objeto.clipboard`, `objeto.pencil` | 0 |
 | efeitos | `efeito.swoosh`, `puff`, `burst`, `shake` | 0 |
-| espaço vazio | chão preto infinito com reflexo leve + névoa; key quente no rosto, luz fria do telão | código pequeno, uma vez |
+| cenário | ferro-velho do jogo no fim da tarde, um ângulo por plano (Jose 15/12; trocou o espaço vazio): `especial-site-luz.md` | código pequeno, uma vez |
 | telão | plano 3D com textura de vídeo (gravação do site), moldura escura, emite luz na cena | código pequeno, reaproveitável |
 | telas do site | gravação rolando no celular (390×844 @2x), conta da equipe, sem usuário de terceiro na tela | 0 (base: `ferramentas/destaques/site.mjs`, falta o modo vídeo; rodar no PC do Jose: na nuvem o chat e o banco da comunidade não carregam) |
 | câmera | `frente`, `rosto`, `fixo` (`projeto/cinema/cameras.js`); zoom de soco = `lente` [38,30] num plano curto | 0 |
-| look | `neutro` (cor do site fiel) | 0 |
+| look | `por-do-sol` (era `neutro`; a luz da cena foi medida para ele) | 0 |
 | legenda | `{"estilo": "linha"}`, medida no áudio | 0 |
 | voz | rascunho: Piper (`tts_rascunho.py`); final: ElevenLabs, só depois da prévia aprovada | 0 até a aprovação |
 | render | `python cinema/pos.py epsite.plano.json --rascunho` (480p) no PC com GPU (Bruno); final 1080×1920 uma vez | 0 |
@@ -40,7 +40,7 @@ Arquivos (estrutura do `cinema-3d`): `projeto/epsite.plano.json` (planos e falas
 1. **Telas do site no 3D.** `canal/video3d-pontos.json` (`camada_2d`): "só peças do jogo em 3D; a única camada 2D é a legenda".
    Proposta: a tela do site entra como **textura de um telão 3D da cena** (iluminado, com sombra, o personagem na frente dele),
    não como sobreposição 2D. Alternativa mais fiel ao jogo: a TV do jogo (`movel.appliances_television_01_0`) mostrando o site, só no take 4.
-2. **Espaço vazio** sem cenário do nicho (não existe cenário para "Comunidade"; o pedido foi vazio/cromakey).
+2. ~~Espaço vazio~~ → **ferro-velho no fim da tarde** (Jose 15/12, `especial-site-luz.md`). Antes: sem cenário do nicho (não existe cenário para "Comunidade"; o pedido foi vazio/cromakey).
 3. **Voz:** Jhony Tygas (voz do canal) falando como o sobrevivente do canal. Alternativa: voz de curta nova (`canal/vozes.json`).
 4. **Zumbi de piada:** empurrão, levanta e fica parado ao lado como "amigo". Humor, sem realismo.
 5. **Telas com a conta da equipe** e mensagens combinadas no chat (público tem menores; nada de usuário real na tela).
