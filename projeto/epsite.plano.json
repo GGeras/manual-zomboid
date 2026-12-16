@@ -44,15 +44,15 @@
    "fala": "f01",
    "nota": "entra fechando nele, câmera torta (abre falando direto com quem assiste)",
    "camera": "frente",
-   "dist": [6.5, 1.7],
+   "dist": [4.2, 1.55],
    "altura": 1.35,
    "alvoY": 1.35,
    "lado": 0.25,
-   "lente": [30, 40],
+   "lente": [24, 40],
    "curva": "sai",
-   "_nota": "rascunho 8b (Jose 16/12, gancho): crash zoom do longe até o rosto",
+   "_nota": "rascunho 9 (Jose 16/12): gancho mais rápido, quadro torto que endireita, ele pula na câmera",
    "giro": [
-    -0.04,
+    -0.2,
     0.02
    ]
   },

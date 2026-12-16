@@ -238,6 +238,7 @@ const corpoS = f => { const t = linha(); let sy = 1, dy = 0;
     if (q >= 0 && q < 12) { dy = .5 * Math.sin(Math.PI * q / 12); sy += .16 * Math.sin(Math.PI * q / 12); }
     if (q >= 12) sy += mola(q - 12, -.16, .8, 5); }
   { const g = giro(f); if (g) { sy += (g.v > 2 ? .22 : .12) * sino(g.u) + .06 * Math.sin(f * 1.7) * sino(g.u); dy += (g.v > 2 ? .35 : .18) * sino(g.u); } }
+  if (f < 14) { sy += mola(f, .2, 1.2, 5); dy += .1 * sino(f / 8); }   // rascunho 9 (gancho): já entra pulando pra cima da câmera
   { const q = f - t.pop; if (q >= 0 && q < 30) { sy += mola(q, .28, 1.1, 5); dy += .12 * sino(q / 7); } }       // PÓ: surge esticado e assenta
   { const q = f - t.bate; if (q >= -6 && q < 0) sy -= .1 * sino((q + 6) / 6); }                                 // antecipação da marretada
   { const q = f - t.contato; if (q >= 0) sy += mola(q, -.1, 1.3, 4); }
@@ -378,7 +379,8 @@ S.posClip = h => { const f = FR; for (const n of ['R_UpperArm', 'L_UpperArm', 'R
   const ry = h.g.rotation.y, X = V(Math.cos(ry), 0, -Math.sin(ry)), Y = V(0, 1, 0), Zf = V(Math.sin(ry), 0, Math.cos(ry));
   if (!LADO) { const c = wp(B.Bip01_Pelvis); LADO = { L: Math.sign(wp(B.Bip01_L_Hand).sub(c).dot(X)) || -1, R: Math.sign(wp(B.Bip01_R_Hand).sub(c).dot(X)) || 1 }; }
   // conversa: cabeça acena no volume da voz, tronco balança, braços marcam o ritmo quando estão livres
-  const t = linha(), a = volume(f), a2 = volume(f - 4), w = livreS(f), fala = clamp(a * 3);
+  const t = linha(), a = (volume(f) + volume(f - 1) + volume(f - 2)) / 3, a2 = (volume(f - 4) + volume(f - 5)) / 2,   // rascunho 9: média curta = gesto sem tranco
+    w = livreS(f), fala = clamp(a * 3);
   giraW(B.Bip01_Spine1, Y, .07 * Math.sin(f * .027) + .04 * Math.sin(f * .061)); giraW(B.Bip01_Spine1, X, .05 * a); refaz(h);
   olha(h, f, Zf);
   giraW(B.Bip01_Neck, X, .06 * (a - a2) + .02 * Math.sin(f * .13)); giraW(B.Bip01_Head, X, .12 * a + .03 * Math.sin(f * .11));
@@ -605,7 +607,7 @@ const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.
   pose(S, { x: px, z: pz, ry: ryS(f), clip: clipS(f) }); S.bat.visible = false; if (S.hammer) S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false;
   B.Bip01_Head.scale.setScalar(cabecaK(f)); const mk = maoK(f), hi = wp(B.Bip01_R_Hand).y > wp(B.Bip01_L_Hand).y ? 'R' : 'L';
   B.Bip01_R_Hand.scale.setScalar(hi === 'R' ? mk : 1); B.Bip01_L_Hand.scale.setScalar(hi === 'L' ? mk : 1);
-  PZ.apoiar(S, 0); S.g.position.y += cs.dy; S.g.updateMatrixWorld(true);
+  PZ.apoiar(S, 0); S.g.position.y += cs.dy - .012;   // rascunho 9: sola encostada (sem fresta de luz sob a bota) S.g.updateMatrixWorld(true);
   const m = NA_MAO(f); Object.entries(OBJ).forEach(([k, o]) => { o.visible = !!m[k]; });   // rádio e megafone: segura() no posClip
   // marreta do Chapolin: na mão direita, cabo na direção pedida (chapBracos) ou do antebraço; estica no golpe (smear)
   { const ry = S.g.rotation.y, X = V(Math.cos(ry), 0, -Math.sin(ry)), Y = V(0, 1, 0), F = V(Math.sin(ry), 0, Math.cos(ry)), sd = X.clone().multiplyScalar(LADO ? LADO.R : 1);

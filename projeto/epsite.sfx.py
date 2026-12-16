@@ -54,7 +54,8 @@ PIT = lambda j: f'asetrate=48000*{(1.0, .95, 1.05, .97, 1.03)[j % 5]},aresample=
 # (arquivo, início em s, volume dB, duração máx em s ou None, início dentro do arquivo, repetir?, filtro?)
 SONS = [('Ambiente e Clima/ambientInsideWind.ogg', 0, -12, END, 0, True)]   # fundo do vazio (grave, baixo)
 SONS += [('Combate/batSwing.wav', 0, -9, None, 0, False, 'asetrate=48000*.6,aresample=48000'),   # gancho: a câmera voa até ele
-         ('Portas e Janelas/thump2.wav', g(13), -9, None, 0, False, 'highpass=f=300')]   # chega no rosto
+         ('Portas e Janelas/thump2.wav', g(9), -7, None, 0, False, 'highpass=f=300'),
+         ('Zumbis/zombierand2.wav', 0, -13, None, 0, False, 'afade=t=out:st=0.6:d=0.4')]   # rascunho 9: rosnado no 1º quadro   # chega no rosto
 SONS += [('Combate/batSwing.wav', g(DESCE + 4), -8, None, 0, False, 'asetrate=48000*.7,aresample=48000'),   # o telão cai do alto
          (TS('apito_desce'), g(DESCE), -12, None, 0, False), (TS('boing'), g(POUSA + 1), -11, None, 0, False),
          ('Jogo B42/object_barricade_metal_place_01.ogg', g(POUSA), -6, None, 0, False),
