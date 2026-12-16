@@ -600,7 +600,7 @@ const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.
   // zumbi primeiro: a marreta mira a cabeça dele neste quadro
   const z = zumbi(f); if (z) { ZB.g.scale.set(1 / Math.sqrt(z[4]), z[4], 1 / Math.sqrt(z[4])); pose(ZB, { x: z[0], z: z[1], ry: z[2], clip: z[3] }); PZ.apoiar(ZB, 0); ZB.g.visible = true; }
   else if (f >= t.f16) { ZB.g.scale.set(PRENSA[0], PRENSA[1], PRENSA[2]); pose(ZB, { x: 1.05, z: -2.2, ry: -.42 + PRENSA[4], clip: ['z_getup', PRENSA[3], false] }); PZ.apoiar(ZB, 0);
-    ZB.g.updateMatrixWorld(true); ZB.g.position.add(V(1.05, .48, -2.12).sub(wp(ZB.pz.bones.Bip01_Head))); { const q = (f - t.f16) / 9; ZB.g.position.y += q < 1 ? 7 * (1 - q * q) : mola((f - t.f16 - 9), .12, 1.3, 3); }   // rascunho 11 (00:50): o bloco cai do céu no começo do take ZB.g.visible = true; }   // a cabeça amassada sai em cima, na quina da frente   // o corpo do jogo dentro do bloco, braços e cabeça pra fora
+    ZB.g.updateMatrixWorld(true); ZB.g.position.add(V(1.05, .48, -2.12).sub(wp(ZB.pz.bones.Bip01_Head))); { const q = (f - t.f16) / 9; ZB.g.position.y += q < 1 ? 7 * (1 - q * q) : mola((f - t.f16 - 9), .12, 1.3, 3); } ZB.g.visible = true; }   // rascunho 11: bloco cai do céu
   else ZB.g.visible = false;
   const [px, pz] = posS(f), cs = corpoS(f); S.g.scale.set(cs.sx, cs.sy, cs.sx);
   veste(roupa(f));
