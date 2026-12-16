@@ -28,7 +28,7 @@ def alinhar(mp3, frases):
     for i in range(n + 1):
         for j in range(m + 1):
             if D[i][j] >= INF: continue
-            for du in (1, 2, 3):
+            for du in range(1, (3 if m * 3 >= n else n) + 1):   # fala medida sozinha e sem pausas: um trecho leva todas as orações
                 for ds in (1, 2, 3, 4):
                     a, b = i + du, j + ds
                     if a > n or b > m: continue
