@@ -65,6 +65,12 @@ const TAM = { trapbox: .75, trapcage: .8, trapsnare: .6, trapstick: .65, trapmou
 { const cx = new THREE.Box3(); Object.keys(TAM).forEach(() => 0);
   MAPA.C.G.children.forEach(o => { if (!TAM[ITEM[o.userData.uid]]) return; o.updateMatrixWorld(true); cx.setFromObject(o); o.position.y -= cx.min.y; }); }
 
+// bichos: o clipe de repouso do jogo deixa a malha (rato: 1/3 do corpo) abaixo do piso; a cada quadro o ponto mais baixo encosta no chão
+const BICHOS = CENA.objetos.filter(o => /^animal\./.test(o.item)).map(o => UID[o.uid]).filter(Boolean), PONTO = new THREE.Vector3();
+const apoiaBichos = () => BICHOS.forEach(g => { g.updateMatrixWorld(true); let y = Infinity;
+  g.traverse(m => { if (!m.isMesh) return; const P = m.geometry.attributes.position; for (let i = 0; i < P.count; i++) { PONTO.fromBufferAttribute(P, i); if (m.isSkinnedMesh) m.applyBoneTransform(i, PONTO); y = Math.min(y, PONTO.applyMatrix4(m.matrixWorld).y); } });
+  if (y < Infinity) g.position.y -= y; });
+
 // ---------- personagem ----------
 const ele = (p, ry, clip, f, o = {}) => { S.g.visible = true; pose(S, { x: p.x, z: p.z, ry, clip: [clip, f, o.loop !== false, undefined, o.mix] }); PZ.apoiar(S, 0); S.bat.visible = false; S.hammer.visible = false; };
 const mix = (de, f, k) => (k < 1 ? [de, f, true, 1 - sm(k), 0] : undefined);   // ponte de ~8 quadros entre dois clipes (§3a)
@@ -102,7 +108,7 @@ const faixa = (a, b, cor) => { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hy
   FAIXA.rotation.set(-Math.PI / 2, 0, -Math.atan2(dz, dx)); FAIXA.scale.set(Math.max(.01, L), 1, 1); FAIXA.material.color.set(cor); };
 // visibilidade por take: o que não é do ponto some (corte entre takes, nunca dentro dele)
 const GRUPOS = { casa: ['e1', 'e1c', 'e2', 'e3', 'e4', 'e5'], mata: ['m1', 'm2', 'm3', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'], morto: ['d1', 'd2'], clareira: ['c1', 'c2', 'c3'], bichos: ['r0', 'r1', 'r2', 'p1', 'p2', 'p3'], filhotes: ['k0', 'k1', 'k2', 'k3', 'k4'] };
-const mundo = f => { MAPA.atualizar(f); if (S.shadow) S.shadow.visible = false; FAIXA.visible = false; seta(null, 0); setaR(null, 0); };
+const mundo = f => { MAPA.atualizar(f); apoiaBichos(); if (S.shadow) S.shadow.visible = false; FAIXA.visible = false; seta(null, 0); setaR(null, 0); };
 // close no bicho: árvores e moitas que ficam entre a câmera e o alvo somem só naquele plano (troca no corte)
 const VEG = CENA.objetos.filter(o => /^vegetacao\./.test(o.item));
 const abre = a => VEG.forEach(o => { const m = UID[o.uid]; if (!m) return; const dx = o.x + .5 + X0 - a?.x, dz = o.z + .5 + Z0 - a?.z;

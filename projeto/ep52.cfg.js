@@ -52,7 +52,7 @@ window.EP = {
       const w = t.slice(0, p).split(/\s+/).filter(Boolean).length, seg = E.PAL[i] ? E.PAL[i][w] : p / t.length * dur(i) / 30 * .85;
       return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 3, fr(i, 0) + dur(i) - 54)); };
     // a 1ª modal de cada fala abre o take (quadro + 1ª célula); o resto entra na palavra
-    const abertas = new Set(), bloco = (k, h, linhas) => { if (!abertas.has(k)) { abertas.add(k); h.at = ini(k); const l = linhas[0], c = l.cel ? l.cel.find(x => x.at != null) : l; c.at = ini(k) + 4; } return Q.bloco(k, h, linhas); };
+    const abertas = new Set(), bloco = (k, h, linhas) => { if (linhas[0].frase != null) linhas[0].at = h.at + 4; if (!abertas.has(k)) { abertas.add(k); h.at = ini(k); const l = linhas[0], c = l.cel ? l.cel.find(x => x.at != null) : l; c.at = ini(k) + 4; } return Q.bloco(k, h, linhas); };
     const CAIXA = 'Item_TrapBox', GAIOLA = 'Item_TrapCage', LACO = 'Item_TrapSnare', GRAVETO = 'Item_TrapStick', RATOEIRA = 'Item_Mousetrap';
     const CENOURA = 'Item_Carrots', RELOGIO = 'Item_AlarmClock', COELHO = 'Item_Rabbit', GUAXINIM = 'Item_Raccoon', RATO = 'Item_Rat', ESQUILO = 'Item_Squirrel', PASSARO = 'Item_Bird';
     const FOME = 'Status_Hunger', SEDE = 'Status_Thirst';
@@ -83,14 +83,14 @@ window.EP = {
 
     // 3 (B, arm-distancia): 80 · 30 · 15 na mesma escala
     const b3 = bloco(3, { n: GRAVETO, titulo: 'CADA UMA TEM A SUA', at: na(3, 'gravetos') }, [
-      { barra: seg(80, V, '80'), rot: 'CAIXA · GAIOLA · LAÇO', n: CAIXA, at: na(3, 'gravetos') - 6 },
+      { barra: seg(80, V, '80'), rot: 'COELHO', n: CAIXA, at: na(3, 'gravetos') - 6 },
       { barra: seg(30, A, '30'), rot: 'GRAVETOS', n: GRAVETO, at: na(3, 'trinta') },
       { barra: seg(15, A, '15'), rot: 'RATOEIRA', n: RATOEIRA, at: na(3, 'quinze') }]);
     esconde(b3, fr(4, 0));
 
     // 4 (B): perto demais = sem sorteio
     const b4 = bloco(4, { n: CAIXA, titulo: 'PERTO DEMAIS', cor: R, at: na(4, 'nem sorteia') }, [{ cel: [
-      { n: CAIXA, lab: 'MAIS PERTO QUE ISSO', val: 'SEM SORTEIO', cor: R, borda: R, at: na(4, 'nem sorteia') }] , max: 520 }]);
+      { n: CAIXA, lab: 'MAIS PERTO QUE ISSO', val: 'SEM SORTEIO', cor: R, borda: R, at: na(4, 'nem sorteia') }] , max: 420 }]);
     esconde(b4, fr(5, 0));
 
     // 5 (B, arm-isca-some): isca, 1 em 25 por hora (Armadilha de Caixa)
@@ -101,7 +101,7 @@ window.EP = {
 
     // 6 (A, arm-isca-dia): 1 dia → 62% de perder a isca (vermelho)
     const b6 = bloco(6, { n: CENOURA, titulo: 'UM DIA NA CAIXA', cor: R, at: na(6, 'dia inteiro') }, [{ cel: [
-      { n: CENOURA, lab: 'ISCA PERDIDA', val: '62%', de: 0, ate: 62, fmt: pc, fr: Math.max(16, na(6, 'sessenta') - na(6, 'chance')), cor: R, borda: R, at: na(6, 'chance') }] , max: 520 }]);
+      { n: CENOURA, lab: 'ISCA PERDIDA', val: '62%', de: 0, ate: 62, fmt: pc, fr: Math.max(16, na(6, 'sessenta') - na(6, 'chance')), cor: R, borda: R, at: na(6, 'chance') }] , max: 420 }]);
     esconde(b6, fr(7, 0));
 
     // 7 (B, arm-vivo): vivo ✓ (coelho, guaxinim, rato), um a um; depois sempre morto ✕ (esquilo, pássaro)
@@ -110,7 +110,7 @@ window.EP = {
       { n: RATO, lab: 'RATO', val: Q.SIM, cor: V, at: na(7, 'rato') }] }]);
     esconde(b7, na(7, 'Esquilo') - 1);
     const b7b = bloco(7, { n: ESQUILO, titulo: 'SEMPRE MORTO', cor: R, at: na(7, 'Esquilo') }, [{ cel: [
-      { n: ESQUILO, lab: 'ESQUILO', val: Q.NAO, cor: R, at: na(7, 'Esquilo') }, { n: PASSARO, lab: 'PÁSSARO', val: Q.NAO, cor: R, at: na(7, 'pássaro') }], max: 520 }]);
+      { n: ESQUILO, lab: 'ESQUILO', val: Q.NAO, cor: R, at: na(7, 'Esquilo') }, { n: PASSARO, lab: 'PÁSSARO', val: Q.NAO, cor: R, at: na(7, 'pássaro') }], max: 420 }]);
     esconde(b7b, fr(8, 0));
 
     // 8 (B, arm-vivo + arm-vivo-horas): fome e sede crescendo (sem número: o jogo não dá)
@@ -140,16 +140,16 @@ window.EP = {
     // 12: chamada falada, sem modal
     // ---------- fichas ao lado do personagem (só o que está em info-validada/armadilhas.md e ficha-animais.md) ----------
     const chip = (i, s, n, l1, l2, cor, frag) => { const id = Q.caixa(i, `${/^(Mood|Status)_/.test(n) ? `<div style="width:74px;margin:0 auto;padding:6px 0;background:url(./assets/moodles/_Moodles_BGsolid.png) center/contain no-repeat">${img(n, 62)}</div>` : img(n, 62)}<div style="margin-top:6px">${l1}</div><div style="margin-top:6px;font:900 30px/1 Inter,sans-serif;color:${cor}">${l2}</div>`,
-      frag ? na(i, frag) : ini(i) + 6, `left:28px;top:${600 + s * 205}px;width:272px;padding:10px 6px 12px;border-color:${cor}`); if (i + 1 < E.T.length) esconde(id, fr(i + 1, 0)); };
+      frag ? na(i, frag) : ini(i) + 6, `left:28px;top:${560 + s * 205}px;width:272px;padding:10px 6px 12px;border-color:${cor}`); if (i + 1 < E.T.length) esconde(id, fr(i + 1, 0)); };
     const PREGO = 'Item_Nails', ARAME = 'Item_Wire', BARBANTE = 'Item_Twine', TABUA = 'Item_Plank', LIVRO = 'Item_Book';
     chip(0, 0, COELHO, 'COELHO', 'NÃO CAI', R, 'não pega'); chip(0, 1, CENOURA, 'ISCA', 'SOME', A, 'perde');
     // receita (arm-receitas): ingredientes somados e, embaixo da seta, o item feito
     const HASTE = 'Item_WoodenStick';
     const craft = (i, ing, res, nome, de, ate) => {
-      const um = ([ic, q, n]) => `<div style="display:flex;align-items:center;justify-content:center;gap:12px">${img(ic, 56)}<div style="text-align:left"><div style="font:900 40px/1 Inter,sans-serif">×${q}</div><div style="margin-top:4px;font:800 28px/1 var(--mono)">${n}</div></div></div>`;
-      const id = Q.caixa(i, `<div style="margin-bottom:10px;font:800 28px/1 var(--mono);color:${A}">RECEITA</div>` + ing.map(um).join('<div style="margin:4px 0;font:900 44px/1 Inter,sans-serif">+</div>') +
-        `<div style="margin:6px 0;font:900 52px/1 Inter,sans-serif;color:${V}">↓</div><div style="padding:8px 4px 10px;border:3px solid ${V};border-radius:10px">${img(res, 84)}<div style="margin-top:6px;font:900 30px/1.1 Inter,sans-serif;color:${V}">ARMADILHA<br>${nome}</div></div>`,
-        de, `left:28px;top:540px;width:272px;padding:12px 6px;border-color:${V}`); esconde(id, ate); };
+      const um = ([ic, q, n]) => `<div style="display:grid;grid-template-columns:64px 160px;column-gap:14px;align-items:center;justify-content:center;height:72px">${img(ic, 64)}<div style="text-align:left"><div style="font:900 40px/1 Inter,sans-serif">×${q}</div><div style="margin-top:6px;font:800 28px/1 var(--mono)">${n}</div></div></div>`;
+      const id = Q.caixa(i, `<div style="margin-bottom:10px;font:800 28px/1 var(--mono);color:${A}">RECEITA</div>` + ing.map(um).join('<div style="margin:2px 0;font:900 40px/1 Inter,sans-serif">+</div>') +
+        `<div style="margin:4px 0 8px;font:900 48px/1 Inter,sans-serif;color:${V}">↓</div><div style="margin:0 8px;padding:10px 4px 12px;border:3px solid ${V};border-radius:10px">${img(res, 84)}<div style="margin-top:6px;font:900 30px/1.1 Inter,sans-serif;color:${V}">ARMADILHA<br>${nome}</div></div>`,
+        de, `left:28px;top:560px;width:272px;padding:12px 6px;border-color:${V}`); esconde(id, ate); };
     craft(1, [[TABUA, 4, 'TÁBUAS'], [PREGO, 7, 'PREGOS']], CAIXA, 'DE CAIXA', na(1, 'isca'), fr(2, 0));
     craft(2, [[ARAME, 5, 'ARAMES']], GAIOLA, 'DE GAIOLA', na(2, 'gaiola'), na(2, 'Um quadrado') - 1);
     craft(2, [[TABUA, 1, 'TÁBUA'], [BARBANTE, 2, 'BARBANTES']], LACO, 'DE LAÇO', na(2, 'Um quadrado'), fr(3, 0));

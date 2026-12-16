@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-16 · bruno (Claude) · EP52 v4: bichos apoiados no chão a cada quadro (o rato afundava 4,6 cm) e modais alinhadas (receita em colunas, fichas no mesmo topo, célula única com a mesma largura, barra com rótulo numa linha, sem quadro vazio).
 - 16/12 EP52 v3 (Bruno): modais de receita (ingredientes somados e o item feito embaixo), coelhos de três raças, guaxinim, rato, camundongo, pássaro e filhotes em close, cortes nos takes longos, respiros menores e palavra medida por fala (`aplicar_tempos.py`; 4 falas estavam até 1,5 s fora). Fato `arm-receitas`: a de Gravetos pede Haste de Madeira.
 - 2026-12-16 · bruno (Claude) · EP52 v2: ajustes dos EP50/51 replicados — modais no começo do take e presas à palavra medida no áudio (`PAL`, `tools/alinhar_oracoes.py`), fichas laterais com fatos validados, personagem de frente com reações do jogo, seta no item citado, câmera que acompanha a caminhada, sons por fala; correções de `OFF` (`build.py`/`post.py`) e `cauda` (`render_par.py`) e regra de reações trazidas das branches dos EP50/51. Por quê: pedido do Bruno.
 - 2026-12-16 · bruno (Claude) · EP52 v1 na branch `bruno/ep52-armadilha-vivo`: `ep52.cfg.js` (falas, títulos, modais Q.bloco), `ep52.js` (floresta do Sandbox: caixa, gaiola, laço, gravetos e ratoeira, coelho, guaxinim e rato do catálogo; luz de manhã) e `ep52.ep.json` (voz, pausas, capa, post, sons). Prévia 480p com voz provisória (Piper) gerada e revisada; catálogo não conferido (sem chave).
