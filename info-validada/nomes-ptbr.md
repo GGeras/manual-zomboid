@@ -202,3 +202,11 @@ Fonte: arquivos do jogo B42.22 (Steam 26486631): `media/scripts/characters/chara
 | nome no jogo | observação |
 |---|---|
 | Alfaiate · Bombeiro · Carpinteiro · Chapista · Chef · Eletricista · Enfermeiro · Engenheiro · Fazendeiro · Ferreiro · Guarda Florestal · Guia de Pesca · Ladrão · Lenhador · Mecânico · Médico · Pecuarista · Pedreiro · Personal Trainer · Policial · Profissão Personalizada · Segurança · Soldador · Técnico · Veterano | as 25 profissões da tela de criação; UI.json |
+
+## Curativos e secagem (EP50 e EP51)
+| nome no jogo | o que é |
+|---|---|
+| Bandagem · Bandagem (Suja) · Bandagem (Esterilizada) · Pano · Pano (Sujo) · Pano (Esterilizado) | itens; ItemName.json |
+| Lavar Bandagem · Desinfetar Bandagem · Desinfetar Pano | receitas; Recipes.json |
+| Com Curativo · Curativo Sujo · Arranhão · Infeccionado | textos do painel de saúde; IG_UI.json |
+| Suporte para Secagem de Couro (Pequeno) · (Médio) · (Grande) | estações; Recipes.json |
