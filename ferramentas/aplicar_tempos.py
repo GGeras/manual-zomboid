@@ -9,17 +9,14 @@ s = open(cfg, encoding='utf-8').read()
 # cfg com a linha "PAL: [...]" (EP51): mede no audio o segundo em que cada palavra e dita e corta o take 0,25 s antes da fala
 PAL = None
 if re.search(r'\bPAL: \[.*\],', s):
-    import json, subprocess, tempfile
+    import json
     proj = os.path.dirname(cfg); sys.path.insert(0, proj)
-    from tools.palavras_tempo import palavras
+    from tools.alinhar_oracoes import alinhar
     frases = json.load(open(os.path.join(proj, 'audio', f'ns{n}.json'), encoding='utf-8'))
-    T = json.loads(m.group(1)); fim = T[1:] + [float(m.group(2))]; RESPIRO = .25; PAL = []
+    T = json.loads(m.group(1)); RESPIRO = .25
     novo = [T[0]] + [round(t - RESPIRO, 2) for t in T[1:]]
-    with tempfile.TemporaryDirectory() as tmp:
-        for i, frase in enumerate(frases):
-            w = os.path.join(tmp, f'{i}.wav')
-            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(T[i]), '-t', str(round(fim[i] - T[i], 3)), '-i', os.path.join(proj, 'audio', f'n{n}.mp3'), w], check=True)
-            PAL.append([round(float(a) + T[i] - novo[i], 2) for _, a, _, _ in palavras(w, frase)])
+    _, abs_, _ = alinhar(os.path.join(proj, 'audio', f'n{n}.mp3'), frases)
+    PAL = [[round(x - novo[i], 2) for x in p] for i, p in enumerate(abs_)]
     s = re.sub(r'\bPAL: \[.*\],', lambda _: f'PAL: {json.dumps(PAL)},', s, count=1)
     m = re.search(r'T:\s*(\[[^\]]*\])\s*END:\s*([0-9.]+)', f'T: {json.dumps(novo)} END: {m.group(2)}')
 s2, k = re.subn(r'T:\s*\[[^\]]*\],\s*END:\s*[0-9.]+', f'T: {m.group(1)}, END: {m.group(2)}', s, count=1)

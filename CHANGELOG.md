@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-16 · bruno (Claude) · EP51 v4: voz real aplicada (77,6 s), alinhamento por oração (`tools/alinhar_oracoes.py`), prévia 480p.
 - 2026-12-16 · bruno (Claude) · EP51 v3: modais, fichas e gestos presos à palavra medida no áudio (`PAL` no cfg, gerado por `aplicar_tempos.py`), corte 0,25 s antes da fala, planos alternados, personagem fora da bancada.
 - 2026-12-16 · bruno (Claude) · EP51 v2 (prévia 480p, voz provisória): modais entram no primeiro terço de cada take; fichas com ícones do jogo ao lado do personagem (só fatos validados); personagem de frente para a câmera com reações e emotes do jogo; seta no item citado; personagem junto da bancada. Por quê: ajustes do Bruno na v1.1.
 - 2026-12-16 · claude · EP51 v1.1: prévia 480p renderizada e revisada quadro a quadro (voz provisória Piper, `audio/ns51.json`, tempos reais no cfg); objetos e lampião do jogo na cabeceira maiores, personagem fora da bancada na cozinha, títulos das falas 8 e 13 ajustados, enquadramento da fala 3. Falta `inspect.mjs` na versão final e voz real.
