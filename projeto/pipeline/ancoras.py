@@ -7,7 +7,9 @@ para o aplicar_tempos.py (usar quando chegar a voz final)."""
 import sys, os, re, json, subprocess
 sys.path.insert(0, 'tools')
 from align import align, syl
-n = int(sys.argv[1]); mp3 = f'audio/n{n}.mp3'; frases = json.load(open(f'audio/ns{n}.json', encoding='utf-8'))
+n = int(sys.argv[1]); mp3 = f'audio/n{n}.mp3'
+if '--tempos' in sys.argv and os.path.exists(f'audio/n{n}_elevenlabs.mp3'): mp3 = f'audio/n{n}_elevenlabs.mp3'   # voz final, se já chegou
+frases = json.load(open(f'audio/ns{n}.json', encoding='utf-8'))
 dur = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp3]))
 if '--tempos' in sys.argv:
     r = align(mp3, frases); T = [0.0] + [round(s - .1, 2) for s in r['starts'][1:]]
@@ -35,5 +37,6 @@ for i, txt in enumerate(frases):
             k = min(cand)[1]; usado = k + 1; pts += [(q.start(), pausas[k][0]), (q.end(), pausas[k][1])]
     pts.append((len(txt), e))
     saida.append([[p, round(t - a, 2)] for p, t in pts])
+if '--tempos' in sys.argv: sys.exit(0)   # o voz.js sai no build, já com a voz no lugar
 open(f'ep{n}.voz.js', 'w', encoding='utf-8').write(f'// gerado por pipeline/ancoras.py a partir de {mp3}; nao editar\nwindow.VOZ = {json.dumps(saida)};\n')
 print(f'ep{n}.voz.js:', len(saida), 'falas,', sum((len(f) - 2) // 2 for f in saida), 'pausas ancoradas')
