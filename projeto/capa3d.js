@@ -69,6 +69,16 @@ const SC = {
     PZ.animalClip(cv, 'deer_dead', 1, false); cv.updateMatrixWorld(true); cv.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); });
     cv.position.y -= new THREE.Box3().setFromObject(cv, true).min.y;
     fit([S, cv], .9); },
+  // 54 Barricada (B42.22) — de frente, Tábua numa mão e Martelo na outra (malhas do jogo, roupa de obra do vídeo)
+  '54': async () => { const [x, z] = A(0, 0);
+    for (const c of ['ToolWeapon', 'MaterialWeapon']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+    const mt = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_hammer', 'hammer')); mt.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    // tábua em pé no chão, encostada ao lado dele
+    const tb = new THREE.Group(), me = PZ.propMesh('plank', 'plank'); me.visible = true; tb.add(me); scene.add(tb);
+    const tam = new THREE.Box3().setFromObject(me).getSize(new THREE.Vector3()); tb.scale.setScalar(1.55 / Math.max(tam.x, tam.y, tam.z));
+    tb.rotation.set(Math.PI / 2, +(q.get('tr') ?? .75), 0, 'YXZ'); tb.position.set(x + .36, 0, z - .34); tb.updateMatrixWorld(true); tb.position.y -= new THREE.Box3().setFromObject(tb, true).min.y;
+    fit([S, tb], .84); },
   // 53 Batata (B42.22) — de pé com uma batata na mão e o cesto de jardim cheio ao lado, no tamanho do jogo (assets/pz/tamanho_jogo.json)
   '53': async () => { const [x, z] = A(0, 0), TAM = await (await fetch('./assets/pz/tamanho_jogo.json')).json();
     for (const c of ['Food', 'Bag']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
