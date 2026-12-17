@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 17/12 · EP55 prévia 4 (Bruno): luz única em todo o vídeo (sprites passam a receber sol, céu e lampião), cercas fechadas nas quinas sem mato por cima, bancadas 3D (itens em cima do tampo).
 - 17/12 (Bruno) EP55, prévia 3: roupa de caçador em 1024 e mangas corrigidas, cabelo de chapéu, rifle com a malha de mão do jogo, mata no fim de tarde com cerva e 2 filhotes fugindo, sol que anda nas passagens de tempo, gancho como construção, chão de terra.
 - 16/12 (Bruno) — EP55 refeito: mata densa e tiro de rifle com traje de caçador, pátio de abate, noite com lampião, estrada com picape batida e frenagem; `vestidoCom` em `extra/zumbis.js`; regra de decupagem pelo catálogo em `canal/qualidade-de-take.md`.
 - 16/12 (Bruno) — EP55 (abate: o relógio do corpo): cena 3D (floresta, fazenda e estrada do Sandbox), modais e voz provisória para a prévia; fala 9 do roteiro ajustada.

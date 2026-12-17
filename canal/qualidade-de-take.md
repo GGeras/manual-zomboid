@@ -29,6 +29,11 @@ Sem nenhum canto repetido por mais de 2 tomadas seguidas sem mudança visível (
 - **Arma na mão:** usar a malha de mão do jogo (`media/models_X/weapons`), nunca o modelo do item caído.
 - **Boné/chapéu:** usar o cabelo "de chapéu" do jogo (`hairStyles.xml`).
 
+### Luz única, cerca e móvel (Bruno, 17/12)
+- **A mesma luz em tudo:** chão, cerca, planta, móvel, item, bicho e personagem reagem ao mesmo sol, céu e lampião. Nunca iluminar um elemento 3D e deixar outro sem. Sprite com material sem luz (`tileLuz`) junto de modelo com luz reprova o take (referência: `umaLuz` em `projeto/ep55.js`).
+- **Cerca fecha:** mourão em toda quina, ponta e batente; nenhum capim ou arbusto encostado desenhado por cima dos trilhos.
+- **Móvel com coisa em cima:** usar o móvel 3D (`m3d: true`); o desenho 2D em pé corta o que está no tampo.
+
 ## 1. Luz — dirige o olhar e dá contraste
 A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. Ela existe para **mostrar onde olhar**. Cena com tudo na mesma claridade é erro, mesmo que esteja "bonita".
 
