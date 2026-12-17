@@ -12,6 +12,30 @@ import { THREE, setCam, S, scene } from './engine.js';
 import * as CEN from './cenarios.js';
 import { cena, hasTile } from './tiles.js';
 import VEG from './assets/tiles/vegetacao.js';
+import * as PZ from './pz.js';
+import FENO_MALHA from './assets/pz/feno.js';
+await PZ.addModelos(FENO_MALHA);
+
+// 16/12 (Jose: feno, arbustos grandes e tocos em 3D). Fardo = malha do jogo (regra 14) no lugar e na altura de cada desenho:
+// sprite vegetation_farm_01_<n> -> [eixo do comprimento, fardos empilhados, altura da base]. Arbustos e tocos = moveis3d.py (família veg3d)
+const FENO = { 8: ['z', 1, 0], 9: ['z', 1, .84], 10: ['z', 2, 0], 11: ['z', 2, .83], 16: ['x', 1, 0], 17: ['x', 1, .42], 18: ['x', 2, 0], 19: ['x', 2, .85] };
+const G3D = new Set(['f_bushes_2', 'vegetation_ornamental_01', 'vegetation_farm_01', 'tocos']);
+export function veg3d(C, i, j, n) {   // peça em 3D do desenho n; null = o desenho não tem (fica em placa)
+  const f = n.startsWith('vegetation_farm_01_') && FENO[n.slice(19)];
+  if (!f) return C.peca3d(n, i, j);
+  const [eixo, q, y] = f, g = new THREE.Group();
+  for (let k = 0; k < q; k++) { const b = PZ.itemModel('haybale_ground', 'haybale_ground', 1.12); b.position.y = y + k * .377; if (eixo === 'z') b.rotation.y = Math.PI / 2; g.add(b); }
+  g.position.set(i, 0, j); C.G.add(g); return g;
+}
+function previa3d(id) {   // grupos com peças em 3D: as 3D giram, o resto do grupo como antes
+  const G = VEG.grupos[id], C = base(G.chao), lista = G.sprites.filter(([n]) => hasTile(n)), pags = [], giram = [], NC = 4, NL = 5, POR = NC * NL;
+  lista.forEach(([n], k) => { const q = k % POR, p = chao((q % NC - (NC - 1) / 2) * 150, (Math.floor(q / NC) - (NL - 1) / 2) * 200 + 60);
+    let m = veg3d(C, p.i, p.j, n); if (m) giram.push(m); else m = VEG3D.has(id) && !BLOCO(id, k) ? cruzadas(C, p.i, p.j, [n]) : C.placa(n, p.i, p.j, { fz: .5 });
+    (pags[Math.floor(k / POR)] ||= []).push(m); });
+  const FR = 60 * pags.length;
+  return { FR, render: f => { esconde(); const q = Math.min(pags.length - 1, Math.floor(f / 60)); pags.forEach((l, k) => l.forEach(m => { m.visible = k === q; }));
+    giram.forEach(m => { m.rotation.y = (f % 60) / 60 * Math.PI * 2; }); CEN.tileLuz('#ffffff'); C.show(); camera(0, -40, 700); } };
+}
 export { VEG };
 
 export const ESTACOES = ['primavera', 'verao', 'fimVerao', 'outono'];
@@ -139,7 +163,7 @@ function previaGrupo(id) {
 export function previaVegetacao(nome) {
   if (nome.startsWith('plantio_') && VEG.plantio[nome.slice(8)]) return previaPlantio(nome.slice(8));
   if (nome.startsWith('arvore_')) return previaArvore(nome.slice(7));
-  return previaGrupo(nome);
+  return G3D.has(nome) ? previa3d(nome) : previaGrupo(nome);
 }
 
 // grupos que entram numa cena (Sandbox, 15/12): em pé (placas cruzadas) ou deitados no chão (folhas, rachadura, sujeira)
@@ -149,6 +173,8 @@ const BLOCO = (g, k) => (g === 'vegetation_farm_01' && k > 5 && k < 16) || g ===
 export function doGrupo(C, i, j, g, n, d3 = false) {   // n = nome do sprite
   const k = VEG.grupos[g].sprites.findIndex(([s]) => s === n);
   if (DEITADO.test(g)) { C.chao([n], 0, 0, 0, 0, { y: .02, decalque: 2 }); const m = C.G.children[C.G.children.length - 1]; m.position.set(i, 0, j); return m; }
+  const m3 = G3D.has(g) && veg3d(C, i, j, n);
+  if (m3) return m3;
   if (BLOCO(g, k)) return C.obj(n, i, j, { w: 1, d: 1 });
   return d3 && VEG3D.has(g) ? cruzadas(C, i, j, [n]) : C.placa(n, i, j, { fz: .3 });
 }

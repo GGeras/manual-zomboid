@@ -532,6 +532,8 @@ function cruzadaVegetal(arquivo: string, anim?: string) {
   return memo(`veg#${arquivo}#${anim ?? ''}`, async () => {
     const vs = await variantesVegetal(arquivo)
     const nome = (anim && vs.find(([s]) => s === anim)?.[0]) || vs[0]?.[0]
+    const m3 = nome ? await moveis(nome) : null   // 16/12: arbustos grandes e tocos têm modelo 3D (moveis3d.py, família veg3d)
+    if (m3) return m3
     const meta = nome ? await baixarJSON<Meta>('tiles/meta.json') : null
     const md = nome && meta?.[nome]
     const im = md ? await imagem(`tiles/${nome}.png`) : null

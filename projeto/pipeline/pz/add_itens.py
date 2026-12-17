@@ -104,6 +104,9 @@ def textura(media, tx, mesh, roupa=None):
             for c in re.findall(r'<(?:textureChoices|m_BaseTextures)>([^<]+)<', open(x, encoding='utf-8-sig', errors='ignore').read()):
                 p = os.path.join(media, 'textures', c.strip().replace(chr(92), '/') + '.png')
                 if os.path.exists(p): return p
+    # revisão 17/12 (Jose: tigela "textura errada"): model sem texture com malha fora de WorldItems/ (a da mão) usa o desenho da própria malha antes do do chão
+    proprio = os.path.join(media, 'textures', mesh + '.png')
+    if not tx and not mesh.lower().startswith('worlditems') and os.path.exists(proprio): return proprio
     for c in ([tx] if tx else []) + ['WorldItems/' + os.path.basename(mesh), os.path.basename(mesh), mesh]:
         for d in ('', 'WorldItems/'):
             p = os.path.join(media, 'textures', d, c + '.png') if d == '' else os.path.join(media, 'textures', c + '.png')
