@@ -1,25 +1,44 @@
 # Qualidade de take — padrão de todo vídeo (Jose, 09–10/12; Bruno 14/12; revisão estruturada do Bruno, 15/12)
 
 Vale para **todo** vídeo novo: 2D ou 3D, dicas ou curta/história. Em luz, objetos, personagem, transição e modais, **este doc manda**; os outros apontam para cá.
-Complementa `canal/processo/11-regras-roteiro-e-pipeline.md`, `canal/processo/17-roteiro-profissional.md` (folha de takes) e, no vídeo 3D, `canal/processo/16-video-3d-qualidade-e-custo.md`.
+Complementa `canal/processo/11-regras-roteiro-e-pipeline.md`, `canal/processo/17-roteiro-profissional.md` (decupagem) e, no vídeo 3D, `canal/processo/16-video-3d-qualidade-e-custo.md`.
 
 **Como ler:** cada bloco tem **Fazer** (o que montar), **Conferir** (como medir antes da prévia) e **Reprova** (o take volta, sem ir para a prévia).
-**Quando usar:** (a) ao preencher a folha de takes; (b) antes da prévia, passando pelos portões da seção 6; (c) a cada lote de ajustes (seção 7).
+**Quando usar:** (a) ao preencher a decupagem; (b) antes da prévia, passando pelos portões da seção 6; (c) a cada lote de ajustes (seção 7).
 
 Os 5 erros que mais voltam nas revisões e que este doc existe para barrar: **luz chapada**, **objeto afundado ou flutuando**, **personagem parado ou com gesto sem sentido**, **troca de ação com salto** e **modal simples ou ausente**.
+
+## Regras obrigatórias da cena (Bruno, 16 e 17/12, EP55; todo vídeo novo)
+O roteiro nasce pensado por inteiro: o comentário na prévia é **ajuste**, nunca cena refeita do zero. **O óbvio vai escrito**, com 1 linha de motivo, na decupagem (`canal/modelo-roteiro.md`).
+
+| # | regra | motivo | como fazer e conferir |
+|---|---|---|---|
+| R1 | **Cada fala é uma tomada decupada**, com ID do catálogo em tudo o que entra em cena. | A cena parte do que existe, não do texto. | Uma ficha `T<n>` por fala, sem campo vazio. Cada tomada é um **lugar montado com uma ação do jogo**, nunca um canto liso com o personagem parado. Nenhum canto repetido por mais de 2 tomadas seguidas sem mudança visível (hora, enquadramento, objetos). |
+| R2 | **A mesma luz em tudo.** | Elemento com outra luz parece colado. | Chão, cerca, planta, móvel, item, bicho e personagem no mesmo sol, céu e lampião. Câmera livre: `luzDoDia`, `sombras` e `umaLuz` (`projeto/cenarios.js`). Sprite sem luz (`tileLuz`) junto de modelo com luz reprova. |
+| R3 | **Passagem de tempo move sol, cor, sombra e lampião juntos.** | Filtro sozinho não lê como tempo. | `LUZ.hora(h)` muda cor, altura e direção do sol e o céu; `LUZ.lampiao(obj, h)` acende ao escurecer. Nunca só trocar o filtro. |
+| R4 | **Roupa pelo contexto da atividade, com textura nítida.** | A roupa conta a atividade sem fala. | Traje do jogo (`vestidoCom`, `projeto/extra/zumbis.js`); boné ou chapéu com o cabelo "de chapéu" do `hairStyles.xml`. |
+| R5 | **Item na mão com a malha de mão do jogo**, da atividade. | Item caído na mão fica torto e do tamanho errado. | Procurar primeiro no catálogo (`objeto.<nome>` é o da mão, `objeto.<nome>ground` é o do chão); depois `media/models_X` (armas: `FX.armaNaMao`). Nunca o modelo do chão na mão. O `objeto.<nome>` do catálogo vem com a origem no chão: na mão, ferramenta usa a malha crua do jogo, com a pegada (`add_armas_mao.py` → `armas_mao.js`). **Tamanho é o do jogo, nunca a olho:** maior lado = malha × `Lcl Scaling` do FBX × `scale` do model × 1,94 (a escala do personagem). O tamanho do item no catálogo ainda usa um fator estimado: nos objetos do mapa, `pipeline/pz/tamanho_jogo.py <cena.json>` grava o do jogo e o episódio leva o objeto a esse tamanho. O valor **já é o final no mundo**: a malha entra na cena em 1,94 (`itemModel`), então o fator é `tamanho / (lado da malha × 1,94)`. Conferir no quadro ao lado do personagem. |
+| R6 | **A cena segue a lógica do jogo.** | Quem joga nota o passo pulado. | Construção aparece no local (fantasma verde, personagem martelando colado na peça com a animação Build, a peça se firmando), nunca montada em bancada. Abate mostra as três etapas: com couro, sem couro e carcaça. |
+| R7 | **Chão natural em área rural.** | Piso de casa no mato parece cenário montado. | Terra, capim e folhas; sem piso de madeira encostado na terra. |
+| R8 | **Cercas fechadas; mato não passa por cima.** | Quina aberta e capim sobre o trilho são o primeiro erro que se vê. | Mourão em toda quina, ponta e batente: `fecharCercas(C)` depois de espalhar a vegetação. |
+| R9 | **Coisa em cima de móvel: móvel 3D.** | O desenho em pé corta o que está no tampo. | `C.obj(..., { m3d: true })`. |
+| R10 | **Animal e objeto principal de lado ou em ângulo legível, inteiros.** | De frente vira um borrão; cortado, ninguém reconhece. | Sem atravessar poste ou móvel, sem ficar atrás de modal ou título. Conferir no primeiro, no meio e no último quadro da tomada. |
+| R11 | **Câmera: começa mostrando o lugar do alto, fecha só para ilustrar ação, sobe no fim.** | Cenário montado aparece; de perto o tempo todo não se sabe onde está. | Depois da abertura, segurar o plano aberto ≥ 1,5 s. Aberto também em passagem de tempo, deslocamento e lugar novo. Perto só na animação ou no exemplo. Movimento contínuo entre aberto e fechado (`voo` em `projeto/ep55.js`), sem salto de zoom; no aberto a câmera não é empurrada pelas modais. |
+| R12 | **Falta no catálogo: procurar no jogo. Falta no jogo: perguntar ao Bruno ou ao Jose.** | Nada se inventa (`CLAUDE.md` 1 e 14). | Na decupagem: `jogo:<nome>` (achado no `media/`, fora do catálogo) ou `perguntar: <o que falta>`; com `perguntar:` pendente a tomada não é montada. |
 
 ## 1. Luz — dirige o olhar e dá contraste
 A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. Ela existe para **mostrar onde olhar**. Cena com tudo na mesma claridade é erro, mesmo que esteja "bonita".
 
 **Fazer**
-- **Declarar no roteiro** (cabeçalho, `luz:`): horário (`noite` | `solBaixo` | `solAlto`), se é interior ou exterior e a **fonte dominante** (janela, fogueira, vela, lampião, lanterna, lareira, fogão a lenha). Na folha de takes, a coluna **luz** diz o que a luz destaca em cada take.
+- **Declarar no roteiro** (cabeçalho, `luz:`): horário (`noite` | `solBaixo` | `solAlto`), se é interior ou exterior e a **fonte dominante** (janela, fogueira, vela, lampião, lanterna, lareira, fogão a lenha). Na decupagem, o campo **luz** diz hora, sol, cor, sombra, fontes e o que a luz destaca em cada tomada.
 - **Ligar a luz dinâmica em toda cena nova** (`projeto/luzmapa.js` + `projeto/luz.js`; guia em `projeto/README.md`, "Luz dinâmica"):
   `const LM = luzMapa(C, { i0, j0, i1, j1, ambiente })` e, a cada quadro, `LM.update(f)`. Cenário, objetos e personagem leem a **mesma** luz.
+  Câmera livre com sol (exterior): `luzDoDia`, `sombras` e `umaLuz` (`projeto/cenarios.js`, R2 e R3).
   Interior de dia sem fonte acesa: `luzSandbox(C.G, { ceu })` (`projeto/animacoes.js`: sol da janela + sombra real do personagem e dos objetos no piso).
 - **Todo objeto que emite luz no jogo entra aceso, com a luz dele**: `const L = luz('fogueira' | 'fogo' | 'lareira' | id do item)` e `L.set(f, x, z, k, ang)` na posição do objeto (itens com luz: `projeto/assets/luzes.js`; cor, raio e cone são os do jogo). Lanterna na mão aponta para onde o personagem olha (`ang` = `ry` dele).
 - **Escolher o horário que dá contraste ao tema.** Se o cenário do nicho tem fonte de luz (fogueira, forja, vela, lampião), preferir `noite` ou `solBaixo`: a fonte vira o foco. `solAlto` só quando o tema pede dia (horta, pesca, estrada) e, aí, com sombra dura e um só sentido de sol.
 - **Assunto na luz, resto um degrau abaixo.** O objeto ou a estação de que a fala trata fica dentro do clarão da fonte dominante; o personagem fica perto dela; o fundo fica mais escuro. Se o assunto está longe da fonte, mover o assunto, o personagem ou acender a fonte que o jogo teria ali (vela na bancada, lampião no chão): nunca "luz solta no ar".
-- **Ambiente fixo, fontes vivas.** O horário não muda no meio do vídeo (sem ciclo, sem transição); só muda se o roteiro pedir e, depois, fica fixo. Fonte pode acender, apagar ou tremular **com causa visível** (o personagem acende, o fogo pega): `k` de 0 a 1 em alguns quadros, nunca em 1.
+- **Ambiente fixo, fontes vivas.** O horário não muda no meio do vídeo (sem ciclo, sem transição); só muda se o roteiro pedir (R3: sol, cor, sombra e lampião juntos) e, depois, fica fixo. Fonte pode acender, apagar ou tremular **com causa visível** (o personagem acende, o fogo pega): `k` de 0 a 1 em alguns quadros, nunca em 1.
 - **Sem luz inventada.** Nada de luz extra só no personagem ou só num objeto; objeto sem brilho próprio (só o que emite luz no jogo brilha). Sombra pintada no PNG que vira mancha dura é adaptada ou removida.
 - **Sem filtro de cor global nos vídeos de dicas.** Contraste e cor vêm do ambiente e das fontes. Vídeo 3D/cinema pode usar look (`CLAUDE.md` 17), sempre por cima de uma cena já iluminada pelas fontes.
 
@@ -29,7 +48,7 @@ A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. 
 - `node pipeline/inspect.mjs NN`: 0 avisos de `LUZ CHAPADA`, `LUZ ESCURA/CLARA DEMAIS`, `LUZ ESTOURADA`, `PERSONAGEM ESCURO DEMAIS`.
 
 **Reprova**
-- Cena nova sem `luzMapa` nem `luzSandbox`.
+- Cena nova sem `luzMapa`, `luzSandbox` nem `luzDoDia` + `umaLuz`.
 - Objeto que emite luz no jogo (fogueira, vela, lampião, lanterna, lareira, fogão aceso) em cena **apagado sem motivo no roteiro**.
 - Assunto do take mais escuro que o fundo, ou quadro inteiro na mesma claridade.
 
@@ -41,7 +60,7 @@ A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. 
 - **Objeto é fixo.** Não pisca, não some, não aparece e não troca de lugar durante o take. O que muda de estado entra pelo corte entre takes ou já está no cenário quando o personagem chega.
 - **3D antes de ícone.** O cenário prioriza o elemento 3D do catálogo (`CLAUDE.md` 14 e 16). Ícone é para modal ou para objeto pequeno demais para ser percebido. Objeto que tem 3D nunca é trocado por ícone.
 - **Ordem de desenho: cenário → ícone/objeto → personagem.** Nada de ícone ou objeto na frente do corpo.
-- **Item de mão** (ferramenta, livro, mochila etc.) é a malha do jogo presa ao osso da mão ou das costas, nunca solta, parada ou fora do corpo.
+- **Item de mão** (ferramenta, livro, mochila etc.) é a malha **de mão** do jogo (R5) presa ao osso da mão ou das costas, nunca solta, parada ou fora do corpo.
 - **Objeto pequeno que é o assunto** ganha a seta (`setaObjeto()` em `animacoes.js`) e fica na luz (seção 1).
 
 **Conferir**
@@ -56,12 +75,12 @@ A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. 
 ## 3. Personagem — ação com sentido lógico
 O personagem **faz o que a fala diz, com o que o cenário tem**. A busca pela ação é obrigatória; usar a ação **não** é: ela só entra quando tem sentido lógico com a fala e o cenário.
 
-**Fazer — escolha da ação (por take, na folha de takes)**
+**Fazer — escolha da ação (por tomada, na decupagem)**
 1. **Procurar** no catálogo as ações e os clipes ligados ao cenário e à estação do take: `python ferramentas/catalogo_aviso.py --aprovados acao` e `--aprovados animacao`, e a lista de clipes do jogo em `projeto/pipeline/pz/lista.json`. Perguntas de busca: o que o jogador faz nesta estação? O que ele faz com o item citado? Como o corpo reage ao estado citado (frio, cansaço, dor, fome)?
 2. **Decidir**, nesta ordem:
    - **Ação do tema:** existe clipe que é a ação da fala (martelar, costurar, mexer a panela, ler, ordenhar) → usa, com o item do jogo na mão e alvo visível (o objeto que ele mexe está em cena).
    - **Ação de contexto:** não existe a ação exata, mas existe uma que qualquer jogador faria ali e que não contradiz a fala (pegar o item da bancada, guardar, examinar o item na mão, andar até a estação seguinte) → usa.
-   - **Sem ação:** nada do catálogo faz sentido → fica **parado, junto do assunto, olhando para ele**, e a folha registra `sem ação: <motivo>`. A cena é carregada pela luz, pelo objeto e pela modal.
+   - **Sem ação:** nada do catálogo faz sentido → fica **parado, junto do assunto, olhando para ele**, e a decupagem registra `sem ação: <motivo>`. A cena é carregada pela luz, pelo objeto e pela modal.
 3. **Nunca:** gesto genérico só para preencher (olhar em volta, virar e voltar, acenar sem falar com o público, alongar), ação que a explicação desmente (fazer o que a fala diz que já está pronto) ou emote que lê outra coisa.
 
 **Reações que falam com o público** (Bruno, 16/12, EP51: "ficou muito bom"): quando o roteiro ou a cena fizer sentido, o personagem reage de frente para a câmera com o emote do jogo que diz o mesmo que a fala. Parado = de frente (`ry` = π/4).
@@ -89,16 +108,16 @@ O gesto entra na palavra (`E.PAL`), com mistura para o parado na entrada e na sa
 
 **Conferir**
 - Assistir o take **sem som**: dá para dizer o que ele está fazendo e por quê? Se não, a ação é enfeite: troca ou tira.
-- Folha de takes: toda linha tem ação do catálogo pelo nome **ou** `sem ação: <motivo>`.
+- Decupagem: toda tomada tem ação do catálogo pelo ID **ou** `sem ação: <motivo>`.
 
 **Reprova**
-- Linha da folha sem ação e sem motivo (a busca não foi feita).
+- Tomada sem ação e sem motivo (a busca não foi feita).
 - Gesto sem motivo na fala, emote que lê outra coisa, mesma ação em todos os takes.
 
 ## 3a. Transição entre ações — regra geral (2D, 3D, dicas, curta)
 Toda ação nova declara **como o corpo chega nela** vindo da anterior. A pose e a posição no último quadro de uma ação são as do primeiro quadro da seguinte, ou há uma ponte lógica entre elas.
 
-**Fazer** — uma destas pontes, escrita na coluna **transição** da folha:
+**Fazer** — uma destas pontes, escrita no campo **transição** da decupagem:
 | ponte | quando | como |
 |---|---|---|
 | **mistura** | mesma posição, pose diferente | 6 a 10 quadros na saída e na entrada, raiz parada e alinhada à do clipe que sai; nunca cortar a mistura no meio |
@@ -131,8 +150,8 @@ Toda ação nova declara **como o corpo chega nela** vindo da anterior. A pose e
 A modal existe para quem assiste **entender mais rápido** e **sentir o que é importante**. Ícone do jogo, nome do jogo, quantidade e número aparecem na tela no instante em que são falados.
 
 **Fazer — quando tem modal**
-- **Toda fala que cita item, número, quantidade, estado/moodle, comparação ou tempo tem modal.** Fala sem nada disso pode ficar sem, com `sem modal: <motivo>` na folha.
-- **Peso em 3 níveis** (coluna **modal** da folha: tipo + nível):
+- **Toda fala que cita item, número, quantidade, estado/moodle, comparação ou tempo tem modal.** Fala sem nada disso pode ficar sem, com `sem modal: <motivo>` na decupagem.
+- **Peso em 3 níveis** (campo **modal** da decupagem: tipo + nível):
   | nível | para | como |
   |---|---|---|
   | **A — a virada** | o número ou fato que a pessoa repete para o amigo; 1 ou 2 por vídeo | a maior modal do vídeo, cor forte (vermelho = perde, verde = ganha), número contando, selo ou linha de conclusão |
@@ -152,6 +171,7 @@ A modal existe para quem assiste **entender mais rápido** e **sentir o que é i
 - **Dinâmica, não estática.** A modal acompanha a fala: os elementos entram **um a um, na palavra**; o que a fala compara aparece lado a lado; o que muda, muda na tela (contador, barra que cresce, cor que troca, `✕` no que se perde). Modal que aparece inteira e fica parada o take todo só serve no nível C.
 - **Ligada à cena.** Quando o item da modal está no cenário em 3D, a modal entra junto com a ação ou a seta nele (`setaObjeto()`), e a luz está nele (seção 1): tela, objeto e fala dizem a mesma coisa ao mesmo tempo.
 - **Completa quando a explicação termina:** nada que a fala precise entra depois do take acabar.
+- **Tempo de ler** (Bruno, 17/12): a última informação da modal fica ~2 s na tela antes do corte (2,5 s com 3 itens ou mais). Falta tempo: aumentar a `pausas` da fala; o vídeo não corre, e também não fica parado.
 - **Saída da modal** (Bruno, 15/12): a modal fica enquanto a fala a explica e **sai antes da próxima ideia entrar**, nunca junto e nunca por cima dela. Sai na troca de frase (ou de take), em 6 quadros (opacidade 1→0, sem escala nem salto), pelo `Q.esconde(ids, at)` com `at` = início da frase seguinte (o fade acontece nos 6 quadros antes). Exceções: (1) a modal que a frase seguinte **completa** (mesma conta, mesma fila) fica e só ganha o item novo; (2) a conclusão da virada (`Q.linha`/`Q.selo`) pode ficar até o corte do take. No máximo 2 modais na tela ao mesmo tempo; nada some no meio da palavra que o explica. Nunca corte seco (`M.hide` sozinho) no meio do take.
 - **Placa no mundo × modal:** a coisa existe no cenário (objeto, animal, estação) → seta, placa ou número **no mundo**, preso ao objeto; conta, comparação, regra ou tempo → modal. Nunca as duas para a mesma informação.
 
@@ -166,7 +186,7 @@ A modal existe para quem assiste **entender mais rápido** e **sentir o que é i
 - **No máximo 1 número novo por frase** e 1 modal de nível A ou B por fala.
 
 **Conferir**
-- Folha de takes: para cada fala, sublinhar item, número, quantidade e estado. Cada sublinhado está na tela?
+- Decupagem: para cada fala, sublinhar item, número, quantidade e estado. Cada sublinhado está na tela?
 - Assistir **sem som**: dá para entender a dica só pelas modais e pela cena?
 - Vídeo tem a modal de nível A? Ela é visivelmente a mais forte?
 - `inspect.mjs`: 0 avisos de `MODAL COBRINDO O PERSONAGEM`, `TEXTO VAZANDO DA CAIXA`, `QUEBRA DE LINHA NO RÓTULO`.
@@ -190,7 +210,9 @@ Toda modal sai do kit `H.modal` / `Q.bloco` (`projeto/ep-core.js`). Nada de moda
 6. **Nomes e valores:** só de `info-validada/` e `nomes-ptbr.md`; número só se estiver na tabela.
 7. **Tempo:** cada elemento entra na palavra da fala (`at` = `na(i, 'palavra')`, só a parte falada, sem a pausa); um bloco por vez; sai com fade quando a fala seguinte começa (`Q.esconde`); contadores correm junto com a fala.
 8. **Quantidade:** toda fala com item, número, quantidade ou estado tem modal; 1 ou 2 de nível A por vídeo (a conta principal: cartões + resultado).
-9. **Ritmo:** roteiro em blocos com `pausas` no `epNN.ep.json` (~1,1 s entre blocos, ~0,75 s dentro); voz real com um parágrafo por bloco; se a voz sair com pausa curta, inserir silêncio até as `pausas`.
+9. **Receita lateral** (EP52, ok do Bruno 16/12): craft citado vai em `Q.receita`, coluna da esquerda: ingredientes com quantidade somados (`+`), seta, o item feito embaixo e os **requisitos** (ferramenta e nível, só os de `info-validada/`). Vale junto com o bloco de baixo.
+10. **Ficha lateral:** dado curto de apoio em `Q.ficha`; no máximo **1 ficha + 1 bloco** na tela (a ficha nova tira a anterior). Ícone é o do próprio item citado; sem o ícone certo, não vai ficha.
+11. **Ritmo:** roteiro em blocos com `pausas` no `epNN.ep.json` (~1,1 s entre blocos, ~0,75 s dentro); voz real com um parágrafo por bloco; se a voz sair com pausa curta, inserir silêncio até as `pausas`.
 
 ## 5. Identidade e variação — cada vídeo é único dentro do padrão
 **Fixo em todo vídeo de dicas (o padrão):** abertura "Noite na mata", personagem (`PZ.SOBREVIVENTE`), estrutura do roteiro (`17-…` seção 2), kit de modais e faixa de tela, áudio (`canal/padrao-audio.md`), capa v5, fidelidade ao jogo.
@@ -214,18 +236,22 @@ Toda modal sai do kit `H.modal` / `Q.bloco` (`projeto/ep-core.js`). Nada de moda
 - Cabeçalho do roteiro sem `luz:`, `acao:`, `destaque:` ou `variacoes:` (ou `variacoes: nenhuma: <motivo>`).
 - Mesmo horário + mesma fonte + mesmo canto do vídeo anterior do mesmo nicho.
 
-## 6. Portões antes da prévia
-Passar na ordem; reprovou em um, corrige antes de seguir. Só quadros-chave no navegador (`__seek`), sem render.
-1. **Luz:** luz dinâmica ligada; fontes do cenário acesas; em cada take o assunto é o ponto mais claro.
+## 6. Portões
+**Portão 0 — tabela de tomadas, antes de montar qualquer cena** (Bruno, 17/12): a decupagem inteira é entregue e o Bruno aprova. Só então se escreve cfg ou js. Cabeçalho: `tomadas: aprovadas DD/MM (quem)`. Tomada mudada depois volta a pedir ok.
+
+**Antes da prévia**, na ordem; reprovou em um, corrige antes de seguir. Só quadros-chave no navegador (`__seek`), sem render.
+1. **Luz:** uma luz só (R2); fontes do cenário acesas; em cada take o assunto é o ponto mais claro.
 2. **Objetos:** cada objeto novo ou movido conferido de lado; nenhum afunda, flutua ou pisca.
 3. **Ação:** cada take tem ação do catálogo com sentido, ou `sem ação: <motivo>`; nenhum enfeite.
 4. **Transição:** cada troca de ação conferida nos 2 quadros de cada lado; nenhum salto.
 5. **Modais:** toda fala com item/número/estado tem modal; existe a de nível A; ícone e nome do jogo.
 6. **Identidade:** cabeçalho completo; variações do catálogo em cena.
 7. `node pipeline/inspect.mjs NN` com 0 avisos.
+8. **Quadros contra a tabela:** um quadro por tomada e o do meio de cada ação (o começo e o fim quando a câmera ou a luz andam), conferidos campo a campo com a decupagem (R1 a R12). Junto da prévia vai a lista **"o que ficou fraco"**, por ID de tomada; se não houver, escrever "nada fraco".
 
 ## 7. Como aplicar um ajuste
-Quando o Jose ou o Bruno apontar um erro, corrigir o **tipo** do erro no vídeo inteiro (não só no minuto citado) e, se o princípio ainda não estiver aqui, acrescentar **no bloco certo**, no formato Fazer / Conferir / Reprova, sem citar elemento ou episódio específico.
-- O mesmo tipo de erro costuma se repetir em várias cenas (ex.: o mesmo gesto usado em todas): procurar no código do episódio todas as ocorrências antes de renderizar de novo.
+- **Ajuste altera só a tomada citada** (pelo ID `T<n>` ou pelo tempo). As outras ficam como estão: o que foi visto e aceito não muda por conta própria.
+- Atualizar a ficha da tomada na decupagem junto com o código.
+- **Erro que pode se repetir vira regra:** acrescentar **no bloco certo**, no formato Fazer / Conferir / Reprova, sem citar elemento ou episódio específico. Se o mesmo erro aparece em outras tomadas, listar os IDs e perguntar antes de mexer nelas.
 - Erro que voltou em 2 vídeos vira linha de **Reprova** e, se der para medir, aviso do `inspect.mjs`.
 - **Voz real muda o ritmo.** A voz do ElevenLabs muda a duração das cenas: depois de aplicar os tempos da voz real, conferir de novo o ritmo de cada cena, as trocas de ação (3a) e o instante de cada modal (4) antes do final.

@@ -208,6 +208,8 @@ export function cena(x0, z0) {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
       const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: .45, side: THREE.DoubleSide }); m.userData.tint = new THREE.Color(o.tint || '#ffffff'); m.color.copy(m.userData.tint); MATS.push(m);
       const f = put(new THREE.Mesh(g, m), i, j, 0, partes[0][0]); sobreposto(f); return f; },
+    // peça de rua/fazenda em 3D (Jose, 16/12): modelo de pipeline/pz/moveis3d.py (família 'rua'), também na câmera livre; null = sem o modelo
+    peca3d(name, i, j) { const g3 = m3dGrupo(name, {}); if (g3) { put(g3, i, j, 0, name); OBJS.push([name, i, j]); } return g3; },
     // cadeira/sofá onde o personagem SENTA: assento baixo (caixa até a altura do assento) + encosto fino atrás.
     // Assim quem está sentado fica na frente do encosto e em cima do assento (sem o encosto "passar na frente" do corpo).
     // encosto: 'N' (encosto ao norte; cadeira virada para o sul, ry 0) ou 'W' (encosto a oeste; virada para o leste, ry π/2)

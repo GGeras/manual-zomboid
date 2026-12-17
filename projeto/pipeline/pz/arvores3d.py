@@ -6,6 +6,7 @@ O jogo não tem malha de árvore (é sprite): o mesmo desenho nos 4 lados mede e
 Silhueta fechada (alfa >= 40, MaxFilter(21) + MinFilter(21)) e pintada sobre a cor média x 0,6: copa sem buracos.
 Variantes: e_redmapleJUMBOXX?L_1_N (só copa: sem os galhos sem folha _0/_6, a neve nos galhos _1/_7 e os tocos _12.._16) e
 e_americanhollyJUMBOXX?L_1_N (0/6 copa, 1/7 neve). Face de baixo da copa: cor média escurecida (sem traço).
+Tronco (16/12, Jose): um só, no centro, só com a casca do desenho; a copa é pintada só com folhas (a madeira sai do desenho).
 Saída (como o moveis3d da Sandbox): assets/tiles/arvores3d.json = { itens: {sprite: {m, base, p}} } + assets/tiles/arvores3d/<espécie>.json =
 { modelos: {sprite: {caixas, tex, n}} }; atlas a 1/2 em PNG de paleta (reduzir). --reempacotar <json antigo> refaz só isso.
 Uso (pasta projeto): python pipeline/pz/arvores3d.py
@@ -43,19 +44,63 @@ def cheio(im, r=21):
     return a.filter(ImageFilter.MaxFilter(r)).filter(ImageFilter.MinFilter(r))
 
 
+def pe_da_copa(px):
+    """Linha do desenho onde a folhagem termina por baixo (dali até o chão é só tronco)."""
+    larg = (px[..., 3] >= 40).sum(1)
+    larg[px.shape[0] - 32 - 48:] = 0   # o monte de neve no pé não é copa
+    return int(np.nonzero(larg > .4 * larg.max())[0].max())
+
+
+def so_folhas(spr, im, yf):
+    """Desenho sem o tronco: fora a madeira (igual à da árvore sem folha, mesmo k, quando existe) e tudo abaixo da copa,
+    preenchido com a própria folhagem espelhada (a face de baixo da caixa não fica oca)."""
+    px = np.array(im)
+    esp, n = spr.rsplit('_', 1)
+    nua = os.path.join(M.TILES, f'{esp}_{int(n) // 6 * 6}.png')
+    if 'americanholly' not in spr and os.path.exists(nua):   # o azevinho é sempre verde: o 0 é a árvore com folha
+        m = np.array(Image.open(nua).convert('RGBA'))
+        px[(m[..., 3] >= 40) & (np.abs(px[..., :3].astype(int) - m[..., :3]).sum(-1) < 24)] = 0
+    for y in range(yf + 1, px.shape[0]):
+        px[y] = px[max(0, 2 * yf - y)]
+    return Image.fromarray(px, 'RGBA')
+
+
+def casca(im, yf):
+    """Retângulo de casca tirado do meio do tronco do desenho (esticado em cada lado do tronco 3D)."""
+    a = np.array(im)
+    meio, y0, y1 = im.width // 2, yf + (im.height - 32 - yf) // 4, yf + (im.height - 32 - yf) * 3 // 4
+    cols = (a[y0:y1, meio - 48:meio + 48, 3] >= 200).mean(0)
+    cols = np.nonzero(cols >= max(.1, cols.max() * .7))[0] + meio - 48
+    faixa = a[y0:y1, cols.min():cols.max() + 1].copy()
+    faixa[faixa[..., 3] < 200] = tuple(int(v) for v in faixa[faixa[..., 3] >= 200][:, :3].mean(0)) + (255,)
+    faixa[..., 3] = 255
+    return Image.fromarray(faixa, 'RGBA')
+
+
 def modelo(spr, tipo):
     im = Image.open(os.path.join(M.TILES, spr + '.png')).convert('RGBA')
     # quadro do desenho, âncora no pé (largura/2, altura - 32): XL = 320, 736, (640, 768)
     M.OX, M.OY, M.TAM, M.PE = im.width // 2, im.height - 32, im.size, (1, 1)
     sil = cheio(im)
     medir = im.copy(); medir.putalpha(sil)
-    px = np.array(im); op = px[px[..., 3] >= 200][:, :3].astype(float)
-    fundo = Image.new('RGBA', im.size, tuple(int(v) for v in op.mean(0) * .6) + (255,)); fundo.putalpha(sil)
-    pintado = Image.alpha_composite(fundo, im)
     caixas, nota = M.ajustar(tipo, {i: medir for i in range(4)})
+    # 16/12 (Jose: "tronco deve ser apenas um e centralizado"): a copa é pintada só com folhas; o tronco, só com a casca
+    yf = pe_da_copa(np.array(im))
+    folhas = so_folhas(spr, im, yf)
+    px = np.array(folhas); op = px[px[..., 3] >= 200][:, :3].astype(float)
+    fundo = Image.new('RGBA', im.size, tuple(int(v) for v in op.mean(0) * .6) + (255,)); fundo.putalpha(cheio(folhas))
+    pintado = Image.alpha_composite(fundo, folhas)
     vistas = {i: pintado for i in range(4)}
     M.TRACO = M.media(vistas)   # face que nenhum desenho mostra (baixo da copa): só a cor média escurecida, sem o traço dos móveis
-    c, tex = M.montar(caixas, vistas)
+    pe = max(.3, (M.OY - yf) / M.PY)   # altura em que a copa começa
+    caixas[0][3] = pe + .1
+    caixas[1][2] = pe
+    faces = [[M.juntas(M.pintar(caixas, k, i, vistas), caixas[k], i, M.PE) for i in range(6)] for k in range(len(caixas))]
+    tronco = Image.open(os.path.join(M.TILES, spr.rsplit('_', 1)[0] + '_0.png')).convert('RGBA')   # há copas sem tronco no desenho
+    b = casca(tronco, pe_da_copa(np.array(tronco)))
+    for i, f in enumerate(faces[0]):
+        faces[0][i] = Image.new('RGBA', f.size, b.resize((1, 1), Image.BOX).getpixel((0, 0))) if i in (2, 3) else b.resize(f.size, Image.NEAREST)
+    c, tex = M.empacotar(caixas, faces)
     return {'caixas': c, 'tex': tex, 'n': round(nota, 3)}
 
 

@@ -272,6 +272,22 @@ GRUPOS.append(dict(nome="DETALHE", cor="#5CC6E8", fundo=("#03101a", "#0b3048"), 
          els=[("ic", "Item_BandageDirty", 160, -8, "tl", None), ("ic", "Item_Pot", 140, 10, "tr", None),
               ("chip", "RISCO 0", 96, 6, "br", None)]),
 ]))
+# EP52–54: CAÇA (proposta do Bruno 16/12, aguarda ok do Jose). EP52 Armadilha: direita (1º publicado). Gancho = 1ª fala (arm-longe); chip = arm-distancia
+GRUPOS.append(dict(nome="CAÇA", cor="#FF6F61", fundo=("#160806", "#3c140e"), eps=[
+    dict(ep="52", l1="PERTO DE CASA", l2="NÃO PEGA", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_TrapBox", 170, -8, "tl", None), ("ic", "Item_Carrots", 150, 10, "tr", None),
+              ("chip", "80 QUADRADOS", 76, 6, "br", None)]),
+    # EP53 Batata: centro. Gancho = 1ª fala (bat-colheita); chip = o melhor mês (bat-meses)
+    dict(ep="53", l1="UMA BATATA", l2="VIRA ATÉ 9", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Potato", 170, -8, "tl", None), ("ic", "Item_HandShovel", 150, 10, "tr", None),
+              ("chip", "\u00a0MARÇO\u00a0", 76, 6, "br", None)]),
+]))
+# EP55–57: PRAZO (proposta 17/12, aguarda ok). EP55 Abate: direita (1º publicado). Gancho = 1ª fala (aba-tempo-metade); chip = as 26 horas
+GRUPOS.append(dict(nome="PRAZO", cor="#E86BB5", fundo=("#160611", "#3b1030"), eps=[
+    dict(ep="55", l1="DEIXOU PRA AMANHÃ?", l2="METADE SUMIU", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Pocketwatch", 160, -8, "tl", None), ("ic", "Item_DeerMale_Dead", 160, 10, "tr", None),
+              ("chip", "26 HORAS", 96, 6, "br", None)]),
+]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
     dict(ep="diario", num="3D", rotulo="NOVO", l1="DIA 34", l2="AINDA ESCREVO", slot=0, ordem=0, res=[(30, 1370, 1050, 1530)],
@@ -538,6 +554,17 @@ def motivo(nome, cor):
             for r in range(1 + int(3 * t) if t > .05 else 1):
                 rx = 40 + 34 * r + 30 * t; o = (.4 - .1 * r) * (.5 + .5 * t)
                 P.append(f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="{rx:.0f}" ry="{rx * .28:.0f}" fill="none" stroke="{cor}" stroke-width="3" opacity="{max(.08, o):.2f}"/>')
+    elif nome == "CAÇA":           # rastro de pegadas na linha-base, atravessando a fileira; mais fortes da direita (EP52) para a esquerda
+        L(0, 1337, W3, 1337, 5, .45)
+        for k in range(34):
+            t = k / 33; cx = W3 - 50 - k * (W3 - 100) / 33; cy = 1180 + (45 if k % 2 else -45); o = .22 + .28 * t
+            for dx, dy, rx, ry in ((0, 14, 22, 18), (-24, -14, 8, 11), (-8, -26, 8, 11), (10, -26, 8, 11), (26, -14, 8, 11)):
+                P.append(f'<ellipse cx="{cx + dx:.0f}" cy="{cy + dy:.0f}" rx="{rx}" ry="{ry}" fill="{cor}" opacity="{o:.2f}" transform="rotate(-90 {cx:.0f} {cy:.0f})"/>')
+    elif nome == "PRAZO":          # relógio: marcas de hora na linha-base, acendendo da direita (EP55) para a esquerda
+        L(0, 1337, W3, 1337, 5, .45)
+        for k in range(73):
+            x = W3 - 30 - k * (W3 - 60) / 72; grande = k % 6 == 0; o = .75 if k <= 26 else .28
+            L(x, 1337 - (90 if grande else 44), x, 1337, 9 if grande else 5, o)
     elif nome == "BASES":          # planta baixa: paredes de cômodos (linhas grossas), portas com arco e a escada, atravessando a capa
         for x1, y1, x2, y2 in ((40, 640, 1040, 640), (40, 640, 40, 1600), (1040, 640, 1040, 1600), (40, 1600, 1040, 1600),
                                (40, 1050, 420, 1050), (560, 1050, 1040, 1050), (420, 640, 420, 900), (700, 1050, 700, 1600)):

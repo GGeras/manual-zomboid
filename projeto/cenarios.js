@@ -1,7 +1,7 @@
 // cenarios.js — lugares completos montados com os sprites ORIGINAIS do jogo (tiles.js).
 // Regra do canal (revisão 2026-11-20): lugar nunca vazio — rua com casas, árvores, grama e postes; casa com móveis e eletrodomésticos;
 // fazenda com cercados, feno e cocho. Cada função devolve { C (cena), pontos úteis }. Chame .show() na cena do episódio.
-import { THREE, PZ, S, prop, box, mat, U, W, H, cam } from './engine.js';
+import { THREE, PZ, S, prop, box, mat, U, W, H, cam, scene, light, hemi, sun } from './engine.js';
 import { iconeChao, noChao, pulinho } from './animacoes.js';
 import { cena, tileLuz, WALL_H, PX_Y, ehFP } from './tiles.js';
 export { tileLuz, WALL_H };
@@ -177,6 +177,14 @@ export const PECAS_JOGO = {
   cone_transito: ['pe', ['street_decoration_01_26']], barril_transito: ['pe', ['street_decoration_01_27']], barreira_concreto: ['caixa', ['street_decoration_01_28']], bueiro: ['chao', ['street_decoration_01_15']],
   faixa_rua: ['chao', ['street_trafficlines_01_26', 'street_trafficlines_01_30', 'street_trafficlines_01_14', 'street_trafficlines_01_8', 'street_trafficlines_01_0', 'street_trafficlines_01_49', 'street_trafficlines_01_34']],   // variação: 0/1 amarela em x, 2 branca em x, 3/4 branca em z (vaga), 5/6 branca grossa em x
 };
+// peças em 3D com o desenho do jogo (Jose, 16/12): nome -> chave no assets/tiles/moveis3d.json (pipeline/pz/moveis3d.py, família 'rua').
+// (i, j) = centro da peça (cocho: o meio dos 2 ladrilhos, deitado em x)
+export const PECAS_3D = {
+  caixa_correio: 'street_decoration_01_18', caixa_correio_azul: 'street_decoration_01_8', cone_transito: 'street_decoration_01_26',
+  barril_transito: 'street_decoration_01_27', barreira_concreto: 'street_decoration_01_28', bueiro: 'street_decoration_01_15',
+  cocho_comida: 'cocho_comida', cocho_agua: 'cocho_agua',
+};
+export function peca3d(C, nome, i, j) { return C.peca3d(PECAS_3D[nome], i, j); }
 export function pecaDoJogo(C, nome, i, j, o = {}) {
   const [tipo, l] = PECAS_JOGO[nome], n = l[(o.v || 0) % l.length];
   if (tipo === 'chao') { C.chao([n], 0, 0, 0, 0, { y: .03 }); const m = C.G.children[C.G.children.length - 1]; m.position.set(i, 0, j); return m; }
@@ -187,6 +195,7 @@ export function pecaDoJogo(C, nome, i, j, o = {}) {
 // ---------- FAZENDA (EP16): três cercados separados (vaca, ovelha, galinhas), celeiro, feno, cocho ----------
 // cerca de madeira de criação: location_farm_accesories_01 (postes + tábuas). Cercado = retângulo de ladrilhos (i0..i1, j0..j1).
 export function cercado(C, i0, i1, j0, j1, o = {}) { const N = o.n || 'fencing_01_17', Wn = o.w || 'fencing_01_16', gate = o.portao || [];
+  (C.cercas ||= []).push({ i0, i1, j0, j1, portao: gate });   // lido por fecharCercas() (fim do arquivo)
   for (let i = i0; i <= i1; i++) { if (!gate.includes('n' + i)) C.parede('N', N, i, j0); if (!gate.includes('s' + i)) C.parede('N', N, i, j1 + 1); }
   for (let j = j0; j <= j1; j++) { if (!gate.includes('w' + j)) C.parede('W', Wn, i0, j); if (!gate.includes('e' + j)) C.parede('W', Wn, i1 + 1, j); }
 }
@@ -1466,13 +1475,13 @@ export function oficinaMetal(x0, z0, o = {}) {
 // 3 mesas furniture_tables_high_01_12 com as ferramentas do jogo em cima (malhas do jogo, regra 14). O EP39 continua com a cópia dele (aprovado).
 // Use: const FZ = fazenda(-10, 75), PA = patioAbate(FZ). Devolve { C, W, JS, ST, JM, IM, MESAS, HOOK, assenta, pendura, ESC_VACA }.
 const _pv = new THREE.Vector3(), _pb = new THREE.Box3(), _ps = new THREE.Vector3();
-export function patioAbate(FZ) {
+export function patioAbate(FZ, o = {}) {   // o.estrado = false: chão de terra batida, sem o piso de madeira (EP55)
   const C = FZ.C, W = (i, j) => C.at(i, j);
   { const A = W(-6.6, -.6), B = W(-.4, 11.2), x0 = Math.min(A.x, B.x), x1 = Math.max(A.x, B.x), z0 = Math.min(A.z, B.z), z1 = Math.max(A.z, B.z);   // pátio limpo: sem capim, flor e arbusto na faixa
     C.G.traverse(o => { if (o === C.G || !(o.isMesh || o.isSprite)) return; _pb.setFromObject(o); if (_pb.isEmpty()) return; if (/^(fencing|fixtures_doors_fences)/.test((o.userData && o.userData.tile) || '')) return;
       _pb.getSize(_ps); if (_ps.x > 3.5 || _ps.z > 3.5) return; o.getWorldPosition(_pv); if (_pv.x > x0 && _pv.x < x1 && _pv.z > z0 && _pv.z < z1) o.visible = false; }); }
   C.chao(PISO.terra, -6, 0, -1, 10, { y: .03, seed: 21 });
-  C.chao(PISO.madeira, -5, 0, -2, 10, { y: .035 });
+  if (o.estrado !== false) C.chao(PISO.madeira, -5, 0, -2, 10, { y: .035 });
   C.obj('carpentry_02_116', -5.8, .1, { w: .8, d: .8 }); C.placa('camping_01_32', -5.1, 10.1); C.placa('camping_01_34', -4.5, 10.2);
   const JS = { gancho: 1.0, cavalete: 3.6, balde: 6.2, suporte: 8.8 }, JM = [2.3, 4.9, 7.5], IM = -4.1;
   const ST = { gancho: W(-3, JS.gancho), cavalete: W(-3, JS.cavalete), balde: W(-3, JS.balde), suporte: W(-3, JS.suporte) };
@@ -1502,4 +1511,53 @@ export function patioAbate(FZ) {
   const PENDURADA = { x: HPT.x + ST.gancho.x + 3, z: HPT.z + ST.gancho.z - JS.gancho };
   const pendura = (g, nome = 'cow_onhook', esc = ESC_VACA) => assenta(g, PENDURADA, 0, nome, .06, esc);
   return { C, W, JS, ST, JM, IM, MESAS, HOOK, PENDURADA, assenta, pendura, ESC_VACA };
+}
+// ---------- CENA NOVA: cerca fechada e luz única (17/12, EP55) ----------
+// Opcionais: só muda quem chama; episódio antigo fica igual. Regras: canal/qualidade-de-take.md, "Regras obrigatórias da cena".
+// fecharCercas(C): mourão do jogo em todo vértice onde há trilho (quinas, pontas, batentes) e sem capim, folhagem ou arbusto encostado.
+// Lê os cercado() da cena; cerca feita com parede() entra em o.cercados = [{ i0, i1, j0, j1, portao }]. Chamar DEPOIS de espalhar a vegetação.
+export function fecharCercas(C, o = {}) {
+  const lista = o.cercados || C.cercas || [], nome = o.mourao || 'fencing_01_19', m = o.folga ?? 1.15, V = new Map();
+  const seg = (i, j, di, dj) => [[i, j], [i + di, j + dj]].forEach(([a, b]) => V.set(a + ',' + b, [a, b]));
+  lista.forEach(({ i0, i1, j0, j1, portao = [] }) => { for (let i = i0; i <= i1; i++) { if (!portao.includes('n' + i)) seg(i, j0, 1, 0); if (!portao.includes('s' + i)) seg(i, j1 + 1, 1, 0); }
+    for (let j = j0; j <= j1; j++) { if (!portao.includes('w' + j)) seg(i0, j, 0, 1); if (!portao.includes('e' + j)) seg(i1 + 1, j, 0, 1); } });
+  V.forEach(([i, j]) => C.mourao(nome, i, j));
+  const perto = (x, z) => lista.some(({ i0, i1, j0, j1 }) => { const x0 = i0 - .5, x1 = i1 + .5, z0 = j0 - .5, z1 = j1 + .5;
+    return x > x0 - m && x < x1 + m && (Math.abs(z - z0) < m || Math.abs(z - z1) < m) || z > z0 - m && z < z1 + m && (Math.abs(x - x0) < m || Math.abs(x - x1) < m); });
+  C.G.children.forEach(x => { if (/^(e_newgrass|d_plants|d_generic|f_bushes|d_floorleaves)/.test(x.userData.tile || '') && !x.isInstancedMesh && perto(x.position.x, x.position.z)) x.visible = false; });
+}
+// umaLuz(raiz): sprite sem luz vira Lambert e modelo do jogo perde o brilho próprio; chão, cerca, planta, móvel, item, bicho e personagem passam a
+// reagir ao mesmo sol, céu e lampião. Chamar quando os sprites e modelos já carregaram. userData.semLuz = true deixa de fora (cursor de obra).
+const semDobra = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;'); };
+export function umaLuz(raiz) { raiz.updateMatrixWorld(true); const feitos = new Map(), q = new THREE.Quaternion();
+  raiz.traverse(o => { if (!o.isMesh || o.userData.semLuz) return; const a = o.material; if (!a || Array.isArray(a)) return;
+    if (a.isMeshLambertMaterial) { if (a.emissiveMap) a.emissiveIntensity = 0; return; }   // modelos do jogo: sem brilho próprio
+    if (!a.isMeshBasicMaterial || a.blending === THREE.AdditiveBlending || !a.map && !a.userData.tint) return;
+    const volume = o.parent?.parent?.userData?.h !== undefined && o.geometry.type === 'BoxGeometry' && !o.userData.tile;   // peça de móvel 3D: mantém as faces
+    let m = feitos.get(a); if (!m) { m = new THREE.MeshLambertMaterial({ map: a.map, color: (a.userData.tint || a.color).clone(), alphaTest: a.alphaTest, side: a.side, transparent: a.transparent, opacity: a.opacity, depthWrite: a.depthWrite });
+      if (!volume) m.onBeforeCompile = semDobra; m.customProgramCacheKey = () => volume ? 'vol' : 'chapa'; feitos.set(a, m); }
+    o.material = m; o.receiveShadow = true;
+    if (!volume) { const g = o.geometry.clone(), up = new THREE.Vector3(0, 1, 0).applyQuaternion(o.getWorldQuaternion(q).invert()), n = new Float32Array(g.attributes.position.count * 3);
+      for (let k = 0; k < n.length; k += 3) up.toArray(n, k); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); o.geometry = g; o.castShadow = false; }
+    else o.castShadow = true; }); }
+// sombras(g): o que é modelo com luz faz e recebe sombra; a mancha redonda falsa do pz.js sai
+export const sombras = g => g.traverse(m => { if (m.isMesh && m.geometry?.type === 'CircleGeometry' && m.material?.color?.getHex() === 0) { m.visible = false; return; }
+  if (m.isMesh && !m.material?.isMeshBasicMaterial && !m.isPoints) { m.castShadow = true; m.receiveShadow = true; } });
+// luzDoDia(): o relógio do jogo move tudo junto. .hora(h) = cor do sol, céu e chão, altura e direção do sol (nasce em +x, passa por +z, se põe em −x);
+// .lampiao(objeto, h) = acende o lampião quando escurece. o.metade = meio lado da área com sombra (m).
+//             hora  sprites    céu        chão       hemi  sol        força
+export const DIA_DO_JOGO = [[0, '#6674aa', '#94a4d8', '#22242e', 1.55, '#a8bcff', .8], [5.5, '#66709c', '#98a0c8', '#22222c', 1.3, '#b0b8ff', .8], [7.5, '#f6d9bc', '#e8d4d8', '#4a3a2c', 1.7, '#ffb878', 2.2],
+  [10, '#ffffff', '#dfe6f5', '#5a4a30', 2.0, '#ffe6c4', 2.6], [14, '#fffaf0', '#dfe6f5', '#5a4a30', 2.0, '#ffedd0', 2.7], [16.5, '#ffdfae', '#f4d6b8', '#4e3a26', 1.8, '#ffb460', 2.9],
+  [18, '#ffac66', '#ffbc92', '#44301e', 1.6, '#ff9442', 3.1], [19.3, '#c4705c', '#c890a0', '#2e2424', 1.4, '#ff7a40', 2.0], [20.5, '#747cae', '#9ca4d4', '#26262e', 1.6, '#a8bcff', .8], [24, '#6674aa', '#94a4d8', '#22242e', 1.55, '#a8bcff', .8]];
+export function luzDoDia(o = {}) { const L = o.metade || 16;
+  sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -L, right: L, top: L, bottom: -L, far: 90 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.map?.dispose(); sun.shadow.map = null;
+  const PL = new THREE.PointLight('#ffb968', 0, 7, 1.4); scene.add(PL);
+  const mistura = (a, b, t) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString(), sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+  return { PL,
+    hora(h) { light('day'); PL.intensity = 0; h = ((h % 24) + 24) % 24; let k = 0; while (k < DIA_DO_JOGO.length - 2 && h >= DIA_DO_JOGO[k + 1][0]) k++;
+      const a = DIA_DO_JOGO[k], b = DIA_DO_JOGO[k + 1], t = clamp((h - a[0]) / (b[0] - a[0]));
+      hemi.color.set(mistura(a[2], b[2], t)); hemi.groundColor.set(mistura(a[3], b[3], t)); hemi.intensity = lerp(a[4], b[4], t); sun.color.set(mistura(a[5], b[5], t)); sun.intensity = lerp(a[6], b[6], t); hemi.intensity *= .8; sun.intensity *= .74;
+      const dia = h > 6 && h < 19.8, q = dia ? (h - 6) / 13.8 * Math.PI : 2.2, el = dia ? .16 + .95 * Math.sin(q) : .75;
+      sun.position.copy(sun.target.position).add(new THREE.Vector3(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.25, Math.sin(q)) * Math.cos(el)).multiplyScalar(20)); },
+    lampiao(obj, h) { const n = sm((h - 18.6) / 1.6); obj.visible = true; PL.intensity = 9 * n; PL.position.set(obj.position.x, .7, obj.position.z + .2); } };
 }

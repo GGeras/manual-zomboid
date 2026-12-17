@@ -18,6 +18,7 @@ Regra do Jose (27/11/2026). Vale para todo episódio.
 - Referência: pasta `media` do jogo ou print do Jose. Sem referência, o detalhe não entra.
 - Sprites e modelos originais. Forma genérica é a primeira a sair.
 - Um lugar = uma função em `projeto/cenarios.js`. Não alterar código de episódio publicado.
+- Cena nova fecha as cercas e usa uma luz só (`qualidade-de-take.md` R2, R3, R7, R8). No mesmo arquivo, opcionais (episódio antigo não muda): `fecharCercas(C)` (mourão em quinas, pontas e batentes; tira o mato encostado), `luzDoDia()` (`hora`, `lampiao`), `sombras(g)` e `umaLuz(g)`. Referência: `projeto/ep55.js`.
 - Mudou o lugar: atualizar o registro (episódio e o que entrou).
 - Detalhe pedido pelo Jose vira **herança**: entra abaixo na mesma entrega e já vem ligado no próximo rascunho. Só sai se o roteiro exigir.
 - Ao travar: anotar data, commit e foto em `referencias/lugares/`.

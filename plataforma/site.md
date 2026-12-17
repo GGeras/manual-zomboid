@@ -60,7 +60,7 @@ Quem chega no site vem do Instagram, Facebook, TikTok ou YouTube: **não repetir
 3. **Shorts recentes:** a **capa oficial** de cada vídeo (`referencias/capas/oficiais/epNN.jpg` → WebP no build; sem capa oficial, a miniatura do YouTube); o clique abre uma modal com o player e o **resumo do guia** (fatos de `info-validada/` com "✓ Conferido · build · ver fonte").
 4. **O que você aprende:** cada tema abre uma modal com dicas diretas (fatos validados) e os vídeos do tema.
 - **Olhos no escuro:** pares de olhos aparecem nas margens enquanto a pessoa rola, piscam e somem (somem rápido se o ponteiro chegar perto). Discreto, só na landing.
-5. **Em alta na Comunidade:** 3 a 5 tópicos quentes, ao vivo. É o que mostra que o site tem gente.
+5. **Em alta na Comunidade:** 3 a 5 tópicos quentes, ao vivo. É o que mostra que o site tem gente. **Só tópicos de pessoas** (os dos Shorts ficam na aba Shorts).
 6. **Guias:** os últimos posts oficiais, com o vídeo no topo.
 7. **Discord:** convite, widget, atalhos dos canais (Jogar junto, Dicas e truques, Bases, Regras) e regras.
 8. **Atualizações do Zomboid:** só as notícias aprovadas na Central, cada uma com build e fonte.
@@ -104,6 +104,7 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 | recurso | como funciona |
 |---|---|
 | **Oficiais do canal** | 5 (14/12): arma corpo a corpo (24), arma de fogo (14), mochila (8), profissão/build (as 25 do jogo) e traços. Itens = nomes de `info-validada/nomes-ptbr.md` (Regra nº 1); ícone = o do item comum no jogo (nunca o da versão forjada) |
+| **Tela de voto** | listas grandes abrem em **Votar** (17/12): acima de 40 itens a pessoa escolhe o tipo (cartões) antes de ver os itens; abaixo, tudo separado por tipo. A busca acha em qualquer tipo; filtro Todos · Falta votar · Já votei. Ao lado: **Ranking** (quadro S+ a D, sem a parede de itens sem voto) e **Tabela**. Sugestões (até 30 itens) seguem só no quadro |
 | **Voto** | por item, de S+ a D; sem data limite; a média decide a linha. Ler não precisa de conta; votar precisa |
 | **Anônimo ou com nome** | escolhido a cada voto. No 1º voto a pessoa escolhe o padrão (sempre anônimo, sempre com nome ou perguntar); muda quando quiser no perfil, com opção de aplicar aos votos antigos |
 | **Quem votou** | só para quem está logado: nomes por tier + "N votos anônimos". Voto anônimo nunca expõe o usuário (nem no banco: a tabela só mostra os próprios votos) |
@@ -115,7 +116,7 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 - **Editar e apagar** o próprio tópico/resposta (marca "editado"); apagar o próprio comentário de tierlist.
 - **Sino** em tempo real (Supabase Realtime): resposta no seu tópico, comentário na tierlist que você sugeriu, resposta ao seu comentário em tierlist, resposta à sua resposta, melhor resposta e menção.
 - **Menção `@usuario`**: vira link do perfil e avisa a pessoa no sino (o banco acha as menções; máx. 10 por post).
-- **Tópico automático por Short**: o banco lê o RSS do canal a cada 30 min (pg_cron + pg_net) e abre "Discussão: <título>" na categoria **Shorts do canal** (`videos`, só o canal posta), autor `manualzomboid`, com o vídeo no topo e o EP do repo ligado pelo id do vídeo.
+- **Tópico automático por Short**: o banco lê o RSS do canal a cada 30 min (pg_cron + pg_net) e abre "Discussão: <título>" na categoria **Shorts do canal** (`videos`, só o canal posta), autor `manualzomboid`, com o vídeo no topo e o EP do repo ligado pelo id do vídeo. **Eles aparecem só na aba Shorts** (pedido de 17/12): o feed principal ("Tudo", em qualquer ordem e na busca) e o "Em alta" da home não mostram (filtro `semShorts`).
 - **Aviso no Discord** dos tópicos em alta (1×/dia, 22h UTC): liga quando a URL do webhook entrar em `ajustes.discord_webhook` (no painel do Supabase; nunca no repo).
 - **Painel de moderação no site** (`/comunidade/moderacao`, só moderador/admin; antes previsto na Central): fila (revisão, ocultos, denúncias), publicar/ocultar/apagar/denúncia sem razão, suspender, papéis (só admin), palavras bloqueadas, log. Fixar/travar/ocultar também no menu "···" do tópico.
 - **Perfil**: editar nome e bio, sair, **apagar minha conta** (LGPD) e números (tópicos, respostas, melhores).

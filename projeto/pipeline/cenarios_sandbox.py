@@ -255,7 +255,7 @@ class Cena:
             print('\n'.join(f'ERRO {fn}: {e}' for e in dict.fromkeys(s.erros)))
             return False
         ch = {'versao': 1, 'nome': s.nome, 'nicho': s.nicho, 'largura': s.w, 'profundidade': s.d, 'andares': max([k[0] for k in s.pisos]) + 1, 'hora': s.hora,
-              'luz': 'noite' if s.hora < 6 or s.hora > 19.5 else 'entardecer' if s.hora > 17 else 'dia', 'rumo': 0, 'encaixe': True}
+              'luz': 'noite' if s.hora < 6 or s.hora > 19.5 else 'entardecer' if s.hora > 17 else 'dia', 'rumo': 0, 'encaixe': True, 'tamanhoReal': True}
         lin = lambda l: '[\n' + ',\n'.join('  ' + json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in l) + '\n ]'
         pis = [{'x': x, 'z': z, 'andar': a, 'tex': t} for (a, x, z), t in sorted(s.pisos.items())]
         txt = '{\n' + ''.join(' %s: %s,\n' % (json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in ch.items()) + \

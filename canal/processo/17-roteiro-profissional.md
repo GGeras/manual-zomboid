@@ -1,4 +1,4 @@
-# Roteiro profissional — folha de takes (14/12/2026, Bruno)
+# Roteiro profissional — decupagem (14/12/2026, Bruno; tomadas decupadas desde 17/12)
 
 Padrão para os vídeos de dicas a partir do EP46. Junta o que os dados do Instagram de 13/12 mostraram (`canal/regras-conteudo-redes.md`)
 com as regras de take (`canal/qualidade-de-take.md`). Não repete regra: aponta para o doc dono dela.
@@ -24,7 +24,7 @@ O EP49 saiu do rascunho v4 com 6 falas (~20 s), câmera fixa, uma modal e pose p
 
 1. **Pesquisar o sistema inteiro, não só o fato da pauta.** Ler no código a função que decide o tema (EP49: `Bobber.lua` inteiro: sorteio, espera, horário, clima, distância, margem, janela de pesca) e listar tudo que liga, desliga ou multiplica o resultado. Fato novo é validado antes do roteiro (`CLAUDE.md` seção 3). A pauta dá o tema, não o tamanho. (No v4, "uma ideia só, para não abrir duas" deixou o vídeo curto e o gancho errado.)
 2. **3 a 4 blocos de informação**, cada um com 2 a 4 falas no padrão regra → número → consequência (EP49: chance · espera · o que apaga · distância). O tema central continua um só (`11-…` seção 2): os blocos são partes do mesmo sistema. A dica que não cabe vai para "Ideias para outros vídeos".
-3. **Câmera própria em cada fala:** coluna `câmera` na folha (seção 4). Variar entre aberta do lugar, plano médio, perto do objeto do assunto, de cima (distância e área) e chegar ou abrir durante a fala. A mesma câmera em duas falas seguidas só vale se a segunda chega ou abre.
+3. **Câmera própria em cada fala:** campo `câmera` da decupagem (seção 4). Variar entre aberta do lugar, plano médio, perto do objeto do assunto, de cima (distância e área) e chegar ou abrir durante a fala. A mesma câmera em duas falas seguidas só vale se a segunda chega ou abre.
 4. **O cenário mostra a condição falada:** dentro do lugar aprovado, 2 a 4 pontos ou estados (EP49: ponta do píer, praia, frio com neve velha, neblina do jogo). Luz e clima mudam quando a fala muda a condição, sempre por corte com motivo ou transição (`qualidade-de-take.md` 1 e 3a). A luz de base é a hora e o clima que a própria dica recomenda.
 5. **Ação do tema, do jogo:** sem o clipe do tema no catálogo, importar do jogo já no v1 (regra 14; EP49: `Bob_Fishing*.x`), não pose parada. O item da ação vai preso à mão como o jogo prende (attachment de `models_weapons.txt`).
 6. **Modal em toda fala com item, número, quantidade ou estado**, sempre `Q.bloco` (`qualidade-de-take.md` seção 4, "Modal (padrão Q.bloco)"); 1 ou 2 de nível A.
@@ -51,39 +51,46 @@ Duração continua consequência do conteúdo, nunca meta (`regras-conteudo-rede
 - **Uso** (antes de montar o cenário do episódio): `await prepararAbertura(); window.EP.abertura = aberturaFogueira;` e `OFF: 2.0` no cfg. O `build.py` troca o som sozinho.
 - A abertura antiga (`aberturaZumbi`) continua nos episódios já feitos. A regra 9 do `CLAUDE.md` passou a apontar para a nova em 14/12 (decisão do Bruno).
 
-## 4. Folha de takes (tabela do roteiro)
+## 4. Decupagem (a tabela de tomadas)
+Modelo para copiar, com 3 tomadas preenchidas: **`canal/modelo-roteiro.md`**. O roteiro é escrito **inteiro** e **aprovado pelo Bruno antes de montar qualquer cena** (`qualidade-de-take.md` 6, portão 0).
+
 **Cabeçalho do roteiro** (além de `ep`, `tema`, `nicho`, `responsavel`, `status`, `fatos`), a identidade do vídeo (`qualidade-de-take.md` 5):
 
 | campo | exemplo |
 |---|---|
 | `luz:` | `noite, interior, fonte: vela na bancada` |
-| `acao:` | a ação-assinatura (clipe do catálogo pelo nome) |
+| `acao:` | a ação-assinatura (clipe do catálogo pelo ID) |
 | `destaque:` | a modal de nível A: o número ou fato da virada e a cor |
 | `variacoes:` | 2 a 4 ids aprovados do catálogo, do mesmo nicho (ou `nenhuma: <motivo>`) |
+| `tomadas:` | `aguardando` até o ok; depois `aprovadas DD/MM (quem)` |
 
-Uma linha por frase. Colunas, nesta ordem:
+**Uma ficha `### T<n>` por fala**, na ordem da narração (`T0` = 1ª fala = 1ª cena do código). Três colunas: campo · decisão · motivo (1 linha).
 
-| coluna | o que traz |
+| campo | o que traz |
 |---|---|
-| # | número da frase |
 | fala | texto da narração |
-| take | lugar (ponto ou estado do cenário) e a ação do personagem: clipe do catálogo pelo nome, ou `sem ação: <motivo>` |
-| câmera | enquadramento e movimento (aberta, média, perto de X, de cima, chega, abre); muda a cada fala (seção 2a) |
-| transição | como o corpo sai do take anterior: `mistura`, `passagem`, `deslocamento`, `giro` ou `corte` (`qualidade-de-take.md` 3a) |
-| luz | a fonte acesa e o que ela destaca neste take |
-| objetos 3D | id do catálogo de cada objeto em cena e a superfície onde está apoiado; marcar as variações do nicho |
-| modal | nível (A, B ou C), componente do kit (`card`, `fila`, `dias`, contador, `linha`, `selo`), o que mostra (ícone, nome do jogo, quantidade, número) e a palavra em que entra; ou `sem modal: <motivo>` |
+| lugar | ID do cenário pronto e o ponto; por que combina com a fala |
+| luz | hora do jogo, sol, cor da luz, sombra e fontes acesas |
+| roupa | traje da atividade (IDs) |
+| mão | item na mão, malha de mão do jogo (ou `vazia: <motivo>`) |
+| animação | ID do clipe do jogo e **o que ele representa**, ou `sem ação: <motivo>` |
+| animais | ID, posição, direção e se aparece inteiro (ou `nenhum: <motivo>`) |
+| objetos | ID de cada objeto e onde está apoiado |
+| chão | o que cobre o chão |
+| câmera | plano aberto ou fechado e o movimento |
+| transição | `mistura`, `passagem`, `deslocamento`, `giro` ou `corte` (`qualidade-de-take.md` 3a) |
+| duração | segundos (antes da voz, a estimativa) |
 | som | som do jogo e o momento |
-| fato | id em `info-validada/` |
+| modal | nível (A, B ou C), componente do kit, o que mostra e a palavra em que entra; ou `sem modal: <motivo>` |
+| fato | id em `info-validada/` (ou `nenhum: <motivo>`) |
 
-Regras de preenchimento:
-- **Take:** antes de escrever a ação, procurar no catálogo a que faz sentido lógico com a fala e o cenário (`qualidade-de-take.md` 3: ação do tema → ação de contexto → `sem ação: <motivo>`). A ação não é obrigatória; a busca é. Nada de gesto para preencher.
-- **Transição:** cada take começa onde o anterior parou, em pose e posição. Sem ponte declarada, o take não está pronto (`qualidade-de-take.md` 3a).
-- **Luz:** o assunto do take fica no clarão da fonte dominante; toda fonte de luz do cenário entra acesa (`qualidade-de-take.md` 1).
-- **Objetos:** 3D do catálogo antes de ícone, apoiado pela base na superfície medida. O que muda de estado entra pelo corte (`qualidade-de-take.md` 2).
-- **Modal:** toda fala com item, número, quantidade ou estado tem modal, do tipo e do nível certos, entrando na palavra que explica; não cobre o personagem. No máximo 1 número novo por frase. O vídeo tem 1 ou 2 modais de nível A (`qualidade-de-take.md` 4).
+**IDs:** entre crases, como no catálogo (`animal.deer`, `animacao.s_hammer`). Fora do catálogo e achado no jogo: `jogo:<nome>`. Falta no jogo: `perguntar: <o que falta>` (regra R12).
+
+Regras de preenchimento: as **R1 a R12** de `qualidade-de-take.md` e, por campo, as seções 1 (luz), 2 (objetos), 3 (ação), 3a (transição) e 4 (modais).
+- **Modal:** no máximo 1 número novo por frase; o vídeo tem 1 ou 2 modais de nível A.
 - **Som:** no mesmo quadro da ação.
 - **Catálogo:** conferir id e etapa no dia (`catalogo_aviso.py --aprovados <categoria>`). Item não aprovado é marcado com `*` e listado em "Precisa do ok do Jose".
+- `python ferramentas/validar.py` avisa tomada ou campo faltando, ID que não está no catálogo, `perguntar:` pendente e cena montada sem o ok (EP53 em diante).
 
 ## 5. Custo-benefício
 - Um lugar por vídeo, aprovado para o nicho (`cenario_para.py`). Trocar de lugar só se a fala pedir. A variação vem de pontos, estados e câmeras dentro dele (seção 2a).
@@ -93,7 +100,7 @@ Regras de preenchimento:
 ## 6. Conferência antes da prévia
 1. O gancho é fato e cabe em uma frase?
 2. A virada vira texto de capa?
-3. Toda frase tem take, e todo item, número e estado falado está na tela?
+3. Toda frase tem tomada, e todo item, número e estado falado está na tela?
 4. O fecho pede resposta curta e envio?
-5. Os 7 portões de `canal/qualidade-de-take.md` seção 6 (luz, objetos, ação, transição, modais, identidade, inspeção).
+5. Os portões de `canal/qualidade-de-take.md` seção 6 (tabela aprovada antes de montar; depois luz, objetos, ação, transição, modais, identidade, inspeção e quadros contra a tabela).
 6. A receita do v1 (seção 2a): 3 ou mais blocos de informação, câmera mudando a cada fala, cenário mostrando cada condição falada, ação do tema do jogo, `pausas` por bloco.

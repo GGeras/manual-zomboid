@@ -15,8 +15,14 @@ if re.search(r'\bPAL: \[.*\],', s):
     frases = json.load(open(os.path.join(proj, 'audio', f'ns{n}.json'), encoding='utf-8'))
     T = json.loads(m.group(1)); RESPIRO = .25
     novo = [T[0]] + [round(t - RESPIRO, 2) for t in T[1:]]
-    _, abs_, _ = alinhar(os.path.join(proj, 'audio', f'n{n}.mp3'), frases)
-    PAL = [[round(x - novo[i], 2) for x in p] for i, p in enumerate(abs_)]
+    # mede cada fala só dentro do seu trecho (o alinhamento do áudio inteiro podia cair na fala vizinha: EP52, até 1,5 s)
+    import subprocess, tempfile
+    END = float(m.group(2)); PAL = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, f in enumerate(frases):
+            a = max(0, T[i] - .1); b = (T[i + 1] - .1) if i + 1 < len(T) else END; w = os.path.join(tmp, f'{i}.wav')
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-t', str(b - a), '-i', os.path.join(proj, 'audio', f'n{n}.mp3'), w], check=True)
+            _, abs_, _ = alinhar(w, [f]); PAL.append([round(x + a - novo[i], 2) for x in abs_[0]])
     s = re.sub(r'\bPAL: \[.*\],', lambda _: f'PAL: {json.dumps(PAL)},', s, count=1)
     m = re.search(r'T:\s*(\[[^\]]*\])\s*END:\s*([0-9.]+)', f'T: {json.dumps(novo)} END: {m.group(2)}')
 s2, k = re.subn(r'T:\s*\[[^\]]*\],\s*END:\s*[0-9.]+', f'T: {m.group(1)}, END: {m.group(2)}', s, count=1)

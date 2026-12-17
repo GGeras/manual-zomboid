@@ -85,6 +85,7 @@ function pecaDeCodigo(nome, C, i, j, CN, SETS, VG, o = {}) {
   if (nome.startsWith('plantio_')) { const s = spriteVegetal(VG, nome, o.anim); return o.d3 ? VG.cruzadas(C, i, j, [s]) : C.placa(s, i, j, { fz: .3 }); }   // na câmera do jogo, o desenho inteiro de frente
   if (nome.startsWith('veg_') || nome.startsWith('grupo_')) return VG.doGrupo(C, i, j, nome.slice(nome.indexOf('_') + 1), spriteVegetal(VG, nome, o.anim), o.d3);   // em pé (veg_) ou no chão (grupo_: folhas, rachadura, lixo, feno)
   if (nome === 'porteira_ferro') { const r = (o.rot % 4 + 4) % 4; return CN.porteiraFerro(C, o.x + (r === 1), o.z + (r === 2), r % 2 === 0); }   // giro 0 = borda norte, 1 leste, 2 sul, 3 oeste
+  if (CN.PECAS_3D[nome]) return CN.peca3d(C, nome, i, j);
   if (nome === 'cocho_comida' || nome === 'cocho_agua') return CN.cochoCheio(C, o.x, o.z, nome === 'cocho_agua', o.rot % 2 === 0, o.d3);
   if (CN.PECAS_JOGO[nome]) { const g = CN.PECAS_JOGO[nome][0] === 'grupo'; return CN.pecaDoJogo(C, nome, g ? o.x : i, g ? o.z : j, { v: +o.anim || 0, d3: o.d3 }); }
   if (nome === 'ARBUSTO') return CN.arbusto3d(C, i, j, CN.ARBUSTO[k % CN.ARBUSTO.length]);
@@ -101,6 +102,7 @@ async function carregarItem(c) {
   await lotes.get(c.arq);
 }
 
+let tamanhos = null;
 let moveis3d = null;
 async function movel3d(sprite) {
   const d = await (moveis3d ||= fetch(new URL('./assets/tiles/moveis3d.json', import.meta.url)).then(r => r.json()));
@@ -124,6 +126,10 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   const itens = cena.objetos.map(o => ({ o, c: catalogo[o.item]?.cena, anim: animDe(o.anim) }));
   await PZ.addClips(itens.filter(i => i.anim?.como === 'pose' && i.anim.de !== 'animal' && i.anim.lote).map(i => i.anim.clip));   // clipes em lote (assets/pz/clips)
   const faltando = itens.filter(i => !i.c).map(i => i.o.item);
+  // tamanho real do jogo (17/12, Jose: em todos os lugares): objeto de malha no mesmo tamanho da Sandbox web (maior lado de tamanhos.json;
+  // malha de models.js na tabela models, as outras em itens; sem linha na tabela, fica a medida do arquivo, como lá)
+  const TAM = cena.tamanhoReal === false ? { itens: {}, models: {} } : await (tamanhos ||= fetch(new URL('../plataforma/app/src/sandbox/tamanhos.json', import.meta.url)).then(r => r.json()));
+  const malha = c => { const m = PZ.itemModel(c.malha, c.tex), alvo = TAM[c.arq === 'models' ? 'models' : 'itens'][c.malha]; if (alvo) { const t = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3()); m.scale.setScalar(alvo / Math.max(t.x, t.y, t.z)); } return m; };
   const usaveis = itens.filter(i => i.c);
   for (const { c } of usaveis) {
     if (c.como === 'malha') await carregarItem(c);
@@ -200,7 +206,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     } else if (c.como === 'sprite') {   // o giro troca o desenho (lados [S, E, N, W] do jogo); sem o lado, fica o do catálogo
       const l = GIROS[c.sprite] || ladosDe(c.sprite), base = l ? l.indexOf(c.sprite) : -1, nome = base >= 0 && l[(base - o.rot + 4) % 4] || c.sprite;
       const m = C.obj(nome, cx, cz); m.position.y = y; }
-    else if (c.como === 'malha') { const g = new THREE.Group(); g.add(PZ.itemModel(c.malha, c.tex)); por(g, FRENTE.malha); }
+    else if (c.como === 'malha') { const g = new THREE.Group(); g.add(malha(c)); por(g, FRENTE.malha); }
     else if (c.como === 'iso') { const g = new THREE.Group(); g.add(PZ.objetoIso(c.nome)); por(g, FRENTE.malha); }
     else if (c.como === 'codigo') { const antes = C.G.children.length; pecaDeCodigo(c.peca, C, cx, cz, CN, SETS, VG, { ...o, d3: !!take }); C.G.children.slice(antes).forEach(m => { m.position.y += y; if (o.escala) m.scale.multiplyScalar(o.escala); if (m.isGroup) m.rotation.y += giro(o.rot) + gy; m.userData.uid = o.uid; }); }
     else if (c.como === 'roupa') { const g = new THREE.Group(), p = PZ.pecaDeRoupa(c.malha, c.tex); g.add(p); g.updateMatrixWorld(true); p.position.y = -new THREE.Box3().setFromObject(g, true).min.y; por(g, FRENTE.pessoa); }

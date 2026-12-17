@@ -299,7 +299,8 @@ def inventario():
         for k, v in sorted(IXJ.items()):
             if k in DUPLICADO_OBJ:   # revisão 07/12 (Jose: [Duplicado]): fica só o indicado
                 continue
-            add('objeto.' + k, 'Objeto do jogo: ' + v['nome'], 'objeto', 'assets/pz/itens/%s.js#%s' % (v['cat'], k), k + v['h'], usos(palavra(k)), 'imagem')
+            add('objeto.' + k, 'Objeto do jogo: ' + v['nome'], 'objeto', 'assets/pz/itens/%s.js#%s' % (v['cat'], k), k + v['h']
+                + next((l for l in ler('catalogo.js').splitlines() if l.startswith('const GIRO_INI') and ' %s:' % k in l), ''), usos(palavra(k)), 'imagem')
     # a linha do clipe em pz.js AJUSTE_CLIP entra no hash (correção = versão nova), com o que ela usa (atadura, roupa)
     aj = bloco(pz, 'AJUSTE_CLIP') or ''
 
@@ -403,7 +404,8 @@ def inventario():
     # animações e efeitos criados nos episódios (animacoes.js): uma linha em ANIMACOES + a função; prévia = trecho do episódio de exemplo
     anim = ler('animacoes.js')
     # revisão 07/12 (Jose: "Ruído - não é usado em nada"): saem do catálogo; a função fica em animacoes.js
-    RUIDO_ANIM = {'armadilhaJogo', 'arremessoCorpo', 'bichoVem', 'cheiro', 'fogueiraCadaveres', 'gramaLeve', 'iconeChao',
+    # 16/12 (Jose: ruído): a abertura antiga (aberturaZumbi) sai do catálogo; o código fica (EP33-45 publicados usam)
+    RUIDO_ANIM = {'aberturaZumbi', 'armadilhaJogo', 'arremessoCorpo', 'bichoVem', 'cheiro', 'fogueiraCadaveres', 'gramaLeve', 'iconeChao',
                   'moscas', 'pocaSangue', 'sentarNaBeirada', 'sumirAosPoucos'}
     for m in re.finditer(r"^\s*(\w+): \{ nome: '([^']+)'.*$", bloco(anim, 'ANIMACOES') or '', re.M):
         if m.group(1) in RUIDO_ANIM:
@@ -452,8 +454,9 @@ def inventario():
     OBJ = {'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO'}
     UTIL = {'camOn', 'rota', 'VEL', 'PISO',  # ajudantes, não são elementos visuais
             'ARBUSTO_FRUTA', 'animalParado', 'borda', 'enfeita',
-            'cochoCheio', 'porteiraFerro', 'PECAS_JOGO', 'pecaDoJogo',   # 15/12: viram objeto.cocho_comida, cocho_agua, porteira_ferro e as peças de PECAS_JOGO (abaixo)
-            'arvore3d', 'arbusto3d', 'arbustoFruta3d'}  # 14/12: a versão 3D entra no hash do item (arvore, ARBUSTO, arbustoFruta), não é item próprio
+            'cochoCheio', 'porteiraFerro', 'PECAS_JOGO', 'pecaDoJogo', 'PECAS_3D', 'peca3d',   # 15/12: viram objeto.cocho_comida, cocho_agua, porteira_ferro e as peças de PECAS_JOGO (abaixo)
+            'arvore3d', 'arbusto3d', 'arbustoFruta3d',  # 14/12: a versão 3D entra no hash do item (arvore, ARBUSTO, arbustoFruta), não é item próprio
+            'fecharCercas', 'umaLuz', 'sombras', 'DIA_DO_JOGO', 'luzDoDia'}   # 17/12: cerca fechada e luz única (ajustes de cena, não elementos)
             # 10/12: auxiliares dos lugares (lista de arbustos, animal parado, mato de borda, enfeite), não cenários
     # revisão 07/12 (Jose: "apagar cenário/elemento, ruído"): saem do catálogo; o código fica (episódios publicados usam)
     RUIDO = {'casaFora', 'centro', 'cercado', 'condominio', 'praca', 'quarto', 'sobrado'}
@@ -462,15 +465,22 @@ def inventario():
         if n in UTIL or n in RUIDO:
             continue
         cat = 'clima' if n in CLIMA else 'objeto' if n in OBJ else 'cenario'
+        arbusto = n in ('ARBUSTO', 'arbustoFruta')   # 16/12 (Jose: categoria errada): aba Vegetação; o id continua objeto.* (cenas salvas usam)
         # a mata viva faz parte do lugar floresta: mudou ela, a floresta volta para revisão
-        add('%s.%s' % (cat, n), n, cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else '') + (bloco(cen, 'arvore3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'arvore' else '') + (''.join(l for l in prev.splitlines() if 's_tosleep' in l) if n == 'COLCHAO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'ARBUSTO'" in l or 'const girando' in l) + bloco(cen, 'arbusto3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'ARBUSTO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'arbustoFruta'" in l or 'const girando' in l) + bloco(cen, 'arbustoFruta3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'arbustoFruta' else '') + (''.join(l for l in prev.splitlines() if "nome === 'neblina'" in l or 'CEN.neblina(' in l) if n == 'neblina' else ''), usos(r'neblina\(' if n == 'neblina' else palavra(n)),   # neblina(): a função do jogo, não a camada clima('neblina')
+        add('%s.%s' % (cat, n), n, 'vegetacao' if arbusto else cat, 'cenarios.js#' + n, bloco(cen, n) + (bloco(cen, 'mataViva') if n == 'floresta' else '') + (bloco(cen, 'arvore3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'arvore' else '') + (''.join(l for l in prev.splitlines() if 's_tosleep' in l) if n == 'COLCHAO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'ARBUSTO'" in l or 'const girando' in l) + bloco(cen, 'arbusto3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'ARBUSTO' else '') + (''.join(l for l in prev.splitlines() if "nome === 'arbustoFruta'" in l or 'const girando' in l) + bloco(cen, 'arbustoFruta3d') + metodo(ler('tiles.js'), 'cruzada') if n == 'arbustoFruta' else '') + (''.join(l for l in prev.splitlines() if "nome === 'neblina'" in l or 'CEN.neblina(' in l) if n == 'neblina' else '') + ('categoria: vegetacao' if arbusto else ''), usos(r'neblina\(' if n == 'neblina' else palavra(n)),   # neblina(): a função do jogo, não a camada clima('neblina')
             'video' if cat == 'clima' or n == 'arvore' else 'imagem')   # árvore 3D (14/12): girando
 
+    # peças em 3D (16/12, cenarios.js PECAS_3D): o hash leva o molde de moveis3d.py e a linha da peça
+    m3d_py = ler('pipeline/pz/moveis3d.py').split('# ---------- peças de rua e de fazenda')[1].split('def _alinhar')[0]
+    def em3d(n):
+        bl = cen.split('PECAS_3D = {')[1].split('};')[0]
+        m = re.search(r"\b%s: '([^']+)'" % n, bl)
+        return (m.group(0) + bloco(cen, 'peca3d') + metodo(ler('tiles.js'), 'peca3d') + m3d_py) if m else ''
     for n, nome in (('cocho_comida', 'Cocho cheio de ração'), ('cocho_agua', 'Cocho cheio de água')):   # 15/12: peça vazia + conteúdo do jogo
-        add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, n + bloco(cen, 'cochoCheio'), [], 'imagem')
+        add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, n + bloco(cen, 'cochoCheio') + em3d(n), [], 'imagem')
 
     for n, nome in PECAS_JOGO.items():   # peças do jogo que são só desenho no mapa (15/12)
-        add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, next(l for l in cen.split('PECAS_JOGO = {')[1].splitlines() if n + ': [' in l) + bloco(cen, 'pecaDoJogo'), [], 'imagem')
+        add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, next(l for l in cen.split('PECAS_JOGO = {')[1].splitlines() if n + ': [' in l) + bloco(cen, 'pecaDoJogo') + em3d(n) + ('grupo: Animais/Fazenda' if n == 'abrigo_animal' else ''), [], 'imagem')
     add('objeto.porteira_ferro', 'Porteira de ferro fechada (2 ladrilhos)', 'objeto', 'cenarios.js#porteira_ferro', bloco(cen, 'porteiraFerro') + metodo(ler('tiles.js'), 'face'), [], 'imagem')
 
     # lugares montados na Sandbox (assets/sandbox/<fn>.cena.json, 12/12): mapa na aba Mapas pelo montarSandbox (cena.js), como no vídeo
@@ -557,7 +567,9 @@ def inventario():
         rot = re.search(r'\b%s: \[[^\]]*\]' % re.escape(n), ITEM_ROT_TXT)   # pose do PZ.itemModel (pz.js ITEM_ROT) também muda a prévia
         add('%s.%s' % (cat, n), 'Modelo do jogo: ' + n, cat, 'assets/pz/models.js#' + n,
             models[i:i + 4000] + (rot.group(0) if rot else '') + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else '') + (vari_txt(n[2:]) if n.startswith('a_') else '') + (bloco(prev, 'caixaPesca') or '' if n == 'tacklebox' else '') + (next((l for l in ler('catalogo.js').splitlines() if 'const alto = Math.max(sz.y' in l), '') if n == 'pillbottle' else '')
-            + (next((l for l in ler('catalogo.js').splitlines() if l.startswith('const TEX_VESTIR') and "%s:" % n in l), '') + (next((l for l in ler('catalogo.js').splitlines() if 'const bar = n.match' in l), '') if n.startswith(('M_beard_', 'F_beard_')) else '')),   # revisão 14/12: textura/montagem da prévia
+            + (next((l for l in ler('catalogo.js').splitlines() if l.startswith('const TEX_VESTIR') and "%s:" % n in l), '') + (next((l for l in ler('catalogo.js').splitlines() if 'const bar = n.match' in l), '') if n.startswith(('M_beard_', 'F_beard_')) else ''))
+            + (next((l for l in ler('catalogo.js').splitlines() if l.startswith('const TEX_VESTIR2') and "%s:" % n in l), ''))
+            + (next((l for l in ler('pz.js').splitlines() if l.startswith('  %s: [[' % n)), '')),   # revisão 14/12: textura/montagem da prévia
    # revisão 09/12: enquadramento pela largura
             usos(citado(n)), 'imagem')
 
@@ -580,8 +592,8 @@ def inventario():
         for grupo in dict.fromkeys(v['grupo'] for v in pal[tipo].values()):
             sel = {k: v for k, v in pal[tipo].items() if v['grupo'] == grupo}
             chave = '%s_%s' % (tipo, slug(grupo))
-            add('cenario.base_' + chave, '%s do jogo: %s (%d)' % (rotulo, grupo, len(sel)), 'cenario', 'assets/tiles/paletas.js#' + chave,
-                json.dumps(sel, ensure_ascii=False, sort_keys=True), usos(r'(?!)'), 'imagem', 'Sandbox: ' + ', '.join(v['nome'] for v in sel.values()))
+            add('cenario.base_' + chave, '%s do jogo: %s (%d)' % (rotulo, grupo, len(sel)), 'textura', 'assets/tiles/paletas.js#' + chave,   # 16/12 (Jose): folha de desenhos = textura
+                json.dumps(sel, ensure_ascii=False, sort_keys=True) + ('categoria: textura' if chave == 'paredes_cercas' else ''), usos(r'(?!)'), 'imagem', 'Sandbox: ' + ', '.join(v['nome'] for v in sel.values()))
     # pontos de configuração dos vídeos 3D (aba Câmeras): a Central guarda anotação e aprovação; o texto vai em "parametros"
     with open(os.path.join(PROJ, '..', 'canal', 'video3d-pontos.json'), encoding='utf-8') as f:
         areas = json.load(f)
@@ -695,7 +707,7 @@ def cenas(itens):
     Fica fora do hash: não muda versão nem aprovação."""
     prev = ler('catalogo.js')
     tabela = lambda nome: re.search(r'const %s = \{(.*?)\};' % nome, prev, re.S).group(1)
-    tex = dict(re.findall(r"(\w+): '(\w+)'", tabela('TEX')))
+    tex = dict(re.findall(r"(\w+): '(\w+)'", tabela('TEX') + tabela('TEX_VESTIR') + tabela('TEX_VESTIR2')))
     bicho = {n: (m, float(k), n) for n, m, k in re.findall(r"(\w+): \['(A_\w+)', ([\d.]+),", tabela('BICHO'))}
     bicho.update({n: (m, .74, p) for n, m, p in re.findall(r"(\w+): \['(A_\w+)', '(\w+)'\]", tabela('NOVOS'))})
     clips = dict(re.findall(r"(\w+): '(\w+)'", tabela('CLIPDE')))
@@ -729,7 +741,7 @@ def cenas(itens):
             c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#'):   # roupa, mochila e cabelo: soltos, na pose de repouso
             sex = nome[0]
-            c = {'como': 'roupa', 'malha': nome, 'tex': 'f_hair_white' if '_hair_' in nome else tex.get(nome, nome), 'em': tudo} if sex in 'MF' and not nome.endswith('_body') else None
+            c = {'como': 'roupa', 'malha': nome, 'tex': 'f_hair_white' if re.search(r'_(hair|beard)_', nome) else tex.get(nome, nome), 'em': tudo} if sex in 'MF' and not nome.endswith('_body') else None
         elif i in CODIGO:   # peças montadas por código (cenarios.js e sets.js)
             c = {'como': 'codigo', 'peca': nome, 'em': tudo}
         elif i.startswith('movel.iso_'):
@@ -779,6 +791,9 @@ def vegetacao(add):
     VEG3D = set(re.findall(r"'(\w+)'", (re.search(r'VEG3D = new Set\(\[(.*?)\]\)', ler('vegetacao.js')) or [None, ''])[1]))
     src = ler('assets/tiles/vegetacao.js'); V = json.loads(src[src.index('{'):src.rindex('}') + 1]); vj = ler('vegetacao.js')
     cod = lambda *ns: ''.join(bloco(vj, n) or '' for n in ('LX', 'chao', 'camera', 'PISOS', 'base', 'esconde') + ns)
+    # grupos com peças em 3D (16/12): o hash leva o código do 3D e os moldes de moveis3d.py
+    G3D = set(re.findall(r"'(\w+)'", re.search(r'const G3D = new Set\(\[(.*?)\]\)', vj).group(1)))
+    tres = cod('FENO', 'veg3d', 'previa3d') + metodo(ler('tiles.js'), 'peca3d') + ler('pipeline/pz/moveis3d.py').split('# ---------- arbustos grandes e tocos')[1].split('def _alinhar')[0]
     oid = lambda ns: ''.join(lfs(os.path.join(PROJ, 'assets', 'tiles', n + '.png'))[0] for n in ns)
     lista = lambda d: json.dumps(d, sort_keys=True, ensure_ascii=False)
     ts = lambda ns: sorted({re.sub(r'_?\d+$', '', n) for n in ns})
@@ -791,13 +806,15 @@ def vegetacao(add):
     for e, v in V['arvores'].items():
         sp = [n for l in v['sprites'].values() for n in l]
         add('vegetacao.arvore_' + e, 'Árvore do jogo: %s (e_%s)%s' % (v['nome'], e, ' — sempre-verde' if v['sempreVerde'] else ''), 'vegetacao',
-            'assets/tiles/vegetacao.js#arvores.' + e, lista(v) + oid(sp) + cod('ESTACOES', 'TAM', 'spritesArvore', 'arvoreEspecie', 'toco', 'previaArvore', 'cruzadas', 'gira') + metodo(ler('tiles.js'), 'cruzada'),
+            'assets/tiles/vegetacao.js#arvores.' + e, lista(v) + oid(sp) + cod('ESTACOES', 'TAM', 'spritesArvore', 'arvoreEspecie', 'toco', 'previaArvore', 'cruzadas', 'gira') + metodo(ler('tiles.js'), 'cruzada')
+            + (cod('caixas3d') + lfs(os.path.join(PROJ, 'assets', 'tiles', 'arvores3d', e + '.json'))[0] if e in ('redmaple', 'americanholly') else ''),   # árvore em caixas (CAIXAS)
             usos(r"""arvoreEspecie\([^)]*['"]%s['"]""" % e), 'video',
             "arvoreEspecie(C, i, j, '%s', { tam: 'muda|normal|jumbo|xl|xxl', est: '%s' })  # toco(C, i, j, '%s', { k, neve })"
             % (e, 'verao|neve' if v['sempreVerde'] else 'primavera|verao|fimVerao|outono|inverno|neve', e))
     for g, v in V['grupos'].items():
         sp = [n for n, _ in v['sprites']]
-        add('vegetacao.' + g, v['nome'], 'vegetacao', 'assets/tiles/vegetacao.js#grupos.' + g, lista(v) + oid(sp) + cod('previaGrupo') + (cod('VEG3D', 'cruzadas', 'gira') + metodo(ler('tiles.js'), 'cruzada') if g in VEG3D else ''),
+        couro = g == 'crafted_skins_drying_01'   # 16/12 (Jose: não é vegetação): aba Objetos; o id continua vegetacao.*
+        add('vegetacao.' + g, v['nome'], 'objeto' if couro else 'vegetacao', 'assets/tiles/vegetacao.js#grupos.' + g, lista(v) + oid(sp) + cod('previaGrupo') + (cod('VEG3D', 'cruzadas', 'gira') + metodo(ler('tiles.js'), 'cruzada') if g in VEG3D else '') + (tres if g in G3D else '') + ('categoria: objeto' if couro else ''),
             uso_ts(sp), 'video', "C.placa('<sprite>', i, j)  # %d sprites (%s)%s" % (len(sp), ', '.join(ts(sp)), ('; no jogo: ' + ', '.join(v['jogo'])) if v['jogo'] else ''))
 
 
