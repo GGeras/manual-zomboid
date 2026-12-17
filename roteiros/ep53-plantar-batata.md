@@ -249,9 +249,21 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | T9 | `casaDentro` | cozinha da própria `horta` | o cenário tem de ser do nicho |
 | destaque | modais A em 0, 8 e 9 | A só em 0 e 9 | limite de 2 |
 
-## Falta antes de montar
-- Extrair os sons `DigFurrowWithTrowel`, `SowSeeds`, `WaterCrops`, `RemovePlant` e `HarvestCrops` (bancos do jogo). Sem eles: `som.agricultura_e_pesca_shoveling_ogg` e `som.agricultura_e_pesca_waterdrip1_wav`.
-- Conferir na cena as cercas da horta (R8) e os 8 estágios de `plantio_Potatoes`.
+## Montagem (17/12: cena com voz provisória)
+- Sons do jogo trazidos: cavar com a pá, semear e colher. Regar usa `waterSplash` e arrancar usa `bushes1` (o banco não tem amostra com esses nomes).
+- Pá e regador na mão: malha de mão crua do jogo (`add_armas_mao.py`); o item do catálogo vem na posição de chão.
+
+## O que ficou fraco (quadros contra a tabela)
+| tomada | fraco |
+|---|---|
+| T0, T10 | galinha, galo e pintinho pequenos no plano aberto e dentro do cercado, não no terreiro; no fechado ficam na borda ou atrás da modal |
+| T2 | câmera média, não de cima e fechada; a batata na mão quase não se lê |
+| T3 | personagem pequeno (plano da fileira) |
+| T4 | bancada na borda do quadro |
+| T5 | personagem de frente e médio, não de lado e fechado na muda |
+| T8 | as palmas acontecem com a câmera já abrindo |
+| T9 | só a bancada aparece: sem geladeira nem fogão no quadro |
+| geral | terra escura: campo com pouco contraste; o mapa `horta` tem objetos de móvel sem apoio que a inspeção acusa (revisão do Sandbox pendente) |
 
 ## Voz (ElevenLabs)
 Uma batata na terra pode virar nove.

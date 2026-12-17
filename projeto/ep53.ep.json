@@ -1,0 +1,159 @@
+{
+ "_ajuda": "EP53 (rascunho). python pipeline/build.py 53",
+ "num": "53",
+ "nome": "Batata",
+ "vo": "audio/n53.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientOutsideDayBirds",
+   0,
+   -27,
+   {
+    "ate": {
+     "c": 9
+    },
+    "fin": 1,
+    "fout": 1
+   }
+  ],
+  [
+   "waterSplash",
+   {
+    "c": 6,
+    "k": 0.12
+   },
+   -18
+  ],
+  [
+   "rain",
+   {
+    "c": 6,
+    "k": 0.72
+   },
+   -16,
+   {
+    "ate": {
+     "c": 7
+    },
+    "fin": 0.3,
+    "fout": 0.3
+   }
+  ],
+  [
+   "wooddoorcreaks",
+   {
+    "c": 9
+   },
+   -20
+  ],
+  [
+   "ambientOutsideDayBirds",
+   {
+    "c": 10
+   },
+   -27,
+   {
+    "ate": {
+     "f": 10,
+     "dt": 4
+    },
+    "fin": 1,
+    "fout": 1
+   }
+  ],
+  [
+   "player_farming_dig_furrow_throwel_01",
+   {
+    "c": 1,
+    "k": 0.15
+   },
+   -14
+  ],
+  [
+   "player_farming_dig_furrow_throwel_01",
+   {
+    "c": 1,
+    "k": 0.6
+   },
+   -16
+  ],
+  [
+   "player_farming_sow_seeds_01",
+   {
+    "c": 3,
+    "k": 0.2
+   },
+   -14
+  ],
+  [
+   "player_farming_sow_seeds_01",
+   {
+    "c": 3,
+    "k": 0.45
+   },
+   -16
+  ],
+  [
+   "player_farming_sow_seeds_01",
+   {
+    "c": 3,
+    "k": 0.7
+   },
+   -16
+  ],
+  [
+   "bushes1",
+   {
+    "c": 7,
+    "k": 0.52
+   },
+   -14
+  ],
+  [
+   "player_farming_harvest_01",
+   {
+    "c": 8,
+    "k": 0.2
+   },
+   -14
+  ],
+  [
+   "player_farming_harvest_01",
+   {
+    "c": 8,
+    "k": 0.55
+   },
+   -15
+  ]
+ ],
+ "pausas": [
+  0.6,
+  0.4,
+  0.4,
+  0.9,
+  0.4,
+  0.9,
+  0.4,
+  0.9,
+  0.4,
+  0.9,
+  0.5
+ ],
+ "fatos": [
+  "sem-proprio",
+  "sem-inteiro",
+  "sem-uma",
+  "agr-mes-batata",
+  "bat-meses",
+  "agr-fora-do-mes",
+  "bat-agua",
+  "agr-chuva",
+  "agr-mato-dobro",
+  "bat-colheita",
+  "cons-vegetais"
+ ],
+ "roteiro": "Uma batata na terra pode virar nove.\nNão precisa de semente: a própria batata vai pra terra.\nSó inteira: podre, cozida ou queimada não serve.\nCada quadrado gasta uma.\nMas olha o mês: fevereiro a abril. Março pode render mais.\nAbril é arriscado, e fora da época a planta já nasce condenada.\nDepois é água: setenta no começo, sessenta depois. Chuva ajuda.\nArranca o mato. Ele dobra o estrago, ainda mais numa planta condenada.\nE colhe: de três a quatro por pé. Planta bem saudável, até nove.\nGuarda umas cruas. Ela só apodrece em duzentos e oitenta dias.\nPlanta com quem joga com você: manda este vídeo."
+}
