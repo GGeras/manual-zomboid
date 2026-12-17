@@ -1,6 +1,6 @@
 'use client'
 // Recados no perfil (migração 20261217200000_reacoes_recados.sql): outra conta deixa uma mensagem curta no perfil de alguém.
-// Apagam: o dono do perfil, quem escreveu e a equipe. Texto puro (sem markdown nem link clicável). Limites e filtro no banco.
+// Apagam: o dono do perfil, quem escreveu e a equipe. O dono pode fechar o mural para recados novos (os antigos ficam). Texto puro (sem markdown nem link clicável). Limites e filtro no banco.
 import { useCallback, useEffect, useId, useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -49,6 +49,15 @@ export function Recados({ usuario }: { usuario: string }) {
       await ler()
     } catch (x) { setMsg({ ok: false, texto: (x as Error).message }) } finally { setEnviando(false) }
   }
+  async function alternar() {
+    const fechar = !mural?.fechado
+    setEnviando(true); setMsg(null)
+    try {
+      await (await real()).fecharMural(fechar)
+      setMural((m) => m && { ...m, fechado: fechar })
+      setMsg({ ok: true, texto: fechar ? 'Mural fechado: ninguém deixa recado novo.' : 'Mural aberto para recados.' })
+    } catch (x) { setMsg({ ok: false, texto: (x as Error).message }) } finally { setEnviando(false) }
+  }
   async function apagar(r: Recado) {
     if (!confirm('Apagar este recado?')) return
     try {
@@ -61,9 +70,17 @@ export function Recados({ usuario }: { usuario: string }) {
   const total = mural?.total ?? 0
   return (
     <section id="recados" aria-labelledby="recados-titulo" className="mt-4 scroll-mt-20 rounded-2xl border border-borda bg-chao p-5">
-      <h2 id="recados-titulo" className="text-lg font-extrabold">Recados {total > 0 && <span className="font-mono text-sm text-apagado">({total})</span>}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="recados-titulo" className="text-lg font-extrabold">Recados {total > 0 && <span className="font-mono text-sm text-apagado">({total})</span>}</h2>
+        {meuPerfil && mural && (
+          <button type="button" onClick={alternar} disabled={enviando} aria-pressed={Boolean(mural.fechado)} className="botao botao-contorno !min-h-9 text-sm">
+            {mural.fechado ? 'Abrir mural' : 'Fechar mural'}
+          </button>
+        )}
+      </div>
+      {mural?.fechado && <p className="mt-2 text-sm text-apagado">{meuPerfil ? 'Seu mural está fechado: ninguém deixa recado novo. Os que já estão aqui continuam (você pode apagar).' : `@${usuario} fechou o mural para recados novos.`}</p>}
 
-      {!meuPerfil && (conta ? (
+      {!meuPerfil && !mural?.fechado && (conta ? (
         <form onSubmit={enviar} className="mt-3 grid gap-2">
           <label htmlFor={campo} className="sr-only">Recado para @{usuario}</label>
           <textarea id={campo} value={texto} onChange={(e) => setTexto(e.target.value.slice(0, MAX))} rows={2} maxLength={MAX} disabled={enviando}
@@ -82,7 +99,7 @@ export function Recados({ usuario }: { usuario: string }) {
       <div role="status" aria-live="polite">{msg && <p className={`mt-2 text-sm ${msg.ok ? 'text-vivo' : 'text-alerta'}`}>{msg.texto}</p>}</div>
 
       {mural && (mural.lista.length === 0 ? (
-        <p className="mt-3 text-sm text-apagado">{meuPerfil ? 'Ninguém deixou recado ainda.' : 'Nenhum recado ainda. Seja o primeiro.'}</p>
+        <p className="mt-3 text-sm text-apagado">{meuPerfil || mural.fechado ? 'Nenhum recado.' : 'Nenhum recado ainda. Seja o primeiro.'}</p>
       ) : (
         <ol className="mt-4 grid gap-2.5">
           {mural.lista.map((r) => (

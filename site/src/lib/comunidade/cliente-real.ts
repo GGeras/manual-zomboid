@@ -243,6 +243,7 @@ export function traduzir(m: string) {
   if (m.includes('recado_si')) return 'Você não pode deixar recado no próprio perfil.'
   if (m.includes('recado_invalido')) return 'Recado curto ou longo demais (2 a 500 caracteres).'
   if (m.includes('recado_devagar')) return 'Devagar, sobrevivente: espere uns segundos antes do próximo recado.'
+  if (m.includes('mural_fechado')) return 'O dono fechou o mural para recados novos.'
   if (m.includes('limite_recados')) return 'Você chegou no limite de recados por hoje (20 no total, 3 por perfil).'
   return 'A conexão caiu como a energia no dia 7. Tente de novo.'
 }
@@ -352,7 +353,7 @@ export async function reagir(alvo: string, reacao: Reacao | null) {
   if (error) throw new Error(traduzir(error.message))
 }
 export interface Recado { id: number; texto: string; estado: 'publicado' | 'revisao'; criado_em: string; autor: Pick<Perfil, 'usuario' | 'avatar' | 'papel' | 'pioneiro'>; pode_apagar: boolean }
-export interface Mural { total: number; mais: boolean; lista: Recado[] }
+export interface Mural { total: number; mais: boolean; lista: Recado[]; /** dono fechou para recados novos (migração 20261217210000) */ fechado?: boolean }
 export async function recadosDe(usuario: string, antes?: number): Promise<Mural> {
   const { data, error } = await supabase().rpc('recados_de', { p_usuario: usuario, p_antes: antes ?? null })
   if (error) throw new Error(traduzir(error.message))
@@ -362,6 +363,11 @@ export async function deixarRecado(usuario: string, texto: string) {
   const { data, error } = await supabase().rpc('deixar_recado', { p_usuario: usuario, p_texto: texto })
   if (error) throw new Error(traduzir(error.message))
   return data as { id: number; estado: 'publicado' | 'revisao' }
+}
+/** dono abre (false) ou fecha (true) o próprio mural para recados novos */
+export async function fecharMural(fechar: boolean) {
+  const { error } = await supabase().rpc('fechar_mural', { p_fechar: fechar })
+  if (error) throw new Error(traduzir(error.message))
 }
 export async function apagarRecado(id: number) {
   const { error } = await supabase().rpc('apagar_recado', { p_id: id })
