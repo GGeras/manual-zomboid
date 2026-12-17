@@ -219,8 +219,8 @@ const TOMADAS = [
     plano(c, lf, len, [0, entre(M0, NA_MESA, .4), 4.8, 4.3]); },
   // 6 apodreceu: carne podre na mesa, corpo podre no estrado; tapa o nariz
   (lf, f, len, c) => { patio(12); PODRES.forEach(g => { g.visible = true; }); const p = NA_MESA;
-    deita(PODRE, { x: M0.x + .8, z: M0.z - 1.35 }, Math.PI / 4, 'deer_dead', .06); atua(lf, f, p, CAMV, [[6, 's_emotesmellbad']]);
-    plano(c, lf, len, [0, entre(M0, p, .9), 6.4, 5.8]); },
+    const d = { x: p.x + .75, z: p.z + .65 }; deita(PODRE, d, -Math.PI / 4, 'deer_dead', .06); atua(lf, f, p, CAMV, [[6, 's_emotesmellbad']]);   // de lado para a câmera, em chão livre (longe do poste e acima da modal)
+    plano(c, lf, len, [0, entre(p, d, .55), 6.4, 5.8]); },
   // 7 estrada: marcas de frenagem, picape batida atravessada e a corça na pista
   (lf, f, len, c) => { const w = x => na(7, x, len); so(EST); luzHora(15.5); sun.intensity *= .72; hemi.intensity *= .85; MARCAS.visible = true;
     PICAPE.visible = true; PICAPE.position.set(CARRO.x, 0, CARRO.z); PICAPE.rotation.y = Math.PI / 2 - .42; if (PORTA) { PORTA.visible = true; const p = ESTP(.6, 3.2); PORTA.position.set(p.x, .04, p.z); PORTA.rotation.y = .9; }
