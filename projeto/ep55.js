@@ -11,10 +11,15 @@ const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2
 
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
 await prepararAbertura(); window.EP.abertura = aberturaFogueira;
-window.__TILES.push(PZ.addClips('s_lootlow', 's_thumbsup', 's_emoteno', 's_emoteshrug', 's_emoteyes', 's_emotesmellbad', 's_emotethumbsdown', 's_emotewavehi', 's_hammer', 's_making', 's_walk', 's_idleaimrifle', 's_attackrifle', 's_idlehammer_surface'));
+window.__TILES.push(PZ.addClips('s_lootlow', 's_thumbsup', 's_emoteno', 's_emoteshrug', 's_emoteyes', 's_emotesmellbad', 's_emotethumbsdown', 's_emotewavehi', 's_hammer', 's_making', 's_walk', 's_idleaimrifle', 's_attackrifle', 's_idlehammer_surface', 's_walkrifle'));
 
 // ---------- lugares ----------
-const FZ = fazenda(-10, 75), PA = patioAbate(FZ), { C: CF, W } = PA;
+const FZ = fazenda(-10, 75), PA = patioAbate(FZ, { estrado: false }), { C: CF, W } = PA;
+{ const R = k => { const x = Math.sin(k * 91.7 + 13.3) * 43758.5453; return x - Math.floor(x); };
+  const mato = [40, 41, 42, 43, 16, 17, 18].map(n => 'e_newgrass_1_' + n), seco = ['d_generic_1_46', 'd_generic_1_51', 'd_generic_1_52', 'd_generic_1_53', 'd_generic_1_80', 'd_generic_1_81'];
+  for (let k = 0; k < 90; k++) { const i = -7.5 + R(k) * 8, j = -1.5 + R(k + 200) * 13; if (i > -4.7 && i < -2.3 && j > -.5 && j < 3.5) continue;
+    try { if (k % 3 === 0) CF.chao('d_floorleaves_1_' + [0, 1, 2, 4, 5, 6, 8, 9][k % 8], Math.round(i), Math.round(j), Math.round(i), Math.round(j), { y: .042 + k * .00002 });
+      else { const m = CF.placa(k % 3 === 1 ? mato[k % mato.length] : seco[k % seco.length], i, j); m.scale.setScalar(.45 + R(k + 400) * .35); } } catch (e) {} } }
 const MATA = floresta(200, 200, { densa: true, livre: [-3, -2, -1, 0, 1, 2, 3].flatMap(j => [[-1, j], [0, j], [1, j]]) });
 const EST = estrada(300, 300);
 const LUGARES = [FZ, MATA, EST];
@@ -28,6 +33,7 @@ const bicho = (key, k = .65) => { const g = PZ.animalPZ(key, 1.94 * k); prop(g);
 const deita = (g, p, ry, nome, yMin = .03, q = 1) => { g.visible = true; g.position.set(p.x, 0, p.z); g.rotation.set(0, ry, 0); PZ.animalClip(g, nome, q, false); g.updateMatrixWorld(true);
   g.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); }); cx.setFromObject(g, true); g.position.y += yMin - cx.min.y; };
 const VIVO = bicho('A_deer'), PEND = bicho('A_deer'), PODRE = bicho('A_deerpodre'), CORCA = bicho('A_doe');
+const FAMILIA = [bicho('A_doe'), bicho('A_fawn'), bicho('A_fawn')];
 
 // gancho do pátio (feito para a vaca) reescalado para o cervo pendurado encaixar
 const HOOK = PA.HOOK, HKK = HOOK.geometry.parameters.width / 128;
@@ -39,24 +45,25 @@ const PENDURADO = { x: HPT.x + PA.ST.gancho.x + 3, z: HPT.z + PA.ST.gancho.z - P
 const NO_GANCHO = (() => { const x = PENDURADO.x - .47, z = PENDURADO.z + .47; return { x, z, ry: face(x, z, PENDURADO.x, PENDURADO.z) }; })();
 
 // ---------- caçador, rifle, ferramentas e carne ----------
-let H = null, RIFLE = null, FACA = null, MART = null, CARNES = [], PODRES = [], OBRA = [], LAMP = null, PICAPE = null, PORTA = null;
+let FANTASMA = null, OBRAHOOK = null, H = null, RIFLE = null, FACA = null, MART = null, CARNES = [], PODRES = [], OBRA = [], LAMP = null, PICAPE = null, PORTA = null;
 const MESA = PA.MESAS[0], TOPO = MESA.userData.h * .95 + .02;
 window.__TILES.push((async () => {
-  H = await vestidoCom(['Jacket_HuntingCamo', 'Trousers_HuntingCamo', 'Shoes_WorkBoots', 'Hat_BaseballCap_HuntingCamo'], scene, { hair: 'short' }); H.g.visible = false; sombras(H.g);
+  H = await vestidoCom(['Tshirt_HuntingCamo','Jacket_HuntingCamo', 'Trousers_HuntingCamo', 'Shoes_WorkBoots', 'Hat_BaseballCap_HuntingCamo'], scene, { hair: 'short' }); H.g.visible = false; sombras(H.g);
   await FX.pronto();
   for (const c of ['Food', 'LightSource', 'Weapon', 'ToolWeapon', 'MaterialWeapon', 'Material', 'VehicleMaintenance']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default).catch?.(() => {});
-  RIFLE = FX.armaNaMao(H, 'HuntingRifle', { malha: 'huntingrifle' }); FACA = PZ.attach(H, 'Bip01_Prop1', PZ.propMesh('w_knife', 'huntingknife'));
+  await PZ.addModelos((await import('./assets/pz/armas_mao.js')).default); RIFLE = FX.armaNaMao(H, 'HuntingRifle', { malha: 'w_msr788' }); FACA = PZ.attach(H, 'Bip01_Prop1', PZ.propMesh('w_knife', 'huntingknife'));
   const novo = (n, m, pai) => { const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n), g = new THREE.Group(); g.add(it);
     const v = new THREE.Vector3(); g.updateMatrixWorld(true); cx.setFromObject(it).getSize(v); it.scale.multiplyScalar(m / Math.max(v.x, v.y, v.z, .001));
     g.updateMatrixWorld(true); cx.setFromObject(it); it.position.y -= cx.min.y; it.position.x -= (cx.min.x + cx.max.x) / 2; it.position.z -= (cx.min.z + cx.max.z) / 2; sombras(g); pai.add(g); g.visible = false; return g; };
   const noTopo = n => ({ x: MESA.position.x + (n % 2 ? .14 : -.14), z: MESA.position.z + [.12, -.08, -.28, .28][Math.floor(n / 2)] });   // as que sobram ficam no meio do tampo
   for (let n = 0; n < 8; n++) { const g = novo('venison', .26, CF.G), p = noTopo(n); g.position.set(p.x, TOPO, p.z); CARNES.push(g); }
   for (let n = 0; n < 4; n++) { const g = novo('venisonrotten', .26, CF.G), p = noTopo(n + 2); g.position.set(p.x, TOPO, p.z); PODRES.push(g); }
-  // obra do gancho: tábuas, pregos, gancho grande e martelo no tampo da bancada; ripas encostadas no chão
-  const obra = (n, m, x, y, z, ry, rx = 0) => { const g = novo(n, m, scene); g.position.set(x, y, z); g.rotation.set(rx, ry, 0); OBRA.push(g); return g; };
-  const t = MESA.getWorldPosition(new THREE.Vector3());
-  obra('plank', .85, t.x + .02, TOPO, t.z - .05, Math.PI / 2); obra('plank', .85, t.x - .18, TOPO, t.z + .02, Math.PI / 2 + .12); obra('nails', .14, t.x + .22, TOPO, t.z + .34, 0); obra('largehook', .34, t.x + .2, TOPO, t.z - .34, 1);
-  obra('plank', .95, t.x + .75, .05, t.z - .75, .4); obra('plank', .95, t.x + .85, .1, t.z - .7, .55);
+  // obra do gancho (no jogo é construção: martelo, tábuas, pregos e gancho grande): material no chão ao lado do poste
+  const obra = (n, m, di, dj, y, ry) => { const g = novo(n, m, scene), p = PA.ST.gancho; g.position.set(p.x + di, y, p.z + dj); g.rotation.y = ry; OBRA.push(g); };
+  obra('plank', .95, .2, .95, .045, 1.25); obra('plank', .95, .35, 1.0, .09, 1.45); obra('nails', .2, .95, .55, .045, 0); obra('largehook', .42, .75, .95, .045, 1);
+  // fantasma verde da construção (como o cursor de obra do jogo) e o poste que vai se firmando a cada martelada
+  const copia = (cor, op) => { const m = HOOK.clone(); m.material = HOOK.material.clone(); m.material.color.set(cor); m.material.transparent = true; m.material.opacity = op; m.material.depthWrite = false; m.renderOrder = 3; m.visible = false; HOOK.parent.add(m); return m; };
+  FANTASMA = copia('#59ff6a', .5); OBRAHOOK = copia('#ffffff', 0);
   RIFLE.visible = false; MART = PZ.attach(H, 'Bip01_Prop1', PZ.propMesh('w_hammer', 'hammer')); MART.visible = false;
   LAMP = novo('lantern_hurricane', .36, scene); LAMP.position.set(PENDURADO.x + .55, .05, PENDURADO.z + .45);
   await PZ.loadVeiculos(['pickuptruckcrash_front']); PICAPE = PZ.vehicle('pickuptruckcrash_front', 'vermelho'); scene.add(PICAPE); sombras(PICAPE);
@@ -80,13 +87,19 @@ try { EST.C.obj('location_business_machinery_01_48', 1.0, 3.0, { w: .4, d: .4 })
 
 // ---------- luz: cor dos sprites (tileLuz) + luzes do motor; lampião é uma luz de ponto ----------
 const PL = new THREE.PointLight('#ffb968', 0, 7, 1.4); scene.add(PL);
-const luzDe = (nome, k = 0) => { light('day'); const sd = sun.target.position;
-  const P = { manha: ['#ffffff', '#dfe6f5', '#5a4a30', 2.0, '#ffd9a8', 2.6, [14, 13, -4]], mata: ['#d6e2c8', '#c4d8c8', '#2e3a20', 1.9, '#ffe2b0', 2.4, [-10, 14, 8]],
-    estrada: ['#fff2dc', '#d8e0ee', '#4a4030', 2.0, '#ffc890', 2.7, [16, 10, 6]], tarde: ['#f2cfae', '#e8c4b0', '#3a2a22', 1.7, '#ffb070', 2.5, [16, 6, 2]],
-    noite: ['#5a689c', '#8494c8', '#1a1c28', 1.25, '#a8bcff', .9, [-8, 14, 10]] };
-  const mix = (a, b, t) => a.map((v, i) => Array.isArray(v) ? v.map((q, j) => lerp(q, b[i][j], t)) : typeof v === 'string' ? '#' + new THREE.Color(v).lerp(new THREE.Color(b[i]), t).getHexString() : lerp(v, b[i], t));
-  const q = Array.isArray(nome) ? mix(P[nome[0]], P[nome[1]], k) : P[nome];
-  tileLuz(q[0]); hemi.color.set(q[1]); hemi.groundColor.set(q[2]); hemi.intensity = q[3]; sun.color.set(q[4]); sun.intensity = q[5]; sun.position.copy(sd).add(new THREE.Vector3(...q[6])); PL.intensity = 0; };
+// sol do dia do jogo: nasce no leste (+x), passa pelo sul (+z) e se põe no oeste (−x); cor, altura, sombra e luz do chão mudam juntas com a hora
+//             hora  sprites    céu        chão       hemi  sol        força
+const DIA = [[0, '#56649a', '#8494c8', '#1a1c28', 1.2, '#a8bcff', .8], [5.5, '#66709c', '#98a0c8', '#22222c', 1.3, '#b0b8ff', .8], [7.5, '#f6d9bc', '#e8d4d8', '#4a3a2c', 1.7, '#ffb878', 2.2],
+  [10, '#ffffff', '#dfe6f5', '#5a4a30', 2.0, '#ffe6c4', 2.6], [14, '#fffaf0', '#dfe6f5', '#5a4a30', 2.0, '#ffedd0', 2.7], [16.5, '#ffdfae', '#f4d6b8', '#4e3a26', 1.8, '#ffb460', 2.9],
+  [18, '#ffac66', '#ffab78', '#3e2414', 1.5, '#ff7a22', 3.3], [19.3, '#c4705c', '#d08088', '#2c1c1c', 1.35, '#ff5a1c', 2.2], [20.5, '#62689a', '#8890c0', '#1c1c28', 1.2, '#a8bcff', .8], [24, '#56649a', '#8494c8', '#1a1c28', 1.2, '#a8bcff', .8]];
+const mistura = (a, b, t) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString();
+const luzHora = h => { light('day'); PL.intensity = 0; h = ((h % 24) + 24) % 24; let k = 0; while (k < DIA.length - 2 && h >= DIA[k + 1][0]) k++;
+  const a = DIA[k], b = DIA[k + 1], t = clamp((h - a[0]) / (b[0] - a[0]));
+  tileLuz(mistura(a[1], b[1], t)); hemi.color.set(mistura(a[2], b[2], t)); hemi.groundColor.set(mistura(a[3], b[3], t)); hemi.intensity = lerp(a[4], b[4], t); sun.color.set(mistura(a[5], b[5], t)); sun.intensity = lerp(a[6], b[6], t);
+  const dia = h > 6 && h < 19.8, q = dia ? (h - 6) / 13.8 * Math.PI : 2.2, el = dia ? .16 + .95 * Math.sin(q) : .75;
+  sun.position.copy(sun.target.position).add(new THREE.Vector3(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.25, Math.sin(q)) * Math.cos(el)).multiplyScalar(20)); };
+// lampião acende quando escurece
+const lampiao = h => { const n = sm((h - 18.6) / 1.6); LAMP.visible = true; PL.intensity = 9 * n; PL.position.set(LAMP.position.x, .7, LAMP.position.z + .2); };
 
 // ---------- personagem (o caçador H) ----------
 const ele = (p, ry, clip, f, o = {}) => { S.g.visible = false; H.g.visible = true; pose(H, { x: p.x, z: p.z, ry, clip: [clip, f, o.loop !== false, undefined, o.mix] }); PZ.apoiar(H, o.base || 0); if (H.shadow) H.shadow.visible = false;
@@ -103,10 +116,10 @@ const plano = (c, lf, len, ...ps) => { let k = 0; ps.forEach((q, i) => { if (lf 
   camOn(c, a.x, a.z, lerp(h0, h1, sm((lf - t0) / Math.max(1, t1 - t0))), .45); if (!solto) pesAcimaModais(H.g); };
 const entre = (a, b, k = .5) => ({ x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) });
 
-const limpa = () => { [VIVO, PEND, PODRE, CORCA].forEach(b => { b.visible = false; }); [...CARNES, ...PODRES, ...OBRA].forEach(g => { g.visible = false; g.scale.setScalar(1); });
+const limpa = () => { HOOK.visible = true; if (FANTASMA) FANTASMA.visible = OBRAHOOK.visible = false; [VIVO, PEND, PODRE, CORCA, ...FAMILIA].forEach(b => { b.visible = false; }); [...CARNES, ...PODRES, ...OBRA].forEach(g => { g.visible = false; g.scale.setScalar(1); });
   [LAMP, PICAPE, PORTA, MARCAS].forEach(g => { if (g) g.visible = false; }); };
 const so = L => LUGARES.forEach(x => { x.C.G.visible = x === L; });
-const patio = (lz = 'manha', k) => { so(FZ); luzDe(lz, k); };
+const patio = h => { so(FZ); luzHora(h); };
 const pendurado = () => deita(PEND, PENDURADO, 0, 'deer_onhook', .06);
 const carnes = (n, esc = 1) => CARNES.forEach((g, i) => { g.visible = i < n; g.scale.setScalar(esc); });
 const M0 = { x: MESA.getWorldPosition(new THREE.Vector3()).x, z: MESA.getWorldPosition(new THREE.Vector3()).z };
@@ -116,57 +129,72 @@ const CENA_GANCHO = entre(PENDURADO, NO_GANCHO);
 
 // mata: caçador embaixo/à esquerda do quadro, cervo ao fundo à direita (distância de 6 ladrilhos)
 const CACADOR = MATA.at(-.5, 2.8), ALVO = MATA.at(0, -3.2);
+// fêmea e filhotes junto do macho; fogem para o fundo da mata no tiro: [bicho, ponto, rumo da fuga, atraso em quadros, clipes]
+const FOGE = [[FAMILIA[0], MATA.at(1.5, -3.0), [.9, -.45], 2, 'doe'], [FAMILIA[1], MATA.at(1.0, -2.1), [1, -.25], 5, 'fawn'], [FAMILIA[2], MATA.at(2.2, -2.3), [.95, -.3], 8, 'fawn']];
+const familia = (lf, f, tiro) => FOGE.forEach(([g, p, [dx, dz], at, pre], k) => { const t = lf - tiro - at, parado = Math.atan2(k ? -1 : -.6, k === 2 ? -.4 : .5);
+  if (t < 0) { deita(g, p, lf > tiro ? Math.atan2(dx, dz) : parado, pre + (lf > tiro ? '_alert' : k === 1 ? '_idle2' : '_idle'), .02, f + k * 17); return; }
+  const d = Math.min(t / 30 * (k ? 3.6 : 4.2), 14); deita(g, { x: p.x + dx * d, z: p.z + dz * d }, Math.atan2(dx, dz), pre + '_run', .02 + Math.abs(Math.sin(t * .42 + k)) * .09, (t * .9) % Math.max(1, PZ.clipLen(pre + '_run') - 1)); });
 const RY_TIRO = face(CACADOR.x, CACADOR.z, ALVO.x, ALVO.z);
 // estrada: picape atravessada depois da frenagem, corça à frente dela
 const CARRO = ESTP(.2, .8), CAIDA = ESTP(2.4, 2.1), OLHA = ESTP(3.6, 1.5);
 
 const TOMADAS = [
-  // 0 gancho: cervo pendurado no pátio, caçador ao lado com a faca
-  (lf, f, len, c) => { const w = x => na(0, x, len); patio('manha'); pendurado(); atua(lf, f, NO_GANCHO, CAMV, [[w('pra amanhã'), 's_emoteshrug'], [w('metade sumiu'), 's_emoteno']], { faca: true });
+  // 0 gancho: cervo pendurado no pátio, caçador ao lado com a faca (manhã do dia seguinte)
+  (lf, f, len, c) => { const w = x => na(0, x, len); patio(9.2); pendurado(); atua(lf, f, NO_GANCHO, CAMV, [[w('pra amanhã'), 's_emoteshrug'], [w('metade sumiu'), 's_emoteno']], { faca: true });
     plano(c, lf, len, [0, CENA_GANCHO, 6.4, 5.8], [w('Com vinte'), CENA_GANCHO, 5.0, 4.6]); },
-  // 1 mata densa: mira, atira de longe (clarão e fumaça), o cervo cai, ele vai até lá
-  (lf, f, len, c) => { const TIRO = 24; so(MATA); luzDe('mata'); neblina(f, .1, { at: [ALVO.x, 0, ALVO.z], raio: 420 });
+  // 1 mata densa no fim de tarde: o cervo com a fêmea e dois filhotes; tiro, a família foge, ele vai até o macho
+  (lf, f, len, c) => { const TIRO = 30; so(MATA); luzHora(lerp(17.7, 18.35, lf / len));
     if (lf < TIRO + 3) deita(VIVO, ALVO, -Math.PI / 2, 'deer_idle', .02, f); else deita(VIVO, ALVO, -Math.PI / 2, 'deer_death', .02, Math.min((lf - TIRO - 3) * .8, PZ.clipLen('deer_death') - 1 || 30));
-    const q = rota([[CACADOR.x, CACADOR.z], [ALVO.x - .9, ALVO.z + 1.0]], Math.max(0, lf - TIRO - 30) / 30, VEL.s_walk);
+    familia(lf, f, TIRO);
+    const ANDA = TIRO + 62, q = rota([[CACADOR.x, CACADOR.z], [ALVO.x - .7, ALVO.z + 1.2]], Math.max(0, lf - ANDA) / 30, VEL.s_walk * 1.25);
     if (lf < TIRO) ele(CACADOR, RY_TIRO, 's_idleaimrifle', f * .8, { rifle: true });
-    else if (lf < TIRO + 30) ele(CACADOR, RY_TIRO, 's_attackrifle', (lf - TIRO) * .9, { rifle: true, loop: false });
-    else ele(q, q.ry, q.fim ? 's_idle' : 's_walk', lf, { rifle: true });
-    FX.disparo(RIFLE, lf - TIRO, { tiro: 1, luz: 1 }); if (lf >= TIRO && lf < TIRO + 24) puff(CACADOR.x + .5, 1.25, CACADOR.z - .6, lf - TIRO, { n: 8, seed: 3, life: 22, size: .14, rise: .3, color: '#b8b4ac', op: .5 });
-    plano(c, lf, len, [0, entre(CACADOR, ALVO, .5), 14.5, 13.6, true], [TIRO + 26, entre(CACADOR, ALVO, .75), 8.6, 7.0]); },
-  // 2 até 12 h: esquarteja no gancho e a carne vai enchendo a mesa
-  (lf, f, len, c) => { patio('manha'); pendurado(); carnes(Math.min(8, Math.floor(Math.max(0, lf - 6) / 4)));
+    else if (lf < ANDA) ele(CACADOR, RY_TIRO, lf < TIRO + 30 ? 's_attackrifle' : 's_idleaimrifle', lf < TIRO + 30 ? (lf - TIRO) * .9 : f * .8, { rifle: true, loop: lf >= TIRO + 30 });
+    else ele(q, q.ry, q.fim ? 's_idle' : 's_walkrifle', lf, { rifle: true });
+    FX.disparo(RIFLE, lf - TIRO, { tiro: 1, luz: 1 }); if (lf >= TIRO && lf < TIRO + 26) puff(CACADOR.x + .35, 1.3, CACADOR.z - .8, lf - TIRO, { n: 9, seed: 3, life: 24, size: .14, rise: .3, color: '#e0c8b0', op: .5 });
+    // câmeras: 1) geral empurrando para dentro · 2) perto do caçador na mira · 3) corta no bando no tiro e acompanha a fuga · 4) acompanha o caçador até o cervo
+    const corte = (p, h0, h1, t0, t1) => camOn(c, p.x, p.z, lerp(h0, h1, sm((lf - t0) / (t1 - t0))), .45);
+    const FAM = MATA.at(.8, -2.6);
+    if (lf < 16) corte(entre(CACADOR, ALVO, .55), 11.5, 10.4, 0, 16);
+    else if (lf < TIRO + 3) corte(entre(CACADOR, ALVO, .12), 5.6, 4.6, 16, TIRO + 3);
+    else if (lf < ANDA) { const k = sm((lf - TIRO - 8) / 40); corte({ x: FAM.x + 2.4 * k, z: FAM.z - 1.0 * k }, 6.8, 8.6, TIRO + 3, ANDA); }
+    else corte(entre(q, ALVO, .55), 7.6, 5.8, ANDA, len); },
+  // 2 até 12 h: esquarteja no gancho e a carne vai enchendo a mesa; o sol sobe (9 h → 15 h)
+  (lf, f, len, c) => { patio(lerp(9, 15, lf / len)); pendurado(); carnes(Math.min(8, Math.floor(Math.max(0, lf - 6) / 4)));
     ele(NO_GANCHO, NO_GANCHO.ry, 's_making', f * .8, { faca: true }); puff(PENDURADO.x, .9, PENDURADO.z - .2, lf % 20, { n: 2, seed: 5, life: 20, size: .05, rise: -.2, color: '#7a1010', op: .5 });
     plano(c, lf, len, [0, entre(CENA_GANCHO, M0, .4), 7.4, 6.8]); },
-  // 3 passou disso: o dia cai (tarde → noite) com o corpo no gancho; o lampião acende
-  (lf, f, len, c) => { const t = clamp(lf / (len * .55)); if (t < .5) patio(['manha', 'tarde'], t * 2); else patio(['tarde', 'noite'], t * 2 - 1); pendurado(); LAMP.visible = true;
-    PL.intensity = 9 * sm((t - .45) * 3); PL.position.set(LAMP.position.x, .7, LAMP.position.z + .2);
+  // 3 passou disso: o sol cruza o céu, fica laranja e anoitece (15 h → 22 h); o lampião acende
+  (lf, f, len, c) => { const h = lerp(15, 22, clamp(lf / (len * .82))); patio(h); pendurado(); lampiao(h);
     ele(NO_GANCHO, NO_GANCHO.ry, 's_idle', f * .8); plano(c, lf, len, [0, CENA_GANCHO, 6.6, 5.6]); },
-  // 4 26 h: metade dos pedaços some da mesa e o que sobra encolhe
-  (lf, f, len, c) => { const w = x => na(4, x, len); patio('manha'); const m = w('metade dos') + 4, m2 = w('metade da') + 4;
+  // 4 26 h: a noite vira manhã (dia seguinte, 11 h); metade dos pedaços some e o que sobra encolhe
+  (lf, f, len, c) => { const w = x => na(4, x, len); const h = lerp(4, 11, sm(lf / 40)); patio(h); const m = w('metade dos') + 4, m2 = w('metade da') + 4;
     carnes(lf < m ? 8 : 4, 1 - .2 * sm((lf - m2) / 10)); atua(lf, f, NA_MESA, CAMV, [[m2 + 8, 's_emotethumbsdown']]);
     plano(c, lf, len, [0, entre(M0, NA_MESA, .4), 4.8, 4.3]); },
-  // 5 39 h: um terço
-  (lf, f, len, c) => { const w = x => na(5, x, len); patio('tarde'); carnes(lf < w('um terço') ? 4 : 3, .85); atua(lf, f, NA_MESA, CAMV, [[w('um terço') + 6, 's_emoteno']]);
+  // 5 39 h: o segundo dia vai acabando (14 h → 23 h); um terço
+  (lf, f, len, c) => { const w = x => na(5, x, len); const h = lerp(14, 23, clamp(lf / (len * .8))); patio(h); lampiao(h); carnes(lf < w('um terço') ? 4 : 3, .85); atua(lf, f, NA_MESA, CAMV, [[w('um terço') + 6, 's_emoteno']]);
     plano(c, lf, len, [0, entre(M0, NA_MESA, .4), 4.8, 4.3]); },
   // 6 apodreceu: carne podre na mesa, corpo podre no estrado; tapa o nariz
-  (lf, f, len, c) => { patio(['manha', 'tarde'], .5); PODRES.forEach(g => { g.visible = true; }); const p = NA_MESA;
+  (lf, f, len, c) => { patio(12); PODRES.forEach(g => { g.visible = true; }); const p = NA_MESA;
     deita(PODRE, { x: M0.x + .8, z: M0.z - 1.35 }, Math.PI / 4, 'deer_dead', .06); atua(lf, f, p, CAMV, [[6, 's_emotesmellbad']]);
     plano(c, lf, len, [0, entre(M0, p, .9), 6.4, 5.8]); },
   // 7 estrada: marcas de frenagem, picape batida atravessada e a corça na pista
-  (lf, f, len, c) => { const w = x => na(7, x, len); so(EST); luzDe('estrada'); MARCAS.visible = true;
+  (lf, f, len, c) => { const w = x => na(7, x, len); so(EST); luzHora(15.5); MARCAS.visible = true;
     PICAPE.visible = true; PICAPE.position.set(CARRO.x, 0, CARRO.z); PICAPE.rotation.y = Math.PI / 2 - .42; if (PORTA) { PORTA.visible = true; const p = ESTP(.6, 3.2); PORTA.position.set(p.x, .04, p.z); PORTA.rotation.y = .9; }
     deita(CORCA, CAIDA, Math.PI * .8, 'deer_dead', .05); atua(lf, f, OLHA, CAMV, [[w('bem pior') - 4, 's_emoteshrug']]);
     puff(CARRO.x + 1.1, 1.1, CARRO.z + .1, lf % 36, { n: 6, seed: 9, life: 36, size: .2, rise: .5, color: '#8a8a88', op: .35 });
     plano(c, lf, len, [0, entre(ESTP(-3, 1.1), CAIDA, .5), 11.0, 10.0, true], [w('Metade'), entre(CARRO, OLHA, .65), 7.0, 6.4]); },
   // 8 no gancho rende: joinha
-  (lf, f, len, c) => { const w = x => na(8, x, len); patio('manha'); pendurado(); carnes(8); const p = { x: NO_GANCHO.x + .1, z: NO_GANCHO.z + .9 };
+  (lf, f, len, c) => { const w = x => na(8, x, len); patio(10.5); pendurado(); carnes(8); const p = { x: NO_GANCHO.x + .1, z: NO_GANCHO.z + .9 };
     atua(lf, f, p, CAMV, [[w('rende'), 's_thumbsup']]); plano(c, lf, len, [0, CENA_GANCHO, 6.2, 6.4], [w('rende'), entre(CENA_GANCHO, M0, .4), 7.4, 7.0]); },
-  // 9 o gancho: martelando na bancada, com tábuas, pregos e o gancho grande
-  (lf, f, len, c) => { patio('manha'); OBRA.forEach(g => { g.visible = true; }); const p = { x: M0.x + .68, z: M0.z + .1 };
-    ele(p, face(p.x, p.z, M0.x, M0.z), 's_idlehammer_surface', f * .8, { martelo: true });
-    plano(c, lf, len, [0, entre(M0, p, .5), 4.6, 4.2]); },
+  // 9 o gancho é uma CONSTRUÇÃO: fantasma verde no lugar, ele martela (animação "Build" do jogo, 0,8×) e o poste se firma a cada golpe
+  (lf, f, len, c) => { patio(10.5); OBRA.forEach(g => { g.visible = true; }); const PRONTO = Math.round(len * .76), P = PA.ST.gancho;
+    const p = { x: P.x + .1, z: P.z + .62 }, alvo = { x: P.x - .45, z: P.z + .1 };
+    const golpes = Math.floor(clamp((lf - 8) / (PRONTO - 8)) * 6) / 6;
+    HOOK.visible = lf >= PRONTO; FANTASMA.visible = lf < PRONTO; OBRAHOOK.visible = lf < PRONTO && golpes > 0; OBRAHOOK.material.opacity = golpes * .9;
+    if (lf < PRONTO) { ele(p, face(p.x, p.z, alvo.x, alvo.z), 's_hammer', f * .8, { martelo: true }); puff(alvo.x + .15, 1.0, alvo.z + .15, lf % 20, { n: 4, seed: 11, life: 14, size: .05, rise: .1, color: '#c9a878', op: .8 }); }
+    else { atua(lf, f, { x: p.x + .35, z: p.z + .4 }, CAMV, [[PRONTO + 4, 's_thumbsup']]); puff(P.x, .5, P.z, lf - PRONTO, { n: 12, seed: 13, life: 24, size: .18, rise: .5, color: '#cdb48c', op: .6 }); }
+    plano(c, lf, len, [0, entre(P, p, .5), 4.9, 4.4], [PRONTO, entre(P, p, .5), 5.6, 5.8]); },
   // 10 fecho: fim de tarde, cervo no gancho atrás; acena
-  (lf, f, len, c) => { const w = x => na(10, x, len); patio('tarde'); pendurado(); const p = { x: PENDURADO.x + .45, z: PENDURADO.z + .95 };
+  (lf, f, len, c) => { const w = x => na(10, x, len); patio(lerp(16.8, 18.3, lf / len)); pendurado(); const p = { x: PENDURADO.x + .45, z: PENDURADO.z + .95 };
     atua(lf, f, p, CAMV, [[4, 's_emoteyes'], [w('Manda'), 's_emotewavehi']], { faca: true });
     plano(c, lf, len, [0, entre(p, PENDURADO, .4), 6.0, 5.4]); },
 ];
