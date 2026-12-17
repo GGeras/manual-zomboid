@@ -2,6 +2,15 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · bruno (Claude) · EP55 FINAL: voz real do ElevenLabs com as pausas de cena (48,0 s; `audio/n55.tempos.txt`), capa v5 (grupo novo PRAZO, `referencias/capas/finais/ep55.jpg`), roteiro `aprovado` a pedido do Bruno; release em rascunho `ep55-final`.
+- 17/12 · EP55 prévia 7 (Bruno): no gancho entram os modelos do jogo do veado sem couro (Deer_Skinned) e da carcaça desossada, com a carne indo para a bancada; no fecho ele fica sem couro.
+- 17/12 · EP55 prévia 6 (Bruno): veado podre (00:33) reposicionado, deitado de lado em chão livre, sem o poste e a modal por cima.
+- 17/12 · EP55 prévia 5 (Bruno): jogo de câmera com o cenário visto do alto (início, mata, passagem de tempo, estrada, chegada e fecho), perto só na animação.
+- 17/12 · EP55 prévia 4 (Bruno): luz única em todo o vídeo (sprites passam a receber sol, céu e lampião), cercas fechadas nas quinas sem mato por cima, bancadas 3D (itens em cima do tampo).
+- 17/12 (Bruno) EP55, prévia 3: roupa de caçador em 1024 e mangas corrigidas, cabelo de chapéu, rifle com a malha de mão do jogo, mata no fim de tarde com cerva e 2 filhotes fugindo, sol que anda nas passagens de tempo, gancho como construção, chão de terra.
+- 16/12 (Bruno) — EP55 refeito: mata densa e tiro de rifle com traje de caçador, pátio de abate, noite com lampião, estrada com picape batida e frenagem; `vestidoCom` em `extra/zumbis.js`; regra de decupagem pelo catálogo em `canal/qualidade-de-take.md`.
+- 16/12 (Bruno) — EP55 (abate: o relógio do corpo): cena 3D (floresta, fazenda e estrada do Sandbox), modais e voz provisória para a prévia; fala 9 do roteiro ajustada.
+- 2026-12-16 · bruno (Claude) · EP53, EP54 e EP55: roteiros revisados (53 v4, 54 v4 renomeado para tabuas-barra, 55 v1), `canal/revisao-ep53-55.md` e fatos novos do código (barr-custo-tabua, barr-custo-metal, aba-tempo-metade, bat-agua, bat-meses, bat-colheita). Sem cfg nem render.
 - 2026-12-16 · bruno (Claude) · EP52, revisão do Bruno (código e regras; sem novo render, o vídeo da release segue o de antes): sem a faixa no chão, sem vegetação sumindo nos closes e sem as fichas de ícone aproximado; receita lateral com requisitos e ficha lateral (1 + 1 modal) viram kit (`Q.receita`, `Q.ficha`) e regra (`qualidade-de-take.md` §4); `apoiaNoChao` em animacoes.js; folha de takes atualizada; ok do Jose (música, capas CAÇA, armadilhas 3D) informado pelo Bruno.
 - 2026-12-16 · bruno (Claude) · EP52 FINAL: voz real do ElevenLabs (68,3 s) com as pausas de bloco (71,9 s; `audio/n52.tempos.txt`, check_vo OK); capa v5 EP52 (grupo novo CAÇA EP52–54: "PERTO DE CASA / NÃO PEGA", cena 52 em capa3d.js); roteiro `aprovado` a pedido do Bruno. Falta o ok do Jose para a música where_is_everyone, o grupo de capas e os itens do catálogo não aprovados.
 - 2026-12-16 · bruno (Claude) · EP52 v5: textos que vazavam das células ("Na armadilha", "Caixa · por hora") encurtados; filhotes com o clipe próprio (o do coelho adulto esticava a malha), de perfil em volta da coelha.

@@ -8,6 +8,38 @@ Complementa `canal/processo/11-regras-roteiro-e-pipeline.md`, `canal/processo/17
 
 Os 5 erros que mais voltam nas revisões e que este doc existe para barrar: **luz chapada**, **objeto afundado ou flutuando**, **personagem parado ou com gesto sem sentido**, **troca de ação com salto** e **modal simples ou ausente**.
 
+## Decupagem pelo catálogo, ANTES de escrever a cena (Bruno, 16/12, EP55)
+A cena parte do que existe, não do texto. Cada tomada é um **lugar montado com uma ação do jogo**, nunca um canto liso com o personagem parado.
+Antes do primeiro código, escrever no roteiro uma linha por tomada com as 5 colunas (buscar no `catalogo.json` por categoria; reprovar a tomada com coluna vazia):
+
+| coluna | de onde | exemplo (EP55) |
+|---|---|---|
+| lugar | construtor pronto do nicho (`cenarios.js`: `floresta`, `estrada`, `fazenda`+`patioAbate`...) ou mapa do Sandbox; nunca um retângulo de chão | caça: `floresta({densa:true})` + árvores |
+| roupa e item na mão | trajes do jogo (`extra/zumbis.js` `vestidoCom`), malha na mão (`FX.armaNaMao`, `w_*`) | traje de caçador + rifle |
+| ação | clipes `animacao.*` (mira, tiro, esquartejar, martelar em bancada) com a distância real da ação | `s_idleaimrifle` → `s_attackrifle`, alvo a 6 ladrilhos |
+| detalhes que contam a história | veículos destruídos, peças soltas, sprites de chão, marcas, ferramentas e móveis na bancada | picape batida, pneu, porta, frenagem, sangue no chão |
+| luz e efeito | hora, clarão, fumaça, neblina, lampião | tarde → noite dentro da tomada |
+
+Sem nenhum canto repetido por mais de 2 tomadas seguidas sem mudança visível (hora, enquadramento, objetos).
+
+## Regras de cena (Bruno, 16/12, EP55)
+- **Tempo passando = luz do cenário + posição do sol juntas** (sempre): cor do chão, céu, sol, altura e sombra mudam com a hora do jogo; fonte de luz (lampião) acende quando escurece. Nunca só trocar o filtro.
+- **Construção não é item:** gancho e afins aparecem como obra no lugar (fantasma verde, personagem martelando colado na peça com a animação "Build" do jogo, peça se firmando), não montados em bancada.
+- **Chão ao ar livre:** terra, capim e folhas; sem piso de madeira encostado na terra.
+- **Arma na mão:** usar a malha de mão do jogo (`media/models_X/weapons`), nunca o modelo do item caído.
+- **Boné/chapéu:** usar o cabelo "de chapéu" do jogo (`hairStyles.xml`).
+
+### Luz única, cerca e móvel (Bruno, 17/12)
+- **A mesma luz em tudo:** chão, cerca, planta, móvel, item, bicho e personagem reagem ao mesmo sol, céu e lampião. Nunca iluminar um elemento 3D e deixar outro sem. Sprite com material sem luz (`tileLuz`) junto de modelo com luz reprova o take (referência: `umaLuz` em `projeto/ep55.js`).
+- **Cerca fecha:** mourão em toda quina, ponta e batente; nenhum capim ou arbusto encostado desenhado por cima dos trilhos.
+- **Móvel com coisa em cima:** usar o móvel 3D (`m3d: true`); o desenho 2D em pé corta o que está no tampo.
+
+### Câmera: mostrar o lugar (Bruno, 17/12)
+- **Cenário montado aparece.** O episódio começa com o lugar visto do alto e desce até o assunto (depois da abertura padrão, segurar o plano aberto pelo menos 1,5 s).
+- **Plano aberto sempre que não houver o que ilustrar de perto:** passagem de tempo (sol e sombra no lugar todo), deslocamento ("leva pra casa"), lugar novo (mata, estrada) e o fecho (a câmera sobe).
+- **Perto só para a animação ou o exemplo** (esquartejar, carne na bancada, construção, reação).
+- **Movimento contínuo** entre aberto e fechado (`voo` em `projeto/ep55.js`), sem salto de zoom; no plano aberto a câmera não é empurrada pelas modais.
+
 ## 1. Luz — dirige o olhar e dá contraste
 A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. Ela existe para **mostrar onde olhar**. Cena com tudo na mesma claridade é erro, mesmo que esteja "bonita".
 
