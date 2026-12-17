@@ -253,6 +253,20 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 - Sons do jogo trazidos: cavar com a pá, semear e colher. Regar usa `waterSplash` e arrancar usa `bushes1` (o banco não tem amostra com esses nomes).
 - Pá e regador na mão: malha de mão crua do jogo (`add_armas_mao.py`); o item do catálogo vem na posição de chão.
 
+## Tamanho dos objetos (revisão 17/12)
+Regra do jogo: maior lado = malha × `Lcl Scaling` do FBX × `scale` do model × 1,94. Antes os tamanhos eram a olho.
+
+| objeto | antes | agora |
+|---|---|---|
+| batata (mão, bancada, balcão, chão, cesta) | 15 a 30 cm, em pé | 23 cm, deitada |
+| cesta | 62 cm | 50 cm |
+| balde | 42 cm | 34 cm |
+| regador no chão | 50 cm | 92 cm |
+| saco de composto | 60 cm | 50 cm |
+| pá e regador na mão | 51 e 89 cm | iguais (já eram os do jogo) |
+
+Os objetos que vêm do mapa `horta` usam o tamanho do catálogo (fator estimado), menor que o do jogo: não mudei.
+
 ## O que ficou fraco (quadros contra a tabela)
 | tomada | fraco |
 |---|---|

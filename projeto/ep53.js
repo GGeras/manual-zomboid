@@ -49,6 +49,8 @@ const BANCADA = [27, 28].map(i => C.obj('carpentry_02_54', i, 26, { m3d: true })
 const BALCAO = [9, 10].map(i => C.obj('fixtures_counters_01_13', i, 2, { m3d: true }))[1];
 
 // ---------- elenco e itens ----------
+// tamanho do jogo (maior lado, m): malha do FBX × Lcl Scaling dela × scale do model × 1,94 (a escala do personagem). Nunca a olho.
+const TAM = { potato_ground: .228, potato_groundrotten: .228, gardenbasket_ground: .503, bucket_ground: .344, wateringcanground: .919, compostbag: .505 };
 const LUZ = luzDoDia();
 const cx = new THREE.Box3();
 let H = null, BATATA = null, PAZINHA = null, REGADOR = null, TOPO = .75, TAMPO = .8;
@@ -61,24 +63,25 @@ window.__TILES.push((async () => {
   const naMao = me => { PZ.attach(H, 'Bip01_Prop1', me); me.visible = false; return me; };
   PAZINHA = naMao(PZ.propMesh('w_trowel')); REGADOR = naMao(PZ.propMesh('w_wateringcan'));
   { const me = PZ.propMesh('potato_ground'), g = new THREE.Group(), v = new THREE.Vector3(); g.add(me); g.updateMatrixWorld(true); cx.setFromObject(me).getSize(v);
-    g.scale.setScalar(.15 / 1.94 / Math.max(v.x, v.y, v.z)); BATATA = naMao(g); }   // batata em 15 cm (o osso já escala o modelo em 1,94)
-  const novo = (n, m) => { const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n), g = new THREE.Group(); g.add(it);
+    g.scale.setScalar(TAM.potato_ground / 1.94 / Math.max(v.x, v.y, v.z)); BATATA = naMao(g); }   // o osso já escala o modelo em 1,94
+  const novo = n => { const m = TAM[n]; const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n), g = new THREE.Group(); g.add(it);
+    if (n === 'potato_ground') it.rotation.z = Math.PI / 2;   // deitada (a malha vem em pé)
     const v = new THREE.Vector3(); g.updateMatrixWorld(true); cx.setFromObject(it).getSize(v); it.scale.multiplyScalar(m / Math.max(v.x, v.y, v.z, .001));
     g.updateMatrixWorld(true); cx.setFromObject(it); it.position.y -= cx.min.y; it.position.x -= (cx.min.x + cx.max.x) / 2; it.position.z -= (cx.min.z + cx.max.z) / 2; sombras(g); scene.add(g); g.visible = false; return g; };
   const em = (g, p, y, ry = 0) => { g.position.set(p.x, y, p.z); g.rotation.y = ry; return g; };
   await Promise.all(window.__TILES.slice(0, 1)); C.G.updateMatrixWorld(true);
   cx.setFromObject(BANCADA[0]); TOPO = cx.max.y; cx.setFromObject(BALCAO); TAMPO = cx.max.y;
   // T2: a boa e a podre, lado a lado na bancada
-  NA_BANCADA.push(em(novo('potato_ground', .3), P(27.15, 26.2), TOPO, .5), em(novo('potato_groundrotten', .3), P(27.85, 26.2), TOPO, -.3));
+  NA_BANCADA.push(em(novo('potato_ground'), P(27.15, 26.2), TOPO, .5), em(novo('potato_groundrotten'), P(27.85, 26.2), TOPO, -.3));
   // T9: três cruas no balcão
-  [[9.75, 2.1], [10.0, 2.25], [10.25, 2.05]].forEach(([i, j], k) => NO_BALCAO.push(em(novo('potato_ground', .2), P(i, j), TAMPO + .02, k * 1.3)));
+  [[9.75, 2.1], [10.0, 2.25], [10.25, 2.05]].forEach(([i, j], k) => NO_BALCAO.push(em(novo('potato_ground'), P(i, j), TAMPO + .02, k * 1.3)));
   // cesta: T0 e T10 cheia; T8 enchendo até 9
-  OBRA.cesta = em(novo('gardenbasket_ground', .62), P(22.7, 27.35), .012, .3);
-  for (let n = 0; n < 9; n++) { const a = n * 2.4, r = n < 6 ? .13 : .05; NA_CESTA.push(em(novo('potato_ground', .15), { x: OBRA.cesta.position.x + Math.cos(a) * r, z: OBRA.cesta.position.z + Math.sin(a) * r }, n < 6 ? .2 : .29, a)); }
-  OBRA.batataChao = em(novo('potato_ground', .2), P(22.05, 27.5), .03, .8);
-  OBRA.balde = em(novo('bucket_ground', .42), P(22.7, 27.75), .012);
-  OBRA.regador = em(novo('wateringcanground', .5), P(26.0, 25.9), .012, .6);
-  OBRA.composto = em(novo('compostbag', .6), P(25.5, 26.25), .012, -.5);
+  OBRA.cesta = em(novo('gardenbasket_ground'), P(22.7, 27.35), .012, .3);
+  for (let n = 0; n < 9; n++) { const a = n * 2.4, r = n < 6 ? .12 : .06; NA_CESTA.push(em(novo('potato_ground'), { x: OBRA.cesta.position.x + Math.cos(a) * r, z: OBRA.cesta.position.z + Math.sin(a) * r }, n < 6 ? .07 : .15, a)); }
+  OBRA.batataChao = em(novo('potato_ground'), P(22.05, 27.5), .03, .8);
+  OBRA.balde = em(novo('bucket_ground'), P(22.7, 27.75), .012);
+  OBRA.regador = em(novo('wateringcanground'), P(26.0, 25.9), .012, .6);
+  OBRA.composto = em(novo('compostbag'), P(25.5, 26.25), .012, -.5);
   [SB.C.G, H.g, ...NA_BANCADA, ...NO_BALCAO, ...NA_CESTA, ...Object.values(OBRA)].forEach(o => { sombras(o); umaLuz(o); });
 })());
 
