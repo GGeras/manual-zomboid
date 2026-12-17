@@ -26,8 +26,11 @@
 }
 
 /* barra de navegação de baixo no celular (componentes/nav-inferior.tsx): a altura entra aqui para nada ficar por baixo dela */
-:root { --nav-inferior: 0px; }
-@media (max-width: 767px) { :root { --nav-inferior: 3.75rem; } }
+:root { --nav-inferior: 0px; --cabecalho: 4rem; }
+@media (max-width: 767px) { :root { --nav-inferior: 4rem; --cabecalho: 3.5rem; } }
+/* teclado aberto no celular (componentes/teclado.tsx): a barra de baixo sai da frente, como num app */
+html[data-teclado] { --nav-inferior: 0px; }
+html[data-teclado] .nav-inferior { display: none; }
 
 @layer base {
   html { color-scheme: dark; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(5rem + env(safe-area-inset-top)); }
@@ -43,6 +46,12 @@
     text-rendering: optimizeLegibility;
   }
   :focus-visible { outline: 2px solid var(--color-alerta); outline-offset: 3px; border-radius: 4px; }
+  /* toque de app: sem o clarão azul do navegador e sem a espera de 300 ms do duplo toque */
+  a, button, summary, label, [role=button] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  /* celular: o rodapé de site some (os links dele estão no "Mais" do cabeçalho). Fica só na página inicial. */
+  @media (max-width: 767px) { body:not(:has(#abertura)) > footer { display: none; } }
+  /* chat: tela cheia, sem rodapé em nenhum tamanho */
+  body:has(.tela-chat) > footer { display: none; }
   ::selection { background: var(--color-sangue); color: var(--color-noite); }
   img { image-rendering: auto; }
   .pixel { image-rendering: pixelated; }
@@ -200,7 +209,7 @@
 
 #abertura[data-horda] .cena-fundo { opacity: 0; }
 /* altura da abertura: a tela menos o cabeçalho, a barra de baixo do celular e as margens seguras */
-.abertura-altura { height: calc(100svh - 4rem - var(--nav-inferior) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+.abertura-altura { height: calc(100svh - var(--cabecalho) - var(--nav-inferior) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 
 /* ---------- olhos no escuro: aparecem nas margens da página, piscam e somem (componentes/landing/olhos.tsx) ---------- */
 .olhos { position: fixed; z-index: 5; pointer-events: none; display: flex; gap: var(--vao, 10px); opacity: 0; transition: opacity 1.4s ease; filter: drop-shadow(0 0 6px rgba(255, 120, 40, .55)); }
@@ -311,14 +320,67 @@
   box-shadow: 0 6px 18px rgba(0,0,0,.55);
 }
 
-/* ---------- barra de navegação de baixo (celular, componentes/nav-inferior.tsx) ---------- */
+/* ---------- barra de navegação de baixo (celular, componentes/nav-inferior.tsx) ----------
+   Como num app: ícone dentro de uma pílula que acende na aba ativa, rótulo curto embaixo, retorno ao toque. */
 .nav-inferior { position: fixed; inset-inline: 0; bottom: 0; z-index: 45; padding-bottom: env(safe-area-inset-bottom); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
-  background: rgba(17, 17, 17, .94); border-top: 1px solid rgba(255, 255, 255, .08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  background: rgba(12, 12, 14, .92); border-top: 1px solid rgba(255, 255, 255, .07); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
 .nav-inferior ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: var(--nav-inferior); }
-.nav-inferior a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; height: 100%; min-height: 3rem;
-  color: var(--color-apagado); font-size: .66rem; font-weight: 700; letter-spacing: .01em; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: color .15s; }
+.nav-inferior a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .18rem; height: 100%; min-height: 3rem;
+  color: var(--color-apagado); font-size: .68rem; font-weight: 700; letter-spacing: .01em; text-decoration: none; transition: color .15s; }
+.nav-pilula { display: grid; place-items: center; width: 3.5rem; height: 1.95rem; border-radius: 999px; transition: background-color .25s var(--ease-suave), transform .2s var(--ease-snap); }
+.nav-inferior a:active .nav-pilula { transform: scale(.9); }
 .nav-inferior a:hover { color: var(--color-osso); }
-.nav-inferior a[aria-current="page"] { color: var(--color-sangue); }
-.nav-inferior a[aria-current="page"] svg { filter: drop-shadow(0 0 8px rgba(255, 61, 85, .45)); }
+.nav-inferior a[aria-current="page"] { color: var(--color-osso); }
+.nav-inferior a[aria-current="page"] .nav-pilula { background: rgba(255, 61, 85, .16); color: var(--color-sangue); }
 .nav-inferior a:focus-visible { outline-offset: -3px; }
 @media (min-width: 768px) { .nav-inferior { display: none; } }
+
+/* ---------- folha que sobe de baixo (componentes/folha.tsx) e modais no celular ---------- */
+.folha-fundo { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .62);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: fundo-entra .2s ease both; overscroll-behavior: contain; }
+.folha { position: relative; width: 100%; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; outline: none;
+  padding-bottom: calc(.75rem + env(safe-area-inset-bottom)); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+  background: #141417; border: 1px solid var(--color-borda); border-bottom: 0; border-radius: 1.5rem 1.5rem 0 0;
+  box-shadow: 0 -20px 60px -10px rgba(0, 0, 0, .8); animation: folha-sobe .32s var(--ease-suave) both; transition: transform .2s var(--ease-suave); }
+.folha-alca { display: grid; place-items: center; height: 1.6rem; cursor: grab; touch-action: none; }
+.folha-alca i { width: 2.4rem; height: .3rem; border-radius: 99px; background: rgba(255, 255, 255, .22); }
+@media (min-width: 768px) {
+  .folha-fundo { align-items: center; padding: 1.5rem; }
+  .folha-alca { display: none; }
+  .folha { max-width: 26rem; max-height: 80dvh; border-radius: 1.1rem; border-bottom: 1px solid var(--color-borda); padding-bottom: .75rem; animation-name: surgir; }
+}
+@keyframes folha-sobe { from { transform: translateY(100%) } to { transform: none } }
+@keyframes fundo-entra { from { opacity: 0 } to { opacity: 1 } }
+/* modais (componentes/modal.tsx, entrar-modal.tsx: classe folha-dialogo) no celular: viram folha presa embaixo */
+@media (max-width: 767px) {
+  dialog.folha-dialogo { width: 100%; max-width: none; max-height: 94dvh; margin: auto 0 0; border-radius: 1.5rem 1.5rem 0 0; border-bottom: 0;
+    overflow-y: auto; overscroll-behavior: contain; animation: folha-sobe .32s var(--ease-suave) both; }
+  dialog.folha-dialogo > div { border-radius: 1.5rem 1.5rem 0 0; border-bottom: 0; max-height: 94dvh; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
+  dialog.folha-dialogo::before { content: ""; position: absolute; left: 50%; top: .55rem; z-index: 2; width: 2.4rem; height: .3rem; margin-left: -1.2rem; border-radius: 99px; background: rgba(255, 255, 255, .22); }
+}
+
+/* ---------- chat em tela cheia (componentes/comunidade/chat.tsx) ----------
+   Celular: ocupa tudo acima da barra de baixo; com o teclado aberto, cobre a área visível inteira (o próprio
+   chat tem a barra de título). Computador: duas colunas (salas | conversa) na altura da janela. */
+.tela-chat { display: grid; grid-template-columns: minmax(0, 1fr); background: #0e0e10; }
+@media (max-width: 767px) {
+  /* cobre o cabeçalho do site: a barra da sala (voltar, nome, salas) faz o papel dele, como uma tela de conversa de app */
+  .tela-chat { position: fixed; inset-inline: 0; z-index: 55; top: 0; bottom: calc(var(--nav-inferior) + env(safe-area-inset-bottom)); }
+  .chat-topo { padding-top: env(safe-area-inset-top); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  html[data-teclado] .tela-chat { top: var(--vv-top, 0px); bottom: auto; height: var(--vv-h, 100dvh); z-index: 60; }
+  html:has(.tela-chat) { overflow: hidden; overscroll-behavior: none; }
+  .tela-chat .chat-envio { padding-bottom: .5rem; }
+}
+@media (min-width: 768px) {
+  .tela-chat { height: calc(100dvh - var(--cabecalho)); grid-template-columns: 16rem minmax(0, 1fr); max-width: 80rem; margin-inline: auto; border-inline: 1px solid rgba(255, 255, 255, .06); }
+}
+@media (min-width: 1280px) { .tela-chat { grid-template-columns: 17rem minmax(0, 1fr); } }
+.chat-fundo { background-color: #0e0e10; background-image: radial-gradient(rgba(255, 255, 255, .028) 1px, transparent 1px); background-size: 22px 22px; }
+.bolha { position: relative; max-width: min(85%, 36rem); border-radius: 1.15rem; padding: .45rem .75rem .35rem; text-align: left; transition: background-color .15s, transform .12s; }
+.bolha:active { transform: scale(.985); }
+.bolha-outro { background: #1d1d21; border: 1px solid rgba(255, 255, 255, .05); }
+.bolha-minha { background: linear-gradient(180deg, #4a1520, #3a1119); border: 1px solid rgba(255, 61, 85, .22); }
+/* cantos do grupo: a primeira bolha de uma sequência tem o "rabo" do lado de quem falou */
+.bolha-outro.bolha-inicio { border-top-left-radius: .35rem; }
+.bolha-minha.bolha-inicio { border-top-right-radius: .35rem; }
+@media (hover: hover) { .bolha-outro:hover { background: #222227; } .bolha-minha:hover { background: linear-gradient(180deg, #521824, #41131c); } }

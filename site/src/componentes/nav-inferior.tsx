@@ -1,6 +1,7 @@
 'use client'
 // Barra de navegação de baixo, só no celular (como um app): os 5 caminhos principais sempre ao alcance do polegar.
-// Altura em --nav-inferior (globals.css), que também reserva o espaço no fim da página. Some a partir de md (768px).
+// Altura em --nav-inferior (globals.css), que também reserva o espaço no fim da página. Some a partir de md (768px)
+// e enquanto o teclado está aberto (componentes/teclado.tsx). A aba ativa ganha a pílula atrás do ícone.
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -32,7 +33,7 @@ export function NavInferior() {
           return (
             <li key={i.href}>
               <Link href={i.href} aria-current={ativo ? 'page' : undefined}>
-                {i.icone}
+                <span className="nav-pilula">{i.icone}</span>
                 <span className="max-w-full truncate px-0.5">{i.rotulo}</span>
               </Link>
             </li>
