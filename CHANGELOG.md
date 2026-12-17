@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · jose (Claude) · catálogo **Multiverso**: 64 elementos fora do jogo do especial do site (herói de vermelho, marreta, pião, olhos, tela quebrada, caras triste/brava, nuvem, bloco-presente, celular, braço que estica, 18 sons de desenho, 4 memes, 25 falas) em categorias `mv_*` (`projeto/pipeline/multiverso.py`, prévias em `projeto/assets/multiverso/previas`); Central: Catálogo separado em "Catálogo Zomboid" × "Multiverso". Por quê: pedido do Jose (outra estética de vídeo).
 - 2026-12-17 · jose (Claude) · especial do site: revisão de luz (brilho medido por take: mesma luz de fim de tarde em todos, variação só da tela do celular; sem ajuste) e FINAL 1080×1920 60 fps. Por quê: pedido do Jose.
 - 17/12 especial site rascunho 17: megafone (f17) mais alto e saturado; bloco prensado maior e mais perto, cabeça do zumbi maior saindo do topo.
 - 16/12 especial site rascunho 16: bloco do zumbi prensado com a cabeça dele saindo do topo e laço de presente (fitas vermelhas); o bloco inteiro cai do céu junto.

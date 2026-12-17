@@ -22,7 +22,8 @@ RAIZ = os.path.dirname(PROJ)
 SAIDA = os.path.join(PROJ, 'catalogo', 'catalogo.json')
 CLIPS_LOTE = {}   # clipe -> lote (assets/pz/clips), preenchido no gerar
 CATEGORIAS = ('personagem', 'zumbi', 'animal', 'animacao', 'acao', 'efeito', 'cenario', 'textura',
-              'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'vegetacao', 'tela', 'som', 'camera', 'voz', 'ceu', 'filtro')
+              'clima', 'objeto', 'veiculo', 'modelo', 'movel', 'vegetacao', 'tela', 'som', 'camera', 'voz', 'ceu', 'filtro',
+              'mv_personagem', 'mv_efeito', 'mv_animacao', 'mv_som', 'mv_meme', 'mv_fala')   # mv_* = Multiverso (fora do jogo): pipeline/multiverso.py
 STATUS = ('a revisar', 'aprovado', 'corrigir')
 
 
@@ -660,6 +661,7 @@ def inventario():
     vegetacao(add)
     lugares(itens, cen)
     cenas(itens)
+    itens += __import__('multiverso').inventario()   # catálogo Multiverso (17/12): o que não é do jogo, categorias mv_* (pipeline/multiverso.py)
     vistos = set()
     for it in itens:
         assert it['id'] not in vistos, 'id duplicado: ' + it['id']
