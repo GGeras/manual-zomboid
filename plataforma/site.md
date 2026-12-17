@@ -110,7 +110,7 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 | **Quem votou** | só para quem está logado: nomes por tier + "N votos anônimos". Voto anônimo nunca expõe o usuário (nem no banco: a tabela só mostra os próprios votos) |
 | **Comentários** | estilo rede social: comentar, responder (2 níveis), Brabo 👊 |
 | **Sugestões** | qualquer pessoa sugere uma tierlist nova (título + 2 a 30 itens). A sugestão também é votada (tiers + Brabo). Selo "da comunidade, não verificada pelo canal". As mais apoiadas viram oficiais (nomes conferidos antes) |
-| **Placar sempre atual** (17/12) | lista e página da tierlist são lidas na hora (`force-dynamic`). Não voltar para `revalidate`: o cache do OpenNext é só leitura (static-assets, sem R2) e a página ficava presa no último deploy |
+| **Placar sempre atual** (17/12) | home, lista e página da tierlist são lidas na hora (`force-dynamic`). Não voltar para `revalidate`: o cache do OpenNext é só leitura (static-assets, sem R2) e a página ficava presa no último deploy (home e lista mostravam 0 votos) |
 | **Banco** | `site/supabase/migrations/20261125000000_tierlists.sql` (tabelas, RLS, views `tierlist_placar` e `tierlist_votantes`, funções de voto) + `20261214160000_tierlists_v2.sql` (listas oficiais atuais; manter igual a `site/src/lib/tierlist/oficiais.ts`) |
 
 ### v2 (etapa S5) — feita em 14/12 (código + banco)
@@ -145,7 +145,7 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 | **Criar conta** | **no ar (14/12): nome de usuário + e-mail + senha**; entrar = usuário + senha. Discord, Google e link por e-mail seguem interditados | Discord: Client Secret do app `1575043022515609712` no Supabase + redirect `https://uzwfsaclfisywijoqppq.supabase.co/auth/v1/callback`, depois `"discord"` em `comunidade.provedores` | Jose/Bruno |
 | **Esqueci a senha** | não existe ainda (o e-mail real já fica guardado em `public.contatos`) | SMTP próprio (Resend) + página de troca de senha que acha a conta pelo `contatos.email` | Claude + Bruno |
 | Redirect do login | sem conferir | Supabase comunidade > Authentication > URL Configuration: Site URL `https://manualzomboid.site` e `https://manualzomboid.site/comunidade/entrar/callback` | Jose/Bruno |
-| **Migração `20261215160000_seguranca_denuncia_tierlist.sql`** | o site já está pronto para ela. **Até aplicar**, denunciar tierlist/comentário de tierlist mostra erro e resposta em tierlist não avisa no sino | aplicar no projeto da Comunidade (conta do Bruno), depois de o site desta versão estar no ar. Testada com todas as migrações num Postgres local (46 casos). Depois de aplicar: pôr nos termos que apagar a conta apaga também as imagens | Bruno + Claude |
+| Migração `20261215160000_seguranca_denuncia_tierlist.sql` | **aplicada em 17/12** (conferida antes trecho a trecho no banco; termos e privacidade já dizem que apagar a conta apaga as imagens) | conferir no site: denunciar sugestão/comentário de tierlist, aviso no sino de resposta em tierlist, enviar e apagar imagem | Jose/Bruno |
 | Anti-spam (Turnstile) | código pronto no Entrar e no Criar conta; caixa escondida sem a chave | `comunidade.turnstileSiteKey` + Secret no Supabase (configuracao.md §8) | Jose/Bruno |
 | E-mail de contato e idade mínima | linhas tiradas dos termos e da privacidade; contato = botão Denunciar e Discord | `legal.emailContato` e `legal.idadeMinima` (decisão do Jose) | Jose |
 | Imagens no R2 | funcionam pelo Storage do Supabase (a privacidade diz isso) | opcional: bucket R2 + `site.dominioImagens` | Claude + Jose |

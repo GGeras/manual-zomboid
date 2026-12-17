@@ -92,6 +92,12 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
         }
         setProgresso('Publicando…')
         id = await real.criarTopico({ ...campos, imagens: subidas })
+        // retido pelo filtro: a página do tópico ainda não existe para ninguém (dava 404); avisa e fica aqui
+        if (await real.emRevisao('topicos', id).catch(() => false)) {
+          apagarRascunho(RASCUNHO)
+          setEnviando(false); setProgresso(null); setErro(real.AVISO_REVISAO)
+          return
+        }
       } else {
         id = novoId()
         const t: Topico = { id, autor: conta, ...campos, imagens: imagens.map((i) => ({ url: i.previa, alt: i.alt.trim(), w: i.w, h: i.h })), votos: 1, comentarios: 0, fixado: false, travado: false, resolvido: false, criadoEm: new Date().toISOString(), editadoEm: null }
