@@ -1,16 +1,18 @@
 'use client'
-// Sino (site.md §4 v2): respostas no seu tópico, respostas à sua resposta, melhor resposta e menções @usuario.
+// Sino (site.md §4 v2): respostas no seu tópico, respostas à sua resposta, melhor resposta, menções @usuario, reações e recados no perfil.
 // Só no modo real. Atualiza na hora (Supabase Realtime; a RLS só entrega as da própria pessoa).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import type { Notificacao } from '@/lib/comunidade/cliente-real'
+import { useConta } from '@/lib/comunidade/local'
 import { tempoRelativo } from '@/lib/util'
 import { Sino as SinoIcone } from './icones'
 
 const real = () => import('@/lib/comunidade/cliente-real')
-const TEXTO: Record<Exclude<Notificacao['tipo'], 'moderacao'>, string> = { resposta: 'respondeu em', melhor: 'marcou sua resposta como a melhor em', mencao: 'mencionou você em' }
+const TEXTO: Record<Exclude<Notificacao['tipo'], 'moderacao' | 'recado'>, string> = { resposta: 'respondeu em', melhor: 'marcou sua resposta como a melhor em', mencao: 'mencionou você em', reacao: 'reagiu ao seu comentário em' }
 
 export function Sino() {
+  const conta = useConta()
   const [lista, setLista] = useState<Notificacao[]>([])
   const [aberto, setAberto] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -64,6 +66,15 @@ export function Sino() {
                         <strong className="text-alerta">Aviso da moderação</strong>
                         <span className="mt-0.5 block whitespace-pre-line break-words text-osso">{n.texto}</span>
                         <span className="mt-0.5 block text-xs text-apagado">{tempoRelativo(n.criado_em)} · ver as regras</span>
+                      </span>
+                    </Link>
+                  ) : n.tipo === 'recado' ? (
+                    <Link href={conta ? `/comunidade/u/${conta.usuario}#recados` : '/comunidade'} onClick={() => setAberto(false)} className="flex gap-2.5 rounded-lg px-3 py-2.5 text-sm hover:bg-white/5">
+                      <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${n.lida ? 'bg-transparent' : 'bg-sangue'}`} />
+                      <span className="min-w-0">
+                        <span className="text-osso-2"><strong className="text-osso">{n.de ?? 'Alguém'}</strong> deixou um recado no seu perfil</span>
+                        {n.texto && <span className="mt-0.5 block truncate text-osso">“{n.texto}”</span>}
+                        <span className="mt-0.5 block text-xs text-apagado">{tempoRelativo(n.criado_em)}</span>
                       </span>
                     </Link>
                   ) : (
