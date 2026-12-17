@@ -141,5 +141,23 @@
   "aba-gancho-fator",
   "aba-gancho-receita"
  ],
- "roteiro": "Deixou o cervo pra amanhã? Com vinte e seis horas, metade sumiu, e a que sobrou vale metade.\nMatou? O relógio começou.\nAté doze horas, não perde nada.\nPassou disso, cada hora tira um pouco.\nCom vinte e seis, são metade dos pedaços, e cada um com metade da carne.\nCom trinta e nove, um terço. E a chance de corte bom cai junto.\nSe apodreceu, a carne sai podre.\nE o atropelado? Metade dos pedaços, com carne bem pior.\nEntão leva pra casa e pendura no gancho: rende quase cinco vezes mais que no chão.\nO gancho: Carpintaria três, martelo, duas tábuas, dois pregos e um gancho grande.\nEsquarteja no mesmo dia. Manda pra quem deixa a caça pra amanhã."
+ "roteiro": "Deixou o cervo pra amanhã? Com vinte e seis horas, metade sumiu, e a que sobrou vale metade.\nMatou? O relógio começou.\nAté doze horas, não perde nada.\nPassou disso, cada hora tira um pouco.\nCom vinte e seis, são metade dos pedaços, e cada um com metade da carne.\nCom trinta e nove, um terço. E a chance de corte bom cai junto.\nSe apodreceu, a carne sai podre.\nE o atropelado? Metade dos pedaços, com carne bem pior.\nEntão leva pra casa e pendura no gancho: rende quase cinco vezes mais que no chão.\nO gancho: Carpintaria três, martelo, duas tábuas, dois pregos e um gancho grande.\nEsquarteja no mesmo dia. Manda pra quem deixa a caça pra amanhã.",
+ "post": {
+  "titulo": "Deixou o cervo pra amanhã? Metade da caça sumiu",
+  "gancho": "Com 26 horas de morto, o cervo rende metade dos pedaços, e cada um com metade da carne.",
+  "pontos": [
+   "Até 12 horas, não perde nada",
+   "26 h: metade dos pedaços e metade da carne em cada um",
+   "39 h: um terço, e menos chance de corte bom",
+   "Atropelado: metade dos pedaços, com carne bem pior",
+   "No gancho rende quase 5 vezes mais que no chão"
+  ],
+  "pergunta": "Já perdeu caça por deixar pra amanhã?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ }
 }
