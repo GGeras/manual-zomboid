@@ -2,7 +2,7 @@
 ep: 53
 tema: Batata: uma na terra vira até nove
 responsavel: bruno
-status: aprovado
+status: final
 nicho: Horta e plantio
 build: B42.22
 fatos: [sem-proprio, sem-inteiro, sem-uma, agr-mes-batata, bat-meses, agr-fora-do-mes, bat-agua, agr-chuva, agr-mato-dobro, bat-colheita, cons-vegetais]
