@@ -111,7 +111,7 @@ FALAS = [(x['id'], x['t'], x.get('ganho', 0)) for x in PLANO['falas']]
 JANELA = {x['id']: (x.get('de', 0), x.get('ate', 1e9)) for x in PLANO['falas']}   # boca só no trecho de fala (f09b: risadas depois)
 # voz no rádio (f05, f07, f22) e no megafone (f17): filtro de banda estreita, mesmo volume percebido
 RADIO = 'highpass=f=350,lowpass=f=3200,acrusher=bits=10:mix=0.12,volume=3dB'
-VOZFX = {'f05': RADIO, 'f07': RADIO, 'f22': RADIO, 'f17': 'highpass=f=550,lowpass=f=4200,aecho=0.8:0.5:35:0.3,volume=4dB'}
+VOZFX = {'f05': RADIO, 'f07': RADIO, 'f22': RADIO, 'f17': 'highpass=f=450,lowpass=f=3800,acompressor=threshold=-28dB:ratio=8:attack=2:release=80:makeup=8,asoftclip=type=tanh,aecho=0.8:0.5:35:0.25,volume=7dB'}
 # TRILHA em blocos (rascunho 7), só músicas do jogo, cada bloco a -33 LUFS: [arquivo, de (s), até (s), início no arquivo, fade entra, fade sai]
 #  tema do jogo na abertura → silêncio no Chapolin (os áudios do Jose mandam) → ritmo "trabalho" no tour do site → corta na vinheta (preto)
 #  → "maybe we can win this" na briga do século → corta seco no soco (vidro) → tema volta no joinha e no logo
