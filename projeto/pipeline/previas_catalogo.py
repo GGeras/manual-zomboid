@@ -19,7 +19,7 @@ Tipos suportados:
   som.*                        -> .mp3 do som do jogo (ffmpeg, sem render)
   tela.<print>                 -> .jpg do print de referencias/telas-do-jogo (sem render)
   clima.* / acao.* / efeito.*  -> .mp4 montado em catalogo-prev.js (lista IDS de lá)
-  vegetacao.*                  -> .mp4 montado em vegetacao.js (plantio, árvores, páginas do tileset)
+  vegetacao.*                  -> .mp4 montado em vegetacao.js (1 por item: árvore por tamanho, toco, estágio do plantio, desenho do tileset)
   tela.criacao/saude/busca     -> .jpg da tela montada no próprio episódio (render.mjs --still no momento em TELAS)
 """
 import os, re, sys, json, subprocess
@@ -78,7 +78,7 @@ def modo(i):
         return 'video'
     if i['categoria'] in ('objeto', 'veiculo', 'modelo') and ('models.js#' in i['arquivo'] or 'itens/' in i['arquivo'] or 'veiculos/' in i['arquivo']):
         return 'video'
-    if i['categoria'] in ('movel', 'vegetacao') or i['id'].startswith('vegetacao.'):   # vegetacao.*: montado em vegetacao.js (plantio, árvores, páginas do tileset)
+    if i['categoria'] in ('movel', 'vegetacao') or i['id'].startswith('vegetacao.'):   # vegetacao.*: montado em vegetacao.js (1 elemento por item)
         return 'video'
     if i['categoria'] == 'animal':
         return 'video'

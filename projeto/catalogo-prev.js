@@ -523,14 +523,14 @@ export const IDS = {
     'porta_cerca_0', 'porta_cerca_1', 'porta_cerca_4', 'porta_cerca_5', 'porta_cerca_8', 'porta_cerca_9', 'porta_cerca_12', 'porta_cerca_13', 'porta_cerca_16', 'porta_cerca_17', 'porta_cerca_20', 'porta_cerca_21', 'porta_cerca_24', 'porta_cerca_25', 'porta_cerca_28', 'porta_cerca_29', 'porta_cerca_33', 'porta_cerca_34', 'porta_cerca_40', 'porta_cerca_43', 'porta_cerca_49', 'porta_cerca_50', 'porta_cerca_56', 'porta_cerca_59', 'porta_cerca_65', 'porta_cerca_66', 'porta_cerca_72', 'porta_cerca_75', 'porta_cerca_81', 'porta_cerca_82', 'porta_cerca_88', 'porta_cerca_91', 'porta_cerca_97', 'porta_cerca_98', 'porta_cerca_104', 'porta_cerca_107', 'porta_cerca_128', 'porta_cerca_129'],   // portas e portões 3D do jogo (add_portas.py; manter = PZ.PORTAS_3D + cerca_*)   // 09/12: sprites do jogo por família (assets/tiles/familias.js)   // revisão 07/12: casaFora, cercado, house, stream, river e tiles saíram do catálogo (ruído)
   tela: ['moodle', 'item'],   // 09/12: moodles do HUD (moodle.js)
   objeto: ['collector', 'pot', 'bottle', 'tubWater', 'itPlanks', 'itBags', 'arvore', 'ARBUSTO', 'arbustoFruta', 'COLCHAO',
-    'cocho_comida', 'cocho_agua', 'porteira_ferro', 'galinheiro', 'abrigo_animal', 'fogueira', 'lenha_empilhada', 'placa_pare', 'placa_curva', 'poste_rua', 'caixa_correio', 'caixa_correio_azul', 'hidrante', 'cone_transito', 'barril_transito', 'barreira_concreto', 'bueiro', 'faixa_rua'],
+    'cocho_comida', 'cocho_agua', 'porteira_ferro', 'galinheiro', 'abrigo_animal', 'fogueira', 'lenha_empilhada', 'placa_pare', 'placa_curva', 'poste_rua', 'caixa_correio', 'caixa_correio_azul', 'hidrante', 'cone_transito', 'barril_transito', 'barreira_concreto', 'bueiro', 'faixa_rua_1', 'faixa_rua_2', 'faixa_rua_3', 'faixa_rua_4', 'faixa_rua_5', 'faixa_rua_6', 'faixa_rua_7'],
 };
 
 // peças dos lugares novos (15/12): a mesma função que monta o cenário, 1 ou 2 ladrilhos, câmera do jogo.
 // No fim do arquivo de propósito: o código de objeto() entra no hash de outros itens.
 const LUGAR_NOVO = /^cocho_|^porteira_ferro$/;
 function pecaDeLugar(nome) {
-  const C = cena(LX, LZ), p = C.at(0, 0), rua = nome === 'faixa_rua' || nome === 'bueiro';
+  const C = cena(LX, LZ), p = C.at(0, 0), rua = nome.startsWith('faixa_rua') || nome === 'bueiro';
   C.chao(rua ? CEN.PISO.asfalto : CEN.PISO.grama, -4, -4, 4, 4, { seed: 7 });
   const m3 = CEN.PECAS_3D[nome] && CEN.peca3d(C, nome, nome.startsWith('cocho_') ? .5 : 0, 0);   // peça em 3D: gira para mostrar os lados
   if (nome === 'porteira_ferro') CEN.porteiraFerro(C, 0, 0, true);

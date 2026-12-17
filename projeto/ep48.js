@@ -23,10 +23,10 @@ const CENA = await ler('./assets/sandbox/horta.cena.json');
 CENA.objetos = CENA.objetos.filter(o => !/^(personagem|zumbi)\./.test(o.item)); delete CENA.clima;
 // fileira de repolho: 5 quadrados arados para plantar (x 27..31), 2 florescendo (23, 24), 1 podre (25); o resto pronto
 const EST = { 27: 1, 28: 1, 29: 1, 30: 1, 31: 1, 23: 21, 24: 21, 25: 23 };
-CENA.objetos.forEach(o => { if (o.item === 'vegetacao.plantio_Cabbages' && o.z === 23 && EST[o.x]) o.anim = 'vegetation_farming_01_' + EST[o.x]; });
+CENA.objetos.forEach(o => { if (/^vegetacao\.plantio_Cabbages_\d$/.test(o.item) && o.z === 23 && EST[o.x]) o.anim = 'vegetation_farming_01_' + EST[o.x]; });
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const W = (i, j) => ({ x: X0 + .5 + i, z: Z0 + .5 + j });   // ladrilho → mundo (igual ao cena.js)
-const uidDe = (x, z) => CENA.objetos.find(o => o.item === 'vegetacao.plantio_Cabbages' && o.x === x && o.z === z)?.uid;
+const uidDe = (x, z) => CENA.objetos.find(o => /^vegetacao\.plantio_Cabbages_\d$/.test(o.item) && o.x === x && o.z === z)?.uid;
 const malhas = uid => { const l = []; MAPA.C.G.traverse(o => { if (o.userData && o.userData.uid === uid && o.parent === MAPA.C.G) l.push(o); }); return l; };
 // troca de estágio: placa nova com o sprite do jogo no lugar da original (mesma posição); ver(x, est) liga só a do estágio pedido
 const PLANTA = {};

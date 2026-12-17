@@ -80,8 +80,9 @@ function pecaDeCodigo(nome, C, i, j, CN, SETS, VG, o = {}) {
   const k = Math.abs(Math.floor(i) * 73856093 ^ Math.floor(j) * 19349663) >>> 0;
   // revisão 14/12 (Bruno: o catálogo é para a Sandbox): árvores e arbustos em 3D (placas cruzadas com os desenhos do jogo), como no catálogo
   if (nome === 'arvore') return CN.arvore3d(C, i, j, 'verao', k % 2);
-  if (nome.startsWith('arvore_')) { const esp = nome.slice(7);   // espécie do jogo (vegetacao.js); bordo e azevinho: árvore em caixas (XL)
-    return VG.arvoreEspecie(C, i, j, esp, { k: k % 2, d3: true, ...(VG.CAIXAS.has(esp) ? { tam: 'xl' } : {}), ...(o.anim ? { tam: o.anim } : {}) }); }   // o.anim (15/12) = variação da peça: tamanho da árvore
+  if (nome.startsWith('arvore_')) { const m = /^arvore_(\w+?)(?:_(muda|normal|jumbo|xl|xxl))?$/.exec(nome), esp = m[1];   // 17/12: 1 item por espécie e tamanho (arvore_<esp>_<tam>)
+    return VG.arvoreEspecie(C, i, j, esp, { k: k % 2, d3: true, tam: m[2] || o.anim || (VG.CAIXAS.has(esp) ? 'xl' : 'normal') }); }   // sem tamanho no nome (cena antiga): o.anim ou o padrão
+  if (nome.startsWith('toco_')) { const m = /^toco_(\w+)_(\d)$/.exec(nome); return VG.toco(C, i, j, m[1], { k: +m[2] - 1, d3: true }); }   // toco da árvore grande da espécie
   if (nome.startsWith('plantio_')) { const s = spriteVegetal(VG, nome, o.anim); return o.d3 ? VG.cruzadas(C, i, j, [s]) : C.placa(s, i, j, { fz: .3 }); }   // na câmera do jogo, o desenho inteiro de frente
   if (nome.startsWith('veg_') || nome.startsWith('grupo_')) return VG.doGrupo(C, i, j, nome.slice(nome.indexOf('_') + 1), spriteVegetal(VG, nome, o.anim), o.d3);   // em pé (veg_) ou no chão (grupo_: folhas, rachadura, lixo, feno)
   if (nome === 'porteira_ferro') { const r = (o.rot % 4 + 4) % 4; return CN.porteiraFerro(C, o.x + (r === 1), o.z + (r === 2), r % 2 === 0); }   // giro 0 = borda norte, 1 leste, 2 sul, 3 oeste
@@ -142,7 +143,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   const usaCodigo = usaveis.some(i => i.c.como === 'codigo');
   const CN = (cena.lugar || cena.clima || usaCodigo) ? await import('./cenarios.js') : null;
   const SETS = (usaCodigo || cena.clima === 'chuva') ? await import('./sets.js') : null;
-  const VG = usaveis.some(i => i.c.como === 'codigo' && /^(arvore|plantio|veg|grupo)_/.test(i.c.peca)) ? await import('./vegetacao.js') : null;
+  const VG = usaveis.some(i => i.c.como === 'codigo' && /^(arvore|toco|plantio|veg|grupo)_/.test(i.c.peca)) ? await import('./vegetacao.js') : null;
   // lugar pronto (cenarios.js), no meio do terreno: o mesmo código dos episódios, travado
   let lugar = null;
   if (cena.lugar) {
@@ -208,7 +209,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
       const m = C.obj(nome, cx, cz); m.position.y = y; }
     else if (c.como === 'malha') { const g = new THREE.Group(); g.add(malha(c)); por(g, FRENTE.malha); }
     else if (c.como === 'iso') { const g = new THREE.Group(); g.add(PZ.objetoIso(c.nome)); por(g, FRENTE.malha); }
-    else if (c.como === 'codigo') { const antes = C.G.children.length; pecaDeCodigo(c.peca, C, cx, cz, CN, SETS, VG, { ...o, d3: !!take }); C.G.children.slice(antes).forEach(m => { m.position.y += y; if (o.escala) m.scale.multiplyScalar(o.escala); if (m.isGroup) m.rotation.y += giro(o.rot) + gy; m.userData.uid = o.uid; }); }
+    else if (c.como === 'codigo') { const antes = C.G.children.length; pecaDeCodigo(c.peca, C, cx, cz, CN, SETS, VG, { ...o, anim: o.anim || c.sprite, d3: !!take }); C.G.children.slice(antes).forEach(m => { m.position.y += y; if (o.escala) m.scale.multiplyScalar(o.escala); if (m.isGroup) m.rotation.y += giro(o.rot) + gy; m.userData.uid = o.uid; }); }
     else if (c.como === 'roupa') { const g = new THREE.Group(), p = PZ.pecaDeRoupa(c.malha, c.tex); g.add(p); g.updateMatrixWorld(true); p.position.y = -new THREE.Box3().setFromObject(g, true).min.y; por(g, FRENTE.pessoa); }
     else if (c.como === 'porta') por(PZ.porta(c.chave), FRENTE.malha);
     else if (c.como === 'veiculo') por(PZ.vehicle(c.tipo, o.cor || 'vermelho', { ferrugem: o.ferrugem, dano1: o.dano1, dano2: o.dano2, semRodas: o.semRodas }), FRENTE.veiculo);   // 13/12: ferrugem, dano e rodas tiradas (pz.js)   // o.cor (13/12): pintura do carro na cena ('#rrggbb' ou faixa da PALETA_VEICULO)

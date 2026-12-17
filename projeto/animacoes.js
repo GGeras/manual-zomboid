@@ -88,9 +88,9 @@ export async function prepararAbertura() {
     ['objeto.huntingrifle', 21.5, 12.9, { giro: [0, 90, 0] }], ['objeto.deerstag_skull', 23.9, 12.9],
     // a mata fecha em volta e a estrada abandonada passa ao fundo
     ['veiculo.car_pickupburnt', 10.4, 26.2, { w: 2, d: 5, rot: 1, giro: [0, 14, 0] }], ['veiculo.car_smallcar_burnt', 26.8, 26.4, { w: 2, d: 5, giro: [0, -20, 0] }],
-    ['vegetacao.arvore_virginiapine', 15.2, 25.6], ['vegetacao.arvore_canadianhemlock', 17.6, 28.2], ['vegetacao.arvore_americanholly', 11.6, 23.4],
-    ['vegetacao.arvore_riverbirch', 25.2, 19.4], ['vegetacao.arvore_virginiapine', 19.4, 11.2], ['vegetacao.arvore_canadianhemlock', 11.6, 12.6], ['vegetacao.arvore_dogwood', 25.0, 12.0],
-    ['vegetacao.arvore_virginiapine', 20.6, 13.0], ['vegetacao.arvore_canadianhemlock', 23.9, 8.6], ['vegetacao.arvore_virginiapine', 17.4, 9.4], ['vegetacao.arvore_redmaple', 21.6, 7.4],
+    ['vegetacao.arvore_virginiapine_normal', 15.2, 25.6], ['vegetacao.arvore_canadianhemlock_normal', 17.6, 28.2], ['vegetacao.arvore_americanholly_xl', 11.6, 23.4],
+    ['vegetacao.arvore_riverbirch_normal', 25.2, 19.4], ['vegetacao.arvore_virginiapine_normal', 19.4, 11.2], ['vegetacao.arvore_canadianhemlock_normal', 11.6, 12.6], ['vegetacao.arvore_dogwood_normal', 25.0, 12.0],
+    ['vegetacao.arvore_virginiapine_normal', 20.6, 13.0], ['vegetacao.arvore_canadianhemlock_normal', 23.9, 8.6], ['vegetacao.arvore_virginiapine_normal', 17.4, 9.4], ['vegetacao.arvore_redmaple_xl', 21.6, 7.4],
     ['objeto.ARBUSTO', 16.6, 24.4], ['objeto.ARBUSTO', 23.4, 24.8], ['objeto.ARBUSTO', 11.8, 17.4], ['objeto.ARBUSTO', 24.6, 13.4], ['objeto.ARBUSTO', 18.2, 11.6], ['objeto.ARBUSTO', 25.2, 22.6]].forEach(a => obj(...a));
   for (let i = 0; i < 34; i++) { const lado = i % 4, t = _R(i + 60), e = _R(i + 61) * 1.1;   // capim solto nas bordas da clareira (x 11–24, z 12–23), não no meio
     const [x, z] = lado === 0 ? [11 + t * 13, 23.2 + e] : lado === 1 ? [24 + e, 13 + t * 10] : lado === 2 ? [19 + t * 5.5, 11.4 + e] : [19.5 + t * 4.5, 23.2 + e * 1.6];

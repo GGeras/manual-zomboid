@@ -507,7 +507,8 @@ function figura(id: string, anim?: string) {
 // ---------- vegetação: plantio da horta e folhas em pé, o desenho do jogo em placas cruzadas (projeto/vegetacao.js cruzadas, cenarios.js arbusto3d) ----------
 type Vegetacao = { plantio: Record<string, { nome: string; estados: Record<string, string[]> }>; grupos: Record<string, { sprites: [string, string][] }> }
 // grupos em pé = VEG3D de projeto/vegetacao.js (o resto é chão, parede, varal, lixo: não se coloca)
-const RE_VEG = /^assets\/tiles\/vegetacao\.js#(plantio|grupos)\.(\w+)$/
+// 17/12 (1 elemento por item): plantio.<cultura>.<estágio> e grupos.<grupo>.<sprite>; sem o 3º pedaço = item antigo (cultura ou tileset inteiro)
+const RE_VEG = /^assets\/tiles\/vegetacao\.js#(plantio|grupos)\.(\w+)(?:\.([\w&]+))?$/
 const VEG3D = new Set(['f_bushes_1', 'f_bushes_2', 'f_flowerbed_1', 'jardinagem', 'plantio_outros', 'vegetation_foliage_01', 'vegetation_ornamental_01', 'd_plants_1', 'tocos'])
 const ESTADO: Record<string, string> = { saudavel: 'saudável', doente: 'doente', morrendo: 'morrendo', morto: 'morta', pisoteado: 'pisoteada' }
 // tiles.js: 1 px do sprite = K de largura e PX_Y de altura; âncora (w/2, h-32) no chão
@@ -522,10 +523,15 @@ export async function variantesVegetal(arquivo?: string): Promise<[string, strin
   if (m[1] === 'plantio') {
     const P = V.plantio[m[2]]
     if (!P) return []
+    if (m[3]) {   // um estágio: o estado (saudável, doente, morrendo, morta, pisoteada) é a opção do objeto
+      const k = Number(m[3]) - 1
+      return Object.entries(P.estados).flatMap(([e, ss]): [string, string][] => (ss[k] ? [[ss[k], ESTADO[e] ?? e]] : []))
+    }
     const l = Object.entries(P.estados).flatMap(([e, ss]) => ss.map((s, k): [string, string] => [s, `${ESTADO[e] ?? e} · estágio ${k + 1}`]))
     const pad = P.estados.saudavel?.length ? P.estados.saudavel.length - 1 : 0
     return [l[pad], ...l.filter((_, k) => k !== pad)]
   }
+  if (m[3]) return [[m[3], m[3]]]   // um desenho do tileset: sem opção
   return (V.grupos[m[2]]?.sprites ?? []).map(([s], k) => [s, `desenho ${k + 1}`])
 }
 function cruzadaVegetal(arquivo: string, anim?: string) {
@@ -561,12 +567,12 @@ function cruzadaVegetal(arquivo: string, anim?: string) {
 
 /** Portas, objetos parados, roupa/cabelo solto e peças montadas por código (árvores do jogo incluídas): vão assados, sem esqueleto. */
 export const pecaParada = (arquivo?: string) =>
-  /^(assets\/pz\/(portas\.js#porta_|isoobjetos\.js#|models\.js#[MF]_(?!body$))|cenarios\.js#(arvore|ARBUSTO|arbustoFruta|cochoCheio|cocho_\w+|porteira\w+|galinheiro|abrigo_animal|fogueira|lenha_empilhada|placa_pare|placa_curva|poste_rua|caixa_correio|caixa_correio_azul|hidrante|cone_transito|barril_transito|barreira_concreto|bueiro|faixa_rua)$|assets\/tiles\/vegetacao\.js#(arvores\.\w+|grupos\.(d_generic_1|d_floorleaves_1|d_streetcracks_1|d_trash_1|trash_01|vegetation_farm_01|overlay_grime_floor_01|blood_floor))$|sets\.js#(collector|bottle|itPlanks|itBags)$)/.test(arquivo ?? '')
+  /^(assets\/pz\/(portas\.js#porta_|isoobjetos\.js#|models\.js#[MF]_(?!body$))|cenarios\.js#(arvore|ARBUSTO|arbustoFruta|cochoCheio|cocho_\w+|porteira\w+|galinheiro|abrigo_animal|fogueira|lenha_empilhada|placa_pare|placa_curva|poste_rua|caixa_correio|caixa_correio_azul|hidrante|cone_transito|barril_transito|barreira_concreto|bueiro|faixa_rua(_\d)?)$|assets\/tiles\/vegetacao\.js#(arvores\.\w+|grupos\.(d_generic_1|d_floorleaves_1|d_streetcracks_1|d_trash_1|trash_01|vegetation_farm_01|overlay_grime_floor_01|blood_floor)(\.[\w&]+)?)$|sets\.js#(collector|bottle|itPlanks|itBags)$)/.test(arquivo ?? '')
 
 /** Malha do jogo para um item do catálogo; null = marcador. */
 export function modeloDoItem(i: { id: string; categoria: string; arquivo?: string }, anim?: string): Promise<THREE.Object3D | null> {
   if (vegetal(i.arquivo)) return cruzadaVegetal(i.arquivo!, anim)
-  // anim numa peça parada = variação (tamanho da árvore, desenho no chão); sem o arquivo dela, a padrão
+  // anim numa peça parada = variação (cena antiga: tamanho da árvore, desenho no chão); sem o arquivo dela, a padrão. 17/12: cada tamanho e desenho é um item
   if (pecaParada(i.arquivo)) return anim ? figura(`${i.id}@${anim}`).then((m) => m ?? figura(i.id)) : figura(i.id)
   if (i.categoria === 'movel') {
     const s = i.arquivo?.split('#')[1]
