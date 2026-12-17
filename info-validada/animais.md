@@ -1,7 +1,7 @@
 ---
 tema: animais
 status: validado
-atualizado: 2026-11-29
+atualizado: 2026-12-17
 ---
 # Animais — fatos validados (B42)
 
@@ -22,3 +22,4 @@ Só entra aqui fato com **build B42.20+ ou arquivo do jogo** e **fonte**. Mudou 
 | ani-galinheiro-20 | O galinheiro (hutch) abriga 20 animais ("Hutch: 20 animals, 4 nest boxes") | B42.22.2 | pindrop.gg/project-zomboid/animals (alojamento de galinha e peru) | 29 |
 | ani-agua-botao-direito | Água no cocho: botão direito no cocho e escolher a opção de adicionar água; cocho leva comida OU água, nunca os dois | B42.22.2 | pindrop.gg/project-zomboid/animals ("right click the trough, and select 'Add Water'"; "Troughs can only contain food or water, not both"); nome PT-BR da opção NÃO confirmado: não citar | 29 |
 | ani-ovelha-cria | Ovelha só cruza de setembro a fevereiro | B42.22.2 | pindrop.gg/project-zomboid/animals/sheep ("Mating season is September to February") | 29 |
+| cocho-podre | Os animais não comem comida podre do cocho | B42.22 | arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar BaseAnimalBehavior.canEatFromTrough + AnimalData.canEatFromTrough + ItemContainer.getAllFoodsForAnimals | 56 |
