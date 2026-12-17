@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · bruno (Claude) · EP53: tabela de tomadas aprovada pelo Bruno.
 - 2026-12-17 · bruno (Claude) · EP53 roteiro v5: decupagem em 11 tomadas, texto corrigido pelo código do jogo (batata inteira; mato dobra o estrago sempre), arar antes de semear, cozinha da própria horta.
 - 2026-12-17 · bruno (Claude) · EP55: tabela de tomadas aprovada pelo Bruno.
 - 2026-12-17 · bruno (Claude) · Decupagem antes da cena: regras R1–R12 e portões (`canal/qualidade-de-take.md`), modelo para copiar (`canal/modelo-roteiro.md`), avisos no `validar.py`, EP55 decupado em 11 tomadas; `fecharCercas`, `luzDoDia`, `sombras` e `umaLuz` em `cenarios.js` (quadros do EP55 idênticos).

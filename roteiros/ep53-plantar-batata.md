@@ -10,7 +10,7 @@ luz: o relógio do jogo (sol, cor e sombra juntos), de 8 h a 18 h; lampião apag
 acao: arar (s_dig_trowel), semear abaixado (s_lootlow) e regar (s_water_waterincan)
 destaque: nível A em T0 (1 batata → até 9, verde) e T9 (280 dias, verde)
 variacoes: objeto.potato_groundrotten, vegetacao.plantio_Potatoes, objeto.gardenbasket_ground, animal.hen
-tomadas: aguardando ok do Bruno
+tomadas: aprovadas 17/12 (Bruno)
 ---
 
 # EP53 — Batata · ROTEIRO v5 (rascunho, 17/12/2026: decupagem pelas regras R1–R12)
