@@ -177,6 +177,14 @@ export const PECAS_JOGO = {
   cone_transito: ['pe', ['street_decoration_01_26']], barril_transito: ['pe', ['street_decoration_01_27']], barreira_concreto: ['caixa', ['street_decoration_01_28']], bueiro: ['chao', ['street_decoration_01_15']],
   faixa_rua: ['chao', ['street_trafficlines_01_26', 'street_trafficlines_01_30', 'street_trafficlines_01_14', 'street_trafficlines_01_8', 'street_trafficlines_01_0', 'street_trafficlines_01_49', 'street_trafficlines_01_34']],   // variação: 0/1 amarela em x, 2 branca em x, 3/4 branca em z (vaga), 5/6 branca grossa em x
 };
+// peças em 3D com o desenho do jogo (Jose, 16/12): nome -> chave no assets/tiles/moveis3d.json (pipeline/pz/moveis3d.py, família 'rua').
+// (i, j) = centro da peça (cocho: o meio dos 2 ladrilhos, deitado em x)
+export const PECAS_3D = {
+  caixa_correio: 'street_decoration_01_18', caixa_correio_azul: 'street_decoration_01_8', cone_transito: 'street_decoration_01_26',
+  barril_transito: 'street_decoration_01_27', barreira_concreto: 'street_decoration_01_28', bueiro: 'street_decoration_01_15',
+  cocho_comida: 'cocho_comida', cocho_agua: 'cocho_agua',
+};
+export function peca3d(C, nome, i, j) { return C.peca3d(PECAS_3D[nome], i, j); }
 export function pecaDoJogo(C, nome, i, j, o = {}) {
   const [tipo, l] = PECAS_JOGO[nome], n = l[(o.v || 0) % l.length];
   if (tipo === 'chao') { C.chao([n], 0, 0, 0, 0, { y: .03 }); const m = C.G.children[C.G.children.length - 1]; m.position.set(i, 0, j); return m; }

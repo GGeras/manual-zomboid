@@ -2,7 +2,7 @@
 import mapa from './grupos.json'
 import { combina, nomeCurto } from './catalogo'
 
-export const ORDEM = ['Móveis', 'Construção', 'Natureza', 'Comida e bebida', 'Ferramentas e materiais', 'Armas', 'Casa e pessoal', 'Veículos', 'Animais', 'Pessoas', 'Outros']
+export const ORDEM = ['Móveis', 'Construção', 'Rua', 'Natureza', 'Comida e bebida', 'Ferramentas e materiais', 'Armas', 'Casa e pessoal', 'Veículos', 'Animais', 'Pessoas', 'Outros']
 const MAPA = mapa as unknown as Record<string, [string, string]>
 
 type Item = { id: string; nome: string; categoria: string; arquivo?: string }
