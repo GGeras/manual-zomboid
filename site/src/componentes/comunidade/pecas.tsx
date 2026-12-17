@@ -80,7 +80,7 @@ export function Tempo({ iso, className }: { iso: string; className?: string }) {
 }
 
 const MOTIVOS = ['Spam ou propaganda', 'Ofensa ou assédio', 'Conteúdo impróprio ou ilegal', 'Informação errada de propósito', 'Outro']
-/** alvo: t:, c:, m:, tl:, tc: ou r: (recado). Só marca "Denunciado" depois que o banco aceitou. */
+/** alvo: t:, c:, m:, tl:, tc:, r: (recado) ou j: (cadastro do Jogar junto). Só marca "Denunciado" depois que o banco aceitou. */
 export function Denunciar({ alvo }: { alvo: string }) {
   const conta = useConta()
   const ja = useLocal((e) => Boolean(e.denuncias[alvo]), false)

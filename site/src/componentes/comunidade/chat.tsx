@@ -19,6 +19,9 @@ import { MAX_CHAT, SALAS, type Sala } from '@/lib/comunidade/chat-salas'
 
 const EntrarModal = dynamic(() => import('../entrar-modal').then((m) => m.EntrarModal), { ssr: false })
 const api = () => import('@/lib/comunidade/chat')
+// sala Jogar junto: chamar pra jogar agora e a lista de quem procura parceiro (só carregam nessa sala)
+const ChamadosAgora = dynamic(() => import('./jogar-chamados').then((m) => m.ChamadosAgora), { ssr: false })
+const Parceiros = dynamic(() => import('./jogar-parceiros').then((m) => m.Parceiros), { ssr: false })
 
 export function Chat({ sala }: { sala: Sala }) {
   const conta = useConta()
@@ -36,6 +39,7 @@ export function Chat({ sala }: { sala: Sala }) {
   const [novasAbaixo, setNovasAbaixo] = useState(0)
   const [entrar, setEntrar] = useState(false)
   const [ajustes, setAjustes] = useState<AjustesPublicos | null>(null)
+  const [avisoJogar, setAvisoJogar] = useState(0) // chamado novo chegou pelo chat: a faixa "Jogar agora" lê de novo
   const caixa = useRef<HTMLDivElement>(null)
   const campo = useRef<HTMLTextAreaElement>(null)
   const colado = useRef(true) // a pessoa está no fim da conversa?
@@ -61,6 +65,7 @@ export function Chat({ sala }: { sala: Sala }) {
           // chega fora de ordem quando a foto do autor ainda está sendo buscada: ordena pelo id. Corta o começo só se a pessoa está no fim
           setLista((l) => (l && !l.some((x) => x.id === m.id) ? ((n) => (colado.current ? n.slice(-400) : n))([...l, m].sort((a, b) => a.id - b.id)) : l))
           if (!colado.current) setNovasAbaixo((n) => n + 1)
+          if (m.texto.startsWith('🎮 Bora jogar agora!')) setAvisoJogar((n) => n + 1)
         },
         removida: (id) => setLista((l) => l?.filter((x) => x.id !== id) ?? l),
         presentes: setPresentes,
@@ -162,6 +167,8 @@ export function Chat({ sala }: { sala: Sala }) {
         ))}
       </nav>
 
+      {sala === 'jogar-junto' && comunidadeAtiva && <ChamadosAgora aviso={avisoJogar} />}
+
       <section aria-label={`Mensagens da sala ${info.nome}`} className="relative mt-4 overflow-hidden rounded-2xl border border-borda bg-chao">
         <div ref={caixa} onScroll={rolou} className="h-[max(15rem,calc(100dvh-var(--nav-inferior)-env(safe-area-inset-bottom)-27rem))] overflow-y-auto sm:h-[min(62dvh,40rem)] overscroll-contain px-2 py-3 sm:px-4">
           {!comunidadeAtiva && <Centro>O chat abre junto com a Comunidade.</Centro>}
@@ -215,6 +222,7 @@ export function Chat({ sala }: { sala: Sala }) {
           <p role="status" className="mt-2 px-2 text-sm text-alerta empty:hidden">{aviso}</p>
         </form>
       )}
+      {sala === 'jogar-junto' && comunidadeAtiva && <Parceiros />}
       <p className="mt-6 text-xs leading-relaxed text-apagado">O chat é público: tudo que você escreve aqui qualquer pessoa lê. Não passe dados pessoais (telefone, endereço, senha). Sem mensagem privada por enquanto.</p>
       {entrar && <EntrarModal fechar={() => setEntrar(false)} motivo="Para falar no chat, entre ou crie sua conta." />}
     </div>

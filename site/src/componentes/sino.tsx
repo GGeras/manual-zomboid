@@ -1,5 +1,5 @@
 'use client'
-// Sino (site.md §4 v2): respostas no seu tópico, respostas à sua resposta, melhor resposta, menções @usuario, reações (comentários e chat) e recados no perfil.
+// Sino (site.md §4 v2): respostas no seu tópico, respostas à sua resposta, melhor resposta, menções @usuario, reações (comentários e chat), recados no perfil e Jogar junto (topou seu chamado / chamou pelo cadastro).
 // Só no modo real. Atualiza na hora (Supabase Realtime; a RLS só entrega as da própria pessoa).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -9,7 +9,7 @@ import { tempoRelativo } from '@/lib/util'
 import { Sino as SinoIcone } from './icones'
 
 const real = () => import('@/lib/comunidade/cliente-real')
-const TEXTO: Record<Exclude<Notificacao['tipo'], 'moderacao' | 'recado'>, string> = { resposta: 'respondeu em', melhor: 'marcou sua resposta como a melhor em', mencao: 'mencionou você em', reacao: 'reagiu ao seu comentário em' }
+const TEXTO: Record<Exclude<Notificacao['tipo'], 'moderacao' | 'recado' | 'jogar'>, string> = { resposta: 'respondeu em', melhor: 'marcou sua resposta como a melhor em', mencao: 'mencionou você em', reacao: 'reagiu ao seu comentário em' }
 
 export function Sino() {
   const conta = useConta()
@@ -75,6 +75,14 @@ export function Sino() {
                         <span className="text-osso-2"><strong className="text-osso">{n.de ?? 'Alguém'}</strong> reagiu à sua mensagem no chat</span>
                         {n.texto && <span className="mt-0.5 block truncate text-osso">“{n.texto}”</span>}
                         <span className="mt-0.5 block text-xs text-apagado">{tempoRelativo(n.criado_em)}</span>
+                      </span>
+                    </Link>
+                  ) : n.tipo === 'jogar' ? (
+                    <Link href="/comunidade/chat?sala=jogar-junto" onClick={() => setAberto(false)} className="flex gap-2.5 rounded-lg px-3 py-2.5 text-sm hover:bg-white/5">
+                      <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${n.lida ? 'bg-transparent' : 'bg-vivo'}`} />
+                      <span className="min-w-0">
+                        <span className="text-osso-2">🎮 <strong className="text-osso">{n.de ?? 'Alguém'}</strong> {n.texto ?? 'quer jogar com você'}</span>
+                        <span className="mt-0.5 block text-xs text-apagado">{tempoRelativo(n.criado_em)} · abrir Jogar junto</span>
                       </span>
                     </Link>
                   ) : n.tipo === 'recado' ? (
