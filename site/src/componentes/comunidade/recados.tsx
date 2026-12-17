@@ -10,7 +10,7 @@ import type { Mural, Recado } from '@/lib/comunidade/cliente-real'
 import { rpcPublico } from '@/lib/medidor'
 import { Avatar } from '../avatar'
 import { Denunciar, Tempo } from './pecas'
-import { SeloDia1 } from './selo-dia1'
+import { TagsAutor } from './tags-autor'
 
 const EntrarModal = dynamic(() => import('../entrar-modal').then((m) => m.EntrarModal), { ssr: false })
 const real = () => import('@/lib/comunidade/cliente-real')
@@ -109,7 +109,7 @@ export function Recados({ usuario }: { usuario: string }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[.8rem] text-apagado">
                     <Link href={`/comunidade/u/${r.autor.usuario}`} className="font-bold text-osso hover:underline">{r.autor.usuario}</Link>
-                    <SeloDia1 n={r.autor.pioneiro} />
+                    <TagsAutor usuario={r.autor.usuario} n={r.autor.pioneiro} />
                     {r.autor.papel !== 'usuario' && <span className="rounded bg-vivo/15 px-1 font-mono text-[.7rem] font-extrabold uppercase text-vivo">{r.autor.papel === 'admin' ? 'canal' : 'mod'}</span>}
                     <span aria-hidden>·</span><Tempo iso={r.criado_em} />
                     {r.estado === 'revisao' && <span className="rounded bg-alerta/15 px-1 font-mono text-[.7rem] font-extrabold uppercase text-alerta">em revisão</span>}
