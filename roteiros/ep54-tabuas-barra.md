@@ -218,7 +218,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | transição | passagem: ergue a chapa até a janela | da mão para a parede |
 | duração | ≈ 4,5 s | estimada; a voz define |
 | som | `som.jogo_b42_object_barricade_metal_place_01_ogg`* | a chapa assenta |
-| modal | A · bloco VIDA DE CADA UMA: 1.000 · 3.000 · 4.000 · 5.000 (verde), selo 1 CHAPA | fecha o ranking |
+| modal | A · cartão grande VIDA DE CADA UMA: 1.000 · 3.000 · 4.000 · 5.000 + CHAPA: 5× UMA TÁBUA; segura 2,6 s depois da fala | fecha o ranking |
 | fato | barr-resistencia, barr-custo-metal | 5.000 com 1 chapa |
 
 ### T10 · o preço da vista

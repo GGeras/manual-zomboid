@@ -101,13 +101,26 @@ const na = (k, frag, len) => { const E = window.EP, t = window.TXT[k], i = t.ind
   return E.PAL[k] && E.PAL[k][w] != null ? E.PAL[k][w] * 30 : len * i / t.length * .75; };
 let QUEM = null;
 const ele = (p, ry, clip, f, o = {}) => { S.g.visible = false; const h = o.solda ? HS : H; QUEM = h; h.g.visible = true; (o.solda ? H : HS).g.visible = false;
+  h.posClip = o.deitada ? () => dobra(h, ry) : null;
   pose(h, { x: p.x, z: p.z, ry, clip: [clip, f, o.loop !== false, undefined, o.mix] }); PZ.apoiar(h, 0); if (h.shadow) h.shadow.visible = false;
   MARTELO.visible = !!o.martelo; TABUA_MAO.visible = !!o.tabua; if (o.tabua) { TABUA_MAO.matrixAutoUpdate = true; if (o.deitada) deitaTabua(h, ry); } MACARICO.visible = !!o.macarico; HASTE_MAO.visible = !!o.haste; CHAPA_MAO.visible = !!o.chapa; if (o.chapa) levaChapa(h, ry); };
 // tábua deitada na mão: comprimento na horizontal (para onde o corpo olha), face larga para cima, segura pelo meio
-const deitaTabua = (h, ry) => { h.g.updateMatrixWorld(true); const osso = TABUA_MAO.parent, q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry + Math.PI);
-  const esc = new THREE.Vector3(1, 1, 1).multiplyScalar(1.05 / 1.079), mao = new THREE.Vector3().setFromMatrixPosition((h.pz.bones.Bip01_L_Hand || osso).matrixWorld);
-  const pos = mao.sub(new THREE.Vector3(0, 0, -.54).multiply(esc).applyQuaternion(q));
+const deitaTabua = (h, ry) => { h.g.updateMatrixWorld(true); const osso = TABUA_MAO.parent, { P3, frente, fora } = eixos(h, ry);
+  const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry + Math.PI), esc = new THREE.Vector3(1, 1, 1).multiplyScalar(1.05 / 1.079);
+  const meio = P3('Bip01_L_Hand').addScaledVector(fora, .02).addScaledVector(frente, .2); meio.y -= .045;
+  const pos = meio.sub(new THREE.Vector3(0, 0, -.54).multiply(esc).applyQuaternion(q));
   TABUA_MAO.matrixAutoUpdate = false; TABUA_MAO.matrix.copy(osso.matrixWorld).invert().multiply(new THREE.Matrix4().compose(pos, q, esc)); TABUA_MAO.matrixWorldNeedsUpdate = true; };
+// lado de fora do braço da tábua (horizontal, perpendicular ao corpo)
+const eixos = (h, ry) => { const B = h.pz.bones, P3 = n => new THREE.Vector3().setFromMatrixPosition(B[n].matrixWorld);
+  const frente = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)), fora = P3('Bip01_L_UpperArm').sub(P3('Bip01_Spine1')).setY(0); fora.addScaledVector(frente, -fora.dot(frente)).normalize(); return { P3, frente, fora }; };
+const dobra = (h, ry) => { h.g.updateMatrixWorld(true); const { P3, frente, fora } = eixos(h, ry);
+  const braco = P3('Bip01_L_Forearm').sub(P3('Bip01_L_UpperArm')); giraOsso(h, 'Bip01_L_UpperArm', braco, braco.clone().normalize().addScaledVector(fora, .3));
+  giraOsso(h, 'Bip01_L_Forearm', P3('Bip01_L_Hand').sub(P3('Bip01_L_Forearm')), frente.clone().addScaledVector(fora, .28).setY(.16)); };
+// antebraço da mão da tábua dobrado para a frente e o braço um pouco aberto: a tábua vai apoiada na mão, sem atravessar o corpo
+const giraOsso = (h, nome, de, para) => { const B = h.pz.bones[nome]; h.g.updateMatrixWorld(true);
+  const c = new THREE.Vector3().setFromMatrixPosition(B.matrixWorld), q = new THREE.Quaternion().setFromUnitVectors(de.clone().normalize(), para.clone().normalize());
+  const R = new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).multiply(new THREE.Matrix4().makeRotationFromQuaternion(q)).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z));
+  new THREE.Matrix4().copy(B.parent.matrixWorld).invert().multiply(R).multiply(B.matrixWorld).decompose(B.position, B.quaternion, B.scale); h.g.updateMatrixWorld(true); };
 // chapa carregada em pé ao lado do corpo (do lado da câmera), comprida no sentido do passo, segura pela borda de cima. Placa de 0,9 × 0,55 m
 const levaChapa = (h, ry) => { h.g.updateMatrixWorld(true); const osso = CHAPA_MAO.parent, B = h.pz.bones, pos = n => new THREE.Vector3().setFromMatrixPosition(B[n].matrixWorld);
   const lado = pos('Bip01_L_UpperArm').x + pos('Bip01_L_UpperArm').z > pos('Bip01_R_UpperArm').x + pos('Bip01_R_UpperArm').z ? 'L' : 'R';
@@ -149,7 +162,7 @@ const TOMADAS = [
     voo(c, lf, [[0, JAN(JA), 6.4, 1], [len, JAN(JA), 5.9, 1]]); },
   // T2 o que a tábua pede: martelo e tábua na mão, pregos na mesa
   (lf, f, len, c) => { BARRA.visible = true; mostra('pregos', 'caixa', 'marreta', 'martelo2'); const p = P(1.35, .7);
-    ele(p, CAMV + .8, 's_idle', f * .8, { martelo: true, tabua: true, deitada: true }); voo(c, lf, [[0, P(0.95, .1), 6.2, 1], [len, P(0.95, .1), 5.7, 1]]); },
+    ele(p, CAMV + .45, 's_idle', f * .8, { martelo: true, tabua: true, deitada: true }); voo(c, lf, [[0, P(0.95, .1), 6.2, 1], [len, P(0.95, .1), 5.7, 1]]); },
   // T3 prega as quatro: cada martelada fecha um pedaço
   (lf, f, len, c) => { BARRA.visible = true; mostra('pregos', 'caixa'); const n = Math.min(4, Math.floor(clamp((lf - 8) / (len * .72)) * 4.001)); tabuas(n);
     const p = NA_JANELA(JA); ele(p, p.ry, 's_hammer', f * .8, { martelo: true, tabua: n < 4 });
@@ -179,7 +192,7 @@ const TOMADAS = [
     const p = NA_JANELA(JC);
     if (lf < firma + 8) { ele(p, p.ry, 's_blowtorch', f * .8, { solda: true, macarico: true }); if (lf > 4) { faisca(JC, lf); chama(HS, f); } }
     else atua(lf, f, p, CAMV, [[firma + 8, 's_emoteclap']], { solda: true, macarico: true });
-    voo(c, lf, [[0, JAN(JC), 6.3, 1], [len, JAN(JC), 5.8, 1]]); },
+    voo(c, lf, [[0, P(JC + .55, -.02), 6.5, 1], [len, P(JC + .55, -.02), 6.1, 1]]); },
   // T10 o porém: as três janelas, do alto, de frente para a câmera
   (lf, f, len, c) => { const w = x => na(10, x, len); tabuas(3); BARRA.visible = true; CHAPA.visible = true; [JA, JB, JC].forEach((j, k) => zumbi(k, j, f + k * 7));
     atua(lf, f, P(3.4, 1.0), CAMV, [[w('tapa'), 's_emoteundecided']]); voo(c, lf, [[0, P(3.1, -.3), 9.0, 1], [len, P(3.1, -.3), 8.4, 1]]); },
