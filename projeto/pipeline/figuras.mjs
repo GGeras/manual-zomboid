@@ -1,5 +1,6 @@
 // Gera out/figuras/<id>.json (animais, zumbis e personagem com pele) e out/figuras/anim/<esqueleto>/<clipe>.json para a Sandbox. Rodar em projeto/:
 //   node pipeline/figuras.mjs [id ...]      depois: python ../plataforma/scripts/sandbox_modelos.py (sobe)
+//   usa o Chrome do PC: set PZ_CHROME=C:\Program Files\Google\Chrome\Application\chrome.exe (o .bat já define; o Chromium do Playwright não abre em todo Windows)
 import { createRequire } from 'node:module'; const { chromium } = (() => { const r = createRequire(import.meta.url); try { return r('playwright'); } catch { return r('playwright-core'); } })();
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
 // variações usadas nos lugares prontos (anim de peça parada): id@variação
