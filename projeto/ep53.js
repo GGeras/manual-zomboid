@@ -30,11 +30,13 @@ cena.objetos = cena.objetos.filter(o => !/^(personagem|zumbi)\./.test(o.item)
   && !(o.item === 'movel.carpentry_02_54') && !(o.item === 'movel.fixtures_counters_01_13' && (o.x === 9 || o.x === 10)));
 for (const [it, x, z, nx, nz] of MUDA_BICHO) { const o = cena.objetos.find(o => o.item === it && perto(o, x, z)); if (o) { o.x = nx; o.z = nz; } }
 const SB = await montarSandbox(cena, CAT, { x: 500, z: 500 }), C = SB.C;
-// objetos do mapa no tamanho do jogo (R5): o lote do catálogo vem menor; maior lado do jogo = assets/pz/tamanho_jogo.json (pipeline/pz/tamanho_jogo.py)
+// potes da cozinha no meio do tampo do balcão (tampo .864, fundo 1,55 a 2,15)
+for (const o of cena.objetos) if (o.item.startsWith('objeto.jarfood')) { o.y = .864; o.z = o.z - .14; }
+// objetos do mapa no tamanho do jogo (R5): maior lado do jogo = assets/pz/tamanho_jogo.json (pipeline/pz/tamanho_jogo.py)
 const TAM = await ler('./assets/pz/tamanho_jogo.json');
 const lado = m => Math.max(...[0, 1, 2].map(i => { let a = 1e9, b = -1e9; for (let j = i; j < m.pos.length; j += 3) { a = Math.min(a, m.pos[j]); b = Math.max(b, m.pos[j]); } return b - a; }));
 for (const o of cena.objetos) { const c = CAT[o.item]?.cena, t = TAM[o.item.slice(7)], m = c?.como === 'malha' && PZ.MODELS.mesh[c.malha];
-  if (o.item.startsWith('objeto.') && t && m) C.G.children.filter(g => g.userData.uid === o.uid).forEach(g => g.scale.multiplyScalar(t / lado(m))); }
+  if (o.item.startsWith('objeto.') && t && m) C.G.children.filter(g => g.userData.uid === o.uid).forEach(g => g.scale.multiplyScalar(t / (lado(m) * 1.94))); }   // a malha entra na cena em 1,94 (itemModel)
 const P = (i, j) => ({ x: 500.5 + i, z: 500.5 + j });   // ladrilho (i, j) do mapa no mundo
 C.chao(PISOS.grama, 0, -8, 24, -1);   // grama além da borda norte: sem canto preto na cozinha
 
@@ -76,7 +78,7 @@ window.__TILES.push((async () => {
   // T2: a boa e a podre, lado a lado na bancada
   NA_BANCADA.push(em(novo('potato_ground'), P(27.15, 26.2), TOPO, .5), em(novo('potato_groundrotten'), P(27.85, 26.2), TOPO, -.3));
   // T9: três cruas no balcão
-  [[9.75, 2.1], [10.0, 2.25], [10.25, 2.05]].forEach(([i, j], k) => NO_BALCAO.push(em(novo('potato_ground'), P(i, j), TAMPO + .02, k * 1.3)));
+  [[9.78, 1.82], [10.0, 1.9], [10.22, 1.8]].forEach(([i, j], k) => NO_BALCAO.push(em(novo('potato_ground'), P(i, j), TAMPO, k * 1.3)));
   // cesta: T0 e T10 cheia; T8 enchendo até 9
   OBRA.cesta = em(novo('gardenbasket_ground'), P(22.7, 27.35), .012, .3);
   for (let n = 0; n < 9; n++) { const a = n * 2.4, r = n < 6 ? .12 : .06; NA_CESTA.push(em(novo('potato_ground'), { x: OBRA.cesta.position.x + Math.cos(a) * r, z: OBRA.cesta.position.z + Math.sin(a) * r }, n < 6 ? .07 : .15, a)); }

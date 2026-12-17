@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tamanho_jogo.py — tamanho do JOGO dos objetos 3D de uma cena (regra R5 de canal/qualidade-de-take.md).
 maior lado (m) = malha × Lcl Scaling do FBX (.x não tem) × scale do model script × 1,94 (a escala do personagem).
-Grava assets/pz/tamanho_jogo.json {modelo: maior lado}; o episódio multiplica o objeto do mapa por tamanho_jogo / tamanho_no_catalogo.
+Grava assets/pz/tamanho_jogo.json {modelo: maior lado}; o objeto do mapa leva o fator tamanho_jogo / (lado da malha × 1,94), porque itemModel já o põe em 1,94.
 Uso (de projeto/): python -X utf8 pipeline/pz/tamanho_jogo.py assets/sandbox/horta.cena.json [modelo ...]"""
 import sys, os, json, struct, io, contextlib
 sys.path.insert(0, os.path.dirname(__file__)); import add_itens as A, fbxbin as F

@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · Bruno · EP53: objetos do mapa no tamanho certo (a escala 1,94 entrava duas vezes: balde e potes quase o dobro); potes e batatas no meio do balcão.
 - 2026-12-17 · bruno (Claude) · EP53: objetos do mapa no tamanho do jogo (`tamanho_jogo.py`); takes de explicação com ~2 s de leitura; regras em qualidade-de-take.
 - 2026-12-17 · bruno (Claude) · EP53: objetos no tamanho do jogo (malha × Lcl do FBX × scale do model × 1,94), batata deitada; R5 ganha a regra de tamanho.
 - 2026-12-17 · bruno (Claude) · EP53: cena montada (11 tomadas, voz provisória) na horta do Sandbox; pá e regador com a malha de mão do jogo; sons de cavar, semear e colher trazidos do banco; `vestidoCom` aceita tinta por peça.
