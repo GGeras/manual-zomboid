@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · jose (Claude) · Site › Comunidade, **rodada de teste e otimização**: 114 casos de banco num Postgres local (todas as migrações), tsc e 65 testes ok; chat não busca as mensagens 2× quando a conta carrega depois da página (`chat.tsx`: carga separada do tempo real); banco: 11 políticas de RLS calculam `auth.uid()`/`eh_moderador()` 1× por consulta e 27 índices nas chaves estrangeiras (apagar conta/tópico sem varrer tabela). Migração `20261217240000_otimizacao_comunidade.sql`, aplicada. Por quê: pedido do Klistro.
 - 2026-12-17 · bruno (Claude) · EP54: capa passa a ser o 3º do trio CAÇA (esquerda, □□■), ao lado da capa do EP53 que entrou na main.
 - 2026-12-17 · bruno (Claude) · EP54 FINAL: voz real do ElevenLabs (42,8 s) com as pausas do `ep.json` (48,95 s; `audio/n54.tempos.txt`, original em `audio/n54_elevenlabs_original.mp3`); capa v5 EP54 (cena 54 em capa3d.js); roteiro `aprovado` a pedido do Bruno. Falta o ok do Jose para os números na tela e o cenário.
 - 2026-12-17 · bruno (Claude) · EP54: tábua apoiada na mão com o braço dobrado; resumo de vida das barricadas em cartão maior, todas com número, e ~2 s a mais na tela.

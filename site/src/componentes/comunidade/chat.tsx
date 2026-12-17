@@ -47,10 +47,9 @@ export function Chat({ sala }: { sala: Sala }) {
 
   useEffect(() => { ajustesPublicos().then(setAjustes) }, [])
 
-  // carrega a sala e assina o tempo real
+  // carrega a sala (só quando ela muda: a conta chegar depois da 1ª renderização não busca de novo)
   useEffect(() => {
     if (!comunidadeAtiva) return
-    let sair = () => {}
     let vivo = true
     setLista(null); setErro(null); setNovasAbaixo(0); setMaisAntigas(true); colado.current = true
     api().then(async (c) => {
@@ -59,6 +58,16 @@ export function Chat({ sala }: { sala: Sala }) {
         if (!vivo) return
         setLista(l); setMaisAntigas(l.length >= 60)
       } catch (e) { if (vivo) setErro((e as Error).message) }
+    })
+    return () => { vivo = false }
+  }, [sala])
+
+  // tempo real: depende da conta só por causa do "quem está aqui"
+  useEffect(() => {
+    if (!comunidadeAtiva) return
+    let sair = () => {}
+    let vivo = true
+    api().then((c) => {
       if (!vivo) return
       sair = c.ouvir(sala, {
         nova: (m) => {
