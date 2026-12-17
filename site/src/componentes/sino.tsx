@@ -1,5 +1,5 @@
 'use client'
-// Sino (site.md §4 v2): respostas no seu tópico, respostas à sua resposta, melhor resposta, menções @usuario, reações e recados no perfil.
+// Sino (site.md §4 v2): respostas no seu tópico, respostas à sua resposta, melhor resposta, menções @usuario, reações (comentários e chat) e recados no perfil.
 // Só no modo real. Atualiza na hora (Supabase Realtime; a RLS só entrega as da própria pessoa).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -66,6 +66,15 @@ export function Sino() {
                         <strong className="text-alerta">Aviso da moderação</strong>
                         <span className="mt-0.5 block whitespace-pre-line break-words text-osso">{n.texto}</span>
                         <span className="mt-0.5 block text-xs text-apagado">{tempoRelativo(n.criado_em)} · ver as regras</span>
+                      </span>
+                    </Link>
+                  ) : n.tipo === 'reacao' && n.sala ? (
+                    <Link href={n.sala === 'geral' ? '/comunidade/chat' : `/comunidade/chat?sala=${n.sala}`} onClick={() => setAberto(false)} className="flex gap-2.5 rounded-lg px-3 py-2.5 text-sm hover:bg-white/5">
+                      <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${n.lida ? 'bg-transparent' : 'bg-sangue'}`} />
+                      <span className="min-w-0">
+                        <span className="text-osso-2"><strong className="text-osso">{n.de ?? 'Alguém'}</strong> reagiu à sua mensagem no chat</span>
+                        {n.texto && <span className="mt-0.5 block truncate text-osso">“{n.texto}”</span>}
+                        <span className="mt-0.5 block text-xs text-apagado">{tempoRelativo(n.criado_em)}</span>
                       </span>
                     </Link>
                   ) : n.tipo === 'recado' ? (

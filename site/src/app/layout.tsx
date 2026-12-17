@@ -5,6 +5,7 @@ import { Cabecalho } from '@/componentes/cabecalho'
 import { Rodape } from '@/componentes/rodape'
 import { RegistrarSW } from '@/componentes/registrar-sw'
 import { Medidor } from '@/componentes/medidor'
+import { LembreteApp } from '@/componentes/lembrete-app'
 import { NavInferior } from '@/componentes/nav-inferior'
 import { SITE_URL } from '@/config/publico'
 
@@ -47,6 +48,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <NavInferior />
         <RegistrarSW />
         <Medidor />
+        <LembreteApp />
       </body>
     </html>
   )

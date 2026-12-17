@@ -6,7 +6,7 @@ import { cx } from '@/lib/util'
 import { Avatar } from '../avatar'
 import { Balao, Check, Jogo, Pino } from '../icones'
 import { Brabo, Tempo } from './pecas'
-import { SeloDia1 } from './selo-dia1'
+import { TagsAutor } from './tags-autor'
 
 export function ChipCategoria({ slug, link = true, className }: { slug: string; link?: boolean; className?: string }) {
   const c = cat(slug)
@@ -42,7 +42,7 @@ export function CartaoTopico({ t, compacto = false }: { t: Topico; compacto?: bo
           <ChipCategoria slug={t.categoria} />
           <Link href={`/comunidade/u/${t.autor.usuario}`} className="relative z-10 inline-flex items-center gap-1.5 font-semibold text-osso-2 hover:text-osso">
             <Avatar perfil={t.autor} tamanho={18} /> {t.autor.usuario}
-            <SeloDia1 n={t.autor.pioneiro} />
+            <TagsAutor usuario={t.autor.usuario} n={t.autor.pioneiro} />
             {t.autor.papel !== 'usuario' && <span className="rounded bg-vivo/15 px-1 font-mono text-[.7rem] font-extrabold uppercase text-vivo">{t.autor.papel === 'admin' ? 'canal' : 'mod'}</span>}
           </Link>
           <span aria-hidden>·</span><Tempo iso={t.criadoEm} />

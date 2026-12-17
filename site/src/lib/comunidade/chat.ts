@@ -7,7 +7,7 @@ import { supabase, traduzir } from './cliente-real'
 import type { Sala } from './chat-salas'
 export type { Sala } from './chat-salas'
 
-export interface MensagemChat { id: number; sala: Sala; usuario: string; papel: 'usuario' | 'moderador' | 'admin'; texto: string; criado_em: string; avatar?: string | null; /** selo Dia 1 */ pioneiro?: number | null }
+export interface MensagemChat { id: number; sala: Sala; usuario: string; papel: 'usuario' | 'moderador' | 'admin'; texto: string; criado_em: string; avatar?: string | null; /** selo Dia 1 */ pioneiro?: number | null; /** chegou pelo tempo real (ainda sem reação) */ aoVivo?: boolean }
 
 const COLUNAS = 'id,sala,usuario,papel,texto,criado_em'
 
@@ -45,7 +45,7 @@ export function ouvir(sala: Sala, eventos: { nova: (m: MensagemChat) => void; re
   const chave = eu ?? `anon-${Math.random().toString(36).slice(2, 10)}`
   const canal = sb.channel(`chat-${sala}-${Date.now().toString(36)}${++n}`, { config: { presence: { key: chave } } })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_mensagens', filter: `sala=eq.${sala}` }, (p) => {
-      comAvatar([p.new as MensagemChat]).then(([m]) => eventos.nova(m))
+      comAvatar([p.new as MensagemChat]).then(([m]) => eventos.nova({ ...m, aoVivo: true }))
     })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_remocoes' }, (p) => eventos.removida(Number((p.new as { mensagem: number }).mensagem)))
     .on('presence', { event: 'sync' }, () => eventos.presentes(Object.keys(canal.presenceState()).length))

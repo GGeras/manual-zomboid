@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · jose (Claude) · Site › Comunidade: **reações no chat ao vivo** com aviso no sino, **tags escolhidas** ao lado do nome nas mensagens (até 3 das ganhas), **quem viu seu perfil** (só conta logada; só o dono vê) e **modal lembrando do app** ("Não mostrar mais"). Migração `20261217220000_chat_reacoes_tags_visitas.sql` (30 casos num Postgres local). Por quê: pedido do Klistro.
 - 2026-12-17 · jose (Claude) · Site › Comunidade: dono **fecha/abre o mural de recados** (botão no próprio perfil; fechado = ninguém deixa recado novo, os antigos ficam e ele pode apagar). Migração `20261217210000_mural_fechado.sql` (10 casos num Postgres local). Por quê: pedido do Klistro.
 - 2026-12-17 · jose (Claude) · Site › Comunidade, mais interação: **reações** (👍 Curti, ❤️ Valeu, 😂 Kkkk, 💡 Aprendi, 😱 Sinistro) nas respostas de tópico e nos comentários de tierlist, uma por pessoa, aviso no sino; **recados no perfil** (até 500 caracteres; apagam o dono do perfil, quem escreveu e a equipe; denúncia, filtro de palavras e limites como no resto), aviso no sino. Migração `20261217200000_reacoes_recados.sql` (testada num Postgres local com todas as migrações: 39 casos). Por quê: pedido do Klistro (mais interações).
 - 2026-12-17 · bruno (Claude) · Render não deixa mais perfis do Chrome no Temp (102 GB acumulados): `_cdp.mjs` espera o Chrome sair antes de apagar, insiste, e limpa no Windows sobras com mais de 24 h (`ferramentas/motionmaxxing/scripts/_cdp.mjs`).
