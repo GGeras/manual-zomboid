@@ -128,7 +128,7 @@ export async function apagarConta() {
 }
 
 // ---------- sino ----------
-export interface Notificacao { id: number; tipo: 'resposta' | 'melhor' | 'mencao' | 'moderacao' | 'reacao' | 'recado'; lida: boolean; criado_em: string; topico: string | null; titulo: string | null; comentario: string | null; de: string | null; texto: string | null; tierlist?: string | null }
+export interface Notificacao { id: number; tipo: 'resposta' | 'melhor' | 'mencao' | 'moderacao' | 'reacao' | 'recado' | 'jogar'; lida: boolean; criado_em: string; topico: string | null; titulo: string | null; comentario: string | null; de: string | null; texto: string | null; tierlist?: string | null }
 export async function notificacoes(): Promise<Notificacao[]> {
   const { data } = await supabase().rpc('minhas_notificacoes', { p_limite: 30 })
   return (data ?? []) as Notificacao[]
@@ -243,6 +243,19 @@ export function traduzir(m: string) {
   if (m.includes('recado_si')) return 'Você não pode deixar recado no próprio perfil.'
   if (m.includes('recado_invalido')) return 'Recado curto ou longo demais (2 a 500 caracteres).'
   if (m.includes('recado_devagar')) return 'Devagar, sobrevivente: espere uns segundos antes do próximo recado.'
+  if (m.includes('chamado_invalido')) return 'Confira as opções do chamado.'
+  if (m.includes('limite_chamados')) return 'Você chegou no limite de 6 chamados por dia.'
+  if (m.includes('chamado_encerrado')) return 'Esse chamado já acabou.'
+  if (m.includes('chamado_seu')) return 'Esse chamado é seu.'
+  if (m.includes('chamado_cheio')) return 'As vagas desse chamado já encheram.'
+  if (m.includes('anuncio_sem_dia')) return 'Escolha pelo menos um dia.'
+  if (m.includes('anuncio_data')) return 'Escolha uma data de hoje até 90 dias para frente.'
+  if (m.includes('anuncio_invalido')) return 'Confira o dia e o horário do cadastro.'
+  if (m.includes('anuncio_devagar')) return 'Espere alguns segundos antes de salvar de novo.'
+  if (m.includes('anuncio_encerrado')) return 'Esse cadastro não está mais na lista.'
+  if (m.includes('anuncio_seu')) return 'Esse cadastro é seu.'
+  if (m.includes('ja_chamou')) return 'Você já chamou essa pessoa hoje. Ela recebeu o aviso.'
+  if (m.includes('limite_chamadas')) return 'Você chegou no limite de 15 chamadas por dia.'
   if (m.includes('mural_fechado')) return 'O dono fechou o mural para recados novos.'
   if (m.includes('limite_recados')) return 'Você chegou no limite de recados por hoje (20 no total, 3 por perfil).'
   return 'A conexão caiu como a energia no dia 7. Tente de novo.'
