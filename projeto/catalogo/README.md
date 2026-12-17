@@ -157,3 +157,10 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
 - Cada leitura boa fica em `projeto/out/catalogo/status.json` (fora do git). Sem chave ou sem internet, usa esse cache e mostra a data dele. Sem cache: `status do catálogo indisponível`. O build segue.
 - No CI não há chave: aparece "indisponível" e o check continua verde.
 - Regra (`CLAUDE.md`, regra 8): antes do render final, conferir `validar.py --ep NN`. Item não aprovado só entra com o ok do Jose.
+
+## Multiverso (17/12)
+- Catálogo à parte para o que **não é do jogo** (personagens de fora, memes, desenho animado, sons sintetizados, dublagem): outra estética de vídeo, **nunca** nos vídeos de dicas.
+- Categorias com prefixo `mv_` (`mv_personagem`, `mv_efeito`, `mv_animacao`, `mv_som`, `mv_meme`, `mv_fala`), no mesmo `catalogo.json` (o sync da Central não muda). Na Central, aba **Catálogo › Multiverso**, separada do **Catálogo Zomboid**.
+- Lista em `pipeline/multiverso.py` (`ITENS`); o `catalogo.py --gerar` inclui. Sem LFS: `python pipeline/multiverso.py --gerar` regrava só os `mv_*`.
+- Prévia fixa em `assets/multiverso/previas/<id>.jpg|.mp3` (quadro do vídeo ou o áudio); o `catalogo.bat`/`previas_catalogo.py` copia para `out/catalogo` e o `catalogo_central.py --previas` sobe.
+- Item novo: linha em `ITENS` + prévia na pasta.

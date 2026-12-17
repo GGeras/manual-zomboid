@@ -33,7 +33,11 @@ const CATEGORIAS: Record<string, string> = {
   personagem: 'Personagem', zumbi: 'Zumbis', animal: 'Animais', animacao: 'Animações', acao: 'Ações v3', efeito: 'Efeitos',
   cenario: 'Cenários', textura: 'Texturas', clima: 'Clima', objeto: 'Objetos', movel: 'Móveis', vegetacao: 'Vegetação', veiculo: 'Veículos', modelo: 'Modelos', tela: 'Telas', som: 'Sons',
   voz: 'Vozes', ceu: 'Céus 360°', filtro: 'Filtros de cinema',
+  // Multiverso (Jose, 17/12): o que não é do jogo — outra estética de vídeo (projeto/pipeline/multiverso.py)
+  mv_personagem: 'Personagens', mv_efeito: 'Efeitos', mv_animacao: 'Animações', mv_som: 'Sons', mv_meme: 'Memes', mv_fala: 'Falas / dublagem',
 }
+/** Catálogo do Zomboid × Multiverso: categorias mv_* ficam num catálogo à parte. */
+export const ehMultiverso = (categoria: string) => categoria.startsWith('mv_')
 const sem = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 const seg = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`
 export const data = (s: string) => new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
@@ -759,7 +763,8 @@ export function Catalogo() {
   const { data: bruto, isLoading, error } = useCatalogo()
   const [params, setParams] = useSearchParams()
   const veioDoMapa = params.has('id') && !params.has('cat')   // vindo da aba Mapas: abre direto o item, com ou sem prévia
-  const cat = params.has('cat') ? (params.get('cat') === 'todas' ? null : params.get('cat')) : (params.get('id')?.split('.')[0] ?? 'animacao')
+  const cat = params.has('cat') ? (params.get('cat') === 'todas' ? null : params.get('cat')) : (params.get('id')?.split('.')[0] ?? (params.get('mundo') === 'multiverso' ? null : 'animacao'))
+  const mv = params.has('mundo') ? params.get('mundo') === 'multiverso' : ehMultiverso(cat ?? params.get('id') ?? '')   // catálogo aberto: Zomboid ou Multiverso
   const soPrevia = params.has('prev') ? params.get('prev') !== '0' : !veioDoMapa
   const etapa = (ETAPAS as readonly string[]).includes(params.get('etapa') ?? '') ? params.get('etapa') as Etapa : null
   const busca = params.get('q') ?? ''
@@ -771,7 +776,7 @@ export function Catalogo() {
   const rever3d = params.get('m3d') === 'rever'     // filtro: móveis 3D cujo contorno não bate com o desenho do jogo
   const url = (m: Record<string, string | null>) => setParams((p) => {
     const n = new URLSearchParams(p)
-    n.set('cat', cat ?? 'todas'); n.set('prev', soPrevia ? '1' : '0')
+    n.set('cat', cat ?? 'todas'); n.set('prev', soPrevia ? '1' : '0'); n.set('mundo', mv ? 'multiverso' : 'zomboid')
     for (const [k, v] of Object.entries(m)) { if (v == null || v === '') n.delete(k); else n.set(k, v) }
     return n
   }, { replace: true })
@@ -794,7 +799,9 @@ export function Catalogo() {
   const comRascunho = useMemo(() => idsComRascunho(), [versaoRascunhos])
 
   // com prévia primeiro, depois por id
-  const itens = useMemo(() => (bruto ?? []).filter((i) => i.categoria !== 'camera').sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)), [bruto])
+  const contaMundo = useMemo(() => (bruto ?? []).reduce((c, i) => { if (i.categoria !== 'camera') c[ehMultiverso(i.categoria) ? 1 : 0]++; return c }, [0, 0]), [bruto])
+  const setMundo = (m: boolean) => { setSel(new Set()); url({ mundo: m ? 'multiverso' : 'zomboid', cat: m ? 'todas' : 'animacao', id: null, ep: null, erro: null, etapa: null, q: null }) }
+  const itens = useMemo(() => (bruto ?? []).filter((i) => i.categoria !== 'camera' && ehMultiverso(i.categoria) === mv).sort((a, b) => Number(!a.previa_path) - Number(!b.previa_path) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)), [bruto, mv])
   const daCat = useMemo(() => itens.filter((i) => (!cat || i.categoria === cat) && (!ep || i.episodios.includes(ep))), [itens, cat, ep])
   const eps = useMemo(() => [...new Set(itens.flatMap((i) => i.episodios))].sort(), [itens])
   // contas dos filtros: uma passada só quando a lista muda (antes era a cada tecla)
@@ -937,7 +944,7 @@ ${nota}`)) return
 
   if (isLoading) return <Carregando />
   if (error) return <Erro erro={error} />
-  if (!itens.length) return <Vazio>O catálogo ainda não foi sincronizado. Ele chega com o sync do repo (projeto/catalogo/catalogo.json).</Vazio>
+  if (!(bruto ?? []).length) return <Vazio>O catálogo ainda não foi sincronizado. Ele chega com o sync do repo (projeto/catalogo/catalogo.json).</Vazio>
 
   const ATALHOS = [['J / K  ↓ / ↑', 'item seguinte / anterior'], ['Espaço', 'play / pausa'], ['← →', 'um quadro'], ['[ ]', 'velocidade'],
     ['I / O / L', 'início / fim / tira o trecho em loop'], ['Z  ·  B', 'zoom (duplo clique) · fundo'], ['M', 'marcar momento'], ['N', 'escrever anotação'],
@@ -948,8 +955,24 @@ ${nota}`)) return
   const filtrando = !!(etapa || ep || ajuste || busca || soRascunho || rever3d)
   const rascunhosNaLista = visiveis.filter((i) => comRascunho.has(i.id)).length
 
+  const mundos = (
+    <div className="mb-3 grid grid-cols-2 gap-2" role="tablist" aria-label="Catálogo">
+      {([[false, 'Catálogo Zomboid', 'Do jogo: malha, textura, som e clipe originais. Vídeos de dicas.'],
+        [true, 'Multiverso', 'Fora do jogo: personagens, memes, desenho animado, dublagem. Outra estética de vídeo.']] as const).map(([m, nome, sub]) => (
+        <button key={nome} role="tab" aria-selected={mv === m} onClick={() => mv !== m && setMundo(m)}
+          className={`rounded-lg border-2 px-3 py-2 text-left transition ${mv === m
+            ? (m ? 'border-fuchsia-400 bg-fuchsia-500/15 text-osso' : 'border-osso bg-osso/10 text-osso')
+            : 'border-borda text-osso-2 opacity-70 hover:opacity-100'}`}>
+          <span className="block text-sm font-bold">{nome} <span className="font-mono text-xs font-normal">{contaMundo[m ? 1 : 0]}</span></span>
+          <span className="block text-[11px] leading-tight text-apagado">{sub}</span>
+        </button>
+      ))}
+    </div>
+  )
   const filtros = (
     <div className="mb-2 space-y-1.5">
+      {mundos}
+      {mv && <p className="rounded-md border border-fuchsia-400/40 bg-fuchsia-500/10 px-2 py-1 text-xs text-osso-2">Multiverso: nada daqui é do jogo — <b>não entra nos vídeos de dicas</b> (regras 2 e 14). Item novo: <code>projeto/pipeline/multiverso.py</code>.</p>}
       <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]" role="group" aria-label="Categoria">
         <button className={`${chip(!cat)} shrink-0`} aria-pressed={!cat} onClick={() => setCat(null)}>Todas <span className="font-mono font-normal">{itens.length}</span></button>
         {cats.map((c) => (

@@ -64,6 +64,8 @@ def trecho(i):
 
 def modo(i):
     """Como fazer a prévia do item (None = ainda não suportado)."""
+    if i['categoria'].startswith('mv_'):   # Multiverso: prévia fixa em assets/multiverso/previas (pipeline/multiverso.py)
+        return 'mvsom' if i['previa'] == 'audio' else 'mvimg'
     if i['arquivo'].startswith('animacoes.js#'):
         return 'trecho'
     if (re.match(r'^animacao\.([sz]|cow|sheep|hen|rooster|pig|deer)_', i['id']) or (i['id'].startswith('animacao.') and i['arquivo'] == 'assets/animais.js')):
@@ -100,7 +102,7 @@ def modo(i):
     return None
 
 
-EXT = {'trecho': '.mp4', 'video': '.mp4', 'foto': '.jpg', 'som': '.mp3', 'print': '.jpg', 'mapa': '.jpg', 'tela': '.jpg', 'folha': '.jpg', 'ui': '.jpg'}
+EXT = {'trecho': '.mp4', 'video': '.mp4', 'foto': '.jpg', 'som': '.mp3', 'print': '.jpg', 'mapa': '.jpg', 'tela': '.jpg', 'folha': '.jpg', 'ui': '.jpg', 'mvimg': '.jpg', 'mvsom': '.mp3'}
 
 
 def main():
@@ -158,6 +160,8 @@ def main():
             r = roda([sys.executable, str(PROJ / 'pipeline' / 'pz' / 'tiles_bases.py'), '--previa', i['arquivo'].split('#')[1], str(dst)])
         elif m == 'ui':     # interface do jogo: folha das peças da família (pipeline/pz/ui_folha.py)
             r = roda([sys.executable, str(PROJ / 'pipeline' / 'pz' / 'ui_folha.py'), i['arquivo'].split('#')[1], str(dst)])
+        elif m in ('mvimg', 'mvsom'):   # Multiverso: copia a prévia fixa do repo
+            r = roda(['ffmpeg', '-v', 'error', '-y', '-i', str(PROJ / 'assets' / 'multiverso' / 'previas' / (i['id'] + EXT[m])), '-c', 'copy', str(dst)])
         elif m == 'som':    # wav/ogg do jogo -> mp3 (o bucket aceita mp3/ogg; mp3 toca em qualquer navegador)
             r = roda(['ffmpeg', '-v', 'error', '-y', '-i', str(PROJ / i['arquivo']), '-codec:a', 'libmp3lame', '-q:a', '4', str(dst)])
         else:               # print de referência -> jpg (largura máx. 1080)

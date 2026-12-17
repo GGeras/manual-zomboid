@@ -16,7 +16,7 @@ g = lambda quadro: round(quadro / F + AT, 3)
 DESCE, POUSA = C['f03'] + 6, C['f03'] + 22
 ZENTRA, ZPARA = C['f08'] + 4, C['f08'] + 60
 GIRA = C['chap1'] + 2; POP = GIRA + 44; CONTATO = POP + 20; BATE = CONTATO - 6; RISO = CONTATO + 28; DESVIRA = RISO + 146   # Chapolin (Jose 16/12)
-LEVANTA = C['f15'] + 6; LENTE = C['f24'] + 235   # = epsite.js linha()
+LEVANTA = C['f15'] + 6; LENTE = C['f24'] + 256   # = epsite.js linha()
 VINH = C['vinh']; PUXA = VINH + 24; SOLTA = VINH + 40; FECHA = VINH + 50; ARMA = LENTE - 20; SOCO = LENTE - 3   # rascunho 4 (= epsite.js)
 SACA = [C['f16'] + 8, C['f18']]; TROCA = [C['f16'] + 1, C['f21'] + 1]
 
@@ -28,16 +28,16 @@ TOON = {
   'awooga':      (.95, "(sin(F)+sin(2*F)/2+sin(3*F)/3+sin(4*F)/4+sin(5*F)/5)*0.32*min(1,t*14)*min(1,(0.95-t)*7)".replace('F', '(2*PI*(210*t+45*(1-cos(PI*t/0.95))))'), 'lowpass=f=2200'),
   'pop':         (.14, "0.8*sin(2*PI*(950*t-3100*t*t))*exp(-28*t)", ''),
   'zip':         (.28, "0.4*sin(2*PI*(260*t+4300*t*t))*sin(PI*t/0.28)", ''),
-  'tornado':     (1.5, "(random(0)*2-1)*0.7*(0.55+0.45*sin(2*PI*13*t))*min(1,t*5)*min(1,(1.5-t)*5)", 'bandpass=f=700:w=900'),
-  'tornado_c':   (.55, "(random(0)*2-1)*0.7*(0.55+0.45*sin(2*PI*16*t))*min(1,t*12)*min(1,(0.55-t)*9)", 'bandpass=f=800:w=900'),
+  'tornado':     (1.5, "(random(0)*2-1)*0.7*(0.55+0.45*sin(2*PI*13*t))*min(1,t*5)*min(1,(1.5-t)*5)", 'bandpass=f=700:t=h:w=900'),
+  'tornado_c':   (.55, "(random(0)*2-1)*0.7*(0.55+0.45*sin(2*PI*16*t))*min(1,t*12)*min(1,(0.55-t)*9)", 'bandpass=f=800:t=h:w=900'),
   'tada':        (.8, "(lt(t,0.13)*(sin(2*PI*392*t)+sin(4*PI*392*t)/3)+gte(t,0.16)*(sin(2*PI*523*t+0.3*sin(2*PI*6*t))+sin(4*PI*523*t)/3+sin(2*PI*659*t)/2))*0.35*min(1,(0.8-t)*5)", 'lowpass=f=3500'),
-  'persiana':    (.55, "(random(0)*2-1)*0.55*(0.45+0.55*abs(sin(2*PI*22*t)))*min(1,t*25)*min(1,(0.55-t)*9)", 'bandpass=f=1800:w=1600'),
+  'persiana':    (.55, "(random(0)*2-1)*0.55*(0.45+0.55*abs(sin(2*PI*22*t)))*min(1,t*25)*min(1,(0.55-t)*9)", 'bandpass=f=1800:t=h:w=1600'),
   'cai':         (.32, "(random(0)*2-1)*0.6*min(1,t*30)*min(1,(0.32-t)*10)", 'highpass=f=300,lowpass=f=2600'),
   # rascunho 7: borracha do braço (estica sobe / volta desce), risco do lápis, chiado do rádio, glitch da tela voltando, tampa (capacete) chacoalhando
   'estica':      (.38, "0.35*sin(2*PI*(260*t+900*t*t)+2*sin(2*PI*28*t))*min(1,t*30)*min(1,(0.38-t)*10)", 'lowpass=f=3000'),
   'volta':       (.22, "0.4*sin(2*PI*(700*t-1200*t*t)+1.5*sin(2*PI*30*t))*min(1,t*40)*min(1,(0.22-t)*14)", 'lowpass=f=3000'),
-  'risco':       (1.9, "(random(0)*2-1)*0.5*pow(abs(sin(2*PI*3.1*t)),0.6)*(0.6+0.4*sin(2*PI*0.9*t))*min(1,t*20)*min(1,(1.9-t)*8)", 'bandpass=f=3800:w=3000'),
-  'radio_ch':    (.22, "(random(0)*2-1)*0.45*min(1,t*60)*min(1,(0.22-t)*12)", 'bandpass=f=2600:w=2200'),
+  'risco':       (1.9, "(random(0)*2-1)*0.5*pow(abs(sin(2*PI*3.1*t)),0.6)*(0.6+0.4*sin(2*PI*0.9*t))*min(1,t*20)*min(1,(1.9-t)*8)", 'bandpass=f=3800:t=h:w=3000'),
+  'radio_ch':    (.22, "(random(0)*2-1)*0.45*min(1,t*60)*min(1,(0.22-t)*12)", 'bandpass=f=2600:t=h:w=2200'),
   'glitch':      (.24, "0.35*(gt(sin(2*PI*(80+900*floor(t*40)/40)*t),0)*2-1)*gt(sin(2*PI*31*t),-0.3)*min(1,(0.24-t)*12)", 'lowpass=f=6000'),
   'tampa':       (1.2, "(0.25*sin(2*PI*1650*t)+0.18*sin(2*PI*2470*t))*pow(abs(sin(2*PI*8*t)),8)*min(1,t*10)*min(1,(1.2-t)*5)", ''),
   'chaleira':    (1.7, "(0.3*sin(2*PI*2850*t+0.8*sin(2*PI*8*t))+0.06*(random(0)*2-1))*min(1,t*1.1)*min(1,(1.7-t)*6)", ''),
@@ -54,8 +54,10 @@ PIT = lambda j: f'asetrate=48000*{(1.0, .95, 1.05, .97, 1.03)[j % 5]},aresample=
 # (arquivo, início em s, volume dB, duração máx em s ou None, início dentro do arquivo, repetir?, filtro?)
 SONS = [('Ambiente e Clima/ambientInsideWind.ogg', 0, -12, END, 0, True)]   # fundo do vazio (grave, baixo)
 SONS += [('Combate/batSwing.wav', 0, -9, None, 0, False, 'asetrate=48000*.6,aresample=48000'),   # gancho: a câmera voa até ele
-         ('Portas e Janelas/thump2.wav', g(9), -7, None, 0, False, 'highpass=f=300'),
-         ('Zumbis/zombierand2.wav', 0, -13, None, 0, False, 'afade=t=out:st=0.6:d=0.4')]   # rascunho 9: rosnado no 1º quadro   # chega no rosto
+         ('Portas e Janelas/thump2.wav', g(9), -7, None, 0, False, 'highpass=f=300')]   # chega no rosto
+SONS += [('Portas e Janelas/thump1.wav', g(C['f16'] + 9), -8, None, 0, False, 'lowpass=f=900'),   # rascunho 11: o bloco do zumbi cai do céu
+         ('Combate/batSwing.wav', g(C['f16']), -13, None, 0, False, 'asetrate=48000*.55,aresample=48000')]
+SONS += [('audio/site/opa-meme.mp3', 0, -6, None, 0, False, "atrim=start=0.5,asetpts=PTS-STARTPTS,volume='1-0.7*min(t/1.2\\,1)':eval=frame")]   # sem o silêncio do arquivo: o 'Opaa' sai no quadro 0   # rascunho 11 (Jose): meme no 1º quadro, começa mais alto e abaixa sob a voz
 SONS += [('Combate/batSwing.wav', g(DESCE + 4), -8, None, 0, False, 'asetrate=48000*.7,aresample=48000'),   # o telão cai do alto
          (TS('apito_desce'), g(DESCE), -12, None, 0, False), (TS('boing'), g(POUSA + 1), -11, None, 0, False),
          ('Jogo B42/object_barricade_metal_place_01.ogg', g(POUSA), -6, None, 0, False),
@@ -88,9 +90,9 @@ SONS += [('Zumbis/zombierand2.wav', g(ZENTRA + 20), -12, None, 0, False),
          ('Zumbis/zombierand2.wav', g(VINH + 6), -20, None, 0, False, 'asetrate=48000*1.25,aresample=48000'),   # o zumbi engole seco
          (TS('persiana'), g(PUXA), -16, None, 0, False), (TS('cai'), g(SOLTA), -18, None, 0, False),        # puxa a vinheta (leve)
          ('Portas e Janelas/thump1.wav', g(FECHA), -20, None, 0, False, 'lowpass=f=700'),
-         ('Jogo B42/player_reading_book_page_flip_01.ogg', g(C['f10'] + 10), -12, None, 0, False),
+         
          ('Personagem/BH_MalePlayer_SubtleSadSigh_01.ogg', g(C['f12'] + 4), -13, None, 0, False),
-         ('Personagem/levelup.wav', g(C['f13'] + 60), -15, 0.9, 0, False),                     # 👊 Brabo
+         ('Personagem/levelup.wav', g(C['f13'] + 64), -15, 0.9, 0, False),                     # 👊 Brabo
          ('Zumbis/zombierand5.wav', g(LEVANTA + 10), -15, None, 0, False, 'lowpass=f=1800'),
          ('Personagem/BH_MalePlayer_ExerciseGrunts_03.ogg', g(C['f16'] + 18), -14, None, 0, False),
          ('Jogo B42/BH_MalePlayer_ShoutingHey_01.ogg', g(C['f20'] + 10), -16, None, 0, False, 'asetrate=48000*.9,aresample=48000'),
@@ -109,12 +111,12 @@ FALAS = [(x['id'], x['t'], x.get('ganho', 0)) for x in PLANO['falas']]
 JANELA = {x['id']: (x.get('de', 0), x.get('ate', 1e9)) for x in PLANO['falas']}   # boca só no trecho de fala (f09b: risadas depois)
 # voz no rádio (f05, f07, f22) e no megafone (f17): filtro de banda estreita, mesmo volume percebido
 RADIO = 'highpass=f=350,lowpass=f=3200,acrusher=bits=10:mix=0.12,volume=3dB'
-VOZFX = {'f05': RADIO, 'f07': RADIO, 'f22': RADIO, 'f17': 'highpass=f=550,lowpass=f=4200,aecho=0.8:0.5:35:0.3,volume=4dB'}
+VOZFX = {'f05': RADIO, 'f07': RADIO, 'f22': RADIO, 'f17': 'highpass=f=450,lowpass=f=3800,acompressor=threshold=-28dB:ratio=8:attack=2:release=80:makeup=8,asoftclip=type=tanh,aecho=0.8:0.5:35:0.25,volume=7dB'}
 # TRILHA em blocos (rascunho 7), só músicas do jogo, cada bloco a -33 LUFS: [arquivo, de (s), até (s), início no arquivo, fade entra, fade sai]
 #  tema do jogo na abertura → silêncio no Chapolin (os áudios do Jose mandam) → ritmo "trabalho" no tour do site → corta na vinheta (preto)
 #  → "maybe we can win this" na briga do século → corta seco no soco (vidro) → tema volta no joinha e no logo
 MUSICAS = [('PZ', 0, g(GIRA) - .2, 0, 1.5, .6),
-           ('work_fast', g(DESVIRA + 10), g(VINH + 20), 0, 1.2, .8),
+           ('RhythmicAmbient', g(DESVIRA + 10), g(VINH + 20), 0, 1.2, .8),
            ('maybe_we_can_win_this', g(C['f16']), g(SOCO), 0, .4, .15),
            ('PZ', g(LENTE + 60), END, 20, 1.0, 1.6)]
 MUS = 'assets/music/PZ.ogg'

@@ -175,14 +175,15 @@ _LQ = {}   # fonte/tamanho/largura da quebra (o v7 troca)
 def linhas_de(txt):
     """quebra o trecho em linhas que cabem em LN['larg'] (o menor número de linhas; entre as opções, a de corte mais natural)."""
     arq, fs, W = _LQ.get('arq', LN['arq']), _LQ.get('fs', LN['fs']), _LQ.get('larg', LN['larg'])
-    L = lambda s: largura(arq, fs, s, .6)
+    L0 = lambda s: largura(arq, fs, s, .6)
+    L = lambda s: max(L0(s), len(s) * fs * .40) if _LQ else L0(s)   # rascunho 12: teto por caractere (fonte do render pode ser mais larga que a medida)
     if L(txt) <= W: return [txt]
     ws = txt.split()
     def cortes(i, n):   # todas as divisões de ws[i:] em n linhas
         if n == 1: yield [' '.join(ws[i:])]; return
         for k in range(i + 1, len(ws) - n + 2):
             for resto in cortes(k, n - 1): yield [' '.join(ws[i:k])] + resto
-    for n in range(2, 5):
+    for n in range(2, 8):
         ops = [c for c in cortes(0, n) if all(L(s) <= W for s in c)]
         if ops:
             custo = lambda c: (sum(abs(L(s) - L(txt) / n) for s in c) - sum(260 for s in c[:-1] if s[-1] in ',…;.')
@@ -221,12 +222,26 @@ def _v7(P):
     return dict(LN, fn=o.get('fn', 'Segoe UI Black'), arq=o.get('arq', 'seguibl.ttf'), fs=o.get('fs', 92), larg=o.get('larg', 900), bord=o.get('bord', 7),
                 realce=o.get('realce', '&H1AD2FF&'), cor=o.get('cor', '&HFFFFFF&'), base=o.get('base', LN['base']))
 
+def _medidas(P):
+    """rascunho 11 (Jose 16/12: "revise sincronização"): início de cada palavra MEDIDO no áudio (palavras_tempo), em s do vídeo."""
+    out = []
+    for fala in P['falas']:
+        if fala.get('audio'): continue   # áudio pronto (risada, claque): fica no rateio por sílaba
+        try: out += [(w, fala['t'] + i) for w, i, f, pk in palavras_tempo(P['vozes'][fala['voz']]['arquivo'].format(id=fala['id']), fala['texto'].replace('...', '…'))]
+        except Exception: pass
+    return out
+
 def eventos_v7(P, O):
-    ev = []
+    ev = []; MED = _medidas(P); usado = [False] * len(MED)
     for txt, a, b, forte, alto, pri, ult in linhas(P):
         y = O['alto'] if alto else O['base']; x = O['cx']; fs = O['fs'] + (8 if forte else 0)
         ws = txt.split(); sil = [SIL(w) for w in ws]; tot = sum(sil); fim_voz = b - (.45 if ult else 0); fim_voz = max(a + .25, fim_voz)
         ts_ = [a + .06 + (fim_voz - a - .06) * sum(sil[:k]) / tot for k in range(len(ws))] + [b]; ts_[0] = a
+        j0 = next((j for j, (w, t) in enumerate(MED) if not usado[j] and abs(t - a) < .5 and w == ws[0]), None)   # palavras medidas desta linha
+        if j0 is not None and j0 + len(ws) <= len(MED) and [w for w, _ in MED[j0:j0 + len(ws)]] == ws:
+            for k in range(len(ws)): usado[j0 + k] = True
+            ts_ = [a] + [max(a, MED[j0 + k][1] - .04) for k in range(1, len(ws))] + [b]
+            ts_ = [min(max(x, ts_[k - 1] if k else a), b) for k, x in enumerate(ts_)]
         for k in range(len(ws)):
             t0, t1 = ts_[k], ts_[k + 1]
             if t1 - t0 < .01: continue
@@ -238,6 +253,12 @@ def eventos_v7(P, O):
             ent = '\\fscx112\\fscy112\\t(0,160,\\fscx100\\fscy100)' if (forte and k == 0) else ''
             ev.append(linha(0, t0, t1, 'A', f"{{{base}{mv0}\\1c&H000000&\\3c&H000000&\\1a&H60&\\3a&H80&\\bord{O['bord'] + 10}\\blur18\\shad0}}{txt}"))
             ev.append(linha(2, t0, t1, 'A', f"{{{base}{mv}\\1c{O['cor']}\\3c&H000000&\\3a&H00&\\bord{O['bord']}\\shad0\\blur0.8{ent}}}{corpo}"))
+    # textos de detalhe do plano (rascunho 11, Jose 16/12): frase solta na tela, sem ênfase, opacidade média ("alfa" ASS: 00 opaco → FF invisível)
+    for T in P.get('legenda', {}).get('textos') or P.get('legenda', {}).get('forte', {}).get('textos', []):
+        _LQ.update(arq='seguisb.ttf', fs=T.get('fs', 46), larg=T.get('larg', 400)); corpo = '\\N'.join(linhas_de(T['texto']))
+        bw, bh = T.get('larg', 400) // 2 + 24, 34 * len(corpo.split('\\N')) + 14   # leve caixa de fundo (rascunho 12)
+        ev.append(linha(2, T['de'], T['ate'], 'A', f"{{\\an7\\pos({T['x']},{T['y']})\\fad(250,250)\\bord0\\shad0\\blur3\\1c&H000000&\\1a&HA8&\\p1}}m {-bw} {-bh} l {bw} {-bh} {bw} {bh} {-bw} {bh}{{\\p0}}"))
+        ev.append(linha(3, T['de'], T['ate'], 'A', f"{{\\an5\\pos({T['x']},{T['y']})\\fnSegoe UI Semibold\\fs{T.get('fs', 46)}\\fad(250,250)\\1c&HFFFFFF&\\1a{T.get('alfa', '&H88&')}\\3c&H000000&\\3a&HB0&\\bord2\\shad0}}{corpo}"))
     return ev
 
 def eventos_linha(P):

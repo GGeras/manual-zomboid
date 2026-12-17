@@ -20,6 +20,7 @@ export const TELAS = {
   'tierlist-quadro': ['/comunidade/tierlists/armas-corpo-a-corpo', 'text=Quadro'],
   chat: ['/comunidade/chat?sala=jogar-junto', 0],
   guias: ['/guias', 0],
+  perfil: ['/comunidade/u/manualzomboid', 0],
 };
 
 const LONGA = process.argv.includes('--longa'), OUT_LONGA = path.join(RAIZ, 'projeto', 'assets', 'site');
