@@ -14,6 +14,7 @@ import { Markdown } from '../markdown'
 import { Galeria } from './galeria'
 import { Brabo, Denunciar, Tempo } from './pecas'
 import { AcoesComentario, EditarComentario } from './acoes'
+import { Reacoes } from './reacoes'
 
 const FormResposta = dynamic(() => import('./form-resposta').then((m) => m.FormResposta), { ssr: false, loading: () => <div className="h-40 animate-pulse rounded-xl bg-white/[.04]" /> })
 const EntrarModal = dynamic(() => import('../entrar-modal').then((m) => m.EntrarModal), { ssr: false })
@@ -120,6 +121,7 @@ function CartaoComentario({ c, topico, nivel2 = false, podeMarcar = false, marca
       {c.imagens.length > 0 && <Galeria imagens={c.imagens} />}
       <div className="mt-2 flex flex-wrap items-center gap-0.5">
         <Brabo alvo={`c:${c.id}`} votos={c.votos} tamanho="sm" />
+        {!c.id.startsWith('local-') && <Reacoes alvo={`c:${c.id}`} autor={c.autor.usuario} />}
         {!nivel2 && !topico.travado && <button type="button" onClick={() => setRespondendo((r) => !r)} aria-expanded={respondendo} className="inline-flex h-11 items-center rounded-full px-3 text-xs font-bold text-osso-2 hover:bg-white/[.06] hover:text-osso sm:h-8 sm:px-2.5">Responder</button>}
         {podeMarcar && !c.melhor && marcar && <button type="button" onClick={() => marcar(c.id)} className="inline-flex h-11 items-center gap-1 rounded-full px-3 text-xs font-bold text-vivo hover:bg-vivo/10 sm:h-8 sm:px-2.5"><Check className="size-4" />Resolveu</button>}
         <span className="ml-auto flex items-center gap-0.5"><AcoesComentario c={c} editar={() => setEditando(true)} /><Denunciar alvo={`c:${c.id}`} /></span>

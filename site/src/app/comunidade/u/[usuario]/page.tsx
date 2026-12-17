@@ -3,6 +3,7 @@ import { Avatar } from '@/componentes/avatar'
 import { CartaoTopico } from '@/componentes/comunidade/cartao-topico'
 import { MinhaConta, Selos } from '@/componentes/comunidade/minha-conta'
 import { AvaliacaoSobrevivente } from '@/componentes/comunidade/perfil-social'
+import { Recados } from '@/componentes/comunidade/recados'
 import { notFound } from 'next/navigation'
 import { PreferenciaVoto } from '@/componentes/tierlist/preferencia'
 import { comunidade } from '@/lib/comunidade/dados'
@@ -35,6 +36,7 @@ export default async function PerfilPagina({ params }: { params: Promise<{ usuar
         </div>
       </header>
       <AvaliacaoSobrevivente usuario={p.usuario} />
+      <Recados usuario={p.usuario} />
       <MinhaConta usuario={p.usuario} />
       <PreferenciaVoto usuario={p.usuario} />
       <h2 className="mt-8 px-1 text-lg font-extrabold">Tópicos</h2>
