@@ -69,6 +69,18 @@ const SC = {
     PZ.animalClip(cv, 'deer_dead', 1, false); cv.updateMatrixWorld(true); cv.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); });
     cv.position.y -= new THREE.Box3().setFromObject(cv, true).min.y;
     fit([S, cv], .9); },
+  // 53 Batata (B42.22) — de pé com uma batata na mão e o cesto de jardim cheio ao lado, no tamanho do jogo (assets/pz/tamanho_jogo.json)
+  '53': async () => { const [x, z] = A(0, 0), TAM = await (await fetch('./assets/pz/tamanho_jogo.json')).json();
+    for (const c of ['Food', 'Bag']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+    const lado = o => { o.updateMatrixWorld(true); const v = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()); return Math.max(v.x, v.y, v.z); };
+    const me = PZ.propMesh('potato_ground'), mao = new THREE.Group(); mao.add(me); mao.scale.setScalar(TAM.potato_ground / 1.94 / lado(me)); PZ.attach(S, 'Bip01_Prop1', mao).visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .55), clip: ['s_idle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const item = (n, px, py, pz, ry, deitado) => { const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n), g = new THREE.Group(); g.add(it); if (deitado) it.rotation.z = Math.PI / 2;
+      it.scale.multiplyScalar(TAM[n] / lado(it)); g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(it), m = b.getCenter(new THREE.Vector3()); it.position.x -= m.x; it.position.z -= m.z; it.position.y -= b.min.y;
+      g.position.set(px, py, pz); g.rotation.y = ry; g.traverse(o => { o.castShadow = true; }); scene.add(g); return g; };
+    const cx = x + .7, cz = z - .15, cesta = item('gardenbasket_ground', cx, 0, cz, .4);
+    const bs = []; for (let n = 0; n < 9; n++) { const a = n * 2.4, r = n < 6 ? .12 : .06; bs.push(item('potato_ground', cx + Math.cos(a) * r, n < 6 ? .07 : .15, cz + Math.sin(a) * r, a, true)); }
+    fit([S, cesta], .84); },
   // 52 Armadilha (B42.22) — agachado pondo a isca na Armadilha de Caixa (malha do jogo), o coelho do jogo ao lado esperando ele sair
   '52': async () => { const [x, z] = A(0, 0);
     const IDX = (await import('./assets/pz/itens/_index.js')).default; await PZ.addModelos((await import('./assets/pz/itens/' + IDX.trapbox.cat + '.js')).default);
