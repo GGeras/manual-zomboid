@@ -1,0 +1,241 @@
+{
+ "_ajuda": "EP54 (rascunho). python pipeline/build.py 54",
+ "num": "54",
+ "nome": "Barricada",
+ "vo": "audio/n54.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "sfx": [
+  [
+   "ambientOutsideDayBirds",
+   0,
+   -32,
+   {
+    "ate": {
+     "f": 11,
+     "dt": 4
+    },
+    "fin": 1,
+    "fout": 1
+   }
+  ],
+  [
+   "object_barricade_plank_hit_01",
+   {
+    "c": 0,
+    "dt": 0.5
+   },
+   -16
+  ],
+  [
+   "object_barricade_plank_hit_03",
+   {
+    "c": 1,
+    "dt": 0.3
+   },
+   -15
+  ],
+  [
+   "zombie_vocal_B_aggro_V2_01",
+   {
+    "c": 1,
+    "dt": 0.6
+   },
+   -22
+  ],
+  [
+   "object_barricade_plank_hit_01",
+   {
+    "c": 1,
+    "dt": 1.9
+   },
+   -16
+  ],
+  [
+   "PZ_Hammer",
+   {
+    "f": 2,
+    "dt": 0.5
+   },
+   -20
+  ],
+  [
+   "hammernail",
+   {
+    "f": 3,
+    "dt": 0.5
+   },
+   -18
+  ],
+  [
+   "hammernail",
+   {
+    "f": 3,
+    "dt": 1.2
+   },
+   -18
+  ],
+  [
+   "hammernail",
+   {
+    "f": 3,
+    "dt": 1.9
+   },
+   -18
+  ],
+  [
+   "hammernail",
+   {
+    "f": 3,
+    "dt": 2.6
+   },
+   -18
+  ],
+  [
+   "object_barricade_plank_break_01",
+   {
+    "f": 4,
+    "dt": 2.0
+   },
+   -14
+  ],
+  [
+   "hammernail",
+   {
+    "f": 5,
+    "dt": 1.8
+   },
+   -20
+  ],
+  [
+   "player_crafting_welding_loop_01",
+   {
+    "c": 6,
+    "dt": 0.2
+   },
+   -20,
+   {
+    "ate": {
+     "c": 7
+    },
+    "fin": 0.2,
+    "fout": 0.2
+   }
+  ],
+  [
+   "zombie_vocal_B_aggro_V2_03",
+   {
+    "c": 7,
+    "dt": 0.8
+   },
+   -24
+  ],
+  [
+   "PZ_WoodFoot_01",
+   {
+    "c": 8,
+    "dt": 0.3
+   },
+   -20
+  ],
+  [
+   "PZ_WoodFoot_01",
+   {
+    "c": 8,
+    "dt": 0.9
+   },
+   -20
+  ],
+  [
+   "player_crafting_welding_loop_01",
+   {
+    "c": 9,
+    "dt": 0.2
+   },
+   -20,
+   {
+    "ate": {
+     "c": 9,
+     "dt": 2.2
+    },
+    "fin": 0.2,
+    "fout": 0.2
+   }
+  ],
+  [
+   "object_barricade_metal_place_01",
+   {
+    "c": 9,
+    "dt": 2.2
+   },
+   -14
+  ],
+  [
+   "object_barricade_metal_hit_01",
+   {
+    "c": 10,
+    "dt": 1.0
+   },
+   -18
+  ],
+  [
+   "hammernail",
+   {
+    "c": 11,
+    "dt": 0.6
+   },
+   -18
+  ],
+  [
+   "hammernail",
+   {
+    "c": 11,
+    "dt": 1.3
+   },
+   -18
+  ]
+ ],
+ "pausas": [
+  1.1,
+  1.1,
+  0.75,
+  0.75,
+  0.75,
+  1.1,
+  0.75,
+  1.1,
+  0.75,
+  0.75,
+  1.1,
+  0.5
+ ],
+ "fatos": [
+  "barr-ferr",
+  "barr-custo-tabua",
+  "barr-resistencia",
+  "barr-tabuas-soma",
+  "barr-vida",
+  "barr-custo-metal",
+  "barr-visao",
+  "barr-barras-visao"
+ ],
+ "roteiro": "Quatro tábuas seguram mais que barra de metal.\nZumbi bate, a barricada gasta. Zerou, ele entra.\nPra tábua: martelo na mão, uma tábua e dois pregos.\nCada uma vale mil, e cabem quatro por lado.\nO zumbi quebra uma por vez: acabou a de fora, a próxima segura.\nEntão quatro tábuas dão quatro mil. A barra de metal, três mil.\nE a barra pede maçarico de solda e três hastes de aço.\nA vantagem da barra é a fresta: dá pra ver lá fora.\nAgora a que ganha de todas.\nChapa de metal: cinco mil, com uma só chapa de aço.\nSó que chapa tapa a vista, igual três tábuas ou mais.\nSem maçarico, quatro tábuas. Manda pra quem só põe uma.",
+ "post": {
+  "titulo": "Quatro tábuas seguram mais que barra de metal",
+  "gancho": "Quatro tábuas num lado somam 4.000 de durabilidade; a barra de metal tem 3.000.",
+  "pontos": [
+   "Tábua: 1.000 cada, até 4 por lado",
+   "Barras de metal: 3.000",
+   "Chapa de metal: 5.000",
+   "Chapa e 3+ tábuas tapam a vista"
+  ],
+  "pergunta": "Sua janela tem quantas tábuas?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ }
+}

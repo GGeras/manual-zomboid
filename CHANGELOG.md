@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · bruno (Claude) · EP54: cena montada pela tabela aprovada (três janelas com as barricadas do jogo; opções `janelasN` e `semCozinha` no `casaDentro`) para a 1ª prévia.
 - 2026-12-17 · bruno (Claude) · EP54: roteiro v5 decupado em 12 tomadas (aguarda ok) e fato `barr-visao` do código (chapa ou 3+ tábuas fecham a vista).
 - 2026-12-17 · bruno (Claude) · EP55: tabela de tomadas aprovada pelo Bruno.
 - 2026-12-17 · bruno (Claude) · Decupagem antes da cena: regras R1–R12 e portões (`canal/qualidade-de-take.md`), modelo para copiar (`canal/modelo-roteiro.md`), avisos no `validar.py`, EP55 decupado em 11 tomadas; `fecharCercas`, `luzDoDia`, `sombras` e `umaLuz` em `cenarios.js` (quadros do EP55 idênticos).

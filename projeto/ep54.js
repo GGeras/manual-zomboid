@@ -1,0 +1,136 @@
+// EP 54 — Barricada — cenas 3D. Roteiro: roteiros/ep54-tabuas-barra.md (decupagem T0–T11).
+// Lugar: casaDentro com três janelas na parede do fundo (tábuas, barras, chapa), sprites de barricada do próprio jogo.
+import { THREE, PZ, pose, S, scene, puff, prop, U } from './engine.js';
+import { run } from './ep3d.js';
+import { camOn, rota, VEL, casaDentro, umaLuz, sombras, luzDoDia } from './cenarios.js';
+import { aberturaFogueira, prepararAbertura } from './animacoes.js';
+import { vestidoCom } from './extra/zumbis.js';
+const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+
+[...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
+await prepararAbertura(); window.EP.abertura = aberturaFogueira;
+window.__TILES.push(PZ.addClips('s_thumbsup', 's_emotestop', 's_emoteno', 's_emoteyes', 's_emoteclap', 's_emoteundecided', 's_emotewavehi', 's_hammer', 's_blowtorch', 's_walk', 'z_doorbang', 'z_walk', 'z_idle'));
+
+// ---------- lugar ----------
+const JA = 1, JB = 3, JC = 5;   // janelas A (tábuas), B (barras), C (chapa)
+const CASA = casaDentro(-60, 80, { janelasN: [JA, JB, JC], tv: false, barricadas: false, semCozinha: true }), CS = CASA.C;
+const P = (i, j) => CS.at(i, j);
+const TABUAS = [9, 11, 13, 15].map(n => CS.parede('N', 'carpentry_01_' + n, JA, 0, { off: .05 }));
+const BARRA = CS.parede('N', 'constructedobjects_01_53', JB, 0, { off: .05 });
+const CHAPA = CS.parede('N', 'constructedobjects_01_25', JC, 0, { off: .05 });
+const MESA = CS.obj('furniture_tables_high_01_12', 2, .05, { m3d: true, w: .9, d: .9 });
+// vidro da janela das barras meio transparente: o zumbi lá fora aparece pelas frestas
+CS.G.children.filter(m => m.userData.tile === 'fixtures_windows_01_17' && Math.abs(m.position.x - JB) < .1).forEach(m => { const t = m.material.clone(); t.userData = m.material.userData; t.transparent = true; t.opacity = .4; t.alphaTest = .05; t.depthWrite = false; m.material = t; });
+const tabuas = n => TABUAS.forEach((m, i) => { m.visible = i === n - 1; });
+const LUZ = luzDoDia();
+
+// ---------- zumbis lá fora ----------
+const ZS = [0, 2, 4].map(i => { const z = PZ.zumbiPZ(i, scene); z.g.visible = false; return z; });
+const zumbi = (k, w, f, clip = 'z_doorbang', dx = 0) => { const z = ZS[k], p = P(w - .48 + dx, -.98); z.g.visible = true; pose(z, { x: p.x, z: p.z, ry: 0, clip: [clip, f * .8 + k * 11, true] }); PZ.apoiar(z, 0); if (z.shadow) z.shadow.visible = false; };
+
+// ---------- elenco, mãos e objetos ----------
+let H = null, HS = null, MARTELO, MACARICO, TABUA_MAO, HASTE_MAO, CHAPA_MAO, ITENS = {}, TAMPO = .68;
+const cx = new THREE.Box3(), v = new THREE.Vector3();
+const roupa = ['Shirt_Lumberjack', 'Trousers_Denim', 'Shoes_WorkBoots', 'Gloves_LeatherGloves'];
+window.__TILES.push((async () => {
+  H = await vestidoCom(roupa, scene, { hair: 'short' }); HS = await vestidoCom([...roupa, 'Glasses_SafetyGoggles'], scene, { hair: 'short' });
+  for (const h of [H, HS]) { h.g.visible = false; sombras(h.g); }
+  for (const c of ['LightSource', 'ToolWeapon', 'MaterialWeapon', 'Material', 'JunkWeapon', 'Tool']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+  const mao = (h, osso, malha, tex) => { const m = PZ.attach(h, osso, PZ.propMesh(malha, tex)); m.visible = false; return m; };
+  MARTELO = mao(H, 'Bip01_Prop1', 'w_hammer', 'hammer'); TABUA_MAO = mao(H, 'Bip01_Prop2', 'plank', 'plank'); TABUA_MAO.rotateX(Math.PI / 2);
+  MACARICO = mao(HS, 'Bip01_Prop1', 'w_blowtorch', 'blowtorch'); HASTE_MAO = mao(HS, 'Bip01_Prop2', 'steelrod', 'steelrod'); CHAPA_MAO = mao(HS, 'Bip01_Prop2', 'metalsheet', 'metalsheet');
+  // objeto do jogo apoiado pela base: maior lado em metros reais
+  const novo = (n, m) => { const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n), g = new THREE.Group(); g.add(it);
+    g.updateMatrixWorld(true); cx.setFromObject(it).getSize(v); it.scale.multiplyScalar(m / Math.max(v.x, v.y, v.z, .001));
+    g.updateMatrixWorld(true); cx.setFromObject(it); it.position.y -= cx.min.y; it.position.x -= (cx.min.x + cx.max.x) / 2; it.position.z -= (cx.min.z + cx.max.z) / 2; sombras(g); scene.add(g); return g; };
+  CS.G.updateMatrixWorld(true); TAMPO = cx.setFromObject(MESA).max.y;
+  const em = (nome, n, m, i, j, ry = 0, y = TAMPO) => { const g = novo(n, m), p = P(i, j); g.position.set(p.x, y, p.z); g.rotation.y = ry; g.visible = false; ITENS[nome] = g; };
+  em('pregos', 'nails', .16, 1.82, .2, .5); em('caixa', 'nailsbox', .16, 2.02, -.12, .3); em('marreta', 'clubhammer', .32, 2.22, .22, 1.2); em('martelo2', 'hammerforged', .32, 1.78, -.14, 2.1);
+  em('haste1', 'steelrod', .7, 2.05, .06, 1.35); em('haste2', 'steelrod', .7, 2.1, .18, 1.45); em('haste3', 'steelrod', .7, 1.95, -.06, 1.25);
+  em('lampiao', 'lantern_hurricane', .34, 2.3, -.2); em('macarico', 'blowtorch', .28, 1.9, .05, .8);
+  em('quebrada', 'plank_broken', .8, .35, .45, .5, .03);
+  ITENS.macarico.rotation.z = Math.PI / 2; ITENS.macarico.position.y += .04;
+  CS.G.updateMatrixWorld(true); sombras(CS.G);
+  [CS.G, H.g, HS.g, ...ZS.map(z => z.g), ...Object.values(ITENS)].forEach(o => umaLuz(o));
+})());
+
+// ---------- personagem ----------
+const CAMV = Math.PI / 4;
+const na = (k, frag, len) => { const E = window.EP, t = window.TXT[k], i = t.indexOf(frag);
+  if (i < 0) throw new Error('fala ' + k + ' sem "' + frag + '"'); const w = t.slice(0, i).split(/\s+/).filter(Boolean).length;
+  return E.PAL[k] && E.PAL[k][w] != null ? E.PAL[k][w] * 30 : len * i / t.length * .75; };
+let QUEM = null;
+const ele = (p, ry, clip, f, o = {}) => { S.g.visible = false; const h = o.solda ? HS : H; QUEM = h; h.g.visible = true; (o.solda ? H : HS).g.visible = false;
+  pose(h, { x: p.x, z: p.z, ry, clip: [clip, f, o.loop !== false, undefined, o.mix] }); PZ.apoiar(h, 0); if (h.shadow) h.shadow.visible = false;
+  MARTELO.visible = !!o.martelo; TABUA_MAO.visible = !!o.tabua; MACARICO.visible = !!o.macarico; HASTE_MAO.visible = !!o.haste; CHAPA_MAO.visible = !!o.chapa; };
+// parado, com os gestos do jogo por cima (entra e sai em mistura)
+const atua = (lf, f, pos, ry, gestos = [], o = {}) => { let m;
+  gestos.forEach(([t0, nome], i) => { const n = PZ.clipLen(nome), prox = gestos[i + 1] ? gestos[i + 1][0] + 4 : 1e9, fim = Math.min(t0 + n / .8, prox);
+    if (lf < t0 || lf >= fim) return; const t = (lf - t0) * .8; m = [nome, Math.min(t, n - 1), false, sm(clamp(Math.min((lf - t0) / 7, (fim - lf) / 9))), 0]; });
+  ele(pos, ry, 's_idle', f * .8, { ...o, mix: m }); };
+// junto da janela w, de frente para ela (um passo ao lado para não tapar o vão)
+const NA_JANELA = w => { const p = P(w + (w === JA ? .22 : .32), .05), j = P(w, -.5); return { x: p.x, z: p.z, ry: face(p.x, p.z, j.x, j.z) }; };
+
+// ---------- câmera: chaves [quadro, ponto, altura, perto]; perto = 1 sobe os pés acima das modais ----------
+const voo = (c, lf, ch) => { let k = 0; while (k < ch.length - 2 && lf >= ch[k + 1][0]) k++; const [t0, a, h0, p0 = 0] = ch[k], [t1, b, h1, p1 = 0] = ch[k + 1], t = sm((lf - t0) / Math.max(1, t1 - t0));
+  const h = h0 * Math.pow(h1 / h0, t), q = h1 === h0 ? t : (h - h0) / (h1 - h0);
+  camOn(c, lerp(a.x, b.x, q), lerp(a.z, b.z, q), h, .45, lerp(p0 ? .95 : 1, p1 ? .95 : 1, t)); };
+const SALA = P(2.5, 2), JAN = w => P(w + .12, -.45);
+// pancada do zumbi: a tábua treme e solta poeira (o bate do z_doorbang)
+const pancada = f => { const k = f % 24; if (k > 5) return; TABUAS.forEach(m => { m.position.x = JA + (k % 2 ? .022 : -.022); }); const p = P(JA, -.4); puff(p.x, 1.3, p.z, k, { n: 5, seed: (f / 24 | 0) % 7 + 1, life: 7, size: .04, rise: -.2, color: '#c9ab84', op: .8 }); };
+const faisca = (w, lf) => { const p = P(w + .12, -.3); puff(p.x, 1.25, p.z, lf % 9, { n: 5, seed: (lf / 9 | 0) % 5 + 3, life: 9, size: .035, rise: -.35, color: '#ffd070', op: .95 }); };
+const limpa = () => { TABUAS.forEach(m => { m.position.x = JA; }); tabuas(0); BARRA.visible = false; CHAPA.visible = false; ZS.forEach(z => { z.g.visible = false; }); Object.values(ITENS).forEach(g => { g.visible = false; });
+  ['lampiao'].forEach(n => { if (ITENS[n]) ITENS[n].visible = true; }); };
+const mostra = (...ns) => ns.forEach(n => { if (ITENS[n]) ITENS[n].visible = true; });
+
+const TOMADAS = [
+  // T0 gancho: janela A com 4 tábuas, janela B com barras; aberto do alto e desce
+  (lf, f, len, c) => { const w = x => na(0, x, len); tabuas(4); BARRA.visible = true; zumbi(0, JA, f); zumbi(1, JB, f + 9);
+    atua(lf, f, P(2.15, .8), CAMV, [[w('mais'), 's_thumbsup']]); voo(c, lf, [[0, SALA, 13], [34, SALA, 12.4], [len, P(2.1, -.35), 6.8, 1]]); },
+  // T1 zumbi bate: recua um passo da janela A, alerta
+  (lf, f, len, c) => { const w = x => na(1, x, len); tabuas(4); BARRA.visible = true; zumbi(0, JA, f * 1.1); pancada(f);
+    atua(lf, f, P(1.6, .7), lf < w('Zerou') ? face(P(1.6, .7).x, P(1.6, .7).z, P(1, -.5).x, P(1, -.5).z) : CAMV, [[w('Zerou'), 's_emotestop']]);
+    voo(c, lf, [[0, JAN(JA), 6.4, 1], [len, JAN(JA), 5.9, 1]]); },
+  // T2 o que a tábua pede: martelo e tábua na mão, pregos na mesa
+  (lf, f, len, c) => { BARRA.visible = true; mostra('pregos', 'caixa', 'marreta', 'martelo2'); const p = P(1.35, .7);
+    ele(p, CAMV, 's_idle', f * .8, { martelo: true, tabua: true }); voo(c, lf, [[0, P(0.95, .1), 6.2, 1], [len, P(0.95, .1), 5.7, 1]]); },
+  // T3 prega as quatro: cada martelada fecha um pedaço
+  (lf, f, len, c) => { BARRA.visible = true; mostra('pregos', 'caixa'); const n = Math.min(4, Math.floor(clamp((lf - 8) / (len * .72)) * 4.001)); tabuas(n);
+    const p = NA_JANELA(JA); ele(p, p.ry, 's_hammer', f * .8, { martelo: true, tabua: n < 4 });
+    voo(c, lf, [[0, JAN(JA), 6.4, 1], [len, JAN(JA), 5.6, 1]]); },
+  // T4 o zumbi quebra uma: 4 → 3, a tábua cai
+  (lf, f, len, c) => { const w = x => na(4, x, len); BARRA.visible = true; const cai = w('acabou'); tabuas(lf < cai ? 4 : 3); zumbi(0, JA, f * 1.15); pancada(f);
+    const q = ITENS.quebrada; if (q && lf >= cai) { q.visible = true; const t = clamp((lf - cai) / 10); q.position.y = lerp(1.35, .03, t * t); q.rotation.z = (1 - t) * .9; }
+    atua(lf, f, P(1.65, .7), CAMV, [[cai + 6, 's_emoteno']], { martelo: true });
+    voo(c, lf, [[0, JAN(JA), 5.9, 1], [len, JAN(JA), 5.5, 1]]); },
+  // T5 a virada: entre as duas janelas, comemora
+  (lf, f, len, c) => { const w = x => na(5, x, len); tabuas(3); BARRA.visible = true; atua(lf, f, P(2.2, .75), CAMV, [[w('quatro mil'), 's_emoteclap']]);
+    voo(c, lf, [[0, P(2.1, -.35), 7.2, 1], [len, P(2.1, -.35), 6.7, 1]]); },
+  // T6 o que a barra pede: solda com o maçarico, a barra se firma no fim
+  (lf, f, len, c) => { tabuas(3); mostra('haste1', 'haste2', 'haste3'); const fim = len * .72; BARRA.visible = lf >= fim; const p = NA_JANELA(JB);
+    ele(p, p.ry, 's_blowtorch', f * .8, { solda: true, macarico: true, haste: lf < fim }); if (lf > 6 && lf < fim + 6) faisca(JB, lf);
+    voo(c, lf, [[0, JAN(JB), 6.2, 1], [len, JAN(JB), 5.5, 1]]); },
+  // T7 a fresta: olha pelas barras, o zumbi anda lá fora
+  (lf, f, len, c) => { const w = x => na(7, x, len); tabuas(3); BARRA.visible = true; zumbi(1, JB, f, 'z_walk', lerp(-.25, .25, lf / len));
+    const q = P(JB + .95, .1), j = P(JB, -.5), p = { x: q.x, z: q.z, ry: face(q.x, q.z, j.x, j.z) }; atua(lf, f, p, lf < w('ver') ? p.ry : CAMV, [[w('ver'), 's_emoteyes']]);
+    voo(c, lf, [[0, JAN(JB), 6.0, 1], [len, JAN(JB), 5.0, 1]]); },
+  // T8 suspense: leva a chapa até a janela C
+  (lf, f, len, c) => { tabuas(3); BARRA.visible = true; const q = rota([[P(3.4, 1.2).x, P(3.4, 1.2).z], [NA_JANELA(JC).x, NA_JANELA(JC).z]], lf / 30, VEL.s_walk * .9);
+    ele(q, q.fim ? NA_JANELA(JC).ry : q.ry, q.fim ? 's_idle' : 's_walk', q.fim ? f * .8 : lf, { solda: true, chapa: true });
+    voo(c, lf, [[0, P(4, -.2), 7.0, 1], [len, P(4.9, -.35), 6.2, 1]]); },
+  // T9 solda a chapa e comemora
+  (lf, f, len, c) => { const w = x => na(9, x, len); tabuas(3); BARRA.visible = true; const firma = w('cinco'); CHAPA.visible = lf >= firma; const p = NA_JANELA(JC);
+    if (lf < firma + 8) { ele(p, p.ry, 's_blowtorch', f * .8, { solda: true, macarico: true, chapa: lf < firma }); if (lf > 4) faisca(JC, lf); }
+    else atua(lf, f, p, CAMV, [[firma + 8, 's_emoteclap']], { solda: true, macarico: true });
+    voo(c, lf, [[0, JAN(JC), 6.3, 1], [len, JAN(JC), 5.8, 1]]); },
+  // T10 o porém: as três janelas, do alto, de frente para a câmera
+  (lf, f, len, c) => { const w = x => na(10, x, len); tabuas(3); BARRA.visible = true; CHAPA.visible = true; [JA, JB, JC].forEach((j, k) => zumbi(k, j, f + k * 7));
+    atua(lf, f, P(3.4, 1.0), CAMV, [[w('tapa'), 's_emoteundecided']]); voo(c, lf, [[0, P(3.1, -.3), 9.0, 1], [len, P(3.1, -.3), 8.4, 1]]); },
+  // T11 regra: prega a quarta, acena; a câmera sobe
+  (lf, f, len, c) => { const w = x => na(11, x, len); BARRA.visible = true; CHAPA.visible = true; zumbi(0, JA, f); const prega = Math.round(len * .34), m = w('Manda'); tabuas(lf < prega ? 3 : 4);
+    const p = NA_JANELA(JA); if (lf < m) ele(p, p.ry, 's_hammer', f * .8, { martelo: true, tabua: lf < prega });
+    else atua(lf, f, p, CAMV, [[m, 's_emotewavehi']], { martelo: true });
+    voo(c, lf, [[0, JAN(JA), 5.8, 1], [m, JAN(JA), 6.0, 1], [len, SALA, 12.5]]); },
+];
+run(TOMADAS.map(fn => (lf, f, len, c) => { limpa(); if (!H) return; LUZ.hora(17.6); LUZ.PL.intensity = 5; if (ITENS.lampiao) LUZ.PL.position.set(ITENS.lampiao.position.x, TAMPO + .5, ITENS.lampiao.position.z + .3);
+  CASA.atualizar?.(f); CS.G.visible = true; fn(lf, f, len, c); }));

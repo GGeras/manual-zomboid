@@ -330,34 +330,36 @@ export function casaDentro(x0, z0, o = {}) {
     const n = N ? (W ? 6 : E ? 7 : 5) : S ? (W ? 0 : E ? 1 : 4) : W ? 2 : E ? 3 : 60; C.chao('floors_rugs_01_' + n, i, j, i, j, { y: .03 }); }
   const winN = o.janelaN ?? 3, winW = o.janelaW ?? 3;
   const win2 = o.janelaN2 ?? -1;   // 2ª janela na parede do fundo (cozinha), opcional
-  for (let i = 0; i <= 9; i++) C.parede('N', P[i === winN || i === win2 ? 4 : 1], i, 0);
+  // o.janelasN (EP54): lista de janelas na parede do fundo, sem cortina (o que está lá fora aparece pelo vidro); sem a opção = como antes
+  const JN = o.janelasN ?? [winN, win2].filter(i => i >= 0);
+  for (let i = 0; i <= 9; i++) C.parede('N', P[JN.includes(i) ? 4 : 1], i, 0);
   const porta = completa ? 6 : -1;   // casa completa: porta de madeira (batente + porta do jogo) na parede W
   for (let j = 0; j <= 7; j++) C.parede('W', j === porta ? 'walls_interior_house_01_46' : P[j === winW ? 3 : 0], 0, j);
   C.parede('N', P[2], 0, 0);
   // REGRA 4.8 (25/11, Jose): TODO vão de janela na parede ganha a JANELA (caixilho do jogo) e a cortina — nunca fica só o buraco
-  [winN, win2].filter(i => i >= 0).forEach(i => { C.parede('N', 'fixtures_windows_01_17', i, 0, { off: .02 }); C.parede('N', 'fixtures_windows_curtains_01_30', i, 0, { off: .035 }); });
+  JN.forEach(i => { C.parede('N', 'fixtures_windows_01_17', i, 0, { off: .02 }); if (!o.janelasN) C.parede('N', 'fixtures_windows_curtains_01_30', i, 0, { off: .035 }); });
   if (winW >= 0) { C.parede('W', 'fixtures_windows_01_16', 0, winW, { off: .02 }); C.parede('W', 'fixtures_windows_curtains_01_28', 0, winW, { off: .035 }); }
   // 04/12: as 2 janelas barricadas com as tábuas do jogo (herança EP25/26); o.janelaLivre (EP17: o episódio barrica na cena) deixa livre
-  if (barricadas) { [winN, win2].filter(i => i >= 0).forEach(i => C.parede('N', 'carpentry_01_13', i, 0, { off: .05 })); if (winW >= 0) C.parede('W', 'carpentry_01_12', 0, winW, { off: .05 }); }
+  if (barricadas) { JN.forEach(i => C.parede('N', 'carpentry_01_13', i, 0, { off: .05 })); if (winW >= 0) C.parede('W', 'carpentry_01_12', 0, winW, { off: .05 }); }
   // lado de fora da janela N: grama, cerca e árvore (aparecem pelo vão)
   for (let i = -3; i <= 12; i++) C.parede('N', 'fencing_01_5', i, -5);
   arvore(C, 2, -4, 'verao', 0); arvore(C, 8, -6, 'verao', 1); C.obj('f_bushes_1_101', 4, -2, { w: .6, d: .6 });
   // REGRA 4.4 (22/11): móvel ENCOSTADO na parede e com o desenho virado para dentro do cômodo (frente S na parede N, frente E na parede W).
   // Linha j = 0 encosta na parede N; coluna i = 0 encosta na parede W. Janelas (N em winN e win2, W em winW) ficam livres.
   // cozinha (fundo à direita): bancada com pia, [janela], fogão, geladeira — todos de frente para o cômodo (S)
-  const livreN = i => i === winN || i === win2;
+  const livreN = i => JN.includes(i);
   // 04/12: geladeira _0 (porta para S, de frente para o cômodo); a _1 tem a porta para E (ficava de lado)
   const FRENTE = {};   // os móveis da linha da cozinha, por coluna (faca na bancada, panela no fogão)
   [[6, 'fixtures_counters_01_45'], [7, 'fixtures_counters_01_45'], [8, 'appliances_cooking_01_13'], [9, 'appliances_refrigeration_01_0']].forEach(([i, n]) => {
-    if (!livreN(i)) FRENTE[i] = C.obj(n, i, 0, n.includes('refrigeration') ? { w: .85, d: .85 } : {}); });
+    if (!livreN(i) && !o.semCozinha) FRENTE[i] = C.obj(n, i, 0, n.includes('refrigeration') ? { w: .85, d: .85 } : {}); });
   // 10/12 (Jose: "adicione elementos... faca na bancada, panela no fogão")
   if (o.utensilios ?? true) { if (FRENTE[7]) solto(C, PZ.weapon('w_kitchenknife', 'w_kitchenknife'), 7.05, .87, -.05, { deita: true, ry: .9, sobre: FRENTE[7] });
     if (FRENTE[8]) comLotes(['Cooking'], () => solto(C, itemJogo('cookingpotground', 1.4), 7.9, .87, -.1, { ry: .6, sobre: FRENTE[8] })); }
   // o.pia = sprite de pia DE BANCADA (mesmo ladrilho e mesma âncora da bancada: assenta no tampo como no jogo; EP22, 25/11 — a _1 é pia de banheiro e sobrava para fora)
   // 04/12: a pia dupla de bancada (_9) virou o padrão (a _1 de banheiro em cima da bancada não fazia sentido); pia: null = sem pia
   // 04/12 (Jose: "melhore a ambientação"): armários de parede do jogo (mesma madeira da bancada _45, portas para S) em cima das bancadas
-  if (o.armarios ?? true) [6, 7].filter(i => !livreN(i)).forEach(i => C.obj('fixtures_counters_01_26', i, 0, { yb: 141 }));
-  if (!livreN(6) && pia) { if (pia === 'fixtures_sinks_01_1') C.obj(pia, 6, 0, { w: .6, d: .6, h: 1.05 }); else C.obj(pia, 6, 0, { w: .96, d: .96 }); }
+  if ((o.armarios ?? true) && !o.semCozinha) [6, 7].filter(i => !livreN(i)).forEach(i => C.obj('fixtures_counters_01_26', i, 0, { yb: 141 }));
+  if (!livreN(6) && pia && !o.semCozinha) { if (pia === 'fixtures_sinks_01_1') C.obj(pia, 6, 0, { w: .6, d: .6, h: 1.05 }); else C.obj(pia, 6, 0, { w: .96, d: .96 }); }
   // mesa da cozinha com cadeiras viradas PARA a mesa (ao sul da mesa = frente N; a leste = frente W)
   // 04/12: a _29 era só metade de uma mesa de 2 ladrilhos (cortada) -> mesa de madeira INTEIRA de 1 ladrilho (_12, a que segurava a TV)
   // revisão 04/12 (Jose: "procure referência de uma sala com mesa no jogo"): conjunto de jantar como nas casas do jogo — mesa no meio da cozinha
@@ -378,7 +380,7 @@ export function casaDentro(x0, z0, o = {}) {
   // o.estanteCheia (EP25 v8): sprite da estante do jogo com as lombadas pintadas nas prateleiras (assets/estante_cheia.png)
   if (o.estanteCheia ?? true) { const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
     window.__TILES.push(new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = () => res(); im.src = './assets/estante_cheia.png'; })); estante.material.map = t; }
-  const comoda = C.obj('furniture_storage_01_13', 1, 0);
+  const comoda = C.obj('furniture_storage_01_13', 1, 0); if (o.janelasN?.includes(1)) comoda.visible = false;
   // 11/12 (Bruno: "remova o vaso de planta do móvel, troque por outra coisa do catálogo, 3D"): em cima da cômoda, malhas do jogo
   // (catálogo aprovado): porta-joias e despertador. Antes: vaso de planta (sprite vegetation_indoor_01_0)
   // posições medidas sobre o tampo (a cômoda tem frente para +z): sem 'frente' (empurrava para fora do móvel); mostrador virado à câmera
@@ -388,7 +390,7 @@ export function casaDentro(x0, z0, o = {}) {
   // o.rackTV = TV no rack do jogo (EP22, 25/11): a TV já é desenhada na altura de apoio; só sobe 7 px do desenho para assentar no meio do tampo
   // o.tvI: afasta a TV da bancada para o tampo não cortar o aparelho (EP24 v8). 04/12: padrão = rack do jogo em i = 4 (longe da cozinha)
   // revisão 04/12 (Jose: "televisão cortada na quina"): a TV vira placa (desenho inteiro); a caixa recortava as quinas do aparelho
-  if (!livreN(tvI)) { if (rackTV) { C.rack = C.obj('furniture_tables_low_01_13', tvI, 0, { w: .96, d: .96 }); C.placa('appliances_television_01_1', tvI + .1, .1, { fz: .62, px: 7 }); }   // revisão 05/12 (Jose: "enquadramento da TV em cima do móvel"): a base do aparelho ficava na metade de trás do tampo; desce ~.1 ladrilho em i e j para assentar no centro do tampo
+  if (!livreN(tvI) && (o.tv ?? true)) { if (rackTV) { C.rack = C.obj('furniture_tables_low_01_13', tvI, 0, { w: .96, d: .96 }); C.placa('appliances_television_01_1', tvI + .1, .1, { fz: .62, px: 7 }); }   // revisão 05/12 (Jose: "enquadramento da TV em cima do móvel"): a base do aparelho ficava na metade de trás do tampo; desce ~.1 ladrilho em i e j para assentar no centro do tampo
     else { const TV = C.obj('furniture_tables_high_01_12', 5, 0, { w: .8, d: .8 }); C.obj('appliances_television_01_1', 5, 0, { w: .7, d: .7, dy: TV.userData.h * .86 }); } }
   if (!completa) C.placa('lighting_indoor_01_on_58', 0, 2, { fz: .2, solida: true });   // 25/11: abajur de pé = placa (sprite inteiro); antes era o interruptor (lighting_indoor_01_0) em pé no chão
   if (!completa) [4, 5].forEach(j => { if (j !== winW) C.obj('furniture_seating_indoor_01_8', 0, j); });
@@ -402,7 +404,7 @@ export function casaDentro(x0, z0, o = {}) {
     // revisão 04/12, 2ª (Jose: "faixa de madeira no topo da parede"): a sanca do rodapé continua por cima do vão da porta (só a parte de cima do desenho)
     C.parede('W', 'walls_interior_detailing_01_32', 0, porta, { off: .012, de: SANCA });
     // quadros e relógio na parede (desenho da mesma borda — regra 4.4)
-    C.parede('N', 'walls_decoration_01_41', tvI === 4 ? 5.3 : 4, 0, { off: .015 }); C.parede('N', 'walls_decoration_01_105', 1, 0, { off: .015 });
+    if (!o.janelasN) C.parede('N', 'walls_decoration_01_41', tvI === 4 ? 5.3 : 4, 0, { off: .015 }); if (!o.janelasN) C.parede('N', 'walls_decoration_01_105', 1, 0, { off: .015 });
     C.parede('W', 'walls_decoration_01_52', 0, 4.5, { off: .015 });
     // canto de leitura: poltrona de couro encostada na parede W (frente E) com abajur de pé aceso ao lado
     poltrona = C.assento('furniture_seating_indoor_02_45', 0, 2, { encosto: 'W', hs: .486, w: 1, d: 1 });   // 04/12, 2ª: caixa do ladrilho inteiro (a de .9 cortava o braço da poltrona)   // assento na altura do jogo (Bob_SatChair: nádega a 0,486 — regra 4.7)
@@ -425,7 +427,7 @@ export function casaDentro(x0, z0, o = {}) {
       em(PZ.itemModel('beerbottle', 'beerbottle'), 1.0, 3.55, 0); em(PZ.itemModel('beerbottle', 'beerbottle'), 1.4, 3.8, .7, true); em(itemJogo('tincanempty'), 1.05, 3.9, 1.2);   // poltrona da sala
       // 11/12 (Bruno: "rádio muito grande no chão, em pé no móvel do lado"): rádio do jogo (model Radio, RadioBlack, 30 cm) em pé no rack, ao lado da TV
       if (C.rack) solto(C, PZ.propMesh('radio_black', 'radio_black'), tvI - .3, C.rack.userData.h, .25, { ry: Math.PI / 4, frente: [tvI, 0] });
-      else em(itemJogo('radioblack_ground'), 3.05, .6, .5); });
+      else if (o.tv ?? true) em(itemJogo('radioblack_ground'), 3.05, .6, .5); });
     C.assento('furniture_seating_indoor_02_45', 0, 4, { encosto: 'W', hs: .486, w: 1, d: 1 });
     // porta e arredor (Jose: "melhore a porta e seu arredor"): capacho na frente da porta, caminho de pedra até o quintal, arbustos e luz de fora
     // revisão 05/12 (Jose: "poste adicionado errado", "piso adicionado errado"): saíram o poste de rua e o caminho de pedra de fora da porta
