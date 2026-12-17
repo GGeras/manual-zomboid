@@ -14,8 +14,9 @@ if "%FALTA%"=="1" (
   echo Depois que o instalar.bat terminar, FECHE esta janela e abra este .bat de novo.
   exit /b 1
 )
-if not exist node_modules\playwright-core\package.json (
-  echo Instalando bibliotecas Node ^(primeira vez neste PC^)...
+rem reinstala tambem quando a versao instalada nao e a do package.json (ex.: playwright-core atualizado)
+node -e "process.exit(require('./node_modules/playwright-core/package.json').version===require('./package.json').dependencies['playwright-core']?0:1)" >nul 2>nul || (
+  echo Instalando bibliotecas Node ^(primeira vez neste PC ou versao nova^)...
   call npm install --no-audit --no-fund || exit /b 1
 )
 set PY=python
