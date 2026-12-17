@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useConta } from '@/lib/comunidade/local'
 import { Atalhos, CAMINHOS } from '../atalhos'
+import { ConviteDia1 } from './convite-dia1'
 
 const CHAVE = 'mz-boas-vindas-fechado'
 // já está na Comunidade: o 2º caminho vira "fazer a primeira pergunta"
@@ -23,6 +24,7 @@ export function BoasVindas() {
           <p className="mt-1 text-sm text-osso-2">
             Ler é livre. Para votar, postar e falar no chat, <Link href="/comunidade/entrar" className="font-semibold text-alerta hover:underline">crie sua conta</Link>: só escolher um @ e uma senha.
           </p>
+          <ConviteDia1 className="mt-2" />
         </div>
         <button type="button" onClick={fechar} aria-label="Fechar as boas-vindas" className="grid size-10 shrink-0 place-items-center rounded-full text-xl leading-none text-apagado hover:bg-white/5 hover:text-osso">×</button>
       </div>

@@ -74,6 +74,10 @@ describe('Comunidade v2', () => {
     expect(html('fale com ana@site.com')).not.toContain('mencao')
     expect(html('@ab')).not.toContain('mencao')
   })
+  it('selo Dia 1: vem primeiro, com o número; sem número, nada', () => {
+    expect(selosDe({ topicos: 0, comentarios: 0, melhores: 0, dias: 0, dia1: 12 })).toEqual([{ id: 'dia1', nome: 'Dia 1 · nº 12', dica: 'Uma das primeiras contas da Comunidade', n: 12 }])
+    expect(selosDe({ topicos: 1, comentarios: 0, melhores: 0, dias: 0, dia1: null }).map((s) => s.id)).toEqual(['sobrevivente'])
+  })
   it('selos: Sobrevivente, Veterano (30 dias), Resolveu (10 melhores)', () => {
     expect(selosDe(null)).toEqual([])
     expect(selosDe({ topicos: 0, comentarios: 0, melhores: 0, dias: 2 })).toEqual([])

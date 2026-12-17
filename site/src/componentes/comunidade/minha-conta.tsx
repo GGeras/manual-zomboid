@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { comunidadeAtiva } from '@/config/publico'
 import { mudar, sairLocal, useConta } from '@/lib/comunidade/local'
 import { EscolherFoto } from './perfil-social'
+import { SeloDia1 } from './selo-dia1'
 
 const real = () => import('@/lib/comunidade/cliente-real')
 const CHAVE_PREVIA = 'mz-comunidade-v1'
@@ -73,12 +74,12 @@ export function MinhaConta({ usuario }: { usuario: string }) {
 }
 
 /** Selos do perfil (site.md §4 v2) */
-export function Selos({ selos }: { selos: { id: string; nome: string; dica: string }[] }) {
+export function Selos({ selos }: { selos: { id: string; nome: string; dica: string; n?: number }[] }) {
   if (!selos.length) return null
   const COR: Record<string, string> = { sobrevivente: '#8FE04A', veterano: '#FFB020', resolveu: '#6FB7FF' }
   return (
     <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Selos">
-      {selos.map((s) => (
+      {selos.map((s) => s.id === 'dia1' ? <li key={s.id} className="flex"><SeloDia1 n={s.n} grande /></li> : (
         <li key={s.id} title={s.dica} className="rounded-md px-2 py-0.5 font-mono text-[.7rem] font-extrabold uppercase tracking-wide" style={{ color: COR[s.id], background: `${COR[s.id]}14`, boxShadow: `inset 0 0 0 1px ${COR[s.id]}40` }}>{s.nome}</li>
       ))}
     </ul>
