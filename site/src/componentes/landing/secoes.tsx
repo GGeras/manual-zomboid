@@ -75,6 +75,7 @@ export function EmAlta({ topicos, numeros }: { topicos: Topico[]; numeros: { top
         </div>
         <ol className="grid content-start gap-2.5">
           {topicos.map((t, i) => <li key={t.id} data-revelar style={{ ['--atraso' as string]: `${i * 70}ms` }}><CartaoTopico t={t} compacto /></li>)}
+          {topicos.length === 0 && <li data-revelar className="rounded-2xl border border-dashed border-white/10 px-6 py-14 text-center font-bold">Nenhum sobrevivente postou aqui ainda. Seja o primeiro.</li>}
         </ol>
       </div>
     </section>

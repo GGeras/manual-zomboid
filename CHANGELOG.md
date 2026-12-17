@@ -15,6 +15,7 @@ Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima.
 - 2026-12-17 · bruno (Claude) · EP53 T1 e T6: pá e regador de mão do catálogo (`objeto.trowel`, `objeto.wateringcan`); R5 manda procurar no catálogo primeiro.
 - 2026-12-17 · bruno (Claude) · EP53: tabela de tomadas aprovada pelo Bruno.
 - 2026-12-17 · bruno (Claude) · EP53 roteiro v5: decupagem em 11 tomadas, texto corrigido pelo código do jogo (batata inteira; mato dobra o estrago sempre), arar antes de semear, cozinha da própria horta.
+- 2026-12-17 · bruno (Claude) · Site: os tópicos automáticos dos Shorts ficam só na aba Shorts da Comunidade (saem do feed principal e do "Em alta" da home); tierlists grandes ganham tela de voto por tipo, com busca e filtro Falta votar/Já votei, além de Ranking e Tabela.
 - 2026-12-17 · bruno (Claude) · Lugares da Sandbox: objetos no tamanho real do jogo nos 13 (antes só a academia); apoios refeitos onde o tamanho novo desencaixou (ferramentas na casa, ovos e frigideira no subúrbio, caça no acampamento, rodas empilhadas no ferro-velho).
 - 2026-12-17 · bruno (Claude) · EP56, EP57 e EP58: tabelas de tomadas aprovadas pelo Bruno.
 - 2026-12-17 · bruno (Claude) · EP56 (composteira e minhoca), EP57 (armadilhas: a isca some) e EP58 (livros: 30% lido é nada): roteiros v1 decupados, esperando aprovação; fatos novos do código em agricultura, animais, armadilhas e livros (o bônus de leitura só vale acima de ×1).
