@@ -10,10 +10,10 @@ luz: fim de tarde fixo (18 h 30), interior; fonte: lampião na mesa e sol baixo 
 acao: pregar tábua (animacao.s_hammer) e soldar (animacao.s_blowtorch)
 destaque: nível A em T5 (4 TÁBUAS 4.000 > BARRA 3.000, verde) e T9 (CHAPA 5.000, verde)
 variacoes: objeto.plank, objeto.steelrod, objeto.metalsheet, objeto.hammerforged
-tomadas: aguardando
+tomadas: aprovadas 17/12 (Bruno)
 ---
 
-# EP54 — Barricada · ROTEIRO v5 (rascunho, 17/12/2026: decupagem pelas regras R1–R12)
+# EP54 — Barricada · ROTEIRO v5 (17/12/2026: decupagem aprovada)
 
 Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `versoes/ep54-tabuas-barra.v4.md`.
 
