@@ -81,7 +81,7 @@ export async function marcarMelhor(comentario: string) {
   const { error } = await supabase().rpc('marcar_melhor', { p_comentario: comentario })
   if (error) throw new Error(traduzir(error.message))
 }
-/** alvo: 't:<id>' tópico, 'c:<id>' resposta, 'm:<id>' chat, 'tl:<slug>' sugestão de tierlist, 'tc:<id>' comentário de tierlist */
+/** alvo: 't:<id>' tópico, 'c:<id>' resposta, 'm:<id>' chat, 'tl:<slug>' sugestão de tierlist, 'tc:<id>' comentário de tierlist, 'r:<id>' recado */
 export async function denunciar(alvo: string, motivo: string) {
   const { error } = await supabase().rpc('denunciar', { p_alvo: alvo, p_motivo: motivo })
   if (error) throw new Error(traduzir(error.message))
@@ -128,7 +128,7 @@ export async function apagarConta() {
 }
 
 // ---------- sino ----------
-export interface Notificacao { id: number; tipo: 'resposta' | 'melhor' | 'mencao' | 'moderacao'; lida: boolean; criado_em: string; topico: string | null; titulo: string | null; comentario: string | null; de: string | null; texto: string | null; tierlist?: string | null }
+export interface Notificacao { id: number; tipo: 'resposta' | 'melhor' | 'mencao' | 'moderacao' | 'reacao' | 'recado'; lida: boolean; criado_em: string; topico: string | null; titulo: string | null; comentario: string | null; de: string | null; texto: string | null; tierlist?: string | null }
 export async function notificacoes(): Promise<Notificacao[]> {
   const { data } = await supabase().rpc('minhas_notificacoes', { p_limite: 30 })
   return (data ?? []) as Notificacao[]
@@ -237,6 +237,13 @@ export function traduzir(m: string) {
   if (m.includes('chat_repetido')) return 'Você já mandou essa mensagem agora há pouco.'
   if (m.includes('chat_fechado')) return 'O chat está fechado no momento.'
   if (m.includes('sala_invalida')) return 'Sala inválida.'
+  if (m.includes('reagir_si')) return 'Você não pode reagir ao próprio comentário.'
+  if (m.includes('reacao_invalida')) return 'Reação inválida.'
+  if (m.includes('limite_reacoes')) return 'Muitas reações em pouco tempo. Tente daqui a pouco.'
+  if (m.includes('recado_si')) return 'Você não pode deixar recado no próprio perfil.'
+  if (m.includes('recado_invalido')) return 'Recado curto ou longo demais (2 a 500 caracteres).'
+  if (m.includes('recado_devagar')) return 'Devagar, sobrevivente: espere uns segundos antes do próximo recado.'
+  if (m.includes('limite_recados')) return 'Você chegou no limite de recados por hoje (20 no total, 3 por perfil).'
   return 'A conexão caiu como a energia no dia 7. Tente de novo.'
 }
 
@@ -327,5 +334,36 @@ export async function avaliar(usuario: string, nota: number, marcas: Marca[]) {
 }
 export async function tirarAvaliacao(usuario: string) {
   const { error } = await supabase().rpc('tirar_avaliacao', { p_usuario: usuario })
+  if (error) throw new Error(traduzir(error.message))
+}
+
+// ---------- reações e recados (migração 20261217200000_reacoes_recados.sql) ----------
+export type Reacao = 'curti' | 'valeu' | 'kkk' | 'aprendi' | 'sinistro'
+export interface ReacoesDe { total: Record<string, Partial<Record<Reacao, number>>>; minhas: Record<string, Reacao> }
+/** alvos 'c:<id>' (resposta) ou 'tc:<id>' (comentário de tierlist); com sessão, traz também a reação da pessoa */
+export async function reacoesDe(alvos: string[]): Promise<ReacoesDe> {
+  const { data, error } = await supabase().rpc('reacoes_de', { p_alvos: alvos })
+  if (error) throw new Error(traduzir(error.message))
+  return data as ReacoesDe
+}
+/** reacao null tira */
+export async function reagir(alvo: string, reacao: Reacao | null) {
+  const { error } = await supabase().rpc('reagir', { p_alvo: alvo, p_reacao: reacao })
+  if (error) throw new Error(traduzir(error.message))
+}
+export interface Recado { id: number; texto: string; estado: 'publicado' | 'revisao'; criado_em: string; autor: Pick<Perfil, 'usuario' | 'avatar' | 'papel' | 'pioneiro'>; pode_apagar: boolean }
+export interface Mural { total: number; mais: boolean; lista: Recado[] }
+export async function recadosDe(usuario: string, antes?: number): Promise<Mural> {
+  const { data, error } = await supabase().rpc('recados_de', { p_usuario: usuario, p_antes: antes ?? null })
+  if (error) throw new Error(traduzir(error.message))
+  return data as Mural
+}
+export async function deixarRecado(usuario: string, texto: string) {
+  const { data, error } = await supabase().rpc('deixar_recado', { p_usuario: usuario, p_texto: texto })
+  if (error) throw new Error(traduzir(error.message))
+  return data as { id: number; estado: 'publicado' | 'revisao' }
+}
+export async function apagarRecado(id: number) {
+  const { error } = await supabase().rpc('apagar_recado', { p_id: id })
   if (error) throw new Error(traduzir(error.message))
 }

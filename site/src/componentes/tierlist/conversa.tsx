@@ -12,6 +12,7 @@ import { Avatar } from '../avatar'
 import { Soco } from '../icones'
 import { Denunciar, Tempo } from '../comunidade/pecas'
 import { SeloDia1 } from '../comunidade/selo-dia1'
+import { Reacoes } from '../comunidade/reacoes'
 
 const EntrarModal = dynamic(() => import('../entrar-modal').then((m) => m.EntrarModal), { ssr: false })
 const VAZIO: ComentarioTier[] = []
@@ -116,6 +117,7 @@ function Comentario({ c, slug, nivel2 = false }: { c: ComentarioTier; slug: stri
         <div className="mt-1 flex items-center gap-1 pl-1 text-xs text-apagado">
           <Tempo iso={c.criadoEm} className="mr-1" />
           <Apoio alvo={`tc:${c.id}`} apoios={c.apoios} />
+          {!c.id.startsWith('local-') && <Reacoes alvo={`tc:${c.id}`} autor={c.autor.usuario} />}
           {!nivel2 && <button type="button" onClick={() => setRespondendo((r) => !r)} aria-expanded={respondendo} className="inline-flex h-10 items-center rounded-full px-3 font-bold text-osso-2 hover:bg-white/[.06] hover:text-osso">Responder</button>}
           {podeApagar && <button type="button" onClick={apagar} className="inline-flex h-10 items-center rounded-full px-3 font-bold text-apagado hover:bg-white/[.06] hover:text-sangue">Apagar</button>}
           {conta?.usuario !== c.autor.usuario && <span className="ml-auto flex items-center"><Denunciar alvo={`tc:${c.id}`} /></span>}
