@@ -24,8 +24,8 @@ let unico: Promise<import('@supabase/supabase-js').SupabaseClient> | null = null
 function cliente() {
   return (unico ??= import('@supabase/supabase-js').then(({ createClient }) => createClient(CONFIG.comunidade.supabaseUrl!, CONFIG.comunidade.supabaseChavePublica!, { auth: { persistSession: false } })))
 }
-const perfilDe = (p: Linha | null): Perfil | null => (p ? { usuario: String(p.usuario), nome: String(p.nome ?? p.usuario), avatar: (p.avatar_url as string) ?? null, bio: String(p.bio ?? ''), papel: p.papel as Perfil['papel'], criadoEm: String(p.criado_em) } : null)
-const SELECT = 'slug,titulo,descricao,tipo,apoios,comentarios,votos,criado_em,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em),itens:tierlist_itens(id,nome,icone,ordem)'
+const perfilDe = (p: Linha | null): Perfil | null => (p ? { usuario: String(p.usuario), nome: String(p.nome ?? p.usuario), avatar: (p.avatar_url as string) ?? null, bio: String(p.bio ?? ''), papel: p.papel as Perfil['papel'], criadoEm: String(p.criado_em), pioneiro: (p.pioneiro_n as number | null) ?? null } : null)
+const SELECT = 'slug,titulo,descricao,tipo,apoios,comentarios,votos,criado_em,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em,pioneiro_n),itens:tierlist_itens(id,nome,icone,ordem)'
 const tierlistDe = (r: Linha): Tierlist => ({
   slug: String(r.slug), titulo: String(r.titulo), descricao: String(r.descricao ?? ''), tipo: r.tipo as Tierlist['tipo'], autor: perfilDe(r.autor as Linha | null),
   itens: ((r.itens as Linha[]) ?? []).sort((a, b) => Number(a.ordem) - Number(b.ordem)).map((i) => ({ id: String(i.id), nome: String(i.nome), icone: (i.icone as string) ?? null })),
@@ -51,7 +51,7 @@ const real: FonteTierlist = {
     return lerPlacares(await cliente(), slugs).catch(() => new Map(slugs.map((s) => [s, []])))
   },
   async comentarios(slug) {
-    const { data } = await (await cliente()).from('tierlist_comentarios').select('id,tierlist,pai,corpo,apoios,criado_em,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em)').eq('tierlist', slug).eq('estado', 'publicado').order('criado_em', { ascending: false }).limit(COMENTARIOS_MAX)
+    const { data } = await (await cliente()).from('tierlist_comentarios').select('id,tierlist,pai,corpo,apoios,criado_em,autor:perfis(usuario,nome,avatar_url,bio,papel,criado_em,pioneiro_n)').eq('tierlist', slug).eq('estado', 'publicado').order('criado_em', { ascending: false }).limit(COMENTARIOS_MAX)
     return ((data as Linha[]) ?? []).reverse().map((r) => ({ id: String(r.id), tierlist: String(r.tierlist), pai: (r.pai as string) ?? null, autor: perfilDe(r.autor as Linha) ?? { usuario: 'conta-apagada', nome: '[conta apagada]', avatar: null, bio: '', papel: 'usuario', criadoEm: '' }, corpo: String(r.corpo), apoios: Number(r.apoios), criadoEm: String(r.criado_em) }))
   },
 }

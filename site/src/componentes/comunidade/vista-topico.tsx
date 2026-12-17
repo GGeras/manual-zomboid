@@ -4,6 +4,7 @@ import type { arvore } from '@/lib/comunidade/quente'
 import type { Topico } from '@/lib/comunidade/tipos'
 import { episodio } from '@/lib/repo'
 import { Avatar } from '../avatar'
+import { SeloDia1 } from './selo-dia1'
 import { Check, Pino } from '../icones'
 import { Markdown } from '../markdown'
 import { ChipCategoria, Etiquetas } from './cartao-topico'
@@ -28,6 +29,7 @@ export function VistaTopico({ t, comentarios }: { t: Topico; comentarios: Return
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[.82rem] text-apagado">
               <ChipCategoria slug={t.categoria} />
               <Link href={`/comunidade/u/${t.autor.usuario}`} className="inline-flex items-center gap-2 font-semibold text-osso-2 hover:text-osso"><Avatar perfil={t.autor} tamanho={22} />{t.autor.usuario}</Link>
+              <SeloDia1 n={t.autor.pioneiro} />
               {t.autor.papel !== 'usuario' && <span className="rounded bg-vivo/15 px-1 font-mono text-[.7rem] font-extrabold uppercase text-vivo">{t.autor.papel === 'admin' ? 'canal' : 'mod'}</span>}
               <span aria-hidden>·</span><Tempo iso={t.criadoEm} />{t.editadoEm && <span className="italic">(editado)</span>}
               {t.fixado && <span className="inline-flex items-center gap-1 font-mono text-[.7rem] font-extrabold uppercase text-alerta"><Pino className="size-3.5" />Fixado</span>}

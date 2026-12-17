@@ -5,6 +5,7 @@ import { entrarLocal, USUARIO_OK } from '@/lib/comunidade/local'
 import { cx } from '@/lib/util'
 import { ajustesPublicos, evento } from '@/lib/medidor'
 import { CHAVE_TURNSTILE, Turnstile } from './turnstile'
+import { ConviteDia1 } from './comunidade/convite-dia1'
 import { Discord, Email, Fechar, Google } from './icones'
 
 /** Entrar com nome de usuário e senha (quem pegar o nome primeiro, fica). Forma de entrar ainda não configurada aparece interditada. */
@@ -45,6 +46,7 @@ export function EntrarModal({ fechar, motivo, aoEntrar }: { fechar: () => void; 
         <p className="hud text-sangue">Comunidade</p>
         <h2 id="entrar-titulo" className="titulo mt-2 text-3xl">Entre e <span className="text-vivo">poste</span></h2>
         <p className="mt-2 text-sm text-osso-2">{nenhum ? 'Ler não precisa de conta. Postar, votar e comentar vão pedir uma conta, e a criação de contas está em obras.' : motivo ?? 'Ler não precisa de conta. Para postar, votar e comentar, entre com seu nome de usuário.'}</p>
+        {!nenhum && <ConviteDia1 className="mt-3 rounded-lg border border-alerta/20 bg-alerta/[.04] px-3 py-2" />}
 
         {senhaPronta && <PorSenha enviando={enviando} setEnviando={setEnviando} setAviso={setAviso} entrou={entrou} />}
         {sociais.length > 0 && (
