@@ -1,7 +1,7 @@
 ---
 tema: armadilhas
 status: validado
-atualizado: 2026-12-05
+atualizado: 2026-12-17
 ---
 # Armadilhas — fatos validados (B42)
 
@@ -30,3 +30,4 @@ Só entra aqui fato com **build B42.20+ ou arquivo do jogo** e **fonte**. Mudou 
 | arm-distancia | Distância mínima para a armadilha capturar: Caixa, Gaiola e Laço 80 quadrados; Gravetos 30; Ratoeira 15. Com qualquer jogador mais perto que isso, a hora passa sem sorteio de captura. No multiplayer contam todos os jogadores online | B42.22 | arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Traps/TrapDefinition.lua (minimumRange) + media/lua/server/Traps/STrapGlobalObject.lua checkForAnimal (DistanceTo < minimumRange = return) | |
 | arm-isca-dia | Um dia de jogo sem captura: a isca some em ~62% das vezes na Caixa e na de Gravetos (24 sorteios de 1 em 25), ~71% no Laço, ~56% na Gaiola e ~33% na Ratoeira, com você perto ou longe | B42.22 | conta sobre arm-isca-some: arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Traps/STrapGlobalObject.lua checkDestroy (por hora, sem teste de distância) + TrapDefinition.lua trapStrength | |
 | arm-vivo-horas | O bicho vivo passa fome e sede por hora presa, e ao abrir o jogo ainda soma de 0 a 14 horas sorteadas; se não aguentar, sai morto. Vivo, ele vai para as duas mãos | B42.22 | arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Traps/STrapGlobalObject.lua calculTrap (animalAliveHour) e addAliveAnimal (ZombRand(h, h + 15); updateHungerAndThirst; isDead) | |
+| arm-isca-dura | Coelho e guaxinim não aceitam cereal, amendoim nem manteiga de amendoim; das iscas deles, a que dura mais é a Batata (28 dias), com chance 35 contra 45 da Cenoura | B42.22 | arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Traps/TrapDefinition.lua rabbit.baits/raccoon.baits + items/food.txt DaysFresh | 57 |
