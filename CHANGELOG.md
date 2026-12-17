@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · bruno (Claude) · EP54: lampião aceso (malha e textura de aceso do jogo, vidro brilhando, halo, luz quente no tampo); fim de tarde um pouco mais tarde.
 - 2026-12-17 · bruno (Claude) · EP54: lampião centralizado na mesa (itens reposicionados dentro do tampo); modais reescritas com custo-benefício e praticidade da barricada de tábuas.
 - 2026-12-17 · bruno (Claude) · EP54: tábua deitada na mão, maçarico visível com chama, chapa carregada em pé ao lado do corpo, zumbis com trajes do jogo e um bando sorteado no quintal; câmera um pouco mais aberta.
 - 2026-12-17 · bruno (Claude) · EP54: ferramentas e objetos em tamanho real (tábua, maçarico, haste, martelo, garrafas; só neste episódio) e linhas de modal nos trechos parados; inspeção sem avisos fora da abertura.

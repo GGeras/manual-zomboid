@@ -58,12 +58,30 @@ window.__TILES.push((async () => {
   // tampo da mesa: 0,54 (x) × 0,99 (z), centro em P(2, .05). Lampião no centro; o resto em volta, comprido no sentido da mesa e todo dentro do tampo
   em('pregos', 'nails', .16, 1.9, .34, .5); em('caixa', 'nailsbox', .16, 2.13, .3, .3); em('marreta', 'clubhammer', .32, 1.9, -.25, .15); em('martelo2', 'hammerforged', .32, 2.13, -.22, -.2);
   em('haste1', 'steelrod', .72, 1.83, .05); em('haste2', 'steelrod', .72, 2.15, .06, .04); em('haste3', 'steelrod', .72, 2.21, .02, -.04);
-  em('lampiao', 'lantern_hurricane', .28, 2, .05); em('macarico', 'blowtorch', .28, 1.86, .33, .8);
+  em('lampiao', 'lantern_hurricane_handleupon', .33, 2, .05); em('macarico', 'blowtorch', .28, 1.86, .33, .8);
   em('quebrada', 'plank_broken', .8, .35, .45, .5, .03);
   ITENS.macarico.rotation.z = Math.PI / 2; ITENS.macarico.position.y += .04;
   CS.G.updateMatrixWorld(true); sombras(CS.G);
   [CS.G, H.g, HS.g, ...ZS.map(z => z.g), ...LONGE.map(z => z.g), ...Object.values(ITENS)].forEach(o => umaLuz(o));
+  acende(ITENS.lampiao);
 })());
+
+// ---------- lampião aceso ----------
+// textura "aceso" do próprio jogo: o vidro (parte de cima do desenho) brilha sozinho; halo em volta e poça de luz no tampo
+let HALO = null, POCA = null;
+const mancha = (paradas) => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  paradas.forEach(([p, cor]) => g.addColorStop(p, cor)); x.fillStyle = g; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const acende = lamp => { lamp.traverse(o => { if (!o.isMesh) return; const img = o.material.map.image, c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.fillStyle = '#000'; x.fillRect(0, c.height * .575, c.width, c.height);
+    const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; o.material = o.material.clone(); o.material.emissive.set('#ffd27a'); o.material.emissiveMap = t; o.material.emissiveIntensity = 1.5; o.castShadow = false; });
+  const luzAd = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+  HALO = new THREE.Sprite(new THREE.SpriteMaterial({ map: mancha([[0, 'rgba(255,225,150,.95)'], [.18, 'rgba(255,190,90,.55)'], [.5, 'rgba(255,150,50,.16)'], [1, 'rgba(255,140,40,0)']]), ...luzAd }));
+  HALO.position.set(lamp.position.x, lamp.position.y + .14, lamp.position.z); scene.add(HALO);
+  POCA = new THREE.Mesh(new THREE.PlaneGeometry(.54, .96), new THREE.MeshBasicMaterial({ map: mancha([[0, 'rgba(255,190,100,.28)'], [.55, 'rgba(255,160,60,.12)'], [1, 'rgba(255,140,40,0)']]), ...luzAd }));
+  POCA.rotation.x = -Math.PI / 2; POCA.position.set(lamp.position.x, TAMPO + .004, lamp.position.z); scene.add(POCA); };
+// chama: tremula de leve (mesma conta em qualquer quadro)
+const lampiao = f => { if (!HALO) return; const k = 1 + .05 * Math.sin(f * .9) + .03 * Math.sin(f * 2.3 + 1.7), p = ITENS.lampiao.position;
+  HALO.scale.setScalar(.75 * k); HALO.material.opacity = .75 * k; POCA.material.opacity = k; LUZ.PL.intensity = 5.5 * k; LUZ.PL.distance = 4.5; LUZ.PL.position.set(p.x + .12, TAMPO + .32, p.z + .28); };
 
 // ---------- tamanho real (maior lado da malha, em metros) ----------
 const maior = o => { let M = 0; o.updateMatrixWorld(true); o.traverse(m => { if (!m.isMesh) return; m.geometry.computeBoundingBox(); const g = m.geometry.boundingBox.getSize(new THREE.Vector3()), e = new THREE.Vector3().setFromMatrixScale(m.matrixWorld); M = Math.max(M, g.x * e.x, g.y * e.y, g.z * e.z); }); return M; };
@@ -171,5 +189,5 @@ const TOMADAS = [
     else atua(lf, f, p, CAMV, [[m, 's_emotewavehi']], { martelo: true });
     voo(c, lf, [[0, JAN(JA), 5.8, 1], [m, JAN(JA), 6.0, 1], [len, SALA, 12.5]]); },
 ];
-run(TOMADAS.map(fn => (lf, f, len, c) => { limpa(); if (!H) return; LUZ.hora(17.6); LUZ.PL.intensity = 5; if (ITENS.lampiao) LUZ.PL.position.set(ITENS.lampiao.position.x, TAMPO + .5, ITENS.lampiao.position.z + .3);
+run(TOMADAS.map(fn => (lf, f, len, c) => { limpa(); if (!H) return; LUZ.hora(18.3); lampiao(f);
   CASA.atualizar?.(f); acerta(); ronda(f); CS.G.visible = true; fn(lf, f, len, c); }));
