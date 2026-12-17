@@ -31,6 +31,7 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
   const [episodio, setEpisodio] = useState(episodioInicial ?? '')
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  const [retido, setRetido] = useState(false) // foi para a revisão: não deixa publicar de novo (duplicaria)
   const [entrar, setEntrar] = useState(false)
   const [usuario, setUsuario] = useState('')
   const precisaUsuario = Boolean(conta && !conta.usuario) // modo real: o nome é pedido uma vez, no 1º post
@@ -92,6 +93,12 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
         }
         setProgresso('Publicando…')
         id = await real.criarTopico({ ...campos, imagens: subidas })
+        // retido pelo filtro: a página do tópico ainda não existe para ninguém (dava 404); avisa e fica aqui
+        if (await real.emRevisao('topicos', id).catch(() => false)) {
+          apagarRascunho(RASCUNHO)
+          setEnviando(false); setProgresso(null); setRetido(true); setErro(real.AVISO_REVISAO)
+          return
+        }
       } else {
         id = novoId()
         const t: Topico = { id, autor: conta, ...campos, imagens: imagens.map((i) => ({ url: i.previa, alt: i.alt.trim(), w: i.w, h: i.h })), votos: 1, comentarios: 0, fixado: false, travado: false, resolvido: false, criadoEm: new Date().toISOString(), editadoEm: null }
@@ -166,7 +173,7 @@ export function EditorTopico({ categoriaInicial, episodioInicial, episodios }: {
       )}
       <div role="alert">{erro && <p id="editor-erro" className="rounded-lg border border-sangue/30 bg-sangue/[.07] p-3 text-sm text-sangue">{erro}</p>}</div>
       <div className="flex flex-wrap items-center gap-3 border-t border-white/[.07] pt-5">
-        <button className="botao botao-sangue !min-h-12 !px-7 text-base" disabled={enviando}>{enviando ? (progresso ?? 'Publicando…') : 'Publicar'}</button>
+        <button className="botao botao-sangue !min-h-12 !px-7 text-base" disabled={enviando || retido}>{enviando ? (progresso ?? 'Publicando…') : retido ? 'Em revisão' : 'Publicar'}</button>
         <span className="text-sm text-apagado">{conta ? <>Postando como <strong className="text-osso-2">{conta.usuario}</strong></> : 'Você entra ou cria sua conta na hora de publicar.'}</span>
         <span className="sr-only" aria-live="polite">{progresso ?? ''}</span>
         <span aria-live="polite" className="ml-auto text-xs text-apagado">

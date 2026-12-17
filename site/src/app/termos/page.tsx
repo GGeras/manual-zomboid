@@ -16,7 +16,7 @@ export default function Termos() {
       <h2>O que você posta</h2>
       <ul><li>O conteúdo continua seu. Você nos autoriza a exibi-lo no site e a usá-lo nos vídeos do canal com crédito.</li><li>Não poste o que não é seu sem permissão.</li><li>Podemos esconder ou remover conteúdo que quebre as regras ou a lei.</li></ul>
       <h2>Apagar sua conta</h2>
-      <p>Você pode apagar a conta quando quiser. O perfil é apagado e seus posts passam a aparecer como &quot;[conta apagada]&quot;.</p>
+      <p>Você pode apagar a conta quando quiser. O perfil é apagado e seus posts passam a aparecer como &quot;[conta apagada]&quot;. As imagens que você enviou (foto do perfil e imagens dos posts) também são apagadas.</p>
       <h2>Contato</h2>
       <p>{CONFIG.legal.emailContato ? <>Dúvidas e denúncias: <a href={`mailto:${CONFIG.legal.emailContato}`}>{CONFIG.legal.emailContato}</a>.</> : <>Denúncias: botão Denunciar em cada post. Dúvidas: {discord.convite ? <a href={discord.convite}>nosso Discord</a> : 'nosso Discord'}.</>}</p>
     </PaginaTexto>

@@ -62,6 +62,12 @@ export async function criarTopico(t: NovoTopico) {
   if (error) throw new Error(traduzir(error.message))
   return data as string
 }
+/** true quando o filtro de palavras segurou o post (estado 'revisao'): o autor lê a própria linha pela RLS. */
+export async function emRevisao(tabela: 'topicos' | 'comentarios' | 'tierlist_comentarios', id: string) {
+  const { data } = await supabase().from(tabela).select('estado').eq('id', id).maybeSingle()
+  return data?.estado === 'revisao'
+}
+export const AVISO_REVISAO = 'Seu post foi para a revisão da equipe antes de aparecer (tem uma palavra que o filtro segura).'
 export async function comentar(topico: string, corpo: string, pai: string | null, imagens: Imagem[] = []) {
   const { data, error } = await supabase().rpc('comentar', { p_topico: topico, p_corpo: corpo, p_pai: pai, p_imagens: imagens })
   if (error) throw new Error(traduzir(error.message))
