@@ -7,6 +7,7 @@ import { RegistrarSW } from '@/componentes/registrar-sw'
 import { Medidor } from '@/componentes/medidor'
 import { LembreteApp } from '@/componentes/lembrete-app'
 import { NavInferior } from '@/componentes/nav-inferior'
+import { Teclado } from '@/componentes/teclado'
 import { SITE_URL } from '@/config/publico'
 
 // Fontes servidas pelo próprio site (next/font/local): pré-carregadas e com fonte reserva de mesmo tamanho (sem pulo de layout).
@@ -34,8 +35,9 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: '/favicon.png', type: 'image/png' }], apple: '/apple-touch-icon.png' },
   alternates: { types: { 'application/rss+xml': '/rss.xml' } },
 }
-// viewportFit cover: no iPhone instalado a barra de status é translúcida; o conteúdo respeita as margens seguras (globals.css)
-export const viewport: Viewport = { themeColor: '#111111', colorScheme: 'dark', viewportFit: 'cover' }
+// viewportFit cover: no iPhone instalado a barra de status é translúcida; o conteúdo respeita as margens seguras (globals.css).
+// interactiveWidget resizes-content: no Android o teclado encolhe a página (o campo do chat fica logo acima dele, como num app).
+export const viewport: Viewport = { themeColor: '#0c0c0e', colorScheme: 'dark', viewportFit: 'cover', interactiveWidget: 'resizes-content' }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -49,6 +51,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <RegistrarSW />
         <Medidor />
         <LembreteApp />
+        <Teclado />
       </body>
     </html>
   )

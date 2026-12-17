@@ -15,7 +15,7 @@ export function Modal({ aberto, fechar, titulo, children, largura = 'max-w-3xl' 
   return (
     <dialog ref={ref} aria-label={titulo} onClose={() => { document.documentElement.style.overflow = ''; fechar() }}
       onClick={(e) => { if (e.target === ref.current) fechar() }}
-      className={cx('modal m-auto w-[calc(100%-1.5rem)] overflow-visible bg-transparent p-0 text-osso backdrop:bg-black/75 backdrop:backdrop-blur-sm', largura)}>
+      className={cx('modal folha-dialogo m-auto w-[calc(100%-1.5rem)] overflow-visible bg-transparent p-0 text-osso backdrop:bg-black/75 backdrop:backdrop-blur-sm', largura)}>
       {aberto && (
         <div className="relative max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl border border-borda bg-[#121214] shadow-[0_40px_120px_-20px_rgba(0,0,0,.95)]">
           <button type="button" onClick={fechar} aria-label="Fechar" className="absolute right-2.5 top-2.5 z-10 grid size-10 place-items-center rounded-full bg-black/40 text-osso-2 hover:bg-white/10 hover:text-osso"><Fechar className="size-5" /></button>

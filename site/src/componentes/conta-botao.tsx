@@ -6,6 +6,8 @@ import { entrarLocal, sairLocal, useConta } from '@/lib/comunidade/local'
 import { Avatar } from './avatar'
 import { Sino } from './sino'
 import dynamic from 'next/dynamic'
+import { useCelular } from '@/lib/celular'
+import { Folha, classeLinha } from './folha'
 
 const EntrarModal = dynamic(() => import('./entrar-modal').then((m) => m.EntrarModal), { ssr: false })
 
@@ -41,6 +43,8 @@ export function DetalhesMenu(props: React.DetailsHTMLAttributes<HTMLDetailsEleme
 export function ContaBotao() {
   const conta = useConta()
   const [aberto, setAberto] = useState(false)
+  const [folha, setFolha] = useState(false)
+  const celular = useCelular()
   const menu = useRef<HTMLDetailsElement>(null)
   useFecharDetalhes(menu)
   const saiu = useRef(false) // clicou em Sair com a sessão ainda sendo conferida: a resposta atrasada não religa a conta
@@ -64,13 +68,33 @@ export function ContaBotao() {
   }
   if (!conta) return (
     <>
-      <button type="button" className="botao botao-sangue !min-h-10 !px-4 text-sm" onClick={() => setAberto(true)}>Entrar</button>
+      <button type="button" className="botao botao-sangue !min-h-9 !rounded-full !px-4 text-sm md:!min-h-10 md:!rounded-[.6rem]" onClick={() => setAberto(true)}>Entrar</button>
       {aberto && <EntrarModal fechar={() => setAberto(false)} />}
     </>
   )
   return (
     <>
     {comunidadeAtiva && <Sino />}
+    {celular ? (
+      <>
+        <button type="button" onClick={() => setFolha(true)} aria-haspopup="dialog" aria-expanded={folha} aria-label={`Conta de ${conta.usuario}`} className="grid size-11 place-items-center rounded-full">
+          <Avatar perfil={conta} tamanho={32} />
+        </button>
+        <Folha aberto={folha} fechar={() => setFolha(false)} titulo="Sua conta" tituloVisivel={false}>
+          <div className="flex items-center gap-3 px-5 pb-3 pt-1">
+            <Avatar perfil={conta} tamanho={44} />
+            <div className="min-w-0"><p className="truncate font-extrabold">{conta.usuario || 'sobrevivente'}</p><p className="text-xs text-apagado">{conta.papel === 'usuario' ? 'Sobrevivente' : 'Equipe do canal'}</p></div>
+          </div>
+          <nav aria-label="Sua conta" className="grid gap-0.5 border-t border-white/[.06] px-2 pt-2" onClick={(e) => { if ((e.target as Element).closest('a')) setFolha(false) }}>
+            <Link href={conta.usuario ? `/comunidade/u/${conta.usuario}` : '/comunidade/conta'} data-foco="" className={classeLinha}>{conta.usuario ? 'Meu perfil' : 'Escolher meu nome'}</Link>
+            <Link href="/comunidade/conta" className={classeLinha}>Configurações da conta</Link>
+            <Link href="/comunidade/novo" className={classeLinha}>Criar tópico</Link>
+            {conta.papel !== 'usuario' && comunidadeAtiva && <Link href="/comunidade/moderacao" className={`${classeLinha} !text-vivo`}>Moderação</Link>}
+            <button type="button" onClick={() => { setFolha(false); sair() }} className={`${classeLinha} !text-sangue`}>Sair</button>
+          </nav>
+        </Folha>
+      </>
+    ) : (
     <details ref={menu} className="relative">
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full p-1 pr-2 hover:bg-white/5 [&::-webkit-details-marker]:hidden" aria-label={`Conta de ${conta.usuario}`}>
         <Avatar perfil={conta} tamanho={32} />
@@ -83,6 +107,7 @@ export function ContaBotao() {
         <button type="button" onClick={() => { if (menu.current) menu.current.open = false; sair() }} className="block w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-osso-2 hover:bg-white/5">Sair</button>
       </div>
     </details>
+    )}
     </>
   )
 }

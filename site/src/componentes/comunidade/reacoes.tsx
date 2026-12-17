@@ -68,7 +68,11 @@ function trocar(alvo: string, de: Reacao | null, para: Reacao | null) {
 
 /** Reações de um comentário. `autor` = usuário de quem escreveu (não reage ao próprio). `nova` = chegou agora (não consulta).
  *  `parte` = só as contagens ('chips') ou só o botão Reagir ('menu'): o chat põe o botão na barra de ações da mensagem. */
-export function Reacoes({ alvo, autor, nova = false, parte = 'tudo' }: { alvo: string; autor: string; nova?: boolean; parte?: 'tudo' | 'chips' | 'menu' }) {
+export function Reacoes({ alvo, autor, nova = false, parte = 'tudo', aoEscolher, alinhar }: {
+  alvo: string; autor: string; nova?: boolean; parte?: 'tudo' | 'chips' | 'menu' | 'barra'
+  /** 'barra' (folha de ações do chat): chamado depois de escolher, para fechar a folha */ aoEscolher?: () => void
+  /** chips do lado de quem falou (bolha minha à direita) */ alinhar?: 'fim'
+}) {
   const conta = useConta()
   const quem = conta?.usuario ?? ''
   useSyncExternalStore(assinar, () => versao, () => 0)
@@ -97,10 +101,30 @@ export function Reacoes({ alvo, autor, nova = false, parte = 'tudo' }: { alvo: s
     } finally { ocupado.current = false }
   }
 
+  if (parte === 'barra') return (
+    <>
+      <div role="group" aria-label={proprio ? 'Reações (não dá para reagir à própria mensagem)' : 'Reagir'} className="flex justify-between gap-1.5">
+        {REACOES.map((r) => {
+          const eu = minha === r.id
+          return (
+            <button key={r.id} type="button" disabled={proprio} aria-pressed={eu} aria-label={`${r.nome}${eu ? ' (tirar a sua)' : ''}`}
+              onClick={() => { escolher(r.id); if (conta) aoEscolher?.() }}
+              className={cx('grid aspect-square flex-1 place-items-center rounded-2xl border text-[1.6rem] leading-none transition-transform active:scale-90 disabled:opacity-40',
+                eu ? 'border-alerta/60 bg-alerta/15' : 'border-white/[.07] bg-white/[.04] hover:bg-white/[.08]')}>
+              <span aria-hidden>{r.emoji}</span>
+            </button>
+          )
+        })}
+      </div>
+      {aviso && <p role="status" className="mt-2 text-xs text-sangue">{aviso}</p>}
+      {entrar && <EntrarModal fechar={() => setEntrar(null)} motivo="Para reagir, entre ou crie sua conta." />}
+    </>
+  )
+
   return (
     <>
       {parte !== 'menu' && usadas.length > 0 && (
-        <ul className="flex flex-wrap items-center gap-1" aria-label="Reações">
+        <ul className={cx('flex flex-wrap items-center gap-1', alinhar === 'fim' && 'justify-end')} aria-label="Reações">
           {usadas.map((r) => {
             const n = cont[r.id] ?? 0, eu = minha === r.id
             return (

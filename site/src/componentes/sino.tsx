@@ -53,7 +53,7 @@ export function Sino() {
         {novas > 0 && <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-sangue px-1 font-mono text-[.7rem] font-extrabold leading-4 text-white">{novas > 9 ? '9+' : novas}</span>}
       </button>
       {aberto && (
-        <div className="absolute right-0 top-12 z-50 w-[min(22rem,calc(100vw-1.5rem))] rounded-xl border border-borda bg-[#141416] p-1.5 shadow-2xl shadow-black/60">
+        <div className="fixed inset-x-2 top-[calc(var(--cabecalho)+env(safe-area-inset-top)+.25rem)] z-50 rounded-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[min(22rem,calc(100vw-1.5rem))] sm:rounded-xl border border-borda bg-[#141416] p-1.5 shadow-2xl shadow-black/60">
           <p className="hud px-3 pb-1 pt-2 text-osso-2">Avisos</p>
           {lista.length === 0 ? <p className="px-3 py-6 text-center text-sm text-apagado">Silêncio. Nenhum zumbi por perto.</p> : (
             <ul className="max-h-[60vh] overflow-y-auto">
