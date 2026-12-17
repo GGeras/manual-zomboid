@@ -77,7 +77,7 @@ tomadas: aguardando
 | chão | terra batida, folhas, capim alto e seco | área rural, sem piso de madeira |
 | câmera | começa fechado no gancho e abre para o pátio e os cercados | passagem de tempo se vê no aberto |
 | transição | corte (passa o tempo) | muda a hora |
-| duração | 3,6 s | fala medida |
+| duração | 2,7 s | voz final |
 | som | `som.ambiente_e_clima_ambientoutsidecricketsnight_ogg` | anoiteceu |
 | modal | B · `barra` "DEPOIS DE 12 H": caindo, em "cada hora" | a barra muda de cor |
 | fato | aba-tempo | perde a cada hora |
@@ -96,7 +96,7 @@ tomadas: aguardando
 | chão | asfalto com faixa; capim na beira | estrada rural |
 | câmera | aberto na estrada → aproxima em "Metade" → fecha na corça e no personagem | mostra o lugar, depois o corpo |
 | transição | corte (muda o lugar) | outra cena |
-| duração | 5,3 s | fala medida |
+| duração | 4,2 s | voz final |
 | som | `som.veiculos_vehiclecrash1_wav` na entrada | a batida |
 | modal | A · `cel` "ATROPELADO": pedaços ½ + carne PIOR | a segunda perda |
 | fato | aba-atropelado | metade e carne pior |
@@ -115,7 +115,7 @@ tomadas: aguardando
 | chão | terra batida, folhas, capim alto e seco | área rural, sem piso de madeira |
 | câmera | fechado, o poste inteiro com o braço | ilustra a construção |
 | transição | corte | antes de o gancho existir |
-| duração | 7,1 s | fala medida |
+| duração | 5,2 s | voz final |
 | som | `som.casa_e_construcao_hammernail_wav` 4 vezes | cada martelada |
 | modal | B · `Q.receita`: 2 tábuas + 2 pregos + 1 gancho grande; martelo e Carpintaria 3 | ingredientes e requisitos |
 | fato | aba-gancho-receita | receita do jogo |

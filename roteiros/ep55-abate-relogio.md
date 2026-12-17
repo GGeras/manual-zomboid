@@ -13,7 +13,7 @@ variacoes: animal.deer, animal.doe, animal.fawn, animal.deerheadless, animal.dee
 tomadas: aguardando ok do Bruno
 ---
 
-# EP55 — O relógio do corpo · ROTEIRO v2 (rascunho, 17/12/2026: decupagem do que está na prévia 7)
+# EP55 — O relógio do corpo · ROTEIRO v2 (rascunho, 17/12/2026: decupagem da cena final, 51 s)
 
 Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1).
 
@@ -45,7 +45,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1).
 | chão | terra batida, folhas, capim alto e seco | área rural, sem piso de madeira |
 | câmera | aberto do alto (fazenda inteira) → desce até o gancho e fecha | mostra o lugar antes do assunto |
 | transição | corte (da abertura) | lugar novo |
-| duração | 7,9 s | fala medida |
+| duração | 7,3 s | voz final |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg` | manhã no campo |
 | modal | A · `cel` "26 HORAS DE MORTO": pedaços ½ × carne ½, em "metade" e "vale" | o número do vídeo já na abertura |
 | fato | aba-tempo-metade | pedaços e carne caem juntos |
@@ -64,7 +64,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1).
 | chão | capim, folhas e plantas da mata | área rural |
 | câmera | aberto → perto do caçador na mira → o bando no tiro → acompanha até o cervo | fecha só para o tiro |
 | transição | corte (volta no tempo) | muda lugar e hora |
-| duração | 5,8 s | fala medida |
+| duração | 4,1 s | voz final |
 | som | `som.armas_de_fogo_huntershot_wav` no tiro; `som.personagem_pz_grassfoot_01_wav` nos passos | causa e efeito no mesmo quadro |
 | modal | C · `cel` "O RELÓGIO DO CORPO": morto há 0 H, em "O relógio" | marca o zero |
 | fato | aba-tempo | o tempo conta desde a morte |
@@ -83,7 +83,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1).
 | chão | terra batida, folhas, capim alto e seco | área rural, sem piso de madeira |
 | câmera | fechado no gancho e na bancada, aproximando | ilustra a ação |
 | transição | corte | muda o enquadramento |
-| duração | 2,8 s | fala medida |
+| duração | 2,6 s | voz final |
 | som | pássaros + `som.jogo_b42_melee_hit_small_hammer_heavy_01_ogg` | o corte tem som |
 | modal | B · `barra` "PRAZO": 12 H cheio, em "doze" | tempo em barra |
 | fato | aba-tempo-metade | sem perda até 12 h |
@@ -102,7 +102,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1).
 | chão | terra batida, folhas, capim alto e seco | área rural, sem piso de madeira |
 | câmera | começa fechado no gancho e abre para o pátio e os cercados | passagem de tempo se vê no aberto |
 | transição | corte (passa o tempo) | muda a hora |
-| duração | 3,6 s | fala medida |
+| duração | 2,7 s | voz final |
 | som | `som.ambiente_e_clima_ambientoutsidecricketsnight_ogg` | anoiteceu |
 | modal | B · `barra` "DEPOIS DE 12 H": caindo, em "cada hora" | a barra muda de cor |
 | fato | aba-tempo | perde a cada hora |
@@ -121,7 +121,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1).
 | chão | terra batida, folhas, capim alto e seco | área rural, sem piso de madeira |
 | câmera | fechado na bancada e no personagem | ilustra o exemplo |
 | transição | corte (passa o tempo) | outro dia |
-| duração | 5,2 s | fala medida |
+| duração | 5,0 s | voz final |
 | som | pássaros | manhã |
 | modal | A · `cel` "COM 26 HORAS": pedaços ½ + carne de cada ½ | o número que se repete |
 | fato | aba-tempo-metade | metade e metade |
@@ -140,7 +140,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1).
 | chão | terra batida, folhas, capim alto e seco | área rural, sem piso de madeira |
 | câmera | fechado na bancada e no personagem | ilustra o exemplo |
 | transição | corte (passa o tempo), mesma pose | só a hora muda |
-| duração | 5,4 s | fala medida |
+| duração | 4,3 s | voz final |
 | som | pássaros | ambiente do trecho |
 | modal | B · `barra` 12 H tudo, 26 H ½, 39 H ⅓ + ficha "CORTE NOBRE cai" | comparação na mesma escala |
 | fato | aba-tempo-metade | um terço e corte pior |
@@ -159,7 +159,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1).
 | chão | terra batida, folhas, capim alto e seco | área rural, sem piso de madeira |
 | câmera | médio, entre o personagem e o corpo | os dois inteiros |
 | transição | corte | outro estado do corpo |
-| duração | 3,4 s | fala medida |
+| duração | 2,7 s | voz final |
 | som | pássaros | ambiente do trecho |
 | modal | C · `cel` corpo PODRE → carne PODRE | causa e efeito |
 | fato | aba-tempo | apodrecido dá carne podre |
@@ -178,7 +178,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1).
 | chão | asfalto com faixa; capim na beira | estrada rural |
 | câmera | aberto na estrada → aproxima em "Metade" → fecha na corça e no personagem | mostra o lugar, depois o corpo |
 | transição | corte (muda o lugar) | outra cena |
-| duração | 5,3 s | fala medida |
+| duração | 4,2 s | voz final |
 | som | `som.veiculos_vehiclecrash1_wav` na entrada | a batida |
 | modal | A · `cel` "ATROPELADO": pedaços ½ + carne PIOR | a segunda perda |
 | fato | aba-atropelado | metade e carne pior |
@@ -197,7 +197,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1).
 | chão | terra batida, folhas, capim alto e seco | área rural, sem piso de madeira |
 | câmera | aberto do alto (chegada) → fecha no gancho em "rende" | deslocamento se mostra no aberto |
 | transição | corte (muda o lugar) | da estrada para casa |
-| duração | 7,9 s | fala medida |
+| duração | 5,8 s | voz final |
 | som | pássaros | manhã |
 | modal | B · `cel` "CHÃO × GANCHO": ×0,6 → ×2,8 = ×4,7 | a conta inteira |
 | fato | aba-gancho-fator, aba-gancho-quem | quase cinco vezes |
@@ -216,7 +216,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1).
 | chão | terra batida, folhas, capim alto e seco | área rural, sem piso de madeira |
 | câmera | fechado, o poste inteiro com o braço | ilustra a construção |
 | transição | corte | antes de o gancho existir |
-| duração | 7,1 s | fala medida |
+| duração | 5,2 s | voz final |
 | som | `som.casa_e_construcao_hammernail_wav` 4 vezes | cada martelada |
 | modal | B · `Q.receita`: 2 tábuas + 2 pregos + 1 gancho grande; martelo e Carpintaria 3 | ingredientes e requisitos |
 | fato | aba-gancho-receita | receita do jogo |
@@ -235,12 +235,12 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1).
 | chão | terra batida, folhas, capim alto e seco | área rural, sem piso de madeira |
 | câmera | fechado no personagem → sobe até a fazenda inteira | a câmera sobe no fim |
 | transição | corte | outra hora |
-| duração | 6,4 s | fala medida |
+| duração | 5,2 s | voz final |
 | som | pássaros, saindo | fecho |
 | modal | C · `frase` "ESQUARTEJE ANTES DE 12 H", em "no mesmo" | a regra prática |
 | fato | nenhum: regra prática e chamada | sem número novo |
 
-## O que ficou fraco na prévia 7 (quadros contra a tabela; nada foi mudado)
+## O que ficou fraco na cena final (quadros contra a tabela; nada foi mudado)
 | tomada | o que | regra |
 |---|---|---|
 | T0, T4, T7 | três modais de nível A; o limite é 1 ou 2 | modais |
