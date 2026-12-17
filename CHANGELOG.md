@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · Bruno · EP53: prévia aprovada pelo Bruno; capa v5 (grupo CAÇA, centro) e roteiro aprovado para o final.
 - 2026-12-17 · Bruno · EP53: voz real (ElevenLabs) com respiro entre as falas na duração das tomadas da prévia 6.
 - 2026-12-17 · Bruno · EP53: modal da água diz quando vale cada nível; tomada 6 com +1,5 s para a chuva.
 - 2026-12-17 · Bruno · EP53: fala e modal da água dizem quando é 70 (do plantio até a muda crescer) e quando é 60.
