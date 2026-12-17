@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · bruno (Claude) · Destaques do Instagram v6: no topo dos stories só o título (saem os contadores e o logo), textos no mesmo tamanho, um estilo de painel, cenas enquadradas entre o título e o texto, textos revisados e capas com aro mais fino.
 - 2026-12-17 · bruno (Claude) · Destaques do Instagram v5: layout novo dos 23 stories (cena livre em cima, título e conteúdo embaixo), quadros em 2x dos episódios novos e dos curtas, prints sem texto cortado e textos sem repetição (`ferramentas/destaques/`, `canal/destaques-instagram.md`); capas das séries Curtas e Manual em `referencias/capas/series/`. Por quê: pedido do Bruno.
 - 2026-12-17 · bruno (Claude) · Site: os tópicos automáticos dos Shorts ficam só na aba Shorts da Comunidade (saem do feed principal e do "Em alta" da home); tierlists grandes ganham tela de voto por tipo, com busca e filtro Falta votar/Já votei, além de Ranking e Tabela.
 - 2026-12-17 · bruno (Claude) · Lugares da Sandbox: objetos no tamanho real do jogo nos 13 (antes só a academia); apoios refeitos onde o tamanho novo desencaixou (ferramentas na casa, ovos e frigideira no subúrbio, caça no acampamento, rodas empilhadas no ferro-velho).

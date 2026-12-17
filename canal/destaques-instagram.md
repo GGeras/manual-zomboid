@@ -1,4 +1,4 @@
-# Destaques do Instagram (07/12/2026, v5 17/12)
+# Destaques do Instagram (07/12/2026, v6 17/12)
 
 Estrutura dos destaques do perfil. Objetivo: levar quem chega ao **site** — ênfase em **Chat ao vivo**, **Comunidade** e **Tierlists** (Jose, 15/12). Discord = só um story de link.
 Curso: fica de fora por agora (espaço reservado no fim).
@@ -29,13 +29,13 @@ Curso: fica de fora por agora (espaço reservado no fim).
 | — | CURSO | (futuro) | reservado: entra quando o curso existir, depois de CENTRAL | — |
 
 ## 4. Stories de cada destaque
-Texto curto, 1 ideia por story. Print real do site (celular) onde ajuda a entender. Fundo: quadro 3D de um episódio do canal (cena do jogo, sem textos). **Um lugar por destaque, nenhum quadro repetido.** Cor própria por destaque (aro do rótulo, título, painéis).
+Texto curto, 1 ideia por story. Print real do site (celular) onde ajuda a entender. Fundo: quadro 3D de um episódio ou curta do canal (cena do jogo, sem textos). **Um lugar por destaque, nenhum quadro repetido.** Cor própria por destaque (traço do título do topo, headline, números).
 
 | destaque | cor | quadros | stories |
 |---|---|---|---|
 | CENTRAL | vermelho | curtas (perdido, ferro-velho, diário) | Novo no Manual Zomboid? · O que tem no site · Um link, tudo dentro → site |
-| CHAT | fogo | diário, ferro-velho, EP43, perdido | Cansou de jogar sozinho? (print chat) · Três salas · Como marcar a run · Chama a galera → /comunidade/chat |
-| COMUNIDADE | amarelo | EP48, EP52, EP50 | Mostra sua base (print) · O que dá pra fazer · Faça amigos · Cria sua conta → /comunidade |
+| CHAT | fogo | diário, ferro-velho, EP43 | Cansou de jogar sozinho? · Três salas · Como marcar a run · Chame a galera → /comunidade/chat |
+| COMUNIDADE | amarelo | EP48, EP52, EP50 | Mostre sua base (print) · O que dá pra fazer · Faça amigos · Crie sua conta → /comunidade |
 | TIERLISTS | ciano | EP45, ferro-velho | Qual a melhor arma? · Tierlists do canal · Vote do S+ ao D (print) · Sugira a sua → /comunidade/tierlists |
 | DISCORD | anil | diário (zumbis) | Também no Discord → Discord |
 | GUIAS | verde | EP55, EP51, EP47 | Cada dica, em texto (print) · Últimos episódios (capas) · Guias no site → /guias |
@@ -59,11 +59,12 @@ Texto curto, 1 ideia por story. Print real do site (celular) onde ajuda a entend
 - Curso: criar destaque CURSO na posição 2.
 
 ## 7. Mídias (gerador)
+- v6 (17/12): no topo só o título do destaque (sem contador nem logo: o Instagram já mostra os dois); textos no mesmo tamanho em todos; um estilo de painel; sem ícones soltos ao lado do texto; prints só onde o site tem conteúdo (o do chat vazio saiu). O fundo se enquadra sozinho: cada quadro tem a caixa do assunto (`fundo: [ep:segundo, [x0,y0,x1,y1], luz]`), que o gerador coloca entre o título e o texto. Capas com aro mais fino.
 - v5 (17/12): quadros dos episódios novos e dos curtas em 2x (2160×3840); barra de progresso, selo do destaque, título e conteúdo empilhados embaixo; um logo só; story com link não repete a URL (vai na figurinha). Texto novo não repete o que o print já mostra. Recorte do print termina entre blocos.
 - `node ferramentas/destaques/gerar.js` (ou `… gerar.js discord` para um só) → `projeto/out/destaques/<nn-nome>/` (`0-capa.png` + stories `1.png…`) e `folha-revisao.png` (perfil simulado + todos os stories). ~10 s.
 - Texto e ícones de cada story ficam em `DESTAQUES` no topo do `gerar.js`. Mudou texto aqui → mudar lá.
 - Story com link: espaço vazio abaixo de "↓ TOQUE NO LINK" é para a **figurinha de link** (colocar no app ao postar).
-- Prints do site: `node ferramentas/destaques/site.mjs [tela…]` grava a tela do celular (390×844 @2x) em `projeto/out/destaques/_site/` (telas em `TELAS`); campo `print: [tela, corteY, altura]` no story. O `gerar.js` chama sozinho o que faltar. Chat e números da comunidade dependem do banco (fora da rede da nuvem: print sem mensagens).
+- Prints do site: `node ferramentas/destaques/site.mjs [tela…]` grava a tela do celular (390×844 @2x) em `projeto/out/destaques/_site/` (telas em `TELAS`); campo `print: [tela, corteY, altura, corteX, largura]` no story. O `gerar.js` chama sozinho o que faltar. Chat e números da comunidade dependem do banco (fora da rede da nuvem: print sem mensagens).
 - Fundos: `node ferramentas/destaques/fundos.mjs 31:49 …` (ep:segundo) grava o quadro 3D em `projeto/out/destaques/_fundos/` (fora do git); o `gerar.js` chama sozinho o que faltar. Precisa de `git lfs pull` (assets do jogo).
 - v3 (07/12): um lugar do jogo por destaque, cor por destaque, textos revistos; personagem sempre acima do painel (quadro sobe e some em degradê).
 - Pacote: `node ferramentas/destaques/gerar.js --pacote N` → `projeto/out/Destaques-Instagram-vN/` + `.zip`.
