@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · bruno (Claude) · EP55: tabela de tomadas aprovada pelo Bruno.
 - 2026-12-17 · bruno (Claude) · Decupagem antes da cena: regras R1–R12 e portões (`canal/qualidade-de-take.md`), modelo para copiar (`canal/modelo-roteiro.md`), avisos no `validar.py`, EP55 decupado em 11 tomadas; `fecharCercas`, `luzDoDia`, `sombras` e `umaLuz` em `cenarios.js` (quadros do EP55 idênticos).
 - 2026-12-17 · bruno (Claude) · EP55 FINAL: voz real do ElevenLabs com as pausas de cena (48,0 s; `audio/n55.tempos.txt`), capa v5 (grupo novo PRAZO, `referencias/capas/finais/ep55.jpg`), roteiro `aprovado` a pedido do Bruno; release em rascunho `ep55-final`.
 - 17/12 · EP55 prévia 7 (Bruno): no gancho entram os modelos do jogo do veado sem couro (Deer_Skinned) e da carcaça desossada, com a carne indo para a bancada; no fecho ele fica sem couro.

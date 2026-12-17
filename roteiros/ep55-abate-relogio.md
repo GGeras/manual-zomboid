@@ -10,7 +10,7 @@ luz: o relógio do jogo (sol, cor, sombra e lampião juntos); noite com objeto.l
 acao: esquartejar no gancho com a faca de caça (animacao.s_making)
 destaque: nível A em T0 (26 H), T4 (26 H = metade e metade, vermelho) e T7 (atropelado)
 variacoes: animal.deer, animal.doe, animal.fawn, animal.deerheadless, animal.deerskelnh, animal.deerpodre
-tomadas: aguardando ok do Bruno
+tomadas: aprovadas 17/12 (Bruno)
 ---
 
 # EP55 — O relógio do corpo · ROTEIRO v2 (rascunho, 17/12/2026: decupagem da cena final, 51 s)
