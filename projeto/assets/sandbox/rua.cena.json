@@ -8,6 +8,7 @@
  "hora": 14,
  "luz": "dia",
  "rumo": 0,
+ "tamanhoReal": true,
  "encaixe": true,
  "pisos": [
   {"x":0,"z":0,"andar":0,"tex":"grama"},
