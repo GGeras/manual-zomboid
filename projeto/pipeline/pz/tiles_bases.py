@@ -256,7 +256,14 @@ def previa(chave, destino):
     w, h = (240, 240) if tipo == 'pisos' else (240, 320)
     tela = Image.new('RGB', (col * w, 70 + -(-len(sel) // col) * h), (32, 30, 28))
     d = ImageDraw.Draw(tela)
-    grande, fonte = ImageFont.load_default(size=30), ImageFont.load_default(size=18)
+    def letra(s):   # a fonte padrão do PIL não tem acento (saía um quadrado no nome)
+        for f in ('arial.ttf', 'DejaVuSans.ttf'):
+            try:
+                return ImageFont.truetype(f, s)
+            except OSError:
+                pass
+        return ImageFont.load_default(size=s)
+    grande, fonte = letra(30), letra(18)
     d.text((16, 18), f"{'Chãos' if tipo == 'pisos' else 'Paredes'}: {sel[0]['grupo']}", fill=(240, 232, 210), font=grande)
     tiles = os.path.join(PROJ, 'assets', 'tiles')
     for k, v in enumerate(sel):
