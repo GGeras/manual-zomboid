@@ -128,7 +128,7 @@ export async function apagarConta() {
 }
 
 // ---------- sino ----------
-export interface Notificacao { id: number; tipo: 'resposta' | 'melhor' | 'mencao' | 'moderacao' | 'reacao' | 'recado' | 'jogar'; lida: boolean; criado_em: string; topico: string | null; titulo: string | null; comentario: string | null; de: string | null; texto: string | null; tierlist?: string | null }
+export interface Notificacao { id: number; tipo: 'resposta' | 'melhor' | 'mencao' | 'moderacao' | 'reacao' | 'recado' | 'jogar'; lida: boolean; criado_em: string; topico: string | null; titulo: string | null; comentario: string | null; de: string | null; texto: string | null; tierlist?: string | null; /** sala do chat (reação numa mensagem do chat) */ sala?: string | null }
 export async function notificacoes(): Promise<Notificacao[]> {
   const { data } = await supabase().rpc('minhas_notificacoes', { p_limite: 30 })
   return (data ?? []) as Notificacao[]
@@ -243,6 +243,7 @@ export function traduzir(m: string) {
   if (m.includes('recado_si')) return 'Você não pode deixar recado no próprio perfil.'
   if (m.includes('recado_invalido')) return 'Recado curto ou longo demais (2 a 500 caracteres).'
   if (m.includes('recado_devagar')) return 'Devagar, sobrevivente: espere uns segundos antes do próximo recado.'
+  if (m.includes('tags_demais')) return 'Escolha no máximo 3 tags.'
   if (m.includes('chamado_invalido')) return 'Confira as opções do chamado.'
   if (m.includes('limite_chamados')) return 'Você chegou no limite de 6 chamados por dia.'
   if (m.includes('chamado_encerrado')) return 'Esse chamado já acabou.'
@@ -381,6 +382,27 @@ export async function deixarRecado(usuario: string, texto: string) {
 export async function fecharMural(fechar: boolean) {
   const { error } = await supabase().rpc('fechar_mural', { p_fechar: fechar })
   if (error) throw new Error(traduzir(error.message))
+}
+
+// ---- tags nas mensagens (migração 20261217220000_chat_reacoes_tags_visitas.sql) ----
+export type TagMsg = 'pioneiro' | 'ativo' | 'bem_avaliado' | 'respeitoso' | 'inteligente' | 'prestativo'
+export async function minhasTagsMsg(): Promise<{ escolhidas: TagMsg[]; ganhas: TagMsg[] }> {
+  const { data, error } = await supabase().rpc('minhas_tags_msg')
+  if (error) throw new Error(traduzir(error.message))
+  return data ?? { escolhidas: [], ganhas: [] }
+}
+export async function escolherTagsMsg(tags: TagMsg[]) {
+  const { error } = await supabase().rpc('escolher_tags_msg', { p_tags: tags })
+  if (error) throw new Error(traduzir(error.message))
+}
+
+// ---- quem viu seu perfil: só conta visita de quem está logado; só o dono lê ----
+export async function registrarVisita(usuario: string) { await supabase().rpc('registrar_visita', { p_usuario: usuario }) }
+export interface Visitas { semana: number; total: number; mais: boolean; lista: (Pick<Perfil, 'usuario' | 'avatar' | 'papel' | 'pioneiro'> & { visto_em: string })[] }
+export async function quemViuPerfil(antes?: string): Promise<Visitas> {
+  const { data, error } = await supabase().rpc('quem_viu_perfil', { p_antes: antes ?? null })
+  if (error) throw new Error(traduzir(error.message))
+  return data ?? { semana: 0, total: 0, mais: false, lista: [] }
 }
 export async function apagarRecado(id: number) {
   const { error } = await supabase().rpc('apagar_recado', { p_id: id })

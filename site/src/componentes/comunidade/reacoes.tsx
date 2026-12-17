@@ -1,5 +1,6 @@
 'use client'
-// Reações nas respostas de tópico (c:<id>) e nos comentários de tierlist (tc:<id>). Migração 20261217200000_reacoes_recados.sql.
+// Reações nas respostas de tópico (c:<id>), nos comentários de tierlist (tc:<id>) e nas mensagens do chat (m:<id>).
+// Migrações 20261217200000_reacoes_recados.sql e 20261217220000_chat_reacoes_tags_visitas.sql.
 // Uma por pessoa em cada comentário (outra troca, a mesma tira); não reage ao próprio. As contagens vêm juntas, num pedido só por página.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import dynamic from 'next/dynamic'
@@ -33,9 +34,10 @@ const ouvintes = new Set<() => void>()
 const avisar = () => { versao++; ouvintes.forEach((f) => f()) }
 const assinar = (f: () => void) => { ouvintes.add(f); return () => { ouvintes.delete(f) } }
 
-function garantir(alvo: string, quem: string) {
+function garantir(alvo: string, quem: string, nova = false) {
   if (dono !== quem) { dono = quem; total = {}; minhas = {}; pedidos.clear(); fila.clear(); avisar() }
   if (pedidos.has(alvo)) return
+  if (nova) { pedidos.add(alvo); return } // acabou de chegar pelo tempo real: ainda sem reação, não pede ao banco
   pedidos.add(alvo); fila.add(alvo)
   timer ??= setTimeout(buscar, 60)
 }
@@ -64,15 +66,16 @@ function trocar(alvo: string, de: Reacao | null, para: Reacao | null) {
   avisar()
 }
 
-/** Reações de um comentário. `autor` = usuário de quem escreveu (não reage ao próprio). */
-export function Reacoes({ alvo, autor }: { alvo: string; autor: string }) {
+/** Reações de um comentário. `autor` = usuário de quem escreveu (não reage ao próprio). `nova` = chegou agora (não consulta).
+ *  `parte` = só as contagens ('chips') ou só o botão Reagir ('menu'): o chat põe o botão na barra de ações da mensagem. */
+export function Reacoes({ alvo, autor, nova = false, parte = 'tudo' }: { alvo: string; autor: string; nova?: boolean; parte?: 'tudo' | 'chips' | 'menu' }) {
   const conta = useConta()
   const quem = conta?.usuario ?? ''
   useSyncExternalStore(assinar, () => versao, () => 0)
   const [entrar, setEntrar] = useState<Reacao | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const ocupado = useRef(false)
-  useEffect(() => { if (comunidadeAtiva) garantir(alvo, quem) }, [alvo, quem])
+  useEffect(() => { if (comunidadeAtiva) garantir(alvo, quem, nova) }, [alvo, quem, nova])
   if (!comunidadeAtiva) return null
 
   const cont = total[alvo] ?? {}
@@ -96,7 +99,7 @@ export function Reacoes({ alvo, autor }: { alvo: string; autor: string }) {
 
   return (
     <>
-      {usadas.length > 0 && (
+      {parte !== 'menu' && usadas.length > 0 && (
         <ul className="flex flex-wrap items-center gap-1" aria-label="Reações">
           {usadas.map((r) => {
             const n = cont[r.id] ?? 0, eu = minha === r.id
@@ -113,7 +116,7 @@ export function Reacoes({ alvo, autor }: { alvo: string; autor: string }) {
           })}
         </ul>
       )}
-      {!proprio && (
+      {parte !== 'chips' && !proprio && (
         <MenuAcoes titulo="Reagir" largura="w-44"
           itens={[...REACOES.map((r) => ({ texto: `${r.emoji}  ${r.nome}${minha === r.id ? ' ✓' : ''}`, acao: () => escolher(r.id) })),
             ...(minha ? [{ texto: 'Tirar minha reação', acao: () => escolher(minha) }] : [])]}
