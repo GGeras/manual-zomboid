@@ -18,6 +18,7 @@ window.__TILES.push(PZ.addClips('s_lootlow', 's_lootmid', 's_thumbsup', 's_emote
 const ler = u => fetch(u).then(r => r.json());
 const CAT = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
 const cena = await ler('./assets/sandbox/horta.cena.json'); delete cena.clima;
+cena.tamanhoReal = false;   // o tamanho do jogo é aplicado abaixo (tamanho_jogo.json), como na prévia aprovada; sem isto o cena.js redimensiona e o fator entra duas vezes
 const LINHA = 27, XS = [18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34];
 const perto = (o, x, z) => Math.abs(o.x - x) < .3 && Math.abs(o.z - z) < .3;
 // bichos do terreiro trazidos para perto do canteiro (aparecem no plano aberto)

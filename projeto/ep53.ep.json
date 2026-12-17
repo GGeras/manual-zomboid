@@ -155,5 +155,23 @@
   "bat-colheita",
   "cons-vegetais"
  ],
- "roteiro": "Uma batata na terra pode virar nove.\nNão precisa de semente: a própria batata vai pra terra.\nSó inteira: podre, cozida ou queimada não serve.\nCada quadrado gasta uma.\nMas olha o mês: fevereiro a abril. Março pode render mais.\nAbril é arriscado, e fora da época a planta já nasce condenada.\nDepois é água: do plantio até a muda crescer, setenta. Daí em diante, sessenta. Chuva ajuda.\nArranca o mato. Ele dobra o estrago, ainda mais numa planta condenada.\nE colhe: de três a quatro por pé. Planta bem saudável, até nove.\nGuarda umas cruas. Ela só apodrece em duzentos e oitenta dias.\nPlanta com quem joga com você: manda este vídeo."
+ "roteiro": "Uma batata na terra pode virar nove.\nNão precisa de semente: a própria batata vai pra terra.\nSó inteira: podre, cozida ou queimada não serve.\nCada quadrado gasta uma.\nMas olha o mês: fevereiro a abril. Março pode render mais.\nAbril é arriscado, e fora da época a planta já nasce condenada.\nDepois é água: do plantio até a muda crescer, setenta. Daí em diante, sessenta. Chuva ajuda.\nArranca o mato. Ele dobra o estrago, ainda mais numa planta condenada.\nE colhe: de três a quatro por pé. Planta bem saudável, até nove.\nGuarda umas cruas. Ela só apodrece em duzentos e oitenta dias.\nPlanta com quem joga com você: manda este vídeo.",
+ "post": {
+  "titulo": "Como plantar batata: uma vira até nove (B42)",
+  "gancho": "Uma batata na terra pode virar nove, sem precisar de semente.",
+  "pontos": [
+   "A própria batata vai pra terra, inteira",
+   "Plantio de fevereiro a abril; março pode render mais",
+   "Água: 70 do plantio até crescer, depois 60",
+   "Mato no quadrado dobra o estrago",
+   "3 a 4 por pé; bem saudável, até 9"
+  ],
+  "pergunta": "Quantas batatas seu melhor pé já deu?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ }
 }
