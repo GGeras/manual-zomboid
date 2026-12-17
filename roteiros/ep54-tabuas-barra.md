@@ -66,7 +66,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | transição | deslocamento: um passo atrás a partir de T0 | reage à batida |
 | duração | ≈ 4 s | estimada; a voz define |
 | som | `som.jogo_b42_object_barricade_plank_hit_03_ogg`* e `som.jogo_b42_zombie_vocal_b_aggro_v2_01_ogg`* | batida e zumbi |
-| modal | B · `barra` DURABILIDADE descendo, em "gasta" | mostra o gasto sem número |
+| modal | B · bloco ZUMBI BATENDO: barra VIDA em "gasta" + ZEROU: ELE ENTRA | mostra o gasto sem número |
 | fato | barr-vida | zumbi bate e gasta |
 
 ### T2 · o que a tábua pede
@@ -85,7 +85,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | transição | corte (volta no tempo) | a janela volta a ficar livre |
 | duração | ≈ 4 s | estimada; a voz define |
 | som | `som.casa_e_construcao_pz_hammer_wav`* | o martelo na mão |
-| modal | B · `Q.receita`: 1 Tábua + 2 Pregos; requisito Martelo | ingredientes e ferramenta |
+| modal | B · `Q.receita` 1 Tábua + 2 Pregos (Martelo) + bloco PRATICIDADE: só martelo, não pede maçarico | ingredientes e ferramenta |
 | fato | barr-ferr, barr-custo-tabua | martelo, tábua e pregos |
 
 ### T3 · prega as quatro
@@ -104,7 +104,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | transição | passagem: ergue a tábua até a janela | da mão para a parede |
 | duração | ≈ 4,5 s | estimada; a voz define |
 | som | `som.casa_e_construcao_hammernail_wav`* 4 vezes | uma por tábua |
-| modal | B · `cel` contador 1.000 → 4.000, uma tábua por vez | o número sobe com a obra |
+| modal | B · contador 1.000 → 4.000 (até 4) + PREGUE UMA A UMA | o número sobe com a obra |
 | fato | barr-resistencia | 1.000 cada, até 4 |
 
 ### T4 · uma por vez
@@ -123,7 +123,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | transição | corte (passa o tempo) | o zumbi chegou |
 | duração | ≈ 4,5 s | estimada; a voz define |
 | som | `som.jogo_b42_object_barricade_plank_break_01_ogg`* | no quadro em que cai |
-| modal | B · `cel` UMA POR VEZ: 4 → 3 | conta as que sobram |
+| modal | B · bloco GASTA UMA POR VEZ: 4 → 3 + AS 3 AINDA VALEM 3.000 | conta as que sobram |
 | fato | barr-tabuas-soma | gasta uma por vez |
 
 ### T5 · quatro contra barra
@@ -142,7 +142,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | transição | deslocamento: anda para entre as janelas | vai até a comparação |
 | duração | ≈ 4,5 s | estimada; a voz define |
 | som | `som.casa_e_construcao_hammernail_wav`* uma vez, no número | marca a virada |
-| modal | A · `barra` 4 TÁBUAS 4.000 (verde) e BARRA 3.000 | o número que se repete |
+| modal | A · bloco CUSTO-BENEFÍCIO: 4 TÁBUAS 4.000 × BARRA 3.000 + TÁBUA: MAIS VIDA, SEM SOLDA | o número que se repete |
 | fato | barr-resistencia, barr-tabuas-soma | os dois valores |
 
 ### T6 · o que a barra pede
@@ -161,7 +161,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | transição | corte (volta no tempo) | a janela volta a ficar livre |
 | duração | ≈ 4 s | estimada; a voz define |
 | som | `som.jogo_b42_player_crafting_welding_loop_01_ogg`* | a solda |
-| modal | B · `Q.receita`: 3 Haste de Aço; requisito Maçarico de Solda | ingredientes e ferramenta |
+| modal | B · `Q.receita` 3 Haste de Aço (Maçarico de Solda) + bloco O QUE CADA UMA PEDE: 8 pregos × solda | ingredientes e ferramenta |
 | fato | barr-custo-metal | 3 hastes e maçarico |
 
 ### T7 · a fresta
@@ -180,7 +180,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | transição | mistura da solda para o parado | mesma posição |
 | duração | ≈ 4 s | estimada; a voz define |
 | som | `som.jogo_b42_zombie_vocal_b_aggro_v2_03_ogg`* | o zumbi lá fora |
-| modal | B · `cel` BARRAS: DÁ PRA VER ✓ | a vantagem |
+| modal | B · bloco DÁ PRA VER LÁ FORA: BARRA ✓ e ATÉ 2 TÁBUAS ✓ | a vantagem |
 | fato | barr-visao, barr-barras-visao | barras não fecham a vista |
 
 ### T8 · a terceira
@@ -218,7 +218,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | transição | passagem: ergue a chapa até a janela | da mão para a parede |
 | duração | ≈ 4,5 s | estimada; a voz define |
 | som | `som.jogo_b42_object_barricade_metal_place_01_ogg`* | a chapa assenta |
-| modal | A · `barra` 1.000 · 3.000 · 4.000 · 5.000 (verde) + 1 Chapa de Aço | fecha o ranking |
+| modal | A · bloco VIDA DE CADA UMA: 1.000 · 3.000 · 4.000 · 5.000 (verde), selo 1 CHAPA | fecha o ranking |
 | fato | barr-resistencia, barr-custo-metal | 5.000 com 1 chapa |
 
 ### T10 · o preço da vista
@@ -237,7 +237,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | transição | giro de frente para a câmera | fala com quem assiste |
 | duração | ≈ 4 s | estimada; a voz define |
 | som | `som.jogo_b42_object_barricade_metal_hit_01_ogg`* | zumbi na chapa |
-| modal | B · `fila` TÁBUAS 3+ ✕ · CHAPA ✕ · BARRAS ✓ | quem deixa ver |
+| modal | B · `cel` CHAPA ✕ · 3+ TÁBUAS ✕ · BARRA ✓ + 2 TÁBUAS: 2.000 E AINDA VÊ | quem deixa ver |
 | fato | barr-visao | código do jogo |
 
 ### T11 · regra e envio
@@ -256,7 +256,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | transição | corte | volta à janela A |
 | duração | ≈ 4,5 s | estimada; a voz define |
 | som | `som.casa_e_construcao_hammernail_wav`* | a última martelada |
-| modal | C · `selo` PONHA AS QUATRO | o imperativo |
+| modal | B · bloco CUSTO DE 4 TÁBUAS: 4 tábuas · 8 pregos · 1 martelo = 4.000 + MANDA PRA QUEM SÓ PÕE UMA | o imperativo |
 | fato | barr-tabuas-soma | quatro valem 4.000 |
 
 ## Voz (ElevenLabs)

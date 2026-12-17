@@ -55,9 +55,10 @@ window.__TILES.push((async () => {
     g.updateMatrixWorld(true); cx.setFromObject(it); it.position.y -= cx.min.y; it.position.x -= (cx.min.x + cx.max.x) / 2; it.position.z -= (cx.min.z + cx.max.z) / 2; sombras(g); scene.add(g); return g; };
   CS.G.updateMatrixWorld(true); TAMPO = cx.setFromObject(MESA).max.y;
   const em = (nome, n, m, i, j, ry = 0, y = TAMPO) => { const g = novo(n, m), p = P(i, j); g.position.set(p.x, y, p.z); g.rotation.y = ry; g.visible = false; ITENS[nome] = g; };
-  em('pregos', 'nails', .16, 1.82, .2, .5); em('caixa', 'nailsbox', .16, 2.02, -.12, .3); em('marreta', 'clubhammer', .32, 2.22, .22, 1.2); em('martelo2', 'hammerforged', .32, 1.78, -.14, 2.1);
-  em('haste1', 'steelrod', .72, 2.05, .06, 1.35); em('haste2', 'steelrod', .72, 2.1, .18, 1.45); em('haste3', 'steelrod', .72, 1.95, -.06, 1.25);
-  em('lampiao', 'lantern_hurricane', .28, 2.3, -.2); em('macarico', 'blowtorch', .28, 1.9, .05, .8);
+  // tampo da mesa: 0,54 (x) × 0,99 (z), centro em P(2, .05). Lampião no centro; o resto em volta, comprido no sentido da mesa e todo dentro do tampo
+  em('pregos', 'nails', .16, 1.9, .34, .5); em('caixa', 'nailsbox', .16, 2.13, .3, .3); em('marreta', 'clubhammer', .32, 1.9, -.25, .15); em('martelo2', 'hammerforged', .32, 2.13, -.22, -.2);
+  em('haste1', 'steelrod', .72, 1.83, .05); em('haste2', 'steelrod', .72, 2.15, .06, .04); em('haste3', 'steelrod', .72, 2.21, .02, -.04);
+  em('lampiao', 'lantern_hurricane', .28, 2, .05); em('macarico', 'blowtorch', .28, 1.86, .33, .8);
   em('quebrada', 'plank_broken', .8, .35, .45, .5, .03);
   ITENS.macarico.rotation.z = Math.PI / 2; ITENS.macarico.position.y += .04;
   CS.G.updateMatrixWorld(true); sombras(CS.G);
