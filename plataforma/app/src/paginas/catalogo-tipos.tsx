@@ -44,10 +44,10 @@ export function PreviaViva({ item, itens }: { item: ItemCatalogo; itens: ItemCat
   if (item.categoria === 'voz') {
     const v = lerParams<ParamsVoz>(item)
     return (
-      <div className="mx-auto grid aspect-[9/16] max-h-[56vh] w-full place-content-center gap-4 rounded-md border border-borda bg-chao p-4 text-center">
-        <p className="titulo text-xl">{v?.elevenlabs.nome ?? item.nome}</p>
-        {v?.amostra ? <audio controls preload="none" src={v.amostra} className="w-full" /> : <p className="text-sm text-apagado">Sem amostra.</p>}
-        <p className="hud text-apagado">amostra pública do ElevenLabs</p>
+      <div className="grid w-full gap-2 rounded-md border border-borda bg-chao p-3">
+        <p className="flex items-center gap-2 text-sm font-semibold"><span aria-hidden className="text-osso-2">◉</span>{v?.elevenlabs.nome ?? item.nome}
+          <span className="hud ml-auto font-normal text-apagado">amostra pública do ElevenLabs</span></p>
+        {v?.amostra ? <audio controls preload="none" src={v.amostra} className="w-full" aria-label={`Amostra da voz ${v.nome}`} /> : <p className="text-sm text-apagado">Sem amostra.</p>}
       </div>
     )
   }
