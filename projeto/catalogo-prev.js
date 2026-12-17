@@ -344,7 +344,47 @@ export async function frentes15(cat, nome) {
   return null;
 }
 
+// ---------- efeitos de arma (17/12): fora do frentes15 para não mudar a versão dos outros itens dele (o bloco inteiro entra no hash) ----------
+//   efeito.clarao_<chave> / efeito.tracante_<calibre> -> arma do jogo na mão (malhas de mão: assets/pz/armas_mao.js, FX.carregarArmasMao), atirando à noite
+//     sem arma da B42 que use o efeito (muzzle_flash_m14, _sniper_rifle, bullets_223): só o efeito, sem inventar a arma
+//   efeito.marca_sangue_arma -> BloodOverlayWeapon pintado na arma (marcas.marcarArma, como o EquippedTextureCreator do jogo), não no corpo
+export async function efeitoArma(cat, nome) {
+  const PALCO = [...scene.children], CH = new THREE.Mesh(new THREE.CircleGeometry(8, 64), new THREE.MeshLambertMaterial({ color: '#68794d' }));
+  CH.rotation.x = -Math.PI / 2; CH.position.y = -.001; CH.receiveShadow = true; scene.add(CH);
+  const limpa = () => { for (const c of PALCO) if (!c.isLight) c.visible = false; S.g.visible = false; Z.forEach(z => z.g.visible = false); CH.visible = true; };
+  if (nome === 'marca_sangue_arma') {   // Pé de Cabra (metal azul do jogo: o sangue aparece) girando
+    const M = await import('./extra/marcas.js'); await M.carregarMarcas('sangue');
+    const me = M.marcarArma(PZ.propMesh('w_crowbar', 'w_crowbar'), 'sangue.arma', { nivel: 1 }), a = new THREE.Group(); a.add(me); scene.add(a);
+    a.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(a); a.position.y = 1 - (bb.min.y + bb.max.y) / 2;
+    return { FR: 120, render: f => { light('day'); limpa(); a.rotation.y = RY + f / 120 * Math.PI * 2; setCam(0, 0, .9, 1.0, { still: true }); } };
+  }
+  const FX = await import('./extra/fx.js'); await PZ.ready; await FX.pronto(); await FX.carregarArmasMao();
+  const tr = nome.startsWith('tracante_'), chave = tr ? nome.slice(9) : 'muzzle_flash_' + nome.slice(7), T = 20;
+  // a arma que dá nome ao efeito vem primeiro (clarao_revolver -> Revolver, não L92_Carbine); empate: ordem alfabética
+  const sem = x => x.toLowerCase().replace(/_/g, ''), dona = a => sem(chave).includes(sem(a));
+  const armas = Object.keys(FX.DADOS.armas).filter(a => FX.DADOS.armas[a][tr ? 'tracante' : 'clarao'] === chave).sort((a, b) => dona(b) - dona(a) || a.localeCompare(b));
+  if (!armas.length) {
+    if (!(tr ? FX.DADOS.tracantes[chave] : FX.DADOS.clarao[chave])) return null;
+    const de = new THREE.Vector3(-2, 1.2, 0);
+    if (!tr) { const c = FX.claraoDoJogo(chave); c.position.copy(de); scene.add(c);
+      return { FR: 3 * T, render: f => { light('dark'); limpa(); FX.disparo(c, f % T, { tiro: Math.floor(f / T), luz: 1 }); const v = FX.bocaNoMundo(c); setCam(v.x, v.z, 1.6, v.y, { still: true }); } }; }
+    // sem a arma o traçante (15 ladrilhos por quadro: 1 quadro na tela) some sem deixar nada à vista: aqui em câmera lenta (1/8)
+    const t = FX.tracante(chave, de, de.clone().add(new THREE.Vector3(8, 0, 0))); scene.add(t.g);
+    return { FR: 3 * T, render: f => { light('dark'); limpa(); t.atualizar((f % T) / 8); setCam(1, 0, 4.2, 1.2, { still: true }); } };
+  }
+  const item = armas[0], curta = /pistol|revolver|handgun/i.test(item + ' ' + FX.DADOS.armas[item].malhaArma), cl = curta ? 's_shoothg' : 's_idlesneak_shotgun';
+  if (!PZ.CLIPS.includes(cl)) await PZ.addClips(cl).catch(() => {});
+  const arma = FX.armaNaMao(S, item), c = arma.userData.fx.clarao; let t = null;
+  return { FR: 3 * T, render: f => { const l = f % T; light('dark'); limpa(); S.g.visible = true;
+    pose(S, { x: 0, z: 0, ry: RY, clip: [cl, curta ? l : 0, false] }); soS(); arma.visible = true; PZ.apoiar(S, 0); PZ.sync(S);
+    FX.disparo(arma, l, { tiro: Math.floor(f / T), luz: 1 });
+    const v = FX.bocaNoMundo(c);
+    if (tr) { if (!t) { t = FX.tracante(chave, v, v.clone().addScaledVector(FX.direcaoNoMundo(c), 8)); scene.add(t.g); } t.atualizar(l); setCam(.6, .6, 4.2, 1.0, { still: true }); }
+    else setCam(v.x, v.z, 1.6, v.y, { still: true }); } };
+}
+
 export function montar(cat, nome) {
+  if (cat === 'efeito' && (/^(clarao|tracante)_/.test(nome) || nome === 'marca_sangue_arma')) return efeitoArma(cat, nome);
   if ((cat === 'efeito' && /^(marca|clarao|tracante)_/.test(nome)) || (cat === 'modelo' && nome.startsWith('cabelo_')) || (cat === 'zumbi' && nome.startsWith('traje_'))) return frentes15(cat, nome);
   if (cat === 'modelo' && nome === 'tacklebox') return caixaPesca();
   if (cat === 'animacao' && nome === 'cow_onhook') return ganchoVaca();
