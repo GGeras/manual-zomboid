@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   description: 'Tierlists de Project Zomboid votadas pela comunidade: melhor arma, mochila, traço e o que mais a galera sugerir. Vote no que é S+.',
   alternates: { canonical: '/comunidade/tierlists' },
 }
-export const revalidate = 300
+// Sempre lida na hora: o cache do OpenNext (static-assets, sem R2) é só leitura, então revalidate congelava a contagem no último deploy.
+export const dynamic = 'force-dynamic'
 
 export default async function TierlistsPagina() {
   const [oficiais, sugestoes] = await Promise.all([tierlists.oficiais(), tierlists.sugestoes()])

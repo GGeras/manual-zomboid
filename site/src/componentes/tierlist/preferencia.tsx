@@ -16,12 +16,22 @@ export function PreferenciaVoto({ usuario }: { usuario: string }) {
   const conta = useConta()
   const atual = useLocal((e) => e.visibilidade, 'perguntar' as Visibilidade)
   const [aplicar, setAplicar] = useState(false)
-  const [ok, setOk] = useState(false)
+  const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null)
   if (conta?.usuario !== usuario) return null
   async function escolher(v: Visibilidade) {
-    mudar((e) => ({ ...e, visibilidade: v, tlVotos: aplicar && v !== 'perguntar' ? Object.fromEntries(Object.entries(e.tlVotos).map(([k, x]) => [k, { ...x, anonimo: v === 'anonimo' }])) : e.tlVotos }))
-    if (comunidadeAtiva) await (await import('@/lib/comunidade/cliente-real')).definirVisibilidade(v, aplicar).catch(() => {})
-    setOk(true); setTimeout(() => setOk(false), 1600)
+    let antes: Parameters<Parameters<typeof mudar>[0]>[0] | null = null
+    setAviso(null)
+    mudar((e) => { antes = e; return { ...e, visibilidade: v, tlVotos: aplicar && v !== 'perguntar' ? Object.fromEntries(Object.entries(e.tlVotos).map(([k, x]) => [k, { ...x, anonimo: v === 'anonimo' }])) : e.tlVotos } })
+    if (comunidadeAtiva) {
+      try { await (await import('@/lib/comunidade/cliente-real')).definirVisibilidade(v, aplicar) } catch (x) {
+        // não salvou no banco: volta a escolha na tela e diz o motivo (antes mostrava "Salvo." mesmo assim)
+        const a = antes as Parameters<Parameters<typeof mudar>[0]>[0] | null
+        if (a) mudar((e) => ({ ...e, visibilidade: a.visibilidade, tlVotos: a.tlVotos }))
+        setAviso({ ok: false, texto: (x as Error).message || 'Não deu para salvar. Tente de novo.' })
+        return
+      }
+    }
+    setAviso({ ok: true, texto: 'Salvo.' }); setTimeout(() => setAviso(null), 1600)
   }
   return (
     <section id="votos" aria-labelledby="votos-titulo" className="mt-6 scroll-mt-20 rounded-2xl border border-borda bg-chao p-5">
@@ -36,7 +46,7 @@ export function PreferenciaVoto({ usuario }: { usuario: string }) {
         ))}
       </div>
       <label className="mt-3 flex min-h-8 items-center gap-2 text-sm text-osso-2"><input type="checkbox" checked={aplicar} onChange={(e) => setAplicar(e.target.checked)} className="size-4 accent-[var(--color-alerta)]" />Aplicar também aos votos que já dei</label>
-      <p aria-live="polite" className="mt-2 h-4 text-xs text-vivo">{ok ? 'Salvo.' : ''}</p>
+      <p aria-live="polite" className={cx('mt-2 min-h-4 text-xs', aviso?.ok === false ? 'text-sangue' : 'text-vivo')}>{aviso?.texto ?? ''}</p>
     </section>
   )
 }

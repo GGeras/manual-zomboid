@@ -8,7 +8,8 @@ import { CompartilharBotao, Denunciar } from '@/componentes/comunidade/pecas'
 import { COMENTARIOS_MAX, tierlists } from '@/lib/tierlist/dados'
 import { comDadosDoJogo, listaDoJogo, semFicha } from '@/lib/tierlist/jogo'
 
-export const revalidate = 120
+// Sempre lida na hora (mesmo motivo da lista: o cache do OpenNext sem R2 não regera a página).
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const t = await tierlists.uma((await params).slug)

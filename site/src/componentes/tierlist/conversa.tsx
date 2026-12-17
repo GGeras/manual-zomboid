@@ -136,7 +136,13 @@ function Escrever({ slug, pai, aoEnviar, autoFoco }: { slug: string; pai: string
     if (!conta) return setEntrar(true)
     setEnviando(true); setErro(null)
     try {
-      const id = comunidadeAtiva ? await (await import('@/lib/comunidade/cliente-real')).comentarTierlist(slug, corpo, pai) : novoId()
+      let id: string
+      if (comunidadeAtiva) {
+        const real = await import('@/lib/comunidade/cliente-real')
+        id = await real.comentarTierlist(slug, corpo, pai)
+        // retido pelo filtro: não aparece para ninguém ainda; avisa em vez de mostrar como publicado
+        if (await real.emRevisao('tierlist_comentarios', id).catch(() => false)) { setTexto(''); setErro(real.AVISO_REVISAO); return }
+      } else id = novoId()
       guardar({ id, tierlist: slug, pai, autor: conta, corpo, apoios: 0, criadoEm: new Date().toISOString() })
       setTexto(''); aoEnviar?.()
     } catch (x) { setErro((x as Error).message) } finally { setEnviando(false) }

@@ -48,6 +48,11 @@ export function FormResposta({ topico, pai, fechar, aoPublicar }: { topico: stri
           (k, n) => setProgresso(`Enviando imagem ${k}/${n}…`))
         setProgresso(null)
         novo = await real.comentar(topico, corpo, pai, subidas)
+        if (await real.emRevisao('comentarios', novo).catch(() => false)) {
+          // retida pelo filtro: não entra na lista (sumiria ao recarregar); avisa a pessoa
+          apagarRascunho(chave); setTexto(''); setImagens([]); setErro(real.AVISO_REVISAO)
+          return
+        }
         // aparece na hora; some daqui quando a página do servidor trouxer a mesma resposta
         mudar((s) => ({ ...s, comentarios: [...s.comentarios, { id: novo, topico, pai, autor: conta, corpo, imagens: subidas, votos: 0, melhor: false, criadoEm: new Date().toISOString(), editadoEm: null }] }))
         apagarRascunho(chave)
