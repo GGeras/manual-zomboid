@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · Bruno · EP53: modal da água diz quando vale cada nível; tomada 6 com +1,5 s para a chuva.
 - 2026-12-17 · Bruno · EP53: fala e modal da água dizem quando é 70 (do plantio até a muda crescer) e quando é 60.
 - 2026-12-17 · Bruno · EP53: objetos do mapa no tamanho certo (a escala 1,94 entrava duas vezes: balde e potes quase o dobro); potes e batatas no meio do balcão.
 - 2026-12-17 · bruno (Claude) · EP53: objetos do mapa no tamanho do jogo (`tamanho_jogo.py`); takes de explicação com ~2 s de leitura; regras em qualidade-de-take.

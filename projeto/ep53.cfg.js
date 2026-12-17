@@ -20,7 +20,7 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 30,
-  pausas: [1.4, 1.0, 1.4, 1.4, 0.7, 0.9, 0.9, 0.9, 1.0, 1.7, 0.5],   // tempo de ler a última informação (~2 s) antes do corte
+  pausas: [1.4, 1.0, 1.4, 1.4, 0.7, 0.9, 2.4, 0.9, 1.0, 1.7, 0.5],   // tempo de ler a última informação (~2 s) antes do corte
   T: [0.0, 3.69, 8.2, 13.1, 16.07, 21.17, 26.98, 34.07, 40.08, 45.88, 52.07], END: 56.78,   // provisório: o previa.bat refaz com a voz
   PAL: [[0.14, 0.37, 0.91, 1.1, 1.44, 1.84, 2.1], [0.3, 0.5, 0.98, 1.16, 1.73, 1.95, 2.19, 2.73, 2.84, 3.06], [0.28, 0.72, 1.29, 1.72, 2.26, 2.55, 3.02, 3.23], [0.27, 0.62, 1.01, 1.46], [0.44, 0.69, 1.07, 1.19, 1.46, 1.98, 2.24, 2.83, 3.23, 3.8, 4.25], [0.32, 0.53, 0.7, 1.77, 2.01, 2.27, 2.5, 3.1, 3.29, 3.75, 3.91, 4.36], [0.3, 0.98, 1.13, 1.55, 2.33, 2.55, 3.52, 4.52, 4.79, 5.76], [0.57, 1.29, 1.45, 2.04, 2.26, 2.59, 2.65, 3.38, 3.84, 4.05, 4.34, 4.63], [0.29, 0.54, 0.9, 1.08, 1.32, 1.59, 1.95, 2.17, 2.64, 3.08, 3.33, 4.1, 4.4], [0.6, 1.09, 1.36, 1.58, 1.96, 2.15, 2.88, 3.05, 3.54, 3.88, 4.31], [0.51, 0.83, 0.98, 1.11, 1.37, 1.39, 2.11, 2.46, 3.54]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
@@ -64,8 +64,8 @@ window.EP = {
     tira(5, b(5, { n: PODRE, titulo: 'MÊS DE RISCO', cor: R, at: ini(5) }, [
       { barra: MESES(true, true), rot: 'ANO', at: ini(5) + 4 }, { frase: 'FORA DA ÉPOCA: CONDENADA', cor: R, at: na(5, 'fora') }]));
     tira(6, b(6, { n: AGUA, titulo: 'ÁGUA DA PLANTA', cor: V, at: ini(6) }, [
-      { barra: [[70, '#4d9be0', '70'], [30, 'transparent', '']], rot: 'AO PLANTAR', at: na(6, 'setenta') },
-      { barra: [[60, '#4d9be0', '60'], [40, 'transparent', '']], rot: 'CRESCEU', at: na(6, 'sessenta') }, { frase: GOTA + 'CHUVA AJUDA', cor: '#7ab8ee', at: na(6, 'Chuva') }]));
+      { barra: [[70, '#4d9be0', '70'], [30, 'transparent', '']], rot: 'DO PLANTIO<br>ATÉ CRESCER', at: na(6, 'setenta') },
+      { barra: [[60, '#4d9be0', '60'], [40, 'transparent', '']], rot: 'DEPOIS QUE<br>CRESCEU', at: na(6, 'sessenta') }, { frase: GOTA + 'CHUVA AJUDA', cor: '#7ab8ee', at: na(6, 'Chuva') }]));
     tira(7, b(7, { n: BAT, titulo: 'MATO NO QUADRADO', cor: A, at: ini(7) }, [{ cel: [
       { n: BAT, lab: 'ESTRAGO', val: '×2', cor: R, borda: R, at: na(7, 'dobra') }] }]));
     tira(8, b(8, { n: BAT, titulo: 'POR PÉ', cor: V, at: ini(8) }, [{ cel: [
