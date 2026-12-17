@@ -9,6 +9,7 @@ import { useConta } from '@/lib/comunidade/local'
 import { ajustesPublicos, type AjustesPublicos } from '@/lib/medidor'
 import { cx } from '@/lib/util'
 import { Avatar } from '../avatar'
+import { SeloDia1 } from './selo-dia1'
 import { Jogo } from '../icones'
 import { Denunciar, Tempo } from './pecas'
 import type { MensagemChat } from '@/lib/comunidade/chat'
@@ -237,6 +238,7 @@ const ListaMensagens = memo(function ListaMensagens({ lista, eu, logado, ehEquip
               {!junto && (
                 <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
                   <button type="button" onClick={() => mencionar(m.usuario)} title="Mencionar" aria-label={`${m.usuario} (mencionar)`} className={cx('font-bold hover:underline', minha ? 'text-vivo' : 'text-osso')}>{m.usuario}</button>
+                  <SeloDia1 n={m.pioneiro} className="self-center" />
                   {m.papel !== 'usuario' && <span className="rounded border border-alerta/40 px-1 font-mono text-[.7rem] font-bold uppercase tracking-wider text-alerta">equipe</span>}
                   <Tempo iso={m.criado_em} className="text-xs text-apagado" />
                 </p>

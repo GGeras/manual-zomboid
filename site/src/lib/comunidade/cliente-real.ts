@@ -246,10 +246,10 @@ export async function sincronizarConta(): Promise<import('./tipos').Perfil | nul
   if (e1) throw e1 // sem rede não é "sem conta"
   const uid = data.session?.user.id
   if (!uid) return null
-  const { data: p, error } = await supabase().from('perfis').select('usuario,nome,avatar_url,bio,papel,criado_em').eq('id', uid).maybeSingle()
+  const { data: p, error } = await supabase().from('perfis').select('usuario,nome,avatar_url,bio,papel,criado_em,pioneiro_n').eq('id', uid).maybeSingle()
   if (error) throw error
   if (!p) return null
-  return { usuario: p.usuario ?? '', nome: p.nome ?? '', avatar: p.avatar_url, bio: p.bio ?? '', papel: p.papel, criadoEm: p.criado_em }
+  return { usuario: p.usuario ?? '', nome: p.nome ?? '', avatar: p.avatar_url, bio: p.bio ?? '', papel: p.papel, criadoEm: p.criado_em, pioneiro: p.pioneiro_n ?? null }
 }
 /** como os votos da pessoa aparecem. Antes da migração 20261215160000 a função não existe: lê a coluna. */
 export async function minhaVisibilidade(): Promise<import('../tierlist/tipos').Visibilidade> {
