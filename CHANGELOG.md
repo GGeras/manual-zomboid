@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 17/12 · EP55 prévia 7 (Bruno): no gancho entram os modelos do jogo do veado sem couro (Deer_Skinned) e da carcaça desossada, com a carne indo para a bancada; no fecho ele fica sem couro.
 - 17/12 · EP55 prévia 6 (Bruno): veado podre (00:33) reposicionado, deitado de lado em chão livre, sem o poste e a modal por cima.
 - 17/12 · EP55 prévia 5 (Bruno): jogo de câmera com o cenário visto do alto (início, mata, passagem de tempo, estrada, chegada e fecho), perto só na animação.
 - 17/12 · EP55 prévia 4 (Bruno): luz única em todo o vídeo (sprites passam a receber sol, céu e lampião), cercas fechadas nas quinas sem mato por cima, bancadas 3D (itens em cima do tampo).

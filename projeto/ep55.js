@@ -61,6 +61,8 @@ const bicho = (key, k = .65) => { const g = PZ.animalPZ(key, 1.94 * k); prop(g);
 const deita = (g, p, ry, nome, yMin = .03, q = 1) => { g.visible = true; g.position.set(p.x, 0, p.z); g.rotation.set(0, ry, 0); PZ.animalClip(g, nome, q, false); g.updateMatrixWorld(true);
   g.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); }); cx.setFromObject(g, true); g.position.y += yMin - cx.min.y; };
 const VIVO = bicho('A_deer'), PEND = bicho('A_deer'), PODRE = bicho('A_deerpodre'), CORCA = bicho('A_doe');
+// malhas de abate do jogo: sem o couro e sem a cabeça (textura Deer_Skinned) e a carcaça já desossada (Skeleton_Butchered)
+const PELADO = bicho('A_deerheadless'), OSSADA = bicho('A_deerskelnh');
 const FAMILIA = [bicho('A_doe'), bicho('A_fawn'), bicho('A_fawn')];
 
 // gancho do pátio (feito para a vaca) reescalado para o cervo pendurado encaixar
@@ -101,7 +103,7 @@ window.__TILES.push((async () => {
   await PZ.loadVeiculos(['pickuptruckcrash_front']); PICAPE = PZ.vehicle('pickuptruckcrash_front', 'vermelho'); scene.add(PICAPE); sombras(PICAPE);
   if (PZ.hasMesh('cardoor')) { PORTA = novo('cardoor', .9, scene); }
   CF.G.updateMatrixWorld(true); sombras(CF.G); sombras(MATA.C.G); sombras(EST.C.G);
-  [CF.G, MATA.C.G, EST.C.G, MARCAS, LAMP, PICAPE, PORTA, H.g, VIVO, PEND, PODRE, CORCA, ...FAMILIA, ...OBRA].forEach(o => o && umaLuz(o));
+  [CF.G, MATA.C.G, EST.C.G, MARCAS, LAMP, PICAPE, PORTA, H.g, VIVO, PEND, PELADO, OSSADA, PODRE, CORCA, ...FAMILIA, ...OBRA].forEach(o => o && umaLuz(o));
 })());
 
 for (const [n, i, j] of [['verao', -4, 1], ['verao', 3.5, -.5], ['verao', -3.5, -4], ['verao', 2.5, -6], ['verao', -2, -6]]) try { arvore3d(MATA.C, i, j, n, Math.round(i * 3 + j)); } catch (e) { console.warn('EP55 arvore', e.message); }
@@ -155,11 +157,11 @@ const voo = (c, lf, ch) => { let k = 0; while (k < ch.length - 2 && lf >= ch[k +
   if (w > 0) { const de = scene && cam.position.clone(); pesAcimaModais(H.g); cam.position.lerpVectors(de, cam.position.clone(), w); cam.updateMatrixWorld(); } };
 const entre = (a, b, k = .5) => ({ x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) });
 
-const limpa = () => { escHook(1); HOOK.visible = true; if (FANTASMA) FANTASMA.visible = OBRAHOOK.visible = false; [VIVO, PEND, PODRE, CORCA, ...FAMILIA].forEach(b => { b.visible = false; }); [...CARNES, ...PODRES, ...OBRA].forEach(g => { g.visible = false; g.scale.setScalar(1); });
+const limpa = () => { escHook(1); HOOK.visible = true; if (FANTASMA) FANTASMA.visible = OBRAHOOK.visible = false; [VIVO, PEND, PELADO, OSSADA, PODRE, CORCA, ...FAMILIA].forEach(b => { b.visible = false; }); [...CARNES, ...PODRES, ...OBRA].forEach(g => { g.visible = false; g.scale.setScalar(1); });
   [LAMP, PICAPE, PORTA, MARCAS].forEach(g => { if (g) g.visible = false; }); };
 const so = L => LUGARES.forEach(x => { x.C.G.visible = x === L; });
 const patio = h => { so(FZ); luzHora(h); };
-const pendurado = () => deita(PEND, PENDURADO, 0, 'deer_onhook', .06);
+const pendurado = (g = PEND) => deita(g, PENDURADO, 0, 'deer_onhook', .06);
 const carnes = (n, esc = 1) => CARNES.forEach((g, i) => { g.visible = i < n; g.scale.setScalar(esc); });
 const M0 = { x: MESA.getWorldPosition(new THREE.Vector3()).x, z: MESA.getWorldPosition(new THREE.Vector3()).z };
 const NA_MESA = { x: M0.x + .55, z: M0.z - .8 };
@@ -204,7 +206,9 @@ const TOMADAS = [
     else if (lf < ANDA) { const k = sm((lf - TIRO - 10) / 45); corte({ x: ALVO.x - 2.4 * k, z: ALVO.z - 1.2 * k }, 6.4, 8.0, TIRO + 3, ANDA); }
     else corte(entre(q, CORPO, .6), 7.2, 6.0, ANDA, len); },
   // 2 até 12 h: esquarteja no gancho e a carne vai enchendo a mesa; o sol sobe (9 h → 15 h)
-  (lf, f, len, c) => { patio(lerp(9, 15, lf / len)); pendurado(); carnes(Math.min(8, Math.floor(Math.max(0, lf - 6) / 4)));
+  (lf, f, len, c) => { patio(lerp(9, 15, lf / len)); const SEM = Math.round(len * .3), FIM = Math.round(len * .74);   // couro sai, a carne enche a mesa, sobra a carcaça
+    pendurado(lf < SEM ? PEND : lf < FIM ? PELADO : OSSADA); carnes(Math.min(8, Math.floor(Math.max(0, lf - SEM) / Math.max(1, (FIM - SEM) / 8))));
+    [SEM, FIM].forEach((t, k) => { if (lf >= t && lf < t + 16) puff(PENDURADO.x - .2, 1.0, PENDURADO.z + .2, lf - t, { n: 9, seed: 21 + k, life: 16, size: .11, rise: .25, color: k ? '#e8dcc8' : '#a8745a', op: .7 }); });
     ele(NO_GANCHO, NO_GANCHO.ry, 's_making', f * .8, { faca: true }); puff(PENDURADO.x, .9, PENDURADO.z - .2, lf % 20, { n: 2, seed: 5, life: 20, size: .05, rise: -.2, color: '#7a1010', op: .5 });
     plano(c, lf, len, [0, entre(CENA_GANCHO, M0, .4), 7.4, 6.8]); },
   // 3 passou disso: o sol cruza o céu, fica laranja e anoitece (15 h → 22 h); o lampião acende
@@ -239,7 +243,7 @@ const TOMADAS = [
     else { atua(lf, f, { x: POSTE.x + .75, z: POSTE.z - .1 }, CAMV, [[PRONTO + 4, 's_thumbsup']]); puff(alvo.x, .4, alvo.z, lf - PRONTO, { n: 12, seed: 13, life: 24, size: .18, rise: .5, color: '#cdb48c', op: .6 }); }
     const alto = { x: alvo.x - .75, z: alvo.z - .35 }; plano(c, lf, len, [0, alto, 7.4, 6.8], [PRONTO, alto, 7.2, 7.6]); },   // enquadra o poste inteiro, com o braço e o gancho
   // 10 fecho: fim de tarde, cervo no gancho atrás; acena
-  (lf, f, len, c) => { const w = x => na(10, x, len); patio(lerp(16.8, 18.3, lf / len)); pendurado(); const p = { x: PENDURADO.x + .45, z: PENDURADO.z + .95 };
+  (lf, f, len, c) => { const w = x => na(10, x, len); patio(lerp(16.8, 18.3, lf / len)); pendurado(PELADO); carnes(8); const p = { x: PENDURADO.x + .45, z: PENDURADO.z + .95 };
     atua(lf, f, p, CAMV, [[4, 's_emoteyes'], [w('Manda'), 's_emotewavehi']], { faca: true });
     const m = w('Manda') + 34; voo(c, lf, [[0, entre(p, PENDURADO, .4), 6, 1], [m, entre(p, PENDURADO, .4), 5.4, 1], [len, SITIO, 18]]); },
 ];
