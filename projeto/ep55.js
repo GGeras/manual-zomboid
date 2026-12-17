@@ -1,7 +1,7 @@
 // EP 55 — O relógio do corpo — cenas 3D. Roteiro: roteiros/ep55-abate-relogio.md.
 // 16/12 (Bruno, 2ª volta): cada tomada é um lugar montado com o que já existe — mata densa 3D (floresta), pátio de abate do EP39 (lugar fixo do nicho)
 // e a estrada com faixas; caçador com traje camuflado do jogo, rifle com clarão do jogo.
-import { THREE, PZ, pose, S, light, scene, puff, prop, U, hemi, sun } from './engine.js';
+import { THREE, PZ, pose, S, light, scene, cam, puff, prop, U, hemi, sun } from './engine.js';
 import { run } from './ep3d.js';
 import { camOn, rota, VEL, floresta, arvore3d, fazenda, patioAbate, estrada, neblina } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura, pesAcimaModais } from './animacoes.js';
@@ -147,6 +147,12 @@ const atua = (lf, f, pos, ry, gestos = [], o = {}) => { let m;
   ele(pos, ry, 's_idle', f * .8, { ...o, mix: m }); };
 const plano = (c, lf, len, ...ps) => { let k = 0; ps.forEach((q, i) => { if (lf >= q[0]) k = i; }); const [t0, a, h0, h1, solto] = ps[k], t1 = ps[k + 1] ? ps[k + 1][0] : len;
   camOn(c, a.x, a.z, lerp(h0, h1, sm((lf - t0) / Math.max(1, t1 - t0))), .45); if (!solto) pesAcimaModais(H.g); };
+// voo (Bruno, 17/12): mostra o lugar do alto e desce/sobe em movimento contínuo até o assunto. Chaves [quadro, ponto, altura, perto];
+// perto = 1 só nos enquadramentos fechados (aí os pés sobem acima das modais; no plano aberto a câmera não é empurrada)
+const voo = (c, lf, ch) => { let k = 0; while (k < ch.length - 2 && lf >= ch[k + 1][0]) k++; const [t0, a, h0, p0 = 0] = ch[k], [t1, b, h1, p1 = 0] = ch[k + 1], t = sm((lf - t0) / Math.max(1, t1 - t0));
+  const h = h0 * Math.pow(h1 / h0, t), q = h1 === h0 ? t : (h - h0) / (h1 - h0);   // zoom em escala: o ponto acompanha o tamanho do quadro
+  camOn(c, lerp(a.x, b.x, q), lerp(a.z, b.z, q), h, .45); const w = lerp(p0, p1, t);
+  if (w > 0) { const de = scene && cam.position.clone(); pesAcimaModais(H.g); cam.position.lerpVectors(de, cam.position.clone(), w); cam.updateMatrixWorld(); } };
 const entre = (a, b, k = .5) => ({ x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) });
 
 const limpa = () => { escHook(1); HOOK.visible = true; if (FANTASMA) FANTASMA.visible = OBRAHOOK.visible = false; [VIVO, PEND, PODRE, CORCA, ...FAMILIA].forEach(b => { b.visible = false; }); [...CARNES, ...PODRES, ...OBRA].forEach(g => { g.visible = false; g.scale.setScalar(1); });
@@ -159,6 +165,8 @@ const M0 = { x: MESA.getWorldPosition(new THREE.Vector3()).x, z: MESA.getWorldPo
 const NA_MESA = { x: M0.x + .55, z: M0.z - .8 };
 CF.G.traverse(o => { if (o.userData?.tile === 'crafted_05_76') o.visible = false; });   // cavalete tapava a bancada
 const CENA_GANCHO = entre(PENDURADO, NO_GANCHO);
+// vistas do alto: a fazenda inteira (cercados, celeiro, pátio) e o pátio com os cercados em volta
+const SITIO = CF.at(-1.5, -1), PATIO = CF.at(-2.5, 1.5);
 
 // mata: caçador embaixo/à esquerda do quadro, cervo ao fundo à direita (distância de 6 ladrilhos)
 const CACADOR = MATA.at(1, 3), ALVO = MATA.at(-1.2, -2.4);
@@ -178,7 +186,7 @@ const CARRO = ESTP(.2, .8), CAIDA = ESTP(2.4, 2.1), OLHA = ESTP(3.6, 1.5);
 const TOMADAS = [
   // 0 gancho: cervo pendurado no pátio, caçador ao lado com a faca (manhã do dia seguinte)
   (lf, f, len, c) => { const w = x => na(0, x, len); patio(9.2); pendurado(); atua(lf, f, NO_GANCHO, CAMV, [[w('pra amanhã'), 's_emoteshrug'], [w('metade sumiu'), 's_emoteno']], { faca: true });
-    plano(c, lf, len, [0, CENA_GANCHO, 6.4, 5.8], [w('Com vinte'), CENA_GANCHO, 5.0, 4.6]); },
+    const d = Math.max(112, w('pra amanhã') + 40); voo(c, lf, [[0, SITIO, 20], [46, SITIO, 17.5], [d, CENA_GANCHO, 6, 1], [w('Com vinte'), CENA_GANCHO, 5.4, 1], [len, CENA_GANCHO, 4.6, 1]]); },
   // 1 mata densa no fim de tarde: o cervo com a fêmea e dois filhotes; tiro, a família foge, ele vai até o macho
   (lf, f, len, c) => { const TIRO = 30; so(MATA); luzHora(lerp(17.6, 18.3, lf / len)); sun.intensity = 4.6; hemi.intensity = 2.6; hemi.color.set('#ffb478'); hemi.groundColor.set('#6a3410');   // fim de tarde bem laranja
     if (lf < TIRO + 3) deita(VIVO, ALVO, -Math.PI / 2, 'deer_idle', .02, f); else deita(VIVO, ALVO, -Math.PI / 2, 'deer_death', .02, Math.min((lf - TIRO - 3) * .8, PZ.clipLen('deer_death') - 1 || 30));
@@ -191,8 +199,8 @@ const TOMADAS = [
     FX.disparo(RIFLE, lf - TIRO, { tiro: 1, luz: 1 }); if (lf >= TIRO && lf < TIRO + 26) puff(CACADOR.x + .35, 1.3, CACADOR.z - .8, lf - TIRO, { n: 9, seed: 3, life: 24, size: .14, rise: .3, color: '#e0c8b0', op: .5 });
     // câmeras: 1) geral empurrando para dentro · 2) perto do caçador na mira · 3) corta no bando no tiro e acompanha a fuga · 4) acompanha o caçador até o cervo
     const corte = (p, h0, h1, t0, t1) => camOn(c, p.x, p.z, lerp(h0, h1, sm((lf - t0) / (t1 - t0))), .45);
-    if (lf < 16) corte(entre(CACADOR, ALVO, .55), 10.0, 9.0, 0, 16);
-    else if (lf < TIRO + 3) corte(entre(CACADOR, ALVO, .1), 5.4, 4.6, 16, TIRO + 3);
+    if (lf < 22) corte(entre(CACADOR, ALVO, .55), 15.0, 9.0, 0, 22);
+    else if (lf < TIRO + 3) corte(entre(CACADOR, ALVO, .1), 5.4, 4.6, 22, TIRO + 3);
     else if (lf < ANDA) { const k = sm((lf - TIRO - 10) / 45); corte({ x: ALVO.x - 2.4 * k, z: ALVO.z - 1.2 * k }, 6.4, 8.0, TIRO + 3, ANDA); }
     else corte(entre(q, CORPO, .6), 7.2, 6.0, ANDA, len); },
   // 2 até 12 h: esquarteja no gancho e a carne vai enchendo a mesa; o sol sobe (9 h → 15 h)
@@ -201,7 +209,7 @@ const TOMADAS = [
     plano(c, lf, len, [0, entre(CENA_GANCHO, M0, .4), 7.4, 6.8]); },
   // 3 passou disso: o sol cruza o céu, fica laranja e anoitece (15 h → 22 h); o lampião acende
   (lf, f, len, c) => { const h = lerp(15, 22, clamp(lf / (len * .82))); patio(h); pendurado(); lampiao(h);
-    ele(NO_GANCHO, NO_GANCHO.ry, 's_idle', f * .8); plano(c, lf, len, [0, CENA_GANCHO, 6.6, 5.6]); },
+    ele(NO_GANCHO, NO_GANCHO.ry, 's_idle', f * .8); voo(c, lf, [[0, CENA_GANCHO, 6.6, 1], [len * .5, PATIO, 13], [len, PATIO, 14]]); },
   // 4 26 h: a noite vira manhã (dia seguinte, 11 h); metade dos pedaços some e o que sobra encolhe
   (lf, f, len, c) => { const w = x => na(4, x, len); const h = lerp(4, 11, sm(lf / 40)); patio(h); const m = w('metade dos') + 4, m2 = w('metade da') + 4;
     carnes(lf < m ? 8 : 4, 1 - .2 * sm((lf - m2) / 10)); atua(lf, f, NA_MESA, CAMV, [[m2 + 8, 's_emotethumbsdown']]);
@@ -218,10 +226,10 @@ const TOMADAS = [
     PICAPE.visible = true; PICAPE.position.set(CARRO.x, 0, CARRO.z); PICAPE.rotation.y = Math.PI / 2 - .42; if (PORTA) { PORTA.visible = true; const p = ESTP(.6, 3.2); PORTA.position.set(p.x, .04, p.z); PORTA.rotation.y = .9; }
     deita(CORCA, CAIDA, Math.PI * .8, 'deer_dead', .05); atua(lf, f, OLHA, CAMV, [[w('bem pior') - 4, 's_emoteshrug']]);
     puff(CARRO.x + 1.1, 1.1, CARRO.z + .1, lf % 36, { n: 6, seed: 9, life: 36, size: .2, rise: .5, color: '#8a8a88', op: .35 });
-    plano(c, lf, len, [0, entre(ESTP(-3, 1.1), CAIDA, .5), 11.0, 10.0, true], [w('Metade'), entre(CARRO, OLHA, .65), 7.0, 6.4]); },
+    const m = w('Metade'); voo(c, lf, [[0, ESTP(-1.5, 1.4), 17], [m - 10, entre(ESTP(-3, 1.1), CAIDA, .6), 11], [m + 14, entre(CARRO, OLHA, .75), 7, 1], [len, entre(CARRO, OLHA, .75), 6.4, 1]]); },
   // 8 no gancho rende: joinha
   (lf, f, len, c) => { const w = x => na(8, x, len); patio(10.5); pendurado(); carnes(8); const p = { x: NO_GANCHO.x + .1, z: NO_GANCHO.z + .9 };
-    atua(lf, f, p, CAMV, [[w('rende'), 's_thumbsup']]); plano(c, lf, len, [0, CENA_GANCHO, 6.2, 6.4], [w('rende'), entre(CENA_GANCHO, M0, .4), 7.4, 7.0]); },
+    atua(lf, f, p, CAMV, [[w('rende'), 's_thumbsup']]); const r = w('rende'); voo(c, lf, [[0, SITIO, 18], [r - 6, entre(CENA_GANCHO, M0, .4), 7.6, 1], [len, entre(CENA_GANCHO, M0, .4), 7, 1]]); },
   // 9 o gancho é uma CONSTRUÇÃO: fantasma verde no lugar, ele martela (animação "Build" do jogo, 0,8×) e o poste se firma a cada golpe
   (lf, f, len, c) => { escHook(.68); patio(10.5); OBRA.forEach(g => { g.visible = true; }); const PRONTO = Math.round(len * .76), P = PA.ST.gancho;
     const p = { x: POSTE.x - .4, z: POSTE.z + .44 }, alvo = POSTE;
@@ -233,6 +241,6 @@ const TOMADAS = [
   // 10 fecho: fim de tarde, cervo no gancho atrás; acena
   (lf, f, len, c) => { const w = x => na(10, x, len); patio(lerp(16.8, 18.3, lf / len)); pendurado(); const p = { x: PENDURADO.x + .45, z: PENDURADO.z + .95 };
     atua(lf, f, p, CAMV, [[4, 's_emoteyes'], [w('Manda'), 's_emotewavehi']], { faca: true });
-    plano(c, lf, len, [0, entre(p, PENDURADO, .4), 6.0, 5.4]); },
+    const m = w('Manda') + 34; voo(c, lf, [[0, entre(p, PENDURADO, .4), 6, 1], [m, entre(p, PENDURADO, .4), 5.4, 1], [len, SITIO, 18]]); },
 ];
 run(TOMADAS.map(fn => (lf, f, len, c) => { neblina(0, 0); limpa(); if (!H) return; LUGARES.forEach(L => L.atualizar?.(f)); fn(lf, f, len, c); }));

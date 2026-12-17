@@ -34,6 +34,12 @@ Sem nenhum canto repetido por mais de 2 tomadas seguidas sem mudança visível (
 - **Cerca fecha:** mourão em toda quina, ponta e batente; nenhum capim ou arbusto encostado desenhado por cima dos trilhos.
 - **Móvel com coisa em cima:** usar o móvel 3D (`m3d: true`); o desenho 2D em pé corta o que está no tampo.
 
+### Câmera: mostrar o lugar (Bruno, 17/12)
+- **Cenário montado aparece.** O episódio começa com o lugar visto do alto e desce até o assunto (depois da abertura padrão, segurar o plano aberto pelo menos 1,5 s).
+- **Plano aberto sempre que não houver o que ilustrar de perto:** passagem de tempo (sol e sombra no lugar todo), deslocamento ("leva pra casa"), lugar novo (mata, estrada) e o fecho (a câmera sobe).
+- **Perto só para a animação ou o exemplo** (esquartejar, carne na bancada, construção, reação).
+- **Movimento contínuo** entre aberto e fechado (`voo` em `projeto/ep55.js`), sem salto de zoom; no plano aberto a câmera não é empurrada pelas modais.
+
 ## 1. Luz — dirige o olhar e dá contraste
 A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. Ela existe para **mostrar onde olhar**. Cena com tudo na mesma claridade é erro, mesmo que esteja "bonita".
 
