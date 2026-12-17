@@ -80,7 +80,7 @@ const NO_MUNDO = (nome, k, cima, frente, cabo, bocal) => { const m = PZ.itemMode
   m.traverse(o => { if (o.isMesh) o.castShadow = true; }); return { g, k, cima, frente, cabo, bocal }; };
 const OBJ_M = {
   radio: NO_MUNDO('walkietalkieusarmy', 1.35, V(-1, 0, 0), V(0, 1, 0), V(.052, .014, -.003), V(-.03, .028, -.003)),
-  megafone: NO_MUNDO('megaphone', 2.4, V(-1, 0, 0), V(0, 0, 1), V(.012, .02, .003), V(-.031, .03, -.056)),
+  megafone: NO_MUNDO('megaphone', 2.4, V(-1, 0, 0), V(0, 0, 1), V(.045, .02, .003), V(-.031, .03, -.056)),
   // 00:48 (rascunho 5): prancheta (face +y, prendedor em +z) e lápis (ponta em −x), medidos na malha do jogo
   prancheta: NO_MUNDO('clipboard', 2.7, V(0, 0, 1), V(0, 1, 0), V(-.036, .003, -.012), V(0, .005, 0)),
   lapis: NO_MUNDO('pencil', 1.1, V(1, 0, 0), V(0, 1, 0), V(-.1, .0085, 0), V(-.123, .0085, 0)) };
@@ -165,7 +165,7 @@ const T = {}; const linha = () => { if (T.ok) return T; PL.planos.forEach((p, i)
   T.troca1 = T.f16 + 1; T.troca2 = T.f21 + 1;
   T.GIROS = [[T.gira, 44, 'chap', 7], [T.desvira, 16, 'normal', 2], [T.troca1, 16, 'briga', 2], [T.troca2, 16, 'normal', 2]];   // [início, quadros, roupa, voltas]
   T.bravo = T.vinh; T.olhaCam = T.vinh + 16; T.puxa = T.vinh + 24; T.solta = T.vinh + 40; T.fecha = T.vinh + 50;   // 00:43: encara bravo → puxa a vinheta
-  T.lente = T.f24 + 235;   // rascunho 10: depois de f25 ("deixa que eu dou")   // rascunho 8: o soco vem depois do pedido de like (fala f24 inteira)
+  T.lente = T.f24 + 256;   // rascunho 10: depois de f25 ("deixa que eu dou")   // rascunho 8: o soco vem depois do pedido de like (fala f24 inteira)
   T.arma = T.lente - 20; T.soco = T.lente - 3; return T; };   // soco na lente: carrega (arma) → solta (soco) → bate em lente + 6
 const ZCLIP = { walk: PZ.clipLen('z_walk'), fall: PZ.clipLen('z_shovefall'), up: PZ.clipLen('z_getup') };
 const um = (nome, ini, vel = 1) => f => { const n = PZ.clipLen(nome), q = (f - ini) * vel; return q < n - 1 ? [nome, q, false] : ['s_idle', q - n, true]; };
@@ -192,7 +192,7 @@ const TRECHOS = () => { const t = linha(); return [
   [t.f11, 8, sempre('s_idle', 0), .5],
   [t.f12, 6, sempre('s_idle', 0), 0],                                // braços caídos: o rosto triste fica livre
   [t.f13, 6, sempre('s_idle', 0), 1],
-  [t.f13 + 44, 5, segura('s_thumbsup', t.f13 + 44, 24), 0],
+  [t.f13 + 48, 5, segura('s_thumbsup', t.f13 + 48, 24), 0],
   [t.f14, 8, sempre('s_idle', 0), .5],
   [t.f15, 8, um('s_lookleft', t.f15, .9), .4],
   [t.f15 + 50, 8, sempre('s_idle', 0), 1],
@@ -221,7 +221,7 @@ const SAQUES = () => { const t = linha(); return [t.f16 + 8, t.f18]; };
 const giro = f => { for (const [a, d, r, v] of linha().GIROS) { const u = (f - a) / d; if (u >= 0 && u <= 1) return { u, d, a, r, v }; } return null; };
 const roupa = f => { let r = 'normal'; for (const [a, d, ro] of [...linha().GIROS].sort((x, y) => x[0] - y[0])) if (f >= a + d * .5) r = ro; return r; };
 const ryS = f => { const t = linha();
-  let r = Math.PI / 2 * (sm((f - t.encara) / 6) - sm(f - t.pop + 1) + sm((f - t.vira) / 4) - sm((f - t.chap3) / 8));   // zumbi → câmera (pose) → zumbi (PÃ) → câmera
+  let r = Math.PI / 2 * (sm((f - t.encara) / 9) - sm((f - t.pop + 3) / 5) + sm((f - t.vira) / 7) - sm((f - t.chap3) / 8));   // zumbi → câmera (pose) → zumbi (PÃ) → câmera
   { const al = alcance(f); if (al.mao === 'perto') r += -.75 * al.w; }                                                                         // vira 3/4 para o telão quando o braço estica
   r += .5 * (sm((f - t.f15 - 4) / 8) - sm((f - t.f15 - 48) / 10));                                  // olha o zumbi "amigo"
   r += 1.1 * (sm((f - t.bravo) / 5) - sm((f - t.olhaCam) / 6));                                       // vira BRAVO pro zumbi, depois pra câmera
@@ -239,11 +239,11 @@ const corpoS = f => { const t = linha(); let sy = 1, dy = 0;
     if (q >= 12) sy += mola(q - 12, -.16, .8, 5); }
   { const g = giro(f); if (g) { sy += (g.v > 2 ? .22 : .12) * sino(g.u) + .06 * Math.sin(f * 1.7) * sino(g.u); dy += (g.v > 2 ? .35 : .18) * sino(g.u); } }
   if (f < 14) { sy += mola(f, .2, 1.2, 5); dy += .1 * sino(f / 8); }   // rascunho 9 (gancho): já entra pulando pra cima da câmera
-  { const q = f - t.pop; if (q >= 0 && q < 30) { sy += mola(q, .28, 1.1, 5); dy += .12 * sino(q / 7); } }       // PÓ: surge esticado e assenta
+  { const q = f - t.pop; if (q >= 0 && q < 30) { sy += mola(q, .18, .9, 7); dy += .08 * sino(q / 9); } }       // PÓ: surge esticado e assenta
   { const q = f - t.bate; if (q >= -6 && q < 0) sy -= .1 * sino((q + 6) / 6); }                                 // antecipação da marretada
   { const q = f - t.contato; if (q >= 0) sy += mola(q, -.1, 1.3, 4); }
   { const q = f - t.f20; if (q >= 0 && q < 90) sy += .05 * Math.sin(q * 1.9) * Math.exp(-q / 40); }
-  { const q = f - t.f13 - 60; if (q >= 0) sy += mola(q, .08, .9, 6); }
+  { const q = f - t.f13 - 64; if (q >= 0) sy += mola(q, .08, .9, 6); }
   sy -= .08 * (sm((f - t.arma) / 8) - sm((f - t.soco) / 2)); { const q = f - t.lente - 6; if (q >= 0) sy += mola(q, -.07, 1.4, 4); }   // carrega agachando; tranco na batida
   return { sx: 1 / Math.sqrt(sy), sy, dy }; };
 const cabecaK = f => { const t = linha(); let k = 1;
@@ -251,7 +251,7 @@ const cabecaK = f => { const t = linha(); let k = 1;
   { const q = f - t.f20; if (q >= 0 && f < t.f21) k += .4 * sm(q / 8) + .025 * Math.sin(q * 2.3); }                // "Eu discordei de tudo." — incha
   { const q = f - t.f12; if (q >= 0 && f < t.f13) k += .5 * sm(q / 8); }                               // "Eu conto as minhas": olhão de choro
   return k; };
-const maoK = f => { const t = linha(), q = f - t.f13 - 56;   // "Brabo" = f13 + 60 (medido na voz)
+const maoK = f => { const t = linha(), q = f - t.f13 - 60;   // "Brabo" = f13 + 64 (dublagem) (medido na voz)
   return q < 0 ? 1 : 1 + (1.6 * sm(q / 5) + mola(q - 5, .25, 1.2, 4)) * (1 - sm((f - t.f14 + 6) / 6)); };   // joinha gigante
 // braço que estica até um ponto (toon): [mão, alvo(f), peso]
 const pontoTela = (u, v) => TELAO.localToWorld(V(u * TW / 2, TH / 2 + .19 + v * TH / 2, .1));
@@ -263,7 +263,7 @@ const alcance = f => { const t = linha(), J = [
     [t.f19 + 6, t.f20 - 3, q => pontoTela(-.5, .52 + .02 * Math.sin(q * .6))],                      // toca "sugerir tierlist"
     [t.f21 + 18, t.f22 - 10, q => pontoTela(0, lerp(-.3, .3, sm(q / 55)))]];                         // rola os guias
   for (const [a, b, alvo] of J) if (f >= a - 8 && f < b + 8) return { w: sm((f - a + 8) / 8) * (1 - sm((f - b) / 8)), alvo: alvo(f - a), mao: 'perto' };
-  if (f >= t.encara + 8 && f < t.gira + 2) return { w: sm((f - t.encara - 8) / 5) * (1 - sm((f - t.gira + 6) / 6)), alvo: wp(ZB.pz.bones.Bip01_Head).add(V(-.14, -.05, 0)), mao: 'zumbi' };   // dedo no nariz
+  if (f >= t.encara + 8 && f < t.gira + 2) return { w: sm((f - t.encara - 8) / 9) * (1 - sm((f - t.gira + 8) / 8)), alvo: wp(ZB.pz.bones.Bip01_Head).add(V(-.14, -.05, 0)), mao: 'zumbi' };   // rascunho 12: entra e sai mais devagar   // dedo no nariz
   if (f >= t.soco && f < t.lente + 26) { const q = f - t.soco, ida = clamp(q / 9); return { w: ida * ida * ida * (1 - sm((f - t.lente - 16) / 10)), alvo: CAM_POS.clone().lerp(cabeca(), .3), mao: 'longe' }; }   // soco: acelera até a lente
   if (f >= t.olhaCam && f < t.solta + 6) { const P = persiana(f); return { w: sm((f - t.olhaCam) / 8) * (1 - sm((f - t.solta) / 6)), alvo: P.mao, mao: 'longe' }; }   // pega a borda da vinheta
   return { w: 0 }; };
@@ -306,7 +306,7 @@ const seguraObj = (h, f, X, Y, Zf) => { Object.values(OBJ_M).forEach(o => { o.g.
   for (const [nome, L, a, b] of SEGURA()) { if (f < a || f >= b) continue; const O = OBJ_M[nome], w = janela(f, a, b, 7), dentro = L === 'L' ? X : X.clone().negate();
     const boca = wp(B.Bip01_Head).addScaledVector(Y, .05).addScaledVector(Zf, .1);
     const D = nome === 'radio' ? poseObj(O, O.bocal, boca.clone().addScaledVector(Zf, .04).addScaledVector(Y, -.02).addScaledVector(dentro, -.01), Y, Zf.clone().negate())
-      : poseObj(O, O.bocal, boca.clone().addScaledVector(Zf, .015), Y, Zf.clone().addScaledVector(Y, .12));
+      : poseObj(O, O.bocal, boca.clone().addScaledVector(Zf, .015), Y, Zf.clone().multiplyScalar(.55).addScaledVector(dentro, -.85).addScaledVector(Y, .1).normalize());   // rascunho 11 (00:51): boca do megafone de lado, rosto livre
     const G = O.cabo.clone().multiplyScalar(O.k).applyQuaternion(D.q).add(D.p);
     const A = maoAlvo(L, G, O.cima.clone().applyQuaternion(D.q), dentro);
     pegaMao(h, L, A, Y.clone().negate().addScaledVector(dentro, -.35).addScaledVector(Zf, -.45), w);   // cotovelo baixo, junto do corpo
@@ -373,6 +373,8 @@ const chapBracos = (f, X, Y, F) => { const t = linha(); if (f < t.pop || f >= t.
 const MARTELO_ALVO = f => { const z = zumbi(f), t = linha(); if (f >= t.contato) return V(ZX1 + .02, lerp(1.0, .82, sm((f - t.contato - 10) / 6)), .12);   // ponto fixo da batida: a face fica em cima do zumbi achatado
   return z ? wp(ZB.pz.bones.Bip01_Head).add(V(0, .3, 0)) : V(SX + 1, 1.7, 0); };
 const ESTICA = ['Bip01_L_Forearm', 'Bip01_L_Hand', 'Bip01_R_Forearm', 'Bip01_R_Hand'];
+let ZB_PRENSA = false;   // rascunho 16: cabeça do zumbi em tamanho normal saindo do bloco (o clipe do jogo zera a escala do osso)
+ZB.posClip = h => { if (!ZB_PRENSA) return; h.pz.bones.Bip01_Head.scale.set(3.2, 3.6, 3.2); refaz(h); };
 S.posClip = h => { const f = FR; for (const n of ['R_UpperArm', 'L_UpperArm', 'R_Hand', 'L_Hand']) B['Bip01_' + n].scale.set(1, 1, 1);
   for (const n of ESTICA) { const b = B[n], u = b.userData; if (u.escrito && b.position.equals(u.escrito)) b.position.copy(u.antes); u.escrito = null; }
   refaz(h);
@@ -435,7 +437,7 @@ S.posClip = h => { const f = FR; for (const n of ['R_UpperArm', 'L_UpperArm', 'R
     alinhaW(Fo, ph0.clone().sub(pf0).normalize(), pf0.clone().sub(pu0).normalize()); refaz(h);
     const ph1 = wp(Ha); alinhaW(Ua, ph1.sub(pu0).normalize(), al.alvo.clone().sub(pu0).normalize());
     Ua.quaternion.copy(q0.slerp(Ua.quaternion, al.w)); Fo.quaternion.copy(q1.slerp(Fo.quaternion, al.w));
-    const k = al.mao === 'zumbi' ? 1 : lerp(1, Math.max(1, al.alvo.distanceTo(pu0) / l0), al.w), ext = clamp((k - 1) / 1.2);   // rascunho 8 (00:18): aponta o zumbi sem esticar
+    const k = al.mao === 'zumbi' ? lerp(1, Math.min(1, Math.max(.55, (al.alvo.distanceTo(pu0) - .3) / l0)), al.w) : lerp(1, Math.max(1, al.alvo.distanceTo(pu0) / l0), al.w), ext = clamp((k - 1) / 1.2);   // rascunho 12: no zumbi o braço encolhe (k<1) e o dedo para antes da cabeça   // rascunho 8 (00:18): aponta o zumbi sem esticar
     // rascunho 6 (Jose 16/12: "braço esticado muito feio/fraco"): borracha de desenho — engrossa com o esticão, mão grande na ponta,
     // passa do ponto e volta (mola) e ondula de leve enquanto fica esticado
     const mo = al.mao === 'longe' ? 0 : .07 * Math.sin(f * .7) * ext * al.w;
@@ -537,7 +539,13 @@ const CUBO = new THREE.Group(); {
   bloco.position.y = .5; bloco.castShadow = bloco.receiveShadow = true; CUBO.add(bloco);
   const aco = new THREE.MeshPhongMaterial({ color: '#5d6066', specular: '#c8cad0', shininess: 50 });
   for (const z of [-.28, .28]) { const c = new THREE.Mesh(new THREE.BoxGeometry(1.03, 1.03, .05), aco); c.position.set(0, .5, z); c.castShadow = true; CUBO.add(c); }   // cintas (o miolo fica dentro do bloco)
-  CUBO.position.set(1.05, 0, -2.2); CUBO.rotation.y = -.42; CUBO.scale.setScalar(.5); CUBO.visible = false; scene.add(CUBO); }   // rascunho 5: menor (50 cm)
+  { const fita = new THREE.MeshPhongMaterial({ color: '#c8102e', specular: '#ff9aa8', shininess: 70 });   // rascunho 16: laço de presente (fitas em cruz + laço no canto de cima)
+    for (const [w, d] of [[1.04, .1], [.1, 1.04]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(w, 1.035, d), fita); r.position.set(.0, .5, 0); r.castShadow = true; CUBO.add(r); }
+    const L = new THREE.Group(); L.position.set(.3, 1.04, .3);
+    for (const s of [-1, 1]) { const al = new THREE.Mesh(new THREE.TorusGeometry(.13, .04, 10, 24), fita); al.scale.set(1, .7, .6); al.position.set(s * .13, .06, 0); al.rotation.set(0, 0, s * .5); al.castShadow = true; L.add(al);
+      const pt = new THREE.Mesh(new THREE.BoxGeometry(.07, .22, .02), fita); pt.position.set(s * .07, -.04, .06); pt.rotation.z = s * .5; L.add(pt); }
+    const no = new THREE.Mesh(new THREE.SphereGeometry(.06, 12, 10), fita); no.position.y = .05; L.add(no); L.rotation.y = .8; CUBO.add(L); }
+  CUBO.position.set(1.05, 0, -2.2); CUBO.rotation.y = -.42; CUBO.scale.setScalar(.6); CUBO.visible = false; scene.add(CUBO); }   // rascunho 5: menor (50 cm)
 
 // ---------- telão: celular gigante em pé no chão, com a tela do site ----------
 const carrega = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { console.warn('telão: sem', src); res(null); }; im.src = src; });
@@ -598,9 +606,9 @@ const cabeca = () => wp(B.Bip01_Head);
 const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.visible = false; }); dust.visible = false; shards.forEach(s => { s.m.visible = false; });
   const ty = telaoY(f), te = telaoEsc(f); TELAO.visible = f >= t.desce; TELAO.position.y = ty; TELAO.scale.set(te[0], te[1], te[0]); TELAO.updateMatrixWorld(true);
   // zumbi primeiro: a marreta mira a cabeça dele neste quadro
-  const z = zumbi(f); if (z) { ZB.g.scale.set(1 / Math.sqrt(z[4]), z[4], 1 / Math.sqrt(z[4])); pose(ZB, { x: z[0], z: z[1], ry: z[2], clip: z[3] }); PZ.apoiar(ZB, 0); ZB.g.visible = true; }
-  else if (f >= t.f16) { ZB.g.scale.set(PRENSA[0], PRENSA[1], PRENSA[2]); pose(ZB, { x: 1.05, z: -2.2, ry: -.42 + PRENSA[4], clip: ['z_getup', PRENSA[3], false] }); PZ.apoiar(ZB, 0);
-    ZB.g.updateMatrixWorld(true); ZB.g.position.add(V(1.05, .48, -2.12).sub(wp(ZB.pz.bones.Bip01_Head))); ZB.g.visible = true; }   // a cabeça amassada sai em cima, na quina da frente   // o corpo do jogo dentro do bloco, braços e cabeça pra fora
+  ZB_PRENSA = false; const z = zumbi(f); if (z) { ZB.g.scale.set(1 / Math.sqrt(z[4]), z[4], 1 / Math.sqrt(z[4])); pose(ZB, { x: z[0], z: z[1], ry: z[2], clip: z[3] }); PZ.apoiar(ZB, 0); ZB.g.visible = true; }
+  else if (f >= t.f16) { ZB.g.scale.set(PRENSA[0], PRENSA[1], PRENSA[2]); pose(ZB, { x: 1.05, z: -2.2, ry: -.42 + PRENSA[4], clip: ['z_getup', PRENSA[3], false] }); ZB_PRENSA = true; PZ.apoiar(ZB, 0);
+    ZB.g.updateMatrixWorld(true); ZB.g.position.add(V(1.05, .72, -2.2).sub(wp(ZB.pz.bones.Bip01_Head))); { const q = (f - t.f16) / 9, dy = q < 1 ? 7 * (1 - q * q) : mola((f - t.f16 - 9), .12, 1.3, 3); ZB.g.position.y += dy; CUBO.position.y = dy; } ZB.g.visible = true; }   // rascunho 16: cabeça do zumbi saindo do topo; o bloco cai junto   // rascunho 11: bloco cai do céu
   else ZB.g.visible = false;
   const [px, pz] = posS(f), cs = corpoS(f); S.g.scale.set(cs.sx, cs.sy, cs.sx);
   veste(roupa(f));
@@ -650,7 +658,7 @@ const mundo = f => { const t = linha(); FR = f; luz(); ESCONDE.forEach(o => { o.
   SAQUES().forEach((a, i) => { const ob = i < 2 ? B.Bip01_R_Hand : B.Bip01_L_Hand, p = wp(ob); puff(p.x, p.y - .1, p.z, f - a, { n: 6, seed: 11 + i * 5, life: 12, spread: .25, rise: .2, size: .12, color: '#e8e6df', op: .4 }); });
   for (const [a, d] of t.GIROS) puff(px, 1.1, pz, f - a - d + 2, { n: 10, seed: 23, life: 14, spread: .8, rise: .5, size: .3, color: '#f4f3ee', op: .45 });   // PÓ: a nuvem se desfaz
   if (f >= t.contato) { const hz = MARTELO_ALVO(t.contato); hitFx(hz.x - .05, hz.y + .05, hz.z + .1, f - t.contato, 0); }   // PÃ! (marreta)
-  if (f >= t.f13 + 60) hitFx(px - .2, 1.5, .5, f - t.f13 - 60, 1);                         // 👊 Brabo
+  if (f >= t.f13 + 64) hitFx(px - .2, 1.5, .5, f - t.f13 - 64, 1);                         // 👊 Brabo
   sun.position.set(SX + 3, 6, 6); sun.target.position.set(SX - .3, 0, -.4); LUGAR?.sol(); sun.target.updateMatrixWorld();
   TREME = f >= t.contato && f < t.contato + 14 ? .035 * (1 - (f - t.contato) / 14) : f >= t.pop && f < t.pop + 8 ? .015 : f >= t.pousa && f < t.pousa + 12 ? .03 * (1 - (f - t.pousa) / 12) :
     f >= t.lente + 6 && f < t.lente + 16 ? .02 : f >= t.f20 + 5 && f < t.f21 ? .007 : 0;
