@@ -224,6 +224,7 @@ export const AJUSTE_CLIP = {
   s_pills:       { apoio: true, raiz: true },   // revisão 04/12: flutuando/deslizando -> raiz do jogo (pés plantados) e apoiada no chão
   s_petcow:      { amp: { Bip01_L_Clavicle: .5, Bip01_L_UpperArm: .5, Bip01_L_Forearm: .5, Bip01_R_Clavicle: .5, Bip01_R_UpperArm: .5, Bip01_R_Forearm: .5 }, rot: { Bip01_L_UpperArm: [0, 0, .2] } },
   s_satchairin:  { raiz: true, vel: .7 },
+  s_crowbar_r_fail: { raiz: true },   // revisão 16/12 (Jose: pé desliza): raiz do jogo, o corpo vai e volta sobre os pés
   s_death:       { apoio: true, contato: { Bip01_Head: .1, Bip01_Spine1: .12, Bip01_L_Hand: .03, Bip01_R_Hand: .03 } },
   s_deadfront:   { apoio: true, uso: 'corpo caído de bruços: fim da queda de frente (s_death), sem girar' },
   s_satwipehead: { rot: { Bip01_L_UpperArm: [.2, -.1, 0], Bip01_R_UpperArm: [0, 0, .2] } },
