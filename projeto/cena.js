@@ -102,6 +102,7 @@ async function carregarItem(c) {
   await lotes.get(c.arq);
 }
 
+let tamanhos = null;
 let moveis3d = null;
 async function movel3d(sprite) {
   const d = await (moveis3d ||= fetch(new URL('./assets/tiles/moveis3d.json', import.meta.url)).then(r => r.json()));
@@ -125,9 +126,10 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   const itens = cena.objetos.map(o => ({ o, c: catalogo[o.item]?.cena, anim: animDe(o.anim) }));
   await PZ.addClips(itens.filter(i => i.anim?.como === 'pose' && i.anim.de !== 'animal' && i.anim.lote).map(i => i.anim.clip));   // clipes em lote (assets/pz/clips)
   const faltando = itens.filter(i => !i.c).map(i => i.o.item);
-  // cena.tamanhoReal (16/12, Jose: academia fora de escala): objeto de malha no mesmo tamanho da Sandbox web (maior lado de tamanhos.json)
-  const TAM = cena.tamanhoReal ? (await fetch(new URL('../plataforma/app/src/sandbox/tamanhos.json', import.meta.url)).then(r => r.json())).itens : {};
-  const malha = c => { const m = PZ.itemModel(c.malha, c.tex); if (TAM[c.malha]) { const t = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3()); m.scale.setScalar(TAM[c.malha] / Math.max(t.x, t.y, t.z)); } return m; };
+  // tamanho real do jogo (17/12, Jose: em todos os lugares): objeto de malha no mesmo tamanho da Sandbox web (maior lado de tamanhos.json;
+  // malha de models.js na tabela models, as outras em itens; sem linha na tabela, fica a medida do arquivo, como lá)
+  const TAM = cena.tamanhoReal === false ? { itens: {}, models: {} } : await (tamanhos ||= fetch(new URL('../plataforma/app/src/sandbox/tamanhos.json', import.meta.url)).then(r => r.json()));
+  const malha = c => { const m = PZ.itemModel(c.malha, c.tex), alvo = TAM[c.arq === 'models' ? 'models' : 'itens'][c.malha]; if (alvo) { const t = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3()); m.scale.setScalar(alvo / Math.max(t.x, t.y, t.z)); } return m; };
   const usaveis = itens.filter(i => i.c);
   for (const { c } of usaveis) {
     if (c.como === 'malha') await carregarItem(c);
