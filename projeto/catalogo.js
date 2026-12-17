@@ -33,7 +33,12 @@ const TEX = {
 };
 // revisão 14/12 (Jose: "Render erro"): peças vestidas do EP42/EP43 sem par de textura saíam transparentes; par = o mesmo dos episódios (PZ.vestir)
 const TEX_VESTIR = { greave_l: 'greaves_left', greave_r: 'greaves_right', M_alicepack: 'alicepack_green', M_chestrig: 'chestrig', M_codpiece: 'codpiece_metal', M_cuirass: 'cuirass_metal', M_cuirassfull: 'cuirass_coatofplates', M_framepack3: 'craftedframepack_lrg3', M_garbagehand: 'garbagebag_hand', M_gorget: 'gorget_metal', M_necklace_crucifix: 'necklacecrucifix', M_satchel: 'satchel_leather', shoulderpad_l: 'metalshoulderpads', shoulderpad_r: 'metalshoulderpads', vambrace_l: 'vambrace', vambrace_r: 'vambrace', vambracefull_l: 'vambracefullmetal', vambracefull_r: 'vambracefullmetal' };
-const texDe = n => TEX_VESTIR[n] || TEX[n] || (/^[mf]_hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
+// revisão 17/12 (Jose: "render erro"): as demais peças do EP44 e a jaqueta acolchoada (textureChoices do clothingItem do jogo)
+const TEX_VESTIR2 = { M_bulletvest: 'vest_bulletcamogreen', M_catchervest: 'vest_catchervest_blue', M_icehockeygloves: 'icehockeygloves_black', M_jacketleather: 'jacketlong_brownleather', M_jacketpadded: 'paddedjacket', M_suittrousers: 'suittrousersmesh_sheepskin' };
+const texDe = n => TEX_VESTIR2[n] || TEX_VESTIR[n] || TEX[n] || (/^[mf]_hair/i.test(n) ? (n.startsWith('F_') ? 'f_hair_brown' : 'hairshort') : n);
+
+// ângulo do 1º quadro (rad a mais) de quem começava mostrando o verso em branco (revisão 17/12, Jose: cartão "textura faltando"; no jogo o verso é branco)
+const GIRO_INI = { card_birthday: Math.PI };
 
 // malha girando: monta o objeto, centraliza no chão e enquadra pela caixa
 function giro(n, cat) {
@@ -52,7 +57,7 @@ function giro(n, cat) {
   const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
   o.position.x -= c.x; o.position.z -= c.z; o.position.y -= bb.min.y;
   const alto = Math.max(sz.y, Math.hypot(sz.x, sz.z) * 1.6, cat === "veiculo" ? .25 : .1);   /* revisão 09/12 (pillbottle): quadro 9:16, objeto deitado/comprido cabe pela largura */   // revisão 09/12: chaveiro, agulha, anzol e lâmina sumiam num quadro de 25 cm ("prévia vazia")
-  return { g, alto, cy: sz.y / 2 };
+  return { g, alto, cy: sz.y / 2, ini: GIRO_INI[n] || 0 };
 }
 
 const id = new URLSearchParams(location.search).get('id') || 'animacao.s_idle';
@@ -147,7 +152,7 @@ function render(t) {
     setCam(0, 0, bicho.alto, bicho.cy, { still: true }); fim(); return;
   }
   if (obj) {   // 360° em FR quadros, câmera enquadrando a altura do objeto
-    soChao(); S.g.visible = false; const ry = .6 + f / FR * Math.PI * 2;
+    soChao(); S.g.visible = false; const ry = .6 + (obj.ini || 0) + f / FR * Math.PI * 2;
     if (obj.h) pose(obj.h, { x: 0, z: 0, ry, clip: ['s_idle', 0, true] }); else obj.g.rotation.y = ry;
     setCam(0, 0, obj.alto * 1.9, obj.cy, { still: true }); fim(); return;
   }

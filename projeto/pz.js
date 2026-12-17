@@ -385,10 +385,25 @@ export function vestir(h, key, meshName, texName, { tint, hd = true, folga = nul
   const mt = material(tex(texName, tint, undefined, hd)); mt.polygonOffset = true; mt.polygonOffsetFactor = -6; mt.polygonOffsetUnits = -6;
   const me = new THREE.SkinnedMesh(g, mt); me.frustumCulled = false; me.castShadow = true; h.pz.model.add(me); me.bind(sk, new THREE.Matrix4()); me.userData.extra = true; h.pz.meshes[key] = me; return me; }   // extra = peça vestida por um episódio (a abertura mostra só o personagem padrão)
 
+// Armadura SOLTA é oca (revisão 17/12, Jose): a malha do jogo tem um tampo interno no pescoço e nas cavas, escondido pelo corpo quando vestida.
+// TAMPAS = vértices do centro de cada tampo (x, y, z da malha); solta, os triângulos que os usam saem. Vestida (vestir), a malha não muda.
+const TAMPAS = {
+  M_chestrig: [[.032, .694, .046], [0, .720, .050], [-.050, .694, .046], [0, .658, .033], [0, .603, .050]],
+  M_codpiece: [[0, .562, .010]],
+  M_cuirass: [[.035, .697, .043], [.016, .623, .039], [0, .709, .045], [-.052, .697, .043], [-.016, .623, .039]],
+  M_cuirassfull: [[.035, .697, .043], [0, .709, .045], [-.052, .697, .043]],
+  M_gorget: [[0, .813, .047]],
+  M_suittrousers: [[0, .575, .016]],
+};
+function geomSolta(name) { const t = TAMPAS[name]; if (!t) return geom(name); const k = name + '|solta'; if (GC[k]) return GC[k]; const g = geom(name), P = g.attributes.position, I = g.index.array, fora = new Set();
+  for (let i = 0; i < P.count; i++) if (t.some(p => Math.abs(P.getX(i) - p[0]) < .0015 && Math.abs(P.getY(i) - p[1]) < .0015 && Math.abs(P.getZ(i) - p[2]) < .0015)) fora.add(i);
+  const idx = []; for (let q = 0; q < I.length; q += 3) if (!fora.has(I[q]) && !fora.has(I[q + 1]) && !fora.has(I[q + 2])) idx.push(I[q], I[q + 1], I[q + 2]);
+  const s = g.clone(); s.setIndex(idx); return GC[k] = s; }
+
 // item do jogo como modelo 3D (galão, garrafa, panela...). Devolve um grupo já na escala do personagem.
 const ITEM_ROT = { cookingpot: [-Math.PI / 2, 0, 0],   // acerto de pose: alguns modelos vêm deitados (feitos para a mão). Revisão 09/12: panela estava de boca para baixo (+90)
   bag_alice: [Math.PI / 2, Math.PI, 0], bag_bighiking: [Math.PI / 2, Math.PI, 0], bag_duffel: [Math.PI / 2, Math.PI, 0], bag_hiking: [Math.PI / 2, Math.PI, 0], bag_school: [Math.PI / 2, Math.PI, 0] };   // mochilas na pose de chão do jogo (*_Ground.fbx: rotação que alinha a malha, medida); os episódios usam propMesh e giram por conta própria
-export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]; const g = new THREE.Group(); const me = new THREE.Mesh(geom(name), material(tex(texName || name)));
+export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]; const g = new THREE.Group(); const me = new THREE.Mesh(geomSolta(name), material(tex(texName || name)));
   if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; const k = new THREE.Group(); k.scale.set(-s, s, s); const r = new THREE.Group();   // x invertido: desfaz o espelhamento do formato do jogo (textos legíveis)
   if (ITEM_ROT[name]) r.rotation.set(...ITEM_ROT[name]); r.add(me); k.add(r);
   g.add(k); g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g); k.position.y = -bb.min.y; k.position.x = -(bb.min.x + bb.max.x) / 2; k.position.z = -(bb.min.z + bb.max.z) / 2; g.userData.item = name; return g; }
@@ -414,7 +429,7 @@ export function pecaDeRoupa(nome, texNome) { const sex = nome[0] === 'F' ? 'F' :
   const g = new THREE.Group(), model = new THREE.Group(); model.rotation.y = Math.PI; model.scale.setScalar(s); g.add(model);
   const bones = {}; for (const b of MODELS.skel[sex]) { const bn = new THREE.Bone(); bn.name = b.n; M4(b.m).decompose(bn.position, bn.quaternion, bn.scale); bones[b.n] = bn; (b.p ? bones[b.p] : model).add(bn); }
   g.updateMatrixWorld(true);
-  const me = new THREE.SkinnedMesh(geom(nome), material(tex(texNome, /hair/.test(nome) ? '#4a2e1a' : undefined))); me.frustumCulled = false; me.castShadow = true; model.add(me);
+  const me = new THREE.SkinnedMesh(geomSolta(nome), material(tex(texNome, /hair/.test(nome) ? '#4a2e1a' : undefined))); me.frustumCulled = false; me.castShadow = true; model.add(me);
   me.bind(new THREE.Skeleton(m.bones.map(n => bones[n]), m.inv.map(M4)), new THREE.Matrix4()); return g; }
 // objeto 3D parado do jogo (isoobjetos.js, await PZ.loadIso()): base no chão, centrado, escala do mundo (1 = unidade do jogo)
 export function objetoIso(k) { const n = 'iso_' + k; if (!MODELS.mesh[n]) throw new Error('pz: objeto 3D ausente: ' + k + ' (await PZ.loadIso())'); return itemModel(n, n, 1); }

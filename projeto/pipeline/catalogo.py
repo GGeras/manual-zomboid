@@ -299,7 +299,8 @@ def inventario():
         for k, v in sorted(IXJ.items()):
             if k in DUPLICADO_OBJ:   # revisão 07/12 (Jose: [Duplicado]): fica só o indicado
                 continue
-            add('objeto.' + k, 'Objeto do jogo: ' + v['nome'], 'objeto', 'assets/pz/itens/%s.js#%s' % (v['cat'], k), k + v['h'], usos(palavra(k)), 'imagem')
+            add('objeto.' + k, 'Objeto do jogo: ' + v['nome'], 'objeto', 'assets/pz/itens/%s.js#%s' % (v['cat'], k), k + v['h']
+                + next((l for l in ler('catalogo.js').splitlines() if l.startswith('const GIRO_INI') and ' %s:' % k in l), ''), usos(palavra(k)), 'imagem')
     # a linha do clipe em pz.js AJUSTE_CLIP entra no hash (correção = versão nova), com o que ela usa (atadura, roupa)
     aj = bloco(pz, 'AJUSTE_CLIP') or ''
 
@@ -558,7 +559,9 @@ def inventario():
         rot = re.search(r'\b%s: \[[^\]]*\]' % re.escape(n), ITEM_ROT_TXT)   # pose do PZ.itemModel (pz.js ITEM_ROT) também muda a prévia
         add('%s.%s' % (cat, n), 'Modelo do jogo: ' + n, cat, 'assets/pz/models.js#' + n,
             models[i:i + 4000] + (rot.group(0) if rot else '') + (olho if re.match(r'a_(cow|sheep|hen|rooster)$', n) else '') + (vari_txt(n[2:]) if n.startswith('a_') else '') + (bloco(prev, 'caixaPesca') or '' if n == 'tacklebox' else '') + (next((l for l in ler('catalogo.js').splitlines() if 'const alto = Math.max(sz.y' in l), '') if n == 'pillbottle' else '')
-            + (next((l for l in ler('catalogo.js').splitlines() if l.startswith('const TEX_VESTIR') and "%s:" % n in l), '') + (next((l for l in ler('catalogo.js').splitlines() if 'const bar = n.match' in l), '') if n.startswith(('M_beard_', 'F_beard_')) else '')),   # revisão 14/12: textura/montagem da prévia
+            + (next((l for l in ler('catalogo.js').splitlines() if l.startswith('const TEX_VESTIR') and "%s:" % n in l), '') + (next((l for l in ler('catalogo.js').splitlines() if 'const bar = n.match' in l), '') if n.startswith(('M_beard_', 'F_beard_')) else ''))
+            + (next((l for l in ler('catalogo.js').splitlines() if l.startswith('const TEX_VESTIR2') and "%s:" % n in l), ''))
+            + (next((l for l in ler('pz.js').splitlines() if l.startswith('  %s: [[' % n)), '')),   # revisão 14/12: textura/montagem da prévia
    # revisão 09/12: enquadramento pela largura
             usos(citado(n)), 'imagem')
 
@@ -696,7 +699,7 @@ def cenas(itens):
     Fica fora do hash: não muda versão nem aprovação."""
     prev = ler('catalogo.js')
     tabela = lambda nome: re.search(r'const %s = \{(.*?)\};' % nome, prev, re.S).group(1)
-    tex = dict(re.findall(r"(\w+): '(\w+)'", tabela('TEX')))
+    tex = dict(re.findall(r"(\w+): '(\w+)'", tabela('TEX') + tabela('TEX_VESTIR') + tabela('TEX_VESTIR2')))
     bicho = {n: (m, float(k), n) for n, m, k in re.findall(r"(\w+): \['(A_\w+)', ([\d.]+),", tabela('BICHO'))}
     bicho.update({n: (m, .74, p) for n, m, p in re.findall(r"(\w+): \['(A_\w+)', '(\w+)'\]", tabela('NOVOS'))})
     clips = dict(re.findall(r"(\w+): '(\w+)'", tabela('CLIPDE')))
@@ -730,7 +733,7 @@ def cenas(itens):
             c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#'):   # roupa, mochila e cabelo: soltos, na pose de repouso
             sex = nome[0]
-            c = {'como': 'roupa', 'malha': nome, 'tex': 'f_hair_white' if '_hair_' in nome else tex.get(nome, nome), 'em': tudo} if sex in 'MF' and not nome.endswith('_body') else None
+            c = {'como': 'roupa', 'malha': nome, 'tex': 'f_hair_white' if re.search(r'_(hair|beard)_', nome) else tex.get(nome, nome), 'em': tudo} if sex in 'MF' and not nome.endswith('_body') else None
         elif i in CODIGO:   # peças montadas por código (cenarios.js e sets.js)
             c = {'como': 'codigo', 'peca': nome, 'em': tudo}
         elif i.startswith('movel.iso_'):
