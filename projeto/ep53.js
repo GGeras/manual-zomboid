@@ -24,7 +24,7 @@ const perto = (o, x, z) => Math.abs(o.x - x) < .3 && Math.abs(o.z - z) < .3;
 // bichos do terreiro trazidos para perto do canteiro (aparecem no plano aberto)
 const MUDA_BICHO = [['animal.hen', 29, 10.8, 24.4, 28.1], ['animal.rooster', 30.6, 10, 20.7, 29.1], ['animal.chick', 33, 11.6, 24.0, 28.7]];
 cena.objetos = cena.objetos.filter(o => !/^(personagem|zumbi)\./.test(o.item)
-  && !(o.item === 'vegetacao.plantio_Potatoes') && !/^objeto\.(wateringcanground|gardenhoe|gardenfork)$/.test(o.item)   // enxada e garfo do mapa cruzavam o quadro
+  && !/^vegetacao\.plantio_Potatoes_\d$/.test(o.item) && !/^objeto\.(wateringcanground|gardenhoe|gardenfork)$/.test(o.item)   // enxada e garfo do mapa cruzavam o quadro
  
   && !(o.item === 'objeto.gardenbasket_ground' && perto(o, 26, 27))
   && !/^(objeto\.(carrots_ground|cuttingboard_wood_ground))$/.test(o.item)
