@@ -277,8 +277,12 @@ GRUPOS.append(dict(nome="CAÇA", cor="#FF6F61", fundo=("#160806", "#3c140e"), ep
     dict(ep="52", l1="PERTO DE CASA", l2="NÃO PEGA", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_TrapBox", 170, -8, "tl", None), ("ic", "Item_Carrots", 150, 10, "tr", None),
               ("chip", "80 QUADRADOS", 76, 6, "br", None)]),
-    # EP54 (centro, 2º): virada do roteiro (barr-tabuas-soma × barr-resistencia); chip = os dois valores
-    dict(ep="54", l1="4 TÁBUAS", l2="MAIS QUE BARRA", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+    # EP53 Batata: centro. Gancho = 1ª fala (bat-colheita); chip = o melhor mês (bat-meses)
+    dict(ep="53", l1="UMA BATATA", l2="VIRA ATÉ 9", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Potato", 170, -8, "tl", None), ("ic", "Item_HandShovel", 150, 10, "tr", None),
+              ("chip", "\u00a0MARÇO\u00a0", 76, 6, "br", None)]),
+    # EP54 (esquerda, 3º): virada do roteiro (barr-tabuas-soma × barr-resistencia); chip = os dois valores
+    dict(ep="54", l1="4 TÁBUAS", l2="MAIS QUE BARRA", slot=0, ordem=2, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_Plank", 170, -8, "tl", None), ("ic", "Item_MetalBar", 150, 10, "tr", None),
               ("chip", "4.000", 90, -6, "bl", None)]),
 ]))

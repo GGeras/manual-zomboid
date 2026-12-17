@@ -1,0 +1,23 @@
+{
+ "Agricultura e Pesca/player_farming_dig_furrow_throwel_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_farming_dig_furrow_throwel_01",
+  "familia": "avulso",
+  "grupo": "player_farming_dig_furrow_throwel",
+  "dur": 2.14,
+  "canais": 1
+ },
+ "Agricultura e Pesca/player_farming_harvest_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_farming_harvest_01",
+  "familia": "avulso",
+  "grupo": "player_farming_harvest",
+  "dur": 1.6,
+  "canais": 1
+ },
+ "Agricultura e Pesca/player_farming_sow_seeds_01.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_farming_sow_seeds_01",
+  "familia": "avulso",
+  "grupo": "player_farming_sow_seeds",
+  "dur": 0.87,
+  "canais": 1
+ }
+}

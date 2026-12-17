@@ -118,12 +118,12 @@ export async function vestidoCom(itens, scene, extra = {}) {
   const pecas = itens.map(item => { const I = ITENS[item]; if (!I) throw new Error('roupa do jogo desconhecida: ' + item);
     const malha = I.tipo === 'malha' ? I.mM : null, lista = I.tipo === 'malha' ? I.tex : (I.base.length ? I.base : I.tex);
     return { item, loc: I.loc, ordem: I.ordem, tipo: I.tipo, malha, textura: lista[0], mascaras: I.masc || [],
-      parada: !!malha && (!!I.est || !!I.semPele?.includes(malha)), osso: I.osso || 'Bip01_Head', chapeu: I.chapeu || null, tinta: null }; }).sort((a, b) => a.ordem - b.ordem);
+      parada: !!malha && (!!I.est || !!I.semPele?.includes(malha)), osso: I.osso || 'Bip01_Head', chapeu: I.chapeu || null, tinta: extra.tintas?.[item] || null }; }).sort((a, b) => a.ordem - b.ordem);
   // sob boné/chapéu vale o cabelo "de chapéu" do hairStyles.xml (short -> Hat = malha shorthat): senão o boné atravessa o cabelo
   let cabelo = extra.hair || 'short'; const ch = pecas.find(p => p.chapeu)?.chapeu;
   if (ch) { const est = Object.entries(CABELOS.M).find(([n]) => n.toLowerCase() === cabelo), alt = est && est[1].alt?.[ch];
     if (alt && alt.toLowerCase() !== cabelo) cabelo = PZ.hasMesh('M_hair_' + alt.toLowerCase()) ? alt.toLowerCase() : PZ.hasMesh('M_hair_shorthat') ? 'shorthat' : null; }
-  const { hair, ...resto } = extra; extra = resto;
+  const { hair, tintas, ...resto } = extra; extra = resto;
   const ficha = { sexo: 'M', pecas, pele: extra.skin || 'malebody02', cabelo, corCabelo: extra.hairColor || '#4a2e1a', seed: 1 };
   await carregar(ficha); const h = montarZumbi(ficha, scene, { zombie: false, hd: true, ...extra });
   const tc = corpo(ficha, 1024, true), mb = h.pz.meshes.body.material; tc.anisotropy = 16; mb.map = tc; mb.emissiveMap = tc; mb.needsUpdate = true;
