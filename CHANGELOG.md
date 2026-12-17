@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · Bruno · EP53 mesclado (PR 322); linha do episódio sai do branches.txt.
 - 2026-12-17 · Bruno · EP53: final renderizado (1080×1920, 64,4 s) e release ep53-final.
 - 2026-12-17 · Bruno · EP53: texto de publicação; objetos do mapa mantêm a escala da prévia aprovada (a mudança geral de tamanho da main dobrava a correção).
 - 2026-12-17 · Bruno · EP53: prévia aprovada pelo Bruno; capa v5 (grupo CAÇA, centro) e roteiro aprovado para o final.

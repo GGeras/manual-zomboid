@@ -7,4 +7,3 @@ rem Depois do merge do PR, APAGUE a linha do episodio (a branch some e o .bat vo
 44=bruno/ep44-roupa
 48=claude/optimistic-saha-cb0685
 55=bruno/ep53-55-revisao
-53=bruno/ep53-decupagem
