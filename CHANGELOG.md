@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · jose (Claude) · especial do site: revisão de luz (brilho medido por take: mesma luz de fim de tarde em todos, variação só da tela do celular; sem ajuste) e FINAL 1080×1920 60 fps. Por quê: pedido do Jose.
 - 17/12 especial site rascunho 17: megafone (f17) mais alto e saturado; bloco prensado maior e mais perto, cabeça do zumbi maior saindo do topo.
 - 16/12 especial site rascunho 16: bloco do zumbi prensado com a cabeça dele saindo do topo e laço de presente (fitas vermelhas); o bloco inteiro cai do céu junto.
 - 16/12 especial site rascunho 15: meme em 01:04–01:07; tela de perfil do site do 01:16 ao fim (print novo `perfil`); trilha do tour do site trocada para RhythmicAmbient (menos tensa).
