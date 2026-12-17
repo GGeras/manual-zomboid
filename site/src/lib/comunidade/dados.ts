@@ -47,6 +47,7 @@ const real: FonteComunidade = {
     const limite = f.limite ?? 50, pular = Math.max(0, f.pular ?? 0)
     let q = sb.from('topicos').select(SELECT_TOPICO).eq('estado', 'publicado').range(pular, pular + limite - 1)
     if (f.categoria) q = q.eq('categoria', f.categoria)
+    if (f.semShorts) q = q.neq('categoria', 'videos')
     if (f.build) q = q.eq('build', f.build)
     if (f.episodio) {
       // tópico do Short do canal guarda o id do vídeo; os das pessoas, o NN

@@ -19,7 +19,7 @@ const refDicas = (eps: string[], limite: number) => ({ eps, limite, total: dicas
 
 export default async function Inicio() {
   const [shorts, emAlta, numeros, widget, noticias, listas] = await Promise.all([
-    shortsRecentes(), comunidade.topicos({ ordem: 'quente', limite: 5 }), comunidade.contagem(), discordWidget(), noticiasAprovadas(), tierlists.oficiais(),
+    shortsRecentes(), comunidade.topicos({ ordem: 'quente', limite: 5, semShorts: true }), comunidade.contagem(), discordWidget(), noticiasAprovadas(), tierlists.oficiais(),
   ])
   const lista = guias()
   const temaDo = (nn: string | null) => (nn ? TEMAS.find((t) => t.eps.includes(nn)) : undefined)

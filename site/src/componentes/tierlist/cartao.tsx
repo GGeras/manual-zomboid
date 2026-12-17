@@ -4,7 +4,7 @@ import { quadro } from '@/lib/tierlist/placar'
 import type { Tierlist } from '@/lib/tierlist/tipos'
 import { cx } from '@/lib/util'
 import { Balao, Seta, Soco } from '../icones'
-import { IconeItem } from './quadro'
+import { IconeItem } from './item'
 
 /** Cartão de uma tierlist com o topo do placar ao vivo (S+, S, A): o que chama a pessoa para votar. */
 export function CartaoTierlist({ t, linhas, destaque = false }: { t: Tierlist; linhas: LinhaPlacar[]; destaque?: boolean }) {
