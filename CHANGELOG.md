@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · bruno (Claude) · Destaques do Instagram v5: layout novo dos 23 stories (cena livre em cima, título e conteúdo embaixo), quadros em 2x dos episódios novos e dos curtas, prints sem texto cortado e textos sem repetição (`ferramentas/destaques/`, `canal/destaques-instagram.md`); capas das séries Curtas e Manual em `referencias/capas/series/`. Por quê: pedido do Bruno.
 - 2026-12-17 · bruno (Claude) · Lugares da Sandbox: objetos no tamanho real do jogo nos 13 (antes só a academia); apoios refeitos onde o tamanho novo desencaixou (ferramentas na casa, ovos e frigideira no subúrbio, caça no acampamento, rodas empilhadas no ferro-velho).
 - 2026-12-17 · bruno (Claude) · EP56, EP57 e EP58: tabelas de tomadas aprovadas pelo Bruno.
 - 2026-12-17 · bruno (Claude) · EP56 (composteira e minhoca), EP57 (armadilhas: a isca some) e EP58 (livros: 30% lido é nada): roteiros v1 decupados, esperando aprovação; fatos novos do código em agricultura, animais, armadilhas e livros (o bônus de leitura só vale acima de ×1).

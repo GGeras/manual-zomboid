@@ -1,4 +1,4 @@
-# Destaques do Instagram (07/12/2026, v4 15/12)
+# Destaques do Instagram (07/12/2026, v5 17/12)
 
 Estrutura dos destaques do perfil. Objetivo: levar quem chega ao **site** — ênfase em **Chat ao vivo**, **Comunidade** e **Tierlists** (Jose, 15/12). Discord = só um story de link.
 Curso: fica de fora por agora (espaço reservado no fim).
@@ -31,16 +31,16 @@ Curso: fica de fora por agora (espaço reservado no fim).
 ## 4. Stories de cada destaque
 Texto curto, 1 ideia por story. Print real do site (celular) onde ajuda a entender. Fundo: quadro 3D de um episódio do canal (cena do jogo, sem textos). **Um lugar por destaque, nenhum quadro repetido.** Cor própria por destaque (aro do rótulo, título, painéis).
 
-| destaque | cor | lugar (quadros) | stories |
+| destaque | cor | quadros | stories |
 |---|---|---|---|
-| CENTRAL | vermelho | bairro EP31 (49, 53, 3) | Novo no Manual Zomboid? (print início) · O que tem no site (Chat ao vivo, Comunidade, Tierlists, Guias) · Um link, tudo dentro → site |
-| CHAT | fogo | cozinha e fogueira EP14 (9, 25, 3, 63) | Cansou de jogar sozinho? (print chat) · Três salas (Geral, Ajuda, Jogar junto) · Como marcar a run · Bora jogar junto (ler é livre, falar com conta) → /comunidade/chat |
-| COMUNIDADE | amarelo | horta EP28 (21, 49, 11, 49) | Mostra sua base (print) · O que dá pra fazer (post com print, 👊 Brabo, perfil com foto, sino) · Faça amigos (avaliação) · Cria sua conta (@ e senha) → /comunidade |
-| TIERLISTS | ciano | quintal dos cadáveres EP33 (3, 61, 47, 35) | Qual a melhor arma? · Tierlists do canal · Vote do S+ ao D (print) · Sugira a sua → /comunidade/tierlists |
-| DISCORD | anil | casa barricada EP17 (33) | Também no Discord → Discord |
-| GUIAS | verde | floresta EP36 (25, 5, 37) | O vídeo, por inteiro (print) · Últimos episódios (capas v5) · Guias no site → /guias |
-| NOVIDADES | azul | fazenda EP29 (49) | O jogo mudou? (1 story por atualização aprovada, com build; manter os últimos 5) |
-| SOBRE | vermelho | abertura (30:1), casa EP26 (29), lago EP30 (57) | O que é o Manual Zomboid · Vídeo novo 12h e 18h30 · Canal de fã → projectzomboid.com |
+| CENTRAL | vermelho | curtas (perdido, ferro-velho, diário) | Novo no Manual Zomboid? · O que tem no site · Um link, tudo dentro → site |
+| CHAT | fogo | diário, ferro-velho, EP43, perdido | Cansou de jogar sozinho? (print chat) · Três salas · Como marcar a run · Chama a galera → /comunidade/chat |
+| COMUNIDADE | amarelo | EP48, EP52, EP50 | Mostra sua base (print) · O que dá pra fazer · Faça amigos · Cria sua conta → /comunidade |
+| TIERLISTS | ciano | EP45, ferro-velho | Qual a melhor arma? · Tierlists do canal · Vote do S+ ao D (print) · Sugira a sua → /comunidade/tierlists |
+| DISCORD | anil | diário (zumbis) | Também no Discord → Discord |
+| GUIAS | verde | EP55, EP51, EP47 | Cada dica, em texto (print) · Últimos episódios (capas) · Guias no site → /guias |
+| NOVIDADES | azul | EP55 (estrada) | O jogo mudou? (1 story por atualização aprovada, com build; manter os últimos 5) |
+| SOBRE | vermelho | perdido, EP55, EP49 | O que é o Manual Zomboid · Vídeo novo 12h e 18h30 · Canal de fã → projectzomboid.com |
 
 ## 5. Links
 | o quê | link |
@@ -59,6 +59,7 @@ Texto curto, 1 ideia por story. Print real do site (celular) onde ajuda a entend
 - Curso: criar destaque CURSO na posição 2.
 
 ## 7. Mídias (gerador)
+- v5 (17/12): quadros dos episódios novos e dos curtas em 2x (2160×3840); barra de progresso, selo do destaque, título e conteúdo empilhados embaixo; um logo só; story com link não repete a URL (vai na figurinha). Texto novo não repete o que o print já mostra. Recorte do print termina entre blocos.
 - `node ferramentas/destaques/gerar.js` (ou `… gerar.js discord` para um só) → `projeto/out/destaques/<nn-nome>/` (`0-capa.png` + stories `1.png…`) e `folha-revisao.png` (perfil simulado + todos os stories). ~10 s.
 - Texto e ícones de cada story ficam em `DESTAQUES` no topo do `gerar.js`. Mudou texto aqui → mudar lá.
 - Story com link: espaço vazio abaixo de "↓ TOQUE NO LINK" é para a **figurinha de link** (colocar no app ao postar).
