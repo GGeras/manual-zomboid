@@ -76,20 +76,20 @@ def modo(i):
         return 'video'
     if i['categoria'] in ('objeto', 'veiculo', 'modelo') and ('models.js#' in i['arquivo'] or 'itens/' in i['arquivo'] or 'veiculos/' in i['arquivo']):
         return 'video'
-    if i['categoria'] in ('movel', 'vegetacao'):   # vegetacao.*: montado em vegetacao.js (plantio, árvores, páginas do tileset)
+    if i['categoria'] in ('movel', 'vegetacao') or i['id'].startswith('vegetacao.'):   # vegetacao.*: montado em vegetacao.js (plantio, árvores, páginas do tileset)
         return 'video'
     if i['categoria'] == 'animal':
         return 'video'
     if i['categoria'] in ('personagem', 'zumbi'):
         return 'foto'
+    if i['arquivo'].startswith('assets/tiles/paletas.js#'):   # folha de desenhos (cenario.base_*, categoria textura): antes da regra de textura
+        return 'folha'
     if i['categoria'] == 'textura':   # ladrilho de cenário do jogo (texturas.js): foto no plano, câmera dos vídeos (catalogo-prev.js)
         return 'foto'
     if i['categoria'] == 'cenario' and (i['nome'] in LUGARES or i['arquivo'].startswith('assets/sandbox/')):
         return 'mapa'
     if i['categoria'] == 'som':
         return 'som'
-    if i['arquivo'].startswith('assets/tiles/paletas.js#'):
-        return 'folha'
     if i['categoria'] == 'tela' and i['arquivo'].startswith('referencias/'):
         return 'print'
     if i['id'] in TELAS:

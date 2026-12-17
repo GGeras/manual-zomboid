@@ -132,6 +132,13 @@ Lista tudo o que o canal usa nos vídeos: personagem, zumbis, animais, animaçõ
   - `--pendencias` lista as anotações abertas por etapa (o Claude corrige as **anotadas** em lote);
   - `--resolver ID ...` marca como feitas.
 
+## Peças em 3D e tamanhos (16/12, anotações do Jose)
+
+- **Peças de rua e de fazenda** (`cenarios.js` `PECAS_3D`: caixas de correio, cone, barril, barreira, bueiro, cochos): moldes `rua_*` em `pipeline/pz/moveis3d.py`, pintados com o desenho do jogo. **Arbustos grandes, cercas vivas e tocos** (`vegetacao.js` `G3D`): moldes `veg_*`. Refazer só essas duas famílias: `python pipeline/pz/moveis3d.py --pecas`.
+- **Fardo de feno:** malha `HayBale` do jogo (`assets/pz/feno.js`) no lugar de cada desenho (`vegetacao.js` `FENO`).
+- **Árvore em caixas:** um tronco só, no centro, com a casca do desenho; a copa é pintada só com folhas (`pipeline/pz/arvores3d.py`).
+- **Tamanho dos objetos numa cena:** `"tamanhoReal": true` no `<nome>.cena.json` faz o vídeo usar o mesmo tamanho da Sandbox web (`tamanhos.json`). Só a academia usa; sem o campo, a escala é a fixa (1,94) e sai maior que na Sandbox.
+
 ## Central, aba Mapas
 - Endereço: https://central.manualzomboid.site/mapas.
 - Um cartão por lugar do registro (`canal/lugares-de-gravacao.md`): status (travado / em construção), episódios, etapa e anotações.

@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 - 2026-12-17 · bruno (Claude) · EP56 (composteira e minhoca), EP57 (armadilhas: a isca some) e EP58 (livros: 30% lido é nada): roteiros v1 decupados, esperando aprovação; fatos novos do código em agricultura, animais, armadilhas e livros (o bônus de leitura só vale acima de ×1).
+- 2026-12-17 · bruno (Claude) · Catálogo, as 38 anotações do Jose (16/12): 6 roupas invisíveis, armaduras soltas, tigela e cartão; peças de rua, cochos, cercas vivas, arbustos e tocos em 3D com o desenho do jogo; fardo de feno com a malha do jogo; árvores em caixas com um tronco só; categorias e grupos da Sandbox (novo grupo **Rua**); folha de garagem só com paredes, vãos e muretas; pé do `s_crowbar_r_fail`; academia com os objetos no tamanho real; abertura antiga fora do catálogo.
 - 2026-12-17 · bruno (Claude) · EP55: tabela de tomadas aprovada pelo Bruno.
 - 2026-12-17 · bruno (Claude) · Decupagem antes da cena: regras R1–R12 e portões (`canal/qualidade-de-take.md`), modelo para copiar (`canal/modelo-roteiro.md`), avisos no `validar.py`, EP55 decupado em 11 tomadas; `fecharCercas`, `luzDoDia`, `sombras` e `umaLuz` em `cenarios.js` (quadros do EP55 idênticos).
 - 2026-12-17 · bruno (Claude) · EP55 FINAL: voz real do ElevenLabs com as pausas de cena (48,0 s; `audio/n55.tempos.txt`), capa v5 (grupo novo PRAZO, `referencias/capas/finais/ep55.jpg`), roteiro `aprovado` a pedido do Bruno; release em rascunho `ep55-final`.
