@@ -62,6 +62,15 @@ ANIMAIS = (('cow|bull|calf', 'Gado'), ('pig|boar', 'Porcos'), ('sheep|ram|lamb|s
            ('deer|doe|fawn', 'Cervos'), ('', 'Pequenos'))
 
 
+# peças do cenário (objeto.*, cenarios.js): grupo pelo lugar onde o jogo as usa (Jose, 16/12: estavam em 'Casa e pessoal > Outros objetos')
+PECAS = {n: g for g, ns in (
+    (['Rua', 'Trânsito'], 'cone_transito barril_transito barreira_concreto placa_pare placa_curva faixa_rua'),
+    (['Rua', 'Calçada'], 'poste_rua caixa_correio caixa_correio_azul hidrante bueiro'),
+    (['Animais', 'Fazenda'], 'galinheiro abrigo_animal cocho_comida cocho_agua'),
+    ([TRAB, 'Acampamento e luz'], 'fogueira lenha_empilhada'),
+    (['Construção', 'Cercas e portões'], 'porteira_ferro')) for n in ns.split()}
+
+
 def sem_acento(t):
     return unicodedata.normalize('NFD', t).encode('ascii', 'ignore').decode().lower()
 
@@ -88,9 +97,11 @@ def grupo(i, jogo):
         if re.search(r'bag|pack', chave):
             return ['Pessoas', 'Mochilas']
         return ['Pessoas', 'Corpo' if chave.endswith('_body') else 'Roupas']
+    if i['id'] == 'objeto.' + chave and chave in PECAS:
+        return list(PECAS[chave])
     if chave in ('arvore', 'ARBUSTO', 'arbustoFruta'):
         return ['Natureza', 'Árvores e arbustos']
-    if cat == 'vegetacao':   # só o que tem cena (catalogo.py): árvore por espécie, cultura da horta, folhas em pé; o resto é chão/parede
+    if cat == 'vegetacao' or i['id'].startswith('vegetacao.'):   # só o que tem cena (catalogo.py): árvore por espécie, cultura da horta, folhas em pé; o resto é chão/parede
         peca = (i.get('cena') or {}).get('peca', '')
         if peca.startswith('arvore_'):
             return ['Natureza', 'Árvores e arbustos']
