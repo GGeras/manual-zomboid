@@ -1,5 +1,6 @@
 // Placar da tierlist: a média dos votos de cada item decide a linha (S+ ... D). Puro e testado (tierlist.test.ts).
-import { TIERS, VALOR, type ItemTier, type Tier, type VotoTier } from './tipos'
+import { semAcento } from '../util'
+import { TIERS, VALOR, type GrupoTier, type ItemTier, type Tier, type VotoTier } from './tipos'
 
 export interface LinhaPlacar { item: ItemTier; media: number | null; tier: Tier | null; votos: number; porTier: Record<Tier, number>; visiveis: Partial<Record<Tier, string[]>>; anonimos: number }
 
@@ -59,4 +60,27 @@ export function comMudanca(votos: VotoTier[], contado: Record<string, Tier | und
     if (depois) lista.push({ item, tier: depois, usuario: null, criadoEm: '' })
   }
   return lista
+}
+
+export type StatusVoto = 'todos' | 'falta' | 'votei'
+/** filtro da tela de voto: tipo ('todos' = qualquer), nome (sem acento, todas as palavras, em qualquer ordem) e se a pessoa já votou */
+export function filtrar(linhas: LinhaPlacar[], f: { grupo?: string; busca?: string; status?: StatusVoto }, votei: (item: string) => boolean = () => false): LinhaPlacar[] {
+  const termos = semAcento(f.busca ?? '').split(/\s+/).filter(Boolean)
+  return linhas.filter(({ item }) => {
+    if (f.grupo && f.grupo !== 'todos' && item.grupo !== f.grupo) return false
+    if (f.status === 'falta' && votei(item.id)) return false
+    if (f.status === 'votei' && !votei(item.id)) return false
+    if (!termos.length) return true
+    const nome = semAcento(item.nome)
+    return termos.every((x) => nome.includes(x))
+  })
+}
+
+/** separa por tipo, na ordem dos grupos da lista, nomes em ordem alfabética; tipo vazio some. Sem grupos (ou item fora deles) = bloco sem título */
+export function porTipo(linhas: LinhaPlacar[], grupos: GrupoTier[] = []) {
+  const az = (l: LinhaPlacar[]) => [...l].sort((a, b) => a.item.nome.localeCompare(b.item.nome, 'pt-BR'))
+  const ids = new Set(grupos.map((g) => g.id))
+  return [...grupos, { id: '', nome: '' }]
+    .map((g) => ({ ...g, itens: az(linhas.filter((l) => (g.id ? l.item.grupo === g.id : !ids.has(l.item.grupo ?? '')))) }))
+    .filter((g) => g.itens.length)
 }

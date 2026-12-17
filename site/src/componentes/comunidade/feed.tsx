@@ -19,7 +19,7 @@ const POR_PAGINA = 50
 
 export async function Feed({ base, cat, ordem, q, build, pagina = 1 }: { base: string; cat?: Categoria; ordem: Ordem; q?: string; build?: string; pagina?: number }) {
   // pede 1 a mais para saber se existe a página seguinte
-  const [lidos, numeros] = await Promise.all([comunidade.topicos({ ordem, categoria: cat?.slug, q, build, limite: POR_PAGINA + 1, pular: (pagina - 1) * POR_PAGINA }), comunidade.contagem()])
+  const [lidos, numeros] = await Promise.all([comunidade.topicos({ ordem, categoria: cat?.slug, semShorts: !cat, q, build, limite: POR_PAGINA + 1, pular: (pagina - 1) * POR_PAGINA }), comunidade.contagem()])
   const temMais = lidos.length > POR_PAGINA
   const topicos = lidos.slice(0, POR_PAGINA)
   const url = (o: Ordem, p = 1) => `${base}?${new URLSearchParams({ ...(o !== 'quente' && { ordem: o }), ...(q && { q }), ...(build && { build }), ...(p > 1 && { pagina: String(p) }) })}`.replace(/\?$/, '')
