@@ -8,6 +8,7 @@
  */
 
 import FAIXAS from './faixas.json'
+import ANTIGOS from './ids-antigos.json'
 
 export const VERSAO_CENA = 1
 
@@ -465,6 +466,26 @@ export function paraJSON(c: Cena): string {
 }
 
 /** Lê e confere um JSON de cena; o que não passar nas regras do grid fica de fora. Lança Error com o motivo. */
+type Antigos = { tamanhos: string[]; arvores: Record<string, string>; grupos: Record<string, string>; plantio: Record<string, string[][]>; faixas: number }
+/** 17/12 (1 elemento por item): o item antigo que juntava vários (árvore com 5 tamanhos, tileset inteiro, cultura com todos os estágios,
+ *  faixa com 7 pinturas) vira o item de 1 elemento; o anim que escolhia o elemento sai (no plantio fica o estado). Mesma regra de
+ *  projeto/pipeline/ids_antigos.py, que gera ids-antigos.json. */
+export function migrarItem(item: string, anim?: string): { item: string; anim?: string } {
+  const A = ANTIGOS as Antigos
+  let m = /^vegetacao\.arvore_(\w+)$/.exec(item)
+  if (m && A.arvores[m[1]]) return { item: `${item}_${anim && A.tamanhos.includes(anim) ? anim : A.arvores[m[1]]}` }
+  m = /^vegetacao\.plantio_(\w+)$/.exec(item)
+  if (m && A.plantio[m[1]]) {
+    const P = A.plantio[m[1]], k = anim ? P.findIndex((l) => l.includes(anim)) : -1
+    if (k < 0) return { item: `${item}_${P.length}` }
+    return { item: `${item}_${k + 1}`, ...(anim !== P[k][0] ? { anim } : {}) }
+  }
+  m = /^vegetacao\.(\w+)$/.exec(item)
+  if (m && A.grupos[m[1]]) return { item: 'vegetacao.' + (anim ?? A.grupos[m[1]]).replace(/\W/g, '_') }
+  if (item === 'objeto.faixa_rua') return { item: `objeto.faixa_rua_${((Number(anim) || 0) % A.faixas) + 1}` }
+  return anim === undefined ? { item } : { item, anim }
+}
+
 export function lerCena(texto: string): Cena {
   let d: unknown
   try { d = JSON.parse(texto) } catch { throw new Error('Arquivo não é JSON') }
@@ -497,10 +518,11 @@ export function lerCena(texto: string): Cena {
   }
   for (const o of c.objetos) {
     if (typeof o?.item !== 'string' || !num(o.x) || !num(o.z)) continue
+    const mg = migrarItem(o.item, typeof o.anim === 'string' ? o.anim : undefined)
     cena = colocar(cena, {
-      uid: typeof o.uid === 'string' ? o.uid : undefined, item: o.item, categoria: String(o.categoria ?? 'objeto'),
+      uid: typeof o.uid === 'string' ? o.uid : undefined, item: mg.item, categoria: String(o.categoria ?? 'objeto'),
       x: o.x, z: o.z, andar: o.andar ?? 0, rot: (((o.rot ?? 0) % 4 + 4) % 4) as Rot, w: o.w ?? 1, d: o.d ?? 1,
-      ...(typeof o.anim === 'string' ? { anim: o.anim } : {}),
+      ...(mg.anim !== undefined ? { anim: mg.anim } : {}),
       ...(num(o.y) && o.y !== 0 ? { y: o.y } : {}),
       ...(Array.isArray(o.giro) && o.giro.length === 3 && o.giro.every(num) ? { giro: o.giro as V3 } : {}),
       ...(o.apagada === true ? { apagada: true } : {}),

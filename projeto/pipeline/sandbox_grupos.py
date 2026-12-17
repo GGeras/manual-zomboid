@@ -64,7 +64,7 @@ ANIMAIS = (('cow|bull|calf', 'Gado'), ('pig|boar', 'Porcos'), ('sheep|ram|lamb|s
 
 # peças do cenário (objeto.*, cenarios.js): grupo pelo lugar onde o jogo as usa (Jose, 16/12: estavam em 'Casa e pessoal > Outros objetos')
 PECAS = {n: g for g, ns in (
-    (['Rua', 'Trânsito'], 'cone_transito barril_transito barreira_concreto placa_pare placa_curva faixa_rua'),
+    (['Rua', 'Trânsito'], 'cone_transito barril_transito barreira_concreto placa_pare placa_curva ' + ' '.join('faixa_rua_%d' % k for k in range(1, 8))),
     (['Rua', 'Calçada'], 'poste_rua caixa_correio caixa_correio_azul hidrante bueiro'),
     (['Animais', 'Fazenda'], 'galinheiro abrigo_animal cocho_comida cocho_agua'),
     ([TRAB, 'Acampamento e luz'], 'fogueira lenha_empilhada'),
@@ -103,7 +103,7 @@ def grupo(i, jogo):
         return ['Natureza', 'Árvores e arbustos']
     if cat == 'vegetacao' or i['id'].startswith('vegetacao.'):   # só o que tem cena (catalogo.py): árvore por espécie, cultura da horta, folhas em pé; o resto é chão/parede
         peca = (i.get('cena') or {}).get('peca', '')
-        if peca.startswith('arvore_'):
+        if peca.startswith(('arvore_', 'toco_')):   # 17/12: 1 item por tamanho de árvore e por toco
             return ['Natureza', 'Árvores e arbustos']
         if peca.startswith('plantio_'):
             return ['Natureza', 'Horta']
