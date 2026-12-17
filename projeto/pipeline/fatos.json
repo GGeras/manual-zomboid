@@ -193,6 +193,14 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISDestroyStuffAction.lua, ISFixGenerator.lua e media/lua/shared/Vehicles/TimedActions/ISRemoveBurntVehicle.lua (getDuration)",
    "eps": []
   },
+  "adubo-dose": {
+   "texto": "Fertilizante repetido na mesma planta tira saúde: na 2ª dose −25; da 3ª em diante amaldiçoa a planta e pode matar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Farming/SPlantGlobalObject.lua fertilize",
+   "eps": [
+    "56"
+   ]
+  },
   "agr-agua-falta": {
    "texto": "Água um pouco abaixo: cresce mais devagar; bem abaixo: não cresce e perde saúde",
    "build": "B42.22",
@@ -808,6 +816,14 @@
    "build": "B42.22",
    "fonte": "conta sobre arm-isca-some: arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Traps/STrapGlobalObject.lua checkDestroy (por hora, sem teste de distância) + TrapDefinition.lua trapStrength",
    "eps": []
+  },
+  "arm-isca-dura": {
+   "texto": "Coelho e guaxinim não aceitam cereal, amendoim nem manteiga de amendoim; das iscas deles, a que dura mais é a Batata (28 dias), com chance 35 contra 45 da Cenoura",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Traps/TrapDefinition.lua rabbit.baits/raccoon.baits + items/food.txt DaysFresh",
+   "eps": [
+    "57"
+   ]
   },
   "arm-isca-fresca": {
    "texto": "A isca só funciona fresca e envelhece 1 por dia na armadilha. Ex. em dias: Repolho 2; Alface e Pão 3; Tomate e Minhoca 4; Maçã e Pimentão 5; Cenouras 6; Queijo e insetos 14; Batata 28; Cereal, Amendoins e Manteiga de Amendoim não estragam",
@@ -1969,6 +1985,14 @@
     "41"
    ]
   },
+  "cocho-podre": {
+   "texto": "Os animais não comem comida podre do cocho",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar BaseAnimalBehavior.canEatFromTrough + AnimalData.canEatFromTrough + ItemContainer.getAllFoodsForAnimals",
+   "eps": [
+    "56"
+   ]
+  },
   "col-andar": {
    "texto": "Andar enquanto procura revela mais itens; evite andar em círculos",
    "build": "B42.22",
@@ -2636,6 +2660,54 @@
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/items/food.txt (Base.Grapes; HungerChange, Calories, ThirstChange, DaysFresh, DaysTotallyRotten, Weight, IsCookable, MinutesToCook, MinutesToBurn, DangerousUncooked, UnhappyChange, CantEat)",
    "eps": []
+  },
+  "comp-minhoca": {
+   "texto": "Com 2 ou mais minhocas frescas na composteira, cada item compostado cria uma minhoca nova. Composteira ao ar livre no inverno não cria",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar IsoCompost.update",
+   "eps": [
+    "56"
+   ]
+  },
+  "comp-planta": {
+   "texto": "Composto vale uma vez por planta, adianta o crescimento e não mata a planta",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Farming/SPlantGlobalObject.lua fertilize/fertilize2 (compostPlant)",
+   "eps": [
+    "56"
+   ]
+  },
+  "comp-podre": {
+   "texto": "A composteira transforma comida podre em composto e consome o item; esterco também vale. A minhoca não é consumida",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar IsoCompost.update (isRotten ou tag IsCompostable; só Base.Worm tem base:cantcompost)",
+   "eps": [
+    "56"
+   ]
+  },
+  "comp-receita": {
+   "texto": "Composteira (Básica): Carpintaria 3. Composteira (Artesanal): Carpintaria 6. As duas: martelo, 4 Tábuas e 4 Pregos",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/scripts/generated/entities/outdoors/entity_composter.txt + media/lua/client/Entity (CraftRecipe_BuildMenu.lua)",
+   "eps": [
+    "56"
+   ]
+  },
+  "comp-retirar": {
+   "texto": "Retirar composto precisa de um Saco de Composto não cheio ou de um saco vazio, com pelo menos 2,5% na composteira; 10% por saco",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/client/ISUI/ISWorldObjectContextMenu.lua handleCompost",
+   "eps": [
+    "56"
+   ]
+  },
+  "comp-tempo": {
+   "texto": "Tempo de compostagem no padrão Apocalipse: 2 semanas",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar SandboxOptions.getCompostHours (opção 2 = 336 h) + media/lua/shared/Sandbox/Apocalypse.lua CompostTime = 2",
+   "eps": [
+    "56"
+   ]
   },
   "cons-abrir": {
    "texto": "Fechado não dá para comer. \"Abrir Pote de Conserva\" devolve a tampa; aberto, os vegetais ficam frescos 2 dias e apodrecem em 4 (ovas: 3 e 5). Depois de consumido volta o Pote",
@@ -4044,6 +4116,14 @@
     "19"
    ]
   },
+  "livro-limiar": {
+   "texto": "O multiplicador só vale quando passa de ×1. Ex. Carpintaria: Vol. I (×3) a partir de 40% lido (×1,2); Vol. II (×5) de 30% (×1,5); Vol. III (×8) de 20% (×1,6); Vol. IV e V já nos 10%. Com 30% do Vol. I a XP é a normal",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar IsoGameCharacter$XP.AddXP (aplica só se getMultiplier > 1,0) + media/lua/shared/TimedActions/ISReadABook.lua checkMultiplier + XPSystem_SkillBook.lua",
+   "eps": [
+    "58"
+   ]
+  },
   "livro-mult": {
    "texto": "Multiplicadores ×3/×5/×8/×12/×16; Pontaria, Recarga e Lâminas Longas ×1,5/×2,5…",
    "build": "B42.22",
@@ -4061,11 +4141,20 @@
    ]
   },
   "livro-parcial": {
-   "texto": "Cada 10% das páginas = 10% do multiplicador",
+   "texto": "Cada 10% das páginas = 10% do multiplicador (abaixo de ×1 não muda nada: ver livro-limiar)",
    "build": "B42.22",
-   "fonte": "pindrop.gg skills/carpentry (B42 06/11/2026) + pzfans 42.19",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISReadABook.lua checkMultiplier; antes pindrop.gg skills/carpentry + pzfans 42.19",
    "eps": [
-    "19"
+    "19",
+    "58"
+   ]
+  },
+  "livro-retoma": {
+   "texto": "O progresso da leitura fica salvo no personagem, por título: dá para parar e continuar depois, até com outra cópia do mesmo livro",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/TimedActions/ISReadABook.lua (getAlreadyReadPages/setAlreadyReadPages por getFullType)",
+   "eps": [
+    "58"
    ]
   },
   "livro-velocidade": {

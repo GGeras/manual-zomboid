@@ -211,3 +211,14 @@ Fonte: arquivos do jogo B42.22 (Steam 26486631): `media/scripts/characters/chara
 | Lavar Bandagem · Desinfetar Bandagem · Desinfetar Pano | receitas; Recipes.json |
 | Com Curativo · Curativo Sujo · Arranhão · Infeccionado | textos do painel de saúde; IG_UI.json |
 | Suporte para Secagem de Couro (Pequeno) · (Médio) · (Grande) | estações; Recipes.json |
+
+## Composteira, iscas e leitura (EP56 a EP58)
+| nome no jogo | o que é |
+|---|---|
+| Composteira · Composteira (Artesanal) · Composteira (Básica) | construção; EntityUI/Tooltip.json + Recipes |
+| Retirar Composto · Adicionar Composto · Há composto dentro. | menu e aviso; ContextMenu.json e IG_UI.json |
+| Saco de Composto · Saco · Minhoca · Larvas · Fertilizante | itens; ItemName.json |
+| Amendoins | isca; ItemName.json |
+| Volume I · II · III · IV · V | livros de habilidade; o nome completo é "Carpintaria I: \"Guia para Pregar\"" etc.; ItemName.json |
+| Muito escuro para ler. · Nível de habilidade muito baixo para ler. · Nível de habilidade muito alto para se beneficiar da leitura. | avisos ao ler; ContextMenu.json |
+
