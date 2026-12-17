@@ -41,7 +41,7 @@ export function TelaVoto({ t, linhas, meus, logado, grupo, setGrupo, busca, setB
   }
 
   return (
-    <div ref={topo} tabIndex={-1} className="grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-3 outline-none">
+    <div ref={topo} tabIndex={-1} className="grid scroll-mt-40 grid-cols-[minmax(0,1fr)] gap-3 outline-none">
       <div className="relative">
         <Busca className="pointer-events-none absolute left-3.5 top-1/2 size-[1.1rem] -translate-y-1/2 text-apagado" />
         <input type="search" enterKeyHint="search" value={busca} onChange={(e) => { setBusca(e.target.value); setGrupo('todos') }} placeholder={`Buscar entre ${linhas.length} itens`} aria-label="Buscar item" className="campo !min-h-12 !pl-10" />
