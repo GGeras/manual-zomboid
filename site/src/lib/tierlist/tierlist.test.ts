@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { comMudanca, comVotoLocal, placar, quadro, tierDaMedia } from './placar'
+import { comMudanca, comVotoLocal, filtrar, placar, porTipo, quadro, tierDaMedia } from './placar'
 import { OFICIAIS } from './oficiais'
 import { comDadosDoJogo } from './jogo'
 import type { Tier, VotoTier } from './tipos'
@@ -60,5 +60,29 @@ describe('placar depois do meu voto (banco real)', () => {
   it('mudança da pessoa tira 1 da linha agregada sem apagar os outros votos', () => {
     const r = comMudanca([{ ...v('a', 'S'), n: 3 }], { a: 'S' }, { a: 'D' })
     expect(r).toEqual([{ ...v('a', 'S'), n: 2 }, v('a', 'D')])
+  })
+})
+
+describe('tela de voto', () => {
+  const lista = [
+    { id: 'm', nome: 'Machado de Bombeiro', icone: null, grupo: 'machados' },
+    { id: 'n', nome: 'Faca de Cozinha', icone: null, grupo: 'laminas' },
+    { id: 'o', nome: 'Faca de Caça', icone: null, grupo: 'laminas' },
+    { id: 'p', nome: 'Sem tipo', icone: null },
+  ]
+  const l = placar(lista, [])
+  const ids = (x: typeof l) => x.map((y) => y.item.id)
+  it('busca sem acento, com as palavras em qualquer ordem', () => {
+    expect(ids(filtrar(l, { busca: 'caca faca' }))).toEqual(['o'])
+    expect(ids(filtrar(l, { busca: '  ' }))).toEqual(['m', 'n', 'o', 'p'])
+  })
+  it('filtra por tipo e por já ter votado', () => {
+    const votei = (id: string) => id === 'n'
+    expect(ids(filtrar(l, { grupo: 'laminas', status: 'falta' }, votei))).toEqual(['o'])
+    expect(ids(filtrar(l, { status: 'votei' }, votei))).toEqual(['n'])
+  })
+  it('separa por tipo na ordem da lista, em ordem alfabética, sem tipo vazio e sem perder item', () => {
+    const b = porTipo(l, [{ id: 'laminas', nome: 'Lâminas' }, { id: 'lancas', nome: 'Lanças' }, { id: 'machados', nome: 'Machados' }])
+    expect(b.map((g) => [g.nome, ids(g.itens)])).toEqual([['Lâminas', ['o', 'n']], ['Machados', ['m']], ['', ['p']]])
   })
 })
