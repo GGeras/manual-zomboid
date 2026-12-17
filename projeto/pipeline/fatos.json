@@ -1527,6 +1527,14 @@
     "17"
    ]
   },
+  "barr-visao": {
+   "texto": "Fecham a vista: chapa de metal, ou 3 ou mais tábuas num lado. Barras de metal e até 2 tábuas deixam ver",
+   "build": "B42.22",
+   "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoBarricade.isBlockVision e TestVision (metalHealth > 0 ou getNumPlanks > 2)",
+   "eps": [
+    "54"
+   ]
+  },
   "bat-agua": {
    "texto": "Batata pede nível de água 70 no primeiro estágio e 60 depois",
    "build": "B42.22",
