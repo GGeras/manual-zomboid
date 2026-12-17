@@ -149,7 +149,7 @@ const TOMADAS = [
   // T6 água e chuva: rega; o dia passa e a chuva chega
   (lf, f, len, c) => { const w = x => na(6, x, len); const chuva = w('Chuva') - 6, k = sm((lf - chuva) / 18);
     hora(lerp(14, 16, clamp(lf / len))); sun.intensity *= lerp(1, .4, k); hemi.color.lerp(new THREE.Color('#aab6c6'), k); hemi.intensity *= lerp(1, .85, k);
-    canteiro('medio'); mostra([OBRA.balde]); const p = P(21.4, 27.05);
+    canteiro(lf < w('Daí') ? 'muda' : 'medio'); mostra([OBRA.balde]); const p = P(21.4, 27.05);
     ele(p, Math.PI / 2, 's_water_waterincan', f * .8, { regador: true });
     if (lf < chuva) puff(P(22, 27).x - .1, .5, P(22, 27).z, lf % 16, { n: 6, seed: 8, life: 16, size: .045, rise: -.9, color: '#8ec5ee', op: .9 });
     rain(p.x, p.z, f, k);

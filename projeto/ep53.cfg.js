@@ -8,7 +8,7 @@ const TXT = [
   "Cada quadrado gasta uma.",
   "Mas olha o mês: fevereiro a abril. Março pode render mais.",
   "Abril é arriscado, e fora da época a planta já nasce condenada.",
-  "Depois é água: setenta no começo, sessenta depois. Chuva ajuda.",
+  "Depois é água: do plantio até a muda crescer, setenta. Daí em diante, sessenta. Chuva ajuda.",
   "Arranca o mato. Ele dobra o estrago, ainda mais numa planta condenada.",
   "E colhe: de três a quatro por pé. Planta bem saudável, até nove.",
   "Guarda umas cruas. Ela só apodrece em duzentos e oitenta dias.",
@@ -64,8 +64,8 @@ window.EP = {
     tira(5, b(5, { n: PODRE, titulo: 'MÊS DE RISCO', cor: R, at: ini(5) }, [
       { barra: MESES(true, true), rot: 'ANO', at: ini(5) + 4 }, { frase: 'FORA DA ÉPOCA: CONDENADA', cor: R, at: na(5, 'fora') }]));
     tira(6, b(6, { n: AGUA, titulo: 'ÁGUA DA PLANTA', cor: V, at: ini(6) }, [
-      { barra: [[70, '#4d9be0', '70'], [30, 'transparent', '']], rot: 'NO COMEÇO', at: na(6, 'setenta') },
-      { barra: [[60, '#4d9be0', '60'], [40, 'transparent', '']], rot: 'DEPOIS', at: na(6, 'sessenta') }, { frase: GOTA + 'CHUVA AJUDA', cor: '#7ab8ee', at: na(6, 'Chuva') }]));
+      { barra: [[70, '#4d9be0', '70'], [30, 'transparent', '']], rot: 'AO PLANTAR', at: na(6, 'setenta') },
+      { barra: [[60, '#4d9be0', '60'], [40, 'transparent', '']], rot: 'CRESCEU', at: na(6, 'sessenta') }, { frase: GOTA + 'CHUVA AJUDA', cor: '#7ab8ee', at: na(6, 'Chuva') }]));
     tira(7, b(7, { n: BAT, titulo: 'MATO NO QUADRADO', cor: A, at: ini(7) }, [{ cel: [
       { n: BAT, lab: 'ESTRAGO', val: '×2', cor: R, borda: R, at: na(7, 'dobra') }] }]));
     tira(8, b(8, { n: BAT, titulo: 'POR PÉ', cor: V, at: ini(8) }, [{ cel: [

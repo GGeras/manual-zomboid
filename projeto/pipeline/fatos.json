@@ -1528,9 +1528,9 @@
    ]
   },
   "bat-agua": {
-   "texto": "Batata pede nível de água 70 no primeiro estágio e 60 depois",
+   "texto": "Batata pede nível de água 70 do plantio até a planta crescer pela primeira vez e 60 daí em diante",
    "build": "B42.22",
-   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Farming/farming_vegetableconf_vegetables.lua Potatoes (waterNeeded 70, waterLvl 60)",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/server/Farming/farming_vegetableconf_vegetables.lua Potatoes (waterNeeded 70, waterLvl 60); farming_vegetableconf.lua grow()",
    "eps": [
     "53"
    ]

@@ -148,7 +148,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 ### T6 · água e chuva
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Depois é água: setenta no começo, sessenta depois. Chuva ajuda. | o cuidado |
+| fala | Depois é água: do plantio até a muda crescer, setenta. Daí em diante, sessenta. Chuva ajuda. | o cuidado |
 | lugar | `cenario.horta`, canteiro de batata brotado | planta em crescimento |
 | luz | 14 h → 16 h; sol cruza para oeste; fecha com nuvem na chuva; sombra gira e some | passam os dias; sol e sombra andam juntos |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Shoes_Wellies`, `jogo:Hat_StrawHat` (cabelo de chapéu) | traje "Farmer" do jogo: diz que é dia de roça |
@@ -161,7 +161,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | transição | corte (passa o tempo) | muda estágio e hora |
 | duração | ≈ 5,1 s (estimada; a voz define) | sem voz gravada ainda |
 | som | `jogo:WaterCrops` e `som.ambiente_e_clima_rain_ogg` em "Chuva" | causa e efeito |
-| modal | B · `barra` 70 no começo · 60 depois, e gota em "Chuva" | os dois níveis |
+| modal | B · `barra` 70 do plantio até crescer · 60 daí em diante, e gota em "Chuva" | os dois níveis |
 | fato | bat-agua, agr-chuva | níveis e chuva |
 
 ### T7 · o mato
@@ -289,7 +289,7 @@ Não precisa de semente: a própria batata vai pra terra. Só inteira: podre, co
 
 Mas olha o mês: fevereiro a abril. Março pode render mais. Abril é arriscado, e fora da época a planta já nasce condenada.
 
-Depois é água: setenta no começo, sessenta depois. Chuva ajuda. Arranca o mato. Ele dobra o estrago, ainda mais numa planta condenada.
+Depois é água: do plantio até a muda crescer, setenta. Daí em diante, sessenta. Chuva ajuda. Arranca o mato. Ele dobra o estrago, ainda mais numa planta condenada.
 
 E colhe: de três a quatro por pé. Planta bem saudável, até nove. Guarda umas cruas. Ela só apodrece em duzentos e oitenta dias. Planta com quem joga com você: manda este vídeo.
 
