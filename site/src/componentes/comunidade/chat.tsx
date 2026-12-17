@@ -1,6 +1,7 @@
 'use client'
 // Chat público da Comunidade, em tempo real, por sala. Ler: todo mundo. Escrever: com conta (o banco confere limites e regras).
 // Equipe vê Ocultar/Apagar em cada mensagem; qualquer conta pode denunciar (3 denúncias = some até a equipe ver).
+// Reações em cada mensagem (o autor recebe aviso no sino) e as tags que o autor escolheu ao lado do nome.
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -9,7 +10,8 @@ import { useConta } from '@/lib/comunidade/local'
 import { ajustesPublicos, type AjustesPublicos } from '@/lib/medidor'
 import { cx } from '@/lib/util'
 import { Avatar } from '../avatar'
-import { SeloDia1 } from './selo-dia1'
+import { Reacoes } from './reacoes'
+import { TagsAutor } from './tags-autor'
 import { Jogo } from '../icones'
 import { Denunciar, Tempo } from './pecas'
 import type { MensagemChat } from '@/lib/comunidade/chat'
@@ -238,17 +240,19 @@ const ListaMensagens = memo(function ListaMensagens({ lista, eu, logado, ehEquip
               {!junto && (
                 <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
                   <button type="button" onClick={() => mencionar(m.usuario)} title="Mencionar" aria-label={`${m.usuario} (mencionar)`} className={cx('font-bold hover:underline', minha ? 'text-vivo' : 'text-osso')}>{m.usuario}</button>
-                  <SeloDia1 n={m.pioneiro} className="self-center" />
+                  <TagsAutor usuario={m.usuario} n={m.pioneiro} className="self-center" />
                   {m.papel !== 'usuario' && <span className="rounded border border-alerta/40 px-1 font-mono text-[.7rem] font-bold uppercase tracking-wider text-alerta">equipe</span>}
                   <Tempo iso={m.criado_em} className="text-xs text-apagado" />
                 </p>
               )}
               <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-osso-2">{m.texto}</p>
+              <div className="flex flex-wrap items-center gap-1 empty:hidden"><Reacoes alvo={`m:${m.id}`} autor={m.usuario} nova={m.aoVivo} parte="chips" /></div>
             </div>
             {logado && (
               <div className={cx('absolute -top-3 right-2 hidden items-center gap-0.5 rounded-full border border-borda bg-[#141416] px-1 shadow-lg group-focus-within:flex group-hover:flex',
                 // tela de toque não tem "passar o mouse": as ações ficam sempre à vista, na linha da mensagem
                 '[@media(hover:none)]:static [@media(hover:none)]:flex [@media(hover:none)]:shrink-0 [@media(hover:none)]:self-start [@media(hover:none)]:border-transparent [@media(hover:none)]:bg-transparent [@media(hover:none)]:px-0 [@media(hover:none)]:shadow-none', ehEquipe && '[@media(hover:none)]:basis-full [@media(hover:none)]:pl-9')}>
+                {!minha && <Reacoes alvo={`m:${m.id}`} autor={m.usuario} nova={m.aoVivo} parte="menu" />}
                 {!minha && <Denunciar alvo={`m:${m.id}`} />}
                 {ehEquipe && <>
                   <button type="button" onClick={() => moderar(m.id, 'ocultar')} className="h-10 rounded-full px-3 text-xs font-semibold text-apagado hover:bg-white/[.06] hover:text-osso sm:h-8">Ocultar</button>
