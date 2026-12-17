@@ -55,8 +55,9 @@ window.EP = {
     tira(0, b(0, { n: TAB, titulo: 'QUEM SEGURA MAIS', cor: V, at: ini(0) + 4 }, [{ cel: [
       { n: TAB, lab: '4 TÁBUAS', cor: V, borda: V }, { s: '>', at: na(0, 'mais') }, { n: HASTE, lab: 'BARRA', at: na(0, 'barra') }] }]));
     tira(1, b(1, { n: TAB, titulo: 'DURABILIDADE', cor: R, at: ini(1) }, [
-      { barra: [[34, V, ''], [33, A, ''], [33, R, '']], rot: 'GASTA', at: na(1, 'gasta') }]));
+      { barra: [[34, V, ''], [33, A, ''], [33, R, '']], rot: 'GASTA', at: na(1, 'gasta') }, { frase: 'ZEROU: ELE ENTRA', cor: R, at: na(1, 'ele') }]));
     Q.receita(2, { ing: [[TAB, 1, 'TÁBUA'], [PREGO, 2, 'PREGOS']], res: TAB, nome: '1 TÁBUA<br>PREGADA', req: ['MARTELO'], at: na(2, 'martelo'), ate: fr(3, 0) });
+    tira(2, Q.bloco(2, { n: PREGO, titulo: 'CADA TÁBUA PEDE', cor: V, at: na(2, 'uma') }, [{ frase: '2 PREGOS', cor: V, at: na(2, 'uma') + 4 }]));
     tira(3, b(3, { n: TAB, titulo: 'CADA TÁBUA: 1.000', cor: V, tag: 'ATÉ 4', at: ini(3) }, [{ cel: [
       { n: TAB, lab: 'SOMA', val: '4.000', cor: V, borda: V, de: 1000, ate: 4000, fr: Math.max(24, dur(3) - 40), fmt: v => Math.max(1, Math.round(v / 1000)) + '.000' }], max: 420 }]));
     tira(4, b(4, { n: TAB, titulo: 'UMA POR VEZ', cor: A, at: ini(4) }, [{ cel: [
@@ -65,14 +66,17 @@ window.EP = {
       { barra: [[4000, V, '4.000'], [1000, 'transparent', '']], rot: '4 TÁBUAS', at: na(5, 'quatro tábuas') },
       { barra: [[3000, A, '3.000'], [2000, 'transparent', '']], rot: 'BARRA', at: na(5, 'A barra') }]));
     Q.receita(6, { ing: [[HASTE, 3, 'HASTES']], res: HASTE, nome: 'BARRAS DE<br>METAL', req: ['MAÇARICO', 'DE SOLDA'], at: na(6, 'maçarico'), ate: fr(7, 0) });
+    tira(6, Q.bloco(6, { n: HASTE, titulo: 'BARRAS DE METAL', cor: A, at: na(6, 'três') }, [{ frase: '3 HASTES DE AÇO', cor: A, at: na(6, 'três') + 4 }]));
     tira(7, b(7, { n: HASTE, titulo: 'BARRAS DE METAL', cor: V, at: ini(7) }, [{ cel: [
-      { n: ZUMBI, lab: 'LÁ FORA', val: 'DÁ PRA VER', cor: V, borda: V, at: na(7, 'ver') }], max: 420 }]));
+      { n: ZUMBI, lab: 'LÁ FORA', val: 'DÁ PRA VER', cor: V, borda: V, at: na(7, 'ver') }], max: 420 }, { frase: 'PELA FRESTA', cor: V, at: na(7, 'ver') }]));
     tira(9, b(9, { n: CHAPA, titulo: 'O RANKING', cor: V, tag: '1 CHAPA', at: ini(9) }, [
       { barra: [[1000, R, ''], [4000, 'transparent', '']], rot: '1 TÁBUA', at: ini(9) + 4 }, { barra: [[3000, A, ''], [2000, 'transparent', '']], rot: 'BARRA', at: ini(9) + 10 },
       { barra: [[4000, A, ''], [1000, 'transparent', '']], rot: '4 TÁBUAS', at: ini(9) + 16 }, { barra: [[5000, V, '5.000']], rot: 'CHAPA', at: na(9, 'cinco') }]));
     tira(10, b(10, { n: CHAPA, titulo: 'DÁ PRA VER LÁ FORA?', cor: R, at: ini(10) }, [{ cel: [
       { n: CHAPA, lab: 'CHAPA', val: Q.NAO, cor: R, at: na(10, 'chapa') }, { n: TAB, lab: '3+ TÁBUAS', val: Q.NAO, cor: R, at: na(10, 'três') },
       { n: HASTE, lab: 'BARRA', val: Q.SIM, cor: V, borda: V, at: na(10, 'ou mais') }] }]));
-    b(11, { n: TAB, titulo: 'SEM MAÇARICO', cor: V, at: ini(11) }, [{ frase: 'PONHA AS QUATRO', cor: V, at: na(11, 'quatro') }]);
+    b(11, { n: TAB, titulo: 'SEM MAÇARICO', cor: V, at: ini(11) }, [{ frase: 'PONHA AS QUATRO', cor: V, at: na(11, 'quatro') }, { frase: 'MANDA PRA QUEM SÓ PÕE UMA', cor: A, at: na(11, 'Manda') }]);
+    // o que entra no meio do take conta como novidade na inspeção de ritmo (.ins)
+    document.querySelectorAll('[id^="mq"],[id^="mk"],[id^="ms"]').forEach(e => e.classList.add('ins'));
   },
 };

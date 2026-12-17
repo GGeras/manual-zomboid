@@ -36,9 +36,9 @@ window.__TILES.push((async () => {
   H = await vestidoCom(roupa, scene, { hair: 'short' }); HS = await vestidoCom([...roupa, 'Glasses_SafetyGoggles'], scene, { hair: 'short' });
   for (const h of [H, HS]) { h.g.visible = false; sombras(h.g); }
   for (const c of ['LightSource', 'ToolWeapon', 'MaterialWeapon', 'Material', 'JunkWeapon', 'Tool']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
-  const mao = (h, osso, malha, tex) => { const m = PZ.attach(h, osso, PZ.propMesh(malha, tex)); m.visible = false; return m; };
-  MARTELO = mao(H, 'Bip01_Prop1', 'w_hammer', 'hammer'); TABUA_MAO = mao(H, 'Bip01_Prop2', 'plank', 'plank'); TABUA_MAO.rotateX(Math.PI / 2);
-  MACARICO = mao(HS, 'Bip01_Prop1', 'w_blowtorch', 'blowtorch'); HASTE_MAO = mao(HS, 'Bip01_Prop2', 'steelrod', 'steelrod'); CHAPA_MAO = mao(HS, 'Bip01_Prop2', 'metalsheet', 'metalsheet');
+  const mao = (h, osso, malha, tex, tam) => { const m = PZ.attach(h, osso, PZ.propMesh(malha, tex)); h.g.updateMatrixWorld(true); m.scale.multiplyScalar(tam / maior(m)); m.visible = false; return m; };
+  MARTELO = mao(H, 'Bip01_Prop1', 'w_hammer', 'hammer', .34); TABUA_MAO = mao(H, 'Bip01_Prop2', 'plank', 'plank', 1.05); TABUA_MAO.rotateX(Math.PI / 2);
+  MACARICO = mao(HS, 'Bip01_Prop1', 'w_blowtorch', 'blowtorch', .36); HASTE_MAO = mao(HS, 'Bip01_Prop2', 'steelrod', 'steelrod', .9); CHAPA_MAO = mao(HS, 'Bip01_Prop2', 'metalsheet', 'metalsheet', .9);
   // objeto do jogo apoiado pela base: maior lado em metros reais
   const novo = (n, m) => { const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n), g = new THREE.Group(); g.add(it);
     g.updateMatrixWorld(true); cx.setFromObject(it).getSize(v); it.scale.multiplyScalar(m / Math.max(v.x, v.y, v.z, .001));
@@ -46,13 +46,24 @@ window.__TILES.push((async () => {
   CS.G.updateMatrixWorld(true); TAMPO = cx.setFromObject(MESA).max.y;
   const em = (nome, n, m, i, j, ry = 0, y = TAMPO) => { const g = novo(n, m), p = P(i, j); g.position.set(p.x, y, p.z); g.rotation.y = ry; g.visible = false; ITENS[nome] = g; };
   em('pregos', 'nails', .16, 1.82, .2, .5); em('caixa', 'nailsbox', .16, 2.02, -.12, .3); em('marreta', 'clubhammer', .32, 2.22, .22, 1.2); em('martelo2', 'hammerforged', .32, 1.78, -.14, 2.1);
-  em('haste1', 'steelrod', .7, 2.05, .06, 1.35); em('haste2', 'steelrod', .7, 2.1, .18, 1.45); em('haste3', 'steelrod', .7, 1.95, -.06, 1.25);
-  em('lampiao', 'lantern_hurricane', .34, 2.3, -.2); em('macarico', 'blowtorch', .28, 1.9, .05, .8);
+  em('haste1', 'steelrod', .9, 2.05, .06, 1.35); em('haste2', 'steelrod', .9, 2.1, .18, 1.45); em('haste3', 'steelrod', .9, 1.95, -.06, 1.25);
+  em('lampiao', 'lantern_hurricane', .28, 2.3, -.2); em('macarico', 'blowtorch', .28, 1.9, .05, .8);
   em('quebrada', 'plank_broken', .8, .35, .45, .5, .03);
   ITENS.macarico.rotation.z = Math.PI / 2; ITENS.macarico.position.y += .04;
   CS.G.updateMatrixWorld(true); sombras(CS.G);
   [CS.G, H.g, HS.g, ...ZS.map(z => z.g), ...Object.values(ITENS)].forEach(o => umaLuz(o));
 })());
+
+// ---------- tamanho real (maior lado da malha, em metros) ----------
+const maior = o => { let M = 0; o.updateMatrixWorld(true); o.traverse(m => { if (!m.isMesh) return; m.geometry.computeBoundingBox(); const g = m.geometry.boundingBox.getSize(new THREE.Vector3()), e = new THREE.Vector3().setFromMatrixScale(m.matrixWorld); M = Math.max(M, g.x * e.x, g.y * e.y, g.z * e.z); }); return M; };
+// itens soltos da casa (casaDentro): escala real só neste episódio, com a base no mesmo lugar; o que está no chão assenta. Carregam depois: conferir a cada quadro
+const CASA_TAM = { waterbottle: .24, beerbottle: .25, book_coffeetable: .3, tincanempty: .11 };
+const FORA = ['carddeck', 'cigpack', 'cigarette2'];   // em cima da mesa de sprite (sem tampo medido): liam soltos no ar
+const acerta = () => CS.G.traverse(o => { const n = o.userData.item; if (!n || o.userData.acertado) return; o.userData.acertado = true;
+  if (FORA.includes(n)) { o.visible = false; return; } const m = CASA_TAM[n]; if (!m) return;
+  o.parent.updateMatrixWorld(true); const a = new THREE.Box3().setFromObject(o); o.scale.multiplyScalar(m / maior(o)); o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o);
+  const d = new THREE.Vector3((a.min.x + a.max.x - b.min.x - b.max.x) / 2, (a.min.y < .1 ? .015 : a.min.y) - b.min.y, (a.min.z + a.max.z - b.min.z - b.max.z) / 2);
+  o.position.add(d.applyQuaternion(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert())); });
 
 // ---------- personagem ----------
 const CAMV = Math.PI / 4;
@@ -133,4 +144,4 @@ const TOMADAS = [
     voo(c, lf, [[0, JAN(JA), 5.8, 1], [m, JAN(JA), 6.0, 1], [len, SALA, 12.5]]); },
 ];
 run(TOMADAS.map(fn => (lf, f, len, c) => { limpa(); if (!H) return; LUZ.hora(17.6); LUZ.PL.intensity = 5; if (ITENS.lampiao) LUZ.PL.position.set(ITENS.lampiao.position.x, TAMPO + .5, ITENS.lampiao.position.z + .3);
-  CASA.atualizar?.(f); CS.G.visible = true; fn(lf, f, len, c); }));
+  CASA.atualizar?.(f); acerta(); CS.G.visible = true; fn(lf, f, len, c); }));
