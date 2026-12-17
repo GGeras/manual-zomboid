@@ -22,6 +22,13 @@ Antes do primeiro código, escrever no roteiro uma linha por tomada com as 5 col
 
 Sem nenhum canto repetido por mais de 2 tomadas seguidas sem mudança visível (hora, enquadramento, objetos).
 
+## Regras de cena (Bruno, 16/12, EP55)
+- **Tempo passando = luz do cenário + posição do sol juntas** (sempre): cor do chão, céu, sol, altura e sombra mudam com a hora do jogo; fonte de luz (lampião) acende quando escurece. Nunca só trocar o filtro.
+- **Construção não é item:** gancho e afins aparecem como obra no lugar (fantasma verde, personagem martelando colado na peça com a animação "Build" do jogo, peça se firmando), não montados em bancada.
+- **Chão ao ar livre:** terra, capim e folhas; sem piso de madeira encostado na terra.
+- **Arma na mão:** usar a malha de mão do jogo (`media/models_X/weapons`), nunca o modelo do item caído.
+- **Boné/chapéu:** usar o cabelo "de chapéu" do jogo (`hairStyles.xml`).
+
 ## 1. Luz — dirige o olhar e dá contraste
 A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. Ela existe para **mostrar onde olhar**. Cena com tudo na mesma claridade é erro, mesmo que esteja "bonita".
 
