@@ -265,7 +265,10 @@ Regra do jogo: maior lado = malha × `Lcl Scaling` do FBX × `scale` do model ×
 | saco de composto | 60 cm | 50 cm |
 | pá e regador na mão | 51 e 89 cm | iguais (já eram os do jogo) |
 
-Os objetos que vêm do mapa `horta` usam o tamanho do catálogo (fator estimado), menor que o do jogo: não mudei.
+Os objetos 3D do mapa `horta` (potes, tábua, lampião, sacos, cestos, tigelas etc.) também passaram ao tamanho do jogo: o do catálogo vem 1,4 a 4 vezes menor. Ferramentas do mapa já estavam certas. O mato voltou ao tamanho do sprite do jogo.
+
+## Duração dos takes (17/12)
+A última informação de cada modal fica ~2 s na tela antes do corte. Alongados: T0, T1, T2, T3, T4, T6, T8 e T9 (vídeo: 51,7 → 56,8 s de fala).
 
 ## O que ficou fraco (quadros contra a tabela)
 | tomada | fraco |

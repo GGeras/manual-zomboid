@@ -30,6 +30,11 @@ cena.objetos = cena.objetos.filter(o => !/^(personagem|zumbi)\./.test(o.item)
   && !(o.item === 'movel.carpentry_02_54') && !(o.item === 'movel.fixtures_counters_01_13' && (o.x === 9 || o.x === 10)));
 for (const [it, x, z, nx, nz] of MUDA_BICHO) { const o = cena.objetos.find(o => o.item === it && perto(o, x, z)); if (o) { o.x = nx; o.z = nz; } }
 const SB = await montarSandbox(cena, CAT, { x: 500, z: 500 }), C = SB.C;
+// objetos do mapa no tamanho do jogo (R5): o lote do catálogo vem menor; maior lado do jogo = assets/pz/tamanho_jogo.json (pipeline/pz/tamanho_jogo.py)
+const TAM = await ler('./assets/pz/tamanho_jogo.json');
+const lado = m => Math.max(...[0, 1, 2].map(i => { let a = 1e9, b = -1e9; for (let j = i; j < m.pos.length; j += 3) { a = Math.min(a, m.pos[j]); b = Math.max(b, m.pos[j]); } return b - a; }));
+for (const o of cena.objetos) { const c = CAT[o.item]?.cena, t = TAM[o.item.slice(7)], m = c?.como === 'malha' && PZ.MODELS.mesh[c.malha];
+  if (o.item.startsWith('objeto.') && t && m) C.G.children.filter(g => g.userData.uid === o.uid).forEach(g => g.scale.multiplyScalar(t / lado(m))); }
 const P = (i, j) => ({ x: 500.5 + i, z: 500.5 + j });   // ladrilho (i, j) do mapa no mundo
 C.chao(PISOS.grama, 0, -8, 24, -1);   // grama além da borda norte: sem canto preto na cozinha
 
@@ -43,14 +48,11 @@ for (const x of XS) {
 }
 const MATO = novaPeca(() => C.placa('d_plants_1_17', 23.05, LINHA - .1, { fz: .34 }));
 const ve = (ms, v) => ms.forEach(m => { m.visible = v; });
-MATO.forEach(m => m.scale.setScalar(.5));   // um tufo no quadrado, sem tapar as mãos
 // bancada de mudas em 3D ao lado do canteiro (coisa em cima de móvel: móvel 3D) e balcão 3D da cozinha
 const BANCADA = [27, 28].map(i => C.obj('carpentry_02_54', i, 26, { m3d: true }));
 const BALCAO = [9, 10].map(i => C.obj('fixtures_counters_01_13', i, 2, { m3d: true }))[1];
 
 // ---------- elenco e itens ----------
-// tamanho do jogo (maior lado, m): malha do FBX × Lcl Scaling dela × scale do model × 1,94 (a escala do personagem). Nunca a olho.
-const TAM = { potato_ground: .228, potato_groundrotten: .228, gardenbasket_ground: .503, bucket_ground: .344, wateringcanground: .919, compostbag: .505 };
 const LUZ = luzDoDia();
 const cx = new THREE.Box3();
 let H = null, BATATA = null, PAZINHA = null, REGADOR = null, TOPO = .75, TAMPO = .8;
@@ -161,7 +163,7 @@ const TOMADAS = [
     const n9 = w('nove'), n = lf < w('três') ? 0 : lf < w('Planta') ? 3 : Math.min(9, 4 + Math.floor((lf - w('Planta')) / Math.max(1, (n9 - w('Planta')) / 5))); cesta(n);
     const p = P(22.25, 27.75);
     if (lf < n9 + 4) ele(p, face(p.x, p.z, OBRA.cesta.position.x, OBRA.cesta.position.z), 's_lootlow', f * .8, { batata: true }); else atua(lf, f, p, CAMV, [[n9 + 4, 's_emoteclap']], { batata: true });
-    voo(c, lf, [[0, P(22.5, 27.55), 4.6, 1], [n9, P(22.5, 27.55), 5, 1], [len, P(24, 26.5), 9]]); },
+    voo(c, lf, [[0, P(22.5, 27.55), 4.6, 1], [n9, P(22.5, 27.55), 5, 1], [len, P(23.3, 26.7), 9]]); },
   // T9 estoque: três cruas no balcão da cozinha da própria casa
   (lf, f, len, c) => { const w = x => na(9, x, len); hora(17, 1); canteiro('maduro'); const p = P(9.15, 2.95);
     const poe = [len * .12, len * .28, len * .44]; NO_BALCAO.forEach((g, i) => { g.visible = lf >= poe[i]; });
