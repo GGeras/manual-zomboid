@@ -61,6 +61,14 @@ const SC = {
   'bases01': () => { const [x, z] = A(0, 0); const ax = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_axe', 'fireaxe')); ax.visible = true;
     pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idlebat', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
     fit([S], .82); },
+  // 55 Abate: o relógio do corpo (B42.22) — faca de caça na mão, o cervo morto do jogo no chão ao lado, olhando para ele
+  '55': () => { const [x, z] = A(0, 0);
+    const fk = PZ.attach(S, 'Bip01_Prop1', PZ.propMesh('w_knife', 'huntingknife')); fk.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const cv = PZ.animalPZ('A_deer', 1.94 * .65); scene.add(cv); cv.position.set(x + 1.75, 0, z - .7); cv.rotation.y = +(q.get('dy') ?? -.8);
+    PZ.animalClip(cv, 'deer_dead', 1, false); cv.updateMatrixWorld(true); cv.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); });
+    cv.position.y -= new THREE.Box3().setFromObject(cv, true).min.y;
+    fit([S, cv], .9); },
   // 52 Armadilha (B42.22) — agachado pondo a isca na Armadilha de Caixa (malha do jogo), o coelho do jogo ao lado esperando ele sair
   '52': async () => { const [x, z] = A(0, 0);
     const IDX = (await import('./assets/pz/itens/_index.js')).default; await PZ.addModelos((await import('./assets/pz/itens/' + IDX.trapbox.cat + '.js')).default);

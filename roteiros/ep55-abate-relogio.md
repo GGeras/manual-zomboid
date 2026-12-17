@@ -2,7 +2,7 @@
 ep: 55
 tema: Abate: o relógio do corpo
 responsavel: bruno
-status: rascunho
+status: aprovado
 nicho: Abate e esquartejar
 build: B42.22
 fatos: [aba-faca, aba-tempo, aba-tempo-metade, aba-atropelado, aba-gancho-quem, aba-gancho-fator, aba-gancho-receita]
