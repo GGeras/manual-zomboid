@@ -11,7 +11,7 @@ import { cx } from '@/lib/util'
 import { Avatar } from '../avatar'
 import { Soco } from '../icones'
 import { Denunciar, Tempo } from '../comunidade/pecas'
-import { SeloDia1 } from '../comunidade/selo-dia1'
+import { TagsAutor } from '../comunidade/tags-autor'
 import { Reacoes } from '../comunidade/reacoes'
 
 const EntrarModal = dynamic(() => import('../entrar-modal').then((m) => m.EntrarModal), { ssr: false })
@@ -109,7 +109,7 @@ function Comentario({ c, slug, nivel2 = false }: { c: ComentarioTier; slug: stri
         <div className="rounded-2xl rounded-tl-md bg-chao px-3.5 py-2.5">
           <p className="flex flex-wrap items-center gap-x-2 text-[.8rem]">
             <Link href={`/comunidade/u/${c.autor.usuario}`} className="font-bold text-osso hover:underline">{c.autor.usuario}</Link>
-            <SeloDia1 n={c.autor.pioneiro} />
+            <TagsAutor usuario={c.autor.usuario} n={c.autor.pioneiro} />
             {c.autor.papel !== 'usuario' && <span className="rounded bg-vivo/15 px-1 font-mono text-[.7rem] font-extrabold uppercase text-vivo">{c.autor.papel === 'admin' ? 'canal' : 'mod'}</span>}
           </p>
           <p className="mt-0.5 whitespace-pre-line break-words text-[.95rem] leading-relaxed text-osso-2">{c.corpo}</p>

@@ -4,6 +4,7 @@ import { CartaoTopico } from '@/componentes/comunidade/cartao-topico'
 import { MinhaConta, Selos } from '@/componentes/comunidade/minha-conta'
 import { AvaliacaoSobrevivente } from '@/componentes/comunidade/perfil-social'
 import { Recados } from '@/componentes/comunidade/recados'
+import { VisitasPerfil } from '@/componentes/comunidade/visitas'
 import { notFound } from 'next/navigation'
 import { PreferenciaVoto } from '@/componentes/tierlist/preferencia'
 import { comunidade } from '@/lib/comunidade/dados'
@@ -35,6 +36,7 @@ export default async function PerfilPagina({ params }: { params: Promise<{ usuar
           <Selos selos={selosDe(numeros)} />
         </div>
       </header>
+      <VisitasPerfil usuario={p.usuario} />
       <AvaliacaoSobrevivente usuario={p.usuario} />
       <Recados usuario={p.usuario} />
       <MinhaConta usuario={p.usuario} />

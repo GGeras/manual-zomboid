@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { comunidadeAtiva } from '@/config/publico'
 import { mudar, sairLocal, useConta } from '@/lib/comunidade/local'
 import { EscolherFoto } from './perfil-social'
+import { EscolherTags } from './escolher-tags'
 import { SeloDia1 } from './selo-dia1'
 
 const real = () => import('@/lib/comunidade/cliente-real')
@@ -61,6 +62,7 @@ export function MinhaConta({ usuario }: { usuario: string }) {
           <p aria-live="polite" className="text-sm text-vivo">{msg}</p>
         </div>
       </form>
+      <EscolherTags usuario={usuario} />
       <details className="mt-6 rounded-xl border border-sangue/25 bg-sangue/[.03] p-4" open={apagando} onToggle={(e) => setApagando((e.target as HTMLDetailsElement).open)}>
         <summary className="cursor-pointer text-sm font-bold text-sangue">Apagar minha conta</summary>
         <p className="mt-2 text-sm text-osso-2">Apaga seu login, perfil, votos e avisos. Seus tópicos e respostas ficam, mas sem seu nome (“[conta apagada]”). Não tem volta.</p>
