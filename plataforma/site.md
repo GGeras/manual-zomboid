@@ -110,6 +110,7 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 | **Quem votou** | só para quem está logado: nomes por tier + "N votos anônimos". Voto anônimo nunca expõe o usuário (nem no banco: a tabela só mostra os próprios votos) |
 | **Comentários** | estilo rede social: comentar, responder (2 níveis), Brabo 👊 |
 | **Sugestões** | qualquer pessoa sugere uma tierlist nova (título + 2 a 30 itens). A sugestão também é votada (tiers + Brabo). Selo "da comunidade, não verificada pelo canal". As mais apoiadas viram oficiais (nomes conferidos antes) |
+| **Placar sempre atual** (17/12) | lista e página da tierlist são lidas na hora (`force-dynamic`). Não voltar para `revalidate`: o cache do OpenNext é só leitura (static-assets, sem R2) e a página ficava presa no último deploy |
 | **Banco** | `site/supabase/migrations/20261125000000_tierlists.sql` (tabelas, RLS, views `tierlist_placar` e `tierlist_votantes`, funções de voto) + `20261214160000_tierlists_v2.sql` (listas oficiais atuais; manter igual a `site/src/lib/tierlist/oficiais.ts`) |
 
 ### v2 (etapa S5) — feita em 14/12 (código + banco)
