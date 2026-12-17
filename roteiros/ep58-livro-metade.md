@@ -10,7 +10,7 @@ luz: noite de chuva dentro de casa (vela e lampião), um amanhecer e um fim de t
 acao: ler sentado (animacao.s_read) e pôr em prática no martelo (animacao.s_hammer)
 destaque: nível A em T0 (30% lido = nada) e T3 (a marca dos 40%)
 variacoes: movel.furniture_shelving_01_19, movel.furniture_shelving_01_44, objeto.candleground, objeto.lantern_hurricane
-tomadas: aguardando
+tomadas: aprovadas 17/12 (Bruno)
 ---
 
 # EP58 — 30% lido é nada · ROTEIRO v1

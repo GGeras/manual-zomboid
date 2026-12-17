@@ -10,7 +10,7 @@ luz: um dia inteiro no quintal (névoa de manhã → sol alto → fim de tarde) 
 acao: jogar o podre na composteira (animacao.s_lootlow) e tirar o composto com o saco
 destaque: nível A em T0 (2 minhocas + 1 podre) e T10 (composto × fertilizante)
 variacoes: objeto.tomato_groundrotten, objeto.potato_groundrotten, objeto.cabbage_groundrotten, animal.pig-largeblack
-tomadas: aguardando
+tomadas: aprovadas 17/12 (Bruno)
 ---
 
 # EP56 — Podre vira minhoca · ROTEIRO v1

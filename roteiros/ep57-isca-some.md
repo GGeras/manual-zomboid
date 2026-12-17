@@ -10,7 +10,7 @@ luz: uma ronda só, da noite ao amanhecer (lampião → azul → dourada); lua, 
 acao: percorrer a linha de armadilhas: agachar, conferir e repor a isca (animacao.s_lootlow / s_forage)
 destaque: nível A em T0 (7 em 10) e T3 (ranking das cinco armadilhas)
 variacoes: animal.rabbit-cottontail, animal.raccoon, animal.rat-white, animal.mouse
-tomadas: aguardando
+tomadas: aprovadas 17/12 (Bruno)
 ---
 
 # EP57 — A isca some · ROTEIRO v1
