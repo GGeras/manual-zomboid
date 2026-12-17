@@ -277,6 +277,10 @@ GRUPOS.append(dict(nome="CAÇA", cor="#FF6F61", fundo=("#160806", "#3c140e"), ep
     dict(ep="52", l1="PERTO DE CASA", l2="NÃO PEGA", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_TrapBox", 170, -8, "tl", None), ("ic", "Item_Carrots", 150, 10, "tr", None),
               ("chip", "80 QUADRADOS", 76, 6, "br", None)]),
+    # EP54 (centro, 2º): virada do roteiro (barr-tabuas-soma × barr-resistencia); chip = os dois valores
+    dict(ep="54", l1="4 TÁBUAS", l2="MAIS QUE BARRA", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Plank", 170, -8, "tl", None), ("ic", "Item_MetalBar", 150, 10, "tr", None),
+              ("chip", "4.000", 90, -6, "bl", None)]),
 ]))
 # EP55–57: PRAZO (proposta 17/12, aguarda ok). EP55 Abate: direita (1º publicado). Gancho = 1ª fala (aba-tempo-metade); chip = as 26 horas
 GRUPOS.append(dict(nome="PRAZO", cor="#E86BB5", fundo=("#160611", "#3b1030"), eps=[

@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · bruno (Claude) · EP54 FINAL: voz real do ElevenLabs (42,8 s) com as pausas do `ep.json` (48,95 s; `audio/n54.tempos.txt`, original em `audio/n54_elevenlabs_original.mp3`); capa v5 EP54 (cena 54 em capa3d.js); roteiro `aprovado` a pedido do Bruno. Falta o ok do Jose para os números na tela e o cenário.
 - 2026-12-17 · bruno (Claude) · EP54: tábua apoiada na mão com o braço dobrado; resumo de vida das barricadas em cartão maior, todas com número, e ~2 s a mais na tela.
 - 2026-12-17 · bruno (Claude) · EP54: lampião aceso (malha e textura de aceso do jogo, vidro brilhando, halo, luz quente no tampo); fim de tarde um pouco mais tarde.
 - 2026-12-17 · bruno (Claude) · EP54: lampião centralizado na mesa (itens reposicionados dentro do tampo); modais reescritas com custo-benefício e praticidade da barricada de tábuas.

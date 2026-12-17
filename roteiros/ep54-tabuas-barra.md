@@ -2,7 +2,7 @@
 ep: 54
 tema: Barricada: qual segura mais e quanto custa
 responsavel: bruno
-status: rascunho
+status: aprovado
 nicho: Interior da casa
 build: B42.22
 fatos: [barr-ferr, barr-custo-tabua, barr-resistencia, barr-tabuas-soma, barr-vida, barr-custo-metal, barr-visao, barr-barras-visao]
