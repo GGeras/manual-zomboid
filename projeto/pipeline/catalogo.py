@@ -453,7 +453,8 @@ def inventario():
     UTIL = {'camOn', 'rota', 'VEL', 'PISO',  # ajudantes, não são elementos visuais
             'ARBUSTO_FRUTA', 'animalParado', 'borda', 'enfeita',
             'cochoCheio', 'porteiraFerro', 'PECAS_JOGO', 'pecaDoJogo',   # 15/12: viram objeto.cocho_comida, cocho_agua, porteira_ferro e as peças de PECAS_JOGO (abaixo)
-            'arvore3d', 'arbusto3d', 'arbustoFruta3d'}  # 14/12: a versão 3D entra no hash do item (arvore, ARBUSTO, arbustoFruta), não é item próprio
+            'arvore3d', 'arbusto3d', 'arbustoFruta3d',  # 14/12: a versão 3D entra no hash do item (arvore, ARBUSTO, arbustoFruta), não é item próprio
+            'fecharCercas', 'umaLuz', 'sombras', 'DIA_DO_JOGO', 'luzDoDia'}   # 17/12: cerca fechada e luz única (ajustes de cena, não elementos)
             # 10/12: auxiliares dos lugares (lista de arbustos, animal parado, mato de borda, enfeite), não cenários
     # revisão 07/12 (Jose: "apagar cenário/elemento, ruído"): saem do catálogo; o código fica (episódios publicados usam)
     RUIDO = {'casaFora', 'centro', 'cercado', 'condominio', 'praca', 'quarto', 'sobrado'}
