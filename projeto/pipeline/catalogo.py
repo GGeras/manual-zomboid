@@ -481,7 +481,7 @@ def inventario():
         add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, n + bloco(cen, 'cochoCheio') + em3d(n), [], 'imagem')
 
     for n, nome in PECAS_JOGO.items():   # peças do jogo que são só desenho no mapa (15/12)
-        add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, next(l for l in cen.split('PECAS_JOGO = {')[1].splitlines() if n + ': [' in l) + bloco(cen, 'pecaDoJogo') + em3d(n) + ('grupo: Animais/Fazenda' if n == 'abrigo_animal' else ''), [], 'imagem')
+        add('objeto.' + n, nome, 'objeto', 'cenarios.js#' + n, next(l for l in cen.split('PECAS_JOGO = {')[1].splitlines() if n + ': [' in l or (n.startswith('faixa_rua_') and 'faixa_rua_' in l)) + (n if n.startswith('faixa_rua_') else '') + bloco(cen, 'pecaDoJogo') + em3d(n) + ('grupo: Animais/Fazenda' if n == 'abrigo_animal' else ''), [], 'imagem')
     add('objeto.porteira_ferro', 'Porteira de ferro fechada (2 ladrilhos)', 'objeto', 'cenarios.js#porteira_ferro', bloco(cen, 'porteiraFerro') + metodo(ler('tiles.js'), 'face'), [], 'imagem')
 
     # lugares montados na Sandbox (assets/sandbox/<fn>.cena.json, 12/12): mapa na aba Mapas pelo montarSandbox (cena.js), como no vídeo
@@ -673,7 +673,9 @@ def inventario():
 GRUPO_CENA = {'d_generic_1', 'd_floorleaves_1', 'd_streetcracks_1', 'd_trash_1', 'trash_01', 'vegetation_farm_01', 'overlay_grime_floor_01', 'blood_floor'}
 PECAS_JOGO = {'galinheiro': 'Galinheiro do jogo (2×2, porta aberta)', 'abrigo_animal': 'Abrigo de animal', 'fogueira': 'Fogueira acesa', 'lenha_empilhada': 'Lenha empilhada',
               'placa_pare': 'Placa Pare', 'placa_curva': 'Placa de curva', 'poste_rua': 'Poste de rua', 'caixa_correio': 'Caixa de correio de casa', 'caixa_correio_azul': 'Caixa de correio da rua',
-              'hidrante': 'Hidrante', 'cone_transito': 'Cone de trânsito', 'barril_transito': 'Barril de trânsito', 'barreira_concreto': 'Barreira de concreto', 'bueiro': 'Bueiro', 'faixa_rua': 'Faixa pintada na rua'}
+              'hidrante': 'Hidrante', 'cone_transito': 'Cone de trânsito', 'barril_transito': 'Barril de trânsito', 'barreira_concreto': 'Barreira de concreto', 'bueiro': 'Bueiro',
+              **{'faixa_rua_%d' % (k + 1): 'Faixa pintada na rua: %s' % t for k, t in enumerate(('amarela em x (1)', 'amarela em x (2)', 'branca em x', 'branca em z, vaga (1)',
+                                                                                              'branca em z, vaga (2)', 'branca grossa em x (1)', 'branca grossa em x (2)'))}}   # 17/12: 1 item por pintura
 CODIGO = {'objeto.arvore', 'objeto.ARBUSTO', 'objeto.arbustoFruta', 'objeto.collector', 'objeto.bottle', 'objeto.itPlanks', 'objeto.itBags', 'objeto.cocho_comida', 'objeto.cocho_agua', 'objeto.porteira_ferro'} | {'objeto.' + n for n in PECAS_JOGO}
 
 
@@ -731,14 +733,17 @@ def cenas(itens):
                 c['partes'], c['base'] = partes
                 if it['nome'].startswith('Porta'):   # portão de garagem e de cerca: plano contínuo na borda (cena.js), sem costura
                     c['porta'] = 1
-        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#arvores.'):   # árvore do jogo por espécie (vegetacao.js)
-            c = {'como': 'codigo', 'peca': 'arvore_' + arq.split('.')[-1], 'em': tudo}
-        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#plantio.'):   # cultura da horta: placa cruzada (planta d3), estado/estágio no objeto
-            c = {'como': 'codigo', 'peca': 'plantio_' + arq.split('.')[-1], 'em': tudo}
-        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#grupos.') and arq.split('.')[-1] in veg3d:   # folhas em pé: 1 desenho do tileset, como o arbusto3d
-            c = {'como': 'codigo', 'peca': 'veg_' + arq.split('.')[-1], 'em': tudo}
-        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#grupos.') and nome in GRUPO_CENA:   # no chão: folhas, pedras, rachadura, lixo, feno (15/12, Jose)
-            c = {'como': 'codigo', 'peca': 'grupo_' + nome, 'em': tudo}
+        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#arvores.'):   # árvore do jogo por espécie e tamanho, ou o toco (vegetacao.js)
+            c = {'como': 'codigo', 'peca': nome, 'em': tudo}
+        elif cat == 'vegetacao' and arq.startswith('assets/tiles/vegetacao.js#plantio.'):   # cultura e estágio da horta: placa cruzada (planta d3), estado no objeto (anim)
+            cul, k = arq.split('#plantio.')[1].split('.')
+            c = {'como': 'codigo', 'peca': 'plantio_' + cul, 'sprite': VEG_DADOS()['plantio'][cul]['estados']['saudavel'][int(k) - 1], 'em': tudo}
+        elif arq.startswith('assets/tiles/vegetacao.js#grupos.') and arq.split('#grupos.')[1].split('.')[0] in veg3d:   # folha em pé: 1 desenho do tileset, como o arbusto3d
+            g, spr = arq.split('#grupos.')[1].split('.', 1)
+            c = {'como': 'codigo', 'peca': 'veg_' + g, 'sprite': spr, 'em': tudo}
+        elif arq.startswith('assets/tiles/vegetacao.js#grupos.') and arq.split('#grupos.')[1].split('.')[0] in GRUPO_CENA:   # no chão: folhas, pedras, rachadura, lixo, feno (15/12, Jose)
+            g, spr = arq.split('#grupos.')[1].split('.', 1)
+            c = {'como': 'codigo', 'peca': 'grupo_' + g, 'sprite': spr, 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#') and not re.match(r'[MF]_', nome):   # roupa, corpo e cabelo só no boneco
             c = {'como': 'malha', 'arq': 'models', 'malha': nome, 'tex': tex.get(nome, nome), 'em': tudo}
         elif cat == 'modelo' and arq.startswith('assets/pz/models.js#'):   # roupa, mochila e cabelo: soltos, na pose de repouso
@@ -784,40 +789,79 @@ def cenas(itens):
             it['cena'] = c
 
 
+_VEG = None
+
+
+def VEG_DADOS():
+    """assets/tiles/vegetacao.js (plantio, árvores, grupos), lido uma vez."""
+    global _VEG
+    if _VEG is None:
+        src = ler('assets/tiles/vegetacao.js')
+        _VEG = json.loads(src[src.index('{'):src.rindex('}') + 1])
+    return _VEG
+
+
+# tamanhos da árvore (vegetacao.js TAM): chave -> (tileset, rótulo)
+TAM_ARVORE = (('muda', '', 'muda'), ('normal', '', 'normal'), ('jumbo', 'JUMBO', 'JUMBO'), ('xl', 'JUMBOXL', 'XL'), ('xxl', 'JUMBOXXL', 'XXL'))
+ESTADOS_PLANTIO = ('saudavel', 'doente', 'morrendo', 'morto', 'pisoteado')
+id_desenho = lambda n: re.sub(r'\W', '_', n)   # vegetacao.js idDesenho: trash&junk_01_0 -> trash_junk_01_0
+
+
 def vegetacao(add):
     """Vegetação e chão do jogo (regra 14): sprites ORIGINAIS dos .pack, lista gerada do código do jogo por pipeline/pz/add_vegetacao.py
-    (assets/tiles/vegetacao.js). Um item por cultura do plantio, por espécie de árvore e por tileset (arbustos, jardinagem, secagem,
-    detritos, lixo, sujeira, sangue). Hash = lista do item + oid de cada PNG (o mesmo com ou sem LFS baixado) + código da prévia (vegetacao.js)."""
+    (assets/tiles/vegetacao.js). 17/12 (Bruno: "cada elemento deve ser 1 item"): um item por espécie e tamanho de árvore
+    (arvore_<esp>_<tam>), por toco da espécie (toco_<esp>_<k>), por cultura e estágio do plantio (plantio_<cultura>_<estágio>; o estado
+    fica no objeto) e por desenho dos tilesets (id = nome do sprite; arbustos, jardinagem, secagem, detritos, lixo, sujeira, sangue).
+    Hash = desenhos do item + oid de cada PNG (o mesmo com ou sem LFS baixado) + código da prévia (vegetacao.js)."""
     if not os.path.exists(os.path.join(PROJ, 'assets', 'tiles', 'vegetacao.js')):
         return
-    VEG3D = set(re.findall(r"'(\w+)'", (re.search(r'VEG3D = new Set\(\[(.*?)\]\)', ler('vegetacao.js')) or [None, ''])[1]))
-    src = ler('assets/tiles/vegetacao.js'); V = json.loads(src[src.index('{'):src.rindex('}') + 1]); vj = ler('vegetacao.js')
-    cod = lambda *ns: ''.join(bloco(vj, n) or '' for n in ('LX', 'chao', 'camera', 'PISOS', 'base', 'esconde') + ns)
+    V, vj = VEG_DADOS(), ler('vegetacao.js')
+    meta = ler('assets/tiles/meta.js'); tem = lambda n: ('"%s":' % n) in meta
+    VEG3D = set(re.findall(r"'(\w+)'", (re.search(r'VEG3D = new Set\(\[(.*?)\]\)', vj) or [None, ''])[1]))
+    cod = lambda *ns: ''.join(bloco(vj, n) or '' for n in ('LX', 'chao', 'camera', 'PISOS', 'base', 'esconde', 'caixa', 'enquadra') + ns)
+    cruz = cod('cruzadas', 'gira') + metodo(ler('tiles.js'), 'cruzada')
     # grupos com peças em 3D (16/12): o hash leva o código do 3D e os moldes de moveis3d.py
     G3D = set(re.findall(r"'(\w+)'", re.search(r'const G3D = new Set\(\[(.*?)\]\)', vj).group(1)))
-    tres = cod('FENO', 'veg3d', 'previa3d') + metodo(ler('tiles.js'), 'peca3d') + ler('pipeline/pz/moveis3d.py').split('# ---------- arbustos grandes e tocos')[1].split('def _alinhar')[0]
+    tres = cod('FENO', 'veg3d') + metodo(ler('tiles.js'), 'peca3d') + ler('pipeline/pz/moveis3d.py').split('# ---------- arbustos grandes e tocos')[1].split('def _alinhar')[0]
     oid = lambda ns: ''.join(lfs(os.path.join(PROJ, 'assets', 'tiles', n + '.png'))[0] for n in ns)
     lista = lambda d: json.dumps(d, sort_keys=True, ensure_ascii=False)
-    ts = lambda ns: sorted({re.sub(r'_?\d+$', '', n) for n in ns})
-    uso_ts = lambda ns: usos(r"""['"](%s)_?\d+['"]""" % '|'.join(re.escape(t) for t in ts(ns)))
+    nome_est = {'saudavel': 'saudável', 'doente': 'doente', 'morrendo': 'morrendo', 'morto': 'morta', 'pisoteado': 'pisoteada'}
     for c, v in V['plantio'].items():
-        sp = [n for l in v['estados'].values() for n in l]
-        add('vegetacao.plantio_' + c, 'Plantio: %s (%s)' % (v['nome'], c), 'vegetacao', 'assets/tiles/vegetacao.js#plantio.' + c,
-            lista(v) + oid(sp) + cod('EST', 'planta', 'previaPlantio', 'cruzadas', 'gira') + metodo(ler('tiles.js'), 'cruzada'), usos(r"""planta\([^)]*['"]%s['"]""" % c), 'video',
-            "planta(C, i, j, '%s', estado, estágio)  # estados: saudavel, doente, morrendo, morto, pisoteado; %d estágios (farming_vegetableconf)" % (c, len(v['estados']['saudavel'])))
+        uso = usos(r"""planta\([^)]*['"]%s['"]""" % c)
+        n = len(v['estados']['saudavel'])
+        for k in range(n):
+            sp = [v['estados'][e][k] for e in ESTADOS_PLANTIO if k < len(v['estados'].get(e, []))]
+            add('vegetacao.plantio_%s_%d' % (c, k + 1), 'Plantio: %s (%s), estágio %d de %d' % (v['nome'], c, k + 1, n), 'vegetacao', 'assets/tiles/vegetacao.js#plantio.%s.%d' % (c, k + 1),
+                lista(sp) + oid(sp) + cod('EST', 'planta', 'previaPlantio') + cruz, uso, 'video',
+                "planta(C, i, j, '%s', estado, %d)  # estado no objeto (anim = sprite): %s" % (c, k, ', '.join(nome_est[e] for e in ESTADOS_PLANTIO)))
     for e, v in V['arvores'].items():
-        sp = [n for l in v['sprites'].values() for n in l]
-        add('vegetacao.arvore_' + e, 'Árvore do jogo: %s (e_%s)%s' % (v['nome'], e, ' — sempre-verde' if v['sempreVerde'] else ''), 'vegetacao',
-            'assets/tiles/vegetacao.js#arvores.' + e, lista(v) + oid(sp) + cod('ESTACOES', 'TAM', 'spritesArvore', 'arvoreEspecie', 'toco', 'previaArvore', 'cruzadas', 'gira') + metodo(ler('tiles.js'), 'cruzada')
-            + (cod('caixas3d') + lfs(os.path.join(PROJ, 'assets', 'tiles', 'arvores3d', e + '.json'))[0] if e in ('redmaple', 'americanholly') else ''),   # árvore em caixas (CAIXAS)
-            usos(r"""arvoreEspecie\([^)]*['"]%s['"]""" % e), 'video',
-            "arvoreEspecie(C, i, j, '%s', { tam: 'muda|normal|jumbo|xl|xxl', est: '%s' })  # toco(C, i, j, '%s', { k, neve })"
-            % (e, 'verao|neve' if v['sempreVerde'] else 'primavera|verao|fimVerao|outono|inverno|neve', e))
+        uso = usos(r"""arvoreEspecie\([^)]*['"]%s['"]""" % e)
+        sv = ' — sempre-verde' if v['sempreVerde'] else ''
+        for tam, ts, rot in TAM_ARVORE:
+            sp = v['sprites'].get(ts) or []
+            if not sp or not tem('e_%s%s_1_%d' % (e, ts, 2 if tam == 'normal' else 0)):
+                continue
+            caixas = e in ('redmaple', 'americanholly') and tam in ('xl', 'xxl')   # árvore em caixas (CAIXAS)
+            add('vegetacao.arvore_%s_%s' % (e, tam), 'Árvore do jogo: %s (e_%s), %s%s' % (v['nome'], e, rot, sv), 'vegetacao', 'assets/tiles/vegetacao.js#arvores.%s_%s' % (e, tam),
+                lista([tam, sp]) + oid(sp) + cod('ESTACOES', 'TAM', 'spritesArvore', 'arvoreEspecie', 'previaArvore') + cruz
+                + (cod('caixas3d') + lfs(os.path.join(PROJ, 'assets', 'tiles', 'arvores3d', e + '.json'))[0] if caixas else ''),
+                uso, 'video', "arvoreEspecie(C, i, j, '%s', { tam: '%s', est: '%s' })" % (e, tam, 'verao|neve' if v['sempreVerde'] else 'primavera|verao|fimVerao|outono|inverno|neve'))
+        for k, (n, nv) in enumerate(((12, 13), (15, 16), (14, None))):
+            sp = ['e_%sJUMBOXL_1_%d' % (e, x) for x in (n, nv) if x is not None and tem('e_%sJUMBOXL_1_%d' % (e, x))]
+            if not sp or not sp[0].endswith('_%d' % n):
+                continue
+            add('vegetacao.toco_%s_%d' % (e, k + 1), 'Toco da árvore do jogo: %s (e_%s), desenho %d%s' % (v['nome'], e, k + 1, ', com neve' if len(sp) > 1 else ''), 'vegetacao',
+                'assets/tiles/vegetacao.js#arvores.%s_toco%d' % (e, k + 1), lista(sp) + oid(sp) + cod('toco', 'previaToco') + cruz, [], 'video',
+                "toco(C, i, j, '%s', { k: %d, neve })" % (e, k))
     for g, v in V['grupos'].items():
-        sp = [n for n, _ in v['sprites']]
         couro = g == 'crafted_skins_drying_01'   # 16/12 (Jose: não é vegetação): aba Objetos; o id continua vegetacao.*
-        add('vegetacao.' + g, v['nome'], 'objeto' if couro else 'vegetacao', 'assets/tiles/vegetacao.js#grupos.' + g, lista(v) + oid(sp) + cod('previaGrupo') + (cod('VEG3D', 'cruzadas', 'gira') + metodo(ler('tiles.js'), 'cruzada') if g in VEG3D else '') + (tres if g in G3D else '') + ('categoria: objeto' if couro else ''),
-            uso_ts(sp), 'video', "C.placa('<sprite>', i, j)  # %d sprites (%s)%s" % (len(sp), ', '.join(ts(sp)), ('; no jogo: ' + ', '.join(v['jogo'])) if v['jogo'] else ''))
+        extra = cod('previaDesenho', 'BLOCO') + (cod('VEG3D') + cruz if g in VEG3D else '') + (tres if g in G3D else '') + ('categoria: objeto' if couro else '')
+        for k, (n, tipo) in enumerate(v['sprites']):
+            if not tem(n):
+                continue
+            add('vegetacao.' + id_desenho(n), '%s: desenho %d (%s)' % (v['nome'], k + 1, n), 'objeto' if couro else 'vegetacao', 'assets/tiles/vegetacao.js#grupos.%s.%s' % (g, n),
+                lista([g, n, tipo]) + oid([n]) + extra, usos(citado(n)), 'video',
+                "C.placa('%s', i, j)  # %s%s" % (n, 'na parede' if tipo == 'parede' else 'desenho do tileset ' + g, ('; no jogo: ' + ', '.join(v['jogo'])) if v['jogo'] else ''))
 
 
 def lugares(itens, cen):

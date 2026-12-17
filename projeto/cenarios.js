@@ -175,7 +175,8 @@ export const PECAS_JOGO = {
   placa_pare: ['pe', ['street_decoration_01_0']], placa_curva: ['pe', ['street_roadsigns_01_9']], poste_rua: ['pe', ['lighting_outdoor_01_1']],
   caixa_correio: ['pe', ['street_decoration_01_18']], caixa_correio_azul: ['caixa', ['street_decoration_01_8']], hidrante: ['pe', ['street_decoration_01_12']],
   cone_transito: ['pe', ['street_decoration_01_26']], barril_transito: ['pe', ['street_decoration_01_27']], barreira_concreto: ['caixa', ['street_decoration_01_28']], bueiro: ['chao', ['street_decoration_01_15']],
-  faixa_rua: ['chao', ['street_trafficlines_01_26', 'street_trafficlines_01_30', 'street_trafficlines_01_14', 'street_trafficlines_01_8', 'street_trafficlines_01_0', 'street_trafficlines_01_49', 'street_trafficlines_01_34']],   // variação: 0/1 amarela em x, 2 branca em x, 3/4 branca em z (vaga), 5/6 branca grossa em x
+  // faixa pintada (17/12, 1 item por pintura): 1/2 amarela em x, 3 branca em x, 4/5 branca em z (vaga), 6/7 branca grossa em x
+  ...Object.fromEntries(['street_trafficlines_01_26', 'street_trafficlines_01_30', 'street_trafficlines_01_14', 'street_trafficlines_01_8', 'street_trafficlines_01_0', 'street_trafficlines_01_49', 'street_trafficlines_01_34'].map((n, k) => ['faixa_rua_' + (k + 1), ['chao', [n]]])),
 };
 // peças em 3D com o desenho do jogo (Jose, 16/12): nome -> chave no assets/tiles/moveis3d.json (pipeline/pz/moveis3d.py, família 'rua').
 // (i, j) = centro da peça (cocho: o meio dos 2 ladrilhos, deitado em x)
