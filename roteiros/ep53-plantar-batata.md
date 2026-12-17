@@ -57,7 +57,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | lugar | `cenario.horta`, canteiro de batata vazio, dia do plantio | volta ao começo |
 | luz | 8 h 30; sol a leste; clara; sombra longa; lampião apagado | outro dia, de manhã |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Shoes_Wellies`, `jogo:Hat_StrawHat` (cabelo de chapéu) | traje "Farmer" do jogo: diz que é dia de roça |
-| mão | `jogo:models_X/Trowel.x` (Pá de Jardinagem na mão) | é o que abre o sulco |
+| mão | `objeto.trowel` (Pá de Jardinagem na mão) | é o que abre o sulco |
 | animação | `animacao.s_dig_trowel` | é a animação de arar do jogo com a pá pequena |
 | animais | nenhum: o assunto é o sulco | quadro fechado no chão |
 | objetos | sulco aparece no quadrado; `objeto.potato_ground` no chão ao lado | no jogo se ara antes de plantar |
@@ -152,7 +152,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | lugar | `cenario.horta`, canteiro de batata brotado | planta em crescimento |
 | luz | 14 h → 16 h; sol cruza para oeste; fecha com nuvem na chuva; sombra gira e some | passam os dias; sol e sombra andam juntos |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Shoes_Wellies`, `jogo:Hat_StrawHat` (cabelo de chapéu) | traje "Farmer" do jogo: diz que é dia de roça |
-| mão | `jogo:models_X/WateringCan.x` (Regador na mão) | é o item de regar |
+| mão | `objeto.wateringcan` (Regador na mão) | é o item de regar |
 | animação | `animacao.s_water_waterincan` | é a animação de regar do jogo com o regador |
 | animais | nenhum: o assunto é a água | quadro fechado |
 | objetos | `vegetacao.plantio_Potatoes` estágio médio; `objeto.bucket_ground` | mostra que cresceu |
@@ -250,7 +250,6 @@ Formato: `canal/processo/17-roteiro-profissional.md` (receita do v1). v4 em `ver
 | destaque | modais A em 0, 8 e 9 | A só em 0 e 9 | limite de 2 |
 
 ## Falta antes de montar
-- Levar do jogo as malhas de mão `Trowel.x` e `WateringCan.x` (R5).
 - Extrair os sons `DigFurrowWithTrowel`, `SowSeeds`, `WaterCrops`, `RemovePlant` e `HarvestCrops` (bancos do jogo). Sem eles: `som.agricultura_e_pesca_shoveling_ogg` e `som.agricultura_e_pesca_waterdrip1_wav`.
 - Conferir na cena as cercas da horta (R8) e os 8 estágios de `plantio_Potatoes`.
 

@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-17 · bruno (Claude) · EP53 T1 e T6: pá e regador de mão do catálogo (`objeto.trowel`, `objeto.wateringcan`); R5 manda procurar no catálogo primeiro.
 - 2026-12-17 · bruno (Claude) · EP53: tabela de tomadas aprovada pelo Bruno.
 - 2026-12-17 · bruno (Claude) · EP53 roteiro v5: decupagem em 11 tomadas, texto corrigido pelo código do jogo (batata inteira; mato dobra o estrago sempre), arar antes de semear, cozinha da própria horta.
 - 2026-12-17 · bruno (Claude) · EP55: tabela de tomadas aprovada pelo Bruno.
