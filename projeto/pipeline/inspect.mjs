@@ -53,7 +53,8 @@ for (let t = 0; t < dur; t += STEP) {
     const parado = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (+cs.opacity < .98) return false;
       if (cs.transform && cs.transform !== 'none') { const m = cs.transform.match(/matrix\(([^)]+)\)/); if (m) { const v = m[1].split(',').map(Number); if (Math.abs(Math.hypot(v[0], v[1]) - 1) > .01 || Math.abs(Math.hypot(v[2], v[3]) - 1) > .01) return false; } } } return true; };
     const items = [...document.querySelectorAll(TEXT)].filter(vis).map(e => { const b = e.getBoundingClientRect(); return { id: e.id || e.className, txt: (e.innerText || '').trim().slice(0, 28), b: [b.left, b.top, b.right, b.bottom], imp: e.matches(IMPORTANT), el: e }; }).filter(i => i.b[2] - i.b[0] > 4 && i.b[3] - i.b[1] > 4);
-    const res = { over: [], wide: [], safe: [], ids: items.map(i => i.id + ':' + i.txt) };
+    // ritmo: as modais do kit H.modal (Q.bloco/Q.ficha: ids mk*/mq*, sem classe) também contam como "novo na tela" — cada célula entra na palavra
+    const res = { over: [], wide: [], safe: [], ids: [...items.map(i => i.id + ':' + i.txt), ...[...document.querySelectorAll('[id^="mk"],[id^="mq"]')].filter(vis).map(e => e.id)] };
     for (let a = 0; a < items.length; a++) {
       const A = items[a];
       if (A.b[0] < -2 || A.b[2] > 1082) res.wide.push(A.txt);

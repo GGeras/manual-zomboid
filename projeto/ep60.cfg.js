@@ -39,7 +39,7 @@ window.EP = {
     { i: 8, a: 'COM BÔNUS', b: '4 VEZES MAIS', col: 'green', size: 100 },
     { i: 9, a: 'LIFE AND LIVING', b: '17 FALAS', col: 'green', size: 100 },
     { i: 10, a: 'LONGE DA BEIRA', b: 'BÔNUS EM PESCA', col: 'green', size: 92 },
-    { i: 11, a: 'MANDA PRA QUEM', b: 'PESCA NA BEIRA', col: 'bone', size: 92 },
+    { i: 11, a: 'MANDA PRA QUEM', b: 'PESCA NA BEIRA', col: 'bone', size: 92, d: 66 },   // autorrevisão: a 2ª linha entra em "só pesca na beira" (ritmo: nada novo > 3 s na T11 sem modal)
   ],
   extras(H) {
     const Q = H.modal, { fr, V, A, R, esconde } = Q;
@@ -87,7 +87,7 @@ window.EP = {
       { frase: 'TODA XP DE PESCA VALE ¼', cor: R, at: na(6, 'um quarto') + 8 }]));
     // T7 (A secundário): 525 ÷ 15 por peixe → dezenas de peixes (sem o resultado calculado)
     tira(7, b(7, { n: BASS, titulo: 'PESCA 0 → 3, SEM BÔNUS', cor: R, at: na(7, 'quinhentos') - 4 }, [{ cel: [
-      { n: PESCA, lab: 'NÍVEL 3', val: '525 XP', cor: A, at: na(7, 'quinhentos') }, { s: '÷', at: na(7, 'são') }, { n: BASS, lab: 'POR PEIXE', val: '15 XP', cor: R, at: na(7, 'são') + 4 },
+      { n: PESCA, lab: 'NÍVEL 3', val: '525 XP', cor: A, at: na(7, 'quinhentos') }, { s: '÷', at: na(7, 'sem bônus') }, { n: BASS, lab: 'POR PEIXE', val: '15 XP', cor: R, at: na(7, 'sem bônus') + 4 },   // autorrevisão: o 15 sem bônus entra em "sem bônus" (antes 3,5 s sem nada novo)
       { s: '=', cor: R, at: na(7, 'dezenas') - 2 }, { n: BASS, lab: 'PEIXES', val: 'DEZENAS', cor: R, borda: R, at: na(7, 'dezenas') }] }]));
     // T8 (B): sem ×¼ → 15 ✕ · bônus 1 ×1 → 60 ✓
     tira(8, b(8, { n: PESCA, titulo: 'O MESMO PEIXE', cor: V, at: ini(8) }, [{ cel: [
