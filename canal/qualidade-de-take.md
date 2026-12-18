@@ -36,6 +36,7 @@ A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. 
   Câmera livre com sol (exterior): `luzDoDia`, `sombras` e `umaLuz` (`projeto/cenarios.js`, R2 e R3).
   Interior de dia sem fonte acesa: `luzSandbox(C.G, { ceu })` (`projeto/animacoes.js`: sol da janela + sombra real do personagem e dos objetos no piso).
 - **Todo objeto que emite luz no jogo entra aceso, com a luz dele**: `const L = luz('fogueira' | 'fogo' | 'lareira' | id do item)` e `L.set(f, x, z, k, ang)` na posição do objeto (itens com luz: `projeto/assets/luzes.js`; cor, raio e cone são os do jogo). Lanterna na mão aponta para onde o personagem olha (`ang` = `ry` dele).
+- **Luz na mão sai do objeto** (Bruno, 18/12): lanterna ou lampião na mão iluminam a partir do próprio objeto, à frente do corpo; nunca colados no tronco (estoura a roupa e apaga o resto).
 - **Escolher o horário que dá contraste ao tema.** Se o cenário do nicho tem fonte de luz (fogueira, forja, vela, lampião), preferir `noite` ou `solBaixo`: a fonte vira o foco. `solAlto` só quando o tema pede dia (horta, pesca, estrada) e, aí, com sombra dura e um só sentido de sol.
 - **Assunto na luz, resto um degrau abaixo.** O objeto ou a estação de que a fala trata fica dentro do clarão da fonte dominante; o personagem fica perto dela; o fundo fica mais escuro. Se o assunto está longe da fonte, mover o assunto, o personagem ou acender a fonte que o jogo teria ali (vela na bancada, lampião no chão): nunca "luz solta no ar".
 - **Ambiente fixo, fontes vivas.** O horário não muda no meio do vídeo (sem ciclo, sem transição); só muda se o roteiro pedir (R3: sol, cor, sombra e lampião juntos) e, depois, fica fixo. Fonte pode acender, apagar ou tremular **com causa visível** (o personagem acende, o fogo pega): `k` de 0 a 1 em alguns quadros, nunca em 1.
@@ -64,6 +65,7 @@ A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. 
 - **Livros na prateleira em pé, lombada para a câmera** (Bruno, 18/12), em fila dentro do tampo medido da estante; nunca deitados uns sobre os outros nem de costas.
 - **Tamanho real.** Maior lado em metros reais (o catálogo monta malha de item em 1,94×; ver `AB_TAM` em `projeto/animacoes.js`). Objetos lado a lado na mesma escala.
 - **Objeto é fixo.** Não pisca, não some, não aparece e não troca de lugar durante o take. O que muda de estado entra pelo corte entre takes ou já está no cenário quando o personagem chega.
+- **O que some pela fala some num corte com motivo** (Bruno, 18/12): isca comida, item gasto ou levado sai entre tomadas ou num corte de tempo (hora que passa), nunca encolhendo ou esmaecendo na tela.
 - **3D antes de ícone.** O cenário prioriza o elemento 3D do catálogo (`CLAUDE.md` 14 e 16). Ícone é para modal ou para objeto pequeno demais para ser percebido. Objeto que tem 3D nunca é trocado por ícone.
 - **Ordem de desenho: cenário → ícone/objeto → personagem.** Nada de ícone ou objeto na frente do corpo.
 - **Item de mão** (ferramenta, livro, mochila etc.) é a malha **de mão** do jogo (R5) presa ao osso da mão ou das costas, nunca solta, parada ou fora do corpo.
@@ -81,6 +83,7 @@ A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. 
 **Reprova**
 - Qualquer objeto com parte dentro do chão ou do móvel, ou com fresta visível embaixo.
 - Objeto que pisca, some ou muda de lugar dentro do take.
+- Objeto que encolhe até sumir na tela.
 - Objeto sobre móvel 3D posto pela posição do ladrilho (fora do tampo medido).
 - Porteira ou porta que some ou é atravessada fechada para o personagem passar.
 
@@ -116,6 +119,8 @@ O gesto entra na palavra (`E.PAL`), com mistura para o parado na entrada e na sa
 - **Junto da estação** que está sendo explicada: distância de quem a usa de verdade (ao alcance da mão), sem atravessar móvel.
 - **Pegar ou guardar em recipiente, de perfil** (Bruno, 18/12): cesto, caixa, balde, armário ou bolsa ficam de lado para a câmera, com a mão e a boca do recipiente no quadro.
 - **Ação que é o assunto: de perfil ou 3/4, nunca de costas** (Bruno, 18/12): quando a tomada mostra a ação (cavar, martelar, abrir, pegar, montar), o personagem fica de lado ou 3/4 para a câmera, com a mão e o alvo no quadro. De costas só em deslocamento.
+- **Personagem e alvo em colunas diferentes da tela** (Bruno, 18/12): na câmera do alto, o personagem fica ao lado do alvo na tela (esquerda/direita), nunca na mesma coluna à frente dele, para não tapar o assunto.
+- **Câmera fechada não foge das modais pondo a cabeça no título** (Bruno, 18/12): com a câmera fechada no personagem em pé, não empurrar a câmera por causa das modais se isso leva a cabeça para trás do título; reenquadrar (câmera mais aberta ou mais alta).
 - **"Olhar" não gira o corpo.** Girar o corpo com passinhos para simular olhar parece bug. Os clipes de olhar do jogo (Bob_LookLeft/Right) abaixam o corpo e leem como sentar: não usar em pé. Sem olhar só de cabeça, fica parado.
 - **Sem agachar no ar.** Clipe que agacha só entra com apoio real embaixo (objeto no chão, cadeira). Mexer em algo sobre mesa ou bancada é em pé. O nome do clipe não diz se ele agacha: conferir a pose nos quadros.
 - **Andar sem deslizar.** Trajeto percorrido = quadros de caminhada × velocidade do clipe; nada de andar no lugar nem deslizar parado.
@@ -277,3 +282,4 @@ Toda modal sai do kit `H.modal` / `Q.bloco` (`projeto/ep-core.js`). Nada de moda
 - **Erro que pode se repetir vira regra:** acrescentar **no bloco certo**, no formato Fazer / Conferir / Reprova, sem citar elemento ou episódio específico. Se o mesmo erro aparece em outras tomadas, listar os IDs e perguntar antes de mexer nelas.
 - Erro que voltou em 2 vídeos vira linha de **Reprova** e, se der para medir, aviso do `inspect.mjs`.
 - **Voz real muda o ritmo.** A voz do ElevenLabs muda a duração das cenas: depois de aplicar os tempos da voz real, conferir de novo o ritmo de cada cena, as trocas de ação (3a) e o instante de cada modal (4) antes do final.
+- **Tempos novos, inspeção nova** (Bruno, 18/12): depois de realinhar a voz (provisória ou real), rodar de novo `node pipeline/inspect.mjs NN`: o ritmo e os instantes das modais mudam com os tempos.
