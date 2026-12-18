@@ -6,107 +6,100 @@ import type { Guia } from '@/lib/conteudo'
 import type { DiscordWidget, Noticia } from '@/lib/externos'
 import { dataCurta } from '@/lib/util'
 import { CartaoTopico } from '../comunidade/cartao-topico'
-import { Discord, Jogo, Mais, Relogio, Seta } from '../icones'
+import { Discord, Jogo, Mais, Relogio } from '../icones'
+import { Objeto3D } from '../objetos3d/objeto3d'
+import { IDENTIDADE, type Caminho } from '../objetos3d/identidade'
 import { ShortsTrilho, TemasGrade, type ShortCartao, type TemaCartao } from './shorts-temas'
 
-export function CabecalhoSecao({ n, rotulo, titulo, destaque, children, id }: { n: string; rotulo: string; titulo: string; destaque?: string; children?: React.ReactNode; id: string }) {
+/** Cabeçalho de módulo, como numa tela de app: ícone 3D do caminho (o mesmo da abertura), título curto, uma linha de apoio e
+ *  "Ver tudo" à direita. Nada de número de seção, título gigante ou animação de entrada: a tela inicial é um app, não um site. */
+export function Modulo({ id, titulo, linha, objeto, href, rotuloHref = 'Ver tudo', externo, children, className }: {
+  id: string; titulo: string; linha?: React.ReactNode; objeto?: Caminho; href?: string; rotuloHref?: string; externo?: boolean; children: React.ReactNode; className?: string
+}) {
+  const o = objeto && IDENTIDADE[objeto]
+  const link = 'toque ml-auto inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-full px-3 text-[.82rem] font-bold text-osso-2 hover:bg-white/[.06] hover:text-osso'
   return (
-    <div data-revelar className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-      <div>
-        <p className="hud flex items-center gap-3 text-apagado"><span className="text-sangue">{n}</span><span className="h-px w-8 bg-white/15" />{rotulo}</p>
-        <h2 id={id} className="titulo mt-3 text-[clamp(2.1rem,5.5vw,3.6rem)]">{titulo}{destaque && <> <span className="text-sangue">{destaque}</span></>}</h2>
+    <section aria-labelledby={id} className={`modulo ${className ?? ''}`}>
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 sm:px-6">
+        {o && <span className="modulo-icone" style={{ ['--cor' as string]: o.cor }}><Objeto3D nome={o.obj} cor={o.cor} icone={o.icone} className="size-full" /></span>}
+        <div className="min-w-0">
+          <h2 id={id} className="truncate text-[1.12rem] font-extrabold leading-tight tracking-tight sm:text-xl">{titulo}</h2>
+          {linha && <p className="mt-0.5 truncate text-[.8rem] text-apagado">{linha}</p>}
+        </div>
+        {href && (externo || /^https?:/.test(href)
+          ? <a href={href} target="_blank" rel="noopener" className={link}>{rotuloHref} <Chevron /></a>
+          : <Link href={href} className={link}>{rotuloHref} <Chevron /></Link>)}
       </div>
       {children}
-    </div>
+    </section>
   )
 }
+const Chevron = () => <svg viewBox="0 0 24 24" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
 
-// ---------- 2. Shorts recentes: capa do vídeo -> modal com o resumo conferido ----------
+/** faixa de cartões: no celular rola de lado com encaixe (como as prateleiras de um app); na tela larga vira grade */
+export const FAIXA = 'faixa mt-3 flex gap-3 overflow-x-auto px-4 pb-1 sm:px-6 md:mx-auto md:grid md:max-w-7xl md:overflow-visible'
+export const NA_FAIXA = 'w-[84%] shrink-0 sm:w-[22rem] md:w-auto'
+
+// ---------- Shorts recentes: capa do vídeo -> folha com o resumo conferido ----------
 export function Shorts({ lista, fonte }: { lista: ShortCartao[]; fonte: 'youtube' | 'repo' }) {
   return (
-    <section id="shorts" aria-labelledby="shorts-titulo" className="relative scroll-mt-16 py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <CabecalhoSecao id="shorts-titulo" n="02" rotulo="Shorts recentes" titulo="60 segundos." destaque="Uma lição.">
-          {youtube.canalUrl && <Link href={youtube.canalUrl} className="botao botao-contorno">Ver o canal <Seta /></Link>}
-        </CabecalhoSecao>
-        <p data-revelar className="mt-4 max-w-xl text-osso-2">Toque num vídeo para ver o resumo: cada dica com o selo de conferida e a fonte (arquivo do jogo ou wiki com a build).</p>
-      </div>
+    <Modulo objeto="shorts" id="shorts" titulo="Shorts" linha="60 segundos, uma lição. Toque para o resumo." href={youtube.canalUrl ?? undefined} rotuloHref="Canal">
       <ShortsTrilho lista={lista} canalUrl={youtube.canalUrl} />
-      {fonte === 'repo' && <p className="mx-auto mt-4 max-w-7xl px-4 text-xs text-apagado sm:px-6">Os players entram assim que o canal for ligado ao site.</p>}
-    </section>
+      {fonte === 'repo' && <p className="mx-auto mt-2 max-w-7xl px-4 text-xs text-apagado sm:px-6">Os players entram assim que o canal for ligado ao site.</p>}
+    </Modulo>
   )
 }
 
-// ---------- 3. O que você aprende: cada tema abre dicas diretas + os vídeos do tema ----------
+// ---------- O que você aprende: cada tema abre dicas diretas + os vídeos do tema ----------
 export function Temas({ temas }: { temas: TemaCartao[] }) {
   return (
-    <section aria-labelledby="temas-titulo" className="relative border-y border-white/[.05] bg-[#0d0d0f] py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <CabecalhoSecao id="temas-titulo" n="03" rotulo="O que você aprende" titulo="Tudo que" destaque="te mata." />
-        <TemasGrade temas={temas} />
-      </div>
-    </section>
+    <Modulo objeto="temas" id="temas-titulo" titulo="Tudo que te mata" linha={`${temas.length} temas, com dicas conferidas`}>
+      <TemasGrade temas={temas} />
+    </Modulo>
   )
 }
 
-// ---------- 4. Em alta na Comunidade ----------
+// ---------- Em alta na Comunidade ----------
 export function EmAlta({ topicos, numeros }: { topicos: Topico[]; numeros: { topicos: number; comentarios: number; pessoas: number } }) {
   return (
-    <section aria-labelledby="alta-titulo" className="relative overflow-hidden py-20 sm:py-28">
-      <div aria-hidden className="absolute -right-40 top-10 -z-10 size-[36rem] rounded-full bg-sangue/[.06] blur-3xl" />
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[.8fr_1.2fr] lg:gap-16">
-        <div>
-          <CabecalhoSecao id="alta-titulo" n="04" rotulo="Em alta na Comunidade" titulo="Conta" destaque="como foi." />
-          <p data-revelar className="mt-6 max-w-md text-lg leading-relaxed text-osso-2">A rede social do Zomboid em português. Tire dúvida, mostre sua base, conte como morreu. Ler não precisa de conta; postar é colar o print e pronto.</p>
-          <dl data-revelar className="mt-8 flex gap-8">
-            {[[numeros.topicos, 'tópicos'], [numeros.comentarios, 'respostas'], [numeros.pessoas, 'sobreviventes']].map(([n, r]) => (
-              <div key={r}><dt className="sr-only">{r}</dt><dd><span className="block font-mono text-3xl font-extrabold tabular-nums">{n}</span><span className="text-xs font-semibold text-apagado">{r}</span></dd></div>
-            ))}
-          </dl>
-          <div data-revelar className="mt-8 flex flex-wrap gap-3">
-            <Link href="/comunidade" className="botao botao-sangue">Abrir a Comunidade <Seta /></Link>
-            <Link href="/comunidade/novo" className="botao botao-contorno"><Mais /> Criar tópico</Link>
-          </div>
-          <ul data-revelar className="mt-10 flex flex-wrap gap-1.5" aria-label="Categorias">
-            {CATEGORIAS.map((c) => (
-              <li key={c.slug}><Link href={`/comunidade/c/${c.slug}`} className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors hover:bg-white/5 pointer-coarse:min-h-11" style={{ borderColor: `${c.cor}40`, color: c.cor }}><Jogo nome={c.icone} tamanho={14} className="size-3.5" />{c.curto}</Link></li>
-            ))}
-          </ul>
-        </div>
-        <ol className="grid content-start gap-2.5">
-          {topicos.map((t, i) => <li key={t.id} data-revelar style={{ ['--atraso' as string]: `${i * 70}ms` }}><CartaoTopico t={t} compacto /></li>)}
-          {topicos.length === 0 && <li data-revelar className="rounded-2xl border border-dashed border-white/10 px-6 py-14 text-center font-bold">Nenhum sobrevivente postou aqui ainda. Seja o primeiro.</li>}
-        </ol>
+    <Modulo objeto="comunidade" id="alta-titulo" titulo="Em alta na Comunidade" linha={`${numeros.topicos} tópicos · ${numeros.comentarios} respostas · ${numeros.pessoas} sobreviventes`} href="/comunidade">
+      <ul className="faixa mt-3 flex gap-1.5 overflow-x-auto px-4 sm:px-6 md:mx-auto md:max-w-7xl md:flex-wrap" aria-label="Categorias">
+        {CATEGORIAS.map((c) => (
+          <li key={c.slug} className="shrink-0"><Link href={`/comunidade/c/${c.slug}`} className="toque inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-bold pointer-coarse:min-h-10" style={{ borderColor: `${c.cor}40`, color: c.cor }}><Jogo nome={c.icone} tamanho={14} className="size-3.5" />{c.curto}</Link></li>
+        ))}
+      </ul>
+      <ol className="mx-auto mt-3 grid max-w-7xl gap-2 px-4 sm:px-6 lg:grid-cols-2">
+        {topicos.map((t) => <li key={t.id}><CartaoTopico t={t} compacto /></li>)}
+        {topicos.length === 0 && <li className="rounded-2xl border border-dashed border-white/10 px-6 py-10 text-center font-bold">Nenhum sobrevivente postou aqui ainda. Seja o primeiro.</li>}
+      </ol>
+      <div className="mx-auto mt-3 flex max-w-7xl gap-2 px-4 sm:px-6">
+        <Link href="/comunidade/novo" className="toque botao botao-sangue flex-1 sm:flex-none"><Mais /> Criar tópico</Link>
+        <Link href="/comunidade" className="toque botao botao-contorno flex-1 sm:flex-none">Abrir o feed</Link>
       </div>
-    </section>
+    </Modulo>
   )
 }
 
-// ---------- 5. Guias ----------
+// ---------- Guias ----------
 export function Guias({ guias }: { guias: Guia[] }) {
   return (
-    <section aria-labelledby="guias-titulo" className="border-t border-white/[.05] bg-[#0d0d0f] py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <CabecalhoSecao id="guias-titulo" n="05" rotulo="Guias" titulo="O vídeo," destaque="por inteiro.">
-          <Link href="/guias" className="botao botao-contorno">Todos os guias <Seta /></Link>
-        </CabecalhoSecao>
-        <ul className="mt-12 grid gap-4 md:grid-cols-3">
-          {guias.slice(0, 3).map((g, i) => <li key={g.slug} data-revelar style={{ ['--atraso' as string]: `${i * 80}ms` }}><CartaoGuia g={g} /></li>)}
-        </ul>
-      </div>
-    </section>
+    <Modulo objeto="guias" id="guias-titulo" titulo="Guias" linha="O vídeo, por inteiro, com a fonte de cada dado" href="/guias">
+      <ul className={`${FAIXA} md:grid-cols-3`}>
+        {guias.slice(0, 3).map((g) => <li key={g.slug} className={NA_FAIXA}><CartaoGuia g={g} /></li>)}
+      </ul>
+    </Modulo>
   )
 }
 
 export function CartaoGuia({ g }: { g: Guia }) {
   return (
-    <Link href={`/guias/${g.slug}`} className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-borda bg-chao p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,.9)]">
+    <Link href={`/guias/${g.slug}`} className="toque group relative flex h-full flex-col overflow-hidden rounded-2xl border border-borda bg-chao p-5 transition-colors hover:border-white/20 sm:p-6">
       <div aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-alerta/[.07] blur-2xl transition-opacity group-hover:opacity-100" />
       <div className="flex items-center gap-3">
         {g.moodle && <span className="moodle size-12"><Jogo nome={`moodles/${g.moodle}`} tamanho={40} className="size-9" /></span>}
         {g.icone && <span className="moodle size-12"><Jogo nome={`itens/${g.icone}`} tamanho={32} className="size-8" /></span>}
       </div>
-      <h3 className="mt-6 text-xl font-extrabold leading-tight tracking-tight text-pretty">{g.titulo}</h3>
+      <h3 className="mt-5 text-lg sm:text-xl font-extrabold leading-tight tracking-tight text-pretty">{g.titulo}</h3>
       <p className="mt-2 text-sm leading-relaxed text-osso-2">{g.resumo}</p>
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-6 text-xs text-apagado">
         <span className="chip h-5 border-vivo/40 text-[.6rem] text-vivo">{g.build}</span>
@@ -117,77 +110,65 @@ export function CartaoGuia({ g }: { g: Guia }) {
   )
 }
 
-// ---------- 6. Discord ----------
+// ---------- Discord ----------
 // Rascunho até o Jose escrever o #regras do servidor (configuracao.md §6.1); depois, copiar o resumo de lá.
 const REGRAS_RESUMO = ['Respeito acima de tudo: zoeira sim, ofensa não.', 'Nada de spam. Divulgação só no canal certo.', 'Conteúdo adulto ou ilegal: banimento direto.', 'Dúvida do jogo? Pergunte sem medo. Todo mundo morreu no dia 1.']
 const ATALHOS = [{ c: 'jogarJunto', nome: 'jogar-junto' }, { c: 'dicas', nome: 'dicas-e-truques' }, { c: 'bases', nome: 'bases' }, { c: 'regras', nome: 'regras' }] as const
 export function DiscordSecao({ widget }: { widget: DiscordWidget | null }) {
+  const canais = ATALHOS.filter((x) => discord.canal(x.c))
   return (
-    <section id="discord" aria-labelledby="discord-titulo" className="relative scroll-mt-16 overflow-hidden pb-20 pt-14 sm:pb-28 sm:pt-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div data-revelar className="relative overflow-hidden rounded-3xl border border-[#5865F2]/25 bg-[linear-gradient(135deg,#141733_0%,#0e0f1a_55%,#0b0b0e_100%)] p-7 sm:p-12">
-          <div aria-hidden className="absolute -right-24 -top-24 size-96 rounded-full bg-[#5865F2]/20 blur-3xl" />
-          <div className="relative grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-            <div>
-              <p className="hud flex items-center gap-3 text-[#9aa3ff]"><span className="text-sangue">06</span><span className="h-px w-8 bg-white/15" />Discord</p>
-              <h2 id="discord-titulo" className="titulo mt-3 text-[clamp(2.1rem,5.5vw,3.6rem)]">Ninguém sobrevive <span className="text-[#8b95ff]">sozinho.</span></h2>
-              <p className="mt-5 max-w-lg text-lg leading-relaxed text-osso-2">Ache grupo para o multiplayer, mostre sua base, troque dicas e receba os vídeos novos primeiro.</p>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                {discord.convite
-                  ? <a href={discord.convite} target="_blank" rel="noopener" className="botao !min-h-[3.2rem] bg-[#5865F2] !px-6 text-base text-white hover:bg-[#6a76f6]"><Discord /> Entrar no Discord</a>
-                  : <span className="botao !min-h-[3.2rem] cursor-default border border-dashed border-[#5865F2]/50 !px-6 text-base text-[#aab1ff]"><Discord /> Convite chegando</span>}
-                {widget && <span className="inline-flex items-center gap-2 text-sm font-semibold text-osso-2"><span className="size-2.5 rounded-full bg-vivo shadow-[0_0_12px] shadow-vivo" />{widget.online.toLocaleString('pt-BR')} online agora</span>}
-              </div>
-              {ATALHOS.some((x) => discord.canal(x.c)) && (
-                <ul className="mt-6 flex flex-wrap gap-2" aria-label="Ir direto para um canal">
-                  {ATALHOS.map((x) => { const url = discord.canal(x.c); return url && (
-                    <li key={x.c}><a href={url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-full border border-[#5865F2]/35 bg-black/25 px-3 py-1.5 pointer-coarse:min-h-11 text-sm font-semibold text-[#c3c8ff] transition-colors hover:border-[#8b95ff] hover:text-white"><span className="font-mono text-[#8b95ff]">#</span>{x.nome}</a></li>
-                  ) })}
-                </ul>
-              )}
-            </div>
-            <div className="rounded-2xl border border-white/[.08] bg-black/30 p-6 backdrop-blur">
-              <p className="hud text-osso-2">#regras, em resumo</p>
-              <ol className="mt-4 space-y-3">
-                {REGRAS_RESUMO.map((r, i) => (
-                  <li key={r} className="flex gap-3 text-[.95rem] leading-snug text-osso-2"><span className="font-mono text-sm font-extrabold text-[#8b95ff]">{String(i + 1).padStart(2, '0')}</span>{r}</li>
-                ))}
-              </ol>
-            </div>
+    <Modulo objeto="discord" id="discord" titulo="Discord" linha={widget ? <><span className="mr-1 inline-block size-2 rounded-full bg-vivo align-middle shadow-[0_0_8px] shadow-vivo" />{widget.online.toLocaleString('pt-BR')} online agora</> : 'Ninguém sobrevive sozinho'}>
+      <div className="mx-auto mt-3 max-w-7xl px-4 sm:px-6">
+        <div className="overflow-hidden rounded-2xl border border-[#5865F2]/25 bg-[linear-gradient(135deg,#141733_0%,#0e0f1a_60%,#0b0b0e_100%)]">
+          <div className="flex flex-wrap items-center gap-3 p-4 sm:p-5">
+            <p className="min-w-0 flex-1 basis-56 text-[.93rem] leading-snug text-osso-2">Ache grupo para o multiplayer, mostre sua base e receba os vídeos novos primeiro.</p>
+            {discord.convite
+              ? <a href={discord.convite} target="_blank" rel="noopener" className="toque botao w-full bg-[#5865F2] text-white hover:bg-[#6a76f6] sm:w-auto"><Discord /> Entrar no Discord</a>
+              : <span className="botao w-full cursor-default border border-dashed border-[#5865F2]/50 text-[#aab1ff] sm:w-auto"><Discord /> Convite chegando</span>}
           </div>
+          {canais.length > 0 && (
+            <ul className="faixa flex gap-2 overflow-x-auto border-t border-white/[.06] px-4 py-3 sm:px-5" aria-label="Ir direto para um canal">
+              {canais.map((x) => (
+                <li key={x.c} className="shrink-0"><a href={discord.canal(x.c)!} target="_blank" rel="noopener" className="toque inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#5865F2]/35 bg-black/25 px-3 text-sm font-semibold text-[#c3c8ff] hover:border-[#8b95ff] hover:text-white"><span className="font-mono text-[#8b95ff]">#</span>{x.nome}</a></li>
+              ))}
+            </ul>
+          )}
+          <details className="group border-t border-white/[.06]">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-bold text-osso-2 sm:px-5 [&::-webkit-details-marker]:hidden">#regras, em resumo<span aria-hidden className="transition-transform group-open:rotate-90"><Chevron /></span></summary>
+            <ol className="space-y-2.5 px-4 pb-4 sm:px-5">
+              {REGRAS_RESUMO.map((r, i) => (
+                <li key={r} className="flex gap-3 text-[.9rem] leading-snug text-osso-2"><span className="font-mono text-sm font-extrabold text-[#8b95ff]">{String(i + 1).padStart(2, '0')}</span>{r}</li>
+              ))}
+            </ol>
+          </details>
         </div>
       </div>
-    </section>
+    </Modulo>
   )
 }
 
-// ---------- 7. Atualizações do Zomboid ----------
+// ---------- Atualizações do Zomboid ----------
 export function Atualizacoes({ noticias }: { noticias: Noticia[] }) {
   return (
-    <section aria-labelledby="atual-titulo" className="border-t border-white/[.05] pb-24 pt-16 sm:pt-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <CabecalhoSecao id="atual-titulo" n="07" rotulo="Atualizações do Zomboid" titulo="O que mudou" destaque="no jogo." />
-        {noticias.length ? (
-          <ul className="mt-12 grid gap-4 md:grid-cols-3">
-            {noticias.map((n) => (
-              <li key={n.url} data-revelar className="cartao flex flex-col p-6">
-                <div className="flex items-center gap-2">{n.build && <span className="chip h-5 border-vivo/40 text-[.6rem] text-vivo">{n.build}</span>}<span className="text-xs text-apagado">{dataCurta(n.data)}</span></div>
-                <h3 className="mt-4 text-lg font-extrabold leading-tight">{n.titulo}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-osso-2">{n.resumo}</p>
-                <a href={n.url} rel="noopener" target="_blank" className="mt-auto pt-5 text-sm font-bold text-alerta hover:underline">Fonte oficial →</a>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div data-revelar className="mt-12 flex flex-col items-start gap-5 rounded-2xl border border-dashed border-white/10 p-7 sm:flex-row sm:items-center">
-            <span className="moodle size-16 shrink-0"><Jogo nome="itens/Item_Radio" tamanho={32} className="size-10" /></span>
-            <div>
-              <p className="font-extrabold">Rádio em silêncio.</p>
-              <p className="mt-1 max-w-xl text-sm leading-relaxed text-osso-2">Quando sair atualização do Project Zomboid, a gente resume aqui em português, sempre com o build e o link da fonte oficial.</p>
-            </div>
-          </div>
-        )}
-      </div>
-    </section>
+    <Modulo objeto="atualizacoes" id="atual-titulo" titulo="O que mudou no jogo" linha="Atualizações do Zomboid, em português">
+      {noticias.length ? (
+        <ul className={`${FAIXA} md:grid-cols-3`}>
+          {noticias.map((n) => (
+            <li key={n.url} className={NA_FAIXA}>
+              <a href={n.url} rel="noopener" target="_blank" className="toque cartao flex h-full flex-col p-4 sm:p-5">
+                <span className="flex items-center gap-2">{n.build && <span className="chip h-5 border-vivo/40 text-[.6rem] text-vivo">{n.build}</span>}<span className="text-xs text-apagado">{dataCurta(n.data)}</span></span>
+                <span className="mt-3 block text-base font-extrabold leading-tight">{n.titulo}</span>
+                <span className="mt-1.5 line-clamp-3 block text-sm leading-relaxed text-osso-2">{n.resumo}</span>
+                <span className="mt-auto pt-4 text-sm font-bold text-alerta">Fonte oficial ↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="mx-auto mt-3 max-w-7xl px-4 sm:px-6">
+          <p className="rounded-2xl border border-dashed border-white/10 px-4 py-4 text-sm leading-relaxed text-osso-2"><b className="text-osso">Rádio em silêncio.</b> Quando sair atualização, o resumo aparece aqui, com o build e o link da fonte oficial.</p>
+        </div>
+      )}
+    </Modulo>
   )
 }

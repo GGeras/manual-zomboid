@@ -1,6 +1,7 @@
 /**
  * Prévia do clima na Sandbox. No vídeo quem desenha é o código dos episódios (sets.js rain, cenarios.js
- * neve/neblina/calor): aqui vão as partículas com as mesmas contas e o tom da imagem por filtro.
+ * neve/neblina/calor, extra/clima2.js vento/tempestade/incêndio): aqui vão as partículas com as mesmas contas e o tom da imagem por filtro.
+ * Vento e incêndio não têm partícula aqui (o balanço da vegetação e o fogo só aparecem no vídeo).
  */
 import * as THREE from 'three'
 import type { Clima } from './cena'
@@ -11,16 +12,19 @@ export const FILTRO_CLIMA: Record<Clima, string> = {
   neve: 'saturate(.85) brightness(1.08)',
   neblina: 'saturate(.6) contrast(.7) brightness(1.2)',
   calor: 'saturate(1.22) sepia(.14) brightness(1.09) contrast(1.04)',
+  vento: 'saturate(.95) brightness(.97)',
+  tempestade: 'saturate(.6) brightness(.62) contrast(1.05)',
+  incendio: 'saturate(1.15) sepia(.3) brightness(.8)',
 }
 
 const R = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
 
 /** Chuva ou neve sobre o terreno; `userData.mover(segundos)` anima. null = clima sem partículas. */
 export function montarClima(clima: Clima, largura: number, profundidade: number): THREE.Object3D | null {
-  if (clima !== 'chuva' && clima !== 'neve') return null
+  if (clima !== 'chuva' && clima !== 'neve' && clima !== 'tempestade') return null
   const lx = largura + 4, lz = profundidade + 4, cx = largura / 2, cz = profundidade / 2
-  const chuva = clima === 'chuva'
-  const n = Math.min(4000, Math.round(lx * lz * (chuva ? 2.6 : 1.5)))
+  const chuva = clima !== 'neve'   // tempestade: a chuva forte
+  const n = Math.min(clima === 'tempestade' ? 6000 : 4000, Math.round(lx * lz * (clima === 'tempestade' ? 4 : chuva ? 2.6 : 1.5)))
   const pos = new Float32Array(n * (chuva ? 6 : 3))
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3))

@@ -1,6 +1,6 @@
 'use client'
-// Botão "Mais" do cabeçalho no celular: folha com o que não cabe na barra de baixo (vídeos, Discord, regras, redes, termos).
-// No celular o rodapé some (cara de app); os links dele moram aqui.
+// Botão "Mais" do cabeçalho: folha com o que não cabe na barra de navegação (vídeos, Discord, regras, redes, termos).
+// O site não tem rodapé (cara de app): os links que ficavam nele moram aqui.
 import Link from 'next/link'
 import { useState } from 'react'
 import { discord, redes, youtube } from '@/config/publico'
@@ -24,7 +24,7 @@ export function MenuMais() {
   return (
     <>
       <button type="button" onClick={() => setAberto(true)} aria-haspopup="dialog" aria-expanded={aberto} aria-label="Mais opções"
-        className="grid size-11 place-items-center rounded-full text-osso-2 hover:bg-white/[.06] hover:text-osso md:hidden">
+        className="grid size-11 place-items-center rounded-full text-osso-2 hover:bg-white/[.06] hover:text-osso">
         <Menu className="size-6" />
       </button>
       <Folha aberto={aberto} fechar={fechar} titulo="Mais">

@@ -44,7 +44,7 @@ const warn = []; const add = (t, msg) => warn.push([t, msg]);
 // regra 4.4: direção dos sprites (móvel virado/solto, cortina ou tábua no lado errado da janela) — conferido na montagem das cenas
 for (const m of await page.evaluate(() => window.__ORIENT ? window.__ORIENT() : [])) add(0, 'DIREÇÃO DO SPRITE: ' + m);
 const PROBE = [];
-let lastNew = 0, prevIds = new Set(), prevCut = -1, prevH = new Set();
+let camRef = null, lastNew = 0, prevIds = new Set(), prevCut = -1, prevH = new Set();
 let prevO = new Set(); const vistoO = new Set(), OBJ = [];   // objetos: só o parado (mesma posição em 2 sondagens), um aviso por objeto e lugar
 for (let t = 0; t < dur; t += STEP) {
   await page.evaluate(t => window.__seek(t), t);
@@ -128,6 +128,10 @@ for (let t = 0; t < dur; t += STEP) {
       else if (o.d > .03 && !o.sobMovel) msg = 'OBJETO FLUTUANDO: ' + o.n + ' (' + cm + ' cm acima, ' + onde + ' — qualidade-de-take 2)';
       if (msg) { vistoO.add(key); add(t, msg); OBJ.push({ t: +t.toFixed(2), ...o }); } }); prevO = nowO; }
   const ids = new Set(r.ids); let fresh = false; ids.forEach(i => { if (!prevIds.has(i)) fresh = true; }); prevIds = ids;
+  // ritmo (Bruno, 18/12): câmera andando também é novidade. Mede pelo personagem na tela (pescoço→quadril): centro deslocado > 8% ou tamanho mudando > 15% desde a última novidade
+  { const sc = r.p && r.p.S && r.p.S.scr; if (sc && sc.length > 2) { const c = sc[1], alt = Math.hypot(sc[0][0] - sc[2][0], sc[0][1] - sc[2][1]);
+      if (camRef && (Math.hypot(c[0] - camRef.c[0], c[1] - camRef.c[1]) > .08 || (camRef.alt > .01 && Math.abs(alt / camRef.alt - 1) > .15))) fresh = true;
+      if (fresh || !camRef) camRef = { c: [c[0], c[1]], alt }; } }
   if (fresh) lastNew = t; else if (t - lastNew > 3.2 && t > 2) { add(t, 'NADA NOVO NA TELA há mais de 3 s (ritmo)'); lastNew = t; }
 }
 if (errs.length) lines.unshift('ERROS NA PÁGINA:', ...errs.map(e => '  ' + e), '');

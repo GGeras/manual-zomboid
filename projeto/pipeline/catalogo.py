@@ -394,6 +394,14 @@ def inventario():
     for k, v in sorted((_fx.get('tracantes') or {}).items()):
         add('efeito.tracante_' + k, 'Traçante do jogo: %s' % k, 'efeito', 'extra/fx.js#tracante:' + k,
             _h(k, v) + _arma, usos('tiro'), 'video', "FX.tracante('%s', de, para)" % k)
+    # vento, tempestade e incêndio do jogo (add_clima.py, extra/clima2.js; ligados em 18/12): clima da cena (Sandbox: Clima; cena.js), sem peça para colocar
+    _c2, _c2p = ler('extra/clima2.js'), (bloco(prev, 'clima2') or '') + (bloco(prev, 'lugar') or '')
+    _c2a = ler('assets/clima/_index.json') if os.path.exists(os.path.join(PROJ, 'assets', 'clima', '_index.json')) else ''
+    for k, nome, fns in (('vento', 'Vento do jogo: a vegetação balança em rajadas e a sombra das nuvens corre no chão', ('vegetacao', 'rajada', 'vento', 'parar', 'nuvens')),
+                         ('tempestade', 'Tempestade do jogo: chuva forte inclinada pelo vento, céu escuro e relâmpago', ('vento', 'nuvens', 'montarChuva', 'chuva', 'tempestade')),
+                         ('incendio', 'Incêndio do jogo: fogo que passa de ladrilho em ladrilho, com fumaça e chão queimado', ('ESTAGIO', 'MATF', 'quadroUV', 'incendio'))):
+        add('clima.' + k, nome, 'clima', 'extra/clima2.js#' + k, ''.join(bloco(_c2, f) or '' for f in fns) + _c2p + _c2a, usos(r'CL2\.%s\(' % k), 'video',
+            "CL2.%s(%s)" % (k, "f, k, { C }" if k == 'vento' else "f, { C, at: [x, z] }" if k == 'tempestade' else "{ C, i, j }, { raio }).update(f)"))
     # interface do jogo (add_ui.py): 1 item por família de tela; prévia = folha das peças originais (pipeline/pz/ui_folha.py, sem GPU)
     try: _ui = json.loads(ler('assets/ui-jogo/_index.json'))['familias']
     except Exception: _ui = {}
@@ -737,6 +745,16 @@ def cenas(itens):
     _cab = indice_js('assets/pz/cabelos.js')
     fx = indice_js('assets/pz/fx/_index.js').get('armas') or {}
     cabelos = {v['malha']: v.get('tex') or 'f_hair_white' for est in [*(_cab.get('estilos') or {}).values(), _cab.get('barbas') or {}] for v in est.values() if v.get('malha')}
+    # 18/12 (frente 8): textura que fecha o ladrilho = chão ou parede da Sandbox e do vídeo (paletas.js/json, pipeline/pz/tiles_bases.py --aplicar)
+    sys.path.insert(0, os.path.join(PROJ, 'pipeline', 'pz'))
+    from tiles_bases import slug
+    pal = ler('assets/tiles/paletas.js'); pal = json.loads(pal[pal.index('{'):pal.rindex('}') + 1])
+    def paleta(k):
+        for tipo, como in (('pisos', 'piso'), ('paredes', 'parede')):
+            ts = [t for t in pal[tipo] if re.fullmatch(r'tx_%s_\d+' % re.escape(k), t)] if not k.startswith(tipo + '_') else \
+                [t for t, v in pal[tipo].items() if '%s_%s' % (tipo, slug(v['grupo'])) == k]
+            if ts:
+                return {'como': como, 'tex': ts, 'em': tudo}
     for it in itens:
         i, cat, arq = it['id'], it['categoria'], it['arquivo']
         nome = i.split('.', 1)[1]
@@ -826,6 +844,8 @@ def cenas(itens):
         elif arq.startswith('assets/tiles/vegetacao.js#grupos.') and arq.split('#grupos.')[1].split('.')[0] in GRUPO_PE:   # varal de secagem e marca de parede: o desenho do jogo (doGrupo)
             g, spr = arq.split('#grupos.')[1].split('.', 1)
             c = {'como': 'codigo', 'peca': 'grupo_' + g, 'sprite': spr, 'em': tudo}
+        elif cat == 'textura' and arq.startswith(('texturas.js#', 'assets/tiles/paletas.js#')):   # pincel de chão/parede (o tex escolhido na Sandbox)
+            c = paleta(arq.split('#')[1])
         if c:
             it['cena'] = c
 
@@ -882,7 +902,7 @@ def vegetacao(add):
             sp = v['sprites'].get(ts) or []
             if not sp or not tem('e_%s%s_1_%d' % (e, ts, 2 if tam == 'normal' else 0)):
                 continue
-            caixas = e in ('redmaple', 'americanholly') and tam in ('xl', 'xxl')   # árvore em caixas (CAIXAS)
+            caixas = tam in ('xl', 'xxl') and os.path.exists(os.path.join(PROJ, 'assets', 'tiles', 'arvores3d', e + '.json'))   # árvore em caixas (CAIXAS; 18/12: todas as espécies)
             add('vegetacao.arvore_%s_%s' % (e, tam), 'Árvore do jogo: %s (e_%s), %s%s' % (v['nome'], e, rot, sv), 'vegetacao', 'assets/tiles/vegetacao.js#arvores.%s_%s' % (e, tam),
                 lista([tam, sp]) + oid(sp) + cod('ESTACOES', 'TAM', 'spritesArvore', 'arvoreEspecie', 'previaArvore') + cruz
                 + (cod('caixas3d') + lfs(os.path.join(PROJ, 'assets', 'tiles', 'arvores3d', e + '.json'))[0] if caixas else ''),
