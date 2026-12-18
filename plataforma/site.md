@@ -59,12 +59,12 @@ Quem chega no site vem do Instagram, Facebook, TikTok ou YouTube: **não repetir
 2. **Tierlists da comunidade:** as 3 oficiais com o placar ao vivo (S+, S, A) e o convite para sugerir.
 3. **Shorts recentes:** a **capa oficial** de cada vídeo (`referencias/capas/oficiais/epNN.jpg` → WebP no build; sem capa oficial, a miniatura do YouTube); o clique abre uma modal com o player e o **resumo do guia** (fatos de `info-validada/` com "✓ Conferido · build · ver fonte").
 4. **O que você aprende:** cada tema abre uma modal com dicas diretas (fatos validados) e os vídeos do tema.
-- **Olhos no escuro:** pares de olhos aparecem nas margens enquanto a pessoa rola, piscam e somem (somem rápido se o ponteiro chegar perto). Discreto, só na landing.
+- **Tela inicial como app (18/12):** cada bloco é um **módulo** (`Modulo` em `landing/secoes.tsx`): ícone de app com o objeto 3D do caminho, título curto, uma linha de apoio e "Ver tudo"; nada de número de seção, título gigante, fundo de efeito ou animação de entrada ao rolar (o CSS de `[data-revelar]` saiu do site todo). Os cartões ficam em **prateleiras** (`.faixa`): no celular rolam de lado com encaixe e o seguinte aparece pela metade; na tela larga viram grade. Toque com retorno de aperto (`.toque`), sem "levantar" ao passar o mouse. Os olhos no escuro saíram.
 5. **Em alta na Comunidade:** 3 a 5 tópicos quentes, ao vivo. É o que mostra que o site tem gente. **Só tópicos de pessoas** (os dos Shorts ficam na aba Shorts).
 6. **Guias:** os últimos posts oficiais, com o vídeo no topo.
 7. **Discord:** convite, widget, atalhos dos canais (Jogar junto, Dicas e truques, Bases, Regras) e regras.
 8. **Atualizações do Zomboid:** só as notícias aprovadas na Central, cada uma com build e fonte.
-9. **Rodapé:** redes, contato, termos, privacidade e "Canal de fã, sem ligação com a The Indie Stone."
+9. **Sem rodapé** (18/12): redes, links, termos, privacidade e o aviso de canal de fã ficam no **"Mais"** do cabeçalho.
 
 ## 4. Comunidade — produto
 ### Princípios (o que faz as pessoas usarem)
@@ -163,7 +163,7 @@ Votação do jogo em formato tierlist (S+ · S · A · B · C · D): visual, fá
 
 ### Revisão celular estilo app, acessibilidade e desempenho (15/12)
 Pedido do Bruno: site e Comunidade com cara de app no celular (PWA), mais claros, acessíveis e leves em processamento e internet.
-- **Navegação de app no celular:** barra inferior fixa (`componentes/nav-inferior.tsx`: Início, Comunidade, Tierlists, Guias, Chat; some a partir de 768 px). Botões fixos que ficam acima dela usam `bottom: calc(var(--nav-inferior) + env(safe-area-inset-bottom) + …)`. "Criar" flutuante no feed e "Responder" fixo no tópico. `viewportFit: cover` + margens de área segura (notch do iPhone instalado).
+- **Navegação de app:** a mesma barra (`componentes/nav-inferior.tsx`: Início, Comunidade, Tierlists, Guias, Chat) fica **embaixo no celular** e vira a **barra lateral esquerda** a partir de 768 px (`--lateral`, 18/12; o `main` ganha a margem). O cabeçalho só tem marca, Criar tópico, conta e "Mais" (em todos os tamanhos), sem links de site. Botões fixos que ficam acima dela usam `bottom: calc(var(--nav-inferior) + env(safe-area-inset-bottom) + …)`. "Criar" flutuante no feed e "Responder" fixo no tópico. `viewportFit: cover` + margens de área segura (notch do iPhone instalado).
 - **Toque:** alvos de 44 px no celular (Brabo, Responder, Denunciar, "···", chips, abas, barra de formatação, votos da tierlist, chat, painel); campos com 16 px (sem zoom no iOS); menus do cabeçalho fecham ao navegar, tocar fora ou Esc; galeria com anterior/próximo e arrastar.
 - **Retorno ao usuário:** carregando/erro próprios da Comunidade (`loading.tsx`, `error.tsx`); responder, editar e moderar sem recarregar a página (resposta nova aparece, rola até ela e é anunciada); progresso "Enviando imagem k/n" sem reenviar as já enviadas; o login continua a ação que pediu (Brabo, responder, publicar); voto da tierlist com "Salvando…" e confirmação; escolha anônimo/com nome antes dos tiers (mudar depois regrava o voto); comentário de tierlist entra/sai na hora; chat sem mensagens fora de ordem nem repetidas ao carregar anteriores; feed com "Carregar mais" e filtro por build.
 - **Acessibilidade:** regiões vivas sempre montadas (erros, avisos, sino), `aria-invalid` + foco no campo errado, texto alternativo também nas imagens de resposta, contraste de placeholder e foco dos campos, `aria-current` na barra inferior, tela de carga não deixa o foco ir para trás dela, textos da tierlist ≥ 12 px.

@@ -26,7 +26,8 @@
 }
 
 /* barra de navegação de baixo no celular (componentes/nav-inferior.tsx): a altura entra aqui para nada ficar por baixo dela */
-:root { --nav-inferior: 0px; --cabecalho: 4rem; }
+:root { --nav-inferior: 0px; --cabecalho: 4rem; --lateral: 0px; }
+@media (min-width: 768px) { :root { --lateral: 5.5rem; } }
 @media (max-width: 767px) { :root { --nav-inferior: 4rem; --cabecalho: 3.5rem; } }
 /* teclado aberto no celular (componentes/teclado.tsx): a barra de baixo sai da frente, como num app */
 html[data-teclado] { --nav-inferior: 0px; }
@@ -35,9 +36,11 @@ html[data-teclado] .nav-inferior { display: none; }
 @layer base {
   html { color-scheme: dark; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(5rem + env(safe-area-inset-top)); }
   body { padding-bottom: calc(var(--nav-inferior) + env(safe-area-inset-bottom)); }
+  /* conteúdo ao lado da barra lateral (tela larga); o cabeçalho continua de ponta a ponta */
+  body > main { padding-left: var(--lateral); }
+
   /* app instalado no iPhone (barra de status translúcida, viewportFit cover): cabeçalho abaixo do entalhe, laterais na área segura */
   body > header { padding-top: env(safe-area-inset-top); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
-  body > footer { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
   body {
     background: var(--color-noite);
     color: var(--color-osso);
@@ -48,10 +51,6 @@ html[data-teclado] .nav-inferior { display: none; }
   :focus-visible { outline: 2px solid var(--color-alerta); outline-offset: 3px; border-radius: 4px; }
   /* toque de app: sem o clarão azul do navegador e sem a espera de 300 ms do duplo toque */
   a, button, summary, label, [role=button] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  /* celular: o rodapé de site some (os links dele estão no "Mais" do cabeçalho). Fica só na página inicial. */
-  @media (max-width: 767px) { body:not(:has(#abertura)) > footer { display: none; } }
-  /* chat: tela cheia, sem rodapé em nenhum tamanho */
-  body:has(.tela-chat) > footer { display: none; }
   ::selection { background: var(--color-sangue); color: var(--color-noite); }
   img { image-rendering: auto; }
   .pixel { image-rendering: pixelated; }
@@ -153,21 +152,30 @@ html[data-teclado] .nav-inferior { display: none; }
 }
 @keyframes chama { 0%, 100% { opacity: .85; transform: scale(1) } 30% { opacity: 1; transform: scale(1.06) } 55% { opacity: .75; transform: scale(.97) } 80% { opacity: .95; transform: scale(1.03) } }
 
-/* entrada ao rolar: cada bloco sobe uma vez (IntersectionObserver em componentes/revelar.tsx). Só esconde com JS ligado:
-   sem JS (ou com o JS bloqueado) o conteúdo aparece direto. */
-@media (scripting: enabled) {
-  [data-revelar] { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease-suave), transform .7s var(--ease-suave); transition-delay: var(--atraso, 0ms); }
-  [data-revelar].visivel { opacity: 1; transform: none; }
-  /* rede de segurança: se o JS não ligar (erro, bloqueio, aparelho lento), tudo aparece sozinho em 3 s.
-     O Revelar marca <html data-revelar-ok> ao ligar e aí quem manda é a rolagem. */
-  html:not([data-revelar-ok]) [data-revelar]:not(.visivel) { animation: revelar-falha .7s var(--ease-suave) 3s forwards; }
-}
-@keyframes revelar-falha { to { opacity: 1; transform: none; } }
+/* sem animação de "entrar ao rolar" (coisa de site): num app o conteúdo já está lá. [data-revelar] fica só como marca. */
 
 /* rolagem lateral sem barra feia */
 .trilho { scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .trilho::-webkit-scrollbar { display: none; }
 .trilho > * { scroll-snap-align: start; }
+
+/* ---------- tela inicial como app (componentes/landing/secoes.tsx) ----------
+   módulo = bloco de tela com cabeçalho curto; faixa = prateleira que rola de lado com encaixe (o cartão seguinte aparece
+   pela metade, convidando o dedo); toque = retorno de aperto, como botão de app (sem "levantar" ao passar o mouse). */
+.modulo { padding-block: 1.15rem; }
+.modulo + .modulo { border-top: 1px solid rgba(255, 255, 255, .045); }
+@media (min-width: 768px) { .modulo { padding-block: 1.75rem; } }
+.faixa { scroll-snap-type: x mandatory; scroll-padding-inline: 1rem; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.faixa::-webkit-scrollbar { display: none; }
+.faixa > * { scroll-snap-align: start; }
+@media (min-width: 640px) { .faixa { scroll-padding-inline: 1.5rem; } }
+.toque { transition: transform .14s var(--ease-snap, ease), background-color .15s, border-color .15s, color .15s; user-select: none; -webkit-user-select: none; }
+.toque:active { transform: scale(.97); }
+/* ícone do módulo: o objeto 3D dentro de um ícone de app (quadrado arredondado na cor do caminho) */
+.modulo-icone { display: block; flex-shrink: 0; width: 3.25rem; height: 3.25rem; border-radius: .95rem; overflow: hidden;
+  background: radial-gradient(90% 90% at 50% 20%, color-mix(in srgb, var(--cor) 20%, #19191d), #111114);
+  border: 1px solid color-mix(in srgb, var(--cor) 28%, transparent); }
+.modulo-icone .obj3d::before { display: none; }
 
 @keyframes surgir { from { opacity: 0; transform: translateY(12px) scale(.97) } to { opacity: 1; transform: none } }
 
@@ -198,22 +206,12 @@ html[data-palco3d] .obj3d:active { cursor: grabbing; }
 .caminho { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 1.1rem; border: 1px solid rgba(255, 255, 255, .08);
   background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--cor) 14%, transparent), transparent 70%), linear-gradient(180deg, rgba(20, 21, 26, .82), rgba(10, 11, 14, .92));
   transition: border-color .25s, transform .25s var(--ease-snap, ease), box-shadow .25s; }
-.caminho:hover, .caminho:focus-visible { border-color: color-mix(in srgb, var(--cor) 60%, transparent); transform: translateY(-3px); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .9), 0 0 40px -14px var(--cor); }
+.caminho:hover, .caminho:focus-visible { border-color: color-mix(in srgb, var(--cor) 60%, transparent); box-shadow: 0 0 36px -16px var(--cor); }
 .caminho:active { transform: scale(.985); }
 .caminho-titulo { font-family: var(--font-mono, ui-monospace); font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--cor); }
 
-/* ---------- olhos no escuro: aparecem nas margens da página, piscam e somem (componentes/landing/olhos.tsx) ---------- */
-.olhos { position: fixed; z-index: 5; pointer-events: none; display: flex; gap: var(--vao, 10px); opacity: 0; transition: opacity 1.4s ease; filter: drop-shadow(0 0 6px rgba(255, 120, 40, .55)); }
-.olhos[data-vivo] { opacity: var(--forca, .55); }
-.olhos[data-fugindo] { transition-duration: .25s; opacity: 0; }
-.olhos i { display: block; width: var(--olho, 7px); height: calc(var(--olho, 7px) * .55); border-radius: 50%;
-  background: radial-gradient(circle at 50% 55%, #fff3c4 0%, #ffbe4a 30%, #d2401c 70%, transparent 72%); transform-origin: center; animation: pestanejar var(--pisca, 4.2s) infinite; }
-.olhos i:last-child { transform: rotate(var(--inclina, 0deg)); }
-@keyframes pestanejar { 0%, 44%, 50%, 92%, 100% { transform: scaleY(1) } 46%, 48% { transform: scaleY(.05) } }
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  [data-revelar] { opacity: 1; transform: none; }
 }
 
 /* ---------- /links: cartões imersivos (cor da rede em --cor) ---------- */
@@ -268,7 +266,15 @@ html[data-palco3d] .obj3d:active { cursor: grabbing; }
 .nav-inferior a[aria-current="page"] { color: var(--color-osso); }
 .nav-inferior a[aria-current="page"] .nav-pilula { background: rgba(255, 61, 85, .16); color: var(--color-sangue); }
 .nav-inferior a:focus-visible { outline-offset: -3px; }
-@media (min-width: 768px) { .nav-inferior { display: none; } }
+/* tela larga: a mesma barra vira a lateral esquerda de um app de desktop (ícone + rótulo, de cima para baixo) */
+@media (min-width: 768px) {
+  .nav-inferior { top: calc(var(--cabecalho) + env(safe-area-inset-top)); right: auto; width: var(--lateral); padding: .75rem 0 0;
+    border-top: 0; border-right: 1px solid rgba(255, 255, 255, .06); background: rgba(12, 12, 14, .7); }
+  .nav-inferior ul { display: flex; flex-direction: column; gap: .35rem; height: auto; }
+  .nav-inferior a { height: 4.1rem; font-size: .7rem; gap: .3rem; }
+  .nav-pilula { width: 3.4rem; height: 2.1rem; }
+  .nav-inferior a:hover .nav-pilula { background: rgba(255, 255, 255, .06); }
+}
 
 /* ---------- folha que sobe de baixo (componentes/folha.tsx) e modais no celular ---------- */
 .folha-fundo { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .62);
