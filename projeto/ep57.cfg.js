@@ -25,7 +25,7 @@ window.EP = {
   OFF: 2.0, cauda: 30,
   pausas: [.4, .7, .4, .4, .7, .4, .45, .4, .4, .4, .7, .4, .5],
   T: [0.0, 4.44, 7.39, 10.64, 14.83, 19.33, 23.05, 28.16, 31.87, 36.48, 40.5, 44.75, 49.2], END: 54.12,   // provisório: o previa.bat refaz com a voz
-  PAL: [[0.03, 0.41, 0.74, 0.98, 1.32, 1.62, 2.18, 2.36, 2.71, 3.21, 3.36, 3.63, 3.86], [0.26, 0.64, 0.74, 1.53, 1.88, 2.0], [0.43, 0.8, 0.95, 1.58, 1.82, 2.03, 2.53], [0.41, 0.56, 1.04, 1.1, 1.29, 1.86, 2.16, 2.34, 2.64, 2.98, 3.21], [0.29, 0.56, 1.28, 1.44, 2.29, 2.6, 3.02, 3.14, 3.4], [0.3, 0.51, 1.08, 1.77, 1.89, 2.32, 2.71, 2.83], [0.34, 0.68, 1.4, 1.9, 2.55, 2.69, 3.41, 3.78], [0.25, 0.67, 0.9, 1.18, 1.4, 2.21, 2.9, 2.96], [0.47, 0.7, 0.99, 1.11, 1.32, 1.47, 2.08, 2.29, 2.6, 3.23, 3.54, 3.77, 4.15], [0.29, 0.55, 0.78, 1.1, 1.34, 1.62, 1.88, 2.43, 2.75, 3.14, 3.59], [0.31, 0.51, 0.76, 0.81, 1.07, 1.36, 2.11, 2.15, 2.46, 2.86, 3.04], [0.28, 0.82, 1.13, 1.21, 2.0, 2.14, 3.0, 3.51, 3.63], [0.3, 0.5, 0.69, 0.98, 1.9, 2.36, 2.56, 2.63, 3.03, 3.48, 3.62]],
+  PAL: [[0.04, 0.42, 0.97, 1.25, 1.46, 1.82, 2.17, 2.33, 2.73, 3.21, 3.36, 3.64, 3.85], [0.25, 0.71, 0.88, 1.49, 1.89, 2.09], [0.43, 0.8, 0.98, 1.57, 1.9, 2.04, 2.53], [0.42, 0.56, 0.89, 1.1, 1.29, 1.92, 2.17, 2.34, 2.65, 2.98, 3.21], [0.29, 0.53, 1.27, 1.44, 2.27, 2.6, 3.02, 3.16, 3.4], [0.3, 0.54, 1.09, 1.87, 2.08, 2.48, 2.87, 3.14], [0.34, 0.56, 1.06, 1.4, 2.36, 2.54, 3.41, 3.73], [0.25, 0.44, 0.67, 1.01, 1.18, 2.21, 2.9, 2.96], [0.47, 0.67, 0.96, 1.11, 1.31, 1.46, 1.81, 1.9, 2.0, 2.6, 2.86, 3.02, 3.54], [0.29, 0.79, 0.87, 1.16, 1.69, 1.89, 1.99, 2.7, 2.72, 3.16, 3.38], [0.31, 0.51, 0.77, 1.07, 1.16, 1.58, 2.16, 2.48, 2.65, 2.87, 3.04], [0.29, 0.83, 1.21, 1.42, 2.13, 2.32, 3.0, 3.5, 3.61], [0.31, 0.58, 0.76, 1.08, 1.89, 2.36, 2.56, 2.95, 3.15, 3.62, 3.78]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'A ISCA SOME', b: 'SEM BICHO NENHUM', col: 'red', size: 92 },
@@ -83,7 +83,8 @@ window.EP = {
     Q.ficha(5, { n: ALFACE, lab: 'ALFACE E PÃO', val: '3 DIAS', cor: R, at: na(5, 'não'), ate: fr(6, 0) });
     // T6 · as três que não estragam
     tira(6, b(6, { n: CEREAL, titulo: 'NUNCA ESTRAGAM', cor: V, at: ini(6) }, [
-      { cel: [{ n: CEREAL, lab: 'CEREAL', at: na(6, 'Cereal') }, { n: AMEND, lab: 'AMENDOINS', at: na(6, 'amendoim') }, { n: MANT, lab: 'MANTEIGA DE AMENDOIM', at: na(6, 'manteiga') }] }]));
+      { cel: [{ n: CEREAL, lab: 'CEREAL', at: na(6, 'Cereal') }, { n: AMEND, lab: 'AMENDOINS', at: na(6, 'amendoim') }, { n: MANT, lab: 'MANTEIGA DE AMENDOIM', at: na(6, 'manteiga') }] },
+      { frase: 'NÃO ENVELHECEM NA ARMADILHA', cor: V, at: na(6, 'estragam') }]));   // arm-isca-fresca; fecha a fala sem 3 s parados
     // T7 · nível A: a virada (capa)
     tira(7, b(7, { n: COELHO, titulo: 'RECUSAM AS TRÊS', cor: R, tag: 'VIRADA', at: ini(7) }, [
       { cel: [{ n: COELHO, lab: 'COELHO', at: na(7, 'coelho') }, { n: GUAX, lab: 'GUAXINIM', at: na(7, 'guaxinim') }, { s: '✕', cor: R, at: na(7, 'recusam') },
@@ -103,6 +104,7 @@ window.EP = {
     Q.receita(11, { ing: [[ARAME, 5, 'ARAMES']], res: GAIOLA, nome: 'ARMADILHA<br>DE GAIOLA', req: ['ALICATE', 'ARMADILHAS 3'], at: na(11, 'Gaiola'), ate: fr(12, 0) });
     b(11, { n: GAIOLA, titulo: 'REGRA · NA GAIOLA', cor: V, at: ini(11) }, [
       { cel: [{ n: BATATA, lab: 'COELHO', val: 'BATATA', cor: V, borda: V, at: na(11, 'batata') }, { n: MANT, lab: 'ESQUILO', val: 'MANTEIGA', cor: V, borda: V, at: na(11, 'manteiga') }], max: 320 }]);
-    // T12 · sem modal: a pergunta fica sozinha
+    // T12 · a fala cita Laço e cenoura (seção 4: item citado tem modal): só uma ficha lateral pequena, a pergunta continua sozinha no centro
+    Q.ficha(12, { n: LACO, lab: 'MANDA PRA QUEM ARMA', val: 'LAÇO + CENOURA', cor: A, at: na(12, 'Laço') });   // entra no item citado
   },
 };

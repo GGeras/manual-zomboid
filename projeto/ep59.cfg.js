@@ -24,7 +24,7 @@ window.EP = {
   OFF: 2.0, cauda: 30,
   pausas: [.4, .7, .4, .4, .7, .4, .4, .7, .4, .7, .4, .5],
   T: [0.0, 4.2, 6.88, 12.0, 17.39, 20.38, 24.54, 28.78, 32.84, 37.24, 42.25, 47.62], END: 52.53,   // provisório: o previa.bat refaz com a voz
-  PAL: [[0.05, 0.65, 1.24, 1.44, 1.62, 1.73, 2.05, 2.42, 2.77, 3.0, 3.27], [0.31, 0.56, 0.92, 1.26, 1.49, 1.88], [0.58, 0.85, 1.2, 1.5, 1.62, 2.12, 2.32, 3.31, 3.53, 3.74, 4.08, 4.3, 4.43], [0.59, 1.48, 2.28, 3.23, 3.53, 4.53], [0.3, 0.89, 1.5, 1.74], [0.33, 0.57, 0.96, 1.07, 1.24, 1.68, 1.78, 2.2, 2.36, 2.8, 3.07, 3.38], [0.3, 0.54, 0.75, 1.04, 1.56, 1.93, 2.14, 2.83, 3.02, 3.15, 3.45], [0.3, 0.51, 0.9, 1.12, 1.64, 2.49, 2.67, 2.96, 3.12], [0.3, 0.65, 0.78, 1.42, 1.66, 1.95, 2.13, 2.36, 2.68, 2.8, 3.01, 3.61, 3.81], [0.49, 0.83, 0.98, 1.3, 1.55, 2.26, 2.42, 2.85, 3.18], [0.3, 1.33, 2.26, 2.39, 2.9, 3.77, 4.09, 4.54, 4.72], [0.28, 0.6, 1.03, 1.08, 1.23, 1.31, 2.14, 2.66, 2.85, 3.04, 3.18, 3.58, 3.7]],
+  PAL: [[0.05, 0.65, 1.24, 1.3, 1.45, 1.62, 1.92, 2.3, 2.66, 3.08, 3.27], [0.31, 0.57, 0.81, 1.05, 1.41, 1.8], [0.57, 0.85, 1.24, 1.67, 1.69, 2.3, 2.46, 3.31, 3.53, 3.74, 4.17, 4.3, 4.51], [0.6, 1.48, 2.29, 3.23, 3.54, 4.53], [0.31, 0.9, 1.5, 1.93], [0.33, 0.76, 1.07, 1.24, 1.38, 1.82, 1.92, 2.21, 2.37, 2.82, 3.06, 3.37], [0.32, 0.55, 0.75, 1.06, 1.32, 1.8, 1.82, 2.51, 2.82, 3.01, 3.45], [0.31, 0.5, 0.9, 1.12, 1.63, 2.49, 2.67, 2.97, 3.13], [0.3, 0.65, 0.77, 1.43, 1.68, 2.13, 2.36, 2.55, 2.81, 3.02, 3.24, 3.61, 3.82], [0.48, 1.62, 2.27, 2.6, 2.84, 3.72, 3.78, 3.93, 4.11], [0.31, 1.33, 2.25, 2.41, 2.74, 3.77, 4.33, 4.53, 4.72], [0.29, 0.6, 1.07, 1.23, 1.31, 1.47, 2.15, 2.66, 2.84, 3.05, 3.21, 3.6, 3.68]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'CERCADO PEQUENO', b: '8× MAIS DEVAGAR', col: 'red', size: 92 },
@@ -49,7 +49,8 @@ window.EP = {
       return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 3, fr(i, 0) + dur(i) - 30)); };
     const VACA = 'Item_CowBlackWhite_Dead', BEZ = 'Item_CowSpotted_Calf', PORCA = 'Item_PigPink_Dead', LEITAO = 'Item_PigWhite_Piglet', GALINHA = 'Item_Chicken_HenBrown',
       PERUA = 'Item_TurkeyHen', OVELHA = 'Item_SheepWhite_Dead', CARNE = 'Item_Steak', TRENA = 'Item_MeasuringTape', RELOGIO = 'Item_Watch_Brown', LEITE = 'Item_Bucket_Milk';
-    const b = (k, h, linhas) => { const p = linhas[0]; if (p.cel) p.cel[0].at = Math.max(p.cel[0].at, h.at + 4); else if (p.at != null) p.at = Math.max(p.at, h.at + 4); return Q.bloco(k, h, linhas); };   // a modal nunca entra vazia
+    // a modal nunca fica vazia (autorrevisão 18/12): o cabeçalho entra 6 quadros antes do 1º elemento, na palavra dele, e não no começo da tomada
+    const b = (k, h, linhas) => { const p = linhas[0], e0 = p.cel ? p.cel[0] : p; if (e0.at != null) { h.at = Math.max(h.at, e0.at - 6); e0.at = Math.max(e0.at, h.at + 4); } return Q.bloco(k, h, linhas); };
     const fim = k => (k + 1 < NF ? fr(k + 1, 0) : null), tira = (k, id) => { const f = fim(k); if (f != null) esconde(id, f); };
 
     // T0 gancho (nível A): ÷8 no crescimento; selo "? QUADRADOS" guarda a resposta até a virada (T7)

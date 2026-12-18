@@ -279,7 +279,7 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
   const cmu = cm && mix[6] && MODELS.clips[mix[6][0]], fmu = cmu ? frameOf(cmu, mix[6][1], mix[6][2] !== false) : 0;   // mix[6] (13/12): tronco do clipe que sai (up dele), para a troca de trecho não pular o braço
   if (cm && mix[4]) { const A = h.pz.order[0].parent.quaternion; _qy.setFromAxisAngle(_Y, mix[4]); _qd.copy(A).invert().multiply(_qy).multiply(A); }
   f = frameOf(c, f, loop); const f2 = c2 ? frameOf(c2, up[1], up[2] !== false) : 0;
-  // h.camadaUp = [clipe, quadro, loop, peso] (13/12, ferro-velho rev. 9): tronco e braços puxados para outra animação por um PESO (0..1), por cima de
+  // h.camadaUp = [clipe, quadro, loop, peso, regex dos ossos opcional] (13/12, ferro-velho rev. 9): tronco e braços puxados para outra animação por um PESO (0..1), por cima de
   // tudo, até da mistura de troca de trecho (o braço meio erguido não some quando o clipe troca)
   const cu = h.camadaUp && h.camadaUp[3] > 0 && MODELS.clips[h.camadaUp[0]], fcu = cu ? frameOf(cu, h.camadaUp[1], h.camadaUp[2] !== false) : 0;
   const UP = h.pz.tronco || UPPER;   // h.pz.tronco (13/12): regex própria dos ossos que seguem o clipe de cima (ex.: a coluna toda)
@@ -298,7 +298,7 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
       if (tem && b.name === 'Bip01' && !mu && !mix[5]) { const dm = cm.b.Bip01; if ((AJUSTE_CLIP[mix[0]] || {}).raiz) { _pm.x -= dm.t[0]; _pm.y -= dm.t[1]; } else { _pm.x = 0; _pm.y = 0; } }
       b.quaternion.slerp(_qm, wm); if (tem) b.position.lerp(_pm, wm);
       if (mix[5] && b.name === 'Bip01') { b.position.x = 0; b.position.y = 0; } }   // mix[5] = no lugar (EP24 v8)
-    if (cu && UP.test(b.name) && cu.b[b.name]) { sample(cu.b[b.name], fcu, _qm, _pm); b.quaternion.slerp(_qm, Math.min(1, h.camadaUp[3])); }
+    if (cu && (h.camadaUp[4] || UP).test(b.name) && cu.b[b.name]) { sample(cu.b[b.name], fcu, _qm, _pm); b.quaternion.slerp(_qm, Math.min(1, h.camadaUp[3])); }   // camadaUp[4] (18/12, EP58): regex própria (ex.: /Neck|Head/ = "não" só com a cabeça)
     // inclina (revisão 04/12, 2ª: "não acontece nada"): girava só o matrixWorld, que o render recalcula e apagava. Agora gira o PRÓPRIO osso
     // (no eixo lateral do corpo, em volta da junta): local' = pai⁻¹ · giro · pai · local
     if (h.inclina && INCLINA[b.name]) { par.matrixWorld.decompose(_p, _q, _s); _ax.set(1, 0, 0).applyQuaternion(h.g.quaternion); _qi.setFromAxisAngle(_ax, h.inclina * INCLINA[b.name]);

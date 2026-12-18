@@ -33,7 +33,8 @@ export function solto(C, me, x, y, z, o = {}) { const g = new THREE.Group(), w =
   if (o.sobre) { const b = o.sobre; b.geometry.computeBoundingBox(); const m = b.geometry.boundingBox.max, c = b.position;
     const t = Math.min((c.x + m.x - x) / OLHO.x, (m.y - y) / OLHO.y, (c.z + m.z - z) / OLHO.z); if (t > 0) p.addScaledVector(OLHO, t + .04); }
   if (o.frente) { const s = ((o.frente[0] - p.x) + (o.frente[1] - p.z)) / Math.SQRT2; if (s > -.1) p.addScaledVector(OLHO, (s + .12) / Math.hypot(OLHO.x, OLHO.z)); }
-  g.position.copy(p); me.traverse(m => { m.castShadow = !o.sobre && !o.frente; }); C.G.add(g); return g; }
+  g.position.copy(p); if (o.sobre || o.frente) g.userData.sobreSprite = true;   // apoiado no desenho de um móvel-sprite (empurrado para a câmera): a sonda de objetos não mede sprite (qualidade-de-take 2)
+  me.traverse(m => { m.castShadow = !o.sobre && !o.frente; }); C.G.add(g); return g; }
 const itemJogo = (n, k = 1.94) => PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, k);
 
 // fachada de casa vista da rua: parede da frente (N do ladrilho j0) + lateral (W do ladrilho i1+1) + telhado plano. Janela nas posições dadas.

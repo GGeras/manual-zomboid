@@ -24,7 +24,7 @@ window.EP = {
   OFF: 2.0, cauda: 30,
   pausas: [.4, .4, .7, .4, .4, .7, .4, .4, .4, .7, .4, 0],
   T: [0.0, 3.88, 9.56, 14.16, 20.51, 25.95, 31.52, 36.22, 43.05, 47.33, 52.31, 57.11], END: 61.76,   // provisório: o previa.bat refaz com a voz
-  PAL: [[0.07, 0.29, 0.68, 0.79, 1.18, 1.28, 1.49, 1.61, 2.44, 2.94], [0.31, 1.12, 1.29, 1.66, 1.94, 2.78, 2.95, 3.12, 3.23, 3.85, 4.52, 4.95], [0.3, 0.54, 0.74, 0.98, 1.32, 1.48, 1.96, 2.99, 3.12, 3.29, 3.44, 3.63], [0.29, 0.55, 0.75, 1.36, 1.8, 2.37, 2.52, 2.81, 3.93, 4.63, 4.86, 5.01, 5.32, 5.49], [0.45, 1.19, 1.46, 2.18, 2.42, 2.96, 3.27, 3.57, 3.81, 4.01, 4.34, 4.74, 4.83], [0.3, 0.55, 0.91, 1.14, 1.45, 2.03, 2.36, 2.88, 3.11, 3.34, 3.55, 3.97, 4.29, 4.46, 4.63], [0.32, 0.99, 1.1, 1.53, 2.11, 2.37, 2.89, 3.1, 3.67, 4.13], [0.3, 0.6, 0.87, 0.97, 1.4, 1.91, 2.11, 2.7, 2.94, 3.93, 4.47, 4.92, 5.01, 5.6, 5.72, 5.86, 6.16], [0.32, 0.55, 0.97, 1.36, 1.56, 2.05, 2.21, 2.64, 2.86, 3.36, 3.46], [0.44, 0.73, 1.21, 1.69, 1.79, 3.02, 3.31, 3.41, 3.82, 4.08], [0.32, 0.97, 1.15, 1.6, 2.18, 2.53, 2.76, 3.25, 3.52, 3.64, 3.86, 4.1], [0.3, 0.4, 0.71, 1.1, 1.12, 1.47, 2.09, 2.56, 2.74, 2.79, 3.18, 3.29, 3.74, 3.83]],
+  PAL: [[0.07, 0.28, 0.69, 0.79, 1.17, 1.28, 1.51, 1.6, 2.59, 3.18], [0.3, 1.13, 1.28, 1.65, 1.93, 2.79, 3.08, 3.22, 3.38, 3.85, 4.6, 4.96], [0.3, 0.55, 0.97, 0.98, 1.33, 1.48, 1.96, 2.99, 3.13, 3.28, 3.44, 3.62], [0.29, 0.76, 1.11, 1.56, 2.01, 2.52, 2.67, 3.04, 3.93, 4.62, 4.86, 5.02, 5.32, 5.49], [0.45, 1.19, 1.46, 2.19, 2.43, 3.0, 3.27, 3.57, 3.81, 4.02, 4.34, 4.74, 4.83], [0.3, 0.56, 0.9, 1.14, 1.34, 2.03, 2.6, 2.99, 3.28, 3.35, 3.54, 3.97, 4.3, 4.46, 4.62], [0.32, 1.1, 1.44, 1.83, 2.59, 2.76, 3.36, 3.55, 4.13, 4.24], [0.3, 0.6, 0.87, 1.06, 1.38, 1.66, 1.91, 2.71, 2.93, 3.94, 4.47, 4.98, 5.06, 5.59, 5.73, 5.87, 6.15], [0.32, 0.55, 0.97, 1.36, 1.58, 2.05, 2.21, 2.64, 2.87, 3.35, 3.45], [0.44, 0.72, 1.21, 1.66, 1.79, 2.98, 3.32, 3.54, 3.87, 4.07], [0.32, 0.85, 0.96, 1.59, 2.19, 2.53, 2.76, 3.12, 3.4, 3.52, 3.79, 3.89], [0.29, 0.64, 0.9, 1.11, 1.46, 1.58, 2.38, 2.75, 2.81, 2.98, 3.19, 3.31, 3.74, 3.82]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: '30% LIDO', b: 'BÔNUS ZERO', col: 'red', size: 100 },
@@ -55,10 +55,11 @@ window.EP = {
     tira(0, b(0, { n: LIVRO, titulo: 'CARPINTARIA I', cor: R, at: na(0, 'trinta') }, [
       { barra: [[30, A, '30%'], [70, CINZA, '']], rot: 'LIDO', at: na(0, 'trinta') },
       { frase: 'BÔNUS: ZERO', cor: R, at: na(0, 'zero') }]));
-    // T1 · B: duas linhas iguais
+    // T1 · B: duas linhas iguais, na ordem da fala: "sua XP" (30% lido) "sai igual" (=) "à de quem nunca abriu" (sem livro)
+    // autorrevisão 18/12: a 2ª célula entra em "nunca" (antes as duas juntas em "igual" e nada novo até o corte: 2,9 s parado)
     tira(1, b(1, { n: MARTELO, titulo: 'XP DE CARPINTARIA', cor: R, at: ini(1) }, [{ cel: [
-      { n: MARTELO, lab: 'SEM LIVRO', val: 'NORMAL', at: na(1, 'sua XP') }, { s: '=', at: na(1, 'igual') },
-      { n: LIVRO, lab: '30% LIDO', val: 'NORMAL', cor: R, borda: R, at: na(1, 'igual') }] }]));
+      { n: LIVRO, lab: '30% LIDO', val: 'NORMAL', cor: R, borda: R, at: na(1, 'sua XP') }, { s: '=', at: na(1, 'igual') },
+      { n: MARTELO, lab: 'SEM LIVRO', val: 'NORMAL', at: na(1, 'nunca') }] }]));
     // T2 · C: existe um ponto (?) e a metade sai riscada
     tira(2, b(2, { n: LIVRO, titulo: 'ONDE O LIVRO LIGA', cor: A, at: ini(2) }, [
       { barra: [[100, CINZA, '?']], rot: 'PONTO', at: na(2, 'ponto') },
@@ -80,7 +81,7 @@ window.EP = {
     // T7 · B: 10 fatias acendendo uma a uma; com 30% fica abaixo de ×1 e o jogo ignora (T7+T8 da v2 numa fala)
     tira(7, b(7, { n: LIVRO, titulo: '10% = 1/10 DO ×3', cor: A, at: ini(7) }, [
       { barra: Array.from({ length: 10 }, (_, k) => [10, k < 3 ? A : CINZA, '']), rot: 'LIDO', at: na(7, 'dez') },
-      { cel: [{ n: LIVRO, lab: 'COM 30%', val: 'MENOS DE ×1', cor: A, at: na(7, 'abaixo') }, { s: '→', at: na(7, 'o jogo') },
+      { cel: [{ n: LIVRO, lab: 'COM 30%', val: 'MENOS DE ×1', cor: A, at: na(7, 'trinta') }, { s: '→', at: na(7, 'o jogo') },   // autorrevisão 18/12: entra em "trinta" (antes em "abaixo": 3,9 s sem nada novo)
         { n: MARTELO, lab: 'O JOGO', val: 'IGNORA', cor: R, borda: R, at: na(7, 'ignora') }], max: 300 }]));
     // T8 · A: o "?" da T2 vira 40% e acende ×1,2
     tira(8, b(8, { n: LIVRO, titulo: 'VOL. I · ONDE LIGA', cor: V, tag: '40%', at: ini(8) }, [
@@ -96,3 +97,5 @@ window.EP = {
     // T11: sem modal (a pergunta fica sozinha)
   },
 };
+// autorrevisão 18/12 (T12 da v2): a 2ª linha do título do fecho entra na palavra "Manda" (antes junto da 1ª: 3,9 s sem nada novo no fim)
+window.EP.titles[11].d = Math.round(window.EP.PAL[11][TXT[11].slice(0, TXT[11].indexOf('Manda')).split(/\s+/).filter(Boolean).length] * 30);

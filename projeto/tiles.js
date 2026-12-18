@@ -134,15 +134,15 @@ export function movelDe(sprite) { if (MOVEIS[sprite]) return { chave: sprite, ob
   for (const [k, m] of Object.entries(MOVEIS)) for (const [d, v] of Object.entries(m.d)) if ([].concat(v).some(x => (Array.isArray(x) ? x[0] : x) === sprite)) return { chave: k, obj: m, dir: d };
   return null; }
 const CENAS = [], OPP = { N: 'S', S: 'N', E: 'W', W: 'E' };
-window.__ORIENT = () => CENAS.flatMap(c => c.validar());
+window.__ORIENT = () => CENAS.filter(c => !c.abertura).flatMap(c => c.validar());   // a abertura padrão (take travado, animacoes.js) fica fora da conta do episódio
 export function cena(x0, z0) {
   const G = prop(new THREE.Group()); G.position.set(x0, 0, z0);
   const put = (m, i, j, y = 0, name = '') => { m.position.set(i, y, j); m.userData.tile = name; G.add(m); return m; };
   const WALL = new Set(), WNOME = new Map(), OBJS = [], AV = [], key = (l, i, j) => l + Math.round(i) + ',' + Math.round(j);
   // existe parede na borda b (N, S, E, W) do ladrilho (i, j)? (S de j = N de j+1; E de i = W de i+1)
   const temParede = (b, i, j) => b === 'N' ? WALL.has(key('N', i, j)) : b === 'S' ? WALL.has(key('N', i, j + 1)) : b === 'W' ? WALL.has(key('W', i, j)) : WALL.has(key('W', i + 1, j));
-  const C = {
-    validar() { const out = [...AV]; OBJS.forEach(([name, i, j]) => { const o = ORIENT[name]; if (!o || !o.frente) return; const atras = OPP[o.frente];
+  const C = {   // C.semConferir: cena já aprovada inteira (a abertura fixa) não entra na conferência de direção
+    validar() { if (C.semConferir) return []; const out = [...AV]; OBJS.forEach(([name, i, j]) => { const o = ORIENT[name]; if (!o || !o.frente) return; const atras = OPP[o.frente];
         if (temParede(o.frente, i, j)) out.push(`${name} em (${i},${j}) está DE FRENTE PARA A PAREDE (frente ${o.frente})`);
         else if (o.encosta && !temParede(atras, i, j)) { const lados = ['N', 'S', 'E', 'W'].filter(b => temParede(b, i, j));
           out.push(lados.length ? `${name} em (${i},${j}) VIRADO ERRADO: parede em ${lados.join('/')}, mas as costas estão para ${atras} (use o desenho com frente ${OPP[lados[0]]})`
