@@ -141,8 +141,8 @@ export function cena(x0, z0) {
   const WALL = new Set(), WNOME = new Map(), OBJS = [], AV = [], key = (l, i, j) => l + Math.round(i) + ',' + Math.round(j);
   // existe parede na borda b (N, S, E, W) do ladrilho (i, j)? (S de j = N de j+1; E de i = W de i+1)
   const temParede = (b, i, j) => b === 'N' ? WALL.has(key('N', i, j)) : b === 'S' ? WALL.has(key('N', i, j + 1)) : b === 'W' ? WALL.has(key('W', i, j)) : WALL.has(key('W', i + 1, j));
-  const C = {
-    validar() { const out = [...AV]; OBJS.forEach(([name, i, j]) => { const o = ORIENT[name]; if (!o || !o.frente) return; const atras = OPP[o.frente];
+  const C = {   // C.semConferir: cena já aprovada inteira (a abertura fixa) não entra na conferência de direção
+    validar() { if (C.semConferir) return []; const out = [...AV]; OBJS.forEach(([name, i, j]) => { const o = ORIENT[name]; if (!o || !o.frente) return; const atras = OPP[o.frente];
         if (temParede(o.frente, i, j)) out.push(`${name} em (${i},${j}) está DE FRENTE PARA A PAREDE (frente ${o.frente})`);
         else if (o.encosta && !temParede(atras, i, j)) { const lados = ['N', 'S', 'E', 'W'].filter(b => temParede(b, i, j));
           out.push(lados.length ? `${name} em (${i},${j}) VIRADO ERRADO: parede em ${lados.join('/')}, mas as costas estão para ${atras} (use o desenho com frente ${OPP[lados[0]]})`

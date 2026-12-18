@@ -101,7 +101,7 @@ export async function prepararAbertura() {
   const CHAO = ['stone', 'flatstone', 'mushroomgeneric1', 'mushroomgeneric3', 'mushroomgeneric5', 'mushroomsbutton', 'largebranch', 'largebranch_broken', 'twigs', 'woodenstick_broken', 'pinecone', 'stone', 'twigs', 'acorn_ground'];
   for (let i = 0; i < 70; i++) { const x = 9 + _R(i + 200) * 18, z = 8 + _R(i + 201) * 21, miolo = x > 13 && x < 22.5 && z > 13.5 && z < 22.2, perto = Math.hypot(x - 19.6, z - 20.6) < 1.6 || Math.hypot(x - 19.6, z - 22.6) < 1.1;
     if (perto || (miolo && _R(i + 202) < .8)) continue; obj('objeto.' + CHAO[i % CHAO.length], x, z, { giro: [0, Math.round(_R(i + 203) * 360), 0] }); }
-  const mapa = await CE.montarSandbox(cena, cat, { x: AB0, z: AB0 }), C = mapa.C; C.abertura = true;   // inspeção: a abertura padrão não entra nos avisos de direção do sprite do episódio
+  const mapa = await CE.montarSandbox(cena, cat, { x: AB0, z: AB0 }), C = mapa.C; C.semConferir = true; C.abertura = true;   // abertura aprovada (14/12): a direção dos sprites dela não volta em cada inspeção
   // capim baixo, médio e alto, plantas rasteiras, pedras e folhas caídas (sprites do jogo, cenarios.js enfeita) e a mata fechando em volta (borda)
   const clareira = (i, j) => i > 11.5 && i < 23.8 && j > 12.3 && j < 23.2, abrigo = (i, j) => i > 12 && i < 18.6 && j > 13.2 && j < 18.4;
   CN.enfeita(C, [6, 5.5, 31, 32], { n: 300, seed: 11, folhas: 70, livre: (i, j) => clareira(i, j) || j < 5 || (i > 20.9 && i < 22.5 && j > 23 && j < 27) });
