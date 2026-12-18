@@ -10,7 +10,7 @@ luz: um dia inteiro no quintal (névoa de manhã → sol alto → fim de tarde) 
 acao: jogar o podre na composteira (animacao.s_lootlow) e tirar o composto com o saco
 destaque: nível A em T6–T7 (composto × fertilizante) e T9 (2 minhocas + 1 podre)
 variacoes: objeto.tomato_groundrotten, objeto.potato_groundrotten, objeto.cabbage_groundrotten, animal.pig-largeblack
-tomadas: v2 aguarda ok do Bruno
+tomadas: aprovadas 18/12 (Bruno)
 ---
 
 # EP56 — Podre vira minhoca · ROTEIRO v2
@@ -220,7 +220,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 ### T9 · as minhocas (virada)
 | campo | decisão | motivo |
 |---|---|---|
-| fala | O detalhe: com duas minhocas lá dentro, cada item compostado cria mais uma. | virada 2: fecha o laço do gancho |
+| fala | O detalhe: com duas minhocas frescas lá dentro, cada item compostado cria mais uma. | virada 2: fecha o laço do gancho |
 | lugar | canto 1: dentro da composteira recém-montada da T8 | ver o que acontece |
 | luz | 15 h; sol a oeste; quente; sombra média | mesma tarde |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -320,7 +320,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 
 [confiante] O lugar dele é a composteira: em duas semanas, vira composto. Pra tirar o composto, leva um saco: cada saco tira dez por cento. Na horta, composto vale uma vez por planta e não mata. Já fertilizante repetido pode matar. Não tem composteira? Com Carpintaria três, tábua e prego, você faz.
 
-[animado] O detalhe: com duas minhocas lá dentro, cada item compostado cria mais uma. Só não no inverno, se a composteira estiver ao ar livre. E minhoca é isca: serve na vara e na armadilha de pássaro.
+[animado] O detalhe: com duas minhocas frescas lá dentro, cada item compostado cria mais uma. Só não no inverno, se a composteira estiver ao ar livre. E minhoca é isca: serve na vara e na armadilha de pássaro.
 
 [confiante] Estragou? Composteira, com duas minhocas dentro. O que você faz com comida podre? Manda pra quem joga tudo fora.
 
@@ -337,6 +337,12 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 - **Roupa de horta** (R4) contra o `CLAUDE.md` 4.3 (jaqueta verde fixa nos vídeos de dicas): escolher uma.
 - Itens `*` ainda "a revisar" no catálogo: `movel.camping_01_19`, `movel.carpentry_02_116`, `movel.location_farm_accesories_01_29`, `objeto.trapstick`.
 - Sons `*`: nenhum `som.*` está aprovado no catálogo hoje: `som.ambiente_e_clima_ambientinsidewindrain_ogg`, `som.ambiente_e_clima_ambientoutsidecricketsnight_ogg`, `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`, `som.ambiente_e_clima_pz_owl_01_wav`, `som.casa_e_construcao_hammernail_wav`, `som.itens_e_comida_pz_eating_wav`.
+
+## Decisões do Bruno (18/12, pelos números)
+- T9: a fala diz "duas minhocas **frescas**" (o fato `comp-minhoca` exige frescas; +0,3 s cabe na faixa de 51–65 s).
+- T0: o gancho promete a minhoca sem a ressalva até a virada (~35 s): fica assim; o laço aberto segura a retenção.
+- Tag `[animado]` no bloco da virada: mantida.
+- Decupagem v2 aprovada para a prévia (pendências com o Jose seguem abertas para o final).
 
 ## Dúvidas para o Bruno (v2)
 - T9: a minhoca nova pede minhocas **frescas** (`comp-minhoca`); a fala diz só "duas minhocas". Basta, ou cabe "duas minhocas frescas" (+0,3 s)?
