@@ -5,71 +5,70 @@ responsavel: bruno
 status: rascunho
 nicho: Horta e plantio
 build: B42.22
-fatos: [comp-minhoca, cons-podre, cocho-podre, fome-cozida-velha-queimada, fome-podre-chance, cozinha-podre-rende, comp-podre, comp-tempo, pesca-minhoca, arm-isca-certa, comp-retirar, comp-planta, adubo-dose, comp-receita]
+fatos: [comp-minhoca, cocho-podre, fome-cozida-velha-queimada, fome-podre-chance, cozinha-podre-rende, comp-podre, comp-tempo, comp-retirar, comp-planta, adubo-dose, comp-receita, pesca-minhoca, arm-isca-certa]
 luz: um dia inteiro no quintal (névoa de manhã → sol alto → fim de tarde) com um corte de inverno; sol, cor e sombra juntos
 acao: jogar o podre na composteira (animacao.s_lootlow) e tirar o composto com o saco
-destaque: nível A em T0 (2 minhocas + 1 podre) e T10 (composto × fertilizante)
+destaque: nível A em T6–T7 (composto × fertilizante) e T9 (2 minhocas + 1 podre)
 variacoes: objeto.tomato_groundrotten, objeto.potato_groundrotten, objeto.cabbage_groundrotten, animal.pig-largeblack
-tomadas: aprovadas 17/12 (Bruno)
+tomadas: v2 aguarda ok do Bruno
 ---
 
-# EP56 — Podre vira minhoca · ROTEIRO v1
+# EP56 — Podre vira minhoca · ROTEIRO v2
 
 Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`. Nada foi montado nem renderizado: a tabela espera o seu ok.
+v1 (tomadas aprovadas em 17/12): `versoes/ep56-composta-minhoca-roteiro-v1.md`.
 
-**Gancho:** "Com duas minhocas na composteira, tomate podre vira minhoca nova."
+**Gancho:** "Comida podre não é lixo: ela faz nascer minhoca. Mas só com um detalhe."
 **Virada (capa):** PODRE VIRA MINHOCA.
 **Regra prática:** estragou? Composteira, com duas minhocas dentro.
 
-**Ângulo:** o EP35 já disse que podre não entra no pote. Aqui o inédito é o que fazer com ele: composto e minhoca nova.
+**Ângulo:** o EP35 já disse que podre não entra no pote. Aqui o inédito é o que fazer com ele: composto e minhoca nova. O pote sai do vídeo.
+
+## Mudanças v2 (por quê)
+Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção dos 57 Shorts.
+
+| tomada | o que mudou | número que justifica |
+|---|---|---|
+| T0 gancho | Fala nova: a contradição ("não é lixo") nos 2 primeiros segundos e o laço aberto ("só com um detalhe"). A conta das 2 minhocas sai do gancho: modal vira "PODRE → MINHOCA ?" e as 2 minhocas da borda somem do quadro. 4,8 → 3,8 s. | Gancho que contraria o que o jogador sabe: "Fechar o pote não conserva" 18 mil (IG), "Esquartejar no chão dá menos carne" 13,6 mil. No v1 a virada saía no 1º segundo e não sobrava pergunta (regras 1, 2 e 6). |
+| T1 v1 (pote) | **Cortada.** | Conserva/pote já saiu em 04 e 14/12; ângulo repetido cai (gancho de açougueiro 12.961 → couro no dia seguinte 2.483). O fato já é do EP35: não é dado novo (regra 3). |
+| T1 cocho | Fala sem "também" (a tomada do pote saiu); transição de corte a partir da composteira. | Consequência do corte acima. |
+| T5 saco | Sobe de lugar: logo depois do lapso de 2 semanas (tirar → usar). Igual no resto. | Virada depois do meio (regra 6): o bloco "o que fazer com o composto" vem antes da minhoca. |
+| T6 + T7 (T10 v1) | Composto × fertilizante dividido em 2 tomadas (6,0 s → 3,6 + 2,6 s), câmera desliza do canteiro bom para o murcho; a modal A entra em duas metades. | Nenhuma tomada acima de ~5 s (regra 5). Os que mais seguram têm 1 dado novo por tomada: Fogo 98%, Abate 86%, Barricadas 83%, Conserva 82%. |
+| T8 montar | Sobe para antes da virada, longe do saco; fala "Não tem composteira?" (o "uma" ficava solto); luz 16 h → 14 h (continuidade do dia); a obra termina e a mesma composteira recebe as minhocas da T9. | Nada de requisitos em fila (regra 8): saco e receita não ficam seguidos. Processo passo a passo é o que mais perde (Couro 135 s, 55%). Assim os últimos 20 s são só a minhoca e o fim seco. |
+| T9 virada | Desce de T6 para T9 (36,6 s de 57 s, 64% do vídeo). Fala abre com "O detalhe:" e fecha o laço do gancho. Recebe a modal A "2 MINHOCAS + 1 PODRE = +1 MINHOCA" que estava no gancho. | Melhor dado depois do meio e laço que só fecha perto do fim (regras 2 e 6). |
+| T12 regra | Transição: passagem do açude até a composteira (antes vinha da obra). | Consequência da nova ordem. |
+| Duração | 60,2 s → ~55 s de fala e cena (+2 s de abertura ≈ 57 s; com as pausas, ~60–63 s). 14 tomadas. | Faixa ótima 51–65 s: 75% assistido, 70% não pularam, 5,3 mil views médias. |
+
+**Curva de retenção** (segundos do vídeo, abertura 0–2 s): 2,0 contradição ("não é lixo") · 4,5 laço aberto ("só com um detalhe") · 5,8 cocho · 8,6 comer · 13,0 panela · 17,2 a resposta pela metade (composteira, 2 semanas) · 21,8 saco · 26,2 composto não mata · 29,8 **virada 1**: fertilizante repetido mata · 32,4 receita · 36,6 **virada 2 / laço fecha**: 2 minhocas criam minhoca nova · 41,4 exceção (inverno) · 45,4 para que serve (isca) · 49,4 regra prática · 52,8 pergunta · ~57 fim.
 
 **Lugares:** **Quintal da composta** (cenário do roteiro, sobre `cenario.horta`), com 4 cantos: (1) duas composteiras no fundo da horta; (2) chiqueiro cercado com cocho; (3) varanda da conserva, com mesa, fogão e potes; (4) açude no fim do terreno, com a armadilha de gravetos.
 **Elenco:** `PZ.SOBREVIVENTE`, sem mochila.
-**Duração estimada:** 60 s de fala e cena, 14 tomadas (abertura de 2 s à parte). Os tempos finais saem da voz.
+**Duração estimada:** ~55 s de fala e cena, 14 tomadas (abertura de 2 s à parte). Os tempos finais saem da voz.
 
 ## Decupagem
 ### T0 · gancho na composteira
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Com duas minhocas na composteira, tomate podre vira minhoca nova. | gancho do vídeo |
+| fala | Comida podre não é lixo: ela faz nascer minhoca. Mas só com um detalhe. | contradição em 2 s e laço aberto até T9 |
 | lugar | canto 1: composteira `movel.carpentry_02_116`* aberta, horta atrás | o assunto no primeiro quadro |
 | luz | 7 h; sol baixo a leste; dourada; sombra longa; `clima.neblina` fina | manhã bonita e úmida |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
 | mão | `objeto.tomato_groundrotten` | o podre que o gancho cita |
-| animação | `animacao.s_lootlow` (solta o tomate) → `animacao.s_emoteyes` em "minhoca nova" | gesto de jogar fora e surpresa |
+| animação | `animacao.s_lootlow` (solta o tomate) → `animacao.s_emoteyes` em "minhoca" | gesto de jogar fora e surpresa |
 | animais | `animal.hen-leghorn` ciscando perto (`animacao.hen_eat`); `animal.rooster-leghorn` no poste | vida no quintal |
-| objetos | 2 `objeto.worm_ground` na borda; `objeto.potato_groundrotten` num caixote | as duas minhocas do gancho, visíveis |
+| objetos | `objeto.potato_groundrotten` num caixote; **sem minhoca à vista** | o detalhe (2 minhocas) só aparece na T9 |
 | chão | terra, capim alto e folhas; canteiros de terra arada | quintal de roça (R7) |
 | câmera | alto, mostrando a horta na névoa → desce e fecha na boca da composteira | R11: lugar antes do assunto |
 | transição | corte (da abertura) | lugar novo |
-| duração | 4,8 s | estimada; sai da voz |
+| duração | 3,8 s | estimada; sai da voz |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* | dia no campo |
-| modal | A · `cel` "2 MINHOCAS + 1 PODRE = +1 MINHOCA", em "duas" e "nova" | a conta do vídeo |
+| modal | B · `cel` "PODRE → MINHOCA ?", em "minhoca"; o "?" fica até a T9 | promessa na tela, resposta guardada |
 | fato | comp-minhoca | a minhoca nova nasce por item compostado |
 
-### T1 · fora do pote
+### T1 · o porco recusa
 | campo | decisão | motivo |
 |---|---|---|
-| fala | No pote ele não entra: vegetal podre fica fora da conserva. | primeira porta fechada |
-| lugar | canto 3: varanda da conserva, mesa 3D `movel.furniture_tables_high_01_13` | onde se faz conserva |
-| luz | 8 h; sol a leste; clara; sombra da cobertura da varanda | mesmo dia |
-| roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
-| mão | `objeto.cabbage_groundrotten` | o vegetal recusado |
-| animação | `animacao.s_emoteno` segurando o repolho | negação casada com "não entra" |
-| animais | nenhum: o foco é a mesa | sem distração |
-| objetos | `objeto.jarfoodcabbage_ground`, `objeto.jarfoodtomatoes_ground`, `objeto.jarcrafted_ground`, `objeto.vinegar`, `objeto.salt` | os potes prontos contrastam com o podre |
-| chão | tábuas da varanda | piso só onde há construção |
-| câmera | médio de frente, na altura da mesa | ler os potes e o rosto |
-| transição | passagem: caminha da composteira até a varanda | ligação entre cantos |
-| duração | 4,2 s | estimada; sai da voz |
-| som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* | dia no campo |
-| modal | C · `frase` "PODRE: FORA DA CONSERVA" com ✕ no pote | estado em uma linha |
-| fato | cons-podre | receita recusa podre |
-
-### T2 · o porco recusa
-| campo | decisão | motivo |
-|---|---|---|
-| fala | No cocho, o bicho também não come. | segunda porta fechada |
+| fala | No cocho, o bicho não come. | primeira porta fechada |
 | lugar | canto 2: chiqueiro cercado, `movel.location_farm_accesories_01_29`* | onde se tenta aproveitar resto |
 | luz | 9 h; sol subindo; quente clara; sombra média | manhã avançando |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -79,13 +78,13 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 | objetos | cocho com batata, `objeto.tomato_groundrotten` e `objeto.breadrotten`; lama na cerca fechada | variedade de podre |
 | chão | barro e palha | chiqueiro |
 | câmera | baixo, na altura do porco, de lado | ver o focinho sair do cocho (R10) |
-| transição | corte para o chiqueiro ao lado | lugar vizinho |
+| transição | corte da composteira para o chiqueiro | lugar novo |
 | duração | 2,8 s | estimada; sai da voz |
 | som | `jogo:AnimalVoiceSowIdle` | o porco reclama |
 | modal | B · `cel` "COCHO: PODRE NINGUÉM COME" | regra de estado |
 | fato | cocho-podre | animais pulam comida podre no cocho |
 
-### T3 · e se comer
+### T2 · e se comer
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Comer? Mata menos da metade da fome e ainda pode intoxicar. | o custo de arriscar |
@@ -104,7 +103,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 | modal | B · `barra` FOME que mata: fresco inteiro × podre menos da metade | mostra a queda sem número novo |
 | fato | fome-cozida-velha-queimada, fome-podre-chance | podre ÷2,2 e chance de intoxicar |
 
-### T4 · na panela
+### T3 · na panela
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Na panela só entra com Culinária sete, e quase não rende. | única saída na cozinha |
@@ -123,10 +122,10 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 | modal | C · `cel` "CULINÁRIA 7+" com barra de fome quase vazia | requisito e rendimento |
 | fato | cozinha-podre-rende | 5% a 10% da fome, só com 7 ou mais |
 
-### T5 · duas semanas
+### T4 · duas semanas
 | campo | decisão | motivo |
 |---|---|---|
-| fala | O lugar dele é a composteira: em duas semanas, vira composto. | a virada |
+| fala | O lugar dele é a composteira: em duas semanas, vira composto. | metade da resposta; o detalhe segue aberto |
 | lugar | canto 1: as duas composteiras (`movel.carpentry_02_116`* e `movel.camping_01_19`*) | volta ao assunto, agora de cima |
 | luz | o tempo corre: 3 amanheceres e entardeceres em 4 s; sombra gira; folhas caem | mostra o tempo passar (R3) |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -142,64 +141,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 | modal | B · `barra` "2 SEMANAS" enchendo (padrão Apocalipse) | prazo com escala |
 | fato | comp-podre, comp-tempo | aceita podre e esterco; 2 semanas |
 
-### T6 · as minhocas
-| campo | decisão | motivo |
-|---|---|---|
-| fala | E com duas minhocas lá dentro, cada item compostado cria mais uma. | a regra da virada |
-| lugar | canto 1: dentro da composteira | ver o que acontece |
-| luz | 15 h; sol a oeste; quente; sombra média | volta ao presente |
-| roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
-| mão | `objeto.worm_ground` nos dedos | o item que muda tudo |
-| animação | `animacao.s_lootlow` colocando as duas | o gesto que a fala pede |
-| animais | `animal.rooster-leghorn` espicha o pescoço na borda | graça: quer a minhoca |
-| objetos | 2 minhocas → 3 → 4, uma a cada item que some | a conta acontece no quadro |
-| chão | terra, capim alto e folhas; canteiros de terra arada | quintal de roça (R7) |
-| câmera | macro na boca da composteira | primeiro close em objeto pequeno |
-| transição | corte para o close | detalhe |
-| duração | 4,6 s | estimada; sai da voz |
-| som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* | quintal |
-| modal | B · `cel` contador MINHOCAS 2 → 3 → 4 | quantidade na palavra |
-| fato | comp-minhoca | 2 ou mais minhocas frescas |
-
-### T7 · menos no inverno
-| campo | decisão | motivo |
-|---|---|---|
-| fala | Só não no inverno, se a composteira estiver ao ar livre. | a exceção |
-| lugar | canto 1 coberto de neve | mesmo lugar, outra estação |
-| luz | 15 h de inverno; céu fechado; azulada e fria; sombra fraca; `clima.neve` caindo | o frio se vê |
-| roupa | a mesma roupa, com `jogo:Jumper_RoundNeck` por cima | frio |
-| mão | vazia: braços cruzados | frio |
-| animação | `animacao.s_emoteno` devagar | negação da exceção |
-| animais | galinhas encolhidas junto à cerca (`animacao.hen_walk`) | inverno |
-| objetos | composteira com neve na tampa; horta seca | continuidade do canto |
-| chão | neve sobre o capim | inverno |
-| câmera | aberto, lateral, com o quintal branco | cenário bonito e legível |
-| transição | corte com motivo: virou a estação | salto de tempo declarado |
-| duração | 4,0 s | estimada; sai da voz |
-| som | vento: `som.ambiente_e_clima_ambientinsidewindrain_ogg`* baixo | clima frio |
-| modal | C · `frase` "INVERNO AO AR LIVRE: SEM MINHOCA NOVA" | condição |
-| fato | comp-minhoca | não cria no inverno se estiver fora |
-
-### T8 · minhoca é isca
-| campo | decisão | motivo |
-|---|---|---|
-| fala | E minhoca é isca: serve na vara e na armadilha de pássaro. | para que juntar minhoca |
-| lugar | canto 4: açude no fim do terreno | pescar e armar |
-| luz | 17 h; sol baixo a oeste; laranja na água | a tomada mais bonita do vídeo |
-| roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
-| mão | `objeto.fishingrod_crafted` | vara do jogo |
-| animação | `animacao.s_fishbait` (põe a minhoca no anzol) | ação real de iscar |
-| animais | `objeto.deadbird` na armadilha; 1 `animal.turkey` longe na margem | o pássaro que a armadilha pega, sem inventar ave viva |
-| objetos | `objeto.trapstick`* com minhoca, `objeto.worm_ground`, caniços | os dois usos lado a lado |
-| chão | terra, capim alto e folhas; canteiros de terra arada | quintal de roça (R7) |
-| câmera | rasante sobre a água, sobe até o rosto | movimento novo |
-| transição | passagem: atravessa o terreno | deslocamento |
-| duração | 4,0 s | estimada; sai da voz |
-| som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* e água | beira de açude |
-| modal | B · `cel` ISCA: vara · armadilha de gravetos | dois ícones |
-| fato | pesca-minhoca, arm-isca-certa | peixe e pássaro comem minhoca |
-
-### T9 · tirar o composto
+### T5 · tirar o composto
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Pra tirar o composto, leva um saco: cada saco tira dez por cento. | como colher |
@@ -218,31 +160,50 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 | modal | B · `cel` "SACO DE COMPOSTO: 10% por saco" | número único |
 | fato | comp-retirar | saco ou saco vazio; 10% por saco |
 
-### T10 · composto × fertilizante
+### T6 · composto não mata
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Na horta, composto vale uma vez por planta e não mata. Fertilizante repetido pode matar. | o exemplo |
-| lugar | horta: dois canteiros iguais lado a lado | comparação justa |
+| fala | Na horta, composto vale uma vez por planta e não mata. | o uso seguro |
+| lugar | horta: dois canteiros iguais lado a lado; a tomada fica no da esquerda | comparação justa |
 | luz | 11 h; sol quase alto; branca; sombra curta | mesma manhã |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
-| mão | saco de composto, depois `objeto.fertilizer_ground` | os dois adubos |
-| animação | `animacao.s_dig_trowel` no canteiro → `animacao.s_emoteshrug` no canteiro murcho | aduba e vê o estrago |
+| mão | saco de composto | o adubo da fala |
+| animação | `animacao.s_dig_trowel` no canteiro da esquerda | aduba |
 | animais | nenhum: canteiros cercados | bicho na horta seria outro assunto |
-| objetos | `vegetacao.plantio_Cabbages` viçoso à esquerda, murcho à direita | o resultado está no canteiro |
+| objetos | `vegetacao.plantio_Cabbages` viçoso à esquerda, murcho à direita (ainda fora do quadro) | o resultado está no canteiro |
 | chão | terra, capim alto e folhas; canteiros de terra arada | quintal de roça (R7) |
-| câmera | de cima, meio a meio | comparação legível |
+| câmera | de cima, na metade esquerda | um canteiro por fala |
 | transição | passagem: leva o saco até a horta | o saco liga as tomadas |
-| duração | 6,0 s | estimada; sai da voz |
+| duração | 3,6 s | estimada; sai da voz |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* | dia |
-| modal | A · `cel` dividido: COMPOSTO ✓ não mata · FERTILIZANTE 2× ✕ | segundo destaque |
-| fato | comp-planta, adubo-dose | composto seguro; 2ª dose de fertilizante tira saúde |
+| modal | A · `cel` dividido, metade esquerda: COMPOSTO ✓ não mata, em "não mata" | primeiro destaque, parte 1 |
+| fato | comp-planta | composto seguro |
 
-### T11 · montar a composteira
+### T7 · fertilizante mata
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Não tem uma? Com Carpintaria três, tábua e prego, você faz. | como conseguir |
+| fala | Já fertilizante repetido pode matar. | virada 1: o adubo de loja é o perigoso |
+| lugar | horta: o canteiro da direita, ao lado do da T6 | mesma comparação |
+| luz | 11 h; sol quase alto; branca; sombra curta | mesma manhã |
+| roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
+| mão | `objeto.fertilizer_ground` | o outro adubo |
+| animação | `animacao.s_dig_trowel` no canteiro → `animacao.s_emoteshrug` no canteiro murcho | aduba e vê o estrago |
+| animais | nenhum: canteiros cercados | bicho na horta seria outro assunto |
+| objetos | `vegetacao.plantio_Cabbages` murcho à direita, viçoso à esquerda | o resultado está no canteiro |
+| chão | terra, capim alto e folhas; canteiros de terra arada | quintal de roça (R7) |
+| câmera | desliza de cima para a metade direita e abre nos dois | a comparação fecha no quadro |
+| transição | deslocamento: dá dois passos para o canteiro ao lado | sem corte entre os dois canteiros |
+| duração | 2,6 s | estimada; sai da voz |
+| som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* | dia |
+| modal | A · `cel` dividido, metade direita: FERTILIZANTE 2× ✕, em "matar" | primeiro destaque, parte 2 |
+| fato | adubo-dose | 2ª dose de fertilizante tira saúde |
+
+### T8 · montar a composteira
+| campo | decisão | motivo |
+|---|---|---|
+| fala | Não tem composteira? Com Carpintaria três, tábua e prego, você faz. | como conseguir |
 | lugar | canto 1: espaço ao lado, com o fantasma verde da construção | construir no lugar (R6) |
-| luz | 16 h; sol a oeste; quente; sombra longa | tarde de obra |
+| luz | 14 h; sol começando a oeste; clara quente; sombra média | continuidade: entre a horta (11 h) e a virada (15 h) |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
 | mão | `objeto.hammer` | ferramenta da receita |
 | animação | `animacao.s_hammer` 4 vezes → a composteira aparece | lógica de construção do jogo |
@@ -255,6 +216,63 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 | som | `som.casa_e_construcao_hammernail_wav`* por martelada | causa e efeito |
 | modal | `Q.receita` Composteira (Básica): 4 Tábuas, 4 Pregos, Martelo de Garra, Carpintaria 3 | receita inteira no modal; a fala leva um número |
 | fato | comp-receita | básica com Carpintaria 3 |
+
+### T9 · as minhocas (virada)
+| campo | decisão | motivo |
+|---|---|---|
+| fala | O detalhe: com duas minhocas lá dentro, cada item compostado cria mais uma. | virada 2: fecha o laço do gancho |
+| lugar | canto 1: dentro da composteira recém-montada da T8 | ver o que acontece |
+| luz | 15 h; sol a oeste; quente; sombra média | mesma tarde |
+| roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
+| mão | `objeto.worm_ground` nos dedos | o item que muda tudo |
+| animação | `animacao.s_lootlow` colocando as duas | o gesto que a fala pede |
+| animais | `animal.rooster-leghorn` espicha o pescoço na borda | graça: quer a minhoca |
+| objetos | 2 minhocas → 3 → 4, uma a cada item que some | a conta acontece no quadro |
+| chão | terra, capim alto e folhas; canteiros de terra arada | quintal de roça (R7) |
+| câmera | macro na boca da composteira | primeiro close em objeto pequeno |
+| transição | mistura: larga o martelo e pega as minhocas | a composteira que acabou de subir é a que recebe |
+| duração | 4,8 s | estimada; sai da voz |
+| som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* | quintal |
+| modal | A · `cel` "2 MINHOCAS + 1 PODRE = +1 MINHOCA", em "duas", com contador MINHOCAS 2 → 3 → 4; troca o "?" da T0 | segundo destaque: a resposta do gancho |
+| fato | comp-minhoca | 2 ou mais minhocas frescas |
+
+### T10 · menos no inverno
+| campo | decisão | motivo |
+|---|---|---|
+| fala | Só não no inverno, se a composteira estiver ao ar livre. | a exceção |
+| lugar | canto 1 coberto de neve | mesmo lugar, outra estação |
+| luz | 15 h de inverno; céu fechado; azulada e fria; sombra fraca; `clima.neve` caindo | o frio se vê |
+| roupa | a mesma roupa, com `jogo:Jumper_RoundNeck` por cima | frio |
+| mão | vazia: braços cruzados | frio |
+| animação | `animacao.s_emoteno` devagar | negação da exceção |
+| animais | galinhas encolhidas junto à cerca (`animacao.hen_walk`) | inverno |
+| objetos | composteira com neve na tampa; horta seca | continuidade do canto |
+| chão | neve sobre o capim | inverno |
+| câmera | aberto, lateral, com o quintal branco | cenário bonito e legível |
+| transição | corte com motivo: virou a estação | salto de tempo declarado |
+| duração | 4,0 s | estimada; sai da voz |
+| som | vento: `som.ambiente_e_clima_ambientinsidewindrain_ogg`* baixo | clima frio |
+| modal | C · `frase` "INVERNO AO AR LIVRE: SEM MINHOCA NOVA" | condição |
+| fato | comp-minhoca | não cria no inverno se estiver fora |
+
+### T11 · minhoca é isca
+| campo | decisão | motivo |
+|---|---|---|
+| fala | E minhoca é isca: serve na vara e na armadilha de pássaro. | para que juntar minhoca |
+| lugar | canto 4: açude no fim do terreno | pescar e armar |
+| luz | 17 h; sol baixo a oeste; laranja na água | a tomada mais bonita do vídeo |
+| roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
+| mão | `objeto.fishingrod_crafted` | vara do jogo |
+| animação | `animacao.s_fishbait` (põe a minhoca no anzol) | ação real de iscar |
+| animais | `objeto.deadbird` na armadilha; 1 `animal.turkey` longe na margem | o pássaro que a armadilha pega, sem inventar ave viva |
+| objetos | `objeto.trapstick`* com minhoca, `objeto.worm_ground`, caniços | os dois usos lado a lado |
+| chão | terra, capim alto e folhas; canteiros de terra arada | quintal de roça (R7) |
+| câmera | rasante sobre a água, sobe até o rosto | movimento novo |
+| transição | passagem: atravessa o terreno | deslocamento |
+| duração | 4,0 s | estimada; sai da voz |
+| som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* e água | beira de açude |
+| modal | B · `cel` ISCA: vara · armadilha de gravetos | dois ícones |
+| fato | pesca-minhoca, arm-isca-certa | peixe e pássaro comem minhoca |
 
 ### T12 · regra prática
 | campo | decisão | motivo |
@@ -269,7 +287,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 | objetos | minhocas, sacos cheios, horta viçosa | tudo que o vídeo ganhou |
 | chão | terra, capim alto e folhas; canteiros de terra arada | quintal de roça (R7) |
 | câmera | atrás do personagem, olhando o quintal | ponto de vista novo |
-| transição | mistura da obra para o depósito | mesma tarde |
+| transição | passagem: volta do açude até a composteira | a nova ordem vem da isca |
 | duração | 3,4 s | estimada; sai da voz |
 | som | `som.ambiente_e_clima_ambientoutsidecricketsnight_ogg`* entrando | anoitece |
 | modal | C · `frase` "PODRE → COMPOSTEIRA + 2 MINHOCAS" | resumo |
@@ -296,21 +314,22 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 
 ## Voz (ElevenLabs)
 
-[curioso] Com duas minhocas na composteira, tomate podre vira minhoca nova.
+[curioso] Comida podre não é lixo: ela faz nascer minhoca. Mas só com um detalhe.
 
-[sério] No pote ele não entra: vegetal podre fica fora da conserva. No cocho, o bicho também não come. Comer? Mata menos da metade da fome e ainda pode intoxicar. Na panela só entra com Culinária sete, e quase não rende.
+[sério] No cocho, o bicho não come. Comer? Mata menos da metade da fome e ainda pode intoxicar. Na panela só entra com Culinária sete, e quase não rende.
 
-[confiante] O lugar dele é a composteira: em duas semanas, vira composto. E com duas minhocas lá dentro, cada item compostado cria mais uma. Só não no inverno, se a composteira estiver ao ar livre. E minhoca é isca: serve na vara e na armadilha de pássaro.
+[confiante] O lugar dele é a composteira: em duas semanas, vira composto. Pra tirar o composto, leva um saco: cada saco tira dez por cento. Na horta, composto vale uma vez por planta e não mata. Já fertilizante repetido pode matar. Não tem composteira? Com Carpintaria três, tábua e prego, você faz.
 
-[calmo] Pra tirar o composto, leva um saco: cada saco tira dez por cento. Na horta, composto vale uma vez por planta e não mata. Fertilizante repetido pode matar. Não tem uma? Com Carpintaria três, tábua e prego, você faz.
+[animado] O detalhe: com duas minhocas lá dentro, cada item compostado cria mais uma. Só não no inverno, se a composteira estiver ao ar livre. E minhoca é isca: serve na vara e na armadilha de pássaro.
 
 [confiante] Estragou? Composteira, com duas minhocas dentro. O que você faz com comida podre? Manda pra quem joga tudo fora.
 
 ## Cuidados
-- Falar "minhoca nova", nunca "o tomate se transforma": o item vira composto e a minhoca nasce junto.
+- Falar "faz nascer minhoca" / "minhoca nova", nunca "o tomate se transforma": o item vira composto e a minhoca nasce junto.
+- Laço: nenhuma minhoca aparece no quadro antes da T9 (nem na T0, nem nos objetos da T4–T8), e a modal da T0 guarda o "?" até a T9.
 - "Duas semanas" é do padrão Apocalipse; a barra diz isso.
-- Não repetir a receita nem os prazos do pote (EP35).
-- T2: o porco não pode encostar e comer; ele cheira e sai.
+- Não repetir a receita nem os prazos do pote (EP35); o pote saiu do vídeo.
+- T1: o porco não pode encostar e comer; ele cheira e sai.
 - Pássaro vivo não existe no catálogo: só `objeto.deadbird` na armadilha.
 
 ## Precisa do ok do Jose
@@ -318,3 +337,8 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 - **Roupa de horta** (R4) contra o `CLAUDE.md` 4.3 (jaqueta verde fixa nos vídeos de dicas): escolher uma.
 - Itens `*` ainda "a revisar" no catálogo: `movel.camping_01_19`, `movel.carpentry_02_116`, `movel.location_farm_accesories_01_29`, `objeto.trapstick`.
 - Sons `*`: nenhum `som.*` está aprovado no catálogo hoje: `som.ambiente_e_clima_ambientinsidewindrain_ogg`, `som.ambiente_e_clima_ambientoutsidecricketsnight_ogg`, `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`, `som.ambiente_e_clima_pz_owl_01_wav`, `som.casa_e_construcao_hammernail_wav`, `som.itens_e_comida_pz_eating_wav`.
+
+## Dúvidas para o Bruno (v2)
+- T9: a minhoca nova pede minhocas **frescas** (`comp-minhoca`); a fala diz só "duas minhocas". Basta, ou cabe "duas minhocas frescas" (+0,3 s)?
+- T0: o gancho diz "faz nascer minhoca" sem a condição; a condição vem na T9. Ok deixar a promessa sem a ressalva por 35 s?
+- Tag `[animado]` no bloco da virada (no v1 era `[confiante]`): manter ou voltar?

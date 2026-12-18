@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-18 · bruno (Claude) · Roteiros **EP56, EP57 e EP58 v2** reestruturados pela análise de métricas (retenção: 55–65 s, gancho em 2 s, laço aberto, um dado novo por tomada); v1 em `versoes/`. Análise ganhou a seção de retenção. Por quê: pedido do Bruno.
 - 2026-12-18 · bruno (Claude) · Canal: **análise de métricas 10/11–17/12** (YouTube, Instagram, TikTok) em `canal/analise-metricas-2026-12.md`: temas que rendem, duração, curtas 3D abaixo da média, leitura para EP56–58. Por quê: pedido do Bruno.
 - 2026-12-18 · bruno (Claude) · Site, **início da Comunidade no celular**: carrossel com as discussões dos Shorts do canal no topo do "Tudo", números da Comunidade numa linha, boas-vindas em cartões deslizantes e botão "Criar" que encolhe ao rolar. Docs: `plataforma/site.md`. Por quê: pedido do Bruno.
 - 2026-12-18 · bruno (Claude) · Site, **perfil e tópico no celular**: perfil com cara de app (capa, foto central, números em blocos, abas de seção presas), tópico com voltar para a categoria, autor em destaque, "Responder" flutuante que some quando o rodapé ou a caixa de resposta estão na tela e o cartão da categoria no fim. Trilho de seções virou componente comum (guia e perfil). Docs: `plataforma/site.md`. Por quê: pedido do Bruno.

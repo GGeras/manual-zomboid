@@ -44,6 +44,19 @@ Feita em 18/12 pelo Claude do Bruno a partir das exportações do YouTube Studio
 - Dezembro: 2,4 mil a 5,8 mil visualizações por dia.
 - Mais vistos repetem os temas do Instagram: conserva (5,2 mil), galinheiro (4,4 mil), arma de fogo (4,3 mil), gancho de abate (4 mil).
 
+## Retenção (YouTube, vídeos com mais de 1,5 mil visualizações)
+| Duração | % assistido | Ficaram (não pularam) | Média de visualizações |
+|---|---|---|---|
+| Até 50 s | 73% | 60% | 2,8 mil |
+| **51 a 65 s** | **75%** | **70%** | **5,3 mil** |
+| 66 a 80 s | 72% | 69% | 4,5 mil |
+| 81 a 100 s | 68% | 70% | 4,2 mil |
+| Mais de 100 s | 66% | 75% | 4,0 mil |
+
+- Mais seguram (50–57 s, um dado novo por tomada): fogo 98%, abate/gancho 86%, armadilhas 85%, barricadas 83%, conserva 82%.
+- Mais perdem: processo longo passo a passo (couro, 135 s, 55%), base/tour (100 s, 57%), curta/narrativa (57–60%), e os de novembro com gancho fraco (dia 2, comida que estraga: ~44% ficaram).
+- Leitura: mirar **55–65 s**, teto 75 s; gancho dito nos 2 primeiros segundos; laço aberto até perto do fim; cada tomada com um dado novo; troca visual a cada 3–5 s; fim seco (regra prática + pergunta).
+
 ## O que funciona
 - Temas que vencem nos três canais: comida e conserva, horta e sementes, abate e gancho, animais de fazenda, mochila/carga.
 - Gancho que contraria o que o jogador acha que sabe ("Fechar o pote não conserva", "Esquartejar no chão dá menos carne").
@@ -58,6 +71,6 @@ Feita em 18/12 pelo Claude do Bruno a partir das exportações do YouTube Studio
 - **EP56** (composteira, nicho Horta e plantio): tema mais forte do canal, prioridade.
 - **EP57** (armadilhas): tema médio — o anterior fez 3,8 mil no YouTube e 4,7 mil no Instagram.
 - **EP58** (livros de habilidade): médio — 2,8 mil no YouTube e 4,1 mil no Instagram.
-- Nos três: gancho que contraria o que o jogador acha que sabe, duração entre 55 e 80 s.
+- Nos três: gancho que contraria o que o jogador acha que sabe, duração entre 55 e 65 s (teto 75 s).
 
 Leitura é INDICATIVO até virar REGRA em `canal/regras-conteudo-redes.md`.
