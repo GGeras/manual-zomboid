@@ -140,7 +140,7 @@ for (let t = 0; t < dur; t += STEP) {
 if (errs.length) lines.unshift('ERROS NA PÁGINA:', ...errs.map(e => '  ' + e), '');
 
 // folha de conferência: quadros seguidos (sem HUD) em volta de cada som do jogo (cada som = uma ação)
-const OFF = ABRE || 1.3, cfg = fs.readFileSync(`ep${ep}.cfg.js`, 'utf8');
+const OFF = await page.evaluate(() => window.EP.OFF ?? 0.3), cfg = fs.readFileSync(`ep${ep}.cfg.js`, 'utf8');   // OFF do episódio, como no ep-core (era 1,3 fixo: com a abertura de 2 s a medida de luz caía 0,7 s antes, às vezes na cena anterior)
 const T = JSON.parse(cfg.match(/T: (\[[^\]]*\])/)[1]); const F = T.map(x => Math.round((x + OFF) * 30)); const C = i => F[i] - 3;
 const when = w => typeof w === 'number' ? w : ((w.c != null ? C(w.c) : F[w.f]) / 30 + (w.dt || 0));
 const acts = [...new Set((man.sfx || []).filter(e => !(e[3] && e[3].ate)).map(e => +when(e[1]).toFixed(2)))].sort((a, b) => a - b)
