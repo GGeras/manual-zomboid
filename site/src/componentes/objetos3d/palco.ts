@@ -11,11 +11,12 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 interface Malha { pos: number[]; uv: number[]; idx: number[] | number; nrm?: number[]; tex: string }
 /** pose de cada objeto: o que fica em pé, o que encara a câmera (rad, aplicados depois de centralizar) */
 // brilho: luz própria da textura (0..1) para objeto de textura escura (rádio militar camuflado) não sumir na noite
-const POSE: Record<string, { x?: number; y?: number; z?: number; auto?: boolean; escala?: number; brilho?: number; aspereza?: number; metal?: number }> = {
-  shotgun: { auto: true, z: -1.25, aspereza: 0.55, metal: 0.15 }, // arma deitada, cano um pouco para cima
+const POSE: Record<string, { x?: number; y?: number; z?: number; auto?: boolean; espelho?: boolean; escala?: number; brilho?: number; aspereza?: number; metal?: number }> = {
+  // arma deitada, cano para a direita e um pouco para cima; y: π vira a malha no eixo do cano (sem ele, o fuste e a coronha ficavam para cima)
+  shotgunsawnoff: { auto: true, y: Math.PI, z: 1.25, aspereza: 0.55, metal: 0.15 },
   revolver: { auto: true, z: -1.2, aspereza: 0.45, metal: 0.35 },
   bookfancyclosed: { auto: true, escala: 0.92 },
-  vhs: { auto: true, escala: 0.9 },
+  vhs: { auto: true, espelho: true, escala: 0.9 }, // a capa vem espelhada na malha: espelhar em pé deixa "MOVIE" legível
   spiffoplushie: { y: Math.PI }, // o rosto fica em -Z na malha: vira para a câmera
   manpackradio_ground: { auto: true, z: -0.62, brilho: 0.32 }, // antena inclinada: o corpo do rádio cresce no quadro
   radio_black: { y: 0.5, x: 0.12, brilho: 0.18 },
@@ -71,6 +72,7 @@ export function ligarPalco(dados: { obj: Record<string, Malha> }, leve: boolean)
       const X = col(ord[1]), Y = col(ord[0]), Z = new THREE.Vector3().crossVectors(X, Y) // base direita: nada espelhado
       g.applyMatrix4(new THREE.Matrix4().makeBasis(X, Y, Z).transpose())
     }
+    if (p.espelho) g.scale(1, -1, 1) // espelha em pé (o DoubleSide mantém as faces visíveis)
     g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(p.x ?? 0, p.y ?? 0, p.z ?? 0)))
     g.computeBoundingBox(); const s = g.boundingBox!.getSize(new THREE.Vector3()), c2 = g.boundingBox!.getCenter(new THREE.Vector3())
     g.translate(-c2.x, -c2.y, -c2.z); g.scale(1 / Math.max(s.x, s.y, s.z), 1 / Math.max(s.x, s.y, s.z), 1 / Math.max(s.x, s.y, s.z))
