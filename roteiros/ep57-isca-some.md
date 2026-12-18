@@ -373,6 +373,42 @@ Regra: vídeo de 51 a 65 s (75% assistido); acima de 80 s cai para 68%. A prévi
   - **T7 virada:** o personagem cortado no topo saiu. Ele ficou mais perto do laço e a câmera o mantém inteiro.
   - **Modais na palavra:** o da Ratoeira entra em "rato" e "camundongo", na mesma tomada. A batata entra em "dura" e conta até 28. O do esquilo entra em "três", não em "São". O da gaiola ganhou mais distância de câmera.
 
+## Autorrevisão 18/12
+Pelos portões da seção 6 de `canal/qualidade-de-take.md` (R1–R12, regras novas do EP58 e EP59 incluídas), quadros-chave no navegador (`__seek`), antes da prévia. Números de tomada = v3 curta (T0–T12, uma por fala). Texto, falas e ordem não mudaram.
+
+**Inspeção (portão 7):** 30 avisos → ver o resultado no fim desta seção.
+- Abertura fixa (0–2 s, 12 avisos: direção de sprite, objetos e personagem da cena da abertura): fora da inspeção do episódio pela regra nova (EP58); mesma correção da `bruno/ep58-rev` em `pipeline/inspect.mjs`, `tiles.js` e `animacoes.js`.
+- "NADA NOVO NA TELA" (9): a inspeção não via os blocos `Q.bloco` (ids `mk*`, sem classe); mesma correção da `bruno/ep58-rev`.
+- Itens da bancada "80 cm no ar" (6): a bancada 3D do episódio não era superfície para a sonda; agora é (`userData.tile`/`h` = tampo medido) e os itens são medidos contra o tampo.
+- Panela "12 cm no ar" sobre a fogueira: estava mesmo no ar e escondida pelo desenho do fogo → vai para o chão, ao lado do fogo (T12).
+- Machadinha (no toco) e rifle (na emenda do banco de tora) do mapa: apoiados no quadro; a sonda não mede toco (vegetação) nem a emenda de 2 ladrilhos → `semApoio` com o motivo no código.
+
+| tomada | luz (1) | objetos (2) | ação (3) | transição (4) | modal (5) | ângulo/cenário | corrigido |
+|---|---|---|---|---|---|---|---|
+| T0 gancho | ok: lampião no chão, assunto no clarão | **corrigido** | ok (olha o Laço → dá de ombros) | **corrigido**: corte com motivo | ok, nível A | ok: desce das copas e fecha no Laço com a cenoura no centro | a cenoura encolhia e sumia dentro do plano (seção 2: objeto não some no take) e era minúscula. Agora fica fixa, com seta, num plano fechado; em "sete" corta para o plano médio uma hora depois (22 h → 23 h) com o Laço já vazio, e ele dá de ombros. Tirada a poeira inventada |
+| T1 pergunta | ok | ok | ok (dá de ombros na pergunta) | ok (mesmo lugar, hora corre) | ok | ok | nada |
+| T2 Caixa e Gravetos | ok | ok | ok (anda e confere a Caixa) | ok (passagem) | ok | **corrigido** | guaxinim no alto, escuro e junto do título → atrás dos Gravetos, no clarão do lampião, de lado; luz do lampião sai do lampião (um passo à frente), não do corpo |
+| T3 Ratoeira | ok (fogueira) | **corrigido** (panela) | ok | ok | ok | ok: rato e camundongo acima das modais | panela no chão ao lado do fogo |
+| T4 Gaiola | **corrigido** | **corrigido** | ok | ok | ok | **corrigido** | lampião estourava o corpo dele (luz a 1 m, colada no tronco) → luz no lampião, à frente, mais fraca; a Caixa e os Gravetos (fora da decupagem) pareciam flutuar acima dele → só a Gaiola |
+| T5 isca velha | ok | ok | ok | ok (corte: dias depois) | ok + ficha | **corrigido** | câmera mais perto da alface dentro da Gaiola (2,4 → antes 3,4) |
+| T6 nunca estragam | ok | ok (sonda no tampo) | ok | ok | ok | **corrigido** | iscas pequenas na bancada → câmera mais perto (2,4) |
+| T7 virada | ok | ok | ok (espia → nega) | **corrigido** | ok, nível A | **corrigido** | coelho pequeno, de costas e colado nas modais; ele tapava o Laço → coelho de lado olhando o Laço, sai virando aos poucos (sem giro num quadro); ele espia do lado da câmera, à esquerda; Laço com cereal no centro |
+| T8 batata | ok | ok | ok | ok | ok | **corrigido** | em pé ele encostava no título → fim da câmera mais alto (6,0) |
+| T9 batata × cenoura | ok | ok (sonda no tampo) | ok | ok | ok + ficha | **corrigido** | cabeça atrás do título → câmera centrada nele, sem empurrão das modais; iscas mais perto (3,6) |
+| T10 esquilo | ok | ok | ok | ok (anda até a Gaiola) | ok | ok | nada |
+| T11 regra | ok | ok | ok | ok | ok + receita | ok: câmera sobe no fim (R11) | passo do som 3,2 → 3,6 s, quando ele começa a andar |
+| T12 fecho | ok (fogueira) | **corrigido** (panela) | ok (aceno de frente) | ok (corte: anoiteceu) | sem modal (pergunta) | **corrigido** | guaxinim andava por cima da cabeça dele, junto do título → parado à esquerda do fogo (regra nova: bicho de fundo parado) |
+
+**Identidade (6):** cabeçalho completo (`luz`, `acao`, `destaque`, `variacoes`); variações em cena: coelho, guaxinim, rato branco, camundongo; armadilhas Laço, Caixa, Gravetos, Gaiola e Ratoeira.
+**Sons:** grilos (T0–T4) e pássaros (T5–T11) são ambiente do mesmo lugar e da mesma hora, não ação; fogueira só no acampamento (T3, T12); passos na mata só quando ele anda ou agacha (T2, T4, T8, T10, T11). Voz de bicho sem arquivo ficou fora.
+**Regras novas conferidas:** câmera atrás contra o sol baixo (não há: ninguém anda para o sol com a câmera atrás); porteira/porta (não há); bicho de fundo parado ou com destino (T1, T3, T7 andam com destino; T2, T4, T11, T12 parados); cabeçalho junto do 1º elemento (≤4 quadros, helper `b`); objeto sobre móvel 3D no tampo medido (bancada medida); livros (não há); bicho pequeno fora da faixa das modais e dos botões (rato T3, coelho T7 conferidos na tela).
+
+**O que ficou fraco**
+- T2: o guaxinim ainda é pequeno e escuro (noite, só o lampião).
+- T5: a alface velha dentro da Gaiola aparece entre as grades, mas pequena.
+- T6/T9: as iscas na bancada são do tamanho do jogo (10–24 cm): legíveis com a seta, não grandes.
+- Manhã (T5–T11): luz dourada e baixa, cenário mais marrom que verde.
+
 ## Voz (ElevenLabs) · v3 curta
 
 [tenso] Sua isca some sem bicho nenhum: no Laço, sete de cada dez dias. Então, qual armadilha guarda a isca?
