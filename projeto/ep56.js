@@ -1,4 +1,4 @@
-// EP 56 — Podre vira minhoca — cenas 3D. Roteiro: roteiros/ep56-composta-minhoca.md (v2; tomadas T0..T13 aprovadas 18/12, Bruno).
+// EP 56 — Podre vira minhoca — cenas 3D. Roteiro: roteiros/ep56-composta-minhoca.md (v3 18/12: cortada para 51–65 s; tomadas T0..T10).
 // Lugar: a horta do Sandbox (assets/sandbox/horta.cena.json, cenario.horta): composteira do mapa (canto 1), cocho do terreiro com os porcos (canto 2),
 // banco e fogão da casa (canto 3) e os canteiros de repolho; o açude (canto 4) é o lago() de cenarios.js. Luz: o relógio do jogo (luzDoDia + umaLuz).
 import { THREE, PZ, pose, S, scene, cam, puff, prop, U, hemi, sun } from './engine.js';
@@ -51,7 +51,7 @@ const BICHOS = [PORCA, ...LEITOES, GALINHA, GALO, PINTO, PERU, VACA];
 
 let H = null, HI = null, MAO = {}, OBJ = {}, PODRES = [], MINHOCAS = [], SACOS = [], TOPO_COMP = 1, TOPO_FOGAO = .9, TOPO_COCHO = .3;
 const TAM = { tomato_groundrotten: .14, potato_groundrotten: .16, apple_groundrotten: .12, cabbage_groundrotten: .22, corn_groundrotten: .26, breadrotten: .26, beefrotten: .2,
-  cheeserotten: .16, fishfilletrotten: .22, dung_pig: .14, dung_chicken: .1, saucepan_world: .36, sandbag_ground: .62, compostbag: .505, fertilizer_ground: .608, worm_ground: .16,
+  cheeserotten: .16, fishfilletrotten: .22, dung_pig: .14, dung_chicken: .1, saucepan_world: .36, sandbag_ground: .62, compostbag: .505, fertilizer_ground: .608, worm_ground: .2,
   fishingrod_crafted: 1.7, hammer: .32, plank: .95, nails: .16, deadbird: .26, trapstick: .55, lantern_hurricane: .396 };
 window.__TILES.push((async () => {
   const roupa = ['Dungarees', 'Shirt_Lumberjack', 'Hat_StrawHat', 'Gloves_LeatherGloves', 'Shoes_Wellies'];
@@ -72,7 +72,8 @@ window.__TILES.push((async () => {
   // topo medido do móvel do jogo no ladrilho (userData.tile + userData.h, como a inspeção mede)
   const topo = (i, j) => { let y = 0; const w = new THREE.Vector3(), q = P(i, j); C.G.traverse(o => { if (!o.userData.tile || typeof o.userData.h !== 'number') return; cx.setFromObject(o);
     if (cx.min.x - .05 < q.x && cx.max.x + .05 > q.x && cx.min.z - .05 < q.z && cx.max.z + .05 > q.z && !/^(floors|blends|walls|fencing|e_|vegetation)/.test(o.userData.tile)) y = Math.max(y, o.getWorldPosition(w).y + o.userData.h); }); return y; };
-  TOPO_COMP = topo(20, 11) + .01;   // boca da composteira nova (carpentry_02_116): minhocas por cima do composto TOPO_FOGAO = .8;   // fogão antigo: o h do sprite inclui a chaminé (2,07); o tampo da chapa fica a ~0,8 m console.log('EP56 topos', TOPO_COMP, TOPO_FOGAO);
+  TOPO_COMP = topo(20, 11) + .05;   // boca da composteira nova (carpentry_02_116): minhocas por cima do composto
+  TOPO_FOGAO = .8;   // fogão antigo: o h do sprite inclui a chaminé (2,07); o tampo da chapa fica a ~0,8 m console.log('EP56 topos', TOPO_COMP, TOPO_FOGAO);
   // monte de podre ao pé da composteira (T0, T4, T12): tomate, batata, repolho, milho, peixe, esterco
   const MONTE = ['tomato_groundrotten', 'potato_groundrotten', 'cabbage_groundrotten', 'corn_groundrotten', 'fishfilletrotten', 'dung_pig', 'dung_chicken', 'tomato_groundrotten'];
   MONTE.forEach((n, k) => { const a = k * 2.3, r = .12 + (k % 3) * .07; PODRES.push(em(novo(n, n === 'corn_groundrotten'), { x: COMP.x + .75 + Math.cos(a) * r, z: COMP.z + .55 + Math.sin(a) * r }, .012, a)); });
@@ -89,9 +90,9 @@ window.__TILES.push((async () => {
   // obra (T8): tábuas e pregos ao lado do fantasma
   OBJ.obra = [em(novo('plank'), { x: NOVA.x + .8, z: NOVA.z + .2 }, .012, 1.4), em(novo('plank'), { x: NOVA.x + .85, z: NOVA.z + .25 }, .06, 1.5), em(novo('nails'), { x: NOVA.x + .5, z: NOVA.z + .7 })];
   // minhocas na boca da composteira nova (T9, T12): 2 → 3 → 4
-  for (let n = 0; n < 4; n++) MINHOCAS.push(em(novo('worm_ground'), { x: NOVA.x - .15 + n * .1, z: NOVA.z - .05 + (n % 2) * .12 }, 0, n * 1.3));
+  for (let n = 0; n < 4; n++) MINHOCAS.push(em(novo('worm_ground'), { x: NOVA.x - .2 + n * .13, z: NOVA.z - .12 + (n % 2) * .22 }, 0, n * 1.3));
   // açude (T11): armadilha de gravetos com o pássaro morto, minhoca e caniços
-  OBJ.trap = em(novo('trapstick'), { x: AQ.x + 1.4, z: AQ.z + .4 }, .012, .7); OBJ.ave = em(novo('deadbird'), { x: AQ.x + 1.75, z: AQ.z + .8 }, .012, 2.2); OBJ.isca = em(novo('worm_ground'), { x: AQ.x + .6, z: AQ.z + .55 });
+  OBJ.trap = em(novo('trapstick'), { x: AQ.x + .2, z: AQ.z + 1.1 }, .012, .7); OBJ.ave = em(novo('deadbird'), { x: AQ.x + .65, z: AQ.z + 1.25 }, .012, 2.2); OBJ.isca = em(novo('worm_ground'), { x: AQ.x + .35, z: AQ.z + .35 });   // na mesma profundidade dele: ficam acima da modal
   // varanda (T13): lampião aceso
   OBJ.lamp = em(novo('lantern_hurricane'), P(5, 9), .4);
   [C.G, LG.C.G, H.g, HI.g, ...BICHOS, ...PODRES, ...MINHOCAS, ...SACOS, ...Object.values(OBJ).flat()].forEach(o => { sombras(o); umaLuz(o); });
@@ -144,67 +145,55 @@ const TOMADAS = [
     if (lf < 30) ele(p, face(p.x, p.z, COCHO.x, COCHO.z), 's_lootlow', lf * .8, { mao: lf < 14 ? 'potato_groundrotten' : null, loop: false });
     else atua(lf, f, p, CAMV, [[sai, 's_emoteshrug']]);
     voo(c, lf, [[0, entre(p, COCHO), 5.4, 1], [len, entre(PP, COCHO, .3), 4.8, 1]]); },
-  // T2 e se comer: em pé junto da mesinha do banco, come a maçã podre e sente o gosto
-  (lf, f, len, c) => { const w = x => na(2, x, len); hora(12); mostra(OBJ.mesa); anda(PINTO, P(6.5, 10.5), 1.4, 'chick_walk', f); PINTO.position.x += Math.min(lf / 30, 3) * .3;
-    const p = P(5.6, 10.2), ry = CAMV; const come = w('Mata');
-    if (lf < w('intoxicar') - 4) ele(p, ry, 's_eatbowl', Math.max(0, lf - come * .3) * .8, { mao: 'apple_groundrotten' }); else atua(lf, f, p, ry, [[w('intoxicar') - 4, 's_emotesmellbad']], { mao: 'apple_groundrotten' });
-    voo(c, lf, [[0, desloca(p, -.3, -.4), 4.2, 1], [len, desloca(p, -.2, -.3), 3.6, 1]]); },
-  // T3 na panela: mexe a panela no fogão antigo e duvida do resultado
-  (lf, f, len, c) => { const w = x => na(3, x, len); hora(13); mostra([OBJ.panela, OBJ.tomFogao]); const p = P(11, 2.95), ry = face(p.x, p.z, P(11, 2).x, P(11, 2).z);
-    if (lf < w('quase') - 4) ele(p, ry, 's_idlemixingbowl', f * .8); else atua(lf, f, p, CAMV, [[w('quase') - 4, 's_emoteundecided']]);
-    voo(c, lf, [[0, P(11, 2.2), 3.4, 1], [len, entre(p, P(11, 2)), 4.6, 1]]); },
-  // T4 duas semanas: do alto, o tempo corre (3 dias); o monte de podre encolhe; galinha e pintinho mudam de lugar a cada dia
+  // T2 comer × panela (fundidas): ao lado do fogão antigo, de frente, come a maçã podre e sente o gosto; em "panela" a câmera desliza para a panela no fogão
+  (lf, f, len, c) => { const w = x => na(2, x, len); hora(12.5); mostra([OBJ.panela, OBJ.tomFogao]); const FG = P(11, 2), p = P(12.1, 3.0);
+    ele(p, CAMV, 's_eatbowl', f * .8, { mao: 'apple_groundrotten' });   // come de frente a fala toda (o 'cheiro ruim' do jogo vira de costas)
+    voo(c, lf, [[0, desloca(p, -.2, -.3), 3.8, 1], [w('panela') - 4, desloca(p, -.2, -.3), 3.6, 1], [w('Culinária'), entre(FG, p, .35), 3.6], [len, entre(FG, p, .35), 3.4]]); },
+  // T3 duas semanas: lapso de 3 dias do alto, sem o personagem; o monte de podre encolhe; galinha e pintinho mudam de lugar a cada dia
   (lf, f, len, c) => { const t = clamp(lf / len), dia = Math.floor(t * 3), h = 6 + ((t * 3) % 1) * 15; hora(h, 1.1);
     PODRES.forEach((g, k) => { g.visible = k < 8 - Math.floor(t * 8); });
     anda(GALINHA, desloca(COMP, [1.6, -.8, 2.4][dia], [1.4, 2.0, .2][dia]), dia * 2, 'hen_eat', f); anda(PINTO, desloca(COMP, [2.2, .4, 1.2][dia], [2.0, 2.6, 2.2][dia]), dia * 1.7, 'chick_eat', f);
-    const de = desloca(COMP, -2.4, 1.6), ate = desloca(COMP, 3, 1.8), q = rota([[de.x, de.z], [ate.x, ate.z]], ((lf % (len / 3)) / 30), VEL.s_walk * 1.6);
-    ele(q, q.ry, 's_walk', lf * 1.3);
-    voo(c, lf, [[0, entre(COMP, COMP2), 9], [len, entre(COMP, COMP2), 9.4]]); },
-  // T5 tirar o composto: enche o saco na composteira cheia e fecha; os sacos empilham; a vaca atrás da cerca
-  (lf, f, len, c) => { const w = x => na(5, x, len); hora(10); const p = desloca(COMP, .95, .2), ry = face(p.x, p.z, COMP.x, COMP.z);
+    voo(c, lf, [[0, desloca(COMP, .6, .6), 7.5], [len, desloca(COMP, .6, .6), 6.5]]); },
+  // T4 tirar o composto: enche o saco na composteira cheia e fecha; os sacos empilham; a vaca atrás da cerca
+  (lf, f, len, c) => { const w = x => na(4, x, len); hora(10); const p = desloca(COMP, .95, .2), ry = face(p.x, p.z, COMP.x, COMP.z);
     anda(VACA, P(23.5, 6.8), -2.2, 'cow_idle', f); const n = lf < w('cada saco') ? 1 : lf < w('dez') ? 2 : 3; SACOS.forEach((g, k) => { g.visible = k < n; });
     if (lf < len * .55) ele(p, ry, 's_lootlow', f * .8, { mao: 'sandbag_ground' }); else ele(p, ry, 's_packbox', (lf - len * .55) * .8, { loop: false });
     voo(c, lf, [[0, desloca(COMP, .8, .5), 6.2, 1], [len, desloca(COMP, .7, .5), 5.4, 1]]); },
-  // T6 composto não mata: aduba o repolho viçoso (metade esquerda)
-  (lf, f, len, c) => { hora(11); const p = P(21.5, 24.05); ele(p, Math.PI, 's_dig_trowel', f * .8, { mao: 'compostbag' });
-    puff(p.x, .15, p.z - .7, lf % 24, { n: 6, seed: 4, life: 18, size: .07, rise: .25, color: '#4a3424', op: .8 });
-    voo(c, lf, [[0, P(21.5, 23), 7.2], [len, P(21.5, 23.2), 5.6, 1]]); },
-  // T7 fertilizante mata: dá dois passos até o canteiro da direita (murcho), aduba e estranha; a câmera abre nos dois
-  (lf, f, len, c) => { const w = x => na(7, x, len); hora(11); mostra(OBJ.fert); const de = P(25.6, 24.05), ate = P(27.0, 24.05), q = rota([[de.x, de.z], [ate.x, ate.z]], lf / 30, VEL.s_walk);
-    if (!q.fim) ele(q, q.ry, 's_walk', lf, { mao: 'fertilizer_ground' }); else if (lf < w('matar') - 2) ele(ate, Math.PI, 's_dig_trowel', f * .8, { mao: 'fertilizer_ground' }); else atua(lf, f, ate, CAMV, [[w('matar') - 2, 's_emoteshrug']]);
-    voo(c, lf, [[0, P(26, 23.2), 5.8, 1], [len, P(24.5, 23.3), 10.5]]); },
-  // T8 montar: fantasma verde no lugar; martela 4 vezes e a composteira se firma; leitão curioso na cerca
-  (lf, f, len, c) => { hora(14); mostra(OBJ.obra); const PRONTA = Math.round(len * .78); OBRA.visible = lf >= PRONTA; FANT.visible = lf < PRONTA;
+  // T5 composto × fertilizante (fundidas): aduba o repolho viçoso com composto; em "fertilizante" passa ao canteiro murcho e aduba de novo; câmera aberta nos dois
+  (lf, f, len, c) => { const w = x => na(5, x, len); hora(11); mostra(OBJ.fert); const A1 = P(25.6, 24.05), A2 = P(27.0, 24.05), troca = w('fertilizante') - 8;
+    if (lf < troca) { ele(A1, Math.PI, 's_dig_trowel', f * .8, { mao: 'compostbag' }); puff(A1.x, .15, A1.z - .7, lf % 24, { n: 6, seed: 4, life: 18, size: .07, rise: .25, color: '#4a3424', op: .8 }); }
+    else { const q = rota([[A1.x, A1.z], [A2.x, A2.z]], (lf - troca) / 30, VEL.s_walk); if (!q.fim) ele(q, q.ry, 's_walk', lf, { mao: 'fertilizer_ground' }); else if (lf < w('matar') - 2) ele(A2, Math.PI, 's_dig_trowel', f * .8, { mao: 'fertilizer_ground' }); else atua(lf, f, A2, CAMV, [[w('matar') - 2, 's_emoteshrug']]); }
+    voo(c, lf, [[0, P(25.8, 23.4), 7.4, 1], [len, P(25.8, 23.3), 8.6]]); },
+  // T6 montar: fantasma verde no lugar; martela e a composteira se firma; leitão curioso
+  (lf, f, len, c) => { hora(14); mostra(OBJ.obra); const PRONTA = Math.round(len * .75); OBRA.visible = lf >= PRONTA; FANT.visible = lf < PRONTA;
     anda(LEITOES[0], desloca(NOVA, 2.2, 1.6), 3.6, 'piglet_idle', f);
     const p = desloca(NOVA, -.15, .85), ry = face(p.x, p.z, NOVA.x, NOVA.z);
     if (lf < PRONTA) { ele(p, ry, 's_hammer', f * .8, { mao: 'hammer' }); puff(NOVA.x, .6, NOVA.z + .3, lf % 20, { n: 4, seed: 11, life: 14, size: .05, rise: .1, color: '#c9a878', op: .8 }); }
     else { atua(lf, f, p, CAMV, [[PRONTA + 4, 's_thumbsup']], { mao: 'hammer' }); puff(NOVA.x, .3, NOVA.z, lf - PRONTA, { n: 12, seed: 13, life: 24, size: .18, rise: .5, color: '#cdb48c', op: .6 }); }
     voo(c, lf, [[0, desloca(NOVA, .1, .5), 4.6, 1], [len, desloca(NOVA, .1, .5), 4.2, 1]]); },
-  // T9 a virada: põe as 2 minhocas frescas na composteira nova; a cada item que some nasce mais uma (2 → 3 → 4); o galo espicha o pescoço
-  (lf, f, len, c) => { const w = x => na(9, x, len); hora(15); const p = desloca(NOVA, -.1, .8), ry = face(p.x, p.z, NOVA.x, NOVA.z);
-    const n = lf < w('duas') + 10 ? 0 : lf < w('mais uma') ? 2 : lf < w('mais uma') + 18 ? 3 : 4; MINHOCAS.forEach((g, k) => { g.visible = k < n; g.position.y = TOPO_COMP; });
-    anda(GALO, desloca(NOVA, .9, .4), -1.9, 'rooster_idle2', f);
-    if (lf < w('duas') + 30) ele(p, ry, 's_lootlow', lf * .8, { mao: lf < w('duas') + 10 ? 'worm_ground' : null, loop: false }); else atua(lf, f, p, CAMV, [[w('mais uma') + 6, 's_emoteyes']]);
-    voo(c, lf, [[0, desloca(NOVA, .1, .4), 3.6, 1], [w('duas') + 10, desloca(NOVA, 0, .3), 4.4], [len, desloca(NOVA, 0, .3), 3.9]]); },   // depois de soltar, a câmera fecha de cima na boca da composteira (minhocas legíveis)
-  // T10 inverno: o mesmo canto com neve caindo e o quintal branco; braços parados, nega devagar; galinhas encolhidas
-  (lf, f, len, c) => { const w = x => na(10, x, len); LUZ.hora(15); sun.intensity *= .35; hemi.color.set('#b8c8e6'); hemi.intensity *= .95; sun.color.set('#cfdcf5');
+  // T7 a virada (nível A): põe as 2 minhocas frescas e dá um passo para o lado; câmera fecha na boca da composteira: 2 → 3 → 4 à vista
+  (lf, f, len, c) => { const w = x => na(7, x, len); hora(15); const p = desloca(NOVA, -.05, .78), ry = face(p.x, p.z, NOVA.x, NOVA.z), LADO = desloca(NOVA, -.95, .1);
+    const n = lf < w('duas') + 10 ? 0 : lf < w('mais uma') ? 2 : lf < w('mais uma') + 12 ? 3 : 4; MINHOCAS.forEach((g, k) => { g.visible = k < n; g.position.y = TOPO_COMP; });
+    anda(GALO, desloca(NOVA, 1.0, -.6), -1.9, 'rooster_idle2', f);
+    const sai = w('duas') + 28;
+    if (lf < sai) ele(p, ry, 's_lootlow', lf * .8, { mao: lf < w('duas') + 10 ? 'worm_ground' : null, loop: false });
+    else { const q = rota([[p.x, p.z], [LADO.x, LADO.z]], (lf - sai) / 30, VEL.s_walk); if (!q.fim) ele(q, q.ry, 's_walk', lf); else atua(lf, f, LADO, CAMV, [[w('mais uma') + 6, 's_emoteyes']]); }
+    voo(c, lf, [[0, desloca(NOVA, .1, .4), 3.6, 1], [sai, desloca(NOVA, .5, .5), 3.6], [len, desloca(NOVA, .45, .45), 3.2]]); },   // alvo à frente da caixa: a boca sobe acima da modal
+  // T8 inverno: o mesmo canto com neve caindo e o quintal branco; nega devagar; galinhas encolhidas
+  (lf, f, len, c) => { const w = x => na(8, x, len); LUZ.hora(15); sun.intensity *= .35; hemi.color.set('#b8c8e6'); hemi.intensity *= .95; sun.color.set('#cfdcf5');
     neve(COMP.x, COMP.z, f, 1); nevada(COMP.x, COMP.z, f, 1); anda(GALINHA, desloca(COMP, 2.6, -.6), -2.4, 'hen_idle', f); anda(PINTO, desloca(COMP, 2.9, -.3), -2.6, 'chick_idle', f);
     atua(lf, f, desloca(COMP, .5, 1.3), CAMV, [[w('inverno') - 4, 's_emoteno']], { inverno: true });
     voo(c, lf, [[0, desloca(COMP, 1.5, 1), 11], [len, desloca(COMP, 1, 1), 9.5]]); },
-  // T11 açude no fim de tarde: põe a minhoca no anzol; a armadilha de gravetos com o pássaro na margem; peru ao longe
+  // T9 açude no fim de tarde: minhoca no anzol; armadilha de gravetos com o pássaro ao lado dele (mesma profundidade, fora da área da modal); peru ao longe
   (lf, f, len, c) => { no_acude(); hora(17.4, 1.1); mostra([OBJ.trap, OBJ.ave, OBJ.isca]); LG.atualizar?.(f); anda(PERU, desloca(AQ, -4.5, 1.5), 1.2, 'turkey_idle', f);
     ele(AQ, -Math.PI * .85, 's_fishbait', f * .8, { mao: 'fishingrod_crafted' });
-    voo(c, lf, [[0, desloca(AQ, -.5, -2.2), 7], [len, desloca(AQ, .6, .2), 4.4, 1]]); },
-  // T12 regra prática: volta à composteira no fim do dia; deposita o último podre; galinhas voltando
-  (lf, f, len, c) => { const w = x => na(12, x, len); hora(17.7); mostra(MINHOCAS); MINHOCAS.forEach(g => { g.position.y = TOPO_COMP; }); mostra(SACOS); mostra(PODRES.slice(0, 2));
-    anda(GALINHA, desloca(COMP, 2.4 + lf / 30 * .6, .6), 1.6, 'hen_walk', lf);
-    const p = desloca(NOVA, -.1, .8), ry = face(p.x, p.z, NOVA.x, NOVA.z);
-    if (lf < 34) ele(p, ry, 's_lootlow', lf * .8, { mao: lf < 14 ? 'tomato_groundrotten' : null, loop: false }); else atua(lf, f, p, ry, [[w('duas'), 's_emoteyes']]);
-    voo(c, lf, [[0, desloca(NOVA, -.4, 1.6), 6], [len, desloca(NOVA, -.2, 1.2), 5, 1]]); },
-  // T13 fecho: entardecer, lampião aceso no banco; acena de frente e a câmera sobe até o quintal inteiro
-  (lf, f, len, c) => { const w = x => na(13, x, len); const h = lerp(18.2, 18.9, lf / len); hora(h); mostra([OBJ.lamp]); LUZ.lampiao(OBJ.lamp, h + 1);
-    mostra(MINHOCAS); MINHOCAS.forEach(g => { g.position.y = TOPO_COMP; }); anda(PORCA, P(31, 10.6), 2.4, 'pig_sit', f); anda(GALINHA, P(33.5, 10.5), 0, 'hen_sat', f);
-    const p = desloca(NOVA, -.3, 1.2); atua(lf, f, p, CAMV, [[w('Manda') - 4, 's_emotewavehi']]);
-    voo(c, lf, [[0, p, 4.8, 1], [w('Manda') + 30, p, 4.4, 1], [len, P(18, 12), 22]]); },
+    voo(c, lf, [[0, desloca(AQ, .7, .8), 7.2], [len, desloca(AQ, .7, .85), 6.6]]); },   // alvo à frente: pescador, armadilha e pássaro sobem acima da modal
+  // T10 regra + fecho (fundidas): entardecer, lampião aceso no chão ao lado da composteira com as minhocas; deposita o último podre, acena de frente e a câmera sobe até o quintal
+  (lf, f, len, c) => { const w = x => na(10, x, len); const h = lerp(18.2, 18.9, lf / len); hora(h); mostra([OBJ.lamp]); OBJ.lamp.position.set(NOVA.x + .75, .012, NOVA.z + .45); LUZ.lampiao(OBJ.lamp, h + 1);
+    mostra(MINHOCAS); MINHOCAS.forEach(g => { g.position.y = TOPO_COMP; }); anda(PORCA, P(31, 10.6), 2.4, 'pig_sit', f); anda(GALINHA, desloca(NOVA, 1.6, -.4), 1.6, 'hen_walk', lf);
+    const p = desloca(NOVA, -.85, .35), ry = face(p.x, p.z, NOVA.x, NOVA.z);
+    if (lf < 34) ele(p, ry, 's_lootlow', lf * .8, { mao: lf < 14 ? 'tomato_groundrotten' : null, loop: false }); else atua(lf, f, p, CAMV, [[w('Manda') - 4, 's_emotewavehi']]);
+    voo(c, lf, [[0, entre(p, NOVA), 4.2, 1], [w('Manda') + 20, entre(p, NOVA), 4.4, 1], [len, P(18, 12), 20]]); },
 ];
-run(TOMADAS.map((fn, k) => (lf, f, len, c) => { neblina(0, 0); if (!H) return; SB.atualizar(f); limpa(); na_horta(); OBRA.visible = k >= 9; fn(lf, f, len, c); }));   // a 3ª composteira só existe depois da obra (T8)
+run(TOMADAS.map((fn, k) => (lf, f, len, c) => { neblina(0, 0); if (!H) return; SB.atualizar(f); limpa(); na_horta(); H.g.visible = HI.g.visible = false; quem = null; OBRA.visible = k >= 7; fn(lf, f, len, c); }));   // a 3ª composteira só existe depois da obra (T6)
+window.__ep56.M = () => MINHOCAS.map(g => [g.visible, +g.position.x.toFixed(2), +g.position.y.toFixed(2), +g.position.z.toFixed(2), g.scale.x]);

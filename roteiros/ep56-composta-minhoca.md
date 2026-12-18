@@ -49,7 +49,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 ### T0 · gancho na composteira
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Comida podre não é lixo: ela faz nascer minhoca. Mas só com um detalhe. | contradição em 2 s e laço aberto até T9 |
+| fala | Comida podre não é lixo: faz nascer minhoca. Mas só com um detalhe. (v3) | contradição em 2 s e laço aberto até T9 |
 | lugar | canto 1: composteira `movel.carpentry_02_116`* aberta, horta atrás | o assunto no primeiro quadro |
 | luz | 7 h; sol baixo a leste; dourada; sombra longa; `clima.neblina` fina | manhã bonita e úmida |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -84,10 +84,10 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 | modal | B · `cel` "COCHO: PODRE NINGUÉM COME" | regra de estado |
 | fato | cocho-podre | animais pulam comida podre no cocho |
 
-### T2 · e se comer
+### T2 · e se comer (v3: + panela)
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Comer? Mata menos da metade da fome e ainda pode intoxicar. | o custo de arriscar |
+| fala | Comer mata pouca fome e pode intoxicar; panela pede Culinária sete. (v3) | o custo de arriscar |
 | lugar | canto 3: degrau da varanda | pausa para comer |
 | luz | 12 h; sol alto; branca; sombra curta | almoço |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -103,7 +103,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 | modal | B · `barra` FOME que mata: fresco inteiro × podre menos da metade | mostra a queda sem número novo |
 | fato | fome-cozida-velha-queimada, fome-podre-chance | podre ÷2,2 e chance de intoxicar |
 
-### T3 · na panela
+### (v2 T3, fundida na T2 na v3) · na panela
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Na panela só entra com Culinária sete, e quase não rende. | única saída na cozinha |
@@ -122,7 +122,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 | modal | C · `cel` "CULINÁRIA 7+" com barra de fome quase vazia | requisito e rendimento |
 | fato | cozinha-podre-rende | 5% a 10% da fome, só com 7 ou mais |
 
-### T4 · duas semanas
+### T3 · duas semanas
 | campo | decisão | motivo |
 |---|---|---|
 | fala | O lugar dele é a composteira: em duas semanas, vira composto. | metade da resposta; o detalhe segue aberto |
@@ -141,7 +141,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 | modal | B · `barra` "2 SEMANAS" enchendo (padrão Apocalipse) | prazo com escala |
 | fato | comp-podre, comp-tempo | aceita podre e esterco; 2 semanas |
 
-### T5 · tirar o composto
+### T4 · tirar o composto
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Pra tirar o composto, leva um saco: cada saco tira dez por cento. | como colher |
@@ -160,7 +160,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 | modal | B · `cel` "SACO DE COMPOSTO: 10% por saco" | número único |
 | fato | comp-retirar | saco ou saco vazio; 10% por saco |
 
-### T6 · composto não mata
+### (v2 T6, fundida na T5 na v3) · composto não mata
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Na horta, composto vale uma vez por planta e não mata. | o uso seguro |
@@ -179,10 +179,10 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 | modal | A · `cel` dividido, metade esquerda: COMPOSTO ✓ não mata, em "não mata" | primeiro destaque, parte 1 |
 | fato | comp-planta | composto seguro |
 
-### T7 · fertilizante mata
+### T5 · composto × fertilizante (v3)
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Já fertilizante repetido pode matar. | virada 1: o adubo de loja é o perigoso |
+| fala | Composto não mata a planta; fertilizante repetido pode matar. (v3) | virada 1: o adubo de loja é o perigoso |
 | lugar | horta: o canteiro da direita, ao lado do da T6 | mesma comparação |
 | luz | 11 h; sol quase alto; branca; sombra curta | mesma manhã |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -198,10 +198,10 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 | modal | A · `cel` dividido, metade direita: FERTILIZANTE 2× ✕, em "matar" | primeiro destaque, parte 2 |
 | fato | adubo-dose | 2ª dose de fertilizante tira saúde |
 
-### T8 · montar a composteira
+### T6 · montar a composteira
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Não tem composteira? Com Carpintaria três, tábua e prego, você faz. | como conseguir |
+| fala | Sem composteira? Carpintaria três, tábua e prego: você faz. (v3) | como conseguir |
 | lugar | canto 1: espaço ao lado, com o fantasma verde da construção | construir no lugar (R6) |
 | luz | 14 h; sol começando a oeste; clara quente; sombra média | continuidade: entre a horta (11 h) e a virada (15 h) |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -217,10 +217,10 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 | modal | `Q.receita` Composteira (Básica): 4 Tábuas, 4 Pregos, Martelo de Garra, Carpintaria 3 | receita inteira no modal; a fala leva um número |
 | fato | comp-receita | básica com Carpintaria 3 |
 
-### T9 · as minhocas (virada)
+### T7 · as minhocas (virada)
 | campo | decisão | motivo |
 |---|---|---|
-| fala | O detalhe: com duas minhocas frescas lá dentro, cada item compostado cria mais uma. | virada 2: fecha o laço do gancho |
+| fala | O detalhe: com duas minhocas frescas dentro, cada podre cria mais uma. (v3) | virada 2: fecha o laço do gancho |
 | lugar | canto 1: dentro da composteira recém-montada da T8 | ver o que acontece |
 | luz | 15 h; sol a oeste; quente; sombra média | mesma tarde |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -236,7 +236,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 | modal | A · `cel` "2 MINHOCAS + 1 PODRE = +1 MINHOCA", em "duas", com contador MINHOCAS 2 → 3 → 4; troca o "?" da T0 | segundo destaque: a resposta do gancho |
 | fato | comp-minhoca | 2 ou mais minhocas frescas |
 
-### T10 · menos no inverno
+### T8 · menos no inverno
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Só não no inverno, se a composteira estiver ao ar livre. | a exceção |
@@ -255,10 +255,10 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 | modal | C · `frase` "INVERNO AO AR LIVRE: SEM MINHOCA NOVA" | condição |
 | fato | comp-minhoca | não cria no inverno se estiver fora |
 
-### T11 · minhoca é isca
+### T9 · minhoca é isca
 | campo | decisão | motivo |
 |---|---|---|
-| fala | E minhoca é isca: serve na vara e na armadilha de pássaro. | para que juntar minhoca |
+| fala | Minhoca é isca: na vara e na armadilha de pássaro. (v3) | para que juntar minhoca |
 | lugar | canto 4: açude no fim do terreno | pescar e armar |
 | luz | 17 h; sol baixo a oeste; laranja na água | a tomada mais bonita do vídeo |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -274,7 +274,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 | modal | B · `cel` ISCA: vara · armadilha de gravetos | dois ícones |
 | fato | pesca-minhoca, arm-isca-certa | peixe e pássaro comem minhoca |
 
-### T12 · regra prática
+### (v2 T12, fundida no fecho T10 na v3) · regra prática
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Estragou? Composteira, com duas minhocas dentro. | imperativo para guardar |
@@ -293,10 +293,10 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 | modal | C · `frase` "PODRE → COMPOSTEIRA + 2 MINHOCAS" | resumo |
 | fato | comp-minhoca, comp-podre | a regra |
 
-### T13 · fecho
+### T10 · regra + fecho (v3)
 | campo | decisão | motivo |
 |---|---|---|
-| fala | O que você faz com comida podre? Manda pra quem joga tudo fora. | pergunta curta e envio |
+| fala | Estragou? Composteira com duas minhocas. Manda pra quem joga fora. (v3) | pergunta curta e envio |
 | lugar | quintal inteiro | despedida do lugar |
 | luz | 18 h 20; céu laranja e azul; lampião `objeto.lantern_hurricane` aceso na varanda | luz do entardecer com a fonte declarada |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -337,6 +337,24 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 - **Roupa de horta** (R4) contra o `CLAUDE.md` 4.3 (jaqueta verde fixa nos vídeos de dicas): escolher uma.
 - Itens `*` ainda "a revisar" no catálogo: `movel.camping_01_19`, `movel.carpentry_02_116`, `movel.location_farm_accesories_01_29`, `objeto.trapstick`.
 - Sons `*`: nenhum `som.*` está aprovado no catálogo hoje: `som.ambiente_e_clima_ambientinsidewindrain_ogg`, `som.ambiente_e_clima_ambientoutsidecricketsnight_ogg`, `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`, `som.ambiente_e_clima_pz_owl_01_wav`, `som.casa_e_construcao_hammernail_wav`, `som.itens_e_comida_pz_eating_wav`.
+
+## v3 (18/12): corte para 51–65 s (prévia)
+
+Pedido pelo Bruno via coordenação: a prévia v2 saiu com 76 s; a faixa que segura retenção é 51–65 s (75% assistido, 5,3 mil views). Medida pela voz Piper.
+
+| mudança | por quê |
+|---|---|
+| Pausas 0,4 s dentro do bloco e 0,7 s entre blocos (antes 0,75–1,2 s) | ritmo; −5 s |
+| T3 (panela) fundida na T2: "Comer mata pouca fome e pode intoxicar; panela pede Culinária sete." O "quase não rende" saiu. | a tomada só ilustrava, com o personagem de costas; o dado da Culinária 7 fica |
+| T6 (composto aduba) fundida na T7: "Composto não mata a planta; fertilizante repetido pode matar." O "uma vez por planta" saiu. | repetia a comparação em duas tomadas |
+| T12 (regra) fundida no fecho: "Estragou? Composteira com duas minhocas. Manda pra quem joga fora." | o fecho repetia a regra |
+| Falas enxutas: gancho ("faz nascer minhoca"), receita ("Sem composteira? Carpintaria três, tábua e prego: você faz."), virada ("cada podre cria mais uma"), isca ("na vara e na armadilha de pássaro") | nenhuma tomada muito acima de 5 s |
+| Lapso de 2 semanas sem o personagem (antes andava em loop) | sem loop de andar |
+| Virada: minhocas por cima do composto e câmera à frente da caixa, 2 → 3 → 4 à vista | era 1 minhoca só no 3D |
+| Isca: armadilha e minhoca acima da área da modal | antes ficavam atrás da modal |
+| Fecho: lampião aceso no chão ao lado da composteira | antes ficava fora do quadro |
+
+Tomadas da v3 (11): T0 gancho · T1 cocho · T2 comer × panela · T3 duas semanas · T4 saco · T5 composto × fertilizante · T6 montar · T7 virada · T8 inverno · T9 isca · T10 regra + fecho. Virada aos ~36 s de ~58 s.
 
 ## Decisões do Bruno (18/12, pelos números)
 - T9: a fala diz "duas minhocas **frescas**" (o fato `comp-minhoca` exige frescas; +0,3 s cabe na faixa de 51–65 s).

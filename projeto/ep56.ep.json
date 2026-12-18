@@ -14,7 +14,7 @@
    -27,
    {
     "ate": {
-     "f": 4
+     "f": 3
     },
     "fin": 1,
     "fout": 0.6
@@ -23,12 +23,12 @@
   [
    "ambientOutsideCricketsNight",
    {
-    "f": 4
+    "f": 3
    },
    -26,
    {
     "ate": {
-     "f": 5
+     "f": 4
     },
     "fin": 0.3,
     "fout": 0.3
@@ -37,12 +37,12 @@
   [
    "ambientOutsideDayBirds",
    {
-    "f": 5
+    "f": 4
    },
    -27,
    {
     "ate": {
-     "f": 10
+     "f": 8
     },
     "fin": 0.6,
     "fout": 0.6
@@ -51,12 +51,12 @@
   [
    "ambientOutsideWindyDay",
    {
-    "f": 10
+    "f": 8
    },
    -24,
    {
     "ate": {
-     "f": 11
+     "f": 9
     },
     "fin": 0.3,
     "fout": 0.4
@@ -65,12 +65,12 @@
   [
    "ambientOutsideDayBirds",
    {
-    "f": 11
+    "f": 9
    },
    -27,
    {
     "ate": {
-     "f": 12
+     "f": 10
     },
     "fin": 0.5,
     "fout": 0.5
@@ -79,13 +79,13 @@
   [
    "ambientOutsideCricketsNight",
    {
-    "f": 12
+    "f": 10
    },
    -26,
    {
     "ate": {
-     "f": 13,
-     "dt": 4
+     "f": 10,
+     "dt": 7
     },
     "fin": 0.8,
     "fout": 1
@@ -94,8 +94,8 @@
   [
    "PZ_Owl_01",
    {
-    "f": 13,
-    "dt": 1.6
+    "f": 10,
+    "dt": 3.2
    },
    -24
   ],
@@ -103,36 +103,20 @@
    "PZ_Eating",
    {
     "f": 2,
-    "dt": 1.0
+    "dt": 0.6
    },
    -18
   ],
   [
    "player_farming_dig_furrow_throwel_01",
    {
-    "f": 6,
-    "dt": 0.4
-   },
-   -20
-  ],
-  [
-   "player_farming_dig_furrow_throwel_01",
-   {
-    "f": 7,
+    "f": 5,
     "dt": 0.3
    },
    -20
   ],
   [
-   "PZ_PutInBag",
-   {
-    "f": 5,
-    "dt": 1.2
-   },
-   -20
-  ],
-  [
-   "PZ_PutInBag",
+   "player_farming_dig_furrow_throwel_01",
    {
     "f": 5,
     "dt": 2.6
@@ -140,41 +124,57 @@
    -20
   ],
   [
+   "PZ_PutInBag",
+   {
+    "f": 4,
+    "dt": 0.9
+   },
+   -20
+  ],
+  [
+   "PZ_PutInBag",
+   {
+    "f": 4,
+    "dt": 2.0
+   },
+   -20
+  ],
+  [
    "hammernail",
    {
-    "f": 8,
-    "dt": 0.5
+    "f": 6,
+    "dt": 0.4
    },
    -18
   ],
   [
    "hammernail",
    {
-    "f": 8,
-    "dt": 1.3
+    "f": 6,
+    "dt": 1.1
    },
    -18
   ],
   [
    "hammernail",
    {
-    "f": 8,
-    "dt": 2.1
+    "f": 6,
+    "dt": 1.8
    },
    -18
   ],
   [
    "hammernail",
    {
-    "f": 8,
-    "dt": 2.9
+    "f": 6,
+    "dt": 2.5
    },
    -18
   ],
   [
    "fishingline",
    {
-    "f": 11,
+    "f": 9,
     "dt": 0.8
    },
    -22
@@ -182,7 +182,7 @@
  ],
  "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
  "capa": {
-  "t": 38.0,
+  "t": 30.0,
   "zoom": 1.15,
   "pos": "50% 55%",
   "tint": "rgba(0,0,0,.15)",
@@ -212,7 +212,7 @@
   "gancho": "Comida podre não é lixo: na composteira, com duas minhocas frescas, cada item vira uma minhoca nova.",
   "pontos": [
    "O bicho não come podre no cocho",
-   "Comer podre mata menos da metade da fome e pode intoxicar",
+   "Comer podre mata pouca fome e pode intoxicar; na panela, só com Culinária 7",
    "Na composteira vira composto em 2 semanas (Apocalipse)",
    "Cada saco tira 10% do composto",
    "Composto não mata a planta; fertilizante repetido pode matar",
@@ -226,21 +226,18 @@
    "survivalgame"
   ]
  },
- "roteiro": "[curioso] Comida podre não é lixo: ela faz nascer minhoca. Mas só com um detalhe.\n[sério] No cocho, o bicho não come.\nComer? Mata menos da metade da fome e ainda pode intoxicar.\nNa panela só entra com Culinária sete, e quase não rende.\n[confiante] O lugar dele é a composteira: em duas semanas, vira composto.\nPra tirar o composto, leva um saco: cada saco tira dez por cento.\nNa horta, composto vale uma vez por planta e não mata.\nJá fertilizante repetido pode matar.\nNão tem composteira? Com Carpintaria três, tábua e prego, você faz.\n[animado] O detalhe: com duas minhocas frescas lá dentro, cada item compostado cria mais uma.\nSó não no inverno, se a composteira estiver ao ar livre.\nE minhoca é isca: serve na vara e na armadilha de pássaro.\n[confiante] Estragou? Composteira, com duas minhocas dentro.\nO que você faz com comida podre? Manda pra quem joga tudo fora.",
+ "roteiro": "[curioso] Comida podre não é lixo: faz nascer minhoca. Mas só com um detalhe.\n[sério] No cocho, o bicho não come.\nComer mata pouca fome e pode intoxicar; panela pede Culinária sete.\n[confiante] O lugar dele é a composteira: em duas semanas, vira composto.\nPra tirar, leva um saco: cada saco tira dez por cento.\nComposto não mata a planta; fertilizante repetido pode matar.\nSem composteira? Carpintaria três, tábua e prego: você faz.\n[animado] O detalhe: com duas minhocas frescas dentro, cada podre cria mais uma.\nSó não no inverno, com a composteira ao ar livre.\nMinhoca é isca: na vara e na armadilha de pássaro.\n[confiante] Estragou? Composteira com duas minhocas. Manda pra quem joga fora.",
  "pausas": [
-  1.1,
-  0.75,
-  0.75,
-  1.1,
-  0.75,
-  0.75,
-  0.75,
-  0.9,
-  1.1,
-  1.2,
-  0.75,
-  1.1,
-  0.75,
+  0.7,
+  0.4,
+  0.7,
+  0.4,
+  0.4,
+  0.4,
+  0.7,
+  0.4,
+  0.4,
+  0.7,
   0.5
  ],
  "fatos": [
