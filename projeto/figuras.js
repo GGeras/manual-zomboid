@@ -84,7 +84,7 @@ function parado(raizes) {
     for (const i of idx) r.idx.push(base + i);
   };
   for (const raiz of raizes) { raiz.updateMatrixWorld(true); raiz.traverse(m => {
-    if (!m.isMesh || !aparece(m)) return;
+    if (!m.isMesh || !aparece(m) || m.userData.soVideo) return;   // clarão e traçante: só no vídeo (a figura é parada)
     if (m.isSkinnedMesh) { m.normalizeSkinWeights(); m.skeleton.update(); }
     const pivo = m.userData.base ? arred([m.getWorldPosition(v).x - centro.x, v.y - centro.y, v.z - centro.z]) : undefined;
     if (m.isInstancedMesh) for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, n); juntar(m, m4.multiplyMatrices(m.matrixWorld, n), pivo); }
@@ -101,7 +101,7 @@ window.__ids = itens.filter(i => FIG.includes(i.cena?.como)).map(i => i.id);
 
 // esqueleto = quem pode usar o mesmo arquivo de animação: homens, mulheres e cada bicho
 const esqueleto = (c, h) => c.como === 'animal' ? c.malha : h.pz.sex;
-const padrao = c => c.como === 'animal' ? c.parado || c.clips + '_idle' : c.como === 'zumbi' ? 'z_idle' : 's_idle';
+const padrao = c => c.como === 'animal' ? c.parado || c.clips + '_idle' : c.clip || (c.como === 'zumbi' ? 'z_idle' : 's_idle');   // c.clip: pose própria (atirador do clarão/traçante)
 const anims = c => itens.filter(i => i.cena?.como === 'pose' && (c.como === 'animal'
   ? i.cena.de === 'animal' && i.cena.clip.startsWith(c.clips + '_')
   : i.cena.de === c.como)).map(i => i.cena.clip);
@@ -145,7 +145,7 @@ window.__figura = async chave => {
   const h = c.como === 'animal' ? null : r.proprios[0] || (c.como === 'zumbi' ? Z[c.n] : S);
   const partes = [];
   for (const o of raizes()) o.traverse(m => {
-    if (!m.isMesh || !aparece(m)) return;
+    if (!m.isMesh || !aparece(m) || m.userData.soVideo) return;   // clarão e traçante: só no vídeo (a figura é parada)
     const mat = Array.isArray(m.material) ? m.material[0] : m.material;
     if (mat.transparent && !mat.map) return;   // sombra desenhada no chão: a Sandbox faz a própria
     partes.push(parte(m, h?.pz.bones.Bip01_R_Hand, h?.grip));
