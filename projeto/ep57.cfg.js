@@ -83,7 +83,8 @@ window.EP = {
     Q.ficha(5, { n: ALFACE, lab: 'ALFACE E PÃO', val: '3 DIAS', cor: R, at: na(5, 'não'), ate: fr(6, 0) });
     // T6 · as três que não estragam
     tira(6, b(6, { n: CEREAL, titulo: 'NUNCA ESTRAGAM', cor: V, at: ini(6) }, [
-      { cel: [{ n: CEREAL, lab: 'CEREAL', at: na(6, 'Cereal') }, { n: AMEND, lab: 'AMENDOINS', at: na(6, 'amendoim') }, { n: MANT, lab: 'MANTEIGA DE AMENDOIM', at: na(6, 'manteiga') }] }]));
+      { cel: [{ n: CEREAL, lab: 'CEREAL', at: na(6, 'Cereal') }, { n: AMEND, lab: 'AMENDOINS', at: na(6, 'amendoim') }, { n: MANT, lab: 'MANTEIGA DE AMENDOIM', at: na(6, 'manteiga') }] },
+      { frase: 'NÃO ENVELHECEM NA ARMADILHA', cor: V, at: na(6, 'estragam') }]));   // arm-isca-fresca; fecha a fala sem 3 s parados
     // T7 · nível A: a virada (capa)
     tira(7, b(7, { n: COELHO, titulo: 'RECUSAM AS TRÊS', cor: R, tag: 'VIRADA', at: ini(7) }, [
       { cel: [{ n: COELHO, lab: 'COELHO', at: na(7, 'coelho') }, { n: GUAX, lab: 'GUAXINIM', at: na(7, 'guaxinim') }, { s: '✕', cor: R, at: na(7, 'recusam') },

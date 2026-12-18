@@ -376,7 +376,7 @@ Regra: vídeo de 51 a 65 s (75% assistido); acima de 80 s cai para 68%. A prévi
 ## Autorrevisão 18/12
 Pelos portões da seção 6 de `canal/qualidade-de-take.md` (R1–R12, regras novas do EP58 e EP59 incluídas), quadros-chave no navegador (`__seek`), antes da prévia. Números de tomada = v3 curta (T0–T12, uma por fala). Texto, falas e ordem não mudaram.
 
-**Inspeção (portão 7):** 30 avisos → 0 (detalhe abaixo).
+**Inspeção (portão 7):** 30 avisos → 0 (detalhe abaixo; o build da prévia mediu 1 aviso de ritmo na T6 com a voz realinhada → corrigido e reinspecionado).
 - Abertura fixa (0–2 s, 12 avisos: direção de sprite, objetos e personagem da cena da abertura): fora da inspeção do episódio pela regra nova (EP58); mesma correção da `bruno/ep58-rev` em `pipeline/inspect.mjs`, `tiles.js` e `animacoes.js`.
 - "NADA NOVO NA TELA" (9): a inspeção não via os blocos `Q.bloco` (ids `mk*`, sem classe); mesma correção da `bruno/ep58-rev`.
 - Itens da bancada "80 cm no ar" (6): a bancada 3D do episódio não era superfície para a sonda; agora é (`userData.tile`/`h` = tampo medido) e os itens são medidos contra o tampo.
@@ -392,7 +392,7 @@ Pelos portões da seção 6 de `canal/qualidade-de-take.md` (R1–R12, regras no
 | T3 Ratoeira | ok (fogueira) | **corrigido** (panela) | ok | ok | ok | ok: rato e camundongo acima das modais | panela no chão ao lado do fogo; o queijo da mão aparece na Ratoeira no quadro em que sai da mão (antes já estava lá: dois queijos) |
 | T4 Gaiola | **corrigido** | **corrigido** | ok | ok | ok | **corrigido** | lampião estourava o corpo dele (luz a 1 m, colada no tronco) → luz no lampião, à frente, mais fraca; a Caixa e os Gravetos (fora da decupagem) pareciam flutuar acima dele → só a Gaiola |
 | T5 isca velha | ok | ok | ok | ok (corte: dias depois) | ok + ficha | **corrigido** | câmera mais perto da alface dentro da Gaiola (2,4 → antes 3,4) |
-| T6 nunca estragam | ok | ok (sonda no tampo) | ok | ok | ok | **corrigido** | iscas pequenas na bancada → câmera mais perto (2,4); o cereal da mão vai para o tampo (antes: um na mão e outro no tampo) |
+| T6 nunca estragam | ok | ok (sonda no tampo) | ok | ok | **corrigido** | **corrigido** | iscas pequenas na bancada → câmera mais perto (2,4); o cereal da mão vai para o tampo (antes: um na mão e outro no tampo); frase "NÃO ENVELHECEM NA ARMADILHA" (fato `arm-isca-fresca`) em "estragam": com os tempos da voz realinhados, a fala ficava 3,7 s sem nada novo depois de "manteiga" (aviso de ritmo da inspeção do build) |
 | T7 virada | ok | ok | ok (espia → nega) | **corrigido** | ok, nível A | **corrigido** | coelho pequeno, de costas e colado nas modais; ele tapava o Laço → coelho de lado olhando o Laço, sai virando aos poucos (sem giro num quadro); ele espia do lado da câmera, à esquerda; Laço com cereal no centro |
 | T8 batata | ok | ok | ok | ok | ok | **corrigido** | em pé ele encostava no título → fim da câmera mais alto (6,0); a batata da mão aparece no Laço no mesmo quadro (antes: na mão e no Laço juntas) |
 | T9 batata × cenoura | ok | ok (sonda no tampo) | ok | ok | ok + ficha | **corrigido** | cabeça atrás do título → câmera centrada nele, sem empurrão das modais; iscas mais perto (3,6); sem cenoura na mão (a do tampo é a que apodrece; eram duas) |
