@@ -1,6 +1,6 @@
 // Pacote leve dos objetos 3D da tela inicial: recorta do catálogo (projeto/assets/pz/itens, models.js, tex.js: malhas e
 // texturas ORIGINAIS do jogo, as mesmas dos vídeos) só os objetos que a página usa e grava public/jogo/objetos.json.
-// Cada objeto é a identidade de um caminho do site (o mesmo objeto na abertura e na seção): escopeta = Tierlists, Spiffo =
+// Cada objeto é a identidade de um caminho do site (o mesmo objeto na abertura e na seção): escopeta serrada = Tierlists, Spiffo =
 // Comunidade, rádio militar = Discord, livro = Guias, fita VHS = Shorts, revólver = temas, rádio = atualizações do jogo.
 // Texturas viram WebP dentro do JSON (um pedido só). As do jogo são pequenas (128 a 256 px): sobem para 512 px com lanczos e
 // um leve realce, para não borrar quando o objeto aparece grande na tela. Números arredondados: o pacote fica em ~200 KB.
@@ -12,9 +12,10 @@ import sharp from 'sharp'
 
 // nome do objeto no catálogo (objeto.<nome> / modelo.<nome>) -> arquivo de onde sai a malha e a textura.
 // Escolha pela resolução: onde o catálogo tem versão com mais detalhe (textura 256 e malha de 700+ triângulos), ela ganha
-// (escopeta no lugar do machado, cuja textura é 32x64; rádio militar no lugar do walkie-talkie).
+// (escopeta no lugar do machado, cuja textura é 32x64; rádio militar no lugar do walkie-talkie). A escopeta é a serrada:
+// mesma textura 256 e malha, mas curta, ocupa o quadro quadrado (a inteira ficava um risco fino).
 export const OBJETOS = {
-  shotgun: 'itens/Weapon.js',
+  shotgunsawnoff: 'itens/Weapon.js',
   spiffoplushie: 'itens/Raccoon.js',
   manpackradio_ground: 'itens/Communications.js',
   bookfancyclosed: 'itens/Junk.js',
