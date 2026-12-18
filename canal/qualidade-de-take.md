@@ -23,7 +23,7 @@ O roteiro nasce pensado por inteiro: o comentário na prévia é **ajuste**, nun
 | R8 | **Cercas fechadas; mato não passa por cima.** | Quina aberta e capim sobre o trilho são o primeiro erro que se vê. | Mourão em toda quina, ponta e batente: `fecharCercas(C)` depois de espalhar a vegetação. |
 | R9 | **Coisa em cima de móvel: móvel 3D.** | O desenho em pé corta o que está no tampo. | `C.obj(..., { m3d: true })`. |
 | R10 | **Animal e objeto principal de lado ou em ângulo legível, inteiros.** | De frente vira um borrão; cortado, ninguém reconhece. | Sem atravessar poste ou móvel, sem ficar atrás de modal ou título. Conferir no primeiro, no meio e no último quadro da tomada. |
-| R11 | **Câmera: começa mostrando o lugar do alto, fecha só para ilustrar ação, sobe no fim.** | Cenário montado aparece; de perto o tempo todo não se sabe onde está. | Depois da abertura, segurar o plano aberto ≥ 1,5 s. Aberto também em passagem de tempo, deslocamento e lugar novo. Perto só na animação ou no exemplo. Movimento contínuo entre aberto e fechado (`voo` em `projeto/ep55.js`), sem salto de zoom; no aberto a câmera não é empurrada pelas modais. |
+| R11 | **Câmera: começa mostrando o lugar do alto, fecha só para ilustrar ação, sobe no fim.** | Cenário montado aparece; de perto o tempo todo não se sabe onde está. | Depois da abertura, segurar o plano aberto ≥ 1,5 s. Aberto também em passagem de tempo, deslocamento e lugar novo. Perto só na animação ou no exemplo. Movimento contínuo entre aberto e fechado (`voo` em `projeto/ep55.js`), sem salto de zoom; no aberto a câmera não é empurrada pelas modais. **Plano do alto sem o vazio além do mapa** (Bruno, 18/12): o vídeo põe grama do jogo em volta do mapa, larga o bastante para a altura da câmera; o preto da borda nunca aparece. |
 | R12 | **Falta no catálogo: procurar no jogo. Falta no jogo: perguntar ao Bruno ou ao Jose.** | Nada se inventa (`CLAUDE.md` 1 e 14). | Na decupagem: `jogo:<nome>` (achado no `media/`, fora do catálogo) ou `perguntar: <o que falta>`; com `perguntar:` pendente a tomada não é montada. |
 
 ## 1. Luz — dirige o olhar e dá contraste
@@ -125,6 +125,7 @@ O gesto entra na palavra (`E.PAL`), com mistura para o parado na entrada e na sa
 - **Sem agachar no ar.** Clipe que agacha só entra com apoio real embaixo (objeto no chão, cadeira). Mexer em algo sobre mesa ou bancada é em pé. O nome do clipe não diz se ele agacha: conferir a pose nos quadros.
 - **Andar sem deslizar.** Trajeto percorrido = quadros de caminhada × velocidade do clipe; nada de andar no lugar nem deslizar parado.
 - **Bicho de fundo parado ou comendo** (Bruno, 18/12): animal que não é o assunto fica parado (idle) ou com o clipe de comer/pastar do jogo; anda só com destino (trajeto real, sem deslizar). Nunca andando em círculo ou no lugar.
+- **Bicho de fundo do mapa dentro do quadro** (Bruno, 18/12): animal do mapa que cai na borda da tela ou embaixo dos botões dos apps vai, só naquela tomada, para dentro do quadro (no mesmo cercado ou área); o mapa travado não muda.
 
 **Conferir**
 - Assistir o take **sem som**: dá para dizer o que ele está fazendo e por quê? Se não, a ação é enfeite: troca ou tira.

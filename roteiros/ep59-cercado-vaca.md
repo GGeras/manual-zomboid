@@ -359,6 +359,9 @@ Brilho do personagem (fórmula do inspect): 45 ou mais em todas as tomadas (era 
 Regras do EP58 (PR #352) conferidas: carne dentro do tampo medido (T1, `Box3`); sem livros; bicho pequeno fora da faixa das modais (galinha e pintinhos da T3, leitões da T8/T9, fora de y 1285–1545 e dos botões); abertura fixa fora da conta → avisos do episódio: **14** (13 do mapa travado no 1º quadro da T0 + 1 de ritmo no fecho, de propósito); nenhuma modal cobre o personagem (pés acima de y 1285 em todos os quadros do meio).
 
 ### O que ficou fraco
+
+> **Para a revisão** (Bruno, 18/12): aplicar as 2 regras novas do EP59 em `canal/qualidade-de-take.md` — bicho de fundo do mapa dentro do quadro (seção 3) e plano do alto sem o vazio além do mapa (R11). Pendente: T7, faixa de grama mais larga só nessa tomada. Não aplicado nesta prévia.
+
 - **T10:** o personagem fica no limite do medidor (45–48); a vaca segue mais clara que ele.
 - **T9:** os leitões leem como mamando de 3/4, mas o clipe `piglet_feed` os deixa em pé; mamar deitado não existe no catálogo.
 - **T8:** a porca fica com a cabeça junto da bota dele no começo (antes do carinho).
