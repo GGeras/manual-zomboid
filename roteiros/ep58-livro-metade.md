@@ -10,7 +10,7 @@ luz: noite de chuva dentro de casa (vela e lampião), uma manhã de sol pela jan
 acao: ler sentado (animacao.s_read) e pôr em prática no martelo (animacao.s_hammer)
 destaque: nível A em T0 (30% lido = bônus zero) e T9 (a marca dos 40%)
 variacoes: movel.furniture_shelving_01_19, movel.furniture_shelving_01_44, objeto.candleground, objeto.lantern_hurricane
-tomadas: v2 aguarda ok do Bruno
+tomadas: aprovadas 18/12 (Bruno)
 ---
 
 # EP58 — 30% lido é nada · ROTEIRO v2
@@ -334,6 +334,6 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 - Itens `*` ainda "a revisar" no catálogo: `movel.furniture_seating_indoor_02_0`, `movel.location_community_school_01_32`, `objeto.handtorchon`.
 - Sons `*`: nenhum `som.*` está aprovado no catálogo hoje: `som.ambiente_e_clima_ambientinsidewindrain_ogg`, `som.ambiente_e_clima_ambientoutsidecricketsnight_ogg`, `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`, `som.ambiente_e_clima_ambientoutsidelightrainwoods_ogg`, `som.casa_e_construcao_hammernail_wav`, `som.jogo_b42_player_reading_book_page_flip_01_ogg`.
 
-## Dúvidas para o Bruno
-- Pausas 0,5/0,8 s (no `ep58.ep.json`, quando montar) para caber em ~65 s; com 0,75/1,1 o vídeo vai a ~68 s (ainda dentro do teto de 75 s).
-- T4 (varanda e van, exterior) num nicho "Interior da casa": manter como na v1 ou trocar por outra cópia na estante da sala?
+## Decisões do Bruno (18/12, pelos números)
+- Pausas 0,5 s dentro do bloco e 0,8 s entre blocos (`pausas` no `projeto/ep58.ep.json`): mantém o vídeo na faixa de 51–65 s.
+- T4 fica na varanda com a van (exterior): troca de lugar a cada poucos segundos segura a retenção num tema parado como leitura.
