@@ -60,6 +60,7 @@ A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. 
 - **Dentro da superfície.** A pegada do objeto cabe no tampo/assento/prateleira; nada com metade para fora nem atravessando a parede ou outro objeto. Pilha: cada peça apoiada na de baixo.
 - **Sobre móvel 3D, dentro do tampo medido** (Bruno, 18/12): a posição sai da caixa do modelo 3D (`Box3` do móvel), nunca do ladrilho onde ele está; o móvel do jogo costuma ser menor que o ladrilho e o objeto posto pelo ladrilho fica no ar.
 - **Móvel de sprite com objeto em cima declara o topo** (Bruno, 18/12): quando o mapa apoia objetos num móvel que é desenho (sem malha 3D), o móvel leva a altura do tampo em `userData.h`, para a sonda medir o objeto contra ele.
+- **Item em móvel de sprite vai na frente do desenho** (Bruno, 18/12): o que fica dentro ou em cima de um móvel que é desenho (cocho, fogão, composteira) é empurrado na direção da câmera (`naFrente`), senão some atrás dele.
 - **Livros na prateleira em pé, lombada para a câmera** (Bruno, 18/12), em fila dentro do tampo medido da estante; nunca deitados uns sobre os outros nem de costas.
 - **Tamanho real.** Maior lado em metros reais (o catálogo monta malha de item em 1,94×; ver `AB_TAM` em `projeto/animacoes.js`). Objetos lado a lado na mesma escala.
 - **Objeto é fixo.** Não pisca, não some, não aparece e não troca de lugar durante o take. O que muda de estado entra pelo corte entre takes ou já está no cenário quando o personagem chega.
@@ -68,6 +69,7 @@ A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. 
 - **Item de mão** (ferramenta, livro, mochila etc.) é a malha **de mão** do jogo (R5) presa ao osso da mão ou das costas, nunca solta, parada ou fora do corpo.
 - **Item que sai da mão é pousado à vista** (Bruno, 18/12): ao trocar de ação, o item (vara, ferramenta, livro) vai para um lugar visível (chão, píer, bancada) com a ação de pousar; nunca some da mão.
 - **Objeto pequeno que é o assunto** ganha a seta (`setaObjeto()` em `animacoes.js`) e fica na luz (seção 1).
+- **Close de objeto no chão: câmera mira baixo** (Bruno, 18/12): o alvo da câmera fica na altura do chão (y ≈ 0, `sy` ≈ 0,42), para o objeto cair no meio da tela e não na faixa das modais.
 - **Bicho pequeno fora das faixas da interface** (Bruno, 18/12): rato, pássaro, peixe ou inseto que a fala cita fica na tela fora da faixa das modais (y 1285–1545) e das áreas dos botões dos apps (`11-…` seção 4.3); conferir a posição na tela, não só no mundo.
 - **Porteira ou porta no caminho entra aberta** (Bruno, 18/12): se o personagem ou o animal passa por ela, o take já começa com o desenho de aberta do jogo (a variante aberta do mesmo sprite/malha). Nunca some, nunca é escondida, nunca atravessada fechada.
 
@@ -113,6 +115,7 @@ O gesto entra na palavra (`E.PAL`), com mistura para o parado na entrada e na sa
 - **Reage à fala.** Gesto curto no número ou na conclusão, olhar para o item citado, virar para a ameaça antes de agir e voltar depois, ofegante quando a fala é sobre cansaço.
 - **Junto da estação** que está sendo explicada: distância de quem a usa de verdade (ao alcance da mão), sem atravessar móvel.
 - **Pegar ou guardar em recipiente, de perfil** (Bruno, 18/12): cesto, caixa, balde, armário ou bolsa ficam de lado para a câmera, com a mão e a boca do recipiente no quadro.
+- **Ação que é o assunto: de perfil ou 3/4, nunca de costas** (Bruno, 18/12): quando a tomada mostra a ação (cavar, martelar, abrir, pegar, montar), o personagem fica de lado ou 3/4 para a câmera, com a mão e o alvo no quadro. De costas só em deslocamento.
 - **"Olhar" não gira o corpo.** Girar o corpo com passinhos para simular olhar parece bug. Os clipes de olhar do jogo (Bob_LookLeft/Right) abaixam o corpo e leem como sentar: não usar em pé. Sem olhar só de cabeça, fica parado.
 - **Sem agachar no ar.** Clipe que agacha só entra com apoio real embaixo (objeto no chão, cadeira). Mexer em algo sobre mesa ou bancada é em pé. O nome do clipe não diz se ele agacha: conferir a pose nos quadros.
 - **Andar sem deslizar.** Trajeto percorrido = quadros de caminhada × velocidade do clipe; nada de andar no lugar nem deslizar parado.
@@ -125,6 +128,7 @@ O gesto entra na palavra (`E.PAL`), com mistura para o parado na entrada e na sa
 **Reprova**
 - Tomada sem ação e sem motivo (a busca não foi feita).
 - Gesto sem motivo na fala, emote que lê outra coisa, mesma ação em todos os takes.
+- Ação que é o assunto da tomada mostrada com o personagem de costas.
 - Item que some da mão na troca de ação.
 - Bicho de fundo andando em círculo ou no lugar.
 
