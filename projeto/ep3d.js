@@ -63,8 +63,9 @@ export function run(shots) {
     scene.traverse(o => { if (o.userData.item && seen(o) && !o.userData.semApoio && !preso(o)) { let dentro = false; for (let p = o.parent; p; p = p.parent) if (p.userData.item) dentro = true; if (!dentro) itens.push(o); }
       else if (o.userData.tile && typeof o.userData.h === 'number' && seen(o) && !/^(floors|blends|walls|fencing|f_bushes|e_|vegetation|lighting)/.test(o.userData.tile)) moveis.push(o); });
     const bb = new THREE.Box3(), bm = new THREE.Box3(), c = new THREE.Vector3(), w = new THREE.Vector3(), out = [];
+    cam.updateMatrixWorld(); const quadro = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));   // só o que aparece no quadro (18/12)
     const tops = moveis.map(m => { bm.setFromObject(m); return { n: m.userData.tile, x0: bm.min.x + .03, x1: bm.max.x - .03, z0: bm.min.z + .03, z1: bm.max.z - .03, y: m.getWorldPosition(w).y + m.userData.h }; });
-    itens.forEach(o => { bb.setFromObject(o); if (bb.isEmpty()) return; bb.getCenter(c); let raiz = o; while (raiz.parent && raiz.parent !== scene) raiz = raiz.parent;
+    itens.forEach(o => { bb.setFromObject(o); if (bb.isEmpty() || !quadro.intersectsBox(bb)) return; bb.getCenter(c); let raiz = o; while (raiz.parent && raiz.parent !== scene) raiz = raiz.parent;
       const sup = [{ n: 'piso', y: 0 }, { n: 'piso', y: raiz.getWorldPosition(w).y }, ...tops.filter(t => c.x > t.x0 && c.x < t.x1 && c.z > t.z0 && c.z < t.z1)];
       const perto = sup.reduce((a, s) => Math.abs(bb.min.y - s.y) < Math.abs(bb.min.y - a.y) ? s : a);
       const corta = sup.find(s => bb.min.y < s.y - .02 && bb.max.y > s.y + .02);   // a superfície passa pelo meio do objeto
