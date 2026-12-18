@@ -339,3 +339,54 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 - Corte (18/12, 2ª prévia): T7 e T8 viram uma fala só ("Cada dez por cento vale um décimo: com trinta, fica abaixo de um, e o jogo ignora."), mesma mesa, a câmera fecha no livro e abre no "ignora". Por quê: com as pausas novas o vídeo ainda passava de 65 s; as duas falas eram o mesmo porquê. As tomadas seguintes viram T8–T11 no `ep.json`/cfg/js (a tabela de tomadas acima segue com a numeração da v2).
 - Fracos corrigidos: martelo na tábua (clipe de bancada `s_idlehammer_surface`, personagem mais perto), lanterna apontada para a frente, plano aberto da T6 com a bancada acima do modal, câmera fechada no livro (T7) e nos livros da estante (T10 da v2).
 - T4 fica na varanda com a van (exterior): troca de lugar a cada poucos segundos segura a retenção num tema parado como leitura.
+
+## Autorrevisão 18/12
+Pelos portões de `canal/qualidade-de-take.md` §6 (quadros-chave pelo `__seek`, sem render) e `canal/checklist-producao.md` item 3. Numeração da v2 (no código, T7+T8 = cena 7; T9–T12 = cenas 8–11). Texto, falas e ordem das tomadas não mudaram.
+`inspect.mjs`: **36 → 0 avisos**.
+
+| tomada | portão / regra | resultado |
+|---|---|---|
+| todas | 7 · ritmo ("nada novo há 3 s", 11 avisos) | o `inspect.mjs` não via as modais `Q.bloco` (sem classe; padrão desde o EP49): agora conta. Sobraram 3 trechos parados de verdade, corrigidos com troca real (T1, T7/T8, T12 abaixo) |
+| abertura | 7 · 4 de direção de sprite, 9 objetos a 0,3 s, personagem fora do quadro a 1,7 s | eram da abertura fixa "Noite na mata" (aprovada 14/12, igual em todo vídeo): a inspeção deixa a abertura de fora (`EP.OFF`); a folha de ações e a luz usavam 1,3 s fixo e agora usam o `EP.OFF` |
+| T0 | 1 · luz / R11 / decupagem (câmera) | abria no alto da casa sem chuva; agora abre na janela com tábuas da sala, com a chuva caindo lá fora (≥ 1,5 s), e desce até a poltrona |
+| T0, T9 | 2 · R9 / 4.7 (pernas ao sentar) | poltronas de couro da sala viram o modelo 3D do jogo (`furniture_seating_indoor_02_45`, m3d); a caixa projetada do sprite entortava as pernas sentado |
+| T0, T5 | 2 · objeto | lampião da sala no tapete (3 cm), não a 4,5 cm; vela dentro do tampo medido da estante 3D |
+| T1, T6, T11 | 2 · objeto flutuando | lampião, pregos e livro estavam no ar ao lado da bancada (tampo medido: 0,54 × 1,0 m): agora dentro do tampo |
+| T1 | 3 · animal / R10 | o rato corria atrás da modal (invisível): agora corre no chão ao lado dele, de lado, acima da faixa das modais |
+| T1 | 5 · modal / ritmo | células na ordem da fala: "30% LIDO" em "sua XP", "=" em "igual", "SEM LIVRO" em "nunca" (antes as duas juntas e 2,9 s sem nada novo) |
+| T2, T3, T7, T8 | 2 · R9 | cadeira da mesa de estudo = modelo 3D do jogo (`furniture_seating_indoor_01_56`, m3d); o sprite cobria as pernas |
+| T4 | 2 · porta no caminho (regra nova 18/12) | ele sai pela porta da sala: a porta entra aberta com o desenho aberto do jogo (`fixtures_doors_01_6`); antes ficava fechada |
+| todas | regras novas 18/12 (PR #351) | sol baixo: câmera isométrica de lado, ninguém anda contra o sol (T11, T12) · bicho de fundo: guaxinim parado (T4) e andando com destino (T12), rato só correndo com trajeto · cabeçalho do bloco entra ≤ 4 quadros antes do 1º elemento em todas as modais (`b()` do cfg) |
+| T5 | som | `lightswitch` na palavra "Lanterna" (3,35 s; antes 2,6 s, antes da lanterna acender) |
+| T7/T8 | 5 · modal / ritmo | "COM 30% · MENOS DE ×1" entra em "trinta" (antes em "abaixo": 3,9 s sem nada novo) |
+| T10 | 2 · R9 / R10 / R11 | as estantes da variação (`_19`, `_44`) viram 3D; os 5 volumes ficam em pé, lombada para a câmera, em fila em cima da estante baixa (deitados liam como um livro só); câmera em plano médio com ele e a fila no meio do quadro, fora dos botões do app |
+| T11 | 4 · transição (3a) | nada de troca seca livro→martelo: lê, pousa o livro no tampo (`s_lootmid`), pega o martelo que estava na bancada (`s_lootmid`) e martela; rato foge no quadro; marteladas no som em 3,95 s e 4,5 s (antes caíam antes de ele martelar) |
+| T12 | 5 · ritmo | sem modal (decupagem); a 2ª linha do título entra em "Manda" (antes junto da 1ª: 3,9 s sem nada novo no fim) |
+| T3, T4, T6 | 1–6, 8 | ok: luz do dia move sol e vela (T3), van e guaxinim legíveis (T4), aberto da oficina ≥ 1,5 s (T6) |
+| cabeçalho | 6 · identidade | ok: `luz`, `acao`, `destaque` (A em T0 e T9) e `variacoes` (as 2 estantes, vela e lampião em cena) |
+
+### Ângulo e cenário (18/12, pedido do Bruno: vídeo mais intuitivo)
+Quadro do meio de cada tomada: (a) o que a fala cita está no quadro e no centro, sem parede ou móvel tapando; (b) o cenário faz sentido para a atividade; (c) a ação de lado ou 3/4, com mão e alvo à vista; (d) quem não joga entende só olhando.
+
+| tomada | ângulo/cenário |
+|---|---|
+| T0 | corrigido: ele lendo na poltrona e a janela com tábuas logo atrás já no 1º quadro, acima da modal; a chuva cai lá fora, a oeste (antes ele só entrava no último segundo) |
+| T1 | corrigido: o rato atravessa o chão claro atrás dele, no meio do quadro e acima das modais, com sombra no chão (antes sumia no escuro atrás da bancada) |
+| T2 | corrigido: o "não" do jogo (`s_emoteno`) só na cabeça; os braços seguem lendo e o livro fica parado (antes o tronco inteiro sacudia o livro) |
+| T3 | ok: mesa, livro e relógio no centro; a luz conta as horas |
+| T4 | corrigido: ele sai da porta no 1º quadro, com a van no mesmo quadro; a parede W da casa e a ponta da parede do quarto entram cortadas baixas, como o jogo faz com a parede na frente de quem está atrás dela (antes a parede tapava a metade de baixo) |
+| T5 | ok em parte: sala no escuro, a vela apaga e a lanterna acende na mão dele; ver "fraco" (sem livro na mão no fim) |
+| T6 | ok: aberto da oficina e depois o martelo; ver "fraco" (a cama do quarto) |
+| T7/T8 | ok: livro aberto de cima, depois o rosto |
+| T9 | corrigido: a câmera começa mais alta enquanto ele senta (a cabeça encostava no título) |
+| T10 | corrigido: ele fica ao lado da estante baixa, de perfil; pega o volume V na altura do tampo (`s_lootmid`) e o volume sai da fila para a mão (antes ficava de costas, agachado na prateleira de baixo e cortado na borda) |
+| T11 | corrigido: o rato foge pelo chão atrás dele, à vista (antes passava pequeno, na borda da bancada) |
+| T12 | corrigido: parede W cortada baixa (como na T4); ele e a van inteiros no quadro (antes a parede ocupava a metade de baixo) |
+
+**O que ficou fraco**
+- T0: as tábuas fecham a janela; a chuva lá fora quase não aparece atrás dela.
+- T6: a bancada fica no quarto da casa, com a cama no plano aberto (cenário travado, `casaDentro`).
+- T5 e T9: o livro vermelho e as garrafas do chão da sala (loot do `casaDentro`) podem parecer o livro dele.
+- T5: no fim ele está de pé com a lanterna acesa, mas sem o livro: "resolve" fica sem a leitura na imagem.
+- T10: as mãos passam por cima da cômoda (sprite) até a fila da estante baixa ao lado.
+- Rato da T1 e da T11: legível no meio do quadro, mas pequeno (tamanho do jogo) e por 1 a 2 s.
