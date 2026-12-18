@@ -673,6 +673,9 @@ def inventario():
 
 
 # grupos de vegetação e chão que se colocam numa cena: os que não são folha em pé (VEG3D); 1 desenho por objeto (campo anim = nome do sprite)
+# 18/12 (Bruno, frentes 4-6): varais de secagem (em pé) e marcas de parede (WallOverlay: trepadeira, rachadura, sujeira, pichação, lixo)
+GRUPO_PE = {'vegetation_drying_01', 'vegetation_drying_02', 'crafted_skins_drying_01', 'f_wallvines_1', 'd_wallcracks_1', 'overlay_grime_wall_01',
+            'overlay_messages_wall_01', 'trash_walls_01', 'trash_junk_01'}
 GRUPO_CENA = {'d_generic_1', 'd_floorleaves_1', 'd_streetcracks_1', 'd_trash_1', 'trash_01', 'vegetation_farm_01', 'overlay_grime_floor_01', 'blood_floor'}
 PECAS_JOGO = {'galinheiro': 'Galinheiro do jogo (2×2, porta aberta)', 'abrigo_animal': 'Abrigo de animal', 'fogueira': 'Fogueira acesa', 'lenha_empilhada': 'Lenha empilhada',
               'placa_pare': 'Placa Pare', 'placa_curva': 'Placa de curva', 'poste_rua': 'Poste de rua', 'caixa_correio': 'Caixa de correio de casa', 'caixa_correio_azul': 'Caixa de correio da rua',
@@ -732,6 +735,7 @@ def cenas(itens):
     veg3d = set(re.findall(r"'(\w+)'", (re.search(r'VEG3D = new Set\(\[(.*?)\]\)', ler('vegetacao.js')) or [None, ''])[1]))
     marcas = indice_js('assets/pz/marcas/_index.js')
     _cab = indice_js('assets/pz/cabelos.js')
+    fx = indice_js('assets/pz/fx/_index.js').get('armas') or {}
     cabelos = {v['malha']: v.get('tex') or 'f_hair_white' for est in [*(_cab.get('estilos') or {}).values(), _cab.get('barbas') or {}] for v in est.values() if v.get('malha')}
     for it in itens:
         i, cat, arq = it['id'], it['categoria'], it['arquivo']
@@ -810,6 +814,18 @@ def cenas(itens):
         elif cat == 'modelo' and arq.startswith('extra/cabelos.js#') and nome.startswith('cabelo_'):   # cabelo e barba do lote Cabelo: soltos, como os de models.js
             m = nome[len('cabelo_'):]
             c = {'como': 'roupa', 'arq': 'itens/Cabelo', 'malha': m, 'tex': cabelos.get(m, 'f_hair_white'), 'em': tudo}
+        # 18/12 (Bruno, frentes 4-6): clarão e traçante = sobrevivente atirando com a arma do jogo que usa o efeito (a mesma da prévia, efeitoArma)
+        elif cat == 'efeito' and re.match(r'extra/fx\.js#(clarao|tracante):', arq):
+            tipo, chave = arq.split('#')[1].split(':', 1)
+            sem = lambda x: x.lower().replace('_', '')
+            armas = sorted((a for a, d in fx.items() if d.get(tipo) == chave), key=lambda a: (sem(a) not in sem(chave), a))
+            if armas:   # sem arma do jogo que o use, o efeito fica só na prévia
+                curta = re.search(r'pistol|revolver|handgun', armas[0] + ' ' + fx[armas[0]].get('malhaArma', ''), re.I)
+                c = {'como': 'sobrevivente', 'arma': armas[0], 'tiro': tipo, 'chave': chave, 'clip': 's_shoothg' if curta else 's_idlesneak_shotgun', 'em': tudo}
+                if c['clip'] in CLIPS_LOTE: c['lote'] = CLIPS_LOTE[c['clip']]
+        elif arq.startswith('assets/tiles/vegetacao.js#grupos.') and arq.split('#grupos.')[1].split('.')[0] in GRUPO_PE:   # varal de secagem e marca de parede: o desenho do jogo (doGrupo)
+            g, spr = arq.split('#grupos.')[1].split('.', 1)
+            c = {'como': 'codigo', 'peca': 'grupo_' + g, 'sprite': spr, 'em': tudo}
         if c:
             it['cena'] = c
 

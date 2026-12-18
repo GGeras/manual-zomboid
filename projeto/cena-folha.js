@@ -46,7 +46,7 @@ const RT = new THREE.Vector3(1, 0, -1).normalize(), DIR = new THREE.Vector3(1, .
 const UP = new THREE.Vector3(0, 1, 0).addScaledVector(DIR, -DIR.y).normalize();
 function caixa(objs) {
   const bb = new THREE.Box3();
-  for (const o of objs) { o.updateMatrixWorld(true); o.traverse(m => { if (!m.isMesh || !m.visible) return; if (m.isSkinnedMesh) { m.skeleton.update(); const v = new THREE.Vector3(); for (let i = 0; i < m.geometry.attributes.position.count; i++) bb.expandByPoint(m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld)); } else bb.union(new THREE.Box3().setFromObject(m)); }); }
+  for (const o of objs) { o.updateMatrixWorld(true); o.traverse(m => { if (!m.isMesh || !m.visible || m.userData.soVideo) return; if (m.isSkinnedMesh) { m.skeleton.update(); const v = new THREE.Vector3(); for (let i = 0; i < m.geometry.attributes.position.count; i++) bb.expandByPoint(m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld)); } else bb.union(new THREE.Box3().setFromObject(m)); }); }
   return bb;
 }
 
