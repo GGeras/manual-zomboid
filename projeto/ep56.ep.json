@@ -1,0 +1,258 @@
+{
+ "_ajuda": "EP56 (rascunho). Prévia: ferramentas/previa.bat 56",
+ "num": "56",
+ "nome": "Podre Vira Minhoca",
+ "vo": "audio/n56.mp3",
+ "vo_db": 1.5,
+ "musica": "where_is_everyone",
+ "musica_lufs": -33,
+ "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
+ "sfx": [
+  [
+   "ambientOutsideDayBirds",
+   0,
+   -27,
+   {
+    "ate": {
+     "f": 3
+    },
+    "fin": 1,
+    "fout": 0.6
+   }
+  ],
+  [
+   "ambientOutsideCricketsNight",
+   {
+    "f": 3
+   },
+   -26,
+   {
+    "ate": {
+     "f": 4
+    },
+    "fin": 0.3,
+    "fout": 0.3
+   }
+  ],
+  [
+   "ambientOutsideDayBirds",
+   {
+    "f": 4
+   },
+   -27,
+   {
+    "ate": {
+     "f": 8
+    },
+    "fin": 0.6,
+    "fout": 0.6
+   }
+  ],
+  [
+   "ambientOutsideWindyDay",
+   {
+    "f": 8
+   },
+   -24,
+   {
+    "ate": {
+     "f": 9
+    },
+    "fin": 0.3,
+    "fout": 0.4
+   }
+  ],
+  [
+   "ambientOutsideDayBirds",
+   {
+    "f": 9
+   },
+   -27,
+   {
+    "ate": {
+     "f": 10
+    },
+    "fin": 0.5,
+    "fout": 0.5
+   }
+  ],
+  [
+   "ambientOutsideCricketsNight",
+   {
+    "f": 10
+   },
+   -26,
+   {
+    "ate": {
+     "f": 10,
+     "dt": 7
+    },
+    "fin": 0.8,
+    "fout": 1
+   }
+  ],
+  [
+   "PZ_Owl_01",
+   {
+    "f": 10,
+    "dt": 3.2
+   },
+   -24
+  ],
+  [
+   "PZ_Eating",
+   {
+    "f": 2,
+    "dt": 0.6
+   },
+   -18
+  ],
+  [
+   "player_farming_dig_furrow_throwel_01",
+   {
+    "f": 5,
+    "dt": 0.3
+   },
+   -20
+  ],
+  [
+   "player_farming_dig_furrow_throwel_01",
+   {
+    "f": 5,
+    "dt": 2.6
+   },
+   -20
+  ],
+  [
+   "PZ_PutInBag",
+   {
+    "f": 4,
+    "dt": 0.9
+   },
+   -20
+  ],
+  [
+   "PZ_PutInBag",
+   {
+    "f": 4,
+    "dt": 2.0
+   },
+   -20
+  ],
+  [
+   "hammernail",
+   {
+    "f": 6,
+    "dt": 0.4
+   },
+   -18
+  ],
+  [
+   "hammernail",
+   {
+    "f": 6,
+    "dt": 1.1
+   },
+   -18
+  ],
+  [
+   "hammernail",
+   {
+    "f": 6,
+    "dt": 1.8
+   },
+   -18
+  ],
+  [
+   "hammernail",
+   {
+    "f": 6,
+    "dt": 2.5
+   },
+   -18
+  ],
+  [
+   "fishingline",
+   {
+    "f": 9,
+    "dt": 0.8
+   },
+   -22
+  ]
+ ],
+ "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
+ "capa": {
+  "t": 30.0,
+  "zoom": 1.15,
+  "pos": "50% 55%",
+  "tint": "rgba(0,0,0,.15)",
+  "linhas": [
+   [
+    "PODRE",
+    "osso"
+   ],
+   [
+    "VIRA",
+    "osso"
+   ],
+   [
+    "MINHOCA",
+    "verde"
+   ]
+  ],
+  "gancho": {
+   "tipo": "selo",
+   "texto": "COM 2 MINHOCAS",
+   "cor": "#8fe04a"
+  }
+ },
+ "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
+ "post": {
+  "titulo": "Comida podre no Project Zomboid: composteira e minhoca nova",
+  "gancho": "Comida podre não é lixo: na composteira, com duas minhocas frescas, cada item vira uma minhoca nova.",
+  "pontos": [
+   "O bicho não come podre no cocho",
+   "Comer podre mata pouca fome e pode intoxicar; na panela, só com Culinária 7",
+   "Na composteira vira composto em 2 semanas (Apocalipse)",
+   "Cada saco tira 10% do composto",
+   "Composto não mata a planta; fertilizante repetido pode matar",
+   "2 minhocas frescas dentro: cada item compostado cria mais uma (menos no inverno ao ar livre)"
+  ],
+  "pergunta": "O que você faz com comida podre?",
+  "tags": [
+   "pzdicas",
+   "projectzomboidbr",
+   "dicasdejogos",
+   "survivalgame"
+  ]
+ },
+ "roteiro": "[curioso] Comida podre não é lixo: faz nascer minhoca. Mas só com um detalhe.\n[sério] No cocho, o bicho não come.\nComer mata pouca fome e pode intoxicar; panela pede Culinária sete.\n[confiante] O lugar dele é a composteira: em duas semanas, vira composto.\nPra tirar, leva um saco: cada saco tira dez por cento.\nComposto não mata a planta; fertilizante repetido pode matar.\nSem composteira? Carpintaria três, tábua e prego: você faz.\n[animado] O detalhe: com duas minhocas frescas dentro, cada podre cria mais uma.\nSó não no inverno, com a composteira ao ar livre.\nMinhoca é isca: na vara e na armadilha de pássaro.\n[confiante] Estragou? Composteira com duas minhocas. Manda pra quem joga fora.",
+ "pausas": [
+  0.7,
+  0.4,
+  0.7,
+  0.4,
+  0.4,
+  0.4,
+  0.7,
+  0.4,
+  0.4,
+  0.7,
+  0.5
+ ],
+ "fatos": [
+  "comp-minhoca",
+  "cocho-podre",
+  "fome-cozida-velha-queimada",
+  "fome-podre-chance",
+  "cozinha-podre-rende",
+  "comp-podre",
+  "comp-tempo",
+  "comp-retirar",
+  "comp-planta",
+  "adubo-dose",
+  "comp-receita",
+  "pesca-minhoca",
+  "arm-isca-certa"
+ ]
+}

@@ -505,6 +505,14 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Definitions/animal/MouseDefinitions.lua (AnimalDefinitions.animals[\"mousefemale\"]: eatTypeTrough, eatGrass, wild, canBeDomesticated, alwaysFleeHumans, minEnclosureSize \"enclosure size in square numbers, if animal is under this number, he will grow less big\")",
    "eps": []
   },
+  "anim-cercado-lento": {
+   "texto": "Cercado menor que o mínimo do animal (soma das zonas de animal ligadas, `minEnclosureSize`; vaca 80, galinha/perua/ovelha/porca 40): o animal cresce em tamanho e em peso 8 vezes mais devagar",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): projectzomboid.jar AnimalData.hourGrow (smallEnclosure = DesignationZoneAnimal.getFullZoneSize() < AnimalDefinitions.minEnclosureSize) + AnimalData.growUp (ganho diário de tamanho e de peso ÷ 8.0 com smallEnclosure)",
+   "eps": [
+    "59"
+   ]
+  },
   "anim-cervo-idade-peso": {
    "texto": "Filhote de Veado vira Cerva ou Cervo Macho com 60 dias; peso: Cerva 110–200 kg, Cervo Macho 110–200 kg, Filhote de Veado 15–100 kg",
    "build": "B42.22",
