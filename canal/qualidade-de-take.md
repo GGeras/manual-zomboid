@@ -58,12 +58,15 @@ A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. 
 **Fazer**
 - **Altura medida, nunca no olho.** A base da malha (o `min.y` da caixa do objeto, `new THREE.Box3().setFromObject(obj)`) fica na altura da superfície onde ele está: piso do ladrilho ou **topo medido** do móvel (a caixa do móvel 3D ou a altura do tampo no sprite). Posicionar pela base, não pelo centro da malha. Objeto deitado: girar até a maior face ficar para baixo, e medir de novo.
 - **Dentro da superfície.** A pegada do objeto cabe no tampo/assento/prateleira; nada com metade para fora nem atravessando a parede ou outro objeto. Pilha: cada peça apoiada na de baixo.
+- **Sobre móvel 3D, dentro do tampo medido** (Bruno, 18/12): a posição sai da caixa do modelo 3D (`Box3` do móvel), nunca do ladrilho onde ele está; o móvel do jogo costuma ser menor que o ladrilho e o objeto posto pelo ladrilho fica no ar.
+- **Livros na prateleira em pé, lombada para a câmera** (Bruno, 18/12), em fila dentro do tampo medido da estante; nunca deitados uns sobre os outros nem de costas.
 - **Tamanho real.** Maior lado em metros reais (o catálogo monta malha de item em 1,94×; ver `AB_TAM` em `projeto/animacoes.js`). Objetos lado a lado na mesma escala.
 - **Objeto é fixo.** Não pisca, não some, não aparece e não troca de lugar durante o take. O que muda de estado entra pelo corte entre takes ou já está no cenário quando o personagem chega.
 - **3D antes de ícone.** O cenário prioriza o elemento 3D do catálogo (`CLAUDE.md` 14 e 16). Ícone é para modal ou para objeto pequeno demais para ser percebido. Objeto que tem 3D nunca é trocado por ícone.
 - **Ordem de desenho: cenário → ícone/objeto → personagem.** Nada de ícone ou objeto na frente do corpo.
 - **Item de mão** (ferramenta, livro, mochila etc.) é a malha **de mão** do jogo (R5) presa ao osso da mão ou das costas, nunca solta, parada ou fora do corpo.
 - **Objeto pequeno que é o assunto** ganha a seta (`setaObjeto()` em `animacoes.js`) e fica na luz (seção 1).
+- **Bicho pequeno fora das faixas da interface** (Bruno, 18/12): rato, pássaro, peixe ou inseto que a fala cita fica na tela fora da faixa das modais (y 1285–1545) e das áreas dos botões dos apps (`11-…` seção 4.3); conferir a posição na tela, não só no mundo.
 - **Porteira ou porta no caminho entra aberta** (Bruno, 18/12): se o personagem ou o animal passa por ela, o take já começa com o desenho de aberta do jogo (a variante aberta do mesmo sprite/malha). Nunca some, nunca é escondida, nunca atravessada fechada.
 
 **Conferir**
@@ -74,6 +77,7 @@ A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. 
 **Reprova**
 - Qualquer objeto com parte dentro do chão ou do móvel, ou com fresta visível embaixo.
 - Objeto que pisca, some ou muda de lugar dentro do take.
+- Objeto sobre móvel 3D posto pela posição do ladrilho (fora do tampo medido).
 - Porteira ou porta que some ou é atravessada fechada para o personagem passar.
 
 ## 3. Personagem — ação com sentido lógico
@@ -255,6 +259,7 @@ Toda modal sai do kit `H.modal` / `Q.bloco` (`projeto/ep-core.js`). Nada de moda
 5. **Modais:** toda fala com item/número/estado tem modal; existe a de nível A; ícone e nome do jogo.
 6. **Identidade:** cabeçalho completo; variações do catálogo em cena.
 7. `node pipeline/inspect.mjs NN` com 0 avisos.
+   A abertura fixa ("Noite na mata", aprovada em 14/12) fica fora da inspeção de cada episódio: a medição começa depois de `EP.OFF`, e os avisos dela não contam para o episódio (Bruno, 18/12).
 8. **Quadros contra a tabela:** um quadro por tomada e o do meio de cada ação (o começo e o fim quando a câmera ou a luz andam), conferidos campo a campo com a decupagem (R1 a R12). Junto da prévia vai a lista **"o que ficou fraco"**, por ID de tomada; se não houver, escrever "nada fraco".
 
 ## 7. Como aplicar um ajuste
