@@ -13,7 +13,7 @@ const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
 await prepararAbertura(); window.EP.abertura = aberturaFogueira;
 window.__TILES.push(PZ.addClips('s_lootlow', 's_emoteyes', 's_emoteshrug', 's_emoteno', 's_emotesmellbad', 's_eatbowl', 's_idlemixingbowl', 's_emoteundecided',
-  's_walk', 's_packbox', 's_dig_trowel', 's_hammer', 's_fishbait', 's_emotewavehi', 's_thumbsup'));
+  's_walk', 's_packbox', 's_dig_trowel', 's_hammer', 's_hammer_low', 's_fishbait', 's_emotewavehi', 's_thumbsup'));
 
 // ---------- a horta do mapa ----------
 const ler = u => fetch(u).then(r => r.json());
@@ -180,7 +180,7 @@ const TOMADAS = [
     const B = w('cada saco') - 6, SC = desloca(COMP, 1.0, .55);
     voo(c, lf, [[0, desloca(COMP, .8, .5), 6.0, 1], [B, desloca(COMP, .75, .5), 5.6, 1], [B + 18, SC, 3.9, 1, .5], [len, SC, 3.7, 1, .5]]); },
   // T5 composto × fertilizante (fundidas): aduba o repolho viçoso com composto; em "fertilizante" passa ao canteiro murcho e aduba de novo; câmera aberta nos dois
-  (lf, f, len, c) => { const w = x => na(5, x, len); hora(11); mostra(OBJ.fert); const A1 = P(25.1, 23.75), A2 = P(26.5, 23.75), troca = w('fertilizante') - 8, RYD = face(0, 0, 1, -1);   // autorrevisão 18/12: cava de perfil, o pé de repolho à direita dele (antes de costas)
+  (lf, f, len, c) => { const w = x => na(5, x, len); hora(11); const A1 = P(25.1, 23.75), A2 = P(26.5, 23.75), troca = w('fertilizante') - 8, RYD = face(0, 0, 1, -1); mostra(OBJ.fert, lf < troca);   // o saco de fertilizante sai do chão quando ele o pega; autorrevisão 18/12: cava de perfil, o pé de repolho à direita dele (antes de costas)
     if (lf < troca) { ele(A1, RYD, 's_dig_trowel', f * .8, { mao: 'compostbag' }); puff(A1.x + .5, .15, A1.z - .5, lf % 24, { n: 6, seed: 4, life: 18, size: .07, rise: .25, color: '#4a3424', op: .8 }); }
     else { const q = rota([[A1.x, A1.z], [A2.x, A2.z]], (lf - troca) / 30, VEL.s_walk); if (!q.fim) ele(q, q.ry, 's_walk', lf, { mao: 'fertilizer_ground' }); else if (lf < w('matar') - 2) ele(A2, RYD, 's_dig_trowel', f * .8, { mao: 'fertilizer_ground' }); else atua(lf, f, A2, CAMV, [[w('matar') - 2, 's_emoteshrug']]); }
     voo(c, lf, [[0, P(25.8, 23.4), 7.4, 1], [len, P(25.8, 23.3), 8.6]]); },
@@ -188,9 +188,10 @@ const TOMADAS = [
   (lf, f, len, c) => { const w = x => na(6, x, len); hora(14); mostra(OBJ.obra); const PRONTA = Math.round(len * .75); OBRA.visible = lf >= PRONTA; FANT.visible = lf < PRONTA;
     anda(LEITOES[0], desloca(NOVA, 2.2, 1.6), 3.6, 'piglet_idle', f);
     const p = OBRA_P, ry = face(p.x, p.z, NOVA.x, NOVA.z);   // autorrevisão 18/12: à direita da obra, de perfil (antes à esquerda, embaixo da receita)
-    if (lf < PRONTA) { ele(p, ry, 's_hammer', f * .8, { mao: 'hammer' }); puff(NOVA.x + .25, .6, NOVA.z - .25, lf % 20, { n: 4, seed: 11, life: 14, size: .05, rise: .1, color: '#c9a878', op: .8 }); }
-    else { atua(lf, f, p, ry, [[PRONTA + 4, 's_thumbsup']], { mao: 'hammer' }); puff(NOVA.x, .3, NOVA.z, lf - PRONTA, { n: 12, seed: 13, life: 24, size: .18, rise: .5, color: '#cdb48c', op: .6 }); }
-    // joinha virado para a obra (antes de frente): a T7 começa no mesmo rumo
+    // martela agachado (s_hammer_low), na altura da caixa baixa (R6; antes de pé, batendo no ar); as últimas marteladas firmam a peça (sem o joinha de pé: evita o salto agachado → em pé)
+    ele(p, ry, 's_hammer_low', f * .8, { mao: 'hammer' });
+    if (lf < PRONTA) puff(NOVA.x + .25, .4, NOVA.z - .25, lf % 20, { n: 4, seed: 11, life: 14, size: .05, rise: .1, color: '#c9a878', op: .8 });
+    else puff(NOVA.x, .3, NOVA.z, lf - PRONTA, { n: 12, seed: 13, life: 24, size: .18, rise: .5, color: '#cdb48c', op: .6 });
     // 2 planos: aberto com o fantasma, as tábuas e os pregos → em "Carpintaria" fecha na obra, com ele e a caixa à direita da receita lateral
     const B = w('Carpintaria') - 6, M = entre(p, NOVA), MD = desloca(M, -.07, .07);
     voo(c, lf, [[0, desloca(M, .2, .2), 5.6], [B, desloca(M, .2, .2), 5.3], [B + 16, MD, 4.3], [len, MD, 4.1]]); },
