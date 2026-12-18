@@ -5,6 +5,7 @@ import { Atualizacoes, DiscordSecao, EmAlta, Guias, Shorts, Temas } from '@/comp
 import type { ShortCartao, TemaCartao } from '@/componentes/landing/shorts-temas'
 import { TierlistsVitrine } from '@/componentes/tierlist/vitrine'
 import { Revelar } from '@/componentes/revelar'
+import { Palco3D } from '@/componentes/objetos3d/palco3d'
 import { SITE_URL, youtube } from '@/config/publico'
 import { comunidade } from '@/lib/comunidade/dados'
 import { tierlists } from '@/lib/tierlist/dados'
@@ -56,6 +57,7 @@ export default async function Inicio() {
       <Atualizacoes noticias={noticias} />
       <Revelar />
       <Olhos />
+      <Palco3D />
     </>
   )
 }

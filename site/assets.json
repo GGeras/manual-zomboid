@@ -1,7 +1,6 @@
 {
-  "_ajuda": "Lista curada de assets do jogo/canal que o site usa. O build copia só estes arquivos de projeto/assets para public/jogo (nunca a pasta inteira). Sons e músicas do jogo: proibidos no site (plataforma/site.md §2). Cenas: renders do pipeline do canal (modelos do jogo), em site/arte/. Modelos: arquivos do jogo de onde scripts/gerar-zumbis.mjs recorta os zumbis da abertura 3D (public/jogo/zumbis.json). Capas: pasta das capas oficiais dos Shorts (epNN.jpg), viram public/jogo/capas/epNN-{360,720}.webp. Tiles: sprites originais do jogo; a rua da abertura usa a lista TILES de scripts/gerar-zumbis.mjs (public/jogo/tiles/*.webp).",
+  "_ajuda": "Lista curada de assets do jogo/canal que o site usa. O build copia só estes arquivos de projeto/assets para public/jogo (nunca a pasta inteira). Sons e músicas do jogo: proibidos no site (plataforma/site.md §2). Cenas: renders do pipeline do canal (modelos do jogo), em site/arte/. Modelos: arquivos do catálogo (malhas e texturas do jogo) de onde scripts/gerar-objetos.mjs recorta os objetos 3D da tela inicial (public/jogo/objetos.json; manter em sincronia com OBJETOS de lá). Capas: pasta das capas oficiais dos Shorts (epNN.jpg), viram public/jogo/capas/epNN-{360,720}.webp.",
   "capas": "referencias/capas/oficiais",
-  "tiles": "projeto/assets/tiles",
   "logos": {
     "logo-horizontal": {
       "de": "projeto/assets/logo/logo-horizontal-3x1.png",
@@ -684,9 +683,12 @@
     }
   },
   "modelos": [
+    "projeto/assets/pz/itens/Weapon.js",
+    "projeto/assets/pz/itens/Raccoon.js",
+    "projeto/assets/pz/itens/Communications.js",
+    "projeto/assets/pz/itens/Junk.js",
+    "projeto/assets/pz/itens/Avulso.js",
     "projeto/assets/pz/models.js",
-    "projeto/assets/pz/tex.js",
-    "projeto/assets/pz/veiculos/car_normal.js",
-    "projeto/assets/pz/veiculos/car_pickup.js"
+    "projeto/assets/pz/tex.js"
   ]
 }
