@@ -86,7 +86,10 @@ def grupo(i, jogo):
     if cat == 'animal':
         return ['Animais', next(s for p, s in ANIMAIS if re.match(r'^(%s)' % p, chave))]
     if cat == 'efeito':   # 18/12: só as marcas do jogo no corpo (pessoa com a marca); o resto dos efeitos não é peça de colocar
-        if not (i.get('cena') or {}).get('marca'):
+        ce = i.get('cena') or {}
+        if ce.get('arma'):   # clarão e traçante: sobrevivente atirando
+            return [ARMAS, 'Tiro (clarão e traçante)']
+        if not ce.get('marca'):
             return None
         g = chave.split('_')[1]
         return ['Pessoas', {'ferimento': 'Ferimentos', 'curativo': 'Curativos', 'zeddmg': 'Dano de zumbi'}.get(g, 'Sangue e sujeira')]
@@ -116,6 +119,10 @@ def grupo(i, jogo):
             return ['Natureza', 'Árvores e arbustos']
         if peca.startswith('plantio_'):
             return ['Natureza', 'Horta']
+        if re.match(r'grupo_(vegetation_drying_0[12]|crafted_skins_drying_01)$', peca):   # varais de secagem (18/12)
+            return ['Natureza', 'Secagem']
+        if re.match(r'grupo_(f_wallvines_1|d_wallcracks_1|overlay_grime_wall_01|overlay_messages_wall_01|trash_walls_01|trash_junk_01)$', peca):   # marcas de parede do jogo (18/12)
+            return ['Construção', 'Na parede']
         if peca.startswith('grupo_'):   # folhas, pedras, rachadura, lixo, feno (15/12)
             return ['Natureza', 'Chão e detalhes']
         return ['Natureza', 'Arbustos e plantas'] if peca.startswith('veg_') else None

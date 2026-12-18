@@ -95,4 +95,6 @@ Script e arquivos prontos, **sem conferência e sem ligação** (não aparecem n
 
 **18/12 (Bruno): ligadas à cena e à Sandbox** (campo `cena`, `cena.js`, figuras da Sandbox): zumbis por traje (409), marcas no corpo (192; o sangue na arma fica na arma) e cabelos e barbas do lote Cabelo (87). Falta só gerar e subir as figuras (`node pipeline/figuras.mjs --sem-clipes <ids>` e `python ../plataforma/scripts/sandbox_modelos.py`) e o Jose aprovar.
 
+**18/12 (Bruno): frentes 4-6** ligadas: varais de secagem (328), marcas de parede (240) e clarão/traçante (23, sobrevivente atirando). Ficam fora: 3 efeitos de tiro sem arma no jogo.
+
 Também falta: tirar as páginas `teste_*.html/js` depois de ligar cada frente; marcar as etapas em `buscar_todos.py`; mapas (pausado pelo Bruno).
