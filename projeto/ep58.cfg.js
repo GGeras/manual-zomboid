@@ -10,8 +10,7 @@ const TXT = [
   "Cansou? Pode parar: as páginas ficam salvas, até em outra cópia do livro.",
   "No escuro, o jogo trava: \"Muito escuro para ler.\" Lanterna acesa na mão resolve.",
   "Agora o ponto. Inteiro, o volume um triplica a XP.",
-  "Cada dez por cento lido vale um décimo disso.",
-  "Com trinta, fica abaixo de um, e abaixo de um o jogo ignora.",
+  "Cada dez por cento vale um décimo: com trinta, fica abaixo de um, e o jogo ignora.",
   "No volume um, o bônus só liga em quarenta por cento.",
   "Nos volumes quatro e cinco, dez por cento já liga.",
   "Então, no volume um, passe dos quarenta antes de pegar no martelo.",
@@ -23,9 +22,9 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 30,
-  pausas: [.5, .5, .8, .5, .5, .8, .5, .5, .5, .5, .8, .5, .5],
-  T: [0.0, 3.98, 9.76, 14.46, 20.91, 26.45, 32.12, 36.92, 40.49, 46.05, 50.42, 55.51, 60.41], END: 65.56,   // provisório: o previa.bat refaz com a voz
-  PAL: [[0.07, 0.27, 0.68, 0.79, 1.17, 1.27, 1.5, 1.6, 2.6, 3.12], [0.3, 1.13, 1.28, 1.66, 1.93, 2.53, 2.77, 3.07, 3.23, 3.85, 4.53, 4.96], [0.31, 0.54, 0.74, 0.99, 1.33, 1.48, 1.96, 2.99, 3.15, 3.27, 3.47, 3.63], [0.29, 0.63, 0.75, 1.36, 1.79, 2.37, 2.52, 2.81, 3.94, 4.61, 4.85, 5.01, 5.32, 5.49], [0.45, 1.19, 1.46, 2.18, 2.42, 2.92, 3.12, 3.37, 3.8, 4.01, 4.36, 4.73, 4.83], [0.3, 0.55, 0.96, 1.14, 1.5, 2.03, 2.34, 2.88, 3.11, 3.3, 3.35, 3.78, 4.15, 4.27, 4.46], [0.33, 0.77, 0.99, 1.54, 2.38, 2.58, 3.1, 3.16, 4.13, 4.25], [0.3, 0.63, 0.72, 0.94, 1.35, 1.63, 2.05, 2.27, 2.77], [0.38, 0.62, 1.21, 1.53, 2.12, 2.3, 2.81, 3.1, 3.66, 3.77, 3.93, 4.13, 4.57], [0.32, 0.55, 1.0, 1.36, 1.57, 2.05, 2.22, 2.65, 2.86, 3.35, 3.46], [0.44, 0.73, 1.23, 1.69, 1.79, 2.99, 3.32, 3.42, 3.88, 4.08], [0.31, 0.96, 1.14, 1.58, 2.18, 2.52, 2.7, 3.0, 3.39, 3.52, 3.8, 3.89], [0.29, 0.65, 0.88, 1.1, 1.46, 1.6, 2.37, 2.8, 2.96, 3.18, 3.5, 3.59, 3.84, 3.98]],
+  pausas: [.4, .4, .7, .4, .4, .7, .4, .4, .4, .7, .4, 0],
+  T: [0.0, 3.88, 9.56, 14.16, 20.51, 25.95, 31.52, 36.22, 43.05, 47.33, 52.31, 57.11], END: 61.76,   // provisório: o previa.bat refaz com a voz
+  PAL: [[0.07, 0.3, 0.67, 0.78, 1.18, 1.28, 1.51, 1.59, 2.6, 3.14], [0.31, 1.12, 1.29, 1.65, 1.94, 2.76, 3.08, 3.22, 3.38, 3.86, 4.53, 4.96], [0.31, 0.54, 0.86, 0.99, 1.33, 1.48, 1.95, 2.98, 3.15, 3.26, 3.46, 3.62], [0.29, 0.74, 0.89, 1.36, 1.79, 2.37, 2.52, 2.82, 3.43, 4.28, 4.85, 5.02, 5.32, 5.49], [0.46, 1.2, 1.46, 2.18, 2.43, 3.0, 3.27, 3.57, 3.78, 4.01, 4.35, 4.74, 4.81], [0.31, 0.56, 0.96, 1.15, 1.56, 2.03, 2.35, 2.88, 3.1, 3.28, 3.35, 3.78, 4.29, 4.45, 4.64], [0.32, 1.1, 1.22, 1.82, 2.37, 2.58, 3.1, 3.35, 4.13, 4.2], [0.29, 0.6, 0.87, 0.97, 1.4, 1.9, 2.12, 2.89, 2.93, 3.94, 4.47, 4.92, 5.07, 5.6, 5.71, 5.85, 6.04], [0.32, 0.56, 0.97, 1.37, 1.57, 1.92, 2.06, 2.42, 2.65, 3.16, 3.35], [0.43, 0.73, 1.28, 1.66, 1.79, 2.97, 3.31, 3.54, 3.82, 4.07], [0.31, 0.97, 1.14, 1.59, 2.19, 2.53, 2.77, 3.25, 3.52, 3.65, 3.87, 4.07], [0.29, 0.39, 0.69, 1.1, 1.2, 1.46, 2.11, 2.57, 2.8, 2.96, 3.42, 3.51, 3.71, 3.84]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: '30% LIDO', b: 'BÔNUS ZERO', col: 'red', size: 100 },
@@ -35,12 +34,11 @@ window.EP = {
     { i: 4, a: 'CANSOU?', b: 'A PÁGINA FICA SALVA', col: 'green', size: 88 },
     { i: 5, a: 'NO ESCURO', b: 'NÃO LÊ', col: 'red', size: 100 },
     { i: 6, a: 'AGORA O PONTO', b: 'VOL. I = ×3', col: 'green', size: 96 },
-    { i: 7, a: 'CADA 10%', b: 'UM DÉCIMO', col: 'bone', size: 100 },
-    { i: 8, a: 'ABAIXO DE ×1', b: 'O JOGO IGNORA', col: 'red', size: 96 },
-    { i: 9, a: 'VOLUME I', b: 'LIGA EM 40%', col: 'green', size: 100 },
-    { i: 10, a: 'VOL. IV E V', b: 'LIGAM EM 10%', col: 'green', size: 100 },
-    { i: 11, a: '40% PRIMEIRO', b: 'MARTELO DEPOIS', col: 'green', size: 96 },
-    { i: 12, a: 'LÊ OU MARTELA?', b: 'MANDA PRA QUEM LARGOU', col: 'bone', size: 80 },
+    { i: 7, a: 'ABAIXO DE ×1', b: 'O JOGO IGNORA', col: 'red', size: 96 },
+    { i: 8, a: 'VOLUME I', b: 'LIGA EM 40%', col: 'green', size: 100 },
+    { i: 9, a: 'VOL. IV E V', b: 'LIGAM EM 10%', col: 'green', size: 100 },
+    { i: 10, a: '40% PRIMEIRO', b: 'MARTELO DEPOIS', col: 'green', size: 96 },
+    { i: 11, a: 'LÊ OU MARTELA?', b: 'MANDA PRA QUEM LARGOU', col: 'bone', size: 80 },
   ],
   extras(H) {
     const Q = H.modal, { fr, V, A, R, esconde } = Q;
@@ -79,24 +77,22 @@ window.EP = {
     // T6 · B: número único
     tira(6, b(6, { n: LIVRO, titulo: 'VOL. I INTEIRO', cor: V, at: ini(6) }, [{ cel: [
       { n: MARTELO, lab: 'XP DE PRATICAR', val: '×3', cor: V, borda: V, at: na(6, 'triplica') }], max: 420 }]));
-    // T7 · B: 10 fatias acendendo uma a uma
+    // T7 · B: 10 fatias acendendo uma a uma; com 30% fica abaixo de ×1 e o jogo ignora (T7+T8 da v2 numa fala)
     tira(7, b(7, { n: LIVRO, titulo: '10% = 1/10 DO ×3', cor: A, at: ini(7) }, [
-      { barra: Array.from({ length: 10 }, () => [10, A, '']), rot: 'LIDO', at: na(7, 'dez') }]));
-    // T8 · B: abaixo da linha ×1 apaga
-    tira(8, b(8, { n: LIVRO, titulo: 'COM 30% LIDO', cor: R, at: ini(8) }, [{ cel: [
-      { n: LIVRO, lab: 'MULTIPLICA', val: 'MENOS DE ×1', cor: A, at: na(8, 'abaixo') }, { s: '→', at: na(8, 'o jogo') },
-      { n: MARTELO, lab: 'O JOGO', val: 'IGNORA', cor: R, borda: R, at: na(8, 'ignora') }], max: 360 }]));
-    // T9 · A: o "?" da T2 vira 40% e acende ×1,2
-    tira(9, b(9, { n: LIVRO, titulo: 'VOL. I · ONDE LIGA', cor: V, tag: '40%', at: ini(9) }, [
-      { barra: [[40, V, '40%'], [60, CINZA, '']], rot: 'LIDO', at: na(9, 'quarenta') },
-      { frase: 'COM 40%: XP ×1,2', cor: V, at: na(9, 'quarenta') + 14 }]));
-    // T10 · B: a tabela inteira; IV e V acendem em "dez"
+      { barra: Array.from({ length: 10 }, (_, k) => [10, k < 3 ? A : CINZA, '']), rot: 'LIDO', at: na(7, 'dez') },
+      { cel: [{ n: LIVRO, lab: 'COM 30%', val: 'MENOS DE ×1', cor: A, at: na(7, 'abaixo') }, { s: '→', at: na(7, 'o jogo') },
+        { n: MARTELO, lab: 'O JOGO', val: 'IGNORA', cor: R, borda: R, at: na(7, 'ignora') }], max: 300 }]));
+    // T8 · A: o "?" da T2 vira 40% e acende ×1,2
+    tira(8, b(8, { n: LIVRO, titulo: 'VOL. I · ONDE LIGA', cor: V, tag: '40%', at: ini(8) }, [
+      { barra: [[40, V, '40%'], [60, CINZA, '']], rot: 'LIDO', at: na(8, 'quarenta') },
+      { frase: 'COM 40%: XP ×1,2', cor: V, at: na(8, 'quarenta') + 14 }]));
+    // T9 · B: a tabela inteira; IV e V acendem em "dez"
     const vol = (n, lab, val, at, cor) => ({ n: 'Item_Book8', _v: n, lab, val, at, cor, borda: cor });
-    tira(10, b(10, { n: LIVRO, titulo: 'LIGA EM', cor: V, at: ini(10) }, [{ cel: [
-      vol(1, 'I', '40%', ini(10) + 4), vol(2, 'II', '30%', ini(10) + 8), vol(3, 'III', '20%', ini(10) + 12),
-      vol(4, 'IV', '10%', na(10, 'dez'), V), vol(5, 'V', '10%', na(10, 'dez') + 4, V)] }]));
-    // T11 · C: regra prática
-    b(11, { n: MARTELO, titulo: 'REGRA', cor: V, at: ini(11) }, [{ frase: '40% PRIMEIRO, MARTELO DEPOIS', cor: V, at: na(11, 'passe') }]);
-    // T12: sem modal (a pergunta fica sozinha)
+    tira(9, b(9, { n: LIVRO, titulo: 'LIGA EM', cor: V, at: ini(9) }, [{ cel: [
+      vol(1, 'I', '40%', ini(9) + 4), vol(2, 'II', '30%', ini(9) + 8), vol(3, 'III', '20%', ini(9) + 12),
+      vol(4, 'IV', '10%', na(9, 'dez'), V), vol(5, 'V', '10%', na(9, 'dez') + 4, V)] }]));
+    // T10 · C: regra prática
+    b(10, { n: MARTELO, titulo: 'REGRA', cor: V, at: ini(10) }, [{ frase: '40% PRIMEIRO, MARTELO DEPOIS', cor: V, at: na(10, 'passe') }]);
+    // T11: sem modal (a pergunta fica sozinha)
   },
 };

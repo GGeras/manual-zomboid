@@ -15,7 +15,7 @@ const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2
 
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
 await prepararAbertura(); window.EP.abertura = aberturaFogueira;
-window.__TILES.push(PZ.addClips('s_emoteshrug', 's_emoteno', 's_emoteyes', 's_emotewavehi', 's_emoteundecided', 's_idleflashlight', 's_lootlow', 's_walk', 's_emoteyawn2h', 's_thumbsup'));
+window.__TILES.push(PZ.addClips('s_emoteshrug', 's_emoteno', 's_emoteyes', 's_emotewavehi', 's_emoteundecided', 's_idleflashlight', 's_lootlow', 's_walk', 's_emoteyawn2h', 's_thumbsup', 's_idlehammer_surface'));
 
 // ---------- lugar: a casa (cenario.casaDentro) ----------
 const CASA = casaDentro(-60, 80, { preparado: false }), C = CASA.C, K = C.at;
@@ -59,7 +59,7 @@ window.__TILES.push((async () => {
     G.add(me); return G; };
   LIVRO = PZ.attach(H, 'Bip01_Prop2', livro()); LIVRO2 = PZ.attach(H2, 'Bip01_Prop2', livro());
   MART = PZ.attach(H, 'Bip01_Prop1', PZ.propMesh('w_hammer', 'hammer'));
-  try { LANT = PZ.attach(H, 'Bip01_Prop1', PZ.propMesh('handtorch', (PZ.MODELS.mesh.handtorch || {}).tex || 'handtorch')); } catch (e) { console.warn('EP58 lanterna', e.message); }
+  try { const g = new THREE.Group(), me = PZ.propMesh('handtorch', (PZ.MODELS.mesh.handtorch || {}).tex || 'handtorch'); g.add(me); g.rotation.set(Math.PI / 2, 0, 0); LANT = PZ.attach(H, 'Bip01_Prop1', g); } catch (e) { console.warn('EP58 lanterna', e.message); }
   [LIVRO, LIVRO2, MART, LANT].forEach(o => { if (o) o.visible = false; });
   await PZ.loadVeiculos(['stepvan-stepvan_library_1']); VAN = PZ.vehicle('stepvan-stepvan_library_1'); scene.add(VAN); sombras(VAN); VAN.visible = false;
   RATO = PZ.animalPZ('A_mouse', 1.94); prop(RATO); RATO.visible = false; GUAX = PZ.animalPZ('A_raccoon', 1.94); prop(GUAX); GUAX.visible = false;
@@ -75,7 +75,7 @@ const P = (i, j) => K(i, j);
 // ---------- pontos (coordenadas do cenário) ----------
 const SEAT = K(.22, 2), FRONT = K(.85, 2), RY_POLT = Math.PI / 2;                 // poltrona na parede W, frente E
 const CADEIRA = K(4.15, 6), RY_CAD = Math.PI / 2;                                  // cadeira da mesa de estudo, frente E (para a mesa e a câmera)
-const BANCADA = K(4, 10.85), RY_BANC = 0;                                          // em pé atrás da bancada, virado para +z (a câmera vê o rosto)
+const BANCADA = K(4, 11.05), RY_BANC = 0;                                          // em pé atrás da bancada, virado para +z (a câmera vê o rosto)
 const ESTANTE = K(2, .85), RY_EST = Math.PI;                                       // na frente da estante baixa, virado para ela
 const PORTA = K(-.35, 6), VANP = K(-4.6, 6.2), VAN_LADO = K(-3.2, 6.6), VARANDA = K(-2.3, 7.4);
 
@@ -130,7 +130,7 @@ const TOMADAS = [
     voo(c, lf, [[0, CASA_ALTO, 15], [46, CASA_ALTO, 13], [len - 20, entre(SEAT, FRONT, .5), 4.2, 1], [len, entre(SEAT, FRONT, .5), 3.8, 1]]); },
   // T1 oficina, 21 h 30: martela a tábua na bancada; o livro parado ao lado (marcador em 30%); rato corre no rodapé
   (lf, f, len, c) => { amb(0); mostra('livroBanc'); acende(f, [[L_LAMP, pLampBanc()]]);
-    ator(H, BANCADA, RY_BANC, ['s_hammer', f * .8, true], { martelo: true });
+    ator(H, BANCADA, RY_BANC, ['s_idlehammer_surface', f * .8, true], { martelo: true });
     corre(RATO, K(5.6, 9.1), K(1.2, 9.1), lf, 20, 20 + 70);
     voo(c, lf, [[0, entre(BANCADA, K(4, 11.6), .5), 4.6, 1], [len, entre(K(4.6, 11.7), BANCADA, .35), 3.9, 1]]); SETA(lf > len * .55 ? OBJ.livroBanc : null, lf - len * .55); },
   // T2 mesa de estudo, 22 h: senta com o livro, vela acesa; "não é a metade" = não com a cabeça, de frente
@@ -159,34 +159,30 @@ const TOMADAS = [
     voo(c, lf, [[0, entre(p, SEAT, .4), 5.2, 1], [len, entre(p, SEAT, .3), 4.6, 1]]); },
   // T6 manhã (corte, 9 h): oficina clara; martela. Câmera: aberto da oficina em "Agora o ponto" → fecha no martelo em "triplica"
   (lf, f, len, c) => { const w = x => na(6, x, len); amb(.9); mostra(); acende(f, []);
-    ator(H, BANCADA, RY_BANC, ['s_hammer', f * .8, true], { martelo: true });
-    voo(c, lf, [[0, OFICINA, 11], [Math.max(20, w('triplica') - 16), entre(BANCADA, K(4, 11.6), .5), 4.4, 1], [len, entre(BANCADA, K(4, 11.6), .5), 4.0, 1]]); },
-  // T7 10 h: leva o livro à mesa (corte) e lê; câmera de cima nos marcadores
-  (lf, f, len, c) => { amb(.92); mostra(); acende(f, []);
-    ator(H, CADEIRA, RY_CAD, sentado(lf, f), { livro: true, sentado: true });
-    voo(c, lf, [[0, entre(CADEIRA, K(4.9, 6), .5), 3.0, 1], [len, entre(CADEIRA, K(4.9, 6), .5), 3.3, 1]], .5); },
-  // T8 mesma mesa, de frente: dá de ombros em "ignora"; vela apagada (é dia)
-  (lf, f, len, c) => { const w = x => na(8, x, len); amb(.92); mostra(); acende(f, []);
-    ator(H, CADEIRA, RY_CAD, sentado(lf, f, [[w('ignora') - 8, 's_emoteshrug']]), { livro: true, sentado: true });
-    camOn(c, entre(CADEIRA, MESA_V, .6).x, entre(CADEIRA, MESA_V, .6).z, 4.2, .6); pesAcimaModais(H.g); },
-  // T9 10 h 30 na poltrona (passagem: senta), o livro no clarão da manhã; "sim" com a cabeça ao cruzar a marca
-  (lf, f, len, c) => { const w = x => na(9, x, len); amb(.95); mostra(); acende(f, []);
+    ator(H, BANCADA, RY_BANC, ['s_idlehammer_surface', f * .8, true], { martelo: true });
+    voo(c, lf, [[0, OFICINA, 10], [Math.max(20, w('triplica') - 16), entre(BANCADA, K(4, 11.6), .5), 4.4, 1], [len, entre(BANCADA, K(4, 11.6), .5), 4.0, 1]], .42); },
+  // T7 10 h (corte): à mesa, câmera fechada de cima no livro aberto (os décimos); abre para o rosto e dá de ombros em "ignora"
+  (lf, f, len, c) => { const w = x => na(7, x, len), ig = w('ignora'); amb(.92); mostra(); acende(f, []);
+    ator(H, CADEIRA, RY_CAD, sentado(lf, f, [[ig - 8, 's_emoteshrug']]), { livro: true, sentado: true });
+    const LIV = entre(CADEIRA, K(4.9, 6), .35); voo(c, lf, [[0, LIV, 2.3, 0], [Math.max(10, w('abaixo') - 10), LIV, 2.5, 0], [Math.max(20, ig - 6), entre(CADEIRA, MESA_V, .6), 4.0, 1], [len, entre(CADEIRA, MESA_V, .6), 4.2, 1]], .45); },
+  // T8 10 h 30 na poltrona (passagem: senta), o livro no clarão da manhã; "sim" com a cabeça ao cruzar a marca
+  (lf, f, len, c) => { const w = x => na(8, x, len); amb(.95); mostra(); acende(f, []);
     const SENTA = 26; if (lf < SENTA) { const k = sm(lf / (SENTA - 4)); ator(H, entre(FRONT, SEAT, k), RY_POLT, ['s_satchairin', lf * .9, false], { livro: false, sentado: true }); }
     else ator(H, SEAT, RY_POLT, sentado(lf, f, [[w('quarenta') + 6, 's_emoteyes']]), { livro: true, sentado: true });
     voo(c, lf, [[0, entre(SEAT, FRONT, .6), 3.6, 1], [w('quarenta'), entre(SEAT, FRONT, .6), 3.3, 1], [len, entre(SEAT, FRONT, .5), 4.0, 1]]); },
-  // T10 10 h 40: levanta e vai à estante; pega o volume na prateleira baixa (lootlow); travelling pela fila
-  (lf, f, len, c) => { const w = x => na(10, x, len); amb(.95); mostra(); acende(f, []);
+  // T9 10 h 40: levanta e vai à estante; pega o volume na prateleira baixa (lootlow); travelling pela fila
+  (lf, f, len, c) => { const w = x => na(9, x, len); amb(.95); mostra(); acende(f, []);
     const a = anda(lf, 0, [[FRONT.x, FRONT.z], [ESTANTE.x, ESTANTE.z]]);
     ator(H, a.p, a.fim && lf > 10 ? RY_EST : a.ry, a.fim && lf > 10 ? gesto(lf, f, [[w('quatro'), 's_lootlow']]) : ['s_walk', lf * .8, true]);
     SETA(lf > w('dez') ? OBJ.vol4 : null, lf - w('dez'));
-    voo(c, lf, [[0, entre(FRONT, ESTANTE, .3), 4.6, 1], [len, entre(ESTANTE, K(2, .2), .4), 3.6, 1]], .62); },
-  // T11 17 h (corte), sol baixo: lê em pé na bancada → pousa o livro e martela
-  (lf, f, len, c) => { const w = x => na(11, x, len), troca = w('pegar'); amb(.55); mostra(); acende(f, []);
-    if (lf < troca) ator(H, BANCADA, RY_BANC, ['s_read', f * .64, true], { livro: true }); else ator(H, BANCADA, RY_BANC, ['s_hammer', (lf - troca) * .8, true], { martelo: true });
+    voo(c, lf, [[0, entre(FRONT, ESTANTE, .3), 4.6, 1], [Math.max(12, w('quatro') - 4), K(2.05, .15), 2.4, 0], [len, K(2.15, .15), 2.2, 0]], .45); },
+  // T10 17 h (corte), sol baixo: lê em pé na bancada → pousa o livro e martela
+  (lf, f, len, c) => { const w = x => na(10, x, len), troca = w('pegar'); amb(.55); mostra(); acende(f, []);
+    if (lf < troca) ator(H, BANCADA, RY_BANC, ['s_read', f * .64, true], { livro: true }); else ator(H, BANCADA, RY_BANC, ['s_idlehammer_surface', (lf - troca) * .8, true], { martelo: true });
     corre(RATO, K(2.4, 11.4), K(.4, 10.2), lf, troca + 10, troca + 50);
     voo(c, lf, [[0, entre(BANCADA, K(4, 11.6), .5), 4.8, 1], [len, entre(BANCADA, K(4, 11.6), .6), 3.9, 1]]); },
-  // T12 18 h 30, céu laranja e roxo: na varanda com o livro fechado acena; guaxinim sai de baixo da van; câmera sobe à rua
-  (lf, f, len, c) => { const w = x => na(12, x, len); amb(.3); mostra('lampVar'); VAN.visible = true; VAN.position.set(VANP.x, 0, VANP.z); VAN.rotation.y = Math.PI / 2;
+  // T11 18 h 30, céu laranja e roxo: na varanda com o livro fechado acena; guaxinim sai de baixo da van; câmera sobe à rua
+  (lf, f, len, c) => { const w = x => na(11, x, len); amb(.3); mostra('lampVar'); VAN.visible = true; VAN.position.set(VANP.x, 0, VANP.z); VAN.rotation.y = Math.PI / 2;
     acende(f, [[L_LAMP, pLampVar()]]);
     ator(H, VARANDA, Math.PI / 4, gesto(lf, f, [[w('Manda'), 's_emotewavehi']]));
     corre(GUAX, K(-4.3, 5.4), K(-6.5, 3.2), lf, 12, len, 'raccoon_walk');
