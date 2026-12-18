@@ -136,7 +136,12 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     if (c.como === 'malha') await carregarItem(c);
     else if (c.como === 'veiculo') await PZ.loadVeiculos([c.tipo]);
     else if (c.como === 'iso' || c.como === 'porta' && c.chave.startsWith('cerca_')) await PZ.loadIso();
+    else if (c.como === 'roupa' && c.arq) await carregarItem(c);   // cabelo e barba do lote Cabelo (add_cabelos.py)
   }
+  // 18/12: zumbi por traje e pessoa com marca do jogo = um humanPZ próprio por objeto (os Z[n] e o S do engine são um só cada)
+  const ZB = usaveis.some(i => i.c.traje) ? await import('./extra/zumbis.js') : null;
+  const MC = usaveis.some(i => i.c.marca) ? await import('./extra/marcas.js') : null;
+  if (MC) await MC.carregarMarcas();
 
   const take = cena.camera;
   TL.modoFP(!!take);
@@ -151,7 +156,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     else (lugar = CN[cena.lugar](x + .5 + Math.floor((cena.largura || 1) / 2), z + .5 + Math.floor((cena.profundidade || 1) / 2)).C).show();
   }
   const C = TL.cena(x + .5, z + .5);   // ladrilho (i, j) da cena ocupa [i, i+1) como na Sandbox
-  const anims = [], pessoas = {};
+  const anims = [], pessoas = {}, proprios = [];   // proprios: humanPZ criados aqui (traje, marca), para figuras.js e para tirar da cena
 
   // pisos: uma chamada por textura e andar (mesma variação por ladrilho da Sandbox)
   const grupos = new Map();
@@ -221,7 +226,14 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     } else if (c.como === 'zumbi' || c.como === 'sobrevivente' || c.como === 'personagem') {
       const zumbi = c.como === 'zumbi';
       // personagem de curta (pz.js PERSONAGENS): um humanPZ próprio por cena; o S do engine some para não aparecer junto
-      const h = zumbi ? Z[c.n] : c.como === 'personagem' ? (pessoas[c.chave] ||= (SOBREV.g.visible = false, PZ.humanPZ(PZ.PERSONAGENS[c.chave], scene))) : SOBREV;
+      let h;
+      if (c.traje) h = await ZB.zumbiDoTraje(c.traje, scene);
+      else if (c.marca) {   // corpo sem roupa, como a prévia aprovada (catalogo-prev.js frentes15): a roupa de malha cobriria a marca, igual no jogo
+        const NU = { layers: [], masks: [], wear: [], blood: 0 };
+        h = zumbi ? PZ.zumbiPZ(0, scene, NU) : PZ.humanPZ({ ...PZ.SOBREVIVENTE, bat: false, ...NU }, scene);
+        MC.marcar(h, c.marca, /^(sangue|sujeira)\./.test(c.marca) ? { nivel: 1 } : {}); }
+      else h = zumbi ? Z[c.n] : c.como === 'personagem' ? (pessoas[c.chave] ||= (SOBREV.g.visible = false, PZ.humanPZ(PZ.PERSONAGENS[c.chave], scene))) : SOBREV;
+      if (c.traje || c.marca) proprios.push(h);
       const clip = anim?.como === 'pose' && anim.de !== 'animal' ? anim.clip : (zumbi ? 'z_idle' : 's_idle'), acao = acaoDoClipe(clip);
       anims.push(f => { h.g.visible = true; if (!zumbi) { const com = !anim || !!acao?.arma; if (h.bat) h.bat.visible = com; if (h.hammer) h.hammer.visible = false; }
         const lugar = { x: x + .5 + cx, z: z + .5 + cz, ry: FRENTE.pessoa + giro(o.rot) };
@@ -249,5 +261,5 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     TL.fpCamera(camP);
     return true;
   };
-  return { C, lugar, faltando, camera, atualizar: f => { C.show(); lugar?.show(); anims.forEach(a => a(f)); } };
+  return { C, lugar, faltando, camera, proprios, atualizar: f => { C.show(); lugar?.show(); anims.forEach(a => a(f)); } };
 }
