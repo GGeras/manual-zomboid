@@ -156,7 +156,7 @@ const QUINTAL = P(18, 14);
 
 const TOMADAS = [
   // T0 gancho: manhã de neblina; do alto da horta desce até a boca da composteira; solta o tomate podre e reage em "minhoca"
-  (lf, f, len, c) => { const w = x => na(0, x, len); hora(7.2); neblina(f, .45, { at: [COMP.x, 0, COMP.z] }); mostra(PODRES.slice(0, 3)); mostra(OBJ.caixote);
+  (lf, f, len, c) => { const w = x => na(0, x, len); hora(7.2); neblina(f, .4, { at: [ANTE.x, .9, ANTE.z], raio: 430 });   // refino 18/12: o círculo limpo segue o personagem (antes na composteira: ele sumia na névoa) mostra(PODRES.slice(0, 3)); mostra(OBJ.caixote);
     anda(GALINHA, desloca(COMP, 1.4, -1.4), -1.2, 'hen_eat', f); anda(GALO, desloca(COMP, -1.4, 1.4), .6, 'rooster_idle', f);   // galinha atrás dele (antes em cima do pé)
     const solta = w('não é') + 4; if (lf < solta + 34) ele(ANTE, RY_COMP, 's_lootlow', Math.max(0, lf - solta) * .8, { mao: lf < solta + 14 ? 'tomato_groundrotten' : null, loop: false });
     else atua(lf, f, ANTE, RY_COMP, [[w('minhoca') - 6, 's_emoteyes']]);
@@ -173,7 +173,7 @@ const TOMADAS = [
   (lf, f, len, c) => { const w = x => na(2, x, len); hora(12.5); mostra([OBJ.panela, OBJ.tomFogao]); const FG = P(11, 2), p = P(11.0, 3.05);   // autorrevisão 18/12: à esquerda da frente do fogão (antes na frente dele: a panela sumia atrás do corpo)
     ele(p, CAMV, 's_eat1hand', f * .8, { mao: 'apple_groundrotten' });   // 18/12: a maçã sem EatType usa Eat1Hand = Bob_IdleEating1Hand no jogo (antes s_eatbowl, a da tigela com colher)
     // autorrevisão 18/12: 2 planos na fala de ~6 s — ele comendo (perto) → em "panela" a câmera desliza e fecha no fogão com a panela
-    voo(c, lf, [[0, desloca(p, -.2, -.3), 3.6, 1], [w('panela') - 6, desloca(p, -.2, -.3), 3.4, 1], [w('panela') + 12, entre(FG, p, .2), 2.9], [len, entre(FG, p, .2), 2.8]]); },
+    voo(c, lf, [[0, desloca(p, -.2, -.3), 4.5, 1], [w('panela') - 6, desloca(p, -.2, -.3), 4.2, 1], [w('panela') + 12, entre(FG, p, .2), 2.9], [len, entre(FG, p, .2), 2.8]]); },
   // T3 duas semanas: lapso de 3 dias do alto, sem o personagem; o monte de podre encolhe; galinha e pintinho mudam de lugar a cada dia
   (lf, f, len, c) => { const t = clamp(lf / len), dia = Math.floor(t * 3), h = 6 + ((t * 3) % 1) * 15; hora(h, 1.1);
     PODRES.forEach((g, k) => { g.visible = k < 8 - Math.floor(t * 8); });
@@ -215,10 +215,11 @@ const TOMADAS = [
     const B = w('cada') - 4, M = entre(p, NOVA, .42), BOCA = desloca(NOVA, .14, -.14);
     voo(c, lf, [[0, M, 3.6], [B, M, 3.5], [B + 18, BOCA, 3.0, 0, .3, .42], [len, BOCA, 2.9, 0, .3, .42]]); },
   // T8 inverno: o mesmo canto com neve caindo e o quintal branco; nega devagar; galinhas encolhidas
-  (lf, f, len, c) => { const w = x => na(8, x, len); LUZ.hora(15); sun.intensity *= .35; hemi.color.set('#b8c8e6'); hemi.intensity *= .95; sun.color.set('#cfdcf5');
+  (lf, f, len, c) => { const w = x => na(8, x, len); LUZ.hora(15); sun.intensity *= .55; hemi.color.set('#c4d2ec'); hemi.intensity *= 1.1;   // refino 18/12: inverno mais claro, o personagem é o ponto mais claro (portão 1)
+    sun.color.set('#cfdcf5');
     neve(COMP.x, COMP.z, f, 1); nevada(COMP.x, COMP.z, f, 1); anda(GALINHA, desloca(COMP, 2.6, -.6), -2.4, 'hen_idle', f); anda(PINTO, desloca(COMP, 2.9, -.3), -2.6, 'chick_idle', f);
     atua(lf, f, desloca(COMP, .5, 1.3), CAMV, [[w('inverno') - 4, 's_emoteno']], { inverno: true });
-    voo(c, lf, [[0, desloca(COMP, 1.5, 1), 11], [len, desloca(COMP, 1, 1), 9.5]]); },
+    voo(c, lf, [[0, desloca(COMP, 1.5, 1), 9.2], [len, desloca(COMP, 1, 1), 8.0]]); },
   // T9 açude no fim de tarde: minhoca no anzol; armadilha de gravetos com o pássaro ao lado dele (mesma profundidade, fora da área da modal); peru ao longe
   (lf, f, len, c) => { no_acude(); hora(17.4, 1.1); mostra([OBJ.trap, OBJ.ave, OBJ.isca]); LG.atualizar?.(f); anda(PERU, desloca(AQ, -4.5, 1.5), 1.2, 'turkey_idle', f);
     const w = x => na(9, x, len); ele(AQ, face(0, 0, 1, -1), 's_fishbait', f * .8, { mao: 'fishingrod_crafted' });   // autorrevisão 18/12: de perfil (antes de costas)
