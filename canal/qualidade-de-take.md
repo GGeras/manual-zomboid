@@ -41,6 +41,7 @@ A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. 
 - **Ambiente fixo, fontes vivas.** O horário não muda no meio do vídeo (sem ciclo, sem transição); só muda se o roteiro pedir (R3: sol, cor, sombra e lampião juntos) e, depois, fica fixo. Fonte pode acender, apagar ou tremular **com causa visível** (o personagem acende, o fogo pega): `k` de 0 a 1 em alguns quadros, nunca em 1.
 - **Sem luz inventada.** Nada de luz extra só no personagem ou só num objeto; objeto sem brilho próprio (só o que emite luz no jogo brilha). Sombra pintada no PNG que vira mancha dura é adaptada ou removida.
 - **Sem filtro de cor global nos vídeos de dicas.** Contraste e cor vêm do ambiente e das fontes. Vídeo 3D/cinema pode usar look (`CLAUDE.md` 17), sempre por cima de uma cena já iluminada pelas fontes.
+- **Câmera atrás não encara o sol baixo** (Bruno, 18/12). Com a câmera atrás do personagem, ele não anda em direção ao sol baixo (contraluz deixa o corpo escuro e o fundo mais claro que ele). Caminho para o lado do sol: a câmera vai de lado ou 3/4, com o sol de lado.
 
 **Conferir** (quadro do meio de cada take, no navegador)
 - Olho semicerrado: a área mais clara do quadro é o assunto? A fonte acesa aparece ou é óbvia (janela, fogo)?
@@ -51,6 +52,7 @@ A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. 
 - Cena nova sem `luzMapa`, `luzSandbox` nem `luzDoDia` + `umaLuz`.
 - Objeto que emite luz no jogo (fogueira, vela, lampião, lanterna, lareira, fogão aceso) em cena **apagado sem motivo no roteiro**.
 - Assunto do take mais escuro que o fundo, ou quadro inteiro na mesma claridade.
+- Personagem andando contra o sol baixo com a câmera atrás dele.
 
 ## 2. Objetos — apoiados, fixos e do catálogo
 **Fazer**
@@ -62,6 +64,7 @@ A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. 
 - **Ordem de desenho: cenário → ícone/objeto → personagem.** Nada de ícone ou objeto na frente do corpo.
 - **Item de mão** (ferramenta, livro, mochila etc.) é a malha **de mão** do jogo (R5) presa ao osso da mão ou das costas, nunca solta, parada ou fora do corpo.
 - **Objeto pequeno que é o assunto** ganha a seta (`setaObjeto()` em `animacoes.js`) e fica na luz (seção 1).
+- **Porteira ou porta no caminho entra aberta** (Bruno, 18/12): se o personagem ou o animal passa por ela, o take já começa com o desenho de aberta do jogo (a variante aberta do mesmo sprite/malha). Nunca some, nunca é escondida, nunca atravessada fechada.
 
 **Conferir**
 - Para **cada objeto novo ou movido**: um quadro fechado, de lado, na altura da superfície. Tem de aparecer a linha de contato, sem fresta e sem a base sumindo no chão ou no móvel.
@@ -71,6 +74,7 @@ A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. 
 **Reprova**
 - Qualquer objeto com parte dentro do chão ou do móvel, ou com fresta visível embaixo.
 - Objeto que pisca, some ou muda de lugar dentro do take.
+- Porteira ou porta que some ou é atravessada fechada para o personagem passar.
 
 ## 3. Personagem — ação com sentido lógico
 O personagem **faz o que a fala diz, com o que o cenário tem**. A busca pela ação é obrigatória; usar a ação **não** é: ela só entra quando tem sentido lógico com a fala e o cenário.
@@ -105,6 +109,7 @@ O gesto entra na palavra (`E.PAL`), com mistura para o parado na entrada e na sa
 - **"Olhar" não gira o corpo.** Girar o corpo com passinhos para simular olhar parece bug. Os clipes de olhar do jogo (Bob_LookLeft/Right) abaixam o corpo e leem como sentar: não usar em pé. Sem olhar só de cabeça, fica parado.
 - **Sem agachar no ar.** Clipe que agacha só entra com apoio real embaixo (objeto no chão, cadeira). Mexer em algo sobre mesa ou bancada é em pé. O nome do clipe não diz se ele agacha: conferir a pose nos quadros.
 - **Andar sem deslizar.** Trajeto percorrido = quadros de caminhada × velocidade do clipe; nada de andar no lugar nem deslizar parado.
+- **Bicho de fundo parado ou comendo** (Bruno, 18/12): animal que não é o assunto fica parado (idle) ou com o clipe de comer/pastar do jogo; anda só com destino (trajeto real, sem deslizar). Nunca andando em círculo ou no lugar.
 
 **Conferir**
 - Assistir o take **sem som**: dá para dizer o que ele está fazendo e por quê? Se não, a ação é enfeite: troca ou tira.
@@ -113,6 +118,7 @@ O gesto entra na palavra (`E.PAL`), com mistura para o parado na entrada e na sa
 **Reprova**
 - Tomada sem ação e sem motivo (a busca não foi feita).
 - Gesto sem motivo na fala, emote que lê outra coisa, mesma ação em todos os takes.
+- Bicho de fundo andando em círculo ou no lugar.
 
 ## 3a. Transição entre ações — regra geral (2D, 3D, dicas, curta)
 Toda ação nova declara **como o corpo chega nela** vindo da anterior. A pose e a posição no último quadro de uma ação são as do primeiro quadro da seguinte, ou há uma ponte lógica entre elas.
@@ -169,6 +175,7 @@ A modal existe para quem assiste **entender mais rápido** e **sentir o que é i
   | estado, moodle, aviso do jogo | cartão com o ícone do moodle e o **texto do jogo** | nome ou frase de `info-validada/nomes-ptbr.md` |
   | tela ou menu do jogo | réplica de print real (`11-…` seção 4.1) | sem print, cartão |
 - **Dinâmica, não estática.** A modal acompanha a fala: os elementos entram **um a um, na palavra**; o que a fala compara aparece lado a lado; o que muda, muda na tela (contador, barra que cresce, cor que troca, `✕` no que se perde). Modal que aparece inteira e fica parada o take todo só serve no nível C.
+- **Cabeçalho junto do conteúdo** (Bruno, 18/12): o título/cabeçalho do bloco entra junto do primeiro elemento (no máximo 6 quadros antes), nunca sozinho e vazio esperando a palavra.
 - **Ligada à cena.** Quando o item da modal está no cenário em 3D, a modal entra junto com a ação ou a seta nele (`setaObjeto()`), e a luz está nele (seção 1): tela, objeto e fala dizem a mesma coisa ao mesmo tempo.
 - **Completa quando a explicação termina:** nada que a fala precise entra depois do take acabar.
 - **Tempo de ler** (Bruno, 17/12): a última informação da modal fica ~2 s na tela antes do corte (2,5 s com 3 itens ou mais). Falta tempo: aumentar a `pausas` da fala; o vídeo não corre, e também não fica parado.
@@ -195,6 +202,7 @@ A modal existe para quem assiste **entender mais rápido** e **sentir o que é i
 - Fala com item, número, quantidade ou estado e sem modal.
 - Vídeo só com modais de nível C, ou todas do mesmo tipo.
 - Item citado sem ícone do jogo ou sem o nome do jogo.
+- Modal com o cabeçalho na tela e o corpo vazio.
 
 ### Modal (padrão Q.bloco, desde o EP49 — Bruno 15/12)
 Toda modal sai do kit `H.modal` / `Q.bloco` (`projeto/ep-core.js`). Nada de modal própria no cfg nem copiada de episódio antigo.
