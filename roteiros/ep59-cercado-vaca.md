@@ -340,6 +340,24 @@ Pelos portões da `canal/qualidade-de-take.md` seção 6 (quadros-chave pelo `__
 
 Brilho do personagem (fórmula do inspect): 45 ou mais em todas as tomadas (era 30–43). `inspect.mjs`: **26 avisos**, nenhum de personagem escuro. Ficam só 12 da abertura comum, 13 do mapa travado e 1 de "nada novo" no fecho (de propósito).
 
+**3ª passada (18/12, pedido do Bruno: cenário e ângulo, para quem não joga entender):** quadro do meio de cada tomada contra (a) o citado no centro, sem nada tapando; (b) cenário da atividade; (c) ação de lado/3/4, mão e alvo visíveis; (d) dá para entender só olhando.
+| tomada | ângulo/cenário |
+|---|---|
+| T0 | **corrigido:** o cachaço do mapa ficava cortado na borda direita, embaixo dos botões do app → nesta tomada ele fica no meio do chiqueiro lotado, atrás dos leitões (o "lotado" lê melhor); no alto do começo, o vazio preto além da borda do mapa → grama do jogo em volta (só no vídeo, o mapa travado não muda). Vaca, ele e cerca no centro, 3/4. |
+| T1 | ok: ele de frente, mãos na carne sobre a mesa (tampo medido pela caixa 3D), modal embaixo da mesa. |
+| T2 | **corrigido:** o mesmo cachaço cortado na borda → no meio do chiqueiro. Ele andando ao longo da cerca, vaca do outro lado, 3/4. |
+| T3 | **corrigido:** na ovelha, o cordeiro do mapa ficava na faixa da modal (y 1285–1545) → câmera mais perto da ovelha (altura 3,6 → 3,0), só nesse trecho. Galinha e ovelha no centro. |
+| T4 | **corrigido:** cachaço cortado (como T0). Vaca no chiqueiro apertado, ele na cerca. |
+| T5 | ok: vaca adulta inteira ao lado dele, de lado, cercado grande atrás. |
+| T6 | ok: bezerro no cocho, de lado, cerca na frente sem tapar a cabeça. |
+| T7 | ok: plano do alto mostra os cercados (lugar reconhecível; grama em volta, sem o preto da borda), depois ele andando no cercado grande. |
+| T8 | ok: ele agachado no cocho, mão e porca visíveis, leitões em volta, 3/4. |
+| T9 | ok: porca sentada com os leitões, ele agachado ao lado com o balde, 3/4. |
+| T10 | ok: de lado, ele e a vaca inteiros passando a porteira aberta. |
+| T11 | ok: de frente, cercado e lampião, sobe mostrando o lugar. |
+
+Regras do EP58 (PR #352) conferidas: carne dentro do tampo medido (T1, `Box3`); sem livros; bicho pequeno fora da faixa das modais (galinha e pintinhos da T3, leitões da T8/T9, fora de y 1285–1545 e dos botões); abertura fixa fora da conta → avisos do episódio: **14** (13 do mapa travado no 1º quadro da T0 + 1 de ritmo no fecho, de propósito); nenhuma modal cobre o personagem (pés acima de y 1285 em todos os quadros do meio).
+
 ### O que ficou fraco
 - **T10:** o personagem fica no limite do medidor (45–48); a vaca segue mais clara que ele.
 - **T9:** os leitões leem como mamando de 3/4, mas o clipe `piglet_feed` os deixa em pé; mamar deitado não existe no catálogo.

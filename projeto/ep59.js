@@ -28,9 +28,15 @@ const doMapa = uid => cena.objetos.find(o => o.uid === uid);
 // T3: cada bicho de 40 comendo (clipe do jogo); a perua entra no galinheiro, ao lado do peru
 Object.assign(doMapa('l142'), { anim: 'animacao.hen_eat' }); Object.assign(doMapa('l120'), { anim: 'animacao.sheep_eat', giro: [0, 135, 0] });
 cena.objetos.push({ uid: 'e59p', item: 'animal.turkey-perua', categoria: 'animal', x: 38.9, z: 28.4, andar: 0, rot: 0, w: 1, d: 1, giro: [0, 135, 0], anim: 'animacao.turkey_eat' });
+// autorrevisão 18/12 (ângulo/cenário): perto do chiqueiro e no alto a câmera via o vazio preto além da borda do mapa (z > 45) → a grama do jogo
+// continua 8 ladrilhos em volta, só neste vídeo (o mapa travado não muda)
+{ const tem = new Set(cena.pisos.map(p => p.x + ',' + p.z)); for (let x = -8; x < 64; x++) for (let z = -8; z < 54; z++) if (!tem.has(x + ',' + z)) cena.pisos.push({ x, z, andar: 0, tex: 'grama' }); }
 const SB = await montarSandbox(cena, CAT, { x: 500, z: 500 }), C = SB.C;
 const P = (i, j) => ({ x: 500.5 + i, z: 500.5 + j });   // coordenada do mapa (a mesma dos objetos da cena) → mundo
 const UID = Object.fromEntries(C.G.children.filter(o => o.userData.uid).map(o => [o.userData.uid, o]));
+// autorrevisão 18/12 (ângulo/cenário): o cachaço do mapa (l136) ficava cortado na borda direita, embaixo dos botões do app, nos planos do chiqueiro de fora
+// (T0, T2, T4) → nessas tomadas ele fica no meio do chiqueiro lotado, atrás dos leitões; nas outras, no lugar do mapa
+const CACH = UID.l136, CACH0 = CACH && CACH.position.clone(), CACH1 = CACH && C.G.worldToLocal(new THREE.Vector3(P(25.4, 40).x, 0, P(25.4, 40).z));
 const PORTEIRA = cena.objetos.find(o => o.item === 'objeto.porteira_ferro' && o.x === 17 && o.z === 25);
 const PORT = C.G.children.filter(o => PORTEIRA && o.userData.uid === PORTEIRA.uid);
 // T10: a porteira ABERTA com o desenho aberto do jogo (fixtures_doors_fences_01_116/117: as folhas giradas 90° no batente), em vez de sumir
@@ -138,7 +144,7 @@ const TOMADAS = [
   (lf, f, len, c) => { const w = x => na(3, x, len); hora(10.8); some(); chiqueiro(f, true); cercadoVacas(f);
     const alvo = lf < w('perua') ? P(40.5, 28) : lf < w('ovelha') ? P(38.9, 28.4) : lf < w('porca') ? P(26.5, 28.2) : P(29.1, 38.4);
     const gal = lf < w('perua'), d = gal ? .75 : .35;   // autorrevisão 18/12: na galinha, a galinha branca do mapa ficava atrás da modal → a câmera abre e sobe um pouco
-    cam59(c, alvo.x + d, alvo.z + d, gal ? 4.4 : lf < w('ovelha') ? 3.6 : 4.6); },
+    cam59(c, alvo.x + d, alvo.z + d, gal ? 4.4 : lf < w('ovelha') ? 3.6 : lf < w('porca') ? 3.0 : 4.6); },   // ovelha mais perto: o cordeiro do mapa ficava embaixo da modal (autorrevisão 18/12)
   // T4 (era T3) abaixo disso: ele olha a vaca; "não sei" em "cresce menos"; a câmera abre para a cerca inteira
   (lf, f, len, c) => { const w = x => na(4, x, len); hora(11); chiqueiro(f, true); cercadoVacas(f);
     const p = FORA_CHIQ(43.3), ry = face(p.x, p.z, P(27.3, 39.9).x, P(27.3, 39.9).z);
@@ -198,5 +204,5 @@ const TOMADAS = [
     const p = P(18.6, 27.4); atua(lf, f, p, CAMV, [[Math.max(4, w('Manda') - 4), 's_emotewavehi']]);
     voo(c, lf, [[0, p, 5.6, 1], [len * .6, p, 5.4, 1], [len, entre(p, P(12, 27), .5), 16]]); },   // sobe sem jogar o personagem para fora do quadro (autorrevisão 18/12)
 ];
-run(TOMADAS.map((fn, k) => (lf, f, len, c) => { neblina(0, 0); if (!FENO || !CARNE.length) return; lugar(SB.C.G); SB.atualizar(f); limpa(); fn(lf, f, len, c);
+run(TOMADAS.map((fn, k) => (lf, f, len, c) => { neblina(0, 0); if (!FENO || !CARNE.length) return; lugar(SB.C.G); SB.atualizar(f); limpa(); if (CACH) { CACH.position.copy([0, 2, 4].includes(k) ? CACH1 : CACH0); if ([0, 2, 4].includes(k)) CACH.position.y = CACH0.y; } fn(lf, f, len, c);
   if (k === 1) SB.C.G.visible = false; apoia(); }));
