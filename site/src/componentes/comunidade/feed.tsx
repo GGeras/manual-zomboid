@@ -10,6 +10,7 @@ import { CartaoTopico } from './cartao-topico'
 import { BoasVindas } from './boas-vindas'
 import { FabCriar } from './fab-criar'
 import { FaixaShorts } from './faixa-shorts'
+import { RolarAtivo } from './rolar-ativo'
 
 const ORDENS: { id: Ordem; rotulo: string }[] = [
   { id: 'quente', rotulo: 'Em alta' }, { id: 'novos', rotulo: 'Novos' }, { id: 'semana', rotulo: 'Top da semana' }, { id: 'sem-resposta', rotulo: 'Sem resposta' },
@@ -37,19 +38,26 @@ export async function Feed({ base, cat, ordem, q, build, pagina = 1 }: { base: s
       {/* celular: trilho de categorias preso logo abaixo do cabeçalho, como as abas de um app */}
       <nav aria-label="Categorias" className="sticky top-[calc(var(--cabecalho)+env(safe-area-inset-top))] z-30 -mx-3 -mt-6 bg-[#0e0e10]/92 py-2.5 backdrop-blur-md sm:-mx-6 lg:top-24 lg:mx-0 lg:mt-0 lg:self-start lg:bg-transparent lg:py-0 lg:backdrop-blur-none">
         <p className="hud mb-3 hidden px-3 text-apagado lg:block">Categorias</p>
-        <ul className="trilho flex gap-1.5 overflow-x-auto px-3 sm:px-6 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0">
+        <ul id="trilho-categorias" className="trilho flex gap-1.5 overflow-x-auto px-3 sm:px-6 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0">
           <li><ItemCat href="/comunidade" ativo={!cat} rotulo="Tudo" icone="moodles/Mood_Happy" cor="#efe5cf" /></li>
           <li><ItemCat href="/comunidade/tierlists" ativo={false} rotulo="Tierlists (S+ a D)" curto="Tierlists" icone="itens/Item_Axe" cor="#ffb020" /></li>
           <li><ItemCat href="/comunidade/chat" ativo={false} rotulo="Chat ao vivo" curto="Chat" icone="itens/Item_Radio" cor="#8fe04a" /></li>
           {CATEGORIAS.map((c) => <li key={c.slug}><ItemCat href={`/comunidade/c/${c.slug}`} ativo={cat?.slug === c.slug} rotulo={c.nome} curto={c.curto} icone={c.icone} cor={c.cor} /></li>)}
         </ul>
+        <RolarAtivo trilho="trilho-categorias" />
       </nav>
 
       <div className="min-w-0 pb-20 sm:pb-0">
         {cat ? (
-          <header className="mb-5 flex items-center gap-4 rounded-2xl border border-borda bg-chao p-4 sm:p-5" style={{ boxShadow: `inset 3px 0 0 ${cat.cor}` }}>
-            <span className="moodle size-14 shrink-0"><Jogo nome={cat.icone} tamanho={40} className="size-9" /></span>
-            <div><h1 className="text-2xl font-black tracking-tight" style={{ color: cat.cor }}>{cat.nome}</h1><p className="mt-0.5 text-sm text-osso-2">{cat.descricao}</p></div>
+          // capa da categoria na cor dela; o "Criar" leva a categoria junto (no celular pelo botão flutuante)
+          <header className="relative mb-5 overflow-hidden rounded-2xl border border-borda bg-chao p-4 sm:p-5" style={{ backgroundImage: `radial-gradient(120% 140% at 0% 0%, ${cat.cor}2e, transparent 60%)`, boxShadow: `inset 3px 0 0 ${cat.cor}` }}>
+            <div className="flex items-center gap-3.5 sm:gap-4">
+              <span className="moodle size-14 shrink-0" style={{ boxShadow: `0 0 0 1px ${cat.cor}40` }}><Jogo nome={cat.icone} tamanho={40} className="size-9" /></span>
+              <div className="min-w-0 flex-1">
+                <h1 className="text-[1.6rem] font-black leading-tight tracking-tight sm:text-2xl" style={{ color: cat.cor }}>{cat.nome}</h1>
+                <p className="mt-0.5 text-sm text-osso-2">{cat.descricao}</p>
+              </div>
+            </div>
           </header>
         ) : (
           <header className="mb-4 mt-1 sm:mb-5">
@@ -92,10 +100,11 @@ export async function Feed({ base, cat, ordem, q, build, pagina = 1 }: { base: s
         <div className="mt-4 grid gap-2.5">
           {topicos.map((t) => <CartaoTopico key={t.id} t={t} />)}
           {!topicos.length && (
-            <div className="rounded-2xl border border-dashed border-white/10 px-6 py-14 text-center">
+            <div className="rounded-2xl border border-dashed border-white/10 px-6 py-10 text-center sm:py-14">
               <Jogo nome="moodles/Mood_Bored" tamanho={56} className="mx-auto size-14 opacity-80" />
-              <p className="mt-4 font-bold">{q ? 'Nada encontrado. Tente outra palavra.' : inicio && shorts.length ? 'Ninguém abriu tópico ainda. Comente um Short acima ou abra o primeiro.' : 'Nenhum sobrevivente postou aqui ainda. Seja o primeiro.'}</p>
-              <Link href={novo} className="botao botao-contorno mt-5">Criar tópico</Link>
+              <p className="mt-4 font-bold">{q ? 'Nada encontrado. Tente outra palavra.' : inicio && shorts.length ? 'Ninguém abriu tópico ainda. Comente um Short acima ou abra o primeiro.' : cat ? `Nada em ${cat.curto} ainda. Abra o primeiro tópico.` : 'Nenhum sobrevivente postou aqui ainda. Seja o primeiro.'}</p>
+              {(q || build) ? <Link href={base} className="botao botao-contorno mt-5">Limpar busca</Link>
+                : cat?.slug !== 'videos' && <Link href={novo} className="botao botao-contorno mt-5">{cat ? `Criar em ${cat.curto}` : 'Criar tópico'}</Link>}
             </div>
           )}
         </div>
@@ -107,7 +116,7 @@ export async function Feed({ base, cat, ordem, q, build, pagina = 1 }: { base: s
           </nav>
         )}
         {/* celular: criar tópico sempre ao alcance do polegar; encolhe ao rolar para baixo */}
-        <FabCriar href={novo} />
+        {cat?.slug !== 'videos' && <FabCriar href={novo} />}
       </div>
 
       <aside className="hidden space-y-4 lg:block lg:sticky lg:top-24 lg:self-start">
@@ -143,7 +152,7 @@ export async function Feed({ base, cat, ordem, q, build, pagina = 1 }: { base: s
 function ItemCat({ href, ativo, rotulo, curto, icone, cor }: { href: string; ativo: boolean; rotulo: string; curto?: string; icone: string; cor: string }) {
   return (
     <Link href={href} aria-current={ativo ? 'page' : undefined}
-      className={cx('flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-2.5 py-1 text-sm font-semibold transition-colors active:scale-95 lg:min-h-0 lg:gap-2.5 lg:rounded-lg lg:border-transparent lg:px-3 lg:py-2 lg:active:scale-100',
+      className={cx('flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-2.5 py-1 text-sm font-semibold transition-colors active:scale-95 lg:min-h-0 lg:gap-2.5 lg:rounded-lg lg:border-transparent lg:px-3 lg:py-2 lg:active:scale-100',
         ativo ? 'border-transparent bg-osso text-noite lg:bg-white/[.08] lg:text-osso' : 'border-white/10 bg-white/[.03] text-osso-2 hover:bg-white/[.04] hover:text-osso')}>
       <span className="grid size-6 place-items-center rounded-md" style={{ background: `${cor}1f` }}><Jogo nome={icone} tamanho={16} className="size-4" /></span>
       <span className="lg:hidden">{curto ?? rotulo}</span><span className="hidden lg:inline">{rotulo}</span>
