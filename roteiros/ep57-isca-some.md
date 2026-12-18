@@ -10,7 +10,7 @@ luz: uma ronda só, da noite ao amanhecer (lampião → azul → dourada), e o f
 acao: percorrer a linha de armadilhas: agachar, conferir e repor a isca (animacao.s_lootlow / s_forage)
 destaque: nível A em T0 (LAÇO: ~7 EM 10, vermelho) e T9 (virada: COELHO ✕ nas três iscas que não estragam, vermelho)
 variacoes: animal.rabbit-cottontail, animal.raccoon, animal.rat-white, animal.mouse
-tomadas: v2 aguarda ok do Bruno
+tomadas: aprovadas 18/12 (Bruno)
 ---
 
 # EP57 — A isca some · ROTEIRO v2
@@ -31,7 +31,7 @@ Base: `canal/analise-metricas-2026-12.md` e os números de retenção de 18/12 (
 | 7 | **Virada movida para depois do meio**: "coelho e guaxinim recusam as três" em T9 (~35 s de 61 s) | regra 6; na v1 a melhor informação (batata) ficava em T9 mas diluída por horário e lugar |
 | 8 | Ranking reordenado: Laço → Caixa e Gravetos → **Ratoeira campeã, mas só rato** → Gaiola para coelho, "e ainda perde mais da metade" (gancho para o 2º bloco) | cada tomada entrega um dado novo e deixa uma pergunta (regra 3); vídeos de 50–57 s com um dado por tomada: Armadilhas 05/12 85%, Fogo 98% |
 | 9 | Percentual da Caixa (~62%, já dito no EP52) sai da fala; entra a chance por hora de cada uma (1 em 20, 25, 30) | não repetir dado do EP52; o número por hora é o mecanismo que explica o ranking |
-| 10 | Novo: comparação batata × cenoura (pega um pouco menos, dura mais de 4×) e o pagamento da virada no esquilo | dica compartilhável e inédita; fecha a virada com um uso prático em vez de deixar só o "não" |
+| 10 | Novo: comparação batata × cenoura (pega um pouco menos, dura muito mais) e o pagamento da virada no esquilo | dica compartilhável e inédita; fecha a virada com um uso prático em vez de deixar só o "não" |
 | 11 | Fecho seco: regra prática em 1 frase + pergunta curta + envio | regra 7; vídeos narrativos e longos (57–60%) perdem no fim |
 | 12 | Cenário: só três pontos dentro da `floresta` (clareira, mata fechada, acampamento); sai o celeiro | menos cenário novo para aprovar; a troca de ponto e de hora dá a mudança visual a cada 3–5 s (regra 4) |
 
@@ -261,7 +261,7 @@ Base: `canal/analise-metricas-2026-12.md` e os números de retenção de 18/12 (
 ### T11 · batata × cenoura
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Pega um pouco menos que a cenoura, mas dura mais de quatro vezes. | o custo e o ganho, em uma frase |
+| fala | Pega um pouco menos que a cenoura, mas dura muito mais. | o custo e o ganho, em uma frase |
 | lugar | ponto 3: bancada, batata e cenoura lado a lado | comparar no mesmo quadro |
 | luz | 7 h 30; sol a leste; sombra média | dia de trabalho |
 | roupa | `jogo:Shirt_Lumberjack`, `jogo:Trousers_HuntingCamo`, `jogo:Shoes_WorkBoots`, `jogo:Hat_BaseballCap_HuntingCamo` (cabelo de chapéu) | igual à v1 |
@@ -353,6 +353,10 @@ Base: `canal/analise-metricas-2026-12.md` e os números de retenção de 18/12 (
 | modal | sem modal: a pergunta fica sozinha | nada disputa o envio |
 | fato | nenhum: pergunta, sem dado do jogo | fecho |
 
+## Decisões do Bruno (18/12, prévia)
+- Virada em ~35 s: fica. Na voz provisória (Piper) a fala 9 começa em 44,9 s de 78,0 s (com a abertura de 2 s, ~47 s de ~81 s): já passa do meio, então **sem tomada extra** no 1º bloco.
+- "Mais de quatro vezes" virou **"dura muito mais"**, sem número (roteiro e `projeto/ep57.ep.json`).
+
 ## Voz (ElevenLabs)
 
 [tenso] Sua isca some sem bicho nenhum. No Laço, em sete de cada dez dias. É sorteio por hora: no Laço, uma em vinte. Então, o que guarda a isca?
@@ -361,13 +365,13 @@ Base: `canal/analise-metricas-2026-12.md` e os números de retenção de 18/12 (
 
 [curioso] E a isca ainda envelhece lá dentro: velha, não pega nada. Alface e pão: três dias. Cereal, amendoim e manteiga de amendoim nunca estragam.
 
-[surpreso] Só que coelho e guaxinim recusam as três. Pra eles, a que mais dura é a batata: vinte e oito dias. Pega um pouco menos que a cenoura, mas dura mais de quatro vezes. E as três que nunca estragam? São a isca do esquilo.
+[surpreso] Só que coelho e guaxinim recusam as três. Pra eles, a que mais dura é a batata: vinte e oito dias. Pega um pouco menos que a cenoura, mas dura muito mais. E as três que nunca estragam? São a isca do esquilo.
 
 [confiante] A Gaiola: cinco arames, alicate e Armadilhas três. Então: Gaiola com batata pro coelho, manteiga de amendoim pro esquilo. Que isca você usava? Manda pra quem arma Laço com cenoura.
 
 ## Cuidados
 - Os números do ranking são "por dia sem pegar nada" (T0, T3, T5) ou "por hora" (T1, T2, T5); nunca "por noite".
-- "Mais de quatro vezes" = 28 ÷ 6 dias (Batata × Cenouras, `arm-isca-fresca`). A chance 35 × 45 (`arm-isca-dura`) não vira número na tela: barra sem escala.
+- "Dura muito mais" (sem número, decisão do Bruno 18/12): base 28 × 6 dias (Batata × Cenouras, `arm-isca-fresca`). A chance 35 × 45 (`arm-isca-dura`) não vira número na tela: barra sem escala.
 - "Sobra a Gaiola" vale entre Caixa, Gaiola e Laço (as que pegam coelho com chance de sumir validada). A Caixa de madeira não entra na comparação (ver "Precisa validar").
 - Não repetir do EP36/EP52: horário, lugar, distância, bicho vivo, ~62% da Caixa, cenoura como "isca do coelho".
 - Esquilo e pássaro não saem vivos da armadilha: usar os itens mortos.
