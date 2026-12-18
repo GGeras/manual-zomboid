@@ -393,6 +393,7 @@ export function montar(cat, nome) {
   if (cat === 'animacao' && /_onhook$/.test(nome)) return ganchoBicho(nome);
   if (cat === 'cenario') return cenario(nome);
   if (cat === 'objeto') return LUGAR_NOVO.test(nome) || CEN.PECAS_JOGO[nome] ? pecaDeLugar(nome) : objeto(nome);
+  if (cat === 'clima' && CLIMA2.includes(nome)) return clima2(nome);   // vento, tempestade, incêndio do jogo (extra/clima2.js)
   if (cat === 'clima') return clima(nome);
   if (cat === 'acao') return acao(nome);
   if (cat === 'efeito') return efeito(nome);
@@ -554,7 +555,7 @@ function movelJogo(nome, x0 = LX, z0 = LZ, raio = 4) {   // x0/z0/raio: centro e
 const movel = nome => (!MOVEIS[nome] || ORIENT0[nome]) ? movelManual(nome) : movelJogo(nome);
 // ids que têm prévia aqui (o previas_catalogo.py usa a mesma lista: manter em dia)
 export const IDS = {
-  clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior', 'neblina'],
+  clima: ['neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'rain', 'calor', 'calorOff', 'clarao', 'clima', 'coneLuz', 'luzInterior', 'neblina', 'vento', 'tempestade', 'incendio'],
   acao: ['swing', 'shove', 'stomp', 'guard', 'sit', 'slump', 'crouch', 'lean', 'hold', 'flinch', 'jolt', 'attack', 'bite', 'zdead1', 'zdead2',
     'machadoNaMao', 'inHand', 'inHandL'],
   efeito: ['hitFx', 'burst', 'puff', 'flashAt', 'swoosh', 'shake', 'fire', 'luz_fogueira', 'luz_lareira', 'luz_lanterna', 'luz_lampiao', 'luz_vela', 'luz_isqueiro', 'luzDinamica'],
@@ -579,4 +580,18 @@ function pecaDeLugar(nome) {
   const alto = { poste_rua: [8.5, .72], galinheiro: [5.6, .5], porteira_ferro: [4.2, .5], cocho_comida: [4.6, .5], cocho_agua: [4.6, .5], abrigo_animal: [4.6, .5], placa_pare: [4.6, .62], placa_curva: [4.6, .62] }[nome] || [3.6, .5];
   const dx = /^cocho_|^porteira_|^galinheiro$/.test(nome) ? .5 : 0, dz = nome === 'galinheiro' ? .5 : nome === 'porteira_ferro' ? -.5 : 0;   // porteira: na borda norte
   return { FR: 60, render: f => { soZ(); CEN.tileLuz('#ffffff'); C.show(); if (m3) m3.rotation.y = f / 60 * Math.PI * 2; CEN.camOn(CAM, p.x + dx, p.z + dz, alto[0], alto[1]); } };
+}
+
+// vento, tempestade e incêndio do jogo (extra/clima2.js, add_clima.py; 18/12): o mesmo lugar das prévias de clima, 5 s.
+// No fim do arquivo de propósito: código só destes 3 itens (entra no hash deles).
+const CLIMA2 = ['vento', 'tempestade', 'incendio'];
+async function clima2(nome) {
+  const CL2 = await import('./extra/clima2.js'), R = lugar(nome === 'tempestade' ? 'chuva' : 'verao');
+  // incêndio: começa no arbusto ao lado da calçada e toma o gramado e a cerca da frente da casa (ladrilhos da rua), à noite
+  const fogo = nome === 'incendio' ? CL2.incendio({ C: R.L.C, i: 3, j: -4 }, { raio: 2, passo: 14, estagio: 26 }) : null;
+  return { FR: 150, render: f => { light(fogo ? 'dark' : 'day'); R.show(f);
+    if (nome === 'vento') CL2.vento(f, 1, { C: R.L.C });
+    else if (nome === 'tempestade') CL2.tempestade(f, { C: R.L.C, at: [R.p.x, R.p.z] });
+    else { CEN.tileLuz('#8a8fa6'); CEN.camOn(CAM, R.p.x + 2.5, R.p.z - 3.2, 11, .5); fogo.update(f);
+      const c = fogo.centro(f); if (c) flashAt(c.x, .9, c.z, '#ff9a40', Math.min(2.4, 1.2 + .15 * c.n), 9); } } };
 }

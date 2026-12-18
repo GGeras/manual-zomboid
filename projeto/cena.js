@@ -6,7 +6,7 @@
 // Cena com take (câmera guardada na Sandbox): S.camera() usa a câmera livre e devolve true; paredes ganham espessura
 // e os móveis entram em 3D (pipeline/pz/moveis3d.py). Sem take devolve false e a câmera é a do episódio (setCam).
 // O vídeo mostra a faixa central 9:16 do visor (a Sandbox tem o "Quadro do vídeo").
-import { THREE, scene, PZ, S as SOBREV, Z, pose, setCam, livre, camP, ACTD, relogio } from './engine.js';
+import { THREE, scene, PZ, S as SOBREV, Z, pose, setCam, livre, camP, ACTD, relogio, flashAt } from './engine.js';
 import * as TL from './tiles.js';
 import META from './assets/tiles/meta.js';
 import GIROS from './assets/tiles/giros.js';
@@ -81,7 +81,7 @@ function pecaDeCodigo(nome, C, i, j, CN, SETS, VG, o = {}) {
   // revisão 14/12 (Bruno: o catálogo é para a Sandbox): árvores e arbustos em 3D (placas cruzadas com os desenhos do jogo), como no catálogo
   if (nome === 'arvore') return CN.arvore3d(C, i, j, 'verao', k % 2);
   if (nome.startsWith('arvore_')) { const m = /^arvore_(\w+?)(?:_(muda|normal|jumbo|xl|xxl))?$/.exec(nome), esp = m[1];   // 17/12: 1 item por espécie e tamanho (arvore_<esp>_<tam>)
-    return VG.arvoreEspecie(C, i, j, esp, { k: k % 2, d3: true, tam: m[2] || o.anim || (VG.CAIXAS.has(esp) ? 'xl' : 'normal') }); }   // sem tamanho no nome (cena antiga): o.anim ou o padrão
+    return VG.arvoreEspecie(C, i, j, esp, { k: k % 2, d3: true, tam: m[2] || o.anim || (esp === 'redmaple' || esp === 'americanholly' ? 'xl' : 'normal') }); }   // sem tamanho no nome (cena antiga): o.anim ou o padrão de antes (só essas 2 tinham caixas)
   if (nome.startsWith('toco_')) { const m = /^toco_(\w+)_(\d)$/.exec(nome); return VG.toco(C, i, j, m[1], { k: +m[2] - 1, d3: true }); }   // toco da árvore grande da espécie
   if (nome.startsWith('plantio_')) { const s = spriteVegetal(VG, nome, o.anim); return o.d3 ? VG.cruzadas(C, i, j, [s]) : C.placa(s, i, j, { fz: .3 }); }   // na câmera do jogo, o desenho inteiro de frente
   if (nome.startsWith('veg_') || nome.startsWith('grupo_')) return VG.doGrupo(C, i, j, nome.slice(nome.indexOf('_') + 1), spriteVegetal(VG, nome, o.anim), o.d3);   // em pé (veg_) ou no chão (grupo_: folhas, rachadura, lixo, feno)
@@ -151,6 +151,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   const usaCodigo = usaveis.some(i => i.c.como === 'codigo');
   const CN = (cena.lugar || cena.clima || usaCodigo) ? await import('./cenarios.js') : null;
   const SETS = (usaCodigo || cena.clima === 'chuva') ? await import('./sets.js') : null;
+  const CL2 = ['vento', 'tempestade', 'incendio'].includes(cena.clima) ? await import('./extra/clima2.js') : null;   // 18/12: clima do jogo (add_clima.py)
   const VG = usaveis.some(i => i.c.como === 'codigo' && /^(arvore|toco|plantio|veg|grupo)_/.test(i.c.peca)) ? await import('./vegetacao.js') : null;
   // lugar pronto (cenarios.js), no meio do terreno: o mesmo código dos episódios, travado
   let lugar = null;
@@ -258,11 +259,16 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   C.show();
   // clima: o mesmo código dos episódios (chuva de sets.js; neve, neblina e calor de cenarios.js), em volta do que a câmera olha
   const meio = take ? take.alvo : [(cena.largura || 1) / 2, 0, (cena.profundidade || 1) / 2];
+  // incêndio: nasce no ladrilho do meio (ou do alvo da câmera) e passa aos vizinhos, como o IsoFire do jogo
+  const fogo = cena.clima === 'incendio' ? CL2.incendio({ C, i: Math.floor(meio[0]), j: Math.floor(meio[2]) }, { raio: 3, passo: 14 }) : null;
   if (cena.clima) anims.push(f => { const px = x + meio[0], pz = z + meio[2];
     if (cena.clima === 'chuva') { SETS.rain(px, pz, f); CN.clima('chuva'); }
     else if (cena.clima === 'neve') { CN.neve(px, pz, f); CN.clima('neve'); }
     else if (cena.clima === 'neblina') CN.neblina(f, .7, { at: [px, 0, pz] });
-    else if (cena.clima === 'calor') CN.calor(f, 1); });
+    else if (cena.clima === 'calor') CN.calor(f, 1);
+    else if (cena.clima === 'vento') CL2.vento(f, .8, { C: [C, lugar].filter(Boolean) });
+    else if (cena.clima === 'tempestade') CL2.tempestade(f, { C: [C, lugar].filter(Boolean), at: [px, pz] });
+    else if (fogo) { fogo.update(f); const c = fogo.centro(f); if (c) flashAt(c.x, .9, c.z, '#ff9a40', Math.min(2.4, 1.2 + .15 * c.n), 9); } });
   // céu 360° (ceu.js, 13/12): só com take guardado (câmera livre olha o horizonte); a cor de cinema (look) é do pos.py
   if (cena.ceu && take) { const CEU = await import('./ceu.js'); if (CEU.CEUS[cena.ceu]) CEU.aplicarCeu(THREE, scene, cena.ceu, { largura: 2048 }); }
   const camera = () => {

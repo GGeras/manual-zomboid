@@ -78,7 +78,8 @@ export type Cena = {
 /** Hora + o período que combina com ela. */
 export const comHora = (hora: number) => ({ hora: normalizarHora(hora), luz: luzDaHora(hora) })
 
-export const CLIMAS = { chuva: 'Chuva', neve: 'Neve', neblina: 'Neblina', calor: 'Calor' } as const
+/** 18/12: vento, tempestade e incêndio do jogo (projeto/extra/clima2.js). Incêndio: o fogo nasce no meio do terreno e passa de ladrilho em ladrilho. */
+export const CLIMAS = { chuva: 'Chuva', neve: 'Neve', neblina: 'Neblina', calor: 'Calor', vento: 'Vento', tempestade: 'Tempestade', incendio: 'Incêndio' } as const
 export type Clima = keyof typeof CLIMAS
 
 /** Lugares prontos dos episódios (funções de projeto/cenarios.js). */
