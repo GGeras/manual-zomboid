@@ -24,12 +24,13 @@ def alinhar(mp3, frases):
     n, m = len(U), len(seg)
     vao = [seg[j + 1][0] - seg[j][1] for j in range(m - 1)] + [1.0]
     taxa = sum(b - a for a, b in seg) / sum(peso)                    # segundos por sílaba
+    DS = 4 if m <= 4 * n else min(m, 8)   # oração longa sem vírgula (só ';') com a voz real picada em 5+ trechos: sem isso o alinhamento não fecha
     INF = 1e18; D = [[INF] * (m + 1) for _ in range(n + 1)]; B = {}; D[0][0] = 0
     for i in range(n + 1):
         for j in range(m + 1):
             if D[i][j] >= INF: continue
             for du in range(1, (3 if m * 3 >= n else n) + 1):   # fala medida sozinha e sem pausas: um trecho leva todas as orações
-                for ds in (1, 2, 3, 4):
+                for ds in range(1, DS + 1):
                     a, b = i + du, j + ds
                     if a > n or b > m: continue
                     d = seg[b - 1][1] - seg[j][0]

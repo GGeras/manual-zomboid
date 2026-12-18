@@ -291,6 +291,9 @@ GRUPOS.append(dict(nome="PRAZO", cor="#E86BB5", fundo=("#160611", "#3b1030"), ep
     dict(ep="55", l1="DEIXOU PRA AMANHÃ?", l2="METADE SUMIU", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_Pocketwatch", 160, -8, "tl", None), ("ic", "Item_DeerMale_Dead", 160, 10, "tr", None),
               ("chip", "26 HORAS", 96, 6, "br", None)]),
+    dict(ep="56", l1="PODRE VIRA", l2="MINHOCA", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_TomatoRotten", 160, -8, "tl", None), ("ic", "Item_Worm", 160, 10, "tr", None),
+              ("chip", "2 MINHOCAS", 90, 6, "br", None)]),
 ]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
