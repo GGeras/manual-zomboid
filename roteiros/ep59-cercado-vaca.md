@@ -5,19 +5,26 @@ responsavel: bruno
 status: rascunho
 nicho: Animais e criação
 build: B42.22
-fatos: [anim-vaca-vida, anim-galinha-vida, anim-peru-vida, anim-ovelha-vida, anim-porco-vida, aba-tamanho, anim-vaca-idade-peso, anim-porco-cria, anim-vaca-cria, anim-ordenha]
+fatos: [anim-cercado-lento, anim-vaca-vida, anim-galinha-vida, anim-peru-vida, anim-ovelha-vida, anim-porco-vida, aba-tamanho, anim-vaca-idade-peso, anim-porco-cria, anim-ordenha]
 luz: um dia de sol na fazenda, exterior (9 h → 17 h 40); sol, cor e sombra andam juntos; lampião só no fecho
-acao: andar ao longo da cerca contando a área (animacao.s_walk), com a grade de quadrados acendendo a cada passo
+acao: andar ao longo da cerca contando a área (animacao.s_walk); a área vai na modal (sem grade no chão)
 destaque: nível A na T7 ("VACA: 80 QUADRADOS · RESTO: 40", vermelho no 80) e na T5 (balança 360 → 950 kg, âmbar)
 variacoes: animal.cow-holstein, animal.calf-holstein, animal.pig-largeblack, animal.piglet
-tomadas: v1 aguarda ok do Bruno
+tomadas: aprovadas 18/12 (Bruno)
 ---
 
 # EP59 — A vaca pede o dobro · ROTEIRO v1
 
+## Mudanças (18/12, decisões do Bruno pelos números)
+- **Gancho com número:** "oito vezes mais devagar" validado (`anim-cercado-lento`, `info-validada/animais.md`); entra no gancho e na modal A da T0 ("CRESCE ÷8"). A T3 segue "cresce menos" (sem repetir o número).
+- **T10 cortada** (vaca 280 + 70) para ficar na faixa de 51–65 s; T8, T9 e T11 ficam. O fato `anim-vaca-cria` saiu do vídeo.
+- **T4 no pátio de abate** (`cenario.patioAbate`), só a carne na mesa, sem abate: aprovado (troca de lugar ajuda a retenção).
+- **Grade de quadrados:** não existe no catálogo; a área vai só pela modal, sem grade nova. **Som de porco:** fica sem.
+- Tomadas T0–T9, T11–T13 aprovadas para a prévia (Bruno, 18/12). Pendências "com o Jose" (cenários a revisar, sons `*`) seguem abaixo, sem travar a prévia.
+
 Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`. Nada foi montado nem renderizado: a tabela espera o seu ok.
 
-**Gancho:** "Cercado pequeno faz a sua vaca crescer menos. E vaca menor rende menos carne."
+**Gancho:** "Cercado pequeno faz a sua vaca crescer oito vezes mais devagar. E vaca menor rende menos carne."
 **Virada (capa):** VACA PEDE 80 QUADRADOS (selo: O DOBRO DOS OUTROS).
 **Regra prática:** Vaca, oitenta quadrados; o resto, quarenta. Mede antes de soltar o bicho.
 
@@ -43,13 +50,13 @@ Segundos do vídeo; abertura "Noite na mata" de 0 a 2 s; pausas de ~0,75 s dentr
 | **34,8** | **virada / laço fecha: "A vaca pede oitenta quadrados. O dobro de todo o resto."** | 52% do vídeo; modal A vermelha; texto da capa |
 | 39,2 | porca: 5 a 10 leitões por cria | 2º bloco: quem dá carne mais rápido |
 | 44,0 | gestação de 120 dias; uma semana depois já pode emprenhar | número novo |
-| 48,7 | vaca: 280 dias e 70 até a próxima | contraste |
+| ~~48,7~~ | ~~vaca: 280 dias e 70 até a próxima~~ (T10 cortada 18/12) | — |
 | **53,5** | **2ª virada: "Só não conta com leite de porca: o úbere é dos leitões."** | surpresa a 80% do vídeo, quando o espectador costuma sair |
 | 59,1 | regra prática | fim seco |
 | 63,6 | pergunta + envio | resposta curta ("quantos quadrados?") |
 | ~67 | fim | |
 
-**Duração estimada:** ~54 s de fala, 14 tomadas (T0–T13), nenhuma acima de 4,5 s; com abertura e pausas, ~64–67 s (faixa ótima 51–65 s; teto 75 s). Se passar de 65 s na voz final, a primeira a cair é a T10 (vaca 280 + 70) e a T9 absorve "a vaca leva duzentos e oitenta".
+**Duração estimada:** ~50 s de fala, 13 tomadas (T0–T9, T11–T13; T10 cortada em 18/12), nenhuma acima de 4,5 s; com abertura e pausas, ~64–67 s (faixa ótima 51–65 s; teto 75 s). Se passar de 65 s na voz final, a primeira a cair é a T10 (vaca 280 + 70) e a T9 absorve "a vaca leva duzentos e oitenta".
 
 **Lugar:** `cenario.fazenda`* (Sandbox, `assets/sandbox/fazenda.cena.json`), só com o que o mapa já tem. Pontos usados: (1) **chiqueiro** (x 22..32, z 36..42, cerca ripada): o "cercado apertado"; (2) **cercado das vacas** (x 2..16, z 20..31, cerca de madeira, cochos e feno): o cercado folgado; (3) **galinheiro** (x 36..44, z 25..32) e **ovelhas** (x 22..32, z 24..32): os bichos de 40; (4) **celeiro** ao fundo nas aberturas. Nenhuma peça nova no mapa; só muda onde os bichos ficam (a vaca e o bezerro do gancho entram no chiqueiro).
 **Elenco:** `PZ.SOBREVIVENTE` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila (`CLAUDE.md` 4.3).
@@ -58,7 +65,7 @@ Segundos do vídeo; abertura "Noite na mata" de 0 a 2 s; pausas de ~0,75 s dentr
 ### T0 · gancho: vaca no chiqueiro
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Cercado pequeno faz a sua vaca crescer menos. E vaca menor rende menos carne. | perda concreta em 2 s; abre a pergunta "quanto espaço?" |
+| fala | Cercado pequeno faz a sua vaca crescer oito vezes mais devagar. E vaca menor rende menos carne. | perda concreta em 2 s, com número (`anim-cercado-lento`); abre a pergunta "quanto espaço?" |
 | lugar | `cenario.fazenda`*, ponto 1: chiqueiro, visto de fora da cerca ripada | o erro no primeiro quadro |
 | luz | 9 h; sol a leste, baixo; branca-dourada; sombra longa da cerca no chão | manhã de trabalho, a cerca desenha linhas no chão |
 | roupa | `PZ.SOBREVIVENTE`, sem mochila | regra do canal (vídeo de dicas) |
@@ -71,8 +78,8 @@ Segundos do vídeo; abertura "Noite na mata" de 0 a 2 s; pausas de ~0,75 s dentr
 | transição | corte (da abertura) | lugar novo |
 | duração | 3,8 s | estimada; sai da voz |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`* + `som.jogo_b42_animal_cow_vocal_idle_04_ogg`* em "vaca" | dia no campo; a vaca no quadro |
-| modal | B · `cel` "CERCADO PEQUENO → CRESCE MENOS", com ícone do jogo da carne (`Item_Steak`), em "menos carne"; selo "? QUADRADOS" fica até a T7 | a perda na tela, a resposta guardada |
-| fato | anim-vaca-vida, aba-tamanho | menor que o mínimo cresce menos; tamanho multiplica a carne |
+| modal | **A** · `Q.bloco` "CERCADO PEQUENO": `cel` "CRESCE ÷8" (vermelho) em "oito" → "CARNE MENOS" (`Item_Steak`) em "menos carne"; selo "? QUADRADOS" | a perda com número na tela, a resposta guardada |
+| fato | anim-cercado-lento, anim-vaca-vida, aba-tamanho | abaixo do mínimo cresce 8 vezes mais devagar; tamanho multiplica a carne |
 
 ### T1 · o jogo conta em quadrados
 | campo | decisão | motivo |
@@ -84,7 +91,7 @@ Segundos do vídeo; abertura "Noite na mata" de 0 a 2 s; pausas de ~0,75 s dentr
 | mão | vazia: está contando | nada na mão que não seja usado |
 | animação | `animacao.s_walk` ao longo da cerca (**ação-assinatura**) | quem mede anda a área |
 | animais | os mesmos do chiqueiro, `animacao.pig_idle`, `animacao.cow_idle` | continuidade |
-| objetos | `perguntar: grade dos quadrados da área de animais (o jogo pinta a zona ao marcar; sem item no catálogo)` acendendo um quadrado por passo | contar quadrados aparece no chão, como no jogo |
+| objetos | nenhum: a grade de quadrados não existe no catálogo; a área vai só pela modal (decisão do Bruno 18/12) | sem desenho inventado no chão |
 | chão | terra pisoteada; capim na beira | R7 |
 | câmera | de cima (planta), acompanha o personagem pela cerca | área se lê de cima (17 §2a) |
 | transição | mistura contínua | mesmo lugar, mesma hora |
@@ -122,7 +129,7 @@ Segundos do vídeo; abertura "Noite na mata" de 0 a 2 s; pausas de ~0,75 s dentr
 | mão | vazia | aponta com o corpo |
 | animação | `animacao.s_lookdown` para a vaca → `animacao.s_emoteundecided` em "outro número" | a dúvida que o espectador vai carregar |
 | animais | `animal.cow-holstein` de lado, `animacao.cow_idle2`; porcos em volta | o assunto do laço |
-| objetos | grade da T1 (perguntar) acesa no chiqueiro, sem número | o tamanho à vista, a resposta não |
+| objetos | cochos do chiqueiro (sem grade: área só na modal, decisão do Bruno 18/12) | o tamanho à vista, a resposta não |
 | chão | terra pisoteada | R7 |
 | câmera | plano médio na vaca → abre um pouco para a cerca inteira em "outro número" | mostra o limite |
 | transição | corte | volta ao chiqueiro |
@@ -198,7 +205,7 @@ Segundos do vídeo; abertura "Noite na mata" de 0 a 2 s; pausas de ~0,75 s dentr
 | mão | vazia | aponta |
 | animação | `animacao.s_walk` ao longo da cerca de madeira (a ação-assinatura volta) → `animacao.s_emoteyes` em "dobro" | conta a área e confirma de frente |
 | animais | vacas e touro do cercado (`animacao.cow_eat`), de lado | a área cheia de vaca, sem aperto |
-| objetos | grade (perguntar) acendendo até 80 no cercado das vacas; no chiqueiro ao lado, a grade de 40 | 80 × 40 lado a lado |
+| objetos | os dois cercados do mapa lado a lado (sem grade: área só na modal, decisão do Bruno 18/12) | 80 × 40 lado a lado |
 | chão | terra pisoteada; capim na beira | R7 |
 | câmera | de cima, bem alto: os dois cercados com as grades → desce até o personagem em "dobro" | área se lê de cima; o número principal aberto |
 | transição | corte (do bezerro para a área) | muda o enquadramento |
@@ -222,7 +229,7 @@ Segundos do vídeo; abertura "Noite na mata" de 0 a 2 s; pausas de ~0,75 s dentr
 | câmera | plano médio baixo, à altura dos leitões | o exemplo de perto |
 | transição | passagem: do cercado das vacas ao chiqueiro | deslocamento com motivo |
 | duração | 4,0 s | estimada |
-| som | passos + ambiente; `perguntar: som de porco do jogo (nenhum som.*pig* no catálogo)` | som no quadro da ação |
+| som | passos + ambiente; sem som de porco (nenhum no catálogo; decisão do Bruno 18/12: fica sem) | som no quadro da ação |
 | modal | B · `cel` "PORCA: 5 A 10 LEITÕES", em "cinco a dez" | o número na palavra |
 | fato | anim-porco-cria | 5 a 10 filhotes por cria |
 
@@ -244,25 +251,6 @@ Segundos do vídeo; abertura "Noite na mata" de 0 a 2 s; pausas de ~0,75 s dentr
 | som | ambiente de fim de tarde | continuidade |
 | modal | B · `barra` "GESTAÇÃO 120 DIAS" → "+7 DIAS", em "cento e vinte" e "semana" | os dois prazos |
 | fato | anim-porco-cria | gestação 120; nova cria 7 dias depois |
-
-### T10 · a vaca demora
-| campo | decisão | motivo |
-|---|---|---|
-| fala | A vaca: duzentos e oitenta dias. E só emprenha de novo setenta dias depois. | contraste com a porca |
-| lugar | ponto 2: cercado das vacas, vaca com bezerro | volta à vaca |
-| luz | 17 h 30; laranja forte; sombra longa | continuidade |
-| roupa | `PZ.SOBREVIVENTE`, sem mochila | regra do canal |
-| mão | vazia | observa apoiado na cerca |
-| animação | `animacao.s_idle` → `animacao.s_emoteno` em "setenta" | é demorado |
-| animais | `animal.cow-holstein` de lado com `animal.calf-holstein` (`animacao.calf_walk`) | vaca e cria juntas |
-| objetos | cochos e feno do cercado | o que o mapa já tem |
-| chão | terra pisoteada | R7 |
-| câmera | plano médio da vaca com o bezerro; o personagem na cerca à frente | ponto de vista novo |
-| transição | corte (muda o cercado) | lugar ao lado |
-| duração | 4,0 s | estimada |
-| som | `som.jogo_b42_animal_cow_vocal_idle_04_ogg`* | a vaca no quadro |
-| modal | B · duas `barra` lado a lado: "PORCA 120 + 7" × "VACA 280 + 70", em "duzentos e oitenta" | a comparação inteira numa tela |
-| fato | anim-vaca-cria | gestação 280; nova cria 70 dias depois |
 
 ### T11 · 2ª virada: úbere de porca
 | campo | decisão | motivo |
@@ -323,13 +311,13 @@ Segundos do vídeo; abertura "Noite na mata" de 0 a 2 s; pausas de ~0,75 s dentr
 
 ## Voz (ElevenLabs)
 
-[sério] Cercado pequeno faz a sua vaca crescer menos. E vaca menor rende menos carne.
+[sério] Cercado pequeno faz a sua vaca crescer oito vezes mais devagar. E vaca menor rende menos carne.
 
 [calmo] O jogo conta o cercado em quadrados. E cada bicho tem um mínimo. Galinha, perua, ovelha e porca: quarenta quadrados. Abaixo disso, ele cresce menos. A vaca pede outro número. Já chego nela.
 
 [confiante] No abate, o tamanho multiplica a carne: mais pedaços, e cada um mata mais fome. E vaca adulta vai de trezentos e sessenta a novecentos e cinquenta quilos. O bezerro leva cento e oitenta dias pra virar vaca. Meio ano crescendo no lugar errado. A vaca pede oitenta quadrados. O dobro de todo o resto.
 
-[animado] Agora, se a pressa é carne: a porca dá de cinco a dez leitões por cria. Gestação de cento e vinte dias. Uma semana depois, já pode emprenhar de novo. A vaca: duzentos e oitenta dias. E só emprenha de novo setenta dias depois. Só não conta com leite de porca: o úbere é dos leitões. Ordenhar, só vaca e ovelha.
+[animado] Agora, se a pressa é carne: a porca dá de cinco a dez leitões por cria. Gestação de cento e vinte dias. Uma semana depois, já pode emprenhar de novo. Só não conta com leite de porca: o úbere é dos leitões. Ordenhar, só vaca e ovelha.
 
 [firme] Vaca, oitenta quadrados. O resto, quarenta. Mede antes de soltar o bicho. Quantos quadrados tem o seu cercado? Manda pra quem cria vaca no aperto.
 
