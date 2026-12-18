@@ -7,14 +7,21 @@ import type { DiscordWidget, Noticia } from '@/lib/externos'
 import { dataCurta } from '@/lib/util'
 import { CartaoTopico } from '../comunidade/cartao-topico'
 import { Discord, Jogo, Mais, Relogio, Seta } from '../icones'
+import { Objeto3D } from '../objetos3d/objeto3d'
+import { IDENTIDADE, type Caminho } from '../objetos3d/identidade'
 import { ShortsTrilho, TemasGrade, type ShortCartao, type TemaCartao } from './shorts-temas'
 
-export function CabecalhoSecao({ n, rotulo, titulo, destaque, children, id }: { n: string; rotulo: string; titulo: string; destaque?: string; children?: React.ReactNode; id: string }) {
+export function CabecalhoSecao({ n, rotulo, titulo, destaque, children, id, objeto }: { n: string; rotulo: string; titulo: string; destaque?: string; children?: React.ReactNode; id: string; objeto?: Caminho }) {
+  const o = objeto && IDENTIDADE[objeto]
   return (
     <div data-revelar className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-      <div>
-        <p className="hud flex items-center gap-3 text-apagado"><span className="text-sangue">{n}</span><span className="h-px w-8 bg-white/15" />{rotulo}</p>
-        <h2 id={id} className="titulo mt-3 text-[clamp(2.1rem,5.5vw,3.6rem)]">{titulo}{destaque && <> <span className="text-sangue">{destaque}</span></>}</h2>
+      <div className="flex w-full min-w-0 items-end justify-between gap-3 sm:w-auto sm:justify-start sm:gap-5">
+        {/* o objeto do caminho (o mesmo da abertura): identidade da seção. Celular: à direita do título; tela larga: à esquerda */}
+        {o && <Objeto3D nome={o.obj} cor={o.cor} icone={o.icone} className="order-last -mb-1 h-24 w-32 shrink-0 sm:order-first sm:h-32 sm:w-44" />}
+        <div className="min-w-0">
+          <p className="hud flex items-center gap-3 text-apagado"><span className="text-sangue">{n}</span><span className="h-px w-8 bg-white/15" />{rotulo}</p>
+          <h2 id={id} className="titulo mt-3 text-[clamp(2.1rem,5.5vw,3.6rem)]">{titulo}{destaque && <> <span className="text-sangue">{destaque}</span></>}</h2>
+        </div>
       </div>
       {children}
     </div>
@@ -26,7 +33,7 @@ export function Shorts({ lista, fonte }: { lista: ShortCartao[]; fonte: 'youtube
   return (
     <section id="shorts" aria-labelledby="shorts-titulo" className="relative scroll-mt-16 py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <CabecalhoSecao id="shorts-titulo" n="02" rotulo="Shorts recentes" titulo="60 segundos." destaque="Uma lição.">
+        <CabecalhoSecao objeto="shorts" id="shorts-titulo" n="02" rotulo="Shorts recentes" titulo="60 segundos." destaque="Uma lição.">
           {youtube.canalUrl && <Link href={youtube.canalUrl} className="botao botao-contorno">Ver o canal <Seta /></Link>}
         </CabecalhoSecao>
         <p data-revelar className="mt-4 max-w-xl text-osso-2">Toque num vídeo para ver o resumo: cada dica com o selo de conferida e a fonte (arquivo do jogo ou wiki com a build).</p>
@@ -42,7 +49,7 @@ export function Temas({ temas }: { temas: TemaCartao[] }) {
   return (
     <section aria-labelledby="temas-titulo" className="relative border-y border-white/[.05] bg-[#0d0d0f] py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <CabecalhoSecao id="temas-titulo" n="03" rotulo="O que você aprende" titulo="Tudo que" destaque="te mata." />
+        <CabecalhoSecao objeto="temas" id="temas-titulo" n="03" rotulo="O que você aprende" titulo="Tudo que" destaque="te mata." />
         <TemasGrade temas={temas} />
       </div>
     </section>
@@ -56,7 +63,7 @@ export function EmAlta({ topicos, numeros }: { topicos: Topico[]; numeros: { top
       <div aria-hidden className="absolute -right-40 top-10 -z-10 size-[36rem] rounded-full bg-sangue/[.06] blur-3xl" />
       <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[.8fr_1.2fr] lg:gap-16">
         <div>
-          <CabecalhoSecao id="alta-titulo" n="04" rotulo="Em alta na Comunidade" titulo="Conta" destaque="como foi." />
+          <CabecalhoSecao objeto="comunidade" id="alta-titulo" n="04" rotulo="Em alta na Comunidade" titulo="Conta" destaque="como foi." />
           <p data-revelar className="mt-6 max-w-md text-lg leading-relaxed text-osso-2">A rede social do Zomboid em português. Tire dúvida, mostre sua base, conte como morreu. Ler não precisa de conta; postar é colar o print e pronto.</p>
           <dl data-revelar className="mt-8 flex gap-8">
             {[[numeros.topicos, 'tópicos'], [numeros.comentarios, 'respostas'], [numeros.pessoas, 'sobreviventes']].map(([n, r]) => (
@@ -87,7 +94,7 @@ export function Guias({ guias }: { guias: Guia[] }) {
   return (
     <section aria-labelledby="guias-titulo" className="border-t border-white/[.05] bg-[#0d0d0f] py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <CabecalhoSecao id="guias-titulo" n="05" rotulo="Guias" titulo="O vídeo," destaque="por inteiro.">
+        <CabecalhoSecao objeto="guias" id="guias-titulo" n="05" rotulo="Guias" titulo="O vídeo," destaque="por inteiro.">
           <Link href="/guias" className="botao botao-contorno">Todos os guias <Seta /></Link>
         </CabecalhoSecao>
         <ul className="mt-12 grid gap-4 md:grid-cols-3">
@@ -129,6 +136,7 @@ export function DiscordSecao({ widget }: { widget: DiscordWidget | null }) {
           <div aria-hidden className="absolute -right-24 -top-24 size-96 rounded-full bg-[#5865F2]/20 blur-3xl" />
           <div className="relative grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
             <div>
+              <Objeto3D nome={IDENTIDADE.discord.obj} cor={IDENTIDADE.discord.cor} icone={IDENTIDADE.discord.icone} className="-ml-2 mb-2 size-24 sm:size-32" />
               <p className="hud flex items-center gap-3 text-[#9aa3ff]"><span className="text-sangue">06</span><span className="h-px w-8 bg-white/15" />Discord</p>
               <h2 id="discord-titulo" className="titulo mt-3 text-[clamp(2.1rem,5.5vw,3.6rem)]">Ninguém sobrevive <span className="text-[#8b95ff]">sozinho.</span></h2>
               <p className="mt-5 max-w-lg text-lg leading-relaxed text-osso-2">Ache grupo para o multiplayer, mostre sua base, troque dicas e receba os vídeos novos primeiro.</p>
@@ -166,7 +174,7 @@ export function Atualizacoes({ noticias }: { noticias: Noticia[] }) {
   return (
     <section aria-labelledby="atual-titulo" className="border-t border-white/[.05] pb-24 pt-16 sm:pt-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <CabecalhoSecao id="atual-titulo" n="07" rotulo="Atualizações do Zomboid" titulo="O que mudou" destaque="no jogo." />
+        <CabecalhoSecao objeto="atualizacoes" id="atual-titulo" n="07" rotulo="Atualizações do Zomboid" titulo="O que mudou" destaque="no jogo." />
         {noticias.length ? (
           <ul className="mt-12 grid gap-4 md:grid-cols-3">
             {noticias.map((n) => (
