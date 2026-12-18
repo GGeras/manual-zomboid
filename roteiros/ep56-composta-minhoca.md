@@ -366,3 +366,35 @@ Tomadas da v3 (11): T0 gancho · T1 cocho · T2 comer × panela · T3 duas seman
 - T9: a minhoca nova pede minhocas **frescas** (`comp-minhoca`); a fala diz só "duas minhocas". Basta, ou cabe "duas minhocas frescas" (+0,3 s)?
 - T0: o gancho diz "faz nascer minhoca" sem a condição; a condição vem na T9. Ok deixar a promessa sem a ressalva por 35 s?
 - Tag `[animado]` no bloco da virada (no v1 era `[confiante]`): manter ou voltar?
+
+## Autorrevisão 18/12
+Pelos portões 1–8 de `canal/qualidade-de-take.md` (com as regras novas de 18/12: #351 e #352) e o pedido do Bruno de cenário/ângulo. Quadros-chave no navegador (`__seek`), sem render. Fala e ordem das tomadas iguais; só as pausas mudaram (abaixo). Duração com a Piper: 58,0 s de fala + 2 s de abertura = **60 s** (≤ 65).
+
+**Mudança de pausa (regra obriga):** seção 4, "tempo de ler": a última informação da modal fica ~2 s antes do corte. Pausas de T1 0,4→0,8; T4 0,4→1,0; T5 0,4→1,4; T7 0,4→1,3; T8 0,4→1,0 (`pausas` no `ep56.ep.json` e no cfg). Antes a modal final ficava 0,5–1,3 s.
+
+| tomada | luz (1) | objetos (2) | ação (3) | transição (3a) | modal (4) | ângulo/cenário | corrigido |
+|---|---|---|---|---|---|---|---|
+| T0 gancho | ok: 7 h, neblina, uma luz | ok | ok: solta o tomate de perfil → `s_emoteyes` | ok: corte da abertura | ok: B, "?" guardado | ok: aberto da horta → fecha na composteira; ele de perfil | — (2 planos já existiam: aberto 0–2,7 s, fechado depois) |
+| T1 cocho | ok | **corrigido**: podres no tampo medido do cocho (o tomate afundava 6 cm) | ok: deposita agachado, porca cheira e sai andando com destino | ok | ok + tempo de ler | ok: de lado, na altura do porco | podres em `topo(32, 9)`; pausa 0,8 |
+| T2 comer × panela | ok | **corrigido**: panela e tomate na chapa do fogão (sprite) iam para trás do desenho e sumiam | ok | ok: 2 planos (ele comendo → fogão com a panela em "panela") | ok (Culinária 7+ ~1,8 s) | **corrigido**: ele ficava na frente do fogão e tapava a panela; agora à esquerda da frente do fogão | posição `P(11, 3.05)`; câmera em 2 planos |
+| T3 duas semanas | ok: lapso move sol, cor e sombra | ok | sem ação: lapso sem personagem (decisão v3) | ok | ok | ok: do alto, composteiras e monte encolhendo | o personagem padrão (`S`) ficava visível fora do quadro: escondido |
+| T4 saco | ok | ok | ok | ok: 2 planos (enchendo → fecha nos sacos 1→2→3 em "cada saco") | ok + tempo de ler | ok: de lado, saco e composteira visíveis | câmera em 2 planos; pausa 1,0 |
+| T5 composto × fertilizante | ok | **corrigido**: o saco de fertilizante do chão ficava embaixo da modal e duplicado na mão | ok | ok: deslocamento entre os canteiros | ok; **título** passava da largura (1ª linha) → `aSize: 80` | **corrigido**: cavava de costas; agora de perfil, o repolho à direita dele | `RYD`; fertilizante ao lado dele e some quando ele pega; pausa 1,4 |
+| T6 montar | ok | ok | **corrigido**: martelava em pé batendo no ar acima da caixa baixa → `s_hammer_low` agachado, colado na peça (R6) | ok | ok: receita lateral | **corrigido**: ele ficava à esquerda, embaixo da receita; agora à direita da obra, de perfil; 2 planos (aberto com fantasma, tábuas e pregos → fechado em "Carpintaria") | posição `OBRA_P`; tira o joinha de pé (evitava salto agachado → em pé) |
+| T7 virada | ok | **corrigido**: as minhocas flutuavam 5 cm acima da borda, fora da caixa vazia (só 2 apareciam) | ok: põe as 2 minhocas de perfil | ok: mesmo lugar da T6, reenquadra no corte | ok A + tempo de ler | **corrigido**: abria agachado de costas; agora de perfil à direita da caixa; plano 2 (em "cada") fecha na boca: 2 → 3 → 4 legíveis, um podre some (com poeira) a cada minhoca nova | minhocas e 2 podres no fundo do desenho da composteira (sprite), na frente dele; câmera em 2 planos; pausa 1,3 |
+| T8 inverno | ok: frio, neve | ok | ok: `s_emoteno` de frente | ok: corte de estação | ok + tempo de ler | ok: aberto, quintal branco | pausa 1,0 |
+| T9 isca | ok: 17 h | **corrigido**: pássaro morto na borda da modal e escondido atrás da mochila do açude | ok: `s_fishbait` | ok | ok | **corrigido**: de costas → de perfil; plano 2 (em "na armadilha") desliza para a armadilha com a minhoca e o pássaro, acima da modal (bicho pequeno fora da faixa 1285–1545) | `TRAP_P`/`AVE_P`/`ISCA_P`; câmera em 2 planos |
+| T10 regra + fecho | ok: lampião aceso | **corrigido**: minhocas liam como em cima da borda no plano aberto → saem desta tomada | ok: deposita e acena | ok | ok: regra sai em "Manda" | ok: sobe até o quintal inteiro | galinha andava no lugar (regra nova) → `hen_eat` |
+
+**Portão 6 (identidade):** cabeçalho completo; variações em cena (tomate, batata e repolho podres no monte; porca Large Black). ok.
+**Portão 7 (`inspect.mjs`):** 54 → 3 avisos. Os 3 restantes, com prova:
+- `DIREÇÃO DO SPRITE furniture_storage_01_10 (13,8)`: é do mapa da horta (cenário travado), na varanda; só aparece pequeno no plano final do alto. Fora do escopo do episódio.
+- `OBJETO FLUTUANDO corn_ground 85 cm`: milho do mapa no tampo de `carpentry_01_32`, sprite sem altura medida (sem caixa); está na mesma altura do repolho e da alface do mesmo balcão. Só aparece no plano aberto do gancho (h 16–19 m, menos de 1 px de diferença).
+- `NADA NOVO NA TELA 59,0 s`: fim do fecho; a pergunta fica sozinha (decupagem) e a câmera sobe de 4,4 m a 20 m — a novidade é a câmera, que a inspeção não lê.
+**Portão 8 / lista de sons:** cada som cai numa ação visível (comer T2, cavar T5 2×, saco T4 2×, martelo T6 4× durante a martelada agachada, linha T9); ambientes fecham na troca de cena.
+
+**O que ficou fraco**
+- T6 → T7: ele termina agachado com o martelo e a T7 abre em pé com as minhocas na mão; o corte reenquadra, mas a troca de pose e de item fica no corte.
+- T2: de cima, o chapéu esconde o rosto enquanto ele come.
+- T7: na boca da caixa, uma minhoca encosta no alto da parede da frente do desenho (a composteira é sprite, sem malha 3D).
+- T0: a neblina deixa a composteira pouco contrastada no 1º segundo (decisão da decupagem).

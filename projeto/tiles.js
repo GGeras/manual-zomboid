@@ -134,7 +134,7 @@ export function movelDe(sprite) { if (MOVEIS[sprite]) return { chave: sprite, ob
   for (const [k, m] of Object.entries(MOVEIS)) for (const [d, v] of Object.entries(m.d)) if ([].concat(v).some(x => (Array.isArray(x) ? x[0] : x) === sprite)) return { chave: k, obj: m, dir: d };
   return null; }
 const CENAS = [], OPP = { N: 'S', S: 'N', E: 'W', W: 'E' };
-window.__ORIENT = () => CENAS.flatMap(c => c.validar());
+window.__ORIENT = () => CENAS.filter(c => !c.abertura).flatMap(c => c.validar());   // a abertura padrão (take travado, animacoes.js) fica fora da conta do episódio
 export function cena(x0, z0) {
   const G = prop(new THREE.Group()); G.position.set(x0, 0, z0);
   const put = (m, i, j, y = 0, name = '') => { m.position.set(i, y, j); m.userData.tile = name; G.add(m); return m; };
