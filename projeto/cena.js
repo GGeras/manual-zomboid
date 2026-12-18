@@ -126,6 +126,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   const animDe = a => a && (catalogo[a]?.cena || catalogo[a.replace(/^animacao\.acao_/, 'acao.')]?.cena);
   const itens = cena.objetos.map(o => ({ o, c: catalogo[o.item]?.cena, anim: animDe(o.anim) }));
   await PZ.addClips(itens.filter(i => i.anim?.como === 'pose' && i.anim.de !== 'animal' && i.anim.lote).map(i => i.anim.clip));   // clipes em lote (assets/pz/clips)
+  await PZ.addClips(itens.filter(i => !i.anim && i.c?.lote).map(i => i.c.clip));   // pose própria do item (atirador do clarão/traçante) que vem de lote
   const faltando = itens.filter(i => !i.c).map(i => i.o.item);
   // tamanho real do jogo (17/12, Jose: em todos os lugares): objeto de malha no mesmo tamanho da Sandbox web (maior lado de tamanhos.json;
   // malha de models.js na tabela models, as outras em itens; sem linha na tabela, fica a medida do arquivo, como lá)
@@ -142,6 +143,8 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   const ZB = usaveis.some(i => i.c.traje) ? await import('./extra/zumbis.js') : null;
   const MC = usaveis.some(i => i.c.marca) ? await import('./extra/marcas.js') : null;
   if (MC) await MC.carregarMarcas();
+  const FX = usaveis.some(i => i.c.arma) ? await import('./extra/fx.js') : null;
+  if (FX) { await FX.pronto(); await FX.carregarArmasMao(); }
 
   const take = cena.camera;
   TL.modoFP(!!take);
@@ -232,13 +235,22 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
         const NU = { layers: [], masks: [], wear: [], blood: 0 };
         h = zumbi ? PZ.zumbiPZ(0, scene, NU) : PZ.humanPZ({ ...PZ.SOBREVIVENTE, bat: false, ...NU }, scene);
         MC.marcar(h, c.marca, /^(sangue|sujeira)\./.test(c.marca) ? { nivel: 1 } : {}); }
+      else if (c.arma) h = PZ.humanPZ({ ...PZ.SOBREVIVENTE, bat: false }, scene);   // clarão/traçante (18/12): sobrevivente atirando com a arma do jogo, como a prévia (efeitoArma)
       else h = zumbi ? Z[c.n] : c.como === 'personagem' ? (pessoas[c.chave] ||= (SOBREV.g.visible = false, PZ.humanPZ(PZ.PERSONAGENS[c.chave], scene))) : SOBREV;
-      if (c.traje || c.marca) proprios.push(h);
-      const clip = anim?.como === 'pose' && anim.de !== 'animal' ? anim.clip : (zumbi ? 'z_idle' : 's_idle'), acao = acaoDoClipe(clip);
+      if (c.traje || c.marca || c.arma) proprios.push(h);
+      const clip = anim?.como === 'pose' && anim.de !== 'animal' ? anim.clip : (c.clip || (zumbi ? 'z_idle' : 's_idle')), acao = acaoDoClipe(clip);
+      // tiro a cada 20 quadros (0,67 s): o clarão aparece só o tempo do jogo (FX.disparo) e o traçante sai da boca para a frente. soVideo: a figura parada da Sandbox não leva
+      const arma = c.arma && FX.armaNaMao(h, c.arma), T = 20;
+      if (arma) arma.userData.fx.clarao.traverse(m => { m.userData.soVideo = true; });
+      let trac = null;
       anims.push(f => { h.g.visible = true; if (!zumbi) { const com = !anim || !!acao?.arma; if (h.bat) h.bat.visible = com; if (h.hammer) h.hammer.visible = false; }
         const lugar = { x: x + .5 + cx, z: z + .5 + cz, ry: FRENTE.pessoa + giro(o.rot) };
         if (acao) { const q = f % acao.periodo(); relogio(q); pose(h, { ...lugar, ...acao.p(q) }); } else pose(h, { ...lugar, clip: [clip, f, true] });
-        h.g.position.y += y; });
+        h.g.position.y += y;
+        if (arma) { h.g.updateMatrixWorld(true); FX.disparo(arma, f % T, { tiro: Math.floor(f / T), luz: 1 });
+          if (c.tiro === 'tracante') { const cl = arma.userData.fx.clarao, v = FX.bocaNoMundo(cl);
+            if (!trac) { trac = FX.tracante(c.chave, v, v.clone().addScaledVector(FX.direcaoNoMundo(cl), 8)); trac.g.traverse(m => { m.userData.soVideo = true; }); C.G.add(trac.g); }
+            trac.atualizar(f % T); } } });
     } else faltando.push(o.item);
   }
 

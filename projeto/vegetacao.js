@@ -177,5 +177,6 @@ export function doGrupo(C, i, j, g, n, d3 = false) {   // n = nome do sprite
   const m3 = G3D.has(g) && veg3d(C, i, j, n);
   if (m3) return m3;
   if (BLOCO(g, k)) return C.obj(n, i, j, { w: 1, d: 1 });
+  if (VEG.grupos[g].sprites[k]?.[1] === 'parede') return C.placa(n, i, j, { fz: .53 });   // marca de parede (WallOverlay, 18/12): encostada na parede do ladrilho, como na prévia
   return d3 && VEG3D.has(g) ? cruzadas(C, i, j, [n]) : C.placa(n, i, j, { fz: .3 });
 }
