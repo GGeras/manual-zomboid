@@ -39,7 +39,7 @@ obj('p2ga2', 'objeto.trapcage', 13.6, 10.9, 300); obj('p2pb2', 'objeto.peanutbut
 obj('p2la', 'objeto.trapsnare', 8.9, 12.3, 60); obj('p2lac', 'objeto.cereal', 8.95, 12.3, 20); obj('p2lab', 'objeto.potato_ground', 8.95, 12.3, 0); obj('p2lac2', 'objeto.cereal', 9.55, 12.85, 80);
 // ponto 3: acampamento (fogueira l1 em 19,22; bancada l5 em 20–21,17)
 obj('p3rt', 'objeto.trapmouse', 17.2, 21.35, 60); obj('p3qj', 'objeto.cheese', 17.22, 21.33, 0); obj('p3lx', 'objeto.garbagebag_ground', 16.6, 22.2, 20);
-obj('p3pan', 'objeto.saucepan_world', 19.0, 22.0, 30, { y: .16 }); obj('p3ga', 'objeto.trapcage', 20.2, 23.3, 15);
+obj('p3pan', 'objeto.saucepan_world', 19.8, 22.55, 30);   // ao lado do fogo, no chão (autorrevisão 18/12: em cima do fogo ficava 12 cm no ar e escondida pelo desenho da fogueira) obj('p3ga', 'objeto.trapcage', 20.2, 23.3, 15);
 obj('b8c', 'objeto.cereal', 20.15, 17.0, 10, { y: BANCA }); obj('b8a', 'objeto.peanuts', 20.5, 17.05, 0, { y: BANCA }); obj('b8m', 'objeto.peanutbutter', 20.85, 17.0, 0, { y: BANCA });
 obj('b11b', 'objeto.potato_ground', 20.3, 17.0, 0, { y: BANCA }); obj('b11c', 'objeto.carrots_ground', 20.75, 17.0, 0, { y: BANCA }); obj('b11r', 'objeto.carrots_groundrotten', 20.75, 17.0, 0, { y: BANCA });
 [[20.0, 16.85], [20.18, 17.1], [20.36, 16.9], [20.54, 17.12], [20.72, 16.88]].forEach(([x, z], n) => obj('b13w' + n, 'objeto.wire', x, z, n * 37, { y: BANCA }));
@@ -49,6 +49,8 @@ const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z:
 const W = (i, j, y = 0) => new THREE.Vector3(X0 + .5 + i, y, Z0 + .5 + j);   // ladrilho → mundo (igual ao cena.js)
 const UID = Object.fromEntries(MAPA.C.G.children.filter(o => o.userData.uid).map(o => [o.userData.uid, o]));
 window.__ep57 = { UID, MAPA };   // conferência no navegador
+// itens do mapa apoiados onde a sonda não mede (conferido no quadro, autorrevisão 18/12): machadinha no toco (vegetação) e rifle na emenda dos 2 ladrilhos do banco de tora
+['l18', 'l21'].forEach(u => { if (UID[u]) UID[u].userData.semApoio = true; });
 // bancada em 3D (R9: móvel 3D; mesmo modelo de caixas com o desenho do jogo que o cena.js usa com take, assets/tiles/moveis3d.json):
 // o desenho plano escondia o que fica em cima dela
 { const d = await ler('./assets/tiles/moveis3d.json'), it = d.itens['carpentry_01_24'], m = d.modelos[it.m];
@@ -62,6 +64,7 @@ window.__ep57 = { UID, MAPA };   // conferência no navegador
   const b3 = new THREE.Group().add(g); b3.position.set(X0 + 21, 0, Z0 + 17.5); scene.add(b3);
   UID.l5.visible = false; UID.l5.userData.fora = true;
   b3.updateMatrixWorld(true); BANCA = new THREE.Box3().setFromObject(b3).max.y;
+  b3.userData.tile = 'carpentry_01_24'; b3.userData.h = BANCA;   // a sonda de apoio (ep3d.js objetos) mede os itens da bancada contra o tampo
   CENA.objetos.filter(o => /^b\d/.test(o.uid)).forEach(o => o.y = BANCA);
   window.__ep57.banca = b3; }
 // tamanho do jogo (cena.js) e base no apoio (chão = 0, bancada = BANCA): min.y da caixa na superfície
@@ -135,19 +138,25 @@ const noite = () => { hemi.intensity *= .55; sun.intensity *= .5; };   // noite 
 const LACO = W(8.0, 21.4), LAMP1 = W(8.55, 21.0), JUNTO1 = W(7.15, 21.2);
 const CAIXA = W(10.4, 10.4), GRAV = W(11.7, 9.9), JCAIXA = W(9.55, 10.45), JGRAV = W(11.7, 9.1);
 const GAI = W(12.5, 11.7), JGAI = W(11.65, 11.75), GAI2 = W(13.6, 10.9);
-const LACO2 = W(8.9, 12.3), JLACO2 = W(8.1, 12.3), ESPIA = W(7.5, 11.4);
+const LACO2 = W(8.9, 12.3), JLACO2 = W(8.1, 12.3), ESPIA = W(8.6, 13.6);   // T7: ele espia do lado da câmera, o Laço e o coelho acima dele no quadro (autorrevisão 18/12)
 const RATOEIRA = W(17.2, 21.35), JRAT = W(16.45, 21.3), RECUA = W(15.8, 20.7);
 const BANC = W(20.5, 17.0), JBANC = W(20.5, 16.3), FOGO_P = W(18.2, 21.25);
-const ARVORE_GUAX = W(8.0, 8.4);
+const ARVORE_GUAX = W(12.2, 11.0);   // atrás dos Gravetos, no clarão do lampião e abaixo do título (autorrevisão 18/12: no alto e escuro)
+const COELHO_LACO = W(9.5, 11.7);   // T7: coelho de lado para a câmera, olhando o Laço
+// lampião na mão: a luz sai do lampião, um passo à frente dele (no corpo estourava o personagem)
+const lampMao = (alvo, k = .6, a = .45) => { const p = new THREE.Vector3(); (MAO.lamp && MAO.lamp.visible ? MAO.lamp : H.g).getWorldPosition(p); const dx = alvo.x - p.x, dz = alvo.z - p.z, d = Math.hypot(dx, dz) || 1;
+  lampiao({ x: p.x + dx / d * a, z: p.z + dz / d * a }, k, Math.max(.45, Math.min(p.y, .8))); };
 
 const TOMADAS = [
-  // T0 gancho: 22 h, clareira do Laço, lampião no chão; a câmera desce das copas até a cenoura, que some em "some"; ele dá de ombros
-  (lf, f, len, c) => { const w = x => na(0, x, len), some = w('no Laço');   // some depois que a câmera chega (R11: 1,5 s aberto antes)
-    hora(22); noite(); lampiao(LAMP1); so('p1laco', 'p1cen', 'p1lamp');
-    const cen = UID.p1cen, k = clamp((lf - some) / 8); if (cen) { cen.visible = k < 1; cen.scale.setScalar(cen.userData.s0 * (1 - .9 * sm(k))); } if (lf >= some && lf < some + 14) puff(LACO.x, .1, LACO.z, lf - some, { n: 6, seed: 3, life: 14, size: .06, rise: .2, color: '#8a7a5a', op: .5 });
-    atua(lf, f, len, JUNTO1, giro(face(JUNTO1.x, JUNTO1.z, LACO.x, LACO.z), CAMV, (lf - some - 4) / 12), [[some + 4, 's_emoteshrug']]);
-    voo(c, lf, [[0, entre(JUNTO1, LACO), 16], [45, entre(JUNTO1, LACO), 13], [some - 8, entre(JUNTO1, LACO, .7), 5.6, 1, 'p1laco'], [len, entre(JUNTO1, LACO, .6), 6.0, 1, 'p1laco']]);
-    aponta(lf, [40, 'p1cen'], [some + 10, null]); },
+  // T0 gancho: 22 h, clareira do Laço, lampião no chão; a câmera desce das copas até a cenoura (fixa e legível, com seta); em "sete" corta para o plano
+  // médio uma hora depois: o Laço já sem a cenoura e ele dá de ombros (autorrevisão 18/12: a cenoura encolhia dentro do plano; objeto muda de estado no corte)
+  (lf, f, len, c) => { const w = x => na(0, x, len), corte = w('sete') - 2, antes = lf < corte;
+    hora(antes ? 22 : 23); noite(); lampiao(LAMP1); so('p1laco', 'p1lamp', ...(antes ? ['p1cen'] : []));
+    const olha = face(JUNTO1.x, JUNTO1.z, LACO.x, LACO.z);
+    atua(lf, f, len, JUNTO1, antes ? olha : giro(olha, CAMV, (lf - corte - 2) / 12), antes ? [] : [[corte + 2, 's_emoteshrug']]);
+    if (antes) voo(c, lf, [[0, entre(JUNTO1, LACO), 16], [40, entre(JUNTO1, LACO), 13], [corte - 6, LACO, 2.5, 1, 'p1laco'], [corte, LACO, 2.4, 1, 'p1laco']]);
+    else voo(c, lf, [[corte, entre(JUNTO1, LACO, .6), 4.4, 1, 'p1laco'], [len, entre(JUNTO1, LACO, .6), 4.8, 1, 'p1laco']]);
+    aponta(lf, [40, 'p1cen'], [corte, null]); },
   // T1 a pergunta (sorteio por hora só no modal): o mesmo laço de cima; 22 h → 2 h (a lua cruza: sombra gira); camundongo passa ao fundo; dá de ombros em "o que guarda"
   (lf, f, len, c) => { const w = x => na(1, x, len); hora(lerp(22, 26, lf / len)); noite(); lampiao(LAMP1); so('p1laco', 'p1lamp');
     andaBicho(CAMUND, [W(5.2, 20.0), W(6.6, 19.6), W(9.6, 19.5)], lf - 10, .55, 'mouse_walk', Math.PI / 2);
@@ -155,9 +164,10 @@ const TOMADAS = [
     voo(c, lf, [[0, entre(JUNTO1, LACO), 5.2], [len, entre(JUNTO1, LACO, .4), 6.4]]); aponta(lf, [w('armadilha'), 'p1laco'], [w('guarda') + 10, null]); },
   // T2 caixa e gravetos: 2 h 30, mata fechada; chega andando com o lampião na mão, agacha na Caixa; guaxinim espia atrás da árvore
   (lf, f, len, c) => { const w = x => na(2, x, len), chega = Math.round(len * .38); hora(26.5); noite(); so('p2cx', 'p2cxc', 'p2gr');
-    poeBicho(GUAX, ARVORE_GUAX, Math.PI * .3, 'raccoon_idle', f);
-    const q = anda([W(7.2, 12.4), JCAIXA], lf, chega); lampiao({ x: q.x + .15, z: q.z + .2 }, 1, 1.0);
+    poeBicho(GUAX, ARVORE_GUAX, face(ARVORE_GUAX.x, ARVORE_GUAX.z, JCAIXA.x, JCAIXA.z), 'raccoon_idle', f);
+    const q = anda([W(7.2, 12.4), JCAIXA], lf, chega);
     if (!q.parou) ele(q, q.ry, 's_walk', lf, { mao: 'lamp' }); else atua(lf - chega, f, len, JCAIXA, face(JCAIXA.x, JCAIXA.z, CAIXA.x, CAIXA.z), [[0, 's_forage', true, len]], { mao: 'lamp' });
+    lampMao(CAIXA, .8);
     voo(c, lf, [[0, entre(CAIXA, GRAV), 7.2], [len, entre(JCAIXA, entre(CAIXA, GRAV), .7), 6.0, 1, 'p2gr']]); aponta(lf, [w('Caixa'), 'p2cx'], [w('Gravetos'), 'p2gr'], [w('perdem'), null]); },
   // T3 a ratoeira campeã, mas só rato (T3 + T4 da v2): 3 h, acampamento no clarão da fogueira; repõe o queijo, joinha em "campeã"; em "rato" o rato branco já come e o camundongo chega
   (lf, f, len, c) => { const w = x => na(3, x, len), ate = w('campeã') - 4, rat = w('rato') - 4; hora(27); noite(); fogueira(f); so('p3rt', 'p3qj', 'p3lx', 'p3pan', 'p3ga');
@@ -165,36 +175,37 @@ const TOMADAS = [
     mexe(lf, f, len, JRAT, RATOEIRA, ate, [[ate + 10, 's_thumbsup']], { mao: lf < ate ? 'queijo' : null });
     voo(c, lf, [[0, entre(RATOEIRA, FOG, .5), 7.0], [ate, entre(JRAT, RATOEIRA, .5), 4.8, 1, 'p3rt'], [len, entre(JRAT, RATOEIRA, .6), 4.4, 1, 'p3rt']]); aponta(lf, [w('Ratoeira'), 'p3rt'], [rat, null]); },
   // T4 a gaiola: 3 h 30, mata fechada, lampião na mão; confere a gaiola vazia (forrageia) e dá de ombros em "mais da metade"; coelho ao longe
-  (lf, f, len, c) => { const w = x => na(4, x, len), ate = w('mais da') - 6; hora(27.5); noite(); so('p2ga', 'p2cx', 'p2gr'); lampiao({ x: JGAI.x + .1, z: JGAI.z + .2 }, 1, 1.0);
+  (lf, f, len, c) => { const w = x => na(4, x, len), ate = w('mais da') - 6; hora(27.5); noite(); so('p2ga');   // só a Gaiola (decupagem): a Caixa ao fundo parecia flutuar sobre ele
     poeBicho(COELHO, W(13.7, 10.3), -Math.PI * .25, 'rabbit_idle', f);
-    atua(lf, f, len, JGAI, giro(face(JGAI.x, JGAI.z, GAI.x, GAI.z), CAMV, (lf - ate) / 12), [[0, 's_forage', true, ate + 6], [ate + 8, 's_emoteshrug']], { mao: 'lamp' });
+    atua(lf, f, len, JGAI, giro(face(JGAI.x, JGAI.z, GAI.x, GAI.z), CAMV, (lf - ate) / 12), [[0, 's_forage', true, ate + 6], [ate + 8, 's_emoteshrug']], { mao: 'lamp' }); lampMao(GAI, .35, .8);
     voo(c, lf, [[0, entre(JGAI, W(11.5, 12.3), .5), 6.2], [w('Gaiola'), entre(JGAI, GAI, .5), 5.0, 1, 'p2ga'], [len, entre(JGAI, GAI, .45), 5.0, 1, 'p2ga']]); aponta(lf, [w('Gaiola'), 'p2ga'], [w('ainda'), null]); },
   // T5 a isca envelhece (dias depois): 5 h 30, primeira luz e névoa; tira a alface podre da gaiola e torce o nariz
   (lf, f, len, c) => { const w = x => na(5, x, len), ate = w('velha') - 4; hora(30.6); neblina(f, .16, { at: [GAI.x, 1, GAI.z], raio: 420 }); so('p2ga', 'p2gal');
     mexe(lf, f, len, JGAI, GAI, ate, [[ate + 6, 's_emotesmellbad']]);
-    voo(c, lf, [[0, GAI, 3.4, 1, 'p2ga'], [ate, entre(JGAI, GAI, .5), 3.8, 1, 'p2ga'], [len, entre(JGAI, GAI, .4), 4.4, 1, 'p2ga']]); aponta(lf, [w('isca'), 'p2gal'], [ate + 6, null]); },
+    voo(c, lf, [[0, GAI, 2.4, 1, 'p2gal'], [ate, entre(JGAI, GAI, .6), 2.8, 1, 'p2gal'], [len, entre(JGAI, GAI, .4), 3.8, 1, 'p2ga']]); aponta(lf, [w('isca'), 'p2gal'], [ate + 6, null]); },
   // T6 as que nunca estragam: 6 h, sol nascendo dourado, bancada do acampamento; separa as três e faz joinha
   (lf, f, len, c) => { const w = x => na(6, x, len), ate = w('não'); hora(31.4); fogueira(f, .5); so('b8c', 'b8a', 'b8m', 'p3pan');
     atua(lf, f, len, JBANC, giro(0, CAMV, (lf - ate) / 12), [[0, 's_packbox', true, ate + 4], [ate + 6, 's_thumbsup']], { mao: lf < ate ? 'cereal' : null });
-    voo(c, lf, [[0, W(20.3, 17), 3.4, 1, 'b8c'], [w('manteiga'), W(20.6, 17), 3.4, 1, 'b8m'], [len, entre(JBANC, BANC, .5), 4.2, 1, 'b8m']]);
+    voo(c, lf, [[0, W(20.3, 17), 2.4, 1, 'b8c'], [w('manteiga'), W(20.6, 17), 2.4, 1, 'b8m'], [len, entre(JBANC, BANC, .5), 3.6, 1, 'b8m']]);
     aponta(lf, [w('Cereal'), 'b8c'], [w('amendoim'), 'b8a'], [w('manteiga'), 'b8m'], [w('não'), null]); },
   // T7 VIRADA: 6 h 30, raios na névoa da mata; ele espia de longe; o coelho cheira o cereal do Laço e vai embora; o guaxinim passa reto
   (lf, f, len, c) => { const w = x => na(7, x, len), rec = w('recusam'); hora(31.6); neblina(f, .1, { at: [LACO2.x, 1, LACO2.z], raio: 420 }); so('p2la', 'p2lac');
-    if (lf < rec) poeBicho(COELHO, W(9.3, 12.75), Math.PI * 1.25, 'rabbit_idle', f); else andaBicho(COELHO, [W(9.3, 12.75), W(8.4, 13.6), W(6.2, 14.6)], lf - rec, 1.1, 'rabbit_walk');
+    const ry0 = face(COELHO_LACO.x, COELHO_LACO.z, LACO2.x, LACO2.z);   // de lado: cheira o cereal e vai embora virando aos poucos (sem giro num quadro)
+    if (lf < rec) poeBicho(COELHO, COELHO_LACO, ry0, 'rabbit_idle', f); else { const q = rota([[COELHO_LACO.x, COELHO_LACO.z], [W(10.2, 11.3).x, W(10.2, 11.3).z], [W(12.2, 9.6).x, W(12.2, 9.6).z]], (lf - rec) / 30, 1.1); poeBicho(COELHO, q, giro(ry0, q.ry, (lf - rec) / 10), q.fim ? 'rabbit_idle' : 'rabbit_walk', lf - rec); }
     andaBicho(GUAX, [W(6.8, 10.2), W(9.6, 10.6), W(12.5, 10.1)], lf - 6, .9, 'raccoon_walk');
     atua(lf, f, len, ESPIA, giro(face(ESPIA.x, ESPIA.z, LACO2.x, LACO2.z), CAMV, (lf - rec - 4) / 12), [[rec + 6, 's_emoteno']]);
-    voo(c, lf, [[0, entre(ESPIA, LACO2, .5), 6.0, 1], [w('coelho'), entre(ESPIA, LACO2, .6), 5.0, 1], [len, entre(ESPIA, W(9.3, 12.75), .65), 5.4, 1]]); aponta(lf, [w('coelho'), 'p2lac'], [rec, null]); },   // ele inteiro no quadro (v2 cortava a cabeça)
+    voo(c, lf, [[0, entre(ESPIA, LACO2, .5), 5.0, 1], [w('coelho'), entre(ESPIA, COELHO_LACO, .45), 4.0, 1], [len, entre(ESPIA, COELHO_LACO, .45), 4.2, 1]]); aponta(lf, [w('coelho'), 'p2lac'], [rec, null]); },   // ele inteiro no quadro (v2 cortava a cabeça)
   // T8 a batata: 7 h, o mesmo Laço; agacha, tira o cereal (fica ao lado) e põe a batata
   (lf, f, len, c) => { const w = x => na(8, x, len), troca = Math.round(len * .45); hora(32); so('p2la', lf < troca ? 'p2lac' : 'p2lab', 'p2lac2');
     if (UID.p2lac2) UID.p2lac2.visible = lf >= troca;
     mexe(lf, f, len, JLACO2, LACO2, w('vinte') + 4, [[w('vinte') + 10, 's_emoteyes']], { mao: lf < troca ? 'cereal' : lf < w('vinte') ? 'batata' : null });
     if (lf >= troca && UID.p2lab) UID.p2lab.visible = lf >= w('batata');
-    voo(c, lf, [[0, entre(JLACO2, LACO2, .5), 4.6], [len * .5, LACO2, 3.2, 1, 'p2la'], [len, entre(JLACO2, LACO2, .5), 3.8, 1, 'p2la']]); aponta(lf, [w('batata'), 'p2lab'], [w('vinte') + 10, null]); },
+    voo(c, lf, [[0, entre(JLACO2, LACO2, .5), 4.6], [len * .5, LACO2, 3.2, 1, 'p2la'], [len, entre(JLACO2, LACO2, .5), 6.0, 1, 'p2la']]); aponta(lf, [w('batata'), 'p2lab'], [w('vinte') + 10, null]); },   // fim mais alto (6,0): ele em pé encostava no título (autorrevisão 18/12)
   // T9 batata × cenoura: 7 h 30, bancada; nega para a cenoura (que apodrece no tampo) e confirma a batata
   (lf, f, len, c) => { const w = x => na(9, x, len), pod = w('mas dura'); hora(32.5); fogueira(f, .4); so('b11b', lf < pod ? 'b11c' : 'b11r', 'p3pan');
     if (lf >= pod && lf < pod + 12) puff(W(20.75, 17).x, BANCA + .05, W(20.75, 17).z, lf - pod, { n: 5, seed: 8, life: 12, size: .05, rise: .15, color: '#5a6a3a', op: .5 });
     atua(lf, f, len, JBANC, CAMV, [[w('cenoura') - 6, 's_emoteno'], [w('muito'), 's_emoteyes']], { mao: lf < pod ? 'cenoura' : null });
-    voo(c, lf, [[0, entre(JBANC, BANC, .7), 3.6, 1, 'b11b'], [len, entre(JBANC, BANC, .6), 4.0, 1, 'b11b']]); aponta(lf, [w('cenoura'), lf < pod ? 'b11c' : 'b11r'], [pod, 'b11b'], [w('muito') + 10, null]); },
+    voo(c, lf, [[0, entre(JBANC, BANC, .7), 3.0, .4, 'b11b'], [len, entre(JBANC, BANC, .6), 3.8, .4, 'b11b']]);   // empurrão das modais pela metade: a cabeça encostava no título; as pernas ficam atrás da bancada aponta(lf, [w('cenoura'), lf < pod ? 'b11c' : 'b11r'], [pod, 'b11b'], [w('muito') + 10, null]); },
   // T10 o esquilo: 8 h, a Gaiola na mata; esquilo morto dentro (sai morto: arm-vivo), manteiga de amendoim ao lado; joinha
   (lf, f, len, c) => { const w = x => na(10, x, len), ate = w('São') + 4; hora(33); so('p2ga', 'p2gaq', 'p2pb');
     const q = anda([W(10.2, 13.6), JGAI], lf, 26); if (!q.parou) ele(q, q.ry, 's_walk', lf); else mexe(lf - 26, f, len, JGAI, GAI, ate - 26, [[ate - 20, 's_thumbsup']]);

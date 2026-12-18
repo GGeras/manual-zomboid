@@ -18,6 +18,10 @@ import { execFileSync } from 'node:child_process';
 const ep = process.argv[2]; if (!ep) { console.error('uso: node pipeline/inspect.mjs NN'); process.exit(1); }
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); process.chdir(root);   // fileURLToPath: funciona no Windows (PC com a placa)
 const man = JSON.parse(fs.readFileSync(`ep${ep}.ep.json`, 'utf8'));
+// abertura padrão ("Noite na mata", aberturaFogueira, mesmo take em todo vídeo, cena em x/z 900 de animacoes.js): os OFF s iniciais são dela, não do episódio,
+// e ficam fora das conferências de cena (personagem, objetos, direção dos sprites); o OFF vem do cfg (1,3 nos episódios antigos)
+const cfg = fs.readFileSync(`ep${ep}.cfg.js`, 'utf8'), OFF = +((cfg.match(/\bOFF:\s*([\d.]+)/) || [])[1] || 1.3);
+const ABERT = /aberturaFogueira/.test(fs.existsSync(`ep${ep}.js`) ? fs.readFileSync(`ep${ep}.js`, 'utf8') : '') ? OFF : 0;
 const out = `out/Video ${ep} - ${man.nome}/inspecao`; fs.mkdirSync(out, { recursive: true });
 const STEP = 10 / 30;                      // sonda a cada 10 frames
 const LIMIT = +(process.argv[3] || 0);       // opcional: inspeciona só até esse segundo (teste)
@@ -30,7 +34,7 @@ const MARGEM = 40;
 const TXT = process.platform !== 'win32';   // ffmpeg do Windows sem fontconfig cai no drawtext: lá as folhas saem sem os rótulos de tempo                          // nenhum elemento importante encosta na borda da tela (respiro mínimo)
 const BOXES = '.ui,.panel,.tw,.chip,.stamp,.pzitem,.card,.mb,.big,.bm,.bml,.moodle,.mtag,.ver';   // elementos que entram na conferência de harmonia
 const IMPORTANT = '.chip,.panel,.bar,.bartag,.stamp,.big,.pct,.pzitem';
-const TEXT = '.t1,.t2,.chip,.panel,.bartag,.stamp,.big,.pct,.mtag,.pzitem,.ins,.ver';   // .ins = elemento de tela simulada que conta para o ritmo
+const TEXT = '.t1,.t2,.chip,.panel,.bartag,.stamp,.big,.pct,.mtag,.pzitem,.ins,.ver,[id^="mk"],[id^="mq"]';   // .ins = elemento de tela simulada que conta para o ritmo; [id^=mk]/[id^=mq] = modais do kit H.modal (Q.bloco, Q.ficha, Q.receita: sem classe)
 
 const browser = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: process.env.PZ_GPU ? ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] : ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
@@ -42,7 +46,7 @@ const dur = LIMIT || await page.evaluate(() => window.__DUR || 40);
 
 const warn = []; const add = (t, msg) => warn.push([t, msg]);
 // regra 4.4: direção dos sprites (móvel virado/solto, cortina ou tábua no lado errado da janela) — conferido na montagem das cenas
-for (const m of await page.evaluate(() => window.__ORIENT ? window.__ORIENT() : [])) add(0, 'DIREÇÃO DO SPRITE: ' + m);
+for (const m of await page.evaluate(() => window.__ORIENT ? window.__ORIENT() : [])) if (!(ABERT && /^cena \(900\.5,900\.5\)/.test(m))) add(0, 'DIREÇÃO DO SPRITE: ' + m);
 const PROBE = [];
 let lastNew = 0, prevIds = new Set(), prevCut = -1, prevH = new Set();
 let prevO = new Set(); const vistoO = new Set(), OBJ = [];   // objetos: só o parado (mesma posição em 2 sondagens), um aviso por objeto e lugar
@@ -67,7 +71,7 @@ for (let t = 0; t < dur; t += STEP) {
     // regra da revisão 2026-11-20: modal nunca cobre o personagem (2 dos 3 pontos do corpo dentro de uma caixa de texto/tela simulada)
     res.cover = []; const S = res.p && res.p.S;
     if (S) { const pts = S.scr.map(([x, y]) => [x * 1080, y * 1920]);
-      [...document.querySelectorAll('.ui,.aw,.tw,.chip,.pzitem,.mb,.moodle,.stamp,.big,.ins,.panel')].filter(vis).forEach(e => { const b = e.getBoundingClientRect(); if (b.width > 1000 && b.height > 1500) return;
+      [...document.querySelectorAll('.ui,.aw,.tw,.chip,.pzitem,.mb,.moodle,.stamp,.big,.ins,.panel,[id^="mk"],[id^="mq"]')].filter(e => !/^mk[a-z]/.test(e.id)).filter(vis).forEach(e => { const b = e.getBoundingClientRect(); if (b.width > 1000 && b.height > 1500) return;
         if (!parado(e)) return; const den = ([x, y]) => x > b.left && x < b.right && y > b.top && y < b.bottom;
         const n = pts.slice(0, 3).filter(den).length; if (n >= 2 || (pts[3] && den(pts[3]))) res.cover.push((e.innerText || e.className).trim().slice(0, 28)); }); }   // 2 pontos do corpo OU o topo da cabeça
     // regra da revisão 2026-11-20 (EP14/15): texto NUNCA vaza da caixa; rótulo de item/cartão/chip sem quebra de linha (padroniza o tamanho)
@@ -106,7 +110,7 @@ for (let t = 0; t < dur; t += STEP) {
   const nowH = new Set(); H2.forEach(([k, lab]) => new Set(r[k]).forEach(m => { const key = lab + m; nowH.add(key); if (prevH.has(key)) add(t, key); })); prevH = nowH;
   const p = r.p && r.p.S;
   if (p) PROBE.push({ t: +t.toFixed(2), scr: p.scr.map(q => [Math.round(q[0] * 1080), Math.round(q[1] * 1920)]), piso: p.piso, assento: p.assento });   // depuração: posição do personagem na tela
-  if (p && t > 1.35) { const c = p.scr[1]; if (c[0] < .04 || c[0] > .96 || c[1] < .2 || c[1] > .98) add(t, 'PERSONAGEM FORA DO QUADRO');
+  if (p && t > Math.max(1.35, ABERT)) { const c = p.scr[1]; if (c[0] < .04 || c[0] > .96 || c[1] < .2 || c[1] > .98) add(t, 'PERSONAGEM FORA DO QUADRO');
     if (p.hid >= 2) add(t, 'PERSONAGEM ESCONDIDO atrás de algo (' + p.hid + '/3 pontos)');
     (p.atravessa || []).forEach(n => add(t, 'PERSONAGEM ATRAVESSANDO MÓVEL: ' + n + ' (regra 4.6)'));
     // regra 4.3: o corpo inteiro fica ACIMA da descrição/@canal do app (pés estimados pelo tamanho do tronco na tela)
@@ -119,7 +123,7 @@ for (let t = 0; t < dur; t += STEP) {
     else if (p.feet != null && p.feet + p.y < -.05) add(t, 'PERSONAGEM AFUNDANDO NO CHÃO (pés ' + (p.feet + p.y).toFixed(2) + ' abaixo do piso)');   // medida absoluta: o que o espectador vê
     [...new Set(r.cover)].forEach(m => add(t, 'MODAL COBRINDO O PERSONAGEM: ' + m)); }
   // qualidade-de-take 2: objeto apoiado na superfície (nem dentro do piso/móvel, nem no ar). Tolerância: 2 cm para dentro, 3 cm para cima.
-  { const nowO = new Set(); (r.p && r.p.O || []).forEach(o => { const key = o.n + '@' + o.pos.join(','); nowO.add(key); if (!prevO.has(key) || vistoO.has(key)) return;
+  if (t >= ABERT) { const nowO = new Set(); (r.p && r.p.O || []).forEach(o => { const key = o.n + '@' + o.pos.join(','); nowO.add(key); if (!prevO.has(key) || vistoO.has(key)) return;
       const cm = Math.round(Math.abs(o.d) * 100), onde = o.em === 'piso' ? 'no piso' : 'no móvel ' + o.em; let msg = null;
       if (o.d < -.02) msg = 'OBJETO AFUNDANDO: ' + o.n + ' (' + cm + ' cm dentro, ' + onde + ' — qualidade-de-take 2)';
       else if (o.d > .03 && !o.sobMovel) msg = 'OBJETO FLUTUANDO: ' + o.n + ' (' + cm + ' cm acima, ' + onde + ' — qualidade-de-take 2)';
@@ -130,7 +134,6 @@ for (let t = 0; t < dur; t += STEP) {
 if (errs.length) lines.unshift('ERROS NA PÁGINA:', ...errs.map(e => '  ' + e), '');
 
 // folha de conferência: quadros seguidos (sem HUD) em volta de cada som do jogo (cada som = uma ação)
-const OFF = 1.3, cfg = fs.readFileSync(`ep${ep}.cfg.js`, 'utf8');
 const T = JSON.parse(cfg.match(/T: (\[[^\]]*\])/)[1]); const F = T.map(x => Math.round((x + OFF) * 30)); const C = i => F[i] - 3;
 const when = w => typeof w === 'number' ? w : ((w.c != null ? C(w.c) : F[w.f]) / 30 + (w.dt || 0));
 const acts = [...new Set((man.sfx || []).filter(e => !(e[3] && e[3].ate)).map(e => +when(e[1]).toFixed(2)))].sort((a, b) => a - b)
