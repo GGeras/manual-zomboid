@@ -29,6 +29,9 @@ C.G.children.filter(o => o.userData.tile === 'furniture_seating_indoor_02_45').f
 // canto 3: oficina no cômodo ao lado (quarto da casa): bancada 3D do jogo encostada na parede do lado da câmera
 const BANC = C.obj('furniture_tables_high_01_12', 4, 11.6, { m3d: true });
 const topo = m => (m && m.userData && m.userData.h) || .675;
+// regra nova (18/12): porta no caminho entra aberta com o desenho aberto do jogo. T4 sai pela porta da sala (W, j 6): fechada _4 → aberta _6 (moveis.js "ab")
+const PORTA_F = C.G.children.filter(o => o.userData.tile === 'fixtures_doors_01_4'), PORTA_A = C.parede('W', 'fixtures_doors_01_6', 0, 6, { off: .02 });
+const porta = aberta => { PORTA_F.forEach(o => { o.visible = !aberta; }); if (PORTA_A) PORTA_A.visible = aberta; };
 
 // ---------- itens do jogo (malha + textura do jogo), assentados pela base ----------
 const OBJ = {};
@@ -151,7 +154,7 @@ const TOMADAS = [
     corre(RATO, K(6.2, 7.4), K(3.2, 7.3), lf, len * .3, len * .3 + 60);
     camOn(c, MESA_V.x, MESA_V.z, 4.6, .58); pesAcimaModais(H.g); },
   // T4 varanda, 19 h, chuva: com a jaqueta, sai pela porta e anda até a van-biblioteca; lê na porta lateral; guaxinim embaixo da van
-  (lf, f, len, c) => { amb(0, { chuva: 1 }); mostra(); VAN.visible = true; VAN.position.set(VANP.x, 0, VANP.z); VAN.rotation.y = Math.PI / 2;
+  (lf, f, len, c) => { amb(0, { chuva: 1 }); mostra(); porta(true); VAN.visible = true; VAN.position.set(VANP.x, 0, VANP.z); VAN.rotation.y = Math.PI / 2;
     if (VAN.userData.lm) VAN.userData.lm.emissiveIntensity = 1.2;
     const a = anda(lf, 8, [[PORTA.x, PORTA.z], [VAN_LADO.x, VAN_LADO.z]], H2), lendo = a.fim && lf > 8;
     ator(H2, a.p, lendo ? Math.PI * .35 : a.ry, lendo ? ['s_read', f * .64, true] : ['s_walk', lf * .8, true], { livro: lendo });
@@ -203,5 +206,5 @@ const TOMADAS = [
     voo(c, lf, [[0, entre(VARANDA, VANP, .3), 6.0, 1], [w('Manda') + 20, entre(VARANDA, VANP, .3), 6.4, 1], [len, entre(FORA, CASA_ALTO, .4), 15]]); },
 ];
 run(TOMADAS.map(fn => (lf, f, len, c) => { clarao(0); Z.forEach(z => { z.g.visible = false; }); S.bat.visible = false; S.hammer.visible = false; S.posClip = null; C.show?.();
-  if (!H) return; if (VAN) VAN.visible = false; [RATO, GUAX].forEach(g => { if (g) g.visible = false; }); SETA(null, 0); rain(0, 0, f, 0);
+  porta(false); if (!H) return; if (VAN) VAN.visible = false; [RATO, GUAX].forEach(g => { if (g) g.visible = false; }); SETA(null, 0); rain(0, 0, f, 0);
   fn(lf, f, len, c); LM.update(f); }));

@@ -355,6 +355,8 @@ Pelos portões de `canal/qualidade-de-take.md` §6 (quadros-chave pelo `__seek`,
 | T1 | 3 · animal / R10 | o rato corria atrás da modal (invisível): agora corre no chão ao lado dele, de lado, acima da faixa das modais |
 | T1 | 5 · modal / ritmo | células na ordem da fala: "30% LIDO" em "sua XP", "=" em "igual", "SEM LIVRO" em "nunca" (antes as duas juntas e 2,9 s sem nada novo) |
 | T2, T3, T7, T8 | 2 · R9 | cadeira da mesa de estudo = modelo 3D do jogo (`furniture_seating_indoor_01_56`, m3d); o sprite cobria as pernas |
+| T4 | 2 · porta no caminho (regra nova 18/12) | ele sai pela porta da sala: a porta entra aberta com o desenho aberto do jogo (`fixtures_doors_01_6`); antes ficava fechada |
+| todas | regras novas 18/12 (PR #351) | sol baixo: câmera isométrica de lado, ninguém anda contra o sol (T11, T12) · bicho de fundo: guaxinim parado (T4) e andando com destino (T12), rato só correndo com trajeto · cabeçalho do bloco entra ≤ 4 quadros antes do 1º elemento em todas as modais (`b()` do cfg) |
 | T5 | som | `lightswitch` na palavra "Lanterna" (3,35 s; antes 2,6 s, antes da lanterna acender) |
 | T7/T8 | 5 · modal / ritmo | "COM 30% · MENOS DE ×1" entra em "trinta" (antes em "abaixo": 3,9 s sem nada novo) |
 | T10 | 2 · R9 / R10 / R11 | as estantes da variação (`_19`, `_44`) viram 3D; os 5 volumes ficam em pé, lombada para a câmera, em fila em cima da estante baixa (deitados liam como um livro só); câmera em plano médio com ele e a fila no meio do quadro, fora dos botões do app |
