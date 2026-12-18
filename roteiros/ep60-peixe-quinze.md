@@ -112,7 +112,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 ### T3 · no nível zero, só peixe leve
 | campo | decisão | motivo |
 |---|---|---|
-| fala | No nível zero de Pesca, o maior peixe que pode morder pesa um quilo e quatrocentos. | por que o começo dá pouco |
+| fala | No nível zero, o maior peixe que morde pesa um quilo e quatrocentos. | por que o começo dá pouco |
 | lugar | ponto 1: ponta do píer, boia na água | a mordida é na boia |
 | luz | 17 h 40; sol baixo; laranja; reflexo na água | continuidade |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
@@ -284,7 +284,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 
 [curioso] Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze.
 
-[calmo] Na Pesca, a XP vem do tamanho: dois por centímetro. Lixo pescado? Um só. No nível zero de Pesca, o maior peixe que pode morder pesa um quilo e quatrocentos. E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno.
+[calmo] Na Pesca, a XP vem do tamanho: dois por centímetro. Lixo pescado? Um só. No nível zero, o maior peixe que morde pesa um quilo e quatrocentos. E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno.
 
 [sério] Mas o que corta os sessenta para quinze é outra coisa. Sem bônus de Pesca na criação do personagem, toda XP de Pesca vale só um quarto. O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes. Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais.
 
@@ -332,7 +332,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 - **Margem** volta para antes do re-gancho (T4): é mais um "porquê" que prepara a virada; a virada (×¼) cai em ~34 s de ~62 s, depois do meio.
 - **Nível 3 + dezenas** viraram uma fala (T7); a barra de 525 virou célula do mesmo modal.
 - **Laço 2 (TV)** virou uma tomada só (T9): "atalho sem vara" + Life and Living + 17 falas; saiu "valem mais que um monte de peixes" (repetia a conta) e a saída da praia com o lampião.
-- Fecho e pergunta mais curtos (T10–T11).
+- Fecho e pergunta mais curtos (T10–T11); T3 sem "de Pesca" e "pode" (a prévia 2 deu 65,1 s).
 
 ## Trocas de número (18/12, regra 1: número só se estiver em `info-validada/`)
 - Ficam: 60 (`xp-pesca`), ×0,25 / ×1 e 12,5 (`xp-bonus-inicial`, `xp-life-and-living`), 525 (está em `xp-life-and-living`), 15 (60 × 0,25, aplicação direta da tabela).
