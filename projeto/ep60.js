@@ -162,59 +162,41 @@ const TOMADAS = [
     if (k > 0) { const a = new THREE.Vector3(lerp(PE.x, LONGE.x, sm(k)), 0, lerp(PE.z, LONGE.z, sm(k))); boiaEm(a, f); if (k < 1) BOIA.position.y += Math.sin(Math.PI * k) * 1.4;
       const pt = vara(); if (pt) linha(pt, BOIA.position, .15); if (k >= 1) aneis(LONGE, f, tl + 38); } else vara();
     voo(c, lf, [[0, MEIO(.4), 11], [len, MEIO(.5), 12.5]]); },
-  // T4 peixe curto — fisgou um pequeno: tira (s_fishpickup) e dá de ombros (s_emoteshrug); o grande no píer ao lado
-  (lf, f, len, c) => { hora(17.85, 18, lf, len); const n = PZ.clipLen('s_fishpickup'), q = lf * .8, te = n / .8 - 4;
-    if (lf < te) { ele(PE, giro(para(PE, LONGE), CAMV, lf / 16), 's_fishpickup', Math.min(q, n - 1), { loop: false }); if (GILL) GILL.visible = q > n * .45; }
-    else { ele(PE, CAMV, 's_idle', f * .8, { mix: umaVez('s_emoteshrug', lf, te + 4) }); if (GILL) GILL.visible = true; }
-    voo(c, lf, [[0, W(25.9, 28.8), 6.5], [len, W(25.9, 28.8), 5.6]]); },
-  // T5 re-gancho — largou a vara nas tábuas; de frente: "não é isso" (s_emoteno); câmera chega devagar
-  (lf, f, len, c) => { hora(18, 18.15, lf, len); if (VARA_CHAO) VARA_CHAO.visible = true; ele(PE, CAMV, 's_idle', f * .8, { mix: umaVez('s_emoteno', lf, len * .15) });
-    voo(c, lf, [[0, PE, 7.5], [len, PE, 5.4]]); },
+  // T4 margem — corte para a praia, aberto do alto: boia a poucos quadrados da areia (seta vermelha), lampião na areia; tira um pequeno
+  (lf, f, len, c) => { hora(17.85, 18.0, lf, len); const tp = len * .55, n = PZ.clipLen('s_fishpickup');
+    if (lf < tp) { pescar(PRAIA, para(PRAIA, BEIRA), f, lf, { mix: FISGA(lf, tp - 18) }); pesca(f, BEIRA, bate(lf, tp - 18), tp - 18); setaR(BOIA, lf - 10); }
+    else { const q = (lf - tp) * .8; ele(PRAIA, para(PRAIA, BEIRA), 's_fishpickup', Math.min(q, n - 1), { loop: false, mix: q < 8 ? ['s_fishingidle', f * .6, true, 1 - sm(q / 8), 0] : undefined }); if (GILL) GILL.visible = q > n * .45; }
+    acende(LAMP_PRAIA, 1, f); voo(c, lf, [[0, W(14, 28.6), 14], [45, W(14, 28.6), 14], [len, W(13.4, 28.8), 8]]); },
+  // T5 re-gancho — na praia, a vara deitada na areia e o peixe pequeno na mão; vira de frente: "não é isso" (s_emoteno); câmera chega devagar
+  (lf, f, len, c) => { hora(18.0, 18.15, lf, len); if (VARA_AREIA) VARA_AREIA.visible = true; if (GILL) GILL.visible = true;
+    ele(PRAIA, giro(para(PRAIA, BEIRA), CAMV, lf / 14), 's_idle', f * .8, { mix: umaVez('s_emoteno', lf, len * .2) });
+    acende(LAMP_PRAIA, 1, f); voo(c, lf, [[0, W(13.2, 28.8), 7.5], [len, PRAIA, 5.4]]); },
   // T6 VIRADA — acampamento no crepúsculo: chega andando com o peixe (s_walk), para, olha o peixe (s_idle) e reprova em "um quarto"
   (lf, f, len, c) => { hora(18.45, 18.65, lf, len); const tw = 52, k = clamp(lf / tw), p = mid(CAMP_IN, CAMP, k), r = para(CAMP_IN, CAMP);
     if (lf < tw) ele(p, r, 's_walk', lf * 1.0); else ele(CAMP, giro(r, CAMV, (lf - tw) / 14), 's_idle', f * .8, { mix: lf - tw < 8 ? ['s_walk', tw, true, 1 - sm((lf - tw) / 8), 0] : umaVez('s_emotethumbsdown', lf, na(6, 'um quarto', len) - 6) });
-    if (BASS) BASS.visible = true; acende(LAMP_CAMP, .75, f);
+    if (GILL) GILL.visible = true; acende(LAMP_CAMP, .75, f);
     voo(c, lf, [[0, CAMP_ALTO, 13], [tw, CAMP, 7.5], [len, CAMP, 6]]); },
-  // T7 nível 3 — agacha e põe o peixe no cesto (s_lootlow)
-  (lf, f, len, c) => { hora(18.65, 18.8, lf, len); const pc = W(14.95, 18.95), r = para(pc, W(14.55, 19.05)), n = PZ.clipLen('s_lootlow'), q = clamp((lf - 6) * .7, 0, n - 1);
-    ele(pc, r, 's_lootlow', q, { loop: false, mix: lf < 12 ? ['s_idle', f * .8, true, 1 - sm(lf / 12), 0] : undefined }); if (BASS) BASS.visible = q < n * .5; acende(LAMP_CAMP, .85, f);
-    voo(c, lf, [[0, W(15.2, 19.2), 7], [len, W(15.0, 19.2), 6]]); },
-  // T8 dezenas de peixes — do alto: a fileira de peixes cresce para fora do quadro; ele de frente, indeciso (s_emoteundecided)
-  (lf, f, len, c) => { hora(18.8, 18.9, lf, len); ele(CAMP, CAMV, 's_idle', f * .8, { mix: umaVez('s_emoteundecided', lf, na(8, 'dezenas', len) - 4) });
+  // T7 nível 3 e dezenas de peixes — do alto: a fileira de peixes cresce para fora do quadro; ele de frente, indeciso (s_emoteundecided)
+  (lf, f, len, c) => { hora(18.8, 18.9, lf, len); ele(CAMP, CAMV, 's_idle', f * .8, { mix: umaVez('s_emoteundecided', lf, na(7, 'dezenas', len) - 4) });
     fila(Math.min(18, Math.floor(clamp((lf - 4) / (len * .7)) * 18)), W(13.2, 20.4), { x: 1, z: 0 }); acende(LAMP_CAMP, .9, f);
     voo(c, lf, [[0, W(15.6, 20), 9], [len, W(16.2, 20.2), 13]]); },
-  // T9 quatro vezes — tira o peixe do cesto (s_lootlow, de trás para a frente) e faz joinha (s_thumbsup); a fileira encolhe
-  (lf, f, len, c) => { hora(18.9, 19.0, lf, len); const pc = W(14.95, 18.95), n = PZ.clipLen('s_lootlow'), tq = (n - 1) / .9, tj = na(9, 'quatro', len) - 8;
+  // T8 quatro vezes — tira o peixe do cesto (s_lootlow, de trás para a frente) e faz joinha (s_thumbsup); a fileira encolhe
+  (lf, f, len, c) => { hora(18.9, 19.0, lf, len); const pc = W(14.95, 18.95), n = PZ.clipLen('s_lootlow'), tq = (n - 1) / .9, tj = na(8, 'quatro', len) - 8;
     if (lf < tq) { const q = clamp(n - 1 - lf * .9, 0, n - 1); ele(pc, para(pc, W(14.55, 19.05)), 's_lootlow', q, { loop: false }); if (BASS) BASS.visible = q < n * .5; }
     else { ele(pc, giro(para(pc, W(14.55, 19.05)), CAMV, (lf - tq) / 14), 's_idle', f * .8, { mix: lf < tj ? (lf - tq < 8 ? ['s_lootlow', 0, false, 1 - sm((lf - tq) / 8), 0] : undefined) : umaVez('s_thumbsup', lf, tj) }); if (BASS) BASS.visible = true; }
     fila(Math.max(4, 18 - Math.floor(clamp((lf - tq) / 30) * 14)), W(13.2, 20.4), { x: 1, z: 0 }); acende(LAMP_CAMP, .95, f);
     voo(c, lf, [[0, W(16, 20.1), 12], [len * .5, W(15.2, 19.3), 7], [len, W(15.1, 19.2), 6.2]]); },
-  // T10 margem — corte para a praia, aberto do alto: boia a poucos quadrados da areia (seta vermelha), lampião na areia; tira um pequeno
-  (lf, f, len, c) => { hora(19.05, 19.2, lf, len); const tp = len * .55, n = PZ.clipLen('s_fishpickup');
-    if (lf < tp) { pescar(PRAIA, para(PRAIA, BEIRA), f, lf, { mix: FISGA(lf, tp - 18) }); pesca(f, BEIRA, bate(lf, tp - 18), tp - 18); setaR(BOIA, lf - 10); }
-    else { const q = (lf - tp) * .8; ele(PRAIA, para(PRAIA, BEIRA), 's_fishpickup', Math.min(q, n - 1), { loop: false, mix: q < 8 ? ['s_fishingidle', f * .6, true, 1 - sm(q / 8), 0] : undefined }); if (GILL) GILL.visible = q > n * .45; }
-    acende(LAMP_PRAIA, 1, f); voo(c, lf, [[0, W(14, 28.6), 14], [45, W(14, 28.6), 14], [len, W(13.4, 28.8), 8]]); },
-  // T11 atalho sem vara — sai da praia com o lampião na mão (s_walk), a vara fica na areia; câmera atrás, a mata e a trilha da cabana à frente
-  (lf, f, len, c) => { hora(19.3, 19.4, lf, len); const k = clamp(lf / len), p = mid(PRAIA, PRAIA_SAI, k); ele(p, para(PRAIA, PRAIA_SAI), 's_walk', lf);
-    if (LAMP_PRAIA) LAMP_PRAIA.visible = false; if (LANT) LANT.visible = true; if (VARA_AREIA) VARA_AREIA.visible = true; acende(LANT, 1, f);
-    voo(c, lf, [[0, W(12.4, 27.6), 9], [len, W(11.8, 25.4), 10]]); },
-  // T12 TV — dentro da cabana: sentado no chão (s_sitground) a menos de 5 quadrados da TV ligada; lampião no chão
+  // T9 TV — dentro da cabana: sentado no chão (s_sitground) a menos de 5 quadrados da TV ligada; lampião no chão
   (lf, f, len, c) => { hora(19.6, 19.75, lf, len); dentro(true); ele(SENTA, para(SENTA, TVP), 's_sitground', f * .8); acende(LAMP_CABANA, .8, f);
     TVL.position.set(TVP.x + .6, 1.0, TVP.z); TVL.intensity = 3.2 + Math.sin(f * .9) * .4 + Math.sin(f * 2.3) * .25;
-    voo(c, lf, [[0, W(9.6, 10.5), 7.5], [len, W(9.0, 10.2), 6.2]]); },
-  // T13 vale mais — a fileira de peixes aparece no piso ao lado dele (sem contagem); sentado, concorda com a cabeça (s_emoteyes só no tronco)
-  (lf, f, len, c) => { hora(19.8, 19.9, lf, len); dentro(true); const ty = na(13, 'monte', len) - 6;
-    ele(SENTA, para(SENTA, TVP), 's_sitground', f * .8, { cima: lf > ty && lf < fimDe('s_emoteyes', ty) ? ['s_emoteyes', (lf - ty) * .8, false] : undefined });
-    fila(Math.min(8, Math.floor(clamp(lf / (len * .6)) * 8)), W(8.7, 11.75), { x: 1, z: 0 }, .5); acende(LAMP_CABANA, .8, f);
-    TVL.position.set(TVP.x + .6, 1.0, TVP.z); TVL.intensity = 3.2 + Math.sin(f * .9) * .4;
-    voo(c, lf, [[0, W(9.4, 10.8), 7], [len, W(10, 11.2), 8.5]]); },
-  // T14 regra prática — volta ao píer à noite: lança longe da beira (s_fishingcast → s_fishingidle); lampião aceso nas tábuas
+    voo(c, lf, [[0, W(8.9, 10.6), 7], [len, W(9.2, 10.5), 6]]); },
+  // T10 regra prática — volta ao píer à noite: lança longe da beira (s_fishingcast → s_fishingidle); lampião aceso nas tábuas
   (lf, f, len, c) => { hora(20.1, 20.3, lf, len); const tl = len * .12, k = clamp((lf - tl - 22) / 16);
     pescar(PE, para(PE, LONGE), f, lf, { mix: umaVez('s_fishingcast', lf, tl, .8, 6, 10) });
     if (k > 0) { const a = new THREE.Vector3(lerp(PE.x, LONGE.x, sm(k)), 0, lerp(PE.z, LONGE.z, sm(k))); boiaEm(a, f); if (k < 1) BOIA.position.y += Math.sin(Math.PI * k) * 1.4;
       const pt = vara(); if (pt) linha(pt, BOIA.position, .15); if (k >= 1) { aneis(LONGE, f, tl + 38); seta(BOIA, lf - tl - 38); } } else vara();
     acende(LAMP_PIER, 1, f); voo(c, lf, [[0, W(25, 26), 18], [len, W(26.5, 27.5), 15]]); },
-  // T15 pergunta — vira de frente e acena (s_emotewavebye) com a vara; câmera fecha nele e sobe no fim
+  // T11 pergunta — vira de frente e acena (s_emotewavebye) com a vara; câmera fecha nele e sobe no fim
   (lf, f, len, c) => { hora(20.3, 20.5, lf, len); const tw = len * .3; pescar(PE, giro(para(PE, LONGE), CAMV, (lf - tw + 14) / 14), f, lf, { mix: umaVez('s_emotewavebye', lf, tw) });
     pesca(f, LONGE, 0); acende(LAMP_PIER, 1, f); voo(c, lf, [[0, MEIO(.1), 7], [len * .6, PE, 6], [len, GERAL, 16]]); },
 ];

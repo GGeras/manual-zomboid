@@ -8,7 +8,7 @@ build: B42.22
 fatos: [xp-pesca, pesca-nivel-peso, pesca-margem, xp-bonus-inicial, xp-life-and-living, xp-midia]
 luz: fim de tarde → noite no lago (17 h → 20 h 30), exterior; sol baixo a oeste e depois o lampião no píer; uma luz só, sol, cor e sombra andam juntos
 acao: pescar e tirar o peixe da água (`animacao.s_fishingcast` → `animacao.s_fishingstrike` → `animacao.s_fishpickup`)
-destaque: nível A em T0 (+60 XP riscado → +15, vermelho) e T6 (bônus de Pesca: SEM ×¼, vermelho); nível A secundário em T8 (dezenas de peixes)
+destaque: nível A em T0 (+60 XP riscado → +15, vermelho) e T6 (bônus de Pesca: SEM ×¼, vermelho); nível A secundário em T7 (dezenas de peixes)
 variacoes: objeto.bluegill_hand_little, objeto.largemouthbass_hand_medium, objeto.fishingtrash, objeto.fishingrod_modernbend
 tomadas: aprovadas 18/12 (Bruno)
 ---
@@ -33,27 +33,23 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | s | o que prende |
 |---|---|
 | 2,0 | **gancho com número** ("valia sessenta", modal +60 XP) |
-| 4,5 | **laço 1 aberto**: "ganhou quinze" (60 riscado → 15 ?) — só fecha na T7 |
-| 6,0 | regra base: 2 de XP por centímetro (dado novo) |
-| 9,5 | lixo = 1 de XP (dado novo, ação de puxar lixo) |
-| 12,0 | nível 0: só até 1,4 kg (dado novo) |
-| 16,5 | peixe curto = pouca XP (consequência) |
-| 20,0 | margem: metade dos médios e grandes vira pequeno (dado novo, troca de lugar: praia) |
-| 24,5 | **re-gancho**: "mas o que corta os sessenta para quinze é outra coisa" |
-| 27,5 | **virada / laço 1 fecha** (~47% do vídeo, fecha depois de 25 s aberto): sem bônus de Pesca, toda XP vale ¼ |
-| 32,5 | nível 3 = 525 de XP (dado novo) |
-| 35,5 | **perda concreta** (~60% do vídeo): sem bônus, dezenas de peixes de 30 cm |
-| 39,0 | com bônus, os 60 inteiros: 4 vezes mais |
-| 41,5 | **laço 2 aberto**: "tem um atalho sem vara" |
-| 43,5 | TV: Life and Living, 17 falas de Pesca (troca de lugar: cabana) |
-| 47,5 | **laço 2 fecha**: valem mais que um monte de peixes desses |
-| 51,0 | regra prática (imperativo) |
-| 55,0 | pergunta + envio; fim seco ~59 s |
+| 4,5 | **laço 1 aberto**: "ganhou quinze" (60 → 15 ?) |
+| 7,6 | regra base: 2 de XP por centímetro |
+| 11,3 | lixo = 1 de XP |
+| 14,0 | nível 0: só até 1,4 kg |
+| 19,4 | margem: metade dos médios e grandes vira pequeno (troca de lugar: praia) |
+| 25,8 | **re-gancho**: "mas o que corta os sessenta para quinze é outra coisa" |
+| 29,2 | **virada** começa (acampamento); "um quarto" em ~34 s, depois do meio (~31 s de ~62 s) |
+| 35,3 | nível 3 = 525 de XP: sem bônus, dezenas de peixes |
+| 41,8 | com bônus, os 60 inteiros: 4 vezes mais |
+| 46,7 | atalho sem vara: TV, 17 falas de Pesca (cabana) |
+| 53,0 | regra prática |
+| 57,0 | pergunta + envio; fim ~62 s |
 
 **Lugares:** `cenario.lago`* (o lago do Sandbox: praia, píer de pesca, cabana de toras, acampamento), com 4 pontos: (1) **ponta do píer** (longe da beira); (2) **praia** (beira, boia perto da margem); (3) **acampamento** da beira (fogueira apagada, caixa térmica); (4) **cabana de toras** (porta aberta, TV dentro).
 **Elenco:** `personagem.sobrevivente` (`PZ.SOBREVIVENTE`: jaqueta verde, camiseta clara, jeans, bota marrom), **sem mochila**.
-**Duração estimada:** ~57 s de fala e cena + 2 s de abertura ≈ 59 s; 16 tomadas (T0–T15), nenhuma acima de 5 s. Tempos finais saem da voz.
-**Blocos (3 de informação + gancho + fecho):** gancho (T0) · como a XP de Pesca vem (T1–T4) · o que corta para ¼ (T5–T9) + a margem (T10) · atalho sem vara (T11–T13) · fecho (T14–T15).
+**Duração:** ~59 s de voz (Piper) + 2 s de abertura ≈ 62 s; 12 tomadas (T0–T11). Meta do Bruno: ≤65 s (retenção 51–65 s).
+**Blocos:** gancho (T0) · como a XP de Pesca vem, com a margem (T1–T4) · o que corta para ¼ (T5–T8) · atalho sem vara (T9) · fecho (T10–T11).
 
 ## Decupagem
 ### T0 · gancho: o peixe de 60 que deu 15
@@ -132,39 +128,39 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | modal | B · `Q.bloco` "PESCA 0 → ATÉ 1,4 kg" com balança, em "um quilo" | um número novo |
 | fato | pesca-nivel-peso | nível 0 até 1,4 kg |
 
-### T4 · peixe curto, XP curta
+### T4 · a beira diminui o peixe
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Então no começo só vem peixe leve. E peixe curto dá pouca XP. | consequência das duas regras |
-| lugar | ponto 1: ponta do píer | mesmo lugar |
-| luz | 17 h 50; sol tocando a mata; laranja forte | continuidade |
+| fala | E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. | o lugar errado piora a XP (movida para depois da virada, decisão do Bruno 18/12) |
+| lugar | ponto 2: praia do lago, boia a poucos quadrados da beira | a condição falada aparece no cenário (17 §2a) |
+| luz | 17 h 50; sol tocando a mata; laranja forte | continuidade do píer (corte de 18/12: a margem volta para antes da virada) |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
-| mão | `objeto.bluegill_hand_little` | o peixe pequeno |
-| animação | `animacao.s_fishpickup` → `animacao.s_emoteshrug` | tira e dá de ombros |
-| animais | nenhum: o peixe é o assunto | foco |
-| objetos | `objeto.largemouthbass_ground` ao lado no píer | o grande da T0 para comparar |
-| chão | tábuas do píer | píer |
-| câmera | perto, os dois peixes no mesmo quadro (o da mão e o do píer) | comparação lado a lado (R10) |
-| transição | corte (fisgou) | outra pesca |
-| duração | 3,5 s | estimada |
-| som | `som.agricultura_e_pesca_getfish_ogg`* | no quadro |
-| modal | B · `fila` régua curta × régua longa, mesma escala: "POUCA XP" (âmbar) × "+60" | sem número novo, só a comparação |
-| fato | xp-pesca, pesca-nivel-peso | XP por centímetro; só peixe leve no 0 |
+| mão | `objeto.fishingrod_modern` | pescando da praia |
+| animação | `animacao.s_fishingidle` → `animacao.s_fishpickup` (peixe pequeno) | o resultado na beira |
+| animais | nenhum | foco |
+| objetos | `objeto.bobbermodel` perto da areia; juncos e pedras da beira (do cenário); `objeto.bluegill_ground` ×2 na areia | vários pequenos = a metade que encolheu |
+| chão | areia molhada e lama da margem, capim na borda | praia do lago (R7) |
+| câmera | aberta, de cima: a beira, a boia e o píer ao fundo → chega no personagem | distância da margem se lê do alto |
+| transição | corte do acampamento à praia, aberto do alto | lugar novo (R11) |
+| duração | 4,5 s | estimada |
+| som | passos na areia; `som.agricultura_e_pesca_getfish_ogg`* | no quadro |
+| modal | B · `fila` "MÉDIO + GRANDE" → "½ VIRA PEQUENO" (vermelho), em "metade" | um número novo (½) |
+| fato | pesca-margem | margem corta pela metade médio e grande |
 
 ### T5 · re-gancho: não é isso
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Mas o que corta os sessenta para quinze é outra coisa. | reabre o laço antes da virada |
-| lugar | ponto 1: ponta do píer | mesmo lugar da T4; a margem passou para a T10 (decisão 18/12) |
+| lugar | ponto 2: praia | mesmo lugar da T4 (corte de 18/12: sem voltar ao píer) |
 | luz | 18 h; sol se pondo; céu `ceu.entardecer` | continuidade |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
-| mão | vazia: largou a vara nas tábuas | pausa para a pergunta |
+| mão | `objeto.bluegill_hand_little` (o pequeno da T4) | continuidade |
 | animação | `animacao.s_emoteno` (de frente para a câmera) | "não é isso" com gesto do jogo |
 | animais | nenhum | foco |
-| objetos | `objeto.fishingrod_modern` deitada nas tábuas; `objeto.largemouthbass_ground` e `objeto.tacklebox_ground` | continuidade |
-| chão | tábuas do píer | píer |
+| objetos | `objeto.fishingrod_modern` deitada na areia; lampião na areia | continuidade |
+| chão | areia da praia | praia |
 | câmera | plano médio de frente, chega devagar no rosto | tensão antes da resposta |
-| transição | mistura de pescar para negar | sem salto |
+| transição | mistura de tirar o peixe para negar | sem salto |
 | duração | 3,0 s | estimada |
 | som | ambiente do lago, vento leve | pausa sonora antes da virada |
 | modal | C · volta o bloco da T0 pequeno "60 → 15 ?" no canto | lembra o laço sem número novo |
@@ -189,29 +185,10 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | modal | A · `Q.bloco` "BÔNUS DE PESCA: SEM → ×¼" (vermelho) em "um quarto"; o "+15 ?" da T0 perde o "?" e vira "+15 ✕" | a resposta do laço, nível A |
 | fato | xp-bonus-inicial | sem bônus ×0,25 |
 
-### T7 · quanto pede o nível 3
+### T7 · nível 3 e dezenas de peixes
 | campo | decisão | motivo |
 |---|---|---|
-| fala | O nível três de Pesca pede quinhentos e vinte e cinco de XP. | a meta da conta |
-| lugar | ponto 3: acampamento | mesmo ponto |
-| luz | 18 h 50; azul; lampião quente no rosto | continuidade |
-| roupa | `personagem.sobrevivente`, sem mochila | fixo |
-| mão | o peixe vai da mão para o cesto | guarda o peixe |
-| animação | `animacao.s_lootlow` (põe o peixe no cesto) | guarda o peixe |
-| animais | nenhum | foco |
-| objetos | `objeto.fishingbasket_ground` recebendo o peixe; `objeto.cooler_ground` com lampião | continuidade |
-| chão | terra batida e folhas | acampamento |
-| câmera | plano médio, de lado, mostra o cesto | ação legível |
-| transição | mistura de em pé para agachar | sem salto |
-| duração | 3,0 s | estimada |
-| som | grilos* | noite |
-| modal | B · `barra` "PESCA 0 → 3" com a meta "525 XP" em "quinhentos" | um número novo |
-| fato | xp-life-and-living | o nível 3 pede 525 no total |
-
-### T8 · dezenas de peixes
-| campo | decisão | motivo |
-|---|---|---|
-| fala | Sem bônus, são dezenas de peixes de trinta centímetros. | a perda concreta em peixes (35 era conta nova: trocado, ver "Trocas de número") |
+| fala | O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes. | a perda concreta em peixes (35 era conta nova: trocado, ver "Trocas de número") |
 | lugar | ponto 3: acampamento | mesmo ponto |
 | luz | 19 h; noite chegando; lampião dominante | continuidade |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
@@ -224,7 +201,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | transição | corte para o alto | assunto novo |
 | duração | 3,5 s | estimada |
 | som | um `som.agricultura_e_pesca_getfish_ogg`* curto a cada peixe que entra (acelera) | ritmo da contagem |
-| modal | A secundário · `Q.bloco` "525 XP ÷ 15 POR PEIXE → DEZENAS DE PEIXES" (vermelho) em "dezenas" | sem número novo; a conta sem o resultado calculado |
+| modal | A secundário · "NÍVEL 3 525 XP ÷ 15 POR PEIXE = DEZENAS" | junta o 525 (antiga T7) com a conta sem resultado calculado |
 | fato | xp-pesca, xp-bonus-inicial, xp-life-and-living | 60 × ¼ = 15; 525 do nível 3 |
 
 ### T9 · com bônus, quatro vezes
@@ -246,48 +223,10 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | modal | B · `fila` "SEM ×¼ → 15" ✕ × "BÔNUS 1 ×1 → 60" ✓, mesma escala | antes × depois, verde e vermelho |
 | fato | xp-bonus-inicial, xp-pesca | bônus 1 ×1 = 60 |
 
-### T10 · a beira diminui o peixe
+### T9 · atalho sem vara: a TV ensina Pesca
 | campo | decisão | motivo |
 |---|---|---|
-| fala | E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. | o lugar errado piora a XP (movida para depois da virada, decisão do Bruno 18/12) |
-| lugar | ponto 2: praia do lago, boia a poucos quadrados da beira | a condição falada aparece no cenário (17 §2a) |
-| luz | 19 h; fim do crepúsculo; lampião `objeto.lantern_hurricane` aceso na areia ao lado dele | o dia caindo; o lampião ilumina a boia perto |
-| roupa | `personagem.sobrevivente`, sem mochila | fixo |
-| mão | `objeto.fishingrod_modern` | pescando da praia |
-| animação | `animacao.s_fishingidle` → `animacao.s_fishpickup` (peixe pequeno) | o resultado na beira |
-| animais | nenhum | foco |
-| objetos | `objeto.bobbermodel` perto da areia; juncos e pedras da beira (do cenário); `objeto.bluegill_ground` ×2 na areia | vários pequenos = a metade que encolheu |
-| chão | areia molhada e lama da margem, capim na borda | praia do lago (R7) |
-| câmera | aberta, de cima: a beira, a boia e o píer ao fundo → chega no personagem | distância da margem se lê do alto |
-| transição | corte do acampamento à praia, aberto do alto | lugar novo (R11) |
-| duração | 4,5 s | estimada |
-| som | passos na areia; `som.agricultura_e_pesca_getfish_ogg`* | no quadro |
-| modal | B · `fila` "MÉDIO + GRANDE" → "½ VIRA PEQUENO" (vermelho), em "metade" | um número novo (½) |
-| fato | pesca-margem | margem corta pela metade médio e grande |
-
-### T11 · laço 2: atalho sem vara
-| campo | decisão | motivo |
-|---|---|---|
-| fala | E tem um atalho sem vara. | abre o último laço (fecha na T13) |
-| lugar | ponto 2 (praia) → trilha para a cabana | sai da praia (a margem agora vem antes) |
-| luz | 19 h 20; noite com lua (`ceu.noite-lua`); lampião na mão | ele leva a luz |
-| roupa | `personagem.sobrevivente`, sem mochila | fixo |
-| mão | `objeto.lantern_hurricane_handleupon` (aceso, alça para cima) | leva a luz pela trilha |
-| animação | anda pela trilha (andar do personagem) | deslocamento com motivo |
-| animais | nenhum | noite quieta |
-| objetos | `objeto.fishingrod_modern` deitada na areia, ficando para trás | "sem vara" se vê |
-| chão | trilha de terra, folhas | trilha da cabana ao ponto (cenário) |
-| câmera | atrás dele, a cabana com a porta aberta ao fundo | promessa do lugar novo |
-| transição | deslocamento (anda) | muda de ponto andando |
-| duração | 2,0 s | estimada |
-| som | passos na trilha; grilos* | no quadro |
-| modal | sem modal: só a promessa; a vara fica no quadro | a fala não tem item novo nem número |
-| fato | nenhum: frase de passagem | a resposta vem na T12 |
-
-### T12 · a TV ensina Pesca
-| campo | decisão | motivo |
-|---|---|---|
-| fala | Na TV, o canal Life and Living tem dezessete falas que ensinam Pesca. | o atalho |
+| fala | Atalho sem vara: na TV, o Life and Living tem dezessete falas que ensinam Pesca. | o atalho |
 | lugar | ponto 4: dentro da cabana de toras, TV `movel.appliances_television_01_0` ligada | a TV tem de estar no quadro |
 | luz | 19 h 40; interior escuro; brilho da tela + lampião no chão | a tela é o foco |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
@@ -297,35 +236,16 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | objetos | `movel.appliances_television_01_0`; `objeto.lantern_hurricane_handleupon` no chão | a fonte e a luz |
 | chão | piso de tábuas da cabana | interior de cabana |
 | câmera | por trás do ombro, a TV no centro → lateral | mostra a tela e a distância |
-| transição | corte (entra na cabana) | lugar novo |
+| transição | corte do acampamento para a cabana | muda de lugar com motivo: a TV (corte de 18/12 juntou o laço 2 numa tomada só) |
 | duração | 4,0 s | estimada |
 | som | sem som de TV: não há som de TV no catálogo (decisão 18/12: fica sem e anotado) | nada inventado |
 | modal | B · `Q.ficha` "LIFE AND LIVING · 17 FALAS DE PESCA · 50 XP cada · até o nível 3" em "dezessete" | um número novo (17) |
 | fato | xp-life-and-living, xp-midia | 17 falas de Pesca; 50 por fala até o nível 3; até 5 quadrados |
 
-### T13 · laço 2 fecha: um monte de peixes
+### T10 · regra prática
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Sem bônus, valem mais que um monte de peixes desses. | fecha o laço 2 na mesma moeda (peixes); 14 era conta nova: trocado |
-| lugar | ponto 4: cabana, junto da TV | mesmo ponto |
-| luz | 19 h 50; brilho da tela; lampião | continuidade |
-| roupa | `personagem.sobrevivente`, sem mochila | fixo |
-| mão | vazia | assiste |
-| animação | `animacao.s_sitground` (sentado diante da TV) | sem gesto de pé sentado: o emote do jogo é em pé |
-| animais | nenhum | interior |
-| objetos | `objeto.largemouthbass_ground` aparecem em fila no piso, sem contagem | a mesma imagem da T8, agora a favor |
-| chão | piso de tábuas | cabana |
-| câmera | de cima, a fila ao lado dele | rima com a T8 |
-| transição | mistura | sem salto |
-| duração | 3,5 s | estimada |
-| som | `som.personagem_levelup_wav`* no fim da fila | ganho |
-| modal | B · `Q.bloco` "17 FALAS × 12,5 XP → MAIS QUE UM MONTE DE PEIXES" (verde) em "monte" | sem o total calculado |
-| fato | xp-life-and-living, xp-pesca, xp-bonus-inicial | sem bônus 12,5 por fala |
-
-### T14 · regra prática
-| campo | decisão | motivo |
-|---|---|---|
-| fala | Pesque longe da beira e, no personagem novo, ponha bônus em Pesca. | o que fazer, no imperativo |
+| fala | Pesque longe da beira e ponha bônus em Pesca na criação. | o que fazer, no imperativo |
 | lugar | ponto 1: ponta do píer, à noite | volta ao lugar do gancho (fecha o círculo) |
 | luz | 20 h 15; noite com lua; lampião aceso no píer; reflexo na água | uma luz só, a do lampião |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
@@ -341,10 +261,10 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | modal | B · `Q.bloco` 2 linhas com ✓: "LONGE DA BEIRA" · "BÔNUS DE PESCA", entrando em "beira" e "bônus" | a regra resumida |
 | fato | pesca-margem, xp-bonus-inicial | as duas saídas do vídeo |
 
-### T15 · pergunta + envio
+### T11 · pergunta + envio
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Seu personagem tem bônus em Pesca? Manda pra quem só pesca na beira. | resposta curta e envio ligado ao tema |
+| fala | Tem bônus em Pesca? Manda pra quem só pesca na beira. | resposta curta e envio ligado ao tema |
 | lugar | ponto 1: ponta do píer | mesmo lugar |
 | luz | 20 h 30; noite; lampião | fim |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
@@ -364,13 +284,13 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 
 [curioso] Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze.
 
-[calmo] Na Pesca, a XP vem do tamanho: dois por centímetro. Lixo pescado? Um só. No nível zero de Pesca, o maior peixe que pode morder pesa um quilo e quatrocentos. Então no começo só vem peixe leve. E peixe curto dá pouca XP.
+[calmo] Na Pesca, a XP vem do tamanho: dois por centímetro. Lixo pescado? Um só. No nível zero de Pesca, o maior peixe que pode morder pesa um quilo e quatrocentos. E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno.
 
-[sério] Mas o que corta os sessenta para quinze é outra coisa. Sem bônus de Pesca na criação do personagem, toda XP de Pesca vale só um quarto. O nível três de Pesca pede quinhentos e vinte e cinco de XP. Sem bônus, são dezenas de peixes de trinta centímetros. Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais. E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno.
+[sério] Mas o que corta os sessenta para quinze é outra coisa. Sem bônus de Pesca na criação do personagem, toda XP de Pesca vale só um quarto. O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes. Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais.
 
-[animado] E tem um atalho sem vara. Na TV, o canal Life and Living tem dezessete falas que ensinam Pesca. Sem bônus, valem mais que um monte de peixes desses.
+[animado] Atalho sem vara: na TV, o Life and Living tem dezessete falas que ensinam Pesca.
 
-[confiante] Pesque longe da beira e, no personagem novo, ponha bônus em Pesca. Seu personagem tem bônus em Pesca? Manda pra quem só pesca na beira.
+[confiante] Pesque longe da beira e ponha bônus em Pesca na criação. Tem bônus em Pesca? Manda pra quem só pesca na beira.
 
 ## Cuidados
 - **Contas (derivadas só de fatos validados):** 30 cm × 2 = 60 (`xp-pesca`); 60 × 0,25 = 15 (`xp-bonus-inicial`); nível 3 pede 525 no total (`xp-life-and-living`); bônus 1 = ×1 = 60, 4× o de sem bônus; TV sem bônus 12,5 por fala (`xp-life-and-living`). Contas novas (35 peixes, 212,5, 14 peixes) saíram da fala e da tela (18/12).
@@ -404,6 +324,15 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 - A margem (antiga T5) foi para depois da virada: agora é a T10, entre "quatro vezes mais" e o atalho da TV. Re-gancho (T5) fica no píer; a virada (T6) chega ao acampamento andando; a margem (T10) entra por corte na praia, à noite, com lampião. Tomadas renumeradas.
 - Capa: "60 XP VIROU 15".
 - Som de TV: não há no catálogo; a T12 fica sem esse som.
+
+## Cortes para ≤65 s (18/12, pedido do Bruno: retenção 51–65 s = 75% assistido × 66% acima de 100 s)
+- Prévia 1 deu 88 s: pausas de 0,75–1,2 s (≈14 s) e 16 falas. Pausas agora 0,4 s no bloco e 0,7 s entre blocos.
+- Saiu **T4 peixe curto** ("Então no começo só vem peixe leve…"): só repetia o nível 0 + tamanho.
+- Saiu a **vara deitada no píer** (antiga T5): o re-gancho fica na praia, logo depois da margem, sem voltar ao píer.
+- **Margem** volta para antes do re-gancho (T4): é mais um "porquê" que prepara a virada; a virada (×¼) cai em ~34 s de ~62 s, depois do meio.
+- **Nível 3 + dezenas** viraram uma fala (T7); a barra de 525 virou célula do mesmo modal.
+- **Laço 2 (TV)** virou uma tomada só (T9): "atalho sem vara" + Life and Living + 17 falas; saiu "valem mais que um monte de peixes" (repetia a conta) e a saída da praia com o lampião.
+- Fecho e pergunta mais curtos (T10–T11).
 
 ## Trocas de número (18/12, regra 1: número só se estiver em `info-validada/`)
 - Ficam: 60 (`xp-pesca`), ×0,25 / ×1 e 12,5 (`xp-bonus-inicial`, `xp-life-and-living`), 525 (está em `xp-life-and-living`), 15 (60 × 0,25, aplicação direta da tabela).
