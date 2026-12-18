@@ -87,7 +87,7 @@ export function AvaliacaoSobrevivente({ usuario }: { usuario: string }) {
   if (!a) return null
   const outro = conta && conta.usuario !== usuario
   return (
-    <section aria-labelledby="avaliacao-titulo" className="mt-4 rounded-2xl border border-borda bg-chao p-5">
+    <section id="avaliacao" aria-labelledby="avaliacao-titulo" className="mt-4 rounded-2xl border border-borda bg-chao p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="avaliacao-titulo" className="text-lg font-extrabold">Avaliação dos sobreviventes</h2>
         {outro && !aberto && <button type="button" onClick={() => setAberto(true)} className="botao botao-contorno !min-h-9 text-sm">{a.minha ? 'Mudar minha avaliação' : `Avaliar @${usuario}`}</button>}
