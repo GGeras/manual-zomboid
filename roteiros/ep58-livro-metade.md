@@ -10,7 +10,7 @@ luz: noite de chuva dentro de casa (vela e lampião), uma manhã de sol pela jan
 acao: ler sentado (animacao.s_read) e pôr em prática no martelo (animacao.s_hammer)
 destaque: nível A em T0 (30% lido = bônus zero) e T9 (a marca dos 40%)
 variacoes: movel.furniture_shelving_01_19, movel.furniture_shelving_01_44, objeto.candleground, objeto.lantern_hurricane
-tomadas: v2 aguarda ok do Bruno
+tomadas: aprovadas 18/12 (Bruno)
 ---
 
 # EP58 — 30% lido é nada · ROTEIRO v2
@@ -307,7 +307,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 
 [calmo] Até lá, você paga: duzentas e vinte páginas, sete horas e vinte de jogo. Cansou? Pode parar: as páginas ficam salvas, até em outra cópia do livro. No escuro, o jogo trava: "Muito escuro para ler." Lanterna acesa na mão resolve.
 
-[sério] Agora o ponto. Inteiro, o volume um triplica a XP. Cada dez por cento lido vale um décimo disso. Com trinta, fica abaixo de um, e abaixo de um o jogo ignora. [confiante] No volume um, o bônus só liga em quarenta por cento. Nos volumes quatro e cinco, dez por cento já liga.
+[sério] Agora o ponto. Inteiro, o volume um triplica a XP. Cada dez por cento vale um décimo: com trinta, fica abaixo de um, e o jogo ignora. [confiante] No volume um, o bônus só liga em quarenta por cento. Nos volumes quatro e cinco, dez por cento já liga.
 
 [confiante] Então, no volume um, passe dos quarenta antes de pegar no martelo. Lê tudo antes ou sai martelando? Manda pra quem largou o livro no começo.
 
@@ -334,6 +334,8 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 - Itens `*` ainda "a revisar" no catálogo: `movel.furniture_seating_indoor_02_0`, `movel.location_community_school_01_32`, `objeto.handtorchon`.
 - Sons `*`: nenhum `som.*` está aprovado no catálogo hoje: `som.ambiente_e_clima_ambientinsidewindrain_ogg`, `som.ambiente_e_clima_ambientoutsidecricketsnight_ogg`, `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`, `som.ambiente_e_clima_ambientoutsidelightrainwoods_ogg`, `som.casa_e_construcao_hammernail_wav`, `som.jogo_b42_player_reading_book_page_flip_01_ogg`.
 
-## Dúvidas para o Bruno
-- Pausas 0,5/0,8 s (no `ep58.ep.json`, quando montar) para caber em ~65 s; com 0,75/1,1 o vídeo vai a ~68 s (ainda dentro do teto de 75 s).
-- T4 (varanda e van, exterior) num nicho "Interior da casa": manter como na v1 ou trocar por outra cópia na estante da sala?
+## Decisões do Bruno (18/12, pelos números)
+- Pausas 0,4 s dentro do bloco e 0,7 s entre blocos, 0 depois da última fala (`pausas` no `projeto/ep58.ep.json`). Antes 0,5/0,8: a 1ª prévia saiu com 68,6 s, acima da faixa 51–65 s.
+- Corte (18/12, 2ª prévia): T7 e T8 viram uma fala só ("Cada dez por cento vale um décimo: com trinta, fica abaixo de um, e o jogo ignora."), mesma mesa, a câmera fecha no livro e abre no "ignora". Por quê: com as pausas novas o vídeo ainda passava de 65 s; as duas falas eram o mesmo porquê. As tomadas seguintes viram T8–T11 no `ep.json`/cfg/js (a tabela de tomadas acima segue com a numeração da v2).
+- Fracos corrigidos: martelo na tábua (clipe de bancada `s_idlehammer_surface`, personagem mais perto), lanterna apontada para a frente, plano aberto da T6 com a bancada acima do modal, câmera fechada no livro (T7) e nos livros da estante (T10 da v2).
+- T4 fica na varanda com a van (exterior): troca de lugar a cada poucos segundos segura a retenção num tema parado como leitura.
