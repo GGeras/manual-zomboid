@@ -70,7 +70,8 @@ for (let t = 0; t < dur; t += STEP) {
     // regra da revisão 2026-11-20: modal nunca cobre o personagem (2 dos 3 pontos do corpo dentro de uma caixa de texto/tela simulada)
     res.cover = []; const S = res.p && res.p.S;
     if (S) { const pts = S.scr.map(([x, y]) => [x * 1080, y * 1920]);
-      [...document.querySelectorAll('.ui,.aw,.tw,.chip,.pzitem,.mb,.moodle,.stamp,.big,.ins,.panel')].filter(vis).forEach(e => { const b = e.getBoundingClientRect(); if (b.width > 1000 && b.height > 1500) return;
+      // Q.bloco (ids mk*, kit H.modal) também conta (Bruno, 18/12)
+      [...document.querySelectorAll('.ui,.aw,.tw,.chip,.pzitem,.mb,.moodle,.stamp,.big,.ins,.panel,[id^="mk"]')].filter(vis).forEach(e => { const b = e.getBoundingClientRect(); if (b.width > 1000 && b.height > 1500) return;
         if (!parado(e)) return; const den = ([x, y]) => x > b.left && x < b.right && y > b.top && y < b.bottom;
         const n = pts.slice(0, 3).filter(den).length; if (n >= 2 || (pts[3] && den(pts[3]))) res.cover.push((e.innerText || e.className).trim().slice(0, 28)); }); }   // 2 pontos do corpo OU o topo da cabeça
     // regra da revisão 2026-11-20 (EP14/15): texto NUNCA vaza da caixa; rótulo de item/cartão/chip sem quebra de linha (padroniza o tamanho)
