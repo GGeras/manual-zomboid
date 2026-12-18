@@ -48,7 +48,7 @@ Base: `canal/analise-metricas-2026-12.md` e os números de retenção de 18/12 (
 **Duração estimada:** ~59 s de fala e cena, 16 tomadas (abertura de 2 s à parte; vídeo ~61 s). Os tempos finais saem da voz. **Pausas** curtas para não esfriar: ~0,8 s entre blocos e ~0,4 s dentro.
 **Blocos:** sumir (T0–T5) · estragar (T6–T8) · virada e saída (T9–T12) · montar e regra (T13–T15).
 
-## Decupagem
+## Decupagem (v2; na v3 vale o mapa de cortes em "v3 curta", abaixo)
 ### T0 · gancho no laço
 | campo | decisão | motivo |
 |---|---|---|
@@ -357,17 +357,33 @@ Base: `canal/analise-metricas-2026-12.md` e os números de retenção de 18/12 (
 - Virada em ~35 s: fica. Na voz provisória (Piper) a fala 9 começa em 44,9 s de 78,0 s (com a abertura de 2 s, ~47 s de ~81 s): já passa do meio, então **sem tomada extra** no 1º bloco.
 - "Mais de quatro vezes" virou **"dura muito mais"**, sem número (roteiro e `projeto/ep57.ep.json`).
 
-## Voz (ElevenLabs)
+## v3 curta (18/12, pedido do Bruno: retenção)
+Regra: vídeo de 51 a 65 s (75% assistido); acima de 80 s cai para 68%. A prévia v2 deu 81 s. A v3 deu **57,1 s** com a abertura (voz Piper 54,1 s). A virada começa em **30,2 s**, logo depois do meio (28,6 s).
+- **Pausas:** 0,4 s dentro do bloco, 0,7 s entre blocos. A exceção é a pausa antes da virada, com 0,45 s, para a tomada de "nunca estragam" não passar de 5 s.
+- **Cortes (16 → 13 tomadas; nenhuma passa de ~5 s):**
+  - **T1 sorteio:** a fala "É sorteio por hora: no Laço, uma em vinte" saiu. O dado (1 sorteio por hora, Laço 1 em 20) ficou só no modal. A fala virou só a pergunta: "Então, qual armadilha guarda a isca?".
+  - **T2:** "uma em vinte e cinco" saiu da fala e fica só no modal.
+  - **T4 "só rato":** fundida na T3 ("A campeã é a Ratoeira, mas só pega rato e camundongo"). "Um de cada três dias" fica só no modal.
+  - **T5 gaiola:** "uma em trinta" e "sobra" saíram da fala. O 1 em 30 fica no modal.
+  - **T7 alface e pão:** fundida na T6 (agora T5). "3 dias" vai em ficha lateral; a tomada só ilustrava.
+  - **T13 montar a Gaiola:** fundida na T14 (agora T11). A receita (5 arames, alicate, Armadilhas 3) fica no modal lateral, sem fala.
+  - **T15 (agora T12):** fala igual.
+  - **Encurtadas:** "Pro coelho, a Gaiola: ainda perde mais da metade", "A isca envelhece lá dentro: velha, não pega", "Cereal, amendoim e manteiga de amendoim não estragam" e "manteiga pro esquilo".
+- **Fracos corrigidos:**
+  - **T7 virada:** o personagem cortado no topo saiu. Ele ficou mais perto do laço e a câmera o mantém inteiro.
+  - **Modais na palavra:** o da Ratoeira entra em "rato" e "camundongo", na mesma tomada. A batata entra em "dura" e conta até 28. O do esquilo entra em "três", não em "São". O da gaiola ganhou mais distância de câmera.
 
-[tenso] Sua isca some sem bicho nenhum. No Laço, em sete de cada dez dias. É sorteio por hora: no Laço, uma em vinte. Então, o que guarda a isca?
+## Voz (ElevenLabs) · v3 curta
 
-[sério] Caixa e Gravetos, uma em vinte e cinco: perdem um pouco menos. A campeã é a Ratoeira: perde em só um de cada três dias. Mas só pega rato e camundongo. Pro coelho, sobra a Gaiola: uma em trinta, e ainda perde mais da metade.
+[tenso] Sua isca some sem bicho nenhum: no Laço, sete de cada dez dias. Então, qual armadilha guarda a isca?
 
-[curioso] E a isca ainda envelhece lá dentro: velha, não pega nada. Alface e pão: três dias. Cereal, amendoim e manteiga de amendoim nunca estragam.
+[sério] Caixa e Gravetos perdem um pouco menos. A campeã é a Ratoeira, mas só pega rato e camundongo. Pro coelho, a Gaiola: ainda perde mais da metade.
+
+[curioso] A isca envelhece lá dentro: velha, não pega. Cereal, amendoim e manteiga de amendoim não estragam.
 
 [surpreso] Só que coelho e guaxinim recusam as três. Pra eles, a que mais dura é a batata: vinte e oito dias. Pega um pouco menos que a cenoura, mas dura muito mais. E as três que nunca estragam? São a isca do esquilo.
 
-[confiante] A Gaiola: cinco arames, alicate e Armadilhas três. Então: Gaiola com batata pro coelho, manteiga de amendoim pro esquilo. Que isca você usava? Manda pra quem arma Laço com cenoura.
+[confiante] Então: Gaiola com batata pro coelho, manteiga pro esquilo. Que isca você usava? Manda pra quem arma Laço com cenoura.
 
 ## Cuidados
 - Os números do ranking são "por dia sem pegar nada" (T0, T3, T5) ou "por hora" (T1, T2, T5); nunca "por noite".

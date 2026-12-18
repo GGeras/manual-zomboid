@@ -1,4 +1,4 @@
-// EP 57 — A isca some — cenas 3D (prévia v2, 18/12). Roteiro: roteiros/ep57-isca-some.md (v2, decupagem T0–T15).
+// EP 57 — A isca some — cenas 3D (prévia v3 curta ≤65 s, 18/12; v2 tinha 16 tomadas). Roteiro: roteiros/ep57-isca-some.md (v2, decupagem T0–T15).
 // Lugar: floresta do Sandbox (assets/sandbox/floresta.cena.json, cenario.floresta) montada por montarSandbox, com 3 pontos da "linha de armadilhas":
 //   ponto 1 = clareira do Laço (lampião no chão) · ponto 2 = mata fechada (Caixa, Gravetos, Gaiola e o 2º Laço) · ponto 3 = acampamento do mapa
 //   (fogueira, bancada, Ratoeira junto do saco de lixo). Uma ronda só: noite (lampião) → madrugada → amanhecer → manhã → fecho na fogueira (19 h).
@@ -135,93 +135,78 @@ const noite = () => { hemi.intensity *= .55; sun.intensity *= .5; };   // noite 
 const LACO = W(8.0, 21.4), LAMP1 = W(8.55, 21.0), JUNTO1 = W(7.15, 21.2);
 const CAIXA = W(10.4, 10.4), GRAV = W(11.7, 9.9), JCAIXA = W(9.55, 10.45), JGRAV = W(11.7, 9.1);
 const GAI = W(12.5, 11.7), JGAI = W(11.65, 11.75), GAI2 = W(13.6, 10.9);
-const LACO2 = W(8.9, 12.3), JLACO2 = W(8.1, 12.3), ESPIA = W(7.0, 11.0);
+const LACO2 = W(8.9, 12.3), JLACO2 = W(8.1, 12.3), ESPIA = W(7.5, 11.4);
 const RATOEIRA = W(17.2, 21.35), JRAT = W(16.45, 21.3), RECUA = W(15.8, 20.7);
 const BANC = W(20.5, 17.0), JBANC = W(20.5, 16.3), FOGO_P = W(18.2, 21.25);
 const ARVORE_GUAX = W(8.0, 8.4);
 
 const TOMADAS = [
   // T0 gancho: 22 h, clareira do Laço, lampião no chão; a câmera desce das copas até a cenoura, que some em "some"; ele dá de ombros
-  (lf, f, len, c) => { const w = x => na(0, x, len), some = w('No Laço');   // some depois que a câmera chega (R11: 1,5 s aberto antes)
+  (lf, f, len, c) => { const w = x => na(0, x, len), some = w('no Laço');   // some depois que a câmera chega (R11: 1,5 s aberto antes)
     hora(22); noite(); lampiao(LAMP1); so('p1laco', 'p1cen', 'p1lamp');
     const cen = UID.p1cen, k = clamp((lf - some) / 8); if (cen) { cen.visible = k < 1; cen.scale.setScalar(cen.userData.s0 * (1 - .9 * sm(k))); } if (lf >= some && lf < some + 14) puff(LACO.x, .1, LACO.z, lf - some, { n: 6, seed: 3, life: 14, size: .06, rise: .2, color: '#8a7a5a', op: .5 });
     atua(lf, f, len, JUNTO1, giro(face(JUNTO1.x, JUNTO1.z, LACO.x, LACO.z), CAMV, (lf - some - 4) / 12), [[some + 4, 's_emoteshrug']]);
     voo(c, lf, [[0, entre(JUNTO1, LACO), 16], [45, entre(JUNTO1, LACO), 13], [some - 8, entre(JUNTO1, LACO, .7), 5.6, 1, 'p1laco'], [len, entre(JUNTO1, LACO, .6), 6.0, 1, 'p1laco']]);
     aponta(lf, [40, 'p1cen'], [some + 10, null]); },
-  // T1 sorteio por hora: o mesmo laço de cima; 22 h → 2 h (a lua cruza: sombra gira); camundongo passa ao fundo; dá de ombros em "o que guarda"
+  // T1 a pergunta (sorteio por hora só no modal): o mesmo laço de cima; 22 h → 2 h (a lua cruza: sombra gira); camundongo passa ao fundo; dá de ombros em "o que guarda"
   (lf, f, len, c) => { const w = x => na(1, x, len); hora(lerp(22, 26, lf / len)); noite(); lampiao(LAMP1); so('p1laco', 'p1lamp');
     andaBicho(CAMUND, [W(5.2, 20.0), W(6.6, 19.6), W(9.6, 19.5)], lf - 10, .55, 'mouse_walk', Math.PI / 2);
-    atua(lf, f, len, JUNTO1, CAMV, [[w('o que guarda'), 's_emoteshrug']]);
-    voo(c, lf, [[0, entre(JUNTO1, LACO), 5.2], [len, entre(JUNTO1, LACO, .4), 6.4]]); aponta(lf, [w('no Laço'), 'p1laco'], [w('Então'), null]); },
+    atua(lf, f, len, JUNTO1, CAMV, [[w('qual') + 2, 's_emoteshrug']]);
+    voo(c, lf, [[0, entre(JUNTO1, LACO), 5.2], [len, entre(JUNTO1, LACO, .4), 6.4]]); aponta(lf, [w('armadilha'), 'p1laco'], [w('guarda') + 10, null]); },
   // T2 caixa e gravetos: 2 h 30, mata fechada; chega andando com o lampião na mão, agacha na Caixa; guaxinim espia atrás da árvore
   (lf, f, len, c) => { const w = x => na(2, x, len), chega = Math.round(len * .38); hora(26.5); noite(); so('p2cx', 'p2cxc', 'p2gr');
     poeBicho(GUAX, ARVORE_GUAX, Math.PI * .3, 'raccoon_idle', f);
     const q = anda([W(7.2, 12.4), JCAIXA], lf, chega); lampiao({ x: q.x + .15, z: q.z + .2 }, 1, 1.0);
     if (!q.parou) ele(q, q.ry, 's_walk', lf, { mao: 'lamp' }); else atua(lf - chega, f, len, JCAIXA, face(JCAIXA.x, JCAIXA.z, CAIXA.x, CAIXA.z), [[0, 's_forage', true, len]], { mao: 'lamp' });
     voo(c, lf, [[0, entre(CAIXA, GRAV), 7.2], [len, entre(JCAIXA, entre(CAIXA, GRAV), .7), 6.0, 1, 'p2gr']]); aponta(lf, [w('Caixa'), 'p2cx'], [w('Gravetos'), 'p2gr'], [w('perdem'), null]); },
-  // T3 a ratoeira campeã: 3 h, acampamento no clarão da fogueira; agachado repõe o queijo; joinha em "campeã"
-  (lf, f, len, c) => { const w = x => na(3, x, len), ate = w('campeã') - 4; hora(27); noite(); fogueira(f); so('p3rt', 'p3qj', 'p3lx', 'p3pan', 'p3ga');
+  // T3 a ratoeira campeã, mas só rato (T3 + T4 da v2): 3 h, acampamento no clarão da fogueira; repõe o queijo, joinha em "campeã"; em "rato" o rato branco já come e o camundongo chega
+  (lf, f, len, c) => { const w = x => na(3, x, len), ate = w('campeã') - 4, rat = w('rato') - 4; hora(27); noite(); fogueira(f); so('p3rt', 'p3qj', 'p3lx', 'p3pan', 'p3ga');
+    if (lf >= rat) { poeBicho(RATO, W(17.55, 21.1), -Math.PI * .6, 'rat_eat', f); andaBicho(CAMUND, [W(18.6, 20.9), W(17.8, 21.6)], lf - w('camundongo') + 10, .45, 'mouse_walk'); }
     mexe(lf, f, len, JRAT, RATOEIRA, ate, [[ate + 10, 's_thumbsup']], { mao: lf < ate ? 'queijo' : null });
-    voo(c, lf, [[0, entre(RATOEIRA, FOG, .5), 8.0], [ate, entre(JRAT, RATOEIRA, .5), 4.8, 1, 'p3rt'], [len, entre(JRAT, RATOEIRA, .4), 5.2, 1, 'p3rt']]); aponta(lf, [w('Ratoeira'), 'p3rt'], [w('perde'), null]); },
-  // T4 só rato: o mesmo lugar; ele recua (passos) e nega; rato come o queijo, camundongo chega de lado
-  (lf, f, len, c) => { const w = x => na(4, x, len); hora(27.1); noite(); fogueira(f); so('p3rt', 'p3qj', 'p3lx', 'p3pan', 'p3ga');
-    poeBicho(RATO, W(17.55, 21.1), -Math.PI * .6, 'rat_eat', f); andaBicho(CAMUND, [W(18.6, 20.9), W(17.8, 21.6)], lf - 4, .45, 'mouse_walk');
-    const q = anda([JRAT, RECUA], lf, 30); if (!q.parou) ele(q, face(q.x, q.z, RATOEIRA.x, RATOEIRA.z), 's_walk', lf * .6); else atua(lf, f, len, RECUA, giro(face(RECUA.x, RECUA.z, RATOEIRA.x, RATOEIRA.z), CAMV, (lf - 30) / 12), [[w('rato') + 6, 's_emoteno']]);
-    voo(c, lf, [[0, W(17.5, 21.3), 2.8, 1, 'p3rt'], [len * .5, W(17.5, 21.3), 3.0, 1, 'p3rt'], [len, entre(RECUA, RATOEIRA, .5), 4.8, 1, 'p3rt']]); },
-  // T5 a gaiola: 3 h 30, mata fechada, lampião na mão; confere a gaiola vazia (forrageia) e dá de ombros em "mais da metade"; coelho ao longe
-  (lf, f, len, c) => { const w = x => na(5, x, len), ate = w('mais da') - 6; hora(27.5); noite(); so('p2ga', 'p2cx', 'p2gr'); lampiao({ x: JGAI.x + .1, z: JGAI.z + .2 }, 1, 1.0);
+    voo(c, lf, [[0, entre(RATOEIRA, FOG, .5), 7.0], [ate, entre(JRAT, RATOEIRA, .5), 4.8, 1, 'p3rt'], [len, entre(JRAT, RATOEIRA, .6), 4.4, 1, 'p3rt']]); aponta(lf, [w('Ratoeira'), 'p3rt'], [rat, null]); },
+  // T4 a gaiola: 3 h 30, mata fechada, lampião na mão; confere a gaiola vazia (forrageia) e dá de ombros em "mais da metade"; coelho ao longe
+  (lf, f, len, c) => { const w = x => na(4, x, len), ate = w('mais da') - 6; hora(27.5); noite(); so('p2ga', 'p2cx', 'p2gr'); lampiao({ x: JGAI.x + .1, z: JGAI.z + .2 }, 1, 1.0);
     poeBicho(COELHO, W(13.7, 10.3), -Math.PI * .25, 'rabbit_idle', f);
     atua(lf, f, len, JGAI, giro(face(JGAI.x, JGAI.z, GAI.x, GAI.z), CAMV, (lf - ate) / 12), [[0, 's_forage', true, ate + 6], [ate + 8, 's_emoteshrug']], { mao: 'lamp' });
-    voo(c, lf, [[0, entre(JGAI, W(11.5, 12.3), .5), 6.2], [w('Gaiola'), entre(JGAI, GAI, .5), 4.0, 1, 'p2ga'], [len, entre(JGAI, GAI, .45), 3.6, 1, 'p2ga']]); aponta(lf, [w('Gaiola'), 'p2ga'], [w('uma em'), null]); },
-  // T6 a isca envelhece (dias depois): 5 h 30, primeira luz e névoa; tira a alface podre da gaiola e torce o nariz
-  (lf, f, len, c) => { const w = x => na(6, x, len), ate = w('velha') - 4; hora(30.6); neblina(f, .16, { at: [GAI.x, 1, GAI.z], raio: 420 }); so('p2ga', 'p2gal');
+    voo(c, lf, [[0, entre(JGAI, W(11.5, 12.3), .5), 6.2], [w('Gaiola'), entre(JGAI, GAI, .5), 5.0, 1, 'p2ga'], [len, entre(JGAI, GAI, .45), 5.0, 1, 'p2ga']]); aponta(lf, [w('Gaiola'), 'p2ga'], [w('ainda'), null]); },
+  // T5 a isca envelhece (dias depois): 5 h 30, primeira luz e névoa; tira a alface podre da gaiola e torce o nariz
+  (lf, f, len, c) => { const w = x => na(5, x, len), ate = w('velha') - 4; hora(30.6); neblina(f, .16, { at: [GAI.x, 1, GAI.z], raio: 420 }); so('p2ga', 'p2gal');
     mexe(lf, f, len, JGAI, GAI, ate, [[ate + 6, 's_emotesmellbad']]);
-    voo(c, lf, [[0, GAI, 3.4, 1, 'p2ga'], [ate, entre(JGAI, GAI, .5), 3.8, 1, 'p2ga'], [len, entre(JGAI, GAI, .4), 4.4, 1, 'p2ga']]); aponta(lf, [w('a isca'), 'p2gal'], [ate + 6, null]); },
-  // T7 alface e pão: 5 h 45, na Gravetos ao lado; tira o pão velho; câmera passa da alface ao pão
-  (lf, f, len, c) => { const w = x => na(7, x, len); hora(30.8); neblina(f, .14, { at: [GRAV.x, 1, GRAV.z], raio: 420 }); so('p2gr', 'p2grp', 'p2grl', 'p2cx');
-    mexe(lf, f, len, JGRAV, GRAV, len + 20, [], { mao: lf > w('pão') ? 'pao' : null });
-    if (UID.p2grp) UID.p2grp.visible = lf <= w('pão');
-    voo(c, lf, [[0, W(11.55, 10.5), 3.0, 1, 'p2gr'], [w('pão'), W(11.4, 10.3), 3.0, 1, 'p2gr'], [len, entre(JGRAV, GRAV, .5), 3.8, 1, 'p2gr']]); aponta(lf, [w('Alface'), 'p2grl'], [w('pão') - 4, 'p2grp'], [w('pão') + 2, null]); },
-  // T8 as que nunca estragam: 6 h, sol nascendo dourado, bancada do acampamento; separa as três e faz joinha
-  (lf, f, len, c) => { const w = x => na(8, x, len), ate = w('nunca'); hora(31.4); fogueira(f, .5); so('b8c', 'b8a', 'b8m', 'p3pan');
+    voo(c, lf, [[0, GAI, 3.4, 1, 'p2ga'], [ate, entre(JGAI, GAI, .5), 3.8, 1, 'p2ga'], [len, entre(JGAI, GAI, .4), 4.4, 1, 'p2ga']]); aponta(lf, [w('isca'), 'p2gal'], [ate + 6, null]); },
+  // T6 as que nunca estragam: 6 h, sol nascendo dourado, bancada do acampamento; separa as três e faz joinha
+  (lf, f, len, c) => { const w = x => na(6, x, len), ate = w('não'); hora(31.4); fogueira(f, .5); so('b8c', 'b8a', 'b8m', 'p3pan');
     atua(lf, f, len, JBANC, giro(0, CAMV, (lf - ate) / 12), [[0, 's_packbox', true, ate + 4], [ate + 6, 's_thumbsup']], { mao: lf < ate ? 'cereal' : null });
     voo(c, lf, [[0, W(20.3, 17), 3.4, 1, 'b8c'], [w('manteiga'), W(20.6, 17), 3.4, 1, 'b8m'], [len, entre(JBANC, BANC, .5), 4.2, 1, 'b8m']]);
-    aponta(lf, [w('Cereal'), 'b8c'], [w('amendoim'), 'b8a'], [w('manteiga'), 'b8m'], [w('nunca'), null]); },
-  // T9 VIRADA: 6 h 30, raios na névoa da mata; ele espia de longe; o coelho cheira o cereal do Laço e vai embora; o guaxinim passa reto
-  (lf, f, len, c) => { const w = x => na(9, x, len), rec = w('recusam'); hora(31.6); neblina(f, .1, { at: [LACO2.x, 1, LACO2.z], raio: 420 }); so('p2la', 'p2lac');
+    aponta(lf, [w('Cereal'), 'b8c'], [w('amendoim'), 'b8a'], [w('manteiga'), 'b8m'], [w('não'), null]); },
+  // T7 VIRADA: 6 h 30, raios na névoa da mata; ele espia de longe; o coelho cheira o cereal do Laço e vai embora; o guaxinim passa reto
+  (lf, f, len, c) => { const w = x => na(7, x, len), rec = w('recusam'); hora(31.6); neblina(f, .1, { at: [LACO2.x, 1, LACO2.z], raio: 420 }); so('p2la', 'p2lac');
     if (lf < rec) poeBicho(COELHO, W(9.3, 12.75), Math.PI * 1.25, 'rabbit_idle', f); else andaBicho(COELHO, [W(9.3, 12.75), W(8.4, 13.6), W(6.2, 14.6)], lf - rec, 1.1, 'rabbit_walk');
     andaBicho(GUAX, [W(6.8, 10.2), W(9.6, 10.6), W(12.5, 10.1)], lf - 6, .9, 'raccoon_walk');
     atua(lf, f, len, ESPIA, giro(face(ESPIA.x, ESPIA.z, LACO2.x, LACO2.z), CAMV, (lf - rec - 4) / 12), [[rec + 6, 's_emoteno']]);
-    voo(c, lf, [[0, entre(ESPIA, LACO2, .45), 6.0], [w('coelho'), entre(LACO2, W(9.3, 12.75), .5), 3.6, 1, 'p2la'], [len, entre(LACO2, W(8.4, 13.6), .5), 4.2, 1, 'p2la']]); aponta(lf, [w('coelho'), 'p2lac'], [rec, null]); },
-  // T10 a batata: 7 h, o mesmo Laço; agacha, tira o cereal (fica ao lado) e põe a batata
-  (lf, f, len, c) => { const w = x => na(10, x, len), troca = Math.round(len * .45); hora(32); so('p2la', lf < troca ? 'p2lac' : 'p2lab', 'p2lac2');
+    voo(c, lf, [[0, entre(ESPIA, LACO2, .5), 6.0, 1], [w('coelho'), entre(ESPIA, LACO2, .6), 5.0, 1], [len, entre(ESPIA, W(9.3, 12.75), .65), 5.4, 1]]); aponta(lf, [w('coelho'), 'p2lac'], [rec, null]); },   // ele inteiro no quadro (v2 cortava a cabeça)
+  // T8 a batata: 7 h, o mesmo Laço; agacha, tira o cereal (fica ao lado) e põe a batata
+  (lf, f, len, c) => { const w = x => na(8, x, len), troca = Math.round(len * .45); hora(32); so('p2la', lf < troca ? 'p2lac' : 'p2lab', 'p2lac2');
     if (UID.p2lac2) UID.p2lac2.visible = lf >= troca;
     mexe(lf, f, len, JLACO2, LACO2, w('vinte') + 4, [[w('vinte') + 10, 's_emoteyes']], { mao: lf < troca ? 'cereal' : lf < w('vinte') ? 'batata' : null });
     if (lf >= troca && UID.p2lab) UID.p2lab.visible = lf >= w('batata');
     voo(c, lf, [[0, entre(JLACO2, LACO2, .5), 4.6], [len * .5, LACO2, 3.2, 1, 'p2la'], [len, entre(JLACO2, LACO2, .5), 3.8, 1, 'p2la']]); aponta(lf, [w('batata'), 'p2lab'], [w('vinte') + 10, null]); },
-  // T11 batata × cenoura: 7 h 30, bancada; nega para a cenoura (que apodrece no tampo) e confirma a batata
-  (lf, f, len, c) => { const w = x => na(11, x, len), pod = w('mas dura'); hora(32.5); fogueira(f, .4); so('b11b', lf < pod ? 'b11c' : 'b11r', 'p3pan');
+  // T9 batata × cenoura: 7 h 30, bancada; nega para a cenoura (que apodrece no tampo) e confirma a batata
+  (lf, f, len, c) => { const w = x => na(9, x, len), pod = w('mas dura'); hora(32.5); fogueira(f, .4); so('b11b', lf < pod ? 'b11c' : 'b11r', 'p3pan');
     if (lf >= pod && lf < pod + 12) puff(W(20.75, 17).x, BANCA + .05, W(20.75, 17).z, lf - pod, { n: 5, seed: 8, life: 12, size: .05, rise: .15, color: '#5a6a3a', op: .5 });
     atua(lf, f, len, JBANC, CAMV, [[w('cenoura') - 6, 's_emoteno'], [w('muito'), 's_emoteyes']], { mao: lf < pod ? 'cenoura' : null });
     voo(c, lf, [[0, entre(JBANC, BANC, .7), 3.6, 1, 'b11b'], [len, entre(JBANC, BANC, .6), 4.0, 1, 'b11b']]); aponta(lf, [w('cenoura'), lf < pod ? 'b11c' : 'b11r'], [pod, 'b11b'], [w('muito') + 10, null]); },
-  // T12 o esquilo: 8 h, a Gaiola na mata; esquilo morto dentro (sai morto: arm-vivo), manteiga de amendoim ao lado; joinha
-  (lf, f, len, c) => { const w = x => na(12, x, len), ate = w('São') + 4; hora(33); so('p2ga', 'p2gaq', 'p2pb');
+  // T10 o esquilo: 8 h, a Gaiola na mata; esquilo morto dentro (sai morto: arm-vivo), manteiga de amendoim ao lado; joinha
+  (lf, f, len, c) => { const w = x => na(10, x, len), ate = w('São') + 4; hora(33); so('p2ga', 'p2gaq', 'p2pb');
     const q = anda([W(10.2, 13.6), JGAI], lf, 26); if (!q.parou) ele(q, q.ry, 's_walk', lf); else mexe(lf - 26, f, len, JGAI, GAI, ate - 26, [[ate - 20, 's_thumbsup']]);
     voo(c, lf, [[0, entre(JGAI, GAI, .4), 5.0], [ate, entre(GAI, W(13.05, 12.15), .5), 3.4, 1, 'p2ga'], [len, entre(JGAI, GAI, .5), 4.0, 1, 'p2ga']]); aponta(lf, [w('esquilo') - 4, 'p2gaq']); },
-  // T13 montar a Gaiola: 9 h, bancada; 5 arames e o alicate, fabricação do jogo; a gaiola fica pronta no tampo
-  (lf, f, len, c) => { const w = x => na(13, x, len), pronta = w('Armadilhas') + 6; hora(33.6); fogueira(f, .4); so('b13w0', 'b13w1', 'b13w2', 'b13w3', 'b13w4', 'b13g', 'p3pan');
-    ['b13w0', 'b13w1', 'b13w2', 'b13w3', 'b13w4'].forEach(u => { if (UID[u]) UID[u].visible = lf < pronta; }); if (UID.b13g) UID.b13g.visible = lf >= pronta;
-    if (lf >= pronta && lf < pronta + 14) puff(W(20.6, 17).x, BANCA + .1, W(20.6, 17).z, lf - pronta, { n: 8, seed: 4, life: 14, size: .07, rise: .25, color: '#cfc8b8', op: .5 });
-    atua(lf, f, len, JBANC, 0, [[0, 's_making', true, pronta + 2]], { mao: lf < pronta ? 'alicate' : null });
-    voo(c, lf, [[0, BANC, 3.4, 1, 'b13w2'], [len, entre(JBANC, BANC, .6), 4.0, 1, 'b13g']]); aponta(lf, [w('cinco'), 'b13w2'], [pronta, 'b13g']); },
-  // T14 regra prática: 10 h, mata; isca a Gaiola com batata, levanta e vai embora; a câmera sobe; coelho ao longe
-  (lf, f, len, c) => { const w = x => na(14, x, len), ate = w('manteiga'), sai = ate + 16; hora(34); so('p2ga', 'p2gab', 'p2ga2', 'p2pb2');
+  // T11 regra prática (a receita da Gaiola, T13 da v2, fica no modal lateral): 10 h, mata; isca a Gaiola com batata, levanta e vai embora; a câmera sobe; coelho ao longe
+  (lf, f, len, c) => { const w = x => na(11, x, len), ate = w('manteiga'), sai = ate + 16; hora(34); so('p2ga', 'p2gab', 'p2ga2', 'p2pb2');
     poeBicho(COELHO, W(10.6, 13.2), Math.PI * .35, 'rabbit_idle', f);
     if (lf < sai) mexe(lf, f, len, JGAI, GAI, ate, [], { mao: lf < w('batata') ? 'batata' : null });
     else { const q = anda([JGAI, W(10.4, 10.9), W(8.2, 8.6)], lf - sai, 999); ele(q, q.ry, 's_walk', lf); }
     voo(c, lf, [[0, entre(JGAI, GAI, .5), 3.8, 1, 'p2ga'], [ate, entre(GAI, GAI2, .5), 4.2, 1, 'p2ga'], [len, entre(GAI, GAI2, .5), 9]]); aponta(lf, [w('Gaiola'), 'p2gab'], [w('manteiga'), 'p2pb2'], [sai, null]); },
-  // T15 fecho: 19 h, céu roxo, fogueira; acena de frente; guaxinim passa ao fundo; a câmera sobe às copas
-  (lf, f, len, c) => { const w = x => na(15, x, len); hora(19.2); fogueira(f); so('p3pan', 'p3ga', 'p3rt', 'p3lx');
+  // T12 fecho: 19 h, céu roxo, fogueira; acena de frente; guaxinim passa ao fundo; a câmera sobe às copas
+  (lf, f, len, c) => { const w = x => na(12, x, len); hora(19.2); fogueira(f); so('p3pan', 'p3ga', 'p3rt', 'p3lx');
     andaBicho(GUAX, [W(14.5, 20.0), W(16.0, 19.4), W(18.5, 18.6)], lf - 8, .9, 'raccoon_walk');
     atua(lf, f, len, FOGO_P, CAMV, [[w('Manda') - 6, 's_emotewavehi']]);
     voo(c, lf, [[0, entre(FOGO_P, FOG, .4), 4.2, 1], [w('Manda') + 20, entre(FOGO_P, FOG, .4), 4.6, 1], [len, entre(FOGO_P, FOG, .3), 11]]); },
