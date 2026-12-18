@@ -574,9 +574,9 @@
      "ate": 14.0,
      "x": 540,
      "y": 520,
-     "fs": 46,
-     "larg": 520,
-     "alfa": "&H40&"
+     "fs": 60,
+     "larg": 700,
+     "alfa": "&H20&"
     },
     {
      "texto": "Melhor resposta ✔",
@@ -584,9 +584,9 @@
      "ate": 22.4,
      "x": 540,
      "y": 520,
-     "fs": 50,
-     "larg": 520,
-     "alfa": "&H30&"
+     "fs": 60,
+     "larg": 700,
+     "alfa": "&H20&"
     },
     {
      "texto": "Selo Sobrevivente: 1º post",
@@ -594,9 +594,9 @@
      "ate": 35.1,
      "x": 540,
      "y": 520,
-     "fs": 46,
-     "larg": 560,
-     "alfa": "&H40&"
+     "fs": 60,
+     "larg": 700,
+     "alfa": "&H20&"
     }
    ]
   }

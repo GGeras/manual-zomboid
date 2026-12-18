@@ -216,7 +216,7 @@ Os posts das telas são da equipe e combinados antes (o público tem menores). S
 ## Como montar (skill `cinema-3d`)
 - Arquivos novos: `projeto/epcomunidade.plano.json`, `.js`, `.cfg.js`, `.html`, `.sfx.py`. Do `epsite` vêm só **por import** o cenário (`epsite.cenario.js`), o telão e os gags de `cinema/toon.js`, sem copiar o cfg (CLAUDE.md, economia).
 - Voz: rascunho Piper (`tts_rascunho.py`); final na voz Jhony Tygas, só depois da prévia aprovada.
-- Render: `ferramentas/previa.bat comunidade` (branch em `ferramentas/branches.txt`).
+- Render (vídeo 3D, skill `cinema-3d`): `cd projeto && python cinema/pos.py epcomunidade.plano.json --rascunho` (trilha antes: `python epcomunidade.sfx.py`; voz: `python cinema/voz.py epcomunidade.plano.json`).
 
 ## Cuidados
 - O zumbi não tem clipe de gesto (joinha, aceno): ele só anda, para e fica parado. Não inventar pose.
@@ -227,3 +227,9 @@ Os posts das telas são da equipe e combinados antes (o público tem menores). S
 ## Precisa do ok do Jose
 - Uso do ferro-velho do `curta-site` neste vídeo (ok do Bruno em 18/12; o Jose escolheu esse cenário para o nicho em 15/12).
 - Prévia antes do final (regra 5).
+
+## Rascunho 1 (18/12)
+- Montado conforme a decupagem. Desvios:
+  - Telas da Comunidade vazias no site ao vivo ("Nada em … ainda"): o telão mostra o cabeçalho real de cada categoria com o destaque; print no post, melhor resposta e sino não têm tela (precisam de post da equipe, gravado pelo Jose) → texto na legenda + sino do jogo na mão.
+  - Sino: não há som de sino nos sons do jogo baixados; "plim" sintetizado (como os sons de desenho do `curta-site`).
+  - Sem boca falando (a do `epsite` fica para o rascunho 2, se pedirem).

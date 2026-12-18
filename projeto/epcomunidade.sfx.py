@@ -94,8 +94,9 @@ def roda(vg, mt):
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *ins, '-filter_complex', ';'.join(mixa(vg) + musf(mt)), '-map', '[o]', '-t', str(END), '-ar', '48000', TMP], check=True)
     med = subprocess.run(['ffmpeg', '-hide_banner', '-i', TMP, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, errors='replace').stderr
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', med)[-1])
+ALVO = -14.8   # o vídeo final mede ~1,2 dB abaixo da trilha (encerramento e codificação): trilha a -14,8 → filme a -16
 MT = -33.0; I0 = roda(None, MT); G0 = -16 - I0; ga = 0
 for _ in range(3):   # música a -33 LUFS no arquivo final: compensa o ganho final
-    I = roda(-17 - G0, MT); ga = -16 - I; MT = -33 - ga - .5
+    I = roda(-17 - G0, MT); ga = ALVO - I; MT = -33 - ga - .5
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', TMP, '-af', f'volume={ga:.2f}dB,lowpass=f=15000,alimiter=limit=0.7:attack=1:release=50:level=0', '-ar', '48000', P['audio']], check=True)
 os.remove(TMP); print(f'ok: {P["audio"]} ({END:.1f} s; ganho final {ga:+.1f} dB)')
