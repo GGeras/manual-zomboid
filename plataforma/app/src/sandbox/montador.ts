@@ -48,6 +48,7 @@ export const MARCADOR: Record<string, { cor: string; altura: number }> = {
   animal: { cor: '#a8785a', altura: 0.8 },
   personagem: { cor: '#6f8f4a', altura: 1.8 },
   zumbi: { cor: '#7d8f6a', altura: 1.8 },
+  efeito: { cor: '#a05050', altura: 1.8 },   // só as marcas no corpo (painel.tsx): pessoa com ferimento, curativo, sangue ou dano de zumbi
   modelo: { cor: '#9a8fb0', altura: 1 },
   vegetacao: { cor: '#5f8a3e', altura: 0.8 },   // árvores por espécie, horta e folhas em pé (modelos.ts); o resto (chão, parede) fica fora
   cenario: { cor: '#8a7a66', altura: 1.8 },   // só portas e portões (modelos.ts pecaParada)

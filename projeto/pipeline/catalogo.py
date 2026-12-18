@@ -708,6 +708,15 @@ ACOES = {**{n: 'sobrevivente' for n in ('swing', 'shove', 'stomp', 'guard', 'sit
          **{n: 'zumbi' for n in ('flinch', 'jolt', 'attack', 'bite', 'zdead1', 'zdead2')}}
 
 
+def indice_js(p):
+    """Índice gerado (export default {...}) de um .js; ausente ou ponteiro do LFS = {}."""
+    try: t = ler_lfs(p)
+    except Exception: return {}
+    if not t or t.startswith('version https://git-lfs'): return {}
+    i = t.index('{', t.index('export default') if 'export default' in t else 0)
+    return json.JSONDecoder().raw_decode(t[i:])[0]
+
+
 def cenas(itens):
     """Campo "cena": como o item entra numa cena (Sandbox -> .cena.json -> vídeo, projeto/cena.js) e onde já funciona
     ("em"). Sem o campo = o item não se coloca numa cena (ação, efeito, tela, som, clima, lugar pronto).
@@ -721,6 +730,9 @@ def cenas(itens):
     esp = dict(re.findall(r"(\w+): '(\w+)'", tabela('ESP')))   # abate e podre (<esp>podre/headless/skel/skelnh): malha+textura do jogo, clipes da espécie, deitado (<esp>_dead)
     vid, tudo = ['video'], ['video', 'sandbox']
     veg3d = set(re.findall(r"'(\w+)'", (re.search(r'VEG3D = new Set\(\[(.*?)\]\)', ler('vegetacao.js')) or [None, ''])[1]))
+    marcas = indice_js('assets/pz/marcas/_index.js')
+    _cab = indice_js('assets/pz/cabelos.js')
+    cabelos = {v['malha']: v.get('tex') or 'f_hair_white' for est in [*(_cab.get('estilos') or {}).values(), _cab.get('barbas') or {}] for v in est.values() if v.get('malha')}
     for it in itens:
         i, cat, arq = it['id'], it['categoria'], it['arquivo']
         nome = i.split('.', 1)[1]
@@ -788,6 +800,16 @@ def cenas(itens):
             c = {'como': 'pose', 'de': ACOES[nome], 'clip': 'acao_' + nome, 'em': tudo}
         elif cat == 'animacao' and arq == 'assets/animais.js':   # cow_onhook: pose da vaca pendurada (o gancho do jogo é sprite, crafted_04_120, não malha)
             c = {'como': 'pose', 'de': 'animal', 'clip': nome, 'em': tudo}
+        # 18/12 (Bruno, frentes 1-3 de 3D): zumbi por traje, marca no corpo e cabelo do lote Cabelo entram na cena e na Sandbox
+        elif cat == 'zumbi' and arq.startswith('extra/zumbis.js#'):   # traje do jogo (extra/zumbis.js zumbiDoTraje): um zumbi próprio por objeto
+            c = {'como': 'zumbi', 'traje': arq.split('#')[1], 'em': tudo}
+        elif cat == 'efeito' and arq.startswith('extra/marcas.js#'):   # marca do jogo no corpo (extra/marcas.js aplicarMarca): no zumbi (ZedDmg) ou no sobrevivente
+            k = arq.split('#')[1]
+            if (marcas.get(k) or {}).get('alvo') != 'arma':   # sangue na arma: vai na arma da mão (efeitoArma), não é peça de cena
+                c = {'como': 'zumbi' if k.startswith('zeddmg.') else 'sobrevivente', 'marca': k, 'em': tudo}
+        elif cat == 'modelo' and arq.startswith('extra/cabelos.js#') and nome.startswith('cabelo_'):   # cabelo e barba do lote Cabelo: soltos, como os de models.js
+            m = nome[len('cabelo_'):]
+            c = {'como': 'roupa', 'arq': 'itens/Cabelo', 'malha': m, 'tex': cabelos.get(m, 'f_hair_white'), 'em': tudo}
         if c:
             it['cena'] = c
 
