@@ -8,6 +8,8 @@ import { cx } from '@/lib/util'
 import { Busca, Jogo, Mais } from '../icones'
 import { CartaoTopico } from './cartao-topico'
 import { BoasVindas } from './boas-vindas'
+import { FabCriar } from './fab-criar'
+import { FaixaShorts } from './faixa-shorts'
 
 const ORDENS: { id: Ordem; rotulo: string }[] = [
   { id: 'quente', rotulo: 'Em alta' }, { id: 'novos', rotulo: 'Novos' }, { id: 'semana', rotulo: 'Top da semana' }, { id: 'sem-resposta', rotulo: 'Sem resposta' },
@@ -19,7 +21,12 @@ const POR_PAGINA = 50
 
 export async function Feed({ base, cat, ordem, q, build, pagina = 1 }: { base: string; cat?: Categoria; ordem: Ordem; q?: string; build?: string; pagina?: number }) {
   // pede 1 a mais para saber se existe a página seguinte
-  const [lidos, numeros] = await Promise.all([comunidade.topicos({ ordem, categoria: cat?.slug, semShorts: !cat, q, build, limite: POR_PAGINA + 1, pular: (pagina - 1) * POR_PAGINA }), comunidade.contagem()])
+  const inicio = !cat && !q && !build && pagina === 1 && ordem === 'quente'
+  const [lidos, numeros, shorts] = await Promise.all([
+    comunidade.topicos({ ordem, categoria: cat?.slug, semShorts: !cat, q, build, limite: POR_PAGINA + 1, pular: (pagina - 1) * POR_PAGINA }),
+    comunidade.contagem(),
+    inicio ? comunidade.topicos({ ordem: 'novos', categoria: 'videos', limite: 8 }) : Promise.resolve([]),
+  ])
   const temMais = lidos.length > POR_PAGINA
   const topicos = lidos.slice(0, POR_PAGINA)
   const url = (o: Ordem, p = 1) => `${base}?${new URLSearchParams({ ...(o !== 'quente' && { ordem: o }), ...(q && { q }), ...(build && { build }), ...(p > 1 && { pagina: String(p) }) })}`.replace(/\?$/, '')
@@ -45,12 +52,17 @@ export async function Feed({ base, cat, ordem, q, build, pagina = 1 }: { base: s
             <div><h1 className="text-2xl font-black tracking-tight" style={{ color: cat.cor }}>{cat.nome}</h1><p className="mt-0.5 text-sm text-osso-2">{cat.descricao}</p></div>
           </header>
         ) : (
-          <header className="mb-5 mt-1">
-            <h1 className="titulo text-[clamp(2rem,6vw,3.4rem)]">Comunidade</h1>
-            <p className="mt-2 text-[.95rem] text-osso-2">A rede social do Zomboid. Pergunte, mostre, conte como morreu.</p>
+          <header className="mb-4 mt-1 sm:mb-5">
+            <h1 className="titulo text-[clamp(1.9rem,6vw,3.4rem)]">Comunidade</h1>
+            <p className="mt-1.5 text-[.95rem] text-osso-2 sm:mt-2">A rede social do Zomboid. Pergunte, mostre, conte como morreu.</p>
+            {/* celular: os números da lateral (que some em tela estreita) numa linha */}
+            <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-apagado lg:hidden">
+              {([[numeros.topicos, 'tópicos'], [numeros.comentarios, 'respostas'], [numeros.pessoas, 'pessoas']] as const).map(([n, r]) => <span key={r}><strong className="font-extrabold text-osso">{n}</strong> {r}</span>)}
+            </p>
           </header>
         )}
         {!cat && !q && pagina === 1 && <BoasVindas />}
+        {inicio && <FaixaShorts topicos={shorts} />}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <form role="search" action={base} className="flex flex-1 gap-2">
@@ -82,7 +94,7 @@ export async function Feed({ base, cat, ordem, q, build, pagina = 1 }: { base: s
           {!topicos.length && (
             <div className="rounded-2xl border border-dashed border-white/10 px-6 py-14 text-center">
               <Jogo nome="moodles/Mood_Bored" tamanho={56} className="mx-auto size-14 opacity-80" />
-              <p className="mt-4 font-bold">{q ? 'Nada encontrado. Tente outra palavra.' : 'Nenhum sobrevivente postou aqui ainda. Seja o primeiro.'}</p>
+              <p className="mt-4 font-bold">{q ? 'Nada encontrado. Tente outra palavra.' : inicio && shorts.length ? 'Ninguém abriu tópico ainda. Comente um Short acima ou abra o primeiro.' : 'Nenhum sobrevivente postou aqui ainda. Seja o primeiro.'}</p>
               <Link href={novo} className="botao botao-contorno mt-5">Criar tópico</Link>
             </div>
           )}
@@ -94,9 +106,8 @@ export async function Feed({ base, cat, ordem, q, build, pagina = 1 }: { base: s
             {temMais ? <Link href={url(ordem, pagina + 1)} className="botao botao-contorno !min-h-11 text-sm">Carregar mais →</Link> : <span />}
           </nav>
         )}
-        {/* celular: criar tópico sempre ao alcance do polegar (acima da barra de baixo, se houver) */}
-        <Link href={novo} aria-label="Criar tópico" style={{ bottom: 'calc(var(--nav-inferior, 0px) + env(safe-area-inset-bottom) + 1rem)' }}
-          className="botao botao-sangue fixed right-4 z-40 !min-h-14 !rounded-full !px-5 shadow-2xl shadow-black/70 sm:hidden"><Mais /> Criar</Link>
+        {/* celular: criar tópico sempre ao alcance do polegar; encolhe ao rolar para baixo */}
+        <FabCriar href={novo} />
       </div>
 
       <aside className="hidden space-y-4 lg:block lg:sticky lg:top-24 lg:self-start">
