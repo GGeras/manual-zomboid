@@ -2,6 +2,8 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-18 · bruno (Claude) · **Prévias EP56–EP60** (voz provisória Piper, todas entre 55 e 65 s com a virada depois do meio, pela análise de retenção): EP56 composteira 57,5 s, EP57 armadilhas 57,1 s, EP58 livros 64,8 s, EP59 cercado/vaca 55,5 s, EP60 XP de pesca 64,0 s. Cena nova `projeto/ep56..60.*`, roteiros com cortes e decisões registrados; `branches.txt` 56–60 → esta branch. Por quê: pedido do Bruno.
+- 2026-12-18 · bruno (Claude) · Fato **`anim-cercado-lento`**: cercado abaixo do mínimo faz o animal crescer em tamanho e peso 8× mais devagar (jar B42.22, `AnimalData.growUp` ÷ 8.0). Roteiros **EP59** (cercado e vaca) e **EP60** (XP de pesca) v1. Por quê: pedido do Bruno; gancho do EP59.
 - 2026-12-18 · bruno (Claude) · Roteiros **EP56, EP57 e EP58 v2** reestruturados pela análise de métricas (retenção: 55–65 s, gancho em 2 s, laço aberto, um dado novo por tomada); v1 em `versoes/`. Análise ganhou a seção de retenção. Por quê: pedido do Bruno.
 - 2026-12-18 · bruno (Claude) · Canal: **análise de métricas 10/11–17/12** (YouTube, Instagram, TikTok) em `canal/analise-metricas-2026-12.md`: temas que rendem, duração, curtas 3D abaixo da média, leitura para EP56–58. Por quê: pedido do Bruno.
 - 2026-12-18 · bruno (Claude) · Site, **início da Comunidade no celular**: carrossel com as discussões dos Shorts do canal no topo do "Tudo", números da Comunidade numa linha, boas-vindas em cartões deslizantes e botão "Criar" que encolhe ao rolar. Docs: `plataforma/site.md`. Por quê: pedido do Bruno.
