@@ -46,7 +46,7 @@ const warn = []; const add = (t, msg) => warn.push([t, msg]);
 // regra 4.4: direção dos sprites (móvel virado/solto, cortina ou tábua no lado errado da janela) — conferido na montagem das cenas
 for (const m of await page.evaluate(() => window.__ORIENT ? window.__ORIENT() : [])) add(0, 'DIREÇÃO DO SPRITE: ' + m);
 const PROBE = [];
-let lastNew = 0, prevIds = new Set(), prevCut = -1, prevH = new Set();
+let camRef = null, lastNew = 0, prevIds = new Set(), prevCut = -1, prevH = new Set();
 let prevO = new Set(); const vistoO = new Set(), OBJ = [];   // objetos: só o parado (mesma posição em 2 sondagens), um aviso por objeto e lugar
 for (let t = 0; t < dur; t += STEP) {
   await page.evaluate(t => window.__seek(t), t);
@@ -71,7 +71,8 @@ for (let t = 0; t < dur; t += STEP) {
     // regra da revisão 2026-11-20: modal nunca cobre o personagem (2 dos 3 pontos do corpo dentro de uma caixa de texto/tela simulada)
     res.cover = []; const S = res.p && res.p.S;
     if (S) { const pts = S.scr.map(([x, y]) => [x * 1080, y * 1920]);
-      [...document.querySelectorAll('.ui,.aw,.tw,.chip,.pzitem,.mb,.moodle,.stamp,.big,.ins,.panel')].filter(vis).forEach(e => { const b = e.getBoundingClientRect(); if (b.width > 1000 && b.height > 1500) return;
+      // Q.bloco (ids mk*, kit H.modal) também conta (Bruno, 18/12)
+      [...document.querySelectorAll('.ui,.aw,.tw,.chip,.pzitem,.mb,.moodle,.stamp,.big,.ins,.panel,[id^="mk"]')].filter(vis).forEach(e => { const b = e.getBoundingClientRect(); if (b.width > 1000 && b.height > 1500) return;
         if (!parado(e)) return; const den = ([x, y]) => x > b.left && x < b.right && y > b.top && y < b.bottom;
         const n = pts.slice(0, 3).filter(den).length; if (n >= 2 || (pts[3] && den(pts[3]))) res.cover.push((e.innerText || e.className).trim().slice(0, 28)); }); }   // 2 pontos do corpo OU o topo da cabeça
     // regra da revisão 2026-11-20 (EP14/15): texto NUNCA vaza da caixa; rótulo de item/cartão/chip sem quebra de linha (padroniza o tamanho)
@@ -129,6 +130,10 @@ for (let t = 0; t < dur; t += STEP) {
       else if (o.d > .03 && !o.sobMovel) msg = 'OBJETO FLUTUANDO: ' + o.n + ' (' + cm + ' cm acima, ' + onde + ' — qualidade-de-take 2)';
       if (msg) { vistoO.add(key); add(t, msg); OBJ.push({ t: +t.toFixed(2), ...o }); } }); prevO = nowO; }
   const ids = new Set(r.ids); let fresh = false; ids.forEach(i => { if (!prevIds.has(i)) fresh = true; }); prevIds = ids;
+  // ritmo (Bruno, 18/12): câmera andando também é novidade. Mede pelo personagem na tela (pescoço→quadril): centro deslocado > 8% ou tamanho mudando > 15% desde a última novidade
+  { const sc = r.p && r.p.S && r.p.S.scr; if (sc && sc.length > 2) { const c = sc[1], alt = Math.hypot(sc[0][0] - sc[2][0], sc[0][1] - sc[2][1]);
+      if (camRef && (Math.hypot(c[0] - camRef.c[0], c[1] - camRef.c[1]) > .08 || (camRef.alt > .01 && Math.abs(alt / camRef.alt - 1) > .15))) fresh = true;
+      if (fresh || !camRef) camRef = { c: [c[0], c[1]], alt }; } }
   if (fresh) lastNew = t; else if (t - lastNew > 3.2 && t > 2) { add(t, 'NADA NOVO NA TELA há mais de 3 s (ritmo)'); lastNew = t; }
 }
 if (errs.length) lines.unshift('ERROS NA PÁGINA:', ...errs.map(e => '  ' + e), '');

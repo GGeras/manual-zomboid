@@ -6,7 +6,7 @@
 //   previaVegetacao(nome)                           -> prévia do item vegetacao.<nome> do catálogo (catalogo-prev.js): arvore_<esp>_<tam>, toco_<esp>_<k>,
 //                                                      plantio_<cultura>_<estágio> ou o desenho do tileset (idDesenho(sprite)), 1 elemento por item (17/12)
 //   { d3: true } em arvoreEspecie/toco/planta, e cruzadas(C, i, j, nomes): o mesmo desenho do jogo em placas cruzadas (3D, Sandbox)
-//   { d3: true } no bordo e no azevinho XL/XXL: árvore em caixas (arvores3d.json + arvores3d/<espécie>.json, pipeline/pz/arvores3d.py); sem o modelo = placas cruzadas
+//   { d3: true } nas árvores XL/XXL (CAIXAS): árvore em caixas (arvores3d.json + arvores3d/<espécie>.json, pipeline/pz/arvores3d.py); sem o modelo = placas cruzadas
 // Estágios das árvores (NatureTrees.init): muda = 0/1, normal = 2/3 (tileset e_<esp>_1), JUMBO = 0/1, XL/XXL = 0 (ou 6).
 // Copa por estação (só as que perdem folha): primavera, verão, fim do verão, outono = ErosionSeason 1..4. Neve = sprite de neve (ErosionIceQueen).
 import { THREE, setCam, S, scene } from './engine.js';
@@ -45,8 +45,10 @@ export function cruzadas(C, i, j, nomes, o = {}) {
 export const VEG3D = new Set(['f_bushes_1', 'f_bushes_2', 'f_flowerbed_1', 'jardinagem', 'plantio_outros', 'vegetation_foliage_01', 'vegetation_ornamental_01', 'd_plants_1', 'tocos']);
 
 // árvore em "molde de caixas" (15/12, Bruno): só as espécies de CAIXAS, tamanho XL/XXL (o desenho grande mede e pinta as caixas).
+// 18/12 (frente 9): as 11 espécies do jogo. Sem caixa para o desenho (galho sem folha, neve nos galhos de quem perde folha) = placas cruzadas.
 // Tronco = 1ª caixa (seleção e colisão só nele, num ladrilho: userData.copa nas outras, que a Sandbox não clica).
-export const CAIXAS = new Set(['redmaple', 'americanholly']);
+export const CAIXAS = new Set(['redmaple', 'americanholly', 'canadianhemlock', 'virginiapine', 'riverbirch', 'cockspurhawthorn', 'dogwood',
+  'carolinasilverbell', 'yellowwood', 'easternredbud', 'americanlinden']);
 // índice leve (arvores3d.json: sprite -> {m, base, p}) + um pacote por espécie (arvores3d/<p>.json), baixado só quando a cena usa
 const A3D = new Map();
 function lerJSON(rel) {
