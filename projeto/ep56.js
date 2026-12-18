@@ -175,7 +175,7 @@ const TOMADAS = [
     // autorrevisão 18/12: 2 planos na fala de ~6 s — ele comendo (perto) → em "panela" a câmera desliza e fecha no fogão com a panela
     voo(c, lf, [[0, desloca(p, -.2, -.3), 4.5, 1], [w('panela') - 6, desloca(p, -.2, -.3), 4.2, 1], [w('panela') + 12, entre(FG, p, .2), 2.9], [len, entre(FG, p, .2), 2.8]]); },
   // T3 duas semanas: lapso de 3 dias do alto, sem o personagem; o monte de podre encolhe; galinha e pintinho mudam de lugar a cada dia
-  (lf, f, len, c) => { const t = clamp(lf / len), dia = Math.floor(t * 3), h = 6 + ((t * 3) % 1) * 15; hora(h, 1.1);
+  (lf, f, len, c) => { const t = clamp(lf / len), dia = Math.floor(t * 3), h = 6 + ((t * 3) % 1) * 11;   // refino voz real: o último dia fecha às 17 h (antes 21 h: laranja saturado) hora(h, 1.1);
     PODRES.forEach((g, k) => { g.visible = k < 8 - Math.floor(t * 8); });
     anda(GALINHA, desloca(COMP, [1.6, -.8, 2.4][dia], [1.4, 2.0, .2][dia]), dia * 2, 'hen_eat', f); anda(PINTO, desloca(COMP, [2.2, .4, 1.2][dia], [2.0, 2.6, 2.2][dia]), dia * 1.7, 'chick_eat', f);
     voo(c, lf, [[0, desloca(COMP, .6, .6), 7.5], [len, desloca(COMP, .6, .6), 6.5]]); },
@@ -212,7 +212,7 @@ const TOMADAS = [
     if (lf < s0) ele(p, ry, 's_idle', f * .8, { mao: 'worm_ground' });
     else if (lf < d2 + 20) ele(p, ry, 's_lootlow', (lf - s0) * .8, { mao: lf < d2 ? 'worm_ground' : null, loop: false });
     else atua(lf, f, p, ry, [[d3 + 6, 's_emoteyes']]);
-    const B = w('cada') - 4, M = entre(p, NOVA, .42), BOCA = desloca(NOVA, .14, -.14);
+    const B = w('cada') - 4, M = entre(p, NOVA, .42), BOCA = desloca(NOVA, .3, -.3);   // refino voz real: a câmera fecha na boca já com ele dentro do quadro (antes cortado pela borda direita)
     voo(c, lf, [[0, M, 3.6], [B, M, 3.5], [B + 18, BOCA, 3.0, 0, .3, .42], [len, BOCA, 2.9, 0, .3, .42]]); },
   // T8 inverno: o mesmo canto com neve caindo e o quintal branco; nega devagar; galinhas encolhidas
   (lf, f, len, c) => { const w = x => na(8, x, len); LUZ.hora(15); sun.intensity *= .55; hemi.color.set('#c4d2ec'); hemi.intensity *= 1.1;   // refino 18/12: inverno mais claro, o personagem é o ponto mais claro (portão 1)
@@ -224,7 +224,7 @@ const TOMADAS = [
   (lf, f, len, c) => { no_acude(); hora(17.4, 1.1); mostra([OBJ.trap, OBJ.ave, OBJ.isca]); LG.atualizar?.(f); anda(PERU, desloca(AQ, -4.5, 1.5), 1.2, 'turkey_idle', f);
     const w = x => na(9, x, len); ele(AQ, face(0, 0, 1, -1), 's_fishbait', f * .8, { mao: 'fishingrod_crafted' });   // autorrevisão 18/12: de perfil (antes de costas)
     // 2 planos: ele iscando a vara → em "na armadilha" a câmera desliza para a armadilha com o pássaro, à direita dele e acima da modal
-    const B = w('na armadilha') - 6, PA = desloca(AQ, .2, -.2), TR = entre(entre(TRAP_P, AVE_P), AQ, .25);
+    const B = w('na armadilha') - 6, PA = desloca(AQ, .2, -.2), TR = entre(entre(TRAP_P, AVE_P), AQ, .42);   // refino voz real: o pescador não sai cortado do quadro
     voo(c, lf, [[0, PA, 3.8], [B, PA, 3.6], [B + 18, TR, 3.0, 0, .25, .42], [len, TR, 2.9, 0, .25, .42]]); },
   // T10 regra + fecho (fundidas): entardecer, lampião aceso no chão ao lado da composteira (minhocas fora: no plano aberto liam como sobre a borda); deposita o último podre, acena de frente e a câmera sobe até o quintal
   (lf, f, len, c) => { const w = x => na(10, x, len); const h = lerp(18.2, 18.9, lf / len); hora(h); mostra([OBJ.lamp]); OBJ.lamp.position.set(NOVA.x + .8, .012, NOVA.z + .1); LUZ.lampiao(OBJ.lamp, h + 1);
