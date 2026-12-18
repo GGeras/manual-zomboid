@@ -346,6 +346,8 @@ type Parada = { texs: string[]; partes: ParteParada[] }
 /** d: base64 int16 [quadros][ossos][12] (3x3 ×16000 e posição ×4000); periodo e passo em quadros de 30 por segundo */
 type Clipe = { periodo: number; passo: number; ossos: string[]; d: string }
 const FIGURAS = new Set(['animal', 'zumbi', 'personagem'])
+/** Marca do jogo no corpo (efeito.marca_*): vai como figura (sobrevivente ou zumbi com a marca), 18/12. */
+export const marcaNoCorpo = (arquivo?: string) => /^extra\/marcas\.js#/.test(arquivo ?? '')
 const fichas = new Map<string, Promise<(Figura & Partial<Parada>) | null>>()
 const ficha = (id: string) => {
   let p = fichas.get(id)
@@ -567,7 +569,7 @@ function cruzadaVegetal(arquivo: string, anim?: string) {
 
 /** Portas, objetos parados, roupa/cabelo solto e peças montadas por código (árvores do jogo incluídas): vão assados, sem esqueleto. */
 export const pecaParada = (arquivo?: string) =>
-  /^(assets\/pz\/(portas\.js#porta_|isoobjetos\.js#|models\.js#[MF]_(?!body$))|cenarios\.js#(arvore|ARBUSTO|arbustoFruta|cochoCheio|cocho_\w+|porteira\w+|galinheiro|abrigo_animal|fogueira|lenha_empilhada|placa_pare|placa_curva|poste_rua|caixa_correio|caixa_correio_azul|hidrante|cone_transito|barril_transito|barreira_concreto|bueiro|faixa_rua(_\d)?)$|assets\/tiles\/vegetacao\.js#(arvores\.\w+|grupos\.(d_generic_1|d_floorleaves_1|d_streetcracks_1|d_trash_1|trash_01|vegetation_farm_01|overlay_grime_floor_01|blood_floor)(\.[\w&]+)?)$|sets\.js#(collector|bottle|itPlanks|itBags)$)/.test(arquivo ?? '')
+  /^(assets\/pz\/(portas\.js#porta_|isoobjetos\.js#|models\.js#[MF]_(?!body$))|extra\/cabelos\.js#|cenarios\.js#(arvore|ARBUSTO|arbustoFruta|cochoCheio|cocho_\w+|porteira\w+|galinheiro|abrigo_animal|fogueira|lenha_empilhada|placa_pare|placa_curva|poste_rua|caixa_correio|caixa_correio_azul|hidrante|cone_transito|barril_transito|barreira_concreto|bueiro|faixa_rua(_\d)?)$|assets\/tiles\/vegetacao\.js#(arvores\.\w+|grupos\.(d_generic_1|d_floorleaves_1|d_streetcracks_1|d_trash_1|trash_01|vegetation_farm_01|overlay_grime_floor_01|blood_floor)(\.[\w&]+)?)$|sets\.js#(collector|bottle|itPlanks|itBags)$)/.test(arquivo ?? '')
 
 /** Malha do jogo para um item do catálogo; null = marcador. */
 export function modeloDoItem(i: { id: string; categoria: string; arquivo?: string }, anim?: string): Promise<THREE.Object3D | null> {
@@ -582,7 +584,7 @@ export function modeloDoItem(i: { id: string; categoria: string; arquivo?: strin
     const m = /^veiculo\.(car_[^-]+)(?:-(.+))?$/.exec(i.id)
     return m ? veiculo(m[1], m[2] ?? null) : Promise.resolve(null)
   }
-  if (FIGURAS.has(i.categoria)) return figura(i.id, anim)
+  if (FIGURAS.has(i.categoria) || marcaNoCorpo(i.arquivo)) return figura(i.id, anim)
   return carregarModelo(i.arquivo)
 }
 

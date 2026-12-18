@@ -10,7 +10,7 @@ import json, os, re, unicodedata
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAIZ = os.path.dirname(PROJ)
 SAIDA = os.path.join(RAIZ, 'plataforma', 'app', 'src', 'sandbox', 'grupos.json')
-COLOCAVEIS = ('movel', 'objeto', 'veiculo', 'animal', 'personagem', 'zumbi', 'modelo', 'cenario', 'vegetacao')
+COLOCAVEIS = ('movel', 'objeto', 'veiculo', 'animal', 'personagem', 'zumbi', 'modelo', 'cenario', 'vegetacao', 'efeito')
 
 MOVEIS = (('furniture_seating', 'Assentos'), ('furniture_tables', 'Mesas'), ('furniture_storage', 'Armários e prateleiras'),
           ('furniture_shelving', 'Armários e prateleiras'), ('appliances_cooking', 'Cozinha e banheiro'),
@@ -85,6 +85,15 @@ def grupo(i, jogo):
         return ['Veículos', next(s for p, s in VEICULOS if p in chave.split('-')[0])]
     if cat == 'animal':
         return ['Animais', next(s for p, s in ANIMAIS if re.match(r'^(%s)' % p, chave))]
+    if cat == 'efeito':   # 18/12: só as marcas do jogo no corpo (pessoa com a marca); o resto dos efeitos não é peça de colocar
+        if not (i.get('cena') or {}).get('marca'):
+            return None
+        g = chave.split('_')[1]
+        return ['Pessoas', {'ferimento': 'Ferimentos', 'curativo': 'Curativos', 'zeddmg': 'Dano de zumbi'}.get(g, 'Sangue e sujeira')]
+    if cat == 'zumbi' and chave.startswith('traje_'):
+        return ['Pessoas', 'Zumbis por traje']
+    if cat == 'modelo' and chave.startswith('cabelo_'):   # lote Cabelo (add_cabelos.py)
+        return ['Pessoas', 'Cabelos']
     if cat in ('personagem', 'zumbi'):
         return ['Pessoas', 'Sobrevivente e zumbis']
     if cat == 'cenario':
