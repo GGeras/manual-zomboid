@@ -49,7 +49,8 @@ window.EP = {
       return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 3, fr(i, 0) + dur(i) - 30)); };
     const VACA = 'Item_CowBlackWhite_Dead', BEZ = 'Item_CowSpotted_Calf', PORCA = 'Item_PigPink_Dead', LEITAO = 'Item_PigWhite_Piglet', GALINHA = 'Item_Chicken_HenBrown',
       PERUA = 'Item_TurkeyHen', OVELHA = 'Item_SheepWhite_Dead', CARNE = 'Item_Steak', TRENA = 'Item_MeasuringTape', RELOGIO = 'Item_Watch_Brown', LEITE = 'Item_Bucket_Milk';
-    const b = (k, h, linhas) => { const p = linhas[0]; if (p.cel) p.cel[0].at = Math.max(p.cel[0].at, h.at + 4); else if (p.at != null) p.at = Math.max(p.at, h.at + 4); return Q.bloco(k, h, linhas); };   // a modal nunca entra vazia
+    // a modal nunca fica vazia (autorrevisão 18/12): o cabeçalho entra 6 quadros antes do 1º elemento, na palavra dele, e não no começo da tomada
+    const b = (k, h, linhas) => { const p = linhas[0], e0 = p.cel ? p.cel[0] : p; if (e0.at != null) { h.at = Math.max(h.at, e0.at - 6); e0.at = Math.max(e0.at, h.at + 4); } return Q.bloco(k, h, linhas); };
     const fim = k => (k + 1 < NF ? fr(k + 1, 0) : null), tira = (k, id) => { const f = fim(k); if (f != null) esconde(id, f); };
 
     // T0 gancho (nível A): ÷8 no crescimento; selo "? QUADRADOS" guarda a resposta até a virada (T7)

@@ -54,6 +54,8 @@ for (let t = 0; t < dur; t += STEP) {
       if (cs.transform && cs.transform !== 'none') { const m = cs.transform.match(/matrix\(([^)]+)\)/); if (m) { const v = m[1].split(',').map(Number); if (Math.abs(Math.hypot(v[0], v[1]) - 1) > .01 || Math.abs(Math.hypot(v[2], v[3]) - 1) > .01) return false; } } } return true; };
     const items = [...document.querySelectorAll(TEXT)].filter(vis).map(e => { const b = e.getBoundingClientRect(); return { id: e.id || e.className, txt: (e.innerText || '').trim().slice(0, 28), b: [b.left, b.top, b.right, b.bottom], imp: e.matches(IMPORTANT), el: e }; }).filter(i => i.b[2] - i.b[0] > 4 && i.b[3] - i.b[1] > 4);
     const res = { over: [], wide: [], safe: [], ids: items.map(i => i.id + ':' + i.txt) };
+    // modais do kit H.modal (Q.bloco, desde 14/12): as peças (#mk…) não têm classe; cada uma que entra na palavra conta como novidade na tela (ritmo)
+    document.querySelectorAll('[id^="mk"]').forEach(e => { if (vis(e)) res.ids.push('#' + e.id); });
     for (let a = 0; a < items.length; a++) {
       const A = items[a];
       if (A.b[0] < -2 || A.b[2] > 1082) res.wide.push(A.txt);
@@ -130,7 +132,7 @@ for (let t = 0; t < dur; t += STEP) {
 if (errs.length) lines.unshift('ERROS NA PÁGINA:', ...errs.map(e => '  ' + e), '');
 
 // folha de conferência: quadros seguidos (sem HUD) em volta de cada som do jogo (cada som = uma ação)
-const OFF = 1.3, cfg = fs.readFileSync(`ep${ep}.cfg.js`, 'utf8');
+const OFF = await page.evaluate(() => window.EP.OFF ?? 0.3), cfg = fs.readFileSync(`ep${ep}.cfg.js`, 'utf8');   // OFF do episódio, como no ep-core (era 1,3 fixo: com a abertura de 2 s a medida de luz caía 0,7 s antes, às vezes na cena anterior)
 const T = JSON.parse(cfg.match(/T: (\[[^\]]*\])/)[1]); const F = T.map(x => Math.round((x + OFF) * 30)); const C = i => F[i] - 3;
 const when = w => typeof w === 'number' ? w : ((w.c != null ? C(w.c) : F[w.f]) / 30 + (w.dt || 0));
 const acts = [...new Set((man.sfx || []).filter(e => !(e[3] && e[3].ate)).map(e => +when(e[1]).toFixed(2)))].sort((a, b) => a - b)

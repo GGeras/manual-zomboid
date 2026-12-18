@@ -139,7 +139,7 @@ Segundos do vídeo; abertura "Noite na mata" de 0 a 2 s; pausas de ~0,75 s dentr
 | animais | `animal.hen` (`animacao.hen_eat`), `animal.turkey-perua` (`animacao.turkey_eat`), `animal.sheep-friesian` (`animacao.sheep_eat`), `animal.pig-largeblack` (`animacao.pig_eat`); todos de lado, inteiros | um bicho por palavra, legível (R10) |
 | objetos | `objeto.egg` no galinheiro, `objeto.haytuft` nas ovelhas | o que o mapa já tem |
 | chão | terra pisoteada; capim na beira | R7 |
-| câmera | 4 cortes rápidos de plano médio (0,8 s cada), um por bicho | troca visual dentro de 3 s |
+| câmera | 4 cortes rápidos de plano médio (0,8 s cada), um por bicho; na galinha um pouco mais aberta | troca visual dentro de 3 s; autorrevisão 18/12: a galinha branca ficava atrás da modal |
 | transição | corte a cada palavra | ritmo da lista |
 | duração | 3,2 s | estimada |
 | som | `som.jogo_b42_player_pet_chicken_02_ogg`* (cacarejo) e `som.jogo_b42_animal_vocal_sheep_stressed_01_ogg`* baixo | um som por bicho |
@@ -211,7 +211,7 @@ Segundos do vídeo; abertura "Noite na mata" de 0 a 2 s; pausas de ~0,75 s dentr
 | luz | 17 h; sol baixo a oeste; laranja; sombra longa da cerca | a hora mais bonita para o número principal |
 | roupa | `PZ.SOBREVIVENTE`, sem mochila | regra do canal |
 | mão | vazia | aponta |
-| animação | `animacao.s_walk` ao longo da cerca de madeira (a ação-assinatura volta) → `animacao.s_emoteyes` em "dobro" | conta a área e confirma de frente |
+| animação | `animacao.s_walk` ao longo da cerca de madeira, no trecho do lado do chiqueiro (a ação-assinatura volta) → `animacao.s_emoteyes` em "dobro" | conta a área e confirma de frente; autorrevisão 18/12: no trecho antigo ele ficava fora do quadro no alto |
 | animais | vacas e touro do cercado (`animacao.cow_eat`), de lado | a área cheia de vaca, sem aperto |
 | objetos | os dois cercados do mapa lado a lado (sem grade: área só na modal, decisão do Bruno 18/12) | 80 × 40 lado a lado |
 | chão | terra pisoteada; capim na beira | R7 |
@@ -231,7 +231,7 @@ Segundos do vídeo; abertura "Noite na mata" de 0 a 2 s; pausas de ~0,75 s dentr
 | roupa | `PZ.SOBREVIVENTE`, sem mochila | regra do canal |
 | mão | `objeto.haytuft` | alimenta: gesto com sentido |
 | animação | `animacao.s_lootlow` (põe o feno no cocho) → `animacao.s_petpig` | cuidar da porca |
-| animais | `animal.pig` (porca) de lado (`animacao.pig_pet`); `animal.piglet` e `animal.piglet-largeblack` em volta (`animacao.piglet_walk`) | a cria em volta da mãe |
+| animais | `animal.pig` (porca) de 3/4, ao alcance da mão dele (`animacao.pig_pet`); `animal.piglet` e `animal.piglet-largeblack` parados ao lado dela, acima da modal (`animacao.piglet_idle`, `animacao.piglet_eat`) | a cria junto da mãe (autorrevisão 18/12: andavam no lugar, atrás da modal) |
 | objetos | `objeto.cocho_comida`, `objeto.dung_pig` | o que o mapa já tem |
 | chão | terra escura de chiqueiro | R7 |
 | câmera | plano médio baixo, à altura dos leitões | o exemplo de perto |
@@ -250,10 +250,10 @@ Segundos do vídeo; abertura "Noite na mata" de 0 a 2 s; pausas de ~0,75 s dentr
 | roupa | `PZ.SOBREVIVENTE`, sem mochila | regra do canal |
 | mão | `objeto.bucketwood_hand` (balde vazio) | quem vem ordenhar traz o balde |
 | animação | `animacao.s_squat_in` → `animacao.s_squatloop` junto da porca → `animacao.s_emoteno` de frente em "dos leitões" | tenta e desiste, sem gesto à toa |
-| animais | `animal.pig` deitada (`animacao.pig_sit`); `animal.piglet` mamando (`animacao.piglet_feed`) | o leite é dos filhotes, mostrado |
+| animais | `animal.pig` deitada de 3/4 (`animacao.pig_sit`); três `animal.piglet` colados na barriga, perpendiculares a ela (`animacao.piglet_feed`) | o leite é dos filhotes, mostrado (autorrevisão 18/12: estavam em fila, longe, no canto) |
 | objetos | balde vazio no chão depois do "não" (`objeto.bucketwood`) | ficou sem leite |
 | chão | terra escura | R7 |
-| câmera | fechado nos leitões mamando → abre no personagem dizendo não | causa antes do efeito |
+| câmera | fechado nos leitões mamando (ele agachado ao lado, do lado da barriga) → abre no personagem dizendo não | causa antes do efeito |
 | transição | mistura contínua | mesmo canto |
 | duração | 4,5 s | estimada |
 | som | `som.jogo_b42_player_farming_milk_animal_start_01_ogg`* cortado no "não" | a ordenha que não acontece |
@@ -268,14 +268,14 @@ Segundos do vídeo; abertura "Noite na mata" de 0 a 2 s; pausas de ~0,75 s dentr
 | luz | 17 h 40; sol quase no horizonte; dourada | fim do dia |
 | roupa | `PZ.SOBREVIVENTE`, sem mochila | regra do canal |
 | mão | vazia | conduz a vaca |
-| animação | `animacao.s_walk` (a assinatura, pela última vez) levando a vaca do chiqueiro para o cercado das vacas | o erro do gancho corrigido |
-| animais | `animal.cow-holstein` andando atrás (`animacao.cow_walk`), de lado | o bicho chega ao lugar certo |
-| objetos | porteira do mapa aberta só nessa tomada; cochos e feno | o que o mapa já tem |
+| animação | `animacao.s_walk` (a assinatura, pela última vez) levando a vaca pela porteira para o cercado das vacas | o erro do gancho corrigido |
+| animais | `animal.cow-holstein` ao lado dele, um passo atrás e à direita na tela (`animacao.cow_walk`) | o bicho chega ao lugar certo; autorrevisão 18/12: andando atrás, a vaca cobria o personagem |
+| objetos | porteira do mapa **aberta** só nessa tomada, com o desenho aberto do jogo (`fixtures_doors_fences_01_116`/`_117`); cochos e feno | antes a porteira sumia; corte com motivo (lugar novo) e ela já aberta no 1º quadro |
 | chão | terra pisoteada; capim na beira | R7 |
-| câmera | atrás e acima dele: anda para longe da câmera (-x-z) puxando a vaca; a câmera segue mirando à frente | pedido do Bruno (câmera atrás do personagem) |
+| câmera | atrás e acima dele: anda para longe da câmera (rumo -x, pela porteira) com a vaca ao lado; a câmera segue mirando entre os dois | pedido do Bruno (câmera atrás do personagem) |
 | transição | passagem: do chiqueiro à porteira | deslocamento |
 | duração | 3,8 s | estimada |
-| som | `som.jogo_b42_player_rope_animal_attach_01_ogg`* no início | conduzir o bicho |
+| som | passos na grama (`PZ_grassFoot_01`) no andar | o som de corda foi trocado por passos (sem corda na cena) |
 | modal | C · `frase` "VACA 80 · RESTO 40", em "Vaca" | resumo |
 | fato | anim-vaca-vida, anim-galinha-vida, anim-peru-vida, anim-ovelha-vida, anim-porco-vida | a regra |
 
@@ -291,12 +291,51 @@ Segundos do vídeo; abertura "Noite na mata" de 0 a 2 s; pausas de ~0,75 s dentr
 | animais | vacas no cercado folgado (`animacao.cow_sitin` → `animacao.cow_sit`); porcos no chiqueiro | todos no lugar certo |
 | objetos | cercados, chiqueiro, galinheiro e celeiro no mesmo plano | os pontos juntos |
 | chão | terra e capim | R7 |
-| câmera | sobe do personagem até o alto da fazenda | R11: final abrindo |
+| câmera | sobe do personagem até o alto da fazenda, mirando entre ele e o cercado | R11: final abrindo; autorrevisão 18/12: ele saía do quadro pela direita no fim |
 | transição | mistura contínua | mesma hora |
 | duração | 3,6 s | estimada |
 | som | `som.ambiente_e_clima_ambientoutsidecricketsnight_ogg`* entrando | anoitece |
 | modal | sem modal: a pergunta fica sozinha | nada disputa o envio |
 | fato | nenhum: pergunta, sem dado do jogo | o fecho só pede resposta e envio |
+
+## Autorrevisão 18/12
+Pelos portões da `canal/qualidade-de-take.md` seção 6 (quadros-chave pelo `__seek`, sem render). Texto, falas e ordem das tomadas não mudaram.
+
+**Gerais (todas as tomadas):**
+| portão / regra | resultado |
+|---|---|
+| 5 modais | **corrigido:** o cabeçalho do `Q.bloco` entrava no começo da tomada e ficava vazio até a 1ª palavra (T0 inteira no plano do alto); agora entra 6 quadros antes do 1º elemento (helper `b` do `ep59.cfg.js`). |
+| 7 `inspect.mjs` | **corrigido no medidor (bug geral):** (1) as peças do `Q.bloco` (`#mk…`) não contavam como novidade → "NADA NOVO NA TELA" falso em todo vídeo com o kit; (2) o `OFF` da medida de luz era 1,3 fixo (a abertura é de 2 s) → a luz era medida 0,7 s antes, às vezes na cena anterior. Antes 45 avisos → depois 34, todos listados abaixo (25 da abertura comum e do mapa travado; 9 de luz/ritmo explicados). |
+| sons (checklist) | **corrigido:** balido da ovelha caía na galinha (T3, 1,2 s) → 2,4 s, com a ovelha no quadro. Som de corda já trocado por passos (T10); sem som de porco. Cada som restante cai na ação visível. |
+| 1 luz | uma luz só (`luzDoDia` + `umaLuz`); o dia anda 9 h → 18 h com sol, cor e sombra juntos; lampião aceso no fecho. |
+| 6 identidade | cabeçalho com `luz:`, `acao:`, `destaque:`, `variacoes:`; as 4 variações em cena (holandesa, bezerro, porca preta, leitão). |
+
+| tomada | portões 1–4 e 8 (R1–R12) |
+|---|---|
+| T0 | ok; modal não fica mais vazia no plano do alto (geral). |
+| T1 | ok (carne apoiada na mesa 3D). |
+| T2 | ok (anda ao longo da cerca, passos no tempo). |
+| T3 | **corrigido:** na galinha, a galinha branca do mapa ficava atrás da modal (R10) → câmera um pouco mais aberta e mais alta só no 1º corte. Balido no quadro da ovelha. |
+| T4 | ok. |
+| T5 | ok (carinho na Simmental, som no toque). |
+| T6 | ok (sem ação: o bezerro é o assunto). |
+| T7 | **corrigido:** no plano do alto ele ficava fora do quadro (inspect) → o trecho da cerca passa para o lado do chiqueiro (x 10,5 → 16,5). |
+| T8 | **corrigido:** carinho no ar (porca a 1,45 m) → porca ao alcance da mão, de 3/4; leitões andavam no lugar (R3 "andar sem deslizar") e atrás da modal (R10) → parados ao lado da porca, acima da modal. |
+| T9 | **corrigido (fraco conhecido):** leitões em fila na frente da porca, longe, no canto → colados na barriga, perpendiculares a ela; ele agacha ao lado; a câmera começa neles. |
+| T10 | **corrigido (fraco conhecido):** a vaca andava atrás dele e o cobria → lado a lado (a vaca um passo atrás e à direita na tela), pela porteira; a porteira sumia → aberta com o desenho aberto do jogo, já no 1º quadro (corte com motivo, lugar novo). |
+| T11 | **corrigido:** no fim da subida ele saía do quadro pela direita (embaixo dos botões do app) → a câmera sobe mirando entre ele e o cercado. |
+
+**Avisos do `inspect.mjs` que ficam (com prova):**
+- Abertura "Noite na mata" (0–2 s, take comum a todo vídeo; os mesmos avisos no EP58 e EP60): 4 `DIREÇÃO DO SPRITE` (cena 900,5), 7 objetos do acampamento (0,3 s) e `PERSONAGEM FORA DO QUADRO` (1,7 s). Não é deste episódio.
+- Mapa da fazenda do Sandbox (lugar travado, "a revisar" com o Jose), só no 1º quadro do alto da T0, dentro da casa e do celeiro: 2 `DIREÇÃO DO SPRITE` (estante e armário no meio do cômodo) e 11 avisos de objeto (pão/ovo/caneca 10 cm acima da mesa, caixa de ovos 3 cm dentro do balcão; fardos empilhados sobre os fardos desenhados `vegetation_farm_01_*`, que o medidor não conta como superfície; martelo/serra/lampião na bancada `location_business_machinery_01_16`, sprite sem altura de tampo). Nenhum aparece no quadro (sub-pixel, a 26 m). Proposta: o Jose corrigir as alturas no `fazenda.cena.json`.
+- `NADA NOVO NA TELA` no fecho (T11): de propósito, a decupagem pede a pergunta sozinha, sem modal.
+- `PERSONAGEM ESCURO DEMAIS` (brilho 40–43, mín. 45) em T0, T1, T9 e T11, e 30–33 na T10: jaqueta verde e jeans contra o chão de terra no fim de tarde; nos quadros ele fica legível. Na T10 é contraluz: ele anda para oeste, para o sol das 17 h, com a câmera atrás (pedido do Bruno).
+
+### O que ficou fraco
+- **T10:** contraluz no personagem (de costas, andando para o sol); a vaca é o ponto mais claro. Melhor seria a câmera de lado — fica para o Bruno decidir (câmera atrás foi pedido dele).
+- **T9:** os leitões leem como mamando de 3/4, mas o clipe `piglet_feed` os deixa em pé; mamar deitado não existe no catálogo.
+- **T8:** a porca fica com a cabeça junto da bota dele no começo (antes do carinho).
+- Luz geral de fim de tarde um pouco escura (personagem no limite do medidor) em T0, T1, T9, T11.
 
 ## Voz (ElevenLabs)
 
