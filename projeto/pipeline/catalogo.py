@@ -367,7 +367,8 @@ def inventario():
     for k, v in sorted((_jidx('assets/pz/marcas/_index.js') or {}).items()):
         if v.get('g') == 'mascara' or v.get('tipo') == 'mascara': continue
         add('efeito.marca_' + k.replace('.', '_', 1), 'Marca do jogo no corpo: ' + v.get('nome', k), 'efeito', 'extra/marcas.js#' + k,
-            _h(k, v), usos(palavra(k.split('.')[0])), 'video', "await aplicarMarca(h, '%s')" % k)
+            _h(k, v) + (bloco(ler('catalogo-prev.js'), 'efeitoArma') or '' if v.get('alvo') == 'arma' else ''), usos(palavra(k.split('.')[0])), 'video',
+            ("marcarArma(PZ.propMesh(malha, textura), '%s')" if v.get('alvo') == 'arma' else "await aplicarMarca(h, '%s')") % k)
     # cabelos e barbas que não estão em models.js (add_cabelos.py, lote Cabelo)
     _cab = _jidx('assets/pz/cabelos.js') or {}
     _vistos = set()
@@ -383,14 +384,16 @@ def inventario():
         add('modelo.cabelo_' + v['malha'], 'Barba do jogo: %s' % v['nome'], 'modelo', 'extra/cabelos.js#barba:%s' % e,
             _h('barba', e, v), usos('barba'), 'video', "...barba('%s', cor)" % e)
     # clarão de tiro e traçante (add_fx.py); pedaços de sangue (gibs) ficam fora até aparecerem na cena (Jose, 15/12)
+    # 17/12: a prévia deles e a do sangue na arma saiu do frentes15 para efeitoArma (catalogo-prev.js); o código dela entra no hash desses
+    _arma = bloco(ler('catalogo-prev.js'), 'efeitoArma') or ''
     _fx = _jidx('assets/pz/fx/_index.js') or {}
     for k, v in sorted((_fx.get('clarao') or {}).items()):
         armas = sorted(a for a, d in (_fx.get('armas') or {}).items() if d.get('clarao') == k)
         add('efeito.clarao_' + k.replace('muzzle_flash_', ''), 'Clarão de tiro do jogo: %s' % (', '.join(_fx['armas'][a]['nome'] for a in armas) or k), 'efeito', 'extra/fx.js#clarao:' + k,
-            _h(k, v, armas), usos('tiro'), 'video', "FX.disparo(FX.armaNaMao(S, '%s'), quadro)" % (armas[0] if armas else k))
+            _h(k, v, armas) + _arma, usos('tiro'), 'video', "FX.disparo(FX.armaNaMao(S, '%s'), quadro)" % (armas[0] if armas else k))
     for k, v in sorted((_fx.get('tracantes') or {}).items()):
         add('efeito.tracante_' + k, 'Traçante do jogo: %s' % k, 'efeito', 'extra/fx.js#tracante:' + k,
-            _h(k, v), usos('tiro'), 'video', "FX.tracante('%s', de, para)" % k)
+            _h(k, v) + _arma, usos('tiro'), 'video', "FX.tracante('%s', de, para)" % k)
     # interface do jogo (add_ui.py): 1 item por família de tela; prévia = folha das peças originais (pipeline/pz/ui_folha.py, sem GPU)
     try: _ui = json.loads(ler('assets/ui-jogo/_index.json'))['familias']
     except Exception: _ui = {}

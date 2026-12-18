@@ -85,5 +85,14 @@ export function marcar(h, id, opt = {}) { if (!IDX) throw new Error('marcas: cha
   h.marcas.delete(k); h.marcas.set(k, { id: k, e, opt }); return repintar(h); }
 export async function aplicarMarca(h, id, opt = {}) { await indiceMarcas(); const e = IDX[resolve(id)]; await carregarMarcas(e.g); return marcar(h, id, opt); }
 export function tirarMarca(h, id) { if (h.marcas && h.marcas.delete(resolve(id))) repintar(h); return h; }
+// sangue na ARMA (sangue.arma = BloodOverlayWeapon): o jogo pinta por cima da textura do item na mão (EquippedTextureCreator.updateTexture ->
+// ItemSmartTexture.setBlood(BloodOverlayWeapon, BloodOverlayWeaponMask, bloodLevel)), com a mesma conta do overlayMask.frag.
+// me = malha da arma (PZ.propMesh); troca só o material dela (cópia), não o das outras malhas com a mesma textura. Precisa de await carregarMarcas('sangue').
+export function marcarArma(me, id = 'sangue.arma', opt = {}) { if (!IDX) throw new Error('marcas: chame await carregarMarcas() antes de marcarArma()');
+  const k = resolve(id), e = IDX[k]; if (e.alvo !== 'arma') throw new Error('marcas: ' + k + ' não é textura de arma');
+  if (!me.userData.marcaMat0) { me.userData.marcaMat0 = me.material; me.material = me.material.clone(); }
+  const base = me.userData.marcaMat0.map, im = base.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.drawImage(overlay(e, opt.nivel ?? 1, opt.tom ?? 1), 0, 0, c.width, c.height);
+  if (me.material.map !== base) me.material.map.dispose(); poeMapa(me.material, copia(base, c)); return me; }
 export function limparMarcas(h) { if (h.marcas && h.marcas.size) { h.marcas.clear(); repintar(h); } return h; }
 export const marcasDe = h => h.marcas ? [...h.marcas.keys()] : [];
