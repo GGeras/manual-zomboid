@@ -45,7 +45,7 @@ export function MinhaConta({ usuario }: { usuario: string }) {
   }
 
   return (
-    <section aria-labelledby="conta-titulo" className="mt-6 rounded-2xl border border-borda bg-chao p-5">
+    <section id="conta" aria-labelledby="conta-titulo" className="mt-8 rounded-2xl border border-borda bg-chao p-5">
       <h2 id="conta-titulo" className="text-lg font-extrabold">Sua conta</h2>
       <div className="mt-4"><EscolherFoto /></div>
       <form onSubmit={salvar} className="mt-4 grid gap-3">

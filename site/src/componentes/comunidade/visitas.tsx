@@ -37,7 +37,7 @@ export function VisitasPerfil({ usuario }: { usuario: string }) {
   }
 
   return (
-    <section aria-labelledby="visitas-titulo" className="mt-6 rounded-2xl border border-borda bg-chao p-5">
+    <section id="visitas" aria-labelledby="visitas-titulo" className="mt-4 rounded-2xl border border-borda bg-chao p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="visitas-titulo" className="text-lg font-extrabold">Quem viu seu perfil</h2>
         {v && <p className="text-xs text-apagado">{v.semana} na última semana · {v.total} em 90 dias</p>}
