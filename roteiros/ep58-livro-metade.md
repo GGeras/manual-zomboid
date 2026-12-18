@@ -339,3 +339,33 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 - Corte (18/12, 2ª prévia): T7 e T8 viram uma fala só ("Cada dez por cento vale um décimo: com trinta, fica abaixo de um, e o jogo ignora."), mesma mesa, a câmera fecha no livro e abre no "ignora". Por quê: com as pausas novas o vídeo ainda passava de 65 s; as duas falas eram o mesmo porquê. As tomadas seguintes viram T8–T11 no `ep.json`/cfg/js (a tabela de tomadas acima segue com a numeração da v2).
 - Fracos corrigidos: martelo na tábua (clipe de bancada `s_idlehammer_surface`, personagem mais perto), lanterna apontada para a frente, plano aberto da T6 com a bancada acima do modal, câmera fechada no livro (T7) e nos livros da estante (T10 da v2).
 - T4 fica na varanda com a van (exterior): troca de lugar a cada poucos segundos segura a retenção num tema parado como leitura.
+
+## Autorrevisão 18/12
+Pelos portões de `canal/qualidade-de-take.md` §6 (quadros-chave pelo `__seek`, sem render) e `canal/checklist-producao.md` item 3. Numeração da v2 (no código, T7+T8 = cena 7; T9–T12 = cenas 8–11). Texto, falas e ordem das tomadas não mudaram.
+`inspect.mjs`: **36 → 0 avisos**.
+
+| tomada | portão / regra | resultado |
+|---|---|---|
+| todas | 7 · ritmo ("nada novo há 3 s", 11 avisos) | o `inspect.mjs` não via as modais `Q.bloco` (sem classe; padrão desde o EP49): agora conta. Sobraram 3 trechos parados de verdade, corrigidos com troca real (T1, T7/T8, T12 abaixo) |
+| abertura | 7 · 4 de direção de sprite, 9 objetos a 0,3 s, personagem fora do quadro a 1,7 s | eram da abertura fixa "Noite na mata" (aprovada 14/12, igual em todo vídeo): a inspeção deixa a abertura de fora (`EP.OFF`); a folha de ações e a luz usavam 1,3 s fixo e agora usam o `EP.OFF` |
+| T0 | 1 · luz / R11 / decupagem (câmera) | abria no alto da casa sem chuva; agora abre na janela com tábuas da sala, com a chuva caindo lá fora (≥ 1,5 s), e desce até a poltrona |
+| T0, T9 | 2 · R9 / 4.7 (pernas ao sentar) | poltronas de couro da sala viram o modelo 3D do jogo (`furniture_seating_indoor_02_45`, m3d); a caixa projetada do sprite entortava as pernas sentado |
+| T0, T5 | 2 · objeto | lampião da sala no tapete (3 cm), não a 4,5 cm; vela dentro do tampo medido da estante 3D |
+| T1, T6, T11 | 2 · objeto flutuando | lampião, pregos e livro estavam no ar ao lado da bancada (tampo medido: 0,54 × 1,0 m): agora dentro do tampo |
+| T1 | 3 · animal / R10 | o rato corria atrás da modal (invisível): agora corre no chão ao lado dele, de lado, acima da faixa das modais |
+| T1 | 5 · modal / ritmo | células na ordem da fala: "30% LIDO" em "sua XP", "=" em "igual", "SEM LIVRO" em "nunca" (antes as duas juntas e 2,9 s sem nada novo) |
+| T2, T3, T7, T8 | 2 · R9 | cadeira da mesa de estudo = modelo 3D do jogo (`furniture_seating_indoor_01_56`, m3d); o sprite cobria as pernas |
+| T5 | som | `lightswitch` na palavra "Lanterna" (3,35 s; antes 2,6 s, antes da lanterna acender) |
+| T7/T8 | 5 · modal / ritmo | "COM 30% · MENOS DE ×1" entra em "trinta" (antes em "abaixo": 3,9 s sem nada novo) |
+| T10 | 2 · R9 / R10 / R11 | as estantes da variação (`_19`, `_44`) viram 3D; os 5 volumes ficam em pé, lombada para a câmera, em fila em cima da estante baixa (deitados liam como um livro só); câmera em plano médio com ele e a fila no meio do quadro, fora dos botões do app |
+| T11 | 4 · transição (3a) | nada de troca seca livro→martelo: lê, pousa o livro no tampo (`s_lootmid`), pega o martelo que estava na bancada (`s_lootmid`) e martela; rato foge no quadro; marteladas no som em 3,95 s e 4,5 s (antes caíam antes de ele martelar) |
+| T12 | 5 · ritmo | sem modal (decupagem); a 2ª linha do título entra em "Manda" (antes junto da 1ª: 3,9 s sem nada novo no fim) |
+| T3, T4, T6 | 1–6, 8 | ok: luz do dia move sol e vela (T3), van e guaxinim legíveis (T4), aberto da oficina ≥ 1,5 s (T6) |
+| cabeçalho | 6 · identidade | ok: `luz`, `acao`, `destaque` (A em T0 e T9) e `variacoes` (as 2 estantes, vela e lampião em cena) |
+
+**O que ficou fraco**
+- T2: o "não" (`s_emoteno`) sentado sacode o livro aberto junto da cabeça; lê como gesto, mas o livro na mão chama atenção.
+- T4: no 1º segundo ele ainda está atrás da parede, saindo pela porta; o plano aberto mostra só a van na chuva.
+- T10: o `s_lootlow` mexe na prateleira de baixo, e os volumes estão em cima; o livro não chega à mão.
+- T12: a parede de fora da casa ocupa a metade de baixo do quadro na varanda; ele fica pequeno no meio.
+- Rato da T1/T11: legível, mas pequeno (tamanho real do jogo) e, na vista isométrica, parece passar na altura do tampo.

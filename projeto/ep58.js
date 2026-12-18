@@ -15,14 +15,17 @@ const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2
 
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
 await prepararAbertura(); window.EP.abertura = aberturaFogueira;
-window.__TILES.push(PZ.addClips('s_emoteshrug', 's_emoteno', 's_emoteyes', 's_emotewavehi', 's_emoteundecided', 's_idleflashlight', 's_lootlow', 's_walk', 's_emoteyawn2h', 's_thumbsup', 's_idlehammer_surface'));
+window.__TILES.push(PZ.addClips('s_emoteshrug', 's_emoteno', 's_emoteyes', 's_emotewavehi', 's_emoteundecided', 's_idleflashlight', 's_lootlow', 's_walk', 's_emoteyawn2h', 's_thumbsup', 's_idlehammer_surface', 's_lootmid'));
 
 // ---------- lugar: a casa (cenario.casaDentro) ----------
 const CASA = casaDentro(-60, 80, { preparado: false }), C = CASA.C, K = C.at;
 // variações do roteiro: estante baixa (_19) e estante branca (_44) do jogo na parede N da sala, ao lado da estante cheia
-const EST19 = C.obj('furniture_shelving_01_19', 2, 0), EST44 = C.obj('furniture_shelving_01_44', 5, 0);
+const EST19 = C.obj('furniture_shelving_01_19', 2, 0, { m3d: true }), EST44 = C.obj('furniture_shelving_01_44', 5, 0, { m3d: true });   // autorrevisão 18/12 (R9): 3D, os volumes ficam em cima
 // canto 2: mesa de estudo (mesa longa clara do jogo, 3D para o que fica no tampo) e cadeira da casa virada para ela (frente E)
-const MESA = C.obj('furniture_tables_high_01_13', 5, 6, { m3d: true }), CAD = C.obj('furniture_seating_indoor_01_56', 4, 6);
+// autorrevisão 18/12 (R9): cadeira 3D do jogo (a mesma _56 da cozinha, frente E); o sprite cobria as pernas dele sentado à mesa
+const MESA = C.obj('furniture_tables_high_01_13', 5, 6, { m3d: true }), CAD = C.obj('furniture_seating_indoor_01_56', 4, 6, { m3d: true });
+// autorrevisão 18/12: as 2 poltronas de couro da sala viram o modelo 3D do jogo (a caixa projetada do sprite entortava as pernas dele sentado)
+C.G.children.filter(o => o.userData.tile === 'furniture_seating_indoor_02_45').forEach(o => { o.visible = false; C.obj('furniture_seating_indoor_02_45', Math.round(o.position.x), Math.round(o.position.z), { m3d: true }); });
 // canto 3: oficina no cômodo ao lado (quarto da casa): bancada 3D do jogo encostada na parede do lado da câmera
 const BANC = C.obj('furniture_tables_high_01_12', 4, 11.6, { m3d: true });
 const topo = m => (m && m.userData && m.userData.h) || .675;
@@ -35,19 +38,22 @@ const medida = (g, lado) => { cx.setFromObject(g).getSize(v3); g.scale.multiplyS
 window.__TILES.push((async () => {
   for (const c of ['LightSource', 'ToolWeapon', 'Material', 'MaterialWeapon', 'Household', 'Junk']) { try { await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default); } catch (e) { console.warn('EP58 lote', c, e.message); } }
   const it = n => PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, 1.94);
-  const poe = (nome, malha, i, y, j, lado, ry = 0, deita = false) => { if (!PZ.hasMesh(malha)) { console.warn('EP58 sem malha', malha); return; } const g = it(malha); medida(g, lado);
+  const poe = (nome, malha, i, y, j, lado, ry = 0, deita = false, pe = false) => { if (!PZ.hasMesh(malha)) { console.warn('EP58 sem malha', malha); return; } const g = it(malha); medida(g, lado); if (pe) g.rotation.z = Math.PI / 2;   // pe: livro em pé na prateleira, lombada para a câmera
     OBJ[nome] = solto(C, g, i, y, j, { ry, deita }); return OBJ[nome]; };
   // canto 1: vela na estante baixa, lampião no chão ao lado da poltrona, livros em fila na estante baixa (T10)
-  poe('vela', 'candleground', 2.25, topo(EST19), .1, .14);
-  poe('lampSala', 'lantern_hurricane', .95, .045, 1.25, .32);
-  ['bookfancyclosed', 'bookfancyclosed', 'bookfancyclosed', 'bookfancyclosed', 'bookfancyclosed'].forEach((m, k) => poe('vol' + k, m, 1.72 + k * .13, topo(EST19), .12, .2, Math.PI / 2));
+  poe('vela', 'candleground', 2.33, topo(EST19), -.22, .14);   // autorrevisão 18/12: dentro do tampo medido da estante 3D (i 1,6–2,4 · j −0,38 a −0,06)
+  poe('lampSala', 'lantern_hurricane', .95, .03, 1.25, .32);   // autorrevisão 18/12: no tapete (3 cm), não a 4,5 cm
+  // autorrevisão 18/12 (T10 da v2): os 5 volumes EM PÉ, em fila na estante baixa (deitados um sobre o outro liam como um livro só)
+  [0, 1, 2, 3, 4].forEach(k => poe('vol' + k, 'bookfancyclosed', 2.07 + k * .05, topo(EST19), -.22, .2, 0, false, true));
   // canto 2: vela e despertador na mesa de estudo
   poe('velaMesa', 'candleground', 5.25, topo(MESA), 5.85, .14); poe('relogio', 'alarmclock', 4.85, topo(MESA), 5.8, .15, -Math.PI / 4);
   // canto 3: lampião, tábuas e pregos na bancada; livro fechado parado ao lado
-  poe('lampBanc', 'lantern_hurricane', 4.35, topo(BANC), 11.45, .32); poe('tabua', 'plank', 3.95, topo(BANC), 11.6, .9, Math.PI / 2, true);
-  poe('pregos', 'nails', 3.55, topo(BANC), 11.45, .1); poe('livroBanc', 'bookfancyclosed', 4.6, topo(BANC), 11.75, .22, .4);
+  // autorrevisão 18/12: tudo DENTRO do tampo medido da bancada (i 3,73–4,27 · j 11,10–12,10); lampião, pregos e livro estavam no ar ao lado dela
+  poe('lampBanc', 'lantern_hurricane', 4.1, topo(BANC), 11.93, .32); poe('tabua', 'plank', 3.95, topo(BANC), 11.6, .9, Math.PI / 2, true);
+  poe('pregos', 'nails', 3.82, topo(BANC), 11.92, .1); poe('livroBanc', 'bookfancyclosed', 4.13, topo(BANC), 11.6, .22, Math.PI / 2);
+  poe('martBanc', 'hammer', 4.15, topo(BANC), 11.27, .3, 0, true);   // T10: o martelo que ele pega depois de pousar o livro
   // canto 4: lampião na varanda (T12)
-  poe('lampVar', 'lantern_hurricane', -.55, .045, 6.9, .32);
+  poe('lampVar', 'lantern_hurricane', -.55, .012, 6.9, .32);   // no chão de fora (1,2 cm), não a 4,5 cm
   Object.values(OBJ).forEach(g => { g.visible = false; });
 
   H = await vestidoCom(['Jumper_VNeck', 'Trousers_Denim', 'Shoes_Brown', 'Glasses_Reading'], scene, { hair: 'short' }); H.g.visible = false; sombras(H.g);
@@ -111,6 +117,7 @@ const voo = (c, lf, ch, sy = .6) => { let k = 0; while (k < ch.length - 2 && lf 
   camOn(c, lerp(a.x, b.x, q), lerp(a.z, b.z, q), h, sy); const w = lerp(p0, p1, t);
   if (w > 0 && quem) { const de = cam.position.clone(); pesAcimaModais(quem.g); cam.position.lerpVectors(de, cam.position.clone(), w); cam.updateMatrixWorld(); } };
 const entre = (a, b, k = .5) => ({ x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) });
+const JANELA_N = K(2.6, -.6), CHUVA_N = K(3, -7.8);   // T0: a janela com tábuas da sala vista do alto, com a chuva caindo lá fora
 const CASA_ALTO = K(3, 4.5), SALA = K(1.4, 2.2), MESA_V = entre(CADEIRA, K(5, 6), .45), OFICINA = K(3.4, 10.6), FORA = K(-2.6, 6.3);
 const SETA = setaObjeto();
 
@@ -120,18 +127,19 @@ let chuva = 0;
 const amb = (t, o = {}) => { light(t < .25 ? 'night' : 'day'); LM.ambiente(t); clima(o.chuva ? 'chuva' : '', o.chuva ? .45 : 0); chuva = o.chuva ? 1 : 0; };
 // fontes: [luz, ponto, k, ang]
 const acende = (f, lista) => { FONTES.forEach(L => L.set(f, 0, 0, 0)); lista.forEach(([L, p, k = 1, ang = 0]) => L.set(f, p.x, p.z, k, ang)); };
-const pVela = () => P(2.25, .1), pVelaMesa = () => P(5.25, 5.85), pLampSala = () => P(.95, 1.25), pLampBanc = () => P(4.35, 11.45), pLampVar = () => P(-.55, 6.9);
+const pVela = () => P(2.33, -.22), pVelaMesa = () => P(5.25, 5.85), pLampSala = () => P(.95, 1.25), pLampBanc = () => P(4.1, 11.93), pLampVar = () => P(-.55, 6.9);
 pocas(C, [[-2.5, 5.2, 1.2, .8], [-4.2, 7.9, 1.4, .9], [-1.6, 8.2, .9, .6], [-5.6, 4.8, 1.1, .7]]);
 
 const TOMADAS = [
   // T0 gancho: noite de chuva, 21 h; lendo na poltrona → fecha o livro e dá de ombros em "zero". Câmera: a casa do alto → fecha no livro
   (lf, f, len, c) => { const w = x => na(0, x, len); amb(0); mostra(); acende(f, [[L_VELA, pVela()], [L_LAMP, pLampSala()]]);
     ator(H, SEAT, RY_POLT, sentado(lf, f, [[w('zero') - 6, 's_emoteshrug']]), { livro: lf < w('zero') - 6, sentado: true });
-    voo(c, lf, [[0, CASA_ALTO, 15], [46, CASA_ALTO, 13], [len - 20, entre(SEAT, FRONT, .5), 4.2, 1], [len, entre(SEAT, FRONT, .5), 3.8, 1]]); },
+    rain(CHUVA_N.x, CHUVA_N.z, f, 1);   // autorrevisão 18/12: chove lá fora (só ao norte da casa: a chuva não cai dentro da sala)
+    voo(c, lf, [[0, JANELA_N, 9.5], [50, JANELA_N, 8.6], [len - 20, entre(SEAT, FRONT, .5), 4.2, 1], [len, entre(SEAT, FRONT, .5), 3.8, 1]]); },
   // T1 oficina, 21 h 30: martela a tábua na bancada; o livro parado ao lado (marcador em 30%); rato corre no rodapé
   (lf, f, len, c) => { amb(0); mostra('livroBanc'); acende(f, [[L_LAMP, pLampBanc()]]);
     ator(H, BANCADA, RY_BANC, ['s_idlehammer_surface', f * .8, true], { martelo: true });
-    corre(RATO, K(5.6, 9.1), K(1.2, 9.1), lf, 20, 20 + 70);
+    corre(RATO, K(3.5, 10.2), K(2.6, 11.1), lf, 24, 24 + 55);   // autorrevisão 18/12: no chão ao lado dele, de lado para a câmera e acima da faixa das modais (antes: atrás da modal)
     voo(c, lf, [[0, entre(BANCADA, K(4, 11.6), .5), 4.6, 1], [len, entre(K(4.6, 11.7), BANCADA, .35), 3.9, 1]]); SETA(lf > len * .55 ? OBJ.livroBanc : null, lf - len * .55); },
   // T2 mesa de estudo, 22 h: senta com o livro, vela acesa; "não é a metade" = não com a cabeça, de frente
   (lf, f, len, c) => { const w = x => na(2, x, len); amb(0); mostra(); acende(f, [[L_VELA2, pVelaMesa()]]);
@@ -175,11 +183,17 @@ const TOMADAS = [
     const a = anda(lf, 0, [[FRONT.x, FRONT.z], [ESTANTE.x, ESTANTE.z]]);
     ator(H, a.p, a.fim && lf > 10 ? RY_EST : a.ry, a.fim && lf > 10 ? gesto(lf, f, [[w('quatro'), 's_lootlow']]) : ['s_walk', lf * .8, true]);
     SETA(lf > w('dez') ? OBJ.vol4 : null, lf - w('dez'));
-    voo(c, lf, [[0, entre(FRONT, ESTANTE, .3), 4.6, 1], [Math.max(12, w('quatro') - 4), K(2.05, .15), 2.4, 0], [len, K(2.15, .15), 2.2, 0]], .45); },
+    voo(c, lf, [[0, entre(FRONT, ESTANTE, .3), 4.6, 1], [Math.max(12, w('quatro') - 4), K(2.3, .35), 3.7, 0], [len, K(2.35, .3), 3.5, 0]], .5); },   // a fila dos volumes no meio do quadro, fora dos botões do app
   // T10 17 h (corte), sol baixo: lê em pé na bancada → pousa o livro e martela
-  (lf, f, len, c) => { const w = x => na(10, x, len), troca = w('pegar'); amb(.55); mostra(); acende(f, []);
-    if (lf < troca) ator(H, BANCADA, RY_BANC, ['s_read', f * .64, true], { livro: true }); else ator(H, BANCADA, RY_BANC, ['s_idlehammer_surface', (lf - troca) * .8, true], { martelo: true });
-    corre(RATO, K(2.4, 11.4), K(.4, 10.2), lf, troca + 10, troca + 50);
+  (lf, f, len, c) => { const w = x => na(10, x, len), troca = w('pegar'), LM2 = Math.round(PZ.clipLen('s_lootmid') / .8 * .6), g1 = troca - 2 * LM2, g2 = troca - LM2;
+    amb(.55); acende(f, []);
+    // autorrevisão 18/12 (regra 3a): nada de troca seca livro→martelo. Pousa o livro no tampo e pega o martelo de lá, cada um com o clipe do jogo
+    const pousou = lf >= g1 + LM2 * .5, pegou = lf >= g2 + LM2 * .5; mostra(...(pousou ? ['livroBanc'] : []), ...(pegou ? [] : ['martBanc']));
+    const mao = { livro: !pousou, martelo: pegou };
+    if (lf < g1) ator(H, BANCADA, RY_BANC, ['s_read', f * .64, true], mao);
+    else if (lf < troca) ator(H, BANCADA, RY_BANC, gesto(lf, f, [[g1, 's_lootmid'], [g2, 's_lootmid']]), mao);
+    else ator(H, BANCADA, RY_BANC, ['s_idlehammer_surface', (lf - troca) * .8, true], mao);
+    corre(RATO, K(3.3, 10.4), K(2.5, 11.2), lf, troca + 4, troca + 40);   // autorrevisão 18/12: foge do barulho, no quadro (antes: fora dele)
     voo(c, lf, [[0, entre(BANCADA, K(4, 11.6), .5), 4.8, 1], [len, entre(BANCADA, K(4, 11.6), .6), 3.9, 1]]); },
   // T11 18 h 30, céu laranja e roxo: na varanda com o livro fechado acena; guaxinim sai de baixo da van; câmera sobe à rua
   (lf, f, len, c) => { const w = x => na(11, x, len); amb(.3); mostra('lampVar'); VAN.visible = true; VAN.position.set(VANP.x, 0, VANP.z); VAN.rotation.y = Math.PI / 2;

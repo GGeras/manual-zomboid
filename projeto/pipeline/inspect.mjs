@@ -39,6 +39,8 @@ await page.goto(pathToFileURL(path.resolve(`ep${ep}.html`)).href);
 await page.waitForFunction(() => typeof window.__seek === 'function' && typeof window.__probe === 'function', null, { timeout: 60000 });
 await page.evaluate(async () => { if (window.__ready) await window.__ready; await document.fonts.ready; });
 const dur = LIMIT || await page.evaluate(() => window.__DUR || 40);
+// abertura fixa (EP.OFF s, "Noite na mata", aprovada em 14/12): igual em todo vídeo, conferida na aprovação dela; personagem e objetos dela não entram aqui
+const ABRE = await page.evaluate(() => (window.EP && +window.EP.OFF) || 0);
 
 const warn = []; const add = (t, msg) => warn.push([t, msg]);
 // regra 4.4: direção dos sprites (móvel virado/solto, cortina ou tábua no lado errado da janela) — conferido na montagem das cenas
@@ -54,6 +56,8 @@ for (let t = 0; t < dur; t += STEP) {
       if (cs.transform && cs.transform !== 'none') { const m = cs.transform.match(/matrix\(([^)]+)\)/); if (m) { const v = m[1].split(',').map(Number); if (Math.abs(Math.hypot(v[0], v[1]) - 1) > .01 || Math.abs(Math.hypot(v[2], v[3]) - 1) > .01) return false; } } } return true; };
     const items = [...document.querySelectorAll(TEXT)].filter(vis).map(e => { const b = e.getBoundingClientRect(); return { id: e.id || e.className, txt: (e.innerText || '').trim().slice(0, 28), b: [b.left, b.top, b.right, b.bottom], imp: e.matches(IMPORTANT), el: e }; }).filter(i => i.b[2] - i.b[0] > 4 && i.b[3] - i.b[1] > 4);
     const res = { over: [], wide: [], safe: [], ids: items.map(i => i.id + ':' + i.txt) };
+    // ritmo (EP58, 18/12): o bloco de modal padrão (Q.bloco, ids mk*: quadro, célula, barra, frase, sinal) também é coisa nova na tela
+    document.querySelectorAll('[id^="mk"]').forEach(e => { if (vis(e)) res.ids.push(e.id); });
     for (let a = 0; a < items.length; a++) {
       const A = items[a];
       if (A.b[0] < -2 || A.b[2] > 1082) res.wide.push(A.txt);
@@ -106,7 +110,7 @@ for (let t = 0; t < dur; t += STEP) {
   const nowH = new Set(); H2.forEach(([k, lab]) => new Set(r[k]).forEach(m => { const key = lab + m; nowH.add(key); if (prevH.has(key)) add(t, key); })); prevH = nowH;
   const p = r.p && r.p.S;
   if (p) PROBE.push({ t: +t.toFixed(2), scr: p.scr.map(q => [Math.round(q[0] * 1080), Math.round(q[1] * 1920)]), piso: p.piso, assento: p.assento });   // depuração: posição do personagem na tela
-  if (p && t > 1.35) { const c = p.scr[1]; if (c[0] < .04 || c[0] > .96 || c[1] < .2 || c[1] > .98) add(t, 'PERSONAGEM FORA DO QUADRO');
+  if (p && t > Math.max(1.35, ABRE)) { const c = p.scr[1]; if (c[0] < .04 || c[0] > .96 || c[1] < .2 || c[1] > .98) add(t, 'PERSONAGEM FORA DO QUADRO');
     if (p.hid >= 2) add(t, 'PERSONAGEM ESCONDIDO atrás de algo (' + p.hid + '/3 pontos)');
     (p.atravessa || []).forEach(n => add(t, 'PERSONAGEM ATRAVESSANDO MÓVEL: ' + n + ' (regra 4.6)'));
     // regra 4.3: o corpo inteiro fica ACIMA da descrição/@canal do app (pés estimados pelo tamanho do tronco na tela)
@@ -119,7 +123,7 @@ for (let t = 0; t < dur; t += STEP) {
     else if (p.feet != null && p.feet + p.y < -.05) add(t, 'PERSONAGEM AFUNDANDO NO CHÃO (pés ' + (p.feet + p.y).toFixed(2) + ' abaixo do piso)');   // medida absoluta: o que o espectador vê
     [...new Set(r.cover)].forEach(m => add(t, 'MODAL COBRINDO O PERSONAGEM: ' + m)); }
   // qualidade-de-take 2: objeto apoiado na superfície (nem dentro do piso/móvel, nem no ar). Tolerância: 2 cm para dentro, 3 cm para cima.
-  { const nowO = new Set(); (r.p && r.p.O || []).forEach(o => { const key = o.n + '@' + o.pos.join(','); nowO.add(key); if (!prevO.has(key) || vistoO.has(key)) return;
+  if (t >= ABRE) { const nowO = new Set(); (r.p && r.p.O || []).forEach(o => { const key = o.n + '@' + o.pos.join(','); nowO.add(key); if (!prevO.has(key) || vistoO.has(key)) return;
       const cm = Math.round(Math.abs(o.d) * 100), onde = o.em === 'piso' ? 'no piso' : 'no móvel ' + o.em; let msg = null;
       if (o.d < -.02) msg = 'OBJETO AFUNDANDO: ' + o.n + ' (' + cm + ' cm dentro, ' + onde + ' — qualidade-de-take 2)';
       else if (o.d > .03 && !o.sobMovel) msg = 'OBJETO FLUTUANDO: ' + o.n + ' (' + cm + ' cm acima, ' + onde + ' — qualidade-de-take 2)';
@@ -130,7 +134,7 @@ for (let t = 0; t < dur; t += STEP) {
 if (errs.length) lines.unshift('ERROS NA PÁGINA:', ...errs.map(e => '  ' + e), '');
 
 // folha de conferência: quadros seguidos (sem HUD) em volta de cada som do jogo (cada som = uma ação)
-const OFF = 1.3, cfg = fs.readFileSync(`ep${ep}.cfg.js`, 'utf8');
+const OFF = ABRE || 1.3, cfg = fs.readFileSync(`ep${ep}.cfg.js`, 'utf8');
 const T = JSON.parse(cfg.match(/T: (\[[^\]]*\])/)[1]); const F = T.map(x => Math.round((x + OFF) * 30)); const C = i => F[i] - 3;
 const when = w => typeof w === 'number' ? w : ((w.c != null ? C(w.c) : F[w.f]) / 30 + (w.dt || 0));
 const acts = [...new Set((man.sfx || []).filter(e => !(e[3] && e[3].ate)).map(e => +when(e[1]).toFixed(2)))].sort((a, b) => a - b)
