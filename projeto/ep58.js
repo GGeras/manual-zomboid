@@ -151,7 +151,7 @@ const TOMADAS = [
   // T1 oficina, 21 h 30: martela a tábua na bancada; o livro parado ao lado (marcador em 30%); rato corre no rodapé
   (lf, f, len, c) => { amb(0); mostra('livroBanc'); acende(f, [[L_LAMP, pLampBanc()]]);
     ator(H, BANCADA, RY_BANC, ['s_idlehammer_surface', f * .8, true], { martelo: true });
-    corre(RATO, K(5.5, 10.6), K(4.5, 11.5), lf, 24, 24 + 55);   // ângulo 18/12: no chão claro do lampião, à direita dele (antes no escuro, sumia)   // autorrevisão 18/12: no chão ao lado dele, de lado para a câmera e acima da faixa das modais (antes: atrás da modal)
+    corre(RATO, K(4.3, 9.8), K(2.6, 10.0), lf, 24, 24 + 55);   // ângulo 18/12: atravessa o chão atrás dele, no meio do quadro e acima das modais (antes sumia atrás da bancada, no escuro)   // autorrevisão 18/12: no chão ao lado dele, de lado para a câmera e acima da faixa das modais (antes: atrás da modal)
     voo(c, lf, [[0, entre(BANCADA, K(4, 11.6), .5), 4.6, 1], [len, entre(K(4.6, 11.7), BANCADA, .35), 3.9, 1]]); SETA(lf > len * .55 ? OBJ.livroBanc : null, lf - len * .55); },
   // T2 mesa de estudo, 22 h: senta com o livro, vela acesa; "não é a metade" = não com a cabeça, de frente
   (lf, f, len, c) => { const w = x => na(2, x, len); amb(0); mostra(); acende(f, [[L_VELA2, pVelaMesa()]]);
@@ -210,7 +210,7 @@ const TOMADAS = [
     if (lf < g1) ator(H, BANCADA, RY_BANC, ['s_read', f * .64, true], mao);
     else if (lf < troca) ator(H, BANCADA, RY_BANC, gesto(lf, f, [[g1, 's_lootmid'], [g2, 's_lootmid']]), mao);
     else ator(H, BANCADA, RY_BANC, ['s_idlehammer_surface', (lf - troca) * .8, true], mao);
-    corre(RATO, K(3.3, 10.4), K(2.5, 11.2), lf, troca + 4, troca + 40);   // autorrevisão 18/12: foge do barulho, no quadro (antes: fora dele)
+    corre(RATO, K(2.6, 10.0), K(4.4, 9.8), lf, troca + 4, troca + 44);   // ângulo 18/12: o mesmo chão claro atrás dele, no meio do quadro;   // autorrevisão 18/12: foge do barulho, no quadro (antes: fora dele)
     voo(c, lf, [[0, entre(BANCADA, K(4, 11.6), .5), 4.8, 1], [len, entre(BANCADA, K(4, 11.6), .6), 3.9, 1]]); },
   // T11 18 h 30, céu laranja e roxo: na varanda com o livro fechado acena; guaxinim sai de baixo da van; câmera sobe à rua
   (lf, f, len, c) => { const w = x => na(11, x, len); amb(.3); mostra('lampVar'); cortaW(true); VAN.visible = true; VAN.position.set(VANP.x, 0, VANP.z); VAN.rotation.y = Math.PI / 2;

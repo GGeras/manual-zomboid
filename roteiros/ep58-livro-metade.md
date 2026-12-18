@@ -365,9 +365,28 @@ Pelos portões de `canal/qualidade-de-take.md` §6 (quadros-chave pelo `__seek`,
 | T3, T4, T6 | 1–6, 8 | ok: luz do dia move sol e vela (T3), van e guaxinim legíveis (T4), aberto da oficina ≥ 1,5 s (T6) |
 | cabeçalho | 6 · identidade | ok: `luz`, `acao`, `destaque` (A em T0 e T9) e `variacoes` (as 2 estantes, vela e lampião em cena) |
 
+### Ângulo e cenário (18/12, pedido do Bruno: vídeo mais intuitivo)
+Quadro do meio de cada tomada: (a) o que a fala cita está no quadro e no centro, sem parede ou móvel tapando; (b) o cenário faz sentido para a atividade; (c) a ação de lado ou 3/4, com mão e alvo à vista; (d) quem não joga entende só olhando.
+
+| tomada | ângulo/cenário |
+|---|---|
+| T0 | corrigido: ele lendo na poltrona e a janela com tábuas logo atrás já no 1º quadro, acima da modal; a chuva cai lá fora, a oeste (antes ele só entrava no último segundo) |
+| T1 | corrigido: o rato atravessa o chão claro atrás dele, no meio do quadro e acima das modais, com sombra no chão (antes sumia no escuro atrás da bancada) |
+| T2 | corrigido: o "não" do jogo (`s_emoteno`) só na cabeça; os braços seguem lendo e o livro fica parado (antes o tronco inteiro sacudia o livro) |
+| T3 | ok: mesa, livro e relógio no centro; a luz conta as horas |
+| T4 | corrigido: ele sai da porta no 1º quadro, com a van no mesmo quadro; a parede W da casa e a ponta da parede do quarto entram cortadas baixas, como o jogo faz com a parede na frente de quem está atrás dela (antes a parede tapava a metade de baixo) |
+| T5 | ok em parte: sala no escuro, a vela apaga e a lanterna acende na mão dele; ver "fraco" (sem livro na mão no fim) |
+| T6 | ok: aberto da oficina e depois o martelo; ver "fraco" (a cama do quarto) |
+| T7/T8 | ok: livro aberto de cima, depois o rosto |
+| T9 | corrigido: a câmera começa mais alta enquanto ele senta (a cabeça encostava no título) |
+| T10 | corrigido: ele fica ao lado da estante baixa, de perfil; pega o volume V na altura do tampo (`s_lootmid`) e o volume sai da fila para a mão (antes ficava de costas, agachado na prateleira de baixo e cortado na borda) |
+| T11 | corrigido: o rato foge pelo chão atrás dele, à vista (antes passava pequeno, na borda da bancada) |
+| T12 | corrigido: parede W cortada baixa (como na T4); ele e a van inteiros no quadro (antes a parede ocupava a metade de baixo) |
+
 **O que ficou fraco**
-- T2: o "não" (`s_emoteno`) sentado sacode o livro aberto junto da cabeça; lê como gesto, mas o livro na mão chama atenção.
-- T4: no 1º segundo ele ainda está atrás da parede, saindo pela porta; o plano aberto mostra só a van na chuva.
-- T10: o `s_lootlow` mexe na prateleira de baixo, e os volumes estão em cima; o livro não chega à mão.
-- T12: a parede de fora da casa ocupa a metade de baixo do quadro na varanda; ele fica pequeno no meio.
-- Rato da T1/T11: legível, mas pequeno (tamanho real do jogo) e, na vista isométrica, parece passar na altura do tampo.
+- T0: as tábuas fecham a janela; a chuva lá fora quase não aparece atrás dela.
+- T6: a bancada fica no quarto da casa, com a cama no plano aberto (cenário travado, `casaDentro`).
+- T5 e T9: o livro vermelho e as garrafas do chão da sala (loot do `casaDentro`) podem parecer o livro dele.
+- T5: no fim ele está de pé com a lanterna acesa, mas sem o livro: "resolve" fica sem a leitura na imagem.
+- T10: as mãos passam por cima da cômoda (sprite) até a fila da estante baixa ao lado.
+- Rato da T1 e da T11: legível no meio do quadro, mas pequeno (tamanho do jogo) e por 1 a 2 s.
