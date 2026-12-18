@@ -343,3 +343,51 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 - Gancho com "Seu personagem ganhou quinze" supõe personagem sem bônus (o caso comum). Ok, ou "Pra muita gente, ele deu quinze" (+0,4 s, menos direto)?
 - A virada fecha o laço 1 aos ~28 s (47%). O dado mais forte depois do meio é a T9 (35 peixes, ~36 s). Prefere puxar a margem (T5) para depois da T10 para empurrar a virada a ~33 s?
 - Capa: "SEU PEIXE VALE ¼" ou "60 XP VIROU 15"?
+
+## Autorrevisão 18/12
+Portões 1–8 de `canal/qualidade-de-take.md` (com as 4 regras do PR #351), quadros-chave por `__seek`, sem render. Fala, ordem das tomadas e tempos não mudaram. Inspeção: **30 → 12 avisos; os 12 restantes são todos da abertura "Noite na mata"** (cena 900,5, código comum de `animacoes.js`), idênticos aos do EP55 aprovado (mesma inspeção, mesmos 12): fora do episódio.
+
+| tomada | portão / regra | resultado |
+|---|---|---|
+| geral | R5 tamanho do jogo | corrigido: tamanhos medidos com `tamanho_jogo.py` (vara 1,354; lampião 0,396; caixa de pesca 0,376; cesto 0,462; caixa térmica 0,557; robalo de mão 0,539; bluegill 0,191; lixo 0,448). O "_ground" dos peixes dá 1,35 m (scale do modelo de chão): o peixe no chão fica do tamanho do mesmo peixe na mão |
+| geral | 2 objetos (mapa `lago`) | corrigido no episódio: frigideira l26 assentada (3 cm dentro); bancos/mesa sem altura declarada (sprite) ganham o topo em que o próprio mapa apoia os objetos (l23 .45, l31 .79), conferidos de lado; caixinha de anzóis l29 (9 cm, invisível) sai |
+| geral | 7 ritmo | corrigido: `inspect.mjs` não via as modais `Q.bloco`/`Q.ficha` (sem classe) e acusava "nada novo" em 9 pontos; passa a contá-las. Restaram 2 reais (T7, T11), corrigidos abaixo |
+| geral | som | corrigido: saiu o `levelup` da T9 (sem ação visível; a decupagem diz sem som). Sem som de TV (decisão 18/12) |
+| T0 | 4 transição · 3a item | corrigido: termina de perfil (mesma frente da T1, sem giro no corte); a vara é pousada no píer (l2) ao tirar o peixe, não some da mão; o robalo do mapa (l6) só aparece da T2 em diante (antes havia dois peixes iguais) |
+| T1 | R10 · R5 | corrigido: de perfil, o robalo no tamanho do jogo pendurado com o flanco para a câmera (antes de quina, atrás da perna); câmera mais perto (5,2 → 4,6) com a cabeça abaixo do título e os pés acima da modal |
+| T2, T3 | 1–8 | ok |
+| T4 | 1 luz (R2/R3) | corrigido: o lampião da praia ficava aceso com sol (17 h 50); apagado até escurecer. A vara fica na areia ao tirar o peixe (a mesma da T5) |
+| T5 | 1 luz | corrigido: lampião da praia apagado (18 h, sol se pondo) |
+| T6 | 1 luz · regra 18/12 sol baixo | corrigido: personagem escuro (41 < 45): ele andava de costas para a câmera rumo ao sol do oeste; agora chega de lado na tela (da direita para a esquerda), e o lampião da caixa térmica fica aceso inteiro. Mão: o robalo do gancho (decupagem), não o bluegill |
+| T7 | 4 transição · R6 · 7 ritmo | corrigido: o peixe sumia da mão no corte; agora ele guarda o robalo no cesto (`s_lootlow`, agacha e volta) e fica de mão vazia com motivo. O "÷ 15 XP POR PEIXE" entra em "sem bônus" (antes 3,5 s sem nada novo). A fileira começa depois das toras (os primeiros peixes atravessavam as toras) |
+| T8 | 4 transição | corrigido: começava agachado no cesto num quadro quase igual ao fim da T7 (teleporte); agora vira para o cesto, agacha, tira o peixe e levanta; joinha em "quatro vezes". Cesto (e3) movido para o alcance dele, à esquerda na tela: agacha de perfil (antes de costas) |
+| T9 | 1 luz · R10 | corrigido: sentado de costas virava vulto e a TV ficava fora do quadro; agora sentado a nordeste da TV, de perfil, olhando a tela, TV e tela no quadro, lampião no chão ao lado dele. O piso de cima da cabana (malha única) não saía e cobria o interior: sai nas tomadas de dentro |
+| T10, T11 | 1 luz | corrigido: o lampião do píer (l10) estava a 4 m dele; vai para a ponta, junto da caixa de pesca (decupagem: "nas tábuas do píer") |
+| T11 | 7 ritmo | corrigido: sem modal (decupagem), o título punha tudo no começo e ficava 3,8 s sem nada novo; a 2ª linha ("PESCA NA BEIRA") entra em "só pesca na beira" |
+| todas | 5 modais · 6 identidade · regra 18/12 cabeçalho | ok: cabeçalho entra ≤ 4 quadros antes do 1º elemento (helper `b`); nível A em T0 e T6; ícones e nomes do jogo; cabeçalho completo; variações em cena (bluegill e robalo de mão, lixo de pesca, vara) |
+| todas | regras 18/12 porteira · bicho de fundo | ok: ninguém passa por porta em cena; os bichos do mapa ficam parados |
+
+**Ângulo/cenário (pedido do Bruno 18/12: o que a fala cita no quadro, cenário da atividade, ação de lado/3/4, entendível sem jogar)** — quadro do meio de cada tomada:
+
+| tomada | ângulo/cenário |
+|---|---|
+| T0 | ok: alto no lago e no píer (lugar), desce; fisgada 3/4, vara, linha e boia no quadro |
+| T1 | corrigido: perfil, robalo inteiro com o flanco para a câmera, seta nele; píer com caixa de pesca e balde |
+| T2 | ok: 3/4 de frente, o lixo sai da água na mão; reação de frente |
+| T3 | ok: de cima, píer até a boia; lança 3/4 |
+| T4 | ok: alto na praia, boia perto da areia com seta vermelha, ele 3/4 tirando o peixe |
+| T5 | ok: de frente (reação), vara e lampião na areia, beira atrás |
+| T6 | corrigido: chega de lado (antes de costas rumo ao sol); acampamento com fogueira, caixa térmica e lampião aceso |
+| T7 | corrigido: guarda o peixe no cesto de perfil; do alto, a fileira de peixes |
+| T8 | corrigido: tira o peixe do cesto de perfil (antes de costas), joinha de frente |
+| T9 | corrigido: TV e tela no quadro, ele sentado de perfil olhando a tela, sem forro cobrindo a cabana |
+| T10 | ok: do alto, píer comprido, boia longe da beira, lampião aceso junto dele |
+| T11 | ok: de frente com a vara, lampião ao lado; sobe no fim |
+
+Regras do EP58 (PR #352): objeto sobre móvel 3D — o lampião está sobre a caixa térmica (item), no topo medido, ok; livros — nenhum; bicho pequeno — os bichos do mapa não entram na faixa das modais nem dos botões nos quadros conferidos; abertura fixa fora da inspeção — os 12 avisos restantes são todos dela; modal cobrindo o personagem (agora conta o `Q.bloco`) — 0 avisos.
+
+**O que ficou fraco**
+- T0: no fim da fisgada o robalo na mão ainda aparece pouco (o close é na T1).
+- T5: o bluegill na mão é pequeno (0,19 m, tamanho do jogo) e quase não se lê no plano médio.
+- T7: do alto, os peixes da fileira são pequenos (tamanho do jogo); a "dezena" se lê pela quantidade, não pelo peixe.
+- Abertura: os 12 avisos da inspeção são da abertura comum (iguais no EP55): objetos flutuando no banco/mesa, sprites virados para a parede e "personagem fora do quadro" a 1,7 s.
