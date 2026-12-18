@@ -57,7 +57,8 @@ for (let t = 0; t < dur; t += STEP) {
     const items = [...document.querySelectorAll(TEXT)].filter(vis).map(e => { const b = e.getBoundingClientRect(); return { id: e.id || e.className, txt: (e.innerText || '').trim().slice(0, 28), b: [b.left, b.top, b.right, b.bottom], imp: e.matches(IMPORTANT), el: e }; }).filter(i => i.b[2] - i.b[0] > 4 && i.b[3] - i.b[1] > 4);
     const res = { over: [], wide: [], safe: [], ids: items.map(i => i.id + ':' + i.txt) };
     // ritmo (EP58, 18/12): o bloco de modal padrão (Q.bloco, ids mk*: quadro, célula, barra, frase, sinal) também é coisa nova na tela
-    document.querySelectorAll('[id^="mk"]').forEach(e => { if (vis(e)) res.ids.push(e.id); });
+    // (EP57, 18/12) ficha e receita laterais (Q.ficha, Q.receita: ids mq*) também
+    document.querySelectorAll('[id^="mk"],[id^="mq"]').forEach(e => { if (vis(e)) res.ids.push(e.id); });
     for (let a = 0; a < items.length; a++) {
       const A = items[a];
       if (A.b[0] < -2 || A.b[2] > 1082) res.wide.push(A.txt);

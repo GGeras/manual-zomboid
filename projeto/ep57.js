@@ -170,7 +170,7 @@ const TOMADAS = [
     lampMao(CAIXA, .8);
     voo(c, lf, [[0, entre(CAIXA, GRAV), 7.2], [len, entre(JCAIXA, entre(CAIXA, GRAV), .7), 6.0, 1, 'p2gr']]); aponta(lf, [w('Caixa'), 'p2cx'], [w('Gravetos'), 'p2gr'], [w('perdem'), null]); },
   // T3 a ratoeira campeã, mas só rato (T3 + T4 da v2): 3 h, acampamento no clarão da fogueira; repõe o queijo, joinha em "campeã"; em "rato" o rato branco já come e o camundongo chega
-  (lf, f, len, c) => { const w = x => na(3, x, len), ate = w('campeã') - 4, rat = w('rato') - 4; hora(27); noite(); fogueira(f); so('p3rt', 'p3qj', 'p3lx', 'p3pan', 'p3ga');
+  (lf, f, len, c) => { const w = x => na(3, x, len), ate = w('campeã') - 4, rat = w('rato') - 4; hora(27); noite(); fogueira(f); so('p3rt', ...(lf >= ate ? ['p3qj'] : []), 'p3lx', 'p3pan', 'p3ga');
     if (lf >= rat) { poeBicho(RATO, W(17.55, 21.1), -Math.PI * .6, 'rat_eat', f); andaBicho(CAMUND, [W(18.6, 20.9), W(17.8, 21.6)], lf - w('camundongo') + 10, .45, 'mouse_walk'); }
     mexe(lf, f, len, JRAT, RATOEIRA, ate, [[ate + 10, 's_thumbsup']], { mao: lf < ate ? 'queijo' : null });
     voo(c, lf, [[0, entre(RATOEIRA, FOG, .5), 7.0], [ate, entre(JRAT, RATOEIRA, .5), 4.8, 1, 'p3rt'], [len, entre(JRAT, RATOEIRA, .6), 4.4, 1, 'p3rt']]); aponta(lf, [w('Ratoeira'), 'p3rt'], [rat, null]); },
@@ -184,7 +184,7 @@ const TOMADAS = [
     mexe(lf, f, len, JGAI, GAI, ate, [[ate + 6, 's_emotesmellbad']]);
     voo(c, lf, [[0, GAI, 2.4, 1, 'p2gal'], [ate, entre(JGAI, GAI, .6), 2.8, 1, 'p2gal'], [len, entre(JGAI, GAI, .4), 3.8, 1, 'p2ga']]); aponta(lf, [w('isca'), 'p2gal'], [ate + 6, null]); },
   // T6 as que nunca estragam: 6 h, sol nascendo dourado, bancada do acampamento; separa as três e faz joinha
-  (lf, f, len, c) => { const w = x => na(6, x, len), ate = w('não'); hora(31.4); fogueira(f, .5); so('b8c', 'b8a', 'b8m', 'p3pan');
+  (lf, f, len, c) => { const w = x => na(6, x, len), ate = w('não'); hora(31.4); fogueira(f, .5); so(...(lf >= ate ? ['b8c'] : []), 'b8a', 'b8m', 'p3pan');   // o cereal da mão vai para o tampo (nunca dois cereais)
     atua(lf, f, len, JBANC, giro(0, CAMV, (lf - ate) / 12), [[0, 's_packbox', true, ate + 4], [ate + 6, 's_thumbsup']], { mao: lf < ate ? 'cereal' : null });
     voo(c, lf, [[0, W(20.3, 17), 2.4, 1, 'b8c'], [w('manteiga'), W(20.6, 17), 2.4, 1, 'b8m'], [len, entre(JBANC, BANC, .5), 3.6, 1, 'b8m']]);
     aponta(lf, [w('Cereal'), 'b8c'], [w('amendoim'), 'b8a'], [w('manteiga'), 'b8m'], [w('não'), null]); },
@@ -199,19 +199,19 @@ const TOMADAS = [
   (lf, f, len, c) => { const w = x => na(8, x, len), troca = Math.round(len * .45); hora(32); so('p2la', lf < troca ? 'p2lac' : 'p2lab', 'p2lac2');
     if (UID.p2lac2) UID.p2lac2.visible = lf >= troca;
     mexe(lf, f, len, JLACO2, LACO2, w('vinte') + 4, [[w('vinte') + 10, 's_emoteyes']], { mao: lf < troca ? 'cereal' : lf < w('vinte') ? 'batata' : null });
-    if (lf >= troca && UID.p2lab) UID.p2lab.visible = lf >= w('batata');
+    if (lf >= troca && UID.p2lab) UID.p2lab.visible = lf >= w('vinte');   // a batata sai da mão e fica no Laço no mesmo quadro
     voo(c, lf, [[0, entre(JLACO2, LACO2, .5), 4.6], [len * .5, LACO2, 3.2, 1, 'p2la'], [len, entre(JLACO2, LACO2, .5), 6.0, 1, 'p2la']]); aponta(lf, [w('batata'), 'p2lab'], [w('vinte') + 10, null]); },   // fim mais alto (6,0): ele em pé encostava no título (autorrevisão 18/12)
   // T9 batata × cenoura: 7 h 30, bancada; nega para a cenoura (que apodrece no tampo) e confirma a batata
   (lf, f, len, c) => { const w = x => na(9, x, len), pod = w('mas dura'); hora(32.5); fogueira(f, .4); so('b11b', lf < pod ? 'b11c' : 'b11r', 'p3pan');
     if (lf >= pod && lf < pod + 12) puff(W(20.75, 17).x, BANCA + .05, W(20.75, 17).z, lf - pod, { n: 5, seed: 8, life: 12, size: .05, rise: .15, color: '#5a6a3a', op: .5 });
-    atua(lf, f, len, JBANC, CAMV, [[w('cenoura') - 6, 's_emoteno'], [w('muito'), 's_emoteyes']], { mao: lf < pod ? 'cenoura' : null });
+    atua(lf, f, len, JBANC, CAMV, [[w('cenoura') - 6, 's_emoteno'], [w('muito'), 's_emoteyes']], {});   // sem cenoura na mão: a do tampo é a que apodrece (mão + tampo eram duas cenouras)
     voo(c, lf, [[0, entre(JBANC, BANC, .15), 3.6, 0], [len, entre(JBANC, BANC, .15), 4.0, 0]]); aponta(lf, [w('cenoura'), lf < pod ? 'b11c' : 'b11r'], [pod, 'b11b'], [w('muito') + 10, null]); },   // sem empurrão das modais: a cabeça encostava no título; bancada e iscas ficam no meio, acima das modais
   // T10 o esquilo: 8 h, a Gaiola na mata; esquilo morto dentro (sai morto: arm-vivo), manteiga de amendoim ao lado; joinha
   (lf, f, len, c) => { const w = x => na(10, x, len), ate = w('São') + 4; hora(33); so('p2ga', 'p2gaq', 'p2pb');
     const q = anda([W(10.2, 13.6), JGAI], lf, 26); if (!q.parou) ele(q, q.ry, 's_walk', lf); else mexe(lf - 26, f, len, JGAI, GAI, ate - 26, [[ate - 20, 's_thumbsup']]);
     voo(c, lf, [[0, entre(JGAI, GAI, .4), 5.0], [ate, entre(GAI, W(13.05, 12.15), .5), 3.4, 1, 'p2ga'], [len, entre(JGAI, GAI, .5), 4.0, 1, 'p2ga']]); aponta(lf, [w('esquilo') - 4, 'p2gaq']); },
   // T11 regra prática (a receita da Gaiola, T13 da v2, fica no modal lateral): 10 h, mata; isca a Gaiola com batata, levanta e vai embora; a câmera sobe; coelho ao longe
-  (lf, f, len, c) => { const w = x => na(11, x, len), ate = w('manteiga'), sai = ate + 16; hora(34); so('p2ga', 'p2gab', 'p2ga2', 'p2pb2');
+  (lf, f, len, c) => { const w = x => na(11, x, len), ate = w('manteiga'), sai = ate + 16; hora(34); so('p2ga', ...(lf >= w('batata') ? ['p2gab'] : []), 'p2ga2', 'p2pb2');   // a batata da mão vai para a Gaiola
     poeBicho(COELHO, W(10.6, 13.2), Math.PI * .35, 'rabbit_idle', f);
     if (lf < sai) mexe(lf, f, len, JGAI, GAI, ate, [], { mao: lf < w('batata') ? 'batata' : null });
     else { const q = anda([JGAI, W(10.4, 10.9), W(8.2, 8.6)], lf - sai, 999); ele(q, q.ry, 's_walk', lf); }
