@@ -21,12 +21,11 @@ function caminhos(): { id: Caminho; titulo: string; linha: string; href: string;
 export function Abertura({ fatos, guias, votos }: { fatos: number; guias: number; votos: number }) {
   return (
     <section id="abertura" aria-labelledby="abertura-titulo" className="grao relative isolate overflow-hidden bg-breu">
-      {/* a noite: céu frio, a cena do canal ao fundo, neblina e as bordas escuras */}
+      {/* a noite: céu frio, brasa ao fundo, neblina e as bordas escuras */}
       <div aria-hidden className="absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,#1a2533_0%,#0d1117_45%,#08090b_80%)]" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/jogo/cena-fogueira-540.webp" srcSet="/jogo/cena-fogueira-540.webp 540w, /jogo/cena-fogueira-1080.webp 1080w" sizes="100vw" alt="" width={1080} height={1920} decoding="async" fetchPriority="low"
-          className="cena-noite absolute inset-x-0 top-0 mx-auto w-full max-w-4xl opacity-[.18] [mask-image:linear-gradient(180deg,#000_30%,transparent_85%)]" />
+        {/* brasa da fogueira lá embaixo: luz quente sem imagem (a foto da cena fazia faixas verticais na tela larga) */}
+        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-[radial-gradient(60%_55%_at_50%_100%,rgba(255,138,61,.14),transparent_70%)]" />
         <div className="neblina" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-noite to-transparent" />
       </div>

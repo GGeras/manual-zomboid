@@ -6,17 +6,19 @@
 // o link levanta e vira o objeto para a frente, com o contorno na cor do caminho; arrastar gira com inércia (sem abrir o link).
 // Só desenha o que está na tela; para com a aba escondida.
 import * as THREE from 'three'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 interface Malha { pos: number[]; uv: number[]; idx: number[] | number; nrm?: number[]; tex: string }
 /** pose de cada objeto: o que fica em pé, o que encara a câmera (rad, aplicados depois de centralizar) */
-const POSE: Record<string, { x?: number; y?: number; z?: number; auto?: boolean; escala?: number }> = {
-  shotgun: { auto: true, z: -1.25 }, // arma deitada, cano um pouco para cima
-  revolver: { auto: true, z: -1.2 },
+// brilho: luz própria da textura (0..1) para objeto de textura escura (rádio militar camuflado) não sumir na noite
+const POSE: Record<string, { x?: number; y?: number; z?: number; auto?: boolean; escala?: number; brilho?: number; aspereza?: number; metal?: number }> = {
+  shotgun: { auto: true, z: -1.25, aspereza: 0.55, metal: 0.15 }, // arma deitada, cano um pouco para cima
+  revolver: { auto: true, z: -1.2, aspereza: 0.45, metal: 0.35 },
   bookfancyclosed: { auto: true, escala: 0.92 },
   vhs: { auto: true, escala: 0.9 },
   spiffoplushie: { y: Math.PI }, // o rosto fica em -Z na malha: vira para a câmera
-  manpackradio_ground: { auto: true },
-  radio_black: { y: 0.5, x: 0.12 },
+  manpackradio_ground: { auto: true, z: -0.62, brilho: 0.32 }, // antena inclinada: o corpo do rádio cresce no quadro
+  radio_black: { y: 0.5, x: 0.12, brilho: 0.18 },
 }
 
 interface Lugar {
@@ -28,6 +30,8 @@ interface Lugar {
 
 export function ligarPalco(dados: { obj: Record<string, Malha> }, leve: boolean) {
   const DPR = Math.min(devicePixelRatio || 1, 2)
+  // superamostragem: desenha maior e reduz no canvas 2D (bordas lisas, textura nítida). Os lugares são pequenos: sai barato
+  const SS = leve ? 1.25 : 1.6
   const gl = document.createElement('canvas')
   const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: 'low-power' })
   renderer.setPixelRatio(1); renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -37,7 +41,10 @@ export function ligarPalco(dados: { obj: Record<string, Malha> }, leve: boolean)
   const crescer = (w: number, h: number) => { if (w <= W && h <= H) return; W = Math.max(W, w); H = Math.max(H, h); renderer.setSize(W, H, false) }
 
   const cena = new THREE.Scene()
-  cena.add(new THREE.HemisphereLight('#c9d6ea', '#3a2c20', 1.7)) // noite: céu frio, chão quente
+  // reflexo suave de ambiente (sala neutra pré-filtrada): dá volume e brilho de material, sem textura nova
+  const pm = new THREE.PMREMGenerator(renderer); const amb = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose()
+  cena.environment = amb; cena.environmentIntensity = 0.22
+  cena.add(new THREE.HemisphereLight('#c9d6ea', '#3a2c20', 1.45)) // noite: céu frio, chão quente
   const chave = new THREE.DirectionalLight('#fff1e2', 1.5); chave.position.set(-1.5, 2, 2.5); cena.add(chave)
   const lanterna = new THREE.PointLight('#ffe2bd', 0, 9, 1.4); cena.add(lanterna) // o ponteiro
   const contorno = new THREE.DirectionalLight('#ffffff', 0); contorno.position.set(1.2, 1, -2.5); cena.add(contorno) // cor do caminho
@@ -73,7 +80,9 @@ export function ligarPalco(dados: { obj: Record<string, Malha> }, leve: boolean)
     for (let i = 0; i < P.count; i++) { hx = Math.max(hx, Math.abs(P.getX(i))); hy = Math.max(hy, Math.abs(P.getY(i))); hz = Math.max(hz, Math.abs(P.getZ(i))); rxz = Math.max(rxz, Math.hypot(P.getX(i), P.getZ(i))) }
     g.userData.medida = { hx, hy, hz, rxz }
     const t = carga.load(m.tex); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.minFilter = THREE.LinearMipmapLinearFilter
-    const mat = new THREE.MeshStandardMaterial({ map: t, roughness: 0.72, metalness: 0.05, alphaTest: 0.3, side: THREE.DoubleSide, emissive: new THREE.Color('#000') })
+    const mat = new THREE.MeshStandardMaterial({ map: t, roughness: p.aspereza ?? 0.72, metalness: p.metal ?? 0.05, alphaTest: 0.3, side: THREE.DoubleSide,
+      emissive: new THREE.Color('#000'), emissiveMap: t })
+    mat.userData.brilho = p.brilho ?? 0.06
     geometrias.push(g); materiais.push(mat); texturas.push(t)
     return (modelos[nome] = new THREE.Mesh(g, mat))
   }
@@ -85,7 +94,7 @@ export function ligarPalco(dados: { obj: Record<string, Malha> }, leve: boolean)
   const ro = new ResizeObserver((es) => { for (const e of es) { const l = lugares.get(e.target as HTMLElement); if (l) medir(l) } acordar() })
   function medir(l: Lugar) {
     const r = l.el.getBoundingClientRect(); l.w = Math.max(1, Math.round(r.width * DPR)); l.h = Math.max(1, Math.round(r.height * DPR))
-    l.tela.width = l.w; l.tela.height = l.h; crescer(l.w, l.h)
+    l.tela.width = l.w; l.tela.height = l.h; l.ctx.imageSmoothingEnabled = true; l.ctx.imageSmoothingQuality = 'high'
   }
   function registrar(el: HTMLElement) {
     if (lugares.has(el)) return
@@ -165,7 +174,8 @@ export function ligarPalco(dados: { obj: Record<string, Malha> }, leve: boolean)
         lanterna.position.copy(v); lanterna.intensity = 2.6 * Math.max(0.25, 1 - d / 2.2) + l.mira * 1
       } else { lanterna.position.set(-0.5, 0.7, 1.7); lanterna.intensity = 3.4 + l.mira * 1.5 } // toque: luz fixa de frente
       contorno.color.copy(l.cor); contorno.intensity = 0.4 + l.mira * 1.6
-      const mat = o.material as THREE.MeshStandardMaterial; mat.emissive.copy(l.cor).multiplyScalar(l.mira * 0.04)
+      const mat = o.material as THREE.MeshStandardMaterial; const b = mat.userData.brilho as number
+      mat.emissive.setRGB(b, b, b).lerp(l.cor, l.mira * 0.25).multiplyScalar(1 + l.mira * 0.5)
       camera.aspect = l.w / l.h; camera.updateProjectionMatrix()
       // enquadra o objeto como ele fica parado (de frente, balançando): largura pela meia largura, com folga para o balanço;
       // girando inteiro (arrasto) ele pode encostar na borda por um instante, mas não fica minúsculo no lugar
@@ -174,9 +184,10 @@ export function ligarPalco(dados: { obj: Record<string, Malha> }, leve: boolean)
       const dist = hz + Math.max((hy * 1.28 + 0.05) / tv, (Math.max(hx, rxz * 0.85) * 1.28) / th)
       camera.position.set(0, 0.04, dist); camera.lookAt(0, 0, 0)
       cena.add(o)
-      renderer.setViewport(0, H - l.h, l.w, l.h); renderer.setScissor(0, H - l.h, l.w, l.h); renderer.clear(); renderer.render(cena, camera)
+      const rw = Math.round(l.w * SS), rh = Math.round(l.h * SS); crescer(rw, rh)
+      renderer.setViewport(0, H - rh, rw, rh); renderer.setScissor(0, H - rh, rw, rh); renderer.clear(); renderer.render(cena, camera)
       cena.remove(o)
-      l.ctx.clearRect(0, 0, l.w, l.h); l.ctx.drawImage(gl, 0, 0, l.w, l.h, 0, 0, l.w, l.h)
+      l.ctx.clearRect(0, 0, l.w, l.h); l.ctx.drawImage(gl, 0, 0, rw, rh, 0, 0, l.w, l.h)
       if (!l.el.dataset.pronto) l.el.dataset.pronto = ''
     }
     if (algum) pedido = requestAnimationFrame(quadro)
@@ -191,7 +202,7 @@ export function ligarPalco(dados: { obj: Record<string, Malha> }, leve: boolean)
       cancelAnimationFrame(pedido); mo.disconnect(); io.disconnect(); ro.disconnect()
       for (const el of [...lugares.keys()]) soltar(el)
       removeEventListener('pointermove', aoMover); document.removeEventListener('visibilitychange', aoVer)
-      geometrias.forEach((g) => g.dispose()); materiais.forEach((m) => m.dispose()); texturas.forEach((t) => t.dispose()); renderer.dispose()
+      geometrias.forEach((g) => g.dispose()); materiais.forEach((m) => m.dispose()); texturas.forEach((t) => t.dispose()); amb.dispose(); renderer.dispose()
     },
   }
 }
