@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import './globals.css'
 import { Cabecalho } from '@/componentes/cabecalho'
-import { Rodape } from '@/componentes/rodape'
 import { RegistrarSW } from '@/componentes/registrar-sw'
 import { Medidor } from '@/componentes/medidor'
 import { LembreteApp } from '@/componentes/lembrete-app'
@@ -46,7 +45,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] botao botao-vivo">Pular para o conteúdo</a>
         <Cabecalho />
         <main id="conteudo" className="flex-1">{children}</main>
-        <Rodape />
         <NavInferior />
         <RegistrarSW />
         <Medidor />

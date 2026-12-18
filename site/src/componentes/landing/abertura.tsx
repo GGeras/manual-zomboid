@@ -16,50 +16,42 @@ function caminhos(): { id: Caminho; titulo: string; linha: string; href: string;
   ]
 }
 
-/** 1. Abertura: o recado do site e os caminhos, cada um com seu objeto do jogo em 3D, na noite de Knox County.
- *  Leve: sem preloader nem cena pesada; o 3D liga depois que a página aparece (objetos3d/palco3d.tsx) e, sem ele, ficam os ícones. */
+/** Topo da tela inicial, como a tela de entrada de um app: o recado em duas linhas, os números em chips e os caminhos,
+ *  cada um com seu objeto do jogo em 3D (gira, acende com a lanterna e vira de frente ao mirar; arrastar gira).
+ *  Leve: o 3D liga depois que a página aparece (objetos3d/palco3d.tsx) e, sem ele, ficam os ícones. */
 export function Abertura({ fatos, guias, votos }: { fatos: number; guias: number; votos: number }) {
   return (
-    <section id="abertura" aria-labelledby="abertura-titulo" className="grao relative isolate overflow-hidden bg-breu">
-      {/* a noite: céu frio, brasa ao fundo, neblina e as bordas escuras */}
-      <div aria-hidden className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,#1a2533_0%,#0d1117_45%,#08090b_80%)]" />
-        {/* brasa da fogueira lá embaixo: luz quente sem imagem (a foto da cena fazia faixas verticais na tela larga) */}
-        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-[radial-gradient(60%_55%_at_50%_100%,rgba(255,138,61,.14),transparent_70%)]" />
-        <div className="neblina" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-noite to-transparent" />
-      </div>
-
-      <div className="mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-6 sm:pt-14 md:pb-20 md:pt-20">
-        <p className="hud flex flex-wrap items-center gap-x-3 gap-y-1 text-osso-2">
-          <span className="text-sangue">Project Zomboid</span><span aria-hidden className="text-white/20">/</span><span>Build 42</span><span aria-hidden className="text-white/20">/</span><span className="cursor">Knox County</span>
-        </p>
-        <h1 id="abertura-titulo" className="titulo mt-4 max-w-[52rem] text-[clamp(2.4rem,8.5vw,5rem)] sm:mt-5">
-          <span className="text-osso">Você vai morrer. </span>
-          <span className="text-sangue [text-shadow:0_0_40px_rgba(255,61,85,.35)]">Só que mais tarde.</span>
+    <section id="abertura" aria-labelledby="abertura-titulo" className="relative isolate overflow-hidden">
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[30rem] bg-[radial-gradient(90%_100%_at_50%_0%,#18212d_0%,transparent_75%)]" />
+      <div className="mx-auto max-w-7xl px-4 pb-2 pt-5 sm:px-6 sm:pt-8">
+        <p className="hud text-[.66rem] text-apagado"><span className="text-sangue">Build 42</span> · Knox County</p>
+        <h1 id="abertura-titulo" className="mt-1.5 text-[1.7rem] font-black leading-[1.05] tracking-tight text-balance sm:text-4xl">
+          Você vai morrer. <span className="text-sangue">Só que mais tarde.</span>
         </h1>
-        <p className="mt-4 max-w-[36rem] text-[1.02rem] leading-relaxed text-osso-2 sm:mt-5 sm:text-lg">
-          A comunidade brasileira de Project Zomboid: vote nas tierlists, pergunte no fórum, converse no chat ao vivo e aprenda com dicas conferidas no arquivo do jogo.
-        </p>
+        <ul className="faixa -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0" aria-label="Números">
+          {[[votos, 'votos'], [fatos, 'fatos conferidos'], [guias, 'guias']].map(([n, r]) => (
+            <li key={r} className="shrink-0 rounded-full border border-white/[.08] bg-white/[.03] px-3 py-1.5 text-[.78rem] text-osso-2"><b className="font-mono tabular-nums text-osso">{Number(n).toLocaleString('pt-BR')}</b> {r}</li>
+          ))}
+        </ul>
 
-        <nav aria-labelledby="caminhos-titulo" className="mt-8 sm:mt-10">
-          <h2 id="caminhos-titulo" className="hud mb-3 text-[.7rem] text-apagado">Escolha seu caminho <span className="hidden normal-case tracking-normal text-white/30 pointer-fine:inline">· arraste para girar</span></h2>
-          <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-5">
+        <nav aria-labelledby="caminhos-titulo" className="mt-5">
+          <h2 id="caminhos-titulo" className="sr-only">Caminhos</h2>
+          <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-5 md:gap-3">
             {caminhos().map((c, i) => {
               const id = IDENTIDADE[c.id]
               const corpo = (
                 <>
-                  <Objeto3D nome={id.obj} cor={id.cor} icone={id.icone} className={i === 0 ? 'h-36 w-full sm:h-40 md:h-44' : 'h-28 w-full sm:h-36 md:h-44'} />
-                  <span className="flex items-end justify-between gap-2 px-3.5 pb-3.5 pt-1">
+                  <Objeto3D nome={id.obj} cor={id.cor} icone={id.icone} className={i === 0 ? 'h-32 w-full md:h-36' : 'h-24 w-full sm:h-28 md:h-36'} />
+                  <span className="flex items-end justify-between gap-2 px-3 pb-3">
                     <span className="min-w-0">
                       <span className="caminho-titulo block">{c.titulo}</span>
-                      <span className="mt-0.5 block text-[.82rem] font-semibold leading-snug text-osso-2">{c.linha}</span>
+                      <span className="mt-0.5 line-clamp-2 block text-[.78rem] font-semibold leading-snug text-osso-2">{c.linha}</span>
                     </span>
                     <Seta className="mb-0.5 size-4 shrink-0 text-[var(--cor)] opacity-70" />
                   </span>
                 </>
               )
-              const cls = 'caminho h-full'
+              const cls = 'caminho toque h-full'
               return (
                 <li key={c.id} style={{ ['--cor' as string]: id.cor }} className={i === 0 ? 'col-span-2 md:col-span-1' : undefined}>
                   {c.externo ? <a href={c.href} target="_blank" rel="noopener" className={cls}>{corpo}</a>
@@ -70,12 +62,6 @@ export function Abertura({ fatos, guias, votos }: { fatos: number; guias: number
             })}
           </ul>
         </nav>
-
-        <dl className="mt-10 grid max-w-xl grid-cols-3 gap-6 border-t border-white/[.08] pt-5">
-          {[[votos, 'votos nas tierlists'], [fatos, 'fatos conferidos'], [guias, 'guias']].map(([n, r]) => (
-            <div key={r}><dt className="sr-only">{r}</dt><dd><span className="block font-mono text-3xl font-extrabold tabular-nums text-osso">{n}</span><span className="mt-1 block text-xs font-semibold text-apagado">{r}</span></dd></div>
-          ))}
-        </dl>
       </div>
     </section>
   )

@@ -1,10 +1,8 @@
 import { Abertura } from '@/componentes/landing/abertura'
 import { jsonParaScript } from '@/lib/seguranca'
-import { Olhos } from '@/componentes/landing/olhos'
 import { Atualizacoes, DiscordSecao, EmAlta, Guias, Shorts, Temas } from '@/componentes/landing/secoes'
 import type { ShortCartao, TemaCartao } from '@/componentes/landing/shorts-temas'
 import { TierlistsVitrine } from '@/componentes/tierlist/vitrine'
-import { Revelar } from '@/componentes/revelar'
 import { Palco3D } from '@/componentes/objetos3d/palco3d'
 import { SITE_URL, youtube } from '@/config/publico'
 import { comunidade } from '@/lib/comunidade/dados'
@@ -55,8 +53,6 @@ export default async function Inicio() {
       <Guias guias={lista} />
       <DiscordSecao widget={widget} />
       <Atualizacoes noticias={noticias} />
-      <Revelar />
-      <Olhos />
       <Palco3D />
     </>
   )
