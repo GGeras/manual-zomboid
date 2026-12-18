@@ -12,9 +12,10 @@ type Caminho = (typeof CAMINHOS)[number]
 
 export function Atalhos({ compacto = false, className, caminhos = CAMINHOS }: { compacto?: boolean; className?: string; caminhos?: readonly Caminho[] }) {
   return (
-    <ul className={cx('grid', compacto ? 'gap-2 sm:grid-cols-3' : 'gap-3 md:grid-cols-3 md:gap-4', className)}>
+        // compacto (boas-vindas da Comunidade): no celular, cartões que deslizam para o lado em vez de 3 blocos empilhados
+    <ul className={cx(compacto ? 'trilho -mx-4 flex scroll-px-4 gap-2 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0' : 'grid gap-3 md:grid-cols-3 md:gap-4', className)}>
       {caminhos.map((c) => (
-        <li key={c.href}>
+        <li key={c.href} className={compacto ? 'w-[72%] shrink-0 sm:w-auto' : undefined}>
           {compacto ? (
             <Link href={c.href} className="group flex h-full flex-col rounded-xl border border-borda bg-chao p-3 transition-all hover:-translate-y-0.5 hover:border-white/25" style={{ boxShadow: `inset 3px 0 0 ${c.cor}` }}>
               <span className="flex items-center gap-2.5">
