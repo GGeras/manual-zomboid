@@ -2,8 +2,7 @@
 ep: 59
 tema: Cercado pequeno faz o bicho crescer menos (espaço e tempo da criação)
 responsavel: bruno
-status: aprovado
-voz: final com a voz provisória Qwen v2 (timbre do Tygas), pedido do Bruno em 19/12 ("vídeo final na release em rascunho"); o ElevenLabs troca depois, se vier
+status: rascunho
 nicho: Animais e criação
 build: B42.22
 fatos: [anim-cercado-lento, anim-vaca-vida, anim-galinha-vida, anim-peru-vida, anim-ovelha-vida, anim-porco-vida, aba-tamanho, anim-vaca-idade-peso, anim-porco-cria, anim-ordenha]
@@ -454,6 +453,3 @@ Regras do EP58 (PR #352) conferidas: carne dentro do tampo medido (T1, `Box3`); 
 ## Revisão 19/12, 2ª rodada (Bruno)
 - Cercados das vacas e o pequeno: cerca de arame farpado do jogo (entity `BarbedWireFence`: `fencing_01_20`/`fencing_01_21`, só os fios) com o mourão de madeira do jogo (`fencing_01_19`) em cada vértice.
 - Fala 9 (porca): girada 180° (barriga para a câmera); os leitões mamam do lado da barriga, de frente para ela.
-
-## Final (19/12, Bruno)
-- Final pedido pelo Bruno com as melhorias do EP57 (regras R13/R19/R22, voz v2, chão 3D); voz do final = Qwen v2. Itens do catálogo a revisar: ok do Jose pendente (release em rascunho).

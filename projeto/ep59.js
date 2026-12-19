@@ -68,6 +68,34 @@ cena.objetos.push({ uid: 'e59p', item: 'animal.turkey-perua', categoria: 'animal
   // closes da T3 (ovelha, galinha, perua): um anel perto do bicho, senão o quadro fechado ficava só na terra lisa
   [[27, 28.7], [41, 28.5], [50.1, 28.5]].forEach(([cx, cz]) => { for (let t = 0, k = 7; t < 60 && k > 0; t++) { const a = rnd() * Math.PI * 2, d = 1 + rnd() * .9, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
     if (Math.abs(x - Math.round(x)) < .2 || Math.abs(z - Math.round(z)) < .2) continue; ob('chao' + n++, MIUDO[Math.floor(rnd() * MIUDO.length)], x - .5, z - .5, { giro: [0, Math.round(rnd() * 360), 0] }); k--; } }); }
+// fazenda viva (Bruno 19/12: "falta vegetação na fazenda, feno, ferramentas/objetos"): malhas 3D do jogo (fardo e tufo de feno, balde, ancinho, enxada,
+// foice, caixote, saco) nos cantos dos cercados e no corredor entre curral e chiqueiro; mudas e plantas do jogo (desenho, sem malha 3D) do lado de
+// fora das cercas, no fundo (−x/−z), nunca do lado da câmera
+{ let sem = 5911; const rnd = () => { sem = (sem * 16807) % 2147483647; return (sem - 1) / 2147483646; }, g = () => ({ giro: [0, Math.round(rnd() * 360), 0] });
+  const F = (uid, it, x, z, o = {}) => CAT[it] && ob(uid, it, x, z, { ...g(), ...o });
+  [[2.6, 20.6], [3.5, 20.5], [16.3, 20.6], [2.6, 31.3], [12.6, 34.6], [22.6, 42.4], [32.4, 36.5]].forEach(([x, z], k) => F('feno' + k, 'objeto.haybale_ground', x, z));
+  let n = 0; [[2.5, 16.5, 20.5, 31.5, 14], [12.4, 15.6, 34.4, 37.6, 4], [22.4, 32.6, 36.4, 42.6, 10]].forEach(([x0, x1, z0, z1, k]) => {
+    for (let t = 0; t < 40 && k > 0; t++) { const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0); if (Math.abs(x - Math.round(x)) < .2 || Math.abs(z - Math.round(z)) < .2) continue; F('tufo' + n++, 'objeto.haytuft', x, z); k--; } });
+  F('ferr1', 'objeto.rake', 18.3, 33.5); F('ferr2', 'objeto.gardenhoe', 18.7, 34.3); F('ferr3', 'objeto.handscythe', 19.4, 33.7); F('ferr4', 'objeto.leafrake', 20.6, 34.6);
+  F('ferr5', 'objeto.crate_advanced', 19.3, 35.4); F('ferr6', 'objeto.craftingsack_open', 20.2, 35.8); F('ferr7', 'objeto.bucket_ground', 22.7, 36.7); F('ferr8', 'objeto.bucket_ground', 16.4, 31.4);
+  const MUDA = ['riverbirch', 'dogwood', 'redmaple', 'yellowwood', 'americanlinden'].map(e => 'vegetacao.arvore_' + e + '_muda'), PL = [0, 1, 2, 3, 8, 9, 16, 17].map(k => 'vegetacao.d_plants_1_' + k);
+  [[3, 18.6], [7, 18.4], [11, 18.7], [15, 18.5], [0.6, 23], [0.5, 27.5], [0.7, 31], [20.6, 38], [20.5, 41.5], [25, 34.8], [29.5, 35]].forEach(([x, z], k) => F('muda' + k, MUDA[k % MUDA.length], x, z));
+  [[5, 19.2], [9.5, 19], [13.5, 19.3], [1.2, 25], [1.3, 29.5], [21.2, 39.6], [27, 35.4], [31.8, 35.3]].forEach(([x, z], k) => F('planta' + k, PL[k % PL.length], Math.floor(x), Math.floor(z))); }
+// chão por ladrilho na área dos takes (x 0..36 × z 18..46): na grama, tufos de grama 3D do jogo; na terra dos cercados, tufo de feno e pedras;
+// no caminho de terra, pedra de vez em quando. Longe de bicho e objeto (o mesmo OCUP), fora das linhas de cerca
+{ let sem = 5923; const rnd = () => { sem = (sem * 16807) % 2147483647; return (sem - 1) / 2147483646; };
+  const OC = cena.objetos.filter(o => /^(animal|objeto)\./.test(o.item) && !/^(chao|tufo|feno|ferr)/.test(o.uid)).map(o => [o.x + .5, o.z + .5]);
+  const livre = (x, z) => OC.every(([a, b]) => Math.hypot(a - x, b - z) > .9);
+  const cercado = (x, z) => (x > 2 && x < 17 && z > 20 && z < 32) || (x > 22 && x < 33 && z > 36 && z < 43) || (x > 12 && x < 16 && z > 34 && z < 38);
+  let n = 0; cena.pisos.filter(p => p.x >= 0 && p.x <= 36 && p.z >= 18 && p.z <= 46 && !p.andar).forEach(p => {
+    const grama = /grama/.test(p.tex), terra = /^terra/.test(p.tex), dentro = cercado(p.x + .5, p.z + .5);
+    const vezes = grama ? (rnd() < .5 ? 1 + (rnd() < .4) : 0) : terra && dentro ? (rnd() < .4 ? 1 : 0) : terra ? (rnd() < .08 ? 1 : 0) : 0;
+    for (let k = 0; k < vezes; k++) { const x = p.x + .25 + rnd() * .5, z = p.z + .25 + rnd() * .5; if (!livre(x, z)) continue;
+      const it = grama ? (rnd() < .85 ? 'objeto.grasstuft' : 'objeto.dandelion_ground') : dentro ? (rnd() < .6 ? 'objeto.haytuft' : rnd() < .5 ? 'objeto.stone' : 'objeto.flatstone') : 'objeto.stone';
+      if (CAT[it]) ob('lad' + n++, it, x - .5, z - .5, { giro: [0, Math.round(rnd() * 360), 0] }); }
+    // grama alta e plantas do jogo (desenho do tileset; o jogo não tem malha 3D de vegetação) em parte da grama, para a grama ter volume
+    if (grama && rnd() < .22 && livre(p.x + .5, p.z + .5)) { const v = 'vegetacao.d_plants_1_' + [0, 1, 2, 3, 8, 9, 16, 17][Math.floor(rnd() * 8)];   // d_generic_1 é pedra/galho no jogo: só planta aqui
+      if (CAT[v]) ob('mato' + n++, v, p.x, p.z); } }); }
 const SB = await montarSandbox(cena, CAT, { x: 500, z: 500 }), C = SB.C;
 const P = (i, j) => ({ x: 500.5 + i, z: 500.5 + j });   // coordenada do mapa (a mesma dos objetos da cena) → mundo
 const UID = Object.fromEntries(C.G.children.filter(o => o.userData.uid).map(o => [o.userData.uid, o]));

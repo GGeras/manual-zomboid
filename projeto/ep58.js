@@ -73,10 +73,19 @@ let H = null, H2 = null, LIVRO = null, LIVRO2 = null, MART = null, LANT = null, 
 const cx = new THREE.Box3(), v3 = new THREE.Vector3();
 const medida = (g, lado) => { cx.setFromObject(g).getSize(v3); g.scale.multiplyScalar(lado / Math.max(v3.x, v3.y, v3.z, .001)); };
 window.__TILES.push((async () => {
-  for (const c of ['LightSource', 'ToolWeapon', 'Material', 'MaterialWeapon', 'Household', 'Junk', 'Container']) { try { await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default); } catch (e) { console.warn('EP58 lote', c, e.message); } }
+  for (const c of ['LightSource', 'ToolWeapon', 'Material', 'MaterialWeapon', 'Household', 'Junk', 'Container', 'Food', 'GardeningWeapon', 'WaterContainer']) { try { await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default); } catch (e) { console.warn('EP58 lote', c, e.message); } }
   const it = n => PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, 1.94);
   const poe = (nome, malha, i, y, j, lado, ry = 0, deita = false, pe = false) => { if (!PZ.hasMesh(malha)) { console.warn('EP58 sem malha', malha); return; } const g = it(malha); medida(g, lado); if (pe) g.rotation.z = Math.PI / 2;   // pe: livro em pé na prateleira, lombada para a câmera
     OBJ[nome] = solto(C, g, i, y, j, { ry, deita }); return OBJ[nome]; };
+  // 19/12 (Bruno: "falta vegetação, ferramentas/objetos"; R5): gramado da frente com malhas 3D do jogo (tufo de grama, dente-de-leão, pedra) e
+  // plantas do jogo (desenho), sorteio fixo; livre o caminho porta → van (j 4,5–7,5), a entrada de asfalto e a calçada. Canto de jardim junto do
+  // arbusto do lado da casa: ancinho e enxada deitados e um balde do jogo
+  { let sem = 5811; const rnd = () => { sem = (sem * 16807) % 2147483647; return (sem - 1) / 2147483646; }; let n = 0;
+    const zonas = [[-6.8, -1.3, 0, 4.3, 22], [-6.8, -1.3, 7.8, 13.8, 26], [-17.8, -11.2, -9, 15.8, 46]];
+    zonas.forEach(([i0, i1, j0, j1, k]) => { for (let t = 0; t < k; t++) { const i = i0 + rnd() * (i1 - i0), j = j0 + rnd() * (j1 - j0), r = rnd();
+      if (r < .62) poe('tufo' + n++, 'grasstuft', i, 0, j, .34 + rnd() * .14, rnd() * 6.28); else if (r < .8) poe('flor' + n++, 'dandelion_ground', i, 0, j, .26, rnd() * 6.28);
+      else if (r < .88) poe('pedra' + n++, 'stone', i, 0, j, .16, rnd() * 6.28); else C.obj('d_plants_1_' + [0, 1, 2, 3, 8, 9][Math.floor(rnd() * 6)], Math.round(i), Math.round(j), { w: .5, d: .5 }); } });
+    poe('ancinho', 'rake', -1.9, 0, 9.4, 1.3, .3, true); poe('enxada', 'gardenhoe', -2.3, 0, 10.4, 1.2, -.2, true); poe('baldeJ', 'bucket_ground', -1.6, 0, 11.1, .34); }
   // canto 1: vela na estante baixa, lampião no chão ao lado da poltrona, livros em fila na estante baixa (T10)
   poe('vela', 'candleground', 2.33, topo(EST19), -.22, .14, 0, false, true);   // 19/12: vela acesa em pé (deitada não faz sentido)   // autorrevisão 18/12: dentro do tampo medido da estante 3D (i 1,6–2,4 · j −0,38 a −0,06)
   poe('lampSala', 'lantern_hurricane', .95, .03, 1.25, .32);   // autorrevisão 18/12: no tapete (3 cm), não a 4,5 cm
@@ -171,7 +180,7 @@ const CASA_ALTO = K(3, 4.5), SALA = K(1.4, 2.2), MESA_V = entre(CADEIRA, K(5, 6)
 const SETA = setaObjeto();
 
 // ---------- estado de cada tomada ----------
-const mostra = (...ns) => Object.entries(OBJ).forEach(([n, g]) => { g.visible = ns.includes(n) || /^(vol|of_)/.test(n) || n === 'vela' || n === 'lampSala' || n === 'velaMesa' || n === 'relogio' || n === 'lampBanc' || n === 'tabua' || n === 'pregos'; });
+const mostra = (...ns) => Object.entries(OBJ).forEach(([n, g]) => { g.visible = ns.includes(n) || /^(vol|of_|tufo|flor|pedra)/.test(n) || /^(ancinho|enxada|baldeJ)$/.test(n) || n === 'vela' || n === 'lampSala' || n === 'velaMesa' || n === 'relogio' || n === 'lampBanc' || n === 'tabua' || n === 'pregos'; });
 let chuva = 0;
 const amb = (t, o = {}) => { light(t < .25 ? 'night' : 'day'); LM.ambiente(t); clima(o.chuva ? 'chuva' : '', o.chuva ? .45 : 0); chuva = o.chuva ? 1 : 0; };
 // fontes: [luz, ponto, k, ang]
