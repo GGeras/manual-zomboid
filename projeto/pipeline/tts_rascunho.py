@@ -1,21 +1,42 @@
 #!/usr/bin/env python3
-"""Voz provisória (Piper pt-BR) para rascunho antes do ElevenLabs. Uso: tts_rascunho.py NN  (lê audio/nsNN.json)
+"""Voz provisória para rascunho antes do ElevenLabs. Uso: tts_rascunho.py NN  (lê audio/nsNN.json)
 Gera audio/nNN.mp3 e imprime T/END para o cfg.
+Motor (Bruno 19/12): Qwen3-TTS com o timbre do Tygas (pipeline/tts_qwen.py, roda no venv .venv-qwen da raiz do repo, criado pelo
+ferramentas/instalar.bat em PC com NVIDIA). Sem esse venv (PC sem GPU, nuvem) cai no Piper, como antes, com AVISO.
+PZ_TTS_MOTOR=piper força o Piper; PZ_QWEN_PY = outro python do Qwen.
+Pronúncia (Bruno 19/12): pipeline/pronuncia.json troca o que a voz lê ("XP" -> "xis pê"); vale para os dois motores; roteiro e legenda não mudam.
 Pausa por fala (15/12, EP49: "pausa leve entre blocos/etapas"): "pausas" no epNN.ep.json = segundos de silêncio DEPOIS de cada fala
 (lista na ordem das falas; faltando, vale o PZ_TTS_GAP). Sem "pausas" = igual ao de antes.
---noise-w 0 (25/11): duração de cada fala igual em qualquer PC — o T/END do cfg (feito na nuvem) bate com a voz gerada pelo .bat. Trocar pela voz real depois e refazer os tempos com check_vo.py."""
-import sys, json, subprocess, os, wave, tempfile
+Piper: --noise-w 0 (25/11) e PZ_TTS_LS (velocidade). Qwen: semente fixa (mesma fala = mesma duração no mesmo PC); PZ_TTS_LS não vale.
+O T/END muda com o motor: o previa.bat sempre reaplica os tempos da voz que acabou de gerar. Trocar pela voz real depois e refazer os tempos com check_vo.py."""
+import sys, json, subprocess, os, re, wave, tempfile
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 n = int(sys.argv[1]); V = 'tools/voices/pt-br-edresson-low.onnx'
 LS = os.environ.get('PZ_TTS_LS', '0.92'); GAP = float(os.environ.get('PZ_TTS_GAP', '0.35'))   # 02/12 (EP31): voz mais calma e pausas maiores entre as frases; sem variável = igual ao de antes
-fr = json.load(open(f'audio/ns{n}.json')); tmp = tempfile.mkdtemp(prefix=f'tts{n}_').replace(os.sep, '/')
+fr = json.load(open(f'audio/ns{n}.json', encoding='utf-8')); tmp = tempfile.mkdtemp(prefix=f'tts{n}_').replace(os.sep, '/')
 epj = f'ep{n:02d}.ep.json'; PAUSAS = json.load(open(epj, encoding='utf-8')).get('pausas', []) if os.path.exists(epj) else []
 gap = lambda i: float(PAUSAS[i]) if i < len(PAUSAS) and PAUSAS[i] is not None else GAP
-T, t, parts = [], 0.0, []
-for i, s in enumerate(fr):
-    w = f'{tmp}/{i:02d}.wav'
-    subprocess.run([sys.executable, '-m', 'piper', '-m', V, '--length-scale', LS, '--noise-w', '0', '-f', w], input=s.encode(), check=True, capture_output=True)
-    d = wave.open(w).getnframes() / wave.open(w).getframerate(); T.append(round(t, 2)); t += d + gap(i); parts.append(w)
+TROCAS = json.load(open('pipeline/pronuncia.json', encoding='utf-8'))['trocas']
+def falar(s):
+    for a, b in TROCAS: s = re.sub(a, b, s)
+    return s
+ditas = [falar(s) for s in fr]
+
+QPY = os.environ.get('PZ_QWEN_PY') or os.path.abspath('../.venv-qwen/Scripts/python.exe')
+motor = os.environ.get('PZ_TTS_MOTOR', 'qwen')
+if motor == 'qwen' and not os.path.exists(QPY):
+    print(f'AVISO: sem o venv do Qwen ({QPY}); voz provisória no Piper. Instalar: ferramentas\\instalar.bat (PC com NVIDIA).', file=sys.stderr); motor = 'piper'
+parts = [f'{tmp}/{i:02d}.wav' for i in range(len(ditas))]
+if motor == 'qwen':
+    json.dump(ditas, open(f'{tmp}/falas.json', 'w', encoding='utf-8'), ensure_ascii=False)
+    print(f'Voz provisória: Qwen3-TTS (timbre do Tygas), {len(ditas)} falas...', file=sys.stderr)
+    subprocess.run([QPY, 'pipeline/tts_qwen.py', f'{tmp}/falas.json', tmp], check=True, stdout=sys.stderr)   # stdout fica só com o T/END (aplicar_tempos.py)
+else:
+    for s, w in zip(ditas, parts):
+        subprocess.run([sys.executable, '-m', 'piper', '-m', V, '--length-scale', LS, '--noise-w', '0', '-f', w], input=s.encode(), check=True, capture_output=True)
+T, t = [], 0.0
+for i, w in enumerate(parts):
+    d = wave.open(w).getnframes() / wave.open(w).getframerate(); T.append(round(t, 2)); t += d + gap(i)
 sr = wave.open(parts[0]).getframerate(); SIL = {}
 for i in range(len(parts)):
     g = gap(i)
