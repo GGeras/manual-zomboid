@@ -27,15 +27,15 @@ são sobreviventes de outros lugares. No fim ele decide ir até eles.
 | Ferreiro | forja | Shirt_Lumberjack, Apron_Black, Trousers_Black, Shoes_WorkBoots, Gloves_LeatherGloves | walkietalkiepremium |
 | Caçador | fogueira na mata | Tshirt/Jacket/Trousers_HuntingCamo, Shoes_HikingBoots, Hat_WoolyHat | walkietalkietactical |
 
-## Fala corrida
-- Novato: Alguém na escuta? Câmbio. / Primeira noite sozinho. E eu não sei o que fazer.
-- Ferreiro: Na escuta. Manda tua dúvida, que alguém responde.
-- Caçador: E se morrer, conta como foi. Ninguém repete teu erro.
-- Novato: Quem são vocês?
+## Fala corrida (rascunho 5: conversa mais coloquial, mesma base)
+- Novato: Alô? Tem alguém na escuta? Câmbio. / É minha primeira noite sozinho... e eu não faço ideia do que fazer.
+- Ferreiro: Tô na escuta, garoto. Calma. Manda tua dúvida, que alguém aqui responde.
+- Caçador: E se morrer... conta como foi. Assim ninguém repete o teu erro.
+- Novato: Mas... quem são vocês?
 - Ferreiro: A Comunidade do Manual Zomboid.
-- Caçador: Tem gente procurando grupo pra jogar junto.
-- Novato: Então... tô indo.
-- Ferreiro: manualzomboid.site. Câmbio, desligo.
+- Caçador: Tem gente procurando grupo pra jogar junto. É só chegar.
+- Novato: Beleza... então tô indo.
+- Ferreiro: manualzomboid.site. Te espero lá. Câmbio, desligo.
 
 ## Tomadas (rascunho 3: 24 takes; corte na troca de quem fala, no golpe ou na ação; nenhum take abaixo de 0,9 s sem motivo)
 | T | início (s) | duração (s) | lugar | o quê |
@@ -85,3 +85,13 @@ são sobreviventes de outros lugares. No fim ele decide ir até eles.
 - **Rosto:** `cinema/rosto.js` (rascunho): boca pela voz (`out/radio-voz/boca.json`, gerado na trilha), piscada e sobrancelha por emoção do plano (`atores.<k>.rosto`): novato com medo → surpreso → decidido; ferreiro calmo → orgulhoso; caçador sério → amigável.
 - **3D:** móveis com modelo 3D do jogo também na câmera livre (`EP.m3dFP`, opt-in em `tiles.js`); tábuas da janela com o item Plank; fogueira com pedras (LargeStone) e lenha (Firewood) do jogo + chamas e brasas; chama na vela e no forno da forja.
 - **Coerência:** o ferreiro só larga o rádio depois de "câmbio, desligo" e o rádio fica pousado na bigorna (antes sumia); o novato anda até a porta, para e abre (som da porta), sem andar no lugar.
+
+## Rascunho 4 (19/12) — vozes, câmeras, 3D
+- Vozes no Qwen3-TTS (PR #364): Ferreiro = timbre do Tygas; Novato e Caçador = VoiceDesign. 13 planos com lente fixa, sem zoom nem giro. Bigorna 3D do jogo em pé num toco; caçador num tronco (s_satchair_1hand); novato contra a parede (s_satagainstwall_idle).
+
+## Rascunho 5 (19/12) — pedido do Bruno: roteiro, voz do Novato, naturalidade, transições, som
+- **Roteiro:** falas mais coloquiais (acima); tempos refeitos pela duração das vozes (`cinema/retempo.py`, mantém as pausas).
+- **Voz do Novato:** escolhida entre 8 candidatas do VoiceDesign (pt-BR), pela clareza no Whisper.
+- **Atuação:** as poses de sentar do jogo são de 1 quadro (paradas). Camada por cima (`vivo` em `epradio.js`): respiração, peso do corpo, cabeça no ritmo da voz, acenos (`acenos`), olhar a janela (`olhaJanela`), mão livre gesticulando; o rádio sobe à boca só para falar e desce ao colo/peito para ouvir (camadaUp com peso).
+- **Transição:** corte entre lugares passa pelo rádio (estática 2+4 quadros + chiado baixo); o ambiente do próximo lugar entra 0,35 s antes do corte.
+- **Som:** efeitos ~3 dB mais baixos; ambiente em camadas por lugar; clique do botão do rádio; coruja, cachorro longe, rangido, arranhões, suspiros, tosse; passos no assoalho.

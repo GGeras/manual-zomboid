@@ -25,6 +25,7 @@ O roteiro nasce pensado por inteiro: o comentário na prévia é **ajuste**, nun
 | R10 | **Animal e objeto principal de lado ou em ângulo legível, inteiros.** | De frente vira um borrão; cortado, ninguém reconhece. | Sem atravessar poste ou móvel, sem ficar atrás de modal ou título. Conferir no primeiro, no meio e no último quadro da tomada. |
 | R11 | **Câmera: começa mostrando o lugar do alto, fecha só para ilustrar ação, sobe no fim.** | Cenário montado aparece; de perto o tempo todo não se sabe onde está. | Depois da abertura, segurar o plano aberto ≥ 1,5 s. Aberto também em passagem de tempo, deslocamento e lugar novo. Perto só na animação ou no exemplo. Movimento contínuo entre aberto e fechado (`voo` em `projeto/ep55.js`), sem salto de zoom; no aberto a câmera não é empurrada pelas modais. **Plano do alto sem o vazio além do mapa** (Bruno, 18/12): o vídeo põe grama do jogo em volta do mapa, larga o bastante para a altura da câmera; o preto da borda nunca aparece. |
 | R12 | **Falta no catálogo: procurar no jogo. Falta no jogo: perguntar ao Bruno ou ao Jose.** | Nada se inventa (`CLAUDE.md` 1 e 14). | Na decupagem: `jogo:<nome>` (achado no `media/`, fora do catálogo) ou `perguntar: <o que falta>`; com `perguntar:` pendente a tomada não é montada. |
+| R13 | **Filtro por take, feito para o ângulo; nunca escurece o ponto do olhar.** | Filtro único no vídeo todo (tom + vinheta central) apagou o rosto nos takes em que ele fica no alto da tela (Bruno, 19/12). | Vídeo 3D: look global leve (`noite-leve`) + `filtro` em cada plano com `foco` no rosto medido no navegador; a luz sobe no foco e a vinheta só desce longe dele (`.claude/skills/cinema-3d/SKILL.md`, Looks). Conferir na folha: rosto mais claro que o fundo em todo take. |
 
 ## 1. Luz — dirige o olhar e dá contraste
 A luz do vídeo é a do jogo: ambiente por horário + fontes reais do cenário. Ela existe para **mostrar onde olhar**. Cena com tudo na mesma claridade é erro, mesmo que esteja "bonita".
@@ -275,7 +276,7 @@ Toda modal sai do kit `H.modal` / `Q.bloco` (`projeto/ep-core.js`). Nada de moda
 7. `node pipeline/inspect.mjs NN` com 0 avisos.
    A abertura fixa ("Noite na mata", aprovada em 14/12) fica fora da inspeção de cada episódio: a medição começa depois de `EP.OFF`, e os avisos dela não contam para o episódio (Bruno, 18/12).
    Aviso que vem da própria abertura se corrige uma vez só, no código dela (`projeto/animacoes.js`), nunca no episódio. A folha de quadros da inspeção usa o `OFF` do episódio, não um tempo fixo.
-8. **Quadros contra a tabela:** um quadro por tomada e o do meio de cada ação (o começo e o fim quando a câmera ou a luz andam), conferidos campo a campo com a decupagem (R1 a R12). Junto da prévia vai a lista **"o que ficou fraco"**, por ID de tomada; se não houver, escrever "nada fraco".
+8. **Quadros contra a tabela:** um quadro por tomada e o do meio de cada ação (o começo e o fim quando a câmera ou a luz andam), conferidos campo a campo com a decupagem (R1 a R13). Junto da prévia vai a lista **"o que ficou fraco"**, por ID de tomada; se não houver, escrever "nada fraco".
 
 ## 7. Como aplicar um ajuste
 - **Ajuste altera só a tomada citada** (pelo ID `T<n>` ou pelo tempo). As outras ficam como estão: o que foi visto e aceito não muda por conta própria.

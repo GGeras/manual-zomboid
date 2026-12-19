@@ -14,12 +14,12 @@ GERAR = dict(language='Portuguese', temperature=1.05, top_p=0.95)
 os.makedirs('out/voz-qwen', exist_ok=True)
 refs = {}
 falta = [v for v, c in P['vozes'].items() if c['qwen'] != 'tygas']
-cache = {v: f"out/voz-qwen/{hashlib.md5((P['vozes'][v]['qwen'] + P['vozes'][v]['ref']).encode()).hexdigest()[:10]}.wav" for v in falta}
+cache = {v: f"out/voz-qwen/{hashlib.md5((P['vozes'][v]['qwen'] + P['vozes'][v]['ref'] + str(P['vozes'][v].get('semente', 7))).encode()).hexdigest()[:10]}.wav" for v in falta}
 if any(not os.path.exists(cache[v]) for v in falta):
     d = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign', device_map=DEV, dtype=DT)
     for v in falta:
         if os.path.exists(cache[v]): continue
-        torch.manual_seed(7)
+        torch.manual_seed(P['vozes'][v].get('semente', 7))   # semente do timbre escolhido entre candidatos
         w, sr = d.generate_voice_design(text=P['vozes'][v]['ref'], instruct=P['vozes'][v]['qwen'], language='Portuguese')
         sf.write(cache[v], w[0].astype(np.float32), sr); print('  timbre', v, cache[v], file=sys.stderr)
     del d; torch.cuda.empty_cache()

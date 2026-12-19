@@ -22,35 +22,48 @@ PIT = lambda j: f'asetrate=48000*{(1.0, .95, 1.05, .97, 1.03)[j % 5]},aresample=
 
 # (arquivo, início, volume dB, duração, início no arquivo, repetir?, filtro?)
 SONS = []
-# ambiente: alvo em LUFS do próprio arquivo (a voz fica em ~-19 LUFS; o fundo bem abaixo dela, nunca disputando)
-AMB = {'casa': [('Ambiente e Clima/ambientInsideWind.ogg', -34)], 'forja': [('Ambiente e Clima/campfire.wav', -33), ('Ambiente e Clima/ambientOutsideWindyNight.ogg', -39)],
-       'mata': [('Ambiente e Clima/campfire.wav', -31), ('Ambiente e Clima/ambientOutsideCricketsNight.ogg', -35)]}
+# ambiente (rascunho 5, Bruno: "efeitos leves/baixos, mais imersão, menos seco/vazio"): 2 a 4 camadas por lugar, todas bem abaixo da voz (~-19 LUFS).
+# Transição: o ambiente do próximo lugar entra 0,35 s ANTES do corte (pré-escuta) e o do lugar anterior some 0,3 s depois (sobreposição, sem corte seco).
+AMB = {'casa': [('Ambiente e Clima/ambientInsideWind.ogg', -37, ''), ('Zumbis/zombieambient1.ogg', -45, 'lowpass=f=900')],
+       'forja': [('Ambiente e Clima/campfire.wav', -34, ''), ('Ambiente e Clima/ambientOutsideWindyNight.ogg', -42, ''), ('Ambiente e Clima/ambientOutsideCricketsNight.ogg', -47, '')],
+       'mata': [('Ambiente e Clima/campfire.wav', -32, ''), ('Ambiente e Clima/ambientOutsideCricketsNight.ogg', -37, ''),
+                ('Jogo B42/world_ext_wildlife_insects_cicadas_dense_01.ogg', -47, ''), ('Ambiente e Clima/ambientOutsideWindyNight.ogg', -45, '')]}
 _lu = {}
 def lufs(p):
     if p not in _lu:
         r = subprocess.run(['ffmpeg', '-hide_banner', '-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, errors='replace').stderr
         _lu[p] = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
     return _lu[p]
-for i, p in enumerate(PLN):   # ambiente do lugar em cada plano (corte seco, como o corte da imagem)
-    a, b = CORTES[i] + AT, min(END, CORTES[i + 1] + AT)
-    for arq, alvo in AMB[p['lugar']]: SONS.append((arq, a, alvo - lufs(S + arq), b - a, (i * 3.7) % 9, True, 'afade=t=in:d=0.04,afade=t=out:st=%.3f:d=0.04' % max(0, b - a - .04)))
-for k, t in enumerate(P['tremor']):   # zumbis batendo nas tábuas da janela
-    SONS += [('Jogo B42/object_fence_wood_thump_high_damage_01.ogg' if k % 2 == 0 else 'Jogo B42/object_fence_wood_thump_low_damage_02.ogg', g(t), -12, None, 0, False, PIT(k))]
-for t in (.2, 9.5, 15.9, 24.8):   # gemidos de fora (abafados pela parede quando a cena não é a casa)
-    SONS.append(('Zumbis/zombierand2.wav' if t < 9 else 'Zumbis/fzombierand1.wav', g(t), -20 if lugarEm(t) == 'casa' else -27, None, 0, False, 'lowpass=f=1500'))
+PRE, POS = .35, .3
+for i, p in enumerate(PLN):
+    a = max(0, CORTES[i] + AT - (PRE if i else 0)); b = min(END, CORTES[i + 1] + AT + (POS if i < len(PLN) - 1 else 0))
+    fi = PRE if i else .02; fo = POS if i < len(PLN) - 1 else .04
+    for arq, alvo, fx in AMB[p['lugar']]:
+        SONS.append((arq, a, alvo - lufs(S + arq), b - a, (i * 3.7) % 9, True, (fx + ',' if fx else '') + 'afade=t=in:d=%.2f,afade=t=out:st=%.3f:d=%.2f' % (fi, max(0, b - a - fo), fo)))
+# corte entre lugares = passa pelo rádio: chiado curto e baixo junto da estática da imagem (epradio.js estatica)
+for i in range(1, len(PLN)):
+    if PLN[i]['lugar'] != PLN[i - 1]['lugar']: SONS.append((TS('kssh'), g(CORTES[i] - .1), -27, None, 0, False, 'highpass=f=900,lowpass=f=5000,apad=pad_dur=0.1,aecho=0.5:0.4:40:0.3'))
+for k, t in enumerate(P['tremor']):   # zumbis forçando as tábuas da janela: mais baixo e abafado quando a cena é outra
+    casa = lugarEm(t + .2) == 'casa'
+    SONS += [('Jogo B42/object_fence_wood_thump_high_damage_01.ogg' if k % 2 == 0 else 'Jogo B42/object_fence_wood_thump_low_damage_02.ogg', g(t), -16 if casa else -26, None, 0, False, PIT(k) + ('' if casa else ',lowpass=f=700'))]
+# sons pontuais do plano ("sons": [arquivo, t, dB, filtro]): coruja, cachorro longe, rangidos, arranhões, suspiros, gemidos...
+for arq, t, db, *fx in P.get('sons', []):
+    SONS.append((arq, g(t), db, None, 0, False) + ((fx[0],) if fx and fx[0] else ()))
 AND = ATOR['a']['anda']; k = 0; t = AND[0][0] + .25
-while t < AND[-1][0]: SONS.append(('Zumbis/zombie_footstep_m_02.wav', g(t), -18, None, 0, False, PIT(k) + ',lowpass=f=3000')); t += .42; k += 1   # os passos dele até a porta
-SONS.append(('Portas e Janelas/dooropen.wav', g(29.25), -16, None, 0, False))   # ele abre a porta para sair
+while t < AND[-1][0]: SONS.append(('Personagem/PZ_WoodFoot_01.wav', g(t), -24, .35, 0, False, PIT(k) + ',lowpass=f=4000')); t += .44; k += 1   # passos no assoalho até a porta
+SONS.append(('Portas e Janelas/dooropen.wav', g(P['porta']), -20, None, 0, False))   # ele abre a porta para sair
 MART = ATOR['b']['martelo']; t = MART + .5; k = 0
-while t < MART + 1.9: SONS.append(('Casa e Construcao/PZ_Hammer.wav', g(t), -10, .5, 0, False, PIT(k))); t += .75; k += 1   # martelo na bigorna
-SONS += [(TS('clic'), g(ATOR['b']['semRadio']), -16, None, 0, False)]   # desliga o rádio
-# rádio: chiado ao abrir e ao fechar cada fala
+while t < MART + 1.9: SONS.append(('Casa e Construcao/PZ_Hammer.wav' if k % 2 == 0 else 'Jogo B42/melee_hit_small_hammer_heavy_01.ogg', g(t), -14, .5, 0, False, PIT(k))); t += .75; k += 1   # martelo na bigorna
+SONS += [(TS('clic'), g(ATOR['b']['semRadio']), -26, None, 0, False), ('Jogo B42/object_barricade_metal_place_01.ogg', g(ATOR['b']['semRadio'] + .15), -26, None, 0, False, 'lowpass=f=3000')]   # desliga e pousa o rádio
+# rádio: clique do botão + chiado ao abrir, chiado curto ao soltar (baixos: textura, não efeito)
 for x in P['falas']:
-    SONS += [(TS('kssh'), g(x['t'] - .12), -21, None, 0, False, 'lowpass=f=4500'), (TS('kssh'), g(x['t'] + x['dur'] + .02), -24, None, 0, False, 'asetrate=48000*.8,aresample=48000,lowpass=f=4000')]
+    SONS += [(TS('clic'), g(x['t'] - .2), -29, None, 0, False), (TS('kssh'), g(x['t'] - .12), -28, None, 0, False, 'lowpass=f=4500'),
+             (TS('kssh'), g(x['t'] + x['dur'] + .02), -30, None, 0, False, 'asetrate=48000*.8,aresample=48000,lowpass=f=4000'), (TS('clic'), g(x['t'] + x['dur'] + .1), -31, None, 0, False)]
 FALAS = [(x['id'], x['t'], lugarEm(x['t'] + .2) != ATOR[x['voz']]['lugar']) for x in P['falas']]
-MUSICAS = [('alone', 0, 23.6, 0, 1.0, 1.2), ('PZ', 23.4, END, 0, 1.4, 1.6)]   # solidão até ele levantar; o tema quando ele decide ir
+LEV = next(c[0] for c in ATOR['a']['clipes'] if 'getup' in c[1])
+MUSICAS = [('alone', 0, LEV + .2, 0, 1.0, 1.2), ('PZ', LEV, END, 0, 1.4, 1.6)]   # solidão até ele levantar; o tema quando ele decide ir
 
-CAMADA = {'A': -13.0, 'B': -18.0, 'C': -24.0}   # pico de cada som solto (dBFS); voz ~-3,5 dBFS de pico: golpe forte nunca passa a voz
+CAMADA = {'A': -16.0, 'B': -21.0, 'C': -26.0}   # rascunho 5: tudo ~3 dB mais baixo (efeitos leves)   # pico de cada som solto (dBFS); voz ~-3,5 dBFS de pico: golpe forte nunca passa a voz
 _pico = {}
 def pico(p):
     if p not in _pico:
@@ -58,7 +71,7 @@ def pico(p):
         _pico[p] = float(re.findall(r'max_volume: (-?[\d.]+) dB', r)[-1])
     return _pico[p]
 camada = lambda db: 'A' if db >= -12 else ('B' if db >= -16 else ('C' if db >= -20 else 'D'))
-CAMADA['D'] = -28.0
+CAMADA['D'] = -31.0
 ins, fil = [], []
 for k, (f, t, db, d, ss, rep, *fx) in enumerate(SONS):
     p = f if f.startswith('out/') else S + f; assert os.path.exists(p), p

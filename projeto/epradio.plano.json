@@ -5,14 +5,16 @@
  "trilha": "epradio.sfx.py",
  "audio": "out/radio-sfx.wav",
  "fps": 24,
- "look": "noite",
- "fim": 35.2,
+ "look": "noite-leve",
+ "fim": 41.1,
  "logo_fim": true,
  "vozes": {
   "a": {
    "arquivo": "out/radio-voz/{id}.wav",
    "nome": "Novato (casa)",
-   "qwen": "Homem jovem, uns 20 anos, voz clara e um pouco aguda, nervoso e cansado, falando baixo num rádio à noite, português do Brasil."
+   "qwen": "Homem brasileiro de 25 anos, voz grave suave, sotaque mineiro leve, inseguro e tenso, falando baixinho, português do Brasil, sem sotaque estrangeiro.",
+   "ref": "Alô? Tem alguém na escuta? É minha primeira noite sozinho e eu não faço ideia do que fazer.",
+   "semente": 21
   },
   "b": {
    "arquivo": "out/radio-voz/{id}.wav",
@@ -30,8 +32,8 @@
   "textos": [
    {
     "texto": "manualzomboid.site › Comunidade",
-    "de": 33.0,
-    "ate": 35.0,
+    "de": 38.9,
+    "ate": 40.9,
     "x": 540,
     "y": 820,
     "fs": 66,
@@ -42,7 +44,7 @@
  },
  "planos": [
   {
-   "t": 0,
+   "t": 0.0,
    "lugar": "casa",
    "olho": [
     [
@@ -63,10 +65,21 @@
    ],
    "lente": 40,
    "mao": 0.006,
-   "nota": "GANCHO: de fora, zumbis arranhando a janela tapada; luz da vela pelas frestas"
+   "nota": "GANCHO: de fora, zumbis arranhando a janela tapada; luz da vela pelas frestas",
+   "filtro": {
+    "nome": "casa-lua",
+    "foco": [
+     [
+      0.5,
+      0.42
+     ]
+    ],
+    "luz": 0.12,
+    "raio": 0.32
+   }
   },
   {
-   "t": 2.8,
+   "t": 4.16,
    "lugar": "casa",
    "olho": [
     [
@@ -87,10 +100,19 @@
    ],
    "lente": 40,
    "mao": 0.006,
-   "nota": "ele sentado contra a parede sob a janela, vela na frente: 'primeira noite sozinho'"
+   "nota": "ele sentado contra a parede sob a janela, vela na frente: 'primeira noite sozinho'",
+   "filtro": {
+    "nome": "casa-rosto",
+    "foco": [
+     [
+      0.56,
+      0.49
+     ]
+    ]
+   }
   },
   {
-   "t": 6.6,
+   "t": 7.82,
    "lugar": "forja",
    "olho": [
     [
@@ -111,10 +133,23 @@
    ],
    "lente": 40,
    "mao": 0.006,
-   "nota": "a forja: bigorna na frente, o ferreiro responde"
+   "nota": "a forja: bigorna na frente, o ferreiro responde",
+   "filtro": {
+    "nome": "forja-fogo",
+    "foco": [
+     [
+      0.47,
+      0.33
+     ],
+     [
+      0.46,
+      0.3
+     ]
+    ]
+   }
   },
   {
-   "t": 9.2,
+   "t": 11.06,
    "lugar": "forja",
    "olho": [
     [
@@ -135,10 +170,23 @@
    ],
    "lente": 40,
    "mao": 0.006,
-   "nota": "ferreiro mais perto: 'que alguém responde'"
+   "nota": "ferreiro mais perto: 'que alguém responde'",
+   "filtro": {
+    "nome": "forja-rosto",
+    "foco": [
+     [
+      0.51,
+      0.45
+     ],
+     [
+      0.5,
+      0.44
+     ]
+    ]
+   }
   },
   {
-   "t": 11.4,
+   "t": 13.89,
    "lugar": "mata",
    "olho": [
     [
@@ -159,10 +207,23 @@
    ],
    "lente": 40,
    "mao": 0.006,
-   "nota": "fogueira na frente, o caçador no tronco"
+   "nota": "fogueira na frente, o caçador no tronco",
+   "filtro": {
+    "nome": "mata-fogo",
+    "foco": [
+     [
+      0.51,
+      0.3
+     ],
+     [
+      0.51,
+      0.28
+     ]
+    ]
+   }
   },
   {
-   "t": 13.6,
+   "t": 16.2,
    "lugar": "mata",
    "olho": [
     [
@@ -183,10 +244,23 @@
    ],
    "lente": 40,
    "mao": 0.006,
-   "nota": "caçador 3/4: 'ninguém repete teu erro'"
+   "nota": "caçador 3/4: 'ninguém repete teu erro'",
+   "filtro": {
+    "nome": "mata-rosto",
+    "foco": [
+     [
+      0.52,
+      0.28
+     ],
+     [
+      0.51,
+      0.26
+     ]
+    ]
+   }
   },
   {
-   "t": 15.6,
+   "t": 18.28,
    "lugar": "casa",
    "olho": [
     [
@@ -207,10 +281,19 @@
    ],
    "lente": 40,
    "mao": 0.006,
-   "nota": "'quem são vocês?'"
+   "nota": "'quem são vocês?'",
+   "filtro": {
+    "nome": "casa-rosto",
+    "foco": [
+     [
+      0.57,
+      0.57
+     ]
+    ]
+   }
   },
   {
-   "t": 17.0,
+   "t": 20.14,
    "lugar": "forja",
    "olho": [
     [
@@ -231,10 +314,23 @@
    ],
    "lente": 40,
    "mao": 0.006,
-   "nota": "'a Comunidade do Manual Zomboid' e concorda com a cabeça"
+   "nota": "'a Comunidade do Manual Zomboid' e concorda com a cabeça",
+   "filtro": {
+    "nome": "forja-rosto",
+    "foco": [
+     [
+      0.49,
+      0.39
+     ],
+     [
+      0.49,
+      0.37
+     ]
+    ]
+   }
   },
   {
-   "t": 20.2,
+   "t": 23.34,
    "lugar": "mata",
    "olho": [
     [
@@ -255,10 +351,23 @@
    ],
    "lente": 40,
    "mao": 0.006,
-   "nota": "pelas chamas: acena, 'grupo pra jogar junto'"
+   "nota": "pelas chamas: acena, 'grupo pra jogar junto'",
+   "filtro": {
+    "nome": "mata-rosto",
+    "foco": [
+     [
+      0.51,
+      0.31
+     ],
+     [
+      0.51,
+      0.28
+     ]
+    ]
+   }
   },
   {
-   "t": 23.3,
+   "t": 28.02,
    "lugar": "casa",
    "olho": [
     [
@@ -279,10 +388,28 @@
    ],
    "lente": 42,
    "mao": 0.006,
-   "nota": "de baixo: ele se levanta, 'então... tô indo'"
+   "nota": "de baixo: ele se levanta, 'então... tô indo'",
+   "filtro": {
+    "nome": "casa-lua",
+    "foco": [
+     [
+      0.44,
+      0.56
+     ],
+     [
+      0.44,
+      0.34
+     ],
+     [
+      0.55,
+      0.21
+     ]
+    ],
+    "luz": 0.3
+   }
   },
   {
-   "t": 25.3,
+   "t": 30.53,
    "lugar": "casa",
    "olho": [
     [
@@ -304,10 +431,29 @@
    "lente": 42,
    "mao": 0.006,
    "nota": "vai para a porta ouvindo o rádio; abre a porta",
-   "segue": "a"
+   "segue": "a",
+   "filtro": {
+    "nome": "casa-lua",
+    "foco": [
+     [
+      0.49,
+      0.25
+     ],
+     [
+      0.49,
+      0.2
+     ],
+     [
+      0.5,
+      0.23
+     ]
+    ],
+    "luz": 0.32,
+    "expo": 1.06
+   }
   },
   {
-   "t": 29.8,
+   "t": 35.41,
    "lugar": "forja",
    "olho": [
     [
@@ -328,10 +474,28 @@
    ],
    "lente": 40,
    "mao": 0.006,
-   "nota": "'câmbio, desligo': pousa o rádio na bigorna e volta ao martelo, faíscas"
+   "nota": "'câmbio, desligo': pousa o rádio na bigorna e volta ao martelo, faíscas",
+   "filtro": {
+    "nome": "forja-fogo",
+    "foco": [
+     [
+      0.54,
+      0.21
+     ],
+     [
+      0.55,
+      0.19
+     ],
+     [
+      0.44,
+      0.19
+     ]
+    ],
+    "luz": 0.32
+   }
   },
   {
-   "t": 32.6,
+   "t": 38.5,
    "lugar": "mata",
    "olho": [
     [
@@ -353,7 +517,24 @@
    "lente": 42,
    "mao": 0.006,
    "nota": "grua sobe da fogueira: o ponto de encontro",
-   "preto": 24
+   "preto": 24,
+   "filtro": {
+    "nome": "mata-grua",
+    "foco": [
+     [
+      0.33,
+      0.2
+     ],
+     [
+      0.36,
+      0.24
+     ],
+     [
+      0.4,
+      0.3
+     ]
+    ]
+   }
   }
  ],
  "falas": [
@@ -361,41 +542,41 @@
    "id": "r01",
    "voz": "a",
    "t": 0.5,
-   "texto": "Alguém na escuta? Câmbio.",
-   "dur": 2.33
+   "texto": "Alô? Tem alguém na escuta? Câmbio.",
+   "dur": 3.71
   },
   {
    "id": "r02",
    "voz": "a",
-   "t": 3.0,
-   "texto": "Primeira noite sozinho. E eu não sei o que fazer.",
-   "dur": 3.19
+   "t": 4.38,
+   "texto": "É minha primeira noite sozinho... e eu não faço ideia do que fazer.",
+   "dur": 3.03
   },
   {
    "id": "r03",
    "voz": "b",
-   "t": 7.0,
-   "texto": "Na escuta. Manda tua dúvida, que alguém responde.",
-   "dur": 4.36
+   "t": 8.22,
+   "texto": "Tô na escuta, garoto. Calma. Manda tua dúvida, que alguém aqui responde.",
+   "dur": 5.63
   },
   {
    "id": "r04",
    "voz": "c",
-   "t": 11.5,
-   "texto": "E se morrer, conta como foi. Ninguém repete teu erro.",
-   "dur": 3.89
+   "t": 14.0,
+   "texto": "E se morrer... conta como foi. Assim ninguém repete o teu erro.",
+   "dur": 4.07
   },
   {
    "id": "r05",
    "voz": "a",
-   "t": 15.8,
-   "texto": "Quem são vocês?",
-   "dur": 1.07
+   "t": 18.48,
+   "texto": "Mas... quem são vocês?",
+   "dur": 1.53
   },
   {
    "id": "r06",
    "voz": "b",
-   "t": 17.1,
+   "t": 20.24,
    "texto": "A Comunidade do Manual Zomboid.",
    "tts": "A Comunidade do Manual Zômboid.",
    "dur": 2.35
@@ -403,24 +584,24 @@
   {
    "id": "r07",
    "voz": "c",
-   "t": 20.4,
-   "texto": "Tem gente procurando grupo pra jogar junto.",
-   "dur": 2.04
+   "t": 23.54,
+   "texto": "Tem gente procurando grupo pra jogar junto. É só chegar.",
+   "dur": 3.62
   },
   {
    "id": "r08",
    "voz": "a",
-   "t": 23.9,
-   "texto": "Então... tô indo.",
-   "dur": 1.28
+   "t": 28.62,
+   "texto": "Beleza... então tô indo.",
+   "dur": 1.79
   },
   {
    "id": "r09",
    "voz": "b",
-   "t": 27.3,
-   "texto": "manualzomboid.site. Câmbio, desligo.",
-   "tts": "manual zômboid ponto saite. Câmbio, desligo.",
-   "dur": 4.38
+   "t": 32.53,
+   "texto": "manualzomboid.site. Te espero lá. Câmbio, desligo.",
+   "tts": "manual zômboid ponto saite. Te espero lá. Câmbio, desligo.",
+   "dur": 5.05
   }
  ],
  "luzes": {
@@ -507,11 +688,11 @@
  ],
  "tremor": [
   0.3,
-  1.9,
-  5.4,
-  9.9,
-  16.3,
-  25.0
+  2.73,
+  6.66,
+  11.96,
+  19.19,
+  30.16
  ],
  "atores": {
   "a": {
@@ -535,40 +716,39 @@
    "pele": "malebody01",
    "clipes": [
     [
-     0,
+     0.0,
      "s_satagainstwall_idle",
-     true,
-     "s_idle_usemegaphone"
+     true
     ],
     [
-     23.4,
+     28.12,
      "s_satagainstwall_getup",
      false
     ],
     [
-     25.6,
+     30.83,
      "s_walk",
      true
     ],
     [
-     28.4,
+     33.8,
      "s_idle",
      true
     ]
    ],
    "anda": [
     [
-     25.6,
+     30.83,
      2.35,
      -0.05
     ],
     [
-     27.4,
+     32.65,
      1.2,
      4.0
     ],
     [
-     28.4,
+     33.8,
      0.35,
      5.75
     ]
@@ -576,25 +756,29 @@
    "ryFim": -1.5708,
    "rosto": [
     [
-     0,
+     0.0,
      0.75,
      0
     ],
     [
-     15.5,
+     18.18,
      1,
      0
     ],
     [
-     16.9,
+     20.04,
      0.55,
      0
     ],
     [
-     23.6,
+     28.32,
      0,
      0.5
     ]
+   ],
+   "olhaJanela": [
+    6.75,
+    19.34
    ]
   },
   "b": {
@@ -619,55 +803,50 @@
    "pele": "malebody04",
    "clipes": [
     [
-     0,
-     "s_idle_usemegaphone",
+     0.0,
+     "s_idle",
      true
     ],
     [
-     18.6,
-     "s_emoteyes",
-     false
-    ],
-    [
-     19.6,
-     "s_idle_usemegaphone",
-     true
-    ],
-    [
-     31.8,
+     37.7,
      "s_idlehammer_surface",
      true
     ]
    ],
-   "semRadio": 31.8,
-   "martelo": 31.8,
+   "semRadio": 37.7,
+   "martelo": 37.7,
    "rosto": [
     [
-     0,
+     0.0,
      0,
      0.15
     ],
     [
-     16.9,
+     20.04,
      0.35,
      0
     ],
     [
-     20.2,
+     23.34,
      0,
      0.1
     ],
     [
-     27.1,
+     32.33,
      0.2,
      0
     ],
     [
-     31.8,
+     37.7,
      0,
      0.35
     ]
-   ]
+   ],
+   "acenos": [
+    11.32,
+    22.04
+   ],
+   "radioBase": 0.25
   },
   "c": {
    "nome": "Caçador",
@@ -691,62 +870,40 @@
    "pele": "malebody02",
    "clipes": [
     [
-     0,
+     0.0,
      "s_satchair_1hand",
-     true,
-     "s_idle_usemegaphone"
-    ],
-    [
-     21.6,
-     "s_satchair_1hand",
-     true,
-     "s_emotewavehi"
-    ],
-    [
-     23.2,
-     "s_satchair_1hand",
-     true,
-     "s_idle_usemegaphone"
+     true
     ]
    ],
    "rosto": [
     [
-     0,
+     0.0,
      0,
      0.35
     ],
     [
-     15.5,
+     18.18,
      0.2,
      0.1
     ],
     [
-     20.2,
+     23.34,
      0.5,
      0
     ],
     [
-     23.2,
+     27.92,
      0.2,
      0
     ]
+   ],
+   "acenos": [
+    17.35,
+    26.38
    ]
   }
  },
- "efeitos": [
-  {
-   "tipo": "tom",
-   "de": 0,
-   "ate": 36.3,
-   "rgb": [
-    0.82,
-    0.86,
-    0.96
-   ],
-   "sat": 0.9,
-   "rampa": 0.05
-  }
- ],
+ "efeitos": [],
  "props": {
   "casa": [
    [
@@ -927,5 +1084,189 @@
   0.95,
   1.7,
   0.075
- ]
+ ],
+ "atuacao": {
+  "a": {
+   "resp": 2.9,
+   "peito": 0.03,
+   "gesto": 0.35,
+   "janela": 0.55
+  },
+  "b": {
+   "resp": 4.2,
+   "gesto": 0.8
+  },
+  "c": {
+   "resp": 4.0,
+   "gesto": 0.6
+  }
+ },
+ "porta": 34.78,
+ "sons": [
+  [
+   "Zumbis/zombierand2.wav",
+   0.2,
+   -22,
+   "lowpass=f=1500"
+  ],
+  [
+   "Zumbis/zombiescratch.wav",
+   1.3,
+   -24,
+   ""
+  ],
+  [
+   "Portas e Janelas/wooddoorcreaks.ogg",
+   5.71,
+   -27,
+   "lowpass=f=2500"
+  ],
+  [
+   "Zumbis/zombiescratch.wav",
+   7.13,
+   -27,
+   ""
+  ],
+  [
+   "Personagem/BH_MalePlayer_SubtleSadSigh_01.ogg",
+   7.47,
+   -26,
+   ""
+  ],
+  [
+   "Ambiente e Clima/dog1.wav",
+   9.77,
+   -30,
+   "lowpass=f=1200"
+  ],
+  [
+   "Zumbis/fzombierand1.wav",
+   11.45,
+   -29,
+   "lowpass=f=900"
+  ],
+  [
+   "Ambiente e Clima/PZ_Owl_01.wav",
+   14.52,
+   -27,
+   ""
+  ],
+  [
+   "Zumbis/fzombierand1.wav",
+   18.62,
+   -24,
+   "lowpass=f=1500"
+  ],
+  [
+   "Personagem/JL_MalePlayer_Muffled_Cough_01.ogg",
+   19.98,
+   -28,
+   ""
+  ],
+  [
+   "Personagem/BH_MalePlayer_SubtleReliefSigh_02.ogg",
+   28.17,
+   -25,
+   ""
+  ],
+  [
+   "Zumbis/zombierand5.wav",
+   29.88,
+   -22,
+   "lowpass=f=1500"
+  ],
+  [
+   "Ambiente e Clima/PZ_Owl_01.wav",
+   39.5,
+   -29,
+   ""
+  ]
+ ],
+ "transicao": {
+  "antes": 2,
+  "depois": 4,
+  "forca": 0.55
+ },
+ "filtros": {
+  "_sobre": "filtro por take (Bruno 19/12): cor do lugar + luz no rosto (foco, medido no navegador) + vinheta só longe do foco; nada apaga o ponto do olhar",
+  "casa-lua": {
+   "rgb": [
+    0.93,
+    0.97,
+    1.05
+   ],
+   "sat": 0.92,
+   "luz": 0.2,
+   "raio": 0.26,
+   "vinheta": 0.28,
+   "sombra": 0.015
+  },
+  "casa-rosto": {
+   "rgb": [
+    0.98,
+    0.98,
+    1.02
+   ],
+   "sat": 0.95,
+   "luz": 0.16,
+   "raio": 0.2,
+   "vinheta": 0.22,
+   "sombra": 0.01
+  },
+  "forja-fogo": {
+   "rgb": [
+    1.05,
+    1.0,
+    0.93
+   ],
+   "sat": 1.0,
+   "luz": 0.22,
+   "raio": 0.28,
+   "vinheta": 0.26
+  },
+  "forja-rosto": {
+   "rgb": [
+    1.04,
+    1.0,
+    0.95
+   ],
+   "sat": 1.0,
+   "luz": 0.16,
+   "raio": 0.2,
+   "vinheta": 0.2
+  },
+  "mata-fogo": {
+   "rgb": [
+    1.03,
+    1.0,
+    0.95
+   ],
+   "sat": 0.95,
+   "luz": 0.2,
+   "raio": 0.28,
+   "vinheta": 0.28
+  },
+  "mata-rosto": {
+   "rgb": [
+    1.03,
+    1.0,
+    0.96
+   ],
+   "sat": 0.95,
+   "luz": 0.15,
+   "raio": 0.2,
+   "vinheta": 0.2
+  },
+  "mata-grua": {
+   "rgb": [
+    0.96,
+    0.98,
+    1.04
+   ],
+   "sat": 0.92,
+   "luz": 0.08,
+   "raio": 0.35,
+   "vinheta": 0.18
+  }
+ }
 }

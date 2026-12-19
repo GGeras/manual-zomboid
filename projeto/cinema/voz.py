@@ -34,7 +34,7 @@ for f in P['falas']:
         os.remove(bruto)
     print(f['id'], f['t'], round(dur(out), 2), f['texto'])
 if QPED:
-    json.dump({'vozes': {v: {'qwen': c['qwen'], 'ref': c.get('ref', 'Alguém na escuta? Aqui é gente de verdade, ainda vivo, câmbio.')} for v, c in QW.items()}, 'falas': QPED},
+    json.dump({'vozes': {v: {'qwen': c['qwen'], 'semente': c.get('semente', 7), 'ref': c.get('ref', 'Alguém na escuta? Aqui é gente de verdade, ainda vivo, câmbio.')} for v, c in QW.items()}, 'falas': QPED},
               open('out/voz-qwen-pedido.json', 'w', encoding='utf-8'), ensure_ascii=False)
     subprocess.run([QPY, 'cinema/voz_qwen.py', 'out/voz-qwen-pedido.json'], check=True)
     for v, _, bruto in QPED:

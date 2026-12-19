@@ -74,6 +74,18 @@
    "aberracao": 0,
    "vinheta": 0.25,
    "grao": 4
+  },
+  "noite-leve": {
+   "nome": "Noite leve",
+   "desc": "noite para filtro por take: azul leve nas sombras, halo nas luzes, sem vinheta (a vinheta e a luz no rosto vêm do filtro de cada take)",
+   "halo": 0.3,
+   "base": "0/0.02 0.25/0.26 0.5/0.53 0.8/0.83 1/0.98",
+   "cor": "rs=-0.02:bs=0.03:rh=0.03:gh=0.01:bh=-0.02",
+   "sat": 0.92,
+   "contraste": 1.02,
+   "aberracao": 1,
+   "vinheta": 0,
+   "grao": 6
   }
  }
 }

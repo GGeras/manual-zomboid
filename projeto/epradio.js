@@ -106,7 +106,7 @@ const BOCA_J = (() => { try { const x = new XMLHttpRequest(); x.open('GET', 'out
 const BOCA = bocaDe(BOCA_J, PL.falas), ROSTO = Object.fromEntries(Object.keys(H).map(k => [k, rosto(H[k])]));
 const emocao = (k, f) => { const L0 = ROUPA[k].rosto || [[0, 0, 0]]; let i = 0; L0.forEach((e, n) => { if (f >= q(e[0])) i = n; }); const e = L0[i], p = L0[Math.max(0, i - 1)], u = sm((f - q(e[0])) / 8);
   return [lerp(p[1], e[1], i ? u : 1), lerp(p[2], e[2], i ? u : 1)]; };
-await PZ.addClips('s_satchair_1hand', 's_satagainstwall_idle', 's_satagainstwall_getup', 's_idle_usemegaphone', 's_idlehammer_surface', 's_emoteyes', 's_emotewavehi', 's_emoteundecided');
+await PZ.addClips('s_idle', 's_walk', 's_satchair_1hand', 's_satagainstwall_idle', 's_satagainstwall_getup', 's_idle_usemegaphone', 's_idlehammer_surface', 's_emoteyes', 's_emotewavehi', 's_emoteundecided');
 // walkie-talkie do jogo na mão direita (a do megafone no jogo), na mesma relação Prop × mão do curta-site
 const PEGA = { R: [[.079, -.014, .019], [.045, -.113, -.039, .992]], L: [[.079, .016, .024], [.998, .041, -.048, .01]] };
 const naMao = (h, lado, m, giro, desloca = [0, 0, 0]) => { const B = h.pz.bones, s = B.Bip01_Prop1.getWorldScale(V(0, 0, 0)).x; m.updateMatrixWorld(true);
@@ -120,6 +120,44 @@ MART.b = naMao(H.b, 'R', medida(PZ.itemModel('hammer'), .32), [0, 0, Math.PI / 2
 // LED do rádio: ponto verde que acende quando a voz daquele rádio está no ar
 const LED = {}; for (const k of Object.keys(RADIO)) { const m = new THREE.Mesh(new THREE.SphereGeometry(.007, 8, 6), new THREE.MeshBasicMaterial({ color: '#7dff6a', toneMapped: false }));
   m.position.set(...PL.radio.led); RADIO[k].children[0].add(m); LED[k] = m; }
+
+// ---------- ATUAÇÃO VIVA (rascunho 5, Bruno: "personagens duros, parece stop-motion") ----------
+// As poses de sentar do jogo são de 1 quadro (paradas). Por cima da animação (posClip do pz.js), cada um respira, balança o peso, mexe a cabeça
+// no ritmo da própria voz e escuta os outros olhando o rádio. O rádio sobe à boca só para falar (camada s_idle_usemegaphone com peso) e desce
+// para o colo/peito ao ouvir. atores.<k>.acenos = [t] concorda com a cabeça; atores.<k>.olhaJanela = [t] (novato): olha a janela de relance.
+const _p1 = V(0, 0, 0), _q1 = new THREE.Quaternion(), _s1 = V(0, 0, 0), _qa1 = new THREE.Quaternion(), _qw1 = new THREE.Quaternion();
+const giraW = (b, eixo, ang) => { if (!ang) return; b.parent.matrixWorld.decompose(_p1, _q1, _s1); _qw1.setFromAxisAngle(eixo, ang); _qa1.copy(_q1).invert().multiply(_qw1).multiply(_q1); b.quaternion.premultiply(_qa1); };
+const refaz = h => { for (const b of h.pz.order) { b.updateMatrix(); b.matrixWorld.multiplyMatrices(b.parent.matrixWorld, b.matrix); } };
+const rampa = (f, a, b, ent, sai) => Math.min(sm((f - q(a - ent)) / q(ent)), 1 - sm((f - q(b)) / q(sai)));   // 0→1 antes de a, 1 até b, →0 depois
+const FALAS_DE = Object.fromEntries(Object.entries(PL.atores).map(([k, r]) => [k, PL.falas.filter(x => x.voz === r.voz)]));
+const radioPeso = (k, f) => { const r = ROUPA[k]; if (r.semRadio && f >= q(r.semRadio)) return 0;
+  const fala = Math.max(0, ...FALAS_DE[k].map(x => rampa(f, x.t, x.t + x.dur, .45, .55)));   // sobe antes de apertar o botão, desce depois
+  const ouve = Math.max(0, ...PL.falas.filter(x => x.voz !== r.voz).map(x => rampa(f, x.t, x.t + x.dur, .35, .7)));
+  return Math.max(fala, .42 * ouve, r.radioBase ?? .18); };
+let FR = 0;
+const AMP = PL.atuacao || {};
+const vivo = k => h => { const f = FR, B = h.pz.bones, r = ROUPA[k], a = AMP[k] || {}, ry = h.g.rotation.y, ph = k.charCodeAt(0) * 1.7;
+  const X = V(Math.cos(ry), 0, -Math.sin(ry)), Y = V(0, 1, 0), Zf = V(Math.sin(ry), 0, Math.cos(ry));
+  const voz = BOCA(r.voz, f), voz2 = (BOCA(r.voz, f - 3) + BOCA(r.voz, f - 6)) / 2, falando = Math.max(0, ...FALAS_DE[k].map(x => rampa(f, x.t, x.t + x.dur, .15, .3)));
+  const ouvindo = radioPeso(k, f) > .3 && !falando ? 1 : 0;
+  // respiração (4 s; mais curta com medo) e peso do corpo
+  const resp = Math.sin(f / F * 6.283 / (a.resp ?? 3.8) + ph);
+  giraW(B.Bip01_Spine1, X, (a.peito ?? .022) * resp); giraW(B.Bip01_Spine1, Y, (a.balanco ?? .03) * Math.sin(f * .019 + ph) + .015 * Math.sin(f * .047 + ph));
+  giraW(B.Bip01_Spine1, Zf, .012 * Math.sin(f * .023 + ph * 2)); refaz(h);
+  if (B.Bip01_L_Clavicle) { giraW(B.Bip01_L_Clavicle, X, -.012 * resp); giraW(B.Bip01_R_Clavicle, X, -.012 * resp); refaz(h); }
+  // cabeça: falando = acompanha a voz (acentos), ouvindo = baixa para o rádio e inclina; sempre um pouco viva
+  const acen = Math.max(0, ...(r.acenos || []).map(t => { const x = (f - q(t)) / F; return x > 0 && x < .9 ? Math.sin(x / .9 * Math.PI * 2) * (1 - x / .9) : 0; }));
+  const jan = Math.max(0, ...(r.olhaJanela || []).map(t => rampa(f, t, t + .7, .25, .35)));
+  giraW(B.Bip01_Neck, X, falando * (.07 * voz + .05 * (voz - voz2)) + ouvindo * .1 + .17 * acen - jan * .25);
+  giraW(B.Bip01_Head, X, falando * .06 * voz + .02 * Math.sin(f * .11 + ph) + .14 * acen - jan * .1);
+  giraW(B.Bip01_Head, Y, falando * .06 * Math.sin(f * .09 + ph) + .07 * Math.sin(f * .027 + ph) + .03 * Math.sin(f * .071) + jan * (a.janela ?? .5));
+  giraW(B.Bip01_Head, Zf, ouvindo * .09 + .03 * Math.sin(f * .021 + ph)); refaz(h);
+  // mão livre (esquerda) marca o ritmo quando fala
+  const g = (a.gesto ?? .6) * falando;
+  if (g > .01) { const bate = Math.max(0, voz - voz2) * 1.6 + .25 * voz;
+    giraW(B.Bip01_L_UpperArm, X, -g * (.18 + .12 * Math.sin(f * .05 + ph))); refaz(h);
+    giraW(B.Bip01_L_Forearm, X, -g * (.35 + .5 * bate)); giraW(B.Bip01_L_Hand, Zf, -g * .25 * Math.sin(f * .13)); refaz(h); } };
+for (const k of Object.keys(H)) H[k].posClip = vivo(k);
 
 // ---------- zumbis do lado de fora da janela da casa ----------
 await PZ.addClips('z_doorclaw', 'z_door');
@@ -146,6 +184,7 @@ const mundo = f => { const p = PL.planos[CUR], lug = window.__CAMX?.lugar || p.l
     let [x, z] = [r.pos[0], r.pos[1]], ry = r.ry;   // anda = [[t, x, z]...]: caminho por pontos; olha para onde anda; no fim, ryFim
     if (r.anda && f >= q(r.anda[0][0])) { const A = r.anda; let s = 0; while (s < A.length - 2 && f >= q(A[s + 1][0])) s++; const a = A[s], b = A[s + 1], u = clamp((f - q(a[0])) / (q(b[0]) - q(a[0])));
       x = lerp(a[1], b[1], u); z = lerp(a[2], b[2], u); ry = Math.atan2(b[1] - a[1], b[2] - a[2]); if (u >= 1 && r.ryFim != null) ry = lerp(ry, r.ryFim, sm((f - q(b[0])) / 10)); }
+    FR = f; h.camadaUp = ['s_idle_usemegaphone', f, true, radioPeso(k, f)];
     const P0 = K(lug, x, z); pose(h, { x: P0.x, z: P0.z, ry, clip: clipDe(k, f) }); PZ.apoiar(h, 0);
     const [sob, raiva] = emocao(k, f); ROSTO[k]({ boca: BOCA(r.voz, f), olho: piscar(f, k.charCodeAt(0) * 13), sob, raiva });
     RADIO[k].visible = !r.semRadio || f < q(r.semRadio); LED[k].visible = falaNoAr(k, f) && Math.sin(f * 1.3) > -.6;
@@ -185,7 +224,17 @@ const take = i => (lf, f, len) => { CUR = i; const p0 = mundo(f), p = window.__C
   const t = TREMOR.reduce((m, b) => Math.max(m, f >= b && f < b + 9 ? .02 * (1 - (f - b) / 9) : 0), 0); if (t && p.lugar === 'casa') olho.add(V(Math.sin(f * 7.1), Math.sin(f * 9.3), Math.cos(f * 8.2)).multiplyScalar(t));
   const alvo = p.segue ? (() => { const g = H[p.segue].g.position; return V(g.x, ay, g.z); })() : V(A.x, ay, A.z);   // "segue": a câmera mira o ator (caminhada)
   livre(olho, alvo, fov); const gi = Array.isArray(p.giro) ? lerp(p.giro[0], p.giro[1], u) : (p.giro || 0); if (gi) camP.rotateZ(gi); fpCamera(camP);
-  PRETO.style.opacity = p.preto ? sm((lf - (len - p.preto)) / p.preto) : 0; };
+  PRETO.style.opacity = p.preto ? sm((lf - (len - p.preto)) / p.preto) : 0;
+  const ant = PL.planos[i - 1], prox = PL.planos[i + 1];
+  let e = 0; if (ant && ant.lugar !== p0.lugar && lf < TRANS.depois) e = 1 - lf / TRANS.depois; if (prox && prox.lugar !== p0.lugar && lf >= len - TRANS.antes) e = Math.max(e, (lf - (len - TRANS.antes) + 1) / (TRANS.antes + 1));
+  estatica(e * TRANS.forca, f);
+  if (e > 0) camP.position.x += (((f * 7919) % 13) / 13 - .5) * .03 * e; };
 const PRETO = document.getElementById('preto');
-window.__R = { LM, FONTES, LUA, LUAR, VELAL, H, LUG, K };   // sondas no navegador
+// transição entre lugares (rascunho 5): o corte passa pelo rádio — 2 quadros de estática antes e 4 depois, com o chiado na trilha (epradio.sfx.py)
+const EST = document.getElementById('estatica'), ESTX = EST.getContext('2d'), ESTI = ESTX.createImageData(270, 480);
+const estatica = (v, f) => { EST.style.opacity = v.toFixed(3); if (v <= 0) return; const d = ESTI.data; let x = (f * 2654435761) >>> 0;
+  for (let i = 0; i < d.length; i += 4) { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; const row = (i / 4 / 270) | 0, lin = (row + f * 37) % 61 < 3 ? 90 : 0, c = (x & 255) * .75 + lin;
+    d[i] = c * .85; d[i + 1] = c * .92; d[i + 2] = c; d[i + 3] = 255; } ESTX.putImageData(ESTI, 0, 0); };
+const TRANS = PL.transicao || { antes: 2, depois: 4, forca: .55 };
+window.__R = { LM, FONTES, LUA, LUAR, VELAL, H, LUG, K, camP };   // sondas no navegador
 run(PL.planos.map((_, i) => take(i)));
