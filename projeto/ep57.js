@@ -54,6 +54,24 @@ obj('b11b', 'objeto.potato_ground', 20.3, 17.0, 0, { y: BANCA }); obj('b11c', 'o
 [[20.0, 16.85], [20.18, 17.1], [20.36, 16.9], [20.54, 17.12], [20.72, 16.88]].forEach(([x, z], n) => obj('b13w' + n, 'objeto.wire', x, z, n * 37, { y: BANCA }));
 obj('b13g', 'objeto.trapcage', 21.05, 17.0, 350, { y: BANCA });
 
+// chão da mata (Bruno 19/12: "cenários muito lisos/planos"; "sempre 3D, cenário principalmente"): malhas 3D do jogo espalhadas em volta de cada ponto
+// (tufo de grama, galho, pedra, pinha, cogumelo, dente-de-leão, urtiga; tronco só na borda) + folhas secas no chão (desenho do jogo, plano como o piso).
+// Sorteio fixo (mesma cena em toda prévia); longe das armadilhas, iscas, lugares do personagem e caminhos dos bichos.
+{ let sem = 5701; const rnd = () => { sem = (sem * 16807) % 2147483647; return (sem - 1) / 2147483646; };
+  const LIVRE = CENA.objetos.filter(o => /^(p[123]|b\d)/.test(o.uid)).map(o => [o.x, o.z]).concat([[7.4, 20.4], [9.55, 10.45], [11.7, 9.1], [11.75, 12.4], [8.35, 13.05], [8.6, 13.6],
+    [16.45, 21.3], [15.8, 20.7], [20.5, 16.3], [18.2, 21.25], [12.2, 11.0], [9.5, 11.7], [17.55, 21.1], [18.6, 20.9], [17.8, 21.6], [19, 22]]);
+  const longe = (x, z, r) => LIVRE.every(([a, b]) => Math.hypot(a - x, b - z) > r);
+  const MIUDO = [['objeto.grasstuft', 10], ['objeto.treebranch', 2], ['objeto.stone', 2], ['objeto.flatstone', 1], ['objeto.pinecone', 2], ['objeto.mushroomgeneric1', 1],
+    ['objeto.dandelion_ground', 2], ['objeto.nettles_ground', 2], ['objeto.largebranch', 1]].flatMap(([i, k]) => Array(k).fill(i)).filter(i => catalogo[i]);
+  const FOLHAS = [0, 1, 2, 3, 4, 5].map(n => 'vegetacao.d_floorleaves_1_' + n).filter(i => catalogo[i]);
+  let n = 0;
+  [[7.6, 21.0, 3.4, 34], [11.2, 11.2, 3.8, 46], [17.6, 20.6, 3.0, 26]].forEach(([cx, cz, r, k]) => {
+    for (let t = 0; t < k * 6 && k > 0; t++) { const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * r, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+      if (!longe(x, z, .7)) continue; obj('chao' + n++, MIUDO[Math.floor(rnd() * MIUDO.length)], x, z, Math.round(rnd() * 360)); k--; }
+    for (let t = 0; t < 4; t++) { const x = cx - r + rnd() * 2 * r, z = cz - r + rnd() * 2 * r; if (longe(x, z, 1.2)) obj('tronco' + n++, 'objeto.log', x, z, Math.round(rnd() * 360)); }
+    FOLHAS.length && [0, 1, 2, 3, 4, 5, 6].forEach(() => { const x = Math.floor(cx - r + rnd() * 2 * r), z = Math.floor(cz - r + rnd() * 2 * r);
+      if (longe(x + .5, z + .5, .9)) obj('folha' + n++, FOLHAS[Math.floor(rnd() * FOLHAS.length)], x, z); }); });
+}
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const W = (i, j, y = 0) => new THREE.Vector3(X0 + .5 + i, y, Z0 + .5 + j);   // ladrilho → mundo (igual ao cena.js)
 const UID = Object.fromEntries(MAPA.C.G.children.filter(o => o.userData.uid).map(o => [o.userData.uid, o]));

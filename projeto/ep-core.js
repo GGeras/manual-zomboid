@@ -150,9 +150,13 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   const conta = (sel, at, de, ate, fmt, n = 22) => M.count(sel, { at, from: de, to: ate, frames: n, format: fmt });
   // texto que não cabe na largura do cartão encolhe só na horizontal (a altura da letra fica, ≥ 28 px; nunca quebra nem vaza)
   const cabe = (html, id) => `<span${id ? ` id="${id}"` : ''} data-cabe style="display:inline-block;transform-origin:center">${html}</span>`;
-  const ajusta = () => document.querySelectorAll('[data-cabe]').forEach(e => { const w = e.parentElement.clientWidth, n = e.scrollWidth;
-    e.style.transform = n > w && w > 0 ? `scaleX(${(w / n).toFixed(3)})` : ''; });
+  // mede também o que ainda está escondido (19/12, EP57: a ficha da cena final nascia escondida, ficava sem ajuste e o texto vazava da caixa)
+  const ajusta = () => document.querySelectorAll('[data-cabe]').forEach(e => { const abre = [];
+    for (let p = e; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).display === 'none') { abre.push([p, p.style.display]); p.style.display = 'block'; }
+    const w = e.parentElement.clientWidth, n = e.scrollWidth; abre.forEach(([p, d]) => { p.style.display = d; });
+    e.style.transform = n > w && w > 0 ? `translateX(${((w - n) / 2).toFixed(1)}px) scaleX(${(w / n).toFixed(3)})` : ''; });   // translate: o texto largo começa na borda esquerda; volta ao centro da caixa
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(ajusta);
+  { const s0 = window.__seek; let ok = 0; if (s0) window.__seek = t => { if (!ok) { ok = 1; ajusta(); } return s0(t); }; }   // de novo no 1º quadro: modais criados depois das fontes (ficha do EP57) também cabem
   // cartão: { n: id do item ('Base.X') ou ícone ('Item_X'), lab, val (número ou texto; ou Q.SIM/Q.NAO), cor, lcor, borda, img, at, de/ate/fmt/fr (contador) }
   const card = (k, c, left, top, w) => { const vid = nid('mv'), txt = typeof c.val === 'string' && !/^[\d.,–]+( DIAS?| H| XP)?$/.test(c.val);
     const id = caixa(k, (c.n ? img(c.n, c.img) : '') + (c.lab ? `<div style="margin-top:6px;color:${c.lcor || B}">${cabe(c.lab)}</div>` : '') +   // sem rótulo: sem a linha vazia (Bruno 15/12)
