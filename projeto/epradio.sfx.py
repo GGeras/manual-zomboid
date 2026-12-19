@@ -94,5 +94,5 @@ ALVO = -14.8   # o vídeo final mede ~1,2 dB abaixo da trilha (encerramento e co
 MT = -33.0; I0 = roda(None, MT); G0 = -16 - I0; ga = 0
 for _ in range(3):   # música a -33 LUFS no arquivo final: compensa o ganho final
     I = roda(-17 - G0, MT); ga = ALVO - I; MT = -33 - ga - .5
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', TMP, '-af', f'volume={ga:.2f}dB,lowpass=f=15000,alimiter=limit=0.7:attack=1:release=50:level=0', '-ar', '48000', P['audio']], check=True)
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', TMP, '-af', f'volume={ga:.2f}dB,lowpass=f=15000,alimiter=limit=0.66:attack=1:release=50:level=0', '-ar', '48000', P['audio']], check=True)
 os.remove(TMP); print(f'ok: {P["audio"]} ({END:.1f} s; ganho final {ga:+.1f} dB)')
