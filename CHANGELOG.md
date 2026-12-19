@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-19 · bruno (Claude) · **EP60 com a R23**: beira do lago com malhas 3D do jogo por ladrilho (grama: tufo, dente-de-leão, urtiga e plantas; acampamento: pedra, galho, pinha; praia: pedra, pedra chata e galho na beira), livre da água, do píer, dos pontos e do caminho do personagem.
 - 2026-12-19 · bruno (Claude) · **Ambientação (R23) no EP58 e EP59; finais desfeitos**: regra R23 (cenário com a vida do lugar) em `canal/qualidade-de-take.md`. EP59: feno, ferramentas, balde, caixote, saco, mudas e plantas do jogo na fazenda + tufo de grama por ladrilho. EP58: gramado da frente com tufos, dente-de-leão, pedras, plantas e ferramentas de jardim do jogo. Roteiros do EP58 e EP59 de volta a `rascunho` (final só depois da prévia aprovada).
 - 2026-12-19 · bruno (Claude) · **EP58 e EP59 com o que foi ajustado no EP57**: voz provisória v2 (`ns58/59.voz.json`, só pontuação; tempos e palavras medidos: EP58 80,5 s, EP59 61,7 s); EP59 com luz e sombra do sol (R13: céu .5, sol 1,6, `LUZ.sol()`), lampião suave (R22), câmeras de T5/T9/T11 com a cabeça fora do título (R19) e chão dos cercados com malhas 3D do jogo (grama, pedras, dente-de-leão, urtiga).
 - 2026-12-19 · bruno (Claude) · **EP57 final + capa v5** (grupo PRAZO, esquerda): "A ISCA SOME / SEM BICHO NENHUM", cenoura do jogo na mão e Armadilha de Gaiola do jogo (`capa3d.js` '57', `gerar_capas.py`, ícone `Item_TrapSnare`); `referencias/capas/finais/ep57.jpg`.

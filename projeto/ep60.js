@@ -34,6 +34,25 @@ novo('e3', 'objeto.fishingbasket_ground', 15.0, 19.2, [0, 20, 0]);      // acamp
 novo('e4', 'objeto.cooler_ground', 16.35, 19.0, [0, -15, 0]);             // acampamento: caixa térmica (lampião em cima)
 novo('e5', 'objeto.bluegill_ground', 11.75, 27.75, [0, 60, 0]);           // praia: os pequenos da margem
 novo('e6', 'objeto.bluegill_ground', 12.05, 28.05, [0, 140, 0]);   // 19/12: na areia (antes na água)
+// R23 (Bruno 19/12: "cenário com a vida do lugar"): beira de lago no jogo tem mato, pedra e galho. Por ladrilho, sorteio fixo: grama = tufo de
+// grama 3D, dente-de-leão, urtiga e plantas do jogo (desenho); terra = pedra, galho, pinha; areia da praia = pedra, pedra chata, galho trazido
+// pela água. Nada na água nem nas tábuas do píer; longe dos objetos, dos pontos dele e do caminho da praia (PRAIA_SAI → PRAIA → BEIRA)
+{ let sem = 6011; const rnd = () => { sem = (sem * 16807) % 2147483647; return (sem - 1) / 2147483646; }, pick = a => a[Math.floor(rnd() * a.length)];
+  const OC = CENA.objetos.filter(o => /^(animal|objeto|movel)\./.test(o.item)).map(o => [o.x, o.z]);
+  const PTS = [[26.3, 29.05], [15.45, 18.75], [16.65, 17.55], [15.4, 19.6], [12.3, 28.7], [15.9, 29.4], [11.75, 25.9], [9.75, 8.95], [10.4, 10.6], [14.7, 20.45]];
+  const seg = (x, z, [ax, az], [bx, bz]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - t * dx, z - az - t * dz); };
+  const livre = (x, z) => OC.every(([a, b]) => Math.hypot(a - x, b - z) > .9) && PTS.every(([a, b]) => Math.hypot(a - x, b - z) > 1.0)
+    && seg(x, z, [11.75, 25.9], [12.3, 28.7]) > .9 && seg(x, z, [12.3, 28.7], [15.9, 29.4]) > .9;
+  const molhado = new Set(CENA.pisos.filter(p => /agua|tabuas/.test(p.tex)).map(p => p.x + ',' + p.z));
+  const beira = (i, j) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => molhado.has((i + a) + ',' + (j + b)));
+  let n = 0; CENA.pisos.filter(p => p.x >= 3 && p.x <= 33 && p.z >= 5 && p.z <= 35 && !p.andar && !molhado.has(p.x + ',' + p.z)).forEach(p => {
+    const g = /grama/.test(p.tex) && !/terra/.test(p.tex), areia = /areia/.test(p.tex), terra = !g && !areia;
+    const vezes = g ? (rnd() < .55 ? 1 + (rnd() < .35) : 0) : areia ? (rnd() < (beira(p.x, p.z) ? .65 : .4) ? 1 + (rnd() < .3) : 0) : (rnd() < .6 ? 1 + (rnd() < .3) : 0);
+    for (let k = 0; k < vezes; k++) { const x = p.x + .2 + rnd() * .6, z = p.z + .2 + rnd() * .6; if (!livre(x, z)) continue;
+      const it = g ? (rnd() < .7 ? 'objeto.grasstuft' : pick(['objeto.dandelion_ground', 'objeto.nettles_ground'])) : areia ? pick(['objeto.stone', 'objeto.flatstone', 'objeto.flatstone', 'objeto.treebranch'])
+        : pick(['objeto.stone', 'objeto.treebranch', 'objeto.pinecone', 'objeto.grasstuft']);
+      if (catalogo[it]) novo('r23_' + n++, it, x, z, [0, Math.round(rnd() * 360), 0]); }
+    if (g && rnd() < .2 && livre(p.x + .5, p.z + .5)) { const v = 'vegetacao.d_plants_1_' + pick([0, 1, 2, 3, 8, 9, 16, 17]); if (catalogo[v]) novo('r23p' + n++, v, p.x, p.z); } }); }
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const W = (i, j, y = 0) => new THREE.Vector3(X0 + .5 + i, y, Z0 + .5 + j);
 const ITEM = Object.fromEntries(CENA.objetos.map(o => [o.uid, o.item.split('.')[1]]));
