@@ -3,18 +3,18 @@
 // Modais só pelo kit H.modal (Q.bloco / Q.receita / Q.ficha): entram na palavra (E.PAL) e saem por Q.esconde na fala seguinte.
 const LAB = 'PROJECT ZOMBOID · <b>ARMADILHAS</b>';
 const TXT = [
-  "Sua isca some sem bicho nenhum: no Laço, sete de cada dez dias.",
-  "Então, qual armadilha guarda a isca?",
-  "Caixa e Gravetos perdem um pouco menos.",
-  "A campeã é a Ratoeira, mas só pega rato e camundongo.",
-  "Pro coelho, a Gaiola: ainda perde mais da metade.",
-  "A isca envelhece lá dentro: velha, não pega.",
-  "Cereal, amendoim e manteiga de amendoim não estragam.",
-  "Só que coelho e guaxinim recusam as três.",
-  "Pra eles, a que mais dura é a batata: vinte e oito dias.",
-  "Pega um pouco menos que a cenoura, mas dura muito mais.",
+  "Sua isca some da armadilha mesmo sem bicho nenhum: no Laço, isso acontece em sete de cada dez dias.",
+  "Primeiro, o básico: a cada hora sem bicho, o jogo sorteia se a isca some. Então, qual armadilha guarda a isca?",
+  "A Caixa e a de Gravetos perdem um pouco menos que o Laço.",
+  "A campeã é a Ratoeira: perde em só um de cada três dias, mas só pega rato e camundongo.",
+  "Pro coelho, a melhor é a Gaiola, mas ainda perde a isca em mais da metade dos dias.",
+  "Agora, o segundo problema: a isca só funciona fresca, e ela envelhece lá dentro. Isca velha não pega nada.",
+  "Alface e pão duram só três dias. Já Cereal, amendoim e manteiga de amendoim nunca estragam.",
+  "Agora, o detalhe que pega muita gente: coelho e guaxinim recusam essas três.",
+  "Pra eles, a isca que mais dura é a batata: vinte e oito dias.",
+  "Pega um pouco menos bicho que a cenoura, mas dura muito mais.",
   "E as três que nunca estragam? São a isca do esquilo.",
-  "Então: Gaiola com batata pro coelho, manteiga pro esquilo.",
+  "Resumindo: Gaiola com batata pro coelho, e manteiga de amendoim pro esquilo.",
   "Que isca você usava? Manda pra quem arma Laço com cenoura.",
 ];
 window.TXT = TXT;
@@ -23,7 +23,7 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 30,
-  pausas: [.4, .7, .4, .4, .7, .4, .45, .4, .4, .4, .7, .4, .5],
+  pausas: [1.0, 0.8, 0.8, 0.8, 1.2, 0.8, 1.2, 0.8, 0.8, 0.8, 1.2, 0.8, 0.5],
   T: [0.0, 4.44, 7.39, 10.64, 14.83, 19.33, 23.05, 28.16, 31.87, 36.48, 40.5, 44.75, 49.2], END: 54.12,   // provisório: o previa.bat refaz com a voz
   PAL: [[0.04, 0.42, 0.97, 1.25, 1.46, 1.82, 2.17, 2.33, 2.73, 3.21, 3.36, 3.64, 3.85], [0.25, 0.71, 0.88, 1.49, 1.89, 2.09], [0.43, 0.8, 0.98, 1.57, 1.9, 2.04, 2.53], [0.42, 0.56, 0.89, 1.1, 1.29, 1.92, 2.17, 2.34, 2.65, 2.98, 3.21], [0.29, 0.53, 1.27, 1.44, 2.27, 2.6, 3.02, 3.16, 3.4], [0.3, 0.54, 1.09, 1.87, 2.08, 2.48, 2.87, 3.14], [0.34, 0.56, 1.06, 1.4, 2.36, 2.54, 3.41, 3.73], [0.25, 0.44, 0.67, 1.01, 1.18, 2.21, 2.9, 2.96], [0.47, 0.67, 0.96, 1.11, 1.31, 1.46, 1.81, 1.9, 2.0, 2.6, 2.86, 3.02, 3.54], [0.29, 0.79, 0.87, 1.16, 1.69, 1.89, 1.99, 2.7, 2.72, 3.16, 3.38], [0.31, 0.51, 0.77, 1.07, 1.16, 1.58, 2.16, 2.48, 2.65, 2.87, 3.04], [0.29, 0.83, 1.21, 1.42, 2.13, 2.32, 3.0, 3.5, 3.61], [0.31, 0.58, 0.76, 1.08, 1.89, 2.36, 2.56, 2.95, 3.15, 3.62, 3.78]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),

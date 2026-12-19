@@ -3,17 +3,17 @@
 // livro-volumes, leit-tempo, livro-retoma, leit-escuro, xp-regras. Modais só pelo kit H.modal (Q.bloco): entram na palavra e saem por Q.esconde.
 const LAB = 'PROJECT ZOMBOID · <b>LEITURA</b>';
 const TXT = [
-  "Leu trinta por cento do livro de Carpintaria? Bônus zero.",
+  "Leu trinta por cento do livro de Carpintaria? O bônus é zero.",
   "Martelando, sua XP sai igual à de quem nunca abriu o livro.",
-  "O livro só liga num ponto exato. E não é a metade.",
-  "Até lá, você paga: duzentas e vinte páginas, sete horas e vinte de jogo.",
-  "Cansou? Pode parar: as páginas ficam salvas, até em outra cópia do livro.",
-  "No escuro, o jogo trava: \"Muito escuro para ler.\" Lanterna acesa na mão resolve.",
-  "Agora o ponto. Inteiro, o volume um triplica a XP.",
-  "Cada dez por cento vale um décimo: com trinta, fica abaixo de um, e o jogo ignora.",
-  "No volume um, o bônus só liga em quarenta por cento.",
-  "Nos volumes quatro e cinco, dez por cento já liga.",
-  "Então, no volume um, passe dos quarenta antes de pegar no martelo.",
+  "Primeiro, o básico: o livro não dá nível, ele multiplica a XP que você ganha praticando. E esse bônus só liga num ponto exato, que não é a metade.",
+  "Pra ler o volume um inteiro, são duzentas e vinte páginas: sete horas e vinte de jogo.",
+  "Cansou no meio? Pode parar: as páginas lidas ficam salvas, até se você pegar outra cópia do livro.",
+  "E precisa de luz: no escuro, o jogo trava com \"Muito escuro para ler.\" Uma Lanterna acesa na mão resolve.",
+  "Agora, como o bônus é calculado. Lido inteiro, o volume um triplica a XP.",
+  "Cada dez por cento lido vale um décimo disso. Com trinta, o bônus fica abaixo de um, e abaixo de um o jogo ignora.",
+  "Então o detalhe é este: no volume um, o bônus só liga em quarenta por cento.",
+  "Nos volumes mais altos é mais fácil: no quatro e no cinco, dez por cento já liga.",
+  "Resumindo: no volume um, passe dos quarenta antes de pegar no martelo.",
   "Lê tudo antes ou sai martelando? Manda pra quem largou o livro no começo.",
 ];
 window.TXT = TXT;
@@ -22,7 +22,7 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 30,
-  pausas: [.4, .4, .7, .4, .4, .7, .4, .4, .4, .7, .4, 0],
+  pausas: [0.8, 1.0, 0.8, 0.8, 0.8, 1.2, 0.8, 1.2, 0.8, 1.2, 0.8, 0.5],
   T: [0.0, 3.88, 9.56, 14.16, 20.51, 25.95, 31.52, 36.22, 43.05, 47.33, 52.31, 57.11], END: 61.76,   // provisório: o previa.bat refaz com a voz
   PAL: [[0.07, 0.28, 0.69, 0.79, 1.17, 1.28, 1.51, 1.6, 2.59, 3.18], [0.3, 1.13, 1.28, 1.65, 1.93, 2.79, 3.08, 3.22, 3.38, 3.85, 4.6, 4.96], [0.3, 0.55, 0.97, 0.98, 1.33, 1.48, 1.96, 2.99, 3.13, 3.28, 3.44, 3.62], [0.29, 0.76, 1.11, 1.56, 2.01, 2.52, 2.67, 3.04, 3.93, 4.62, 4.86, 5.02, 5.32, 5.49], [0.45, 1.19, 1.46, 2.19, 2.43, 3.0, 3.27, 3.57, 3.81, 4.02, 4.34, 4.74, 4.83], [0.3, 0.56, 0.9, 1.14, 1.34, 2.03, 2.6, 2.99, 3.28, 3.35, 3.54, 3.97, 4.3, 4.46, 4.62], [0.32, 1.1, 1.44, 1.83, 2.59, 2.76, 3.36, 3.55, 4.13, 4.24], [0.3, 0.6, 0.87, 1.06, 1.38, 1.66, 1.91, 2.71, 2.93, 3.94, 4.47, 4.98, 5.06, 5.59, 5.73, 5.87, 6.15], [0.32, 0.55, 0.97, 1.36, 1.58, 2.05, 2.21, 2.64, 2.87, 3.35, 3.45], [0.44, 0.72, 1.21, 1.66, 1.79, 2.98, 3.32, 3.54, 3.87, 4.07], [0.32, 0.85, 0.96, 1.59, 2.19, 2.53, 2.76, 3.12, 3.4, 3.52, 3.79, 3.89], [0.29, 0.64, 0.9, 1.11, 1.46, 1.58, 2.38, 2.75, 2.81, 2.98, 3.19, 3.31, 3.74, 3.82]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),

@@ -15,6 +15,43 @@ tomadas: aprovadas 18/12 (Bruno); 2ª rodada ≤65 s, 12 tomadas
 
 # EP59 — A vaca pede o dobro · ROTEIRO v1
 
+## Falas na escada didática (19/12, Bruno)
+Valem no lugar das falas das fichas abaixo (as cenas não mudam; uma fala por cena, na mesma ordem do `ep59.cfg.js`). Regra: `canal/processo/17-roteiro-profissional.md` seção 2b. Versão anterior: `versoes/ep59-cercado-vaca-antes-escada.md`.
+
+| fala | degrau | texto |
+|---|---|---|
+| 0 | gancho | Cercado pequeno faz a sua vaca crescer oito vezes mais devagar. |
+| 1 | gancho | E vaca menor rende menos carne no abate. |
+| 2 | fácil | Primeiro, o básico: o jogo mede o tamanho do cercado em quadrados, e cada bicho pede um mínimo. |
+| 3 | fácil | Galinha, perua, ovelha e porca pedem quarenta. |
+| 4 | fácil | Abaixo disso, o bicho cresce bem mais devagar. |
+| 5 | médio | E por que isso pesa tanto na vaca? Adulta, ela vai de trezentos e sessenta a novecentos e cinquenta quilos. |
+| 6 | médio | E o bezerro leva cento e oitenta dias pra virar vaca. |
+| 7 | extra | Agora, o detalhe: a vaca pede oitenta quadrados. O dobro dos outros bichos. |
+| 8 | extra | E se tem pressa de carne? A porca dá de cinco a dez leitões por cria. |
+| 9 | extra | Leite de porca? Não. Ordenhar, só vaca e ovelha: o leite da porca é dos leitões. |
+| 10 | fecho | Resumindo: Vaca, oitenta. O resto, quarenta. Mede antes de soltar o bicho. |
+| 11 | fecho | Quantos quadrados tem o seu cercado? Manda pra quem cria vaca no aperto. |
+
+**Voz (ElevenLabs), um parágrafo por degrau:**
+
+[sério] Cercado pequeno faz a sua vaca crescer oito vezes mais devagar.
+E vaca menor rende menos carne no abate.
+
+[calmo] Primeiro, o básico: o jogo mede o tamanho do cercado em quadrados, e cada bicho pede um mínimo.
+Galinha, perua, ovelha e porca pedem quarenta.
+Abaixo disso, o bicho cresce bem mais devagar.
+
+[confiante] E por que isso pesa tanto na vaca? Adulta, ela vai de trezentos e sessenta a novecentos e cinquenta quilos.
+E o bezerro leva cento e oitenta dias pra virar vaca.
+
+Agora, o detalhe: a vaca pede oitenta quadrados. O dobro dos outros bichos.
+[animado] E se tem pressa de carne? A porca dá de cinco a dez leitões por cria.
+Leite de porca? Não. Ordenhar, só vaca e ovelha: o leite da porca é dos leitões.
+
+[firme] Resumindo: Vaca, oitenta. O resto, quarenta. Mede antes de soltar o bicho.
+Quantos quadrados tem o seu cercado? Manda pra quem cria vaca no aperto.
+
 ## Mudanças (18/12, decisões do Bruno pelos números)
 - **Gancho com número:** "oito vezes mais devagar" validado (`anim-cercado-lento`, `info-validada/animais.md`); entra no gancho e na modal A da T0 ("CRESCE ÷8"). A T3 segue "cresce menos" (sem repetir o número).
 - **T10 cortada** (vaca 280 + 70) para ficar na faixa de 51–65 s; T8, T9 e T11 ficam. O fato `anim-vaca-cria` saiu do vídeo.

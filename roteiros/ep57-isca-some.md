@@ -17,6 +17,45 @@ tomadas: aprovadas 18/12 (Bruno)
 
 Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`. v1 (aprovada em 17/12, antes da análise) em `versoes/ep57-isca-some-roteiro-v1.md`. Nada foi montado nem renderizado: a tabela espera o seu ok.
 
+## Falas na escada didática (19/12, Bruno)
+Valem no lugar das falas das fichas abaixo (as cenas não mudam; uma fala por cena, na mesma ordem do `ep57.cfg.js`). Regra: `canal/processo/17-roteiro-profissional.md` seção 2b. Versão anterior: `versoes/ep57-isca-some-antes-escada.md`.
+
+| fala | degrau | texto |
+|---|---|---|
+| 0 | gancho | Sua isca some da armadilha mesmo sem bicho nenhum: no Laço, isso acontece em sete de cada dez dias. |
+| 1 | fácil | Primeiro, o básico: a cada hora sem bicho, o jogo sorteia se a isca some. Então, qual armadilha guarda a isca? |
+| 2 | fácil | A Caixa e a de Gravetos perdem um pouco menos que o Laço. |
+| 3 | fácil | A campeã é a Ratoeira: perde em só um de cada três dias, mas só pega rato e camundongo. |
+| 4 | fácil | Pro coelho, a melhor é a Gaiola, mas ainda perde a isca em mais da metade dos dias. |
+| 5 | médio | Agora, o segundo problema: a isca só funciona fresca, e ela envelhece lá dentro. Isca velha não pega nada. |
+| 6 | médio | Alface e pão duram só três dias. Já Cereal, amendoim e manteiga de amendoim nunca estragam. |
+| 7 | extra | Agora, o detalhe que pega muita gente: coelho e guaxinim recusam essas três. |
+| 8 | extra | Pra eles, a isca que mais dura é a batata: vinte e oito dias. |
+| 9 | extra | Pega um pouco menos bicho que a cenoura, mas dura muito mais. |
+| 10 | extra | E as três que nunca estragam? São a isca do esquilo. |
+| 11 | fecho | Resumindo: Gaiola com batata pro coelho, e manteiga de amendoim pro esquilo. |
+| 12 | fecho | Que isca você usava? Manda pra quem arma Laço com cenoura. |
+
+**Voz (ElevenLabs), um parágrafo por degrau:**
+
+[tenso] Sua isca some da armadilha mesmo sem bicho nenhum: no Laço, isso acontece em sete de cada dez dias.
+
+Primeiro, o básico: a cada hora sem bicho, o jogo sorteia se a isca some. Então, qual armadilha guarda a isca?
+[sério] A Caixa e a de Gravetos perdem um pouco menos que o Laço.
+A campeã é a Ratoeira: perde em só um de cada três dias, mas só pega rato e camundongo.
+Pro coelho, a melhor é a Gaiola, mas ainda perde a isca em mais da metade dos dias.
+
+[curioso] Agora, o segundo problema: a isca só funciona fresca, e ela envelhece lá dentro. Isca velha não pega nada.
+Alface e pão duram só três dias. Já Cereal, amendoim e manteiga de amendoim nunca estragam.
+
+[surpreso] Agora, o detalhe que pega muita gente: coelho e guaxinim recusam essas três.
+Pra eles, a isca que mais dura é a batata: vinte e oito dias.
+Pega um pouco menos bicho que a cenoura, mas dura muito mais.
+E as três que nunca estragam? São a isca do esquilo.
+
+[confiante] Resumindo: Gaiola com batata pro coelho, e manteiga de amendoim pro esquilo.
+Que isca você usava? Manda pra quem arma Laço com cenoura.
+
 ## Mudanças v2 (por quê)
 Base: `canal/analise-metricas-2026-12.md` e os números de retenção de 18/12 (57 Shorts do YouTube). Prioridade nº 1: ninguém sai antes do fim.
 

@@ -21,6 +21,43 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 **Virada (capa):** 60 XP VIROU 15 (selo: SEM BÔNUS DE PESCA) — decisão do Bruno 18/12
 **Regra prática:** pesque longe da beira e, no personagem novo, ponha bônus em Pesca.
 
+## Falas na escada didática (19/12, Bruno)
+Valem no lugar das falas das fichas abaixo (as cenas não mudam; uma fala por cena, na mesma ordem do `ep60.cfg.js`). Regra: `canal/processo/17-roteiro-profissional.md` seção 2b. Versão anterior: `versoes/ep60-peixe-quinze-antes-escada.md`.
+
+| fala | degrau | texto |
+|---|---|---|
+| 0 | gancho | Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze. |
+| 1 | fácil | Primeiro, o básico: na Pesca, a XP vem do tamanho do peixe, dois por centímetro. |
+| 2 | fácil | Pescou lixo? Um só de XP. |
+| 3 | médio | Agora, o que deixa o peixe pequeno. No nível zero, o maior peixe que morde pesa um quilo e quatrocentos. |
+| 4 | médio | E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. |
+| 5 | extra | Mas o que corta os sessenta para quinze é outra coisa, e quase ninguém sabe. |
+| 6 | extra | É o bônus inicial, que vem da profissão e dos traços. Sem bônus de Pesca, toda XP de Pesca vale só um quarto. |
+| 7 | extra | O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes. |
+| 8 | extra | Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais. |
+| 9 | extra | E tem um atalho sem vara: na TV, o canal Life and Living tem dezessete falas que ensinam Pesca. |
+| 10 | fecho | Resumindo: pesque longe da beira e, no personagem novo, ponha bônus em Pesca. |
+| 11 | fecho | Tem bônus em Pesca? Manda pra quem só pesca na beira. |
+
+**Voz (ElevenLabs), um parágrafo por degrau:**
+
+[curioso] Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze.
+
+[calmo] Primeiro, o básico: na Pesca, a XP vem do tamanho do peixe, dois por centímetro.
+Pescou lixo? Um só de XP.
+
+Agora, o que deixa o peixe pequeno. No nível zero, o maior peixe que morde pesa um quilo e quatrocentos.
+E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno.
+
+[sério] Mas o que corta os sessenta para quinze é outra coisa, e quase ninguém sabe.
+É o bônus inicial, que vem da profissão e dos traços. Sem bônus de Pesca, toda XP de Pesca vale só um quarto.
+O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes.
+Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais.
+[animado] E tem um atalho sem vara: na TV, o canal Life and Living tem dezessete falas que ensinam Pesca.
+
+[confiante] Resumindo: pesque longe da beira e, no personagem novo, ponha bônus em Pesca.
+Tem bônus em Pesca? Manda pra quem só pesca na beira.
+
 ## Por que este tema/ângulo
 - **Pesca é pilar** (sistemas de produção da B42). O que funcionou foi **contradição sobre iniciante**: IG "Peixe grande não morde a isca de um iniciante" (EP30) 7,8 mil views, 63 seguidores, 121 compartilhamentos; YT "Pesca para iniciantes" 5 mil, 74% ficaram.
 - O de clima não funcionou: "Chuva + anzol = o peixe morde sempre" (EP49, 15/12) 2,4 mil IG, 2,2 mil YT, 61,8% ficaram, 83 s. Aqui: sem clima, sem chuva, ~59 s.

@@ -201,21 +201,8 @@
       "survivalgame"
     ]
   },
-  "roteiro": "[sério] Cercado pequeno faz a sua vaca crescer oito vezes mais devagar.\nE vaca menor rende menos carne.\n[calmo] O jogo conta o cercado em quadrados. E cada bicho tem um mínimo.\nGalinha, perua, ovelha e porca: quarenta.\nAbaixo disso, cresce menos.\n[confiante] Vaca adulta vai de trezentos e sessenta a novecentos e cinquenta quilos.\nE o bezerro leva cento e oitenta dias pra virar vaca.\nA vaca pede oitenta quadrados. O dobro do resto.\n[animado] Pressa de carne? A porca dá de cinco a dez leitões por cria.\nLeite de porca? Não. Ordenhar, só vaca e ovelha.\n[firme] Vaca, oitenta. O resto, quarenta. Mede antes de soltar.\nQuantos quadrados tem o seu cercado? Manda pra quem cria vaca no aperto.",
-  "pausas": [
-    0.4,
-    0.7,
-    0.4,
-    0.4,
-    0.7,
-    0.4,
-    0.4,
-    0.7,
-    0.4,
-    0.7,
-    0.4,
-    0.5
-  ],
+  "roteiro": "[sério] Cercado pequeno faz a sua vaca crescer oito vezes mais devagar.\nE vaca menor rende menos carne no abate.\n\n[calmo] Primeiro, o básico: o jogo mede o tamanho do cercado em quadrados, e cada bicho pede um mínimo.\nGalinha, perua, ovelha e porca pedem quarenta.\nAbaixo disso, o bicho cresce bem mais devagar.\n\n[confiante] E por que isso pesa tanto na vaca? Adulta, ela vai de trezentos e sessenta a novecentos e cinquenta quilos.\nE o bezerro leva cento e oitenta dias pra virar vaca.\n\nAgora, o detalhe: a vaca pede oitenta quadrados. O dobro dos outros bichos.\n[animado] E se tem pressa de carne? A porca dá de cinco a dez leitões por cria.\nLeite de porca? Não. Ordenhar, só vaca e ovelha: o leite da porca é dos leitões.\n\n[firme] Resumindo: Vaca, oitenta. O resto, quarenta. Mede antes de soltar o bicho.\nQuantos quadrados tem o seu cercado? Manda pra quem cria vaca no aperto.",
+  "pausas": [0.8, 1.0, 0.8, 0.8, 1.2, 0.8, 1.2, 0.8, 0.8, 1.2, 0.8, 0.5],
   "fatos": [
     "anim-cercado-lento",
     "anim-vaca-vida",

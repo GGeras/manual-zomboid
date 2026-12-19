@@ -2,7 +2,7 @@
 ep: 56
 tema: Comida podre: composteira e minhoca
 responsavel: bruno
-status: validado
+status: aprovado
 nicho: Horta e plantio
 build: B42.22
 fatos: [comp-minhoca, cocho-podre, fome-cozida-velha-queimada, fome-podre-chance, cozinha-podre-rende, comp-podre, comp-tempo, comp-retirar, comp-planta, adubo-dose, comp-receita, pesca-minhoca, arm-isca-certa]

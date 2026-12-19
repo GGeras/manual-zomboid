@@ -5,16 +5,16 @@
 const LAB = 'PROJECT ZOMBOID · <b>PESCA</b>';
 const TXT = [
   "Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze.",
-  "Na Pesca, a XP vem do tamanho: dois por centímetro.",
-  "Lixo pescado? Um só.",
-  "No nível zero, o maior peixe que morde pesa um quilo e quatrocentos.",
+  "Primeiro, o básico: na Pesca, a XP vem do tamanho do peixe, dois por centímetro.",
+  "Pescou lixo? Um só de XP.",
+  "Agora, o que deixa o peixe pequeno. No nível zero, o maior peixe que morde pesa um quilo e quatrocentos.",
   "E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno.",
-  "Mas o que corta os sessenta para quinze é outra coisa.",
-  "Sem bônus de Pesca na criação do personagem, toda XP de Pesca vale só um quarto.",
+  "Mas o que corta os sessenta para quinze é outra coisa, e quase ninguém sabe.",
+  "É o bônus inicial, que vem da profissão e dos traços. Sem bônus de Pesca, toda XP de Pesca vale só um quarto.",
   "O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes.",
   "Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais.",
-  "Atalho sem vara: na TV, o Life and Living tem dezessete falas que ensinam Pesca.",
-  "Pesque longe da beira e ponha bônus em Pesca na criação.",
+  "E tem um atalho sem vara: na TV, o canal Life and Living tem dezessete falas que ensinam Pesca.",
+  "Resumindo: pesque longe da beira e, no personagem novo, ponha bônus em Pesca.",
   "Tem bônus em Pesca? Manda pra quem só pesca na beira.",
 ];
 window.TXT = TXT;
@@ -23,7 +23,7 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 30,
-  pausas: [.7, .4, .4, .4, .7, .4, .4, .4, .7, .7, .4, .5],
+  pausas: [1.0, 0.8, 1.2, 0.8, 1.2, 0.8, 0.8, 0.8, 0.8, 1.2, 0.8, 0.5],
   T: [0.0, 5.87, 9.76, 12.55, 17.04, 23.65, 27.21, 33.73, 40.83, 45.95, 52.55, 56.85], END: 61.01,   // provisório: o previa.bat refaz com a voz
   PAL: [[0.35, 0.73, 1.09, 1.42, 2.1, 2.23, 2.52, 2.63, 2.92, 3.24, 4.33, 4.64], [0.29, 0.6, 0.94, 1.13, 1.2, 1.34, 1.67, 2.19, 2.34, 2.56], [0.66, 1.06, 1.93, 2.12], [0.31, 0.53, 0.94, 1.24, 1.34, 1.5, 1.99, 2.08, 2.45, 2.66, 2.91, 3.26, 3.4], [0.44, 0.63, 0.72, 0.9, 1.23, 1.5, 1.67, 2.5, 3.09, 3.37, 3.85, 4.37, 4.51, 4.73, 5.14, 5.41], [0.44, 0.82, 0.97, 1.17, 1.42, 1.53, 2.03, 2.36, 2.64, 2.75, 3.08], [0.28, 0.59, 1.44, 1.64, 1.95, 2.03, 2.56, 2.7, 3.57, 3.82, 4.22, 4.65, 4.98, 5.32, 5.47, 5.66], [0.29, 0.44, 0.8, 1.13, 1.53, 2.13, 2.45, 2.65, 2.91, 3.42, 3.69, 4.38, 4.61, 5.1, 5.34, 6.06, 6.29], [0.34, 0.56, 0.67, 0.85, 1.09, 1.47, 1.77, 2.07, 2.42, 2.62, 2.7, 3.62, 4.02, 4.25], [0.34, 1.02, 1.14, 1.8, 1.98, 2.19, 2.29, 2.6, 2.77, 3.02, 3.24, 4.01, 4.39, 4.62, 5.63], [0.28, 0.64, 0.98, 1.19, 1.83, 2.05, 2.34, 2.76, 2.94, 3.28, 3.47], [0.3, 0.47, 0.86, 0.97, 1.82, 2.25, 2.44, 2.46, 2.7, 3.12, 3.2]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),

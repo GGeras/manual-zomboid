@@ -26,6 +26,43 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 
 **Curva de retenção** (tempos estimados, com a abertura de 2 s e pausas de 0,5 s dentro do bloco e 0,8 s entre blocos): 0,0 abertura · **2,0 gancho** (perda: bônus zero) · 6,3 a perda dita em XP · **11,3 laço aberto** ("ponto exato, não é a metade") · 16,3 o custo (220 páginas, 7 h 20) · 21,7 alívio (página salva) · 27,1 nova trava (escuro) · **32,8 re-gancho no meio** ("Agora o ponto") · 40,6 o porquê (abaixo de um, ignora) · **46,0 virada: o laço fecha** (40%) · 50,7 2ª surpresa (Vol. IV e V: 10%) · 55,3 regra prática · 60,3 pergunta + envio · **65,2 fim seco**.
 
+## Falas na escada didática (19/12, Bruno)
+Valem no lugar das falas das fichas abaixo (as cenas não mudam; uma fala por cena, na mesma ordem do `ep58.cfg.js`). Regra: `canal/processo/17-roteiro-profissional.md` seção 2b. Versão anterior: `versoes/ep58-livro-metade-antes-escada.md`.
+
+| fala | degrau | texto |
+|---|---|---|
+| 0 | gancho | Leu trinta por cento do livro de Carpintaria? O bônus é zero. |
+| 1 | gancho | Martelando, sua XP sai igual à de quem nunca abriu o livro. |
+| 2 | fácil | Primeiro, o básico: o livro não dá nível, ele multiplica a XP que você ganha praticando. E esse bônus só liga num ponto exato, que não é a metade. |
+| 3 | fácil | Pra ler o volume um inteiro, são duzentas e vinte páginas: sete horas e vinte de jogo. |
+| 4 | fácil | Cansou no meio? Pode parar: as páginas lidas ficam salvas, até se você pegar outra cópia do livro. |
+| 5 | fácil | E precisa de luz: no escuro, o jogo trava com "Muito escuro para ler." Uma Lanterna acesa na mão resolve. |
+| 6 | médio | Agora, como o bônus é calculado. Lido inteiro, o volume um triplica a XP. |
+| 7 | médio | Cada dez por cento lido vale um décimo disso. Com trinta, o bônus fica abaixo de um, e abaixo de um o jogo ignora. |
+| 8 | extra | Então o detalhe é este: no volume um, o bônus só liga em quarenta por cento. |
+| 9 | extra | Nos volumes mais altos é mais fácil: no quatro e no cinco, dez por cento já liga. |
+| 10 | fecho | Resumindo: no volume um, passe dos quarenta antes de pegar no martelo. |
+| 11 | fecho | Lê tudo antes ou sai martelando? Manda pra quem largou o livro no começo. |
+
+**Voz (ElevenLabs), um parágrafo por degrau:**
+
+[curioso] Leu trinta por cento do livro de Carpintaria? O bônus é zero.
+[sério] Martelando, sua XP sai igual à de quem nunca abriu o livro.
+
+[calmo] Primeiro, o básico: o livro não dá nível, ele multiplica a XP que você ganha praticando. E esse bônus só liga num ponto exato, que não é a metade.
+Pra ler o volume um inteiro, são duzentas e vinte páginas: sete horas e vinte de jogo.
+Cansou no meio? Pode parar: as páginas lidas ficam salvas, até se você pegar outra cópia do livro.
+E precisa de luz: no escuro, o jogo trava com "Muito escuro para ler." Uma Lanterna acesa na mão resolve.
+
+[sério] Agora, como o bônus é calculado. Lido inteiro, o volume um triplica a XP.
+Cada dez por cento lido vale um décimo disso. Com trinta, o bônus fica abaixo de um, e abaixo de um o jogo ignora.
+
+[confiante] Então o detalhe é este: no volume um, o bônus só liga em quarenta por cento.
+Nos volumes mais altos é mais fácil: no quatro e no cinco, dez por cento já liga.
+
+[confiante] Resumindo: no volume um, passe dos quarenta antes de pegar no martelo.
+Lê tudo antes ou sai martelando? Manda pra quem largou o livro no começo.
+
 ## Mudanças v2 (por quê)
 | tomada | o que mudou | número que justifica |
 |---|---|---|

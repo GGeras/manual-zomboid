@@ -110,20 +110,7 @@
    -16
   ]
  ],
- "pausas": [
-  0.7,
-  0.4,
-  0.4,
-  0.4,
-  0.7,
-  0.4,
-  0.4,
-  0.4,
-  0.7,
-  0.7,
-  0.4,
-  0.5
- ],
+ "pausas": [1.0, 0.8, 1.2, 0.8, 1.2, 0.8, 0.8, 0.8, 0.8, 1.2, 0.8, 0.5],
  "_pausas": "silêncio depois de cada fala: 0,4 s dentro do bloco, 0,7 s entre blocos (corte para ≤65 s, 18/12). Sem som de TV no catálogo (T9 fica sem).",
  "fatos": [
   "xp-pesca",
@@ -133,7 +120,7 @@
   "xp-life-and-living",
   "xp-midia"
  ],
- "roteiro": "[curioso] Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze.\n\n[calmo] Na Pesca, a XP vem do tamanho: dois por centímetro.\nLixo pescado? Um só.\nNo nível zero, o maior peixe que morde pesa um quilo e quatrocentos.\nE com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno.\n\n[sério] Mas o que corta os sessenta para quinze é outra coisa.\nSem bônus de Pesca na criação do personagem, toda XP de Pesca vale só um quarto.\nO nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes.\nCom um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais.\n\n[animado] Atalho sem vara: na TV, o Life and Living tem dezessete falas que ensinam Pesca.\n\n[confiante] Pesque longe da beira e ponha bônus em Pesca na criação.\nTem bônus em Pesca? Manda pra quem só pesca na beira.",
+ "roteiro": "[curioso] Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze.\n\n[calmo] Primeiro, o básico: na Pesca, a XP vem do tamanho do peixe, dois por centímetro.\nPescou lixo? Um só de XP.\n\nAgora, o que deixa o peixe pequeno. No nível zero, o maior peixe que morde pesa um quilo e quatrocentos.\nE com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno.\n\n[sério] Mas o que corta os sessenta para quinze é outra coisa, e quase ninguém sabe.\nÉ o bônus inicial, que vem da profissão e dos traços. Sem bônus de Pesca, toda XP de Pesca vale só um quarto.\nO nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes.\nCom um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais.\n[animado] E tem um atalho sem vara: na TV, o canal Life and Living tem dezessete falas que ensinam Pesca.\n\n[confiante] Resumindo: pesque longe da beira e, no personagem novo, ponha bônus em Pesca.\nTem bônus em Pesca? Manda pra quem só pesca na beira.",
  "capa": {
   "t": 3.5,
   "zoom": 1.15,
