@@ -1,7 +1,7 @@
 // EP 58 — 30% lido é nada — cenas 3D (prévia da v2, 18/12). Roteiro: roteiros/ep58-livro-metade.md (decupagem T0–T12).
 // Lugar: casaDentro (nicho "Interior da casa") com os 4 cantos do roteiro: (1) sala com a poltrona de leitura, a estante cheia e a janela
 // com tábuas; (2) mesa de estudo na sala (mesa e cadeira do jogo); (3) oficina no cômodo ao lado (bancada 3D, tábuas, pregos, lampião);
-// (4) varanda da porta lateral com a van-biblioteca do jogo na chuva. Luz: mapa de luz do jogo (luzmapa.js) + vela, lampião e lanterna (luz.js).
+// (4) varanda da porta lateral com a van-biblioteca do jogo na chuva. Luz: mapa de luz do jogo (luzmapa.js) + vela e lampião (luz.js; na T5 o lampião aceso na mão).
 // Personagem com roupa de casa do jogo (roteiro R4): Shirt_Lumberjack, Trousers_Denim, Shoes_Brown, Glasses_Reading (+ Jacket_PaddedDOWN na chuva). 19/12: suéter → flanela (furos da malha)
 import { THREE, PZ, pose, S, Z, light, scene, U, cam, prop } from './engine.js';
 import { run } from './ep3d.js';
@@ -78,7 +78,7 @@ C.chao([PISO.asfalto[0]], -7, 5, -2, 7, { y: .02 });
 
 // ---------- itens do jogo (malha + textura do jogo), assentados pela base ----------
 const OBJ = {}; window.__E58.OBJ = OBJ;
-let H = null, H2 = null, LIVRO = null, LIVRO2 = null, MART = null, LANT = null, VAN = null, RATO = null, GUAX = null;
+let H = null, H2 = null, LIVRO = null, LIVRO2 = null, MART = null, LAMPM = null, VAN = null, RATO = null, GUAX = null;
 const cx = new THREE.Box3(), v3 = new THREE.Vector3();
 const medida = (g, lado) => { cx.setFromObject(g).getSize(v3); g.scale.multiplyScalar(lado / Math.max(v3.x, v3.y, v3.z, .001)); };
 window.__TILES.push((async () => {
@@ -97,7 +97,7 @@ window.__TILES.push((async () => {
     poe('ancinho', 'rake', -1.9, 0, 9.4, 1.3, .3, true); poe('enxada', 'gardenhoe', -2.3, 0, 10.4, 1.2, -.2, true); poe('baldeJ', 'bucket_ground', -1.6, 0, 11.1, .34); }
   // canto 1: vela na estante baixa, lampião no chão ao lado da poltrona, livros em fila na estante baixa (T10)
   poe('vela', 'candleground', 2.33, topo(EST19), -.22, .14, 0, false, true);   // 19/12: vela acesa em pé (deitada não faz sentido)   // autorrevisão 18/12: dentro do tampo medido da estante 3D (i 1,6–2,4 · j −0,38 a −0,06)
-  poe('lampSala', 'lantern_hurricane', .95, .03, 1.25, .32);   // autorrevisão 18/12: no tapete (3 cm), não a 4,5 cm
+  poe('lampSala', 'lantern_hurricane', .95, .03, 1.25, .32); if (OBJ.lampSala) OBJ.lampSala.userData.p0 = OBJ.lampSala.position.clone();   // autorrevisão 18/12: no tapete (3 cm), não a 4,5 cm
   // autorrevisão 18/12 (T10 da v2): os 5 volumes EM PÉ, em fila na estante baixa (deitados um sobre o outro liam como um livro só)
   [0, 1, 2, 3, 4].forEach(k => poe('vol' + k, 'bookfancyclosed', 2.07 + k * .05, topo(EST19), -.22, .2, 0, false, true));
   // canto 2: vela e despertador na mesa de estudo
@@ -130,11 +130,16 @@ window.__TILES.push((async () => {
   const livro = () => { const G = new THREE.Group(), me = PZ.propMesh('w_bookhand', PZ.hasTex?.('bookbrown') ? 'bookbrown' : 'bookred'); me.material.side = THREE.DoubleSide;
     me.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(.0177, .0107, .0062), new THREE.Quaternion().setFromEuler(new THREE.Euler(...[-11.7984, 87.0744, -81.8605].map(d => d * Math.PI / 180), 'XYZ')), new THREE.Vector3(1, 1, 1)));
     G.add(me); return G; };
-  LIVRO = PZ.attach(H, 'Bip01_Prop2', livro()); LIVRO2 = PZ.attach(H2, 'Bip01_Prop2', livro());
+  LIVRO = PZ.attach(H, 'Bip01_Prop2', livro()); LIVRO2 = PZ.attach(H2, 'Bip01_Prop2', livro()); Object.assign(window.__E58, { H, H2 });
   MART = PZ.attach(H, 'Bip01_Prop1', PZ.propMesh('w_hammer', 'hammer'));
-  // 19/12 (Bruno: "lanterna muito ruim na mão"): como o jogo, model HandTorchOn = malha HandTorch + textura HandTorchON, no Prop1, no tamanho real (~26 cm: a malha crua × 1,94 do osso dava 59 cm), apontando para a frente; a luz sai 0,65 m à frente (o cone não acende ele inteiro)
-  try { const tx = PZ.hasTex?.('handtorchon') ? 'handtorchon' : (PZ.MODELS.mesh.handtorch || {}).tex || 'handtorch', me = PZ.propMesh('handtorch', tx); me.scale.setScalar(.26 / .306 / 1.94); const g = new THREE.Group(); g.add(me); g.rotation.set(window.__TROT ?? -Math.PI / 2, 0, 0); LANT = PZ.attach(H, 'Bip01_Prop1', g); window.__E58.H = H; } catch (e) { console.warn('EP58 lanterna', e.message); }
-  [LIVRO, LIVRO2, MART, LANT].forEach(o => { if (o) o.visible = false; });
+  // 19/12 (Bruno, 43 s: "a lanterna fica bugada na mão" → "use um lampião como referência"): como o jogo, model Lantern_Hurricane_HandleUp
+  // (apagado) e Lantern_Hurricane_HandleUpOn (aceso: a mesma malha com a textura _LIT), na mão direita; pendura pela alça (penduraLamp).
+  // No osso da mão (o Prop1 do jogo fica a 55 cm da mão com o braço parado): a alça (topo da malha, 11 cm) no punho fechado, 7 cm abaixo do pulso
+  try { const lp = n => { const g = new THREE.Group(), me = PZ.propMesh(n, n); me.position.y = -.112 - .07 / 1.858; g.add(me); return PZ.attach(H, 'Bip01_R_Hand', g); };
+    LAMPM = { off: lp('lantern_hurricane_handleup'), on: lp('lantern_hurricane_handleupon') };
+    // aceso: o vidro da textura _LIT brilha sozinho (a chama não depende da luz que ela mesma faz)
+    LAMPM.on.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.emissive.set('#ffc27a'); o.material.emissiveIntensity = .95; } }); } catch (e) { console.warn('EP58 lampião', e.message); }
+  [LIVRO, LIVRO2, MART, LAMPM && LAMPM.off, LAMPM && LAMPM.on].forEach(o => { if (o) o.visible = false; });
   await PZ.loadVeiculos(['stepvan-stepvan_library_1']); VAN = PZ.vehicle('stepvan-stepvan_library_1'); scene.add(VAN); sombras(VAN); VAN.visible = false;
   RATO = PZ.animalPZ('A_mouse', 1.94); prop(RATO); sombras(RATO); RATO.visible = false; GUAX = PZ.animalPZ('A_raccoon', 1.94); prop(GUAX); GUAX.visible = false;
   C.G.updateMatrixWorld(true); [C.G, H.g, H2.g, VAN, RATO, GUAX, ...Object.values(OBJ)].forEach(o => o && umaLuz(o));
@@ -142,8 +147,8 @@ window.__TILES.push((async () => {
 
 // ---------- luz: uma grade do jogo para a casa inteira + as fontes do roteiro ----------
 const LM = luzMapa(C, { i0: -9, j0: -3, i1: 11, j1: 14, ambiente: 'noite' });
-const L_VELA = luz('Base.CandleLit', { mapa: LM }), L_VELA2 = luz('Base.CandleLit', { mapa: LM }), L_LAMP = luz('Base.Lantern_HurricaneLit', { mapa: LM }), L_TOCHA = luz('Base.HandTorch', { mapa: LM, cor: [1, .74, .44], brilho: 1.25, curva: 2.4, abertura: 0 });   // 19/12 (Bruno, 39 s): luz quente e calma como a do lampião (mesma queda, sem o cone duro: a grade de luz é por ladrilho)
-const FONTES = [L_VELA, L_VELA2, L_LAMP, L_TOCHA]; window.__LM = LM;
+const L_VELA = luz('Base.CandleLit', { mapa: LM }), L_VELA2 = luz('Base.CandleLit', { mapa: LM }), L_LAMP = luz('Base.Lantern_HurricaneLit', { mapa: LM }), L_MAO = luz('Base.Lantern_HurricaneLit', { mapa: LM, cor: [1, .7, .38], brilho: .45, curva: 1.4, raio: 7 });   // 19/12 (Bruno, 43 s): lampião aceso na mão, luz amarela/laranja fraca e ampla: um terço da força do lampião do chão (.45), queda suave e longa (curva 1,4, raio 7): mais forte só perto dele
+const FONTES = [L_VELA, L_VELA2, L_LAMP, L_MAO]; window.__LM = LM;
 const P = (i, j) => K(i, j);
 
 // ---------- pontos (coordenadas do cenário) ----------
@@ -160,17 +165,33 @@ const na = (k, frag, len) => { const E = window.EP, t = window.TXT[k], i = t.ind
 let quem = null;
 const ator = (h, p, ry, clip, o = {}) => { [H, H2].forEach(x => { if (x) x.g.visible = x === h; }); S.g.visible = false; quem = h;
   pose(h, { x: p.x, z: p.z, ry, clip }); PZ.apoiar(h, o.base || 0); if (h.shadow) h.shadow.visible = !o.sentado;
-  if (LIVRO) { LIVRO.visible = h === H && !!o.livro; LIVRO2.visible = h === H2 && !!o.livro; } if (MART) MART.visible = !!o.martelo; if (LANT) LANT.visible = !!o.lanterna; };
+  if (LIVRO) { LIVRO.visible = h === H && !!o.livro; LIVRO2.visible = h === H2 && !!o.livro; } if (MART) MART.visible = !!o.martelo; if (LAMPM) { LAMPM.off.visible = o.lamp === 'off'; LAMPM.on.visible = o.lamp === 'on'; } };
+// lampião pendurado pela alça: o peso deixa ele em pé (só o rumo do corpo), qualquer que seja o giro da mão
+const _qp = new THREE.Quaternion(), _qy = new THREE.Quaternion(), _Yx = new THREE.Vector3(0, 1, 0), _pl = new THREE.Vector3();
+const penduraLamp = h => { if (!LAMPM) return null; h.g.updateMatrixWorld(true); _qy.setFromAxisAngle(_Yx, h.g.rotation.y);
+  [LAMPM.off, LAMPM.on].forEach(o => { o.parent.getWorldQuaternion(_qp); o.quaternion.copy(_qp.invert().multiply(_qy)); o.updateMatrixWorld(true); });
+  (LAMPM.on.visible ? LAMPM.on : LAMPM.off).getWorldPosition(_pl); return { x: _pl.x, z: _pl.z }; };
 // gestos de pé: [[quadro, clipe]] por mistura (7 quadros entrando, 9 saindo) sobre o parado; o.ler = lendo de pé entre os gestos
 const giro2 = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * sm(clamp(k));
 const gesto = (lf, f, gestos, baseClip = 's_idle') => { let m;
   gestos.forEach(([t0, nome], i) => { const n = PZ.clipLen(nome), prox = gestos[i + 1] ? gestos[i + 1][0] + 4 : 1e9, fim = Math.min(t0 + n / .8, prox);
     if (lf < t0 || lf >= fim) return; const t = (lf - t0) * .8; m = [nome, Math.min(t, n - 1), false, sm(clamp(Math.min((lf - t0) / 7, (fim - lf) / 9))), 0]; });
+  // 19/12 (revisão total): base de leitura toca devagar e com a mesma calma da poltrona, que sai 8 quadros antes do gesto
+  if (baseClip === 's_read') { if (!m) { const perto = gestos.reduce((d, [t0, nome]) => { const fim = t0 + PZ.clipLen(nome) / .8; return Math.min(d, lf < t0 ? t0 - lf : lf >= fim ? lf - fim : 0); }, 1e9);
+    m = ['s_read', LER_Q, true, CALMA * sm(clamp(perto / 8)), 0]; } return ['s_read', f * LER_V, true, undefined, m]; }
   return [baseClip, f * .8, true, undefined, m]; };
 // sentado lendo (Bob_SatChair + Bob_IdleReadBook no tronco, como o jogo mistura); gesto sentado = o tronco troca para o emote do jogo
-const sentado = (lf, f, gestos = []) => { let up = ['s_read', f * .3, true];
-  gestos.forEach(([t0, nome, t1]) => { const n = PZ.clipLen(nome); if (lf >= t0 && lf < (t1 ?? t0 + n / .8)) up = [nome, Math.min((lf - t0) * .8, n - 1), false]; });
-  return ['s_satchair', f * .8, true, up]; };
+// 19/12 (Bruno: "a animação de ler sentado movimenta demais o personagem"): a leitura toca mais devagar (0,3 → 0,2) e com metade da amplitude
+// (mistura de 50% com um quadro parado do próprio clipe); o gesto entra e sai por mistura (7 quadros entrando, 9 saindo) em vez de trocar seco,
+// e a calma sai 8 quadros antes do gesto (sem tranco na troca)
+const CALMA = .5, LER_V = .2, LER_Q = 30;
+const sentado = (lf, f, gestos = [], desde = -1e9) => { let mix = null, perto = Math.max(0, lf - desde - 10);   // desde: quadro em que a leitura começa (a calma entra depois de 10 quadros)
+  gestos.forEach(([t0, nome, t1]) => { const n = PZ.clipLen(nome), fim = t1 ?? t0 + n / .8; perto = Math.min(perto, lf < t0 ? t0 - lf : lf >= fim ? lf - fim : 0);
+    if (lf >= t0 && lf < fim) mix = ['s_satchair', f * .4, true, sm(clamp(Math.min((lf - t0) / 7, (fim - lf) / 9))), 0, undefined, [nome, Math.min((lf - t0) * .8, n - 1), false]]; });
+  if (!mix) mix = ['s_satchair', 0, true, CALMA * sm(clamp(perto / 8)), 0, undefined, ['s_read', LER_Q, true]];
+  return ['s_satchair', f * .4, true, ['s_read', f * LER_V, true], mix]; };
+// chegada de uma caminhada: quadro em que ele para (para a troca andar → parado sair por mistura)
+const chega = (t0, pts) => t0 + pts.slice(1).reduce((d, q, i) => d + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0) / VEL.s_walk * 30;
 const anda = (lf, t0, pts, h = H) => { const q = rota(pts, Math.max(0, lf - t0) / 30, VEL.s_walk); return { p: { x: q.x, z: q.z }, ry: q.ry, fim: q.fim || lf < t0 }; };
 
 // ---------- bichos ----------
@@ -189,6 +210,7 @@ const entre = (a, b, k = .5) => ({ x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) })
 const JANELA_N = K(2.6, -.6), CHUVA_N = K(3, -7.8), JANELA_SALA = entre(SEAT, K(-.5, 3), .5), CHUVA_W = K(-8.8, 2.5);   // ângulo 18/12: a janela W (com tábuas) fica logo atrás da poltrona   // T0: a janela com tábuas da sala vista do alto, com a chuva caindo lá fora
 const CASA_ALTO = K(3, 4.5), SALA = K(1.4, 2.2), MESA_V = entre(CADEIRA, K(5, 6), .45), OFICINA = K(3.4, 10.6), FORA = K(-2.6, 6.3);
 const SETA = setaObjeto();
+const lampVolta = () => { const o = OBJ.lampSala; if (o && o.userData.p0) { o.position.copy(o.userData.p0); o.rotation.y = 0; } };
 
 // ---------- estado de cada tomada ----------
 const mostra = (...ns) => Object.entries(OBJ).forEach(([n, g]) => { g.visible = ns.includes(n) || /^(vol|of_|tufo|flor|pedra)/.test(n) || /^(ancinho|enxada|baldeJ)$/.test(n) || n === 'vela' || n === 'lampSala' || n === 'velaMesa' || n === 'relogio' || n === 'lampBanc' || n === 'tabua' || n === 'pregos'; });
@@ -202,7 +224,7 @@ pocas(C, [[-2.5, 5.2, 1.2, .8], [-4.2, 7.9, 1.4, .9], [-1.6, 8.2, .9, .6], [-5.6
 const TOMADAS = [
   // T0 gancho: noite de chuva, 21 h; lendo na poltrona → fecha o livro e dá de ombros em "zero". Câmera: a casa do alto → fecha no livro
   (lf, f, len, c) => { const w = x => na(0, x, len); amb(0); mostra(); acende(f, [[L_VELA, pVela()], [L_LAMP, pLampSala()]]);
-    ator(H, SEAT, RY_POLT, sentado(lf, f, [[w('zero') - 6, 's_emoteshrug']]), { livro: lf < w('zero') - 6, sentado: true });
+    ator(H, SEAT, RY_POLT, sentado(lf, f, [[w('zero') - 6, 's_emoteshrug']]), { livro: lf < w('zero') - 2, sentado: true });
     rain(CHUVA_W.x, CHUVA_W.z, f, 1);   // chove lá fora, a oeste da janela atrás da poltrona (o quadrado da chuva para antes da parede W: não cai dentro da sala)
     voo(c, lf, [[0, JANELA_SALA, 5.6, 1], [50, JANELA_SALA, 5.2, 1],   // ângulo 18/12: a janela molhada E ele lendo na poltrona já no 1º quadro (antes ele só entrava no último segundo)
        [len - 20, entre(SEAT, FRONT, .5), 4.2, 1], [len, entre(SEAT, FRONT, .5), 3.8, 1]]); },
@@ -232,22 +254,38 @@ const TOMADAS = [
   // só então sai (poças ficam, sem anéis)
   (lf, f, len, c) => { const kc = 1 - sm(lf / 45), SAI = 34; amb(0); clima(kc > .02 ? 'chuva' : '', .45 * kc); chuva = kc; mostra(); porta(true); cortaW(true); VAN.visible = true; VAN.position.set(VANP.x, 0, VANP.z); VAN.rotation.y = Math.PI / 2;
     if (VAN.userData.lm) VAN.userData.lm.emissiveIntensity = 1.2;
-    const a = anda(lf, SAI, [[PORTA.x, PORTA.z], [VAN_LADO.x, VAN_LADO.z]], H2), lendo = a.fim && lf > SAI + 8, saindo = lf >= SAI;
-    ator(H2, a.p, lendo ? Math.PI * .35 : a.ry, lendo ? ['s_read', f * .3, true] : saindo ? ['s_walk', (lf - SAI) * .8, true, undefined, lf < SAI + 8 ? ['s_idle', f * .8, true, 1 - sm((lf - SAI) / 8), 0] : undefined] : ['s_idle', f * .8, true], { livro: lendo });
+    const RT = [[PORTA.x, PORTA.z], [VAN_LADO.x, VAN_LADO.z]], a = anda(lf, SAI, RT, H2), tc = chega(SAI, RT), lendo = lf >= tc, saindo = lf >= SAI;
+    // 19/12 (revisão total): na chegada o andar sai por mistura (9 quadros) e ele gira para a van em 14 quadros; o livro abre com a leitura já entrando
+    const ry4 = lendo ? giro2(a.ry, Math.PI * .35, (lf - tc) / 14) : a.ry;
+    ator(H2, a.p, ry4, lendo ? ['s_read', f * LER_V, true, undefined, lf < tc + 9 ? ['s_walk', (lf - SAI) * .8, true, 1 - sm((lf - tc) / 9), 0] : ['s_read', LER_Q, true, CALMA * sm((lf - tc - 9) / 10), 0]]
+      : saindo ? ['s_walk', (lf - SAI) * .8, true, undefined, lf < SAI + 8 ? ['s_idle', f * .8, true, 1 - sm((lf - SAI) / 8), 0] : undefined] : ['s_idle', f * .8, true], { livro: lendo && lf >= tc + 4 });
     bicho(GUAX, K(-4.3, 5.4), .6, 'raccoon_idle', f * .8);
     acende(f, [[L_LAMP, P(-3.6, 6.9)]]); rain(FORA.x, FORA.z, f, kc); chuvaChao(f, kc);
     voo(c, lf, [[0, entre(PORTA, VANP, .3), 8], [45, entre(PORTA, VANP, .35), 7.5], [len, entre(VAN_LADO, VANP, .25), 5.2, 1]]); },   // ângulo 18/12: ele saindo da porta e a van no mesmo quadro desde o 1º segundo
-  // T5 23 h na sala: a vela apaga (corte com motivo), só o azul da chuva; "não sei" em pé junto da poltrona; acende a lanterna e lê
-  (lf, f, len, c) => { const w = x => na(5, x, len), apaga = 6, acendeT = w('Lanterna'); amb(0); mostra(); OBJ.vela && (OBJ.vela.visible = true);
-    const kV = 1 - clamp((lf - apaga) / 8), on = lf >= acendeT;
-    const p = K(1.05, 2.15), ry = on ? giro2(Math.PI / 4, Math.PI / 2, (lf - acendeT) / 26) : Math.PI / 4, le = on && lf >= acendeT + 10;   // 19/12: acende, vira de lado e lê com a lanterna no livro
-    // 19/12 (Bruno, 45 s: "iluminação completamente bugada"): a lanterna saía da frente da poltrona apontando para trás dele (a sala inteira acendia).
-    // Agora sai da mão dele e aponta para onde ele olha (cone do jogo), um pouco à frente do corpo
-    // 19/12 (Bruno, 39 s): sai da mão (30 cm à frente), acende em 0,5 s e balança de leve com a mão: a luz e as sombras do cômodo mudam devagar
-    const bal = .04 * Math.sin(lf * .07) + .025 * Math.sin(lf * .031 + 1.3), ra = ry + bal;
-    acende(f, [[L_VELA, pVela(), kV], [L_TOCHA, { x: p.x + Math.sin(ra) * .3, z: p.z + Math.cos(ra) * .3 }, on ? sm((lf - acendeT) / 15) : 0, ra]]);
-    ator(H, p, ry, le ? ['s_read', f * .3, true, undefined, lf < acendeT + 14 ? ['s_idleflashlight', f * .8, true, 1 - sm((lf - acendeT - 6) / 8), 0] : undefined] : on ? ['s_idleflashlight', f * .8, true] : gesto(lf, f, [[apaga + 14, 's_emoteundecided']]), { lanterna: on, livro: le });
-    voo(c, lf, [[0, entre(p, SEAT, .4), 5.2, 1], [len, entre(p, SEAT, .3), 4.6, 1]]); },
+  // T5 23 h na sala: lendo em pé à luz da vela, ela apaga (corte de luz com motivo), só o azul da chuva; "não sei" com a mão livre (o livro fica na outra);
+  // agacha e pega o Lampião do chão; acende na palavra e volta a ler com ele na mão
+  // 19/12 (Bruno, 43 s: "a lanterna fica bugada na mão e o ambiente fica iluminado como lâmpada... use um lampião como referência, luz amarela/alaranjada
+  // saindo do lampião ligado, não forte, ampla e suave, decaindo conforme a distância"): a lanterna sai; o Lampião do jogo (malha e textura acesa) na mão
+  // direita, pendurado pela alça; a luz sai DELE (posição medida a cada quadro), acende em 0,6 s e balança com o braço
+  (lf, f, len, c) => { const w = x => na(5, x, len), apaga = 6, acendeT = w('Lampião'), LL = PZ.clipLen('s_lootlow') / .8;
+    const p = K(1.05, 2.15), ry = Math.PI / 4 + .3, chao = { x: p.x + Math.sin(ry) * .5, z: p.z + Math.cos(ry) * .5 };   // o lampião no chão, à frente dele (a câmera vê a mão pegar)
+    // pega o lampião do chão logo depois do "não sei" e acende já com ele na mão, subindo (na palavra "aceso" ou logo depois de pegar)
+    const pega = Math.max(apaga + 20 + PZ.clipLen('s_emoteundecided') / .8 - 4, w('Lampião') - Math.round(LL * .48) - 6), pegouT = pega + LL * .48, pegou = lf >= pegouT;
+    const acesoT = Math.max(pegouT + 10, w('aceso')), aceso = lf >= acesoT; window.__E58.t5 = { pega, pegouT, acesoT };
+    amb(.06);   // a sala no escuro: só o azul da chuva, mas ele ainda se lê (o assunto não some no fundo) mostra(); OBJ.vela && (OBJ.vela.visible = true);
+    if (OBJ.lampSala) { OBJ.lampSala.position.x = chao.x - C.G.position.x; OBJ.lampSala.position.z = chao.z - C.G.position.z; OBJ.lampSala.rotation.y = ry; OBJ.lampSala.visible = !pegou; }
+    const kV = 1 - clamp((lf - apaga) / 8);
+    // "não sei" (s_emoteundecided) só na cabeça e no braço direito: o esquerdo segue com o livro
+    const g0 = apaga + 20, gn = PZ.clipLen('s_emoteundecided') / .8, kg = lf - g0;
+    // depois de pegar: o braço direito segura o lampião à frente, ao lado do livro (o braço da luz de mão do jogo, s_idleflashlight); o esquerdo lê
+    const kb = pegou ? sm(clamp((lf - (pega + LL * .8)) / 10)) : 0;
+    H.camadaUp = kg >= 0 && kg < gn ? ['s_emoteundecided', kg * .8, false, sm(clamp(Math.min(kg / 7, (gn - kg) / 9))), /Neck|Head|R_(Clavicle|UpperArm|Forearm|Hand|Finger)/]
+      : kb > 0 ? ['s_idleflashlight', f * .3, true, kb, /R_(Clavicle|UpperArm|Forearm|Hand|Finger)/] : null;
+    ator(H, p, ry, gesto(lf, f, [[pega, 's_lootlow']], 's_read'), { livro: true, lamp: pegou ? (aceso ? 'on' : 'off') : null });
+    // a leitura em pé fica calma (a mesma da poltrona) fora do gesto de pegar
+    const lm = penduraLamp(H), kL = aceso ? sm((lf - acesoT) / 18) : 0;
+    acende(f, [[L_VELA, pVela(), kV], ...(lm ? [[L_MAO, lm, kL]] : [])]);
+    voo(c, lf, [[0, entre(p, SEAT, .3), 4.6, 1], [len, entre(p, chao, .3), 4.2, 1]]); },
   // T6 manhã (corte, 9 h): oficina clara; martela. Câmera: aberto da oficina em "Agora o ponto" → fecha no martelo em "triplica"
   (lf, f, len, c) => { const w = x => na(6, x, len); amb(.9); mostra(); acende(f, []);
     ator(H, BANCADA, RY_BANC, ['s_idlehammer_surface', f * .8, true], { martelo: true });
@@ -258,27 +296,35 @@ const TOMADAS = [
     const LIV = entre(CADEIRA, K(4.9, 6), .35); voo(c, lf, [[0, LIV, 2.3, 0], [Math.max(10, w('abaixo') - 10), LIV, 2.5, 0], [Math.max(20, ig - 6), entre(CADEIRA, MESA_V, .6), 4.0, 1], [len, entre(CADEIRA, MESA_V, .6), 4.2, 1]], .45); },
   // T8 10 h 30 na poltrona (passagem: senta), o livro no clarão da manhã; "sim" com a cabeça ao cruzar a marca
   (lf, f, len, c) => { const w = x => na(8, x, len); amb(.95); mostra(); acende(f, []);
-    const SENTA = 26; if (lf < SENTA) { const k = sm(lf / (SENTA - 4)); ator(H, entre(FRONT, SEAT, k), RY_POLT, ['s_satchairin', lf * .9, false], { livro: false, sentado: true }); }
-    else ator(H, SEAT, RY_POLT, sentado(lf, f, [[w('quarenta') + 6, 's_emoteyes']]), { livro: true, sentado: true });
+    const SENTA = 44; if (lf < SENTA) { const k = sm(lf / 30); ator(H, entre(FRONT, SEAT, k), RY_POLT, ['s_satchairin', lf * .9, false], { livro: true, sentado: true }); }
+    // 19/12 (revisão total): o sentar vai até o fim (44 quadros) e se mistura à leitura em 10 (antes cortava no meio, no quadro 26, e a pose pulava) e o livro já vem na mão
+    else { const cl = sentado(lf, f, [[w('quarenta') + 6, 's_emoteyes']], SENTA); if (lf < SENTA + 10) cl[4] = ['s_satchairin', SENTA * .9 * .7, false, 1 - sm((lf - SENTA) / 10), 0];   // o sentar toca a 0,7 (AJUSTE_CLIP): a mistura parte do mesmo quadro
+      ator(H, SEAT, RY_POLT, cl, { livro: true, sentado: true }); }
     voo(c, lf, [[0, entre(SEAT, FRONT, .6), 4.8, 1], [w('quarenta'), entre(SEAT, FRONT, .6), 3.3, 1], [len, entre(SEAT, FRONT, .5), 4.0, 1]]); },
   // T9 10 h 40: levanta e vai à estante; pega o volume na prateleira baixa (lootlow); travelling pela fila
   (lf, f, len, c) => { const w = x => na(9, x, len); amb(.95); mostra(); acende(f, []);
-    const a = anda(lf, 0, [[FRONT.x, FRONT.z], [ESTANTE.x, ESTANTE.z]]);
+    const RT = [[FRONT.x, FRONT.z], [ESTANTE.x, ESTANTE.z]], a = anda(lf, 0, RT), tc = chega(0, RT);
     // ângulo 18/12: os volumes estão no tampo da estante baixa → pega na altura do tampo (s_lootmid), o volume V sai da fila e fica na mão
     const g0 = w('dez') - 8, pegou = lf >= g0 + PZ.clipLen('s_lootmid') / .8 * .5; if (OBJ.vol4) OBJ.vol4.visible = !pegou;
-    ator(H, a.p, a.fim && lf > 10 ? RY_EST : a.ry, a.fim && lf > 10 ? gesto(lf, f, [[g0, 's_lootmid']], pegou ? 's_read' : 's_idle') : ['s_walk', lf * .8, true], { livro: pegou });
+    // 19/12 (revisão total): parou → o andar sai por mistura (9 quadros) e ele gira para a estante em 14 (antes virava e trocava de pose num quadro)
+    const parado = lf >= tc, cl9 = parado ? gesto(lf, f, [[g0, 's_lootmid']], pegou ? 's_read' : 's_idle') : ['s_walk', lf * .8, true];
+    if (parado && lf < tc + 9 && !cl9[4]) cl9[4] = ['s_walk', lf * .8, true, 1 - sm((lf - tc) / 9), 0];
+    ator(H, a.p, parado ? giro2(a.ry, RY_EST, (lf - tc) / 14) : a.ry, cl9, { livro: pegou });
     SETA(lf > w('quatro') && !pegou ? OBJ.vol4 : null, lf - w('quatro'));
     voo(c, lf, [[0, entre(FRONT, ESTANTE, .3), 4.6, 1], [Math.max(12, w('quatro') - 4), K(1.95, .2), 3.9, 0], [len, K(1.95, .2), 3.7, 0]], .5); },   // ele e a fila no meio do quadro   // a fila dos volumes no meio do quadro, fora dos botões do app
   // T10 17 h (corte), sol baixo: lê em pé na bancada → pousa o livro e martela
-  (lf, f, len, c) => { const w = x => na(10, x, len), troca = w('pegar'), LM2 = Math.round(PZ.clipLen('s_lootmid') / .8 * .6), g1 = troca - 2 * LM2, g2 = troca - LM2;
+  (lf, f, len, c) => { const w = x => na(10, x, len), troca = w('pegar'), LM2 = Math.round(PZ.clipLen('s_lootmid') / .8 * .6), g1 = Math.max(20, troca - LM2), troca2 = Math.max(troca, g1 + LM2);
     amb(.55); acende(f, []);
     // autorrevisão 18/12 (regra 3a): nada de troca seca livro→martelo. Pousa o livro no tampo e pega o martelo de lá, cada um com o clipe do jogo
-    const pousou = lf >= g1 + LM2 * .5, pegou = lf >= g2 + LM2 * .5; mostra(...(pousou ? ['livroBanc'] : []), ...(pegou ? [] : ['martBanc']));
-    const mao = { livro: !pousou, martelo: pegou };
-    if (lf < g1) ator(H, BANCADA, RY_BANC, ['s_read', f * .3, true], mao);
-    else if (lf < troca) ator(H, BANCADA, RY_BANC, gesto(lf, f, [[g1, 's_lootmid'], [g2, 's_lootmid']]), mao);
-    else ator(H, BANCADA, RY_BANC, ['s_idlehammer_surface', (lf - troca) * .8, true], mao);
-    corre(RATO, K(2.6, 10.0), K(4.4, 9.8), lf, troca + 4, troca + 44);   // ângulo 18/12: o mesmo chão claro atrás dele, no meio do quadro;   // autorrevisão 18/12: foge do barulho, no quadro (antes: fora dele)
+    // 19/12 (revisão total): os 2 pegar se sobrepunham (com a voz nova o 1º começava antes do corte e o 2º cortava o 1º no meio: a pose pulava 27 cm).
+    // Agora um gesto só: no fundo do movimento pousa o livro e pega o martelo (a mão troca um pelo outro no tampo)
+    const troco = lf >= g1 + LM2 * .5; mostra(...(troco ? ['livroBanc'] : ['martBanc']));
+    const mao = { livro: !troco, martelo: troco };
+    // 19/12 (revisão total): a leitura calma; o 1º pegar parte da leitura (antes partia do parado: a pose pulava no 1º quadro do gesto);
+    // o martelo entra por mistura com o fim do 2º pegar (antes trocava seco no meio do gesto)
+    if (lf < troca2) ator(H, BANCADA, RY_BANC, gesto(lf, f, [[g1, 's_lootmid']], troco ? 's_idle' : 's_read'), mao);
+    else ator(H, BANCADA, RY_BANC, ['s_idlehammer_surface', (lf - troca2) * .8, true, undefined, lf < troca2 + 10 ? ['s_lootmid', Math.min((lf - g1) * .8, PZ.clipLen('s_lootmid') - 1), false, 1 - sm((lf - troca2) / 10), 0] : undefined], mao);
+    corre(RATO, K(2.6, 10.0), K(4.4, 9.8), lf, troca2 + 4, troca2 + 44);   // ângulo 18/12: o mesmo chão claro atrás dele, no meio do quadro;   // autorrevisão 18/12: foge do barulho, no quadro (antes: fora dele)
     voo(c, lf, [[0, entre(BANCADA, K(4, 11.6), .5), 4.8, 1], [len, entre(BANCADA, K(4, 11.6), .6), 3.9, 1]]); },
   // T11 18 h 30, céu laranja e roxo: na varanda com o livro fechado acena; guaxinim sai de baixo da van; câmera sobe à rua
   (lf, f, len, c) => { const w = x => na(11, x, len); amb(.3); mostra('lampVar'); cortaW(true); VAN.visible = true; VAN.position.set(VANP.x, 0, VANP.z); VAN.rotation.y = Math.PI / 2;
@@ -288,5 +334,5 @@ const TOMADAS = [
     voo(c, lf, [[0, entre(VARANDA, VANP, .3), 6.0, 1], [w('Manda') + 20, entre(VARANDA, VANP, .3), 6.4, 1], [len, entre(FORA, CASA_ALTO, .4), 15]]); },
 ];
 run(TOMADAS.map(fn => (lf, f, len, c) => { poltronaNitida(); clarao(0); Z.forEach(z => { z.g.visible = false; }); S.bat.visible = false; S.hammer.visible = false; S.posClip = null; C.show?.();
-  porta(false); cortaW(false); if (!H) return; H.camadaUp = null; if (VAN) VAN.visible = false; [RATO, GUAX].forEach(g => { if (g) g.visible = false; }); SETA(null, 0); rain(0, 0, f, 0);
+  porta(false); cortaW(false); lampVolta(); if (!H) return; H.camadaUp = null; if (VAN) VAN.visible = false; [RATO, GUAX].forEach(g => { if (g) g.visible = false; }); SETA(null, 0); rain(0, 0, f, 0);
   fn(lf, f, len, c); LM.update(f); }));

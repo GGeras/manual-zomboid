@@ -36,7 +36,7 @@ Valem no lugar das falas das fichas abaixo (as cenas não mudam; uma fala por ce
 | 2 | fácil | Primeiro, o básico: o livro não dá nível, ele multiplica a XP que você ganha praticando. E esse bônus só liga num ponto exato, que não é a metade. |
 | 3 | fácil | Pra ler o volume um inteiro, são duzentas e vinte páginas: sete horas e vinte de jogo. |
 | 4 | fácil | Cansou no meio? Pode parar: as páginas lidas ficam salvas, até se você pegar outra cópia do livro. |
-| 5 | fácil | E precisa de luz: no escuro, o jogo trava com "Muito escuro para ler." Uma Lanterna acesa na mão resolve. |
+| 5 | fácil | E precisa de luz: no escuro, o jogo trava com "Muito escuro para ler." Um Lampião aceso na mão resolve. |
 | 6 | médio | Agora, como o bônus é calculado. Lido inteiro, o volume um triplica a XP. |
 | 7 | médio | Cada dez por cento lido vale um décimo disso. Com trinta, o bônus fica abaixo de um, e abaixo de um o jogo ignora. |
 | 8 | extra | Então o detalhe é este: no volume um, o bônus só liga em quarenta por cento. |
@@ -52,7 +52,7 @@ Valem no lugar das falas das fichas abaixo (as cenas não mudam; uma fala por ce
 [calmo] Primeiro, o básico: o livro não dá nível, ele multiplica a XP que você ganha praticando. E esse bônus só liga num ponto exato, que não é a metade.
 Pra ler o volume um inteiro, são duzentas e vinte páginas: sete horas e vinte de jogo.
 Cansou no meio? Pode parar: as páginas lidas ficam salvas, até se você pegar outra cópia do livro.
-E precisa de luz: no escuro, o jogo trava com "Muito escuro para ler." Uma Lanterna acesa na mão resolve.
+E precisa de luz: no escuro, o jogo trava com "Muito escuro para ler." Um Lampião aceso na mão resolve.
 
 [sério] Agora, como o bônus é calculado. Lido inteiro, o volume um triplica a XP.
 Cada dez por cento lido vale um décimo disso. Com trinta, o bônus fica abaixo de um, e abaixo de um o jogo ignora.
@@ -191,10 +191,10 @@ Lê tudo antes ou sai martelando? Manda pra quem largou o livro no começo.
 |---|---|---|
 | fala | No escuro, o jogo trava: "Muito escuro para ler." Lanterna acesa na mão resolve. | nova trava e a saída |
 | lugar | canto 1: sala sem luz | o problema aparece |
-| luz | 23 h; vela apagada; só o azul da chuva; depois o facho da lanterna (`efeito.luz_lanterna`) | corte de luz com motivo |
+| luz | 23 h; vela apaga; só o azul da chuva; depois o Lampião aceso na mão: luz amarela/laranja fraca e ampla, caindo com a distância (19/12, Bruno) | corte de luz com motivo |
 | roupa | `jogo:Jumper_VNeck`, `jogo:Trousers_Denim`, `jogo:Shoes_Brown`, `jogo:Glasses_Reading` | roupa de casa e leitura (R4) |
-| mão | `objeto.handtorchground` → `objeto.handtorchon`* na mão | a solução |
-| animação | `animacao.s_emoteundecided` → `animacao.s_idleflashlight` | não enxerga, acende |
+| mão | `objeto.lantern_hurricane` no chão → Lampião na mão (model `Lantern_Hurricane_HandleUp` → `_HandleUpOn`, Prop1) | a solução (19/12: troca da lanterna pelo lampião) |
+| animação | `animacao.s_read` → `animacao.s_emoteundecided` (cabeça e mão livre) → `animacao.s_lootlow` (pega do chão) → `animacao.s_read` com o braço do lampião parado | não enxerga, pega, acende, lê |
 | animais | nenhum: escuro | silêncio |
 | objetos | livro aberto no colo, vela apagada | o estado anterior |
 | chão | tábuas e tapete da casa | interior |
