@@ -38,11 +38,15 @@ cena.paredes.forEach(w => { if (w.tex === 'cerca_madeira' && w.x >= 2 && w.x <= 
 cena.paredes = cena.paredes.filter(w => !(w.lado === 'n' && w.z === 32 && (w.x === 13 || w.x === 14)));   // vão da porteira do cercado grande
 for (let x = 12; x <= 15; x++) { if (x !== 13 && x !== 14) cena.paredes.push({ x, z: 34, andar: 0, lado: 'n', tex: 'cerca_farpada' }); cena.paredes.push({ x, z: 38, andar: 0, lado: 'n', tex: 'cerca_farpada' }); }
 for (let z = 34; z <= 37; z++) [12, 16].forEach(x => cena.paredes.push({ x, z, andar: 0, lado: 'o', tex: 'cerca_farpada' }));
+// 19/12 (Bruno, 53 s): o corredor entre as 2 porteiras (z 32..34) ficava aberto dos lados → cerca de arame farpado nos dois lados, como um brete
+for (let z = 32; z <= 33; z++) [13, 15].forEach(x => cena.paredes.push({ x, z, andar: 0, lado: 'o', tex: 'cerca_farpada' }));
 for (let x = 46; x <= 51; x++) { cena.paredes.push({ x, z: 26, andar: 0, lado: 'n', tex: 'cerca_tela' }); if (x !== 48 && x !== 49) cena.paredes.push({ x, z: 33, andar: 0, lado: 'n', tex: 'cerca_tela' }); }
 for (let z = 26; z <= 32; z++) [46, 52].forEach(x => cena.paredes.push({ x, z, andar: 0, lado: 'o', tex: 'cerca_tela' }));
 const ob = (uid, item, x, z, o = {}) => cena.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1, ...o });
 ob('e59g1', 'objeto.porteira_ferro', 13, 32, { w: 2 }); ob('e59g2', 'objeto.porteira_ferro', 13, 34, { w: 2 }); ob('e59g3', 'objeto.porteira_ferro', 48, 33, { w: 2 });
-ob('e59c1', 'objeto.cocho_comida', 14.55, 35);   // 19/12: x 15 → 14,55 (o cocho cruzava a cerca leste do cercado pequeno)
+// 19/12 (Bruno, 53 s: "revise o cercado à parte"): o cocho ao longo da cerca leste (rot 1), fora do caminho da vaca na T10 (antes, atravessado no
+// meio do cercado, a vaca passava por dentro dele)
+ob('e59c1', 'objeto.cocho_comida', 15.2, 35, { rot: 1 });
  ob('e59c2', 'objeto.cocho_comida', 47, 27); ob('e59c3', 'objeto.cocho_agua', 51, 31, { rot: 1 });
 Object.assign(cena.objetos.find(o => o.uid === 'l151'), { x: 48.6, z: 29.6, giro: [0, 250, 0] });
 ob('e59t1', 'animal.poult', 49.6, 30.4, { giro: [0, 200, 0] }); ob('e59t2', 'animal.poult', 50.2, 29.7, { giro: [0, 120, 0] }); ob('e59t3', 'animal.poult', 47.8, 30.6, { giro: [0, 300, 0] });
@@ -56,6 +60,7 @@ cena.objetos.push({ uid: 'e59p', item: 'animal.turkey-perua', categoria: 'animal
 // autorrevisão 18/12 (ângulo/cenário): perto do chiqueiro e no alto a câmera via o vazio preto além da borda do mapa (z > 45) → a grama do jogo
 // continua 8 ladrilhos em volta, só neste vídeo (o mapa travado não muda)
 { const tem = new Set(cena.pisos.map(p => p.x + ',' + p.z)); for (let x = -8; x < 64; x++) for (let z = -8; z < 54; z++) if (!tem.has(x + ',' + z)) cena.pisos.push({ x, z, andar: 0, tex: 'grama' }); }
+const ESC = {};   // 19/12 (naturalizar): uid → escala, aplicada depois de montar e antes do semAtravessar
 // chão dos cercados (Bruno 19/12: "cenários muito lisos/planos"; "sempre 3D, cenário principalmente"): malhas 3D baixas do jogo espalhadas
 // (tufo de grama, pedra, pedra chata, dente-de-leão, urtiga), sorteio fixo, longe de bicho, cocho, porteira e cerca (≥ 0,5 da linha da cerca)
 { let sem = 5903; const rnd = () => { sem = (sem * 16807) % 2147483647; return (sem - 1) / 2147483646; };
@@ -65,7 +70,7 @@ cena.objetos.push({ uid: 'e59p', item: 'animal.turkey-perua', categoria: 'animal
   let n = 0;
   [[22.3, 32.7, 36.3, 42.7, 34], [2.3, 16.7, 20.3, 31.7, 60], [12.3, 15.7, 34.3, 37.7, 8], [17, 34, 24, 35, 40]].forEach(([x0, x1, z0, z1, k]) => {
     for (let t = 0; t < k * 8 && k > 0; t++) { const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0); if (!pode(x, z)) continue;
-      ob('chao' + n++, MIUDO[Math.floor(rnd() * MIUDO.length)], x, z, { giro: [0, Math.round(rnd() * 360), 0] }); k--; } });
+      const uid = 'chao' + n++; ob(uid, MIUDO[Math.floor(rnd() * MIUDO.length)], x, z, { giro: [0, Math.round(rnd() * 360), 0] }); ESC[uid] = .65 + rnd() * .7; k--; } });
   // closes da T3 (ovelha, galinha, perua): um anel perto do bicho, senão o quadro fechado ficava só na terra lisa
   [[27, 28.7], [41, 28.5], [50.1, 28.5]].forEach(([cx, cz]) => { for (let t = 0, k = 7; t < 60 && k > 0; t++) { const a = rnd() * Math.PI * 2, d = 1 + rnd() * .9, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
     if (Math.abs(x - Math.round(x)) < .2 || Math.abs(z - Math.round(z)) < .2) continue; ob('chao' + n++, MIUDO[Math.floor(rnd() * MIUDO.length)], x - .5, z - .5, { giro: [0, Math.round(rnd() * 360), 0] }); k--; } }); }
@@ -74,9 +79,9 @@ cena.objetos.push({ uid: 'e59p', item: 'animal.turkey-perua', categoria: 'animal
 // fora das cercas, no fundo (−x/−z), nunca do lado da câmera
 { let sem = 5911; const rnd = () => { sem = (sem * 16807) % 2147483647; return (sem - 1) / 2147483646; }, g = () => ({ giro: [0, Math.round(rnd() * 360), 0] });
   const F = (uid, it, x, z, o = {}) => CAT[it] && ob(uid, it, x, z, { ...g(), ...o });
-  [[2.6, 20.6], [3.5, 20.5], [16.3, 20.6], [2.6, 31.3], [11.2, 36.2], [22.6, 42.4], [32.4, 36.5]].forEach(([x, z], k) => F('feno' + k, 'objeto.haybale_ground', x, z));
+  [[2.6, 20.6], [3.5, 20.5], [16.3, 20.6], [2.6, 31.3], [11.2, 36.2], [22.6, 42.4], [32.4, 36.5]].forEach(([x, z], k) => { F('feno' + k, 'objeto.haybale_ground', x, z); ESC['feno' + k] = .88 + rnd() * .22; });
   let n = 0; [[2.5, 16.5, 20.5, 31.5, 14], [12.4, 15.6, 34.4, 37.6, 4], [22.4, 32.6, 36.4, 42.6, 10]].forEach(([x0, x1, z0, z1, k]) => {
-    for (let t = 0; t < 40 && k > 0; t++) { const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0); if (Math.abs(x - Math.round(x)) < .2 || Math.abs(z - Math.round(z)) < .2) continue; F('tufo' + n++, 'objeto.haytuft', x, z); k--; } });
+    for (let t = 0; t < 40 && k > 0; t++) { const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0); if (Math.abs(x - Math.round(x)) < .2 || Math.abs(z - Math.round(z)) < .2) continue; const uid = 'tufo' + n++; F(uid, 'objeto.haytuft', x, z); ESC[uid] = .6 + rnd() * .8; k--; } });
   F('ferr1', 'objeto.rake', 18.3, 33.5); F('ferr2', 'objeto.gardenhoe', 18.7, 34.3); F('ferr3', 'objeto.handscythe', 19.4, 33.7); F('ferr4', 'objeto.leafrake', 20.6, 34.6);
   // 19/12 (Bruno): caixote e saco saíram (no meio do caminho, fora do tamanho do jogo)
   F('ferr7', 'objeto.bucket_ground', 22.7, 36.7); F('ferr8', 'objeto.bucket_ground', 16.4, 31.4);
@@ -85,20 +90,40 @@ cena.objetos.push({ uid: 'e59p', item: 'animal.turkey-perua', categoria: 'animal
   [[5, 19.2], [9.5, 19], [13.5, 19.3], [1.2, 25], [1.3, 29.5], [21.2, 39.6], [27, 35.4], [31.8, 35.3]].forEach(([x, z], k) => F('planta' + k, PL[k % PL.length], Math.floor(x), Math.floor(z))); }
 // chão por ladrilho na área dos takes (x 0..36 × z 18..46): na grama, tufos de grama 3D do jogo; na terra dos cercados, tufo de feno e pedras;
 // no caminho de terra, pedra de vez em quando. Longe de bicho e objeto (o mesmo OCUP), fora das linhas de cerca
+// 19/12 (Bruno, 25 s: "ambientação repetindo objetos iguais demais, naturalize"): o chão vai em MANCHAS (ruído suave por ladrilho, sorteio fixo) —
+// touceira cheia num lugar, gramado limpo no outro —; cada touceira de uma espécie do jogo (tufo de grama, dente-de-leão, urtiga, raro trevo,
+// graveto ou galho) com tamanho e giro variados; as plantas do desenho do jogo em grupos (erva baixa, folhagem, flores, seca) e nunca o mesmo desenho
+// em ladrilhos vizinhos (antes: 1 a 2 tufos iguais em metade dos ladrilhos e 8 desenhos sorteados por igual = o mesmo quadro repetido)
 { let sem = 5923; const rnd = () => { sem = (sem * 16807) % 2147483647; return (sem - 1) / 2147483646; };
+  const hs = (x, z, k) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul(k, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+  const ruido = (x, z, s, k) => { const fx = x / s, fz = z / s, ix = Math.floor(fx), iz = Math.floor(fz), u = sm(fx - ix), v = sm(fz - iz);
+    return lerp(lerp(hs(ix, iz, k), hs(ix + 1, iz, k), u), lerp(hs(ix, iz + 1, k), hs(ix + 1, iz + 1, k), u), v); };
   const OC = cena.objetos.filter(o => /^(animal|objeto)\./.test(o.item) && !/^(chao|tufo|feno|ferr)/.test(o.uid)).map(o => [o.x + .5, o.z + .5]);
   const livre = (x, z) => OC.every(([a, b]) => Math.hypot(a - x, b - z) > .9);
-  const cercado = (x, z) => (x > 2 && x < 17 && z > 20 && z < 32) || (x > 22 && x < 33 && z > 36 && z < 43) || (x > 12 && x < 16 && z > 34 && z < 38);
+  const cercado = (x, z) => (x > 2 && x < 17 && z > 20 && z < 32) || (x > 22 && x < 33 && z > 36 && z < 43) || (x > 12 && x < 16 && z > 32 && z < 38);
+  const ERVA = [0, 1, 2, 3, 4, 5, 6, 7, 38, 39, 48, 49, 50], FOLHA = [16, 17, 20, 21, 23, 32, 33, 34, 35, 51, 52, 53, 54, 55], FLOR = [24, 25, 26, 27, 28, 29, 30, 31, 40, 41, 42, 43, 57, 58, 59, 61, 62, 63], SECA = [8, 9, 10, 11, 13, 14, 15];
+  const DES = {};   // ladrilho → desenho (nenhum vizinho repete)
+  const especie = s => s < .5 ? 'objeto.grasstuft' : s < .7 ? 'objeto.dandelion_ground' : s < .84 ? 'objeto.nettles_ground' : s < .9 ? 'objeto.fourleafclover_ground' : s < .96 ? 'objeto.twigs' : 'objeto.treebranch';
   let n = 0; cena.pisos.filter(p => p.x >= 0 && p.x <= 36 && p.z >= 18 && p.z <= 46 && !p.andar).forEach(p => {
-    const grama = /grama/.test(p.tex), terra = /^terra/.test(p.tex), dentro = cercado(p.x + .5, p.z + .5);
-    const vezes = grama ? (rnd() < .5 ? 1 + (rnd() < .4) : 0) : terra && dentro ? (rnd() < .4 ? 1 : 0) : terra ? (rnd() < .08 ? 1 : 0) : 0;
+    const grama = /grama/.test(p.tex), terra = /^terra/.test(p.tex), dentro = cercado(p.x + .5, p.z + .5), m = ruido(p.x, p.z, 3.2, 1);
+    if (grama) {   // touceira: 0 no gramado limpo, 1 na transição, 2 a 4 juntos na mancha cheia, todos da mesma espécie
+      const k = m < .38 ? (rnd() < .12 ? 1 : 0) : m < .6 ? (rnd() < .5 ? 1 : 0) : 2 + (rnd() < .5) + (m > .78 ? 1 : 0);
+      const sp = especie(ruido(p.x + 40, p.z - 17, 2.3, 2)), cxx = p.x + .3 + rnd() * .4, czz = p.z + .3 + rnd() * .4;
+      for (let t = 0; t < k; t++) { const it = t && /twigs|branch|clover/.test(sp) ? 'objeto.grasstuft' : sp, a = rnd() * 6.28, d = t ? .12 + rnd() * .2 : 0, x = cxx + Math.cos(a) * d, z = czz + Math.sin(a) * d;
+        if (!livre(x, z) || !CAT[it]) continue; const uid = 'lad' + n++; ob(uid, it, x - .5, z - .5, { giro: [0, Math.round(rnd() * 360), 0] });
+        ESC[uid] = /grasstuft/.test(it) ? .6 + rnd() * (m > .6 ? .9 : .5) : .8 + rnd() * .4; }
+      // planta do desenho do jogo: mais nas manchas cheias, quase nenhuma no gramado limpo; o grupo muda devagar pelo terreno
+      if (rnd() < (m > .55 ? .42 : m > .35 ? .14 : .03) && livre(p.x + .5, p.z + .5)) { const g = ruido(p.x - 23, p.z + 31, 4, 3), L = g < .5 ? ERVA : g < .66 ? FOLHA : g < .88 ? FLOR : SECA;
+        const viz = []; for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (dx || dz) viz.push(DES[(p.x + dx) + ',' + (p.z + dz)]);
+        let k2 = L[Math.floor(rnd() * L.length)]; for (let t = 0; t < 8 && viz.includes(k2); t++) k2 = L[Math.floor(rnd() * L.length)];
+        const v = 'vegetacao.d_plants_1_' + k2; if (CAT[v] && !viz.includes(k2)) { DES[p.x + ',' + p.z] = k2; ob('mato' + n++, v, p.x, p.z); } }   // d_generic_1 é pedra/galho no jogo: só planta aqui
+      return; }
+    const vezes = terra && dentro ? (rnd() < .25 + m * .3 ? 1 + (m > .7) : 0) : terra ? (rnd() < .08 ? 1 : 0) : 0;
     for (let k = 0; k < vezes; k++) { const x = p.x + .25 + rnd() * .5, z = p.z + .25 + rnd() * .5; if (!livre(x, z)) continue;
-      const it = grama ? (rnd() < .85 ? 'objeto.grasstuft' : 'objeto.dandelion_ground') : dentro ? (rnd() < .6 ? 'objeto.haytuft' : rnd() < .5 ? 'objeto.stone' : 'objeto.flatstone') : 'objeto.stone';
-      if (CAT[it]) ob('lad' + n++, it, x - .5, z - .5, { giro: [0, Math.round(rnd() * 360), 0] }); }
-    // grama alta e plantas do jogo (desenho do tileset; o jogo não tem malha 3D de vegetação) em parte da grama, para a grama ter volume
-    if (grama && rnd() < .22 && livre(p.x + .5, p.z + .5)) { const v = 'vegetacao.d_plants_1_' + [0, 1, 2, 3, 8, 9, 16, 17][Math.floor(rnd() * 8)];   // d_generic_1 é pedra/galho no jogo: só planta aqui
-      if (CAT[v]) ob('mato' + n++, v, p.x, p.z); } }); }
+      const r = rnd(), it = dentro ? (r < .55 ? 'objeto.haytuft' : r < .75 ? 'objeto.stone' : r < .9 ? 'objeto.flatstone' : 'objeto.twigs') : r < .7 ? 'objeto.stone' : 'objeto.flatstone';
+      if (CAT[it]) { const uid = 'lad' + n++; ob(uid, it, x - .5, z - .5, { giro: [0, Math.round(rnd() * 360), 0] }); ESC[uid] = .65 + rnd() * .7; } } }); }
 const SB = await montarSandbox(cena, CAT, { x: 500, z: 500 }), C = SB.C;
+C.G.children.forEach(o => { const e = ESC[o.userData.uid]; if (e) o.scale.multiplyScalar(e); });   // 19/12: tamanhos variados (naturalizar)
 semAtravessar(C.G, /^(feno|ferr|tufo|lad|chao|mato|muda|planta|e59[cthlp])/);   // 19/12: nada atravessa cerca (o cocho e59c1 também cruzava)
 const P = (i, j) => ({ x: 500.5 + i, z: 500.5 + j });   // coordenada do mapa (a mesma dos objetos da cena) → mundo
 const UID = Object.fromEntries(C.G.children.filter(o => o.userData.uid).map(o => [o.userData.uid, o]));
@@ -111,7 +136,12 @@ const PORT = C.G.children.filter(o => PORTEIRA && o.userData.uid === PORTEIRA.ui
 const ABERTA = [['N', 117, 17, 25], ['N', 116, 17, 27]].map(([l, n, i, j]) => { const m = C.face(l, 'fixtures_doors_fences_01_' + n, i, j); m.visible = false; return m; });
 // 19/12: as 2 porteiras do corredor (cercado pequeno → grande); na T10 ficam ABERTAS com o desenho aberto do jogo (folhas giradas 90° no mourão)
 const PORT2 = C.G.children.filter(o => ['e59g1', 'e59g2'].includes(o.userData.uid));
-const ABERTA2 = [[13, 32], [13, 34]].flatMap(([i, j]) => [['W', 119, i, j], ['W', 118, i + 2, j]]).map(([l, n, i, j]) => { const m = C.face(l, 'fixtures_doors_fences_01_' + n, i, j); m.visible = false; return m; });
+// 19/12 (Bruno, 53 s: "porteira de metal com textura pela metade"): a porteira do jogo é UMA folha de 2 ladrilhos (fechada: _114 com a dobradiça + _115 com a
+// roda); aberta, a folha inteira gira na dobradiça (oeste) e fica ao longo da borda W: _119 (dobradiça, norte) + _118 (roda, sul), um ladrilho depois do outro.
+// Antes as 2 metades iam em mourões diferentes (i e i+2) e cada uma lia como meia porteira. 7 cm para dentro, sem brigar com o arame do corredor
+const ABERTA2 = [[13, 32], [13, 34]].flatMap(([i, j]) => [['W', 119, i, j], ['W', 118, i, j + 1]]).map(([l, n, i, j]) => { const m = C.face(l, 'fixtures_doors_fences_01_' + n, i, j); m.position.x += .07; m.visible = false; return m; });
+// o que estava no chão onde a folha aberta encosta (x 13, z 32..36) sai: a folha não atravessa tufo
+C.G.children.forEach(o => { if (/^(tufo|lad|chao|mato)/.test(o.userData.uid || '') && o.position.x > 512.55 && o.position.x < 513.6 && o.position.z > 531.9 && o.position.z < 536.1) o.visible = false; });
 
 // ---------- pátio de abate (T1): a mesa 1 em 3D com a carne em duas pilhas ----------
 const FZ = fazenda(-10, 75), PA = patioAbate(FZ, { estrado: false }), CF = FZ.C;
@@ -248,8 +278,9 @@ const TOMADAS = [
   // T7 (era T7; a vista do alto da antiga T6 fica só aqui) virada: os dois cercados do alto; ele anda pela cerca de madeira e confirma de frente em "dobro"
   (lf, f, len, c) => { const w = x => na(7, x, len); hora(15); chiqueiro(f, true); cercadoVacas(f);
     // autorrevisão 18/12: o trecho da cerca passa para o lado do chiqueiro (x 10,5 → 16,5): no alto ele ficava fora do quadro (x 4,5)
-    const q = rota([[P(10.5, 32.3).x, P(10.5, 32.3).z], [P(16.5, 32.3).x, P(16.5, 32.3).z]], lf / 30, VEL.s_walk), t = w('O dobro') - 6;
-    if (lf < t && !q.fim) ele(q, q.ry, 's_walk', lf); else atua(lf, f, q, gira(q.ry, CAMV, t, lf), [[t + 6, 's_emoteyes']]);
+    // 19/12 (Bruno, 40 s: "personagem deslizando"): parado (depois de t), ele continuava andando pela rota com o clipe parado → a posição congela no ponto em que parou
+    const t = w('O dobro') - 6, q = rota([[P(9, 32.3).x, P(9, 32.3).z], [P(12.2, 32.3).x, P(12.2, 32.3).z]], Math.min(lf, t) / 30, VEL.s_walk);   // 19/12: para antes do corredor cercado (x 13)
+    if (lf < t && !q.fim) ele(q, q.ry, 's_walk', lf); else atua(lf, f, q, gira(q.ry, CAMV, Math.min(t, lf), lf), [[t + 6, 's_emoteyes']]);
     voo(c, lf, [[0, DOIS, 44], [w('oitenta') + 6, DOIS, 40], [t + 4, entre(q, VACAS, .25), 8, 1], [len, entre(q, VACAS, .25), 7.4, 1]]); },
   // T8 (era T8) a porca: a vaca saiu; ele põe feno no cocho e faz carinho na porca; leitões em volta
   (lf, f, len, c) => { hora(15.3); chiqueiro(f, false, { semPorca: true, semLeitoes: true }); cercadoVacas(f);

@@ -681,8 +681,9 @@ export function pocas(C, lista) { lista.forEach(([i, j, w, d], n) => { const m =
   m.rotation.x = -Math.PI / 2; m.scale.set(w, d, 1); m.position.set(C.x(i), .04, C.z(j)); POCAS.add(m);
   for (let r = 0; r < 7; r++) { const g = new THREE.Group(); [[.9, 1, .75], [.5, .58, .45]].forEach(([a, b, op]) => { const q = new THREE.Mesh(new THREE.RingGeometry(a, b, 20), new THREE.MeshBasicMaterial({ color: '#dbe8f3', transparent: true, opacity: 0, depthWrite: false })); q.rotation.x = -Math.PI / 2; q.userData.op = op; g.add(q); });
     g.userData = { x: C.x(i), z: C.z(j), w, d, s: n * 13 + r }; POCAS.add(g); rings.push(g); } }); }
-export function chuvaChao(f) { POCAS.visible = true; rings.forEach(g => { const u = g.userData, per = 14 + R(u.s + 5) * 10, ciclo = Math.floor((f + R(u.s) * per) / per), a = ((f + R(u.s) * per) % per) / per, sd = u.s + ciclo * 17;
-  g.position.set(u.x + (R(sd + 1) - .5) * u.w * 1.2, .045, u.z + (R(sd + 2) - .5) * u.d * 1.2); g.scale.setScalar(.04 + a * .2); g.children.forEach(q => { q.material.opacity = q.userData.op * (1 - a) * (1 - a); }); }); }
+export function chuvaChao(f, k = 1) { POCAS.visible = true;   // k: força da chuva (0 = parou: poças ficam, sem anéis)
+  rings.forEach(g => { const u = g.userData, per = 14 + R(u.s + 5) * 10, ciclo = Math.floor((f + R(u.s) * per) / per), a = ((f + R(u.s) * per) % per) / per, sd = u.s + ciclo * 17;
+  g.position.set(u.x + (R(sd + 1) - .5) * u.w * 1.2, .045, u.z + (R(sd + 2) - .5) * u.d * 1.2); g.scale.setScalar(.04 + a * .2); g.children.forEach(q => { q.material.opacity = q.userData.op * (1 - a) * (1 - a) * k; }); }); }
 
 // ---------- camadas de tela (por cima do 3D, por baixo dos textos) ----------
 // 'gelo': bordas congeladas; 'sol': brilho forte e quente de verão; 'chuva': tela mais fria e escura
