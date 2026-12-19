@@ -61,7 +61,8 @@ Câmera nova: só se nenhuma serve. Entra em `cameras.js` (nome + padrão) para 
 
 ### Looks (`python projeto/pipeline/cinema.py --looks`)
 `chuva-fria` (chuva, sombras frias) · `noite` (azul, luzes quentes com halo) · `dia-quente` (sol, seco) · `por-do-sol` (fim de tarde: sombras azuladas, luz laranja com halo) · `lembranca` (flashback, pouca cor, grão) · `neutro` (só curva de celular).
-Todos levam a curva de celular (brilho no padrão). Look novo: entrada em `projeto/cinema/looks.json` (fonte única: `cinema.py`, catálogo `filtro.<id>` e a Sandbox; copiar para `plataforma/app/src/sandbox/looks.json`). Escolher vendo: Central › Catálogo › Filtros de cinema (antes × depois) ou Sandbox › Cenário › Filtro de cinema.
+Todos levam a curva de celular (brilho no padrão).
+**Filtro por take** (Bruno 19/12: filtro único no vídeo todo apagava o rosto quando o ângulo mudava): look global leve (`noite-leve`, sem vinheta) + `"filtros"` com nome no plano e `"filtro": {"nome", "foco": [[x, y], ...]}` em cada plano (`pipeline/cinema.py`, `filtros_take`). `foco` = rosto na tela (0–1, de cima), medido no navegador projetando `Bip01_Head` com `__R.camP`; o filtro sobe a luz ali (`luz`, `raio`) e só escurece longe dele (`vinheta`); `rgb`/`sat` dão a cor do lugar. Nunca tom/vinheta global que escureça o assunto. Look novo: entrada em `projeto/cinema/looks.json` (fonte única: `cinema.py`, catálogo `filtro.<id>` e a Sandbox; copiar para `plataforma/app/src/sandbox/looks.json`). Escolher vendo: Central › Catálogo › Filtros de cinema (antes × depois) ou Sandbox › Cenário › Filtro de cinema.
 
 ### Roteiro com mapas da Sandbox
 Pedido "implementar o roteiro 3D …": `python plataforma/scripts/sandbox_roteiro.py <id>` → `projeto/roteiros-3d/<titulo>/`. Ler `roteiro.md`; take N = `take-NN-*.cena.json` (montar com `projeto/cena.js`), na ordem. Não mudar o mapa sem pedir; ao terminar, `--status <id> feito`.
