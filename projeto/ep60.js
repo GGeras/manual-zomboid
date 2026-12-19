@@ -6,7 +6,7 @@
 // de frente (s_emotethumbsdown, s_emoteshrug, s_emoteno, s_emoteundecided, s_thumbsup, s_emotewavebye). Itens de mão: malhas do jogo.
 import { THREE, PZ, pose, S, scene, prop, U } from './engine.js';
 import { run } from './ep3d.js';
-import { camOn, sombras, luzDoDia, umaLuz } from './cenarios.js';
+import { camOn, sombras, luzDoDia, umaLuz, semAtravessar } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura, setaObjeto, pesAcimaModais, luzSandbox } from './animacoes.js';
 import { montarSandbox } from './cena.js';
 const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
@@ -54,6 +54,7 @@ novo('e6', 'objeto.bluegill_ground', 12.05, 28.05, [0, 140, 0]);   // 19/12: na 
       if (catalogo[it]) novo('r23_' + n++, it, x, z, [0, Math.round(rnd() * 360), 0]); }
     if (g && rnd() < .2 && livre(p.x + .5, p.z + .5)) { const v = 'vegetacao.d_plants_1_' + pick([0, 1, 2, 3, 8, 9, 16, 17]); if (catalogo[v]) novo('r23p' + n++, v, p.x, p.z); } }); }
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
+semAtravessar(MAPA.C.G, /^r23/);   // 19/12: nada do R23 atravessa cerca ou parede
 const W = (i, j, y = 0) => new THREE.Vector3(X0 + .5 + i, y, Z0 + .5 + j);
 const ITEM = Object.fromEntries(CENA.objetos.map(o => [o.uid, o.item.split('.')[1]]));
 const porUid = uid => MAPA.C.G.children.find(o => o.userData.uid === uid);

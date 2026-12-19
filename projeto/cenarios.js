@@ -1,9 +1,9 @@
 // cenarios.js — lugares completos montados com os sprites ORIGINAIS do jogo (tiles.js).
 // Regra do canal (revisão 2026-11-20): lugar nunca vazio — rua com casas, árvores, grama e postes; casa com móveis e eletrodomésticos;
 // fazenda com cercados, feno e cocho. Cada função devolve { C (cena), pontos úteis }. Chame .show() na cena do episódio.
-import { THREE, PZ, S, prop, box, mat, U, W, H, cam, scene, light, hemi, sun } from './engine.js';
+import { THREE, PZ, S, prop, box, mat, U, W, H, cam, scene, light, hemi, sun, dust } from './engine.js';
 import { iconeChao, noChao, pulinho } from './animacoes.js';
-import { cena, tileLuz, WALL_H, PX_Y, ehFP } from './tiles.js';
+import { cena, tileLuz, WALL_H, PX_Y, ehFP, alfaSh } from './tiles.js';
 export { tileLuz, WALL_H };
 const { R, clamp, lerp, T } = U;
 const n4 = (p, ids) => ids.map(i => p + i);
@@ -1533,17 +1533,47 @@ export function fecharCercas(C, o = {}) {
 // umaLuz(raiz): sprite sem luz vira Lambert e modelo do jogo perde o brilho próprio; chão, cerca, planta, móvel, item, bicho e personagem passam a
 // reagir ao mesmo sol, céu e lampião. Chamar quando os sprites e modelos já carregaram. userData.semLuz = true deixa de fora (cursor de obra).
 const semDobra = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;'); };
-export function umaLuz(raiz) { raiz.updateMatrixWorld(true); const feitos = new Map(), q = new THREE.Quaternion();
+const LUZ_FEITOS = new Map();   // material original → Lambert (um só por material em toda a cena: umaLuz e luzAutomatica dividem)
+export function umaLuz(raiz) { raiz.updateMatrixWorld(true); const feitos = LUZ_FEITOS, q = new THREE.Quaternion();
   raiz.traverse(o => { if (!o.isMesh || o.userData.semLuz) return; const a = o.material; if (!a || Array.isArray(a)) return;
     if (a.isMeshLambertMaterial) { if (a.emissiveMap) a.emissiveIntensity = 0; return; }   // modelos do jogo: sem brilho próprio
     if (!a.isMeshBasicMaterial || a.blending === THREE.AdditiveBlending || !a.map && !a.userData.tint) return;
     const volume = o.parent?.parent?.userData?.h !== undefined && o.geometry.type === 'BoxGeometry' && !o.userData.tile;   // peça de móvel 3D: mantém as faces
     let m = feitos.get(a); if (!m) { m = new THREE.MeshLambertMaterial({ map: a.map, color: (a.userData.tint || a.color).clone(), alphaTest: a.alphaTest, side: a.side, transparent: a.transparent, opacity: a.opacity, depthWrite: a.depthWrite });
-      if (!volume) m.onBeforeCompile = semDobra; m.customProgramCacheKey = () => volume ? 'vol' : 'chapa'; feitos.set(a, m); }
+      const pre = a.map?.premultiplyAlpha;   // desenho do jogo pré-multiplicado (tiles.js alfaLimpo): divide pela alfa, sem borda branca
+      m.onBeforeCompile = sh => { if (!volume) semDobra(sh); if (pre) alfaSh(sh); }; m.customProgramCacheKey = () => (volume ? 'vol' : 'chapa') + (pre ? '|alfa' : ''); feitos.set(a, m); }
     o.material = m; o.receiveShadow = true;
     if (!volume) { const g = o.geometry.clone(), up = new THREE.Vector3(0, 1, 0).applyQuaternion(o.getWorldQuaternion(q).invert()), n = new Float32Array(g.attributes.position.count * 3);
       for (let k = 0; k < n.length; k += 3) up.toArray(n, k); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); o.geometry = g; o.castShadow = false; }
     else o.castShadow = true; }); }
+// luzAutomatica() (Bruno 19/12: "a iluminação deve reagir igual para todos os itens ao mesmo tempo, não cada um setado à mão"): ligada por
+// luzDoDia() e luzMapa(). Antes de cada quadro, todo mesh novo da cena (chão, cerca, planta, móvel, item, bicho, personagem, o que o episódio
+// puser depois) passa por umaLuz + sombras uma vez (userData.luzA). O que ficar sem luz (desenho sem Lambert, fora de semLuz/aditivo) sai no
+// console como "LUZ:" com o nome: o q.mjs/prévia mostram, e a conferência de sombra (R24) acontece na criação, não na revisão do Bruno
+let luzAutoLigada = false, luzAutoSoPoeira = true;
+// o = { luz: false }: só tira a poeira (luzMapa: a grade do jogo já ilumina desenho e modelo juntos; trocar o material apagava a grade)
+export function luzAutomatica(o = {}) { if (o.luz !== false) luzAutoSoPoeira = false; if (luzAutoLigada) return; luzAutoLigada = true; const avisados = new Set(), novos = [];
+  const passa = () => { if (luzAutoSoPoeira) return; novos.length = 0; scene.traverse(o => { if (o.isMesh && !o.userData.luzA) novos.push(o); }); if (!novos.length) return;
+    for (const o of novos) { o.userData.luzA = 1; if (o.userData.semLuz) continue; umaLuz(o); sombras(o);
+      const m = o.material; if (o.visible && m && !Array.isArray(m) && m.isMeshBasicMaterial && m.map && m.blending !== THREE.AdditiveBlending) {
+        const nome = o.userData.tile || o.userData.uid || o.parent?.userData?.uid || o.parent?.userData?.item || o.name || 'sem nome'; if (!avisados.has(nome)) { avisados.add(nome); console.warn('LUZ: sem luz', nome); } } } };
+  // a "poeira no ar" do engine (pontos claros de 3 px) não existe no jogo: virava pixel branco solto no quadro (Bruno 19/12); some aqui
+  const antes = scene.onBeforeRender; scene.onBeforeRender = (...a) => { dust.visible = false; passa(); if (antes) antes(...a); }; }
+// semAtravessar(raiz, rx) (Bruno 19/12: "verifique se estão atravessando a cerca"): objeto posto pelo episódio (uid casa com rx) que cruza
+// cerca, portão ou parede do mapa é empurrado para fora pelo lado mais perto (até 3 vezes); se não sair, some. Desenho de planta (sprite)
+// conta pela base: a menos de .35 da linha da cerca, some. Devolve a lista do que mexeu, para o console da prévia
+export function semAtravessar(raiz, rx, o = {}) { raiz.updateMatrixWorld(true); const B = [], mexeu = [], v = new THREE.Vector3(), bar = o.barreira || /fencing|fixtures_doors_fences|walls_/;
+  raiz.traverse(m => { if (m.isMesh && bar.test(m.userData.tile || '')) { const b = new THREE.Box3().setFromObject(m), d = b.getSize(v);
+    if (d.x < .1) { b.min.x -= .05; b.max.x += .05; } if (d.z < .1) { b.min.z -= .05; b.max.z += .05; } B.push(b); } });
+  const cruza = bb => B.find(b => b.intersectsBox(bb));
+  for (const g of [...raiz.children]) { const u = g.userData.uid; if (!u || !rx.test(u) || !g.visible) continue;
+    if (g.userData.tile && !g.userData.m3d) { const p = g.position; if (B.some(b => p.x > b.min.x - .35 && p.x < b.max.x + .35 && p.z > b.min.z - .35 && p.z < b.max.z + .35)) { g.visible = false; mexeu.push(u + ' (some)'); } continue; }
+    let k = 0, bb = new THREE.Box3().setFromObject(g).expandByScalar(-.02), b;
+    while ((b = cruza(bb)) && k++ < 3) { const dx = Math.min(bb.max.x - b.min.x, b.max.x - bb.min.x), dz = Math.min(bb.max.z - b.min.z, b.max.z - bb.min.z);
+      if (dx < dz) g.position.x += (bb.getCenter(v).x < (b.min.x + b.max.x) / 2 ? -1 : 1) * (dx + .06); else g.position.z += (bb.getCenter(v).z < (b.min.z + b.max.z) / 2 ? -1 : 1) * (dz + .06);
+      g.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(g).expandByScalar(-.02); }
+    if (cruza(bb)) { g.visible = false; mexeu.push(u + ' (some)'); } else if (k) mexeu.push(u); }
+  if (mexeu.length) console.warn('CERCA: fora da cerca', mexeu.join(', ')); return mexeu; }
 // sombras(g): o que é modelo com luz faz e recebe sombra; a mancha redonda falsa do pz.js sai
 export const sombras = g => g.traverse(m => { if (m.isMesh && m.geometry?.type === 'CircleGeometry' && m.material?.color?.getHex() === 0) { m.visible = false; return; }
   if (m.isMesh && !m.material?.isMeshBasicMaterial && !m.isPoints) { m.castShadow = true; m.receiveShadow = true; } });
@@ -1553,7 +1583,7 @@ export const sombras = g => g.traverse(m => { if (m.isMesh && m.geometry?.type =
 export const DIA_DO_JOGO = [[0, '#6674aa', '#94a4d8', '#22242e', 1.55, '#a8bcff', .8], [5.5, '#66709c', '#98a0c8', '#22222c', 1.3, '#b0b8ff', .8], [7.5, '#f6d9bc', '#e8d4d8', '#4a3a2c', 1.7, '#ffb878', 2.2],
   [10, '#ffffff', '#dfe6f5', '#5a4a30', 2.0, '#ffe6c4', 2.6], [14, '#fffaf0', '#dfe6f5', '#5a4a30', 2.0, '#ffedd0', 2.7], [16.5, '#ffdfae', '#f4d6b8', '#4e3a26', 1.8, '#ffb460', 2.9],
   [18, '#ffac66', '#ffbc92', '#44301e', 1.6, '#ff9442', 3.1], [19.3, '#c4705c', '#c890a0', '#2e2424', 1.4, '#ff7a40', 2.0], [20.5, '#747cae', '#9ca4d4', '#26262e', 1.6, '#a8bcff', .8], [24, '#6674aa', '#94a4d8', '#22242e', 1.55, '#a8bcff', .8]];
-export function luzDoDia(o = {}) { const L = o.metade || 16;
+export function luzDoDia(o = {}) { const L = o.metade || 16; luzAutomatica();
   sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -L, right: L, top: L, bottom: -L, far: 90 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.map?.dispose(); sun.shadow.map = null;
   const PL = new THREE.PointLight('#ffb968', 0, 7, 1.4); scene.add(PL); const DIR = new THREE.Vector3(-6, 12, 9);
   const mistura = (a, b, t) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString(), sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };

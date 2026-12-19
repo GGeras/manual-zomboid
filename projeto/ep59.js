@@ -5,7 +5,7 @@
 // Grade de quadrados no chão: não existe no catálogo nem foi achada no jogo pronta → a área vai só pela modal (decisão do Bruno). Som de porco: sem som (nenhum no catálogo).
 import { THREE, PZ, pose, S, scene, cam, puff, U } from './engine.js';
 import { run } from './ep3d.js';
-import { camOn, rota, VEL, sombras, umaLuz, luzDoDia, neblina, fazenda, patioAbate } from './cenarios.js';
+import { camOn, rota, VEL, sombras, umaLuz, luzDoDia, neblina, fazenda, patioAbate, semAtravessar } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura, pesAcimaModais, apoiaNoChao } from './animacoes.js';
 import { montarSandbox, PAREDES } from './cena.js';
 const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
@@ -42,7 +42,8 @@ for (let x = 46; x <= 51; x++) { cena.paredes.push({ x, z: 26, andar: 0, lado: '
 for (let z = 26; z <= 32; z++) [46, 52].forEach(x => cena.paredes.push({ x, z, andar: 0, lado: 'o', tex: 'cerca_tela' }));
 const ob = (uid, item, x, z, o = {}) => cena.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1, ...o });
 ob('e59g1', 'objeto.porteira_ferro', 13, 32, { w: 2 }); ob('e59g2', 'objeto.porteira_ferro', 13, 34, { w: 2 }); ob('e59g3', 'objeto.porteira_ferro', 48, 33, { w: 2 });
-ob('e59c1', 'objeto.cocho_comida', 15, 35); ob('e59c2', 'objeto.cocho_comida', 47, 27); ob('e59c3', 'objeto.cocho_agua', 51, 31, { rot: 1 });
+ob('e59c1', 'objeto.cocho_comida', 14.55, 35);   // 19/12: x 15 → 14,55 (o cocho cruzava a cerca leste do cercado pequeno)
+ ob('e59c2', 'objeto.cocho_comida', 47, 27); ob('e59c3', 'objeto.cocho_agua', 51, 31, { rot: 1 });
 Object.assign(cena.objetos.find(o => o.uid === 'l151'), { x: 48.6, z: 29.6, giro: [0, 250, 0] });
 ob('e59t1', 'animal.poult', 49.6, 30.4, { giro: [0, 200, 0] }); ob('e59t2', 'animal.poult', 50.2, 29.7, { giro: [0, 120, 0] }); ob('e59t3', 'animal.poult', 47.8, 30.6, { giro: [0, 300, 0] });
 ob('e59h1', 'animal.chick', 41.6, 30.4, { giro: [0, 60, 0] }); ob('e59h2', 'animal.chick', 38.6, 29.9, { giro: [0, 210, 0] });
@@ -73,11 +74,12 @@ cena.objetos.push({ uid: 'e59p', item: 'animal.turkey-perua', categoria: 'animal
 // fora das cercas, no fundo (−x/−z), nunca do lado da câmera
 { let sem = 5911; const rnd = () => { sem = (sem * 16807) % 2147483647; return (sem - 1) / 2147483646; }, g = () => ({ giro: [0, Math.round(rnd() * 360), 0] });
   const F = (uid, it, x, z, o = {}) => CAT[it] && ob(uid, it, x, z, { ...g(), ...o });
-  [[2.6, 20.6], [3.5, 20.5], [16.3, 20.6], [2.6, 31.3], [12.6, 34.6], [22.6, 42.4], [32.4, 36.5]].forEach(([x, z], k) => F('feno' + k, 'objeto.haybale_ground', x, z));
+  [[2.6, 20.6], [3.5, 20.5], [16.3, 20.6], [2.6, 31.3], [11.2, 36.2], [22.6, 42.4], [32.4, 36.5]].forEach(([x, z], k) => F('feno' + k, 'objeto.haybale_ground', x, z));
   let n = 0; [[2.5, 16.5, 20.5, 31.5, 14], [12.4, 15.6, 34.4, 37.6, 4], [22.4, 32.6, 36.4, 42.6, 10]].forEach(([x0, x1, z0, z1, k]) => {
     for (let t = 0; t < 40 && k > 0; t++) { const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0); if (Math.abs(x - Math.round(x)) < .2 || Math.abs(z - Math.round(z)) < .2) continue; F('tufo' + n++, 'objeto.haytuft', x, z); k--; } });
   F('ferr1', 'objeto.rake', 18.3, 33.5); F('ferr2', 'objeto.gardenhoe', 18.7, 34.3); F('ferr3', 'objeto.handscythe', 19.4, 33.7); F('ferr4', 'objeto.leafrake', 20.6, 34.6);
-  F('ferr5', 'objeto.crate_advanced', 19.3, 35.4); F('ferr6', 'objeto.craftingsack_open', 20.2, 35.8); F('ferr7', 'objeto.bucket_ground', 22.7, 36.7); F('ferr8', 'objeto.bucket_ground', 16.4, 31.4);
+  // 19/12 (Bruno): caixote e saco saíram (no meio do caminho, fora do tamanho do jogo)
+  F('ferr7', 'objeto.bucket_ground', 22.7, 36.7); F('ferr8', 'objeto.bucket_ground', 16.4, 31.4);
   const MUDA = ['riverbirch', 'dogwood', 'redmaple', 'yellowwood', 'americanlinden'].map(e => 'vegetacao.arvore_' + e + '_muda'), PL = [0, 1, 2, 3, 8, 9, 16, 17].map(k => 'vegetacao.d_plants_1_' + k);
   [[3, 18.6], [7, 18.4], [11, 18.7], [15, 18.5], [0.6, 23], [0.5, 27.5], [0.7, 31], [20.6, 38], [20.5, 41.5], [25, 34.8], [29.5, 35]].forEach(([x, z], k) => F('muda' + k, MUDA[k % MUDA.length], x, z));
   [[5, 19.2], [9.5, 19], [13.5, 19.3], [1.2, 25], [1.3, 29.5], [21.2, 39.6], [27, 35.4], [31.8, 35.3]].forEach(([x, z], k) => F('planta' + k, PL[k % PL.length], Math.floor(x), Math.floor(z))); }
@@ -97,6 +99,7 @@ cena.objetos.push({ uid: 'e59p', item: 'animal.turkey-perua', categoria: 'animal
     if (grama && rnd() < .22 && livre(p.x + .5, p.z + .5)) { const v = 'vegetacao.d_plants_1_' + [0, 1, 2, 3, 8, 9, 16, 17][Math.floor(rnd() * 8)];   // d_generic_1 é pedra/galho no jogo: só planta aqui
       if (CAT[v]) ob('mato' + n++, v, p.x, p.z); } }); }
 const SB = await montarSandbox(cena, CAT, { x: 500, z: 500 }), C = SB.C;
+semAtravessar(C.G, /^(feno|ferr|tufo|lad|chao|mato|muda|planta|e59[cthlp])/);   // 19/12: nada atravessa cerca (o cocho e59c1 também cruzava)
 const P = (i, j) => ({ x: 500.5 + i, z: 500.5 + j });   // coordenada do mapa (a mesma dos objetos da cena) → mundo
 const UID = Object.fromEntries(C.G.children.filter(o => o.userData.uid).map(o => [o.userData.uid, o]));
 // autorrevisão 18/12 (ângulo/cenário): o cachaço do mapa (l136) ficava cortado na borda direita, embaixo dos botões do app, nos planos do chiqueiro de fora

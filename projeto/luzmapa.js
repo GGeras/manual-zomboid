@@ -15,6 +15,7 @@
 //       const L = luz('fogueira'); ... a cada quadro: L.set(f, x, z, k); LM.update(f)   (luz.js)
 //       LM.ambiente(t)  // 0 = noite, .5 = sol baixo, 1 = sol alto (ou o nome). Fixo até ser mudado (nada de ciclo sozinho).
 import { THREE, scene, hemi, sun, lamps } from './engine.js';
+import { luzAutomatica } from './cenarios.js';   // 19/12: a mesma luz para tudo, sem aplicar à mão
 import { JANELAS } from './assets/tiles/familias.js';
 
 const JAN = new Set(JANELAS), ESC = 4;   // a textura guarda luz/4 (8 bits): permite luz até 4× a cor do ladrilho
@@ -54,7 +55,7 @@ function patch(m) {
 // ---------- a grade ----------
 let ATIVO = null, ORIG = null;
 export const mapaAtivo = () => ATIVO;
-export function luzMapa(C, o = {}) {
+export function luzMapa(C, o = {}) { luzAutomatica({ luz: false });
   const i0 = o.i0 ?? -12, j0 = o.j0 ?? -12, i1 = o.i1 ?? 12, j1 = o.j1 ?? 12, nx = i1 - i0 + 2, nz = j1 - j0 + 2;   // cantos
   const dado = new Uint8Array(nx * nz * 4), tex = new THREE.DataTexture(dado, nx, nz, THREE.RGBAFormat);
   tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;

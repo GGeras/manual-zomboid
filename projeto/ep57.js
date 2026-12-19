@@ -6,7 +6,7 @@
 // Personagem: traje de ronda do roteiro (camisa xadrez, calça e boné camuflados, botas), cabelo "de chapéu" (vestidoCom), sem mochila.
 import { THREE, PZ, pose, S, scene, cam, puff, U, hemi, sun } from './engine.js';
 import { run } from './ep3d.js';
-import { camOn, rota, VEL, neblina, umaLuz, sombras, luzDoDia } from './cenarios.js';
+import { camOn, rota, VEL, neblina, umaLuz, sombras, luzDoDia, semAtravessar } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura, setaObjeto, pesAcimaModais } from './animacoes.js';
 import { montarSandbox } from './cena.js';
 import { vestidoCom } from './extra/zumbis.js';
@@ -73,6 +73,7 @@ obj('b13g', 'objeto.trapcage', 21.05, 17.0, 350, { y: BANCA });
       if (longe(x + .5, z + .5, .9)) obj('folha' + n++, FOLHAS[Math.floor(rnd() * FOLHAS.length)], x, z); }); });
 }
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
+semAtravessar(MAPA.C.G, /^(chao|folha|tronco)/);   // 19/12: nada do chão espalhado atravessa cerca ou parede
 const W = (i, j, y = 0) => new THREE.Vector3(X0 + .5 + i, y, Z0 + .5 + j);   // ladrilho → mundo (igual ao cena.js)
 const UID = Object.fromEntries(MAPA.C.G.children.filter(o => o.userData.uid).map(o => [o.userData.uid, o]));
 window.__ep57 = { UID, MAPA };   // conferência no navegador

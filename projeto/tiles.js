@@ -24,7 +24,13 @@ export function modoFP(on = true) { FP = !!on; }
 export const ehFP = () => FP;
 export function fpCamera(c) { const w = new THREE.Vector3(); GIRAM.forEach(m => { m.parent.getWorldPosition(w); w.add(m.userData.base);
   m.rotation.set(0, Math.atan2(c.position.x - w.x, c.position.z - w.z), 0); }); }
-const filtro = t => { t.colorSpace = THREE.SRGBColorSpace;
+// borda sem branco (Bruno 19/12: "pixel branco no contorno da textura", "entre as cercas"): o PNG do jogo guarda branco (255,255,255) no pixel
+// transparente em volta do desenho; o filtro linear puxava esse branco para a borda. A textura sobe pré-multiplicada (o transparente vira 0) e o
+// shader divide pela alfa do desenho depois de ler: a borda fica com a cor do próprio desenho. alfaLimpo(m) encadeia no onBeforeCompile que houver
+export const alfaSh = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n#ifdef USE_MAP\n  diffuseColor.rgb /= max( sampledDiffuseColor.a, 0.0001 );\n#endif'); };
+export const alfaLimpo = m => { if (m.userData.alfa) return m; m.userData.alfa = 1; const ant = m.onBeforeCompile, k0 = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => { if (ant) ant.call(m, sh, r); alfaSh(sh); }; m.customProgramCacheKey = () => (k0 ? k0.call(m) : '') + '|alfa'; return m; };
+const filtro = t => { t.colorSpace = THREE.SRGBColorSpace; t.premultiplyAlpha = true;
   if (FP) { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.NearestFilter; t.anisotropy = 8; }
   else { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; } return t; };
 const TEX = {}, MAT = {}; window.__TILE_NAMES = () => Object.keys(TEX);   // lista dos sprites usados (pipeline/pz/tiles_usados.mjs)
@@ -43,7 +49,7 @@ function tex(name) { if (TEX[name]) return TEX[name]; if (!META[name]) throw new
   PEND.push(new Promise(res => { const im = new Image(); im.onload = () => { if (window.EP && window.EP.semSombraPng) { const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, cv.width, cv.height); limpaSombra(d.data); g.putImageData(d, 0, 0); t.image = cv; } else t.image = im; t.needsUpdate = true; res(); }; im.onerror = () => { console.warn('tile ausente: ' + name); res(); }; im.src = './assets/tiles/' + name + '.png'; }));
   return TEX[name] = t; }
 function mat(name, o = {}) { const k = name + '|' + (o.op || '') + '|' + (o.tint || '') + '|' + (o.solida ? 's' : ''); if (MAT[k]) return MAT[k];
-  const m = new THREE.MeshBasicMaterial({ map: o.solida ? texSolida(name) : tex(name), alphaTest: o.op ? .02 : .45, side: THREE.DoubleSide, transparent: !!o.op, opacity: o.op || 1, depthWrite: !o.op });
+  const m = alfaLimpo(new THREE.MeshBasicMaterial({ map: o.solida ? texSolida(name) : tex(name), alphaTest: o.op ? .02 : .45, side: THREE.DoubleSide, transparent: !!o.op, opacity: o.op || 1, depthWrite: !o.op }));
   m.userData.tint = new THREE.Color(o.tint || '#ffffff'); m.color.copy(m.userData.tint); MATS.push(m); return MAT[k] = m; }
 // REGRA 4.7 (23/11): o personagem em contato com um móvel (sentado na poltrona, mão na bancada) fica SEMPRE por cima do desenho dele,
 // nunca "cortado" pela caixa do sprite. Cada móvel tem material próprio; m.sobrepor(true) desenha o móvel antes do personagem e sem
@@ -71,7 +77,7 @@ function m3dDados() { if (M3D !== undefined) return M3D; try { const x = new XML
 function m3dGrupo(name, o) { const d = m3dDados(), it = d && d.itens[name]; if (!it) return null; const md = d.modelos[it.m];
   const k = it.m + '#m3d|' + (o.tint || ''); let mt = MAT[k];
   if (!mt) { const t = filtro(new THREE.Texture()); PEND.push(new Promise(res => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; res(); }; im.onerror = res; im.src = md.tex; }));
-    mt = MAT[k] = new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide }); mt.userData.tint = new THREE.Color(o.tint || '#ffffff'); mt.color.copy(mt.userData.tint); MATS.push(mt); }
+    mt = MAT[k] = alfaLimpo(new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide })); mt.userData.tint = new THREE.Color(o.tint || '#ffffff'); mt.color.copy(mt.userData.tint); MATS.push(mt); }
   const g = new THREE.Group(), r = new THREE.Group();
   for (const [w, h, p, x, y, z, faces] of md.caixas) { const b = new THREE.BoxGeometry(w, h, p).translate(x, y, z), uv = b.attributes.uv;
     faces.forEach(([u0, v0, u1, v1], f) => { for (let q = f * 4; q < f * 4 + 4; q++) uv.setXY(q, u0 + uv.getX(q) * (u1 - u0), v0 + uv.getY(q) * (v1 - v0)); }); r.add(new THREE.Mesh(b, mt)); }
@@ -112,7 +118,7 @@ function matEncaixe(name, o = {}) { const k = name + '#encaixe|' + (o.tint || ''
   if (!t) { t = TEX[name + '#encaixe'] = filtro(new THREE.Texture()); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
     PEND.push(new Promise(res => { const im = new Image(); im.onload = () => { t.image = sangrar(im); t.needsUpdate = true; res(); };
       im.onerror = () => { console.warn('tile ausente: ' + name); res(); }; im.src = './assets/tiles/' + name + '.png'; })); }
-  const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: .45, side: THREE.DoubleSide });
+  const m = alfaLimpo(new THREE.MeshBasicMaterial({ map: t, alphaTest: .45, side: THREE.DoubleSide }));
   m.userData.tint = new THREE.Color(o.tint || '#ffffff'); m.color.copy(m.userData.tint); MATS.push(m); return MAT[k] = m; }
 // altura da caixa para caber o desenho inteiro: o topo opaco (y0) tem que cair dentro da silhueta da caixa
 function autoH(name, w, d, dx = 0, dz = 0) { if (!META[name]) throw new Error('tiles: sprite ausente: ' + name); const [, y0, , , , h] = META[name]; const back = new THREE.Vector3(dx - w / 2, 0, dz - d / 2).dot(UP);
@@ -206,7 +212,7 @@ export function cena(x0, z0) {
         if (v >= 0) p.y = v / UP.y; else p.addScaledVector(H, -v / D.y); p.addScaledVector(D, .1); pos.push(p.x + di, p.y, p.z + dj); uv.push(px / w, 1 - py / h); }));
       for (let k = 0; k < 2; k++) { const q = k * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-      const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: .45, side: THREE.DoubleSide }); m.userData.tint = new THREE.Color(o.tint || '#ffffff'); m.color.copy(m.userData.tint); MATS.push(m);
+      const m = alfaLimpo(new THREE.MeshBasicMaterial({ map: t, alphaTest: .45, side: THREE.DoubleSide })); m.userData.tint = new THREE.Color(o.tint || '#ffffff'); m.color.copy(m.userData.tint); MATS.push(m);
       const f = put(new THREE.Mesh(g, m), i, j, 0, partes[0][0]); sobreposto(f); return f; },
     // peça de rua/fazenda em 3D (Jose, 16/12): modelo de pipeline/pz/moveis3d.py (família 'rua'), também na câmera livre; null = sem o modelo
     peca3d(name, i, j) { const g3 = m3dGrupo(name, {}); if (g3) { put(g3, i, j, 0, name); OBJS.push([name, i, j]); } return g3; },

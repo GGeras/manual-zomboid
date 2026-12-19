@@ -404,7 +404,22 @@ function geomSolta(name) { const t = TAMPAS[name]; if (!t) return geom(name); co
 // item do jogo como modelo 3D (galão, garrafa, panela...). Devolve um grupo já na escala do personagem.
 const ITEM_ROT = { cookingpot: [-Math.PI / 2, 0, 0],   // acerto de pose: alguns modelos vêm deitados (feitos para a mão). Revisão 09/12: panela estava de boca para baixo (+90)
   bag_alice: [Math.PI / 2, Math.PI, 0], bag_bighiking: [Math.PI / 2, Math.PI, 0], bag_duffel: [Math.PI / 2, Math.PI, 0], bag_hiking: [Math.PI / 2, Math.PI, 0], bag_school: [Math.PI / 2, Math.PI, 0] };   // mochilas na pose de chão do jogo (*_Ground.fbx: rotação que alinha a malha, medida); os episódios usam propMesh e giram por conta própria
-export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]; const g = new THREE.Group(); const me = new THREE.Mesh(geomSolta(name), material(tex(texName || name)));
+// 19/12 (Bruno: "fenos com iluminação bugada"): o x invertido (−s) do itemModel vira a ordem dos triângulos; com DoubleSide o three.js
+// tomava a face de fora por face de trás e virava a normal → luz por dentro (objeto escuro, topo mais escuro que o lado). A ordem volta aqui,
+// uma vez por malha (cache): todo item do jogo recebe a luz igual ao resto da cena, sem ajuste por objeto
+const GI = {};
+// só vira quando a malha está mesmo do avesso: a maioria dos triângulos aponta contra as normais gravadas (o fardo); pedra e ferramenta já vêm certas
+function avesso(g) { const P = g.attributes.position, N = g.attributes.normal; if (!N) return false; const I = g.index ? g.index.array : null, n = I ? I.length : P.count;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), m = new THREE.Vector3(), t = new THREE.Vector3(); let contra = 0, total = 0;
+  for (let k = 0; k + 2 < n; k += 3) { const i0 = I ? I[k] : k, i1 = I ? I[k + 1] : k + 1, i2 = I ? I[k + 2] : k + 2;
+    a.fromBufferAttribute(P, i0); b.fromBufferAttribute(P, i1); c.fromBufferAttribute(P, i2); t.subVectors(c, b).cross(m.subVectors(a, b)); if (t.lengthSq() < 1e-12) continue;
+    m.fromBufferAttribute(N, i0).add(c.fromBufferAttribute(N, i1)).add(a.fromBufferAttribute(N, i2)); total++; if (t.dot(m) < 0) contra++; }
+  return total > 0 && contra > total / 2; }
+function geomEspelho(name) { if (GI[name]) return GI[name]; const g0 = geomSolta(name); if (!avesso(g0)) return (GI[name] = g0); const g = g0.clone(), I = g.index;
+  if (I) { const a = I.array; for (let k = 0; k < a.length; k += 3) { const t = a[k + 1]; a[k + 1] = a[k + 2]; a[k + 2] = t; } I.needsUpdate = true; }
+  else { const P = g.attributes; for (const nm in P) { const at = P[nm], n = at.itemSize, v = at.array; for (let k = 0; k < at.count; k += 3) for (let c = 0; c < n; c++) { const t = v[(k + 1) * n + c]; v[(k + 1) * n + c] = v[(k + 2) * n + c]; v[(k + 2) * n + c] = t; } at.needsUpdate = true; } }
+  return (GI[name] = g); }
+export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]; const g = new THREE.Group(); const me = new THREE.Mesh(geomEspelho(name), material(tex(texName || name)));
   if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; const k = new THREE.Group(); k.scale.set(-s, s, s); const r = new THREE.Group();   // x invertido: desfaz o espelhamento do formato do jogo (textos legíveis)
   if (ITEM_ROT[name]) r.rotation.set(...ITEM_ROT[name]); r.add(me); k.add(r);
   g.add(k); g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g); k.position.y = -bb.min.y; k.position.x = -(bb.min.x + bb.max.x) / 2; k.position.z = -(bb.min.z + bb.max.z) / 2; g.userData.item = name; return g; }
