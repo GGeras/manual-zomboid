@@ -1,0 +1,40 @@
+# Registro de revisões: o que virou regra e o que foi pontual
+
+Cada ajuste de vídeo entra aqui, tanto o pedido pelo Bruno ou pelo Jose quanto o achado na autorrevisão.
+Cada linha registra a decisão e o motivo:
+- **regra Rn**: o erro pode voltar em outro vídeo. A regra fica na tabela do topo de `canal/qualidade-de-take.md`.
+- **reforço Rn**: a regra já existia e não foi seguida.
+- **pontual**: o erro era só daquele elemento. Foi corrigido no episódio e não vira regra.
+
+Como usar:
+- **Ao começar um episódio:** ler as linhas mais novas e aplicar as regras novas já na decupagem.
+- **Ao revisar:** um erro marcado como pontual que aparecer de novo passa a ser regra.
+
+Origem: **P** = pedido, **A** = autoanálise.
+
+## 19/12/2026 — EP57 a EP60 (Bruno)
+
+| ep | origem | ajuste | decisão | motivo |
+|---|---|---|---|---|
+| 58 | P | Luz bugada: personagem e rato acesos, cenário escuro (as 3 luzes antigas do `engine.js` só acendiam modelo) | **regra R14** | Toda luz pontual tem o mesmo risco. Corrigido no código de todos os episódios: `luzmapa.js` apaga essas luzes. |
+| 58 | P | Piso instanciado lia a luz da origem da cena | pontual (código) | Corrigido em `luzmapa.js` para todos os episódios. |
+| 58 | P | Textura da poltrona, chão com emenda, camisa atravessando o corpo | pontual | Defeito de cada elemento. A regra geral já existia (seção 2). |
+| 58 | P | Mesa reta → de lado; quarto e fim do vídeo vazios | reforço R1 | Lugar montado e nunca canto liso: a regra já existia. |
+| 58 | P | Leitura com respiração rápida e forte | **regra R20** (ritmo do clipe) | Acelerar o clipe aprovado é um erro que volta. |
+| 58 | P | Lanterna de 59 cm e torta na mão | reforço R5 | A regra já mandava usar o tamanho do jogo: malha × 1,94 do osso. O certo é cerca de 26 cm. |
+| 59 | P | Carinho e mamada longe da vaca | reforço R10 / R6 | Ação colada no alvo, pela lógica do jogo. |
+| 59 | P | Bezerro e leitões virados para o lado errado | **regra R15** | O giro do bicho não segue `face()`: é preciso medir no corpo. |
+| 59 | P | Cercado: uma espécie por cercado, mais filhotes, cerca de arame farpado do jogo | **regra R16** | Construção errada para o uso é reconhecida na hora. |
+| 59 | A | Árvore tapando o take do peru; vaca e personagem no mesmo ponto | reforço R10 | Assunto inteiro e visível. |
+| 60 | P | Objetos em cima da água; TV flutuando | reforço seção 2 | Objeto apoiado na superfície medida. |
+| 60 | P | Fato errado da borda d'água; horário do Life and Living e fitas VHS | reforço CLAUDE.md 1 e 3 | Fato só do código do jogo. Validado em `info-validada/` (pesca, xp). |
+| 60 | P | Som do nada em 01:01 (`levelup` sem subir de nível) | **regra R18** | Efeito sem causa pode voltar em qualquer `ep.json`. |
+| 60 | P | Móvel da TV virado | **regra R17** | Conjunto de móveis com a mesma frente. |
+| 60 | P | Personagem e peixes pequenos no quadro | reforço R11 / R19 | Fechar no exemplo e mostrar o assunto inteiro. |
+| 60 | P | Móveis acesos à noite (`luzSandbox` só em piso e parede) | **regra R14** | Filtro parcial de luz é o mesmo erro da R14. |
+| 57 | A | Câmera perto demais: personagem cortado, chão e bancada pixelados | **regra R19** | Erro que se repete em todo cenário de sprite. |
+| 57 | A | Alface e pão citados na fala 6 sem objeto em cena e com a ficha na fala 5 | **regra R20** | Reescrita da fala (escada didática) deixou a cena para trás. |
+| 57 | P | Luz e sombra fracas: céu mais forte que o sol e sol fixo pelo `setCam` | **regra R13** | Atinge todo episódio com `luzDoDia`. EP59 e EP60 ainda pendentes. |
+| 57 | A | Cabeça encostando no título (falas 8 e 10) | **regra R19** | Mesmo caso: conferir o primeiro e o último quadro. |
+| 57/58 | A | Personagem com roupa de ronda e camisa xadrez × regra 3 do canal (personagem padrão) | pendente | Decisão do Bruno: a roupa está na decupagem aprovada. |
+| — | A | Comentário `//` na mesma linha de código num script de edição quebrou o js | pontual (método) | Fica na memória do Claude. Não é regra de vídeo. |
