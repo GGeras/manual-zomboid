@@ -62,7 +62,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 - Roteiro está em `roteiros/epNN-*.md` e `projeto/epNN.ep.json` (campo `roteiro` = prompt do ElevenLabs): não pedir ao Jose.
 - Episódio novo parte só das fontes atuais (roteiro, `info-validada/`, `canal/`, catálogo aprovado, APIs de `engine.js`/`cenarios.js`/`ep-core.js`/`animacoes.js`); **não copiar** cfg/js de episódios antigos como modelo (carregam ruído e soluções descartadas).
 - Catálogo antes de criar: `python ferramentas/catalogo_aviso.py --ficha NN` (itens do episódio: id, etapa, código, uso) e `--aprovados [categoria]`. Reusar o aprovado; não ler o `catalogo.json` nem o código inteiro.
-- Voz: Jhony Tygas – Natural Mature, Eleven v4, velocidade 1.00, estabilidade 45, similaridade 75. Não clonar. Provisória (Bruno 19/12): Qwen3-TTS local com o timbre do Tygas por referência (exceção autorizada pelo Bruno, só rascunho/prévia) — `tts_rascunho.py`, venv `.venv-qwen` do `instalar.bat` (PC com NVIDIA); sem ele, Piper. Pronúncia da voz provisória: `projeto/pipeline/pronuncia.json` (termo que a voz erra entra lá).
+- Voz: Jhony Tygas – Natural Mature, Eleven v4, velocidade 1.00, estabilidade 45, similaridade 75. Não clonar. Provisória (Bruno 19/12): Qwen3-TTS local com o timbre do Tygas por referência (exceção autorizada pelo Bruno, só rascunho/prévia) — `tts_rascunho.py`, venv `.venv-qwen` do `instalar.bat` (PC com NVIDIA); sem ele, Piper. Pronúncia da voz provisória: `projeto/pipeline/pronuncia.json` (termo que a voz erra entra lá). Voz v2 (Bruno 19/12): só o timbre, texto inteiro de uma vez (semente 42) e acabamento; pontuação de fala opcional em `audio/nsNN.voz.json` (só a voz lê).
 
 ## 5. Pastas
 | pasta | conteúdo |

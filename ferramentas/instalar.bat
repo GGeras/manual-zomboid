@@ -22,14 +22,18 @@ set "NV="
 where nvidia-smi >nul 2>nul && set NV=1
 if exist "%SystemRoot%\System32\nvidia-smi.exe" set NV=1
 if not defined NV goto :semqwen
-if exist ".venv-qwen\Scripts\python.exe" goto :semqwen
+if exist ".venv-qwen\Scripts\python.exe" goto :qwenextra
 echo Instalando a voz provisoria Qwen3-TTS (~5 GB, mais ~4 GB do modelo no primeiro uso)...
 set "QT=--index-url https://download.pytorch.org/whl/cu128 torch torchaudio"
 %PY% -m venv .venv-qwen || goto :qwenfalhou
 .venv-qwen\Scripts\python -m pip install %QT% || goto :qwenfalhou
-.venv-qwen\Scripts\python -m pip install qwen-tts soundfile || goto :qwenfalhou
+.venv-qwen\Scripts\python -m pip install qwen-tts soundfile faster-whisper || goto :qwenfalhou
 rem o qwen-tts pode trocar o torch pelo de CPU: volta o da GPU (cu128 = RTX 50xx)
 .venv-qwen\Scripts\python -m pip install --force-reinstall --no-deps %QT% || goto :qwenfalhou
+goto :semqwen
+:qwenextra
+rem venv ja existia: garante o faster-whisper (corta a voz v2 nas falas, Bruno 19/12)
+.venv-qwen\Scripts\python -m pip install -q faster-whisper || goto :qwenfalhou
 goto :semqwen
 :qwenfalhou
 echo AVISO: Qwen3-TTS falhou - a voz de rascunho fica no Piper.

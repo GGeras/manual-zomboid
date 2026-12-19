@@ -5,6 +5,9 @@ Motor (Bruno 19/12): Qwen3-TTS com o timbre do Tygas (pipeline/tts_qwen.py, roda
 ferramentas/instalar.bat em PC com NVIDIA). Sem esse venv (PC sem GPU, nuvem) cai no Piper, como antes, com AVISO.
 PZ_TTS_MOTOR=piper força o Piper; PZ_QWEN_PY = outro python do Qwen.
 Pronúncia (Bruno 19/12): pipeline/pronuncia.json troca o que a voz lê ("XP" -> "xis pê"); vale para os dois motores; roteiro e legenda não mudam.
+Fala da voz (Bruno 19/12, opcional): audio/nsNN.voz.json = mesma lista do nsNN.json (mesmo número de falas) com pontuação de fala
+("Pro coelho? A Gaiola.", "Ratoeira... mas") para pausa e entonação. Só a voz lê; legenda e tempos seguem o nsNN.json.
+Qwen v2 (Bruno 19/12): texto inteiro de uma vez, cortado nas pausas (pipeline/tts_qwen.py) + acabamento (MASTER: EQ, compressor, -16 LUFS).
 Pausa por fala (15/12, EP49: "pausa leve entre blocos/etapas"): "pausas" no epNN.ep.json = segundos de silêncio DEPOIS de cada fala
 (lista na ordem das falas; faltando, vale o PZ_TTS_GAP). Sem "pausas" = igual ao de antes.
 Piper: --noise-w 0 (25/11) e PZ_TTS_LS (velocidade). Qwen: semente fixa (mesma fala = mesma duração no mesmo PC); PZ_TTS_LS não vale.
@@ -20,7 +23,10 @@ TROCAS = json.load(open('pipeline/pronuncia.json', encoding='utf-8'))['trocas']
 def falar(s):
     for a, b in TROCAS: s = re.sub(a, b, s)
     return s
-ditas = [falar(s) for s in fr]
+voz = f'audio/ns{n}.voz.json'; fv = json.load(open(voz, encoding='utf-8')) if os.path.exists(voz) else fr
+if len(fv) != len(fr): sys.exit(f'ERRO: {voz} tem {len(fv)} falas e o ns{n}.json tem {len(fr)}; precisam ser iguais.')
+ditas = [falar(s) for s in fv]
+MASTER = 'highpass=f=70,equalizer=f=200:t=q:w=1:g=-2,equalizer=f=3500:t=q:w=1.2:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=8:release=120,loudnorm=I=-16:TP=-1.5'
 
 QPY = os.environ.get('PZ_QWEN_PY') or os.path.abspath('../.venv-qwen/Scripts/python.exe')
 motor = os.environ.get('PZ_TTS_MOTOR', 'qwen')
@@ -43,5 +49,5 @@ for i in range(len(parts)):
     if g not in SIL:
         SIL[g] = f'{tmp}/sil{len(SIL)}.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'anullsrc=r={sr}:cl=mono', '-t', str(g), SIL[g]], check=True)
 open(f'{tmp}/l.txt', 'w').write(''.join(f"file '{p}'\nfile '{SIL[gap(i)]}'\n" for i, p in enumerate(parts)))
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/l.txt', '-ar', '44100', '-b:a', '160k', f'audio/n{n}.mp3'], check=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/l.txt'] + (['-af', MASTER] if motor == 'qwen' else []) + ['-ar', '44100', '-b:a', '160k', f'audio/n{n}.mp3'], check=True)
 print('T:', json.dumps(T), 'END:', round(t, 2))
