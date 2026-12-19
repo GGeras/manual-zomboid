@@ -401,6 +401,7 @@
   "s_tying": "Bob/Bob_IdleCraftTyingMid.x",
   "s_takerack": "Bob/Bob_IdleTakeOffRack_Mid.x",
   "s_eatbowl": "Bob/Bob_IdleEatingFromBowl.x",
+  "s_eat1hand": "Bob/Bob_IdleEating1Hand.x",
   "s_eatcan": "Bob/Bob_IdleEatingFromCan.x",
   "s_fillpot": "Bob/Bob_IdleFill_CookingPot.x",
   "s_seatedext": "Bob/Bob_IdleSeatedExt01.x",

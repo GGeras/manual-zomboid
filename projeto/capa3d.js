@@ -91,6 +91,17 @@ const SC = {
     const cx = x + .7, cz = z - .15, cesta = item('gardenbasket_ground', cx, 0, cz, .4);
     const bs = []; for (let n = 0; n < 9; n++) { const a = n * 2.4, r = n < 6 ? .12 : .06; bs.push(item('potato_ground', cx + Math.cos(a) * r, n < 6 ? .07 : .15, cz + Math.sin(a) * r, a, true)); }
     fit([S, cesta], .84); },
+  // 56 Podre vira minhoca (B42.22): de pé com o tomate podre do jogo na mão, olhando para duas minhocas do jogo (ampliadas) no chão
+  '56': async () => { const [x, z] = A(0, 0);
+    await PZ.addModelos((await import('./assets/pz/itens/Food.js')).default);
+    const chao = o => { o.updateMatrixWorld(true); o.position.y -= new THREE.Box3().setFromObject(o, true).min.y; };
+    const tm = PZ.propMesh('tomato_groundrotten', (PZ.MODELS.mesh.tomato_groundrotten || {}).tex || 'tomato_groundrotten'), gt = new THREE.Group(), v = new THREE.Vector3(); gt.add(tm); gt.updateMatrixWorld(true);
+    new THREE.Box3().setFromObject(tm).getSize(v); gt.scale.setScalar(.126 / 1.94 / Math.max(v.x, v.y, v.z, .001)); PZ.attach(S, 'Bip01_Prop1', gt); gt.visible = tm.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const minhoca = (dx, dz, ry) => { const me = PZ.propMesh('worm_ground', (PZ.MODELS.mesh.worm_ground || {}).tex || 'worm_ground'), g = new THREE.Group(); g.add(me); me.visible = true; scene.add(g);
+      const t = new THREE.Box3().setFromObject(me).getSize(new THREE.Vector3()); g.scale.setScalar(.62 / Math.max(t.x, t.y, t.z)); g.position.set(x + dx, 0, z + dz); g.rotation.y = ry; chao(g); return g; };
+    const m1 = minhoca(1.0, -.15, .5), m2 = minhoca(1.35, .55, -.35);
+    fit([S, m1, m2], .88); },
   // 52 Armadilha (B42.22) — agachado pondo a isca na Armadilha de Caixa (malha do jogo), o coelho do jogo ao lado esperando ele sair
   '52': async () => { const [x, z] = A(0, 0);
     const IDX = (await import('./assets/pz/itens/_index.js')).default; await PZ.addModelos((await import('./assets/pz/itens/' + IDX.trapbox.cat + '.js')).default);

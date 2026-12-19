@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 rem Manual Zomboid - PREVIA de qualquer episodio (universal). Uso: previa.bat NN [branch]   ex.: previa.bat 35
-rem Atualiza o repo sozinho (atualizar.bat: fetch + branch do episodio + pull + lfs), depois: fatos, voz provisoria (Piper), tempos, inspecao e previa 360p.
+rem Atualiza o repo sozinho (atualizar.bat: fetch + branch do episodio + pull + lfs), depois: fatos, voz provisoria (Qwen3-TTS; Piper sem GPU), tempos, inspecao e previa 360p.
 rem Sem capa e sem render final. Se o episodio ja tem a voz real (audio\nNN_elevenlabs.mp3), nao troca a voz: so inspecao e previa.
 cd /d "%~dp0.."
 set "NN=%~1"

@@ -1,0 +1,14 @@
+{
+  "_leia": "Pronúncia da voz provisória (tts_rascunho.py), Bruno 19/12. Cada linha: [regex do roteiro, como a voz deve ler]. Aplicado na ordem: o mais longo primeiro. Só muda o que a voz lê; o texto do roteiro e das legendas fica igual. Termo novo que a voz erra: acrescentar aqui.",
+  "trocas": [
+    ["\\bProject Zomboid\\b", "Próject Zômbóid"],
+    ["\\bZomboid\\b", "Zômbóid"],
+    ["\\bLife and Living\\b", "Láifi én Lívin"],
+    ["\\bB42\\b", "bê quarenta e dois"],
+    ["\\bE?XP\\b", "xis pê"],
+    ["\\bHUD\\b", "ráde"],
+    ["\\bTV\\b", "tevê"],
+    ["\\bcm\\b", "centímetros"],
+    ["\\bkg\\b", "quilos"]
+  ]
+}
