@@ -95,3 +95,10 @@ são sobreviventes de outros lugares. No fim ele decide ir até eles.
 - **Atuação:** as poses de sentar do jogo são de 1 quadro (paradas). Camada por cima (`vivo` em `epradio.js`): respiração, peso do corpo, cabeça no ritmo da voz, acenos (`acenos`), olhar a janela (`olhaJanela`), mão livre gesticulando; o rádio sobe à boca só para falar e desce ao colo/peito para ouvir (camadaUp com peso).
 - **Transição:** corte entre lugares passa pelo rádio (estática 2+4 quadros + chiado baixo); o ambiente do próximo lugar entra 0,35 s antes do corte.
 - **Som:** efeitos ~3 dB mais baixos; ambiente em camadas por lugar; clique do botão do rádio; coruja, cachorro longe, rangido, arranhões, suspiros, tosse; passos no assoalho.
+
+
+## Rascunho 6 (Bruno, 19/12)
+- Forja: barra em brasa na bigorna + tenaz; rádio num toco ao lado (não na bigorna); martelo pela ponta do cabo.
+- Mata: corça pastando ao fundo, coelho abatido, barraca dobrada, mochila, panela, lenha, machadinha, cantil, pedras.
+- Caçador come carne de coelho no espeto enquanto fala; mastiga entre as falas.
+- Expressões por fala: medo/surpresa (Novato), sorriso (Ferreiro na Comunidade e no convite), seriedade → sorriso leve (Caçador).

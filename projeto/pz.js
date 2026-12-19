@@ -282,6 +282,8 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
   // h.camadaUp = [clipe, quadro, loop, peso, regex dos ossos opcional] (13/12, ferro-velho rev. 9): tronco e braços puxados para outra animação por um PESO (0..1), por cima de
   // tudo, até da mistura de troca de trecho (o braço meio erguido não some quando o clipe troca)
   const cu = h.camadaUp && h.camadaUp[3] > 0 && MODELS.clips[h.camadaUp[0]], fcu = cu ? frameOf(cu, h.camadaUp[1], h.camadaUp[2] !== false) : 0;
+  // h.camadaUp0 (19/12, curta Câmbio): mesma forma, aplicada ANTES da camadaUp (ex.: comer no espeto por baixo, o rádio à boca por cima quando fala)
+  const cu0 = h.camadaUp0 && h.camadaUp0[3] > 0 && MODELS.clips[h.camadaUp0[0]], fcu0 = cu0 ? frameOf(cu0, h.camadaUp0[1], h.camadaUp0[2] !== false) : 0;
   const UP = h.pz.tronco || UPPER;   // h.pz.tronco (13/12): regex própria dos ossos que seguem o clipe de cima (ex.: a coluna toda)
   for (const b of h.pz.order) { const two = c2 && UP.test(b.name), d = (two ? c2 : c).b[b.name], par = b.parent; const ff = two ? f2 : f, i0 = Math.floor(ff), k = ff - i0;
     if (d) { const nr = d.r.length / 4, a = Math.min(i0, nr - 1), a2 = Math.min(i0 + 1, nr - 1); _qa.fromArray(d.r, a * 4); _qb.fromArray(d.r, a2 * 4); b.quaternion.copy(_qa).slerp(_qb, k).conjugate();
@@ -298,6 +300,7 @@ function clipPose(h, name, f, loop = true, up = null, mix = null) { let c = MODE
       if (tem && b.name === 'Bip01' && !mu && !mix[5]) { const dm = cm.b.Bip01; if ((AJUSTE_CLIP[mix[0]] || {}).raiz) { _pm.x -= dm.t[0]; _pm.y -= dm.t[1]; } else { _pm.x = 0; _pm.y = 0; } }
       b.quaternion.slerp(_qm, wm); if (tem) b.position.lerp(_pm, wm);
       if (mix[5] && b.name === 'Bip01') { b.position.x = 0; b.position.y = 0; } }   // mix[5] = no lugar (EP24 v8)
+    if (cu0 && (h.camadaUp0[4] || UP).test(b.name) && cu0.b[b.name]) { sample(cu0.b[b.name], fcu0, _qm, _pm); b.quaternion.slerp(_qm, Math.min(1, h.camadaUp0[3])); }
     if (cu && (h.camadaUp[4] || UP).test(b.name) && cu.b[b.name]) { sample(cu.b[b.name], fcu, _qm, _pm); b.quaternion.slerp(_qm, Math.min(1, h.camadaUp[3])); }   // camadaUp[4] (18/12, EP58): regex própria (ex.: /Neck|Head/ = "não" só com a cabeça)
     // inclina (revisão 04/12, 2ª: "não acontece nada"): girava só o matrixWorld, que o render recalcula e apagava. Agora gira o PRÓPRIO osso
     // (no eixo lateral do corpo, em volta da junta): local' = pai⁻¹ · giro · pai · local

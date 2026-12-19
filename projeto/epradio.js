@@ -92,9 +92,23 @@ const topoB = PL.forja3d.toco;
 BIG.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set(PL.forja3d.cor); if (o.material.emissive) o.material.emissive.set('#000'); o.material.metalness = .25; o.material.roughness = .5; } });   // ferro batido: escuro, com brilho do fogo
 const topoBig = new THREE.Box3().setFromObject(BIG).max.y - FORJA.C.G.position.y;
 for (const [n, i, y, j, ry, deita] of PL.forja3d.itens) if (PZ.MODELS.mesh[n]) solto(FORJA.C, itemJogo(n), i, y, j, { ry, deita: !!deita });
-const RADIO_MESA = solto(FORJA.C, medida(PZ.itemModel(PL.atores.b.radio), .2), bi + .12, topoBig, bj + .04, { ry: .5, deita: true });
+// rascunho 6 (Bruno: "walkie-talkie na bigorna e batendo sem sentido"): o rádio vai para um toco baixo ao lado; na bigorna, a barra de ferro
+// em brasa (malha Base.IronBarStockHalf) que ele martela, segura pela tenaz do jogo; brilha laranja e esfria um pouco entre as marteladas
+const MR = PL.forja3d.mesaRadio, TOCO2 = empe(FORJA.C, 'log', MR[2], MR[0], MR[1], 1.1);
+const RADIO_MESA = solto(FORJA.C, medida(PZ.itemModel(PL.atores.b.radio), .2), MR[0], MR[2], MR[1], { ry: .5, deita: true });
+const BARRA = (() => { const B0 = PL.forja3d.barra, g = poe(FORJA.C, peca(B0[0], B0[1], true), bi + B0[2], topoBig, bj + B0[3], 0, B0[4], 0);
+  g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.emissive = new THREE.Color('#ff5a10'); o.material.emissiveIntensity = 2.2; } }); return g; })();
+const TENAZ = PL.forja3d.tenaz ? poe(FORJA.C, peca('kitchentongs', PL.forja3d.tenaz[0], true), bi + PL.forja3d.tenaz[1], topoBig + .005, bj + PL.forja3d.tenaz[2], 0, PL.forja3d.tenaz[3], 0) : null;
+if (TENAZ) TENAZ.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiplyScalar(.4); } });   // aço velho, não branco
 // mata: o caçador sentado num tronco do jogo (malha Log deitada), não no chão torto
 const TRONCO = poe(MATA.C, peca('log', PL.mata3d.tronco[3], true), PL.mata3d.tronco[0], 0, PL.mata3d.tronco[1], 0, PL.mata3d.tronco[2], 0);
+
+// mata (rascunho 6, Bruno: "acampamento liso"): itens soltos de props.mata + pedras espalhadas e animais do jogo ao fundo
+for (const [n, i, j, lado, ry] of (PL.mata3d.pecas || [])) poe(MATA.C, peca(n, lado, true), i, 0, j, 0, ry, 0);   // peças do jogo no tamanho real (maior lado = lado m)
+const BICHOS = (PL.mata3d.bichos || []).map(([key, k, i, j, ry, clip, vel]) => { const g = PZ.animalPZ(key, 1.94 * k); const P0 = MATA.C.at(i, j); g.position.set(P0.x, 0, P0.z); g.rotation.y = ry; scene.add(g);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return { g, clip, vel: vel ?? 1, fase: i * 13 }; });
+const ESPETO = (() => { const E = PL.atores.c.espeto; if (!E) return null; const g = new THREE.Group(); const pau = medida(itemJogo('woodenstick'), E[0]); g.add(pau);
+  const carne = medida(itemJogo(E[1]), E[2]); carne.position.set(...E[3]); g.add(carne); return g; })();
 
 // ---------- quem atua: roupas originais do jogo ----------
 const ROUPA = PL.atores;
@@ -104,9 +118,10 @@ for (const [k, r] of Object.entries(ROUPA)) { H[k] = await vestidoCom(r.roupa, s
 // rosto: boca pela voz (out/radio-voz/boca.json, da trilha), piscada e sobrancelha pela emoção do plano (atores.<k>.rosto = [[t, sob, raiva]])
 const BOCA_J = (() => { try { const x = new XMLHttpRequest(); x.open('GET', 'out/radio-voz/boca.json', false); x.send(); return JSON.parse(x.responseText); } catch (e) { console.warn('rosto: sem out/radio-voz/boca.json'); return {}; } })();
 const BOCA = bocaDe(BOCA_J, PL.falas), ROSTO = Object.fromEntries(Object.keys(H).map(k => [k, rosto(H[k])]));
-const emocao = (k, f) => { const L0 = ROUPA[k].rosto || [[0, 0, 0]]; let i = 0; L0.forEach((e, n) => { if (f >= q(e[0])) i = n; }); const e = L0[i], p = L0[Math.max(0, i - 1)], u = sm((f - q(e[0])) / 8);
-  return [lerp(p[1], e[1], i ? u : 1), lerp(p[2], e[2], i ? u : 1)]; };
-await PZ.addClips('s_idle', 's_walk', 's_satchair_1hand', 's_satagainstwall_idle', 's_satagainstwall_getup', 's_idle_usemegaphone', 's_idlehammer_surface', 's_emoteyes', 's_emotewavehi', 's_emoteundecided');
+// expressão (rascunho 6, Bruno: "expressões conforme a fala/take"): atores.<k>.rosto = [[t, sob, raiva, sorri]], muda em 8 quadros
+const emocao = (k, f) => { const L0 = ROUPA[k].rosto || [[0, 0, 0, 0]]; let i = 0; L0.forEach((e, n) => { if (f >= q(e[0])) i = n; }); const e = L0[i], p = L0[Math.max(0, i - 1)], u = sm((f - q(e[0])) / 8);
+  return [1, 2, 3].map(j => lerp(p[j] || 0, e[j] || 0, i ? u : 1)); };
+await PZ.addClips('s_idle', 's_walk', 's_satchair_1hand', 's_satagainstwall_idle', 's_satagainstwall_getup', 's_idle_usemegaphone', 's_idlehammer_surface', 's_emoteyes', 's_emotewavehi', 's_emoteundecided', 's_idleeatingoffstick');
 // walkie-talkie do jogo na mão direita (a do megafone no jogo), na mesma relação Prop × mão do curta-site
 const PEGA = { R: [[.079, -.014, .019], [.045, -.113, -.039, .992]], L: [[.079, .016, .024], [.998, .041, -.048, .01]] };
 const naMao = (h, lado, m, giro, desloca = [0, 0, 0]) => { const B = h.pz.bones, s = B.Bip01_Prop1.getWorldScale(V(0, 0, 0)).x; m.updateMatrixWorld(true);
@@ -116,7 +131,8 @@ const naMao = (h, lado, m, giro, desloca = [0, 0, 0]) => { const B = h.pz.bones,
   g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; };
 const RADIO = {}, MART = {};
 for (const [k, r] of Object.entries(ROUPA)) RADIO[k] = naMao(H[k], 'R', medida(PZ.itemModel(r.radio), .2), PL.radio.giro, PL.radio.desloca);
-MART.b = naMao(H.b, 'R', medida(PZ.itemModel('hammer'), .32), [0, 0, Math.PI / 2]);
+const ESPM = ESPETO ? naMao(H.c, PL.atores.c.espetoMao || 'L', ESPETO, PL.atores.c.espetoGiro || [0, 0, 0]) : null;
+MART.b = naMao(H.b, 'R', medida(PZ.itemModel('hammer'), .32), PL.forja3d.martGiro || [0, 0, -Math.PI / 2], PL.forja3d.martDesloca || [0, 0, 0]);   // rascunho 6: cabeça do martelo para fora do punho (estava ao contrário)
 // LED do rádio: ponto verde que acende quando a voz daquele rádio está no ar
 const LED = {}; for (const k of Object.keys(RADIO)) { const m = new THREE.Mesh(new THREE.SphereGeometry(.007, 8, 6), new THREE.MeshBasicMaterial({ color: '#7dff6a', toneMapped: false }));
   m.position.set(...PL.radio.led); RADIO[k].children[0].add(m); LED[k] = m; }
@@ -135,6 +151,8 @@ const radioPeso = (k, f) => { const r = ROUPA[k]; if (r.semRadio && f >= q(r.sem
   const ouve = Math.max(0, ...PL.falas.filter(x => x.voz !== r.voz).map(x => rampa(f, x.t, x.t + x.dur, .35, .7)));
   return Math.max(fala, .42 * ouve, r.radioBase ?? .18); };
 let FR = 0;
+const mastiga = (k, f) => { const r = ROUPA[k]; if (!r.come) return 0; const fala = Math.max(0, ...FALAS_DE[k].map(x => rampa(f, x.t, x.t + x.dur, .3, .4)));
+  return (1 - fala) * .28 * Math.max(0, Math.sin(f * .55)) * (.6 + .4 * Math.sin(f * .07)); };
 const AMP = PL.atuacao || {};
 const vivo = k => h => { const f = FR, B = h.pz.bones, r = ROUPA[k], a = AMP[k] || {}, ry = h.g.rotation.y, ph = k.charCodeAt(0) * 1.7;
   const X = V(Math.cos(ry), 0, -Math.sin(ry)), Y = V(0, 1, 0), Zf = V(Math.sin(ry), 0, Math.cos(ry));
@@ -184,11 +202,13 @@ const mundo = f => { const p = PL.planos[CUR], lug = window.__CAMX?.lugar || p.l
     let [x, z] = [r.pos[0], r.pos[1]], ry = r.ry;   // anda = [[t, x, z]...]: caminho por pontos; olha para onde anda; no fim, ryFim
     if (r.anda && f >= q(r.anda[0][0])) { const A = r.anda; let s = 0; while (s < A.length - 2 && f >= q(A[s + 1][0])) s++; const a = A[s], b = A[s + 1], u = clamp((f - q(a[0])) / (q(b[0]) - q(a[0])));
       x = lerp(a[1], b[1], u); z = lerp(a[2], b[2], u); ry = Math.atan2(b[1] - a[1], b[2] - a[2]); if (u >= 1 && r.ryFim != null) ry = lerp(ry, r.ryFim, sm((f - q(b[0])) / 10)); }
-    FR = f; h.camadaUp = ['s_idle_usemegaphone', f, true, radioPeso(k, f)];
+    FR = f; h.camadaUp = ['s_idle_usemegaphone', f, true, radioPeso(k, f), r.come ? /Spine|Neck|Head|R_Clavicle|R_UpperArm|R_Forearm|R_Hand|R_Finger/ : undefined];
+    h.camadaUp0 = r.come ? [r.come[0], f * (r.come[1] ?? 1), true, r.come[2] ?? 1, /L_Clavicle|L_UpperArm|L_Forearm|L_Hand|L_Finger/] : null;   // rascunho 6: o caçador come no espeto enquanto conversa
     const P0 = K(lug, x, z); pose(h, { x: P0.x, z: P0.z, ry, clip: clipDe(k, f) }); PZ.apoiar(h, 0);
-    const [sob, raiva] = emocao(k, f); ROSTO[k]({ boca: BOCA(r.voz, f), olho: piscar(f, k.charCodeAt(0) * 13), sob, raiva });
+    const [sob, raiva, sorri] = emocao(k, f); ROSTO[k]({ boca: Math.max(BOCA(r.voz, f), mastiga(k, f)), olho: piscar(f, k.charCodeAt(0) * 13), sob, raiva, sorri });
     RADIO[k].visible = !r.semRadio || f < q(r.semRadio); LED[k].visible = falaNoAr(k, f) && Math.sin(f * 1.3) > -.6;
     if (MART[k]) MART[k].visible = !!r.martelo && f >= q(r.martelo); }
+  BICHOS.forEach(b => { b.g.visible = lug === 'mata'; if (lug === 'mata') PZ.animalClip(b.g, b.clip, f * b.vel + b.fase, true); });
   // zumbis na janela
   ZJ.forEach(z => { z.h.g.visible = lug === 'casa'; if (lug !== 'casa') return; const P0 = K('casa', z.pos[0], z.pos[1]); pose(z.h, { x: P0.x, z: P0.z, ry: z.ry, clip: [z.clip, f * z.vel + z.fase, true] }); PZ.apoiar(z.h, 0); });
   // luzes do lugar
