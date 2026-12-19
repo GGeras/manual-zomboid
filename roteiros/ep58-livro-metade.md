@@ -436,3 +436,7 @@ Quadro do meio de cada tomada: (a) o que a fala cita está no quadro e no centro
 - 50 s: oficina com caixa de ferramentas, toras, tábuas, marreta, pé de cabra e caixa de pregos; ele parado fora da bancada.
 - Fim: rua, calçada, postes, árvores, moitas e carro na entrada.
 
+## Revisão 19/12, 2ª rodada (Bruno)
+- Leitura (`s_read`) a 0,3 da velocidade (respiração lenta, como o aprovado "sentado lendo").
+- Lanterna como no jogo (model `HandTorchOn`: malha HandTorch + textura HandTorchON, ~26 cm, no Prop1), apontada para a frente; na fala 5 ele vira de lado e lê com a lanterna no livro.
+- Luz: as 3 luzes antigas do `engine.js` (só acendiam modelo 3D, nunca sprite) ficam apagadas sempre que a grade de luz (`luzmapa.js`) está ligada → cenário, personagem e objetos reagem igual.

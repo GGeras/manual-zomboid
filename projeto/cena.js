@@ -184,7 +184,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     if (!def) { faltando.push('parede ' + p.tex); continue; }
     if (def.cerca) {   // cerca do jogo (15/12): vazada; a quina e a ponta ganham o mourão depois
       C.face(p.lado === 'o' ? 'W' : 'N', p.lado === 'o' ? def.w : def.n, p.x, p.z, { y: p.andar * TL.WALL_H });
-      const marca = (vx, vz, lado) => { const q = [vx, vz, p.andar].join(); if (!cercas.has(q)) cercas.set(q, { x: vx, z: vz, y: p.andar * TL.WALL_H, poste: def.poste }); cercas.get(q)[lado] = 1; };
+      const marca = (vx, vz, lado) => { const q = [vx, vz, p.andar].join(); if (!cercas.has(q)) cercas.set(q, { x: vx, z: vz, y: p.andar * TL.WALL_H, poste: def.poste, sempre: def.posteSempre }); cercas.get(q)[lado] = 1; };
       if (p.lado === 'o') { marca(p.x, p.z, 's'); marca(p.x, p.z + 1, 'n'); } else { marca(p.x, p.z, 'e'); marca(p.x + 1, p.z, 'o'); }
       continue;
     }
@@ -198,7 +198,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     if (p.corte && !take) { if (p.abertura !== 'porta') C.face(lado, def[l], p.x, p.z, { y: o.y, corte: CORTE }); continue; }   // parede da frente cortada (o vão da porta abre até o chão); com take, inteira
     C.parede(lado, nome, p.x, p.z, o);
   }
-  for (const v of cercas.values()) if (v.poste && !(v.e && v.o && !v.n && !v.s) && !(v.n && v.s && !v.e && !v.o)) C.mourao(v.poste, v.x, v.z, { y: v.y });
+  for (const v of cercas.values()) if (v.poste && (v.sempre || !(v.e && v.o && !v.n && !v.s) && !(v.n && v.s && !v.e && !v.o))) C.mourao(v.poste, v.x, v.z, { y: v.y });   // posteSempre (19/12): cerca cujo desenho do jogo não traz o mourão (arame farpado) ganha um em cada vértice
 
   for (const { o, c, anim } of usaveis) {
     const girado = o.rot % 2 ? [o.d, o.w] : [o.w, o.d];

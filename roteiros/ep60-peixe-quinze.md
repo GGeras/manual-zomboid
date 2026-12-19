@@ -433,3 +433,9 @@ Regras do EP58 (PR #352): objeto sobre móvel 3D — o lampião está sobre a ca
 - Margem: no código o teste de margem e o tamanho do peixe usam a posição da **boia**; o personagem na beira não muda nada (só boia a menos de 3 quadrados dele: `pesca-perto`). Fala 4 ganha "Vale onde a boia cai, não onde você está." e o fecho vira "lance a boia longe da margem" (`pesca-onde`).
 - Life and Living: Pesca passa às 18h do dia 1 e às 18h do dia 3 (e de 0h às 6h do dia 1, perdido no início padrão das 9h). 6h é Culinária e 12h é Carpintaria, não Pesca. Fala 9 diz horário, dias e as 3 fitas VHS (`xp-life-and-living-pesca`, `xp-vhs-pesca`).
 - Cenário: lampião, peixes e rede saíram da água/beira; a TV ganhou a mesinha do jogo embaixo (o desenho da TV fica na altura do móvel).
+
+## Revisão 19/12, 2ª rodada (Bruno)
+- Luz: `umaLuz` no mapa inteiro, no personagem e nos itens (antes só piso/parede/mato recebiam; móveis e bancos ficavam acesos à noite).
+- Câmera mais perto nas falas 2, 3, 7 e 10 (personagem e peixes maiores no quadro).
+- Fala 8 → 9 (01:01): sai o som `levelup`.
+- Rack da TV (`furniture_tables_low_01_13`) girado com a frente para o mesmo lado da tela.

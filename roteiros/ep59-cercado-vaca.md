@@ -450,3 +450,6 @@ Regras do EP58 (PR #352) conferidas: carne dentro do tampo medido (T1, `Box3`); 
 - 28 s: carinho colado no pescoço da vaca (do outro lado, de frente para a câmera); bezerro mamando com a cabeça no úbere, em diagonal no flanco.
 - 36 s: bezerro virado para a mãe (mamando) no cercado pequeno.
 
+## Revisão 19/12, 2ª rodada (Bruno)
+- Cercados das vacas e o pequeno: cerca de arame farpado do jogo (entity `BarbedWireFence`: `fencing_01_20`/`fencing_01_21`, só os fios) com o mourão de madeira do jogo (`fencing_01_19`) em cada vértice.
+- Fala 9 (porca): girada 180° (barriga para a câmera); os leitões mamam do lado da barriga, de frente para ela.

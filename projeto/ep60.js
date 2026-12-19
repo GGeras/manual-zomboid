@@ -6,7 +6,7 @@
 // de frente (s_emotethumbsdown, s_emoteshrug, s_emoteno, s_emoteundecided, s_thumbsup, s_emotewavebye). Itens de mão: malhas do jogo.
 import { THREE, PZ, pose, S, scene, prop, U } from './engine.js';
 import { run } from './ep3d.js';
-import { camOn, sombras, luzDoDia } from './cenarios.js';
+import { camOn, sombras, luzDoDia, umaLuz } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura, setaObjeto, pesAcimaModais, luzSandbox } from './animacoes.js';
 import { montarSandbox } from './cena.js';
 const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
@@ -28,7 +28,7 @@ Object.assign(CENA.objetos.find(o => o.uid === 'l2'), { x: 25.95, z: 28.7 });
 Object.assign(CENA.objetos.find(o => o.uid === 'l9'), { x: 23.9, z: 27.2 });   // 19/12: a rede saiu de baixo dos pés dele (ponta do píer)   // a vara do mapa vira a dele, pousada ao lado quando tira o peixe (T0–T1)
 const novo = (uid, item, x, z, giro, o = {}) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: o.rot || 0, w: o.w || 1, d: o.d || 1, giro, ...(o.y != null && { y: o.y }) });
 novo('e1', 'objeto.tacklebox_ground', 24.75, 29.15, [0, 25, 0]);         // caixa de pesca na ponta do píer
-novo('e2m', 'movel.furniture_tables_low_01_13', 8, 10);                   // 19/12 (Bruno: "TV voando"): o desenho da TV do jogo fica na altura de um móvel → a mesinha do jogo embaixo
+novo('e2m', 'movel.furniture_tables_low_01_13', 8, 10, undefined, { rot: 3 });   // 19/12 (Bruno: "ajuste a orientação do móvel da TV"): a frente do rack (prateleira) para o mesmo lado da tela                   // 19/12 (Bruno: "TV voando"): o desenho da TV do jogo fica na altura de um móvel → a mesinha do jogo embaixo
 novo('e2', 'movel.appliances_television_01_0', 8, 10);                    // TV na cabana (frente para leste)
 novo('e3', 'objeto.fishingbasket_ground', 15.0, 19.2, [0, 20, 0]);      // acampamento: cesto de pesca, ao alcance dele (T7 põe, T8 tira o peixe)
 novo('e4', 'objeto.cooler_ground', 16.35, 19.0, [0, -15, 0]);             // acampamento: caixa térmica (lampião em cima)
@@ -38,7 +38,7 @@ const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z:
 const W = (i, j, y = 0) => new THREE.Vector3(X0 + .5 + i, y, Z0 + .5 + j);
 const ITEM = Object.fromEntries(CENA.objetos.map(o => [o.uid, o.item.split('.')[1]]));
 const porUid = uid => MAPA.C.G.children.find(o => o.userData.uid === uid);
-luzSandbox(MAPA.C.G, { ceu: 1, recebe: me => me.isInstancedMesh || /^(floors|walls|blends_natural|e_|d_|f_|appliances)/.test((() => { for (let q = me, n = 0; q && n < 4; q = q.parent, n++) if (q.userData?.tile) return q.userData.tile; return ''; })()) });
+umaLuz(MAPA.C.G);   // 19/12 (Bruno: "todos os elementos com a iluminação reagindo igualmente"): antes luzSandbox só em piso/parede/mato/eletro; móveis, bancos e mesa ficavam acesos à noite
 sombras(MAPA.C.G); sombras(S.g);
 // escala real: maior lado em metros (o catálogo monta malha de item em 1,94×). Autorrevisão 18/12 (R5): tamanho do JOGO, medido por
 // pipeline/pz/tamanho_jogo.py (malha × Lcl Scaling × scale do model × 1,94): vara 1,354; lampião 0,396; caixa de pesca 0,376; cesto 0,462;
@@ -89,6 +89,7 @@ window.__TILES.push((async () => {
   COOLER.updateMatrixWorld(true); _b.setFromObject(COOLER); LAMP_CAMP.position.set((_b.min.x + _b.max.x) / 2, _b.max.y, (_b.min.z + _b.max.z) / 2);
   LAMP_PRAIA.position.copy(W(11.45, 28.55, .012)); LAMP_CABANA.position.copy(W(10.45, 9.2, .012));
   VARA_AREIA.position.copy(W(11.85, 28.35, .012)); VARA_AREIA.rotation.y = 2.4;
+  [S.g, ...FILA, BOIA, LAMP_CAMP, LAMP_PRAIA, LAMP_CABANA, VARA_AREIA].forEach(o => { if (o) umaLuz(o); });   // 19/12: a mesma luz no personagem e nos itens
 })());
 const LINHA = (() => { const l = prop(new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 18 }, () => new THREE.Vector3())), new THREE.LineBasicMaterial({ color: '#e6e6e6', transparent: true, opacity: .75 })));
   scene.add(l); l.visible = false; l.frustumCulled = false; return l; })();
@@ -189,12 +190,12 @@ const TOMADAS = [
     pescar(PE, para(PE, LONGE), f, lf, { mix: umaVez('s_fishingcast', lf, tl, .8, 6, 10) });
     if (k > 0) { const a = new THREE.Vector3(lerp(PE.x, LONGE.x, sm(k)), 0, lerp(PE.z, LONGE.z, sm(k))); boiaEm(a, f); if (k < 1) BOIA.position.y += Math.sin(Math.PI * k) * 1.4;
       const pt = vara(); if (pt) linha(pt, BOIA.position, .15); if (k >= 1) aneis(LONGE, f, tl + 38); } else vara();
-    voo(c, lf, [[0, MEIO(.4), 11], [len, MEIO(.5), 12.5]]); },
+    voo(c, lf, [[0, MEIO(.22), 7.2], [len, MEIO(.32), 8.2]]); },   // 19/12 (Bruno: "melhore a visão do personagem e peixes"): mais perto
   // T4 margem — corte para a praia, aberto do alto: boia a poucos quadrados da areia (seta vermelha), lampião na areia; tira um pequeno
   (lf, f, len, c) => { hora(17.85, 18.0, lf, len); const tp = len * .55, n = PZ.clipLen('s_fishpickup');
     if (lf < tp) { pescar(PRAIA, para(PRAIA, BEIRA), f, lf, { mix: FISGA(lf, tp - 18) }); pesca(f, BEIRA, bate(lf, tp - 18), tp - 18); setaR(BOIA, lf - 10); }
     else { const q = (lf - tp) * .8; ele(PRAIA, para(PRAIA, BEIRA), 's_fishpickup', Math.min(q, n - 1), { loop: false, mix: q < 8 ? ['s_fishingidle', f * .6, true, 1 - sm(q / 8), 0] : undefined }); if (GILL) GILL.visible = q > n * .45; if (VARA_AREIA) VARA_AREIA.visible = true; }   // a vara fica na areia (a mesma da T5)
-    voo(c, lf, [[0, W(14, 28.6), 14], [45, W(14, 28.6), 14], [len, W(13.4, 28.8), 8]]); },
+    voo(c, lf, [[0, W(13.7, 28.7), 9], [45, W(13.7, 28.7), 9], [len, W(13.0, 28.8), 6]]); },   // 19/12: mais perto
   // T5 re-gancho — na praia, a vara deitada na areia e o peixe pequeno na mão; vira de frente: "não é isso" (s_emoteno); câmera chega devagar
   (lf, f, len, c) => { hora(18.0, 18.15, lf, len); if (VARA_AREIA) VARA_AREIA.visible = true; if (GILL) GILL.visible = true;
     ele(PRAIA, giro(para(PRAIA, BEIRA), CAMV, lf / 14), 's_idle', f * .8, { mix: umaVez('s_emoteno', lf, len * .2) });
@@ -211,7 +212,7 @@ const TOMADAS = [
     else if (lf < 16) { ele(CAMP, giro(CAMV, RYC, lf / 16), 's_idle', f * .8); if (BASS) BASS.visible = true; }
     else ele(CAMP, giro(RYC, CAMV, (lf - k.fim) / 16), 's_idle', f * .8, { mix: lf - k.fim < 8 ? ['s_lootlow', 0, false, 1 - sm((lf - k.fim) / 8), 0] : umaVez('s_emoteundecided', lf, na(7, 'dezenas', len) - 4) });
     fila(Math.min(18, Math.floor(clamp((lf - 4) / (len * .7)) * 18)), FILA0, { x: 1, z: 0 }, .6); acende(LAMP_CAMP, 1, f);
-    voo(c, lf, [[0, W(15.6, 20), 9], [len, W(16.2, 20.2), 13]]); },
+    voo(c, lf, [[0, W(15.5, 19.6), 7], [len, W(15.9, 19.9), 9.2]]); },   // 19/12: mais perto (ele e a fileira de peixes)
   // T8 quatro vezes — tira o peixe do cesto (s_lootlow: agacha, pega, levanta) e faz joinha (s_thumbsup) em "quatro vezes"; a fileira encolhe
   (lf, f, len, c) => { hora(18.9, 19.0, lf, len); const tj = na(8, 'quatro', len) - 8, n = PZ.clipLen('s_lootlow'), k = cesto(lf, 16, Math.max(1, 2 * (n - 1) / Math.max(30, tj - 46)));
     if (k.ativo) { ele(CAMP, RYC, 's_lootlow', k.q, { loop: false }); if (BASS) BASS.visible = k.fundo; }
@@ -228,7 +229,7 @@ const TOMADAS = [
     pescar(PE, para(PE, LONGE), f, lf, { mix: umaVez('s_fishingcast', lf, tl, .8, 6, 10) });
     if (k > 0) { const a = new THREE.Vector3(lerp(PE.x, LONGE.x, sm(k)), 0, lerp(PE.z, LONGE.z, sm(k))); boiaEm(a, f); if (k < 1) BOIA.position.y += Math.sin(Math.PI * k) * 1.4;
       const pt = vara(); if (pt) linha(pt, BOIA.position, .15); if (k >= 1) { aneis(LONGE, f, tl + 38); seta(BOIA, lf - tl - 38); } } else vara();
-    acende(LAMP_PIER, 1, f); voo(c, lf, [[0, W(25, 26), 18], [len, W(26.5, 27.5), 15]]); },
+    acende(LAMP_PIER, 1, f); voo(c, lf, [[0, MEIO(.2), 9.5], [len, MEIO(.3), 8.5]]); },   // 19/12: mais perto (antes 18 → 15)
   // T11 pergunta — vira de frente e acena (s_emotewavebye) com a vara; câmera fecha nele e sobe no fim
   (lf, f, len, c) => { hora(20.3, 20.5, lf, len); const tw = len * .3; pescar(PE, giro(para(PE, LONGE), CAMV, (lf - tw + 14) / 14), f, lf, { mix: umaVez('s_emotewavebye', lf, tw) });
     pesca(f, LONGE, 0); acende(LAMP_PIER, 1, f); voo(c, lf, [[0, MEIO(.1), 7], [len * .6, PE, 6], [len, GERAL, 16]]); },

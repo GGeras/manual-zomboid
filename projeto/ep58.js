@@ -112,7 +112,8 @@ window.__TILES.push((async () => {
     G.add(me); return G; };
   LIVRO = PZ.attach(H, 'Bip01_Prop2', livro()); LIVRO2 = PZ.attach(H2, 'Bip01_Prop2', livro());
   MART = PZ.attach(H, 'Bip01_Prop1', PZ.propMesh('w_hammer', 'hammer'));
-  try { const g = new THREE.Group(), me = PZ.propMesh('handtorch', (PZ.MODELS.mesh.handtorch || {}).tex || 'handtorch'); g.add(me); g.rotation.set(Math.PI / 2, 0, 0); LANT = PZ.attach(H, 'Bip01_Prop1', g); window.__E58.H = H; } catch (e) { console.warn('EP58 lanterna', e.message); }
+  // 19/12 (Bruno: "lanterna muito ruim na mão"): como o jogo, model HandTorchOn = malha HandTorch + textura HandTorchON, no Prop1, no tamanho real (~26 cm: a malha crua × 1,94 do osso dava 59 cm), apontando para a frente; a luz sai 0,65 m à frente (o cone não acende ele inteiro)
+  try { const tx = PZ.hasTex?.('handtorchon') ? 'handtorchon' : (PZ.MODELS.mesh.handtorch || {}).tex || 'handtorch', me = PZ.propMesh('handtorch', tx); me.scale.setScalar(.26 / .306 / 1.94); const g = new THREE.Group(); g.add(me); g.rotation.set(window.__TROT ?? -Math.PI / 2, 0, 0); LANT = PZ.attach(H, 'Bip01_Prop1', g); window.__E58.H = H; } catch (e) { console.warn('EP58 lanterna', e.message); }
   [LIVRO, LIVRO2, MART, LANT].forEach(o => { if (o) o.visible = false; });
   await PZ.loadVeiculos(['stepvan-stepvan_library_1']); VAN = PZ.vehicle('stepvan-stepvan_library_1'); scene.add(VAN); sombras(VAN); VAN.visible = false;
   RATO = PZ.animalPZ('A_mouse', 1.94); prop(RATO); sombras(RATO); RATO.visible = false; GUAX = PZ.animalPZ('A_raccoon', 1.94); prop(GUAX); GUAX.visible = false;
@@ -141,12 +142,13 @@ const ator = (h, p, ry, clip, o = {}) => { [H, H2].forEach(x => { if (x) x.g.vis
   pose(h, { x: p.x, z: p.z, ry, clip }); PZ.apoiar(h, o.base || 0); if (h.shadow) h.shadow.visible = !o.sentado;
   if (LIVRO) { LIVRO.visible = h === H && !!o.livro; LIVRO2.visible = h === H2 && !!o.livro; } if (MART) MART.visible = !!o.martelo; if (LANT) LANT.visible = !!o.lanterna; };
 // gestos de pé: [[quadro, clipe]] por mistura (7 quadros entrando, 9 saindo) sobre o parado; o.ler = lendo de pé entre os gestos
+const giro2 = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * sm(clamp(k));
 const gesto = (lf, f, gestos, baseClip = 's_idle') => { let m;
   gestos.forEach(([t0, nome], i) => { const n = PZ.clipLen(nome), prox = gestos[i + 1] ? gestos[i + 1][0] + 4 : 1e9, fim = Math.min(t0 + n / .8, prox);
     if (lf < t0 || lf >= fim) return; const t = (lf - t0) * .8; m = [nome, Math.min(t, n - 1), false, sm(clamp(Math.min((lf - t0) / 7, (fim - lf) / 9))), 0]; });
   return [baseClip, f * .8, true, undefined, m]; };
 // sentado lendo (Bob_SatChair + Bob_IdleReadBook no tronco, como o jogo mistura); gesto sentado = o tronco troca para o emote do jogo
-const sentado = (lf, f, gestos = []) => { let up = ['s_read', f * .64, true];
+const sentado = (lf, f, gestos = []) => { let up = ['s_read', f * .3, true];
   gestos.forEach(([t0, nome, t1]) => { const n = PZ.clipLen(nome); if (lf >= t0 && lf < (t1 ?? t0 + n / .8)) up = [nome, Math.min((lf - t0) * .8, n - 1), false]; });
   return ['s_satchair', f * .8, true, up]; };
 const anda = (lf, t0, pts, h = H) => { const q = rota(pts, Math.max(0, lf - t0) / 30, VEL.s_walk); return { p: { x: q.x, z: q.z }, ry: q.ry, fim: q.fim || lf < t0 }; };
@@ -205,18 +207,18 @@ const TOMADAS = [
   (lf, f, len, c) => { amb(0, { chuva: 1 }); mostra(); porta(true); cortaW(true); VAN.visible = true; VAN.position.set(VANP.x, 0, VANP.z); VAN.rotation.y = Math.PI / 2;
     if (VAN.userData.lm) VAN.userData.lm.emissiveIntensity = 1.2;
     const a = anda(lf, 0, [[PORTA.x, PORTA.z], [VAN_LADO.x, VAN_LADO.z]], H2), lendo = a.fim && lf > 8;   // ângulo 18/12: já saindo da porta no 1º quadro
-    ator(H2, a.p, lendo ? Math.PI * .35 : a.ry, lendo ? ['s_read', f * .64, true] : ['s_walk', lf * .8, true], { livro: lendo });
+    ator(H2, a.p, lendo ? Math.PI * .35 : a.ry, lendo ? ['s_read', f * .3, true] : ['s_walk', lf * .8, true], { livro: lendo });
     bicho(GUAX, K(-4.3, 5.4), .6, 'raccoon_idle', f * .8);
     acende(f, [[L_LAMP, P(-3.6, 6.9)]]); rain(FORA.x, FORA.z, f, 1); chuvaChao(f);
     voo(c, lf, [[0, entre(PORTA, VANP, .3), 8], [45, entre(PORTA, VANP, .35), 7.5], [len, entre(VAN_LADO, VANP, .25), 5.2, 1]]); },   // ângulo 18/12: ele saindo da porta e a van no mesmo quadro desde o 1º segundo
   // T5 23 h na sala: a vela apaga (corte com motivo), só o azul da chuva; "não sei" em pé junto da poltrona; acende a lanterna e lê
   (lf, f, len, c) => { const w = x => na(5, x, len), apaga = 6, acendeT = w('Lanterna'); amb(0); mostra(); OBJ.vela && (OBJ.vela.visible = true);
     const kV = 1 - clamp((lf - apaga) / 8), on = lf >= acendeT;
-    const p = K(1.05, 2.15), ry = Math.PI / 4;
+    const p = K(1.05, 2.15), ry = on ? giro2(Math.PI / 4, Math.PI / 2, (lf - acendeT) / 10) : Math.PI / 4, le = on && lf >= acendeT + 6;   // 19/12: acende, vira de lado e lê com a lanterna no livro
     // 19/12 (Bruno, 45 s: "iluminação completamente bugada"): a lanterna saía da frente da poltrona apontando para trás dele (a sala inteira acendia).
     // Agora sai da mão dele e aponta para onde ele olha (cone do jogo), um pouco à frente do corpo
-    acende(f, [[L_VELA, pVela(), kV], [L_TOCHA, { x: p.x + Math.sin(ry) * .3, z: p.z + Math.cos(ry) * .3 }, on ? sm((lf - acendeT) / 4) : 0, ry]]);
-    ator(H, p, ry, on ? ['s_idleflashlight', f * .8, true] : gesto(lf, f, [[apaga + 14, 's_emoteundecided']]), { lanterna: on });
+    acende(f, [[L_VELA, pVela(), kV], [L_TOCHA, { x: p.x + Math.sin(ry) * .55, z: p.z + Math.cos(ry) * .55 }, on ? sm((lf - acendeT) / 4) : 0, ry]]);
+    ator(H, p, ry, le ? ['s_read', f * .3, true, undefined, lf < acendeT + 14 ? ['s_idleflashlight', f * .8, true, 1 - sm((lf - acendeT - 6) / 8), 0] : undefined] : on ? ['s_idleflashlight', f * .8, true] : gesto(lf, f, [[apaga + 14, 's_emoteundecided']]), { lanterna: on, livro: le });
     voo(c, lf, [[0, entre(p, SEAT, .4), 5.2, 1], [len, entre(p, SEAT, .3), 4.6, 1]]); },
   // T6 manhã (corte, 9 h): oficina clara; martela. Câmera: aberto da oficina em "Agora o ponto" → fecha no martelo em "triplica"
   (lf, f, len, c) => { const w = x => na(6, x, len); amb(.9); mostra(); acende(f, []);
@@ -245,7 +247,7 @@ const TOMADAS = [
     // autorrevisão 18/12 (regra 3a): nada de troca seca livro→martelo. Pousa o livro no tampo e pega o martelo de lá, cada um com o clipe do jogo
     const pousou = lf >= g1 + LM2 * .5, pegou = lf >= g2 + LM2 * .5; mostra(...(pousou ? ['livroBanc'] : []), ...(pegou ? [] : ['martBanc']));
     const mao = { livro: !pousou, martelo: pegou };
-    if (lf < g1) ator(H, BANCADA, RY_BANC, ['s_read', f * .64, true], mao);
+    if (lf < g1) ator(H, BANCADA, RY_BANC, ['s_read', f * .3, true], mao);
     else if (lf < troca) ator(H, BANCADA, RY_BANC, gesto(lf, f, [[g1, 's_lootmid'], [g2, 's_lootmid']]), mao);
     else ator(H, BANCADA, RY_BANC, ['s_idlehammer_surface', (lf - troca) * .8, true], mao);
     corre(RATO, K(2.6, 10.0), K(4.4, 9.8), lf, troca + 4, troca + 44);   // ângulo 18/12: o mesmo chão claro atrás dele, no meio do quadro;   // autorrevisão 18/12: foge do barulho, no quadro (antes: fora dele)

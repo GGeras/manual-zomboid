@@ -7,7 +7,7 @@ import { THREE, PZ, pose, S, scene, cam, puff, U } from './engine.js';
 import { run } from './ep3d.js';
 import { camOn, rota, VEL, sombras, umaLuz, luzDoDia, neblina, fazenda, patioAbate } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura, pesAcimaModais, apoiaNoChao } from './animacoes.js';
-import { montarSandbox } from './cena.js';
+import { montarSandbox, PAREDES } from './cena.js';
 const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
@@ -24,17 +24,20 @@ const cena = await ler('./assets/sandbox/fazenda.cena.json'); delete cena.clima;
 const TAPA = new Set(['l288', 'l261', 'l293', 'l271', 'l270', 'l292', 'l332', 'l366', 'l433', 'l279', 'l363', 'l378']);
 const MEUS = new Set(['l104', 'l105', 'l106', 'l107', 'l108', 'l109', 'l132', 'l133', 'l134', 'l135', 'l137', 'l64']);   // l64: a ovelha do celeiro (junto do bezerro e da vaca) sai: um bicho por cercado
 // 19/12 (Bruno): "cada cercado com apenas 1 tipo de espécie, raças e idades diferentes; mais filhotes; o cercado dos bovinos de cerca de metal".
-// • cercado das vacas (x 2..17 × z 20..32): a cerca de tábuas vira a grade de ferro baixa do jogo (cerca_ferro, fencing_01_1/2)
-// • cercado PEQUENO de ferro (x 12..15 × z 34..37 = 16 quadrados, abaixo dos 80 da vaca): a vaca e o bezerro do gancho ficam nele (antes: no chiqueiro, com os porcos)
+// • cercado das vacas (x 2..17 × z 20..32): a cerca de tábuas vira a de arame farpado do jogo (2ª rodada; na 1ª era a grade de ferro)
+// • cercado PEQUENO de arame farpado (x 12..15 × z 34..37 = 16 quadrados, abaixo dos 80 da vaca): a vaca e o bezerro do gancho ficam nele (antes: no chiqueiro, com os porcos)
 //   porteira de ferro do jogo nos dois lados do corredor (cercado pequeno → cercado grande), para a T10
 // • perus saem do galinheiro para um cercado de alambrado só deles (x 46..51 × z 26..32 = 42 quadrados), com perua e peruzinhos
 const NA = (x0, x1, z0, z1) => o => o.x >= x0 && o.x <= x1 && o.z >= z0 && o.z <= z1;
 const NO_PEQ = NA(11.5, 17.2, 33.2, 38.8), NO_PERU = NA(45.5, 56, 25.5, 38);   // o lado da câmera (+x+z) do cercado dos perus também sai
 cena.objetos = cena.objetos.filter(o => !(/^vegetacao\./.test(o.item) && (NO_PEQ(o) || NO_PERU(o))));
-cena.paredes.forEach(w => { if (w.tex === 'cerca_madeira' && w.x >= 2 && w.x <= 17 && w.z >= 20 && w.z <= 32) w.tex = 'cerca_ferro'; });
+// 19/12 (Bruno, 2ª rodada: "deve ser um cercado de ARAME FARPADO, igual é utilizado no jogo"): a cerca de arame farpado do jogo
+// (entity BarbedWireFence: fencing_01_20 face W / fencing_01_21 face N, só os fios) com o mourão de madeira do jogo (fencing_01_19) em cada vértice
+PAREDES.cerca_farpada = { nome: 'Cerca de arame farpado', grupo: 'Cercas', w: 'fencing_01_20', n: 'fencing_01_21', jw: null, jn: null, pw: null, pn: null, poste: 'fencing_01_19', posteSempre: 1, cerca: 1, cor: '#3a2c22' };
+cena.paredes.forEach(w => { if (w.tex === 'cerca_madeira' && w.x >= 2 && w.x <= 17 && w.z >= 20 && w.z <= 32) w.tex = 'cerca_farpada'; });
 cena.paredes = cena.paredes.filter(w => !(w.lado === 'n' && w.z === 32 && (w.x === 13 || w.x === 14)));   // vão da porteira do cercado grande
-for (let x = 12; x <= 15; x++) { if (x !== 13 && x !== 14) cena.paredes.push({ x, z: 34, andar: 0, lado: 'n', tex: 'cerca_ferro' }); cena.paredes.push({ x, z: 38, andar: 0, lado: 'n', tex: 'cerca_ferro' }); }
-for (let z = 34; z <= 37; z++) [12, 16].forEach(x => cena.paredes.push({ x, z, andar: 0, lado: 'o', tex: 'cerca_ferro' }));
+for (let x = 12; x <= 15; x++) { if (x !== 13 && x !== 14) cena.paredes.push({ x, z: 34, andar: 0, lado: 'n', tex: 'cerca_farpada' }); cena.paredes.push({ x, z: 38, andar: 0, lado: 'n', tex: 'cerca_farpada' }); }
+for (let z = 34; z <= 37; z++) [12, 16].forEach(x => cena.paredes.push({ x, z, andar: 0, lado: 'o', tex: 'cerca_farpada' }));
 for (let x = 46; x <= 51; x++) { cena.paredes.push({ x, z: 26, andar: 0, lado: 'n', tex: 'cerca_tela' }); if (x !== 48 && x !== 49) cena.paredes.push({ x, z: 33, andar: 0, lado: 'n', tex: 'cerca_tela' }); }
 for (let z = 26; z <= 32; z++) [46, 52].forEach(x => cena.paredes.push({ x, z, andar: 0, lado: 'o', tex: 'cerca_tela' }));
 const ob = (uid, item, x, z, o = {}) => cena.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1, ...o });
@@ -216,14 +219,16 @@ const TOMADAS = [
   (lf, f, len, c) => { const w = x => na(9, x, len); hora(15.6); chiqueiro(f, false, { semPorca: true, semLeitoes: true }); cercadoVacas(f);
     // autorrevisão 18/12: os leitões não liam como mamando (em fila na frente da porca, longe, no canto do quadro) → porca deitada de 3/4 (eixo em z),
     // os três colados na barriga, perpendiculares a ela (de 3/4, cabeça no úbere); ele agacha junto, do lado da barriga; a câmera começa neles
-    const pc = P(24.6, 40.0); poe(PORCA, pc, 0, 'pig_sit', f);
-    [-.3, 0, .3].forEach((t, k) => { const q = { x: pc.x + .3, z: pc.z + t }; poe(LT[k], q, face(q.x, q.z, pc.x, q.z), 'piglet_feed', f + k * 13); });
-    const p = { x: pc.x + .85, z: pc.z - .8 }, ry = face(p.x, p.z, pc.x + .3, pc.z), nao = Math.max(36, w('Não') - 3);
+    const pc = P(24.6, 40.0); poe(PORCA, pc, Math.PI, 'pig_sit', f);   // 19/12: girada 180° (medido nos ossos: deitada com giro 0, as patas e a barriga ficam em −x, longe da câmera) → barriga para +x
+    // 19/12 (Bruno: "virada para o lado errado amamentando"): os leitões ficavam de costas para ela (face() é a convenção do personagem; o bicho anda para +z
+    // com giro 0) e no lombo dela → do lado da barriga (+x, com a porca girada), de frente para ela, a cabeça no úbere
+    [-.36, -.08, .2].forEach((t, k) => { const q = { x: pc.x + .4, z: pc.z + t }; poe(LT[k], q, Math.atan2(pc.x - q.x, 0), 'piglet_feed', f + k * 13); });
+    const p = { x: pc.x + .95, z: pc.z - 1.25 }, ry = face(p.x, p.z, pc.x + .3, pc.z - .2), nao = Math.max(36, w('Não') - 3);
     const nL = (PZ.clipLen('s_lootlow') || 74) / .8, OUT = Math.min(nL, nao - 2);
     BALDE_CHAO.visible = lf >= OUT * .8; if (BALDE_CHAO.visible) BALDE_CHAO.position.set(p.x + .3, 0, p.z - .3);
     if (lf < nao) ele(p, ry, 's_lootlow', Math.min(lf, nL - 1) * .8, { balde: lf < OUT * .8, loop: false });
     else atua(lf, f, p, gira(ry, CAMV, nao, lf), [[nao + 4, 's_emoteno']]);
-    voo(c, lf, [[0, entre(pc, p, .3), 4.6, 1], [nao, entre(pc, p, .4), 4.8, 1], [len, entre(pc, p, .5), 5.4, 1]]); },
+    voo(c, lf, [[0, entre(pc, p, .3), 4.6, 1], [nao, entre(pc, p, .4), 4.8, 1], [len, entre(pc, p, .62), 5.4, 1]]); },
   // T10 (era T12) regra prática: ele leva a vaca do chiqueiro para o cercado folgado pela porteira de ferro, ABERTA (desenho aberto do jogo) só nesta tomada.
   // autorrevisão 18/12 (2ª passada, pedido do coordenador): câmera de lado (3/4), sem contraluz → os dois andam no eixo horizontal da tela (rumo -x+z),
   // ele na frente e a vaca 2,6 m atrás no mesmo trilho (lado a lado na tela, nada cobre ninguém), o sol das 15 h 54 de lado; a câmera acompanha entre os dois
