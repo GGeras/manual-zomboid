@@ -91,6 +91,16 @@ const SC = {
     const cx = x + .7, cz = z - .15, cesta = item('gardenbasket_ground', cx, 0, cz, .4);
     const bs = []; for (let n = 0; n < 9; n++) { const a = n * 2.4, r = n < 6 ? .12 : .06; bs.push(item('potato_ground', cx + Math.cos(a) * r, n < 6 ? .07 : .15, cz + Math.sin(a) * r, a, true)); }
     fit([S, cesta], .84); },
+  // 57 A isca some (B42.22): de pé com a cenoura do jogo na mão, olhando a Armadilha de Gaiola do jogo (malha do item) vazia no chão
+  '57': async () => { const [x, z] = A(0, 0);
+    for (const c of ['Food', 'Avulso']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+    const chao = o => { o.updateMatrixWorld(true); o.position.y -= new THREE.Box3().setFromObject(o, true).min.y; }, v = new THREE.Vector3();
+    const cn = PZ.propMesh('carrots_hand', (PZ.MODELS.mesh.carrots_hand || {}).tex || 'carrots_hand'), gc = new THREE.Group(); gc.add(cn); gc.updateMatrixWorld(true);
+    new THREE.Box3().setFromObject(cn).getSize(v); gc.scale.setScalar(.34 / 1.94 / Math.max(v.x, v.y, v.z, .001)); PZ.attach(S, 'Bip01_Prop1', gc); gc.visible = cn.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_idle', +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const me = PZ.propMesh('trapcage', (PZ.MODELS.mesh.trapcage || {}).tex || 'trapcage'), g = new THREE.Group(); g.add(me); me.visible = true; scene.add(g);
+    new THREE.Box3().setFromObject(me).getSize(v); g.scale.setScalar(.62 / Math.max(v.x, v.y, v.z, .001)); g.position.set(x + 1.1, 0, z - .7); g.rotation.y = +(q.get('gy') ?? .5); chao(g);
+    fit([S, g], .88); },
   // 56 Podre vira minhoca (B42.22): de pé com o tomate podre do jogo na mão, olhando para duas minhocas do jogo (ampliadas) no chão
   '56': async () => { const [x, z] = A(0, 0);
     await PZ.addModelos((await import('./assets/pz/itens/Food.js')).default);
