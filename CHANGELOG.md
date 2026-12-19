@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-19 · bruno (Claude) · **EP58 e EP59 com o que foi ajustado no EP57**: voz provisória v2 (`ns58/59.voz.json`, só pontuação; tempos e palavras medidos: EP58 80,5 s, EP59 61,7 s); EP59 com luz e sombra do sol (R13: céu .5, sol 1,6, `LUZ.sol()`), lampião suave (R22), câmeras de T5/T9/T11 com a cabeça fora do título (R19) e chão dos cercados com malhas 3D do jogo (grama, pedras, dente-de-leão, urtiga).
 - 2026-12-19 · bruno (Claude) · **EP57 final + capa v5** (grupo PRAZO, esquerda): "A ISCA SOME / SEM BICHO NENHUM", cenoura do jogo na mão e Armadilha de Gaiola do jogo (`capa3d.js` '57', `gerar_capas.py`, ícone `Item_TrapSnare`); `referencias/capas/finais/ep57.jpg`.
 - 2026-12-19 · bruno (Claude) · **EP57 `aprovado`** para o final: voz do final = Qwen v2 (exceção pedida pelo Bruno; anotada no roteiro); itens do catálogo a revisar listados no roteiro para o ok do Jose.
 - 2026-12-19 · bruno (Claude) · **EP57 revisão (modal e cenário)**: `ep-core.js` ajusta a largura do texto também nas fichas criadas depois das fontes e centraliza o texto encolhido (o modal final vazava); chão da mata com malhas 3D do jogo espalhadas em volta de cada ponto (grama, galhos, troncos, pedras, pinhas, cogumelo, dente-de-leão, urtiga) e folhas secas. Laço conferido: o jogo não tem malha do Laço armado (só o item dobrado); segue o sprite do jogo.

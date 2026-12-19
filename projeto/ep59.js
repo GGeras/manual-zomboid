@@ -55,6 +55,19 @@ cena.objetos.push({ uid: 'e59p', item: 'animal.turkey-perua', categoria: 'animal
 // autorrevisão 18/12 (ângulo/cenário): perto do chiqueiro e no alto a câmera via o vazio preto além da borda do mapa (z > 45) → a grama do jogo
 // continua 8 ladrilhos em volta, só neste vídeo (o mapa travado não muda)
 { const tem = new Set(cena.pisos.map(p => p.x + ',' + p.z)); for (let x = -8; x < 64; x++) for (let z = -8; z < 54; z++) if (!tem.has(x + ',' + z)) cena.pisos.push({ x, z, andar: 0, tex: 'grama' }); }
+// chão dos cercados (Bruno 19/12: "cenários muito lisos/planos"; "sempre 3D, cenário principalmente"): malhas 3D baixas do jogo espalhadas
+// (tufo de grama, pedra, pedra chata, dente-de-leão, urtiga), sorteio fixo, longe de bicho, cocho, porteira e cerca (≥ 0,5 da linha da cerca)
+{ let sem = 5903; const rnd = () => { sem = (sem * 16807) % 2147483647; return (sem - 1) / 2147483646; };
+  const OCUP = cena.objetos.filter(o => /^(animal|objeto)\./.test(o.item)).map(o => [o.x + .5, o.z + .5]);
+  const pode = (x, z) => OCUP.every(([a, b]) => Math.hypot(a - x, b - z) > .9) && Math.abs(x - Math.round(x)) > .2 && Math.abs(z - Math.round(z)) > .2;
+  const MIUDO = [['objeto.grasstuft', 7], ['objeto.stone', 2], ['objeto.flatstone', 2], ['objeto.dandelion_ground', 2], ['objeto.nettles_ground', 1]].flatMap(([i, k]) => Array(k).fill(i)).filter(i => CAT[i]);
+  let n = 0;
+  [[22.3, 32.7, 36.3, 42.7, 34], [2.3, 16.7, 20.3, 31.7, 60], [12.3, 15.7, 34.3, 37.7, 8], [17, 34, 24, 35, 40]].forEach(([x0, x1, z0, z1, k]) => {
+    for (let t = 0; t < k * 8 && k > 0; t++) { const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0); if (!pode(x, z)) continue;
+      ob('chao' + n++, MIUDO[Math.floor(rnd() * MIUDO.length)], x, z, { giro: [0, Math.round(rnd() * 360), 0] }); k--; } });
+  // closes da T3 (ovelha, galinha, perua): um anel perto do bicho, senão o quadro fechado ficava só na terra lisa
+  [[27, 28.7], [41, 28.5], [50.1, 28.5]].forEach(([cx, cz]) => { for (let t = 0, k = 7; t < 60 && k > 0; t++) { const a = rnd() * Math.PI * 2, d = 1 + rnd() * .9, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+    if (Math.abs(x - Math.round(x)) < .2 || Math.abs(z - Math.round(z)) < .2) continue; ob('chao' + n++, MIUDO[Math.floor(rnd() * MIUDO.length)], x - .5, z - .5, { giro: [0, Math.round(rnd() * 360), 0] }); k--; } }); }
 const SB = await montarSandbox(cena, CAT, { x: 500, z: 500 }), C = SB.C;
 const P = (i, j) => ({ x: 500.5 + i, z: 500.5 + j });   // coordenada do mapa (a mesma dos objetos da cena) → mundo
 const UID = Object.fromEntries(C.G.children.filter(o => o.userData.uid).map(o => [o.userData.uid, o]));
@@ -76,7 +89,9 @@ CF.G.traverse(o => { if (o.userData?.tile === 'crafted_05_76') o.visible = false
 const LUGARES = [SB.C.G, CF.G];
 
 // ---------- elenco: bichos do catálogo, malha e clipes do jogo ----------
-const LUZ = luzDoDia(), cx = new THREE.Box3();
+const LUZ = luzDoDia({ ceu: .5, sol: 1.6 }), cx = new THREE.Box3();   // R13 (19/12, como no EP57): céu .8 → .5 e sol 1 → 1,6, senão a sombra do sol não aparecia
+// R22 (19/12): lampião com queda 1, alcance longo e força baixa (o padrão, 9 com queda 1,4, estourava num ponto e apagava a 3 m)
+LUZ.PL.color.set('#ffd29a'); LUZ.PL.decay = 1; LUZ.PL.distance = 11;
 const bicho = id => { const c = CAT[id].cena, g = PZ.animalPZ(c.malha, 1.94 * c.escala, c.raca || null); scene.add(g); sombras(g); g.visible = false; return g; };
 const VACA = bicho('animal.cow'), HOL = bicho('animal.cow-holstein'), SIM = bicho('animal.cow-simmental'), TOURO = bicho('animal.bull'), BEZ = bicho('animal.calf-holstein'), HOL2 = bicho('animal.cow-holstein');
 const INV = bicho('animal.cow-holstein'), INVB = bicho('animal.calf-holstein');   // a vaca e o bezerro no cercado pequeno (o erro do vídeo)
@@ -195,7 +210,7 @@ const TOMADAS = [
     const V0 = P(12.6, 27.6); poe(SIM, V0, LADO, 'cow_pet', f); const fx = Math.sin(LADO), fz = Math.cos(LADO), sx = Math.cos(LADO), sz = -Math.sin(LADO);
     const pesc = { x: V0.x + fx * .75, z: V0.z + fz * .75 }, p = { x: pesc.x - sx * .72, z: pesc.z - sz * .72 };
     ele(p, face(p.x, p.z, pesc.x, pesc.z), 's_petcow', f * .8);
-    voo(c, lf, [[0, entre(p, V0, .7), 7, 1], [w('novecentos') - 6, entre(p, V0, .7), 6.6, 1], [len, VACAS, 15]]); },
+    voo(c, lf, [[0, entre(p, V0, .45), 9.4, 1], [w('novecentos') - 6, entre(p, V0, .45), 9.0, 1], [len, VACAS, 15]]); },   // R19 (19/12): 7 → 8,4, a cabeça dele atrás da vaca ia ao título
   // T6 180 dias: a tarde passa (14 h → 15 h 30, sol e sombra juntos); de perto, o bezerro comendo no chiqueiro entre os porcos (sem a vista do alto, que fica na virada)
   (lf, f, len, c) => { hora(lerp(13.4, 14.8, clamp(lf / len))); some(); chiqueiro(f, true); cercadoVacas(f);
     voo(c, lf, [[0, entre(PEQ_B, PEQ, .4), 4.6], [len, entre(PEQ_B, PEQ, .4), 6.0]]); },   // 19/12: o bezerro mamando na vaca do cercado pequeno
@@ -228,7 +243,7 @@ const TOMADAS = [
     BALDE_CHAO.visible = lf >= OUT * .8; if (BALDE_CHAO.visible) BALDE_CHAO.position.set(p.x + .3, 0, p.z - .3);
     if (lf < nao) ele(p, ry, 's_lootlow', Math.min(lf, nL - 1) * .8, { balde: lf < OUT * .8, loop: false });
     else atua(lf, f, p, gira(ry, CAMV, nao, lf), [[nao + 4, 's_emoteno']]);
-    voo(c, lf, [[0, entre(pc, p, .3), 4.6, 1], [nao, entre(pc, p, .4), 4.8, 1], [len, entre(pc, p, .62), 5.4, 1]]); },
+    voo(c, lf, [[0, entre(pc, p, 1.05), 7.6, 1], [nao, entre(pc, p, 1.05), 7.8, 1], [len, entre(pc, p, 1.0), 8.0, 1]]); },   // R19 (19/12): mais alto e mais nele; a cabeça encostava no título e no selo da build
   // T10 (era T12) regra prática: ele leva a vaca do chiqueiro para o cercado folgado pela porteira de ferro, ABERTA (desenho aberto do jogo) só nesta tomada.
   // autorrevisão 18/12 (2ª passada, pedido do coordenador): câmera de lado (3/4), sem contraluz → os dois andam no eixo horizontal da tela (rumo -x+z),
   // ele na frente e a vaca 2,6 m atrás no mesmo trilho (lado a lado na tela, nada cobre ninguém), o sol das 15 h 54 de lado; a câmera acompanha entre os dois
@@ -245,9 +260,9 @@ const TOMADAS = [
     [[VACA, P(6, 23.4), LADO], [HOL, P(9.4, 24.2), LADO2], [SIM, P(12.6, 27.2), LADO], [TOURO, P(6.8, 28.6), LADO2], [INV, P(13.8, 25.4), LADO], [HOL2, P(4.4, 26.8), LADO]].forEach(([g, p, ry], k) => {
       const n = PZ.clipLen('cow_sitin') || 40, t = lf - k * 6; if (t < n) poe(g, p, ry, t < 0 ? 'cow_idle' : 'cow_sitin', Math.max(0, t), t < 0); else poe(g, p, ry, 'cow_sit', f + k * 7); });
     mama(BEZ, P(9.4, 24.2), LADO, f); poe(BEZ2, P(7.6, 22.5), Math.PI, 'calf_eat', f + 31); poe(BEZ3, P(5.2, 24.6), LADO2, 'calf_idle', f + 47); poe(INVB, P(14.6, 24.8), LADO, 'calf_idle', f + 9);
-    LAMP.visible = true; LAMP.position.set(P(17.75, 27.7).x, 0, P(17.75, 27.7).z); LUZ.lampiao(LAMP, 19.6);   // o lampião já aceso (fonte declarada no roteiro)
+    LAMP.visible = true; LAMP.position.set(P(17.75, 27.7).x, 0, P(17.75, 27.7).z); LUZ.lampiao(LAMP, 19.6); LUZ.PL.intensity = Math.min(LUZ.PL.intensity, 3.2); LUZ.PL.position.y = .9;   // o lampião já aceso (fonte declarada no roteiro); R22: suave e mais alto
     const p = P(18.6, 27.4); atua(lf, f, p, CAMV, [[Math.max(4, w('Manda') - 4), 's_emotewavehi']]);
-    voo(c, lf, [[0, p, 5.6, 1], [len * .6, p, 5.4, 1], [len, entre(p, P(12, 27), .5), 16]]); },   // sobe sem jogar o personagem para fora do quadro (autorrevisão 18/12)
+    voo(c, lf, [[0, p, 6.6, 1], [len * .6, p, 6.4, 1], [len, entre(p, P(12, 27), .5), 16]]); },   // sobe sem jogar o personagem para fora do quadro (autorrevisão 18/12)
 ];
 run(TOMADAS.map((fn, k) => (lf, f, len, c) => { neblina(0, 0); if (!FENO || !CARNE.length) return; lugar(SB.C.G); SB.atualizar(f); limpa(); if (CACH) { CACH.position.copy([0, 2, 4].includes(k) ? CACH1 : CACH0); if ([0, 2, 4].includes(k)) CACH.position.y = CACH0.y; } fn(lf, f, len, c);
-  if (k === 1) SB.C.G.visible = false; apoia(); }));
+  if (k === 1) SB.C.G.visible = false; apoia(); LUZ.sol(); }));   // R13: o sol na direção da hora depois da câmera (o setCam o punha fixo)
