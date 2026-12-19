@@ -28,7 +28,7 @@ Valem no lugar das falas das fichas abaixo (as cenas não mudam; uma fala por ce
 | 3 | fácil | A campeã é a Ratoeira: perde em só um de cada três dias, mas só pega rato e camundongo. |
 | 4 | fácil | Pro coelho, a melhor é a Gaiola, mas ainda perde a isca em mais da metade dos dias. |
 | 5 | médio | Agora, o segundo problema: a isca só funciona fresca, e ela envelhece lá dentro. Isca velha não pega nada. |
-| 6 | médio | Alface e pão duram só três dias. Já Cereal, amendoim e manteiga de amendoim nunca estragam. |
+| 6 | médio | Alface e pão duram só três dias. Já Cereal, amendoim e manteiga de amendoim não estragam nunca. |
 | 7 | extra | Agora, o detalhe que pega muita gente: coelho e guaxinim recusam essas três. |
 | 8 | extra | Pra eles, a isca que mais dura é a batata: vinte e oito dias. |
 | 9 | extra | Pega um pouco menos bicho que a cenoura, mas dura muito mais. |
@@ -46,7 +46,7 @@ A campeã é a Ratoeira: perde em só um de cada três dias, mas só pega rato e
 Pro coelho, a melhor é a Gaiola, mas ainda perde a isca em mais da metade dos dias.
 
 [curioso] Agora, o segundo problema: a isca só funciona fresca, e ela envelhece lá dentro. Isca velha não pega nada.
-Alface e pão duram só três dias. Já Cereal, amendoim e manteiga de amendoim nunca estragam.
+Alface e pão duram só três dias. Já Cereal, amendoim e manteiga de amendoim não estragam nunca.
 
 [surpreso] Agora, o detalhe que pega muita gente: coelho e guaxinim recusam essas três.
 Pra eles, a isca que mais dura é a batata: vinte e oito dias.
