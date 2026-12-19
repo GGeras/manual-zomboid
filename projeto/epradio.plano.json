@@ -6,23 +6,23 @@
  "audio": "out/radio-sfx.wav",
  "fps": 24,
  "look": "noite",
- "fim": 34.6,
+ "fim": 35.2,
  "logo_fim": true,
  "vozes": {
   "a": {
    "arquivo": "out/radio-voz/{id}.wav",
-   "tom": 1.0,
-   "nome": "Novato (casa)"
+   "nome": "Novato (casa)",
+   "qwen": "Homem jovem, uns 20 anos, voz clara e um pouco aguda, nervoso e cansado, falando baixo num rádio à noite, português do Brasil."
   },
   "b": {
    "arquivo": "out/radio-voz/{id}.wav",
-   "tom": 0.86,
-   "nome": "Ferreiro (forja)"
+   "nome": "Ferreiro (forja)",
+   "qwen": "tygas"
   },
   "c": {
    "arquivo": "out/radio-voz/{id}.wav",
-   "tom": 1.1,
-   "nome": "Caçador (mata)"
+   "nome": "Caçador (mata)",
+   "qwen": "Homem de uns 45 anos, voz rouca e grave, áspera, calmo e seco, caçador experiente, português do Brasil."
   }
  },
  "legenda": {
@@ -30,8 +30,8 @@
   "textos": [
    {
     "texto": "manualzomboid.site › Comunidade",
-    "de": 32.2,
-    "ate": 34.4,
+    "de": 33.0,
+    "ate": 35.0,
     "x": 540,
     "y": 820,
     "fs": 66,
@@ -46,570 +46,303 @@
    "lugar": "casa",
    "olho": [
     [
-     3.0,
-     1.65,
-     -4.4
+     3.6,
+     1.7,
+     -4.7
     ],
     [
-     3.0,
-     1.4,
-     -3.0
+     3.4,
+     1.6,
+     -4.2
     ]
    ],
    "alvo": [
     3.0,
-    1.2,
+    1.3,
     -0.5
    ],
-   "lente": [
-    40,
-    34
-   ],
-   "nota": "GANCHO: de fora, os zumbis arranhando a janela tapada; a luz da vela vaza pelas frestas"
+   "lente": 40,
+   "mao": 0.006,
+   "nota": "GANCHO: de fora, zumbis arranhando a janela tapada; luz da vela pelas frestas"
   },
   {
-   "t": 1.2,
+   "t": 2.8,
    "lugar": "casa",
    "olho": [
     [
-     2.85,
-     1.2,
-     2.9
+     3.3,
+     0.85,
+     1.9
     ],
     [
-     2.7,
-     1.0,
-     2.1
+     3.1,
+     0.85,
+     1.6
     ]
    ],
    "alvo": [
-    2.5,
-    0.9,
+    2.35,
+    0.7,
     -0.2
    ],
    "lente": 40,
-   "nota": "ele encolhido sob a janela, vela no chão, rádio na boca"
+   "mao": 0.006,
+   "nota": "ele sentado contra a parede sob a janela, vela na frente: 'primeira noite sozinho'"
   },
   {
-   "t": 2.9,
-   "lugar": "casa",
-   "olho": [
-    [
-     2.8,
-     1.02,
-     1.5
-    ],
-    [
-     2.72,
-     1.0,
-     1.2
-    ]
-   ],
-   "alvo": [
-    2.3,
-    0.85,
-    -0.05
-   ],
-   "lente": [
-    38,
-    32
-   ],
-   "nota": "close: 'primeira noite sozinho'",
-   "giro": 0.04
-  },
-  {
-   "t": 4.45,
-   "lugar": "casa",
-   "olho": [
-    [
-     1.2,
-     0.9,
-     1.6
-    ],
-    [
-     1.3,
-     0.85,
-     1.3
-    ]
-   ],
-   "alvo": [
-    2.3,
-    0.7,
-    -0.05
-   ],
-   "lente": 38,
-   "nota": "vela em primeiro plano, ele atrás: 'não sei o que fazer'"
-  },
-  {
-   "t": 5.35,
-   "lugar": "casa",
-   "olho": [
-    [
-     3.0,
-     1.25,
-     1.4
-    ],
-    [
-     3.0,
-     1.3,
-     1.1
-    ]
-   ],
-   "alvo": [
-    3.0,
-    1.4,
-    -0.6
-   ],
-   "lente": 38,
-   "nota": "as tábuas tremem"
-  },
-  {
-   "t": 6.5,
-   "lugar": "casa",
-   "olho": [
-    [
-     2.75,
-     0.74,
-     0.8
-    ],
-    [
-     2.7,
-     0.72,
-     0.68
-    ]
-   ],
-   "alvo": [
-    2.27,
-    0.64,
-    0.1
-   ],
-   "lente": 34,
-   "nota": "insert: o LED do rádio dele acende, alguém responde"
-  },
-  {
-   "t": 7.5,
+   "t": 6.6,
    "lugar": "forja",
    "olho": [
     [
-     6.7,
-     1.6,
-     6.4
+     4.6,
+     1.45,
+     5.6
     ],
     [
-     6.4,
-     1.5,
+     4.9,
+     1.4,
      5.0
     ]
    ],
    "alvo": [
     6.0,
-    1.15,
+    1.1,
+    2.4
+   ],
+   "lente": 40,
+   "mao": 0.006,
+   "nota": "a forja: bigorna na frente, o ferreiro responde"
+  },
+  {
+   "t": 9.2,
+   "lugar": "forja",
+   "olho": [
+    [
+     6.5,
+     1.55,
+     4.3
+    ],
+    [
+     6.45,
+     1.55,
+     4.0
+    ]
+   ],
+   "alvo": [
+    6.0,
+    1.45,
     2.3
    ],
    "lente": 40,
-   "nota": "o ferreiro na forja responde"
+   "mao": 0.006,
+   "nota": "ferreiro mais perto: 'que alguém responde'"
   },
   {
-   "t": 9.0,
-   "lugar": "forja",
-   "olho": [
-    [
-     6.18,
-     1.62,
-     3.6
-    ],
-    [
-     6.15,
-     1.6,
-     3.4
-    ]
-   ],
-   "alvo": [
-    6.0,
-    1.55,
-    2.3
-   ],
-   "lente": [
-    36,
-    30
-   ],
-   "nota": "close ferreiro"
-  },
-  {
-   "t": 10.3,
-   "lugar": "forja",
-   "olho": [
-    [
-     6.0,
-     0.5,
-     4.2
-    ],
-    [
-     6.05,
-     0.55,
-     3.9
-    ]
-   ],
-   "alvo": [
-    6.0,
-    1.5,
-    2.3
-   ],
-   "lente": 38,
-   "nota": "de baixo: o ferreiro, a bigorna na frente"
-  },
-  {
-   "t": 11.3,
+   "t": 11.4,
    "lugar": "mata",
    "olho": [
     [
-     -1.9,
-     1.7,
-     -2.9
+     -1.0,
+     0.9,
+     -1.9
     ],
     [
-     -1.3,
-     1.35,
-     -2.1
+     -0.8,
+     0.85,
+     -1.5
     ]
    ],
    "alvo": [
     0,
-    0.6,
-    1.2
-   ],
-   "lente": 42,
-   "nota": "caçador na fogueira"
-  },
-  {
-   "t": 12.6,
-   "lugar": "mata",
-   "olho": [
-    [
-     -0.6,
-     0.3,
-     -0.9
-    ],
-    [
-     -0.5,
-     0.28,
-     -0.75
-    ]
-   ],
-   "alvo": [
-    0,
-    0.5,
+    0.7,
     1.3
    ],
-   "lente": 34,
-   "nota": "fogo em primeiro plano, brasas subindo, ele atrás"
+   "lente": 40,
+   "mao": 0.006,
+   "nota": "fogueira na frente, o caçador no tronco"
   },
   {
-   "t": 13.8,
+   "t": 13.6,
    "lugar": "mata",
    "olho": [
     [
-     0.22,
-     0.95,
-     -0.2
+     0.9,
+     1.05,
+     0.2
     ],
     [
-     0.2,
-     0.92,
-     0
+     0.8,
+     1.05,
+     0.35
     ]
    ],
    "alvo": [
     0,
-    0.75,
-    1.3
+    0.95,
+    1.35
    ],
-   "lente": [
-    36,
-    31
-   ],
-   "nota": "close caçador"
+   "lente": 40,
+   "mao": 0.006,
+   "nota": "caçador 3/4: 'ninguém repete teu erro'"
   },
   {
-   "t": 15.5,
+   "t": 15.6,
    "lugar": "casa",
    "olho": [
     [
-     2.78,
-     1.02,
-     1.4
+     2.75,
+     0.95,
+     1.1
     ],
     [
-     2.74,
-     1.0,
-     1.25
+     2.7,
+     0.95,
+     1.0
     ]
    ],
    "alvo": [
-    2.3,
-    0.85,
-    -0.05
+    2.35,
+    0.8,
+    -0.2
    ],
-   "lente": 34,
-   "nota": "'quem são vocês?'",
-   "giro": -0.05
+   "lente": 40,
+   "mao": 0.006,
+   "nota": "'quem são vocês?'"
   },
   {
-   "t": 16.9,
+   "t": 17.0,
    "lugar": "forja",
    "olho": [
     [
      5.4,
      1.5,
-     4.6
+     4.4
     ],
     [
-     5.6,
+     5.55,
      1.5,
-     4.2
+     4.1
     ]
    ],
    "alvo": [
     6.0,
-    1.3,
+    1.35,
     2.3
    ],
-   "lente": 38,
-   "nota": "'a Comunidade do Manual Zomboid'"
-  },
-  {
-   "t": 18.5,
-   "lugar": "forja",
-   "olho": [
-    [
-     6.25,
-     1.6,
-     3.5
-    ],
-    [
-     6.2,
-     1.58,
-     3.3
-    ]
-   ],
-   "alvo": [
-    6.0,
-    1.5,
-    2.3
-   ],
-   "lente": 32,
-   "nota": "ele concorda com a cabeça"
+   "lente": 40,
+   "mao": 0.006,
+   "nota": "'a Comunidade do Manual Zomboid' e concorda com a cabeça"
   },
   {
    "t": 20.2,
    "lugar": "mata",
    "olho": [
     [
-     0.6,
-     1.55,
-     3.3
+     0.2,
+     1.1,
+     -0.6
     ],
     [
-     0.5,
-     1.5,
-     3.0
+     0.2,
+     1.08,
+     -0.35
     ]
    ],
    "alvo": [
     0,
-    0.45,
-    0
+    0.9,
+    1.35
    ],
-   "lente": 38,
-   "nota": "por trás do caçador: a fogueira e a mata escura"
+   "lente": 40,
+   "mao": 0.006,
+   "nota": "pelas chamas: acena, 'grupo pra jogar junto'"
   },
   {
-   "t": 21.5,
-   "lugar": "mata",
-   "olho": [
-    [
-     0.9,
-     1.0,
-     -1.2
-    ],
-    [
-     0.7,
-     0.95,
-     -0.9
-    ]
-   ],
-   "alvo": [
-    0,
-    0.8,
-    1.3
-   ],
-   "lente": 38,
-   "nota": "acena: grupo para jogar junto"
-  },
-  {
-   "t": 23.2,
+   "t": 23.3,
    "lugar": "casa",
    "olho": [
     [
-     2.3,
-     0.35,
-     1.7
+     3.6,
+     0.75,
+     2.8
     ],
     [
-     2.35,
-     0.4,
-     1.5
+     3.5,
+     0.85,
+     2.6
     ]
    ],
    "alvo": [
     2.35,
-    1.1,
-    0
-   ],
-   "lente": 46,
-   "nota": "ele levanta, de baixo"
-  },
-  {
-   "t": 24.9,
-   "lugar": "casa",
-   "olho": [
-    [
-     4.3,
-     1.3,
-     -2.8
-    ],
-    [
-     4.0,
-     1.25,
-     -2.4
-    ]
-   ],
-   "alvo": [
-    3.0,
-    1.1,
-    -0.6
-   ],
-   "lente": [
-    36,
-    32
-   ],
-   "nota": "de fora: os zumbis forçam a janela; hora de ir"
-  },
-  {
-   "t": 25.8,
-   "lugar": "casa",
-   "olho": [
-    [
-     3.9,
-     1.6,
-     5.4
-    ],
-    [
-     3.4,
-     1.55,
-     6.6
-    ]
-   ],
-   "alvo": [
-    [
-     2.1,
-     1.0,
-     1.0
-    ],
-    [
-     1.0,
-     1.0,
-     4.3
-    ]
-   ],
-   "lente": 44,
-   "nota": "vai para a porta: a câmera acompanha"
-  },
-  {
-   "t": 27.2,
-   "lugar": "forja",
-   "olho": [
-    [
-     6.18,
-     1.62,
-     3.6
-    ],
-    [
-     6.14,
-     1.6,
-     3.3
-    ]
-   ],
-   "alvo": [
-    6.0,
-    1.55,
-    2.3
-   ],
-   "lente": [
-    36,
-    32
-   ],
-   "nota": "'manualzomboid.site'"
-  },
-  {
-   "t": 29.0,
-   "lugar": "casa",
-   "olho": [
-    [
-     2.3,
-     1.5,
-     4.0
-    ],
-    [
-     2.1,
-     1.45,
-     4.3
-    ]
-   ],
-   "alvo": [
-    0,
-    1.05,
-    6.0
-   ],
-   "lente": 40,
-   "nota": "ele na porta, de costas: vai sair (som da porta)"
-  },
-  {
-   "t": 29.9,
-   "lugar": "forja",
-   "olho": [
-    [
-     7.6,
-     1.4,
-     5.2
-    ],
-    [
-     7.3,
-     1.35,
-     4.8
-    ]
-   ],
-   "alvo": [
-    6.0,
-    1.0,
-    2.8
+    0.85,
+    -0.1
    ],
    "lente": 42,
-   "nota": "'câmbio, desligo': volta ao martelo, faíscas"
+   "mao": 0.006,
+   "nota": "de baixo: ele se levanta, 'então... tô indo'"
   },
   {
-   "t": 31.9,
+   "t": 25.3,
+   "lugar": "casa",
+   "olho": [
+    [
+     3.6,
+     1.55,
+     2.6
+    ],
+    [
+     2.6,
+     1.5,
+     7.0
+    ]
+   ],
+   "alvo": [
+    2.2,
+    1.0,
+    0.5
+   ],
+   "lente": 42,
+   "mao": 0.006,
+   "nota": "vai para a porta ouvindo o rádio; abre a porta",
+   "segue": "a"
+  },
+  {
+   "t": 29.8,
+   "lugar": "forja",
+   "olho": [
+    [
+     7.0,
+     1.4,
+     4.6
+    ],
+    [
+     6.9,
+     1.35,
+     4.3
+    ]
+   ],
+   "alvo": [
+    6.1,
+    1.05,
+    2.6
+   ],
+   "lente": 40,
+   "mao": 0.006,
+   "nota": "'câmbio, desligo': pousa o rádio na bigorna e volta ao martelo, faíscas"
+  },
+  {
+   "t": 32.6,
    "lugar": "mata",
    "olho": [
     [
      1.5,
-     1.4,
+     1.3,
      -2.5
     ],
     [
      2.6,
-     5.5,
-     -5.6
+     5.0,
+     -5.4
     ]
    ],
    "alvo": [
@@ -618,6 +351,7 @@
     0.6
    ],
    "lente": 42,
+   "mao": 0.006,
    "nota": "grua sobe da fogueira: o ponto de encontro",
    "preto": 24
   }
@@ -628,35 +362,35 @@
    "voz": "a",
    "t": 0.5,
    "texto": "Alguém na escuta? Câmbio.",
-   "dur": 2.09
+   "dur": 2.33
   },
   {
    "id": "r02",
    "voz": "a",
    "t": 3.0,
    "texto": "Primeira noite sozinho. E eu não sei o que fazer.",
-   "dur": 3.64
+   "dur": 3.19
   },
   {
    "id": "r03",
    "voz": "b",
    "t": 7.0,
    "texto": "Na escuta. Manda tua dúvida, que alguém responde.",
-   "dur": 4.04
+   "dur": 4.36
   },
   {
    "id": "r04",
    "voz": "c",
    "t": 11.5,
    "texto": "E se morrer, conta como foi. Ninguém repete teu erro.",
-   "dur": 3.96
+   "dur": 3.89
   },
   {
    "id": "r05",
    "voz": "a",
    "t": 15.8,
    "texto": "Quem são vocês?",
-   "dur": 0.87
+   "dur": 1.07
   },
   {
    "id": "r06",
@@ -664,21 +398,21 @@
    "t": 17.1,
    "texto": "A Comunidade do Manual Zomboid.",
    "tts": "A Comunidade do Manual Zômboid.",
-   "dur": 2.92
+   "dur": 2.35
   },
   {
    "id": "r07",
    "voz": "c",
    "t": 20.4,
    "texto": "Tem gente procurando grupo pra jogar junto.",
-   "dur": 2.64
+   "dur": 2.04
   },
   {
    "id": "r08",
    "voz": "a",
    "t": 23.9,
    "texto": "Então... tô indo.",
-   "dur": 1.18
+   "dur": 1.28
   },
   {
    "id": "r09",
@@ -686,7 +420,7 @@
    "t": 27.3,
    "texto": "manualzomboid.site. Câmbio, desligo.",
    "tts": "manual zômboid ponto saite. Câmbio, desligo.",
-   "dur": 3.41
+   "dur": 4.38
   }
  ],
  "luzes": {
@@ -701,7 +435,8 @@
    6,
    1,
    4,
-   0.45
+   0.45,
+   1.6
   ],
   "lampiao": [
    7.1,
@@ -785,7 +520,7 @@
    "lugar": "casa",
    "pos": [
     2.35,
-    -0.05
+    -0.2
    ],
    "ry": 0,
    "radio": "walkietalkievalue",
@@ -801,18 +536,13 @@
    "clipes": [
     [
      0,
-     "s_sitground",
+     "s_satagainstwall_idle",
      true,
      "s_idle_usemegaphone"
     ],
     [
-     23.5,
-     "s_sitground_in",
-     "rev"
-    ],
-    [
-     24.9,
-     "s_emoteyes",
+     23.4,
+     "s_satagainstwall_getup",
      false
     ],
     [
@@ -904,13 +634,13 @@
      true
     ],
     [
-     30.8,
+     31.8,
      "s_idlehammer_surface",
      true
     ]
    ],
-   "semRadio": 30.8,
-   "martelo": 30.8,
+   "semRadio": 31.8,
+   "martelo": 31.8,
    "rosto": [
     [
      0,
@@ -933,7 +663,7 @@
      0
     ],
     [
-     30.8,
+     31.8,
      0,
      0.35
     ]
@@ -962,19 +692,19 @@
    "clipes": [
     [
      0,
-     "s_sitground",
+     "s_satchair_1hand",
      true,
      "s_idle_usemegaphone"
     ],
     [
      21.6,
-     "s_sitground",
+     "s_satchair_1hand",
      true,
      "s_emotewavehi"
     ],
     [
      23.2,
-     "s_sitground",
+     "s_satchair_1hand",
      true,
      "s_idle_usemegaphone"
     ]
@@ -1007,7 +737,7 @@
   {
    "tipo": "tom",
    "de": 0,
-   "ate": 35.7,
+   "ate": 36.3,
    "rgb": [
     0.82,
     0.86,
@@ -1049,56 +779,51 @@
   "mata": [
    [
     "sleepingbag_rolled_camo",
-    0.95,
-    1.8,
+    -1.2,
+    1.9,
     0.3
    ],
    [
     "huntingrifle",
-    -0.85,
-    1.5,
-    0.4,
+    1.05,
+    1.75,
+    0.25,
     1
    ],
    [
     "mug_metal",
-    0.45,
-    1.05,
+    0.55,
+    1.0,
     0
    ],
    [
     "twigsbundle",
-    -0.7,
-    -0.4,
+    -0.8,
+    -0.5,
     0.8
    ]
   ]
  },
  "tabuas": [
   [
-   0.92,
-   0.06,
+   0.95,
+   0.05,
    0.02
   ],
   [
-   1.12,
-   -0.08,
-   -0.03
-  ],
-  [
-   1.33,
-   0.05,
-   0.01
-  ],
-  [
-   1.55,
-   -0.06,
+   1.2,
+   -0.07,
    -0.02
   ],
   [
-   1.76,
+   1.47,
    0.04,
-   0.02
+   0.01
+  ],
+  [
+   1.73,
+   -0.05,
+   -0.01
   ]
  ],
  "forno": [
@@ -1110,5 +835,97 @@
   1.75,
   0.13,
   0.35
+ ],
+ "forja3d": {
+  "bigorna": [
+   6.22,
+   2.72
+  ],
+  "toco": 0.72,
+  "esconde": [
+   [
+    6,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    4,
+    4
+   ],
+   [
+    8,
+    4
+   ],
+   [
+    9,
+    4
+   ]
+  ],
+  "itens": [
+   [
+    "ironingot",
+    5.55,
+    0,
+    3.35,
+    0.4,
+    1
+   ],
+   [
+    "ironingot",
+    5.62,
+    0,
+    3.42,
+    0.9,
+    1
+   ],
+   [
+    "steelingot",
+    5.5,
+    0,
+    3.5,
+    0.2,
+    1
+   ],
+   [
+    "craftingbucket",
+    6.75,
+    0,
+    3.3,
+    0
+   ],
+   [
+    "kitchentongs",
+    6.55,
+    0,
+    3.55,
+    1.2,
+    1
+   ],
+   [
+    "fourlogsstack",
+    4.2,
+    0,
+    1.9,
+    0.1
+   ]
+  ],
+  "ergue": -1.5708,
+  "cor": "#6a625a"
+ },
+ "mata3d": {
+  "tronco": [
+   0,
+   1.42,
+   0,
+   1.1
+  ]
+ },
+ "tabuasMedida": [
+  0.95,
+  1.7,
+  0.075
  ]
 }

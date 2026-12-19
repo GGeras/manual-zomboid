@@ -39,6 +39,8 @@ const LUAR = new THREE.DirectionalLight('#7d9bff', 0); scene.add(LUAR); scene.ad
 // vela: na grade só um clarão fraco (a parede lê a luz do ladrilho inteiro e ficaria clara); o calor no rosto vem de uma luz pontual só nos modelos
 Object.assign(FONTES.casa[0][0], { brilho: L.vela[3], curva: 2.5 }); FONTES.forja[1][0].brilho = L.lampiao[2];
 const VELAL = new THREE.PointLight('#ff9a40', 0, 2.6, 2); scene.add(VELAL);
+// fogo do forno nos modelos da forja (bigorna, ferreiro, toco): a grade de luz só pinta o chão e as paredes; sem isto a bigorna de ferro ficava preta
+const FORNOL = new THREE.PointLight('#ff8a3a', 0, 5, 1.6); scene.add(FORNOL);
 // ---------- itens do jogo ----------
 for (const c of ['Communications', 'LightSource', 'ToolWeapon', 'Camping', 'Cooking', 'Food', 'Bag', 'SportsWeapon', 'Weapon', 'FireSource', 'Avulso', 'Material', 'MaterialWeapon']) await PZ.addModelos((await import(`./assets/pz/itens/${c}.js`)).default);
 const medida = (g, lado) => { const t = new THREE.Box3().setFromObject(g).getSize(V(0, 0, 0)); g.scale.multiplyScalar(lado / Math.max(t.x, t.y, t.z, .001)); return g; };
@@ -53,7 +55,8 @@ const peca = (n, lado, base) => { const m = medida(itemJogo(n), lado), w = new T
   m.position.sub(c); if (base) m.position.y += s.y / 2; if (s.z > s.x) m.rotation.y = Math.PI / 2; m.traverse(o => { if (o.isMesh) o.castShadow = true; }); return w; };
 const poe = (C, g, x, y, z, rx = 0, ry = 0, rz = 0) => { g.position.set(x, y, z); g.rotation.set(rx, ry, rz, 'YXZ'); C.G.add(g); return g; };
 // tábuas pregadas nas janelas (N em (3,0), W em (0,3)): 4 tábuas tortas, com frestas por onde se veem os zumbis
-for (const [y, rz, d] of PL.tabuas) { const t1 = poe(CASA.C, peca('plank', 1.12), 3 + d, y, -.43, 0, 0, rz), t2 = poe(CASA.C, peca('plank', 1.12), -.43, y + .03, 3 - d, 0, Math.PI / 2, -rz); t1.scale.y = t2.scale.y = 2.2; }   // tábua do jogo é fina no modelo do item: 2,2× na altura = largura de tábua de barricada
+const TB = PL.tabuasMedida;   // [comprimento, espessura×, distância da parede]: do tamanho do caixilho, rente à parede (antes sobrava para os lados e flutuava)
+for (const [y, rz, d] of PL.tabuas) { const t1 = poe(CASA.C, peca('plank', TB[0]), 3 + d, y, -.5 + TB[2], 0, 0, rz), t2 = poe(CASA.C, peca('plank', TB[0]), -.5 + TB[2], y + .03, 3 - d, 0, Math.PI / 2, -rz); t1.scale.y = t2.scale.y = TB[1]; }   // tábua do jogo é fina no modelo do item: 2,2× na altura = largura de tábua de barricada
 // fogueira 3D: anel de pedras e lenha do jogo + chamas (sprites aditivos) e leito de brasas
 const chamaTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d');
   const g = x.createRadialGradient(32, 96, 2, 32, 84, 40); g.addColorStop(0, 'rgba(255,250,220,1)'); g.addColorStop(.35, 'rgba(255,190,90,.85)'); g.addColorStop(1, 'rgba(255,90,20,0)');
@@ -62,15 +65,36 @@ const chamas = (C, x, y, z, n, alt, raio) => Array.from({ length: n }, (_, i) =>
   m.center.set(.5, .05); C.G.add(m); return { m, x, y, z, alt, raio, i }; });
 const brasa = (C, x, y, z, r) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: '#ff5a18', transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); C.G.add(m); return m; };
+// poeira no feixe de luar da janela (casa): pontos frios que flutuam devagar; detalhe para a sala não ficar lisa
+const POE = (() => { const n = 90, a = new Float32Array(n * 3), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: '#b8c8ff', size: .012, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending })); CASA.C.G.add(m); return { m, a, n }; })();
 const R7 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, g = poe(MATA.C, peca(k % 3 ? 'largestone' : 'largestone2', .17 + R7(k) * .05, true), Math.cos(a) * .4, 0, Math.sin(a) * .4, 0, a * 2.3);
   g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiplyScalar(.55); if (o.material.emissive) o.material.emissive.multiplyScalar(.3); } }); }   // pedra de fogueira: escura de fuligem
 for (let k = 0; k < 4; k++) { const a = k / 4 * 3.1416 + .3; poe(MATA.C, peca('firewood', .5, true), Math.cos(a) * .06, .02 + k * .035, Math.sin(a) * .06, 0, a, 0); }
 const FOGOS = [...chamas(MATA.C, 0, .06, 0, 16, .62, .16), ...chamas(FORJA.C, PL.forno[0], PL.forno[1], PL.forno[2], 7, .22, .1), ...chamas(CASA.C, ...PL.chamaVela, 2, .06, .002)];
 const BRASAS = [brasa(MATA.C, 0, .03, 0, .38), brasa(FORJA.C, PL.forno[0], PL.forno[1] + .01, PL.forno[2], .22)];
-// rádio do ferreiro pousado na bigorna quando ele volta ao martelo (antes sumia da mão)
-let topoB = 0; FORJA.C.G.children.forEach(o => { if (Math.abs(o.position.x - 6) < .3 && Math.abs(o.position.z - 3) < .3) topoB = Math.max(topoB, new THREE.Box3().setFromObject(o).max.y); });
-const RADIO_MESA = solto(FORJA.C, medida(PZ.itemModel(PL.atores.b.radio), .2), 6.28, topoB || .72, 3.12, { ry: .5, deita: true });
+// 3D no lugar das caixas de desenho (rascunho 4, Bruno: "bigorna totalmente bugada"): a bigorna e as mesas da forja são desenhos do jogo numa caixa,
+// que só funcionam na câmera isométrica. Na câmera livre saem: bigorna do jogo (malha Base.BlacksmithAnvil) num toco (malha Log em pé)
+const esconde = (C, pts) => C.G.children.forEach(o => { if (pts.some(([i, j]) => Math.abs(o.position.x - i) < .45 && Math.abs(o.position.z - j) < .45) && o.isMesh && /crafted_/.test(o.material?.map?.image?.src || '')) o.visible = false; });
+esconde(FORJA.C, PL.forja3d.esconde);
+// malha em pé (maior lado na vertical), com `alt` m de altura (só estica na vertical) e a base no chão em (i, j)
+const empe = (C, n, alt, i, j, ry = 0) => { const m = itemJogo(n), w = new THREE.Group(), g = new THREE.Group(); w.add(m); g.add(w);
+  const s0 = new THREE.Box3().setFromObject(w).getSize(V(0, 0, 0)); if (s0.z >= s0.x && s0.z >= s0.y) w.rotation.x = Math.PI / 2; else if (s0.x >= s0.y) w.rotation.z = Math.PI / 2;
+  g.updateMatrixWorld(true); let b = new THREE.Box3().setFromObject(g); g.scale.y = alt / (b.max.y - b.min.y); g.updateMatrixWorld(true); b = new THREE.Box3().setFromObject(g);
+  const c = b.getCenter(V(0, 0, 0)); w.position.set(-c.x, -b.min.y / g.scale.y, -c.z); g.position.set(i, 0, j); g.rotation.y = ry; C.G.add(g); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; };
+const [bi, bj] = PL.forja3d.bigorna, TOCO = empe(FORJA.C, 'log', PL.forja3d.toco, bi, bj, .3);
+// a malha Base.BlacksmithAnvil vem com o "para cima" no eixo Z do arquivo (0,26 m; largura 0,18 em Y): gira PL.forja3d.ergue em X para ficar em pé
+const BIG = (() => { const m = medida(itemJogo('blacksmithanviluntreated'), .62), w = new THREE.Group(), g = new THREE.Group(); w.add(m); w.rotation.x = PL.forja3d.ergue; g.add(w);
+  g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g), c = b.getCenter(V(0, 0, 0)); w.position.set(-c.x, -b.min.y, -c.z);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); return poe(FORJA.C, g, bi, PL.forja3d.toco, bj, 0, .08, 0); })();
+const topoB = PL.forja3d.toco;
+BIG.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set(PL.forja3d.cor); if (o.material.emissive) o.material.emissive.set('#000'); o.material.metalness = .25; o.material.roughness = .5; } });   // ferro batido: escuro, com brilho do fogo
+const topoBig = new THREE.Box3().setFromObject(BIG).max.y - FORJA.C.G.position.y;
+for (const [n, i, y, j, ry, deita] of PL.forja3d.itens) if (PZ.MODELS.mesh[n]) solto(FORJA.C, itemJogo(n), i, y, j, { ry, deita: !!deita });
+const RADIO_MESA = solto(FORJA.C, medida(PZ.itemModel(PL.atores.b.radio), .2), bi + .12, topoBig, bj + .04, { ry: .5, deita: true });
+// mata: o caçador sentado num tronco do jogo (malha Log deitada), não no chão torto
+const TRONCO = poe(MATA.C, peca('log', PL.mata3d.tronco[3], true), PL.mata3d.tronco[0], 0, PL.mata3d.tronco[1], 0, PL.mata3d.tronco[2], 0);
 
 // ---------- quem atua: roupas originais do jogo ----------
 const ROUPA = PL.atores;
@@ -82,7 +106,7 @@ const BOCA_J = (() => { try { const x = new XMLHttpRequest(); x.open('GET', 'out
 const BOCA = bocaDe(BOCA_J, PL.falas), ROSTO = Object.fromEntries(Object.keys(H).map(k => [k, rosto(H[k])]));
 const emocao = (k, f) => { const L0 = ROUPA[k].rosto || [[0, 0, 0]]; let i = 0; L0.forEach((e, n) => { if (f >= q(e[0])) i = n; }); const e = L0[i], p = L0[Math.max(0, i - 1)], u = sm((f - q(e[0])) / 8);
   return [lerp(p[1], e[1], i ? u : 1), lerp(p[2], e[2], i ? u : 1)]; };
-await PZ.addClips('s_idle_usemegaphone', 's_idlehammer_surface', 's_emoteyes', 's_emotewavehi', 's_emoteundecided');
+await PZ.addClips('s_satchair_1hand', 's_satagainstwall_idle', 's_satagainstwall_getup', 's_idle_usemegaphone', 's_idlehammer_surface', 's_emoteyes', 's_emotewavehi', 's_emoteundecided');
 // walkie-talkie do jogo na mão direita (a do megafone no jogo), na mesma relação Prop × mão do curta-site
 const PEGA = { R: [[.079, -.014, .019], [.045, -.113, -.039, .992]], L: [[.079, .016, .024], [.998, .041, -.048, .01]] };
 const naMao = (h, lado, m, giro, desloca = [0, 0, 0]) => { const B = h.pz.bones, s = B.Bip01_Prop1.getWorldScale(V(0, 0, 0)).x; m.updateMatrixWorld(true);
@@ -137,12 +161,17 @@ const mundo = f => { const p = PL.planos[CUR], lug = window.__CAMX?.lugar || p.l
   BRASAS.forEach((b, i) => { b.material.opacity = .55 + .2 * Math.sin(f * .5 + i) + .1 * Math.sin(f * 1.3 + 1); });
   RADIO_MESA.visible = f >= q(ROUPA.b.semRadio);
   VELAL.intensity = lug === 'casa' ? L.vela[4] * (.92 + .05 * Math.sin(f * .9) + .03 * Math.sin(f * 2.3)) : 0; { const c = K('casa', L.vela[0], L.vela[1]); VELAL.position.set(c.x, .32, c.z); }
+  FORNOL.intensity = lug === 'forja' ? L.forja[4] * (.88 + .08 * Math.sin(f * .8) + .04 * Math.sin(f * 2.9 + 1)) : 0; { const c = K('forja', PL.forno[0], PL.forno[2] + .5); FORNOL.position.set(c.x, PL.forno[1] + .35, c.z); }
   LUAR.intensity = lug === 'casa' ? L.lua[4] : 0; if (lug === 'casa') { const A0 = K('casa', 2.4, 1); LUAR.position.set(A0.x + .5, 3.2, A0.z - 4); LUAR.target.position.set(A0.x, .8, A0.z); LUAR.target.updateMatrixWorld(); }
+  POE.m.visible = lug === 'casa'; if (lug === 'casa') for (let k = 0; k < POE.n; k++) { const u = R7(k + 300), v = R7(k + 301), w = R7(k + 302), t = f / 30;
+    POE.a.set([2.2 + u * 1.6 + Math.sin(t * .3 + k) * .08, .5 + ((v * 1.6 + t * .03 * (w - .4)) % 1.6 + 1.6) % 1.6, -.4 + w * 1.4 + Math.cos(t * .25 + k) * .06], k * 3); }
+  if (lug === 'casa') POE.m.geometry.attributes.position.needsUpdate = true;
   if (lug === 'mata') { const c = K('mata', 0, 0);
+    for (let k = 0; k < 4; k++) { const fa = (f + k * 45) % 180, P1 = K('mata', -3 + k * 2, -2.5 + (k % 2) * 5); puff(P1.x, .05, P1.z, fa, { n: 3, seed: 80 + k + Math.floor((f + k * 45) / 180) * 4, life: 180, spread: 1.4, rise: .12, size: 1.6, color: '#5a6a80', op: .06 }); }   // névoa rasteira na mata
     for (let k = 0; k < 2; k++) puff(c.x, .25, c.z, (f + k * 20) % 40, { n: 6, seed: 9 + Math.floor((f + k * 20) / 40) * 7 + k, life: 40, spread: .25, rise: 1.4, size: .35, color: '#2a2420', op: .22 });   // fumaça da fogueira
     for (let k = 0; k < 3; k++) puff(c.x, .3, c.z, (f + k * 9) % 26, { n: 3, seed: 40 + Math.floor((f + k * 9) / 26) * 5 + k, life: 26, spread: .18, rise: 1.6, size: .035, color: '#ffb050', op: 1 }); }   // brasas subindo
   if (lug === 'forja') { const c = K('forja', L.forja[0], L.forja[1]); puff(c.x, 1.1, c.z, f % 50, { n: 5, seed: 3 + Math.floor(f / 50), life: 50, spread: .3, rise: 1.6, size: .4, color: '#3a3430', op: .2 });   // fumaça da forja
-    const b = ROUPA.b; if (b.martelo != null && f >= q(b.martelo + .5)) { const x = (f - q(b.martelo + .5)) % q(.75), P0 = K('forja', b.pos[0], b.pos[1] + .55); puff(P0.x, .92, P0.z, x, { n: 9, seed: 7 + Math.floor(f / 22) * 3, life: 10, spread: .3, rise: .45, size: .028, color: '#ffd27a', op: 1 }); } }   // faíscas a cada martelada
+    const b = ROUPA.b; if (b.martelo != null && f >= q(b.martelo + .5)) { const x = (f - q(b.martelo + .5)) % q(.75), P0 = K('forja', bi + .1, bj - .02); puff(P0.x, topoBig + .02, P0.z, x, { n: 9, seed: 7 + Math.floor(f / 22) * 3, life: 10, spread: .3, rise: .45, size: .028, color: '#ffd27a', op: 1 }); } }   // faíscas a cada martelada
   return p; };
 
 // ---------- câmera: olho e alvo por plano (no lugar, em ladrilhos), [início, fim] anda ao longo do plano ----------
@@ -154,7 +183,8 @@ const take = i => (lf, f, len) => { CUR = i; const p0 = mundo(f), p = window.__C
   const fov = Array.isArray(p.lente) ? lerp(p.lente[0], p.lente[1], u) : (p.lente || 40);
   const olho = V(O.x, oy, O.z).add(mao(f, p.mao ?? .012));
   const t = TREMOR.reduce((m, b) => Math.max(m, f >= b && f < b + 9 ? .02 * (1 - (f - b) / 9) : 0), 0); if (t && p.lugar === 'casa') olho.add(V(Math.sin(f * 7.1), Math.sin(f * 9.3), Math.cos(f * 8.2)).multiplyScalar(t));
-  livre(olho, V(A.x, ay, A.z), fov); const gi = Array.isArray(p.giro) ? lerp(p.giro[0], p.giro[1], u) : (p.giro || 0); if (gi) camP.rotateZ(gi); fpCamera(camP);
+  const alvo = p.segue ? (() => { const g = H[p.segue].g.position; return V(g.x, ay, g.z); })() : V(A.x, ay, A.z);   // "segue": a câmera mira o ator (caminhada)
+  livre(olho, alvo, fov); const gi = Array.isArray(p.giro) ? lerp(p.giro[0], p.giro[1], u) : (p.giro || 0); if (gi) camP.rotateZ(gi); fpCamera(camP);
   PRETO.style.opacity = p.preto ? sm((lf - (len - p.preto)) / p.preto) : 0; };
 const PRETO = document.getElementById('preto');
 window.__R = { LM, FONTES, LUA, LUAR, VELAL, H, LUG, K };   // sondas no navegador
