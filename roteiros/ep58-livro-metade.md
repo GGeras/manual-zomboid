@@ -427,3 +427,12 @@ Quadro do meio de cada tomada: (a) o que a fala cita está no quadro e no centro
 - T5: no fim ele está de pé com a lanterna acesa, mas sem o livro: "resolve" fica sem a leitura na imagem.
 - T10: as mãos passam por cima da cômoda (sprite) até a fila da estante baixa ao lado.
 - Rato da T1 e da T11: legível no meio do quadro, mas pequeno (tamanho do jogo) e por 1 a 2 s.
+
+## Revisão 19/12 (Bruno)
+- 01 s: textura da poltrona nítida (cinza do sprite trocado pelo couro do próprio sprite).
+- 07 s / 45 s: luz do mapa nos pisos instanciados corrigida (`luzmapa.js`: lia a luz da origem da cena); lanterna da T5 sai da mão dele, apontando para onde ele olha.
+- 13 s: mesa de lado (girada 90°); vela em pé.
+- 32 s: grama sem as diagonais (sorteio); camisa xadrez do jogo no lugar do suéter (a malha do suéter tem furos) e jaqueta com o capuz abaixado.
+- 50 s: oficina com caixa de ferramentas, toras, tábuas, marreta, pé de cabra e caixa de pregos; ele parado fora da bancada.
+- Fim: rua, calçada, postes, árvores, moitas e carro na entrada.
+

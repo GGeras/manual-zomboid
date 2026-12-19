@@ -5232,6 +5232,14 @@
     "30"
    ]
   },
+  "pesca-onde": {
+   "texto": "O que conta para a margem é onde a boia cai, não onde o personagem está: o teste de margem (7 quadrados) e o tamanho do peixe usam a posição da boia; pescar pisando na beira, no píer, na ponte ou no barco não muda nada. Do personagem só conta a distância até a boia (`pesca-perto`)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/Fishing/Bobber.lua update (isNearShore(self:getX(), self:getY()) = boia; distToPlayer < 3) + media/lua/shared/Fishing/Fish.lua (isNearShore(self.x, self.y), x/y = boia na mordida) + media/lua/shared/Fishing/FishingUtils.lua isNearShore (−7..7, isActualShore)",
+   "eps": [
+    "60"
+   ]
+  },
   "pesca-perto": {
    "texto": "Boia a menos de 3 quadrados do personagem: cada nova espera ×3",
    "build": "B42.22",
@@ -6256,6 +6264,14 @@
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/radio/RadioData.xml (ChannelEntry Life and Living TV: codes COO+1, CRP+1, FIS+1, FOR+1, TRA+1, FRM+1, um ID por fala) + media/lua/shared/Translate/PTBR/RadioData.json + media/lua/shared/RadioCom/ISRadioInteractions.lua (50*_amount)",
    "eps": []
   },
+  "xp-life-and-living-pesca": {
+   "texto": "Life and Living: as falas de Pesca passam só no começo do jogo, às 18h do dia 1 (5 falas) e às 18h do dia 3 (6 falas), e na madrugada do dia 1, de 0h às 6h (6 falas), que o início padrão (9h) já perdeu: 11 falas no início padrão. Às 6h passa Culinária (dias 1 a 9) e às 12h Carpintaria (dias 1 a 7), não Pesca. A grade não se repete e o canal acaba no dia 12; com \"Meses desde o Apocalipse\" acima de 0 não há essas falas",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/radio/RadioData.xml (ChannelEntry Life and Living TV, script main loopmin/loopmax 1: BroadcastEntry timestamp 0–360 dia 0 com 6 FIS+1, 1080–1410 dia 0 com 5 FIS+1, 3960–4290 dia 2 com 6 FIS+1; timestamp = minutos desde 0h do dia 0, o dia em que o jogo começa) + media/lua/shared/Sandbox/Apocalypse.lua (StartTime 2 = 9h, TimeSinceApo 1)",
+   "eps": [
+    "60"
+   ]
+  },
   "xp-manutencao": {
    "texto": "Manutenção: cada acerto corpo a corpo com arma tem 50% de chance de dar 2 de XP; arma resistente dá menos (× 10 ÷ N quando \"quebra 1 em N\" passa de 10). Ex.: Faca de Cozinha (N 2) dá 2; Taco de Beisebol (20) 1; Machado de Bombeiro (35) 0,57; Pé de Cabra (70) 0,29. Empurrão e pisão não dão",
    "build": "B42.22",
@@ -6333,6 +6349,14 @@
    "build": "B42.22",
    "fonte": "media/lua/shared/Sandbox/Outbreak.lua e Apocalypse.lua (MultiplierConfig: Global, GlobalToggle e valor por habilidade) + projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (xpMultiplierGlobalToggle, xpMultiplierGlobal ou opção da habilidade)",
    "eps": []
+  },
+  "xp-vhs-pesca": {
+   "texto": "Fitas VHS que ensinam Pesca (todas FIS+1, 50 de XP base por fala, regra `xp-midia`): \"VHS: Sobrevivência na Natureza EP01\" (4 falas, comum; ensina também a receita da vara), \"VHS: Sobrevivência na Natureza EP02\" (6 falas, comum) e \"VHS: Pesca Melhor com Jason Master\" (6 falas, rara; ensina fazer e consertar a vara). O item é \"VHS - Comercial\"",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/shared/RecordedMedia/recorded_media.lua (Exposure Survival E1 l.5764, E2 l.5791, Better Fishing With Jason Master l.10108: codes FIS+1, spawning 0/0/2, RCP=MakeFishingRod/FixFishingRod) + Translate/PTBR/Recorded_Media.json (títulos) + Translate/PTBR/ItemName.json (Base.VHS_Retail) + scripts/generated/items/normal.txt (VHS_Retail, Icon Cassette3)",
+   "eps": [
+    "60"
+   ]
   },
   "zum-arrastar": {
    "texto": "Arrastar para o Chão (ligado no padrão): com 3 zumbis atacando você ao mesmo tempo (Força Normal ou Aleatória; Super-humana 2; Fraca 6) você é derrubado e morre na hora; não vale se estiver sentado no chão",

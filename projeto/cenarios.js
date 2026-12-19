@@ -327,7 +327,7 @@ export function casaDentro(x0, z0, o = {}) {
   const C = cena(x0, z0), P = PAR[o.parede || 'bege'], E = PAR.siding;
   const completa = o.completa ?? true, rackTV = o.rackTV ?? true, pia = o.pia ?? 'fixtures_sinks_01_9', tvI = o.tvI ?? 4;
   const barricadas = o.barricadas ?? !o.janelaLivre, comQuarto = o.quarto ?? true;
-  C.chao(PISO.grama, -10, -10, 18, 16, { seed: 9 });
+  C.chao(PISO.grama, -10, -10, 18, 16, { seed: 9, sorte: o.gramaSorte ?? true });   // 19/12 (Bruno, EP58: "textura do chão replicada"): sorteio sem as diagonais da conta padrão
   C.chao(PISO.madeira, 0, 0, 5, 7, { y: .02 }); C.chao(PISO.cozinha, 6, 0, 9, 7, { y: .02 });
   // 04/12 (Jose: "aumente o tapete"): tapete 4×3 do jogo (i 1..4, j 3..5), com a mesa de centro em cima: cantos 6/7/0/1, bordas 2 (W) 5 (N) 3 (E) 4 (S), miolo 60
   // revisão 04/12: tapete na frente da TV (i tvI-2..tvI+1, j 2..4), embaixo da mesa de centro e das poltronas

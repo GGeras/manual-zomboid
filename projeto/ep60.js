@@ -23,15 +23,17 @@ const CENA = await ler('./assets/sandbox/lago.cena.json');
 CENA.objetos = CENA.objetos.filter(o => !/^(personagem|zumbi)\./.test(o.item)); delete CENA.clima;
 // autorrevisão 18/12: o lampião do píer (l10) vai para a ponta, junto da caixa de pesca e dele (decupagem T0/T10: "nas tábuas do píer");
 // longe (22,2; 29) ele não iluminava o assunto à noite (portão 1)
-Object.assign(CENA.objetos.find(o => o.uid === 'l10'), { x: 25.45, z: 29.75 });
-Object.assign(CENA.objetos.find(o => o.uid === 'l2'), { x: 25.95, z: 28.7 });   // a vara do mapa vira a dele, pousada ao lado quando tira o peixe (T0–T1)
+Object.assign(CENA.objetos.find(o => o.uid === 'l10'), { x: 25.2, z: 29.05 });   // 19/12 (Bruno: "objetos em cima da água"): nas tábuas, não na borda
+Object.assign(CENA.objetos.find(o => o.uid === 'l2'), { x: 25.95, z: 28.7 });
+Object.assign(CENA.objetos.find(o => o.uid === 'l9'), { x: 23.9, z: 27.2 });   // 19/12: a rede saiu de baixo dos pés dele (ponta do píer)   // a vara do mapa vira a dele, pousada ao lado quando tira o peixe (T0–T1)
 const novo = (uid, item, x, z, giro, o = {}) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: o.rot || 0, w: o.w || 1, d: o.d || 1, giro, ...(o.y != null && { y: o.y }) });
 novo('e1', 'objeto.tacklebox_ground', 24.75, 29.15, [0, 25, 0]);         // caixa de pesca na ponta do píer
+novo('e2m', 'movel.furniture_tables_low_01_13', 8, 10);                   // 19/12 (Bruno: "TV voando"): o desenho da TV do jogo fica na altura de um móvel → a mesinha do jogo embaixo
 novo('e2', 'movel.appliances_television_01_0', 8, 10);                    // TV na cabana (frente para leste)
 novo('e3', 'objeto.fishingbasket_ground', 15.0, 19.2, [0, 20, 0]);      // acampamento: cesto de pesca, ao alcance dele (T7 põe, T8 tira o peixe)
 novo('e4', 'objeto.cooler_ground', 16.35, 19.0, [0, -15, 0]);             // acampamento: caixa térmica (lampião em cima)
-novo('e5', 'objeto.bluegill_ground', 12.95, 28.05, [0, 60, 0]);           // praia: os pequenos da margem
-novo('e6', 'objeto.bluegill_ground', 13.3, 28.35, [0, 140, 0]);
+novo('e5', 'objeto.bluegill_ground', 11.75, 27.75, [0, 60, 0]);           // praia: os pequenos da margem
+novo('e6', 'objeto.bluegill_ground', 12.05, 28.05, [0, 140, 0]);   // 19/12: na areia (antes na água)
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const W = (i, j, y = 0) => new THREE.Vector3(X0 + .5 + i, y, Z0 + .5 + j);
 const ITEM = Object.fromEntries(CENA.objetos.map(o => [o.uid, o.item.split('.')[1]]));
@@ -85,7 +87,7 @@ window.__TILES.push((async () => {
   for (let k = 0; k < 18; k++) FILA.push(peca('largemouthbass_ground', .539));
   // lampião do acampamento em cima da caixa térmica (topo medido)
   COOLER.updateMatrixWorld(true); _b.setFromObject(COOLER); LAMP_CAMP.position.set((_b.min.x + _b.max.x) / 2, _b.max.y, (_b.min.z + _b.max.z) / 2);
-  LAMP_PRAIA.position.copy(W(12.75, 28.25, .012)); LAMP_CABANA.position.copy(W(10.45, 9.2, .012));
+  LAMP_PRAIA.position.copy(W(11.45, 28.55, .012)); LAMP_CABANA.position.copy(W(10.45, 9.2, .012));
   VARA_AREIA.position.copy(W(11.85, 28.35, .012)); VARA_AREIA.rotation.y = 2.4;
 })());
 const LINHA = (() => { const l = prop(new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 18 }, () => new THREE.Vector3())), new THREE.LineBasicMaterial({ color: '#e6e6e6', transparent: true, opacity: .75 })));
@@ -115,7 +117,7 @@ const FISGA = (lf, t) => umaVez('s_fishingstrike', lf, t - 2, .8, 4, 8, .52);   
 const pescar = (p, ry, f, lf, o = {}) => ele(p, ry, 's_fishingidle', f * .6, { mix: o.mix });
 
 // ---------- pontos (coordenadas do mapa) ----------
-const PE = W(26.3, 29.35), LONGE = W(30.8, 30.2), GERAL = W(24, 24);
+const PE = W(26.3, 29.05), LONGE = W(30.8, 30.2), GERAL = W(24, 24);
 const MEIO = k => new THREE.Vector3(lerp(PE.x, LONGE.x, k), 0, lerp(PE.z, LONGE.z, k));
 // T6 (regra 18/12: câmera atrás não encara o sol baixo): ele chega de lado na tela (da direita para a esquerda), não de costas rumo ao sol do oeste
 const CAMP = W(15.45, 18.75), CAMP_IN = W(16.65, 17.55), CAMP_ALTO = W(15.4, 19.6);

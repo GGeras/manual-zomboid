@@ -1,6 +1,6 @@
 // EP 60 — O peixe que valia 60 e deu 15 (B42.22). Roteiro: roteiros/ep60-peixe-quinze.md (v1, tomadas aprovadas 18/12 pelo Bruno).
 // Decisões de 18/12: corte para ≤65 s (pausas 0,4/0,7; saem peixe curto, vara deitada, cabana em 2 tomadas, barra 525 vira célula); margem antes do re-gancho; "35 peixes" → "dezenas de peixes" e "14 peixes" → "um monte de peixes" (contas novas fora).
-// Fatos (info-validada): xp-pesca, pesca-nivel-peso, pesca-margem, xp-bonus-inicial, xp-life-and-living, xp-midia.
+// Fatos (info-validada): xp-pesca, pesca-nivel-peso, pesca-margem, xp-bonus-inicial, xp-life-and-living, xp-midia, pesca-onde, xp-life-and-living-pesca, xp-vhs-pesca (19/12).
 // Modais só pelo kit H.modal (Q.bloco / Q.ficha): entram na palavra (PAL da voz) e saem por Q.esconde quando a fala seguinte começa.
 const LAB = 'PROJECT ZOMBOID · <b>PESCA</b>';
 const TXT = [
@@ -8,13 +8,13 @@ const TXT = [
   "Primeiro, o básico: na Pesca, a XP vem do tamanho do peixe, dois por centímetro.",
   "Pescou lixo? Um só de XP.",
   "Agora, o que deixa o peixe pequeno. No nível zero, o maior peixe que morde pesa um quilo e quatrocentos.",
-  "E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno.",
+  "E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. Vale onde a boia cai, não onde você está.",
   "Mas o que corta os sessenta para quinze é outra coisa, e quase ninguém sabe.",
   "É o bônus inicial, que vem da profissão e dos traços. Sem bônus de Pesca, toda XP de Pesca vale só um quarto.",
   "O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes.",
   "Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais.",
-  "E tem um atalho sem vara: na TV, o canal Life and Living tem dezessete falas que ensinam Pesca.",
-  "Resumindo: pesque longe da beira e, no personagem novo, ponha bônus em Pesca.",
+  "E tem um atalho sem vara: na TV, o canal Life and Living ensina Pesca às seis da tarde do primeiro e do terceiro dia. E três fitas VHS também ensinam.",
+  "Resumindo: lance a boia longe da margem e, no personagem novo, ponha bônus em Pesca.",
   "Tem bônus em Pesca? Manda pra quem só pesca na beira.",
 ];
 window.TXT = TXT;
@@ -24,8 +24,8 @@ window.EP = {
   itens: [],
   OFF: 2.0, cauda: 30,
   pausas: [1.0, 0.8, 1.2, 0.8, 1.2, 0.8, 0.8, 0.8, 0.8, 1.2, 0.8, 0.5],
-  T: [0.0, 5.87, 9.76, 12.55, 17.04, 23.65, 27.21, 33.73, 40.83, 45.95, 52.55, 56.85], END: 61.01,   // provisório: o previa.bat refaz com a voz
-  PAL: [[0.35, 0.73, 1.09, 1.42, 2.1, 2.23, 2.52, 2.63, 2.92, 3.24, 4.33, 4.64], [0.29, 0.6, 0.94, 1.13, 1.2, 1.34, 1.67, 2.19, 2.34, 2.56], [0.66, 1.06, 1.93, 2.12], [0.31, 0.53, 0.94, 1.24, 1.34, 1.5, 1.99, 2.08, 2.45, 2.66, 2.91, 3.26, 3.4], [0.44, 0.63, 0.72, 0.9, 1.23, 1.5, 1.67, 2.5, 3.09, 3.37, 3.85, 4.37, 4.51, 4.73, 5.14, 5.41], [0.44, 0.82, 0.97, 1.17, 1.42, 1.53, 2.03, 2.36, 2.64, 2.75, 3.08], [0.28, 0.59, 1.44, 1.64, 1.95, 2.03, 2.56, 2.7, 3.57, 3.82, 4.22, 4.65, 4.98, 5.32, 5.47, 5.66], [0.29, 0.44, 0.8, 1.13, 1.53, 2.13, 2.45, 2.65, 2.91, 3.42, 3.69, 4.38, 4.61, 5.1, 5.34, 6.06, 6.29], [0.34, 0.56, 0.67, 0.85, 1.09, 1.47, 1.77, 2.07, 2.42, 2.62, 2.7, 3.62, 4.02, 4.25], [0.34, 1.02, 1.14, 1.8, 1.98, 2.19, 2.29, 2.6, 2.77, 3.02, 3.24, 4.01, 4.39, 4.62, 5.63], [0.28, 0.64, 0.98, 1.19, 1.83, 2.05, 2.34, 2.76, 2.94, 3.28, 3.47], [0.3, 0.47, 0.86, 0.97, 1.82, 2.25, 2.44, 2.46, 2.7, 3.12, 3.2]],
+  T: [0.0, 6.17, 13.1, 16.89, 24.37, 31.47, 37.1, 44.78, 52.29, 57.5, 65.41, 72.53], END: 76.68,   // provisório: o previa.bat refaz com a voz
+  PAL: [[0.35, 0.73, 1.09, 1.41, 2.1, 2.22, 2.52, 2.86, 3.24, 3.4, 4.32, 4.65], [0.38, 0.87, 0.99, 2.06, 2.33, 3.38, 3.63, 3.83, 4.0, 4.18, 4.63, 4.8, 5.18, 5.42, 5.58], [0.5, 0.68, 1.45, 1.63, 2.04, 2.56], [0.33, 0.9, 0.97, 1.12, 1.69, 1.77, 2.12, 2.89, 3.11, 3.54, 3.87, 3.92, 4.09, 4.57, 4.65, 5.04, 5.24, 5.5, 5.83, 5.97], [0.43, 0.63, 0.88, 1.17, 1.23, 1.5, 1.64, 2.5, 3.08, 3.37, 3.66, 4.21, 4.37, 4.72, 5.14, 5.4], [0.29, 0.64, 0.79, 0.97, 1.23, 1.24, 1.76, 2.11, 2.35, 2.38, 2.83, 3.55, 3.76, 4.21, 4.55], [0.32, 0.59, 0.63, 0.95, 1.63, 1.75, 1.9, 2.04, 2.63, 2.83, 2.88, 3.57, 3.9, 4.23, 4.41, 4.76, 5.16, 5.25, 5.56, 5.85, 6.26, 6.58, 6.78], [0.29, 0.45, 0.81, 1.14, 1.53, 2.14, 2.48, 2.64, 2.92, 3.42, 3.71, 4.38, 4.62, 5.11, 5.33, 5.94, 6.07], [0.34, 0.56, 0.67, 1.06, 1.27, 1.46, 1.57, 1.96, 2.21, 2.42, 2.61, 3.61, 4.02, 4.23], [0.47, 0.68, 0.87, 1.17, 1.68, 1.91, 2.27, 2.42, 2.6, 2.76, 3.09, 3.59, 3.68, 3.91, 4.06, 4.76, 5.16, 5.39, 6.23], [0.64, 1.35, 1.77, 2.57, 2.97, 3.38, 3.78, 4.0, 4.69, 5.17, 5.57, 5.98, 6.16], [0.3, 0.45, 0.85, 1.04, 1.82, 2.24, 2.44, 2.59, 2.69, 3.12, 3.19]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'VALIA 60 XP', b: 'DEU 15', col: 'red', size: 100 },
@@ -37,8 +37,8 @@ window.EP = {
     { i: 6, a: 'SEM BÔNUS', b: 'XP VALE ¼', col: 'red', size: 100 },
     { i: 7, a: 'PESCA 3 = 525 XP', b: 'DEZENAS DE PEIXES', col: 'red', size: 84 },
     { i: 8, a: 'COM BÔNUS', b: '4 VEZES MAIS', col: 'green', size: 100 },
-    { i: 9, a: 'LIFE AND LIVING', b: '17 FALAS', col: 'green', size: 100 },
-    { i: 10, a: 'LONGE DA BEIRA', b: 'BÔNUS EM PESCA', col: 'green', size: 92 },
+    { i: 9, a: 'LIFE AND LIVING', b: '18H · DIAS 1 E 3', col: 'green', size: 92 },   // 19/12: horário do jogo (xp-life-and-living-pesca)
+    { i: 10, a: 'BOIA LONGE', b: 'BÔNUS EM PESCA', col: 'green', size: 92 },
     { i: 11, a: 'MANDA PRA QUEM', b: 'PESCA NA BEIRA', col: 'bone', size: 92, d: 66 },   // autorrevisão: a 2ª linha entra em "só pesca na beira" (ritmo: nada novo > 3 s na T11 sem modal)
   ],
   extras(H) {
@@ -50,7 +50,7 @@ window.EP = {
       const seg = E.PAL[i] && E.PAL[i][w] != null ? E.PAL[i][w] : p / t.length * fal;
       return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 2, fr(i, 0) + dur(i) - 30)); };
     const BASS = 'Item_Fish_BassLargemouth', GILL = 'Item_Fish_Bluegill', ROD = 'Item_FishingRod', BOIA = 'Item_bobber', PESCA = 'trait_fishing';
-    const LIXO = 'Item_Seaweed', TV = 'Item_Television';
+    const LIXO = 'Item_Seaweed', TV = 'Item_Television', VHS = 'Item_Cassette3';   // VHS - Comercial (Icon = Cassette3)
     const b = (k, h, linhas) => { const p = linhas[0], c0 = p.cel ? p.cel[0] : p; if (c0.at != null) { if (c0.at > h.at + 4) h.at = c0.at - 4; else c0.at = h.at + 4; } return Q.bloco(k, h, linhas); };   // nunca entra vazia: o quadro entra 4 quadros antes do 1º item
     const fim = k => (k + 1 < NF ? fr(k + 1, 0) : null), tira = (k, id) => { const f = fim(k); if (f != null) esconde(id, f); };
 
@@ -75,7 +75,8 @@ window.EP = {
     // T4 (B): margem: médio + grande → metade vira pequeno
     tira(4, b(4, { n: BOIA, titulo: 'BOIA PERTO DA MARGEM', cor: R, at: na(4, 'margem') }, [{ cel: [
       { n: BASS, lab: 'MÉDIO + GRANDE', val: '½', cor: R, borda: R, at: na(4, 'metade') }, { s: '→', cor: R, at: na(4, 'vira') },
-      { n: GILL, lab: 'VIRA', val: 'PEQUENO', cor: R, at: na(4, 'peixe pequeno') }] }]));
+      { n: GILL, lab: 'VIRA', val: 'PEQUENO', cor: R, at: na(4, 'peixe pequeno') }] },
+      { frase: 'CONTA ONDE A BOIA CAI, NÃO ONDE VOCÊ ESTÁ', cor: A, at: na(4, 'Vale') }]));   // 19/12: pesca-onde
     // T5 re-gancho (C): o laço da T0, pequeno
     tira(5, b(5, { n: PESCA, titulo: 'O QUE CORTA?', cor: R, at: na(5, 'sessenta') }, [{ cel: [
       { n: BASS, lab: 'VALIA', val: '60', cor: A, at: na(5, 'sessenta') }, { s: '→', cor: R, at: na(5, 'quinze') - 2 },
@@ -96,12 +97,17 @@ window.EP = {
       { n: PESCA, lab: 'XP', val: '×4', cor: V, borda: V, at: na(8, 'quatro') }] }]));
     // T9 (B): ficha do canal + bloco das falas
     Q.ficha(9, { n: TV, lab: 'LIFE AND LIVING', val: 'CANAL DE TV', cor: V, at: na(9, 'Life'), ate: fim(9) });
-    tira(9, b(9, { n: TV, titulo: 'FALAS QUE ENSINAM PESCA', cor: V, at: na(9, 'dezessete') - 4 }, [{ cel: [
-      { n: TV, lab: 'FALAS', val: '17', de: 0, ate: 17, fmt: v => Math.round(v), fr: 16, cor: V, borda: V, at: na(9, 'dezessete') }, { s: '×', at: na(9, 'ensinam') },
-      { n: PESCA, lab: 'CADA', val: '50 XP', cor: V, at: na(9, 'ensinam') + 3 }, { n: PESCA, lab: 'ATÉ', val: 'PESCA 3', at: na(9, 'Pesca') }] }]));
+    // 19/12 (Bruno): horário e dia do Life and Living + as fitas VHS (xp-life-and-living-pesca, xp-vhs-pesca)
+    const b9 = b(9, { n: TV, titulo: 'PESCA NA TV', cor: V, at: na(9, 'seis') - 4 }, [{ cel: [
+      { n: TV, lab: 'DIA 1', val: '18H', cor: V, borda: V, at: na(9, 'seis') }, { n: TV, lab: 'DIA 3', val: '18H', cor: V, borda: V, at: na(9, 'terceiro') },
+      { n: PESCA, lab: 'CADA FALA', val: '50 XP', at: na(9, 'terceiro') + 8 }] }]);
+    esconde(b9, na(9, 'três fitas') - 2);
+    tira(9, b(9, { n: VHS, titulo: 'FITAS VHS QUE ENSINAM PESCA', cor: V, at: na(9, 'três fitas') }, [
+      { frase: 'SOBREVIVÊNCIA NA NATUREZA EP01 · EP02', cor: V, at: na(9, 'fitas') + 2 },
+      { frase: 'PESCA MELHOR COM JASON MASTER (RARA)', cor: A, at: na(9, 'também') }]));
     // T10 regra prática (B): duas células com ✓
     tira(10, b(10, { n: ROD, titulo: 'REGRA', cor: V, at: ini(10) }, [{ cel: [
-      { n: BOIA, lab: 'LONGE DA BEIRA', val: Q.SIM, cor: V, borda: V, at: na(10, 'beira') }, { n: PESCA, lab: 'BÔNUS EM PESCA', val: Q.SIM, cor: V, borda: V, at: na(10, 'bônus') }], max: 330 }]));
+      { n: BOIA, lab: 'BOIA LONGE DA MARGEM', val: Q.SIM, cor: V, borda: V, at: na(10, 'margem') }, { n: PESCA, lab: 'BÔNUS EM PESCA', val: Q.SIM, cor: V, borda: V, at: na(10, 'bônus') }], max: 330 }]));
     // T11: sem modal (a pergunta sozinha)
   },
 };

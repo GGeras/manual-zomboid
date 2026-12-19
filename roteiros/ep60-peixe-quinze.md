@@ -5,7 +5,7 @@ responsavel: bruno
 status: rascunho
 nicho: Pesca
 build: B42.22
-fatos: [xp-pesca, pesca-nivel-peso, pesca-margem, xp-bonus-inicial, xp-life-and-living, xp-midia]
+fatos: [xp-pesca, pesca-nivel-peso, pesca-margem, pesca-onde, xp-bonus-inicial, xp-life-and-living, xp-life-and-living-pesca, xp-vhs-pesca, xp-midia]
 luz: fim de tarde → noite no lago (17 h → 20 h 30), exterior; sol baixo a oeste e depois o lampião no píer; uma luz só, sol, cor e sombra andam juntos
 acao: pescar e tirar o peixe da água (`animacao.s_fishingcast` → `animacao.s_fishingstrike` → `animacao.s_fishpickup`)
 destaque: nível A em T0 (+60 XP riscado → +15, vermelho) e T6 (bônus de Pesca: SEM ×¼, vermelho); nível A secundário em T7 (dezenas de peixes)
@@ -19,7 +19,7 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 
 **Gancho:** "Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze."
 **Virada (capa):** 60 XP VIROU 15 (selo: SEM BÔNUS DE PESCA) — decisão do Bruno 18/12
-**Regra prática:** pesque longe da beira e, no personagem novo, ponha bônus em Pesca.
+**Regra prática:** lance a boia longe da margem e, no personagem novo, ponha bônus em Pesca.
 
 ## Falas na escada didática (19/12, Bruno)
 Valem no lugar das falas das fichas abaixo (as cenas não mudam; uma fala por cena, na mesma ordem do `ep60.cfg.js`). Regra: `canal/processo/17-roteiro-profissional.md` seção 2b. Versão anterior: `versoes/ep60-peixe-quinze-antes-escada.md`.
@@ -30,13 +30,13 @@ Valem no lugar das falas das fichas abaixo (as cenas não mudam; uma fala por ce
 | 1 | fácil | Primeiro, o básico: na Pesca, a XP vem do tamanho do peixe, dois por centímetro. |
 | 2 | fácil | Pescou lixo? Um só de XP. |
 | 3 | médio | Agora, o que deixa o peixe pequeno. No nível zero, o maior peixe que morde pesa um quilo e quatrocentos. |
-| 4 | médio | E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. |
+| 4 | médio | E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. Vale onde a boia cai, não onde você está. |
 | 5 | extra | Mas o que corta os sessenta para quinze é outra coisa, e quase ninguém sabe. |
 | 6 | extra | É o bônus inicial, que vem da profissão e dos traços. Sem bônus de Pesca, toda XP de Pesca vale só um quarto. |
 | 7 | extra | O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes. |
 | 8 | extra | Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais. |
-| 9 | extra | E tem um atalho sem vara: na TV, o canal Life and Living tem dezessete falas que ensinam Pesca. |
-| 10 | fecho | Resumindo: pesque longe da beira e, no personagem novo, ponha bônus em Pesca. |
+| 9 | extra | E tem um atalho sem vara: na TV, o canal Life and Living ensina Pesca às seis da tarde do primeiro e do terceiro dia. E três fitas VHS também ensinam. |
+| 10 | fecho | Resumindo: lance a boia longe da margem e, no personagem novo, ponha bônus em Pesca. |
 | 11 | fecho | Tem bônus em Pesca? Manda pra quem só pesca na beira. |
 
 **Voz (ElevenLabs), um parágrafo por degrau:**
@@ -47,15 +47,15 @@ Valem no lugar das falas das fichas abaixo (as cenas não mudam; uma fala por ce
 Pescou lixo? Um só de XP.
 
 Agora, o que deixa o peixe pequeno. No nível zero, o maior peixe que morde pesa um quilo e quatrocentos.
-E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno.
+E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. Vale onde a boia cai, não onde você está.
 
 [sério] Mas o que corta os sessenta para quinze é outra coisa, e quase ninguém sabe.
 É o bônus inicial, que vem da profissão e dos traços. Sem bônus de Pesca, toda XP de Pesca vale só um quarto.
 O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes.
 Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais.
-[animado] E tem um atalho sem vara: na TV, o canal Life and Living tem dezessete falas que ensinam Pesca.
+[animado] E tem um atalho sem vara: na TV, o canal Life and Living ensina Pesca às seis da tarde do primeiro e do terceiro dia. E três fitas VHS também ensinam.
 
-[confiante] Resumindo: pesque longe da beira e, no personagem novo, ponha bônus em Pesca.
+[confiante] Resumindo: lance a boia longe da margem e, no personagem novo, ponha bônus em Pesca.
 Tem bônus em Pesca? Manda pra quem só pesca na beira.
 
 ## Por que este tema/ângulo
@@ -168,7 +168,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 ### T4 · a beira diminui o peixe
 | campo | decisão | motivo |
 |---|---|---|
-| fala | E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. | o lugar errado piora a XP (movida para depois da virada, decisão do Bruno 18/12) |
+| fala | E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. Vale onde a boia cai, não onde você está. | o lugar errado piora a XP (movida para depois da virada, decisão do Bruno 18/12) |
 | lugar | ponto 2: praia do lago, boia a poucos quadrados da beira | a condição falada aparece no cenário (17 §2a) |
 | luz | 17 h 50; sol tocando a mata; laranja forte | continuidade do píer (corte de 18/12: a margem volta para antes da virada) |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
@@ -263,7 +263,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 ### T9 · atalho sem vara: a TV ensina Pesca
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Atalho sem vara: na TV, o Life and Living tem dezessete falas que ensinam Pesca. | o atalho |
+| fala | Atalho sem vara: na TV, o Life and Living ensina Pesca às seis da tarde do primeiro e do terceiro dia. E três fitas VHS também ensinam. | o atalho |
 | lugar | ponto 4: dentro da cabana de toras, TV `movel.appliances_television_01_0` ligada | a TV tem de estar no quadro |
 | luz | 19 h 40; interior escuro; brilho da tela + lampião no chão | a tela é o foco |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
@@ -276,7 +276,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | transição | corte do acampamento para a cabana | muda de lugar com motivo: a TV (corte de 18/12 juntou o laço 2 numa tomada só) |
 | duração | 4,0 s | estimada |
 | som | sem som de TV: não há som de TV no catálogo (decisão 18/12: fica sem e anotado) | nada inventado |
-| modal | B · `Q.ficha` "LIFE AND LIVING · 17 FALAS DE PESCA · 50 XP cada · até o nível 3" em "dezessete" | um número novo (17) |
+| modal | B · `Q.bloco` "PESCA NA TV": DIA 1 18H · DIA 3 18H · 50 XP por fala; depois "FITAS VHS QUE ENSINAM PESCA": Sobrevivência na Natureza EP01 · EP02 e Pesca Melhor com Jason Master (rara) (19/12, Bruno: horário, dia e VHS; `xp-life-and-living-pesca`, `xp-vhs-pesca`) | um número novo (17) |
 | fato | xp-life-and-living, xp-midia | 17 falas de Pesca; 50 por fala até o nível 3; até 5 quadrados |
 
 ### T10 · regra prática
@@ -321,11 +321,11 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 
 [curioso] Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze.
 
-[calmo] Na Pesca, a XP vem do tamanho: dois por centímetro. Lixo pescado? Um só. No nível zero, o maior peixe que morde pesa um quilo e quatrocentos. E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno.
+[calmo] Na Pesca, a XP vem do tamanho: dois por centímetro. Lixo pescado? Um só. No nível zero, o maior peixe que morde pesa um quilo e quatrocentos. E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. Vale onde a boia cai, não onde você está.
 
 [sério] Mas o que corta os sessenta para quinze é outra coisa. Sem bônus de Pesca na criação do personagem, toda XP de Pesca vale só um quarto. O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes. Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais.
 
-[animado] Atalho sem vara: na TV, o Life and Living tem dezessete falas que ensinam Pesca.
+[animado] Atalho sem vara: na TV, o Life and Living ensina Pesca às seis da tarde do primeiro e do terceiro dia. E três fitas VHS também ensinam.
 
 [confiante] Pesque longe da beira e ponha bônus em Pesca na criação. Tem bônus em Pesca? Manda pra quem só pesca na beira.
 
@@ -428,3 +428,8 @@ Regras do EP58 (PR #352): objeto sobre móvel 3D — o lampião está sobre a ca
 - T5: o bluegill na mão é pequeno (0,19 m, tamanho do jogo) e quase não se lê no plano médio.
 - T7: do alto, os peixes da fileira são pequenos (tamanho do jogo); a "dezena" se lê pela quantidade, não pelo peixe.
 - Abertura: os 12 avisos da inspeção são da abertura comum (iguais no EP55): objetos flutuando no banco/mesa, sprites virados para a parede e "personagem fora do quadro" a 1,7 s.
+
+## Revisão 19/12 (Bruno)
+- Margem: no código o teste de margem e o tamanho do peixe usam a posição da **boia**; o personagem na beira não muda nada (só boia a menos de 3 quadrados dele: `pesca-perto`). Fala 4 ganha "Vale onde a boia cai, não onde você está." e o fecho vira "lance a boia longe da margem" (`pesca-onde`).
+- Life and Living: Pesca passa às 18h do dia 1 e às 18h do dia 3 (e de 0h às 6h do dia 1, perdido no início padrão das 9h). 6h é Culinária e 12h é Carpintaria, não Pesca. Fala 9 diz horário, dias e as 3 fitas VHS (`xp-life-and-living-pesca`, `xp-vhs-pesca`).
+- Cenário: lampião, peixes e rede saíram da água/beira; a TV ganhou a mesinha do jogo embaixo (o desenho da TV fica na altura do móvel).

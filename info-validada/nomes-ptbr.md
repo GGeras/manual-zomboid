@@ -222,3 +222,9 @@ Fonte: arquivos do jogo B42.22 (Steam 26486631): `media/scripts/characters/chara
 | Volume I · II · III · IV · V | livros de habilidade; o nome completo é "Carpintaria I: \"Guia para Pregar\"" etc.; ItemName.json |
 | Muito escuro para ler. · Nível de habilidade muito baixo para ler. · Nível de habilidade muito alto para se beneficiar da leitura. | avisos ao ler; ContextMenu.json |
 
+## Pesca na TV e em VHS (EP60)
+| nome no jogo | o que é |
+|---|---|
+| VHS - Comercial · VHS - Caseiro | itens; ItemName.json |
+| VHS: Sobrevivência na Natureza EP01 · VHS: Sobrevivência na Natureza EP02 · VHS: Pesca Melhor com Jason Master | títulos das fitas que ensinam Pesca; Recorded_Media.json |
+| Life and Living | canal de TV (nome mantido em inglês na tradução) |

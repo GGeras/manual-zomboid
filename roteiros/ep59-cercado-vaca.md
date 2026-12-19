@@ -444,3 +444,9 @@ Regras do EP58 (PR #352) conferidas: carne dentro do tampo medido (T1, `Box3`); 
 - O bloco da porca (T8–T11) amplia o tema de "espaço" para "espaço e tempo da carne". Fica, ou corta T9–T10 e deixa só "5 a 10 leitões" + o úbere (~8 s a menos, ~57 s no total)?
 - T4 no `cenario.patioAbate` (carne na mesa) ou na sede da fazenda? O pátio é do nicho, mas é o 2º lugar do vídeo.
 - Validar o "8 vezes mais devagar" antes da voz final? Troca o gancho para: "Cercado pequeno faz a vaca crescer oito vezes mais devagar."
+
+## Revisão 19/12 (Bruno)
+- Um bicho por cercado (raças e idades diferentes, mais filhotes): vacas, touro e 3 bezerros (Holstein, Simmental, comum) no cercado grande, agora de **grade de ferro** do jogo (`cerca_ferro`); a vaca e o bezerro do gancho saem do chiqueiro para um **cercado pequeno de ferro** (16 quadrados) ligado ao grande por 2 porteiras de ferro (abertas na T10); perus num cercado de alambrado só deles (peru, perua e 3 peruzinhos); mais pintinhos no galinheiro, mais um cordeiro e 5 leitões no chiqueiro; a ovelha do celeiro saiu.
+- 28 s: carinho colado no pescoço da vaca (do outro lado, de frente para a câmera); bezerro mamando com a cabeça no úbere, em diagonal no flanco.
+- 36 s: bezerro virado para a mãe (mamando) no cercado pequeno.
+
