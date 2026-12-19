@@ -483,3 +483,5 @@ Pelos portões da seção 6 de `canal/qualidade-de-take.md` (R1–R12, regras no
 - Câmera mais alta nas falas 5, 6, 9 e 10 (de 2,4–3,4 para 3,6–4,6): ele inteiro no quadro, sem o chão e o tampo da bancada pixelados de perto.
 - Fala 6 começa por "Alface e pão": a alface e o pão podres entram no tampo da bancada (seta em cada um) e a ficha "ALFACE E PÃO · 3 DIAS" sai da fala 5 (que não os cita) e vai para a 6.
 - Luz: conferida, uma luz só (luzDoDia + umaLuz) em cenário, personagem, bichos e itens.
+- Luz/sombra (2ª rodada, Bruno: "iluminação/sombra fraca"): o céu mandava mais que o sol (quadro chapado, sombra sumida) e o motor (`setCam`) punha o sol sempre no mesmo lugar, desfazendo a hora. Agora: céu ×0,5 e sol ×1,6 no `luzDoDia`, e `LUZ.sol()` depois da câmera → o sol e a sombra andam com a hora (R2), com sombra marcada do personagem, das árvores e das armadilhas.
+- Falas 8 e 10: câmera mais alta no fim (a cabeça encostava no título).

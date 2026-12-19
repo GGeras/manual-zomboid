@@ -77,7 +77,8 @@ const TAM = { trapbox: .75, trapcage: .8, trapsnare: .6, trapstick: .65, trapmou
     if (t) { const r = g.rotation.clone(); g.rotation.set(0, 0, 0); g.updateMatrixWorld(true); cx.setFromObject(g).getSize(v); g.rotation.copy(r); const m = Math.max(v.x, v.y, v.z); if (m > .001) g.scale.multiplyScalar(t / m); }
     g.userData.s0 = g.scale.x; g.updateMatrixWorld(true); cx.setFromObject(g); if (!cx.isEmpty()) g.position.y += (o.y || 0) - cx.min.y; }); }
 // isca dentro da armadilha: assenta no piso da armadilha (o.y do item = 0), pequena; o saco e a panela ficam como o jogo
-const LUZ = luzDoDia({ metade: 22 });
+// 19/12 (Bruno: "iluminação/sombra fraca"): o céu (hemi) mandava mais que o sol → quadro chapado, sombra quase sumida; agora o sol manda de dia e a sombra marca
+const LUZ = luzDoDia({ metade: 22, ceu: .5, sol: 1.6 });   // céu .8 → .5 e sol .74 → 1,6 (medido: com o padrão, a sombra não aparecia)
 const FOGO = new THREE.PointLight('#ff9448', 0, 9, 1.3); scene.add(FOGO);
 
 // ---------- personagem: traje de ronda do roteiro, itens de mão (malha do jogo presa ao osso da mão) ----------
@@ -203,7 +204,7 @@ const TOMADAS = [
     if (UID.p2lac2) UID.p2lac2.visible = lf >= troca;
     mexe(lf, f, len, JLACO2, LACO2, w('vinte') + 4, [[w('vinte') + 10, 's_emoteyes']], { mao: lf < troca ? 'cereal' : lf < w('vinte') ? 'batata' : null });
     if (lf >= troca && UID.p2lab) UID.p2lab.visible = lf >= w('vinte');   // a batata sai da mão e fica no Laço no mesmo quadro
-    voo(c, lf, [[0, entre(JLACO2, LACO2, .5), 4.6], [len * .5, LACO2, 3.2, 1, 'p2la'], [len, entre(JLACO2, LACO2, .5), 6.0, 1, 'p2la']]); aponta(lf, [w('batata'), 'p2lab'], [w('vinte') + 10, null]); },   // fim mais alto (6,0): ele em pé encostava no título (autorrevisão 18/12)
+    voo(c, lf, [[0, entre(JLACO2, LACO2, .5), 4.6], [len * .5, LACO2, 3.2, 1, 'p2la'], [len, entre(JLACO2, LACO2, .5), 7.0, 1, 'p2la']]); aponta(lf, [w('batata'), 'p2lab'], [w('vinte') + 10, null]); },   // fim mais alto (6,0): ele em pé encostava no título (autorrevisão 18/12)
   // T9 batata × cenoura: 7 h 30, bancada; nega para a cenoura (que apodrece no tampo) e confirma a batata
   (lf, f, len, c) => { const w = x => na(9, x, len), pod = w('mas dura'); hora(32.5); fogueira(f, .4); so('b11b', lf < pod ? 'b11c' : 'b11r', 'p3pan');
     if (lf >= pod && lf < pod + 12) puff(W(20.75, 17).x, BANCA + .05, W(20.75, 17).z, lf - pod, { n: 5, seed: 8, life: 12, size: .05, rise: .15, color: '#5a6a3a', op: .5 });
@@ -214,7 +215,7 @@ const TOMADAS = [
   (lf, f, len, c) => { const w = x => na(10, x, len), ate = w('São') + 4; hora(33); so('p2ga', 'p2gaq', 'p2pb');
     const q = anda([W(10.2, 13.6), JGAI], lf, 26); if (!q.parou) ele(q, q.ry, 's_walk', lf); else mexe(lf - 26, f, len, JGAI, GAI, ate - 26, [[ate - 20, 's_thumbsup']]);
   // 19/12: ele inteiro no quadro (cortado à esquerda)
-    voo(c, lf, [[0, entre(JGAI, GAI, .4), 5.0], [ate, entre(JGAI, entre(GAI, W(13.05, 12.15), .5), .6), 4.2, 1, 'p2ga'], [len, entre(JGAI, GAI, .5), 4.6, 1, 'p2ga']]); aponta(lf, [w('esquilo') - 4, 'p2gaq']); },
+    voo(c, lf, [[0, entre(JGAI, GAI, .4), 5.0], [ate, entre(JGAI, entre(GAI, W(13.05, 12.15), .5), .6), 4.2, 1, 'p2ga'], [len, entre(JGAI, GAI, .5), 5.6, 1, 'p2ga']]); aponta(lf, [w('esquilo') - 4, 'p2gaq']); },
   // T11 regra prática (a receita da Gaiola, T13 da v2, fica no modal lateral): 10 h, mata; isca a Gaiola com batata, levanta e vai embora; a câmera sobe; coelho ao longe
   (lf, f, len, c) => { const w = x => na(11, x, len), ate = w('manteiga'), sai = ate + 16; hora(34); so('p2ga', ...(lf >= w('batata') ? ['p2gab'] : []), 'p2ga2', 'p2pb2');   // a batata da mão vai para a Gaiola
     poeBicho(COELHO, W(10.6, 13.2), Math.PI * .35, 'rabbit_idle', f);
@@ -227,4 +228,4 @@ const TOMADAS = [
     atua(lf, f, len, FOGO_P, CAMV, [[w('Manda') - 6, 's_emotewavehi']]);
     voo(c, lf, [[0, entre(FOGO_P, FOG, .4), 4.2, 1], [w('Manda') + 20, entre(FOGO_P, FOG, .4), 4.6, 1], [len, entre(FOGO_P, FOG, .3), 11]]); },
 ];
-run(TOMADAS.map(fn => (lf, f, len, c) => { neblina(0, 0); MAPA.atualizar(f); BICHOS.forEach(b => { b.visible = false; }); FOGO.intensity = 0; LUZ.PL.intensity = 0; seta(null, 0); if (!H) return; fn(lf, f, len, c); }));
+run(TOMADAS.map(fn => (lf, f, len, c) => { neblina(0, 0); MAPA.atualizar(f); BICHOS.forEach(b => { b.visible = false; }); FOGO.intensity = 0; LUZ.PL.intensity = 0; seta(null, 0); if (!H) return; fn(lf, f, len, c); LUZ.sol(); }));   // o sol na direção da hora depois da câmera (o setCam o punha fixo)
