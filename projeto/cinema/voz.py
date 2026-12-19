@@ -1,7 +1,7 @@
 # Voz das falas de um plano de cinema (skill cinema-3d). PROVISÓRIA: Piper, sem custo. Definitiva: ElevenLabs Jhony Tygas (canal/vozes.json),
 # em audio/<saida>/<id>.mp3 — se o mp3 existe, ele vence o Piper. Campo "tts" da fala = como pronunciar (a legenda usa "texto"); "lento" = length-scale.
 # Uso (na pasta projeto/):  python cinema/voz.py epX.plano.json   -> arquivo da voz do plano (vozes.<voz>.arquivo, ex.: out/x-voz/<id>.wav)
-# Igual ao epsite.voz.py, mas lê o plano pelo argumento (um script só para todo curta).
+# Igual ao epsite.voz.py, mas lê o plano pelo argumento (um script só para todo curta). vozes.<v>.tom = tom do Piper (ex.: .88 mais grave).
 import json, os, re, subprocess, sys
 P = json.load(open(sys.argv[1], encoding='utf-8'))
 V = 'tools/voices/pt-br-edresson-low.onnx'
@@ -21,6 +21,8 @@ for f in P['falas']:
         subprocess.run([sys.executable, '-m', 'piper', '-m', V, '--length-scale', str(f.get('lento', .84)), '--noise-scale', '0.62', '--noise-w', '0.7', '-f', bruto],
                        input=re.sub(r'\.\.\.\s*', '. ', f.get('tts', f['texto'])).encode('utf-8'), check=True, capture_output=True,
                        env={**os.environ, 'PYTHONUTF8': '1'})   # sem isso, no Windows o Piper lê os acentos em cp1252 e a fala sai arrastada
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', bruto, '-af', CADEIA + ',areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse', '-ac', '1', out], check=True)
+        tom = P['vozes'][f['voz']].get('tom', 1)   # rascunho com vários personagens e um Piper só: tom diferente por voz (1 = original)
+        TOM = f'asetrate=16000*{tom},aresample=16000,atempo={1 / tom:.4f},' if tom != 1 else ''
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', bruto, '-af', TOM + CADEIA + ',areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse', '-ac', '1', out], check=True)
         os.remove(bruto)
     print(f['id'], f['t'], round(dur(out), 2), f['texto'])
