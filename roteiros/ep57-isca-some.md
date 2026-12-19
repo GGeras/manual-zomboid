@@ -485,3 +485,8 @@ Pelos portões da seção 6 de `canal/qualidade-de-take.md` (R1–R12, regras no
 - Luz: conferida, uma luz só (luzDoDia + umaLuz) em cenário, personagem, bichos e itens.
 - Luz/sombra (2ª rodada, Bruno: "iluminação/sombra fraca"): o céu mandava mais que o sol (quadro chapado, sombra sumida) e o motor (`setCam`) punha o sol sempre no mesmo lugar, desfazendo a hora. Agora: céu ×0,5 e sol ×1,6 no `luzDoDia`, e `LUZ.sol()` depois da câmera → o sol e a sombra andam com a hora (R2), com sombra marcada do personagem, das árvores e das armadilhas.
 - Falas 8 e 10: câmera mais alta no fim (a cabeça encostava no título).
+
+### Revisão 19/12, 2ª rodada (Bruno: armadilhas, posição dos objetos, luz artificial)
+- Armadilhas com o desenho do jogo armada (`TrapDefinition.lua`): Laço (vara envergada com laço), Caixa escorada, Gravetos, Gaiola; a Gaiola que pegou o esquilo (T10) chega fechada, ele abre e o esquilo fica ao lado. Ratoeira segue a malha (o desenho do jogo não está extraído).
+- Isca na boca da armadilha, do lado da câmera; personagem ao lado e à frente (T0, T4, T5, T8, T10, T11); seta na altura real; Gaiola do acampamento (T3, T12) de volta (estava num comentário).
+- Luz: lampião e fogueira com queda 1, alcance 11–14 m, força 3,2/3,4 e fonte mais alta; céu da noite .55 → .7. Câmera do T5 mais alta (4,6–5,2).

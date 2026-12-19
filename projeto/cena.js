@@ -215,7 +215,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
       else for (const [nome, px, py] of ps) { const m = C.obj(nome, o.x + px, o.z + py, { w: 1, d: 1 }); m.position.y = y; }   // ladrilho inteiro: as partes encostam, sem fresta (como na prévia do móvel)
     } else if (c.como === 'sprite') {   // o giro troca o desenho (lados [S, E, N, W] do jogo); sem o lado, fica o do catálogo
       const l = GIROS[c.sprite] || ladosDe(c.sprite), base = l ? l.indexOf(c.sprite) : -1, nome = base >= 0 && l[(base - o.rot + 4) % 4] || c.sprite;
-      const m = C.obj(nome, cx, cz); m.position.y = y; }
+      const m = C.obj(nome, cx, cz); m.position.y = y; m.userData.uid = o.uid; }   // uid (19/12): o episódio acha também o item desenhado (armadilha armada do EP57)
     else if (c.como === 'malha') { const g = new THREE.Group(); g.add(malha(c)); por(g, FRENTE.malha); }
     else if (c.como === 'iso') { const g = new THREE.Group(); g.add(PZ.objetoIso(c.nome)); por(g, FRENTE.malha); }
     else if (c.como === 'codigo') { const antes = C.G.children.length; pecaDeCodigo(c.peca, C, cx, cz, CN, SETS, VG, { ...o, anim: o.anim || c.sprite, d3: !!take }); C.G.children.slice(antes).forEach(m => { m.position.y += y; if (o.escala) m.scale.multiplyScalar(o.escala); if (m.isGroup) m.rotation.y += giro(o.rot) + gy; m.userData.uid = o.uid; }); }

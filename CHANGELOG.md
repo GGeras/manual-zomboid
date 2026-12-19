@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-19 · bruno (Claude) · **EP57 armadilhas e luz**: armadilhas com o desenho do jogo armada/fechada (`TrapDefinition.lua`), isca na boca, personagem ao lado, seta na altura real, Gaiola do acampamento de volta; lampião e fogueira com luz suave (queda 1, alcance maior, força menor); `cena.js` dá `uid` também ao item desenhado; regras R21 e R22 e linhas no registro.
 - 2026-12-19 · bruno (Claude) · **Regras R13–R20 e registro de revisões**: `canal/qualidade-de-take.md` ganha sombra visível, luz igual em sprite e modelo, bicho medido no corpo, cerca do jogo para o uso, móveis com a mesma frente, som com causa, personagem entre título e modais e fala reescrita = cena remapeada; `canal/revisoes-registro.md` lista cada ajuste do EP57–EP60 (pedido ou autoanálise) com a decisão regra/reforço/pontual; `CLAUDE.md` 15 aponta os dois.
 - 2026-12-19 · bruno (Claude) · **EP57, luz e sombra**: `luzDoDia` (cenarios.js) aceita `ceu`/`sol` e ganha `sol()`, que devolve ao sol a direção da hora depois da câmera (o `setCam` do motor o fixava); EP57 com céu ×0,5 e sol ×1,6, sombra marcada e câmera mais alta nas falas 8 e 10.
 - 2026-12-19 · bruno (Claude) · **EP57, revisão geral**: câmeras mais altas nas falas 5, 6, 9 e 10 (personagem inteiro, sem textura estourada); alface e pão podres na bancada e a ficha "ALFACE E PÃO · 3 DIAS" movida para a fala 6, que é a que os cita.

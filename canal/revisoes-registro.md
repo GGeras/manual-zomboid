@@ -36,5 +36,11 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 57 | A | Alface e pão citados na fala 6 sem objeto em cena e com a ficha na fala 5 | **regra R20** | Reescrita da fala (escada didática) deixou a cena para trás. |
 | 57 | P | Luz e sombra fracas: céu mais forte que o sol e sol fixo pelo `setCam` | **regra R13** | Atinge todo episódio com `luzDoDia`. EP59 e EP60 ainda pendentes. |
 | 57 | A | Cabeça encostando no título (falas 8 e 10) | **regra R19** | Mesmo caso: conferir o primeiro e o último quadro. |
+| 57 | P | Armadilhas com a malha do item solto (o Laço virava um graveto no chão), isca dentro da armadilha | **regra R21** | O jogo desenha a armadilha armada com um sprite próprio (`TrapDefinition.lua`). Vale para todo objeto montado. |
+| 57 | A | Gaiola que pegou o esquilo aparecia aberta com o bicho dentro | reforço R21 | No jogo ela fica fechada (`closedSprite`); o esquilo sai e fica ao lado. |
+| 57 | A | Personagem agachado atrás da Gaiola e do Laço, tapado pelo desenho | **regra R21** | Lugar do personagem: ao lado e à frente do desenho. |
+| 57 | A | Seta subia até o título (caixa do desenho vai até o topo do ladrilho) | **regra R21** | Alvo da seta na altura real da armadilha. |
+| 57 | P | Luz do lampião e da fogueira "artificial": forte num ponto, sem se espalhar | **regra R22** | Queda 1,3–1,4 com força 7–9; vale para toda luz pontual. |
+| 57 | A | Gaiola do acampamento escrita dentro de um comentário: nunca aparecia | pontual (método) | Mesmo erro do `//` na linha; fica na memória do Claude. |
 | 57/58 | A | Personagem com roupa de ronda e camisa xadrez × regra 3 do canal (personagem padrão) | pendente | Decisão do Bruno: a roupa está na decupagem aprovada. |
 | — | A | Comentário `//` na mesma linha de código num script de edição quebrou o js | pontual (método) | Fica na memória do Claude. Não é regra de vídeo. |
