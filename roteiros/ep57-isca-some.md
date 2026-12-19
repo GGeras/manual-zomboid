@@ -478,3 +478,8 @@ Pelos portões da seção 6 de `canal/qualidade-de-take.md` (R1–R12, regras no
 - **Roupa de ronda** (R4) contra o `CLAUDE.md` 4.3 (jaqueta verde fixa): escolher uma (pendente desde a v1).
 - Armadilhas e lampião de mão agora aprovados no catálogo (18/12): o `*` saiu.
 - Sons `*`: nenhum `som.*` está aprovado no catálogo hoje: `som.ambiente_e_clima_ambientoutsidecricketsnight_ogg`, `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`, `som.ambiente_e_clima_campfire_wav`, `som.ambiente_e_clima_pz_owl_01_wav`, `som.personagem_pz_grassfoot_01_wav`.
+
+## Revisão 19/12 (Bruno: "todas as revisões no EP57")
+- Câmera mais alta nas falas 5, 6, 9 e 10 (de 2,4–3,4 para 3,6–4,6): ele inteiro no quadro, sem o chão e o tampo da bancada pixelados de perto.
+- Fala 6 começa por "Alface e pão": a alface e o pão podres entram no tampo da bancada (seta em cada um) e a ficha "ALFACE E PÃO · 3 DIAS" sai da fala 5 (que não os cita) e vai para a 6.
+- Luz: conferida, uma luz só (luzDoDia + umaLuz) em cenário, personagem, bichos e itens.
