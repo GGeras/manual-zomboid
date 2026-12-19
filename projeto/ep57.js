@@ -172,7 +172,8 @@ const TOMADAS = [
     const olha = face(JUNTO1.x, JUNTO1.z, LACO.x, LACO.z);
     atua(lf, f, len, JUNTO1, antes ? olha : giro(olha, CAMV, (lf - corte - 2) / 12), antes ? [] : [[corte + 2, 's_emoteshrug']]);
     if (antes) voo(c, lf, [[0, entre(JUNTO1, LACO), 16], [40, entre(JUNTO1, LACO), 13], [corte - 6, LACO, 2.5, 1, 'p1laco'], [corte, LACO, 2.4, 1, 'p1laco']]);
-    else voo(c, lf, [[corte, entre(JUNTO1, LACO, .6), 4.4, 1, 'p1laco'], [len, entre(JUNTO1, LACO, .6), 4.8, 1, 'p1laco']]);
+    // plano médio mais alto (voz v2, 19/12): a 4,4 a cabeça dele ficava atrás do título
+    else voo(c, lf, [[corte, entre(JUNTO1, LACO, .6), 5.8, 1, 'p1laco'], [len, entre(JUNTO1, LACO, .6), 6.2, 1, 'p1laco']]);
     aponta(lf, [40, 'p1cen'], [corte, null]); },
   // T1 a pergunta (sorteio por hora só no modal): o mesmo laço de cima; 22 h → 2 h (a lua cruza: sombra gira); camundongo passa ao fundo; dá de ombros em "o que guarda"
   (lf, f, len, c) => { const w = x => na(1, x, len); hora(lerp(22, 26, lf / len)); noite(); lampiao(LAMP1); so('p1laco', 'p1lamp');

@@ -25,6 +25,10 @@ def falar(s):
     return s
 voz = f'audio/ns{n}.voz.json'; fv = json.load(open(voz, encoding='utf-8')) if os.path.exists(voz) else fr
 if len(fv) != len(fr): sys.exit(f'ERRO: {voz} tem {len(fv)} falas e o ns{n}.json tem {len(fr)}; precisam ser iguais.')
+# mesmas palavras (19/12, EP57: o ns57.voz.json era do texto antigo e a voz diria outra coisa que a legenda); só a pontuação muda
+pal = lambda s: re.sub(r'[^\w ]', ' ', s).lower().split()
+for i, (x, y) in enumerate(zip(fr, fv)):
+    if pal(x) != pal(y): sys.exit(f'ERRO: {voz} fala {i}: palavras diferentes do ns{n}.json (só a pontuação pode mudar).\n  ns:  {x}\n  voz: {y}')
 ditas = [falar(s) for s in fv]
 MASTER = 'highpass=f=70,equalizer=f=200:t=q:w=1:g=-2,equalizer=f=3500:t=q:w=1.2:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=8:release=120,loudnorm=I=-16:TP=-1.5'
 

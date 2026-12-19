@@ -44,3 +44,5 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 57 | A | Gaiola do acampamento escrita dentro de um comentário: nunca aparecia | pontual (método) | Mesmo erro do `//` na linha; fica na memória do Claude. |
 | 57/58 | A | Personagem com roupa de ronda e camisa xadrez × regra 3 do canal (personagem padrão) | pendente | Decisão do Bruno: a roupa está na decupagem aprovada. |
 | — | A | Comentário `//` na mesma linha de código num script de edição quebrou o js | pontual (método) | Fica na memória do Claude. Não é regra de vídeo. |
+| 57 | A | `ns57.voz.json` (PR #364) com o texto antigo: a voz diria outra coisa que a legenda da escada didática | pontual (ferramenta) | `tts_rascunho.py` agora barra voz.json com palavras diferentes do `nsNN.json`. |
+| 57 | A | Voz v2 mais rápida: no plano médio da fala 1 a cabeça dele ficava atrás do título | reforço R19 | Câmera 4,4 → 5,8. Voz nova = conferir de novo os quadros-chave. |
