@@ -22,6 +22,7 @@ retorno-*/
 
 # dependências
 node_modules/
+.venv-qwen/
 __pycache__/
 *.pyc
 

@@ -25,7 +25,7 @@ Roteiro: `roteiros/curta-site.md` (status rascunho). Vídeo 3D, ~45 s, 9:16, que
 | câmera | `frente`, `rosto`, `fixo` (`projeto/cinema/cameras.js`); zoom de soco = `lente` [38,30] num plano curto | 0 |
 | look | `por-do-sol` (era `neutro`; a luz da cena foi medida para ele) | 0 |
 | legenda | `{"estilo": "linha"}`, medida no áudio | 0 |
-| voz | rascunho: Piper (`tts_rascunho.py`); final: ElevenLabs, só depois da prévia aprovada | 0 até a aprovação |
+| voz | rascunho: Qwen3-TTS com o timbre do Tygas, Piper sem GPU (`tts_rascunho.py`); final: ElevenLabs, só depois da prévia aprovada | 0 até a aprovação |
 | render | `python cinema/pos.py epsite.plano.json --rascunho` (480p) no PC com GPU (Bruno); final 1080×1920 uma vez | 0 |
 
 Arquivos (estrutura do `cinema-3d`): `projeto/epsite.plano.json` (planos e falas), `epsite.js` (mundo: vazio, telão, personagem, zumbi),
