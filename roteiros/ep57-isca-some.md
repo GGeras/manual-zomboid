@@ -2,7 +2,7 @@
 ep: 57
 tema: Armadilhas: qual guarda a isca e como montar
 responsavel: bruno
-status: rascunho
+status: aprovado
 nicho: Mata e sobrevivência
 build: B42.22
 fatos: [arm-isca-dia, arm-isca-some, arm-presas, arm-isca-fresca, arm-isca-dura, arm-isca-certa, arm-vivo, arm-receitas]
@@ -11,6 +11,7 @@ acao: percorrer a linha de armadilhas: agachar, conferir e repor a isca (animaca
 destaque: nível A em T0 (LAÇO: ~7 EM 10, vermelho) e T9 (virada: COELHO ✕ nas três iscas que não estragam, vermelho)
 variacoes: animal.rabbit-cottontail, animal.raccoon, animal.rat-white, animal.mouse
 tomadas: aprovadas 18/12 (Bruno)
+voz: final com a voz provisória Qwen v2 (timbre do Tygas), exceção pedida pelo Bruno em 19/12; o ElevenLabs troca depois, se vier
 ---
 
 # EP57 — A isca some · ROTEIRO v2
@@ -490,3 +491,7 @@ Pelos portões da seção 6 de `canal/qualidade-de-take.md` (R1–R12, regras no
 - Armadilhas com o desenho do jogo armada (`TrapDefinition.lua`): Laço (vara envergada com laço), Caixa escorada, Gravetos, Gaiola; a Gaiola que pegou o esquilo (T10) chega fechada, ele abre e o esquilo fica ao lado. Ratoeira segue a malha (o desenho do jogo não está extraído).
 - Isca na boca da armadilha, do lado da câmera; personagem ao lado e à frente (T0, T4, T5, T8, T10, T11); seta na altura real; Gaiola do acampamento (T3, T12) de volta (estava num comentário).
 - Luz: lampião e fogueira com queda 1, alcance 11–14 m, força 3,2/3,4 e fonte mais alta; céu da noite .55 → .7. Câmera do T5 mais alta (4,6–5,2).
+
+## Final (19/12, Bruno)
+- Prévia aprovada pelo Bruno ("Gere a versão final"); voz do final = Qwen v2 (escolha do Bruno: exceção à regra da voz provisória).
+- Itens do catálogo ainda a revisar no final: cenario.floresta, movel.carpentry_01_24 e 5 sons de ambiente/passo — ok do Jose pendente (release em rascunho).

@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-19 · bruno (Claude) · **EP57 `aprovado`** para o final: voz do final = Qwen v2 (exceção pedida pelo Bruno; anotada no roteiro); itens do catálogo a revisar listados no roteiro para o ok do Jose.
 - 2026-12-19 · bruno (Claude) · **EP57 revisão (modal e cenário)**: `ep-core.js` ajusta a largura do texto também nas fichas criadas depois das fontes e centraliza o texto encolhido (o modal final vazava); chão da mata com malhas 3D do jogo espalhadas em volta de cada ponto (grama, galhos, troncos, pedras, pinhas, cogumelo, dente-de-leão, urtiga) e folhas secas. Laço conferido: o jogo não tem malha do Laço armado (só o item dobrado); segue o sprite do jogo.
 - 2026-12-19 · bruno (Claude) · **EP57 voz provisória v2** (config do PR #364: só timbre do Tygas, texto inteiro, corte pelo Whisper): `ns57.voz.json` refeito sobre as falas da escada didática (só pontuação; o do PR era do texto antigo), tempos e palavras medidos de novo (80,1 s), câmera da fala 1 mais alta; `tts_rascunho.py` barra voz.json com palavras diferentes do `nsNN.json`.
 - 2026-12-19 · bruno (Claude) · **EP57 armadilhas e luz**: armadilhas com o desenho do jogo armada/fechada (`TrapDefinition.lua`), isca na boca, personagem ao lado, seta na altura real, Gaiola do acampamento de volta; lampião e fogueira com luz suave (queda 1, alcance maior, força menor); `cena.js` dá `uid` também ao item desenhado; regras R21 e R22 e linhas no registro.
