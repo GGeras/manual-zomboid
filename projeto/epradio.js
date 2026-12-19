@@ -3,7 +3,7 @@
 // CAÇADOR na fogueira da mata (cenarios.floresta + fogueira do jogo camping_01_4). Cada um fala num walkie-talkie do jogo (Communications).
 // Só o MUNDO (skill cinema-3d): os tempos, câmeras e quem atua em cada plano saem de epradio.plano.json ("lugar", "olho", "alvo", "atores").
 // Luz: mapa de luz do jogo (luzmapa.js) por lugar, com vela, fogo da forja e fogueira (luz.js). Roupas do jogo (extra/zumbis.js vestidoCom).
-import { THREE, PZ, pose, Z, U, livre, camP, scene, sun, dust, shards, puff } from './engine.js';
+import { THREE, PZ, pose, Z, U, livre, camP, scene, sun, dust, shards, puff, sparks } from './engine.js';
 import { run } from './ep3d.js';
 import { casaDentro, oficinaMetal, floresta, pecaDoJogo, solto } from './cenarios.js';
 import { modoFP, fpCamera } from './tiles.js';
@@ -29,14 +29,23 @@ const K = (l, i, j) => { const p = LUG[l].at(i, j); return { x: p.x, z: p.z }; }
 const LM = { casa: luzMapa(CASA.C, { i0: -4, j0: -4, i1: 12, j1: 12, ambiente: 'noite' }), forja: luzMapa(FORJA.C, { i0: -4, j0: -3, i1: 16, j1: 10, ambiente: 'noite' }),
   mata: luzMapa(MATA.C, { i0: -10, j0: -10, i1: 10, j1: 10, ambiente: 'noite' }) };
 const L = PL.luzes;
-const FONTES = { casa: [[luz('Base.CandleLit', { mapa: LM.casa, raio: L.vela[2], forca: L.vela[3] }), L.vela]], forja: [[luz('fogo', { mapa: LM.forja, raio: L.forja[2] }), L.forja], [luz('Base.Lantern_HurricaneLit', { mapa: LM.forja }), L.lampiao]],
+const FONTES = { casa: [[luz('Base.CandleLit', { mapa: LM.casa, raio: L.vela[2], forca: L.vela[3] }), L.vela]], forja: [[luz('fogo', { mapa: LM.forja, raio: L.forja[2], forca: L.forja[3] }), L.forja], [luz('Base.Lantern_HurricaneLit', { mapa: LM.forja }), L.lampiao]],
   mata: [[luz('fogueira', { mapa: LM.mata, raio: L.fogueira[2] }), L.fogueira]] };
 
+// luar: entra pelas frestas da janela tapada (N). Grade: fonte fria fraca logo dentro da janela; modelos: luz direcional azul de cima/trás
+const LUA = { cor: [.32, .42, .95], raio: L.lua[2], brilho: L.lua[3], curva: 1.3, x: 0, z: 0, k: 1, ang: 0, cone: 0 }; LM.casa.add(LUA);
+const LUAR = new THREE.DirectionalLight('#7d9bff', 0); scene.add(LUAR); scene.add(LUAR.target);
+// vela: na grade só um clarão fraco (a parede lê a luz do ladrilho inteiro e ficaria clara); o calor no rosto vem de uma luz pontual só nos modelos
+Object.assign(FONTES.casa[0][0], { brilho: L.vela[3], curva: 2.5 }); FONTES.forja[1][0].brilho = L.lampiao[2];
+const VELAL = new THREE.PointLight('#ff9a40', 0, 2.6, 2); scene.add(VELAL);
 // ---------- itens do jogo ----------
-for (const c of ['Communications', 'LightSource', 'ToolWeapon']) await PZ.addModelos((await import(`./assets/pz/itens/${c}.js`)).default);
+for (const c of ['Communications', 'LightSource', 'ToolWeapon', 'Camping', 'Cooking', 'Food', 'Bag', 'SportsWeapon', 'Weapon', 'FireSource', 'Avulso']) await PZ.addModelos((await import(`./assets/pz/itens/${c}.js`)).default);
 const medida = (g, lado) => { const t = new THREE.Box3().setFromObject(g).getSize(V(0, 0, 0)); g.scale.multiplyScalar(lado / Math.max(t.x, t.y, t.z, .001)); return g; };
 const VELA = solto(CASA.C, medida(PZ.itemModel('candleground'), .14), ...L.vela.slice(0, 1), .0, L.vela[1]);
 const LAMP = solto(FORJA.C, medida(PZ.itemModel('lantern_hurricane'), .32), L.lampiao[0], .62, L.lampiao[1]);
+// identidade de cada lugar: objetos do jogo no tamanho do jogo (props.<lugar> = [[malha, i, j, ry, deita?]])
+const itemJogo = n => PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, 1.94);
+for (const [l, lista] of Object.entries(PL.props || {})) for (const [n, i, j, ry, deita] of lista) if (PZ.MODELS.mesh[n]) solto(LUG[l], itemJogo(n), i, 0, j, { ry, deita: !!deita });
 
 // ---------- quem atua: roupas originais do jogo ----------
 const ROUPA = PL.atores;
@@ -70,7 +79,7 @@ const clipDe = (k, f) => { const L0 = SEG[k]; let i = 0; L0.forEach((s, n) => { 
   const c = um(s.n, x, s.rep); if (s.cima) c[3] = um(s.cima, x, true);
   if (i > 0 && x < 8) { const p = L0[i - 1], cp = um(p.n, f - p.a, p.rep); c[4] = [cp[0], cp[1], cp[2], 1 - sm(x / 8)]; }   // mistura de 8 quadros entre clipes
   return c; };
-const falaNoAr = (k, f) => PL.falas.some(x => ROUPA[k].voz === x.voz && f >= q(x.t) && f < q(x.t + x.dur));
+const falaNoAr = (k, f) => PL.falas.some(x => f >= q(x.t) && f < q(x.t + x.dur) && (!ROUPA[k].semRadio || x.t < ROUPA[k].semRadio));   // LED acende ao transmitir e ao receber
 
 const CUT = i => window.__CUTS[i];
 let CUR = 0;
@@ -88,8 +97,15 @@ const mundo = f => { const p = PL.planos[CUR], lug = window.__CAMX?.lugar || p.l
   ZJ.forEach(z => { z.h.g.visible = lug === 'casa'; if (lug !== 'casa') return; const P0 = K('casa', z.pos[0], z.pos[1]); pose(z.h, { x: P0.x, z: P0.z, ry: z.ry, clip: [z.clip, f * z.vel + z.fase, true] }); PZ.apoiar(z.h, 0); });
   // luzes do lugar
   for (const [s, c] of FONTES[lug]) { const P0 = K(lug, c[0], c[1]); s.set(f, P0.x, P0.z, 1); }
+  const W = K('casa', L.lua[0], L.lua[1]); LUA.x = W.x; LUA.z = W.z; LUA.k = lug === 'casa' ? 1 : 0;
   LM[lug].update(f);
-  if (lug === 'mata') puff(K('mata', 0, 0).x, .25, K('mata', 0, 0).z, f % 40, { n: 6, seed: 9 + Math.floor(f / 40), life: 40, spread: .25, rise: 1.2, size: .35, color: '#2a2420', op: .25 });   // fumaça da fogueira
+  VELAL.intensity = lug === 'casa' ? L.vela[4] * (.92 + .05 * Math.sin(f * .9) + .03 * Math.sin(f * 2.3)) : 0; { const c = K('casa', L.vela[0], L.vela[1]); VELAL.position.set(c.x, .32, c.z); }
+  LUAR.intensity = lug === 'casa' ? L.lua[4] : 0; if (lug === 'casa') { const A0 = K('casa', 2.4, 1); LUAR.position.set(A0.x + .5, 3.2, A0.z - 4); LUAR.target.position.set(A0.x, .8, A0.z); LUAR.target.updateMatrixWorld(); }
+  if (lug === 'mata') { const c = K('mata', 0, 0);
+    for (let k = 0; k < 2; k++) puff(c.x, .25, c.z, (f + k * 20) % 40, { n: 6, seed: 9 + Math.floor((f + k * 20) / 40) * 7 + k, life: 40, spread: .25, rise: 1.4, size: .35, color: '#2a2420', op: .22 });   // fumaça da fogueira
+    for (let k = 0; k < 3; k++) puff(c.x, .3, c.z, (f + k * 9) % 26, { n: 3, seed: 40 + Math.floor((f + k * 9) / 26) * 5 + k, life: 26, spread: .18, rise: 1.6, size: .035, color: '#ffb050', op: 1 }); }   // brasas subindo
+  if (lug === 'forja') { const c = K('forja', L.forja[0], L.forja[1]); puff(c.x, 1.1, c.z, f % 50, { n: 5, seed: 3 + Math.floor(f / 50), life: 50, spread: .3, rise: 1.6, size: .4, color: '#3a3430', op: .2 });   // fumaça da forja
+    const b = ROUPA.b; if (b.martelo != null && f >= q(b.martelo + .5)) { const x = (f - q(b.martelo + .5)) % q(.75), P0 = K('forja', b.pos[0], b.pos[1] + .55); puff(P0.x, .92, P0.z, x, { n: 9, seed: 7 + Math.floor(f / 22) * 3, life: 10, spread: .3, rise: .45, size: .028, color: '#ffd27a', op: 1 }); } }   // faíscas a cada martelada
   return p; };
 
 // ---------- câmera: olho e alvo por plano (no lugar, em ladrilhos), [início, fim] anda ao longo do plano ----------
@@ -101,7 +117,8 @@ const take = i => (lf, f, len) => { CUR = i; const p0 = mundo(f), p = window.__C
   const fov = Array.isArray(p.lente) ? lerp(p.lente[0], p.lente[1], u) : (p.lente || 40);
   const olho = V(O.x, oy, O.z).add(mao(f, p.mao ?? .012));
   const t = TREMOR.reduce((m, b) => Math.max(m, f >= b && f < b + 9 ? .02 * (1 - (f - b) / 9) : 0), 0); if (t && p.lugar === 'casa') olho.add(V(Math.sin(f * 7.1), Math.sin(f * 9.3), Math.cos(f * 8.2)).multiplyScalar(t));
-  livre(olho, V(A.x, ay, A.z), fov); fpCamera(camP);
+  livre(olho, V(A.x, ay, A.z), fov); const gi = Array.isArray(p.giro) ? lerp(p.giro[0], p.giro[1], u) : (p.giro || 0); if (gi) camP.rotateZ(gi); fpCamera(camP);
   PRETO.style.opacity = p.preto ? sm((lf - (len - p.preto)) / p.preto) : 0; };
 const PRETO = document.getElementById('preto');
+window.__R = { LM, FONTES, LUA, LUAR, VELAL, H, LUG, K };   // sondas no navegador
 run(PL.planos.map((_, i) => take(i)));
