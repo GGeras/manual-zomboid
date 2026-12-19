@@ -38,8 +38,9 @@ for k, t in enumerate(P['tremor']):   # zumbis batendo nas tábuas da janela
     SONS += [('Jogo B42/object_fence_wood_thump_high_damage_01.ogg' if k % 2 == 0 else 'Jogo B42/object_fence_wood_thump_low_damage_02.ogg', g(t), -12, None, 0, False, PIT(k))]
 for t in (.2, 9.5, 15.9, 24.8):   # gemidos de fora (abafados pela parede quando a cena não é a casa)
     SONS.append(('Zumbis/zombierand2.wav' if t < 9 else 'Zumbis/fzombierand1.wav', g(t), -20 if lugarEm(t) == 'casa' else -27, None, 0, False, 'lowpass=f=1500'))
-k = 0; t = 25.6 + .25
-while t < 27.15: SONS.append(('Zumbis/zombie_footstep_m_02.wav', g(t), -18, None, 0, False, PIT(k) + ',lowpass=f=3000')); t += .42; k += 1   # os passos dele até a porta
+AND = ATOR['a']['anda']; k = 0; t = AND[0][0] + .25
+while t < AND[-1][0]: SONS.append(('Zumbis/zombie_footstep_m_02.wav', g(t), -18, None, 0, False, PIT(k) + ',lowpass=f=3000')); t += .42; k += 1   # os passos dele até a porta
+SONS.append(('Portas e Janelas/dooropen.wav', g(29.25), -16, None, 0, False))   # ele abre a porta para sair
 MART = ATOR['b']['martelo']; t = MART + .5; k = 0
 while t < MART + 1.9: SONS.append(('Casa e Construcao/PZ_Hammer.wav', g(t), -10, .5, 0, False, PIT(k))); t += .75; k += 1   # martelo na bigorna
 SONS += [(TS('clic'), g(ATOR['b']['semRadio']), -16, None, 0, False)]   # desliga o rádio
@@ -106,3 +107,13 @@ for _ in range(3):   # música a -33 LUFS no arquivo final: compensa o ganho fin
     I = roda(0, MT); ga = ALVO - I; MT = -33 - ga - .5
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', TMP, '-af', f'volume={ga:.2f}dB,lowpass=f=15000,alimiter=limit=0.8:attack=5:release=80:level=0', '-ar', '48000', P['audio']], check=True)
 os.remove(TMP); print(f'ok: {P["audio"]} ({END:.1f} s; ganho final {ga:+.1f} dB)')
+
+# boca dos personagens (cinema/rosto.js): volume de cada fala a 30 quadros/s, 0..1 relativo ao topo da própria fala (topo-12 dB → 0, topo-2 dB → 1)
+import array, math
+BOCA = {}
+for x in P['falas']:
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'out/radio-voz/{x["id"]}.wav', '-ac', '1', '-ar', '24000', '-f', 's16le', '-'], capture_output=True, check=True).stdout
+    a = array.array('h', raw); h = 800; env = [20 * math.log10(math.sqrt(sum(v * v for v in a[i:i + h]) / max(1, len(a[i:i + h]))) / 32768 + 1e-9) for i in range(0, len(a), h)]
+    topo = sorted(env)[int(len(env) * .9)]
+    BOCA[x['id']] = [round(min(1, max(0, (d - topo + 12) / 10)), 2) for d in env]
+json.dump(BOCA, open('out/radio-voz/boca.json', 'w')); print('ok: out/radio-voz/boca.json')

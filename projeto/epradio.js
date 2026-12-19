@@ -10,6 +10,7 @@ import { modoFP, fpCamera } from './tiles.js';
 import { luzMapa } from './luzmapa.js';
 import { luz } from './luz.js';
 import { vestidoCom } from './extra/zumbis.js';
+import { rosto, piscar, bocaDe } from './cinema/rosto.js';
 const { clamp, lerp } = U;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -18,10 +19,10 @@ const PL = window.PLANO, F = 30, q = s => Math.round(s * F);
 // ---------- lugares (longe um do outro; só o do plano aparece) ----------
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
 modoFP(true);   // câmera livre: árvores e mato do jogo em pé, girando para a lente
-const CASA = casaDentro(0, 0), FORJA = oficinaMetal(300, 0), RODA = [];
+const CASA = casaDentro(0, 0, { barricadas: false }),   // tábuas 3D (item Plank) no lugar do desenho chapado
+  FORJA = oficinaMetal(300, 0), RODA = [];
 for (let a = 0; a < 6.28; a += .5) for (let r = 0; r < 3.2; r += .8) RODA.push([Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r)]);
 const MATA = floresta(600, 0, { livre: RODA });
-const FOGO = pecaDoJogo(MATA.C, 'fogueira', 0, 0);
 const LUG = { casa: CASA.C, forja: FORJA.C, mata: MATA.C };
 const K = (l, i, j) => { const p = LUG[l].at(i, j); return { x: p.x, z: p.z }; };
 
@@ -39,19 +40,48 @@ const LUAR = new THREE.DirectionalLight('#7d9bff', 0); scene.add(LUAR); scene.ad
 Object.assign(FONTES.casa[0][0], { brilho: L.vela[3], curva: 2.5 }); FONTES.forja[1][0].brilho = L.lampiao[2];
 const VELAL = new THREE.PointLight('#ff9a40', 0, 2.6, 2); scene.add(VELAL);
 // ---------- itens do jogo ----------
-for (const c of ['Communications', 'LightSource', 'ToolWeapon', 'Camping', 'Cooking', 'Food', 'Bag', 'SportsWeapon', 'Weapon', 'FireSource', 'Avulso']) await PZ.addModelos((await import(`./assets/pz/itens/${c}.js`)).default);
+for (const c of ['Communications', 'LightSource', 'ToolWeapon', 'Camping', 'Cooking', 'Food', 'Bag', 'SportsWeapon', 'Weapon', 'FireSource', 'Avulso', 'Material', 'MaterialWeapon']) await PZ.addModelos((await import(`./assets/pz/itens/${c}.js`)).default);
 const medida = (g, lado) => { const t = new THREE.Box3().setFromObject(g).getSize(V(0, 0, 0)); g.scale.multiplyScalar(lado / Math.max(t.x, t.y, t.z, .001)); return g; };
 const VELA = solto(CASA.C, medida(PZ.itemModel('candleground'), .14), ...L.vela.slice(0, 1), .0, L.vela[1]);
 const LAMP = solto(FORJA.C, medida(PZ.itemModel('lantern_hurricane'), .32), L.lampiao[0], .62, L.lampiao[1]);
 // identidade de cada lugar: objetos do jogo no tamanho do jogo (props.<lugar> = [[malha, i, j, ry, deita?]])
 const itemJogo = n => PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, 1.94);
 for (const [l, lista] of Object.entries(PL.props || {})) for (const [n, i, j, ry, deita] of lista) if (PZ.MODELS.mesh[n]) solto(LUG[l], itemJogo(n), i, 0, j, { ry, deita: !!deita });
+// ---------- elementos 3D no lugar dos desenhos chapados (19/12, Bruno) ----------
+// peça do jogo com o maior lado em `lado` m, centrada na origem do grupo (base em y 0 se `base`), comprimento no eixo x
+const peca = (n, lado, base) => { const m = medida(itemJogo(n), lado), w = new THREE.Group(); w.add(m); const b = new THREE.Box3().setFromObject(m), s = b.getSize(V(0, 0, 0)), c = b.getCenter(V(0, 0, 0));
+  m.position.sub(c); if (base) m.position.y += s.y / 2; if (s.z > s.x) m.rotation.y = Math.PI / 2; m.traverse(o => { if (o.isMesh) o.castShadow = true; }); return w; };
+const poe = (C, g, x, y, z, rx = 0, ry = 0, rz = 0) => { g.position.set(x, y, z); g.rotation.set(rx, ry, rz, 'YXZ'); C.G.add(g); return g; };
+// tábuas pregadas nas janelas (N em (3,0), W em (0,3)): 4 tábuas tortas, com frestas por onde se veem os zumbis
+for (const [y, rz, d] of PL.tabuas) { const t1 = poe(CASA.C, peca('plank', 1.12), 3 + d, y, -.43, 0, 0, rz), t2 = poe(CASA.C, peca('plank', 1.12), -.43, y + .03, 3 - d, 0, Math.PI / 2, -rz); t1.scale.y = t2.scale.y = 2.2; }   // tábua do jogo é fina no modelo do item: 2,2× na altura = largura de tábua de barricada
+// fogueira 3D: anel de pedras e lenha do jogo + chamas (sprites aditivos) e leito de brasas
+const chamaTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 96, 2, 32, 84, 40); g.addColorStop(0, 'rgba(255,250,220,1)'); g.addColorStop(.35, 'rgba(255,190,90,.85)'); g.addColorStop(1, 'rgba(255,90,20,0)');
+  x.fillStyle = g; x.beginPath(); x.moveTo(32, 2); x.bezierCurveTo(52, 50, 62, 90, 32, 126); x.bezierCurveTo(2, 90, 12, 50, 32, 2); x.fill(); return new THREE.CanvasTexture(c); })();
+const chamas = (C, x, y, z, n, alt, raio) => Array.from({ length: n }, (_, i) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: chamaTex, color: ['#fff0c0', '#ffb040', '#ff6a20'][i % 3], transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+  m.center.set(.5, .05); C.G.add(m); return { m, x, y, z, alt, raio, i }; });
+const brasa = (C, x, y, z, r) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: '#ff5a18', transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); C.G.add(m); return m; };
+const R7 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, g = poe(MATA.C, peca(k % 3 ? 'largestone' : 'largestone2', .17 + R7(k) * .05, true), Math.cos(a) * .4, 0, Math.sin(a) * .4, 0, a * 2.3);
+  g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiplyScalar(.55); if (o.material.emissive) o.material.emissive.multiplyScalar(.3); } }); }   // pedra de fogueira: escura de fuligem
+for (let k = 0; k < 4; k++) { const a = k / 4 * 3.1416 + .3; poe(MATA.C, peca('firewood', .5, true), Math.cos(a) * .06, .02 + k * .035, Math.sin(a) * .06, 0, a, 0); }
+const FOGOS = [...chamas(MATA.C, 0, .06, 0, 16, .62, .16), ...chamas(FORJA.C, PL.forno[0], PL.forno[1], PL.forno[2], 7, .22, .1), ...chamas(CASA.C, ...PL.chamaVela, 2, .06, .002)];
+const BRASAS = [brasa(MATA.C, 0, .03, 0, .38), brasa(FORJA.C, PL.forno[0], PL.forno[1] + .01, PL.forno[2], .22)];
+// rádio do ferreiro pousado na bigorna quando ele volta ao martelo (antes sumia da mão)
+let topoB = 0; FORJA.C.G.children.forEach(o => { if (Math.abs(o.position.x - 6) < .3 && Math.abs(o.position.z - 3) < .3) topoB = Math.max(topoB, new THREE.Box3().setFromObject(o).max.y); });
+const RADIO_MESA = solto(FORJA.C, medida(PZ.itemModel(PL.atores.b.radio), .2), 6.28, topoB || .72, 3.12, { ry: .5, deita: true });
 
 // ---------- quem atua: roupas originais do jogo ----------
 const ROUPA = PL.atores;
 const H = {};
 for (const [k, r] of Object.entries(ROUPA)) { H[k] = await vestidoCom(r.roupa, scene, { hair: r.cabelo, hairColor: r.corCabelo, skin: r.pele, tintas: r.tintas || {} });
   H[k].g.traverse(m => { if (m.isMesh) m.castShadow = true; }); H[k].g.visible = false; }
+// rosto: boca pela voz (out/radio-voz/boca.json, da trilha), piscada e sobrancelha pela emoção do plano (atores.<k>.rosto = [[t, sob, raiva]])
+const BOCA_J = (() => { try { const x = new XMLHttpRequest(); x.open('GET', 'out/radio-voz/boca.json', false); x.send(); return JSON.parse(x.responseText); } catch (e) { console.warn('rosto: sem out/radio-voz/boca.json'); return {}; } })();
+const BOCA = bocaDe(BOCA_J, PL.falas), ROSTO = Object.fromEntries(Object.keys(H).map(k => [k, rosto(H[k])]));
+const emocao = (k, f) => { const L0 = ROUPA[k].rosto || [[0, 0, 0]]; let i = 0; L0.forEach((e, n) => { if (f >= q(e[0])) i = n; }); const e = L0[i], p = L0[Math.max(0, i - 1)], u = sm((f - q(e[0])) / 8);
+  return [lerp(p[1], e[1], i ? u : 1), lerp(p[2], e[2], i ? u : 1)]; };
 await PZ.addClips('s_idle_usemegaphone', 's_idlehammer_surface', 's_emoteyes', 's_emotewavehi', 's_emoteundecided');
 // walkie-talkie do jogo na mão direita (a do megafone no jogo), na mesma relação Prop × mão do curta-site
 const PEGA = { R: [[.079, -.014, .019], [.045, -.113, -.039, .992]], L: [[.079, .016, .024], [.998, .041, -.048, .01]] };
@@ -89,8 +119,11 @@ const mundo = f => { const p = PL.planos[CUR], lug = window.__CAMX?.lugar || p.l
   dust.visible = false; shards.forEach(s => { s.m.visible = false; });
   // atores do lugar
   for (const [k, r] of Object.entries(ROUPA)) { const h = H[k], on = r.lugar === lug && (!r.sai || f < q(r.sai)); h.g.visible = on; if (!on) continue;
-    let [x, z] = [r.pos[0], r.pos[1]]; if (r.anda && f >= q(r.anda[0])) { const u = clamp((f - q(r.anda[0])) / (q(r.anda[1]) - q(r.anda[0]))); x = lerp(r.pos[0], r.anda[2], u); z = lerp(r.pos[1], r.anda[3], u); }
-    const P0 = K(lug, x, z), ry = r.anda && f >= q(r.anda[0]) ? r.anda[4] : r.ry; pose(h, { x: P0.x, z: P0.z, ry, clip: clipDe(k, f) }); PZ.apoiar(h, 0);
+    let [x, z] = [r.pos[0], r.pos[1]], ry = r.ry;   // anda = [[t, x, z]...]: caminho por pontos; olha para onde anda; no fim, ryFim
+    if (r.anda && f >= q(r.anda[0][0])) { const A = r.anda; let s = 0; while (s < A.length - 2 && f >= q(A[s + 1][0])) s++; const a = A[s], b = A[s + 1], u = clamp((f - q(a[0])) / (q(b[0]) - q(a[0])));
+      x = lerp(a[1], b[1], u); z = lerp(a[2], b[2], u); ry = Math.atan2(b[1] - a[1], b[2] - a[2]); if (u >= 1 && r.ryFim != null) ry = lerp(ry, r.ryFim, sm((f - q(b[0])) / 10)); }
+    const P0 = K(lug, x, z); pose(h, { x: P0.x, z: P0.z, ry, clip: clipDe(k, f) }); PZ.apoiar(h, 0);
+    const [sob, raiva] = emocao(k, f); ROSTO[k]({ boca: BOCA(r.voz, f), olho: piscar(f, k.charCodeAt(0) * 13), sob, raiva });
     RADIO[k].visible = !r.semRadio || f < q(r.semRadio); LED[k].visible = falaNoAr(k, f) && Math.sin(f * 1.3) > -.6;
     if (MART[k]) MART[k].visible = !!r.martelo && f >= q(r.martelo); }
   // zumbis na janela
@@ -99,6 +132,10 @@ const mundo = f => { const p = PL.planos[CUR], lug = window.__CAMX?.lugar || p.l
   for (const [s, c] of FONTES[lug]) { const P0 = K(lug, c[0], c[1]); s.set(f, P0.x, P0.z, 1); }
   const W = K('casa', L.lua[0], L.lua[1]); LUA.x = W.x; LUA.z = W.z; LUA.k = lug === 'casa' ? 1 : 0;
   LM[lug].update(f);
+  FOGOS.forEach(({ m, x, y, z, alt, raio, i }) => { const per = 11 + R7(i + 70) * 9, a = ((f + R7(i + 71) * per) % per) / per, tr = Math.sin(f * (.7 + R7(i + 73) * .6) + i * 1.7), r0 = raio * (.3 + R7(i + 72) * .7), ang = i * 2.4 + Math.sin(f * .07 + i) * .4;
+    const hh = alt * (.55 + .6 * R7(i + 74)) * (1 + .22 * tr) * (1 - a * .4); m.position.set(x + Math.cos(ang) * r0 + tr * alt * .04, y + a * alt * .12, z + Math.sin(ang) * r0); m.scale.set(hh * .5, hh, 1); m.material.opacity = .55 - a * .25; });
+  BRASAS.forEach((b, i) => { b.material.opacity = .55 + .2 * Math.sin(f * .5 + i) + .1 * Math.sin(f * 1.3 + 1); });
+  RADIO_MESA.visible = f >= q(ROUPA.b.semRadio);
   VELAL.intensity = lug === 'casa' ? L.vela[4] * (.92 + .05 * Math.sin(f * .9) + .03 * Math.sin(f * 2.3)) : 0; { const c = K('casa', L.vela[0], L.vela[1]); VELAL.position.set(c.x, .32, c.z); }
   LUAR.intensity = lug === 'casa' ? L.lua[4] : 0; if (lug === 'casa') { const A0 = K('casa', 2.4, 1); LUAR.position.set(A0.x + .5, 3.2, A0.z - 4); LUAR.target.position.set(A0.x, .8, A0.z); LUAR.target.updateMatrixWorld(); }
   if (lug === 'mata') { const c = K('mata', 0, 0);

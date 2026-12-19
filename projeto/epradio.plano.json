@@ -6,7 +6,7 @@
  "audio": "out/radio-sfx.wav",
  "fps": 24,
  "look": "noite",
- "fim": 34.0,
+ "fim": 34.6,
  "logo_fim": true,
  "vozes": {
   "a": {
@@ -30,8 +30,8 @@
   "textos": [
    {
     "texto": "manualzomboid.site › Comunidade",
-    "de": 31.5,
-    "ate": 33.8,
+    "de": 32.2,
+    "ate": 34.4,
     "x": 540,
     "y": 820,
     "fs": 66,
@@ -91,7 +91,7 @@
    "nota": "ele encolhido sob a janela, vela no chão, rádio na boca"
   },
   {
-   "t": 2.75,
+   "t": 2.9,
    "lugar": "casa",
    "olho": [
     [
@@ -118,7 +118,7 @@
    "giro": 0.04
   },
   {
-   "t": 4.6,
+   "t": 4.45,
    "lugar": "casa",
    "olho": [
     [
@@ -141,7 +141,7 @@
    "nota": "vela em primeiro plano, ele atrás: 'não sei o que fazer'"
   },
   {
-   "t": 5.3,
+   "t": 5.35,
    "lugar": "casa",
    "olho": [
     [
@@ -164,7 +164,7 @@
    "nota": "as tábuas tremem"
   },
   {
-   "t": 6.6,
+   "t": 6.5,
    "lugar": "casa",
    "olho": [
     [
@@ -187,7 +187,7 @@
    "nota": "insert: o LED do rádio dele acende, alguém responde"
   },
   {
-   "t": 7.6,
+   "t": 7.5,
    "lugar": "forja",
    "olho": [
     [
@@ -236,7 +236,7 @@
    "nota": "close ferreiro"
   },
   {
-   "t": 10.4,
+   "t": 10.3,
    "lugar": "forja",
    "olho": [
     [
@@ -259,7 +259,7 @@
    "nota": "de baixo: o ferreiro, a bigorna na frente"
   },
   {
-   "t": 11.2,
+   "t": 11.3,
    "lugar": "mata",
    "olho": [
     [
@@ -282,7 +282,7 @@
    "nota": "caçador na fogueira"
   },
   {
-   "t": 12.5,
+   "t": 12.6,
    "lugar": "mata",
    "olho": [
     [
@@ -305,7 +305,7 @@
    "nota": "fogo em primeiro plano, brasas subindo, ele atrás"
   },
   {
-   "t": 13.6,
+   "t": 13.8,
    "lugar": "mata",
    "olho": [
     [
@@ -331,7 +331,7 @@
    "nota": "close caçador"
   },
   {
-   "t": 15.6,
+   "t": 15.5,
    "lugar": "casa",
    "olho": [
     [
@@ -378,7 +378,7 @@
    "nota": "'a Comunidade do Manual Zomboid'"
   },
   {
-   "t": 18.6,
+   "t": 18.5,
    "lugar": "forja",
    "olho": [
     [
@@ -447,7 +447,7 @@
    "nota": "acena: grupo para jogar junto"
   },
   {
-   "t": 23.3,
+   "t": 23.2,
    "lugar": "casa",
    "olho": [
     [
@@ -496,7 +496,7 @@
    "nota": "de fora: os zumbis forçam a janela; hora de ir"
   },
   {
-   "t": 25.5,
+   "t": 25.8,
    "lugar": "casa",
    "olho": [
     [
@@ -519,7 +519,7 @@
    "nota": "vai para a porta"
   },
   {
-   "t": 27.0,
+   "t": 27.2,
    "lugar": "forja",
    "olho": [
     [
@@ -545,30 +545,30 @@
    "nota": "'manualzomboid.site'"
   },
   {
-   "t": 28.9,
-   "lugar": "mata",
+   "t": 29.0,
+   "lugar": "casa",
    "olho": [
     [
-     -2.4,
-     1.3,
-     -1.4
+     2.3,
+     1.5,
+     4.0
     ],
     [
-     -2.6,
-     1.4,
-     -1.6
+     2.1,
+     1.45,
+     4.3
     ]
    ],
    "alvo": [
     0,
-    0.5,
-    0.5
+    1.05,
+    6.0
    ],
-   "lente": 46,
-   "nota": "a fogueira acesa espera"
+   "lente": 40,
+   "nota": "ele na porta, de costas: vai sair (som da porta)"
   },
   {
-   "t": 29.6,
+   "t": 29.9,
    "lugar": "forja",
    "olho": [
     [
@@ -591,7 +591,7 @@
    "nota": "'câmbio, desligo': volta ao martelo, faíscas"
   },
   {
-   "t": 31.3,
+   "t": 31.9,
    "lugar": "mata",
    "olho": [
     [
@@ -812,14 +812,52 @@
      25.6,
      "s_walk",
      true
+    ],
+    [
+     28.4,
+     "s_idle",
+     true
     ]
    ],
    "anda": [
-    25.6,
-    28.2,
-    0.7,
-    5.2,
-    -0.3
+    [
+     25.6,
+     2.35,
+     -0.05
+    ],
+    [
+     27.4,
+     1.2,
+     4.0
+    ],
+    [
+     28.4,
+     0.35,
+     5.75
+    ]
+   ],
+   "ryFim": -1.5708,
+   "rosto": [
+    [
+     0,
+     0.75,
+     0
+    ],
+    [
+     15.5,
+     1,
+     0
+    ],
+    [
+     16.9,
+     0.55,
+     0
+    ],
+    [
+     23.6,
+     0,
+     0.5
+    ]
    ]
   },
   "b": {
@@ -859,13 +897,40 @@
      true
     ],
     [
-     29.75,
+     30.8,
      "s_idlehammer_surface",
      true
     ]
    ],
-   "semRadio": 29.75,
-   "martelo": 29.75
+   "semRadio": 30.8,
+   "martelo": 30.8,
+   "rosto": [
+    [
+     0,
+     0,
+     0.15
+    ],
+    [
+     16.9,
+     0.35,
+     0
+    ],
+    [
+     20.2,
+     0,
+     0.1
+    ],
+    [
+     27.1,
+     0.2,
+     0
+    ],
+    [
+     30.8,
+     0,
+     0.35
+    ]
+   ]
   },
   "c": {
    "nome": "Caçador",
@@ -906,6 +971,28 @@
      true,
      "s_idle_usemegaphone"
     ]
+   ],
+   "rosto": [
+    [
+     0,
+     0,
+     0.35
+    ],
+    [
+     15.5,
+     0.2,
+     0.1
+    ],
+    [
+     20.2,
+     0.5,
+     0
+    ],
+    [
+     23.2,
+     0.2,
+     0
+    ]
    ]
   }
  },
@@ -913,7 +1000,7 @@
   {
    "tipo": "tom",
    "de": 0,
-   "ate": 35.1,
+   "ate": 35.7,
    "rgb": [
     0.82,
     0.86,
@@ -979,5 +1066,42 @@
     0.8
    ]
   ]
- }
+ },
+ "tabuas": [
+  [
+   0.92,
+   0.06,
+   0.02
+  ],
+  [
+   1.12,
+   -0.08,
+   -0.03
+  ],
+  [
+   1.33,
+   0.05,
+   0.01
+  ],
+  [
+   1.55,
+   -0.06,
+   -0.02
+  ],
+  [
+   1.76,
+   0.04,
+   0.02
+  ]
+ ],
+ "forno": [
+  6.0,
+  0.7,
+  1.5
+ ],
+ "chamaVela": [
+  1.75,
+  0.13,
+  0.35
+ ]
 }
