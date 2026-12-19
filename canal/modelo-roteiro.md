@@ -59,6 +59,7 @@ tomadas: aguardando
 
 ## Como preencher
 - Uma ficha `### T<n>` por fala, na ordem (`T0` = 1ª fala).
+- Falas na escada didática fácil → médio → extra, com ponte em cada troca e termo explicado na 1ª vez (`canal/processo/17-roteiro-profissional.md` seção 2b). O título da ficha diz o degrau.
 - ID entre crases, como no catálogo. Fora dele e achado no jogo: `jogo:<nome>`. Falta no jogo: `perguntar: <o que falta>`.
 - Campo sem coisa nenhuma: `nenhum: <motivo>`, `vazia: <motivo>`, `sem ação: <motivo>`, `sem modal: <motivo>`. Nunca em branco.
 

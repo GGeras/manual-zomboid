@@ -13,7 +13,7 @@ com as regras de take (`canal/qualidade-de-take.md`). Não repete regra: aponta 
 |---|---|---|
 | Abertura | marca, 2 s | `aberturaFogueira` (seção 3). Sem susto |
 | Gancho | surpresa ou perda concreta | 1 frase, com o número na tela na mesma hora. Nada de lista |
-| Base | como o sistema funciona | 1 ideia por frase; termo do jogo explicado na 1ª vez |
+| Base | como o sistema funciona | escada fácil → médio (seção 2b); 1 ideia por frase; termo do jogo explicado na 1ª vez |
 | Virada | o detalhe que quase ninguém sabe | é a frase que a pessoa repete para o amigo: vira o texto da capa |
 | Exemplo | o personagem faz | a ação-assinatura do vídeo (`acao:`), objeto 3D do catálogo e as variações do nicho (`variacoes:`) |
 | Regra prática | o que fazer | 1 frase, no imperativo |
@@ -32,6 +32,22 @@ O EP49 saiu do rascunho v4 com 6 falas (~20 s), câmera fixa, uma modal e pose p
 8. **Objetos do nicho em volta da ação:** 4 ou mais, em escala real (EP49: caixa de anzóis, isca, peixes do jogo, barril de chuva, lampião).
 
 Duração continua consequência do conteúdo, nunca meta (`regras-conteudo-redes.md` seção 2). Com a receita, o v1 costuma dar 60 a 80 s; v1 abaixo de 45 s = conferir se faltou bloco.
+
+## 2b. Escada didática: fácil → médio → extra (Bruno, 19/12, lição do EP56)
+O público é **quem não sabe** o sistema. No EP56 v3 as falas pulavam de assunto em frases telegráficas ("Sem composteira? Carpintaria três, tábua e prego: você faz."): só quem já joga entendia. Vale para todo roteiro de dicas, desde o v1:
+
+1. **Três degraus, nessa ordem**, cada um com 2 a 4 falas (são os blocos da seção 2a):
+   - **Fácil:** o básico. O que é a coisa, onde fica, o erro comum de quem começa.
+   - **Médio:** como funciona e como usar, nos passos na ordem em que o jogador faz.
+   - **Extra:** o detalhe que quase ninguém sabe (a virada), a exceção e para que serve.
+2. **Ponte em cada troca:** o degrau abre com uma frase que anuncia ("Primeiro, o básico", "Agora, como usar", "Agora, o detalhe do começo"). Dentro do degrau, conector entre as falas (então, também, já, mas, e se). Cada fala responde à pergunta que a anterior deixou; nunca troca de assunto sem ponte.
+3. **Termo do jogo explicado na 1ª vez**, em palavras simples: o que é e para que serve ("composteira: uma caixa de madeira que transforma comida podre em composto, o adubo da horta"). Só com o que está em `info-validada/`.
+4. **Frase completa, com sujeito e verbo.** Nada de telegráfico, lista falada ou pergunta que o próprio vídeo responde em 2 palavras.
+5. **Gancho promete, fecho resume:** o gancho diz que o detalhe vem ("que eu conto no fim"); o fecho abre com "Resumindo:" e repete a regra prática.
+6. **Duração:** a explicação vem antes do tempo. Passou de ~75 s? Corta uma dica (vai para "Ideias para outros vídeos"), nunca a explicação de outra.
+7. **Teste antes de entregar:** ler as falas como quem nunca jogou. Se alguém precisaria perguntar "o que é isso?" ou "por que isso agora?", falta explicação ou ponte.
+
+No roteiro, a seção de voz marca o degrau de cada fala e o `roteiro` do ElevenLabs tem um parágrafo por degrau; `pausas` ~1,2 s entre degraus e ~0,8 s dentro.
 
 ## 3. Abertura nova: `aberturaFogueira`, "Noite na mata" (abertura padrão desde 14/12, decisão do Bruno)
 - **Ideia:** no apocalipse, quem lê o manual passa a noite vivo. 2 s, só ambientação: ninguém age.

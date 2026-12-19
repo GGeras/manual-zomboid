@@ -2,7 +2,7 @@
 ep: 56
 tema: Comida podre: composteira e minhoca
 responsavel: bruno
-status: aprovado
+status: validado
 nicho: Horta e plantio
 build: B42.22
 fatos: [comp-minhoca, cocho-podre, fome-cozida-velha-queimada, fome-podre-chance, cozinha-podre-rende, comp-podre, comp-tempo, comp-retirar, comp-planta, adubo-dose, comp-receita, pesca-minhoca, arm-isca-certa]
@@ -13,7 +13,7 @@ variacoes: objeto.tomato_groundrotten, objeto.potato_groundrotten, objeto.cabbag
 tomadas: aprovadas 18/12 (Bruno)
 ---
 
-# EP56 — Podre vira minhoca · ROTEIRO v2
+# EP56 — Podre vira minhoca · ROTEIRO v4 (falas didáticas)
 
 Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`. Nada foi montado nem renderizado: a tabela espera o seu ok.
 v1 (tomadas aprovadas em 17/12): `versoes/ep56-composta-minhoca-roteiro-v1.md`.
@@ -23,6 +23,25 @@ v1 (tomadas aprovadas em 17/12): `versoes/ep56-composta-minhoca-roteiro-v1.md`.
 **Regra prática:** estragou? Composteira, com duas minhocas dentro.
 
 **Ângulo:** o EP35 já disse que podre não entra no pote. Aqui o inédito é o que fazer com ele: composto e minhoca nova. O pote sai do vídeo.
+
+## v4 (19/12): falas na escada didática (Bruno)
+Cenas, roupa, luz e câmeras ficam como no final v3 (`versoes/ep56-composta-minhoca-roteiro-v3.md`). Só as falas mudam: o público é quem **não** sabe o sistema (`canal/processo/17-roteiro-profissional.md` seção 2b). Cada degrau abre com uma ponte, a composteira e o composto são explicados na 1ª vez, nenhuma frase telegráfica. Os fatos são os mesmos do cabeçalho.
+
+| tomada | degrau | fala v4 |
+|---|---|---|
+| T0 | gancho | Comida podre, no Zomboid, não é lixo: ela pode virar minhoca. Mas só com um detalhe, que eu conto no fim. |
+| T1 | fácil | Primeiro, o básico: o que não fazer. Dar pros animais não adianta: comida podre no cocho, eles não comem. |
+| T2 | fácil | Comer também é ruim: mata menos da metade da fome e pode te intoxicar. E cozinhar só dá com Culinária sete, e quase não rende. |
+| T3 | fácil | Então o lugar dela é a composteira: uma caixa de madeira que transforma comida podre em composto, o adubo da horta. Esterco também vale. Leva duas semanas. |
+| T4 | médio | Agora, como usar. Passadas as duas semanas, leve um saco vazio: cada saco tira dez por cento do composto. |
+| T5 | médio | Na horta, o composto faz a planta crescer mais rápido e não faz mal, mas vale uma vez por planta. Já o Fertilizante, se repetir na mesma planta, pode matar. |
+| T6 | médio | Ainda não tem composteira? Dá pra construir: Carpintaria três, martelo, quatro tábuas e quatro pregos. |
+| T7 | extra | Agora, o detalhe do começo. Ponha duas minhocas frescas dentro da composteira. Cada comida podre que vira composto cria uma minhoca nova, e as suas não são gastas. |
+| T8 | extra | Só tem uma exceção: no inverno, com a composteira ao ar livre, não nasce minhoca. |
+| T9 | extra | E pra que tanta minhoca? É isca: na vara de pesca, atrai mais tipos de peixe no começo, e também serve na armadilha de pássaro. |
+| T10 | fecho | Resumindo: estragou, vai pra composteira, com duas minhocas dentro. Manda pra quem joga comida fora. |
+
+O que saiu do v3 e por quê: "Sem composteira? Carpintaria três, tábua e prego: você faz." (telegráfica, sem martelo e sem quantidade) → receita inteira; "cada podre cria mais uma" → explica o que fazer (pôr 2 minhocas) e o que acontece; "Minhoca é isca: na vara e na armadilha" → diz por que juntar minhoca. Duração esperada: ~70 a 75 s com as pausas (antes 57 s). As tomadas se esticam pelos tempos da voz nova; a montagem não muda.
 
 ## Mudanças v2 (por quê)
 Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção dos 57 Shorts.
@@ -49,7 +68,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 ### T0 · gancho na composteira
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Comida podre não é lixo: faz nascer minhoca. Mas só com um detalhe. (v3) | contradição em 2 s e laço aberto até T9 |
+| fala | Comida podre, no Zomboid, não é lixo: ela pode virar minhoca. Mas só com um detalhe, que eu conto no fim. (v4, gancho) | contradição em 2 s e laço aberto até T9 |
 | lugar | canto 1: composteira `movel.carpentry_02_116`* aberta, horta atrás | o assunto no primeiro quadro |
 | luz | 7 h; sol baixo a leste; dourada; sombra longa; `clima.neblina` fina | manhã bonita e úmida |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -68,7 +87,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 ### T1 · o porco recusa
 | campo | decisão | motivo |
 |---|---|---|
-| fala | No cocho, o bicho não come. | primeira porta fechada |
+| fala | Primeiro, o básico: o que não fazer. Dar pros animais não adianta: comida podre no cocho, eles não comem. (v4, fácil) | primeira porta fechada |
 | lugar | canto 2: chiqueiro cercado, `movel.location_farm_accesories_01_29`* | onde se tenta aproveitar resto |
 | luz | 9 h; sol subindo; quente clara; sombra média | manhã avançando |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -87,7 +106,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 ### T2 · e se comer (v3: + panela)
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Comer mata pouca fome e pode intoxicar; panela pede Culinária sete. (v3) | o custo de arriscar |
+| fala | Comer também é ruim: mata menos da metade da fome e pode te intoxicar. E cozinhar só dá com Culinária sete, e quase não rende. (v4, fácil) | o custo de arriscar |
 | lugar | canto 3: degrau da varanda | pausa para comer |
 | luz | 12 h; sol alto; branca; sombra curta | almoço |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -125,7 +144,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 ### T3 · duas semanas
 | campo | decisão | motivo |
 |---|---|---|
-| fala | O lugar dele é a composteira: em duas semanas, vira composto. | metade da resposta; o detalhe segue aberto |
+| fala | Então o lugar dela é a composteira: uma caixa de madeira que transforma comida podre em composto, o adubo da horta. Esterco também vale. Leva duas semanas. (v4, fácil) | metade da resposta; o detalhe segue aberto |
 | lugar | canto 1: as duas composteiras (`movel.carpentry_02_116`* e `movel.camping_01_19`*) | volta ao assunto, agora de cima |
 | luz | o tempo corre: 3 amanheceres e entardeceres em 4 s; sombra gira; folhas caem | mostra o tempo passar (R3) |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -144,7 +163,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 ### T4 · tirar o composto
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Pra tirar o composto, leva um saco: cada saco tira dez por cento. | como colher |
+| fala | Agora, como usar. Passadas as duas semanas, leve um saco vazio: cada saco tira dez por cento do composto. (v4, médio) | como colher |
 | lugar | canto 1: composteira cheia | volta para colher |
 | luz | 10 h do dia seguinte; sol a leste; clara; sombra média | novo dia |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -182,7 +201,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 ### T5 · composto × fertilizante (v3)
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Composto não mata a planta; fertilizante repetido pode matar. (v3) | virada 1: o adubo de loja é o perigoso |
+| fala | Na horta, o composto faz a planta crescer mais rápido e não faz mal, mas vale uma vez por planta. Já o Fertilizante, se repetir na mesma planta, pode matar. (v4, médio) | virada 1: o adubo de loja é o perigoso |
 | lugar | horta: o canteiro da direita, ao lado do da T6 | mesma comparação |
 | luz | 11 h; sol quase alto; branca; sombra curta | mesma manhã |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -201,7 +220,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 ### T6 · montar a composteira
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Sem composteira? Carpintaria três, tábua e prego: você faz. (v3) | como conseguir |
+| fala | Ainda não tem composteira? Dá pra construir: Carpintaria três, martelo, quatro tábuas e quatro pregos. (v4, médio) | como conseguir |
 | lugar | canto 1: espaço ao lado, com o fantasma verde da construção | construir no lugar (R6) |
 | luz | 14 h; sol começando a oeste; clara quente; sombra média | continuidade: entre a horta (11 h) e a virada (15 h) |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -220,7 +239,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 ### T7 · as minhocas (virada)
 | campo | decisão | motivo |
 |---|---|---|
-| fala | O detalhe: com duas minhocas frescas dentro, cada podre cria mais uma. (v3) | virada 2: fecha o laço do gancho |
+| fala | Agora, o detalhe do começo. Ponha duas minhocas frescas dentro da composteira. Cada comida podre que vira composto cria uma minhoca nova, e as suas não são gastas. (v4, extra) | virada 2: fecha o laço do gancho |
 | lugar | canto 1: dentro da composteira recém-montada da T8 | ver o que acontece |
 | luz | 15 h; sol a oeste; quente; sombra média | mesma tarde |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -239,7 +258,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 ### T8 · menos no inverno
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Só não no inverno, se a composteira estiver ao ar livre. | a exceção |
+| fala | Só tem uma exceção: no inverno, com a composteira ao ar livre, não nasce minhoca. (v4, extra) | a exceção |
 | lugar | canto 1 coberto de neve | mesmo lugar, outra estação |
 | luz | 15 h de inverno; céu fechado; azulada e fria; sombra fraca; `clima.neve` caindo | o frio se vê |
 | roupa | a mesma roupa, com `jogo:Jumper_RoundNeck` por cima | frio |
@@ -258,7 +277,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 ### T9 · minhoca é isca
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Minhoca é isca: na vara e na armadilha de pássaro. (v3) | para que juntar minhoca |
+| fala | E pra que tanta minhoca? É isca: na vara de pesca, atrai mais tipos de peixe no começo, e também serve na armadilha de pássaro. (v4, extra) | para que juntar minhoca |
 | lugar | canto 4: açude no fim do terreno | pescar e armar |
 | luz | 17 h; sol baixo a oeste; laranja na água | a tomada mais bonita do vídeo |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -296,7 +315,7 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 ### T10 · regra + fecho (v3)
 | campo | decisão | motivo |
 |---|---|---|
-| fala | Estragou? Composteira com duas minhocas. Manda pra quem joga fora. (v3) | pergunta curta e envio |
+| fala | Resumindo: estragou, vai pra composteira, com duas minhocas dentro. Manda pra quem joga comida fora. (v4, fecho) | pergunta curta e envio |
 | lugar | quintal inteiro | despedida do lugar |
 | luz | 18 h 20; céu laranja e azul; lampião `objeto.lantern_hurricane` aceso na varanda | luz do entardecer com a fonte declarada |
 | roupa | `jogo:Dungarees`, `jogo:Shirt_Lumberjack`, `jogo:Hat_StrawHat` (cabelo de chapéu), `jogo:Gloves_LeatherGloves`, `jogo:Shoes_Wellies` | roupa de quem mexe na horta e no chiqueiro (R4) |
@@ -312,17 +331,17 @@ Base: `canal/analise-metricas-2026-12.md` (18/12) e os números de retenção do
 | modal | sem modal: a pergunta fica sozinha | nada disputa o envio |
 | fato | nenhum | pergunta, sem dado do jogo |
 
-## Voz (ElevenLabs)
+## Voz (ElevenLabs) · v4, um parágrafo por degrau (gancho · fácil · médio · extra · fecho)
 
-[curioso] Comida podre não é lixo: ela faz nascer minhoca. Mas só com um detalhe.
+[curioso] Comida podre, no Zomboid, não é lixo: ela pode virar minhoca. Mas só com um detalhe, que eu conto no fim.
 
-[sério] No cocho, o bicho não come. Comer? Mata menos da metade da fome e ainda pode intoxicar. Na panela só entra com Culinária sete, e quase não rende.
+[sério] Primeiro, o básico: o que não fazer. Dar pros animais não adianta: comida podre no cocho, eles não comem. Comer também é ruim: mata menos da metade da fome e pode te intoxicar. E cozinhar só dá com Culinária sete, e quase não rende. [confiante] Então o lugar dela é a composteira: uma caixa de madeira que transforma comida podre em composto, o adubo da horta. Esterco também vale. Leva duas semanas.
 
-[confiante] O lugar dele é a composteira: em duas semanas, vira composto. Pra tirar o composto, leva um saco: cada saco tira dez por cento. Na horta, composto vale uma vez por planta e não mata. Já fertilizante repetido pode matar. Não tem composteira? Com Carpintaria três, tábua e prego, você faz.
+Agora, como usar. Passadas as duas semanas, leve um saco vazio: cada saco tira dez por cento do composto. Na horta, o composto faz a planta crescer mais rápido e não faz mal, mas vale uma vez por planta. Já o Fertilizante, se repetir na mesma planta, pode matar. Ainda não tem composteira? Dá pra construir: Carpintaria três, martelo, quatro tábuas e quatro pregos.
 
-[animado] O detalhe: com duas minhocas frescas lá dentro, cada item compostado cria mais uma. Só não no inverno, se a composteira estiver ao ar livre. E minhoca é isca: serve na vara e na armadilha de pássaro.
+[animado] Agora, o detalhe do começo. Ponha duas minhocas frescas dentro da composteira. Cada comida podre que vira composto cria uma minhoca nova, e as suas não são gastas. Só tem uma exceção: no inverno, com a composteira ao ar livre, não nasce minhoca. E pra que tanta minhoca? É isca: na vara de pesca, atrai mais tipos de peixe no começo, e também serve na armadilha de pássaro.
 
-[confiante] Estragou? Composteira, com duas minhocas dentro. O que você faz com comida podre? Manda pra quem joga tudo fora.
+[confiante] Resumindo: estragou, vai pra composteira, com duas minhocas dentro. Manda pra quem joga comida fora.
 
 ## Cuidados
 - Falar "faz nascer minhoca" / "minhoca nova", nunca "o tomate se transforma": o item vira composto e a minhoca nasce junto.
