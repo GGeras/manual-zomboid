@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-20 · bruno (Claude) · EP59 final (1080×1920, 71,4 s, -16,2 LUFS) com a voz real do ElevenLabs e capa v5; release em rascunho ep59-final (vídeo, capa, instruções, legendas)
 - 2026-12-20 · bruno (Claude) · EP59 aprovado pelo Bruno para o final: capa v5 PACIÊNCIA centro ("CERCADO PEQUENO / 8× MAIS DEVAGAR", cena 59 em capa3d.js), status aprovado
 - 2026-12-20 · bruno (Claude) · EP59 revisão da prévia com a voz real: T2 sem parado vazio (olha o chão em "quadrados"), T4/T8 personagem no quadro, T7–T11 luz 15 min mais cedo (T10 escuro resolvido)
 - 2026-12-20 · bruno (Claude) · EP59 voz real do ElevenLabs sincronizada: pausas de cena, tempos aplicados (66,2 s), sons de ação conferidos, sem saltos; prévia com a voz real
