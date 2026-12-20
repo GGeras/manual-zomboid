@@ -24,7 +24,7 @@
       "animal_cow_vocal_idle_04",
       {
         "c": 0,
-        "dt": 0.6
+        "dt": 2.2
       },
       -18
     ],
@@ -53,20 +53,52 @@
       -20
     ],
     [
-      "player_pet_chicken_02",
+      "PZ_grassFoot_01",
       {
-        "c": 3,
-        "dt": 0.1
+        "c": 2,
+        "dt": 2.05
       },
-      -20
+      -21
     ],
     [
-      "animal_vocal_sheep_stressed_01",
+      "PZ_grassFoot_01",
       {
-        "c": 3,
-        "dt": 2.4
+        "c": 2,
+        "dt": 2.6
       },
-      -24
+      -21
+    ],
+    [
+      "PZ_grassFoot_01",
+      {
+        "c": 2,
+        "dt": 3.15
+      },
+      -21
+    ],
+    [
+      "PZ_grassFoot_01",
+      {
+        "c": 2,
+        "dt": 3.7
+      },
+      -21
+    ],
+    [
+      "PZ_grassFoot_01",
+      {
+        "c": 2,
+        "dt": 4.25
+      },
+      -21
+    ],
+    [
+      "PZ_grassFoot_01",
+      {
+        "c": 2,
+        "dt": 4.8
+      },
+      -21
     ],
     [
       "animal_cow_vocal_idle_04",
@@ -121,14 +153,6 @@
       }
     ],
     [
-      "player_farming_milk_animal_start_01",
-      {
-        "c": 9,
-        "dt": 0.9
-      },
-      -18
-    ],
-    [
       "PZ_grassFoot_01",
       {
         "c": 10,
@@ -145,11 +169,11 @@
       -20
     ],
     [
-      "ambientOutsideCricketsNight",
+      "ambientOutsideDayBirds",
       {
         "f": 11
       },
-      -26,
+      -29,
       {
         "fin": 1,
         "fout": 1

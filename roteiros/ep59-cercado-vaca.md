@@ -479,3 +479,20 @@ Revisão da prévia com a voz real (20/12): T2 parado, vira de frente e olha o c
 Final pedido e aprovado pelo Bruno em 20/12 ("Ao final gere a versão final com capa e txt e suba para uma release"): status aprovado. Capa v5 no grupo PACIÊNCIA (centro): "CERCADO PEQUENO / 8× MAIS DEVAGAR", carinho na vaca Holstein do jogo com o bezerro; ícones Fita Métrica e Bezerro, chip VACA 80.
 
 Correção 20/12 (Bruno): voz refeita com corte só em silêncio real (`ferramentas/voz_pausas.py`, R33; antes duas falas cortadas no meio), 65,1 s; T5 carinho na cabeça da vaca como na capa; vista do alto da T7 com chão enfeitado até a borda e câmera mais baixa; T9 câmera nos leitões em "o leite da porca".
+
+## Portões e revisores 20/12 (Bruno: "acabe com os erros repetidos")
+- O portão automático (`ferramentas/revisar.py 59`) achou no final v2: a cabeça encostando no título (T8 aos 45,7 s; T10 de 56 a 62 s) e, ao subir o quadro, o bezerro embaixo da modal (T10). Corrigido o enquadramento; a regressão confirmou que só a T8 e a T10 mudaram.
+- 3 revisores independentes (`.claude/agents/revisor-*.md`), corrigido:
+  - T8: carinho com a mão no dorso da porca (`s_petpig_small`, porca 16 cm mais perto) e sem a gestação na modal (não está na fala);
+  - T9: ele mais perto da porca;
+  - T10: o bezerro no trilho da mãe;
+  - T11: sem o lampião no chão e a câmera sobe desde 45%;
+  - sons sem causa tirados (carinho na galinha, ovelha estressada, ordenha na porca, grilos de dia → pássaros), mugido quando a vaca aparece, passos até ele parar (T2);
+  - T3: o chip "40" entra só em "quarenta";
+  - T2: a frase "O CERCADO É MEDIDO EM QUADRADOS" (sem "ladrilho").
+- Fracos (ficam, à espera de mapa ou cena nova):
+  - T10 de costas: a rota pela porteira sobe na tela;
+  - bichos do mapa nas bordas e embaixo do título nas vistas abertas;
+  - plantas do mapa atravessando os bichos;
+  - T1 com uma pilha só de carne;
+  - T0: a vista do alto mostra mais o chiqueiro que a vaca.

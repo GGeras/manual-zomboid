@@ -60,11 +60,11 @@ window.EP = {
     tira(1, b(1, { n: CARNE, titulo: 'NO ABATE', cor: R, at: ini(1) }, [{ cel: [
       { n: VACA, lab: 'VACA', val: 'MENOR', cor: A, at: na(1, 'menor') }, { s: '→', at: na(1, 'rende') },
       { n: CARNE, lab: 'CARNE', val: 'MENOS', cor: R, borda: R, at: na(1, 'menos carne') }] }]));
-    // T2 o termo: quadrado = ladrilho
-    tira(2, b(2, { n: TRENA, titulo: 'COMO O JOGO MEDE', cor: A, at: ini(2) }, [{ frase: '1 QUADRADO = 1 LADRILHO', cor: A, at: na(2, 'quadrados') },
+    // T2 o termo: o jogo mede em quadrados (20/12, revisor: "ladrilho" não está no nomes-ptbr nem na fala)
+    tira(2, b(2, { n: TRENA, titulo: 'COMO O JOGO MEDE', cor: A, at: ini(2) }, [{ frase: 'O CERCADO É MEDIDO EM QUADRADOS', cor: A, at: na(2, 'quadrados') },
       { frase: 'CADA BICHO TEM UM MÍNIMO', cor: B, at: na(2, 'mínimo') }]));
     // T3 os quatro de 40, um por palavra
-    tira(3, b(3, { n: TRENA, titulo: 'MÍNIMO DO CERCADO', cor: V, tag: '40', at: ini(3) }, [{ cel: [
+    tira(3, b(3, { n: TRENA, titulo: 'MÍNIMO DO CERCADO', cor: V, at: ini(3) }, [{ cel: [
       { n: GALINHA, lab: 'GALINHA', at: na(3, 'Galinha') }, { n: PERUA, lab: 'PERUA', at: na(3, 'perua') },
       { n: OVELHA, lab: 'OVELHA', at: na(3, 'ovelha') }, { n: PORCA, lab: 'PORCA', at: na(3, 'porca') }] },
       { frase: '40 QUADRADOS', cor: V, at: na(3, 'quarenta') }]));
@@ -81,11 +81,10 @@ window.EP = {
     b(7, { n: VACA, titulo: 'MÍNIMO DO CERCADO', cor: R, tag: 'O DOBRO', at: ini(7) }, [{ cel: [
       { n: VACA, lab: 'VACA', val: '80', cor: R, borda: R, at: na(7, 'oitenta') }, { s: '×', at: na(7, 'O dobro') },
       { n: GALINHA, lab: 'O RESTO', val: '40', cor: B, at: na(7, 'O dobro') + 4 }] }]);
-    // T8 porca: 5 a 10 leitões; gestação 120 + 7 dias (antiga T9) na linha de baixo
+    // T8 porca: 5 a 10 leitões por cria (só o que a fala diz)
     tira(8, b(8, { n: PORCA, titulo: 'PORCA', cor: V, at: ini(8) }, [{ cel: [
       { n: PORCA, lab: 'POR CRIA', val: '1', at: na(8, 'porca') }, { s: '→', at: na(8, 'cinco') },
-      { n: LEITAO, lab: 'LEITÕES', val: '5 A 10', cor: V, borda: V, at: na(8, 'cinco') }] },
-      { barra: [[120, A, '120 DIAS'], [14, V, '+7']], rot: 'GESTAÇÃO', n: RELOGIO, at: na(8, 'por cria') }]));
+      { n: LEITAO, lab: 'LEITÕES', val: '5 A 10', cor: V, borda: V, at: na(8, 'cinco') }] }]));   // 20/12 (revisor fala × tela): a gestação (120 dias) não é dita na fala → saiu
     // T9 ordenha: vaca e ovelha sim, porca não
     tira(9, b(9, { n: LEITE, titulo: 'ORDENHAR', cor: A, at: ini(9) }, [{ cel: [
       { n: PORCA, lab: 'PORCA', val: Q.NAO, cor: R, borda: R, at: na(9, 'Leite de porca') },

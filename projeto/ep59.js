@@ -12,7 +12,7 @@ const { clamp, lerp, face } = U, sm = t => { t = clamp(t); return t * t * (3 - 2
 
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
 await prepararAbertura(); window.EP.abertura = aberturaFogueira;
-window.__TILES.push(PZ.addClips('s_walk', 's_lootlow', 's_lootmid', 's_lookdown', 's_petcow', 's_petpig', 's_squat_in', 's_squatloop', 's_squat_out',
+window.__TILES.push(PZ.addClips('s_walk', 's_lootlow', 's_lootmid', 's_lookdown', 's_petcow', 's_petpig', 's_petpig_small', 's_squat_in', 's_squatloop', 's_squat_out',
   's_emoteshrug', 's_emoteundecided', 's_emoteyes', 's_emoteno', 's_emotewavehi'));
 
 // ---------- a fazenda do mapa ----------
@@ -300,15 +300,15 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(14.9); chiqueiro(f, false, { semPorca: true, semLeitoes: true }); cercadoVacas(f);
     // autorrevisão 18/12: a porca ao alcance da mão (o carinho era no ar, a 1,45 m) e os leitões parados junto dela, acima da modal
     // (andavam em círculo no lugar, atrás da modal)
-    const p = P(24.25, 38.3), pc = { x: p.x + .78, z: p.z }; poe(PORCA, pc, 0, 'pig_pet', f);   // o flanco esquerdo voltado para ele; de 3/4 para a câmera
+    const p = P(24.25, 38.3), pc = { x: p.x + .62, z: p.z }; poe(PORCA, pc, 0, 'pig_pet', f);   // o flanco esquerdo voltado para ele; de 3/4 para a câmera
     [[P(25.5, 37.5), LADO2, 'piglet_idle'], [P(25.95, 37.95), LADO, 'piglet_eat'], [P(26.05, 37.25), LADO2, 'piglet_idle']].forEach(([q, ry, cl], k) => poe(LT[k], q, ry, cl, f + k * 7));
     const POE = Math.round(len * .38), ry0 = Math.PI, ry1 = face(p.x, p.z, pc.x, pc.z);
     // R30 (20/12, mega revisão): o "pegar baixo" corria em laço e era cortado agachado (salto de 49 cm ao levantar) → toca uma vez e TERMINA em pé
     // no quadro POE (com a fala curta, a tomada já começa com ele abaixado no cocho); o feno sai da mão no fundo do gesto
     const nL = PZ.clipLen('s_lootlow') || 74, fL = Math.max(0, nL - 1 - (POE - lf) * .8);
     if (lf < POE) ele(p, ry0, 's_lootlow', fL, { feno: fL < nL * .5, loop: false });
-    else ele(p, gira(ry0, ry1, POE, lf), lf < POE + 10 ? 's_idle' : 's_petpig', lf < POE + 10 ? f * .8 : (lf - POE - 10) * .8, { mix: lf < POE + 8 ? ['s_lootlow', nL - 1, false, 1 - sm((lf - POE) / 8), 0] : lf < POE + 18 && lf >= POE + 10 ? ['s_idle', f * .8, true, 1 - sm((lf - POE - 10) / 8), 0] : undefined });
-    const al0 = entre(p, P(25.9, 37.6), .4), al = { x: al0.x - .3, z: al0.z - .3 }; voo(c, lf, [[0, al, 5.8, 1], [len, al, 5.4, 1]]); },   // 20/12 (portão R19: cabeça encostava no título ao levantar, 45,7 s): quadro sobe 0,3 m   // 20/12 (voz real): ele em pé saía pela borda esquerda
+    else ele(p, gira(ry0, ry1, POE, lf), lf < POE + 10 ? 's_idle' : 's_petpig_small', lf < POE + 10 ? f * .8 : (lf - POE - 10) * .8, { mix: lf < POE + 8 ? ['s_lootlow', nL - 1, false, 1 - sm((lf - POE) / 8), 0] : lf < POE + 18 && lf >= POE + 10 ? ['s_idle', f * .8, true, 1 - sm((lf - POE - 10) / 8), 0] : undefined });
+    const al0 = entre(p, P(25.9, 37.6), .4), al = { x: al0.x - .18, z: al0.z - .18 }; voo(c, lf, [[0, al, 5.8, 1], [len, al, 5.4, 1]]); },   // 20/12 (portão R19: cabeça encostava no título ao levantar, 45,7 s): quadro sobe 0,3 m   // 20/12 (voz real): ele em pé saía pela borda esquerda
   // T9 (era T11) ordenha: leitões mamando na porca deitada; ele abaixa com o balde, desiste e diz "não" de frente; o balde fica no chão
   (lf, f, len, c) => { const w = x => na(9, x, len); hora(14.95); chiqueiro(f, false, { semPorca: true, semLeitoes: true }); cercadoVacas(f);
     // autorrevisão 18/12: os leitões não liam como mamando (em fila na frente da porca, longe, no canto do quadro) → porca deitada de 3/4 (eixo em z),
@@ -317,7 +317,7 @@ const TOMADAS = [
     // 19/12 (Bruno: "virada para o lado errado amamentando"): os leitões ficavam de costas para ela (face() é a convenção do personagem; o bicho anda para +z
     // com giro 0) e no lombo dela → do lado da barriga (+x, com a porca girada), de frente para ela, a cabeça no úbere
     [-.36, -.08, .2].forEach((t, k) => { const q = { x: pc.x + .4, z: pc.z + t }; poe(LT[k], q, Math.atan2(pc.x - q.x, 0), 'piglet_feed', f + k * 13); });
-    const p = { x: pc.x + .95, z: pc.z - 1.25 }, ry = face(p.x, p.z, pc.x + .3, pc.z - .2), nao = Math.max(36, w('Não') - 3);
+    const p = { x: pc.x + .85, z: pc.z - .95 }, ry = face(p.x, p.z, pc.x + .3, pc.z - .2), nao = Math.max(36, w('Não') - 3);
     // R30 (20/12, mega revisão): no "Não" ele saía agachado direto para em pé (salto de 48 cm) → o "pegar baixo" termina em pé no "Não"
     // (a tomada começa com ele já abaixado com o balde); o balde fica no chão no fundo do gesto; o "não" entra depois da mistura
     const nL = PZ.clipLen('s_lootlow') || 74, fL = Math.max(0, nL - 1 - (nao - lf) * .8), solta = fL >= nL * .5;
@@ -337,7 +337,7 @@ const TOMADAS = [
     // o bezerro atrás da mãe, ele na frente; cada um para no seu ponto (a vaca não encosta nele, o bezerro não entra na vaca)
     const R = (...l) => l.map(([i, j]) => [P(i, j).x, P(i, j).z]), BASE = [[14, 37.6], [14, 32.8]];
     // R30 (20/12): rumo suave nas quinas (rotaS) e o andar sai por mistura na chegada (saltos de 22 e 29 cm)
-    const RQ = R(...BASE, [11.2, 28.6], [9.2, 28.9]), q = rotaS(RQ, lf / 30 + 2.8, VEL.s_walk), v = rotaS(R(...BASE, [11.8, 29.5]), lf / 30 + .9, VEL.s_walk), b = rotaS(R(...BASE, [13.2, 31.2]), lf / 30, VEL.s_walk);
+    const RQ = R(...BASE, [11.2, 28.6], [9.2, 28.9]), q = rotaS(RQ, lf / 30 + 2.8, VEL.s_walk), v = rotaS(R(...BASE, [11.8, 29.5]), lf / 30 + .9, VEL.s_walk), b = rotaS(R(...BASE, [12.6, 30.7]), lf / 30, VEL.s_walk);   // 20/12 (revisor: o bezerro andava na linha da cerca) → no trilho da mãe, atrás dela
     const tq = chega(RQ) - 2.8 * 30;   // 20/12 (portão 1: de costas no fim, brilho 44): chegando, ele se vira para a câmera para dar a regra
     if (!q.fim) ele(q, q.ry, 's_walk', lf); else atua(lf, f, q, gira(q.ry, CAMV, tq, lf), [], { mix: parou(lf, tq) });
     poe(INV, v, v.ry, v.fim ? 'cow_idle' : 'cow_walk', lf * 1.0); poe(INVB, b, b.ry, b.fim ? 'calf_idle' : 'calf_walk', lf);
@@ -347,9 +347,9 @@ const TOMADAS = [
     [[VACA, P(6, 23.4), LADO], [HOL, P(9.4, 24.2), LADO2], [SIM, P(12.6, 27.2), LADO], [TOURO, P(6.8, 28.6), LADO2], [INV, P(13.8, 25.4), LADO], [HOL2, P(4.4, 26.8), LADO]].forEach(([g, p, ry], k) => {
       const n = PZ.clipLen('cow_sitin') || 40, t = lf - k * 6; if (t < n) poe(g, p, ry, t < 0 ? 'cow_idle' : 'cow_sitin', Math.max(0, t), t < 0); else poe(g, p, ry, 'cow_sit', f + k * 7); });
     mama(BEZ, P(9.4, 24.2), LADO, f); poe(BEZ2, P(7.6, 22.5), Math.PI, 'calf_eat', f + 31); poe(BEZ3, P(5.2, 24.6), LADO2, 'calf_idle', f + 47); poe(INVB, P(14.6, 24.8), LADO, 'calf_idle', f + 9);
-    LAMP.visible = true; LAMP.position.set(P(17.75, 27.7).x, 0, P(17.75, 27.7).z); LUZ.lampiao(LAMP, 19.6); LUZ.PL.intensity = Math.min(LUZ.PL.intensity, 3.2); LUZ.PL.position.y = .9;   // o lampião já aceso (fonte declarada no roteiro); R22: suave e mais alto
+    // 20/12 (revisores independentes): o lampião aceso de dia ficava no chão, no meio do caminho, sem motivo (às 15 h 30 o sol ilumina) → sai
     const p = P(18.6, 27.4); atua(lf, f, p, CAMV, [[cabe(w('Manda') - 4, 's_emotewavehi', len), 's_emotewavehi']]);
-    voo(c, lf, [[0, p, 6.6, 1], [len * .6, p, 6.4, 1], [len, entre(p, P(12, 27), .5), 16]]); },   // sobe sem jogar o personagem para fora do quadro (autorrevisão 18/12)
+    voo(c, lf, [[0, p, 6.6, 1], [len * .45, p, 6.4, 1], [len, entre(p, P(12, 27), .5), 18]]); },   // 20/12 (revisor, R11: aos 85% ainda não subia) → sobe desde 45% da tomada   // sobe sem jogar o personagem para fora do quadro (autorrevisão 18/12)
 ];
 run(TOMADAS.map((fn, k) => (lf, f, len, c) => { neblina(0, 0); if (!FENO || !CARNE.length) return; lugar(SB.C.G); SB.atualizar(f); limpa(); if (CACH) { CACH.position.copy([0, 2, 4].includes(k) ? CACH1 : CACH0); if ([0, 2, 4].includes(k)) CACH.position.y = CACH0.y; } fn(lf, f, len, c);
   if (k === 1) SB.C.G.visible = false; apoia(); LUZ.sol(); }));   // R13: o sol na direção da hora depois da câmera (o setCam o punha fixo)
