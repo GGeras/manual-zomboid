@@ -34,7 +34,9 @@ const TEXT = '.t1,.t2,.chip,.panel,.bartag,.stamp,.big,.pct,.mtag,.pzitem,.ins,.
 
 const browser = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: process.env.PZ_GPU ? ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] : ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
-const errs = []; page.on('pageerror', e => errs.push(String(e)));
+const errs = [], cons = new Set(); page.on('pageerror', e => errs.push(String(e)));
+// portões (20/12): os avisos do console das regras de luz e cerca (cenarios.js) também entram no relatório (antes se perdiam)
+page.on('console', m => { const x = m.text(); if (/^(LUZ|CERCA)\b/.test(x)) cons.add(x.slice(0, 160)); });
 await page.goto(pathToFileURL(path.resolve(`ep${ep}.html`)).href);
 await page.waitForFunction(() => typeof window.__seek === 'function' && typeof window.__probe === 'function', null, { timeout: 60000 });
 await page.evaluate(async () => { if (window.__ready) await window.__ready; await document.fonts.ready; });
@@ -69,6 +71,8 @@ for (let t = 0; t < dur; t += STEP) {
         const small = Math.min((A.b[2] - A.b[0]) * (A.b[3] - A.b[1]), (B.b[2] - B.b[0]) * (B.b[3] - B.b[1]));
         if (ix > 0 && iy > 0 && ix * iy > small * .12) res.over.push(A.txt + ' × ' + B.txt); } }
     res.p = window.__probe();
+    // portões (20/12, R19 voltou 9 vezes): caixas dos títulos, para a cabeça do personagem nunca ficar atrás deles
+    res.tit = [...document.querySelectorAll('.t1,.t2')].filter(vis).map(e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }).filter(b => b[2] - b[0] > 20);
     // regra da revisão 2026-11-20: modal nunca cobre o personagem (2 dos 3 pontos do corpo dentro de uma caixa de texto/tela simulada)
     res.cover = []; const S = res.p && res.p.S;
     if (S) { const pts = S.scr.map(([x, y]) => [x * 1080, y * 1920]);
@@ -76,6 +80,14 @@ for (let t = 0; t < dur; t += STEP) {
       [...document.querySelectorAll('.ui,.aw,.tw,.chip,.pzitem,.mb,.moodle,.stamp,.big,.ins,.panel,[id^="mk"]')].filter(vis).forEach(e => { const b = e.getBoundingClientRect(); if (b.width > 1000 && b.height > 1500) return;
         if (!parado(e)) return; const den = ([x, y]) => x > b.left && x < b.right && y > b.top && y < b.bottom;
         const n = pts.slice(0, 3).filter(den).length; if (n >= 2 || (pts[3] && den(pts[3]))) res.cover.push((e.innerText || e.className).trim().slice(0, 28)); }); }   // 2 pontos do corpo OU o topo da cabeça
+    // portões (20/12): bicho em destaque (≥ 7% da altura do quadro) coberto pela modal ou cortado na borda — o erro que mais voltou (≥ 12 vezes, EP56–59)
+    res.bcover = []; res.bcorte = [];
+    ((res.p && res.p.B) || []).filter(b => b.dentro > .3 && b.box[3] - b.box[1] >= .07).forEach(bi => { const [x0, y0, x1, y1] = [bi.box[0] * 1080, bi.box[1] * 1920, bi.box[2] * 1080, bi.box[3] * 1920], A = (x1 - x0) * (y1 - y0);
+      const alvo = bi.d <= 3;   // assunto = bicho a até 3 m do personagem (alvo da ação); rebanho de fundo só reprova se a modal o tapar mais da metade
+      if (bi.dentro < .85 && alvo) res.bcorte.push(bi.n + ' (' + Math.round(bi.dentro * 100) + '% dentro, a ' + bi.d + ' m dele)');
+      [...document.querySelectorAll('.ui,.aw,.tw,.chip,.pzitem,.mb,.moodle,.stamp,.big,.ins,.panel,[id^="mk"],.t1,.t2')].filter(vis).forEach(e => { const b = e.getBoundingClientRect(); if (b.width > 1000 && b.height > 1500 || !parado(e)) return;
+        const ix = Math.max(0, Math.min(x1, b.right) - Math.max(x0, b.left)), iy = Math.max(0, Math.min(y1, b.bottom) - Math.max(y0, b.top));
+        if (ix * iy > A * (alvo ? .35 : .6)) res.bcover.push(bi.n + ' × ' + (e.innerText || e.className).trim().slice(0, 24)); }); });
     // regra da revisão 2026-11-20 (EP14/15): texto NUNCA vaza da caixa; rótulo de item/cartão/chip sem quebra de linha (padroniza o tamanho)
     res.leak = []; res.wrap = []; const BOX = '.pzitem,.chip,.card,.ui,.aw,.tw,.hp,.pt,.stamp,.bm,.ex,.bt,.slot,.mtag';
     const tw = document.createTreeWalker(document.getElementById('main') || document.body, NodeFilter.SHOW_TEXT);
@@ -102,6 +114,7 @@ for (let t = 0; t < dur; t += STEP) {
     return res;
   }, { TEXT, IMPORTANT, SAFE, MARGEM, BOXES });
   r.over.forEach(m => add(t, 'TEXTO SOBREPOSTO: ' + m));
+  if (t > ABRE) { [...new Set(r.bcover)].forEach(m => add(t, 'MODAL/TÍTULO COBRINDO BICHO: ' + m)); [...new Set(r.bcorte)].forEach(m => add(t, 'BICHO DA AÇÃO CORTADO NA BORDA: ' + m)); }
   r.wide.forEach(m => add(t, 'TEXTO ESTOURA A TELA: ' + m));
   r.safe.forEach(m => add(t, 'ÁREA DOS BOTÕES DO APP: ' + m));
   [...new Set(r.leak)].forEach(m => add(t, 'TEXTO VAZANDO DA CAIXA: ' + m));
@@ -123,7 +136,13 @@ for (let t = 0; t < dur; t += STEP) {
       else if (p.piso > .03) add(t, 'PERSONAGEM FLUTUANDO (' + Math.round(p.piso * 100) + ' cm acima da superfície — regra 4.7)');
       if (p.assento != null && Math.abs(p.assento) > .04) add(t, 'NÁDEGA FORA DO ASSENTO (' + (p.assento > 0 ? Math.round(p.assento * 100) + ' cm acima' : Math.round(-p.assento * 100) + ' cm dentro') + ' — regra 4.7)'); }
     else if (p.feet != null && p.feet + p.y < -.05) add(t, 'PERSONAGEM AFUNDANDO NO CHÃO (pés ' + (p.feet + p.y).toFixed(2) + ' abaixo do piso)');   // medida absoluta: o que o espectador vê
-    [...new Set(r.cover)].forEach(m => add(t, 'MODAL COBRINDO O PERSONAGEM: ' + m)); }
+    [...new Set(r.cover)].forEach(m => add(t, 'MODAL COBRINDO O PERSONAGEM: ' + m));
+    // portões (20/12): corpo inteiro (topo da cabeça, mãos, pés) dentro do quadro; cabeça fora da caixa do título; tamanho mínimo legível
+    if (p.box) { const [x0, y0, x1, y1] = p.box, cx = (x0 + x1) / 2;
+      if (cx > 0 && cx < 1 && (x0 < -.005 || x1 > 1.005 || y0 < -.005 || y1 > 1.005)) add(t, 'PERSONAGEM CORTADO NA BORDA (' + [x0 < -.005 && 'esquerda', x1 > 1.005 && 'direita', y0 < -.005 && 'topo', y1 > 1.005 && 'base'].filter(Boolean).join(', ') + ')');
+      const hx = p.scr[3][0] * 1080, hy = Math.max(0, y0) * 1920;
+      if ((r.tit || []).some(b => hx > b[0] - 10 && hx < b[2] + 10 && hy < b[3] + 6 && p.scr[3][1] * 1920 > b[1] - 6)) add(t, 'CABEÇA ATRÁS DO TÍTULO (R19)');
+      if (y1 - y0 < .06) add(t, 'PERSONAGEM PEQUENO DEMAIS (' + Math.round((y1 - y0) * 100) + '% da altura do quadro)'); } }
   // qualidade-de-take 2: objeto apoiado na superfície (nem dentro do piso/móvel, nem no ar). Tolerância: 2 cm para dentro, 3 cm para cima.
   if (t >= ABRE) { const nowO = new Set(); (r.p && r.p.O || []).forEach(o => { const key = o.n + '@' + o.pos.join(','); nowO.add(key); if (!prevO.has(key) || vistoO.has(key)) return;
       const cm = Math.round(Math.abs(o.d) * 100), onde = o.em === 'piso' ? 'no piso' : 'no móvel ' + o.em; let msg = null;
@@ -137,7 +156,8 @@ for (let t = 0; t < dur; t += STEP) {
       if (fresh || !camRef) camRef = { c: [c[0], c[1]], alt }; } }
   if (fresh) lastNew = t; else if (t - lastNew > 3.2 && t > 2) { add(t, 'NADA NOVO NA TELA há mais de 3 s (ritmo)'); lastNew = t; }
 }
-if (errs.length) lines.unshift('ERROS NA PÁGINA:', ...errs.map(e => '  ' + e), '');
+[...new Set(errs)].forEach(e => add(0, 'ERRO NA PÁGINA: ' + e.slice(0, 200)));   // 20/12: antes usava `lines` antes de existir e a inspeção caía
+cons.forEach(m => add(0, 'CONSOLE: ' + m));
 
 // folha de conferência: quadros seguidos (sem HUD) em volta de cada som do jogo (cada som = uma ação)
 const OFF = await page.evaluate(() => window.EP.OFF ?? 0.3), cfg = fs.readFileSync(`ep${ep}.cfg.js`, 'utf8');   // OFF do episódio, como no ep-core (era 1,3 fixo: com a abertura de 2 s a medida de luz caía 0,7 s antes, às vezes na cena anterior)
@@ -173,7 +193,13 @@ for (const a of acts) { const row = []; for (const d of [-.3, -.13, 0, .1, .23, 
         if (m.mean > hi) add(tl, `LUZ CLARA DEMAIS para ${amb}: brilho ${m.mean | 0} (máx ${hi}) — ${tag}`);
         if (m.p95 - m.p5 < ct) add(tl, `LUZ CHAPADA (sem fonte de luz/contraste): ${(m.p95 - m.p5) | 0} (mín ${ct}) — ${tag}`); }
       if (m.clip > .03) add(tl, `LUZ ESTOURADA: ${(m.clip * 100).toFixed(1)}% branco puro — ${tag}`);
-      if (m.cy != null && m.cy < 45) add(tl, `PERSONAGEM ESCURO DEMAIS (brilho ${m.cy | 0}, mín 45) — ${tag}`); } }
+      if (m.cy != null && m.cy < 45) add(tl, `PERSONAGEM ESCURO DEMAIS (brilho ${m.cy | 0}, mín 45) — ${tag}`);
+      if (m.cy != null && m.cy >= 45 && m.cy < m.mean * .75) add(tl, `PERSONAGEM MAIS ESCURO QUE O FUNDO (${m.cy | 0} × ${m.mean | 0}) — ${tag}`);
+      // portões (20/12): vazio preto além do mapa, chão liso (R11/R23: EP59 38 s tinha liso 0,20; depois do enfeite, 0) e bicho cortado na borda
+      const qd = await page.evaluate(() => window.__quadro ? window.__quadro() : null);
+      if (qd && tl > ABRE) { if (qd.vazio > .03) add(tl, `VAZIO PRETO NO QUADRO (${Math.round(qd.vazio * 100)}% dos raios não acertam nada) — ${tag}`);
+        if (qd.liso >= .12) add(tl, `CHÃO LISO (${Math.round(qd.liso * 100)}% do quadro é chão sem nada a 1,2 m; R23) — ${tag}`);
+      } } }
   for (let i = 0; i < Tz.length; i++) { const tt = Math.min(dur - .05, Tz[i] + OFF + ((i + 1 < Tz.length ? Tz[i + 1] : ENDz) - Tz[i]) * .7); await page.evaluate(t => window.__seek(t), tt);
     const f = `${out}/z/${String(i).padStart(2, '0')}.png`; await page.screenshot({ path: f }); shots.push([tt, f]); }
   const box = (z, c) => `drawbox=x=${z.x0}:y=${z.y0}:w=${z.x1 - z.x0}:h=${z.y1 - z.y0}:color=${c}@0.38:t=fill`;
@@ -197,8 +223,15 @@ const merged = []; warn.sort((a, b) => a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : a[0]
 for (const [t, m] of warn) { const L = merged[merged.length - 1]; if (L && L.m === m && t - L.t1 <= STEP * 1.6) L.t1 = t; else merged.push({ m, t0: t, t1: t }); }
 merged.sort((a, b) => a.t0 - b.t0);
 const fmt = s => s.toFixed(1).padStart(5) + 's';
-const lines = merged.map(w => `${fmt(w.t0)}${w.t1 > w.t0 ? ' a ' + fmt(w.t1) : '        '}  ${w.m}`);
+// portões (20/12): cada aviso vira ERRO (reprova a prévia/final no ferramentas/revisar.py) ou AVISO (conferir no olho).
+// Exceção só declarada: "aceitos" no epNN.ep.json = [[de, até, "começo da mensagem", "motivo"]] -> vira ACEITO com o motivo (o Bruno vê na revisão).
+const AVISO_SO = /^(CONSOLE: CERCA|BICHO DA AÇÃO CORTADO|ENCOSTADO|QUASE CENTRALIZADO|TAMANHOS DIFERENTES|ESPAÇAMENTO DESIGUAL|BLOCOS COLADOS|QUEBRA DE LINHA|DIREÇÃO DO SPRITE|BICHO CORTADO|PERSONAGEM PEQUENO|PERSONAGEM MAIS ESCURO QUE|ÁREA DOS BOTÕES)/;
+const ACEITOS = man.aceitos || [];
+merged.forEach(w => { const ac = ACEITOS.find(([a, b, ini]) => w.t0 >= a - .05 && w.t1 <= b + .05 && w.m.startsWith(ini));
+  w.nivel = ac ? 'ACEITO' : AVISO_SO.test(w.m) ? 'AVISO' : 'ERRO'; if (ac) w.m += '  [aceito: ' + ac[3] + ']'; });
+const nE = merged.filter(w => w.nivel === 'ERRO').length;
+const lines = merged.map(w => `${w.nivel.padEnd(6)} ${fmt(w.t0)}${w.t1 > w.t0 ? ' a ' + fmt(w.t1) : '        '}  ${w.m}`);
 fs.writeFileSync(`${out}/sonda.json`, JSON.stringify(PROBE));
 fs.writeFileSync(`${out}/objetos.json`, JSON.stringify(OBJ));   // objetos com aviso de apoio: tempo, posição e distância à superfície
-fs.writeFileSync(`${out}/relatorio.txt`, `INSPEÇÃO — episódio ${ep} (${man.nome})\n${merged.length} aviso(s)\n\n` + (lines.join('\n') || 'Nenhum problema encontrado.') + '\n');
-console.log(`inspeção: ${merged.length} aviso(s) -> ${out}/relatorio.txt | folha: ${rows.length} ações -> ${out}/folha.png`);
+fs.writeFileSync(`${out}/relatorio.txt`, `INSPEÇÃO — episódio ${ep} (${man.nome})\n${nE} erro(s) · ${merged.length - nE} aviso(s)/aceito(s)\n\n` + (lines.join('\n') || 'Nenhum problema encontrado.') + '\n');
+console.log(`inspeção: ${nE} erro(s), ${merged.length - nE} aviso(s) -> ${out}/relatorio.txt | folha: ${rows.length} ações -> ${out}/folha.png`);

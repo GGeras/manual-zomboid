@@ -15,7 +15,9 @@ const r = await p.evaluate(async ([a0, a1]) => { const E = await import('./engin
   const cortes = (EP.T || []).map(t => t + off), t0 = a0 != null ? +a0 : off, t1 = a1 != null ? +a1 : (EP.END || 60), res = [];
   const vis = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
   for (let k = Math.round(t0 * 30); k <= Math.round(t1 * 30); k++) { await window.__seek(k / 30); let h = null;
-    E.scene.traverse(o => { if (!h && o.isSkinnedMesh && vis(o) && o.skeleton.bones.some(x => x.name === 'Bip01_Head')) h = o; });
+    // 20/12: o personagem (E.S) primeiro; antes pegava o 1º esqueleto da cena, que podia ser um zumbi
+    const acha = raiz => raiz && raiz.traverse(o => { if (!h && o.isSkinnedMesh && vis(o) && o.skeleton.bones.some(x => x.name === 'Bip01_Head')) h = o; });
+    acha(E.S && E.S.g); if (!h) acha(E.scene);
     if (!h) { res.push(null); continue; } h.updateMatrixWorld(true); const B = {}; h.skeleton.bones.forEach(x => { B[x.name] = x; });
     const g = n => { const m = B[n].matrixWorld.elements; return [m[12], m[13], m[14]]; };
     res.push({ t: k / 30, c: [g('Bip01_Head'), g('Bip01_L_Hand'), g('Bip01_R_Hand')], p: g('Bip01_Pelvis') }); }
@@ -28,3 +30,4 @@ const isolado = L.filter((x, i) => x.pose > 5 && x.pose > 2 * Math.max(L[i - 1]?
 console.log(`quadros ${L.length} · pose média ${(L.reduce((s, x) => s + x.pose, 0) / L.length).toFixed(2)} cm/quadro`);
 console.log(isolado.length ? 'SALTOS (pose > 5 cm num quadro isolado, fora de corte):\n' + isolado.map(x => `  ${x.t.toFixed(2)} s · pose ${x.pose.toFixed(1)} cm · corpo ${x.corpo.toFixed(1)} cm`).join('\n') : 'sem saltos de pose');
 await b.close();
+if (isolado.length) process.exitCode = 1;   // portões (20/12): salto de pose reprova (ferramentas/revisar.py)

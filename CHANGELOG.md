@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-20 · bruno (Claude) · Estrutura nova contra erro repetido: portões que reprovam o build (`ferramentas/revisar.py`: voz por transcrição `conferir_voz.py`, inspeção com ERRO/AVISO e novos portões de corpo cortado, cabeça no título, bicho sob modal, vazio e chão liso, saltos, roteiro; etapa `revisar` no build antes da prévia e do final), regressão por tomada (`ferramentas/regressao.py` + `pipeline/quadros_tomadas.mjs`), 3 revisores independentes (`.claude/agents/revisor-*.md`), mapa `canal/portoes.md`. Corrigidos: corte da voz provisória no meio da frase (`tts_qwen.py`, EP60 T3/T4), `inspect.mjs` caía com erro na página, `saltos.mjs` media o 1º esqueleto da cena. EP59: T8/T10 com a cabeça fora do título
 - 2026-12-20 · bruno (Claude) · EP59 final v2 (70,3 s, -16,1 LUFS) com a voz corrigida; vídeo, instruções e legendas trocados na release em rascunho ep59-final
 - 2026-12-20 · bruno (Claude) · EP59 correção do final: voz cortada só em silêncio real (novo `ferramentas/voz_pausas.py`, regra R33; falas 1 e 10 estavam partidas), T5 carinho como na capa, vista do alto sem chão liso, T9 sem trecho parado
 - 2026-12-20 · bruno (Claude) · EP59 final (1080×1920, 71,4 s, -16,2 LUFS) com a voz real do ElevenLabs e capa v5; release em rascunho ep59-final (vídeo, capa, instruções, legendas)

@@ -214,5 +214,6 @@
     "anim-vaca-idade-peso",
     "anim-porco-cria",
     "anim-ordenha"
-  ]
+  ],
+  "aceitos": [[2.2, 3.8, "PERSONAGEM FORA DO QUADRO", "T0 vista do alto da fazenda (apresenta o lugar; ele entra no quadro em 3,8 s)"]]
 }

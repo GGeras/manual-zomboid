@@ -308,7 +308,7 @@ const TOMADAS = [
     const nL = PZ.clipLen('s_lootlow') || 74, fL = Math.max(0, nL - 1 - (POE - lf) * .8);
     if (lf < POE) ele(p, ry0, 's_lootlow', fL, { feno: fL < nL * .5, loop: false });
     else ele(p, gira(ry0, ry1, POE, lf), lf < POE + 10 ? 's_idle' : 's_petpig', lf < POE + 10 ? f * .8 : (lf - POE - 10) * .8, { mix: lf < POE + 8 ? ['s_lootlow', nL - 1, false, 1 - sm((lf - POE) / 8), 0] : lf < POE + 18 && lf >= POE + 10 ? ['s_idle', f * .8, true, 1 - sm((lf - POE - 10) / 8), 0] : undefined });
-    const al = entre(p, P(25.9, 37.6), .4); voo(c, lf, [[0, al, 5.8, 1], [len, al, 5.4, 1]]); },   // 20/12 (voz real): ele em pé saía pela borda esquerda
+    const al0 = entre(p, P(25.9, 37.6), .4), al = { x: al0.x - .3, z: al0.z - .3 }; voo(c, lf, [[0, al, 5.8, 1], [len, al, 5.4, 1]]); },   // 20/12 (portão R19: cabeça encostava no título ao levantar, 45,7 s): quadro sobe 0,3 m   // 20/12 (voz real): ele em pé saía pela borda esquerda
   // T9 (era T11) ordenha: leitões mamando na porca deitada; ele abaixa com o balde, desiste e diz "não" de frente; o balde fica no chão
   (lf, f, len, c) => { const w = x => na(9, x, len); hora(14.95); chiqueiro(f, false, { semPorca: true, semLeitoes: true }); cercadoVacas(f);
     // autorrevisão 18/12: os leitões não liam como mamando (em fila na frente da porca, longe, no canto do quadro) → porca deitada de 3/4 (eixo em z),
@@ -341,7 +341,7 @@ const TOMADAS = [
     const tq = chega(RQ) - 2.8 * 30;   // 20/12 (portão 1: de costas no fim, brilho 44): chegando, ele se vira para a câmera para dar a regra
     if (!q.fim) ele(q, q.ry, 's_walk', lf); else atua(lf, f, q, gira(q.ry, CAMV, tq, lf), [], { mix: parou(lf, tq) });
     poe(INV, v, v.ry, v.fim ? 'cow_idle' : 'cow_walk', lf * 1.0); poe(INVB, b, b.ry, b.fim ? 'calf_idle' : 'calf_walk', lf);
-    const m = entre(q, v, .5); voo(c, lf, [[0, m, 10.2], [len, m, 9.6]]); },
+    const m0 = entre(q, v, .5), m = { x: m0.x - .25, z: m0.z - .25 }; voo(c, lf, [[0, m, 10.6], [len, m, 10.6]]); },   // 20/12 (portões: cabeça encostava no título em 56–62 s e, com o quadro subindo, o bezerro ia para baixo da modal): quadro sobe 0,25 m e não fecha
   // T11 (era T13) fecho: fim de tarde ainda com sol baixo no assunto (16 h 18 → 16 h 42, autorrevisão 18/12: às 17 h 40 o personagem ficava escuro); lampião aceso na porteira; acena de frente; a câmera sobe
   (lf, f, len, c) => { const w = x => na(11, x, len); hora(lerp(15.1, 15.5, clamp(lf / len)));    chiqueiro(f, false);
     [[VACA, P(6, 23.4), LADO], [HOL, P(9.4, 24.2), LADO2], [SIM, P(12.6, 27.2), LADO], [TOURO, P(6.8, 28.6), LADO2], [INV, P(13.8, 25.4), LADO], [HOL2, P(4.4, 26.8), LADO]].forEach(([g, p, ry], k) => {

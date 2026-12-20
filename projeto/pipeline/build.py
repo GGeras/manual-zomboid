@@ -22,7 +22,7 @@ SKILL = os.environ.get('SKILL', os.path.expanduser('~/.cache/motionmaxxing'))
 SR, FPS, OFF, TAIL = 48000, 30, 1.3, 2.2
 # PADRÃO DE VOLUME (Jose, 04/12) — tabela em canal/padrao-audio.md. LUFS; pico em dBTP.
 VOL = dict(final=-16.0, final_min=-17.0, final_max=-15.0, pico_max=-1.5, curto_max=-12.0, voz=-20.0, abertura=-24.0, musica=-33.0, musica_min=-36.0, musica_max=-33.0)
-ep = sys.argv[1]; stages = sys.argv[2:] or ['fatos', 'audio', 'render', 'final', 'check', 'capa', 'catalogo', 'post']
+ep = sys.argv[1]; stages = sys.argv[2:] or ['fatos', 'audio', 'revisar', 'render', 'final', 'check', 'capa', 'catalogo', 'post']
 MAN = json.load(open(f'ep{ep}.ep.json', encoding='utf-8'))
 cfg = open(f'ep{ep}.cfg.js', encoding='utf-8').read()
 _off = re.search(r'\bOFF:\s*([\d.]+)', cfg); OFF = float(_off.group(1)) if _off else OFF   # a página usa EP.OFF: a voz tem de entrar no mesmo instante
@@ -143,6 +143,9 @@ def st_previa():   # rascunho rápido (360p = 1/3 da resolução, 15 fps) para a
 def st_inspecao():
     run('node', 'pipeline/inspect.mjs', ep)
 
+def st_revisar():   # portões (Bruno, 20/12): voz, quadro, saltos e roteiro; ERRO reprova e o build para aqui (canal/portoes.md)
+    run(sys.executable, '../ferramentas/revisar.py', ep)
+
 def st_fatos():   # todo episódio novo precisa dizer quais fatos do jogo usa (pipeline/fatos.json) e de onde vieram
     base = json.load(open('pipeline/fatos.json', encoding='utf-8')); ids = MAN.get('fatos', [])
     falta = [i for i in ids if i not in base['fatos']]
@@ -199,6 +202,6 @@ def st_catalogo():
 def st_post():
     run(sys.executable, 'pipeline/post.py', ep, OUT)
 
-ST = {'catalogo': st_catalogo, 'fatos': st_fatos, 'audio': st_audio, 'previa': st_previa, 'inspecao': st_inspecao, 'render': st_render, 'final': st_final, 'check': st_check, 'capa': st_capa, 'post': st_post}
-if stages == ['rascunho']: stages = ['fatos', 'audio', 'inspecao', 'previa']   # passo 1: conferir antes de gastar 25 min de render
+ST = {'catalogo': st_catalogo, 'fatos': st_fatos, 'audio': st_audio, 'previa': st_previa, 'inspecao': st_inspecao, 'revisar': st_revisar, 'render': st_render, 'final': st_final, 'check': st_check, 'capa': st_capa, 'post': st_post}
+if stages == ['rascunho']: stages = ['fatos', 'audio', 'revisar', 'previa']   # 20/12: o portão (revisar) inclui a inspeção   # passo 1: conferir antes de gastar 25 min de render
 for s in stages: ST[s]()

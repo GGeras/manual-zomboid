@@ -6,6 +6,8 @@ Complementa `canal/processo/11-regras-roteiro-e-pipeline.md`, `canal/processo/17
 **Como ler:** cada bloco tem **Fazer** (o que montar), **Conferir** (como medir antes da prévia) e **Reprova** (o take volta, sem ir para a prévia).
 **Quando usar:** (a) ao preencher a decupagem; (b) antes da prévia, passando pelos portões da seção 6; (c) a cada lote de ajustes (seção 7).
 
+**Portões (Bruno, 20/12):** regra que dá para medir é conferida pela máquina e reprova o build (`ferramentas/revisar.py`); o resto vai para os 3 revisores independentes (`.claude/agents/revisor-*.md`); todo ajuste passa pela regressão (`ferramentas/regressao.py`). Mapa erro → portão → regra: **`canal/portoes.md`**.
+
 Os 5 erros que mais voltam nas revisões e que este doc existe para barrar: **luz chapada**, **objeto afundado ou flutuando**, **personagem parado ou com gesto sem sentido**, **troca de ação com salto** e **modal simples ou ausente**.
 
 ## Regras obrigatórias da cena (Bruno, 16 e 17/12, EP55; todo vídeo novo)
@@ -259,7 +261,7 @@ Toda modal sai do kit `H.modal` / `Q.bloco` (`projeto/ep-core.js`). Nada de moda
 8. **Quantidade:** toda fala com item, número, quantidade ou estado tem modal; 1 ou 2 de nível A por vídeo (a conta principal: cartões + resultado).
 9. **Receita lateral** (EP52, ok do Bruno 16/12): craft citado vai em `Q.receita`, coluna da esquerda: ingredientes com quantidade somados (`+`), seta, o item feito embaixo e os **requisitos** (ferramenta e nível, só os de `info-validada/`). Vale junto com o bloco de baixo.
 10. **Ficha lateral:** dado curto de apoio em `Q.ficha`; no máximo **1 ficha + 1 bloco** na tela (a ficha nova tira a anterior). Ícone é o do próprio item citado; sem o ícone certo, não vai ficha.
-11. **Ritmo:** roteiro em blocos com `pausas` no `epNN.ep.json` (~1,1 s entre blocos, ~0,75 s dentro); voz real com um parágrafo por bloco; se a voz sair com pausa curta, inserir silêncio até as `pausas`.
+11. **Ritmo:** roteiro em blocos com `pausas` no `epNN.ep.json` (~1,1 s entre blocos, ~0,75 s dentro); voz real com um parágrafo por bloco; se a voz sair com pausa curta, inserir silêncio até as `pausas` **só entre falas**, nos cortes do `voz_pausas.py` (R33), nunca dentro da fala.
 
 ## 5. Identidade e variação — cada vídeo é único dentro do padrão
 **Fixo em todo vídeo de dicas (o padrão):** abertura "Noite na mata", personagem (`PZ.SOBREVIVENTE`), estrutura do roteiro (`17-…` seção 2), kit de modais e faixa de tela, áudio (`canal/padrao-audio.md`), capa v5, fidelidade ao jogo.
@@ -293,16 +295,18 @@ Toda modal sai do kit `H.modal` / `Q.bloco` (`projeto/ep-core.js`). Nada de moda
 4. **Transição:** cada troca de ação conferida nos 2 quadros de cada lado; nenhum salto.
 5. **Modais:** toda fala com item/número/estado tem modal; existe a de nível A; ícone e nome do jogo.
 6. **Identidade:** cabeçalho completo; variações do catálogo em cena.
-7. `node pipeline/inspect.mjs NN` com 0 avisos.
+7. `python ../ferramentas/revisar.py NN` **APROVADA** (voz, quadro, saltos, roteiro; 20/12). O build roda sozinho antes da prévia e do final e para com ERRO. Exceção só com `aceitos` no `epNN.ep.json`, com motivo. Depois, os 3 revisores (`canal/portoes.md` seção 1).
    A abertura fixa ("Noite na mata", aprovada em 14/12) fica fora da inspeção de cada episódio: a medição começa depois de `EP.OFF`, e os avisos dela não contam para o episódio (Bruno, 18/12).
    Aviso que vem da própria abertura se corrige uma vez só, no código dela (`projeto/animacoes.js`), nunca no episódio. A folha de quadros da inspeção usa o `OFF` do episódio, não um tempo fixo.
 8. **Quadros contra a tabela:** um quadro por tomada e o do meio de cada ação (o começo e o fim quando a câmera ou a luz andam), conferidos campo a campo com a decupagem (R1 a R12). Junto da prévia vai a lista **"o que ficou fraco"**, por ID de tomada; se não houver, escrever "nada fraco".
 
 ## 7. Como aplicar um ajuste
 - **Ajuste altera só a tomada citada** (pelo ID `T<n>` ou pelo tempo). As outras ficam como estão: o que foi visto e aceito não muda por conta própria.
+- **Provado pela regressão** (Bruno, 20/12: "toda vez que ajusta algo, estraga algo junto"): `regressao.py NN antes` antes de mexer, `regressao.py NN depois T<n>...` depois, que reprova se outra tomada mudou; e `revisar.py NN` de novo. Vale também para mudança no código comum (`ep-core`, `cenarios`, luz): rodar nos episódios abertos.
 - Atualizar a ficha da tomada na decupagem junto com o código.
 - **Todo lote de ajustes entra no registro** (Bruno, 19/12): pedido ou achado por conta própria, cada ajuste vai para `canal/revisoes-registro.md` com a decisão **vira regra (Rn)** ou **pontual** e o motivo. No começo de cada episódio, ler o registro e conferir as regras novas antes da decupagem.
 - **Erro que pode se repetir vira regra:** acrescentar **no bloco certo**, no formato Fazer / Conferir / Reprova, sem citar elemento ou episódio específico. Se o mesmo erro aparece em outras tomadas, listar os IDs e perguntar antes de mexer nelas.
 - Erro que voltou em 2 vídeos vira linha de **Reprova** e, se der para medir, aviso do `inspect.mjs`.
 - **Voz real muda o ritmo.** A voz do ElevenLabs muda a duração das cenas: depois de aplicar os tempos da voz real, conferir de novo o ritmo de cada cena, as trocas de ação (3a) e o instante de cada modal (4) antes do final.
-- **Tempos novos, inspeção nova** (Bruno, 18/12): depois de realinhar a voz (provisória ou real), rodar de novo `node pipeline/inspect.mjs NN`: o ritmo e os instantes das modais mudam com os tempos.
+- **Tempos novos, inspeção nova** (Bruno, 18/12): depois de realinhar a voz (provisória ou real), rodar de novo `python ../ferramentas/revisar.py NN` (inclui a conferência da voz por transcrição e a inspeção) e os 3 revisores: o ritmo e os instantes das modais mudam com os tempos.
+- **Erro que voltou vira portão** (Bruno, 20/12): se dá para medir, entra no `inspect.mjs`/`conferir_voz.py` como ERRO no mesmo dia; se não dá, vira item do checklist do revisor da área. Linha nova no mapa de `canal/portoes.md`.
