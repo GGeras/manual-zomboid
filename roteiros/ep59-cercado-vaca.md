@@ -6,7 +6,7 @@ status: rascunho
 nicho: Animais e criação
 build: B42.22
 fatos: [anim-cercado-lento, anim-vaca-vida, anim-galinha-vida, anim-peru-vida, anim-ovelha-vida, anim-porco-vida, aba-tamanho, anim-vaca-idade-peso, anim-porco-cria, anim-ordenha]
-luz: um dia de sol na fazenda, exterior (10 h → 16 h 40); sol, cor e sombra andam juntos; lampião só no fecho
+luz: um dia de sol na fazenda, exterior (10 h → 15 h 50); sol, cor e sombra andam juntos; lampião só no fecho
 acao: andar ao longo da cerca contando a área (animacao.s_walk); a área vai na modal (sem grade no chão)
 destaque: nível A na T0 (÷8), na T7 ("VACA: 80 QUADRADOS · RESTO: 40", vermelho no 80) e na T5 (balança 360 → 950 kg, âmbar)
 variacoes: animal.cow-holstein, animal.calf-holstein, animal.pig-largeblack, animal.piglet
@@ -453,3 +453,20 @@ Regras do EP58 (PR #352) conferidas: carne dentro do tampo medido (T1, `Box3`); 
 ## Revisão 19/12, 2ª rodada (Bruno)
 - Cercados das vacas e o pequeno: cerca de arame farpado do jogo (entity `BarbedWireFence`: `fencing_01_20`/`fencing_01_21`, só os fios) com o mourão de madeira do jogo (`fencing_01_19`) em cada vértice.
 - Fala 9 (porca): girada 180° (barriga para a câmera); os leitões mamam do lado da barriga, de frente para ela.
+
+## Mega revisão 20/12 (Bruno): pronto para a dublagem
+Texto e ordem das falas não mudaram: o prompt do ElevenLabs é o campo `roteiro` do `ep59.ep.json` (o mesmo de "Falas na escada didática").
+
+| tomada | o que mudou |
+|---|---|
+| T0, T4, T7, T11 | gesto cabe na tomada (`cabe()`, R32): com a voz curta o "não sei", o "sim" e o aceno eram cortados no meio |
+| T2 | o espinheiro do mapa (13, 39) sai só nesta tomada (cobria o corpo); a parada do andar sai por mistura (R30) |
+| T3 | na "porca", a câmera na porca rosa (a rosa ficava embaixo da modal) |
+| T6 | câmera mais alta: a vaca inteira com o bezerro (a cabeça saía do quadro) |
+| T7 | plano do alto sem o vazio preto (grama em volta maior); parada por mistura, "sim" depois dela |
+| T8 | põe o feno no cocho uma vez e termina em pé antes do carinho (antes: laço cortado agachado, 49 cm num quadro) |
+| T9 | o "pegar baixo" com o balde termina em pé no "Não" (48 cm num quadro); câmera mira a porca inteira |
+| T10 | rumo suave nas quinas da rota e parada por mistura (22 e 29 cm); 15 h 18 (personagem escuro: 39) |
+| T11 | 15 h 24 → 15 h 48 (personagem 43); lampião segue aceso no chão |
+
+Conferido: `saltos.mjs` sem saltos com os tempos atuais e com as tomadas 20% mais curtas; quadros-chave das 12 tomadas nas duas durações. Com a voz real: aplicar tempos (`ancoras.py --tempos` + `aplicar_tempos.py`) e medir de novo os sons de ação (passos T2/T10, carinho T5, ordenha T9; R18).

@@ -12,6 +12,17 @@ Como usar:
 
 Origem: **P** = pedido, **A** = autoanálise.
 
+## 20/12/2026 — EP59 mega revisão para a dublagem (Bruno)
+
+| ep | origem | ajuste | decisão | motivo |
+|---|---|---|---|---|
+| 59 | P | "Mega revisão, preparando para receber a dublagem": gesto cortado no fim da tomada e "pegar baixo" cortado agachado com a voz mais curta | **regra nova R32** | O EP58 perdeu 14 s com a voz real. Gestos pelo `cabe()` (T0, T4, T7, T11); o "pegar baixo" termina em pé num quadro marcado (T8 no cocho, T9 com o balde). Teste com as tomadas 20% mais curtas: sem saltos e modais completas antes do corte. |
+| 59 | A | `saltos.mjs`: 6 saltos de pose (8 a 67 cm) | reforço R30 | Chegadas de caminhada sem mistura (T2, T7, T10), quina da rota virando num quadro (T10: `rotaS`, rumo pelo trecho em volta), "pegar baixo" em laço cortado no meio (T8, T9). Depois: sem saltos. |
+| 59 | A | 12 s: o espinheiro do mapa cobria o personagem (só as pernas) | reforço R10 | Árvore `l275` (13, 39) escondida só na T2. |
+| 59 | A | 21 s: a porca rosa embaixo da modal; 48 s: a porca cortada na borda; 35 s: a vaca sem cabeça no quadro | reforço R10 | T3 mira a porca rosa (a do ícone); T9 mira entre ele e a porca; T6 mais alta, a vaca inteira com o bezerro. |
+| 59 | A | 39 s: vazio preto além do mapa no plano do alto | reforço R11 | Grama do jogo em volta de 8 para 24–34 ladrilhos (só neste vídeo). |
+| 59 | A | `inspect.mjs`: personagem escuro na T10 (39) e na T11 (43), mín 45 | reforço R13 | Fim da tarde puxado para mais cedo (T8 15 h 06 → T11 15 h 48; antes até 16 h 42), sem voltar no tempo; na T10 ele se vira para a câmera ao chegar. T11 passou (43 → 45+); T10 ficou em 44 (ele andando de costas na sombra da vaca, 1 ponto abaixo). |
+
 ## 19/12/2026 — EP57 a EP60 (Bruno)
 
 | ep | origem | ajuste | decisão | motivo |
