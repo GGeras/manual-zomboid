@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-20 · bruno (Claude) · EP59 final v2 (70,3 s, -16,1 LUFS) com a voz corrigida; vídeo, instruções e legendas trocados na release em rascunho ep59-final
 - 2026-12-20 · bruno (Claude) · EP59 correção do final: voz cortada só em silêncio real (novo `ferramentas/voz_pausas.py`, regra R33; falas 1 e 10 estavam partidas), T5 carinho como na capa, vista do alto sem chão liso, T9 sem trecho parado
 - 2026-12-20 · bruno (Claude) · EP59 final (1080×1920, 71,4 s, -16,2 LUFS) com a voz real do ElevenLabs e capa v5; release em rascunho ep59-final (vídeo, capa, instruções, legendas)
 - 2026-12-20 · bruno (Claude) · EP59 aprovado pelo Bruno para o final: capa v5 PACIÊNCIA centro ("CERCADO PEQUENO / 8× MAIS DEVAGAR", cena 59 em capa3d.js), status aprovado
