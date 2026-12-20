@@ -2,7 +2,8 @@
 ep: 58
 tema: Livros de habilidade: quando o bônus começa
 responsavel: bruno
-status: rascunho
+status: aprovado
+voz: ElevenLabs (Jhony Tygas, v4, estab. 50, sim. 75) com as pausas de cena; 73,5 s
 nicho: Interior da casa
 build: B42.22
 fatos: [livro-limiar, livro-mult, livro-nivel, livro-exemplo, livro-parcial, livro-volumes, leit-tempo, livro-retoma, leit-escuro, xp-regras]
@@ -440,3 +441,6 @@ Quadro do meio de cada tomada: (a) o que a fala cita está no quadro e no centro
 - Leitura (`s_read`) a 0,3 da velocidade (respiração lenta, como o aprovado "sentado lendo").
 - Lanterna como no jogo (model `HandTorchOn`: malha HandTorch + textura HandTorchON, ~26 cm, no Prop1), apontada para a frente; na fala 5 ele vira de lado e lê com a lanterna no livro.
 - Luz: as 3 luzes antigas do `engine.js` (só acendiam modelo 3D, nunca sprite) ficam apagadas sempre que a grade de luz (`luzmapa.js`) está ligada → cenário, personagem e objetos reagem igual.
+
+## Final (20/12, Bruno)
+- Prévia aprovada pelo Bruno ao pedir o final com a voz real do ElevenLabs (20/12). Voz cortada fala a fala com as pausas do `ep.json` (`audio/n58.tempos.txt`, original em `audio/n58_elevenlabs_original.mp3`); golpes do martelo e acender do lampião ressincronizados aos tempos novos. Capa v5 no grupo PACIÊNCIA (aguarda ok do Jose).

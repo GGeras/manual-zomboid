@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-20 · bruno (Claude) · **EP58 FINAL**: voz real do ElevenLabs (65,8 s) com as pausas de cena do `ep.json` (73,5 s; `audio/n58.tempos.txt`, original em `audio/n58_elevenlabs_original.mp3`, `check_vo` OK), tempos e `PAL` refeitos; sons do martelo e do acender do lampião medidos de novo no quadro; capa v5 EP58 (grupo novo PACIÊNCIA, direita: "30% LIDO / BÔNUS ZERO", livro na mão e martelo do jogo, ícones Livro e Martelo, chip LIGA EM 40%), roteiro `aprovado` a pedido do Bruno.
 - 2026-12-19 · bruno (Claude) · EP58 revisão total: transições por mistura (sem saltos de pose, `pipeline/saltos.mjs`), leitura sentada calma, T5 com o Lampião na mão (luz quente fraca e ampla; fala 5 "Um Lampião aceso na mão resolve"), martelo com som em cada golpe; regras R30–R31; Lampião em `nomes-ptbr.md`.
 - 2026-12-19 · bruno (Claude) · Regras do lote 19/12 validadas pelo Bruno pelo resultado: R25–R28 confirmadas, R29 nova (porteira aberta inteira), reforços R22 (lanterna com a luz do lampião) e R23 (distribuição natural, sorteio dentro do ladrilho); CLAUDE.md cita R1–R29.
 - 2026-12-19 · bruno (Claude) · Lote do Bruno EP58/59/60: bancada pelo lado comprido, parede da mesa cortada, bocejo sem livro, chuva acabando, lanterna com a luz do lampião (EP58); chão natural sem repetição, sem deslizar, porteira inteira e corredor cercado (EP59); peixe de frente, arremesso da ponta da vara, briga com o peixe longe da água (EP60). Regras R25–R28.

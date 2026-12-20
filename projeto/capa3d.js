@@ -91,6 +91,17 @@ const SC = {
     const cx = x + .7, cz = z - .15, cesta = item('gardenbasket_ground', cx, 0, cz, .4);
     const bs = []; for (let n = 0; n < 9; n++) { const a = n * 2.4, r = n < 6 ? .12 : .06; bs.push(item('potato_ground', cx + Math.cos(a) * r, n < 6 ? .07 : .15, cz + Math.sin(a) * r, a, true)); }
     fit([S, cesta], .84); },
+  // 58 30% lido é nada (B42.22): de pé lendo o livro do jogo (malha w_bookhand na mão esquerda, como no EP58), martelo do jogo no chão ao lado
+  '58': async () => { const [x, z] = A(0, 0);
+    for (const c of ['ToolWeapon', 'Literature']) { try { await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default); } catch (e) {} }
+    const G = new THREE.Group(), me = PZ.propMesh('w_bookhand', PZ.hasTex?.('bookbrown') ? 'bookbrown' : 'bookred'); me.material.side = THREE.DoubleSide;
+    me.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(.0177, .0107, .0062), new THREE.Quaternion().setFromEuler(new THREE.Euler(...[-11.7984, 87.0744, -81.8605].map(d => d * Math.PI / 180), 'XYZ')), new THREE.Vector3(1, 1, 1)));
+    G.add(me); PZ.attach(S, 'Bip01_Prop2', G); G.visible = me.visible = true;
+    pose(S, { x, z, ry: +(q.get('ry') ?? .75), clip: ['s_read', +(q.get('f') || 20), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    const mt = PZ.propMesh('w_hammer', 'hammer'), g = new THREE.Group(); g.add(mt); mt.visible = true; scene.add(g); const v = new THREE.Vector3();
+    new THREE.Box3().setFromObject(mt).getSize(v); g.scale.setScalar(.34 / Math.max(v.x, v.y, v.z, .001)); g.rotation.set(Math.PI / 2, 0, .6); g.position.set(x + .9, 0, z + .1);
+    g.updateMatrixWorld(true); g.position.y -= new THREE.Box3().setFromObject(g, true).min.y;
+    fit([S, g], .88); },
   // 57 A isca some (B42.22): de pé com a cenoura do jogo na mão, olhando a Armadilha de Gaiola do jogo (malha do item) vazia no chão
   '57': async () => { const [x, z] = A(0, 0);
     for (const c of ['Food', 'Avulso']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
