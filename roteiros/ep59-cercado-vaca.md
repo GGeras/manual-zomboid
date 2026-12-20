@@ -477,3 +477,5 @@ A voz real saiu mais longa que a provisória (T2 9,3 s, T10 7,9 s). Conferido: `
 Revisão da prévia com a voz real (20/12): T2 parado, vira de frente e olha o chão em "quadrados"; T4 e T8 câmera com ele inteiro; T7–T11 15 min mais cedo (T10 escuro, 43 → ok). `saltos.mjs` sem saltos; inspeção com 4 avisos, todos conhecidos (2 sprites do mapa travado, vista do alto da T0, fecho).
 
 Final pedido e aprovado pelo Bruno em 20/12 ("Ao final gere a versão final com capa e txt e suba para uma release"): status aprovado. Capa v5 no grupo PACIÊNCIA (centro): "CERCADO PEQUENO / 8× MAIS DEVAGAR", carinho na vaca Holstein do jogo com o bezerro; ícones Fita Métrica e Bezerro, chip VACA 80.
+
+Correção 20/12 (Bruno): voz refeita com corte só em silêncio real (`ferramentas/voz_pausas.py`, R33; antes duas falas cortadas no meio), 65,1 s; T5 carinho na cabeça da vaca como na capa; vista do alto da T7 com chão enfeitado até a borda e câmera mais baixa; T9 câmera nos leitões em "o leite da porca".

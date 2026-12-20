@@ -104,7 +104,7 @@ const ESC = {};   // 19/12 (naturalizar): uid → escala, aplicada depois de mon
   const ERVA = [0, 1, 2, 3, 4, 5, 6, 7, 38, 39, 48, 49, 50], FOLHA = [16, 17, 20, 21, 23, 32, 33, 34, 35, 51, 52, 53, 54, 55], FLOR = [24, 25, 26, 27, 28, 29, 30, 31, 40, 41, 42, 43, 57, 58, 59, 61, 62, 63], SECA = [8, 9, 10, 11, 13, 14, 15];
   const DES = {};   // ladrilho → desenho (nenhum vizinho repete)
   const especie = s => s < .5 ? 'objeto.grasstuft' : s < .7 ? 'objeto.dandelion_ground' : s < .84 ? 'objeto.nettles_ground' : s < .9 ? 'objeto.fourleafclover_ground' : s < .96 ? 'objeto.twigs' : 'objeto.treebranch';
-  let n = 0; cena.pisos.filter(p => p.x >= 0 && p.x <= 36 && p.z >= 18 && p.z <= 46 && !p.andar).forEach(p => {
+  let n = 0; cena.pisos.filter(p => p.x >= -4 && p.x <= 46 && p.z >= 14 && p.z <= 58 && !p.andar).forEach(p => {   // 20/12 (Bruno, 38 s: "cenário vazio/plano"): até a borda que a vista do alto da T7 mostra (antes x 0..36 × z 18..46)
     const grama = /grama/.test(p.tex), terra = /^terra/.test(p.tex), dentro = cercado(p.x + .5, p.z + .5), m = ruido(p.x, p.z, 3.2, 1);
     if (grama) {   // touceira: 0 no gramado limpo, 1 na transição, 2 a 4 juntos na mancha cheia, todos da mesma espécie
       const k = m < .38 ? (rnd() < .12 ? 1 : 0) : m < .6 ? (rnd() < .5 ? 1 : 0) : 2 + (rnd() < .5) + (m > .78 ? 1 : 0);
@@ -281,8 +281,10 @@ const TOMADAS = [
   (lf, f, len, c) => { const w = x => na(5, x, len); hora(lerp(12, 13.5, clamp(lf / len))); cercadoVacas(f, 'cow_eat', [SIM]); chiqueiro(f, true);
     // 19/12 (Bruno, 28 s: "carinho longe da vaca"): ele colado no pescoço, do outro lado (de frente para a câmera), a mão no alcance (vaca ~0,35 m de meia largura)
     const V0 = P(12.6, 27.6); poe(SIM, V0, LADO, 'cow_pet', f); const fx = Math.sin(LADO), fz = Math.cos(LADO), sx = Math.cos(LADO), sz = -Math.sin(LADO);
-    const pesc = { x: V0.x + fx * .75, z: V0.z + fz * .75 }, p = { x: pesc.x - sx * .72, z: pesc.z - sz * .72 };
-    ele(p, face(p.x, p.z, pesc.x, pesc.z), 's_petcow', f * .8);
+    // 20/12 (Bruno: "não está fazendo a animação igual na capa; longe da posição" — ficava atrás do lombo, as mãos no ar): como na capa,
+    // na cabeça dela (1,56 m à frente do centro, 0,26 m do lado de lá), de 3/4 para a câmera, olhando a testa
+    const cab = { x: V0.x + fx * 1.0, z: V0.z + fz * 1.0 }, p = { x: V0.x + fx * 1.56 - sx * .26, z: V0.z + fz * 1.56 - sz * .26 };
+    ele(p, face(p.x, p.z, cab.x, cab.z), 's_petcow', f * .8);
     voo(c, lf, [[0, entre(p, V0, .45), 9.4, 1], [w('novecentos') - 6, entre(p, V0, .45), 9.0, 1], [len, VACAS, 15]]); },   // R19 (19/12): 7 → 8,4, a cabeça dele atrás da vaca ia ao título
   // T6 180 dias: a tarde passa (14 h → 15 h 30, sol e sombra juntos); de perto, o bezerro comendo no chiqueiro entre os porcos (sem a vista do alto, que fica na virada)
   (lf, f, len, c) => { hora(lerp(13.4, 14.8, clamp(lf / len))); some(); chiqueiro(f, true); cercadoVacas(f);
@@ -293,7 +295,7 @@ const TOMADAS = [
     // 19/12 (Bruno, 40 s: "personagem deslizando"): parado (depois de t), ele continuava andando pela rota com o clipe parado → a posição congela no ponto em que parou
     const RT = [[P(9, 32.3).x, P(9, 32.3).z], [P(12.2, 32.3).x, P(12.2, 32.3).z]], t = cabe(w('O dobro') - 6, 's_emoteyes', len - 6), q = rota(RT, Math.min(lf, t) / 30, VEL.s_walk), ts = Math.min(t, chega(RT));   // 19/12: para antes do corredor cercado (x 13)
     if (lf < t && !q.fim) ele(q, q.ry, 's_walk', lf); else atua(lf, f, q, gira(q.ry, CAMV, ts, lf), [[Math.max(t + 6, ts + 9), 's_emoteyes']], { mix: parou(lf, ts) });   // R30 (20/12): salto de 18 cm na parada
-    voo(c, lf, [[0, DOIS, 44], [w('oitenta') + 6, DOIS, 40], [t + 4, entre(q, VACAS, .25), 8, 1], [len, entre(q, VACAS, .25), 7.4, 1]]); },
+    voo(c, lf, [[0, DOIS, 36], [w('oitenta') + 6, DOIS, 33], [t + 4, entre(q, VACAS, .25), 8, 1], [len, entre(q, VACAS, .25), 7.4, 1]]); },
   // T8 (era T8) a porca: a vaca saiu; ele põe feno no cocho e faz carinho na porca; leitões em volta
   (lf, f, len, c) => { hora(14.9); chiqueiro(f, false, { semPorca: true, semLeitoes: true }); cercadoVacas(f);
     // autorrevisão 18/12: a porca ao alcance da mão (o carinho era no ar, a 1,45 m) e os leitões parados junto dela, acima da modal
@@ -322,7 +324,9 @@ const TOMADAS = [
     BALDE_CHAO.visible = solta; if (solta) BALDE_CHAO.position.set(p.x + .3, 0, p.z - .3);
     if (lf < nao) ele(p, ry, 's_lootlow', fL, { balde: !solta, loop: false });
     else atua(lf, f, p, gira(ry, CAMV, nao, lf), [[nao + 8, 's_emoteno']], { mix: lf < nao + 8 ? ['s_lootlow', nL - 1, false, 1 - sm((lf - nao) / 8), 0] : undefined });
-    voo(c, lf, [[0, entre(pc, p, .7), 7.6, 1], [nao, entre(pc, p, .7), 7.8, 1], [len, entre(pc, p, .7), 8.0, 1]]); },   // 20/12 (R10): mira mais na porca (a cabeça dela saía na borda esquerda)   // R19 (19/12): mais alto e mais nele; a cabeça encostava no título e no selo da build
+    // 20/12 (voz real: 3 s sem nada novo no fim): em "o leite da porca é dos leitões" a câmera chega nos leitões mamando
+    const ol = Math.max(nao + 20, w('o leite') - 6);
+    voo(c, lf, [[0, entre(pc, p, .7), 7.6, 1], [nao, entre(pc, p, .7), 7.8, 1], [ol, entre(pc, p, .7), 7.8, 1], [len, entre(pc, p, .45), 6.3, 1]]); },   // 20/12 (R10): mira mais na porca (a cabeça dela saía na borda esquerda)   // R19 (19/12): mais alto e mais nele; a cabeça encostava no título e no selo da build
   // T10 (era T12) regra prática: ele leva a vaca do chiqueiro para o cercado folgado pela porteira de ferro, ABERTA (desenho aberto do jogo) só nesta tomada.
   // autorrevisão 18/12 (2ª passada, pedido do coordenador): câmera de lado (3/4), sem contraluz → os dois andam no eixo horizontal da tela (rumo -x+z),
   // ele na frente e a vaca 2,6 m atrás no mesmo trilho (lado a lado na tela, nada cobre ninguém), o sol das 15 h 54 de lado; a câmera acompanha entre os dois

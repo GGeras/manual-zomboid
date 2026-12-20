@@ -26,6 +26,10 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 59 | A | prévia com a voz real, 15 s: T2 mais longa deixou ele 5 s parado sem nada | reforço R32 | Parado, vira de frente e olha o chão em "quadrados" (`s_lookdown` preso à palavra com `cabe()`); de costas para o cercado ficava escuro e sem leitura. |
 | 59 | A | prévia com a voz real, 26 s e 47 s: personagem saindo pela borda esquerda (T4, T8) | reforço R10 | T4: a abertura final da câmera mira entre ele e a cerca; T8: mira mais nele e sobe um pouco. |
 | 59 | A | `inspect.mjs`, 61,7 s: personagem escuro na T10 (43, mín 45), a tomada cresceu de costas | reforço R13 | T7–T11 um quarto de hora mais cedo (15 h → 14 h 51 … 15 h 06 → 15 h 30), o sol continua só andando para a frente; aviso resolvido. |
+| 59 | P | "Início sobre crescer 8 vezes menos com intervalo de fala gigante; fala do leite de porca com intervalo gigante, totalmente bugado" | regra R33 | O `align.py` cortou a voz real no meio de duas frases (sem silêncio ali) e a pausa de cena entrou no meio delas. Faixa refeita com `ferramentas/voz_pausas.py` (corte só em silêncio real), conferida pela transcrição (faster-whisper): 12 falas, 11 pausas de cena, nenhuma no meio de frase; 65,1 s. |
+| 59 | P | "O personagem não está fazendo a animação igual na capa; no vídeo está longe da posição" (T5) | reforço R26 | Ele ficava atrás do lombo, as mãos no ar. Como na capa: na cabeça da vaca, de 3/4 para a câmera, mãos na testa (1,56 m à frente do centro dela). Já era o pedido de 19/12 ("carinho longe da vaca"): o pescoço do lado de lá ainda não lia como carinho. |
+| 59 | P | 38 s: "cenário vazio/plano" (vista do alto da T7) | reforço R23 + R11 | O chão só era enfeitado em x 0..36 × z 18..46; o alto mostrava a grama lisa em volta. Enfeite por ladrilho (touceiras, flores, pedras do jogo) até x −4..46 × z 14..58 e câmera do alto mais baixa (44 → 36). |
+| 59 | A | `inspect.mjs`, 55,3 s: nada novo por 3 s no fim do "leite de porca" (a fala real ficou mais longa) | reforço R32 | Em "o leite da porca é dos leitões" a câmera chega nos leitões mamando (ele segue no quadro). Inspeção: 3 avisos, todos conhecidos. |
 
 ## 19/12/2026 — EP57 a EP60 (Bruno)
 
