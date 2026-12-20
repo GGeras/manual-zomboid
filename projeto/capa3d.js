@@ -102,6 +102,13 @@ const SC = {
     new THREE.Box3().setFromObject(mt).getSize(v); g.scale.setScalar(.34 / Math.max(v.x, v.y, v.z, .001)); g.rotation.set(Math.PI / 2, 0, .6); g.position.set(x + .9, 0, z + .1);
     g.updateMatrixWorld(true); g.position.y -= new THREE.Box3().setFromObject(g, true).min.y;
     fit([S, g], .88); },
+  // 59 A vaca pede o dobro (B42.22): de pé fazendo carinho na vaca Holstein do jogo (s_petcow, como na T5), o bezerro do jogo do outro lado dela
+  '59': async () => { await PZ.addClips('s_petcow'); const [x, z] = A(0, 0), chao = o => { o.updateMatrixWorld(true); o.traverse(m => { if (m.isSkinnedMesh) m.skeleton.update(); }); o.position.y -= new THREE.Box3().setFromObject(o, true).min.y; };
+    // vaca de perfil (cabeça para a esquerda da tela), ele na cabeça dela, de 3/4 para a câmera, o corpo inteiro à vista; o bezerro atrás, olhando a câmera
+    const vc = PZ.animalPZ('A_cow', 1.94 * .74, 'holstein'); scene.add(vc); vc.position.set(x + 1.28, 0, z - .92); vc.rotation.y = +(q.get('dy') ?? -.785); PZ.animalClip(vc, 'cow_pet', 20); chao(vc);
+    const bz = PZ.animalPZ('A_calf', 1.94 * .74, 'holstein'); scene.add(bz); bz.position.set(x + 2.5, 0, z - 2.1); bz.rotation.y = +(q.get('by') ?? .6); PZ.animalClip(bz, 'calf_idle', 10); chao(bz);
+    pose(S, { x, z, ry: +(q.get('ry') ?? face(x, z, x + .57, z - .21)), clip: ['s_petcow', +(q.get('f') || 40), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    fit([S, vc, bz], .86); },
   // 57 A isca some (B42.22): de pé com a cenoura do jogo na mão, olhando a Armadilha de Gaiola do jogo (malha do item) vazia no chão
   '57': async () => { const [x, z] = A(0, 0);
     for (const c of ['Food', 'Avulso']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);

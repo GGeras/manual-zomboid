@@ -2,7 +2,7 @@
 ep: 59
 tema: Cercado pequeno faz o bicho crescer menos (espaço e tempo da criação)
 responsavel: bruno
-status: rascunho
+status: aprovado
 nicho: Animais e criação
 build: B42.22
 fatos: [anim-cercado-lento, anim-vaca-vida, anim-galinha-vida, anim-peru-vida, anim-ovelha-vida, anim-porco-vida, aba-tamanho, anim-vaca-idade-peso, anim-porco-cria, anim-ordenha]
@@ -475,3 +475,5 @@ Conferido: `saltos.mjs` sem saltos com os tempos atuais e com as tomadas 20% mai
 ElevenLabs Jhony Tygas – Natural Mature, v4, estabilidade 50, similaridade 75 (`audio/n59_elevenlabs_original.mp3`, 58,8 s). As 12 falas cortadas e coladas com as pausas de cena (`n59_elevenlabs.mp3` = `n59.mp3`, 66,2 s); tempos por `ancoras.py --tempos` + `aplicar_tempos.py`: T = 0 · 3,01 · 6,92 · 16,2 · 20,43 · 24,59 · 32,06 · 36,42 · 42,41 · 47,47 · 53,76 · 61,68, fim 66,2.
 A voz real saiu mais longa que a provisória (T2 9,3 s, T10 7,9 s). Conferido: `saltos.mjs` sem saltos; quadros da T2 e da T10 (ele para em pé, modal completa); sons de ação no mesmo ponto (ordenha presa ao "Não", carinho e passos do início da tomada; R18).
 Revisão da prévia com a voz real (20/12): T2 parado, vira de frente e olha o chão em "quadrados"; T4 e T8 câmera com ele inteiro; T7–T11 15 min mais cedo (T10 escuro, 43 → ok). `saltos.mjs` sem saltos; inspeção com 4 avisos, todos conhecidos (2 sprites do mapa travado, vista do alto da T0, fecho).
+
+Final pedido e aprovado pelo Bruno em 20/12 ("Ao final gere a versão final com capa e txt e suba para uma release"): status aprovado. Capa v5 no grupo PACIÊNCIA (centro): "CERCADO PEQUENO / 8× MAIS DEVAGAR", carinho na vaca Holstein do jogo com o bezerro; ícones Fita Métrica e Bezerro, chip VACA 80.

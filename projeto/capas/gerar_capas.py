@@ -299,11 +299,15 @@ GRUPOS.append(dict(nome="PRAZO", cor="#E86BB5", fundo=("#160611", "#3b1030"), ep
               ("chip", "7 EM 10", 96, 6, "br", None)]),
 ]))
 # EP58–60: PACIÊNCIA (proposta do Bruno; aguarda ok do Jose): ler, criar e pescar = esperar. Motivo: barra de progresso de ação do jogo
-# enchendo da direita (EP58, 1º publicado) para a esquerda. EP58 Livro: direita (EP59/60 entram quando tiverem final)
+# enchendo da direita (EP58, 1º publicado) para a esquerda. EP58 Livro: direita; EP59 Cercado: centro (EP60 entra quando tiver final)
 GRUPOS.append(dict(nome="PACIÊNCIA", cor="#8EC5FF", fundo=("#060d18", "#12294a"), eps=[
     dict(ep="58", l1="30% LIDO", l2="BÔNUS ZERO", slot=2, ordem=0, res=[(30, 1370, 1050, 1530)],
          els=[("ic", "Item_Book8", 160, -8, "tl", None), ("ic", "Item_Hammer", 160, 10, "tr", None),
               ("chip", "LIGA EM 40%", 90, 6, "br", None)]),
+    # EP59 Cercado: centro. Gancho = 1ª fala (anim-cercado-lento); chip = o mínimo da vaca (anim-vaca-vida); fita métrica = medir o cercado
+    dict(ep="59", l1="CERCADO PEQUENO", l2="8× MAIS DEVAGAR", slot=1, ordem=1, res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_MeasuringTape", 150, -8, "tl", None), ("ic", "Item_CowSpotted_Calf", 160, 10, "tr", None),
+              ("chip", "VACA 80", 96, 6, "br", None)]),
 ]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)

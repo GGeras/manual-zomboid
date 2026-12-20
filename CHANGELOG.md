@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-20 · bruno (Claude) · EP59 aprovado pelo Bruno para o final: capa v5 PACIÊNCIA centro ("CERCADO PEQUENO / 8× MAIS DEVAGAR", cena 59 em capa3d.js), status aprovado
 - 2026-12-20 · bruno (Claude) · EP59 revisão da prévia com a voz real: T2 sem parado vazio (olha o chão em "quadrados"), T4/T8 personagem no quadro, T7–T11 luz 15 min mais cedo (T10 escuro resolvido)
 - 2026-12-20 · bruno (Claude) · EP59 voz real do ElevenLabs sincronizada: pausas de cena, tempos aplicados (66,2 s), sons de ação conferidos, sem saltos; prévia com a voz real
 - 2026-12-20 · bruno (Claude) · **EP59 mega revisão para a dublagem**: 6 saltos de pose zerados (paradas por mistura, rumo suave nas quinas, "pegar baixo" terminando em pé), gestos que cabem na tomada, enquadramentos (árvore na T2, porca na T3/T9, vaca inteira na T6, vazio do mapa na T7), fim da tarde mais cedo (personagem escuro na T10/T11); teste com tomadas 20% mais curtas; regra nova **R32** (tomada pronta para a voz real) em `canal/qualidade-de-take.md` e no `CLAUDE.md`; registro em `canal/revisoes-registro.md`
