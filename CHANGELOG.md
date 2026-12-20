@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-20 · bruno (Claude) · EP59 final v3 (portão aprovado no final.bat, 70,3 s, -16,1 LUFS) na release em rascunho ep59-final
 - 2026-12-20 · bruno (Claude) · EP59 revisores independentes (1ª rodada): carinho na porca com a mão no dorso (T8), sons sem causa tirados, passos até parar (T2), chip 40 na palavra (T3), modal sem a gestação não falada (T8), sem "ladrilho" (T2), T9 mais perto da porca, bezerro no trilho (T10), sem lampião no chão e câmera subindo (T11); regressão e portão aprovados
 - 2026-12-20 · bruno (Claude) · Estrutura nova contra erro repetido: portões que reprovam o build (`ferramentas/revisar.py`: voz por transcrição `conferir_voz.py`, inspeção com ERRO/AVISO e novos portões de corpo cortado, cabeça no título, bicho sob modal, vazio e chão liso, saltos, roteiro; etapa `revisar` no build antes da prévia e do final), regressão por tomada (`ferramentas/regressao.py` + `pipeline/quadros_tomadas.mjs`), 3 revisores independentes (`.claude/agents/revisor-*.md`), mapa `canal/portoes.md`. Corrigidos: corte da voz provisória no meio da frase (`tts_qwen.py`, EP60 T3/T4), `inspect.mjs` caía com erro na página, `saltos.mjs` media o 1º esqueleto da cena. EP59: T8/T10 com a cabeça fora do título
 - 2026-12-20 · bruno (Claude) · EP59 final v2 (70,3 s, -16,1 LUFS) com a voz corrigida; vídeo, instruções e legendas trocados na release em rascunho ep59-final
