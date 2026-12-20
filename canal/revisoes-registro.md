@@ -22,6 +22,7 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 59 | A | 21 s: a porca rosa embaixo da modal; 48 s: a porca cortada na borda; 35 s: a vaca sem cabeça no quadro | reforço R10 | T3 mira a porca rosa (a do ícone); T9 mira entre ele e a porca; T6 mais alta, a vaca inteira com o bezerro. |
 | 59 | A | 39 s: vazio preto além do mapa no plano do alto | reforço R11 | Grama do jogo em volta de 8 para 24–34 ladrilhos (só neste vídeo). |
 | 59 | A | `inspect.mjs`: personagem escuro na T10 (39) e na T11 (43), mín 45 | reforço R13 | Fim da tarde puxado para mais cedo (T8 15 h 06 → T11 15 h 48; antes até 16 h 42), sem voltar no tempo; na T10 ele se vira para a câmera ao chegar. T11 passou (43 → 45+); T10 ficou em 44 (ele andando de costas na sombra da vaca, 1 ponto abaixo). |
+| 59 | A | autorrevisão com a voz real: saiu 4,5 s mais longa que a provisória (T2 6,6 → 9,3 s; T10 5,6 → 7,9 s) | reforço R32 | Tomada pronta para a voz vale nos dois sentidos: conferidos `saltos.mjs` (sem saltos) e quadros das tomadas que cresceram (ele para em pé, modal completa); sons de ação no mesmo ponto da ação (R18). |
 
 ## 19/12/2026 — EP57 a EP60 (Bruno)
 

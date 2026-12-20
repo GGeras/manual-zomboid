@@ -470,3 +470,7 @@ Texto e ordem das falas não mudaram: o prompt do ElevenLabs é o campo `roteiro
 | T11 | 15 h 24 → 15 h 48 (personagem 43); lampião segue aceso no chão |
 
 Conferido: `saltos.mjs` sem saltos com os tempos atuais e com as tomadas 20% mais curtas; quadros-chave das 12 tomadas nas duas durações. Com a voz real: aplicar tempos (`ancoras.py --tempos` + `aplicar_tempos.py`) e medir de novo os sons de ação (passos T2/T10, carinho T5, ordenha T9; R18).
+
+## Voz real 20/12 (Bruno)
+ElevenLabs Jhony Tygas – Natural Mature, v4, estabilidade 50, similaridade 75 (`audio/n59_elevenlabs_original.mp3`, 58,8 s). As 12 falas cortadas e coladas com as pausas de cena (`n59_elevenlabs.mp3` = `n59.mp3`, 66,2 s); tempos por `ancoras.py --tempos` + `aplicar_tempos.py`: T = 0 · 3,01 · 6,92 · 16,2 · 20,43 · 24,59 · 32,06 · 36,42 · 42,41 · 47,47 · 53,76 · 61,68, fim 66,2.
+A voz real saiu mais longa que a provisória (T2 9,3 s, T10 7,9 s). Conferido: `saltos.mjs` sem saltos; quadros da T2 e da T10 (ele para em pé, modal completa); sons de ação no mesmo ponto (ordenha presa ao "Não", carinho e passos do início da tomada; R18).
