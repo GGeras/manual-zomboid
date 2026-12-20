@@ -23,6 +23,9 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 59 | A | 39 s: vazio preto além do mapa no plano do alto | reforço R11 | Grama do jogo em volta de 8 para 24–34 ladrilhos (só neste vídeo). |
 | 59 | A | `inspect.mjs`: personagem escuro na T10 (39) e na T11 (43), mín 45 | reforço R13 | Fim da tarde puxado para mais cedo (T8 15 h 06 → T11 15 h 48; antes até 16 h 42), sem voltar no tempo; na T10 ele se vira para a câmera ao chegar. T11 passou (43 → 45+); T10 ficou em 44 (ele andando de costas na sombra da vaca, 1 ponto abaixo). |
 | 59 | A | autorrevisão com a voz real: saiu 4,5 s mais longa que a provisória (T2 6,6 → 9,3 s; T10 5,6 → 7,9 s) | reforço R32 | Tomada pronta para a voz vale nos dois sentidos: conferidos `saltos.mjs` (sem saltos) e quadros das tomadas que cresceram (ele para em pé, modal completa); sons de ação no mesmo ponto da ação (R18). |
+| 59 | A | prévia com a voz real, 15 s: T2 mais longa deixou ele 5 s parado sem nada | reforço R32 | Parado, vira de frente e olha o chão em "quadrados" (`s_lookdown` preso à palavra com `cabe()`); de costas para o cercado ficava escuro e sem leitura. |
+| 59 | A | prévia com a voz real, 26 s e 47 s: personagem saindo pela borda esquerda (T4, T8) | reforço R10 | T4: a abertura final da câmera mira entre ele e a cerca; T8: mira mais nele e sobe um pouco. |
+| 59 | A | `inspect.mjs`, 61,7 s: personagem escuro na T10 (43, mín 45), a tomada cresceu de costas | reforço R13 | T7–T11 um quarto de hora mais cedo (15 h → 14 h 51 … 15 h 06 → 15 h 30), o sol continua só andando para a frente; aviso resolvido. |
 
 ## 19/12/2026 — EP57 a EP60 (Bruno)
 

@@ -260,10 +260,12 @@ const TOMADAS = [
     ele(p, ry, 's_lootmid', f * .8);
     voo(c, lf, [[0, entre(p, M, -.25), 6.2, 1], [len, entre(p, M, -.25), 5.8, 1]]); },
   // T2 (era T1) o jogo conta em quadrados: anda ao longo da cerca ripada, câmera do alto acompanhando
-  (lf, f, len, c) => { hora(10.5); chiqueiro(f, true); cercadoVacas(f);
-    const RT = [[P(10.6, 38.75).x, P(10.6, 38.75).z], [P(17.6, 38.75).x, P(17.6, 38.75).z]], q = rota(RT, lf / 30, VEL.s_walk);   // 19/12: ao longo da grade do cercado pequeno
+  (lf, f, len, c) => { const w = x => na(2, x, len); hora(10.5); chiqueiro(f, true); cercadoVacas(f);
+    const RT = [[P(10.6, 38.75).x, P(10.6, 38.75).z], [P(17.6, 38.75).x, P(17.6, 38.75).z]], q = rota(RT, lf / 30, VEL.s_walk), ts = chega(RT);   // 19/12: ao longo da grade do cercado pequeno
     TAPA2.forEach(o => { o.visible = false; });   // 20/12: a árvore e a moita do mapa no começo da rota cobriam o corpo dele (só as pernas apareciam)
-    if (!q.fim) ele(q, q.ry, 's_walk', lf); else atua(lf, f, q, q.ry, [], { mix: parou(lf, chega(RT)) });   // R30 (20/12): salto de 8 cm na parada
+    // 20/12 (voz real, T2 de 6,6 para 9,3 s: 5 s parado sem nada): parado, vira de frente e olha o chão em "quadrados" (de costas para o cercado ficava escuro e sem leitura) (o jogo mede o chão)
+    const gq = Math.max(ts + 12, cabe(w('quadrados') - 4, 's_lookdown', len));
+    if (!q.fim) ele(q, q.ry, 's_walk', lf); else atua(lf, f, q, gira(q.ry, CAMV, ts + 4, lf), [[gq, 's_lookdown']], { mix: parou(lf, ts) });   // R30 (20/12): salto de 8 cm na parada
     voo(c, lf, [[0, entre(q, PEQ, .4), 9.5], [len, entre(q, PEQ, .4), 8.8]]); },
   // T3 (era T2) os bichos de 40: um corte por palavra (galinha, perua, ovelha, porca), cada um comendo no cercado dele
   (lf, f, len, c) => { const w = x => na(3, x, len); hora(10.8); some(); chiqueiro(f, true); cercadoVacas(f);
@@ -274,7 +276,7 @@ const TOMADAS = [
   (lf, f, len, c) => { const w = x => na(4, x, len); hora(11); chiqueiro(f, true); cercadoVacas(f);
     const p = FORA_PEQ, ry = face(p.x, p.z, PEQ.x, PEQ.z);
     atua(lf, f, p, ry, [[2, 's_lookdown'], [Math.max(8, cabe(w('cresce') - 4, 's_emoteundecided', len)), 's_emoteundecided']]);
-    voo(c, lf, [[0, entre(p, PEQ, .6), 8.2, 1], [len, P(14, 36), 11]]); },
+    voo(c, lf, [[0, entre(p, PEQ, .6), 8.2, 1], [len, entre(p, P(14, 36), .6), 11]]); },   // 20/12 (voz real): no fim ele saía pela borda esquerda
   // T5 360 a 950 kg: carinho na Simmental; o sol anda (12 h → 13 h 30); a câmera abre até o cercado inteiro em "novecentos"
   (lf, f, len, c) => { const w = x => na(5, x, len); hora(lerp(12, 13.5, clamp(lf / len))); cercadoVacas(f, 'cow_eat', [SIM]); chiqueiro(f, true);
     // 19/12 (Bruno, 28 s: "carinho longe da vaca"): ele colado no pescoço, do outro lado (de frente para a câmera), a mão no alcance (vaca ~0,35 m de meia largura)
@@ -286,14 +288,14 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(lerp(13.4, 14.8, clamp(lf / len))); some(); chiqueiro(f, true); cercadoVacas(f);
     voo(c, lf, [[0, entre(PEQ_B, PEQ, .55), 6.4], [len, entre(PEQ_B, PEQ, .55), 7.4]]); },   // 19/12: o bezerro mamando na vaca do cercado pequeno; 20/12 (R10): mais alto, a vaca inteira (a cabeça e o lombo saíam do quadro)
   // T7 (era T7; a vista do alto da antiga T6 fica só aqui) virada: os dois cercados do alto; ele anda pela cerca de madeira e confirma de frente em "dobro"
-  (lf, f, len, c) => { const w = x => na(7, x, len); hora(15); chiqueiro(f, true); cercadoVacas(f);
+  (lf, f, len, c) => { const w = x => na(7, x, len); hora(14.85); chiqueiro(f, true); cercadoVacas(f);
     // autorrevisão 18/12: o trecho da cerca passa para o lado do chiqueiro (x 10,5 → 16,5): no alto ele ficava fora do quadro (x 4,5)
     // 19/12 (Bruno, 40 s: "personagem deslizando"): parado (depois de t), ele continuava andando pela rota com o clipe parado → a posição congela no ponto em que parou
     const RT = [[P(9, 32.3).x, P(9, 32.3).z], [P(12.2, 32.3).x, P(12.2, 32.3).z]], t = cabe(w('O dobro') - 6, 's_emoteyes', len - 6), q = rota(RT, Math.min(lf, t) / 30, VEL.s_walk), ts = Math.min(t, chega(RT));   // 19/12: para antes do corredor cercado (x 13)
     if (lf < t && !q.fim) ele(q, q.ry, 's_walk', lf); else atua(lf, f, q, gira(q.ry, CAMV, ts, lf), [[Math.max(t + 6, ts + 9), 's_emoteyes']], { mix: parou(lf, ts) });   // R30 (20/12): salto de 18 cm na parada
     voo(c, lf, [[0, DOIS, 44], [w('oitenta') + 6, DOIS, 40], [t + 4, entre(q, VACAS, .25), 8, 1], [len, entre(q, VACAS, .25), 7.4, 1]]); },
   // T8 (era T8) a porca: a vaca saiu; ele põe feno no cocho e faz carinho na porca; leitões em volta
-  (lf, f, len, c) => { hora(15.1); chiqueiro(f, false, { semPorca: true, semLeitoes: true }); cercadoVacas(f);
+  (lf, f, len, c) => { hora(14.9); chiqueiro(f, false, { semPorca: true, semLeitoes: true }); cercadoVacas(f);
     // autorrevisão 18/12: a porca ao alcance da mão (o carinho era no ar, a 1,45 m) e os leitões parados junto dela, acima da modal
     // (andavam em círculo no lugar, atrás da modal)
     const p = P(24.25, 38.3), pc = { x: p.x + .78, z: p.z }; poe(PORCA, pc, 0, 'pig_pet', f);   // o flanco esquerdo voltado para ele; de 3/4 para a câmera
@@ -304,9 +306,9 @@ const TOMADAS = [
     const nL = PZ.clipLen('s_lootlow') || 74, fL = Math.max(0, nL - 1 - (POE - lf) * .8);
     if (lf < POE) ele(p, ry0, 's_lootlow', fL, { feno: fL < nL * .5, loop: false });
     else ele(p, gira(ry0, ry1, POE, lf), lf < POE + 10 ? 's_idle' : 's_petpig', lf < POE + 10 ? f * .8 : (lf - POE - 10) * .8, { mix: lf < POE + 8 ? ['s_lootlow', nL - 1, false, 1 - sm((lf - POE) / 8), 0] : lf < POE + 18 && lf >= POE + 10 ? ['s_idle', f * .8, true, 1 - sm((lf - POE - 10) / 8), 0] : undefined });
-    const al = entre(p, P(25.9, 37.6), .55); voo(c, lf, [[0, al, 5.4, 1], [len, al, 5.0, 1]]); },
+    const al = entre(p, P(25.9, 37.6), .4); voo(c, lf, [[0, al, 5.8, 1], [len, al, 5.4, 1]]); },   // 20/12 (voz real): ele em pé saía pela borda esquerda
   // T9 (era T11) ordenha: leitões mamando na porca deitada; ele abaixa com o balde, desiste e diz "não" de frente; o balde fica no chão
-  (lf, f, len, c) => { const w = x => na(9, x, len); hora(15.2); chiqueiro(f, false, { semPorca: true, semLeitoes: true }); cercadoVacas(f);
+  (lf, f, len, c) => { const w = x => na(9, x, len); hora(14.95); chiqueiro(f, false, { semPorca: true, semLeitoes: true }); cercadoVacas(f);
     // autorrevisão 18/12: os leitões não liam como mamando (em fila na frente da porca, longe, no canto do quadro) → porca deitada de 3/4 (eixo em z),
     // os três colados na barriga, perpendiculares a ela (de 3/4, cabeça no úbere); ele agacha junto, do lado da barriga; a câmera começa neles
     const pc = P(24.6, 40.0); poe(PORCA, pc, Math.PI, 'pig_sit', f);   // 19/12: girada 180° (medido nos ossos: deitada com giro 0, as patas e a barriga ficam em −x, longe da câmera) → barriga para +x
@@ -326,7 +328,8 @@ const TOMADAS = [
   // ele na frente e a vaca 2,6 m atrás no mesmo trilho (lado a lado na tela, nada cobre ninguém), o sol das 15 h 54 de lado; a câmera acompanha entre os dois
   // 19/12: a vaca sai do cercado pequeno pelas 2 porteiras do corredor (abertas) e entra no grande
   // 20/12 (portão 1: personagem 39, mín 45): o fim da tarde puxado para mais cedo (15 h 54 → 15 h 18), sem voltar no tempo
-  (lf, f, len, c) => { hora(15.3); chiqueiro(f, false); cercadoVacas(f); PORT2.forEach(m => { m.visible = false; }); ABERTA2.forEach(m => { m.visible = true; });
+  // 20/12 (voz real: T10 mais longa, de costas, brilho 43): T7–T11 um quarto de hora mais cedo (15 h → 14 h 51 … 15 h 06 → 15 h 30)
+  (lf, f, len, c) => { hora(15.0); chiqueiro(f, false); cercadoVacas(f); PORT2.forEach(m => { m.visible = false; }); ABERTA2.forEach(m => { m.visible = true; });
     // o bezerro atrás da mãe, ele na frente; cada um para no seu ponto (a vaca não encosta nele, o bezerro não entra na vaca)
     const R = (...l) => l.map(([i, j]) => [P(i, j).x, P(i, j).z]), BASE = [[14, 37.6], [14, 32.8]];
     // R30 (20/12): rumo suave nas quinas (rotaS) e o andar sai por mistura na chegada (saltos de 22 e 29 cm)
@@ -336,7 +339,7 @@ const TOMADAS = [
     poe(INV, v, v.ry, v.fim ? 'cow_idle' : 'cow_walk', lf * 1.0); poe(INVB, b, b.ry, b.fim ? 'calf_idle' : 'calf_walk', lf);
     const m = entre(q, v, .5); voo(c, lf, [[0, m, 10.2], [len, m, 9.6]]); },
   // T11 (era T13) fecho: fim de tarde ainda com sol baixo no assunto (16 h 18 → 16 h 42, autorrevisão 18/12: às 17 h 40 o personagem ficava escuro); lampião aceso na porteira; acena de frente; a câmera sobe
-  (lf, f, len, c) => { const w = x => na(11, x, len); hora(lerp(15.4, 15.8, clamp(lf / len)));    chiqueiro(f, false);
+  (lf, f, len, c) => { const w = x => na(11, x, len); hora(lerp(15.1, 15.5, clamp(lf / len)));    chiqueiro(f, false);
     [[VACA, P(6, 23.4), LADO], [HOL, P(9.4, 24.2), LADO2], [SIM, P(12.6, 27.2), LADO], [TOURO, P(6.8, 28.6), LADO2], [INV, P(13.8, 25.4), LADO], [HOL2, P(4.4, 26.8), LADO]].forEach(([g, p, ry], k) => {
       const n = PZ.clipLen('cow_sitin') || 40, t = lf - k * 6; if (t < n) poe(g, p, ry, t < 0 ? 'cow_idle' : 'cow_sitin', Math.max(0, t), t < 0); else poe(g, p, ry, 'cow_sit', f + k * 7); });
     mama(BEZ, P(9.4, 24.2), LADO, f); poe(BEZ2, P(7.6, 22.5), Math.PI, 'calf_eat', f + 31); poe(BEZ3, P(5.2, 24.6), LADO2, 'calf_idle', f + 47); poe(INVB, P(14.6, 24.8), LADO, 'calf_idle', f + 9);
