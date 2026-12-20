@@ -241,7 +241,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | modal | A secundário · "NÍVEL 3 525 XP ÷ 15 POR PEIXE = DEZENAS" | junta o 525 (antiga T7) com a conta sem resultado calculado |
 | fato | xp-pesca, xp-bonus-inicial, xp-life-and-living | 60 × ¼ = 15; 525 do nível 3 |
 
-### T9 · com bônus, quatro vezes
+### T8 · com bônus, quatro vezes
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais. | o outro lado da conta |

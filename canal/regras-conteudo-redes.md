@@ -15,11 +15,10 @@ Ler ANTES de roteiro, capa, `instrucoes.txt`, ideias e publicação. Não reabri
 - `instrucoes.txt` traz um bloco por rede com esses textos (`canal/modelo-descricoes.md`).
 
 ## 2. Gancho, formato e duração — REGRA
-- Gancho = **surpresa/contradição** ("a culpa não é dos zumbis", "arranhão quase nunca vira zumbi") ou **perda concreta** ("sua horta vai morrer", "se descuidar, eles morrem").
+- Gancho = **surpresa/contradição** ("a culpa não é dos zumbis", "arranhão quase nunca vira zumbi") ou **perda concreta** ("sua horta vai morrer", "se descuidar, eles morrem"). Fato de `info-validada/`.
 - Proibido no gancho, título ou capa: "5 regras", "5 coisas", "aperta X e…" (lista ou instrução).
-- O gancho é fato de `info-validada/` (regra nº 1 do `CLAUDE.md` continua acima de tudo).
 - Formato novo de legenda em todas as redes, adaptado a cada uma.
-- Duração = o que o tema pede, **pode passar de 60 s**. Nunca meta de tempo.
+- Gancho no roteiro, estrutura, duração e pausas do vídeo: **`canal/roteiro.md`** §2–§4 (um número só).
 
 ## 3. Horários — REGRA
 - **Mesmo horário nas 3 redes**: **12h** e **18h30** (Brasília). Nunca entre 0h e 8h.

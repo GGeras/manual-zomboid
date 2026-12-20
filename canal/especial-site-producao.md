@@ -34,7 +34,7 @@ Arquivos (estrutura do `cinema-3d`): `projeto/epsite.plano.json` (planos e falas
 ## 3. Ritmo (edição rápida)
 - 24 takes em ~45 s: média de 1,9 s por take; nenhum passa de 3 s.
 - Recursos de humor: corte seco na piada, zoom de soco, congela-quadro (takes 2 e 20), o zumbi que entra, cai, levanta e "vira amigo".
-- Telão troca de tela por corte, nunca com fade lento. Modal entra na palavra (`canal/qualidade-de-take.md` 4).
+- Telão troca de tela por corte, nunca com fade lento. Modal entra na palavra (`canal/regras-de-cena.md` T3).
 
 ## 4. Decisões (ok do Jose em 15/12 nos 5 pontos; voz final Jhony Tygas, rascunho Piper)
 1. **Telas do site no 3D.** `canal/video3d-pontos.json` (`camada_2d`): "só peças do jogo em 3D; a única camada 2D é a legenda".
