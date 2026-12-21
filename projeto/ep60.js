@@ -4,11 +4,11 @@
 // na direita, o peixe e o lixo entram na esquerda), hora/sol/lampião, enquadramento entre o título e as modais e sons no quadro do evento.
 // Aqui só ficam o lugar, os pontos, os efeitos de água e linha, e os tempos — presos à palavra (palavra()) e ao fim da tomada (cabe()).
 // Lugar: o lago do Sandbox (assets/sandbox/lago.cena.json): ponta do píer (T0–T3, T9–T10), praia (T4–T5) e acampamento da beira (T6–T8).
-import { THREE, PZ, S, scene, prop, U } from './engine.js';
+import { THREE, PZ, S, scene, prop, U, cam } from './engine.js';
 import { camOn, sombras, umaLuz, semAtravessar } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura, setaObjeto } from './animacoes.js';
 import { montarSandbox } from './cena.js';
-import { rodar, palavra, cabe, prepara, seq, maos, hora, luz, lampiao, som, cenario, quem, encosta, maoEm, malhaDaMao, sm, CAMV, mundoDoJogo, TAM_K, ESC, tamanho, peixeNoChao, PLANO, expr, atravessa } from './tomada.js';
+import { rodar, palavra, cabe, prepara, seq, maos, hora, luz, lampiao, som, cenario, quem, encosta, maoEm, malhaDaMao, sm, CAMV, mundoDoJogo, TAM_K, ESC, tamanho, peixeNoChao, PLANO, expr, atravessa, pontaPara, aposPose } from './tomada.js';
 const { clamp, lerp, face } = U;
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 
@@ -76,7 +76,10 @@ const medeEscala = (o, t) => { const r = o.rotation.clone(); o.rotation.set(0, 0
 MAPA.C.G.children.forEach(o => { const t = TAM[ITEM[o.userData.uid]]; if (t) medeEscala(o, t * TAM_K); });
 // apoio: base de cada objeto solto no piso (y .012 do chão da Sandbox)
 const apoia = (o, y = .012) => { o.updateMatrixWorld(true); _b.setFromObject(o); o.position.y += y - _b.min.y; o.updateMatrixWorld(true); };
-['e1', 'e3', 'e4', 'e5', 'e6', 'l26'].forEach(u => { const o = porUid(u); if (o) apoia(o); });   // l26 frigideira do mapa: 3 cm dentro do chão (inspect)
+['e1', 'e3', 'e4', 'e5', 'e6'].forEach(u => { const o = porUid(u); if (o) apoia(o); });
+// l26 (frigideira do mapa, giro [90, 20, 0]: de pé, de fundo vermelho para a câmera, perto da fogueira): na tela caía na altura do peito dele, atrás,
+// e parecia flutuar ao lado (revisores 21/12, T7–T8). Não é do assunto: sai, como a l27 e a l29
+{ const o = porUid('l26'); if (o) o.visible = false; }
 // bancos e mesa do mapa: o tampo vem do tileGeometry do jogo (motor, 21/12); nada de altura fixa aqui
 // l29 (caixinha de anzóis, 9 cm, no banco l24): invisível no quadro; o desenho do banco l24 tem pegada larga (pega a caixa térmica), então ela sai
 { const o = porUid('l29'); if (o) o.visible = false; }
@@ -86,6 +89,10 @@ const VARA_CHAO = porUid('l2');   // a vara deitada do mapa: fica escondida (no 
 const PEIXE_PIER = porUid('l6');   // o robalo deitado no píer é o da T0: só aparece depois (T2 em diante)
 if (PEIXE_PIER) atravessa(PEIXE_PIER, .15);   // 21/12: de lado na tela (de ponta ficava com 48 px; ASSUNTO PEQUENO)
 const LAMP_PIER = porUid('l10'), COOLER = porUid('e4'), CESTO = porUid('e3');
+// os bluegills pequenos do mapa na areia: com o da mão no quadro liam como o mesmo peixe (portão MESMO ITEM DUPLICADO) e, de 27 px, nem
+// se viam (ASSUNTO PEQUENO): saem da praia (T4 e T5 inteiras: sem estado mudando no corte); a prova da margem é a boia rente à beira
+const GILLS_CHAO = MAPA.C.G.children.filter(o => ITEM[o.userData.uid] === 'bluegill_ground');
+GILLS_CHAO.forEach(o => { o.visible = false; });
 
 // ---------- itens de cena (malhas do jogo); os de MÃO são do kit (maos) ----------
 const ROD = 'fishingrod_modern', BASS = 'largemouthbass_hand_medium', GILL = 'bluegill_hand_little', LIXO = 'fishingtrash';
@@ -102,15 +109,16 @@ window.__TILES.push((async () => {
   LAMP_CAMP = peca('lantern_hurricane', .396); LAMP_PRAIA = peca('lantern_hurricane', .396);
   // fileira de "dezenas de peixes": peixes do lago do jogo, alternados (o portão reprova mais de 8 sprites iguais no quadro), cada um no
   // tamanho de chão do jogo (peixeNoChao) com o comprimento do topo do "médio" da espécie (robalo 30 cm como o da T0)
-  const ESP = [['largemouthbass_ground', 30], ['smallmouthbass_ground', 30], ['bluegill_ground', 16], ['yellowperch_ground', 23], ['whitecrappie_ground', 23], ['redearsunfish_ground', 16]].filter(([n]) => PZ.hasMesh(n));
+  // 21/12: só as espécies de ≥ 23 cm (≥ 70 px no plano fechado; as de 16 cm ficavam com 40 px)
+  const ESP = [['largemouthbass_ground', 30], ['yellowperch_ground', 23], ['smallmouthbass_ground', 30], ['whitecrappie_ground', 23]].filter(([n]) => PZ.hasMesh(n));
   for (let k = 0; k < 18; k++) { const [n, cm] = ESP[k % ESP.length]; FILA.push(peca(n, peixeNoChao(n, cm) || .3)); }
   // lampião do acampamento em cima da caixa térmica (topo medido)
   COOLER.updateMatrixWorld(true); _b.setFromObject(COOLER); LAMP_CAMP.position.set((_b.min.x + _b.max.x) / 2, _b.max.y, (_b.min.z + _b.max.z) / 2);
-  LAMP_PRAIA.position.copy(W(11.6, 29.4, .012));   // 20/12: do lado da câmera (antes atrás dele, na sombra das árvores)
+  LAMP_PRAIA.position.copy(W(11.0, 29.35, .012));   // 21/12: à esquerda dele na tela (ele recuou na areia)
   [S.g, ...FILA, BOIA, LAMP_CAMP, LAMP_PRAIA].forEach(o => { if (o) umaLuz(o); });
   // o kit acende o mais perto dele quando escurece, com o raio e a força do lampião do jogo (Lantern_HurricaneLit: 15 ladrilhos, 1,5)
   // (21/12: o da praia acendia às 17 h 48: o jogo acende de 18 h 37 em diante no verão, 1,2 h antes do pôr do sol; portão LAMPIÃO DE DIA)
-  lampiao(LAMP_CAMP); lampiao(LAMP_PRAIA); if (LAMP_PIER) lampiao(LAMP_PIER);
+  lampiao(LAMP_CAMP, { id: 'lampiao_camp' }); lampiao(LAMP_PRAIA, { id: 'lampiao_praia' }); if (LAMP_PIER) lampiao(LAMP_PIER);
   // fogueira do acampamento (camping_01_4, desenho com chama): luz de fogo do jogo, acesa
   { let fg = null; MAPA.C.G.traverse(o => { if (!fg && o.userData.tile === 'camping_01_4') fg = o; }); if (fg) lampiao(fg, { item: 'fogueira', raio: 6 }); }
 })());
@@ -130,8 +138,11 @@ const PONTA = new THREE.Vector3();
 const vara = () => { const me = malhaDaMao('R'); if (!me) return null; if (!PONTA.x) { me.geometry.computeBoundingBox(); PONTA.set(me.geometry.boundingBox.max.x, .086, -.064); }
   S.g.updateMatrixWorld(true); return me.localToWorld(PONTA.clone()); };
 window.__E60 = { tip: () => { const p = vara(); return p && p.toArray().map(v => +v.toFixed(3)); }, pontos: () => ({ CAMP, RYC, CAMP_IN }) };
-const linha = (a, p, barriga = .25) => { const g = LINHA.geometry.attributes.position, n = g.count, e = p.clone().add(new THREE.Vector3(0, .04, 0));
-  for (let i = 0; i < n; i++) { const u = i / (n - 1); g.setXYZ(i, lerp(a.x, e.x, u), lerp(a.y, e.y, u) - barriga * 4 * u * (1 - u), lerp(a.z, e.z, u)); } g.needsUpdate = true; LINHA.visible = true; };
+const linhaDe = (a, e, barriga) => { const g = LINHA.geometry.attributes.position, n = g.count;
+  for (let i = 0; i < n; i++) { const u = i / (n - 1); g.setXYZ(i, lerp(a.x, e.x, u), lerp(a.y, e.y, u) - barriga * 4 * u * (1 - u), lerp(a.z, e.z, u)); } g.needsUpdate = true; };
+const linha = (a, p, barriga = .25) => { const e = p.clone().add(new THREE.Vector3(0, .04, 0)); linhaDe(a, e, barriga); LINHA.visible = true; LINHA.userData.ult = { e, barriga }; };
+// a ponta só vale com a pose final (o kit gira o punho depois do quadro do episódio): a linha é refeita no fim do posClip
+aposPose(() => { const u = LINHA.userData.ult; if (!LINHA.visible || !u) return; const pt = vara(); if (pt) linhaDe(pt, u.e, u.barriga); });
 const boiaEm = (p, f, afunda = 0) => { if (!BOIA) return; BOIA.position.set(p.x, AGUA_Y + Math.sin(f / 30 * 5) * .008 - .06 * afunda, p.z); BOIA.rotation.z = Math.sin(f / 30 * 3) * .12; BOIA.visible = true; };
 const aneis = (p, f, t0, forca = 1) => ANEIS.forEach((r, k) => { const a = (((f - t0 - k * 9) % 40) + 40) % 40 / 26; r.visible = a < 1; if (!r.visible) return;
   r.position.set(p.x, AGUA_Y + .01, p.z); r.scale.setScalar(.06 + a * .45 * forca); r.material.opacity = .5 * (1 - a) * (1 - a); });
@@ -161,6 +172,13 @@ const lanca = (lf, f, tl, alvo, corpo) => { const tr = tl + SOLTA; let pt = vara
 const recolhe = (lf, t0, de) => { const pt = vara(); if (!pt || !BOIA) return; const k = sm((lf - t0) / 22), y = lerp(AGUA_Y, pt.y - .3, k) + Math.sin(Math.PI * k) * .25;
   BOIA.position.set(lerp(de.x, pt.x, k), y, lerp(de.z, pt.z, k)); BOIA.rotation.z = (1 - k) * .3; BOIA.visible = true; linha(pt, BOIA.position.clone().add(new THREE.Vector3(0, .04, 0)), .02); };
 const seta = setaObjeto(), setaR = setaObjeto('#e0263f'); let SETAS = [];   // a seta projeta depois do enquadramento (rodar.depois)
+// alvo da seta sem malha à vista (a seta mede a caixa do objeto): um ponto de 2 cm
+const ponto = () => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(.02, .02, .02), new THREE.MeshBasicMaterial({ visible: false })); g.add(m); return g; };
+const PONTO_BOIA = ponto(), PONTO_PEIXE = ponto();
+// T1 (revisores 21/12: o ▼ caía na bochecha): a seta vai na ponta do peixe mais longe da cabeça na tela, na altura do topo dele
+const aoLado = me => { if (!me) return null; me.updateMatrixWorld(true); _b.setFromObject(me); const c = _b.getCenter(new THREE.Vector3()), hd = S.pz.bones.Bip01_Head.getWorldPosition(new THREE.Vector3());
+  const cd = cam.getWorldDirection(new THREE.Vector3()), rt = new THREE.Vector3().crossVectors(cd, new THREE.Vector3(0, 1, 0)).normalize(), s = Math.sign(c.clone().sub(hd).dot(rt)) || 1, sz = _b.getSize(new THREE.Vector3());
+  const meia = (Math.abs(sz.x * rt.x) + Math.abs(sz.z * rt.z)) / 2; PONTO_PEIXE.position.copy(c).addScaledVector(rt, s * meia * .8); PONTO_PEIXE.position.y = _b.max.y; PONTO_PEIXE.updateMatrixWorld(true); return PONTO_PEIXE; };
 
 // ---------- pontos (coordenadas do mapa) ----------
 const para = (p, q) => face(p.x, p.z, q.x, q.z);
@@ -171,8 +189,11 @@ const MEIO = k => new THREE.Vector3(lerp(PE.x, LONGE.x, k), 0, lerp(PE.z, LONGE.
 const PE2 = W(26.3, 27.25);   // o barril do mapa (carpentry_02_52) ocupa o ladrilho (26; 26): ele fica na tábua de cima
 const AGUA_PE = maoEm('s_fishpickup', PE, RY_LAGO, 'L'), AGUA_LIXO = maoEm('s_fishingpickup_trash', PE2, RY_LAGO, 'L');
 // praia: a areia acaba em i 12,5; o peixe pequeno é tirado na areia, no ponto da mão esquerda do s_fishpickup
-const PRAIA = W(11.85, 28.75), MARGEM = W(12.75, 28.9), BEIRA = W(14.9, 29.3), RY_PRAIA = para(PRAIA, BEIRA);
+// 21/12 (revisores: "vale onde a boia cai, não onde você está" sem prova): ele recua na areia (1,1 m da água) e a boia cai rente à margem (0,8 m)
+const PRAIA = W(11.4, 28.8), MARGEM = W(12.7, 28.95), BEIRA = W(13.3, 29.1), RY_PRAIA = para(PRAIA, BEIRA);
 const AREIA_PEGA = maoEm('s_fishpickup', PRAIA, RY_PRAIA, 'L');
+// tufo de capim do mapa 1,4 m atrás dele na areia: na tela caía colado ao peito (portão ITEM SOLTO NO AR): sai o que fica a ≤ 1,6 m da PRAIA
+MAPA.C.G.traverse(o => { if (o.userData.item !== 'grasstuft') return; const q = o.getWorldPosition(new THREE.Vector3()); if (Math.hypot(q.x - PRAIA.x, q.z - PRAIA.z) <= 1.6) { for (let g = o; g && g !== MAPA.C.G; g = g.parent) { g.visible = false; g.userData.fora = true; } } });
 const mid = (a, b, k) => ({ x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) });
 // acampamento: de onde ele chega (CAMP_IN) e o lugar diante do cesto, medido pelo s_lootlow (mão direita na boca do cesto, de perfil para a câmera,
 // longe da caixa térmica e das toras)
@@ -188,8 +209,12 @@ const CAMP_IN = (() => { let best = null; for (let k = 0; k < 24; k++) { const a
   let folga = 9; for (let u = 0; u <= 1.001; u += .1) { const x = lerp(q.x, CAMP.x, u), z = lerp(q.z, CAMP.z, u); for (const [o, r] of OBST) folga = Math.min(folga, Math.hypot(x - o.x, z - o.z) - r); }
   const lado = Math.abs(Math.sin(face(q.x, q.z, CAMP.x, CAMP.z) - CAMV)); const sc = folga >= .3 ? 1 + lado * .3 : folga; if (!best || sc > best.sc) best = { sc, q, folga }; }
   if (best.folga < .1) console.error('KIT: caminho da T6 sem folga', best.folga.toFixed(2)); return best.q; })();
-const FILA0 = W(14.7, 20.45);
-const fila = (n, de, dir, passo = .48, y = .012) => FILA.forEach((o, k) => { o.visible = k < n; if (!o.visible) return; o.position.set(de.x + dir.x * passo * k, y, de.z + dir.z * passo * k); o.rotation.y = .5 + (k % 3) * .15; });
+// fileira (21/12, revisores: peixes de 30–40 px soltos na grama): reta, deitada de lado na tela (o comprimento todo à vista), na frente dele
+// (0,42 m para a câmera), do lado do cesto e para fora do quadro pela esquerda ("dezenas"); a 1ª junto da caixa térmica sem tocar nela
+const TELA_D = { x: Math.SQRT1_2, z: -Math.SQRT1_2 }, FRENTE = { x: Math.SQRT1_2, z: Math.SQRT1_2 };
+const FILA0 = new THREE.Vector3(CAMP.x + FRENTE.x * .42 + TELA_D.x * .2, 0, CAMP.z + FRENTE.z * .42 + TELA_D.z * .2), FILA_DIR = { x: -TELA_D.x, z: -TELA_D.z };
+const fila = (n, de, dir, passo = .3, y = .012) => FILA.forEach((o, k) => { o.visible = k < n; if (!o.visible) return; o.position.set(de.x + dir.x * passo * k, y, de.z + dir.z * passo * k);
+  if (o.userData.ryFila == null) { atravessa(o); o.userData.ryFila = o.rotation.y; } o.rotation.y = o.userData.ryFila + ((k % 3) - 1) * .06; });
 // voo: chaves [quadro, ponto, altura]; zoom em escala. O enquadramento (título/modais/borda) é do kit
 const voo = (c, lf, ch) => { let k = 0; while (k < ch.length - 2 && lf >= ch[k + 1][0]) k++; const [t0, a, h0] = ch[k], [t1, b, h1] = ch[Math.min(k + 1, ch.length - 1)], t = sm((lf - t0) / Math.max(1, t1 - t0));
   const h = h0 * Math.pow(h1 / h0, t), q = h1 === h0 ? t : (h - h0) / (h1 - h0); camOn(c, lerp(a.x, b.x, q), lerp(a.z, b.z, q), h, .45); };
@@ -218,11 +243,11 @@ const TOMADAS = [
     if (lf < tp) { pesca(f, LONGE, bate(lf, t), t); if (lf > 45 && BOIA) quem(BOIA); if (BOIA) expr({ olha: BOIA, peso: .6 * sm((tp - 6 - lf) / 10) }); } else { if (r.q < 21) respingo(AGUA_PE, lf, tp + 4, .7); recolhe(lf, tp, LONGE); if (BOIA) quem(BOIA); }   // a boia (causa do respingo) acima das modais; depois pendurada na vara
     som('waterSplash', { q: Math.round(t), causa: BOIA, motivo: 'a boia afunda: o peixe morde', db: -17 }); som('getFish', { q: Math.ceil(tp + 21 / .8), causa: malhaDaMao('L'), motivo: 'o peixe sai da água na mão esquerda', db: -16 });
     // abre no geral (lago e píer, ABERTURA: ≥ 1,5 × a mediana) e desce devagar até o aberto, com o alvo quase parado (pan ≤ 0,35 da largura/s)
-    voo(c, lf, [[0, PIER_G, 22], [30, PIER_G, 22], [125, MEIO(.48), AB], [len, MEIO(.45), AB]]); },
+    voo(c, lf, [[0, PIER_G, 22], [30, PIER_G, 22], [125, MEIO(.48), AB], [len, MEIO(.15), ME]]); },   // fecha no médio ao tirar o peixe (revisores: pequeno)
   // T1 dois por centímetro — perto: segue o mesmo s_fishpickup do fim da T0, devagar, no trecho em que ele mostra o peixe
   (lf, f, len, c) => { hora(17.1, 17.25); if (PEIXE_PIER) PEIXE_PIER.visible = false; const q0 = Math.min((dur(0) - T0P()) * .8, 120);
     seq(lf, f, PE, RY_LAGO, [[0, 'Fishing:pickup', { q0, vel: .3, ate: 140 / 186 }]]);
-    maos({ R: ROD, L: BASS }); SETAS.push([seta, () => malhaDaMao('L'), lf]); recolhe(lf, -99, LONGE);
+    maos({ R: ROD, L: BASS }); SETAS.push([seta, () => aoLado(malhaDaMao('L')), lf]); recolhe(lf, -99, LONGE);
     voo(c, lf, [[0, MEIO(.06), FE], [len, PE, FE]]); },   // fechado: o peixe grande na tela (do aberto do fim da T0)
   // T2 lixo — outra lançada: tira lixo (s_fishingpickup_trash; o lixo entra na esquerda no contato) e reprova de frente em "Um só"
   (lf, f, len, c) => { hora(17.4, 17.5); const tg = cabe(palavra(2, 'Um só') - 6, 's_emotethumbsdown', len, 1);
@@ -251,42 +276,48 @@ const TOMADAS = [
     else if (lf < tf) { const P = peixe(lf); boiaEm(P, f, .7); const pt = vara(); if (pt) linha(pt, BOIA.position, 0); if (BOIA) quem(BOIA);
       const tR = ts + Math.floor((lf - ts) / 14) * 14; respingo(peixe(tR), lf, tR, .55 + .2 * Math.sin(tR)); }
     else if (r.q < 21) respingo(MARGEM, lf, tf, .5);
+    // "vale onde a boia cai": a seta vermelha volta ao ponto da água onde a boia caiu (rente à margem), longe dele
+    { const to = palavra(4, 'onde a boia cai') - 4; if (lf >= to) { PONTO_BOIA.position.set(BEIRA.x, AGUA_Y, BEIRA.z); PONTO_BOIA.updateMatrixWorld(true); SETAS.push([setaR, () => PONTO_BOIA, lf - to]); } }
     som('waterSplash', { q: Math.round(tb), causa: BOIA, motivo: 'a boia afunda perto da beira: o peixe morde', db: -17 }); som('getFish', { q: Math.ceil(tf + 21 / .8), causa: malhaDaMao('L'), motivo: 'o peixe pequeno sai na mão esquerda', db: -17 });
-    voo(c, lf, [[0, W(13.4, 28.9), AB], [tb, W(13.3, 28.95), AB], [tf, W(12.6, 28.9), ME], [len, W(12.4, 28.85), ME]]); },   // praia: aberto → médio
+    voo(c, lf, [[0, W(12.95, 28.6), AB], [tb, W(12.9, 28.6), AB], [tf, W(12.35, 28.7), ME], [len, W(12.0, 28.8), ME]]); },   // praia: aberto → médio, ele e a boia no quadro; no fim desliza até ele (ritmo: novidade a cada 3 s)
   // T5 re-gancho — na praia, a vara na direita e o peixe pequeno na esquerda; sai da pose do fim da T4 e nega de frente (s_emoteno) em "outra coisa"
   (lf, f, len, c) => { hora(18.0, 18.15); const tn = cabe(palavra(5, 'outra coisa') - 6, 's_emoteno', len);
     seq(lf, f, PRAIA, RY_PRAIA, [[0, 's_idle'], [tn, 's_emoteno']], { de: ['s_fishpickup', T4FIM(), false], misDe: 12 });
-    maos({ R: ROD, L: GILL }); voo(c, lf, [[0, W(12.3, 28.8), FE], [len, PRAIA, FE]]); },   // fechado (do médio do fim da T4)
+    maos({ R: ROD, L: GILL }); voo(c, lf, [[0, W(11.8, 28.85), FE], [len, PRAIA, FE]]); },   // fechado (do médio do fim da T4)
   // T6 VIRADA — acampamento no crepúsculo: chega andando com o robalo na direita (s_walk), para diante do cesto e reprova em "um quarto"
   (lf, f, len, c) => { hora(19.9, 20.1); const tw = 38, k = clamp(lf / tw), p = mid(CAMP_IN, CAMP, k), r = para(CAMP_IN, CAMP), td = cabe(palavra(6, 'um quarto') - 6, 's_emotethumbsdown', len);
     seq(lf, f, lf < tw ? p : CAMP, r, [[0, 's_walk', { q0: 0, vel: 1 }], [tw, 's_idle'], [td, 's_emotethumbsdown']]);
     maos({ R: BASS }); const nw = nq('s_walk') / 2; for (let q = 6; q < tw; q += nw) som('PZ_grassFoot_01', { q: Math.round(q), causa: 'S', motivo: 'passo dele na grama (s_walk)', db: -20 });
-    voo(c, lf, [[0, CAMP_ALTO, AB], [tw, mid(CAMP_ALTO, CAMP, .6), AB], [tw + 60, CAMP, ME], [len, CAMP, ME]]); },   // chega no aberto, fecha no médio
+    voo(c, lf, [[0, mid(CAMP_ALTO, CAMP_IN, .45), AB], [tw, mid(CAMP_ALTO, CAMP, .6), AB], [tw + 60, CAMP, ME], [len, CAMP, ME]]); },   // chega no aberto (ele entra a x ≤ 0,72), fecha no médio
   // T7 nível 3 e dezenas de peixes — do alto: agacha no cesto (s_lootlow), a mão direita leva o robalo para dentro no contato (fica no cesto);
   // levanta e, de frente, fica indeciso (s_emoteundecided) junto de "dezenas"; a fileira de peixes cresce para fora do quadro
   (lf, f, len, c) => { hora(21.0, 21.15); const tl = 40, tu = cabe(palavra(7, 'dezenas') - 4, 's_emoteundecided', len);
     seq(lf, f, CAMP, RYC, [[0, 's_idle'], [tl, 'Loot:low', { q0: 0, vel: 1, alvo: BOCA, mao: 'R', mis: 20 }], [tl + 40, 's_idle', { mis: 20 }], [Math.max(tl + 62, tu), 's_emoteundecided']]);
     maos({ R: BASS }, [{ q: tl + 19, mao: 'R', larga: BASS }]);
-    fila(Math.min(18, Math.floor(clamp((lf - 4) / (len * .7)) * 18)), FILA0, { x: 1, z: 0 }, .6);
-    voo(c, lf, [[0, W(15.6, 19.7), AB], [len, W(15.9, 19.9), AB * 1.1]]); },   // aberto, sobe um pouco com a fileira (do médio da T6)
+    fila(Math.min(18, Math.floor(clamp((lf - 4) / (len * .7)) * 18)), FILA0, FILA_DIR);
+    // em "dezenas" ele olha a fileira (a cabeça; o corpo vira 3/4 para a câmera pelo kit: reação "suspiro")
+    { const td = palavra(7, 'dezenas'); expr({ olha: FILA[3], peso: .7 * sm((lf - td + 8) / 10) * sm((td + 50 - lf) / 12) }); }
+    const C7 = new THREE.Vector3(CAMP.x + FRENTE.x * .3, 0, CAMP.z + FRENTE.z * .3);
+    voo(c, lf, [[0, C7, FE], [len, { x: C7.x - TELA_D.x * .35, z: C7.z - TELA_D.z * .35 }, FE * 1.05]]); },   // fechado: ele e a fileira (≥ 70 px por peixe), desliza para a esquerda com ela (do médio da T6)
   // T8 quatro vezes — tira o robalo do cesto (s_lootlow: a direita pega no contato), levanta e faz joinha (s_thumbsup, esquerda) em "quatro"
   // entra por corte (câmera mais alta: muda o plano); vira para o cesto, agacha e tira o robalo
   (lf, f, len, c) => { hora(21.3, 21.45); const tl = 40, tj = cabe(palavra(8, 'quatro') - 8, 's_thumbsup', len, 1);
     seq(lf, f, CAMP, RYC, [[0, 's_idle'], [tl, 'Loot:low', { q0: 0, vel: 1, alvo: BOCA, mao: 'R', mis: 20 }], [tl + 38, 's_idle', { mis: 20 }], [Math.max(tl + 60, tj), 's_thumbsup', { vel: 1 }]]);
     maos({}, [{ q: tl + 19, mao: 'R', pega: BASS }]);
     som('levelup', { q: palavra(8, 'quatro'), causa: 'S', motivo: 'o XP dele sobe: "quatro vezes"', db: -18 });
-    fila(Math.max(4, 18 - Math.floor(clamp((lf - tl - 50) / 30) * 14)), FILA0, { x: 1, z: 0 }, .6);
-    voo(c, lf, [[0, W(15.6, 19.4), FE], [len, W(15.5, 19.2), FE]]); },   // fechado (do aberto da T7)
+    fila(Math.max(4, 18 - Math.floor(clamp((lf - tl - 50) / 30) * 14)), FILA0, FILA_DIR);
+    voo(c, lf, [[0, W(15.6, 19.4), ME], [len, W(15.5, 19.3), ME]]); },   // médio (do fechado da T7)
   // T9 regra prática — volta ao píer à noite: lança longe da beira (o mesmo arremesso da T3); lampião aceso nas tábuas (kit)
   (lf, f, len, c) => { hora(22.2, 22.35); const tl = palavra(9, 'lance') - 22, segs = [[0, 'Fishing:idle'], [tl, 'Fishing:cast', { q0: 0 }], [tl + nq('s_fishingcast') / .8 - 8, 'Fishing:idle']];
     const corpo = l => { seq(l, f - lf + l, PE, RY_LAGO, segs); maos({ R: ROD }); };
     corpo(lf); const L = lanca(lf, f, tl, LONGE, corpo); if (L.caiu) SETAS.push([seta, () => BOIA, lf - L.t]); if (BOIA) quem(BOIA); if (L.caiu && BOIA) expr({ olha: BOIA, peso: .6 * sm((lf - L.t) / 12) });
     som('fishingline', { q: Math.ceil(L.tr), causa: BOIA, motivo: 'a linha corre: a boia solta da ponta da vara', db: -16 });
-    voo(c, lf, [[0, MEIO(.42), GE], [len, MEIO(.48), GE]]); },   // geral: o píer, a boia longe da beira e o lago (do fechado da T8)
+    voo(c, lf, [[0, MEIO(.42), GE], [Math.round(len * .6), MEIO(.46), GE], [len, MEIO(.3), GE * .85]]); },   // geral: o píer, a boia longe da beira e o lago (do médio da T8); no fim aproxima dele (LUZ PULOU NO CORTE)
   // T10 pergunta — vira de frente e acena (s_emotewavebye, esquerda) com a vara na direita; câmera fecha nele e sobe no fim
   (lf, f, len, c) => { hora(22.35, 22.5); const tw = cabe(palavra(10, 'Manda') - 10, 's_emotewavebye', len);
+    pontaPara(LONGE);   // a linha está na água: no aceno a vara segue apontando para a boia (revisores 21/12: a ponta ia ao chão)
     seq(lf, f, PE, RY_LAGO, [[0, 'Fishing:idle'], [tw, 's_emotewavebye', { volta: 's_fishingidle' }]]); maos({ R: ROD });
-    pesca(f, LONGE, 0); voo(c, lf, [[0, MEIO(.08), FE], [len - 72, PE, FE], [len, MEIO(.2), 20]]); },   // fechado (do geral da T9), sobe no fim (FECHO)
+    pesca(f, LONGE, 0); voo(c, lf, [[0, MEIO(.12), ME], [Math.max(40, len - 110), PE, FE], [len - 72, PE, FE], [len, MEIO(.2), 20]]); },   // entra no médio (do geral da T9, a mesma parte do píer no quadro), fecha nele e sobe no fim (FECHO)
 ];
 // seta: a de cada tomada projeta com a câmera final; a que não foi pedida no quadro some (era o ▼ da T1 que ficava na tela nas seguintes)
 rodar(TOMADAS, { antes: f => mundo(f), depois: () => { [seta, setaR].forEach(fn => { if (!SETAS.some(x => x[0] === fn)) fn(null, 0); }); SETAS.forEach(([fn, o, l]) => fn(o(), l)); } });

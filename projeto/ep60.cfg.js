@@ -28,15 +28,15 @@ window.EP = {
   PAL: [[0.05, 0.55, 0.91, 1.2, 2.08, 2.19, 2.48, 2.83, 4.52, 4.81, 5.47, 5.8], [0.05, 0.7, 0.83, 1.75, 2.06, 2.57, 2.73, 3.02, 3.09, 3.24, 3.66, 3.92, 4.7, 5.03, 5.11], [0.05, 0.45, 1.24, 1.56, 1.74, 1.98], [0.05, 0.76, 0.87, 1.01, 1.29, 1.46, 1.72, 2.79, 2.93, 3.29, 4.05, 4.1, 4.21, 4.55, 4.71, 5.04, 5.51, 5.56, 5.91, 5.91], [0.01, 0.68, 0.77, 1.09, 1.25, 1.63, 1.72, 1.96, 2.57, 2.74, 3.09, 3.71, 3.95, 4.15, 4.53, 4.93, 5.8, 6.03, 6.37, 6.53, 6.76, 7.08, 7.2, 7.61, 7.88], [0.05, 0.18, 0.28, 0.44, 0.72, 0.84, 1.33, 1.67, 1.96, 1.98, 2.44, 2.81, 2.94, 3.23, 3.52], [0.05, 0.21, 0.41, 0.61, 1.19, 1.33, 1.48, 1.63, 2.25, 2.34, 2.57, 3.4, 3.68, 3.95, 4.16, 4.87, 5.19, 5.43, 5.59, 5.82, 6.19, 6.33, 6.43], [0.05, 0.11, 0.44, 0.8, 1.12, 1.57, 1.74, 2.08, 2.45, 2.73, 2.99, 3.51, 3.88, 4.47, 4.72, 5.16, 5.32], [0.03, 0.23, 0.33, 0.6, 0.72, 1.24, 1.45, 1.71, 2.03, 2.15, 2.33, 3.1, 3.46, 3.77], [0.04, 0.9, 1.4, 1.55, 1.74, 1.97, 2.09, 2.65, 2.69, 2.86, 3.45, 4.07, 4.33, 4.6, 4.81], [0.05, 0.26, 0.57, 0.79, 1.49, 1.8, 1.96, 2.18, 2.36, 2.66, 2.8]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
-    { i: 0, a: 'VALIA 60 XP', b: 'DEU 15', col: 'red', size: 100 },
+    { i: 0, a: 'ESSE PEIXE VALIA', b: 'CADÊ O RESTO?', col: 'red', size: 96 },   // 21/12 (revisores + TÍTULO REPETE A MODAL): os números ficam na modal; o título fecha na pergunta
     { i: 1, a: 'A XP DA PESCA', b: 'VEM DO TAMANHO', col: 'bone', size: 92 },
-    { i: 2, a: 'LIXO', b: 'DÁ 1 XP', col: 'yellow', size: 100 },
-    { i: 3, a: 'PESCA 0', b: 'SÓ PEIXE LEVE', col: 'yellow', size: 100 },
+    { i: 2, a: 'LIXO', b: 'QUASE NADA', col: 'yellow', size: 100 },   // 21/12: o 1 XP fica na modal
+    { i: 3, a: 'NO COMEÇO', b: 'SÓ PEIXE LEVE', col: 'yellow', size: 100 },   // 21/12: o "Pesca 0" fica na modal
     { i: 4, a: 'BOIA NA MARGEM', b: 'PEIXE ENCOLHE', col: 'red', size: 92 },
     { i: 5, a: 'O QUE CORTA', b: 'É OUTRA COISA', col: 'bone', size: 100 },
-    { i: 6, a: 'SEM BÔNUS', b: 'XP VALE ¼', col: 'red', size: 100 },
-    { i: 7, a: 'PESCA 3 = 525 XP', b: 'DEZENAS DE PEIXES', col: 'red', size: 84 },
-    { i: 8, a: 'COM BÔNUS', b: '4 VEZES MAIS', col: 'green', size: 100 },
+    { i: 6, a: 'SEM BÔNUS', b: 'A XP DESPENCA', col: 'red', size: 100 },   // 21/12: o ¼ fica na modal
+    { i: 7, a: 'SUBIR DE NÍVEL', b: 'DEZENAS DE PEIXES', col: 'red', size: 92 },   // 21/12 (revisores): o "= 525" lia como Pesca valendo 525; nível e XP ficam na modal
+    { i: 8, a: 'COM BÔNUS', b: 'A XP INTEIRA', col: 'green', size: 100 },   // 21/12: o ×4 fica na modal
     { i: 9, a: 'BOIA LONGE', b: 'BÔNUS EM PESCA', col: 'green', size: 92 },
     { i: 10, a: 'MANDA PRA QUEM', b: 'PESCA NA BEIRA', col: 'bone', size: 92, d: 66 },   // autorrevisão: a 2ª linha entra em "só pesca na beira" (ritmo: nada novo > 3 s na T10 sem modal)
   ],
@@ -82,7 +82,8 @@ window.EP = {
       { n: BASS, lab: 'GANHOU', val: '15 ?', cor: R, borda: R, at: na(5, 'quinze') }], max: 220 }]));
     // T6 VIRADA (A): bônus de Pesca na criação: SEM → ×¼; o "+15 ?" perde o "?"
     // 20/12: sem o "60 vira +15" (a voz não diz 60 nem 15 aqui): o ¼ entra em "um quarto"
-    tira(6, b(6, { n: PESCA, titulo: 'BÔNUS DE PESCA', tag: 'NA CRIAÇÃO', cor: R, at: ini(6) }, [{ cel: [
+    // 21/12 (revisores): a voz cita "profissão e traços" e nada na tela dizia: a 1ª linha entra na palavra
+    tira(6, b(6, { n: PESCA, titulo: 'BÔNUS DE PESCA', tag: 'NA CRIAÇÃO', cor: R, at: ini(6) }, [{ frase: 'PROFISSÃO + TRAÇOS → BÔNUS', cor: A, at: na(6, 'profissão') }, { cel: [
       { n: PESCA, lab: 'SEM BÔNUS', val: 'DE PESCA', cor: R, at: na(6, 'Sem bônus') }, { s: '→', cor: R, at: na(6, 'toda XP') },
       { n: PESCA, lab: 'TODA XP', val: '×¼', cor: R, borda: R, at: na(6, 'um quarto') }] }]));
     // T7 (A secundário): 525 ÷ 15 por peixe → dezenas de peixes (sem o resultado calculado)
@@ -92,13 +93,14 @@ window.EP = {
       { n: BASS, lab: 'SEM BÔNUS', val: 'DEZENAS', cor: R, borda: R, at: na(7, 'dezenas') }] }]));
     // T8 (B): sem ×¼ → 15 ✕ · bônus 1 ×1 → 60 ✓
     // 20/12: cada número na palavra que a voz diz (antes "SEM BÔNUS ×¼ · 15" entrava no início da tomada, sem a voz dizer)
-    tira(8, b(8, { n: PESCA, titulo: 'COM BÔNUS', cor: V, at: na(8, 'ponto') - 4 }, [{ cel: [
-      { n: PESCA, lab: 'BÔNUS', val: '+1', cor: V, at: na(8, 'ponto') }, { s: '→', at: na(8, 'mesmo peixe') },
-      { n: BASS, lab: 'O MESMO PEIXE', val: '60 XP', cor: V, borda: V, at: na(8, 'sessenta') }, { s: '=', cor: V, at: na(8, 'quatro') - 2 },
-      { n: PESCA, lab: 'XP', val: '×4', cor: V, borda: V, at: na(8, 'quatro') }] }]));
+    // 21/12 (revisores: "60 XP = ×4" lia errado): o mesmo peixe lado a lado, sem bônus (o 15 da T0) → com 1 ponto (60), e o ×4 embaixo
+    tira(8, b(8, { n: PESCA, titulo: 'O MESMO PEIXE', cor: V, at: na(8, 'mesmo peixe') - 4 }, [{ cel: [
+      { n: BASS, lab: 'SEM BÔNUS', val: '15 XP', cor: R, at: na(8, 'mesmo peixe'), derivado: '60 × ¼ (xp-pesca, xp-bonus-inicial): o mesmo 15 do gancho (T0) e do re-gancho (T5)' }, { s: '→', cor: V, at: na(8, 'sessenta') - 2 },
+      { n: BASS, lab: 'BÔNUS +1', val: '60 XP', cor: V, borda: V, at: na(8, 'sessenta') }] },
+      { frase: '×4 DE XP', cor: V, at: na(8, 'quatro') }]));
     // T9 regra prática (B): duas células com ✓ (20/12: a T9 antiga, TV/VHS, saiu inteira: teto de 75 s)
     tira(9, b(9, { n: ROD, titulo: 'REGRA', cor: V, at: ini(9) }, [{ cel: [
-      { n: BOIA, lab: 'BOIA LONGE DA MARGEM', val: Q.SIM, cor: V, borda: V, at: na(9, 'margem') }, { n: PESCA, lab: 'BÔNUS EM PESCA', val: Q.SIM, cor: V, borda: V, at: na(9, 'bônus') }], max: 330 }]));
+      { n: BOIA, lab: 'BOIA LONGE DA MARGEM', val: Q.SIM, cor: V, borda: V, at: na(9, 'margem') }, { n: PESCA, lab: 'BÔNUS EM PESCA NA CRIAÇÃO', val: Q.SIM, cor: V, borda: V, at: na(9, 'bônus') }], max: 380 }]));   // 21/12: "na criação" como na T6
     // T10: sem modal (a pergunta sozinha)
   },
 };
