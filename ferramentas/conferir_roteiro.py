@@ -393,7 +393,9 @@ def clipes(acao):   # ação da ficha → clipes do jogo ("animacao.s_x", chave 
 
 REACOES = [   # (padrão na fala/título sem acento, clipes aceitos, o que a fala pede) — tabela "Reações do jogo (P14)"
     (r'\bnao sei\b|\bsera que\b|\bduvida\b', {'s_emoteshrug', 's_emoteundecided'}, 'dúvida ("não sei")'),
-    (r'\b(ini|tit) nao\b', {'s_emoteno', 's_emotethumbsdown'}, 'negação ("não" como veredito: abre a frase ou o título)'),   # "não" no meio da frase é contraste, não pede gesto (21/12)
+    # "não" como veredito: abre a frase ou o título, ou corrige depois da vírgula ("X, não Y": 3ª revisão do EP60, T4 "cai, não onde você está");
+    # "não" no meio da oração ("que não morde") é contraste e não pede gesto (21/12)
+    (r'\b(ini|tit|vg)\s+nao\b', {'s_emoteno', 's_emotethumbsdown'}, 'negação ("não" como veredito: abre a frase, o título ou vem depois da vírgula)'),
     (r'\bcalma\b|\bcuidado\b|\batencao\b', {'s_emotestop'}, 'alerta ("calma/cuidado")'),
     (r'\bdor\b|\bdores\b|\bferid|\bmachuc', {'s_painarm', 's_emotepainleftarm', 's_emotewipeleftarm', 's_emotewipebrow'}, 'dor ou ferida'),
 ]
@@ -513,7 +515,8 @@ def main(nn):
             sobra = dur - (EP['T'][i] - C(i) / FPS + EP['OFF'] + PAL[i][-1] + max(.25, .07 * len(ult)))
             if sobra > 2.5: A(i, f'TOMADA PARADA NO FIM: {sobra:.1f} s sem fala depois de "{ult}" (tomada de {dur:.1f} s)')
         pps = pal / max(.5, dur)   # texto ÷ duração da tomada (com a pausa depois da fala)
-        if not 1.8 <= pps <= 3.6: A(i, f'ritmo {pps:.1f} palavras/s ({pal} palavras em {dur:.1f} s de tomada; normal 1,8–3,6: {"lento, tomada longa para a fala" if pps < 1.8 else "rápido demais"})')
+        # 21/12 (3ª revisão do EP60: T0 1,7 e T2 1,6 passaram como aviso e a sobra faltou nas pausas da virada): fora de 1,8–3,6 = ERRO (S8)
+        if not 1.8 <= pps <= 3.6: E(i, f'RITMO FORA DE 1,8–3,6: {pps:.1f} palavras/s ({pal} palavras em {dur:.1f} s de tomada; {"lento, tomada longa para a fala: encurtar a espera e dar a sobra às pausas que faltam" if pps < 1.8 else "rápido demais: tomada mais longa ou fala mais curta"})')
 
     # e2: duração da voz 60–75 s (Bruno, 20/12; canal/regras-de-cena.md (c)) e fala longa (> 24 palavras)
     dv, fonte = duracao_audio(vo) if os.path.exists(vo) else None, 'mp3'
@@ -650,7 +653,7 @@ def main(nn):
     princ = []
     for i in range(N):
         t = TD[i]; cl = [c for a in t.get('acoes') or [] if isinstance(a, dict) for c in clipes(a.get('acao'))]
-        nrm = lambda x: re.sub(r'[^a-z0-9 ]', ' ', re.sub(r'[.!?;:]', ' ini ', sa(x or '')))
+        nrm = lambda x: re.sub(r'[^a-z0-9 ]', ' ', re.sub(r',', ' vg ', re.sub(r'[.!?;:]', ' ini ', sa(x or ''))))
         texto = ' ini ' + nrm(TXT[i]) + ' tit ' + nrm(tit_de(i)) + ' '
         if t and com_S(t):
             resto = texto
@@ -865,6 +868,51 @@ def main(nn):
         fi = TD[i].get('ficha')
         if isinstance(fi, dict) and fi.get('palavra') and sa(fi['palavra']) not in sa(TXT[i] or ''):
             E(i, f'PALAVRA DA FICHA NÃO ESTÁ NA FALA: "{fi["palavra"]}" (ficha lateral só na tomada da fala que a cita); fala: "{TXT[i]}"')
+
+    # u: TABELA × DECUPAGEM, T INEXISTENTE e CABEÇALHO VELHO (21/12, 3ª revisão do EP60 R-2: a tabela da T5 dizia "vara deitada na areia" com a
+    # vara na mão no bloco; a T7 "mão vazia" com o robalo e s_lootlow no bloco; a T10 citava "T14"; cabeçalho "rascunho", "espera o seu ok",
+    # "12 tomadas (T0–T11)" com 11). A tabela da ficha e a decupagem usada (tomadas.json) dizem o mesmo (canal/roteiro.md, item 7)
+    if rot and TOM is not None:
+        try:
+            import decupagem
+            FCH, MDT = decupagem.fichas(rot[0])
+        except Exception as x: FCH, MDT = [], ''; infos.append(f'tabela das fichas não lida ({x}): TABELA × DECUPAGEM pulado')
+        IDS = lambda s: set(re.findall(r'`?((?:objeto|animacao)\.[\w.-]+)`?', s or ''))
+        for i, (nome, tit, lin, js, err) in enumerate(FCH[:N]):
+            t = TD[i] if i < len(TD) else {}
+            if not t: continue
+            todo = ' '.join(f'{k} {v[0]} {v[1]}' for k, v in lin.items()) + ' ' + tit
+            for n in sorted({int(x) for x in re.findall(r'\bT(\d+)\b', todo)}):
+                if n >= N: E(i, f'T INEXISTENTE: a ficha da {nome} cita "T{n}" e o vídeo tem T0–T{N - 1} (corrigir a referência na tabela)')
+            anim_t = {x for x in IDS(lin.get('animação', lin.get('animacao', ('', '')))[0]) if x.startswith('animacao.')}
+            anim_b = {str(a.get('acao') or '') for a in t.get('acoes') or [] if isinstance(a, dict) and str(a.get('acao') or '').startswith('animacao.')}
+            if anim_t and anim_b and anim_t != anim_b:
+                E(i, f'TABELA × DECUPAGEM: animação da tabela {", ".join(sorted(anim_t))} × acoes da decupagem {", ".join(sorted(anim_b))} (alinhar a tabela ao ep{nn}.tomadas.json)')
+            mt = lin.get('mão', lin.get('mao', ('', '')))[0]
+            if mt:
+                mi = t.get('maos_inicio') or {}; na_mao = {str(v) for v in mi.values() if v} | {str((a.get('pega') or {}).get('item')) for a in t.get('acoes') or [] if isinstance(a, dict) and (a.get('pega') or {}).get('item')}
+                ids_t = {x for x in IDS(mt) if x.startswith('objeto.')}
+                if re.match(r'\s*vazi[ao]', mt, re.I) and na_mao:
+                    E(i, f'TABELA × DECUPAGEM: a tabela diz mão "{mt[:40]}" e a decupagem tem {", ".join(sorted(na_mao))} na mão (maos_inicio/pega)')
+                elif ids_t:
+                    so_b = {x for x in (str(v) for v in mi.values() if v) if x not in ids_t}
+                    so_t = {x for x in ids_t if x not in na_mao}
+                    if so_b or so_t: E(i, 'TABELA × DECUPAGEM: mão da tabela × decupagem — ' + '; '.join(x for x in (so_b and 'na mão só na decupagem: ' + ', '.join(sorted(so_b)), so_t and 'na mão só na tabela: ' + ', '.join(sorted(so_t))) if x))
+            md_mod = lin.get('modal', ('', ''))[0]
+            if md_mod and t.get('modais'):
+                # só o texto da modal entre aspas; a palavra de entrada ("em "um quilo"") e o que vem de outra tomada ("da T0") ficam fora
+                n_t = {fmt(v) for q in re.findall(r'(?<!em )(?<!na palavra )"([^"]+)"(?! da T\d)|(?<!em )“([^”]+)”(?! da T\d)', md_mod) for v in numeros(q[0] or q[1])}
+                n_b = {fmt(v) for m in t.get('modais') or [] if isinstance(m, dict) for v in [float(x) for x in m.get('numeros') or [] if re.match(r'^[\d.]+$', str(x))] + numeros(str(m.get('texto') or ''))}
+                n_b |= {fmt(v) for m in modais if m['i'] == i for k, w in m['txt'].items() if k not in ('ate', 'v') for v in numeros(w)}
+                fora = sorted(n_t - n_b)
+                if fora: E(i, f'TABELA × DECUPAGEM: a modal da tabela tem {", ".join(fora)} e a modal da decupagem/tela não ("{md_mod[:60]}")')
+        if MDT:
+            if re.search(r'^tomadas:\s*aprovad', MDT, re.M | re.I) and re.search(r'^status:\s*rascunho\s*$', MDT, re.M | re.I):
+                E(None, 'CABEÇALHO VELHO: "tomadas: aprovadas" com "status: rascunho" (aprovada a decupagem, o roteiro é no mínimo validado)')
+            if re.search(r'espera o seu ok|aguarda (o )?ok|espera (o )?ok', MDT, re.I):
+                E(None, 'CABEÇALHO VELHO: o roteiro ainda diz que "espera o seu ok" (sem parada para aprovação, CLAUDE.md regra 5): tirar a frase')
+            for qt, a, b in re.findall(r'(\d+)\s+tomadas\s*\(T(\d+)\s*[–-]\s*T(\d+)\)', MDT):
+                if int(qt) != N or int(b) != N - 1: E(None, f'CABEÇALHO VELHO: o roteiro diz "{qt} tomadas (T{a}–T{b})" e o vídeo tem {N} (T0–T{N - 1})')
 
     # exceções declaradas
     ACE = man.get('aceitos', []); aceitos = []

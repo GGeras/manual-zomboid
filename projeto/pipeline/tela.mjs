@@ -13,6 +13,8 @@
 //     TEXTO FORA DA CAIXA            texto além da borda da célula/quadro dele (> 2 px)
 //     CONECTOR ANTES DO ELEMENTO     sinal (→ × + = ✕) entra > 2 quadros antes do elemento da direita (quadros exatos de window.__events)
 //     FICHA FORA DA ZONA             ficha/receita lateral fora de x 40–300, y 560–960
+//     KICKER FALTANDO                tomada com título sem o kicker .lab "PROJECT ZOMBOID · TEMA" (T12, inclusive a 1ª e a última)
+//     MODAL ANTES DA PALAVRA         peça (não sinal) que a agenda do kit adiantou > 3 quadros antes da palavra (window.__TELA_AJUSTES)
 //     SETA NO ROSTO                  seta ▼ do kit (setaObjeto) a < 12 px da caixa da cabeça (Bip01_Head ± 13 cm projetada; passe com o 3D a cada 6 quadros)
 //   Os quadros 0..abertura+1 s rodam com o 3D (a queima do manual é desenhada pelo ep3d.js); o resto só com o relógio do HUD (rápido).
 //   --3d: tudo com o 3D. Relatório também em out/Video NN - Nome/inspecao/tela.txt.
@@ -157,6 +159,16 @@ if (await page.evaluate(() => [...document.querySelectorAll('div')].some(d => d.
     (r || []).forEach(x => { if (x.d < 12) erro('SETA NO ROSTO', 'seta', f, `seta ▼ a ${x.d} px da cabeça do personagem (seta x ${x.A[0]}–${x.A[2]}, y ${x.A[1]}–${x.A[3]}; cabeça x ${x.H[0]}–${x.H[2]}, y ${x.H[1]}–${x.H[3]}; mín 12 px: seta ao lado do objeto, longe do rosto)`);
       if (!x.alvo.length) erro('SETA FORA DO ALVO', 'alvo' + x.cor, f, `seta ▼ (${x.cor}) com a ponta em x ${x.ponta[0]}, y ${x.ponta[1]} sobre chão, água ou nada: nenhum objeto até 60 px abaixo da ponta (± 18 px) — seta só enquanto o objeto citado está ali`); }); } }
 const AJ = await page.evaluate(() => window.__TELA_AJUSTES || []);
+// KICKER FALTANDO (21/12, 3ª revisão do EP60 F-3, regra T12): toda tomada com título leva o kicker "PROJECT ZOMBOID · TEMA" (.lab), inclusive a 1ª e a última
+const KK = await page.evaluate(() => [...document.querySelectorAll('section.scene')].map((sec, k) => ({ k, tit: [...sec.querySelectorAll('.t1,.t2')].map(t => t.textContent.trim()).filter(Boolean).join(' / '),
+  lab: [...sec.querySelectorAll('.lab')].map(l => l.textContent.trim()).filter(Boolean).join(' '), f0: (window.__CUTS || [])[k] ?? 0 })));
+KK.forEach(s => { if (s.tit && !s.lab) erro('KICKER FALTANDO', 'kick' + s.k, s.f0, `T${s.k} tem título ("${s.tit}") sem o kicker "PROJECT ZOMBOID · TEMA" em cima (T12: toda tomada com título, inclusive a 1ª e a última; scenes[k].lab no cfg)`); });
+// MODAL ANTES DA PALAVRA (21/12, 3ª revisão do EP60 F-1: "×¼" 1,2 s antes de "um quarto", "+15 ?" 1 s antes): a agenda do kit (ep-core.js) adianta a peça
+// para ela ficar 2 s na tela quando a fala não dá; até 3 quadros é arredondamento, mais que isso a modal responde antes da voz = ERRO.
+// Correção: a peça atravessa o corte (Q.esconde na tomada seguinte), a palavra vem antes na fala, ou a tomada fica mais longa. Sinal (→ × =) segue o elemento.
+const ANTES_Q = 3;
+AJ.forEach(([id, tipo, a, b]) => { if (tipo === 'sinal' || a == null || b >= a - ANTES_Q) return;
+  erro('MODAL ANTES DA PALAVRA', 'antes' + id, b, `${id} (${tipo}) entra em ${(b / FPS).toFixed(2)} s, ${((a - b) / FPS).toFixed(2)} s antes da palavra (${(a / FPS).toFixed(2)} s): o kit adiantou para segurar 2 s até a saída (máx ${ANTES_Q} quadros); segurar a peça na tomada seguinte ou dar tempo depois da palavra`); });
 await browser.close();
 
 const fmt = f => (f / FPS).toFixed(1).padStart(5) + 's';
@@ -164,7 +176,7 @@ const L = [...ERR.values()].map(e => ({ ...e, t0: Math.min(...e.q), t1: Math.max
 const linhas = L.map(e => `ERRO ${fmt(e.t0)}${e.t1 > e.t0 ? ' a ' + fmt(e.t1) : '        '}  ${e.tipo}: ${e.m}`);
 if (errs.length) linhas.push(...errs.slice(0, 5).map(x => 'ERRO página: ' + x.slice(0, 200)));
 const cab = `TELA — episódio ${ep}${man.nome ? ' (' + man.nome + ')' : ''}: ${linhas.length} erro(s) · ${Math.ceil((nQ + 1) / PASSO)} quadros (a cada ${PASSO}), ${pal.size} palavras de título, ${vida.size} peças de modal/ficha · fim da transição ${info.trans != null ? (info.trans / FPS).toFixed(2) + ' s' : '(core antigo: ' + ((info.intro + 15) / FPS).toFixed(2) + ' s)'}`;
-const infos = AJ.map(([id, tipo, a, b]) => `INFO ${fmt(b)}          kit ajustou ${id} (${tipo}): ${a != null ? (a / FPS).toFixed(2) + ' s' : 'sem at'} → ${(b / FPS).toFixed(2)} s`);
+const infos = AJ.filter(([id, tipo, a, b]) => tipo === 'sinal' || a == null || b >= a - ANTES_Q).map(([id, tipo, a, b]) => `INFO ${fmt(b)}          kit ajustou ${id} (${tipo}): ${a != null ? (a / FPS).toFixed(2) + ' s' : 'sem at'} → ${(b / FPS).toFixed(2)} s`);
 console.log(cab); linhas.forEach(l => console.log(l)); infos.forEach(l => console.log(l));
 if (man.nome) { const dir = `out/Video ${ep} - ${man.nome}/inspecao`; try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(`${dir}/tela.txt`, cab + '\n' + linhas.concat(infos).join('\n') + '\n'); } catch { } }
 process.exit(linhas.length ? 1 : 0);

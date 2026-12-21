@@ -328,6 +328,18 @@ await page.evaluate(async CFG => {
     // Brilho = o print da página (o.foto: a cena como se vê, com filtro e vinheta; fora a interface: o degradê do título #shade e o clarão do corte
     // #cutflash, que é de todo corte do ep-core), sem os pontos sob texto, modal, seta ou selo (caixas do DOM com tinta); sem o print, o canvas
     info.horaQ = hora;
+    // ---- LUZ FORA DA TABELA, ordem das horas (21/12, 3ª revisão do EP60 C-1: água às 22 h com 92 × 60–79 às 18 h; tábuas 106 × 85–88): brilho
+    // mediano de cada superfície do chão (água pela impressão digital, ladrilho ou peça chata pelo nome, na mesma casa de 4 m do mundo) fora do alcance de
+    // toda fonte acesa (distance da luz, entre 4 e 6 m); o Node compara
+    // as amostras: a hora com menos luz na tabela do jogo não pode medir mais claro na mesma superfície
+    if (hora != null && rtF && HORAS) { const PP = passePos(), LP = pontuais().map(l => Object.assign(l.getWorldPosition(new T3.Vector3()), { r: Math.min(6, Math.max(4, l.distance || 6)) })), ac = new Map(), CH = new Map();
+      const chato = ob => { if (CH.has(ob)) return CH.get(ob); let r = ehChao(ob); if (!r && ob.isMesh && !ob.isSkinnedMesh) { bb.setFromObject(ob); const z = bb.getSize(v1); r = z.y < .12 && Math.max(z.x, z.z) > .6; } CH.set(ob, r); return r; };
+      if (PP) for (let p = 0; p < N; p += 3) { const ob = I.lista[I.ids[p]]; if (!ob || PP[p * 4 + 3] < .5) continue; const ag = ehAgua(ob); if (!ag && !chato(ob)) continue;
+        const x = PP[p * 4], y = PP[p * 4 + 1], z = PP[p * 4 + 2]; if (LP.some(l => Math.hypot(l.x - x, l.y - y, l.z - z) < l.r)) continue;
+        // mesma superfície = mesmo nome na mesma casa de 4 m do mundo (o "chão" genérico do píer e o do acampamento não se comparam)
+        const k = (ag ? 'água' : nome(ob)) + ' @' + Math.floor(x / 4) * 4 + ',' + Math.floor(z / 4) * 4; (ac.get(k) || ac.set(k, []).get(k)).push(Y(C0, p)); }
+      const sup = {}; ac.forEach((v, k) => { if (v.length < 150) return; v.sort((a, b) => a - b); sup[k] = [Math.round(v[v.length >> 1] * 10) / 10, v.length]; });
+      info.sup = { hora: +hora.toFixed(2), amb: +tab(hora)[1].toFixed(3), s: sup }; }
     if ((o.guardaCorte || o.prevPts) && rtF) { const PP = passePos(), C0 = o.foto ? await deco(o.foto) : lerTela(), UI = [];
       // só o que tem tinta: texto (caixas das linhas), fundo, borda ou imagem; contêiner transparente (a faixa do título) não tapa a cena
       const visOp = e => { let op = 1; for (let p = e; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; op *= +cs.opacity; } return op; };
@@ -471,7 +483,7 @@ if (process.env.PZ_LUZ_DEBUG) await page.evaluate(() => { window.__LPDBG = true;
 const Ci = j => j < T.length ? Math.round((T[j] + OFF) * 30) - 3 : Math.round(((END || dur - OFF) + OFF) * 30);
 const achados = [], add = (t, i, m) => achados.push({ t, i, m }), INFO = [], VIS = { kit: 0, hora: 0, tabela: 0, cond: 0, amostras: 0 };
 if (await page.evaluate(() => window.__LP.pintada())) add(0, -1, 'SOMBRA PINTADA APAGADA: EP.semSombraPng ligado no cfg (a sombra do PNG do sprite nunca é apagada)');
-const DURF = Math.round(dur * 30), PRI = [], ULT = [];
+const DURF = Math.round(dur * 30), PRI = [], ULT = [], MEI = [];
 for (let i = 0; i < T.length; i++) { const a = Ci(i) + 2, z = Math.min(Ci(i + 1), DURF) - 2; if (z <= a) continue;
   const cd = { ...condTomada(i), rotulo: ROT[i] || ROT.padrao || '' };
   for (const [f, meio] of [[a, false], [Math.round((a + z) / 2), true], [z, false]]) { const t = f / 30; if (t <= ABRE + .05 || t >= dur - .05) continue;
@@ -482,8 +494,8 @@ for (let i = 0; i < T.length; i++) { const a = Ci(i) + 2, z = Math.min(Ci(i + 1)
     if (guarda || prev) { try { await page.evaluate(() => { for (const id of ['cutflash', 'shade']) { const c = document.getElementById(id); if (c) { c.__lpV = c.style.visibility; c.style.visibility = 'hidden'; } } });
       foto = (await page.screenshot({ type: 'jpeg', quality: 92 })).toString('base64'); if (process.env.PZ_LUZ_DEBUG_DIR) fs.writeFileSync(path.join(process.env.PZ_LUZ_DEBUG_DIR, `corte_${t.toFixed(2)}.jpg`), Buffer.from(foto, 'base64')); } catch { } finally { await page.evaluate(() => { for (const id of ['cutflash', 'shade']) { const c = document.getElementById(id); if (c) c.style.visibility = c.__lpV ?? ''; } }); } }
     let r; try { r = await page.evaluate(o => window.__LP.medir(o), { ...cd, t, guardaCorte: guarda, prevPts: prev, foto }); } catch (e) { add(t, i, 'PORTÃO NÃO RODOU (luz_portoes medir): ' + String(e).slice(0, 140)); continue; }
-    if (f === a) PRI[i] = r.info; if (f === z) ULT[i] = r.info;
-    if (process.env.PZ_LUZ_DEBUG) console.log('DEBUG', t.toFixed(2), 'T' + i, JSON.stringify({ tab: r.info.tab, corte: r.info.corte, pts: r.info.pts && r.info.pts.length }));
+    if (f === a) PRI[i] = r.info; if (f === z) ULT[i] = r.info; if (meio) MEI[i] = r.info;
+    if (process.env.PZ_LUZ_DEBUG) console.log('DEBUG', t.toFixed(2), 'T' + i, JSON.stringify({ tab: r.info.tab, corte: r.info.corte, pts: r.info.pts && r.info.pts.length, sup: r.info.sup }));
     VIS.amostras++; if (r.info.kit) VIS.kit++; if (r.info.hora) VIS.hora++; if (r.info.tabela) VIS.tabela++; if (r.info.cond) VIS.cond++; r.out.forEach(m => add(t, i, m));
     await page.evaluate(t => window.__seek(t), t);
     try { (await page.evaluate(o => window.__LP.pisca(o), { t })).forEach(m => add(t, i, m)); } catch (e) { add(t, i, 'PORTÃO NÃO RODOU (luz_portoes pisca): ' + String(e).slice(0, 140)); }
@@ -503,6 +515,15 @@ for (let i = 1; i < T.length; i++) { const u = ULT[i - 1], v = PRI[i]; if (!u ||
   if (u.horaQ != null && v.horaQ != null && Math.abs(v.horaQ - u.horaQ) > .5 + 1e-6) continue;
   const c = v.corte, d = Math.abs(c.b - c.a) / Math.max(1, Math.max(c.a, c.b));
   if (d > .15) add((Ci(i) + 2) / 30, i, `LUZ PULOU NO CORTE: o mesmo lugar ${Math.round(c.a)} → ${Math.round(c.b)} de brilho (${Math.round(d * 100)}%, ${c.n} pontos do mundo à vista nos dois lados; pior: ${c.quem}) do fim da T${i - 1} para a T${i}${u.horaQ != null && v.horaQ != null ? ` (${Math.round(Math.abs(v.horaQ - u.horaQ) * 60)} min)` : ''} (máx 15%: luz da hora e da fonte iguais nos dois lados do corte)`); }
+// LUZ FORA DA TABELA (ordem das horas): mesma superfície no mesmo lugar (≥ 150 px fora do alcance das fontes: distance da luz entre 4 e 6 m) mais clara (> +5 e > 8%)
+// numa hora ≥ 30 min distante e com < 70% da luz da tabela
+{ const SU = []; for (let i = 0; i < T.length; i++) for (const r of [PRI[i], MEI[i], ULT[i]]) if (r && r.sup) SU.push({ i, ...r.sup });
+  const fH2 = h => Math.floor(h) + ' h ' + String(Math.round((h % 1) * 60)).padStart(2, '0');
+  for (const a of SU) { let pior = null;
+    for (const b of SU) { if (b.i === a.i || !(a.amb < .7 * b.amb) || Math.abs(a.hora - b.hora) < .5) continue;
+      for (const k of Object.keys(a.s)) { const B = b.s[k]; if (!B) continue; const ya = a.s[k][0], yb = B[0];
+        if (ya > yb + 5 && ya > yb * 1.08 && (!pior || ya - yb > pior.d)) pior = { k, ya, yb, b, d: ya - yb }; } }
+    if (pior) add(Ci(a.i) / 30 + .1, a.i, `LUZ FORA DA TABELA (ordem das horas): ${pior.k} na T${a.i} às ${fH2(a.hora)} (luz ${String(a.amb).replace('.', ',')} na tabela) mede ${Math.round(pior.ya)} e na T${pior.b.i} às ${fH2(pior.b.hora)} (luz ${String(pior.b.amb).replace('.', ',')}) mede ${Math.round(pior.yb)}: a hora mais escura não pode ser mais clara no mesmo chão (fora do alcance das fontes)`); } }
 [...new Set(errs)].forEach(e => add(0, -1, 'ERRO NA PÁGINA: ' + e.slice(0, 200)));
 await browser.close();
 if (!VIS.kit) INFO.push('INFO: sem window.__tomada (episódio sem o kit): ASSUNTO ESCURO, LUZ NA MÃO APAGADA, LUZ FORA DA TABELA, COR FORA DA HORA pulados; LAMPIÃO DE DIA e sombras pela etiqueta EP.luz da cena');
