@@ -48,7 +48,7 @@ Arquivos (estrutura do `cinema-3d`): `projeto/epsite.plano.json` (planos e falas
 ## 5. Próximos passos (depois do ok)
 1. Jose grava as 7 telas (`roteiros/curta-site.md`, "Telas a gravar").
 2. Montar plano + mundo; conferir 1 quadro por plano (`__seek`).
-3. Rascunho 480p com voz Piper (Bruno, GPU) → Jose aprova a prévia → voz ElevenLabs → final 1080×1920 + capa.
+3. Rascunho 480p com voz Piper (Bruno, GPU) → portões e revisores sem ERRO → voz ElevenLabs → final 1080×1920 + capa.
 
 ## 6. Rascunho 1 (15/12)
 Feito: plano, mundo, voz Piper, trilha e rascunho 480p (ver `roteiros/curta-site.md`, "Rascunho 1"). Falta: telas do chat/perfil com dados reais (PC do Jose), voz ElevenLabs, final 1080×1920 (Bruno, GPU).

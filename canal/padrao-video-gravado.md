@@ -10,7 +10,7 @@ Vale para todo vídeo feito com GRAVAÇÃO DE TELA do jogo (não para os vídeos
 === FLUXO ===
 1. Jose grava a tela (1080p, 30 fps). Esconder o cursor. Cada cômodo/lugar com pelo menos 4 s, andando devagar.
 2. Claude faz o CORTE primeiro (sem voz) e manda prévia + mapa de tempos (o que aparece em cada segundo).
-3. Jose aprova o corte → Claude escreve o roteiro e o prompt do ElevenLabs feitos PARA o vídeo (a voz se adapta ao vídeo, nunca o contrário).
+3. Corte pronto (sem esperar ok) → Claude escreve o roteiro e o prompt do ElevenLabs feitos PARA o vídeo (a voz se adapta ao vídeo, nunca o contrário).
 4. Jose gera a voz (2 versões) → Claude escolhe a que tem as pausas certas, encaixa cada frase no seu trecho e monta o final.
 5. Ajustes finos → entrega em Final\<Série NN - Nome>\ (video.mp4, legendas.srt, instrucoes.txt). Versão anterior vai para versoes\.
 

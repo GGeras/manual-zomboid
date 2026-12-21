@@ -11,7 +11,7 @@ Regra do Jose (27/11/2026). Vale para todo episódio.
 ## Cenário certo para o vídeo (nichos/usos)
 - Cada lugar tem **nichos/usos** (ex.: Forja e metal, Animais e criação, Pesca), marcados pelo Jose na Central (Mapas). Cópia para o Claude: `cenarios-nichos.json`/`.md` (gerada, não editar).
 - Vídeo novo: o roteiro declara `nicho:`; escolher o cenário com `python ferramentas/cenario_para.py "<nicho>"`.
-- **Sem cenário adaptado ao nicho: perguntar ao Jose antes de criar rascunhos.** Não improvisar lugar nem reaproveitar um de outro nicho.
+- **Sem cenário adaptado ao nicho** (Bruno, 21/12: não para o vídeo): usar o lugar aprovado mais próximo do tema ou montar com malha e sprite do jogo; registrar aqui como "novo, revisar na Central".
 - Lugar novo ou uso novo: o Jose atualiza os nichos na Central; rodar `catalogo_central.py --nichos` antes de começar.
 
 ## Como melhorar

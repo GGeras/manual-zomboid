@@ -9,23 +9,23 @@ Por que mudou: a regra em prosa não segurou o erro (bicho sob a modal 18×, cab
 | camada | o que é | onde | regra de ouro |
 |---|---|---|---|
 | **1. MOTOR** | kit único de cena, usado por todo EP ≥ 60: `enquadra()`, `faz(acao)`, `encosta()`, `maos()`, `seq()`, `poe()`, `som()`, `palavra()`, `hora()`; o `setCam` do engine usa o sol da hora | `projeto/tomada.js` (+ núcleo: `engine.js`, `ep-core.js`, `cenarios.js`, `pz.js`) | correção de erro repetível vai para o kit, **nunca só no arquivo do episódio**; o episódio não reimplementa câmera, mão, som ou hora |
-| **2. DECUPAGEM POR MÁQUINA** | ficha md aprovada pelo Bruno → `projeto/epNN.tomadas.json` | `roteiros/epNN-*.md` → `python ferramentas/decupagem.py NN` (`canal/roteiro.md` §8) | a intenção (ação, alvo, mãos, quem aparece, câmera, modais, sons, hora) é escrita antes e lida pela máquina; nada é adivinhado |
+| **2. DECUPAGEM POR MÁQUINA** | ficha md aprovada pelo `revisor-roteiro` → `projeto/epNN.tomadas.json` | `roteiros/epNN-*.md` → `python ferramentas/decupagem.py NN` (`canal/roteiro.md` §8) | a intenção (ação, alvo, mãos, quem aparece, câmera, modais, sons, hora) é escrita antes e lida pela máquina; nada é adivinhado |
 | **3. PORTÕES** | medem e reprovam o build com ERRO | `python ../ferramentas/revisar.py NN` (na pasta `projeto/`); roda sozinho no `previa.bat` e no `final.bat` | ERRO para o `.bat`; decupagem incompleta é ERRO, não aviso |
 | **4. REVISORES** | 5 agentes independentes: o juízo (composição, sentido, didática visual) e as linhas com `*` até o portão existir | `.claude/agents/revisor-*.md` | respondem sim/não por id de `regras-de-cena.md`; achado medível vira portão no mesmo dia |
 
 **Exceção** só declarada, com motivo: `"aceitos": [[de, até, "começo da mensagem", "motivo"]]` no `epNN.ep.json`, ou `camera.excecao` na tomada do `tomadas.json`. O aviso vira ACEITO com o motivo e o Bruno vê na revisão.
 
 ## 2. Fluxo do episódio
-1. **Roteiro + decupagem** (`canal/roteiro.md`) → **`revisor-roteiro`** → o Bruno aprova (`tomadas: aprovadas DD/MM (quem)`) → `decupagem.py NN`.
+1. **Roteiro + decupagem** (`canal/roteiro.md`) → **`revisor-roteiro`** + `conferir_roteiro.py` sem ERRO → `tomadas: aprovadas DD/MM (revisor)` → `decupagem.py NN`. Sem parada para ok humano.
 2. **Montar só com o kit** (`projeto/tomada.js`). Falta algo no kit: entra no kit.
 3. **Portões:** `revisar.py NN` até **APROVADA**. Relatório em `out/Video NN - Nome/revisao.txt`.
 4. **Revisores**, em paralelo, sobre a folha `python ../ferramentas/regressao.py NN folha`: **1º, meio e último quadro** de cada tomada + o **par de corte** (último de Tn | 1º de Tn+1).
    - `revisor-camera-luz-cenario` (Rc), `revisor-personagem-objetos` (Rp), `revisor-fala-e-tela` (Rf), `revisor-continuidade` (Rn).
    - Achado = ajuste, feito sem perguntar, pelo ciclo da seção 3.
-5. **Prévia** pelo `.bat`, com a lista "o que ficou fraco" por tomada (ou "nada fraco").
-6. **Ajuste do Bruno ou do Jose:** ciclo da seção 3 + linha em `canal/revisoes-registro.md`. Erro que volta: portão (se mede) ou item de revisor (se não mede), no mesmo dia, e linha nova no mapa da seção 4.
+5. **Prévia** pelo `.bat`. Se o pedido inclui o final, segue direto (passo 8).
+6. **Ajuste do Bruno ou do Jose** (quando vier, depois da entrega): ciclo da seção 3 + linha em `canal/revisoes-registro.md`. Erro que volta: portão (se mede) ou item de revisor (se não mede), no mesmo dia, e linha nova no mapa da seção 4.
 7. **Voz nova** (provisória ou real): tudo preso à palavra se move sozinho (`palavra()`); rodar `revisar.py` e os revisores no vídeo inteiro (a regressão não se aplica).
-8. **Final** só com o ok da prévia do Bruno ou do Jose (`regras-de-cena.md`, decisão (b)).
+8. **Final** + capa + release em rascunho, sem esperar ok, quando o pedido inclui o final: o aprovador são os passos 3 e 4 (`regras-de-cena.md`, decisão (b)). Episódio fora do pedido não ganha final.
 
 ## 3. Ciclo de ajuste
 1. `python ../ferramentas/regressao.py NN antes`

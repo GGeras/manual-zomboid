@@ -119,7 +119,7 @@ for f in sorted(os.listdir('roteiros')):
     st = fm.get('status', '')
     if st not in STATUS: erros.append(f'roteiros/{f}: status "{st}" inválido ({", ".join(STATUS)})')
     if not fm.get('responsavel'): erros.append(f'roteiros/{f}: falta "responsavel"')
-    # nicho/uso do vídeo × cenário adaptado (CLAUDE.md 12): só aviso. Sem cenário para o nicho = perguntar ao Jose antes dos rascunhos
+    # nicho/uso do vídeo × cenário adaptado (CLAUDE.md 12): só aviso. Sem cenário para o nicho = lugar mais próximo ou novo, registrado (não para)
     try:
         import cenario_para
         nichos_ep = [x.strip() for x in fm.get('nicho', '').strip('[]').split(',') if x.strip()]
@@ -128,7 +128,7 @@ for f in sorted(os.listdir('roteiros')):
             avisos.append(f'roteiros/{f}: falta "nicho:" no cabeçalho (ex.: nicho: Forja e metal) — define o cenário do vídeo (canal/cenarios-nichos.md)')
         for n in nichos_ep:
             if not cenario_para.cenarios_do_nicho(n):
-                avisos.append(f'roteiros/{f}: SEM CENÁRIO ADAPTADO ao nicho "{n}" — perguntar ao Jose antes de criar rascunhos (CLAUDE.md 12; ele marca na Central > Mapas)')
+                avisos.append(f'roteiros/{f}: SEM CENÁRIO ADAPTADO ao nicho "{n}" — usar o lugar mais próximo ou montar com malha do jogo e registrar (CLAUDE.md 12; ele marca na Central > Mapas)')
     except Exception as ex:
         avisos.append(f'nicho do roteiro indisponível ({ex.__class__.__name__})')
     m_n = re.match(r'\d+', str(fm.get('ep', '')))

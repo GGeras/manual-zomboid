@@ -29,7 +29,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | | decisão |
 |---|---|
 | (a) roupa | **Fixa** nas dicas (`PZ.SOBREVIVENTE`: jaqueta verde, camiseta clara, jeans, bota marrom, sem mochila). A atividade aparece pelo **item da ação na mão** e, se a ficha pedir, por acessório do jogo (chapéu, avental), nunca trocando a roupa. |
-| (b) prévia | Aprova **o Bruno ou o Jose** (quem estiver); o final só sai com o ok de um dos dois, citado no roteiro. |
+| (b) aprovação | **Sem parada para ok humano** (21/12). Aprova a máquina: `revisar.py` APROVADA + revisores sem achado. Pedido com final segue direto prévia → final → capa → release em rascunho; Bruno/Jose ajustam depois. |
 | (c) duração | **60 a 75 s.** Abaixo de 60 s faltou bloco; passou de 75 s, corta uma dica inteira antes da voz. |
 | (d) escala | **O mundo de sprite cresce × 1,29.** Personagem = 0,60 da altura do andar, como no jogo. Bicho, item e móvel na razão do jogo, sem escala própria (V3, V10). |
 | (e) sombra | **As duas.** A mancha elíptica do jogo sob personagem, zumbi, bicho e veículo (0,66 × luz do ladrilho) + a sombra pintada dos sprites, nunca apagada + a sombra de sol suave como acabamento do canal (L4, L5, V6). |

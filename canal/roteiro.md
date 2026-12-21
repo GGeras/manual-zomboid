@@ -51,8 +51,8 @@ Um tema central por vídeo; os 3 degraus são partes do mesmo sistema. A dica qu
 ## 7. Aprovação (Portão 0)
 1. Roteiro inteiro com todas as fichas (§8).
 2. **`revisor-roteiro`** confere didática, gancho pago, fala que cabe e números (`.claude/agents/revisor-roteiro.md`). Achado = ajuste antes de mandar.
-3. **O Bruno aprova a decupagem** → cabeçalho `tomadas: aprovadas DD/MM (quem)`. Só então se escreve cfg ou js.
-4. `python ferramentas/decupagem.py NN` → `projeto/epNN.tomadas.json` (o contrato que o kit e os portões leem). Ficha mudada depois volta a pedir ok e gera o json de novo.
+3. **Sem ok humano** (Bruno, 21/12): `revisor-roteiro` sem achado + `conferir_roteiro.py` sem ERRO → o Claude escreve no cabeçalho `tomadas: aprovadas DD/MM (revisor)` e segue para cfg e js.
+4. `python ferramentas/decupagem.py NN` → `projeto/epNN.tomadas.json` (o contrato que o kit e os portões leem). Ficha mudada depois passa de novo pelo revisor e gera o json de novo.
 
 ## 8. A ficha da tomada
 Uma ficha `### T<n> · <degrau> · <nome curto>` por fala, na ordem (`T0` = 1ª fala). Duas partes:
@@ -159,7 +159,7 @@ tomadas: aguardando
 ## Ideias para outros vídeos
 -
 
-## Precisa do ok do Jose
+## Pendências (não param o vídeo; Jose/Bruno veem depois)
 -
 ````
 
