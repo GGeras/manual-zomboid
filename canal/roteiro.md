@@ -64,7 +64,7 @@ Uma ficha `### T<n> · <degrau> · <nome curto>` por fala, na ordem (`T0` = 1ª 
 |---|---|
 | fala | texto da narração |
 | lugar | ID do cenário e o ponto; por que combina |
-| luz | hora do jogo, sol, cor, sombra e fontes acesas |
+| luz | hora do jogo e estação, sol, sombra e fontes acesas (noite: qual fonte do jogo a ≤ 3 m do assunto) |
 | roupa | fixa (`PZ.SOBREVIVENTE`); a atividade pelo item na mão (Bruno 20/12) |
 | mão | item de cada mão no início e o que pega ou larga (malha de mão do jogo) |
 | animação | ação do jogo (chave de `acao-clipe.json`) e o que ela representa, ou `sem ação: motivo` |
@@ -92,6 +92,11 @@ Uma ficha `### T<n> · <degrau> · <nome curto>` por fala, na ordem (`T0` = 1ª 
 | `costas` | `false` ou `"motivo"` | `DE COSTAS NA AÇÃO` |
 | `camera` | `{tipo: "alto" \| "alto-desce" \| "medio" \| "perto" \| "sobe" \| "segue", excecao: null \| "motivo"}` | kit `enquadra()`; exceção dos portões de quadro |
 | `modais` | lista de `{palavra, numeros: ["15"], nivel: "A"\|"B"\|"C"}` | kit `palavra()`; `MODAL ANTES DA PALAVRA`, `MODAL COM NÚMERO NÃO FALADO` |
+| `objetos` | lista de `{id, onde, dentro?, estado?}`; `dentro` = recipiente ou prateleira (O12); `estado` = desenho do jogo do estado (D10) | kit `poe()`; `ITEM CITADO SEM IMAGEM`, `FORA DA FICHA` |
+| `fontes` | lista de `{id, acesa: true\|false, apagada?: "motivo", acende?: s, apaga?: s}` (L7, L16, N7) | kit `luz()`; `FONTE APAGADA`, `LUZ PULOU`, `FONTE MUDOU DE ESTADO` |
+| `ficha` | ficha lateral `{palavra, item}` (T16; zona x 40–300, y 560–960) | kit `Q.receita`; `FICHA FORA DA FALA` |
+| `primeiro_plano` | `null` ou `"motivo"` (C11) | `PRIMEIRO PLANO GRANDE` |
+| `passagem` | `null` ou `"motivo"` para hora que salta além da janela (L18) | `JANELA DE HORA` |
 | `sons` | lista de `{id, causa, k?}` (`causa` = quem ou o quê faz o som) | kit `som()`; `SOM SEM CAUSA DECLARADA`, `SOM FORA DO EVENTO` |
 | `derivados` | lista de `{numero, motivo}` para número que é conta | `NÚMERO SEM FATO` |
 | `entra_de` | `"abertura"`, `"T<n>.fim"` (mistura da última pose) ou `"corte"` | kit `seq()`; `SALTO NO CORTE` |
@@ -109,6 +114,7 @@ nicho: <nicho de canal/cenarios-nichos.md>
 build: B42.xx
 fatos: [id, id]
 luz: <horário, interior/exterior, fonte dominante>
+estacao: <verão | outono | inverno | primavera; padrão verão: luz e pôr do sol pela tabela do jogo, regras-de-cena.md V4>
 acao: <ação-assinatura, chave de acao-clipe.json>
 destaque: <modal de nível A e a cor>
 variacoes: <2 a 4 ids do mesmo nicho, ou "nenhuma: motivo">
