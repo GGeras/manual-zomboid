@@ -55,6 +55,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
    - **Vídeo 3D é cinema** (Bruno, 13/12): filtro, cor de cinema e efeitos liberados; fps livre (24, 30 ou 60); regra é só a resolução (rascunho 480p, final 1080×1920) e os limites de brilho e volume (`canal/video3d-pontos.json`, conferir com `python ferramentas/medir_video.py`). Pontos da aba Câmeras valem para todo vídeo 3D. Montar com a skill **`cinema-3d`** (`.claude/skills/cinema-3d/SKILL.md`: plano de tomadas em JSON, câmeras e looks com nome, legenda medida no áudio, `python projeto/cinema/pos.py`). Ler junto com `canal/qualidade-de-take.md` antes de montar ou ajustar vídeo 3D.
 
 ### Economia de tokens e voz
+- Arquivo grande de código (`cenarios.js`, `tomada.js`, `pz.js`, `engine.js`): índice com `python ferramentas/mapa.py <arquivo>` e só o bloco com `mapa.py <arquivo> <nome>`; não ler inteiro.
 - Render não gasta token: não checar. Conferir só quadros-chave no navegador (`__seek`) antes da prévia; ajustes do Jose em um lote por rodada, com tempo (ex.: "00:06"); final (1080×1920, máximo do Reels) uma vez, no fim. Um chat por 1–2 vídeos. Pedir arquivos do PC pelo nome.
 - Roteiro está em `roteiros/epNN-*.md` e `projeto/epNN.ep.json` (campo `roteiro` = prompt do ElevenLabs): não pedir ao Jose.
 - Episódio novo parte só das fontes atuais (roteiro, `info-validada/`, `canal/`, catálogo aprovado, APIs de `tomada.js`/`engine.js`/`cenarios.js`/`ep-core.js`/`animacoes.js`); **não copiar episódio antigo: usar o kit** (`projeto/tomada.js`); o que faltar entra no kit.
