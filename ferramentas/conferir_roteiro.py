@@ -13,6 +13,24 @@ Checagens (cada uma nasceu de erro repetido; canal/portoes.md):
   f. NÚMERO SEM FATO: número falado que não está em nenhum fato do "fatos:" do roteiro (nem declarado em derivados da tomada).
   g. DECUPAGEM INCOMPLETA: epNN.tomadas.json com acoes (ou sem_acao), quem, camera.tipo; item pego com a mão.
   h. SOM SEM CAUSA DECLARADA: todo sfx (menos ambiente em loop) cai numa tomada que o lista em sons[{id, causa}].
+  Grupo 7 (21/12, canal/portoes.md §7; critério em canal/regras-de-cena.md). Sem tomadas.json (EP ≤ 59), lê a ficha do roteiro em memória (decupagem.py).
+  i. SÍMBOLO SEM SENTIDO (T17): × entre rótulos; número × número sem ser fator (com "= c" errado ou sem "="); "a op b = c" falso;
+     "a → b = c" com c ≠ b; "a > b" falso; "=" com rótulo dos dois lados (sem número).
+  j. FALA SEM MODAL (T2): fala com número ou item de nomes-ptbr (que está em itens.tsv) sem modal (cfg ou modais) nem sem_modal.
+  k. NÍVEL A DEMAIS (T6): > 2 tomadas com modal A no vídeo; > 1 modal A/B na mesma fala. Modal sem nivel = DECUPAGEM INCOMPLETA.
+  l. REAÇÃO FALTANDO (P14): fala/título com "não" sem s_emoteno/s_emotethumbsdown; "não sei" sem shrug/undecided; "calma/cuidado/atenção"
+     sem s_emotestop; dor/ferida sem emote de dor; última fala (chamada final) sem aceno (s_emotewavehi/bye). Só com o personagem em `quem`.
+  m. AÇÃO REPETIDA (P15): o mesmo clipe principal (1ª ação que não é gesto) em 3+ tomadas seguidas.
+  n. JANELA DE HORA (L18): última hora − 1ª > 4 h sem `passagem`; dia ↔ noite ida e volta (sempre). Noite = pôr do sol da estação − 1,1 h.
+  o. FONTE MUDOU DE ESTADO (N7): a mesma fonte, no mesmo cenário, muda de acesa/apagada entre tomadas sem acende/apaga.
+     NOITE SEM FONTE DECLARADA (L9): tomada noturna com o personagem e sem fonte acesa em `fontes`.
+  p. TRANSIÇÃO SEM MOTIVO (G4): entra_de/transicao vazio (T1 em diante) ou `corte` sem motivo.
+  q. IDENTIDADE REPETIDA (D7): hora + fonte + canto da T0 iguais aos do último roteiro do mesmo nicho; IDENTIDADE INCOMPLETA: sem `estacao:`.
+  r. AMBIENTE FORA DA HORA (S3): grilo/coruja/vento noturno fora da noite, pássaros à noite (crepúsculo ± 0,5 h aceita os dois); buraco > 0,3 s
+     sem ambiente entre a 1ª e a última tomada.
+  s. SOM CRUZA O CORTE (S4): fim audível do sfx (-45 dB) > fim da tomada + 0,1 s (salvo "livre"); SOM SEM VARIANTE: o mesmo arquivo 3× seguidas
+     na família quando o jogo (media/sound) ou assets/sfx tem variante. Com sfxDaCena, os sons de ação vêm de out/<vídeo>/sons.json.
+  t. PALAVRA DA FICHA NÃO ESTÁ NA FALA (T16): `ficha.palavra` fora da fala da tomada.
 Exceção só declarada: "aceitos" do epNN.ep.json ([de, até, "começo da mensagem", "motivo"]; de/até em s do vídeo ou null).
 """
 import sys, os, re, json, glob, unicodedata, subprocess
@@ -290,6 +308,120 @@ como quando onde quem qual muito pouco cada todo toda todos todas outro outra me
 deu ver pede tem ter sao vai fica pronto pronta novo nova maior menor longe perto antes depois agora hoje dia dias hora horas xp cm kg vezes
 vez nivel niveis ponto pontos regra sim tipo bom ruim errado certo assim aqui isso esse essa este esta'''.split())
 
+# ---------------------------------------------------------------- grupo 7 (21/12): ajudas
+# sol pela estação do cabeçalho (regras-de-cena V4: nasce, põe); noite = pôr − 1,1 h (L9) ou antes do nascer
+SOL = {'verão': (5.2, 19.8), 'primavera': (6.5, 18.5), 'outono': (6.5, 18.5), 'inverno': (7.8, 17.2)}
+def estacao_cab(fm):
+    e = sa(re.sub(r'[<(;:,].*$', '', fm.get('estacao', '')).strip())
+    return {'verao': 'verão', 'primavera': 'primavera', 'outono': 'outono', 'inverno': 'inverno'}.get(e, '')
+def eh_noite(h, est, folga=0.0):   # folga > 0 alarga a noite (crepúsculo conta), < 0 estreita
+    if h is None: return False
+    nasce, poe = SOL.get(est or 'verão', SOL['verão']); h = h % 24
+    return h >= poe - 1.1 - folga or h < nasce + folga
+
+NUM_RE = r'(\d+(?:[.,]\d+)?|[½¼¾⅓⅔⅕])'
+def _v(s):
+    if s in SIMB: return SIMB[s]
+    return float(s.replace(',', '.'))
+def simbolos(txt):
+    """Problemas de símbolo (T17) num texto de modal ou título; lista de frases curtas."""
+    out, s = [], ' '.join((txt or '').split())
+    OPS = {'×': lambda a, b: a * b, '÷': lambda a, b: a / b if b else None, '+': lambda a, b: a + b, '-': lambda a, b: a - b, '−': lambda a, b: a - b}
+    U = r'(?:\s*%|\s+[^\W\d_]{1,12})?'   # unidade opcional depois do número (XP, kg, DIAS, %)
+    for m in re.finditer(r'([^\W\d_]{2,})\.?\s+×\s+([^\W\d_]{2,})', s):
+        out.append(f'"× entre rótulos ({m.group(1)} × {m.group(2)}): comparar = dois cartões ou "vs"')
+    for m in re.finditer(NUM_RE + U + r'\s+×\s+' + NUM_RE + U + r'(\s*=\s*' + NUM_RE + ')?', s):
+        a, b = _v(m.group(1)), _v(m.group(2))
+        if m.group(3):
+            if abs(a * b - _v(m.group(4))) > 1e-6 * max(1, abs(a * b)): out.append(f'"{m.group(0)}": {fmt(a)} × {fmt(b)} ≠ {m.group(4)}')
+        else: out.append(f'"{m.group(0)}": × entre números que não é fator (fator cola no número: ×4, 2×; comparar = dois cartões ou "vs")')
+    for m in re.finditer(NUM_RE + U + r'\s*([÷+\-−])\s*' + NUM_RE + U + r'\s*=\s*' + NUM_RE, s):
+        r = OPS[m.group(2)](_v(m.group(1)), _v(m.group(3)))
+        if r is not None and abs(r - _v(m.group(4))) > 1e-6 * max(1, abs(r)): out.append(f'"{m.group(0)}": a conta dá {fmt(r)}')
+    for m in re.finditer(NUM_RE + U + r'\s*→\s*' + NUM_RE + U + r'\s*=\s*' + NUM_RE, s):
+        if abs(_v(m.group(2)) - _v(m.group(3))) > 1e-6: out.append(f'"{m.group(0)}": "a → b = c" com c ≠ b')
+    for m in re.finditer(NUM_RE + U + r'\s*>\s*' + NUM_RE, s):
+        if _v(m.group(1)) <= _v(m.group(2)): out.append(f'"{m.group(0)}": comparação falsa')
+    for seg in re.split(r'[·|;\n]', s):
+        if '=' not in seg: continue
+        partes = seg.split('=')
+        for a, b in zip(partes, partes[1:]):
+            tem_n = lambda x: re.search(r'[\d½¼¾⅓⅔⅕×]', x)
+            if re.search(r'[^\W\d_]', a) and re.search(r'[^\W\d_]', b) and not tem_n(a) and not tem_n(b):
+                out.append(f'"{seg.strip()}": "=" entre rótulos não é igualdade (consequência = "→" ou duas linhas)')
+    return out
+
+def itens_ptbr():
+    """Nomes de item: os de nomes-ptbr.md que também são nome_ptbr de item em referencias/dados-do-jogo/itens.tsv (sem acento, minúsculo)."""
+    tsv = os.path.join(RAIZ, 'referencias', 'dados-do-jogo', 'itens.tsv'); md = os.path.join(RAIZ, 'info-validada', 'nomes-ptbr.md')
+    if not (os.path.exists(tsv) and os.path.exists(md)): return []
+    itens = set()
+    for ln in open(tsv, encoding='utf-8'):
+        c = ln.rstrip('\n').split('\t')
+        if len(c) > 1 and c[0] != 'id': itens.add(sa(c[1]).strip())
+    nomes = set()
+    for ln in open(md, encoding='utf-8'):
+        if not ln.startswith('|'): continue
+        cel = [x.strip() for x in ln.strip().strip('|').split('|')]
+        for n in re.split(r'\s+·\s+', cel[0] if cel else ''):
+            n = sa(re.sub(r'\*', '', n)).strip()
+            if len(n) >= 4 and n in itens: nomes.add(n)
+    return sorted(nomes, key=len, reverse=True)
+
+ACAO_CLIPE = None
+GESTO_CL = re.compile(r'emote|thumbs|wave|shrug|nod|clap|salute|pain|wipe')
+def clipes(acao):   # ação da ficha → clipes do jogo ("animacao.s_x", chave de acao-clipe.json, "jogo:x")
+    global ACAO_CLIPE
+    a = str(acao or '').strip()
+    if a.startswith('animacao.'): return [a.split('.', 1)[1].lower()]
+    if ACAO_CLIPE is None:
+        p = os.path.join(RAIZ, 'referencias', 'dados-do-jogo', 'acao-clipe.json')
+        ACAO_CLIPE = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+    if a in ACAO_CLIPE and isinstance(ACAO_CLIPE[a], dict): return [c.lower() for c in ACAO_CLIPE[a].get('clipes') or []] or [a.lower()]
+    return [re.sub(r'^jogo:', '', a).lower()]
+
+REACOES = [   # (padrão na fala/título sem acento, clipes aceitos, o que a fala pede) — tabela "Reações do jogo (P14)"
+    (r'\bnao sei\b|\bsera que\b|\bduvida\b', {'s_emoteshrug', 's_emoteundecided'}, 'dúvida ("não sei")'),
+    (r'\b(ini|tit) nao\b', {'s_emoteno', 's_emotethumbsdown'}, 'negação ("não" como veredito: abre a frase ou o título)'),   # "não" no meio da frase é contraste, não pede gesto (21/12)
+    (r'\bcalma\b|\bcuidado\b|\batencao\b', {'s_emotestop'}, 'alerta ("calma/cuidado")'),
+    (r'\bdor\b|\bdores\b|\bferid|\bmachuc', {'s_painarm', 's_emotepainleftarm', 's_emotewipeleftarm', 's_emotewipebrow'}, 'dor ou ferida'),
+]
+ACENO = {'s_emotewavehi', 's_emotewavebye'}
+
+def lugar_de(t, ant):   # cenário da tomada: id cenario.x do lugar; sem id, o da tomada anterior
+    m = re.search(r'cenario\.[\w-]+', str(t.get('lugar') or ''))
+    return m.group(0) if m else ant
+
+def estados_fonte(f):   # (início, fim) da fonte na tomada: acende = apagada → acesa; apaga = acesa → apagada
+    if f.get('acende') not in (None, False, ''): return False, True
+    if f.get('apaga') not in (None, False, ''): return True, False
+    a = f.get('acesa'); return a, a
+
+JOGO_SOM = [r'C:/Program Files (x86)/Steam/steamapps/common/ProjectZomboid/media/sound', r'D:/SteamLibrary/steamapps/common/ProjectZomboid/media/sound']
+def nomes_de_som():   # nomes (sem extensão) em assets/sfx e no media/sound do jogo
+    nomes = {os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(PROJ, 'assets', 'sfx', '**', '*.*'), recursive=True)}
+    for d in [os.environ.get('PZ_JOGO_SOM', '')] + JOGO_SOM:
+        if d and os.path.isdir(d): nomes |= {os.path.splitext(f)[0] for f in os.listdir(d)}; break
+    return nomes
+familia = lambda n: re.sub(r'_?\d+$', '', n).lower()
+
+_DUR = {}
+def fim_audivel(nome):   # s do fim audível do arquivo do sfx (silencedetect -45 dB); None sem arquivo ou sem ffmpeg
+    if nome in _DUR: return _DUR[nome]
+    hits = sorted([p for p in glob.glob(os.path.join(PROJ, 'assets', 'sfx', '**', '*.*'), recursive=True)
+                   if os.path.splitext(os.path.basename(p))[0].lower() == nome.lower()], key=lambda p: p.endswith('.ogg'))
+    v = None
+    if hits:
+        try:
+            r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', hits[0], '-af', 'silencedetect=n=-45dB:d=0.08', '-f', 'null', '-'],
+                               capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=30).stderr
+            d = re.search(r'Duration: (\d+):(\d+):([\d.]+)', r); dur = int(d.group(1)) * 3600 + int(d.group(2)) * 60 + float(d.group(3)) if d else None
+            ss, se = re.findall(r'silence_start: (-?[\d.]+)', r), re.findall(r'silence_end: ([\d.]+)', r)
+            fecha_no_fim = ss and (len(ss) > len(se) or (dur and abs(float(se[-1]) - dur) < .06))
+            v = float(ss[-1]) if dur and fecha_no_fim else dur   # silêncio até o fim do arquivo = o som acabou onde ele começa
+        except (OSError, subprocess.TimeoutExpired): v = None
+    _DUR[nome] = v; return v
+
 # ---------------------------------------------------------------- portão
 def main(nn):
     TXT, EP, modais, titulos, nao = ler_cfg(nn)
@@ -302,7 +434,7 @@ def main(nn):
         if mm: fm = dict(re.findall(r'^(\w+):\s*(.*)$', mm.group(1), re.M))
     ids_fatos = [x.strip() for x in fm.get('fatos', '').strip('[]').split(',') if x.strip()] or man.get('fatos', [])
     FJ = json.load(open(os.path.join(PROJ, 'pipeline', 'fatos.json'), encoding='utf-8'))['fatos']
-    tj = os.path.join(PROJ, f'ep{nn}.tomadas.json'); TOM = json.load(open(tj, encoding='utf-8')) if os.path.exists(tj) else None
+    tj = os.environ.get('PZ_TOMADAS') or os.path.join(PROJ, f'ep{nn}.tomadas.json'); TOM = json.load(open(tj, encoding='utf-8')) if os.path.exists(tj) else None
     if isinstance(TOM, dict): TOM = TOM.get('tomadas', [])
     F, C, DUR, fim = tempos(EP); N = len(TXT)
     ini_s = lambda i: C(i) / FPS if i < len(F) else 0
@@ -410,6 +542,8 @@ def main(nn):
             if not (t.get('camera') or {}).get('tipo'): falta.append('camera.tipo')
             for a in t.get('acoes', []):
                 if (a.get('pega') or {}).get('item') and not (a.get('pega') or {}).get('mao'): falta.append(f'mão do item pego ({a["pega"]["item"]})')
+            for m in t.get('modais', []):   # 21/12: nível A/B/C (T6) é chave do bloco tomada
+                if isinstance(m, dict) and not m.get('nivel') and not m.get('ficha'): falta.append(f'nivel (A/B/C) da modal "{m.get("palavra") or m.get("texto", "")}"')
             if falta: E(i, 'DECUPAGEM INCOMPLETA: falta ' + ', '.join(falta))
 
     # h: sons × causa. Com sfxDaCena (kit), os sons de ação saem da cena no quadro do evento (sons_cena.mjs) e a causa visível
@@ -440,6 +574,234 @@ def main(nn):
                 if s.get('id') and not any(sa(x[0]) == sa(str(s['id'])) for x in usados.get(i, [])) and not s.get('ambiente'):
                     E(i, f'SOM DECLARADO SEM SFX NA TOMADA: {s["id"]} ({s.get("causa", "")}) não toca na T{i} (ep{nn}.ep.json sfx)')
 
+    # ------------------------------------------------ grupo 7 (21/12): texto e ficha, sem render (canal/portoes.md §7)
+    infos = []
+    TD = TOM
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    if TD is None:   # EP sem tomadas.json (≤ 59): a ficha do roteiro, em memória (nada é gravado)
+        try:
+            import decupagem
+            TD = decupagem.tomadas_do_roteiro(nn)[0]
+            if TD: infos.append(f'sem ep{nn}.tomadas.json: os portões i–t leem a tabela das fichas do roteiro (em memória)')
+        except Exception as x: TD = []; infos.append(f'ficha do roteiro não lida ({x}): portões da ficha pulados')
+    if TD and len(TD) != N:   # ficha fora de ordem com as falas: comparar por índice daria achado falso
+        infos.append(f'{len(TD)} tomadas na ficha para {N} falas: portões i–t da ficha pulados (só os do cfg e do ep.json rodam)'); TD = []
+    TD = [t if isinstance(t, dict) else {} for t in (TD or [])][:N] + [{}] * max(0, N - len(TD or []))
+    est = estacao_cab(fm)
+    hora0 = lambda t: (t.get('hora') or [None])[0] if isinstance(t.get('hora'), list) else t.get('hora')
+    hora1 = lambda t: (t.get('hora') or [None])[-1] if isinstance(t.get('hora'), list) else t.get('hora')
+    com_S = lambda t: not t.get('quem') or 'S' in t.get('quem')
+    tit_de = lambda i: ' '.join(v for m in titulos if m['i'] == i for v in m['txt'].values() if isinstance(v, str))
+
+    # i: SÍMBOLO SEM SENTIDO (T17), no texto de modal e título
+    for m in modais + titulos:
+        if m['i'] >= N: continue
+        for k, v in m['txt'].items():
+            if not isinstance(v, str): continue
+            for p in simbolos(v): E(m['i'], f'SÍMBOLO SEM SENTIDO: {p} ({m["fonte"]} {k}, cfg linha {m["linha"]})')
+
+    # j: FALA SEM MODAL (T2)
+    ITENS = itens_ptbr()
+    for i in range(N):
+        t = TD[i]; s = ' ' + re.sub(r'[^a-z0-9 ]', ' ', sa(TXT[i] or '')) + ' '
+        nums = sorted(set(numeros(TXT[i] or '', estrito=True)))
+        nomes = [n for n in ITENS if re.search(r'\b' + re.escape(n) + r'(e?s)?\b', s)]
+        tem_modal = any(m['i'] == i for m in modais) or bool(t.get('modais')) or bool(t.get('sem_modal')) or bool(t.get('ficha'))
+        if (nums or nomes) and not tem_modal:
+            E(i, 'FALA SEM MODAL: a fala tem ' + ' e '.join(x for x in (nums and 'número ' + ', '.join(map(fmt, nums)), nomes and 'item ' + ', '.join(nomes)) if x)
+                 + f' e a tomada não tem modal nem "sem modal: motivo" na ficha ("{TXT[i]}")')
+
+    # k: NÍVEL A DEMAIS (T6): ≤ 2 tomadas com A no vídeo; ≤ 1 modal A/B por fala (entradas da mesma modal = mesmo nível ou mesmo "bloco")
+    comA = [i for i in range(N) if any(isinstance(m, dict) and str(m.get('nivel', '')).upper().startswith('A') for m in TD[i].get('modais') or [])]
+    for i in comA[2:]: E(i, f'NÍVEL A DEMAIS: {len(comA)} tomadas com modal de nível A (T{", T".join(map(str, comA))}); máx 2 por vídeo')
+    for i in range(N):
+        g = {(str(m.get('nivel', '')).upper()[:1], m.get('bloco') or m.get('id') or '') for m in TD[i].get('modais') or []
+             if isinstance(m, dict) and str(m.get('nivel', '')).upper()[:1] in ('A', 'B')}
+        if len(g) > 1: E(i, f'NÍVEL A DEMAIS: {len(g)} modais A/B na mesma fala ({", ".join(sorted(x[0] + (":" + x[1] if x[1] else "") for x in g))}); máx 1 por fala')
+
+    # l: REAÇÃO FALTANDO (P14) e m: AÇÃO REPETIDA (P15)
+    princ = []
+    for i in range(N):
+        t = TD[i]; cl = [c for a in t.get('acoes') or [] if isinstance(a, dict) for c in clipes(a.get('acao'))]
+        nrm = lambda x: re.sub(r'[^a-z0-9 ]', ' ', re.sub(r'[.!?;:]', ' ini ', sa(x or '')))
+        texto = ' ini ' + nrm(TXT[i]) + ' tit ' + nrm(tit_de(i)) + ' '
+        if t and com_S(t):
+            resto = texto
+            for pad, ok, nome in REACOES:
+                if re.search(pad, resto):
+                    if not set(cl) & ok: E(i, f'REAÇÃO FALTANDO: a fala/título pede {nome} e a tomada não tem {" ou ".join(sorted(ok))} em acoes')
+                    resto = re.sub(pad, ' ', resto)
+            if i == N - 1 and not set(cl) & ACENO:
+                E(i, f'REAÇÃO FALTANDO: última fala (chamada final) sem aceno de despedida ({" ou ".join(sorted(ACENO))}) em acoes')
+        p = next((a.get('acao') for a in t.get('acoes') or [] if isinstance(a, dict) and not GESTO_CL.search(' '.join(clipes(a.get('acao'))))), None)
+        princ.append((clipes(p)[0] if p else None) if not t.get('sem_acao') else None)
+    for i in range(2, N):
+        if princ[i] and princ[i] == princ[i - 1] == princ[i - 2]:
+            E(i, f'AÇÃO REPETIDA: {princ[i]} é o clipe principal da T{i - 2}, T{i - 1} e T{i} (máx 2 tomadas seguidas)')
+
+    # n: JANELA DE HORA (L18) e dia ↔ noite ida e volta
+    hs = [(i, hora0(TD[i]), hora1(TD[i])) for i in range(N) if hora0(TD[i]) is not None]; novo_dia = set()
+    if not hs: infos.append('sem hora nas tomadas: JANELA DE HORA, NOITE SEM FONTE e AMBIENTE FORA DA HORA pulados')
+    else:
+        base, ant, absh = 0.0, None, []
+        for i, h0, h1 in hs:
+            a0 = h0 + base
+            while ant is not None and a0 < ant - .01: base += 24; a0 += 24; novo_dia.add(i)   # a hora só avança (L3): voltar = outro dia
+            a1 = h1 + base
+            while a1 < a0 - .01: a1 += 24                                     # 22 h → 2 h dentro da tomada
+            absh.append((i, a0, a1)); ant = a1
+        passagem = [i for i in range(N) if TD[i].get('passagem')]
+        for i, a0, a1 in absh:
+            if a1 - absh[0][1] > 4 + 1e-6 and not passagem:
+                E(i, f'JANELA DE HORA: {fmt(round(absh[0][1] % 24, 2))} h na T{absh[0][0]} → {fmt(round(a1 % 24, 2))} h na T{i} = {fmt(round(a1 - absh[0][1], 1))} h '
+                     f'(máx 4 h; salto de hora só com "passagem": motivo na ficha)'); break
+        fl = [(i, eh_noite(h0, est)) for i, h0, _ in hs]; troca = [fl[k][0] for k in range(1, len(fl)) if fl[k][1] != fl[k - 1][1]]
+        if len(troca) >= 2:
+            E(troca[1], f'JANELA DE HORA: dia ↔ noite ida e volta (T{troca[0]} {"anoitece" if fl[[x[0] for x in fl].index(troca[0])][1] else "amanhece"}, '
+                        f'T{troca[1]} volta); uma janela de hora por vídeo, nunca ida e volta')
+
+    # o: FONTE MUDOU DE ESTADO (N7) e NOITE SEM FONTE DECLARADA (L9)
+    estado, lug = {}, None
+    for i in range(N):
+        t = TD[i]; lug = lugar_de(t, lug)
+        for f in t.get('fontes') or []:
+            if not isinstance(f, dict) or not f.get('id'): continue
+            ini, fim_ = estados_fonte(f); k = (lug, f['id'])
+            pulo = i in novo_dia or TD[i].get('passagem')   # salto de hora declarado ou outro dia: a fonte pode ter mudado fora de cena
+            if k in estado and ini is not None and estado[k][1] is not None and ini != estado[k][1] and not pulo:
+                E(i, f'FONTE MUDOU DE ESTADO: {f["id"]} {"acesa" if estado[k][1] else "apagada"} no fim da T{estado[k][0]} e {"acesa" if ini else "apagada"} '
+                     f'no começo da T{i} ({lug or "mesmo lugar"}) sem acende/apaga declarado')
+            if fim_ is not None: estado[k] = (i, fim_)
+        h0, h1 = hora0(t), hora1(t)
+        if t and com_S(t) and (eh_noite(h0, est) or eh_noite(h1, est)):
+            acesas = [f.get('id') for f in t.get('fontes') or [] if isinstance(f, dict) and True in estados_fonte(f)]
+            if not acesas:
+                E(i, f'NOITE SEM FONTE DECLARADA: {fmt(h0)} h ({est or "verão"}: noite a partir de {fmt(round(SOL[est or "verão"][1] - 1.1, 2))} h) e a ficha '
+                     f'não declara fonte acesa em "fontes" (lampião, vela, fogueira a ≤ 3 m do assunto)')
+
+    # p: TRANSIÇÃO SEM MOTIVO (G4)
+    for i in range(1, N):
+        t = TD[i]
+        if not t: continue
+        ed = str(t.get('entra_de') or '').strip(); tr = t.get('transicao')
+        trt, trm = (tr.get('tipo', ''), tr.get('motivo', '')) if isinstance(tr, dict) else (str(tr or ''), '')
+        if not ed and not trt and not trm: E(i, 'TRANSIÇÃO SEM MOTIVO: entra_de/transição vazio na ficha'); continue
+        corte = re.match(r'\s*corte\b', ed, re.I) or trt.lower() == 'corte'
+        resto = re.sub(r'^\s*corte\b', '', ed, flags=re.I) if re.match(r'\s*corte\b', ed, re.I) else ''
+        if corte and len(re.findall(r'[^\W\d_]', resto + ' ' + trm)) < 3:
+            E(i, f'TRANSIÇÃO SEM MOTIVO: "corte" sem motivo (muda lugar, tempo, assunto ou enquadramento: escrever qual)')
+
+    # q: IDENTIDADE (D7): estação no cabeçalho; hora + fonte + canto ≠ último roteiro do mesmo nicho
+    if not est: E(None, f'IDENTIDADE INCOMPLETA: cabeçalho do roteiro sem "estacao:" válido (verão | outono | inverno | primavera; lido: "{fm.get("estacao", "")}")')
+    nicho = sa(fm.get('nicho', '')).strip()
+    def ident(tt, e):   # (hora da T0, fontes acesas na T0, canto da T0)
+        t0 = next((t for t in tt if isinstance(t, dict) and t), {})
+        lu = sa(str(t0.get('lugar') or '')); cen = re.search(r'cenario\.[\w-]+', lu); pt = re.search(r'ponto \d+|:[\w-]+', lu)
+        fo = sorted(f.get('id') for f in t0.get('fontes') or [] if isinstance(f, dict) and True in estados_fonte(f))
+        return hora0(t0), fo, ((cen.group(0) if cen else '') + ' ' + (pt.group(0) if pt else '')).strip()
+    if nicho and rot:
+        ant_md = []
+        for p in glob.glob(os.path.join(RAIZ, 'roteiros', 'ep*-*.md')):
+            mm = re.match(r'ep(\d+)-', os.path.basename(p))
+            if not mm or int(mm.group(1)) >= int(nn): continue
+            cab = re.match(r'---\n(.*?)\n---', open(p, encoding='utf-8').read(), re.S)
+            cab = dict(re.findall(r'^(\w+):\s*(.*)$', cab.group(1), re.M)) if cab else {}
+            if sa(cab.get('nicho', '')).strip() == nicho: ant_md.append((int(mm.group(1)), p, cab))
+        if ant_md:
+            na, pa, ca = max(ant_md)
+            ja = os.path.join(PROJ, f'ep{na}.tomadas.json')
+            try:
+                ta = json.load(open(ja, encoding='utf-8')) if os.path.exists(ja) else None
+                ta = (ta.get('tomadas', []) if isinstance(ta, dict) else ta) if ta is not None else __import__('decupagem').tomadas_do_roteiro(str(na), pa)[0]
+            except Exception: ta = []
+            (h, fo, ca_), (ha, foa, caa) = ident(TD, est), ident(ta or [], estacao_cab(ca))
+            if h is not None and ha is not None and abs(h - ha) < 1 and fo == foa and ca_ and ca_ == caa:
+                E(0, f'IDENTIDADE REPETIDA: T0 às {fmt(h)} h, fonte {", ".join(fo) or "sol"}, canto {ca_} = os do EP{na} ({os.path.basename(pa)}), '
+                     f'último do nicho "{fm.get("nicho")}": mudar hora, fonte ou canto')
+        else: infos.append(f'IDENTIDADE: nenhum roteiro anterior do nicho "{fm.get("nicho")}"')
+
+    # r: AMBIENTE FORA DA HORA (S3): ambiente × hora da tomada; buraco > 0,3 s sem ambiente
+    tom_de = lambda t: max([k for k in range(min(N, len(F))) if C(k) / FPS <= t + 1e-6] or [0])
+    NOITE_AMB, DIA_AMB = re.compile(r'cricket|owl|windynight', re.I), re.compile(r'daybird|daywoods|windyday', re.I)
+    amb = []
+    for e in man.get('sfx', []):
+        o = e[3] if len(e) > 3 and isinstance(e[3], dict) else {}
+        if not ('ate' in o or str(e[0]).lower().startswith('ambient') or o.get('ambiente') or NOITE_AMB.search(str(e[0]))): continue
+        try: t0 = quando(e[1], F, C, DUR); t1 = quando(o['ate'], F, C, DUR) if 'ate' in o else t0 + (fim_audivel(str(e[0])) or 1.0)
+        except (KeyError, IndexError, TypeError): continue
+        amb.append((t0, t1, str(e[0]), 'ate' in o or not NOITE_AMB.search(str(e[0])) or str(e[0]).lower().startswith('ambient')))
+        if not hs: continue
+        for k in range(min(N, len(F))):
+            a, b = C(k) / FPS, fim(k) / FPS
+            if min(b, t1 - .3) <= max(a, t0 + .3): continue   # sem sobreposição (descontado o fade)
+            h = hora0(TD[k])
+            if h is None: continue
+            if NOITE_AMB.search(e[0]) and not eh_noite(h, est, .5):
+                E(k, f'AMBIENTE FORA DA HORA: {e[0]} (noite) na T{k} às {fmt(h)} h, de dia ({est or "verão"}: noite a partir de {fmt(round(SOL[est or "verão"][1] - 1.1, 2))} h)')
+            elif DIA_AMB.search(e[0]) and eh_noite(h, est, -.5):
+                E(k, f'AMBIENTE FORA DA HORA: {e[0]} (dia) na T{k} às {fmt(h)} h, à noite')
+    laco = sorted((a, b) for a, b, _, at in amb if at)
+    if N and len(F) >= N:
+        ini_v, fim_v, cur = C(0) / FPS, fim(N - 1) / FPS, C(0) / FPS
+        if not laco: E(None, 'AMBIENTE FORA DA HORA: nenhuma trilha de ambiente (cama "ate" no ep.json) no vídeo')
+        for a, b in laco + [(fim_v, fim_v)]:
+            if a - cur > .3 and cur < fim_v - .3:
+                E(tom_de(cur), f'AMBIENTE FORA DA HORA: buraco de {a - cur:.1f} s sem ambiente ({cur:.2f}–{min(a, fim_v):.2f} s)')
+            cur = max(cur, b)
+
+    # s: SOM CRUZA O CORTE e SOM SEM VARIANTE (S4)
+    SC = [int(x) for x in re.findall(r'\{ at: (\d+)', open(os.path.join(PROJ, f'ep{nn}.cfg.js'), encoding='utf-8').read())][1:]
+    cortes_cena = sorted(C(k) / FPS for k in SC if k < len(F))   # trava do build.py: corta o sfx na troca de CENA (scenes), não de tomada
+    sons = []
+    for e in man.get('sfx', []):
+        o = e[3] if len(e) > 3 and isinstance(e[3], dict) else {}
+        if 'ate' in o or str(e[0]).lower().startswith('ambient') or o.get('ambiente'): continue
+        if CENA: continue
+        try: sons.append((quando(e[1], F, C, DUR), str(e[0]), o))
+        except (KeyError, IndexError, TypeError): pass
+    if CENA:
+        sj = glob.glob(os.path.join(PROJ, 'out', f'Video {nn} - *', 'sons.json'))
+        fontes_js = [os.path.join(PROJ, x) for x in (f'ep{nn}.js', f'ep{nn}.cfg.js', 'tomada.js')]
+        velho = sj and max((os.path.getmtime(x) for x in fontes_js if os.path.exists(x)), default=0) > os.path.getmtime(sj[0])
+        if not sj: infos.append(f'sfxDaCena sem out/Video {nn} - */sons.json: SOM CRUZA O CORTE e SOM SEM VARIANTE dos sons de ação pulados (node pipeline/sons_cena.mjs {nn})')
+        else:
+            if velho: infos.append(f'sons.json mais velho que o ep{nn}.js/tomada.js: sons de ação conferidos da última lista (node pipeline/sons_cena.mjs {nn} atualiza)')
+            for s in json.load(open(sj[0], encoding='utf-8')):
+                try: sons.append((float(s['t']), str(s['id']), dict(s.get('o') or {})))
+                except (KeyError, TypeError, ValueError): pass
+    sons.sort()
+    for t, nome, o in sons:
+        if o.get('livre'): continue
+        d = fim_audivel(nome)
+        if d is None: continue
+        if 'trim' in o: d = min(d, o['trim'][1]) - o['trim'][0]
+        fim_s = t + d
+        nxt = min([c for c in cortes_cena if c > t + .05] or [DUR])
+        fim_s = min(fim_s, nxt + .12)
+        k = tom_de(t); ft = fim(k) / FPS
+        if fim_s > ft + .1: E(k, f'SOM CRUZA O CORTE: {nome} em {t:.2f} s soa até {fim_s:.2f} s, {fim_s - ft:.2f} s depois do fim da T{k} ({ft:.2f} s); '
+                                  f'tirar, adiantar, "trim" ou "livre": true com motivo')
+    NOMES = nomes_de_som(); fam = {}
+    for t, nome, o in sons: fam.setdefault(familia(nome), []).append((t, nome))
+    for f, ev in fam.items():
+        var = sorted(n for n in NOMES if familia(n) == f)
+        if len(set(n.lower() for n in var)) < 2: continue
+        k = 0
+        while k + 2 < len(ev):
+            perto = lambda a, b: ev[b][0] - ev[a][0] <= 3.0   # "seguidas": ≤ 3 s entre uma e a próxima (o ouvido nota a repetição)
+            if ev[k][1] == ev[k + 1][1] == ev[k + 2][1] and perto(k, k + 1) and perto(k + 1, k + 2):
+                j = k + 2
+                while j + 1 < len(ev) and ev[j + 1][1] == ev[k][1] and perto(j, j + 1): j += 1
+                E(tom_de(ev[k + 2][0]), f'SOM SEM VARIANTE: {ev[k][1]} {j - k + 1}× seguidas ({ev[k][0]:.2f}–{ev[j][0]:.2f} s); o jogo tem {", ".join(var[:6])}: alternar')
+                k = j + 1
+            else: k += 1
+
+    # t: PALAVRA DA FICHA NÃO ESTÁ NA FALA (T16)
+    for i in range(N):
+        fi = TD[i].get('ficha')
+        if isinstance(fi, dict) and fi.get('palavra') and sa(fi['palavra']) not in sa(TXT[i] or ''):
+            E(i, f'PALAVRA DA FICHA NÃO ESTÁ NA FALA: "{fi["palavra"]}" (ficha lateral só na tomada da fala que a cita); fala: "{TXT[i]}"')
+
     # exceções declaradas
     ACE = man.get('aceitos', []); aceitos = []
     def aceito(t, msg):
@@ -450,7 +812,10 @@ def main(nn):
     for t, msg in erros:
         mot = aceito(t, msg)
         if mot: aceitos.append(f'ACEITO ({mot}): {msg}')
-        else: final.append(msg)
+        else:   # brief 21/12: tempo em s no começo, "— cena N" no fim (a tomada)
+            m = re.match(r'T(\d+) · ', msg)
+            final.append((f'{t:.2f} s · ' if t is not None else '') + msg + (f' — cena {m.group(1)}' if m else ''))
+    for x in infos: print('INFO roteiro:', x)
     for a in avisos: print('AVISO roteiro:', a)
     for a in aceitos: print(a)
     for e in final: print('ERRO roteiro:', e)

@@ -50,7 +50,8 @@ EPF = [f'ep{nn}.js', f'ep{nn}.cfg.js', f'ep{nn}.ep.json', f'ep{nn}.tomadas.json'
 MOTOR = ['tomada.js', 'engine.js', 'ep3d.js', 'ep-core.js', 'cenarios.js', 'animacoes.js', 'cena.js', 'pz.js', 'luzmapa.js', 'luz.js', 'empunhar.js']
 CHAVE = {
     'roteiro': sha(sorted(glob.glob(f'../roteiros/ep{nn}-*.md')) + [f'ep{nn}.cfg.js', f'ep{nn}.ep.json', f'ep{nn}.tomadas.json', f'ep{nn}.js', NS,
-                   'pipeline/fatos.json', 'catalogo/catalogo.json', '../ferramentas/conferir_roteiro.py', '../ferramentas/validar.py']),
+                   'pipeline/fatos.json', 'catalogo/catalogo.json', '../ferramentas/conferir_roteiro.py', '../ferramentas/validar.py',
+                   '../ferramentas/decupagem.py', '../info-validada/nomes-ptbr.md'] + sorted(glob.glob(f'{OUT}/sons.json')) + sorted(glob.glob('../roteiros/ep*.md'))),
     'voz': sha([man['vo'], NS, '../ferramentas/conferir_voz.py']) + ('' if QWEN != sys.executable else ':sem-whisper'),   # sem faster-whisper o OK não vale
     'quadro': sha(EPF + MOTOR + ['pipeline/inspect.mjs']),
     'saltos': sha(EPF + MOTOR + ['pipeline/saltos.mjs']),

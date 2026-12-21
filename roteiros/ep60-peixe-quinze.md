@@ -4,11 +4,12 @@ tema: Pesca: a XP do peixe (tamanho, margem e bônus inicial)
 responsavel: bruno
 status: rascunho
 nicho: Pesca
+estacao: verão
 build: B42.22
 fatos: [xp-pesca, pesca-nivel-peso, pesca-margem, pesca-onde, xp-bonus-inicial, xp-life-and-living]
 luz: fim de tarde → noite no lago (17 h → 20 h 30), exterior; sol baixo a oeste e depois o lampião no píer; uma luz só, sol, cor e sombra andam juntos
 acao: pescar e tirar o peixe da água (`animacao.s_fishingcast` → `animacao.s_fishingstrike` → `animacao.s_fishpickup`)
-destaque: nível A em T0 (+60 XP riscado → +15, vermelho) e T6 (bônus de Pesca: SEM ×¼, vermelho); nível A secundário em T7 (dezenas de peixes)
+destaque: nível A em T0 (+60 XP riscado → +15, vermelho) e T6 (bônus de Pesca: SEM ×¼, vermelho); o resto B/C (máx 2 A por vídeo)
 variacoes: objeto.bluegill_hand_little, objeto.largemouthbass_hand_medium, objeto.fishingtrash, objeto.fishingrod_modernbend
 tomadas: aprovadas 18/12 (Bruno)
 ---

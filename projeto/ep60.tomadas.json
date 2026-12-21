@@ -54,14 +54,16 @@
      "numeros": [
       "60"
      ],
-     "texto": "+60 XP · PESCA"
+     "texto": "+60 XP · PESCA",
+     "nivel": "A"
     },
     {
      "palavra": "quinze",
      "numeros": [
       "15"
      ],
-     "texto": "+15 ?"
+     "texto": "+15 ?",
+     "nivel": "C"
     }
    ],
    "sem_modal": "",
@@ -128,7 +130,8 @@
       "1",
       "2"
      ],
-     "texto": "1 CM = 2 XP (\"por centímetro\")"
+     "texto": "1 CM = 2 XP (\"por centímetro\")",
+     "nivel": "B"
     }
    ],
    "sem_modal": "",
@@ -193,7 +196,8 @@
      "numeros": [
       "1"
      ],
-     "texto": "+1 XP"
+     "texto": "+1 XP",
+     "nivel": "B"
     }
    ],
    "sem_modal": "",
@@ -261,7 +265,8 @@
       "0",
       "1.4"
      ],
-     "texto": "PESCA 0 → ATÉ 1,4 kg"
+     "texto": "PESCA 0 → ATÉ 1,4 kg",
+     "nivel": "B"
     }
    ],
    "sem_modal": "",
@@ -338,12 +343,14 @@
      "numeros": [
       "0.5"
      ],
-     "texto": "MÉDIO + GRANDE ½ → PEQUENO"
+     "texto": "MÉDIO + GRANDE ½ → PEQUENO",
+     "nivel": "B"
     },
     {
      "palavra": "Vale",
      "numeros": [],
-     "texto": "CONTA ONDE A BOIA CAI"
+     "texto": "CONTA ONDE A BOIA CAI",
+     "nivel": "C"
     }
    ],
    "sem_modal": "",
@@ -364,7 +371,13 @@
     ],
     "conta": "margem corta pela metade médio e grande"
    },
-   "derivados": []
+   "derivados": [],
+   "fontes": [
+    {
+     "id": "lampiao_praia",
+     "acesa": true
+    }
+   ]
   },
   {
    "T": 5,
@@ -407,7 +420,8 @@
       "60",
       "15"
      ],
-     "texto": "VALIA 60 → GANHOU 15 ?"
+     "texto": "VALIA 60 → GANHOU 15 ?",
+     "nivel": "B"
     }
    ],
    "sem_modal": "",
@@ -427,6 +441,12 @@
     {
      "numero": "60",
      "motivo": "robalo de 30 cm × 2 (xp-pesca), a mesma conta da T0"
+    }
+   ],
+   "fontes": [
+    {
+     "id": "lampiao_praia",
+     "acesa": true
     }
    ]
   },
@@ -485,7 +505,8 @@
      "numeros": [
       "0.25"
      ],
-     "texto": "SEM BÔNUS DE PESCA → TODA XP ×¼"
+     "texto": "SEM BÔNUS DE PESCA → TODA XP ×¼",
+     "nivel": "A"
     }
    ],
    "sem_modal": "",
@@ -502,7 +523,13 @@
     ],
     "conta": "sem bônus ×0,25"
    },
-   "derivados": []
+   "derivados": [],
+   "fontes": [
+    {
+     "id": "lampiao_camp",
+     "acesa": true
+    }
+   ]
   },
   {
    "T": 7,
@@ -557,7 +584,8 @@
       "3",
       "525"
      ],
-     "texto": "NÍVEL 3 · 525 XP → SEM BÔNUS = DEZENAS DE PEIXES"
+     "texto": "NÍVEL 3 · 525 XP → SEM BÔNUS = DEZENAS DE PEIXES",
+     "nivel": "B"
     }
    ],
    "sem_modal": "",
@@ -571,7 +599,13 @@
     ],
     "conta": "60 × ¼ = 15; 525 do nível 3"
    },
-   "derivados": []
+   "derivados": [],
+   "fontes": [
+    {
+     "id": "lampiao_camp",
+     "acesa": true
+    }
+   ]
   },
   {
    "T": 8,
@@ -624,7 +658,8 @@
       "60",
       "4"
      ],
-     "texto": "BÔNUS +1 → O MESMO PEIXE 60 XP = ×4"
+     "texto": "BÔNUS +1 → O MESMO PEIXE 60 XP = ×4",
+     "nivel": "B"
     }
    ],
    "sem_modal": "",
@@ -646,6 +681,12 @@
     {
      "numero": "4",
      "motivo": "60 ÷ 15: com bônus a XP vale inteira (×1), sem bônus ×¼ (xp-bonus-inicial)"
+    }
+   ],
+   "fontes": [
+    {
+     "id": "lampiao_camp",
+     "acesa": true
     }
    ]
   },
@@ -697,7 +738,8 @@
     {
      "palavra": "margem",
      "numeros": [],
-     "texto": "BOIA LONGE DA MARGEM ✓ · BÔNUS EM PESCA ✓"
+     "texto": "BOIA LONGE DA MARGEM ✓ · BÔNUS EM PESCA ✓",
+     "nivel": "B"
     }
    ],
    "sem_modal": "",
@@ -715,7 +757,13 @@
     ],
     "conta": "as duas saídas do vídeo"
    },
-   "derivados": []
+   "derivados": [],
+   "fontes": [
+    {
+     "id": "l10",
+     "acesa": true
+    }
+   ]
   },
   {
    "T": 10,
@@ -765,8 +813,15 @@
     "ids": [],
     "conta": "fecho"
    },
-   "derivados": []
+   "derivados": [],
+   "fontes": [
+    {
+     "id": "l10",
+     "acesa": true
+    }
+   ]
   }
  ],
- "_corte": "20/12 (Bruno): a T9 antiga (TV / Life and Living / VHS) saiu inteira pelo teto de 75 s; T10→T9, T11→T10. Mãos pelo jogo (ISPickupFishAction): vara na direita (Prop1), peixe/lixo na esquerda (Prop2)."
+ "_corte": "20/12 (Bruno): a T9 antiga (TV / Life and Living / VHS) saiu inteira pelo teto de 75 s; T10→T9, T11→T10. Mãos pelo jogo (ISPickupFishAction): vara na direita (Prop1), peixe/lixo na esquerda (Prop2).",
+ "estacao": "verão"
 }
