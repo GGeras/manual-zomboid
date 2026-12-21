@@ -79,6 +79,13 @@ def roteiro(fval):
     dec = [l for l in txt2.splitlines() if l.startswith('AVISO:') and f'roteiros/ep{nn}-' in l and any(k in l for k in DECUP)]
     txt2 = '\n'.join(('ERRO decupagem (validar): ' + l[7:]) if l in dec else l for l in txt2.splitlines() if not re.search(r'roteiros/ep(?!' + nn + r'-)\d+', l))   # avisos de outros roteiros fora
     return ('roteiro', er + (c2 != 0) + len(dec), txt + '\n--- validar.py --ep ---\n' + txt2)
+# sons da cena (kit, sfxDaCena): gera o sons.json ANTES do roteiro, senão o roteiro confere sons velhos (21/12: SOM CRUZA O CORTE
+# e SOM SEM VARIANTE passaram no revisar e só apareceram no build)
+if man.get('sfxDaCena') or re.search(r'sfxDaCena\s*:\s*true', open(f'ep{nn}.cfg.js', encoding='utf-8').read()):
+    roda('sons', ['node', 'pipeline/sons_cena.mjs', nn])
+    CHAVE['roteiro'] = sha(sorted(glob.glob(f'../roteiros/ep{nn}-*.md')) + [f'ep{nn}.cfg.js', f'ep{nn}.ep.json', f'ep{nn}.tomadas.json', f'ep{nn}.js', NS,
+                       'pipeline/fatos.json', 'catalogo/catalogo.json', '../ferramentas/conferir_roteiro.py', '../ferramentas/validar.py',
+                       '../ferramentas/decupagem.py', '../info-validada/nomes-ptbr.md'] + sorted(glob.glob(f'{OUT}/sons.json')) + sorted(glob.glob('../roteiros/ep*.md')))
 with ThreadPoolExecutor(3) as ex:
     rc = cache('roteiro')
     if rc: er = 0
