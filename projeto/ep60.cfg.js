@@ -4,16 +4,16 @@
 // Modais só pelo kit H.modal (Q.bloco / Q.ficha): entram na palavra (PAL da voz) e saem por Q.esconde quando a fala seguinte começa.
 const LAB = 'PROJECT ZOMBOID · <b>PESCA</b>';
 const TXT = [
-  "Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze.",
-  "Primeiro, o básico: na Pesca, a XP vem do tamanho do peixe, dois por centímetro.",
-  "Pescou lixo? Um só de XP.",
-  "Agora, o que deixa o peixe pequeno. No nível zero, o maior peixe que morde pesa um quilo e quatrocentos.",
-  "E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. Vale onde a boia cai, não onde você está.",
+  "Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze. Cadê o resto da XP?",
+  "Primeiro, o básico: na Pesca, são dois de XP por centímetro de peixe.",
+  "Pescou lixo? Um só de XP: quase nada.",
+  "Agora, o peso: no nível zero, um quilo e quatrocentos é o máximo que morde.",
+  "Com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. Vale onde a boia cai, esteja você onde estiver.",
   "Mas o que corta os sessenta para quinze é outra coisa, e quase ninguém sabe.",
   "É o bônus inicial, que vem da profissão e dos traços. Sem bônus de Pesca, toda XP de Pesca vale só um quarto.",
   "O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes.",
   "Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais.",
-  "Resumindo: lance a boia longe da margem e, no personagem novo, ponha bônus em Pesca.",
+  "Resumindo: lance a boia longe da margem e ponha bônus em Pesca no personagem novo.",
   "Tem bônus em Pesca? Manda pra quem só pesca na beira.",
 ];
 window.TXT = TXT;
@@ -23,10 +23,10 @@ window.EP = {
   sfxDaCena: true,   // 20/12 (linha K): os sons de ação saem do quadro do evento (som() do kit, projeto/tomada.js); ambiente fica no ep.json
   itens: [],
   OFF: 2.0, cauda: 30,
-  pausas: [1.0, 0.8, 1.2, 0.8, 1.2, 0.8, 0.8, 0.8, 1.2, 0.8, 0.5],
-  T: [0.0, 7.03, 13.68, 17.33, 24.78, 34.32, 38.95, 46.83, 53.44, 58.85, 64.91], END: 68.79,   // 20/12: voz provisória sem a fala 9 (TV); o previa.bat refaz com a voz
-  PAL: [[0.05, 0.55, 0.91, 1.2, 2.08, 2.19, 2.48, 2.83, 4.52, 4.81, 5.47, 5.8], [0.3, 0.95, 1.08, 2.0, 2.31, 2.82, 2.98, 3.27, 3.34, 3.49, 3.91, 4.17, 4.95, 5.28, 5.36], [0.3, 0.7, 1.49, 1.81, 1.99, 2.23], [0.3, 1.01, 1.12, 1.26, 1.54, 1.71, 1.97, 3.04, 3.18, 3.54, 4.3, 4.35, 4.46, 4.8, 4.96, 5.29, 5.76, 5.81, 6.16, 6.16], [0.26, 0.93, 1.02, 1.34, 1.5, 1.88, 1.97, 2.21, 2.82, 2.99, 3.34, 3.96, 4.2, 4.4, 4.78, 5.18, 6.05, 6.28, 6.62, 6.78, 7.01, 7.33, 7.45, 7.86, 8.13], [0.3, 0.43, 0.53, 0.69, 0.97, 1.09, 1.58, 1.92, 2.21, 2.23, 2.69, 3.06, 3.19, 3.48, 3.77], [0.3, 0.46, 0.66, 0.86, 1.44, 1.58, 1.73, 1.88, 2.5, 2.59, 2.82, 3.65, 3.93, 4.2, 4.41, 5.12, 5.44, 5.68, 5.84, 6.07, 6.44, 6.58, 6.68], [0.3, 0.36, 0.69, 1.05, 1.37, 1.82, 1.99, 2.33, 2.7, 2.98, 3.24, 3.76, 4.13, 4.72, 4.97, 5.41, 5.57], [0.28, 0.48, 0.58, 0.85, 0.97, 1.49, 1.7, 1.96, 2.28, 2.4, 2.58, 3.35, 3.71, 4.02], [0.29, 1.15, 1.65, 1.8, 1.99, 2.22, 2.34, 2.9, 2.94, 3.11, 3.7, 4.32, 4.58, 4.85, 5.06], [0.3, 0.51, 0.82, 1.04, 1.74, 2.05, 2.21, 2.43, 2.61, 2.91, 3.05]],
-  scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
+  pausas: [0.5, 0.6, 0.5, 0.5, 0.5, 0.6, 2.0, 1.4, 1.6, 0.6, 0.5],
+  T: [0.0, 8.44, 14.0, 17.98, 23.59, 32.37, 37.18, 46.32, 53.24, 58.91, 64.18], END: 68.12,   // 20/12: voz provisória sem a fala 9 (TV); o previa.bat refaz com a voz
+  PAL: [[0.05, 0.55, 0.91, 1.2, 2.08, 2.2, 2.87, 3.33, 4.18, 4.5, 5.24, 5.62, 6.69, 7.0, 7.13, 7.59, 7.97], [0.3, 0.94, 1.06, 1.61, 1.88, 2.63, 2.89, 3.14, 3.4, 3.67, 3.88, 4.48, 4.63], [0.31, 0.65, 1.56, 1.71, 1.98, 2.43, 2.82, 3.2], [0.3, 1.1, 1.2, 1.53, 1.7, 2.09, 2.71, 2.87, 3.1, 3.31, 3.91, 4.11, 4.18, 4.68, 4.83], [0.3, 0.34, 0.5, 0.69, 1.05, 1.21, 1.43, 2.15, 2.33, 2.64, 2.97, 3.26, 3.51, 3.93, 4.35, 5.64, 6.03, 6.22, 6.53, 6.61, 6.73, 7.31, 7.54, 7.92], [0.29, 0.42, 0.54, 0.72, 0.97, 1.08, 1.6, 1.91, 2.2, 2.39, 2.67, 3.33, 3.46, 3.63, 4.1], [0.31, 0.56, 0.74, 0.97, 1.51, 1.67, 1.76, 1.85, 2.36, 2.47, 2.6, 3.76, 4.03, 4.56, 4.66, 5.13, 5.49, 5.71, 5.83, 6.25, 6.54, 6.73, 6.98], [0.3, 0.4, 0.77, 1.0, 1.29, 1.83, 2.05, 2.35, 2.64, 2.94, 3.19, 3.67, 3.98, 4.17, 4.28, 4.88, 5.02], [0.3, 0.51, 0.62, 0.92, 1.03, 1.42, 1.52, 1.98, 2.29, 2.46, 2.74, 3.26, 3.56, 3.86], [0.3, 0.98, 1.43, 1.67, 1.75, 2.04, 2.16, 2.48, 2.65, 2.91, 3.27, 3.39, 3.87, 3.95, 4.52], [0.3, 0.5, 0.78, 1.01, 1.64, 1.96, 2.11, 2.54, 2.77, 3.04, 3.18]],
+  scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: LAB })),   // 21/12 (3ª revisão, T12: o kicker em toda tomada com título, inclusive a 1ª e a última)
   titles: [
     { i: 0, a: 'ESSE PEIXE VALIA', b: 'CADÊ O RESTO?', col: 'red', size: 96 },   // 21/12 (revisores + TÍTULO REPETE A MODAL): os números ficam na modal; o título fecha na pergunta
     { i: 1, a: 'A XP DA PESCA', b: 'VEM DO TAMANHO', col: 'bone', size: 92 },
@@ -60,22 +60,23 @@ window.EP = {
     tira(0, b(0, { n: PESCA, titulo: 'XP DE PESCA', tag: '?', cor: R, at: na(0, 'quinze') - 2 }, [{ cel: [
       { n: BASS, lab: 'VALIA', val: '+60', cor: A, at: na(0, 'quinze') - 2 }, { s: '→', cor: R, at: na(0, 'quinze') },
       { n: BASS, lab: 'GANHOU', val: '+15 ?', cor: R, borda: R, at: na(0, 'quinze') + 2 }] }]));
-    // T1 (B): a XP vem do tamanho → 1 cm = 2 XP (20/12: sem o "30 cm · 60 XP", que a voz não diz)
-    tira(1, b(1, { n: PESCA, titulo: 'XP DO PEIXE', at: na(1, 'tamanho') - 4 }, [{ cel: [
-      { n: BASS, lab: 'VEM DO', val: 'TAMANHO', cor: A, at: na(1, 'tamanho') }, { s: '→', at: na(1, 'dois') - 2 },
-      { n: BASS, lab: 'POR CM', val: '2 XP', cor: V, borda: V, at: na(1, 'dois') }] }]));
+    // T1 (B): 2 XP por centímetro de peixe (20/12: sem o "30 cm · 60 XP", que a voz não diz)
+    // 21/12 (3ª revisão, F-1: o "2 XP" entrava 0,5 s antes de "dois" para ficar 2 s na tela): a fala põe o "dois" no meio ("são dois de XP por
+    // centímetro de peixe") e a célula entra NA palavra, com a fala seguindo enquanto ela fica na tela
+    tira(1, b(1, { n: PESCA, titulo: 'XP DO PEIXE', at: na(1, 'dois') - 4 }, [{ cel: [
+      { n: BASS, lab: 'POR CM DE PEIXE', val: '2 XP', cor: V, borda: V, at: na(1, 'dois') }], max: 360 }]));
     // T2 (B): lixo pescado = 1 XP (ícone e nome do jogo)
     tira(2, b(2, { n: LIXO, titulo: 'LIXO PESCADO', cor: A, at: ini(2) }, [{ cel: [
       { n: LIXO, lab: 'LIXO DE PESCA', val: '1 XP', cor: A, borda: A, at: na(2, 'Um só') }], max: 360 }]));
     // T3 (B): Pesca 0 → até 1,4 kg
     tira(3, b(3, { n: PESCA, titulo: 'MAIOR PEIXE QUE MORDE', at: ini(3) }, [{ cel: [
-      { n: PESCA, lab: 'PESCA', val: '0', at: na(3, 'nível zero') }, { s: '→', at: na(3, 'maior') },
+      { n: PESCA, lab: 'PESCA', val: '0', at: na(3, 'nível zero') }, { s: '→', at: na(3, 'um quilo') - 2 },
       { n: BASS, lab: 'ATÉ', val: '1,4 kg', cor: A, borda: A, at: na(3, 'um quilo') }] }]));
     // T4 (B): margem: médio + grande → metade vira pequeno
     tira(4, b(4, { n: BOIA, titulo: 'BOIA PERTO DA MARGEM', cor: R, at: na(4, 'margem') }, [{ cel: [
       { n: BASS, lab: 'MÉDIO + GRANDE', val: '½', cor: R, borda: R, at: na(4, 'metade') }, { s: '→', cor: R, at: na(4, 'vira') },
       { n: GILL, lab: 'VIRA', val: 'PEQUENO', cor: R, at: na(4, 'peixe pequeno') }] },
-      { frase: 'CONTA ONDE A BOIA CAI, NÃO ONDE VOCÊ ESTÁ', cor: A, at: na(4, 'Vale') }]));   // 19/12: pesca-onde
+      { frase: 'VALE ONDE A BOIA CAI', cor: A, at: na(4, 'Vale') }]));   // 19/12: pesca-onde (21/12: a fala sem o "não", como a voz diz)
     // T5 re-gancho (C): o laço da T0, pequeno
     tira(5, b(5, { n: PESCA, titulo: 'O QUE CORTA?', cor: R, at: na(5, 'sessenta') }, [{ cel: [
       { n: BASS, lab: 'VALIA', val: '60', cor: A, at: na(5, 'sessenta') }, { s: '→', cor: R, at: na(5, 'quinze') - 2 },
