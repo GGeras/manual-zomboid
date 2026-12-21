@@ -100,7 +100,8 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | animais | nenhum: o peixe é o assunto | nada tira o olho do peixe |
 | objetos | `objeto.bobbermodel` na água (afunda no início); `objeto.tacklebox_ground` e `objeto.lantern_hurricane` (apagado) nas tábuas do píer | pescaria montada, lampião pronto para a noite |
 | chão | tábuas do píer | píer de pesca |
-| câmera | alto, o lago e o píer (1,5 s, R11) → desce e fecha no peixe na mão | lugar antes do assunto |
+| câmera | geral do alto, o lago e o píer (1 s) → desce devagar até o aberto, a boia e ele | lugar antes do assunto |
+| anima | `objeto.bobbermodel` balança na água, voa no arremesso e corre com o peixe | como no jogo (portão OBJETO SE MOVEU) |
 | transição | corte (da abertura) | lugar novo |
 | duração | 4,0 s | estimada; sai da voz |
 | som | `som.agricultura_e_pesca_watersplash_ogg`* na fisgada; `som.agricultura_e_pesca_getfish_ogg`* ao tirar | som no quadro da ação |
@@ -119,7 +120,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | animais | nenhum: o peixe é o assunto | foco |
 | objetos | `objeto.tacklebox_ground` aberta no píer | contexto de pescaria |
 | chão | tábuas do píer | píer |
-| câmera | perto, de lado, o peixe inteiro na horizontal | régua cabe ao longo do peixe |
+| câmera | fechado (zoom máximo do jogo), de lado, o peixe inteiro e a caixa de pesca | régua cabe ao longo do peixe |
 | transição | mistura de tirar o peixe para segurar | sem salto de pose |
 | duração | 3,5 s | estimada |
 | som | água batendo no píer (ambiente do lago) | continuidade |
@@ -130,7 +131,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Lixo pescado? Um só. | contraste rápido |
-| lugar | ponto 1: ponta do píer | mesmo lugar, outra pesca |
+| lugar | ponto 1: ponta do píer, 2º ponto da borda (2 m do 1º) | mesmo lugar, outra pesca, outro ponto (o corte muda) |
 | luz | 17 h 30; sol mais baixo; laranja | o tempo anda (R3) |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
 | mão | `objeto.fishingrod_modern` → `objeto.fishingtrash` | puxou lixo |
@@ -138,7 +139,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | animais | nenhum: o lixo é o assunto | foco |
 | objetos | `objeto.largemouthbass_ground` deitado no píer (o peixe da T0) | continuidade |
 | chão | tábuas do píer | píer |
-| câmera | plano médio, de frente para a reação | a reação é o assunto (qualidade-de-take 3) |
+| câmera | fechado, de frente para a reação, num 2º ponto da borda do píer (2 m do 1º: o corte muda de lugar) | a reação é o assunto (qualidade-de-take 3) |
 | transição | corte (outra lançada) | passa o tempo |
 | duração | 2,5 s | estimada |
 | som | `som.agricultura_e_pesca_watersplash_ogg`* ao sair o lixo | no quadro |
@@ -157,7 +158,8 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | animais | nenhum: o peixe na água é sombra da modal, não bicho | sem peixe nadando inventado |
 | objetos | `objeto.bobbermodel` com 3 ondulações | o ponto de pesca |
 | chão | tábuas do píer | píer |
-| câmera | de cima, a linha do píer até a boia | distância e área (17 §2a) |
+| câmera | aberto, do alto: o píer até a boia | distância e área (17 §2a) |
+| anima | `objeto.bobbermodel` balança na água, voa no arremesso e corre com o peixe | como no jogo (portão OBJETO SE MOVEU) |
 | transição | mistura de lançar para esperar | sem salto |
 | duração | 4,5 s | estimada |
 | som | `som.agricultura_e_pesca_fishingline_ogg`* no lançamento | no quadro |
@@ -176,7 +178,8 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | animais | nenhum | foco |
 | objetos | `objeto.bobbermodel` perto da areia; juncos e pedras da beira (do cenário); `objeto.bluegill_ground` ×2 na areia | vários pequenos = a metade que encolheu |
 | chão | areia molhada e lama da margem, capim na borda | praia do lago (R7) |
-| câmera | aberta, de cima: a beira, a boia e o píer ao fundo → chega no personagem | distância da margem se lê do alto |
+| câmera | aberto, do alto: a beira e a boia → médio nele tirando o peixe | distância da margem se lê do alto |
+| anima | `objeto.bobbermodel` balança na água, voa no arremesso e corre com o peixe | como no jogo (portão OBJETO SE MOVEU) |
 | transição | corte do acampamento à praia, aberto do alto | lugar novo (R11) |
 | duração | 4,5 s | estimada |
 | som | passos na areia; `som.agricultura_e_pesca_getfish_ogg`* | no quadro |
@@ -195,7 +198,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | animais | nenhum | foco |
 | objetos | `objeto.fishingrod_modern` deitada na areia; lampião na areia | continuidade |
 | chão | areia da praia | praia |
-| câmera | plano médio de frente, chega devagar no rosto | tensão antes da resposta |
+| câmera | fechado, de frente, a reação | tensão antes da resposta |
 | transição | mistura de tirar o peixe para negar | sem salto |
 | duração | 3,0 s | estimada |
 | som | ambiente do lago, vento leve | pausa sonora antes da virada |
@@ -214,7 +217,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | animais | nenhum | foco |
 | objetos | `objeto.cooler_ground` com o lampião em cima; `objeto.fishingbasket_ground`; fogueira apagada com tora (do cenário) | acampamento de pesca |
 | chão | terra batida, folhas e capim baixo | beira de mata (R7) |
-| câmera | perto, três quartos, peixe e rosto → abre um pouco para a modal | virada no rosto e no número |
+| câmera | aberto: chega andando → fecha no médio, peixe e rosto | virada no rosto e no número |
 | transição | corte do píer ao acampamento; ele chega andando com o peixe | muda de ponto sem teleporte |
 | duração | 5,0 s | estimada |
 | som | `som.ambiente_e_clima_ambientoutsidecricketsnight_ogg`* começa; pavio do lampião | anoitecendo |
@@ -233,7 +236,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | animais | nenhum | foco |
 | objetos | `objeto.largemouthbass_ground` repetidos no chão em fileira que cresce para fora do quadro, sem contador | os peixes da conta, item do jogo |
 | chão | terra batida e folhas | acampamento |
-| câmera | de cima, a fileira de peixes cresce para fora do quadro | o tamanho da conta se vê do alto |
+| câmera | aberto, do alto: o cesto e a fileira de peixes que cresce | o tamanho da conta se vê do alto |
 | transição | corte para o alto | assunto novo |
 | duração | 3,5 s | estimada |
 | som | um `som.agricultura_e_pesca_getfish_ogg`* curto a cada peixe que entra (acelera) | ritmo da contagem |
@@ -252,7 +255,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | animais | nenhum | foco |
 | objetos | a fileira encolhe no chão (sem número na fala nem na tela) | mostra a diferença sem afirmar o nível inicial |
 | chão | terra batida e folhas | acampamento |
-| câmera | de cima → desce até o personagem | sai da conta para a pessoa |
+| câmera | fechado: agacha, tira o peixe do cesto e faz joinha | sai da conta para a pessoa |
 | transição | mistura | sem salto |
 | duração | 2,5 s | estimada |
 | som | `som.personagem_levelup_wav`* em "quatro vezes" | o som de subir de nível do jogo |
@@ -271,7 +274,8 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | animais | nenhum | foco |
 | objetos | `objeto.lantern_hurricane` aceso nas tábuas; `objeto.bobbermodel` longe da margem; `objeto.tacklebox_ground` | pescaria de volta |
 | chão | tábuas do píer | píer |
-| câmera | aberta, de cima: píer comprido, boia longe da praia | "longe da beira" se lê do alto (R11) |
+| câmera | geral, do alto: píer comprido, boia longe da beira | "longe da beira" se lê do alto (R11) |
+| anima | `objeto.bobbermodel` balança na água, voa no arremesso e corre com o peixe | como no jogo (portão OBJETO SE MOVEU) |
 | transição | corte (volta ao píer) | lugar do gancho |
 | duração | 4,0 s | estimada |
 | som | `som.agricultura_e_pesca_fishingline_ogg`*; grilos* | no quadro |
@@ -290,7 +294,8 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | animais | nenhum | foco |
 | objetos | os mesmos da T14 | continuidade |
 | chão | tábuas do píer | píer |
-| câmera | fecha nele → sobe no fim, o lago à noite (R11) | fim seco |
+| câmera | fechado nele → sobe no fim, o lago à noite (R11) | fim seco |
+| anima | `objeto.bobbermodel` balança na água, voa no arremesso e corre com o peixe | como no jogo (portão OBJETO SE MOVEU) |
 | transição | mistura | sem salto |
 | duração | 4,0 s | estimada |
 | som | grilos*, água no píer | noite calma |

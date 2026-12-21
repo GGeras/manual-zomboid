@@ -39,9 +39,9 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "alto-desce-fecha",
-    "excecao": "vista do alto (R11): alto, o lago e o píer (1,5 s, R11) → desce e fecha no peixe na mão",
-    "texto": "alto, o lago e o píer (1,5 s, R11) → desce e fecha no peixe na mão"
+    "tipo": "geral-desce-aberto",
+    "excecao": "vista do alto (R11): geral do alto, o lago e o píer (1 s) → desce devagar até o aberto, a boia e ele",
+    "texto": "geral do alto, o lago e o píer (1 s) → desce devagar até o aberto, a boia e ele"
    },
    "objetos": [
     "objeto.bobbermodel",
@@ -85,7 +85,10 @@
     ],
     "conta": "30 cm = 60 base; sem bônus ×0,25 = 15"
    },
-   "derivados": []
+   "derivados": [],
+   "anima": [
+    "objeto.bobbermodel: balança na água, voa no arremesso e corre com o peixe (como no jogo)"
+   ]
   },
   {
    "T": 1,
@@ -116,9 +119,9 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "perto-de lado",
+    "tipo": "fechado-de lado",
     "excecao": "",
-    "texto": "perto, de lado, o peixe inteiro na horizontal"
+    "texto": "fechado (zoom máximo do jogo), de lado, o peixe inteiro e a caixa de pesca"
    },
    "objetos": [
     "objeto.tacklebox_ground"
@@ -149,7 +152,7 @@
    "T": 2,
    "titulo": "lixo vale um",
    "fala": "Pescou lixo? Um só de XP.",
-   "lugar": "ponto 1: ponta do píer",
+   "lugar": "ponto 1: ponta do píer; 2º ponto da borda do píer (2 m do 1º)",
    "hora": [
     17.5,
     17.5
@@ -183,9 +186,9 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "plano médio-médio-de frente",
+    "tipo": "fechado-de frente",
     "excecao": "",
-    "texto": "plano médio, de frente para a reação"
+    "texto": "fechado, de frente para a reação, num 2º ponto da borda do píer"
    },
    "objetos": [
     "objeto.largemouthbass_ground"
@@ -251,9 +254,9 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "de cima",
-    "excecao": "vista do alto (R11): de cima, a linha do píer até a boia",
-    "texto": "de cima, a linha do píer até a boia"
+    "tipo": "aberto-de cima",
+    "excecao": "vista do alto (R11): aberto, do alto: o píer até a boia",
+    "texto": "aberto, do alto: o píer até a boia"
    },
    "objetos": [
     "objeto.bobbermodel"
@@ -283,7 +286,10 @@
     ],
     "conta": "nível 0 até 1,4 kg"
    },
-   "derivados": []
+   "derivados": [],
+   "anima": [
+    "objeto.bobbermodel: balança na água, voa no arremesso e corre com o peixe (como no jogo)"
+   ]
   },
   {
    "T": 4,
@@ -329,9 +335,9 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "aberta-de cima",
-    "excecao": "vista do alto (R11): aberta, de cima: a beira, a boia e o píer ao fundo → chega no personagem",
-    "texto": "aberta, de cima: a beira, a boia e o píer ao fundo → chega no personagem"
+    "tipo": "aberto-fecha-medio",
+    "excecao": "vista do alto (R11): aberto, do alto: a beira e a boia → médio nele tirando o peixe",
+    "texto": "aberto, do alto: a beira e a boia → médio nele tirando o peixe"
    },
    "objetos": [
     "objeto.bobbermodel",
@@ -371,7 +377,10 @@
     ],
     "conta": "margem corta pela metade médio e grande"
    },
-   "derivados": []
+   "derivados": [],
+   "anima": [
+    "objeto.bobbermodel: balança na água, voa no arremesso e corre com o peixe (como no jogo)"
+   ]
   },
   {
    "T": 5,
@@ -402,9 +411,9 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "plano médio-médio-de frente",
+    "tipo": "fechado-de frente",
     "excecao": "",
-    "texto": "plano médio de frente, chega devagar no rosto"
+    "texto": "fechado, de frente, a reação"
    },
    "objetos": [],
    "modais": [
@@ -479,9 +488,9 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "perto-abre",
+    "tipo": "aberto-fecha-medio",
     "excecao": "",
-    "texto": "perto, três quartos, peixe e rosto → abre um pouco para a modal"
+    "texto": "aberto: chega andando → fecha no médio, peixe e rosto"
    },
    "objetos": [
     "objeto.cooler_ground",
@@ -561,9 +570,9 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "de cima",
-    "excecao": "vista do alto (R11): de cima, a fileira de peixes cresce para fora do quadro",
-    "texto": "de cima, a fileira de peixes cresce para fora do quadro"
+    "tipo": "aberto-de cima",
+    "excecao": "vista do alto (R11): aberto, do alto: o cesto e a fileira de peixes que cresce",
+    "texto": "aberto, do alto: o cesto e a fileira de peixes que cresce"
    },
    "objetos": [
     "objeto.fishingbasket_ground",
@@ -641,9 +650,9 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "de cima-desce",
-    "excecao": "vista do alto (R11): de cima → desce até o personagem",
-    "texto": "de cima → desce até o personagem"
+    "tipo": "fechado",
+    "excecao": "",
+    "texto": "fechado: agacha, tira o peixe do cesto e faz joinha"
    },
    "objetos": [],
    "modais": [
@@ -725,9 +734,9 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "aberta-de cima",
-    "excecao": "vista do alto (R11): aberta, de cima: píer comprido, boia longe da praia",
-    "texto": "aberta, de cima: píer comprido, boia longe da praia"
+    "tipo": "geral-de cima",
+    "excecao": "vista do alto (R11): geral, do alto: píer comprido, boia longe da beira",
+    "texto": "geral, do alto: píer comprido, boia longe da beira"
    },
    "objetos": [
     "objeto.lantern_hurricane",
@@ -763,6 +772,9 @@
      "id": "l10",
      "acesa": true
     }
+   ],
+   "anima": [
+    "objeto.bobbermodel: balança na água, voa no arremesso e corre com o peixe (como no jogo)"
    ]
   },
   {
@@ -800,9 +812,9 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "fecha-sobe",
-    "excecao": "vista do alto (R11): fecha nele → sobe no fim, o lago à noite (R11)",
-    "texto": "fecha nele → sobe no fim, o lago à noite (R11)"
+    "tipo": "fechado-sobe",
+    "excecao": "vista do alto (R11): fechado nele → sobe no fim, o lago à noite (R11)",
+    "texto": "fechado nele → sobe no fim, o lago à noite (R11)"
    },
    "objetos": [],
    "modais": [],
@@ -819,6 +831,9 @@
      "id": "l10",
      "acesa": true
     }
+   ],
+   "anima": [
+    "objeto.bobbermodel: balança na água, voa no arremesso e corre com o peixe (como no jogo)"
    ]
   }
  ],
