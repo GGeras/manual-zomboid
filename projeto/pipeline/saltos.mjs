@@ -1,90 +1,231 @@
 // saltos.mjs — R30 (19/12, revisão total do EP58): acha troca de animação sem ponte (pose que pula num quadro).
-// Uso, na pasta projeto/:  node pipeline/saltos.mjs NN [t0 t1]   (segundos do vídeo, com a abertura; padrão: o vídeo todo)
+// Uso, na pasta projeto/:  node pipeline/saltos.mjs NN [t0 t1] [--08]   (segundos do vídeo, com a abertura; padrão: o vídeo todo)
+//   --08 (ou PZ_TESTE08=1): TESTE 0,8 (P12) — roda com as tomadas × 0,8 (T, END, PAL e pausas do cfg) e toda reprovação sai com "TESTE 0,8:".
 // Para cada quadro mede quanto cabeça e mãos andam EM VOLTA DA PELVE (a pose, sem o deslocamento do corpo) e quanto a pelve anda.
 // Lista os saltos de pose acima de 5 cm num quadro que não são corte de tomada. Movimento rápido de verdade (martelada, virar página,
 // aceno) aparece como 3+ quadros seguidos de valor parecido; salto de troca seca aparece como 1 quadro isolado, bem acima dos vizinhos.
-// Portões quadro a quadro (20/12, canal/regras-de-cena.md; lê window.__tomada do kit projeto/tomada.js — contrato: projeto/tomada.js):
+// Portões quadro a quadro (20–21/12, canal/regras-de-cena.md; lê window.__tomada do kit projeto/tomada.js — contrato: projeto/tomada.js):
 //   SALTO NO CORTE (P8/N2)      último quadro de Tn × 1º de Tn+1, com a câmera no mesmo plano (alvo < 10% da altura do quadro, altura ±10%)
 //                               ou entra_de de mistura/continuidade (epNN.tomadas.json): pose ou corpo > 8 cm = ERRO. Não depende do kit.
 //   com window.__tomada (episódio sem kit: pulado, linha INFO):
 //   DESLIZE (P10)               pé de apoio (o mais baixo) anda > 2 cm no chão por quadro sem clipe de andar/correr/girar tocando
 //   MÃO LONGE DO ALVO (P3)      nos quadros de contato: osso mao_osso a > 10 cm do alvo em > 40% da janela
 //   FRENTE FORA DO ALVO (P3)    frente do corpo (linha do quadril, no chão) a > 35° (mediana) da direção do alvo
+//   CORPO DENTRO DO ALVO (P3)   pelve, tronco, cabeça, coxas, canelas ou pés > 2 cm dentro da caixa do objeto do alvo (o menor objeto que contém o ponto)
+//   LADO DE USO (P4)            alvo num móvel (tile com tampo): pelve a 0,30–0,45 m da borda, lado comprido, terço central
+//   AÇÃO DE COSTAS NA PAREDE (P26) alvo em parede/janela/porta: normal a 45°–135° do eixo da câmera
 //   CLIPE FORA DA AÇÃO (P2)     nenhum clipe tocando no conjunto da ação (referencias/dados-do-jogo/acao-clipe.json) por > 6 quadros
 //   item na mão (P5/P6/N1)      MÃO VAZIA NA AÇÃO, ITEM NO OSSO ERRADO, ITEM NA MÃO SEM DECLARAÇÃO (> 3 quadros); ITEM DA MÃO ERRADO (uuid),
 //                               ITEM FORA DO TAMANHO (±10%), ITEM DUPLICADO (mão e chão); ITEM SURGIU/SUMIU (liga/desliga a > 3 quadros
 //                               de mudança em maos); ITEM SUMIU NO CORTE (mãos mudam entre tomadas sem entra_de de corte)
+//   ITEM VIRADO NA MÃO (P5)     rotação da malha no osso × encaixe do jogo (frame do models + ENCAIXE do kit) > 10°, ou esticada (eixos ±10%)
 //   ROSTO DE COSTAS NO GESTO (P13) emote tocando e rosto (eixo do Bip01_Head, no chão) a > 50° da câmera em > 40% do gesto
+//   DE COSTAS NA AÇÃO (P13)     rosto a > 110° da câmera por > 1,5 s seguidos, fora de andar e de `costas: motivo`
+//   PARADO SEM AÇÃO (P25)       sem ação (idle, sem gesto) > 3 s seguidos; `sem_acao` em 2 tomadas seguidas (tomadas.json)
+//   NÃO OLHA O ASSUNTO (P25)    rumo da cabeça a > 45° do assunto (alvo ou bicho da ação) em ≥ 50% dos quadros, ou pelve a > 0,8 m dele
+//   BICHO VIRADO (O6)           bicho da ação em carinho/comida na mão: pelve → cabeça a > 30° da mão (mediana)
+//   BICHO DE QUINA (O7)         bicho da ação: pelve → cabeça fora de 50°–130° da direção da câmera (mediana)
 //   SOMBRA FORA DA HORA (L2)    sol esperado (__tomada.sol) × luz direcional real > 5° ;  HORA VOLTOU (L3): hora menor que a anterior
+//   sem o kit (rodam em todo episódio):
+//   PASSAGEM SEM CLIPE (P9)     pelve muda > 30 cm de altura em < 10 quadros numa mistura de clipes sem clipe de passagem (sentar, levantar...)
+//   GESTO CORTADO (P12)         no último quadro da tomada o clipe sem laço ainda corre e está a > 3 quadros do fim (e não continua na seguinte)
+//   CABEÇA AGITADA (P16)        leitura (clipe read): cabeça > 0,1 cm por quadro (mediana do trecho)
+//   AGACHADO NO AR (P17)        pelve a < 0,6 m dos pés e nenhuma superfície a < 0,5 m embaixo da pelve
+//   PERSONAGEM ATRAVESSANDO OBJETO (P17) pelve, tronco, cabeça, canelas ou pés > 3 cm dentro de objeto solto (≥ 5 cm de altura) ou de zumbi
+//   GIRO SEM PASSO (P18)        2+ giros (> 25°) em sentidos opostos em 2 s sem o corpo andar 15 cm; clipe Look em pé
+//   MÃO NO ROSTO (P19)          mão a < 20 cm do centro da cabeça (≈ 8 cm da pele) ou item da mão a < 18 cm, fora de comer, beber, ler e enxugar
+//   ZUMBI COLADO (P22)          zumbi a < 0,8 m por > 15 quadros sem atacar
+//   DESLIZE (bicho) (O8)        nenhum pé apoiado do bicho fica parado (todos andam > 2 cm por quadro) com o corpo andando
+//   BICHO SURGIU (O8)           bicho aparece dentro do quadro depois do 1º quadro da tomada, ou pula > 0,5 m num quadro
+//   ESTADO MUDOU NO CORTE (N4)  item ou bicho visível nos 2 lados do corte (sem motivo no entra_de) muda > 5 cm; some na mistura
+//   câmera (ortográfica do engine, por quadro; corte = troca de tomada declarada ou descontinuidade da câmera):
+//   CÂMERA FORA DO JOGO (V1)    elevação 30,0° ± 0,05°, azimute 45,0° ± 0,05° (Core.DoPushIsoStuff); vídeo 3D/cinema: pulado
+//   ZOOM ALÉM DO JOGO (V2)      h < 6,2 (> 362 px por unidade) com sprite no quadro
+//   TRANCO DE CÂMERA (C8)       altura muda > 3% num quadro; inversão de sentido em < 10 quadros
+//   PAN RÁPIDO (C8)             > 0,35 da largura por segundo; arranque/freada em < 10 quadros
+//   ABERTURA SEM PLANO ABERTO (C5) nos 1,5 s após OFF, altura < 1,5 × a mediana do vídeo
+//   FECHO SEM SUBIR (G6)        nos últimos 30 quadros a altura não chega a 1,5 × a do meio da última tomada
+//   PLANO REPETIDO (D3)         o mesmo plano (alvo < 2 m, altura ±25%, ângulo ±20°) em mais de 2 planos do vídeo
+//   CORTE SEM MUDANÇA (G2)      corte com tamanho < 25% diferente, centro < 30% da largura e ângulo < 30°
+//   PLANO CURTO (G3)            plano < 1,5 s, salvo inserto declarado (camera.tipo/texto "inserto")
+//   EIXO CRUZADO (G1)           só vídeo 3D/cinema (window.PLANO ou EP.tipo 3d/curta/cinema): câmera troca de lado da linha personagem ↔ alvo
+// Não medido aqui: PROJÉTIL FORA DA PONTA (P21) — o kit ainda não publica projétil nem ponta medida (linha INFO).
 // Exceção só declarada: "aceitos" do epNN.ep.json ([de, até, "começo da mensagem", "motivo"]) -> ACEITO (camera.excecao da tomada não vale aqui: só enquadramento, no inspect).
 // Velocidade: o laço roda com window.__SEMDESENHO = true (o engine pula o desenho; PZ_SEMDESENHO=0 desliga). Teste: PZ_TESTE_INIT=arquivo.js injeta um script antes da página.
 import { createRequire } from 'node:module'; import path from 'node:path'; import fs from 'node:fs'; import { pathToFileURL, fileURLToPath } from 'node:url';
 const { chromium } = (() => { const r = createRequire(import.meta.url); try { return r('playwright'); } catch { return r('playwright-core'); } })();
-const [ep, a0, a1] = process.argv.slice(2); if (!ep) { console.log('uso: node pipeline/saltos.mjs NN [t0 t1]'); process.exit(1); }
+const ARGS = process.argv.slice(2), T08 = ARGS.includes('--08') || process.env.PZ_TESTE08 === '1', [ep, a0, a1] = ARGS.filter(a => a !== '--08');
+if (!ep) { console.log('uso: node pipeline/saltos.mjs NN [t0 t1] [--08]'); process.exit(1); }
 process.chdir(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
 const lerJ = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const MAN = lerJ(`ep${ep}.ep.json`) || {};
 let TOM = lerJ(`ep${ep}.tomadas.json`); if (TOM && !Array.isArray(TOM)) TOM = TOM.tomadas || [];
 const AC = lerJ('../referencias/dados-do-jogo/acao-clipe.json') || {};
+// encaixe do kit (rotação da malha no osso quando o anexo do jogo é de outro osso): o mesmo objeto do projeto/tomada.js
+const ENC = (() => { try { const m = fs.readFileSync('tomada.js', 'utf8').match(/const ENCAIXE = (\{.*?\});/); return m ? new Function('return ' + m[1])() : {}; } catch { return {}; } })();
 const SEMDES = process.env.PZ_SEMDESENHO !== '0';
 const SEMDES_OK = ['engine.js', 'ep3d.js', 'ep-core.js', 'tomada.js'].some(f => { try { return fs.readFileSync(f, 'utf8').includes('__SEMDESENHO'); } catch { return false; } });
 const b = await chromium.launch({ executablePath: process.env.PZ_CHROME, args: ['--allow-file-access-from-files', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 540, height: 960 } }); p.on('pageerror', e => console.log('ERRO na página:', String(e)));
 if (process.env.PZ_TESTE_INIT) await p.addInitScript({ path: path.resolve(process.env.PZ_TESTE_INIT) });
+// TESTE 0,8 (P12): o cfg grava window.EP; o setter encolhe os tempos da voz antes de o ep-core e o kit lerem (palavra(), cortes, modais)
+if (T08) await p.addInitScript(() => { let v; const k = .8, e = a => Array.isArray(a) ? a.map(t => typeof t === 'number' ? +(t * k).toFixed(3) : e(t)) : a;
+  Object.defineProperty(window, 'EP', { configurable: true, get() { return v; }, set(x) { if (x && Array.isArray(x.T)) { x.T = e(x.T); if (typeof x.END === 'number') x.END = +(x.END * k).toFixed(3);
+    if (Array.isArray(x.PAL)) x.PAL = e(x.PAL); if (Array.isArray(x.pausas)) x.pausas = e(x.pausas); } v = x; } }); });
 await p.goto(pathToFileURL(path.resolve(`ep${ep}.html`)).href);
 await p.waitForFunction(() => typeof window.__seek === 'function', null, { timeout: 90000 });
 await p.evaluate(async () => { if (window.__ready) await window.__ready; });
 const T0 = Date.now();
-const r = await p.evaluate(async ([a0, a1, SEMDES]) => { const E = await import('./engine.js'), T3 = E.THREE, EP = window.EP, off = EP.OFF || 0;
-  const cortes = (EP.T || []).map(t => t + off), t0 = a0 != null ? +a0 : off, t1 = a1 != null ? +a1 : (EP.END || 60), res = [];
-  const falas = (EP.T || []).map(t => Math.round((t + off) * 30) - 3);   // C(i) do ep-core: 1º quadro da tomada i
+const r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await import('./engine.js'), T3 = E.THREE, EP = window.EP, off = EP.OFF || 0;
+  const cortes = (EP.T || []).map(t => t + off), t0 = a0 != null ? +a0 : off, t1 = a1 != null ? +a1 : (window.__DUR ? window.__DUR - 1 / 30 : (EP.END || 60) + off), res = [];
+  // C(i) do ep-core: 1º quadro da tomada i
+  const falas = (EP.T || []).map(t => Math.round((t + off) * 30) - 3);
+  const intro = window.__INTRO || 0, bndS = new Set([...falas, ...(window.__CUTS || [])].filter(x => x > intro + 1));
   const vis = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
-  const AR = v => [v.x, v.y, v.z], W = o => AR(o.getWorldPosition(new T3.Vector3()));
+  const V = (x = 0, y = 0, z = 0) => new T3.Vector3(x, y, z), r3 = x => +x.toFixed(3);
+  const AR = v => [v.x, v.y, v.z], W = o => AR(o.getWorldPosition(V())), AR3 = v => [r3(v.x), r3(v.y), r3(v.z)];
   // maior lado do item no PRÓPRIO eixo (caixa alinhada ao mundo inflaria/encolheria a vara inclinada)
-  const tamI = c => { c.updateMatrixWorld(true); const inv = new T3.Matrix4().copy(c.matrixWorld).invert(), bb = new T3.Box3(), pt = new T3.Vector3(), m = new T3.Matrix4();
+  const tamI = c => { c.updateMatrixWorld(true); const inv = new T3.Matrix4().copy(c.matrixWorld).invert(), bb = new T3.Box3(), pt = V(), m = new T3.Matrix4();
     c.traverse(o => { if (!o.isMesh || !o.geometry || !vis(o)) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const g = o.geometry.boundingBox; m.multiplyMatrices(inv, o.matrixWorld);
       for (const x of [g.min.x, g.max.x]) for (const y of [g.min.y, g.max.y]) for (const z of [g.min.z, g.max.z]) bb.expandByPoint(pt.set(x, y, z).applyMatrix4(m)); });
-    if (bb.isEmpty()) return 0; const s = bb.getSize(new T3.Vector3()), ws = c.getWorldScale(new T3.Vector3()); return Math.max(s.x * Math.abs(ws.x), s.y * Math.abs(ws.y), s.z * Math.abs(ws.z)); };
+    if (bb.isEmpty()) return 0; const s = bb.getSize(V()), ws = c.getWorldScale(V()); return Math.max(s.x * Math.abs(ws.x), s.y * Math.abs(ws.y), s.z * Math.abs(ws.z)); };
   const nomeI = c => { let it = null; c.traverse(o => { if (!it && o.userData && o.userData.item) it = o.userData.item; }); return it; };
-  const camI = () => { const c = E.cam; c.updateMatrixWorld(); const d = c.getWorldDirection(new T3.Vector3()); return { d: AR(d), g: AR(c.position.clone().addScaledVector(d, 80)), h: c.top - c.bottom }; };
+  // câmera ortográfica do engine: direção, eixos da tela, tamanho da vista (unidades do mundo) e ponto do chão no centro
+  const camI = () => { const c = E.cam; c.updateMatrixWorld(); const d = c.getWorldDirection(V()), up = V(0, 1, 0).applyQuaternion(c.quaternion), rt = V(1, 0, 0).applyQuaternion(c.quaternion);
+    const tg = d.y < -1e-6 ? c.position.clone().addScaledVector(d, -c.position.y / d.y) : c.position.clone().addScaledVector(d, 80);
+    return { d: AR(d), g: AR(c.position.clone().addScaledVector(d, 80)), h: c.top - c.bottom, p: AR(c.position), up: AR(up), rt: AR(rt), vh: (c.top - c.bottom) / c.zoom, vw: (c.right - c.left) / c.zoom, tg: AR(tg) }; };
   const solI = () => { let s = null; E.scene.traverse(o => { if (o.isDirectionalLight && o.intensity > 0 && vis(o) && (!s || o.intensity > s.intensity)) s = o; }); if (!s) return null;
-    s.updateMatrixWorld(); s.target.updateMatrixWorld(); const d = new T3.Vector3().setFromMatrixPosition(s.matrixWorld).sub(new T3.Vector3().setFromMatrixPosition(s.target.matrixWorld)).normalize(); return AR(d); };
+    s.updateMatrixWorld(); s.target.updateMatrixWorld(); const d = V().setFromMatrixPosition(s.matrixWorld).sub(V().setFromMatrixPosition(s.target.matrixWorld)).normalize(); return AR(d); };
+  const cinema = !!window.PLANO || /3d|curta|cinema|hist/i.test(String(EP.tipo || ''));
+  // ---------- listas da cena (montadas no 1º quadro e de novo em cada troca de tomada: o kit cria peças sob demanda)
+  const ZG = new Set(E.Z.map(z => z.g)), dentroDe = (o, raiz) => { for (let q = o; q; q = q.parent) if (q === raiz) return true; return false; };
+  const preso = o => { for (let q = o.parent; q; q = q.parent) { if (q.isBone || q === E.S.g || ZG.has(q)) return true; } return false; };
+  let ITENS = [], ANIM = [], TILEB = null, SUP = null;
+  const lista = () => { ITENS = []; ANIM = [];
+    E.scene.traverse(o => { if (o.userData.anim) { ANIM.push(o); return; }
+      if (o.userData.item && !preso(o)) { let dentro = false; for (let q = o.parent; q; q = q.parent) if (q.userData.item || q.userData.anim) dentro = true; if (!dentro) ITENS.push(o); } }); };
+  const porU = new Map(), byU = u => { if (!u) return null; let o = porU.get(u); if (o === undefined) { o = E.scene.getObjectByProperty('uuid', u) || null; porU.set(u, o); } return o; };
+  const bb = new T3.Box3(), bb2 = new T3.Box3(), tv = V(), tv2 = V(), ray = new T3.Raycaster(), BAIXO = V(0, -1, 0);
+  const frustum = () => new T3.Frustum().setFromProjectionMatrix(new T3.Matrix4().multiplyMatrices(E.cam.projectionMatrix, E.cam.matrixWorldInverse));
+  const proj = v => { tv.copy(v).project(E.cam); return [(tv.x + 1) / 2, (1 - tv.y) / 2, tv.z]; };
+  const caixa = P => { let x0 = 9, y0 = 9, x1 = -9, y1 = -9; for (const v of P) { const s = proj(v); if (s[2] > 1) continue; x0 = Math.min(x0, s[0]); x1 = Math.max(x1, s[0]); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]); }
+    if (x1 < x0) return null; const ex = (x1 - x0) * .08, ey = (y1 - y0) * .08; x0 -= ex; x1 += ex; y0 -= ey; y1 += ey; const ar = Math.max(1e-6, (x1 - x0) * (y1 - y0));
+    const ix = Math.max(0, Math.min(x1, 1) - Math.max(x0, 0)), iy = Math.max(0, Math.min(y1, 1) - Math.max(y0, 0)); return { box: [x0, y0, x1, y1].map(r3), dentro: r3(ix * iy / ar) }; };
+  // malha de mão: a rotação do jogo (frame do models, aplicada pelo propMesh) e o encaixe do kit
+  const FRESCO = {}, fresco = n => n in FRESCO ? FRESCO[n] : (FRESCO[n] = (() => { try { const m = E.PZ.propMesh(n); return { q: m.quaternion.clone(), s: m.scale.clone() }; } catch { return null; } })());
+  // objeto do alvo: o do uuid; sem uuid, o menor objeto (≤ 3 m) cuja caixa contém o ponto (chão, mato e o próprio personagem fora)
+  const ALVO = new Map(), achaAlvo = al => { if (al.uuid) { const o = byU(al.uuid); if (o) return o; } if (!al.ponto) return null; const pt = V().fromArray(al.ponto); let best = null, bv = Infinity;
+    E.scene.traverse(o => { if (!(o.isMesh || o.isSprite) || o.isInstancedMesh || o.isSkinnedMesh || !vis(o) || dentroDe(o, E.S.g) || preso(o)) return; const t = o.userData.tile || '';
+      if (/^(floors|blends|e_newgrass|vegetation|f_bushes|d_plants|d_generic)/.test(t) || (o.geometry && o.geometry.type === 'PlaneGeometry' && !t)) return;
+      bb.setFromObject(o); if (bb.isEmpty()) return; const s = bb.getSize(tv2); if (Math.max(s.x, s.y, s.z) > 3) return; bb.expandByScalar(.03); if (!bb.containsPoint(pt)) return;
+      const vol = Math.max(1e-6, s.x) * Math.max(1e-6, s.y) * Math.max(1e-6, s.z); if (vol < bv) { bv = vol; best = o; } });
+    if (best) { let it = null; for (let q = best; q; q = q.parent) if (q.userData.item) it = q; if (it) best = it; } return best; };
+  const tileDe = o => { for (let q = o; q; q = q.parent) if (q.userData.tile) return q; return null; };
+  const CORPO = ['Bip01_Pelvis', 'Bip01_Spine1', 'Bip01_Head', 'Bip01_L_Thigh', 'Bip01_R_Thigh', 'Bip01_L_Calf', 'Bip01_R_Calf', 'Bip01_L_Toe0', 'Bip01_R_Toe0'];
+  const PE_BICHO = /_Foot$|_Toe0$|_Hand$|_Finger0$/, OSSO_BICHO = /Pelvis$|Head$|HeadNub$|Spine1$|Tail$|_Foot$|_Toe0$|_Hand$|_Finger0$/;
+  const LENS = {}, ARR = (a, n) => { if (n && !(n in LENS)) LENS[n] = E.PZ && E.PZ.clipLen ? E.PZ.clipLen(n) : 0; };
   const antes = window.__SEMDESENHO; if (SEMDES) window.__SEMDESENHO = true;
+  const k0 = Math.round(t0 * 30);
   try {
-    for (let k = Math.round(t0 * 30); k <= Math.round(t1 * 30); k++) { await window.__seek(k / 30); let h = null;
-      if (window.__SEMDESENHO && E.PZ && E.PZ.syncAll) E.PZ.syncAll();   // sem desenho, os ossos ainda precisam da pose do quadro
+    for (let k = k0; k <= Math.round(t1 * 30); k++) { await window.__seek(k / 30); let h = null;
+      // sem desenho, os ossos ainda precisam da pose do quadro
+      if (window.__SEMDESENHO && E.PZ && E.PZ.syncAll) E.PZ.syncAll();
+      // sem desenho o render não atualiza as matrizes: caixas e raios precisam delas
+      E.scene.updateMatrixWorld();
+      if (k === k0 || bndS.has(k)) lista();
+      const q = { t: k / 30, k, cam: camI() };
+      // bichos à vista (perto do quadro): pelve, cabeça, pé mais baixo e caixa dos ossos na tela
+      q.an = []; for (const o of ANIM) { if (!vis(o)) continue; const an = o.userData.anim, rp = o.getWorldPosition(V()), s = proj(rp); if (s[0] < -.6 || s[0] > 1.6 || s[1] < -.6 || s[1] > 1.6) continue;
+        const ob = an._g6 || (an._g6 = (an.order || []).filter(x => OSSO_BICHO.test(x.name))); if (!ob.length) continue; const P = ob.map(x => x.getWorldPosition(V()));
+        let lo = null; ob.forEach((x, i) => { if (PE_BICHO.test(x.name) && (!lo || P[i].y < lo.p.y)) lo = { n: x.name, p: P[i] }; });
+        const B = an.bones || {}, c = caixa(P);
+        q.an.push({ u: o.uuid, key: an.key, p: AR3(rp), pel: B.Bip01_Pelvis ? AR3(B.Bip01_Pelvis.getWorldPosition(V())) : AR3(rp), cab: B.Bip01_Head ? AR3(B.Bip01_Head.getWorldPosition(V())) : null,
+          low: lo ? { n: lo.n, p: AR3(lo.p) } : null, low2: {}, box: c && c.box, dentro: c ? c.dentro : 0 });
+        // posição de todos os pés neste quadro: o DESLIZE compara o mesmo pé do quadro anterior
+        ob.forEach((x, i) => { if (PE_BICHO.test(x.name)) q.an[q.an.length - 1].low2[x.name] = AR3(P[i]); }); }
+      // zumbis à vista
+      q.zs = []; for (const z of E.Z) { if (!z.g.visible) continue; const bz = z.pz && z.pz.bones;
+        q.zs.push({ u: z.g.uuid, pel: bz && bz.Bip01_Pelvis ? AR3(bz.Bip01_Pelvis.getWorldPosition(V())) : z.hips ? AR3(z.hips.getWorldPosition(V())) : AR3(z.g.position),
+          hs: bz ? ['Bip01_L_Hand', 'Bip01_R_Hand'].map(n => bz[n] ? AR3(bz[n].getWorldPosition(V())) : null) : [], clip: z.clip ? String(z.clip[0]) : null }); }
+      // estado dos objetos no par de corte (N4): último quadro de Tn e 1º de Tn+1
+      if (bndS.has(k) || bndS.has(k + 1)) { const fr = frustum(); q.objs = {};
+        for (const o of [...ITENS, ...ANIM]) { if (!vis(o)) continue; let c; if (o.userData.anim) c = o.getWorldPosition(V()); else { bb.setFromObject(o); if (bb.isEmpty()) continue; c = bb.getCenter(V()); }
+          q.objs[o.uuid] = [r3(c.x), r3(c.y), r3(c.z), fr.containsPoint(c) ? 1 : 0, o.userData.item || (o.userData.anim && o.userData.anim.key) || '']; } }
+      // zoom além do jogo (V2): só se a vista fecha além de h 6,2, confere se há sprite no quadro
+      if (q.cam.vh / .86 < 6.2 - 1e-3) { if (!TILEB) { TILEB = []; E.scene.traverse(o => { if ((o.isMesh || o.isSprite) && o.userData.tile) { bb.setFromObject(o); if (!bb.isEmpty()) TILEB.push([o, bb.clone()]); } }); }
+        const fr = frustum(); q.sprite = TILEB.some(([o, x]) => vis(o) && fr.intersectsBox(x)); }
       // 20/12: o personagem (E.S) primeiro; antes pegava o 1º esqueleto da cena, que podia ser um zumbi
       const acha = raiz => raiz && raiz.traverse(o => { if (!h && o.isSkinnedMesh && vis(o) && o.skeleton.bones.some(x => x.name === 'Bip01_Head')) h = o; });
       acha(E.S && E.S.g); if (!h) acha(E.scene);
-      if (!h) { res.push(null); continue; } if (E.S && E.S.g) E.S.g.updateMatrixWorld(true); h.updateMatrixWorld(true);
+      if (!h) { q.semS = true; res.push(q); continue; } if (E.S && E.S.g) E.S.g.updateMatrixWorld(true); h.updateMatrixWorld(true);
       const B = {}; h.skeleton.bones.forEach(x => { B[x.name] = x; }); if (E.S && E.S.pz && E.S.pz.bones && h.skeleton.bones.includes(E.S.pz.bones.Bip01_Head)) Object.assign(B, E.S.pz.bones);
       const g = n => { const m = B[n].matrixWorld.elements; return [m[12], m[13], m[14]]; };
-      const q = { t: k / 30, k, c: [g('Bip01_Head'), g('Bip01_L_Hand'), g('Bip01_R_Hand')], p: g('Bip01_Pelvis'), cam: camI() };
-      const tom = window.__tomada; if (tom) { q.tom = JSON.parse(JSON.stringify(tom));
-        q.pes = [['Bip01_L_Toe0', 'Bip01_L_Foot'], ['Bip01_R_Toe0', 'Bip01_R_Foot']].map(([a, b]) => B[a] ? g(a) : B[b] ? g(b) : null);
-        q.coxa = B.Bip01_L_Thigh && B.Bip01_R_Thigh ? [g('Bip01_L_Thigh'), g('Bip01_R_Thigh')] : null;
-        { const m = B.Bip01_Head.matrixWorld.elements; q.cab = [[m[0], m[1], m[2]], [m[4], m[5], m[6]], [m[8], m[9], m[10]]]; }
-        q.raiz = E.S && E.S.g ? AR(E.S.g.getWorldDirection(new T3.Vector3())) : null; q.sol = solI();
+      Object.assign(q, { c: [g('Bip01_Head'), g('Bip01_L_Hand'), g('Bip01_R_Hand')], p: g('Bip01_Pelvis') });
+      q.pes = [['Bip01_L_Toe0', 'Bip01_L_Foot'], ['Bip01_R_Toe0', 'Bip01_R_Foot']].map(([a, b]) => B[a] ? g(a) : B[b] ? g(b) : null);
+      q.coxa = B.Bip01_L_Thigh && B.Bip01_R_Thigh ? [g('Bip01_L_Thigh'), g('Bip01_R_Thigh')] : null;
+      { const m = B.Bip01_Head.matrixWorld.elements; q.cab = [[m[0], m[1], m[2]], [m[4], m[5], m[6]], [m[8], m[9], m[10]]]; }
+      q.raiz = E.S && E.S.g ? AR(E.S.g.getWorldDirection(V())) : null;
+      // clipe tocando (S.clip = [nome, quadro, laço, tronco, mistura = [nome, quadro, laço, peso do anterior]])
+      { const c = E.S && E.S.clip; if (c) { const m = c[4]; q.clip = [String(c[0]), r3(+c[1] || 0), c[2] !== false, m ? String(m[0]) : null, m ? r3(+m[1] || 0) : null, m ? m[2] !== false : null, m ? r3(+m[3] || 0) : 0]; ARR(q.clip, q.clip[0]); if (m) ARR(q.clip, q.clip[3]); } }
+      // centro da cabeça (meio de Head e HeadNub) e distância das mãos e do item da mão a ele (P19)
+      const hc = B.Bip01_HeadNub ? V().fromArray(g('Bip01_Head')).add(V().fromArray(g('Bip01_HeadNub'))).multiplyScalar(.5) : V().fromArray(g('Bip01_Head')).add(V(0, .09, 0));
+      q.mr = [r3(V().fromArray(q.c[1]).distanceTo(hc)), r3(V().fromArray(q.c[2]).distanceTo(hc)), null];
+      // item: vértice mais perto (a caixa do item inclinado engolia a cabeça)
+      ['Bip01_Prop1', 'Bip01_Prop2'].forEach(os => { const bo = B[os]; if (!bo) return; bo.traverse(o => { const ps = o.isMesh && o.geometry && vis(o) && o.geometry.attributes.position; if (!ps) return;
+        const st = Math.max(1, Math.floor(ps.count / 1500)); for (let j = 0; j < ps.count; j += st) { const dd = tv2.fromBufferAttribute(ps, j).applyMatrix4(o.matrixWorld).distanceTo(hc); if (q.mr[2] == null || dd < q.mr[2]) q.mr[2] = r3(dd); } }); });
+      // agachado: pelve a < 0,6 m dos pés → superfície embaixo da pelve (piso do jogo, tampo, chão y 0)
+      { const pesY = Math.min(...q.pes.filter(Boolean).map(v => v[1])); if (isFinite(pesY) && q.p[1] - pesY < .6) {
+        if (!SUP) { SUP = []; E.scene.traverse(o => { if (o.isInstancedMesh || ((o.isMesh) && o.userData.tile && !/^(walls|fencing|vegetation|e_newgrass|f_bushes|d_plants|lighting)/.test(o.userData.tile)) || o === E.ground) SUP.push(o); }); }
+        ray.set(V(q.p[0], q.p[1] + .02, q.p[2]), BAIXO); ray.far = 3; const hit = ray.intersectObjects(SUP.filter(vis), false)[0]; let ds = hit ? hit.distance - .02 : Infinity; if (q.p[1] >= -.01) ds = Math.min(ds, q.p[1]);
+        q.apoio = r3(ds); q.dobra = r3(q.p[1] - pesY); } }
+      const tom = window.__tomada; if (tom) { q.tom = JSON.parse(JSON.stringify(tom)); q.sol = solI();
         const M = tom.maos || {}, ossos = new Set(['Bip01_Prop1', 'Bip01_Prop2', M.R && M.R.osso, M.L && M.L.osso].filter(Boolean)); q.props = {};
         ossos.forEach(os => { const bo = B[os]; q.props[os] = !bo ? [] : bo.children.filter(c => { let ok = false; c.traverse(o => { if (o.isMesh && vis(o)) ok = true; }); return ok; })
           .map(c => { const us = []; c.traverse(o => { if (us.length < 24) us.push(o.uuid); }); return { u: c.uuid, us, it: nomeI(c), tam: +tamI(c).toFixed(3) }; }); });
+        // item virado na mão (P5): rotação da malha (com o grupo do encaixe) × frame do jogo · encaixe do kit; escala por eixo × a do jogo
+        q.vira = {}; for (const s of ['R', 'L']) { const de = M[s]; if (!de || !de.uuid) continue; const me = byU(de.uuid), fr = fresco(de.item); if (!me || !fr) continue;
+          const gp = me.parent && !me.parent.isBone ? me.parent : null, at = (gp ? gp.quaternion.clone() : new T3.Quaternion()).multiply(me.quaternion);
+          const ex = (ENC[de.item] ? new T3.Quaternion().fromArray(ENC[de.item].q) : new T3.Quaternion()).multiply(fr.q), ang = at.angleTo(ex) * 180 / Math.PI;
+          const sc = [me.scale.x / fr.s.x, me.scale.y / fr.s.y, me.scale.z / fr.s.z].map(Math.abs), gs = gp ? [gp.scale.x, gp.scale.y, gp.scale.z].map(Math.abs) : [1, 1, 1];
+          const es = sc.map((v, i) => v * gs[i]); q.vira[s] = [r3(ang), r3(Math.max(...es) / Math.max(1e-9, Math.min(...es)))]; }
         if (tom.contato && tom.mao_osso && B[tom.mao_osso]) q.mao = g(tom.mao_osso);
-        if (tom.alvo) { let a = null; const al = tom.alvo, o = al.uuid ? E.scene.getObjectByProperty('uuid', al.uuid) : null;
+        if (tom.alvo) { let a = null; const al = tom.alvo, o = al.uuid ? byU(al.uuid) : null;
           if (o && al.osso) { const bo = o.getObjectByName(al.osso); if (bo) a = W(bo); }
-          if (!a && al.ponto) a = al.ponto; if (!a && o) a = W(o); q.alvo = a; } }
+          if (!a && al.ponto) a = al.ponto; if (!a && o) a = W(o); q.alvo = a;
+          // caixa do objeto do alvo: corpo dentro (P3), lado de uso do móvel (P4), parede (P26)
+          const key = tom.T + '|' + (al.uuid || '') + '|' + (al.ponto || []).join(','); if (!ALVO.has(key)) ALVO.set(key, achaAlvo(al)); const ob = ALVO.get(key);
+          if (ob && vis(ob)) { bb.setFromObject(ob); if (!bb.isEmpty()) { const ti = tileDe(ob), tn = ti ? ti.userData.tile : '';
+            q.ab = { min: AR3(bb.min), max: AR3(bb.max), nome: ob.userData.item || tn || ob.name || 'objeto', movel: !!(ti && (typeof ti.userData.h === 'number' || ti.userData.m3d) && !/^(floors|blends|walls|fencing|vegetation|e_|f_bushes|lighting)/.test(tn)),
+              parede: /^(walls|fixtures_doors|fixtures_windows|doors|windows)/.test(tn) };
+            bb2.copy(bb).expandByScalar(-.02); q.dentro = bb2.isEmpty() ? [] : CORPO.filter(n => B[n] && bb2.containsPoint(V().fromArray(g(n)))); } } } }
+      // objeto solto atravessado pelo corpo (P17): caixas dos itens a ≤ 1,5 m da pelve, 3 cm para dentro, ≥ 5 cm de altura; o objeto do alvo fica com o P3
+      { const alv = new Set([...ALVO.values()].filter(Boolean)), pts = CORPO.filter(n => B[n] && !/Thigh/.test(n)).map(n => [n, V().fromArray(g(n))]); q.atrav = [];
+        for (const o of ITENS) { if (alv.has(o) || !vis(o)) continue; const e = o.matrixWorld.elements; if (Math.hypot(e[12] - q.p[0], e[14] - q.p[2]) > 1.5) continue; bb.setFromObject(o); if (bb.isEmpty()) continue;
+          // planta rasteira e objeto plano (tapete, papel) o pé pisa por cima, como no jogo
+          if (bb.max.y - bb.min.y < .08 || /grass|dandelion|flower|weed|plant|fern|tuft|clover|mushroom|leaf|leaves|moss|twig/i.test(o.userData.item || '')) continue;
+          bb.expandByScalar(-.03); if (bb.isEmpty() || bb.max.y - bb.min.y < .02) continue; const pd = pts.find(([, v]) => bb.containsPoint(v)); if (pd) q.atrav.push((o.userData.item || 'objeto') + ' (' + pd[0].replace('Bip01_', '') + ')'); } }
+      // mistura (P9): altura da pelve de cada clipe sozinho no mesmo quadro (relativa à raiz); refaz a pose do quadro no fim
+      if (q.clip && q.clip[3] && q.clip[6] > .02 && q.clip[6] < .98 && E.PZ && E.PZ.syncAll && B.Bip01_Pelvis) { const c0 = E.S.clip;
+        const hp = c => { E.S.clip = c; E.PZ.syncAll(); E.S.g.updateMatrixWorld(true); return B.Bip01_Pelvis.getWorldPosition(V()).y - E.S.g.position.y; };
+        try { q.mixH = [r3(hp([c0[0], c0[1], c0[2], c0[3], null])), r3(hp([c0[4][0], c0[4][1], c0[4][2], c0[3], null]))]; } catch { } finally { E.S.clip = c0; E.PZ.syncAll(); } }
       res.push(q); }
   } finally { window.__SEMDESENHO = antes; }
-  return { res, cortes, falas, cuts: window.__CUTS || [], intro: window.__INTRO || 0 }; }, [a0, a1, SEMDES]);
+  return { res, cortes, falas, cuts: window.__CUTS || [], intro, lens: LENS, cinema, end: Math.round((window.__DUR || 0) * 30) }; }, [a0, a1, SEMDES, ENC]);
 const TEMPO = (Date.now() - T0) / 1000;
 await b.close();
+// depuração: dados por quadro
+if (process.env.PZ_DUMP) fs.writeFileSync(process.env.PZ_DUMP, JSON.stringify(r));
 
+// quadro com o personagem medido
+const P = q => q && !q.semS;
 const d = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]) * 100, rel = (q, i) => q.c[i].map((v, j) => v - q.p[j]);
 const poseD = (u, v) => Math.max(...[0, 1, 2].map(k => d(rel(v, k), rel(u, k))));
-const L = []; for (let i = 1; i < r.res.length; i++) { const u = r.res[i - 1], v = r.res[i]; if (!u || !v) continue;
-  if (r.cortes.some(c => v.t > c - .2 && v.t < c + .1)) continue;   // a troca de tomada cai até ~0,1 s antes do T do cfg; o 1º quadro depois do corte não tem vizinho comparável
+const L = []; for (let i = 1; i < r.res.length; i++) { const u = r.res[i - 1], v = r.res[i]; if (!P(u) || !P(v)) continue;
+  // a troca de tomada cai até ~0,1 s antes do T do cfg; o 1º quadro depois do corte não tem vizinho comparável
+  if (r.cortes.some(c => v.t > c - .2 && v.t < c + .1)) continue;
   L.push({ t: v.t, pose: poseD(u, v), corpo: d(v.p, u.p) }); }
 const isolado = L.filter((x, i) => x.pose > 5 && x.pose > 2 * Math.max(L[i - 1]?.pose || 0, L[i + 1]?.pose || 0));
-console.log(`quadros ${L.length} · pose média ${(L.reduce((s, x) => s + x.pose, 0) / L.length).toFixed(2)} cm/quadro`);
+console.log(`quadros ${L.length} · pose média ${(L.reduce((s, x) => s + x.pose, 0) / Math.max(1, L.length)).toFixed(2)} cm/quadro${T08 ? ' · TESTE 0,8 (tomadas × 0,8)' : ''}`);
 console.log(isolado.length ? 'SALTOS (pose > 5 cm num quadro isolado, fora de corte):\n' + isolado.map(x => `  ${x.t.toFixed(2)} s · pose ${x.pose.toFixed(1)} cm · corpo ${x.corpo.toFixed(1)} cm`).join('\n') : 'sem saltos de pose');
 
 // ---------------------------------------------------------------- portões quadro a quadro (20/12)
@@ -97,49 +238,116 @@ const xz = v => { const n = Math.hypot(v[0], v[2]); return n < 1e-6 ? null : [v[
 const ang2 = (a, b) => (a && b) ? Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1]))) * 180 / Math.PI : null;
 const ang3 = (a, b) => { const na = Math.hypot(...a), nb = Math.hypot(...b); return Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (na * nb)))) * 180 / Math.PI; };
 const med = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
-const f1 = x => (Math.round(x * 10) / 10).toString().replace('.', ',');
+const f1 = x => (Math.round(x * 10) / 10).toString().replace('.', ','), f2 = x => x.toFixed(2).replace('.', ','), pc = x => Math.round(x * 100) + '%';
+const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const ANDA = /walk|run|sprint|jog|strafe|turn|step|andar|correr|gira/i;
+// clipe que pesa mais no quadro (na mistura, o anterior pesa clip[6])
+const dom = q => !q.clip ? null : q.clip[3] && q.clip[6] > .5 ? { n: q.clip[3], q: q.clip[4], loop: q.clip[5] } : { n: q.clip[0], q: q.clip[1], loop: q.clip[2] };
 // runs: quadros marcados com a mesma chave em sequência (gap ≤ 1 quadro) -> [{i0, i1, n, v: [valores]}]
 const runs = (marks) => { const out = new Map(); for (const [key, i, v] of marks) { const a = out.get(key) || []; const L = a[a.length - 1];
     if (L && i - L.i1 <= 2) { L.i1 = i; L.n++; L.v.push(v); } else a.push({ i0: i, i1: i, n: 1, v: [v] }); out.set(key, a); } return out; };
 
-// 1. SALTO NO CORTE (vale sem o kit: mede câmera e pose)
-{ const bnd = [...new Set([...r.falas, ...r.cuts])].filter(x => x > r.intro + 1).sort((a, b) => a - b);
-  for (const bk of bnd) { const i = idx(bk); if (i < 1) continue; const u = R[i - 1], v = R[i]; if (!u || !v) continue;
-    const mesmo = ang3(u.cam.d, v.cam.d) < 5 && d(u.cam.g, v.cam.g) / 100 < .1 * u.cam.h && Math.abs(v.cam.h / u.cam.h - 1) <= .1;
-    const Ti = Tq(v), e = r.falas.includes(bk) ? ent(Ti) : '', cont = /mistura|continu|\.fim\b/i.test(e) && !/^\s*corte/i.test(e);
-    if (!mesmo && !cont) continue;
-    const pose = poseD(u, v), corpo = d(u.p, v.p);
-    if (pose > 8 || corpo > 8) add(u.t, v.t, `SALTO NO CORTE: T${Tq(u)}→T${Ti} pose ${f1(pose)} cm, corpo ${f1(corpo)} cm (${mesmo ? 'câmera no mesmo plano' : 'entra_de "' + e + '"'}; máx 8 cm: mistura da última pose ou corte que muda o plano)`, Ti); } }
+// ---------- fronteiras de tomada e cortes de câmera
+const bnd = [...new Set([...r.falas, ...r.cuts])].filter(x => x > r.intro + 1).sort((a, b) => a - b);
+// diferença de câmera entre dois quadros, em "unidades de tranco": altura 3%, deslocamento 1,2% da largura, ângulo 0,5°
+const camD = (a, b) => { const dp = sub(b.p, a.p), sx = dot(dp, a.rt) / a.vw, sy = dot(dp, a.up) / a.vw, dh = Math.log(b.vh / a.vh), an = ang3(a.d, b.d);
+  return { sx, sy, dh, an, sh: Math.hypot(sx, sy), m: Math.max(Math.abs(dh) / .03, Math.hypot(sx, sy) / .012, an / .5) }; };
+const CD = R.map((q, i) => i && R[i - 1] ? camD(R[i - 1].cam, q.cam) : null);
+// índice do 1º quadro do plano novo → 'declarado' | 'câmera'
+const corteEm = new Map();
+for (const bk of bnd) { const i = idx(bk); if (i < 1 || !CD[i]) continue; const Ti = Tq(R[i]), e = r.falas.includes(bk) ? ent(Ti) : '';
+  const cont = TOM ? /mistura|continu|\.fim\b/i.test(e) && !/^\s*corte/i.test(e) : false;
+  if (TOM && !cont) corteEm.set(i, 'declarado'); else if (CD[i].m > (TOM ? 4 : .3)) corteEm.set(i, 'câmera'); }
+// salto de câmera dentro da tomada: muda o plano (tamanho ≥ 25%, centro ≥ 30%, ângulo ≥ 30°) = corte; menos que isso = tranco (C8)
+const SALTO_CAM = []; for (let i = 1; i < R.length; i++) { const c = CD[i]; if (corteEm.has(i) || !c || c.m <= 4 || c.m <= 3 * Math.max(CD[i - 1]?.m || 0, CD[i + 1]?.m || 0)) continue;
+  if (Math.abs(Math.exp(c.dh) - 1) >= .25 || c.sh >= .3 || c.an >= 30) corteEm.set(i, 'câmera'); else SALTO_CAM.push(i); }
+const planos = []; { let i0 = 0; for (let i = 1; i <= R.length; i++) if (i === R.length || corteEm.has(i)) { planos.push({ i0, i1: i - 1 }); i0 = i; } }
+const planoDe = i => planos.findIndex(pl => i >= pl.i0 && i <= pl.i1);
 
-const comTom = R.filter(q => q && q.tom);
-if (!comTom.length) INFO.push('INFO: sem window.__tomada (episódio sem o kit projeto/tomada.js): DESLIZE, MÃO/FRENTE NO ALVO, CLIPE DA AÇÃO, ITEM NA MÃO, ROSTO NO GESTO, SOMBRA/HORA pulados');
+// 1. SALTO NO CORTE (vale sem o kit: mede câmera e pose)
+for (const bk of bnd) { const i = idx(bk); if (i < 1) continue; const u = R[i - 1], v = R[i]; if (!P(u) || !P(v)) continue;
+  const mesmo = ang3(u.cam.d, v.cam.d) < 5 && d(u.cam.g, v.cam.g) / 100 < .1 * u.cam.h && Math.abs(v.cam.h / u.cam.h - 1) <= .1;
+  const Ti = Tq(v), e = r.falas.includes(bk) ? ent(Ti) : '', cont = /mistura|continu|\.fim\b/i.test(e) && !/^\s*corte/i.test(e);
+  if (!mesmo && !cont) continue;
+  const pose = poseD(u, v), corpo = d(u.p, v.p);
+  if (pose > 8 || corpo > 8) add(u.t, v.t, `SALTO NO CORTE: T${Tq(u)}→T${Ti} pose ${f1(pose)} cm, corpo ${f1(corpo)} cm (${mesmo ? 'câmera no mesmo plano' : 'entra_de "' + e + '"'}; máx 8 cm: mistura da última pose ou corte que muda o plano)`, Ti); }
+
+// frente do corpo (linha do quadril) e eixo do rosto calibrado no vídeo (o eixo do Bip01_Head que mais acompanha a frente do corpo)
+const PS = R.filter(q => P(q) && q.raiz);
+let SR = 1; { let sg = 0; PS.forEach(q => { const f = xz(q.raiz); [1, 2].forEach(j => { const h = xz(q.c[j].map((x, k) => x - q.p[k])); if (f && h) sg += f[0] * h[0] + f[1] * h[1]; }); }); SR = sg < 0 ? -1 : 1; }
+const frente = q => { if (!q.coxa || !q.raiz) return null; const rx = q.coxa[1][0] - q.coxa[0][0], rz = q.coxa[1][2] - q.coxa[0][2]; let f = xz([rz, 0, -rx]); const ra = xz(q.raiz.map(x => x * SR));
+  if (!f || !ra) return ra; if (f[0] * ra[0] + f[1] * ra[1] < 0) f = [-f[0], -f[1]]; return f; };
+let best = null; for (let a = 0; a < 3; a++) for (const s of [1, -1]) { let sm = 0, n = 0; PS.forEach(q => { const f = frente(q), c = xz(q.cab[a].map(x => x * s)); if (f && c) { sm += f[0] * c[0] + f[1] * c[1]; n++; } });
+  if (n && (!best || sm / n > best.v)) best = { a, s, v: sm / n }; }
+// rumo do rosto no chão (null se a cabeça olha quase reto para baixo/cima)
+const rosto = q => { if (!best || !q.cab) return null; const v = q.cab[best.a].map(x => x * best.s); return Math.hypot(v[0], v[2]) < .3 ? null : xz(v); };
+const paraCam = q => xz(q.cam.d.map(x => -x));
+
+const comTom = R.filter(q => P(q) && q.tom);
+if (!comTom.length) INFO.push('INFO: sem window.__tomada (episódio sem o kit projeto/tomada.js): DESLIZE, MÃO/FRENTE/CORPO NO ALVO, LADO DE USO, AÇÃO DE COSTAS NA PAREDE, CLIPE DA AÇÃO, ITEM NA MÃO, ITEM VIRADO NA MÃO, ROSTO NO GESTO, DE COSTAS NA AÇÃO, PARADO SEM AÇÃO, NÃO OLHA O ASSUNTO, BICHO VIRADO, BICHO DE QUINA, SOMBRA/HORA pulados');
 else {
   // 2. DESLIZE
-  { const ANDA = /walk|run|sprint|jog|strafe|turn|step|andar|correr|gira/i, mk = [];
-    for (let i = 1; i < R.length; i++) { const u = R[i - 1], v = R[i]; if (!u || !v || !u.tom || !v.tom || Tq(u) !== Tq(v) || !u.pes || !v.pes || !u.pes[0] || !u.pes[1] || !v.pes[0] || !v.pes[1]) continue;
+  { const mk = [];
+    for (let i = 1; i < R.length; i++) { const u = R[i - 1], v = R[i]; if (!P(u) || !P(v) || !u.tom || !v.tom || Tq(u) !== Tq(v) || !u.pes || !v.pes || !u.pes[0] || !u.pes[1] || !v.pes[0] || !v.pes[1]) continue;
       if (r.cuts.includes(v.k)) continue;
       const pe = u.pes[0][1] <= u.pes[1][1] ? 0 : 1, dx = Math.hypot(v.pes[pe][0] - u.pes[pe][0], v.pes[pe][2] - u.pes[pe][2]) * 100;
       const cl = [...(u.tom.clipes || []), ...(v.tom.clipes || [])]; if (dx > 2 && !cl.some(c => ANDA.test(c))) mk.push([`${Tq(v)}|${(v.tom.clipes || []).join('+')}`, i, dx]); }
     runs(mk).forEach((a, key) => a.forEach(x => { const [T, cl] = key.split('|');
       add(R[x.i0].t, R[x.i1].t, `DESLIZE: T${T} pé de apoio anda ${f1(Math.max(...x.v))} cm/quadro sem clipe de andar (tocando: ${cl || 'nenhum'}; máx 2 cm)`, +T); })); }
-  // 3. MÃO LONGE DO ALVO / FRENTE FORA DO ALVO — raiz conferida pelas mãos (as mãos ficam à frente da pelve na média)
-  { let sg = 0; comTom.forEach(q => { if (q.raiz) { const f = xz(q.raiz); [1, 2].forEach(j => { const h = xz(q.c[j].map((x, k) => x - q.p[k])); if (f && h) sg += f[0] * h[0] + f[1] * h[1]; }); } });
-    const SR = sg < 0 ? -1 : 1;
-    const frente = q => { if (!q.coxa || !q.raiz) return null; const rx = q.coxa[1][0] - q.coxa[0][0], rz = q.coxa[1][2] - q.coxa[0][2]; let f = xz([rz, 0, -rx]); const ra = xz(q.raiz.map(x => x * SR));
-      if (!f || !ra) return ra; if (f[0] * ra[0] + f[1] * ra[1] < 0) f = [-f[0], -f[1]]; return f; };
-    const mk = []; R.forEach((q, i) => { if (q && q.tom && q.tom.contato && q.mao && q.alvo) mk.push([`${Tq(q)}|${q.tom.mao_osso}`, i, q]); });
+  // 3. MÃO LONGE DO ALVO / FRENTE FORA DO ALVO
+  { const mk = []; R.forEach((q, i) => { if (P(q) && q.tom && q.tom.contato && q.mao && q.alvo) mk.push([`${Tq(q)}|${q.tom.mao_osso}`, i, q]); });
     runs(mk).forEach((a, key) => a.forEach(x => { const [T, os] = key.split('|'), Q = x.v, ds = Q.map(q => d(q.mao, q.alvo)), ruim = ds.filter(v => v > 10).length;
       if (ruim / Q.length > .4) add(Q[0].t, Q[Q.length - 1].t, `MÃO LONGE DO ALVO: T${T} ${os} a ${f1(med(ds))} cm do alvo (${Math.round(ruim / Q.length * 100)}% da janela de contato acima de 10 cm; máx 40%)`, +T);
       const an = Q.map(q => { const dir = xz(q.alvo.map((v, k) => v - q.p[k])); return Math.hypot(q.alvo[0] - q.p[0], q.alvo[2] - q.p[2]) < .15 ? null : ang2(frente(q), dir); }).filter(v => v != null);
-      if (an.length && med(an) > 35) add(Q[0].t, Q[Q.length - 1].t, `FRENTE FORA DO ALVO: T${T} corpo a ${Math.round(med(an))}° da direção do alvo (máx 35°)`, +T); }));
-    // 6. ROSTO DE COSTAS NO GESTO — eixo do rosto calibrado no vídeo (o eixo do Bip01_Head que mais acompanha a frente do corpo)
-    let best = null; for (let a = 0; a < 3; a++) for (const s of [1, -1]) { let sm = 0, n = 0; comTom.forEach(q => { const f = frente(q), c = xz(q.cab[a].map(x => x * s)); if (f && c) { sm += f[0] * c[0] + f[1] * c[1]; n++; } });
-      if (n && (!best || sm / n > best.v)) best = { a, s, v: sm / n }; }
-    if (best) INFO.push(`INFO: rosto = eixo ${best.s < 0 ? '−' : '+'}${'xyz'[best.a]} do Bip01_Head (acompanha a frente do corpo: ${best.v.toFixed(2)}; 1 = sempre); frente pelas mãos ${SR > 0 ? '+z' : '−z'} da raiz`);
-    if (best) { const mg = []; R.forEach((q, i) => { if (q && q.tom && q.tom.gesto) mg.push([`${Tq(q)}`, i, ang2(xz(q.cab[best.a].map(x => x * best.s)), xz(q.cam.d.map(x => -x)))]); });
-      runs(mg).forEach((a, T) => a.forEach(x => { const v = x.v.filter(y => y != null), ruim = v.filter(y => y > 50).length;
-        if (process.env.PZ_DEBUG) console.log(`debug rosto T${T}: mediana ${Math.round(med(v))}° (${v.length} quadros)`);
-        if (v.length && ruim / v.length > .4) add(R[x.i0].t, R[x.i1].t, `ROSTO DE COSTAS NO GESTO: T${T} rosto a ${Math.round(med(v))}° da câmera (máx 50° em 60% do gesto)`, +T); })); } }
+      if (an.length && med(an) > 35) add(Q[0].t, Q[Q.length - 1].t, `FRENTE FORA DO ALVO: T${T} corpo a ${Math.round(med(an))}° da direção do alvo (máx 35°)`, +T); })); }
+  // 3b. CORPO DENTRO DO ALVO / LADO DE USO / AÇÃO DE COSTAS NA PAREDE (caixa do objeto do alvo)
+  { const mk = []; R.forEach((q, i) => { if (P(q) && q.tom && q.ab && q.dentro && q.dentro.length) mk.push([`${Tq(q)}|${q.ab.nome}`, i, q.dentro]); });
+    runs(mk).forEach((a, key) => a.forEach(x => { const [T, nome] = key.split('|'), os = [...new Set(x.v.flat())].map(n => n.replace('Bip01_', ''));
+      add(R[x.i0].t, R[x.i1].t, `CORPO DENTRO DO ALVO: T${T} ${os.join(', ')} dentro da caixa de ${nome} (> 2 cm; o corpo fica fora do alvo, só a mão encosta)`, +T); }));
+    const lado = [], par = []; R.forEach((q, i) => { if (!P(q) || !q.tom || !q.ab || !q.tom.contato) return; if (q.ab.movel) lado.push([`${Tq(q)}|${q.ab.nome}`, i, q]); if (q.ab.parede) par.push([`${Tq(q)}|${q.ab.nome}`, i, q]); });
+    runs(lado).forEach((a, key) => a.forEach(x => { const [T, nome] = key.split('|'), q = x.v[x.v.length >> 1], { min, max } = q.ab, px = q.p[0], pz = q.p[2];
+      const dx = Math.max(min[0] - px, 0, px - max[0]), dz = Math.max(min[2] - pz, 0, pz - max[2]), dist = Math.hypot(dx, dz), lx = max[0] - min[0], lz = max[2] - min[2];
+      const naX = dz >= dx, ladoL = naX ? lx : lz, outro = naX ? lz : lx, u = naX ? (px - min[0]) / Math.max(1e-6, lx) : (pz - min[2]) / Math.max(1e-6, lz), ruim = [];
+      if (dist < .3 || dist > .45) ruim.push(`pelve a ${f2(dist)} m da borda (0,30–0,45)`); if (ladoL < outro / 1.15) ruim.push('lado curto'); if (u < 1 / 3 || u > 2 / 3) ruim.push('fora do terço central do lado');
+      if (ruim.length) add(R[x.i0].t, R[x.i1].t, `LADO DE USO: T${T} ${nome}: ${ruim.join(', ')}`, +T); }));
+    runs(par).forEach((a, key) => a.forEach(x => { const [T, nome] = key.split('|'), q = x.v[x.v.length >> 1], { min, max } = q.ab, lx = max[0] - min[0], lz = max[2] - min[2];
+      const c = [(min[0] + max[0]) / 2, (min[2] + max[2]) / 2], nr = lx < lz ? [Math.sign(q.p[0] - c[0]) || 1, 0] : [0, Math.sign(q.p[2] - c[1]) || 1], an = ang2(nr, paraCam(q));
+      if (an != null && (an < 45 - 2 || an > 135 + 2)) add(R[x.i0].t, R[x.i1].t, `AÇÃO DE COSTAS NA PAREDE: T${T} ${nome}: normal a ${Math.round(an)}° do eixo da câmera (45°–135°; personagem de perfil)`, +T); })); }
+  // 6. ROSTO DE COSTAS NO GESTO
+  if (best) { INFO.push(`INFO: rosto = eixo ${best.s < 0 ? '−' : '+'}${'xyz'[best.a]} do Bip01_Head (acompanha a frente do corpo: ${best.v.toFixed(2)}; 1 = sempre); frente pelas mãos ${SR > 0 ? '+z' : '−z'} da raiz`);
+    const mg = []; R.forEach((q, i) => { if (P(q) && q.tom && q.tom.gesto) mg.push([`${Tq(q)}`, i, ang2(xz(q.cab[best.a].map(x => x * best.s)), paraCam(q))]); });
+    runs(mg).forEach((a, T) => a.forEach(x => { const v = x.v.filter(y => y != null), ruim = v.filter(y => y > 50).length;
+      if (process.env.PZ_DEBUG) console.log(`debug rosto T${T}: mediana ${Math.round(med(v))}° (${v.length} quadros)`);
+      if (v.length && ruim / v.length > .4) add(R[x.i0].t, R[x.i1].t, `ROSTO DE COSTAS NO GESTO: T${T} rosto a ${Math.round(med(v))}° da câmera (máx 50° em 60% do gesto)`, +T); }));
+    // DE COSTAS NA AÇÃO (P13): rosto > 110° da câmera por > 1,5 s, fora de andar e de costas: motivo
+    const mc = []; R.forEach((q, i) => { if (!P(q) || !q.tom || q.tom.costas) return; const dc = dom(q); if (dc && ANDA.test(dc.n)) return; const a = ang2(rosto(q), paraCam(q)); if (a != null && a > 110) mc.push([`${Tq(q)}`, i, a]); });
+    runs(mc).forEach((a, T) => a.forEach(x => { if (x.n <= 45) return;
+      add(R[x.i0].t, R[x.i1].t, `DE COSTAS NA AÇÃO: T${T} rosto a ${Math.round(med(x.v))}° da câmera por ${f1(x.n / 30)} s (máx 1,5 s de costas; só andando ou com costas: motivo na ficha)`, +T); })); }
+  // PARADO SEM AÇÃO (P25): idle sem ação e sem gesto > 3 s; sem_acao em 2 tomadas seguidas
+  { const mk = []; R.forEach((q, i) => { if (!P(q) || !q.tom || q.tom.acao || q.tom.gesto) return; const dc = dom(q); if (dc && /idle/i.test(dc.n) && !ANDA.test(dc.n)) mk.push([`${Tq(q)}|${dc.n}`, i, 1]); });
+    runs(mk).forEach((a, key) => a.forEach(x => { if (x.n <= 90) return; const [T, cl] = key.split('|');
+      add(R[x.i0].t, R[x.i1].t, `PARADO SEM AÇÃO: T${T} ${cl} sem ação por ${f1(x.n / 30)} s (máx 3 s; ação do tema, de contexto ou reação)`, +T); }));
+    (TOM || []).forEach((t, i) => { const u = TOM[i + 1]; if (u && String(t.sem_acao || '').trim() && String(u.sem_acao || '').trim()) { const j = idx(r.falas[i + 1]);
+      add(j >= 0 ? R[j].t : (r.falas[i + 1] || 0) / 30, j >= 0 ? R[j].t : (r.falas[i + 1] || 0) / 30, `PARADO SEM AÇÃO: T${i} e T${i + 1} seguidas com sem_acao (nunca 2 seguidas)`, i + 1); } }); }
+  // NÃO OLHA O ASSUNTO (P25): rosto a > 45° do assunto (alvo, ou bicho da ação) em ≥ 50% dos quadros; pelve a > 0,8 m dele
+  { const mk = []; R.forEach((q, i) => { if (!P(q) || !q.tom || q.tom.gesto) return; const dc = dom(q); if (dc && ANDA.test(dc.n)) return;
+      let s = q.alvo || null, nome = 'alvo', bi = null; if (!s && q.tom.bicho_acao) { bi = (q.an || []).find(x => x.u === q.tom.bicho_acao) || null; if (bi) { s = bi.cab || bi.pel; nome = 'bicho ' + bi.key; } } if (!s) return;
+      const dist = Math.min(...(bi ? [bi.pel, s] : [s]).map(v => Math.hypot(v[0] - q.p[0], v[2] - q.p[2])));
+      const a = dist < .15 ? null : ang2(rosto(q), xz(sub(s, q.c[0]))); mk.push([`${Tq(q)}|${nome}`, i, [a, dist]]); });
+    runs(mk).forEach((a, key) => a.forEach(x => { if (x.n < 10) return; const [T, nome] = key.split('|'), an = x.v.map(v => v[0]).filter(v => v != null), ruim = an.filter(v => v > 45).length, dm = med(x.v.map(v => v[1]));
+      const ms = []; if (an.length && ruim / an.length >= .5) ms.push(`rosto a ${Math.round(med(an))}° do ${nome} em ${Math.round(ruim / an.length * 100)}% dos quadros (máx 45°)`); if (dm > .8) ms.push(`pelve a ${f2(dm)} m do ${nome} (máx 0,8 m)`);
+      if (ms.length) add(R[x.i0].t, R[x.i1].t, `NÃO OLHA O ASSUNTO: T${T} ${ms.join('; ')}`, +T); })); }
+  // BICHO VIRADO (O6) / BICHO DE QUINA (O7): bicho da ação, pelo eixo pelve → cabeça dos ossos
+  { const mv = [], mq = []; R.forEach((q, i) => { if (!q || !q.tom || !q.tom.bicho_acao) return; const bi = (q.an || []).find(x => x.u === q.tom.bicho_acao); if (!bi || !bi.cab) return; const ax = sub(bi.cab, bi.pel);
+      mq.push([`${Tq(q)}|${bi.key}`, i, ang3(ax, q.cam.d)]);
+      if (P(q) && /pet|feed|hand|carinho|aliment/i.test(String(q.tom.acao || ''))) { const mao = q.mao || q.c[2]; mv.push([`${Tq(q)}|${bi.key}`, i, ang2(xz(ax), xz(sub(mao, bi.pel)))]); } });
+    runs(mq).forEach((a, key) => a.forEach(x => { const [T, k] = key.split('|'), m = med(x.v); if (m < 50 || m > 130) add(R[x.i0].t, R[x.i1].t, `BICHO DE QUINA: T${T} ${k} pelve → cabeça a ${Math.round(m)}° da direção da câmera (50°–130°: de lado)`, +T); }));
+    runs(mv).forEach((a, key) => a.forEach(x => { const [T, k] = key.split('|'), v = x.v.filter(y => y != null), m = med(v); if (v.length && m > 30) add(R[x.i0].t, R[x.i1].t, `BICHO VIRADO: T${T} ${k} pelve → cabeça a ${Math.round(m)}° da mão (máx 30°)`, +T); })); }
+  // ITEM VIRADO NA MÃO (P5)
+  { const mk = []; R.forEach((q, i) => { if (!q || !q.tom || !q.vira) return; for (const s of ['R', 'L']) { const v = q.vira[s]; if (!v) continue; const it = q.tom.maos[s].item;
+      if (v[0] > 10) mk.push([`${Tq(q)}|${s}|${it}|girado`, i, v[0]]); if (v[1] > 1.1) mk.push([`${Tq(q)}|${s}|${it}|esticado`, i, v[1]]); } });
+    runs(mk).forEach((a, key) => a.forEach(x => { const [T, s, it, tipo] = key.split('|');
+      add(R[x.i0].t, R[x.i1].t, tipo === 'girado' ? `ITEM VIRADO NA MÃO: T${T} mão ${s} — ${it} a ${Math.round(Math.max(...x.v))}° do encaixe do jogo (máx 10°)` : `ITEM VIRADO NA MÃO: T${T} mão ${s} — ${it} esticado (eixos ${f2(Math.max(...x.v))}×; máx 1,10×)`, +T); })); }
   // 4. CLIPE FORA DA AÇÃO
   { const CJ = new Map(), conj = a => { if (CJ.has(a)) return CJ.get(a); let s = null;
       if (/^animacao\./.test(a)) s = new Set([a.slice(9)]);
@@ -147,7 +355,7 @@ else {
           const vp = x.variante_por_altura; if (vp && typeof vp === 'object') Object.values(vp).flat().forEach(c => typeof c === 'string' && s.add(c)); };
         pega(a); Object.keys(AC).filter(k => k.startsWith(a + ':')).forEach(pega); (AC[a].variantes || []).forEach(pega); }
       CJ.set(a, s); return s; };
-    const mk = [], sem = new Set(); R.forEach((q, i) => { if (!q || !q.tom || !q.tom.acao) return; const s = conj(q.tom.acao); if (!s) { sem.add(q.tom.acao); return; }
+    const mk = [], sem = new Set(); R.forEach((q, i) => { if (!P(q) || !q.tom || !q.tom.acao) return; const s = conj(q.tom.acao); if (!s) { sem.add(q.tom.acao); return; }
       if (!(q.tom.clipes || []).some(c => s.has(c))) mk.push([`${Tq(q)}|${q.tom.acao}|${(q.tom.clipes || []).join('+')}`, i, 1]); });
     sem.forEach(a => INFO.push(`AVISO: ação "${a}" sem linha em referencias/dados-do-jogo/acao-clipe.json (CLIPE FORA DA AÇÃO não conferido nela)`));
     runs(mk).forEach((a, key) => a.forEach(x => { if (x.n <= 6) return; const [T, ac, cl] = key.split('|');
@@ -156,7 +364,7 @@ else {
   { const OS = { R: 'Bip01_Prop1', L: 'Bip01_Prop2' }, OUT = { R: 'L', L: 'R' }, mk = [], estado = (q, s) => { const de = q.tom.maos && q.tom.maos[s];
       return (q.props[(de && de.osso) || OS[s]] || []); };
     const nomeDe = x => x.it || x.u.slice(0, 8);
-    R.forEach((q, i) => { if (!q || !q.tom || !q.props) return; const T = Tq(q), M = q.tom.maos || {};
+    R.forEach((q, i) => { if (!P(q) || !q.tom || !q.props) return; const T = Tq(q), M = q.tom.maos || {};
       for (const s of ['R', 'L']) { const de = M[s] && M[s].item ? M[s] : null, os = (de && de.osso) || OS[s], no = q.props[os] || [], o = OUT[s], deO = M[o] && M[o].item ? M[o] : null, osO = (deO && deO.osso) || OS[o];
         if (de && (q.tom.chao_itens || []).includes(de.item)) mk.push([`ITEM DUPLICADO|${T}|${s}|${de.item} declarado na mão e no chão`, i, 1]);
         if (de) { if (!no.length) { const errado = (q.props[osO] || []).length && !deO; mk.push([`${errado ? 'ITEM NO OSSO ERRADO' : 'MÃO VAZIA NA AÇÃO'}|${T}|${s}|${de.item}${errado ? ' (está em ' + osO + ', declarado ' + os + ')' : ' (' + os + ' vazio)'}`, i, 3]); }
@@ -168,7 +376,7 @@ else {
     runs(mk).forEach((a, key) => a.forEach(x => { const [m, T, s, det] = key.split('|'); if (x.n <= (x.v[0] === 3 ? 3 : 0)) return;
       add(R[x.i0].t, R[x.i1].t, `${m}: T${T} mão ${s} — ${det}`, +T); }));
     // liga/desliga sem pega/larga, e mãos que mudam no corte sem entra_de de corte
-    for (let i = 1; i < R.length; i++) { const u = R[i - 1], v = R[i]; if (!u || !v || !u.tom || !v.tom || !u.props || !v.props) continue;
+    for (let i = 1; i < R.length; i++) { const u = R[i - 1], v = R[i]; if (!P(u) || !P(v) || !u.tom || !v.tom || !u.props || !v.props) continue;
       for (const s of ['R', 'L']) { const a = estado(u, s).map(nomeDe).sort().join('+'), c = estado(v, s).map(nomeDe).sort().join('+'); if (a === c) continue;
         if (Tq(u) !== Tq(v)) { const e = ent(Tq(v)); if (!/corte/i.test(e)) add(u.t, v.t, `ITEM SUMIU NO CORTE: T${Tq(u)}→T${Tq(v)} mão ${s} ${a || 'vazia'} → ${c || 'vazia'} (entra_de "${e}"; mãos mudam só com corte declarado)`, Tq(v)); continue; }
         const dec = j => { const q = R[j]; return q && q.tom && q.tom.maos && q.tom.maos[s] ? q.tom.maos[s].item || '' : ''; };
@@ -176,23 +384,170 @@ else {
         if (!mudou) add(u.t, v.t, `ITEM SURGIU/SUMIU: T${Tq(v)} mão ${s} ${a || 'vazia'} → ${c || 'vazia'} sem pega/larga declarado (maos do kit) a ≤ 3 quadros`, Tq(v)); } } }
   // 7. SOMBRA FORA DA HORA / HORA VOLTOU
   { const mk = []; let hAnt = null;
-    R.forEach((q, i) => { if (!q || !q.tom) return; const T = Tq(q);
+    R.forEach((q, i) => { if (!P(q) || !q.tom) return; const T = Tq(q);
       if (q.tom.sol && q.sol) { const a = ang3(q.tom.sol, q.sol); if (a > 5) mk.push([`${T}`, i, [a, q.tom.hora]]); }
       if (typeof q.tom.hora === 'number') { if (hAnt && q.tom.hora < hAnt.h - 1e-3) add(hAnt.t, q.t, `HORA VOLTOU: T${hAnt.T} ${hAnt.h} h → T${T} ${q.tom.hora} h (a hora só avança; volta só com corte declarado)`, T); hAnt = { h: q.tom.hora, t: q.t, T }; } });
     runs(mk).forEach((a, T) => a.forEach(x => { const hs = x.v.map(v => v[1]).filter(h => typeof h === 'number'), hr = hs.length ? `${Math.min(...hs)}–${Math.max(...hs)} h` : 'hora ?';
       add(R[x.i0].t, R[x.i1].t, `SOMBRA FORA DA HORA: T${T} (${hr}) luz do sol a ${f1(Math.max(...x.v.map(v => v[0])))}° da direção da hora (máx 5°)`, +T); })); }
 }
+INFO.push('INFO: PROJÉTIL FORA DA PONTA (P21) não medido: o kit ainda não publica projétil nem ponta medida (pedir em projeto/tomada.js)');
+
+// ---------------------------------------------------------------- personagem sem o kit (S.clip, ossos e caixas)
+// PASSAGEM SEM CLIPE (P9): pelve muda > 30 cm de altura em < 10 quadros numa mistura sem clipe de passagem
+{ const PASSA = /getup|get_up|standup|stand_up|sitdown|sit_down|sitin|sitout|sit_in|sit_out|tosit|tostand|liedown|lie_down|kneeldown|kneel_down|crouch|sneak|enter|exit|fall|rise|transition|_in$|_out$/i;
+  const mk = []; for (let i = 1; i < R.length; i++) { const v = R[i]; if (!P(v) || !v.clip) continue; let j = i - 1; while (j > i - 10 && j > 0 && P(R[j - 1]) && planoDe(j - 1) === planoDe(i) && Tde(R[j - 1].k) === Tde(v.k)) j--;
+    const u = R[j]; if (!P(u) || Tde(u.k) !== Tde(v.k) || planoDe(j) !== planoDe(i)) continue; const dh = Math.abs(v.p[1] - u.p[1]) * 100; if (dh <= 30) continue;
+    const cls = new Set(); for (let k = j; k <= i; k++) if (R[k].clip) { cls.add(R[k].clip[0]); if (R[k].clip[3]) cls.add(R[k].clip[3]); }
+    // mistura direta: no trecho, os dois clipes da mistura têm a pelve a > 30 cm um do outro (o salto vem da mistura, não do próprio clipe)
+    const gap = Math.max(0, ...R.slice(j, i + 1).map(q => q.mixH ? Math.abs(q.mixH[0] - q.mixH[1]) * 100 : 0));
+    if (gap > 30 && ![...cls].some(c => PASSA.test(c))) mk.push([`${Tde(v.k)}|${[...cls].join(' ↔ ')}`, i, [dh, gap]]); }
+  runs(mk).forEach((a, key) => a.forEach(x => { const [T, cl] = key.split('|');
+    add(R[x.i0].t, R[x.i1].t, `PASSAGEM SEM CLIPE: T${T} pelve muda ${f1(Math.max(...x.v.map(v => v[0])))} cm em < 10 quadros por mistura direta ${cl} (pelves dos clipes a ${f1(Math.max(...x.v.map(v => v[1])))} cm; máx 30 cm: clipe de passagem do jogo — sentar, levantar, agachar)`, +T); })); }
+// GESTO CORTADO (P12): no último quadro da tomada o clipe sem laço ainda corre e falta > 3 quadros (e não continua na tomada seguinte)
+for (const bk of bnd) { const i = idx(bk); if (i < 2) continue; const u = R[i - 1], u0 = R[i - 2], v = R[i]; if (!P(u) || !P(u0) || !u.clip || !u0.clip) continue;
+  const c = dom(u), c0 = dom(u0); if (!c || c.loop || !c0 || c0.n !== c.n || !(c.q > c0.q + .01)) continue;
+  const n = r.lens[c.n] || 0; if (!n || c.q >= n - 1 - 3) continue;
+  // o mesmo clipe segue na tomada seguinte
+  const cv = P(v) && v.clip ? [v.clip[0], v.clip[3]] : []; if (cv.includes(c.n) && v.clip && (v.clip[0] === c.n ? v.clip[1] : v.clip[4]) >= c.q - .5) continue;
+  add(u.t, u.t, `GESTO CORTADO: T${Tde(u.k)} ${c.n} no quadro ${f1(c.q)} de ${n} no corte (termina ≥ 3 quadros antes do corte, em pose de descanso)`, Tde(u.k)); }
+// CABEÇA AGITADA (P16): leitura (clipe read) com a cabeça > 0,1 cm por quadro (mediana do trecho)
+{ const mk = []; for (let i = 1; i < R.length; i++) { const u = R[i - 1], v = R[i]; if (!P(u) || !P(v) || corteEm.has(i) || Tde(u.k) !== Tde(v.k)) continue; const c = dom(v);
+    if (c && /read|newspaper|book|magazine/i.test(c.n)) mk.push([`${Tde(v.k)}|${c.n}`, i, d(u.c[0], v.c[0])]); }
+  runs(mk).forEach((a, key) => a.forEach(x => { if (x.n < 10) return; const [T, cl] = key.split('|'), m = med(x.v);
+    if (m > .1) add(R[x.i0].t, R[x.i1].t, `CABEÇA AGITADA: T${T} ${cl} cabeça a ${f2(m)} cm por quadro (mediana; máx 0,1 cm)`, +T); })); }
+// AGACHADO NO AR (P17): pelve a < 0,6 m dos pés sem superfície a < 0,5 m embaixo dela
+// pés no chão (agachar de cócoras) apoiam
+{ const mk = []; R.forEach((q, i) => { if (P(q) && q.apoio != null && q.apoio > .5 && q.apoio > q.dobra + .05) mk.push([`${Tde(q.k)}`, i, q.apoio]); });
+  runs(mk).forEach((a, T) => a.forEach(x => add(R[x.i0].t, R[x.i1].t, `AGACHADO NO AR: T${T} pelve dobrada sem apoio — superfície a ${f2(Math.min(...x.v))} m embaixo da pelve (máx 0,5 m)`, +T))); }
+// PERSONAGEM ATRAVESSANDO OBJETO (P17): objeto solto ou zumbi
+{ const mk = []; R.forEach((q, i) => { if (!P(q)) return; (q.atrav || []).forEach(n => mk.push([`${Tde(q.k)}|${n}`, i, 1]));
+    (q.zs || []).forEach(z => { if (Math.hypot(z.pel[0] - q.p[0], z.pel[2] - q.p[2]) < .3 && Math.abs(z.pel[1] - q.p[1]) < .5) mk.push([`${Tde(q.k)}|zumbi`, i, 1]); }); });
+  runs(mk).forEach((a, key) => a.forEach(x => { const [T, n] = key.split('|');
+    add(R[x.i0].t, R[x.i1].t, `PERSONAGEM ATRAVESSANDO OBJETO: T${T} corpo dentro de ${n === 'zumbi' ? 'um zumbi (pelves a < 30 cm)' : n} (> 3 cm)`, +T); })); }
+// GIRO SEM PASSO (P18): 2+ giros em sentidos opostos em 2 s sem andar; clipe Look em pé
+{ const yaw = q => Math.atan2(q.raiz[0], q.raiz[2]) * 180 / Math.PI, ev = [];
+  for (const pl of planos) { const Q = []; for (let i = pl.i0; i <= pl.i1; i++) if (P(R[i]) && R[i].raiz) Q.push(i); let ac = null;
+    for (let a = 1; a < Q.length; a++) { const u = R[Q[a - 1]], v = R[Q[a]]; if (Tde(u.k) !== Tde(v.k)) { ac = null; continue; } let dy = yaw(v) - yaw(u); dy = ((dy + 540) % 360) - 180;
+      if (Math.abs(dy) < .3) { if (ac && Q[a] - ac.i1 > 3) { if (Math.abs(ac.s) > 25) ev.push(ac); ac = null; } continue; }
+      if (ac && Math.sign(dy) === Math.sign(ac.s) && Q[a] - ac.i1 <= 3) { ac.s += dy; ac.i1 = Q[a]; } else { if (ac && Math.abs(ac.s) > 25) ev.push(ac); ac = { i0: Q[a - 1], i1: Q[a], s: dy }; } }
+    if (ac && Math.abs(ac.s) > 25) ev.push(ac); }
+  ev.forEach(e => { const u = R[e.i0], v = R[e.i1]; e.anda = Math.hypot(v.p[0] - u.p[0], v.p[2] - u.p[2]); e.T = Tde(v.k); });
+  const pa = ev.filter(e => e.anda < .15); for (let a = 1; a < pa.length; a++) { const e0 = pa[a - 1], e1 = pa[a]; if (e0.T === e1.T && Math.sign(e0.s) !== Math.sign(e1.s) && R[e1.i1].k - R[e0.i0].k <= 60)
+    add(R[e0.i0].t, R[e1.i1].t, `GIRO SEM PASSO: T${e1.T} gira ${Math.round(Math.abs(e0.s))}° e volta ${Math.round(Math.abs(e1.s))}° em ${f1((R[e1.i1].k - R[e0.i0].k) / 30)} s sem andar (passinhos para "olhar"; máx 1 giro em 2 s)`, e1.T); }
+  const mk = []; R.forEach((q, i) => { if (!P(q) || !q.clip || !q.pes) return; const c = dom(q), py = Math.min(...q.pes.filter(Boolean).map(v => v[1])); if (c && /look/i.test(c.n) && !/photo/i.test(c.n) && q.p[1] - py > .7) mk.push([`${Tde(q.k)}|${c.n}`, i, 1]); });
+  runs(mk).forEach((a, key) => a.forEach(x => { const [T, cl] = key.split('|'); add(R[x.i0].t, R[x.i1].t, `GIRO SEM PASSO: T${T} clipe ${cl} em pé (Look não em pé)`, +T); })); }
+// MÃO NO ROSTO (P19): mão a < 20 cm do centro da cabeça, item da mão a < 18 cm, fora de comer, beber, ler e enxugar
+{ const LIVRE = /eat|drink|read|newspaper|book|magazine|wipe|brow|cough|sneeze|smok|yawn|pill|bandage|facepalm|scratch/i, mk = [];
+  R.forEach((q, i) => { if (!P(q) || !q.mr) return; const c = dom(q); if (c && LIVRE.test(c.n)) return; const T = Tde(q.k);
+    if (q.mr[0] < .2) mk.push([`${T}|mão L`, i, q.mr[0]]); if (q.mr[1] < .2) mk.push([`${T}|mão R`, i, q.mr[1]]); if (q.mr[2] != null && q.mr[2] < .18) mk.push([`${T}|item da mão`, i, q.mr[2]]); });
+  runs(mk).forEach((a, key) => a.forEach(x => { if (x.n < 3) return; const [T, o] = key.split('|');
+    add(R[x.i0].t, R[x.i1].t, `MÃO NO ROSTO: T${T} ${o} a ${Math.round(Math.min(...x.v) * 100)} cm do centro da cabeça (mín ${o === 'item da mão' ? 18 : 20} cm ≈ 8 cm da pele; fora de comer, beber e ler)`, +T); })); }
+// ZUMBI COLADO (P22): zumbi a < 0,8 m por > 15 quadros sem atacar
+{ const ATACA = /attack|bite|lunge|grab|feed|eat|hit|thump|claw|shove/i, mk = []; let ant = new Map();
+  R.forEach((q, i) => { if (!P(q)) { ant = new Map(); return; } const agora = new Map(); (q.zs || []).forEach(z => { agora.set(z.u, z); const dd = Math.hypot(z.pel[0] - q.p[0], z.pel[2] - q.p[2]); if (dd >= .8) return;
+      const z0 = ant.get(z.u), mexe = z0 && z.hs.some((h, j) => h && z0.hs[j] && d(sub(h, z.pel), sub(z0.hs[j], z0.pel)) > 3);
+      if (!(z.clip && ATACA.test(z.clip)) && !mexe) mk.push([`${Tde(q.k)}|${z.u}`, i, dd]); }); ant = agora; });
+  runs(mk).forEach((a, key) => a.forEach(x => { if (x.n <= 15) return; const [T] = key.split('|');
+    add(R[x.i0].t, R[x.i1].t, `ZUMBI COLADO: T${T} zumbi a ${f2(Math.min(...x.v))} m por ${x.n} quadros sem atacar (a < 0,8 m ataca em ≤ 15 quadros)`, +T); })); }
+
+// ---------------------------------------------------------------- bichos sem o kit
+// DESLIZE (bicho) (O8) e BICHO SURGIU (O8)
+{ const mk = [];
+  for (let i = 1; i < R.length; i++) { const u = R[i - 1], v = R[i]; if (!u || !v || corteEm.has(i) || Tde(u.k) !== Tde(v.k) || bnd.includes(v.k)) continue; const A = new Map((u.an || []).map(x => [x.u, x]));
+    for (const b of v.an || []) { const a = A.get(b.u);
+      if (!a) { if (b.dentro > .05) add(v.t, v.t, `BICHO SURGIU: T${Tde(v.k)} ${b.key} aparece dentro do quadro (${pc(b.dentro)} da caixa à vista) no quadro ${v.k - (r.falas[Tde(v.k)] ?? 0)} da tomada (entra andando de fora ou já está no 1º quadro)`, Tde(v.k)); continue; }
+      const anda = Math.hypot(b.p[0] - a.p[0], b.p[2] - a.p[2]);
+      if (anda > .5 && Math.max(a.dentro, b.dentro) > .05) { add(u.t, v.t, `BICHO SURGIU: T${Tde(v.k)} ${b.key} pula ${f2(anda)} m num quadro (teleporte; anda com o clipe de andar)`, Tde(v.k)); continue; }
+      if (!a.low || anda < .005 || !a.low2 || !b.low2) continue;
+      // pés no chão = até 3 cm acima do mais baixo; desliza se NENHUM deles fica parado (quadrúpede sempre tem um apoiado)
+      const ys = Object.values(a.low2).map(x => x[1]), y0 = Math.min(...ys), dxs = Object.entries(a.low2).filter(([n, x]) => x[1] <= y0 + .03 && b.low2[n]).map(([n, x]) => Math.hypot(b.low2[n][0] - x[0], b.low2[n][2] - x[2]) * 100);
+      if (!dxs.length) continue; const dx = Math.min(...dxs);
+      if (dx > 2 && b.dentro > .05) mk.push([`${Tde(v.k)}|${b.key}|${b.u}`, i, dx]); } }
+  runs(mk).forEach((a, key) => a.forEach(x => { if (x.n < 2) return; const [T, k] = key.split('|');
+    add(R[x.i0].t, R[x.i1].t, `DESLIZE (bicho): T${T} ${k} pé de apoio anda ${f1(Math.max(...x.v))} cm/quadro com o corpo andando (máx 2 cm: clipe de andar do jogo na velocidade dele)`, +T); })); }
+// ESTADO MUDOU NO CORTE (N4): item ou bicho visível nos dois lados do corte muda > 5 cm; na mistura, também some
+for (const bk of bnd) { const i = idx(bk); if (i < 1) continue; const u = R[i - 1], v = R[i]; if (!u || !v || !u.objs || !v.objs) continue; const Ti = Tde(v.k), e = r.falas.includes(bk) ? ent(Ti) : '';
+  // corte com descrição = motivo
+  const cont = /mistura|continu|\.fim\b/i.test(e) && !/^\s*corte/i.test(e), motivo = !cont && e.replace(/^\s*corte\s*/i, '').replace(/[()\s.]/g, '').length > 0; if (motivo) continue;
+  const ms = []; for (const [uid, a] of Object.entries(u.objs)) { const c = v.objs[uid]; if (!a[3]) continue;
+    if (!c) { if (cont) ms.push(`${a[4] || uid.slice(0, 8)} sumiu`); continue; } if (!c[3] && !cont) continue; const dd = Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]) * 100;
+    if (dd > 5) ms.push(`${a[4] || uid.slice(0, 8)} andou ${Math.round(dd)} cm`); }
+  if (ms.length) add(u.t, v.t, `ESTADO MUDOU NO CORTE: T${Tde(u.k)}→T${Ti} ${ms.slice(0, 4).join(', ')}${ms.length > 4 ? ` e mais ${ms.length - 4}` : ''} (entra_de "${e}"; mesmo objeto no mesmo lugar ± 5 cm, salvo motivo na ficha)`, Ti); }
+
+// ---------------------------------------------------------------- câmera
+const Tcam = i => Tde(R[i].k);
+if (r.cinema) INFO.push('INFO: vídeo 3D/cinema: CÂMERA FORA DO JOGO e ZOOM ALÉM DO JOGO pulados (câmera livre)');
+else {
+  // CÂMERA FORA DO JOGO (V1)
+  { const mk = []; R.forEach((q, i) => { const el = Math.asin(-q.cam.d[1]) * 180 / Math.PI, az = Math.atan2(-q.cam.d[0], -q.cam.d[2]) * 180 / Math.PI;
+      if (Math.abs(el - 30) > .05 || Math.abs(az - 45) > .05) mk.push([`${el.toFixed(2)}|${az.toFixed(2)}`, i, 1]); });
+    runs(mk).forEach((a, key) => a.forEach(x => { const [el, az] = key.split('|');
+      add(R[x.i0].t, R[x.i1].t, `CÂMERA FORA DO JOGO: elevação ${el.replace('.', ',')}°, azimute ${az.replace('.', ',')}° (jogo: 30,0° ± 0,05° e 45° fixo, Core.DoPushIsoStuff; DIR do engine.js)`, Tcam(x.i0)); })); }
+  // ZOOM ALÉM DO JOGO (V2)
+  { const mk = []; R.forEach((q, i) => { if (q.sprite) mk.push([`${Tcam(i)}`, i, q.cam.vh / .86]); });
+    runs(mk).forEach((a, T) => a.forEach(x => add(R[x.i0].t, R[x.i1].t, `ZOOM ALÉM DO JOGO: T${T} h ${f2(Math.min(...x.v))} com sprite no quadro (${Math.round(1920 / (Math.min(...x.v) * .86))} px por unidade; mín h 6,2 = 362 px, zoom máximo do jogo)`, +T))); }
+}
+// TRANCO DE CÂMERA / PAN RÁPIDO (C8): dentro do plano (corte fora)
+{ const tr = [], pn = [], ac = [], sp = R.map((q, i) => CD[i] && !corteEm.has(i) ? CD[i].sh * 30 : null);
+  const sp5 = sp.map((v, i) => { if (v == null) return null; const w = []; for (let j = i - 2; j <= i + 2; j++) if (sp[j] != null && planoDe(j) === planoDe(i)) w.push(sp[j]); return w.reduce((s, x) => s + x, 0) / w.length; });
+  for (let i = 1; i < R.length; i++) { const c = CD[i]; if (!c || corteEm.has(i)) continue;
+    if (Math.abs(c.dh) > .03) tr.push([`${Tcam(i)}|altura`, i, Math.abs(c.dh)]);
+    if (SALTO_CAM.some(j => Math.abs(j - i) <= 3)) continue;
+    if (sp5[i] > .35) pn.push([`${Tcam(i)}`, i, sp5[i]]);
+    if (sp5[i - 1] != null && Math.max(sp5[i], sp5[i - 1]) > .1 && Math.abs(sp5[i] - sp5[i - 1]) > .035 + .01) ac.push([`${Tcam(i)}`, i, Math.abs(sp5[i] - sp5[i - 1])]); }
+  // inversão de sentido em < 10 quadros (x, y da tela e altura), com velocidade de verdade dos dois lados
+  for (const [nome, f, thr] of [['lado', c => c.sx, .0015], ['vertical', c => c.sy, .0015], ['altura', c => c.dh, .003]]) { let ult = null;
+    for (let i = 1; i < R.length; i++) { const c = CD[i]; if (!c || corteEm.has(i)) { ult = null; continue; } const v = f(c); if (Math.abs(v) < thr) continue;
+      if (ult && Math.sign(v) !== Math.sign(ult.v) && i - ult.i < 10 && planoDe(i) === planoDe(ult.i)) tr.push([`${Tcam(i)}|inversão ${nome}`, i, i - ult.i]); ult = { i, v }; } }
+  SALTO_CAM.forEach(i => tr.push([`${Tcam(i)}|salto`, i, CD[i]]));
+  runs(tr).forEach((a, key) => a.forEach(x => { const [T, o] = key.split('|');
+    if (o === 'salto') { const c = x.v[0]; add(R[x.i0].t, R[x.i1].t, `TRANCO DE CÂMERA: T${T} salto de ${pc(c.sh)} da largura e ${pc(Math.abs(Math.exp(c.dh) - 1))} de altura num quadro, dentro da tomada (máx 3%: sem corte, a câmera anda)`, +T); return; }
+    if (o === 'altura') add(R[x.i0].t, R[x.i1].t, `TRANCO DE CÂMERA: T${T} altura muda ${f1(Math.max(...x.v) * 100)}% num quadro (máx 3%)`, +T); }));
+  // inversões: uma linha por tomada e sentido (quantas vezes, menor intervalo)
+  runs(tr).forEach((a, key) => { const [T, o] = key.split('|'); if (!o.startsWith('inversão')) return; const v = a.flatMap(x => x.v), n = a.reduce((s, x) => s + x.n, 0);
+    add(R[a[0].i0].t, R[a[a.length - 1].i1].t, `TRANCO DE CÂMERA: T${T} ${o} em ${Math.min(...v)}${Math.max(...v) > Math.min(...v) ? '–' + Math.max(...v) : ''} quadros${n > 1 ? `, ${n} vezes` : ''} (mín 10)`, +T); });
+  runs(pn).forEach((a, T) => a.forEach(x => add(R[x.i0].t, R[x.i1].t, `PAN RÁPIDO: T${T} câmera a ${f2(Math.max(...x.v))} da largura por segundo (máx 0,35)`, +T)));
+  runs(ac).forEach((a, T) => { const v = a.flatMap(x => x.v);
+    add(R[a[0].i0].t, R[a[a.length - 1].i1].t, `PAN RÁPIDO: T${T} arranque/freada de até ${f2(Math.max(...v) * 30)} da largura/s²${a.length > 1 ? `, ${a.length} vezes` : ''} (aceleração e frenagem em ≥ 10 quadros)`, +T); }); }
+// ABERTURA SEM PLANO ABERTO (C5) e FECHO SEM SUBIR (G6)
+{ const off = r.falas.length ? r.falas[0] + 3 : 0, vh = R.map(q => q.cam.vh), m = med(vh), ab = R.map((q, i) => i).filter(i => R[i].k >= off && R[i].k < off + 45);
+  if (ab.length) { const mn = Math.min(...ab.map(i => vh[i])); if (mn < 1.5 * m) add(R[ab[0]].t, R[ab[ab.length - 1]].t, `ABERTURA SEM PLANO ABERTO: nos 1,5 s após OFF a altura cai a ${f2(mn / m)} × a mediana do vídeo (mín 1,5×: abre do alto, fecha na ação)`, Tcam(ab[0])); }
+  const uT = r.falas.length - 1, iu = R.map((q, i) => i).filter(i => Tde(R[i].k) === uT);
+  if (uT >= 0 && iu.length > 30) { const hm = vh[iu[iu.length >> 1]], fim = iu.slice(-30), mx = Math.max(...fim.map(i => vh[i]));
+    if (mx < 1.5 * hm) add(R[fim[0]].t, R[fim[fim.length - 1]].t, `FECHO SEM SUBIR: T${uT} nos últimos 30 quadros a câmera chega a ${f2(mx / hm)} × a altura do meio da tomada (mín 1,5×: o último plano sobe e segura)`, uT); } }
+// PLANO REPETIDO (D3), CORTE SEM MUDANÇA (G2), PLANO CURTO (G3), EIXO CRUZADO (G1)
+{ const meio = planos.map(pl => R[(pl.i0 + pl.i1) >> 1].cam), Ts = planos.map(pl => [...new Set(R.slice(pl.i0, pl.i1 + 1).map(q => Tde(q.k)))]);
+  const igual = (a, b) => Math.hypot(a.tg[0] - b.tg[0], a.tg[2] - b.tg[2]) < 2 && Math.abs(a.vh / b.vh - 1) <= .25 && ang3(a.d, b.d) <= 20;
+  // grupo = um plano e todos os iguais a ELE (sem encadear: A≈B e B≈C não faz A≈C); grupo contido em outro sai
+  let grupos = planos.map((_, a) => [a, ...planos.map((_, c) => c).filter(c => c !== a && igual(meio[a], meio[c]))].sort((x, y) => x - y)).filter(g => g.length > 2);
+  grupos = grupos.filter((g, a) => !grupos.some((h, c) => c !== a && h.length >= g.length && g.every(x => h.includes(x)) && (h.length > g.length || c < a)));
+  grupos.forEach(g => { const ts = g.map(i => 'T' + Ts[i].join('+'));
+    add(R[planos[g[0]].i0].t, R[planos[g[g.length - 1]].i1].t, `PLANO REPETIDO: o mesmo plano (alvo < 2 m, altura ±25%, ângulo ±20°) em ${g.length} planos: ${ts.join(', ')} (máx 2 no vídeo)`, Ts[g[g.length - 1]][0]); });
+  corteEm.forEach((tipo, i) => { const a = R[i - 1].cam, b = R[i].cam, tam = Math.abs(b.vh / a.vh - 1), dp = sub(b.tg, a.tg), cen = Math.hypot(dot(dp, a.rt), dot(dp, a.up)) / a.vw, an = ang3(a.d, b.d);
+    if (tam < .25 && cen < .3 && an < 30) add(R[i - 1].t, R[i].t, `CORTE SEM MUDANÇA: T${Tde(R[i - 1].k)}→T${Tde(R[i].k)} tamanho ${pc(tam)}, centro ${pc(cen)} da largura, ângulo ${Math.round(an)}° (mín 25%, 30% ou 30°; senão o plano segue com mistura, sem corte)`, Tde(R[i].k)); });
+  const ins = T => { const t = TOM && TOM[T]; return !!(t && (t.inserto || /inserto/i.test(JSON.stringify(t.camera || {})))); };
+  // último trecho cortado pelo t1 pedido
+  planos.forEach((pl, j) => { const n = R[pl.i1].k - R[pl.i0].k + 1; if (n >= 45 || Ts[j].every(ins)) return; if (j === planos.length - 1 && R[pl.i1].k < r.end - 2) return;
+    add(R[pl.i0].t, R[pl.i1].t, `PLANO CURTO: T${Ts[j].join('+')} plano de ${f2(n / 30)} s (mín 1,5 s, salvo inserto declarado)`, Ts[j][0]); });
+  if (!r.cinema) INFO.push('INFO: EIXO CRUZADO (G1) só no vídeo 3D/cinema (nas dicas a câmera não gira: V1)');
+  else corteEm.forEach((tipo, i) => { const u = R[i - 1], v = R[i]; if (!P(u) || !P(v)) return; const al = q => q.alvo || (q.tom && q.tom.bicho_acao && (q.an || []).find(x => x.u === q.tom.bicho_acao)?.pel); const au = al(u), av = al(v); if (!au || !av) return;
+    const lado = (q, a) => { const l = xz(sub(a, q.p)), c = xz(q.cam.d); return l && c ? Math.sign(l[0] * c[1] - l[1] * c[0]) : 0; }; const s0 = lado(u, au), s1 = lado(v, av);
+    if (s0 && s1 && s0 !== s1 && Math.hypot(u.p[0] - v.p[0], u.p[2] - v.p[2]) < 3) add(u.t, v.t, `EIXO CRUZADO: T${Tde(u.k)}→T${Tde(v.k)} a câmera passa para o outro lado da linha personagem ↔ alvo no corte (eixo de 180°)`, Tde(v.k)); }); }
 
 // exceções declaradas -> ACEITO
-// camera.excecao (ex.: vista do alto R11) só aceita portão de ENQUADRAMENTO (inspect.mjs); aqui nenhum: pose, mão, item e luz não dependem da câmera
+// camera.excecao (ex.: vista do alto R11) só aceita portão de ENQUADRAMENTO (inspect.mjs); aqui nenhum: pose, mão, item, luz e movimento de câmera não dependem dela
 const ACE = MAN.aceitos || [], CAM_EXC = null;
-G.forEach(w => { const ac = ACE.find(([a, b, ini]) => (a == null || w.t0 >= a - .05) && (b == null || w.t1 <= b + .05) && w.m.startsWith(ini));
+// TESTE 0,8 (P12): os saltos isolados também reprovam, com o prefixo
+if (T08) isolado.forEach(x => add(x.t, x.t, `SALTOS: pose ${f1(x.pose)} cm num quadro isolado (máx 5 cm)`, Tde(Math.round(x.t * 30))));
+G.forEach(w => { if (T08) w.m = 'TESTE 0,8: ' + w.m; const ac = ACE.find(([a, b, ini]) => (a == null || w.t0 >= a - .05) && (b == null || w.t1 <= b + .05) && w.m.startsWith(ini));
   const ce = !ac && CAM_EXC && CAM_EXC.test(w.m) && TOM && TOM[w.T] && TOM[w.T].camera && TOM[w.T].camera.excecao;
   w.nivel = ac || ce ? 'ACEITO' : 'ERRO'; if (ac) w.m += `  [aceito: ${ac[3]}]`; else if (ce) w.m += `  [aceito: camera.excecao T${w.T}: ${ce}]`; });
 G.sort((a, b) => a.t0 - b.t0);
 const nE = G.filter(w => w.nivel === 'ERRO').length;
-console.log(`PORTÕES quadro a quadro: ${nE} erro(s)` + (G.length - nE ? `, ${G.length - nE} aceito(s)` : ''));
-G.forEach(w => console.log(`${w.nivel.padEnd(6)} ${w.t0.toFixed(2)} s${w.t1 > w.t0 + .001 ? ' a ' + w.t1.toFixed(2) + ' s' : ''} · ${w.m}`));
+console.log(`PORTÕES quadro a quadro${T08 ? ' (TESTE 0,8)' : ''}: ${nE} erro(s)` + (G.length - nE ? `, ${G.length - nE} aceito(s)` : ''));
+G.forEach(w => { const T = Number.isInteger(w.T) && w.T >= 0 ? w.T : Tde(Math.round(w.t0 * 30)); console.log(`${w.nivel.padEnd(6)} ${w.t0.toFixed(2)} s${w.t1 > w.t0 + .001 ? ' a ' + w.t1.toFixed(2) + ' s' : ''} · ${w.m} — cena ${T}`); });
 INFO.forEach(x => console.log(x));
 console.log(`tempo do laço: ${TEMPO.toFixed(1)} s (${r.res.length} quadros, ${(TEMPO * 1000 / Math.max(1, r.res.length)).toFixed(0)} ms/quadro; __SEMDESENHO ${!SEMDES ? 'desligado (PZ_SEMDESENHO=0)' : SEMDES_OK ? 'ligado' : 'pedido, mas o engine ainda não tem a flag'})`);
-if (isolado.length || nE) process.exitCode = 1;   // portões (20/12): salto de pose ou portão com ERRO reprova (ferramentas/revisar.py)
+console.log(`${nE} erro(s)`);
+// portões (20/12): salto de pose ou portão com ERRO reprova (ferramentas/revisar.py)
+if (isolado.length || nE) process.exitCode = 1;
