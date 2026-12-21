@@ -5,10 +5,10 @@
 // Na tela o sprite aparece igual ao jogo, e a forma 3D dá a profundidade certa (quem está atrás do sofá some atrás dele).
 // Uso:  const C = cena(x0, z0);  C.chao(nome|lista, i0, j0, i1, j1);  C.parede('N'|'W', nome, i, j);  C.obj(nome, i, j, {w, d});  C.placa(nome, i, j)
 //       (i, j) = ladrilho; o centro do ladrilho fica em (x0 + i, z0 + j). Na cena: C.show(). Tom dos sprites: tileLuz('#fff').
-import { THREE, prop } from './engine.js';
+import { THREE, prop, OLHO_Y } from './engine.js';
 import META from './assets/tiles/meta.js';
 const K = Math.SQRT2 / 128;                                 // unidades de mundo por pixel do sprite (no plano da câmera)
-const D = new THREE.Vector3(1, .82, 1).normalize();         // = DIR do engine.js
+const D = new THREE.Vector3(1, OLHO_Y, 1).normalize();      // = DIR do engine.js (30,0° do jogo, 21/12)
 const RT = new THREE.Vector3(1, 0, -1).normalize();         // direita da tela
 const UP = new THREE.Vector3(0, 1, 0).addScaledVector(D, -D.y).normalize();   // cima da tela
 export const PX_Y = K / UP.y;                                // altura de mundo de 1 px vertical do sprite
@@ -85,7 +85,11 @@ function m3dGrupo(name, o) { const d = m3dDados(), it = d && d.itens[name]; if (
     faces.forEach(([u0, v0, u1, v1], f) => { for (let q = f * 4; q < f * 4 + 4; q++) uv.setXY(q, u0 + uv.getX(q) * (u1 - u0), v0 + uv.getY(q) * (v1 - v0)); }); r.add(new THREE.Mesh(b, mt)); }
   r.rotation.y = it.base * Math.PI / 2; if (it.c) r.position.set(it.c[0], 0, it.c[1]); g.add(r);
   // quem põe algo em cima (o.sobre) lê a caixa da peça em geometry: a do modelo, sem desenhar
-  g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(r), sz = bb.getSize(new THREE.Vector3()), ce = bb.getCenter(new THREE.Vector3());
+  // kit (window.__JOGO, 21/12; portão CAIXA FORA DO JOGO V9): o modelo cabe na caixa do jogo (tileGeometry) — escala e lugar por eixo
+  const GJ = geoJogo(name); if (GJ) { g.updateMatrixWorld(true); const b0 = new THREE.Box3().setFromObject(r), s0 = b0.getSize(new THREE.Vector3()), c0 = b0.getCenter(new THREE.Vector3());
+    const ft = new THREE.Group(); ft.scale.set((GJ[3] - GJ[0]) / Math.max(s0.x, 1e-3), (GJ[4] - GJ[1]) / Math.max(s0.y, 1e-3), (GJ[5] - GJ[2]) / Math.max(s0.z, 1e-3));
+    ft.position.set((GJ[0] + GJ[3]) / 2 - c0.x * ft.scale.x, GJ[1] - b0.min.y * ft.scale.y, (GJ[2] + GJ[5]) / 2 - c0.z * ft.scale.z); g.remove(r); ft.add(r); g.add(ft); g.userData.caixaJogo = true; g.userData.tampo = GJ[6] ?? GJ[4]; }
+  g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(GJ ? g.children[0] : r), sz = bb.getSize(new THREE.Vector3()), ce = bb.getCenter(new THREE.Vector3());
   g.geometry = new THREE.BoxGeometry(sz.x, sz.y, sz.z).translate(ce.x, ce.y, ce.z); g.userData.h = sz.y;
   g.material = new THREE.MeshBasicMaterial();   // quem mexe no material da caixa (cenários antigos) não quebra; peça com material próprio usa { m3d: false }
   return g; }
@@ -125,6 +129,28 @@ function matEncaixe(name, o = {}) { const k = name + '#encaixe|' + (o.tint || ''
 // altura da caixa para caber o desenho inteiro: o topo opaco (y0) tem que cair dentro da silhueta da caixa
 function autoH(name, w, d, dx = 0, dz = 0) { if (!META[name]) throw new Error('tiles: sprite ausente: ' + name); const [, y0, , , , h] = META[name]; const back = new THREE.Vector3(dx - w / 2, 0, dz - d / 2).dot(UP);
   return Math.max(.04, ((h - 32 - y0) * K - back) / UP.y + .03); }
+// GEOMETRIA DO JOGO (kit, window.__JOGO, 21/12; portões CAIXA FORA DO JOGO V9 e MÓVEL DE SPRITE COM OBJETO A9): a caixa de cada sprite e a altura do
+// tampo vêm de media/tileGeometry.txt (assets/pz/tilegeometry.json, ferramentas/dados_jogo/tilegeometry.py): [x0, y0, z0, x1, topo, z1, tampo?] em
+// ladrilhos, centro do ladrilho = 0. Episódios publicados (sem o kit) seguem com a caixa de antes (0,9 × 0,9 e autoH)
+let TGJ;
+export function geoJogo(name) { if (!window.__JOGO || FP) return null;
+  if (TGJ === undefined) { try { const x = new XMLHttpRequest(); x.open('GET', './assets/pz/tilegeometry.json', false); x.send(); TGJ = x.status === 200 || (x.status === 0 && x.responseText) ? JSON.parse(x.responseText).s : null; } catch (e) { TGJ = null; } }
+  const G = TGJ && TGJ[name]; return G && G.length >= 6 ? G : null; }
+// caixa 3D do jogo com o desenho projetado: geometria local (centro do ladrilho = 0), UV pela projeção (uvDe)
+function caixaJogo(G, uvDe) { const [x0, y0, z0, x1, y1, z1] = G, g = new THREE.BoxGeometry(Math.max(x1 - x0, .01), Math.max(y1 - y0, .01), Math.max(z1 - z0, .01));
+  g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return uvDe(g); }
+// desenho inteiro DOBRADO ATRÁS da caixa (kit): a parte em pé fica no fundo da caixa do jogo (b = quanto a caixa vai para trás do centro, em -H), a parte
+// de baixo deitada no chão até lá. Na tela é o mesmo desenho; em profundidade, o que está em cima da caixa (peixe na mesa) fica na frente dele.
+// top/bot = linhas do desenho acima/abaixo do centro do ladrilho (unidades do mundo, + = para cima na tela); xs = [x esq, x dir] na tela (RT)
+const H45 = new THREE.Vector3(1, 0, 1).normalize();
+function dobrado(xs, top, bot, b, c0 = new THREE.Vector3()) { const vb = Math.max(0, b) * D.y, lin = [Math.max(top, vb + .001), vb, Math.min(bot, vb - .001)], pos = [], idx = [];
+  lin.forEach(v => xs.forEach(x => { const p = RT.clone().multiplyScalar(x).add(c0);
+    if (v > vb) { p.addScaledVector(H45, -Math.max(0, b)); p.y = (v - vb) / UP.y; } else { p.addScaledVector(H45, -v / D.y); p.addScaledVector(D, .02); }
+    pos.push(p.x, p.y, p.z); }));
+  for (let k = 0; k < lin.length - 1; k++) { const q = k * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g; }
+// quanto a caixa (x0..x1, z0..z1, em volta de c) vai para trás do centro c na direção -H (longe da câmera)
+const atras = (G, cx = 0, cz = 0) => Math.max(...[[G[0], G[2]], [G[0], G[5]], [G[3], G[2]], [G[3], G[5]]].map(([x, z]) => -((x - cx) * H45.x + (z - cz) * H45.z)));
 
 // REGRA 4.4 (22/11): direção dos sprites. Cada móvel/cortina tem 4 desenhos no jogo (um por direção); usar o errado deixa o fogão de lado,
 // a cortina atravessada na janela etc. orient.js diz a direção de cada sprite; aqui cada cena confere e window.__ORIENT() devolve os avisos
@@ -141,6 +167,12 @@ const ORIENT = (() => { const o = {};
 export function movelDe(sprite) { if (MOVEIS[sprite]) return { chave: sprite, obj: MOVEIS[sprite], dir: Object.keys(MOVEIS[sprite].d).find(d => [].concat(MOVEIS[sprite].d[d]).some(x => (Array.isArray(x) ? x[0] : x) === sprite)) };
   for (const [k, m] of Object.entries(MOVEIS)) for (const [d, v] of Object.entries(m.d)) if ([].concat(v).some(x => (Array.isArray(x) ? x[0] : x) === sprite)) return { chave: k, obj: m, dir: d };
   return null; }
+// cerca e porteira do jogo no plano do jogo (kit, 21/12; portão CAIXA FORA DO JOGO V9): o desenho do jogo põe a tábua/grade um pouco para dentro do
+// ladrilho (tileGeometry: x −0,45…−0,40 na borda W); o plano vai para o meio dessa faixa (o UV é a projeção: na tela o desenho não sai do lugar).
+// 0 = borda (sem o kit, parede, sem geometria do jogo)
+function planoJogo(lado, name) { if (!/^(fencing_|fixtures_doors_fences_)/.test(name)) return 0; const G = geoJogo(name); if (!G) return 0;
+  const finaX = (G[3] - G[0]) < (G[5] - G[2]); if (finaX !== (lado === 'W')) return 0; const c = finaX ? (G[0] + G[3]) / 2 : (G[2] + G[5]) / 2;
+  return Math.abs(c + .5) < .25 ? c + .5 : 0; }
 const CENAS = [], OPP = { N: 'S', S: 'N', E: 'W', W: 'E' };
 window.__ORIENT = () => CENAS.filter(c => !c.abertura).flatMap(c => c.validar());   // a abertura padrão (take travado, animacoes.js) fica fora da conta do episódio
 export function cena(x0, z0) {
@@ -177,7 +209,7 @@ export function cena(x0, z0) {
     // parede (ou qualquer coisa colada numa parede: janela, cortina, tábuas) na borda N (atrás, ao longo de x) ou W (atrás, ao longo de z)
     // o.y = andar (WALL_H = 2º andar): o sprite é projetado como no chão do andar e depois a peça sobe (antes o 2º andar ficava invisível)
     // o.de (revisão 04/12): só a parte do desenho ACIMA dessa altura (sanca do rodapé por cima do vão da porta, sem a parte de baixo)
-    parede(lado, name, i, j, o = {}) { const off = o.off || 0, H = o.h || WALL_H + .2, de = o.de || 0;
+    parede(lado, name, i, j, o = {}) { const pj = o.off == null ? planoJogo(lado, name) : 0, off = o.off ?? pj, H = o.h || WALL_H + .2, de = o.de || 0;
       if (!/^(fixtures_windows_curtains|carpentry|constructedobjects|crafted|fencing|walls_decoration|walls_interior_detailing|fixtures_doors)/.test(name) && !(o.y > 0) && Math.abs(off) < .2) { WALL.add(key(lado, i, j)); WNOME.set(key(lado, i, j), name); }   // parede de verdade (não cortina/tábua/cerca)
       const ob = ORIENT[name] && ORIENT[name].borda; if (ob && ob !== lado) AV.push(`${name} colado na parede ${lado}, mas o desenho é da borda ${ob} (fica de lado/atravessado)`);
       if (o.encaixe) { const alto = H - de, g = new THREE.BoxGeometry(1, alto, FP_ESP); g.translate(0, de + alto / 2, 0);
@@ -186,12 +218,18 @@ export function cena(x0, z0) {
         g.translate(lado === 'N' ? 0 : -.5 + off, o.y || 0, lado === 'N' ? -.5 + off : 0); return put(new THREE.Mesh(g, matEncaixe(name, o)), i, j, 0, name); }
       // o desenho da parede N do jogo começa 4 px antes do ladrilho (lado oeste) e termina 2 px antes do fim: a peça cobre essa sobra,
       // senão fica uma fresta entre as paredes (aparecia um risco laranja do piso de trás). A parede W sobra 2 px para o norte.
-      const g = FP ? new THREE.BoxGeometry(lado === 'N' ? 1.07 : 1.035, H - de, FP_ESP) : new THREE.PlaneGeometry(lado === 'N' ? 1.07 : 1.035, H - de); g.translate(lado === 'N' ? -.035 : .0175, de + (H - de) / 2, 0);
+      // pj (cerca no plano do jogo, kit): o plano vai pj para dentro e fica pj mais comprido do lado de lá, para cobrir as mesmas colunas da tela (sem fresta na emenda)
+      const g = FP ? new THREE.BoxGeometry(lado === 'N' ? 1.07 : 1.035, H - de, FP_ESP) : new THREE.PlaneGeometry((lado === 'N' ? 1.07 : 1.035) + pj, H - de); g.translate((lado === 'N' ? -.035 : .0175) + (lado === 'N' ? pj : -pj) / 2, de + (H - de) / 2, 0);
       if (lado === 'N') g.translate(0, 0, -.5 + off); else { g.rotateY(Math.PI / 2); g.translate(-.5 + off, 0, 0); }
-      project(g, name); g.translate(0, o.y || 0, 0); return put(new THREE.Mesh(g, mat(name, o)), i, j, 0, name); },
+      project(g, name); g.translate(0, o.y || 0, 0); const pm = put(new THREE.Mesh(g, mat(name, o)), i, j, 0, name);
+      // kit (21/12; portão SPRITE CORTADO A16): peça de QUINA do jogo (o desenho cobre as 2 faces do ladrilho: celeiro location_barn_01_2) ganha a outra face
+      // com o mesmo desenho; só na câmera do jogo, sem o.de/o.off (sanca, cortina)
+      if (window.__JOGO && !FP && !o.canto && !de && !off && !o.encaixe && !/^(fixtures_|carpentry|constructedobjects|crafted|fencing|walls_decoration|walls_interior_detailing)/.test(name)) { const [x0, , x1, , w] = META[name]; if (x0 < w * .25 && x1 > w * .75) { const q = C.parede(lado === 'N' ? 'W' : 'N', name, i, j, { ...o, canto: 1 }); G.remove(q); q.position.set(0, 0, 0); pm.add(q); } }   // a outra face é filha: um objeto só (quina)
+      return pm; },
     // face plana de uma borda (15/12): o mesmo encaixe da parede, ladrilho a ladrilho, para o que a parede comum não atende (parede() fica igual: o código dela é o hash de portas e janelas)
     //   cerca e portão (desenho vazado): plano sem espessura, sem sangrar a borda; o.corte = parede cortada nessa altura, como o jogo faz com a da frente de quem está dentro de casa
-    face(lado, name, i, j, o = {}) { const H = WALL_H, alto = o.corte || H, g = o.corte ? new THREE.BoxGeometry(1, alto, FP_ESP) : new THREE.PlaneGeometry(1, alto); g.translate(0, alto / 2, 0);
+    face(lado, name, i, j, o = {}) { if (!o.corte && !o.encaixe && planoJogo(lado, name)) return C.parede(lado, name, i, j, { y: o.y, tint: o.tint });   // kit: cerca/porteira no plano do jogo, desenho projetado
+      const H = WALL_H, alto = o.corte || H, g = o.corte ? new THREE.BoxGeometry(1, alto, FP_ESP) : new THREE.PlaneGeometry(1, alto); g.translate(0, alto / 2, 0);
       if (lado === 'W') g.rotateY(Math.PI / 2);
       uvDireto(g, name, v => { const u = (lado === 'N' ? v.x : v.z) + .5; return [lado === 'N' ? 60 + u * 64 : 66 - u * 64, 195 + u * 32 - (v.y / H) * 193.5]; });
       g.translate(lado === 'N' ? 0 : -.5, o.y || 0, lado === 'N' ? -.5 : 0); return put(new THREE.Mesh(g, o.corte ? matEncaixe(name, o) : mat(name, o)), i, j, 0, name); },
@@ -201,6 +239,13 @@ export function cena(x0, z0) {
     // objeto: caixa com o sprite projetado; w/d = base (1 = ladrilho inteiro), dx/dz = deslocamento da base dentro do ladrilho
     // o.yb: peça presa na parede (armário de cima), em px do desenho acima do chão: a caixa começa nessa altura e a textura cai no lugar certo
     obj(name, i, j, o = {}) { if ((o.m3d ?? (window.EP && window.EP.m3d)) && !FP) { const g3 = m3dGrupo(name, o); if (g3) { put(g3, i, j, 0, name); if (o.dy) g3.position.y = o.dy; OBJS.push([name, i, j]); return g3; } }   // m3d: modelo 3D (pipeline/pz/moveis3d.py); sem modelo = caixa projetada if (FP && /^(f_|e_|d_|vegetation_|lighting_outdoor)/.test(name)) return C.placa(name, i, j, o);   // 1ª pessoa: arbusto e poste em pé (a caixa virava um cubo pintado)
+      const GJ = !o.semJogo && geoJogo(name);
+      if (GJ) {   // kit (21/12): a caixa e o tampo do jogo (tileGeometry); o desenho inteiro dobrado atrás da caixa; o.dy continua (objeto sobre outro móvel)
+        const g = caixaJogo(GJ, x => project(x, name)); if (o.dy) g.translate(0, o.dy, 0);
+        const m = put(new THREE.Mesh(g, matProprio(name, o)), i, j, 0, name); OBJS.push([name, i, j]);
+        Object.assign(m.userData, { h: GJ[4], tampo: GJ[6] ?? GJ[4], caixaJogo: true });
+        if (!o.op && o.inteiro !== false) { const [, , , , w, h] = META[name], f = new THREE.Mesh(project(dobrado([-w / 2 * K, w / 2 * K], (h - 32) * K, -32 * K, atras(GJ)), name), m.material); f.userData.tile = name; if (o.dy) f.position.y = o.dy; m.add(f); }
+        sobreposto(m); return m; }
       const w = o.w || .9, d = o.d || .9, dx = o.dx || 0, dz = o.dz || 0, yb = (o.yb || 0) * PX_Y, h = o.h || autoH(name, w, d, dx, dz) - yb;
       const g = new THREE.BoxGeometry(w, h, d); g.translate(dx, yb + h / 2, dz); project(g, name); if (o.dy) g.translate(0, o.dy, 0);   // o.dy: objeto SOBRE um móvel (TV na mesa): o desenho sobe junto com a caixa
       const m = put(new THREE.Mesh(g, matProprio(name, o)), i, j, 0, name); m.userData.h = h; OBJS.push([name, i, j]);
@@ -215,13 +260,32 @@ export function cena(x0, z0) {
       for (let k = 0; k < 2; k++) { const q = k * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
       const m = alfaLimpo(new THREE.MeshBasicMaterial({ map: t, alphaTest: .45, side: THREE.DoubleSide })); m.userData.tint = new THREE.Color(o.tint || '#ffffff'); m.color.copy(m.userData.tint); MATS.push(m);
+      // kit (21/12; portões MÓVEL DE SPRITE COM OBJETO A9 e CAIXA FORA DO JOGO V9): cada peça com geometria no jogo ganha a caixa 3D do jogo com o desenho
+      // composto projetado (o tampo na altura do tileGeometry: o que vai em cima apoia de verdade) e o desenho inteiro dobra para trás das caixas
+      const GJ = partes.map(([n, a, b]) => [n, a, b, geoJogo(n)]).filter(x => x[3]);
+      if (GJ.length) { const uvC = geo => { const P = geo.attributes.position, q = new THREE.Vector3(), U = new Float32Array(P.count * 2);
+          for (let k = 0; k < P.count; k++) { q.fromBufferAttribute(P, k); U[k * 2] = (ax + q.dot(RT) / K) / w; U[k * 2 + 1] = 1 - (ay - q.dot(UP) / K) / h; } geo.setAttribute('uv', new THREE.BufferAttribute(U, 2)); return geo; };
+        const b = Math.max(...GJ.map(([, a, bb, G]) => atras([G[0] + a, 0, G[2] + bb, G[3] + a, 0, G[5] + bb], di, dj)));
+        // a peça partes[0] é a âncora do objeto (o objeto fica no ladrilho dela, como o carga.mjs conta as peças); o resto vai deslocado
+        const a0 = partes[0][1], b0 = partes[0][2], gd = uvC(dobrado([-ax * K, (w - ax) * K].map(x => x - cx * K), (ay + cy) * K, (ay + cy - h) * K, b, new THREE.Vector3(di, 0, dj))).translate(-a0, 0, -b0);
+        const f = put(new THREE.Mesh(gd, m), i + a0, j + b0, 0, partes[0][0]); let topo = 0, tampo = 0;
+        GJ.forEach(([n, a, bb, G]) => { const cg = caixaJogo(G, x => x); cg.translate(a, 0, bb); uvC(cg); cg.translate(-a, 0, -bb);
+          const c = new THREE.Mesh(cg, m); c.position.set(a - a0, 0, bb - b0); Object.assign(c.userData, { tile: n, h: G[4], tampo: G[6] ?? G[4], caixaJogo: true }); f.add(c);
+          topo = Math.max(topo, G[4]); tampo = Math.max(tampo, G[6] ?? G[4]); });
+        Object.assign(f.userData, { h: topo, tampo, caixaJogo: true }); sobreposto(f); return f; }
       const f = put(new THREE.Mesh(g, m), i, j, 0, partes[0][0]); sobreposto(f); return f; },
     // peça de rua/fazenda em 3D (Jose, 16/12): modelo de pipeline/pz/moveis3d.py (família 'rua'), também na câmera livre; null = sem o modelo
     peca3d(name, i, j) { const g3 = m3dGrupo(name, {}); if (g3) { put(g3, i, j, 0, name); OBJS.push([name, i, j]); } return g3; },
     // cadeira/sofá onde o personagem SENTA: assento baixo (caixa até a altura do assento) + encosto fino atrás.
     // Assim quem está sentado fica na frente do encosto e em cima do assento (sem o encosto "passar na frente" do corpo).
     // encosto: 'N' (encosto ao norte; cadeira virada para o sul, ry 0) ou 'W' (encosto a oeste; virada para o leste, ry π/2)
-    assento(name, i, j, o = {}) { const g = new THREE.Group(), side = o.encosto || 'N', hs = o.hs || .5, H = autoH(name, .9, .9);
+    assento(name, i, j, o = {}) { const GJ = !o.semJogo && geoJogo(name);
+      if (GJ) {   // kit (21/12): assento e encosto dentro da caixa do jogo; altura do assento = tampo do jogo (Surface do tileGeometry)
+        const [x0, y0, z0, x1, y1, z1] = GJ, side = o.encosto || 'N', hs = Math.min(GJ[6] ?? o.hs ?? .5, y1), g = new THREE.Group(), m = matProprio(name, o), E = .14;
+        const seat = caixaJogo([x0, y0, z0, x1, Math.max(hs, y0 + .01), z1], x => project(x, name));
+        const back = caixaJogo(side === 'N' ? [x0, y0, z0, x1, y1, Math.min(z1, z0 + E)] : [x0, y0, z0, Math.min(x1, x0 + E), y1, z1], x => project(x, name));
+        g.add(new THREE.Mesh(seat, m), new THREE.Mesh(back, m)); g.children.forEach(c => { c.userData.tile = name; }); Object.assign(g.userData, { hs, h: y1, tampo: hs, caixaJogo: true }); sobreposto(g); return put(g, i, j, 0, name); }
+      const g = new THREE.Group(), side = o.encosto || 'N', hs = o.hs || .5, H = autoH(name, .9, .9);
       const seat = new THREE.BoxGeometry(o.w || .9, hs, o.d || .9); seat.translate(o.dx || 0, hs / 2, o.dz || 0); project(seat, name);   // w/d/dx/dz: peças de móvel de 2 ladrilhos (cama) encostam uma na outra, sem fresta
       const back = side === 'N' ? new THREE.BoxGeometry(o.w || .9, H, .14) : new THREE.BoxGeometry(.14, H, o.d || .9);   // 05/12 (Jose: poltrona sem a quina superior): o encosto tem o comprimento do assento (w/d); fixo em .9 cortava a quina do braço
       back.translate(side === 'W' ? -.38 : 0, H / 2, side === 'N' ? -.38 : 0); project(back, name);   // 07/12: estava depois do // da linha de cima (comentado): o encosto ficava no meio do ladrilho e sem o desenho

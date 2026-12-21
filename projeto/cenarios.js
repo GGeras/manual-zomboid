@@ -1,7 +1,7 @@
 // cenarios.js — lugares completos montados com os sprites ORIGINAIS do jogo (tiles.js).
 // Regra do canal (revisão 2026-11-20): lugar nunca vazio — rua com casas, árvores, grama e postes; casa com móveis e eletrodomésticos;
 // fazenda com cercados, feno e cocho. Cada função devolve { C (cena), pontos úteis }. Chame .show() na cena do episódio.
-import { THREE, PZ, S, prop, box, mat, U, W, H, cam, scene, light, hemi, sun, dust } from './engine.js';
+import { THREE, PZ, S, prop, box, mat, U, W, H, cam, scene, light, hemi, sun, dust, OLHO_Y } from './engine.js';
 import { iconeChao, noChao, pulinho } from './animacoes.js';
 import { cena, tileLuz, WALL_H, PX_Y, ehFP, alfaSh } from './tiles.js';
 export { tileLuz, WALL_H };
@@ -19,7 +19,7 @@ const PAR = { tora: [0, 1, 2, 9, 8].map(i => 'walls_logs_' + i), toras: [0, 1, 2
   bege: [36, 37, 38, 44, 45].map(i => 'walls_interior_house_01_' + i), azul: [64, 65, 66, 72, 73].map(i => 'walls_interior_house_01_' + i) };
 
 // ---------- coisas soltas / em cima de móveis (10/12, Jose): malhas do jogo, sempre assentadas (nunca afundadas no chão) ----------
-const OLHO = new THREE.Vector3(1, .82, 1).normalize();   // = DIR do engine (câmera ortográfica: andar nessa direção não muda a posição na tela)
+const OLHO = new THREE.Vector3(1, OLHO_Y, 1).normalize();   // = DIR do engine (câmera ortográfica: andar nessa direção não muda a posição na tela)
 // lotes de objetos do jogo (assets/pz/itens) carregados só quando a cena pede; o render espera (window.__TILES)
 const comLotes = (lotes, fn) => window.__TILES.push((async () => { try { for (const c of lotes) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default); fn(); } catch (e) { console.warn('cenarios lotes:', e); } })());
 // põe a malha CENTRADA em (x, z) com a base em y. deita: escolhe a posição mais baixa (arma/faca deitada). sobre: móvel (C.obj) em que está em
@@ -160,8 +160,13 @@ export function cochoCheio(C, i, j, agua = false, aoLongoDeX = true, d3 = false)
 }
 
 // porteira de ferro do jogo FECHADA, 2 ladrilhos com o mourão (fixtures_doors_fences_01): objeto.porteira_ferro no Sandbox (15/12). (i, j) = ladrilho noroeste
+// Kit do jogo (window.__JOGO, 21/12; portão PEÇA FALTANDO A16): a porteira de ferro do jogo é a Double Door de 4 peças (newtiledefinitions,
+// assets/tiles/moveis.js fixtures_doors_fences_01_120). Pelo jogo (IsoDoor.DoubleDoorWestClosedYOffset 0,−1,−2,−3: a folha W segue para o norte) e pelo desenho: W de norte a sul = 113 (mourão no norte), 112 (roda),
+// 121 (roda), 120 (folha para o norte); N de oeste a leste = 114 (mourão no oeste), 115, 122, 123. As 2 peças de antes eram meia porteira
+// (episódios publicados seguem assim)
 export function porteiraFerro(C, i, j, aoLongoDeX = true) {
   const F = n => 'fixtures_doors_fences_01_' + n;
+  if (window.__JOGO) return (aoLongoDeX ? [114, 115, 122, 123].map((n, k) => ['N', n, k, 0]) : [113, 112, 121, 120].map((n, k) => ['W', n, 0, k])).map(([l, n, di, dj]) => C.face(l, F(n), i + di, j + dj));
   return (aoLongoDeX ? [['N', 114, 0, 0], ['N', 115, 1, 0]] : [['W', 113, 0, 0], ['W', 112, 0, 1]]).map(([l, n, di, dj]) => C.face(l, F(n), i + di, j + dj));
 }
 
@@ -248,11 +253,13 @@ export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 
   // três cercados: A (vacas) à esquerda, B (ovelhas) à direita, C (galinhas) na frente à direita
   // revisão 04/12 (Jose: "adicione uma portinhola"): cada cercado tem a passagem voltada para a trilha do meio (A: leste, B: oeste, C: norte)
   // 10/12 (Jose: "porteira ocupa 2 espaços, fechada"): o vão tem 2 ladrilhos, com a porteira de metal do jogo FECHADA (a _124 de antes é a ABERTA)
-  const portao = o.producao ? { A: ['e-4', 'e-3'], B: ['w-4', 'w-3'], C: ['w2', 'w3'] } : { A: [], B: [], C: [] };   // revisão 07/12 (Jose: "a porta do cercado das galinhas deve ser aqui", ladrilho (1, 2)): C abre para a trilha, a oeste, em j 2
+  const portao = o.producao ? (window.__JOGO ? { A: ['e-5', 'e-4', 'e-3', 'e-2'], B: ['w-5', 'w-4', 'w-3', 'w-2'], C: ['w2', 'w3', 'w4', 'w5'] } : { A: ['e-4', 'e-3'], B: ['w-4', 'w-3'], C: ['w2', 'w3'] }) : { A: [], B: [], C: [] };   // kit (21/12): a porteira do jogo tem 4 ladrilhos   // revisão 07/12 (Jose: "a porta do cercado das galinhas deve ser aqui", ladrilho (1, 2)): C abre para a trilha, a oeste, em j 2
   cercado(C, -11, -3, -8, -1, { portao: portao.A }); cercado(C, 2, 10, -8, -1, { portao: portao.B }); cercado(C, 2, 8, 2, 7, { portao: portao.C });
   // porteira fechada de cada cercado: borda W = fixtures_doors_fences_01_113 (com o mourão) + _112 no ladrilho seguinte; { portaoMetal: false } = estacas de madeira
-  if (o.producao) { const mt = o.portaoMetal ?? true, folha = (i, j) => { if (mt) { C.parede('W', 'fixtures_doors_fences_01_113', i, j); C.parede('W', 'fixtures_doors_fences_01_112', i, j + 1); }
-      else [j, j + 1].forEach(k => C.parede('W', 'fencing_01_4', i, k, { tint: '#d9b886' })); };
+  if (o.producao) { const mt = o.portaoMetal ?? true, folha = (i, j) => { const j0 = j < 0 ? j - 1 : j;   // kit: as 4 peças do jogo (A e B: j −5…−2; C: j 2…5)
+      if (mt && window.__JOGO) { porteiraFerro(C, i, j0, false); return; }
+      if (mt) { C.parede('W', 'fixtures_doors_fences_01_113', i, j); C.parede('W', 'fixtures_doors_fences_01_112', i, j + 1); }
+      else (window.__JOGO ? [0, 1, 2, 3].map(k => j0 + k) : [j, j + 1]).forEach(k => C.parede('W', 'fencing_01_4', i, k, { tint: '#d9b886' })); };
     folha(-2, -4); folha(2, -4); folha(2, 2); }   // A (vão a leste), B e C (vão a oeste)
   // feno, cochos, sal, comedouros
   if (!o.producao) { [[-10, -7], [-9, -7], [-4, -7]].forEach(([i, j]) => C.obj('farm_01_8', i, j, { w: .8, d: .8 })); }
@@ -498,7 +505,7 @@ export function casaDentro(x0, z0, o = {}) {
 
 // ---------- câmera: põe o personagem numa faixa da tela (sy = fração da altura, 0 = topo) para os modais ficarem acima dele ----------
 // regra da revisão: modal nunca cobre o personagem/a animação → personagem na faixa de baixo (sy ≈ .74), modais na faixa de cima.
-const UPV = new THREE.Vector3(0, 1, 0).addScaledVector(new THREE.Vector3(1, .82, 1).normalize(), -.82 / Math.hypot(1, .82, 1)).normalize();
+const UPV = new THREE.Vector3(0, 1, 0).addScaledVector(OLHO, -OLHO.y).normalize();
 export function camOn(c, x, z, h, sy = .74, y = 1) { const k = (sy - .5) * h * .86; c.cam(x + UPV.x * k, z + UPV.z * k, h, y + UPV.y * k); }
 
 // ---------- andar de verdade: a animação do jogo é "no lugar" (o jogo move o corpo); aqui o corpo anda junto, sem patinar ----------
@@ -1279,7 +1286,7 @@ export function lago(x0, z0, o = {}) {
       tile(x, w, h, () => { const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, 'rgba(235,240,240,' + (.16 + R2(k + 7) * .2) + ')'); g.addColorStop(1, 'rgba(235,240,240,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 6.29); x.fill(); }); } });
   const bancos = [[-9, 10, .9, 14, 5.5, .26], [7, 10, -.6, 12, 5, .24], [-2, 4, .5, 14, 6, .22], [5, -3, -.45, 16, 6.5, .36], [-8, -6, .7, 16, 6.5, .34], [0, 14, -.3, 18, 7, .18]].map(([x0, y0, v, w, h, op], k) => { const t = nevTex.clone(); t.needsUpdate = true; t.repeat.set(1.2, .6); t.offset.set(k * .17, k * .23);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); m.renderOrder = 5; m.visible = false; m.userData = { x0, y0, v, op, k }; C.G.add(m); return m; });
-  const DIRC = new THREE.Vector3(1, .82, 1).normalize(), RGT = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), DIRC).normalize(), UPC = new THREE.Vector3().crossVectors(DIRC, RGT).normalize(), QC = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), DIRC);
+  const DIRC = OLHO.clone(), RGT = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), DIRC).normalize(), UPC = new THREE.Vector3().crossVectors(DIRC, RGT).normalize(), QC = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), DIRC);
   const bruma = [[.12, 1], [.45, -.7], [.9, .5], [1.5, -.4]].map(([y, v], k) => { const t = nevTex.clone(); t.needsUpdate = true; t.repeat.set(2.2 + k * .5, 1.1 + k * .2);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(0, y, -3); m.userData = { v, k }; m.visible = false; C.G.add(m); return m; });
   // ondulações (onde há peixe): anéis que abrem e somem, no ponto fixo da pescaria
@@ -1567,14 +1574,24 @@ export function luzAutomatica(o = {}) { if (o.luz !== false) luzAutoSoPoeira = f
 export function semAtravessar(raiz, rx, o = {}) { raiz.updateMatrixWorld(true); const B = [], mexeu = [], v = new THREE.Vector3(), bar = o.barreira || /fencing|fixtures_doors_fences|walls_/;
   raiz.traverse(m => { if (m.isMesh && bar.test(m.userData.tile || '')) { const b = new THREE.Box3().setFromObject(m), d = b.getSize(v);
     if (d.x < .1) { b.min.x -= .05; b.max.x += .05; } if (d.z < .1) { b.min.z -= .05; b.max.z += .05; } B.push(b); } });
-  const cruza = bb => B.find(b => b.intersectsBox(bb));
+  // kit (window.__JOGO, 21/12; portão ITEM ESCONDIDO NO MÓVEL): a caixa 3D do jogo de móvel que chega no chão (mesa, banco, bancada) também é barreira para
+  // o que está no chão (o tampo cobre o que fica embaixo); o que está em cima dela (no tampo) não conta
+  if (window.__JOGO) raiz.traverse(m => { if (!m.isMesh || !m.userData.caixaJogo || m.geometry?.type !== 'BoxGeometry') return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld); if (b.min.y < .1 && b.max.y > .2) { b.userData = { chao: b.max.y - .05 }; B.push(b); } });
+  const cruza = bb => B.find(b => b.intersectsBox(bb) && !(b.userData && bb.min.y > b.userData.chao));
   for (const g of [...raiz.children]) { const u = g.userData.uid; if (!u || !rx.test(u) || !g.visible) continue;
-    if (g.userData.tile && !g.userData.m3d) { const p = g.position; if (B.some(b => p.x > b.min.x - .35 && p.x < b.max.x + .35 && p.z > b.min.z - .35 && p.z < b.max.z + .35)) { g.visible = false; mexeu.push(u + ' (some)'); } continue; }
+    if (g.userData.tile && !g.userData.m3d) { const p = g.position; if (B.some(b => b.userData ? p.x > b.min.x && p.x < b.max.x && p.z > b.min.z && p.z < b.max.z : p.x > b.min.x - .35 && p.x < b.max.x + .35 && p.z > b.min.z - .35 && p.z < b.max.z + .35)) { g.visible = false; mexeu.push(u + ' (some)'); } continue; }
     let k = 0, bb = new THREE.Box3().setFromObject(g).expandByScalar(-.02), b;
     while ((b = cruza(bb)) && k++ < 3) { const dx = Math.min(bb.max.x - b.min.x, b.max.x - bb.min.x), dz = Math.min(bb.max.z - b.min.z, b.max.z - bb.min.z);
       if (dx < dz) g.position.x += (bb.getCenter(v).x < (b.min.x + b.max.x) / 2 ? -1 : 1) * (dx + .06); else g.position.z += (bb.getCenter(v).z < (b.min.z + b.max.z) / 2 ? -1 : 1) * (dz + .06);
       g.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(g).expandByScalar(-.02); }
     if (cruza(bb)) { g.visible = false; mexeu.push(u + ' (some)'); } else if (k) mexeu.push(u); }
+  // kit: o que está no chão e fica ATRÁS da caixa do móvel na câmera do jogo (o raio até a câmera cruza a caixa) some — o móvel o tapava
+  if (window.__JOGO) { const MV = B.filter(b => b.userData), R = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(1, OLHO_Y, 1).normalize());
+    if (MV.length) for (const g of raiz.children) { const u = g.userData.uid; if (!u || !rx.test(u) || !g.visible) continue; const bb = new THREE.Box3().setFromObject(g); if (bb.isEmpty() || bb.max.y > .5) continue;
+      const c = bb.getCenter(new THREE.Vector3()), h = bb.getSize(new THREE.Vector3()).multiplyScalar(.4);
+      const pts = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, e]) => new THREE.Vector3(c.x + a * h.x, bb.max.y, c.z + e * h.z));
+      if (pts.some(q => MV.some(b => !b.containsPoint(q) && R.origin.copy(q) && R.intersectsBox(b)))) { g.visible = false; mexeu.push(u + ' (atrás do móvel)'); } } }
   if (mexeu.length) console.warn('CERCA: fora da cerca', mexeu.join(', ')); return mexeu; }
 // sombras(g): o que é modelo com luz faz e recebe sombra; a mancha redonda falsa do pz.js sai
 export const sombras = g => g.traverse(m => { if (m.isMesh && m.geometry?.type === 'CircleGeometry' && m.material?.color?.getHex() === 0) { m.visible = false; return; }

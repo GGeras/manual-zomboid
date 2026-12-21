@@ -424,7 +424,17 @@ function avesso(g) { const P = g.attributes.position, N = g.attributes.normal; i
     a.fromBufferAttribute(P, i0); b.fromBufferAttribute(P, i1); c.fromBufferAttribute(P, i2); t.subVectors(c, b).cross(m.subVectors(a, b)); if (t.lengthSq() < 1e-12) continue;
     m.fromBufferAttribute(N, i0).add(c.fromBufferAttribute(N, i1)).add(a.fromBufferAttribute(N, i2)); total++; if (t.dot(m) < 0) contra++; }
   return total > 0 && contra > total / 2; }
-function geomEspelho(name) { if (GI[name]) return GI[name]; const g0 = geomSolta(name); if (!avesso(g0)) return (GI[name] = g0); const g = g0.clone(), I = g.index;
+// kit (window.__JOGO, 21/12; portão MALHA DO AVESSO L17): malha com triângulos MISTURADOS (o tufo de grama grasstuft: 24% contra a normal) vira
+// triângulo a triângulo pela normal gravada; triângulo com a normal deitada em relação à face (|cos| < 0,3: folha com normal para cima) fica como está
+function geomPorTriangulo(g0) { const P = g0.attributes.position, N = g0.attributes.normal; if (!N) return g0; const g = g0.clone();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), m = new THREE.Vector3(), t = new THREE.Vector3(), I = g.index ? g.index.array : null, n = I ? I.length : P.count; let vira = 0;
+  const troca = k => { if (I) { const x = I[k + 1]; I[k + 1] = I[k + 2]; I[k + 2] = x; } else for (const nm in g.attributes) { const at = g.attributes[nm], sz = at.itemSize, v = at.array; for (let q = 0; q < sz; q++) { const x = v[(k + 1) * sz + q]; v[(k + 1) * sz + q] = v[(k + 2) * sz + q]; v[(k + 2) * sz + q] = x; } } };
+  for (let k = 0; k + 2 < n; k += 3) { const i0 = I ? I[k] : k, i1 = I ? I[k + 1] : k + 1, i2 = I ? I[k + 2] : k + 2;
+    a.fromBufferAttribute(P, i0); b.fromBufferAttribute(P, i1); c.fromBufferAttribute(P, i2); t.subVectors(c, b).cross(m.subVectors(a, b)); if (t.lengthSq() < 1e-14) continue;
+    m.fromBufferAttribute(N, i0).add(c.fromBufferAttribute(N, i1)).add(a.fromBufferAttribute(N, i2)); if (m.lengthSq() < 1e-12) continue;
+    if (t.normalize().dot(m.normalize()) < -.3) { troca(k); vira++; } }
+  if (!vira) return g0; if (g.index) g.index.needsUpdate = true; else for (const nm in g.attributes) g.attributes[nm].needsUpdate = true; return g; }
+function geomEspelho(name) { if (GI[name]) return GI[name]; const g0 = geomSolta(name); if (window.__JOGO) return (GI[name] = geomPorTriangulo(g0)); if (!avesso(g0)) return (GI[name] = g0); const g = g0.clone(), I = g.index;
   if (I) { const a = I.array; for (let k = 0; k < a.length; k += 3) { const t = a[k + 1]; a[k + 1] = a[k + 2]; a[k + 2] = t; } I.needsUpdate = true; }
   else { const P = g.attributes; for (const nm in P) { const at = P[nm], n = at.itemSize, v = at.array; for (let k = 0; k < at.count; k += 3) for (let c = 0; c < n; c++) { const t = v[(k + 1) * n + c]; v[(k + 1) * n + c] = v[(k + 2) * n + c]; v[(k + 2) * n + c] = t; } at.needsUpdate = true; } }
   return (GI[name] = g); }

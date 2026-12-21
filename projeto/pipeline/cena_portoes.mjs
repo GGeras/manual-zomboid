@@ -14,7 +14,7 @@
 //   LUGAR VAZIO (D2)                  quadro do meio: ≥ 3 elementos do lugar (catálogo) ≥ 50% visíveis, fora o personagem, o bicho da ação e o alvo
 //   ITEM CITADO SEM IMAGEM (D6)       quadro do meio: cada objeto da ficha (tomadas.json) ≥ 50% visível (caixa no quadro × raios livres)
 //   ITEM ESCONDIDO NO MÓVEL (K4)      item dentro/em cima de móvel de sprite: ≥ 80% dos raios livres do desenho do móvel
-//   MÓVEL DE SPRITE COM OBJETO (A9)   item apoiado no tampo de móvel de sprite (sem m3d) ou marcado sobreSprite
+//   MÓVEL DE SPRITE COM OBJETO (A9)   item apoiado no tampo de móvel de sprite (sem m3d nem a caixa 3D do jogo, userData.caixaJogo) ou marcado sobreSprite
 //   OBJETO DENTRO DE OBJETO (O12)     malha de um dentro da do outro > 2 cm (caixa orientada filtra, a paridade do raio mede); parede pela caixa; salvo `dentro`
 //   NA ÁGUA (O13)                     pé, objeto pousado ou móvel sobre ladrilho de água (o ponto e ± 0,1 m em água); boia e item na mão ficam fora
 //   OBJETO SE MOVEU (O2)              xz de objeto solto anda > 5 cm na tomada sem mão a ≤ 10 cm, sem `anima` declarado
@@ -318,7 +318,8 @@ const INI = await page.evaluate(async ({ TOM }) => {
     G('MÓVEL DE SPRITE', () => { for (const x of itens) { const c = x.bb.getCenter(V());
       if (flag(x.o, 'sobreSprite')) { add(`MÓVEL DE SPRITE COM OBJETO: ${x.n} apoiado em móvel de sprite (sobreSprite; use o móvel 3D, m3d)`); continue; }
       for (const m of moveis) { const den = c.x > m.bb.min.x + .03 && c.x < m.bb.max.x - .03 && c.z > m.bb.min.z + .03 && c.z < m.bb.max.z - .03; if (!den) continue;
-        if (m.top > .15 && Math.abs(x.bb.min.y - m.top) < .04) add(`MÓVEL DE SPRITE COM OBJETO: ${x.n} no tampo de ${m.n} (móvel de sprite; use o 3D, m3d)`);
+        // caixa 3D do jogo (tiles.js, kit: tileGeometry com o tampo do jogo, userData.caixaJogo) apoia de verdade: não é móvel de sprite (21/12)
+        if (m.top > .15 && Math.abs(x.bb.min.y - m.top) < .04 && !flag(m.o, 'caixaJogo')) add(`MÓVEL DE SPRITE COM OBJETO: ${x.n} no tampo de ${m.n} (móvel de sprite; use o 3D, m3d)`);
         if (x.bb.min.y > m.bb.min.y - .05 && x.bb.min.y < m.top + .05) { let l = 0, n = 0; for (const p of cinco(x.bb)) { const r = tiro(p, y => sub(y, x.o)); if (r && r.fora) continue; n++; if (!(r && r.h && (r.h.object === m.o || r.h.object.parent === m.o))) l++; }
           if (n && l / n < .8) add(`ITEM ESCONDIDO NO MÓVEL: ${x.n} ${Math.round(l / n * 100)}% visível em ${m.n} (mín 80%)`, l / n); } } } });
 

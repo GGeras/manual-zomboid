@@ -179,9 +179,14 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   if (cena.encaixe) bordasDoChao(C, cena);
 
   const cercas = new Map();   // vértice -> { e, s (trecho que sai para leste/sul), o, n (que chega de oeste/norte), poste }
+  // kit (window.__JOGO, 21/12): a porteira de ferro do jogo tem 4 ladrilhos (cenarios.js porteiraFerro); a cerca do mapa sai de baixo dela
+  const soPorteira = new Set();
+  if (window.__JOGO && !take) for (const { o, c } of usaveis) if (c.como === 'codigo' && c.peca === 'porteira_ferro') { const r = (o.rot % 4 + 4) % 4, bx = o.x + (r === 1), bz = o.z + (r === 2);
+    for (let k = 0; k < 4; k++) soPorteira.add(r % 2 === 0 ? [bx + k, bz, 'n', o.andar].join() : [bx, bz + k, 'o', o.andar].join()); }
   for (const p of cena.paredes) {
     const def = PAREDES[p.tex];
     if (!def) { faltando.push('parede ' + p.tex); continue; }
+    if (def.cerca && soPorteira.has([p.x, p.z, p.lado, p.andar].join())) continue;
     if (def.cerca) {   // cerca do jogo (15/12): vazada; a quina e a ponta ganham o mourão depois
       C.face(p.lado === 'o' ? 'W' : 'N', p.lado === 'o' ? def.w : def.n, p.x, p.z, { y: p.andar * TL.WALL_H });
       const marca = (vx, vz, lado) => { const q = [vx, vz, p.andar].join(); if (!cercas.has(q)) cercas.set(q, { x: vx, z: vz, y: p.andar * TL.WALL_H, poste: def.poste, sempre: def.posteSempre }); cercas.get(q)[lado] = 1; };
@@ -255,6 +260,15 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     } else faltando.push(o.item);
   }
 
+  // kit (window.__JOGO, 21/12): item solto em cima de móvel de sprite fica no tampo do jogo (tileGeometry Surface; tiles.js caixa do jogo), não na
+  // altura guardada na Sandbox (que era a da caixa antiga). Só o que está a até 30 cm do tampo, dentro da caixa do móvel
+  if (window.__JOGO && !take) { C.G.updateMatrixWorld(true); const caixas = [], bb = new THREE.Box3();
+    C.G.traverse(m => { if (m.isMesh && m.userData.caixaJogo && m.geometry && m.geometry.type === 'BoxGeometry') { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+      const b = bb.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); let t = m.userData.tampo, rz = m; for (let q = m.parent; q && t == null; q = q.parent) t = q.userData.tampo;
+      while (rz.parent && rz.parent !== C.G) rz = rz.parent; if (t != null) caixas.push({ x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z, y: rz.position.y + t }); } });
+    for (const { o, c } of usaveis) { if (c.como !== 'malha' || !(o.y > .05)) continue; const ob = C.G.children.find(x => x.userData.uid === o.uid); if (!ob) continue;
+      const p = ob.getWorldPosition(new THREE.Vector3()), k = caixas.filter(q => p.x > q.x0 && p.x < q.x1 && p.z > q.z0 && p.z < q.z1 && Math.abs(ob.position.y - q.y) < .3).sort((a, b) => b.y - a.y)[0];
+      if (k) ob.position.y = k.y; } }
   await Promise.all(window.__TILES || []);
   C.show();
   // clima: o mesmo código dos episódios (chuva de sets.js; neve, neblina e calor de cenarios.js), em volta do que a câmera olha

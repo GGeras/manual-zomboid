@@ -75,6 +75,10 @@ const r = await p.evaluate(async ([TG, LJ, MASC]) => {
 
   // raiz de um sprite do cenário: sobe enquanto o pai tem o mesmo userData.tile (caixa + desenho inteiro; assento + encosto)
   const raizTile = o => { const n = o.userData.tile; let q = o; while (q.parent && q.parent.userData && q.parent.userData.tile === n) q = q.parent; return q; };
+  // lugar da raiz no objeto de cima (21/12): a peça de móvel junto com a caixa do jogo (tiles.js, kit) é filha do desenho composto; conta no
+  // mesmo pai e na mesma conta de ladrilhos das peças soltas (sem isso, cada caixa filha achava falta das outras peças)
+  const lugar = rz => { let t = rz; while (t.parent && t.parent.userData && t.parent.userData.tile) t = t.parent; const pr = t.parent; if (!pr) return null;
+    if (t === rz) return { pr, x: rz.position.x / UN, z: rz.position.z / UN }; pr.updateMatrixWorld(true); const v = pr.worldToLocal(rz.getWorldPosition(new T3.Vector3())); return { pr, x: v.x / UN, z: v.z / UN }; };
   const RAIZES = new Map(); objs.forEach(v => { const n = v.o.userData && v.o.userData.tile; if (!n || !META[n] || v.o.isInstancedMesh) return; const rz = raizTile(v.o); if (!RAIZES.has(rz.uuid)) RAIZES.set(rz.uuid, { rz, n, v }); });
 
   // ---------- SPRITE CORTADO (A16)
@@ -114,16 +118,19 @@ const r = await p.evaluate(async ([TG, LJ, MASC]) => {
 
   // ---------- PEÇA FALTANDO (A16): peças do objeto de 2+ ladrilhos do jogo (moveis.js d[dir] = [[sprite, x, y]])
   if (tiles && tiles.movelDe) { const POS = [], ch = [];
-    RAIZES.forEach(({ rz, n }) => { const pr = rz.parent; if (!pr) return; POS.push({ n, pr: pr.uuid, x: rz.position.x / UN, z: rz.position.z / UN }); });
+    RAIZES.forEach(({ rz, n }) => { const L0 = lugar(rz); if (!L0) return; POS.push({ n, pr: L0.pr.uuid, x: L0.x, z: L0.z }); });
     // móvel junto (desenho composto): as peças vêm da chave da textura composta (window.__TILE_NAMES) "nome,di,dj+nome,di,dj"
     const COMP = (window.__TILE_NAMES ? window.__TILE_NAMES() : []).filter(k => k.includes('+') || /,-?\d/.test(k)).map(k => k.split('+').map(s => { const [nm, di, dj] = s.split(','); return [nm, +di, +dj]; }));
     RAIZES.forEach(({ rz, n }) => { const m = rz.material && rz.material.map; if (!m || !m.userData || m.userData.ax == null || !rz.parent) return;
       COMP.filter(c => c[0][0] === n).forEach(c => c.slice(1).forEach(([nm, di, dj]) => POS.push({ n: nm, pr: rz.parent.uuid, x: rz.position.x / UN + di - c[0][1], z: rz.position.z / UN + dj - c[0][2] }))); });
-    RAIZES.forEach(({ rz, n, v }) => { const md = tiles.movelDe(n); if (!md || !md.obj || !md.obj.d) return; const L = [].concat(md.obj.d[md.dir] || []).filter(Array.isArray); if (L.length < 2) return;
-      const eu = L.find(x => x[0] === n); if (!eu || !rz.parent) return; NC.multi++; const x0 = rz.position.x / UN, z0 = rz.position.z / UN;
+    // porta dupla virada para W: no jogo as folhas vão para o NORTE (IsoDoor.DoubleDoorWestClosedYOffset = 0, −1, −2, −3), ao contrário do SpriteGridPos
+    // do moveis.js (y 0..3) — sem inverter, a porteira montada como no jogo (fixtures_doors_fences_01_113 no norte) dava PEÇA FALTANDO falsa
+    RAIZES.forEach(({ rz, n, v }) => { const md = tiles.movelDe(n); if (!md || !md.obj || !md.obj.d) return; let L = [].concat(md.obj.d[md.dir] || []).filter(Array.isArray); if (L.length < 2) return;
+      if (md.obj.duplo && md.dir === 'W') L = L.map(([nm, a, b]) => [nm, a, -b]);
+      const eu = L.find(x => x[0] === n), L0 = lugar(rz); if (!eu || !L0) return; NC.multi++; const x0 = L0.x, z0 = L0.z, PR = L0.pr.uuid;
       // peça presente a até (nº de peças) ladrilhos do lugar esperado conta como presente (a ordem das folhas não é conferida aqui; só a falta)
-      const falta = L.filter(x => x[0] !== n && !POS.some(q => q.pr === rz.parent.uuid && q.n === x[0] && Math.hypot(q.x - (x0 + x[1] - eu[1]), q.z - (z0 + x[2] - eu[2])) <= L.length));
-      const chave = L.map(x => x[0]).sort().join('+'); if (!falta.length || ch.some(c => c.k === chave && c.pr === rz.parent.uuid && Math.hypot(c.x - x0, c.z - z0) <= L.length)) return; ch.push({ k: chave, pr: rz.parent.uuid, x: x0, z: z0 });   // o mesmo objeto visto por outra peça
+      const falta = L.filter(x => x[0] !== n && !POS.some(q => q.pr === PR && q.n === x[0] && Math.hypot(q.x - (x0 + x[1] - eu[1]), q.z - (z0 + x[2] - eu[2])) <= L.length));
+      const chave = L.map(x => x[0]).sort().join('+'); if (!falta.length || ch.some(c => c.k === chave && c.pr === PR && Math.hypot(c.x - x0, c.z - z0) <= L.length)) return; ch.push({ k: chave, pr: PR, x: x0, z: z0 });   // o mesmo objeto visto por outra peça
       add(v, `PEÇA FALTANDO: ${md.obj.pt || md.obj.n || md.chave} (${n}) sem ${falta.map(x => `${x[0]} (${f2(x0 + x[1] - eu[1])}; ${f2(z0 + x[2] - eu[2])})`).join(', ')} — ${L.length} peças no jogo (C.junto com todas)`); }); }
   else INFO.push('INFO: tiles.js sem movelDe: PEÇA FALTANDO pulado');
 
@@ -131,7 +138,8 @@ const r = await p.evaluate(async ([TG, LJ, MASC]) => {
   if (TG) { const TOL = .02, ja = new Set(), bx = new T3.Box3(), nG = new Map();
     const caixaLocal = (rz, so) => { const inv = new T3.Matrix4().copy(rz.parent.matrixWorld).invert(), B = new T3.Box3(), mm = new T3.Matrix4();
       so.forEach(o => { if (!o.geometry) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); mm.multiplyMatrices(inv, o.matrixWorld); bx.copy(o.geometry.boundingBox).applyMatrix4(mm); B.union(bx); });
-      if (B.isEmpty()) return null; return [B.min.x / UN - rz.position.x / UN, B.min.y / UN, B.min.z / UN - rz.position.z / UN, B.max.x / UN - rz.position.x / UN, B.max.y / UN, B.max.z / UN - rz.position.z / UN]; };
+      // y a partir da base do próprio objeto (21/12): móvel posto em cima de outro (TV no rack, o.y da Sandbox) não soma a altura do apoio ao topo
+      if (B.isEmpty()) return null; const y0 = rz.position.y / UN; return [B.min.x / UN - rz.position.x / UN, B.min.y / UN - y0, B.min.z / UN - rz.position.z / UN, B.max.x / UN - rz.position.x / UN, B.max.y / UN - y0, B.max.z / UN - rz.position.z / UN]; };
     RAIZES.forEach(({ rz, n, v }) => { if (/^(e_|f_|d_|vegetation_|floors_|blends_)/.test(n)) return; const G = TG[n]; if (!G || !rz.parent) { if (!G && !/^(floors_|blends_|e_|f_|d_|vegetation_)/.test(n)) nG.set(n, (nG.get(n) || 0) + 1); return; }
       rz.updateMatrixWorld(true); const parede = /^(walls_|fencing_|fixtures_doors_fences|fixtures_windows|carpentry_02|walls_)/.test(n) || (rz.geometry && rz.geometry.type === 'PlaneGeometry');
       let so = []; if (rz.isGroup && rz.geometry && rz.geometry.isBufferGeometry) so = [rz];   // móvel 3D: a caixa do modelo (tiles.js m3dGrupo)
