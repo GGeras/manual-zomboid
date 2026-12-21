@@ -265,8 +265,15 @@ const GRADE_C = W(GRADE.x, GRADE.z, .1);
 const ORDEM = []; for (let r = NR - 1; r >= 0; r--) for (let c = NC - 1; c >= 0; c--) ORDEM.push(naGrade(GRADE, c, r));
 MAPA.C.G.children.forEach(o => { if (!/^r23/.test(o.userData.uid || '')) return; const q = noMapa(o.getWorldPosition(new THREE.Vector3()));
   if (ORDEM.some(p => Math.hypot(p.x - q.x, p.z - q.z) < .9)) { o.visible = false; o.userData.fora = true; } });   // o que estava embaixo ou junto de um peixe da grade (a pinha lia como peixe da fileira)
-const fila = (n, y = .012) => FILA.forEach((o, k) => { o.visible = k < n && k < ORDEM.length; if (!o.visible) return; const p = W(ORDEM[k].x, ORDEM[k].z); o.position.set(p.x, y, p.z);
-  if (o.userData.ryFila == null) { atravessa(o); o.userData.ryFila = o.rotation.y; } o.rotation.y = o.userData.ryFila + ((k % 3) - 1) * .06; });
+// n = quantos (com fração); R = em quantos "peixes" cada um entra/sai; fica = os primeiros que não mudam; todos = os que ainda não entraram
+// já estão no lugar, transparentes. 21/12 (portão PISCA na T7: o peixe surgia inteiro de um quadro para o outro): cada peixe entra e sai
+// em fusão (opacidade 0 → 1, material próprio), escalonado, sempre no tamanho do jogo (FILEIRA ILEGÍVEL: cada peça ≥ 70 px); a sombra só
+// com o peixe já meio à vista
+const fila = (n, R = 1, fica = 0, todos = false, y = .012) => FILA.forEach((o, k) => { const a = k < fica ? 1 : sm(clamp((n - k) / R)); o.visible = (a > .002 || todos) && k < ORDEM.length; if (!o.visible) return;
+  const p = W(ORDEM[k].x, ORDEM[k].z); o.position.set(p.x, y, p.z);
+  if (o.userData.ryFila == null) { atravessa(o); o.userData.ryFila = o.rotation.y; o.traverse(m => { if (!m.isMesh) return; const cl = x => { const c = x.clone(); c.transparent = true; c.depthWrite = true; c.needsUpdate = true; return c; }; m.material = Array.isArray(m.material) ? m.material.map(cl) : cl(m.material); }); }
+  o.rotation.y = o.userData.ryFila + ((k % 3) - 1) * .06;
+  o.traverse(m => { if (!m.isMesh) return; m.castShadow = a > .5; (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => { x.opacity = a; }); }); });
 const NFILA = NC * NR, NBONUS = NFILA / 4, FRENTE_C = (() => { const m = ORDEM.slice(0, NBONUS).reduce((a, p) => ({ x: a.x + p.x / NBONUS, z: a.z + p.z / NBONUS }), { x: 0, z: 0 }); return W(m.x, m.z); })();
 // voo: chaves [quadro, ponto, altura]; zoom em escala. O enquadramento (título/modais/borda) é do kit
 const voo = (c, lf, ch) => { let k = 0; while (k < ch.length - 2 && lf >= ch[k + 1][0]) k++; const [t0, a, h0] = ch[k], [t1, b, h1] = ch[Math.min(k + 1, ch.length - 1)], t = sm((lf - t0) / Math.max(1, t1 - t0));
@@ -301,6 +308,9 @@ const boiaNaVara = () => { if (!VARA_CHAO || !BOIA) return; VARA_CHAO.updateWorl
   BOIA.position.set(ex ? (s > 0 ? _b.max.x : _b.min.x) + s * .05 : c.x + .07, .03, ex ? c.z + .07 : (s > 0 ? _b.max.z : _b.min.z) + s * .05);
   BOIA.rotation.set(0, 0, Math.PI / 2); BOIA.visible = true; };
 
+// T7 → T8 (mesmo lugar): o peso do olhar para a grade no fim da T7 é o do começo da T8 (21/12: a T8 começava em 0,5 com a T7 em 0,85 e o
+// rosto pulava 16° no corte)
+const OLHA7 = l => { const tl = 40, td = palavra(7, 'dezenas'); return Math.max(.5 * sm((l - tl - 50) / 14), .85 * sm((l - td + 10) / 10) * sm((td + 56 - l) / 12)); };
 const TOMADAS = [
   // T0 gancho — alto: o lago e o píer → desce até ele; a boia afunda, ele fisga (s_fishingstrike, 1ª metade) e tira o peixe (s_fishpickup):
   // a vara fica na direita, o robalo entra na esquerda no quadro do contato, saindo da água no ponto da mão, e vai para o peito de perfil (mostra)
@@ -314,7 +324,7 @@ const TOMADAS = [
     voo(c, lf, [[0, PIER_G, 22], [30, PIER_G, 22], [125, MEIO(.48), AB], [len, MEIO(.15), ME]]); },   // fecha no médio ao tirar o peixe (revisores: pequeno)
   // T1 dois por centímetro — perto: a vara deitada no píer; ele mostra o robalo de perfil no peito e olha o peixe; a seta entra no peixe
   (lf, f, len, c) => { hora(18.25, 18.31); if (PEIXE_PIER) PEIXE_PIER.visible = false; if (VARA_CHAO) VARA_CHAO.visible = true; boiaNaVara();
-    seq(lf, f, PE1, RY_MOSTRA, [[0, 's_idle']]); maos({ L: BASS }); mostra({ mao: 'L', peso: 1 }); quem(malhaDaMao('L'));
+    seq(lf, f, PE1, RY_MOSTRA, [[0, 's_idle']], { novo: true }); maos({ L: BASS }); mostra({ mao: 'L', peso: 1 }); quem(malhaDaMao('L'));
     // olha o peixe de leve (rosto ≤ 50° da câmera nos gestos da fala); a seta em cima do peixe (projetada com a pose final)
     const ts = palavra(1, 'Pesca') - 4; expr({ olha: OLHA_PEIXE, peso: .4 * sm((lf - 6) / 14) });
     if (lf >= ts) SETAS.push([seta, () => sobre(malhaDaMao('L')), lf - ts]);
@@ -365,9 +375,9 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(22.04, 22.08); const tl = 40, tu = cabe(palavra(7, 'dezenas') - 4, 's_emoteundecided', len);
     seq(lf, f, CAMP, RYC, [[0, 's_idle'], [tl, 'Loot:low', { q0: 0, vel: 1, alvo: BOCA, mao: 'R', mis: 20 }], [tl + 40, 's_idle', { mis: 20 }], [Math.max(tl + 62, tu), 's_emoteundecided']]);
     maos({ R: BASS }, [{ q: tl + 19, mao: 'R', larga: BASS }]);
-    fila(Math.min(NFILA, Math.floor(clamp((lf - 4) / (len * .7)) * NFILA))); quem(...FILA.filter(o => o.visible));
+    fila(clamp((lf - 4) / (len * .7)) * (NFILA + 1), 1, 0, true); quem(...FILA.filter((o, k) => o.visible && k < clamp((lf - 4) / (len * .7)) * (NFILA + 1)));
     // a cabeça vai para a grade: de leve desde que ela começa a crescer, inteira em "dezenas" (suspiro do kit)
-    { const td = palavra(7, 'dezenas'); expr({ olha: GRADE_C, peso: Math.max(.5 * sm((lf - tl - 50) / 14), .85 * sm((lf - td + 10) / 10) * sm((td + 56 - lf) / 12)) }); }
+    expr({ olha: GRADE_C, peso: OLHA7(lf) });
     const C7 = mid(CAMP, GRADE_C, .5);
     voo(c, lf, [[0, mid(CAMP, GRADE_C, .3), ME], [Math.round(len * .55), C7, ME], [len, C7, ME]]); },   // médio: ele e as fileiras inteiras (do fechado da T6)
   // T8 quatro vezes — tira o robalo do cesto (s_lootlow: a direita pega no contato), levanta e faz joinha (s_thumbsup, esquerda) em "quatro";
@@ -375,10 +385,10 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(22.09, 22.12); const tl = 40, tj = cabe(palavra(8, 'quatro') - 8, 's_thumbsup', len, 1);
     seq(lf, f, CAMP, RYC, [[0, 's_idle'], [tl, 'Loot:low', { q0: 0, vel: 1, alvo: BOCA, mao: 'R', mis: 20 }], [tl + 38, 's_idle', { mis: 20 }], [Math.max(tl + 60, tj), 's_thumbsup', { vel: 1 }]]);
     maos({}, [{ q: tl + 19, mao: 'R', pega: BASS }]); if (lf > tl + 34) mostra({ mao: 'R', peso: sm((lf - tl - 34) / 12) });   // o robalo de perfil no peito (flanco para a câmera)
-    expr({ olha: GRADE_C, peso: .5 * sm((30 - lf) / 20) });   // continua olhando as fileiras do fim da T7 (rosto sem salto no corte)
+    expr({ olha: GRADE_C, peso: OLHA7(dur(7) - 1) * sm((30 - lf) / 20) });   // continua olhando as fileiras do fim da T7, com o mesmo peso (rosto sem salto no corte)
     // o som de nível do jogo (UI) no "quatro"; o kit corta no corte da tomada, com fade
     som('levelup', { q: palavra(8, 'quatro'), causa: 'S', motivo: 'o XP dele sobe: "quatro vezes"', db: -18 });
-    fila(Math.max(NBONUS, NFILA - Math.floor(clamp((lf - 12) / 30) * (NFILA - NBONUS)))); quem(...FILA.slice(0, NBONUS)); if (lf > tl + 19) quem(malhaDaMao('R'));   // o quadro é dele, do peixe e dos 4 que sobram
+    fila(NFILA + 3 - clamp((lf - 12) / 34) * (NFILA + 3 - NBONUS), 3, NBONUS); quem(...FILA.slice(0, NBONUS)); if (lf > tl + 19) quem(malhaDaMao('R'));   // o quadro é dele, do peixe e dos 4 que sobram
     voo(c, lf, [[0, mid(CAMP, GRADE_C, .5), AB * .9], [tl + 50, mid(CAMP, GRADE_C, .5), AB * .9], [len, mid(CAMP, FRENTE_C, .5), AB * .9]]); },   // aberto (do médio da T7): ele, o peixe e os 4 que sobram acima da modal (no fechado ficavam sob a modal; T6 fecha no rosto)
   // T9 regra prática — volta ao píer à noite: lança longe da beira (o mesmo arremesso da T3); lampião aceso nas tábuas (kit)
   (lf, f, len, c) => { hora(22.14, 22.17); const tl = palavra(9, 'lance') - 22, segs = [[0, 'Fishing:idle'], [tl, 'Fishing:cast', { q0: 0 }], [tl + nq('s_fishingcast') / .8 - 8, 'Fishing:idle']];

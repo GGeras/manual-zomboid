@@ -9,12 +9,13 @@
 // API (todas as funções valem dentro da tomada que rodar() está executando):
 //   rodar(TOMADAS, { antes(f, k), depois(f, k) })       ep3d.run + kit (zera o quadro, roda a tomada, enquadra, luz, plantas, mãos, publica)
 //   palavra(i, 'texto')                                 quadro LOCAL da tomada i em que a voz chega à palavra (PAL da voz; a mesma regra do cfg)
-//   cabe(t, clip, len, vel = .8)                        quadro de início para o gesto terminar ≥ 3 quadros antes do corte
+//   cabe(t, clip, len, vel = .8)                        quadro de início para o gesto terminar ≥ 3 quadros antes do corte (a volta ao laço fecha antes do corte: seq)
 //   prepara(...acoes|clipes)                            carrega os clipes das ações (acao-clipe.json) antes de posar
 //   faz(acao, { alvo })                                 { clip, clipes, prop1, prop2, som } da ação do jogo (variante Low/Mid/High pela altura do alvo)
 //   encosta(clip, alvo, { ry, lados, mao, livre, ry0 }) { p, ry, alvo }: posição/giro para a mão de contato (contato.json) cair no alvo (±20 cm de altura: o IK fecha)
 //   maoEm(clip, p, ry, mao)                             ponto do mundo em que a mão de contato fica (raiz em p, giro ry) — alvo natural
-//   seq(lf, f, p, ry, [[t0, 'clip'|'Acao:x', { vel, loop, q0, ate, acao, alvo, mao, volta, mis }], ...], { de, misDe })
+//   seq(lf, f, p, ry, [[t0, 'clip'|'Acao:x', { vel, loop, q0, ate, acao, alvo, mao, volta, mis }], ...], { de, misDe, novo })
+//                                                       novo: começa no p da tomada, sem herdar o fim da anterior (deslocamento declarado no entra_de)
 //                                                       toda troca por mistura de 8 quadros; emote vira o rosto para a câmera (±45°)
 //   ele(p, ry, clip, q, { loop, mix, up, acao })        pose crua (só para o que seq() não cobre); recusa clipe fora da ação declarada
 //   maos({ R: item|null, L: item|null }, [ { q, mao, pega|larga, onde } ])   item de cada mão (malha de mão do jogo), por evento
@@ -362,7 +363,9 @@ const reacoesDe = k => { if (REAC_T[k]) return REAC_T[k]; const txt = ((window.T
   for (const [tipo, re] of EXPRESSOES) { const m = txt.match(re); if (!m) continue; let t; try { t = palavra(k, m[0]); } catch (e) { continue; } out.push({ tipo, t }); }
   (DECT(k).reacoes || []).forEach(x => { if (x && x.tipo && x.palavra) { try { out.push({ tipo: x.tipo, t: palavra(k, x.palavra) }); } catch (e) { kit('reação sem a palavra na fala', x.palavra, 'T' + k); } } });
   return REAC_T[k] = out; };
-const reacaoEm = (T, lf) => { let best = null; for (const x of reacoesDe(T.T)) { const u = lf - x.t, w = sm((u + 4) / 10) * sm((54 - u) / 14); if (w > 0 && (!best || w > best.w)) best = { tipo: x.tipo, u, w }; } return best; };
+// a postura da reação desfaz até 2 quadros antes do corte (21/12, EP60 T7→T8: a cabeça baixa do "dezenas" ia até o corte e a T8, no mesmo
+// lugar, começava de cabeça erguida: rosto 16°)
+const reacaoEm = (T, lf) => { let best = null; for (const x of reacoesDe(T.T)) { const u = lf - x.t, w = sm((u + 4) / 10) * sm((54 - u) / 14) * sm((T.len - 2 - lf) / 10); if (w > 0 && (!best || w > best.w)) best = { tipo: x.tipo, u, w }; } return best; };
 const reacaoPose = h => { const R = Q && Q._reacao; if (!R || R.w <= 0) return; const B = h.pz.bones, fw = h.g.getWorldDirection(new THREE.Vector3()); _ax2.crossVectors(UPW, fw).normalize();
   const lado = _ax2.clone(), w = R.w, dg = Math.PI / 180, pit = (n, a) => { if (B[n]) gira(B[n], _qx.setFromAxisAngle(lado, a)); }, yaw = (n, a) => { if (B[n]) gira(B[n], _qx.setFromAxisAngle(UPW, a)); };
   // pitch positivo em torno de (cima × frente) abaixa a cabeça
@@ -423,13 +426,16 @@ const olharAuto = (L, lf, s, T) => { const fim = j => L[j + 1] ? L[j + 1].t0 : 1
 //   loop sem q0: anda pelo quadro global (o idle continua do mesmo ponto entre tomadas); sem loop: q0 + (lf − t0)·vel, preso no último quadro
 //   emote (s_emote*, s_thumbs*): o corpo gira até ±45° de CAMV (rosto de frente, P13) e volta ao `volta` (padrão: o clipe em laço anterior ou s_idle)
 //   alvo: o kit fecha a mão de contato no alvo com IK na janela do clipe (contato.json); __tomada.alvo/contato para o portão
-export function seq(lf, f, p, ry, segs, o = {}) { const T = ctxT();
+export function seq(lf, f, p, ry, segs, o = {}) { const T = ctxT(); if (o.novo) T._novo = true;
   let R = segs.map(([t0, nome, op = {}]) => { let clip = nome, acao = op.acao ?? null; if (ACAO && ACAO[nome]) { const r = faz(nome, op); clip = r.clip; acao = nome; }
     return { t0, clip, acao, op, loop: op.loop ?? /idle|walk|sit/.test(clip) }; });
   R = passagens(R); if (!o.semGesto && !DECT(T.T).costas) R = gestosDeFala(R, T);
   // emote volta sozinho para o laço anterior quando o clipe acaba
   const L = []; R.forEach((s, i) => { L.push(s); if (EMOTE.test(s.clip) && !s.op.fica) { const n = PZ.clipLen(s.clip) * (s.op.ate || 1) / (s.op.vel || .8), fim = s.t0 + n - 6;
-    const prox = R[i + 1] ? R[i + 1].t0 : 1e9; if (fim < prox) { const base = [...R.slice(0, i)].reverse().find(x => x.loop); L.push({ t0: fim, clip: s.op.volta || (base ? base.clip : 's_idle'), acao: base ? base.acao : null, op: base ? base.op : {}, loop: true, volta: true }); } } });
+    // a mistura da volta (12 quadros) fecha 2 quadros antes do corte: a tomada seguinte no mesmo lugar começa do laço puro, como esta acaba
+    // (21/12, EP60 T7→T8: o corte caía no meio da volta do s_emoteundecided e o rosto pulava 16°)
+    const prox = R[i + 1] ? R[i + 1].t0 : 1e9; if (fim < prox) { const base = [...R.slice(0, i)].reverse().find(x => x.loop), op = { ...(base ? base.op : {}) }, mv = Math.min(prox, T.len) - 2 - fim;
+      if (mv < (op.mis || 12)) op.mis = Math.max(4, Math.floor(mv)); L.push({ t0: fim, clip: s.op.volta || (base ? base.clip : 's_idle'), acao: base ? base.acao : null, op, loop: true, volta: true }); } } });
   let i = 0; while (i + 1 < L.length && lf >= L[i + 1].t0) i++;
   const qDe = s => { const v = s.op.vel ?? (s.loop ? .6 : .8), n = PZ.clipLen(s.clip); if (s.loop) return s.op.q0 == null ? f * v : s.op.q0 + Math.max(0, lf - s.t0) * v;
     return Math.min((s.op.q0 || 0) + Math.max(0, lf - s.t0) * v, n * (s.op.ate || 1) - 1); };
@@ -507,6 +513,12 @@ export function maos(ini = {}, ev = []) { const T = ctxT(), st = { R: ini.R || n
   T._itensMao = { R: [], L: [] }; ['R', 'L'].forEach(l => { const ivs = []; let cur = ini[l] || null, a = -1e9;
     ev.filter(e => e.mao === l).sort((x, y) => x.q - y.q).forEach(e => { if (cur) ivs.push([cur, a, e.q]); cur = e.pega || null; a = e.q; }); if (cur) ivs.push([cur, a, 1e9]);
     ivs.forEach(([n, a0, b0]) => { const w = sm((T.lf - a0 + 12) / 12) * sm((b0 + 12 - T.lf) / 12); if (w > .001) { const m = malhaMao(n, l); if (m) T._itensMao[l].push([m, w]); } }); });
+  // ITEM QUE VAI ENTRAR NA MÃO (21/12, EP60 T4: o peixe entrava na mão sob a modal): de 24 quadros antes da pega até 6 depois, a mão ± o tamanho
+  // do item já conta no enquadramento (quem): a curva lisa do kit abre espaço antes de o item aparecer (sem ele, reagia tarde)
+  // (a malha de mão já está presa ao osso, invisível: a caixa dela é onde o item vai estar)
+  ev.forEach(e => { if (!e.pega || T.lf < e.q - 24 || T.lf >= e.q + 6 || !S.g.visible) return; const m = malhaMao(e.pega, e.mao); if (!m) return;
+    S.g.updateMatrixWorld(true); m.g.updateMatrixWorld(true); _b.setFromObject(m.g); if (_b.isEmpty()) return;
+    for (const x of [_b.min.x, _b.max.x]) for (const y of [_b.min.y, _b.max.y]) for (const z of [_b.min.z, _b.max.z]) quem(new THREE.Vector3(x, Math.max(0, y), z)); });
   semDuplicata(st); }
 // MESMO ITEM NÃO DUPLICADO (revisores 21/12: na T9 do EP60 havia uma vara na mão e outra deitada no píer, "a mesma"): ferramenta única (vara,
 // lampião, machado, martelo...) na mão some do chão do mapa a ≤ 6 m dele no mesmo quadro (a do chão É a que ele pegou). Peixe, comida e o que
@@ -757,7 +769,13 @@ const suaveS = iv => { const r = Math.round(18 / PASSO), lim = (v, i) => clamp(v
   const dm = 7 * PASSO; for (let it = 0; it < 3; it++) { for (let i = 1; i < s.length; i++) s[i] = lim(clamp(s[i], s[i - 1] - dm, s[i - 1] + dm), i); for (let i = s.length - 2; i >= 0; i--) s[i] = lim(clamp(s[i], s[i + 1] - dm, s[i + 1] + dm), i); }
   // acabamento sem limite (21/12, TRANCO "inversão em < 10 quadros"): a faixa cria quinas onde ela aperta; duas médias de ±12 quadros
   // arredondam a quina (a virada de sentido se espalha por ~24 quadros); o que sobra fora da faixa é de poucos px
-  const r2 = Math.round(12 / PASSO); return media(media(s, r2), r2); };
+  const r2 = Math.round(12 / PASSO); s = media(media(s, r2), r2);
+  // O QUE A MÉDIA TIROU DA FAIXA VOLTA EM PLATÔ (21/12, EP60 T4: o peixe entra na mão rente ao chão por ~10 quadros; a média de ±12 deixava
+  // 23 px dele sob a modal): a sobra > 4 px de cada lado vira uma lombada lisa (máximo em ±r2, média em ±r2: no pico, nunca menos que a sobra),
+  // somada à curva. Sobra de até 4 px fica como antes
+  const lado = f => { const d = s.map((v, i) => { const x = f(v, i); return x > 4 ? x : 0; }); if (!d.some(Boolean)) return d.map(() => 0);
+    const E = d.map((_, i) => Math.max(...d.slice(Math.max(0, i - r2), i + r2 + 1))); return media(E, r2); };
+  const sobe = lado((v, i) => iv[i][0] - v), desce = lado((v, i) => v - iv[i][1]); return s.map((v, i) => v + sobe[i] - desce[i]); };
 const curva = (k, len, roda) => { const key = k + ':' + len; if (ENS[key]) return ENS[key]; const alto = !!DECT(k).camera?.excecao, ls = [];
   for (let lf = 0; lf < len - 1; lf += PASSO) ls.push(lf); ls.push(len - 1);
   let Z, X, Y; ENSAIO = true;
@@ -797,7 +815,9 @@ const herdaDe = (k, p0, c) => { const A = k > 0 ? fimDe(k - 1, c) : null; return
 function pes(k, c) { const len = LEN(k), key = k + ':' + len; if (PES[key]) return PES[key];
   // base da tomada no quadro 0 (o p que o episódio passa ao seq)
   if (k > 0) fimDe(k - 1, c);
-  rodaMedida(k, 0, c, true); const p0 = Q._pes && Q._pes.p, A = herdaDe(k, p0, c); HERDA[k] = A;
+  // seq { novo }: a tomada declara que ele se deslocou (entra_de: "anda 0,1 m para dentro"): começa no p dela, sem herdar o fim da anterior
+  // (21/12, EP60 T1: herdava o fim da T0, 0,4 m mais perto da borda do píer, e o pé caía na água)
+  rodaMedida(k, 0, c, true); const p0 = Q._pes && Q._pes.p, A = Q._novo ? null : herdaDe(k, p0, c); HERDA[k] = A;
   let ini = [0, 0], herda = false;
   if (A) { ini = [A.x - p0.x, A.z - p0.z]; herda = true; }
   else if (k > 0 && !/corte/i.test(String(DECT(k).entra_de || ''))) { const B = pes(k - 1, c); if (B.anc === undefined) { const l = B.length - 1; rodaMedida(k - 1, l, c, false); }

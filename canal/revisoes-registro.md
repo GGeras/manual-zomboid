@@ -40,6 +40,8 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 60 | A | 8 portões novos no EP60 (roteiro, voz, quadro, saltos, tela, carga, cena, luz): 180+ erros reais (câmera 30,11°, tranco, tremor do enquadra, mão no rosto, passagem sem clipe, planos repetidos, móveis fora do tileGeometry, lampião de dia, fogueira sem luz, título refluindo, modal curta) | motor + kit | tudo corrigido no motor/kit (não no episódio): revisar.py 60 APROVADA, 0 erro em todos os portões. |
 | 60 | A | 4 revisores no EP60 já aprovado nos portões: 30 achados (frigideira flutuando, vara com a ponta no chão, duas varas, item tapando o rosto, seta no rosto, salto de 0,4 m e giro no corte, luz pulando no corte, costura na água, fogueira × ficha, título repetindo a modal, "=" errado) | kit + portão | corrigidos no kit (semDuplicata, pontaPara, rosto livre, expressão por palavra, continuidade de pose, pisoSemCostura) e 15 portões novos para nunca mais passarem. |
 
+- 21/12 · EP60 · build da prévia reprovou 6 portões porque a cena foi afinada com T 0,25 s depois do que o previa.bat grava · decisão: cfg com os T da voz + portão TEMPOS DO CFG ≠ VOZ no revisar; kit: lombada lisa no enquadramento, item a pegar 24 quadros antes, emote acaba 2 quadros antes do corte, seq novo:true; aceito do bluegill (zoom máximo do jogo) 33,5–36,4 s
+
 ## 19/12/2026 — EP57 a EP60 (Bruno)
 
 | ep | origem | ajuste | decisão | motivo |
