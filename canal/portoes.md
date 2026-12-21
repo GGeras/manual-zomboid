@@ -41,7 +41,7 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 |---|---|---|---|
 | bicho sob modal/título ou cortado (≥ 18) | C2, O9 | MOTOR + PORTÃO | `enquadra({quem})`; `MODAL/TÍTULO COBRINDO BICHO`, `CABEÇA DO BICHO NO TÍTULO`, `QUEM CORTADO NA BORDA`, `QUEM SOB MODAL/TÍTULO`, `QUEM FORA DO QUADRO`; `BICHO DA AÇÃO CORTADO NA BORDA` (AVISO → ERRO*); `BICHO DE FUNDO CORTADO`*, `BICHO DE FUNDO SOB A INTERFACE`* (Rc) |
 | cabeça no título, personagem cortado ou pequeno (≥ 16) | C1, C3 | MOTOR + PORTÃO | `enquadra()`; `CABEÇA ATRÁS DO TÍTULO`, `PERSONAGEM CORTADO NA BORDA`, `PERSONAGEM FORA DO QUADRO`; `PERSONAGEM PEQUENO DEMAIS` (AVISO → ERRO*) |
-| salto de pose, gesto cortado (≥ 15) | P8, P12, N2 | MOTOR + PORTÃO | `seq()`, `palavra()`; `SALTOS`, `SALTO NO CORTE`; `GESTO CORTADO`*, `TESTE 0,8`* (Rp, Rn) |
+| salto de pose, gesto cortado (≥ 15) | P8, P12, N2 | MOTOR + PORTÃO | `seq()`, `palavra()`; `SALTOS`, `SALTO NO CORTE`, `GESTO CORTADO`; `TESTE 0,8`* (Rp, Rn) |
 | de costas na ação ou no gesto (≥ 15) | P13, P26 | MOTOR + DECUPAGEM + PORTÃO | `faz()`; `ROSTO DE COSTAS NO GESTO`; `DE COSTAS NA AÇÃO`*, `AÇÃO DE COSTAS NA PAREDE`* (Rp) |
 | objeto flutuando ou afundando (≥ 10) | O1 | MOTOR + PORTÃO | `poe()`/`apoia()`; `OBJETO FLUTUANDO`, `OBJETO AFUNDANDO`; `SPRITE FLUTUANDO`*, `ITEM NA PAREDE DO RECIPIENTE`* (Rp) |
 | mão longe do alvo, frente errada (≥ 10) | P3, P4, P23 | MOTOR + PORTÃO | `encosta()`; `MÃO LONGE DO ALVO`, `FRENTE FORA DO ALVO`, `KIT: alvo longe da mão do clipe`; `LADO DE USO`*, `CORPO DENTRO DO ALVO`* (Rp) |
@@ -50,19 +50,19 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | personagem e assunto escuros (≥ 8) | L9, L10, L11 | MOTOR + PORTÃO | `hora()`; `PERSONAGEM ESCURO DEMAIS`, `KIT: assunto sem fonte`; `PERSONAGEM MAIS ESCURO QUE O FUNDO` (AVISO → ERRO*); `ASSUNTO ESCURO`* (Rc) |
 | sombra fixa ou fraca, lampião de dia, hora que volta | L2, L3, L4, L8 | MOTOR + PORTÃO | `hora()` + `setCam`; `SOMBRA FORA DA HORA`, `HORA VOLTOU`; `SOMBRA FRACA`*, `LAMPIÃO DE DIA`* (Rc) |
 | hora e cor pulando entre tomadas, tinta vermelha (3 de 3 vídeos) | L3, L14, L18 | DECUPAGEM + PORTÃO | `HORA VOLTOU`; `JANELA DE HORA`*, `COR FORA DA HORA`* (Rc) |
-| luz e sombra fora do jogo (noite azul 3× mais clara, sombra pintada apagada, sem mancha) | V4, V5, V6, L5 | MOTOR + PORTÃO | `LUZ FORA DA TABELA`*, `FONTE FORA DO JOGO`*, `MANCHA DE SOMBRA AUSENTE`*, `SOMBRA PINTADA APAGADA`* (Rc) |
+| luz e sombra fora do jogo (noite azul 3× mais clara, sombra pintada apagada, sem mancha; noite mais clara que a tarde no mesmo lugar, EP60) | V4, V5, V6, L5 | MOTOR + PORTÃO | `LUZ FORA DA TABELA` (ficha × tabela; ordem das horas no mesmo chão), `FONTE FORA DO JOGO`*, `MANCHA DE SOMBRA AUSENTE`*, `SOMBRA PINTADA APAGADA`* (Rc) |
 | mundo pequeno perto do personagem (29%), bicho e item fora da razão | V3, V10 | MOTOR + PORTÃO | `ESCALA FORA DO JOGO`*, `FORA DO TAMANHO`* (Rp) |
 | sprite sem luz | L1 | MOTOR + PORTÃO | `luzAutomatica()`; `CONSOLE: LUZ: sem luz` |
 | névoa ou chuva na frente do assunto; neve sem chão | L19, A12 | MOTOR + PORTÃO | `CLIMA NA FRENTE`*, `CLIMA SEM CHÃO`* (Rc) |
 | assunto tapado, pequeno ou fora do centro (≥ 12) | C7, C3, C12, C11 | MOTOR + PORTÃO | `encosta()`, corte de parede; `PERSONAGEM ESCONDIDO`; `ASSUNTO TAPADO`*, `ASSUNTO PEQUENO`*, `ASSUNTO FORA DO CENTRO`*, `PRIMEIRO PLANO GRANDE`* (Rc) |
 | casa sem parede, fundação à vista | A15, C7 | MOTOR + PORTÃO | corte de parede do kit; `FUNDAÇÃO EXPOSTA`* (Rc) |
 | som sem causa ou fora do golpe (≥ 12) | S1, S2 | MOTOR + PORTÃO | `som()`; `SOM SEM CAUSA DECLARADA`, `SOM FORA DO EVENTO`, `SOM FORA DA TOMADA`, `SOM SEM CAUSA NO QUADRO` |
-| modal fora da palavra, número não falado, modal curta (3 de 3 vídeos) | T3, T4, T9 | MOTOR + PORTÃO | `palavra()` + `Q.bloco({fala})`; `MODAL COM NÚMERO NÃO FALADO`, `PALAVRA DA MODAL NÃO ESTÁ NA FALA`, `MODAL COM NÚMERO NO INÍCIO DA TOMADA`, `NÚMERO SEM FATO`; `MODAL ANTES DA PALAVRA`*, `MODAL VAZIA`*, `MODAL CURTA`* (Rf) |
+| modal fora da palavra, número não falado, modal curta (3 de 3 vídeos) | T3, T4, T9 | MOTOR + PORTÃO | `palavra()` + `Q.bloco({fala})`; `MODAL COM NÚMERO NÃO FALADO`, `PALAVRA DA MODAL NÃO ESTÁ NA FALA`, `MODAL COM NÚMERO NO INÍCIO DA TOMADA`, `NÚMERO SEM FATO`, `MODAL ANTES DA PALAVRA` (o kit adiantou > 3 quadros), `MODAL VAZIA`, `MODAL CURTA` |
 | título comido pela queima, palavra fora da tela, refluxo (3 de 3 vídeos) | K7, T15 | MOTOR + PORTÃO | `TÍTULO SOB A TRANSIÇÃO`*, `TÍTULO FORA DA TELA`*, `PALAVRAS SOBREPOSTAS`*, `TÍTULO REFLUIU`* (Rf) |
 | × e = sem sentido; seta para o vazio (3 de 3 vídeos) | T17, T18 | PORTÃO | `SÍMBOLO SEM SENTIDO`*, `CONECTOR ANTES DO ELEMENTO`* (Rf) |
 | ficha lateral sobre a cena, fora da fala, texto vazando | T16, K5 | MOTOR + PORTÃO | `TEXTO VAZANDO DA CAIXA`; `FICHA FORA DA ZONA`*, `FICHA FORA DA FALA`*, `FICHA SOBRE O ASSUNTO`* (Rf) |
 | termo fora do jogo | T5 | PORTÃO | `TERMO PROIBIDO` (ERRO), `TERMO FORA DE info-validada/nomes-ptbr` (aviso) |
-| item citado sem imagem | D6 | PORTÃO | `ITEM CITADO SEM IMAGEM`* (Rf) |
+| item citado sem imagem, objeto único em dois lugares (EP60) | D6, N4 | PORTÃO | `ITEM CITADO SEM IMAGEM` (quadro do meio; fala que aponta o item, no quadro da palavra), `OBJETO EM DOIS LUGARES` |
 | parado de frente sem ação, longe do assunto (3 de 3 vídeos) | P25, P1 | DECUPAGEM + PORTÃO | `PARADO SEM AÇÃO`*, `NÃO OLHA O ASSUNTO`* (Rp) |
 | o mesmo plano 4–6 vezes no vídeo | D3, G2 | DECUPAGEM + PORTÃO | `PLANO REPETIDO`*, `CORTE SEM MUDANÇA`* (Rn) |
 | roupa diferente por vídeo e dentro do vídeo | P20, N5 | MOTOR + PORTÃO | `ROUPA FORA DO PADRÃO`*, `ROUPA TROCOU`* (Rn) |
@@ -80,6 +80,9 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | bicho virado ou de quina | O6, O7 | MOTOR + PORTÃO | `poe()`; `BICHO VIRADO`*, `BICHO DE QUINA`* (Rp) |
 | decupagem vaga ou incompleta | D1, D4 | PORTÃO | `DECUPAGEM INCOMPLETA`, `ERRO decupagem (validar): … "perguntar:" sem resposta` |
 | ajuste que estraga outra tomada | N6 | PORTÃO | `regressao.py` |
+| reação decupada que não se lê: polegar com a mão ocupada, baixo ou adiantado; aceno e item no rosto (EP60) | P12, P14, P19 | PORTÃO | `REAÇÃO FALTANDO`, `GESTO COM A MÃO OCUPADA`, `GESTO BAIXO`, `GESTO CORTADO`, `MÃO NO ROSTO` (também no plano da câmera) |
+| kicker faltando na 1ª e na última tomada (EP60) | T12 | PORTÃO | `KICKER FALTANDO` |
+| roteiro desatualizado: tabela × decupagem, "T14", cabeçalho velho; ritmo lento; "não" depois da vírgula sem negação (EP60) | D16, S8, P14 | PORTÃO | `TABELA × DECUPAGEM`, `T INEXISTENTE`, `CABEÇALHO VELHO`, `RITMO FORA DE 1,8–3,6`, `REAÇÃO FALTANDO` |
 | didática, gancho não pago, fala que não cabe | roteiro §2–6 | REVISOR-r | `revisor-roteiro`, antes da aprovação |
 
 ## 5. Quem faz o quê
@@ -117,3 +120,5 @@ O "como medir" de cada um está na linha da regra (`regras-de-cena.md`). Ordem d
 | **6. `saltos.mjs`, laço por quadro (ossos e câmera)** | `DE COSTAS NA AÇÃO` (P13), `CORPO DENTRO DO ALVO` (P3), `LADO DE USO` (P4), `ITEM VIRADO NA MÃO` (P5), `PASSAGEM SEM CLIPE` (P9), `GESTO CORTADO`, `TESTE 0,8` (P12), `CABEÇA AGITADA` (P16), `AGACHADO NO AR`, `PERSONAGEM ATRAVESSANDO OBJETO` (P17), `GIRO SEM PASSO` (P18), `MÃO NO ROSTO` (P19), `PROJÉTIL FORA DA PONTA` (P21), `ZUMBI COLADO` (P22), `PARADO SEM AÇÃO`, `NÃO OLHA O ASSUNTO` (P25), `AÇÃO DE COSTAS NA PAREDE` (P26), `BICHO VIRADO` (O6), `BICHO DE QUINA` (O7), `DESLIZE (bicho)`, `BICHO SURGIU` (O8), `ESTADO MUDOU NO CORTE` (N4), `TRANCO DE CÂMERA`, `PAN RÁPIDO` (C8), `ABERTURA SEM PLANO ABERTO` (C5), `PLANO REPETIDO` (D3), `CORTE SEM MUDANÇA` (G2), `PLANO CURTO` (G3), `EIXO CRUZADO` (G1, só 3D), `FECHO SEM SUBIR` (G6), `CÂMERA FORA DO JOGO` (V1), `ZOOM ALÉM DO JOGO` (V2) |
 | **7. `conferir_roteiro.py` / `validar.py` (texto e ficha, sem render)** | `SÍMBOLO SEM SENTIDO` (T17), `FALA SEM MODAL` (T2), `NÍVEL A DEMAIS` (T6), `REAÇÃO FALTANDO` (P14), `AÇÃO REPETIDA` (P15), `JANELA DE HORA` (L18), `FONTE MUDOU DE ESTADO` (N7), `TRANSIÇÃO SEM MOTIVO` (G4), `IDENTIDADE REPETIDA` (D7), `AMBIENTE FORA DA HORA` (S3), `SOM CRUZA O CORTE`, `SOM SEM VARIANTE` (S4) |
 | **8. uma vez por item, na carga ou no catálogo** | `MALHA DO AVESSO` (L17), `SPRITE CORTADO`, `PEÇA FALTANDO` (A16), `CAIXA FORA DO JOGO` (V9), `FONTE FORA DO JOGO` (V5), `ÍCONE FORA DO JOGO` (T5) |
+
+**Feitos em 21/12, 3ª revisão do EP60** (saem da lista acima; critério na linha da regra): `tela.mjs` `MODAL ANTES DA PALAVRA`, `KICKER FALTANDO`; `saltos.mjs` `GESTO CORTADO` (palavra a < 1 s do corte e gesto adiantado pelo `cabe()`), `REAÇÃO FALTANDO` (gesto decupado ou pedido que não toca), `GESTO COM A MÃO OCUPADA`, `GESTO BAIXO`, `MÃO NO ROSTO` no plano da câmera; `cena_portoes.mjs` `ITEM CITADO SEM IMAGEM` no quadro da palavra, `OBJETO EM DOIS LUGARES`, `ASSUNTO PEQUENO NA MÃO` também para o item da mão na ficha; `luz_portoes.mjs` `LUZ FORA DA TABELA` pela ordem das horas; `conferir_roteiro.py` `TABELA × DECUPAGEM`, `T INEXISTENTE`, `CABEÇALHO VELHO`, `RITMO FORA DE 1,8–3,6` (ERRO) e "não" depois da vírgula em `REAÇÃO FALTANDO`.

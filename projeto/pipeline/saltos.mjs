@@ -173,9 +173,17 @@ const r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await im
       // centro da cabeça (meio de Head e HeadNub) e distância das mãos e do item da mão a ele (P19)
       const hc = B.Bip01_HeadNub ? V().fromArray(g('Bip01_Head')).add(V().fromArray(g('Bip01_HeadNub'))).multiplyScalar(.5) : V().fromArray(g('Bip01_Head')).add(V(0, .09, 0));
       q.mr = [r3(V().fromArray(q.c[1]).distanceTo(hc)), r3(V().fromArray(q.c[2]).distanceTo(hc)), null];
+      // a mesma distância no plano da tela (21/12, EP60 T10: aceno com a mão "na testa" a 36 cm da cabeça no 3D e 16 cm no plano da câmera;
+      // T0/T8: peixe encostado na cabeça na tela): o que conta é o que se vê, a câmera isométrica achata a profundidade
+      const dcam = E.cam.getWorldDirection(V()), noPlano = v => { const w = v.sub(hc); return w.addScaledVector(dcam, -w.dot(dcam)).length(); };
+      q.mp = [r3(noPlano(V().fromArray(q.c[1]))), r3(noPlano(V().fromArray(q.c[2]))), null];
+      // peito = meio do alto da coluna (Spine2, ou Spine1 no esqueleto do jogo) e do pescoço, acima da pelve
+      { const sp = B.Bip01_Spine2 ? 'Bip01_Spine2' : B.Bip01_Spine1 ? 'Bip01_Spine1' : null; q.peito = sp && B.Bip01_Neck ? r3((g(sp)[1] + g('Bip01_Neck')[1]) / 2 - q.p[1]) : null; }
       // item: vértice mais perto (a caixa do item inclinado engolia a cabeça)
-      ['Bip01_Prop1', 'Bip01_Prop2'].forEach(os => { const bo = B[os]; if (!bo) return; bo.traverse(o => { const ps = o.isMesh && o.geometry && vis(o) && o.geometry.attributes.position; if (!ps) return;
-        const st = Math.max(1, Math.floor(ps.count / 1500)); for (let j = 0; j < ps.count; j += st) { const dd = tv2.fromBufferAttribute(ps, j).applyMatrix4(o.matrixWorld).distanceTo(hc); if (q.mr[2] == null || dd < q.mr[2]) q.mr[2] = r3(dd); } }); });
+      // na tela, só item curto (≤ 0,8 m): vara e arma comprida cruzam a cabeça no arremesso do jogo (o 3D continua valendo para elas)
+      ['Bip01_Prop1', 'Bip01_Prop2'].forEach(os => { const bo = B[os]; if (!bo) return; bo.children.forEach(ch => { const curto = tamI(ch) <= .8; ch.traverse(o => { const ps = o.isMesh && o.geometry && vis(o) && o.geometry.attributes.position; if (!ps) return;
+        const st = Math.max(1, Math.floor(ps.count / 1500)); for (let j = 0; j < ps.count; j += st) { tv2.fromBufferAttribute(ps, j).applyMatrix4(o.matrixWorld); const dd = tv2.distanceTo(hc); if (q.mr[2] == null || dd < q.mr[2]) q.mr[2] = r3(dd);
+          if (!curto) continue; const dp = noPlano(tv2); if (q.mp[2] == null || dp < q.mp[2]) q.mp[2] = r3(dp); } }); }); });
       // agachado: pelve a < 0,6 m dos pés → superfície embaixo da pelve (piso do jogo, tampo, chão y 0)
       { const pesY = Math.min(...q.pes.filter(Boolean).map(v => v[1])); if (isFinite(pesY) && q.p[1] - pesY < .6) {
         if (!SUP) { SUP = []; E.scene.traverse(o => { if (o.isInstancedMesh || ((o.isMesh) && o.userData.tile && !/^(walls|fencing|vegetation|e_newgrass|f_bushes|d_plants|lighting)/.test(o.userData.tile)) || o === E.ground) SUP.push(o); }); }
@@ -221,6 +229,15 @@ const PALQ = await p.evaluate(TM => { const E = window.EP, TX = window.TXT || []
     const w = tx.slice(0, pp).split(/\s+/).filter(Boolean).length, dur = (i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i];
     const seg = E.PAL && E.PAL[i] && E.PAL[i][w] != null ? E.PAL[i][w] : pp / tx.length * Math.max(.5, dur - ((E.pausas || [])[i] || 0));
     out.push({ T: i, palavra: fr, k: Math.round((E.T[i] + OFF) * 30) - 3 + Math.round(seg * 30) + 3 }); }); }); return out; }, TOM || []).catch(() => []);
+// gestos pedidos pelo episódio no kit: cabe(palavra(i, 'frag') − n, 's_clip', len) = o gesto s_clip na palavra frag da fala i (quadro do vídeo)
+const GESTOS_EP = (() => { try { const src = fs.readFileSync(`ep${ep}.js`, 'utf8'), L = [], rx = /cabe\(\s*palavra\(\s*(\d+)\s*,\s*(['"`])(.+?)\2\s*\)\s*(?:([-+])\s*(\d+(?:\.\d+)?))?[^,]*,\s*(['"`])(s_\w+)\6/g; let m;
+  while ((m = rx.exec(src))) L.push({ T: +m[1], frag: m[3], clip: m[7].toLowerCase(), d: m[4] ? (m[4] === '-' ? -1 : 1) * +m[5] : 0 }); return L; } catch { return []; } })();
+const PALG = await p.evaluate(G => { const E = window.EP, TX = window.TXT || [], OFF = E.OFF || 0;
+  return G.map(g => { const tx = TX[g.T], pp = tx ? tx.indexOf(g.frag) : -1; if (pp < 0 || g.T >= E.T.length) return { ...g, k: null };
+    const w = tx.slice(0, pp).split(/\s+/).filter(Boolean).length, dur = (g.T + 1 < E.T.length ? E.T[g.T + 1] : E.END) - E.T[g.T];
+    const seg = E.PAL && E.PAL[g.T] && E.PAL[g.T][w] != null ? E.PAL[g.T][w] : pp / tx.length * Math.max(.5, dur - ((E.pausas || [])[g.T] || 0));
+    return { ...g, k: Math.round((E.T[g.T] + OFF) * 30) - 3 + Math.round(seg * 30) + 3 }; }); }, GESTOS_EP).catch(e => { console.log('AVISO: palavras dos gestos não lidas (' + String(e).slice(0, 120) + ')'); return []; });
+if (process.env.PZ_DEBUG) console.log('debug gestos:', JSON.stringify(PALG));
 await b.close();
 // depuração: dados por quadro
 if (process.env.PZ_DUMP) fs.writeFileSync(process.env.PZ_DUMP, JSON.stringify(r));
@@ -477,11 +494,43 @@ for (const bk of bnd) { const i = idx(bk); if (i < 2) continue; const u = R[i - 
   const mk = []; R.forEach((q, i) => { if (!P(q) || !q.clip || !q.pes) return; const c = dom(q), py = Math.min(...q.pes.filter(Boolean).map(v => v[1])); if (c && /look/i.test(c.n) && !/photo/i.test(c.n) && q.p[1] - py > .7) mk.push([`${Tde(q.k)}|${c.n}`, i, 1]); });
   runs(mk).forEach((a, key) => a.forEach(x => { const [T, cl] = key.split('|'); add(R[x.i0].t, R[x.i1].t, `GIRO SEM PASSO: T${T} clipe ${cl} em pé (Look não em pé)`, +T); })); }
 // MÃO NO ROSTO (P19): mão a < 20 cm do centro da cabeça, item da mão a < 18 cm, fora de comer, beber, ler e enxugar
+// (no 3D ou no plano da tela; item na tela: vértice mais perto a < MP_ITEM do centro da cabeça = encostado na cabeça)
+const MP_ITEM = .24;
 { const LIVRE = /eat|drink|read|newspaper|book|magazine|wipe|brow|cough|sneeze|smok|yawn|pill|bandage|facepalm|scratch/i, mk = [];
   R.forEach((q, i) => { if (!P(q) || !q.mr) return; const c = dom(q); if (c && LIVRE.test(c.n)) return; const T = Tde(q.k);
-    if (q.mr[0] < .2) mk.push([`${T}|mão L`, i, q.mr[0]]); if (q.mr[1] < .2) mk.push([`${T}|mão R`, i, q.mr[1]]); if (q.mr[2] != null && q.mr[2] < .18) mk.push([`${T}|item da mão`, i, q.mr[2]]); });
-  runs(mk).forEach((a, key) => a.forEach(x => { if (x.n < 3) return; const [T, o] = key.split('|');
-    add(R[x.i0].t, R[x.i1].t, `MÃO NO ROSTO: T${T} ${o} a ${Math.round(Math.min(...x.v) * 100)} cm do centro da cabeça (mín ${o === 'item da mão' ? 18 : 20} cm ≈ 8 cm da pele; fora de comer, beber e ler)`, +T); })); }
+    if (q.mr[0] < .2) mk.push([`${T}|mão L`, i, q.mr[0]]); if (q.mr[1] < .2) mk.push([`${T}|mão R`, i, q.mr[1]]); if (q.mr[2] != null && q.mr[2] < .18) mk.push([`${T}|item da mão`, i, q.mr[2]]);
+    // na tela (21/12, EP60 T10 aceno "na testa", T0/T8 peixe na cabeça): o mesmo limite no plano da câmera, onde o 3D estava longe
+    if (q.mp) { if (q.mp[0] < .2 && q.mr[0] >= .2) mk.push([`${T}|mão L na tela`, i, q.mp[0]]); if (q.mp[1] < .2 && q.mr[1] >= .2) mk.push([`${T}|mão R na tela`, i, q.mp[1]]);
+      if (q.mp[2] != null && q.mp[2] < MP_ITEM && !(q.mr[2] != null && q.mr[2] < .18)) mk.push([`${T}|item da mão na tela`, i, q.mp[2]]); } });
+  runs(mk).forEach((a, key) => a.forEach(x => { if (x.n < 3) return; const [T, o] = key.split('|'), it = /^item/.test(o), tela = / na tela$/.test(o);
+    add(R[x.i0].t, R[x.i1].t, tela ? `MÃO NO ROSTO: T${T} ${o.replace(/ na tela$/, '')} a ${Math.round(Math.min(...x.v) * 100)} cm do centro da cabeça NA TELA (plano da câmera; mín ${it ? Math.round(MP_ITEM * 100) : 20} cm: na tela a ${it ? 'ponta do item' : 'mão'} encosta no rosto${it ? '' : '; aceno ao lado e acima da cabeça'})`
+      : `MÃO NO ROSTO: T${T} ${o} a ${Math.round(Math.min(...x.v) * 100)} cm do centro da cabeça (mín ${it ? 18 : 20} cm ≈ 8 cm da pele; fora de comer, beber e ler)`, +T); })); }
+// GESTOS (21/12, 3ª revisão do EP60: joinha e polegar decupados que não se liam, gesto na palavra a 0,5 s do corte): todo gesto decupado
+// (tomadas.json acoes animacao.s_*emote/thumbs/wave…) ou pedido no episódio pelo kit (cabe(palavra(i, 'frag'), 's_clip')) tem de acontecer e se ler:
+//   REAÇÃO FALTANDO   o clipe não toca (é o que pesa) na tomada, ou não toca a ± 0,5 s da palavra pedida
+//   GESTO CORTADO     palavra do gesto a < 1 s do corte da tomada (o gesto não cabe depois da palavra; pausa depois dela ou corte mais tarde)
+//   GESTO COM A MÃO OCUPADA  a mão que faz o gesto (a que sobe ≥ 10 cm em relação à pelve) segura item em > 50% do gesto
+//   GESTO BAIXO       polegar (thumbs) no pico abaixo do peito (meio de Spine1/Spine2 e Neck) − 2 cm
+{ const GE = /emote|thumbs|wave|shrug|nod|clap|salute/i, CUT = T => r.falas[T + 1] ?? r.end, G0 = new Map();
+  (TOM || []).forEach((t, T) => (t && t.acoes || []).forEach(a => { const m = String(a && a.acao || '').match(/^animacao\.(s_\w+)/i); if (m && GE.test(m[1])) G0.set(T + '|' + m[1].toLowerCase(), { T, clip: m[1].toLowerCase(), decup: true }); }));
+  PALG.forEach(g => { if (!GE.test(g.clip)) return; const k = g.T + '|' + g.clip; G0.set(k, { ...(G0.get(k) || {}), ...g }); });
+  const tq = k => f1(k / 30) + ' s';
+  G0.forEach(g => { if (!(g.T >= 0 && g.T < r.falas.length)) return; const c0 = r.falas[g.T], c1 = CUT(g.T);
+    const Q = R.filter(q => P(q) && q.k >= c0 && q.k < c1 && (dom(q) || {}).n === g.clip);
+    if (!Q.length) { add(c0 / 30, c1 / 30, `REAÇÃO FALTANDO: T${g.T} ${g.clip} ${g.decup ? 'decupado (tomadas.json)' : 'pedido no episódio'} e não toca na tomada${g.frag ? ` (palavra "${g.frag}")` : ''}`, g.T); return; }
+    if (g.k != null) {
+      if (!Q.some(q => Math.abs(q.k - g.k) <= 15)) add(Q[0].t, Q[Q.length - 1].t, `REAÇÃO FALTANDO: T${g.T} ${g.clip} não toca na palavra "${g.frag}" (${tq(g.k)}; toca de ${tq(Q[0].k)} a ${tq(Q[Q.length - 1].k)}; ± 0,5 s da palavra)`, g.T);
+      if (c1 - g.k < 30) add(g.k / 30, c1 / 30, `GESTO CORTADO: T${g.T} ${g.clip} na palavra "${g.frag}" (${tq(g.k)}) a ${f1((c1 - g.k) / 30)} s do corte (mín 1 s para o gesto se ler: pausa ≥ 1 s depois da palavra na voz ou corte mais tarde)`, g.T);
+      // o kit (cabe) puxa o gesto para trás quando ele não cabe entre a palavra e o corte: o pico sai antes da palavra (EP60 T6: polegar 1,4 s antes de "um quarto")
+      const ped = g.k + (g.d || 0); if (Q[0].k < ped - 3) add(Q[0].k / 30, c1 / 30, `GESTO CORTADO: T${g.T} ${g.clip} começa ${f1((ped - Q[0].k) / 30)} s antes do pedido ("${g.frag}" ${g.d ? (g.d > 0 ? '+ ' : '− ') + Math.abs(g.d) + ' quadros' : ''}, ${tq(ped)}): o gesto (${f1((Q[Q.length - 1].k - Q[0].k + 1) / 30)} s) não cabe entre a palavra e o corte e o kit adiantou; pausa depois da palavra na voz ou tomada mais longa`, g.T); }
+    // mão do gesto: a que mais sobe em relação à pelve; < 10 cm = gesto de cabeça (sim/não), sem mão
+    const q0 = Q[0], sobe = [1, 2].map(h => Math.max(...Q.map(q => (q.c[h][1] - q.p[1]) - (q0.c[h][1] - q0.p[1])))), h = sobe[0] >= sobe[1] ? 1 : 2;
+    if (process.env.PZ_DEBUG) console.log('debug gesto:', JSON.stringify({ ...g, c0, c1, q0: Q[0].k, q1: Q[Q.length - 1].k, n: Q.length, sobe, peito: med(Q.map(q => q.peito).filter(x => x != null)), alt: Q.filter((q, j) => j % 6 === 0).map(q => [q.k, +(q.c[1][1] - q.p[1]).toFixed(2), +(q.c[2][1] - q.p[1]).toFixed(2)]) }));
+    if (sobe[h - 1] < .1) return; const lado = h === 1 ? 'L' : 'R', os = lado === 'R' ? 'Bip01_Prop1' : 'Bip01_Prop2';
+    const ocup = Q.filter(q => q.props && (q.props[os] || []).length);
+    if (ocup.length > Q.length / 2) add(Q[0].t, Q[Q.length - 1].t, `GESTO COM A MÃO OCUPADA: T${g.T} ${g.clip} feito com a mão ${lado}, que segura ${[...new Set(ocup.flatMap(q => q.props[os].map(x => x.it || 'item')))].join(', ')} (o gesto não se lê: largar o item antes ou fazer com a mão livre)`, g.T);
+    if (/thumbs/.test(g.clip)) { const pico = Math.max(...Q.map(q => q.c[h][1] - q.p[1])), pe = med(Q.map(q => q.peito).filter(x => x != null));
+      if (pe && pico < pe - .02) add(Q[0].t, Q[Q.length - 1].t, `GESTO BAIXO: T${g.T} ${g.clip} com a mão ${lado} no máximo a ${Math.round(pico * 100)} cm acima da pelve, abaixo do peito (${Math.round(pe * 100)} cm): o polegar se lê na altura do peito, de frente`, g.T); } }); }
 // ZUMBI COLADO (P22): zumbi a < 0,8 m por > 15 quadros sem atacar
 { const ATACA = /attack|bite|lunge|grab|feed|eat|hit|thump|claw|shove/i, mk = []; let ant = new Map();
   R.forEach((q, i) => { if (!P(q)) { ant = new Map(); return; } const agora = new Map(); (q.zs || []).forEach(z => { agora.set(z.u, z); const dd = Math.hypot(z.pel[0] - q.p[0], z.pel[2] - q.p[2]); if (dd >= .8) return;

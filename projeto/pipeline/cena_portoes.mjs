@@ -12,7 +12,9 @@
 //   PRIMEIRO PLANO GRANDE (C11)       grade de 12 × 22 raios: o que está a > 1 m à frente do assunto (mais de 30 cm acima do chão) ocupa ≤ 12% do quadro
 //   BICHO DE FUNDO CORTADO / BICHO DE FUNDO SOB A INTERFACE (O9)  todo bicho ≥ 7% da altura (fora o da ação): 5–95% dentro = ERRO; > 10% sob título/modal
 //   LUGAR VAZIO (D2)                  quadro do meio: ≥ 3 elementos do lugar (catálogo) ≥ 50% visíveis, fora o personagem, o bicho da ação e o alvo
-//   ITEM CITADO SEM IMAGEM (D6)       quadro do meio: cada objeto da ficha (tomadas.json) ≥ 50% visível (caixa no quadro × raios livres)
+//   ITEM CITADO SEM IMAGEM (D6)       quadro do meio: cada objeto da ficha (tomadas.json) ≥ 50% visível (caixa no quadro × raios livres);
+//                                     fala que aponta o item ("esse peixe", "o mesmo peixe"): item ≥ 50% visível no quadro da palavra (e +0,5 s)
+//   OBJETO EM DOIS LUGARES (N4/O2)    o mesmo item solto no mesmo lugar numa tomada antes e numa depois de outra com o mesmo tipo na mão a > 5 m, sem "larga"
 //   ITEM ESCONDIDO NO MÓVEL (K4)      item dentro/em cima de móvel de sprite: ≥ 80% dos raios livres do desenho do móvel
 //   MÓVEL DE SPRITE COM OBJETO (A9)   item apoiado no tampo de móvel de sprite (sem m3d nem a caixa 3D do jogo, userData.caixaJogo) ou marcado sobreSprite
 //   OBJETO DENTRO DE OBJETO (O12)     malha de um dentro da do outro > 2 cm (caixa orientada filtra, a paridade do raio mede); parede pela caixa; salvo `dentro`
@@ -452,12 +454,14 @@ const INI = await page.evaluate(async ({ TOM }) => {
     // cita ("peixe" na fala) tem ≥ 70 px no maior lado e o flanco para a câmera (eixo fino do peixe a ≤ 60° do rumo da
     // câmera: |eixo fino · rumo| ≥ 0,5; de frente, de dorso ou de barriga ele vira um risco). camera.excecao não vale: item na mão é o assunto
     if (Sv && naMao.length) G('ASSUNTO PEQUENO NA MÃO', () => { const FALA = String((window.TXT || [])[k] || ''), tipo = n => String(n || '').toLowerCase().replace(/^[a-z]+\./, '');
-      const naFicha = n => objFicha.some(id => tipo(id) === tipo(n)), cd = cam.getWorldDirection(V()), vistos = new Set();
-      for (const { o } of naMao) { const n = nome(o), peixe = PEIXE.test(n) && !/rod|vara|basket|tackle|bait|lure|hook|bobber|line|net|trap/i.test(n); if (!peixe || vistos.has(n) || !seen(o) || !(naFicha(n) || /peixe/i.test(FALA))) continue; vistos.add(n);
+      // 21/12 (3ª revisão do EP60 P-5: bluegill de 45 px de quina na T5, fala sem "peixe"): o item da mão declarado na ficha (maos_inicio, pega) também é assunto
+      const dm = DECT(k), daMao = [...Object.values(dm.maos_inicio || {}), ...(dm.acoes || []).map(a => a && a.pega && a.pega.item)].filter(x => typeof x === 'string' && x);
+      const naFicha = n => objFicha.some(id => tipo(id) === tipo(n)) || daMao.some(id => tipo(id) === tipo(n)), cd = cam.getWorldDirection(V()), vistos = new Set();
+      for (const { o } of naMao) { const n = nome(o), peixe = PEIXE.test(n) && !/rod|vara|basket|tackle|bait|lure|hook|bobber|line|net|trap|trash|junk/i.test(n); if (!peixe || vistos.has(n) || !seen(o) || !(naFicha(n) || /peixe/i.test(FALA))) continue; vistos.add(n);
         const b = caixaV(o); if (!b || dentro(b) < .5) continue; const px = Math.max((b[2] - b[0]) * 1080, (b[3] - b[1]) * 1920);
         const ob = obbDeObj(o); let fl = null; if (ob) { const i = ob.e.indexOf(Math.min(...ob.e)); fl = Math.abs(ob.u[i].dot(cd)); }
         const ruim = []; if (px < 70) ruim.push(`${Math.round(px)} px no maior lado (mín 70 px)`); if (fl != null && fl < .5) ruim.push(`o flanco escondido (|eixo fino · câmera| ${f2(fl)}, mín 0,50: de frente, de dorso ou de barriga)`);
-        if (ruim.length) add(`ASSUNTO PEQUENO NA MÃO: ${n} (item da fala) com ${ruim.join(' e ')} — erguido de perfil para a câmera, longe do peito`, px); } });
+        if (ruim.length) add(`ASSUNTO PEQUENO NA MÃO: ${n} (item da fala ou da mão na ficha) com ${ruim.join(' e ')} — erguido de perfil para a câmera, longe do peito`, px); } });
     // FILEIRA ILEGÍVEL: a fala cita um grupo (fileira, pilha, dezenas…): o grupo de ≥ 4 itens soltos parecidos (a ≤ 0,8 m um do outro) com cada peça ≥ 70 px e alinhado
     { const FALA = String((window.TXT || [])[k] || ''), m = FALA.match(/fileira|\bfila\b|pilha|\bmonte\b|dezenas|cardume|\bfileiras\b/i);
       if (m) G('FILEIRA ILEGÍVEL', () => { const L = itens.filter(x => { if (NATURAL.test(x.n)) return false; const b = caixaV(x.o); return b && dentro(b) > .5 && tamI(x.o) < .8; }).map(x => ({ ...x, c: x.bb.getCenter(V()), b: caixaV(x.o) }));
@@ -476,6 +480,15 @@ const INI = await page.evaluate(async ({ TOM }) => {
     G('OBJETO SE MOVEU', () => { const maos = Sv ? ['Bip01_L_Hand', 'Bip01_R_Hand'].map(pS).filter(Boolean) : []; out.objs = [];
       for (const x of itens) { if (x.o.userData.kitChao) continue; const c = x.bb.getCenter(V()), mao = maos.length ? Math.min(...maos.map(m => m.distanceTo(c) - x.bb.getSize(V()).length() / 2)) : 99;
         out.objs.push({ u: x.o.uuid, n: x.n, x: +c.x.toFixed(3), z: +c.z.toFixed(3), mao: +mao.toFixed(3), anima: !!flag(x.o, 'anima') || temNaFicha(k, 'anima', x.n) }); } });
+    // ITEM CITADO SEM IMAGEM no quadro da palavra (21/12, 3ª revisão do EP60 F-2: "Esse peixe valia sessenta…" aos 2 s e o peixe só aparece aos 7,3 s):
+    // fala que aponta o item ("esse/este/o mesmo peixe") mostra o item (na mão ou no chão) ≥ 50% visível no quadro da palavra (amostra "palavra:")
+    if (tipo.startsWith('palavra:')) G('ITEM CITADO SEM IMAGEM', () => { const [, rx, pal] = tipo.split('\u0001'), R = new RegExp(rx, 'i'), FORA = /rod|vara|basket|tackle|bait|lure|hook|bobber|line|net|trap|trash|junk/i;
+      let best = { f: 0 }; const cand = [...naMao.map(x => x.o), ...itens.map(x => x.o)].filter(o => R.test(nome(o)) && !(R.source.includes('fish') && FORA.test(nome(o))));
+      for (const o of cand) { const r = visivel(o); if (r.f > best.f) best = { ...r, o }; }
+      if (best.f < .5) add(`ITEM CITADO SEM IMAGEM: a fala aponta "${pal}" e nenhum item dele está ≥ 50% à vista no quadro da palavra (${cand.length ? 'melhor ' + nome(best.o || cand[0]) + ' ' + Math.round(best.f * 100) + '%' : 'nenhum na cena'}): o item aparece junto da palavra`, best.f); });
+    // OBJETO EM DOIS LUGARES (Node): itens soltos à vista e tipos na mão, no quadro do meio
+    if (meio) G('OBJETO EM DOIS LUGARES', () => { out.chao = itens.filter(x => !x.o.userData.kitChao).map(x => { const r = visivel(x.o), c = x.bb.getCenter(V()); return { u: x.o.uuid, n: x.n, x: +c.x.toFixed(2), z: +c.z.toFixed(2), f: +r.f.toFixed(2) }; }).filter(x => x.f >= .3);
+      out.mao = naMao.map(x => nome(x.o)); out.pos = pelve ? [+pelve.x.toFixed(2), +pelve.z.toFixed(2)] : null; });
     return out; };
   return { CUTS: window.__CUTS || [], INTRO: Math.max(window.__INTRO || 0, window.__TRANS_END || 0), DUR: window.__DUR || 40, agua: AGUA.map(a => a.n), wall: WALL_H, kit: !!window.__SONS };
 }, { TOM });
@@ -485,12 +498,24 @@ const END = Math.round(INI.DUR * 30), lo = a0 != null ? Math.round(+a0 * 30) : 0
 const AM = []; INI.CUTS.forEach((c, k) => { const f0 = Math.max(c, INI.INTRO), f1 = k + 1 < INI.CUTS.length ? INI.CUTS[k + 1] : END; if (f1 - f0 < 6) return;
   const fs = new Map([[f0 + 2, 'primeiro'], [Math.round((f0 + f1) / 2), 'meio'], [f1 - 3, 'ultimo']]); for (let f = f0 + 30; f < f1 - 3; f += 30) if (!fs.has(f)) fs.set(f, 'seg');
   [...fs].filter(([f]) => f >= lo && f <= hi).sort((a, b) => a[0] - b[0]).forEach(([f, tipo]) => AM.push({ f, k, tipo })); });
-const ACH = [], INFO = [], VIS = { tom: 0, cercas: 0, plantas: 0, n: 0 }, ALT = [], OBJ = new Map(), ROUPA = new Map();
+// amostras "palavra:" (ITEM CITADO SEM IMAGEM no quadro da palavra): fala com demonstrativo + item ("esse peixe", "o mesmo peixe"); quadro da palavra e +0,5 s
+const ASSUNTOS = { peixe: 'fish|bass|bluegill|perch|crappie|catfish|sunfish|pike|trout|carp|drum|walleye', peixes: 'fish|bass|bluegill|perch|crappie|catfish|sunfish|pike|trout|carp|drum|walleye', robalo: 'bass',
+  lixo: 'trash|junk', vara: 'fishingrod|rod', boia: 'bobber', lampiao: 'lantern', cesto: 'basket', isca: 'bait|worm|lure', machado: 'axe', faca: 'knife', galinha: 'chicken|hen', vaca: 'cow', porco: 'pig' };
+const PALQ = await page.evaluate(A => { const E = window.EP || {}, TXT = window.TXT || [], OFF = E.OFF ?? 0, out = [], sa = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  TXT.forEach((t, i) => { const rx = /\b(esse|este|essa|esta|aquele|aquela|o mesmo|a mesma|os mesmos|as mesmas)\s+(\p{L}+)/gu; let m; const st = sa(t || '');
+    while ((m = rx.exec(st))) { const nm = m[2]; if (!A[nm]) continue; const p = m.index + m[0].length - nm.length, w = st.slice(0, p).split(/\s+/).filter(Boolean).length,
+      dur = (i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i], seg = E.PAL && E.PAL[i] && E.PAL[i][w] != null ? E.PAL[i][w] : p / st.length * Math.max(.5, dur - ((E.pausas || [])[i] || 0));
+      out.push({ i, pal: nm, rx: A[nm], f: Math.round((E.T[i] + OFF) * 30) + Math.round(seg * 30) }); } });
+  return out; }, ASSUNTOS).catch(() => []);
+PALQ.forEach(q => { for (const d of [0, 15]) { const f = q.f + d; if (f < lo || f > hi) continue; const k = INI.CUTS.filter(c => c <= f).length - 1; if (k !== q.i) continue; AM.push({ f, k, tipo: 'palavra:\u0001' + q.rx + '\u0001' + q.pal }); } });
+AM.sort((a, b) => a.f - b.f);
+const ACH = [], INFO = [], VIS = { tom: 0, cercas: 0, plantas: 0, n: 0 }, ALT = [], OBJ = new Map(), ROUPA = new Map(), DL = [];
 await page.evaluate(() => { window.__SEMDESENHO_ANT = window.__SEMDESENHO; window.__SEMDESENHO = true; });
 for (const a of AM) { await page.evaluate(t => window.__seek(t), a.f / 30);
   const r = await page.evaluate(([k, tipo]) => window.__g4(k, tipo), [a.k, a.tipo]); if (!r || r.oculto) continue; VIS.n++; if (r.tom) VIS.tom++; if (r.cercas) VIS.cercas++; if (r.plantas) VIS.plantas++;
   r.A.forEach(x => { if (/^INFO:/.test(x.m)) { if (!INFO.includes(x.m)) INFO.push(x.m); return; } ACH.push({ t: a.f / 30, k: a.k, m: x.m, v: x.v }); });
   if (r.altura) ALT.push({ t: a.f / 30, k: a.k, ...r.altura });
+  if (r.chao) DL.push({ t: a.f / 30, k: a.k, chao: r.chao, mao: r.mao || [], pos: r.pos });
   (r.objs || []).forEach(o => { const key = a.k + '|' + o.u; if (!OBJ.has(key)) OBJ.set(key, []); OBJ.get(key).push({ t: a.f / 30, ...o }); });
   if (r.roupa) { if (!ROUPA.has(a.k)) ROUPA.set(a.k, { t: a.f / 30, r: r.roupa.join(',') }); } }
 await page.evaluate(() => { window.__SEMDESENHO = window.__SEMDESENHO_ANT; });
@@ -506,6 +531,18 @@ else INFO.push('INFO: nenhum quadro com o personagem em pé (idle) nas amostras:
 OBJ.forEach((L, key) => { if (L.length < 2) return; const k = +key.split('|')[0], o0 = L[0];
   for (const o of L.slice(1)) { const d = Math.hypot(o.x - o0.x, o.z - o0.z); if (d <= .05 || o.anima || o0.anima || Math.min(o.mao, o0.mao) <= .1) continue;
     ACH.push({ t: o.t, k, m: `OBJETO SE MOVEU: ${o.n} andou ${Math.round(d * 100)} cm na tomada sem mão a ≤ 10 cm (declare "anima" na ficha)` }); break; } });
+// OBJETO EM DOIS LUGARES (21/12, 3ª revisão do EP60 N-1, regras N4/O2: o robalo deitado no píer na T2 e na T10 enquanto ele carrega "o mesmo peixe"
+// no acampamento na T6–T8): o mesmo item solto (mesmo uuid, mesmo lugar ± 0,5 m) à vista numa tomada antes e numa depois de outra em que o mesmo tipo
+// está na mão a > 5 m dali, sem "larga" desse tipo a ≤ 5 m dali entre elas = o objeto único em dois lugares. Correção: tirar o item do chão depois que
+// ele pega (o kit esconde) ou usar outro item no chão
+{ if (process.env.PZ_DEBUG) DL.forEach(d => console.log('debug dois lugares:', d.k, JSON.stringify(d.mao), JSON.stringify(d.pos), JSON.stringify(d.chao.map(c => [c.n, c.u.slice(0, 6), c.x, c.z, c.f]))));
+  const tp = n => String(n || '').toLowerCase().replace(/^[a-z]+\./, '').split(/[_.]/)[0], larga = (k, t) => ((((TOM || []).find(x => x.T === k) || (TOM || [])[k] || {}).acoes) || []).some(a => a && a.larga && tp(a.larga.item) === t);
+  const vistos = new Map(); DL.forEach(d => d.chao.forEach(c => { if (!vistos.has(c.u)) vistos.set(c.u, []); vistos.get(c.u).push({ ...c, k: d.k, t: d.t }); }));
+  const ja = new Set();
+  vistos.forEach(L => { for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const A = L[a], B = L[b]; if (B.k - A.k < 2 || Math.hypot(A.x - B.x, A.z - B.z) > .5) continue; const t = tp(A.n);
+    const meio = DL.find(d => d.k > A.k && d.k < B.k && d.pos && d.mao.some(m => tp(m) === t) && Math.hypot(d.pos[0] - A.x, d.pos[1] - A.z) > 5);
+    if (!meio || ja.has(A.u + t)) continue; let solto = false; for (let k = meio.k; k <= B.k; k++) { const pk = DL.find(d => d.k === k && d.pos); if (larga(k, t) && pk && Math.hypot(pk.pos[0] - A.x, pk.pos[1] - A.z) <= 5) solto = true; } if (solto) continue; ja.add(A.u + t);
+    ACH.push({ t: B.t, k: B.k, m: `OBJETO EM DOIS LUGARES: ${A.n} no chão em (${A.x}, ${A.z}) na T${A.k} e de novo na T${B.k}, e o mesmo ${t} na mão na T${meio.k} a ${Math.round(Math.hypot(meio.pos[0] - A.x, meio.pos[1] - A.z))} m dali (sem "larga" dele ali entre elas): tirar do chão depois que ele pega, ou outro item` }); } }); }
 // N5: roupa igual em todas as tomadas
 { const L = [...ROUPA].sort((a, b) => a[0] - b[0]); for (let i = 1; i < L.length; i++) if (L[i][1].r !== L[i - 1][1].r) ACH.push({ t: L[i][1].t, k: L[i][0], m: `ROUPA TROCOU: T${L[i - 1][0]} [${L[i - 1][1].r}] → T${L[i][0]} [${L[i][1].r}] (troca só decupada)` }); }
 if (!VIS.tom) INFO.push('INFO: sem window.__tomada (episódio sem o kit projeto/tomada.js): ALVO CORTADO, ASSUNTO TAPADO do bicho e do alvo, ASSUNTO PEQUENO do bicho pulados; BICHO DE FUNDO sem o bicho da ação (fora o que está a ≤ 3 m)');
