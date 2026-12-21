@@ -25,23 +25,34 @@ def quadros(tem, t):   # chaves da tomada na ordem do tempo (ini/meio/fim; captu
 def rotulo(im, txt, W):
     d = ImageDraw.Draw(im); d.rectangle([0, 0, W, 22], fill=(0, 0, 0)); d.text((4, 4), txt, fill=(255, 230, 0)); return im
 
+# 21/12 (4ª revisão do EP60): o kicker (vermelho, mono 30 px) quase some na redução para 270 px e o revisor leu "sem kicker" num quadro que tinha.
+# Redução com LANCZOS e, no rótulo, o que o DOM diz do quadro (tela.json do quadros_tomadas.mjs): "kicker ok" ou "SEM KICKER" (com título à vista)
+def tela_de(p):
+    try: return json.load(open(f'{p}/tela.json', encoding='utf-8'))
+    except (OSError, ValueError): return {}
+def marca(T, k):
+    x = T.get(k)
+    if not x or not x.get('tit'): return ''
+    return ' · kicker ok' if x.get('kicker') else ' · SEM KICKER'
+def abre(p, k, W, H): return Image.open(f'{p}/{k}.png').convert('RGB').resize((W, H), Image.LANCZOS)
+
 def folha(p, saida, so=None):
     tem = json.load(open(f'{p}/tempos.json')); ts = sorted({k.split('_')[0] for k in tem}, key=lambda x: int(x[1:]))
-    ts = [t for t in ts if not so or t in so]; W, H = 270, 480; img = Image.new('RGB', (W * 3 * 2 + 10, H * ((len(ts) + 1) // 2)), (20, 20, 20))
+    ts = [t for t in ts if not so or t in so]; W, H = 270, 480; T = tela_de(p); img = Image.new('RGB', (W * 3 * 2 + 10, H * ((len(ts) + 1) // 2)), (20, 20, 20))
     for n, t in enumerate(ts):
         for j, k in enumerate(quadros(tem, t)[:3]):
-            im = rotulo(Image.open(f'{p}/{k}.png').convert('RGB').resize((W, H)), f'{t} {k.split("_")[1]} {tem[k]:.2f}s', W)
+            im = rotulo(abre(p, k, W, H), f'{t} {k.split("_")[1]} {tem[k]:.2f}s' + marca(T, k), W)
             img.paste(im, ((n % 2) * (W * 3 + 10) + j * W, (n // 2) * H))
-    img.save(saida, quality=85); return saida
+    img.save(saida, quality=92); return saida
 
 def folha_cortes(p, saida):   # par de corte: último quadro de Tn | 1º de Tn+1 (salto de pose, item, luz, câmera, título)
     tem = json.load(open(f'{p}/tempos.json')); ts = sorted({k.split('_')[0] for k in tem}, key=lambda x: int(x[1:]))
-    pares = list(zip(ts, ts[1:])); W, H = 270, 480; COL = 3; img = Image.new('RGB', ((W * 2 + 16) * COL, H * ((len(pares) + COL - 1) // COL)), (20, 20, 20))
+    pares = list(zip(ts, ts[1:])); W, H = 270, 480; T = tela_de(p); COL = 3; img = Image.new('RGB', ((W * 2 + 16) * COL, H * ((len(pares) + COL - 1) // COL)), (20, 20, 20))
     for n, (a, b) in enumerate(pares):
         ka, kb = quadros(tem, a)[-1], quadros(tem, b)[0]; x0, y0 = (n % COL) * (W * 2 + 16), (n // COL) * H
-        img.paste(rotulo(Image.open(f'{p}/{ka}.png').convert('RGB').resize((W, H)), f'{a} fim {tem[ka]:.2f}s', W), (x0, y0))
-        img.paste(rotulo(Image.open(f'{p}/{kb}.png').convert('RGB').resize((W, H)), f'{b} ini {tem[kb]:.2f}s', W), (x0 + W, y0))
-    img.save(saida, quality=85); return saida
+        img.paste(rotulo(abre(p, ka, W, H), f'{a} fim {tem[ka]:.2f}s' + marca(T, ka), W), (x0, y0))
+        img.paste(rotulo(abre(p, kb, W, H), f'{b} ini {tem[kb]:.2f}s' + marca(T, kb), W), (x0 + W, y0))
+    img.save(saida, quality=92); return saida
 
 if modo == 'antes':
     captura(f'{BASE}/antes'); print(f'ok: quadros de referência em {BASE}/antes')
