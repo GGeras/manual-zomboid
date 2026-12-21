@@ -39,3 +39,5 @@ Não invente critério fora do doc. Fato que não está em `info-validada/`: o a
 - `tempo` = duração estimada da ficha (ou "—"); `item` = número do item acima; `regra` = seção do `roteiro.md` ou id.
 - Depois: `sem achado: T...`.
 - Achado que dá para medir no texto (palavras/s, número fora do fato, símbolo, termo sem explicação na 1ª vez): diga como medir, para virar checagem no `conferir_roteiro.py` (`canal/portoes.md` §7).
+
+**Além do jogo (decisão (g), 21/12):** expressão, gesto, reação, ênfase de câmera e acabamento que o jogo não tem são bem-vindos e você SUGERE onde faltam para reter atenção. Só reprove se mudarem a informação dita ou sugerirem mecânica que o jogo não tem.

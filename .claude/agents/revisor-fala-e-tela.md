@@ -47,3 +47,5 @@ Não invente critério fora da linha. Modal parada com câmera ou ação viva n�
 - `item` = id da regra (ex.: `T3`, `S1`).
 - Depois: `sem achado: T...`.
 - Achado que dá para medir (palavra × quadro, número × fala, som × evento): diga como medir, para virar portão (`canal/portoes.md` §7).
+
+**Além do jogo (decisão (g), 21/12):** expressão, gesto, reação, ênfase de câmera e acabamento que o jogo não tem são bem-vindos e você SUGERE onde faltam para reter atenção. Só reprove se mudarem a informação dita ou sugerirem mecânica que o jogo não tem.

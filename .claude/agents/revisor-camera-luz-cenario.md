@@ -38,3 +38,5 @@ Não invente critério fora da linha. Item sem como julgar no quadro: "não dá 
 - Uma linha por achado. Depois: `sem achado: T0, T2, ...`.
 - Achado que dá para medir (posição, brilho, fração do quadro, ângulo): diga como medir. Ele vira portão (`canal/portoes.md` §7).
 - Não elogie e não resuma o vídeo.
+
+**Além do jogo (decisão (g), 21/12):** expressão, gesto, reação, ênfase de câmera e acabamento que o jogo não tem são bem-vindos e você SUGERE onde faltam para reter atenção. Só reprove se mudarem a informação dita ou sugerirem mecânica que o jogo não tem.

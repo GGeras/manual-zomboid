@@ -33,3 +33,5 @@ Responda sim (cumpre o número da linha) ou o achado (o que muda entre os dois q
 - `T` = o par (ex.: `T3|T4`) ou `vídeo`; `tempo` = o instante do corte; `item` = id da regra (ex.: `N4`, `G2`).
 - Depois: `sem achado: T0|T1, ...`.
 - Achado que dá para medir (deslocamento, ângulo, item visível): diga como medir, para virar portão (`canal/portoes.md` §7).
+
+**Além do jogo (decisão (g), 21/12):** expressão, gesto, reação, ênfase de câmera e acabamento que o jogo não tem são bem-vindos e você SUGERE onde faltam para reter atenção. Só reprove se mudarem a informação dita ou sugerirem mecânica que o jogo não tem.

@@ -34,6 +34,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | (d) escala | **O mundo de sprite cresce × 1,29.** Personagem = 0,60 da altura do andar, como no jogo. Bicho, item e móvel na razão do jogo, sem escala própria (V3, V10). |
 | (e) sombra | **As duas.** A mancha elíptica do jogo sob personagem, zumbi, bicho e veículo (0,66 × luz do ladrilho) + a sombra pintada dos sprites, nunca apagada + a sombra de sol suave como acabamento do canal (L4, L5, V6). |
 | (f) noite | **A do jogo:** ≈ 15% do brilho do dia, cinza neutro, + lua até 0,075. Toda cena noturna tem fonte do jogo perto do assunto (lampião, vela, tocha, fogueira); noite sem fonte reprova. Luz por hora e estação pela tabela do `ClimateMain.lua` (L9, V4, V5). |
+| (g) além do jogo | **Expressão além do jogo** (Bruno, 21/12): o vídeo DEVE ganhar o que segura a atenção mesmo sem existir no jogo (expressão facial, gesto, reação, ênfase de câmera, animação de acabamento, efeito de cinema), CONTANTO QUE não mude a informação dita nem dê a entender mecânica que o jogo não tem. O que ensina (regra, número, item, ação e o resultado dela, menu, som da ação) segue 100% do jogo. Teste: tirando o acréscimo, a informação muda? Se não muda e não sugere mecânica falsa, **entra sempre**. Revisor nunca reprova acréscimo só por "não existe no jogo". |
 
 ## Como ler
 - Uma regra por linha: `id (origem) | regra | critério sim/não | dono | checagem`. A origem (R1–R33, §n do `qualidade-de-take`, relatório de 20/12) fica entre parênteses para o histórico achar.
