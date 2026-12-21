@@ -1349,7 +1349,8 @@ export function lago(x0, z0, o = {}) {
     // agua(f, {ondas: 0..1}): anima brilho e ondulações; ondas = 0 → sem peixe no ponto
     agua(f, op = {}) { const t = f / 30, kO = op.ondas ?? 1;
       baseTex.offset.x = t * .006; baseTex.offset.y = t * .002; glintTex.offset.x = t * .02; glintTex2.offset.x = -t * .013; glintTex2.offset.y = t * .004;
-      gl1.material.opacity = .17 + .06 * Math.sin(t * .9); gl2.material.opacity = .12 + .05 * Math.sin(t * 1.3 + 1);
+      const d = clamp(window.LUZ_DIA ?? 1); mAg.emissiveIntensity = .35 * d;   // brilho próprio e reflexo seguem a hora (21/12, EP60: água mais clara à noite)
+      gl1.material.opacity = (.17 + .06 * Math.sin(t * .9)) * d; gl2.material.opacity = (.12 + .05 * Math.sin(t * 1.3 + 1)) * d;
       aneis.forEach(m => { const { n } = m.userData, a = (t * .45 + n / 3) % 1; m.scale.setScalar(.12 + a * .9); m.material.opacity = .55 * (1 - a) * kO; });
       return L; },
     cor(c) { mAg.color.set(c); return L; },
@@ -1642,7 +1643,7 @@ export function luzDoJogo(J, o = {}) { const L = o.metade || 16; luzAutomatica()
       const Ll = T.rgb.map(lin), s = SF * vis;
       hemi.color.setRGB(Ll[0] * (1 - s), Ll[1] * (1 - s), Ll[2] * (1 - s)); hemi.groundColor.copy(hemi.color).multiplyScalar(.8); hemi.intensity = G;
       const se = Math.max(Math.sin(el), .3); sun.color.setRGB(Ll[0] * s / se, Ll[1] * s / se, Ll[2] * s / se); sun.intensity = G;
-      DIR.set(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.25, Math.sin(q)) * Math.cos(el)).multiplyScalar(20); sun.position.copy(sun.target.position).add(DIR); window.SOL_DIR = DIR;
+      DIR.set(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.25, Math.sin(q)) * Math.cos(el)).multiplyScalar(20); sun.position.copy(sun.target.position).add(DIR); window.SOL_DIR = DIR; window.LUZ_DIA = clamp(lum(T.rgb) / LDIA);
       // neblina do jogo (ColFogNew) na luz da hora: a borda nunca é preto nem a grama do motor
       // (o tom de cor fica na cena; a neblina só escurece junto: cinza do jogo × brilho da hora)
       const nb = J.neblina || [.5, .5, .55], lz = Math.min(1, lum(T.rgb) / LDIA); cor.setRGB(nb[0] * lz, nb[1] * lz, nb[2] * lz, THREE.SRGBColorSpace);
