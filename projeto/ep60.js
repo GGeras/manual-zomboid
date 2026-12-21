@@ -29,10 +29,10 @@ Object.assign(CENA.objetos.find(o => o.uid === 'l6'), { x: 25.75, z: 27.35 });  
 Object.assign(CENA.objetos.find(o => o.uid === 'l9'), { x: 23.9, z: 27.2 });
 Object.assign(CENA.objetos.find(o => o.uid === 'l5'), { x: 24.2, z: 26.4 });   // 19/12 (06 s): o balde saiu de trás do peixe na mão (T0–T1)   // 19/12: a rede saiu de baixo dos pés dele (ponta do píer)   // a vara do mapa vira a dele, pousada ao lado quando tira o peixe (T0–T1)
 const novo = (uid, item, x, z, giro, o = {}) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: o.rot || 0, w: o.w || 1, d: o.d || 1, giro, ...(o.y != null && { y: o.y }) });
-novo('e1', 'objeto.tacklebox_ground', 25.45, 28.9, [0, 25, 0]);   // caixa de pesca na ponta do píer (21/12: a 0,85 m dele, cabe no plano fechado da T1)
+novo('e1', 'objeto.tacklebox_ground', 25.25, 29.15, [0, 25, 0]);   // caixa de pesca na ponta do píer (21/12: a 0,85 m dele, cabe no plano fechado da T1)
 // 2ª revisão 21/12 (T2 no médio: CHÃO LISO nas tábuas): a linha e a caixa de anzóis do jogo nas tábuas, junto do 2º ponto
-novo('e7', 'objeto.fishingline', 24.85, 26.35, [0, 35, 0]); novo('e8', 'objeto.boxoffishinghooks', 24.45, 26.75, [0, 70, 0]);
-novo('e9', 'objeto.knifefillet', 25.75, 28.3, [0, 50, 0]); novo('e10', 'objeto.mug_metal', 24.3, 25.35);   // faca de filé e caneca nas tábuas (T1/T2)
+novo('e7', 'objeto.fishingline', 24.5, 26.9, [0, 35, 0]); novo('e8', 'objeto.boxoffishinghooks', 24.45, 26.75, [0, 70, 0]);
+novo('e9', 'objeto.knifefillet', 26.1, 27.95, [0, 50, 0]); novo('e10', 'objeto.mug_metal', 24.3, 25.35);   // faca de filé e caneca nas tábuas (T1/T2)
 // 2ª revisão (T2: CHÃO LISO 13%, a passarela do píer vazia no alto do quadro): saco de estopa e lata de cerveja do jogo nas tábuas da passarela
 novo('e11', 'objeto.bag_gunny_ground', 23.4, 23.2, [0, 30, 0]); novo('e12', 'objeto.beercan_ground', 24.2, 23.9, [0, 80, 0]);
 novo('e2m', 'movel.furniture_tables_low_01_13', 8, 10, undefined, { rot: 3 });   // 19/12 (Bruno: "ajuste a orientação do móvel da TV"): a frente do rack (prateleira) para o mesmo lado da tela                   // 19/12 (Bruno: "TV voando"): o desenho da TV do jogo fica na altura de um móvel → a mesinha do jogo embaixo
@@ -90,8 +90,11 @@ const apoia = (o, y = .012) => { o.updateMatrixWorld(true); _b.setFromObject(o);
 { const o = porUid('l29'); if (o) o.visible = false; }
 // l27 (peixe frito, 0% visível atrás do desenho da tora-banco l23 em todo quadro: portão ITEM ESCONDIDO NO MÓVEL): sai, como a l29
 { const o = porUid('l27'); if (o) o.visible = false; }
+// a faca de filé das tábuas: fora só na T0 (do alto ficava atrás dele, desenhada no peito: ITEM SOLTO NO AR)
+const FACA = porUid('e9');
 const VARA_CHAO = porUid('l2');   // a vara deitada do mapa: só na T1 (ele a pousou nas tábuas para mostrar o peixe; no resto do vídeo está na mão dele)
-const PEIXE_PIER = porUid('l6');   // o robalo deitado no píer é o da T0: só aparece depois (T2 em diante)
+const PEIXE_PIER = porUid('l6');   // o robalo deitado no píer é o da T0: só na T2 e na T3 (ele o pousou depois da T1 e o leva ao acampamento na T6;
+// 3ª revisão 21/12, N-1: na T9–T10 ele continuava no píer com o mesmo peixe na mão no acampamento)
 if (PEIXE_PIER) atravessa(PEIXE_PIER, .15);   // 21/12: de lado na tela (de ponta ficava com 48 px; ASSUNTO PEQUENO)
 const LAMP_PIER = porUid('l10'), COOLER = porUid('e4'), CESTO = porUid('e3');
 // os bluegills pequenos do mapa na areia: com o da mão no quadro liam como o mesmo peixe (portão MESMO ITEM DUPLICADO) e, de 27 px, nem
@@ -203,6 +206,8 @@ const MEIO = k => new THREE.Vector3(lerp(PE.x, LONGE.x, k), 0, lerp(PE.z, LONGE.
 // T2 (outra lançada) num 2º ponto da borda do píer, 1,8 m do primeiro (o quadro, 2,2 m): o corte muda de lugar (CORTE SEM MUDANÇA / PLANO REPETIDO, G2/D3)
 const PE2 = W(26.3, 27.25);   // o barril do mapa (carpentry_02_52) ocupa o ladrilho (26; 26): ele fica na tábua de cima
 const AGUA_PE = maoEm('s_fishpickup', PE, RY_LAGO, 'L'), AGUA_LIXO = maoEm('s_fishingpickup_trash', PE2, RY_LAGO, 'L');
+// T0: a boia junto do peixe que ele tira (30 cm para o lago, no rumo da linha)
+const BOIA_T0 = (() => { const d = new THREE.Vector3(LONGE.x - AGUA_PE.x, 0, LONGE.z - AGUA_PE.z).normalize(); return new THREE.Vector3(AGUA_PE.x + d.x * .3, 0, AGUA_PE.z + d.z * .3); })();
 // praia: a areia acaba em i 12,5; o peixe pequeno é tirado na areia, no ponto da mão esquerda do s_fishpickup
 // 21/12 (revisores: "vale onde a boia cai, não onde você está" sem prova): ele recua na areia (1,1 m da água) e a boia cai rente à margem (0,8 m)
 const PRAIA = W(11.4, 28.8), MARGEM = W(12.7, 28.95), BEIRA = W(13.3, 29.1), RY_PRAIA = para(PRAIA, BEIRA);
@@ -285,11 +290,14 @@ const { fechado: FE, medio: ME, aberto: AB, geral: GE } = PLANO;
 
 const mundo = f => { MAPA.atualizar?.(f); [BOIA, ...FILA].forEach(o => { if (o) o.visible = false; }); if (BOIA) BOIA.userData.pend = null;
   LINHA.visible = false; [...ANEIS, ...RESP, ...GOTAS].forEach(r => { r.visible = false; }); SETAS = [];
-  if (VARA_CHAO) VARA_CHAO.visible = false; if (PEIXE_PIER) PEIXE_PIER.visible = true; if (LAMP_CAMP) LAMP_CAMP.visible = true; if (LAMP_PRAIA) LAMP_PRAIA.visible = true; };
+  if (FACA) FACA.visible = true;
+  if (VARA_CHAO) VARA_CHAO.visible = false; if (PEIXE_PIER) PEIXE_PIER.visible = false; if (LAMP_CAMP) LAMP_CAMP.visible = true; if (LAMP_PRAIA) LAMP_PRAIA.visible = true; };
 
 // ---------- tempos presos à fala ----------
-// T0: a mão chega ao peixe (quadro 21 do s_fishpickup, a .8) em "Seu personagem"; a fisgada 48 quadros antes
-const T0P = () => palavra(0, 'Seu') - 21 / .8, T0B = () => T0P() - 48;
+// T0 (3ª revisão 21/12, F-2: "Esse peixe" apontava para o vazio, o peixe só saía da água em "Seu personagem"): a tomada já entra com ele
+// tirando o peixe (s_fishpickup do quadro T0Q0) e o peixe sai da água 12 quadros antes da palavra "peixe": na palavra já está de perfil no
+// peito (ITEM CITADO SEM IMAGEM, ASSUNTO PEQUENO NA MÃO)
+const T0C = () => palavra(0, 'peixe') - 12, T0Q0 = () => Math.max(0, 21 - T0C() * .8);
 // T4: morde em "margem"; briga até sobrar o s_fishpickup inteiro até mostrar o peixe (quadro 100) antes do corte
 const T4 = len => { const tb = palavra(4, 'margem') + 6, ts = tb + 36, tf = Math.max(ts + 48, len - 100 / .8 - 3); return { tb, ts, tf }; };
 const T4FIM = () => { const len = dur(4), { tf } = T4(len); return Math.min((len - 1 - tf) * .8, nq('s_fishpickup') - 1); };   // quadro do s_fishpickup no corte para a T5
@@ -312,31 +320,43 @@ const boiaNaVara = () => { if (!VARA_CHAO || !BOIA) return; VARA_CHAO.updateWorl
 // rosto pulava 16° no corte)
 const OLHA7 = l => { const tl = 40, td = palavra(7, 'dezenas'); return Math.max(.5 * sm((l - tl - 50) / 14), .85 * sm((l - td + 10) / 10) * sm((td + 56 - l) / 12)); };
 const TOMADAS = [
-  // T0 gancho — alto: o lago e o píer → desce até ele; a boia afunda, ele fisga (s_fishingstrike, 1ª metade) e tira o peixe (s_fishpickup):
-  // a vara fica na direita, o robalo entra na esquerda no quadro do contato, saindo da água no ponto da mão, e vai para o peito de perfil (mostra)
-  (lf, f, len, c) => { hora(18.2, 18.25); if (PEIXE_PIER) PEIXE_PIER.visible = false; const tp = T0P(), t = T0B(), tc = Math.ceil(tp + 21 / .8);
+  // T0 gancho — abre do alto (ABERTURA) com ele já tirando o robalo da água: a mão esquerda chega ao peixe em "peixe" (s_fishpickup), o peixe
+  // sai respingando, vai direto para o peito de perfil (kit mostra, desde o contato: nunca passa pela cabeça, P-6) e a boia sobe para a ponta
+  // da vara; a câmera desce ao médio. Em "ganhou quinze" a decepção do kit
+  (lf, f, len, c) => { hora(18.2, 18.25); if (FACA) FACA.visible = false; const q0 = T0Q0(), tc = T0C(), ti = Math.round((70 - q0) / .8);
     // o s_fishpickup não cabe até o fim antes do corte: tirado o peixe, volta ao idle da pesca (GESTO CORTADO: o corte cai em pose de descanso)
-    const r = seq(lf, f, PE, RY_LAGO, [[0, 'Fishing:idle'], [t - 2, 'Fishing:strike', { ate: .52 }], [tp, 'Fishing:pickup', { q0: 0, alvo: AGUA_PE, mao: 'L' }], [tp + 88, 'Fishing:idle', { mis: 16 }]]);
-    maos({ R: ROD }, [{ q: tc, mao: 'L', pega: BASS }]); if (lf >= tc) { mostraDesde(lf, tc); quem(malhaDaMao('L')); }
-    if (lf < tp) { pesca(f, LONGE, bate(lf, t), t); if (lf > 45 && BOIA) quem(BOIA); if (BOIA) expr({ olha: BOIA, peso: .6 * sm((tp - 6 - lf) / 10) }); } else { if (r.q < 21) respingo(AGUA_PE, lf, tp + 4, .7); recolhe(lf, tp, LONGE); if (BOIA) quem(BOIA); }   // a boia (causa do respingo) acima das modais; depois pendurada na vara
-    som('waterSplash', { q: Math.round(t), causa: BOIA, motivo: 'a boia afunda: o peixe morde', db: -17 }); som('getFish', { q: tc, causa: malhaDaMao('L'), motivo: 'o peixe sai da água na mão esquerda', db: -16 });
-    // abre no geral (lago e píer, ABERTURA: ≥ 1,5 × a mediana) e desce devagar até o aberto, com o alvo quase parado (pan ≤ 0,35 da largura/s)
-    voo(c, lf, [[0, PIER_G, 22], [30, PIER_G, 22], [125, MEIO(.48), AB], [len, MEIO(.15), ME]]); },   // fecha no médio ao tirar o peixe (revisores: pequeno)
+    seq(lf, f, PE, RY_LAGO, [[0, 'Fishing:pickup', { q0, alvo: AGUA_PE, mao: 'L' }], [ti, 'Fishing:idle', { mis: 16 }]]);
+    maos({ R: ROD }, [{ q: tc, mao: 'L', pega: BASS }]); if (lf >= tc) { mostra({ mao: 'L', peso: sm((lf - tc + 1) / 12) }); quem(malhaDaMao('L')); }
+    // tirado o peixe, o rosto vem para a câmera (DE COSTAS NA FALA-CHAVE em "sessenta": ele tira o peixe virado para o lago)
+    expr({ olha: 'camera', peso: .75 * sm((lf - tc - 2) / 12) });
+    // a boia vem junto do peixe (a linha esticada da ponta da vara até ela) e, tirado o peixe, fica pendurada na ponta
+    if (lf < tc) { if (BOIA) { BOIA.position.set(BOIA_T0.x, AGUA_Y, BOIA_T0.z); BOIA.rotation.z = Math.sin(f / 30 * 9) * .3; BOIA.visible = true; const pt = vara(); if (pt) linha(pt, BOIA.position, 0); quem(BOIA); } }
+    else recolhe(lf, tc, BOIA_T0);
+    respingo(AGUA_PE, lf, lf < tc - 3 ? 0 : tc - 3, lf < tc - 3 ? .9 : .8); if (lf < tc + 20) aneis(AGUA_PE, f, -40, 1.4);
+    som('waterSplash', { q: 1, causa: BOIA, motivo: 'o peixe se debate na água junto da boia: ele vai tirá-lo', db: -17 }); som('getFish', { q: tc, causa: malhaDaMao('L'), motivo: 'o peixe sai da água na mão esquerda', db: -16 });
+    // abre alto (ABERTURA: nos 1,5 s depois do OFF ≥ 1,5 × a mediana) com ele, o peixe e a água no quadro, e desce devagar até o médio
+    voo(c, lf, [[0, mid(PE, AGUA_PE, .45), AB * 1.1], [45, mid(PE, AGUA_PE, .4), AB * 1.08], [150, mid(PE, AGUA_PE, .15), ME], [len, mid(PE, AGUA_PE, .1), ME]]); },
   // T1 dois por centímetro — perto: a vara deitada no píer; ele mostra o robalo de perfil no peito e olha o peixe; a seta entra no peixe
-  (lf, f, len, c) => { hora(18.25, 18.31); if (PEIXE_PIER) PEIXE_PIER.visible = false; if (VARA_CHAO) VARA_CHAO.visible = true; boiaNaVara();
+  (lf, f, len, c) => { hora(18.25, 18.31); if (VARA_CHAO) VARA_CHAO.visible = true; boiaNaVara();
     seq(lf, f, PE1, RY_MOSTRA, [[0, 's_idle']], { novo: true }); maos({ L: BASS }); mostra({ mao: 'L', peso: 1 }); quem(malhaDaMao('L'));
     // olha o peixe de leve (rosto ≤ 50° da câmera nos gestos da fala); a seta em cima do peixe (projetada com a pose final)
     const ts = palavra(1, 'Pesca') - 4; expr({ olha: OLHA_PEIXE, peso: .4 * sm((lf - 6) / 14) });
     if (lf >= ts) SETAS.push([seta, () => sobre(malhaDaMao('L')), lf - ts]);
     voo(c, lf, [[0, W(26.1, 28.9), FE], [len, W(25.9, 28.9), FE * .94]]); },   // fechado: o peixe grande na tela (do médio do fim da T0); aproxima devagar
   // T2 lixo — outra lançada: tira lixo (s_fishingpickup_trash; o lixo entra na esquerda no contato) e reprova de frente em "Um só"
-  (lf, f, len, c) => { hora(18.33, 18.37); const tg = cabe(palavra(2, 'Um só') - 6, 's_emotethumbsdown', len, 1);
+  (lf, f, len, c) => { hora(18.33, 18.37); if (PEIXE_PIER) PEIXE_PIER.visible = true; const tg = cabe(palavra(2, 'Um só') - 6, 's_emotethumbsdown', len, 1);
     seq(lf, f, PE2, RY_LAGO, [[0, 'Fishing:pickuptrash', { q0: 0, vel: 1, alvo: AGUA_LIXO, mao: 'L' }], [tg, 's_emotethumbsdown', { vel: 1, volta: 's_fishingidle' }]]);
-    maos({ R: ROD }, [{ q: 21, mao: 'L', pega: LIXO }]); if (lf < 21) respingo(AGUA_LIXO, lf, 6, .6);
+    // 3ª revisão 21/12 (P-2): o polegar para baixo é da esquerda, a do lixo: ele devolve o lixo à água logo antes do gesto (kit: cai da mão e afunda)
+    const tq = tg - 4, AGUA_DEV = new THREE.Vector3(AGUA_LIXO.x, AGUA_Y, AGUA_LIXO.z);
+    maos({ R: ROD }, [{ q: 21, mao: 'L', pega: LIXO }, { q: tq, mao: 'L', larga: LIXO, onde: AGUA_DEV, chao: LIXO, cai: 12, afunda: 2 }]);
+    // tirado o lixo, ele o mostra de lado no peito (longe do rosto) até soltar
+    if (lf > 21) mostra({ mao: 'L', peso: sm((lf - 21) / 14) * sm((tq + 8 - lf) / 14) });
+    if (lf < 21) respingo(AGUA_LIXO, lf, 6, .6); else if (lf >= tq + 11) respingo(AGUA_LIXO, lf, tq + 11, .5);
     som('waterSplash', { q: 21, causa: malhaDaMao('L'), motivo: 'o lixo sai da água na mão esquerda', db: -18 });
-    voo(c, lf, [[0, W(26.2, 26.75), ME], [len, W(26.1, 26.72), ME]]); },   // médio, no 2º ponto do píer (do fechado da T1; PLANO REPETIDO: T1, T2 e T10 eram fechados no píer)
+    som('waterSplash', { q: tq + 11, causa: 'S', motivo: 'o lixo que ele soltou cai na água', db: -20 });
+    voo(c, lf, [[0, W(26.2, 26.75), ME], [tg, W(26.15, 26.74), ME], [len, W(26.1, 26.72), ME * .84]]); },   // médio, no 2º ponto do píer (do fechado da T1; PLANO REPETIDO: T1, T2 e T10 eram fechados no píer)
   // T3 nível zero — de cima: lança (s_fishingcast) e espera; a boia longe com as ondulações
-  (lf, f, len, c) => { hora(18.39, 18.43); const tl = palavra(3, 'Agora') + 20, segs = [[0, 'Fishing:idle'], [tl, 'Fishing:cast', { q0: 0 }], [tl + nq('s_fishingcast') / .8 - 8, 'Fishing:idle']];
+  (lf, f, len, c) => { hora(18.39, 18.43); if (PEIXE_PIER) PEIXE_PIER.visible = true; const tl = palavra(3, 'Agora') + 20, segs = [[0, 'Fishing:idle'], [tl, 'Fishing:cast', { q0: 0 }], [tl + nq('s_fishingcast') / .8 - 8, 'Fishing:idle']];
     const corpo = l => { seq(l, f - lf + l, PE, RY_LAGO, segs); maos({ R: ROD }); };
     corpo(lf); const L = lanca(lf, f, tl, ALVO3, corpo); if (BOIA) quem(BOIA); if (L.caiu && BOIA) expr({ olha: BOIA, peso: .6 * sm((lf - L.t) / 12) });
     som('fishingline', { q: Math.ceil(L.tr), causa: BOIA, motivo: 'a linha corre: a boia solta da ponta da vara', db: -16 });
@@ -351,6 +371,8 @@ const TOMADAS = [
     const segs = [[0, 'Fishing:idle'], [tb + 6, 'Fishing:strike', { ate: .52 }]];
     for (let k = 0; ts + k * SEG < tf; k++) segs.push([ts + k * SEG, pux(k), { q0: 0, ate: 19 / nq(pux(k)), acao: k % 2 ? 'Fishing:strikemedium' : 'Fishing:strike', mis: 6 }]);
     segs.push([tf, 'Fishing:pickup', { q0: 0, alvo: AREIA_PEGA, mao: 'L' }]);
+    // em "Vale onde a boia cai" o rosto vem para a câmera (DE COSTAS NA FALA-CHAVE: ele tira o peixe virado para a água)
+    expr({ olha: 'camera', peso: .75 * sm((lf - palavra(4, 'Vale') + 16) / 12) });
     const r = seq(lf, f, PRAIA, RY_PRAIA, segs); maos({ R: ROD }, [{ q: tc, mao: 'L', pega: GILL }]); if (lf >= tc) { mostraDesde(lf, tc); quem(malhaDaMao('L')); }
     // a seta vermelha fica na boia SÓ enquanto ela está na água rente à margem ("com a boia perto da margem"); recolhida, a seta sai (revisores
     // 21/12, 2ª rodada: o ▼ apontava água vazia em "onde a boia cai")
@@ -365,33 +387,40 @@ const TOMADAS = [
     seq(lf, f, PRAIA, RY_PRAIA, [[0, 's_idle'], [tn, 's_emoteno']], { de: ['s_fishpickup', T4FIM(), false], misDe: 12 });
     maos({ R: ROD, L: GILL }); mostra({ mao: 'L', peso: 1 }); quem(malhaDaMao('L')); voo(c, lf, [[0, W(11.85, 28.6), ME], [len, W(11.75, 28.6), ME]]); },   // médio (do fechado máximo do fim da T4: CORTE com mudança de tamanho; a fala 5 não é sobre o peixe; ele à esquerda do centro: o pinheiro da esquerda saía em primeiro plano)
   // T6 VIRADA — acampamento à noite: chega andando com o robalo na direita (s_walk), para diante do cesto e reprova em "um quarto"
-  (lf, f, len, c) => { hora(21.98, 22.03); const tw = 38, k = clamp(lf / tw), p = mid(CAMP_IN, CAMP, k), r = para(CAMP_IN, CAMP), td = cabe(palavra(6, 'um quarto') - 6, 's_emotethumbsdown', len);
-    seq(lf, f, lf < tw ? p : CAMP, r, [[0, 's_walk', { q0: 0, vel: 1 }], [tw, 's_idle'], [td, 's_emotethumbsdown']]);
+  (lf, f, len, c) => { hora(22.05, 22.08); const tw = 38, k = clamp(lf / tw), p = mid(CAMP_IN, CAMP, k), r = para(CAMP_IN, CAMP), td = cabe(palavra(6, 'um quarto') - 6, 's_emotethumbsdown', len, 1);
+    seq(lf, f, lf < tw ? p : CAMP, r, [[0, 's_walk', { q0: 0, vel: 1 }], [tw, 's_idle'], [td, 's_emotethumbsdown', { vel: 1 }]]);
     // passos: o kit alterna as variantes do jogo (PZ_grassFoot_01..05) sozinho
-    maos({ R: BASS }); const nw = nq('s_walk') / 2; for (let q = 6; q < tw; q += nw) som('PZ_grassFoot_01', { q: Math.round(q), causa: 'S', motivo: 'passo dele na grama (s_walk)', db: -20 });
+    // 3ª revisão 21/12: parado, ele mostra o robalo na frente do corpo, abaixo do peito (flanco para a câmera, longe da fogueira na tela e da
+    // cabeça baixa da decepção: MÃO NO ROSTO) e o abaixa antes do corte
+    maos({ R: BASS }); if (lf > tw) mostra({ mao: 'R', peso: sm((lf - tw) / 26) * sm((len - 6 - lf) / 26), lado: .06, frente: .35, alt: -.12, sobe: 10, tela: 1 }); const nw = nq('s_walk') / 2; for (let q = 6; q < tw; q += nw) som('PZ_grassFoot_01', { q: Math.round(q), causa: 'S', motivo: 'passo dele na grama (s_walk)', db: -20 });
     voo(c, lf, [[0, mid(CAMP_ALTO, CAMP_IN, .45), AB], [tw, mid(CAMP_ALTO, CAMP, .6), AB], [tw + 60, CAMP, FE * .8], [len, CAMP, FE * .8]]); },   // chega no aberto (ele entra a x ≤ 0,72), fecha no rosto (virada)
   // T7 nível 3 e dezenas de peixes — do alto: agacha no cesto (s_lootlow), a mão direita leva o robalo para dentro no contato (fica no cesto);
   // levanta e, de frente, fica indeciso (s_emoteundecided) junto de "dezenas"; a grade de peixes cresce na terra, inteira no quadro
-  (lf, f, len, c) => { hora(22.04, 22.08); const tl = 40, tu = cabe(palavra(7, 'dezenas') - 4, 's_emoteundecided', len);
+  (lf, f, len, c) => { hora(22.09, 22.11); const tl = 40, tu = cabe(palavra(7, 'dezenas') - 4, 's_emoteundecided', len);
     seq(lf, f, CAMP, RYC, [[0, 's_idle'], [tl, 'Loot:low', { q0: 0, vel: 1, alvo: BOCA, mao: 'R', mis: 20 }], [tl + 40, 's_idle', { mis: 20 }], [Math.max(tl + 62, tu), 's_emoteundecided']]);
     maos({ R: BASS }, [{ q: tl + 19, mao: 'R', larga: BASS }]);
     fila(clamp((lf - 4) / (len * .7)) * (NFILA + 1), 1, 0, true); quem(...FILA.filter((o, k) => o.visible && k < clamp((lf - 4) / (len * .7)) * (NFILA + 1)));
     // a cabeça vai para a grade: de leve desde que ela começa a crescer, inteira em "dezenas" (suspiro do kit)
-    expr({ olha: GRADE_C, peso: OLHA7(lf) });
+    // no s_lootlow ele olha de leve a boca do cesto (NÃO OLHA O ASSUNTO ≤ 45°, sem ficar DE COSTAS NA FALA-CHAVE ≤ 110°); depois a grade (o alvo passa de um ao outro pelo peso, sem salto)
+    { const wB = .3 * sm((lf - tl + 6) / 10) * sm((tl + 50 - lf) / 10), wG = OLHA7(lf); expr({ olha: { mix: [BOCA, GRADE_C, wG / Math.max(1e-3, wB + wG)] }, peso: Math.max(wB, wG) }); }
     const C7 = mid(CAMP, GRADE_C, .5);
     voo(c, lf, [[0, mid(CAMP, GRADE_C, .3), ME], [Math.round(len * .55), C7, ME], [len, C7, ME]]); },   // médio: ele e as fileiras inteiras (do fechado da T6)
   // T8 quatro vezes — tira o robalo do cesto (s_lootlow: a direita pega no contato), levanta e faz joinha (s_thumbsup, esquerda) em "quatro";
   // com bônus a grade cai para um quarto (sobram os 4 da frente)
-  (lf, f, len, c) => { hora(22.09, 22.12); const tl = 40, tj = cabe(palavra(8, 'quatro') - 8, 's_thumbsup', len, 1);
+  (lf, f, len, c) => { hora(22.12, 22.14); const tl = 40, tj = cabe(palavra(8, 'quatro') - 8, 's_thumbsup', len, 1);
     seq(lf, f, CAMP, RYC, [[0, 's_idle'], [tl, 'Loot:low', { q0: 0, vel: 1, alvo: BOCA, mao: 'R', mis: 20 }], [tl + 38, 's_idle', { mis: 20 }], [Math.max(tl + 60, tj), 's_thumbsup', { vel: 1 }]]);
-    maos({}, [{ q: tl + 19, mao: 'R', pega: BASS }]); if (lf > tl + 34) mostra({ mao: 'R', peso: sm((lf - tl - 34) / 12) });   // o robalo de perfil no peito (flanco para a câmera)
-    expr({ olha: GRADE_C, peso: OLHA7(dur(7) - 1) * sm((30 - lf) / 20) });   // continua olhando as fileiras do fim da T7, com o mesmo peso (rosto sem salto no corte)
+    maos({}, [{ q: tl + 19, mao: 'R', pega: BASS }]); if (lf > tl + 40) mostra({ mao: 'R', peso: sm((lf - tl - 40) / 24), lado: .02, frente: .35, alt: .05, sobe: 35, tela: 1, dorso: -1 });   // o robalo de perfil no peito (flanco para a câmera), na frente dele e subindo: na tela longe da fogueira (3ª revisão, P-1)
+    // olha as fileiras do fim da T7 (o mesmo peso: sem salto no corte) → a boca do cesto no s_lootlow → a câmera no joinha (ROSTO DE COSTAS NO GESTO)
+    // alvos misturados pelo peso de cada um (sem troca seca de alvo: na troca o rosto saltava 10 cm, SALTO 58,37 s)
+    { const wG = OLHA7(dur(7) - 1) * sm((30 - lf) / 20), wB = .3 * sm((lf - tl + 6) / 10) * sm((tl + 44 - lf) / 10), wC = .75 * sm((lf - tj + 2) / 10);
+      const a1 = wG + wB > 1e-4 ? { mix: [GRADE_C, BOCA, wB / (wG + wB)] } : BOCA, ws = wG + wB + wC;
+      expr({ olha: ws > 1e-4 ? { mix: [a1, 'camera', wC / ws] } : 'camera', peso: Math.max(wG, wB, wC) }); }   // continua olhando as fileiras do fim da T7, com o mesmo peso (rosto sem salto no corte)
     // o som de nível do jogo (UI) no "quatro"; o kit corta no corte da tomada, com fade
     som('levelup', { q: palavra(8, 'quatro'), causa: 'S', motivo: 'o XP dele sobe: "quatro vezes"', db: -18 });
     fila(NFILA + 3 - clamp((lf - 12) / 34) * (NFILA + 3 - NBONUS), 3, NBONUS); quem(...FILA.slice(0, NBONUS)); if (lf > tl + 19) quem(malhaDaMao('R'));   // o quadro é dele, do peixe e dos 4 que sobram
     voo(c, lf, [[0, mid(CAMP, GRADE_C, .5), AB * .9], [tl + 50, mid(CAMP, GRADE_C, .5), AB * .9], [len, mid(CAMP, FRENTE_C, .5), AB * .9]]); },   // aberto (do médio da T7): ele, o peixe e os 4 que sobram acima da modal (no fechado ficavam sob a modal; T6 fecha no rosto)
   // T9 regra prática — volta ao píer à noite: lança longe da beira (o mesmo arremesso da T3); lampião aceso nas tábuas (kit)
-  (lf, f, len, c) => { hora(22.14, 22.17); const tl = palavra(9, 'lance') - 22, segs = [[0, 'Fishing:idle'], [tl, 'Fishing:cast', { q0: 0 }], [tl + nq('s_fishingcast') / .8 - 8, 'Fishing:idle']];
+  (lf, f, len, c) => { hora(22.15, 22.17); const tl = palavra(9, 'lance') - 22, segs = [[0, 'Fishing:idle'], [tl, 'Fishing:cast', { q0: 0 }], [tl + nq('s_fishingcast') / .8 - 8, 'Fishing:idle']];
     const corpo = l => { seq(l, f - lf + l, PE, RY_LAGO, segs); maos({ R: ROD }); };
     corpo(lf); const L = lanca(lf, f, tl, LONGE, corpo); if (L.caiu) SETAS.push([seta, () => BOIA, lf - L.t]); if (BOIA) quem(BOIA); if (L.caiu && BOIA) expr({ olha: BOIA, peso: .6 * sm((lf - L.t) / 12) });
     som('fishingline', { q: Math.ceil(L.tr), causa: BOIA, motivo: 'a linha corre: a boia solta da ponta da vara', db: -16 });
@@ -401,6 +430,8 @@ const TOMADAS = [
   (lf, f, len, c) => { hora(22.17, 22.19); const tw = cabe(palavra(10, 'Manda') - 10, 's_emotewavebye', len);
     pontaPara(LONGE);   // a linha está na água: no aceno a vara segue apontando para a boia (revisores 21/12: a ponta ia ao chão)
     seq(lf, f, PE, RY_LAGO, [[0, 'Fishing:idle'], [tw, 's_emotewavebye', { volta: 's_fishingidle' }]]); maos({ R: ROD });
+    // continua olhando a boia do fim da T9 (mistura: rosto sem salto no corte) e solta em 24 quadros
+    if (BOIA) expr({ olha: BOIA, peso: .6 * sm((24 - lf) / 24) });
     pesca(f, LONGE, 0); voo(c, lf, [[0, MEIO(.12), ME], [Math.max(40, len - 110), PE, FE], [len - 72, PE, FE], [len, MEIO(.2), 20]]); },   // entra no médio (do geral da T9, a mesma parte do píer no quadro), fecha nele e sobe no fim (FECHO)
 ];
 // seta: a de cada tomada projeta com a câmera final; a que não foi pedida no quadro some; a de alvo que não está à vista (oculto ou fora da
