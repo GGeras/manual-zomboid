@@ -63,6 +63,26 @@ def medir(f=None, x=None):
     S = [float(v) for v in re.findall(r' S:\s*(-?[\d.]+)', r[:corte])]
     return dict(I=num(r'I:\s+(-?[\d.]+) LUFS'), S=max(S, default=-70.0), pico=num(r'Peak:\s+(-?[\d.]+) dBFS'))
 
+def da_cena():   # 20/12 (linha K): com EP.sfxDaCena (cfg/js) ou "sfxDaCena": true no ep.json, os sons de ação saem da cena (som() do kit)
+    js = ''.join(open(f, encoding='utf-8').read() for f in (f'ep{ep}.cfg.js', f'ep{ep}.js') if os.path.exists(f))
+    return MAN.get('sfxDaCena') is True or bool(re.search(r'sfxDaCena\s*[:=]\s*true', js))
+def ambiente(e):   # o que fica no ep.json com o som pela cena: cama de ambiente (loop "ate", nome ambient*, ou {"ambiente": true})
+    o = e[3] if len(e) > 3 else {}
+    return 'ate' in o or bool(o.get('ambiente')) or e[0].lower().startswith('ambient')
+def lista_sfx():   # mesmo formato do ep.json: ["nome", tempo, dB, {opções}]; tempo em número = segundos no vídeo
+    base = MAN.get('sfx', [])
+    if not da_cena(): return base, False
+    print('sons pela cena: node pipeline/sons_cena.mjs', ep, flush=True)
+    r = subprocess.run(['node', 'pipeline/sons_cena.mjs', ep]); f = f'{OUT}/sons.json'
+    sons = json.load(open(f, encoding='utf-8')) if r.returncode == 0 and os.path.exists(f) else []
+    if not sons:
+        print(f'AVISO: sfxDaCena ligado mas a cena não deu sons ({"sons_cena.mjs falhou" if r.returncode else "sons.json vazio"}): usando os sfx do ep.json (tempo fixo, podem escorregar com a voz)')
+        return base, False
+    amb = [e for e in base if ambiente(e)]
+    acao = [[s['id'], float(s['t']), s.get('db', -18), dict(s.get('o') or {}, causa=s.get('causa'), T=s.get('T'))] for s in sons]
+    print(f'sons pela cena: {len(acao)} da cena (sons.json) + {len(amb)} de ambiente do ep.json; {len(base) - len(amb)} sfx de ação do ep.json ignorados')
+    return amb + acao, True
+
 def st_audio():
     N = int(TOTAL * SR); z = lambda: np.zeros((N, 2), np.float32)
     def put(buf, x, t, g=1.0):
@@ -83,7 +103,8 @@ def st_audio():
     put(base, B, DUR, .32)                                    # batida do cartão final
     CUTS_S = [C(int(at)) / FPS for k, (at, red) in enumerate(SC) if k]
     REL = []; ns = MAN['vo'].replace('audio/n', 'audio/ns').rsplit('.', 1)[0] + '.json'; FRASES = json.load(open(ns, encoding='utf-8')) if os.path.exists(ns) else []
-    for e in MAN.get('sfx', []):                               # ["nome", tempo, dB, {opções}]
+    SFX, CENA_SONS = lista_sfx()
+    for e in SFX:                                              # ["nome", tempo, dB, {opções}]
         fp = find('sfx', e[0])
         if fp is None: continue
         x = load(fp); x /= (np.abs(x).max() + 1e-9); t = when(e[1]); o = e[3] if len(e) > 3 else {}
@@ -98,7 +119,7 @@ def st_audio():
         if fo and fo < len(x): x[-fo:] *= np.linspace(1, 0, fo)[:, None]
         put(sfx, x, t, db(e[2]))
         k = max([i for i, (at, red) in enumerate(SC) if C(int(at)) / FPS <= t] or [0]); fr = max([i for i in range(len(T)) if F[i] / FPS <= t + .05] or [0])
-        REL.append(f'{t:6.2f}s  cena {k:<2} frase {fr:<2}  {e[0]:<26} {e[2]:>4} dB  {len(x) / SR:4.1f}s   "{FRASES[fr][:44] if fr < len(FRASES) else ""}"')
+        REL.append(f'{t:6.2f}s  cena {k:<2} frase {fr:<2}  {e[0]:<26} {e[2]:>4} dB  {len(x) / SR:4.1f}s   "{FRASES[fr][:44] if fr < len(FRASES) else ""}"' + (f'  causa: {o["causa"]}' if o.get('causa') else ''))
     open(f'{OUT}/sons.txt', 'w', encoding='utf-8').write('SONS DO JOGO — quando toca, em qual cena e frase\n\n' + '\n'.join(REL) + '\n')
     apr = json.load(open('assets/music/aprovadas.json', encoding='utf-8')) if os.path.exists('assets/music/aprovadas.json') else {}
     if MAN.get('musica') and apr.get(MAN['musica'], {}).get('status') != 'aprovada': print(f'AVISO: música "{MAN["musica"]}" ainda não foi ouvida/aprovada pelo Jose (assets/music/aprovadas.json)')
@@ -125,7 +146,7 @@ def st_audio():
     g = VOL['final'] - medir(tmp)['I']; m = nivelar(g)
     if abs(m['I'] - VOL['final']) > .3: g += VOL['final'] - m['I']; m = nivelar(g)    # o limitador come um pouco: corrige uma vez
     os.remove(tmp)
-    print(f'audio: {TOTAL:.2f}s  volume final {m["I"]:.1f} LUFS (ganho {g:+.1f} dB)  trecho mais alto {m["S"]:.1f}  pico {m["pico"]:.1f} dBTP  música={MAN.get("musica") or "drone"}  sons={len(MAN.get("sfx", []))}')
+    print(f'audio: {TOTAL:.2f}s  volume final {m["I"]:.1f} LUFS (ganho {g:+.1f} dB)  trecho mais alto {m["S"]:.1f}  pico {m["pico"]:.1f} dBTP  música={MAN.get("musica") or "drone"}  sons={len(SFX)}{" (da cena)" if CENA_SONS else ""}')
     if not VOL['final_min'] <= m['I'] <= VOL['final_max']: print(f'AVISO: volume final fora do padrão ({VOL["final_min"]} a {VOL["final_max"]} LUFS)')
     if m['S'] > VOL['curto_max']: print(f'AVISO: trecho de 3 s acima do padrão (máximo {VOL["curto_max"]} LUFS)')
     if m['pico'] > VOL['pico_max']: print(f'AVISO: pico acima do padrão (máximo {VOL["pico_max"]} dBTP)')
@@ -184,7 +205,11 @@ def st_final():
     print('final:', f'{OUT}/video.mp4')
 
 def st_check():
-    r = subprocess.run([sys.executable, f'{SKILL}/scripts/look.py', f'{OUT}/video.mp4', '--expect', f'{TOTAL:.2f}', '--expect-audio'], capture_output=True, text=True)
+    # G3 (20/12): o look.py genérico reprova "end hold" > 1,4 s, mas o cartão final do canal (logo_frames.py: outro de 66 quadros,
+    # animação nos 12 primeiros) fica parado de propósito TAIL − 12/30 = 1,8 s. Limite = esse parado + 0,2 s: o G3 só reprova se o
+    # fim ficar parado mais que o cartão (ex.: cena congelada antes do logo ou cartão maior que o TAIL).
+    hold = TAIL - 12 / FPS + 0.2
+    r = subprocess.run([sys.executable, f'{SKILL}/scripts/look.py', f'{OUT}/video.mp4', '--expect', f'{TOTAL:.2f}', '--expect-audio', '--hold-warn', f'{hold:.2f}'], capture_output=True, text=True)
     print('\n'.join((r.stdout + r.stderr).strip().splitlines()[-9:]))
 
 def st_capa():

@@ -39,12 +39,18 @@ def base_main():
     return {i['id']: i['hash'] for i in json.loads(r.stdout.decode('utf-8'))['itens']}
 
 
+def _ep(e):
+    """'07' e 7 viram '7'; episódio com nome ('site', 'diario', 'perdido') fica como está (int('site') derrubava a etapa, 20/12)."""
+    e = str(e).strip()
+    return str(int(e)) if e.isdigit() else e.lower()
+
+
 def candidatos(ep, banco):
     import previas_catalogo as prev
     main_ = base_main()
     lista = []
     for i in itens_locais():
-        if i['categoria'] == 'som' or str(int(ep)) not in [str(int(e)) for e in i['episodios']] or not prev.modo(i):
+        if i['categoria'] == 'som' or _ep(ep) not in [_ep(e) for e in i['episodios']] or not prev.modo(i):
             continue
         b = (banco or {}).get(i['id'])
         mudou = main_.get(i['id']) != i['hash'] or bool(b and b.get('previa_path') and b.get('previa_hash') != i['hash'])

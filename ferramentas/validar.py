@@ -5,6 +5,7 @@ Uso (na raiz do repo):
   python ferramentas/validar.py           confere tudo (erro se o fatos.json estiver desatualizado)
   python ferramentas/validar.py --gerar   regera o fatos.json a partir das tabelas de info-validada/ e confere
   python ferramentas/validar.py --ep NN   mostra item por item do catálogo não aprovado no EPNN (sem --ep: resumo por episódio)
+  Com --gerar (previa.bat/final.bat) os avisos de roteiro e catálogo saem só como contagem por episódio; -v ou --ep NN mostram tudo.
 """
 import os, re, sys, json, unicodedata, subprocess
 
@@ -165,7 +166,18 @@ try:
 except Exception as ex:
     avisos.append(f'status do catálogo indisponível ({ex.__class__.__name__})')
 
-for a in avisos: print('AVISO:', a)
+def _ep_do_aviso(a):   # 'roteiros/ep57-…' → EP57, 'catálogo EP60:' → EP60, curta/teaser → o nome do roteiro; geral → None
+    m = re.match(r'roteiros/(?:ep(\d+)-|([\w-]+)\.md)', a) or re.match(r'catálogo EP(\w+):', a)
+    return None if not m else ('EP' + m.group(1)) if m.group(1) else m.group(m.lastindex)
+if '--gerar' in sys.argv and '--ep' not in sys.argv and '-v' not in sys.argv:   # 20/12: o .bat mostrava ~60 avisos de outros episódios
+    from collections import Counter
+    cont = Counter(k for k in map(_ep_do_aviso, avisos) if k)
+    for a in avisos:
+        if not _ep_do_aviso(a): print('AVISO:', a)
+    if cont: print(f'AVISO: {sum(cont.values())} aviso(s) de roteiro/catálogo por episódio (detalhe: validar.py --ep NN ou -v): '
+                   + ' · '.join(f'{k} {v}' for k, v in sorted(cont.items(), key=lambda kv: (not kv[0][2:].isdigit(), kv[0][2:].zfill(4) if kv[0][2:].isdigit() else kv[0]))))
+else:
+    for a in avisos: print('AVISO:', a)
 for e in erros: print('ERRO:', e)
 print(f'{len(fatos)} fatos validados · {len(rasc)} em rascunho · {len(erros)} erro(s) · {len(avisos)} aviso(s)')
 sys.exit(1 if erros else 0)
