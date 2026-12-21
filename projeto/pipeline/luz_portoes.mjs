@@ -8,7 +8,8 @@
 //   tabela: o mesmo quadro com as fontes apagadas na hora da tomada e ao meio-dia (relógio do kit), razão por canal no chão (linear, alvo float)
 //   pisca: quadro f e f+1 com a câmera e as luzes de f; diferença fora do que se move de propósito
 //   vinheta e clima: print da página (com o DOM) × canvas; com e sem a camada de clima
-//   luz pulou: intensidade de toda luz em todo quadro de cada tomada (sem desenhar)
+//   luz pulou: intensidade de toda luz em todo quadro de cada tomada (sem desenhar); no corte, o brilho do chão comum (último quadro × 1º, mesmo lugar)
+//   costura: linha fina na diagonal do ladrilho dentro do mesmo chão (canvas no tamanho cheio); ficha × imagem: fonte acesa/apagada da ficha × quadro
 // Amostras: 1º (+2), meio e último (−2) quadro de cada tomada (L15). Abertura fixa (EP.OFF) fora.
 // Tabela de luz do jogo: assets/pz/luz_do_jogo.json (pipeline/pz/luz_do_jogo.py, ClimateMain.lua + latitude 38).
 // Exceção só declarada: "aceitos" do epNN.ep.json ([de, até, "começo da mensagem", "motivo"]) -> ACEITO.
@@ -43,7 +44,9 @@ function condTomada(i) { const t = tomDe(i) || {}, luzT = String(t.luz || ''), l
   const clima = /chuv/.test(tx) ? 'chuva' : /neve|nevasca/.test(tx) ? 'neve' : /neblina|névoa|nevoa/.test(tx) ? 'neblina' : /nublad/.test(tx) ? 'nublado' : null;
   const interior = /\binterior\b/i.test(luzT) || (!/\bexterior\b/i.test(luzT) && /\binterior\b/i.test(luzH) && !/\bexterior\b/i.test(luzH));
   const apagada = /apagad/i.test(JSON.stringify(t.objetos || '') + luzT + JSON.stringify(t.apagada || ''));
-  return { clima, interior, apagada }; }
+  const ficha = [t.lugar, t.luz, JSON.stringify(t.objetos || ''), t.apagada].map(x => String(x || '')).join(' · ');
+  const fontes = (t.fontes || []).filter(f => f && f.id).map(f => ({ id: String(f.id), acesa: f.acende ? true : f.apaga ? false : f.acesa }));
+  return { clima, interior, apagada, ficha, fontes }; }
 
 const browser = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: process.env.PZ_GPU ? ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] : ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
@@ -128,6 +131,19 @@ await page.evaluate(async CFG => {
     if ((o.isInstancedMesh && o.renderOrder === -1) || /^(floors|blends)/.test(t)) r = true;
     else if (o.geometry && o.geometry.type === 'PlaneGeometry' && !t && !(o.userData && o.userData.item)) { bb.setFromObject(o); r = bb.getSize(v1).y < .05 && bb.getSize(v1).x > 3; }
     CHAO.set(o, r); return r; };
+  // ---------- água: impressão digital dos ladrilhos de água do jogo (paletas: pisos com "agua"; a mesma do cena_portoes.mjs) ----------
+  const PALT = await import('./assets/tiles/paletas.js').then(m => m.default).catch(() => null), AGUA = [], TEXA = new Map(), AGUA_T = new Map();
+  const nomesAgua = PALT ? [...new Set(Object.entries(PALT.pisos || {}).filter(([k, v]) => /agua/i.test(k + ' ' + (v.nome || ''))).flatMap(([, v]) => v.sprites || []))] : [];
+  await Promise.all(nomesAgua.map(n => new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+    AGUA.push({ w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }); res(); }; im.onerror = res; im.src = './assets/tiles/' + n + '.png'; })));
+  const dadosT = t => { if (TEXA.has(t)) return TEXA.get(t); let A = null; const im = t && t.image;
+    try { if (im && im.width) { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); A = { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }; } } catch { }
+    if (A || (im && im.width)) TEXA.set(t, A); return A; };
+  const ehAgua = o => { const m = o && (Array.isArray(o.material) ? o.material[0] : o.material), t = m && m.map; if (!t) return false; if (AGUA_T.has(t)) return AGUA_T.get(t); const A = dadosT(t); if (!A) return false;
+    const ok = AGUA.some(w => { if (w.w !== A.w || w.h !== A.h) return false; const cx = w.w >> 1, cy = w.h - 32; let n = 0;
+      for (const [dx, dy] of [[0, 0], [-16, 0], [16, 0], [0, -6], [0, 6], [-30, 0], [30, 0], [-8, -4], [8, 4]]) { const i = ((cy + dy) * w.w + cx + dx) * 4; if (w.d[i + 3] < 250) continue; n++;
+        if (Math.abs(w.d[i] - A.d[i]) > 6 || Math.abs(w.d[i + 1] - A.d[i + 1]) > 6 || Math.abs(w.d[i + 2] - A.d[i + 2]) > 6) return false; } return n >= 5; });
+    AGUA_T.set(t, ok); return ok; };
   // ---------- tabela de luz do jogo ----------
   const HORAS = CFG.horas;
   const tab = h => { if (!HORAS) return null; h = ((h % 24) + 24) % 24; let i = 0; while (i < HORAS.length - 2 && HORAS[i + 1][0] <= h) i++;
@@ -283,6 +299,35 @@ await page.evaluate(async CFG => {
           if (st >= .15 && sm >= .05 && dh > 25) out.push(`COR FORA DA HORA: matiz da luz ${Math.round(hm)}° × ${Math.round(ht)}° da tabela às ${fH(hora)} (Δ ${Math.round(dh)}°, máx 25°)`);
           else if (st >= .3 && sm < .08) out.push(`COR FORA DA HORA: luz sem a cor da hora (saturação ${f2(sm)} × ${f2(st)} da tabela às ${fH(hora)})`);
           else if (st < .1 && sm > .3 && amb > .2) out.push(`COR FORA DA HORA: tinta de cor na luz (saturação ${f2(sm)}, matiz ${Math.round(hm)}°) onde a tabela é neutra às ${fH(hora)}`); } } }
+    // ---- LUZ PULOU NO CORTE (dados): brilho médio de cada chão (malha) neste quadro; o Node compara o último da Tn com o 1º da Tn+1
+    { const C = new Map(); for (let p = 0; p < N; p++) { const ob = I.lista[I.ids[p]]; if (!ob || !ehChao(ob)) continue; const c = C.get(ob.uuid) || [0, 0, nome(ob)]; c[0] += Y(C0, p); c[1]++; C.set(ob.uuid, c); }
+      info.chao = Object.fromEntries([...C].filter(([, c]) => c[1] >= 1500).map(([u, c]) => [u, [+(c[0] / c[1]).toFixed(1), c[1], c[2]]])); info.horaQ = hora; }
+    // ---- COSTURA NA ÁGUA / LINHA DE EMENDA: linha fina reta na diagonal do ladrilho (inclinação ±0,5 na tela) com água dos dois lados, ≥ 120 px seguidos (1080)
+    if (AGUA.length) { const WF = cv.width, HF = cv.height, kF = WF / 1080, o3 = Math.max(2, Math.round(3 * kF)), cF = document.createElement('canvas'); cF.width = WF; cF.height = HF;
+      const gF = cF.getContext('2d', { willReadFrequently: true }); desenha(); gF.drawImage(cv, 0, 0); const D = gF.getImageData(0, 0, WF, HF).data, YF = new Float32Array(WF * HF);
+      for (let q = 0; q < WF * HF; q++) YF[q] = .2126 * D[q * 4] + .7152 * D[q * 4 + 1] + .0722 * D[q * 4 + 2];
+      const sx = W2 / WF, sy = H2 / HF, idF = (x, y) => I.ids[Math.min(H2 - 1, Math.floor(y * sy)) * W2 + Math.min(W2 - 1, Math.floor(x * sx))];
+      // ladrilho de chão (InstancedMesh do mapa; o deck/plano fica fora: tábua tem linha de propósito); 2 = água do jogo
+      const chaoF = (x, y) => { const id = idF(x, y), ob = id && I.lista[id]; return ob && ob.isInstancedMesh && ob.renderOrder === -1 ? (ehAgua(ob) ? 2 : 1) : 0; };
+      const MIN = Math.round(120 * kF), cor = new Float64Array(6); let melhor = null;
+      for (const sl of [.5, -.5]) for (let c = -Math.ceil(WF * .5); c < HF + Math.ceil(WF * .5); c++) { let run = 0, gap = 0, ini = 0, id0 = 0;
+        for (let x = 0; x < WF; x++) { const y = Math.round(c + sl * x); if (y < o3 || y >= HF - o3) { run = 0; continue; }
+          // a emenda é um vão entre ladrilhos: no passe de IDs o próprio pixel pode não ser água; vale a água dos dois lados
+          const ac = chaoF(x, y - o3), ab = chaoF(x, y + o3), id = ac && ab && (ac === 2 || ab === 2) ? 1 : 0, q = y * WF + x; let hit = false;
+          if (id) { const a = YF[q] - YF[q - o3 * WF], b = YF[q] - YF[q + o3 * WF]; hit = Math.min(a, b) > 10 || Math.min(-a, -b) > 10;
+            if (!hit && y + 1 < HF - o3) { const q2 = q + WF, a2 = YF[q2] - YF[q2 - o3 * WF], b2 = YF[q2] - YF[q2 + o3 * WF]; hit = Math.min(a2, b2) > 10 || Math.min(-a2, -b2) > 10; } }
+          // cor dos dois lados (2 × o3) somada ao longo da linha: emenda dentro da água tem a mesma cor dos dois lados; borda de deck ou de outro chão não
+          if (hit) { if (!run) { ini = x; id0 = id; cor.fill(0); } run++; gap = 0; const qa = (y - 2 * o3 < 0 ? q : q - 2 * o3 * WF) * 4, qb = (y + 2 * o3 >= HF ? q : q + 2 * o3 * WF) * 4;
+            for (let k = 0; k < 3; k++) { cor[k] += D[qa + k]; cor[k + 3] += D[qb + k]; } } else if (run && ++gap > 3) { run = 0; gap = 0; }
+          if (run >= MIN && (!melhor || run > melhor.n) && Math.max(...[0, 1, 2].map(k => Math.abs(cor[k] - cor[k + 3]) / run)) <= 20) melhor = { n: run, x0: ini, y0: Math.round(c + sl * ini), sl, id: id0 }; } }
+      if (melhor) out.push(`COSTURA NA ÁGUA / LINHA DE EMENDA: linha reta fina de ${Math.round(melhor.n / kF)} px na diagonal do ladrilho na água (de x ${Math.round(melhor.x0 / kF)}, y ${Math.round(melhor.y0 / kF)}; máx 120 px seguidos: água de 2+ ladrilhos sem linha na emenda)`); }
+    // ---- FICHA × IMAGEM: fonte declarada apagada/acesa na ficha (fontes, ou "fogueira apagada" no texto) × estado no quadro
+    { const PLf = pontuais(), acesaF = c => PLf.some(l => perto(l.getWorldPosition(v2), c, 1.2)), TIPOS = [['fogueira', /campfire|fogueira/i], ['lampião', /lantern|lampi/i], ['vela', /candle|(^|[^a-z])velas?([^a-z]|$)/i], ['lareira', /fireplace|lareira/i]];
+      const txt = String(o.ficha || '').toLowerCase();
+      nomeados(FOGO).forEach(x => { const c = centro(x); if (!naTela(c)) return; for (let q = x.parent; q; q = q.parent) if (q === S.g) return; const nm = nomesF(x), real = acesaF(c);
+        const D = [], f = (o.fontes || []).find(f => nm.split(' ').includes(f.id) || nm.includes(f.id)); if (f && f.acesa != null) D.push([!!f.acesa, `fontes ${f.id} ${f.acesa ? 'acesa' : 'apagada'}`]);
+        for (const [rot, rx] of TIPOS) { if (!rx.test(nm)) continue; const m = txt.match(new RegExp(rot.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/a/g, '[aã]') + '[^·,;.]{0,25}?\\b(apagad[ao]|acesa|aceso)')); if (m) D.push([!/apagad/.test(m[1]), `"${m[0]}"`]); break; }
+        D.forEach(([decl, de]) => { if (decl !== real) out.push(`FICHA × IMAGEM: ${nome(x)} ${real ? 'acesa' : 'apagada'} no quadro e a ficha diz ${de} (ficha e imagem iguais: mudar a ficha ou a cena)`); }); }); }
     return { out, info }; }
 
   // ================================================== pisca: f × f+1 com câmera e luzes de f ==================================================
@@ -379,12 +424,13 @@ const ROT = await page.evaluate(() => window.__LP.rotulos());
 const Ci = j => j < T.length ? Math.round((T[j] + OFF) * 30) - 3 : Math.round(((END || dur - OFF) + OFF) * 30);
 const achados = [], add = (t, i, m) => achados.push({ t, i, m }), INFO = [], VIS = { kit: 0, hora: 0, tabela: 0, cond: 0, amostras: 0 };
 if (await page.evaluate(() => window.__LP.pintada())) add(0, -1, 'SOMBRA PINTADA APAGADA: EP.semSombraPng ligado no cfg (a sombra do PNG do sprite nunca é apagada)');
-const DURF = Math.round(dur * 30);
+const DURF = Math.round(dur * 30), PRI = [], ULT = [];
 for (let i = 0; i < T.length; i++) { const a = Ci(i) + 2, z = Math.min(Ci(i + 1), DURF) - 2; if (z <= a) continue;
   const cd = { ...condTomada(i), rotulo: ROT[i] || ROT.padrao || '' };
   for (const [f, meio] of [[a, false], [Math.round((a + z) / 2), true], [z, false]]) { const t = f / 30; if (t <= ABRE + .05 || t >= dur - .05) continue;
     await page.evaluate(t => window.__seek(t), t);
     let r; try { r = await page.evaluate(o => window.__LP.medir(o), { ...cd, t }); } catch (e) { add(t, i, 'PORTÃO NÃO RODOU (luz_portoes medir): ' + String(e).slice(0, 140)); continue; }
+    if (f === a) PRI[i] = r.info; if (f === z) ULT[i] = r.info;
     VIS.amostras++; if (r.info.kit) VIS.kit++; if (r.info.hora) VIS.hora++; if (r.info.tabela) VIS.tabela++; if (r.info.cond) VIS.cond++; r.out.forEach(m => add(t, i, m));
     await page.evaluate(t => window.__seek(t), t);
     try { (await page.evaluate(o => window.__LP.pisca(o), { t })).forEach(m => add(t, i, m)); } catch (e) { add(t, i, 'PORTÃO NÃO RODOU (luz_portoes pisca): ' + String(e).slice(0, 140)); }
@@ -397,6 +443,13 @@ for (let i = 0; i < T.length; i++) { const a = Ci(i) + 2, z = Math.min(Ci(i + 1)
   if (f1 - f0 > 1) { try { (await page.evaluate(([a, b]) => window.__LP.pulos(a, b), [f0, f1])).forEach(p => add(p.f / 30, i, `LUZ PULOU: ${p.nome} ${String(p.i0).replace('.', ',')} → ${String(p.i1).replace('.', ',')} em 1 quadro (salto > 50%; acende/apaga só em rampa de 3–10 quadros)`)); }
     catch (e) { add(f0 / 30, i, 'PORTÃO NÃO RODOU (luz_portoes pulos): ' + String(e).slice(0, 140)); } }
 }
+// LUZ PULOU NO CORTE: mesmo lugar (mesmo "ponto N" ou o mesmo texto de lugar na ficha) e ≤ 30 min de diferença: o chão comum (a mesma malha,
+// ≥ 1500 px nos dois lados) muda de brilho > 15% entre o último quadro da Tn e o 1º da Tn+1
+{ const ponto = i => { const l = String((tomDe(i) || {}).lugar || ''), m = l.match(/ponto\s*(\d+)/i); return m ? 'p' + m[1] : l.split(/[,;(]/)[0].trim().toLowerCase() || null; };
+  for (let i = 1; i < T.length; i++) { const u = ULT[i - 1], v = PRI[i]; if (!u || !v || !u.chao || !v.chao) continue; const pu = ponto(i - 1), pv = ponto(i);
+    if (!pu || pu !== pv) continue; if (u.horaQ != null && v.horaQ != null && Math.abs(v.horaQ - u.horaQ) > .5 + 1e-6) continue;
+    let pior = null; for (const [k, a] of Object.entries(u.chao)) { const b = v.chao[k]; if (!b) continue; const d = Math.abs(b[0] - a[0]) / Math.max(1, Math.max(a[0], b[0])); if (!pior || d > pior.d) pior = { d, a: a[0], b: b[0], n: a[2] }; }
+    if (pior && pior.d > .15) add((Ci(i) + 2) / 30, i, `LUZ PULOU NO CORTE: chão ${pior.n} ${Math.round(pior.a)} → ${Math.round(pior.b)} de brilho (${Math.round(pior.d * 100)}%) do fim da T${i - 1} para a T${i} no mesmo lugar${u.horaQ != null && v.horaQ != null ? ` (${Math.round(Math.abs(v.horaQ - u.horaQ) * 60)} min)` : ''} (máx 15%: luz da hora e da fonte iguais nos dois lados do corte)`); } }
 [...new Set(errs)].forEach(e => add(0, -1, 'ERRO NA PÁGINA: ' + e.slice(0, 200)));
 await browser.close();
 if (!VIS.kit) INFO.push('INFO: sem window.__tomada (episódio sem o kit): ASSUNTO ESCURO, LUZ NA MÃO APAGADA, LUZ FORA DA TABELA, COR FORA DA HORA pulados; LAMPIÃO DE DIA e sombras pela etiqueta EP.luz da cena');

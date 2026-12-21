@@ -13,6 +13,7 @@
 //     TEXTO FORA DA CAIXA            texto além da borda da célula/quadro dele (> 2 px)
 //     CONECTOR ANTES DO ELEMENTO     sinal (→ × + = ✕) entra > 2 quadros antes do elemento da direita (quadros exatos de window.__events)
 //     FICHA FORA DA ZONA             ficha/receita lateral fora de x 40–300, y 560–960
+//     SETA NO ROSTO                  seta ▼ do kit (setaObjeto) a < 12 px da caixa da cabeça (Bip01_Head ± 13 cm projetada; passe com o 3D a cada 6 quadros)
 //   Os quadros 0..abertura+1 s rodam com o 3D (a queima do manual é desenhada pelo ep3d.js); o resto só com o relógio do HUD (rápido).
 //   --3d: tudo com o 3D. Relatório também em out/Video NN - Nome/inspecao/tela.txt.
 import { createRequire } from 'node:module';
@@ -123,6 +124,20 @@ blocos.forEach((B, k) => { const gap = (B.corpo ?? (B.fim + PASSO)) - B.f0; if (
 for (const p of await page.evaluate(() => window.__telaPares())) {
   if (p.fa == null || p.fb == null) continue; if (LIMIT && p.fa > nQ) continue;
   if (p.fa < p.fb - 2) erro('CONECTOR ANTES DO ELEMENTO', p.a, p.fa, `"${p.ta}" entra ${p.fb - p.fa} quadros antes de "${p.tb}" (T${p.sc})`); }
+// SETA NO ROSTO (21/12): seta ▼ do kit (setaObjeto, animacoes.js) a < 12 px da caixa da cabeça (Bip01_Head ± 13 cm, projetada) — passe com o 3D a cada 6 quadros
+if (await page.evaluate(() => [...document.querySelectorAll('div')].some(d => d.textContent === '▼'))) {
+  await page.evaluate(async () => { const E = await import('./engine.js'); window.__telaE = E; });
+  for (let f = Math.ceil((info.intro + 30) / 6) * 6; f <= nQ; f += 6) {
+    const r = await page.evaluate(f => { window.__seek(f / 30); const E = window.__telaE, T3 = E.THREE, S = E.S, cam = E.cam, GL = document.getElementById('gl');
+      const setas = [...document.querySelectorAll('div')].filter(d => d.textContent === '▼' && d.style.display !== 'none' && +(getComputedStyle(d).opacity) > .5);
+      if (!setas.length || !S || !S.g || !S.g.visible || !S.pz || !S.pz.bones || !S.pz.bones.Bip01_Head || !GL) return null;
+      for (let p = S.g; p; p = p.parent) if (!p.visible) return null;
+      cam.updateMatrixWorld(); S.g.updateMatrixWorld(true); const c = S.pz.bones.Bip01_Head.getWorldPosition(new T3.Vector3()), up = new T3.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), rt = new T3.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
+      const sc = p => { const v = p.clone().project(cam); return [GL.offsetLeft + (v.x + 1) / 2 * GL.clientWidth, GL.offsetTop + (1 - v.y) / 2 * GL.clientHeight]; };
+      const pts = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => sc(c.clone().addScaledVector(rt, .13 * a).addScaledVector(up, .13 * b))), H = [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))];
+      return setas.map(d => { const b = d.getBoundingClientRect(), w = b.width, h = b.height, A = [b.left + w * .15, b.top + h * .2, b.right - w * .15, b.bottom - h * .2];
+        const gx = Math.max(0, A[0] - H[2], H[0] - A[2]), gy = Math.max(0, A[1] - H[3], H[1] - A[3]); return { d: Math.round(Math.hypot(gx, gy)), A: A.map(Math.round), H: H.map(Math.round) }; }); }, f);
+    (r || []).forEach(x => { if (x.d < 12) erro('SETA NO ROSTO', 'seta', f, `seta ▼ a ${x.d} px da cabeça do personagem (seta x ${x.A[0]}–${x.A[2]}, y ${x.A[1]}–${x.A[3]}; cabeça x ${x.H[0]}–${x.H[2]}, y ${x.H[1]}–${x.H[3]}; mín 12 px: seta ao lado do objeto, longe do rosto)`); }); } }
 const AJ = await page.evaluate(() => window.__TELA_AJUSTES || []);
 await browser.close();
 

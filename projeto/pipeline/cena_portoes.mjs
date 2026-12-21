@@ -262,11 +262,12 @@ const INI = await page.evaluate(async ({ TOM }) => {
       else if (best.box) { const px = Math.max((best.box[2] - best.box[0]) * 1080, (best.box[3] - best.box[1]) * 1920); if (px < 70) add(`ASSUNTO PEQUENO: ${id} com ${Math.round(px)} px no maior lado (mín 70 px)`, px); } } });
 
     // C12: centro do grupo no quadro do meio
-    if (meio && Sv) G('ASSUNTO FORA DO CENTRO', () => { const pr = window.__probe && window.__probe().S; if (!pr || !pr.box) return; let [x0, y0, x1, y1] = pr.box; const une = b => { if (!b) return; x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); };
+    // 21/12: também na entrada (1º quadro): assunto que entra pela borda some do centro
+    if ((meio || tipo === 'primeiro') && Sv) G('ASSUNTO FORA DO CENTRO', () => { const pr = window.__probe && window.__probe().S; if (!pr || !pr.box) return; let [x0, y0, x1, y1] = pr.box; const une = b => { if (!b) return; x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); };
       for (const o of [alvoObj, bichoAcao]) if (o && seen(o)) une(caixaV(o));
       if (alvoP && !alvoObj) { const s = tela(alvoP); if (s) une([s[0], s[1], s[0], s[1]]); }
       const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, top = TIT.length ? Math.max(...TIT.map(t => t.b[3])) : 190 / 1920, bot = 1285 / 1920;
-      if (cx < .25 || cx > .75) add(`ASSUNTO FORA DO CENTRO: centro do grupo em x ${Math.round(cx * 100)}% (25–75%)`, cx);
+      if (cx < .25 || cx > .75) add(`ASSUNTO FORA DO CENTRO: centro do grupo em x ${Math.round(cx * 100)}%${meio ? '' : ' na entrada da tomada'} (25–75%)`, cx);
       if (cy < top || cy > bot) add(`ASSUNTO FORA DO CENTRO: centro do grupo em y ${Math.round(cy * 1920)} px, fora da faixa livre (${Math.round(top * 1920)}–1285 px)`, cy); });
 
     // grade de raios: primeiro plano (C11), grama do motor (V7), fundação (A15)
@@ -364,6 +365,78 @@ const INI = await page.evaluate(async ({ TOM }) => {
       G('ROUPA FORA DO PADRÃO', () => { if (window.EP && window.EP.visual && typeof window.EP.visual === 'string') return; const nW = PZ && PZ.SOBREVIVENTE ? (PZ.SOBREVIVENTE.wear || []).length : 1, PAD = new Set(['body', 'hair', 'beard', ...Array.from({ length: nW }, (_, i) => 'wear' + i)]);
         const ac = DECT(k).acessorio || DECT(k).acessorios || (window.EP && window.EP.visual && window.EP.visual.pack ? ['pack'] : []);
         out.roupa.forEach(r => { const kk = r.replace('*', ''); if (PAD.has(kk) && !r.endsWith('*')) return; if ([].concat(ac).some(a => String(a).includes(kk))) return; add(`ROUPA FORA DO PADRÃO: peça "${kk}" no personagem (PZ.SOBREVIVENTE; acessório só com "acessorio" na ficha)`); }); }); }
+    // ---------- 21/12 (EP60): item do personagem, ponta da vara, item repetido, rosto tapado pelo item, fileira ----------
+    // itens que andam com o personagem: só na mão (Prop1/Prop2 ou o osso declarado em tom.maos) ou em osso de vestir (costas, cinto)
+    // cobertura natural do chão (capim, flor, urtiga, feno, pedra, galho, folha): lê como chão, não como objeto solto, par ou fileira
+    const NATURAL = /tuft|grass|dandelion|nettle|flower|weed|plant|stone|rock|twig|branch|leaf|leaves|mato|hay|moss|mushroom|bush/i;
+    const MAOS_OS = new Set(['Bip01_Prop1', 'Bip01_Prop2']); if (tom && tom.maos) Object.values(tom.maos).forEach(m => { if (m && m.osso) MAOS_OS.add(m.osso); });
+    const VESTE_OS = /back ?pack|backpack|belt|holster|cinto|costas/i, naMao = [], f2 = x => x.toFixed(2).replace('.', ',');
+    if (Sv) G('ITEM SOLTO NO AR', () => { const pm = new Set(Object.values(S.pz.meshes || {}));
+      S.g.traverse(o => { if (!(o.isMesh || o.isSprite) || o.isSkinnedMesh || pm.has(o) || !seen(o) || flag(o, 'kitChao')) return; let b = null; for (let q = o.parent; q && q !== S.g; q = q.parent) if (q.isBone) { b = q; break; }
+        if (b && MAOS_OS.has(b.name)) { naMao.push({ o, b }); return; } if (b && VESTE_OS.test(b.name)) return; const m = [].concat(o.material)[0]; if (m && (m.colorWrite === false || m.visible === false || (m.transparent && m.opacity < .3))) return;
+        add(`ITEM SOLTO NO AR: ${nome(o) === 'personagem' ? o.type : nome(o)} anda com o personagem ${b ? 'preso no osso ' + b.name : 'preso no corpo sem osso'} (só na mão declarada ou em osso de vestir: costas, cinto)`); }); });
+    { const linhas = []; scene.traverseVisible(o => { if (o.isLine && o.geometry && o.geometry.attributes.position && o.geometry.attributes.position.count >= 2) linhas.push(o); });
+      const pontos = l => { const P = l.geometry.attributes.position, L = []; l.updateMatrixWorld(true); for (let i = 0; i < P.count; i++) L.push(V().fromBufferAttribute(P, i).applyMatrix4(l.matrixWorld)); return L; };
+      const LP = linhas.map(pontos), pertoLinha = c => LP.some(L => L.some(v => v.distanceTo(c) < .25));
+      const caixaMao = naMao.map(x => new T3.Box3().setFromObject(x.o)), pertoMao = c => caixaMao.some(b => b.distanceToPoint(c) < .25);
+      // base > 5 cm acima do apoio (chão, móvel, outro objeto): raio para baixo do centro da base
+      G('ITEM SOLTO NO AR', () => { for (const x of itens) { if (flag(x.o, 'semApoio') || flag(x.o, 'anima') || temNaFicha(k, 'anima', x.n)) continue; const c = x.bb.getCenter(V()); if (pertoLinha(c) || pertoMao(c)) continue;
+        ray.set(V(c.x, x.bb.min.y + .02, c.z), DN); ray.near = 0; ray.far = 6; let sup = null;
+        for (const h of acertos(ray, CS)) { if (sub(h.object, x.o) || !opaco(h)) continue; sup = h.point.y; break; } ray.far = Infinity;
+        if (sup == null) { const h = chaoEm(c.x, c.z, x.bb.min.y + .02); if (h) sup = h.point.y; }
+        if (sup != null && x.bb.min.y - sup > .05) add(`ITEM SOLTO NO AR: ${x.n} com a base ${Math.round((x.bb.min.y - sup) * 100)} cm acima do apoio (máx 5 cm; no chão, no móvel ou na mão declarada)`, x.bb.min.y - sup); }
+        // lê como solto no ar: objeto pequeno no chão atrás do personagem, desenhado colado ao tronco (entre o pescoço e a pelve na tela)
+        if (Sv && pelve) { const nk = pS('Bip01_Neck'), sN = nk && tela(nk), sP = tela(pelve); if (!sN || !sP) return;
+          // caixa do corpo na tela pelos ossos (sem o item da mão), + 10 cm
+          const rtv = V(1, 0, 0).applyQuaternion(cam.quaternion), ob = Object.keys(ossosS()).filter(n => /Head|Neck|Spine|Clavicle|UpperArm|Forearm|Hand$|Pelvis|Thigh|Calf|Foot$/.test(n)).map(pS).filter(Boolean);
+          const bx = caixa(ob.flatMap(p => [p.clone().addScaledVector(rtv, .1), p.clone().addScaledVector(rtv, -.1)])); if (!bx) return; const [bx0, , bx1] = bx;
+          for (const x of itens) { if (x.bb.min.y > .1 || flag(x.o, 'anima') || NATURAL.test(x.n)) continue; const c = x.bb.getCenter(V()); if (prof(c) > prof(pelve) - .3 || Math.hypot(c.x - pelve.x, c.z - pelve.z) > 3) continue;
+            const t = tamI(x.o); if (!t || t > .5) continue; const ib = caixaV(x.o); if (!ib || dentro(ib) < .9) continue; const cy = (ib[1] + ib[3]) / 2, gap = Math.max(bx0 - ib[2], ib[0] - bx1);
+            const px = Math.max((ib[2] - ib[0]) * 1080, (ib[3] - ib[1]) * 1920);
+            if (cy > sN[1] && cy < sP[1] && gap * 1080 <= 30 && px >= 50) add(`ITEM SOLTO NO AR: ${x.n} no chão ${f2(Math.hypot(c.x - pelve.x, c.z - pelve.z))} m atrás do personagem e desenhado colado ao tronco, na altura do peito (lê como solto no ar: afastar ≥ 30 px do corpo na tela ou tirar)`); } } });
+      // vara (item longo, ≥ 0,8 m) na mão com a ponta abaixo do joelho fora de pousar/tirar da água; linha que sai de perto do pé
+      if (Sv) G('PONTA NO CHÃO', () => { const jo = ['Bip01_L_Calf', 'Bip01_R_Calf'].map(pS).filter(Boolean); if (!jo.length) return; const joelho = Math.min(...jo.map(p => p.y));
+        const acs = tom ? String(tom.acao || '') + ' ' + (tom.clipes || []).join(' ') : String((S.clip && S.clip[0]) || ''), pousa = /pous|larga|guarda|solta|drop|putdown|place/i.test(acs), pesca = /fish|cast|pesca/i.test(acs); const pontas = [];
+        for (const { o, b } of naMao) { const g = o.geometry; if (!g || !g.attributes.position || tamI(o) < .8) continue; const P = g.attributes.position, bp = W(b), v = V(); let far = null, fd = -1; o.updateMatrixWorld(true);
+          const st = Math.max(1, Math.floor(P.count / 500)); for (let i = 0; i < P.count; i += st) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); const dd = v.distanceTo(bp); if (dd > fd) { fd = dd; far = v.clone(); } }
+          if (!far) continue; pontas.push(far); const lim = Math.max(joelho, pelve ? pelve.y - .15 : 0);
+          if (far.y < lim && !pousa && !pesca) add(`PONTA NO CHÃO: ${nome(o)} na mão com a ponta a ${f2(far.y)} m do chão, abaixo ${far.y < joelho ? 'do joelho' : 'do quadril'} (${f2(lim)} m) — item longo em pose errada: ponta para cima (ou na água, pescando); para baixo só pousando`, far.y); }
+        const pes = ['Bip01_L_Foot', 'Bip01_R_Foot'].map(pS).filter(Boolean), maos = ['Bip01_L_Hand', 'Bip01_R_Hand'].map(pS).filter(Boolean); if (!pes.length || !maos.length) return;
+        LP.forEach((L, j) => { const ini = [L[0], L[L.length - 1]].sort((a, b) => Math.min(...maos.map(m => m.distanceTo(a))) - Math.min(...maos.map(m => m.distanceTo(b))))[0];
+          if (ini.y < .3 && pes.some(p => Math.hypot(p.x - ini.x, p.z - ini.z) < .4)) add(`ITEM EM POSE ERRADA: linha ${linhas[j].name || '(Line)'} sai a ${f2(ini.y)} m do chão junto do pé (a linha sai da ponta da vara, mín 0,3 m)`, ini.y); }); }); }
+    // o mesmo item na mão e no chão no mesmo quadro (tipo = 1ª parte do id: fishingrod_modern ~ fishingrod_crafted), sem os dois na ficha
+    if (Sv && naMao.length) G('MESMO ITEM DUPLICADO NA CENA', () => { const tipo = n => String(n || '').toLowerCase().replace(/^[a-z]+\./, '').split(/[_.]/)[0];
+      const decl = new Set(objFicha.map(tipo)), vistos = new Set();
+      for (const { o } of naMao) { const tn = tipo(nome(o)); if (!tn || decl.has(tn) || vistos.has(tn) || NATURAL.test(nome(o))) continue;
+        for (const x of itens) { if (tipo(x.n) !== tn) continue; const r = visivel(x.o); if (r.f < .3) continue; vistos.add(tn);
+          add(`MESMO ITEM DUPLICADO NA CENA: ${nome(o)} na mão e ${x.n} no chão no mesmo quadro (${Math.round(r.f * 100)}% visível; dois iguais só com os dois em "objetos" da ficha)`); break; } } });
+    // rosto tapado pelo item da mão: caixa da cabeça (Bip01_Head, 13 cm) projetada; conta a metade do lado para onde o rosto aponta na tela
+    // (eixo +z do Bip01_Head; de frente para a câmera = a caixa inteira); raio que acerta o item à frente da cabeça = tapado
+    if (Sv && naMao.length) G('ROSTO TAPADO PELO ITEM', () => { const hb = ossosS().Bip01_Head; if (!hb) return; hb.updateMatrixWorld(true); const e = hb.matrixWorld.elements;
+      const fz = V(e[8], e[9], e[10]).normalize(), ux = V(e[0], e[1], e[2]).normalize(), c = W(hb).addScaledVector(ux, .06).addScaledVector(fz, .04), s0 = tela(c); if (!s0) return;
+      // rosto virado para longe da câmera (> 100°) não tem o que tapar: isso é DE COSTAS (saltos.mjs)
+      if (fz.dot(V(0, 0, 1).applyQuaternion(cam.quaternion)) < Math.cos(100 * Math.PI / 180)) return;
+      const up = V(0, 1, 0).applyQuaternion(cam.quaternion), rt = V(1, 0, 0).applyQuaternion(cam.quaternion), sx = tela(c.clone().addScaledVector(rt, .13)), sy = tela(c.clone().addScaledVector(up, .13)), sf = tela(c.clone().addScaledVector(fz, .1));
+      if (!sx || !sy || !sf) return; const rx = Math.abs(sx[0] - s0[0]), ry = Math.abs(sy[1] - s0[1]), dx = (sf[0] - s0[0]) / rx, dy = (sf[1] - s0[1]) / ry, meia = Math.hypot(dx, dy) > .25;
+      // conta só o que é rosto à vista ou item na frente dele: raio que bate na metade da frente da cabeça (malha do personagem a ≤ 16 cm, à frente do centro do crânio) ou no item da mão à frente
+      const lista = naMao.map(x => x.o), todos = [], pc = prof(c), cc = W(hb).addScaledVector(ux, .06); let n = 0, tap = 0; const quem = new Set();
+      lista.forEach(o => o.traverseVisible(m => { if (m.isMesh) todos.push(m); })); S.g.traverseVisible(m => { if (m.isSkinnedMesh) todos.push(m); });
+      for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const u = (i + .5) / 9 * 2 - 1, w = (j + .5) / 9 * 2 - 1; if (meia && u * dx + w * dy < 0) continue;
+        const h = tiroTela(s0[0] + u * rx, s0[1] + w * ry, null, todos); if (!h) continue;
+        if (lista.some(o => sub(h.object, o))) { if (prof(h.point) > pc - .05) { n++; tap++; quem.add(nome(h.object)); } } else if (h.point.distanceTo(c) < .16 && h.point.clone().sub(cc).dot(fz) > 0) n++; }
+      if (n >= 6 && tap / n > .15) add(`ROSTO TAPADO PELO ITEM: ${Math.round(tap / n * 100)}% do rosto à vista${meia ? ' (lado do rosto)' : ''} tapado por ${[...quem].join(', ')} (máx 20%: item na altura do peito, longe do rosto)`, tap / n); });
+    // FILEIRA ILEGÍVEL: a fala cita um grupo (fileira, pilha, dezenas…): o grupo de ≥ 4 itens soltos parecidos (a ≤ 0,8 m um do outro) com cada peça ≥ 70 px e alinhado
+    { const FALA = String((window.TXT || [])[k] || ''), m = FALA.match(/fileira|\bfila\b|pilha|\bmonte\b|dezenas|cardume|\bfileiras\b/i);
+      if (m) G('FILEIRA ILEGÍVEL', () => { const L = itens.filter(x => { if (NATURAL.test(x.n)) return false; const b = caixaV(x.o); return b && dentro(b) > .5 && tamI(x.o) < .8; }).map(x => ({ ...x, c: x.bb.getCenter(V()), b: caixaV(x.o) }));
+        const gr = L.map((_, i) => i); const raiz = i => gr[i] === i ? i : (gr[i] = raiz(gr[i]));
+        for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (Math.hypot(L[i].c.x - L[j].c.x, L[i].c.z - L[j].c.z) < .8) gr[raiz(i)] = raiz(j);
+        const G2 = new Map(); L.forEach((x, i) => { const r = raiz(i); if (!G2.has(r)) G2.set(r, []); G2.get(r).push(x); });
+        G2.forEach(g => { if (g.length < 4) return; const px = g.map(x => Math.max((x.b[2] - x.b[0]) * 1080, (x.b[3] - x.b[1]) * 1920)), pq = px.filter(v => v < 70).length;
+          const P = g.map(x => [(x.b[0] + x.b[2]) / 2 * 1080, (x.b[1] + x.b[3]) / 2 * 1920]), mx = P.reduce((s, p) => s + p[0], 0) / P.length, my = P.reduce((s, p) => s + p[1], 0) / P.length;
+          let sxx = 0, syy = 0, sxy = 0; P.forEach(([x, y]) => { sxx += (x - mx) ** 2; syy += (y - my) ** 2; sxy += (x - mx) * (y - my); }); const th = Math.atan2(2 * sxy, sxx - syy) / 2, ux = Math.cos(th), uy = Math.sin(th);
+          const al = P.map(([x, y]) => (x - mx) * ux + (y - my) * uy), pe = P.map(([x, y]) => Math.abs(-(x - mx) * uy + (y - my) * ux)), comp = Math.max(...al) - Math.min(...al), dv = Math.max(...pe);
+          const ruim = []; if (pq) ruim.push(`${pq} de ${g.length} peças < 70 px (menor ${Math.round(Math.min(...px))} px)`); if (comp > 0 && dv > .2 * comp) ruim.push(`fora da linha ${Math.round(dv)} px (máx 20% de ${Math.round(comp)} px)`);
+          if (ruim.length) add(`FILEIRA ILEGÍVEL: grupo de ${g.length} (${[...new Set(g.map(x => x.n))].slice(0, 3).join(', ')}) que a fala cita ("${m[0]}"): ${ruim.join('; ')} — cada peça ≥ 70 px, em linha reta`, pq); }); }); }
     // dados para os portões entre amostras: altura do corpo em pé (V3), objetos soltos e mãos (O2)
     if (Sv) G('ESCALA', () => { const me = S.pz.meshes && S.pz.meshes.body; const cl = (tom && tom.clipes) || (S.clip ? [S.clip[0]] : []); if (!me || !cl.some(c => /idle/i.test(String(c)))) return;
       me.computeBoundingBox(); const bb = me.boundingBox.clone().applyMatrix4(me.matrixWorld); out.altura = { h: bb.max.y - bb.min.y, andar: WALL_H }; });

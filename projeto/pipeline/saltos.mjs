@@ -5,8 +5,9 @@
 // Lista os saltos de pose acima de 5 cm num quadro que não são corte de tomada. Movimento rápido de verdade (martelada, virar página,
 // aceno) aparece como 3+ quadros seguidos de valor parecido; salto de troca seca aparece como 1 quadro isolado, bem acima dos vizinhos.
 // Portões quadro a quadro (20–21/12, canal/regras-de-cena.md; lê window.__tomada do kit projeto/tomada.js — contrato: projeto/tomada.js):
-//   SALTO NO CORTE (P8/N2)      último quadro de Tn × 1º de Tn+1, com a câmera no mesmo plano (alvo < 10% da altura do quadro, altura ±10%)
-//                               ou entra_de de mistura/continuidade (epNN.tomadas.json): pose ou corpo > 8 cm = ERRO. Não depende do kit.
+//   SALTO NO CORTE (P8/N2)      último quadro de Tn × 1º de Tn+1 assentado (fim da mistura), no mesmo lugar (≥ 3 objetos fixos à vista, mesmo
+//                               "ponto N" da ficha, câmera no mesmo plano ou mistura): pelve > 8 cm, rumo do quadril ou rosto 3D > 15° = ERRO
+//                               (pose > 8 cm na câmera no mesmo plano); deslocamento só declarado (entra_de/lugar: "2 m", "chega", "volta ao"…).
 //   com window.__tomada (episódio sem kit: pulado, linha INFO):
 //   DESLIZE (P10)               pé de apoio (o mais baixo) anda > 2 cm no chão por quadro sem clipe de andar/correr/girar tocando
 //   MÃO LONGE DO ALVO (P3)      nos quadros de contato: osso mao_osso a > 10 cm do alvo em > 40% da janela
@@ -21,6 +22,8 @@
 //   ITEM VIRADO NA MÃO (P5)     rotação da malha no osso × encaixe do jogo (frame do models + ENCAIXE do kit) > 10°, ou esticada (eixos ±10%)
 //   ROSTO DE COSTAS NO GESTO (P13) emote tocando e rosto (eixo do Bip01_Head, no chão) a > 50° da câmera em > 40% do gesto
 //   DE COSTAS NA AÇÃO (P13)     rosto a > 110° da câmera por > 1,5 s seguidos, fora de andar e de `costas: motivo`
+//   DE COSTAS NA FALA-CHAVE     na palavra de cada modal da ficha (0 a +0,5 s), rosto 3D (cabeça baixa conta) a > 110° da câmera (mediana)
+//   OBJETO MUDOU NO CORTE (N4)  mesmo lugar (≥ 3 objetos fixos parados à vista): objeto fixo que anda > 5 cm no corte, mesmo com corte descrito
 //   PARADO SEM AÇÃO (P25)       sem ação (idle, sem gesto) > 3 s seguidos; `sem_acao` em 2 tomadas seguidas (tomadas.json)
 //   NÃO OLHA O ASSUNTO (P25)    rumo da cabeça a > 45° do assunto (alvo ou bicho da ação) em ≥ 50% dos quadros, ou pelve a > 0,8 m dele
 //   BICHO VIRADO (O6)           bicho da ação em carinho/comida na mão: pelve → cabeça a > 30° da mão (mediana)
@@ -212,6 +215,12 @@ const r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await im
   } finally { window.__SEMDESENHO = antes; }
   return { res, cortes, falas, cuts: window.__CUTS || [], intro, lens: LENS, cinema, end: Math.round((window.__DUR || 0) * 30) }; }, [a0, a1, SEMDES, ENC]);
 const TEMPO = (Date.now() - T0) / 1000;
+// DE COSTAS NA FALA-CHAVE: quadro (global) em que a voz chega à palavra de cada modal da ficha (mesma conta do kit: palavra(i, frag))
+const PALQ = await p.evaluate(TM => { const E = window.EP, TX = window.TXT || [], OFF = E.OFF || 0, out = [];
+  (TM || []).forEach((t, i) => { (t && t.modais || []).forEach(m => { const fr = m && m.palavra, tx = TX[i]; if (!fr || !tx || i >= E.T.length) return; const pp = tx.indexOf(fr); if (pp < 0) return;
+    const w = tx.slice(0, pp).split(/\s+/).filter(Boolean).length, dur = (i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i];
+    const seg = E.PAL && E.PAL[i] && E.PAL[i][w] != null ? E.PAL[i][w] : pp / tx.length * Math.max(.5, dur - ((E.pausas || [])[i] || 0));
+    out.push({ T: i, palavra: fr, k: Math.round((E.T[i] + OFF) * 30) - 3 + Math.round(seg * 30) + 3 }); }); }); return out; }, TOM || []).catch(() => []);
 await b.close();
 // depuração: dados por quadro
 if (process.env.PZ_DUMP) fs.writeFileSync(process.env.PZ_DUMP, JSON.stringify(r));
@@ -264,14 +273,6 @@ const SALTO_CAM = []; for (let i = 1; i < R.length; i++) { const c = CD[i]; if (
 const planos = []; { let i0 = 0; for (let i = 1; i <= R.length; i++) if (i === R.length || corteEm.has(i)) { planos.push({ i0, i1: i - 1 }); i0 = i; } }
 const planoDe = i => planos.findIndex(pl => i >= pl.i0 && i <= pl.i1);
 
-// 1. SALTO NO CORTE (vale sem o kit: mede câmera e pose)
-for (const bk of bnd) { const i = idx(bk); if (i < 1) continue; const u = R[i - 1], v = R[i]; if (!P(u) || !P(v)) continue;
-  const mesmo = ang3(u.cam.d, v.cam.d) < 5 && d(u.cam.g, v.cam.g) / 100 < .1 * u.cam.h && Math.abs(v.cam.h / u.cam.h - 1) <= .1;
-  const Ti = Tq(v), e = r.falas.includes(bk) ? ent(Ti) : '', cont = /mistura|continu|\.fim\b/i.test(e) && !/^\s*corte/i.test(e);
-  if (!mesmo && !cont) continue;
-  const pose = poseD(u, v), corpo = d(u.p, v.p);
-  if (pose > 8 || corpo > 8) add(u.t, v.t, `SALTO NO CORTE: T${Tq(u)}→T${Ti} pose ${f1(pose)} cm, corpo ${f1(corpo)} cm (${mesmo ? 'câmera no mesmo plano' : 'entra_de "' + e + '"'}; máx 8 cm: mistura da última pose ou corte que muda o plano)`, Ti); }
-
 // frente do corpo (linha do quadril) e eixo do rosto calibrado no vídeo (o eixo do Bip01_Head que mais acompanha a frente do corpo)
 const PS = R.filter(q => P(q) && q.raiz);
 let SR = 1; { let sg = 0; PS.forEach(q => { const f = xz(q.raiz); [1, 2].forEach(j => { const h = xz(q.c[j].map((x, k) => x - q.p[k])); if (f && h) sg += f[0] * h[0] + f[1] * h[1]; }); }); SR = sg < 0 ? -1 : 1; }
@@ -282,6 +283,41 @@ let best = null; for (let a = 0; a < 3; a++) for (const s of [1, -1]) { let sm =
 // rumo do rosto no chão (null se a cabeça olha quase reto para baixo/cima)
 const rosto = q => { if (!best || !q.cab) return null; const v = q.cab[best.a].map(x => x * best.s); return Math.hypot(v[0], v[2]) < .3 ? null : xz(v); };
 const paraCam = q => xz(q.cam.d.map(x => -x));
+// rosto em 3D (o rumo no chão some quando a cabeça baixa): eixo do Bip01_Head calibrado só no idle, pesado pela parte horizontal
+let best3 = null; { const idl = PS.filter(q => q.clip && /idle/i.test(q.clip[0]) && !q.clip[3] && q.cab);
+  for (let a = 0; a < 3; a++) for (const s of [1, -1]) { let sm = 0, n = 0; idl.forEach(q => { const f = frente(q), v = q.cab[a].map(x => x * s), nv = Math.hypot(...v), c = xz(v); if (f && c && nv) { sm += (f[0] * c[0] + f[1] * c[1]) * Math.hypot(v[0], v[2]) / nv; n++; } });
+    if (n >= 15 && (!best3 || sm / n > best3.v)) best3 = { a, s, v: sm / n }; } }
+const rosto3 = q => { if (!best3 || !q.cab) return null; const v = q.cab[best3.a].map(x => x * best3.s), n = Math.hypot(...v); return n ? v.map(x => x / n) : null; };
+
+// 1. SALTO NO CORTE (vale sem o kit). Mede quando o lugar é o mesmo: ≥ 3 objetos fixos à vista nos 2 lados do corte (parados ± 5 cm), o mesmo
+//    "ponto N" na ficha, câmera no mesmo plano ou entra_de de mistura/continuidade. Compara o último quadro de Tn com o 1º de Tn+1 já assentado
+//    (fim da mistura, ≤ 20 quadros): pelve ≤ 8 cm, rumo do quadril ≤ 15°, rosto (3D) ≤ 15°; na câmera no mesmo plano, também a pose ≤ 8 cm.
+//    Deslocamento declarado (entra_de da Tn+1 ou lugar das duas: "2 m", "2º ponto", "chega", "anda até", "outro ponto", "volta ao") libera.
+const DESLOC = /\d+([.,]\d+)?\s*m\b|\d+\s*[ºo°]\s*ponto|\bchega|\bandando\b|\banda at|\bdesloc|outro ponto|\bvai at|\bvolta (ao|à|a|para)\b|\bcaminha/i;
+const pontoDe = i => { const m = String((TOM && TOM[i] && TOM[i].lugar) || '').match(/ponto\s*(\d+)/i); return m ? m[1] : null; };
+const maoU = q => { const s = new Set(); Object.values(q.props || {}).forEach(L => L.forEach(x => (x.us || []).forEach(u => s.add(u)))); return s; };
+const fixosComuns = (u, v) => { if (!u.objs || !v.objs) return { n: 0, mov: [] }; const mu = new Set([...maoU(u), ...maoU(v)]); let n = 0; const mov = [];
+  for (const [uid, a] of Object.entries(u.objs)) { const c = v.objs[uid]; if (!c || !a[3] || !c[3] || mu.has(uid)) continue;
+    if (P(u) && Math.hypot(a[0] - u.p[0], a[2] - u.p[2]) < .5 && Math.hypot(c[0] - v.p[0], c[2] - v.p[2]) < .5) continue;
+    const dd = Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]) * 100; if (dd <= 5) n++; else mov.push([a[4] || uid.slice(0, 8), dd]); }
+  return { n, mov }; };
+for (const bk of bnd) { const i = idx(bk); if (i < 1) continue; const u = R[i - 1], v0 = R[i]; if (!P(u) || !P(v0)) continue;
+  const mesmo = ang3(u.cam.d, v0.cam.d) < 5 && d(u.cam.g, v0.cam.g) / 100 < .1 * u.cam.h && Math.abs(v0.cam.h / u.cam.h - 1) <= .1;
+  const Ti = Tq(v0), Tu = Tq(u), e = r.falas.includes(bk) ? ent(Ti) : '', cont = /mistura|continu|\.fim\b/i.test(e) && !/^\s*corte/i.test(e);
+  // mesmo lugar só com a ficha (tomadas.json): sem ela não há como declarar deslocamento
+  const fx = fixosComuns(u, v0), pt = pontoDe(Tu) != null && pontoDe(Tu) === pontoDe(Ti), lugar = !!(TOM && TOM[Ti]) && (fx.n >= 3 || pt);
+  const desl = r.falas.includes(bk) && DESLOC.test([e, TOM && TOM[Ti] && TOM[Ti].lugar, TOM && TOM[Tu] && TOM[Tu].lugar].join(' '));
+  if (!mesmo && !cont && !(lugar && !desl)) continue;
+  // 1º quadro assentado: fim da mistura (peso do clipe anterior ≤ 0,05), até 20 quadros
+  let v = v0; for (let j = i; j < Math.min(R.length, i + 21); j++) { const q = R[j]; if (!P(q) || Tq(q) !== Ti) break; v = q; if (!q.clip || !q.clip[3] || !(q.clip[6] > .05)) break; }
+  const pose = poseD(u, v0), corpo = Math.hypot(u.p[0] - v.p[0], u.p[2] - v.p[2]) * 100, giro = ang2(frente(u), frente(v)), ru = rosto3(u), rv = rosto3(v), gr = ru && rv ? ang3(ru, rv) : null;
+  const ruim = []; if (mesmo && pose > 8) ruim.push(`pose ${f1(pose)} cm`); if (corpo > 8 && !desl) ruim.push(`pelve ${f1(corpo)} cm`); if (giro != null && giro > 15 && !desl) ruim.push(`rumo do corpo ${Math.round(giro)}°`);
+  if (gr != null && gr > 15 && !desl) ruim.push(`rosto ${Math.round(gr)}°`);
+  if (process.env.PZ_DEBUG) console.log(`debug corte T${Tu}→T${Ti}: fixos ${fx.n} ponto ${pt} desl ${desl} cont ${cont} mesmo ${mesmo} · pose ${f1(pose)} pelve ${f1(corpo)} rumo ${giro == null ? '-' : Math.round(giro)} rosto ${gr == null ? '-' : Math.round(gr)} (assentado +${v.k - v0.k})`);
+  if (ruim.length) add(u.t, v.t, `SALTO NO CORTE: T${Tu}→T${Ti} ${ruim.join(', ')} entre o fim da T${Tu} e a T${Ti} ${v === v0 ? 'no 1º quadro' : 'assentada (+' + (v.k - v0.k) + ' quadros)'} (${mesmo ? 'câmera no mesmo plano' : cont ? 'entra_de "' + e + '"' : 'mesmo lugar: ' + (pt ? 'ponto ' + pontoDe(Ti) : fx.n + ' objetos fixos à vista')}; máx pelve 8 cm, rumo e rosto 15°; deslocamento só declarado no entra_de/lugar)`, Ti);
+  // OBJETO MUDOU NO CORTE: no mesmo lugar, objeto fixo à vista nos 2 lados anda > 5 cm, mesmo com corte descrito (salvo o entra_de citar o objeto)
+  if (lugar && !cont) { const mv = fx.mov.filter(([n]) => !/^A_/.test(n) && !(n && e.toLowerCase().includes(String(n).split('_')[0].toLowerCase())));
+    if (mv.length && fx.n >= 3) add(u.t, v0.t, `OBJETO MUDOU NO CORTE: T${Tu}→T${Ti} ${mv.slice(0, 4).map(([n, dd]) => `${n} andou ${Math.round(dd)} cm`).join(', ')} (mesmo lugar: ${fx.n} objetos fixos parados; objeto fica onde estava ± 5 cm, salvo o entra_de dizer que mudou)`, Ti); } }
 
 const comTom = R.filter(q => P(q) && q.tom);
 if (!comTom.length) INFO.push('INFO: sem window.__tomada (episódio sem o kit projeto/tomada.js): DESLIZE, MÃO/FRENTE/CORPO NO ALVO, LADO DE USO, AÇÃO DE COSTAS NA PAREDE, CLIPE DA AÇÃO, ITEM NA MÃO, ITEM VIRADO NA MÃO, ROSTO NO GESTO, DE COSTAS NA AÇÃO, PARADO SEM AÇÃO, NÃO OLHA O ASSUNTO, BICHO VIRADO, BICHO DE QUINA, SOMBRA/HORA pulados');
@@ -322,7 +358,11 @@ else {
     // DE COSTAS NA AÇÃO (P13): rosto > 110° da câmera por > 1,5 s, fora de andar e de costas: motivo
     const mc = []; R.forEach((q, i) => { if (!P(q) || !q.tom || q.tom.costas) return; const dc = dom(q); if (dc && ANDA.test(dc.n)) return; const a = ang2(rosto(q), paraCam(q)); if (a != null && a > 110) mc.push([`${Tq(q)}`, i, a]); });
     runs(mc).forEach((a, T) => a.forEach(x => { if (x.n <= 45) return;
-      add(R[x.i0].t, R[x.i1].t, `DE COSTAS NA AÇÃO: T${T} rosto a ${Math.round(med(x.v))}° da câmera por ${f1(x.n / 30)} s (máx 1,5 s de costas; só andando ou com costas: motivo na ficha)`, +T); })); }
+      add(R[x.i0].t, R[x.i1].t, `DE COSTAS NA AÇÃO: T${T} rosto a ${Math.round(med(x.v))}° da câmera por ${f1(x.n / 30)} s (máx 1,5 s de costas; só andando ou com costas: motivo na ficha)`, +T); }));
+    // DE COSTAS NA FALA-CHAVE: na palavra da modal (0 a +0,5 s) o rosto (3D: cabeça baixa conta) a > 110° da câmera, mediana; costas: motivo libera
+    if (best3) PALQ.forEach(w => { const t = TOM && TOM[w.T]; if (t && t.costas) return; const qs = R.filter(q => P(q) && q.k >= w.k && q.k <= w.k + 15 && Tq(q) === w.T && q.cab);
+      const an = qs.map(q => { const f = rosto3(q); return f ? ang3(f, q.cam.d.map(x => -x)) : null; }).filter(x => x != null); if (an.length < 5) return;
+      const m = med(an); if (m > 110) add(qs[0].t, qs[qs.length - 1].t, `DE COSTAS NA FALA-CHAVE: T${w.T} rosto a ${Math.round(m)}° da câmera na palavra "${w.palavra}" (máx 110°: na fala-chave o rosto vira para a câmera, de frente, 3/4 ou perfil)`, w.T); }); }
   // PARADO SEM AÇÃO (P25): idle sem ação e sem gesto > 3 s; sem_acao em 2 tomadas seguidas
   { const mk = []; R.forEach((q, i) => { if (!P(q) || !q.tom || q.tom.acao || q.tom.gesto) return; const dc = dom(q); if (dc && /idle/i.test(dc.n) && !ANDA.test(dc.n)) mk.push([`${Tq(q)}|${dc.n}`, i, 1]); });
     runs(mk).forEach((a, key) => a.forEach(x => { if (x.n <= 90) return; const [T, cl] = key.split('|');

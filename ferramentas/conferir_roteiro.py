@@ -15,7 +15,9 @@ Checagens (cada uma nasceu de erro repetido; canal/portoes.md):
   h. SOM SEM CAUSA DECLARADA: todo sfx (menos ambiente em loop) cai numa tomada que o lista em sons[{id, causa}].
   Grupo 7 (21/12, canal/portoes.md §7; critério em canal/regras-de-cena.md). Sem tomadas.json (EP ≤ 59), lê a ficha do roteiro em memória (decupagem.py).
   i. SÍMBOLO SEM SENTIDO (T17): × entre rótulos; número × número sem ser fator (com "= c" errado ou sem "="); "a op b = c" falso;
-     "a → b = c" com c ≠ b; "a > b" falso; "=" com rótulo dos dois lados (sem número).
+     "a → b = c" com c ≠ b; "a > b" falso; "=" com rótulo dos dois lados (sem número); "RÓTULO N = M XP" (N ≠ M);
+     "N XP = ×4" (valor = multiplicador), também entre células da modal.
+     TÍTULO REPETE A MODAL (T17): número do título igual a número de modal da mesma tomada (exceção só em "aceitos", ex.: gancho T0).
   j. FALA SEM MODAL (T2): fala com número ou item de nomes-ptbr (que está em itens.tsv) sem modal (cfg ou modais) nem sem_modal.
   k. NÍVEL A DEMAIS (T6): > 2 tomadas com modal A no vídeo; > 1 modal A/B na mesma fala. Modal sem nivel = DECUPAGEM INCOMPLETA.
   l. REAÇÃO FALTANDO (P14): fala/título com "não" sem s_emoteno/s_emotethumbsdown; "não sei" sem shrug/undecided; "calma/cuidado/atenção"
@@ -25,6 +27,7 @@ Checagens (cada uma nasceu de erro repetido; canal/portoes.md):
   o. FONTE MUDOU DE ESTADO (N7): a mesma fonte, no mesmo cenário, muda de acesa/apagada entre tomadas sem acende/apaga.
      NOITE SEM FONTE DECLARADA (L9): tomada noturna com o personagem e sem fonte acesa em `fontes`.
   p. TRANSIÇÃO SEM MOTIVO (G4): entra_de/transicao vazio (T1 em diante) ou `corte` sem motivo.
+     TRANSIÇÃO COM LUGAR ERRADO (G4): "do X ao Y" / "volta ao Y" cita lugar diferente do da tomada anterior (X) ou da tomada (Y); ficha e roteiro.
   q. IDENTIDADE REPETIDA (D7): hora + fonte + canto da T0 iguais aos do último roteiro do mesmo nicho; IDENTIDADE INCOMPLETA: sem `estacao:`.
   r. AMBIENTE FORA DA HORA (S3): grilo/coruja/vento noturno fora da noite, pássaros à noite (crepúsculo ± 0,5 h aceita os dois); buraco > 0,3 s
      sem ambiente entre a 1ª e a última tomada.
@@ -215,7 +218,8 @@ def ler_cfg(nn):
             if 'v' in kv and re.fullmatch(r'-?[\d.]+', kv['v']): txt['v'] = kv['v']
             if not txt and not any(x in kv for x in ('n', 's')): continue   # cena (scenes) ou objeto sem texto
             if i is None: nao.append(f'linha {linha}: modal sem tomada ({kv.get("at")})'); continue
-            modais.append(dict(i=i, txt=txt, at=at, linha=linha, derivado=texto_js(kv['derivado']) if 'derivado' in kv else None, fonte='modal'))
+            modais.append(dict(i=i, txt=txt, at=at, linha=linha, derivado=texto_js(kv['derivado']) if 'derivado' in kv else None, fonte='modal',
+                               s=texto_js(kv['s']) if 's' in kv else None))
     for mm in re.finditer(r'Q\.(linha|selo|dias)\(', msk):
         a = mm.end(); d = 1
         for e in range(a, len(msk)):
@@ -320,6 +324,7 @@ def eh_noite(h, est, folga=0.0):   # folga > 0 alarga a noite (crepúsculo conta
     return h >= poe - 1.1 - folga or h < nasce + folga
 
 NUM_RE = r'(\d+(?:[.,]\d+)?|[½¼¾⅓⅔⅕])'
+FATOR_RE = re.compile(r'[×x]\s*\d|\d\s*[×x](?![\w])|\bvezes\b', re.I)
 def _v(s):
     if s in SIMB: return SIMB[s]
     return float(s.replace(',', '.'))
@@ -342,6 +347,12 @@ def simbolos(txt):
         if abs(_v(m.group(2)) - _v(m.group(3))) > 1e-6: out.append(f'"{m.group(0)}": "a → b = c" com c ≠ b')
     for m in re.finditer(NUM_RE + U + r'\s*>\s*' + NUM_RE, s):
         if _v(m.group(1)) <= _v(m.group(2)): out.append(f'"{m.group(0)}": comparação falsa')
+    # rótulo + número = outra grandeza ("PESCA 3 = 525 XP"): o nível não é igual à XP; consequência = "→" ou duas linhas
+    for m in re.finditer(r'([^\W\d_]{2,})\s+' + NUM_RE + r'\s*=\s*' + NUM_RE + r'\s*([^\W\d_]{1,12}|%)', s):
+        if abs(_v(m.group(2)) - _v(m.group(3))) > 1e-6: out.append(f'"{m.group(0)}": "=" entre "{m.group(1)} {m.group(2)}" e {m.group(3)} {m.group(4)} (grandezas diferentes: consequência = "→" ou duas linhas)')
+    # valor = multiplicador ("60 XP = ×4")
+    for m in re.finditer(NUM_RE + r'\s*([^\W\d_]{1,12}|%)\s*=\s*(?:[×x]\s*' + NUM_RE + r'|' + NUM_RE + r'\s*[×x])(?![\w])', s):
+        out.append(f'"{m.group(0)}": "=" liga um valor a um multiplicador (valor → valor; o fator vai num selo à parte)')
     for seg in re.split(r'[·|;\n]', s):
         if '=' not in seg: continue
         partes = seg.split('=')
@@ -599,6 +610,22 @@ def main(nn):
         for k, v in m['txt'].items():
             if not isinstance(v, str): continue
             for p in simbolos(v): E(m['i'], f'SÍMBOLO SEM SENTIDO: {p} ({m["fonte"]} {k}, cfg linha {m["linha"]})')
+    # i2: a modal lida em sequência (células e símbolos na ordem do cfg): "60 XP = ×4" (valor = multiplicador) entre células
+    for i in range(N):
+        seq = [m for m in modais if m['i'] == i and m['fonte'] == 'modal']
+        for a, op, b in zip(seq, seq[1:], seq[2:]):
+            if (op.get('s') or '').strip() != '=' or op['txt']: continue
+            va, vb = str(a['txt'].get('val') or ''), str(b['txt'].get('val') or '')
+            if re.search(NUM_RE + r'\s*[^\W\d_]+', va) and not FATOR_RE.search(va) and FATOR_RE.search(vb):
+                E(i, f'SÍMBOLO SEM SENTIDO: "{va} = {vb}": "=" liga um valor a um multiplicador (valor → valor com o fator num selo à parte; cfg linha {op["linha"]})')
+
+    # i3: TÍTULO REPETE A MODAL (T17): número do título igual a número de modal da mesma tomada (o título conclui, a modal mostra o número)
+    for i in range(N):
+        nt = {fmt(_v(x)) for v in (m['txt'].get(c) for m in titulos if m['i'] == i for c in ('a', 'b')) if v for x in re.findall(NUM_RE, v)}
+        nm = {fmt(_v(x)) for m in modais if m['i'] == i for v in m['txt'].values() if isinstance(v, str) for x in re.findall(NUM_RE, v)}
+        rep = sorted(nt & nm)
+        if rep: E(i, f'TÍTULO REPETE A MODAL: número {", ".join(rep)} no título e na modal da mesma tomada ("{tit_de(i)}"); o título conclui sem repetir o número '
+                     f'(exceção só declarada em "aceitos", ex.: gancho da T0)')
 
     # j: FALA SEM MODAL (T2)
     ITENS = itens_ptbr()
@@ -690,6 +717,33 @@ def main(nn):
         resto = re.sub(r'^\s*corte\b', '', ed, flags=re.I) if re.match(r'\s*corte\b', ed, re.I) else ''
         if corte and len(re.findall(r'[^\W\d_]', resto + ' ' + trm)) < 3:
             E(i, f'TRANSIÇÃO SEM MOTIVO: "corte" sem motivo (muda lugar, tempo, assunto ou enquadramento: escrever qual)')
+
+    # p2: TRANSIÇÃO COM LUGAR ERRADO: "do X ao Y" / "volta ao Y" na transição cita lugar que não é o da tomada anterior (X) ou da tomada (Y).
+    # Lê a ficha usada (tomadas.json) e a do roteiro (a fonte da decupagem); lugar = palavra que aparece no "lugar" de alguma tomada.
+    fichas = [('ficha', TD)]
+    if TOM is not None:
+        try:
+            import decupagem
+            fr_ = decupagem.tomadas_do_roteiro(nn)[0]
+            if fr_ and len(fr_) == N: fichas.append(('roteiro', [t if isinstance(t, dict) else {} for t in fr_]))
+        except Exception: pass
+    for qual, TT in fichas:
+        pal = lambda t: set(re.findall(r'[a-z]{4,}', sa(str(t.get('lugar') or ''))))
+        LUG = set().union(*[pal(t) for t in TT if t]) - {'ponto', 'ponta', 'borda', 'beira', 'perto', 'junto', 'canto', 'lado', 'aberto', 'atras', 'frente', 'noite'}
+        raiz = lambda w: w[:5]
+        for i in range(1, N):
+            t, a = TT[i], TT[i - 1]
+            if not t or not a: continue
+            tr = t.get('transicao'); txt = ' '.join([str(t.get('entra_de') or '')] + ([str(tr.get('motivo') or '')] if isinstance(tr, dict) else [str(tr or '')]))
+            tx = sa(txt); ra, rt = {raiz(w) for w in pal(a)}, {raiz(w) for w in pal(t)}
+            errados = []
+            for m in re.finditer(r'\bd(?:o|a|e|os|as)\s+([a-z]{4,})\s+(?:ao|a|para|pra|ate)\s+(?:o\s+|a\s+)?([a-z]{4,})', tx):
+                x, y = m.group(1), m.group(2)
+                if x in LUG and raiz(x) not in ra: errados.append(f'"{m.group(0)}": a T{i - 1} é em "{a.get("lugar")}"')
+                if y in LUG and raiz(y) not in rt: errados.append(f'"{m.group(0)}": a T{i} é em "{t.get("lugar")}"')
+            for m in re.finditer(r'\bvolta\s+(?:ao|a|para|pra)\s+(?:o\s+|a\s+)?([a-z]{4,})', tx):
+                if m.group(1) in LUG and raiz(m.group(1)) not in rt: errados.append(f'"{m.group(0)}": a T{i} é em "{t.get("lugar")}"')
+            for e in dict.fromkeys(errados): E(i, f'TRANSIÇÃO COM LUGAR ERRADO ({qual}): {e}')
 
     # q: IDENTIDADE (D7): estação no cabeçalho; hora + fonte + canto ≠ último roteiro do mesmo nicho
     if not est: E(None, f'IDENTIDADE INCOMPLETA: cabeçalho do roteiro sem "estacao:" válido (verão | outono | inverno | primavera; lido: "{fm.get("estacao", "")}")')
