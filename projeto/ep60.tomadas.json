@@ -8,10 +8,10 @@
    "fala": "Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze. Cadê o resto da XP?",
    "lugar": "cenario.lago, ponto 1: ponta do píer, lago aberto atrás",
    "hora": [
-    18.2,
-    18.25
+    18.34,
+    18.38
    ],
-   "luz": "18 h 12; sol baixo a oeste; dourada; sombra longa no píer; lampião do píer (l10) apagado: é dia",
+   "luz": "18 h 20 → 18 h 23; sol baixo a oeste; dourada; sombra longa no píer; lampião do píer (l10) apagado: é dia",
    "acoes": [
     {
      "acao": "animacao.s_fishpickup",
@@ -102,10 +102,10 @@
    "fala": "Primeiro, o básico: na Pesca, são dois de XP por centímetro de peixe.",
    "lugar": "ponto 1: ponta do píer",
    "hora": [
-    18.25,
-    18.31
+    18.38,
+    18.43
    ],
-   "luz": "18 h 15; sol baixo; dourada; lampião apagado",
+   "luz": "18 h 23 → 18 h 26; sol baixo; dourada; lampião apagado",
    "acoes": [
     {
      "acao": "animacao.s_idle",
@@ -165,10 +165,10 @@
    "fala": "Pescou lixo? Um só de XP: quase nada.",
    "lugar": "ponto 1: ponta do píer; 2º ponto da borda do píer (2 m do 1º)",
    "hora": [
-    18.33,
-    18.37
+    18.45,
+    18.49
    ],
-   "luz": "18 h 20; sol mais baixo; laranja",
+   "luz": "18 h 27 → 18 h 29; sol mais baixo; laranja",
    "acoes": [
     {
      "acao": "animacao.s_fishingpickup_trash",
@@ -255,10 +255,10 @@
    "fala": "Agora, o peso: no nível zero, um quilo e quatrocentos é o máximo que morde.",
    "lugar": "ponto 1: ponta do píer, boia na água",
    "hora": [
-    18.39,
-    18.43
+    18.5,
+    18.54
    ],
-   "luz": "18 h 23; sol baixo; laranja; reflexo na água; lampião do píer apagado",
+   "luz": "18 h 30 → 18 h 32; sol baixo; laranja; reflexo na água; lampião do píer apagado",
    "acoes": [
     {
      "acao": "animacao.s_fishingcast",
@@ -333,10 +333,10 @@
    "fala": "Com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. Vale onde a boia cai, esteja você onde estiver.",
    "lugar": "ponto 2: praia do lago; ele na areia a 1,1 m da água, a boia rente à margem (0,8 m): o lugar da boia é o que vale",
    "hora": [
-    18.45,
-    18.52
+    18.56,
+    18.62
    ],
-   "luz": "18 h 27; sol tocando a mata; laranja forte; lampião da praia apagado (acende às 18 h 37)",
+   "luz": "18 h 34 → 18 h 37; sol tocando a mata; laranja forte; lampião da praia apagado (acende depois do pôr do sol)",
    "acoes": [
     {
      "acao": "animacao.s_fishingstrike",
@@ -429,10 +429,10 @@
    "fala": "Mas o que corta os sessenta para quinze é outra coisa, e quase ninguém sabe.",
    "lugar": "ponto 2: praia",
    "hora": [
-    18.52,
-    18.58
+    18.62,
+    18.68
    ],
-   "luz": "18 h 31; sol baixo; céu de entardecer; lampião da praia apagado",
+   "luz": "18 h 37 → 18 h 41; sol baixo; céu de entardecer; lampião da praia apagado",
    "acoes": [
     {
      "acao": "animacao.s_emoteno",
@@ -500,10 +500,10 @@
    "fala": "É o bônus inicial, que vem da profissão e dos traços. Sem bônus de Pesca, toda XP de Pesca vale só um quarto.",
    "lugar": "ponto 3: acampamento da beira, junto da fogueira acesa",
    "hora": [
-    22.05,
-    22.08
+    22.2,
+    22.22
    ],
-   "luz": "22 h 03 (o sol se pôs às 19 h 49); noite do jogo: chão cinza-escuro da tabela fora do raio; fogueira acesa e lampião objeto.lantern_hurricane aceso na caixa térmica: poça de luz quente só no raio deles",
+   "luz": "22 h 12 → 22 h 13, noite cheia (o sol se pôs antes das 20 h); noite do jogo: chão cinza-escuro da tabela fora do raio; fogueira acesa e lampião objeto.lantern_hurricane aceso na caixa térmica: poça de luz quente só no raio deles",
    "acoes": [
     {
      "acao": "animacao.s_walk",
@@ -570,9 +570,9 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "da praia ao acampamento; ele chega andando com o peixe; passa o tempo (18 h 35 → 22 h 03), passagem · muda de ponto sem teleporte"
+    "motivo": "da praia ao acampamento; ele chega andando com o peixe; passa o tempo (18 h 41 → 22 h 12), passagem · muda de ponto sem teleporte"
    },
-   "passagem": "corte da praia (18 h 35) ao acampamento (21 h 59): o tempo passa enquanto ele volta da pesca; o sol se põe no caminho e ele acende a fogueira e o lampião",
+   "passagem": "corte da praia (18 h 41) ao acampamento (22 h 12): o tempo passa enquanto ele volta da pesca; o sol se põe no caminho e ele acende a fogueira e o lampião",
    "fontes": [
     {
      "id": "lampiao_camp",
@@ -590,10 +590,10 @@
    "fala": "O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes.",
    "lugar": "ponto 3: acampamento",
    "hora": [
-    22.09,
-    22.11
+    22.22,
+    22.24
    ],
-   "luz": "22 h 05; noite; fogueira e lampião (luz só no raio deles)",
+   "luz": "22 h 13 → 22 h 14; noite cheia; fogueira e lampião (luz só no raio deles)",
    "acoes": [
     {
      "acao": "animacao.s_lootlow",
@@ -680,10 +680,10 @@
    "fala": "Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais.",
    "lugar": "ponto 3: acampamento",
    "hora": [
-    22.12,
-    22.14
+    22.24,
+    22.26
    ],
-   "luz": "22 h 07; noite; fogueira e lampião (luz só no raio deles)",
+   "luz": "22 h 14 → 22 h 16; noite cheia; fogueira e lampião (luz só no raio deles)",
    "acoes": [
     {
      "acao": "animacao.s_lootlow",
@@ -788,10 +788,10 @@
    "fala": "Resumindo: lance a boia longe da margem e ponha bônus em Pesca no personagem novo.",
    "lugar": "ponto 1: ponta do píer, à noite",
    "hora": [
-    22.15,
-    22.17
+    22.27,
+    22.28
    ],
-   "luz": "22 h 09; noite com lua; lampião do píer aceso (ele acendeu ao escurecer, entre a T5 e a T9); reflexo na água",
+   "luz": "22 h 16 → 22 h 17; noite cheia; noite com lua; lampião do píer aceso (ele acendeu ao escurecer, entre a T5 e a T9); reflexo na água",
    "acoes": [
     {
      "acao": "animacao.s_fishingcast",
@@ -852,15 +852,15 @@
    "derivados": [],
    "transicao": {
     "tipo": "corte",
-    "motivo": "volta ao píer; passa o tempo: 22 h 08 → 22 h 09, passagem · lugar do gancho"
+    "motivo": "volta ao píer; passa o tempo: 22 h 16 → 22 h 16 e meia, passagem · lugar do gancho"
    },
-   "passagem": "corte do acampamento (22 h 07) de volta ao píer (22 h 08): ele volta ao píer com o lampião aceso",
+   "passagem": "corte do acampamento (22 h 16) de volta ao píer (22 h 16 e meia): ele volta ao píer com o lampião aceso",
    "fontes": [
     {
      "id": "l10",
      "acende": {
       "como": "entre",
-      "motivo": "o tempo passou entre os cortes (T3 18 h 23, de dia, apagado → T9 22 h 08, noite): ele acendeu o lampião do píer ao escurecer, fora de quadro"
+      "motivo": "o tempo passou entre os cortes (T3 18 h 30, de dia, apagado → T9 22 h 16, noite): ele acendeu o lampião do píer ao escurecer, fora de quadro"
      },
      "acesa": true
     }
@@ -875,10 +875,10 @@
    "fala": "Tem bônus em Pesca? Manda pra quem só pesca na beira.",
    "lugar": "ponto 1: ponta do píer",
    "hora": [
-    22.17,
-    22.19
+    22.28,
+    22.3
    ],
-   "luz": "22 h 11; noite; lampião aceso",
+   "luz": "22 h 17 → 22 h 18; noite cheia; lampião aceso",
    "acoes": [
     {
      "acao": "animacao.s_fishingidle",
@@ -904,9 +904,9 @@
    "bicho_acao": null,
    "costas": false,
    "camera": {
-    "tipo": "fechado-sobe",
-    "excecao": "vista do alto (R11): fechado nele → sobe no fim, o lago à noite (R11)",
-    "texto": "fechado nele, acena com a mão bem ao lado da cabeça → sobe no fim, o lago à noite (R11)"
+    "tipo": "aberto-sobe",
+    "excecao": "vista do alto (R11): aberto nele (ele inteiro na ponta do píer, a água e o lampião aceso), acena com a mão bem ao lado da cabeça → sobe no fim, o lago à noite (R11)",
+    "texto": "aberto nele (ele inteiro na ponta do píer, a água e o lampião aceso), acena com a mão bem ao lado da cabeça → sobe no fim, o lago à noite (R11)"
    },
    "objetos": [],
    "modais": [],

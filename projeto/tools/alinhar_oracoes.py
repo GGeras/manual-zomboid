@@ -54,6 +54,106 @@ def alinhar(mp3, frases):
                 F[fi][1] = round(float(fim), 2); O.append((float(ini), float(fim), fi, c.strip()))
     return F, PAL, O
 
+# 21/12 (4ª revisão do EP60, F-1): o PAL medido só pela energia saía 0,3-0,7 s adiantado (metade 26,93 × voz 27,64) e o portão confiava
+# nele. Agora a palavra vem do Whisper (faster-whisper do .venv-qwen, o mesmo que o conferir_voz e os revisores usam), casada com o texto
+# das falas; número dito ("sessenta" × "60") e palavra que o Whisper troca ficam no trecho dele, repartidos por sílaba; e o começo que
+# cai em silêncio (o Whisper cola a palavra no fim da anterior depois de uma pausa) anda até a voz voltar. Cache em out/ (sha1 do mp3).
+_WH = r"""
+import sys, json, subprocess, numpy as np
+from faster_whisper import WhisperModel
+x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', sys.argv[1], '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout, np.int16).astype(np.float32) / 32768
+segs, _ = WhisperModel('small', device='cpu', compute_type='int8').transcribe(x, language='pt', word_timestamps=True, beam_size=5)
+json.dump([(w.word.strip(), w.start, w.end) for s in segs for w in s.words], open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False)
+"""
+
+def _python_whisper():
+    try:
+        import faster_whisper  # noqa: F401
+        return sys.executable
+    except ImportError:
+        pass
+    q = os.environ.get('PZ_QWEN_PY', ''); d = os.path.dirname(os.path.abspath(__file__))
+    while not os.path.exists(q) and os.path.dirname(d) != d: d = os.path.dirname(d); q = os.path.join(d, '.venv-qwen', 'Scripts', 'python.exe')
+    return q if os.path.exists(q) else None
+
+def _norm(t):
+    import unicodedata
+    t = ''.join(c for c in unicodedata.normalize('NFKD', t.lower()) if not unicodedata.combining(c))
+    return re.sub(r'[^a-z0-9 ]+', ' ', t).split()
+
+_U = 'zero um dois tres quatro cinco seis sete oito nove dez onze doze treze quatorze quinze dezesseis dezessete dezoito dezenove'.split()
+_D = 'x x vinte trinta quarenta cinquenta sessenta setenta oitenta noventa'.split()
+_C = 'x cento duzentos trezentos quatrocentos quinhentos seiscentos setecentos oitocentos novecentos'.split()
+
+def _extenso(n):
+    if n < 20: return [_U[n]]
+    if n < 100: return [_D[n // 10]] + (['e', _U[n % 10]] if n % 10 else [])
+    if n == 100: return ['cem']
+    if n < 1000: return [_C[n // 100]] + (['e'] + _extenso(n % 100) if n % 100 else [])
+    return [str(n)]
+
+def _tokens_voz(w, a, b):
+    """palavra do Whisper -> [(token, ini, fim)]; número vira extenso ("60" -> sessenta, "25" -> vinte e cinco), repartido por sílaba"""
+    ts = []
+    for t in _norm(w):
+        for p in re.findall(r'\d+|[a-z]+', t): ts += _extenso(int(p)) if p.isdigit() else [p]
+    if not ts: return [('_', a, b)]
+    sil = [silabas(t) for t in ts]; tot = sum(sil); acc = 0; out = []
+    for t, k in zip(ts, sil): out.append((t, a + (b - a) * acc / tot, a + (b - a) * (acc + k) / tot)); acc += k
+    return out
+
+def palavras_voz(mp3, frases):
+    """-> [[segundo absoluto em que cada palavra começa] por fala], ou None sem faster-whisper"""
+    import hashlib, difflib
+    py = _python_whisper()
+    if not py: return None
+    proj = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    sha = hashlib.sha1(open(mp3, 'rb').read()).hexdigest()[:16]; cache = os.path.join(proj, 'out', f'whisper_{sha}.json')
+    if not os.path.exists(cache):
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            sc = os.path.join(tmp, 'wh.py'); open(sc, 'w', encoding='utf-8').write(_WH)
+            subprocess.run([py, sc, os.path.abspath(mp3), cache], check=True, env=dict(os.environ, PYTHONUTF8='1', OMP_NUM_THREADS=os.environ.get('PZ_VOZ_THREADS', '4')))
+    hyp = [x for w, a, b in json.load(open(cache, encoding='utf-8')) for x in _tokens_voz(w, a, b)]
+    ref = [(t, i, k) for i, f in enumerate(frases) for k, w in enumerate(f.split()) for t in (_norm(w)[:1] or ['_'])]
+    st = [None] * len(ref)
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, [r[0] for r in ref], [h[0] for h in hyp], autojunk=False).get_opcodes():
+        if op == 'equal':
+            for k in range(i2 - i1): st[i1 + k] = hyp[j1 + k][1]
+        elif op == 'replace':                                 # "sessenta" × "60", "um quilo e quatrocentos" × "1 ,4kg": reparte o trecho por sílaba
+            a, b = hyp[j1][1], hyp[j2 - 1][2]; sil = [silabas(ref[k][0]) for k in range(i1, i2)]; acc = 0
+            for k in range(i1, i2): st[k] = a + (b - a) * acc / sum(sil); acc += sil[k - i1]
+    # palavra a mais no texto (o Whisper não ouviu): entre as vizinhas, por sílaba
+    for k in range(len(st)):
+        if st[k] is None:
+            a = next((st[j] for j in range(k - 1, -1, -1) if st[j] is not None), 0.0)
+            b = next((st[j] for j in range(k + 1, len(st)) if st[j] is not None), a + .3)
+            st[k] = a + (b - a) * .5
+    # começo em silêncio: anda até a voz voltar (no máx. 1,2 s, sem passar da palavra seguinte)
+    if __package__: from .palavras_tempo import _env
+    else: from palavras_tempo import _env
+    _, e, dt = _env(mp3)
+    for k in range(len(st)):
+        f = int(st[k] / dt); lim = min(len(e) - 1, int((st[k + 1] if k + 1 < len(st) else st[k] + 1.2) / dt), f + int(1.2 / dt))
+        while f < lim and e[f] < .045: f += 1
+        st[k] = f * dt
+    # o portão PAL FORA DA VOZ (conferir_voz.py) casa o texto com o Whisper cru (sem o extenso) e aceita 0,25 s adiantado / 0,40 atrasado: com
+    # a mesma conta (mesmos fios do revisar: PZ_VOZ_THREADS, 4), a palavra fica dentro de −0,20…+0,32 s do início que ele mede (o Whisper cola
+    # a palavra depois da pausa no fim da anterior: o começo pela energia passava de 0,4 s; "e" × "é" caem no mesmo token)
+    cru = [(t, a) for w, a, b in json.load(open(cache, encoding='utf-8')) for t in _norm(w)]
+    rg = [(t, i, k) for i, f in enumerate(frases) for k, w in enumerate(f.split()) for t in _norm(w)]
+    gate = {}
+    for bl in difflib.SequenceMatcher(None, [r[0] for r in rg], [h[0] for h in cru], autojunk=False).get_matching_blocks():
+        for k in range(bl.size):
+            ik = rg[bl.a + k][1:]
+            if ik not in gate and (bl.a + k == 0 or rg[bl.a + k - 1][1:] != ik): gate[ik] = cru[bl.b + k][1]
+    for n, (t, i, k) in enumerate(ref):
+        g = gate.get((i, k))
+        if g is not None: st[n] = min(max(st[n], g - .2), g + .32)
+    out = [[] for _ in frases]
+    for (t, i, k), s in zip(ref, st): out[i].append(round(float(s), 2))
+    return out
+
 if __name__ == '__main__':
     mp3, ns = sys.argv[1], sys.argv[2]
     F, PAL, O = alinhar(mp3, json.load(open(ns, encoding='utf-8')))

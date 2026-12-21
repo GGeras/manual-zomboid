@@ -165,8 +165,11 @@ const LIVRE_ROSTO = /eat|drink|read|newspaper|book|magazine|wipe|brow|cough|snee
 const _qx = new THREE.Quaternion(), _ax2 = new THREE.Vector3(), _hp = new THREE.Vector3(), UPW = new THREE.Vector3(0, 1, 0);
 const wpos = (B, n) => new THREE.Vector3().setFromMatrixPosition(B[n].matrixWorld);
 let FACE = null;   // eixo local do Bip01_Head que aponta para a frente do rosto (achado uma vez, como o saltos.mjs mede)
+// 4ª revisão 21/12 (EP60 P-3/P-8: "rosto para a câmera" baixava a cabeça e mostrava o cabelo): a projeção no chão era normalizada, então o eixo do
+// ALTO da cabeça (+x do Bip01_Head, quase vertical, um pouco inclinado para a frente) empatava com o do rosto e era escolhido: o kit virava o
+// alto da cabeça para a câmera. Agora pesa pela parte horizontal do eixo (como o saltos.mjs e o cena_portoes.mjs: rosto = +z)
 const eixoRosto = h => { if (FACE) return FACE; const m = h.pz.bones.Bip01_Head.matrixWorld.elements, fw = h.g.getWorldDirection(new THREE.Vector3()); let best = null;
-  for (let a = 0; a < 3; a++) for (const sg of [1, -1]) { const x = m[a * 4] * sg, z = m[a * 4 + 2] * sg, n = Math.hypot(x, z); if (n < 1e-6) continue; const d = (x * fw.x + z * fw.z) / n; if (!best || d > best.d) best = { a, s: sg, d }; }
+  for (let a = 0; a < 3; a++) for (const sg of [1, -1]) { const x = m[a * 4] * sg, y = m[a * 4 + 1] * sg, z = m[a * 4 + 2] * sg, n = Math.hypot(x, y, z); if (n < 1e-6) continue; const d = (x * fw.x + z * fw.z) / n; if (!best || d > best.d) best = { a, s: sg, d }; }
   if (best && best.d > .85 && /idle/.test(String(h.clip && h.clip[0]))) FACE = best; return best && best.d > .5 ? best : null; };
 const rosto = (h, F) => { const m = h.pz.bones.Bip01_Head.matrixWorld.elements; return new THREE.Vector3(m[F.a * 4] * F.s, m[F.a * 4 + 1] * F.s, m[F.a * 4 + 2] * F.s).normalize(); };
 const respira = h => { const B = h.pz.bones, f = (Q && Q.f) || 0, a = Math.sin(f / 120 * Math.PI * 2) * .0105, fw = h.g.getWorldDirection(new THREE.Vector3());
@@ -308,6 +311,8 @@ const mostraPose = h => { const M0 = Q && Q._mostra; if (!M0 || M0.w <= .001) re
   // dois ombros (só vira com o corpo de quina) e, de quina, fica o lado da própria mão: determinístico em qualquer ordem de quadros
   const ombO = wpos(B, 'Bip01_' + (L === 'L' ? 'R' : 'L') + '_UpperArm'), dl = omb.clone().sub(ombO).dot(_rt);
   const s = M0.tela ? Math.sign(M0.tela) : Math.abs(dl) > .06 ? Math.sign(dl) : (L === 'L' ? -1 : 1);
+  // 4ª revisão (EP60 T8, P-1: o joinha caía em cima do peixe mostrado e lia como "duas mãos no peixe"): item e gesto em lados opostos da tela
+  if (Q && Q._gestoLado && Q._gestoLado.w > .3 && Q._gestoLado.s === s) kit('item mostrado do lado do gesto', 'T' + Q.T, '(mostra tela: ' + -s + ')');
   const alvo = sp.clone().addScaledVector(_rt, s * M0.lado).addScaledVector(fr, M0.frente); alvo.y = sp.y + M0.alt;
   const mao = wpos(B, 'Bip01_' + L + '_Hand'), cot = wpos(B, 'Bip01_' + L + '_Forearm');
   // cotovelo para baixo e para fora (braço afastado, não colado no tronco)
@@ -328,22 +333,52 @@ const mostraPose = h => { const M0 = Q && Q._mostra; if (!M0 || M0.w <= .001) re
         const an = Math.atan2(new THREE.Vector3().crossVectors(nP, cP).dot(D), nP.dot(cP)); gira(hb, new THREE.Quaternion().setFromAxisAngle(D, an), w); segue(B, L); M.g.updateMatrixWorld(true); } }
     break; } };
 // GESTO LEGÍVEL (3ª revisão 21/12, EP60 T2/T6/T8: o polegar do jogo (s_thumbsup, s_emotethumbsdown) ficava na cintura, atrás do item, do corpo
-// ou da cabeça baixa da decepção, e não se lia): no joinha e no polegar para baixo a mão do gesto (a livre; as duas livres: a que o clipe sobe
-// mais) vai à ALTURA DO PEITO (12 cm acima do Spine2), afastada para o lado dela na tela (0,30 m) e para a câmera (0,25 m); o punho fica com o giro do clipe (o polegar
-// aponta como no jogo). Peso: entra nos 10 primeiros quadros do clipe, sai nos 14 finais, × a mistura do clipe (contínuo, portão SALTOS)
-const GESTO = /^s_(emote)?thumbs/;
-// (o clipe do gesto pesa onde estiver: o atual, ou o que sai na mistura para o `volta`: sem salto quando o gesto termina)
-const envG = (nome, q) => { const n = PZ.clipLen(nome) || 60; return sm(q / 10) * sm((n - q) / 14); };
+// ou da cabeça baixa da decepção, e não se lia). 4ª revisão 21/12 (P-1/P-2/P-3: na T8 o joinha virou "duas mãos no peixe", na T2 o punho
+// ficava parado sem polegar à vista, na T6 lia como "apontar para o chão" com o tronco inclinado e a cabeça baixa): todo gesto de mão do jogo
+// (joinha, polegar para baixo) usa a mão ESQUERDA (medido nos clipes: só os ossos L mexem) e fica assim:
+//   - mão na ALTURA DO PEITO PARA O ROSTO (3 cm abaixo do osso da cabeça), AO LADO do corpo na tela (0,30 m do eixo, do lado do ombro dela) e
+//     0,14 m para a câmera: nunca na frente do peito, do item ou do rosto;
+//   - o POLEGAR aponta para cima/baixo NA TELA (o eixo do Finger0 vai ao "cima" da câmera, ou ao contrário) e os nós dos dedos para a câmera;
+//     os dedos ficam fechados como no quadro de maior curva do clipe (o punho com o polegar do próprio jogo) durante todo o gesto;
+//   - o TRONCO fica em pé (inclinação > 8° volta ao prumo) e o ROSTO vem para a câmera (a decepção e o olhar cedem);
+//   - SEGURA ≥ 1 s inteiro: entra em 8 quadros do clipe e sai nos 10 finais (s_thumbsup a 1×: 1,1 s; s_emotethumbsdown: 1,8 s).
+// Mão do gesto ocupada (item): o gesto vai para a outra, se livre; as duas ocupadas: sem gesto ('KIT: gesto sem mão livre').
+const GESTO = /^s_(emote)?thumbs/, POLEGAR = { s_thumbsup: 1, s_emotethumbsdown: -1 };
+const envG = (nome, q) => { const n = PZ.clipLen(nome) || 60; return sm(q / 8) * sm((n - q) / 10); };
+const PICO_G = {};   // clipe -> { Finger0, Finger1 } locais (quatérnio) no quadro de maior curva dos dedos da esquerda
+const picoDedos = nome => { if (PICO_G[nome] !== undefined) return PICO_G[nome]; const c = PZ.MODELS && PZ.MODELS.clips[nome]; let r = null;
+  const d1 = c && c.b.Bip01_L_Finger1, d0 = c && c.b.Bip01_L_Finger0;
+  if (d1 && d0) { let best = 0, k = 0; for (let i = 0; i < d1.r.length / 4; i++) { const dot = Math.abs(d1.r[0] * d1.r[i * 4] + d1.r[1] * d1.r[i * 4 + 1] + d1.r[2] * d1.r[i * 4 + 2] + d1.r[3] * d1.r[i * 4 + 3]); if (1 - dot > best) { best = 1 - dot; k = i; } }
+    const q = (d, i) => { const j = Math.min(i, d.r.length / 4 - 1); return new THREE.Quaternion().fromArray(d.r, j * 4).conjugate(); }; r = { Finger0: q(d0, k), Finger1: q(d1, k) }; }
+  return PICO_G[nome] = r; };
 const gestoPose = h => { const c = h.clip; if (!c) return; const B = h.pz.bones, mw = c[4] ? c[4][3] : 0;
-  const w = (GESTO.test(c[0]) ? (1 - mw) * envG(c[0], c[1]) : 0) + (c[4] && GESTO.test(c[4][0]) ? mw * envG(c[4][0], c[4][1]) : 0); if (w <= .001) return;
-  const livre = ['L', 'R'].filter(l => !(Q && Q.maos && Q.maos[l])); if (!livre.length) return;
-  const L = livre.length === 1 ? livre[0] : (wpos(B, 'Bip01_L_Hand').y >= wpos(B, 'Bip01_R_Hand').y ? 'L' : 'R'), hb = B['Bip01_' + L + '_Hand']; if (!hb) return;
-  cam.getWorldDirection(_cd); _rt.crossVectors(_cd, UPW).normalize(); const fr = _cd.clone().negate(); fr.y = 0; fr.normalize();
-  const sp = wpos(B, B.Bip01_Spine2 ? 'Bip01_Spine2' : 'Bip01_Spine1'), omb = wpos(B, 'Bip01_' + L + '_UpperArm'), ombO = wpos(B, 'Bip01_' + (L === 'L' ? 'R' : 'L') + '_UpperArm');
-  const dl = omb.clone().sub(ombO).dot(_rt), s = Math.abs(dl) > .06 ? Math.sign(dl) : (L === 'L' ? -1 : 1);
-  const alvo = sp.clone().addScaledVector(_rt, s * .3).addScaledVector(fr, .25); alvo.y = sp.y + .12;
-  const mao = wpos(B, 'Bip01_' + L + '_Hand'), cot = wpos(B, 'Bip01_' + L + '_Forearm'), q0 = hb.getWorldQuaternion(new THREE.Quaternion());
-  ik(B, L, mao.lerp(alvo, w), cot.sub(omb).addScaledVector(UPW, -.3).addScaledVector(_rt, s * .3)); gira(hb, q0.multiply(hb.getWorldQuaternion(new THREE.Quaternion()).invert())); segue(B, L); };
+  const wa = GESTO.test(c[0]) ? (1 - mw) * envG(c[0], c[1]) : 0, wb = c[4] && GESTO.test(c[4][0]) ? mw * envG(c[4][0], c[4][1]) : 0, w = wa + wb; if (w <= .001) return;
+  const nome = wa >= wb ? c[0] : c[4][0], livre = ['L', 'R'].filter(l => !(Q && Q.maos && Q.maos[l]));
+  if (!livre.length) { kit('gesto sem mão livre', nome, Q ? 'T' + Q.T : ''); return; }
+  const L = livre.includes('L') ? 'L' : 'R', hb = B['Bip01_' + L + '_Hand']; if (!hb) return;
+  cam.getWorldDirection(_cd); _rt.crossVectors(_cd, UPW).normalize(); const fr = _cd.clone().negate(); fr.y = 0; fr.normalize(); _up.set(0, 1, 0).applyQuaternion(cam.quaternion);
+  // tronco em pé: da pelve ao pescoço, o que passa de 8° do prumo volta (no osso da coluna de baixo: braços e cabeça vão junto)
+  const raiz = B.Bip01_Spine || B.Bip01_Spine1, pe = wpos(B, 'Bip01_Pelvis'), pc = wpos(B, B.Bip01_Neck ? 'Bip01_Neck' : 'Bip01_Head'), tr = pc.sub(pe).normalize(), inc = Math.acos(clamp(tr.y, -1, 1));
+  if (raiz && inc > 8 * Math.PI / 180) { const ax = new THREE.Vector3().crossVectors(tr, UPW); if (ax.lengthSq() > 1e-8) gira(raiz, _qx.setFromAxisAngle(ax.normalize(), (inc - 8 * Math.PI / 180) * w)); }
+  // rosto para a câmera (o olhar e a decepção cedem ao gesto)
+  _hp.setFromMatrixPosition(B.Bip01_Head.matrixWorld); olhaPara(h, ALVO_CAM(), .7 * w);
+  // dedos fechados com o polegar (quadro de maior curva do clipe; espelhado na direita, se for ela)
+  const P = picoDedos(nome); if (P) for (const k of ['Finger0', 'Finger1']) { const b = B['Bip01_' + L + '_' + k]; if (!b) continue; const q = P[k].clone(); if (L === 'R') { q.x = -q.x; q.y = -q.y; }
+    b.quaternion.slerp(q, w); b.updateMatrix(); b.matrixWorld.multiplyMatrices(b.parent.matrixWorld, b.matrix); b.children.forEach(x => x.updateMatrixWorld(true)); }
+  // mão ao lado do corpo, entre o peito e o rosto
+  const sp = wpos(B, B.Bip01_Spine2 ? 'Bip01_Spine2' : 'Bip01_Spine1'), hd = wpos(B, 'Bip01_Head'), omb = wpos(B, 'Bip01_' + L + '_UpperArm'), ombO = wpos(B, 'Bip01_' + (L === 'L' ? 'R' : 'L') + '_UpperArm');
+  const dl = omb.clone().sub(ombO).dot(_rt), s = Math.abs(dl) > .06 ? Math.sign(dl) : (L === 'L' ? -1 : 1); if (Q) Q._gestoLado = { s, w };
+  // (a câmera do alto desce na tela o que vem para ela: 0,14 para a frente e só 3 cm abaixo do osso da cabeça = na tela, entre o queixo e o ombro)
+  const alvo = sp.clone().addScaledVector(_rt, s * .3).addScaledVector(fr, .14); alvo.y = hd.y - .03;
+  const mao = wpos(B, 'Bip01_' + L + '_Hand'), cot = wpos(B, 'Bip01_' + L + '_Forearm');
+  ik(B, L, mao.lerp(alvo, w), cot.sub(omb).addScaledVector(UPW, -.3).addScaledVector(_rt, s * .3)); segue(B, L);
+  // polegar na tela: o eixo do Finger0 (o comprimento do polegar) vai ao cima/baixo da câmera; os nós dos dedos para a câmera
+  const f0 = B['Bip01_' + L + '_Finger0']; if (!f0) return; const sg = POLEGAR[nome] || 1, quer = _up.clone().multiplyScalar(sg);
+  const eixo = o => new THREE.Vector3().setFromMatrixColumn(o.matrixWorld, 0).normalize();
+  gira(hb, new THREE.Quaternion().setFromUnitVectors(eixo(f0), quer), w);
+  const n0 = eixo(hb), nP = n0.addScaledVector(quer, -n0.dot(quer)), cP = fr.clone().addScaledVector(quer, -fr.dot(quer));
+  if (nP.lengthSq() > 1e-6 && cP.lengthSq() > 1e-6) { nP.normalize(); cP.normalize(); gira(hb, _qx.setFromAxisAngle(quer, Math.atan2(new THREE.Vector3().crossVectors(nP, cP).dot(quer), nP.dot(cP))), w); }
+  segue(B, L); };
 // ITEM QUE CAI DA MÃO (3ª revisão 21/12, EP60 T2: o lixo ficava na mão do polegar para baixo): maos(..., [{ q, mao, larga, onde, chao, cai: N,
 // afunda: M }]) solta o item no quadro q e ele cai em N quadros da mão até `onde` (na horizontal reto, na vertical acelerando, de pé no fim);
 // com afunda, na água: desce 10 cm em M quadros e some. A posição vem da mão na pose FINAL do quadro (contínuo com o item na mão)
@@ -376,7 +411,8 @@ export function expr(o = {}) { const T = ctxT(); T._exprO = o; if ('olha' in o) 
 // cabeça) sobe/vira de volta, no máximo 45°, contínuo. Com a ficha `costas` fica de fora.
 const rostoVisivel = h => { const c = h.clip; if (!c || (Q && DECT(Q.T).costas) || LIVRE_ROSTO.test(c[0]) || (c[4] && c[4][3] > .3 && LIVRE_ROSTO.test(c[4][0]))) return;
   const F = eixoRosto(h); if (!F) return; const B = h.pz.bones; cam.getWorldDirection(_cd); const pc = _cd.clone().negate(), f = rosto(h, F), a = Math.acos(clamp(f.dot(pc), -1, 1)), lim = 68 * Math.PI / 180;
-  if (a <= lim) return; const ax = new THREE.Vector3().crossVectors(f, pc); if (ax.lengthSq() < 1e-8) return; gira(B.Bip01_Head, _qx.setFromAxisAngle(ax.normalize(), Math.min(a - lim, Math.PI / 4))); };
+  // 4ª revisão 21/12 (EP60 T7, P-8: olhando a fileira no chão o rosto ficava a 128° e a correção de 45° deixava só o cabelo por 3 s): até 60°
+  if (a <= lim) return; const ax = new THREE.Vector3().crossVectors(f, pc); if (ax.lengthSq() < 1e-8) return; gira(B.Bip01_Head, _qx.setFromAxisAngle(ax.normalize(), Math.min(a - lim, Math.PI / 3))); };
 // frente do TRONCO no mundo (xz, normalizada): perpendicular à linha dos ombros (Bip01_L/R_UpperArm); o sinal é calibrado uma vez no idle
 let TRONCO_S = 0;
 const troncoFrente = () => { const B = S.pz.bones; if (!B.Bip01_L_UpperArm || !B.Bip01_R_UpperArm) return null; S.g.updateMatrixWorld(true);
@@ -528,7 +564,7 @@ const malhaMao = (nome, lado) => { const k = nome + '|' + lado; if (MAO[k]) retu
   const me = PZ.propMesh(nome); me.geometry.computeBoundingBox(); const sz = me.geometry.boundingBox.getSize(new THREE.Vector3()), t = tamanho(nome);
   if (t) me.scale.multiplyScalar(t / Math.max(sz.x, sz.y, sz.z) / 1.94); else kit('item sem tamanho do jogo', nome);
   const g = new THREE.Group(); g.add(me); const e = ENCAIXE[nome]; if (e) { g.position.fromArray(e.p); g.quaternion.fromArray(e.q); }
-  PZ.attach(S, lado === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1', g); g.visible = false; g.userData.maoItem = nome; g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  PZ.attach(S, lado === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1', g); g.visible = false; g.userData.maoItem = nome; g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.userData.luzA = 1; } });   // luzA: a luz do item da mão é do kit (luzDoQuadro), não do luzAutomatica
   // tam = maior lado no mundo: o osso está na escala 1,5 do jogo → t × 1,5 / 1,94 = t × TAM_K (portão ITEM FORA DO TAMANHO compara com ele)
   return MAO[k] = { g, me, nome, tam: t ? +(t * TAM_K).toFixed(3) : t }; };
 export const malhaDaMao = (lado = 'R') => { const T = ctxT(), it = T.maos[lado]; return it ? MAO[it.item + '|' + lado]?.me : null; };
@@ -634,9 +670,13 @@ const luzDoQuadro = f => { const T = ctxT(); T._fonteD = null; T._fonteLuz = 0; 
     // o quadro inteiro por igual): o alcance da luz da malha vai a no máximo 7 m no chão. Até ~3 m fica a força do jogo (o personagem perto
     // da fonte com o brilho de antes, sem estourar a pele), a 5 m sobra ~2/3 (≈ 1 − d/15 do jogo) e além de 7 m o chão fica no cinza da tabela
     // (decay 2 foi tentado: escurecia o personagem a 1–2,5 m da fonte, PERSONAGEM ESCURO, e estourava a mão erguida perto do lampião)
-    const HL = 1.85; L.pl.position.set(p.x, yc + HL, p.z); L.pl.distance = Math.hypot(Math.min(L.raio, 7), HL);
+    // 4ª revisão 21/12 (EP60 C-1: com 7 m de alcance e sem queda, o píer das 22 h ficava com 88–94% do brilho das 18 h 15 no mesmo quadro: o
+    // lampião era um segundo sol): POÇA de verdade. A luz cai com o quadrado da distância (decay 2) e acaba a POCA m no chão; no pé da fonte
+    // o chão fica com ~0,6 do dia a mais (o quente do lampião), a 1,4 m com ~0,3, a 2 m com ~0,15 e, além de ~3 m, no cinza da noite da tabela
+    // (0,19 do meio-dia). O personagem e o item da mão continuam com a luz do ladrilho (luzNoCorpo), como no jogo
+    const HL = 1.85, POCA = 3.5, hc = HL + Math.max(0, yc); L.pl.position.set(p.x, yc + HL, p.z); L.pl.decay = 2; L.pl.distance = Math.hypot(Math.min(L.raio, POCA), hc);
     // fade decupado (ficha acende.como 'fade'): sobe em 20 quadros no começo da tomada
-    const fd = L.fadeK === T.T ? sm(T.lf / 20) : 1; L.pl.intensity = Math.PI * Math.min(1, L.forca) * falta * fd;
+    const fd = L.fadeK === T.T ? sm(T.lf / 20) : 1; L.pl.intensity = Math.PI * Math.min(1, L.forca) * falta * fd * .62 * hc * hc;
     const d = alvo ? Math.hypot(p.x - alvo.x, p.z - alvo.z) : 0; if (d < d0 && d < L.raio) { d0 = d; aceso = { L, p, yc }; } }
   if (aceso) { const { L, p, yc } = aceso;
     BRILHO.visible = falta > .05; BRILHO.position.set(p.x, yc, p.z); BRILHO.material.opacity = .85 * falta * (L.fadeK === T.T ? sm(T.lf / 20) : 1); BRILHO.scale.setScalar(.8 * ESC);
@@ -651,6 +691,12 @@ const luzDoQuadro = f => { const T = ctxT(); T._fonteD = null; T._fonteLuz = 0; 
   // (mais perto da luz do ladrilho por igual do jogo)
   const dia = .22 * clamp(I ? I.luz : 0), lamp = Math.min(1, 1.05 * (T._fonteLuz || 0));
   luzNoCorpo(lamp >= dia ? (aceso ? aceso.cor : COR_ITEM) : COR_DIA, Math.max(lamp, dia));
+  // ITEM DA MÃO COM A LUZ DO PERSONAGEM (4ª revisão 21/12, EP60 P-7: à noite o robalo na mão virava silhueta preta e lia como facão): no jogo o
+  // item na mão é pintado com a luz do ladrilho de quem o segura; aqui, perto da fonte, ganha o mesmo brilho próprio do corpo (cor da fonte);
+  // de dia, sem brilho próprio (como o umaLuz deixa os modelos do jogo); em todas as malhas de mão: a que entra na mão neste quadro já vem certa
+  const kI = lamp >= dia && lamp > .2 ? lamp : 0, cI = lamp >= dia && lamp > .2 ? (aceso ? aceso.cor : COR_ITEM) : COR_DIA;
+  for (const k in MAO) { const M = MAO[k]; M.g.traverse(m => { const a = m.isMesh && m.material; if (!a || Array.isArray(a) || !a.isMeshLambertMaterial || !a.map) return;
+    if (!a.emissiveMap) { a.emissiveMap = a.map; a.needsUpdate = true; } a.emissive.copy(cI); a.emissiveIntensity = kI; }); }
   if (alvo && I && I.noite) { const perto = o => { const p = o.getWorldPosition(_v); return Math.hypot(p.x - alvo.x, p.z - alvo.z) <= 3; };
     if (!(aceso && perto(aceso.obj)) && !(T._fontes || []).some(perto)) kit('assunto sem fonte', 'T' + T.T, 'hora', T.hora); } };
 

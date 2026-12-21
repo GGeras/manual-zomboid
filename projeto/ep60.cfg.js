@@ -25,20 +25,20 @@ window.EP = {
   OFF: 2.0, cauda: 30,
   pausas: [0.5, 0.6, 0.5, 0.5, 0.5, 0.6, 2.0, 1.4, 1.6, 0.6, 0.5],
   T: [0.0, 8.44, 14.0, 17.98, 23.59, 32.37, 37.18, 46.32, 53.24, 58.91, 64.18], END: 68.12,   // 20/12: voz provisória sem a fala 9 (TV); o previa.bat refaz com a voz
-  PAL: [[0.05, 0.55, 0.91, 1.2, 2.08, 2.2, 2.87, 3.33, 4.18, 4.5, 5.24, 5.62, 6.69, 7.0, 7.13, 7.59, 7.97], [0.3, 0.94, 1.06, 1.61, 1.88, 2.63, 2.89, 3.14, 3.4, 3.67, 3.88, 4.48, 4.63], [0.31, 0.65, 1.56, 1.71, 1.98, 2.43, 2.82, 3.2], [0.3, 1.1, 1.2, 1.53, 1.7, 2.09, 2.71, 2.87, 3.1, 3.31, 3.91, 4.11, 4.18, 4.68, 4.83], [0.3, 0.34, 0.5, 0.69, 1.05, 1.21, 1.43, 2.15, 2.33, 2.64, 2.97, 3.26, 3.51, 3.93, 4.35, 5.64, 6.03, 6.22, 6.53, 6.61, 6.73, 7.31, 7.54, 7.92], [0.29, 0.42, 0.54, 0.72, 0.97, 1.08, 1.6, 1.91, 2.2, 2.39, 2.67, 3.33, 3.46, 3.63, 4.1], [0.31, 0.56, 0.74, 0.97, 1.51, 1.67, 1.76, 1.85, 2.36, 2.47, 2.6, 3.76, 4.03, 4.56, 4.66, 5.13, 5.49, 5.71, 5.83, 6.25, 6.54, 6.73, 6.98], [0.3, 0.4, 0.77, 1.0, 1.29, 1.83, 2.05, 2.35, 2.64, 2.94, 3.19, 3.67, 3.98, 4.17, 4.28, 4.88, 5.02], [0.3, 0.51, 0.62, 0.92, 1.03, 1.42, 1.52, 1.98, 2.29, 2.46, 2.74, 3.26, 3.56, 3.86], [0.3, 0.98, 1.43, 1.67, 1.75, 2.04, 2.16, 2.48, 2.65, 2.91, 3.27, 3.39, 3.87, 3.95, 4.52], [0.3, 0.5, 0.78, 1.01, 1.64, 1.96, 2.11, 2.54, 2.77, 3.04, 3.18]],
+  PAL: [[0.06, 0.32, 0.88, 1.32, 2.08, 2.27, 2.87, 3.33, 4.19, 4.44, 4.94, 5.52, 6.69, 7.0, 7.1, 7.4, 7.6], [0.3, 0.98, 1.02, 1.54, 1.74, 2.24, 2.78, 3.04, 3.22, 3.68, 3.96, 4.5, 4.82], [0.3, 0.52, 1.56, 1.68, 1.92, 2.05, 2.83, 3.07], [0.3, 0.91, 0.94, 1.34, 1.64, 1.96, 2.74, 2.92, 3.14, 3.31, 4.18, 4.26, 4.36, 4.68, 4.92], [0.3, 0.41, 0.53, 0.77, 1.15, 1.39, 1.99, 2.33, 2.51, 2.83, 3.37, 3.53, 3.79, 4.23, 4.43, 5.29, 5.87, 6.07, 6.23, 6.48, 7.09, 7.37, 7.69, 7.91], [0.29, 0.43, 0.54, 0.61, 1.01, 1.11, 1.47, 1.81, 2.07, 2.31, 2.53, 2.97, 3.39, 3.63, 3.85], [0.31, 0.38, 0.52, 0.84, 1.32, 1.6, 1.78, 1.92, 2.46, 2.58, 2.72, 3.8, 3.94, 4.34, 4.44, 5.13, 5.26, 5.56, 5.9, 6.3, 6.58, 6.78, 6.98], [0.3, 0.4, 0.62, 0.96, 1.32, 1.72, 2.16, 2.32, 2.4, 2.56, 2.8, 3.68, 3.88, 4.32, 4.5, 5.0, 5.12], [0.3, 0.42, 0.62, 0.8, 1.0, 1.46, 1.56, 1.72, 2.2, 2.36, 2.5, 3.26, 3.45, 3.74], [0.39, 1.07, 1.27, 1.43, 1.67, 1.91, 2.13, 2.59, 2.75, 2.99, 3.39, 3.53, 3.89, 4.01, 4.53], [0.3, 0.4, 0.8, 0.91, 1.64, 1.88, 2.04, 2.22, 2.4, 2.84, 2.94]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: LAB })),   // 21/12 (3ª revisão, T12: o kicker em toda tomada com título, inclusive a 1ª e a última)
   titles: [
     { i: 0, a: 'ESSE PEIXE VALIA', b: 'CADÊ O RESTO?', col: 'red', size: 96 },   // 21/12 (revisores + TÍTULO REPETE A MODAL): os números ficam na modal; o título fecha na pergunta
     { i: 1, a: 'A XP DA PESCA', b: 'VEM DO TAMANHO', col: 'bone', size: 92 },
     { i: 2, a: 'LIXO', b: 'QUASE NADA', col: 'yellow', size: 100 },   // 21/12: o 1 XP fica na modal
     { i: 3, a: 'NO COMEÇO', b: 'SÓ PEIXE LEVE', col: 'yellow', size: 100 },   // 21/12: o "Pesca 0" fica na modal
-    { i: 4, a: 'BOIA NA MARGEM', b: 'PEIXE ENCOLHE', col: 'red', size: 92 },
+    { i: 4, a: 'BOIA NA MARGEM', b: 'METADE VIRA PEQUENO', col: 'red', size: 92 },
     { i: 5, a: 'O QUE CORTA', b: 'É OUTRA COISA', col: 'bone', size: 100 },
-    { i: 6, a: 'SEM BÔNUS', b: 'A XP DESPENCA', col: 'red', size: 100 },   // 21/12: o ¼ fica na modal
+    { i: 6, a: 'SEM BÔNUS', b: 'SÓ UM QUARTO', col: 'red', size: 100 },   // 21/12: o ¼ fica na modal
     { i: 7, a: 'SUBIR DE NÍVEL', b: 'DEZENAS DE PEIXES', col: 'red', size: 92 },   // 21/12 (revisores): o "= 525" lia como Pesca valendo 525; nível e XP ficam na modal
     { i: 8, a: 'COM BÔNUS', b: 'A XP INTEIRA', col: 'green', size: 100 },   // 21/12: o ×4 fica na modal
     { i: 9, a: 'BOIA LONGE', b: 'BÔNUS EM PESCA', col: 'green', size: 92 },
-    { i: 10, a: 'MANDA PRA QUEM', b: 'PESCA NA BEIRA', col: 'bone', size: 92, d: 66 },   // autorrevisão: a 2ª linha entra em "só pesca na beira" (ritmo: nada novo > 3 s na T10 sem modal)
+    { i: 10, a: 'MANDA PRA QUEM', b: 'PESCA NA BEIRA', col: 'bone', size: 92 },   // autorrevisão: a 2ª linha entra em "pesca na beira" (ritmo: nada novo > 3 s na T10 sem modal); o d sai do PAL, abaixo
   ],
   extras(H) {
     const Q = H.modal, { fr, V, A, R, esconde } = Q;
@@ -70,7 +70,7 @@ window.EP = {
       { n: LIXO, lab: 'LIXO DE PESCA', val: '1 XP', cor: A, borda: A, at: na(2, 'Um só') }], max: 360 }]));
     // T3 (B): Pesca 0 → até 1,4 kg
     tira(3, b(3, { n: PESCA, titulo: 'MAIOR PEIXE QUE MORDE', at: ini(3) }, [{ cel: [
-      { n: PESCA, lab: 'PESCA', val: '0', at: na(3, 'nível zero') }, { s: '→', at: na(3, 'um quilo') - 2 },
+      { n: PESCA, lab: 'PESCA', val: '0', at: na(3, 'zero') }, { s: '→', at: na(3, 'um quilo') - 2 },
       { n: BASS, lab: 'ATÉ', val: '1,4 kg', cor: A, borda: A, at: na(3, 'um quilo') }] }]));
     // T4 (B): margem: médio + grande → metade vira pequeno
     tira(4, b(4, { n: BOIA, titulo: 'BOIA PERTO DA MARGEM', cor: R, at: na(4, 'margem') }, [{ cel: [
@@ -105,3 +105,5 @@ window.EP = {
     // T10: sem modal (a pergunta sozinha)
   },
 };
+// 21/12 (4ª revisão, F-1: a 2ª linha da T10 entrava 0,3 s antes de "pesca" com o d fixo em 66): o atraso sai do PAL da voz (2 quadros antes da palavra)
+{ const t10 = window.EP.titles.find(t => t.i === 10), w = TXT[10].split(/\s+/).indexOf('pesca'); t10.d = Math.round(window.EP.PAL[10][w] * 30) + 3 - 2; }
