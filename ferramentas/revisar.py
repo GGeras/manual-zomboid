@@ -19,6 +19,10 @@ Conferências (cada uma é um portão de canal/portoes.md), nesta ordem:
   3. quadro   pipeline/inspect.mjs: personagem cortado/fora/escondido/atrás do título/escuro, modal cobrindo, objeto flutuando/afundando,
               atravessando móvel, texto vazando, luz fora do ambiente, vazio preto, chão liso, nada novo há 3 s, erro da página, LUZ/CERCA do console
   4. saltos   pipeline/saltos.mjs: troca de pose seca (R30)
+  + tela, carga, cena, luz (pipeline/*.mjs, quando existem)
+Depois do encode (21/12):  python ../ferramentas/revisar.py NN --video [arquivo.mp4]   (o build.py chama na etapa `video`, depois da prévia e do final)
+  5. vídeo    ferramentas/medir_video.py --ep NN: mede o VÍDEO renderizado, não a página (NOITE CLARA NO VÍDEO, LUZ PULOU NO VÍDEO,
+              BRILHO FORA DO PADRÃO, KICKER SUMIU NO VÍDEO); usa o luz_video.json e o kicker.json que o luz e o tela gravam no passo acima
 Saída: out/Video NN - Nome/revisao.txt (o que o Claude lê e o Bruno vê). Exceção só pelo "aceitos" do epNN.ep.json, com o motivo.
 """
 import sys, os, re, json, subprocess, time, glob, hashlib
@@ -26,6 +30,15 @@ from concurrent.futures import ThreadPoolExecutor
 nn = sys.argv[1]
 AQUI = os.path.dirname(os.path.abspath(__file__)); PROJ = os.path.join(os.path.dirname(AQUI), 'projeto'); os.chdir(PROJ)
 man = json.load(open(f'ep{nn}.ep.json', encoding='utf-8')); OUT = f'out/Video {nn} - {man["nome"]}'; os.makedirs(OUT, exist_ok=True)
+if '--video' in sys.argv:   # 5. portão do vídeo renderizado (depois do encode): seção "video" no revisao.txt, ERRO reprova
+    vi = sys.argv[sys.argv.index('--video') + 1:]; vid = os.path.abspath(vi[0]) if vi and not vi[0].startswith('--') else os.path.abspath(f'{OUT}/previa.mp4')
+    r = subprocess.run([sys.executable, os.path.join(AQUI, 'medir_video.py'), '--ep', nn, vid], capture_output=True, text=True, encoding='utf-8', errors='replace', env=dict(os.environ, PYTHONUTF8='1'))
+    txt = (r.stdout + r.stderr).strip(); ne = len(re.findall(r'^ERRO', txt, re.M)) or (1 if r.returncode not in (0, 1) else 0)
+    try: rv = open(f'{OUT}/revisao.txt', encoding='utf-8').read().split('\n===== video =====')[0].rstrip('\n') + '\n'
+    except OSError: rv = ''
+    cab = f'VÍDEO {os.path.basename(vid)} — {time.strftime("%d/%m %H:%M")}: ' + ('APROVADO' if ne == 0 else f'{ne} ERRO(S): REPROVADO (corrigir e renderizar de novo, ou declarar em aceitos do ep.json, com motivo)')
+    open(f'{OUT}/revisao.txt', 'w', encoding='utf-8').write(rv + f'\n===== video =====\n{cab}\n{txt}\n'); print(txt); print(cab)
+    sys.exit(0 if ne == 0 or os.environ.get('PZ_REVISAR_AVISO') else 1)
 QWEN = os.environ.get('PZ_QWEN_PY', '')   # python com o faster-whisper (.venv-qwen do instalar.bat): procura subindo as pastas (worktree incluso)
 d = PROJ
 while not os.path.exists(QWEN) and os.path.dirname(d) != d: d = os.path.dirname(d); QWEN = os.path.join(d, '.venv-qwen', 'Scripts', 'python.exe')
@@ -52,7 +65,7 @@ CHAVE = {
     'roteiro': sha(sorted(glob.glob(f'../roteiros/ep{nn}-*.md')) + [f'ep{nn}.cfg.js', f'ep{nn}.ep.json', f'ep{nn}.tomadas.json', f'ep{nn}.js', NS,
                    'pipeline/fatos.json', 'catalogo/catalogo.json', '../ferramentas/conferir_roteiro.py', '../ferramentas/validar.py',
                    '../ferramentas/decupagem.py', '../info-validada/nomes-ptbr.md', f'out/tts{nn}.txt'] + sorted(glob.glob(f'{OUT}/sons.json')) + sorted(glob.glob('../roteiros/ep*.md'))),
-    'voz': sha([man['vo'], NS, '../ferramentas/conferir_voz.py']) + ('' if QWEN != sys.executable else ':sem-whisper'),   # sem faster-whisper o OK não vale
+    'voz': sha([man['vo'], NS, '../ferramentas/conferir_voz.py', f'ep{nn}.cfg.js']) + ('' if QWEN != sys.executable else ':sem-whisper'),   # sem faster-whisper o OK não vale
     'quadro': sha(EPF + MOTOR + ['pipeline/inspect.mjs']),
     'saltos': sha(EPF + MOTOR + ['pipeline/saltos.mjs']),
 }

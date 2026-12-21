@@ -211,12 +211,31 @@ await page.evaluate(async CFG => {
   const sunDir = () => (window.SOL_DIR ? window.SOL_DIR.clone() : E.sun.position.clone().sub(E.sun.target.position)).normalize();
 
   // ================================================== medir: um quadro (já posto pelo __seek do Node) ==================================================
+  // caixas da interface com tinta (escala 540): texto (caixas das linhas), fundo, borda ou imagem; contêiner transparente (a faixa do título) não tapa a cena
+  const caixasUI = () => { const UI = [];
+    const visOp = e => { let op = 1; for (let p = e; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; op *= +cs.opacity; } return op; };
+    const poe = b => { if (b.width >= 2 && b.height >= 2 && !(b.width > 1000 && b.height > 1500)) UI.push([b.left / 2 - 4, b.top / 2 - 4, b.right / 2 + 4, b.bottom / 2 + 4]); };
+    document.querySelectorAll('body *').forEach(e => { if (e === cv || e.contains(cv) || e === SHADE || e.id === 'vig' || e.id === 'cutflash') return; const cs = getComputedStyle(e);
+      const tinta = e.tagName === 'IMG' || e.tagName === 'CANVAS' || e.tagName === 'svg' || cs.backgroundImage !== 'none' || !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(cs.backgroundColor) || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0;
+      const txt = [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()); if (!tinta && !txt.length) return; if (visOp(e) < .05) return;
+      if (tinta) poe(e.getBoundingClientRect()); txt.forEach(n => { const rg = document.createRange(); rg.selectNodeContents(n); [...rg.getClientRects()].forEach(poe); }); });
+    return UI; };
   async function medir(o) { const out = [], tom = window.__tomada || null, hora = tom && tom.hora != null ? +tom.hora : null;
     const info = { kit: !!tom, hora: hora != null, tabela: false };
     if (cv.style.visibility === 'hidden') return { out, info: { ...info, oculto: 1 } };
     const cd = condicao(o, hora); scene.updateMatrixWorld(true); cam.updateMatrixWorld();
     desenha(); const C0 = lerTela(); const I = passeId(); let sY = 0; for (let p = 0; p < N; p++) sY += Y(C0, p); const mediaQ = sY / N;
     const Sv = visS() && naTela(osso('Bip01_Pelvis') || S.g.position);
+    // ---- ITEM DA MÃO APAGADO (21/12, 4ª revisão do EP60 P-7: à noite o robalo na mão virou silhueta preta e lia como facão): brilho médio do item
+    // da mão (máscara do grupo maoItem do kit) e do fundo em volta (anel de 8 px, fora do corpo); o Node compara com o mesmo item numa tomada de dia
+    if (Sv) { const its = []; S.g.traverse(o => { if (o.userData && o.userData.maoItem && seen(o)) its.push(o); }); info.mao = {};
+      for (const g of its) { const mk = marca(I.lista, [g]), M0 = new Uint8Array(N); let n = 0, si = 0; for (let p = 0; p < N; p++) if (mk[I.ids[p]]) { M0[p] = 1; n++; si += Y(C0, p); }
+        if (n < 60) continue; const D8 = dilata(M0, 8), mS = marca(I.lista, [S.g]); let nb = 0, sb = 0; for (let p = 0; p < N; p++) if (D8[p] && !M0[p] && !mS[I.ids[p]]) { nb++; sb += Y(C0, p); }
+        if (nb < 60) continue; info.mao[g.userData.maoItem] = [+(si / n).toFixed(1), +(sb / nb).toFixed(1), n];
+        // pixels (tela 540 × 960) do item e do anel para o portão do VÍDEO (ITEM DA MÃO APAGADO NO VÍDEO), até 300 de cada
+        const Li = [], Lb = []; for (let p = 0; p < N; p++) { if (M0[p]) Li.push([p % W2, p / W2 | 0]); else if (D8[p] && !mS[I.ids[p]]) Lb.push([p % W2, p / W2 | 0]); }
+        const sub = L => L.filter((_, j) => j % Math.max(1, Math.floor(L.length / 300)) === 0); (info.maoPx ??= {})[g.userData.maoItem] = { i: sub(Li), b: sub(Lb) }; }
+      info.maoAmb = hora != null && HORAS ? +tab(hora)[1].toFixed(3) : null; }
     // ---- L10 ASSUNTO ESCURO: bicho da ação e alvo pela máscara (personagem já é o PERSONAGEM MAIS ESCURO QUE O FUNDO do inspect)
     if (tom) { const al = []; if (tom.bicho_acao) al.push(['bicho da ação', acha(tom.bicho_acao)]); if (tom.alvo && tom.alvo.uuid) al.push(['alvo', acha(tom.alvo.uuid)]);
       for (const [qual, ob] of al) { if (!ob || !seen(ob) || ob === S.g) continue; const mk = marca(I.lista, [ob]); let n = 0, s = 0; for (let p = 0; p < N; p++) if (mk[I.ids[p]]) { n++; s += Y(C0, p); }
@@ -333,21 +352,18 @@ await page.evaluate(async CFG => {
     // toda fonte acesa (distance da luz, entre 4 e 6 m); o Node compara
     // as amostras: a hora com menos luz na tabela do jogo não pode medir mais claro na mesma superfície
     if (hora != null && rtF && HORAS) { const PP = passePos(), LP = pontuais().map(l => Object.assign(l.getWorldPosition(new T3.Vector3()), { r: Math.min(6, Math.max(4, l.distance || 6)) })), ac = new Map(), CH = new Map();
+      const UIs = caixasUI(), sobUI = p => { const x = p % W2, y = p / W2 | 0; return UIs.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]); }, px = new Map();
       const chato = ob => { if (CH.has(ob)) return CH.get(ob); let r = ehChao(ob); if (!r && ob.isMesh && !ob.isSkinnedMesh) { bb.setFromObject(ob); const z = bb.getSize(v1); r = z.y < .12 && Math.max(z.x, z.z) > .6; } CH.set(ob, r); return r; };
       if (PP) for (let p = 0; p < N; p += 3) { const ob = I.lista[I.ids[p]]; if (!ob || PP[p * 4 + 3] < .5) continue; const ag = ehAgua(ob); if (!ag && !chato(ob)) continue;
         const x = PP[p * 4], y = PP[p * 4 + 1], z = PP[p * 4 + 2]; if (LP.some(l => Math.hypot(l.x - x, l.y - y, l.z - z) < l.r)) continue;
         // mesma superfície = mesmo nome na mesma casa de 4 m do mundo (o "chão" genérico do píer e o do acampamento não se comparam)
-        const k = (ag ? 'água' : nome(ob)) + ' @' + Math.floor(x / 4) * 4 + ',' + Math.floor(z / 4) * 4; (ac.get(k) || ac.set(k, []).get(k)).push(Y(C0, p)); }
-      const sup = {}; ac.forEach((v, k) => { if (v.length < 150) return; v.sort((a, b) => a - b); sup[k] = [Math.round(v[v.length >> 1] * 10) / 10, v.length]; });
-      info.sup = { hora: +hora.toFixed(2), amb: +tab(hora)[1].toFixed(3), s: sup }; }
-    if ((o.guardaCorte || o.prevPts) && rtF) { const PP = passePos(), C0 = o.foto ? await deco(o.foto) : lerTela(), UI = [];
-      // só o que tem tinta: texto (caixas das linhas), fundo, borda ou imagem; contêiner transparente (a faixa do título) não tapa a cena
-      const visOp = e => { let op = 1; for (let p = e; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; op *= +cs.opacity; } return op; };
-      const poe = b => { if (b.width >= 2 && b.height >= 2 && !(b.width > 1000 && b.height > 1500)) UI.push([b.left / 2 - 4, b.top / 2 - 4, b.right / 2 + 4, b.bottom / 2 + 4]); };
-      document.querySelectorAll('body *').forEach(e => { if (e === cv || e.contains(cv) || e === SHADE || e.id === 'vig' || e.id === 'cutflash') return; const cs = getComputedStyle(e);
-        const tinta = e.tagName === 'IMG' || e.tagName === 'CANVAS' || e.tagName === 'svg' || cs.backgroundImage !== 'none' || !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(cs.backgroundColor) || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0;
-        const txt = [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()); if (!tinta && !txt.length) return; if (visOp(e) < .05) return;
-        if (tinta) poe(e.getBoundingClientRect()); txt.forEach(n => { const rg = document.createRange(); rg.selectNodeContents(n); [...rg.getClientRects()].forEach(poe); }); });
+        const k = (ag ? 'água' : nome(ob)) + ' @' + Math.floor(x / 4) * 4 + ',' + Math.floor(z / 4) * 4; (ac.get(k) || ac.set(k, []).get(k)).push(Y(C0, p));
+        // pixel para o portão do VÍDEO (medir_video.py --ep): só na faixa sem o degradê do título e do rodapé (#shade: y 720–1500 na tela de 1080) e fora da interface
+        const py = p / W2 | 0; if (py >= 362 && py <= 748 && !sobUI(p)) (px.get(k) || px.set(k, []).get(k)).push([p % W2, py]); }
+      const sup = {}, pxs = {}; ac.forEach((v, k) => { if (v.length < 150) return; v.sort((a, b) => a - b); sup[k] = [Math.round(v[v.length >> 1] * 10) / 10, v.length];
+        const L = px.get(k) || []; if (L.length >= 60) { const passo = Math.max(1, Math.floor(L.length / 300)); pxs[k] = L.filter((_, j) => j % passo === 0); } });
+      info.sup = { hora: +hora.toFixed(2), amb: +tab(hora)[1].toFixed(3), s: sup, px: pxs }; }
+    if ((o.guardaCorte || o.prevPts) && rtF) { const PP = passePos(), C0 = o.foto ? await deco(o.foto) : lerTela(), UI = caixasUI();
       const sobUI = p => { const x = p % W2, y = p / W2 | 0; return UI.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]); };
       const parado = ob => { if (!ob || ob.isSprite || ob.isPoints || ob.isLine) return false; for (let q = ob; q && q !== scene; q = q.parent) { const u = q.userData || {}; if (q === (S && S.g) || u.anim || u.item || u.maoItem || u.uid && /^efeito\./.test(u.uid)) return false; } return !(E.Z || []).some(z => { for (let q = ob; q; q = q.parent) if (q === z.g) return true; return false; }); };
       const Y3 = p => { const x = p % W2, y = p / W2 | 0; let s = 0, n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W2 || yy >= H2) continue; s += Y(C0, yy * W2 + xx); n++; } return s / n; };
@@ -364,14 +380,18 @@ await page.evaluate(async CFG => {
     if (AGUA.length) { const WF = cv.width, HF = cv.height, kF = WF / 1080, o3 = Math.max(2, Math.round(3 * kF)), cF = document.createElement('canvas'); cF.width = WF; cF.height = HF;
       const gF = cF.getContext('2d', { willReadFrequently: true }); desenha(); gF.drawImage(cv, 0, 0); const D = gF.getImageData(0, 0, WF, HF).data, YF = new Float32Array(WF * HF);
       for (let q = 0; q < WF * HF; q++) YF[q] = .2126 * D[q * 4] + .7152 * D[q * 4 + 1] + .0722 * D[q * 4 + 2];
-      const sx = W2 / WF, sy = H2 / HF, idF = (x, y) => I.ids[Math.min(H2 - 1, Math.floor(y * sy)) * W2 + Math.min(W2 - 1, Math.floor(x * sx))];
+      const sx = W2 / WF, sy = H2 / HF, pW = (x, y) => Math.min(H2 - 1, Math.floor(y * sy)) * W2 + Math.min(W2 - 1, Math.floor(x * sx)), idF = (x, y) => I.ids[pW(x, y)];
+      // máscara do que é fino e não sai no passe de IDs (21/12, EP60 T3 22,7 s: a linha da vara esticada sobre a água lia como emenda): linha, pontos,
+      // o personagem e o item da mão (a vara, a boia presa), desenhados sozinhos e dilatados 3 px (540): ali não há emenda de ladrilho
+      const so = new Set(); desenhaveis().forEach(o => { let fino = o.isLine || o.isPoints; for (let q = o; q && !fino; q = q.parent) if ((S && q === S.g) || (q.userData && q.userData.maoItem)) fino = true; if (fino) so.add(o); });
+      let FINO = null; if (so.size) { const Fi = passeId(null, so), M0 = new Uint8Array(N); for (let p = 0; p < N; p++) M0[p] = Fi.ids[p] ? 1 : 0; FINO = dilata(M0, 3); }
       // ladrilho de chão (InstancedMesh do mapa; o deck/plano fica fora: tábua tem linha de propósito); 2 = água do jogo
-      const chaoF = (x, y) => { const id = idF(x, y), ob = id && I.lista[id]; return ob && ob.isInstancedMesh && ob.renderOrder === -1 ? (ehAgua(ob) ? 2 : 1) : 0; };
+      const chaoF = (x, y) => { if (FINO && FINO[pW(x, y)]) return 0; const id = idF(x, y), ob = id && I.lista[id]; return ob && ob.isInstancedMesh && ob.renderOrder === -1 ? (ehAgua(ob) ? 2 : 1) : 0; };
       const MIN = Math.round(120 * kF), cor = new Float64Array(6); let melhor = null;
       for (const sl of [.5, -.5]) for (let c = -Math.ceil(WF * .5); c < HF + Math.ceil(WF * .5); c++) { let run = 0, gap = 0, ini = 0, id0 = 0;
         for (let x = 0; x < WF; x++) { const y = Math.round(c + sl * x); if (y < o3 || y >= HF - o3) { run = 0; continue; }
           // a emenda é um vão entre ladrilhos: no passe de IDs o próprio pixel pode não ser água; vale a água dos dois lados
-          const ac = chaoF(x, y - o3), ab = chaoF(x, y + o3), id = ac && ab && (ac === 2 || ab === 2) ? 1 : 0, q = y * WF + x; let hit = false;
+          const ac = chaoF(x, y - o3), ab = chaoF(x, y + o3), id = ac && ab && (ac === 2 || ab === 2) && !(FINO && FINO[pW(x, y)]) ? 1 : 0, q = y * WF + x; let hit = false;
           if (id) { const a = YF[q] - YF[q - o3 * WF], b = YF[q] - YF[q + o3 * WF]; hit = Math.min(a, b) > 10 || Math.min(-a, -b) > 10;
             if (!hit && y + 1 < HF - o3) { const q2 = q + WF, a2 = YF[q2] - YF[q2 - o3 * WF], b2 = YF[q2] - YF[q2 + o3 * WF]; hit = Math.min(a2, b2) > 10 || Math.min(-a2, -b2) > 10; } }
           // cor dos dois lados (2 × o3) somada ao longo da linha: emenda dentro da água tem a mesma cor dos dois lados; borda de deck ou de outro chão não
@@ -494,8 +514,8 @@ for (let i = 0; i < T.length; i++) { const a = Ci(i) + 2, z = Math.min(Ci(i + 1)
     if (guarda || prev) { try { await page.evaluate(() => { for (const id of ['cutflash', 'shade']) { const c = document.getElementById(id); if (c) { c.__lpV = c.style.visibility; c.style.visibility = 'hidden'; } } });
       foto = (await page.screenshot({ type: 'jpeg', quality: 92 })).toString('base64'); if (process.env.PZ_LUZ_DEBUG_DIR) fs.writeFileSync(path.join(process.env.PZ_LUZ_DEBUG_DIR, `corte_${t.toFixed(2)}.jpg`), Buffer.from(foto, 'base64')); } catch { } finally { await page.evaluate(() => { for (const id of ['cutflash', 'shade']) { const c = document.getElementById(id); if (c) c.style.visibility = c.__lpV ?? ''; } }); } }
     let r; try { r = await page.evaluate(o => window.__LP.medir(o), { ...cd, t, guardaCorte: guarda, prevPts: prev, foto }); } catch (e) { add(t, i, 'PORTÃO NÃO RODOU (luz_portoes medir): ' + String(e).slice(0, 140)); continue; }
-    if (f === a) PRI[i] = r.info; if (f === z) ULT[i] = r.info; if (meio) MEI[i] = r.info;
-    if (process.env.PZ_LUZ_DEBUG) console.log('DEBUG', t.toFixed(2), 'T' + i, JSON.stringify({ tab: r.info.tab, corte: r.info.corte, pts: r.info.pts && r.info.pts.length, sup: r.info.sup }));
+    r.info.t = t; if (f === a) PRI[i] = r.info; if (f === z) ULT[i] = r.info; if (meio) MEI[i] = r.info;
+    if (process.env.PZ_LUZ_DEBUG) console.log('DEBUG', t.toFixed(2), 'T' + i, JSON.stringify({ tab: r.info.tab, corte: r.info.corte, pts: r.info.pts && r.info.pts.length, mao: r.info.mao, maoAmb: r.info.maoAmb }));
     VIS.amostras++; if (r.info.kit) VIS.kit++; if (r.info.hora) VIS.hora++; if (r.info.tabela) VIS.tabela++; if (r.info.cond) VIS.cond++; r.out.forEach(m => add(t, i, m));
     await page.evaluate(t => window.__seek(t), t);
     try { (await page.evaluate(o => window.__LP.pisca(o), { t })).forEach(m => add(t, i, m)); } catch (e) { add(t, i, 'PORTÃO NÃO RODOU (luz_portoes pisca): ' + String(e).slice(0, 140)); }
@@ -515,6 +535,13 @@ for (let i = 1; i < T.length; i++) { const u = ULT[i - 1], v = PRI[i]; if (!u ||
   if (u.horaQ != null && v.horaQ != null && Math.abs(v.horaQ - u.horaQ) > .5 + 1e-6) continue;
   const c = v.corte, d = Math.abs(c.b - c.a) / Math.max(1, Math.max(c.a, c.b));
   if (d > .15) add((Ci(i) + 2) / 30, i, `LUZ PULOU NO CORTE: o mesmo lugar ${Math.round(c.a)} → ${Math.round(c.b)} de brilho (${Math.round(d * 100)}%, ${c.n} pontos do mundo à vista nos dois lados; pior: ${c.quem}) do fim da T${i - 1} para a T${i}${u.horaQ != null && v.horaQ != null ? ` (${Math.round(Math.abs(v.horaQ - u.horaQ) * 60)} min)` : ''} (máx 15%: luz da hora e da fonte iguais nos dois lados do corte)`); }
+// ITEM DA MÃO APAGADO (P-7, L10, C3): à noite (tabela ≤ 0,3 da luz) o item da mão mede < 0,6 × o mesmo item numa tomada de dia (≥ 0,7) e o
+// contraste com o fundo em volta é < 1,5 ((claro + 5) ÷ (escuro + 5)): vira silhueta. Correção: item no raio da fonte, flanco para a câmera ou luz de recorte
+{ const AM2 = []; for (let i = 0; i < T.length; i++) for (const r of [PRI[i], MEI[i], ULT[i]]) if (r && r.mao && r.maoAmb != null) AM2.push({ i, t: r.t, amb: r.maoAmb, mao: r.mao });
+  const visto = new Set();
+  for (const a of AM2) { if (a.amb > .3) continue; for (const [nm, [yi, yb, n]] of Object.entries(a.mao)) { if (visto.has(a.i + nm)) continue;
+      const dia = AM2.filter(b => b.amb >= .7 && b.mao[nm]).map(b => b.mao[nm][0]); if (!dia.length) continue; const yd = Math.max(...dia), ct = (Math.max(yi, yb) + 5) / (Math.min(yi, yb) + 5);
+      if (yi < .6 * yd && ct < 1.5) { visto.add(a.i + nm); add(a.t, a.i, `ITEM DA MÃO APAGADO: ${nm} na T${a.i} mede ${Math.round(yi)} (de dia ${Math.round(yd)}; mín 60%) e o fundo em volta ${Math.round(yb)} (contraste ${String(ct.toFixed(2)).replace('.', ',')}, mín 1,5): à noite o item vira silhueta — no raio da fonte, de flanco para a câmera, ou luz de recorte nele`); } } } }
 // LUZ FORA DA TABELA (ordem das horas): mesma superfície no mesmo lugar (≥ 150 px fora do alcance das fontes: distance da luz entre 4 e 6 m) mais clara (> +5 e > 8%)
 // numa hora ≥ 30 min distante e com < 70% da luz da tabela
 { const SU = []; for (let i = 0; i < T.length; i++) for (const r of [PRI[i], MEI[i], ULT[i]]) if (r && r.sup) SU.push({ i, ...r.sup });
@@ -541,7 +568,13 @@ const L = [...grupos.values()].sort((a, b) => a.t0 - b.t0).map(g => { const ac =
   return { nivel, txt: `${nivel.padEnd(6)} ${fmt(g.t0)}${g.t1 > g.t0 ? ' a ' + fmt(g.t1) : ''}  ${g.m}${g.n > 1 ? ' (' + g.n + ' amostras)' : ''}${g.i >= 0 ? ' — cena ' + g.i : ''}${ac ? '  [aceito: ' + ac[3] + ']' : ''}` }; });
 const nE = L.filter(x => x.nivel === 'ERRO').length;
 const txt = `LUZ E COR — episódio ${ep} (${man.nome})\n` + INFO.join('\n') + '\n\n' + (L.map(x => x.txt).join('\n') || 'Nenhum problema de brilho e cor.') + `\n${nE} erro(s)\n`;
-try { const od = `out/Video ${ep} - ${man.nome}/inspecao`; fs.mkdirSync(od, { recursive: true }); fs.writeFileSync(`${od}/luz.txt`, txt); } catch { }
+try { const od = `out/Video ${ep} - ${man.nome}/inspecao`; fs.mkdirSync(od, { recursive: true }); fs.writeFileSync(`${od}/luz.txt`, txt);
+  // pontos do mesmo chão por hora para o portão do VÍDEO (medir_video.py --ep, 21/12, 4ª revisão do EP60 C-1: a página dava a noite escura e o vídeo
+  // dava a noite a 88–94% da tarde): t da amostra, hora, luz da tabela e, por superfície (nome + casa de 4 m), pixels (tela 540 × 960) fora das fontes
+  if (!LIMIT) { const AM = [], MA = []; for (let i = 0; i < T.length; i++) for (const r of [PRI[i], MEI[i], ULT[i]]) { if (r && r.sup && r.sup.px && Object.keys(r.sup.px).length) AM.push({ t: +r.t.toFixed(4), i, hora: r.sup.hora, amb: r.sup.amb, px: r.sup.px });
+      if (r && r.maoPx && r.maoAmb != null) MA.push({ t: +r.t.toFixed(4), i, amb: r.maoAmb, itens: r.maoPx }); }
+    // cortes (quadro de 30 fps): o portão do vídeo confere com os cortes do vídeo (events.json) — dados de outra versão da página não valem
+    fs.writeFileSync(`${od}/luz_video.json`, JSON.stringify({ tela: [540, 960], cortes: T.map((_, i) => Ci(i)).slice(1), amostras: AM, mao: MA })); } } catch { }
 process.stdout.write(txt);
 console.log(`luz_portoes: ${((Date.now() - INICIO) / 1000).toFixed(0)} s`);
 process.exit(nE ? 1 : 0);

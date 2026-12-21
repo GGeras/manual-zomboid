@@ -37,7 +37,36 @@ for a, b in P:
         ctx = lambda k0, k1: ' '.join(h[3] for h in hyp[max(0, k0):k1])
         erros += 1
         print(f'ERRO voz EP{nn}: pausa de {b - a:.2f} s em {a:.2f} s no MEIO da fala {i + 1}: "...{ctx(ka - 3, ka + 1)} | {ctx(ka + 1, ka + 4)}..."')
+# PAL FORA DA VOZ (21/12, 4ª revisão do EP60 F-1: o PAL da fala 4 no cfg estava 0,3–0,7 s adiantado — "metade" 26,93 × 27,64 na voz — e a
+# modal entrou antes da palavra; o portão MODAL ANTES DA PALAVRA confia no PAL). Cada palavra do PAL do epNN.cfg.js (início da palavra, s
+# depois do T da fala) × o início da mesma palavra no Whisper desta faixa: PAL adiantado > 0,25 s (a tela entra antes da voz) ou atrasado
+# > 0,40 s = ERRO. Margem: o Whisper erra o início em ~0,1–0,2 s; o revisor mediu 0,3–0,7 s. Refazer o PAL pela voz (aplicar_tempos/alinhar).
+pal_erros = 0
+try:
+    cfg = open(os.environ.get('PZ_VOZ_CFG') or f'ep{nn}.cfg.js', encoding='utf-8').read()   # PZ_VOZ_CFG: teste do portão com outro cfg
+    T_ = json.loads(re.search(r'\bT:\s*(\[[^\]]*\])', cfg).group(1)); PAL = json.loads(re.search(r'\bPAL:\s*(\[\[.*?\]\])\s*,', cfg).group(1))
+except Exception as x: T_, PAL = None, None; print(f'INFO voz EP{nn}: sem T/PAL legível no ep{nn}.cfg.js ({x}): PAL FORA DA VOZ pulado')
+if T_ and PAL:
+    # token do ref -> (fala, palavra do texto separada por espaço), como o PAL conta
+    tok_w = []
+    for i, f in enumerate(falas):
+        for w, pal in enumerate(f.split()): tok_w += [(i, w)] * len(norm(pal))
+    ini = {}
+    for b in difflib.SequenceMatcher(None, [r[0] for r in ref], [h[0] for h in hyp], autojunk=False).get_matching_blocks():
+        for k in range(b.size):
+            iw = tok_w[b.a + k] if b.a + k < len(tok_w) else None
+            if iw and iw not in ini and (b.a + k == 0 or tok_w[b.a + k - 1] != iw): ini[iw] = hyp[b.b + k][1]
+    piores = []
+    for (i, w), tv in ini.items():
+        if i >= len(PAL) or i >= len(T_) or w >= len(PAL[i]) or PAL[i][w] is None: continue
+        tp = T_[i] + PAL[i][w]; d = tp - tv
+        if d < -.25 or d > .40: piores.append((abs(d), i, w, tp, tv, d))
+    for _, i, w, tp, tv, d in sorted(piores, key=lambda x: (x[1], x[2])):
+        pal_erros += 1
+        print(f'ERRO voz EP{nn}: PAL FORA DA VOZ: fala {i} palavra "{falas[i].split()[w]}" no PAL em {tp:.2f} s e na voz em {tv:.2f} s ({"adiantado" if d < 0 else "atrasado"} {abs(d):.2f} s; máx 0,25 adiantado e 0,40 atrasado): refazer o PAL pela voz')
+    print(f'voz EP{nn}: PAL conferido em {len(ini)} palavras pela voz, {pal_erros} fora')
+erros += pal_erros
 mudas = [i for i in range(len(falas) - 1) if not any(fala_de.get(k) == i for k in fala_de)]
 if mudas: print(f'AVISO voz EP{nn}: fala(s) {[i + 1 for i in mudas]} sem palavra reconhecida (conferir no ouvido)')
-print(f'voz EP{nn}: {len(P)} pausas >= 0,6 s, {erros} no meio de fala' + (' -> REPROVADA' if erros else ' -> ok'))
+print(f'voz EP{nn}: {len(P)} pausas >= 0,6 s, {erros - pal_erros} no meio de fala, {pal_erros} PAL fora da voz' + (' -> REPROVADA' if erros else ' -> ok'))
 sys.exit(1 if erros else 0)

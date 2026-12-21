@@ -14,6 +14,8 @@
 //     CONECTOR ANTES DO ELEMENTO     sinal (→ × + = ✕) entra > 2 quadros antes do elemento da direita (quadros exatos de window.__events)
 //     FICHA FORA DA ZONA             ficha/receita lateral fora de x 40–300, y 560–960
 //     KICKER FALTANDO                tomada com título sem o kicker .lab "PROJECT ZOMBOID · TEMA" (T12, inclusive a 1ª e a última)
+//     KICKER SUMIU                   em todo quadro amostrado (a cada 3) com título à vista: o .lab da cena à vista (opacidade > 0,5, na tela, sem
+//                                    palavra do título por cima); o pixel do kicker no VÍDEO é conferido pelo medir_video.py --ep (KICKER SUMIU NO VÍDEO)
 //     MODAL ANTES DA PALAVRA         peça (não sinal) que a agenda do kit adiantou > 3 quadros antes da palavra (window.__TELA_AJUSTES)
 //     SETA NO ROSTO                  seta ▼ do kit (setaObjeto) a < 12 px da caixa da cabeça (Bip01_Head ± 13 cm projetada; passe com o 3D a cada 6 quadros)
 //   Os quadros 0..abertura+1 s rodam com o 3D (a queima do manual é desenhada pelo ep3d.js); o resto só com o relógio do HUD (rápido).
@@ -59,6 +61,16 @@ await page.evaluate(({ X0, X1, MIN_TXT, FICHA }) => {
   window.__telaSnap = f => {
     const out = { f, trans: false, W: [], I: [], P: [] };
     const mn = manual(); if (mn && getComputedStyle(mn).display !== 'none') out.trans = true;
+    // kicker deste quadro (KICKER SUMIU): a cena com título à vista tem o .lab à vista (opacidade acumulada > 0,5, dentro da tela, sem palavra do título por cima)
+    out.K = [...document.querySelectorAll('section.scene')].map(sec => { const ws = [...sec.querySelectorAll('.t1 .mw, .t2 .mw')].map(w => ({ w, c: cadeia(w) })).filter(x => x.c && x.c.op > .5);
+      if (!ws.length) return null; const lab = sec.querySelector('.lab'); if (!lab) return null;   // sem .lab na cena: o KICKER FALTANDO cobra
+      const c = cadeia(lab), b = lab.getBoundingClientRect(), sc = cena(lab), red = sec.classList.contains('redbg'), rr = R(b);
+      if (!c || c.op < .5) return { sc, m: `opacidade ${c ? c.op.toFixed(2) : 0}` };
+      // texto do kicker em tinta (caixas das letras), para o vídeo procurar o vermelho só ali
+      const rg = document.createRange(); rg.selectNodeContents(lab); const L = [...rg.getClientRects()].filter(x => x.width > 1); const tb = L.length ? [Math.min(...L.map(x => x.left)), Math.min(...L.map(x => x.top)), Math.max(...L.map(x => x.right)), Math.max(...L.map(x => x.bottom))].map(Math.round) : rr;
+      if (b.width < 10 || b.top < 0 || b.bottom > 1920 || b.left < 0 || b.right > 1080) return { sc, m: `fora da tela (x ${Math.round(b.left)}–${Math.round(b.right)}, y ${Math.round(b.top)}–${Math.round(b.bottom)})` };
+      const tapa = ws.find(({ w }) => { const r = w.getBoundingClientRect(); return Math.min(r.right, b.right) - Math.max(r.left, b.left) > 4 && Math.min(r.bottom - r.height * .12, b.bottom) - Math.max(r.top + r.height * .13, b.top) > 4; });
+      return tapa ? { sc, m: `tapado pela palavra "${tapa.w.textContent}"` } : { sc, m: null, r: tb, red, op: +c.op.toFixed(2) }; }).filter(Boolean);
     if (window.EP && window.EP.abertura && f < (window.__INTRO || 0)) out.trans = true;
     // palavras do título: tinta = caixa da palavra sem o vão de cima/baixo da linha (maiúsculas: ~13% em cima, ~12% embaixo)
     document.querySelectorAll('.t1 .mw, .t2 .mw').forEach(e => { const c = cadeia(e); if (!c) return; const b = e.getBoundingClientRect(); if (b.width < 2) return;
@@ -98,7 +110,7 @@ const nQ = Math.floor((LIMIT ? Math.min(LIMIT, info.dur) : info.dur) * FPS) - 1;
 const temHUD = await page.evaluate(() => typeof window.__seekHUD === 'function'), com3d = f => TUDO3D || !temHUD || f <= info.intro + 30;
 const ERR = new Map();   // chave -> { t, m, q: [quadros] }
 const erro = (tipo, chave, f, m) => { const k = tipo + '|' + chave; let e = ERR.get(k); if (!e) ERR.set(k, e = { tipo, m, q: [] }); e.q.push(f); };
-const pal = new Map(), vida = new Map(), blocos = new Map();
+const pal = new Map(), vida = new Map(), blocos = new Map(), KV = {};   // KV: quadros (30 fps) com o kicker à vista pelo DOM, por tomada, para o portão do vídeo
 for (let f = 0; f <= nQ; f += PASSO) {
   const s = await page.evaluate(([f, d3]) => { (d3 ? window.__seek : window.__seekHUD)(f / 30); return window.__telaSnap(f); }, [f, com3d(f)]);
   if (s.trans) { s.W.forEach(w => erro('TÍTULO/MODAL SOB A TRANSIÇÃO', 'tit' + w.sc, f, `título "${w.tit}" visível sob a transição da abertura`));
@@ -118,6 +130,7 @@ for (let f = 0; f <= nQ; f += PASSO) {
     if (i.tipo === 'item' && i.root) { const B = blocos.get(i.root); if (B && B.corpo == null) B.corpo = f; } });
   vida.forEach(v => { if (v.f1 == null && !agora.has(v.k)) v.f1 = f; });
   s.P.forEach(p => erro(p.t, p.k + p.t, f, p.d));
+  if (!s.trans) s.K.forEach(k => { if (!k.m) { (KV[k.sc] ??= { r: k.r, red: k.red, q: [] }).q.push(f); return; } erro('KICKER SUMIU', 'ks' + k.sc, f, `T${k.sc}: título à vista e o kicker "PROJECT ZOMBOID · TEMA" não (${k.m}); o kicker fica do 1º ao último quadro da tomada (T12)`); });
 }
 const fimQ = nQ + 1;
 vida.forEach(v => { if (v.tipo === 'sinal') return; const f1 = v.f1 ?? fimQ, d = f1 - v.f0;
@@ -178,5 +191,6 @@ if (errs.length) linhas.push(...errs.slice(0, 5).map(x => 'ERRO página: ' + x.s
 const cab = `TELA — episódio ${ep}${man.nome ? ' (' + man.nome + ')' : ''}: ${linhas.length} erro(s) · ${Math.ceil((nQ + 1) / PASSO)} quadros (a cada ${PASSO}), ${pal.size} palavras de título, ${vida.size} peças de modal/ficha · fim da transição ${info.trans != null ? (info.trans / FPS).toFixed(2) + ' s' : '(core antigo: ' + ((info.intro + 15) / FPS).toFixed(2) + ' s)'}`;
 const infos = AJ.filter(([id, tipo, a, b]) => tipo === 'sinal' || a == null || b >= a - ANTES_Q).map(([id, tipo, a, b]) => `INFO ${fmt(b)}          kit ajustou ${id} (${tipo}): ${a != null ? (a / FPS).toFixed(2) + ' s' : 'sem at'} → ${(b / FPS).toFixed(2)} s`);
 console.log(cab); linhas.forEach(l => console.log(l)); infos.forEach(l => console.log(l));
-if (man.nome) { const dir = `out/Video ${ep} - ${man.nome}/inspecao`; try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(`${dir}/tela.txt`, cab + '\n' + linhas.concat(infos).join('\n') + '\n'); } catch { } }
+if (man.nome) { const dir = `out/Video ${ep} - ${man.nome}/inspecao`; try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(`${dir}/tela.txt`, cab + '\n' + linhas.concat(infos).join('\n') + '\n');
+  if (!LIMIT) fs.writeFileSync(`${dir}/kicker.json`, JSON.stringify({ fps: FPS, passo: PASSO, cortes: (info.cuts || []).slice(1), tomadas: KV })); } catch { } }
 process.exit(linhas.length ? 1 : 0);
