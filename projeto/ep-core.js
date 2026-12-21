@@ -76,7 +76,8 @@ if (TRANS) { const naCena = s => { const e = typeof s === 'string' ? document.qu
 SC.forEach((s, k) => { if (k > 0) M.cut(s.f0, { hide: ['#sc' + (k - 1)], show: ['#sc' + k] }); });
 // flash curto em cada corte (impacto de montagem)
 const fl = el('div', null, null, main, 'position:absolute;inset:0;background:#fff;pointer-events:none;mix-blend-mode:overlay'); fl.id = 'cutflash';
-M.kf('#cutflash', 'opacity', [[0, 0]].concat(...SC.slice(1).map(s => [[s.f0 - 1, 0], [s.f0, s.red ? .0 : .55], [s.f0 + 5, 0, 'softLand']])));
+// 21/12 (kit: sfxDaCena no cfg, o ep-core roda antes do tomada.js): no kit o clarão do corte é sutil (.15): o de .55 lia como luz pulando no corte do mesmo lugar (revisor de luz, EP60 T9|T10)
+M.kf('#cutflash', 'opacity', [[0, 0]].concat(...SC.slice(1).map(s => [[s.f0 - 1, 0], [s.f0, s.red ? .0 : ((window.__JOGO || (window.EP && window.EP.sfxDaCena)) ? .15 : .55)], [s.f0 + 5, 0, 'softLand']])));
 // vinheta de cor (perigo / infecção) controlada pelo episódio
 const vg = el('div', null, null, main, 'position:absolute;inset:0;pointer-events:none;opacity:0'); vg.id = 'vig';
 if (window.EP && window.EP.versao) el('div', 'ver', window.EP.versao, main);   // class versao: selo discreto da build do jogo
