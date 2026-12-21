@@ -1,0 +1,429 @@
+// cena_portoes.mjs — portões de RAIOS E CAIXAS DA CENA (canal/portoes.md §7, linha 4; critérios em canal/regras-de-cena.md).
+// Uso, na pasta projeto/:  node pipeline/cena_portoes.mjs NN [t0 t1]   (segundos do vídeo, com a abertura; padrão: o vídeo todo)
+// Amostras: em cada tomada o 1º (+2), o meio e o último (−2) quadro, e mais 1 a cada 1 s. O laço roda com window.__SEMDESENHO = true
+// (raio e caixa não precisam do desenho). Sprite conta pelo alfa do texel no ponto do raio (material.map.image, cache por textura).
+// Mensagens (limite da regra):
+//   ASSUNTO TAPADO (C7, D10)          5 raios no personagem (cabeça, peito, quadril, 2 pés): ≥ 4 livres e o rosto sempre; 5 no bicho da ação e no alvo
+//                                     com objeto (kit): ≥ 4 livres (70%). Vale parede, teto, cerca, vegetação, móvel, bicho, personagem, instanced, transparente
+//   ORDEM DE DESENHO (K2)             raio câmera → cabeça, mãos e pés tapado por desenho de sprite cuja caixa (a base) fica toda atrás do personagem
+//   ASSUNTO PEQUENO (C3)              bicho da ação ≥ 8% da altura do quadro; objeto da ficha com o maior lado ≥ 70 px no quadro do meio
+//   ALVO CORTADO OU SOB A INTERFACE (C2)  alvo do kit e objetos da ficha: ≥ 95% da caixa no quadro e ≤ 10% sob título ou modal
+//   ASSUNTO FORA DO CENTRO (C12)      quadro do meio: centro do grupo personagem + alvo (+ bicho da ação) em x 25–75% e dentro da faixa livre
+//   PRIMEIRO PLANO GRANDE (C11)       grade de 12 × 22 raios: o que está a > 1 m à frente do assunto (mais de 30 cm acima do chão) ocupa ≤ 12% do quadro
+//   BICHO DE FUNDO CORTADO / BICHO DE FUNDO SOB A INTERFACE (O9)  todo bicho ≥ 7% da altura (fora o da ação): 5–95% dentro = ERRO; > 10% sob título/modal
+//   LUGAR VAZIO (D2)                  quadro do meio: ≥ 3 elementos do lugar (catálogo) ≥ 50% visíveis, fora o personagem, o bicho da ação e o alvo
+//   ITEM CITADO SEM IMAGEM (D6)       quadro do meio: cada objeto da ficha (tomadas.json) ≥ 50% visível (caixa no quadro × raios livres)
+//   ITEM ESCONDIDO NO MÓVEL (K4)      item dentro/em cima de móvel de sprite: ≥ 80% dos raios livres do desenho do móvel
+//   MÓVEL DE SPRITE COM OBJETO (A9)   item apoiado no tampo de móvel de sprite (sem m3d) ou marcado sobreSprite
+//   OBJETO DENTRO DE OBJETO (O12)     malha de um dentro da do outro > 2 cm (caixa orientada filtra, a paridade do raio mede); parede pela caixa; salvo `dentro`
+//   NA ÁGUA (O13)                     pé, objeto pousado ou móvel sobre ladrilho de água (o ponto e ± 0,1 m em água); boia e item na mão ficam fora
+//   OBJETO SE MOVEU (O2)              xz de objeto solto anda > 5 cm na tomada sem mão a ≤ 10 cm, sem `anima` declarado
+//   PERSONAGEM NA CERCA (A6, A13)     ossos do corpo (+ 10 cm) > 5 cm dentro de cerca ou mourão (__cercas do kit; porteira fora)
+//   PLANTA NO PERSONAGEM (A7)         base de vegetação (__plantas do kit) visível dentro da pegada do personagem + 0,2 m
+//   BICHO DENTRO DE BICHO (A7)        malha com pele de um > 5 cm dentro da do outro (≥ 3 vértices atrás da casca); caixas dos ossos filtram antes
+//   SPRITE VIZINHO IGUAL (A4)         o mesmo desenho (sprite, placa, decalque) em ladrilho vizinho no quadro
+//   FUNDAÇÃO EXPOSTA (A15)            raios que acertam parede abaixo do piso > 0,5% do quadro
+//   EFEITO FORA DO CATÁLOGO (A17)     Points/Sprite visível no quadro sem uid do catálogo
+//   GRAMA DO MOTOR (V7)               algum raio acerta a grama de reserva do motor (userData.gramaMotor)
+//   NEBLINA FORA DO JOGO (V8)         cor de scene.fog e do fundo × ColFogNew 0,5/0,5/0,55 (± 0,03)
+//   ESCALA FORA DO JOGO (V3)          altura do corpo (malha com a pose, em pé) ÷ altura do andar = 0,60 ± 0,02
+//   FORA DO TAMANHO (V10)             maior lado de cada item solto × tamanho do jogo (tamanho_jogo.json / tamanhos.json) × escala do personagem, ± 5%
+//   ROUPA FORA DO PADRÃO (P20), ROUPA TROCOU (N5), PERSONAGEM TRANSLÚCIDO (P24)
+// Sem o kit (EP ≤ 59, sem window.__tomada/__cercas/__plantas): o portão que depende dele vira INFO e é pulado; os outros rodam.
+// Exceção só declarada: "aceitos" do epNN.ep.json ([de, até, "começo da mensagem", "motivo"]); camera.excecao da tomada vale para os de
+// enquadramento (ASSUNTO PEQUENO, ALVO CORTADO, ASSUNTO FORA DO CENTRO, BICHO DE FUNDO); `primeiro_plano: motivo`, `dentro` e `anima` da ficha.
+// Saída: uma linha por achado (ERRO|AVISO|ACEITO, tempo, mensagem, "— cena N"), "N erro(s)" no fim; exit 1 com ERRO.
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import fs from 'node:fs';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+const { chromium } = (() => { const r = createRequire(import.meta.url); try { return r('playwright'); } catch { return r('playwright-core'); } })();
+
+const [ep, a0, a1] = process.argv.slice(2); if (!ep) { console.log('uso: node pipeline/cena_portoes.mjs NN [t0 t1]'); process.exit(1); }
+process.chdir(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
+const lerJ = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
+const MAN = lerJ(`ep${ep}.ep.json`) || {};
+let TOM = lerJ(`ep${ep}.tomadas.json`); if (TOM && !Array.isArray(TOM)) TOM = TOM.tomadas || null;
+const T0 = Date.now();
+const browser = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}),
+  args: process.env.PZ_GPU ? ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] : ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+const ERRP = []; page.on('pageerror', e => ERRP.push(String(e).slice(0, 200)));
+if (process.env.PZ_TESTE_INIT) await page.addInitScript({ path: path.resolve(process.env.PZ_TESTE_INIT) });
+await page.goto(pathToFileURL(path.resolve(`ep${ep}.html`)).href);
+await page.waitForFunction(() => typeof window.__seek === 'function' && typeof window.__probe === 'function', null, { timeout: 90000 });
+await page.evaluate(async () => { if (window.__ready) await window.__ready; await document.fonts.ready; });
+
+// ---------------------------------------------------------------- sonda na página
+const INI = await page.evaluate(async ({ TOM }) => {
+  const E = await import('./engine.js'), T3 = E.THREE, scene = E.scene, cam = E.cam, S = E.S, PZ = E.PZ, cv = document.querySelector('canvas');
+  let WALL_H = 2.4521; try { WALL_H = (await import('./tiles.js')).WALL_H || WALL_H; } catch { }
+  // o kit só é importado se o episódio já o carregou (import de tomada.js tem efeito: __SONS, clarão)
+  let tamKit = null; if (window.__SONS) { try { tamKit = (await import('./tomada.js')).tamanho; } catch { } }
+  const lerJ = u => fetch(u, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const PAL = await import('./assets/tiles/paletas.js').then(m => m.default).catch(() => null);
+  // tamanho do jogo: o do kit (tamanho_jogo.json + itens de mão), na referência 1,94 → × TAM_K = ESCALA_JOGO ÷ 1,94 (tomada.js). tamanhos.json da Sandbox
+  // usa a curva da Sandbox e não entra. Peixe fica fora: o tamanho dele no jogo sai do peso do peixe pescado, não do model script.
+  const TAM_K = PZ && PZ.ESCALA_JOGO ? PZ.ESCALA_JOGO / 1.94 : null, PEIXE = /fish|bass|bluegill|perch|crappie|catfish|sunfish|pike|trout|carp|drum|walleye|muskellunge|herring|bream/i;
+  const tamJogo = n => (tamKit && TAM_K && !PEIXE.test(n) && tamKit(n)) || null;
+  const seen = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  const sub = (o, root) => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
+  const V = (x = 0, y = 0, z = 0) => new T3.Vector3(x, y, z), W = o => o.getWorldPosition(V());
+  const visD = el => { let e = el; while (e && e !== document.body) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .08) return false; e = e.parentElement; } return true; };
+  const parado = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (+cs.opacity < .98) return false;
+    if (cs.transform && cs.transform !== 'none') { const m = cs.transform.match(/matrix\(([^)]+)\)/); if (m) { const v = m[1].split(',').map(Number); if (Math.abs(Math.hypot(v[0], v[1]) - 1) > .01 || Math.abs(Math.hypot(v[2], v[3]) - 1) > .01) return false; } } } return true; };
+  // caixas da interface: as mesmas do inspect.mjs (título pela linha de texto + 10/6 px; modais do kit H.modal e telas)
+  const MODSEL = '.ui,.aw,.tw,.chip,.pzitem,.mb,.moodle,.stamp,.big,.ins,.panel,[id^="mk"]';
+  const dom = sel => [...document.querySelectorAll(sel)].filter(e => visD(e) && parado(e)).map(e => { const b = e.getBoundingClientRect(); return { n: (e.innerText || e.className).trim().replace(/\s+/g, ' ').slice(0, 24), b: [b.left / 1080, b.top / 1920, b.right / 1080, b.bottom / 1920], g: b.width > 1000 && b.height > 1500 }; }).filter(x => !x.g && x.b[2] - x.b[0] > .005 && x.b[3] - x.b[1] > .003);
+  const titulos = () => { const L = []; [...document.querySelectorAll('.t1,.t2')].filter(e => visD(e) && parado(e)).forEach(e => { const n = (e.innerText || '').trim().slice(0, 24); if (!n) return;
+    const rg = document.createRange(); rg.selectNodeContents(e); [...rg.getClientRects()].filter(r => r.width > 4 && r.height > 4).forEach(r => L.push({ n, b: [(r.left - 10) / 1080, (r.top - 6) / 1920, (r.right + 10) / 1080, (r.bottom + 6) / 1920] })); }); return L; };
+  const tela = p => { const v = p.clone().project(cam); return v.z > 1 ? null : [(v.x + 1) / 2, (1 - v.y) / 2]; };
+  const caixa = q => { let x0 = 9, y0 = 9, x1 = -9, y1 = -9; for (const p of q) { const s = tela(p); if (!s) continue; x0 = Math.min(x0, s[0]); x1 = Math.max(x1, s[0]); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]); } return x1 < x0 ? null : [x0, y0, x1, y1]; };
+  // caixa na tela pelos vértices da malha (objeto sem ossos; até ~3000 vértices por malha): a do Box3 3D projetado sobra nas pontas
+  const caixaV = o => { if (o.userData && o.userData.anim) { const b3 = caixa3(o); return b3 && caixa(cantos(b3)); } o.updateMatrixWorld(true); let x0 = 9, y0 = 9, x1 = -9, y1 = -9; const p = new T3.Vector3();
+    o.traverseVisible(m => { if (!m.isMesh || m.isSkinnedMesh || !m.geometry || !m.geometry.attributes.position) return; const P = m.geometry.attributes.position, st = Math.max(1, Math.floor(P.count / 3000));
+      for (let i = 0; i < P.count; i += st) { p.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).project(cam); if (p.z > 1) continue; const sx = (p.x + 1) / 2, sy = (1 - p.y) / 2;
+        if (sx < x0) x0 = sx; if (sx > x1) x1 = sx; if (sy < y0) y0 = sy; if (sy > y1) y1 = sy; } });
+    if (x1 < x0) { const b3 = caixa3(o); return b3 && caixa(cantos(b3)); } return [x0, y0, x1, y1]; };
+  const cantos = b => { const q = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) q.push(new T3.Vector3(x, y, z)); return q; };
+  const dentro = b => { const a = (b[2] - b[0]) * (b[3] - b[1]); if (a <= 0) return 0; return Math.max(0, Math.min(b[2], 1) - Math.max(b[0], 0)) * Math.max(0, Math.min(b[3], 1) - Math.max(b[1], 0)) / a; };
+  const cobre = (b, L) => { const a = (b[2] - b[0]) * (b[3] - b[1]); let m = 0, n = ''; L.forEach(x => { const c = Math.max(0, Math.min(b[2], x.b[2]) - Math.max(b[0], x.b[0])) * Math.max(0, Math.min(b[3], x.b[3]) - Math.max(b[1], x.b[1])) / (a || 1); if (c > m) { m = c; n = x.n; } }); return [m, n]; };
+  // caixa 3D: bicho e esqueleto pelos ossos (+ 8% de carne, como o inspect), o resto pela malha
+  const caixa3 = (o, carne = .08) => { const an = o.userData.anim; o.updateMatrixWorld(true); const bb = new T3.Box3();
+    if (an && an.order && an.order.length) { an.order.forEach(b => bb.expandByPoint(W(b))); const s = bb.getSize(V()); bb.expandByScalar(Math.max(s.x, s.y, s.z) * carne); } else bb.setFromObject(o);
+    return bb.isEmpty() ? null : bb; };
+  const presoOsso = o => { for (let p = o.parent; p; p = p.parent) { if (p.isBone) return true; if (S && p === S.g) return true; if ((E.Z || []).some(z => z.g === p)) return true; } return false; };
+  const nome = o => { for (let p = o; p; p = p.parent) { const u = p.userData || {}; if (S && p === S.g) return 'personagem'; if (u.tile) return u.tile; if (u.item) return u.item; if (u.maoItem) return u.maoItem;
+      if (u.anim) return u.anim.key || 'bicho'; if (u.uid) return u.uid; } const m = o.material, im = m && m.map && m.map.image; return (im && im.src && im.src.split('/').pop().replace(/\.png$/, '')) || o.type; };
+  const temUid = o => { for (let p = o; p; p = p.parent) if (p.userData && p.userData.uid) return p.userData.uid; return null; };
+  const flag = (o, k) => { for (let p = o; p; p = p.parent) if (p.userData && p.userData[k]) return p.userData[k]; return null; };
+  // ladrilhos de C.chao (piso, água, decalque de chão)
+  const CHAO = o => (o.isInstancedMesh && o.renderOrder === -1) || !!(o.userData && o.userData.__chao);
+  const MIUDO = /tuft|grass|dandelion|nettle|clover|flower|weed|leaves|leaf/i;
+  const MOV_FORA = /^(floors|blends|walls|fencing|f_bushes|e_|vegetation|lighting|carpentry_01_(8|9|1[0-5]))/;
+
+  // ---------- alfa do sprite no ponto do raio ----------
+  const TEXA = new Map();
+  const dados = t => { if (TEXA.has(t)) return TEXA.get(t); let A = null; const im = t && t.image;
+    try { if (im && (im.width || im.videoWidth)) { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); A = { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }; } } catch { A = null; }
+    // sem cache só enquanto a imagem não carregou
+    if (A || (im && im.width)) TEXA.set(t, A); return A; };
+  const matDe = h => { const m = h.object.material; return Array.isArray(m) ? m[(h.face && h.face.materialIndex) || 0] : m; };
+  const opaco = h => { const m = matDe(h); if (!m) return false; if (!m.map || !h.uv || (!m.transparent && !(m.alphaTest > 0))) return true;
+    const A = dados(m.map); if (!A) return true; const u = h.uv.clone(); m.map.transformUv(u);
+    const x = Math.min(A.w - 1, Math.max(0, Math.floor(u.x * A.w))), y = Math.min(A.h - 1, Math.max(0, Math.floor(u.y * A.h)));
+    return A.d[(y * A.w + x) * 4 + 3] / 255 >= (m.alphaTest > 0 ? m.alphaTest : .5); };
+  // ---------- água: impressão digital dos ladrilhos de água do jogo (paletas: pisos com "agua") ----------
+  const AGUA = []; const nomesAgua = PAL ? [...new Set(Object.entries(PAL.pisos || {}).filter(([k, v]) => /agua/i.test(k + ' ' + (v.nome || ''))).flatMap(([, v]) => v.sprites || []))] : [];
+  await Promise.all(nomesAgua.map(n => new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+    AGUA.push({ n, w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }); res(); }; im.onerror = res; im.src = './assets/tiles/' + n + '.png'; })));
+  const AGUA_T = new Map();
+  const ehAgua = t => { if (!t) return false; if (AGUA_T.has(t)) return AGUA_T.get(t); const A = dados(t); if (!A) return false;
+    const ok = AGUA.some(w => { if (w.w !== A.w || w.h !== A.h) return false; const cx = w.w >> 1, cy = w.h - 32; let n = 0;
+      for (const [dx, dy] of [[0, 0], [-16, 0], [16, 0], [0, -6], [0, 6], [-30, 0], [30, 0], [-8, -4], [8, 4]]) { const i = ((cy + dy) * w.w + cx + dx) * 4; if (w.d[i + 3] < 250) continue; n++;
+        if (Math.abs(w.d[i] - A.d[i]) > 6 || Math.abs(w.d[i + 1] - A.d[i + 1]) > 6 || Math.abs(w.d[i + 2] - A.d[i + 2]) > 6) return false; } return n >= 5; });
+    AGUA_T.set(t, ok); return ok; };
+
+  // ---------- raios ----------
+  const ray = new T3.Raycaster(), ndc = new T3.Vector2(), DN = new T3.Vector3(0, -1, 0), DIRC = new T3.Vector3();
+  let CAND = [], CS = [], FLOORS = [], FR = null;
+  const prepara = () => { scene.updateMatrixWorld(true); cam.updateMatrixWorld(); FR = new T3.Frustum().setFromProjectionMatrix(new T3.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    cam.getWorldDirection(DIRC); CAND = []; FLOORS = [];
+    scene.traverseVisible(o => { if (!(o.isMesh || o.isSprite) || o.isLine || o.isPoints) return; const m = Array.isArray(o.material) ? o.material[0] : o.material;
+      if (!m || m.visible === false || m.colorWrite === false || m.blending === T3.AdditiveBlending || m.isShadowMaterial || (m.transparent && m.opacity < .5)) return;
+      // a esfera da pose do quadro (senão o raio usa a da 1ª pose)
+      if (o.isSkinnedMesh) o.boundingSphere = null;
+      // raio de câmera só vê o que está no frustum
+      if (CHAO(o)) { FLOORS.push(o); return; } if (!o.isSprite) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (!FR.intersectsObject(o)) return; } CAND.push(o); }); };
+  // piso (milhares de instâncias): índice por ladrilho e altura, montado uma vez por malha; o raio testa só as instâncias do ladrilho onde cruza a altura
+  const IDX = new WeakMap(), _M = new T3.Matrix4(), _P = new T3.Vector3();
+  const indice = m => { let I = IDX.get(m); if (I && I.n === m.count) return I; I = { n: m.count, niveis: new Map() };
+    for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, _M); _M.premultiply(m.matrixWorld); _P.setFromMatrixPosition(_M); const y = Math.round(_P.y * 100) / 100;
+      if (!I.niveis.has(y)) I.niveis.set(y, new Map()); const G = I.niveis.get(y), k = Math.round(_P.x) + ',' + Math.round(_P.z); if (!G.has(k)) G.set(k, []); G.get(k).push(_M.clone()); }
+    IDX.set(m, I); return I; };
+  const TMP = new Map();
+  const pisoHits = r => { const out = [], o = r.ray.origin, d = r.ray.direction; if (Math.abs(d.y) < 1e-6) return out;
+    for (const m of FLOORS) { const I = indice(m); let t = TMP.get(m); if (!t) { t = new T3.Mesh(m.geometry, m.material); t.userData.__chao = true; t.renderOrder = -1; TMP.set(m, t); }
+      for (const [y, G] of I.niveis) { const tt = (y - o.y) / d.y; if (tt < 0) continue; const x = o.x + d.x * tt, z = o.z + d.z * tt, cx = Math.round(x), cz = Math.round(z);
+        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = G.get((cx + a) + ',' + (cz + b)); if (!L) continue; for (const M of L) { t.matrixWorld.copy(M); const h = []; t.raycast(r, h); h.forEach(x => out.push({ ...x, object: t })); } } } }
+    return out; };
+  const acertos = (r, lista) => { const h = r.intersectObjects(lista, false); if (FLOORS.length) h.push(...pisoHits(r)); return h.sort((a, b) => a.distance - b.distance); };
+  // 1º acerto opaco no raio câmera → p, antes de p − tol (null = livre; { fora } = p fora do quadro)
+  const tiro = (p, excl, tol = .1, lista = CAND) => { const v = p.clone().project(cam); if (v.z > 1 || v.x < -1 || v.x > 1 || v.y < -1 || v.y > 1) return { fora: true };
+    ndc.set(v.x, v.y); ray.setFromCamera(ndc, cam); ray.near = 0; ray.far = Math.max(0, ray.ray.origin.distanceTo(p) - tol);
+    for (const h of acertos(ray, lista)) { if (excl && excl(h.object)) continue; if (!opaco(h)) continue; return { h }; } return null; };
+  const tiroTela = (sx, sy, excl, lista = CAND) => { ndc.set(sx * 2 - 1, 1 - sy * 2); ray.setFromCamera(ndc, cam); ray.near = 0; ray.far = Infinity;
+    for (const h of acertos(ray, lista)) { if (excl && excl(h.object)) continue; if (!opaco(h)) continue; return h; } return null; };
+  const chaoEm = (x, z, y = 3) => { ray.set(new T3.Vector3(x, y, z), DN); ray.near = 0; ray.far = y + 1; const h = pisoHits(ray).sort((a, b) => a.distance - b.distance)[0]; ray.far = Infinity; return h || null; };
+  // o piso do mapa não muda no vídeo: cache por 5 cm
+  const AGC = new Map();
+  const naAgua = (x, z) => { const k = Math.round(x * 20) + ',' + Math.round(z * 20); if (AGC.has(k)) return AGC.get(k);
+    const r = [[0, 0], [.1, 0], [-.1, 0], [0, .1], [0, -.1]].every(([dx, dz]) => { const h = chaoEm(x + dx, z + dz); return h && ehAgua(matDe(h).map); }); AGC.set(k, r); return r; };
+  // 5 pontos de uma caixa 3D: centro e ± 30% nos eixos
+  const cinco = b => { const c = b.getCenter(V()), s = b.getSize(V()).multiplyScalar(.3); return [c, c.clone().setX(c.x + s.x), c.clone().setX(c.x - s.x), c.clone().setY(c.y + s.y), c.clone().setZ(c.z + s.z)]; };
+  // maior = mais perto da câmera
+  const prof = p => p.dot(DIRC) * -1;
+  const ossosS = () => S && S.pz && S.pz.bones;
+  const pS = n => { const B = ossosS(); return B && B[n] ? W(B[n]) : null; };
+  // caixa orientada (OBB): de um objeto (geometria no próprio eixo) ou de pontos no eixo de uma raiz
+  const obbDeObj = o => { o.updateMatrixWorld(true); const inv = new T3.Matrix4().copy(o.matrixWorld).invert(), bb = new T3.Box3(), m = new T3.Matrix4(), pt = V();
+    o.traverseVisible(x => { if (!x.isMesh || !x.geometry) return; if (!x.geometry.boundingBox) x.geometry.computeBoundingBox(); const g = x.geometry.boundingBox; if (g.isEmpty()) return; m.multiplyMatrices(inv, x.matrixWorld);
+      for (const a of [g.min.x, g.max.x]) for (const b of [g.min.y, g.max.y]) for (const c of [g.min.z, g.max.z]) bb.expandByPoint(pt.set(a, b, c).applyMatrix4(m)); });
+    return bb.isEmpty() ? null : obbDe(bb, o.matrixWorld); };
+  const obbDe = (bb, M) => { const e = M.elements, ax = [0, 1, 2].map(i => new T3.Vector3(e[i * 4], e[i * 4 + 1], e[i * 4 + 2])), L = ax.map(a => a.length());
+    return { c: bb.getCenter(V()).applyMatrix4(M), u: ax.map((a, i) => a.multiplyScalar(1 / (L[i] || 1))), e: [0, 1, 2].map(i => (bb.max.getComponent(i) - bb.min.getComponent(i)) / 2 * L[i]) }; };
+  // SAT: profundidade da interpenetração (≤ 0 = separados)
+  const pen3 = (A, B) => { const ax = [...A.u, ...B.u]; for (const a of A.u) for (const b of B.u) { const c = V().crossVectors(a, b); if (c.lengthSq() > 1e-8) ax.push(c.normalize()); }
+    const T = V().subVectors(B.c, A.c); let m = Infinity; for (const L of ax) { const rA = A.e.reduce((s, e, i) => s + e * Math.abs(A.u[i].dot(L)), 0), rB = B.e.reduce((s, e, i) => s + e * Math.abs(B.u[i].dot(L)), 0);
+      const o = rA + rB - Math.abs(T.dot(L)); if (o < m) m = o; if (m <= 0) return m; } return m; };
+  // caixa xz orientada dos ossos no eixo da raiz (sem carne: só cruza quando o corpo de verdade cruza)
+  const obb2 = (root, ossos) => { root.updateMatrixWorld(true); const inv = new T3.Matrix4().copy(root.matrixWorld).invert(), bb = new T3.Box3(); ossos.forEach(b => bb.expandByPoint(W(b).applyMatrix4(inv)));
+    if (bb.isEmpty()) return null; const o = obbDe(bb, root.matrixWorld); const y = new T3.Box3(); ossos.forEach(b => y.expandByPoint(W(b))); o.y0 = y.min.y; o.y1 = y.max.y; return o; };
+  // osso de um dentro da caixa (− 5 cm) do outro: só aí o corpo cruza de verdade (a caixa dos ossos tem vão entre as pernas e no pescoço)
+  const ossoDentro = (A, ossos) => ossos.some(b => { const d = W(b).sub(A.c); return A.u.every((u, i) => Math.abs(d.dot(u)) < A.e[i] - (i === 1 ? 0 : .05)); });
+  // profundidade real de A dentro de B pela malha: vértice de A dentro de B (paridade do raio, faces dos dois lados) → menor distância até a casca de B
+  const DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(d => new T3.Vector3(...d)), rayM = new T3.Raycaster();
+  const penMalha = (A, B) => { const mB = []; B.traverseVisible(m => { if (m.isMesh && !m.isSkinnedMesh) mB.push(m); }); if (!mB.length) return 0; const sides = new Map();
+    mB.forEach(m => [].concat(m.material).forEach(mt => { if (mt && !sides.has(mt)) { sides.set(mt, mt.side); mt.side = T3.DoubleSide; } }));
+    const bb = new T3.Box3().setFromObject(B), p = new T3.Vector3(); let pen = 0;
+    try { A.traverseVisible(m => { if (!m.isMesh || m.isSkinnedMesh || !m.geometry || !m.geometry.attributes.position) return; const P = m.geometry.attributes.position, st = Math.max(1, Math.floor(P.count / 300));
+      for (let i = 0; i < P.count; i += st) { p.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); if (!bb.containsPoint(p)) continue; rayM.set(p, DIRS[0]); rayM.far = Infinity;
+        if (rayM.intersectObjects(mB, false).length % 2 === 0) continue; let d = Infinity; for (const D of DIRS) { rayM.set(p, D); const h = rayM.intersectObjects(mB, false)[0]; if (h && h.distance < d) d = h.distance; }
+        if (d < Infinity && d > pen) pen = d; } }); } finally { sides.forEach((v, mt) => { mt.side = v; }); }
+    return pen; };
+  // profundidade pela malha com pele: vértice de B atrás da casca de A (normal do vértice mais perto de A, a ≤ 15 cm), ≥ 3 vértices
+  const nuvem = (root, max) => { const P = [], N = [], v = new T3.Vector3(), w = new T3.Vector3(), n = new T3.Vector3();
+    root.traverseVisible(m => { if (!m.isSkinnedMesh || !m.geometry.attributes.position) return; const A = m.geometry.attributes.position, AN = m.geometry.attributes.normal, st = Math.max(1, Math.ceil(A.count / max));
+      for (let i = 0; i < A.count; i += st) { v.fromBufferAttribute(A, i); if (AN) { n.fromBufferAttribute(AN, i); w.copy(v).addScaledVector(n, .01); m.applyBoneTransform(i, w); w.applyMatrix4(m.matrixWorld); }
+        m.applyBoneTransform(i, v); v.applyMatrix4(m.matrixWorld); P.push(v.clone()); N.push(AN ? w.sub(v).normalize().clone() : null); } }); return { P, N }; };
+  const penPele = (A, B) => { const a = nuvem(A, 2500), b = nuvem(B, 400); if (!a.P.length || !b.P.length) return null; let n = 0, m = 0;
+    for (const p of b.P) { let d2 = Infinity, j = -1; for (let i = 0; i < a.P.length; i++) { const d = a.P[i].distanceToSquared(p); if (d < d2) { d2 = d; j = i; } }
+      if (d2 > .0225 || !a.N[j]) continue; const fundo = -p.clone().sub(a.P[j]).dot(a.N[j]); if (fundo > .05) { n++; if (fundo > m) m = fundo; } } return n >= 3 ? m : 0; };
+  const pen2 = (A, B) => { if (Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0) <= .05) return 0; const f = u => V(u.x, 0, u.z).normalize(), ax = [...A.u, ...B.u].map(f).filter(u => u.lengthSq() > .5);
+    const T = V().subVectors(B.c, A.c).setY(0); let m = Infinity; for (const L of ax) { const r = X => X.e.reduce((s, e, i) => s + e * Math.abs(V(X.u[i].x, 0, X.u[i].z).dot(L)), 0); const o = r(A) + r(B) - Math.abs(T.dot(L)); if (o < m) m = o; if (m <= 0) return m; } return m; };
+  // maior lado no próprio eixo (como o saltos.mjs mede o item da mão)
+  const tamI = c => { const o = obbDeObj(c); return o ? 2 * Math.max(...o.e) : 0; };
+  // objetos da ficha (ids do catálogo) → instâncias na cena
+  const instancias = id => { const nm = id.includes('.') ? id.slice(id.indexOf('.') + 1) : id, L = []; const raizItem = o => !(o.parent && flag(o.parent, 'item'));
+    scene.traverse(o => { const u = o.userData || {}; if ((u.item === nm && raizItem(o)) || (u.maoItem === nm) || (u.anim && u.anim.key === nm) || (u.tile === nm && !(o.parent && o.parent.userData && o.parent.userData.tile === nm))) L.push(o); });
+    if (!L.length && /^movel\./.test(id)) { const raiz = nm.replace(/_\d+$/, ''); scene.traverse(o => { const t = o.userData && o.userData.tile; if (t && t.replace(/_\d+$/, '') === raiz && !(o.parent && o.parent.userData && o.parent.userData.tile === t)) L.push(o); }); }
+    return L.filter(o => !(o.userData.maoItem && L.some(x => x !== o && sub(x, o)))); };
+  const visivel = (o, excl) => { if (!seen(o)) return { f: 0, d: 0, box: null }; const b3 = caixa3(o); if (!b3) return { f: 0, d: 0, box: null }; const box = caixaV(o); if (!box) return { f: 0, d: 0, box: null };
+    const di = dentro(box); if (di < .05) return { f: 0, d: di, box }; let ok = 0, n = 0; for (const p of cinco(b3)) { const r = tiro(p, x => sub(x, o) || (excl && excl(x))); if (r && r.fora) continue; n++; if (!r) ok++; }
+    return { f: di * (n ? ok / n : 0), d: di, box, ok, n }; };
+  const DECT = k => (TOM || []).find(t => t.T === k) || (TOM || [])[k] || {};
+  const temNaFicha = (k, campo, n) => { const v = DECT(k)[campo]; if (!v) return false; return [].concat(v).some(x => String(x).includes(n) || String(n).includes(String(x).replace(/^[a-z]+\./, ''))); };
+
+  // ---------- uma amostra ----------
+  window.__g4 = (k, tipo) => { const A = [], add = (m, v) => A.push({ m, v }); if (cv.style.visibility === 'hidden') return { A, oculto: true };
+    prepara(); const tom = window.__tomada || null, TIT = titulos(), MOD = dom(MODSEL), HUD = [...TIT, ...MOD], out = { A, tom: !!tom, cercas: Array.isArray(window.__cercas), plantas: Array.isArray(window.__plantas) };
+    // CS: sem o personagem (o raio nem testa a malha com pele)
+    const Sv = S && S.g && S.g.visible && seen(S.g) && ossosS(), SS = new Set(); if (Sv) S.g.traverse(x => SS.add(x)); const doS = x => SS.has(x); CS = CAND.filter(o => !SS.has(o));
+    const bichos = []; scene.traverseVisible(o => { if (o.userData && o.userData.anim && o !== (S && S.g)) bichos.push(o); });
+    const bichoAcao = tom && tom.bicho_acao ? scene.getObjectByProperty('uuid', tom.bicho_acao) : null;
+    let alvoObj = null, alvoP = null; if (tom && tom.alvo) { if (tom.alvo.uuid) alvoObj = scene.getObjectByProperty('uuid', tom.alvo.uuid); if (tom.alvo.ponto) alvoP = new T3.Vector3(...tom.alvo.ponto); }
+    const pelve = Sv ? pS('Bip01_Pelvis') : null;
+    const meio = tipo === 'meio';
+    const G = (nm, fn) => { const t0 = performance.now(); try { fn(); } catch (e) { add(`PORTÃO NÃO RODOU (${nm}): ${String(e).slice(0, 120)}`); } const P = window.__g4perf = window.__g4perf || {}; P[nm] = (P[nm] || 0) + performance.now() - t0; };
+
+    // C7 + K2: personagem (5 raios; rosto sempre) e mãos (só ordem de desenho)
+    if (Sv) G('ASSUNTO TAPADO', () => { const B = ossosS(), head = pS('Bip01_Head').add(V(0, .08, 0)), pts = [['rosto', head], ['peito', pS(B.Bip01_Spine1 ? 'Bip01_Spine1' : 'Bip01_Spine')], ['quadril', pelve],
+        ['pé E', pS(B.Bip01_L_Foot ? 'Bip01_L_Foot' : 'Bip01_L_Toe0')], ['pé D', pS(B.Bip01_R_Foot ? 'Bip01_R_Foot' : 'Bip01_R_Toe0')]];
+      const maos = [['mão E', pS('Bip01_L_Hand')], ['mão D', pS('Bip01_R_Hand')]].filter(x => x[1]);
+      let livres = 0, n = 0, rosto = true; const quem = new Map(), ordem = new Map();
+      for (const [nm, p] of [...pts, ...maos]) { if (!p) continue; const r = tiro(p, doS, .1, CS); const corpo = !nm.startsWith('mão');
+        if (r && r.fora) { if (corpo) { n++; livres++; } continue; } if (corpo) n++;
+        if (!r) { if (corpo) livres++; continue; } const o = r.h.object, on = nome(o); if (corpo) { quem.set(on, (quem.get(on) || []).concat(nm)); if (nm === 'rosto') rosto = false; }
+        // K2: a base do desenho (a caixa do móvel; o desenho deitado no chão é filho dela) fica toda atrás do personagem
+        if (!o.isInstancedMesh && o.userData && o.userData.tile) { const dono = o.parent && o.parent.isMesh && o.parent.userData && o.parent.userData.tile === o.userData.tile ? o.parent : o;
+          if (dono.geometry) { if (!dono.geometry.boundingBox) dono.geometry.computeBoundingBox(); const bb = dono.geometry.boundingBox.clone().applyMatrix4(dono.matrixWorld);
+            if (bb.max.x + bb.max.z < pelve.x + pelve.z - .1) ordem.set(dono.userData.tile, (ordem.get(dono.userData.tile) || []).concat(nm)); } } }
+      if (n && (!rosto || livres < 4)) add(`ASSUNTO TAPADO: personagem com ${livres}/${n} pontos livres${rosto ? '' : ', rosto tapado'} (mín 4 e o rosto) — por ${[...quem].map(([o, l]) => o + ' (' + l.join(', ') + ')').join('; ')}`, livres);
+      ordem.forEach((l, t) => add(`ORDEM DE DESENHO: ${t} (base atrás do personagem) desenhado por cima de ${l.join(', ')}`)); });
+    // C7: bicho da ação e alvo com objeto (5 raios na caixa; ≥ 4 livres = 70%)
+    if (tom) G('ASSUNTO TAPADO', () => { for (const [rot, o] of [['bicho da ação', bichoAcao], ['alvo', alvoObj]]) { if (!o || !seen(o)) continue; const b3 = caixa3(o); if (!b3) continue;
+      let livres = 0, n = 0; const quem = new Set(); for (const p of cinco(b3)) { const r = tiro(p, x => sub(x, o)); if (r && r.fora) continue; n++; if (!r) livres++; else quem.add(nome(r.h.object)); }
+      if (n >= 3 && livres / n < .7) add(`ASSUNTO TAPADO: ${rot} ${nome(o)} com ${livres}/${n} pontos livres (mín 70%) — por ${[...quem].join(', ')}`, livres); } });
+
+    // C3: bicho da ação ≥ 8% da altura; objeto da ficha ≥ 70 px no quadro do meio
+    if (bichoAcao && seen(bichoAcao)) G('ASSUNTO PEQUENO', () => { const b3 = caixa3(bichoAcao), box = b3 && caixa(cantos(b3)); if (box && dentro(box) > .3 && box[3] - box[1] < .08) add(`ASSUNTO PEQUENO: bicho da ação ${nome(bichoAcao)} com ${Math.round((box[3] - box[1]) * 100)}% da altura do quadro (mín 8%)`); });
+    const objFicha = (DECT(k).objetos || []).filter(x => typeof x === 'string' && x.trim());
+    // C2: alvo e objetos da ficha inteiros no quadro e fora da interface
+    if (tom) G('ALVO CORTADO OU SOB A INTERFACE', () => { const testa = (rot, box) => { if (!box) return; const di = dentro(box); if (di > .05 && di < .95) add(`ALVO CORTADO OU SOB A INTERFACE: ${rot} ${Math.round(di * 100)}% dentro do quadro (mín 95%)`, di);
+        const [c, n] = cobre(box, HUD); if (c > .1) add(`ALVO CORTADO OU SOB A INTERFACE: ${rot} ${Math.round(c * 100)}% sob "${n}" (máx 10%)`, c); };
+      if (alvoObj && seen(alvoObj)) testa('alvo ' + nome(alvoObj), caixaV(alvoObj));
+      else if (alvoP) { const s = tela(alvoP); if (s && (s[0] < 0 || s[0] > 1 || s[1] < 0 || s[1] > 1)) add('ALVO CORTADO OU SOB A INTERFACE: ponto do alvo fora do quadro'); else if (s) { const h = HUD.find(x => s[0] > x.b[0] && s[0] < x.b[2] && s[1] > x.b[1] && s[1] < x.b[3]); if (h) add(`ALVO CORTADO OU SOB A INTERFACE: ponto do alvo sob "${h.n}"`); } }
+      for (const id of objFicha) { let best = null; for (const o of instancias(id)) { if (!seen(o)) continue; const box = caixaV(o); if (!box) continue; const di = dentro(box); if (!best || di > best.di) best = { di, box }; }
+        if (best && best.di > .05) testa(id, best.box); } });
+    // D6 e C3 (objeto): quadro do meio
+    if (meio && objFicha.length) G('ITEM CITADO SEM IMAGEM', () => { for (const id of objFicha) { const L = instancias(id); if (!L.length) { add(`ITEM CITADO SEM IMAGEM: ${id} não achado na cena (quadro do meio)`); continue; }
+      let best = null; for (const o of L) { const r = visivel(o, Sv && sub(o, S.g) ? doS : null); if (!best || r.f > best.f) best = { ...r, o }; }
+      if (best.f < .5) add(`ITEM CITADO SEM IMAGEM: ${id} ${Math.round(best.f * 100)}% visível no quadro do meio (mín 50%)`, best.f);
+      else if (best.box) { const px = Math.max((best.box[2] - best.box[0]) * 1080, (best.box[3] - best.box[1]) * 1920); if (px < 70) add(`ASSUNTO PEQUENO: ${id} com ${Math.round(px)} px no maior lado (mín 70 px)`, px); } } });
+
+    // C12: centro do grupo no quadro do meio
+    if (meio && Sv) G('ASSUNTO FORA DO CENTRO', () => { const pr = window.__probe && window.__probe().S; if (!pr || !pr.box) return; let [x0, y0, x1, y1] = pr.box; const une = b => { if (!b) return; x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); };
+      for (const o of [alvoObj, bichoAcao]) if (o && seen(o)) une(caixaV(o));
+      if (alvoP && !alvoObj) { const s = tela(alvoP); if (s) une([s[0], s[1], s[0], s[1]]); }
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, top = TIT.length ? Math.max(...TIT.map(t => t.b[3])) : 190 / 1920, bot = 1285 / 1920;
+      if (cx < .25 || cx > .75) add(`ASSUNTO FORA DO CENTRO: centro do grupo em x ${Math.round(cx * 100)}% (25–75%)`, cx);
+      if (cy < top || cy > bot) add(`ASSUNTO FORA DO CENTRO: centro do grupo em y ${Math.round(cy * 1920)} px, fora da faixa livre (${Math.round(top * 1920)}–1285 px)`, cy); });
+
+    // grade de raios: primeiro plano (C11), grama do motor (V7), fundação (A15)
+    G('grade', () => { const NX = 12, NY = 22; let n = 0, pp = 0, gr = 0, fu = 0; const ppN = new Map(); const dS = pelve ? prof(pelve) : null;
+      for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) { const h = tiroTela((i + .5) / NX, (j + .5) / NY, null, CS); n++; if (!h) continue; const o = h.object;
+        if (flag(o, 'gramaMotor')) gr++;
+        const t = (o.userData && o.userData.tile) || (o.parent && o.parent.userData && o.parent.userData.tile) || ''; if (/^walls_/.test(t) && h.point.y < -.03) fu++;
+        if (dS != null && !CHAO(o) && !flag(o, 'gramaMotor') && h.point.y > .3 && prof(h.point) > dS + 1) { pp++; const nm = nome(o); ppN.set(nm, (ppN.get(nm) || 0) + 1); } }
+      if (pp / n > .12) add(`PRIMEIRO PLANO GRANDE: ${Math.round(pp / n * 100)}% do quadro a mais de 1 m à frente do assunto (máx 12%) — ${[...ppN].sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]).join(', ')}`, pp / n);
+      if (gr) add(`GRAMA DO MOTOR: ${(gr / n * 100).toFixed(1)}% do quadro é a grama de reserva do motor (máx 0)`, gr / n);
+      if (fu / n > .005) add(`FUNDAÇÃO EXPOSTA: ${(fu / n * 100).toFixed(1)}% do quadro é parede abaixo do piso (máx 0,5%)`, fu / n); });
+
+    // O9: bicho de fundo (todo bicho ≥ 7% da altura, fora o da ação; sem kit, fora o que está a ≤ 3 m dele, que o inspect trata como alvo)
+    G('BICHO DE FUNDO', () => { for (const o of bichos) { if (o === bichoAcao) continue; const b3 = caixa3(o), box = b3 && caixa(cantos(b3)); if (!box || box[3] - box[1] < .07) continue;
+      if (!tom && pelve) { const c = b3.getCenter(V()); if (Math.hypot(c.x - pelve.x, c.z - pelve.z) <= 3) continue; } const di = dentro(box), nm = nome(o);
+      if (di > .05 && di < .95) add(`BICHO DE FUNDO CORTADO: ${nm} ${Math.round(di * 100)}% dentro do quadro (inteiro dentro ou inteiro fora)`, di);
+      if (di > .05) { const [c, n] = cobre(box, HUD); if (c > .1) add(`BICHO DE FUNDO SOB A INTERFACE: ${nm} ${Math.round(c * 100)}% sob "${n}" (máx 10%)`, c); } } });
+
+    // D2: lugar vazio (quadro do meio)
+    if (meio) G('LUGAR VAZIO', () => { const ex = new Set([bichoAcao, alvoObj].filter(Boolean)); const els = new Map();
+      scene.traverseVisible(o => { if (!(o.isMesh || o.isSprite) || CHAO(o) || doS(o)) return; let r = null; for (let p = o; p && p !== scene; p = p.parent) { const u = p.userData || {}; if (u.anim || u.item || u.uid || u.tile || u.maoItem) r = p; }
+        if (!r || presoOsso(r) || [...ex].some(e => sub(r, e) || sub(e, r))) return; const t = r.userData.tile || ''; if (/^(floors|blends|walls|fencing|roofs|fixtures_doors_fences)/.test(t)) return; els.set(r.uuid, r); });
+      const cand = []; els.forEach(r => { const b3 = caixa3(r), box = b3 && caixa(cantos(b3)); if (!box || dentro(box) < .5) return; if (Math.max((box[2] - box[0]) * 1080, (box[3] - box[1]) * 1920) < 12) return; cand.push({ r, b3, d: Math.hypot((box[0] + box[2]) / 2 - .5, (box[1] + box[3]) / 2 - .5) }); });
+      cand.sort((a, b) => a.d - b.d); const ok = []; for (const c of cand) { let l = 0, n = 0; for (const p of cinco(c.b3)) { const r = tiro(p, x => sub(x, c.r)); if (r && r.fora) continue; n++; if (!r) l++; } if (n && l / n >= .5) ok.push(nome(c.r)); if (ok.length >= 3) break; }
+      if (ok.length < 3) add(`LUGAR VAZIO: ${ok.length} elemento(s) do lugar visível(is) no quadro do meio (mín 3)${ok.length ? ': ' + ok.join(', ') : ''}`, ok.length); });
+
+    // itens soltos no quadro (base para O12, O13, V10, A9, K4, O2)
+    const itens = []; scene.traverseVisible(o => { const u = o.userData || {}; if (!u.item || flag(o.parent, 'item') || presoOsso(o) || doS(o)) return; o.updateMatrixWorld(true); const bb = new T3.Box3().setFromObject(o); if (bb.isEmpty() || !FR.intersectsBox(bb)) return; itens.push({ o, n: u.item, bb }); });
+    const moveis = []; scene.traverseVisible(o => { const u = o.userData || {}; if (!o.isMesh || !u.tile || typeof u.h !== 'number' || MOV_FORA.test(u.tile) || o.isInstancedMesh) return; if (o.parent && o.parent.userData && o.parent.userData.tile === u.tile) return;
+      const bb = new T3.Box3().setFromObject(o); if (o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); } moveis.push({ o, n: u.tile, bb, top: o.getWorldPosition(V()).y + u.h }); });
+    // O12: objeto dentro de objeto (e de parede)
+    G('OBJETO DENTRO DE OBJETO', () => { const L = itens.filter(x => !MIUDO.test(x.n)).map(x => ({ ...x, obb: obbDeObj(x.o) })).filter(x => x.obb);
+      const paredes = []; scene.traverseVisible(o => { if (o.isMesh && !o.isInstancedMesh && /^walls_/.test((o.userData && o.userData.tile) || '') && !(o.parent && o.parent.userData && o.parent.userData.tile)) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); if (FR.intersectsBox(bb)) paredes.push({ o, n: o.userData.tile, bb, obb: obbDe(o.geometry.boundingBox, o.matrixWorld) }); } });
+      const dec = (a, b) => flag(a.o, 'dentro') || flag(b.o, 'dentro') || temNaFicha(k, 'dentro', a.n) || temNaFicha(k, 'dentro', b.n);
+      for (let i = 0; i < L.length; i++) { for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; if (!a.bb.intersectsBox(b.bb) || pen3(a.obb, b.obb) <= .02 || dec(a, b)) continue; const p = Math.max(penMalha(a.o, b.o), penMalha(b.o, a.o)); if (p > .02) add(`OBJETO DENTRO DE OBJETO: ${a.n} × ${b.n} (${Math.round(p * 100)} cm; máx 2 cm sem "dentro" declarado)`, p); }
+        for (const w of paredes) { if (!L[i].bb.intersectsBox(w.bb)) continue; const p = pen3(L[i].obb, w.obb); if (p > .02 && !dec(L[i], w)) add(`OBJETO DENTRO DE OBJETO: ${L[i].n} × parede ${w.n} (${Math.round(p * 100)} cm; máx 2 cm)`, p); } } });
+    // O13: na água (item pousado, móvel do mapa, pé do personagem, bicho)
+    if (AGUA.length) G('NA ÁGUA', () => { const vistos = new Set();
+      for (const x of itens) { if (flag(x.o, 'semApoio') || vistos.has(x.n)) continue; const c = x.bb.getCenter(V()); if (x.bb.min.y > .3) continue; if (naAgua(c.x, c.z)) { vistos.add(x.n); add(`NA ÁGUA: ${x.n} pousado sobre ladrilho de água`); } }
+      for (const m of moveis) { const c = m.bb.getCenter(V()); if (FR.intersectsBox(m.bb) && naAgua(c.x, c.z)) add(`NA ÁGUA: móvel ${m.n} sobre ladrilho de água`); }
+      if (Sv) for (const n of ['Bip01_L_Foot', 'Bip01_R_Foot']) { const p = pS(n); if (p && p.y < .25 && naAgua(p.x, p.z)) { add('NA ÁGUA: pé do personagem sobre ladrilho de água'); break; } }
+      for (const o of bichos) { const b3 = caixa3(o, 0); if (!b3 || !FR.intersectsBox(b3)) continue; const c = b3.getCenter(V()); if (naAgua(c.x, c.z)) add(`NA ÁGUA: ${nome(o)} sobre ladrilho de água`); } });
+    else add('INFO: sem impressão digital da água (assets/tiles/paletas.js): NA ÁGUA pulado');
+    // V10: fora do tamanho (relativo à escala do personagem: a tabela é medida com o personagem em escala 1)
+    if (tamKit && TAM_K) G('FORA DO TAMANHO', () => { const vistos = new Set(); for (const x of itens) { if (vistos.has(x.n)) continue; const t = tamJogo(x.n); if (!t) continue; vistos.add(x.n);
+      const m = tamI(x.o), alvo = t * TAM_K; if (m > 0 && Math.abs(m / alvo - 1) > .05) add(`FORA DO TAMANHO: ${x.n} maior lado ${m.toFixed(3)} m, jogo ${alvo.toFixed(3)} m (tamanho_jogo ${t} × TAM_K ${TAM_K.toFixed(3)}; ± 5%)`, Math.abs(m / alvo - 1)); } });
+    else add('INFO: sem o kit (tamanho() e PZ.ESCALA_JOGO): FORA DO TAMANHO pulado');
+    // A9 e K4: item no tampo / dentro de móvel de sprite
+    G('MÓVEL DE SPRITE', () => { for (const x of itens) { const c = x.bb.getCenter(V());
+      if (flag(x.o, 'sobreSprite')) { add(`MÓVEL DE SPRITE COM OBJETO: ${x.n} apoiado em móvel de sprite (sobreSprite; use o móvel 3D, m3d)`); continue; }
+      for (const m of moveis) { const den = c.x > m.bb.min.x + .03 && c.x < m.bb.max.x - .03 && c.z > m.bb.min.z + .03 && c.z < m.bb.max.z - .03; if (!den) continue;
+        if (m.top > .15 && Math.abs(x.bb.min.y - m.top) < .04) add(`MÓVEL DE SPRITE COM OBJETO: ${x.n} no tampo de ${m.n} (móvel de sprite; use o 3D, m3d)`);
+        if (x.bb.min.y > m.bb.min.y - .05 && x.bb.min.y < m.top + .05) { let l = 0, n = 0; for (const p of cinco(x.bb)) { const r = tiro(p, y => sub(y, x.o)); if (r && r.fora) continue; n++; if (!(r && r.h && (r.h.object === m.o || r.h.object.parent === m.o))) l++; }
+          if (n && l / n < .8) add(`ITEM ESCONDIDO NO MÓVEL: ${x.n} ${Math.round(l / n * 100)}% visível em ${m.n} (mín 80%)`, l / n); } } } });
+
+    // A7: bicho dentro de bicho (e de personagem): caixas orientadas dos ossos
+    G('BICHO DENTRO DE BICHO', () => { const L = bichos.filter(o => o.userData.anim.order && o.userData.anim.order.length).map(o => ({ n: nome(o), r: o, os: o.userData.anim.order, b: obb2(o, o.userData.anim.order) })).filter(x => x.b);
+      if (Sv) { const B = ossosS(), os = ['Bip01_Pelvis', 'Bip01_Spine', 'Bip01_Spine1', 'Bip01_Neck', 'Bip01_Head', 'Bip01_L_Thigh', 'Bip01_R_Thigh', 'Bip01_L_Calf', 'Bip01_R_Calf', 'Bip01_L_Foot', 'Bip01_R_Foot'].filter(n => B[n]).map(n => B[n]); const b = obb2(S.g, os); if (b) L.push({ n: 'personagem', r: S.g, os, b }); }
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { if (pen2(L[i].b, L[j].b) <= .05 || !(ossoDentro(L[i].b, L[j].os) || ossoDentro(L[j].b, L[i].os))) continue;
+        const a = penPele(L[i].r, L[j].r), b = penPele(L[j].r, L[i].r); if (a == null || b == null) continue; const p = Math.max(a, b);
+        if (p > .05) add(`BICHO DENTRO DE BICHO: ${L[i].n} × ${L[j].n} (${Math.round(p * 100)} cm dentro da malha; máx 5 cm)`, p); } });
+    // A6: personagem na cerca (kit: __cercas; porteira e parede fora)
+    if (Sv && out.cercas) G('PERSONAGEM NA CERCA', () => { const os = ['Bip01_Pelvis', 'Bip01_Spine1', 'Bip01_Head', 'Bip01_L_Calf', 'Bip01_R_Calf', 'Bip01_L_Foot', 'Bip01_R_Foot'].map(pS).filter(Boolean);
+      const x0 = Math.min(...os.map(p => p.x)) - .1, x1 = Math.max(...os.map(p => p.x)) + .1, z0 = Math.min(...os.map(p => p.z)) - .1, z1 = Math.max(...os.map(p => p.z)) + .1;
+      for (const c of window.__cercas) { const u = String(c.uid || ''); if (!/fencing/.test(u) || /fixtures_doors_fences/.test(u)) continue; const fx0 = Math.min(c.x0, c.x1), fx1 = Math.max(c.x0, c.x1), fz0 = Math.min(c.z0, c.z1), fz1 = Math.max(c.z0, c.z1);
+        const px = Math.min(x1 - fx0, fx1 - x0), pz = Math.min(z1 - fz0, fz1 - z0); const p = Math.min(px, pz); if (px > 0 && pz > 0 && p > .05) add(`PERSONAGEM NA CERCA: corpo ${Math.round(p * 100)} cm dentro de ${u} (máx 5 cm)`, p); } });
+    // A7: planta no personagem (kit: __plantas)
+    if (Sv && out.plantas) G('PLANTA NO PERSONAGEM', () => { const os = ['Bip01_Pelvis', 'Bip01_L_Foot', 'Bip01_R_Foot', 'Bip01_L_Calf', 'Bip01_R_Calf'].map(pS).filter(Boolean);
+      const x0 = Math.min(...os.map(p => p.x)) - .2, x1 = Math.max(...os.map(p => p.x)) + .2, z0 = Math.min(...os.map(p => p.z)) - .2, z1 = Math.max(...os.map(p => p.z)) + .2;
+      for (const p of window.__plantas) { if (p.x < x0 || p.x > x1 || p.z < z0 || p.z > z1) continue; const o = p.uuid && scene.getObjectByProperty('uuid', p.uuid); if (o && seen(o)) add(`PLANTA NO PERSONAGEM: ${nome(o)} na pegada do personagem (+ 0,2 m)`); } });
+    // A4: o mesmo desenho em ladrilho vizinho (sprite, placa, decalque de chão; 3D sorteado em giro fica fora)
+    G('SPRITE VIZINHO IGUAL', () => { const grp = new Map(), pos = new T3.Vector3(), M = new T3.Matrix4();
+      scene.traverseVisible(o => { if (!o.isMesh || !o.material || Array.isArray(o.material) || !o.material.isMeshBasicMaterial || !o.material.map) return; const im = o.material.map.image, t = (o.userData && o.userData.tile) || (im && im.src ? im.src.split('/').pop().replace(/\.png$/, '') : '');
+        if (!t || /^(floors|blends|walls|fencing|roofs|location_|fixtures_|street_|carpentry|construction|walls_)/.test(t)) return; if (o.parent && o.parent.userData && o.parent.userData.tile === t) return;
+        const L = grp.get(t) || []; if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); pos.setFromMatrixPosition(M).applyMatrix4(o.matrixWorld); L.push(pos.clone()); } } else L.push(W(o)); grp.set(t, L); });
+      grp.forEach((L, t) => { if (L.length < 2) return; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], dx = Math.abs(a.x - b.x), dz = Math.abs(a.z - b.z); if (dx > 1.05 || dz > 1.05 || dx + dz < .3) continue;
+        const sa = tela(a), sb = tela(b); if (!sa || !sb || [sa, sb].some(s => s[0] < 0 || s[0] > 1 || s[1] < .1 || s[1] > .9)) continue; add(`SPRITE VIZINHO IGUAL: ${t} em ladrilhos vizinhos`); return; } }); });
+    // A17: efeito (Points/Sprite) sem uid do catálogo
+    G('EFEITO FORA DO CATÁLOGO', () => { const vist = new Set(); scene.traverseVisible(o => { if (!(o.isPoints || o.isSprite) || temUid(o)) return; const m = o.material; if (!m || (m.opacity != null && m.opacity < .05)) return;
+      if (o.isPoints) { const g = o.geometry; if (!g || !g.attributes.position || !g.attributes.position.count) return; if (!g.boundingSphere) g.computeBoundingSphere(); if (!FR.intersectsObject(o)) return; }
+      else { const s = tela(W(o)); if (!s || s[0] < 0 || s[0] > 1 || s[1] < 0 || s[1] > 1) return; }
+      const n = (o.name || (m.map && m.map.image && m.map.image.src ? m.map.image.src.split('/').pop() : '')) + ' cor #' + (m.color ? m.color.getHexString() : '?') + (m.blending === T3.AdditiveBlending ? ' aditivo' : ''); if (!vist.has(n)) { vist.add(n); add(`EFEITO FORA DO CATÁLOGO: ${o.isPoints ? 'Points' : 'Sprite'} ${n} sem id efeito.* do catálogo`); } }); });
+    // V8: neblina e fundo do jogo (ColFogNew 0,5/0,5/0,55)
+    // de dia a cor exata; à noite o jogo escurece a mesma cor (V1/V8): vale k × (0,5/0,5/0,55), k ≤ 1, com o matiz ± 0,03
+    G('NEBLINA FORA DO JOGO', () => { const ref = [.5, .5, .55], hex = c => '#' + c.getHexString(), fora = c => { const t = {}; c.getRGB(t, T3.SRGBColorSpace); const v = [t.r, t.g, t.b], k = Math.min(1, v[2] / .55);
+      if (k < .02) return false; return v.some((x, i) => Math.abs(x / k - ref[i]) > .03 * Math.max(1, 1 / (k * 2))); };
+      const f = scene.fog && scene.fog.color, b = scene.background && scene.background.isColor ? scene.background : null;
+      if ((f && fora(f)) || (b && fora(b))) add(`NEBLINA FORA DO JOGO: neblina ${f ? hex(f) : '—'}, fundo ${b ? hex(b) : '—'} (jogo ColFogNew 0,5/0,5/0,55 = #80808c)`); });
+    // P24: personagem e bicho opacos
+    G('PERSONAGEM TRANSLÚCIDO', () => { const ve = (root, rot) => { root.traverseVisible(x => { if (!x.isMesh) return; for (const m of [].concat(x.material)) if (m && (m.opacity < .99 || m.transparent)) { add(`PERSONAGEM TRANSLÚCIDO: ${rot} (${x.name || x.type}: opacidade ${(+m.opacity).toFixed(2)}${m.transparent ? ', transparent' : ''})`); return; } }); };
+      if (Sv) ve(S.g, 'personagem'); bichos.forEach(o => { const b3 = caixa3(o); if (b3 && FR.intersectsBox(b3)) ve(o, nome(o)); }); });
+    // P20/N5: roupa (peças visíveis do personagem)
+    if (Sv && S.pz.meshes) { out.roupa = Object.entries(S.pz.meshes).filter(([, m]) => m && seen(m)).map(([kk, m]) => kk + (m.userData && m.userData.extra ? '*' : '')).sort();
+      G('ROUPA FORA DO PADRÃO', () => { if (window.EP && window.EP.visual && typeof window.EP.visual === 'string') return; const nW = PZ && PZ.SOBREVIVENTE ? (PZ.SOBREVIVENTE.wear || []).length : 1, PAD = new Set(['body', 'hair', 'beard', ...Array.from({ length: nW }, (_, i) => 'wear' + i)]);
+        const ac = DECT(k).acessorio || DECT(k).acessorios || (window.EP && window.EP.visual && window.EP.visual.pack ? ['pack'] : []);
+        out.roupa.forEach(r => { const kk = r.replace('*', ''); if (PAD.has(kk) && !r.endsWith('*')) return; if ([].concat(ac).some(a => String(a).includes(kk))) return; add(`ROUPA FORA DO PADRÃO: peça "${kk}" no personagem (PZ.SOBREVIVENTE; acessório só com "acessorio" na ficha)`); }); }); }
+    // dados para os portões entre amostras: altura do corpo em pé (V3), objetos soltos e mãos (O2)
+    if (Sv) G('ESCALA', () => { const me = S.pz.meshes && S.pz.meshes.body; const cl = (tom && tom.clipes) || (S.clip ? [S.clip[0]] : []); if (!me || !cl.some(c => /idle/i.test(String(c)))) return;
+      me.computeBoundingBox(); const bb = me.boundingBox.clone().applyMatrix4(me.matrixWorld); out.altura = { h: bb.max.y - bb.min.y, andar: WALL_H }; });
+    G('OBJETO SE MOVEU', () => { const maos = Sv ? ['Bip01_L_Hand', 'Bip01_R_Hand'].map(pS).filter(Boolean) : []; out.objs = [];
+      for (const x of itens) { if (x.o.userData.kitChao) continue; const c = x.bb.getCenter(V()), mao = maos.length ? Math.min(...maos.map(m => m.distanceTo(c) - x.bb.getSize(V()).length() / 2)) : 99;
+        out.objs.push({ u: x.o.uuid, n: x.n, x: +c.x.toFixed(3), z: +c.z.toFixed(3), mao: +mao.toFixed(3), anima: !!flag(x.o, 'anima') || temNaFicha(k, 'anima', x.n) }); } });
+    return out; };
+  return { CUTS: window.__CUTS || [], INTRO: Math.max(window.__INTRO || 0, window.__TRANS_END || 0), DUR: window.__DUR || 40, agua: AGUA.map(a => a.n), wall: WALL_H, kit: !!window.__SONS };
+}, { TOM });
+
+// ---------------------------------------------------------------- amostras: 1º (+2), meio, último (−2) e 1 a cada 1 s
+const END = Math.round(INI.DUR * 30), lo = a0 != null ? Math.round(+a0 * 30) : 0, hi = a1 != null ? Math.round(+a1 * 30) : END;
+const AM = []; INI.CUTS.forEach((c, k) => { const f0 = Math.max(c, INI.INTRO), f1 = k + 1 < INI.CUTS.length ? INI.CUTS[k + 1] : END; if (f1 - f0 < 6) return;
+  const fs = new Map([[f0 + 2, 'primeiro'], [Math.round((f0 + f1) / 2), 'meio'], [f1 - 3, 'ultimo']]); for (let f = f0 + 30; f < f1 - 3; f += 30) if (!fs.has(f)) fs.set(f, 'seg');
+  [...fs].filter(([f]) => f >= lo && f <= hi).sort((a, b) => a[0] - b[0]).forEach(([f, tipo]) => AM.push({ f, k, tipo })); });
+const ACH = [], INFO = [], VIS = { tom: 0, cercas: 0, plantas: 0, n: 0 }, ALT = [], OBJ = new Map(), ROUPA = new Map();
+await page.evaluate(() => { window.__SEMDESENHO_ANT = window.__SEMDESENHO; window.__SEMDESENHO = true; });
+for (const a of AM) { await page.evaluate(t => window.__seek(t), a.f / 30);
+  const r = await page.evaluate(([k, tipo]) => window.__g4(k, tipo), [a.k, a.tipo]); if (!r || r.oculto) continue; VIS.n++; if (r.tom) VIS.tom++; if (r.cercas) VIS.cercas++; if (r.plantas) VIS.plantas++;
+  r.A.forEach(x => { if (/^INFO:/.test(x.m)) { if (!INFO.includes(x.m)) INFO.push(x.m); return; } ACH.push({ t: a.f / 30, k: a.k, m: x.m, v: x.v }); });
+  if (r.altura) ALT.push({ t: a.f / 30, k: a.k, ...r.altura });
+  (r.objs || []).forEach(o => { const key = a.k + '|' + o.u; if (!OBJ.has(key)) OBJ.set(key, []); OBJ.get(key).push({ t: a.f / 30, ...o }); });
+  if (r.roupa) { if (!ROUPA.has(a.k)) ROUPA.set(a.k, { t: a.f / 30, r: r.roupa.join(',') }); } }
+await page.evaluate(() => { window.__SEMDESENHO = window.__SEMDESENHO_ANT; });
+if (process.env.G4_PERF) console.log('perf ms:', JSON.stringify(await page.evaluate(() => Object.fromEntries(Object.entries(window.__g4perf || {}).map(([k, v]) => [k, Math.round(v)])))));
+const TEMPO = (Date.now() - T0) / 1000;
+await browser.close();
+
+// ---------------------------------------------------------------- portões entre amostras
+// V3: altura do corpo em pé ÷ altura do andar (a maior medida em pé do vídeo)
+if (ALT.length) { const a = ALT.reduce((m, x) => x.h > m.h ? x : m), r = a.h / a.andar; if (Math.abs(r - .6) > .02) ACH.push({ t: a.t, k: a.k, m: `ESCALA FORA DO JOGO: personagem ${a.h.toFixed(3)} ÷ andar ${a.andar.toFixed(3)} = ${r.toFixed(3)} (jogo 0,60 ± 0,02)` }); }
+else INFO.push('INFO: nenhum quadro com o personagem em pé (idle) nas amostras: ESCALA FORA DO JOGO não medida');
+// O2: objeto solto andou na tomada (xz > 5 cm) sem mão a ≤ 10 cm nem `anima`
+OBJ.forEach((L, key) => { if (L.length < 2) return; const k = +key.split('|')[0], o0 = L[0];
+  for (const o of L.slice(1)) { const d = Math.hypot(o.x - o0.x, o.z - o0.z); if (d <= .05 || o.anima || o0.anima || Math.min(o.mao, o0.mao) <= .1) continue;
+    ACH.push({ t: o.t, k, m: `OBJETO SE MOVEU: ${o.n} andou ${Math.round(d * 100)} cm na tomada sem mão a ≤ 10 cm (declare "anima" na ficha)` }); break; } });
+// N5: roupa igual em todas as tomadas
+{ const L = [...ROUPA].sort((a, b) => a[0] - b[0]); for (let i = 1; i < L.length; i++) if (L[i][1].r !== L[i - 1][1].r) ACH.push({ t: L[i][1].t, k: L[i][0], m: `ROUPA TROCOU: T${L[i - 1][0]} [${L[i - 1][1].r}] → T${L[i][0]} [${L[i][1].r}] (troca só decupada)` }); }
+if (!VIS.tom) INFO.push('INFO: sem window.__tomada (episódio sem o kit projeto/tomada.js): ALVO CORTADO, ASSUNTO TAPADO do bicho e do alvo, ASSUNTO PEQUENO do bicho pulados; BICHO DE FUNDO sem o bicho da ação (fora o que está a ≤ 3 m)');
+if (!VIS.cercas) INFO.push('INFO: sem window.__cercas: PERSONAGEM NA CERCA pulado');
+if (!VIS.plantas) INFO.push('INFO: sem window.__plantas: PLANTA NO PERSONAGEM pulado');
+if (!TOM) INFO.push('INFO: sem epNN.tomadas.json: ITEM CITADO SEM IMAGEM, ASSUNTO PEQUENO do objeto e objetos no ALVO CORTADO pulados');
+ERRP.forEach(e => ACH.push({ t: 0, k: 0, m: 'ERRO NA PÁGINA: ' + e }));
+
+// ---------------------------------------------------------------- junta, exceções e saída
+const sem = m => m.replace(/\d+([.,]\d+)?/g, '#');
+const G = []; ACH.sort((a, b) => a.k - b.k || (sem(a.m) < sem(b.m) ? -1 : sem(a.m) > sem(b.m) ? 1 : a.t - b.t));
+for (const x of ACH) { const L = G[G.length - 1]; if (L && L.k === x.k && L.c === sem(x.m) && x.t - L.t1 <= 1.15) { L.t1 = x.t; L.n++; } else G.push({ k: x.k, c: sem(x.m), m: x.m, t0: x.t, t1: x.t, n: 1 }); }
+G.sort((a, b) => a.t0 - b.t0);
+const CAM_EXC = /^(ASSUNTO PEQUENO|ALVO CORTADO OU SOB A INTERFACE|ASSUNTO FORA DO CENTRO|BICHO DE FUNDO CORTADO|BICHO DE FUNDO SOB A INTERFACE)/;
+const AVISO_SO = /^(PORTÃO NÃO RODOU)/;
+const ficha = k => (TOM || []).find(t => t.T === k) || (TOM || [])[k] || {};
+G.forEach(w => { const ac = (MAN.aceitos || []).find(([a, b, ini]) => (a == null || w.t0 >= a - .05) && (b == null || w.t1 <= b + .05) && w.m.startsWith(ini));
+  const ce = !ac && CAM_EXC.test(w.m) && ficha(w.k).camera && ficha(w.k).camera.excecao, pp = !ac && /^PRIMEIRO PLANO GRANDE/.test(w.m) && ficha(w.k).primeiro_plano;
+  w.nivel = ac || ce || pp ? 'ACEITO' : AVISO_SO.test(w.m) ? 'AVISO' : 'ERRO';
+  if (ac) w.m += `  [aceito: ${ac[3]}]`; else if (ce) w.m += `  [aceito: camera.excecao T${w.k}: ${ce}]`; else if (pp) w.m += `  [aceito: primeiro_plano: ${pp}]`; });
+const f1 = x => x.toFixed(1).replace('.', ',');
+const nE = G.filter(w => w.nivel === 'ERRO').length;
+console.log(`PORTÕES DA CENA (raios e caixas) — episódio ${ep}: ${AM.length} amostras em ${INI.CUTS.length} tomadas`);
+G.forEach(w => console.log(`${w.nivel.padEnd(6)} ${f1(w.t0).padStart(5)} s${w.t1 > w.t0 + .01 ? ' a ' + f1(w.t1).padStart(5) + ' s' : '          '}  ${w.m} — cena ${w.k}`));
+INFO.forEach(x => console.log(x));
+console.log(`tempo: ${TEMPO.toFixed(1)} s (${AM.length} amostras; água: ${INI.agua.join(', ') || 'nenhuma'})`);
+console.log(`${nE} erro(s)`);
+if (nE) process.exitCode = 1;
