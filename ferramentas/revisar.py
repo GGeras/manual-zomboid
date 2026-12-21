@@ -55,6 +55,10 @@ CHAVE = {
     'quadro': sha(EPF + MOTOR + ['pipeline/inspect.mjs']),
     'saltos': sha(EPF + MOTOR + ['pipeline/saltos.mjs']),
 }
+# portões extras de quadro (21/12): cada um é um .mjs que imprime linhas 'ERRO …' e sai 1; entra sozinho quando o arquivo existe
+EXTRA = [(p, f) for p, f in (('tela', 'pipeline/tela.mjs'), ('carga', 'pipeline/carga.mjs'), ('cena', 'pipeline/cena_portoes.mjs'),
+                             ('luz', 'pipeline/luz_portoes.mjs')) if os.path.exists(f)]
+for p, f in EXTRA: CHAVE[p] = sha(EPF + MOTOR + [f])
 CACHE_F = f'{OUT}/revisao_cache.json'
 try: CACHE = {} if os.environ.get('PZ_REVISAR_SEM_CACHE') == '1' else json.load(open(CACHE_F, encoding='utf-8'))
 except (OSError, ValueError): CACHE = {}
@@ -82,7 +86,7 @@ with ThreadPoolExecutor(3) as ex:
         c, txt = roda('roteiro', [sys.executable, '../ferramentas/conferir_roteiro.py', nn]); er = len(re.findall(r'^ERRO', txt, re.M)) + (c not in (0, 1))
     if er and not (os.environ.get('PZ_REVISAR_AVISO') or os.environ.get('PZ_REVISAR_TUDO')):
         res.append(roteiro(fval))
-        for p in ('voz', 'quadro', 'saltos'): res.append((p, -1, 'não rodou: o roteiro reprovou antes (PZ_REVISAR_TUDO=1 roda mesmo assim)'))
+        for p in ['voz', 'quadro', 'saltos'] + [p for p, _ in EXTRA]: res.append((p, -1, 'não rodou: o roteiro reprovou antes (PZ_REVISAR_TUDO=1 roda mesmo assim)'))
     else:
         # 2. voz (Whisper, CPU, 4 threads) EM PARALELO com 3. quadro e depois 4. saltos (Chrome, um de cada vez: os dois juntos
         # disputam a GPU e ficam mais lentos que em fila; medido no EP60, 20/12: fila 84 s × juntos 92 s × tudo em série 99 s)
@@ -96,8 +100,12 @@ with ThreadPoolExecutor(3) as ex:
         sl = cache('saltos')
         if not sl:
             cs, ts = roda('saltos', ['node', 'pipeline/saltos.mjs', nn]); sl = ('saltos', 0 if cs == 0 else max(1, len(re.findall(r'^\s+[\d.]+ s · pose', ts, re.M)) + len(re.findall(r'^ERRO', ts, re.M))), ts)
+        for p, f in EXTRA:
+            x = cache(p)
+            if not x: cx, tx = roda(p, ['node', f, nn]); x = (p, 0 if cx == 0 else max(1, len(re.findall(r'^ERRO', tx, re.M))), tx)
+            res.append(x)
         if not vc: cv, tv = fv.result(); vc = ('voz', len(re.findall(r'^ERRO', tv, re.M)) + (cv not in (0, 1)), tv)
-        res += [rc or roteiro(fval), vc, q, sl]
+        res[len(res) - len(EXTRA):len(res) - len(EXTRA)] = [rc or roteiro(fval), vc, q, sl]
 print(f'  total {time.time() - T0:.0f} s', flush=True)
 # grava o cache: só o que rodou agora (o que veio do cache fica como estava)
 for p, e, t in res:

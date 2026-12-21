@@ -54,6 +54,8 @@ export function aberturaZumbi(f, dur, ctx) {
 // (a duração vem do OFF; o som assets/base/abertura-fogueira.wav, de pipeline/abertura_som.py, é montado para 2,0 s).
 let _AB = null;
 const AB0 = 900, AB_CORTE = .54, AB_FECHA = 10, AB_ABRE = 15;   // canto do mundo do acampamento; cortes (fração); quadros do manual fechando / abrindo
+// AB_ABRE = fim da transição: o ep-core.js segura título e modais até __INTRO + 15 quadros (window.__TRANS_END); mudou aqui, muda lá (EP.transicao)
+// e o portão pipeline/tela.mjs reprova título/modal visível com a capa (#abManual) na tela.
 const _R = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };   // sorteio fixo por índice: cada partícula tem o seu ritmo
 export async function prepararAbertura() {
   if (_AB) return; const [CE, TL, ST, CN, CEU] = await Promise.all([import('./cena.js'), import('./tiles.js'), import('./sets.js'), import('./cenarios.js'), import('./ceu.js')]);
@@ -121,7 +123,7 @@ export async function prepararAbertura() {
   // camada de cinema (só na abertura): vinheta + a capa do MANUAL (couro com o emblema do canal), desenhada num canvas que queima
   const main = document.getElementById('main'), div = (css, pai = main) => { const d = document.createElement('div'); d.style.cssText = css; pai.appendChild(d); return d; };
   const vin = div('position:absolute;inset:0;pointer-events:none;z-index:30;display:none;background:radial-gradient(82% 64% at 50% 50%,rgba(0,0,0,0) 58%,rgba(0,0,0,.5) 100%)');
-  const man = div('position:absolute;inset:0;pointer-events:none;z-index:60;display:none;perspective:2600px;overflow:hidden');
+  const man = div('position:absolute;inset:0;pointer-events:none;z-index:60;display:none;perspective:2600px;overflow:hidden'); man.id = 'abManual';
 
 
   // v10 (Bruno: "transição simples/genérica, cara de ferramenta pronta"): a página do manual QUEIMA. Uma frente de brasa sai da fogueira e toma a
