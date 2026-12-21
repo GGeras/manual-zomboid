@@ -51,7 +51,7 @@ MOTOR = ['tomada.js', 'engine.js', 'ep3d.js', 'ep-core.js', 'cenarios.js', 'anim
 CHAVE = {
     'roteiro': sha(sorted(glob.glob(f'../roteiros/ep{nn}-*.md')) + [f'ep{nn}.cfg.js', f'ep{nn}.ep.json', f'ep{nn}.tomadas.json', f'ep{nn}.js', NS,
                    'pipeline/fatos.json', 'catalogo/catalogo.json', '../ferramentas/conferir_roteiro.py', '../ferramentas/validar.py',
-                   '../ferramentas/decupagem.py', '../info-validada/nomes-ptbr.md'] + sorted(glob.glob(f'{OUT}/sons.json')) + sorted(glob.glob('../roteiros/ep*.md'))),
+                   '../ferramentas/decupagem.py', '../info-validada/nomes-ptbr.md', f'out/tts{nn}.txt'] + sorted(glob.glob(f'{OUT}/sons.json')) + sorted(glob.glob('../roteiros/ep*.md'))),
     'voz': sha([man['vo'], NS, '../ferramentas/conferir_voz.py']) + ('' if QWEN != sys.executable else ':sem-whisper'),   # sem faster-whisper o OK não vale
     'quadro': sha(EPF + MOTOR + ['pipeline/inspect.mjs']),
     'saltos': sha(EPF + MOTOR + ['pipeline/saltos.mjs']),
@@ -74,18 +74,30 @@ res = []   # (portão, erros, texto)
 T0 = time.time(); print(f'revisar EP{nn}:', flush=True)
 # 1. roteiro: texto e tempos (< 1 s); o validar.py (6 s) roda junto. Roteiro reprovado: para aqui, nem abre o Chrome
 DECUP = ('cabeçalho sem', 'sem decupagem', 'sem decisão ou motivo', 'tomada(s) para', 'ID fora do catálogo', 'perguntar:', 'sem as tomadas aprovadas')
+# tempos do cfg × voz (21/12, EP60: a cena foi afinada com T 0,25 s depois do que o previa.bat grava; o build reprovou 6 portões).
+# Com out/ttsNN.txt (saída do tts_rascunho), o cfg tem de estar com os T que o aplicar_tempos grava: 1ª fala igual, as outras − 0,25 s
+def tempos_voz():
+    try: tt = open(f'out/tts{nn}.txt', encoding='utf-8').read()
+    except OSError: return ''
+    m = re.search(r'T:\s*(\[[^\]]*\])\s*END:\s*([0-9.]+)', tt); c = re.search(r'\bT:\s*(\[[^\]]*\]),\s*END', open(f'ep{nn}.cfg.js', encoding='utf-8').read())
+    if not (m and c): return ''
+    v, t = json.loads(m.group(1)), json.loads(c.group(1)); esp = [v[0]] + [round(x - .25, 2) for x in v[1:]]
+    if len(esp) != len(t) or any(abs(a - b) > .02 for a, b in zip(esp, t)):
+        return f'ERRO roteiro: TEMPOS DO CFG ≠ VOZ: cfg T {t} × voz {esp} (rode python ../ferramentas/aplicar_tempos.py {nn} out/tts{nn}.txt e afine a cena com esses T)\n'
+    return ''
 def roteiro(fval):
     c2, txt2 = fval.result()
     dec = [l for l in txt2.splitlines() if l.startswith('AVISO:') and f'roteiros/ep{nn}-' in l and any(k in l for k in DECUP)]
     txt2 = '\n'.join(('ERRO decupagem (validar): ' + l[7:]) if l in dec else l for l in txt2.splitlines() if not re.search(r'roteiros/ep(?!' + nn + r'-)\d+', l))   # avisos de outros roteiros fora
-    return ('roteiro', er + (c2 != 0) + len(dec), txt + '\n--- validar.py --ep ---\n' + txt2)
+    tv = tempos_voz()
+    return ('roteiro', er + (c2 != 0) + len(dec) + bool(tv), tv + txt + '\n--- validar.py --ep ---\n' + txt2)
 # sons da cena (kit, sfxDaCena): gera o sons.json ANTES do roteiro, senão o roteiro confere sons velhos (21/12: SOM CRUZA O CORTE
 # e SOM SEM VARIANTE passaram no revisar e só apareceram no build)
 if man.get('sfxDaCena') or re.search(r'sfxDaCena\s*:\s*true', open(f'ep{nn}.cfg.js', encoding='utf-8').read()):
     roda('sons', ['node', 'pipeline/sons_cena.mjs', nn])
     CHAVE['roteiro'] = sha(sorted(glob.glob(f'../roteiros/ep{nn}-*.md')) + [f'ep{nn}.cfg.js', f'ep{nn}.ep.json', f'ep{nn}.tomadas.json', f'ep{nn}.js', NS,
                        'pipeline/fatos.json', 'catalogo/catalogo.json', '../ferramentas/conferir_roteiro.py', '../ferramentas/validar.py',
-                       '../ferramentas/decupagem.py', '../info-validada/nomes-ptbr.md'] + sorted(glob.glob(f'{OUT}/sons.json')) + sorted(glob.glob('../roteiros/ep*.md')))
+                       '../ferramentas/decupagem.py', '../info-validada/nomes-ptbr.md', f'out/tts{nn}.txt'] + sorted(glob.glob(f'{OUT}/sons.json')) + sorted(glob.glob('../roteiros/ep*.md')))
 with ThreadPoolExecutor(3) as ex:
     rc = cache('roteiro')
     if rc: er = 0
