@@ -68,7 +68,7 @@ const grassTex = canvasTex(256, (g, s) => {
   g.strokeStyle = 'rgba(0,0,0,.10)'; g.lineWidth = 2; g.strokeRect(0, 0, s, s);
 }, [200, 200]);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ map: grassTex }));
-ground.rotation.x = -Math.PI / 2; scene.add(ground);
+ground.rotation.x = -Math.PI / 2; scene.add(ground); ground.userData.gramaMotor = true;   // 21/12: grama de reserva do motor (nunca no quadro do kit: portão GRAMA DO MOTOR)
 
 const roadTex = canvasTex(256, (g, s) => {
   g.fillStyle = '#3a3a3c'; g.fillRect(0, 0, s, s);
@@ -550,7 +550,10 @@ smoke.forEach(m => { m.castShadow = false; m.receiveShadow = false; }); glassP.f
 const relogio = f => { NOW = f; };
 // zera o estado do frame (chamar no início de cada frame)
 function frame(f = 0) {
-  NOW = f; window.SOL_DIR = null;   // 20/12: a direção do sol é do quadro (o __seek é acesso aleatório; a abertura não herda a hora de outro quadro) si = 0; gi = 0; ki = 0; smoke.forEach(m => m.visible = false); glassP.forEach(m => m.visible = false); sparkP.forEach(m => m.visible = false); flashL.intensity = 0; flashG.visible = flashChao.visible = flashMiolo.visible = false; dust.visible = true;
+  // 20/12: a direção do sol é do quadro (o __seek é acesso aleatório; a abertura não herda a hora de outro quadro)
+  // 21/12: o comentário acima estava no meio da linha e engolia o resto (si, gi, ki, fumaça, clarão, poeira não zeravam desde o b0cff0ae)
+  NOW = f; window.SOL_DIR = null;
+  si = 0; gi = 0; ki = 0; smoke.forEach(m => m.visible = false); glassP.forEach(m => m.visible = false); sparkP.forEach(m => m.visible = false); flashL.intensity = 0; flashG.visible = flashChao.visible = flashMiolo.visible = false; dust.visible = true;
   bi = 0; pi = 0; blood.forEach(b => b.visible = false); parts.forEach(p => p.visible = false); hideAllZ();
   S.g.visible = true; S.bat.visible = true; S.g.position.y = 0; light('day');
   shards.forEach(({ m, ex, ey }) => { m.visible = true; m.position.set(ex, ey, .05); m.rotation.x = 0; m.material.opacity = .85; });
@@ -591,4 +594,4 @@ export const U = { R, clamp, lerp, ss, easeOut, face, T };
 export { PZ };
 export { lamps };   // 19/12: a grade de luz (luzmapa.js) desliga estas 3 luzes antigas (só acendiam modelos 3D, nunca sprites)
 export { cv, scene, cam, setCam, light, human, pose, S, Z, zWalk, splat, burst, shards, houses, frame, draw, puff, glass, sparks, flashAt, beam, beamSpot, dust, waves, planks, bottles, cans, gen, heli, rotor, cars, sirenMat, alarmLight, winMat, prop, box, mat, strike, shoveAt, stompAt, ACTD, swoosh, hitFx, relogio };
-export { hemi, sun };   // luzmapa.js: ambiente dos modelos 3D (09/12)
+export { hemi, sun, ground };   // luzmapa.js: ambiente dos modelos 3D (09/12)

@@ -226,7 +226,8 @@ export function borda(C, [i0, j0, i1, j1], o = {}) { const sd = o.seed || 3, pas
 }
 // animal do jogo parado no cenário (malha + 1 quadro do idle/comendo do jogo), com o casco/pé no chão; escala do EP16 (vaca .74, ovelha .82, ave 1)
 const ESC_ANIMAL = { A_cow: .74, A_sheep: .82, A_hen: 1, A_rooster: 1 }, CLIPE_ANIMAL = { A_cow: 'cow', A_sheep: 'sheep', A_hen: 'hen', A_rooster: 'rooster' };
-export function animalParado(C, key, i, j, ry, o = {}) { const g = PZ.animalPZ(key, 1.94 * ESC_ANIMAL[key]); g.position.set(i, 0, j); g.rotation.y = ry; C.G.add(g);
+// kit do jogo (window.__JOGO, Bruno 21/12): bicho na escala do jogo (ModelScale 1,5, sem multiplicador próprio: V10)
+export function animalParado(C, key, i, j, ry, o = {}) { const g = PZ.animalPZ(key, window.__JOGO ? PZ.ESCALA_JOGO : 1.94 * ESC_ANIMAL[key]); g.position.set(i, 0, j); g.rotation.y = ry; C.G.add(g);
   PZ.animalClip(g, CLIPE_ANIMAL[key] + (o.come ? '_eat' : '_idle'), o.quadro || 0, true); g.updateMatrixWorld(true); g.traverse(m => { if (m.isSkinnedMesh) m.skeleton.update(); });
   g.position.y += .02 - new THREE.Box3().setFromObject(g, true).min.y; return g; }
 
@@ -1501,7 +1502,7 @@ export function patioAbate(FZ, o = {}) {   // o.estrado = false: chão de terra 
   window.__TILES = window.__TILES || [];
   window.__TILES.push((async () => { try { const IDX = (await import('./assets/pz/itens/_index.js')).default, cats = [...new Set(NA_MESA.map(([, n]) => IDX[n] && IDX[n].cat).filter(Boolean))];
     for (const c of cats) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
-    NA_MESA.forEach(([m, n, di, dj, ry]) => { if (!PZ.hasMesh(n)) return; const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, 1.94 * (ESC_MESA[n] || 1)), g = new THREE.Group(); it.rotation.x = DEITA[n] || 0; g.add(it); g.rotation.y = ry; g.updateMatrixWorld(true);
+    NA_MESA.forEach(([m, n, di, dj, ry]) => { if (!PZ.hasMesh(n)) return; const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, window.__JOGO ? PZ.ESCALA_JOGO : 1.94 * (ESC_MESA[n] || 1)), g = new THREE.Group(); it.rotation.x = DEITA[n] || 0; g.add(it); g.rotation.y = ry; g.updateMatrixWorld(true);
       const bb = new THREE.Box3().setFromObject(it); it.position.y -= bb.min.y; g.position.set(IM + .01 + di * .4, TOPO(MESAS[m]), JM[m] + .05 + dj * .4); C.G.add(g); });
   } catch (e) { console.warn('patioAbate mesas:', e); } })());
   // animal do jogo com a pose final do clipe (quadro 1 dos clipes de 2 quadros: *_dead, *_onhook) ASSENTADO: o ponto mais baixo da malha fica em yMin
@@ -1600,3 +1601,35 @@ export function luzDoDia(o = {}) { const L = o.metade || 16; luzAutomatica();
     sol() { sun.position.copy(sun.target.position).add(DIR); sun.updateMatrixWorld(); },
     lampiao(obj, h) { const n = sm((h - 18.6) / 1.6); obj.visible = true; PL.intensity = 9 * n; PL.position.set(obj.position.x, .7, obj.position.z + .2); } };
 }
+// luzDoJogo(J, o) (Bruno 21/12: "noite do jogo + fonte"): a luz por hora e estação é a TABELA DO JOGO (assets/pz/luz_do_jogo.json, gerada por
+// pipeline/pz/luz_do_jogo.py de ClimateMain.lua + jar; nenhuma cor à mão). Só o kit (tomada.js) usa; luzDoDia/DIA_DO_JOGO ficam para os episódios até o 59.
+//   tom do jogo (amb × Lerp(1, cor, força)) multiplica o desenho em sRGB: a luz do motor é esse tom em linear (^2,2) × π (Lambert = cor/π).
+//   Noite: ~15% do brilho do meio-dia (piso NightDarkness 0,15 + lua até 0,075), cinza neutro (|R − B| ≈ 0). Dia ao meio-dia = desenho × 0,86/0,82/0,74.
+//   O jogo não tem sol direcional: o motor guarda 25% da luz do dia no sol (sombra suave e forma do corpo; o chão na sombra fica em ≥ 0,75 dele),
+//   sol com a direção da hora (nasce em +x, passa por +z, se põe em −x) e nada à noite. Neblina e fundo = ColFogNew do jogo (0,5/0,5/0,55) × a luz.
+//   o = { estacao: 'verao'|'outono'|'inverno'|'primavera', lua: 0..1, sol: 0,25 (fração do sol), ganho: 1, metade: meio lado da sombra (m) }
+export function luzDoJogo(J, o = {}) { const L = o.metade || 16; luzAutomatica();
+  sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -L, right: L, top: L, bottom: -L, far: 90 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.map?.dispose(); sun.shadow.map = null;
+  // luz de item do jogo (cor 1 / 0,82 / 0,71; raio do lampião 15): o kit acende uma por fonte (tomada.js lampiao)
+  const PL = new THREE.PointLight(new THREE.Color().setRGB(1, .8235, .7059, THREE.SRGBColorSpace), 0, 15, 0); scene.add(PL); const DIR = new THREE.Vector3(-6, 12, 9);
+  const est = J.estacoes[o.estacao || 'verao'] || J.estacoes.verao, H0 = est.horas, H1 = (J.estacoes_lua || {})[o.estacao || 'verao'] || H0, lua = clamp(o.lua || 0);
+  const linha = h => { h = ((h % 24) + 24) % 24; const k = Math.min(H0.length - 2, Math.floor(h * 20)), t = clamp(h * 20 - k);
+    const a = H0[k].map((v, i) => lerp(v, H1[k][i], lua)), b = H0[k + 1].map((v, i) => lerp(v, H1[k + 1][i], lua)); return a.map((v, i) => lerp(v, b[i], t)); };
+  const lum = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2], DIA = linha(est.meio_dia), LDIA = lum(DIA.slice(2, 5)), SF = o.sol ?? .25, G = (o.ganho ?? 1) * Math.PI;
+  const lin = v => Math.pow(Math.max(0, v), 2.2), cor = new THREE.Color();
+  const api = { PL, J, est, info: null,
+    // tom do jogo na hora h (sRGB, multiplica o desenho): de dia o tom do jogo; na noite, o cinza da noite com o brilho do piso (15% do meio-dia)
+    tom(h) { const [, amb, r, g, b, n, ds] = linha(h), t = [r, g, b], k = (1 - n) + n * LDIA / Math.max(.05, lum(t)); return { rgb: t.map(v => amb * v * k), amb, n, ds }; },
+    hora(h) { light('day'); PL.intensity = 0; const T = api.tom(h), h24 = ((h % 24) + 24) % 24, dia = h24 > est.nascer && h24 < est.por;
+      const q = dia ? (h24 - est.nascer) / (est.por - est.nascer) * Math.PI : 2.2, el = dia ? .1 + .95 * Math.sin(q) : .75, vis = dia ? (1 - T.n) * clamp(Math.sin(q) / .12) : 0;
+      const Ll = T.rgb.map(lin), s = SF * vis;
+      hemi.color.setRGB(Ll[0] * (1 - s), Ll[1] * (1 - s), Ll[2] * (1 - s)); hemi.groundColor.copy(hemi.color).multiplyScalar(.8); hemi.intensity = G;
+      const se = Math.max(Math.sin(el), .3); sun.color.setRGB(Ll[0] * s / se, Ll[1] * s / se, Ll[2] * s / se); sun.intensity = G;
+      DIR.set(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.25, Math.sin(q)) * Math.cos(el)).multiplyScalar(20); sun.position.copy(sun.target.position).add(DIR); window.SOL_DIR = DIR;
+      // neblina do jogo (ColFogNew) na luz da hora: a borda nunca é preto nem a grama do motor
+      // (o tom de cor fica na cena; a neblina só escurece junto: cinza do jogo × brilho da hora)
+      const nb = J.neblina || [.5, .5, .55], lz = Math.min(1, lum(T.rgb) / LDIA); cor.setRGB(nb[0] * lz, nb[1] * lz, nb[2] * lz, THREE.SRGBColorSpace);
+      scene.background = scene.background && scene.background.isColor ? scene.background.copy(cor) : cor.clone(); if (scene.fog) scene.fog.color.copy(cor);
+      return api.info = { h: h24, rgb: T.rgb, amb: T.amb, n: T.n, noite: !dia, luz: lum(T.rgb), nascer: est.nascer, por: est.por }; },
+    sol() { sun.position.copy(sun.target.position).add(DIR); sun.updateMatrixWorld(); } };
+  return api; }

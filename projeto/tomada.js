@@ -25,9 +25,17 @@
 //   quem(obj|Vector3, ...)                              o que tem de aparecer inteiro neste quadro, além do personagem
 //   som(id, { causa, motivo, db, q })                   som no quadro do evento (q = quadro local); causa = objeto/'S' visível no quadro
 //   cenario(raiz)                                       monta __cercas e __plantas do lugar (uma vez)
-import { THREE, PZ, pose, S, scene, cam, setCam, prop, U } from './engine.js';
+import { THREE, PZ, pose, S, scene, cam, setCam, prop, U, ground } from './engine.js';
 import { run } from './ep3d.js';
-import { luzDoDia } from './cenarios.js';
+import { luzDoJogo } from './cenarios.js';
+import { WALL_H } from './tiles.js';
+// FIDELIDADE AO JOGO (Bruno 21/12) — liga só nos episódios do kit (≥ 60); os publicados e a Sandbox seguem como estão:
+//   ESCALA: personagem, bicho e item na escala do jogo (ModelScale 1,5: corpo 1,47 = 0,60 do andar); a câmera aproxima 1/ESC (o personagem fica do
+//     mesmo tamanho na tela e o mundo de desenho 29% maior em volta). Item e bicho sem escala própria (razão linear do jogo, V10).
+//   SOMBRA: a mancha elíptica do jogo (IsoGameCharacter.calculateShadowParams: 0,45 de lado, frente/trás pelos pés e cabeça, × 1,35; opacidade
+//     0,66 × luz do ladrilho) sob personagem e bicho; a sombra pintada dos desenhos nunca sai (tiles.js); a de sol fica suave (chão ≥ 0,75).
+//   LUZ: a tabela do jogo por hora e estação (luzDoJogo, assets/pz/luz_do_jogo.json); noite ~15% do dia, cinza; fonte com raio e força do script do item.
+window.__JOGO = true;
 import { ik } from './empunhar.js';
 const { clamp, lerp, face } = U;
 export const sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
@@ -40,8 +48,15 @@ const kit = (...m) => { if (!ENSAIO) console.error('KIT: ' + m.join(' ')); };
 // ---------- dados: decupagem do episódio, mapa ação → clipe, contato da mão, tamanho do jogo ----------
 const ler = u => fetch(u, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
 const NN = (location.pathname.match(/ep(\d+)\.html/) || [])[1];
-const [DEC, ACAO, CONT, TAMJ] = await Promise.all([ler(`./ep${NN}.tomadas.json`), ler('../referencias/dados-do-jogo/acao-clipe.json'),
-  ler('./assets/pz/contato.json'), ler('./assets/pz/tamanho_jogo.json')]);
+const [DEC, ACAO, CONT, TAMJ, LUZJ] = await Promise.all([ler(`./ep${NN}.tomadas.json`), ler('../referencias/dados-do-jogo/acao-clipe.json'),
+  ler('./assets/pz/contato.json'), ler('./assets/pz/tamanho_jogo.json'), ler('./assets/pz/luz_do_jogo.json')]);
+if (!LUZJ) console.error('KIT: sem assets/pz/luz_do_jogo.json (rode pipeline/pz/luz_do_jogo.py)');
+// fator da escala do jogo: 1,5 / escala do motor (≈ 0,773). contato.json é medido nesta escala (medir_contato.mjs grava _escala)
+export const ESC = PZ.fatorJogo();
+// item: tamanho_jogo.json está na referência 1,94 (malha × scale do model × 1,94); no jogo o item sai em malha × scale × 1,5 → × TAM_K.
+// O item da mão já sai assim (preso ao osso do corpo na escala 1,5 do jogo); o do chão e o do mapa levam TAM_K.
+export const TAM_K = PZ.ESCALA_JOGO / 1.94;
+if (CONT && Math.abs((CONT._escala || 1) - ESC) > .002) console.error('KIT: contato.json medido na escala', CONT._escala, '≠', ESC.toFixed(4), '(rode node pipeline/medir_contato.mjs)');
 if (!ACAO) console.error('KIT: sem referencias/dados-do-jogo/acao-clipe.json (clipe pela ação desligado)');
 if (!CONT) console.error('KIT: sem assets/pz/contato.json (mão no alvo desligada)');
 const DECT = k => (DEC && DEC.tomadas || []).find(t => t.T === k) || {};
@@ -111,7 +126,7 @@ const ACAO_TOMADA = () => Q && Q._acaoSet;
 export function ele(p, ry, clip, q, o = {}) { const T = ctxT(); S.g.visible = true;
   if (o.acao !== undefined) { T.acao = o.acao; T._acaoSet = o.acao ? CLIPES_ACAO(o.acao) : null; }
   const set = ACAO_TOMADA(); if (set && !set.has(clip) && !EMOTE.test(clip) && !(T._avisado ??= new Set()).has(clip)) { T._avisado.add(clip); kit('clipe fora da ação', T.acao, clip, 'T' + T.T); }
-  pose(S, { x: p.x, z: p.z, ry, clip: [clip, q, o.loop !== false, o.up, o.mix] }); PZ.apoiar(S, o.base || 0);
+  pose(S, { x: p.x, z: p.z, ry, clip: [clip, q, o.loop !== false, o.up, o.mix] }); S.g.scale.setScalar(ESC); PZ.apoiar(S, o.base || 0);   // escala do jogo (o frame() volta a 1)
   S.bat.visible = false; S.hammer.visible = false; if (S.pz.meshes.pack) S.pz.meshes.pack.visible = false; if (S.shadow) S.shadow.visible = false;
   T.clipes = [clip, ...(o.mix ? [o.mix[0]] : [])]; T._p = p; T._ry = ry; return S; }
 // sequência de clipes: cada troca entra por mistura de 8 quadros a partir da pose do clipe anterior naquele quadro (R30/P8)
@@ -168,7 +183,8 @@ const malhaMao = (nome, lado) => { const k = nome + '|' + lado; if (MAO[k]) retu
   if (t) me.scale.multiplyScalar(t / Math.max(sz.x, sz.y, sz.z) / 1.94); else kit('item sem tamanho do jogo', nome);
   const g = new THREE.Group(); g.add(me); const e = ENCAIXE[nome]; if (e) { g.position.fromArray(e.p); g.quaternion.fromArray(e.q); }
   PZ.attach(S, lado === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1', g); g.visible = false; g.userData.maoItem = nome; g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
-  return MAO[k] = { g, me, nome, tam: t }; };
+  // tam = maior lado no mundo: o osso está na escala 1,5 do jogo → t × 1,5 / 1,94 = t × TAM_K (portão ITEM FORA DO TAMANHO compara com ele)
+  return MAO[k] = { g, me, nome, tam: t ? +(t * TAM_K).toFixed(3) : t }; };
 export const malhaDaMao = (lado = 'R') => { const T = ctxT(), it = T.maos[lado]; return it ? MAO[it.item + '|' + lado]?.me : null; };
 const ESTADO_FIM = {};   // T → estado final das mãos (continuidade entre tomadas)
 export function maos(ini = {}, ev = []) { const T = ctxT(), st = { R: ini.R || null, L: ini.L || null };
@@ -179,38 +195,93 @@ export function maos(ini = {}, ev = []) { const T = ctxT(), st = { R: ini.R || n
     g.position.set(e.onde.x, 0, e.onde.z); g.rotation.y = e.giro || 0; apoia(g, e.onde.y || 0); T.chao_itens.push(e.larga); } });
   ['R', 'L'].forEach(l => { const n = st[l]; if (!n) return; const m = malhaMao(n, l); if (!m) return; m.g.visible = true;
     T.maos[l] = { item: n, malha: 'mao', osso: l === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1', uuid: m.me.uuid, tam: m.tam }; }); }
+// item no chão: tamanho do jogo × TAM_K (o da mão já sai na escala do jogo, preso ao osso)
 const chaoDe = (nome, k) => { if (CHAO[k]) return CHAO[k]; const it = PZ.itemModel(nome, null, 1.94), g = new THREE.Group(); g.add(it); g.updateMatrixWorld(true);
-  _b.setFromObject(it).getSize(_v); const t = tamanho(nome); if (t) it.scale.multiplyScalar(t / Math.max(_v.x, _v.y, _v.z, .001)); scene.add(g); g.visible = false; g.userData.kitChao = 1; return CHAO[k] = g; };
+  _b.setFromObject(it).getSize(_v); const t = tamanho(nome); if (t) it.scale.multiplyScalar(t * TAM_K / Math.max(_v.x, _v.y, _v.z, .001)); scene.add(g); g.visible = false; g.userData.kitChao = 1; return CHAO[k] = g; };
 export const apoia = (o, y = .012) => { o.updateMatrixWorld(true); _b.setFromObject(o); o.position.y += y - _b.min.y; o.updateMatrixWorld(true); return o; };
 export function chao(...itens) { ctxT().chao_itens.push(...itens); }
 
 // ---------- luz: o relógio do jogo + o lampião do lugar (L2, L3, L8, L9, L12) ----------
+// cor da luz de item do jogo (IsoLightSource de item: 1 / 0,82 / 0,71, sRGB)
+const COR_ITEM = new THREE.Color().setRGB(1, .8235, .7059, THREE.SRGBColorSpace);
 let LUZ = null, LUZ_O = null; const LAMP = [], FONTES = []; const HORA_T = {};
 export const luzOpcoes = () => LUZ_O;   // o mesmo objeto que a luzDoDia lê a cada hora() (ajuste fino por sonda)
-export function luz(o = {}) { if (!LUZ) { LUZ_O = o; LUZ = luzDoDia(o); LUZ.PL.color.set('#ffc98a'); LUZ.PL.decay = 1; LUZ.PL.distance = 11; } return LUZ; }
+// luz do jogo por hora e estação (o = { estacao, lua, sol, ganho, metade }: cenarios.js luzDoJogo)
+export function luz(o = {}) { if (!LUZ) { LUZ_O = o; LUZ = luzDoJogo(LUZJ || { estacoes: {} }, o); } return LUZ; }
 const BRILHO = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   r.addColorStop(0, 'rgba(255,214,140,1)'); r.addColorStop(.3, 'rgba(255,170,80,.45)'); r.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const sp = prop(new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }))); sp.scale.set(.8, .8, 1); scene.add(sp); sp.visible = false; return sp; })();
-// o.desde: hora em que o lampião já está aceso (padrão 18,6: quando escurece; lugar sombreado pede mais cedo, ex.: praia sob as árvores)
-export function lampiao(obj, o = {}) { if (obj) LAMP.push({ obj, forca: o.forca ?? 6, desde: o.desde ?? 18.6 }); return obj; }
+// fonte do jogo (21/12): raio (ladrilhos) e força do script do item (LightDistance, LightStrength; luz_do_jogo.json); o.item = nome do item aceso
+// (padrão Lantern_HurricaneLit: 15 / 1,5). o.desde: hora em que já está aceso (padrão: 1,2 h antes do pôr do sol da estação)
+const FONTE_ITEM = n => (LUZJ && LUZJ.fontes && LUZJ.fontes[n]) || null;
+// Fogueira do mapa (o.item 'fogueira'): luz de fogo do jogo (IsoFire: cor 0,61 / 0,175 / 0; raio 2–10 ao ar livre conforme a lenha, o.raio,
+// padrão 6), acesa desde o começo (o desenho já mostra a chama: fonte do jogo entra acesa)
+export function lampiao(obj, o = {}) { if (!obj) return obj; const it = o.item || 'Lantern_HurricaneLit';
+  if (it === 'fogueira') { const F = (LUZJ && LUZJ.fogo) || { cor: [.61, .175, 0], raio_ar_livre: [2, 10] }, [r0, r1] = F.raio_ar_livre || [2, 10];
+    LAMP.push({ obj, item: it, raio: clamp(o.raio ?? 6, r0, r1), forca: 1, desde: o.desde ?? -1, cor: new THREE.Color().setRGB(...F.cor, THREE.SRGBColorSpace) }); return obj; }
+  const f = FONTE_ITEM(it); if (!f) kit('fonte sem LightDistance/LightStrength no script do jogo', it); const [raio, forca] = f || [15, 1.5];
+  LAMP.push({ obj, item: it, raio, forca, desde: o.desde ?? null, cor: COR_ITEM }); return obj; }
 export function fonte(obj) { const T = ctxT(); (T._fontes ??= []).push(obj); }
 // h0 → h1 ao longo da tomada. A hora só avança (L3): hora menor que a do fim da tomada anterior = 'KIT: hora voltou' (volta só com corte declarado)
-export function hora(h0, h1 = h0) { const T = ctxT(), h = lerp(h0, h1, clamp(T.lf / Math.max(1, T.len))); luz().hora(h); T.hora = +h.toFixed(3); T._h1 = h1;
+export function hora(h0, h1 = h0) { const T = ctxT(), h = lerp(h0, h1, clamp(T.lf / Math.max(1, T.len))); T._luz = luz().hora(h); T.hora = +h.toFixed(3); T._h1 = h1;
   HORA_T[T.T] = { h0, h1 }; const ant = HORA_T[T.T - 1], entra = String(DECT(T.T).entra_de || '');
   if (ant && h0 < ant.h1 - .01 && !/volta/i.test(entra)) kit('hora voltou', 'T' + T.T, h0, '<', ant.h1);
   const d = window.SOL_DIR; if (d) { const n = d.clone().normalize(); T.sol = n.toArray().map(v => +v.toFixed(3)); } return h; }
-// depois da tomada: acende o lampião registrado mais perto do assunto (se a tomada termina a partir de 18,6 h), o clarão segue o objeto;
-// a partir de 18,7 h sem fonte acesa a ≤ 3 m do personagem = 'KIT: assunto sem fonte' (L9)
-const luzDoQuadro = f => { const T = ctxT(); if (!LUZ || T.hora == null) { BRILHO.visible = false; return; } LUZ.PL.intensity = 0; BRILHO.visible = false;
-  const alvo = S.g.visible ? S.g.position : null, h = T._h1 ?? T.hora; let aceso = null;
-  { let d0 = 1e9; for (const L of LAMP) { if (h < L.desde || !vis(L.obj)) continue; L.obj.updateMatrixWorld(true); const p = L.obj.getWorldPosition(_v), d = alvo ? Math.hypot(p.x - alvo.x, p.z - alvo.z) : 0;
-      if (d < d0 && d < 7) { d0 = d; aceso = L; } }
-    if (aceso) { const o = aceso.obj, p = o.getWorldPosition(new THREE.Vector3()); _b.setFromObject(o); const yc = (_b.min.y + _b.max.y) / 2;
-      LUZ.PL.position.set(p.x, Math.max(.9, yc + .12), p.z); LUZ.PL.intensity = aceso.forca * (1 + Math.sin(T.f * .31) * .03);
-      BRILHO.visible = true; BRILHO.position.set(p.x, yc, p.z); BRILHO.material.opacity = .85; } }
-  if (alvo && T.hora >= 18.7) { const perto = o => { const p = o.getWorldPosition(_v); return Math.hypot(p.x - alvo.x, p.z - alvo.z) <= 3; };
+// depois da tomada: toda fonte registrada e visível acende a partir de `desde` (uma luz por fonte), com o raio e a força do jogo; o clarão vai na mais perto.
+// O jogo soma a luz da fonte à do ladrilho e satura em 1: a fonte pesa o que falta (1 − luz do ladrilho), forte à noite e quase nada de dia.
+// Luz da fonte: 1 m acima do meio dela, alcance = o raio do jogo (LightDistance), sem queda pela distância até perto da borda (decay 0).
+// Noite do jogo (depois do pôr do sol da estação) sem fonte acesa a ≤ 3 m do personagem = 'KIT: assunto sem fonte' (L9; portão NOITE SEM FONTE)
+// luz do ladrilho no personagem (o jogo pinta o personagem pela luz do ladrilho, sem depender do lado que encara a fonte): a parte da fonte
+// entra como brilho próprio (emissive × textura) na malha do corpo, na cor da fonte; o lado de trás não fica preto com o lampião ao lado
+const CORPO_MATS = () => { const l = []; Object.values(S.pz.meshes || {}).forEach(m => { const a = m && m.material; if (a && !Array.isArray(a) && a.isMeshLambertMaterial && a.map) l.push(a); }); return l; };
+const luzNoCorpo = (cor, k) => CORPO_MATS().forEach(a => { if (!a.emissiveMap) { a.emissiveMap = a.map; a.needsUpdate = true; } a.emissive.copy(cor); a.emissiveIntensity = k; });
+const SEM_COR = new THREE.Color(0);
+const luzDoQuadro = f => { const T = ctxT(); T._fonteD = null; T._fonteLuz = 0; LAMP.forEach(L => { if (L.pl) L.pl.intensity = 0; });
+  if (!LUZ || T.hora == null) { BRILHO.visible = false; luzNoCorpo(SEM_COR, 0); return; } LUZ.PL.intensity = 0; BRILHO.visible = false;
+  const I = T._luz || LUZ.info, alvo = S.g.visible ? S.g.position : null, h = T._h1 ?? T.hora, desde0 = (LUZ.est && LUZ.est.por || 19.8) - 1.2, falta = clamp(1 - (I ? I.luz : 0));
+  // toda fonte do jogo visível e já acesa (hora ≥ desde) tem a SUA luz (o jogo não apaga lampião por estar longe); sem tremor (luz de item é firme)
+  let aceso = null, d0 = 1e9;
+  for (const L of LAMP) { if (h < (L.desde ?? desde0) || !vis(L.obj)) continue; L.obj.updateMatrixWorld(true); _b.setFromObject(L.obj); const p = L.obj.getWorldPosition(new THREE.Vector3()), yc = (_b.min.y + _b.max.y) / 2;
+    if (!L.pl) { L.pl = new THREE.PointLight(L.cor, 0, L.raio, 0); L.pl.userData.fonte = L.item; scene.add(L.pl); }
+    L.pl.position.set(p.x, yc + 1.0, p.z); L.pl.distance = L.raio; L.pl.intensity = Math.PI * Math.min(1, L.forca) * falta;
+    const d = alvo ? Math.hypot(p.x - alvo.x, p.z - alvo.z) : 0; if (d < d0 && d < L.raio) { d0 = d; aceso = { L, p, yc }; } }
+  if (aceso) { const { L, p, yc } = aceso;
+    BRILHO.visible = falta > .05; BRILHO.position.set(p.x, yc, p.z); BRILHO.material.opacity = .85 * falta; BRILHO.scale.setScalar(.8 * ESC);
+    if (alvo) T._fonteD = +d0.toFixed(2);
+    T._fonteLuz = alvo ? Math.min(1, L.forca * Math.max(0, 1 - d0 / L.raio)) * falta : 0; aceso = L; }
+  // outra fonte acesa declarada na tomada (fonte(obj): fogueira, vela...) conta na distância
+  if (alvo) (T._fontes || []).forEach(o => { if (!vis(o)) return; const p = o.getWorldPosition(_v), d = +Math.hypot(p.x - alvo.x, p.z - alvo.z).toFixed(2); if (T._fonteD == null || d < T._fonteD) T._fonteD = d; });
+  luzNoCorpo(aceso ? aceso.cor : COR_ITEM, .75 * (T._fonteLuz || 0));
+  if (alvo && I && I.noite) { const perto = o => { const p = o.getWorldPosition(_v); return Math.hypot(p.x - alvo.x, p.z - alvo.z) <= 3; };
     if (!(aceso && perto(aceso.obj)) && !(T._fontes || []).some(perto)) kit('assunto sem fonte', 'T' + T.T, 'hora', T.hora); } };
+
+// ---------- sombra do jogo: a mancha elíptica sob personagem e bicho (IsoGameCharacter.calculateShadowParams + FBORenderShadows.addShadow) ----------
+// lado 0,45; frente e trás = (maior distância de cabeça e pés à pelve, para a frente / para trás, + 0,35) × 1,35; opacidade 0,66 × luz do ladrilho
+// (some no escuro). Medidas em ladrilhos, na escala do jogo (o corpo já está nela). Desenho macio (o jogo usa a textura de sombra com borda suave).
+const SOMBRA_TEX = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, '#fff'); r.addColorStop(.5, '#d9d9d9'); r.addColorStop(1, '#000'); g.fillStyle = '#000'; g.fillRect(0, 0, 64, 64); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c); })();   // alphaMap lê o verde: cinza opaco (branco = sombra cheia)
+const SOMBRAS = [];
+const manchaNova = () => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#000', alphaMap: SOMBRA_TEX, transparent: true, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.rotation.x = -Math.PI / 2; g.add(m); g.userData.sombraJogo = true;
+  [g, m].forEach(o => { o.userData.semLuz = true; o.userData.luzA = 1; o.raycast = () => { }; }); m.castShadow = false; m.receiveShadow = false; m.renderOrder = 1;
+  prop(g); scene.add(g); g.visible = false; return { g, m }; };
+const _ws = new THREE.Vector3(), _wp = new THREE.Vector3();
+// pontos (Vector3 do mundo) da cabeça e dos pés, pelve p, rumo ry: a elipse do jogo
+const mancha = (k, p, ry, pts, lado, luzT, y = 0) => { const M = SOMBRAS[k] || (SOMBRAS[k] = manchaNova()); const fx = Math.sin(ry), fz = Math.cos(ry); let fr = 0, tr = 0;
+  pts.forEach(q => { const dx = q.x - p.x, dz = q.z - p.z, a = dx * fx + dz * fz; if (a > 0) fr = Math.max(fr, Math.hypot(dx, dz)); else tr = Math.max(tr, Math.hypot(dx, dz)); });
+  const fm = (fr + .35) * 1.35, bm = (tr + .35) * 1.35; M.g.visible = true; M.g.position.set(p.x, y + .025, p.z); M.g.rotation.set(0, ry, 0);
+  M.m.scale.set(lado * 2, fm + bm, 1); M.m.position.set(0, 0, (fm - bm) / 2); M.m.material.opacity = .66 * clamp(luzT); return { lado, frente: +fm.toFixed(2), tras: +bm.toFixed(2), opacidade: +(.66 * clamp(luzT)).toFixed(2) }; };
+const sombraJogo = () => { SOMBRAS.forEach(M => M.g.visible = false); const T = ctxT(), I = T._luz || (LUZ && LUZ.info), lt = clamp((I ? I.luz : 1) + (T._fonteLuz || 0)); let k = 0, r = null;
+  if (S.g.visible) { S.g.updateMatrixWorld(true); const B = S.pz.bones, w = n => B[n].getWorldPosition(new THREE.Vector3()), pe = w('Bip01_Pelvis');
+    r = mancha(k++, pe, S.g.rotation.y, [w('Bip01_Head'), w('Bip01_L_Foot'), w('Bip01_R_Foot')], .45, lt, S.g.position.y); }
+  BICHOS.forEach(b => { if (!BV.has(b.g) || !vis(b.g)) return; const an = b.g.userData.anim; b.g.updateMatrixWorld(true); _b.makeEmpty();
+    if (an && an.order && an.order.length) an.order.forEach(o => _b.expandByPoint(o.getWorldPosition(_ws))); else _b.setFromObject(b.g);
+    const c = _b.getCenter(_wp), ry = b.g.rotation.y, fx = Math.sin(ry), fz = Math.cos(ry), sz = _b.getSize(_ws), lado = Math.max(.45, Math.abs(sz.x * fz) / 2 + Math.abs(sz.z * fx) / 2);
+    const comp = Math.abs(sz.x * fx) + Math.abs(sz.z * fz), pts = [new THREE.Vector3(c.x + fx * comp / 2, 0, c.z + fz * comp / 2), new THREE.Vector3(c.x - fx * comp / 2, 0, c.z - fz * comp / 2)];
+    mancha(k++, new THREE.Vector3(c.x, 0, c.z), ry, pts, Math.min(lado, .45 * 2), lt, b.g.position.y); });
+  T._sombra = r; };
 
 // ---------- som no quadro do evento (contrato: window.__SONS) ----------
 window.__SONS = window.__SONS || {};
@@ -264,7 +335,12 @@ const correcao = (alto) => { const { ps, pts } = pontosTela(), all = ps.concat(p
   if (tx(X0) < XL) sx = XL - tx(X0); else if (tx(X1) > XR) sx = XR - tx(X1);
   if (ps.length) { const cx = tx((Math.min(...ps.map(p => p[0])) + Math.max(...ps.map(p => p[0]))) / 2) + sx; if (cx > 900) sx -= cx - 900; }   // apps à direita
   return { z, sx, sy }; };
-const aplica = ({ z, sx, sy }) => { if (z !== 1) { cam.left *= z; cam.right *= z; cam.top *= z; cam.bottom *= z; cam.updateProjectionMatrix(); }
+// ZOOM MÁXIMO DO JOGO (V2): em cena com desenho do jogo, no máximo 362 px por unidade = vista de h ≥ 6,2 no setCam (altura da vista ≥ 6,2 × 0,86).
+// O kit nunca fecha além disso (nem a câmera da tomada × ESC, nem o soco de entrada, nem a correção do enquadramento); portão ZOOM ALÉM DO JOGO
+export const H_MIN = 6.2;
+const limiteZoom = () => { const vh = (cam.top - cam.bottom) / cam.zoom, min = H_MIN * .86; if (vh >= min - 1e-6) return; const k = min / vh;
+  cam.left *= k; cam.right *= k; cam.top *= k; cam.bottom *= k; cam.updateProjectionMatrix(); };
+const aplica = ({ z, sx, sy }) => { if (z !== 1) { cam.left *= z; cam.right *= z; cam.top *= z; cam.bottom *= z; cam.updateProjectionMatrix(); } limiteZoom();
   const upp = (cam.top - cam.bottom) / cam.zoom / 1920, up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), rt = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
   cam.position.addScaledVector(up, sy * upp).addScaledVector(rt, -sx * upp); cam.updateMatrixWorld(); };
 const ENS = {};   // ensaio por tomada: amostras a cada 5 quadros, suavizadas
@@ -281,7 +357,7 @@ const naCurva = (C, lf) => { let i = 0; while (i + 1 < C.length && C[i + 1].lf <
 // ---------- o runner ----------
 // roda a tomada k no quadro local l sem desenhar nem avisar (medir = true: raiz parada, só mede os pés; false: com a tabela, para achar a âncora)
 function rodaMedida(k, l, c, medir) { const len = LEN(k), f2 = window.__CUTS[k] + l, e0 = ENSAIO, m0 = MEDIR; ENSAIO = true; MEDIR = medir;
-  try { Q = novoQuadro(k, l, f2, len); esconde(); RO.antes?.(f2, k); SHOTS[k](l, f2, len, { ...c, cam: (tx, tz, h, ty = 1.5) => setCam(tx, tz, h, ty, { f: f2 }) }); } finally { ENSAIO = e0; MEDIR = m0; } }
+  try { Q = novoQuadro(k, l, f2, len); esconde(); RO.antes?.(f2, k); SHOTS[k](l, f2, len, { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2 }); limiteZoom(); } }); } finally { ENSAIO = e0; MEDIR = m0; } }
 const LEN = k => { const C = window.__CUTS, E = Math.round(window.__DUR * 30); return (k + 1 < C.length ? C[k + 1] : E) - C[k]; };
 let SHOTS = null, RO = {};
 // mede os pés da tomada k quadro a quadro (raiz parada) e monta o deslocamento do pé de apoio; a anterior primeiro se a entrada é mistura
@@ -302,12 +378,13 @@ function pes(k, c) { const len = LEN(k), key = k + ':' + len; if (PES[key]) retu
   return PES[key] = R; }
 export function rodar(shots, o = {}) { SHOTS = shots; RO = o;
   // abertura (f < __INTRO) não passa pelas tomadas: zera o que o kit acende ou pendura (lampião, clarão, itens de mão, IK), sem herdar o quadro anterior
-  const A = window.EP && window.EP.abertura; if (typeof A === 'function') { const w = (...x) => { if (LUZ) LUZ.PL.intensity = 0; BRILHO.visible = false; esconde(); window.__tomada = null; return A(...x); };
+  const A = window.EP && window.EP.abertura; if (typeof A === 'function') { const w = (...x) => { if (LUZ) LUZ.PL.intensity = 0; LAMP.forEach(L => { if (L.pl) L.pl.intensity = 0; }); BRILHO.visible = false; luzNoCorpo(SEM_COR, 0); esconde(); window.__tomada = null; return A(...x); };
     Object.assign(w, A); window.EP.abertura = w; }
   run(shots.map((fn, k) => (lf, f, len, c) => {
     // a mesma câmera no ensaio e no quadro (punch dos 12 primeiros quadros como o ep3d; sem tremor: o kit não usa shake)
     const roda = (l2) => { const f2 = f - lf + l2; Q = novoQuadro(k, l2, f2, len); window.__tomada = null; esconde(); o.antes?.(f2, k);
-      const c2 = { ...c, cam: (tx, tz, h, ty = 1.5) => setCam(tx, tz, h, ty, { f: f2, punch: 1 - U.easeOut(l2 / 12) }) }; fn(l2, f2, len, c2); };
+      // escala do jogo: a vista encolhe ESC (aproxima 1/ESC): o personagem do jogo fica do tamanho de antes na tela e o mundo de desenho 29% maior
+      const c2 = { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2, punch: 1 - U.easeOut(l2 / 12) }); limiteZoom(); } }; fn(l2, f2, len, c2); };
     if (!PES[k + ':' + len]) pes(k, c);
     if (!ENS[k + ':' + len]) curva(k, len, roda);
     roda(lf);
@@ -317,11 +394,31 @@ export function rodar(shots, o = {}) { SHOTS = shots; RO = o;
     if (tb.length && Math.max(...tb) > TIT_Y + 4 && Math.max(...tb) < 900) { TIT_Y = Math.max(...tb); for (const x in ENS) delete ENS[x]; }
     if (!o.semEnquadra) { const C = naCurva(curva(k, len, roda), lf); if (Q.lf !== lf) roda(lf); aplica(C); const r = correcao(!!DECT(k).camera?.excecao); if (Math.abs(r.sy) > 3 || Math.abs(r.sx) > 3 || r.z > 1.01) aplica(r);
       Q.enquadra = { dy: +C.sy.toFixed(1), dh: +C.z.toFixed(3) }; }
-    luzDoQuadro(); plantas(); o.depois?.(f, k); publica(k);   // depois: o que projeta na tela com a câmera final (seta sobre objeto)
+    ground.visible = false;   // grama de reserva do motor: nunca no quadro (a borda é o mapa ou a neblina do jogo; portão GRAMA DO MOTOR)
+    luzDoQuadro(); sombraJogo(); plantas(); o.depois?.(f, k); publica(k);   // depois: o que projeta na tela com a câmera final (seta sobre objeto)
   }));
 }
-const esconde = () => { for (const k in MAO) MAO[k].g.visible = false; for (const k in CHAO) CHAO[k].visible = false; BICHOS.forEach(b => { if (!BV.has(b.g)) b.g.visible = false; }); BV = new Set(); IKV = null; S.posClip = null; };
+const esconde = () => { SOMBRAS.forEach(M => M.g.visible = false); for (const k in MAO) MAO[k].g.visible = false; for (const k in CHAO) CHAO[k].visible = false; BICHOS.forEach(b => { if (!BV.has(b.g)) b.g.visible = false; }); BV = new Set(); IKV = null; S.posClip = null; };
 const publica = k => { const T = Q, d = DECT(k);
   window.__tomada = { T: k, lf: T.lf, len: T.len, acao: T.acao, clipes: T.clipes, alvo: T.alvo, contato: T.contato, mao_osso: T.mao_osso, maos: T.maos,
     chao_itens: T.chao_itens, quem: [S.g.uuid, ...T.quem], bicho_acao: T.bicho_acao, costas: !!d.costas, gesto: T.gesto, hora: T.hora, sol: T.sol,
-    camera_excecao: d.camera?.excecao || null, enquadra: T.enquadra }; };
+    camera_excecao: d.camera?.excecao || null, enquadra: T.enquadra,
+    escala: escalaDoQuadro(), luz: T._luz ? { noite: T._luz.noite, n: +T._luz.n.toFixed(3), luz: +T._luz.luz.toFixed(3), por: T._luz.por, nascer: T._luz.nascer, fonte_d: T._fonteD } : null, sombra: T._sombra || null }; };
+
+// ---------- escala do jogo no mundo 3D do lugar (V10) ----------
+// mundoDoJogo(raiz, objetos, catalogo): objeto de malha do mapa (catálogo cena.como 'malha') no tamanho LINEAR do jogo (maior lado do
+// tamanho_jogo.json × TAM_K; a curva da Sandbox fica na Sandbox) e bicho na escala 1,5 do jogo (sem o fator do catálogo). A base fica onde estava.
+// Desenho (sprite: piso, parede, cerca, móvel, árvore) não muda: ele É o mundo do jogo. Devolve a lista do que ficou sem tamanho do jogo.
+export function mundoDoJogo(raiz, objetos, catalogo) { const IT = Object.fromEntries((objetos || []).map(o => [o.uid, o.item])), sem = [], r = new THREE.Euler();
+  raiz.children.forEach(g => { const u = g.userData.uid, c = u && catalogo[IT[u]] && catalogo[IT[u]].cena; if (!c) return;
+    if (c.como === 'animal') { g.scale.multiplyScalar(PZ.ESCALA_JOGO / (1.94 * (c.escala || 1))); return; }   // cena.js monta em 1,94 × escala
+    if (c.como !== 'malha') return; const t = tamanho((c.malha || '').toLowerCase()); if (!t) { sem.push(c.malha); return; }
+    r.copy(g.rotation); g.rotation.set(0, 0, 0); g.updateMatrixWorld(true); _b.setFromObject(g); const y0 = _b.min.y, sz = _b.getSize(_v), m = Math.max(sz.x, sz.y, sz.z);
+    g.rotation.copy(r); if (m > .001) g.scale.multiplyScalar(t * TAM_K / m); g.updateMatrixWorld(true); _b.setFromObject(g); g.position.y += y0 - _b.min.y; g.updateMatrixWorld(true); });
+  if (sem.length) console.warn('KIT: info sem tamanho do jogo (fica a escala do catálogo × 1):', [...new Set(sem)].join(', '));
+  return sem; }
+// medida da escala para o portão ESCALA FORA DO JOGO, a cada quadro: altura da malha do corpo do jogo (MaleBody, pose de ligação) × a escala
+// que os ossos recebem no mundo (modelo × corpo) ÷ andar (WALL_H). Jogo: 0,98 × 1,5 = 1,47 ÷ 2,449 = 0,60
+const ALT0 = (() => { const b = S.pz && S.pz.meshes && S.pz.meshes.body; if (!b) return 0; b.geometry.computeBoundingBox(); const bb = b.geometry.boundingBox; return bb.max.y - bb.min.y; })();
+const escalaDoQuadro = () => { if (!ALT0 || !S.g.visible) return null; S.pz.model.updateWorldMatrix(true, false); const k = S.pz.model.getWorldScale(_v).y, alt = ALT0 * k;
+  return { altura: +alt.toFixed(3), andar: +WALL_H.toFixed(3), razao: +(alt / WALL_H).toFixed(3), escala_modelo: +k.toFixed(3), fator: +ESC.toFixed(4) }; };

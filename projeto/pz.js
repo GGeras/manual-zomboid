@@ -75,6 +75,12 @@ function geom(name) { if (GC[name]) return GC[name]; const m = MODELS.mesh[name]
   if (m.si) { g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(m.si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(m.sw, 4)); }
   return GC[name] = g; }
 export const hasMesh = n => !!MODELS.mesh[n];
+// ESCALA DO JOGO (Bruno 21/12, "o mundo cresce ×1,29"): no jogo todo modelo (personagem, bicho, item) passa por Core.ModelScale = 1,5 e o corpo
+// (MaleBody.x) mede 0,98: personagem com 1,47 ladrilho = 0,60 do andar (2,449). O motor monta o personagem pela perna (s ≈ 1,94: 1,90 de altura,
+// 0,78 do andar). fatorJogo() = 1,5 / s: o kit (tomada.js) encolhe personagem, bicho e item por ele e a câmera aproxima 1 / fator (o personagem
+// fica do mesmo tamanho na tela, o mundo de desenho 29% maior em volta). Episódios até o 59 e a Sandbox não usam (fator 1).
+export const ESCALA_JOGO = 1.5;
+export const fatorJogo = (sex = 'M') => ESCALA_JOGO / info(sex).s;
 
 // ---------- esqueleto do jogo + medidas ----------
 const M4 = a => new THREE.Matrix4().fromArray(a);   // DirectX (vetor-linha) -> three (vetor-coluna): mesma lista de números
@@ -366,11 +372,14 @@ export const PERSONAGENS = {
 export const CONTATO = { calcanhar: .10, joelho: .05, nadega: .10 };
 export const ALTURA_ASSENTO = .486;   // Bob_SatChair: pelve a 0,586 com os pés no chão → nádega a 0,486
 const _cv = new THREE.Vector3();
-export function contatoMin(h) { const B = h.pz.bones, Y = n => _cv.setFromMatrixPosition(B[n].matrixWorld).y;
-  return Math.min(Y('Bip01_L_Toe0'), Y('Bip01_R_Toe0'), Y('Bip01_L_Foot') - CONTATO.calcanhar, Y('Bip01_R_Foot') - CONTATO.calcanhar,
-    Y('Bip01_L_Calf') - CONTATO.joelho, Y('Bip01_R_Calf') - CONTATO.joelho, Y('Bip01_Pelvis') - CONTATO.nadega,
-    ...Object.entries((h.clip && AJUSTE_CLIP[h.clip[0]] || {}).contato || {}).map(([n, k]) => Y(n) - k)); }
-export function nadega(h) { return _cv.setFromMatrixPosition(h.pz.bones.Bip01_Pelvis.matrixWorld).y - CONTATO.nadega; }
+// k = escala do corpo no mundo (h.g.scale): as folgas (calcanhar, joelho, nádega) são do corpo, encolhem junto (kit do jogo, 21/12: corpo × fatorJogo());
+// só no kit (window.__JOGO): os episódios publicados seguem com as folgas de sempre
+const folga = h => window.__JOGO ? h.g.scale.y : 1;
+export function contatoMin(h) { const B = h.pz.bones, Y = n => _cv.setFromMatrixPosition(B[n].matrixWorld).y, k = folga(h);
+  return Math.min(Y('Bip01_L_Toe0'), Y('Bip01_R_Toe0'), Y('Bip01_L_Foot') - CONTATO.calcanhar * k, Y('Bip01_R_Foot') - CONTATO.calcanhar * k,
+    Y('Bip01_L_Calf') - CONTATO.joelho * k, Y('Bip01_R_Calf') - CONTATO.joelho * k, Y('Bip01_Pelvis') - CONTATO.nadega * k,
+    ...Object.entries((h.clip && AJUSTE_CLIP[h.clip[0]] || {}).contato || {}).map(([n, c]) => Y(n) - c * k)); }
+export function nadega(h) { return _cv.setFromMatrixPosition(h.pz.bones.Bip01_Pelvis.matrixWorld).y - CONTATO.nadega * folga(h); }
 export function apoiar(h, base = 0) { if (!h.pz || !h.clip) return 0; h.g.position.y = 0; sync(h); const m = contatoMin(h);
   h.g.position.y = base - m; (h.userData ??= {}).apoio = base; return base - m; }
 

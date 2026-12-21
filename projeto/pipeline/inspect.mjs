@@ -49,6 +49,15 @@ if (process.env.PZ_TESTE_INIT) await page.addInitScript({ path: path.resolve(pro
 await page.goto(pathToFileURL(path.resolve(`ep${ep}.html`)).href);
 await page.waitForFunction(() => typeof window.__seek === 'function' && typeof window.__probe === 'function', null, { timeout: 60000 });
 await page.evaluate(async () => { if (window.__ready) await window.__ready; await document.fonts.ready; });
+// fidelidade ao jogo (Bruno 21/12; kit tomada.js, window.__JOGO): grama de reserva do motor no quadro (raios da grade 9 × 14 na faixa do 3D),
+// escala e luz do quadro publicadas pelo kit (__tomada.escala, __tomada.luz)
+await page.evaluate(async () => { const E = await import('./engine.js'), T3 = E.THREE, ray = new T3.Raycaster();
+  const seen = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  window.__jogo = () => { if (!window.__JOGO) return null; E.scene.updateMatrixWorld(true); E.cam.updateMatrixWorld(); let n = 0, g = 0;
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 14; j++) { ray.setFromCamera(new T3.Vector2((i + .5) / 9 * 2 - 1, 1 - (.22 + (j + .5) / 14 * .62) * 2), E.cam); n++;
+      const h = ray.intersectObjects(E.scene.children, true).find(x => seen(x.object) && (x.object.isMesh || x.object.isSprite) && !(x.object.material && x.object.material.visible === false));
+      if (h && h.object.userData.gramaMotor) g++; }
+    const t = window.__tomada || {}; return { grama: g / n, escala: t.escala || null, luz: t.luz || null }; }; });
 let TOM = null; try { TOM = JSON.parse(fs.readFileSync(`ep${ep}.tomadas.json`, 'utf8')); if (!Array.isArray(TOM)) TOM = TOM.tomadas || null; } catch { }
 // portões (20/12): sonda dos portões na página (cena 3D + caixas da tela) — uma passada pela cena por amostra
 await page.evaluate(async () => { const E = await import('./engine.js'), T3 = E.THREE, scene = E.scene, cam = E.cam, S = E.S, cv = document.querySelector('canvas');
@@ -294,6 +303,12 @@ for (const a of acts) { const row = []; for (const d of [-.3, -.13, 0, .1, .23, 
       if (m.clip > .03) add(tl, `LUZ ESTOURADA: ${(m.clip * 100).toFixed(1)}% branco puro — ${tag}`);
       if (m.cy != null && m.cy < 45) add(tl, `PERSONAGEM ESCURO DEMAIS (brilho ${m.cy | 0}, mín 45) — ${tag}`);
       if (m.cy != null && m.cy >= 45 && m.cy < m.mean * .75) add(tl, `PERSONAGEM MAIS ESCURO QUE O FUNDO (${m.cy | 0} × ${m.mean | 0}) — ${tag}`);
+      // fidelidade ao jogo (Bruno 21/12, só episódio do kit): noite do jogo sem fonte perto, escala fora da do jogo, grama do motor no quadro
+      const jg = tl > ABRE ? await page.evaluate(() => window.__jogo ? window.__jogo() : null) : null;
+      if (jg) { if (jg.grama > 0) add(tl, `GRAMA DO MOTOR NO QUADRO (${Math.round(jg.grama * 100)}% dos raios na grama de reserva; a borda é o mapa ou a neblina do jogo) — ${tag}`);
+        const e = jg.escala; if (e && (e.razao < .58 || e.razao > .62)) add(tl, `ESCALA FORA DO JOGO: personagem ${e.altura} m ÷ andar ${e.andar} = ${e.razao} (jogo 0,60; faixa 0,58–0,62) — ${tag}`);
+        const L = jg.luz; if (L && L.noite) { const d = L.fonte_d; if (d == null || d > 3) add(tl, `NOITE SEM FONTE: noite do jogo (pôr do sol ${L.por} h) e nenhuma fonte acesa a ≤ 3 m do personagem${d != null ? ' (mais perto ' + d + ' m)' : ''} — ${tag}`);
+          else if (m.cy != null && m.cy < 45) add(tl, `NOITE SEM FONTE: fonte a ${d} m mas o personagem fica com brilho ${m.cy | 0} (mín 45) — ${tag}`); } }
       // portões (20/12): vazio preto além do mapa, chão liso (R11/R23: EP59 38 s tinha liso 0,20; depois do enfeite, 0) e bicho cortado na borda
       const qd = await page.evaluate(() => window.__quadro ? window.__quadro() : null);
       if (qd && tl > ABRE) { if (qd.vazio > .03) add(tl, `VAZIO PRETO NO QUADRO (${Math.round(qd.vazio * 100)}% dos raios não acertam nada) — ${tag}`);
