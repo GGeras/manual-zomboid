@@ -371,13 +371,7 @@
     ],
     "conta": "margem corta pela metade médio e grande"
    },
-   "derivados": [],
-   "fontes": [
-    {
-     "id": "lampiao_praia",
-     "acesa": true
-    }
-   ]
+   "derivados": []
   },
   {
    "T": 5,
@@ -441,12 +435,6 @@
     {
      "numero": "60",
      "motivo": "robalo de 30 cm × 2 (xp-pesca), a mesma conta da T0"
-    }
-   ],
-   "fontes": [
-    {
-     "id": "lampiao_praia",
-     "acesa": true
     }
    ]
   },
@@ -528,6 +516,10 @@
     {
      "id": "lampiao_camp",
      "acesa": true
+    },
+    {
+     "id": "camping_01_4",
+     "acesa": true
     }
    ]
   },
@@ -603,6 +595,10 @@
    "fontes": [
     {
      "id": "lampiao_camp",
+     "acesa": true
+    },
+    {
+     "id": "camping_01_4",
      "acesa": true
     }
    ]
@@ -686,6 +682,10 @@
    "fontes": [
     {
      "id": "lampiao_camp",
+     "acesa": true
+    },
+    {
+     "id": "camping_01_4",
      "acesa": true
     }
    ]

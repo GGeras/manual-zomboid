@@ -1,0 +1,420 @@
+// luz_portoes.mjs — portões de BRILHO E COR (grupo 5 de canal/portoes.md §7; regras L4, L5, L7, L8, L10–L14, L16, L19, A12, C10, O2, V4, V6
+// de canal/regras-de-cena.md). Arquivo próprio: o inspect.mjs segue com luz geral, vazio e enquadramento.
+// Uso (de projeto/): node pipeline/luz_portoes.mjs NN [até_s]        PZ_CHROME e PZ_GPU como no inspect.mjs
+// Saída: uma linha por achado "ERRO|ACEITO  t s  MENSAGEM — cena N", "N erro(s)" no fim (exit 1 com ERRO); cópia em out/Video NN - Nome/inspecao/luz.txt
+// Como mede (tudo no mesmo quadro, sem mudar o episódio; o __seek seguinte refaz o quadro):
+//   quadro normal (canvas reduzido a 540×960) + passe de IDs (cada malha numa cor, alvo de render sem MSAA) = máscara de personagem, bicho, alvo, pele, chão
+//   sombra: o assunto some da cor mas continua fazendo sombra (A), sem a sombra dele (B), sem a mancha (C); razões no chão sob a pelve
+//   tabela: o mesmo quadro com as fontes apagadas na hora da tomada e ao meio-dia (relógio do kit), razão por canal no chão (linear, alvo float)
+//   pisca: quadro f e f+1 com a câmera e as luzes de f; diferença fora do que se move de propósito
+//   vinheta e clima: print da página (com o DOM) × canvas; com e sem a camada de clima
+//   luz pulou: intensidade de toda luz em todo quadro de cada tomada (sem desenhar)
+// Amostras: 1º (+2), meio e último (−2) quadro de cada tomada (L15). Abertura fixa (EP.OFF) fora.
+// Tabela de luz do jogo: assets/pz/luz_do_jogo.json (pipeline/pz/luz_do_jogo.py, ClimateMain.lua + latitude 38).
+// Exceção só declarada: "aceitos" do epNN.ep.json ([de, até, "começo da mensagem", "motivo"]) -> ACEITO.
+import { createRequire } from 'node:module';
+const { chromium } = (() => { const r = createRequire(import.meta.url); try { return r('playwright'); } catch { return r('playwright-core'); } })();
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+
+const ep = process.argv[2]; if (!ep) { console.error('uso: node pipeline/luz_portoes.mjs NN [até_s]'); process.exit(2); }
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); process.chdir(root);
+const LIMIT = +(process.argv[3] || 0), INICIO = Date.now();
+const man = JSON.parse(fs.readFileSync(`ep${ep}.ep.json`, 'utf8'));
+const cfg = fs.readFileSync(`ep${ep}.cfg.js`, 'utf8');
+const T = JSON.parse(cfg.match(/T: (\[[^\]]*\])/)[1]), END = +((cfg.match(/END: ([\d.]+)/) || [0, 0])[1]);
+let TOM = null; try { const j = JSON.parse(fs.readFileSync(`ep${ep}.tomadas.json`, 'utf8')); TOM = Array.isArray(j) ? j : j.tomadas || null; } catch { }
+// cabeçalho do roteiro: estação, clima e luz (exterior/interior)
+const HDR = {}; try { const f = fs.readdirSync('../roteiros').find(n => new RegExp(`^ep0*${+ep}[-.]`).test(n));
+  const tx = fs.readFileSync('../roteiros/' + f, 'utf8'), m = tx.match(/^---\n([\s\S]*?)\n---/m) || tx.match(/^---\r?\n([\s\S]*?)\r?\n---/m);
+  if (m) m[1].split(/\r?\n/).forEach(l => { const k = l.match(/^([a-zçãõé_]+):\s*(.*)$/i); if (k) HDR[k[1].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')] = k[2]; }); } catch { }
+const EST = (() => { const s = String(HDR.estacao || '').toLowerCase(); if (/invern/.test(s)) return 'inverno'; if (/outon/.test(s)) return 'outono'; if (/primav/.test(s)) return 'primavera'; return 'verao'; })();
+let LUZJ = null; try { LUZJ = JSON.parse(fs.readFileSync('assets/pz/luz_do_jogo.json', 'utf8')); } catch { }
+// sem a tabela gerada: nascer/pôr do jogo (fidelidade §2: ErosionSeason, latitude 38) e nenhuma hora (LUZ FORA DA TABELA/COR FORA DA HORA pulados)
+const SOL = { verao: [5.2, 19.8], outono: [6.5, 18.5], inverno: [7.8, 17.2], primavera: [6.5, 18.5] };
+const TAB = LUZJ && LUZJ.estacoes && LUZJ.estacoes[EST];
+const CFGP = { horas: TAB ? TAB.horas : null, nascer: TAB ? TAB.nascer : SOL[EST][0], por: TAB ? TAB.por : SOL[EST][1], est: EST };
+
+// condição declarada da tomada i (ficha + cabeçalho): clima, interior, fonte apagada de propósito
+const tomDe = i => (TOM || []).find(t => t.T === i) || (TOM || [])[i] || null;
+function condTomada(i) { const t = tomDe(i) || {}, luzT = String(t.luz || ''), luzH = String(HDR.luz || '');
+  const tx = (luzT + ' ' + String(t.clima || '') + ' ' + String(HDR.clima || '')).toLowerCase();
+  const clima = /chuv/.test(tx) ? 'chuva' : /neve|nevasca/.test(tx) ? 'neve' : /neblina|névoa|nevoa/.test(tx) ? 'neblina' : /nublad/.test(tx) ? 'nublado' : null;
+  const interior = /\binterior\b/i.test(luzT) || (!/\bexterior\b/i.test(luzT) && /\binterior\b/i.test(luzH) && !/\bexterior\b/i.test(luzH));
+  const apagada = /apagad/i.test(JSON.stringify(t.objetos || '') + luzT + JSON.stringify(t.apagada || ''));
+  return { clima, interior, apagada }; }
+
+const browser = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: process.env.PZ_GPU ? ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] : ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+const errs = []; page.on('pageerror', e => errs.push(String(e)));
+await page.goto(pathToFileURL(path.resolve(`ep${ep}.html`)).href);
+await page.waitForFunction(() => typeof window.__seek === 'function' && typeof window.__probe === 'function', null, { timeout: 60000 });
+await page.evaluate(async () => { if (window.__ready) await window.__ready; await document.fonts.ready; });
+
+// ---------------------------------------------------------------- sonda na página ----------------------------------------------------------------
+await page.evaluate(async CFG => {
+  const E = await import('./engine.js'), T3 = E.THREE, scene = E.scene, cam = E.cam, S = E.S;
+  const cv = document.getElementById('gl') || document.querySelector('canvas');
+  // o kit só é importado se o episódio já o carregou (mesma instância; importar num episódio sem kit mudaria a cena)
+  const KIT = window.__SONS !== undefined ? await import('./tomada.js').catch(() => null) : null;
+  // o renderer do motor não é exportado: vem pelo onBeforeRender da cena (encadeado com o da luzAutomatica)
+  let R = null; { const prev = scene.onBeforeRender; scene.onBeforeRender = function (r, ...a) { R = r; return prev.call(this, r, ...a); }; }
+  const W2 = 540, H2 = 960, N = W2 * H2;
+  const seen = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  const v1 = new T3.Vector3(), v2 = new T3.Vector3(), bb = new T3.Box3();
+  const tela = p => { v1.copy(p).project(cam); return [(v1.x + 1) / 2 * W2, (1 - v1.y) / 2 * H2, v1.z]; };
+  const raioPx = (p, r) => { const a = tela(p), up = new T3.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), b = tela(v2.copy(p).addScaledVector(up, r)); return Math.max(1.5, Math.hypot(a[0] - b[0], a[1] - b[1])); };
+  const nomes = o => { const u = o.userData || {}; return [u.anim && u.anim.key, u.item, u.tile, u.uid, u.nome, u.maoItem, u.id, o.name].filter(x => typeof x === 'string' && x).join(' '); };
+  const nome = o => { for (let p = o; p && p !== scene; p = p.parent) { const n = nomes(p); if (n) return n.split(' ')[0]; }
+    const mt = Array.isArray(o.material) ? o.material[0] : o.material; return o.type + '(' + ((o.geometry && o.geometry.type) || '') + (mt && mt.type ? ', ' + mt.type : '') + ')'; };
+  const acha = c => { if (c == null) return null; if (c === 'S' || (S && S.g && c === S.g.uuid)) return S.g; return scene.getObjectByProperty('uuid', c) || null; };
+  const desenha = () => { window.__SEMDESENHO = false; E.draw(); };
+  const k2 = document.createElement('canvas'); k2.width = W2; k2.height = H2; const x2 = k2.getContext('2d', { willReadFrequently: true });
+  const lerTela = () => { x2.clearRect(0, 0, W2, H2); x2.drawImage(cv, 0, 0, W2, H2); return x2.getImageData(0, 0, W2, H2).data; };
+  const Y = (d, i) => .2126 * d[i * 4] + .7152 * d[i * 4 + 1] + .0722 * d[i * 4 + 2];
+  const lin = c => { c /= 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); };
+  const lumRel = (d, i) => .2126 * lin(d[i * 4]) + .7152 * lin(d[i * 4 + 1]) + .0722 * lin(d[i * 4 + 2]);
+  const f2 = x => x.toFixed(2).replace('.', ',');
+  const fH = h => Math.floor(h) + ' h ' + String(Math.round((h % 1) * 60)).padStart(2, '0');
+  const hsv = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0;
+    if (d > 1e-6) { if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx ? d / mx : 0, mx]; };
+  const dilata = (M, r) => { const H = new Uint8Array(N), O = new Uint8Array(N);
+    for (let y = 0; y < H2; y++) { let c = 0; const b = y * W2; for (let x = -r; x < W2; x++) { if (x + r < W2 && M[b + x + r]) c++; if (x - r - 1 >= 0 && M[b + x - r - 1]) c--; if (x >= 0) H[b + x] = c > 0 ? 1 : 0; } }
+    for (let x = 0; x < W2; x++) { let c = 0; for (let y = -r; y < H2; y++) { if (y + r < H2 && H[(y + r) * W2 + x]) c++; if (y - r - 1 >= 0 && H[(y - r - 1) * W2 + x]) c--; if (y >= 0) O[y * W2 + x] = c > 0 ? 1 : 0; } }
+    return O; };
+  // ---------- materiais trocados só durante um passe (o alfa do desenho continua recortando: sprite não vira quadrado) ----------
+  const ALFA = '#ifdef USE_MAP\n\tdiffuseColor.a *= texture2D( map, vMapUv ).a;\n#endif';
+  const NADA = new T3.MeshBasicMaterial({ visible: false });
+  // não tapa nada (brilho aditivo, véu, mancha de decalque): fora do passe de IDs
+  const fantasma = m => m.blending === T3.AdditiveBlending || (m.transparent && m.depthWrite === false) || (m.transparent && (m.opacity ?? 1) < .3);
+  const CACHE = new Map();
+  const matDe = (o, om, k, tipo) => { const key = o.uuid + '|' + k + '|' + tipo; let m = CACHE.get(key); if (m) return m;
+    const p = { map: om.map || null, alphaTest: om.alphaTest > 0 ? om.alphaTest : (om.map && om.transparent ? .5 : 0), fog: false };
+    const sem = tipo === 'some' ? { colorWrite: false, depthWrite: false } : {};
+    if (o.isSprite) m = new T3.SpriteMaterial({ ...p, ...sem });
+    else if (tipo === 'branco') m = new T3.MeshLambertMaterial({ ...p, side: om.side, color: 0xffffff });
+    else m = new T3.MeshBasicMaterial({ ...p, ...sem, side: om.side });
+    if (om.map) { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ALFA); }; m.customProgramCacheKey = () => 'lp-alfa'; }
+    CACHE.set(key, m); return m; };
+  const troca = (objs, f) => { const salvo = []; objs.forEach(o => { if (!o.material) return; salvo.push([o, o.material, o.instanceColor]); if (o.isInstancedMesh) o.instanceColor = null;
+    const um = (om, k) => om ? f(o, om, k) : om; o.material = Array.isArray(o.material) ? o.material.map(um) : um(o.material, 0); });
+    return () => salvo.forEach(([o, m, ic]) => { o.material = m; if (o.isInstancedMesh) o.instanceColor = ic; }); };
+  const rtI = new T3.WebGLRenderTarget(W2, H2, { samples: 0 });
+  let rtF = null; try { rtF = new T3.WebGLRenderTarget(W2, H2, { samples: 0, type: T3.FloatType }); } catch { }
+  // render num alvo próprio (sem MSAA, saída linear) e lê de cima para baixo
+  const renderRT = (rt, limpa) => { const bg = scene.background, fg = scene.fog, cc = R.getClearColor(new T3.Color()), ca = R.getClearAlpha(), ant = R.getRenderTarget();
+    if (limpa) { scene.background = null; scene.fog = null; R.setClearColor(0x000000, 0); }
+    try { R.setRenderTarget(rt); R.clear(); R.render(scene, cam); } finally { R.setRenderTarget(ant); scene.background = bg; scene.fog = fg; R.setClearColor(cc, ca); }
+    const b = rt.texture.type === T3.FloatType ? new Float32Array(N * 4) : new Uint8Array(N * 4); R.readRenderTargetPixels(rt, 0, 0, W2, H2, b);
+    const o = new b.constructor(N * 4), L = W2 * 4; for (let y = 0; y < H2; y++) o.set(b.subarray((H2 - 1 - y) * L, (H2 - y) * L), y * L); return o; };
+  const desenhaveis = () => { const L = []; scene.traverse(o => { if ((o.isMesh || o.isSprite || o.isPoints || o.isLine) && o.visible) L.push(o); }); return L; };
+  // passe de IDs: cada malha numa cor exata; fora = o que não entra (vira transparente)
+  function passeId(fora, so) { const objs = desenhaveis(), lista = [null], idDe = new Map(); objs.forEach(o => { idDe.set(o, lista.length); lista.push(o); });
+    const volta = troca(objs, (o, om, k) => { if (so) { if (!so.has(o) || om.visible === false) return NADA; }
+      else if (o.isPoints || o.isLine || om.visible === false || fantasma(om) || (fora && fora.has(o))) return NADA;
+      const id = idDe.get(o); let m;
+      if (o.isLine || o.isPoints) { const key = o.uuid + '|lp|' + k; m = CACHE.get(key); if (!m) { m = o.isLine ? new T3.LineBasicMaterial({ fog: false }) : new T3.PointsMaterial({ size: om.size || 1, sizeAttenuation: om.sizeAttenuation !== false, fog: false }); CACHE.set(key, m); } }
+      else m = matDe(o, om, k, 'id');
+      m.color.setRGB((id & 255) / 255, ((id >> 8) & 255) / 255, ((id >> 16) & 255) / 255, T3.LinearSRGBColorSpace); return m; });
+    const au = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; let b; try { b = renderRT(rtI, true); } finally { R.shadowMap.autoUpdate = au; volta(); }
+    const ids = new Int32Array(N); for (let p = 0; p < N; p++) ids[p] = b[p * 4] | (b[p * 4 + 1] << 8) | (b[p * 4 + 2] << 16);
+    return { ids, lista }; }
+  const marca = (lista, raizes, fora) => { const s = new Set(); raizes.forEach(r => r && r.traverse(m => s.add(m))); (fora || []).forEach(m => s.delete(m));
+    const a = new Uint8Array(lista.length); lista.forEach((x, k) => { if (x && s.has(x)) a[k] = 1; }); return a; };
+  const malhas = r => { const L = []; r.traverse(m => { if (m.isMesh || m.isSprite) L.push(m); }); return L; };
+  // chão: ladrilhos de C.chao (InstancedMesh renderOrder −1), floors/blends, plano sem nome deitado (grama do motor)
+  const CHAO = new Map(); const ehChao = o => { if (!o) return false; if (CHAO.has(o)) return CHAO.get(o); let r = false; const t = (o.userData && o.userData.tile) || '';
+    if ((o.isInstancedMesh && o.renderOrder === -1) || /^(floors|blends)/.test(t)) r = true;
+    else if (o.geometry && o.geometry.type === 'PlaneGeometry' && !t && !(o.userData && o.userData.item)) { bb.setFromObject(o); r = bb.getSize(v1).y < .05 && bb.getSize(v1).x > 3; }
+    CHAO.set(o, r); return r; };
+  // ---------- tabela de luz do jogo ----------
+  const HORAS = CFG.horas;
+  const tab = h => { if (!HORAS) return null; h = ((h % 24) + 24) % 24; let i = 0; while (i < HORAS.length - 2 && HORAS[i + 1][0] <= h) i++;
+    const a = HORAS[i], b = HORAS[i + 1], t = Math.max(0, Math.min(1, (h - a[0]) / ((b[0] - a[0]) || 1))); return a.map((x, k) => x + (b[k] - x) * t); };
+  const LIM_LAMP = CFG.por - 1.2;
+  const condicao = (o, hora) => { const tb = hora != null ? tab(hora) : null, rot = String(o.rotulo || '');
+    const interior = !!o.interior || /interior/.test(rot), clima = o.clima || (/chuva/.test(rot) ? 'chuva' : null);
+    let noite = null, dia = null, escuro = null;
+    if (hora != null) { const amb = tb ? tb[1] : (hora > CFG.nascer && hora < CFG.por ? 1 : .15); noite = amb < .5; dia = amb >= .95 && hora > CFG.nascer + .5 && hora < CFG.por - .3; escuro = amb < .5 || hora >= LIM_LAMP || hora < CFG.nascer; }
+    else if (rot) { noite = /noite/.test(rot); dia = /dia/.test(rot) && !noite; escuro = noite; }
+    return { tb, hora, interior, clima, noite, escuro, diaLimpo: dia == null ? null : dia && !interior && !clima,
+      semSol: noite == null && !interior && !clima ? null : !!noite || interior || ['chuva', 'nublado', 'neblina'].includes(clima), mancha: noite == null ? null : !noite }; };
+  // ---------- luzes e fontes ----------
+  const luzes = () => { const L = []; scene.traverse(o => { if (o.isLight) L.push(o); }); return L; };
+  const ativa = l => seen(l) && l.intensity > 1e-3;
+  const pontuais = () => luzes().filter(l => ativa(l) && (l.isPointLight || l.isSpotLight));
+  const FONTE = /lantern|lampi|lamp|candle|(^|[^a-z])velas?([^a-z]|$)|campfire|fogueira|fire|fogo|torch|tocha|flashlight|lanterna|fireplace|lareira|stove|fog[aã]o|lighting|lamppost|poste|bulb|l[aâ]mpada|abajur|lumin|television|flare|lighter|isqueiro|brasa|forge|forja|kiln|forno|window|janela/i;
+  const FOGO = /campfire|fogueira|candle|(^|[^a-z])velas?([^a-z]|$)|torch|tocha|lantern|lampi/i;
+  // peças do jogo que são fonte pelo apelido (cenarios.js PECAS_JOGO: fogueira = camping_01_4 acesa) — o ladrilho não traz "campfire" no nome
+  const C = await import('./cenarios.js').catch(() => ({})), TILE_FOGO = new Set();
+  Object.entries(C.PECAS_JOGO || {}).forEach(([k, v]) => { if (/fogueira|vela|lampi|lareira|fog[aã]o|tocha/i.test(k) && Array.isArray(v) && Array.isArray(v[1])) v[1].forEach(x => TILE_FOGO.add(Array.isArray(x) ? x[0] : x)); });
+  const nomesF = o => { const n = nomes(o), t = o.userData && o.userData.tile; return TILE_FOGO.has(t) ? n + ' campfire' : n; };
+  const nomeados = rx => { const L = []; scene.traverse(o => { if (o === scene || !seen(o)) return; const n = nomesF(o); if (n && rx.test(n)) L.push(o); }); return L; };
+  const centro = o => { bb.setFromObject(o); return bb.isEmpty() ? o.getWorldPosition(new T3.Vector3()) : bb.getCenter(new T3.Vector3()); };
+  const naTela = c => { const s = tela(c); return s[2] < 1 && s[0] > 0 && s[0] < W2 && s[1] > 0 && s[1] < H2; };
+  const nomeLuz = l => { if (l === E.sun) return 'sol'; if (l === E.hemi) return 'céu (hemisférica)'; if (l.name) return l.name; const p = l.getWorldPosition(new T3.Vector3());
+    let m = null, d0 = 1.5; nomeados(FONTE).forEach(o => { const c = centro(o), d = Math.hypot(c.x - p.x, c.z - p.z); if (d < d0 && perto(p, c, 1.5)) { d0 = d; m = o; } });
+    return l.type + (m ? ' de ' + nome(m) : ' em (' + p.x.toFixed(1) + ', ' + p.y.toFixed(1) + ', ' + p.z.toFixed(1) + ')'); };
+  const perto = (lp, c, r) => Math.hypot(lp.x - c.x, lp.z - c.z) <= r && lp.y - c.y >= -.5 && lp.y - c.y <= 2;
+  const visS = () => !!(S && S.g && seen(S.g) && S.pz && S.pz.bones);
+  const osso = n => S.pz.bones[n] ? S.pz.bones[n].getWorldPosition(new T3.Vector3()) : null;
+  // mancha de sombra (V6): malha chata e escura no chão sob o corpo (ou com nome/userData de mancha/sombra)
+  const manchas = (x, z, gy) => { const L = []; scene.traverse(m => { if (!m.isMesh || m.isSkinnedMesh || m.isInstancedMesh || !seen(m)) return; const u = m.userData || {};
+    if (/^(floors|blends)/.test(u.tile || '')) return; bb.setFromObject(m); const sz = bb.getSize(v1); if (sz.y > .05 || Math.max(sz.x, sz.z) > 3 || Math.max(sz.x, sz.z) < .15) return;
+    if (Math.abs(bb.min.y - gy) > .15 || x < bb.min.x || x > bb.max.x || z < bb.min.z || z > bb.max.z) return; const mt = Array.isArray(m.material) ? m.material[0] : m.material;
+    const escura = mt && mt.transparent && mt.color && (mt.color.r + mt.color.g + mt.color.b) / 3 < .2;
+    if (escura || u.mancha || /sombra|shadow|mancha/i.test(nomes(m))) L.push(m); }); return L; };
+  const sujeitos = () => { const L = []; if (visS()) { const pel = osso('Bip01_Pelvis') || S.g.getWorldPosition(new T3.Vector3()); L.push({ nome: 'personagem', raiz: S.g, eS: true, x: pel.x, z: pel.z, y: S.g.getWorldPosition(v2).y }); }
+    scene.traverse(o => { if (!o.userData.anim || !seen(o) || o === (S && S.g)) return; for (let p = o.parent; p; p = p.parent) if (p.userData && p.userData.anim) return; const an = o.userData.anim; bb.makeEmpty();
+      if (an.order && an.order.length) an.order.forEach(b => bb.expandByPoint(b.getWorldPosition(v1))); else bb.setFromObject(o); if (bb.isEmpty()) return;
+      const c = bb.getCenter(new T3.Vector3()); L.push({ nome: an.key || 'bicho', raiz: o, x: c.x, z: c.z, y: o.getWorldPosition(v2).y }); });
+    (E.Z || []).forEach(z => { if (z.g && seen(z.g)) { const p = z.g.getWorldPosition(new T3.Vector3()); L.push({ nome: 'zumbi', raiz: z.g, x: p.x, z: p.z, y: p.y }); } });
+    return L; };
+  // pixels de chão visível em volta do ponto p (raio r m), com os assuntos fora do passe de IDs
+  const chaoOk = (o, gy) => { if (!o) return false; if (ehChao(o)) return true; bb.setFromObject(o); const s = bb.getSize(v1); return s.y < .12 && Math.abs(bb.max.y - gy) < .12; };
+  const mancha = (I, p, r, gy) => { const s = tela(p); if (s[2] > 1 || s[0] < 3 || s[0] > W2 - 4 || s[1] < 3 || s[1] > H2 - 4) return null; const rp = Math.max(2, raioPx(p, r));
+    const L = []; let n = 0; for (let y = Math.floor(s[1] - rp); y <= s[1] + rp; y++) for (let x = Math.floor(s[0] - rp); x <= s[0] + rp; x++) { if (x < 0 || y < 0 || x >= W2 || y >= H2 || Math.hypot(x - s[0], y - s[1]) > rp) continue; n++;
+      const q = y * W2 + x; if (chaoOk(I.lista[I.ids[q]], gy)) L.push(q); } return n && L.length >= Math.max(4, n * .5) ? L : null; };
+  const media = (d, L) => { let s = 0; L.forEach(q => { s += Y(d, q); }); return s / L.length; };
+  const sunDir = () => (window.SOL_DIR ? window.SOL_DIR.clone() : E.sun.position.clone().sub(E.sun.target.position)).normalize();
+
+  // ================================================== medir: um quadro (já posto pelo __seek do Node) ==================================================
+  async function medir(o) { const out = [], tom = window.__tomada || null, hora = tom && tom.hora != null ? +tom.hora : null;
+    const info = { kit: !!tom, hora: hora != null, tabela: false };
+    if (cv.style.visibility === 'hidden') return { out, info: { ...info, oculto: 1 } };
+    const cd = condicao(o, hora); scene.updateMatrixWorld(true); cam.updateMatrixWorld();
+    desenha(); const C0 = lerTela(); const I = passeId(); let sY = 0; for (let p = 0; p < N; p++) sY += Y(C0, p); const mediaQ = sY / N;
+    const Sv = visS() && naTela(osso('Bip01_Pelvis') || S.g.position);
+    // ---- L10 ASSUNTO ESCURO: bicho da ação e alvo pela máscara (personagem já é o PERSONAGEM MAIS ESCURO QUE O FUNDO do inspect)
+    if (tom) { const al = []; if (tom.bicho_acao) al.push(['bicho da ação', acha(tom.bicho_acao)]); if (tom.alvo && tom.alvo.uuid) al.push(['alvo', acha(tom.alvo.uuid)]);
+      for (const [qual, ob] of al) { if (!ob || !seen(ob) || ob === S.g) continue; const mk = marca(I.lista, [ob]); let n = 0, s = 0; for (let p = 0; p < N; p++) if (mk[I.ids[p]]) { n++; s += Y(C0, p); }
+        if (n >= 150 && s / n < .8 * mediaQ) out.push(`ASSUNTO ESCURO: ${qual} ${nome(ob)} com brilho ${Math.round(s / n)} × quadro ${Math.round(mediaQ)} (mín 0,8 × o quadro)`); } }
+    // ---- L11 PELE ESTOURADA e L12 LUZ POR BAIXO (máscara da malha do corpo: rosto e mãos)
+    if (Sv) { const corpo = S.pz.meshes && S.pz.meshes.body, mc = marca(I.lista, corpo ? [corpo] : []), mS = marca(I.lista, [S.g]);
+      const cab = osso('Bip01_Head'); if (cab) cab.y += .06;
+      const zona = (c, r, mk, fora) => { const L = []; if (!c) return L; const s = tela(c), rp = raioPx(c, r);
+        for (let y = Math.floor(s[1] - rp); y <= s[1] + rp; y++) for (let x = Math.floor(s[0] - rp); x <= s[0] + rp; x++) { if (x < 0 || y < 0 || x >= W2 || y >= H2 || Math.hypot(x - s[0], y - s[1]) > rp) continue;
+          const q = y * W2 + x; if (mk[I.ids[q]] && !(fora && fora.has(q))) L.push(q); } return L; };
+      const rosto = zona(cab, .15, mc), pele = [...rosto, ...zona(osso('Bip01_L_Hand'), .1, mc), ...zona(osso('Bip01_R_Hand'), .1, mc)];
+      if (pele.length >= 25) { const v = pele.map(q => Y(C0, q)).sort((a, b) => a - b), pico = v[Math.floor(v.length * .98)];
+        if (pico > 240) out.push(`PELE ESTOURADA: pico ${Math.round(pico)} na pele do rosto e das mãos (máx 240)`); }
+      const peito = zona(osso('Bip01_Spine2') || osso('Bip01_Spine1'), .17, mS, new Set(rosto)), gy = S.g.getWorldPosition(new T3.Vector3()).y, pc = osso('Bip01_Spine2') || osso('Bip01_Spine1');
+      if (rtF && rosto.length >= 15 && peito.length >= 15 && pc) for (const l of pontuais()) { const p = l.getWorldPosition(new T3.Vector3());
+        if (Math.hypot(p.x - S.g.position.x, p.z - S.g.position.z) >= 1 || p.y >= pc.y) continue;
+        const ls = luzes().map(x => [x, x.intensity]); ls.forEach(([x]) => { if (x !== l) x.intensity = 0; }); const volta = troca(malhas(S.g), (ob, om, k) => matDe(ob, om, k, 'branco'));
+        let F = null; try { F = renderRT(rtF, false); } catch { } finally { volta(); ls.forEach(([x, i]) => { x.intensity = i; }); }
+        if (!F) continue; const ir = L => L.reduce((s, q) => s + .2126 * F[q * 4] + .7152 * F[q * 4 + 1] + .0722 * F[q * 4 + 2], 0) / L.length, a = ir(rosto), b = ir(peito);
+        if (a > b * 1.05 + 1e-3) out.push(`LUZ POR BAIXO: rosto ${f2(a)} × peito ${f2(b)} de luz da fonte a ${f2(p.y - gy)} m do chão e ${f2(Math.hypot(p.x - S.g.position.x, p.z - S.g.position.z))} m dele (rosto ≤ peito)`); } }
+    // ---- L4 / V6 sombras: A (assunto some, sombra fica), B (sem a sombra dele), C (sem a mancha)
+    const SJ = sujeitos().filter(s => naTela(new T3.Vector3(s.x, s.y, s.z))); info.cond = cd.diaLimpo != null || cd.mancha != null || cd.semSol != null;
+    if (SJ.length && (cd.diaLimpo || cd.mancha || cd.semSol)) {
+      const mch = new Set(), fora = new Set(); SJ.forEach(s => { s.mch = manchas(s.x, s.z, s.y); s.mch.forEach(m => mch.add(m)); });
+      SJ.forEach(s => malhas(s.raiz).forEach(m => { if (!mch.has(m)) fora.add(m); })); mch.forEach(m => fora.add(m));
+      const IF = passeId(fora), sd = sunDir(), sl = Math.hypot(sd.x, sd.z) || 1;
+      SJ.forEach(s => { s.pt = mancha(IF, new T3.Vector3(s.x, s.y, s.z), .08, s.y);
+        s.lado = cd.semSol && E.sun.castShadow && ativa(E.sun) ? [.5, 1, 1.5].map(d => mancha(IF, new T3.Vector3(s.x - sd.x / sl * d, s.y, s.z - sd.z / sl * d), .08, s.y)).filter(Boolean) : []; });
+      const usa = SJ.filter(s => s.pt || s.lado.length);
+      if (usa.length) { const corpos = [...fora].filter(m => !mch.has(m)), cs = corpos.map(m => m.castShadow), vs = [...mch].map(m => m.visible);
+        const volta = troca(corpos, (ob, om, k) => matDe(ob, om, k, 'some')); let A, B, C;
+        try { desenha(); A = lerTela(); corpos.forEach(m => { m.castShadow = false; }); desenha(); B = lerTela(); mch.forEach(m => { m.visible = false; }); desenha(); C = lerTela(); }
+        finally { volta(); corpos.forEach((m, k) => { m.castShadow = cs[k]; }); [...mch].forEach((m, k) => { m.visible = vs[k]; }); desenha(); }
+        let rS = null; usa.forEach(s => { if (!s.pt) return; const a = media(A, s.pt), b = media(B, s.pt), c = media(C, s.pt); if (c < 8) return; s.rT = a / c; s.rM = b / c; if (s.eS) rS = s.rT; });
+        if (cd.diaLimpo) usa.forEach(s => { if (s.rT == null) return;
+          if (s.eS && s.rT > .75) out.push(`SOMBRA FRACA: chão sob a pelve do personagem a ${f2(s.rT)} do chão sem sombra (dia limpo: máx 0,75, mancha + sol)`);
+          if (!s.eS && rS != null && Math.abs(s.rT - rS) > .15) out.push(`SOMBRA FRACA: ${s.nome} com sombra ${f2(s.rT)} × personagem ${f2(rS)} no mesmo quadro (± 0,15)`); });
+        if (cd.mancha) usa.forEach(s => { if (s.rM != null && s.rM > .85) out.push(`MANCHA DE SOMBRA AUSENTE: ${s.nome} — chão sob a pelve a ${f2(s.rM)} sem a mancha (mancha elíptica do jogo: dia ≈ 0,5 de escuro; máx 0,85)`); });
+        if (cd.semSol) usa.forEach(s => { let mn = 1; s.lado.forEach(L => { const a = media(A, L), b = media(B, L); if (b >= 8) mn = Math.min(mn, a / b); });
+          if (mn < .9) out.push(`SOMBRA DE SOL FORA DA CONDIÇÃO: ${s.nome} faz sombra de sol (${f2(mn)} do chão, mín 0,9) em ${cd.noite ? 'noite' : cd.interior ? 'interior' : cd.clima}`); }); } }
+    // ---- L14 LUZ SEM FONTE
+    const fc = nomeados(FONTE).map(x => [x, centro(x)]);
+    for (const l of luzes()) { if (!ativa(l)) continue;
+      if (l.isDirectionalLight) { if (l !== E.sun) out.push(`LUZ SEM FONTE: luz direcional a mais (${nomeLuz(l)}); só o sol da hora`); continue; }
+      if (l.isHemisphereLight) { if (l !== E.hemi) out.push('LUZ SEM FONTE: céu (hemisférica) a mais; só o céu da hora'); continue; }
+      if (l.isAmbientLight || l.isLightProbe) continue;
+      const p = l.getWorldPosition(new T3.Vector3()); let dono = false; for (let q = l.parent; q && q !== scene; q = q.parent) if (FONTE.test(nomesF(q))) dono = true;
+      if (!dono && !fc.some(([, c]) => perto(p, c, 1.2))) out.push(`LUZ SEM FONTE: ${l.type} força ${f2(l.intensity)} em (${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}) sem objeto-fonte do jogo a ≤ 1,2 m (na altura, até 2 m acima)`); }
+    // ---- L8 LAMPIÃO DE DIA, L7 FONTE APAGADA, L13 LUZ NA MÃO APAGADA
+    const PL = pontuais(), acesa = (c, r) => PL.some(l => perto(l.getWorldPosition(v2), c, r));
+    nomeados(/lantern|lampi/i).forEach(x => { const c = centro(x); if (!naTela(c) || !acesa(c, 1)) return;
+      if (cd.interior) return;
+      if (hora != null && hora < LIM_LAMP && hora > CFG.nascer) out.push(`LAMPIÃO DE DIA: ${nome(x)} aceso às ${fH(hora)} (acende a partir de ${fH(LIM_LAMP)} no ${CFG.est === 'verao' ? 'verão' : CFG.est})`);
+      else if (hora == null && cd.diaLimpo) out.push(`LAMPIÃO DE DIA: ${nome(x)} aceso em cena de dia (${o.rotulo})`); });
+    if (!o.apagada) nomeados(FOGO).forEach(x => { const c = centro(x); if (!naTela(c)) return; if (/lantern|lampi/i.test(nome(x)) && !(cd.escuro || cd.interior)) return;
+      for (let q = x.parent; q; q = q.parent) if (q === S.g) return;
+      if (!acesa(c, 1.2)) out.push(`FONTE APAGADA: ${nome(x)} sem luz própria a ≤ 1,2 m (fonte do jogo entra acesa e ilumina; apagada só com "apagada: motivo" na ficha)`); });
+    if (tom && tom.maos && (cd.escuro || cd.interior)) ['R', 'L'].forEach(ld => { const it = tom.maos[ld]; if (!it || !/lantern|lamp|flashlight|torch|lanterna|candle|vela|lampi/i.test(it.item || '')) return;
+      const me = acha(it.uuid); if (!me || !seen(me)) return; if (!acesa(centro(me), .3)) out.push(`LUZ NA MÃO APAGADA: ${it.item} na mão ${ld === 'R' ? 'direita' : 'esquerda'} sem luz ativa a ≤ 0,3 m`); });
+    // ---- C10 CONTRALUZ
+    if (Sv && ativa(E.sun) && cd.noite !== true) { const d = sunDir(), el = Math.asin(Math.max(-1, Math.min(1, d.y))) * 180 / Math.PI;
+      if (el < 25 && el > -5) { const fw = cam.getWorldDirection(new T3.Vector3()), fl = Math.hypot(fw.x, fw.z) || 1, sl = Math.hypot(d.x, d.z) || 1;
+        const an = Math.acos(Math.max(-1, Math.min(1, (fw.x * d.x + fw.z * d.z) / fl / sl))) * 180 / Math.PI, fr = S.g.getWorldDirection(new T3.Vector3());
+        const costas = (fr.x * fw.x + fr.z * fw.z) / (Math.hypot(fr.x, fr.z) || 1) / fl > .5;
+        if (an < 45 && costas) out.push(`CONTRALUZ: sol a ${Math.round(el)}° de altura e a ${Math.round(an)}° do rumo da câmera, personagem de costas (sol < 25°: câmera a ≥ 45° do sol)`); } }
+    // ---- A12 CLIMA SEM CHÃO
+    if (o.clima === 'neve') { let n = 0, b = 0; for (let p = 0; p < N; p++) { if (!ehChao(I.lista[I.ids[p]])) continue; n++; const r = C0[p * 4], g = C0[p * 4 + 1], bl = C0[p * 4 + 2], mx = Math.max(r, g, bl);
+        if (Y(C0, p) >= 190 && (mx - Math.min(r, g, bl)) / (mx || 1) < .18) b++; }
+      if (n > 2000 && b / n < .3) out.push(`CLIMA SEM CHÃO: neve com ${Math.round(b / n * 100)}% do chão branco (mín 30%)`); }
+    if (o.clima === 'chuva') { let poca = 0; scene.traverse(m => { if (!m.isMesh || !seen(m)) return; const mt = Array.isArray(m.material) ? null : m.material;
+        if (/po[cç]a|puddle/i.test(nomes(m)) || (mt && mt.isMeshBasicMaterial && mt.transparent && mt.map && m.geometry && m.geometry.type === 'PlaneGeometry')) { bb.setFromObject(m); if (bb.getSize(v1).y < .03 && naTela(bb.getCenter(v2))) poca++; } });
+      if (!poca) out.push('CLIMA SEM CHÃO: chuva sem poça no chão do quadro'); }
+    // ---- V4 LUZ FORA DA TABELA e L14 COR FORA DA HORA: chão sem fonte na hora da tomada ÷ o mesmo chão ao meio-dia (fontes apagadas nos dois)
+    const L = KIT && typeof KIT.luz === 'function' && hora != null ? KIT.luz() : null;
+    if (L && typeof L.hora === 'function' && rtF && HORAS && !cd.interior) {
+      const ls = luzes().filter(l => l.isPointLight || l.isSpotLight).map(l => [l, l.intensity]), ad = [];
+      scene.traverse(x => { const m = x.material; if (x.visible && m && !Array.isArray(m) && m.blending === T3.AdditiveBlending) { ad.push(x); x.visible = false; } });
+      let FH = null, FN = null; try { ls.forEach(([l]) => { l.intensity = 0; }); FH = renderRT(rtF, false); L.hora(12.5); ls.forEach(([l]) => { l.intensity = 0; }); FN = renderRT(rtF, false); } catch { }
+      ad.forEach(x => { x.visible = true; }); ls.forEach(([l, i]) => { l.intensity = i; });
+      await window.__seek(o.t);
+      if (FH && FN) { const rr = [[], [], [], []], cx = (p, dx, dy) => { const x = p % W2 + dx, y = (p / W2 | 0) + dy; return x >= 0 && y >= 0 && x < W2 && y < H2 && ehChao(I.lista[I.ids[y * W2 + x]]); };
+        for (let p = 0; p < N; p += 2) { if (!ehChao(I.lista[I.ids[p]]) || !cx(p, 3, 0) || !cx(p, -3, 0) || !cx(p, 0, 3) || !cx(p, 0, -3)) continue;
+          const h = [FH[p * 4], FH[p * 4 + 1], FH[p * 4 + 2]], n = [FN[p * 4], FN[p * 4 + 1], FN[p * 4 + 2]], yn = .2126 * n[0] + .7152 * n[1] + .0722 * n[2];
+          if (yn < .01 || n.some(c => c < .002)) continue; for (let c = 0; c < 3; c++) rr[c].push(h[c] / n[c]); rr[3].push((.2126 * h[0] + .7152 * h[1] + .0722 * h[2]) / yn); }
+        if (rr[3].length >= 400) { info.tabela = true; const med = a => { a.sort((x, y) => x - y); return a[a.length >> 1]; }, tela = x => Math.pow(Math.max(0, x), 1 / 2.2);
+          const [rR, rG, rB, rY] = rr.map(med).map(tela), tN = tab(12.5), tb = cd.tb, amb = tb[1];
+          const Lc = [rR * tN[2], rG * tN[3], rB * tN[4]], mx = Math.max(...Lc) || 1, n = Lc.map(c => c / mx), [hm, sm] = hsv(...Lc), [ht, st] = hsv(tb[2], tb[3], tb[4]);
+          const lu = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2], LD = lu(tN.slice(2, 5)), lt = lu(tb.slice(2, 5)), Ee = amb * lt * ((1 - tb[5]) + tb[5] * LD / Math.max(.05, lt)) / (tN[1] * LD);
+          if (amb <= .2) { if (rY < .12 || rY > .25) out.push(`LUZ FORA DA TABELA: chão sem fonte a ${f2(rY)} do meio-dia às ${fH(hora)} (noite do jogo 0,12–0,25)`);
+            if (Math.abs(n[0] - n[2]) > .2) out.push(`LUZ FORA DA TABELA: noite com cor (R ${f2(n[0])} × B ${f2(n[2])}; jogo: cinza neutro, |R−B| ≤ 0,05 na cor 0,25)`); }
+          else { const lo = Ee * .8 - .03, hi = Ee * 1.25 + .03; if (rY < lo || rY > hi) out.push(`LUZ FORA DA TABELA: chão sem fonte a ${f2(rY)} do meio-dia às ${fH(hora)} (tabela do jogo ${f2(Ee)}; faixa ${f2(Math.max(0, lo))}–${f2(hi)})`); }
+          if (hora >= CFG.nascer - .5 && hora <= CFG.nascer + 1.5 && n[2] < n[0]) out.push(`LUZ FORA DA TABELA: amanhecer sem o azul do jogo (B ${f2(n[2])} < R ${f2(n[0])}; amanhecer B ≥ R)`);
+          if (hora >= CFG.por - 1.5 && hora <= CFG.por + .5 && n[0] < 1.6 * n[2]) out.push(`LUZ FORA DA TABELA: entardecer sem o laranja do jogo (R ${f2(n[0])} < 1,6 × B ${f2(n[2])})`);
+          const dh = Math.min(Math.abs(hm - ht), 360 - Math.abs(hm - ht));
+          if (st >= .15 && sm >= .05 && dh > 25) out.push(`COR FORA DA HORA: matiz da luz ${Math.round(hm)}° × ${Math.round(ht)}° da tabela às ${fH(hora)} (Δ ${Math.round(dh)}°, máx 25°)`);
+          else if (st >= .3 && sm < .08) out.push(`COR FORA DA HORA: luz sem a cor da hora (saturação ${f2(sm)} × ${f2(st)} da tabela às ${fH(hora)})`);
+          else if (st < .1 && sm > .3 && amb > .2) out.push(`COR FORA DA HORA: tinta de cor na luz (saturação ${f2(sm)}, matiz ${Math.round(hm)}°) onde a tabela é neutra às ${fH(hora)}`); } } }
+    return { out, info }; }
+
+  // ================================================== pisca: f × f+1 com câmera e luzes de f ==================================================
+  const instante = () => ({ L: luzes().map(l => ({ l, i: l.intensity, c: l.color.clone(), g: l.groundColor ? l.groundColor.clone() : null, p: l.position.clone(), t: l.target ? l.target.position.clone() : null, v: l.visible })),
+    cp: cam.position.clone(), cq: cam.quaternion.clone(), f: [cam.left, cam.right, cam.top, cam.bottom, cam.zoom] });
+  const repoe = s => { s.L.forEach(x => { x.l.intensity = x.i; x.l.color.copy(x.c); if (x.g) x.l.groundColor.copy(x.g); x.l.position.copy(x.p); if (x.t) { x.l.target.position.copy(x.t); x.l.target.updateMatrixWorld(); } x.l.visible = x.v; x.l.updateMatrixWorld(); });
+    cam.position.copy(s.cp); cam.quaternion.copy(s.cq); [cam.left, cam.right, cam.top, cam.bottom, cam.zoom] = s.f; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); };
+  const estado = () => { const m = new Map(); scene.traverse(o => { if (!(o.isMesh || o.isSprite || o.isLine || o.isPoints)) return; const mt = o.material, ga = o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+    m.set(o, { v: seen(o), e: o.matrixWorld.elements.slice(), im: o.isInstancedMesh ? o.instanceMatrix.version : 0, gv: ga ? ga.version : 0, mat: Array.isArray(mt) ? mt.map(x => x && x.uuid).join() : mt && mt.uuid, op: Array.isArray(mt) ? 1 : mt && mt.opacity }); }); return m; };
+  // vento, água e fogo mexem de propósito (O2: vento só em planta e árvore)
+  const VENTO = /water|agua|água|lago|river|(^|_)rio|fire|fogo|flame|chama|smoke|fuma|tree|[aá]rvore|vegetation|bush|tuft|grass|plant|e_newgrass|d_plants|f_bushes|f_trees|^e_|blends_natural_02|campfire|fogueira/i;
+  async function pisca(o) { const out = []; if (cv.style.visibility === 'hidden') return out;
+    // o que se mexe de propósito (e a sombra dele) não conta: sem sombra própria nos dois quadros e fora da máscara
+    scene.updateMatrixWorld(true); const s0 = instante(), e0 = estado();
+    await window.__seek(o.t + 1 / 30); if (cv.style.visibility === 'hidden') return out;
+    repoe(s0); scene.updateMatrixWorld(true); const e1 = estado();
+    const vivo = x => { for (let p = x; p; p = p.parent) { if (p.isBone || (p.userData && (p.userData.anim || p.userData.kitChao || p.userData.maoItem)) || p === S.g || (E.Z || []).some(z => z.g === p)) return true; } return false; };
+    const anda = new Set(), muda = new Set();
+    e1.forEach((b, ob) => { const a = e0.get(ob); if (!a) { if (b.v) muda.add(ob); return; } if (a.v !== b.v) { muda.add(ob); return; }
+      if (ob.isSkinnedMesh || vivo(ob) || a.im !== b.im || a.gv !== b.gv || a.mat !== b.mat || a.op !== b.op || a.e.some((x, k) => Math.abs(x - b.e[k]) > 1e-5)) anda.add(ob); });
+    e0.forEach((a, ob) => { if (!e1.has(ob) && a.v) muda.add(ob); });
+    [...muda].forEach(ob => { if (vivo(ob)) { muda.delete(ob); anda.add(ob); } });
+    const cs = [...anda].filter(x => x.castShadow); cs.forEach(x => { x.castShadow = false; });
+    let A, B, I0, I1; const mv = new Uint8Array(N);
+    try { desenha(); B = lerTela(); I1 = passeId(); const soB = new Set([...anda].filter(x => seen(x))); if (soB.size) { const M = passeId(null, soB); for (let p = 0; p < N; p++) if (M.ids[p]) mv[p] = 1; }
+      await window.__seek(o.t); repoe(s0); scene.updateMatrixWorld(true); cs.forEach(x => { x.castShadow = false; });
+      desenha(); A = lerTela(); I0 = passeId(); const soA = new Set([...anda].filter(x => seen(x))); if (soA.size) { const M = passeId(null, soA); for (let p = 0; p < N; p++) if (M.ids[p]) mv[p] = 1; } }
+    finally { cs.forEach(x => { x.castShadow = true; }); desenha(); }
+    const fl = (Ix, set) => { const f = new Uint8Array(Ix.lista.length); Ix.lista.forEach((x, k) => { if (x && set.has(x)) f[k] = 1; }); return f; };
+    const a0 = fl(I0, anda), a1 = fl(I1, anda); for (let p = 0; p < N; p++) if (a0[I0.ids[p]] || a1[I1.ids[p]]) mv[p] = 1;
+    const mvD = dilata(mv, 2);
+    const mu = new Uint8Array(N); let nE = 0, nM = 0;
+    for (let p = 0; p < N; p++) { if (mvD[p]) continue; nE++; const i = p * 4, d = Math.max(Math.abs(A[i] - B[i]), Math.abs(A[i + 1] - B[i + 1]), Math.abs(A[i + 2] - B[i + 2])); if (d > 2) { mu[p] = 1; nM++; } }
+    if (nE && nM / nE > .25) return out;
+    const cont = new Map(), cxy = new Map(), C6 = 6;
+    for (let cy = 0; cy < H2; cy += C6) for (let cx = 0; cx < W2; cx += C6) { let c = 0; for (let y = cy; y < cy + C6 && y < H2; y++) for (let x = cx; x < cx + C6 && x < W2; x++) c += mu[y * W2 + x]; if (c < 15) continue;
+      for (let y = cy; y < cy + C6 && y < H2; y++) for (let x = cx; x < cx + C6 && x < W2; x++) { const p = y * W2 + x; if (!mu[p]) continue; const oa = I0.lista[I0.ids[p]], ob = I1.lista[I1.ids[p]];
+        const k = muda.has(ob) ? ob : muda.has(oa) ? oa : (oa || ob || 'fundo'); cont.set(k, (cont.get(k) || 0) + 1); const q = cxy.get(k) || [0, 0]; q[0] += x; q[1] += y; cxy.set(k, q); } }
+    const onde = k => { const q = cxy.get(k), n = cont.get(k); return q && n ? ` em (${Math.round(q[0] / n * 2)}, ${Math.round(q[1] / n * 2)}) px` : ''; };
+    cont.forEach((n, x) => { if (n < 20) return; if (x === 'fundo') { out.push(`PISCA: fundo do quadro mudou ${n} px parado${onde(x)} de um quadro para o outro (máx 2/255)`); return; }
+      const nm = nome(x); if (!muda.has(x) && VENTO.test(nomesF(x) + ' ' + nm)) return;
+      out.push(muda.has(x) ? `PISCA: ${nm} ${e0.get(x) && e0.get(x).v ? 'sumiu' : 'apareceu'} de um quadro para o outro, sem corte` : `PISCA: ${nm} mudou ${n} px parado${onde(x)} de um quadro para o outro (máx 2/255)`); });
+    muda.forEach(x => { if (cont.has(x)) return; let n = 0; for (let p = 0; p < N; p++) if (I0.lista[I0.ids[p]] === x || I1.lista[I1.ids[p]] === x) n++;
+      if (n >= 20) out.push(`PISCA: ${nome(x)} ${e0.get(x) && e0.get(x).v ? 'sumiu' : 'apareceu'} de um quadro para o outro, sem corte`); });
+    return [...new Set(out)]; }
+
+  // ================================================== luz pulou: intensidades por quadro (sem desenhar) ==================================================
+  async function pulos(f0, f1) { const out = []; let ant = null; const s0 = window.__SEMDESENHO; window.__SEMDESENHO = true;
+    try { for (let f = f0; f < f1; f++) { await window.__seek(f / 30); const cur = new Map(); luzes().forEach(l => cur.set(l, seen(l) ? l.intensity : 0));
+        if (ant) cur.forEach((i1, l) => { const i0 = ant.get(l) ?? 0, mx = Math.max(i0, i1); if (mx > .15 && Math.abs(i1 - i0) > .5 * mx) out.push({ f, nome: nomeLuz(l), i0: +i0.toFixed(2), i1: +i1.toFixed(2) }); });
+        ant = cur; } } finally { window.__SEMDESENHO = s0; }
+    return out; }
+
+  // ================================================== vinheta e clima (print da página) ==================================================
+  let CL = null;
+  // #shade = fundo escuro do título (ep-core, todo episódio): interface, não clima nem vinheta da cena; sai do print e volta no comClima/depoisFoto
+  const SHADE = document.getElementById('shade');
+  function antesFoto() { desenha(); const c = { dom: [], d3: [], filtro: cv.style.filter || '', shade: SHADE ? SHADE.style.visibility : null }; if (SHADE) SHADE.style.visibility = 'hidden';
+    if (cv.parentNode) [...cv.parentNode.children].forEach(e => { if (e === cv || e.id === 'vig') return; const b = e.getBoundingClientRect(), cs = getComputedStyle(e);
+      if (e === SHADE || b.width < 1000 || b.height < 1500 || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .02 || (e.innerText || '').trim()) return;
+      if (cs.backgroundImage === 'none' && !e.querySelector('canvas') && /rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor)) return; c.dom.push(e); });
+    scene.traverse(o => { if (!seen(o)) return; if (o.isPoints && o.geometry && o.geometry.attributes.position && o.geometry.attributes.position.count >= 100) c.d3.push(o);
+      else if ((o.isMesh || o.isLine) && /chuva|rain|neve|snow|neblina|n[eé]voa|fog/i.test(nomes(o))) c.d3.push(o); });
+    CL = c; return { clima: !!(c.dom.length || c.d3.length || c.filtro), cena: cv.style.visibility !== 'hidden' }; }
+  function semClima() { CL.dom.forEach(e => { e.__lpv = e.style.visibility; e.style.visibility = 'hidden'; }); CL.d3.forEach(o => { o.__lpv = o.visible; o.visible = false; }); cv.style.filter = ''; desenha(); }
+  function comClima() { CL.dom.forEach(e => { e.style.visibility = e.__lpv || ''; }); CL.d3.forEach(o => { o.visible = o.__lpv; }); cv.style.filter = CL.filtro; desenha(); }
+  const deco = async b64 => { const im = new Image(); im.src = 'data:image/jpeg;base64,' + b64; await im.decode(); x2.clearRect(0, 0, W2, H2); x2.drawImage(im, 0, 0, W2, H2); return x2.getImageData(0, 0, W2, H2).data; };
+  async function depoisFoto(o) { const out = []; if (SHADE && CL) SHADE.style.visibility = CL.shade || ''; const P1 = await deco(o.f1), C0 = lerTela();
+    // VINHETA (L14): canto ≥ 0,8 × centro, medido como página ÷ canvas (o que o DOM escurece por cima do 3D)
+    const PAT = { 'superior esquerdo': [0, 0, 54, 58], 'superior direito': [486, 0, 540, 58], 'inferior esquerdo': [0, 902, 54, 960], 'inferior direito': [486, 902, 540, 960], centro: [216, 432, 324, 528] };
+    const tapa = []; document.querySelectorAll('body *').forEach(e => { if (e === cv || e.contains(cv)) return; const b = e.getBoundingClientRect(); if (b.width < 2 || b.height < 2 || (b.width > 1000 && b.height > 1500)) return;
+      const r = [b.left / 2, b.top / 2, b.right / 2, b.bottom / 2]; if (!Object.values(PAT).some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) return;
+      let op = 1; for (let p = e; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden') return; op *= +cs.opacity; } if (op < .05) return; tapa.push(r); });
+    const razao = q => { if (tapa.some(r => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) return null; let a = 0, b = 0, n = 0;
+      for (let y = q[1]; y < q[3]; y++) for (let x = q[0]; x < q[2]; x++) { const p = y * W2 + x; a += Y(P1, p); b += Y(C0, p); n++; } return b / n < 8 ? null : a / b; };
+    if (o.cena) { const cen = razao(PAT.centro) ?? 1, ruins = Object.entries(PAT).filter(([k]) => k !== 'centro').map(([k, q]) => [k, razao(q)]).filter(([, r]) => r != null && r < .8 * cen);
+      if (ruins.length) out.push(`VINHETA: canto ${ruins.map(([k, r]) => k + ' ' + f2(r / cen)).join(', ')} × centro (canto ≥ 0,8 × centro; sem vinheta nem degradê CSS nas dicas)`); }
+    // CLIMA NA FRENTE (L19): véu sobre a máscara do personagem e contraste com o fundo imediato
+    if (o.f2 && visS()) { const P2 = await deco(o.f2), I = passeId(), ms = marca(I.lista, [S.g]), M = new Uint8Array(N); let n = 0, d = 0, s2 = 0;
+      for (let p = 0; p < N; p++) if (ms[I.ids[p]]) { M[p] = 1; n++; d += Math.abs(Y(P1, p) - Y(P2, p)); s2 += Y(P2, p); }
+      if (n >= 150) { const veu = d / Math.max(s2, n * 10); if (veu > .2) out.push(`CLIMA NA FRENTE: véu de ${Math.round(veu * 100)}% sobre o personagem (máx 20%)`);
+        const D = dilata(M, 12); let lc = 0, lr = 0, nr = 0; for (let p = 0; p < N; p++) { if (M[p]) lc += lumRel(P1, p); else if (D[p]) { lr += lumRel(P1, p); nr++; } }
+        if (nr > 100) { lc /= n; lr /= nr; const c = (Math.max(lc, lr) + .05) / (Math.min(lc, lr) + .05); if (c < 1.4) out.push(`CLIMA NA FRENTE: contraste personagem × fundo ${f2(c)}:1 (mín 1,4:1)`); } } }
+    return out; }
+  const pintada = () => !!(window.EP && window.EP.semSombraPng);
+  window.__LP = { medir, pisca, pulos, antesFoto, semClima, comClima, depoisFoto, pintada, rotulos: () => (window.EP && window.EP.luz) || {} };
+  desenha();
+}, CFGP);
+
+// ---------------------------------------------------------------- laço no Node ----------------------------------------------------------------
+const dur = LIMIT || await page.evaluate(() => window.__DUR || 40);
+const OFF = await page.evaluate(() => (window.EP && window.EP.OFF) ?? 0.3), ABRE = await page.evaluate(() => (window.EP && +window.EP.OFF) || 0);
+const ROT = await page.evaluate(() => window.__LP.rotulos());
+const Ci = j => j < T.length ? Math.round((T[j] + OFF) * 30) - 3 : Math.round(((END || dur - OFF) + OFF) * 30);
+const achados = [], add = (t, i, m) => achados.push({ t, i, m }), INFO = [], VIS = { kit: 0, hora: 0, tabela: 0, cond: 0, amostras: 0 };
+if (await page.evaluate(() => window.__LP.pintada())) add(0, -1, 'SOMBRA PINTADA APAGADA: EP.semSombraPng ligado no cfg (a sombra do PNG do sprite nunca é apagada)');
+const DURF = Math.round(dur * 30);
+for (let i = 0; i < T.length; i++) { const a = Ci(i) + 2, z = Math.min(Ci(i + 1), DURF) - 2; if (z <= a) continue;
+  const cd = { ...condTomada(i), rotulo: ROT[i] || ROT.padrao || '' };
+  for (const [f, meio] of [[a, false], [Math.round((a + z) / 2), true], [z, false]]) { const t = f / 30; if (t <= ABRE + .05 || t >= dur - .05) continue;
+    await page.evaluate(t => window.__seek(t), t);
+    let r; try { r = await page.evaluate(o => window.__LP.medir(o), { ...cd, t }); } catch (e) { add(t, i, 'PORTÃO NÃO RODOU (luz_portoes medir): ' + String(e).slice(0, 140)); continue; }
+    VIS.amostras++; if (r.info.kit) VIS.kit++; if (r.info.hora) VIS.hora++; if (r.info.tabela) VIS.tabela++; if (r.info.cond) VIS.cond++; r.out.forEach(m => add(t, i, m));
+    await page.evaluate(t => window.__seek(t), t);
+    try { (await page.evaluate(o => window.__LP.pisca(o), { t })).forEach(m => add(t, i, m)); } catch (e) { add(t, i, 'PORTÃO NÃO RODOU (luz_portoes pisca): ' + String(e).slice(0, 140)); }
+    if (meio) { await page.evaluate(t => window.__seek(t), t);
+      try { const pr = await page.evaluate(() => window.__LP.antesFoto()); const f1 = (await page.screenshot({ type: 'jpeg', quality: 92 })).toString('base64'); let f2 = null;
+        if (pr.clima) { await page.evaluate(() => window.__LP.semClima()); f2 = (await page.screenshot({ type: 'jpeg', quality: 92 })).toString('base64'); await page.evaluate(() => window.__LP.comClima()); }
+        (await page.evaluate(o => window.__LP.depoisFoto(o), { f1, f2, cena: pr.cena })).forEach(m => add(t, i, m)); } catch (e) { add(t, i, 'PORTÃO NÃO RODOU (luz_portoes foto): ' + String(e).slice(0, 140)); } } }
+  // L16 LUZ PULOU: todo quadro da tomada (o 1º quadro é corte e não compara com a anterior)
+  const f0 = Math.max(Ci(i), Math.ceil(ABRE * 30) + 1), f1 = Math.min(Ci(i + 1), DURF);
+  if (f1 - f0 > 1) { try { (await page.evaluate(([a, b]) => window.__LP.pulos(a, b), [f0, f1])).forEach(p => add(p.f / 30, i, `LUZ PULOU: ${p.nome} ${String(p.i0).replace('.', ',')} → ${String(p.i1).replace('.', ',')} em 1 quadro (salto > 50%; acende/apaga só em rampa de 3–10 quadros)`)); }
+    catch (e) { add(f0 / 30, i, 'PORTÃO NÃO RODOU (luz_portoes pulos): ' + String(e).slice(0, 140)); } }
+}
+[...new Set(errs)].forEach(e => add(0, -1, 'ERRO NA PÁGINA: ' + e.slice(0, 200)));
+await browser.close();
+if (!VIS.kit) INFO.push('INFO: sem window.__tomada (episódio sem o kit): ASSUNTO ESCURO, LUZ NA MÃO APAGADA, LUZ FORA DA TABELA, COR FORA DA HORA pulados; LAMPIÃO DE DIA e sombras pela etiqueta EP.luz da cena');
+else if (!VIS.hora) INFO.push('INFO: o kit não publicou hora (hora() não chamada): LUZ FORA DA TABELA, COR FORA DA HORA pulados');
+if (!VIS.cond) INFO.push('INFO: sem hora do kit nem etiqueta EP.luz nas cenas: SOMBRA FRACA, MANCHA DE SOMBRA AUSENTE, SOMBRA DE SOL FORA DA CONDIÇÃO e LAMPIÃO DE DIA pulados');
+if (!TAB) INFO.push('INFO: sem assets/pz/luz_do_jogo.json (python pipeline/pz/luz_do_jogo.py): LUZ FORA DA TABELA e COR FORA DA HORA pulados');
+else if (VIS.hora && !VIS.tabela) INFO.push('INFO: tabela de luz não medida (relógio do kit sem luz().hora, cena interior ou chão < 400 px)');
+INFO.push(`INFO: estação ${EST}; ${VIS.amostras} amostra(s) (1º, meio e último quadro de cada tomada); LUZ PULOU em todo quadro`);
+
+// junta a mesma mensagem (sem os números) na mesma cena
+const ACEITOS = man.aceitos || [], grupos = new Map();
+for (const a of achados) { const k = a.i + '|' + a.m.replace(/[\d]+([.,]\d+)?/g, '#'); const g = grupos.get(k); if (g) { g.t1 = Math.max(g.t1, a.t); g.n++; } else grupos.set(k, { ...a, t0: a.t, t1: a.t, n: 1 }); }
+const L = [...grupos.values()].sort((a, b) => a.t0 - b.t0).map(g => { const ac = ACEITOS.find(([a, b, ini]) => (a == null || g.t0 >= a - .05) && (b == null || g.t1 <= b + .05) && g.m.startsWith(ini));
+  const nivel = ac ? 'ACEITO' : /^PORTÃO NÃO RODOU/.test(g.m) ? 'AVISO' : 'ERRO', fmt = s => s.toFixed(2) + 's';
+  return { nivel, txt: `${nivel.padEnd(6)} ${fmt(g.t0)}${g.t1 > g.t0 ? ' a ' + fmt(g.t1) : ''}  ${g.m}${g.n > 1 ? ' (' + g.n + ' amostras)' : ''}${g.i >= 0 ? ' — cena ' + g.i : ''}${ac ? '  [aceito: ' + ac[3] + ']' : ''}` }; });
+const nE = L.filter(x => x.nivel === 'ERRO').length;
+const txt = `LUZ E COR — episódio ${ep} (${man.nome})\n` + INFO.join('\n') + '\n\n' + (L.map(x => x.txt).join('\n') || 'Nenhum problema de brilho e cor.') + `\n${nE} erro(s)\n`;
+try { const od = `out/Video ${ep} - ${man.nome}/inspecao`; fs.mkdirSync(od, { recursive: true }); fs.writeFileSync(`${od}/luz.txt`, txt); } catch { }
+process.stdout.write(txt);
+console.log(`luz_portoes: ${((Date.now() - INICIO) / 1000).toFixed(0)} s`);
+process.exit(nE ? 1 : 0);
