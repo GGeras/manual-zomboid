@@ -130,14 +130,32 @@ if (await page.evaluate(() => [...document.querySelectorAll('div')].some(d => d.
   for (let f = Math.ceil((info.intro + 30) / 6) * 6; f <= nQ; f += 6) {
     const r = await page.evaluate(f => { window.__seek(f / 30); const E = window.__telaE, T3 = E.THREE, S = E.S, cam = E.cam, GL = document.getElementById('gl');
       const setas = [...document.querySelectorAll('div')].filter(d => d.textContent === '▼' && d.style.display !== 'none' && +(getComputedStyle(d).opacity) > .5);
-      if (!setas.length || !S || !S.g || !S.g.visible || !S.pz || !S.pz.bones || !S.pz.bones.Bip01_Head || !GL) return null;
-      for (let p = S.g; p; p = p.parent) if (!p.visible) return null;
-      cam.updateMatrixWorld(); S.g.updateMatrixWorld(true); const c = S.pz.bones.Bip01_Head.getWorldPosition(new T3.Vector3()), up = new T3.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), rt = new T3.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
-      const sc = p => { const v = p.clone().project(cam); return [GL.offsetLeft + (v.x + 1) / 2 * GL.clientWidth, GL.offsetTop + (1 - v.y) / 2 * GL.clientHeight]; };
-      const pts = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => sc(c.clone().addScaledVector(rt, .13 * a).addScaledVector(up, .13 * b))), H = [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))];
+      if (!setas.length || !GL) return null; cam.updateMatrixWorld();
+      // cabeça (SETA NO ROSTO) só com o personagem à vista; a SETA FORA DO ALVO vale sempre
+      let comS = !!(S && S.g && S.g.visible && S.pz && S.pz.bones && S.pz.bones.Bip01_Head); for (let p = comS ? S.g : null; p; p = p.parent) if (!p.visible) comS = false;
+      let H = [-1e4, -1e4, -1e4, -1e4];
+      if (comS) { S.g.updateMatrixWorld(true); const c = S.pz.bones.Bip01_Head.getWorldPosition(new T3.Vector3()), up = new T3.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), rt = new T3.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
+        const sc = p => { const v = p.clone().project(cam); return [GL.offsetLeft + (v.x + 1) / 2 * GL.clientWidth, GL.offsetTop + (1 - v.y) / 2 * GL.clientHeight]; };
+        const pts = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => sc(c.clone().addScaledVector(rt, .13 * a).addScaledVector(up, .13 * b))); H = [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))]; }
+      // SETA FORA DO ALVO (21/12, EP60 T4 36,4 s: ▼ vermelho na água vazia, a boia já recolhida): raios da câmera na faixa logo abaixo da ponta
+      // (± 18 px, até 60 px) têm de acertar um objeto (item, móvel, bicho, personagem, peça do mapa que não é chão); só chão, água, capim ou nada = fora
+      const ray = new T3.Raycaster(), ndc = new T3.Vector2(), NAT = /tuft|grass|dandelion|nettle|clover|flower|weed|leaves|leaf|^e_|f_bushes|vegetation|blends_natural/i;
+      const vis = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+      const nm = o => { for (let p = o; p && p !== E.scene; p = p.parent) { const u = p.userData || {}; if (S && p === S.g) return 'personagem'; const n = u.item || u.maoItem || u.tile || (u.anim && u.anim.key) || u.uid; if (n) return n; } return o.name || o.type; };
+      const chao = o => { const t = (o.userData && o.userData.tile) || ''; if ((o.isInstancedMesh && o.renderOrder === -1) || /^(floors|blends)/.test(t) || (o.userData && o.userData.__chao)) return true;
+        if (o.geometry && o.geometry.type === 'PlaneGeometry' && !t && !(o.userData && o.userData.item)) { const b = new T3.Box3().setFromObject(o), z = b.getSize(new T3.Vector3()); return z.y < .05 && z.x > 3; } return false; };
+      const alvos = []; E.scene.traverse(o => { if (!(o.isMesh || o.isSprite) || o.isLine || o.isPoints || !vis(o)) return; const m = [].concat(o.material)[0];
+        if (!m || m.visible === false || m.colorWrite === false || m.blending === T3.AdditiveBlending || (m.transparent && (m.depthWrite === false || (m.opacity ?? 1) < .3))) return;
+        if (chao(o) || NAT.test(nm(o))) return; alvos.push(o); });
+      const R2 = GL.getBoundingClientRect(), sx = 1080 / R2.width;
+      const naPonta = b => { const cx = (b.left + b.right) / 2, y0 = b.bottom - 10, quem = new Map();
+        for (let dy = 0; dy <= 60; dy += 6) for (const dx of [-18, -9, 0, 9, 18]) { const px = (cx + dx - R2.left) / R2.width, py = (y0 + dy - R2.top) / R2.height; if (px < 0 || px > 1 || py < 0 || py > 1) continue;
+          ndc.set(px * 2 - 1, 1 - py * 2); ray.setFromCamera(ndc, cam); const h = ray.intersectObjects(alvos, false).find(x => x.point.y > -.05); if (h) { const n = nm(h.object); quem.set(n, (quem.get(n) || 0) + 1); } }
+        return [...quem].sort((a, b) => b[1] - a[1]).map(x => x[0]); };
       return setas.map(d => { const b = d.getBoundingClientRect(), w = b.width, h = b.height, A = [b.left + w * .15, b.top + h * .2, b.right - w * .15, b.bottom - h * .2];
-        const gx = Math.max(0, A[0] - H[2], H[0] - A[2]), gy = Math.max(0, A[1] - H[3], H[1] - A[3]); return { d: Math.round(Math.hypot(gx, gy)), A: A.map(Math.round), H: H.map(Math.round) }; }); }, f);
-    (r || []).forEach(x => { if (x.d < 12) erro('SETA NO ROSTO', 'seta', f, `seta ▼ a ${x.d} px da cabeça do personagem (seta x ${x.A[0]}–${x.A[2]}, y ${x.A[1]}–${x.A[3]}; cabeça x ${x.H[0]}–${x.H[2]}, y ${x.H[1]}–${x.H[3]}; mín 12 px: seta ao lado do objeto, longe do rosto)`); }); } }
+        const gx = Math.max(0, A[0] - H[2], H[0] - A[2]), gy = Math.max(0, A[1] - H[3], H[1] - A[3]); return { d: Math.round(Math.hypot(gx, gy)), A: A.map(Math.round), H: H.map(Math.round), alvo: naPonta(b), cor: d.style.color, ponta: [Math.round(((b.left + b.right) / 2 - R2.left) * sx), Math.round((b.bottom - R2.top) * sx)] }; }); }, f);
+    (r || []).forEach(x => { if (x.d < 12) erro('SETA NO ROSTO', 'seta', f, `seta ▼ a ${x.d} px da cabeça do personagem (seta x ${x.A[0]}–${x.A[2]}, y ${x.A[1]}–${x.A[3]}; cabeça x ${x.H[0]}–${x.H[2]}, y ${x.H[1]}–${x.H[3]}; mín 12 px: seta ao lado do objeto, longe do rosto)`);
+      if (!x.alvo.length) erro('SETA FORA DO ALVO', 'alvo' + x.cor, f, `seta ▼ (${x.cor}) com a ponta em x ${x.ponta[0]}, y ${x.ponta[1]} sobre chão, água ou nada: nenhum objeto até 60 px abaixo da ponta (± 18 px) — seta só enquanto o objeto citado está ali`); }); } }
 const AJ = await page.evaluate(() => window.__TELA_AJUSTES || []);
 await browser.close();
 

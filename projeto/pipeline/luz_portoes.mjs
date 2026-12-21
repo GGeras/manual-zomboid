@@ -46,11 +46,15 @@ function condTomada(i) { const t = tomDe(i) || {}, luzT = String(t.luz || ''), l
   const apagada = /apagad/i.test(JSON.stringify(t.objetos || '') + luzT + JSON.stringify(t.apagada || ''));
   const ficha = [t.lugar, t.luz, JSON.stringify(t.objetos || ''), t.apagada].map(x => String(x || '')).join(' · ');
   const fontes = (t.fontes || []).filter(f => f && f.id).map(f => ({ id: String(f.id), acesa: f.acende ? true : f.apaga ? false : f.acesa }));
-  return { clima, interior, apagada, ficha, fontes }; }
+  // luzTxt: o campo luz da ficha (FICHA × TABELA); muda: a ficha declara fonte que acende/apaga ou salto de hora (o corte pode mudar a luz)
+  const muda = !!t.passagem || (t.fontes || []).some(f => f && (f.acende || f.apaga));
+  return { clima, interior, apagada, ficha, fontes, luzTxt: luzT, muda }; }
 
 const browser = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: process.env.PZ_GPU ? ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] : ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 const errs = []; page.on('pageerror', e => errs.push(String(e)));
+// teste do portão (mock): script injetado antes da página, como no cena_portoes.mjs
+if (process.env.PZ_TESTE_INIT) await page.addInitScript({ path: path.resolve(process.env.PZ_TESTE_INIT) });
 await page.goto(pathToFileURL(path.resolve(`ep${ep}.html`)).href);
 await page.waitForFunction(() => typeof window.__seek === 'function' && typeof window.__probe === 'function', null, { timeout: 60000 });
 await page.evaluate(async () => { if (window.__ready) await window.__ready; await document.fonts.ready; });
@@ -123,6 +127,16 @@ await page.evaluate(async CFG => {
     const au = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; let b; try { b = renderRT(rtI, true); } finally { R.shadowMap.autoUpdate = au; volta(); }
     const ids = new Int32Array(N); for (let p = 0; p < N; p++) ids[p] = b[p * 4] | (b[p * 4 + 1] << 8) | (b[p * 4 + 2] << 16);
     return { ids, lista }; }
+  // passe de posição (LUZ PULOU NO CORTE, 21/12): cada malha grava a posição no mundo (alvo float; sprite, linha e pontos fora: o ID diz quem está na frente)
+  const POSC = new Map();
+  const matPos = (o, om, k) => { const key = o.uuid + '|pos|' + k; let m = POSC.get(key); if (m) return m;
+    m = new T3.MeshBasicMaterial({ map: om.map || null, alphaTest: om.alphaTest > 0 ? om.alphaTest : (om.map && om.transparent ? .5 : 0), side: om.side, fog: false, polygonOffset: !!om.polygonOffset, polygonOffsetFactor: om.polygonOffsetFactor || 0, polygonOffsetUnits: om.polygonOffsetUnits || 0, depthTest: om.depthTest !== false });
+    m.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vLpW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 lpW = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nlpW = instanceMatrix * lpW;\n#endif\nvLpW = (modelMatrix * lpW).xyz;');
+      sh.fragmentShader = 'varying vec3 vLpW;\n' + sh.fragmentShader.replace('#include <map_fragment>', ALFA).replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor = vec4(vLpW, 1.0);'); };
+    m.customProgramCacheKey = () => 'lp-pos' + (om.map ? '-m' : ''); POSC.set(key, m); return m; };
+  function passePos() { if (!rtF) return null; const objs = desenhaveis();
+    const volta = troca(objs, (o, om, k) => o.isSprite || o.isPoints || o.isLine || om.visible === false || fantasma(om) ? NADA : matPos(o, om, k));
+    const au = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; try { return renderRT(rtF, true); } finally { R.shadowMap.autoUpdate = au; volta(); } }
   const marca = (lista, raizes, fora) => { const s = new Set(); raizes.forEach(r => r && r.traverse(m => s.add(m))); (fora || []).forEach(m => s.delete(m));
     const a = new Uint8Array(lista.length); lista.forEach((x, k) => { if (x && s.has(x)) a[k] = 1; }); return a; };
   const malhas = r => { const L = []; r.traverse(m => { if (m.isMesh || m.isSprite) L.push(m); }); return L; };
@@ -149,6 +163,7 @@ await page.evaluate(async CFG => {
   const tab = h => { if (!HORAS) return null; h = ((h % 24) + 24) % 24; let i = 0; while (i < HORAS.length - 2 && HORAS[i + 1][0] <= h) i++;
     const a = HORAS[i], b = HORAS[i + 1], t = Math.max(0, Math.min(1, (h - a[0]) / ((b[0] - a[0]) || 1))); return a.map((x, k) => x + (b[k] - x) * t); };
   const LIM_LAMP = CFG.por - 1.2;
+  const NOITE_H = HORAS ? (HORAS.find(r => r[0] > CFG.por && r[1] <= .3) || [null])[0] : null;
   const condicao = (o, hora) => { const tb = hora != null ? tab(hora) : null, rot = String(o.rotulo || '');
     const interior = !!o.interior || /interior/.test(rot), clima = o.clima || (/chuva/.test(rot) ? 'chuva' : null);
     let noite = null, dia = null, escuro = null;
@@ -290,6 +305,7 @@ await page.evaluate(async CFG => {
           const [rR, rG, rB, rY] = rr.map(med).map(tela), tN = tab(12.5), tb = cd.tb, amb = tb[1];
           const Lc = [rR * tN[2], rG * tN[3], rB * tN[4]], mx = Math.max(...Lc) || 1, n = Lc.map(c => c / mx), [hm, sm] = hsv(...Lc), [ht, st] = hsv(tb[2], tb[3], tb[4]);
           const lu = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2], LD = lu(tN.slice(2, 5)), lt = lu(tb.slice(2, 5)), Ee = amb * lt * ((1 - tb[5]) + tb[5] * LD / Math.max(.05, lt)) / (tN[1] * LD);
+          info.tab = { hora: +hora.toFixed(2), amb: +amb.toFixed(3), rY: +rY.toFixed(3), Ee: +Ee.toFixed(3), n: n.map(x => +x.toFixed(2)), hm: Math.round(hm), ht: Math.round(ht), sm: +sm.toFixed(2), st: +st.toFixed(2), px: rr[3].length };
           if (amb <= .2) { if (rY < .12 || rY > .25) out.push(`LUZ FORA DA TABELA: chão sem fonte a ${f2(rY)} do meio-dia às ${fH(hora)} (noite do jogo 0,12–0,25)`);
             if (Math.abs(n[0] - n[2]) > .2) out.push(`LUZ FORA DA TABELA: noite com cor (R ${f2(n[0])} × B ${f2(n[2])}; jogo: cinza neutro, |R−B| ≤ 0,05 na cor 0,25)`); }
           else { const lo = Ee * .8 - .03, hi = Ee * 1.25 + .03; if (rY < lo || rY > hi) out.push(`LUZ FORA DA TABELA: chão sem fonte a ${f2(rY)} do meio-dia às ${fH(hora)} (tabela do jogo ${f2(Ee)}; faixa ${f2(Math.max(0, lo))}–${f2(hi)})`); }
@@ -299,9 +315,39 @@ await page.evaluate(async CFG => {
           if (st >= .15 && sm >= .05 && dh > 25) out.push(`COR FORA DA HORA: matiz da luz ${Math.round(hm)}° × ${Math.round(ht)}° da tabela às ${fH(hora)} (Δ ${Math.round(dh)}°, máx 25°)`);
           else if (st >= .3 && sm < .08) out.push(`COR FORA DA HORA: luz sem a cor da hora (saturação ${f2(sm)} × ${f2(st)} da tabela às ${fH(hora)})`);
           else if (st < .1 && sm > .3 && amb > .2) out.push(`COR FORA DA HORA: tinta de cor na luz (saturação ${f2(sm)}, matiz ${Math.round(hm)}°) onde a tabela é neutra às ${fH(hora)}`); } } }
-    // ---- LUZ PULOU NO CORTE (dados): brilho médio de cada chão (malha) neste quadro; o Node compara o último da Tn com o 1º da Tn+1
-    { const C = new Map(); for (let p = 0; p < N; p++) { const ob = I.lista[I.ids[p]]; if (!ob || !ehChao(ob)) continue; const c = C.get(ob.uuid) || [0, 0, nome(ob)]; c[0] += Y(C0, p); c[1]++; C.set(ob.uuid, c); }
-      info.chao = Object.fromEntries([...C].filter(([, c]) => c[1] >= 1500).map(([u, c]) => [u, [+(c[0] / c[1]).toFixed(1), c[1], c[2]]])); info.horaQ = hora; }
+    // ---- FICHA × TABELA (21/12, EP60 T7–T8: ficha "noite" às 21 h e o jogo ainda em crepúsculo, chão laranja por igual): o que a ficha diz
+    // da luz (noite × crepúsculo/dia) tem de ser a fase da tabela do jogo na hora da tomada. Noite do jogo = ambiente ≤ 0,30 (verão: 21 h 54)
+    if (cd.tb && !cd.interior && o.luzTxt) { const tx = String(o.luzTxt).toLowerCase(), amb = cd.tb[1];
+      const ditoNoite = /\bnoite\b|madrugada/.test(tx), claro = tx.match(/crep[uú]sculo|entardecer|anoitecer|p[oô]r do sol|fim de tarde|\bdia\b|manh[aã]|\btarde\b|amanhecer|sol (baixo|alto|forte)|dourad/);
+      const cor = `cor R ${f2(cd.tb[2])} G ${f2(cd.tb[3])} B ${f2(cd.tb[4])}`;
+      if (ditoNoite && !claro && amb > .3) out.push(`LUZ FORA DA TABELA: a ficha diz noite e a tabela do jogo às ${fH(hora)} ainda é crepúsculo (ambiente ${f2(amb)}, ${cor}; noite do jogo = ambiente ≤ 0,30${NOITE_H != null ? ', a partir das ' + fH(NOITE_H) : ''}) — hora da noite do jogo ou ficha em crepúsculo`);
+      if (claro && !ditoNoite && amb <= .3) out.push(`LUZ FORA DA TABELA: a ficha diz "${claro[0]}" e a tabela do jogo às ${fH(hora)} já é noite (ambiente ${f2(amb)}; noite do jogo = ambiente ≤ 0,30)`); }
+    // ---- LUZ PULOU NO CORTE (dados, 21/12): o mesmo ponto do mundo nos dois lados do corte. No último quadro da Tn guarda pontos de superfície
+    // parada (grade de 8 px: posição pelo passe de posição, brilho 3 × 3 do quadro); no 1º da Tn+1 projeta cada um na câmera nova e compara o brilho
+    // onde ele continua à vista (mesma malha, ≤ 4 cm). Assim o plano pode mudar (geral → fechado): o que conta é a luz no mesmo lugar.
+    // Brilho = o print da página (o.foto: a cena como se vê, com filtro e vinheta; fora a interface: o degradê do título #shade e o clarão do corte
+    // #cutflash, que é de todo corte do ep-core), sem os pontos sob texto, modal, seta ou selo (caixas do DOM com tinta); sem o print, o canvas
+    info.horaQ = hora;
+    if ((o.guardaCorte || o.prevPts) && rtF) { const PP = passePos(), C0 = o.foto ? await deco(o.foto) : lerTela(), UI = [];
+      // só o que tem tinta: texto (caixas das linhas), fundo, borda ou imagem; contêiner transparente (a faixa do título) não tapa a cena
+      const visOp = e => { let op = 1; for (let p = e; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; op *= +cs.opacity; } return op; };
+      const poe = b => { if (b.width >= 2 && b.height >= 2 && !(b.width > 1000 && b.height > 1500)) UI.push([b.left / 2 - 4, b.top / 2 - 4, b.right / 2 + 4, b.bottom / 2 + 4]); };
+      document.querySelectorAll('body *').forEach(e => { if (e === cv || e.contains(cv) || e === SHADE || e.id === 'vig' || e.id === 'cutflash') return; const cs = getComputedStyle(e);
+        const tinta = e.tagName === 'IMG' || e.tagName === 'CANVAS' || e.tagName === 'svg' || cs.backgroundImage !== 'none' || !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(cs.backgroundColor) || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0;
+        const txt = [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()); if (!tinta && !txt.length) return; if (visOp(e) < .05) return;
+        if (tinta) poe(e.getBoundingClientRect()); txt.forEach(n => { const rg = document.createRange(); rg.selectNodeContents(n); [...rg.getClientRects()].forEach(poe); }); });
+      const sobUI = p => { const x = p % W2, y = p / W2 | 0; return UI.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]); };
+      const parado = ob => { if (!ob || ob.isSprite || ob.isPoints || ob.isLine) return false; for (let q = ob; q && q !== scene; q = q.parent) { const u = q.userData || {}; if (q === (S && S.g) || u.anim || u.item || u.maoItem || u.uid && /^efeito\./.test(u.uid)) return false; } return !(E.Z || []).some(z => { for (let q = ob; q; q = q.parent) if (q === z.g) return true; return false; }); };
+      const Y3 = p => { const x = p % W2, y = p / W2 | 0; let s = 0, n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W2 || yy >= H2) continue; s += Y(C0, yy * W2 + xx); n++; } return s / n; };
+      if (PP && o.guardaCorte) { const L = []; for (let y = 4; y < H2 - 4; y += 8) for (let x = 4; x < W2 - 4; x += 8) { const p = y * W2 + x, ob = I.lista[I.ids[p]]; if (PP[p * 4 + 3] < .5 || !parado(ob) || sobUI(p)) continue;
+          L.push([+PP[p * 4].toFixed(3), +PP[p * 4 + 1].toFixed(3), +PP[p * 4 + 2].toFixed(3), +Y3(p).toFixed(1), ob.uuid]); } info.pts = L; }
+      if (PP && o.prevPts) { let n = 0, a = 0, b = 0; const v = new T3.Vector3(), quem = new Map();
+        for (const [x, y, z, ya, u] of o.prevPts) { v.set(x, y, z).project(cam); if (v.z > 1 || v.x < -.98 || v.x > .98 || v.y < -.98 || v.y > .98) continue;
+          const px = Math.round((v.x + 1) / 2 * W2 - .5), py = Math.round((1 - v.y) / 2 * H2 - .5), p = py * W2 + px, ob = I.lista[I.ids[p]];
+          if (!parado(ob) || PP[p * 4 + 3] < .5 || sobUI(p) || Math.hypot(PP[p * 4] - x, PP[p * 4 + 1] - y, PP[p * 4 + 2] - z) > .04) continue;
+          n++; a += ya; const yb = Y3(p); b += yb; if (window.__LPDBG) (window.__LPPT ??= []).push([px, py, ya, +yb.toFixed(1)]); const mt0 = [].concat(ob.material)[0], im0 = mt0 && mt0.map && mt0.map.image, k = nome(ob) + (window.__LPDBG && im0 && im0.src ? '@' + im0.src.split('/').pop() : ''), q = quem.get(k) || [0, 0, 0]; q[0]++; q[1] += ya; q[2] += yb; quem.set(k, q); }
+        if (n) { const top = [...quem].sort((x, y) => Math.abs(y[1][2] - y[1][1]) - Math.abs(x[1][2] - x[1][1]))[0];
+          info.corte = { n, a: +(a / n).toFixed(1), b: +(b / n).toFixed(1), pt: window.__LPDBG ? window.__LPPT.splice(0) : undefined, todos: window.__LPDBG ? [...quem].map(([k2, q]) => k2 + ':' + q[0] + ':' + Math.round(q[1] / q[0]) + '>' + Math.round(q[2] / q[0])) : undefined, quem: top ? `${top[0]} ${Math.round(top[1][1] / top[1][0])} → ${Math.round(top[1][2] / top[1][0])} em ${top[1][0]} pontos` : '' }; } } }
     // ---- COSTURA NA ÁGUA / LINHA DE EMENDA: linha fina reta na diagonal do ladrilho (inclinação ±0,5 na tela) com água dos dois lados, ≥ 120 px seguidos (1080)
     if (AGUA.length) { const WF = cv.width, HF = cv.height, kF = WF / 1080, o3 = Math.max(2, Math.round(3 * kF)), cF = document.createElement('canvas'); cF.width = WF; cF.height = HF;
       const gF = cF.getContext('2d', { willReadFrequently: true }); desenha(); gF.drawImage(cv, 0, 0); const D = gF.getImageData(0, 0, WF, HF).data, YF = new Float32Array(WF * HF);
@@ -421,6 +467,7 @@ await page.evaluate(async CFG => {
 const dur = LIMIT || await page.evaluate(() => window.__DUR || 40);
 const OFF = await page.evaluate(() => (window.EP && window.EP.OFF) ?? 0.3), ABRE = await page.evaluate(() => (window.EP && +window.EP.OFF) || 0);
 const ROT = await page.evaluate(() => window.__LP.rotulos());
+if (process.env.PZ_LUZ_DEBUG) await page.evaluate(() => { window.__LPDBG = true; });
 const Ci = j => j < T.length ? Math.round((T[j] + OFF) * 30) - 3 : Math.round(((END || dur - OFF) + OFF) * 30);
 const achados = [], add = (t, i, m) => achados.push({ t, i, m }), INFO = [], VIS = { kit: 0, hora: 0, tabela: 0, cond: 0, amostras: 0 };
 if (await page.evaluate(() => window.__LP.pintada())) add(0, -1, 'SOMBRA PINTADA APAGADA: EP.semSombraPng ligado no cfg (a sombra do PNG do sprite nunca é apagada)');
@@ -429,8 +476,14 @@ for (let i = 0; i < T.length; i++) { const a = Ci(i) + 2, z = Math.min(Ci(i + 1)
   const cd = { ...condTomada(i), rotulo: ROT[i] || ROT.padrao || '' };
   for (const [f, meio] of [[a, false], [Math.round((a + z) / 2), true], [z, false]]) { const t = f / 30; if (t <= ABRE + .05 || t >= dur - .05) continue;
     await page.evaluate(t => window.__seek(t), t);
-    let r; try { r = await page.evaluate(o => window.__LP.medir(o), { ...cd, t }); } catch (e) { add(t, i, 'PORTÃO NÃO RODOU (luz_portoes medir): ' + String(e).slice(0, 140)); continue; }
+    // corte: o último quadro da Tn guarda os pontos; o 1º da Tn+1 compara (salto de hora > 30 min ou fonte que acende/apaga declarada: não compara)
+    const prev = f === a && ULT[i - 1] && ULT[i - 1].pts && !cd.muda ? ULT[i - 1].pts : null;
+    const guarda = f === z && i + 1 < T.length; let foto = null;
+    if (guarda || prev) { try { await page.evaluate(() => { for (const id of ['cutflash', 'shade']) { const c = document.getElementById(id); if (c) { c.__lpV = c.style.visibility; c.style.visibility = 'hidden'; } } });
+      foto = (await page.screenshot({ type: 'jpeg', quality: 92 })).toString('base64'); if (process.env.PZ_LUZ_DEBUG_DIR) fs.writeFileSync(path.join(process.env.PZ_LUZ_DEBUG_DIR, `corte_${t.toFixed(2)}.jpg`), Buffer.from(foto, 'base64')); } catch { } finally { await page.evaluate(() => { for (const id of ['cutflash', 'shade']) { const c = document.getElementById(id); if (c) c.style.visibility = c.__lpV ?? ''; } }); } }
+    let r; try { r = await page.evaluate(o => window.__LP.medir(o), { ...cd, t, guardaCorte: guarda, prevPts: prev, foto }); } catch (e) { add(t, i, 'PORTÃO NÃO RODOU (luz_portoes medir): ' + String(e).slice(0, 140)); continue; }
     if (f === a) PRI[i] = r.info; if (f === z) ULT[i] = r.info;
+    if (process.env.PZ_LUZ_DEBUG) console.log('DEBUG', t.toFixed(2), 'T' + i, JSON.stringify({ tab: r.info.tab, corte: r.info.corte, pts: r.info.pts && r.info.pts.length }));
     VIS.amostras++; if (r.info.kit) VIS.kit++; if (r.info.hora) VIS.hora++; if (r.info.tabela) VIS.tabela++; if (r.info.cond) VIS.cond++; r.out.forEach(m => add(t, i, m));
     await page.evaluate(t => window.__seek(t), t);
     try { (await page.evaluate(o => window.__LP.pisca(o), { t })).forEach(m => add(t, i, m)); } catch (e) { add(t, i, 'PORTÃO NÃO RODOU (luz_portoes pisca): ' + String(e).slice(0, 140)); }
@@ -443,13 +496,13 @@ for (let i = 0; i < T.length; i++) { const a = Ci(i) + 2, z = Math.min(Ci(i + 1)
   if (f1 - f0 > 1) { try { (await page.evaluate(([a, b]) => window.__LP.pulos(a, b), [f0, f1])).forEach(p => add(p.f / 30, i, `LUZ PULOU: ${p.nome} ${String(p.i0).replace('.', ',')} → ${String(p.i1).replace('.', ',')} em 1 quadro (salto > 50%; acende/apaga só em rampa de 3–10 quadros)`)); }
     catch (e) { add(f0 / 30, i, 'PORTÃO NÃO RODOU (luz_portoes pulos): ' + String(e).slice(0, 140)); } }
 }
-// LUZ PULOU NO CORTE: mesmo lugar (mesmo "ponto N" ou o mesmo texto de lugar na ficha) e ≤ 30 min de diferença: o chão comum (a mesma malha,
-// ≥ 1500 px nos dois lados) muda de brilho > 15% entre o último quadro da Tn e o 1º da Tn+1
-{ const ponto = i => { const l = String((tomDe(i) || {}).lugar || ''), m = l.match(/ponto\s*(\d+)/i); return m ? 'p' + m[1] : l.split(/[,;(]/)[0].trim().toLowerCase() || null; };
-  for (let i = 1; i < T.length; i++) { const u = ULT[i - 1], v = PRI[i]; if (!u || !v || !u.chao || !v.chao) continue; const pu = ponto(i - 1), pv = ponto(i);
-    if (!pu || pu !== pv) continue; if (u.horaQ != null && v.horaQ != null && Math.abs(v.horaQ - u.horaQ) > .5 + 1e-6) continue;
-    let pior = null; for (const [k, a] of Object.entries(u.chao)) { const b = v.chao[k]; if (!b) continue; const d = Math.abs(b[0] - a[0]) / Math.max(1, Math.max(a[0], b[0])); if (!pior || d > pior.d) pior = { d, a: a[0], b: b[0], n: a[2] }; }
-    if (pior && pior.d > .15) add((Ci(i) + 2) / 30, i, `LUZ PULOU NO CORTE: chão ${pior.n} ${Math.round(pior.a)} → ${Math.round(pior.b)} de brilho (${Math.round(pior.d * 100)}%) do fim da T${i - 1} para a T${i} no mesmo lugar${u.horaQ != null && v.horaQ != null ? ` (${Math.round(Math.abs(v.horaQ - u.horaQ) * 60)} min)` : ''} (máx 15%: luz da hora e da fonte iguais nos dois lados do corte)`); } }
+// LUZ PULOU NO CORTE (21/12: a comparação por malha de chão deixou passar o píer cinza → madeira clara da T9|T10, plano geral → fechado):
+// os mesmos pontos do mundo (superfície parada, ≥ 150 à vista nos dois lados) mudam de brilho médio > 15% entre o último quadro da Tn e o 1º da
+// Tn+1, com ≤ 30 min de diferença e sem fonte que acende/apaga nem passagem declarada na Tn+1
+for (let i = 1; i < T.length; i++) { const u = ULT[i - 1], v = PRI[i]; if (!u || !v || !v.corte || v.corte.n < 150) continue;
+  if (u.horaQ != null && v.horaQ != null && Math.abs(v.horaQ - u.horaQ) > .5 + 1e-6) continue;
+  const c = v.corte, d = Math.abs(c.b - c.a) / Math.max(1, Math.max(c.a, c.b));
+  if (d > .15) add((Ci(i) + 2) / 30, i, `LUZ PULOU NO CORTE: o mesmo lugar ${Math.round(c.a)} → ${Math.round(c.b)} de brilho (${Math.round(d * 100)}%, ${c.n} pontos do mundo à vista nos dois lados; pior: ${c.quem}) do fim da T${i - 1} para a T${i}${u.horaQ != null && v.horaQ != null ? ` (${Math.round(Math.abs(v.horaQ - u.horaQ) * 60)} min)` : ''} (máx 15%: luz da hora e da fonte iguais nos dois lados do corte)`); }
 [...new Set(errs)].forEach(e => add(0, -1, 'ERRO NA PÁGINA: ' + e.slice(0, 200)));
 await browser.close();
 if (!VIS.kit) INFO.push('INFO: sem window.__tomada (episódio sem o kit): ASSUNTO ESCURO, LUZ NA MÃO APAGADA, LUZ FORA DA TABELA, COR FORA DA HORA pulados; LAMPIÃO DE DIA e sombras pela etiqueta EP.luz da cena');

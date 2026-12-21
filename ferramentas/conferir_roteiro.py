@@ -677,11 +677,21 @@ def main(nn):
             a1 = h1 + base
             while a1 < a0 - .01: a1 += 24                                     # 22 h → 2 h dentro da tomada
             absh.append((i, a0, a1)); ant = a1
-        passagem = [i for i in range(N) if TD[i].get('passagem')]
+        # 21/12 (EP60: 17 h → 22 h 21 passou com "passagem" declarada): a janela total ≤ 4 h vale SEMPRE; "passagem" só libera o salto de hora
+        # entre duas tomadas (corte com o tempo andando) dentro dessas 4 h, nunca o total
         for i, a0, a1 in absh:
-            if a1 - absh[0][1] > 4 + 1e-6 and not passagem:
+            if a1 - absh[0][1] > 4 + 1e-6:
                 E(i, f'JANELA DE HORA: {fmt(round(absh[0][1] % 24, 2))} h na T{absh[0][0]} → {fmt(round(a1 % 24, 2))} h na T{i} = {fmt(round(a1 - absh[0][1], 1))} h '
-                     f'(máx 4 h; salto de hora só com "passagem": motivo na ficha)'); break
+                     f'(máx 4 h da 1ª à última tomada, mesmo com "passagem": ela só libera o salto entre tomadas dentro das 4 h)'); break
+        # cabeçalho × fichas: "luz: ... (17 h → 20 h 30)" tem de ser a hora da 1ª e da última tomada (± 15 min)
+        mh = re.search(r'(\d{1,2})\s*h(?:\s*(\d{2}))?\s*(?:→|->)\s*(\d{1,2})\s*h(?:\s*(\d{2}))?', fm.get('luz', ''))
+        if mh:
+            c0, c1 = int(mh[1]) + int(mh[2] or 0) / 60, int(mh[3]) + int(mh[4] or 0) / 60
+            t0, t1 = absh[0][1] % 24, absh[-1][2] % 24
+            dif = lambda a, b: min(abs(a - b), 24 - abs(a - b))
+            if dif(c0, t0) > .25 + 1e-6 or dif(c1, t1) > .25 + 1e-6:
+                E(absh[-1][0], f'JANELA DE HORA: o cabeçalho diz "{mh[0]}" e as tomadas vão de {fmt(round(t0, 2))} h (T{absh[0][0]}) a {fmt(round(t1, 2))} h '
+                               f'(T{absh[-1][0]}) (± 15 min: cabeçalho e fichas com a mesma janela)')
         fl = [(i, eh_noite(h0, est)) for i, h0, _ in hs]; troca = [fl[k][0] for k in range(1, len(fl)) if fl[k][1] != fl[k - 1][1]]
         if len(troca) >= 2:
             E(troca[1], f'JANELA DE HORA: dia ↔ noite ida e volta (T{troca[0]} {"anoitece" if fl[[x[0] for x in fl].index(troca[0])][1] else "amanhece"}, '

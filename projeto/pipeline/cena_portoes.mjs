@@ -176,6 +176,20 @@ const INI = await page.evaluate(async ({ TOM }) => {
   const pen3 = (A, B) => { const ax = [...A.u, ...B.u]; for (const a of A.u) for (const b of B.u) { const c = V().crossVectors(a, b); if (c.lengthSq() > 1e-8) ax.push(c.normalize()); }
     const T = V().subVectors(B.c, A.c); let m = Infinity; for (const L of ax) { const rA = A.e.reduce((s, e, i) => s + e * Math.abs(A.u[i].dot(L)), 0), rB = B.e.reduce((s, e, i) => s + e * Math.abs(B.u[i].dot(L)), 0);
       const o = rA + rB - Math.abs(T.dot(L)); if (o < m) m = o; if (m <= 0) return m; } return m; };
+  // base no chão (21/12, EP60 T7–T8: peixe da fileira por baixo do cesto passava com 0,4 cm de profundidade pela malha): a sombra xz da caixa
+  // orientada (casco dos 8 cantos) e a parte da base de um que cai dentro da do outro (recorte de polígonos convexos)
+  const baseXZ = O => { const P = []; for (const s1 of [-1, 1]) for (const s2 of [-1, 1]) for (const s3 of [-1, 1]) { const q = O.c.clone().addScaledVector(O.u[0], O.e[0] * s1).addScaledVector(O.u[1], O.e[1] * s2).addScaledVector(O.u[2], O.e[2] * s3); P.push([q.x, q.z, q.y]); }
+    const y0 = Math.min(...P.map(p => p[2])), y1 = Math.max(...P.map(p => p[2])), Q = P.map(p => [p[0], p[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], hi = [];
+    for (const q of Q) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+    for (const q of Q.slice().reverse()) { while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+    return { P: lo.slice(0, -1).concat(hi.slice(0, -1)), y0, y1 }; };
+  const areaP = P => { let s = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; };
+  const recorta = (P, Q) => { let out = P; for (let i = 0; i < Q.length && out.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length], ent = out, lado = p => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]); out = [];
+    for (let j = 0; j < ent.length; j++) { const p = ent[j], q = ent[(j + 1) % ent.length], lp = lado(p), lq = lado(q); if (lp >= 0) out.push(p); if ((lp >= 0) !== (lq >= 0)) { const t = lp / (lp - lq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } } return out; };
+  // objeto baixo enfiado por baixo de um alto (peixe sob o cesto): o alto tem ≥ 15 cm e ≥ 3× a altura do baixo, o baixo fica inteiro na faixa de
+  // altura do alto (≥ 80%) e devolve a fração da base do baixo dentro da do alto (pilha — um em cima do outro — e pedras lado a lado não contam)
+  const baseDentro = (A, B) => { let a = baseXZ(A), b = baseXZ(B); if (a.y1 - a.y0 > b.y1 - b.y0) [a, b] = [b, a]; const ha = a.y1 - a.y0, hb = b.y1 - b.y0, yv = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+    if (hb < .15 || hb < 3 * ha || yv < .8 * ha) return 0; const m = areaP(a.P); return m > 1e-6 ? areaP(recorta(a.P, b.P)) / m : 0; };
   // caixa xz orientada dos ossos no eixo da raiz (sem carne: só cruza quando o corpo de verdade cruza)
   const obb2 = (root, ossos) => { root.updateMatrixWorld(true); const inv = new T3.Matrix4().copy(root.matrixWorld).invert(), bb = new T3.Box3(); ossos.forEach(b => bb.expandByPoint(W(b).applyMatrix4(inv)));
     if (bb.isEmpty()) return null; const o = obbDe(bb, root.matrixWorld); const y = new T3.Box3(); ossos.forEach(b => y.expandByPoint(W(b))); o.y0 = y.min.y; o.y1 = y.max.y; return o; };
@@ -302,7 +316,9 @@ const INI = await page.evaluate(async ({ TOM }) => {
     G('OBJETO DENTRO DE OBJETO', () => { const L = itens.filter(x => !MIUDO.test(x.n)).map(x => ({ ...x, obb: obbDeObj(x.o) })).filter(x => x.obb);
       const paredes = []; scene.traverseVisible(o => { if (o.isMesh && !o.isInstancedMesh && /^walls_/.test((o.userData && o.userData.tile) || '') && !(o.parent && o.parent.userData && o.parent.userData.tile)) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); if (FR.intersectsBox(bb)) paredes.push({ o, n: o.userData.tile, bb, obb: obbDe(o.geometry.boundingBox, o.matrixWorld) }); } });
       const dec = (a, b) => flag(a.o, 'dentro') || flag(b.o, 'dentro') || temNaFicha(k, 'dentro', a.n) || temNaFicha(k, 'dentro', b.n);
-      for (let i = 0; i < L.length; i++) { for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; if (!a.bb.intersectsBox(b.bb) || pen3(a.obb, b.obb) <= .02 || dec(a, b)) continue; const p = Math.max(penMalha(a.o, b.o), penMalha(b.o, a.o)); if (p > .02) add(`OBJETO DENTRO DE OBJETO: ${a.n} × ${b.n} (${Math.round(p * 100)} cm; máx 2 cm sem "dentro" declarado)`, p); }
+      for (let i = 0; i < L.length; i++) { for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; if (!a.bb.intersectsBox(b.bb) || pen3(a.obb, b.obb) <= .005 || dec(a, b)) continue; const p = Math.max(penMalha(a.o, b.o), penMalha(b.o, a.o));
+          if (p > .02) { add(`OBJETO DENTRO DE OBJETO: ${a.n} × ${b.n} (${Math.round(p * 100)} cm; máx 2 cm sem "dentro" declarado)`, p); continue; }
+          const fb = baseDentro(a.obb, b.obb); if (fb >= .2) add(`OBJETO DENTRO DE OBJETO: ${a.n} × ${b.n} (${Math.round(fb * 100)}% da base do baixo por baixo do alto; máx 20% sem "dentro" declarado: lado a lado, nunca enfiado por baixo)`, fb); }
         for (const w of paredes) { if (!L[i].bb.intersectsBox(w.bb)) continue; const p = pen3(L[i].obb, w.obb); if (p > .02 && !dec(L[i], w)) add(`OBJETO DENTRO DE OBJETO: ${L[i].n} × parede ${w.n} (${Math.round(p * 100)} cm; máx 2 cm)`, p); } } });
     // O13: na água (item pousado, móvel do mapa, pé do personagem, bicho)
     if (AGUA.length) G('NA ÁGUA', () => { const vistos = new Set();
@@ -403,7 +419,14 @@ const INI = await page.evaluate(async ({ TOM }) => {
           if (far.y < lim && !pousa && !pesca) add(`PONTA NO CHÃO: ${nome(o)} na mão com a ponta a ${f2(far.y)} m do chão, abaixo ${far.y < joelho ? 'do joelho' : 'do quadril'} (${f2(lim)} m) — item longo em pose errada: ponta para cima (ou na água, pescando); para baixo só pousando`, far.y); }
         const pes = ['Bip01_L_Foot', 'Bip01_R_Foot'].map(pS).filter(Boolean), maos = ['Bip01_L_Hand', 'Bip01_R_Hand'].map(pS).filter(Boolean); if (!pes.length || !maos.length) return;
         LP.forEach((L, j) => { const ini = [L[0], L[L.length - 1]].sort((a, b) => Math.min(...maos.map(m => m.distanceTo(a))) - Math.min(...maos.map(m => m.distanceTo(b))))[0];
-          if (ini.y < .3 && pes.some(p => Math.hypot(p.x - ini.x, p.z - ini.z) < .4)) add(`ITEM EM POSE ERRADA: linha ${linhas[j].name || '(Line)'} sai a ${f2(ini.y)} m do chão junto do pé (a linha sai da ponta da vara, mín 0,3 m)`, ini.y); }); }); }
+          if (ini.y < .3 && pes.some(p => Math.hypot(p.x - ini.x, p.z - ini.z) < .4)) add(`ITEM EM POSE ERRADA: linha ${linhas[j].name || '(Line)'} sai a ${f2(ini.y)} m do chão junto do pé (a linha sai da ponta da vara, mín 0,3 m)`, ini.y); }); });
+      // ITEM NO ROSTO (21/12, EP60 T0 9,1 s e T1 12,5 s: a boia pendurada na linha encostava na bochecha): item solto pendurado (sem apoio ou
+      // preso a uma linha: boia, anzol, isca; base > 30 cm do chão) a < 12 px da caixa da cabeça na tela (Bip01_Head ± 13 cm, como a SETA NO ROSTO do tela.mjs)
+      if (Sv) G('ROSTO TAPADO PELO ITEM', () => { const hb = ossosS().Bip01_Head; if (!hb) return; const c = W(hb), up = V(0, 1, 0).applyQuaternion(cam.quaternion), rt = V(1, 0, 0).applyQuaternion(cam.quaternion);
+        const H = caixa([[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => c.clone().addScaledVector(rt, .13 * a).addScaledVector(up, .13 * b))); if (!H) return;
+        for (const x of itens) { if (NATURAL.test(x.n)) continue; const pend = x.bb.min.y > .3 && (flag(x.o, 'semApoio') || pertoLinha(x.bb.getCenter(V()))); if (!pend) continue;
+          const b = caixaV(x.o); if (!b || dentro(b) < .5) continue; const gx = Math.max(0, b[0] - H[2], H[0] - b[2]) * 1080, gy = Math.max(0, b[1] - H[3], H[1] - b[3]) * 1920, d = Math.hypot(gx, gy);
+          if (d < 12) add(`ROSTO TAPADO PELO ITEM: ${x.n} pendurado ${flag(x.o, 'semApoio') ? '(sem apoio)' : 'na linha'} a ${Math.round(d)} px da cabeça na tela (mín 12 px: item pendurado longe do rosto)`, d); } }); }
     // o mesmo item na mão e no chão no mesmo quadro (tipo = 1ª parte do id: fishingrod_modern ~ fishingrod_crafted), sem os dois na ficha
     if (Sv && naMao.length) G('MESMO ITEM DUPLICADO NA CENA', () => { const tipo = n => String(n || '').toLowerCase().replace(/^[a-z]+\./, '').split(/[_.]/)[0];
       const decl = new Set(objFicha.map(tipo)), vistos = new Set();
@@ -425,6 +448,16 @@ const INI = await page.evaluate(async ({ TOM }) => {
         const h = tiroTela(s0[0] + u * rx, s0[1] + w * ry, null, todos); if (!h) continue;
         if (lista.some(o => sub(h.object, o))) { if (prof(h.point) > pc - .05) { n++; tap++; quem.add(nome(h.object)); } } else if (h.point.distanceTo(c) < .16 && h.point.clone().sub(cc).dot(fz) > 0) n++; }
       if (n >= 6 && tap / n > .15) add(`ROSTO TAPADO PELO ITEM: ${Math.round(tap / n * 100)}% do rosto à vista${meia ? ' (lado do rosto)' : ''} tapado por ${[...quem].join(', ')} (máx 20%: item na altura do peito, longe do rosto)`, tap / n); });
+    // ASSUNTO PEQUENO NA MÃO (21/12, EP60 T4 36,4 s: bluegill de ~30 px escondido no peito): o peixe na mão que a ficha ("objetos") ou a fala
+    // cita ("peixe" na fala) tem ≥ 70 px no maior lado e o flanco para a câmera (eixo fino do peixe a ≤ 60° do rumo da
+    // câmera: |eixo fino · rumo| ≥ 0,5; de frente, de dorso ou de barriga ele vira um risco). camera.excecao não vale: item na mão é o assunto
+    if (Sv && naMao.length) G('ASSUNTO PEQUENO NA MÃO', () => { const FALA = String((window.TXT || [])[k] || ''), tipo = n => String(n || '').toLowerCase().replace(/^[a-z]+\./, '');
+      const naFicha = n => objFicha.some(id => tipo(id) === tipo(n)), cd = cam.getWorldDirection(V()), vistos = new Set();
+      for (const { o } of naMao) { const n = nome(o), peixe = PEIXE.test(n) && !/rod|vara|basket|tackle|bait|lure|hook|bobber|line|net|trap/i.test(n); if (!peixe || vistos.has(n) || !seen(o) || !(naFicha(n) || /peixe/i.test(FALA))) continue; vistos.add(n);
+        const b = caixaV(o); if (!b || dentro(b) < .5) continue; const px = Math.max((b[2] - b[0]) * 1080, (b[3] - b[1]) * 1920);
+        const ob = obbDeObj(o); let fl = null; if (ob) { const i = ob.e.indexOf(Math.min(...ob.e)); fl = Math.abs(ob.u[i].dot(cd)); }
+        const ruim = []; if (px < 70) ruim.push(`${Math.round(px)} px no maior lado (mín 70 px)`); if (fl != null && fl < .5) ruim.push(`o flanco escondido (|eixo fino · câmera| ${f2(fl)}, mín 0,50: de frente, de dorso ou de barriga)`);
+        if (ruim.length) add(`ASSUNTO PEQUENO NA MÃO: ${n} (item da fala) com ${ruim.join(' e ')} — erguido de perfil para a câmera, longe do peito`, px); } });
     // FILEIRA ILEGÍVEL: a fala cita um grupo (fileira, pilha, dezenas…): o grupo de ≥ 4 itens soltos parecidos (a ≤ 0,8 m um do outro) com cada peça ≥ 70 px e alinhado
     { const FALA = String((window.TXT || [])[k] || ''), m = FALA.match(/fileira|\bfila\b|pilha|\bmonte\b|dezenas|cardume|\bfileiras\b/i);
       if (m) G('FILEIRA ILEGÍVEL', () => { const L = itens.filter(x => { if (NATURAL.test(x.n)) return false; const b = caixaV(x.o); return b && dentro(b) > .5 && tamI(x.o) < .8; }).map(x => ({ ...x, c: x.bb.getCenter(V()), b: caixaV(x.o) }));
@@ -486,7 +519,7 @@ const sem = m => m.replace(/\d+([.,]\d+)?/g, '#');
 const G = []; ACH.sort((a, b) => a.k - b.k || (sem(a.m) < sem(b.m) ? -1 : sem(a.m) > sem(b.m) ? 1 : a.t - b.t));
 for (const x of ACH) { const L = G[G.length - 1]; if (L && L.k === x.k && L.c === sem(x.m) && x.t - L.t1 <= 1.15) { L.t1 = x.t; L.n++; } else G.push({ k: x.k, c: sem(x.m), m: x.m, t0: x.t, t1: x.t, n: 1 }); }
 G.sort((a, b) => a.t0 - b.t0);
-const CAM_EXC = /^(ASSUNTO PEQUENO|ALVO CORTADO OU SOB A INTERFACE|ASSUNTO FORA DO CENTRO|BICHO DE FUNDO CORTADO|BICHO DE FUNDO SOB A INTERFACE)/;
+const CAM_EXC = /^(ASSUNTO PEQUENO(?! NA MÃO)|ALVO CORTADO OU SOB A INTERFACE|ASSUNTO FORA DO CENTRO|BICHO DE FUNDO CORTADO|BICHO DE FUNDO SOB A INTERFACE)/;
 const AVISO_SO = /^(PORTÃO NÃO RODOU)/;
 const ficha = k => (TOM || []).find(t => t.T === k) || (TOM || [])[k] || {};
 G.forEach(w => { const ac = (MAN.aceitos || []).find(([a, b, ini]) => (a == null || w.t0 >= a - .05) && (b == null || w.t1 <= b + .05) && w.m.startsWith(ini));
