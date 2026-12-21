@@ -179,12 +179,17 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
   if (cena.encaixe) bordasDoChao(C, cena);
 
   const cercas = new Map();   // vértice -> { e, s (trecho que sai para leste/sul), o, n (que chega de oeste/norte), poste }
+  // kit (window.__JOGO, 21/12): a porteira de ferro do jogo tem 4 ladrilhos (cenarios.js porteiraFerro); a cerca do mapa sai de baixo dela
+  const soPorteira = new Set();
+  if (window.__JOGO && !take) for (const { o, c } of usaveis) if (c.como === 'codigo' && c.peca === 'porteira_ferro') { const r = (o.rot % 4 + 4) % 4, bx = o.x + (r === 1), bz = o.z + (r === 2);
+    for (let k = 0; k < 4; k++) soPorteira.add(r % 2 === 0 ? [bx + k, bz, 'n', o.andar].join() : [bx, bz + k, 'o', o.andar].join()); }
   for (const p of cena.paredes) {
     const def = PAREDES[p.tex];
     if (!def) { faltando.push('parede ' + p.tex); continue; }
+    if (def.cerca && soPorteira.has([p.x, p.z, p.lado, p.andar].join())) continue;
     if (def.cerca) {   // cerca do jogo (15/12): vazada; a quina e a ponta ganham o mourão depois
       C.face(p.lado === 'o' ? 'W' : 'N', p.lado === 'o' ? def.w : def.n, p.x, p.z, { y: p.andar * TL.WALL_H });
-      const marca = (vx, vz, lado) => { const q = [vx, vz, p.andar].join(); if (!cercas.has(q)) cercas.set(q, { x: vx, z: vz, y: p.andar * TL.WALL_H, poste: def.poste }); cercas.get(q)[lado] = 1; };
+      const marca = (vx, vz, lado) => { const q = [vx, vz, p.andar].join(); if (!cercas.has(q)) cercas.set(q, { x: vx, z: vz, y: p.andar * TL.WALL_H, poste: def.poste, sempre: def.posteSempre }); cercas.get(q)[lado] = 1; };
       if (p.lado === 'o') { marca(p.x, p.z, 's'); marca(p.x, p.z + 1, 'n'); } else { marca(p.x, p.z, 'e'); marca(p.x + 1, p.z, 'o'); }
       continue;
     }
@@ -198,7 +203,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     if (p.corte && !take) { if (p.abertura !== 'porta') C.face(lado, def[l], p.x, p.z, { y: o.y, corte: CORTE }); continue; }   // parede da frente cortada (o vão da porta abre até o chão); com take, inteira
     C.parede(lado, nome, p.x, p.z, o);
   }
-  for (const v of cercas.values()) if (v.poste && !(v.e && v.o && !v.n && !v.s) && !(v.n && v.s && !v.e && !v.o)) C.mourao(v.poste, v.x, v.z, { y: v.y });
+  for (const v of cercas.values()) if (v.poste && (v.sempre || !(v.e && v.o && !v.n && !v.s) && !(v.n && v.s && !v.e && !v.o))) C.mourao(v.poste, v.x, v.z, { y: v.y });   // posteSempre (19/12): cerca cujo desenho do jogo não traz o mourão (arame farpado) ganha um em cada vértice
 
   for (const { o, c, anim } of usaveis) {
     const girado = o.rot % 2 ? [o.d, o.w] : [o.w, o.d];
@@ -215,7 +220,7 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
       else for (const [nome, px, py] of ps) { const m = C.obj(nome, o.x + px, o.z + py, { w: 1, d: 1 }); m.position.y = y; }   // ladrilho inteiro: as partes encostam, sem fresta (como na prévia do móvel)
     } else if (c.como === 'sprite') {   // o giro troca o desenho (lados [S, E, N, W] do jogo); sem o lado, fica o do catálogo
       const l = GIROS[c.sprite] || ladosDe(c.sprite), base = l ? l.indexOf(c.sprite) : -1, nome = base >= 0 && l[(base - o.rot + 4) % 4] || c.sprite;
-      const m = C.obj(nome, cx, cz); m.position.y = y; }
+      const m = C.obj(nome, cx, cz); m.position.y = y; m.userData.uid = o.uid; }   // uid (19/12): o episódio acha também o item desenhado (armadilha armada do EP57)
     else if (c.como === 'malha') { const g = new THREE.Group(); g.add(malha(c)); por(g, FRENTE.malha); }
     else if (c.como === 'iso') { const g = new THREE.Group(); g.add(PZ.objetoIso(c.nome)); por(g, FRENTE.malha); }
     else if (c.como === 'codigo') { const antes = C.G.children.length; pecaDeCodigo(c.peca, C, cx, cz, CN, SETS, VG, { ...o, anim: o.anim || c.sprite, d3: !!take }); C.G.children.slice(antes).forEach(m => { m.position.y += y; if (o.escala) m.scale.multiplyScalar(o.escala); if (m.isGroup) m.rotation.y += giro(o.rot) + gy; m.userData.uid = o.uid; }); }
@@ -255,6 +260,15 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     } else faltando.push(o.item);
   }
 
+  // kit (window.__JOGO, 21/12): item solto em cima de móvel de sprite fica no tampo do jogo (tileGeometry Surface; tiles.js caixa do jogo), não na
+  // altura guardada na Sandbox (que era a da caixa antiga). Só o que está a até 30 cm do tampo, dentro da caixa do móvel
+  if (window.__JOGO && !take) { C.G.updateMatrixWorld(true); const caixas = [], bb = new THREE.Box3();
+    C.G.traverse(m => { if (m.isMesh && m.userData.caixaJogo && m.geometry && m.geometry.type === 'BoxGeometry') { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+      const b = bb.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); let t = m.userData.tampo, rz = m; for (let q = m.parent; q && t == null; q = q.parent) t = q.userData.tampo;
+      while (rz.parent && rz.parent !== C.G) rz = rz.parent; if (t != null) caixas.push({ x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z, y: rz.position.y + t }); } });
+    for (const { o, c } of usaveis) { if (c.como !== 'malha' || !(o.y > .05)) continue; const ob = C.G.children.find(x => x.userData.uid === o.uid); if (!ob) continue;
+      const p = ob.getWorldPosition(new THREE.Vector3()), k = caixas.filter(q => p.x > q.x0 && p.x < q.x1 && p.z > q.z0 && p.z < q.z1 && Math.abs(ob.position.y - q.y) < .3).sort((a, b) => b.y - a.y)[0];
+      if (k) ob.position.y = k.y; } }
   await Promise.all(window.__TILES || []);
   C.show();
   // clima: o mesmo código dos episódios (chuva de sets.js; neve, neblina e calor de cenarios.js), em volta do que a câmera olha

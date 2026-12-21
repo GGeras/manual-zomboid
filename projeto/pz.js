@@ -75,6 +75,12 @@ function geom(name) { if (GC[name]) return GC[name]; const m = MODELS.mesh[name]
   if (m.si) { g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(m.si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(m.sw, 4)); }
   return GC[name] = g; }
 export const hasMesh = n => !!MODELS.mesh[n];
+// ESCALA DO JOGO (Bruno 21/12, "o mundo cresce ×1,29"): no jogo todo modelo (personagem, bicho, item) passa por Core.ModelScale = 1,5 e o corpo
+// (MaleBody.x) mede 0,98: personagem com 1,47 ladrilho = 0,60 do andar (2,449). O motor monta o personagem pela perna (s ≈ 1,94: 1,90 de altura,
+// 0,78 do andar). fatorJogo() = 1,5 / s: o kit (tomada.js) encolhe personagem, bicho e item por ele e a câmera aproxima 1 / fator (o personagem
+// fica do mesmo tamanho na tela, o mundo de desenho 29% maior em volta). Episódios até o 59 e a Sandbox não usam (fator 1).
+export const ESCALA_JOGO = 1.5;
+export const fatorJogo = (sex = 'M') => ESCALA_JOGO / info(sex).s;
 
 // ---------- esqueleto do jogo + medidas ----------
 const M4 = a => new THREE.Matrix4().fromArray(a);   // DirectX (vetor-linha) -> three (vetor-coluna): mesma lista de números
@@ -366,11 +372,14 @@ export const PERSONAGENS = {
 export const CONTATO = { calcanhar: .10, joelho: .05, nadega: .10 };
 export const ALTURA_ASSENTO = .486;   // Bob_SatChair: pelve a 0,586 com os pés no chão → nádega a 0,486
 const _cv = new THREE.Vector3();
-export function contatoMin(h) { const B = h.pz.bones, Y = n => _cv.setFromMatrixPosition(B[n].matrixWorld).y;
-  return Math.min(Y('Bip01_L_Toe0'), Y('Bip01_R_Toe0'), Y('Bip01_L_Foot') - CONTATO.calcanhar, Y('Bip01_R_Foot') - CONTATO.calcanhar,
-    Y('Bip01_L_Calf') - CONTATO.joelho, Y('Bip01_R_Calf') - CONTATO.joelho, Y('Bip01_Pelvis') - CONTATO.nadega,
-    ...Object.entries((h.clip && AJUSTE_CLIP[h.clip[0]] || {}).contato || {}).map(([n, k]) => Y(n) - k)); }
-export function nadega(h) { return _cv.setFromMatrixPosition(h.pz.bones.Bip01_Pelvis.matrixWorld).y - CONTATO.nadega; }
+// k = escala do corpo no mundo (h.g.scale): as folgas (calcanhar, joelho, nádega) são do corpo, encolhem junto (kit do jogo, 21/12: corpo × fatorJogo());
+// só no kit (window.__JOGO): os episódios publicados seguem com as folgas de sempre
+const folga = h => window.__JOGO ? h.g.scale.y : 1;
+export function contatoMin(h) { const B = h.pz.bones, Y = n => _cv.setFromMatrixPosition(B[n].matrixWorld).y, k = folga(h);
+  return Math.min(Y('Bip01_L_Toe0'), Y('Bip01_R_Toe0'), Y('Bip01_L_Foot') - CONTATO.calcanhar * k, Y('Bip01_R_Foot') - CONTATO.calcanhar * k,
+    Y('Bip01_L_Calf') - CONTATO.joelho * k, Y('Bip01_R_Calf') - CONTATO.joelho * k, Y('Bip01_Pelvis') - CONTATO.nadega * k,
+    ...Object.entries((h.clip && AJUSTE_CLIP[h.clip[0]] || {}).contato || {}).map(([n, c]) => Y(n) - c * k)); }
+export function nadega(h) { return _cv.setFromMatrixPosition(h.pz.bones.Bip01_Pelvis.matrixWorld).y - CONTATO.nadega * folga(h); }
 export function apoiar(h, base = 0) { if (!h.pz || !h.clip) return 0; h.g.position.y = 0; sync(h); const m = contatoMin(h);
   h.g.position.y = base - m; (h.userData ??= {}).apoio = base; return base - m; }
 
@@ -404,7 +413,32 @@ function geomSolta(name) { const t = TAMPAS[name]; if (!t) return geom(name); co
 // item do jogo como modelo 3D (galão, garrafa, panela...). Devolve um grupo já na escala do personagem.
 const ITEM_ROT = { cookingpot: [-Math.PI / 2, 0, 0],   // acerto de pose: alguns modelos vêm deitados (feitos para a mão). Revisão 09/12: panela estava de boca para baixo (+90)
   bag_alice: [Math.PI / 2, Math.PI, 0], bag_bighiking: [Math.PI / 2, Math.PI, 0], bag_duffel: [Math.PI / 2, Math.PI, 0], bag_hiking: [Math.PI / 2, Math.PI, 0], bag_school: [Math.PI / 2, Math.PI, 0] };   // mochilas na pose de chão do jogo (*_Ground.fbx: rotação que alinha a malha, medida); os episódios usam propMesh e giram por conta própria
-export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]; const g = new THREE.Group(); const me = new THREE.Mesh(geomSolta(name), material(tex(texName || name)));
+// 19/12 (Bruno: "fenos com iluminação bugada"): o x invertido (−s) do itemModel vira a ordem dos triângulos; com DoubleSide o three.js
+// tomava a face de fora por face de trás e virava a normal → luz por dentro (objeto escuro, topo mais escuro que o lado). A ordem volta aqui,
+// uma vez por malha (cache): todo item do jogo recebe a luz igual ao resto da cena, sem ajuste por objeto
+const GI = {};
+// só vira quando a malha está mesmo do avesso: a maioria dos triângulos aponta contra as normais gravadas (o fardo); pedra e ferramenta já vêm certas
+function avesso(g) { const P = g.attributes.position, N = g.attributes.normal; if (!N) return false; const I = g.index ? g.index.array : null, n = I ? I.length : P.count;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), m = new THREE.Vector3(), t = new THREE.Vector3(); let contra = 0, total = 0;
+  for (let k = 0; k + 2 < n; k += 3) { const i0 = I ? I[k] : k, i1 = I ? I[k + 1] : k + 1, i2 = I ? I[k + 2] : k + 2;
+    a.fromBufferAttribute(P, i0); b.fromBufferAttribute(P, i1); c.fromBufferAttribute(P, i2); t.subVectors(c, b).cross(m.subVectors(a, b)); if (t.lengthSq() < 1e-12) continue;
+    m.fromBufferAttribute(N, i0).add(c.fromBufferAttribute(N, i1)).add(a.fromBufferAttribute(N, i2)); total++; if (t.dot(m) < 0) contra++; }
+  return total > 0 && contra > total / 2; }
+// kit (window.__JOGO, 21/12; portão MALHA DO AVESSO L17): malha com triângulos MISTURADOS (o tufo de grama grasstuft: 24% contra a normal) vira
+// triângulo a triângulo pela normal gravada; triângulo com a normal deitada em relação à face (|cos| < 0,3: folha com normal para cima) fica como está
+function geomPorTriangulo(g0) { const P = g0.attributes.position, N = g0.attributes.normal; if (!N) return g0; const g = g0.clone();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), m = new THREE.Vector3(), t = new THREE.Vector3(), I = g.index ? g.index.array : null, n = I ? I.length : P.count; let vira = 0;
+  const troca = k => { if (I) { const x = I[k + 1]; I[k + 1] = I[k + 2]; I[k + 2] = x; } else for (const nm in g.attributes) { const at = g.attributes[nm], sz = at.itemSize, v = at.array; for (let q = 0; q < sz; q++) { const x = v[(k + 1) * sz + q]; v[(k + 1) * sz + q] = v[(k + 2) * sz + q]; v[(k + 2) * sz + q] = x; } } };
+  for (let k = 0; k + 2 < n; k += 3) { const i0 = I ? I[k] : k, i1 = I ? I[k + 1] : k + 1, i2 = I ? I[k + 2] : k + 2;
+    a.fromBufferAttribute(P, i0); b.fromBufferAttribute(P, i1); c.fromBufferAttribute(P, i2); t.subVectors(c, b).cross(m.subVectors(a, b)); if (t.lengthSq() < 1e-14) continue;
+    m.fromBufferAttribute(N, i0).add(c.fromBufferAttribute(N, i1)).add(a.fromBufferAttribute(N, i2)); if (m.lengthSq() < 1e-12) continue;
+    if (t.normalize().dot(m.normalize()) < -.3) { troca(k); vira++; } }
+  if (!vira) return g0; if (g.index) g.index.needsUpdate = true; else for (const nm in g.attributes) g.attributes[nm].needsUpdate = true; return g; }
+function geomEspelho(name) { if (GI[name]) return GI[name]; const g0 = geomSolta(name); if (window.__JOGO) return (GI[name] = geomPorTriangulo(g0)); if (!avesso(g0)) return (GI[name] = g0); const g = g0.clone(), I = g.index;
+  if (I) { const a = I.array; for (let k = 0; k < a.length; k += 3) { const t = a[k + 1]; a[k + 1] = a[k + 2]; a[k + 2] = t; } I.needsUpdate = true; }
+  else { const P = g.attributes; for (const nm in P) { const at = P[nm], n = at.itemSize, v = at.array; for (let k = 0; k < at.count; k += 3) for (let c = 0; c < n; c++) { const t = v[(k + 1) * n + c]; v[(k + 1) * n + c] = v[(k + 2) * n + c]; v[(k + 2) * n + c] = t; } at.needsUpdate = true; } }
+  return (GI[name] = g); }
+export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]; const g = new THREE.Group(); const me = new THREE.Mesh(geomEspelho(name), material(tex(texName || name)));
   if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; const k = new THREE.Group(); k.scale.set(-s, s, s); const r = new THREE.Group();   // x invertido: desfaz o espelhamento do formato do jogo (textos legíveis)
   if (ITEM_ROT[name]) r.rotation.set(...ITEM_ROT[name]); r.add(me); k.add(r);
   g.add(k); g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g); k.position.y = -bb.min.y; k.position.x = -(bb.min.x + bb.max.x) / 2; k.position.z = -(bb.min.z + bb.max.z) / 2; g.userData.item = name; return g; }

@@ -50,7 +50,10 @@ def cortes(w, sr, n):
         ini = [hyp[par[k]][1] for k, r in enumerate(ref) if r[1] == i + 1 and k in par]
         if not fim or not ini: return None
         a, b = int(fim[-1] * 100), max(int(ini[0] * 100), int(fim[-1] * 100) + 1)
-        a = max(a, res[-1] // q + 1 if res else 0); b = min(max(b, a + 1), len(rms))
+        # 20/12 (EP60: "pesa | um quilo e quatrocentos"): número dito por extenso e escrito em algarismo pelo Whisper não casa, a última palavra
+        # "achada" da fala fica antes do fim real e o maior silêncio da janela caía no meio da frase → o corte procura só no último 0,6 s antes
+        # da 1ª palavra da fala seguinte (o fim real da fala está sempre ali)
+        a = max(a, b - 60, res[-1] // q + 1 if res else 0); b = min(max(b, a + 1), len(rms))
         res.append((a + int(np.argmin(np.convolve(rms[a:b], np.ones(5) / 5, 'same')))) * q if b - a > 1 else a * q)
     return res
 

@@ -3,18 +3,18 @@
 // Modais só pelo kit H.modal (Q.bloco / Q.receita / Q.ficha): entram na palavra (E.PAL) e saem por Q.esconde na fala seguinte.
 const LAB = 'PROJECT ZOMBOID · <b>ARMADILHAS</b>';
 const TXT = [
-  "Sua isca some sem bicho nenhum: no Laço, sete de cada dez dias.",
-  "Então, qual armadilha guarda a isca?",
-  "Caixa e Gravetos perdem um pouco menos.",
-  "A campeã é a Ratoeira, mas só pega rato e camundongo.",
-  "Pro coelho, a Gaiola: ainda perde mais da metade.",
-  "A isca envelhece lá dentro: velha, não pega.",
-  "Cereal, amendoim e manteiga de amendoim não estragam.",
-  "Só que coelho e guaxinim recusam as três.",
-  "Pra eles, a que mais dura é a batata: vinte e oito dias.",
-  "Pega um pouco menos que a cenoura, mas dura muito mais.",
+  "Sua isca some da armadilha mesmo sem bicho nenhum: no Laço, isso acontece em sete de cada dez dias.",
+  "Primeiro, o básico: a cada hora sem bicho, o jogo sorteia se a isca some. Então, qual armadilha guarda a isca?",
+  "A Caixa e a de Gravetos perdem um pouco menos que o Laço.",
+  "A campeã é a Ratoeira: perde em só um de cada três dias, mas só pega rato e camundongo.",
+  "Pro coelho, a melhor é a Gaiola, mas ainda perde a isca em mais da metade dos dias.",
+  "Agora, o segundo problema: a isca só funciona fresca, e ela envelhece lá dentro. Isca velha não pega nada.",
+  "Alface e pão duram só três dias. Já Cereal, amendoim e manteiga de amendoim não estragam nunca.",
+  "Agora, o detalhe que pega muita gente: coelho e guaxinim recusam essas três.",
+  "Pra eles, a isca que mais dura é a batata: vinte e oito dias.",
+  "Pega um pouco menos bicho que a cenoura, mas dura muito mais.",
   "E as três que nunca estragam? São a isca do esquilo.",
-  "Então: Gaiola com batata pro coelho, manteiga pro esquilo.",
+  "Resumindo: Gaiola com batata pro coelho, e manteiga de amendoim pro esquilo.",
   "Que isca você usava? Manda pra quem arma Laço com cenoura.",
 ];
 window.TXT = TXT;
@@ -23,9 +23,9 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 30,
-  pausas: [.4, .7, .4, .4, .7, .4, .45, .4, .4, .4, .7, .4, .5],
-  T: [0.0, 4.44, 7.39, 10.64, 14.83, 19.33, 23.05, 28.16, 31.87, 36.48, 40.5, 44.75, 49.2], END: 54.12,   // provisório: o previa.bat refaz com a voz
-  PAL: [[0.04, 0.42, 0.97, 1.25, 1.46, 1.82, 2.17, 2.33, 2.73, 3.21, 3.36, 3.64, 3.85], [0.25, 0.71, 0.88, 1.49, 1.89, 2.09], [0.43, 0.8, 0.98, 1.57, 1.9, 2.04, 2.53], [0.42, 0.56, 0.89, 1.1, 1.29, 1.92, 2.17, 2.34, 2.65, 2.98, 3.21], [0.29, 0.53, 1.27, 1.44, 2.27, 2.6, 3.02, 3.16, 3.4], [0.3, 0.54, 1.09, 1.87, 2.08, 2.48, 2.87, 3.14], [0.34, 0.56, 1.06, 1.4, 2.36, 2.54, 3.41, 3.73], [0.25, 0.44, 0.67, 1.01, 1.18, 2.21, 2.9, 2.96], [0.47, 0.67, 0.96, 1.11, 1.31, 1.46, 1.81, 1.9, 2.0, 2.6, 2.86, 3.02, 3.54], [0.29, 0.79, 0.87, 1.16, 1.69, 1.89, 1.99, 2.7, 2.72, 3.16, 3.38], [0.31, 0.51, 0.77, 1.07, 1.16, 1.58, 2.16, 2.48, 2.65, 2.87, 3.04], [0.29, 0.83, 1.21, 1.42, 2.13, 2.32, 3.0, 3.5, 3.61], [0.31, 0.58, 0.76, 1.08, 1.89, 2.36, 2.56, 2.95, 3.15, 3.62, 3.78]],
+  pausas: [1.0, 0.8, 0.8, 0.8, 1.2, 0.8, 1.2, 0.8, 0.8, 0.8, 1.2, 0.8, 0.5],
+  T: [0.0, 8.38, 16.76, 20.98, 27.45, 33.54, 41.83, 50.44, 56.19, 60.97, 65.77, 70.31, 75.95], END: 80.13,   // provisório: o previa.bat refaz com a voz
+  PAL: [[0.06, 0.39, 0.74, 1.24, 1.31, 2.14, 2.42, 2.7, 2.91, 4.28, 4.45, 5.15, 5.44, 6.07, 6.27, 6.55, 6.7, 7.12, 7.16], [0.3, 1.11, 1.25, 2.1, 2.21, 2.43, 2.67, 2.95, 3.48, 3.61, 3.93, 4.23, 4.35, 4.46, 4.84, 5.76, 6.32, 6.53, 6.98, 7.31, 7.54], [0.3, 0.45, 0.7, 1.01, 1.04, 1.22, 1.77, 2.17, 2.35, 2.64, 2.89, 3.12, 3.14], [0.3, 0.42, 0.99, 1.15, 1.33, 1.91, 2.13, 2.42, 2.83, 2.94, 3.08, 3.47, 3.47, 4.39, 4.58, 4.74, 4.97, 5.27, 5.37], [0.3, 0.5, 1.12, 1.21, 1.58, 1.78, 2.06, 2.63, 2.76, 3.12, 3.51, 3.61, 4.03, 4.12, 4.29, 4.46, 4.73, 4.95], [0.29, 0.92, 1.13, 1.53, 2.26, 2.33, 2.82, 2.94, 3.43, 4.11, 4.29, 4.47, 4.91, 5.06, 5.85, 6.42, 7.1, 7.21, 7.42], [0.3, 0.99, 1.2, 1.46, 1.87, 2.04, 2.31, 3.19, 3.38, 4.22, 4.91, 5.07, 5.64, 5.76, 6.57, 6.79, 7.32], [0.3, 1.05, 1.15, 1.63, 1.79, 2.0, 2.41, 2.97, 3.48, 3.57, 4.05, 4.45, 4.83], [0.3, 0.46, 1.09, 1.13, 1.52, 1.67, 1.93, 2.12, 2.24, 2.47, 3.23, 3.61, 3.87, 4.17], [0.27, 0.97, 1.11, 1.53, 1.74, 2.15, 2.25, 2.47, 3.1, 3.32, 3.54, 3.86], [0.3, 0.53, 0.59, 0.78, 0.87, 1.12, 2.37, 2.58, 2.76, 2.94, 3.05], [0.31, 1.18, 1.68, 1.84, 2.31, 2.5, 3.24, 3.32, 3.69, 3.8, 4.34, 4.42], [0.31, 0.52, 0.67, 1.01, 1.75, 2.1, 2.29, 2.4, 2.73, 3.09, 3.19]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'A ISCA SOME', b: 'SEM BICHO NENHUM', col: 'red', size: 92 },
@@ -80,8 +80,8 @@ window.EP = {
     tira(5, b(5, { n: VELHA, titulo: 'ISCA NA ARMADILHA', cor: R, at: ini(5) }, [
       { barra: [[30, V, 'FRESCA'], [25, A, ''], [20, '#b5651d', ''], [25, R, 'VELHA']], rot: '1 POR DIA', at: na(5, 'envelhece') },
       { frase: 'VELHA = NÃO PEGA NADA', cor: R, at: na(5, 'velha') }]));
-    Q.ficha(5, { n: ALFACE, lab: 'ALFACE E PÃO', val: '3 DIAS', cor: R, at: na(5, 'não'), ate: fr(6, 0) });
     // T6 · as três que não estragam
+    Q.ficha(6, { n: ALFACE, lab: 'ALFACE E PÃO', val: '3 DIAS', cor: R, at: na(6, 'Alface'), ate: fr(7, 0) });   // 19/12: a fala 6 é que cita alface e pão (a ficha estava na 5)
     tira(6, b(6, { n: CEREAL, titulo: 'NUNCA ESTRAGAM', cor: V, at: ini(6) }, [
       { cel: [{ n: CEREAL, lab: 'CEREAL', at: na(6, 'Cereal') }, { n: AMEND, lab: 'AMENDOINS', at: na(6, 'amendoim') }, { n: MANT, lab: 'MANTEIGA DE AMENDOIM', at: na(6, 'manteiga') }] },
       { frase: 'NÃO ENVELHECEM NA ARMADILHA', cor: V, at: na(6, 'estragam') }]));   // arm-isca-fresca; fecha a fala sem 3 s parados

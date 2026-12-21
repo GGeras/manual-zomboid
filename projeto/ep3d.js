@@ -49,7 +49,12 @@ export function run(shots) {
     const bb = new THREE.Box3(), atravessa = [];
     MOV.forEach(o => { if (!seen(o)) return; o.updateMatrixWorld(); bb.setFromObject(o); bb.min.x += .1; bb.min.z += .1; bb.max.x -= .1; bb.max.z -= .1; bb.max.y -= .04;
       if (corpo.some(p => bb.containsPoint(p))) atravessa.push(o.userData.tile); });
-    return { scr, hid, feet, y: h.g.position.y, piso, assento, atravessa: [...new Set(atravessa)] };
+    // portões (20/12): caixa do CORPO INTEIRO na tela (topo da cabeça, mãos, pés), para corte na borda, cabeça no título e tamanho
+    let box = null; if (h.pz && h.pz.bones.Bip01_Head) { const B = h.pz.bones, q = [];
+      const cab = B.Bip01_Head.getWorldPosition(new THREE.Vector3()); q.push(cab.clone().add(new THREE.Vector3(0, .16, 0)));
+      ['Bip01_L_Toe0', 'Bip01_R_Toe0', 'Bip01_L_Foot', 'Bip01_R_Foot', 'Bip01_L_Hand', 'Bip01_R_Hand'].forEach(n => B[n] && q.push(B[n].getWorldPosition(new THREE.Vector3())));
+      box = caixaTela(q); }
+    return { scr, hid, feet, y: h.g.position.y, piso, assento, atravessa: [...new Set(atravessa)], box };
   }
   // qualidade-de-take 2 (15/12): OBJETO apoiado na superfície. Toda malha de item do jogo (PZ.itemModel / PZ.propMesh: userData.item) solta no
   // cenário tem a base (min.y da caixa) no piso ou no topo do móvel que está embaixo dela. Fora da conta: item preso a osso (mão, costas, cinto),
@@ -77,6 +82,33 @@ export function run(shots) {
       out.push({ n: o.userData.item, pos: [c.x, bb.min.y, c.z].map(q => +q.toFixed(2)), d: +(bb.min.y - (corta || perto).y).toFixed(3), em: (corta || perto).n, corta: !!corta, sobMovel }); });
     return out;
   }
-  window.__probe = () => { let O = []; try { O = objetos(); } catch (e) { console.warn("sonda de objetos:", e); } return { S: probe(S), Z: Z.filter(z => z.g.visible).length, O }; };   // erro na sonda de objetos nunca derruba a inspeção
+  // portões (20/12): pontos 3D -> caixa na tela [x0, y0, x1, y1] (0..1); ponto atrás da câmera vira null
+  function caixaTela(q) { let x0 = 9, y0 = 9, x1 = -9, y1 = -9; for (const p of q) { v.copy(p).project(cam); if (v.z > 1) continue; const x = (v.x + 1) / 2, y = (1 - v.y) / 2;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return x1 < x0 ? null : [x0, y0, x1, y1]; }
+  // portões (20/12): bichos no quadro (userData.anim): caixa na tela e quanto dela fica DENTRO do quadro (corte na borda)
+  // caixa pelos OSSOS do bicho (pose do quadro) + 8% de carne: a caixa da malha é a da pose de origem e saía inflada (falso aviso no EP59)
+  function bichos() { const out = [], bb = new THREE.Box3(), w3 = new THREE.Vector3(), w4 = new THREE.Vector3(); scene.traverse(o => { if (!o.userData.anim || !seen(o)) return; const an = o.userData.anim;
+      if (an.order && an.order.length) { o.updateMatrixWorld(true); bb.makeEmpty(); an.order.forEach(b => bb.expandByPoint(b.getWorldPosition(w3))); const sz = bb.getSize(w4); bb.expandByScalar(Math.max(sz.x, sz.y, sz.z) * .08); }
+      else bb.setFromObject(o); if (bb.isEmpty()) return;
+      const q = []; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) q.push(new THREE.Vector3(x, y, z));
+      const b = caixaTela(q); if (!b) return; const area = (b[2] - b[0]) * (b[3] - b[1]); if (area <= 0) return;
+      const ix = Math.max(0, Math.min(b[2], 1) - Math.max(b[0], 0)), iy = Math.max(0, Math.min(b[3], 1) - Math.max(b[1], 0));
+      bb.getCenter(w3); const d = S.g.visible ? Math.hypot(w3.x - S.g.position.x, w3.z - S.g.position.z) : 99;   // perto do personagem = alvo da ação
+      out.push({ n: o.userData.anim.key || 'bicho', box: b.map(x => +x.toFixed(3)), dentro: +(ix * iy / area).toFixed(2), d: +d.toFixed(1) }); }); return out; }
+  // portões (20/12, R11/R23 que voltaram 3 vezes no EP59): grade de raios da câmera. vazio = raio que não acerta nada (preto além do mapa);
+  // liso = raio que cai no chão sem NADA (planta, pedra, móvel, item, bicho, personagem) a menos de 1,2 m. Retorna as frações (0..1).
+  function quadro() { if (cv.style.visibility === 'hidden') return null; scene.updateMatrixWorld(true); cam.updateMatrixWorld();
+    const CH = /^(floors|blends)/, cel = new Map(), K = (x, z) => Math.floor(x / 1.2) + ',' + Math.floor(z / 1.2), w = new THREE.Vector3();
+    scene.traverse(o => { if (!seen(o)) return; const t = o.userData.tile; if ((t && !CH.test(t) && !o.isInstancedMesh) || o.userData.item || o.userData.anim || o === S.g) { o.getWorldPosition(w); cel.set(K(w.x, w.z), 1); } });
+    const perto = p => { for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (cel.has(K(p.x + dx * 1.2, p.z + dz * 1.2))) return true; return false; };
+    let n = 0, vaz = 0, chao = 0, liso = 0; const NX = 9, NY = 14;
+    for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) { const sx = (i + .5) / NX, sy = .22 + (j + .5) / NY * .62;   // faixa do 3D (abaixo do título, acima da descrição)
+      ray.setFromCamera(new THREE.Vector2(sx * 2 - 1, 1 - sy * 2), cam); ray.far = Infinity; n++;
+      const hit = ray.intersectObjects(scene.children, true).find(x => seen(x.object) && (x.object.isMesh || x.object.isSprite) && !(x.object.material && x.object.material.visible === false));
+      if (!hit) { vaz++; continue; } const ob = hit.object, t = ob.userData.tile || '';
+      if (ob.isInstancedMesh || CH.test(t) || ob.geometry && ob.geometry.type === 'PlaneGeometry' && !t) { chao++; if (!perto(hit.point)) liso++; } }
+    return { vazio: +(vaz / n).toFixed(2), chao: +(chao / n).toFixed(2), liso: +(liso / n).toFixed(2) }; }
+  window.__quadro = () => { try { return { ...quadro(), bichos: bichos() }; } catch (e) { console.warn('sonda do quadro:', e); return null; } };
+  window.__probe = () => { let O = []; try { O = objetos(); } catch (e) { console.warn("sonda de objetos:", e); } let B = []; try { B = bichos(); } catch (e) { } return { S: probe(S), Z: Z.filter(z => z.g.visible).length, O, B }; };   // erro na sonda de objetos nunca derruba a inspeção
   const orig = window.__seek; window.__seek = t => { orig(t); render(t); }; Promise.all(window.__TILES || []).then(() => { render(0); window.__resolveWorld(); });   // espera os sprites do jogo (tiles.js)
 }

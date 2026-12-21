@@ -172,6 +172,7 @@ Fonte: `media/lua/shared/Translate/PTBR` do jogo (B42.22, Steam 26486631): ItemN
 | Rifle MSR700 · Rifle MSR788 · Rifle de Assalto M16 · Rifle M1A | armas; ItemName.json |
 | Martelo de Pedra · Arco de Serra · Serrote · Arco de Serra Pequeno · Pá de Jardinagem · Forcado de Jardim · Ancinho · Rastelo · Tesoura · Alicate · Pinça de Ferreiro · Furadeira Manual | ferramentas; ItemName.json |
 | Abridor de Latas · Vara de Pesca · Maçarico de Solda · Lanterna · Galão de Gasolina · Panela · Panela com Cabo | ferramentas; ItemName.json |
+| Lampião · Lampião (Aceso) | luz (Base.Lantern_Hurricane, Base.Lantern_HurricaneLit); ItemName.json B42.22 |
 | Haste de Madeira | item (Base.WoodenStick2, receita da Armadilha de Gravetos); itens.tsv |
 | Tronco · Gravetos · Caixa de Pregos · Dobradiça de Porta · Maçaneta · Haste de Aço · Sucata Metálica · Sucata de Chapa Metálica · Lingote de Ferro · Arame · Arame Farpado · Sucata Eletrônica | materiais; ItemName.json |
 | Lençol · Barbante · Fita Isolante · Cola · Cola Madeira · Lona · Saco de Lixo · Saco de Cascalho · Saco de Terra · Tijolo · Saco de Concreto em Pó · Carvão | materiais; ItemName.json |
@@ -222,3 +223,9 @@ Fonte: arquivos do jogo B42.22 (Steam 26486631): `media/scripts/characters/chara
 | Volume I · II · III · IV · V | livros de habilidade; o nome completo é "Carpintaria I: \"Guia para Pregar\"" etc.; ItemName.json |
 | Muito escuro para ler. · Nível de habilidade muito baixo para ler. · Nível de habilidade muito alto para se beneficiar da leitura. | avisos ao ler; ContextMenu.json |
 
+## Pesca na TV e em VHS (EP60)
+| nome no jogo | o que é |
+|---|---|
+| VHS - Comercial · VHS - Caseiro | itens; ItemName.json |
+| VHS: Sobrevivência na Natureza EP01 · VHS: Sobrevivência na Natureza EP02 · VHS: Pesca Melhor com Jason Master | títulos das fitas que ensinam Pesca; Recorded_Media.json |
+| Life and Living | canal de TV (nome mantido em inglês na tradução) |

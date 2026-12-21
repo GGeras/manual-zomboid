@@ -2,7 +2,7 @@
 chcp 65001 >nul
 rem Manual Zomboid - FINAL de qualquer episodio (universal). Uso: final.bat NN [branch]   ex.: final.bat 35
 rem Atualiza o repo sozinho (atualizar.bat), poe a voz real e os tempos dela, e renderiza o video completo pelo rodar.bat (com capa).
-rem So roda com o roteiro em status aprovado ou final (regra do canal: final e capa so depois que o Jose aprova a previa).
+rem Sem trava de aprovacao humana (Bruno, 21/12): quem barra e o revisar.py (portoes) dentro do build; ERRO para o final.
 rem Saida: projeto\out\Video NN - ...\video.mp4 (o final anterior vai para versoes\)
 cd /d "%~dp0.."
 set "NN=%~1"
@@ -12,15 +12,6 @@ call "%~dp0atualizar.bat" %NN% %2 || goto :erro
 set PYTHONUTF8=1
 set PY=python
 where py >nul 2>nul && set PY=py -3
-set "OK="
-for %%F in (roteiros\ep%NN%-*.md) do (
-  findstr /b /r /c:"status: aprovado" /c:"status: final" "%%F" >nul && set "OK=1"
-)
-if not defined OK (
-  echo.
-  echo PARADO: o roteiro do EP%NN% nao esta com status aprovado ^(ou final^). O Jose precisa aprovar a previa antes do final e da capa.
-  goto :erro
-)
 echo [1/3] Voz real e tempos...
 if not exist "projeto\audio\n%NN%_elevenlabs.mp3" (
   echo ERRO: nao achei projeto\audio\n%NN%_elevenlabs.mp3 ^(voz real do ElevenLabs^).

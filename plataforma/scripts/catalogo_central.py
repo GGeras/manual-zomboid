@@ -321,7 +321,7 @@ def nichos():
             por.setdefault(n, []).append(c)
     md = ['# Cenários por nicho/uso', '',
           'GERADO por `python plataforma/scripts/catalogo_central.py --nichos` a partir da Central (Mapas). Não editar à mão: o Jose muda na Central.',
-          'Regra (CLAUDE.md 12): vídeo novo usa o cenário do nicho; sem cenário adaptado, perguntar ao Jose ANTES de criar rascunhos.', '',
+          'Regra (CLAUDE.md 12): vídeo novo usa o cenário do nicho; sem cenário adaptado, lugar mais próximo ou novo com malha do jogo, registrado (não para o vídeo).', '',
           '| nicho/uso | cenários |', '|---|---|']
     md += [f'| {n} | {", ".join(f"`{c}`" for c in sorted(cs))} |' for n, cs in sorted(por.items())]
     (canal / 'cenarios-nichos.md').write_text('\n'.join(md) + '\n', encoding='utf-8')

@@ -11,14 +11,14 @@ Regra do Jose (27/11/2026). Vale para todo episódio.
 ## Cenário certo para o vídeo (nichos/usos)
 - Cada lugar tem **nichos/usos** (ex.: Forja e metal, Animais e criação, Pesca), marcados pelo Jose na Central (Mapas). Cópia para o Claude: `cenarios-nichos.json`/`.md` (gerada, não editar).
 - Vídeo novo: o roteiro declara `nicho:`; escolher o cenário com `python ferramentas/cenario_para.py "<nicho>"`.
-- **Sem cenário adaptado ao nicho: perguntar ao Jose antes de criar rascunhos.** Não improvisar lugar nem reaproveitar um de outro nicho.
+- **Sem cenário adaptado ao nicho** (Bruno, 21/12: não para o vídeo): usar o lugar aprovado mais próximo do tema ou montar com malha e sprite do jogo; registrar aqui como "novo, revisar na Central".
 - Lugar novo ou uso novo: o Jose atualiza os nichos na Central; rodar `catalogo_central.py --nichos` antes de começar.
 
 ## Como melhorar
 - Referência: pasta `media` do jogo ou print do Jose. Sem referência, o detalhe não entra.
 - Sprites e modelos originais. Forma genérica é a primeira a sair.
 - Um lugar = uma função em `projeto/cenarios.js`. Não alterar código de episódio publicado.
-- Cena nova fecha as cercas e usa uma luz só (`qualidade-de-take.md` R2, R3, R7, R8). No mesmo arquivo, opcionais (episódio antigo não muda): `fecharCercas(C)` (mourão em quinas, pontas e batentes; tira o mato encostado), `luzDoDia()` (`hora`, `lampiao`), `sombras(g)` e `umaLuz(g)`. Referência: `projeto/ep55.js`.
+- Cena nova fecha as cercas e usa uma luz só (`regras-de-cena.md` L1, L2, A2, A5). No mesmo arquivo, opcionais (episódio antigo não muda): `fecharCercas(C)` (mourão em quinas, pontas e batentes; tira o mato encostado), `luzDoDia()` (`hora`, `lampiao`), `sombras(g)` e `umaLuz(g)`. Referência: `projeto/ep55.js`.
 - Mudou o lugar: atualizar o registro (episódio e o que entrou).
 - Detalhe pedido pelo Jose vira **herança**: entra abaixo na mesma entrega e já vem ligado no próximo rascunho. Só sai se o roteiro exigir.
 - Ao travar: anotar data, commit e foto em `referencias/lugares/`.

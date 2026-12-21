@@ -460,6 +460,12 @@ def inventario():
         add('efeito.' + n, 'Efeito: ' + nome, 'efeito', 'engine.js#' + n, bloco(eng, n) + (next((l for l in prev.splitlines() if "nome === 'puff'" in l), '') if n == 'puff' else ''), usos(palavra(n)), 'video')   # puff: a prévia (catalogo-prev.js) entra no hash
     add('efeito.shake', 'Efeito: tremor de câmera', 'efeito', 'engine.js#c.shake',
         '\n'.join(l for l in eng.splitlines() if 'shake' in l), usos(r'\.shake\b'), 'video')
+    # efeitos de acabamento (A17, 21/12): permitidos no quadro com o id do catálogo em userData.uid (portão EFEITO FORA DO CATÁLOGO, cena_portoes.mjs)
+    add('efeito.poeira_ar', 'Efeito de acabamento: poeira no ar (pontos claros flutuando em volta do enquadramento)', 'efeito', 'engine.js#dust',
+        '\n'.join(l for l in eng.splitlines() if re.search(r'\bdust\b|updDust|\bdpos\b|\bDN\b', l)), usos(r'\bdust\b'), 'video', "userData.uid = 'efeito.poeira_ar'")
+    _tom = ler('tomada.js')
+    add('efeito.halo_lampiao', 'Efeito de acabamento: halo do lampião aceso (brilho aditivo em volta da chama)', 'efeito', 'tomada.js#BRILHO',
+        '\n'.join(l for l in _tom.splitlines() if 'BRILHO' in l), usos(r'\blampiao\s*\('), 'video', "userData.uid = 'efeito.halo_lampiao'")
 
     # cenários, clima e objetos de cenarios.js
     CLIMA = {'neve', 'nevada', 'manchasNeve', 'pocas', 'chuvaChao', 'calor', 'calorOff', 'clarao', 'clima', 'luzInterior', 'coneLuz', 'neblina'}

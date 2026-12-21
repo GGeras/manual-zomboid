@@ -19,11 +19,17 @@ scene.fog = new THREE.Fog('#0b0d12', 96, 150);
 
 // ---------- câmera isométrica (dimétrica 2:1, como no jogo) ----------
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400);
-const DIR = new THREE.Vector3(1, 0.82, 1).normalize();
+// 21/12 (portão CÂMERA FORA DO JOGO, V1): a projeção do jogo é 2:1 exata (Core.DoPushIsoStuff) = 30,0° de elevação e 45° de azimute;
+// o 0,82 de antes dava 30,11°. y = √2·tan 30° = √(2/3). tiles.js e cenarios.js leem daqui (OLHO_Y)
+export const OLHO_Y = Math.SQRT2 * Math.tan(Math.PI / 6);
+const DIR = new THREE.Vector3(1, OLHO_Y, 1).normalize();
 // fx: { shake: amplitude (unid. do mundo), f: frame atual, punch: 0..1 (entrada de câmera: começa mais perto) }
 let NOW = 0; const TGT = new THREE.Vector3();
 function setCam(tx, tz, h, ty = 1.5, fx = {}) {
-  h *= 0.86 * (1 - (fx.punch || 0) * 0.12);
+  // kit do jogo (window.__JOGO, 21/12; portão TRANCO DE CÂMERA, C8): sem o "punch" de entrada (12% de zoom em 12 quadros = 3,1% num quadro);
+  // o jogo não tem esse zoom e o corte já marca a entrada. Episódios publicados seguem com o punch
+  const pu = window.__JOGO ? 0 : (fx.punch || 0);
+  h *= 0.86 * (1 - pu * 0.12);
   const w = h * W / H;
   cam.left = -w / 2; cam.right = w / 2; cam.top = h / 2; cam.bottom = -h / 2; cam.updateProjectionMatrix();
   const sk = (fx.shake || 0) * 1.7, f = fx.f || 0;   // revisão 04/12 (Jose: "mais impacto e menos constância"): solavanco aleatório por quadro, não onda contínua
@@ -31,8 +37,10 @@ function setCam(tx, tz, h, ty = 1.5, fx = {}) {
   const tgt = new THREE.Vector3(tx + jit(1) * sk + Math.sin(f * .037) * .06 * hand, ty + jit(7) * sk * .7 + Math.sin(f * .051) * .03 * hand, tz + jit(13) * sk + Math.cos(f * .029) * .06 * hand);
   TGT.copy(tgt);
   cam.position.copy(tgt).addScaledVector(DIR, 80); cam.lookAt(tgt);
-  // sombra acompanha o enquadramento
-  sun.position.set(tgt.x - 6, 12, tgt.z + 9); sun.target.position.copy(tgt); sun.target.updateMatrixWorld();
+  // sombra acompanha o enquadramento. Com o relógio do jogo (luzDoDia().hora, 20/12) o sol vem da direção da hora (window.SOL_DIR);
+  // sem ele, o lugar antigo (−6, 12, 9) de sempre (episódios até o 59 não mudam)
+  if (window.SOL_DIR) sun.position.copy(tgt).add(window.SOL_DIR); else sun.position.set(tgt.x - 6, 12, tgt.z + 9);
+  sun.target.position.copy(tgt); sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
 }
 
 // ---------- helpers ----------
@@ -66,7 +74,7 @@ const grassTex = canvasTex(256, (g, s) => {
   g.strokeStyle = 'rgba(0,0,0,.10)'; g.lineWidth = 2; g.strokeRect(0, 0, s, s);
 }, [200, 200]);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ map: grassTex }));
-ground.rotation.x = -Math.PI / 2; scene.add(ground);
+ground.rotation.x = -Math.PI / 2; scene.add(ground); ground.userData.gramaMotor = true;   // 21/12: grama de reserva do motor (nunca no quadro do kit: portão GRAMA DO MOTOR)
 
 const roadTex = canvasTex(256, (g, s) => {
   g.fillStyle = '#3a3a3c'; g.fillRect(0, 0, s, s);
@@ -535,6 +543,8 @@ beamSpot.rotation.x = -Math.PI / 2;
 const DN = 140, dpos = new Float32Array(DN * 3);
 const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(dpos, 3)), new THREE.PointsMaterial({ color: '#fff1d6', size: 3.2, sizeAttenuation: false, transparent: true, opacity: .55, depthWrite: false }));
 dust.frustumCulled = false; scene.add(dust);
+// 21/12 (A17): efeito de acabamento com id do catálogo (efeito.poeira_ar); o portão EFEITO FORA DO CATÁLOGO lê userData.uid
+dust.name = 'poeira_ar'; dust.userData.uid = 'efeito.poeira_ar';
 function updDust() { for (let i = 0; i < DN; i++) { const t = NOW / 30;
   dpos[i * 3] = TGT.x + ((R(i) * 16 + t * (.15 + R(i + 1) * .2)) % 16) - 8; dpos[i * 3 + 1] = .3 + ((R(i + 2) * 4 + t * .08 + Math.sin(t + i) * .1) % 4); dpos[i * 3 + 2] = TGT.z + ((R(i + 3) * 16 + Math.sin(t * .3 + i) * .4) % 16) - 8; }
   dust.geometry.attributes.position.needsUpdate = true; }
@@ -548,7 +558,10 @@ smoke.forEach(m => { m.castShadow = false; m.receiveShadow = false; }); glassP.f
 const relogio = f => { NOW = f; };
 // zera o estado do frame (chamar no início de cada frame)
 function frame(f = 0) {
-  NOW = f; si = 0; gi = 0; ki = 0; smoke.forEach(m => m.visible = false); glassP.forEach(m => m.visible = false); sparkP.forEach(m => m.visible = false); flashL.intensity = 0; flashG.visible = flashChao.visible = flashMiolo.visible = false; dust.visible = true;
+  // 20/12: a direção do sol é do quadro (o __seek é acesso aleatório; a abertura não herda a hora de outro quadro)
+  // 21/12: o comentário acima estava no meio da linha e engolia o resto (si, gi, ki, fumaça, clarão, poeira não zeravam desde o b0cff0ae)
+  NOW = f; window.SOL_DIR = null;
+  si = 0; gi = 0; ki = 0; smoke.forEach(m => m.visible = false); glassP.forEach(m => m.visible = false); sparkP.forEach(m => m.visible = false); flashL.intensity = 0; flashG.visible = flashChao.visible = flashMiolo.visible = false; dust.visible = true;
   bi = 0; pi = 0; blood.forEach(b => b.visible = false); parts.forEach(p => p.visible = false); hideAllZ();
   S.g.visible = true; S.bat.visible = true; S.g.position.y = 0; light('day');
   shards.forEach(({ m, ex, ey }) => { m.visible = true; m.position.set(ex, ey, .05); m.rotation.x = 0; m.material.opacity = .85; });
@@ -561,7 +574,8 @@ function frame(f = 0) {
 const camP = new THREE.PerspectiveCamera(60, W / H, 0.03, 400); let LIVRE = false;
 function livre(olho, alvo, fov = 60) { if (!olho) { LIVRE = false; return; } LIVRE = true; camP.fov = fov; camP.updateProjectionMatrix();
   camP.position.set(olho.x, olho.y, olho.z); camP.lookAt(alvo.x, alvo.y, alvo.z); }
-const draw = () => { updDust(); if (PZ) PZ.syncAll(); renderer.render(scene, LIVRE ? camP : cam); };
+// window.__SEMDESENHO (20/12): pipeline/sons_cena.mjs percorre os quadros só para colher sons e avisos do kit, sem desenhar
+const draw = () => { updDust(); if (PZ) PZ.syncAll(); if (!window.__SEMDESENHO) renderer.render(scene, LIVRE ? camP : cam); };
 
 // ---------- efeitos de golpe ----------
 // rastro do taco (aparece só nos frames do golpe) e estrela de impacto
@@ -586,5 +600,6 @@ function hitFx(x, y, z, age, slot = 0, dir = null) { if (age < 0 || age > 26) re
 export { livre, camP };
 export const U = { R, clamp, lerp, ss, easeOut, face, T };
 export { PZ };
+export { lamps };   // 19/12: a grade de luz (luzmapa.js) desliga estas 3 luzes antigas (só acendiam modelos 3D, nunca sprites)
 export { cv, scene, cam, setCam, light, human, pose, S, Z, zWalk, splat, burst, shards, houses, frame, draw, puff, glass, sparks, flashAt, beam, beamSpot, dust, waves, planks, bottles, cans, gen, heli, rotor, cars, sirenMat, alarmLight, winMat, prop, box, mat, strike, shoveAt, stompAt, ACTD, swoosh, hitFx, relogio };
-export { hemi, sun };   // luzmapa.js: ambiente dos modelos 3D (09/12)
+export { hemi, sun, ground };   // luzmapa.js: ambiente dos modelos 3D (09/12)

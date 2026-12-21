@@ -1,9 +1,9 @@
 // cenarios.js — lugares completos montados com os sprites ORIGINAIS do jogo (tiles.js).
 // Regra do canal (revisão 2026-11-20): lugar nunca vazio — rua com casas, árvores, grama e postes; casa com móveis e eletrodomésticos;
 // fazenda com cercados, feno e cocho. Cada função devolve { C (cena), pontos úteis }. Chame .show() na cena do episódio.
-import { THREE, PZ, S, prop, box, mat, U, W, H, cam, scene, light, hemi, sun } from './engine.js';
+import { THREE, PZ, S, prop, box, mat, U, W, H, cam, scene, light, hemi, sun, dust, OLHO_Y } from './engine.js';
 import { iconeChao, noChao, pulinho } from './animacoes.js';
-import { cena, tileLuz, WALL_H, PX_Y, ehFP } from './tiles.js';
+import { cena, tileLuz, WALL_H, PX_Y, ehFP, alfaSh } from './tiles.js';
 export { tileLuz, WALL_H };
 const { R, clamp, lerp, T } = U;
 const n4 = (p, ids) => ids.map(i => p + i);
@@ -19,7 +19,7 @@ const PAR = { tora: [0, 1, 2, 9, 8].map(i => 'walls_logs_' + i), toras: [0, 1, 2
   bege: [36, 37, 38, 44, 45].map(i => 'walls_interior_house_01_' + i), azul: [64, 65, 66, 72, 73].map(i => 'walls_interior_house_01_' + i) };
 
 // ---------- coisas soltas / em cima de móveis (10/12, Jose): malhas do jogo, sempre assentadas (nunca afundadas no chão) ----------
-const OLHO = new THREE.Vector3(1, .82, 1).normalize();   // = DIR do engine (câmera ortográfica: andar nessa direção não muda a posição na tela)
+const OLHO = new THREE.Vector3(1, OLHO_Y, 1).normalize();   // = DIR do engine (câmera ortográfica: andar nessa direção não muda a posição na tela)
 // lotes de objetos do jogo (assets/pz/itens) carregados só quando a cena pede; o render espera (window.__TILES)
 const comLotes = (lotes, fn) => window.__TILES.push((async () => { try { for (const c of lotes) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default); fn(); } catch (e) { console.warn('cenarios lotes:', e); } })());
 // põe a malha CENTRADA em (x, z) com a base em y. deita: escolhe a posição mais baixa (arma/faca deitada). sobre: móvel (C.obj) em que está em
@@ -160,8 +160,13 @@ export function cochoCheio(C, i, j, agua = false, aoLongoDeX = true, d3 = false)
 }
 
 // porteira de ferro do jogo FECHADA, 2 ladrilhos com o mourão (fixtures_doors_fences_01): objeto.porteira_ferro no Sandbox (15/12). (i, j) = ladrilho noroeste
+// Kit do jogo (window.__JOGO, 21/12; portão PEÇA FALTANDO A16): a porteira de ferro do jogo é a Double Door de 4 peças (newtiledefinitions,
+// assets/tiles/moveis.js fixtures_doors_fences_01_120). Pelo jogo (IsoDoor.DoubleDoorWestClosedYOffset 0,−1,−2,−3: a folha W segue para o norte) e pelo desenho: W de norte a sul = 113 (mourão no norte), 112 (roda),
+// 121 (roda), 120 (folha para o norte); N de oeste a leste = 114 (mourão no oeste), 115, 122, 123. As 2 peças de antes eram meia porteira
+// (episódios publicados seguem assim)
 export function porteiraFerro(C, i, j, aoLongoDeX = true) {
   const F = n => 'fixtures_doors_fences_01_' + n;
+  if (window.__JOGO) return (aoLongoDeX ? [114, 115, 122, 123].map((n, k) => ['N', n, k, 0]) : [113, 112, 121, 120].map((n, k) => ['W', n, 0, k])).map(([l, n, di, dj]) => C.face(l, F(n), i + di, j + dj));
   return (aoLongoDeX ? [['N', 114, 0, 0], ['N', 115, 1, 0]] : [['W', 113, 0, 0], ['W', 112, 0, 1]]).map(([l, n, di, dj]) => C.face(l, F(n), i + di, j + dj));
 }
 
@@ -226,7 +231,8 @@ export function borda(C, [i0, j0, i1, j1], o = {}) { const sd = o.seed || 3, pas
 }
 // animal do jogo parado no cenário (malha + 1 quadro do idle/comendo do jogo), com o casco/pé no chão; escala do EP16 (vaca .74, ovelha .82, ave 1)
 const ESC_ANIMAL = { A_cow: .74, A_sheep: .82, A_hen: 1, A_rooster: 1 }, CLIPE_ANIMAL = { A_cow: 'cow', A_sheep: 'sheep', A_hen: 'hen', A_rooster: 'rooster' };
-export function animalParado(C, key, i, j, ry, o = {}) { const g = PZ.animalPZ(key, 1.94 * ESC_ANIMAL[key]); g.position.set(i, 0, j); g.rotation.y = ry; C.G.add(g);
+// kit do jogo (window.__JOGO, Bruno 21/12): bicho na escala do jogo (ModelScale 1,5, sem multiplicador próprio: V10)
+export function animalParado(C, key, i, j, ry, o = {}) { const g = PZ.animalPZ(key, window.__JOGO ? PZ.ESCALA_JOGO : 1.94 * ESC_ANIMAL[key]); g.position.set(i, 0, j); g.rotation.y = ry; C.G.add(g);
   PZ.animalClip(g, CLIPE_ANIMAL[key] + (o.come ? '_eat' : '_idle'), o.quadro || 0, true); g.updateMatrixWorld(true); g.traverse(m => { if (m.isSkinnedMesh) m.skeleton.update(); });
   g.position.y += .02 - new THREE.Box3().setFromObject(g, true).min.y; return g; }
 
@@ -247,11 +253,13 @@ export function fazenda(x0, z0, o = {}) {   // o.producao (EP29): cercado C com 
   // três cercados: A (vacas) à esquerda, B (ovelhas) à direita, C (galinhas) na frente à direita
   // revisão 04/12 (Jose: "adicione uma portinhola"): cada cercado tem a passagem voltada para a trilha do meio (A: leste, B: oeste, C: norte)
   // 10/12 (Jose: "porteira ocupa 2 espaços, fechada"): o vão tem 2 ladrilhos, com a porteira de metal do jogo FECHADA (a _124 de antes é a ABERTA)
-  const portao = o.producao ? { A: ['e-4', 'e-3'], B: ['w-4', 'w-3'], C: ['w2', 'w3'] } : { A: [], B: [], C: [] };   // revisão 07/12 (Jose: "a porta do cercado das galinhas deve ser aqui", ladrilho (1, 2)): C abre para a trilha, a oeste, em j 2
+  const portao = o.producao ? (window.__JOGO ? { A: ['e-5', 'e-4', 'e-3', 'e-2'], B: ['w-5', 'w-4', 'w-3', 'w-2'], C: ['w2', 'w3', 'w4', 'w5'] } : { A: ['e-4', 'e-3'], B: ['w-4', 'w-3'], C: ['w2', 'w3'] }) : { A: [], B: [], C: [] };   // kit (21/12): a porteira do jogo tem 4 ladrilhos   // revisão 07/12 (Jose: "a porta do cercado das galinhas deve ser aqui", ladrilho (1, 2)): C abre para a trilha, a oeste, em j 2
   cercado(C, -11, -3, -8, -1, { portao: portao.A }); cercado(C, 2, 10, -8, -1, { portao: portao.B }); cercado(C, 2, 8, 2, 7, { portao: portao.C });
   // porteira fechada de cada cercado: borda W = fixtures_doors_fences_01_113 (com o mourão) + _112 no ladrilho seguinte; { portaoMetal: false } = estacas de madeira
-  if (o.producao) { const mt = o.portaoMetal ?? true, folha = (i, j) => { if (mt) { C.parede('W', 'fixtures_doors_fences_01_113', i, j); C.parede('W', 'fixtures_doors_fences_01_112', i, j + 1); }
-      else [j, j + 1].forEach(k => C.parede('W', 'fencing_01_4', i, k, { tint: '#d9b886' })); };
+  if (o.producao) { const mt = o.portaoMetal ?? true, folha = (i, j) => { const j0 = j < 0 ? j - 1 : j;   // kit: as 4 peças do jogo (A e B: j −5…−2; C: j 2…5)
+      if (mt && window.__JOGO) { porteiraFerro(C, i, j0, false); return; }
+      if (mt) { C.parede('W', 'fixtures_doors_fences_01_113', i, j); C.parede('W', 'fixtures_doors_fences_01_112', i, j + 1); }
+      else (window.__JOGO ? [0, 1, 2, 3].map(k => j0 + k) : [j, j + 1]).forEach(k => C.parede('W', 'fencing_01_4', i, k, { tint: '#d9b886' })); };
     folha(-2, -4); folha(2, -4); folha(2, 2); }   // A (vão a leste), B e C (vão a oeste)
   // feno, cochos, sal, comedouros
   if (!o.producao) { [[-10, -7], [-9, -7], [-4, -7]].forEach(([i, j]) => C.obj('farm_01_8', i, j, { w: .8, d: .8 })); }
@@ -327,7 +335,7 @@ export function casaDentro(x0, z0, o = {}) {
   const C = cena(x0, z0), P = PAR[o.parede || 'bege'], E = PAR.siding;
   const completa = o.completa ?? true, rackTV = o.rackTV ?? true, pia = o.pia ?? 'fixtures_sinks_01_9', tvI = o.tvI ?? 4;
   const barricadas = o.barricadas ?? !o.janelaLivre, comQuarto = o.quarto ?? true;
-  C.chao(PISO.grama, -10, -10, 18, 16, { seed: 9 });
+  C.chao(PISO.grama, -10, -10, 18, 16, { seed: 9, sorte: o.gramaSorte ?? true });   // 19/12 (Bruno, EP58: "textura do chão replicada"): sorteio sem as diagonais da conta padrão
   C.chao(PISO.madeira, 0, 0, 5, 7, { y: .02 }); C.chao(PISO.cozinha, 6, 0, 9, 7, { y: .02 });
   // 04/12 (Jose: "aumente o tapete"): tapete 4×3 do jogo (i 1..4, j 3..5), com a mesa de centro em cima: cantos 6/7/0/1, bordas 2 (W) 5 (N) 3 (E) 4 (S), miolo 60
   // revisão 04/12: tapete na frente da TV (i tvI-2..tvI+1, j 2..4), embaixo da mesa de centro e das poltronas
@@ -497,7 +505,7 @@ export function casaDentro(x0, z0, o = {}) {
 
 // ---------- câmera: põe o personagem numa faixa da tela (sy = fração da altura, 0 = topo) para os modais ficarem acima dele ----------
 // regra da revisão: modal nunca cobre o personagem/a animação → personagem na faixa de baixo (sy ≈ .74), modais na faixa de cima.
-const UPV = new THREE.Vector3(0, 1, 0).addScaledVector(new THREE.Vector3(1, .82, 1).normalize(), -.82 / Math.hypot(1, .82, 1)).normalize();
+const UPV = new THREE.Vector3(0, 1, 0).addScaledVector(OLHO, -OLHO.y).normalize();
 export function camOn(c, x, z, h, sy = .74, y = 1) { const k = (sy - .5) * h * .86; c.cam(x + UPV.x * k, z + UPV.z * k, h, y + UPV.y * k); }
 
 // ---------- andar de verdade: a animação do jogo é "no lugar" (o jogo move o corpo); aqui o corpo anda junto, sem patinar ----------
@@ -681,8 +689,9 @@ export function pocas(C, lista) { lista.forEach(([i, j, w, d], n) => { const m =
   m.rotation.x = -Math.PI / 2; m.scale.set(w, d, 1); m.position.set(C.x(i), .04, C.z(j)); POCAS.add(m);
   for (let r = 0; r < 7; r++) { const g = new THREE.Group(); [[.9, 1, .75], [.5, .58, .45]].forEach(([a, b, op]) => { const q = new THREE.Mesh(new THREE.RingGeometry(a, b, 20), new THREE.MeshBasicMaterial({ color: '#dbe8f3', transparent: true, opacity: 0, depthWrite: false })); q.rotation.x = -Math.PI / 2; q.userData.op = op; g.add(q); });
     g.userData = { x: C.x(i), z: C.z(j), w, d, s: n * 13 + r }; POCAS.add(g); rings.push(g); } }); }
-export function chuvaChao(f) { POCAS.visible = true; rings.forEach(g => { const u = g.userData, per = 14 + R(u.s + 5) * 10, ciclo = Math.floor((f + R(u.s) * per) / per), a = ((f + R(u.s) * per) % per) / per, sd = u.s + ciclo * 17;
-  g.position.set(u.x + (R(sd + 1) - .5) * u.w * 1.2, .045, u.z + (R(sd + 2) - .5) * u.d * 1.2); g.scale.setScalar(.04 + a * .2); g.children.forEach(q => { q.material.opacity = q.userData.op * (1 - a) * (1 - a); }); }); }
+export function chuvaChao(f, k = 1) { POCAS.visible = true;   // k: força da chuva (0 = parou: poças ficam, sem anéis)
+  rings.forEach(g => { const u = g.userData, per = 14 + R(u.s + 5) * 10, ciclo = Math.floor((f + R(u.s) * per) / per), a = ((f + R(u.s) * per) % per) / per, sd = u.s + ciclo * 17;
+  g.position.set(u.x + (R(sd + 1) - .5) * u.w * 1.2, .045, u.z + (R(sd + 2) - .5) * u.d * 1.2); g.scale.setScalar(.04 + a * .2); g.children.forEach(q => { q.material.opacity = q.userData.op * (1 - a) * (1 - a) * k; }); }); }
 
 // ---------- camadas de tela (por cima do 3D, por baixo dos textos) ----------
 // 'gelo': bordas congeladas; 'sol': brilho forte e quente de verão; 'chuva': tela mais fria e escura
@@ -1277,7 +1286,7 @@ export function lago(x0, z0, o = {}) {
       tile(x, w, h, () => { const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, 'rgba(235,240,240,' + (.16 + R2(k + 7) * .2) + ')'); g.addColorStop(1, 'rgba(235,240,240,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 6.29); x.fill(); }); } });
   const bancos = [[-9, 10, .9, 14, 5.5, .26], [7, 10, -.6, 12, 5, .24], [-2, 4, .5, 14, 6, .22], [5, -3, -.45, 16, 6.5, .36], [-8, -6, .7, 16, 6.5, .34], [0, 14, -.3, 18, 7, .18]].map(([x0, y0, v, w, h, op], k) => { const t = nevTex.clone(); t.needsUpdate = true; t.repeat.set(1.2, .6); t.offset.set(k * .17, k * .23);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); m.renderOrder = 5; m.visible = false; m.userData = { x0, y0, v, op, k }; C.G.add(m); return m; });
-  const DIRC = new THREE.Vector3(1, .82, 1).normalize(), RGT = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), DIRC).normalize(), UPC = new THREE.Vector3().crossVectors(DIRC, RGT).normalize(), QC = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), DIRC);
+  const DIRC = OLHO.clone(), RGT = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), DIRC).normalize(), UPC = new THREE.Vector3().crossVectors(DIRC, RGT).normalize(), QC = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), DIRC);
   const bruma = [[.12, 1], [.45, -.7], [.9, .5], [1.5, -.4]].map(([y, v], k) => { const t = nevTex.clone(); t.needsUpdate = true; t.repeat.set(2.2 + k * .5, 1.1 + k * .2);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(0, y, -3); m.userData = { v, k }; m.visible = false; C.G.add(m); return m; });
   // ondulações (onde há peixe): anéis que abrem e somem, no ponto fixo da pescaria
@@ -1500,7 +1509,7 @@ export function patioAbate(FZ, o = {}) {   // o.estrado = false: chão de terra 
   window.__TILES = window.__TILES || [];
   window.__TILES.push((async () => { try { const IDX = (await import('./assets/pz/itens/_index.js')).default, cats = [...new Set(NA_MESA.map(([, n]) => IDX[n] && IDX[n].cat).filter(Boolean))];
     for (const c of cats) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
-    NA_MESA.forEach(([m, n, di, dj, ry]) => { if (!PZ.hasMesh(n)) return; const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, 1.94 * (ESC_MESA[n] || 1)), g = new THREE.Group(); it.rotation.x = DEITA[n] || 0; g.add(it); g.rotation.y = ry; g.updateMatrixWorld(true);
+    NA_MESA.forEach(([m, n, di, dj, ry]) => { if (!PZ.hasMesh(n)) return; const it = PZ.itemModel(n, (PZ.MODELS.mesh[n] || {}).tex || n, window.__JOGO ? PZ.ESCALA_JOGO : 1.94 * (ESC_MESA[n] || 1)), g = new THREE.Group(); it.rotation.x = DEITA[n] || 0; g.add(it); g.rotation.y = ry; g.updateMatrixWorld(true);
       const bb = new THREE.Box3().setFromObject(it); it.position.y -= bb.min.y; g.position.set(IM + .01 + di * .4, TOPO(MESAS[m]), JM[m] + .05 + dj * .4); C.G.add(g); });
   } catch (e) { console.warn('patioAbate mesas:', e); } })());
   // animal do jogo com a pose final do clipe (quadro 1 dos clipes de 2 quadros: *_dead, *_onhook) ASSENTADO: o ponto mais baixo da malha fica em yMin
@@ -1533,17 +1542,57 @@ export function fecharCercas(C, o = {}) {
 // umaLuz(raiz): sprite sem luz vira Lambert e modelo do jogo perde o brilho próprio; chão, cerca, planta, móvel, item, bicho e personagem passam a
 // reagir ao mesmo sol, céu e lampião. Chamar quando os sprites e modelos já carregaram. userData.semLuz = true deixa de fora (cursor de obra).
 const semDobra = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;'); };
-export function umaLuz(raiz) { raiz.updateMatrixWorld(true); const feitos = new Map(), q = new THREE.Quaternion();
+const LUZ_FEITOS = new Map();   // material original → Lambert (um só por material em toda a cena: umaLuz e luzAutomatica dividem)
+export function umaLuz(raiz) { raiz.updateMatrixWorld(true); const feitos = LUZ_FEITOS, q = new THREE.Quaternion();
   raiz.traverse(o => { if (!o.isMesh || o.userData.semLuz) return; const a = o.material; if (!a || Array.isArray(a)) return;
     if (a.isMeshLambertMaterial) { if (a.emissiveMap) a.emissiveIntensity = 0; return; }   // modelos do jogo: sem brilho próprio
     if (!a.isMeshBasicMaterial || a.blending === THREE.AdditiveBlending || !a.map && !a.userData.tint) return;
     const volume = o.parent?.parent?.userData?.h !== undefined && o.geometry.type === 'BoxGeometry' && !o.userData.tile;   // peça de móvel 3D: mantém as faces
     let m = feitos.get(a); if (!m) { m = new THREE.MeshLambertMaterial({ map: a.map, color: (a.userData.tint || a.color).clone(), alphaTest: a.alphaTest, side: a.side, transparent: a.transparent, opacity: a.opacity, depthWrite: a.depthWrite });
-      if (!volume) m.onBeforeCompile = semDobra; m.customProgramCacheKey = () => volume ? 'vol' : 'chapa'; feitos.set(a, m); }
+      const pre = a.map?.premultiplyAlpha;   // desenho do jogo pré-multiplicado (tiles.js alfaLimpo): divide pela alfa, sem borda branca
+      m.onBeforeCompile = sh => { if (!volume) semDobra(sh); if (pre) alfaSh(sh); }; m.customProgramCacheKey = () => (volume ? 'vol' : 'chapa') + (pre ? '|alfa' : ''); feitos.set(a, m); }
     o.material = m; o.receiveShadow = true;
     if (!volume) { const g = o.geometry.clone(), up = new THREE.Vector3(0, 1, 0).applyQuaternion(o.getWorldQuaternion(q).invert()), n = new Float32Array(g.attributes.position.count * 3);
       for (let k = 0; k < n.length; k += 3) up.toArray(n, k); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); o.geometry = g; o.castShadow = false; }
     else o.castShadow = true; }); }
+// luzAutomatica() (Bruno 19/12: "a iluminação deve reagir igual para todos os itens ao mesmo tempo, não cada um setado à mão"): ligada por
+// luzDoDia() e luzMapa(). Antes de cada quadro, todo mesh novo da cena (chão, cerca, planta, móvel, item, bicho, personagem, o que o episódio
+// puser depois) passa por umaLuz + sombras uma vez (userData.luzA). O que ficar sem luz (desenho sem Lambert, fora de semLuz/aditivo) sai no
+// console como "LUZ:" com o nome: o q.mjs/prévia mostram, e a conferência de sombra (R24) acontece na criação, não na revisão do Bruno
+let luzAutoLigada = false, luzAutoSoPoeira = true;
+// o = { luz: false }: só tira a poeira (luzMapa: a grade do jogo já ilumina desenho e modelo juntos; trocar o material apagava a grade)
+export function luzAutomatica(o = {}) { if (o.luz !== false) luzAutoSoPoeira = false; if (luzAutoLigada) return; luzAutoLigada = true; const avisados = new Set(), novos = [];
+  const passa = () => { if (luzAutoSoPoeira) return; novos.length = 0; scene.traverse(o => { if (o.isMesh && !o.userData.luzA) novos.push(o); }); if (!novos.length) return;
+    for (const o of novos) { o.userData.luzA = 1; if (o.userData.semLuz) continue; umaLuz(o); sombras(o);
+      const m = o.material; if (o.visible && m && !Array.isArray(m) && m.isMeshBasicMaterial && m.map && m.blending !== THREE.AdditiveBlending) {
+        const nome = o.userData.tile || o.userData.uid || o.parent?.userData?.uid || o.parent?.userData?.item || o.name || 'sem nome'; if (!avisados.has(nome)) { avisados.add(nome); console.warn('LUZ: sem luz', nome); } } } };
+  // a "poeira no ar" do engine (pontos claros de 3 px) não existe no jogo: virava pixel branco solto no quadro (Bruno 19/12); some aqui
+  const antes = scene.onBeforeRender; scene.onBeforeRender = (...a) => { dust.visible = false; passa(); if (antes) antes(...a); }; }
+// semAtravessar(raiz, rx) (Bruno 19/12: "verifique se estão atravessando a cerca"): objeto posto pelo episódio (uid casa com rx) que cruza
+// cerca, portão ou parede do mapa é empurrado para fora pelo lado mais perto (até 3 vezes); se não sair, some. Desenho de planta (sprite)
+// conta pela base: a menos de .35 da linha da cerca, some. Devolve a lista do que mexeu, para o console da prévia
+export function semAtravessar(raiz, rx, o = {}) { raiz.updateMatrixWorld(true); const B = [], mexeu = [], v = new THREE.Vector3(), bar = o.barreira || /fencing|fixtures_doors_fences|walls_/;
+  raiz.traverse(m => { if (m.isMesh && bar.test(m.userData.tile || '')) { const b = new THREE.Box3().setFromObject(m), d = b.getSize(v);
+    if (d.x < .1) { b.min.x -= .05; b.max.x += .05; } if (d.z < .1) { b.min.z -= .05; b.max.z += .05; } B.push(b); } });
+  // kit (window.__JOGO, 21/12; portão ITEM ESCONDIDO NO MÓVEL): a caixa 3D do jogo de móvel que chega no chão (mesa, banco, bancada) também é barreira para
+  // o que está no chão (o tampo cobre o que fica embaixo); o que está em cima dela (no tampo) não conta
+  if (window.__JOGO) raiz.traverse(m => { if (!m.isMesh || !m.userData.caixaJogo || m.geometry?.type !== 'BoxGeometry') return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld); if (b.min.y < .1 && b.max.y > .2) { b.userData = { chao: b.max.y - .05 }; B.push(b); } });
+  const cruza = bb => B.find(b => b.intersectsBox(bb) && !(b.userData && bb.min.y > b.userData.chao));
+  for (const g of [...raiz.children]) { const u = g.userData.uid; if (!u || !rx.test(u) || !g.visible) continue;
+    if (g.userData.tile && !g.userData.m3d) { const p = g.position; if (B.some(b => b.userData ? p.x > b.min.x && p.x < b.max.x && p.z > b.min.z && p.z < b.max.z : p.x > b.min.x - .35 && p.x < b.max.x + .35 && p.z > b.min.z - .35 && p.z < b.max.z + .35)) { g.visible = false; mexeu.push(u + ' (some)'); } continue; }
+    let k = 0, bb = new THREE.Box3().setFromObject(g).expandByScalar(-.02), b;
+    while ((b = cruza(bb)) && k++ < 3) { const dx = Math.min(bb.max.x - b.min.x, b.max.x - bb.min.x), dz = Math.min(bb.max.z - b.min.z, b.max.z - bb.min.z);
+      if (dx < dz) g.position.x += (bb.getCenter(v).x < (b.min.x + b.max.x) / 2 ? -1 : 1) * (dx + .06); else g.position.z += (bb.getCenter(v).z < (b.min.z + b.max.z) / 2 ? -1 : 1) * (dz + .06);
+      g.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(g).expandByScalar(-.02); }
+    if (cruza(bb)) { g.visible = false; mexeu.push(u + ' (some)'); } else if (k) mexeu.push(u); }
+  // kit: o que está no chão e fica ATRÁS da caixa do móvel na câmera do jogo (o raio até a câmera cruza a caixa) some — o móvel o tapava
+  if (window.__JOGO) { const MV = B.filter(b => b.userData), R = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(1, OLHO_Y, 1).normalize());
+    if (MV.length) for (const g of raiz.children) { const u = g.userData.uid; if (!u || !rx.test(u) || !g.visible) continue; const bb = new THREE.Box3().setFromObject(g); if (bb.isEmpty() || bb.max.y > .5) continue;
+      const c = bb.getCenter(new THREE.Vector3()), h = bb.getSize(new THREE.Vector3()).multiplyScalar(.4);
+      const pts = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, e]) => new THREE.Vector3(c.x + a * h.x, bb.max.y, c.z + e * h.z));
+      if (pts.some(q => MV.some(b => !b.containsPoint(q) && R.origin.copy(q) && R.intersectsBox(b)))) { g.visible = false; mexeu.push(u + ' (atrás do móvel)'); } } }
+  if (mexeu.length) console.warn('CERCA: fora da cerca', mexeu.join(', ')); return mexeu; }
 // sombras(g): o que é modelo com luz faz e recebe sombra; a mancha redonda falsa do pz.js sai
 export const sombras = g => g.traverse(m => { if (m.isMesh && m.geometry?.type === 'CircleGeometry' && m.material?.color?.getHex() === 0) { m.visible = false; return; }
   if (m.isMesh && !m.material?.isMeshBasicMaterial && !m.isPoints) { m.castShadow = true; m.receiveShadow = true; } });
@@ -1553,15 +1602,51 @@ export const sombras = g => g.traverse(m => { if (m.isMesh && m.geometry?.type =
 export const DIA_DO_JOGO = [[0, '#6674aa', '#94a4d8', '#22242e', 1.55, '#a8bcff', .8], [5.5, '#66709c', '#98a0c8', '#22222c', 1.3, '#b0b8ff', .8], [7.5, '#f6d9bc', '#e8d4d8', '#4a3a2c', 1.7, '#ffb878', 2.2],
   [10, '#ffffff', '#dfe6f5', '#5a4a30', 2.0, '#ffe6c4', 2.6], [14, '#fffaf0', '#dfe6f5', '#5a4a30', 2.0, '#ffedd0', 2.7], [16.5, '#ffdfae', '#f4d6b8', '#4e3a26', 1.8, '#ffb460', 2.9],
   [18, '#ffac66', '#ffbc92', '#44301e', 1.6, '#ff9442', 3.1], [19.3, '#c4705c', '#c890a0', '#2e2424', 1.4, '#ff7a40', 2.0], [20.5, '#747cae', '#9ca4d4', '#26262e', 1.6, '#a8bcff', .8], [24, '#6674aa', '#94a4d8', '#22242e', 1.55, '#a8bcff', .8]];
-export function luzDoDia(o = {}) { const L = o.metade || 16;
+// 20/12 (L2, "personagem escuro" em 19 quadros do EP60): sem valores, o sol vence o céu (céu ×0,5, sol ×1,6), como o EP57/59 já usavam;
+// hora() grava a direção do sol em window.SOL_DIR e o setCam do motor passa a seguir a hora (antes punha o sol fixo e era preciso chamar sol())
+export function luzDoDia(o = {}) { const L = o.metade || 16; luzAutomatica();
   sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -L, right: L, top: L, bottom: -L, far: 90 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.map?.dispose(); sun.shadow.map = null;
-  const PL = new THREE.PointLight('#ffb968', 0, 7, 1.4); scene.add(PL);
+  const PL = new THREE.PointLight('#ffb968', 0, 7, 1.4); scene.add(PL); const DIR = new THREE.Vector3(-6, 12, 9);
   const mistura = (a, b, t) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString(), sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
   return { PL,
     hora(h) { light('day'); PL.intensity = 0; h = ((h % 24) + 24) % 24; let k = 0; while (k < DIA_DO_JOGO.length - 2 && h >= DIA_DO_JOGO[k + 1][0]) k++;
       const a = DIA_DO_JOGO[k], b = DIA_DO_JOGO[k + 1], t = clamp((h - a[0]) / (b[0] - a[0]));
-      hemi.color.set(mistura(a[2], b[2], t)); hemi.groundColor.set(mistura(a[3], b[3], t)); hemi.intensity = lerp(a[4], b[4], t); sun.color.set(mistura(a[5], b[5], t)); sun.intensity = lerp(a[6], b[6], t); hemi.intensity *= .8; sun.intensity *= .74;
+      hemi.color.set(mistura(a[2], b[2], t)); hemi.groundColor.set(mistura(a[3], b[3], t)); hemi.intensity = lerp(a[4], b[4], t); sun.color.set(mistura(a[5], b[5], t)); sun.intensity = lerp(a[6], b[6], t); hemi.intensity *= o.ceu ?? .5; sun.intensity *= o.sol ?? 1.6;
       const dia = h > 6 && h < 19.8, q = dia ? (h - 6) / 13.8 * Math.PI : 2.2, el = dia ? .16 + .95 * Math.sin(q) : .75;
-      sun.position.copy(sun.target.position).add(new THREE.Vector3(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.25, Math.sin(q)) * Math.cos(el)).multiplyScalar(20)); },
+      DIR.set(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.25, Math.sin(q)) * Math.cos(el)).multiplyScalar(20); sun.position.copy(sun.target.position).add(DIR); window.SOL_DIR = DIR; },
+    // sol() (19/12): o setCam do motor põe o sol num lugar fixo a cada quadro; chamar depois da câmera para a hora mover o sol e a sombra (R2)
+    sol() { sun.position.copy(sun.target.position).add(DIR); sun.updateMatrixWorld(); },
     lampiao(obj, h) { const n = sm((h - 18.6) / 1.6); obj.visible = true; PL.intensity = 9 * n; PL.position.set(obj.position.x, .7, obj.position.z + .2); } };
 }
+// luzDoJogo(J, o) (Bruno 21/12: "noite do jogo + fonte"): a luz por hora e estação é a TABELA DO JOGO (assets/pz/luz_do_jogo.json, gerada por
+// pipeline/pz/luz_do_jogo.py de ClimateMain.lua + jar; nenhuma cor à mão). Só o kit (tomada.js) usa; luzDoDia/DIA_DO_JOGO ficam para os episódios até o 59.
+//   tom do jogo (amb × Lerp(1, cor, força)) multiplica o desenho em sRGB: a luz do motor é esse tom em linear (^2,2) × π (Lambert = cor/π).
+//   Noite: ~15% do brilho do meio-dia (piso NightDarkness 0,15 + lua até 0,075), cinza neutro (|R − B| ≈ 0). Dia ao meio-dia = desenho × 0,86/0,82/0,74.
+//   O jogo não tem sol direcional: o motor guarda 25% da luz do dia no sol (sombra suave e forma do corpo; o chão na sombra fica em ≥ 0,75 dele),
+//   sol com a direção da hora (nasce em +x, passa por +z, se põe em −x) e nada à noite. Neblina e fundo = ColFogNew do jogo (0,5/0,5/0,55) × a luz.
+//   o = { estacao: 'verao'|'outono'|'inverno'|'primavera', lua: 0..1, sol: 0,25 (fração do sol), ganho: 1, metade: meio lado da sombra (m) }
+export function luzDoJogo(J, o = {}) { const L = o.metade || 16; luzAutomatica();
+  sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -L, right: L, top: L, bottom: -L, far: 90 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.map?.dispose(); sun.shadow.map = null;
+  // luz de item do jogo (cor 1 / 0,82 / 0,71; raio do lampião 15): o kit acende uma por fonte (tomada.js lampiao)
+  const PL = new THREE.PointLight(new THREE.Color().setRGB(1, .8235, .7059, THREE.SRGBColorSpace), 0, 15, 0); scene.add(PL); const DIR = new THREE.Vector3(-6, 12, 9);
+  const est = J.estacoes[o.estacao || 'verao'] || J.estacoes.verao, H0 = est.horas, H1 = (J.estacoes_lua || {})[o.estacao || 'verao'] || H0, lua = clamp(o.lua || 0);
+  const linha = h => { h = ((h % 24) + 24) % 24; const k = Math.min(H0.length - 2, Math.floor(h * 20)), t = clamp(h * 20 - k);
+    const a = H0[k].map((v, i) => lerp(v, H1[k][i], lua)), b = H0[k + 1].map((v, i) => lerp(v, H1[k + 1][i], lua)); return a.map((v, i) => lerp(v, b[i], t)); };
+  const lum = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2], DIA = linha(est.meio_dia), LDIA = lum(DIA.slice(2, 5)), SF = o.sol ?? .25, G = (o.ganho ?? 1) * Math.PI;
+  const lin = v => Math.pow(Math.max(0, v), 2.2), cor = new THREE.Color();
+  const api = { PL, J, est, info: null,
+    // tom do jogo na hora h (sRGB, multiplica o desenho): de dia o tom do jogo; na noite, o cinza da noite com o brilho do piso (15% do meio-dia)
+    tom(h) { const [, amb, r, g, b, n, ds] = linha(h), t = [r, g, b], k = (1 - n) + n * LDIA / Math.max(.05, lum(t)); return { rgb: t.map(v => amb * v * k), amb, n, ds }; },
+    hora(h) { light('day'); PL.intensity = 0; const T = api.tom(h), h24 = ((h % 24) + 24) % 24, dia = h24 > est.nascer && h24 < est.por;
+      const q = dia ? (h24 - est.nascer) / (est.por - est.nascer) * Math.PI : 2.2, el = dia ? .1 + .95 * Math.sin(q) : .75, vis = dia ? (1 - T.n) * clamp(Math.sin(q) / .12) : 0;
+      const Ll = T.rgb.map(lin), s = SF * vis;
+      hemi.color.setRGB(Ll[0] * (1 - s), Ll[1] * (1 - s), Ll[2] * (1 - s)); hemi.groundColor.copy(hemi.color).multiplyScalar(.8); hemi.intensity = G;
+      const se = Math.max(Math.sin(el), .3); sun.color.setRGB(Ll[0] * s / se, Ll[1] * s / se, Ll[2] * s / se); sun.intensity = G;
+      DIR.set(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.25, Math.sin(q)) * Math.cos(el)).multiplyScalar(20); sun.position.copy(sun.target.position).add(DIR); window.SOL_DIR = DIR;
+      // neblina do jogo (ColFogNew) na luz da hora: a borda nunca é preto nem a grama do motor
+      // (o tom de cor fica na cena; a neblina só escurece junto: cinza do jogo × brilho da hora)
+      const nb = J.neblina || [.5, .5, .55], lz = Math.min(1, lum(T.rgb) / LDIA); cor.setRGB(nb[0] * lz, nb[1] * lz, nb[2] * lz, THREE.SRGBColorSpace);
+      scene.background = scene.background && scene.background.isColor ? scene.background.copy(cor) : cor.clone(); if (scene.fog) scene.fog.color.copy(cor);
+      return api.info = { h: h24, rgb: T.rgb, amb: T.amb, n: T.n, noite: !dia, luz: lum(T.rgb), nascer: est.nascer, por: est.por }; },
+    sol() { sun.position.copy(sun.target.position).add(DIR); sun.updateMatrixWorld(); } };
+  return api; }

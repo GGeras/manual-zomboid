@@ -3,17 +3,17 @@
 // livro-volumes, leit-tempo, livro-retoma, leit-escuro, xp-regras. Modais só pelo kit H.modal (Q.bloco): entram na palavra e saem por Q.esconde.
 const LAB = 'PROJECT ZOMBOID · <b>LEITURA</b>';
 const TXT = [
-  "Leu trinta por cento do livro de Carpintaria? Bônus zero.",
+  "Leu trinta por cento do livro de Carpintaria? O bônus é zero.",
   "Martelando, sua XP sai igual à de quem nunca abriu o livro.",
-  "O livro só liga num ponto exato. E não é a metade.",
-  "Até lá, você paga: duzentas e vinte páginas, sete horas e vinte de jogo.",
-  "Cansou? Pode parar: as páginas ficam salvas, até em outra cópia do livro.",
-  "No escuro, o jogo trava: \"Muito escuro para ler.\" Lanterna acesa na mão resolve.",
-  "Agora o ponto. Inteiro, o volume um triplica a XP.",
-  "Cada dez por cento vale um décimo: com trinta, fica abaixo de um, e o jogo ignora.",
-  "No volume um, o bônus só liga em quarenta por cento.",
-  "Nos volumes quatro e cinco, dez por cento já liga.",
-  "Então, no volume um, passe dos quarenta antes de pegar no martelo.",
+  "Primeiro, o básico: o livro não dá nível, ele multiplica a XP que você ganha praticando. E esse bônus só liga num ponto exato, que não é a metade.",
+  "Pra ler o volume um inteiro, são duzentas e vinte páginas: sete horas e vinte de jogo.",
+  "Cansou no meio? Pode parar: as páginas lidas ficam salvas, até se você pegar outra cópia do livro.",
+  "E precisa de luz: no escuro, o jogo trava com \"Muito escuro para ler.\" Um Lampião aceso na mão resolve.",
+  "Agora, como o bônus é calculado. Lido inteiro, o volume um triplica a XP.",
+  "Cada dez por cento lido vale um décimo disso. Com trinta, o bônus fica abaixo de um, e abaixo de um o jogo ignora.",
+  "Então o detalhe é este: no volume um, o bônus só liga em quarenta por cento.",
+  "Nos volumes mais altos é mais fácil: no quatro e no cinco, dez por cento já liga.",
+  "Resumindo: no volume um, passe dos quarenta antes de pegar no martelo.",
   "Lê tudo antes ou sai martelando? Manda pra quem largou o livro no começo.",
 ];
 window.TXT = TXT;
@@ -22,9 +22,9 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 30,
-  pausas: [.4, .4, .7, .4, .4, .7, .4, .4, .4, .7, .4, 0],
-  T: [0.0, 3.88, 9.56, 14.16, 20.51, 25.95, 31.52, 36.22, 43.05, 47.33, 52.31, 57.11], END: 61.76,   // provisório: o previa.bat refaz com a voz
-  PAL: [[0.07, 0.28, 0.69, 0.79, 1.17, 1.28, 1.51, 1.6, 2.59, 3.18], [0.3, 1.13, 1.28, 1.65, 1.93, 2.79, 3.08, 3.22, 3.38, 3.85, 4.6, 4.96], [0.3, 0.55, 0.97, 0.98, 1.33, 1.48, 1.96, 2.99, 3.13, 3.28, 3.44, 3.62], [0.29, 0.76, 1.11, 1.56, 2.01, 2.52, 2.67, 3.04, 3.93, 4.62, 4.86, 5.02, 5.32, 5.49], [0.45, 1.19, 1.46, 2.19, 2.43, 3.0, 3.27, 3.57, 3.81, 4.02, 4.34, 4.74, 4.83], [0.3, 0.56, 0.9, 1.14, 1.34, 2.03, 2.6, 2.99, 3.28, 3.35, 3.54, 3.97, 4.3, 4.46, 4.62], [0.32, 1.1, 1.44, 1.83, 2.59, 2.76, 3.36, 3.55, 4.13, 4.24], [0.3, 0.6, 0.87, 1.06, 1.38, 1.66, 1.91, 2.71, 2.93, 3.94, 4.47, 4.98, 5.06, 5.59, 5.73, 5.87, 6.15], [0.32, 0.55, 0.97, 1.36, 1.58, 2.05, 2.21, 2.64, 2.87, 3.35, 3.45], [0.44, 0.72, 1.21, 1.66, 1.79, 2.98, 3.32, 3.54, 3.87, 4.07], [0.32, 0.85, 0.96, 1.59, 2.19, 2.53, 2.76, 3.12, 3.4, 3.52, 3.79, 3.89], [0.29, 0.64, 0.9, 1.11, 1.46, 1.58, 2.38, 2.75, 2.81, 2.98, 3.19, 3.31, 3.74, 3.82]],
+  pausas: [0.8, 1.0, 0.8, 0.8, 0.8, 1.2, 0.8, 1.2, 0.8, 1.2, 0.8, 0.5],
+  T: [0.0, 4.31, 8.92, 19.36, 26.31, 31.75, 39.24, 45.05, 53.34, 58.53, 64.75, 68.81], END: 73.53,   // provisório: o previa.bat refaz com a voz
+  PAL: [[0.08, 0.43, 0.78, 1.03, 1.27, 1.39, 1.6, 1.67, 2.83, 2.95, 3.21, 3.39], [0.34, 1.24, 1.52, 1.69, 1.75, 2.21, 2.25, 2.46, 2.58, 2.82, 3.17, 3.27], [0.34, 1.0, 1.12, 2.03, 2.16, 2.56, 2.81, 2.94, 3.63, 3.78, 4.35, 4.55, 4.71, 4.77, 5.16, 5.43, 6.53, 6.72, 7.03, 7.24, 7.33, 7.55, 7.65, 8.04, 8.83, 8.95, 9.12, 9.25, 9.39], [0.35, 0.5, 0.7, 0.82, 1.51, 1.69, 2.36, 2.46, 2.84, 3.11, 3.6, 4.36, 4.77, 5.06, 5.46, 5.9, 6.0], [0.35, 0.56, 0.67, 1.2, 1.53, 1.75, 1.76, 2.22, 2.44, 2.69, 3.0, 3.29, 3.35, 3.65, 3.88, 4.08, 4.41, 4.49], [0.34, 0.44, 0.93, 1.1, 1.61, 1.86, 2.24, 2.35, 2.65, 3.02, 3.23, 3.48, 3.79, 4.14, 4.92, 5.17, 5.19, 5.46, 5.76, 5.87, 6.03], [0.34, 0.95, 1.12, 1.17, 1.5, 1.59, 2.66, 3.03, 3.52, 3.6, 4.23, 4.42, 4.89, 5.1], [0.35, 0.66, 0.84, 0.95, 1.29, 1.59, 1.94, 2.03, 2.45, 3.35, 3.56, 4.12, 4.2, 4.44, 4.63, 5.08, 5.17, 5.71, 5.86, 6.19, 6.46, 6.56, 6.69, 6.95], [0.35, 0.61, 0.69, 1.26, 1.28, 1.85, 1.96, 2.43, 2.67, 2.79, 3.02, 3.13, 3.43, 3.61, 4.02, 4.15], [0.34, 0.45, 0.73, 0.96, 1.16, 1.32, 1.55, 2.13, 2.32, 2.75, 3.09, 3.31, 3.76, 3.98, 4.04, 4.71, 4.81], [0.35, 1.23, 1.37, 1.67, 1.69, 1.99, 2.07, 2.47, 2.62, 2.75, 3.0, 3.07], [0.34, 0.58, 0.74, 1.11, 1.27, 1.46, 2.4, 2.69, 2.84, 2.88, 3.13, 3.32, 3.55, 3.65]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: '30% LIDO', b: 'BÔNUS ZERO', col: 'red', size: 100 },
@@ -47,7 +47,7 @@ window.EP = {
     const na = (i, frag) => { const t = TXT[i], p = t.indexOf(frag); if (p < 0) throw new Error('fala ' + i + ' sem "' + frag + '"');
       const w = t.slice(0, p).split(/\s+/).filter(Boolean).length, seg = E.PAL[i] && E.PAL[i].length ? E.PAL[i][w] : p / t.length * dur(i) / 30 * .85;
       return Math.max(ini(i), Math.min(fr(i, 0) + Math.round(seg * 30) - 3, fr(i, 0) + dur(i) - 30)); };
-    const LIVRO = 'Item_Book8', MARTELO = 'Item_Hammer', VELA = 'Item_CandleLit', LANTERNA = 'Item_Flashlight2', CINZA = '#4a4440';
+    const LIVRO = 'Item_Book8', MARTELO = 'Item_Hammer', VELA = 'Item_CandleLit', LAMPIAO = 'Item_Lantern_Hurricane', CINZA = '#4a4440';
     const b = (k, h, linhas) => { const p = linhas[0], a0 = p.cel ? p.cel[0].at : p.at; if (a0 != null) h.at = Math.max(h.at, a0 - 4); return Q.bloco(k, h, linhas); };   // a modal nunca entra vazia: o quadro espera o 1º elemento
     const fim = k => (k + 1 < NF ? fr(k + 1, 0) : null), tira = (k, id) => { const f = fim(k); if (f != null) esconde(id, f); };
 
@@ -73,8 +73,8 @@ window.EP = {
     tira(4, b(4, { n: LIVRO, titulo: 'PAROU DE LER?', cor: V, at: ini(4) }, [{ frase: 'PÁGINA SALVA NO PERSONAGEM', cor: V, at: na(4, 'salvas') }]));
     // T5 · B: aviso do jogo e a saída
     tira(5, b(5, { n: VELA, titulo: 'SEM LUZ', cor: R, at: ini(5) }, [{ cel: [
-      { n: LIVRO, lab: 'AVISO', val: 'Muito escuro para ler.', cor: R, borda: R, at: na(5, 'trava') }, { s: '→', at: na(5, 'Lanterna') },
-      { n: LANTERNA, lab: 'ACESA NA MÃO', val: 'LÊ', cor: V, borda: V, at: na(5, 'resolve') }], max: 360 }]));
+      { n: LIVRO, lab: 'AVISO', val: 'Muito escuro para ler.', cor: R, borda: R, at: na(5, 'trava') }, { s: '→', at: na(5, 'Lampião') },
+      { n: LAMPIAO, lab: 'ACESO NA MÃO', val: 'LÊ', cor: V, borda: V, at: na(5, 'resolve') }], max: 360 }]));
     // T6 · B: número único
     tira(6, b(6, { n: LIVRO, titulo: 'VOL. I INTEIRO', cor: V, at: ini(6) }, [{ cel: [
       { n: MARTELO, lab: 'XP DE PRATICAR', val: '×3', cor: V, borda: V, at: na(6, 'triplica') }], max: 420 }]));

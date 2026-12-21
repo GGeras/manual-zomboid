@@ -20,7 +20,7 @@ de cada uma e notas do Jose, como no catálogo. Gerado da **main** a cada deploy
 |---|---|---|
 | `ferramentas/validar.py` | antes de todo commit; `--ep NN` antes do final | 0 erro(s); `--gerar` só para `fatos.json` |
 | `ferramentas/catalogo_aviso.py` | início de episódio (`--ficha NN`, `--aprovados`) | não ler `catalogo.json` inteiro |
-| `ferramentas/cenario_para.py "<nicho>"` | antes do rascunho | sem cenário do nicho: perguntar ao Jose |
+| `ferramentas/cenario_para.py "<nicho>"` | antes do rascunho | sem cenário do nicho: lugar mais próximo ou novo com malha do jogo, registrado (não para) |
 | `ferramentas/previa.bat` / `final.bat` | render (no PC) | nunca `build.py` direto; final uma vez |
 | `plataforma/scripts/catalogo_central.py` | `--pendencias` do catálogo, `--ajustes3d`, `--nichos` | precisa de `SUPABASE_SECRET_KEY` |
 | `plataforma/scripts/regras_central.py` | início de sessão (`--pendencias`), `--resolver` | idem |

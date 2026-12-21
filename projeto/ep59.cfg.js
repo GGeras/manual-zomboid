@@ -4,16 +4,16 @@
 const LAB = 'PROJECT ZOMBOID · <b>ANIMAIS</b>';
 const TXT = [
   "Cercado pequeno faz a sua vaca crescer oito vezes mais devagar.",
-  "E vaca menor rende menos carne.",
-  "O jogo conta o cercado em quadrados. E cada bicho tem um mínimo.",
-  "Galinha, perua, ovelha e porca: quarenta.",
-  "Abaixo disso, cresce menos.",
-  "Vaca adulta vai de trezentos e sessenta a novecentos e cinquenta quilos.",
+  "E vaca menor rende menos carne no abate.",
+  "Primeiro, o básico: o jogo mede o tamanho do cercado em quadrados, e cada bicho pede um mínimo.",
+  "Galinha, perua, ovelha e porca pedem quarenta.",
+  "Abaixo disso, o bicho cresce bem mais devagar.",
+  "E por que isso pesa tanto na vaca? Adulta, ela vai de trezentos e sessenta a novecentos e cinquenta quilos.",
   "E o bezerro leva cento e oitenta dias pra virar vaca.",
-  "A vaca pede oitenta quadrados. O dobro do resto.",
-  "Pressa de carne? A porca dá de cinco a dez leitões por cria.",
-  "Leite de porca? Não. Ordenhar, só vaca e ovelha.",
-  "Vaca, oitenta. O resto, quarenta. Mede antes de soltar.",
+  "Agora, o detalhe: a vaca pede oitenta quadrados. O dobro dos outros bichos.",
+  "E se tem pressa de carne? A porca dá de cinco a dez leitões por cria.",
+  "Leite de porca? Não. Ordenhar, só vaca e ovelha: o leite da porca é dos leitões.",
+  "Resumindo: Vaca, oitenta. O resto, quarenta. Mede antes de soltar o bicho.",
   "Quantos quadrados tem o seu cercado? Manda pra quem cria vaca no aperto.",
 ];
 window.TXT = TXT;
@@ -22,9 +22,9 @@ window.EP = {
   pz: true, versao: 'BUILD 42.22',
   itens: [],
   OFF: 2.0, cauda: 30,
-  pausas: [.4, .7, .4, .4, .7, .4, .4, .7, .4, .7, .4, .5],
-  T: [0.0, 4.2, 6.88, 12.0, 17.39, 20.38, 24.54, 28.78, 32.84, 37.24, 42.25, 47.62], END: 52.53,   // provisório: o previa.bat refaz com a voz
-  PAL: [[0.05, 0.65, 1.24, 1.3, 1.45, 1.62, 1.92, 2.3, 2.66, 3.08, 3.27], [0.31, 0.57, 0.81, 1.05, 1.41, 1.8], [0.57, 0.85, 1.24, 1.67, 1.69, 2.3, 2.46, 3.31, 3.53, 3.74, 4.17, 4.3, 4.51], [0.6, 1.48, 2.29, 3.23, 3.54, 4.53], [0.31, 0.9, 1.5, 1.93], [0.33, 0.76, 1.07, 1.24, 1.38, 1.82, 1.92, 2.21, 2.37, 2.82, 3.06, 3.37], [0.32, 0.55, 0.75, 1.06, 1.32, 1.8, 1.82, 2.51, 2.82, 3.01, 3.45], [0.31, 0.5, 0.9, 1.12, 1.63, 2.49, 2.67, 2.97, 3.13], [0.3, 0.65, 0.77, 1.43, 1.68, 2.13, 2.36, 2.55, 2.81, 3.02, 3.24, 3.61, 3.82], [0.48, 1.62, 2.27, 2.6, 2.84, 3.72, 3.78, 3.93, 4.11], [0.31, 1.33, 2.25, 2.41, 2.74, 3.77, 4.33, 4.53, 4.72], [0.29, 0.6, 1.07, 1.23, 1.31, 1.47, 2.15, 2.66, 2.84, 3.05, 3.21, 3.6, 3.68]],
+  pausas: [0.8, 1.0, 0.8, 0.8, 1.2, 0.8, 1.2, 0.8, 0.8, 1.2, 0.8, 0.5],
+  T: [0.0, 4.61, 8.42, 15.36, 19.59, 23.75, 31.22, 35.58, 41.57, 46.63, 53.93, 60.51], END: 65.09,   // provisório: o previa.bat refaz com a voz
+  PAL: [[0.08, 0.61, 1.29, 1.41, 1.56, 1.75, 2.0, 2.5, 2.89, 3.27, 3.39], [0.4, 0.5, 0.73, 1.27, 1.64, 1.84, 2.27, 2.47], [0.41, 1.0, 1.12, 2.06, 2.16, 2.47, 2.77, 2.88, 3.18, 3.35, 3.75, 3.92, 4.88, 5.03, 5.24, 5.41, 5.78, 5.91], [0.4, 1.09, 1.4, 2.13, 2.39, 2.92, 3.21], [0.41, 0.89, 1.53, 1.63, 1.88, 2.36, 2.56, 2.78], [0.41, 0.52, 0.67, 0.86, 1.11, 1.39, 1.66, 1.81, 2.66, 3.45, 3.63, 3.77, 3.91, 4.37, 4.58, 5.04, 5.22, 5.91, 6.14, 6.61], [0.41, 0.53, 0.7, 1.22, 1.41, 1.74, 1.98, 2.51, 2.51, 2.79, 2.99], [0.4, 1.6, 1.77, 2.03, 2.23, 2.37, 2.76, 3.11, 3.99, 4.22, 4.48, 4.6, 4.9], [0.4, 0.51, 0.6, 0.76, 1.0, 1.08, 1.97, 2.17, 2.56, 2.69, 2.77, 3.22, 3.45, 3.67, 4.14, 4.32], [0.41, 0.8, 0.8, 1.51, 2.29, 2.95, 2.97, 3.41, 3.65, 4.53, 4.82, 5.3, 5.46, 5.69, 5.79, 6.02], [0.42, 1.38, 1.94, 2.84, 2.92, 3.59, 4.56, 4.82, 5.1, 5.32, 5.54, 5.74], [0.42, 0.68, 1.06, 1.16, 1.28, 1.46, 2.32, 2.64, 2.78, 2.94, 2.94, 3.37, 3.44]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: k > 0 && k < NF - 1 ? LAB : undefined })),
   titles: [
     { i: 0, a: 'CERCADO PEQUENO', b: '8× MAIS DEVAGAR', col: 'red', size: 92 },
@@ -60,11 +60,11 @@ window.EP = {
     tira(1, b(1, { n: CARNE, titulo: 'NO ABATE', cor: R, at: ini(1) }, [{ cel: [
       { n: VACA, lab: 'VACA', val: 'MENOR', cor: A, at: na(1, 'menor') }, { s: '→', at: na(1, 'rende') },
       { n: CARNE, lab: 'CARNE', val: 'MENOS', cor: R, borda: R, at: na(1, 'menos carne') }] }]));
-    // T2 o termo: quadrado = ladrilho
-    tira(2, b(2, { n: TRENA, titulo: 'COMO O JOGO MEDE', cor: A, at: ini(2) }, [{ frase: '1 QUADRADO = 1 LADRILHO', cor: A, at: na(2, 'quadrados') },
+    // T2 o termo: o jogo mede em quadrados (20/12, revisor: "ladrilho" não está no nomes-ptbr nem na fala)
+    tira(2, b(2, { n: TRENA, titulo: 'COMO O JOGO MEDE', cor: A, at: ini(2) }, [{ frase: 'O CERCADO É MEDIDO EM QUADRADOS', cor: A, at: na(2, 'quadrados') },
       { frase: 'CADA BICHO TEM UM MÍNIMO', cor: B, at: na(2, 'mínimo') }]));
     // T3 os quatro de 40, um por palavra
-    tira(3, b(3, { n: TRENA, titulo: 'MÍNIMO DO CERCADO', cor: V, tag: '40', at: ini(3) }, [{ cel: [
+    tira(3, b(3, { n: TRENA, titulo: 'MÍNIMO DO CERCADO', cor: V, at: ini(3) }, [{ cel: [
       { n: GALINHA, lab: 'GALINHA', at: na(3, 'Galinha') }, { n: PERUA, lab: 'PERUA', at: na(3, 'perua') },
       { n: OVELHA, lab: 'OVELHA', at: na(3, 'ovelha') }, { n: PORCA, lab: 'PORCA', at: na(3, 'porca') }] },
       { frase: '40 QUADRADOS', cor: V, at: na(3, 'quarenta') }]));
@@ -81,11 +81,10 @@ window.EP = {
     b(7, { n: VACA, titulo: 'MÍNIMO DO CERCADO', cor: R, tag: 'O DOBRO', at: ini(7) }, [{ cel: [
       { n: VACA, lab: 'VACA', val: '80', cor: R, borda: R, at: na(7, 'oitenta') }, { s: '×', at: na(7, 'O dobro') },
       { n: GALINHA, lab: 'O RESTO', val: '40', cor: B, at: na(7, 'O dobro') + 4 }] }]);
-    // T8 porca: 5 a 10 leitões; gestação 120 + 7 dias (antiga T9) na linha de baixo
+    // T8 porca: 5 a 10 leitões por cria (só o que a fala diz)
     tira(8, b(8, { n: PORCA, titulo: 'PORCA', cor: V, at: ini(8) }, [{ cel: [
       { n: PORCA, lab: 'POR CRIA', val: '1', at: na(8, 'porca') }, { s: '→', at: na(8, 'cinco') },
-      { n: LEITAO, lab: 'LEITÕES', val: '5 A 10', cor: V, borda: V, at: na(8, 'cinco') }] },
-      { barra: [[120, A, '120 DIAS'], [14, V, '+7']], rot: 'GESTAÇÃO', n: RELOGIO, at: na(8, 'por cria') }]));
+      { n: LEITAO, lab: 'LEITÕES', val: '5 A 10', cor: V, borda: V, at: na(8, 'cinco') }] }]));   // 20/12 (revisor fala × tela): a gestação (120 dias) não é dita na fala → saiu
     // T9 ordenha: vaca e ovelha sim, porca não
     tira(9, b(9, { n: LEITE, titulo: 'ORDENHAR', cor: A, at: ini(9) }, [{ cel: [
       { n: PORCA, lab: 'PORCA', val: Q.NAO, cor: R, borda: R, at: na(9, 'Leite de porca') },

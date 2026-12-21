@@ -4,11 +4,12 @@ tema: Pesca: a XP do peixe (tamanho, margem e bônus inicial)
 responsavel: bruno
 status: rascunho
 nicho: Pesca
+estacao: verão
 build: B42.22
-fatos: [xp-pesca, pesca-nivel-peso, pesca-margem, xp-bonus-inicial, xp-life-and-living, xp-midia]
-luz: fim de tarde → noite no lago (17 h → 20 h 30), exterior; sol baixo a oeste e depois o lampião no píer; uma luz só, sol, cor e sombra andam juntos
+fatos: [xp-pesca, pesca-nivel-peso, pesca-margem, pesca-onde, xp-bonus-inicial, xp-life-and-living]
+luz: fim de tarde → noite no lago (18 h 12 → 22 h 11; fim de tarde no píer e na praia, noite no acampamento e no píer), exterior; sol baixo a oeste e depois o lampião no píer; uma luz só, sol, cor e sombra andam juntos
 acao: pescar e tirar o peixe da água (`animacao.s_fishingcast` → `animacao.s_fishingstrike` → `animacao.s_fishpickup`)
-destaque: nível A em T0 (+60 XP riscado → +15, vermelho) e T6 (bônus de Pesca: SEM ×¼, vermelho); nível A secundário em T7 (dezenas de peixes)
+destaque: nível A em T0 (+60 XP riscado → +15, vermelho) e T6 (bônus de Pesca: SEM ×¼, vermelho); o resto B/C (máx 2 A por vídeo)
 variacoes: objeto.bluegill_hand_little, objeto.largemouthbass_hand_medium, objeto.fishingtrash, objeto.fishingrod_modernbend
 tomadas: aprovadas 18/12 (Bruno)
 ---
@@ -19,7 +20,42 @@ Formato: `canal/processo/17-roteiro-profissional.md` e `canal/modelo-roteiro.md`
 
 **Gancho:** "Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze."
 **Virada (capa):** 60 XP VIROU 15 (selo: SEM BÔNUS DE PESCA) — decisão do Bruno 18/12
-**Regra prática:** pesque longe da beira e, no personagem novo, ponha bônus em Pesca.
+**Regra prática:** lance a boia longe da margem e, no personagem novo, ponha bônus em Pesca.
+
+## Falas na escada didática (19/12, Bruno)
+Valem no lugar das falas das fichas abaixo (as cenas não mudam; uma fala por cena, na mesma ordem do `ep60.cfg.js`). Regra: `canal/processo/17-roteiro-profissional.md` seção 2b. Versão anterior: `versoes/ep60-peixe-quinze-antes-escada.md`.
+
+| fala | degrau | texto |
+|---|---|---|
+| 0 | gancho | Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze. |
+| 1 | fácil | Primeiro, o básico: na Pesca, a XP vem do tamanho do peixe, dois por centímetro. |
+| 2 | fácil | Pescou lixo? Um só de XP. |
+| 3 | médio | Agora, o que deixa o peixe pequeno. No nível zero, o maior peixe que morde pesa um quilo e quatrocentos. |
+| 4 | médio | E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. Vale onde a boia cai, não onde você está. |
+| 5 | extra | Mas o que corta os sessenta para quinze é outra coisa, e quase ninguém sabe. |
+| 6 | extra | É o bônus inicial, que vem da profissão e dos traços. Sem bônus de Pesca, toda XP de Pesca vale só um quarto. |
+| 7 | extra | O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes. |
+| 8 | extra | Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais. |
+| 9 | fecho | Resumindo: lance a boia longe da margem e, no personagem novo, ponha bônus em Pesca. |
+| 10 | fecho | Tem bônus em Pesca? Manda pra quem só pesca na beira. |
+
+**Voz (ElevenLabs), um parágrafo por degrau:**
+
+[curioso] Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze.
+
+[calmo] Primeiro, o básico: na Pesca, a XP vem do tamanho do peixe, dois por centímetro.
+Pescou lixo? Um só de XP.
+
+Agora, o que deixa o peixe pequeno. No nível zero, o maior peixe que morde pesa um quilo e quatrocentos.
+E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. Vale onde a boia cai, não onde você está.
+
+[sério] Mas o que corta os sessenta para quinze é outra coisa, e quase ninguém sabe.
+É o bônus inicial, que vem da profissão e dos traços. Sem bônus de Pesca, toda XP de Pesca vale só um quarto.
+O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes.
+Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais.
+
+[confiante] Resumindo: lance a boia longe da margem e, no personagem novo, ponha bônus em Pesca.
+Tem bônus em Pesca? Manda pra quem só pesca na beira.
 
 ## Por que este tema/ângulo
 - **Pesca é pilar** (sistemas de produção da B42). O que funcionou foi **contradição sobre iniciante**: IG "Peixe grande não morde a isca de um iniciante" (EP30) 7,8 mil views, 63 seguidores, 121 compartilhamentos; YT "Pesca para iniciantes" 5 mil, 74% ficaram.
@@ -46,7 +82,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | 53,0 | regra prática |
 | 57,0 | pergunta + envio; fim ~62 s |
 
-**Lugares:** `cenario.lago`* (o lago do Sandbox: praia, píer de pesca, cabana de toras, acampamento), com 4 pontos: (1) **ponta do píer** (longe da beira); (2) **praia** (beira, boia perto da margem); (3) **acampamento** da beira (fogueira apagada, caixa térmica); (4) **cabana de toras** (porta aberta, TV dentro).
+**Lugares:** `cenario.lago`* (o lago do Sandbox: praia, píer de pesca, cabana de toras, acampamento), com 4 pontos: (1) **ponta do píer** (longe da beira); (2) **praia** (beira, boia perto da margem); (3) **acampamento** da beira (fogueira acesa, caixa térmica); (4) **cabana de toras** (porta aberta, TV dentro).
 **Elenco:** `personagem.sobrevivente` (`PZ.SOBREVIVENTE`: jaqueta verde, camiseta clara, jeans, bota marrom), **sem mochila**.
 **Duração:** ~59 s de voz (Piper) + 2 s de abertura ≈ 62 s; 12 tomadas (T0–T11). Meta do Bruno: ≤65 s (retenção 51–65 s).
 **Blocos:** gancho (T0) · como a XP de Pesca vem, com a margem (T1–T4) · o que corta para ¼ (T5–T8) · atalho sem vara (T9) · fecho (T10–T11).
@@ -57,14 +93,15 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 |---|---|---|
 | fala | Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze. | número no 1º segundo e laço aberto até a T7 |
 | lugar | `cenario.lago`*, ponto 1: ponta do píer, lago aberto atrás | o lugar e o assunto no mesmo quadro |
-| luz | 17 h; sol baixo a oeste; dourada; sombra longa no píer | fim de tarde bonito, contraste no peixe |
+| luz | 18 h 12; sol baixo a oeste; dourada; sombra longa no píer; lampião do píer apagado (é dia) | fim de tarde bonito, contraste no peixe |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo dos vídeos de dicas (CLAUDE.md 4.3) |
 | mão | `objeto.fishingrod_modernbend` → `objeto.largemouthbass_hand_medium` | vara envergada puxando; depois o peixe na mão |
 | animação | `animacao.s_fishingstrike` → `animacao.s_fishpickup` (tira o peixe) | a ação do tema, do jogo |
 | animais | nenhum: o peixe é o assunto | nada tira o olho do peixe |
 | objetos | `objeto.bobbermodel` na água (afunda no início); `objeto.tacklebox_ground` e `objeto.lantern_hurricane` (apagado) nas tábuas do píer | pescaria montada, lampião pronto para a noite |
 | chão | tábuas do píer | píer de pesca |
-| câmera | alto, o lago e o píer (1,5 s, R11) → desce e fecha no peixe na mão | lugar antes do assunto |
+| câmera | geral do alto, o lago e o píer (1 s) → desce devagar até o aberto, a boia e ele | lugar antes do assunto |
+| anima | `objeto.bobbermodel` balança na água, voa no arremesso e corre com o peixe | como no jogo (portão OBJETO SE MOVEU) |
 | transição | corte (da abertura) | lugar novo |
 | duração | 4,0 s | estimada; sai da voz |
 | som | `som.agricultura_e_pesca_watersplash_ogg`* na fisgada; `som.agricultura_e_pesca_getfish_ogg`* ao tirar | som no quadro da ação |
@@ -76,15 +113,15 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 |---|---|---|
 | fala | Na Pesca, a XP vem do tamanho: dois por centímetro. | a regra base |
 | lugar | ponto 1: ponta do píer | mesmo lugar, assunto novo |
-| luz | 17 h 10; sol baixo; dourada | continuidade |
+| luz | 18 h 15; sol baixo; dourada | continuidade |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
 | mão | `objeto.largemouthbass_hand_medium` | o peixe medido |
-| animação | `animacao.s_idle` segurando o peixe de lado para a câmera | mostra o peixe inteiro (R10) |
+| animação | `animacao.s_fishpickup` (trecho de mostrar o peixe): o peixe de flanco para a câmera, longe do rosto; a vara de lado, ponta para cima e para fora (kit, 21/12) | mostra o peixe inteiro (R10) e o rosto |
 | animais | nenhum: o peixe é o assunto | foco |
 | objetos | `objeto.tacklebox_ground` aberta no píer | contexto de pescaria |
 | chão | tábuas do píer | píer |
-| câmera | perto, de lado, o peixe inteiro na horizontal | régua cabe ao longo do peixe |
-| transição | mistura de tirar o peixe para segurar | sem salto de pose |
+| câmera | fechado: a vara já deitada nas tábuas do píer (pousada entre os cortes), a boia ao lado da ponta; ele mostra o robalo de perfil na altura do peito, braço afastado, longe do rosto | o peixe inteiro e a vara no chão (21/12) |
+| transição | corte: alguns segundos depois, a vara pousada no píer | a vara sai da mão fora de quadro |
 | duração | 3,5 s | estimada |
 | som | água batendo no píer (ambiente do lago) | continuidade |
 | modal | B · `Q.bloco` régua ao longo do peixe "1 cm = 2 XP", contador 0 → 60 em "centímetro" | o número na palavra |
@@ -94,15 +131,15 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Lixo pescado? Um só. | contraste rápido |
-| lugar | ponto 1: ponta do píer | mesmo lugar, outra pesca |
-| luz | 17 h 30; sol mais baixo; laranja | o tempo anda (R3) |
+| lugar | ponto 1: ponta do píer, 2º ponto da borda (2 m do 1º) | mesmo lugar, outra pesca, outro ponto (o corte muda) |
+| luz | 18 h 20; sol mais baixo; laranja | o tempo anda (R3) |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
 | mão | `objeto.fishingrod_modern` → `objeto.fishingtrash` | puxou lixo |
 | animação | `animacao.s_fishingpickup_trash` → `animacao.s_emotethumbsdown` | o clipe do jogo para lixo e a reação |
 | animais | nenhum: o lixo é o assunto | foco |
 | objetos | `objeto.largemouthbass_ground` deitado no píer (o peixe da T0) | continuidade |
 | chão | tábuas do píer | píer |
-| câmera | plano médio, de frente para a reação | a reação é o assunto (qualidade-de-take 3) |
+| câmera | médio, de frente para a reação, num 2º ponto da borda do píer (2 m do 1º: o corte muda de lugar) | a reação é o assunto (qualidade-de-take 3) |
 | transição | corte (outra lançada) | passa o tempo |
 | duração | 2,5 s | estimada |
 | som | `som.agricultura_e_pesca_watersplash_ogg`* ao sair o lixo | no quadro |
@@ -114,14 +151,15 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 |---|---|---|
 | fala | No nível zero, o maior peixe que morde pesa um quilo e quatrocentos. | por que o começo dá pouco |
 | lugar | ponto 1: ponta do píer, boia na água | a mordida é na boia |
-| luz | 17 h 40; sol baixo; laranja; reflexo na água | continuidade |
+| luz | 18 h 23; sol baixo; laranja; reflexo na água | continuidade |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
 | mão | `objeto.fishingrod_modern` | lançou de novo |
 | animação | `animacao.s_fishingcast` → `animacao.s_fishingidle` | lança e espera |
 | animais | nenhum: o peixe na água é sombra da modal, não bicho | sem peixe nadando inventado |
 | objetos | `objeto.bobbermodel` com 3 ondulações | o ponto de pesca |
 | chão | tábuas do píer | píer |
-| câmera | de cima, a linha do píer até a boia | distância e área (17 §2a) |
+| câmera | aberto, do alto: o píer até a boia | distância e área (17 §2a) |
+| anima | `objeto.bobbermodel` balança na água, voa no arremesso e corre com o peixe | como no jogo (portão OBJETO SE MOVEU) |
 | transição | mistura de lançar para esperar | sem salto |
 | duração | 4,5 s | estimada |
 | som | `som.agricultura_e_pesca_fishingline_ogg`* no lançamento | no quadro |
@@ -131,17 +169,18 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 ### T4 · a beira diminui o peixe
 | campo | decisão | motivo |
 |---|---|---|
-| fala | E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. | o lugar errado piora a XP (movida para depois da virada, decisão do Bruno 18/12) |
-| lugar | ponto 2: praia do lago, boia a poucos quadrados da beira | a condição falada aparece no cenário (17 §2a) |
-| luz | 17 h 50; sol tocando a mata; laranja forte | continuidade do píer (corte de 18/12: a margem volta para antes da virada) |
+| fala | E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno. Vale onde a boia cai, não onde você está. | o lugar errado piora a XP (movida para depois da virada, decisão do Bruno 18/12) |
+| lugar | ponto 2: praia do lago; ele recuado na areia (1,1 m da água), a boia rente à margem (0,8 m) | a condição falada aparece no cenário (17 §2a): vale onde a boia cai, não onde ele está |
+| luz | 18 h 27; sol tocando a mata; laranja forte | continuidade do píer (corte de 18/12: a margem volta para antes da virada) |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
 | mão | `objeto.fishingrod_modern` | pescando da praia |
 | animação | `animacao.s_fishingidle` → `animacao.s_fishpickup` (peixe pequeno) | o resultado na beira |
 | animais | nenhum | foco |
-| objetos | `objeto.bobbermodel` perto da areia; juncos e pedras da beira (do cenário); `objeto.bluegill_ground` ×2 na areia | vários pequenos = a metade que encolheu |
+| objetos | `objeto.bobbermodel` rente à areia; juncos e pedras da beira (do cenário); os `objeto.bluegill_ground` do mapa saem (21/12: com o da mão liam como o mesmo peixe) | a boia rente à margem é a prova |
 | chão | areia molhada e lama da margem, capim na borda | praia do lago (R7) |
-| câmera | aberta, de cima: a beira, a boia e o píer ao fundo → chega no personagem | distância da margem se lê do alto |
-| transição | corte do acampamento à praia, aberto do alto | lugar novo (R11) |
+| câmera | aberto, do alto: ele na areia e a boia rente à margem → fecha nele tirando o peixe e mostrando-o de perfil no peito; seta vermelha na boia só enquanto ela está na água rente à margem | distância da margem se lê do alto; prova visual da frase |
+| anima | `objeto.bobbermodel` balança na água, voa no arremesso e corre com o peixe | como no jogo (portão OBJETO SE MOVEU) |
+| transição | corte do píer à praia, aberto do alto | lugar novo (R11) |
 | duração | 4,5 s | estimada |
 | som | passos na areia; `som.agricultura_e_pesca_getfish_ogg`* | no quadro |
 | modal | B · `fila` "MÉDIO + GRANDE" → "½ VIRA PEQUENO" (vermelho), em "metade" | um número novo (½) |
@@ -152,14 +191,14 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 |---|---|---|
 | fala | Mas o que corta os sessenta para quinze é outra coisa. | reabre o laço antes da virada |
 | lugar | ponto 2: praia | mesmo lugar da T4 (corte de 18/12: sem voltar ao píer) |
-| luz | 18 h; sol se pondo; céu `ceu.entardecer` | continuidade |
+| luz | 18 h 31; sol baixo; céu `ceu.entardecer` | continuidade |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
 | mão | `objeto.bluegill_hand_little` (o pequeno da T4) | continuidade |
 | animação | `animacao.s_emoteno` (de frente para a câmera) | "não é isso" com gesto do jogo |
 | animais | nenhum | foco |
 | objetos | `objeto.fishingrod_modern` deitada na areia; lampião na areia | continuidade |
 | chão | areia da praia | praia |
-| câmera | plano médio de frente, chega devagar no rosto | tensão antes da resposta |
+| câmera | médio, de frente, a reação (abre do fechado do fim da T4) | tensão antes da resposta |
 | transição | mistura de tirar o peixe para negar | sem salto |
 | duração | 3,0 s | estimada |
 | som | ambiente do lago, vento leve | pausa sonora antes da virada |
@@ -170,16 +209,16 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Sem bônus de Pesca na criação do personagem, toda XP de Pesca vale só um quarto. | a frase que se manda para o amigo; fecha o laço 1 |
-| lugar | ponto 3: acampamento da beira, junto da fogueira apagada | a pausa do pescador; lugar novo para a virada |
-| luz | 18 h 40; crepúsculo azul; lampião `objeto.lantern_hurricane` aceso na caixa térmica | o lampião acende ao escurecer (R3) |
+| lugar | ponto 3: acampamento da beira, junto da fogueira acesa | a pausa do pescador; lugar novo para a virada |
+| luz | 21 h 59 (o sol se pôs às 19 h 49); noite do jogo: chão cinza-escuro fora do raio das fontes; fogueira acesa e lampião `objeto.lantern_hurricane` aceso na caixa térmica (aceso desde o pôr do sol) | acampamento ao anoitecer: fogo e lampião só depois do pôr do sol (21/12) |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
 | mão | `objeto.largemouthbass_hand_medium` | o peixe do gancho, agora explicado |
 | animação | anda até o acampamento (`animacao.s_walk`) → `animacao.s_idle` olhando o peixe → `animacao.s_emotethumbsdown` em "um quarto" | chega, entende e reprova (em pé: o polegar para baixo do jogo é em pé) |
 | animais | nenhum | foco |
-| objetos | `objeto.cooler_ground` com o lampião em cima; `objeto.fishingbasket_ground`; fogueira apagada com tora (do cenário) | acampamento de pesca |
+| objetos | `objeto.cooler_ground` com o lampião em cima; `objeto.fishingbasket_ground`; fogueira acesa com tora (do cenário) | acampamento de pesca |
 | chão | terra batida, folhas e capim baixo | beira de mata (R7) |
-| câmera | perto, três quartos, peixe e rosto → abre um pouco para a modal | virada no rosto e no número |
-| transição | corte do píer ao acampamento; ele chega andando com o peixe | muda de ponto sem teleporte |
+| câmera | aberto: ele entra pela direita (x ≤ 0,72) e chega andando → fecha no rosto e no peixe | virada no rosto e no número |
+| transição | corte da praia ao acampamento; ele chega andando com o peixe; passa o tempo (18 h 35 → 21 h 59, passagem) | muda de ponto sem teleporte |
 | duração | 5,0 s | estimada |
 | som | `som.ambiente_e_clima_ambientoutsidecricketsnight_ogg`* começa; pavio do lampião | anoitecendo |
 | modal | A · `Q.bloco` "BÔNUS DE PESCA: SEM → ×¼" (vermelho) em "um quarto"; o "+15 ?" da T0 perde o "?" e vira "+15 ✕" | a resposta do laço, nível A |
@@ -190,90 +229,73 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 |---|---|---|
 | fala | O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes. | a perda concreta em peixes (35 era conta nova: trocado, ver "Trocas de número") |
 | lugar | ponto 3: acampamento | mesmo ponto |
-| luz | 19 h; noite chegando; lampião dominante | continuidade |
+| luz | 22 h 02; noite; fogueira e lampião (luz só no raio deles) | continuidade |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
 | mão | vazia | a conta é o assunto |
 | animação | `animacao.s_emoteundecided` | "tudo isso?" |
 | animais | nenhum | foco |
-| objetos | `objeto.largemouthbass_ground` repetidos no chão em fileira que cresce para fora do quadro, sem contador | os peixes da conta, item do jogo |
+| objetos | peixes do lago do jogo (≥ 23 cm) em fileira reta na terra, deitados de lado para a câmera (≥ 70 px), crescendo para fora do quadro pela esquerda, sem contador | os peixes da conta, item do jogo |
 | chão | terra batida e folhas | acampamento |
-| câmera | de cima, a fileira de peixes cresce para fora do quadro | o tamanho da conta se vê do alto |
-| transição | corte para o alto | assunto novo |
+| câmera | médio: ele junto do cesto e 2 fileiras retas de 8 peixes que crescem só na terra, na frente dele, inteiras no quadro e longe do cesto; ele olha os peixes, inteiro em "dezenas" | peixes grandes na tela (21/12) |
+| transição | corte no mesmo lugar: começa na pose e no lugar do fim da T6 (kit), do médio para o fechado | assunto novo sem salto |
 | duração | 3,5 s | estimada |
 | som | um `som.agricultura_e_pesca_getfish_ogg`* curto a cada peixe que entra (acelera) | ritmo da contagem |
 | modal | A secundário · "NÍVEL 3 525 XP ÷ 15 POR PEIXE = DEZENAS" | junta o 525 (antiga T7) com a conta sem resultado calculado |
 | fato | xp-pesca, xp-bonus-inicial, xp-life-and-living | 60 × ¼ = 15; 525 do nível 3 |
 
-### T9 · com bônus, quatro vezes
+### T8 · com bônus, quatro vezes
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais. | o outro lado da conta |
 | lugar | ponto 3: acampamento | mesmo ponto |
-| luz | 19 h 10; noite; lampião | continuidade |
+| luz | 22 h 05; noite; fogueira e lampião (luz só no raio deles) | continuidade |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
 | mão | `objeto.largemouthbass_hand_medium` (tira do cesto) | o mesmo peixe, pegado de lugar visível |
 | animação | `animacao.s_lootlow` (tira o peixe do cesto) → `animacao.s_thumbsup` em "quatro vezes" | aprova a saída |
 | animais | nenhum | foco |
 | objetos | a fileira encolhe no chão (sem número na fala nem na tela) | mostra a diferença sem afirmar o nível inicial |
 | chão | terra batida e folhas | acampamento |
-| câmera | de cima → desce até o personagem | sai da conta para a pessoa |
+| câmera | aberto: agacha, tira o peixe do cesto, mostra-o de perfil e faz joinha; sobram 4 dos 16 peixes (um quarto) | sai da conta para a pessoa |
 | transição | mistura | sem salto |
 | duração | 2,5 s | estimada |
 | som | `som.personagem_levelup_wav`* em "quatro vezes" | o som de subir de nível do jogo |
-| modal | B · `fila` "SEM ×¼ → 15" ✕ × "BÔNUS 1 ×1 → 60" ✓, mesma escala | antes × depois, verde e vermelho |
+| modal | B · `Q.bloco` "O MESMO PEIXE": "SEM BÔNUS 15 XP" (vermelho) → "BÔNUS +1 60 XP" (verde) lado a lado, e "×4 DE XP" em "quatro" | antes × depois, verde e vermelho (21/12: sem o "=") |
 | fato | xp-bonus-inicial, xp-pesca | bônus 1 ×1 = 60 |
 
-### T9 · atalho sem vara: a TV ensina Pesca
-| campo | decisão | motivo |
-|---|---|---|
-| fala | Atalho sem vara: na TV, o Life and Living tem dezessete falas que ensinam Pesca. | o atalho |
-| lugar | ponto 4: dentro da cabana de toras, TV `movel.appliances_television_01_0` ligada | a TV tem de estar no quadro |
-| luz | 19 h 40; interior escuro; brilho da tela + lampião no chão | a tela é o foco |
-| roupa | `personagem.sobrevivente`, sem mochila | fixo |
-| mão | vazia: pousou o lampião | assiste |
-| animação | `animacao.s_sitground` a menos de 5 quadrados da TV | assiste de perto, como pede o jogo |
-| animais | nenhum | interior |
-| objetos | `movel.appliances_television_01_0`; `objeto.lantern_hurricane_handleupon` no chão | a fonte e a luz |
-| chão | piso de tábuas da cabana | interior de cabana |
-| câmera | por trás do ombro, a TV no centro → lateral | mostra a tela e a distância |
-| transição | corte do acampamento para a cabana | muda de lugar com motivo: a TV (corte de 18/12 juntou o laço 2 numa tomada só) |
-| duração | 4,0 s | estimada |
-| som | sem som de TV: não há som de TV no catálogo (decisão 18/12: fica sem e anotado) | nada inventado |
-| modal | B · `Q.ficha` "LIFE AND LIVING · 17 FALAS DE PESCA · 50 XP cada · até o nível 3" em "dezessete" | um número novo (17) |
-| fato | xp-life-and-living, xp-midia | 17 falas de Pesca; 50 por fala até o nível 3; até 5 quadrados |
-
-### T10 · regra prática
+### T9 · regra prática
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Pesque longe da beira e ponha bônus em Pesca na criação. | o que fazer, no imperativo |
 | lugar | ponto 1: ponta do píer, à noite | volta ao lugar do gancho (fecha o círculo) |
-| luz | 20 h 15; noite com lua; lampião aceso no píer; reflexo na água | uma luz só, a do lampião |
+| luz | 22 h 08; noite com lua; lampião do píer aceso (ele acendeu ao escurecer, entre a T5 e a T9: estava apagado de dia na T0–T3); reflexo na água | uma luz só, a do lampião; fontes: l10 acende "entre" com motivo |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
 | mão | `objeto.fishingrod_modern` | volta a pescar, do lugar certo |
 | animação | `animacao.s_fishingcast` → `animacao.s_fishingidle` | o exemplo correto |
 | animais | nenhum | foco |
 | objetos | `objeto.lantern_hurricane` aceso nas tábuas; `objeto.bobbermodel` longe da margem; `objeto.tacklebox_ground` | pescaria de volta |
 | chão | tábuas do píer | píer |
-| câmera | aberta, de cima: píer comprido, boia longe da praia | "longe da beira" se lê do alto (R11) |
-| transição | corte (volta ao píer) | lugar do gancho |
+| câmera | geral, do alto: píer comprido, boia longe da beira | "longe da beira" se lê do alto (R11) |
+| anima | `objeto.bobbermodel` balança na água, voa no arremesso e corre com o peixe | como no jogo (portão OBJETO SE MOVEU) |
+| transição | corte (volta ao píer; passa o tempo: 22 h 07 → 22 h 08, passagem) | lugar do gancho |
 | duração | 4,0 s | estimada |
 | som | `som.agricultura_e_pesca_fishingline_ogg`*; grilos* | no quadro |
 | modal | B · `Q.bloco` 2 linhas com ✓: "LONGE DA BEIRA" · "BÔNUS DE PESCA", entrando em "beira" e "bônus" | a regra resumida |
 | fato | pesca-margem, xp-bonus-inicial | as duas saídas do vídeo |
 
-### T11 · pergunta + envio
+### T10 · pergunta + envio
 | campo | decisão | motivo |
 |---|---|---|
 | fala | Tem bônus em Pesca? Manda pra quem só pesca na beira. | resposta curta e envio ligado ao tema |
 | lugar | ponto 1: ponta do píer | mesmo lugar |
-| luz | 20 h 30; noite; lampião | fim |
+| luz | 22 h 10; noite; lampião | fim |
 | roupa | `personagem.sobrevivente`, sem mochila | fixo |
 | mão | `objeto.fishingrod_modern` | continua pescando |
 | animação | `animacao.s_fishingidle` → vira para a câmera `animacao.s_emotewavebye` | despedida do jogo, de frente |
 | animais | nenhum | foco |
 | objetos | os mesmos da T14 | continuidade |
 | chão | tábuas do píer | píer |
-| câmera | fecha nele → sobe no fim, o lago à noite (R11) | fim seco |
+| câmera | fechado nele → sobe no fim, o lago à noite (R11) | fim seco |
+| anima | `objeto.bobbermodel` balança na água, voa no arremesso e corre com o peixe | como no jogo (portão OBJETO SE MOVEU) |
 | transição | mistura | sem salto |
 | duração | 4,0 s | estimada |
 | som | grilos*, água no píer | noite calma |
@@ -281,16 +303,7 @@ Segundos do vídeo (abertura "Noite na mata" 0–2 s). Total estimado ~59 s de f
 | fato | nenhum: pergunta, sem dado do jogo | fecho |
 
 ## Voz (ElevenLabs)
-
-[curioso] Esse peixe valia sessenta de XP em Pesca. Seu personagem ganhou quinze.
-
-[calmo] Na Pesca, a XP vem do tamanho: dois por centímetro. Lixo pescado? Um só. No nível zero, o maior peixe que morde pesa um quilo e quatrocentos. E com a boia perto da margem, metade dos peixes médios e grandes vira peixe pequeno.
-
-[sério] Mas o que corta os sessenta para quinze é outra coisa. Sem bônus de Pesca na criação do personagem, toda XP de Pesca vale só um quarto. O nível três pede quinhentos e vinte e cinco de XP: sem bônus, são dezenas de peixes. Com um ponto de bônus, o mesmo peixe dá os sessenta: quatro vezes mais.
-
-[animado] Atalho sem vara: na TV, o Life and Living tem dezessete falas que ensinam Pesca.
-
-[confiante] Pesque longe da beira e ponha bônus em Pesca na criação. Tem bônus em Pesca? Manda pra quem só pesca na beira.
+O texto atual é o bloco **"Voz (ElevenLabs), um parágrafo por degrau"** das falas na escada didática, no topo (sem a antiga fala 9, cortada em 20/12). A versão v1 que ficava aqui saiu: estava desatualizada.
 
 ## Cuidados
 - **Contas (derivadas só de fatos validados):** 30 cm × 2 = 60 (`xp-pesca`); 60 × 0,25 = 15 (`xp-bonus-inicial`); nível 3 pede 525 no total (`xp-life-and-living`); bônus 1 = ×1 = 60, 4× o de sem bônus; TV sem bônus 12,5 por fala (`xp-life-and-living`). Contas novas (35 peixes, 212,5, 14 peixes) saíram da fala e da tela (18/12).
@@ -391,3 +404,18 @@ Regras do EP58 (PR #352): objeto sobre móvel 3D — o lampião está sobre a ca
 - T5: o bluegill na mão é pequeno (0,19 m, tamanho do jogo) e quase não se lê no plano médio.
 - T7: do alto, os peixes da fileira são pequenos (tamanho do jogo); a "dezena" se lê pela quantidade, não pelo peixe.
 - Abertura: os 12 avisos da inspeção são da abertura comum (iguais no EP55): objetos flutuando no banco/mesa, sprites virados para a parede e "personagem fora do quadro" a 1,7 s.
+
+## Revisão 19/12 (Bruno)
+- Margem: no código o teste de margem e o tamanho do peixe usam a posição da **boia**; o personagem na beira não muda nada (só boia a menos de 3 quadrados dele: `pesca-perto`). Fala 4 ganha "Vale onde a boia cai, não onde você está." e o fecho vira "lance a boia longe da margem" (`pesca-onde`).
+- Life and Living: Pesca passa às 18h do dia 1 e às 18h do dia 3 (e de 0h às 6h do dia 1, perdido no início padrão das 9h). 6h é Culinária e 12h é Carpintaria, não Pesca. Fala 9 diz horário, dias e as 3 fitas VHS (`xp-life-and-living-pesca`, `xp-vhs-pesca`).
+- Cenário: lampião, peixes e rede saíram da água/beira; a TV ganhou a mesinha do jogo embaixo (o desenho da TV fica na altura do móvel).
+
+## Revisão 19/12, 2ª rodada (Bruno)
+- Luz: `umaLuz` no mapa inteiro, no personagem e nos itens (antes só piso/parede/mato recebiam; móveis e bancos ficavam acesos à noite).
+- Câmera mais perto nas falas 2, 3, 7 e 10 (personagem e peixes maiores no quadro).
+- Fala 8 → 9 (01:01): sai o som `levelup`.
+- Rack da TV (`furniture_tables_low_01_13`) girado com a frente para o mesmo lado da tela.
+
+
+## Corte 20/12 (Bruno: teto de 75 s; voz 83 s)
+Saiu inteira a antiga T9 (atalho da TV/VHS, fala 9, ~11 s). Fatos tirados do cabeçalho: xp-life-and-living-pesca, xp-vhs-pesca, xp-midia (o xp-life-and-living fica: é a fonte dos 525 de XP do nível 3). As tomadas seguintes viram T9 (regra prática) e T10 (pergunta + envio). A ficha cortada está em `versoes/ep60-peixe-quinze-antes-corte-T9.md`.

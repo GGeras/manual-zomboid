@@ -1,0 +1,182 @@
+# Roteiro e decupagem — vídeos de dicas (EP60 em diante)
+
+Junta o que valia em `processo/17-roteiro-profissional.md` §1–2b, `modelo-roteiro.md` e a parte de gancho e duração de `regras-conteudo-redes.md` (texto antigo em `versoes/canal-2026-12-20/`).
+Regras de cena (o que a ficha decide): `canal/regras-de-cena.md`. Portões e revisores: `canal/portoes.md`. Fatos: só `info-validada/` (`CLAUDE.md` 1–3).
+
+## 1. O que os dados pedem
+- **Compartilhamento move as views** (correlação 0,7; tempo assistido, 0,08): o vídeo é escrito para ser mandado a quem joga junto.
+- **92% do alcance é de quem não segue:** quem vê não sabe o jogo. A dica começa no 1º segundo e fecha sozinha.
+- **Pilar: sistemas de produção da B42.** Narrativo está cortado (`regras-conteudo-redes.md` §4).
+
+## 2. Gancho (REGRA)
+- Gancho = **surpresa/contradição** ("a culpa não é dos zumbis") ou **perda concreta** ("sua horta vai morrer").
+- 1 frase, fato de `info-validada/`, com o número na tela na mesma hora. Nada de lista.
+- Proibido no gancho, título e capa: "5 regras", "5 coisas", "aperta X e…".
+- **O gancho promete, o fecho paga:** se o gancho diz que o detalhe vem ("que eu conto no fim"), a virada aparece antes do fecho e o fecho abre com "Resumindo:".
+
+## 3. Estrutura única
+| bloco | função | regra |
+|---|---|---|
+| Abertura | marca, 2 s | "Noite na mata" (`processo/17-roteiro-profissional.md` §3). Sem susto |
+| Gancho | surpresa ou perda | §2 |
+| **Fácil** | o básico: o que é, onde fica, o erro de quem começa | 2 a 4 falas |
+| **Médio** | como funciona e como usar, nos passos na ordem do jogador | 2 a 4 falas; aqui entra a ação-assinatura (`acao:`) e as variações do nicho (`variacoes:`) |
+| **Extra** | a virada: o detalhe que quase ninguém sabe, a exceção | 2 a 4 falas; a virada vira o texto da capa e a modal de nível A |
+| Fecho | "Resumindo:" + regra prática no imperativo + pergunta de resposta curta + "manda pra quem…" ligado ao tema | 1 a 2 falas |
+
+Um tema central por vídeo; os 3 degraus são partes do mesmo sistema. A dica que não cabe vai para "Ideias para outros vídeos".
+
+## 4. Duração e ritmo (um número só)
+- **Duração: 60 a 75 s** (Bruno, 20/12). Passou de 75 s, corta uma dica inteira (nunca a explicação de outra) antes da voz; abaixo de 60 s faltou bloco.
+- **Pausas:** 1,2 s entre degraus, 0,8 s dentro do degrau (`pausas` do `epNN.ep.json`). Silêncio inserido só entre falas (`regras-de-cena.md` S6, S8).
+- **Fala cabe na tomada:** 1,8 a 3,6 palavras por segundo (`conferir_roteiro.py` avisa fora disso).
+- `roteiro` do ElevenLabs: um parágrafo por degrau.
+
+## 5. Receita do v1 (o 1º rascunho já sai completo)
+1. **Pesquisar o sistema inteiro** no código do jogo (a função que decide o tema: o que liga, desliga ou multiplica). Fato novo validado antes do roteiro.
+2. **3 degraus com 2 a 4 falas**, no padrão regra → número → consequência.
+3. **Câmera própria em cada fala** (`camera.tipo` diferente da anterior, ou a mesma que chega/abre).
+4. **O cenário mostra a condição falada:** 2 a 4 pontos ou estados dentro do lugar aprovado; hora e clima mudam quando a fala muda a condição.
+5. **Ação do tema, do jogo:** sem clipe no catálogo, importar do jogo já no v1 (`regras-de-cena.md` D5).
+6. **Modal em toda fala com item, número, quantidade ou estado** (`regras-de-cena.md` T2–T6).
+7. **4 ou mais objetos do nicho** em volta da ação, no tamanho do jogo.
+
+## 6. Escrita didática
+1. **Ponte em cada troca de degrau** ("Primeiro, o básico", "Agora, como usar", "Agora, o detalhe"). Dentro do degrau, conector (então, também, já, mas, e se). Cada fala responde à pergunta que a anterior deixou.
+2. **Termo do jogo explicado na 1ª vez**, em palavras simples, só com o que está em `info-validada/`.
+3. **Frase completa**, com sujeito e verbo. Nada telegráfico nem lista falada.
+4. **Número só de `info-validada/`**; sem número na tabela, qualitativo.
+5. **Teste:** ler como quem nunca jogou. Se alguém perguntaria "o que é isso?" ou "por que agora?", falta explicação ou ponte.
+
+## 7. Aprovação (Portão 0)
+1. Roteiro inteiro com todas as fichas (§8).
+2. **`revisor-roteiro`** confere didática, gancho pago, fala que cabe e números (`.claude/agents/revisor-roteiro.md`). Achado = ajuste antes de mandar.
+3. **Sem ok humano** (Bruno, 21/12): `revisor-roteiro` sem achado + `conferir_roteiro.py` sem ERRO → o Claude escreve no cabeçalho `tomadas: aprovadas DD/MM (revisor)` e segue para cfg e js.
+4. `python ferramentas/decupagem.py NN` → `projeto/epNN.tomadas.json` (o contrato que o kit e os portões leem). Ficha mudada depois passa de novo pelo revisor e gera o json de novo.
+
+## 8. A ficha da tomada
+Uma ficha `### T<n> · <degrau> · <nome curto>` por fala, na ordem (`T0` = 1ª fala). Duas partes:
+- **Tabela** (o que o Bruno lê): `campo | decisão | motivo`, os 15 campos abaixo, nenhum em branco (`nenhum: motivo`, `vazia: motivo`, `sem ação: motivo`, `sem modal: motivo`). O `validar.py` lê estes nomes: não renomear.
+- **Bloco `tomada`** (o que a máquina lê): JSON logo abaixo da tabela, com as chaves da tabela seguinte. O `decupagem.py` junta os blocos no `tomadas.json`. Tabela e bloco dizem a mesma coisa; em divergência, vale o bloco e a tabela é corrigida.
+
+**Campos da tabela**
+| campo | o que traz |
+|---|---|
+| fala | texto da narração |
+| lugar | ID do cenário e o ponto; por que combina |
+| luz | hora do jogo e estação, sol, sombra e fontes acesas (noite: qual fonte do jogo a ≤ 3 m do assunto) |
+| roupa | fixa (`PZ.SOBREVIVENTE`); a atividade pelo item na mão (Bruno 20/12) |
+| mão | item de cada mão no início e o que pega ou larga (malha de mão do jogo) |
+| animação | ação do jogo (chave de `acao-clipe.json`) e o que ela representa, ou `sem ação: motivo` |
+| animais | ID, posição, direção, se aparece inteiro; qual é o bicho da ação |
+| objetos | ID de cada objeto e onde está apoiado |
+| chão | o que cobre o chão |
+| câmera | tipo, movimento e exceção declarada |
+| transição | `mistura`, `passagem`, `deslocamento`, `giro` ou `corte` (com motivo) |
+| duração | segundos (estimativa antes da voz) |
+| som | id do som do jogo e a causa |
+| modal | nível (A/B/C), componente, o que mostra, a palavra em que entra; ou `sem modal: motivo` |
+| fato | id em `info-validada/` (ou `nenhum: motivo`) |
+
+**Chaves do bloco `tomada`**
+| chave | valor | quem lê |
+|---|---|---|
+| `fala` | texto (igual à tabela) | `conferir_roteiro.py` |
+| `lugar` | `"cenario.<id>:<ponto>"` | kit, revisores |
+| `hora` | `[início, fim]` em horas do jogo (ex.: `[17, 17.1]`) | kit `hora()`; portões `HORA VOLTOU`, `SOMBRA FORA DA HORA` |
+| `acoes` | lista de `{acao, de?, palavra?, alvo?, pega?, larga?}`; `acao` = chave de `referencias/dados-do-jogo/acao-clipe.json`; `alvo` = `"<nome>"` ou `"<nome>@x,z"`; `pega` = `{item: "Base.X", mao: "R"\|"L"}`; `larga` = `{item, mao, onde}` | kit `faz()`, `encosta()`, `maos()`; portões de clipe, mão e item |
+| `sem_acao` | `"motivo"` (no lugar de `acoes`) | `DECUPAGEM INCOMPLETA` |
+| `maos_inicio` | `{R: "Base.X" \| null, L: … }` | kit `maos()`; `ITEM SUMIU NO CORTE` |
+| `quem` | quem tem de aparecer inteiro: `["S", "<bicho ou objeto>"]` | kit `enquadra()`; portões de quadro |
+| `bicho_acao` | nome do bicho da ação, ou `null` | kit `poe()`; `MODAL/TÍTULO COBRINDO BICHO` |
+| `costas` | `false` ou `"motivo"` | `DE COSTAS NA AÇÃO` |
+| `camera` | `{tipo: "alto" \| "alto-desce" \| "medio" \| "perto" \| "sobe" \| "segue", excecao: null \| "motivo"}` | kit `enquadra()`; exceção dos portões de quadro |
+| `modais` | lista de `{palavra, numeros: ["15"], nivel: "A"\|"B"\|"C"}` | kit `palavra()`; `MODAL ANTES DA PALAVRA`, `MODAL COM NÚMERO NÃO FALADO` |
+| `objetos` | lista de `{id, onde, dentro?, estado?}`; `dentro` = recipiente ou prateleira (O12); `estado` = desenho do jogo do estado (D10) | kit `poe()`; `ITEM CITADO SEM IMAGEM`, `FORA DA FICHA` |
+| `fontes` | lista de `{id, acesa: true\|false, apagada?: "motivo", acende?: s, apaga?: s}` (L7, L16, N7) | kit `luz()`; `FONTE APAGADA`, `LUZ PULOU`, `FONTE MUDOU DE ESTADO` |
+| `ficha` | ficha lateral `{palavra, item}` (T16; zona x 40–300, y 560–960) | kit `Q.receita`; `FICHA FORA DA FALA` |
+| `primeiro_plano` | `null` ou `"motivo"` (C11) | `PRIMEIRO PLANO GRANDE` |
+| `passagem` | `null` ou `"motivo"` para hora que salta além da janela (L18) | `JANELA DE HORA` |
+| `sons` | lista de `{id, causa, k?}` (`causa` = quem ou o quê faz o som) | kit `som()`; `SOM SEM CAUSA DECLARADA`, `SOM FORA DO EVENTO` |
+| `derivados` | lista de `{numero, motivo}` para número que é conta | `NÚMERO SEM FATO` |
+| `entra_de` | `"abertura"`, `"T<n>.fim"` (mistura da última pose) ou `"corte"` | kit `seq()`; `SALTO NO CORTE` |
+
+**IDs:** entre crases, como no catálogo (`animal.cow`, `animacao.s_hammer`). Fora do catálogo e achado no jogo: `jogo:<nome>`. Falta no jogo: `perguntar: <o que falta>` (a tomada não é montada). Catálogo conferido no dia (`catalogo_aviso.py --aprovados <categoria>`); item não aprovado leva `*` e vai para "Precisa do ok do Jose".
+
+## 9. Modelo para copiar (`roteiros/epNN-tema.md`)
+````markdown
+---
+ep: NN
+tema: <tema>
+responsavel: <nome>
+status: rascunho
+nicho: <nicho de canal/cenarios-nichos.md>
+build: B42.xx
+fatos: [id, id]
+luz: <horário, interior/exterior, fonte dominante>
+estacao: <verão | outono | inverno | primavera; padrão verão: luz e pôr do sol pela tabela do jogo, regras-de-cena.md V4>
+acao: <ação-assinatura, chave de acao-clipe.json>
+destaque: <modal de nível A e a cor>
+variacoes: <2 a 4 ids do mesmo nicho, ou "nenhuma: motivo">
+tomadas: aguardando
+---
+
+# EPNN — <título> · ROTEIRO v1
+
+**Gancho:** "<1 frase>"
+**Virada (capa):** <texto>
+**Regra prática:** <1 frase no imperativo>
+
+## Decupagem
+### T0 · gancho · <nome curto>
+| campo | decisão | motivo |
+|---|---|---|
+| fala | | |
+| lugar | | |
+| luz | | |
+| roupa | | |
+| mão | | |
+| animação | | |
+| animais | | |
+| objetos | | |
+| chão | | |
+| câmera | | |
+| transição | | |
+| duração | | |
+| som | | |
+| modal | | |
+| fato | | |
+
+```tomada
+{"fala": "", "lugar": "", "hora": [0, 0], "acoes": [], "maos_inicio": {"R": null, "L": null},
+ "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "", "excecao": null},
+ "modais": [], "sons": [], "entra_de": "abertura"}
+```
+
+## Voz (ElevenLabs)
+<um parágrafo por degrau>
+
+## Ideias para outros vídeos
+-
+
+## Pendências (não param o vídeo; Jose/Bruno veem depois)
+-
+````
+
+## 10. Exemplo de bloco preenchido (formato; EP60 T0 resumido)
+```tomada
+{"fala": "Esse peixe valia sessenta…", "lugar": "cenario.lago:pier", "hora": [17, 17.1],
+ "acoes": [{"acao": "Fishing:strike", "de": 0.3},
+           {"acao": "Fishing:pickup", "alvo": "agua@26.85,29.2",
+            "pega": {"item": "Base.FishBassLargemouth", "mao": "R"},
+            "larga": {"item": "Base.FishingRod", "mao": "R", "onde": "pier"}}],
+ "maos_inicio": {"R": "Base.FishingRod", "L": null}, "quem": ["S", "BASS"], "bicho_acao": null, "costas": false,
+ "camera": {"tipo": "alto-desce", "excecao": "vista do alto 1,5 s (C5)"},
+ "modais": [{"palavra": "sessenta", "numeros": ["60"], "nivel": "A"}],
+ "sons": [{"id": "waterSplash", "causa": "BOIA"}, {"id": "getFish", "causa": "BASS"}], "entra_de": "abertura"}
+```
+
+## 11. Custo-benefício
+- Um lugar por vídeo, o travado do nicho (`regras-de-cena.md` A1). Variação por pontos, estados e câmeras.
+- Reusar objeto, clipe e modal aprovados; criar só o que o tema pede, já no v1.
+- Um lote de ajustes por prévia, com o tempo de cada um. Final uma vez.
