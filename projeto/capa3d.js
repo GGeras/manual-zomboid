@@ -3,6 +3,7 @@ import { THREE, PZ, scene, cam, setCam, frame, draw, pose, S, Z, light, puff, sp
 import { cena } from './tiles.js';
 import { fire, potAt, pot, FIRE as FIRE_, inHand, rain } from './sets.js';
 import { moscas, cheiro } from './animacoes.js';
+import { ik, gira } from './empunhar.js';
 const { R, clamp, lerp } = U;
 const q = new URLSearchParams(location.search), SW = +(q.get('sw') || .15), C = q.get('c') || '08', BG = q.get('bg') === '1' ? '#ffffff' : '#000000';
 const LX = -150, LZ = 150;                              // longe de tudo: nada do mundo aparece
@@ -109,6 +110,58 @@ const SC = {
     const bz = PZ.animalPZ('A_calf', 1.94 * .74, 'holstein'); scene.add(bz); bz.position.set(x + 2.5, 0, z - 2.1); bz.rotation.y = +(q.get('by') ?? .6); PZ.animalClip(bz, 'calf_idle', 10); chao(bz);
     pose(S, { x, z, ry: +(q.get('ry') ?? face(x, z, x + .57, z - .21)), clip: ['s_petcow', +(q.get('f') || 40), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
     fit([S, vc, bz], .86); },
+  // 60 O peixe que valia 60 (B42.22): parado de pesca do jogo (s_fishidle, como o EP49) com a Vara de Pesca do jogo FECHADA na mão direita (o
+  // cabo logo acima do molinete na palma) e o robalo do jogo (largemouthbass_hand_medium, tamanho de mão do kit) seguro pela boca na esquerda,
+  // pendurado de flanco para a câmera, braço afastado do lado oposto ao da vara (o mostra do kit tomada.js, por cima do clipe; Prop1/Prop2 seguem a mão)
+  '60': async () => { const [x, z] = A(0, 0), cl = q.get('clip') || 's_fishidle'; await PZ.addClips(cl);
+    for (const c of ['FishingWeapon', 'Fishing', 'Avulso']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);
+    const V = THREE.Vector3, wp = (B, n) => new V().setFromMatrixPosition(B[n].matrixWorld), UP = new V(0, 1, 0);
+    const naMao = (nome, t, osso, p, qt) => { const me = PZ.propMesh(nome); me.geometry.computeBoundingBox(); const v = me.geometry.boundingBox.getSize(new V());
+      me.scale.multiplyScalar(t / Math.max(v.x, v.y, v.z) / 1.94); const g = new THREE.Group(); g.add(me); if (p) { g.position.fromArray(p); g.quaternion.fromArray(qt); }
+      PZ.attach(S, osso, g); g.visible = me.visible = true; return [g, me]; };
+    const ROD_P = [.0655, -.0649, -.0605], ROD_Q = [.2025, .1487, .525, .8132];
+    const [rod, vara] = naMao('fishingrod_modern', 1.354, 'Bip01_Prop1', ROD_P, ROD_Q);
+    const [bass, peixe] = naMao('largemouthbass_hand_medium', .539, 'Bip01_Prop2');
+    // eixo longo da malha (k) e o resto; a pega da vara: no eixo, logo acima do molinete (a malha vai do pé, x 0, ao molinete em x 0,06–0,23)
+    const eixoK = (me, maior) => { const s = me.geometry.boundingBox.getSize(new V()); return maior ? (s.x >= s.y && s.x >= s.z ? 'x' : s.y >= s.z ? 'y' : 'z') : (s.x <= s.y && s.x <= s.z ? 'x' : s.y <= s.z ? 'y' : 'z'); };
+    const PEGA = new V(+(q.get('pega') ?? .27), 0, 0);
+    // peixe pela boca: a ponta do eixo longo mais longe da origem (a malha nasce no rabo) vai para a mão, 6% para dentro, no meio da espessura
+    { const bb = peixe.geometry.boundingBox, k = eixoK(peixe, true), ln = bb.max[k] - bb.min[k], cm = bb.getCenter(new V()), boca = Math.abs(bb.max[k]) > Math.abs(bb.min[k]) ? bb.max[k] - ln * .06 : bb.min[k] + ln * .06;
+      cm[k] = boca; peixe.updateMatrix(); peixe.position.sub(cm.applyMatrix4(peixe.matrix)); }
+    const RT = new V(1, 0, -1).normalize(), FR = new V(1, 0, 1).normalize(), CD = new V(-1, -.8, -1).normalize();
+    const eixo = maior => { const v = new V(); v[eixoK(peixe, maior)] = 1; return v.transformDirection(peixe.matrixWorld); };
+    const lado = +(q.get('lado') ?? .42), frente = +(q.get('fr') ?? .18), alt = +(q.get('alt') ?? .22), desce = +(q.get('desce') ?? 78) * Math.PI / 180;
+    S.posClip = h => { const B = h.pz.bones, hb = B.Bip01_L_Hand, pr = B.Bip01_Prop2; if (!hb || !pr) return;
+      // vara: a pega na palma da direita (entre o punho e o dedo), sem mudar o rumo que o clipe dá à vara
+      // braço direito afastado do corpo, do lado oposto ao do peixe, na altura do quadril: a vara sai de fora da silhueta
+      { const sp0 = wp(B, B.Bip01_Spine2 ? 'Bip01_Spine2' : 'Bip01_Spine1'), o0 = wp(B, 'Bip01_R_UpperArm'), c0 = wp(B, 'Bip01_R_Forearm');
+        const aR = sp0.clone().addScaledVector(RT, -+(q.get('ladoR') ?? .36)).addScaledVector(FR, +(q.get('frR') ?? .16)); aR.y = sp0.y + +(q.get('altR') ?? -.22);
+        ik(B, 'R', aR, c0.sub(o0).addScaledVector(UP, -.3).addScaledVector(RT, -.3)); }
+      rod.position.fromArray(ROD_P); rod.quaternion.fromArray(ROD_Q); rod.updateMatrixWorld(true);
+      // o rumo da vara: ponta para cima e para fora, do lado da tela da mão direita (nunca atravessa o peito nem o rosto)
+      const DR = RT.clone().multiplyScalar(-+(q.get('vl') ?? .45)).addScaledVector(UP, +(q.get('vu') ?? .85)).addScaledVector(FR, +(q.get('vf') ?? .3)).normalize();
+      // o punho fechado em volta do cabo: o eixo do punho (do mindinho para o polegar, no plano da palma) vai para o rumo da vara
+      const hR = B.Bip01_R_Hand, F0 = B.Bip01_R_Finger0 ? 'Bip01_R_Finger0' : null, F1 = B.Bip01_R_Finger1 ? 'Bip01_R_Finger1' : null;
+      if (F0 && F1) { const h0 = wp(B, 'Bip01_R_Hand'), fw = wp(B, F1).sub(h0).normalize(), lat = wp(B, F0).sub(h0); lat.addScaledVector(fw, -lat.dot(fw)).normalize();
+        gira(hR, new THREE.Quaternion().setFromUnitVectors(lat, DR)); }
+      const rh = wp(B, 'Bip01_R_Hand'), palma = F1 ? rh.clone().lerp(wp(B, F1), +(q.get('pm') ?? 1.4)) : rh;
+      const dW = new V(1, 0, 0).transformDirection(vara.matrixWorld);
+      const qw = new THREE.Quaternion().setFromUnitVectors(dW, DR).multiply(rod.getWorldQuaternion(new THREE.Quaternion()));
+      rod.quaternion.copy(rod.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(qw)); rod.updateMatrixWorld(true);
+      const gW = vara.localToWorld(PEGA.clone()), alvoR = rod.getWorldPosition(new V()).add(palma.sub(gW)); rod.position.copy(rod.parent.worldToLocal(alvoR)); rod.updateMatrixWorld(true);
+      const m0 = hb.matrixWorld.clone(), p0 = pr.matrixWorld.clone(), mi = new THREE.Matrix4();
+      const segue = () => { const mw = hb.matrixWorld.clone().multiply(mi.copy(m0).invert()).multiply(p0); pr.matrix.copy(mi.copy(pr.parent.matrixWorld).invert()).multiply(mw);
+        pr.matrix.decompose(pr.position, pr.quaternion, pr.scale); pr.matrixWorld.copy(mw); pr.children.forEach(c => c.updateMatrixWorld(true)); };
+      const sp = wp(B, B.Bip01_Spine2 ? 'Bip01_Spine2' : 'Bip01_Spine1'), omb = wp(B, 'Bip01_L_UpperArm'), cot = wp(B, 'Bip01_L_Forearm');
+      const alvo = sp.clone().addScaledVector(RT, lado).addScaledVector(FR, frente); alvo.y = sp.y + alt;
+      ik(B, 'L', alvo, cot.sub(omb).addScaledVector(UP, -.3).addScaledVector(RT, .3)); segue();
+      // o comprimento (da boca ao rabo) para baixo, um pouco para fora; depois o flanco (eixo fino) para a câmera
+      const c = new THREE.Box3().setFromObject(peixe).getCenter(new V()), a = eixo(true); if (a.dot(c.sub(wp(B, 'Bip01_L_Hand'))) < 0) a.negate();
+      const D = RT.clone().multiplyScalar(Math.cos(desce)).addScaledVector(UP, -Math.sin(desce)).normalize(); gira(hb, new THREE.Quaternion().setFromUnitVectors(a.normalize(), D)); segue();
+      const n = eixo(false), nP = n.addScaledVector(D, -n.dot(D)).normalize(), tc = CD.clone().negate(), cP = tc.addScaledVector(D, -tc.dot(D)).normalize();
+      if (nP.dot(cP) < 0) cP.negate(); gira(hb, new THREE.Quaternion().setFromAxisAngle(D, Math.atan2(new V().crossVectors(nP, cP).dot(D), nP.dot(cP)))); segue(); };
+    pose(S, { x, z, ry: +(q.get('ry') ?? .55), clip: [cl, +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
+    fit([S, rod, bass], .86); },
   // 57 A isca some (B42.22): de pé com a cenoura do jogo na mão, olhando a Armadilha de Gaiola do jogo (malha do item) vazia no chão
   '57': async () => { const [x, z] = A(0, 0);
     for (const c of ['Food', 'Avulso']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default);

@@ -899,6 +899,16 @@ def main(nn):
                     so_t = {x for x in ids_t if x not in na_mao}
                     if so_b or so_t: E(i, 'TABELA × DECUPAGEM: mão da tabela × decupagem — ' + '; '.join(x for x in (so_b and 'na mão só na decupagem: ' + ', '.join(sorted(so_b)), so_t and 'na mão só na tabela: ' + ', '.join(sorted(so_t))) if x))
             md_mod = lin.get('modal', ('', ''))[0]
+            # 21/12 (4ª revisão do EP60 R-2): "=" na modal da tabela ("SEM BÔNUS = DEZENAS") e título da tabela × titles do cfg
+            for q in re.findall(r'"([^"]+)"|“([^”]+)”', md_mod or ''):
+                q = q[0] or q[1]
+                for a_, b_ in re.findall(r'([^\s=]+)\s*=\s*([^\s=]+)', re.sub(r'\(título:[^)]*\)', '', q)):
+                    if not (re.match(r'^[\d.,×x*¼½¾%+-]+$', a_) and re.match(r'^[\d.,×x*¼½¾%+-]+$', b_)):
+                        E(i, f'SÍMBOLO SEM SENTIDO: "=" na modal da tabela da {nome} ("{a_} = {b_}"): "=" só entre números de uma conta; rótulo → valor usa "→" ou o valor no selo (T17)')
+                for tt in re.findall(r'\(título:\s*([^)]*)\)', q):
+                    lt = [v for m in titulos if m['i'] == i for c in ('a', 'b') for v in [m['txt'].get(c)] if v]; cfg_t = ' / '.join(lt)
+                    norm = lambda x: re.sub(r'[\s/·]+', ' ', x).strip().upper()
+                    if cfg_t and norm(tt) not in {norm(cfg_t)} | {norm(x) for x in lt}: E(i, f'TABELA × DECUPAGEM: o título da tabela da {nome} é "{tt.strip()}" e o da tela (titles do cfg) é "{cfg_t}" (alinhar a tabela ao cfg)')
             if md_mod and t.get('modais'):
                 # só o texto da modal entre aspas; a palavra de entrada ("em "um quilo"") e o que vem de outra tomada ("da T0") ficam fora
                 n_t = {fmt(v) for q in re.findall(r'(?<!em )(?<!na palavra )"([^"]+)"(?! da T\d)|(?<!em )“([^”]+)”(?! da T\d)', md_mod) for v in numeros(q[0] or q[1])}
@@ -906,6 +916,17 @@ def main(nn):
                 n_b |= {fmt(v) for m in modais if m['i'] == i for k, w in m['txt'].items() if k not in ('ate', 'v') for v in numeros(w)}
                 fora = sorted(n_t - n_b)
                 if fora: E(i, f'TABELA × DECUPAGEM: a modal da tabela tem {", ".join(fora)} e a modal da decupagem/tela não ("{md_mod[:60]}")')
+        # seções vivas do roteiro (fora do histórico: revisões, cortes, decisões, dúvidas, trocas, versões) não citam T fora do vídeo nem
+        # deixam "perguntar:" (21/12, 4ª revisão do EP60 R-2: "Precisa do ok do Jose" com TV e T12–T13 e um "perguntar:" de som de TV)
+        try: RTX = open(rot[0], encoding='utf-8').read()
+        except OSError: RTX = ''
+        HIST = re.compile(r'revis|corte|decis|d[úu]vida|troca|hist[óo]ric|vers[ãa]o|passagem|decupagem', re.I)
+        for sec in re.split(r'(?m)^(?=## )', RTX):
+            cab = sec.splitlines()[0] if sec.startswith('## ') else ''
+            if not cab or HIST.search(cab): continue
+            for n in sorted({int(x) for x in re.findall(r'\bT(\d+)\b', sec)}):
+                if n >= N: E(None, f'T INEXISTENTE: a seção "{cab[3:].strip()[:40]}" cita "T{n}" e o vídeo tem T0–T{N - 1} (numeração antiga: corrigir ou mover para o histórico em versoes/)')
+            if re.search(r'perguntar\s*:', sec, re.I): E(None, f'CABEÇALHO VELHO: "perguntar:" na seção "{cab[3:].strip()[:40]}" fora do histórico (decisão do Claude, CLAUDE.md regra 5: decidir e registrar)')
         if MDT:
             if re.search(r'^tomadas:\s*aprovad', MDT, re.M | re.I) and re.search(r'^status:\s*rascunho\s*$', MDT, re.M | re.I):
                 E(None, 'CABEÇALHO VELHO: "tomadas: aprovadas" com "status: rascunho" (aprovada a decupagem, o roteiro é no mínimo validado)')

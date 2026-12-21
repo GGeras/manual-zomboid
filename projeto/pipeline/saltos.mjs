@@ -48,7 +48,9 @@
 //   PAN RÁPIDO (C8)             > 0,35 da largura por segundo; arranque/freada em < 10 quadros
 //   ABERTURA SEM PLANO ABERTO (C5) nos 1,5 s após OFF, altura < 1,5 × a mediana do vídeo
 //   FECHO SEM SUBIR (G6)        nos últimos 30 quadros a altura não chega a 1,5 × a do meio da última tomada
-//   PLANO REPETIDO (D3)         o mesmo plano (alvo < 2 m, altura ±25%, ângulo ±20°) em mais de 2 planos do vídeo
+//   PLANO REPETIDO (D3)         o mesmo plano (alvo < 2 m, altura ±25%, ângulo ±20°; em 15%, 50% ou 85% do trecho, câmera parada) em mais de 2 planos
+//   ROSTO ESCONDIDO (C7, P14)   eixo do rosto (3D, zero = inclinação do eixo no idle) · direção da câmera < 0,2 por > 1 s em gesto, emote ou
+//                               parado, > 2 s em ação (pegar, pescar) na tomada (cabeça baixa: só o cabelo)
 //   CORTE SEM MUDANÇA (G2)      corte com tamanho < 25% diferente, centro < 30% da largura e ângulo < 30°
 //   PLANO CURTO (G3)            plano < 1,5 s, salvo inserto declarado (camera.tipo/texto "inserto")
 //   EIXO CRUZADO (G1)           só vídeo 3D/cinema (window.PLANO ou EP.tipo 3d/curta/cinema): câmera troca de lado da linha personagem ↔ alvo
@@ -380,6 +382,19 @@ else {
     if (best3) PALQ.forEach(w => { const t = TOM && TOM[w.T]; if (t && t.costas) return; const qs = R.filter(q => P(q) && q.k >= w.k && q.k <= w.k + 15 && Tq(q) === w.T && q.cab);
       const an = qs.map(q => { const f = rosto3(q); return f ? ang3(f, q.cam.d.map(x => -x)) : null; }).filter(x => x != null); if (an.length < 5) return;
       const m = med(an); if (m > 110) add(qs[0].t, qs[qs.length - 1].t, `DE COSTAS NA FALA-CHAVE: T${w.T} rosto a ${Math.round(m)}° da câmera na palavra "${w.palavra}" (máx 110°: na fala-chave o rosto vira para a câmera, de frente, 3/4 ou perfil)`, w.T); }); }
+  // ROSTO ESCONDIDO (C7, P14; 21/12, 4ª revisão do EP60 P-8: na T7 a cabeça baixa por ~3 s, de cima só o cabelo, e o "indeciso" não se leu):
+  // eixo do rosto (3D, cabeça baixa conta) · direção para a câmera < 0,2 por > 2 s seguidos na tomada (de costas no plano do chão fica com o DE COSTAS)
+  // o eixo do osso não é a normal do rosto: a inclinação dele no idle (olhar no horizonte) é o zero
+  if (best3) { const p0 = med(PS.filter(q => q.clip && /idle/i.test(q.clip[0]) && !q.clip[3] && q.cab).map(q => { const f = rosto3(q); return f ? Math.asin(Math.max(-1, Math.min(1, f[1]))) : null; }).filter(x => x != null)) || 0;
+    if (process.env.PZ_DEBUG) console.log(`debug rosto3 inclinação do eixo no idle ${Math.round(p0 * 180 / Math.PI)}°`);
+    const re = []; R.forEach((q, i) => { if (!P(q) || !q.cab || (q.tom && q.tom.costas)) return; const f0 = rosto3(q); if (!f0) return; const h = Math.hypot(f0[0], f0[2]); if (h < 1e-6) return;
+      const pp = Math.asin(Math.max(-1, Math.min(1, f0[1]))) - p0, f = [f0[0] / h * Math.cos(pp), Math.sin(pp), f0[2] / h * Math.cos(pp)], c = q.cam.d.map(x => -x), nf = 1, nc = Math.hypot(...c);
+      const dd = (f[0] * c[0] + f[1] * c[1] + f[2] * c[2]) / (nf * nc), ah = ang2(rosto(q), paraCam(q)); if (process.env.PZ_DEBUG && i % 15 === 0) console.log(`debug rosto3 T${Tq(q)} ${q.t}s dot ${dd.toFixed(2)} ah ${ah != null ? Math.round(ah) : '-'}`);
+      // gesto, emote ou parado: a cara é a ação (máx 1 s); pegar, pescar, mexer no chão: a cabeça baixa é da ação (máx 2 s)
+      const dc = dom(q), cara = !dc || /emote|thumbs|wave|shrug|nod|clap|salute|idle/i.test(dc.n);
+      if (dd < .2 && (ah == null || ah <= 110)) re.push([`${Tq(q)}|${cara ? 'gesto' : 'ação'}`, i, dd]); });
+    runs(re).forEach((a, key) => a.forEach(x => { const [T, tipo] = key.split('|'), mx = tipo === 'gesto' ? 30 : 60; if (x.n <= mx) return;
+      add(R[x.i0].t, R[x.i1].t, `ROSTO ESCONDIDO: T${T} cabeça baixa no ${tipo} (rosto · câmera ${f2(Math.min(...x.v))}–${f2(Math.max(...x.v))}, mín 0,20) por ${f1(x.n / 30)} s: só o cabelo aparece (máx ${mx / 30} s ${tipo === 'gesto' ? 'em gesto, emote ou parado' : 'em ação'}; rosto de frente, 3/4 ou perfil para a reação se ler)`, +T); })); }
   // PARADO SEM AÇÃO (P25): idle sem ação e sem gesto > 3 s; sem_acao em 2 tomadas seguidas
   { const mk = []; R.forEach((q, i) => { if (!P(q) || !q.tom || q.tom.acao || q.tom.gesto) return; const dc = dom(q); if (dc && /idle/i.test(dc.n) && !ANDA.test(dc.n)) mk.push([`${Tq(q)}|${dc.n}`, i, 1]); });
     runs(mk).forEach((a, key) => a.forEach(x => { if (x.n <= 90) return; const [T, cl] = key.split('|');
@@ -606,12 +621,19 @@ else {
     if (mx < 1.5 * hm) add(R[fim[0]].t, R[fim[fim.length - 1]].t, `FECHO SEM SUBIR: T${uT} nos últimos 30 quadros a câmera chega a ${f2(mx / hm)} × a altura do meio da tomada (mín 1,5×: o último plano sobe e segura)`, uT); } }
 // PLANO REPETIDO (D3), CORTE SEM MUDANÇA (G2), PLANO CURTO (G3), EIXO CRUZADO (G1)
 { const meio = planos.map(pl => R[(pl.i0 + pl.i1) >> 1].cam), Ts = planos.map(pl => [...new Set(R.slice(pl.i0, pl.i1 + 1).map(q => Tde(q.k)))]);
-  const igual = (a, b) => Math.hypot(a.tg[0] - b.tg[0], a.tg[2] - b.tg[2]) < 2 && Math.abs(a.vh / b.vh - 1) <= .25 && ang3(a.d, b.d) <= 20;
+  // 21/12 (4ª revisão do EP60 N-2: fim da T0, T1 e T10 no mesmo canto do píer e no mesmo tamanho): o plano é medido em 3 pontos (15%, 50% e 85%
+  // do trecho), não só no meio; dois planos são o mesmo quando algum par de pontos é o mesmo plano (o plano que fecha ou abre passa pelos outros)
+  const TAM_IG = .25;   // D3: altura ± 25%
+  // só ponto PARADO conta (altura da câmera muda < 10% em ± 10 quadros): o zoom que passa pelo tamanho de outro plano (fecho que sobe) não é o plano
+  const parado = i => { const a = R[Math.max(0, i - 10)].cam.vh, b = R[Math.min(R.length - 1, i + 10)].cam.vh; return Math.abs(b / a - 1) < .1; };
+  const am = planos.map(pl => { const L = [.15, .5, .85].map(u => Math.round(pl.i0 + (pl.i1 - pl.i0) * u)).filter(parado).map(i => R[i].cam); return L.length ? L : [R[(pl.i0 + pl.i1) >> 1].cam]; });
+  const igual1 = (a, b) => Math.hypot(a.tg[0] - b.tg[0], a.tg[2] - b.tg[2]) < 2 && Math.abs(a.vh / b.vh - 1) <= TAM_IG && ang3(a.d, b.d) <= 20;
+  const igual = (a, b) => { const A = am[meio.indexOf(a)], B = am[meio.indexOf(b)]; return A && B ? A.some(x => B.some(y => igual1(x, y))) : igual1(a, b); };
   // grupo = um plano e todos os iguais a ELE (sem encadear: A≈B e B≈C não faz A≈C); grupo contido em outro sai
   let grupos = planos.map((_, a) => [a, ...planos.map((_, c) => c).filter(c => c !== a && igual(meio[a], meio[c]))].sort((x, y) => x - y)).filter(g => g.length > 2);
   grupos = grupos.filter((g, a) => !grupos.some((h, c) => c !== a && h.length >= g.length && g.every(x => h.includes(x)) && (h.length > g.length || c < a)));
   grupos.forEach(g => { const ts = g.map(i => 'T' + Ts[i].join('+'));
-    add(R[planos[g[0]].i0].t, R[planos[g[g.length - 1]].i1].t, `PLANO REPETIDO: o mesmo plano (alvo < 2 m, altura ±25%, ângulo ±20°) em ${g.length} planos: ${ts.join(', ')} (máx 2 no vídeo)`, Ts[g[g.length - 1]][0]); });
+    add(R[planos[g[0]].i0].t, R[planos[g[g.length - 1]].i1].t, `PLANO REPETIDO: o mesmo plano (alvo < 2 m, altura ±25%, ângulo ±20°, em 15%, 50% ou 85% do trecho, câmera parada) em ${g.length} planos: ${ts.join(', ')} (máx 2 no vídeo)`, Ts[g[g.length - 1]][0]); });
   corteEm.forEach((tipo, i) => { const a = R[i - 1].cam, b = R[i].cam, tam = Math.abs(b.vh / a.vh - 1), dp = sub(b.tg, a.tg), cen = Math.hypot(dot(dp, a.rt), dot(dp, a.up)) / a.vw, an = ang3(a.d, b.d);
     if (tam < .25 && cen < .3 && an < 30) add(R[i - 1].t, R[i].t, `CORTE SEM MUDANÇA: T${Tde(R[i - 1].k)}→T${Tde(R[i].k)} tamanho ${pc(tam)}, centro ${pc(cen)} da largura, ângulo ${Math.round(an)}° (mín 25%, 30% ou 30°; senão o plano segue com mistura, sem corte)`, Tde(R[i].k)); });
   const ins = T => { const t = TOM && TOM[T]; return !!(t && (t.inserto || /inserto/i.test(JSON.stringify(t.camera || {})))); };
