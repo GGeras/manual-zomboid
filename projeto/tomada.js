@@ -337,7 +337,7 @@ const correcao = (alto) => { const { ps, pts } = pontosTela(), all = ps.concat(p
   return { z, sx, sy }; };
 // ZOOM MÁXIMO DO JOGO (V2): em cena com desenho do jogo, no máximo 362 px por unidade = vista de h ≥ 6,2 no setCam (altura da vista ≥ 6,2 × 0,86).
 // O kit nunca fecha além disso (nem a câmera da tomada × ESC, nem o soco de entrada, nem a correção do enquadramento); portão ZOOM ALÉM DO JOGO
-export const H_MIN = 6.2;
+export const H_MIN = 5.0;   // 21/12: 6,2 do jogo × 0,807 (escala do jogo) = personagem do mesmo tamanho na tela de antes da escala (decisão (d))
 const limiteZoom = () => { const vh = (cam.top - cam.bottom) / cam.zoom, min = H_MIN * .86; if (vh >= min - 1e-6) return; const k = min / vh;
   cam.left *= k; cam.right *= k; cam.top *= k; cam.bottom *= k; cam.updateProjectionMatrix(); };
 const aplica = ({ z, sx, sy }) => { if (z !== 1) { cam.left *= z; cam.right *= z; cam.top *= z; cam.bottom *= z; cam.updateProjectionMatrix(); } limiteZoom();

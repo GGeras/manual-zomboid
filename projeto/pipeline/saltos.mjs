@@ -40,7 +40,7 @@
 //   ESTADO MUDOU NO CORTE (N4)  item ou bicho visível nos 2 lados do corte (sem motivo no entra_de) muda > 5 cm; some na mistura
 //   câmera (ortográfica do engine, por quadro; corte = troca de tomada declarada ou descontinuidade da câmera):
 //   CÂMERA FORA DO JOGO (V1)    elevação 30,0° ± 0,05°, azimute 45,0° ± 0,05° (Core.DoPushIsoStuff); vídeo 3D/cinema: pulado
-//   ZOOM ALÉM DO JOGO (V2)      h < 6,2 (> 362 px por unidade) com sprite no quadro
+//   ZOOM ALÉM DO JOGO (V2)      h < 5,0 (zoom do jogo na escala do jogo: personagem do mesmo tamanho na tela) com sprite no quadro
 //   TRANCO DE CÂMERA (C8)       altura muda > 3% num quadro; inversão de sentido em < 10 quadros
 //   PAN RÁPIDO (C8)             > 0,35 da largura por segundo; arranque/freada em < 10 quadros
 //   ABERTURA SEM PLANO ABERTO (C5) nos 1,5 s após OFF, altura < 1,5 × a mediana do vídeo
@@ -152,7 +152,7 @@ const r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await im
         for (const o of [...ITENS, ...ANIM]) { if (!vis(o)) continue; let c; if (o.userData.anim) c = o.getWorldPosition(V()); else { bb.setFromObject(o); if (bb.isEmpty()) continue; c = bb.getCenter(V()); }
           q.objs[o.uuid] = [r3(c.x), r3(c.y), r3(c.z), fr.containsPoint(c) ? 1 : 0, o.userData.item || (o.userData.anim && o.userData.anim.key) || '']; } }
       // zoom além do jogo (V2): só se a vista fecha além de h 6,2, confere se há sprite no quadro
-      if (q.cam.vh / .86 < 6.2 - 1e-3) { if (!TILEB) { TILEB = []; E.scene.traverse(o => { if ((o.isMesh || o.isSprite) && o.userData.tile) { bb.setFromObject(o); if (!bb.isEmpty()) TILEB.push([o, bb.clone()]); } }); }
+      if (q.cam.vh / .86 < 5.0 - 1e-3) { if (!TILEB) { TILEB = []; E.scene.traverse(o => { if ((o.isMesh || o.isSprite) && o.userData.tile) { bb.setFromObject(o); if (!bb.isEmpty()) TILEB.push([o, bb.clone()]); } }); }
         const fr = frustum(); q.sprite = TILEB.some(([o, x]) => vis(o) && fr.intersectsBox(x)); }
       // 20/12: o personagem (E.S) primeiro; antes pegava o 1º esqueleto da cena, que podia ser um zumbi
       const acha = raiz => raiz && raiz.traverse(o => { if (!h && o.isSkinnedMesh && vis(o) && o.skeleton.bones.some(x => x.name === 'Bip01_Head')) h = o; });
