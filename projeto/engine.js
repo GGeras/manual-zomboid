@@ -31,8 +31,10 @@ function setCam(tx, tz, h, ty = 1.5, fx = {}) {
   const tgt = new THREE.Vector3(tx + jit(1) * sk + Math.sin(f * .037) * .06 * hand, ty + jit(7) * sk * .7 + Math.sin(f * .051) * .03 * hand, tz + jit(13) * sk + Math.cos(f * .029) * .06 * hand);
   TGT.copy(tgt);
   cam.position.copy(tgt).addScaledVector(DIR, 80); cam.lookAt(tgt);
-  // sombra acompanha o enquadramento
-  sun.position.set(tgt.x - 6, 12, tgt.z + 9); sun.target.position.copy(tgt); sun.target.updateMatrixWorld();
+  // sombra acompanha o enquadramento. Com o relógio do jogo (luzDoDia().hora, 20/12) o sol vem da direção da hora (window.SOL_DIR);
+  // sem ele, o lugar antigo (−6, 12, 9) de sempre (episódios até o 59 não mudam)
+  if (window.SOL_DIR) sun.position.copy(tgt).add(window.SOL_DIR); else sun.position.set(tgt.x - 6, 12, tgt.z + 9);
+  sun.target.position.copy(tgt); sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
 }
 
 // ---------- helpers ----------
@@ -548,7 +550,7 @@ smoke.forEach(m => { m.castShadow = false; m.receiveShadow = false; }); glassP.f
 const relogio = f => { NOW = f; };
 // zera o estado do frame (chamar no início de cada frame)
 function frame(f = 0) {
-  NOW = f; si = 0; gi = 0; ki = 0; smoke.forEach(m => m.visible = false); glassP.forEach(m => m.visible = false); sparkP.forEach(m => m.visible = false); flashL.intensity = 0; flashG.visible = flashChao.visible = flashMiolo.visible = false; dust.visible = true;
+  NOW = f; window.SOL_DIR = null;   // 20/12: a direção do sol é do quadro (o __seek é acesso aleatório; a abertura não herda a hora de outro quadro) si = 0; gi = 0; ki = 0; smoke.forEach(m => m.visible = false); glassP.forEach(m => m.visible = false); sparkP.forEach(m => m.visible = false); flashL.intensity = 0; flashG.visible = flashChao.visible = flashMiolo.visible = false; dust.visible = true;
   bi = 0; pi = 0; blood.forEach(b => b.visible = false); parts.forEach(p => p.visible = false); hideAllZ();
   S.g.visible = true; S.bat.visible = true; S.g.position.y = 0; light('day');
   shards.forEach(({ m, ex, ey }) => { m.visible = true; m.position.set(ex, ey, .05); m.rotation.x = 0; m.material.opacity = .85; });
@@ -561,7 +563,8 @@ function frame(f = 0) {
 const camP = new THREE.PerspectiveCamera(60, W / H, 0.03, 400); let LIVRE = false;
 function livre(olho, alvo, fov = 60) { if (!olho) { LIVRE = false; return; } LIVRE = true; camP.fov = fov; camP.updateProjectionMatrix();
   camP.position.set(olho.x, olho.y, olho.z); camP.lookAt(alvo.x, alvo.y, alvo.z); }
-const draw = () => { updDust(); if (PZ) PZ.syncAll(); renderer.render(scene, LIVRE ? camP : cam); };
+// window.__SEMDESENHO (20/12): pipeline/sons_cena.mjs percorre os quadros só para colher sons e avisos do kit, sem desenhar
+const draw = () => { updDust(); if (PZ) PZ.syncAll(); if (!window.__SEMDESENHO) renderer.render(scene, LIVRE ? camP : cam); };
 
 // ---------- efeitos de golpe ----------
 // rastro do taco (aparece só nos frames do golpe) e estrela de impacto

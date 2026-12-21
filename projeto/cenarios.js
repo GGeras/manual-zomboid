@@ -1584,6 +1584,8 @@ export const sombras = g => g.traverse(m => { if (m.isMesh && m.geometry?.type =
 export const DIA_DO_JOGO = [[0, '#6674aa', '#94a4d8', '#22242e', 1.55, '#a8bcff', .8], [5.5, '#66709c', '#98a0c8', '#22222c', 1.3, '#b0b8ff', .8], [7.5, '#f6d9bc', '#e8d4d8', '#4a3a2c', 1.7, '#ffb878', 2.2],
   [10, '#ffffff', '#dfe6f5', '#5a4a30', 2.0, '#ffe6c4', 2.6], [14, '#fffaf0', '#dfe6f5', '#5a4a30', 2.0, '#ffedd0', 2.7], [16.5, '#ffdfae', '#f4d6b8', '#4e3a26', 1.8, '#ffb460', 2.9],
   [18, '#ffac66', '#ffbc92', '#44301e', 1.6, '#ff9442', 3.1], [19.3, '#c4705c', '#c890a0', '#2e2424', 1.4, '#ff7a40', 2.0], [20.5, '#747cae', '#9ca4d4', '#26262e', 1.6, '#a8bcff', .8], [24, '#6674aa', '#94a4d8', '#22242e', 1.55, '#a8bcff', .8]];
+// 20/12 (L2, "personagem escuro" em 19 quadros do EP60): sem valores, o sol vence o céu (céu ×0,5, sol ×1,6), como o EP57/59 já usavam;
+// hora() grava a direção do sol em window.SOL_DIR e o setCam do motor passa a seguir a hora (antes punha o sol fixo e era preciso chamar sol())
 export function luzDoDia(o = {}) { const L = o.metade || 16; luzAutomatica();
   sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -L, right: L, top: L, bottom: -L, far: 90 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.map?.dispose(); sun.shadow.map = null;
   const PL = new THREE.PointLight('#ffb968', 0, 7, 1.4); scene.add(PL); const DIR = new THREE.Vector3(-6, 12, 9);
@@ -1591,9 +1593,9 @@ export function luzDoDia(o = {}) { const L = o.metade || 16; luzAutomatica();
   return { PL,
     hora(h) { light('day'); PL.intensity = 0; h = ((h % 24) + 24) % 24; let k = 0; while (k < DIA_DO_JOGO.length - 2 && h >= DIA_DO_JOGO[k + 1][0]) k++;
       const a = DIA_DO_JOGO[k], b = DIA_DO_JOGO[k + 1], t = clamp((h - a[0]) / (b[0] - a[0]));
-      hemi.color.set(mistura(a[2], b[2], t)); hemi.groundColor.set(mistura(a[3], b[3], t)); hemi.intensity = lerp(a[4], b[4], t); sun.color.set(mistura(a[5], b[5], t)); sun.intensity = lerp(a[6], b[6], t); hemi.intensity *= o.ceu ?? .8; sun.intensity *= o.sol ?? .74;
+      hemi.color.set(mistura(a[2], b[2], t)); hemi.groundColor.set(mistura(a[3], b[3], t)); hemi.intensity = lerp(a[4], b[4], t); sun.color.set(mistura(a[5], b[5], t)); sun.intensity = lerp(a[6], b[6], t); hemi.intensity *= o.ceu ?? .5; sun.intensity *= o.sol ?? 1.6;
       const dia = h > 6 && h < 19.8, q = dia ? (h - 6) / 13.8 * Math.PI : 2.2, el = dia ? .16 + .95 * Math.sin(q) : .75;
-      DIR.set(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.25, Math.sin(q)) * Math.cos(el)).multiplyScalar(20); sun.position.copy(sun.target.position).add(DIR); },
+      DIR.set(Math.cos(q) * Math.cos(el), Math.sin(el), Math.max(.25, Math.sin(q)) * Math.cos(el)).multiplyScalar(20); sun.position.copy(sun.target.position).add(DIR); window.SOL_DIR = DIR; },
     // sol() (19/12): o setCam do motor põe o sol num lugar fixo a cada quadro; chamar depois da câmera para a hora mover o sol e a sombra (R2)
     sol() { sun.position.copy(sun.target.position).add(DIR); sun.updateMatrixWorld(); },
     lampiao(obj, h) { const n = sm((h - 18.6) / 1.6); obj.visible = true; PL.intensity = 9 * n; PL.position.set(obj.position.x, .7, obj.position.z + .2); } };

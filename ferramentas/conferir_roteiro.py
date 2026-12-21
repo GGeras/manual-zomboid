@@ -356,9 +356,10 @@ def main(nn):
     vo = os.path.join(PROJ, man.get('vo', f'audio/n{nn}.mp3')); iv = inicio_voz(vo) if os.path.exists(vo) else None
     pal0 = EP['T'][0] + EP['PAL'][0][0] if EP.get('PAL') and EP['PAL'][0] else None
     prim = iv if iv is not None else pal0
-    if prim is not None and EP['OFF'] and prim + EP['OFF'] < EP['OFF'] + .10:
+    # 21/12: a voz pode começar no fim exato da abertura (OFF); erro é falar POR CIMA dela (antes do OFF, folga de 1 quadro)
+    if prim is not None and EP['OFF'] and prim + EP['OFF'] < EP['OFF'] - 1 / FPS:
         E(0, f'VOZ ANTES DO FIM DA ABERTURA: 1ª palavra em {prim + EP["OFF"]:.2f} s, abertura até {EP["OFF"]:.2f} s '
-             f'(mp3 {"?" if iv is None else f"{iv:.2f}"} s, PAL {"?" if pal0 is None else f"{pal0:.2f}"} s; precisa de ≥ {EP["OFF"] + .10:.2f} s: silêncio no começo do mp3 ou OFF maior)')
+             f'(mp3 {"?" if iv is None else f"{iv:.2f}"} s, PAL {"?" if pal0 is None else f"{pal0:.2f}"} s; precisa de ≥ {EP["OFF"]:.2f} s: silêncio no começo do mp3 ou OFF maior)')
 
     # e: ritmo
     PAL = EP.get('PAL') or []
@@ -411,10 +412,13 @@ def main(nn):
                 if (a.get('pega') or {}).get('item') and not (a.get('pega') or {}).get('mao'): falta.append(f'mão do item pego ({a["pega"]["item"]})')
             if falta: E(i, 'DECUPAGEM INCOMPLETA: falta ' + ', '.join(falta))
 
-    # h: sons × causa
+    # h: sons × causa. Com sfxDaCena (kit), os sons de ação saem da cena no quadro do evento (sons_cena.mjs) e a causa visível
+    # é conferida no inspect (SOM SEM CAUSA NO QUADRO): aqui só os de ambiente do ep.json contam
+    CENA = bool(man.get('sfxDaCena')) or bool(re.search(r'sfxDaCena\s*:\s*true', open(os.path.join(PROJ, f'ep{nn}.cfg.js'), encoding='utf-8').read()))
     usados = {}
     for e in man.get('sfx', []):
         o = e[3] if len(e) > 3 else {}
+        if CENA and not ('ate' in o or str(e[0]).startswith('ambient') or o.get('ambiente')): continue
         try: t = quando(e[1], F, C, DUR)
         except (KeyError, IndexError, TypeError): A(None, f'sfx {e[0]} com tempo ilegível ({e[1]})'); continue
         i = max([k for k in range(len(F)) if C(k) / FPS <= t + 1e-6] or [0])
@@ -430,7 +434,7 @@ def main(nn):
                 k = e[1].get('k') if isinstance(e[1], dict) else None
                 if s.get('k') is not None and k is not None and abs(float(s['k']) - k) > .06:
                     E(i, f'SOM FORA DO EVENTO: {e[0]} em k {k:.2f}, o evento ({s.get("causa")}) é em k {float(s["k"]):.2f}')
-    if TOM is not None:
+    if TOM is not None and not CENA:
         for i, t in enumerate(TOM[:N]):
             for s in t.get('sons', []):
                 if s.get('id') and not any(sa(x[0]) == sa(str(s['id'])) for x in usados.get(i, [])) and not s.get('ambiente'):
