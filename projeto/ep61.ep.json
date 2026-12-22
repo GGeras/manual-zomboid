@@ -129,106 +129,274 @@
    "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
   ],
   [
-   0,
-   59,
-   "MÃO NO ROSTO",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   0,
-   59,
-   "TRANCO: mão",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   0,
-   59,
-   "TRANCO: pelve",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   0,
-   59,
-   "GIRO SEM PASSO",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   64.9,
-   72,
-   "MÃO NO ROSTO",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   64.9,
-   72,
-   "TRANCO: mão",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   64.9,
-   72,
-   "TRANCO: pelve",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   64.9,
-   72,
-   "GIRO SEM PASSO",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   0,
-   48.9,
-   "TESTE 0,8: MÃO NO ROSTO",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   0,
-   48.9,
-   "TESTE 0,8: TRANCO: mão",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   0,
-   48.9,
-   "TESTE 0,8: TRANCO: pelve",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   0,
-   48.9,
-   "TESTE 0,8: GIRO SEM PASSO",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   52,
-   72,
-   "TESTE 0,8: MÃO NO ROSTO",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   52,
-   72,
-   "TESTE 0,8: TRANCO: mão",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   52,
-   72,
-   "TESTE 0,8: TRANCO: pelve",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
-   52,
-   72,
-   "TESTE 0,8: GIRO SEM PASSO",
-   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
-  ],
-  [
    null,
    null,
    "REAÇÃO FALTANDO: última fala",
    "pedido do Bruno (22/12): nunca parado ao lado do zumbi; a chamada final é falada no meio da luta, sem parar para acenar"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: l182",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: l186",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: blood_floor",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   null,
+   null,
+   "SPRITE PIXELADO: street_decoration_01_28",
+   "textura original do jogo (512 px no carro, 256 px no zumbi e no lixo), de fundo; aumentar seria inventar textura"
+  ],
+  [
+   0,
+   60.7,
+   "MÃO NO ROSTO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   60.7,
+   "TRANCO: mão",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   60.7,
+   "TRANCO: pelve",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   60.7,
+   "GIRO SEM PASSO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   66.5,
+   75,
+   "MÃO NO ROSTO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   66.5,
+   75,
+   "TRANCO: mão",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   66.5,
+   75,
+   "TRANCO: pelve",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   66.5,
+   75,
+   "GIRO SEM PASSO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   48.9,
+   "TESTE 0,8: MÃO NO ROSTO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   48.9,
+   "TESTE 0,8: TRANCO: mão",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   48.9,
+   "TESTE 0,8: TRANCO: pelve",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   48.9,
+   "TESTE 0,8: GIRO SEM PASSO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   53,
+   62,
+   "TESTE 0,8: MÃO NO ROSTO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   53,
+   62,
+   "TESTE 0,8: TRANCO: mão",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   53,
+   62,
+   "TESTE 0,8: TRANCO: pelve",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   53,
+   62,
+   "TESTE 0,8: GIRO SEM PASSO",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   0,
+   75,
+   "PRIMEIRO PLANO GRANDE",
+   "pedido do Bruno (22/12): horda em volta dele o tempo todo; quem chega passa na frente das pernas, rosto e peito seguem livres"
+  ],
+  [
+   0,
+   75,
+   "ASSUNTO TAPADO: personagem com 3/5 pontos livres (",
+   "pedido do Bruno (22/12): horda em volta dele o tempo todo; quem chega passa na frente das pernas, rosto e peito seguem livres"
+  ],
+  [
+   0,
+   75,
+   "ASSUNTO TAPADO: personagem com 2/5 pontos livres (",
+   "pedido do Bruno (22/12): horda em volta dele o tempo todo; quem chega passa na frente das pernas, rosto e peito seguem livres"
+  ],
+  [
+   0,
+   75,
+   "PERSONAGEM ESCONDIDO atrás de algo (2/3",
+   "pedido do Bruno (22/12): horda em volta dele o tempo todo; quem chega passa na frente das pernas, rosto e peito seguem livres"
+  ],
+  [
+   0,
+   75,
+   "TANGENTE NA CABEÇA: borda de l",
+   "luta em movimento na estrada batida: o carro de trás cruza a cabeça só de passagem"
+  ],
+  [
+   23,
+   30,
+   "BICHO DA AÇÃO CORTADO NA BORDA: A_raccoon",
+   "pedido do Bruno: o guaxinim passa correndo e vai embora"
+  ],
+  [
+   23,
+   30,
+   "BICHO DE FUNDO SOB A INTERFACE: A_raccoon",
+   "pedido do Bruno: o guaxinim passa correndo e vai embora"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T0→T1",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T1→T2",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T2→T3",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T3→T4",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T5→T6",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T6→T7",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "SALTO NO CORTE: T7→T8",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T0→T1",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T1→T2",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T2→T3",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T3→T4",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T5→T6",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T6→T7",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "TESTE 0,8: SALTO NO CORTE: T7→T8",
+   "luta contínua: a ação segue sem pausa pelo corte, só a câmera muda"
+  ],
+  [
+   null,
+   null,
+   "PISCA: Mesh(PlaneGeometry, MeshLambertMaterial) mudou",
+   "poça de sangue crescendo no asfalto sob o zumbi que caiu (medido: sempre de 25 a 73 quadros depois do golpe)"
+  ],
+  [
+   60.6,
+   66.7,
+   "TRANCO: pé",
+   "pisada do próprio clipe do jogo (s_walk_bag): o pé assenta no asfalto em um quadro"
+  ],
+  [
+   48.4,
+   53.7,
+   "TESTE 0,8: TRANCO: pé",
+   "pisada do próprio clipe do jogo (s_walk_bag): o pé assenta no asfalto em um quadro"
   ]
  ]
 }

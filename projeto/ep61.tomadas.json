@@ -110,11 +110,11 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "som.combate_melee_whoosh_axe_heavy_01",
+     "id": "jogo:melee_whoosh_axe_heavy_01",
      "causa": "machado no ar"
     },
     {
-     "id": "som.combate_melee_hit_2h_axe_heavy_01",
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
      "causa": "machado no zumbi"
     },
     {
@@ -298,11 +298,11 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "som.combate_melee_whoosh_axe_heavy_01",
+     "id": "jogo:melee_whoosh_axe_heavy_01",
      "causa": "machado no ar"
     },
     {
-     "id": "som.combate_melee_hit_2h_axe_heavy_01",
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
      "causa": "machado no zumbi"
     },
     {
@@ -494,11 +494,11 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "som.combate_melee_whoosh_axe_heavy_01",
+     "id": "jogo:melee_whoosh_axe_heavy_01",
      "causa": "machado no ar"
     },
     {
-     "id": "som.combate_melee_hit_2h_axe_heavy_01",
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
      "causa": "machado no zumbi"
     },
     {
@@ -682,11 +682,11 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "som.combate_melee_whoosh_axe_heavy_01",
+     "id": "jogo:melee_whoosh_axe_heavy_01",
      "causa": "machado no ar"
     },
     {
-     "id": "som.combate_melee_hit_2h_axe_heavy_01",
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
      "causa": "machado no zumbi"
     },
     {
@@ -870,11 +870,11 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "som.combate_melee_whoosh_axe_heavy_01",
+     "id": "jogo:melee_whoosh_axe_heavy_01",
      "causa": "machado no ar"
     },
     {
-     "id": "som.combate_melee_hit_2h_axe_heavy_01",
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
      "causa": "machado no zumbi"
     },
     {
@@ -1052,11 +1052,11 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "som.combate_melee_whoosh_axe_heavy_01",
+     "id": "jogo:melee_whoosh_axe_heavy_01",
      "causa": "machado no ar"
     },
     {
-     "id": "som.combate_melee_hit_2h_axe_heavy_01",
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
      "causa": "machado no zumbi"
     },
     {
@@ -1231,11 +1231,11 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "som.combate_melee_whoosh_axe_heavy_01",
+     "id": "jogo:melee_whoosh_axe_heavy_01",
      "causa": "machado no ar"
     },
     {
-     "id": "som.combate_melee_hit_2h_axe_heavy_01",
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
      "causa": "machado no zumbi"
     },
     {
@@ -1414,11 +1414,11 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "som.combate_melee_whoosh_axe_heavy_01",
+     "id": "jogo:melee_whoosh_axe_heavy_01",
      "causa": "machado no ar"
     },
     {
-     "id": "som.combate_melee_hit_2h_axe_heavy_01",
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
      "causa": "machado no zumbi"
     },
     {
@@ -1582,11 +1582,11 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "som.combate_melee_whoosh_axe_heavy_01",
+     "id": "jogo:melee_whoosh_axe_heavy_01",
      "causa": "machado no ar"
     },
     {
-     "id": "som.combate_melee_hit_2h_axe_heavy_01",
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
      "causa": "machado no zumbi"
     },
     {
@@ -1913,11 +1913,11 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "som.combate_melee_whoosh_axe_heavy_01",
+     "id": "jogo:melee_whoosh_axe_heavy_01",
      "causa": "machado no ar"
     },
     {
-     "id": "som.combate_melee_hit_2h_axe_heavy_01",
+     "id": "jogo:melee_hit_2h_axe_heavy_01",
      "causa": "machado no zumbi"
     },
     {
@@ -1925,7 +1925,7 @@
      "causa": "bota no asfalto"
     }
    ],
-   "entra_de": "corte: largou a bolsa e pegou o machado",
+   "entra_de": "corte: outro ponto, largou a bolsa e pegou o machado",
    "fato": {
     "ids": [
      "xp-corpo-a-corpo",

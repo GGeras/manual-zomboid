@@ -78,14 +78,14 @@ const poca = (z, i, chave, u, final, agora) => { const V = MEDIDO[chave] ??= (()
   POCAS[i].forEach((g, k) => { const c = clamp((u - 22 - k * 6) / 60); g.visible = c > 0; g.position.set(V[k].x, 0, V[k].z); g.crescer(c); }); return V[1]; };
 const sangue = (g, u, E, ry) => { if (g.tipo !== 'empurra') burst(E.x, g.tipo === 'chao' ? .2 : 1.05, E.z, u, g.tipo === 'bate' ? 8 : 15, 3 + g.t % 37, ry, .45); };
 const sons = (g, l, z) => { if (g.tipo === 'empurra') return som('melee_whoosh_axe_heavy_01', { q: l, causa: 'S', motivo: 'empurrão com o cabo', db: -24 });
-  som('melee_whoosh_axe_heavy_01', { q: Math.max(0, l - 4), causa: malhaDaMao('R'), motivo: 'o machado corta o ar', db: -21 }); som('melee_hit_2h_axe_heavy_01', { q: l, causa: z.g, motivo: 'o machado acerta o zumbi', db: -16 }); };
-const passos = len => { for (let q = 0; q < len; q += 6) som('PZ_FootSteps_Concrete_01', { q, causa: 'S', motivo: 'passo dele no asfalto', db: -22 }); };
+  som('melee_whoosh_axe_heavy_01', { q: Math.max(0, l - 4), causa: 'S', motivo: 'o machado corta o ar', db: -21 }); som('melee_hit_2h_axe_heavy_01', { q: l, causa: z.g, motivo: 'o machado acerta o zumbi', db: -16 }); };
+const passos = len => { for (let q = 0; q < len - 10; q += 6) som('PZ_FootSteps_Concrete_01', { q, causa: 'S', motivo: 'passo dele no asfalto', db: -22 }); };
 const morto = nome => (z, u, i, final) => { const k = Z.indexOf(z); poca(z, k, nome + k, u, final); };
 
 // ---------- as três lutas (horda do kit) ----------
 // A: engavetamento, T0–T4, uma luta só; no "fôlego" ele ofega com a pista limpa e o próximo já vem
 const A = horda({ tomadas: [0, 1, 2, 3, 4], p0: W(22.6, 14.7), rumo: LESTE - .28, pista: LESTE, zumbis: fila(...Array.from({ length: 22 }, (_, i) => i + 1)), sangue, sons, morto: morto('A'),
-  golpes: ({ q, fim }) => { const fo = q(4, 'fôlego'), L = ritmo(16, fim + 200, [q(0, 'levar'), q(1, 'bater'), q(1, 'lutar'), q(2, 'fazendo'), q(2, 'sobe'), q(3, 'recomeça'), fo - 24, fo + 84], 58, [[fo - 24, fo + 84]]);
+  golpes: ({ q, fim }) => { const fo = q(4, 'fôlego'), L = ritmo(16, fim + 200, [q(0, 'levar'), q(1, 'bater'), q(1, 'lutar'), q(2, 'fazendo'), q(2, 'sobe'), q(3, 'recomeça'), fo - 24, fo + 84, fim - 34], 58, [[fo - 24, fo + 84]]);
     const T = ['mata', 'mata', 'bate', 'mata', 'volta', 'mata', 'empurra', 'chao', 'mata']; let i = 0; return L.map(t => [t, t > fim ? 'mata' : t > fo - 90 ? 'mata' : T[i++ % T.length]]); },
   extras: [({ q }) => [q(4, 'fôlego') - 4, 's_idle_heavybreathing_bat', { mis: 10, loop: true, vel: .6 }]] });
 // B: barreira policial, T5–T8; o golpe da T8 cai em "Acertar"
@@ -107,9 +107,9 @@ const TOMADAS = [
   // T0 gancho: do alto, a horda vindo pela estrada e ele no meio, recuando e batendo; desce até o plano médio
   (lf, f, len, c) => { hora(7.3, 7.32); A.cena(lf, f); maos({ R: MACHADO }); passos(len); camera(c, A.centro(lf, 1.1), lf < 100 ? zoom(lf, 100, GE * 1.32, GE) : GE); },
   // T1: a mesma luta, mais perto; golpe em "bater" e em "lutar"
-  (lf, f, len, c) => { hora(7.34, 7.37); A.cena(lf, f); maos({ R: MACHADO }); passos(len); camera(c, A.centro(lf, .8), zoom(lf, len, AB * 1.04, AB * .97)); },
+  (lf, f, len, c) => { hora(7.34, 7.37); A.cena(lf, f); maos({ R: MACHADO }); passos(len); camera(c, A.centro(lf, .8), zoom(lf, len, AB * 1.05, AB * 1.03)); },
   // T2: perto; um cai em "fazendo", outro em "sobe"
-  (lf, f, len, c) => { hora(7.38, 7.4); A.cena(lf, f); maos({ R: MACHADO }); passos(len); camera(c, A.centro(lf, .6), zoom(lf, len, ME * 1.1, ME)); },
+  (lf, f, len, c) => { hora(7.38, 7.4); A.cena(lf, f); maos({ R: MACHADO }); passos(len); camera(c, A.centro(lf, .6), zoom(lf, len, ME * 1.04, ME * .96)); },
   // T3: aberto; o guaxinim foge da luta pela beira da pista
   (lf, f, len, c) => { hora(7.41, 7.46); A.cena(lf, f); maos({ R: MACHADO }); passos(len); andaBicho(GUAX, ROTA_GUAX, lf, 'raccoon_run', {}); camera(c, A.centro(lf, .9), zoom(lf, len, AB * 1.05, AB * 1.1)); },
   // T4: em "fôlego" ele ofega (pista limpa por 2 s), e volta a lutar
@@ -129,7 +129,7 @@ const TOMADAS = [
     camera(c, { x: p.x - 1.3, z: p.z }, zoom(lf, len, AB * .95, AB * 1.08)); },
   // T10: a bolsa no chão, o machado na mão, a horda chegando; "lute" num golpe; a câmera sobe e mostra a estrada cheia
   (lf, f, len, c) => { hora(8, 8.04); A.corpos(); C.cena(lf, f); maos({ R: MACHADO }); bolsa(CHAO_BAG); passos(len);
-    const h = lf < len - 80 ? zoom(lf, len, AB, AB * 1.02) : lerp(AB * 1.02, AB * 1.7, sm((lf - len + 80) / 60)); camera(c, C.centro(lf, .8), h); },
+    const h = lf < len - 80 ? zoom(lf, len, ME * .98, ME * 1.04) : lerp(ME * 1.04, AB * 1.6, sm((lf - len + 80) / 60)); camera(c, C.centro(lf, .8), h); },
 ];
 rodar(TOMADAS.map(fn => (lf, f, len, c) => { fn(lf, f, len, c); mortos(f); }), { antes: f => { MOSCAS.zera(); Object.values(POCAS).flat().forEach(g => { g.visible = false; }); MAPA.atualizar?.(f); CL2.vento(f, .45, { C: [MAPA.C, MAPA.lugar].filter(Boolean), nuvens: false }); GUAX.visible = false; BOLSA_MAPA.visible = true; BOLSA_MAPA.position.copy(BOLSA_P); Z.forEach(z => { z.g.visible = false; }); } });
 window.__E61 = { cam, W, porUid, S, Z, scene, THREE, PZ, CHAO_BAG, GUAX, A, B, C, CL2, MAPA };

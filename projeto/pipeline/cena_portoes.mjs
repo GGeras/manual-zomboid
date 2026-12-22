@@ -405,7 +405,7 @@ const INI = await page.evaluate(async ({ TOM }) => {
         const tem = PCS.map(p => p.item); ITS.filter(i => !tem.includes(i)).forEach(i => add(`ROUPA FORA DO PADRÃO: "${i}" declarada e não vestida`)); tem.filter(i => !ITS.includes(i)).forEach(i => add(`ROUPA FORA DO PADRÃO: "${i}" vestida e não declarada`));
         const ESP = ['body', 'hair', ...PCS.filter(p => p.tipo === 'malha' && !p.parada).map((_, i) => 'wear' + i), ...PCS.filter(p => p.parada).map((_, i) => 'parada' + i)];
         ESP.forEach(c => { if (!S.pz.meshes[c] || !seen(S.pz.meshes[c])) add(`ROUPA FORA DO PADRÃO: peça "${c}" sumiu do personagem (EP.visual.itens)`); });
-        out.roupa.forEach(r => { if (!ESP.includes(r)) add(`ROUPA FORA DO PADRÃO: peça "${r}" a mais no personagem (EP.visual.itens)`); }); });
+        out.roupa.forEach(r => { if (!ESP.includes(r) && !ESP.includes(r.replace(/_\d+$/, ''))) add(`ROUPA FORA DO PADRÃO: peça "${r}" a mais no personagem (EP.visual.itens)`); }); });
       else { G('ROUPA FORA DO PADRÃO (ficha)', () => { if (window.EP && typeof window.EP.visual === 'string') { if (window.__tomada) add(`ROUPA FORA DO PADRÃO: EP.visual "${window.EP.visual}" troca o personagem inteiro num vídeo de dicas (só curta/história 3D)`); return; }
         ['sex', 'skin', 'layers', 'masks', 'wear', 'hair', 'hairColor', 'beard', 'hat'].forEach(c => { if (JSON.stringify(FO[c] ?? null) === JSON.stringify(FP[c] ?? null) || (EXT.has(c) && c in decl)) return;
           if (c === 'hat' && [].concat(DECT(k).acessorio || DECT(k).acessorios || []).some(a => /hat|chap|bon/i.test(String(a)))) return;
@@ -508,7 +508,7 @@ const INI = await page.evaluate(async ({ TOM }) => {
           const ruim = []; if (pq) ruim.push(`${pq} de ${g.length} peças < 70 px (menor ${Math.round(Math.min(...px))} px)`); if (comp > 0 && dv > .2 * comp) ruim.push(`fora da linha ${Math.round(dv)} px (máx 20% de ${Math.round(comp)} px)`);
           if (ruim.length) add(`FILEIRA ILEGÍVEL: grupo de ${g.length} (${[...new Set(g.map(x => x.n))].slice(0, 3).join(', ')}) que a fala cita ("${m[0]}"): ${ruim.join('; ')} — cada peça ≥ 70 px, em linha reta`, pq); }); }); }
     // dados para os portões entre amostras: altura do corpo em pé (V3), objetos soltos e mãos (O2)
-    if (Sv) G('ESCALA', () => { const me = S.pz.meshes && S.pz.meshes.body; const cl = (tom && tom.clipes) || (S.clip ? [S.clip[0]] : []); if (!me || !cl.some(c => /idle/i.test(String(c)))) return;
+    if (Sv) G('ESCALA', () => { const me = S.pz.meshes && S.pz.meshes.body; const cl = (tom && tom.clipes) || (S.clip ? [S.clip[0]] : []); if (!me || !cl.some(c => /idle(?!aim)/i.test(String(c)))) return;
       me.computeBoundingBox(); const bb = me.boundingBox.clone().applyMatrix4(me.matrixWorld); out.altura = { h: bb.max.y - bb.min.y, andar: WALL_H }; });
     G('OBJETO SE MOVEU', () => { const maos = Sv ? ['Bip01_L_Hand', 'Bip01_R_Hand'].map(pS).filter(Boolean) : []; out.objs = [];
       for (const x of itens) { if (x.o.userData.kitChao) continue; const c = x.bb.getCenter(V()), mao = maos.length ? Math.min(...maos.map(m => m.distanceTo(c) - x.bb.getSize(V()).length() / 2)) : 99;

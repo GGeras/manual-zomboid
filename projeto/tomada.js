@@ -707,12 +707,13 @@ export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for 
     // recuos: logo depois de cada golpe e, no intervalo longo (respiro), um passo à frente em guarda para receber o próximo
     const REC = [], segs = [[-60, H_GUARDA, { loop: true }]]; G.forEach((g, i) => { const n = G[i + 1], gap = (n ? n.a : g.b + 50) - g.b; segs.push([g.a, g.clip, { vel: 1, mis: 5 }]);
       if (n && n.tipo === 'chao' || gap < 12) { if (gap > 3) segs.push([g.b, H_GUARDA, { mis: 8, loop: true }]); return; }
-      const l = gap > 34 && gap < 60 ? gap - 8 : Math.min(gap - 3, rq), add = (a, b, v = vr) => { REC.push([a, b, v]); segs.push([a, v < 0 ? H_AVANCA : H_RECUO, { mis: 7, loop: true }], [b, H_GUARDA, { mis: 7, loop: true }]); };
-      if (gap >= 60) { add(g.b, g.b + rq); (o.extras || []).forEach(e => { const [t, c, op] = e({ q: (k, w) => INI(k) + palavra(k, w) }); if (t >= g.b + rq && t < n.a - 30) segs.push([t, c, op]); }); add(n.a - 26, n.a - 3, -.04); } else add(g.b, g.b + l); });
+      // a passada para em 12 quadros, junto com a mistura para a guarda: parar de uma vez fazia o pé escorregar até 10 cm num quadro (22/12)
+      const l = Math.max(6, gap < 60 ? gap - 13 : rq), add = (a, b, v = vr) => { REC.push([a, b, v]); segs.push([a, v < 0 ? H_AVANCA : H_RECUO, { mis: v < 0 ? 12 : 10, loop: true }], [b, H_GUARDA, { mis: 12, loop: true }]); };
+      if (gap >= 60) { add(g.b, g.b + rq); (o.extras || []).forEach(e => { const [t, c, op] = e({ q: (k, w) => INI(k) + palavra(k, w) }); if (t >= g.b + rq && t < n.a - 38) segs.push([t, c, op]); }); add(n.a - 34, n.a - 13, -.036); } else add(g.b, g.b + l); });
     segs.sort((a, b) => a[0] - b[0]);
     const N = Math.max(FIM, G[G.length - 1].t) + 60, px = [o.p0.x], pz = [o.p0.z], ry = [];
     for (let t = 0; t < N; t++) { let i = G.findIndex(g => g.b > t); if (i < 0) i = G.length - 1; const g = G[i], h = G[i - 1], u0 = h ? h.b : -30, k = sm((t - u0) / Math.max(8, Math.min(24, g.a - u0))); ry[t] = o.rumo + lerp(h ? h.ang : g.ang, g.ang, k); 
-      if (t) { const r = (REC.find(([a, b]) => t > a && t <= b) || [0, 0, 0])[2]; const fg = o.pista == null ? ry[t] : o.pista + (ry[t] - o.rumo) * .3; px[t] = px[t - 1] - Math.sin(fg) * r; pz[t] = pz[t - 1] - Math.cos(fg) * r; } }
+      if (t) { const r = REC.reduce((m, [a, b, v]) => t > a && t <= b + 12 ? m + v * sm((t - a) / 9) * (1 - sm((t - b) / 12)) : m, 0); const fg = o.pista == null ? ry[t] : o.pista + (ry[t] - o.rumo) * .3; px[t] = px[t - 1] - Math.sin(fg) * r; pz[t] = pz[t - 1] - Math.cos(fg) * r; } }
     const at = (L, t) => L[Math.max(0, Math.min(N - 1, Math.round(t)))], em = t => ({ x: at(px, t), z: at(pz, t) }), dir = (a, d, p) => ({ x: p.x + Math.sin(a) * d, z: p.z + Math.cos(a) * d });
     const ZS = []; G.forEach(g => { const E = dir(at(ry, g.t), R, em(g.t)); (ZS[g.z] ??= { i: g.z, ev: [] }).ev.push({ ...g, E, ry: at(ry, g.t) + Math.PI }); });
     ZS.forEach((z, i) => { const e = z.ev[0]; z.apr = o.rumo + e.ang * .4 + ((i * 7) % 5 - 2) * (o.leque ?? .045); z.v = [.021, .019, .024][i % 3]; z.w = H_ANDA[i % 3]; // pista: de longe a horda vem ao longo da estrada; nos últimos 2,5 m vira para a direção da luta (rumo)
@@ -1014,7 +1015,7 @@ const luzDoQuadro = f => { const T = ctxT(); T._fonteD = null; T._fonteLuz = 0; 
   // e, perto do lampião, com a luz dele (força × queda pelo raio, a cor do ladrilho iluminado no jogo: firme e sem rumo)
   // 21/12 (3ª revisão, T4 do EP60 com o rosto virado para a câmera, de costas para o sol baixo: 42–43 < 45): preenchimento do dia 22%
   // (mais perto da luz do ladrilho por igual do jogo)
-  const dia = (LUZ_O && LUZ_O.solForte ? .05 : .22) * clamp(I ? I.luz : 0), lamp = Math.min(1, 1.05 * (T._fonteLuz || 0));
+  const dia = (LUZ_O && LUZ_O.solForte ? .13 : .22) * clamp(I ? I.luz : 0), lamp = Math.min(1, 1.05 * (T._fonteLuz || 0));
   luzNoCorpo(lamp >= dia ? (aceso ? aceso.cor : COR_ITEM) : COR_DIA, Math.max(lamp, dia));
   if (alvo && I && I.noite) { const perto = o => { const p = o.getWorldPosition(_v); return Math.hypot(p.x - alvo.x, p.z - alvo.z) <= 3; };
     if (!(aceso && perto(aceso.obj)) && !(T._fontes || []).some(perto)) kit('assunto sem fonte', 'T' + T.T, 'hora', T.hora); } };
@@ -1035,11 +1036,11 @@ function checaAcende(k, c) { const ag = estadoFontes(k, c); if (ag._ok) return; 
 
 // ---------- sombra: só a 3D do sol (Bruno 22/12: sem mancha redonda sob personagem, zumbi e bicho) ----------
 // zumbiVivo(x, z): combate.js registra cada zumbi de pé no quadro. PARADO AO LADO DE ZUMBI (Bruno 22/12): parado (idle/emote) com zumbi a menos
-// de 2 m é erro; ele luta, empurra, pisa ou recua.
+// de 2 m é erro (a guarda s_idleaim* entre dois golpes vale até 15 quadros); ele luta, empurra, pisa ou recua.
 export function zumbiVivo(x, z) { (ctxT()._vivos ??= []).push({ x, z }); }
 const ESCONDE = []; export function aoEsconder(fn) { ESCONDE.push(fn); }
 const PARADO = new Set();
-const checaParado = (T, k) => { if (PARADO.has(k) || !S.g.visible || !/^s_(idle|emote|thumbs)/.test(T.clipes[0] || '')) return;
+const checaParado = (T, k) => { if (PARADO.has(k) || !S.g.visible || !/^s_(idle(?!aim)|emote|thumbs)/.test(T.clipes[0] || '')) return;
   const d = Math.min(...(T._vivos || []).map(z => Math.hypot(z.x - S.g.position.x, z.z - S.g.position.z))); if (d < 2) { PARADO.add(k); kit('PARADO AO LADO DE ZUMBI: T' + k + ', zumbi a ' + d.toFixed(1) + ' m com ' + T.clipes[0]); } };
 
 // ---------- som no quadro do evento (contrato: window.__SONS) ----------
