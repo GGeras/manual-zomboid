@@ -111,6 +111,13 @@ else if (cat === 'cenario' && typeof CEN[nome] === 'function' && !IDS.cenario.in
 }
 else if (cat === 'personagem' && nome === 'sobrevivente') { clip = 's_idle'; zumbi = false; h = S; FR = 1; }
 else if (cat === 'personagem' && PZ.PERSONAGENS[nome]) { clip = 's_idle'; zumbi = false; S.g.visible = false; h = PZ.humanPZ(PZ.PERSONAGENS[nome], scene); FR = 1; }   // personagens dos curtas (pz.js PERSONAGENS)
+else if (cat === 'acao' && nome.startsWith('rosto_')) {   // expressão facial (expressoes.js): rosto neutro → expressão → neutro, de frente, com piscada
+  const X = await import('./expressoes.js'), n = nome.slice(6); if (!X.EXPRESSOES[n]) throw new Error('catalogo: expressão ausente: ' + n);
+  const hp = new THREE.Vector3(), fw = new THREE.Vector3(), sua = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }; h = null; FR = 90;
+  extra = { FR, render(f) { S.bat.visible = false; if (S.hammer) S.hammer.visible = false; pose(S, { x: 0, z: 0, ry: .6, clip: ['s_idle', f, true] });
+    const pk = f > 40 && f < 45 ? [.45, .05, .3, .75][f - 41] : 1, e = X.rosto(S, { de: 'neutro', para: n, k: sua((f - 14) / 8) * (1 - sua((f - 74) / 10)) }); if (pk < 1 && e.olho > .3) X.rosto(S, { ...e, olho: e.olho * pk });
+    setCam(0, 0, 4.2, 1.0, { still: true }); PZ.sync(S); S.g.updateMatrixWorld(true); S.pz.bones.Bip01_Head.getWorldPosition(hp); S.g.getWorldDirection(fw);
+    cam.position.copy(hp).addScaledVector(fw, 12).add(new THREE.Vector3(0, 3.1, 0)); cam.up.set(0, 1, 0); cam.lookAt(hp.x, hp.y + .06, hp.z); const a = .72; cam.top = a / 2; cam.bottom = -a / 2; cam.right = a / 2 * 9 / 16; cam.left = -cam.right; cam.zoom = 1; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); } }; }
 else if (cat === 'zumbi' && /^\d+$/.test(nome) && Z[+nome]) { clip = 'z_idle'; zumbi = true; h = Z[+nome]; FR = 1; }
 else if (id === 'modelo.tacklebox') { extra = montar(cat, nome); FR = extra.FR; }   // no chão ao lado do personagem (catalogo-prev.js)
 else if (['objeto', 'veiculo', 'modelo'].includes(cat) && (PZ.hasMesh(nome) || (cat === 'veiculo' && PZ.veiculos()[nomeBase]))) { obj = giro(nome, cat); FR = 120; }   // veiculo.car_<chave>[-<skin>]

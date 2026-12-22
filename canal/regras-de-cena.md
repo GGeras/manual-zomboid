@@ -7,19 +7,19 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 ## Resumo (22/12)
 | área | regras | portão existente | portão pendente (`*`) | só revisor |
 |---|---|---|---|---|
-| D decupagem | 16 | 13 | 1 | 2 (D8, D14) |
+| D decupagem | 20 | 18 | 0 | 2 (D8, D14) |
 | C câmera | 12 | 12 | 0 | 0 |
 | L luz e sombra | 18 | 18 | 0 | 0 |
 | K camadas | 7 | 7 | 0 | 0 |
 | A cenário | 18 | 18 | 0 | 0 |
-| P personagem e animação | 26 | 24 | 1 | 1 (P1) |
-| O objetos e bichos | 12 | 11 | 1 | 0 |
-| T tela | 18 | 17 | 0 | 1 (T13) |
+| P personagem e animação | 28 | 27 | 0 | 1 (P1) |
+| O objetos e bichos | 12 | 12 | 0 | 0 |
+| T tela | 20 | 19 | 0 | 1 (T13) |
 | S som e voz | 10 | 10 | 0 | 0 |
 | N continuidade | 7 | 7 | 0 | 0 |
 | G corte | 6 | 6 | 0 | 0 |
 | V fidelidade ao jogo | 10 | 10 | 0 | 0 |
-| **total** | **160** | **153** | **3** (D10, P21, O14: parciais, pedem dado novo) | **4** |
+| **total** | **168** | **164** | **0** | **4** |
 
 - **portão existente:** toda checagem da linha já está no código. **pendente:** a linha tem ao menos um `*` (mensagens novas; lista de trabalho em `canal/portoes.md` §7); até existir, o revisor da área confere. **só revisor:** sem medida possível.
 - **Meta:** só revisor = juízo estético (composição, sentido, didática visual). Hoje: D8 lógica do jogo, D14 entende sem som, P1 ação com sentido, T13 réplica do print. Linha com portão + item de revisor: o portão mede o número, o revisor julga só o sentido. Achado medível de revisor vira portão no mesmo dia.
@@ -77,13 +77,17 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | D7 (§5) | Identidade do vídeo no cabeçalho | `luz:`, `acao:`, `destaque:`, `variacoes:`, `estacao:` preenchidos; hora + fonte + canto ≠ vídeo anterior do mesmo nicho | PORTÃO | `validar.py --ep` (cabeçalho); `IDENTIDADE REPETIDA` (cabeçalho × o do último roteiro do mesmo `nicho:`; `estacao:` vazio) |
 | D8 (R6, olho-b) | A cena segue a lógica do jogo | `fato` da tomada cita a mecânica; cada etapa do jogo tem tomada ou corte (obra no local com fantasma; abate em 3 etapas); bicho só segue o personagem pela mecânica declarada (corda na mão), a ≥ 0,8 m | DECUPAGEM + REVISOR-p | item D8 |
 | D9 (R16) | Cercado do tipo que o jogo usa | cerca do jogo para a espécie (gado = arame farpado), com mourão; um cercado por espécie | DECUPAGEM + PORTÃO | `CERCA ERRADA PARA O BICHO` (tipo de cerca de `__cercas` × espécie dentro, tabela do catálogo) |
-| D10 (R21) | Objeto montado com o desenho do jogo do estado | armadilha armada/fechada = sprite do Lua pelo estado; malha do item só solta ou na mão; personagem ao lado ou à frente do desenho, nunca atrás; isca na boca, do lado da câmera | DECUPAGEM + PORTÃO | `DESENHO DO ESTADO ERRADO`* (uid do sprite × sprite do Lua pelo `estado` da ficha); `ASSUNTO TAPADO` (C7) |
+| D10 (R21) | Objeto montado com o desenho do jogo do estado | armadilha armada/fechada = sprite do Lua pelo estado; malha do item só solta ou na mão; personagem ao lado ou à frente do desenho, nunca atrás; isca na boca, do lado da câmera | DECUPAGEM + PORTÃO | `DESENHO DO ESTADO ERRADO` (uid do sprite × sprite do Lua pelo `estado` da ficha); `ASSUNTO TAPADO` (C7) |
 | D11 (§5) | O vídeo mostra a família, não um exemplar | 2 a 4 variações aprovadas do mesmo nicho, com função na explicação, ou `variacoes: nenhuma: motivo` | DECUPAGEM + PORTÃO | `validar.py --ep` (cabeçalho) |
 | D12 (CLAUDE 14, §2) | 3D do jogo antes de ícone | item com malha do jogo nunca vira ícone no mundo; sem malha: caixa 3D com o sprite do jogo | DECUPAGEM + PORTÃO | `ÍCONE NO LUGAR DA MALHA` (`Item_*` desenhado na cena quando o catálogo tem a malha) |
 | D13 (cobertura, olho-a) | No quadro só o que a ficha pede | personagem visível só se `quem` tem `S`; objeto marcado de outra tomada invisível; humanoide (manequim, espantalho, NPC) só com papel na ficha; item igual ao da fala a < 2 m do alvo = AVISO | DECUPAGEM + PORTÃO | `FORA DA FICHA` (uids no frustum × `quem`/`objetos`/`alvo`; humanoides marcados no catálogo) |
 | D14 (CA 3, 4.11) | A cena encena a fala: entende sem som | quem vê a folha muda (quadro do meio + título) escreve a frase que entende; ≠ fala = achado; ação e clima nunca desmentem a fala | REVISOR-f | item D14 (folha muda) |
 | D15 (decisão c) | Duração 60–75 s | voz entre 60 e 75 s | PORTÃO | `DURAÇÃO FORA DE 60–75 s` |
 | D16 (21/12, 3ª revisão do EP60) | Roteiro diz o que o vídeo faz | tabela de cada ficha = decupagem usada (`epNN.tomadas.json`): animação, mão (vazia × item) e números da modal entre aspas iguais; nenhuma referência a tomada que não existe ("T14" num vídeo T0–T10); cabeçalho em dia: sem "status: rascunho" com "tomadas: aprovadas", sem "espera o seu ok", "N tomadas (T0–Tk)" = o vídeo | PORTÃO | `TABELA × DECUPAGEM`, `T INEXISTENTE`, `CABEÇALHO VELHO` (`conferir_roteiro.py`); título da tabela × `titles` do cfg; T fora do vídeo e `perguntar:` nas seções vivas do roteiro (fora do histórico) |
+| D17 (Bruno 22/12) | Cada fala tem um exemplo à vista no momento em que é dita (EP ≥ 61) | `exemplo` no bloco `tomada`: tipo (`causa`, `certo-errado`, `antes-depois`, `numero`, `termo`, `passo`, `mostra`, `recap`) e partes, cada uma numa palavra da fala, na ordem da voz, e presa ao que a ficha tem (objeto, ação ou modal); "nenhum: motivo" em no máximo 2 tomadas; ≥ metade dos exemplos com parte na cena ou na animação | DECUPAGEM + PORTÃO + REVISOR-r | `FALA SEM EXEMPLO`, `EXEMPLO FORA DA FALA`, `EXEMPLO SEM LASTRO`, `EXEMPLO SÓ NA MODAL` (`conferir_roteiro.py`; também no `decupagem.py`, antes do cfg); item D17 (o exemplo explica a fala, sem sugerir mecânica falsa) |
+| D18 (Bruno 22/12) | Uma ideia nova por tomada (EP ≥ 61) | ≤ 1 id novo em `fato` por tomada, fora o gancho (T0) e a recapitulação | DECUPAGEM + PORTÃO | `IDEIA DEMAIS NA TOMADA` |
+| D19 (Bruno 22/12) | Termo do jogo explicado com o objeto ou o ícone à vista (EP ≥ 61) | habilidade, moodle, traço, profissão (grafia de `nomes-ptbr`) e XP: até 2 tomadas depois da 1ª vez, `termos: [{termo, explica, mostra}]` com um trecho da fala de ≥ 3 palavras e um id da tomada (ou `"modal"`) | DECUPAGEM + PORTÃO | `TERMO SEM EXPLICAÇÃO` |
+| D20 (Bruno 22/12) | A recapitulação é curta e paga o gancho (EP ≥ 61) | uma das 2 últimas falas começa com "Resumindo:", ≤ 18 palavras, exemplo `recap`, 0 número ou fato novo, ≥ 1 palavra-chave ou número da T0 | DECUPAGEM + PORTÃO | `RECAPITULAÇÃO AUSENTE`, `RECAPITULAÇÃO LONGA`, `RECAPITULAÇÃO COM DADO NOVO`, `RECAPITULAÇÃO SEM O GANCHO` |
 
 ## C — Câmera e enquadramento
 | id | regra | critério | dono | checagem |
@@ -184,13 +188,15 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | P17 (4.6, 4.7, 4.11, olho-a, olho-b) | Corpo apoiado, nada atravessa | sola no chão; sentado com a nádega no assento (0,486 no `Bob_SatChair`); agachado com apoio (pelve < 0,6 m só com superfície a < 0,5 m); corpo fora de móvel, objeto, cerca, carro, parede, bicho e outro personagem (zumbi de fundo incluído) | MOTOR + PORTÃO | `PZ.apoiar`, `encosta()`; `PERSONAGEM AFUNDANDO NO CHÃO`, `PERSONAGEM FLUTUANDO`, `NÁDEGA FORA DO ASSENTO`, `PERSONAGEM ATRAVESSANDO MÓVEL`, `PERSONAGEM ATRAVESSANDO A SUPERFÍCIE`; `AGACHADO NO AR`, `PERSONAGEM ATRAVESSANDO OBJETO` (ossos × Box3 de objeto solto, carro, parede e outro corpo) |
 | P18 (§3) | "Olhar" não gira o corpo | sem passinhos para simular olhar; `Bob_LookLeft/Right` não em pé | PORTÃO | `GIRO SEM PASSO` (≥ 2 giros sem deslocamento em 2 s; clipe Look em pé) |
 | P19 (CA, olho-a) | Mão e roupa não atravessam o corpo | mão e item a ≥ 8 cm da cabeça fora de comer, beber e ler; roupa sem atravessar o corpo | PORTÃO + REVISOR-p | `MÃO NO ROSTO` (mão < 20 cm e item < 18 cm do centro da cabeça no 3D; no plano da câmera, mão < 20 cm e item curto ≤ 0,8 m < 24 cm, 21/12, `saltos.mjs`); `ROSTO TAPADO PELO ITEM` (rosto virado ≤ 100° da câmera: > 20% do rosto à vista coberto pela malha do item da mão, raios na cabeça; item pendurado — sem apoio ou numa linha, base > 30 cm do chão: boia, anzol — a < 12 px da cabeça projetada, Bip01_Head ± 13 cm); item P19 (roupa) |
-| P20 (decisão a) | Roupa fixa nas dicas; a atividade pelo item na mão | `PZ.SOBREVIVENTE` em toda tomada; acessório do jogo só se a ficha pedir | MOTOR + PORTÃO | `ROUPA FORA DO PADRÃO` (lista de roupa da cena × padrão + acessório da ficha) |
-| P21 (R27) | Objeto lançado sai do ponto e do quadro do clipe | sai da ponta medida (≤ 5 cm) no quadro em que o clipe solta, em arco, com efeito na chegada | MOTOR + PORTÃO | `faz()` (quadro de soltar); `PROJÉTIL FORA DA PONTA`* (1ª posição do projétil × ponta medida) |
+| P20 (decisão a) | Roupa fixa nas dicas; a atividade pelo item na mão | `PZ.SOBREVIVENTE` em toda tomada; acessório do jogo só se a ficha pedir | MOTOR + PORTÃO | `ROUPA FORA DO PADRÃO` (peça a mais ou sumida; calça, camiseta, bota, cor da jaqueta, pele e cabelo × `PZ.SOBREVIVENTE`; `EP.visual` de personagem inteiro só em curta) |
+| P21 (R27) | Objeto lançado sai do ponto e do quadro do clipe | sai da ponta medida (≤ 5 cm) no quadro em que o clipe solta, em arco, com efeito na chegada | MOTOR + PORTÃO | `faz()` (quadro de soltar); `PROJÉTIL FORA DA PONTA` (1ª posição do projétil × ponta medida; quadro de soltar a ± 3 quadros do clipe do pico de velocidade da mão) |
 | P22 (§3b, perdida 14) | Zumbi | parado = clipe parado; chega andando ao alcance e o golpe pega no passo; a < 0,8 m ataca em ≤ 15 quadros; golpes do mesmo clipe espaçados ≥ a duração dele; chega pelo lado da tela; cai do lado do golpe; corpo no chão não some nem treme; golpe sem morte: recua e espera longe; câmera centrada entre os dois | MOTOR + PORTÃO + REVISOR-p | `seq()`; `ZUMBI COLADO` (< 0,8 m sem atacar > 15 quadros); item P22 (queda e reação) |
 | P23 (§2, §3) | Recipiente e estação ao alcance | cesto, caixa, balde, armário de perfil, com a mão e a boca no quadro; personagem à distância de uso da estação | MOTOR + PORTÃO | `encosta()`; `MÃO LONGE DO ALVO`, `FRENTE FORA DO ALVO` |
 | P24 (olho-a) | Personagem e bicho sempre opacos | opacidade 1 em todo quadro; some só por corte ou saindo do quadro | MOTOR + PORTÃO | `PERSONAGEM TRANSLÚCIDO` (`material.opacity` < 1 ou `transparent` nos meshes do personagem e do bicho) |
 | P25 (olho-a, olho-b) | Sem ação curto e olhando o assunto | `sem_acao` ≤ 3 s seguidos e nunca em 2 tomadas seguidas; cabeça e peito virados para o assunto ± 45°, a ≤ 0,8 m dele; de frente para a câmera só em emote | DECUPAGEM + PORTÃO | `PARADO SEM AÇÃO` (tempo de `sem_acao`/clipe parado), `NÃO OLHA O ASSUNTO` (rumo da cabeça × vetor até o alvo) |
 | P26 (olho-b) | Obra em parede: parede lateral à câmera | ação em parede, janela ou porta só onde a normal da parede fica a 45°–135° do eixo da câmera; personagem de perfil | DECUPAGEM + PORTÃO | `AÇÃO DE COSTAS NA PAREDE` (normal da parede-alvo × eixo da câmera) |
+| P27 (Bruno 22/12) | O rosto reage | 1 expressão de `projeto/expressoes.js` nas palavras de reação da fala ou no `expressao` da ficha: entra e sai em 8–10 quadros, fica ≥ 20 quadros inteira; fora dela, rosto do jogo com piscada; moodle na tela pede a cara dele (`DO_MOODLE`); só peças da textura do jogo, nunca rosto desenhado; reage, não informa | MOTOR + PORTÃO | `rosto()` no kit; `ROSTO PARADO` (EP ≥ 61 sem nenhuma expressão), `EXPRESSÃO CURTA`, `EXPRESSÃO DESCONHECIDA` |
+| P28 (Bruno 22/12) | Movimento fluido | no mundo: aceleração da pelve ≤ 3,5 e de mão e pé ≤ 6 cm/quadro²; pé de apoio parado não anda > 3 cm num quadro; corpo gira com passo, cabeça antes; troca de clipe pela mistura do jogo (`m_BlendTime`) | MOTOR + PORTÃO | kit (passo com IK, mistura, mãos suavizadas); `TRANCO`, `PÉ ESCORREGANDO` |
 
 ### Reações do jogo (P14)
 | a fala | clipe |
@@ -218,7 +224,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | O11 (padrao-zumbis) | Zumbis variados | homem e mulher, roupas e cabelos diferentes, pele do jogo, nunca verdes; > 2 iguais no quadro = ERRO | MOTOR + PORTÃO | `ZUMBIS IGUAIS` (sexo + roupa + cabelo por zumbi) |
 | O12 (cobertura, olho-a) | Nada atravessa nada | Box3 de dois objetos (ou objeto e parede) cruzados > 2 cm = ERRO, salvo `dentro:` declarado (cesto, prateleira); objeto baixo enfiado por baixo de um alto (peixe sob o cesto; alto ≥ 15 cm e ≥ 3× o baixo): ≥ 20% da base do baixo dentro da do alto = ERRO | MOTOR + PORTÃO | `poe()`; `OBJETO DENTRO DE OBJETO` (caixa orientada × caixa orientada, malha × malha > 2 cm, base xz do baixo recortada pela do alto ≥ 20% e × paredes) |
 | O13 (cobertura) | Água não é chão | pé, objeto pousado ou móvel sobre ladrilho de água (± 0,1 m) = ERRO; na água só boia, linha e peixe fisgado | MOTOR + PORTÃO | `NA ÁGUA` (xz × grade de água do mapa) |
-| O14 (olho-a) | Barricada no vão | tábua com o centro no vão da janela (± 5 cm); sprite de barricada do jogo pelo estado (1 a 4 tábuas) | MOTOR + PORTÃO | `BARRICADA FORA DO VÃO`* (Box3 da tábua × Box3 do vão) |
+| O14 (olho-a) | Barricada no vão | tábua com o centro no vão da janela (± 5 cm); sprite de barricada do jogo pelo estado (1 a 4 tábuas) | MOTOR + PORTÃO | `BARRICADA FORA DO VÃO` (Box3 da tábua × Box3 do vão); `BARRICADA COM DESENHO ERRADO` (número de tábuas da ficha, lado da parede e desenho empilhado × `IsoBarricade.chooseSprite` do jogo) |
 
 ## T — Tela (título, modal, ficha, seta, réplica)
 | id | regra | critério | dono | checagem |
@@ -241,6 +247,8 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | T16 (§4 Q.bloco 9–10, olho-a, olho-b) | Ficha lateral (receita, cartão) | zona própria x 40–300, y 560–960; só na tomada da fala que a cita; nunca sobre o personagem, o bicho da ação ou o alvo (K5); texto ≥ 28 px e dentro da caixa; ícone do próprio item (sem ícone certo, sem ficha); nunca contradiz título ou fala | MOTOR + PORTÃO + REVISOR-f | `Q.receita`; `FICHA FORA DA ZONA`, `FICHA FORA DA FALA` (caixa da ficha no DOM; tempo × tomada da palavra); `TEXTO VAZANDO DA CAIXA` (vale para ficha); item T16 (não contradiz) |
 | T17 (olho-b) | Símbolo com sentido | × só multiplica (fator), ÷ só divide, = só igualdade verdadeira, → mudança ou sequência, > comparação; para comparar, dois cartões sem símbolo ou "vs" | PORTÃO | `SÍMBOLO SEM SENTIDO` (texto de modal e título: "RÓTULO N = M unidade" e valor = multiplicador, em texto ou na sequência de células da modal); "=" na modal da tabela da ficha (`conferir_roteiro.py`) |
 | T18 (olho-b) | Conector entra com o 2º elemento | →, +, ×, > entram no quadro do elemento da direita (± 2 quadros); nunca seta para caixa vazia | MOTOR + PORTÃO | `CONECTOR ANTES DO ELEMENTO` (log do `Q.bloco`: tempo do conector × elemento 2) |
+| T19 (Bruno 22/12) | A modal constrói o exemplo junto com a fala, com os dois lados quando compara (EP ≥ 61) | toda parte do exemplo com `onde: "modal"` tem peça que entra na mesma palavra (`na(i, 'palavra')`); fala com dobro, metade, vezes mais/menos, "mais … que" ou "em vez de" tem exemplo de ≥ 2 partes (`Q.bloco` com `lados` ou `muda`) | MOTOR + PORTÃO | `Q.bloco`; `EXEMPLO FORA DA MODAL`, `COMPARAÇÃO SEM DOIS LADOS` |
+| T20 (Bruno 22/12) | O número anda na tela quando a voz diz (EP ≥ 61) | exemplo `numero` na modal = contador (`de`/`ate`) que chega ao número falado e parte de 0 ou de valor já dito pela voz | MOTOR + PORTÃO | `Q.bloco` com `conta`; `NÚMERO PARADO` |
 
 ## S — Som e voz
 | id | regra | critério | dono | checagem |

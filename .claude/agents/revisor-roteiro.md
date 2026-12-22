@@ -31,6 +31,7 @@ Português, curto, em tabela.
 12. **Só o que a ficha pede** (D13, D6): todo nome citado na fala está em `objetos` ou `modais`; nada fora da ficha.
 13. **Identidade** (D7, D11): `luz:`, `acao:`, `destaque:`, `variacoes:` preenchidos; não repete hora + fonte + canto do vídeo anterior do mesmo nicho.
 14. **Fala cabe** (§4): 1,8 a 3,6 palavras por segundo na duração da ficha.
+15. **Exemplo na tela** (D17–D20, T19, T20; EP ≥ 61): cada fala mostra o que diz, de preferência na cena; uma ideia nova por tomada; termo do jogo explicado com o objeto à vista; a recapitulação paga o gancho.
 
 Não invente critério fora do doc. Fato que não está em `info-validada/`: o achado é "cortar a frase ou validar no código" (`CLAUDE.md` 3), nunca "perguntar ao Jose".
 
