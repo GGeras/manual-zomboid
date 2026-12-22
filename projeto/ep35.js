@@ -81,7 +81,7 @@ const W0 = (x, z) => new THREE.Vector3(x, 0, z);
 const peito = (lf, t0 = 0, mao = 'R') => mostra({ mao, peso: Math.max(0, Math.min(1, (lf - t0) / 18)), lado: .2, frente: .3, alt: 0, sobe: 15, tela: 1 });
 
 // ---------- pontos (rumo: 0 = +z, π/2 = +x, π/4 = de frente para a câmera) ----------
-corpoAceso(.75);   // personagem um pouco mais aceso que o lugar (cinema; não muda nada do jogo)
+corpoAceso(.5);   // personagem um pouco mais aceso que o lugar (cinema; não muda nada do jogo)
 const BANCADA = W(7.0, .1), ESQ = W(5.9, 1.45), FRENTE_B = W(9.2, 2.3), MESA = W(4.6, 4.6), SALA = W(3.0, 1.9), PORTA = W(10.8, 2.2), FIM = W(6.2, 1.7), FOGAO = W(7.2, 1.45), PERTO_B = W(6.3, 1.45);
 const RY_CAM = Math.PI / 4;
 
@@ -107,9 +107,9 @@ const TOMADAS = [
     seq(lf, f, SALA, RY_CAM, [[0, 's_idle'], [t, 's_thumbsup', { vel: 1 }]]);
     voo(c, lf, [[0, SALA, ME * .84], [len, SALA, ME * .8]]); },
   // 5 a quantidade: prepara encostado na bancada; nega o podre
-  (lf, f, len, c) => { hora(16.6, 16.8); dentro(); poeNaTela('vazio', 't1', 't2', 't3', 't4', 'rep1', 'rep2', 'podre'); const t = cabe(palavra(5, 'não pode') - 8, 's_emoteno', len);
+  (lf, f, len, c) => { hora(16.6, 16.8); dentro(); poeNaTela('vazio', 't1', 't2', 't3', 't4', 'rep1', 'rep2', 'podre'); const t = cabe(palavra(5, 'não pode') - 8, 's_emoteno', len, 1);
     const e = { p: W(6.35, 1.34), ry: Math.PI * .36 };   // junto da bancada, de 3/4 (o kit não tem contato medido destes clipes)
-    seq(lf, f, e.p, e.ry, [[0, 'MixingBowl'], [t, 's_emoteno', { volta: 's_idlemixingbowl' }]], { novo: true });
+    seq(lf, f, e.p, e.ry, [[0, 'MixingBowl'], [t, 's_emoteno', { volta: 's_idlemixingbowl', mis: 16, vel: 1 }]], { novo: true });
     voo(c, lf, [[0, meio(e.p, BANCADA, .45), ME * 1.06], [len, meio(e.p, BANCADA, .5), ME * 1.02]]); },
   // 6 cozinhar: encosta no fogão e larga o pote nas bocas
   (lf, f, len, c) => { hora(16.8, 17); dentro(); fundo('rep1', 'rep2', 'podre', 't1', 't2', 't3', 't4');

@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · EP35: main juntada (#381) e ajustes para os portões novos (personagem menos aceso, sem pele estourada; "não pode" em velocidade normal, sem tranco); revisar.py APROVADA
 - 2026-12-22 · bruno (Claude) · EP35 Conservas refeito no padrão novo (roteiro v2, kit `tomada.js`, cozinha montada com sprites do jogo, voz provisória, portões APROVADA); kit: malha de chão na mão com a face certa e aceno de mão vazia sem salto
 - 2026-12-22 · bruno (Claude) · Regras 160 → 168 (164 com portão, 4 só revisor, 0 parcial): expressões faciais feitas da textura do jogo (`expressoes.js`, 11 no catálogo `acao.rosto_*`, P27), movimento fluido (P28), exemplo visual em toda fala (D17–D20, T19, T20, EP ≥ 61) com 4 blocos novos no Q.bloco (certo × errado, antes × depois, número que anda, resumo); pose dos itens 3D igual à do jogo, luz de modelo do jogo, caixote armado/caído destrocado, roupa conferida inteira, D10/O14/P21 completos
 - 2026-12-22 · bruno (Claude) · EP60: cabeça e peixe na mão corrigidos no kit (o rosto era medido pelo topo da cabeça; peixe preso na palma pela base do rabo; sem tombo nem tranco de cabeça); portão saltos.mjs no mesmo eixo; planos repetidos T2/T3/T9; validar.py ignora .claude/worktrees (a trava de commit reprovava pelos renders de outras sessões)
