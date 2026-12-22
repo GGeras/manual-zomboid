@@ -34,6 +34,11 @@ Checagens (cada uma nasceu de erro repetido; canal/portoes.md):
   s. SOM CRUZA O CORTE (S4): fim audível do sfx (-45 dB) > fim da tomada + 0,1 s (salvo "livre"); SOM SEM VARIANTE: o mesmo arquivo 3× seguidas
      na família quando o jogo (media/sound) ou assets/sfx tem variante. Com sfxDaCena, os sons de ação vêm de out/<vídeo>/sons.json.
   t. PALAVRA DA FICHA NÃO ESTÁ NA FALA (T16): `ficha.palavra` fora da fala da tomada.
+  22/12 (auditoria das marcas * de canal/regras-de-cena.md):
+  v. NOME DA FALA FORA DA FICHA (D6): item de nomes-ptbr citado na fala sem estar em objetos/mão (nome do catálogo) nem na modal da T
+     (texto do cfg ou da ficha, ou ícone do item numa célula).
+  w. MODAL ESTÁTICA (T8): bloco de modal A/B (nível pela ficha; bloco de nível C fica fora) com ≥ 2 elementos que entram todos na mesma palavra.
+  x. FECHO SEM SUBIR (G6, parte do texto): fim da última palavra (som da voz no mp3; sem ffmpeg, PAL) a < 1 s do fim do vídeo, ou depois dele.
 Exceção só declarada: "aceitos" do epNN.ep.json ([de, até, "começo da mensagem", "motivo"]; de/até em s do vídeo ou null).
 """
 import sys, os, re, json, glob, unicodedata, subprocess
@@ -197,6 +202,16 @@ def ler_cfg(nn):
     EP = dict(OFF=js('OFF', .3), T=js('T', []), END=js('END', 0), PAL=js('PAL'), pausas=js('pausas', []), cauda=js('cauda', 24))
     # objetos mais internos com "at:" (itens de modal) + chamadas posicionais
     modais, nao = [], []
+    # 22/12 (MODAL ESTÁTICA, NOME DA FALA FORA DA FICHA): ícone das células (const NOME = 'Item_x') e o bloco de cada item
+    # (Q.bloco(k, cabeçalho, linhas) ou o atalho b(k, ...) do episódio: início, fim e a "{" do cabeçalho)
+    CONST = dict(re.findall(r'\b([A-Z][A-Z0-9_]*)\s*=\s*\'([^\']*)\'', src))
+    BLOCOS = []
+    for mb in re.finditer(r'\b(?:Q\.)?(?:bloco|b)\(\s*\d+\s*,\s*', msk):
+        d = 1
+        for e in range(mb.end(), len(msk)):
+            d += {'(': 1, ')': -1}.get(msk[e], 0)
+            if d == 0: break
+        BLOCOS.append((mb.start(), e, mb.end() if msk[mb.end():mb.end() + 1] == '{' else None))
     pilha, filho = [], []
     for k, c in enumerate(msk):
         if c == '{': pilha.append(k); filho.append(False)
@@ -218,8 +233,10 @@ def ler_cfg(nn):
             if 'v' in kv and re.fullmatch(r'-?[\d.]+', kv['v']): txt['v'] = kv['v']
             if not txt and not any(x in kv for x in ('n', 's')): continue   # cena (scenes) ou objeto sem texto
             if i is None: nao.append(f'linha {linha}: modal sem tomada ({kv.get("at")})'); continue
+            nv = kv.get('n'); nv = (texto_js(nv) if nv and nv[0] in '\'"`' else CONST.get(nv)) if nv else None
+            bl = next(((p0, cab) for p0, p1, cab in reversed(BLOCOS) if p0 < a < p1), (None, None))
             modais.append(dict(i=i, txt=txt, at=at, linha=linha, derivado=texto_js(kv['derivado']) if 'derivado' in kv else None, fonte='modal',
-                               s=texto_js(kv['s']) if 's' in kv else None))
+                               s=texto_js(kv['s']) if 's' in kv else None, n=nv, bloco=bl[0], cab=bl[1] == a))
     for mm in re.finditer(r'Q\.(linha|selo|dias)\(', msk):
         a = mm.end(); d = 1
         for e in range(a, len(msk)):
@@ -378,6 +395,44 @@ def itens_ptbr():
             n = sa(re.sub(r'\*', '', n)).strip()
             if len(n) >= 4 and n in itens: nomes.add(n)
     return sorted(nomes, key=len, reverse=True)
+
+def nomes_de_icone():
+    """Ícone (Item_x) e id (Base.X) → nomes pt-BR do item (itens.tsv, sem acento): a célula com o ícone mostra o item (D6)."""
+    tsv = os.path.join(RAIZ, 'referencias', 'dados-do-jogo', 'itens.tsv'); out = {}
+    if not os.path.exists(tsv): return out
+    for ln in open(tsv, encoding='utf-8'):
+        c = ln.rstrip('\n').split('\t')
+        if len(c) > 6 and c[0] != 'id':
+            for k in (c[0], c[6]):
+                if k: out.setdefault(k.lower(), set()).add(sa(c[1]).strip())
+    return out
+
+_CAT = None
+def nome_no_catalogo(ids):
+    """id do catálogo (objeto.x) → nome pt-BR sem acento ("Objeto do jogo: Boia" → "boia"); só os ids pedidos."""
+    global _CAT
+    if _CAT is None:
+        p = os.path.join(PROJ, 'catalogo', 'catalogo.json'); _CAT = {}
+        try:
+            for e in json.load(open(p, encoding='utf-8')).get('itens', []):
+                if isinstance(e, dict) and e.get('id'): _CAT[e['id']] = e.get('nome') or ''
+        except (OSError, ValueError): pass
+    return {i: sa(re.sub(r'^[^:]*:\s*', '', _CAT.get(i, ''))) for i in ids}
+
+def cita(nome, texto):   # o nome (sem acento) aparece no texto como palavra, com plural
+    return bool(re.search(r'\b' + re.escape(nome) + r'(e?s)?\b', ' ' + re.sub(r'[^a-z0-9 ]', ' ', sa(texto or '')) + ' '))
+
+def fim_voz(mp3):   # fim do último som da voz (silencedetect -40 dB): s dentro do mp3; None sem ffmpeg
+    try:
+        r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', mp3, '-af', 'silencedetect=n=-40dB:d=0.15', '-f', 'null', '-'],
+                           capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60).stderr
+    except (OSError, subprocess.TimeoutExpired): return None
+    d = re.search(r'Duration: (\d+):(\d+):([\d.]+)', r)
+    if not d: return None
+    dur = int(d.group(1)) * 3600 + int(d.group(2)) * 60 + float(d.group(3))
+    ss, se = re.findall(r'silence_start: (-?[\d.]+)', r), re.findall(r'silence_end: ([\d.]+)', r)
+    if ss and (len(ss) > len(se) or abs(float(se[-1]) - dur) < .06): return float(ss[-1])   # silêncio até o fim: a voz acabou onde ele começa
+    return dur
 
 ACAO_CLIPE = None
 GESTO_CL = re.compile(r'emote|thumbs|wave|shrug|nod|clap|salute|pain|wipe')
@@ -868,6 +923,57 @@ def main(nn):
         fi = TD[i].get('ficha')
         if isinstance(fi, dict) and fi.get('palavra') and sa(fi['palavra']) not in sa(TXT[i] or ''):
             E(i, f'PALAVRA DA FICHA NÃO ESTÁ NA FALA: "{fi["palavra"]}" (ficha lateral só na tomada da fala que a cita); fala: "{TXT[i]}"')
+
+    # v: NOME DA FALA FORA DA FICHA (D6, 22/12): item de nomes-ptbr citado na fala tem de estar em `objetos` (ou na mão) ou na modal da mesma T
+    # (texto da modal do cfg ou da ficha, ou o ícone do item numa célula). Fala reescrita = cena remapeada
+    ICO = nomes_de_icone()
+    for i in range(N):
+        t = TD[i]
+        if not t: continue
+        nomes = [n for n in ITENS if cita(n, TXT[i])]
+        if not nomes: continue
+        oids = [o.get('id') if isinstance(o, dict) else o for o in t.get('objetos') or []]
+        oids += [str(v) for v in (t.get('maos_inicio') or {}).values() if v]
+        oids += [str((a.get('pega') or {}).get('item')) for a in t.get('acoes') or [] if isinstance(a, dict) and (a.get('pega') or {}).get('item')]
+        fi = t.get('ficha') if isinstance(t.get('ficha'), dict) else {}
+        if fi.get('item'): oids.append(str(fi['item']))
+        cat = nome_no_catalogo([o for o in oids if o])
+        txt_mod = ' · '.join([v for m in modais if m['i'] == i for v in m['txt'].values() if isinstance(v, str)]
+                             + [str(m.get('texto') or '') for m in t.get('modais') or [] if isinstance(m, dict)])
+        ico = set().union(*[ICO.get(str(m.get('n') or '').lower(), set()) for m in modais if m['i'] == i] or [set()])
+        for n in nomes:
+            if any(cita(n, x) or cita(n, re.sub(r'[._-]', ' ', o or '')) for o, x in cat.items()) or cita(n, txt_mod) or any(cita(n, x) for x in ico): continue
+            E(i, f'NOME DA FALA FORA DA FICHA: "{n}" está na fala e não está em objetos (nem na mão) nem na modal da T{i} '
+                 f'(pôr o item do catálogo em objetos ou na modal; fala: "{TXT[i]}")')
+
+    # w: MODAL ESTÁTICA (T8, 22/12): bloco de modal A/B com ≥ 2 elementos que entram todos na mesma palavra (ou todos no início da tomada)
+    chave_at = lambda at: ('na:' + sa(at['palavra'])) if at.get('tipo') == 'na' else (f'fr:{at.get("k")}' if at.get('tipo') == 'fr' else at.get('tipo') + (':' + at.get('expr', '') if at.get('tipo') == 'outro' else ''))
+    for i in range(N):
+        niv = [m for m in TD[i].get('modais') or [] if isinstance(m, dict) and not m.get('ficha') and str(m.get('nivel', '')).upper()[:1] in 'ABC' and m.get('nivel')]
+        if not any(str(m['nivel']).upper()[:1] in 'AB' for m in niv): continue
+        for bl in sorted({m['bloco'] for m in modais if m['i'] == i and m.get('bloco') is not None}):
+            el = [m for m in modais if m['i'] == i and m.get('bloco') == bl and not m.get('cab') and not (m.get('s') and not m['txt'])]
+            if len(el) < 2: continue
+            pals = {sa(m['at']['palavra']) for m in modais if m['i'] == i and m.get('bloco') == bl and m['at'].get('tipo') == 'na'}
+            casa = [m for m in niv if m.get('palavra') and any(sa(m['palavra']) in p or p in sa(m['palavra']) for p in pals)]
+            if casa and all(str(m['nivel']).upper()[:1] == 'C' for m in casa): continue   # bloco de nível C: pode entrar de uma vez
+            ch = {chave_at(m['at']) for m in el}
+            if len(ch) == 1:
+                cab = next((m for m in modais if m.get('bloco') == bl and m.get('cab')), {})
+                onde = ch.pop(); onde = f'na palavra "{onde[3:]}"' if onde.startswith('na:') else 'no início da tomada' if onde == 'ini' else f'em {onde}'
+                E(i, f'MODAL ESTÁTICA: os {len(el)} elementos da modal "{(cab.get("txt") or {}).get("titulo") or "?"}" (cfg linha {el[0]["linha"]}) entram todos {onde}; '
+                     f'modal A/B entra elemento por elemento, cada um na palavra que a voz diz (at: na({i}, \'<palavra>\'))')
+
+    # x: FECHO SEM SUBIR (G6, 22/12; a subida da câmera é do saltos.mjs): o último plano fica ≥ 1 s depois da última palavra (fim do som da voz no mp3;
+    # sem ffmpeg, PAL + duração estimada da palavra) e o vídeo nunca acaba no meio dela
+    if N and len(F) >= N and EP.get('T'):
+        fv = fim_voz(vo) if os.path.exists(vo) else None; ult = (re.findall(r'[\wÀ-ÿ]+', TXT[N - 1] or '') or [''])[-1]
+        if fv is not None: ff, fonte_f = fv + EP['OFF'], f'som da voz no {os.path.basename(vo)}'
+        elif PAL and len(PAL) >= N and PAL[N - 1]: ff, fonte_f = EP['T'][N - 1] + EP['OFF'] + PAL[N - 1][-1] + max(.25, .07 * len(ult)), 'PAL + duração estimada'
+        else: ff = None; infos.append('FECHO SEM SUBIR: sem mp3 (ffmpeg) nem PAL da última fala: fim da última palavra não medido')
+        if ff is not None and DUR - ff < 1 - 1e-6:
+            E(N - 1, f'FECHO SEM SUBIR: a última palavra ("{ult}") acaba em {ff:.2f} s ({fonte_f}) e o vídeo em {DUR:.2f} s: o último plano fica '
+                     f'{DUR - ff:.2f} s com a fala de fecho (mín 1 s; {"o vídeo corta a palavra: " if DUR < ff else ""}END/cauda maiores no cfg)')
 
     # u: TABELA × DECUPAGEM, T INEXISTENTE e CABEÇALHO VELHO (21/12, 3ª revisão do EP60 R-2: a tabela da T5 dizia "vara deitada na areia" com a
     # vara na mão no bloco; a T7 "mão vazia" com o robalo e s_lootlow no bloco; a T10 citava "T14"; cabeçalho "rascunho", "espera o seu ok",
