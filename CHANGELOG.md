@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · Combate no motor (`projeto/combate.js`: horda com skins variadas, golpe recuando, empurrão, corpos que ficam, horda de fundo) e sombra redonda fora (só a 3D). Regras P30, L4, V6; portões `SOMBRA REDONDA` e `PARADO AO LADO DE ZUMBI`. Testado em cena de teste na estrada.
 - 2026-12-22 · bruno (Claude) · Decupagem dos EP62–72 em "cena viva" (ajuste do Bruno no EP61, adaptado): linha do tempo por segundo, personagem sempre em ação real, hordas com skins variadas e abates recuando onde cabe, arma ligada à fala. Só roteiros; falas iguais. Na montagem falta no kit: horda, golpe/queda/morte, recuo com golpe e corpos que ficam.
 - 2026-12-22 · bruno (Claude) · Falas dos EP62–72 reescritas para quem nunca jogou (um agente por episódio; fichas, modais e voz alinhadas; sem voz gerada). Fatos `exe-onde-treinar` novo e `combate-empurrao` conferido no jogo (B42.22).
 - 2026-12-22 · bruno (Claude) · Falas para quem nunca jogou: `roteiro.md` §6b, portões D21 (frase, palavra vaga, ritmo, pausa; EP ≥ 62), revisor D22, fato `xp-bonus-pesca-fontes` e modelo com o EP60.
