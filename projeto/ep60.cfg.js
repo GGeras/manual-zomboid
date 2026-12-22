@@ -25,20 +25,20 @@ window.EP = {
   OFF: 2.0, cauda: 30,
   pausas: [0.5, 0.6, 0.5, 0.5, 0.5, 0.6, 2.0, 1.4, 1.6, 0.6, 0.5],
   T: [0.0, 8.44, 14.0, 17.98, 23.59, 32.37, 37.18, 46.32, 53.24, 58.91, 64.18], END: 68.12,   // 20/12: voz provisória sem a fala 9 (TV); o previa.bat refaz com a voz
-  PAL: [[0.05, 0.55, 0.91, 1.2, 2.08, 2.2, 2.87, 3.33, 4.18, 4.5, 5.24, 5.62, 6.69, 7.0, 7.13, 7.59, 7.97], [0.3, 0.94, 1.06, 1.61, 1.88, 2.63, 2.89, 3.14, 3.4, 3.67, 3.88, 4.48, 4.63], [0.31, 0.65, 1.56, 1.71, 1.98, 2.43, 2.82, 3.2], [0.3, 1.1, 1.2, 1.53, 1.7, 2.09, 2.71, 2.87, 3.1, 3.31, 3.91, 4.11, 4.18, 4.68, 4.83], [0.3, 0.34, 0.5, 0.69, 1.05, 1.21, 1.43, 2.15, 2.33, 2.64, 2.97, 3.26, 3.51, 3.93, 4.35, 5.64, 6.03, 6.22, 6.53, 6.61, 6.73, 7.31, 7.54, 7.92], [0.29, 0.42, 0.54, 0.72, 0.97, 1.08, 1.6, 1.91, 2.2, 2.39, 2.67, 3.33, 3.46, 3.63, 4.1], [0.31, 0.56, 0.74, 0.97, 1.51, 1.67, 1.76, 1.85, 2.36, 2.47, 2.6, 3.76, 4.03, 4.56, 4.66, 5.13, 5.49, 5.71, 5.83, 6.25, 6.54, 6.73, 6.98], [0.3, 0.4, 0.77, 1.0, 1.29, 1.83, 2.05, 2.35, 2.64, 2.94, 3.19, 3.67, 3.98, 4.17, 4.28, 4.88, 5.02], [0.3, 0.51, 0.62, 0.92, 1.03, 1.42, 1.52, 1.98, 2.29, 2.46, 2.74, 3.26, 3.56, 3.86], [0.3, 0.98, 1.43, 1.67, 1.75, 2.04, 2.16, 2.48, 2.65, 2.91, 3.27, 3.39, 3.87, 3.95, 4.52], [0.3, 0.5, 0.78, 1.01, 1.64, 1.96, 2.11, 2.54, 2.77, 3.04, 3.18]],
+  PAL: [[0, 0.32, 0.88, 1.2, 2.04, 2.28, 2.7, 3.26, 4.08, 4.44, 4.94, 5.62, 6.62, 7.0, 7.1, 7.4, 7.6], [0.2, 0.98, 1.02, 1.54, 1.74, 2.24, 2.89, 3.04, 3.22, 3.64, 3.98, 4.5, 4.72], [0.31, 0.54, 1.4, 1.68, 1.94, 2.06, 2.78, 3.08], [0.22, 0.92, 0.94, 1.34, 1.64, 1.96, 2.71, 2.87, 3.1, 3.31, 4.16, 4.26, 4.36, 4.68, 4.92], [0.17, 0.41, 0.53, 0.77, 1.15, 1.39, 2.05, 2.33, 2.55, 2.85, 3.37, 3.51, 3.81, 4.23, 4.43, 5.47, 5.89, 6.07, 6.23, 6.49, 7.09, 7.37, 7.69, 7.91], [0.27, 0.43, 0.53, 0.61, 1.01, 1.08, 1.47, 1.91, 2.07, 2.31, 2.53, 2.95, 3.39, 3.63, 3.87], [0.16, 0.38, 0.5, 0.84, 1.34, 1.6, 1.8, 1.92, 2.46, 2.58, 2.72, 3.72, 3.94, 4.34, 4.44, 5.1, 5.26, 5.66, 5.9, 6.3, 6.58, 6.78, 6.9], [0.1, 0.38, 0.77, 0.94, 1.29, 1.7, 2.05, 2.35, 2.64, 2.64, 2.8, 3.62, 3.88, 4.4, 4.5, 5.0, 5.1], [0, 0.4, 0.56, 0.82, 1.0, 1.46, 1.56, 1.72, 2.2, 2.46, 2.74, 3.18, 3.42, 3.74], [0.39, 1.07, 1.25, 1.43, 1.67, 1.91, 2.13, 2.59, 2.75, 3.13, 3.39, 3.53, 3.89, 4.01, 4.55], [0.22, 0.42, 0.8, 0.94, 1.6, 1.96, 2.04, 2.22, 2.4, 2.84, 2.94]],
   scenes: Array.from({ length: NF }, (_, k) => ({ at: k, lab: LAB })),   // 21/12 (3ª revisão, T12: o kicker em toda tomada com título, inclusive a 1ª e a última)
   titles: [
     { i: 0, a: 'ESSE PEIXE VALIA', b: 'CADÊ O RESTO?', col: 'red', size: 96 },   // 21/12 (revisores + TÍTULO REPETE A MODAL): os números ficam na modal; o título fecha na pergunta
-    { i: 1, a: 'A XP DA PESCA', b: 'VEM DO TAMANHO', col: 'bone', size: 92 },
+    { i: 1, a: 'A XP DA PESCA', b: 'VEM DO TAMANHO', col: 'yellow', size: 92 },
     { i: 2, a: 'LIXO', b: 'QUASE NADA', col: 'yellow', size: 100 },   // 21/12: o 1 XP fica na modal
     { i: 3, a: 'NO COMEÇO', b: 'SÓ PEIXE LEVE', col: 'yellow', size: 100 },   // 21/12: o "Pesca 0" fica na modal
     { i: 4, a: 'BOIA NA MARGEM', b: 'PEIXE ENCOLHE', col: 'red', size: 92 },
-    { i: 5, a: 'O QUE CORTA', b: 'É OUTRA COISA', col: 'bone', size: 100 },
+    { i: 5, a: 'O QUE CORTA', b: 'É OUTRA COISA', col: 'yellow', size: 100 },
     { i: 6, a: 'SEM BÔNUS', b: 'A XP DESPENCA', col: 'red', size: 100 },   // 21/12: o ¼ fica na modal
     { i: 7, a: 'SUBIR DE NÍVEL', b: 'DEZENAS DE PEIXES', col: 'red', size: 92 },   // 21/12 (revisores): o "= 525" lia como Pesca valendo 525; nível e XP ficam na modal
     { i: 8, a: 'COM BÔNUS', b: 'A XP INTEIRA', col: 'green', size: 100 },   // 21/12: o ×4 fica na modal
     { i: 9, a: 'BOIA LONGE', b: 'BÔNUS EM PESCA', col: 'green', size: 92 },
-    { i: 10, a: 'MANDA PRA QUEM', b: 'PESCA NA BEIRA', col: 'bone', size: 92, d: 66 },   // autorrevisão: a 2ª linha entra em "só pesca na beira" (ritmo: nada novo > 3 s na T10 sem modal)
+    { i: 10, a: 'MANDA PRA QUEM', b: 'PESCA NA BEIRA', col: 'yellow', size: 92, d: 66 },   // autorrevisão: a 2ª linha entra em "só pesca na beira" (ritmo: nada novo > 3 s na T10 sem modal)
   ],
   extras(H) {
     const Q = H.modal, { fr, V, A, R, esconde } = Q;
@@ -86,7 +86,7 @@ window.EP = {
     // 21/12 (revisores): a voz cita "profissão e traços" e nada na tela dizia: a 1ª linha entra na palavra
     tira(6, b(6, { n: PESCA, titulo: 'BÔNUS DE PESCA', tag: 'NA CRIAÇÃO', cor: R, at: ini(6) }, [{ frase: 'PROFISSÃO + TRAÇOS → BÔNUS', cor: A, at: na(6, 'profissão') }, { cel: [
       { n: PESCA, lab: 'SEM BÔNUS', val: 'DE PESCA', cor: R, at: na(6, 'Sem bônus') }, { s: '→', cor: R, at: na(6, 'toda XP') },
-      { n: PESCA, lab: 'TODA XP', val: '×¼', cor: R, borda: R, at: na(6, 'um quarto') }] }]));
+      { n: PESCA, lab: 'TODA XP', val: '×¼', cor: R, borda: R, at: na(6, 'um quarto') - 8 }] }]));
     // T7 (A secundário): 525 ÷ 15 por peixe → dezenas de peixes (sem o resultado calculado)
     // 20/12: sem o "0 → 3" e o "15 por peixe" (a voz não diz): nível 3 = 525 XP → sem bônus = dezenas de peixes
     tira(7, b(7, { n: PESCA, titulo: 'NÍVEL 3 DE PESCA', cor: R, at: na(7, 'três') - 4 }, [{ cel: [
@@ -98,7 +98,7 @@ window.EP = {
     tira(8, b(8, { n: PESCA, titulo: 'O MESMO PEIXE', cor: V, at: na(8, 'mesmo peixe') - 4 }, [{ cel: [
       { n: BASS, lab: 'SEM BÔNUS', val: '15 XP', cor: R, at: na(8, 'mesmo peixe'), derivado: '60 × ¼ (xp-pesca, xp-bonus-inicial): o mesmo 15 do gancho (T0) e do re-gancho (T5)' }, { s: '→', cor: V, at: na(8, 'sessenta') - 2 },
       { n: BASS, lab: 'BÔNUS +1', val: '60 XP', cor: V, borda: V, at: na(8, 'sessenta') }] },
-      { frase: '×4 DE XP', cor: V, at: na(8, 'quatro') }]));
+      { frase: '×4 DE XP', cor: V, at: na(8, 'quatro') - 6 }]));
     // T9 regra prática (B): duas células com ✓ (20/12: a T9 antiga, TV/VHS, saiu inteira: teto de 75 s)
     tira(9, b(9, { n: ROD, titulo: 'REGRA', cor: V, at: ini(9) }, [{ cel: [
       { n: BOIA, lab: 'BOIA LONGE DA MARGEM', val: Q.SIM, cor: V, borda: V, at: na(9, 'margem') }, { n: PESCA, lab: 'BÔNUS EM PESCA NA CRIAÇÃO', val: Q.SIM, cor: V, borda: V, at: na(9, 'bônus') }], max: 380 }]));   // 21/12: "na criação" como na T6

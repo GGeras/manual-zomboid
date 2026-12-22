@@ -6,6 +6,7 @@ meio da frase -> ERRO e sai com código 1. Também avisa troca de fala sem pausa
 Por que: EP59 ("crescer | oito vezes", "dos | leitões") e EP60 ("pesa | um quilo e quatrocentos") saíram com a pausa
 no meio da frase e ninguém viu antes do Bruno."""
 import sys, os, re, json, subprocess, difflib, unicodedata
+GRAVA = '--pal' in sys.argv; sys.argv = [v for v in sys.argv if v != '--pal']   # --pal: mede o PAL do cfg pela voz (o aplicar_tempos chama)
 nn = sys.argv[1]; mp3 = sys.argv[2] if len(sys.argv) > 2 else f'audio/n{nn}.mp3'
 try:
     import numpy as np
@@ -61,6 +62,14 @@ if T_ and PAL:
         if i >= len(PAL) or i >= len(T_) or w >= len(PAL[i]) or PAL[i][w] is None: continue
         tp = T_[i] + PAL[i][w]; d = tp - tv
         if d < -.25 or d > .40: piores.append((abs(d), i, w, tp, tv, d))
+    if GRAVA:   # palavra reconhecida fica no tempo do Whisper; as outras ficam como estavam, sem passar da vizinha
+        for (i, w), tv in ini.items():
+            if i < len(PAL) and i < len(T_) and w < len(PAL[i]): PAL[i][w] = round(max(0, tv - T_[i]), 2)
+        for i, L in enumerate(PAL):
+            for w in range(1, len(L)):
+                if L[w] < L[w - 1]: L[w] = L[w - 1]
+        cfg = re.sub(r'\bPAL: \[\[.*?\]\]\s*,', lambda _: f'PAL: {json.dumps(PAL)},', cfg, count=1)
+        open(f'ep{nn}.cfg.js', 'w', encoding='utf-8').write(cfg); print(f'voz EP{nn}: PAL medido pela voz em {len(ini)} palavras'); sys.exit(0)
     for _, i, w, tp, tv, d in sorted(piores, key=lambda x: (x[1], x[2])):
         pal_erros += 1
         print(f'ERRO voz EP{nn}: PAL FORA DA VOZ: fala {i} palavra "{falas[i].split()[w]}" no PAL em {tp:.2f} s e na voz em {tv:.2f} s ({"adiantado" if d < 0 else "atrasado"} {abs(d):.2f} s; máx 0,25 adiantado e 0,40 atrasado): refazer o PAL pela voz')
