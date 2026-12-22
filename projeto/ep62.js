@@ -5,7 +5,7 @@ import { THREE, PZ, S, scene, U } from './engine.js';
 import { camOn, sombras, umaLuz } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura, pocaSangue, moscas } from './animacoes.js';
 import { montarSandbox } from './cena.js';
-import { rodar, palavra, cabe, prepara, seq, maos, hora, luz, som, cenario, quem, sm, mundoDoJogo, zumbiEm, aceno, expr, PLANO } from './tomada.js';
+import { rodar, palavra, cabe, prepara, seq, maos, hora, luz, som, cenario, quem, sm, mundoDoJogo, zumbiEm, zumbiAnda, lampiao, aceno, expr, PLANO } from './tomada.js';
 import { horda, fundo } from './combate.js';
 const { lerp, clamp } = U;
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
@@ -13,8 +13,8 @@ const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
 await prepararAbertura(); window.EP.abertura = aberturaFogueira;
 prepara('s_pushup_in', 's_pushup_loop', 's_pushup_loop02', 's_pushup_out', 's_squat_in', 's_squatloop', 's_squatloop02', 's_squat_out',
-  's_idle', 's_walk', 's_run', 's_attackbat', 's_attackbat_2', 's_shove_bat', 's_walkbat', 's_emoteno', 's_emoteyes', 's_emotewipebrow', 's_emotewavebye',
-  's_idle_dumbbellpress_rhand', 's_idle_dumbbellpress_rhand02', 's_walklightlimpl', 's_walklightlimpl_bat', 's_walkbwdaimbat', 's_walkbwdaimbatslow', 's_painleg', 's_painarm', 's_lootlow');
+  's_idle', 's_walk', 's_run', 's_attackbat', 's_attackbat02_hit', 's_shove_bat', 's_walkbat', 's_emoteno', 's_emoteyes', 's_emotewipebrow', 's_emotewavebye',
+  's_idle_dumbbellpress_rhand', 's_idle_dumbbellpress_rhand02', 's_walklightlimpl', 's_walklightlimpl_bat', 's_walkbwdaimbat', 's_walkbwdaimbatslow', 's_painleg', 's_painarm', 's_lootlow', 's_emotepainleftarm');
 
 // ---------- lugar ----------
 const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
@@ -27,6 +27,7 @@ const gente = o => /^(personagem|zumbi)\./.test(o.item);
 const ALA = CENA.objetos.filter(o => !gente(o) && o.x >= 9 && o.x <= 21.5 && o.z >= 2.9 && o.z <= 6.2);
 CENA.objetos = CENA.objetos.filter(o => !gente(o) && !(o.x > 8.5 && o.x < 29.9 && o.z > 2.5 && o.z < 18));
 ALA.forEach((o, i) => CENA.objetos.push({ ...o, uid: 'e62a' + i, x: o.x + 8, z: o.z + (o.z < 3.5 ? 7 : 6) }));
+CENA.objetos = CENA.objetos.filter(o => !(o.item === 'objeto.poste_rua' && o.x === 28));
 const novo = (uid, item, x, z, o = {}) => CENA.objetos.push({ uid, item, categoria: item.split('.')[0], x, z, andar: 0, rot: 0, w: 1, d: 1, ...o });
 [[23, 13], [21, 14], [19, 14]].forEach(([x, z], i) => novo('e62mat' + i, 'movel.recreational_sports_01_35', x, z, { d: 2 }));
 [12, 13, 14].forEach(z => novo('e62arm' + z, 'movel.furniture_storage_02_0', 17, z, { rot: 3 }));
@@ -41,14 +42,15 @@ novo('e62d2', 'objeto.dumbbell', 24.9, 14.5);
 novo('e62bb', 'objeto.barbell', 19.4, 16.4);
 novo('e62taco', 'objeto.baseballbat', 22.55, 15.3);
 novo('e62taco2', 'objeto.baseballbat', 26.05, 16.25);
-// paredes: inteiras ao fundo (norte e oeste, com janelas), mureta de 1,1 m na frente (sul e leste) para a câmera ver dentro
+novo('e62lamp', 'objeto.lantern_hurricane', 22.6, 13.2);
+// paredes: inteiras ao fundo (norte e oeste, com janelas), mureta baixa na frente (sul e leste) para a câmera ver dentro
 const parede = (x, z, lado, o = {}) => ({ x, z, andar: 0, lado, tex: 'tijolo', ...o });
 CENA.paredes = CENA.paredes.filter(p => !(p.z === 18 && p.lado === 'n' && p.x >= 17) && !(p.x === 30 && p.lado === 'o'));
 for (let x = 17; x < 30; x++) {
   CENA.paredes.push(parede(x, 10, 'n', [19, 22, 25, 28].includes(x) ? { abertura: 'janela' } : {}));
-  CENA.paredes.push(parede(x, 18, 'n', x === 25 || x === 26 ? { abertura: 'porta' } : { corte: 1.1 }));
+  CENA.paredes.push(parede(x, 18, 'n', x === 25 || x === 26 ? { abertura: 'porta' } : { corte: .8 }));
 }
-for (let z = 10; z < 18; z++) { CENA.paredes.push(parede(17, z, 'o', z === 11 || z === 15 ? { abertura: 'janela' } : {})); CENA.paredes.push(parede(30, z, 'o', { corte: 1.1 })); }
+for (let z = 10; z < 18; z++) { CENA.paredes.push(parede(17, z, 'o', z === 11 || z === 15 ? { abertura: 'janela' } : {})); CENA.paredes.push(parede(30, z, 'o', { corte: .8 })); }
 novo('e62p1', 'cenario.porta_casa_e', 25, 18);
 novo('e62p2', 'cenario.porta_casa_d', 26, 18);
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
@@ -75,7 +77,7 @@ const MAT = P(23.5, 14), H = P(24.3, 14), D = P(25.6, 16), VAO = P(26, 17.5), FO
 const { fechado: FE, medio: ME, aberto: AB, geral: GE } = PLANO;
 const camera = (c, x, z, h) => camOn(c, x, z, h, .45);
 const zoom = (lf, len, a, b) => a * Math.pow(b / a, sm(lf / len));
-const batida = (q, db = -20) => som('thump1', { q, causa: GATE[0].g, motivo: 'mão do zumbi na porta', db });
+const batida = (q, db = -20, n = 1) => som('thump' + n, { q, causa: GATE[0].g, motivo: 'mão do zumbi na porta', db });
 let nG = 0; const gemer = q => som(['JL_MalePlayer_ExerciseGrunts_01', 'JL_MalePlayer_ExerciseGrunts_02'][nG++ % 2], { q, causa: 'S', motivo: 'esforço dele na repetição', db: -20 });
 const esconde = (uid, v) => { const o = porUid(uid); if (o) o.visible = v; };
 const rumoDe = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
@@ -97,12 +99,14 @@ const base = f => { objetos(); fundo(GATE, f, ROTAS, { vel: .025 }); corpos(f); 
 const DE = [P(25.8, 22.4), P(28.4, 22), P(23, 23.2), P(27.4, 24.6), P(21.6, 21.6), P(24.4, 26)];
 const PARA = [P(26, 20.55), P(27.1, 20.1), P(24, 21), P(28, 22.6), P(22.4, 20.4), P(25, 24.4)];
 
+const andando = (i, a, b, lf, dur) => { const D = a.distanceTo(b); if (lf < dur && D > .15) zumbiAnda(GATE[i], a, b, lf, D / dur, i); else zumbiEm(GATE[i], b, rumoDe(a, b), [], { fundo: true }); };
+
 const TOMADAS = [
   // T0 gancho: a sala fechada, zumbis na porta; desce até a flexão; em "Não", olha a câmera
   (lf, f, len, c) => { hora(8, 8.05); base(f); const tn = palavra(0, 'Não') - 4, k = sm(lf / 80);
     seq(lf, f, MAT, SUL, [[0, 's_pushup_loop', { loop: true, vel: .9 }]], { novo: true, semGesto: true });
     if (lf >= tn) expr({ olha: 'camera', peso: .6 });
-    for (let q = 6; q < len; q += 40) gemer(q); [14, 50].forEach(q => batida(q, -22));
+    for (let q = 6; q < len; q += 40) gemer(q); [14, 50].forEach((q, i) => batida(q, -22, 2 + i));
     camera(c, lerp(MAT.x + 1.6, MAT.x, k), lerp(MAT.z + 1.2, MAT.z + .5, k), zoom(lf, 100, GE, ME * 1.25)); },
   // T1: levanta, pega o taco do lado; golpe em "golpe", carrega em "peso", corre em "Aptidão", volta andando em "devagar" e larga o taco
   (lf, f, len, c) => { hora(8.1, 8.2); base(f);
@@ -122,22 +126,23 @@ const TOMADAS = [
     seq(lf, f, MAT, FRENTE, [[0, 's_pushup_out'], [ta, 's_squat_in'], [ta + 24, 's_squatloop', { loop: true }], [tq, 's_squatloop02', { loop: true }]], { semGesto: true });
     for (let q = ta + 30; q < len; q += 45) gemer(q); camera(c, MAT.x, MAT.z, zoom(lf, len, ME * 1.2, ME * 1.1)); },
   // T4: fica de pé e explica; em "escolha", confirma
-  (lf, f, len, c) => { hora(8.9, 9); base(f); const te = palavra(4, 'Exercitar-se') - 4;
-    seq(lf, f, MAT, FRENTE, [[0, 's_squat_out'], [te, 's_emoteyes']], { semGesto: true });
+  (lf, f, len, c) => { hora(8.9, 9); base(f); const te = palavra(4, 'Exercitar-se') - 4, tes = palavra(4, 'escolha') - 4;
+    seq(lf, f, MAT, FRENTE, [[0, 's_squat_out'], [te, 's_emoteyes'], [cabe(tes, 's_squat_in', len), 's_squat_in']], { semGesto: true });
     camera(c, MAT.x, MAT.z, zoom(lf, len, FE * 1.25, FE)); },
   // T5: dá um passo, pega o Haltere do chão, faz o desenvolvimento e devolve ao chão
   (lf, f, len, c) => { hora(9.15, 9.25); base(f); const ta = palavra(5, 'achar') - 4, th = ta + 42, tc = palavra(5, 'cansa') - 6, tb = len - 34;
     const { p, ry } = trilho(lf, [[0, MAT, FRENTE], [ta, MAT, FRENTE], [ta + 18, H], [len, H, FRENTE]]);
-    seq(lf, f, p, ry, [[0, 's_idle'], [ta, 's_walk', { loop: true }], [ta + 18, 's_lootlow', { vel: 1.4 }], [th, 's_idle_dumbbellpress_rhand', { loop: true }], [tc, 's_idle_dumbbellpress_rhand02', { loop: true }], [tb, 's_lootlow', { vel: 1.4, mis: 14 }]], { semGesto: true });
+    seq(lf, f, p, ry, [[0, 's_squat_out'], [ta, 's_walk', { loop: true }], [ta + 18, 's_lootlow', { vel: 1.4 }], [th, 's_idle_dumbbellpress_rhand', { loop: true }], [tc, 's_idle_dumbbellpress_rhand02', { loop: true }], [tb, 's_lootlow', { vel: 1.4, mis: 14 }]], { semGesto: true });
     const tem = lf >= ta + 30 && lf < len - 16; objetos({ haltere: tem }); maos({ R: tem ? 'dumbbell' : null }); camera(c, p.x, p.z, zoom(lf, len, ME * 1.3, ME * 1.05)); },
   // T6 virada: do alto, volta ao colchonete e flexiona; o Haltere fica no chão
   (lf, f, len, c) => { hora(9.5, 9.6); base(f); const th = palavra(6, 'Haltere') - 4;
     const { p, ry } = trilho(lf, [[0, H, FRENTE], [20, MAT], [len, MAT, SUL]]);
     seq(lf, f, p, ry, [[0, 's_walk', { loop: true }], [20, 's_pushup_in'], [Math.max(48, th), 's_pushup_loop02', { loop: true }]], { semGesto: true });
-    batida(30); camera(c, MAT.x + .8, MAT.z + .8, zoom(lf, len, AB * 1.25, AB * 1.1)); },
-  // T7: fim do treino: levanta e enxuga a testa
-  (lf, f, len, c) => { hora(9.7, 9.75); base(f); const tw = Math.max(36, palavra(7, 'Distensão') - 4);
-    seq(lf, f, MAT, FRENTE, [[0, 's_pushup_out'], [tw, 's_emotewipebrow', { fica: true }], [tw + 50, 's_idle']], { semGesto: true });
+    batida(30, -20, 4); camera(c, MAT.x + .8, MAT.z + .8, zoom(lf, len, AB * 1.25, AB * 1.1)); },
+  // T7: fim do treino: levanta, enxuga a testa; em "só começa" as 12 horas passam na luz, o Lampião segura a sala e o braço começa a doer
+  (lf, f, len, c) => { const tw = Math.max(36, palavra(7, 'Distensão') - 4), ts = palavra(7, 'só') - 6, k = sm((lf - ts) / Math.max(1, len - ts - 12));
+    hora(9.75 + 12 * k); base(f); lampiao(porUid('e62lamp'), { desde: 0 });
+    seq(lf, f, MAT, FRENTE, [[0, 's_pushup_out'], [tw, 's_emotewipebrow', { fica: true }], [tw + 46, 's_idle'], [cabe(ts + 20, 's_emotepainleftarm', len), 's_emotepainleftarm']], { semGesto: true });
     camera(c, MAT.x, MAT.z, zoom(lf, len, ME, FE * 1.1)); },
   // T8: dia seguinte: manca até perto da porta; dor nas pernas e nos braços
   (lf, f, len, c) => { hora(9.8, 9.84); objetos({}); corpos(f); const tp = palavra(8, 'pernas') - 6, tb = palavra(8, 'braços') - 6;
@@ -150,13 +155,13 @@ const TOMADAS = [
     const tbr = Math.max(86, palavra(9, 'braço') - 8), tl = palavra(9, 'luta') + 14, tv = Math.max(tl + 34, palavra(9, 'Vai') - 6), BAT = P(25.85, 16.2);
     const { p, ry } = trilho(lf, [[0, D, SUL], [6, D], [14, BAT], [34, BAT, SUL], [50, VAO], [tbr, FORA], [tv + 24, FORA, SUL], [len, P(26, 18.3), SUL]]);
     porta(sm((lf - 34) / 16));
-    seq(lf, f, p, ry, [[0, 's_painarm'], [6, 's_walk', { loop: true }], [14, 's_lootlow', { vel: 1.4 }], [34, 's_walklightlimpl_bat', { loop: true }], [tbr, 's_attackbat', { vel: .7 }], [tl, 's_attackbat_2', { vel: .7 }], [tv, 's_shove_bat'], [tv + 24, 's_walkbwdaimbatslow', { loop: true }]], { semGesto: true });
+    seq(lf, f, p, ry, [[0, 's_painarm'], [6, 's_walk', { loop: true }], [14, 's_lootlow', { vel: 1.4 }], [34, 's_walklightlimpl_bat', { loop: true }], [tbr, 's_attackbat', { vel: .7 }], [tl, 's_attackbat02_hit', { vel: .7 }], [tv, 's_shove_bat'], [tv + 24, 's_walkbwdaimbatslow', { loop: true }]], { semGesto: true });
     const comTaco = lf >= 24; objetos({ taco2: comTaco }); maos({ R: comTaco ? 'baseballbat' : null });
-    if (lf === 34) som('thump1', { q: 36, causa: porUid('e62p1'), motivo: 'a porta abre', db: -22 });
+    if (lf === 34) som('thump5', { q: 36, causa: porUid('e62p1'), motivo: 'a porta abre', db: -22 });
     const g1 = tbr + 12, g2 = tl + 12, gv = tv + 10;
-    zumbiEm(GATE[0], pos(DE[0], PARA[0], clamp(lf / g1)), NORTE, [[g1, 'z_hit'], [g2, 'z_death']]);
-    zumbiEm(GATE[1], pos(DE[1], PARA[1], clamp(lf / gv)), rumoDe(DE[1], PARA[1]), [[gv, 'z_shovefall']]);
-    for (let i = 2; i < 6; i++) zumbiEm(GATE[i], pos(DE[i], PARA[i], lf / len), rumoDe(DE[i], PARA[i]), [], { fundo: true });
+    if (lf < g1 - 6) andando(0, DE[0], PARA[0], lf, g1); else zumbiEm(GATE[0], PARA[0], NORTE, [[g1, 'z_hit'], [g2, 'z_death']]);
+    if (lf < gv - 6) andando(1, DE[1], PARA[1], lf, gv); else zumbiEm(GATE[1], PARA[1], rumoDe(DE[1], PARA[1]), [[gv, 'z_shovefall']]);
+    for (let i = 2; i < 6; i++) andando(i, DE[i], PARA[i], lf, len);
     [g1, g2].forEach(q => som('bathit', { q, causa: GATE[0].g, motivo: 'taco no zumbi', db: -15 }));
     camera(c, p.x, p.z + .6, zoom(lf, len, AB * .95, AB * .85)); },
   // T10: recua para dentro, a porta fecha e os zumbis batem lá fora; acena com a mão livre
@@ -166,11 +171,11 @@ const TOMADAS = [
     seq(lf, f, p, ry, [[0, 's_walkbwdaimbat', { loop: true }], [tg, 's_idle'], [cabe(tm, 's_emotewavebye', len), 's_emotewavebye']], { semGesto: true });
     porta(1 - sm((lf - 40) / 18));
     maos({ R: 'baseballbat' }); if (lf >= tm) aceno();
-    som('thump1', { q: 58, causa: porUid('e62p1'), motivo: 'a porta fecha', db: -18 });
+    som('thump6', { q: 58, causa: porUid('e62p1'), motivo: 'a porta fecha', db: -18 });
     zumbiEm(GATE[0], PARA[0], NORTE, [[-200, 'z_death']], { fundo: true });
-    [[1, P(26.5, 18.75)], [2, P(25.4, 18.75)]].forEach(([i, al]) => { const k = clamp((lf - 30) / 70); zumbiEm(GATE[i], pos(PARA[i], al, k), k < 1 ? rumoDe(PARA[i], al) : NORTE, k < 1 ? [] : [[100, 'z_doorbang'], [150, 'z_doorbang'], [200, 'z_doorbang']], { fundo: true }); });
+    [[1, P(26.5, 18.75)], [2, P(25.4, 18.75)]].forEach(([i, al]) => { if (lf < 100) andando(i, PARA[i], al, Math.max(0, lf - 30), 70); else zumbiEm(GATE[i], al, NORTE, [[100, 'z_doorbang'], [150, 'z_doorbang'], [200, 'z_doorbang']], { fundo: true }); });
     [3, 4, 5].forEach(i => zumbiEm(GATE[i], PARA[i], rumoDe(PARA[i], VAO), [], { fundo: true }));
-    [108, 158].forEach(q => batida(q, -22));
+    [108, 158].forEach((q, i) => batida(q, -22, 1 + i));
     camera(c, p.x, p.z + .6, lf < len - 70 ? zoom(lf, len, ME * 1.2, AB) : lerp(zoom(len - 70, len, ME * 1.2, AB), AB * 1.6, sm((lf - len + 70) / 60))); },
 ];
 rodar(TOMADAS, { antes: f => { nG = 0; MOSCAS.zera(); porta(0); GATE.concat(CORPOS).forEach(z => { z.g.visible = false; }); MAPA.atualizar?.(f); } });
