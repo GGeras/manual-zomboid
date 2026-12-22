@@ -26,7 +26,7 @@
 //   OBJETO MUDOU NO CORTE (N4)  mesmo lugar (≥ 3 objetos fixos parados à vista): objeto fixo que anda > 5 cm no corte, mesmo com corte descrito
 //   PARADO SEM AÇÃO (P25)       sem ação (idle, sem gesto) > 3 s seguidos; `sem_acao` em 2 tomadas seguidas (tomadas.json)
 //   NÃO OLHA O ASSUNTO (P25)    rumo da cabeça a > 45° do assunto (alvo ou bicho da ação) em ≥ 50% dos quadros, ou pelve a > 0,8 m dele
-//   BICHO VIRADO (O6)           bicho da ação em carinho/comida na mão: pelve → cabeça a > 30° da mão (mediana)
+//   BICHO VIRADO (O6)           bicho da ação: pelve → cabeça a > 30° do alvo da ficha (cocho, úbere, objeto; mediana); sem alvo, da mão no carinho/comida
 //   BICHO DE QUINA (O7)         bicho da ação: pelve → cabeça fora de 50°–130° da direção da câmera (mediana)
 //   SOMBRA FORA DA HORA (L2)    sol esperado (__tomada.sol) × luz direcional real > 5° ;  HORA VOLTOU (L3): hora menor que a anterior
 //   sem o kit (rodam em todo episódio):
@@ -34,13 +34,16 @@
 //   GESTO CORTADO (P12)         no último quadro da tomada o clipe sem laço ainda corre e está a > 3 quadros do fim (e não continua na seguinte)
 //   CABEÇA AGITADA (P16)        leitura (clipe read): cabeça > 0,1 cm por quadro (mediana do trecho)
 //   AGACHADO NO AR (P17)        pelve a < 0,6 m dos pés e nenhuma superfície a < 0,5 m embaixo da pelve
-//   PERSONAGEM ATRAVESSANDO OBJETO (P17) pelve, tronco, cabeça, canelas ou pés > 3 cm dentro de objeto solto (≥ 5 cm de altura) ou de zumbi
+//   PERSONAGEM ATRAVESSANDO OBJETO (P17) pelve, tronco, cabeça, canelas ou pés > 3 cm dentro de objeto solto (≥ 5 cm de altura), da caixa do carro
+//                               (referencial do carro; dirigir fora), > 3 cm dos dois lados de parede do jogo (vão transparente fora) ou de zumbi/outro personagem
 //   GIRO SEM PASSO (P18)        2+ giros (> 25°) em sentidos opostos em 2 s sem o corpo andar 15 cm; clipe Look em pé
 //   MÃO NO ROSTO (P19)          mão a < 20 cm do centro da cabeça (≈ 8 cm da pele) ou item da mão a < 18 cm, fora de comer, beber, ler e enxugar
 //   ZUMBI COLADO (P22)          zumbi a < 0,8 m por > 15 quadros sem atacar
 //   DESLIZE (bicho) (O8)        nenhum pé apoiado do bicho fica parado (todos andam > 2 cm por quadro) com o corpo andando
 //   BICHO SURGIU (O8)           bicho aparece dentro do quadro depois do 1º quadro da tomada, ou pula > 0,5 m num quadro
-//   ESTADO MUDOU NO CORTE (N4)  item ou bicho visível nos 2 lados do corte (sem motivo no entra_de) muda > 5 cm; some na mistura
+//   ESTADO MUDOU NO CORTE (N4)  item, bicho ou porta visível nos 2 lados do corte (sem motivo no entra_de) muda > 5 cm, gira > 20° ou muda de estado
+//                               (luz própria acesa/apagada, peças à vista, desenho, userData.estado); some na mistura
+//   PROJÉTIL FORA DA PONTA (P21) objeto solto que voa: 1º quadro do voo a > 5 cm da mão, da ponta ou do centro do item da mão
 //   câmera (ortográfica do engine, por quadro; corte = troca de tomada declarada ou descontinuidade da câmera):
 //   CÂMERA FORA DO JOGO (V1)    elevação 30,0° ± 0,05°, azimute 45,0° ± 0,05° (Core.DoPushIsoStuff); vídeo 3D/cinema: pulado
 //   ZOOM ALÉM DO JOGO (V2)      h < 5,0 (zoom do jogo na escala do jogo: personagem do mesmo tamanho na tela) com sprite no quadro
@@ -54,7 +57,8 @@
 //   CORTE SEM MUDANÇA (G2)      corte com tamanho < 25% diferente, centro < 30% da largura e ângulo < 30°
 //   PLANO CURTO (G3)            plano < 1,5 s, salvo inserto declarado (camera.tipo/texto "inserto")
 //   EIXO CRUZADO (G1)           só vídeo 3D/cinema (window.PLANO ou EP.tipo 3d/curta/cinema): câmera troca de lado da linha personagem ↔ alvo
-// Não medido aqui: PROJÉTIL FORA DA PONTA (P21) — o kit ainda não publica projétil nem ponta medida (linha INFO).
+// Não medido aqui: o QUADRO de soltar do clipe no PROJÉTIL FORA DA PONTA (P21) — o kit não publica (linha INFO).
+// Teste do lado do Node: PZ_DUMP=arquivo grava os quadros; PZ_DUMP_IN=arquivo relê sem abrir o Chrome (dá para editar o arquivo e ver o portão).
 // Exceção só declarada: "aceitos" do epNN.ep.json ([de, até, "começo da mensagem", "motivo"]) -> ACEITO (camera.excecao da tomada não vale aqui: só enquadramento, no inspect).
 // Velocidade: o laço roda com window.__SEMDESENHO = true (o engine pula o desenho; PZ_SEMDESENHO=0 desliga). Teste: PZ_TESTE_INIT=arquivo.js injeta um script antes da página.
 import { createRequire } from 'node:module'; import path from 'node:path'; import fs from 'node:fs'; import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -70,6 +74,11 @@ const AC = lerJ('../referencias/dados-do-jogo/acao-clipe.json') || {};
 const ENC = (() => { try { const m = fs.readFileSync('tomada.js', 'utf8').match(/const ENCAIXE = (\{.*?\});/); return m ? new Function('return ' + m[1])() : {}; } catch { return {}; } })();
 const SEMDES = process.env.PZ_SEMDESENHO !== '0';
 const SEMDES_OK = ['engine.js', 'ep3d.js', 'ep-core.js', 'tomada.js'].some(f => { try { return fs.readFileSync(f, 'utf8').includes('__SEMDESENHO'); } catch { return false; } });
+// PZ_DUMP_IN=arquivo (teste dos portões do lado do Node, 22/12): lê o que o PZ_DUMP gravou (quadros, palavras) e não abre o Chrome
+const DIN = process.env.PZ_DUMP_IN ? lerJ(process.env.PZ_DUMP_IN) : null;
+let r, PALQ = [], PALG = [], TEMPO = 0;
+if (DIN) { r = DIN; PALQ = DIN.PALQ || []; PALG = DIN.PALG || []; }
+else {
 const b = await chromium.launch({ executablePath: process.env.PZ_CHROME, args: ['--allow-file-access-from-files', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 540, height: 960 } }); p.on('pageerror', e => console.log('ERRO na página:', String(e)));
 if (process.env.PZ_TESTE_INIT) await p.addInitScript({ path: path.resolve(process.env.PZ_TESTE_INIT) });
@@ -81,7 +90,7 @@ await p.goto(pathToFileURL(path.resolve(`ep${ep}.html`)).href);
 await p.waitForFunction(() => typeof window.__seek === 'function', null, { timeout: 90000 });
 await p.evaluate(async () => { if (window.__ready) await window.__ready; });
 const T0 = Date.now();
-const r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await import('./engine.js'), T3 = E.THREE, EP = window.EP, off = EP.OFF || 0;
+r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await import('./engine.js'), T3 = E.THREE, EP = window.EP, off = EP.OFF || 0;
   const cortes = (EP.T || []).map(t => t + off), t0 = a0 != null ? +a0 : off, t1 = a1 != null ? +a1 : (window.__DUR ? window.__DUR - 1 / 30 : (EP.END || 60) + off), res = [];
   // C(i) do ep-core: 1º quadro da tomada i
   const falas = (EP.T || []).map(t => Math.round((t + off) * 30) - 3);
@@ -108,7 +117,34 @@ const r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await im
   let ITENS = [], ANIM = [], TILEB = null, SUP = null;
   const lista = () => { ITENS = []; ANIM = [];
     E.scene.traverse(o => { if (o.userData.anim) { ANIM.push(o); return; }
-      if (o.userData.item && !preso(o)) { let dentro = false; for (let q = o.parent; q; q = q.parent) if (q.userData.item || q.userData.anim) dentro = true; if (!dentro) ITENS.push(o); } }); };
+      if (o.userData.item && !preso(o)) { let dentro = false; for (let q = o.parent; q; q = q.parent) if (q.userData.item || q.userData.anim) dentro = true; if (!dentro) ITENS.push(o); } });
+    listaCorpos(); };
+  // P17 (22/12): carro (grupo do PZ.vehicle), parede do jogo (walls_*) e outro personagem (esqueleto fora do E.S e dos zumbis) também entram
+  // no PERSONAGEM ATRAVESSANDO OBJETO; refeitas a cada troca de tomada, como os itens
+  let VEIC = [], OUTROS = [], PAREDES = [], PORTAS = []; const LB = new WeakMap(), PJT = new WeakMap(), PTA = new WeakMap(), TXA = new Map();
+  const listaCorpos = () => { VEIC = []; OUTROS = []; PAREDES = []; PORTAS = []; const vistos = new Set(), gb = new T3.Box3();
+    E.scene.traverse(o => { const u = o.userData || {}, t = u.tile || '';
+      if (u.wheels && u.script) VEIC.push(o);
+      if (o.isSkinnedMesh && o.skeleton && !dentroDe(o, E.S.g) && ![...ZG].some(z => dentroDe(o, z))) { const pb = o.skeleton.bones.find(x => x.name === 'Bip01_Pelvis'); if (pb && !vistos.has(pb)) { vistos.add(pb); OUTROS.push([o, pb]); } }
+      if (/door|gate|porteira|portao/i.test(t) && (o.isMesh || o.isSprite)) PORTAS.push(o);
+      // parede: plano fino da própria geometria (a quina tem a outra face como filha: cada face entra sozinha)
+      if (!o.isMesh || o.isInstancedMesh || !/^walls_/.test(t) || /^walls_(decoration|interior_detailing)/.test(t) || !o.geometry) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); gb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (gb.isEmpty()) return;
+      const s = gb.getSize(V()), ax = s.x < s.z ? 'x' : 'z', ot = ax === 'x' ? 'z' : 'x'; if (Math.min(s.x, s.z) > .3) return;
+      PAREDES.push({ o, ax, ot, c: (gb.min[ax] + gb.max[ax]) / 2, a0: gb.min[ot], a1: gb.max[ot], y0: gb.min.y, y1: gb.max.y, nome: t }); }); };
+  // caixa do carro no referencial dele (o carro girado não infla a caixa)
+  const caixaLocal = v => { v.updateMatrixWorld(true); const inv = new T3.Matrix4().copy(v.matrixWorld).invert(), bx = new T3.Box3(), pt = V(), m = new T3.Matrix4();
+    v.traverse(o => { if (!o.isMesh || !o.geometry || !vis(o)) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const g = o.geometry.boundingBox; m.multiplyMatrices(inv, o.matrixWorld);
+      for (const x of [g.min.x, g.max.x]) for (const y of [g.min.y, g.max.y]) for (const z of [g.min.z, g.max.z]) bx.expandByPoint(pt.set(x, y, z).applyMatrix4(m)); });
+    return bx.isEmpty() ? null : bx; };
+  // alfa do desenho no ponto do raio (vão de porta/janela da parede é transparente: lá o corpo passa)
+  const alfaEm = (o, uv) => { const mt = Array.isArray(o.material) ? o.material[0] : o.material, t = mt && mt.map; if (!t || !t.image || !uv) return 255;
+    let A = TXA.get(t); if (A === undefined) { A = null; try { const im = t.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g2 = c.getContext('2d', { willReadFrequently: true });
+      g2.drawImage(im, 0, 0); A = { w: c.width, h: c.height, d: g2.getImageData(0, 0, c.width, c.height).data }; } catch { } TXA.set(t, A); }
+    if (!A) return 255; const u = uv.clone(); t.transformUv(u); const x = Math.min(A.w - 1, Math.max(0, Math.floor(u.x * A.w))), y = Math.min(A.h - 1, Math.max(0, Math.floor(u.y * A.h))); return A.d[(y * A.w + x) * 4 + 3]; };
+  // estado do objeto no corte (N4): luz própria acesa/apagada, peças à vista (item gasto, metade), desenho (porta aberta/fechada), userData.estado do kit
+  const estadoDe = o => { let luz = 0, acesa = 0, n = 0; o.traverse(x => { if (x.isLight) { luz++; if (vis(x) && x.intensity > 1e-3) acesa++; } else if ((x.isMesh || x.isSprite) && vis(x)) n++; });
+    const u = o.userData || {}; return [luz ? (acesa ? 'acesa' : 'apagada') : '', n + ' peça(s)', u.tile || '', u.estado != null ? JSON.stringify(u.estado) : ''].join('|'); };
   const porU = new Map(), byU = u => { if (!u) return null; let o = porU.get(u); if (o === undefined) { o = E.scene.getObjectByProperty('uuid', u) || null; porU.set(u, o); } return o; };
   const bb = new T3.Box3(), bb2 = new T3.Box3(), tv = V(), tv2 = V(), ray = new T3.Raycaster(), BAIXO = V(0, -1, 0);
   const frustum = () => new T3.Frustum().setFromProjectionMatrix(new T3.Matrix4().multiplyMatrices(E.cam.projectionMatrix, E.cam.matrixWorldInverse));
@@ -155,8 +191,15 @@ const r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await im
       // estado dos objetos no par de corte (N4): último quadro de Tn e 1º de Tn+1
       if (bndS.has(k) || bndS.has(k + 1)) { const fr = frustum(); q.objs = {};
         for (const o of [...ITENS, ...ANIM]) { if (!vis(o)) continue; let c; if (o.userData.anim) c = o.getWorldPosition(V()); else { bb.setFromObject(o); if (bb.isEmpty()) continue; c = bb.getCenter(V()); }
-          q.objs[o.uuid] = [r3(c.x), r3(c.y), r3(c.z), fr.containsPoint(c) ? 1 : 0, o.userData.item || (o.userData.anim && o.userData.anim.key) || '']; } }
-      // zoom além do jogo (V2): só se a vista fecha além de h 6,2, confere se há sprite no quadro
+          q.objs[o.uuid] = [r3(c.x), r3(c.y), r3(c.z), fr.containsPoint(c) ? 1 : 0, o.userData.item || (o.userData.anim && o.userData.anim.key) || '', o.userData.anim ? null : estadoDe(o), o.userData.anim ? null : o.getWorldQuaternion(new T3.Quaternion()).toArray().map(r3)]; }
+        // porta e porteira do mapa (N4: aberta × fechada no corte)
+        for (const o of PORTAS) { if (!vis(o)) continue; bb.setFromObject(o); if (bb.isEmpty()) continue; const c = bb.getCenter(V());
+          q.objs[o.uuid] = [r3(c.x), r3(c.y), r3(c.z), fr.containsPoint(c) ? 1 : 0, o.userData.tile, estadoDe(o), o.getWorldQuaternion(new T3.Quaternion()).toArray().map(r3)]; } }
+      // objeto lançado (P21, 22/12): todo objeto solto pequeno (≤ 0,6 m) à vista, centro e meio maior lado por quadro; o Node acha o voo
+      q.pj = {}; for (const o of ITENS) { if (!vis(o)) continue; let s = PJT.get(o);
+        if (s === undefined) { bb.setFromObject(o); s = bb.isEmpty() ? null : { r: Math.max(...bb.getSize(V()).toArray()) / 2, c: bb.getCenter(V()).applyMatrix4(new T3.Matrix4().copy(o.matrixWorld).invert()) }; PJT.set(o, s); }
+        if (!s || s.r > .3) continue; const c = s.c.clone().applyMatrix4(o.matrixWorld); q.pj[o.uuid] = [r3(c.x), r3(c.y), r3(c.z), r3(s.r), o.userData.item || '']; }
+      // zoom além do jogo (V2): só se a vista fecha além de h 5,0, confere se há sprite no quadro
       if (q.cam.vh / .86 < 5.0 - 1e-3) { if (!TILEB) { TILEB = []; E.scene.traverse(o => { if ((o.isMesh || o.isSprite) && o.userData.tile) { bb.setFromObject(o); if (!bb.isEmpty()) TILEB.push([o, bb.clone()]); } }); }
         const fr = frustum(); q.sprite = TILEB.some(([o, x]) => vis(o) && fr.intersectsBox(x)); }
       // 20/12: o personagem (E.S) primeiro; antes pegava o 1º esqueleto da cena, que podia ser um zumbi
@@ -186,12 +229,21 @@ const r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await im
       ['Bip01_Prop1', 'Bip01_Prop2'].forEach(os => { const bo = B[os]; if (!bo) return; bo.children.forEach(ch => { const curto = tamI(ch) <= .8; ch.traverse(o => { const ps = o.isMesh && o.geometry && vis(o) && o.geometry.attributes.position; if (!ps) return;
         const st = Math.max(1, Math.floor(ps.count / 1500)); for (let j = 0; j < ps.count; j += st) { tv2.fromBufferAttribute(ps, j).applyMatrix4(o.matrixWorld); const dd = tv2.distanceTo(hc); if (q.mr[2] == null || dd < q.mr[2]) q.mr[2] = r3(dd);
           if (!curto) continue; const dp = noPlano(tv2); if (q.mp[2] == null || dp < q.mp[2]) q.mp[2] = r3(dp); } }); }); });
+      // P21: de onde um objeto pode sair: as mãos, a ponta (vértice mais longe do osso) e o centro de cada item da mão
+      q.pontas = [q.c[1], q.c[2]].map(v => v.map(r3));
+      ['Bip01_Prop1', 'Bip01_Prop2'].forEach(os => { const bo = B[os]; if (!bo) return;
+        bo.children.forEach(ch => { let far = null, fd = -1; ch.traverse(o => { const ps = o.isMesh && o.geometry && vis(o) && o.geometry.attributes.position; if (!ps) return;
+          let j0 = PTA.get(o); if (j0 === undefined) { const o0 = bo.getWorldPosition(V()); let jd = -1; j0 = 0; for (let j = 0; j < ps.count; j++) { const dd = tv2.fromBufferAttribute(ps, j).applyMatrix4(o.matrixWorld).distanceTo(o0); if (dd > jd) { jd = dd; j0 = j; } } PTA.set(o, j0); }
+          tv2.fromBufferAttribute(ps, j0).applyMatrix4(o.matrixWorld); const dd = tv2.distanceTo(bo.getWorldPosition(V())); if (dd > fd) { fd = dd; far = AR3(tv2); } });
+          if (far) q.pontas.push(far); bb.setFromObject(ch); if (!bb.isEmpty()) q.pontas.push(AR3(bb.getCenter(V()))); }); });
       // agachado: pelve a < 0,6 m dos pés → superfície embaixo da pelve (piso do jogo, tampo, chão y 0)
       { const pesY = Math.min(...q.pes.filter(Boolean).map(v => v[1])); if (isFinite(pesY) && q.p[1] - pesY < .6) {
         if (!SUP) { SUP = []; E.scene.traverse(o => { if (o.isInstancedMesh || ((o.isMesh) && o.userData.tile && !/^(walls|fencing|vegetation|e_newgrass|f_bushes|d_plants|lighting)/.test(o.userData.tile)) || o === E.ground) SUP.push(o); }); }
         ray.set(V(q.p[0], q.p[1] + .02, q.p[2]), BAIXO); ray.far = 3; const hit = ray.intersectObjects(SUP.filter(vis), false)[0]; let ds = hit ? hit.distance - .02 : Infinity; if (q.p[1] >= -.01) ds = Math.min(ds, q.p[1]);
         q.apoio = r3(ds); q.dobra = r3(q.p[1] - pesY); } }
       const tom = window.__tomada; if (tom) { q.tom = JSON.parse(JSON.stringify(tom)); q.sol = solI();
+        // O6: o alvo é o próprio bicho da ação (carinho, ordenha)? então o rumo dele não conta como alvo do bicho
+        if (tom.alvo && tom.alvo.uuid && tom.bicho_acao) { const bo = byU(tom.bicho_acao), ao = byU(tom.alvo.uuid); q.alvoBicho = !!(bo && ao && (dentroDe(ao, bo) || dentroDe(bo, ao))); }
         const M = tom.maos || {}, ossos = new Set(['Bip01_Prop1', 'Bip01_Prop2', M.R && M.R.osso, M.L && M.L.osso].filter(Boolean)); q.props = {};
         ossos.forEach(os => { const bo = B[os]; q.props[os] = !bo ? [] : bo.children.filter(c => { let ok = false; c.traverse(o => { if (o.isMesh && vis(o)) ok = true; }); return ok; })
           .map(c => { const us = []; c.traverse(o => { if (us.length < 24) us.push(o.uuid); }); return { u: c.uuid, us, it: nomeI(c), tam: +tamI(c).toFixed(3) }; }); });
@@ -216,7 +268,22 @@ const r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await im
         for (const o of ITENS) { if (alv.has(o) || !vis(o)) continue; const e = o.matrixWorld.elements; if (Math.hypot(e[12] - q.p[0], e[14] - q.p[2]) > 1.5) continue; bb.setFromObject(o); if (bb.isEmpty()) continue;
           // planta rasteira e objeto plano (tapete, papel) o pé pisa por cima, como no jogo
           if (bb.max.y - bb.min.y < .08 || /grass|dandelion|flower|weed|plant|fern|tuft|clover|mushroom|leaf|leaves|moss|twig/i.test(o.userData.item || '')) continue;
-          bb.expandByScalar(-.03); if (bb.isEmpty() || bb.max.y - bb.min.y < .02) continue; const pd = pts.find(([, v]) => bb.containsPoint(v)); if (pd) q.atrav.push((o.userData.item || 'objeto') + ' (' + pd[0].replace('Bip01_', '') + ')'); } }
+          bb.expandByScalar(-.03); if (bb.isEmpty() || bb.max.y - bb.min.y < .02) continue; const pd = pts.find(([, v]) => bb.containsPoint(v)); if (pd) q.atrav.push((o.userData.item || 'objeto') + ' (' + pd[0].replace('Bip01_', '') + ')'); }
+        // carro (P17, 22/12): ossos 3 cm dentro da caixa do carro no referencial dele; dirigir/entrar no carro declarado na ação fica fora
+        const noCarro = /veic|vehicle|carro|dirig|drive|\bcar\b/i.test(String((tom && tom.acao) || '') + ' ' + String((E.S && E.S.clip && E.S.clip[0]) || ''));
+        if (!noCarro) for (const v of VEIC) { if (!vis(v)) continue; const e = v.matrixWorld.elements; if (Math.hypot(e[12] - q.p[0], e[14] - q.p[2]) > 4) continue;
+          let lb = LB.get(v); if (lb === undefined) { lb = caixaLocal(v); LB.set(v, lb); } if (!lb) continue;
+          const inv = new T3.Matrix4().copy(v.matrixWorld).invert(), sc = v.getWorldScale(V()).x || 1, cx = lb.clone().expandByScalar(-.03 / sc); if (cx.isEmpty()) continue;
+          const pd = pts.find(([, p]) => cx.containsPoint(p.clone().applyMatrix4(inv))); if (pd) q.atrav.push('carro ' + (v.userData.kind || '') + ' (' + pd[0].replace('Bip01_', '') + ')'); }
+        // parede do jogo: ossos a > 3 cm dos DOIS lados do plano, dentro do trecho dele, onde o desenho é cheio (vão transparente: passa)
+        for (const w of PAREDES) { if (!vis(w.o)) continue; const da = Math.max(w.a0 - q.p[w.ot === 'x' ? 0 : 2], 0, q.p[w.ot === 'x' ? 0 : 2] - w.a1), dd = Math.hypot(da, q.p[w.ax === 'x' ? 0 : 2] - w.c); if (dd > 1.5) continue;
+          let pos = null, neg = null; for (const [n, v] of pts) { const a = v[w.ot]; if (a < w.a0 + .03 || a > w.a1 - .03 || v.y < w.y0 || v.y > w.y1) continue; const s = v[w.ax] - w.c;
+            if (s > .03 && !pos) pos = [n, v, s]; if (s < -.03 && !neg) neg = [n, v, s]; }
+          if (!pos || !neg) continue; const X = pos[1].clone().lerp(neg[1], pos[2] / (pos[2] - neg[2])), dir = V(); dir[w.ax] = 1; let hit = null;
+          for (const sg of [1, -1]) { ray.set(X.clone().addScaledVector(dir, -.5 * sg), dir.clone().multiplyScalar(sg)); ray.far = 1; hit = ray.intersectObject(w.o, false)[0]; if (hit) break; }
+          if (!hit || alfaEm(w.o, hit.uv) < 128) continue; q.atrav.push('parede ' + w.nome + ' (corpo dos dois lados do plano)'); }
+        // outro personagem (NPC, manequim de esqueleto do jogo): pelves a < 30 cm, como o zumbi
+        for (const [o, pb] of OUTROS) { if (!vis(o)) continue; const pp = pb.getWorldPosition(V()); if (Math.hypot(pp.x - q.p[0], pp.z - q.p[2]) < .3 && Math.abs(pp.y - q.p[1]) < .5) q.atrav.push('outro personagem (pelves a < 30 cm)'); } }
       // mistura (P9): altura da pelve de cada clipe sozinho no mesmo quadro (relativa à raiz); refaz a pose do quadro no fim
       if (q.clip && q.clip[3] && q.clip[6] > .02 && q.clip[6] < .98 && E.PZ && E.PZ.syncAll && B.Bip01_Pelvis) { const c0 = E.S.clip;
         const hp = c => { E.S.clip = c; E.PZ.syncAll(); E.S.g.updateMatrixWorld(true); return B.Bip01_Pelvis.getWorldPosition(V()).y - E.S.g.position.y; };
@@ -224,9 +291,9 @@ const r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await im
       res.push(q); }
   } finally { window.__SEMDESENHO = antes; }
   return { res, cortes, falas, cuts: window.__CUTS || [], intro, lens: LENS, cinema, end: Math.round((window.__DUR || 0) * 30) }; }, [a0, a1, SEMDES, ENC]);
-const TEMPO = (Date.now() - T0) / 1000;
+TEMPO = (Date.now() - T0) / 1000;
 // DE COSTAS NA FALA-CHAVE: quadro (global) em que a voz chega à palavra de cada modal da ficha (mesma conta do kit: palavra(i, frag))
-const PALQ = await p.evaluate(TM => { const E = window.EP, TX = window.TXT || [], OFF = E.OFF || 0, out = [];
+PALQ = await p.evaluate(TM => { const E = window.EP, TX = window.TXT || [], OFF = E.OFF || 0, out = [];
   (TM || []).forEach((t, i) => { (t && t.modais || []).forEach(m => { const fr = m && m.palavra, tx = TX[i]; if (!fr || !tx || i >= E.T.length) return; const pp = tx.indexOf(fr); if (pp < 0) return;
     const w = tx.slice(0, pp).split(/\s+/).filter(Boolean).length, dur = (i + 1 < E.T.length ? E.T[i + 1] : E.END) - E.T[i];
     const seg = E.PAL && E.PAL[i] && E.PAL[i][w] != null ? E.PAL[i][w] : pp / tx.length * Math.max(.5, dur - ((E.pausas || [])[i] || 0));
@@ -234,15 +301,16 @@ const PALQ = await p.evaluate(TM => { const E = window.EP, TX = window.TXT || []
 // gestos pedidos pelo episódio no kit: cabe(palavra(i, 'frag') − n, 's_clip', len) = o gesto s_clip na palavra frag da fala i (quadro do vídeo)
 const GESTOS_EP = (() => { try { const src = fs.readFileSync(`ep${ep}.js`, 'utf8'), L = [], rx = /cabe\(\s*palavra\(\s*(\d+)\s*,\s*(['"`])(.+?)\2\s*\)\s*(?:([-+])\s*(\d+(?:\.\d+)?))?[^,]*,\s*(['"`])(s_\w+)\6/g; let m;
   while ((m = rx.exec(src))) L.push({ T: +m[1], frag: m[3], clip: m[7].toLowerCase(), d: m[4] ? (m[4] === '-' ? -1 : 1) * +m[5] : 0 }); return L; } catch { return []; } })();
-const PALG = await p.evaluate(G => { const E = window.EP, TX = window.TXT || [], OFF = E.OFF || 0;
+PALG = await p.evaluate(G => { const E = window.EP, TX = window.TXT || [], OFF = E.OFF || 0;
   return G.map(g => { const tx = TX[g.T], pp = tx ? tx.indexOf(g.frag) : -1; if (pp < 0 || g.T >= E.T.length) return { ...g, k: null };
     const w = tx.slice(0, pp).split(/\s+/).filter(Boolean).length, dur = (g.T + 1 < E.T.length ? E.T[g.T + 1] : E.END) - E.T[g.T];
     const seg = E.PAL && E.PAL[g.T] && E.PAL[g.T][w] != null ? E.PAL[g.T][w] : pp / tx.length * Math.max(.5, dur - ((E.pausas || [])[g.T] || 0));
     return { ...g, k: Math.round((E.T[g.T] + OFF) * 30) - 3 + Math.round(seg * 30) + 3 }; }); }, GESTOS_EP).catch(e => { console.log('AVISO: palavras dos gestos não lidas (' + String(e).slice(0, 120) + ')'); return []; });
 if (process.env.PZ_DEBUG) console.log('debug gestos:', JSON.stringify(PALG));
 await b.close();
-// depuração: dados por quadro
-if (process.env.PZ_DUMP) fs.writeFileSync(process.env.PZ_DUMP, JSON.stringify(r));
+// depuração: dados por quadro (com as palavras: o PZ_DUMP_IN relê sem o Chrome)
+if (process.env.PZ_DUMP) fs.writeFileSync(process.env.PZ_DUMP, JSON.stringify({ ...r, PALQ, PALG }));
+}
 
 // quadro com o personagem medido
 const P = q => q && !q.semS;
@@ -412,9 +480,12 @@ else {
   // BICHO VIRADO (O6) / BICHO DE QUINA (O7): bicho da ação, pelo eixo pelve → cabeça dos ossos
   { const mv = [], mq = []; R.forEach((q, i) => { if (!q || !q.tom || !q.tom.bicho_acao) return; const bi = (q.an || []).find(x => x.u === q.tom.bicho_acao); if (!bi || !bi.cab) return; const ax = sub(bi.cab, bi.pel);
       mq.push([`${Tq(q)}|${bi.key}`, i, ang3(ax, q.cam.d)]);
-      if (P(q) && /pet|feed|hand|carinho|aliment/i.test(String(q.tom.acao || ''))) { const mao = q.mao || q.c[2]; mv.push([`${Tq(q)}|${bi.key}`, i, ang2(xz(ax), xz(sub(mao, bi.pel)))]); } });
+      // O6 (22/12): o alvo da ficha (cocho, úbere, objeto; o próprio bicho fica fora) em qualquer ação com o bicho; sem ele, a mão no carinho/comida
+      const al = q.alvo && !q.alvoBicho && Math.hypot(q.alvo[0] - bi.pel[0], q.alvo[2] - bi.pel[2]) >= .1 ? q.alvo : null;
+      if (al) mv.push([`${Tq(q)}|${bi.key}|alvo`, i, ang2(xz(ax), xz(sub(al, bi.pel)))]);
+      else if (P(q) && /pet|feed|hand|carinho|aliment/i.test(String(q.tom.acao || ''))) { const mao = q.mao || q.c[2]; mv.push([`${Tq(q)}|${bi.key}|mão`, i, ang2(xz(ax), xz(sub(mao, bi.pel)))]); } });
     runs(mq).forEach((a, key) => a.forEach(x => { const [T, k] = key.split('|'), m = med(x.v); if (m < 50 || m > 130) add(R[x.i0].t, R[x.i1].t, `BICHO DE QUINA: T${T} ${k} pelve → cabeça a ${Math.round(m)}° da direção da câmera (50°–130°: de lado)`, +T); }));
-    runs(mv).forEach((a, key) => a.forEach(x => { const [T, k] = key.split('|'), v = x.v.filter(y => y != null), m = med(v); if (v.length && m > 30) add(R[x.i0].t, R[x.i1].t, `BICHO VIRADO: T${T} ${k} pelve → cabeça a ${Math.round(m)}° da mão (máx 30°)`, +T); })); }
+    runs(mv).forEach((a, key) => a.forEach(x => { const [T, k, de] = key.split('|'), v = x.v.filter(y => y != null), m = med(v); if (v.length && m > 30) add(R[x.i0].t, R[x.i1].t, `BICHO VIRADO: T${T} ${k} pelve → cabeça a ${Math.round(m)}° ${de === 'alvo' ? 'do alvo da ficha' : 'da mão'} (máx 30°)`, +T); })); }
   // ITEM VIRADO NA MÃO (P5)
   { const mk = []; R.forEach((q, i) => { if (!q || !q.tom || !q.vira) return; for (const s of ['R', 'L']) { const v = q.vira[s]; if (!v) continue; const it = q.tom.maos[s].item;
       if (v[0] > 10) mk.push([`${Tq(q)}|${s}|${it}|girado`, i, v[0]]); if (v[1] > 1.1) mk.push([`${Tq(q)}|${s}|${it}|esticado`, i, v[1]]); } });
@@ -462,7 +533,29 @@ else {
     runs(mk).forEach((a, T) => a.forEach(x => { const hs = x.v.map(v => v[1]).filter(h => typeof h === 'number'), hr = hs.length ? `${Math.min(...hs)}–${Math.max(...hs)} h` : 'hora ?';
       add(R[x.i0].t, R[x.i1].t, `SOMBRA FORA DA HORA: T${T} (${hr}) luz do sol a ${f1(Math.max(...x.v.map(v => v[0])))}° da direção da hora (máx 5°)`, +T); })); }
 }
-INFO.push('INFO: PROJÉTIL FORA DA PONTA (P21) não medido: o kit ainda não publica projétil nem ponta medida (pedir em projeto/tomada.js)');
+// PROJÉTIL FORA DA PONTA (P21, 22/12): objeto solto pequeno que voa (≥ 3 cm/quadro por ≥ 4 quadros, ≥ 30 cm no chão, afastando-se do personagem,
+// saindo a ≤ 1,5 m de uma mão): no 1º quadro do voo, o trecho que ele percorreu nesse quadro (a 1ª posição recuada de um passo do voo) passa a
+// ≤ 5 cm (superfície: centro − meio maior lado) da mão, da ponta ou do centro de um item da mão, no quadro do voo ou no anterior
+{ const pv = new Map(); R.forEach((q, i) => { const u = R[i - 1]; if (!q || !u || !q.pj || !u.pj || corteEm.has(i) || Tde(q.k) !== Tde(u.k) || bnd.includes(q.k)) return;
+    for (const [id, a] of Object.entries(q.pj)) { const b = u.pj[id]; if (!b) continue; if (Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) >= .03) (pv.get(id) || pv.set(id, []).get(id)).push([id, i, 1]); } });
+  const segD = (p, a, b) => { const ab = sub(b, a), t = Math.max(0, Math.min(1, dot(sub(p, a), ab) / Math.max(1e-9, dot(ab, ab)))); return Math.hypot(...sub(p, a.map((v, j) => v + ab[j] * t))); };
+  let voos = 0;
+  pv.forEach(L => runs(L).forEach((a, id) => a.forEach(x => { if (x.n < 4) return; const q0 = R[x.i0], q1 = R[x.i0 + 1], qn = R[x.i1], P0 = q0.pj[id], P1 = q1 && q1.pj && q1.pj[id], Pn = qn.pj[id];
+    if (!P1 || !P(q0) || Math.hypot(Pn[0] - P0[0], Pn[2] - P0[2]) < .3) return;
+    if (P(qn) && Math.hypot(Pn[0] - qn.p[0], Pn[2] - qn.p[2]) < Math.hypot(P0[0] - q0.p[0], P0[2] - q0.p[2]) + .2) return;
+    // início do voo: o trecho final longe (> 0,3 m) de toda ponta começa no quadro e; o voo sai do quadro mais perto de uma ponta nos 5 antes dele
+    // (pendurado na ponta e balançando com ela ainda não é voo; no 1º quadro do voo a ponta ainda acompanha)
+    const dp = i => { const q = R[i], o = q && q.pj && q.pj[id]; return o && q.pontas && q.pontas.length ? Math.min(...q.pontas.map(pt => d(o, pt) / 100)) : null; };
+    if (!(dp(x.i1) > .3)) return; let e = x.i1; while (e - 1 >= x.i0 - 1 && dp(e - 1) > .3) e--;
+    let j = e; for (let i = Math.max(x.i0 - 1, e - 5); i < e; i++) if (dp(i) != null && dp(i) < dp(j)) j = i;
+    const dj = dp(j), Pj = R[j].pj[id], Pk = R[j + 1] && R[j + 1].pj && R[j + 1].pj[id]; if (!Pk || !P(R[j])) return;
+    if (Math.min(d(Pj, R[j].c[1]), d(Pj, R[j].c[2])) / 100 > 1.5) return;
+    // 1ª posição recuada de um passo do voo (soltou entre o quadro anterior e este) × pontas do quadro e do anterior
+    voos++; const A = Pj.slice(0, 3).map((v, k) => 2 * v - Pk[k]), B = Pj.slice(0, 3), ps = [...(R[j].pontas || []), ...((R[j - 1] && R[j - 1].pontas) || [])];
+    const dm = Math.max(0, Math.min(...ps.map(pt => segD(pt, A, B))) - Pj[3]);
+    if (process.env.PZ_DEBUG) console.log(`debug projétil ${Pj[4] || id.slice(0, 8)} T${Tde(R[j].k)} ${R[j].t}s: voo de ${x.i1 - j} quadros, ${f2(dm)} m da ponta (centro a ${f2(dj)} m)`);
+    if (dm > .05) add(R[j].t, qn.t, `PROJÉTIL FORA DA PONTA: T${Tde(R[j].k)} ${Pj[4] || 'objeto'} sai a ${Math.round(dm * 100)} cm da mão ou da ponta do item da mão no 1º quadro do voo (máx 5 cm)`, Tde(R[j].k)); })));
+  INFO.push(`INFO: PROJÉTIL FORA DA PONTA (P21): ${voos} voo(s) medido(s) pela ponta (mão, ponta e centro do item da mão); o quadro de soltar do clipe não é medido (o kit não publica)`); }
 
 // ---------------------------------------------------------------- personagem sem o kit (S.clip, ossos e caixas)
 // PASSAGEM SEM CLIPE (P9): pelve muda > 30 cm de altura em < 10 quadros numa mistura sem clipe de passagem
@@ -495,7 +588,7 @@ for (const bk of bnd) { const i = idx(bk); if (i < 2) continue; const u = R[i - 
 { const mk = []; R.forEach((q, i) => { if (!P(q)) return; (q.atrav || []).forEach(n => mk.push([`${Tde(q.k)}|${n}`, i, 1]));
     (q.zs || []).forEach(z => { if (Math.hypot(z.pel[0] - q.p[0], z.pel[2] - q.p[2]) < .3 && Math.abs(z.pel[1] - q.p[1]) < .5) mk.push([`${Tde(q.k)}|zumbi`, i, 1]); }); });
   runs(mk).forEach((a, key) => a.forEach(x => { const [T, n] = key.split('|');
-    add(R[x.i0].t, R[x.i1].t, `PERSONAGEM ATRAVESSANDO OBJETO: T${T} corpo dentro de ${n === 'zumbi' ? 'um zumbi (pelves a < 30 cm)' : n} (> 3 cm)`, +T); })); }
+    add(R[x.i0].t, R[x.i1].t, `PERSONAGEM ATRAVESSANDO OBJETO: T${T} corpo dentro de ${n === 'zumbi' ? 'um zumbi (pelves a < 30 cm) (> 3 cm)' : /^outro personagem/.test(n) ? n : n + ' (> 3 cm)'}`, +T); })); }
 // GIRO SEM PASSO (P18): 2+ giros em sentidos opostos em 2 s sem andar; clipe Look em pé
 { const yaw = q => Math.atan2(q.raiz[0], q.raiz[2]) * 180 / Math.PI, ev = [];
   for (const pl of planos) { const Q = []; for (let i = pl.i0; i <= pl.i1; i++) if (P(R[i]) && R[i].raiz) Q.push(i); let ac = null;
@@ -573,9 +666,15 @@ const MP_ITEM = .24;
 for (const bk of bnd) { const i = idx(bk); if (i < 1) continue; const u = R[i - 1], v = R[i]; if (!u || !v || !u.objs || !v.objs) continue; const Ti = Tde(v.k), e = r.falas.includes(bk) ? ent(Ti) : '';
   // corte com descrição = motivo
   const cont = /mistura|continu|\.fim\b/i.test(e) && !/^\s*corte/i.test(e), motivo = !cont && e.replace(/^\s*corte\s*/i, '').replace(/[()\s.]/g, '').length > 0; if (motivo) continue;
+  // fonte que acende/apaga ou passagem de hora declarada na ficha: a luz própria pode mudar no corte (FONTE MUDOU DE ESTADO, N7, confere a ficha)
+  const tf = TOM && TOM[Ti], luzMuda = !!(tf && (tf.passagem || (tf.fontes || []).some(f => f && (f.acende || f.apaga))));
   const ms = []; for (const [uid, a] of Object.entries(u.objs)) { const c = v.objs[uid]; if (!a[3]) continue;
     if (!c) { if (cont) ms.push(`${a[4] || uid.slice(0, 8)} sumiu`); continue; } if (!c[3] && !cont) continue; const dd = Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]) * 100;
-    if (dd > 5) ms.push(`${a[4] || uid.slice(0, 8)} andou ${Math.round(dd)} cm`); }
+    if (dd > 5) ms.push(`${a[4] || uid.slice(0, 8)} andou ${Math.round(dd)} cm`);
+    // estado (22/12): luz própria, peças à vista, desenho (porta), userData.estado; giro > 20° (de pé × tombado, porta aberta × fechada)
+    if (a[5] != null && c[5] != null && a[5] !== c[5]) { const ea = a[5].split('|'), ec = c[5].split('|'), dif = ea.map((x, j) => x !== ec[j] && !(j === 0 && luzMuda) ? `${x || '-'} → ${ec[j] || '-'}` : null).filter(Boolean);
+      if (dif.length) ms.push(`${a[4] || uid.slice(0, 8)} ${dif.join(', ')}`); }
+    if (a[6] && c[6]) { const g = 2 * Math.acos(Math.min(1, Math.abs(a[6].reduce((s, v, j) => s + v * c[6][j], 0)))) * 180 / Math.PI; if (g > 20) ms.push(`${a[4] || uid.slice(0, 8)} girou ${Math.round(g)}°`); } }
   if (ms.length) add(u.t, v.t, `ESTADO MUDOU NO CORTE: T${Tde(u.k)}→T${Ti} ${ms.slice(0, 4).join(', ')}${ms.length > 4 ? ` e mais ${ms.length - 4}` : ''} (entra_de "${e}"; mesmo objeto no mesmo lugar ± 5 cm, salvo motivo na ficha)`, Ti); }
 
 // ---------------------------------------------------------------- câmera
@@ -589,7 +688,7 @@ else {
       add(R[x.i0].t, R[x.i1].t, `CÂMERA FORA DO JOGO: elevação ${el.replace('.', ',')}°, azimute ${az.replace('.', ',')}° (jogo: 30,0° ± 0,05° e 45° fixo, Core.DoPushIsoStuff; DIR do engine.js)`, Tcam(x.i0)); })); }
   // ZOOM ALÉM DO JOGO (V2)
   { const mk = []; R.forEach((q, i) => { if (q.sprite) mk.push([`${Tcam(i)}`, i, q.cam.vh / .86]); });
-    runs(mk).forEach((a, T) => a.forEach(x => add(R[x.i0].t, R[x.i1].t, `ZOOM ALÉM DO JOGO: T${T} h ${f2(Math.min(...x.v))} com sprite no quadro (${Math.round(1920 / (Math.min(...x.v) * .86))} px por unidade; mín h 6,2 = 362 px, zoom máximo do jogo)`, +T))); }
+    runs(mk).forEach((a, T) => a.forEach(x => add(R[x.i0].t, R[x.i1].t, `ZOOM ALÉM DO JOGO: T${T} h ${f2(Math.min(...x.v))} com sprite no quadro (${Math.round(1920 / (Math.min(...x.v) * .86))} px por unidade; mín h 5,0 = 447 px, zoom máximo do jogo na escala do jogo)`, +T))); }
 }
 // TRANCO DE CÂMERA / PAN RÁPIDO (C8): dentro do plano (corte fora)
 { const tr = [], pn = [], ac = [], sp = R.map((q, i) => CD[i] && !corteEm.has(i) ? CD[i].sh * 30 : null);
