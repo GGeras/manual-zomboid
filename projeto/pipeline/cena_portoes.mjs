@@ -60,7 +60,7 @@ const MAN = lerJ(`ep${ep}.ep.json`) || {};
 let TOM = lerJ(`ep${ep}.tomadas.json`); if (TOM && !Array.isArray(TOM)) TOM = TOM.tomadas || null;
 const T0 = Date.now();
 const browser = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}),
-  args: process.env.PZ_GPU ? ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] : ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  args: process.env.PZ_GPU ? ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--force_high_performance_gpu', '--enable-gpu-rasterization'] : ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 const ERRP = []; page.on('pageerror', e => ERRP.push(String(e).slice(0, 200)));
 if (process.env.PZ_TESTE_INIT) await page.addInitScript({ path: path.resolve(process.env.PZ_TESTE_INIT) });

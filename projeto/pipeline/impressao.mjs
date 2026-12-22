@@ -8,7 +8,7 @@ const [html, saida] = process.argv.slice(2), a = process.argv.indexOf('--fps'), 
 // já calculada com os mesmos arquivos? (a revisão grava a dela em out/Video NN/impressao.json; aqui fica uma por página e fps)
 const guarda = path.join('out', '.impressoes', `${path.basename(html, '.html')}-${fps}.json`); fs.mkdirSync(path.dirname(guarda), { recursive: true });
 try { const g = JSON.parse(fs.readFileSync(guarda, 'utf8')); if (g.fonte === FT) { fs.copyFileSync(guarda, saida); console.log(`impressão: ${g.quadros.length} quadros a ${fps} fps (guardada: nenhum arquivo mudou)`); process.exit(0); } } catch { }
-const b = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: ['--allow-file-access-from-files', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--force_high_performance_gpu'] });
 try { const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   await p.goto(pathToFileURL(path.resolve(html)).href); await p.waitForFunction(() => typeof window.__seek === 'function', null, { timeout: 90000 }); await p.evaluate(async () => { await document.fonts.ready; if (window.__ready) await window.__ready; });
   const dur = await p.evaluate(() => window.__duration || window.__DUR), n = Math.round(dur * fps), q = [];

@@ -6,7 +6,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL }
 
 const [id, out] = process.argv.slice(2);
 const MAX = 6000;   // largura máx. do mapa final (px)
-const b = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: process.env.PZ_GPU ? ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] : ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: process.env.PZ_GPU ? ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--force_high_performance_gpu', '--enable-gpu-rasterization'] : ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage({ viewport: { width: 540, height: 960 } }); const errs = []; p.on('pageerror', e => errs.push(String(e)));
 await p.goto(pathToFileURL(path.resolve('catalogo.html')).href + '?id=' + encodeURIComponent(id) + '&mapa=1');
 try { await p.waitForFunction(() => window.__done === true, null, { timeout: 120000 }); } catch { errs.push('timeout'); }

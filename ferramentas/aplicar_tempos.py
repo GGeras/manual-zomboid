@@ -15,6 +15,10 @@ if re.search(r'\bPAL: \[.*\],', s):
     frases = json.load(open(os.path.join(proj, 'audio', f'ns{n}.json'), encoding='utf-8'))
     T = json.loads(m.group(1)); RESPIRO = .25
     novo = [T[0]] + [round(t - RESPIRO, 2) for t in T[1:]]
+    # voz reaproveitada (mesmo áudio) e tempos iguais: o PAL do cfg fica, porque pode ter palavra acertada à mão (22/12, EP61: a prévia desfazia o acerto)
+    vT = re.search(r'\bT:\s*(\[[^\]]*\]),\s*END:\s*([0-9.]+)', s); vP = json.loads(re.search(r'\bPAL: (\[.*\]),', s).group(1))
+    if 'reaproveitada' in saida and vT and json.loads(vT.group(1)) == novo and float(vT.group(2)) == float(m.group(2)) and [len(x) for x in vP] == [len(f.split()) for f in frases]:
+        print('voz e tempos iguais: PAL do cfg mantido', cfg, '->', novo, 'END', m.group(2)); sys.exit(0)
     # mede cada fala só dentro do seu trecho (o alinhamento do áudio inteiro podia cair na fala vizinha: EP52, até 1,5 s)
     import subprocess, tempfile
     END = float(m.group(2)); PAL = []
