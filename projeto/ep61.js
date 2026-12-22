@@ -38,7 +38,7 @@ const novo = (uid, item, x, z, o = {}) => CENA.objetos.push({ uid, item, categor
     novo('rc' + n++, 'vegetacao.d_streetcracks_1_' + t, x, z); } }
 const X0 = 500, Z0 = 500, MAPA = await montarSandbox(CENA, catalogo, { x: X0, z: Z0 });
 const W = (i, j, y = 0) => new THREE.Vector3(X0 + .5 + i, y, Z0 + .5 + j);
-const porUid = uid => MAPA.C.G.children.find(o => o.userData.uid === uid);
+const porUid = uid => MAPA.C.G.children.find(o => o.userData.uid === uid); porUid('l215').position.z -= 1.2; /* cone fora do recuo da T5 */
 umaLuz(MAPA.C.G); sombras(MAPA.C.G); sombras(S.g);
 mundoDoJogo(MAPA.C.G, CENA.objetos, catalogo);
 window.__TILES.push((async () => { for (const c of ['ToolWeapon', 'Bag', 'Roupa']) await PZ.addModelos((await import('./assets/pz/itens/' + c + '.js')).default); // gente do lugar: quem ficou no engavetamento e na barreira, cada um com o traje do jogo (nenhum repetido); roupa suja, furada e com sangue
@@ -90,7 +90,7 @@ const A = horda({ tomadas: [0, 1, 2, 3, 4], p0: W(22.6, 14.7), rumo: LESTE - .28
   extras: [({ q }) => [q(4, 'fôlego') - 4, 's_idle_heavybreathing_bat', { mis: 10, loop: true, vel: .6 }]] });
 // B: barreira policial, T5–T8; o golpe da T8 cai em "Acertar"
 const B = horda({ tomadas: [5, 6, 7, 8], p0: W(38.7, 14.5), rumo: LESTE - .28, pista: LESTE, leque: .03, zumbis: fila(15, 16, 17, 18, 19, 20, 21, 22, 1, 2, 3, 4, 5, 6, 7, 8), sangue, sons, morto: morto('B'),
-  golpes: ({ q, fim }) => { const L = ritmo(20, fim + 180, [q(5, 'notícia'), q(6, 'não é'), q(7, 'trinta'), q(8, 'Acertar') + 4], 60), T = ['mata', 'empurra', 'chao', 'mata', 'bate', 'mata', 'mata', 'volta']; let i = 0; return L.map(t => [t, t > fim - 150 ? 'mata' : T[i++ % T.length]]); } });
+  golpes: ({ q, fim }) => { const L = ritmo(20, fim + 180, [q(5, 'notícia'), q(6, 'não é'), q(7, 'trinta'), q(8, 'Acertar') + 4], 60), T = ['mata', 'bate', 'mata', 'volta', 'bate', 'mata', 'mata', 'volta'], ch = L.findIndex(t => t > q(8, 'Acertar') + 30); let i = 0; return L.map((t, k) => [t, k === ch ? 'empurra' : k === ch + 1 ? 'chao' : t > fim - 150 ? 'mata' : T[i++ % T.length]]); /* golpe no chão na T8, à vista */ } });
 // C: T10, de volta ao engavetamento: a bolsa no chão, o machado na mão e a horda que vinha atrás dele chegando
 const C = horda({ tomadas: [10], p0: W(21.2, 17), rumo: ESQ, zumbis: fila(15, 16, 17, 18, 19, 20, 21, 22), vr: .02, sangue, sons, morto: morto('C'),
   golpes: ({ q, fim }) => ritmo(q(10, 'lute') - 58, fim + 120, [q(10, 'lute')], 54).map(t => [t, 'mata']) });
