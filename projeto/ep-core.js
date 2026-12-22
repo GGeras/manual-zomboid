@@ -222,7 +222,9 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   const ajustaFicha = () => document.querySelectorAll('[data-tela="ficha"]').forEach(f => { f.querySelectorAll('[data-opc]').forEach(o => { o.style.display = ''; });
     for (const n of ['1', '2']) if (f.offsetHeight > 400) f.querySelectorAll(`[data-opc="${n}"]`).forEach(o => { o.style.display = 'none'; });
     if (f.offsetHeight > 400) console.warn(`TELA: ficha/receita ${f.id} com ${f.offsetHeight} px de altura (zona 400): cortar ingrediente ou requisito`); });
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { ajusta(); ajustaFicha(); });
+  // bloco com linha didática (lados, muda, conta, lista) cabe na faixa y 1285–1545
+  const altoDid = () => document.querySelectorAll('[data-did]').forEach(b => { if (b.offsetHeight > 262) console.warn(`TELA: modal ${b.id} com ${b.offsetHeight} px de altura (faixa y 1285–1545): encurtar lab/val da linha didática`); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { ajusta(); ajustaFicha(); altoDid(); });
   { const s0 = window.__seek; let ok = 0; if (s0) window.__seek = t => { if (!ok) { ok = 1; ajusta(); ajustaFicha(); } return s0(t); }; }   // de novo no 1º quadro: modais criados depois das fontes (ficha do EP57) também cabem
   // cartão: { n: id do item ('Base.X') ou ícone ('Item_X'), lab, val (número ou texto; ou Q.SIM/Q.NAO), cor, lcor, borda, img, at, de/ate/fmt/fr (contador) }
   const card = (k, c, left, top, w) => { const vid = nid('mv'), txt = typeof c.val === 'string' && !/^[\d.,–]+( DIAS?| H| XP)?$/.test(c.val);
@@ -257,8 +259,45 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
   //     largura na linha (borda colorida = a célula que importa); sinal { s: '→', at } 56 px no vão
   //   { barra: [[valor, cor, texto], ...], rot, n, at } rótulo (ícone 36 opcional) à esquerda + barra de 500 px; comparar = mesmo total
   //   { frase: html, cor, at } uma linha de conclusão, Inter 34
+  // LINHAS DIDÁTICAS (22/12, regras-de-cena D17, T19, T20: o exemplo da fala à vista na palavra). Uma por bloco (a altura da faixa não dá duas):
+  //   { lados: [{ certo: false, n, lab, val, at }, { certo: true, n, lab, val, at }] } certo × errado: dois cartões iguais, faixa "✕ ERRADO" vermelha e
+  //     "✓ CERTO" verde, cada lado na sua palavra (faixa: 'SEM ISCA' troca o texto da faixa)
+  //   { muda: [{ n, lab, val, at }, { n, lab, val, at, cor }] } antes × depois: faixas "ANTES" e "DEPOIS"; a seta entra com o 2º cartão e o 1º apaga
+  //     para 55% nessa hora (o olho fica no resultado)
+  //   { conta: [{ n, lab, de, ate, un, cor, at }] } número grande que anda de "de" (0 ou o valor já dito) até "ate" (o número da voz) em meio
+  //     segundo a partir da palavra e pulsa ao chegar; 1 ou 2 por linha; caixa do tamanho do número final (não reflui)
+  //   { lista: [{ n, txt, ok, at }] } recapitulação: 2 ou 3 linhas, cada uma na sua palavra, com ✓ (ok: false = ✕)
   // Padding 12/22/14, cantos 12 (quadro) e 10 (célula); nenhum texto abaixo de 28 px. Tudo entra na palavra: o quadro e o cabeçalho em h.at, cada célula/barra/frase no seu at
   // (snapSettle 9 quadros). Devolve o id do quadro (Q.esconde tira tudo junto).
+  // peça do corpo do bloco: entra com a mesma mola das células; depois(a) = o que anda junto (contador, apagar o "antes")
+  const peca = (pid, k, at, grupo, depois) => ({ id: pid, k, at, grupo, tipo: 'item', fn: a => { M.enter('#' + pid, { at: a, frames: 9, ease: 'snapSettle', from: { y: 20, scale: 1.1 } }); if (depois) depois(a); } });
+  const par = (k, L, grupo, h, ent) => { const cs = L.lados || L.muda, muda = !!L.muda, w = muda ? 347 : 369, dentro = cs.map(() => nid('mw'));
+    if (cs.length !== 2) throw new Error(`Q.bloco ${muda ? 'muda' : 'lados'}: precisa de 2 lados, veio ${cs.length}`);
+    let html = '<div style="display:flex;justify-content:center;align-items:stretch">', seta = null;
+    cs.forEach((c, i) => { const cid = nid('mkc'), certo = c.certo ?? i === 1, cor = c.cor || (muda ? (i ? A : B) : certo ? V : R), faixa = c.faixa || (muda ? (i ? 'DEPOIS' : 'ANTES') : certo ? 'CERTO' : 'ERRADO');
+      const marca = muda ? '' : `<div style="flex:none;width:30px">${MARCA(certo ? 'M8 24L19 35L38 11' : 'M11 11L35 35M35 11L11 35', '#0d0b0b').replace(/width="38" height="38"/, 'width="30" height="30"')}</div>`;
+      if (i && muda) { const sid = nid('mks'); html += `<div id="${sid}" style="flex:none;align-self:center;width:56px;text-align:center;font:900 48px/1 Inter,sans-serif;color:${cor};text-shadow:0 4px 14px #000">→</div>`;
+        seta = { id: sid, k, at: c.at ?? h.at, grupo, tipo: 'sinal', fn: a => M.enter('#' + sid, { at: a, frames: 8, ease: 'crashIn', from: { scale: 1.15 } }) }; ent.push(seta); }
+      else if (i) html += '<div style="flex:none;width:12px"></div>';
+      html += `<div id="${cid}" style="flex:none;box-sizing:border-box;width:${w}px;border:2px solid ${cor};border-radius:10px;background:rgba(239,229,207,.05);overflow:hidden"><div id="${dentro[i]}">` +
+        `<div style="display:flex;align-items:center;justify-content:center;gap:10px;height:38px;padding:0 8px;background:${cor};color:#0d0b0b;font:900 28px/1 Inter,sans-serif">${marca}<div style="min-width:0">${cabe(faixa)}</div></div>` +
+        `<div style="display:flex;align-items:center;gap:12px;min-height:92px;padding:8px 10px">${c.n ? `<div style="flex:none">${img(c.n, 64)}</div>` : ''}<div style="flex:1;min-width:0;text-align:${c.n ? 'left' : 'center'}">` +
+        (c.lab ? `<div style="font:800 28px/1 var(--mono);color:${c.lcor || B}">${cabe(c.lab)}</div>` : '') +
+        (c.val != null ? `<div style="margin-top:${c.lab ? 6 : 0}px;font:900 36px/1 Inter,sans-serif;color:${cor}">${cabe(c.val)}</div>` : '') + '</div></div></div></div>';
+      const e = peca(cid, k, c.at ?? h.at, grupo, i && muda ? a => M.kf('#' + dentro[0], 'opacity', [[a, 1], [a + 9, .55, 'softLand']]) : null);
+      ent.push(e); if (seta && i) seta.dir = e; });
+    return html + '</div>'; };
+  const contador = (k, L, grupo, h, ent) => { const cs = L.conta, w = Math.floor((750 - 12 * (cs.length - 1)) / cs.length), fs = cs.length > 1 ? 56 : 76;
+    return '<div style="display:flex;justify-content:center;gap:12px">' + cs.map(c => { const cid = nid('mkc'), vid = nid('mv'), cor = c.cor || B, dec = (String(c.ate).split('.')[1] || '').length, fmt = c.fmt || (v => v.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec })), fr = c.fr || 15;
+      const larg = Math.max(String(fmt(c.ate)).length, String(fmt(c.de || 0)).length);
+      ent.push(peca(cid, k, c.at ?? h.at, grupo, a => { conta('#' + vid, a, c.de || 0, c.ate, fmt, fr); M.kf('#' + vid, 'scale', [[a + fr, 1], [a + fr + 4, 1.12, 'softLand'], [a + fr + 11, 1, 'softLand']]); }));
+      return `<div id="${cid}" style="flex:none;box-sizing:border-box;width:${w}px;min-height:112px;display:flex;align-items:center;justify-content:center;gap:16px;padding:10px 14px;border:2px solid ${cor};border-radius:10px;background:rgba(239,229,207,.05)">` +
+        `${c.n ? `<div style="flex:none">${img(c.n, 64)}</div>` : ''}${c.lab ? `<div style="flex:0 1 auto;min-width:0;text-align:left;white-space:normal;font:800 28px/1.1 var(--mono);color:${c.lcor || B}">${c.lab}</div>` : ''}` +
+        `<div style="flex:none;display:flex;align-items:baseline;gap:10px;font:900 ${fs}px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:${cor}"><span id="${vid}" style="display:inline-block;min-width:${(larg * .62).toFixed(2)}em;text-align:right">${fmt(c.de || 0)}</span>${c.un ? `<span style="font-size:36px">${c.un}</span>` : ''}</div></div>`; }).join('') + '</div>'; };
+  const lista = (k, L, grupo, h, ent) => { if (L.lista.length > 3) throw new Error(`Q.bloco lista: no máximo 3 linhas, veio ${L.lista.length}`);
+    return L.lista.map((c, i) => { const fid = nid('mkf'); ent.push(peca(fid, k, c.at ?? h.at, grupo));
+      return `<div id="${fid}" style="display:flex;align-items:center;gap:14px;height:46px${i ? ';margin-top:8px' : ''}">${c.n ? `<div style="flex:none">${img(c.n, 44)}</div>` : ''}` +
+        `<div style="flex:1;min-width:0;text-align:left;font:900 32px/1 Inter,sans-serif;color:${c.cor || B}">${cabe(c.txt)}</div><div style="flex:none;width:38px">${c.ok === false ? MARCA('M11 11L35 35M35 11L11 35', R) : MARCA('M8 24L19 35L38 11', V)}</div></div>`; }).join(''); };
   const bloco = (k, h, linhas, top = TOPO - 10) => { const id = nid('mk'), cor = h.cor || B, IN = 750, ent = [];
     let html = `<div style="display:flex;align-items:center;gap:14px;height:42px">${h.n ? `<div style="flex:none">${img(h.n, 40)}</div>` : ''}` +
       `<div style="flex:1;min-width:0;text-align:left;font:800 28px/1 var(--mono);letter-spacing:2px;color:${B}">${cabe(h.titulo)}</div>` +
@@ -273,6 +312,9 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
           L.barra.forEach((_, i) => M.kf(`#${rid}s${i}`, 'scaleX', [[a + 4 + i * 8, 0], [a + 16 + i * 8, 1, 'softLand']])); } }); return; }
       if (L.frase != null) { const fid = nid('mkf'); html += `<div id="${fid}" style="font:900 34px/1.1 Inter,sans-serif;color:${L.cor || B}">${cabe(L.frase)}</div>`;
         ent.push({ id: fid, k, at: L.at ?? h.at, grupo: id, tipo: 'item', fn: a => M.enter('#' + fid, { at: a, frames: 9, ease: 'snapSettle', from: { y: 20, scale: 1.1 } }) }); return; }
+      if (L.lados || L.muda) { html += par(k, L, id, h, ent); return; }
+      if (L.conta) { html += contador(k, L, id, h, ent); return; }
+      if (L.lista) { html += lista(k, L, id, h, ent); return; }
       const cs = L.cel, nc = cs.filter(c => !c.s).length, vs = cs.filter(c => c.s).length; let cola = 0, a = null;
       cs.forEach(c => { if (!c.s && a === 'c') cola++; a = c.s ? 's' : 'c'; });
       const w = Math.min(L.max || 250, Math.floor((IN - vs * 56 - cola * 12) / nc)); a = null; let pend = null; html += '<div style="display:flex;justify-content:center;align-items:center">';
@@ -287,7 +329,7 @@ Object.defineProperty(H, 'modal', { configurable: true, get() {
         ent.push(ce); if (pend) { pend.dir = ce; pend = null; } a = 'c'; });
       html += '</div>'; });
     el('div', null, html, SC[k].sec, QUADRO + `left:140px;top:${top}px;width:800px;padding:12px 22px 14px;border-radius:12px;border-color:${h.cor ? cor + '99' : 'rgba(239,229,207,.45)'}`).id = id;
-    document.getElementById(id).dataset.tela = 'modal';
+    document.getElementById(id).dataset.tela = 'modal'; if (linhas.some(L => L.lados || L.muda || L.conta || L.lista)) document.getElementById(id).dataset.did = '1';
     agenda({ id, k, at: h.at, grupo: id, tipo: 'cab', fn: a => M.enter('#' + id, { at: a, frames: 9, ease: 'snapSettle', from: { y: 30, scale: 1.1 } }) }); ent.forEach(agenda); return id; };
   // número que conta dentro de um texto: Q.num(id) no html + Q.conta('#'+id, at, de, ate)
   const num = (id, cor) => `<b id="${id}"${cor ? ` style="color:${cor}"` : ''}>0</b>`;

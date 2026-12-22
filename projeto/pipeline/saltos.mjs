@@ -57,7 +57,7 @@
 //   CORTE SEM MUDANÇA (G2)      corte com tamanho < 25% diferente, centro < 30% da largura e ângulo < 30°
 //   PLANO CURTO (G3)            plano < 1,5 s, salvo inserto declarado (camera.tipo/texto "inserto")
 //   EIXO CRUZADO (G1)           só vídeo 3D/cinema (window.PLANO ou EP.tipo 3d/curta/cinema): câmera troca de lado da linha personagem ↔ alvo
-// Não medido aqui: o QUADRO de soltar do clipe no PROJÉTIL FORA DA PONTA (P21) — o kit não publica (linha INFO).
+// O QUADRO de soltar do PROJÉTIL FORA DA PONTA (P21) é medido pelo pico de velocidade da mão no clipe de arremesso (22/12).
 // Teste do lado do Node: PZ_DUMP=arquivo grava os quadros; PZ_DUMP_IN=arquivo relê sem abrir o Chrome (dá para editar o arquivo e ver o portão).
 // Exceção só declarada: "aceitos" do epNN.ep.json ([de, até, "começo da mensagem", "motivo"]) -> ACEITO (camera.excecao da tomada não vale aqui: só enquadramento, no inspect).
 // Velocidade: o laço roda com window.__SEMDESENHO = true (o engine pula o desenho; PZ_SEMDESENHO=0 desliga). Teste: PZ_TESTE_INIT=arquivo.js injeta um script antes da página.
@@ -555,8 +555,14 @@ else {
     voos++; const A = Pj.slice(0, 3).map((v, k) => 2 * v - Pk[k]), B = Pj.slice(0, 3), ps = [...(R[j].pontas || []), ...((R[j - 1] && R[j - 1].pontas) || [])];
     const dm = Math.max(0, Math.min(...ps.map(pt => segD(pt, A, B))) - Pj[3]);
     if (process.env.PZ_DEBUG) console.log(`debug projétil ${Pj[4] || id.slice(0, 8)} T${Tde(R[j].k)} ${R[j].t}s: voo de ${x.i1 - j} quadros, ${f2(dm)} m da ponta (centro a ${f2(dj)} m)`);
-    if (dm > .05) add(R[j].t, qn.t, `PROJÉTIL FORA DA PONTA: T${Tde(R[j].k)} ${Pj[4] || 'objeto'} sai a ${Math.round(dm * 100)} cm da mão ou da ponta do item da mão no 1º quadro do voo (máx 5 cm)`, Tde(R[j].k)); })));
-  INFO.push(`INFO: PROJÉTIL FORA DA PONTA (P21): ${voos} voo(s) medido(s) pela ponta (mão, ponta e centro do item da mão); o quadro de soltar do clipe não é medido (o kit não publica)`); }
+    if (dm > .05) add(R[j].t, qn.t, `PROJÉTIL FORA DA PONTA: T${Tde(R[j].k)} ${Pj[4] || 'objeto'} sai a ${Math.round(dm * 100)} cm da mão ou da ponta do item da mão no 1º quadro do voo (máx 5 cm)`, Tde(R[j].k));
+    // quadro de soltar: só em clipe de arremesso (cast, throw), a ± 3 quadros do clipe do pico de velocidade da mão que segura o item.
+    // o jogo não marca evento no Bob_FishingCast (a isca nasce na água por tempo, FishingRod.lua), então vale o gesto medido
+    const cl = R[j].clip; if (!cl || !/cast|throw/i.test(cl[0])) { INFO.push(`INFO: PROJÉTIL FORA DA PONTA: voo aos ${R[j].t.toFixed(1)} s em clipe que não é de arremesso (${cl ? cl[0] : '-'}): quadro de soltar não conferido`); return; }
+    const pico = [1, 2].map(m => { let v = 0, fr = null; for (const dir of [-1, 1]) for (let i = j; R[i] && R[i - 1] && Tde(R[i].k) === Tde(R[j].k) && R[i].clip && R[i].clip[0] === cl[0] && R[i - 1].clip && R[i - 1].clip[0] === cl[0] && R[i].clip[1] >= R[i - 1].clip[1] && Math.abs(i - j) < 90; i += dir) {
+      const s = d(R[i].c[m], R[i - 1].c[m]); if (s > v) { v = s; fr = (R[i].clip[1] + R[i - 1].clip[1]) / 2; } } return { v, fr }; }).sort((a, b) => b.v - a.v)[0];
+    if (pico.fr != null && Math.abs(cl[1] - pico.fr) > 3) add(R[j].t, R[j].t, `PROJÉTIL FORA DA PONTA: T${Tde(R[j].k)} ${Pj[4] || 'objeto'} solto no quadro ${f2(cl[1])} do ${cl[0]}; a mão lança no ${f2(pico.fr)} (máx 3 quadros do clipe)`, Tde(R[j].k)); })));
+  INFO.push(`INFO: PROJÉTIL FORA DA PONTA (P21): ${voos} voo(s) medido(s) pela ponta (mão, ponta e centro do item da mão); quadro de soltar pelo pico de velocidade da mão no clipe`); }
 
 // ---------------------------------------------------------------- personagem sem o kit (S.clip, ossos e caixas)
 // PASSAGEM SEM CLIPE (P9): pelve muda > 30 cm de altura em < 10 quadros numa mistura sem clipe de passagem
@@ -614,6 +620,28 @@ const MP_ITEM = .24;
   runs(mk).forEach((a, key) => a.forEach(x => { if (x.n < 3) return; const [T, o] = key.split('|'), it = /^item/.test(o), tela = / na tela$/.test(o);
     add(R[x.i0].t, R[x.i1].t, tela ? `MÃO NO ROSTO: T${T} ${o.replace(/ na tela$/, '')} a ${Math.round(Math.min(...x.v) * 100)} cm do centro da cabeça NA TELA (plano da câmera; mín ${it ? Math.round(MP_ITEM * 100) : 20} cm: na tela a ${it ? 'ponta do item' : 'mão'} encosta no rosto${it ? '' : '; aceno ao lado e acima da cabeça'})`
       : `MÃO NO ROSTO: T${T} ${o} a ${Math.round(Math.min(...x.v) * 100)} cm do centro da cabeça (mín ${it ? 18 : 20} cm ≈ 8 cm da pele; fora de comer, beber e ler)`, +T); })); }
+// FLUIDEZ (P8, P28, 22/12), medida no MUNDO (o SALTO acima mede em volta da pelve e deixava passar pulo do corpo inteiro):
+//   TRANCO           aceleração num quadro: pelve > 3,5, mão ou pé > 6 cm/quadro² (só episódio do kit, fora de corte)
+//   PÉ ESCORREGANDO  corpo parado (pelve < 0,4 cm/quadro na média de 7) e o pé, no chão nos dois quadros, anda > 3 cm num quadro
+if (comTom.length) { const cxz = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]) * 100, ok = i => R[i] && P(R[i]) && R[i].tom && R[i].c && R[i].pes, seg = (i, j) => { for (let x = i + 1; x <= j; x++) if (!ok(x) || corteEm.has(x) || Tq(R[x]) !== Tq(R[x - 1])) return false; return ok(i); };
+  const pior = new Map(), nota = (tp, nm, lim, v, q) => { if (v <= lim) return; const k = `${tp}|${nm}|${Tq(q)}`, o = pior.get(k); if (!o) pior.set(k, { tp, nm, lim, v, q, n: 1 }); else { o.n++; if (v > o.v) { o.v = v; o.q = q; } } };
+  const pts = q => [['pelve', q.p, 3.5], ['mão E', q.c[1], 6], ['mão D', q.c[2], 6], ['pé E', q.pes[0], 6], ['pé D', q.pes[1], 6]];
+  for (let i = 1; i < R.length - 1; i++) { if (!seg(i - 1, i + 1)) continue; const A = pts(R[i - 1]), B = pts(R[i]), C = pts(R[i + 1]); B.forEach(([nm, b, lim], j) => nota('TRANCO', nm, lim, Math.hypot(...b.map((v, x) => A[j][1][x] - 2 * v + C[j][1][x])) * 100, R[i])); }
+  const chao = Math.min(...R.filter((q, i) => ok(i)).flatMap(q => q.pes.map(p => p[1])));
+  for (let i = 3; i < R.length - 3; i++) { if (!seg(i - 3, i + 3) || cxz(R[i + 3].p, R[i - 3].p) / 6 >= .4) continue; ['pé E', 'pé D'].forEach((nm, j) => { const b = R[i].pes[j], a = R[i - 1].pes[j]; if (Math.max(a[1], b[1]) < chao + .02) nota('PÉ ESCORREGANDO', nm, 3, cxz(a, b), R[i]); }); }
+  pior.forEach(o => add(o.q.t, o.q.t, `${o.tp}: ${o.nm} a ${f2(o.v)} cm/quadro${o.tp === 'TRANCO' ? '²' : ''} na T${Tq(o.q)} (máx ${f2(o.lim)}; ${o.n} quadro(s))`, Tq(o.q))); }
+// ROSTO (P27, 22/12): expressão facial do kit (expressoes.js), publicada em __tomada.rosto = { nome, k } (k = 0 neutro a 1 inteira)
+//   ROSTO PARADO            EP ≥ 61 com o personagem de frente em cena e nenhuma expressão no vídeo inteiro
+//   EXPRESSÃO CURTA         expressão que chega a 0,5 e fica < 20 quadros acima de 0,9 (não se lê), ou entra de um quadro para o outro (> 0,35)
+//   EXPRESSÃO DESCONHECIDA  nome fora de expressoes.js (na ficha ou no episódio)
+{ const nomes = new Set([...fs.readFileSync('expressoes.js', 'utf8').matchAll(/^  (\w+): \{ nome: '/gm)].map(m => m[1])), F = R.map((q, i) => [q, i]).filter(([q]) => P(q) && q.tom && q.tom.rosto && q.tom.rosto.nome);
+  const vis = R.filter(q => P(q) && q.tom).length; if (+ep >= 61 && vis > 300 && !F.some(([q]) => q.tom.rosto.k > .9 && q.tom.rosto.nome !== 'neutro')) add(R[0].t, R[R.length - 1].t, 'ROSTO PARADO: nenhuma expressão facial no vídeo (palavra de reação na fala ou "expressao" na ficha; expressoes.js)');
+  const ruim = new Set(); F.forEach(([q]) => { const n = q.tom.rosto.nome; if (!nomes.has(n) && !ruim.has(n)) { ruim.add(n); add(q.t, q.t, `EXPRESSÃO DESCONHECIDA: "${n}" na T${Tq(q)} (existem: ${[...nomes].join(', ')})`, Tq(q)); } });
+  let g = []; const fecha = () => { if (!g.length) return; const pico = Math.max(...g.map(q => q.tom.rosto.k)), cheia = g.filter(q => q.tom.rosto.k > .9).length, n = g[0].tom.rosto.nome;
+    if (n !== 'neutro' && pico >= .5 && cheia < 20) add(g[0].t, g[g.length - 1].t, `EXPRESSÃO CURTA: ${n} na T${Tq(g[0])} fica ${cheia} quadros inteira (mín 20)`, Tq(g[0])); g = []; };
+  R.forEach((q, i) => { const x = P(q) && q.tom && q.tom.rosto, u = R[i - 1], y = u && P(u) && u.tom && u.tom.rosto, mesma = x && g.length && g[g.length - 1] === u && x.nome === y.nome && Tq(q) === Tq(u);
+    if (x && y && !corteEm.has(i) && Tq(q) === Tq(u) && Math.abs((x.k || 0) - (y.k || 0)) > .35) add(q.t, q.t, `EXPRESSÃO CURTA: ${x.nome} entra ou sai de um quadro para o outro na T${Tq(q)} (máx 0,35 por quadro)`, Tq(q));
+    if (!mesma) fecha(); if (x && x.nome && x.k > .02) g.push(q); }); fecha(); }
 // GESTOS (21/12, 3ª revisão do EP60: joinha e polegar decupados que não se liam, gesto na palavra a 0,5 s do corte): todo gesto decupado
 // (tomadas.json acoes animacao.s_*emote/thumbs/wave…) ou pedido no episódio pelo kit (cabe(palavra(i, 'frag'), 's_clip')) tem de acontecer e se ler:
 //   REAÇÃO FALTANDO   o clipe não toca (é o que pesa) na tomada, ou não toca a ± 0,5 s da palavra pedida

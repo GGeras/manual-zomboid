@@ -87,6 +87,7 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | cabeça baixa no gesto; mesmo plano em 3 tomadas (EP60 P-8, N-2) | C7, D3 | PORTÃO | `ROSTO ESCONDIDO`, `PLANO REPETIDO` em 3 pontos do trecho |
 | linha da vara lida como emenda na água (falso positivo, EP60 T3) | A16 | PORTÃO | `COSTURA NA ÁGUA` com máscara de linha, pontos, personagem e item da mão |
 | roteiro desatualizado: tabela × decupagem, "T14", cabeçalho velho; ritmo lento; "não" depois da vírgula sem negação (EP60) | D16, S8, P14 | PORTÃO | `TABELA × DECUPAGEM`, `T INEXISTENTE`, `CABEÇALHO VELHO`, `RITMO FORA DE 1,8–3,6`, `REAÇÃO FALTANDO` |
+| fala sem nada à vista que a explique; ideia demais; termo sem explicação; fecho que não paga o gancho (EP ≥ 61) | D17–D20, T19, T20 | DECUPAGEM + PORTÃO | `exemplo` e `termos` no bloco `tomada`; `FALA SEM EXEMPLO`, `EXEMPLO FORA DA FALA`, `EXEMPLO SEM LASTRO`, `EXEMPLO SÓ NA MODAL`, `IDEIA DEMAIS NA TOMADA`, `TERMO SEM EXPLICAÇÃO`, `RECAPITULAÇÃO AUSENTE`/`LONGA`/`COM DADO NOVO`/`SEM O GANCHO`, `EXEMPLO FORA DA MODAL`, `COMPARAÇÃO SEM DOIS LADOS`, `NÚMERO PARADO` |
 | didática, gancho não pago, fala que não cabe | roteiro §2–6 | REVISOR-r | `revisor-roteiro`, antes da aprovação |
 
 ## 5. Quem faz o quê
@@ -116,8 +117,11 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 O "como medir" de cada um está na linha da regra (`regras-de-cena.md`, marca `*`). Auditoria de 22/12 (marcas × código): das 137 marcas, 95 já reprovavam como ERRO e 3 entraram no `conferir_roteiro.py`; a marca saiu das 98. Ficam 39 marcas em 36 linhas, por dono:
 | onde | mensagens (regra) |
 |---|---|
-| **pede dado novo do kit ou do catálogo** | `PROJÉTIL FORA DA PONTA` (P21: falta o `tomada.js` publicar o quadro em que o clipe solta; hoje mede o 1º quadro do voo), `DESENHO DO ESTADO ERRADO` (D10: armadilhas feitas; Ratoeira e outros montados sem par de estados no repo), `BARRICADA FORA DO VÃO` (O14: posição feita; falta o desenho pelo número de tábuas) |
 | **só revisor** | a função do cômodo da A11 (o revisor-c julga; o portão mede só o móvel repetido) |
+
+**Feitos em 22/12 (explicação com exemplo visual, 6 regras):** `conferir_roteiro.py` D17–D20, T19, T20 (só EP ≥ 61; a parte da ficha roda também no `decupagem.py`, antes do cfg); `ep-core.js` `Q.bloco` com `lados`, `muda`, `conta` e `lista` (`canal/roteiro.md` §8.1). Resumo: 166 regras, 159 com portão, 3 parciais, 4 só revisor.
+
+**Feitos em 22/12 (parciais fechados, roupa e rosto):** D10 com Ratoeira e desenhos virados para o norte (o par do caixote estava trocado no motor e no portão: armado = `constructedobjects_01_3`), O14 `BARRICADA COM DESENHO ERRADO`, P21 quadro de soltar pela mão, P20 roupa inteira (não só a lista de peças), P27 expressão facial (`saltos.mjs`). P28 `TRANCO` e `PÉ ESCORREGANDO` (`saltos.mjs`); O5 vale para todo item com pose de chão do jogo (`pose_jogo.json`).
 
 **Feitos em 22/12 (lotes da auditoria):** `inspect.mjs` C2, C3, L10 (0,8), A8 viraram ERRO; `saltos.mjs` P17 (carro, parede, outro personagem), O6 (alvo da ficha), N4 (estado no corte: luz, peças, porta, giro), V2 (mensagem 5,0), P21 parcial; `luz_portoes.mjs` `TANGENTE NA CABEÇA` (C13); `revisar.py` portão `teste08` (P12); `cena_portoes.mjs` D9, D13, C4, C11, K3, K5, A13, O1 (2), O7, O10, O11; `carga.mjs` D12, O5, A10 (2), A11, A2, A18, A5, D10 e O14 parciais; `tela.mjs` K1, K6 pela ponta, T1, T9, T12 (2), T16. Resumo: 160 regras, 153 com portão, 3 parciais, 4 só revisor.
 

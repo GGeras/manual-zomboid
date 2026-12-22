@@ -6,7 +6,8 @@ Frente objetos (15/12): entram também literature.txt (sementes, recordações e
 clothing.txt só nas categorias Memento e WaterContainer (o resto é da frente de roupas), Appearance (maquiagem), a malha da MÃO de cada item
 (StaticModel / StaticModelOn / WeaponSprite / *ByIndex, nome com " (na mão)") e as variantes que o jogo monta pelo sufixo do model script
 (Rotten, Cooked, Burnt, _Fluid: ItemModelRenderer / ModelKey). A malha da mão usa, dos fatores do jogo, o que mais aproxima do tamanho do item no chão.
-Uso (de projeto/): python pipeline/pz/add_itens.py "<...>/ProjectZomboid/media" [--listar] [--so modelo ... [--refazer]]   (padrão: só acrescenta o que falta; --listar não grava)"""
+Uso (de projeto/): python pipeline/pz/add_itens.py "<...>/ProjectZomboid/media" [--listar] [--so modelo ... [--refazer]]   (padrão: só acrescenta o que falta; --listar não grava)
+Depois de acrescentar item: rodar pipeline/pz/pose_jogo.py (a pose de chão e de mão do jogo; o "deitar pelo eixo mais fino" daqui é só a base)."""
 import sys, os, re, json, base64, csv, hashlib, math
 sys.path.insert(0, os.path.dirname(__file__)); import convert
 from fbxbin import fbx_bin

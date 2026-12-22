@@ -82,6 +82,8 @@ def modo(i):
         return 'video'
     if i['categoria'] == 'animal':
         return 'video'
+    if i['id'].startswith('acao.rosto_'):   # 22/12: expressão facial (expressoes.js)
+        return 'video'
     if i['categoria'] in ('personagem', 'zumbi'):
         return 'foto'
     if i['arquivo'].startswith('assets/tiles/paletas.js#'):   # folha de desenhos (cenario.base_*, categoria textura): antes da regra de textura
