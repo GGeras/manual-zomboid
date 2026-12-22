@@ -53,6 +53,8 @@ Origem: **P** = pedido, **A** = autoanálise.
 - 22/12 · kit · fluidez · decisão: passo com IK, mistura do jogo, mãos suavizadas; EP60: aceleração da mão 41,5 → 3,7 cm/quadro², pé parado escorregando 117 → 14 cm; regra P28
 - 22/12 · motor · personagem mais escuro que o fundo · decisão: luz de modelo do jogo (`ModelInstance.updateLights`) para tudo que recebe luz; EP60 14 → 0 erros. `volta` 1,35 é calibrado, não é número do jogo
 
+- 22/12 · processo · Bruno: revisão levava horas e o vídeo inteiro era refeito por um ajuste · decisão: impressão digital por quadro; voz, revisão e render reaproveitam o que não mudou (`canal/portoes.md` §8). Medido e descartado: baixar a resolução do 3D e portões em paralelo
+
 ## 19/12/2026 — EP57 a EP60 (Bruno)
 
 | ep | origem | ajuste | decisão | motivo |

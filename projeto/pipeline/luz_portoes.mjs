@@ -23,6 +23,8 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 const ep = process.argv[2]; if (!ep) { console.error('uso: node pipeline/luz_portoes.mjs NN [até_s]'); process.exit(2); }
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); process.chdir(root);
 const LIMIT = +(process.argv[3] || 0), INICIO = Date.now();
+// REVISÃO SÓ DO QUE MUDOU (22/12): PZ_FAIXAS="12.1-18.4,40-48" (segundos) mede só esses trechos; quem decide é o revisar.py, pela impressão digital
+const FX = (process.env.PZ_FAIXAS || '').split(',').filter(Boolean).map(x => x.split('-').map(Number)), fora = t => FX.length > 0 && !FX.some(([a, b]) => t >= a && t <= b);
 const man = JSON.parse(fs.readFileSync(`ep${ep}.ep.json`, 'utf8'));
 const cfg = fs.readFileSync(`ep${ep}.cfg.js`, 'utf8');
 const T = JSON.parse(cfg.match(/T: (\[[^\]]*\])/)[1]), END = +((cfg.match(/END: ([\d.]+)/) || [0, 0])[1]);
@@ -529,7 +531,7 @@ if (await page.evaluate(() => window.__LP.pintada())) add(0, -1, 'SOMBRA PINTADA
 const DURF = Math.round(dur * 30), PRI = [], ULT = [], MEI = [];
 for (let i = 0; i < T.length; i++) { const a = Ci(i) + 2, z = Math.min(Ci(i + 1), DURF) - 2; if (z <= a) continue;
   const cd = { ...condTomada(i), rotulo: ROT[i] || ROT.padrao || '' };
-  for (const [f, meio] of [[a, false], [Math.round((a + z) / 2), true], [z, false]]) { const t = f / 30; if (t <= ABRE + .05 || t >= dur - .05) continue;
+  for (const [f, meio] of [[a, false], [Math.round((a + z) / 2), true], [z, false]]) { const t = f / 30; if (t <= ABRE + .05 || t >= dur - .05 || fora(t)) continue;
     await page.evaluate(t => window.__seek(t), t);
     // corte: o último quadro da Tn guarda os pontos; o 1º da Tn+1 compara (salto de hora > 30 min ou fonte que acende/apaga declarada: não compara)
     const prev = f === a && ULT[i - 1] && ULT[i - 1].pts && !cd.muda ? ULT[i - 1].pts : null;
@@ -548,7 +550,7 @@ for (let i = 0; i < T.length; i++) { const a = Ci(i) + 2, z = Math.min(Ci(i + 1)
         (await page.evaluate(o => window.__LP.depoisFoto(o), { f1, f2, cena: pr.cena })).forEach(m => add(t, i, m)); } catch (e) { add(t, i, 'PORTÃO NÃO RODOU (luz_portoes foto): ' + String(e).slice(0, 140)); } } }
   // L16 LUZ PULOU: todo quadro da tomada (o 1º quadro é corte e não compara com a anterior)
   const f0 = Math.max(Ci(i), Math.ceil(ABRE * 30) + 1), f1 = Math.min(Ci(i + 1), DURF);
-  if (f1 - f0 > 1) { try { (await page.evaluate(([a, b]) => window.__LP.pulos(a, b), [f0, f1])).forEach(p => add(p.f / 30, i, `LUZ PULOU: ${p.nome} ${String(p.i0).replace('.', ',')} → ${String(p.i1).replace('.', ',')} em 1 quadro (salto > 50%; acende/apaga só em rampa de 3–10 quadros)`)); }
+  if (f1 - f0 > 1 && !fora((f0 + f1) / 60)) { try { (await page.evaluate(([a, b]) => window.__LP.pulos(a, b), [f0, f1])).forEach(p => add(p.f / 30, i, `LUZ PULOU: ${p.nome} ${String(p.i0).replace('.', ',')} → ${String(p.i1).replace('.', ',')} em 1 quadro (salto > 50%; acende/apaga só em rampa de 3–10 quadros)`)); }
     catch (e) { add(f0 / 30, i, 'PORTÃO NÃO RODOU (luz_portoes pulos): ' + String(e).slice(0, 140)); } }
 }
 // LUZ PULOU NO CORTE (21/12: a comparação por malha de chão deixou passar o píer cinza → madeira clara da T9|T10, plano geral → fechado):
