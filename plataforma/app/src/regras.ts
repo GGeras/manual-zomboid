@@ -1,14 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from './supabase'
+import type { Escopo } from './espacos'
 
 // Aba Regras: mapa das regras e processos do projeto (public/regras.json, gerado da main por
 // plataforma/scripts/regras.py no build) e notas do Jose (tabela regras_notas). Doc: plataforma/regras.md.
 
 export type Sinal = { tipo: 'caro' | 'repetida' | 'manual' | 'ruido'; texto: string }
-export type Secao = { id: string; titulo: string; texto: string; hash: string; tokens: number; sinais: Sinal[] }
+export type Secao = { id: string; escopo: Escopo; titulo: string; texto: string; hash: string; tokens: number; sinais: Sinal[] }
 export type Leitura = 'sempre' | 'por vídeo' | 'sob demanda' | 'ninguém cita' | 'registro'
 export type Doc = {
-  id: string; titulo: string; grupo: string; leitura: Leitura; tokens: number
+  id: string; escopo: Escopo; titulo: string; grupo: string; leitura: Leitura; tokens: number
   refs: string[]; citado: string[]; sinais: Sinal[]; secoes: Secao[]; ferramenta: boolean
 }
 export type Mapa = { gerado_de: string; custo: { sessao: number; video: number; chars_por_token: number }; docs: Doc[] }
