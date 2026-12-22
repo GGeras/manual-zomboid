@@ -43,7 +43,7 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | cabeça no título, personagem cortado ou pequeno (≥ 16) | C1, C3 | MOTOR + PORTÃO | `enquadra()`; `CABEÇA ATRÁS DO TÍTULO`, `PERSONAGEM CORTADO NA BORDA`, `PERSONAGEM FORA DO QUADRO`; `PERSONAGEM PEQUENO DEMAIS` (AVISO → ERRO*) |
 | salto de pose, gesto cortado (≥ 15) | P8, P12, N2 | MOTOR + PORTÃO | `seq()`, `palavra()`; `SALTOS`, `SALTO NO CORTE`, `GESTO CORTADO`; `TESTE 0,8`* (Rp, Rn) |
 | de costas na ação ou no gesto (≥ 15) | P13, P26 | MOTOR + DECUPAGEM + PORTÃO | `faz()`; `ROSTO DE COSTAS NO GESTO`; `DE COSTAS NA AÇÃO`, `AÇÃO DE COSTAS NA PAREDE` (Rp) |
-| objeto flutuando ou afundando (≥ 10) | O1 | MOTOR + PORTÃO | `poe()`/`apoia()`; `OBJETO FLUTUANDO`, `OBJETO AFUNDANDO`; `SPRITE FLUTUANDO`*, `ITEM NA PAREDE DO RECIPIENTE`* (Rp) |
+| objeto flutuando ou afundando (≥ 10) | O1 | MOTOR + PORTÃO | `poe()`/`apoia()`; `OBJETO FLUTUANDO`, `OBJETO AFUNDANDO`; `SPRITE FLUTUANDO`, `ITEM NA PAREDE DO RECIPIENTE` (Rp) |
 | mão longe do alvo, frente errada (≥ 10) | P3, P4, P23 | MOTOR + PORTÃO | `encosta()`; `MÃO LONGE DO ALVO`, `FRENTE FORA DO ALVO`, `KIT: alvo longe da mão do clipe`; `LADO DE USO`, `CORPO DENTRO DO ALVO` (Rp) |
 | item duplicado, surgindo, sumindo ou errado na mão (≥ 9) | P5, P6, N1 | MOTOR + PORTÃO | `maos()`; `ITEM DUPLICADO`, `ITEM SURGIU/SUMIU`, `MÃO VAZIA NA AÇÃO`, `ITEM DA MÃO ERRADO`, `ITEM NO OSSO ERRADO`, `ITEM FORA DO TAMANHO`, `ITEM SUMIU NO CORTE`; `ITEM VIRADO NA MÃO` (Rp) |
 | clipe genérico ou na altura errada | P2 | MOTOR + PORTÃO | `faz(acao)`; `CLIPE FORA DA AÇÃO`, `KIT: alvo fora da altura do clipe` |
@@ -54,13 +54,13 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | mundo pequeno perto do personagem (29%), bicho e item fora da razão | V3, V10 | MOTOR + PORTÃO | `ESCALA FORA DO JOGO`, `FORA DO TAMANHO` (Rp) |
 | sprite sem luz | L1 | MOTOR + PORTÃO | `luzAutomatica()`; `CONSOLE: LUZ: sem luz` |
 | névoa ou chuva na frente do assunto; neve sem chão | L19, A12 | MOTOR + PORTÃO | `CLIMA NA FRENTE`, `CLIMA SEM CHÃO` (Rc) |
-| assunto tapado, pequeno ou fora do centro (≥ 12) | C7, C3, C12, C11 | MOTOR + PORTÃO | `encosta()`, corte de parede; `PERSONAGEM ESCONDIDO`; `ASSUNTO TAPADO`, `ASSUNTO PEQUENO`, `ASSUNTO FORA DO CENTRO`, `PRIMEIRO PLANO GRANDE`* (Rc) |
+| assunto tapado, pequeno ou fora do centro (≥ 12) | C7, C3, C12, C11 | MOTOR + PORTÃO | `encosta()`, corte de parede; `PERSONAGEM ESCONDIDO`; `ASSUNTO TAPADO`, `ASSUNTO PEQUENO`, `ASSUNTO FORA DO CENTRO`, `PRIMEIRO PLANO GRANDE` (Rc) |
 | casa sem parede, fundação à vista | A15, C7 | MOTOR + PORTÃO | corte de parede do kit; `FUNDAÇÃO EXPOSTA` (Rc) |
 | som sem causa ou fora do golpe (≥ 12) | S1, S2 | MOTOR + PORTÃO | `som()`; `SOM SEM CAUSA DECLARADA`, `SOM FORA DO EVENTO`, `SOM FORA DA TOMADA`, `SOM SEM CAUSA NO QUADRO` |
 | modal fora da palavra, número não falado, modal curta (3 de 3 vídeos) | T3, T4, T9 | MOTOR + PORTÃO | `palavra()` + `Q.bloco({fala})`; `MODAL COM NÚMERO NÃO FALADO`, `PALAVRA DA MODAL NÃO ESTÁ NA FALA`, `MODAL COM NÚMERO NO INÍCIO DA TOMADA`, `NÚMERO SEM FATO`, `MODAL ANTES DA PALAVRA` (o kit adiantou > 3 quadros), `MODAL VAZIA`, `MODAL CURTA` |
 | título comido pela queima, palavra fora da tela, refluxo (3 de 3 vídeos) | K7, T15 | MOTOR + PORTÃO | `TÍTULO SOB A TRANSIÇÃO`, `TÍTULO FORA DA TELA`, `PALAVRAS SOBREPOSTAS`, `TÍTULO REFLUIU` (Rf) |
 | × e = sem sentido; seta para o vazio (3 de 3 vídeos) | T17, T18 | PORTÃO | `SÍMBOLO SEM SENTIDO`, `CONECTOR ANTES DO ELEMENTO` (Rf) |
-| ficha lateral sobre a cena, fora da fala, texto vazando | T16, K5 | MOTOR + PORTÃO | `TEXTO VAZANDO DA CAIXA`; `FICHA FORA DA ZONA`, `FICHA FORA DA FALA`, `FICHA SOBRE O ASSUNTO`* (Rf) |
+| ficha lateral sobre a cena, fora da fala, texto vazando | T16, K5 | MOTOR + PORTÃO | `TEXTO VAZANDO DA CAIXA`; `FICHA FORA DA ZONA`, `FICHA FORA DA FALA`, `FICHA SOBRE O ASSUNTO` (Rf) |
 | termo fora do jogo | T5 | PORTÃO | `TERMO PROIBIDO` (ERRO), `TERMO FORA DE info-validada/nomes-ptbr` (aviso) |
 | item citado sem imagem, objeto único em dois lugares (EP60) | D6, N4 | PORTÃO | `ITEM CITADO SEM IMAGEM` (quadro do meio; fala que aponta o item, no quadro da palavra), `OBJETO EM DOIS LUGARES` |
 | parado de frente sem ação, longe do assunto (3 de 3 vídeos) | P25, P1 | DECUPAGEM + PORTÃO | `PARADO SEM AÇÃO`, `NÃO OLHA O ASSUNTO` (Rp) |
@@ -73,11 +73,11 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | bicho, planta ou personagem atravessando cerca, bicho ou pé | A6, A7 | MOTOR + PORTÃO | `poe()`, `semAtravessar`; `BICHO NA CERCA`, `PLANTA NO BICHO`; `PERSONAGEM NA CERCA`, `PLANTA NO PERSONAGEM`, `BICHO DENTRO DE BICHO` (Rc) |
 | objeto atravessando objeto, parede ou perna; objeto na água | O12, O13, P17 | MOTOR + PORTÃO | `poe()`; `PERSONAGEM ATRAVESSANDO MÓVEL`; `OBJETO DENTRO DE OBJETO`, `NA ÁGUA`, `PERSONAGEM ATRAVESSANDO OBJETO`* (Rp) |
 | objeto no caminho | A14 | MOTOR + PORTÃO | `espalha()` com zonas reservadas; `OBJETO NO CAMINHO` |
-| quem tapa quem (sprite × malha × personagem) | K2, K3, K4, V9 | MOTOR + PORTÃO | ordem iso pelo `tileGeometry`; `ORDEM DE DESENHO`, `MÓVEL SOBRE O CORPO`*, `ITEM ESCONDIDO NO MÓVEL`, `CAIXA FORA DO JOGO` (Rc) |
+| quem tapa quem (sprite × malha × personagem) | K2, K3, K4, V9 | MOTOR + PORTÃO | ordem iso pelo `tileGeometry`; `ORDEM DE DESENHO`, `MÓVEL SOBRE O CORPO`, `ITEM ESCONDIDO NO MÓVEL`, `CAIXA FORA DO JOGO` (Rc) |
 | sprite cortado, emenda, borda branca, efeito inventado | A16, A17 | MOTOR + PORTÃO | `SPRITE CORTADO`, `PEÇA FALTANDO`, `EFEITO FORA DO CATÁLOGO` (Rc) |
 | personagem translúcido | P24 | MOTOR + PORTÃO | `PERSONAGEM TRANSLÚCIDO` (Rp) |
 | deslize, andar parado, bicho que surge | P10, O8 | MOTOR + PORTÃO | `seq()`; `DESLIZE`; `DESLIZE (bicho)`, `BICHO SURGIU` (Rp) |
-| bicho virado ou de quina | O6, O7 | MOTOR + PORTÃO | `poe()`; `BICHO VIRADO`*, `BICHO DE QUINA`* (Rp) |
+| bicho virado ou de quina | O6, O7 | MOTOR + PORTÃO | `poe()`; `BICHO VIRADO`*, `BICHO DE QUINA` (Rp) |
 | decupagem vaga ou incompleta | D1, D4 | PORTÃO | `DECUPAGEM INCOMPLETA`, `ERRO decupagem (validar): … "perguntar:" sem resposta` |
 | ajuste que estraga outra tomada | N6 | PORTÃO | `regressao.py` |
 | reação decupada que não se lê: polegar com a mão ocupada, baixo ou adiantado; aceno e item no rosto (EP60) | P12, P14, P19 | PORTÃO | `REAÇÃO FALTANDO`, `GESTO COM A MÃO OCUPADA`, `GESTO BAIXO`, `GESTO CORTADO`, `MÃO NO ROSTO` (também no plano da câmera) |
