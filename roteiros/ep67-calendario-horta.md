@@ -556,5 +556,5 @@ O que você plantou no primeiro dia? Manda pra quem plantou batata.
 - Kit: `luzDoJogo` fixa a estação na criação da luz, então verão e primavera no mesmo vídeo pedem suporte novo. Sem ele, T9 e T10 ficam na luz de verão e o "março" fica só na modal.
 - Mapa: a fileira z 25 é cenoura no `horta.cena.json`. O rabanete entra na metade x 18–25 só no episódio e a cenoura segue em x 27–34 (T8); o mapa não muda.
 - Kit: não há reação de susto; T7 usa `decepcao`, que existe. Se o susto entrar no kit, trocar o tipo em `reacoes`.
-- Som de regar: o do jogo é `WaterCrops` (sounds_player_farming.txt); não está no catálogo, importar no lugar do `pz_getwater`.
+- Som de regar: o do jogo é `WaterCrops` (sounds_player_farming.txt); o evento existe, mas nenhuma amostra do banco traz esse nome (procurado em 22/12); segue o `pz_getwater` até achar.
 - Aprovação pendente dos itens com `*`.

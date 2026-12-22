@@ -284,7 +284,7 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | câmera | de perfil, mãos e antebraço | perto só na ação |
 | transição | mistura | continua da T3 |
 | duração | 3,5 s | 9 palavras ÷ 2,6 |
-| som | `jogo:FirstAidApplyAlcoholWipes` (o lenço no antebraço), em "desinfete" | som que o jogo toca nessa ação |
+| som | `som.jogo_b42_player_apply_alcohol_wipes_01_ogg` (o lenço no antebraço), em "desinfete" | som que o jogo toca nessa ação |
 | modal | B · `Q.bloco` cel: DESINFETE (`Item_AlcoholWipes`) → BANDAGEM (ESTERILIZADA) (`Item_Bandage`), verde | dois passos na ordem da fala |
 | fato | med-desinfetar-trata | o álcool e a Bandagem (Esterilizada) tiram a infecção que já existe; não previnem |
 
@@ -303,7 +303,7 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "fontes": [],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [{"id": "jogo:FirstAidApplyAlcoholWipes", "causa": "lenço passado no antebraço", "palavra": "desinfete"}],
+ "sons": [{"id": "som.jogo_b42_player_apply_alcohol_wipes_01_ogg", "causa": "lenço passado no antebraço", "palavra": "desinfete"}],
  "derivados": [],
  "entra_de": "T3.fim",
  "exemplo": {"tipo": "passo", "partes": [{"palavra": "desinfete", "onde": "animacao", "ve": "ele passa o lenço com álcool no antebraço"}, {"palavra": "cubra", "onde": "animacao", "ve": "ele enfaixa o antebraço"}]},
