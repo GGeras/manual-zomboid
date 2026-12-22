@@ -669,7 +669,7 @@ const luzDoQuadro = f => { const T = ctxT(); T._fonteD = null; T._fonteLuz = 0; 
   if (!LUZ || T.hora == null) { BRILHO.visible = false; luzNoCorpo(SEM_COR, 0); return; } LUZ.PL.intensity = 0; BRILHO.visible = false;
   const I = T._luz || LUZ.info, alvo = S.g.visible ? S.g.position : null, h = T._h1 ?? T.hora, falta = clamp(1 - (I ? I.luz : 0));
   // água do mapa à noite (22/12, NOITE CLARA NO VÍDEO no píer do EP60): o desenho claro do lago escurece junto com a luz da hora
-  { const k = .55 + .45 * clamp(I ? I.luz : 1); scene.traverse(o => { if (!o.userData.agua) return; const m = o.material, c = m.userData.cor0 || (m.userData.cor0 = m.color.clone()); m.color.copy(c).multiplyScalar(k); }); }
+  { const k = .45 + .55 * clamp(I ? I.luz : 1); scene.traverse(o => { if (!o.userData.agua) return; const m = o.material, c = m.userData.cor0 || (m.userData.cor0 = m.color.clone()); m.color.copy(c).multiplyScalar(k); }); }
   // toda fonte do jogo visível e já acesa (hora ≥ desde) tem a SUA luz (o jogo não apaga lampião por estar longe); sem tremor (luz de item é firme)
   let aceso = null, d0 = 1e9;
   for (const L of LAMP) { if (h < desdeDe(L) || !vis(L.obj)) continue; L.obj.updateMatrixWorld(true); _b.setFromObject(L.obj); const p = L.obj.getWorldPosition(new THREE.Vector3()), yc = (_b.min.y + _b.max.y) / 2;
