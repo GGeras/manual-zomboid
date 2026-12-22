@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · Último lote da auditoria: inspect.mjs (C2, C3, L10 0,8, A8 viram ERRO), saltos.mjs (P17 carro/parede/personagem, O6, N4, V2, P21 parcial), luz_portoes.mjs (TANGENTE NA CABEÇA), revisar.py (portão teste08); regras: 160, 153 com portão, 3 parciais (D10, P21, O14), 4 só revisor
 - 2026-12-22 · bruno (Claude) · Portões pendentes em cena_portoes.mjs (12): CERCA ERRADA PARA O BICHO, FORA DA FICHA, SPRITE PIXELADO, PRIMEIRO PLANO GRANDE, MÓVEL SOBRE O CORPO, FICHA SOBRE O ASSUNTO, PORTEIRA PELA METADE, SPRITE FLUTUANDO, ITEM NA PAREDE DO RECIPIENTE, BICHO DE QUINA, BICHO FORA DO CERCADO, ZUMBIS IGUAIS
 - 2026-12-22 · bruno (Claude) · Portões pendentes implementados: carga.mjs (ÍCONE NO LUGAR DA MALHA, OBJETO TOMBADO, VÃO SEM JANELA, JANELA TAPADA, MÓVEL REPETIDO NO CÔMODO, EMENDA RETA, MARGEM RETA, CERCA ABERTA; parciais DESENHO DO ESTADO ERRADO e BARRICADA FORA DO VÃO) e tela.mjs (ORDEM DA TELA, SETA FORA DO ALVO pela ponta, SELO TAPADO, MODAL CURTA, TÍTULO SEM COR, TÍTULO LONGO, FICHA FORA DA FALA)
 - 2026-12-22 · jose (Claude) · Central: HUB em `/` e espaços PZ · Dicas (câmera de cima) / PZ · Cinema (3D) / Minecraft (reservado); Regras com "vale para" (plataforma/escopo-regras.json: geral, zomboid, dicas, cinema, minecraft), sem mover nem reescrever os docs

@@ -20,6 +20,8 @@ Conferências (cada uma é um portão de canal/portoes.md), nesta ordem:
               atravessando móvel, texto vazando, luz fora do ambiente, vazio preto, chão liso, nada novo há 3 s, erro da página, LUZ/CERCA do console
   4. saltos   pipeline/saltos.mjs: troca de pose seca (R30)
   + tela, carga, cena, luz (pipeline/*.mjs, quando existem)
+  + teste08  pipeline/saltos.mjs NN --08: TESTE 0,8 (P12, 22/12) — os mesmos portões com as tomadas × 0,8 (T, END, PAL e pausas do cfg);
+             0 saltos e 0 erro (cada linha sai "ERRO … TESTE 0,8: …")
 Depois do encode (21/12):  python ../ferramentas/revisar.py NN --video [arquivo.mp4]   (o build.py chama na etapa `video`, depois da prévia e do final)
   5. vídeo    ferramentas/medir_video.py --ep NN: mede o VÍDEO renderizado, não a página (NOITE CLARA NO VÍDEO, LUZ PULOU NO VÍDEO,
               BRILHO FORA DO PADRÃO, KICKER SUMIU NO VÍDEO); usa o luz_video.json e o kicker.json que o luz e o tela gravam no passo acima
@@ -70,9 +72,10 @@ CHAVE = {
     'saltos': sha(EPF + MOTOR + ['pipeline/saltos.mjs']),
 }
 # portões extras de quadro (21/12): cada um é um .mjs que imprime linhas 'ERRO …' e sai 1; entra sozinho quando o arquivo existe
-EXTRA = [(p, f) for p, f in (('tela', 'pipeline/tela.mjs'), ('carga', 'pipeline/carga.mjs'), ('cena', 'pipeline/cena_portoes.mjs'),
-                             ('luz', 'pipeline/luz_portoes.mjs')) if os.path.exists(f)]
-for p, f in EXTRA: CHAVE[p] = sha(EPF + MOTOR + [f])
+# teste08 (P12, 22/12): o saltos.mjs de novo com as tomadas × 0,8 (--08), cache próprio
+EXTRA = [(p, f, a) for p, f, a in (('tela', 'pipeline/tela.mjs', []), ('carga', 'pipeline/carga.mjs', []), ('cena', 'pipeline/cena_portoes.mjs', []),
+                                   ('luz', 'pipeline/luz_portoes.mjs', []), ('teste08', 'pipeline/saltos.mjs', ['--08'])) if os.path.exists(f)]
+for p, f, a in EXTRA: CHAVE[p] = sha(EPF + MOTOR + [f]) + ''.join(a)
 CACHE_F = f'{OUT}/revisao_cache.json'
 try: CACHE = {} if os.environ.get('PZ_REVISAR_SEM_CACHE') == '1' else json.load(open(CACHE_F, encoding='utf-8'))
 except (OSError, ValueError): CACHE = {}
@@ -119,7 +122,7 @@ with ThreadPoolExecutor(3) as ex:
         c, txt = roda('roteiro', [sys.executable, '../ferramentas/conferir_roteiro.py', nn]); er = len(re.findall(r'^ERRO', txt, re.M)) + (c not in (0, 1))
     if er and not (os.environ.get('PZ_REVISAR_AVISO') or os.environ.get('PZ_REVISAR_TUDO')):
         res.append(roteiro(fval))
-        for p in ['voz', 'quadro', 'saltos'] + [p for p, _ in EXTRA]: res.append((p, -1, 'não rodou: o roteiro reprovou antes (PZ_REVISAR_TUDO=1 roda mesmo assim)'))
+        for p in ['voz', 'quadro', 'saltos'] + [p for p, _, _ in EXTRA]: res.append((p, -1, 'não rodou: o roteiro reprovou antes (PZ_REVISAR_TUDO=1 roda mesmo assim)'))
     else:
         # 2. voz (Whisper, CPU, 4 threads) EM PARALELO com 3. quadro e depois 4. saltos (Chrome, um de cada vez: os dois juntos
         # disputam a GPU e ficam mais lentos que em fila; medido no EP60, 20/12: fila 84 s × juntos 92 s × tudo em série 99 s)
@@ -133,9 +136,9 @@ with ThreadPoolExecutor(3) as ex:
         sl = cache('saltos')
         if not sl:
             cs, ts = roda('saltos', ['node', 'pipeline/saltos.mjs', nn]); sl = ('saltos', 0 if cs == 0 else max(1, len(re.findall(r'^\s+[\d.]+ s · pose', ts, re.M)) + len(re.findall(r'^ERRO', ts, re.M))), ts)
-        for p, f in EXTRA:
+        for p, f, a in EXTRA:
             x = cache(p)
-            if not x: cx, tx = roda(p, ['node', f, nn]); x = (p, 0 if cx == 0 else max(1, len(re.findall(r'^ERRO', tx, re.M))), tx)
+            if not x: cx, tx = roda(p, ['node', f, nn] + a); x = (p, 0 if cx == 0 else max(1, len(re.findall(r'^ERRO', tx, re.M))), tx)
             res.append(x)
         if not vc: cv, tv = fv.result(); vc = ('voz', len(re.findall(r'^ERRO', tv, re.M)) + (cv not in (0, 1)), tv)
         res[len(res) - len(EXTRA):len(res) - len(EXTRA)] = [rc or roteiro(fval), vc, q, sl]
