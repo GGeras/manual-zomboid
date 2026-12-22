@@ -120,3 +120,13 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 58 | A | autorrevisão: martelo sem som no golpe | reforço R18 | O som do martelo estava a cada 1,2 s e o golpe a cada 0,83 s. Golpes medidos na mão (fim da descida) e um `hammernail` em cada um (T1, T6, T10), refeitos com os tempos da voz nova. |
 | 58 | A | autorrevisão no final: voz real 14 s mais curta que a provisória deixou golpes de martelo depois do corte e o acender fora do quadro | reforço R18 + R20 | Com a voz real, T1 e T6 encurtaram e o som caía na tomada seguinte (golpe sem causa). Golpes medidos de novo na mão (`hammernail` T1 ×6, T6 ×7, T10 ×1) e o isqueiro no quadro em que o lampião acende (T5 +5,22 s). Toda troca de voz refaz a medição dos sons de ação. |
 | 60 | P | "Revise o peixe na mão do personagem. Revise a movimentação da cabeça do personagem." | kit (repetível) | Cabeça: o kit e o saltos.mjs achavam o eixo do rosto pelo rumo no chão e pegavam o TOPO da cabeça (x); o certo é o z local do Bip01_Head (fixo). Sem tombo no rosto visível, sem tranco no olhar para trás e no nojo (lado fixo pela mão que larga). Peixe: a malha anda até a palma ficar na base do rabo (assentaPeixe). |
+| 60 | P | Trocar o efeito de 01:00 pelo som de evoluir habilidade | reforço CLAUDE.md 1 | Som do jogo sai do banco FMOD (`player_stinger_level_up`), não do arquivo solto antigo. |
+| 60 | P | Mão e braço deformados segurando o peixe | **regra P29** + portão `PUNHO TORCIDO` | Gira o item, nunca o punho; antebraço à frente, peixe deitado na palma. |
+| 60 | P | Roupa de acordo com cada take | **regra P20** + CLAUDE.md 3 | Vale para os próximos vídeos: peças do jogo por cena. |
+| 60 | P | Personagem praticamente não trocou de roupa | **regra P20** + CLAUDE.md 3 | Roupa diferente por take: camisa, calça e calçado também, não só casaco e chapéu. |
+| 60 | P | 00:32–00:34: roupa trocava no mesmo momento | **regra N5/P20** + portão | Mesmo cenário = mesma roupa; troca quando muda o cenário, de acordo com ele. |
+| 60 | A | PAL estimado por oração errava até 0,7 s na fala longa | **ferramenta** `aplicar_tempos.py` | O tempo de cada palavra sai da própria voz (Whisper); vale para todo episódio com PAL. |
+| 60 | A | Água do píer clara à noite | **reforço L1/V4** (kit) | A água do mapa e do lago escurece com a luz da hora. |
+| 60 | A | Casaco escuro sumia à noite; capuz brigava com o gorro | reforço P20 | À noite, peça que contrasta; chapéu sem capuz. |
+| 60 | P | Capa: braços bugados e vara sobre o rosto | reforço P29 + `padrao-capas.md` | Gira o item, nunca o punho; item fora do rosto. |
+| 60 | A | Docs ainda diziam "roupa fixa" depois da P20 | docs | Decisão (a), roteiro, capas, pauta, processo e revisores alinhados. |

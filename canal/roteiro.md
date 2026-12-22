@@ -69,7 +69,7 @@ Uma ficha `### T<n> · <degrau> · <nome curto>` por fala, na ordem (`T0` = 1ª 
 | fala | texto da narração |
 | lugar | ID do cenário e o ponto; por que combina |
 | luz | hora do jogo e estação, sol, sombra e fontes acesas (noite: qual fonte do jogo a ≤ 3 m do assunto) |
-| roupa | fixa (`PZ.SOBREVIVENTE`); a atividade pelo item na mão (Bruno 20/12) |
+| roupa | por cenário (P20): casaco, camisa, calça, bota e chapéu do jogo para o lugar e a hora; mesmo momento = mesma roupa. A atividade continua pelo item na mão |
 | mão | item de cada mão no início e o que pega ou larga (malha de mão do jogo) |
 | animação | ação do jogo (chave de `acao-clipe.json`) e o que ela representa, ou `sem ação: motivo` |
 | animais | ID, posição, direção, se aparece inteiro; qual é o bicho da ação |
@@ -125,6 +125,8 @@ Episódio até o 60 não tem `exemplo` nem `termos`: os portões deles só rodam
 `lados`, `muda`, `conta` e `lista`: uma por bloco, sozinha no corpo; `lab` até 13 letras e `val` até 10 (mais que isso quebra a linha; acima da faixa sai aviso `TELA` no console). `at` sempre `na(i, 'palavra')`, a mesma palavra da parte.
 
 **IDs:** entre crases, como no catálogo (`animal.cow`, `animacao.s_hammer`). Fora do catálogo e achado no jogo: `jogo:<nome>`. Falta no jogo: `perguntar: <o que falta>` (a tomada não é montada). Catálogo conferido no dia (`catalogo_aviso.py --aprovados <categoria>`); item não aprovado leva `*` e vai para "Precisa do ok do Jose".
+
+Fichas escritas antes de 22/12 com "jaqueta verde, camiseta clara…" na linha `roupa` valem como "por cenário" (P20): quem monta escolhe o conjunto no `guardaRoupa`.
 
 ## 9. Modelo para copiar (`roteiros/epNN-tema.md`)
 ````markdown

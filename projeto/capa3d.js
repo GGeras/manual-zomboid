@@ -132,34 +132,34 @@ const SC = {
     const eixo = maior => { const v = new V(); v[eixoK(peixe, maior)] = 1; return v.transformDirection(peixe.matrixWorld); };
     const lado = +(q.get('lado') ?? .42), frente = +(q.get('fr') ?? .18), alt = +(q.get('alt') ?? .22), desce = +(q.get('desce') ?? 78) * Math.PI / 180;
     S.posClip = h => { const B = h.pz.bones, hb = B.Bip01_L_Hand, pr = B.Bip01_Prop2; if (!hb || !pr) return;
-      // vara: a pega na palma da direita (entre o punho e o dedo), sem mudar o rumo que o clipe dá à vara
-      // braço direito afastado do corpo, do lado oposto ao do peixe, na altura do quadril: a vara sai de fora da silhueta
-      { const sp0 = wp(B, B.Bip01_Spine2 ? 'Bip01_Spine2' : 'Bip01_Spine1'), o0 = wp(B, 'Bip01_R_UpperArm'), c0 = wp(B, 'Bip01_R_Forearm');
-        const aR = sp0.clone().addScaledVector(RT, -+(q.get('ladoR') ?? .36)).addScaledVector(FR, +(q.get('frR') ?? .16)); aR.y = sp0.y + +(q.get('altR') ?? -.22);
-        ik(B, 'R', aR, c0.sub(o0).addScaledVector(UP, -.3).addScaledVector(RT, -.3)); }
+      // 22/12 (Bruno: "os personagens está com os braços bugados"): o PUNHO fica como no clipe (P29): os braços só dobram o cotovelo,
+      // como quem mostra o que pescou, e quem gira é o ITEM (vara e peixe), nunca a mão
+      const braco = (L, fora, sobe, frente) => { const omb = wp(B, `Bip01_${L}_UpperArm`), ombO = wp(B, `Bip01_${L === 'L' ? 'R' : 'L'}_UpperArm`), cot = wp(B, `Bip01_${L}_Forearm`), mao = wp(B, `Bip01_${L}_Hand`);
+        const lat = omb.clone().sub(ombO).setY(0).normalize(), U = cot.distanceTo(omb), F = mao.distanceTo(cot), fw = new V(Math.sin(h.g.rotation.y), 0, Math.cos(h.g.rotation.y));
+        const c1 = omb.clone().addScaledVector(lat, U * .35).addScaledVector(fw, U * .15); c1.y -= U * .9;
+        const alvo = c1.clone().addScaledVector(fw, F * frente).addScaledVector(lat, F * fora); alvo.y += F * sobe;
+        ik(B, L, alvo, c1.sub(omb)); };
+      const seg = (L, m0, p0) => { const hh = B[`Bip01_${L}_Hand`], pp = B[L === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1'], mw = hh.matrixWorld.clone().multiply(m0.clone().invert()).multiply(p0);
+        pp.matrix.copy(pp.parent.matrixWorld.clone().invert()).multiply(mw); pp.matrix.decompose(pp.position, pp.quaternion, pp.scale); pp.matrixWorld.copy(mw); pp.children.forEach(c => c.updateMatrixWorld(true)); };
+      const mL = hb.matrixWorld.clone(), pL = pr.matrixWorld.clone(), mR = B.Bip01_R_Hand.matrixWorld.clone(), pR = B.Bip01_Prop1.matrixWorld.clone();
+      braco('L', +(q.get('foraL') ?? .5), +(q.get('sobeL') ?? .55), +(q.get('frL') ?? .7)); seg('L', mL, pL);
+      braco('R', +(q.get('foraR') ?? .3), +(q.get('sobeR') ?? .15), +(q.get('frR') ?? .9)); seg('R', mR, pR);
+      // vara: ponta para cima e para fora do lado da mão direita; a pega (logo acima do molinete) na palma
       rod.position.fromArray(ROD_P); rod.quaternion.fromArray(ROD_Q); rod.updateMatrixWorld(true);
-      // o rumo da vara: ponta para cima e para fora, do lado da tela da mão direita (nunca atravessa o peito nem o rosto)
-      const DR = RT.clone().multiplyScalar(-+(q.get('vl') ?? .45)).addScaledVector(UP, +(q.get('vu') ?? .85)).addScaledVector(FR, +(q.get('vf') ?? .3)).normalize();
-      // o punho fechado em volta do cabo: o eixo do punho (do mindinho para o polegar, no plano da palma) vai para o rumo da vara
-      const hR = B.Bip01_R_Hand, F0 = B.Bip01_R_Finger0 ? 'Bip01_R_Finger0' : null, F1 = B.Bip01_R_Finger1 ? 'Bip01_R_Finger1' : null;
-      if (F0 && F1) { const h0 = wp(B, 'Bip01_R_Hand'), fw = wp(B, F1).sub(h0).normalize(), lat = wp(B, F0).sub(h0); lat.addScaledVector(fw, -lat.dot(fw)).normalize();
-        gira(hR, new THREE.Quaternion().setFromUnitVectors(lat, DR)); }
-      const rh = wp(B, 'Bip01_R_Hand'), palma = F1 ? rh.clone().lerp(wp(B, F1), +(q.get('pm') ?? 1.4)) : rh;
+      const DR = RT.clone().multiplyScalar(-+(q.get('vl') ?? -.5)).addScaledVector(UP, +(q.get('vu') ?? .85)).addScaledVector(FR, +(q.get('vf') ?? .3)).normalize();
+      const rh = wp(B, 'Bip01_R_Hand'), palma = B.Bip01_R_Finger1 ? rh.clone().lerp(wp(B, 'Bip01_R_Finger1'), +(q.get('pm') ?? 1.1)) : rh;
       const dW = new V(1, 0, 0).transformDirection(vara.matrixWorld);
       const qw = new THREE.Quaternion().setFromUnitVectors(dW, DR).multiply(rod.getWorldQuaternion(new THREE.Quaternion()));
       rod.quaternion.copy(rod.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(qw)); rod.updateMatrixWorld(true);
-      const gW = vara.localToWorld(PEGA.clone()), alvoR = rod.getWorldPosition(new V()).add(palma.sub(gW)); rod.position.copy(rod.parent.worldToLocal(alvoR)); rod.updateMatrixWorld(true);
-      const m0 = hb.matrixWorld.clone(), p0 = pr.matrixWorld.clone(), mi = new THREE.Matrix4();
-      const segue = () => { const mw = hb.matrixWorld.clone().multiply(mi.copy(m0).invert()).multiply(p0); pr.matrix.copy(mi.copy(pr.parent.matrixWorld).invert()).multiply(mw);
-        pr.matrix.decompose(pr.position, pr.quaternion, pr.scale); pr.matrixWorld.copy(mw); pr.children.forEach(c => c.updateMatrixWorld(true)); };
-      const sp = wp(B, B.Bip01_Spine2 ? 'Bip01_Spine2' : 'Bip01_Spine1'), omb = wp(B, 'Bip01_L_UpperArm'), cot = wp(B, 'Bip01_L_Forearm');
-      const alvo = sp.clone().addScaledVector(RT, lado).addScaledVector(FR, frente); alvo.y = sp.y + alt;
-      ik(B, 'L', alvo, cot.sub(omb).addScaledVector(UP, -.3).addScaledVector(RT, .3)); segue();
-      // o comprimento (da boca ao rabo) para baixo, um pouco para fora; depois o flanco (eixo fino) para a câmera
-      const c = new THREE.Box3().setFromObject(peixe).getCenter(new V()), a = eixo(true); if (a.dot(c.sub(wp(B, 'Bip01_L_Hand'))) < 0) a.negate();
-      const D = RT.clone().multiplyScalar(Math.cos(desce)).addScaledVector(UP, -Math.sin(desce)).normalize(); gira(hb, new THREE.Quaternion().setFromUnitVectors(a.normalize(), D)); segue();
+      const gW = vara.localToWorld(PEGA.clone()), alvoR = rod.getWorldPosition(new V()).add(palma.clone().sub(gW)); rod.position.copy(rod.parent.worldToLocal(alvoR)); rod.updateMatrixWorld(true);
+      // peixe: da boca (na mão) ao rabo para baixo, flanco para a câmera
+      const lh = wp(B, 'Bip01_L_Hand'), boca = B.Bip01_L_Finger1 ? lh.clone().lerp(wp(B, 'Bip01_L_Finger1'), .9) : lh;
+      const roda = qd => { const w = qd.multiply(bass.getWorldQuaternion(new THREE.Quaternion())); bass.quaternion.copy(bass.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(w)); bass.updateMatrixWorld(true); };
+      const poeBoca = () => { bass.position.copy(bass.parent.worldToLocal(boca.clone())); bass.updateMatrixWorld(true); };
+      poeBoca(); const D = RT.clone().multiplyScalar(Math.cos(desce)).addScaledVector(UP, -Math.sin(desce)).normalize();
+      const c = new THREE.Box3().setFromObject(peixe).getCenter(new V()), a = eixo(true); if (a.dot(c.sub(boca)) < 0) a.negate(); roda(new THREE.Quaternion().setFromUnitVectors(a.normalize(), D)); poeBoca();
       const n = eixo(false), nP = n.addScaledVector(D, -n.dot(D)).normalize(), tc = CD.clone().negate(), cP = tc.addScaledVector(D, -tc.dot(D)).normalize();
-      if (nP.dot(cP) < 0) cP.negate(); gira(hb, new THREE.Quaternion().setFromAxisAngle(D, Math.atan2(new V().crossVectors(nP, cP).dot(D), nP.dot(cP)))); segue(); };
+      if (nP.dot(cP) < 0) cP.negate(); roda(new THREE.Quaternion().setFromAxisAngle(D, Math.atan2(new V().crossVectors(nP, cP).dot(D), nP.dot(cP)))); poeBoca(); };
     pose(S, { x, z, ry: +(q.get('ry') ?? .55), clip: [cl, +(q.get('f') || 10), true] }); S.bat.visible = false; S.hammer.visible = false; PZ.apoiar(S, 0);
     fit([S, rod, bass], .86); },
   // 57 A isca some (B42.22): de pé com a cenoura do jogo na mão, olhando a Armadilha de Gaiola do jogo (malha do item) vazia no chão

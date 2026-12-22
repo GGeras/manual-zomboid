@@ -141,7 +141,7 @@
     "id": "aparencia",
     "nome": "Aparência",
     "pergunta": "Como é o sobrevivente?",
-    "definicao": "Vídeos de dicas: sempre igual (jaqueta verde, camiseta clara, jeans, bota e mochila marrons). Curta/história 3D: personagens, roupas e visual livres (EP.visual); opções na Central em implementação futura."
+    "definicao": "Vídeos de dicas: mesmo rosto e cabelo, sem mochila, roupa por cenário (regras-de-cena P20). Curta/história 3D: personagens, roupas e visual livres (EP.visual); opções na Central em implementação futura."
    },
    {
     "id": "integracao",

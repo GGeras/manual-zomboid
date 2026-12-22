@@ -38,7 +38,7 @@ function trama(S, tipo) { const k = S + tipo; if (TRAMAS[k]) return TRAMAS[k]; c
 function drawLayer(x, name, tint, gain) { const im = IMG[name], S = x.canvas.width, hd = x.imageSmoothingEnabled; if (!im) { console.warn('pz: textura ausente:', name); return; }
   const tec = hd && TECIDO(name);
   if (!tint && !gain && !tec) { x.drawImage(im, 0, 0, S, S); return; }
-  const T = TMPS[S + (hd ? 'hd' : '')] || (TMPS[S + (hd ? 'hd' : '')] = cnv(S, hd)), t = T.x; t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, S, S); t.filter = gain ? `grayscale(1) brightness(${gain})` : 'none'; t.drawImage(im, 0, 0, S, S); t.filter = 'none';
+  const T = TMPS[S + (hd ? 'hd' : '')] || (TMPS[S + (hd ? 'hd' : '')] = cnv(S, hd)), t = T.x; t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, S, S); t.filter = gain ? `${tint ? 'grayscale(1) ' : ''}brightness(${gain})` : 'none'; t.drawImage(im, 0, 0, S, S); t.filter = 'none';
   if (tint) { t.globalCompositeOperation = 'multiply'; t.fillStyle = tint; t.fillRect(0, 0, S, S); }
   if (tec) { t.globalCompositeOperation = 'overlay'; t.drawImage(trama(S, tec), 0, 0); }
   t.globalCompositeOperation = 'destination-in'; t.drawImage(im, 0, 0, S, S); x.drawImage(T.c, 0, 0); }
@@ -412,6 +412,13 @@ export function vestir(h, key, meshName, texName, { tint, hd = true, folga = nul
   let g = geom(meshName); if (folga) { g = g.clone(); g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x, 0, -c.z); g.scale(folga[0], 1, folga[1]); g.translate(c.x, 0, c.z); }
   const mt = material(tex(texName, tint, undefined, hd)); mt.polygonOffset = true; mt.polygonOffsetFactor = -6; mt.polygonOffsetUnits = -6;
   const me = new THREE.SkinnedMesh(g, mt); me.frustumCulled = false; me.castShadow = true; h.pz.model.add(me); me.bind(sk, new THREE.Matrix4()); me.userData.extra = true; h.pz.meshes[key] = me; return me; }   // extra = peça vestida por um episódio (a abertura mostra só o personagem padrão)
+
+// pele + camadas de roupa do corpo (camisa, calça, bota) para trocar por cena; masks = o que a peça por cima esconde (braços sob jaqueta)
+export function corpo(h, layers, masks = []) { return texture([h.o.skin, ...layers], { masks, seed: h.o.seed, size: 1024, hd: true }); }
+
+// chapéu do jogo (malha estática presa em Bip01_Head, o mesmo desenho do o.hat) posto num personagem já criado; visible = false tira
+export function chapeu(h, key, meshName, texName, tint) { const me = new THREE.Mesh(geom(meshName), material(tex(texName, tint, undefined, true), { alphaTest: .3 }));
+  if (MODELS.mesh[meshName].frame) me.applyMatrix4(M4(MODELS.mesh[meshName].frame)); me.castShadow = true; h.pz.bones.Bip01_Head.add(me); me.userData.extra = true; h.pz.meshes[key] = me; return me; }
 
 // Armadura SOLTA é oca (revisão 17/12, Jose): a malha do jogo tem um tampo interno no pescoço e nas cavas, escondido pelo corpo quando vestida.
 // TAMPAS = vértices do centro de cada tampo (x, y, z da malha); solta, os triângulos que os usam saem. Vestida (vestir), a malha não muda.
