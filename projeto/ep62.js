@@ -5,7 +5,7 @@ import { THREE, PZ, S, scene, U } from './engine.js';
 import { camOn, sombras, umaLuz } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura, pocaSangue, moscas } from './animacoes.js';
 import { montarSandbox } from './cena.js';
-import { rodar, palavra, cabe, prepara, seq, maos, hora, luz, som, cenario, quem, sm, mundoDoJogo, zumbiEm, guardaRoupa, roupa, aceno, expr, PLANO } from './tomada.js';
+import { rodar, palavra, cabe, prepara, seq, maos, hora, luz, som, cenario, quem, sm, mundoDoJogo, zumbiEm, aceno, expr, PLANO } from './tomada.js';
 import { horda, fundo } from './combate.js';
 const { lerp, clamp } = U;
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
@@ -39,10 +39,6 @@ mundoDoJogo(MAPA.C.G, CENA.objetos, catalogo);
 cenario(MAPA.C.G);
 luz({ metade: 14, estacao: 'primavera', sol: .62, solForte: true });
 
-// ---------- roupa de treino (P20): short e camiseta esportiva do jogo ----------
-await PZ.addModelos((await import('./assets/pz/itens/Roupa.js')).default);
-guardaRoupa({ treino: { casaco: false, corpo: [['clothingjeanstint', '#22252e'], ['tshirt_white', '#b9c2c9'], 'trainers_white'] } });
-
 // ---------- zumbis: os do portão (luta depois) e os corpos de fora ----------
 const GATE = await horda(['zumbi.traje_streetsports_m', 'zumbi.traje_fitnessinstructor_f', 'zumbi.traje_varsity_m', 'zumbi.traje_officeworker_m', 'zumbi.traje_generic02_f', 'zumbi.traje_boxingred_m'], { seed: 62 });
 const CORPOS = await horda(['zumbi.traje_farmer_m', 'zumbi.traje_police_m', 'zumbi.traje_nurse_f'], { seed: 6 });
@@ -68,7 +64,7 @@ const passo = (p, q, lf, t0, t1) => { const k = sm((lf - t0) / Math.max(1, t1 - 
 const rumoDe = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 // gate zombies (T0–T8): batem na grade ou chegam andando, tempo absoluto do vídeo
 const portao = f => { fundo(GATE, f, ROTAS, { vel: .025 }); corpos(f); };
-const base = (lf, f, n = 36) => { roupa('treino'); esconde('e62taco', true); esconde('e62toalha', true); esconde('e62d1', true); portao(f); for (let q = 12; q < 400; q += n) somGrade(q); };
+const base = (lf, f, n = 36) => { esconde('e62taco', true); esconde('e62toalha', true); esconde('e62d1', true); portao(f); for (let q = 12; q < 400; q += n) somGrade(q); };
 
 // ---------- T9/T10: o portão cede ----------
 const abre = k => ['e62g1', 'e62g2'].forEach((u, i) => { const o = porUid(u); if (!o) return; o.userData.y0 ??= o.rotation.y; o.rotation.y = o.userData.y0 + (i ? -1 : 1) * 1.35 * k; });
@@ -122,7 +118,7 @@ const TOMADAS = [
     seq(lf, f, q, lf < tp ? rumoDe(A, B) : FRENTE, [[0, 's_walklightlimpl', { loop: true }], [tp, 's_painleg'], [tb, 's_painarm'], [tb + 40, 's_walklightlimpl', { loop: true }]], { novo: true, semGesto: true });
     camera(c, q.x, q.z + .2, zoom(lf, len, AB * .9, ME * 1.1)); },
   // T9: o portão cede; pega o taco e recua lutando
-  (lf, f, len, c) => { hora(9.88, 9.95); roupa('treino'); corpos(f); esconde('e62toalha', true); esconde('e62d1', true);
+  (lf, f, len, c) => { hora(9.88, 9.95); corpos(f); esconde('e62toalha', true); esconde('e62d1', true);
     const tt = 14, td = palavra(9, 'devagar') - 6, tbr = palavra(9, 'braço') - 8, tl = palavra(9, 'luta') - 4, tv = palavra(9, 'Vai') - 6, tm = palavra(9, 'menos') - 4;
     abre(sm((lf - 6) / 20));
     const Z0_ = [P(25.3, 18.6), P(26.3, 18.8), P(25.6, 19.7), P(24.8, 19.8), P(26.8, 20), P(23.8, 20.2)], R0 = P(25.4, 15.6), R1 = P(25.4, 14.6);
@@ -137,7 +133,7 @@ const TOMADAS = [
     [g1, g2].forEach(q => som('bathit', { q, causa: GATE[0].g, motivo: 'taco no zumbi', db: -15 })); som('metal_hit', { q: 8, causa: porUid('e62g1'), motivo: 'o portão cede', db: -16 });
     camera(c, p.x, p.z + .9, zoom(lf, len, AB * .95, AB)); },
   // T10: derruba o terceiro, afasta e acena com a mão livre; a câmera sobe
-  (lf, f, len, c) => { hora(10, 10.1); roupa('treino'); corpos(f); esconde('e62toalha', true); esconde('e62d1', true); esconde('e62taco', false); abre(1);
+  (lf, f, len, c) => { hora(10, 10.1); corpos(f); esconde('e62toalha', true); esconde('e62d1', true); esconde('e62taco', false); abre(1);
     const ta = 10, tg = palavra(10, 'agachamento') - 4, tq = palavra(10, 'Qual') - 4, tm = palavra(10, 'Manda') - 6, R0 = P(25.4, 14.6), R1 = P(25.4, 13.4);
     const p = lf < tg ? R0 : passo(R0, R1, lf, tg, tm);
     seq(lf, f, p, lf < tm ? SUL : FRENTE, [[0, 's_attackbat'], [tg, 's_walkbwdaimbat', { loop: true }], [tq, 's_walkbwdaimbatslow', { loop: true }], [cabe(tm, 's_emotewavebye', len), 's_emotewavebye']], { novo: true, semGesto: true });
