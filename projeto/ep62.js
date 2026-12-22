@@ -57,7 +57,7 @@ const MAT = P(25.5, 15.3), FUNDO_SALA = P(24.8, 13.8), PERTO_TACO = P(24.8, 15.2
 const { fechado: FE, medio: ME, aberto: AB, geral: GE } = PLANO;
 const camera = (c, x, z, h) => camOn(c, x, z, h, .45);
 const zoom = (lf, len, a, b) => a * Math.pow(b / a, sm(lf / len));
-const somGrade = q => som('metal_hit', { q, causa: GATE[0].g, motivo: 'mão do zumbi no portão', db: -22 });
+const somGrade = q => som('object_barricade_metal_hit_01', { q, causa: GATE[0].g, motivo: 'mão do zumbi no portão', db: -22 });
 const gemer = q => som(['BH_MalePlayer_ExerciseGrunts_03', 'JL_MalePlayer_ExerciseGrunts_01', 'JL_MalePlayer_ExerciseGrunts_02'][q % 3], { q, causa: 'S', motivo: 'esforço dele na repetição', db: -20 });
 const esconde = (uid, v) => { const o = porUid(uid); if (o) o.visible = v; };
 const passo = (p, q, lf, t0, t1) => { const k = sm((lf - t0) / Math.max(1, t1 - t0)); return new THREE.Vector3(lerp(p.x, q.x, k), 0, lerp(p.z, q.z, k)); };
@@ -130,7 +130,7 @@ const TOMADAS = [
     em(0, P(25.4, 16.6), g1, [[g1, 'z_hit'], [g2, 'z_death']]);
     em(1, P(26.1, 16.4), gv, [[gv, 'z_shovefall']]);
     for (let i = 2; i < 6; i++) em(i, P([25.7, 24.8, 26.6, 24.2][i - 2], [17.4, 17.9, 18.2, 18.4][i - 2]), len);
-    [g1, g2].forEach(q => som('bathit', { q, causa: GATE[0].g, motivo: 'taco no zumbi', db: -15 })); som('metal_hit', { q: 8, causa: porUid('e62g1'), motivo: 'o portão cede', db: -16 });
+    [g1, g2].forEach(q => som('bathit', { q, causa: GATE[0].g, motivo: 'taco no zumbi', db: -15 })); som('object_barricade_metal_hit_01', { q: 8, causa: porUid('e62g1'), motivo: 'o portão cede', db: -16 });
     camera(c, p.x, p.z + .9, zoom(lf, len, AB * .95, AB)); },
   // T10: derruba o terceiro, afasta e acena com a mão livre; a câmera sobe
   (lf, f, len, c) => { hora(10, 10.1); corpos(f); esconde('e62toalha', true); esconde('e62d1', true); esconde('e62taco', false); abre(1);
