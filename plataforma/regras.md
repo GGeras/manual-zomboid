@@ -10,6 +10,20 @@ de cada uma e notas do Jose, como no catálogo. Gerado da **main** a cada deploy
 - **Sinais** (automáticos): **caro** (lido sempre/por vídeo e grande), **repetida** (mesma regra em 2+ docs), **manual** (passos "conferir", "à mão", "perguntar ao Jose": candidato a automatizar), **ruído** (ninguém cita, doc ou `.bat` de um episódio só).
 - **Notas**: em cada doc ou seção, com etiqueta (Ruído, Caro, Automatizar, Desatualizada, Conflito, Ajuste). Banco: `supabase/migrations/20261211150000_regras_notas.sql`. Estado: aberta → **mudou** (a seção mudou depois da nota: conferir e resolver) → resolvida.
 
+## Distribuição das regras (jogo × formato)
+`plataforma/escopo-regras.json` diz onde cada doc (ou seção, `doc#slug`) vale; a aba filtra por **vale para**.
+
+| escopo | vale em | exemplo |
+|---|---|---|
+| `geral` | todos | colaboração, git, áudio, métricas, Central |
+| `zomboid` (padrão) | PZ Dicas e PZ Cinema | fatos, catálogo, qualidade de take, cenários |
+| `dicas` | PZ Dicas (câmera de cima) | roteiro, capas, prévia/final |
+| `cinema` | PZ Cinema (3D) | vídeo 3D, primeira pessoa |
+| `minecraft` | Minecraft | (nenhuma ainda) |
+
+- Doc novo: entra em `zomboid`; se for de um formato só ou geral, adicionar a linha no JSON.
+- Os docs não foram movidos nem reescritos. Pendente: separar o `CLAUDE.md` (seção 4 mistura geral, dicas e cinema) em núcleo + um doc por formato.
+
 ## Início de sessão (Claude)
 1. `git fetch origin` + `git pull` na main (CLAUDE.md seção 8).
 2. `python plataforma/scripts/regras_central.py --pendencias`: notas abertas do Jose nas regras. Aplicar no doc certo, no mesmo PR do trabalho ou num PR próprio; depois `--resolver ID`.
