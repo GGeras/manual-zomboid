@@ -86,6 +86,6 @@ export function rosto(h, nome = 'neutro', o = {}) { const P = pecas(h); if (!P) 
   const soma = l => { const o2 = { ...N }, t = Math.max(1, l.reduce((a, x) => a + x[1], 0)); l.forEach(([n, w]) => { const q = ficha(n); for (const c in N) o2[c] += (q[c] - N[c]) * w / t; }); return o2; };
   const e = Array.isArray(nome) ? soma(nome) : nome && nome.para ? mistura(ficha(nome.de || 'neutro'), ficha(nome.para), cl(nome.k ?? 1)) : mistura(N, ficha(nome), cl(o.peso ?? 1));
   if (o.olharX != null) e.olharX = o.olharX; if (o.olharY != null) e.olharY = o.olharY; if (o.f != null && e.olho > .3) e.olho *= pisca(o.f);
-  const chave = Object.keys(N).map(c => e[c].toFixed(2)).join(); if (chave === P.chave) return e; P.chave = chave;
+  const chave = Object.keys(N).map(c => e[c].toFixed(2)).join(); if (chave === P.chave) return e; P.chave = chave; P.cv.c.__chave = chave;   // impressao.js: o que está pintado neste canvas
   if (Object.keys(N).every(c => Math.abs(e[c] - N[c]) < .005)) P.cv.x.putImageData(P.O, X0 * P.s, Y0 * P.s); else monta(P, e);
   P.mp.needsUpdate = true; return e; }

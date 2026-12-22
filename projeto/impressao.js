@@ -6,16 +6,19 @@
 // revisar.py (só remede a tomada que mudou). O render_par.py ainda confere 1 quadro de cada tomada reaproveitada (prova).
 const H0 = 2166136261, mx = (h, n) => Math.imul(h ^ n, 16777619) >>> 0, mf = (h, v) => mx(h, Math.round((Number.isFinite(v) ? v : 0) * 2000) | 0);
 const ms = (h, s) => { for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
-const GEO = new WeakMap(), TEX = new WeakMap(), UNI = new WeakMap();
-const amostraArr = (h, a) => { h = mx(h, a.length); const p = Math.max(1, Math.floor(a.length / 97)); for (let i = 0; i < a.length; i += p) h = mf(h, a[i]); return h; };
-const geo = g => { const v = Object.values(g.attributes).reduce((a, x) => a + (x.version || 0), (g.index && g.index.version) || 0), c = GEO.get(g); if (c && c.v === v) return c.h;
-  let h = H0; for (const n in g.attributes) { h = ms(h, n); h = amostraArr(h, g.attributes[n].array); } if (g.index) h = amostraArr(h, g.index.array); GEO.set(g, { v, h }); return h; };
-// canvas que muda a todo quadro (o rosto) é lido só na região pequena que muda: amostra 24 × 24 do canvas inteiro
+const TEX = new WeakMap(), UNI = new WeakMap();
+// lê o vetor INTEIRO, uma vez por versão (22/12, achado do chat do Minecraft: por amostra, mover um bloco entre muitos podia não mudar o número;
+// vetor mudado sem needsUpdate também não chega à placa, então a versão basta)
+const VET = new WeakMap(), vetor = (a, v = 0) => { const c = VET.get(a); if (c && c.v === v) return c.h; let h = mx(H0, a.length); for (let i = 0; i < a.length; i++) h = mf(h, a[i]); VET.set(a, { v, h }); return h; };
+const atr = (h, a) => mx(h, a.isInterleavedBufferAttribute ? vetor(a.data.array, a.data.version) : vetor(a.array, a.version));
+const geo = g => { let h = H0; for (const n in g.attributes) h = atr(ms(h, n), g.attributes[n]); if (g.index) h = atr(h, g.index); h = mx(h, Math.min(g.drawRange.count, 1e9) | 0); return mx(h, g.drawRange.start | 0); };
+// canvas: quem o pinta diz o que pintou em canvas.__chave (o rosto, expressoes.js); sem isso, miniatura de 24 × 24
 const cvp = document.createElement('canvas'); cvp.width = cvp.height = 24; const cxp = cvp.getContext('2d', { willReadFrequently: true });
 const SRC = new Set(); export const arquivos = () => [...SRC, ...[...document.images].map(i => i.currentSrc || i.src).filter(u => u && !u.startsWith('data:'))];
-const tex = t => { if (!t) return 0; const c = TEX.get(t); if (c && c.v === t.version) return c.h; const im = t.image; let h = mx(H0, (im && im.width) || 0);
-  if (im) { if (im.data) h = amostraArr(h, im.data); else if (im.getContext || typeof im.src === 'string') { if (im.src && im.src.length <= 400) SRC.add(im.src); if (im.src) h = ms(h, im.src.length > 400 ? im.src.length + im.src.slice(-300) : im.src.split('?')[0]); else { try { cxp.clearRect(0, 0, 24, 24); cxp.drawImage(im, 0, 0, 24, 24); const d = cxp.getImageData(0, 0, 24, 24).data; for (let i = 0; i < d.length; i += 4) h = mx(h, (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); } catch (e) { h = mx(h, 7); } } } }
-  h = mf(h, t.offset.x); h = mf(h, t.offset.y); h = mf(h, t.repeat.x); h = mf(h, t.repeat.y); TEX.set(t, { v: t.version, h }); return h; };
+const tex = t => { if (!t) return 0; const c = TEX.get(t); const uv = h => mf(mf(mf(mf(mf(h, t.offset.x), t.offset.y), t.repeat.x), t.repeat.y), t.rotation);   // sempre somado: água correndo só desliza, sem mudar a versão
+  if (c && c.v === t.version) return uv(c.h); const im = t.image; let h = mx(H0, (im && im.width) || 0);
+  if (im) { if (im.data) h = mx(h, vetor(im.data, t.version)); else if (im.__chave) h = ms(h, im.__chave); else if (im.getContext || typeof im.src === 'string') { if (im.src && im.src.length <= 400) SRC.add(im.src); if (im.src) h = ms(h, im.src.length > 400 ? im.src.length + im.src.slice(-300) : im.src.split('?')[0]); else { try { cxp.clearRect(0, 0, 24, 24); cxp.drawImage(im, 0, 0, 24, 24); const d = cxp.getImageData(0, 0, 24, 24).data; for (let i = 0; i < d.length; i += 4) h = mx(h, (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); } catch (e) { h = mx(h, 7); } } } }
+  TEX.set(t, { v: t.version, h }); return uv(h); };
 const val = (h, v) => { if (v == null) return mx(h, 3); if (typeof v === 'number') return mf(h, v); if (typeof v === 'boolean') return mx(h, v ? 1 : 0); if (v.isTexture) return mx(h, tex(v)); if (v.isColor) return mf(mf(mf(h, v.r), v.g), v.b);
   if (v.elements) { for (const e of v.elements) h = mf(h, e); return h; } if (Array.isArray(v) || ArrayBuffer.isView(v)) { for (let i = 0; i < Math.min(v.length, 64); i++) h = val(h, v[i]); return h; }
   if (typeof v === 'object') { for (const k of ['x', 'y', 'z', 'w']) if (typeof v[k] === 'number') h = mf(h, v[k]); } return h; };
@@ -36,7 +39,7 @@ export function cria(THREE, scene, cams) {
   let s = 0; const anda = (o) => { if (!o.visible) return; let q = val(H0, o.matrixWorld);
     if (o.isLight) { q = val(val(val(val(q, o.intensity), o.color), o.groundColor), o.distance); if (o.target) q = val(q, o.target.matrixWorld); }
     else if (o.geometry && o.material) { q = mx(mx(q, geo(o.geometry)), o.renderOrder | 0); q = mx(q, (o.castShadow ? 1 : 0) | (o.receiveShadow ? 2 : 0)); for (const m of [].concat(o.material)) if (m) q = mat(q, m);
-      if (o.isInstancedMesh) { q = mx(q, o.count); q = amostraArr(q, o.instanceMatrix.array); if (o.instanceColor) q = amostraArr(q, o.instanceColor.array); }
+      if (o.isInstancedMesh) { q = mx(q, o.count); q = atr(q, o.instanceMatrix); if (o.instanceColor) q = atr(q, o.instanceColor); }
       if (o.isSkinnedMesh) for (const b of o.skeleton.bones) q = val(q, b.matrixWorld); }
     s = (s + q) >>> 0; for (const c of o.children) anda(c); };
   anda(scene); h = mx(h, s);
