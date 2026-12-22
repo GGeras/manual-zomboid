@@ -2293,8 +2293,8 @@
   },
   "combate-empurrao": {
    "texto": "Empurrão (espaço) afasta e pode derrubar; pisar em zumbi caído não gasta a arma",
-   "build": "B42",
-   "fonte": "projectzomboid.wiki combat-basics",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/shared/keyBinding.lua (MELEE = KEY_SPACE, tecla padrão) + projectzomboid.wiki combat-basics",
    "eps": [
     "08"
    ]
@@ -3595,6 +3595,12 @@
    "texto": "Dá para treinar até Esforço Intenso; em Esforço Excessivo o treino para ou nem começa. Também não começa com Sobrecarga Elevada ou pior, com Agonia, sentado ou no carro. Duração de 10 a 60 min, de 10 em 10",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/client/ISUI/ISFitnessUI.lua (enduranceLevelThreshold = 2; HEAVY_LOAD > 2; PAIN > 3; duração 10–60); nomes: referencias/dados-do-jogo/moodles.md",
+   "eps": []
+  },
+  "exe-onde-treinar": {
+   "texto": "O treino começa na aba Saúde: o botão Exercitar-se abre a janela de exercícios",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/client/XpSystem/ISUI/ISHealthPanel.lua (botão ContextMenu_Fitness → ISFitnessUI)",
    "eps": []
   },
   "exe-proteina-forca": {
