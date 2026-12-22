@@ -58,14 +58,14 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | objeto | `objeto.bowlground` → `objeto.bowlsalad_ground` | sim | a salada da virada |
 | objeto | `objeto.cookingpotforgedground`, `objeto.lantern_hurricane`, `objeto.mug_metal`, `objeto.axe_old` | sim | acampamento do mapa |
 | objeto | `objeto.fogueira`* | não | fogueira do mapa |
-| objeto | `jogo:SurvivalMag1` (mesa), `jogo:Magazine` (mão) | não existe no catálogo | a revista |
+| objeto | `objeto.survivalmag1` (mesa), `objeto.magazine` (mão) | não * (importado 22/12) | a revista |
 | ícone | `jogo:SkullPoison` (`media/ui/SkullPoison.png`), `jogo:trait_herbalist_prof` | não existe no catálogo | caveira e traço |
 | animação | `animacao.s_forage`, `animacao.s_lootlow`, `animacao.s_lootmid`, `animacao.s_read`, `animacao.s_making`, `animacao.s_idleeating1h_small`, `animacao.s_emotepainstomach` | sim | ações do jogo |
 | animação | `animacao.s_emoteno`, `animacao.s_emoteshrug`, `animacao.s_thumbsup`, `animacao.s_emotewavehi` | sim | reações |
 | animal | `animal.doe` | sim | mata viva |
 | efeito | `efeito.luz_fogueira` | sim | luz da fogueira |
 | som | `som.ambiente_e_clima_ambientoutsidedaybirds_ogg`*, `som.agricultura_e_pesca_bushes1_ogg`*, `som.ambiente_e_clima_campfire_wav`*, `som.jogo_b42_player_reading_book_open_01_ogg`*, `som.jogo_b42_player_reading_book_page_flip_01_ogg`*, `som.itens_e_comida_pz_eating_wav`*, `som.itens_e_comida_pz_openbag_wav`* | nenhum som está aprovado | ambiente e ações |
-| som | `jogo:AddItemInRecipe` | não existe no catálogo | o cogumelo entra na tigela (ISAddItemInRecipe) |
+| som | `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg` | não * (importado 22/12) | o cogumelo entra na tigela (ISAddItemInRecipe) |
 
 ## Identidade
 - **Paleta:** verde-musgo e ocre de outono, neblina clara ao fundo (cor do jogo, sem tinta), roxo só no veneno.
@@ -269,7 +269,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | mão | vazia: o cogumelo está na mesa | item pousado antes do gesto |
 | animação | `Emote:shrug` em "como" | dúvida: dá de ombros |
 | animais | nenhum: o item é o assunto | não disputa o olho |
-| objetos | `jogo:SurvivalMag1` mesa@20.9,17.2; `objeto.mushroomgeneric1` mesa@20.4,17.2; `objeto.gardenbasket_ground` mesa@20.1,16.8; `objeto.mug_metal` mesa@21.2,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
+| objetos | `objeto.survivalmag1` mesa@20.9,17.2; `objeto.mushroomgeneric1` mesa@20.4,17.2; `objeto.gardenbasket_ground` mesa@20.1,16.8; `objeto.mug_metal` mesa@21.2,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra batida | piso real do mapa |
 | câmera | médio, de perfil, na altura do peito: ele atrás da mesa, cogumelo na frente | tipo diferente da tomada anterior |
 | transição | corte: foi até a mesa | troca com motivo |
@@ -289,7 +289,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "Desconhecido", "numeros": [], "nivel": "C"}],
- "objetos": [{"id": "jogo:SurvivalMag1", "onde": "mesa@20.9,17.2"}, {"id": "objeto.mushroomgeneric1", "onde": "mesa@20.4,17.2"}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
+ "objetos": [{"id": "objeto.survivalmag1", "onde": "mesa@20.9,17.2"}, {"id": "objeto.mushroomgeneric1", "onde": "mesa@20.4,17.2"}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda"}],
  "entra_de": "corte",
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
@@ -303,10 +303,10 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | lugar | `cenario.floresta`*, mesa do acampamento@20,18.2 | o assunto e o lugar no mesmo quadro |
 | luz | 9 h 30 → 9 h 48; sol de lado na mesa | a hora só avança; fonte do jogo |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo (CLAUDE.md 4.3) |
-| mão | pega `jogo:SurvivalMag1` da mesa com a esquerda (modelo de mão do jogo: Magazine) | item pousado antes do gesto |
+| mão | pega `objeto.survivalmag1` da mesa com a esquerda (modelo de mão do jogo: Magazine) | item pousado antes do gesto |
 | animação | `Loot` em "vantagem" → `Read:book` em "revista" | o jogo usa Read:book e a revista na mão secundária (ISReadABook) |
 | animais | nenhum: o item é o assunto | não disputa o olho |
-| objetos | `objeto.mug_metal` mesa@21.2,16.8; `jogo:SurvivalMag1` mesa@20.9,17.2; `objeto.mushroomgeneric1` mesa@20.4,17.2; `objeto.gardenbasket_ground` mesa@20.1,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
+| objetos | `objeto.mug_metal` mesa@21.2,16.8; `objeto.survivalmag1` mesa@20.9,17.2; `objeto.mushroomgeneric1` mesa@20.4,17.2; `objeto.gardenbasket_ground` mesa@20.1,16.8; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra batida | piso real do mapa |
 | câmera | perto, item e mãos em destaque: a revista aberta, a capa legível | tipo diferente da tomada anterior |
 | transição | mistura: da dúvida para a revista | troca com motivo |
@@ -319,14 +319,14 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 {"fala": "O traço Herbalista, vantagem da criação do personagem, ou a revista Sobrevivência na Natureza resolve: o venenoso ganha uma caveira.",
  "lugar": "cenario.floresta:mesa do acampamento@20,18.2",
  "hora": [9.5, 9.8],
- "acoes": [{"acao": "Loot", "palavra": "vantagem", "alvo": "mesa@20.9,17.2", "pega": {"item": "jogo:Magazine", "mao": "L"}}, {"acao": "Read:book", "palavra": "revista", "alvo": "-"}],
+ "acoes": [{"acao": "Loot", "palavra": "vantagem", "alvo": "mesa@20.9,17.2", "pega": {"item": "objeto.magazine", "mao": "L"}}, {"acao": "Read:book", "palavra": "revista", "alvo": "-"}],
  "maos_inicio": {"R": null, "L": null},
  "quem": ["S"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "traço", "numeros": [], "nivel": "B"}],
- "objetos": [{"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "jogo:SurvivalMag1", "onde": "mesa@20.9,17.2"}, {"id": "objeto.mushroomgeneric1", "onde": "mesa@20.4,17.2"}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
+ "objetos": [{"id": "objeto.mug_metal", "onde": "mesa@21.2,16.8"}, {"id": "objeto.survivalmag1", "onde": "mesa@20.9,17.2"}, {"id": "objeto.mushroomgeneric1", "onde": "mesa@20.4,17.2"}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
  "sons": [{"id": "som.jogo_b42_player_reading_book_open_01_ogg", "causa": "abre a revista"}, {"id": "som.jogo_b42_player_reading_book_page_flip_01_ogg", "causa": "vira a página"}],
  "entra_de": "T5.fim",
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
@@ -344,7 +344,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | mão | revista já na mesa; tira `objeto.mushroomgeneric4_hand` da cesta com a esquerda | item pousado antes do gesto |
 | animação | `Loot` em "cogumelo"; reação do kit: decepcao em "guardado" | tira da cesta o que já estava lá e se surpreende (o modelo do jogo não tem pálpebra: reação de cabeça e peito) |
 | animais | nenhum: o item é o assunto | não disputa o olho |
-| objetos | `objeto.gardenbasket_ground` mesa@20.1,16.8; `jogo:SurvivalMag1` mesa@20.9,17.2 (fechada); `objeto.mushroomgeneric1` mesa@20.4,17.2; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
+| objetos | `objeto.gardenbasket_ground` mesa@20.1,16.8; `objeto.survivalmag1` mesa@20.9,17.2 (fechada); `objeto.mushroomgeneric1` mesa@20.4,17.2; `objeto.lantern_hurricane` mesa@20.6,16.8 (apagado: é dia) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra batida | piso real do mapa |
 | câmera | do alto, parado: a mesa de cima: cesta, revista e a mão | tipo diferente da tomada anterior |
 | transição | corte: alguns minutos depois, a revista pousada | troca com motivo |
@@ -364,7 +364,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "costas": false,
  "camera": {"tipo": "alto", "excecao": null},
  "modais": [{"palavra": "guardado", "numeros": [], "nivel": "B"}],
- "objetos": [{"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "jogo:SurvivalMag1", "onde": "mesa@20.9,17.2", "estado": "fechada"}, {"id": "objeto.mushroomgeneric1", "onde": "mesa@20.4,17.2"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
+ "objetos": [{"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "objeto.survivalmag1", "onde": "mesa@20.9,17.2", "estado": "fechada"}, {"id": "objeto.mushroomgeneric1", "onde": "mesa@20.4,17.2"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
  "sons": [{"id": "som.itens_e_comida_pz_openbag_wav", "causa": "a mão entra na cesta"}],
  "entra_de": "corte",
  "reacoes": [{"tipo": "decepcao", "palavra": "guardado"}],
@@ -425,7 +425,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | câmera | perto, item e mãos em destaque: a tigela e as mãos; em "caveira", aproximação curta enquanto o rosto recua | tipo diferente da tomada anterior |
 | transição | corte: volta à mesa | troca com motivo |
 | duração | 8,1 s | palavras ÷ 2,6; acertar pela voz |
-| som | `jogo:AddItemInRecipe` o cogumelo entra na tigela | no quadro da ação |
+| som | `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg` o cogumelo entra na tigela | no quadro da ação |
 | modal | A · `Q.bloco`: TIGELA + COGUMELO → SALADA COM VENENO, caveira em "caveira" · SEM HERBALISTA em "salada" | entra na palavra |
 | fato | cog-prato-caveira | isKnownPoison do prato compara addedPoisonBy com o seu nome |
 
@@ -441,7 +441,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "camera": {"tipo": "perto", "excecao": null},
  "modais": [{"palavra": "salada", "numeros": [], "nivel": "A"}],
  "objetos": [{"id": "objeto.bowlground", "onde": "mesa@20.8,17.2", "estado": "vira `objeto.bowlsalad_ground` em \"salada\""}, {"id": "objeto.mushroomgeneric5", "onde": "mesa@20.4,17.2"}, {"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@20.6,16.8", "estado": "apagado: é dia"}],
- "sons": [{"id": "jogo:AddItemInRecipe", "causa": "o cogumelo entra na tigela"}],
+ "sons": [{"id": "som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg", "causa": "o cogumelo entra na tigela"}],
  "entra_de": "corte",
  "reacoes": [{"tipo": "nojo", "palavra": "caveira"}],
  "fontes": [{"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "é dia"}],
@@ -458,7 +458,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | mão | vazia: tudo ficou na mesa | item pousado antes do gesto |
 | animação | `Emote:shrug` em "arriscaria" → `Emote:wavehi` em "Manda" | pergunta e despedida |
 | animais | nenhum: o item é o assunto | não disputa o olho |
-| objetos | `objeto.gardenbasket_ground` mesa@20.1,16.8; `jogo:SurvivalMag1` mesa@20.9,17.2 (fechada); `objeto.fogueira`* chão@19,22 (acesa) | 3 ou mais objetos do lugar, apoiados na superfície |
+| objetos | `objeto.gardenbasket_ground` mesa@20.1,16.8; `objeto.survivalmag1` mesa@20.9,17.2 (fechada); `objeto.fogueira`* chão@19,22 (acesa) | 3 ou mais objetos do lugar, apoiados na superfície |
 | chão | terra batida | piso real do mapa |
 | câmera | sobe e abre até o lugar inteiro: do personagem ao acampamento cercado de mata | tipo diferente da tomada anterior |
 | transição | corte: volta ao acampamento | troca com motivo |
@@ -478,11 +478,11 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "costas": false,
  "camera": {"tipo": "sobe", "excecao": null},
  "modais": [{"palavra": "revista", "numeros": [], "nivel": "C"}],
- "objetos": [{"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "jogo:SurvivalMag1", "onde": "mesa@20.9,17.2", "estado": "fechada"}, {"id": "objeto.fogueira", "onde": "chão@19,22", "estado": "acesa"}],
+ "objetos": [{"id": "objeto.gardenbasket_ground", "onde": "mesa@20.1,16.8"}, {"id": "objeto.survivalmag1", "onde": "mesa@20.9,17.2", "estado": "fechada"}, {"id": "objeto.fogueira", "onde": "chão@19,22", "estado": "acesa"}],
  "fontes": [{"id": "objeto.fogueira", "acesa": true}],
  "sons": [{"id": "som.ambiente_e_clima_ambientoutsidedaybirds_ogg", "causa": "ambiente da mata de manhã, a tomada toda"}],
  "entra_de": "corte",
- "exemplo": {"tipo": "recap", "partes": [{"palavra": "revista", "onde": "cena", "id": "jogo:SurvivalMag1", "ve": "a revista já lida, na mesa"}, {"palavra": "cogumelo", "onde": "cena", "id": "objeto.gardenbasket_ground", "ve": "a cesta de cogumelos ao lado"}]}}
+ "exemplo": {"tipo": "recap", "partes": [{"palavra": "revista", "onde": "cena", "id": "objeto.survivalmag1", "ve": "a revista já lida, na mesa"}, {"palavra": "cogumelo", "onde": "cena", "id": "objeto.gardenbasket_ground", "ve": "a cesta de cogumelos ao lado"}]}}
 ```
 
 ## Modais
@@ -576,6 +576,6 @@ Mas tem um truque: faça uma salada com o cogumelo. Se a caveira aparecer, ele t
 
 ## Pendências
 - **Teste no jogo:** a caveira na salada (T9) está confirmada só por leitura do código (`EvolvedRecipe.addPoison` + `IsoGameCharacter.isKnownPoison`). Se o teste falhar, T9 sai e a virada passa para T7 (a revista revela o que já estava guardado).
-- Trazer pelo pipeline: `jogo:SurvivalMag1`, `jogo:Magazine`, `jogo:SkullPoison`, `jogo:trait_herbalist_prof` e `jogo:AddItemInRecipe`.
+- Trazer pelo pipeline: `objeto.survivalmag1`, `objeto.magazine`, `jogo:SkullPoison`, `jogo:trait_herbalist_prof` e `som.jogo_b42_player_cooking_add_item_in_recipe_01_ogg`.
 - `cenario_para.py "Coleta"` não achou cenário adaptado; lugar definido pela pauta. O nicho do cabeçalho é o que o Jose já marcou para `floresta`.
 - Fora do mapa, pôr na montagem: cogumelos do toco (T1), o 2º cogumelo do chão (T0), cesta, tigela e revista. Em T2 a muda e o cogumelo do mapa dividem o mesmo ladrilho: separar como na ficha.

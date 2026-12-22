@@ -271,7 +271,13 @@ def montar():
             if m and 'model' in m[0]: o['modelo'] = m[0]['model']   # item 3D do jogo no lugar do sprite (rádio, walkie): registro, a prévia usa o sprite
             if v: o['v'] = v
             objs[anc] = o
+    for anc, o in ENTIDADES.items(): objs.setdefault(anc, o)
     return objs, fora, glbs
+
+# construções de scripts/generated/entities que não são IsMoveAble (o laço de móveis não as vê): SpriteConfig do script, coluna = x e linha = y
+# (conferido na Roda de Oleiro, que está nos dois lugares). entity_forge_i.txt: face S = 61 20; face E = 21 / 62. Pedida pelo EP63 (22/12)
+ENTIDADES = {'crafted_01_61': {'tipo': 'movel', 'g': 'construcao', 'n': 'Primitive Forge', 'pt': 'Forja Primitiva',
+             'd': {'S': [['crafted_01_61', 0, 0], ['crafted_01_20', 1, 0]], 'E': [['crafted_01_21', 0, 0], ['crafted_01_62', 0, 1]]}}}
 
 def m3ds(o):   # malhas 3D de um objeto: {dir: m} ou, no portão duplo, {dir: [[peça, m], ...]}
     return [x for v in (o.get('m3d') or {}).values() for x in ([y[1] for y in v] if isinstance(v, list) else [v])]

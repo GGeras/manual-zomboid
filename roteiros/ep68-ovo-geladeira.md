@@ -427,7 +427,7 @@ Descrição: por que o ovo não choca, quanto tempo leva e onde não guardar.
 | câmera | médio, baixo, pintinho e galinha inteiros, de perfil | tamanhos comparados |
 | transição | passagem: ovos fora do frio já nasceram | salto de semanas |
 | duração | 7,3 s (19 palavras ÷ 2,6) | estimada; a voz real manda |
-| som | nenhum aprovado: importar AnimalVoiceChickIdle do jogo | som do pintinho fora do catálogo |
+| som | `som.jogo_b42_animal_chick_vocal_idle_01_ogg`* no pintinho | som do jogo (AnimalVoiceChickIdle) |
 | modal | B · `Q.bloco` (barra): "PINTINHO → GALINHA: UNS 4 MESES E MEIO", amarelo; entra em "pintinho" e "meses" | prazo, com os dois bichos na cena |
 | fato | ani-choca-sozinho, ani-pintinho-idade | 504 h até nascer; depois 126 dias × 1,05 a 1,125 = 132 a 141 dias |
 
@@ -443,7 +443,7 @@ Descrição: por que o ovo não choca, quanto tempo leva e onde não guardar.
  "modais": [{"palavra": "pintinho", "numeros": [], "nivel": "B"}, {"palavra": "meses", "numeros": ["4"], "nivel": "B"}],
  "objetos": [{"id": "objeto.galinheiro", "onde": "37; 26", "estado": "porta aberta"}, {"id": "objeto.cocho_comida", "onde": "41; 26", "estado": "cheio"}, {"id": "objeto.cocho_agua", "onde": "44; 29", "estado": "cheio"}],
  "passagem": "semanas depois: os pintinhos nasceram",
- "sons": [],
+ "sons": [{"id": "som.jogo_b42_animal_chick_vocal_idle_01_ogg", "causa": "o pintinho pia no cercado"}],
  "entra_de": "corte",
  "costas": false,
  "exemplo": {"tipo": "antes-depois", "partes": [{"palavra": "pintinho", "onde": "cena", "ve": "o pintinho que ele acaricia", "id": "animal.chick"}, {"palavra": "galinha", "onde": "cena", "ve": "a galinha adulta ao lado, para comparar o tamanho", "id": "animal.hen"}]},
@@ -555,5 +555,5 @@ Quantos pintinhos você já gelou? Manda pra quem guarda todo ovo.
 - Mapa: há um peru (43; 31) no cercado das galinhas; tirar no episódio (um cercado por espécie). Há mato dentro da cozinha (`d_plants_1_7` em 14,67; 2,46), colado na geladeira: esconder em T6 e T7.
 - A geladeira do catálogo é uma caixa com sprite, sem porta aberta: o ovo some na mão junto da porta fechada, como no jogo.
 - `objeto.lamp` no balcão da cozinha (11,6; 2) é colocada pelo episódio; conferir a distância de até 3 m do personagem.
-- Som do pintinho (`AnimalVoiceChickIdle`), da galinha ciscando (`AnimalVoiceChickenIdlePeck`), de pegar ovos (`GrabEggs`) e da geladeira abrindo (`OpenFridge`) existem no jogo e não no catálogo: importar.
+- Importados do jogo em 22/12, a revisar na Central: pintinho (`som.jogo_b42_animal_chick_vocal_idle_01_ogg`), galinha ciscando (`som.jogo_b42_animal_chicken_foley_idle_peck_01_ogg`), pegar ovos (`som.jogo_b42_player_farming_grab_eggs_start_01_ogg`) e geladeira abrindo (`som.jogo_b42_object_container_fridge_door_open_01_ogg`).
 - Aprovação pendente dos itens com `*`.

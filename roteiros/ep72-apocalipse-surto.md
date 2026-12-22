@@ -200,10 +200,10 @@ tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (12 tomadas, T0–T1
 | lugar | `cenario.rua`*, ponto 6: lixeiras da calçada (l203), 46.4,20.0 | saque de rua |
 | luz | 21 h 48; noite fechada de inverno: cinza-escuro neutro da tabela do jogo; `objeto.lantern_hurricane_handleupon` aceso no chão a menos de 2 m dele; postes apagados | noite com fonte do jogo a ≤ 3 m (L9) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo do canal |
-| mão | vazia → `jogo:BookBrown` na direita | o livro é o que aparece mais |
+| mão | vazia → `objeto.bookbrown` na direita | o livro é o que aparece mais |
 | animação | `animacao.s_lootmid` em "acha" | revira a lixeira e tira o livro |
 | animais | nenhum: foco na mão e na ação | nada disputa o olho |
-| objetos | `jogo:BookBrown`; `objeto.toolbox_ground`; `objeto.lantern_hurricane_handleupon`; `objeto.cannedsardines_ground`; `objeto.bandage`; `objeto.handgunammobox` | o que aparece mais |
+| objetos | `objeto.bookbrown`; `objeto.toolbox_ground`; `objeto.lantern_hurricane_handleupon`; `objeto.cannedsardines_ground`; `objeto.bandage`; `objeto.handgunammobox` | o que aparece mais |
 | chão | asfalto com neve do jogo (`clima.neve`, `clima.manchasNeve`), ao menos 30% do chão branco | inverno de verdade (A12) |
 | câmera | alto, desce ao médio na lixeira | mostra a rua vazia e a mão |
 | transição | corte: já saqueando a calçada | outra ação |
@@ -213,7 +213,7 @@ tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (12 tomadas, T0–T1
 | fato | sbx-saque-muda | 0,6 → 1,0 em ferramentas e livros de habilidade |
 
 ```tomada
-{"fala": "Saque é o que você acha pelo mapa. No Surto vem mais ferramenta e livro de habilidade.", "lugar": "cenario.rua:ponto 6", "hora": [21.8, 21.85], "acoes": [{"acao": "Loot", "palavra": "acha", "alvo": "lixeira@46.4,19.4", "pega": {"item": "jogo:BookBrown", "mao": "R"}}], "maos_inicio": {"R": null, "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "alto-desce", "excecao": null}, "modais": [{"palavra": "mais ferramenta", "numeros": [], "nivel": "B"}], "objetos": [{"id": "jogo:BookBrown", "onde": "lixeira → mão direita"}, {"id": "objeto.toolbox_ground", "onde": "calçada, 45.4,19.6"}, {"id": "objeto.lantern_hurricane_handleupon", "onde": "calçada, 46.0,20.9", "estado": "aceso"}, {"id": "objeto.cannedsardines_ground", "onde": "calçada, 47.0,20.6"}, {"id": "objeto.bandage", "onde": "calçada, 47.3,20.7"}, {"id": "objeto.handgunammobox", "onde": "calçada, 47.6,20.6"}], "fontes": [{"id": "lampiao", "acesa": true}, {"id": "luminaria", "acesa": false, "apagada": "poste sem energia"}], "ficha": null, "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [], "entra_de": "corte", "exemplo": {"tipo": "termo", "partes": [{"palavra": "acha", "onde": "animacao", "ve": "ele revira a lixeira"}, {"palavra": "ferramenta", "onde": "cena", "ve": "a caixa de ferramentas na calçada", "id": "objeto.toolbox_ground"}, {"palavra": "livro", "onde": "cena", "ve": "o livro sai da lixeira na mão dele", "id": "jogo:BookBrown"}]}, "termos": [{"termo": "Saque", "explica": "é o que você acha pelo mapa", "mostra": "jogo:BookBrown"}]}
+{"fala": "Saque é o que você acha pelo mapa. No Surto vem mais ferramenta e livro de habilidade.", "lugar": "cenario.rua:ponto 6", "hora": [21.8, 21.85], "acoes": [{"acao": "Loot", "palavra": "acha", "alvo": "lixeira@46.4,19.4", "pega": {"item": "objeto.bookbrown", "mao": "R"}}], "maos_inicio": {"R": null, "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "alto-desce", "excecao": null}, "modais": [{"palavra": "mais ferramenta", "numeros": [], "nivel": "B"}], "objetos": [{"id": "objeto.bookbrown", "onde": "lixeira → mão direita"}, {"id": "objeto.toolbox_ground", "onde": "calçada, 45.4,19.6"}, {"id": "objeto.lantern_hurricane_handleupon", "onde": "calçada, 46.0,20.9", "estado": "aceso"}, {"id": "objeto.cannedsardines_ground", "onde": "calçada, 47.0,20.6"}, {"id": "objeto.bandage", "onde": "calçada, 47.3,20.7"}, {"id": "objeto.handgunammobox", "onde": "calçada, 47.6,20.6"}], "fontes": [{"id": "lampiao", "acesa": true}, {"id": "luminaria", "acesa": false, "apagada": "poste sem energia"}], "ficha": null, "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [], "entra_de": "corte", "exemplo": {"tipo": "termo", "partes": [{"palavra": "acha", "onde": "animacao", "ve": "ele revira a lixeira"}, {"palavra": "ferramenta", "onde": "cena", "ve": "a caixa de ferramentas na calçada", "id": "objeto.toolbox_ground"}, {"palavra": "livro", "onde": "cena", "ve": "o livro sai da lixeira na mão dele", "id": "objeto.bookbrown"}]}, "termos": [{"termo": "Saque", "explica": "é o que você acha pelo mapa", "mostra": "objeto.bookbrown"}]}
 ```
 
 ### T7 · médio · o que não aumenta
@@ -223,10 +223,10 @@ tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (12 tomadas, T0–T1
 | lugar | `cenario.rua`*, ponto 6: lixeiras da calçada (l203), 46.4,20.0 | saque de rua |
 | luz | 21 h 51; noite fechada de inverno: cinza-escuro neutro da tabela do jogo; `objeto.lantern_hurricane_handleupon` aceso no chão a menos de 2 m dele; postes apagados | noite com fonte do jogo a ≤ 3 m (L9) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo do canal |
-| mão | `jogo:BookBrown` na direita | o livro achado na T6 |
+| mão | `objeto.bookbrown` na direita | o livro achado na T6 |
 | animação | `animacao.s_emoteno` em "iguais" | nega com a cabeça: isso não aumenta |
 | animais | nenhum: foco na mão e na ação | nada disputa o olho |
-| objetos | `objeto.cannedsardines_ground`; `objeto.bandage`; `objeto.handgunammobox`; `jogo:BookBrown`; `objeto.lantern_hurricane_handleupon`; `objeto.toolbox_ground` | os três nomes da fala lado a lado |
+| objetos | `objeto.cannedsardines_ground`; `objeto.bandage`; `objeto.handgunammobox`; `objeto.bookbrown`; `objeto.lantern_hurricane_handleupon`; `objeto.toolbox_ground` | os três nomes da fala lado a lado |
 | chão | asfalto com neve do jogo (`clima.neve`, `clima.manchasNeve`), ao menos 30% do chão branco | inverno de verdade (A12) |
 | câmera | perto, nos três itens e no rosto | cada nome aponta para um item |
 | transição | mistura | vira da lixeira para os três itens |
@@ -236,7 +236,7 @@ tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (12 tomadas, T0–T1
 | fato | sbx-saque-igual | comida, itens médicos e munição iguais nos dois |
 
 ```tomada
-{"fala": "Mas comida, remédio e munição ficam iguais.", "lugar": "cenario.rua:ponto 6", "hora": [21.85, 21.9], "acoes": [{"acao": "Emote:no", "palavra": "iguais", "alvo": "camera"}], "maos_inicio": {"R": "jogo:BookBrown", "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "perto", "excecao": null}, "modais": [{"palavra": "comida", "numeros": [], "nivel": "B"}], "objetos": [{"id": "jogo:BookBrown", "onde": "mão direita"}, {"id": "objeto.cannedsardines_ground", "onde": "calçada, 47.0,20.6"}, {"id": "objeto.bandage", "onde": "calçada, 47.3,20.7"}, {"id": "objeto.handgunammobox", "onde": "calçada, 47.6,20.6"}, {"id": "objeto.lantern_hurricane_handleupon", "onde": "calçada, 46.0,20.9", "estado": "aceso"}, {"id": "objeto.toolbox_ground", "onde": "calçada, 45.4,19.6"}], "fontes": [{"id": "lampiao", "acesa": true}, {"id": "luminaria", "acesa": false, "apagada": "poste sem energia"}], "ficha": null, "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [], "entra_de": "T6.fim", "exemplo": {"tipo": "mostra", "partes": [{"palavra": "comida", "onde": "cena", "ve": "a lata de sardinha", "id": "objeto.cannedsardines_ground"}, {"palavra": "remédio", "onde": "cena", "ve": "o curativo", "id": "objeto.bandage"}, {"palavra": "munição", "onde": "cena", "ve": "a caixa de munição", "id": "objeto.handgunammobox"}]}, "termos": []}
+{"fala": "Mas comida, remédio e munição ficam iguais.", "lugar": "cenario.rua:ponto 6", "hora": [21.85, 21.9], "acoes": [{"acao": "Emote:no", "palavra": "iguais", "alvo": "camera"}], "maos_inicio": {"R": "objeto.bookbrown", "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "perto", "excecao": null}, "modais": [{"palavra": "comida", "numeros": [], "nivel": "B"}], "objetos": [{"id": "objeto.bookbrown", "onde": "mão direita"}, {"id": "objeto.cannedsardines_ground", "onde": "calçada, 47.0,20.6"}, {"id": "objeto.bandage", "onde": "calçada, 47.3,20.7"}, {"id": "objeto.handgunammobox", "onde": "calçada, 47.6,20.6"}, {"id": "objeto.lantern_hurricane_handleupon", "onde": "calçada, 46.0,20.9", "estado": "aceso"}, {"id": "objeto.toolbox_ground", "onde": "calçada, 45.4,19.6"}], "fontes": [{"id": "lampiao", "acesa": true}, {"id": "luminaria", "acesa": false, "apagada": "poste sem energia"}], "ficha": null, "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [], "entra_de": "T6.fim", "exemplo": {"tipo": "mostra", "partes": [{"palavra": "comida", "onde": "cena", "ve": "a lata de sardinha", "id": "objeto.cannedsardines_ground"}, {"palavra": "remédio", "onde": "cena", "ve": "o curativo", "id": "objeto.bandage"}, {"palavra": "munição", "onde": "cena", "ve": "a caixa de munição", "id": "objeto.handgunammobox"}]}, "termos": []}
 ```
 
 ### T8 · médio · XP
@@ -246,10 +246,10 @@ tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (12 tomadas, T0–T1
 | lugar | `cenario.rua`*, ponto 8: calçada sul, junto do poste (l193), 43.8,29.4 | respiro antes da virada |
 | luz | 22 h 00; noite fechada de inverno: cinza-escuro neutro da tabela do jogo; `objeto.lantern_hurricane_handleupon` aceso no chão a menos de 2 m dele; postes apagados | noite com fonte do jogo a ≤ 3 m (L9) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo do canal |
-| mão | `jogo:BookBrown` na direita; esquerda livre | o livro achado na T6; a esquerda faz o gesto |
+| mão | `objeto.bookbrown` na direita; esquerda livre | o livro achado na T6; a esquerda faz o gesto |
 | animação | `animacao.s_thumbsup` em "vinte" | aprova o ganho |
 | animais | nenhum: foco na mão e na ação | nada disputa o olho |
-| objetos | `jogo:BookBrown`; `objeto.lantern_hurricane_handleupon`; `objeto.baseballbat` | o livro achado na T6 |
+| objetos | `objeto.bookbrown`; `objeto.lantern_hurricane_handleupon`; `objeto.baseballbat` | o livro achado na T6 |
 | chão | asfalto com neve do jogo (`clima.neve`, `clima.manchasNeve`), ao menos 30% do chão branco | inverno de verdade (A12) |
 | câmera | médio, de frente | gesto inteiro |
 | transição | corte: da calçada das lixeiras à calçada sul | respiro |
@@ -259,7 +259,7 @@ tomadas: aguardando — revisor-roteiro SEM ACHADO em 22/12 (12 tomadas, T0–T1
 | fato | xp-sandbox-surto | 1,2 a 1,5 na maioria; armas, Agilidade e Furtividade ficam em 1,0 e a fala não as inclui |
 
 ```tomada
-{"fala": "A XP, que sobe habilidades, rende pelo menos vinte por cento a mais na maioria delas.", "lugar": "cenario.rua:ponto 8", "hora": [22.0, 22.05], "acoes": [{"acao": "Emote:thumbsup", "palavra": "vinte", "alvo": "camera"}], "maos_inicio": {"R": "jogo:BookBrown", "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "vinte por cento", "numeros": ["20"], "nivel": "B"}], "objetos": [{"id": "jogo:BookBrown", "onde": "mão direita"}, {"id": "objeto.lantern_hurricane_handleupon", "onde": "chão, 44.8,29.6", "estado": "aceso"}, {"id": "objeto.baseballbat", "onde": "chão, 42.8,29.7"}], "fontes": [{"id": "lampiao", "acesa": true}, {"id": "luminaria", "acesa": false, "apagada": "poste sem energia"}], "ficha": null, "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [{"numero": "20", "motivo": "multiplicador ×1,2 − 1, menor ganho da maioria (xp-sandbox-surto)"}], "entra_de": "corte", "exemplo": {"tipo": "numero", "partes": [{"palavra": "habilidades", "onde": "cena", "ve": "o livro de habilidade na mão", "id": "jogo:BookBrown"}, {"palavra": "vinte por cento", "onde": "modal", "ve": "contador de 0 a +20%"}]}, "termos": [{"termo": "XP", "explica": "que sobe habilidades", "mostra": "modal"}]}
+{"fala": "A XP, que sobe habilidades, rende pelo menos vinte por cento a mais na maioria delas.", "lugar": "cenario.rua:ponto 8", "hora": [22.0, 22.05], "acoes": [{"acao": "Emote:thumbsup", "palavra": "vinte", "alvo": "camera"}], "maos_inicio": {"R": "objeto.bookbrown", "L": null}, "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "vinte por cento", "numeros": ["20"], "nivel": "B"}], "objetos": [{"id": "objeto.bookbrown", "onde": "mão direita"}, {"id": "objeto.lantern_hurricane_handleupon", "onde": "chão, 44.8,29.6", "estado": "aceso"}, {"id": "objeto.baseballbat", "onde": "chão, 42.8,29.7"}], "fontes": [{"id": "lampiao", "acesa": true}, {"id": "luminaria", "acesa": false, "apagada": "poste sem energia"}], "ficha": null, "primeiro_plano": null, "passagem": null, "sons": [], "derivados": [{"numero": "20", "motivo": "multiplicador ×1,2 − 1, menor ganho da maioria (xp-sandbox-surto)"}], "entra_de": "corte", "exemplo": {"tipo": "numero", "partes": [{"palavra": "habilidades", "onde": "cena", "ve": "o livro de habilidade na mão", "id": "objeto.bookbrown"}, {"palavra": "vinte por cento", "onde": "modal", "ve": "contador de 0 a +20%"}]}, "termos": [{"termo": "XP", "explica": "que sobe habilidades", "mostra": "modal"}]}
 ```
 
 ### T9 · extra · VIRADA: o pico chega antes
@@ -351,7 +351,7 @@ Sem `*` = na lista `--aprovados`; `*` = não está.
 | objeto | `objeto.baseballbat`, `objeto.w_hammer`, `objeto.plank` | sim | luta e barricada |
 | objeto | `objeto.lantern_hurricane_handleupon` | sim | fonte de luz em toda tomada |
 | objeto | `objeto.bandage`, `objeto.toolbox_ground`, `objeto.cannedsardines_ground`, `objeto.handgunammobox`, `objeto.garbagebag_ground`, `objeto.doll` | sim | saque e rua |
-| objeto | `jogo:BookBrown` | importar do jogo | livro de habilidade (T6 a T8): malha BookHand, textura BookBrown_New |
+| objeto | `objeto.bookbrown` | não * (importado 22/12) | livro de habilidade (T6 a T8): malha BookHand, textura BookBrown_New |
 | móvel | os do mapa (hidrante l195, lixeira l203, casa leste) | — | posição real do mapa |
 | animação | `animacao.s_idleaimbat`, `animacao.s_attackbat`, `animacao.s_attackbat02_hit`, `animacao.s_runlowsneak_bat`, `animacao.s_runbat`, `animacao.s_walk` | sim | lutar e fugir |
 | animação | `animacao.s_band_larm`, `animacao.s_lootmid`, `animacao.s_hammer` | sim | curar, saquear, barricar |
@@ -413,7 +413,7 @@ Qual dos dois você joga? Salva e manda pra quem joga com você. Canal de fã, n
 
 ## Pendências (não param o vídeo; Jose/Bruno veem depois)
 - Som de passo na neve, resolvido: usa o passo aprovável mais próximo (`som.personagem_pz_footsteps_concrete_01_wav`*).
-- `jogo:BookBrown` ainda não está em `projeto/assets`: importar pelo pipeline antes de montar (`models_items.txt`, model BookBrown). O ícone `Item_Book8` já está no repo.
+- `objeto.bookbrown` importado em 22/12 (`models_items.txt`, model BookBrown), a revisar na Central. O ícone `Item_Book8` já está no repo.
 - Tela Novo Jogo, resolvido: sem print, fica em cartões.
 - A cena é de inverno por identidade; a partida padrão começa em julho. Nenhuma fala cita data nem estação.
 - A curva da população até o pico não foi lida (biblioteca nativa); a fala só usa o dia.
