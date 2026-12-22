@@ -919,6 +919,7 @@ const VARIANTES = { PZ_grassFoot: 5, PZ_WoodFoot: 7, PZ_FootSteps_Concrete: 8, f
 // SOM NÃO CRUZA O CORTE (portão SOM CRUZA O CORTE, 21/12: levelup na T8 soava 3,9 s dentro da T9): todo som sai com "trim" até o corte da tomada e
 // fade de saída (o build corta e esvai; o portão mede o trim). o.livre = true (com motivo) deixa passar o corte.
 export function som(id, o = {}) { const T = ctxT(); if (ENSAIO) return; let q = o.q ?? T.lf;
+  if (id === 'levelup') id = 'player_stinger_level_up';   // S5: o arquivo solto é antigo; o jogo toca o do banco (22/12)
   const m = String(id).match(/^(.*?)_(\d+)$/), NV = m && !o.fixo ? VARIANTES[m[1]] : 0;
   if (NV) { const cnt = T._somN ??= {}, k = cnt[m[1]] = (cnt[m[1]] ?? -1) + 1, n0 = (+m[2] - 1 + k + T.T) % NV; id = m[1] + '_' + String(n0 + 1).padStart(m[2].length, '0');
     // o som do passo cai no quadro em que o pé pisa (a passada segue o chão percorrido); passo a mais do episódio não toca

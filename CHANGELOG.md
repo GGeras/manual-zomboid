@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · Regras lapidadas com os ajustes do EP60: roupa por cenário em todos os docs (fim do "roupa fixa"), água à noite (L1), PAL pela voz (T3), som de subir de nível (S5, o kit troca o antigo), punho na capa e portões em `portoes.md`.
 - 2026-12-22 · bruno (Claude) · Capa EP60: braços naturais (punho do clipe, gira o item) e vara fora do rosto; release ep60-final (rascunho) atualizada.
 - 2026-12-22 · bruno (Claude) · EP60: voz do Tygas (ElevenLabs, pedida pelo Bruno) sincronizada, casaco da noite sem capuz, punho natural com o kit novo; final com 3 itens pequenos/1 lixo na água pendentes no portão da cena.
 - 2026-12-22 · bruno (Claude) · Kit: a água do mapa e a do lago escurecem com a luz da hora (EP60, NOITE CLARA NO VÍDEO); voz e portões da página do EP60 APROVADOS.

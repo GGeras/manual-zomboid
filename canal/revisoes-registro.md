@@ -126,3 +126,7 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 60 | P | Personagem praticamente não trocou de roupa | **regra P20** + CLAUDE.md 3 | Roupa diferente por take: camisa, calça e calçado também, não só casaco e chapéu. |
 | 60 | P | 00:32–00:34: roupa trocava no mesmo momento | **regra N5/P20** + portão | Mesmo cenário = mesma roupa; troca quando muda o cenário, de acordo com ele. |
 | 60 | A | PAL estimado por oração errava até 0,7 s na fala longa | **ferramenta** `aplicar_tempos.py` | O tempo de cada palavra sai da própria voz (Whisper); vale para todo episódio com PAL. |
+| 60 | A | Água do píer clara à noite | **reforço L1/V4** (kit) | A água do mapa e do lago escurece com a luz da hora. |
+| 60 | A | Casaco escuro sumia à noite; capuz brigava com o gorro | reforço P20 | À noite, peça que contrasta; chapéu sem capuz. |
+| 60 | P | Capa: braços bugados e vara sobre o rosto | reforço P29 + `padrao-capas.md` | Gira o item, nunca o punho; item fora do rosto. |
+| 60 | A | Docs ainda diziam "roupa fixa" depois da P20 | docs | Decisão (a), roteiro, capas, pauta, processo e revisores alinhados. |
