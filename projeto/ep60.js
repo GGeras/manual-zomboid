@@ -8,7 +8,7 @@ import { THREE, PZ, S, scene, prop, U, cam } from './engine.js';
 import { camOn, sombras, umaLuz, semAtravessar } from './cenarios.js';
 import { aberturaFogueira, prepararAbertura, setaObjeto } from './animacoes.js';
 import { montarSandbox } from './cena.js';
-import { rodar, palavra, cabe, prepara, seq, maos, hora, luz, lampiao, som, cenario, quem, encosta, maoEm, malhaDaMao, sm, CAMV, mundoDoJogo, TAM_K, ESC, tamanho, peixeNoChao, PLANO, expr, atravessa, pontaPara, aposPose, mostra, guardaRoupa, roupa } from './tomada.js';
+import { aceno, rodar, palavra, cabe, prepara, seq, maos, hora, luz, lampiao, som, cenario, quem, encosta, maoEm, malhaDaMao, sm, CAMV, mundoDoJogo, TAM_K, ESC, tamanho, peixeNoChao, PLANO, expr, atravessa, pontaPara, aposPose, mostra, guardaRoupa, roupa } from './tomada.js';
 const { clamp, lerp, face } = U;
 const ler = url => fetch(url, { cache: 'no-store' }).then(r => r.json());
 
@@ -145,7 +145,7 @@ guardaRoupa({
   pier: { casaco: ['M_huntingvest', 'huntingvest_khaki', null, null, false], chapeu: ['buckethatfishing', 'buckethatfishing'], corpo: [CAQUI, CAMISETA, 'armyboots'] },
   margem: { casaco: false, chapeu: ['cowboyhat', 'cowboyhat_brown'], corpo: [JEANS, ['shirt_lumberjackred', null, 2.3], 'brownshoes'] },
   acampamento: { casaco: ['M_jacket', 'jacket_sheepskin'], chapeu: GORRO('#a8443a'), corpo: [ESCURO, CAMISETA, 'armyboots'] },
-  noite: { casaco: ['M_jacketpadded', 'paddedjacket', '#d0a476'], chapeu: GORRO('#3f6b52'), corpo: [CINZA, CAMISETA, 'armyboots'] } });
+  noite: { casaco: ['M_jacket', 'jacket_camogreen'], chapeu: GORRO('#3f6b52'), corpo: [CINZA, CAMISETA, 'armyboots'] } });
 
 // ---------- água, boia e linha ----------
 const LINHA = (() => { const l = prop(new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 18 }, () => new THREE.Vector3())), new THREE.LineBasicMaterial({ color: '#e6e6e6', transparent: true, opacity: .75 })));
@@ -381,7 +381,7 @@ const TOMADAS = [
     segs.push([tf, 'Fishing:pickup', { q0: 0, alvo: AREIA_PEGA, mao: 'L' }]);
     // em "Vale onde a boia cai" o rosto vem para a câmera (DE COSTAS NA FALA-CHAVE: ele tira o peixe virado para a água)
     expr({ olha: 'camera', peso: .75 * sm((lf - palavra(4, 'Vale') + 16) / 12) });
-    const r = seq(lf, f, PRAIA, RY_PRAIA, segs); maos({ R: ROD }, [{ q: tc, mao: 'L', pega: GILL }]); if (lf >= tc) { mostraDesde(lf, tc); quem(malhaDaMao('L')); }
+    const r = seq(lf, f, PRAIA, RY_PRAIA, segs); maos({ R: ROD }, [{ q: tc, mao: 'L', pega: GILL }]); if (lf >= tc) { mostra({ mao: 'L', peso: sm((lf - tc - 14) / 20), alt: -.08 }); quem(malhaDaMao('L')); }
     // a seta vermelha fica na boia SÓ enquanto ela está na água rente à margem ("com a boia perto da margem"); recolhida, a seta sai (revisores
     // 21/12, 2ª rodada: o ▼ apontava água vazia em "onde a boia cai")
     if (lf < ts) { pesca(f, BEIRA, bate(lf, tb, 24), tb); SETAS.push([setaR, () => BOIA, lf]); if (lf >= tb) respingo(BEIRA, lf, tb, .6); if (BOIA) quem(BOIA); }
@@ -389,7 +389,7 @@ const TOMADAS = [
       const tR = ts + Math.floor((lf - ts) / 14) * 14; respingo(peixe(tR), lf, tR, .55 + .2 * Math.sin(tR)); }
     else if (r.q < 21) respingo(MARGEM, lf, tf, .5);
     som('waterSplash', { q: Math.round(tb), causa: BOIA, motivo: 'a boia afunda perto da beira: o peixe morde', db: -17 }); som('getFish', { q: tc, causa: malhaDaMao('L'), motivo: 'o peixe pequeno sai na mão esquerda', db: -17 });
-    voo(c, lf, [[0, W(12.95, 28.6), AB], [tb, W(12.9, 28.6), AB], [ts, W(13.3, 29.3), ME * 1.12], [tf, W(12.0, 28.8), FE * .95], [tc + 16, W(11.5, 28.75), FE * .6], [len, W(11.5, 28.75), FE * .6]]); },   // fecha devagar desde a fisgada e fica no peixe pequeno erguido, no zoom máximo do jogo (19 cm: no médio tinha 45 px; o zoom no fim dava PAN RÁPIDO; centrado nele: o pinheiro da esquerda entrava em primeiro plano)   // praia: aberto → médio, ele e a boia no quadro; no fim desliza até ele (ritmo: novidade a cada 3 s)
+    voo(c, lf, [[0, W(12.95, 28.6), AB], [tb, W(12.9, 28.6), AB], [ts, W(13.15, 29.05), ME * 1.12], [tf, W(12.0, 28.8), FE * .95], [tc + 16, W(11.5, 28.75), FE * .6], [len, W(11.5, 28.75), FE * .6]]); },   // fecha devagar desde a fisgada e fica no peixe pequeno erguido, no zoom máximo do jogo (19 cm: no médio tinha 45 px; o zoom no fim dava PAN RÁPIDO; centrado nele: o pinheiro da esquerda entrava em primeiro plano)   // praia: aberto → médio, ele e a boia no quadro; no fim desliza até ele (ritmo: novidade a cada 3 s)
   // T5 re-gancho — na praia, a vara na direita e o peixe pequeno na esquerda, de perfil no peito; sai da pose do fim da T4 e nega de frente (s_emoteno) em "outra coisa"
   (lf, f, len, c) => { hora(18.52, 18.58); roupa('margem'); const tn = cabe(palavra(5, 'outra coisa') - 6, 's_emoteno', len, 1.3);
     seq(lf, f, PRAIA, RY_PRAIA, [[0, 's_idle'], [tn, 's_emoteno', { vel: 1.3 }]], { de: ['s_fishpickup', T4FIM(), false], misDe: 12 });
@@ -436,8 +436,8 @@ const TOMADAS = [
     voo(c, lf, [[0, W(25.2, 28.3), GE * 1.3], [Math.round(len * .6), W(25.6, 28.5), GE * 1.3], [len, MEIO(.12), GE * .85]]); },   // a boia segue no quadro até o corte
   // T10 pergunta — vira de frente e acena (s_emotewavebye, esquerda) com a vara na direita; câmera fecha nele e sobe no fim
   (lf, f, len, c) => { hora(22.17, 22.19); roupa('noite'); const tw = cabe(palavra(10, 'Manda') - 10, 's_emotewavebye', len, 1.2);
-    pontaPara(LONGE);   // a linha está na água: no aceno a vara segue apontando para a boia (revisores 21/12: a ponta ia ao chão)
-    seq(lf, f, PE, RY_LAGO, [[0, 'Fishing:idle'], [tw, 's_emotewavebye', { vel: 1.2, volta: 's_fishingidle' }]]); maos({ R: ROD });
+    aceno(); pontaPara(LONGE);   // a linha está na água: no aceno a vara segue apontando para a boia (revisores 21/12: a ponta ia ao chão)
+    seq(lf, f, PE, RY_LAGO, [[0, 'Fishing:idle'], [tw, 's_emotewavebye', { vel: 1.1, volta: 's_fishingidle' }]]); maos({ R: ROD });
     // continua olhando a boia do fim da T9 (mistura: rosto sem salto no corte) e solta em 24 quadros
     if (BOIA) expr({ olha: BOIA, peso: .6 * sm((24 - lf) / 24) });
     pesca(f, LONGE, 0); voo(c, lf, [[0, MEIO(.12), ME], [Math.max(40, len - 110), PE, FE], [len - 72, PE, FE], [len, MEIO(.2), 20]]); },   // entra no médio (do geral da T9, a mesma parte do píer no quadro), fecha nele e sobe no fim (FECHO)

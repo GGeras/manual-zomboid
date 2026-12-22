@@ -333,6 +333,8 @@ const _pv = new THREE.Vector3(), assentaPeixe = h => { const B = h.pz.bones; for
 // peso (rampa no episódio); por cima do clipe, como a mão no alvo. O resto da camada (rosto livre, ponta da vara) vem depois e respeita isto.
 // o.tela (1 = direita, −1 = esquerda na tela): fixa o lado para onde o item aponta (3ª revisão 21/12, EP60 T8: ao levantar do agachado o lado pelos
 // ombros virou num quadro, o peixe passou a apontar para o rosto e o kit empurrou a mão 14 cm: SALTO)
+// aceno(): na tomada com a mão no alto perto do rosto (tchau do jogo), o kit não refaz o afastamento do rosto depois da média das mãos (dava tranco)
+export function aceno() { ctxT()._acena = true; }
 export function mostra(o = {}) { const T = ctxT(); T._mostra = { mao: o.mao || 'L', w: clamp(o.peso ?? 1), lado: o.lado ?? .36, frente: o.frente ?? .14, alt: o.alt ?? 0, sobe: o.sobe ?? 15, tela: o.tela || 0, dorso: o.dorso || 0 }; }
 const mostraPose = h => { const M0 = Q && Q._mostra; if (!M0 || M0.w <= .001) return; const B = h.pz.bones, L = M0.mao, w = M0.w; if (!B['Bip01_' + L + '_Hand']) return;
   const fw = new THREE.Vector3(Math.sin(h.g.rotation.y), 0, Math.cos(h.g.rotation.y)), omb = wpos(B, 'Bip01_' + L + '_UpperArm'), ombO = wpos(B, 'Bip01_' + (L === 'L' ? 'R' : 'L') + '_UpperArm');
@@ -512,6 +514,12 @@ function acab(k, c) { const len = LEN(k), key = k + ':' + len; if (ACAB[key]) re
       for (const L of ['L', 'R']) { const x = REC.falta[L]; N[L].push(x); mx = Math.max(mx, x.d.length(), 2 * Math.acos(Math.min(1, Math.abs(x.q.w))) * .1); } REC = null; }
     if (mx < .006 || mx > ant * .95) break; ant = mx;
     for (const L of ['L', 'R']) { const Z = suavizaMaos(N[L]); A.maos[L] = A.maos[L].map((x, l) => { const q = new THREE.Quaternion().slerp(Z[l].q.w < 0 ? new THREE.Quaternion(-Z[l].q.x, -Z[l].q.y, -Z[l].q.z, -Z[l].q.w) : Z[l].q, 1); return { d: x.d.clone().addScaledVector(Z[l].d, 1), q: q.multiply(x.q) }; }); } } }
+// PUNHO NATURAL (P29): com item na mão, a dobra mão × antebraço fica em ≤ 75° (o giro em volta do eixo do antebraço é do clipe e não muda)
+const punhoNatural = h => { const B = h.pz.bones; for (const L of ['L', 'R']) { const F = B['Bip01_' + L + '_Forearm'], H = B['Bip01_' + L + '_Hand']; if (!F || !H || !(Q && Q.maos && Q.maos[L])) continue;
+  const fq = wq(F).invert(), r = fq.clone().multiply(wq(H)), ax = wpos(B, H.name).sub(wpos(B, F.name)).applyQuaternion(fq).normalize();
+  const k = ax.x * r.x + ax.y * r.y + ax.z * r.z, tw = new THREE.Quaternion(ax.x * k, ax.y * k, ax.z * k, r.w).normalize(), dob = r.clone().multiply(tw.clone().invert()); if (dob.w < 0) dob.set(-dob.x, -dob.y, -dob.z, -dob.w);
+  const an = 2 * Math.acos(Math.min(1, dob.w)), max = 75 * Math.PI / 180; if (an <= max) continue;
+  const novo = wq(F).multiply(new THREE.Quaternion().slerp(dob, max / an)).multiply(tw); gira(H, novo.multiply(wq(H).invert())); segue(B, L); } };
 const posTudo = h => { vesteRoupa(); const T = Q, E = T && T._exprO || {}; marca(h.pz.bones); const AC = acabDe(T); passos(h, AC);
   if (E.respira !== false) respira(h);
   antecipa(h, AC);
@@ -520,6 +528,7 @@ const posTudo = h => { vesteRoupa(); const T = Q, E = T && T._exprO || {}; marca
   reacaoPose(h); rostoVisivel(h);
   const m0 = maosAntes(h); posIK(h); segue(h.pz.bones, 'L'); segue(h.pz.bones, 'R'); gestoPose(h); mostraPose(h); inclinaItem(h); pontaDoItem(h); if (!(Q && Q._mostra && Q._mostra.w >= .999)) flanco(h); assentaPeixe(h); mostraItem(h); rostoLivre(h); afastaRosto(h);
   maoSuave(h, AC, m0); if (REC && REC.falta) { const m1 = maosAntes(h); rostoLivre(h); afastaRosto(h); for (const L of ['L', 'R']) { const b = h.pz.bones['Bip01_' + L + '_Hand']; REC.falta[L] = { d: wpos(h.pz.bones, b.name).sub(m1[L].p), q: wq(b).multiply(m1[L].q.clone().invert()) }; } }
+  punhoNatural(h); mostraItem(h); if (!(Q && Q._acena)) { rostoLivre(h); afastaRosto(h); }   // 22/12: a média das mãos (maoSuave) gira o punho depois do item deitado: limita a dobra e deita o item na pose final
   caiPose();
   APOS.forEach(f => f(h)); };
 // expr({ olha: obj | Vector3 | 'camera' | null, peso = .75, respira = true }): troca o olhar automático neste quadro (olha: null = sem olhar)
