@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · Falas dos EP62–72 reescritas para quem nunca jogou (um agente por episódio; fichas, modais e voz alinhadas; sem voz gerada). Fatos `exe-onde-treinar` novo e `combate-empurrao` conferido no jogo (B42.22).
 - 2026-12-22 · bruno (Claude) · Falas para quem nunca jogou: `roteiro.md` §6b, portões D21 (frase, palavra vaga, ritmo, pausa; EP ≥ 62), revisor D22, fato `xp-bonus-pesca-fontes` e modelo com o EP60.
 - 2026-12-22 · bruno (Claude) · Regras lapidadas com os ajustes do EP60: roupa por cenário em todos os docs (fim do "roupa fixa"), água à noite (L1), PAL pela voz (T3), som de subir de nível (S5, o kit troca o antigo), punho na capa e portões em `portoes.md`.
 - 2026-12-22 · bruno (Claude) · Capa EP60: braços naturais (punho do clipe, gira o item) e vara fora do rosto; release ep60-final (rascunho) atualizada.
