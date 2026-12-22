@@ -160,73 +160,73 @@
   ],
   [
    0,
-   60.7,
+   60.9,
    "MÃO NO ROSTO",
    "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
    0,
-   60.7,
+   60.9,
    "TRANCO: mão",
    "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
    0,
-   60.7,
+   60.9,
    "TRANCO: pelve",
    "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
    0,
-   60.7,
+   60.9,
    "GIRO SEM PASSO",
    "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
-   66.5,
+   66.8,
    75,
    "MÃO NO ROSTO",
    "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
-   66.5,
+   66.8,
    75,
    "TRANCO: mão",
    "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
-   66.5,
+   66.8,
    75,
    "TRANCO: pelve",
    "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
-   66.5,
+   66.8,
    75,
    "GIRO SEM PASSO",
    "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
    0,
-   48.9,
+   49.1,
    "TESTE 0,8: MÃO NO ROSTO",
    "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
    0,
-   48.9,
+   49.1,
    "TESTE 0,8: TRANCO: mão",
    "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
    0,
-   48.9,
+   49.1,
    "TESTE 0,8: TRANCO: pelve",
    "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
   [
    0,
-   48.9,
+   49.1,
    "TESTE 0,8: GIRO SEM PASSO",
    "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
   ],
@@ -285,13 +285,13 @@
    "luta em movimento na estrada batida: o carro de trás cruza a cabeça só de passagem"
   ],
   [
-   23,
+   22.5,
    30,
    "BICHO DA AÇÃO CORTADO NA BORDA: A_raccoon",
    "pedido do Bruno: o guaxinim passa correndo e vai embora"
   ],
   [
-   23,
+   22.5,
    30,
    "BICHO DE FUNDO SOB A INTERFACE: A_raccoon",
    "pedido do Bruno: o guaxinim passa correndo e vai embora"
@@ -387,25 +387,25 @@
    "poça de sangue crescendo no asfalto sob o zumbi que caiu (medido: sempre de 25 a 73 quadros depois do golpe)"
   ],
   [
-   60.6,
-   66.7,
+   60.8,
+   66.9,
    "TRANCO: pé",
    "pisada do próprio clipe do jogo (s_walk_bag): o pé assenta no asfalto em um quadro"
   ],
   [
-   48.4,
-   53.7,
+   49.0,
+   54.0,
    "TESTE 0,8: TRANCO: pé",
    "pisada do próprio clipe do jogo (s_walk_bag): o pé assenta no asfalto em um quadro"
   ],
   [
-   23,
+   22.5,
    30,
    "BICHO DE FUNDO CORTADO: A_raccoon",
    "pedido do Bruno: o guaxinim passa correndo e vai embora"
   ],
   [
-   66.5,
+   66.8,
    75,
    "ROSTO TAPADO PELO ITEM",
    "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
@@ -415,6 +415,24 @@
    54.1,
    "TESTE 0,8: SALTOS: pose",
    "a machadada do próprio clipe do jogo (s_attackbat02_hit, quadros 3 a 6): as duas mãos andam 60 cm juntas"
+  ],
+  [
+   41.5,
+   43,
+   "ROSTO TAPADO PELO ITEM",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   54.5,
+   55.5,
+   "PISCA: l108",
+   "faixa pintada no asfalto: a sombra do zumbi golpeado passa por cima dela"
+  ],
+  [
+   58.5,
+   60.9,
+   "PERSONAGEM MAIS ESCURO QUE O FUNDO",
+   "pedido do Bruno (22/12): a sombra da horda cai no corpo dele; rosto, braços e machado seguem claros"
   ]
  ]
 }

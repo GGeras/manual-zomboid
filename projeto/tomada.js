@@ -583,15 +583,19 @@ const punhoNatural = h => { const B = h.pz.bones; for (const L of ['L', 'R']) { 
   const k = ax.x * r.x + ax.y * r.y + ax.z * r.z, tw = new THREE.Quaternion(ax.x * k, ax.y * k, ax.z * k, r.w).normalize(), dob = r.clone().multiply(tw.clone().invert()); if (dob.w < 0) dob.set(-dob.x, -dob.y, -dob.z, -dob.w);
   const an = 2 * Math.acos(Math.min(1, dob.w)), max = 75 * Math.PI / 180; if (an <= max) continue;
   const novo = wq(F).multiply(new THREE.Quaternion().slerp(dob, max / an)).multiply(tw); gira(H, novo.multiply(wq(H).invert())); segue(B, L); } };
-const posTudo = h => { vesteRoupa(); const T = Q, E = T && T._exprO || {}; armaFirme(h); pegaIni(h); marca(h.pz.bones); const AC = acabDe(T); passos(h, AC);
+// LUTA COM AS DUAS MÃOS (Bruno 22/12, EP61: "revise a postura e os braços"): no recuo, na guarda e nos golpes do jogo a pose do clipe é a certa
+// (machado no ombro, cotovelos dobrados, lâmina no chão no golpe no caído). Os ajustes de item segurado (afastar do rosto, deitar o item, limitar o
+// punho, erguer a cabeça) esticavam os braços e viravam a lâmina para cima: ficam de fora; só a pegada (pegaIni/pegaFim) e os pés valem.
+const emLuta = h => !!(h.clip && /bat|attack|shove/.test(h.clip[0]) && armaDuas());
+const posTudo = h => { vesteRoupa(); const luta = emLuta(h); const T = Q, E = T && T._exprO || {}; armaFirme(h); pegaIni(h); marca(h.pz.bones); const AC = acabDe(T); passos(h, AC);
   if (E.respira !== false) respira(h);
   antecipa(h, AC);
   const o = T && (T._olharEP || T.olhar); if (o && o.w > 0 && o.alvo) { const B = h.pz.bones; _hp.setFromMatrixPosition(B.Bip01_Head.matrixWorld);
     const p = resolve(B, o.alvo); if (p) olhaPara(h, p, Math.min(.75, o.w)); }
-  reacaoPose(h); rostoVisivel(h);
-  const m0 = maosAntes(h); posIK(h); segue(h.pz.bones, 'L'); segue(h.pz.bones, 'R'); gestoPose(h); mostraPose(h); inclinaItem(h); pontaDoItem(h); bolsaPende(h); if (!(Q && Q._mostra && Q._mostra.w >= .999)) flanco(h); assentaPeixe(h); mostraItem(h); rostoLivre(h); afastaRosto(h);
-  maoSuave(h, AC, m0); if (REC && REC.falta) { const m1 = maosAntes(h); rostoLivre(h); afastaRosto(h); for (const L of ['L', 'R']) { const b = h.pz.bones['Bip01_' + L + '_Hand']; REC.falta[L] = { d: wpos(h.pz.bones, b.name).sub(m1[L].p), q: wq(b).multiply(m1[L].q.clone().invert()) }; } }
-  punhoNatural(h); mostraItem(h); if (!(Q && Q._acena)) { rostoLivre(h); afastaRosto(h); }   // 22/12: a média das mãos (maoSuave) gira o punho depois do item deitado: limita a dobra e deita o item na pose final
+  reacaoPose(h); if (!luta) rostoVisivel(h);
+  const m0 = maosAntes(h); posIK(h); segue(h.pz.bones, 'L'); segue(h.pz.bones, 'R'); gestoPose(h); if (!luta) { mostraPose(h); inclinaItem(h); pontaDoItem(h); bolsaPende(h); if (!(Q && Q._mostra && Q._mostra.w >= .999)) flanco(h); assentaPeixe(h); mostraItem(h); rostoLivre(h); afastaRosto(h); }
+  maoSuave(h, AC, m0); if (REC && REC.falta) { const m1 = maosAntes(h); if (!luta) { rostoLivre(h); afastaRosto(h); } for (const L of ['L', 'R']) { const b = h.pz.bones['Bip01_' + L + '_Hand']; REC.falta[L] = { d: wpos(h.pz.bones, b.name).sub(m1[L].p), q: wq(b).multiply(m1[L].q.clone().invert()) }; } }
+  if (!luta) { punhoNatural(h); mostraItem(h); } if (!luta && !(Q && Q._acena)) { rostoLivre(h); afastaRosto(h); }   // 22/12: a média das mãos (maoSuave) gira o punho depois do item deitado: limita a dobra e deita o item na pose final
   pegaFim(h); caiPose();
   APOS.forEach(f => f(h)); };
 // expr({ olha: obj | Vector3 | 'camera' | null, peso = .75, respira = true }): troca o olhar automático neste quadro (olha: null = sem olhar)
@@ -708,8 +712,8 @@ export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for 
     const REC = [], segs = [[-60, H_GUARDA, { loop: true }]]; G.forEach((g, i) => { const n = G[i + 1], gap = (n ? n.a : g.b + 50) - g.b; segs.push([g.a, g.clip, { vel: 1, mis: 5 }]);
       if (n && n.tipo === 'chao' || gap < 12) { if (gap > 3) segs.push([g.b, H_GUARDA, { mis: 8, loop: true }]); return; }
       // a passada para em 12 quadros, junto com a mistura para a guarda: parar de uma vez fazia o pé escorregar até 10 cm num quadro (22/12)
-      const l = Math.max(6, gap < 60 ? gap - 13 : rq), add = (a, b, v = vr) => { REC.push([a, b, v]); segs.push([a, v < 0 ? H_AVANCA : H_RECUO, { mis: v < 0 ? 16 : 10, loop: true }], [b, H_GUARDA, { mis: 12, loop: true }]); };
-      if (gap >= 60) { add(g.b, g.b + rq); (o.extras || []).forEach(e => { const [t, c, op] = e({ q: (k, w) => INI(k) + palavra(k, w) }); if (t >= g.b + rq && t < n.a - 38) segs.push([t, c, op]); }); add(n.a - 34, n.a - 13, -.036); } else add(g.b, g.b + l); });
+      const l = Math.max(6, gap < 60 ? gap - 13 : rq), add = (a, b, v = vr) => { REC.push([a, b, v]); segs.push([a, v < 0 ? H_AVANCA : H_RECUO, { mis: v < 0 ? 20 : 10, loop: true }], [b, H_GUARDA, { mis: v < 0 ? 9 : 12, loop: true }]); };
+      if (gap >= 60) { add(g.b, g.b + rq); (o.extras || []).forEach(e => { const [t, c, op] = e({ q: (k, w) => INI(k) + palavra(k, w) }); if (t >= g.b + rq && t < n.a - 38) segs.push([t, c, op]); }); add(n.a - 36, n.a - 13, -.03); } else add(g.b, g.b + l); });
     segs.sort((a, b) => a[0] - b[0]);
     const N = Math.max(FIM, G[G.length - 1].t) + 60, px = [o.p0.x], pz = [o.p0.z], ry = [];
     for (let t = 0; t < N; t++) { let i = G.findIndex(g => g.b > t); if (i < 0) i = G.length - 1; const g = G[i], h = G[i - 1], u0 = h ? h.b : -30, k = sm((t - u0) / Math.max(8, Math.min(24, g.a - u0))); ry[t] = o.rumo + lerp(h ? h.ang : g.ang, g.ang, k); 
@@ -982,7 +986,9 @@ export function hora(h0, h1 = h0) { const T = ctxT(), h = lerp(h0, h1, clamp(T.l
 // entra como brilho próprio (emissive × textura) na malha do corpo, na cor da fonte; o lado de trás não fica preto com o lampião ao lado
 const CORPO_MATS = () => { const l = []; Object.values(S.pz.meshes || {}).forEach(m => { const a = m && m.material; if (a && !Array.isArray(a) && a.isMeshLambertMaterial && a.map) l.push(a); }); return l; };
 const MATS_MAO = () => Object.values(MAO).map(M => { if (!M.me.userData.mat) M.me.material = M.me.userData.mat = M.me.material.clone(); return M.me.material; });
-const luzNoCorpo = (cor, k) => [...CORPO_MATS(), ...MATS_MAO()].forEach(a => { if (!a.emissiveMap) { a.emissiveMap = a.map; a.needsUpdate = true; } a.emissive.copy(cor); a.emissiveIntensity = k; });
+const luzNoCorpo = (cor, k) => [...CORPO_MATS(), ...MATS_MAO()].forEach(a => { if (!a.emissiveMap) { a.emissiveMap = a.map; a.needsUpdate = true; } a.emissive.copy(cor); a.emissiveIntensity = k;
+  // sol forte (LUZ_O.solForte, EP61): ganho igual no claro e na sombra do corpo, para ele não sumir no asfalto sem apagar a sombra recebida
+  a.userData.corBase ??= a.color.clone(); a.color.copy(a.userData.corBase).multiplyScalar(LUZ_O && LUZ_O.solForte ? 1.38 : 1); });
 const SEM_COR = new THREE.Color(0); const COR_DIA = new THREE.Color(1, 1, 1);
 const luzDoQuadro = f => { const T = ctxT(); T._fonteD = null; T._fonteLuz = 0; LAMP.forEach(L => { if (L.pl) L.pl.intensity = 0; });
   if (!LUZ || T.hora == null) { BRILHO.visible = false; luzNoCorpo(SEM_COR, 0); return; } LUZ.PL.intensity = 0; BRILHO.visible = false;
@@ -1059,7 +1065,7 @@ export function som(id, o = {}) { const T = ctxT(); if (ENSAIO) return; let q = 
   const m = String(id).match(/^(.*?)_(\d+)$/), NV = m && !o.fixo ? VARIANTES[m[1]] : 0;
   if (NV) { const cnt = T._somN ??= {}, k = cnt[m[1]] = (cnt[m[1]] ?? -1) + 1, n0 = (+m[2] - 1 + k + T.T) % NV; id = m[1] + '_' + String(n0 + 1).padStart(m[2].length, '0');
     // o som do passo cai no quadro em que o pé pisa (a passada segue o chão percorrido); passo a mais do episódio não toca
-    const TA = PES[T.T + ':' + T.len], An = TA && TA.anda; if (An && An.pisa.length && o.causa === 'S' && /foot/i.test(m[1])) q = An.pisa[k] ?? null; }
+    const TA = PES[T.T + ':' + T.len], An = TA && TA.anda; if (An && An.pisa.length && o.causa === 'S' && /foot/i.test(m[1])) { q = An.pisa[k] ?? null; if (q != null && T.len - Math.round(q) < 10) q = null; } }   // passo a menos de 0,33 s do corte não toca (22/12)
   if (q == null || Math.round(q) !== T.lf) return;
   const c = o.causa === 'S' ? S.g.uuid : o.causa && o.causa.isObject3D ? o.causa.uuid : o.causa || null; if (!c) kit('som sem causa', id, 'T' + T.T);
   const g = T.f - T.lf + Math.round(q), resto = (T.len - Math.round(q)) / 30, ex = {};

@@ -314,6 +314,13 @@ GRUPOS.append(dict(nome="PACIÊNCIA", cor="#8EC5FF", fundo=("#060d18", "#12294a"
          els=[("ic", "Item_FishBass", 160, -8, "tl", None), ("ic", "Item_FishingRod", 150, 10, "tr", None),
               ("chip", "SEM BÔNUS ×¼", 84, 6, "br", None)]),
 ]))
+# EP61–63: EVOLUÇÃO (proposta do Bruno; aguarda ok do Jose). Motivo: degraus de nível cada vez mais altos, da direita (EP61, 1º publicado) para a esquerda
+GRUPOS.append(dict(nome="EVOLUÇÃO", cor="#FFD166", fundo=("#141003", "#3d2f08"), eps=[
+    # EP61 Nível: direita. Gancho = virada do roteiro (perso-forca-aptidao-inicial, xp-fisico-ponto-partida); chip = o preço do nível seis (hab-xp-nivel)
+    dict(ep="61", l1="NÍVEL 5 NÃO", l2="É METADE", slot=2, ordem=0, area=(30, 600, 1050, 1235), res=[(30, 1370, 1050, 1530)],
+         els=[("ic", "Item_Axe", 160, -8, "tl", None), ("ic", "Item_DuffelBag_Green", 160, 10, "tr", None),
+              ("chip", "30.000 XP", 90, 6, "br", None)]),
+]))
 GRUPOS.append(dict(nome="TEASER", cor="#FF8A2A", fundo=("#0d0603", "#2e1407"), marca="DIÁRIO", eps=[
     # Teaser "Diário de sobrevivente" (10/12): capa avulsa, fora dos grupos de 3; no lugar do EP vai NOVO / 3D (anuncia os vídeos em 3D)
     dict(ep="diario", num="3D", rotulo="NOVO", l1="DIA 34", l2="AINDA ESCREVO", slot=0, ordem=0, res=[(30, 1370, 1050, 1530)],
@@ -591,6 +598,11 @@ def motivo(nome, cor):
         for k in range(54):
             x = W3 - 40 - k * (W3 - 80) / 53; o = .7 if k <= 20 else .3 if k <= 36 else .14
             P.append(f'<rect x="{x - 22:.0f}" y="1286" width="44" height="34" rx="4" fill="{cor}" opacity="{o:.2f}"/>')
+    elif nome == "EVOLUÇÃO":       # degraus de nível: 10 por capa, cada vez mais altos da direita (EP61) para a esquerda
+        L(0, 1337, W3, 1337, 5, .45)
+        for k in range(30):
+            x = W3 - (k + 1) * (W3 / 30); h = 30 + 17 * k; o = .55 if k < 10 else .3 if k < 20 else .16
+            P.append(f'<rect x="{x + 6:.0f}" y="{1337 - h:.0f}" width="{W3 / 30 - 12:.0f}" height="{h:.0f}" fill="{cor}" opacity="{o:.2f}"/>')
     elif nome == "PRAZO":          # relógio: marcas de hora na linha-base, acendendo da direita (EP55) para a esquerda
         L(0, 1337, W3, 1337, 5, .45)
         for k in range(73):

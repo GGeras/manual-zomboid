@@ -427,12 +427,12 @@ let pi = 0;
 // revisão 04/12 (2ª, "espalhe para trás do zumbi e mais em volta dele do que longe"): 2/3 das gotas saem num leque largo no sentido do golpe
 // (dir = para trás do zumbi) e caem perto; 1/3 respinga em volta do corpo, curtinho — a mancha fica concentrada no pé do zumbi
 function burst(x, y, z, age, n = 12, seed = 1, dir = 0, tam = 1) {   // tam: tamanho da gota (EP61 em diante .45: de perto a gota de 1 virava bola)
-  if (age < 0 || age > 60) return;
+  if (age < 0 || age > 60) return; const some = age > 46 ? (60 - age) / 14 : 1;   /* a mancha encolhe no fim: sumir de uma vez piscava (EP61) */
   for (let i = 0; i < n * 2; i++) { const m = parts[pi++]; if (!m) return; const volta = i % 3 === 2;
     const a = volta ? R(seed + i) * 6.283 : dir + (R(seed + i) - .5) * 2.4, v = volta ? .25 + R(seed + i * 3) * .5 : .5 + R(seed + i * 3) * 1.3, up = .6 + R(seed + i * 7) * 1.4, t = age / 30, sz = (.5 + R(seed + i * 11) * 1.3) * tam;
     const vy = up - 9.8 * t, yy = y + up * t - 9.8 * t * t / 2;
     if (yy < .012) { const tc = (up + Math.sqrt(up * up + 2 * 9.8 * y)) / 9.8;   // quando bateu no chão: mancha achatada onde caiu
-      m.visible = true; m.position.set(x + Math.sin(a) * v * tc, .012 + i * .0002, z + Math.cos(a) * v * tc); m.rotation.set(0, a, 0); m.scale.set(sz * 1.6, .08, sz * (1.6 + v * .35)); continue; }
+      m.visible = true; m.position.set(x + Math.sin(a) * v * tc, .012 + i * .0002, z + Math.cos(a) * v * tc); m.rotation.set(0, a, 0); m.scale.set(sz * 1.6 * some, .08 * some, sz * (1.6 + v * .35) * some); continue; }
     if (age > 26) { m.visible = false; continue; }
     const sp = Math.hypot(v, vy); m.visible = true; m.position.set(x + Math.sin(a) * v * t, yy, z + Math.cos(a) * v * t);
     m.rotation.set(Math.atan2(v, vy), a, 0); m.scale.set(sz, sz * (1 + sp * .25), sz); }
@@ -579,6 +579,7 @@ const camP = new THREE.PerspectiveCamera(60, W / H, 0.03, 400); let LIVRE = fals
 function livre(olho, alvo, fov = 60) { if (!olho) { LIVRE = false; return; } LIVRE = true; camP.fov = fov; camP.updateProjectionMatrix();
   camP.position.set(olho.x, olho.y, olho.z); camP.lookAt(alvo.x, alvo.y, alvo.z); }
 // window.__SEMDESENHO (20/12): pipeline/sons_cena.mjs percorre os quadros só para colher sons e avisos do kit, sem desenhar
+const desenhaSo = () => { if (!window.__SEMDESENHO) renderer.render(scene, LIVRE ? camP : cam); };   // sem posar de novo (meio quadro do ep3d.js)
 const draw = () => { updDust(); if (PZ) PZ.syncAll(); if (!window.__SEMDESENHO) renderer.render(scene, LIVRE ? camP : cam); };
 
 // ---------- efeitos de golpe ----------
@@ -605,5 +606,5 @@ export { livre, camP };
 export const U = { R, clamp, lerp, ss, easeOut, face, T };
 export { PZ };
 export { lamps };   // 19/12: a grade de luz (luzmapa.js) desliga estas 3 luzes antigas (só acendiam modelos 3D, nunca sprites)
-export { cv, scene, cam, setCam, light, human, pose, S, Z, zWalk, splat, burst, shards, houses, frame, draw, puff, glass, sparks, flashAt, beam, beamSpot, dust, waves, planks, bottles, cans, gen, heli, rotor, cars, sirenMat, alarmLight, winMat, prop, box, mat, strike, shoveAt, stompAt, ACTD, swoosh, hitFx, relogio };
+export { cv, scene, cam, setCam, light, human, pose, S, Z, zWalk, splat, burst, shards, houses, frame, draw, desenhaSo, puff, glass, sparks, flashAt, beam, beamSpot, dust, waves, planks, bottles, cans, gen, heli, rotor, cars, sirenMat, alarmLight, winMat, prop, box, mat, strike, shoveAt, stompAt, ACTD, swoosh, hitFx, relogio };
 export { hemi, sun, ground };   // luzmapa.js: ambiente dos modelos 3D (09/12)

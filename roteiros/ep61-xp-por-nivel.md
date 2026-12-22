@@ -2,7 +2,7 @@
 ep: 61
 tema: Quanto XP cada nível pede (habilidade comum x Força e Aptidão Física)
 responsavel: bruno
-status: validado
+status: aprovado
 nicho: Estrada e viagem
 build: B42.22
 fatos: [hab-xp-nivel, perso-forca-aptidao-inicial, armcc-nivel-arma, perk-textos, xp-barra-nivel, xp-fisico-ponto-partida, xp-corpo-a-corpo, xp-movimento]
