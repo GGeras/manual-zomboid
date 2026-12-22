@@ -6732,6 +6732,12 @@
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (0.25, 1.25, 1.0, 1.33, 1.66), isSkillExcludedFromSpeedReduction (Sprinting, Fitness, Strength) e isSkillExcludedFromSpeedIncrease (Fitness, Strength); IsoGameCharacter.applyTraits (bônus = mín(3, nível inicial)) + media/lua/client/XpSystem/ISUI/ISSkillProgressBar.lua (updateTooltip: 75%, 100%, 125%)",
    "eps": []
   },
+  "xp-bonus-pesca-fontes": {
+   "texto": "Bônus de Pesca na criação do personagem: profissão Guia de Pesca (Pesca +3), traço Pescador (Pesca +1) e traço Ex-Escoteiro (Pesca +1)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo (Steam 26486631): characters/character_professions.txt e character_traits.txt + nomes PTBR UI.json (`referencias/dados-do-jogo/profissoes.md`, `tracos.md`)",
+   "eps": []
+  },
   "xp-corpo-a-corpo": {
    "texto": "Golpe corpo a corpo que acerta: XP na habilidade da arma = dano × 0,9 (no máximo 3 por acerto); a cada alvo atingido, Força ganha o número de alvos que o golpe pegou (1 em alvo único) e Aptidão Física +1 (com fôlego acima do nível de aviso). Golpear árvore com arma dá +2 de Força",
    "build": "B42.22",
