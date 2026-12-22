@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · EP60: roupa diferente em cada um dos 11 takes (camisas xadrez, camiseta, moletom, colete, couro, camuflada, 5 chapéus, calças e calçados); regra P20 e CLAUDE.md 3: a roupa varia a cada take.
 - 2026-12-22 · bruno (Claude) · Regras: P27 punho natural (portão `PUNHO TORCIDO`) e roupa por cena (P20, N5 e CLAUDE.md 3).
 - 2026-12-22 · bruno (Claude) · EP60: subir de nível com o som real do jogo (`player_stinger_level_up`); peixe mostrado deitado na palma, braço natural (o punho não torce; portão `ITEM VIRADO NA MÃO` isenta o peixe mostrado); roupa por cena (`guardaRoupa`/`roupa` no kit: chapéu de pescador, casaco caramelo + gorro no acampamento, acolchoada no píer à noite).
 - 2026-12-22 · bruno (Claude) · EP60: cabeça e peixe na mão corrigidos no kit (o rosto era medido pelo topo da cabeça; peixe preso na palma pela base do rabo; sem tombo nem tranco de cabeça); portão saltos.mjs no mesmo eixo; planos repetidos T2/T3/T9; validar.py ignora .claude/worktrees (a trava de commit reprovava pelos renders de outras sessões)

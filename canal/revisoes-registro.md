@@ -113,3 +113,4 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 60 | P | Trocar o efeito de 01:00 pelo som de evoluir habilidade | reforço CLAUDE.md 1 | Som do jogo sai do banco FMOD (`player_stinger_level_up`), não do arquivo solto antigo. |
 | 60 | P | Mão e braço deformados segurando o peixe | **regra P27** + portão `PUNHO TORCIDO` | Gira o item, nunca o punho; antebraço à frente, peixe deitado na palma. |
 | 60 | P | Roupa de acordo com cada take | **regra P20** + CLAUDE.md 3 | Vale para os próximos vídeos: peças do jogo por cena. |
+| 60 | P | Personagem praticamente não trocou de roupa | **regra P20** + CLAUDE.md 3 | Roupa diferente por take: camisa, calça e calçado também, não só casaco e chapéu. |

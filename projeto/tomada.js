@@ -379,18 +379,23 @@ const marca = B => { for (const L of ['L', 'R']) { const pr = B[L === 'L' ? 'Bip
 const segue = (B, L) => { const S0 = SEG[L]; if (!S0) return; _mw.copy(S0.m.matrixWorld).multiply(_mi.copy(S0.m0).invert()).multiply(S0.p0);
   const pr = S0.pr; pr.matrix.copy(_mi.copy(pr.parent.matrixWorld).invert()).multiply(_mw); pr.matrix.decompose(pr.position, pr.quaternion, pr.scale); pr.matrixWorld.copy(_mw);
   pr.children.forEach(c => c.updateMatrixWorld(true)); };
-// ROUPA POR CENA (Bruno, 22/12): guardaRoupa({ nome: { casaco: [malha, textura, cor], chapeu: [...], cabelo: [...] } }) monta as peças do jogo uma vez;
-// roupa('nome') na tomada veste neste quadro (sem chamada = a roupa de sempre). Casaco troca a jaqueta; cabelo troca o cabelo (debaixo do chapéu)
-const PECAS = {};
+// ROUPA POR CENA (Bruno, 22/12): guardaRoupa({ nome: { casaco: [malha, textura, cor, folga, fechado], chapeu: [...], cabelo: [...], corpo: [camadas] } }) monta as
+// peças do jogo uma vez; roupa('nome') na tomada veste neste quadro (sem chamada = a roupa de sempre). casaco troca a jaqueta (false = sem casaco;
+// fechado false = colete, braços à mostra); corpo troca camisa, calça e bota pintadas na pele
+const PECAS = {}, CORPO = {};
 export function guardaRoupa(defs) { for (const [nome, d] of Object.entries(defs)) { const p = PECAS[nome] = {};
     if (d.casaco) p.casaco = PZ.vestir(S, 'roupa_' + nome + '_c', d.casaco[0], d.casaco[1], { tint: d.casaco[2], folga: d.casaco[3] || null });
     if (d.chapeu) p.chapeu = PZ.chapeu(S, 'roupa_' + nome + '_h', d.chapeu[0], d.chapeu[1], d.chapeu[2]);
     if (d.cabelo) p.cabelo = PZ.vestir(S, 'roupa_' + nome + '_k', d.cabelo[0], d.cabelo[1], { tint: d.cabelo[2] });
-    Object.values(p).forEach(m => { m.visible = false; m.userData.roupa = nome; }); } }
+    Object.values(p).forEach(m => { m.visible = false; m.userData.roupa = nome; });
+    CORPO[nome] = { tira: d.casaco !== undefined, map: d.corpo ? PZ.corpo(S, d.corpo, d.casaco && d.casaco[4] !== false ? ['leftarm', 'rightarm'] : []) : null }; } }
 export function roupa(nome) { const T = ctxT(); T._roupa = nome; }
-const vesteRoupa = () => { const nomes = Object.keys(PECAS); if (!nomes.length) return; const n = Q && Q._roupa, p = PECAS[n] || {};
+let CORPO0 = null;
+const vesteRoupa = (n = Q && Q._roupa) => { const nomes = Object.keys(PECAS); if (!nomes.length) return; const p = PECAS[n] || {}, c = CORPO[n] || {};
   for (const k of nomes) for (const m of Object.values(PECAS[k])) m.visible = k === n;
-  if (S.pz.meshes.wear0) S.pz.meshes.wear0.visible = !p.casaco; if (S.pz.meshes.hair) S.pz.meshes.hair.visible = !(p.cabelo || p.chapeu); };
+  if (S.pz.meshes.wear0) S.pz.meshes.wear0.visible = !c.tira; if (S.pz.meshes.hair) S.pz.meshes.hair.visible = !(p.cabelo || p.chapeu);
+  const m = S.pz.meshes.body.material; if (!CORPO0) CORPO0 = m.map; const map = c.map || CORPO0;
+  if (m.map !== map) { if (m.emissiveMap === m.map) m.emissiveMap = map; m.map = map; m.needsUpdate = true; } };
 const posTudo = h => { vesteRoupa(); const T = Q, E = T && T._exprO || {}; marca(h.pz.bones);
   if (E.respira !== false) respira(h);
   const o = T && (T._olharEP || T.olhar); if (o && o.w > 0 && o.alvo) { const B = h.pz.bones; _hp.setFromMatrixPosition(B.Bip01_Head.matrixWorld);
@@ -921,7 +926,7 @@ function pes(k, c) { const len = LEN(k), key = k + ':' + len; if (PES[key]) retu
 export function rodar(shots, o = {}) { SHOTS = shots; RO = o; pisoSemCostura();
   prepara('s_squat_in', 's_squat_out', GESTO_PADRAO, ...REACAO.map(r => r[1]));   // passagem e gestos de fala do kit (sempre carregados)
   // abertura (f < __INTRO) não passa pelas tomadas: zera o que o kit acende ou pendura (lampião, clarão, itens de mão, IK), sem herdar o quadro anterior
-  const A = window.EP && window.EP.abertura; if (typeof A === 'function') { const w = (...x) => { if (LUZ) LUZ.PL.intensity = 0; LAMP.forEach(L => { if (L.pl) L.pl.intensity = 0; }); BRILHO.visible = false; luzNoCorpo(SEM_COR, 0); esconde(); window.__tomada = null; return A(...x); };
+  const A = window.EP && window.EP.abertura; if (typeof A === 'function') { const w = (...x) => { if (LUZ) LUZ.PL.intensity = 0; LAMP.forEach(L => { if (L.pl) L.pl.intensity = 0; }); BRILHO.visible = false; luzNoCorpo(SEM_COR, 0); esconde(); vesteRoupa(''); window.__tomada = null; return A(...x); };
     Object.assign(w, A); window.EP.abertura = w; }
   run(shots.map((fn, k) => (lf, f, len, c) => {
     // a mesma câmera no ensaio e no quadro (sem punch: o jogo não tem zoom de entrada; sem tremor: o kit não usa shake)
