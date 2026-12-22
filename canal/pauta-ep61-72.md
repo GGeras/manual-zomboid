@@ -8,13 +8,13 @@ Cada linha é exclusiva: lugar + hora + estação + ação não se repetem no lo
 
 | EP | tema | lugar | hora e estação | ação-assinatura | cor de destaque |
 |---|---|---|---|---|---|
-| 61 | Quanto XP cada nível pede | `estrada` | amanhecer, outono | carregar peso e lutar | dourado |
+| 61 | Quanto XP cada nível pede | `estrada` | amanhecer, outono | carregar peso e lutar | dourado (modal) |
 | 62 | Exercício certo | `academia` | manhã, primavera | os exercícios do jogo | ciano |
 | 63 | Revistas que destravam receitas | `oficinaMetal` | começo da tarde, verão | ler a revista e fabricar | laranja |
 | 64 | Cogumelo venenoso | `floresta` | manhã de neblina, outono | coletar no chão | roxo |
 | 65 | Pratos evoluídos | `casaDentro` (cozinha) | anoitecer, inverno | cozinhar no fogão | vermelho-tomate |
 | 66 | Comida estragando | `casaSuburbio` (cozinha) | meio-dia, verão | guardar e tirar da geladeira | verde-mofo |
-| 67 | Calendário da horta | `horta` | fim de tarde, primavera | arar, semear e regar | verde-broto |
+| 67 | Calendário da horta | `horta` | fim de tarde, verão (o jogo começa em julho; primavera só no fecho) | arar, semear e regar | verde-broto |
 | 68 | Galinhas e ovos | `fazenda` (galinheiro) | começo da manhã, verão | pegar o ovo e tratar das galinhas | amarelo-gema |
 | 69 | Quando cada moodle aparece | `acampamentoMata` | noite com fogueira, outono | comer, beber e descansar | azul |
 | 70 | Arranhão × corte × mordida | `rua` | fim de tarde, verão | ser atacado e se curar | vermelho-sangue |
