@@ -63,7 +63,7 @@ T0 perda em cena · T1 as duas habilidades · T2 por que a flexão não deu fôl
 | lugar | `cenario.academia`, colchonete junto à entrada, x 25,5 z 15 | o portão com zumbis fica no quadro: fundo vivo |
 | luz | 8 h 06 a 8 h 12; interior; manhã clara e fria pelo corte do prédio | a hora só avança; sol, cor e sombra andam juntos |
 | roupa | roupa de treino do jogo: regata, short esportivo, tênis e munhequeira; suor, sujeira e sangue do jogo; sem mochila | combina com a academia (P20); mesma do começo ao fim |
-| mão | vazia no começo; `objeto.baseballbat` na direita de "golpe" até antes da corrida, quando volta ao lado do colchonete | ensaia o golpe e leva o taco para perto da saída |
+| mão | começa sem item; `objeto.baseballbat` na direita de "golpe" até antes da corrida, quando volta ao lado do colchonete | ensaia o golpe e leva o taco para perto da saída |
 | animação | `animacao.s_pushup_out`; `animacao.s_attackbat` em "golpe"; `animacao.s_walkbat` em "peso"; `animacao.s_run` em "Aptidão"; `animacao.s_walk` em "devagar" | um gesto do jogo por segundo, sem pose parada |
 | linha do tempo | 0–1 s: termina a flexão e levanta. 1–3 s: pega o taco ao lado do colchonete e, em "golpe", um golpe no ar. 3–5 s: em "peso", dois passos com o taco e o encosta de novo ali. 5–7 s: em "Aptidão", corre uma volta curta até o fundo. 7–8,5 s: em "devagar", passa da corrida ao passo até o colchonete. | o que acontece em cada segundo |
 | animais | nenhum: a ação é o assunto | nada tira o olho dele |
@@ -159,7 +159,7 @@ T0 perda em cena · T1 as duas habilidades · T2 por que a flexão não deu fôl
 | lugar | `cenario.academia`, colchonete junto à entrada, x 25,5 z 15 | o portão com zumbis fica no quadro: fundo vivo |
 | luz | 9 h 09 a 9 h 15; interior; manhã clara e fria pelo corte do prédio | a hora só avança; sol, cor e sombra andam juntos |
 | roupa | roupa de treino do jogo: regata, short esportivo, tênis e munhequeira; suor, sujeira e sangue do jogo; sem mochila | combina com a academia (P20); mesma do começo ao fim |
-| mão | vazia; `objeto.dumbbell` na direita a partir de "Haltere" | Haltere na direita, como no jogo |
+| mão | começa sem item; `objeto.dumbbell` na direita a partir de "Haltere" | Haltere na direita, como no jogo |
 | animação | `animacao.s_squat_out`; `animacao.s_walk` em "achar"; `animacao.s_idle_dumbbellpress_rhand` em "Haltere"; `animacao.s_idle_dumbbellpress_rhand02` em "cansa" | um gesto do jogo por segundo, sem pose parada |
 | linha do tempo | 0–1 s: levanta do agachamento; quatro zumbis no portão. 1–2 s: em "achar", vai até o Haltere. 2–3 s: em "Haltere", pega com a direita. 3–5 s: Desenvolvimento com Halteres; em "sete" o contador sobe. 5–7 s: repetições; H vem pela calçada. 7–8,1 s: em "cansa", a repetição sai mais pesada (segundo clipe) e entra CANSA MAIS. | o que acontece em cada segundo |
 | animais | nenhum: a ação é o assunto | nada tira o olho dele |
@@ -207,7 +207,7 @@ T0 perda em cena · T1 as duas habilidades · T2 por que a flexão não deu fôl
 | lugar | `cenario.academia`, colchonete junto à entrada, x 25,5 z 15 | o portão com zumbis fica no quadro: fundo vivo |
 | luz | 9 h 42 a 9 h 45; interior; manhã clara e fria pelo corte do prédio | a hora só avança; sol, cor e sombra andam juntos |
 | roupa | roupa de treino do jogo: regata, short esportivo, tênis e munhequeira; suor, sujeira e sangue do jogo; sem mochila | combina com a academia (P20); mesma do começo ao fim |
-| mão | vazia; `objeto.bathtowel_hand` na direita depois de levantar | toalha depois da série |
+| mão | começa sem item; `objeto.bathtowel_hand` na direita depois de levantar | toalha depois da série |
 | animação | `animacao.s_pushup_out`; `animacao.s_walk`; `animacao.s_emotewipebrow` em "Distensão"; `animacao.s_walk` em "doze" | um gesto do jogo por segundo, sem pose parada |
 | linha do tempo | 0–1,5 s: termina a série e levanta; cinco zumbis no portão. 1,5–2,5 s: caminha soltando o corpo e pega a toalha. 2,5–4 s: em "Distensão", enxuga a testa; C chega pela calçada. 4–5,4 s: em "doze", volta andando; o contador vai a 12 H. | o que acontece em cada segundo |
 | animais | nenhum: a ação é o assunto | nada tira o olho dele |
@@ -255,7 +255,7 @@ T0 perda em cena · T1 as duas habilidades · T2 por que a flexão não deu fôl
 | lugar | `cenario.academia`, vão da entrada, x 25,5 z 17 | o portão com zumbis fica no quadro: fundo vivo |
 | luz | 9 h 53 a 9 h 57; interior; manhã clara e fria pelo corte do prédio | a hora só avança; sol, cor e sombra andam juntos |
 | roupa | roupa de treino do jogo: regata, short esportivo, tênis e munhequeira; suor, sujeira e sangue do jogo; sem mochila | combina com a academia (P20); mesma do começo ao fim |
-| mão | vazia; `objeto.baseballbat` na direita no primeiro segundo | arma para sair |
+| mão | começa sem item; `objeto.baseballbat` na direita no primeiro segundo | arma para sair |
 | animação | kit `combate.js`: `animacao.s_walklightlimpl`; `animacao.s_walklightlimpl_bat` em "devagar"; `animacao.s_attackbat` em "braço"; `animacao.s_attackbat_2` em "luta"; `animacao.s_shove_bat` em "Vai"; `animacao.s_walkbwdaimbatslow` em "menos" | um gesto do jogo por segundo, sem pose parada |
 | linha do tempo | 0–1 s: o portão cede; ele vai ao taco. 1–3 s: em "devagar", recua mancando, devagar. 3–5 s: em "braço" e "luta", dois golpes; o primeiro só balança. 5–6,5 s: em "Vai", empurra a segunda. 6,5–8,1 s: em "menos", recua mais, com a fila entrando. | o que acontece em cada segundo |
 | animais | nenhum: a ação é o assunto | nada tira o olho dele |
