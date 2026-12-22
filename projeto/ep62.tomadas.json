@@ -6,7 +6,7 @@
    "T": 0,
    "titulo": "gancho · flexão não dá fôlego",
    "fala": "Você fez flexão atrás de flexão para ganhar fôlego. Não ganhou nada. Por quê?",
-   "lugar": "cenario.academia:colchonete@25.5,15",
+   "lugar": "cenario.academia:colchonete@20.5,14",
    "hora": [
     8.0,
     8.05
@@ -40,63 +40,50 @@
    "camera": {
     "tipo": "alto-desce",
     "excecao": "vista do alto 1,5 s (C5)",
-    "texto": "abre do alto sobre a entrada por 1,5 s e desce até o plano médio, de perfil; o portão com os zumbis embaixo, acima da modal"
+    "texto": "abre do alto com a porta fechada e os zumbis no quadro e desce até a flexão"
    },
    "objetos": [
     {
      "id": "movel.recreational_sports_01_35",
-     "onde": "(25.5, 15), colchonete a acrescentar perto da entrada"
+     "onde": "(20, 13), colchonete no canto de treino do salão"
     },
     {
-     "id": "movel.fixtures_doors_fences_01_128",
-     "onde": "(25, 18) e (26, 18), no vão da entrada",
-     "estado": "fechado"
-    },
-    {
-     "id": "objeto.soccerball",
-     "onde": "(24.3, 14.2), bola"
-    },
-    {
-     "id": "objeto.dumbbell",
-     "onde": "(24.6, 14.9) e (26.6, 15.9), no chão"
+     "id": "movel.recreational_sports_01_41",
+     "onde": "(17.6, 12.4), banco de musculação"
     },
     {
      "id": "objeto.barbell",
-     "onde": "(24.2, 15.8), no chão"
+     "onde": "(18.6, 15.2), no chão"
+    },
+    {
+     "id": "objeto.dumbbell",
+     "onde": "(18.8, 13.2) e (21.6, 13.8), no chão"
     },
     {
      "id": "objeto.baseballbat",
-     "onde": "(24.6, 15.4), encostado ao lado do colchonete"
+     "onde": "(21.7, 15.2), no chão, perto da saída"
+    },
+    {
+     "id": "cenario.porta_casa_e",
+     "onde": "(25, 18), porta dupla da entrada",
+     "estado": "fechada"
+    },
+    {
+     "id": "cenario.porta_casa_d",
+     "onde": "(26, 18), porta dupla da entrada",
+     "estado": "fechada"
     },
     {
      "id": "zumbi.traje_streetsports_m",
-     "onde": "(25.2, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_fitnessinstructor_f",
-     "onde": "(26.1, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
-     "id": "zumbi.03",
-     "onde": "(22, 22.5), no estacionamento",
-     "estado": "vem andando para o portão (animacao.z_walk3)"
-    },
-    {
-     "id": "zumbi.traje_farmer_m",
-     "onde": "(23.2, 19.4), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_police_m",
-     "onde": "(27.6, 19.2), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_nurse_f",
-     "onde": "(28.4, 21.6), do lado de fora",
-     "estado": "morto"
+     "id": "zumbi.traje_boxingred_m",
+     "onde": "no estacionamento"
     }
    ],
    "modais": [
@@ -115,12 +102,8 @@
      "causa": "esforço dele na repetição"
     },
     {
-     "id": "som.jogo_b42_object_barricade_metal_hit_01_ogg",
-     "causa": "mão do zumbi no portão"
-    },
-    {
-     "id": "som.zumbis_pz_malezombie_01_wav",
-     "causa": "zumbi no portão, no quadro"
+     "id": "som.portas_e_janelas_thump1_wav",
+     "causa": "mão do zumbi na porta"
     }
    ],
    "entra_de": "abertura",
@@ -187,7 +170,7 @@
    "T": 1,
    "titulo": "fácil · as duas habilidades",
    "fala": "Porque são duas habilidades. Força aumenta seu golpe e o peso que carrega. Aptidão Física cuida do fôlego: você cansa mais devagar.",
-   "lugar": "cenario.academia:colchonete@25.5,15",
+   "lugar": "cenario.academia:colchonete@20.5,14",
    "hora": [
     8.1,
     8.2
@@ -253,58 +236,45 @@
    "objetos": [
     {
      "id": "movel.recreational_sports_01_35",
-     "onde": "(25.5, 15), colchonete a acrescentar perto da entrada"
+     "onde": "(20, 13), colchonete no canto de treino do salão"
     },
     {
-     "id": "movel.fixtures_doors_fences_01_128",
-     "onde": "(25, 18) e (26, 18), no vão da entrada",
-     "estado": "fechado"
-    },
-    {
-     "id": "objeto.soccerball",
-     "onde": "(24.3, 14.2), bola"
-    },
-    {
-     "id": "objeto.dumbbell",
-     "onde": "(24.6, 14.9) e (26.6, 15.9), no chão"
+     "id": "movel.recreational_sports_01_41",
+     "onde": "(17.6, 12.4), banco de musculação"
     },
     {
      "id": "objeto.barbell",
-     "onde": "(24.2, 15.8), no chão"
+     "onde": "(18.6, 15.2), no chão"
+    },
+    {
+     "id": "objeto.dumbbell",
+     "onde": "(18.8, 13.2) e (21.6, 13.8), no chão"
     },
     {
      "id": "objeto.baseballbat",
-     "onde": "(24.6, 15.4), encostado ao lado do colchonete"
+     "onde": "(21.7, 15.2), no chão, perto da saída"
+    },
+    {
+     "id": "cenario.porta_casa_e",
+     "onde": "(25, 18), porta dupla da entrada",
+     "estado": "fechada"
+    },
+    {
+     "id": "cenario.porta_casa_d",
+     "onde": "(26, 18), porta dupla da entrada",
+     "estado": "fechada"
     },
     {
      "id": "zumbi.traje_streetsports_m",
-     "onde": "(25.2, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_fitnessinstructor_f",
-     "onde": "(26.1, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
-     "id": "zumbi.03",
-     "onde": "(22, 22.5), no estacionamento",
-     "estado": "vem andando para o portão (animacao.z_walk3)"
-    },
-    {
-     "id": "zumbi.traje_farmer_m",
-     "onde": "(23.2, 19.4), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_police_m",
-     "onde": "(27.6, 19.2), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_nurse_f",
-     "onde": "(28.4, 21.6), do lado de fora",
-     "estado": "morto"
+     "id": "zumbi.traje_boxingred_m",
+     "onde": "no estacionamento"
     }
    ],
    "modais": [
@@ -324,10 +294,6 @@
     {
      "id": "som.combate_batswing_wav",
      "causa": "taco no ar"
-    },
-    {
-     "id": "som.jogo_b42_object_barricade_metal_hit_01_ogg",
-     "causa": "mão do zumbi no portão"
     }
    ],
    "entra_de": "T0.fim",
@@ -405,7 +371,7 @@
    "T": 2,
    "titulo": "fácil · por que a flexão não deu fôlego",
    "fala": "É que a flexão só treina Força. Cada uma vale seis de XP de base, a experiência que sobe o nível.",
-   "lugar": "cenario.academia:colchonete@25.5,15",
+   "lugar": "cenario.academia:colchonete@20.5,14",
    "hora": [
     8.3,
     8.4
@@ -451,63 +417,45 @@
    "objetos": [
     {
      "id": "movel.recreational_sports_01_35",
-     "onde": "(25.5, 15), colchonete a acrescentar perto da entrada"
+     "onde": "(20, 13), colchonete no canto de treino do salão"
     },
     {
-     "id": "movel.fixtures_doors_fences_01_128",
-     "onde": "(25, 18) e (26, 18), no vão da entrada",
-     "estado": "fechado"
-    },
-    {
-     "id": "objeto.soccerball",
-     "onde": "(24.3, 14.2), bola"
-    },
-    {
-     "id": "objeto.dumbbell",
-     "onde": "(24.6, 14.9) e (26.6, 15.9), no chão"
+     "id": "movel.recreational_sports_01_41",
+     "onde": "(17.6, 12.4), banco de musculação"
     },
     {
      "id": "objeto.barbell",
-     "onde": "(24.2, 15.8), no chão"
+     "onde": "(18.6, 15.2), no chão"
+    },
+    {
+     "id": "objeto.dumbbell",
+     "onde": "(18.8, 13.2) e (21.6, 13.8), no chão"
     },
     {
      "id": "objeto.baseballbat",
-     "onde": "(24.6, 15.4), encostado ao lado do colchonete"
+     "onde": "(21.7, 15.2), no chão, perto da saída"
+    },
+    {
+     "id": "cenario.porta_casa_e",
+     "onde": "(25, 18), porta dupla da entrada",
+     "estado": "fechada"
+    },
+    {
+     "id": "cenario.porta_casa_d",
+     "onde": "(26, 18), porta dupla da entrada",
+     "estado": "fechada"
     },
     {
      "id": "zumbi.traje_streetsports_m",
-     "onde": "(25.2, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_fitnessinstructor_f",
-     "onde": "(26.1, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
-    },
-    {
-     "id": "zumbi.03",
-     "onde": "(24.4, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_boxingred_m",
-     "onde": "(23.5, 20.4), na calçada",
-     "estado": "vem andando para o portão (animacao.z_walk3)"
-    },
-    {
-     "id": "zumbi.traje_farmer_m",
-     "onde": "(23.2, 19.4), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_police_m",
-     "onde": "(27.6, 19.2), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_nurse_f",
-     "onde": "(28.4, 21.6), do lado de fora",
-     "estado": "morto"
+     "onde": "no estacionamento"
     }
    ],
    "modais": [
@@ -524,10 +472,6 @@
     {
      "id": "som.personagem_jl_maleplayer_exercisegrunts_01_ogg",
      "causa": "esforço dele na repetição"
-    },
-    {
-     "id": "som.jogo_b42_object_barricade_metal_hit_01_ogg",
-     "causa": "mão do zumbi no portão"
     }
    ],
    "entra_de": "T1.fim",
@@ -601,7 +545,7 @@
    "T": 3,
    "titulo": "fácil · agachamento",
    "fala": "Então, para ganhar fôlego, faça agachamento. Cada um dá quatro de XP de Aptidão Física.",
-   "lugar": "cenario.academia:colchonete@25.5,15",
+   "lugar": "cenario.academia:colchonete@20.5,14",
    "hora": [
     8.55,
     8.65
@@ -647,59 +591,45 @@
    "objetos": [
     {
      "id": "movel.recreational_sports_01_35",
-     "onde": "(25.5, 15), colchonete a acrescentar perto da entrada"
+     "onde": "(20, 13), colchonete no canto de treino do salão"
     },
     {
-     "id": "movel.fixtures_doors_fences_01_128",
-     "onde": "(25, 18) e (26, 18), no vão da entrada",
-     "estado": "fechado"
-    },
-    {
-     "id": "objeto.soccerball",
-     "onde": "(24.3, 14.2), bola"
+     "id": "movel.recreational_sports_01_41",
+     "onde": "(17.6, 12.4), banco de musculação"
     },
     {
      "id": "objeto.barbell",
-     "onde": "(24.2, 15.8), no chão"
+     "onde": "(18.6, 15.2), no chão"
+    },
+    {
+     "id": "objeto.dumbbell",
+     "onde": "(18.8, 13.2) e (21.6, 13.8), no chão"
     },
     {
      "id": "objeto.baseballbat",
-     "onde": "(24.6, 15.4), encostado ao lado do colchonete"
+     "onde": "(21.7, 15.2), no chão, perto da saída"
+    },
+    {
+     "id": "cenario.porta_casa_e",
+     "onde": "(25, 18), porta dupla da entrada",
+     "estado": "fechada"
+    },
+    {
+     "id": "cenario.porta_casa_d",
+     "onde": "(26, 18), porta dupla da entrada",
+     "estado": "fechada"
     },
     {
      "id": "zumbi.traje_streetsports_m",
-     "onde": "(25.2, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_fitnessinstructor_f",
-     "onde": "(26.1, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
-     "id": "zumbi.03",
-     "onde": "(24.4, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
-    },
-    {
-     "id": "zumbi.07",
-     "onde": "(29, 21.5), no estacionamento",
-     "estado": "vem andando para o portão (animacao.z_walk3)"
-    },
-    {
-     "id": "zumbi.traje_farmer_m",
-     "onde": "(23.2, 19.4), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_police_m",
-     "onde": "(27.6, 19.2), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_nurse_f",
-     "onde": "(28.4, 21.6), do lado de fora",
-     "estado": "morto"
+     "id": "zumbi.traje_boxingred_m",
+     "onde": "no estacionamento"
     }
    ],
    "modais": [
@@ -712,16 +642,7 @@
     }
    ],
    "sem_modal": "",
-   "sons": [
-    {
-     "id": "som.jogo_b42_object_barricade_metal_hit_01_ogg",
-     "causa": "mão do zumbi no portão"
-    },
-    {
-     "id": "som.zumbis_pz_malezombie_01_wav",
-     "causa": "zumbi no portão, no quadro"
-    }
-   ],
+   "sons": [],
    "entra_de": "corte",
    "fato": {
     "ids": [
@@ -786,7 +707,7 @@
    "T": 4,
    "titulo": "fácil · onde treinar",
    "fala": "Abra a aba Saúde e clique em Exercitar-se. Ali, escolha o exercício.",
-   "lugar": "cenario.academia:colchonete@25.5,15",
+   "lugar": "cenario.academia:colchonete@20.5,14",
    "hora": [
     8.9,
     9.0
@@ -832,59 +753,45 @@
    "objetos": [
     {
      "id": "movel.recreational_sports_01_35",
-     "onde": "(25.5, 15), colchonete a acrescentar perto da entrada"
+     "onde": "(20, 13), colchonete no canto de treino do salão"
     },
     {
-     "id": "movel.fixtures_doors_fences_01_128",
-     "onde": "(25, 18) e (26, 18), no vão da entrada",
-     "estado": "fechado"
-    },
-    {
-     "id": "objeto.soccerball",
-     "onde": "(24.3, 14.2), bola"
+     "id": "movel.recreational_sports_01_41",
+     "onde": "(17.6, 12.4), banco de musculação"
     },
     {
      "id": "objeto.barbell",
-     "onde": "(24.2, 15.8), no chão"
+     "onde": "(18.6, 15.2), no chão"
+    },
+    {
+     "id": "objeto.dumbbell",
+     "onde": "(18.8, 13.2) e (21.6, 13.8), no chão"
     },
     {
      "id": "objeto.baseballbat",
-     "onde": "(24.6, 15.4), encostado ao lado do colchonete"
+     "onde": "(21.7, 15.2), no chão, perto da saída"
+    },
+    {
+     "id": "cenario.porta_casa_e",
+     "onde": "(25, 18), porta dupla da entrada",
+     "estado": "fechada"
+    },
+    {
+     "id": "cenario.porta_casa_d",
+     "onde": "(26, 18), porta dupla da entrada",
+     "estado": "fechada"
     },
     {
      "id": "zumbi.traje_streetsports_m",
-     "onde": "(25.2, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_fitnessinstructor_f",
-     "onde": "(26.1, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
-     "id": "zumbi.03",
-     "onde": "(24.4, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
-    },
-    {
-     "id": "zumbi.07",
-     "onde": "(29, 21.5), no estacionamento",
-     "estado": "vem andando para o portão (animacao.z_walk3)"
-    },
-    {
-     "id": "zumbi.traje_farmer_m",
-     "onde": "(23.2, 19.4), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_police_m",
-     "onde": "(27.6, 19.2), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_nurse_f",
-     "onde": "(28.4, 21.6), do lado de fora",
-     "estado": "morto"
+     "id": "zumbi.traje_boxingred_m",
+     "onde": "no estacionamento"
     }
    ],
    "modais": [
@@ -900,12 +807,7 @@
     }
    ],
    "sem_modal": "",
-   "sons": [
-    {
-     "id": "som.jogo_b42_object_barricade_metal_hit_01_ogg",
-     "causa": "mão do zumbi no portão"
-    }
-   ],
+   "sons": [],
    "entra_de": "corte",
    "fato": {
     "ids": [
@@ -970,7 +872,7 @@
    "T": 5,
    "titulo": "médio · haltere",
    "fala": "E se você achar um Haltere, um peso de mão? No Desenvolvimento com Halteres, cada repetição vale sete vírgula dois. É XP de Força, mas cansa mais.",
-   "lugar": "cenario.academia:colchonete@25.5,15",
+   "lugar": "cenario.academia:colchonete@20.5,14",
    "hora": [
     9.15,
     9.25
@@ -1026,68 +928,45 @@
    "objetos": [
     {
      "id": "movel.recreational_sports_01_35",
-     "onde": "(25.5, 15), colchonete a acrescentar perto da entrada"
+     "onde": "(20, 13), colchonete no canto de treino do salão"
     },
     {
-     "id": "movel.fixtures_doors_fences_01_128",
-     "onde": "(25, 18) e (26, 18), no vão da entrada",
-     "estado": "fechado"
-    },
-    {
-     "id": "objeto.soccerball",
-     "onde": "(24.3, 14.2), bola"
-    },
-    {
-     "id": "objeto.dumbbell",
-     "onde": "(24.6, 14.9), no chão (ele pega); (26.6, 15.9), no chão"
+     "id": "movel.recreational_sports_01_41",
+     "onde": "(17.6, 12.4), banco de musculação"
     },
     {
      "id": "objeto.barbell",
-     "onde": "(24.2, 15.8), no chão"
+     "onde": "(18.6, 15.2), no chão"
+    },
+    {
+     "id": "objeto.dumbbell",
+     "onde": "(18.8, 13.2) e (21.6, 13.8), no chão"
     },
     {
      "id": "objeto.baseballbat",
-     "onde": "(24.6, 15.4), encostado ao lado do colchonete"
+     "onde": "(21.7, 15.2), no chão, perto da saída"
+    },
+    {
+     "id": "cenario.porta_casa_e",
+     "onde": "(25, 18), porta dupla da entrada",
+     "estado": "fechada"
+    },
+    {
+     "id": "cenario.porta_casa_d",
+     "onde": "(26, 18), porta dupla da entrada",
+     "estado": "fechada"
     },
     {
      "id": "zumbi.traje_streetsports_m",
-     "onde": "(25.2, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_fitnessinstructor_f",
-     "onde": "(26.1, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
-    },
-    {
-     "id": "zumbi.03",
-     "onde": "(24.4, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
-    },
-    {
-     "id": "zumbi.07",
-     "onde": "(27, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_boxingred_m",
-     "onde": "(23.5, 20.4), na calçada",
-     "estado": "vem andando para o portão (animacao.z_walk3)"
-    },
-    {
-     "id": "zumbi.traje_farmer_m",
-     "onde": "(23.2, 19.4), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_police_m",
-     "onde": "(27.6, 19.2), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_nurse_f",
-     "onde": "(28.4, 21.6), do lado de fora",
-     "estado": "morto"
+     "onde": "no estacionamento"
     }
    ],
    "modais": [
@@ -1106,16 +985,7 @@
     }
    ],
    "sem_modal": "",
-   "sons": [
-    {
-     "id": "som.jogo_b42_object_barricade_metal_hit_01_ogg",
-     "causa": "mão do zumbi no portão"
-    },
-    {
-     "id": "som.zumbis_pz_malezombie_01_wav",
-     "causa": "zumbi no portão, no quadro"
-    }
-   ],
+   "sons": [],
    "entra_de": "T4.fim",
    "fato": {
     "ids": [
@@ -1191,7 +1061,7 @@
    "T": 6,
    "titulo": "extra · a virada",
    "fala": "Gastando o mesmo fôlego, a flexão rende mais Força que o Haltere.",
-   "lugar": "cenario.academia:colchonete@25.5,15",
+   "lugar": "cenario.academia:colchonete@20.5,14",
    "hora": [
     9.5,
     9.6
@@ -1240,68 +1110,45 @@
    "objetos": [
     {
      "id": "movel.recreational_sports_01_35",
-     "onde": "(25.5, 15), colchonete a acrescentar perto da entrada"
+     "onde": "(20, 13), colchonete no canto de treino do salão"
     },
     {
-     "id": "movel.fixtures_doors_fences_01_128",
-     "onde": "(25, 18) e (26, 18), no vão da entrada",
-     "estado": "fechado"
-    },
-    {
-     "id": "objeto.soccerball",
-     "onde": "(24.3, 14.2), bola"
-    },
-    {
-     "id": "objeto.dumbbell",
-     "onde": "(24.6, 14.9) e (26.6, 15.9), no chão"
+     "id": "movel.recreational_sports_01_41",
+     "onde": "(17.6, 12.4), banco de musculação"
     },
     {
      "id": "objeto.barbell",
-     "onde": "(24.2, 15.8), no chão"
+     "onde": "(18.6, 15.2), no chão"
+    },
+    {
+     "id": "objeto.dumbbell",
+     "onde": "(18.8, 13.2) e (21.6, 13.8), no chão"
     },
     {
      "id": "objeto.baseballbat",
-     "onde": "(24.6, 15.4), encostado ao lado do colchonete"
+     "onde": "(21.7, 15.2), no chão, perto da saída"
+    },
+    {
+     "id": "cenario.porta_casa_e",
+     "onde": "(25, 18), porta dupla da entrada",
+     "estado": "fechada"
+    },
+    {
+     "id": "cenario.porta_casa_d",
+     "onde": "(26, 18), porta dupla da entrada",
+     "estado": "fechada"
     },
     {
      "id": "zumbi.traje_streetsports_m",
-     "onde": "(25.2, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_fitnessinstructor_f",
-     "onde": "(26.1, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
-    },
-    {
-     "id": "zumbi.03",
-     "onde": "(24.4, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
-    },
-    {
-     "id": "zumbi.07",
-     "onde": "(27, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_boxingred_m",
-     "onde": "(23.5, 20.4), na calçada",
-     "estado": "vem andando para o portão (animacao.z_walk3)"
-    },
-    {
-     "id": "zumbi.traje_farmer_m",
-     "onde": "(23.2, 19.4), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_police_m",
-     "onde": "(27.6, 19.2), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_nurse_f",
-     "onde": "(28.4, 21.6), do lado de fora",
-     "estado": "morto"
+     "onde": "no estacionamento"
     }
    ],
    "modais": [
@@ -1323,8 +1170,8 @@
      "causa": "esforço dele na repetição"
     },
     {
-     "id": "som.jogo_b42_object_barricade_metal_hit_01_ogg",
-     "causa": "mão do zumbi no portão"
+     "id": "som.portas_e_janelas_thump1_wav",
+     "causa": "mão do zumbi na porta"
     }
    ],
    "entra_de": "corte",
@@ -1387,7 +1234,7 @@
    "T": 7,
    "titulo": "extra · doze horas depois",
    "fala": "Mas o treino dá Distensão Muscular: uma dor que só começa doze horas de jogo depois.",
-   "lugar": "cenario.academia:colchonete@25.5,15",
+   "lugar": "cenario.academia:colchonete@20.5,14",
    "hora": [
     9.7,
     9.75
@@ -1403,10 +1250,7 @@
     {
      "acao": "animacao.s_walk",
      "alvo": "salao@24.6,13.8",
-     "pega": {
-      "item": "objeto.bathtowel_hand",
-      "mao": "R"
-     },
+     "pega": {},
      "larga": {}
     },
     {
@@ -1417,8 +1261,8 @@
      "palavra": "Distensão"
     },
     {
-     "acao": "animacao.s_walk",
-     "alvo": "salao@25,15.2",
+     "acao": "animacao.s_idle",
+     "alvo": "-",
      "pega": {},
      "larga": {},
      "palavra": "doze"
@@ -1442,73 +1286,45 @@
    "objetos": [
     {
      "id": "movel.recreational_sports_01_35",
-     "onde": "(25.5, 15), colchonete a acrescentar perto da entrada"
+     "onde": "(20, 13), colchonete no canto de treino do salão"
     },
     {
-     "id": "movel.fixtures_doors_fences_01_128",
-     "onde": "(25, 18) e (26, 18), no vão da entrada",
-     "estado": "fechado"
+     "id": "movel.recreational_sports_01_41",
+     "onde": "(17.6, 12.4), banco de musculação"
     },
     {
-     "id": "objeto.soccerball",
-     "onde": "(24.3, 14.2), bola"
-    },
-    {
-     "id": "objeto.bathtowel_hand",
-     "onde": "(24.8, 14), no chão (ele pega)"
+     "id": "objeto.barbell",
+     "onde": "(18.6, 15.2), no chão"
     },
     {
      "id": "objeto.dumbbell",
-     "onde": "(24.6, 14.9) e (26.6, 15.9), no chão"
+     "onde": "(18.8, 13.2) e (21.6, 13.8), no chão"
     },
     {
      "id": "objeto.baseballbat",
-     "onde": "(24.6, 15.4), encostado ao lado do colchonete"
+     "onde": "(21.7, 15.2), no chão, perto da saída"
+    },
+    {
+     "id": "cenario.porta_casa_e",
+     "onde": "(25, 18), porta dupla da entrada",
+     "estado": "fechada"
+    },
+    {
+     "id": "cenario.porta_casa_d",
+     "onde": "(26, 18), porta dupla da entrada",
+     "estado": "fechada"
     },
     {
      "id": "zumbi.traje_streetsports_m",
-     "onde": "(25.2, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_fitnessinstructor_f",
-     "onde": "(26.1, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
-    },
-    {
-     "id": "zumbi.03",
-     "onde": "(24.4, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
-    },
-    {
-     "id": "zumbi.07",
-     "onde": "(27, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_boxingred_m",
-     "onde": "(23.6, 18.8), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
-    },
-    {
-     "id": "zumbi.traje_varsity_m",
-     "onde": "(25.7, 19.6)",
-     "estado": "vem andando para o portão (animacao.z_walk3)"
-    },
-    {
-     "id": "zumbi.traje_farmer_m",
-     "onde": "(23.2, 19.4), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_police_m",
-     "onde": "(27.6, 19.2), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_nurse_f",
-     "onde": "(28.4, 21.6), do lado de fora",
-     "estado": "morto"
+     "onde": "no estacionamento"
     }
    ],
    "modais": [
@@ -1526,12 +1342,7 @@
     }
    ],
    "sem_modal": "",
-   "sons": [
-    {
-     "id": "som.jogo_b42_object_barricade_metal_hit_01_ogg",
-     "causa": "mão do zumbi no portão"
-    }
-   ],
+   "sons": [],
    "entra_de": "corte",
    "fato": {
     "ids": [
@@ -1557,9 +1368,8 @@
     "partes": [
      {
       "palavra": "treino",
-      "onde": "cena",
-      "ve": "ele enxuga a testa com a toalha: o treino acabou",
-      "id": "objeto.bathtowel_hand"
+      "onde": "animacao",
+      "ve": "ele enxuga a testa: o treino acabou"
      },
      {
       "palavra": "doze",
@@ -1603,7 +1413,7 @@
    "T": 8,
    "titulo": "extra · onde dói",
    "fala": "No dia seguinte, o agachamento dói nas pernas. A flexão dói nos braços e no peito.",
-   "lugar": "cenario.academia:colchonete@25.5,15",
+   "lugar": "cenario.academia:colchonete@20.5,14",
    "hora": [
     9.8,
     9.84
@@ -1655,69 +1465,45 @@
    "objetos": [
     {
      "id": "movel.recreational_sports_01_35",
-     "onde": "(25.5, 15), colchonete a acrescentar perto da entrada"
+     "onde": "(20, 13), colchonete no canto de treino do salão"
     },
     {
-     "id": "movel.fixtures_doors_fences_01_128",
-     "onde": "(25, 18) e (26, 18), no vão da entrada",
-     "estado": "fechado"
+     "id": "movel.recreational_sports_01_41",
+     "onde": "(17.6, 12.4), banco de musculação"
     },
     {
-     "id": "objeto.soccerball",
-     "onde": "(24.3, 14.2), bola"
+     "id": "objeto.barbell",
+     "onde": "(18.6, 15.2), no chão"
     },
     {
      "id": "objeto.dumbbell",
-     "onde": "(24.6, 14.9) e (26.6, 15.9), no chão"
+     "onde": "(18.8, 13.2) e (21.6, 13.8), no chão"
     },
     {
      "id": "objeto.baseballbat",
-     "onde": "(24.6, 15.4), encostado ao lado do colchonete"
+     "onde": "(21.7, 15.2), no chão, perto da saída"
+    },
+    {
+     "id": "cenario.porta_casa_e",
+     "onde": "(25, 18), porta dupla da entrada",
+     "estado": "fechada"
+    },
+    {
+     "id": "cenario.porta_casa_d",
+     "onde": "(26, 18), porta dupla da entrada",
+     "estado": "fechada"
     },
     {
      "id": "zumbi.traje_streetsports_m",
-     "onde": "(25.2, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_fitnessinstructor_f",
-     "onde": "(26.1, 18.7), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
-    },
-    {
-     "id": "zumbi.traje_varsity_m",
-     "onde": "(25.7, 19.6), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_boxingred_m",
-     "onde": "(23.6, 18.8), do lado de fora do portão",
-     "estado": "bate no portão (animacao.z_doorbang / z_doorclaw)"
-    },
-    {
-     "id": "zumbi.traje_officeworker_m",
-     "onde": "(24.6, 19.5)",
-     "estado": "vem andando para o portão (animacao.z_walk3)"
-    },
-    {
-     "id": "zumbi.traje_generic02_f",
-     "onde": "(26.8, 19.8)",
-     "estado": "vem andando para o portão (animacao.z_walk3)"
-    },
-    {
-     "id": "zumbi.traje_farmer_m",
-     "onde": "(23.2, 19.4), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_police_m",
-     "onde": "(27.6, 19.2), do lado de fora",
-     "estado": "morto"
-    },
-    {
-     "id": "zumbi.traje_nurse_f",
-     "onde": "(28.4, 21.6), do lado de fora",
-     "estado": "morto"
+     "onde": "no estacionamento"
     }
    ],
    "modais": [
@@ -1733,16 +1519,7 @@
     }
    ],
    "sem_modal": "",
-   "sons": [
-    {
-     "id": "som.jogo_b42_object_barricade_metal_hit_01_ogg",
-     "causa": "mão do zumbi no portão"
-    },
-    {
-     "id": "som.zumbis_pz_malezombie_01_wav",
-     "causa": "zumbi no portão, no quadro"
-    }
-   ],
+   "sons": [],
    "entra_de": "corte",
    "fato": {
     "ids": [
@@ -1802,7 +1579,7 @@
    "T": 9,
    "titulo": "extra · o que a dor atrapalha",
    "fala": "Com a perna doendo, você anda mais devagar. Com o braço doendo, luta pior. Vai sair amanhã? Hoje, treine menos.",
-   "lugar": "cenario.academia:entrada@25.5,17",
+   "lugar": "cenario.academia:entrada@25.5,18",
    "hora": [
     9.88,
     9.95
@@ -1810,8 +1587,8 @@
    "luz": "9 h 53 a 9 h 57; interior; manhã clara e fria pelo corte do prédio",
    "acoes": [
     {
-     "acao": "animacao.s_walklightlimpl",
-     "alvo": "salao@24.9,15.6",
+     "acao": "animacao.s_walklightlimpl_bat",
+     "alvo": "-",
      "pega": {
       "item": "objeto.baseballbat",
       "mao": "R"
@@ -1819,36 +1596,29 @@
      "larga": {}
     },
     {
-     "acao": "animacao.s_walklightlimpl_bat",
-     "alvo": "salao@25.3,15.6",
-     "pega": {},
-     "larga": {},
-     "palavra": "devagar"
-    },
-    {
      "acao": "animacao.s_attackbat",
-     "alvo": "zumbi.traje_streetsports_m",
+     "alvo": "-",
      "pega": {},
      "larga": {},
      "palavra": "braço"
     },
     {
      "acao": "animacao.s_attackbat_2",
-     "alvo": "zumbi.traje_streetsports_m",
+     "alvo": "-",
      "pega": {},
      "larga": {},
      "palavra": "luta"
     },
     {
      "acao": "animacao.s_shove_bat",
-     "alvo": "zumbi.traje_fitnessinstructor_f",
+     "alvo": "-",
      "pega": {},
      "larga": {},
      "palavra": "Vai"
     },
     {
      "acao": "animacao.s_walkbwdaimbatslow",
-     "alvo": "salao@25.4,14.4",
+     "alvo": "-",
      "pega": {},
      "larga": {},
      "palavra": "menos"
@@ -1869,51 +1639,50 @@
    "camera": {
     "tipo": "segue",
     "excecao": null,
-    "texto": "segue de lado o recuo, do lado de dentro, com a fila de zumbis inteira no quadro e acima da modal"
+    "texto": "segue ele para fora da porta; estacionamento e zumbis no quadro"
    },
    "objetos": [
     {
-     "id": "movel.fixtures_doors_fences_01_128",
-     "onde": "(25, 18) e (26, 18), no vão da entrada",
-     "estado": "cede e abre com o peso dos zumbis"
+     "id": "movel.recreational_sports_01_35",
+     "onde": "(20, 13), colchonete no canto de treino do salão"
     },
     {
-     "id": "movel.recreational_sports_01_35",
-     "onde": "(25.5, 15), colchonete"
+     "id": "movel.recreational_sports_01_41",
+     "onde": "(17.6, 12.4), banco de musculação"
+    },
+    {
+     "id": "objeto.barbell",
+     "onde": "(18.6, 15.2), no chão"
+    },
+    {
+     "id": "objeto.dumbbell",
+     "onde": "(18.8, 13.2) e (21.6, 13.8), no chão"
     },
     {
      "id": "objeto.baseballbat",
-     "onde": "(24.6, 15.4), ao lado do colchonete (ele pega)"
+     "onde": "(21.7, 15.2), no chão, perto da saída"
+    },
+    {
+     "id": "cenario.porta_casa_e",
+     "onde": "(25, 18), porta dupla da entrada",
+     "estado": "aberta"
+    },
+    {
+     "id": "cenario.porta_casa_d",
+     "onde": "(26, 18), porta dupla da entrada",
+     "estado": "aberta"
     },
     {
      "id": "zumbi.traje_streetsports_m",
-     "onde": "(25.2, 18.7)",
-     "estado": "força o portão até ceder; é o 1º a entrar; cai no 2º golpe"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_fitnessinstructor_f",
-     "onde": "(26.1, 18.7)",
-     "estado": "entra atrás; empurrada com o taco (cai) e derrubada"
-    },
-    {
-     "id": "zumbi.traje_varsity_m",
-     "onde": "(25.7, 19.6)",
-     "estado": "vem em seguida; o golpe só balança (animacao.z_hit)"
-    },
-    {
-     "id": "zumbi.traje_officeworker_m",
-     "onde": "(24.6, 19.5)",
-     "estado": "atrás, andando"
-    },
-    {
-     "id": "zumbi.traje_generic02_f",
-     "onde": "(26.8, 19.8)",
-     "estado": "atrás, andando"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_boxingred_m",
-     "onde": "(23.6, 19.8)",
-     "estado": "atrás, andando"
+     "onde": "no estacionamento"
     }
    ],
    "modais": [
@@ -1936,16 +1705,12 @@
    "sem_modal": "",
    "sons": [
     {
-     "id": "som.jogo_b42_object_barricade_metal_hit_01_ogg",
-     "causa": "o portão cede"
-    },
-    {
      "id": "som.combate_bathit_wav",
      "causa": "taco no zumbi"
     },
     {
-     "id": "som.zumbis_pz_malezombie_01_wav",
-     "causa": "zumbi entrando, no quadro"
+     "id": "som.combate_bathit_wav",
+     "causa": "taco no zumbi"
     }
    ],
    "entra_de": "T8.fim",
@@ -2017,7 +1782,7 @@
    "T": 10,
    "titulo": "fecho",
    "fala": "Resumindo: faça flexão para Força, agachamento para fôlego. Qual você faz? Manda pra quem só faz flexão.",
-   "lugar": "cenario.academia:entrada@25.5,16.6",
+   "lugar": "cenario.academia:entrada@25.5,18",
    "hora": [
     10.0,
     10.1
@@ -2025,28 +1790,21 @@
    "luz": "10 h 00 a 10 h 06; interior; manhã clara e fria pelo corte do prédio",
    "acoes": [
     {
-     "acao": "animacao.s_attackbat",
-     "alvo": "zumbi.traje_varsity_m",
+     "acao": "animacao.s_walkbwdaimbat",
+     "alvo": "-",
      "pega": {},
      "larga": {}
     },
     {
-     "acao": "animacao.s_walkbwdaimbat",
-     "alvo": "salao@25.4,13.6",
+     "acao": "animacao.s_idle",
+     "alvo": "-",
      "pega": {},
      "larga": {},
      "palavra": "agachamento"
     },
     {
-     "acao": "animacao.s_walkbwdaimbatslow",
-     "alvo": "salao@25.4,12.8",
-     "pega": {},
-     "larga": {},
-     "palavra": "Qual"
-    },
-    {
      "acao": "animacao.s_emotewavebye",
-     "alvo": "camera",
+     "alvo": "-",
      "pega": {},
      "larga": {},
      "palavra": "Manda"
@@ -2066,47 +1824,50 @@
    "camera": {
     "tipo": "sobe",
     "excecao": null,
-    "texto": "começa no médio, sobe e segura 1 s com ele recuando e a fila entrando"
+    "texto": "segue a volta para dentro, a porta fecha e a câmera sobe"
    },
    "objetos": [
     {
-     "id": "movel.fixtures_doors_fences_01_128",
-     "onde": "(25, 18) e (26, 18)",
-     "estado": "aberto, caído para dentro"
+     "id": "movel.recreational_sports_01_35",
+     "onde": "(20, 13), colchonete no canto de treino do salão"
     },
     {
-     "id": "movel.recreational_sports_01_35",
-     "onde": "(25.5, 15), colchonete"
+     "id": "movel.recreational_sports_01_41",
+     "onde": "(17.6, 12.4), banco de musculação"
+    },
+    {
+     "id": "objeto.barbell",
+     "onde": "(18.6, 15.2), no chão"
+    },
+    {
+     "id": "objeto.dumbbell",
+     "onde": "(18.8, 13.2) e (21.6, 13.8), no chão"
+    },
+    {
+     "id": "objeto.baseballbat",
+     "onde": "(21.7, 15.2), no chão, perto da saída"
+    },
+    {
+     "id": "cenario.porta_casa_e",
+     "onde": "(25, 18), porta dupla da entrada",
+     "estado": "fechada"
+    },
+    {
+     "id": "cenario.porta_casa_d",
+     "onde": "(26, 18), porta dupla da entrada",
+     "estado": "fechada"
     },
     {
      "id": "zumbi.traje_streetsports_m",
-     "onde": "(25.4, 16.8)",
-     "estado": "morto"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_fitnessinstructor_f",
-     "onde": "(26.2, 17.2)",
-     "estado": "morta"
-    },
-    {
-     "id": "zumbi.traje_varsity_m",
-     "onde": "(25.4, 15.6)",
-     "estado": "leva o golpe e cai"
-    },
-    {
-     "id": "zumbi.traje_officeworker_m",
-     "onde": "(24.8, 18.6)",
-     "estado": "vem andando pela entrada"
-    },
-    {
-     "id": "zumbi.traje_generic02_f",
-     "onde": "(26.6, 19.4)",
-     "estado": "vem andando"
+     "onde": "do lado de fora, na porta"
     },
     {
      "id": "zumbi.traje_boxingred_m",
-     "onde": "(23.6, 19.8)",
-     "estado": "vem andando"
+     "onde": "no estacionamento"
     }
    ],
    "modais": [
@@ -2128,8 +1889,8 @@
      "causa": "taco no zumbi"
     },
     {
-     "id": "som.zumbis_pz_malezombie_01_wav",
-     "causa": "zumbi entrando, no quadro"
+     "id": "som.portas_e_janelas_thump1_wav",
+     "causa": "a porta fecha"
     }
    ],
    "entra_de": "T9.fim",

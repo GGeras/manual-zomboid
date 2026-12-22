@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 22/12 EP62: cenário refeito (treino no salão de pesos, porta dupla fechada, saída no dia seguinte) e decupagem atualizada.
 - 2026-12-22 · bruno (Claude) · EP62 (Flexão não dá fôlego): roteiro revisado, cena na academia, voz provisória e roupa de treino gasta; 1ª prévia.
 - 2026-12-22 · bruno (Claude) · EP61 final: voz do Tygas (ElevenLabs, uma geração pedida pelo Bruno) sincronizada; na luta com arma de duas mãos vale o clipe do jogo inteiro (`emLuta`: cotovelo dobrado, lâmina para baixo no golpe no chão); final em 60 fps de verdade (`fps: 60` no cfg, meio quadro interpolado); corpo mais claro sob `solForte`; capa v5 do grupo EVOLUÇÃO (61–63)
 - 2026-12-22 · bruno (Claude) · EP61 refeito como luta contínua: `horda()` no kit (mata recuando, golpe na palavra), 22 zumbis com trajes diferentes, machado empunhado com as duas mãos (`pegaIni`/`pegaFim`), só sombra 3D do sol e sol de manhã forte e lateral (`solForte`); regras P29, P30 e V6; portões PARADO AO LADO DO ZUMBI e MÃO FORA DO CABO; sem mancha redonda
