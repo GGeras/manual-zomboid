@@ -292,13 +292,14 @@ const SALTO_CAM = []; for (let i = 1; i < R.length; i++) { const c = CD[i]; if (
 const planos = []; { let i0 = 0; for (let i = 1; i <= R.length; i++) if (i === R.length || corteEm.has(i)) { planos.push({ i0, i1: i - 1 }); i0 = i; } }
 const planoDe = i => planos.findIndex(pl => i >= pl.i0 && i <= pl.i1);
 
-// frente do corpo (linha do quadril) e eixo do rosto calibrado no vídeo (o eixo do Bip01_Head que mais acompanha a frente do corpo)
+// frente do corpo (linha do quadril) e eixo do rosto
 const PS = R.filter(q => P(q) && q.raiz);
 let SR = 1; { let sg = 0; PS.forEach(q => { const f = xz(q.raiz); [1, 2].forEach(j => { const h = xz(q.c[j].map((x, k) => x - q.p[k])); if (f && h) sg += f[0] * h[0] + f[1] * h[1]; }); }); SR = sg < 0 ? -1 : 1; }
 const frente = q => { if (!q.coxa || !q.raiz) return null; const rx = q.coxa[1][0] - q.coxa[0][0], rz = q.coxa[1][2] - q.coxa[0][2]; let f = xz([rz, 0, -rx]); const ra = xz(q.raiz.map(x => x * SR));
   if (!f || !ra) return ra; if (f[0] * ra[0] + f[1] * ra[1] < 0) f = [-f[0], -f[1]]; return f; };
-let best = null; for (let a = 0; a < 3; a++) for (const s of [1, -1]) { let sm = 0, n = 0; PS.forEach(q => { const f = frente(q), c = xz(q.cab[a].map(x => x * s)); if (f && c) { sm += f[0] * c[0] + f[1] * c[1]; n++; } });
-  if (n && (!best || sm / n > best.v)) best = { a, s, v: sm / n }; }
+// EIXO DO ROSTO = z local do Bip01_Head (x = para cima; o mesmo de tomada.js e cena_portoes.mjs). Não calibrar pelo rumo no chão: com a cabeça
+// tombada o x empatava com o z e o portão media o TOPO da cabeça como rosto (21/12, EP60: cabeça baixa passava)
+const best = { a: 2, s: 1 };
 // rumo do rosto no chão (null se a cabeça olha quase reto para baixo/cima)
 const rosto = q => { if (!best || !q.cab) return null; const v = q.cab[best.a].map(x => x * best.s); return Math.hypot(v[0], v[2]) < .3 ? null : xz(v); };
 const paraCam = q => xz(q.cam.d.map(x => -x));
@@ -369,7 +370,7 @@ else {
       const c = [(min[0] + max[0]) / 2, (min[2] + max[2]) / 2], nr = lx < lz ? [Math.sign(q.p[0] - c[0]) || 1, 0] : [0, Math.sign(q.p[2] - c[1]) || 1], an = ang2(nr, paraCam(q));
       if (an != null && (an < 45 - 2 || an > 135 + 2)) add(R[x.i0].t, R[x.i1].t, `AÇÃO DE COSTAS NA PAREDE: T${T} ${nome}: normal a ${Math.round(an)}° do eixo da câmera (45°–135°; personagem de perfil)`, +T); })); }
   // 6. ROSTO DE COSTAS NO GESTO
-  if (best) { INFO.push(`INFO: rosto = eixo ${best.s < 0 ? '−' : '+'}${'xyz'[best.a]} do Bip01_Head (acompanha a frente do corpo: ${best.v.toFixed(2)}; 1 = sempre); frente pelas mãos ${SR > 0 ? '+z' : '−z'} da raiz`);
+  if (best) { INFO.push(`INFO: rosto = eixo ${best.s < 0 ? '−' : '+'}${'xyz'[best.a]} do Bip01_Head (eixo fixo do esqueleto); frente pelas mãos ${SR > 0 ? '+z' : '−z'} da raiz`);
     const mg = []; R.forEach((q, i) => { if (P(q) && q.tom && q.tom.gesto) mg.push([`${Tq(q)}`, i, ang2(xz(q.cab[best.a].map(x => x * best.s)), paraCam(q))]); });
     runs(mg).forEach((a, T) => a.forEach(x => { const v = x.v.filter(y => y != null), ruim = v.filter(y => y > 50).length;
       if (process.env.PZ_DEBUG) console.log(`debug rosto T${T}: mediana ${Math.round(med(v))}° (${v.length} quadros)`);

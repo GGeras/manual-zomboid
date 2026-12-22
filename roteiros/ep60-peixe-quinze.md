@@ -241,7 +241,7 @@ Fonte da cena: `projeto/ep60.tomadas.json` (3ª revisão 21/12); as fichas abaix
 | transição | corte no mesmo lugar: começa na pose e no lugar do fim da T6 (kit), do médio para o fechado | assunto novo sem salto |
 | duração | 6,9 s | da voz (tempos do cfg) |
 | som | `som.agricultura_e_pesca_getfish_ogg`* curto a cada peixe que entra (acelera) | ritmo da contagem |
-| modal | B · "NÍVEL 3 · 525 XP → SEM BÔNUS = DEZENAS DE PEIXES (título: NÍVEL 3 / DEZENAS DE PEIXES)" em "quinhentos" | junta o 525 (antiga T7) com a conta sem resultado calculado |
+| modal | B · "NÍVEL 3 · 525 XP → SEM BÔNUS → DEZENAS DE PEIXES (título: SUBIR DE NÍVEL / DEZENAS DE PEIXES)" em "quinhentos" | junta o 525 (antiga T7) com a conta sem resultado calculado |
 | fato | xp-pesca, xp-bonus-inicial, xp-life-and-living | 60 × ¼ = 15; 525 do nível 3 |
 
 ### T8 · com bônus, quatro vezes
@@ -312,7 +312,7 @@ O texto atual é o bloco **"Voz (ElevenLabs), um parágrafo por degrau"** das fa
 - **Não dizer o tamanho de espécie nenhuma** nem que um peixe de 30 cm morde no nível 0: não está validado. O "30 cm" é o exemplo do próprio fato `xp-pesca`. Nenhuma modal com o nome da espécie (Largemouth/Bluegill) ao lado de "30 cm".
 - "Peixe leve" (kg, `pesca-nivel-peso`) e "peixe curto dá pouca XP" (cm, `xp-pesca`) ficam em frases separadas: não afirmar que leve = curto.
 - T5: falar só da **metade do tamanho** na margem; a espera ×2 (EP49) não entra. A margem do jogo é "beira de água a até 7 quadrados da boia": a boia na T5 tem de estar visivelmente perto da areia.
-- TV: o jogo pede estar a até 5 quadrados, no mesmo cômodo e acordado (`xp-midia`); a T12 mostra isso. Não dizer quando o canal passa nem se precisa de energia (não validado).
+- TV: o jogo pede estar a até 5 quadrados, no mesmo cômodo e acordado (`xp-midia`). Não dizer quando o canal passa nem se precisa de energia (não validado).
 - "Bônus de Pesca" = bônus inicial de profissão + traços (`xp-bonus-inicial`). **Não citar profissão nem traço** que dá esse bônus (não validado na B42; `_nao-usar.md` `tracos-b42`).
 - "Life and Living": nome mantido na tradução, segundo o próprio fato (`RadioData.json` PTBR); não está em `nomes-ptbr.md` — conferir (ver "Precisa validar").
 - Laço 1: nenhuma modal explica o 15 antes da T7; o "?" do gancho fica até lá.
@@ -326,12 +326,6 @@ O texto atual é o bloco **"Voz (ElevenLabs), um parágrafo por degrau"** das fa
 - Se existe livro/revista de Pesca e o multiplicador dele (`xp-regras` cita livro só como regra geral).
 - Tamanho (cm) das espécies que mordem no nível 0.
 - "Life and Living" entrar em `info-validada/nomes-ptbr.md` (hoje só no fato `xp-life-and-living`).
-
-## Precisa do ok do Jose
-- **`cenario.lago`\*** está "a revisar" no catálogo (o EP49 já usou). Pontos usados: ponta do píer, praia, acampamento e cabana de toras.
-- **TV dentro da cabana do lago** (`movel.appliances_television_01_0`, aprovado): objeto novo no lugar. Alternativa sem mexer no lugar: a T12–T13 viram modal com o sprite da TV sobre o acampamento (mais fraca).
-- Sons `*` ainda "a revisar": `som.agricultura_e_pesca_watersplash_ogg`, `som.agricultura_e_pesca_getfish_ogg`, `som.agricultura_e_pesca_fishingline_ogg`, `som.personagem_levelup_wav`, `som.ambiente_e_clima_ambientoutsidecricketsnight_ogg`.
-- T12: `perguntar:` som de TV do jogo (não achei no catálogo).
 
 ## Decisões do Bruno (18/12)
 - Gancho com "Seu personagem ganhou quinze" (personagem sem bônus): fica.
