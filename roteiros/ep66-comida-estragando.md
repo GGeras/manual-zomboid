@@ -66,7 +66,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | animal | nenhum | | `animal.mouse` do mapa fica fora do quadro |
 | efeito | `efeito.luz_lampiao` | sim | luz do lampião |
 | som | `som.casa_e_construcao_fridgehum_ogg`*, `som.ambiente_e_clima_ambientinsidewind_ogg`* | nenhum som está aprovado | geladeira ligada, casa sem energia |
-| som | `jogo:OpenFridge`, `jogo:CloseFridge`, `jogo:PutItemInFridge` | não existem no catálogo | sons da própria geladeira no jogo |
+| som | `som.jogo_b42_object_container_fridge_door_open_01_ogg`, `som.jogo_b42_object_container_fridge_door_close_01_ogg`, `som.jogo_b42_object_container_fridge_transfer_items_01_ogg` | não existem no catálogo | sons da própria geladeira no jogo |
 
 ## Identidade
 - **Paleta:** azulejo claro e sol quase neutro de verão (tabela do jogo, 12 h a 15 h 24); verde-mofo só no que estragou.
@@ -92,7 +92,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | câmera | abre do alto e desce até o médio: a cozinha inteira, depois o freezer aberto cheio de carne | tipo diferente da tomada anterior |
 | transição | corte (da abertura) | troca com motivo |
 | duração | 7,3 s | palavras ÷ 2,6; acertar pela voz |
-| som | `jogo:OpenFridge` abre a porta; `jogo:PutItemInFridge` a carne entra; `som.casa_e_construcao_fridgehum_ogg`* zumbido da geladeira ligada | no quadro da ação |
+| som | `som.jogo_b42_object_container_fridge_door_open_01_ogg` abre a porta; `som.jogo_b42_object_container_fridge_transfer_items_01_ogg` a carne entra; `som.casa_e_construcao_fridgehum_ogg`* zumbido da geladeira ligada | no quadro da ação |
 | modal | A · `Q.bloco`: 40 CARNES → +4 DIAS → PODRE (cada parte na sua palavra) em "quarenta" | entra na palavra |
 | fato | movel-appliances-refrigeration-01-0, comida-carne-bovina, est-descongela | 20 ÷ 0,5 = 40; 1,5 h descongelando + 4 dias |
 
@@ -110,7 +110,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "objetos": [{"id": "movel.appliances_refrigeration_01_0", "onde": "parede sul@6,20"}, {"id": "objeto.beef", "onde": "freezer@6,20", "estado": "cheio, visível com a porta aberta", "dentro": "movel.appliances_refrigeration_01_0"}, {"id": "movel.appliances_cooking_01_12", "onde": "parede sul@8,20"}, {"id": "movel.furniture_tables_high_01_8", "onde": "cozinha@9,18"}, {"id": "objeto.lamp", "onde": "bancada@7,20", "estado": "acesa"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@9.3,18.5", "estado": "apagado: ainda há energia"}],
  "fontes": [{"id": "objeto.lamp", "acesa": true}, {"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "ainda há energia"}],
  "derivados": [{"numero": 40, "motivo": "freezer 20 ÷ Carne Bovina 0,5"}],
- "sons": [{"id": "jogo:OpenFridge", "causa": "abre a porta"}, {"id": "jogo:PutItemInFridge", "causa": "a carne entra"}, {"id": "som.casa_e_construcao_fridgehum_ogg", "causa": "zumbido da geladeira ligada"}],
+ "sons": [{"id": "som.jogo_b42_object_container_fridge_door_open_01_ogg", "causa": "abre a porta"}, {"id": "som.jogo_b42_object_container_fridge_transfer_items_01_ogg", "causa": "a carne entra"}, {"id": "som.casa_e_construcao_fridgehum_ogg", "causa": "zumbido da geladeira ligada"}],
  "entra_de": "abertura",
  "exemplo": {"tipo": "causa", "partes": [{"palavra": "freezer", "onde": "cena", "id": "objeto.beef", "ve": "o freezer aberto, cheio de carne"}, {"palavra": "quatro", "onde": "modal", "ve": "+4 DIAS entra depois das 40 carnes"}, {"palavra": "podre", "onde": "modal", "ve": "o ícone da carne vira o da carne podre"}]}}
 ```
@@ -204,7 +204,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | câmera | médio, de perfil, na altura do peito: de perfil, a porta de baixo aberta | tipo diferente da tomada anterior |
 | transição | corte: andou até a geladeira | troca com motivo |
 | duração | 6,9 s | palavras ÷ 2,6; acertar pela voz |
-| som | `jogo:OpenFridge` abre a porta; `jogo:PutItemInFridge` a carne entra; `som.casa_e_construcao_fridgehum_ogg`* zumbido da geladeira ligada; `jogo:CloseFridge` fecha a porta | no quadro da ação |
+| som | `som.jogo_b42_object_container_fridge_door_open_01_ogg` abre a porta; `som.jogo_b42_object_container_fridge_transfer_items_01_ogg` a carne entra; `som.casa_e_construcao_fridgehum_ogg`* zumbido da geladeira ligada; `som.jogo_b42_object_container_fridge_door_close_01_ogg` fecha a porta | no quadro da ação |
 | modal | B · `Q.bloco`: selo ×5 · FORA 2 DIAS em "dois" · GELADEIRA contador 2 → 10 DIAS em "dez" em "cinco" | entra na palavra |
 | fato | est-geladeira, comida-carne-bovina | 2 ÷ 0,2 = 10 |
 
@@ -221,7 +221,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "modais": [{"palavra": "cinco", "numeros": [5, 2, 10], "nivel": "B"}],
  "objetos": [{"id": "movel.appliances_refrigeration_01_0", "onde": "parede sul@6,20"}, {"id": "objeto.eggcarton", "onde": "geladeira@6,20", "dentro": "movel.appliances_refrigeration_01_0"}, {"id": "movel.appliances_cooking_01_12", "onde": "parede sul@8,20"}, {"id": "objeto.lamp", "onde": "bancada@7,20", "estado": "acesa"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@9.3,18.5", "estado": "apagado: ainda há energia"}],
  "fontes": [{"id": "objeto.lamp", "acesa": true}, {"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "ainda há energia"}],
- "sons": [{"id": "jogo:OpenFridge", "causa": "abre a porta"}, {"id": "jogo:PutItemInFridge", "causa": "a carne entra"}, {"id": "som.casa_e_construcao_fridgehum_ogg", "causa": "zumbido da geladeira ligada"}, {"id": "jogo:CloseFridge", "causa": "fecha a porta"}],
+ "sons": [{"id": "som.jogo_b42_object_container_fridge_door_open_01_ogg", "causa": "abre a porta"}, {"id": "som.jogo_b42_object_container_fridge_transfer_items_01_ogg", "causa": "a carne entra"}, {"id": "som.casa_e_construcao_fridgehum_ogg", "causa": "zumbido da geladeira ligada"}, {"id": "som.jogo_b42_object_container_fridge_door_close_01_ogg", "causa": "fecha a porta"}],
  "entra_de": "corte",
  "exemplo": {"tipo": "numero", "partes": [{"palavra": "geladeira", "onde": "cena", "id": "movel.appliances_refrigeration_01_0", "ve": "a carne entra na geladeira ligada"}, {"palavra": "dois", "onde": "modal", "ve": "FORA: 2 dias, parado"}, {"palavra": "dez", "onde": "modal", "ve": "GELADEIRA: contador sobe de 2 a 10 dias"}]}}
 ```
@@ -241,7 +241,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | câmera | do alto, parado: o freezer cheio visto de cima | tipo diferente da tomada anterior |
 | transição | corte: segunda carne | troca com motivo |
 | duração | 5,4 s | palavras ÷ 2,6; acertar pela voz |
-| som | `jogo:OpenFridge` abre a porta; `jogo:PutItemInFridge` a carne entra; `jogo:CloseFridge` fecha a porta | no quadro da ação |
+| som | `som.jogo_b42_object_container_fridge_door_open_01_ogg` abre a porta; `som.jogo_b42_object_container_fridge_transfer_items_01_ogg` a carne entra; `som.jogo_b42_object_container_fridge_door_close_01_ogg` fecha a porta | no quadro da ação |
 | modal | B · `Q.bloco`: 4 HORAS → CONGELADO · IDADE PARADA em "quatro" | entra na palavra |
 | fato | est-congela | sem conta |
 
@@ -258,7 +258,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "modais": [{"palavra": "quatro", "numeros": [4], "nivel": "B"}],
  "objetos": [{"id": "movel.appliances_refrigeration_01_0", "onde": "parede sul@6,20"}, {"id": "objeto.beef", "onde": "freezer@6,20", "estado": "cheio", "dentro": "movel.appliances_refrigeration_01_0"}, {"id": "movel.fixtures_counters_01_26", "onde": "parede sul@10,20"}, {"id": "objeto.lamp", "onde": "bancada@7,20", "estado": "acesa"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@9.3,18.5", "estado": "apagado: ainda há energia"}],
  "fontes": [{"id": "objeto.lamp", "acesa": true}, {"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "ainda há energia"}],
- "sons": [{"id": "jogo:OpenFridge", "causa": "abre a porta"}, {"id": "jogo:PutItemInFridge", "causa": "a carne entra"}, {"id": "jogo:CloseFridge", "causa": "fecha a porta"}],
+ "sons": [{"id": "som.jogo_b42_object_container_fridge_door_open_01_ogg", "causa": "abre a porta"}, {"id": "som.jogo_b42_object_container_fridge_transfer_items_01_ogg", "causa": "a carne entra"}, {"id": "som.jogo_b42_object_container_fridge_door_close_01_ogg", "causa": "fecha a porta"}],
  "entra_de": "corte",
  "exemplo": {"tipo": "causa", "partes": [{"palavra": "freezer", "onde": "cena", "id": "objeto.beef", "ve": "a carne entra no freezer, em cima"}, {"palavra": "quatro", "onde": "modal", "ve": "4 HORAS → CONGELADO"}, {"palavra": "envelhecer", "onde": "modal", "ve": "IDADE PARADA"}]}}
 ```
@@ -315,7 +315,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
 | câmera | perto, item e mãos em destaque: a carne saindo do freezer apagado | tipo diferente da tomada anterior |
 | transição | corte com passagem de 1 h 30 | é o tempo de descongelar falado; ele acende o lampião nesse intervalo |
 | duração | 5,4 s | palavras ÷ 2,6; acertar pela voz |
-| som | `jogo:OpenFridge` abre a porta; `jogo:CloseFridge` fecha a porta | no quadro da ação |
+| som | `som.jogo_b42_object_container_fridge_door_open_01_ogg` abre a porta; `som.jogo_b42_object_container_fridge_door_close_01_ogg` fecha a porta | no quadro da ação |
 | modal | B · `Q.bloco`: 1 H 30 → DESCONGELADA · VOLTA A ENVELHECER em "uma" | entra na palavra |
 | fato | est-descongela | sem conta |
 
@@ -333,7 +333,7 @@ Segundos do vídeo (abertura de 0 a 2 s), estimados por palavras ÷ 2,6, sem as 
  "objetos": [{"id": "movel.appliances_refrigeration_01_0", "onde": "parede sul@6,20"}, {"id": "objeto.beef", "onde": "freezer@6,20", "estado": "descongelada", "dentro": "movel.appliances_refrigeration_01_0"}, {"id": "movel.appliances_cooking_01_12", "onde": "parede sul@8,20"}, {"id": "objeto.lamp", "onde": "bancada@7,20", "estado": "apagada: sem energia"}, {"id": "objeto.lantern_hurricane", "onde": "mesa@9.3,18.5", "estado": "acende no começo da tomada"}],
  "fontes": [{"id": "objeto.lamp", "acesa": false, "apagada": "a energia caiu em T5"}, {"id": "objeto.lantern_hurricane", "acesa": false, "apagada": "aceso por ele na passagem", "acende": 0.1}],
  "passagem": "passa 1 h 30: é o tempo de descongelar falado",
- "sons": [{"id": "jogo:OpenFridge", "causa": "abre a porta"}, {"id": "jogo:CloseFridge", "causa": "fecha a porta"}],
+ "sons": [{"id": "som.jogo_b42_object_container_fridge_door_open_01_ogg", "causa": "abre a porta"}, {"id": "som.jogo_b42_object_container_fridge_door_close_01_ogg", "causa": "fecha a porta"}],
  "entra_de": "corte",
  "transicao": {"tipo": "corte", "motivo": "passagem de 1 h 30: o tempo de descongelar falado"},
  "reacoes": [{"tipo": "decepcao", "palavra": "descongela"}],
