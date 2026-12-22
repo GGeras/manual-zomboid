@@ -397,6 +397,13 @@ const INI = await page.evaluate(async ({ TOM }) => {
       if (Sv) ve(S.g, 'personagem'); bichos.forEach(o => { const b3 = caixa3(o); if (b3 && FR.intersectsBox(b3)) ve(o, nome(o)); }); });
     // P20/N5: roupa (peças visíveis do personagem)
     if (Sv && S.pz.meshes) { out.roupa = Object.entries(S.pz.meshes).filter(([, m]) => m && seen(m)).map(([kk, m]) => kk + (m.userData && m.userData.extra ? '*' : '')).sort();
+      // 22/12: a calça, a camiseta e a bota são pintadas no corpo (layers) e a jaqueta tem cor: a lista de peças não via troca nem peça sumida
+      const FO = S.o || {}, FP = PZ.SOBREVIVENTE, EXT = new Set(['skin', 'hair', 'beard', 'hairColor', 'beardColor']), decl = window.EP && window.EP.visual && typeof window.EP.visual === 'object' ? window.EP.visual : {};
+      G('ROUPA FORA DO PADRÃO (ficha)', () => { if (window.EP && typeof window.EP.visual === 'string') { if (window.__tomada) add(`ROUPA FORA DO PADRÃO: EP.visual "${window.EP.visual}" troca o personagem inteiro num vídeo de dicas (só curta/história 3D)`); return; }
+        ['sex', 'skin', 'layers', 'masks', 'wear', 'hair', 'hairColor', 'beard', 'hat'].forEach(c => { if (JSON.stringify(FO[c] ?? null) === JSON.stringify(FP[c] ?? null) || (EXT.has(c) && c in decl)) return;
+          if (c === 'hat' && [].concat(DECT(k).acessorio || DECT(k).acessorios || []).some(a => /hat|chap|bon/i.test(String(a)))) return;
+          add(`ROUPA FORA DO PADRÃO: "${c}" do personagem = ${JSON.stringify(FO[c] ?? null)}; padrão ${JSON.stringify(FP[c] ?? null)} (PZ.SOBREVIVENTE)`); });
+        ['body', 'hair', ...(FP.wear || []).map((_, i) => 'wear' + i)].forEach(c => { if (!S.pz.meshes[c] || !seen(S.pz.meshes[c])) add(`ROUPA FORA DO PADRÃO: peça "${c}" sumiu do personagem (PZ.SOBREVIVENTE)`); }); });
       G('ROUPA FORA DO PADRÃO', () => { if (window.EP && window.EP.visual && typeof window.EP.visual === 'string') return; const nW = PZ && PZ.SOBREVIVENTE ? (PZ.SOBREVIVENTE.wear || []).length : 1, PAD = new Set(['body', 'hair', 'beard', ...Array.from({ length: nW }, (_, i) => 'wear' + i)]);
         const ac = DECT(k).acessorio || DECT(k).acessorios || (window.EP && window.EP.visual && window.EP.visual.pack ? ['pack'] : []);
         out.roupa.forEach(r => { const kk = r.replace('*', ''); if (PAD.has(kk) && !r.endsWith('*')) return; if ([].concat(ac).some(a => String(a).includes(kk))) return; add(`ROUPA FORA DO PADRÃO: peça "${kk}" no personagem (PZ.SOBREVIVENTE; acessório só com "acessorio" na ficha)`); }); }); }

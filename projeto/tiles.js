@@ -162,7 +162,12 @@ export { MOVEIS, ORIENT0 };
 const ORIENT = (() => { const o = {};
   for (const m of Object.values(MOVEIS)) { for (const [d, v] of Object.entries(m.d)) if ('NSEW'.includes(d) && d.length === 1) for (const s of [].concat(v).map(x => Array.isArray(x) ? x[0] : x)) o[s] = m.enc ? { frente: d, encosta: 1 } : { frente: d };
     for (const [s, b] of Object.entries(m.b || {})) o[s] = { borda: b }; }
-  return Object.assign(o, ORIENT0); })();
+  // 22/12: frente e borda são dado do jogo (Facing, doorW/doorN): no conflito vale o moveis.js (cubas fixtures_sinks_01_1 a 3 e porta
+  // fixtures_doors_fences_01_124 e o quadro walls_decoration_01_52 estavam virados no orient.js). O resto do orient.js (encosta etc.) segue valendo
+  for (const [s, v] of Object.entries(ORIENT0)) { const j = o[s], n = { ...v }; if (j) { if (n.frente && j.frente) n.frente = j.frente; if (n.borda && j.borda) n.borda = j.borda; } o[s] = n; }
+  // quadro Island Beach de lado: o Facing do jogo é E e o desenho é da parede W (metade esquerda do ladrilho), mas a marca attached do jogo diz N
+  for (const s of ['walls_decoration_01_40', 'walls_decoration_01_41']) o[s] = { borda: 'W' };
+  return o; })();
 // objeto do moveis.js que contém o sprite (qualquer direção): { chave, obj, dir }
 export function movelDe(sprite) { if (MOVEIS[sprite]) return { chave: sprite, obj: MOVEIS[sprite], dir: Object.keys(MOVEIS[sprite].d).find(d => [].concat(MOVEIS[sprite].d[d]).some(x => (Array.isArray(x) ? x[0] : x) === sprite)) };
   for (const [k, m] of Object.entries(MOVEIS)) for (const [d, v] of Object.entries(m.d)) if ([].concat(v).some(x => (Array.isArray(x) ? x[0] : x) === sprite)) return { chave: k, obj: m, dir: d };

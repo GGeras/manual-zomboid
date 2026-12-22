@@ -91,7 +91,13 @@ const r = await p.evaluate(async ([TG, LJ, MASC, DADOS]) => {
   Object.entries(PAL.pisos || {}).forEach(([k, v]) => (v.sprites || []).forEach(s => { if (!PALS.has(s)) PALS.set(s, k); }));
   const ehParede = n => PAREDE.has(n) || /^walls_(exterior|interior)_(?!detailing)/.test(n) || /^walls_logs/.test(n);
   const ehJanela = n => JANS.has(n) || /^fixtures_windows_(?!curtains)/.test(n);
-  const BARR = /^(carpentry_01_(8|9|1[0-5])|constructedobjects_01_(24|25|28|29|5[2-5]))$/;
+  const BARR = /^(carpentry_01_(\d|1[0-5])|constructedobjects_01_(2[4-9]|3[01]|5[2-5]))$/;
+  // desenho da barricada no jogo (projectzomboid.jar B42.22, IsoBarricade.chooseSprite): tábuas W 8, N 9, E 0, S 1, mais 2 por tábua (1 a 4);
+  // chapa W 24, N 25, E 28, S 29 (danificada, vida ≤ 2500: + 2); barras E 52, N 53, S 54, W 55. O lado da parede: N/S = borda N, W/E = borda W
+  const barrDe = n => { const m = /^(carpentry_01|constructedobjects_01)_(\d+)$/.exec(n), v = m && +m[2]; if (!m || !BARR.test(n)) return null;
+    if (m[1] === 'carpentry_01') return { lado: v % 2 ? 'N' : 'W', tabuas: ((v % 8) >> 1) + 1 };
+    return { lado: v < 52 ? (v % 2 ? 'N' : 'W') : (v === 53 || v === 54 ? 'N' : 'W'), tabuas: 0 }; };
+  const nTab = e => { const m = /(\d+|uma|duas|tr[êe]s|quatro)\s*t[áa]buas?/i.exec(String(e)); if (!m) return 0; return { uma: 1, duas: 2, 'três': 3, tres: 3, quatro: 4 }[m[1].toLowerCase()] || +m[1]; };
   const naMao = o => { for (let q = o.parent; q; q = q.parent) { if (q.isBone || q.isSkinnedMesh || (E.S && q === E.S.g)) return true; } return false; };
   const raizG = o => { let t = o; while (t.parent && t.parent.userData && t.parent.userData.tile) t = t.parent; return t.parent; };
   const IG = new Map(), invG = G => { if (!IG.has(G.uuid)) { G.updateMatrixWorld(true); IG.set(G.uuid, new T3.Matrix4().copy(G.matrixWorld).invert()); } return IG.get(G.uuid); };
@@ -109,12 +115,13 @@ const r = await p.evaluate(async ([TG, LJ, MASC, DADOS]) => {
   const emQuadro = p => QD.find(q => dentro(q, p)) || (DADOS.tudo ? QD[0] : null);
   const TOMS = DADOS.TOMS || [], CATX = DADOS.CATX || {}, EMPE = new Set(DADOS.EMPE || []), PEDRA = new Set(DADOS.PEDRA || []), ICONE = DADOS.ICONE || {};
   // D10: par [armada, fechada] de constructedobjects_01 por armadilha (TrapDefinition.lua; animacoes.js armadilhaJogo)
-  const TRAP = { caixote: [2, 3], caixa: [4, 5], gaiola: [8, 9], gravetos: [13, 12], laco: [16, 17] }, TRAP_SPR = new Map();
-  Object.entries(TRAP).forEach(([tp, par]) => par.forEach((n, k) => TRAP_SPR.set('constructedobjects_01_' + n, { tp, k })));
+  // 22/12: o caixote armado é o 3 (sprite) e o caído é o 2 (closedSprite); Ratoeira 18/19; caixa e gaiola têm também o par virado para o norte
+  const TRAP = { caixote: [3, 2], caixa: [4, 5], gaiola: [8, 9], gravetos: [13, 12], laco: [16, 17], ratoeira: [18, 19] }, TRAP_N = { caixa: [7, 6], gaiola: [11, 10] }, TRAP_SPR = new Map();
+  [TRAP, TRAP_N].forEach(M => Object.entries(M).forEach(([tp, par]) => par.forEach((n, k) => TRAP_SPR.set('constructedobjects_01_' + n, { tp, k }))));
   // sprite do item da ficha: o do catálogo, ou o próprio id quando é nome de sprite do jogo (movel.<sprite>)
   const sprDe = id => (CATX[id] || {}).sprite || (META[String(id).split('.').pop()] ? String(id).split('.').pop() : null);
   const tipoTrap = id => { const c = CATX[id] || {}, s = sprDe(id); if (s && TRAP_SPR.has(s)) return TRAP_SPR.get(s).tp; const m = (c.malha || id).toLowerCase();
-    return /snare|laco/.test(m) ? 'laco' : /cage|gaiola/.test(m) ? 'gaiola' : /stick|graveto/.test(m) ? 'gravetos' : /crate|caixote/.test(m) ? 'caixote' : /trapbox|trap_box|armadilha_caixa/.test(m) ? 'caixa' : null; };
+    return /mouse|ratoeira/.test(m) ? 'ratoeira' : /snare|laco/.test(m) ? 'laco' : /cage|gaiola/.test(m) ? 'gaiola' : /stick|graveto/.test(m) ? 'gravetos' : /crate|caixote/.test(m) ? 'caixote' : /trapbox|trap_box|armadilha_caixa/.test(m) ? 'caixa' : null; };
   const kEstado = e => /armad|abert|montad|pront/i.test(e) ? 0 : /fechad|dispar|pegou|captur|presa|com /i.test(e) ? 1 : -1;
   const jaD10 = new Set(), jaJT = new Set();
   // por cena (o objeto muda de lugar e de desenho entre as tomadas): D10 e JANELA TAPADA olham o que está visível nela
@@ -123,12 +130,17 @@ const r = await p.evaluate(async ([TG, LJ, MASC, DADOS]) => {
     const v0 = { t: c.f0 / 30, k: c.k }, _p = new T3.Vector3();
     // D10: armadilha da ficha com estado
     F.objetos.filter(o => o.estado).forEach(o => { const tp = tipoTrap(o.id), ke = kEstado(String(o.estado)); if (!tp || ke < 0) return; NC.estado++;
-      const quer = 'constructedobjects_01_' + TRAP[tp][ke], outro = 'constructedobjects_01_' + TRAP[tp][1 - ke];
-      const ve = n => visiveis.some(x => x.userData && x.userData.tile === n && dentro(q, x.getWorldPosition(_p)));
+      const nomes = e => [TRAP, TRAP_N].filter(M => M[tp]).map(M => 'constructedobjects_01_' + M[tp][e]), quer = nomes(ke), outro = nomes(1 - ke).join('/');
+      const ve = l => visiveis.some(x => x.userData && [].concat(l).includes(x.userData.tile) && dentro(q, x.getWorldPosition(_p)));
       const malha = visiveis.find(x => x.userData && x.userData.item && /trap/i.test(x.userData.item) && !naMao(x) && dentro(q, x.getWorldPosition(_p)));
       const k = `${T}|${o.id}`; if (jaD10.has(k) || ve(quer)) return;
-      if (ve(outro)) { jaD10.add(k); add(v0, `DESENHO DO ESTADO ERRADO: ${o.id} na T${T} com estado "${o.estado}" pede ${quer} (TrapDefinition.lua); na cena está ${outro}`); }
-      else if (malha) { jaD10.add(k); add(v0, `DESENHO DO ESTADO ERRADO: ${o.id} na T${T} com estado "${o.estado}" montado com a malha do item (${malha.userData.item}); o jogo desenha ${quer} (malha só solta ou na mão)`); } });
+      if (ve(nomes(1 - ke))) { jaD10.add(k); add(v0, `DESENHO DO ESTADO ERRADO: ${o.id} na T${T} com estado "${o.estado}" pede ${quer.join('/')} (TrapDefinition.lua); na cena está ${outro}`); }
+      else if (malha) { jaD10.add(k); add(v0, `DESENHO DO ESTADO ERRADO: ${o.id} na T${T} com estado "${o.estado}" montado com a malha do item (${malha.userData.item}); o jogo desenha ${quer.join('/')} (malha só solta ou na mão)`); } });
+    // O14: barricada da ficha com estado "N tábuas" × desenho do jogo (IsoBarricade.chooseSprite)
+    F.objetos.filter(o => o.estado).forEach(o => { const quer = nTab(o.estado); if (!quer || !/barric|t[áa]bua|carpentry_01_/i.test(o.id)) return; NC.estado++;
+      const bs = visiveis.map(x => x.userData && x.userData.tile && barrDe(x.userData.tile) && dentro(q, x.getWorldPosition(_p)) ? { n: x.userData.tile, ...barrDe(x.userData.tile) } : null).filter(b => b && b.tabuas);
+      const k = `${T}|barr|${o.id}`; if (!bs.length || jaD10.has(k) || bs.some(b => b.tabuas === quer)) return; jaD10.add(k);
+      add(v0, `BARRICADA COM DESENHO ERRADO: ${o.id} na T${T} com estado "${o.estado}" pede o desenho de ${quer} tábua(s); na cena está ${bs[0].n} (${bs[0].tabuas} tábua(s))`); });
     // JANELA TAPADA: janela de uso = janela na ficha (objetos) ou no alvo/ação da tomada
     const fichaJ = F.objetos.filter(o => { const sp = sprDe(o.id); return (sp && ehJanela(sp)) || /janela|window/i.test(o.id); });
     const acaoJ = F.acoes.some(a => /janela|window/i.test(a.alvo + ' ' + a.acao)); if (!fichaJ.length && !acaoJ) return;
@@ -295,12 +307,12 @@ const r = await p.evaluate(async ([TG, LJ, MASC, DADOS]) => {
         const q = emQuadro(o.getWorldPosition(_p)); if (!q) return; ja.add(x[1]);
         add(q, `ÍCONE NO LUGAR DA MALHA: ${x[1]} desenhado na cena; o catálogo tem a malha do jogo (${ids.slice(0, 3).join(', ')}): malha 3D, nunca ícone no mundo`); }); }); }
 
-  // ---------- OBJETO TOMBADO (O5): item solto que fica em pé no jogo × eixo de cima (Y local do grupo do item no mundo)
+  // ---------- OBJETO TOMBADO (O5): item solto que fica em pé no jogo, ou com a pose de chão do jogo (pose_jogo.json, 22/12) × eixo de cima (Y local do grupo do item no mundo)
   { const up = new T3.Vector3(), ja = new Set();
-    objs.forEach(v => { const o = v.o, it = o.userData && o.userData.item; if (!it || naMao(o) || !EMPE.has(String(it).toLowerCase())) return; NC.empe++;
+    objs.forEach(v => { const o = v.o, it = o.userData && o.userData.item; if (!it || naMao(o)) return; const pe = EMPE.has(String(it).toLowerCase()); if (!pe && !o.userData.poseJogo) return; NC.empe++;
       up.setFromMatrixColumn(o.matrixWorld, 1).normalize(); const ang = Math.acos(Math.max(-1, Math.min(1, up.y))) * 180 / Math.PI; if (ang <= 15 || ja.has(o.uuid)) return;
       const q = emQuadro(o.getWorldPosition(new T3.Vector3())); if (!q) return; ja.add(o.uuid);
-      add(q, `OBJETO TOMBADO: ${it} com o eixo de cima a ${Math.round(ang)}° da vertical (máx 15°: fica em pé no jogo; giro só no Y)`); }); }
+      add(q, `OBJETO TOMBADO: ${it} com o eixo de cima a ${Math.round(ang)}° da vertical (máx 15°: ${pe ? 'fica em pé no jogo' : 'pose de chão do jogo, assets/pz/pose_jogo.json'}; giro só no Y; tombado de propósito entra em aceitos com motivo)`); }); }
 
   // ---------- EMENDA RETA (A2) e MARGEM RETA (A18): grade do piso (InstancedMesh de tiles.js chao) por grupo e andar
   { const GR = new Map(), M = new T3.Matrix4(), P = new T3.Vector3(); let semNome = 0;
@@ -362,6 +374,11 @@ const r = await p.evaluate(async ([TG, LJ, MASC, DADOS]) => {
       vao.forEach(e => { if (!e.janela) return; NC.vao++; const mx = e.lado === 'N' ? e.i : e.i - .5, mz = e.lado === 'N' ? e.j - .5 : e.j;
         if (jan.some(w => w.an === e.an && Math.hypot(w.x - mx, w.z - mz) <= .75)) return; const q = emQuadro(doG(G, mx, e.an * WH + WH * .5, mz)); if (!q) return;
         add(q, `VÃO SEM JANELA: ${e.n} na borda ${e.lado} de (${e.i}; ${e.j}) sem o sprite de janela do jogo (moveis.js tipo janela: caixilho + cortina do jogo no vão)`); });
+      // 22/12: lado do desenho × lado da parede; e duas pilhas de tábuas no mesmo vão e no mesmo lado (o jogo troca o desenho, não empilha)
+      bar.forEach((b, ib) => { const D = barrDe(b.n), q = D && emQuadro(doG(G, b.x, b.an * WH + WH * .5, b.z)); if (!q) return;
+        if (b.e && D.lado !== b.e.lado) add(q, `BARRICADA COM DESENHO ERRADO: ${b.n} é da parede ${D.lado} e está na parede ${b.e.lado} em (${f2(b.x)}; ${f2(b.z)}) (IsoBarricade.chooseSprite)`);
+        if (bar.slice(ib + 1).some(c => c.an === b.an && Math.hypot(c.x - b.x, c.z - b.z) < .04 && barrDe(c.n) && (barrDe(c.n).tabuas > 0) === (D.tabuas > 0)))
+          add(q, `BARRICADA COM DESENHO ERRADO: dois desenhos empilhados em (${f2(b.x)}; ${f2(b.z)}) (o jogo usa um só, o do número de tábuas)`); });
       bar.forEach(b => { NC.barricada++; const lado = b.e ? b.e.lado : null, a = b.e ? b.e.a : null, l = b.e ? b.e.l : null;
         const cand = [...[...vao.values()].map(e => ({ lado: e.lado, a: e.a, l: e.l, an: e.an, n: e.n, borda: 1 })), ...jan.map(w => ({ lado: w.e ? w.e.lado : null, a: w.e ? w.e.a : null, l: w.e ? w.e.l : null, x: w.x, z: w.z, an: w.an, n: w.n }))]
           .filter(c => c.an === b.an).map(c => { let d;
