@@ -102,10 +102,19 @@ def numeros(texto, estrito=False, fala=False):
                 else: break
                 comp += 1; j += 1
                 if j < len(tk) and tk[j] in MULT: continue
+                if last == 1000 and j < len(tk) and UNI.get(tk[j], 0) >= 100: continue   # "mil duzentos e setenta e cinco" = 1275
                 # "quinhentos e vinte e cinco", "vinte e um", "mil e quinhentos" (nunca "um e três" = dois números)
                 if j + 1 < len(tk) and tk[j] == 'e' and tk[j + 1] in UNI and last >= 20 and last % 10 == 0 and UNI[tk[j + 1]] < last: j += 1; continue
                 break
             v = tot + cur; nxt = tk[j] if j < len(tk) else ''
+            if nxt == 'virgula' and j + 1 < len(tk) and tk[j + 1] in UNI:   # "sete vírgula dois" = 7,2; "vírgula zero cinco" = ,05
+                k, zeros = j + 1, ''
+                while k < len(tk) and tk[k] == 'zero': zeros += '0'; k += 1
+                d = 0
+                if k < len(tk) and tk[k] in UNI:
+                    d = UNI[tk[k]]; k += 1
+                    if d >= 20 and d % 10 == 0 and k + 1 < len(tk) and tk[k] == 'e' and 0 < UNI.get(tk[k + 1], 0) < 10: d += UNI[tk[k + 1]]; k += 2
+                out.append(float(f'{v}.{zeros}{d}')); i = k; continue
             if nxt in FRAC and nxt not in ('meio', 'meia') and 0 < v < 10 and not perto(j):   # "um quarto", "dois terços"
                 out.append(v / FRAC[nxt]); i = j + 1; continue
             if nxt in ('quilo', 'quilos', 'kg') and j + 2 < len(tk) and tk[j + 1] == 'e' and tk[j + 2] in UNI and UNI[tk[j + 2]] >= 100:   # "um quilo e quatrocentos" = 1,4
