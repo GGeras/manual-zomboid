@@ -6,45 +6,28 @@
  "vo_db": 1.5,
  "musica": "where_is_everyone",
  "musica_lufs": -33,
- "_musicas": "calmo: where_is_everyone, what_was_lost, they_were_once_here, alone, low, long_ambient | tenso: the_zombie_threat, wwl_tense, the_inevitable | acao: chase, run, the_horde | trabalho: barricading, work_fast | triste: saying_goodbye, piano",
  "sfx": [
   [
-   "player_reading_book_open_01",
+   "ambientOutsideDayBirds",
    {
-    "f": 3,
-    "dt": 0.4
+    "f": 0,
+    "dt": 0
    },
-   -14
-  ],
-  [
-   "player_reading_book_page_flip_01",
+   -30,
    {
-    "f": 3,
-    "dt": 3.2
-   },
-   -14
-  ],
-  [
-   "player_use_lighter_01",
-   {
-    "f": 6,
-    "dt": 0.1
-   },
-   -12
-  ],
-  [
-   "PZ_Fire",
-   {
-    "f": 6,
-    "dt": 0.4
-   },
-   -18
+    "ate": {
+     "c": 10,
+     "k": 1
+    },
+    "fin": 0.8,
+    "fout": 0.8
+   }
   ]
  ],
  "_sfx": "[\"nome do arquivo sem extensao\", tempo, volume em dB, {trim:[ini,fim], ate: tempo (loop), fin, fout}] - nomes no indice de sons",
  "capa": {
-  "t": 8.0,
-  "zoom": 1.05,
+  "t": 3.5,
+  "zoom": 1.1,
   "pos": "50% 55%",
   "tint": "rgba(0,0,0,.15)",
   "linhas": [
@@ -59,20 +42,20 @@
   ],
   "gancho": {
    "tipo": "selo",
-   "texto": "SEM FOGO: 60 DIAS",
+   "texto": "SEM COZINHAR: 60 DIAS",
    "cor": "#e0263f"
   }
  },
  "_capa": "gancho.tipo: selo {texto, cor} | pcts {itens:[[texto,cor]], legenda} | seq {itens:[[texto,cor]]} ; ondas: true desenha ondas de som ; cores: vermelho verde amarelo osso",
  "post": {
-  "titulo": "Como fazer conservas em pote e salvar a colheita (B42)",
-  "gancho": "Fechar o pote não conserva: sem fogo, a colheita apodrece em 60 dias.",
+  "titulo": "Fechou o pote de conserva? Falta cozinhar (B42)",
+  "gancho": "Sem cozinhar, o pote de conserva que você guardou está podre em sessenta dias.",
   "pontos": [
-   "Repolho cru: fresco 2 dias, podre em 4",
-   "Pote, tampa, vinagre, sal, água, vegetal e faca",
-   "A receita precisa ser aprendida",
-   "Fechou? Cozinhe: fresco por 730 dias",
-   "Aberto, dura só 2 dias fresco"
+   "Sem cozinhar, o pote apodrece em 60 dias",
+   "Cozido, fica fresco por 730 dias",
+   "Aprenda a receita: revista American Homesteading ou Culinária 8",
+   "4 tomates ou 2 repolhos por pote",
+   "Aberto: fresco 2 dias, podre em 4"
   ],
   "pergunta": "Tomate ou repolho: o que você guarda primeiro?",
   "tags": [
@@ -82,17 +65,18 @@
    "survivalgame"
   ]
  },
- "roteiro": "[tenso] Colheu o repolho? Em quatro dias ele apodrece. [calmo] Cru, ele fica fresco só dois dias. [calmo] A saída é a conserva: pote, tampa, vinagre, sal, água e o vegetal. E uma faca. [curioso] A receita precisa ser aprendida: na revista American Homesteading, com profissão ou traço certo, ou com Culinária oito. [confiante] Cada pote leva uma quantidade: quatro tomates ou dois repolhos. [sério] Fechou? Ainda falta o fogo. Sem cozinhar, o pote apodrece em sessenta dias. [empolgado] Cozido, ele fica fresco por setecentos e trinta dias. [sério] E vegetal podre não entra na receita. [sério] Só abra na hora de comer: aberto, dura dois dias fresco e apodrece em quatro. A tampa volta para você. [calmo] O que você guardaria primeiro: tomate ou repolho?",
+ "roteiro": "Sem cozinhar, o pote de conserva que você guardou está podre em sessenta dias.\nPrimeiro, o básico: o repolho cru só fica fresco por dois dias e apodrece em quatro.\nA saída é a conserva, o vegetal guardado no pote: junte tampa, vinagre, sal, água e uma faca.\nAgora, como fazer: aprenda a receita na revista American Homesteading ou no nível oito de Culinária.\nChef, Fazendeiro, Cozinheiro e Jardineiro já começam sabendo a receita.\nCada pote pede uma quantidade certa, como quatro tomates ou dois repolhos, e o vegetal não pode estar podre.\nDepois, cozinhe o pote fechado no fogão por sessenta minutos, e ele fica fresco por setecentos e trinta dias.\nAgora, o detalhe: preparar pode desgastar a tampa, e no nível zero de Culinária desgasta sempre.\nE depois de aberto o prazo muda: fresco só dois dias e podre em quatro.\nResumindo: cozinhe todo pote e abra só na hora de comer.\nVocê guarda primeiro o tomate ou o repolho? Manda pra quem deixa a colheita apodrecer.",
  "sem_sufixo": true,
  "fatos": [
   "cons-vegetais",
   "cons-receita",
   "cons-aprender",
   "cons-quantidade",
+  "cons-podre",
   "cons-sem-fogo",
   "cons-cozido",
   "cons-fogo-tempo",
-  "cons-podre",
+  "cons-tampa",
   "cons-abrir"
  ],
  "itens": [
@@ -100,6 +84,7 @@
   "Item_CabbageRotten",
   "Item_JarBrown",
   "Item_JarLid",
+  "Item_JarEmpty2",
   "Item_Vinegar",
   "Item_Salt",
   "Item_WaterBottle_Full",
@@ -109,7 +94,27 @@
   "profession_chef2",
   "profession_farmer2",
   "trait_cook",
-  "trait_gardener",
-  "Item_JarEmpty2"
+  "trait_gardener"
+ ],
+ "pausas": [
+  1.38,
+  2.14,
+  1.91,
+  1.31,
+  0.8,
+  1.9,
+  1.2,
+  1.79,
+  2.23,
+  0.98,
+  0.5
+ ],
+ "aceitos": [
+  [
+   23.0,
+   30.5,
+   "CABEÇA AGITADA",
+   "é o clipe Read:book do próprio jogo (cabeça segue a página); trocar o clipe mudaria a ação que a fala pede"
+  ]
  ]
 }

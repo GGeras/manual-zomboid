@@ -1,0 +1,982 @@
+{
+ "_ajuda": "Gerado de roteiros\\ep35-conservas.md por ferramentas/decupagem.py 35; o bloco ```tomada de cada ficha manda, a tabela completa o que ele não traz; à mão no json só o que o bloco não diz (o gerador não apaga). Lido pelo kit (tomada.js) e pelo ferramentas/conferir_roteiro.py (portão).",
+ "estacao": "verão",
+ "tomadas": [
+  {
+   "T": 0,
+   "titulo": "gancho · o pote que apodrece",
+   "fala": "Sem cozinhar, o pote de conserva que você guardou está podre em sessenta dias.",
+   "lugar": "cenario.casaDentro:bancada",
+   "hora": [
+    16,
+    16.1
+   ],
+   "luz": "16 h a 16.1 h, verão, luz das janelas",
+   "acoes": [
+    {
+     "acao": "Emote:thumbsdown",
+     "palavra": "podre"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "jarfoodtomatoes_ground",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto-desce",
+    "excecao": "vista do alto na abertura (C5)",
+    "texto": "alto que desce"
+   },
+   "objetos": [
+    {
+     "id": "jogo:jarfoodtomatoes_ground",
+     "onde": "mão direita"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "sessenta",
+     "numeros": [
+      "60"
+     ],
+     "nivel": "A"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "abertura",
+   "fato": {
+    "ids": [
+     "cons-sem-fogo"
+    ],
+    "conta": "info-validada/conservas.md"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "início, depois da abertura · motivo"
+   },
+   "passagem": null,
+   "fontes": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem"
+   ]
+  },
+  {
+   "T": 1,
+   "titulo": "fácil · o repolho cru",
+   "fala": "Primeiro, o básico: o repolho cru só fica fresco por dois dias e apodrece em quatro.",
+   "lugar": "cenario.casaDentro:mesa",
+   "hora": [
+    16.1,
+    16.2
+   ],
+   "luz": "16.1 h a 16.2 h, verão, luz das janelas",
+   "acoes": [
+    {
+     "acao": "animacao.s_idle",
+     "alvo": "-",
+     "pega": {},
+     "larga": {}
+    }
+   ],
+   "sem_acao": "mostra o repolho, parado menos de 3 s antes do gesto de fala",
+   "maos_inicio": {
+    "R": "cabbage_ground",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "plano médio"
+   },
+   "objetos": [
+    {
+     "id": "jogo:cabbage_ground",
+     "onde": "mão direita"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "dois",
+     "numeros": [
+      "2"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "quatro",
+     "numeros": [
+      "4"
+     ],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "corte: pegou o repolho",
+   "fato": {
+    "ids": [
+     "cons-vegetais"
+    ],
+    "conta": "info-validada/conservas.md"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "larga o pote, muda o ponto · motivo"
+   },
+   "passagem": null,
+   "fontes": [],
+   "_bloco": [
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem",
+    "sem_acao"
+   ]
+  },
+  {
+   "T": 2,
+   "titulo": "fácil · o que vai no pote",
+   "fala": "A saída é a conserva, o vegetal guardado no pote: junte tampa, vinagre, sal, água e uma faca.",
+   "lugar": "cenario.casaDentro:bancada",
+   "hora": [
+    16.2,
+    16.35
+   ],
+   "luz": "16.2 h a 16.35 h, verão, luz das janelas",
+   "acoes": [
+    {
+     "acao": "Emote:yes",
+     "palavra": "conserva"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "w_kitchenknife",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto"
+   },
+   "objetos": [
+    {
+     "id": "jogo:jarempty",
+     "onde": "balcão"
+    },
+    {
+     "id": "jogo:lidjar",
+     "onde": "balcão"
+    },
+    {
+     "id": "jogo:vinegar",
+     "onde": "balcão"
+    },
+    {
+     "id": "jogo:salt",
+     "onde": "balcão"
+    },
+    {
+     "id": "jogo:waterbottlefull",
+     "onde": "balcão"
+    },
+    {
+     "id": "jogo:tomato_ground",
+     "onde": "balcão"
+    },
+    {
+     "id": "jogo:w_kitchenknife",
+     "onde": "mão direita"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "pote",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "tampa",
+     "numeros": [],
+     "nivel": "C"
+    },
+    {
+     "palavra": "vinagre",
+     "numeros": [],
+     "nivel": "C"
+    },
+    {
+     "palavra": "sal",
+     "numeros": [],
+     "nivel": "C"
+    },
+    {
+     "palavra": "água",
+     "numeros": [],
+     "nivel": "C"
+    },
+    {
+     "palavra": "faca",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "corte: pega a faca",
+   "fato": {
+    "ids": [
+     "cons-receita"
+    ],
+    "conta": "info-validada/conservas.md"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "volta ao balcão · motivo"
+   },
+   "passagem": null,
+   "fontes": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem"
+   ]
+  },
+  {
+   "T": 3,
+   "titulo": "médio · aprender a receita",
+   "fala": "Agora, como fazer: aprenda a receita na revista American Homesteading ou no nível oito de Culinária.",
+   "lugar": "cenario.casaDentro:sala",
+   "hora": [
+    16.35,
+    16.5
+   ],
+   "luz": "16.35 h a 16.5 h, verão, luz das janelas",
+   "acoes": [
+    {
+     "acao": "Read:book"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": "w_bookhand"
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "plano aberto"
+   },
+   "objetos": [],
+   "modais": [
+    {
+     "palavra": "revista",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "oito",
+     "numeros": [
+      "8"
+     ],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [
+    {
+     "id": "player_reading_book_open_01",
+     "causa": "S"
+    }
+   ],
+   "entra_de": "corte: muda o ponto",
+   "fato": {
+    "ids": [
+     "cons-aprender"
+    ],
+    "conta": "info-validada/conservas.md"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda o ponto (balcão → sala · motivo"
+   },
+   "passagem": null,
+   "fontes": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "quem",
+    "sons"
+   ]
+  },
+  {
+   "T": 4,
+   "titulo": "médio · quem já sabe",
+   "fala": "Chef, Fazendeiro, Cozinheiro e Jardineiro já começam sabendo a receita.",
+   "lugar": "cenario.casaDentro:sala",
+   "hora": [
+    16.5,
+    16.55
+   ],
+   "luz": "16.5 h a 16.55 h, verão, luz das janelas",
+   "acoes": [
+    {
+     "acao": "Emote:thumbsup",
+     "palavra": "sabendo"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "plano médio"
+   },
+   "objetos": [],
+   "modais": [
+    {
+     "palavra": "Chef",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "Fazendeiro",
+     "numeros": [],
+     "nivel": "C"
+    },
+    {
+     "palavra": "Cozinheiro",
+     "numeros": [],
+     "nivel": "C"
+    },
+    {
+     "palavra": "Jardineiro",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "corte: guardou a revista",
+   "fato": {
+    "ids": [
+     "cons-aprender"
+    ],
+    "conta": "info-validada/conservas.md"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "larga a revista · motivo"
+   },
+   "passagem": null,
+   "fontes": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "quem"
+   ]
+  },
+  {
+   "T": 5,
+   "titulo": "médio · a quantidade",
+   "fala": "Cada pote pede uma quantidade certa, como quatro tomates ou dois repolhos, e o vegetal não pode estar podre.",
+   "lugar": "cenario.casaDentro:bancada",
+   "hora": [
+    16.6,
+    16.8
+   ],
+   "luz": "16.6 h a 16.8 h, verão, luz das janelas",
+   "acoes": [
+    {
+     "acao": "MixingBowl"
+    },
+    {
+     "acao": "Emote:no",
+     "palavra": "não"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "alto",
+    "excecao": null,
+    "texto": "alto"
+   },
+   "objetos": [
+    {
+     "id": "jogo:jarempty",
+     "onde": "balcão"
+    },
+    {
+     "id": "jogo:tomato_ground",
+     "onde": "balcão"
+    },
+    {
+     "id": "jogo:cabbage_ground",
+     "onde": "balcão"
+    },
+    {
+     "id": "jogo:cabbage_groundrotten",
+     "onde": "balcão"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "quatro",
+     "numeros": [
+      "4"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "dois",
+     "numeros": [
+      "2"
+     ],
+     "nivel": "C"
+    },
+    {
+     "palavra": "podre",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "corte: volta ao balcão",
+   "fato": {
+    "ids": [
+     "cons-quantidade",
+     "cons-podre"
+    ],
+    "conta": "info-validada/conservas.md"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "volta ao balcão · motivo"
+   },
+   "passagem": null,
+   "fontes": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem"
+   ]
+  },
+  {
+   "T": 6,
+   "titulo": "médio · cozinhar o pote",
+   "fala": "Depois, cozinhe o pote fechado no fogão por sessenta minutos, e ele fica fresco por setecentos e trinta dias.",
+   "lugar": "cenario.casaDentro:fogao",
+   "hora": [
+    16.8,
+    17
+   ],
+   "luz": "16.8 h a 17 h, verão, luz das janelas",
+   "acoes": [
+    {
+     "acao": "Loot",
+     "alvo": "fogao",
+     "larga": {
+      "item": "jarfoodtomatoes_ground",
+      "mao": "R",
+      "onde": "fogão"
+     }
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "jarfoodtomatoes_ground",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto"
+   },
+   "objetos": [
+    {
+     "id": "jogo:jarfoodtomatoes_ground",
+     "onde": "fogão"
+    },
+    {
+     "id": "jogo:appliances_cooking_01_13",
+     "onde": "cozinha"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "sessenta",
+     "numeros": [
+      "60"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "setecentos",
+     "numeros": [
+      "730"
+     ],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "corte: anda até o fogão (1,2 m)",
+   "fato": {
+    "ids": [
+     "cons-cozido",
+     "cons-fogo-tempo"
+    ],
+    "conta": "info-validada/conservas.md"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "pegou o pote, muda o ponto · motivo"
+   },
+   "passagem": null,
+   "fontes": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem"
+   ]
+  },
+  {
+   "T": 7,
+   "titulo": "extra · a tampa",
+   "fala": "Agora, o detalhe: preparar pode desgastar a tampa, e no nível zero de Culinária desgasta sempre.",
+   "lugar": "cenario.casaDentro:mesa",
+   "hora": [
+    17,
+    17.15
+   ],
+   "luz": "17 h a 17.15 h, verão, luz das janelas",
+   "acoes": [
+    {
+     "acao": "Emote:stop",
+     "palavra": "desgastar"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": "lidjar",
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "plano médio"
+   },
+   "objetos": [
+    {
+     "id": "jogo:lidjar",
+     "onde": "mão direita"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "tampa",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "zero",
+     "numeros": [
+      "0"
+     ],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "corte: pegou a tampa",
+   "fato": {
+    "ids": [
+     "cons-tampa"
+    ],
+    "conta": "info-validada/conservas.md"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda o ponto (fogão → mesa · motivo"
+   },
+   "passagem": null,
+   "fontes": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem"
+   ]
+  },
+  {
+   "T": 8,
+   "titulo": "extra · aberto",
+   "fala": "E depois de aberto o prazo muda: fresco só dois dias e podre em quatro.",
+   "lugar": "cenario.casaDentro:bancada",
+   "hora": [
+    17.15,
+    17.3
+   ],
+   "luz": "17.15 h a 17.3 h, verão, luz das janelas",
+   "acoes": [
+    {
+     "acao": "Making"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "perto",
+    "excecao": null,
+    "texto": "perto"
+   },
+   "objetos": [
+    {
+     "id": "jogo:jarfoodred_open",
+     "onde": "balcão"
+    },
+    {
+     "id": "jogo:lidjar",
+     "onde": "balcão"
+    },
+    {
+     "id": "jogo:jarfoodtomatoes_ground",
+     "onde": "balcão"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "dois",
+     "numeros": [
+      "2"
+     ],
+     "nivel": "B"
+    },
+    {
+     "palavra": "quatro",
+     "numeros": [
+      "4"
+     ],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "corte: volta ao balcão",
+   "fato": {
+    "ids": [
+     "cons-abrir"
+    ],
+    "conta": "info-validada/conservas.md"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "volta ao balcão · motivo"
+   },
+   "passagem": null,
+   "fontes": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem"
+   ]
+  },
+  {
+   "T": 9,
+   "titulo": "fecho · a regra",
+   "fala": "Resumindo: cozinhe todo pote e abra só na hora de comer.",
+   "lugar": "cenario.casaDentro:fogao",
+   "hora": [
+    17.3,
+    17.4
+   ],
+   "luz": "17.3 h a 17.4 h, verão, luz das janelas",
+   "acoes": [
+    {
+     "acao": "Emote:yes",
+     "palavra": "cozinhe"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "medio",
+    "excecao": null,
+    "texto": "plano médio"
+   },
+   "objetos": [
+    {
+     "id": "jogo:jarfoodtomatoes_ground",
+     "onde": "fogão"
+    }
+   ],
+   "modais": [
+    {
+     "palavra": "cozinhe",
+     "numeros": [],
+     "nivel": "B"
+    },
+    {
+     "palavra": "abra",
+     "numeros": [],
+     "nivel": "C"
+    }
+   ],
+   "sem_modal": "",
+   "sons": [],
+   "entra_de": "corte: muda o ponto",
+   "fato": {
+    "ids": [
+     "cons-cozido",
+     "cons-abrir"
+    ],
+    "conta": "info-validada/conservas.md"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda o ponto · motivo"
+   },
+   "passagem": null,
+   "fontes": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem"
+   ]
+  },
+  {
+   "T": 10,
+   "titulo": "fecho · a pergunta",
+   "fala": "Você guarda primeiro o tomate ou o repolho? Manda pra quem deixa a colheita apodrecer.",
+   "lugar": "cenario.casaDentro:mesa",
+   "hora": [
+    17.4,
+    17.5
+   ],
+   "luz": "17.4 h a 17.5 h, verão, luz das janelas",
+   "acoes": [
+    {
+     "acao": "Emote:wavehi",
+     "palavra": "Manda"
+    }
+   ],
+   "sem_acao": "",
+   "maos_inicio": {
+    "R": null,
+    "L": null
+   },
+   "quem": [
+    "S"
+   ],
+   "bicho_acao": null,
+   "costas": false,
+   "camera": {
+    "tipo": "sobe",
+    "excecao": "o último plano sobe (G6)",
+    "texto": "alto que sobe (vista do alto, R11: o último plano abre a cozinha inteira)"
+   },
+   "objetos": [
+    {
+     "id": "jogo:tomato_ground",
+     "onde": "balcão"
+    },
+    {
+     "id": "jogo:cabbage_ground",
+     "onde": "balcão"
+    }
+   ],
+   "modais": [],
+   "sem_modal": "sem modal: pergunta ao público",
+   "sons": [],
+   "entra_de": "corte: muda o ponto",
+   "fato": {
+    "ids": [],
+    "conta": "info-validada/conservas.md"
+   },
+   "derivados": [],
+   "transicao": {
+    "tipo": "corte",
+    "motivo": "muda o ponto · motivo"
+   },
+   "passagem": null,
+   "fontes": [],
+   "_bloco": [
+    "acoes",
+    "bicho_acao",
+    "camera",
+    "costas",
+    "entra_de",
+    "fala",
+    "hora",
+    "lugar",
+    "maos_inicio",
+    "modais",
+    "objetos",
+    "quem"
+   ]
+  }
+ ]
+}

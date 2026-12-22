@@ -221,7 +221,10 @@ const centroCabeca = B => B.Bip01_HeadNub ? wpos(B, 'Bip01_Head').add(wpos(B, 'B
 // 21/12 (3ª revisão, portão MÃO NO ROSTO: item a ≥ 24 cm do centro da cabeça NA TELA): meia largura 0,25 m (antes 0,14: o peixe e o lixo
 // erguidos encostavam no rosto na tela)
 const RX = .25, RY0 = -.22, RY1 = .22;
-const rostoLivre = h => { const c = h.clip; if (!c || LIVRE_ROSTO.test(c[0]) || (c[4] && c[4][3] > .3 && LIVRE_ROSTO.test(c[4][0]))) return; const B = h.pz.bones;
+// ACENO SEM ITEM (EP35, 22/12): o clipe do jogo passa a mão ao lado do rosto; o empurrão pulava 41–49 cm num quadro na entrada e no meio do
+// aceno (portão SALTOS). Com as mãos vazias o aceno fica como no jogo
+const acenoVazio = c => /wave/.test(c[0]) && !(Q && Q._itensMao && (Q._itensMao.R.length || Q._itensMao.L.length));
+const rostoLivre = h => { const c = h.clip; if (c && acenoVazio(c)) return; if (!c || LIVRE_ROSTO.test(c[0]) || (c[4] && c[4][3] > .3 && LIVRE_ROSTO.test(c[4][0]))) return; const B = h.pz.bones;
   cam.getWorldDirection(_cd); _rt.crossVectors(_cd, UPW).normalize(); _up.crossVectors(_rt, _cd).normalize();
   const fw = h.g.getWorldDirection(new THREE.Vector3()), esq = new THREE.Vector3().crossVectors(UPW, fw).normalize();
   // CONTÍNUO (portão SALTOS, 5 cm num quadro): bordas do quadro do rosto suaves (5 cm), item com peso da pega/larga (maos), aceno pesado pela
@@ -524,8 +527,13 @@ export function seq(lf, f, p, ry, segs, o = {}) { const T = ctxT(); if (o.novo) 
 // R = Bip01_Prop1 (primária), L = Bip01_Prop2 (secundária). Eventos: { q (quadro local), mao, pega: item } | { q, mao, larga: item, onde: Vector3|null }
 // larga com `onde` vira a malha de chão do mesmo item (chao: 'nome_da_malha_de_chao') apoiada ali; sem `onde` = guardado (sai de vista com motivo)
 const MAO = {}, CHAO = {}, _b = new THREE.Box3(), _v = new THREE.Vector3();
+// malha de CHÃO do jogo (*_ground) usada na mão: vem com os triângulos contra a normal (portão MALHA DO AVESSO, EP35 22/12): vira a ordem
+const avesso = g0 => { const g = g0.index ? g0.toNonIndexed() : g0.clone(); for (const a of Object.values(g.attributes)) { const n = a.itemSize, v = a.array;
+  for (let t = 0; t < a.count; t += 3) for (let c = 0; c < n; c++) { const i = (t + 1) * n + c, j = (t + 2) * n + c, x = v[i]; v[i] = v[j]; v[j] = x; } } return g; };
 const malhaMao = (nome, lado) => { const k = nome + '|' + lado; if (MAO[k]) return MAO[k]; if (!PZ.hasMesh(nome)) { kit('malha de mão ausente', nome); return null; }
-  const me = PZ.propMesh(nome); me.geometry.computeBoundingBox(); const sz = me.geometry.boundingBox.getSize(new THREE.Vector3()), t = tamanho(nome);
+  const me = PZ.propMesh(nome, nome === 'w_bookhand' ? 'bookred' : undefined); if (/_ground$/.test(nome)) me.geometry = avesso(me.geometry);
+  if (nome === 'w_bookhand') me.material.side = THREE.DoubleSide;   // livro aberto é folha única: sem os dois lados sumia (EP35, 22/12: lia de mãos vazias)
+  me.geometry.computeBoundingBox(); const sz = me.geometry.boundingBox.getSize(new THREE.Vector3()), t = tamanho(nome);
   if (t) me.scale.multiplyScalar(t / Math.max(sz.x, sz.y, sz.z) / 1.94); else kit('item sem tamanho do jogo', nome);
   const g = new THREE.Group(); g.add(me); const e = ENCAIXE[nome]; if (e) { g.position.fromArray(e.p); g.quaternion.fromArray(e.q); }
   PZ.attach(S, lado === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1', g); g.visible = false; g.userData.maoItem = nome; g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
