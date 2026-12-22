@@ -79,7 +79,7 @@ const DIN = process.env.PZ_DUMP_IN ? lerJ(process.env.PZ_DUMP_IN) : null;
 let r, PALQ = [], PALG = [], TEMPO = 0;
 if (DIN) { r = DIN; PALQ = DIN.PALQ || []; PALG = DIN.PALG || []; }
 else {
-const b = await chromium.launch({ executablePath: process.env.PZ_CHROME, args: ['--allow-file-access-from-files', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ executablePath: process.env.PZ_CHROME, args: ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--force_high_performance_gpu'] });
 const p = await b.newPage({ viewport: { width: 540, height: 960 } }); p.on('pageerror', e => console.log('ERRO na página:', String(e)));
 if (process.env.PZ_TESTE_INIT) await p.addInitScript({ path: path.resolve(process.env.PZ_TESTE_INIT) });
 // TESTE 0,8 (P12): o cfg grava window.EP; o setter encolhe os tempos da voz antes de o ep-core e o kit lerem (palavra(), cortes, modais)
@@ -687,7 +687,7 @@ if (comTom.length) { const cxz = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]) 
       if (!a.low || anda < .005 || !a.low2 || !b.low2) continue;
       // pés no chão = até 3 cm acima do mais baixo; desliza se NENHUM deles fica parado (quadrúpede sempre tem um apoiado)
       const ys = Object.values(a.low2).map(x => x[1]), y0 = Math.min(...ys), dxs = Object.entries(a.low2).filter(([n, x]) => x[1] <= y0 + .03 && b.low2[n]).map(([n, x]) => Math.hypot(b.low2[n][0] - x[0], b.low2[n][2] - x[2]) * 100);
-      if (!dxs.length) continue; const dx = Math.min(...dxs);
+      if (!dxs.length || y0 > .025) continue; const dx = Math.min(...dxs);   // y0 > 2,5 cm: as quatro patas no ar (galope do jogo, EP61)
       if (dx > 2 && b.dentro > .05) mk.push([`${Tde(v.k)}|${b.key}|${b.u}`, i, dx]); } }
   runs(mk).forEach((a, key) => a.forEach(x => { if (x.n < 2) return; const [T, k] = key.split('|');
     add(R[x.i0].t, R[x.i1].t, `DESLIZE (bicho): T${T} ${k} pé de apoio anda ${f1(Math.max(...x.v))} cm/quadro com o corpo andando (máx 2 cm: clipe de andar do jogo na velocidade dele)`, +T); })); }

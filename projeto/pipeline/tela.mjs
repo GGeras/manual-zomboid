@@ -45,7 +45,7 @@ let man = {}; try { man = JSON.parse(fs.readFileSync(`ep${ep}.ep.json`, 'utf8'))
 const FPS = 30, PASSO = 3, MIN_TXT = 28, X0 = 40, X1 = 1040, FICHA = { x0: 40, x1: 300, y0: 560, y1: 960 }, VAZIA_Q = 15, CURTA_Q = 60, CURTA3_Q = 75;
 const SELO = [840, 515, 1080, 565], PONTA_M = .10;   // zona do selo da build (T1); ponta da seta × topo do alvo (K6)
 
-const browser = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: process.env.PZ_GPU ? ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] : ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: process.env.PZ_GPU ? ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--force_high_performance_gpu', '--enable-gpu-rasterization'] : ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 const errs = []; page.on('pageerror', e => errs.push(String(e)));
 // o 1º __seek atribuído é o do relógio do HUD (motion.js); o ep3d.js embrulha depois com o render 3D. Guardamos o do HUD para os quadros sem abertura.

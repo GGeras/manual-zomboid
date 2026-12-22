@@ -13,7 +13,7 @@ const [ep] = process.argv.slice(2); if (!ep) { console.error('uso: node pipeline
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); process.chdir(root);
 const man = JSON.parse(fs.readFileSync(`ep${ep}.ep.json`, 'utf8')); const OUT = path.join('out', `Video ${ep} - ${man.nome}`); fs.mkdirSync(OUT, { recursive: true });
 const FT = fonte(`ep${ep}.html`), saida = path.join(OUT, 'sons.json'); const T0 = Date.now();
-const b = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: ['--allow-file-access-from-files', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ ...(process.env.PZ_CHROME ? { executablePath: process.env.PZ_CHROME } : {}), args: ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--force_high_performance_gpu'] });
 const errs = [], kit = [];
 try {
   // tela pequena: só lê estado; o tamanho não muda os tempos (sons dependem do quadro, não do desenho)

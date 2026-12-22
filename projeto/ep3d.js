@@ -99,7 +99,7 @@ export function run(shots) {
   // liso = raio que cai no chão sem NADA (planta, pedra, móvel, item, bicho, personagem) a menos de 1,2 m. Retorna as frações (0..1).
   function quadro() { if (cv.style.visibility === 'hidden') return null; scene.updateMatrixWorld(true); cam.updateMatrixWorld();
     const CH = /^(floors|blends)/, cel = new Map(), K = (x, z) => Math.floor(x / 1.2) + ',' + Math.floor(z / 1.2), w = new THREE.Vector3();
-    scene.traverse(o => { if (!seen(o)) return; const t = o.userData.tile; if ((t && !CH.test(t) && !o.isInstancedMesh) || o.userData.item || o.userData.anim || o === S.g) { o.getWorldPosition(w); cel.set(K(w.x, w.z), 1); } });
+    scene.traverse(o => { if (!seen(o)) return; const t = o.userData.tile; if ((t && !CH.test(t) && !o.isInstancedMesh) || /^(vegetacao|objeto|movel|veiculo|animal)\./.test(o.userData.itemMapa || '') || o.userData.item || o.userData.anim || o === S.g) { o.getWorldPosition(w); cel.set(K(w.x, w.z), 1); } });
     const perto = p => { for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (cel.has(K(p.x + dx * 1.2, p.z + dz * 1.2))) return true; return false; };
     let n = 0, vaz = 0, chao = 0, liso = 0; const NX = 9, NY = 14;
     for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) { const sx = (i + .5) / NX, sy = .22 + (j + .5) / NY * .62;   // faixa do 3D (abaixo do título, acima da descrição)

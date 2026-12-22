@@ -135,6 +135,7 @@ Ajustar uma tomada não refaz a voz, a revisão nem o vídeo inteiro. Vale para 
 
 - **Impressão digital** (`projeto/impressao.js`): um número por quadro com tudo que decide a imagem (câmera, luz, objetos, ossos, material, textura, shader, HTML). Número igual = imagem igual, venha a mudança do episódio, do kit ou do motor. Sai na passada dos sons (`sons_cena.mjs`) ou por `pipeline/impressao.mjs pagina.html saida.json --fps N`; HTML escondido não conta.
 - **Voz provisória:** falas, pausas e pronúncia iguais = usa o mp3 que já existe (`PZ_VOZ_REFAZER=1` força).
+- **Placa de vídeo** (Bruno, 22/12): o `revisar.py` liga a placa sozinho; `PZ_GPU=0` força o processador. Em PC com duas placas, os portões abrem o Chrome com `--force_high_performance_gpu` (dedicada); sem ele o Windows escolhe a integrada. Portão chamado avulso (`node pipeline/...`) precisa de `PZ_GPU=1` antes.
 - **Revisão** (`revisar.py` + `revisao_parcial.py`): portão sem mudança = resultado guardado (aprovado ou reprovado); mudou até 60% do vídeo = mede só essas tomadas e as emendas com as vizinhas; achado que compara tomadas entre si, ficha, portão, tempos ou imagens novas = mede tudo.
 - **Revisão completa** (tudo, com o teste 0,8): `PZ_REVISAR_COMPLETA=1`; o `final.bat` já liga.
 - **Render** (`render_par.py`, prévia e final): pedaços de 2 s guardados em `projeto/out/.pedacos`; só os que mudaram são desenhados. Até 6 quadros guardados são desenhados de novo e comparados; um diferente = render completo. `PZ_RENDER_TUDO=1` força.

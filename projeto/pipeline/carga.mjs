@@ -53,7 +53,7 @@ const DADOS = (() => { const MALHA_ID = new Map(), EMPE = [], PEDRA = [], CATX =
     for (const m of [x.WorldStaticModel, x.StaticModel]) { const id = m && MALHA_ID.get(String(m).toLowerCase()); if (id && !(ICONE[ic] ||= []).includes(id)) ICONE[ic].push(id); } }
   return { EMPE, PEDRA, ICONE, CATX, TOMS, tudo: !!process.env.PZ_CARGA_TUDO }; })();
 const T0 = Date.now();
-const b = await chromium.launch({ executablePath: process.env.PZ_CHROME, args: ['--allow-file-access-from-files', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ executablePath: process.env.PZ_CHROME, args: ['--allow-file-access-from-files', '--ignore-gpu-blocklist', '--force_high_performance_gpu'] });
 const p = await b.newPage({ viewport: { width: 540, height: 960 } }); p.on('pageerror', e => console.log('ERRO na página:', String(e)));
 // nome do desenho de textura feita em canvas (piso com encaixe, sprite sólido): o canvas guarda o src da 1ª imagem desenhada nele
 await p.addInitScript(() => { const d0 = CanvasRenderingContext2D.prototype.drawImage;

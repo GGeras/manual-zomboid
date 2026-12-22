@@ -125,7 +125,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | L16 (§1, perdida) | Fonte acende e apaga com causa | intensidade muda só com `acende`/`apaga` na ficha, em rampa de 3–10 quadros; salto > 50% em 1 quadro = ERRO | MOTOR + PORTÃO | `luz()`; `LUZ PULOU` (intensidade das luzes por quadro); `LUZ PULOU NO VÍDEO` (`medir_video.py --ep`): ≥ 70% das células da cena mudam > 20% por quadro de 30 fps sem corte |
 | L17 (R24, perdida) | Malha do avesso | 0 malha com > 20% dos triângulos contra a normal | MOTOR + PORTÃO | `geomEspelho`; `MALHA DO AVESSO` (normais na carga) |
 | L18 (olho-a) | Uma janela de hora por vídeo | hora da última tomada − hora da 1ª ≤ 4 h sempre (`passagem` só libera o salto entre duas tomadas dentro das 4 h, nunca o total); cabeçalho `luz: … (A h → B h)` = hora da 1ª e da última tomada (± 15 min); nunca dia ↔ noite ida e volta | DECUPAGEM + PORTÃO | `JANELA DE HORA` (`hora` do `tomadas.json`) |
-| L19 (olho-a) | Clima nunca na frente do assunto | névoa, chuva e neve não lavam o assunto: véu ≤ 20% sobre a máscara do personagem; contraste personagem × fundo imediato ≥ 1,4:1 | MOTOR + PORTÃO | `CLIMA NA FRENTE` (quadro com e sem a camada de clima, diferença na máscara) |
+| L19 (olho-a) | Clima nunca na frente do assunto | névoa, chuva e neve não lavam o assunto: véu ≤ 20% sobre a máscara do personagem; contraste personagem × fundo imediato ≥ 1,4:1, ou o mesmo do quadro sem o clima (queda ≤ 0,05) | MOTOR + PORTÃO | `CLIMA NA FRENTE` (quadro com e sem a camada de clima, diferença na máscara) |
 
 ## K — Camadas (ordem de desenho e HUD)
 | id | regra | critério | dono | checagem |
