@@ -395,6 +395,10 @@ export function vestir(h, key, meshName, texName, { tint, hd = true, folga = nul
   const mt = material(tex(texName, tint, undefined, hd)); mt.polygonOffset = true; mt.polygonOffsetFactor = -6; mt.polygonOffsetUnits = -6;
   const me = new THREE.SkinnedMesh(g, mt); me.frustumCulled = false; me.castShadow = true; h.pz.model.add(me); me.bind(sk, new THREE.Matrix4()); me.userData.extra = true; h.pz.meshes[key] = me; return me; }   // extra = peça vestida por um episódio (a abertura mostra só o personagem padrão)
 
+// chapéu do jogo (malha estática presa em Bip01_Head, o mesmo desenho do o.hat) posto num personagem já criado; visible = false tira
+export function chapeu(h, key, meshName, texName, tint) { const me = new THREE.Mesh(geom(meshName), material(tex(texName, tint, undefined, true), { alphaTest: .3 }));
+  if (MODELS.mesh[meshName].frame) me.applyMatrix4(M4(MODELS.mesh[meshName].frame)); me.castShadow = true; h.pz.bones.Bip01_Head.add(me); me.userData.extra = true; h.pz.meshes[key] = me; return me; }
+
 // Armadura SOLTA é oca (revisão 17/12, Jose): a malha do jogo tem um tampo interno no pescoço e nas cavas, escondido pelo corpo quando vestida.
 // TAMPAS = vértices do centro de cada tampo (x, y, z da malha); solta, os triângulos que os usam saem. Vestida (vestir), a malha não muda.
 const TAMPAS = {

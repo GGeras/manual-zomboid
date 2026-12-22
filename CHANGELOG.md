@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · EP60: subir de nível com o som real do jogo (`player_stinger_level_up`); peixe mostrado deitado na palma, braço natural (o punho não torce; portão `ITEM VIRADO NA MÃO` isenta o peixe mostrado); roupa por cena (`guardaRoupa`/`roupa` no kit: chapéu de pescador, couro + gorro no acampamento, acolchoada no píer à noite).
 - 2026-12-22 · bruno (Claude) · EP60: cabeça e peixe na mão corrigidos no kit (o rosto era medido pelo topo da cabeça; peixe preso na palma pela base do rabo; sem tombo nem tranco de cabeça); portão saltos.mjs no mesmo eixo; planos repetidos T2/T3/T9; validar.py ignora .claude/worktrees (a trava de commit reprovava pelos renders de outras sessões)
 - 2026-12-22 · bruno (Claude) · Último lote da auditoria: inspect.mjs (C2, C3, L10 0,8, A8 viram ERRO), saltos.mjs (P17 carro/parede/personagem, O6, N4, V2, P21 parcial), luz_portoes.mjs (TANGENTE NA CABEÇA), revisar.py (portão teste08); regras: 160, 153 com portão, 3 parciais (D10, P21, O14), 4 só revisor
 - 2026-12-22 · bruno (Claude) · Portões pendentes em cena_portoes.mjs (12): CERCA ERRADA PARA O BICHO, FORA DA FICHA, SPRITE PIXELADO, PRIMEIRO PLANO GRANDE, MÓVEL SOBRE O CORPO, FICHA SOBRE O ASSUNTO, PORTEIRA PELA METADE, SPRITE FLUTUANDO, ITEM NA PAREDE DO RECIPIENTE, BICHO DE QUINA, BICHO FORA DO CERCADO, ZUMBIS IGUAIS

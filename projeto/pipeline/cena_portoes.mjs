@@ -399,7 +399,8 @@ const INI = await page.evaluate(async ({ TOM }) => {
     if (Sv && S.pz.meshes) { out.roupa = Object.entries(S.pz.meshes).filter(([, m]) => m && seen(m)).map(([kk, m]) => kk + (m.userData && m.userData.extra ? '*' : '')).sort();
       G('ROUPA FORA DO PADRÃO', () => { if (window.EP && window.EP.visual && typeof window.EP.visual === 'string') return; const nW = PZ && PZ.SOBREVIVENTE ? (PZ.SOBREVIVENTE.wear || []).length : 1, PAD = new Set(['body', 'hair', 'beard', ...Array.from({ length: nW }, (_, i) => 'wear' + i)]);
         const ac = DECT(k).acessorio || DECT(k).acessorios || (window.EP && window.EP.visual && window.EP.visual.pack ? ['pack'] : []);
-        out.roupa.forEach(r => { const kk = r.replace('*', ''); if (PAD.has(kk) && !r.endsWith('*')) return; if ([].concat(ac).some(a => String(a).includes(kk))) return; add(`ROUPA FORA DO PADRÃO: peça "${kk}" no personagem (PZ.SOBREVIVENTE; acessório só com "acessorio" na ficha)`); }); }); }
+        out.roupaNome = Object.entries(S.pz.meshes).map(([, m]) => m && seen(m) && m.userData.roupa).find(Boolean) || '';   // roupa por cena (kit roupa(), 22/12): peça declarada no episódio
+        out.roupa.forEach(r => { const kk = r.replace('*', ''); if (PAD.has(kk) && !r.endsWith('*')) return; if (S.pz.meshes[kk] && S.pz.meshes[kk].userData.roupa) return; if ([].concat(ac).some(a => String(a).includes(kk))) return; add(`ROUPA FORA DO PADRÃO: peça "${kk}" no personagem (PZ.SOBREVIVENTE; acessório só com "acessorio" na ficha)`); }); }); }
     // ---------- 21/12 (EP60): item do personagem, ponta da vara, item repetido, rosto tapado pelo item, fileira ----------
     // itens que andam com o personagem: só na mão (Prop1/Prop2 ou o osso declarado em tom.maos) ou em osso de vestir (costas, cinto)
     // cobertura natural do chão (capim, flor, urtiga, feno, pedra, galho, folha): lê como chão, não como objeto solto, par ou fileira
@@ -729,7 +730,7 @@ for (const a of AM) { await page.evaluate(t => window.__seek(t), a.f / 30);
   if (r.altura) ALT.push({ t: a.f / 30, k: a.k, ...r.altura });
   if (r.chao) DL.push({ t: a.f / 30, k: a.k, chao: r.chao, mao: r.mao || [], pos: r.pos });
   (r.objs || []).forEach(o => { const key = a.k + '|' + o.u; if (!OBJ.has(key)) OBJ.set(key, []); OBJ.get(key).push({ t: a.f / 30, ...o }); });
-  if (r.roupa) { if (!ROUPA.has(a.k)) ROUPA.set(a.k, { t: a.f / 30, r: r.roupa.join(',') }); } }
+  if (r.roupa) { if (!ROUPA.has(a.k)) ROUPA.set(a.k, { t: a.f / 30, r: r.roupa.join(','), n: r.roupaNome || '' }); } }
 await page.evaluate(() => { window.__SEMDESENHO = window.__SEMDESENHO_ANT; });
 if (process.env.G4_PERF) console.log('perf ms:', JSON.stringify(await page.evaluate(() => Object.fromEntries(Object.entries(window.__g4perf || {}).map(([k, v]) => [k, Math.round(v)])))));
 const TEMPO = (Date.now() - T0) / 1000;
@@ -756,7 +757,7 @@ OBJ.forEach((L, key) => { if (L.length < 2) return; const k = +key.split('|')[0]
     if (!meio || ja.has(A.u + t)) continue; let solto = false; for (let k = meio.k; k <= B.k; k++) { const pk = DL.find(d => d.k === k && d.pos); if (larga(k, t) && pk && Math.hypot(pk.pos[0] - A.x, pk.pos[1] - A.z) <= 5) solto = true; } if (solto) continue; ja.add(A.u + t);
     ACH.push({ t: B.t, k: B.k, m: `OBJETO EM DOIS LUGARES: ${A.n} no chão em (${A.x}, ${A.z}) na T${A.k} e de novo na T${B.k}, e o mesmo ${t} na mão na T${meio.k} a ${Math.round(Math.hypot(meio.pos[0] - A.x, meio.pos[1] - A.z))} m dali (sem "larga" dele ali entre elas): tirar do chão depois que ele pega, ou outro item` }); } }); }
 // N5: roupa igual em todas as tomadas
-{ const L = [...ROUPA].sort((a, b) => a[0] - b[0]); for (let i = 1; i < L.length; i++) if (L[i][1].r !== L[i - 1][1].r) ACH.push({ t: L[i][1].t, k: L[i][0], m: `ROUPA TROCOU: T${L[i - 1][0]} [${L[i - 1][1].r}] → T${L[i][0]} [${L[i][1].r}] (troca só decupada)` }); }
+{ const L = [...ROUPA].sort((a, b) => a[0] - b[0]); for (let i = 1; i < L.length; i++) if (L[i][1].r !== L[i - 1][1].r && L[i][1].n === L[i - 1][1].n) ACH.push({ t: L[i][1].t, k: L[i][0], m: `ROUPA TROCOU: T${L[i - 1][0]} [${L[i - 1][1].r}] → T${L[i][0]} [${L[i][1].r}] (troca só decupada)` }); }
 if (!VIS.tom) INFO.push('INFO: sem window.__tomada (episódio sem o kit projeto/tomada.js): ALVO CORTADO, ASSUNTO TAPADO do bicho e do alvo, ASSUNTO PEQUENO do bicho pulados; BICHO DE FUNDO sem o bicho da ação (fora o que está a ≤ 3 m)');
 if (!VIS.cercas) INFO.push('INFO: sem window.__cercas: PERSONAGEM NA CERCA pulado');
 if (!VIS.plantas) INFO.push('INFO: sem window.__plantas: PLANTA NO PERSONAGEM pulado');

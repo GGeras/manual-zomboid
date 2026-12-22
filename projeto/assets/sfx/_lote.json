@@ -19,5 +19,12 @@
   "grupo": "player_farming_sow_seeds",
   "dur": 0.87,
   "canais": 1
+ },
+ "Personagem/player_stinger_level_up.ogg": {
+  "origem": "sound/banks/ZomboidSound.bank#player_stinger_level_up",
+  "familia": "avulso",
+  "grupo": "player_stinger_level_up",
+  "dur": 10.05,
+  "canais": 2
  }
 }

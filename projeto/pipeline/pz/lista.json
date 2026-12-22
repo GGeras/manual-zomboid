@@ -3,7 +3,7 @@
   "M": "Skinned/MaleBody.x",
   "F": "Skinned/FemaleBody.x"
  },
- "mesh": {
+ "mesh": {"buckethatfishing": ["Static/Clothes/M_BucketHat.X"], "woolyhat": ["static/clothes/m_woolyhat.x"], 
   "M_body": "Skinned/MaleBody.x",
   "F_body": "Skinned/FemaleBody.x",
   "M_jacket": "Skinned/Clothes/Bob_Jacket.x",
@@ -161,7 +161,7 @@
    "weapons/1handed/Wrench.x"
   ]
  },
- "tex": {
+ "tex": {"buckethatfishing": "textures/clothes/hat/buckethatfishing.png", "woolyhat_white": "textures/clothes/hat/woolyhat_white.png", 
   "w_crowbar": "textures/weapons/1handed/Crowbar.png",
   "w_dumbbell": "textures/weapons/1handed/DumbBell.png",
   "w_barbell": "textures/weapons/2handed/BarBell.png",

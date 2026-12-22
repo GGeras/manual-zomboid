@@ -252,7 +252,7 @@ r = await p.evaluate(async ([a0, a1, SEMDES, ENC]) => { const E = await import('
           const gp = me.parent && !me.parent.isBone ? me.parent : null, at = (gp ? gp.quaternion.clone() : new T3.Quaternion()).multiply(me.quaternion);
           const ex = (ENC[de.item] ? new T3.Quaternion().fromArray(ENC[de.item].q) : new T3.Quaternion()).multiply(fr.q), ang = at.angleTo(ex) * 180 / Math.PI;
           const sc = [me.scale.x / fr.s.x, me.scale.y / fr.s.y, me.scale.z / fr.s.z].map(Math.abs), gs = gp ? [gp.scale.x, gp.scale.y, gp.scale.z].map(Math.abs) : [1, 1, 1];
-          const es = sc.map((v, i) => v * gs[i]); q.vira[s] = [r3(ang), r3(Math.max(...es) / Math.max(1e-9, Math.min(...es)))]; }
+          const es = sc.map((v, i) => v * gs[i]); q.vira[s] = [r3(gp && gp.userData.deitado ? 0 : ang), r3(Math.max(...es) / Math.max(1e-9, Math.min(...es)))]; }
         if (tom.contato && tom.mao_osso && B[tom.mao_osso]) q.mao = g(tom.mao_osso);
         if (tom.alvo) { let a = null; const al = tom.alvo, o = al.uuid ? byU(al.uuid) : null;
           if (o && al.osso) { const bo = o.getObjectByName(al.osso); if (bo) a = W(bo); }

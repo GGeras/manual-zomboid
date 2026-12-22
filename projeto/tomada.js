@@ -290,17 +290,20 @@ const eixoFino = M => { let a = FINO.get(M); if (a) return a; const g = M.me.geo
 // o eixo mais LONGO da malha (o comprimento do peixe): a pega do jogo do peixe pequeno fica no meio do corpo, e "da pega ao meio" não dava o comprimento
 const LONGO = new WeakMap(), eixoLongo = M => { let a = LONGO.get(M); if (a) return a; const g = M.me.geometry; g.computeBoundingBox(); const s = g.boundingBox.getSize(new THREE.Vector3());
   const k = s.x >= s.y && s.x >= s.z ? 'x' : s.y >= s.z ? 'y' : 'z', v = new THREE.Vector3(); v[k] = 1; M.me.updateMatrix(); a = v.transformDirection(M.me.matrix).clone(); LONGO.set(M, a); return a; };
+const poeNoMundo = (g, p, q) => { g.quaternion.copy(g.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)); g.position.copy(g.parent.worldToLocal(p.clone())); g.updateMatrixWorld(true); };
 const flanco = h => { const c = h.clip; if (!c) return; let w0 = 1, w = 1; if (/^s_fishpickup/.test(c[0])) w0 = sm((c[1] - 24) / 16); if (w0 <= .001) return;
   cam.getWorldDirection(_cd); for (const k in MAO) { const M = MAO[k]; if (!M.g.visible || !PEIXE_MAO.test(M.nome)) continue;
     M.g.updateMatrixWorld(true); const n = eixoFino(M).clone().transformDirection(M.g.matrixWorld), alvo = _cd.clone().multiplyScalar(n.dot(_cd) > 0 ? 1 : -1);
     // perto de 90° (de quina) os dois lados empatam: o peso cai a 0 em vez de virar o peixe de uma vez
     w = w0 * sm(Math.abs(n.dot(_cd)) / .25);
-    const L = k.endsWith('|L') ? 'L' : 'R'; gira(h.pz.bones['Bip01_' + L + '_Hand'], new THREE.Quaternion().setFromUnitVectors(n, alvo), w); segue(h.pz.bones, L); M.g.updateMatrixWorld(true); } };
+    const L = k.endsWith('|L') ? 'L' : 'R', P = wpos(h.pz.bones, 'Bip01_' + (L === 'L' ? 'Prop2' : 'Prop1'));
+    const qd = new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(n, alvo), w);
+    poeNoMundo(M.g, M.g.getWorldPosition(new THREE.Vector3()).sub(P).applyQuaternion(qd).add(P), qd.multiply(M.g.getWorldQuaternion(new THREE.Quaternion()))); M.g.userData.deitado = w > .01; } };
 // PEIXE PRESO NA MÃO (21/12, Bruno: "revise o peixe na mão"): no encaixe cru a mão só encostava na ponta do rabo (o robalo) ou ficava ao lado do
 // peixe (o bluegill): parecia flutuar. A malha anda (sem girar) até a PALMA (osso Prop) ficar dentro do peixe, na base do rabo (18% do comprimento a
 // partir da ponta presa): os dedos cobrem o peixe. Volta à posição do encaixe a cada quadro antes de medir (determinístico em qualquer ordem)
 const _pv = new THREE.Vector3(), assentaPeixe = h => { const B = h.pz.bones; for (const k in MAO) { const M = MAO[k]; if (!PEIXE_MAO.test(M.nome)) continue;
-    M.g.position.copy(M.base); if (!vis(M.me)) continue; const L = k.endsWith('|L') ? 'L' : 'R', pr = B['Bip01_' + (L === 'L' ? 'Prop2' : 'Prop1')];
+    M.g.position.copy(M.base); M.g.quaternion.copy(M.baseQ); M.g.userData.deitado = false; if (!vis(M.me)) continue; const L = k.endsWith('|L') ? 'L' : 'R', pr = B['Bip01_' + (L === 'L' ? 'Prop2' : 'Prop1')];
     M.g.updateWorldMatrix(true, true); const P = new THREE.Vector3().setFromMatrixPosition(pr.matrixWorld), a = eixoLongo(M).clone().transformDirection(M.g.matrixWorld);
     const vs = amostra(M.me.geometry).map(v => _pv.copy(v).applyMatrix4(M.me.matrixWorld).clone()), ts = vs.map(v => v.clone().sub(P).dot(a));
     let t0 = Math.min(...ts), t1 = Math.max(...ts); if (-t0 > t1) { a.negate(); ts.forEach((t, j) => ts[j] = -t); [t0, t1] = [-t1, -t0]; }
@@ -315,33 +318,34 @@ const _pv = new THREE.Vector3(), assentaPeixe = h => { const B = h.pz.bones; for
 // o.tela (1 = direita, −1 = esquerda na tela): fixa o lado para onde o item aponta (3ª revisão 21/12, EP60 T8: ao levantar do agachado o lado pelos
 // ombros virou num quadro, o peixe passou a apontar para o rosto e o kit empurrou a mão 14 cm: SALTO)
 export function mostra(o = {}) { const T = ctxT(); T._mostra = { mao: o.mao || 'L', w: clamp(o.peso ?? 1), lado: o.lado ?? .36, frente: o.frente ?? .14, alt: o.alt ?? 0, sobe: o.sobe ?? 15, tela: o.tela || 0, dorso: o.dorso || 0 }; }
-const mostraPose = h => { const M0 = Q && Q._mostra; if (!M0 || M0.w <= .001) return; const B = h.pz.bones, L = M0.mao, w = M0.w, hb = B['Bip01_' + L + '_Hand']; if (!hb) return;
-  cam.getWorldDirection(_cd); _rt.crossVectors(_cd, UPW).normalize(); const fr = _cd.clone().negate(); fr.y = 0; fr.normalize();
-  const hc = centroCabeca(B), sp = wpos(B, B.Bip01_Spine2 ? 'Bip01_Spine2' : 'Bip01_Spine1'), omb = wpos(B, 'Bip01_' + L + '_UpperArm');
-  // lado na tela = o do ombro dessa mão (nunca cruza o rosto)
-  // 21/12 (EP60 7,2 s, mão saltou 18 cm): o lado vinha do ombro × cabeça, que vira quando a cabeça gira (expr olha); agora vem dos
-  // dois ombros (só vira com o corpo de quina) e, de quina, fica o lado da própria mão: determinístico em qualquer ordem de quadros
-  const ombO = wpos(B, 'Bip01_' + (L === 'L' ? 'R' : 'L') + '_UpperArm'), dl = omb.clone().sub(ombO).dot(_rt);
-  const s = M0.tela ? Math.sign(M0.tela) : Math.abs(dl) > .06 ? Math.sign(dl) : (L === 'L' ? -1 : 1);
-  const alvo = sp.clone().addScaledVector(_rt, s * M0.lado).addScaledVector(fr, M0.frente); alvo.y = sp.y + M0.alt;
-  const mao = wpos(B, 'Bip01_' + L + '_Hand'), cot = wpos(B, 'Bip01_' + L + '_Forearm');
-  // cotovelo para baixo e para fora (braço afastado, não colado no tronco)
-  const polo = cot.clone().sub(omb).addScaledVector(UPW, -.3).addScaledVector(_rt, s * .3);
-  ik(B, L, mao.lerp(alvo, w), polo); segue(B, L);
-  for (const k in MAO) { if (!k.endsWith('|' + L)) continue; const M = MAO[k]; if (!vis(M.me)) continue; M.g.updateMatrixWorld(true);
-    // o comprimento: da pega (o punho) ao meio do item
-    // (EP60 2ª revisão: o bluegill ficava em pé, 56 px; o comprimento da malha, no sentido que sai da mão, vai para D)
-    _b.setFromObject(M.me); const c = _b.getCenter(new THREE.Vector3()), g0 = wpos(B, 'Bip01_' + L + '_Hand'), sai = c.sub(g0), a = eixoLongo(M).clone().transformDirection(M.g.matrixWorld);
-    if (a.dot(sai) < 0) a.negate(); if (a.lengthSq() < 1e-6) continue; a.normalize();
-    const D = _rt.clone().multiplyScalar(s).addScaledVector(UPW, Math.tan(M0.sobe * Math.PI / 180)).normalize();
-    gira(hb, new THREE.Quaternion().setFromUnitVectors(a, D), w); segue(B, L); M.g.updateMatrixWorld(true);
-    // lado largo para a câmera: gira em volta de D até o eixo fino do item ficar na direção da câmera
-    if (PEIXE_MAO.test(M.nome) || M.tam < .6) { const n = eixoFino(M).clone().transformDirection(M.g.matrixWorld), nP = n.addScaledVector(D, -n.dot(D)), cP = _cd.clone().addScaledVector(D, -_cd.dot(D));
-      // a face para a câmera: a mais perto no clipe; com o.dorso (±1) é escolhida pelo mundo (D × face para cima; −1 inverte): fixa quando o
-      // item passa de quina no clipe e a mais perto trocaria de lado num quadro (3ª revisão, EP60 T8: SALTO)
-      if (nP.lengthSq() > 1e-6 && cP.lengthSq() > 1e-6) { nP.normalize(); cP.normalize(); if ((M0.dorso ? new THREE.Vector3().crossVectors(D, cP).dot(UPW) * M0.dorso : nP.dot(cP)) < 0) cP.negate();
-        const an = Math.atan2(new THREE.Vector3().crossVectors(nP, cP).dot(D), nP.dot(cP)); gira(hb, new THREE.Quaternion().setFromAxisAngle(D, an), w); segue(B, L); M.g.updateMatrixWorld(true); } }
-    break; } };
+const mostraPose = h => { const M0 = Q && Q._mostra; if (!M0 || M0.w <= .001) return; const B = h.pz.bones, L = M0.mao, w = M0.w; if (!B['Bip01_' + L + '_Hand']) return;
+  const fw = new THREE.Vector3(Math.sin(h.g.rotation.y), 0, Math.cos(h.g.rotation.y)), omb = wpos(B, 'Bip01_' + L + '_UpperArm'), ombO = wpos(B, 'Bip01_' + (L === 'L' ? 'R' : 'L') + '_UpperArm');
+  const fora = omb.clone().sub(ombO).setY(0).normalize(), cot = wpos(B, 'Bip01_' + L + '_Forearm'), mao = wpos(B, 'Bip01_' + L + '_Hand'), U = cot.distanceTo(omb), F = mao.distanceTo(cot);
+  // como quem mostra o que pescou: o cotovelo junto do corpo, o antebraço para a frente e um pouco para cima, a palma na altura da barriga;
+  // o punho fica como no clipe (alinhado com o antebraço: nada de mão torcida)
+  const c1 = omb.clone().addScaledVector(fora, U * .3).addScaledVector(fw, U * .15); c1.y -= U * .92;
+  const alvo = c1.clone().addScaledVector(fw, F * .85).addScaledVector(fora, F * .42); alvo.y += F * .38 + M0.alt;
+  ik(B, L, mao.lerp(alvo, w), cot.sub(omb).lerp(c1.sub(omb), w)); segue(B, L); };
+// o item mostrado: deitado de perfil, apoiado na palma, a cabeça para fora do corpo, o dorso para cima e um pouco inclinado para a câmera ver o lado
+// agachado com o peixe (guardar, pousar) ele também fica deitado: em pé pelo rabo entre as duas mãos não se lia como segurar
+const agachado = B => { if (!B.Bip01_L_Thigh || !B.Bip01_L_Calf || !B.Bip01_L_Foot) return 0; const c = wpos(B, 'Bip01_L_Thigh'), j = wpos(B, 'Bip01_L_Calf'), f = wpos(B, 'Bip01_L_Foot');
+  return sm((.85 - (c.y - Math.min(f.y, wpos(B, 'Bip01_R_Foot').y)) / (c.distanceTo(j) + j.distanceTo(f))) / .25); };
+const mostraItem = h => { const M0 = Q && Q._mostra, B = h.pz.bones, baixo = agachado(B);
+  for (const L of ['L', 'R']) { const m = M0 && M0.mao === L ? M0.w : 0; if (Math.max(m, baixo) > .001) deitaItem(h, L, Math.max(m, baixo), m > .001 ? M0 : { tela: 0, sobe: 0 }); } };
+const deitaItem = (h, L, w, M0) => { const B = h.pz.bones;
+  cam.getWorldDirection(_cd); _rt.crossVectors(_cd, UPW).normalize(); const fr = _cd.clone().negate().setY(0).normalize();
+  const dl = wpos(B, 'Bip01_' + L + '_UpperArm').sub(wpos(B, 'Bip01_' + (L === 'L' ? 'R' : 'L') + '_UpperArm')).dot(_rt), s = M0.tela ? Math.sign(M0.tela) : Math.abs(dl) > .06 ? Math.sign(dl) : (L === 'L' ? -1 : 1);
+  for (const k in MAO) { if (!k.endsWith('|' + L)) continue; const M = MAO[k]; if (!vis(M.me) || !PEIXE_MAO.test(M.nome)) continue; M.g.updateWorldMatrix(true, true);
+    const P = wpos(B, 'Bip01_' + (L === 'L' ? 'Prop2' : 'Prop1')), gp = M.g.getWorldPosition(new THREE.Vector3()), gq = M.g.getWorldQuaternion(new THREE.Quaternion()), esc = M.g.getWorldScale(new THREE.Vector3()).x;
+    M.me.updateMatrix(); M.me.geometry.computeBoundingBox(); const centro = M.me.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(M.me.matrix);
+    const l = eixoLongo(M).clone(); if (centro.dot(l) < 0) l.negate(); const n = eixoFino(M).clone(), u = new THREE.Vector3().crossVectors(n, l).normalize();
+    const ext = e => { let a = 1e9, b = -1e9; for (const v of amostra(M.me.geometry)) { const t = _pv.copy(v).applyMatrix4(M.me.matrix).dot(e); a = Math.min(a, t); b = Math.max(b, t); } return (b - a) * esc; };
+    const D = _rt.clone().multiplyScalar(s).addScaledVector(UPW, Math.tan(Math.min(M0.sobe, 10) * Math.PI / 180)).normalize();
+    const Up = UPW.clone().addScaledVector(fr, -.45); Up.addScaledVector(D, -Up.dot(D)).normalize();
+    const base = (a, b) => new THREE.Matrix4().makeBasis(a, b, new THREE.Vector3().crossVectors(a, b));
+    const qa = new THREE.Quaternion().setFromRotationMatrix(base(D, Up).multiply(base(l, u).transpose()));
+    const C = P.clone().addScaledVector(D, ext(l) * .22).addScaledVector(Up, Math.max(ext(u) * .45, .06 * ESC)), pa = C.sub(centro.clone().multiplyScalar(esc).applyQuaternion(qa));
+    poeNoMundo(M.g, gp.lerp(pa, w), gq.slerp(qa, w)); M.g.userData.deitado = M.g.userData.deitado || w > .01; break; } };
 // GESTO LEGÍVEL (3ª revisão 21/12, EP60 T2/T6/T8: o polegar do jogo (s_thumbsup, s_emotethumbsdown) ficava na cintura, atrás do item, do corpo
 // ou da cabeça baixa da decepção, e não se lia): no joinha e no polegar para baixo a mão do gesto (a livre; as duas livres: a que o clipe sobe
 // mais) vai à ALTURA DO PEITO (12 cm acima do Spine2), afastada para o lado dela na tela (0,30 m) e para a câmera (0,25 m); o punho fica com o giro do clipe (o polegar
@@ -375,12 +379,24 @@ const marca = B => { for (const L of ['L', 'R']) { const pr = B[L === 'L' ? 'Bip
 const segue = (B, L) => { const S0 = SEG[L]; if (!S0) return; _mw.copy(S0.m.matrixWorld).multiply(_mi.copy(S0.m0).invert()).multiply(S0.p0);
   const pr = S0.pr; pr.matrix.copy(_mi.copy(pr.parent.matrixWorld).invert()).multiply(_mw); pr.matrix.decompose(pr.position, pr.quaternion, pr.scale); pr.matrixWorld.copy(_mw);
   pr.children.forEach(c => c.updateMatrixWorld(true)); };
-const posTudo = h => { const T = Q, E = T && T._exprO || {}; marca(h.pz.bones);
+// ROUPA POR CENA (Bruno, 22/12): guardaRoupa({ nome: { casaco: [malha, textura, cor], chapeu: [...], cabelo: [...] } }) monta as peças do jogo uma vez;
+// roupa('nome') na tomada veste neste quadro (sem chamada = a roupa de sempre). Casaco troca a jaqueta; cabelo troca o cabelo (debaixo do chapéu)
+const PECAS = {};
+export function guardaRoupa(defs) { for (const [nome, d] of Object.entries(defs)) { const p = PECAS[nome] = {};
+    if (d.casaco) p.casaco = PZ.vestir(S, 'roupa_' + nome + '_c', d.casaco[0], d.casaco[1], { tint: d.casaco[2], folga: d.casaco[3] || null });
+    if (d.chapeu) p.chapeu = PZ.chapeu(S, 'roupa_' + nome + '_h', d.chapeu[0], d.chapeu[1], d.chapeu[2]);
+    if (d.cabelo) p.cabelo = PZ.vestir(S, 'roupa_' + nome + '_k', d.cabelo[0], d.cabelo[1], { tint: d.cabelo[2] });
+    Object.values(p).forEach(m => { m.visible = false; m.userData.roupa = nome; }); } }
+export function roupa(nome) { const T = ctxT(); T._roupa = nome; }
+const vesteRoupa = () => { const nomes = Object.keys(PECAS); if (!nomes.length) return; const n = Q && Q._roupa, p = PECAS[n] || {};
+  for (const k of nomes) for (const m of Object.values(PECAS[k])) m.visible = k === n;
+  if (S.pz.meshes.wear0) S.pz.meshes.wear0.visible = !p.casaco; if (S.pz.meshes.hair) S.pz.meshes.hair.visible = !(p.cabelo || p.chapeu); };
+const posTudo = h => { vesteRoupa(); const T = Q, E = T && T._exprO || {}; marca(h.pz.bones);
   if (E.respira !== false) respira(h);
   const o = T && (T._olharEP || T.olhar); if (o && o.w > 0 && o.alvo) { const B = h.pz.bones; _hp.setFromMatrixPosition(B.Bip01_Head.matrixWorld);
     const p = resolve(B, o.alvo); if (p) olhaPara(h, p, Math.min(.75, o.w)); }
   reacaoPose(h); rostoVisivel(h);
-  posIK(h); segue(h.pz.bones, 'L'); segue(h.pz.bones, 'R'); gestoPose(h); mostraPose(h); pontaDoItem(h); if (!(Q && Q._mostra && Q._mostra.w >= .999)) flanco(h); assentaPeixe(h); rostoLivre(h); afastaRosto(h);
+  posIK(h); segue(h.pz.bones, 'L'); segue(h.pz.bones, 'R'); gestoPose(h); mostraPose(h); pontaDoItem(h); assentaPeixe(h); if (!(Q && Q._mostra && Q._mostra.w >= .999)) flanco(h); mostraItem(h); rostoLivre(h); afastaRosto(h);
   caiPose();
   APOS.forEach(f => f(h)); };
 // expr({ olha: obj | Vector3 | 'camera' | null, peso = .75, respira = true }): troca o olhar automático neste quadro (olha: null = sem olhar)
@@ -551,7 +567,7 @@ const malhaMao = (nome, lado) => { const k = nome + '|' + lado; if (MAO[k]) retu
   const g = new THREE.Group(); g.add(me); const e = ENCAIXE[nome]; if (e) { g.position.fromArray(e.p); g.quaternion.fromArray(e.q); }
   PZ.attach(S, lado === 'L' ? 'Bip01_Prop2' : 'Bip01_Prop1', g); g.visible = false; g.userData.maoItem = nome; g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   // tam = maior lado no mundo: o osso está na escala 1,5 do jogo → t × 1,5 / 1,94 = t × TAM_K (portão ITEM FORA DO TAMANHO compara com ele)
-  return MAO[k] = { g, me, nome, base: g.position.clone(), tam: t ? +(t * TAM_K).toFixed(3) : t }; };
+  return MAO[k] = { g, me, nome, base: g.position.clone(), baseQ: g.quaternion.clone(), tam: t ? +(t * TAM_K).toFixed(3) : t }; };
 export const malhaDaMao = (lado = 'R') => { const T = ctxT(), it = T.maos[lado]; return it ? MAO[it.item + '|' + lado]?.me : null; };
 const ESTADO_FIM = {};   // T → estado final das mãos (continuidade entre tomadas)
 export function maos(ini = {}, ev = []) { const T = ctxT(), st = { R: ini.R || null, L: ini.L || null };
