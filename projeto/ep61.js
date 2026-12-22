@@ -20,7 +20,7 @@ prepara(...CLIPES_HORDA, 's_idlebat', 's_walk_bag', 's_idle_heavybreathing_bat')
 const catalogo = Object.fromEntries((await ler('./catalogo/catalogo.json')).itens.map(i => [i.id, i]));
 const CENA = await ler('./assets/sandbox/estrada.cena.json');
 // fora deste episódio: l225/l226 armário solto na estrada com a caixa de cartuchos; l300, l256, l271, l306, l259 árvores entre a câmera e ele (primeiro plano > 12%)
-const FORA = new Set(['l185', 'l183', 'l255', 'l224', 'l225', 'l226', 'l300', 'l256', 'l271', 'l306', 'l259']);
+const FORA = new Set(['l185', 'l183', 'l196', 'l255', 'l224', 'l225', 'l226', 'l300', 'l256', 'l271', 'l306', 'l259']);
 CENA.objetos = CENA.objetos.filter(o => !/^(personagem|zumbi)\./.test(o.item) && !FORA.has(o.uid));   // l255: guaxinim parado do mapa; aqui ele corre (T3)
 delete CENA.clima;
 // viatura ao longo da barreira (era atravessada na frente do vão: a horda passa por ali); l185 e l183 (queimados) tapavam a pista onde ele recua
@@ -78,8 +78,8 @@ const poca = (z, i, chave, u, final, agora) => { const V = MEDIDO[chave] ??= (()
   POCAS[i].forEach((g, k) => { const c = clamp((u - 22 - k * 6) / 60); g.visible = c > 0; g.position.set(V[k].x, 0, V[k].z); g.crescer(c); }); return V[1]; };
 const sangue = (g, u, E, ry) => { if (g.tipo !== 'empurra') burst(E.x, g.tipo === 'chao' ? .2 : 1.05, E.z, u, g.tipo === 'bate' ? 8 : 15, 3 + g.t % 37, ry, .45); };
 const sons = (g, l, z) => { if (g.tipo === 'empurra') return som('melee_whoosh_axe_heavy_01', { q: l, causa: 'S', motivo: 'empurrão com o cabo', db: -24 });
-  som('melee_whoosh_axe_heavy_01', { q: Math.max(0, l - 4), causa: 'S', motivo: 'o machado corta o ar', db: -21 }); som('melee_hit_2h_axe_heavy_01', { q: l, causa: z.g, motivo: 'o machado acerta o zumbi', db: -16 }); };
-const passos = len => { for (let q = 0; q < len - 10; q += 6) som('PZ_FootSteps_Concrete_01', { q, causa: 'S', motivo: 'passo dele no asfalto', db: -22 }); };
+  som('melee_whoosh_axe_heavy_01', { q: Math.max(0, l - 4), causa: 'S', motivo: 'o machado corta o ar', db: -21 }); som('melee_hit_2h_axe_heavy_01', { q: l, causa: g.tipo === 'chao' ? 'S' : z.g, motivo: 'o machado acerta o zumbi', db: -16 }); };
+const passos = len => { for (let q = 0; q < len - 14; q += 6) som('PZ_FootSteps_Concrete_01', { q, causa: 'S', motivo: 'passo dele no asfalto', db: -22 }); };
 const morto = nome => (z, u, i, final) => { const k = Z.indexOf(z); poca(z, k, nome + k, u, final); };
 
 // ---------- as três lutas (horda do kit) ----------

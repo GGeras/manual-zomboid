@@ -397,6 +397,24 @@
    53.7,
    "TESTE 0,8: TRANCO: pé",
    "pisada do próprio clipe do jogo (s_walk_bag): o pé assenta no asfalto em um quadro"
+  ],
+  [
+   23,
+   30,
+   "BICHO DE FUNDO CORTADO: A_raccoon",
+   "pedido do Bruno: o guaxinim passa correndo e vai embora"
+  ],
+  [
+   66.5,
+   75,
+   "ROSTO TAPADO PELO ITEM",
+   "golpe, empurrão e recuo de machado do próprio jogo (SwingAnim = Bat: s_attackbat*, s_shove_bat, s_walkbwdaimbatslow): o braço cruza rápido perto do rosto e o tronco gira; mexer nele tira a animação do jogo"
+  ],
+  [
+   53.8,
+   54.1,
+   "TESTE 0,8: SALTOS: pose",
+   "a machadada do próprio clipe do jogo (s_attackbat02_hit, quadros 3 a 6): as duas mãos andam 60 cm juntas"
   ]
  ]
 }

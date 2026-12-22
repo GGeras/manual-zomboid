@@ -572,8 +572,8 @@ const pegaIni = h => { PEGA2.w = 0; const M = armaDuas(), c = h.clip; if (!M || 
 const pegaFim = h => { if (PEGA2.w <= .001) return; const M = armaDuas(); if (!M) return; const B = h.pz.bones, w = PEGA2.w, hb = B.Bip01_L_Hand, C = cabo(M), qp = B.Bip01_Prop1.getWorldQuaternion(new THREE.Quaternion());
   const q1 = wq(hb).slerp(qp.clone().multiply(PEGA2.q), w), alvo = _pb.copy(C.p).addScaledVector(C.u, clamp(PEGA2.t + PEGA2.rel, .035, C.len * .72)).addScaledVector(PEGA2.n.clone().applyQuaternion(qp), FOLGA).clone();
   if (w > .5) fechaDedos(B, 'L');
-  for (let it = 0; it < 2; it++) { gira(hb, q1.clone().multiply(wq(hb).invert())); const mao = wpos(B, 'Bip01_L_Hand'), falta = alvo.clone().sub(palma(B, 'L')).multiplyScalar(it ? 1 : w), cot = wpos(B, 'Bip01_L_Forearm').sub(wpos(B, 'Bip01_L_UpperArm'));
-    if (it && w < .999) break; ik(B, 'L', mao.add(falta), cot); }
+  for (let it = 0; it < 2; it++) { gira(hb, q1.clone().multiply(wq(hb).invert())); const mao = wpos(B, 'Bip01_L_Hand'), falta = alvo.clone().sub(palma(B, 'L')).multiplyScalar(it ? sm((w - .6) / .4) : w), cot = wpos(B, 'Bip01_L_Forearm').sub(wpos(B, 'Bip01_L_UpperArm'));
+    if (it && w < .601) break; ik(B, 'L', mao.add(falta), cot); }
   gira(hb, q1.multiply(wq(hb).invert())); segue(B, 'L');
   // portão: com o clipe segurando com as duas, a palma esquerda fica no cabo (≤ 9 cm do eixo; até 6 quadros de passagem)
   const T = Q, r = palma(B, 'L').sub(C.p), d = r.addScaledVector(C.u, -r.dot(C.u)).length(); if (T && !REC) { const ok = w < .5 || d <= .09, seguido = FORA_CABO.T === T.T && FORA_CABO.lf === T.lf - 1; if (ok) FORA_CABO.n = 0; else if (!(FORA_CABO.T === T.T && FORA_CABO.lf === T.lf)) FORA_CABO.n = seguido ? FORA_CABO.n + 1 : 1; FORA_CABO.T = T.T; FORA_CABO.lf = T.lf; if (FORA_CABO.n === 7) kit('MÃO FORA DO CABO', 'T' + T.T, 'quadro', T.lf, (d * 100).toFixed(0) + ' cm'); } };
@@ -708,7 +708,7 @@ export function horda(o) { const K0 = o.tomadas[0], INI = k => { let s = 0; for 
     const REC = [], segs = [[-60, H_GUARDA, { loop: true }]]; G.forEach((g, i) => { const n = G[i + 1], gap = (n ? n.a : g.b + 50) - g.b; segs.push([g.a, g.clip, { vel: 1, mis: 5 }]);
       if (n && n.tipo === 'chao' || gap < 12) { if (gap > 3) segs.push([g.b, H_GUARDA, { mis: 8, loop: true }]); return; }
       // a passada para em 12 quadros, junto com a mistura para a guarda: parar de uma vez fazia o pé escorregar até 10 cm num quadro (22/12)
-      const l = Math.max(6, gap < 60 ? gap - 13 : rq), add = (a, b, v = vr) => { REC.push([a, b, v]); segs.push([a, v < 0 ? H_AVANCA : H_RECUO, { mis: v < 0 ? 12 : 10, loop: true }], [b, H_GUARDA, { mis: 12, loop: true }]); };
+      const l = Math.max(6, gap < 60 ? gap - 13 : rq), add = (a, b, v = vr) => { REC.push([a, b, v]); segs.push([a, v < 0 ? H_AVANCA : H_RECUO, { mis: v < 0 ? 16 : 10, loop: true }], [b, H_GUARDA, { mis: 12, loop: true }]); };
       if (gap >= 60) { add(g.b, g.b + rq); (o.extras || []).forEach(e => { const [t, c, op] = e({ q: (k, w) => INI(k) + palavra(k, w) }); if (t >= g.b + rq && t < n.a - 38) segs.push([t, c, op]); }); add(n.a - 34, n.a - 13, -.036); } else add(g.b, g.b + l); });
     segs.sort((a, b) => a[0] - b[0]);
     const N = Math.max(FIM, G[G.length - 1].t) + 60, px = [o.p0.x], pz = [o.p0.z], ry = [];
@@ -1015,7 +1015,7 @@ const luzDoQuadro = f => { const T = ctxT(); T._fonteD = null; T._fonteLuz = 0; 
   // e, perto do lampião, com a luz dele (força × queda pelo raio, a cor do ladrilho iluminado no jogo: firme e sem rumo)
   // 21/12 (3ª revisão, T4 do EP60 com o rosto virado para a câmera, de costas para o sol baixo: 42–43 < 45): preenchimento do dia 22%
   // (mais perto da luz do ladrilho por igual do jogo)
-  const dia = (LUZ_O && LUZ_O.solForte ? .13 : .22) * clamp(I ? I.luz : 0), lamp = Math.min(1, 1.05 * (T._fonteLuz || 0));
+  const dia = .22 * clamp(I ? I.luz : 0), lamp = Math.min(1, 1.05 * (T._fonteLuz || 0));
   luzNoCorpo(lamp >= dia ? (aceso ? aceso.cor : COR_ITEM) : COR_DIA, Math.max(lamp, dia));
   if (alvo && I && I.noite) { const perto = o => { const p = o.getWorldPosition(_v); return Math.hypot(p.x - alvo.x, p.z - alvo.z) <= 3; };
     if (!(aceso && perto(aceso.obj)) && !(T._fontes || []).some(perto)) kit('assunto sem fonte', 'T' + T.T, 'hora', T.hora); } };
