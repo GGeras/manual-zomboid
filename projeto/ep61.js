@@ -86,14 +86,14 @@ const morto = nome => (z, u, i, final) => { const k = Z.indexOf(z); poca(z, k, n
 // A: engavetamento, T0–T4, uma luta só; no "fôlego" ele ofega com a pista limpa e o próximo já vem
 const A = horda({ tomadas: [0, 1, 2, 3, 4], p0: W(22.6, 14.7), rumo: LESTE - .28, pista: LESTE, zumbis: fila(...Array.from({ length: 22 }, (_, i) => i + 1)), sangue, sons, morto: morto('A'),
   golpes: ({ q, fim }) => { const fo = q(4, 'fôlego'), L = ritmo(16, fim + 200, [q(0, 'levar'), q(1, 'bater'), q(1, 'lutar'), q(2, 'fazendo'), q(2, 'sobe'), q(3, 'recomeça'), fo - 24, fo + 84, fim - 34], 58, [[fo - 24, fo + 84]]);
-    const T = ['mata', 'mata', 'bate', 'mata', 'volta', 'mata', 'empurra', 'chao', 'mata']; let i = 0; return L.map(t => [t, t > fim ? 'mata' : t > fo - 90 ? 'mata' : T[i++ % T.length]]); },
+    const T = ['mata', 'mata', 'bate', 'mata', 'volta', 'mata', 'mata', 'bate', 'volta', 'mata', 'mata', 'bate', 'mata', 'volta', 'mata', 'mata', 'mata']; let i = 0; return L.map(t => [t, t > fim ? 'mata' : t > fo - 90 ? 'mata' : T[i++ % T.length]]); },
   extras: [({ q }) => [q(4, 'fôlego') - 4, 's_idle_heavybreathing_bat', { mis: 10, loop: true, vel: .6 }]] });
 // B: barreira policial, T5–T8; o golpe da T8 cai em "Acertar"
 const B = horda({ tomadas: [5, 6, 7, 8], p0: W(38.7, 14.5), rumo: LESTE - .28, pista: LESTE, leque: .03, zumbis: fila(15, 16, 17, 18, 19, 20, 21, 22, 1, 2, 3, 4, 5, 6, 7, 8), sangue, sons, morto: morto('B'),
-  golpes: ({ q, fim }) => { const L = ritmo(20, fim + 180, [q(5, 'notícia'), q(6, 'não é'), q(7, 'trinta'), q(8, 'Acertar') + 4], 60), T = ['mata', 'bate', 'mata', 'volta', 'empurra', 'chao', 'mata']; let i = 0; return L.map(t => [t, t > fim - 150 ? 'mata' : T[i++ % T.length]]); } });
+  golpes: ({ q, fim }) => { const L = ritmo(20, fim + 180, [q(5, 'notícia'), q(6, 'não é'), q(7, 'trinta'), q(8, 'Acertar') + 4], 60), T = ['mata', 'empurra', 'chao', 'mata', 'bate', 'mata', 'mata', 'volta']; let i = 0; return L.map(t => [t, t > fim - 150 ? 'mata' : T[i++ % T.length]]); } });
 // C: T10, de volta ao engavetamento: a bolsa no chão, o machado na mão e a horda que vinha atrás dele chegando
 const C = horda({ tomadas: [10], p0: W(21.2, 17), rumo: ESQ, zumbis: fila(15, 16, 17, 18, 19, 20, 21, 22), vr: .02, sangue, sons, morto: morto('C'),
-  golpes: ({ q, fim }) => ritmo(13, fim + 120, [q(10, 'lute')], 54).map(t => [t, 'mata']) });
+  golpes: ({ q, fim }) => ritmo(q(10, 'lute') - 58, fim + 120, [q(10, 'lute')], 54).map(t => [t, 'mata']) });
 
 // ---------- vida do lugar ----------
 // vento leve do jogo no mato e nas árvores; o guaxinim foge da luta correndo pela beira da pista (T3); moscas em volta de quem já caiu

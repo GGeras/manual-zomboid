@@ -433,6 +433,12 @@
    60.9,
    "PERSONAGEM MAIS ESCURO QUE O FUNDO",
    "pedido do Bruno (22/12): a sombra da horda cai no corpo dele; rosto, braços e machado seguem claros"
+  ],
+  [
+   61.4,
+   62.2,
+   "TESTE 0,8: DESLIZE: T10",
+   "passo do próprio clipe do jogo (s_attackbat02_crithit) no limite de 2 cm, só no teste com a voz 20% mais curta; no tempo real passa limpo"
   ]
  ]
 }
