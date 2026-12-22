@@ -8,6 +8,8 @@ const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserve
 renderer.setSize(W, H, false); renderer.setPixelRatio(window.EP && window.EP.altaRes ? (window.devicePixelRatio || 1) : 1);   // 10/12: EP.altaRes = o 3D acompanha o --scale do render (teaser em 2x); episódios seguem em 1
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
+// EP.vivo = { cor, contraste, brilho } (EP61): cor da cena 3D mais viva no episódio inteiro; modais e textos não mudam. A luz da hora segue mandando
+if (window.EP && window.EP.vivo) { const v = window.EP.vivo; cv.style.filter = `saturate(${v.cor ?? 1}) contrast(${v.contraste ?? 1}) brightness(${v.brilho ?? 1})`; }
 // modelos originais do jogo (EP.pz = true no cfg do episódio): personagens, veículos e ícones de itens
 const PZ = (window.EP && window.EP.pz) ? await import('./pz.js') : null;
 if (PZ) { await PZ.ready; await PZ.loadIcons(window.EP.itens || []); await PZ.loadVeiculos(window.EP.veiculos || []); }
@@ -390,7 +392,9 @@ function pose(h, p) {
 // EP.visual (12/12): troca de cabelo/barba só no vídeo que pede (ex.: { hair: 'grungey', beard: 'full' }); sem ele = SOBREVIVENTE de sempre
 // EP.visual = 'chave' (13/12): personagem de curta inteiro (pz.js PERSONAGENS); bat fica ligado porque o frame() do engine usa S.bat (o curta esconde)
 const VIS = window.EP && window.EP.visual;
-const S = PZ ? PZ.humanPZ(Object.assign({}, PZ.SOBREVIVENTE, typeof VIS === 'string' ? { ...PZ.PERSONAGENS[VIS], bat: true } : VIS || {}), scene) : human({ shirt: '#d9d4c5', jacket: '#3e5a3a', pants: '#2f4a73', skin: '#d9a77f', hair: '#4a2e1a', shoes: '#3a2414', pack: '#5b4630', bat: true, sleeveLong: true, seed: 1 });
+// EP.visual.itens (EP61, Bruno 22/12: "pare de usar sempre essa verde com azul"): roupa do episódio por nome das peças do jogo, vestida como no traje (extra/zumbis.js vestidoCom)
+const ROUPA = VIS && VIS.itens ? await (await import('./extra/zumbis.js')).vestidoCom(VIS.itens, scene, (({ itens, ...r }) => ({ skin: PZ.SOBREVIVENTE.skin, hair: 'short', hairColor: PZ.SOBREVIVENTE.hairColor, bat: true, seed: 1, hd: true, fino: true, ...r }))(VIS)) : null;
+const S = ROUPA || (PZ ? PZ.humanPZ(Object.assign({}, PZ.SOBREVIVENTE, typeof VIS === 'string' ? { ...PZ.PERSONAGENS[VIS], bat: true } : VIS || {}), scene) : human({ shirt: '#d9d4c5', jacket: '#3e5a3a', pants: '#2f4a73', skin: '#d9a77f', hair: '#4a2e1a', shoes: '#3a2414', pack: '#5b4630', bat: true, sleeveLong: true, seed: 1 }));
 S.jacketMat = PZ ? new THREE.MeshLambertMaterial() : mat('#3e5a3a');
 const ZC = [['#c9c2b0', '#3b4a5e'], ['#5d7a96', '#2a2a2a'], ['#8a3b36', '#4a4030'], ['#d8d0bf', '#28384e'], ['#556b47', '#3a3a3a'], ['#b8a074', '#2b3b55'], ['#7b6a8e', '#333'], ['#c4c0b6', '#5a4a36']];
 const Z = [];
@@ -422,10 +426,10 @@ let pi = 0;
 // burst: jato balístico a partir de (x,y,z); age = frames desde o impacto; seed muda o padrão
 // revisão 04/12 (2ª, "espalhe para trás do zumbi e mais em volta dele do que longe"): 2/3 das gotas saem num leque largo no sentido do golpe
 // (dir = para trás do zumbi) e caem perto; 1/3 respinga em volta do corpo, curtinho — a mancha fica concentrada no pé do zumbi
-function burst(x, y, z, age, n = 12, seed = 1, dir = 0) {
+function burst(x, y, z, age, n = 12, seed = 1, dir = 0, tam = 1) {   // tam: tamanho da gota (EP61 em diante .45: de perto a gota de 1 virava bola)
   if (age < 0 || age > 60) return;
   for (let i = 0; i < n * 2; i++) { const m = parts[pi++]; if (!m) return; const volta = i % 3 === 2;
-    const a = volta ? R(seed + i) * 6.283 : dir + (R(seed + i) - .5) * 2.4, v = volta ? .25 + R(seed + i * 3) * .5 : .5 + R(seed + i * 3) * 1.3, up = .6 + R(seed + i * 7) * 1.4, t = age / 30, sz = .5 + R(seed + i * 11) * 1.3;
+    const a = volta ? R(seed + i) * 6.283 : dir + (R(seed + i) - .5) * 2.4, v = volta ? .25 + R(seed + i * 3) * .5 : .5 + R(seed + i * 3) * 1.3, up = .6 + R(seed + i * 7) * 1.4, t = age / 30, sz = (.5 + R(seed + i * 11) * 1.3) * tam;
     const vy = up - 9.8 * t, yy = y + up * t - 9.8 * t * t / 2;
     if (yy < .012) { const tc = (up + Math.sqrt(up * up + 2 * 9.8 * y)) / 9.8;   // quando bateu no chão: mancha achatada onde caiu
       m.visible = true; m.position.set(x + Math.sin(a) * v * tc, .012 + i * .0002, z + Math.cos(a) * v * tc); m.rotation.set(0, a, 0); m.scale.set(sz * 1.6, .08, sz * (1.6 + v * .35)); continue; }

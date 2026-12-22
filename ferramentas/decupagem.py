@@ -222,6 +222,10 @@ def main(nn, refazer=False, saida=None):
         junto = []
         for i, d in enumerate(out):
             j = junta(velho[i], d) if i < len(velho) else d
+            for k in (velho[i].get('_bloco') or []) if i < len(velho) else []:   # saiu do bloco = sai do json (EP61: a reação apagada continuava valendo)
+                if k not in d.get('_bloco', []) and k in velho[i]:
+                    j.pop(k, None)
+                    if k in d: j[k] = d[k]
             for k in d.get('_bloco', []): j[k] = d[k]   # o bloco manda (o json é gerado dele); a mão no json vale só onde o bloco cala
             junto.append(j)
         out = junto

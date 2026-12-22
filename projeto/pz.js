@@ -12,6 +12,8 @@ Object.assign(TEX, ANIMAIS.tex || {});   // texturas originais do jogo por raça
 import TEX from './assets/pz/tex.js';
 import VEIC from './assets/pz/veiculos/_index.js';   // veículos do jogo (add_veiculos.py): rodas, escala e skins do script
 import PORTAS from './assets/pz/portas.js';   // portas 3D do jogo (add_portas.py, B42 models_X/IsoObject)
+import GASTO from './assets/pz/gasto.js';
+Object.assign(TEX, GASTO);
 Object.assign(MODELS.mesh, PORTAS.mesh); Object.assign(TEX, PORTAS.tex);
 
 const IMG = {};
@@ -60,6 +62,26 @@ function nitidez(x, S, a = .45) { const D = x.getImageData(0, 0, S, S), d = D.da
   for (let y = 1; y < S - 1; y++) for (let i = 1; i < S - 1; i++) { const p = (y * S + i) * 4; if (!d[p + 3]) continue;
     for (let c = 0; c < 3; c++) { const m = (o[p + c - 4] + o[p + c + 4] + o[p + c - S * 4] + o[p + c + S * 4]) / 4; d[p + c] = o[p + c] + a * (o[p + c] - m) * 4; } }
   x.putImageData(D, 0, 0); }
+// ROUPA GASTA (EP61, Bruno 22/12: "sangue, rasgado"): as máscaras do próprio jogo (textures/BloodTextures e HoleTextures, por parte do corpo) sobre a
+// roupa e a pele, como o jogo faz. o.gasto = { sangue: { chest: .9, ... }, rasgo: ['uarml', ...], sujeira: .5 }. Partes: chest back stomach neck head
+// uarml uarmr larml larmr handl handr ulegl ulegr llegl llegr. Rasgo fura a roupa de fora (malha e pintada) e deixa ver o que está por baixo.
+const recorte = (S, nome, cor, op) => { const { c, x } = cnv(S, true); x.drawImage(IMG[nome], 0, 0, S, S); if (cor) { x.globalCompositeOperation = op || 'source-in'; x.fillStyle = cor; x.fillRect(0, 0, S, S); } return { c, x }; };
+const furo = (x, S, partes, grosso = 2) => { x.globalCompositeOperation = 'destination-out'; partes.forEach(p => { if (IMG['holemask_' + p]) for (let k = 0; k < grosso; k++) x.drawImage(IMG['holemask_' + p], 0, 0, S, S); }); x.globalCompositeOperation = 'source-over'; };
+function suja(x, S, g) { x.globalCompositeOperation = 'source-atop';
+  if (g.sujeira && IMG.grime_overlay) { x.globalAlpha = g.sujeira; x.drawImage(IMG.grime_overlay, 0, 0, S, S); x.globalAlpha = 1; }
+  for (const [p, k] of Object.entries(g.sangue || {})) { if (!IMG['bloodmask_' + p]) { console.error('pz: parte sem máscara de sangue: ' + p); continue; }
+    const m = recorte(S, 'bloodmask_' + p, '#5a0a0c'); x.globalAlpha = k * .75; x.drawImage(m.c, 0, 0);   // a mancha da parte
+    const o = recorte(S, 'bloodmask_' + p); o.x.globalCompositeOperation = 'source-in'; o.x.drawImage(IMG.blood_overlay, 0, 0, S, S); o.x.globalCompositeOperation = 'source-atop'; o.x.fillStyle = 'rgba(40,0,4,.45)'; o.x.fillRect(0, 0, S, S);
+    x.globalAlpha = Math.min(1, k * 1.2); x.drawImage(o.c, 0, 0); x.globalAlpha = 1; }   // os respingos do jogo por cima
+  x.globalCompositeOperation = 'source-over'; }
+export const gasta = (t, S, g, rasga = false) => texGasta(t, S, g, rasga);
+export const rasga = (x, S, partes, grosso) => furo(x, S, partes, grosso);
+const texGasta = (t, S, g, rasga) => { const x = t.image.getContext('2d'); suja(x, S, g); if (rasga) furo(x, S, g.rasgo || []); t.needsUpdate = true; return t; };
+// corpo + roupa pintada: a pele fica inteira; a roupa pintada (calça, camiseta) é furada; a máscara da peça de malha não apaga a pele sob o furo dela
+function corpoGasto(o, S, hd) { const g = o.gasto, base = texture([o.skin], { size: S, hd }), x = base.image.getContext('2d'), roupa = texture(o.layers || [], { size: S, hd }), pernas = (g.rasgo || []).filter(p => /leg/.test(p));
+  furo(roupa.image.getContext('2d'), S, pernas); x.drawImage(roupa.image, 0, 0);
+  const { c, x: m } = cnv(S, true); (o.masks || []).forEach(n => { if (IMG[n]) m.drawImage(IMG[n], 0, 0, S, S); }); furo(m, S, (g.rasgo || []).filter(p => !/leg/.test(p)), 4);
+  x.globalCompositeOperation = 'destination-out'; x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-over'; return texGasta(base, S, g, false); }
 const TC = {};
 export function tex(name, tint, gain, hd = false) { const k = name + (tint || '') + (gain || '') + (hd ? 'hd' : ''); return TC[k] || (TC[k] = texture([[name, tint, gain]], { size: hd ? 1024 : IMG[name] ? Math.max(256, IMG[name].width) : 256, hd })); }
 // emissive leve com a própria textura: o personagem não some nas cenas escuras (o jogo também ilumina os personagens por igual)
@@ -143,11 +165,12 @@ export function humanPZ(o, scene) {
     const sk = new THREE.Skeleton(m.bones.map(n => bones[n]), m.inv.map(M4));
     const me = new THREE.SkinnedMesh(geom(meshName), mat0 || material(map, mo)); me.frustumCulled = false; me.castShadow = true; model.add(me); me.bind(sk, new THREE.Matrix4()); meshes[key] = me; return me; };
   const hd = !!o.hd;
-  skinned('body', sex + '_body', texture([o.skin, ...(o.layers || [])], { masks: o.masks, blood: o.blood, seed: o.seed, size: hd ? 1024 : 256, hd }));
+  const TS = hd ? 1024 : 256;
+  skinned('body', sex + '_body', o.gasto ? corpoGasto(o, TS, hd) : texture([o.skin, ...(o.layers || [])], { masks: o.masks, blood: o.blood, seed: o.seed, size: TS, hd }));
   if (o.hair) skinned('hair', `${sex}_hair_${o.hair}`, tex('f_hair_white', o.hairColor || '#4a2e1a', undefined, hd));
   // barba do jogo (beardStyles.xml: malha skinned/beards/bob_beard_*, textura F_Hair_White na cor do cabelo), 12/12: o.beard = 'full'
   if (o.beard) skinned('beard', `${sex}_beard_${o.beard}`, tex('f_hair_white', o.beardColor || o.hairColor || '#4a2e1a', undefined, hd));
-  (o.wear || []).forEach(([mn, tn, tint, gain], i) => skinned('wear' + i, mn, tex(tn, tint, gain, hd)));
+  (o.wear || []).forEach(([mn, tn, tint, gain], i) => skinned('wear' + i, mn, o.gasto ? texGasta(texture([[tn, tint, gain]], { size: TS, hd }), TS, o.gasto, true) : tex(tn, tint, gain, hd)));
   // chapéu/boné do jogo (malha estática presa em Bip01_Head, m_AttachBone do clothingItem), 13/12: o.hat = [malha, textura, cor]
   if (o.hat) { const [hm, ht, hc] = o.hat, me = new THREE.Mesh(geom(hm), material(tex(ht, hc, undefined, hd), { alphaTest: .3 })); if (MODELS.mesh[hm].frame) me.applyMatrix4(M4(MODELS.mesh[hm].frame)); me.castShadow = true; bones.Bip01_Head.add(me); meshes.hat = me; }
   let pack = null; if (o.pack) pack = skinned('pack', o.pack[0], tex(o.pack[1], o.pack[2], o.pack[3], hd));

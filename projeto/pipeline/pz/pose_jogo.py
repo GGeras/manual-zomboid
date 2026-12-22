@@ -123,6 +123,17 @@ def ajuste(P, V):
     L.sort(key=lambda x: x[0]); return None if L[0][0] > .08 or L[1][0] < 1.5 * L[0][0] else L[0]
 
 
+def afim(P, V, M):
+    """malha com escala desigual no arquivo do jogo (FireAxe.x: lâmina a 0,68; o lote a trouxe crua, 47% mais larga): V = A·P + t exato, com a
+    escala desigual dentro de A. None = escala igual nos 3 eixos, malha plana ou vértices que não casam"""
+    k = np.linalg.norm(M[:3, :3], axis=0)
+    if k.max() / max(k.min(), 1e-9) < 1.02: return None
+    p, v = P - P.mean(0), V - V.mean(0); sv = np.linalg.svd(p, compute_uv=False)
+    if sv[-1] < 1e-3 * sv[0]: return None
+    A = np.linalg.lstsq(p, v, rcond=None)[0].T; r = np.linalg.norm(v - p @ A.T) / np.linalg.norm(v); c = int(np.argmax(np.ptp(P, 0))); s = np.linalg.norm(A[:, c])
+    return None if r > .005 else (r, A / s, s, V.mean(0) - A @ P.mean(0))
+
+
 def giro(C, P):
     """giro em Y livre: o lado comprido (ou a malha) fica virado como antes"""
     e = P.max(0) - P.min(0); a = np.eye(3)[int(np.argmax(e))]; b = C @ a; X = np.diag([-1.0, 1, 1]) if np.linalg.det(C) < 0 else np.eye(3)
@@ -149,7 +160,8 @@ def main():
             n['comparados'] += 1; M = M @ S(ms['scale']); V = lambda A: B @ (A @ M)[:3, :3].T + (A @ M)[:3, 3]
             A = xyz([0, 180, 90]) if k in ARMA else np.eye(4)
             if 'world' in ms['at']: A = A @ np.linalg.inv(anexo(ms['at']['world']))
-            a = ajuste(P, V(A))
+            a = ajuste(P, V(A)) or afim(P, V(A), M)
+            if a and k not in ('fireaxe',) and ajuste(P, V(A)) is None: n['afim (escala desigual)'] += 1; print('afim', k)
             if a is None: n['plano ou simétrico (sem prova)'] += 1; continue
             O = a[1]; inc = math.degrees(math.acos(max(-1, min(1, O[1, 1])))); esp = np.linalg.det(O) < 0
             if k in CHAO: n['de chão'] += 1
@@ -158,7 +170,7 @@ def main():
             if k in MAO:
                 r = {}; n['de mão'] += 1
                 for lado, osso in (('R', 'Bip01_Prop1'), ('L', 'Bip01_Prop2')):
-                    e, O, s_, t = ajuste(P, V(anexo(ms['at'][osso]) if osso in ms['at'] else np.eye(4))) or (0, None, 0, 0)
+                    e, O, s_, t = (lambda U: ajuste(P, U) or afim(P, U, M))(V(anexo(ms['at'][osso]) if osso in ms['at'] else np.eye(4))) or (0, None, 0, 0)
                     if O is not None: r[lado] = np.column_stack([O, t / s_])
                 if any(np.abs(m - np.eye(3, 4)).max() > .02 for m in r.values()): out['mao'][k] = r; n['mão: encaixe'] += 1
     print(dict(n))

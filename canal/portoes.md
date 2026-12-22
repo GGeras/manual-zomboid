@@ -49,7 +49,7 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | personagem e assunto escuros (≥ 8) | L9, L10, L11 | MOTOR + PORTÃO | `hora()`; `PERSONAGEM ESCURO DEMAIS`, `KIT: assunto sem fonte`; `PERSONAGEM MAIS ESCURO QUE O FUNDO` (AVISO → ERRO*); `ASSUNTO ESCURO` (Rc) |
 | sombra fixa ou fraca, lampião de dia, hora que volta | L2, L3, L4, L8 | MOTOR + PORTÃO | `hora()` + `setCam`; `SOMBRA FORA DA HORA`, `HORA VOLTOU`; `SOMBRA FRACA`, `LAMPIÃO DE DIA` (Rc) |
 | hora e cor pulando entre tomadas, tinta vermelha (3 de 3 vídeos) | L3, L14, L18 | DECUPAGEM + PORTÃO | `HORA VOLTOU`; `JANELA DE HORA`, `COR FORA DA HORA` (Rc) |
-| luz e sombra fora do jogo (noite azul 3× mais clara, sombra pintada apagada, sem mancha; noite mais clara que a tarde no mesmo lugar, EP60) | V4, V5, V6, L5 | MOTOR + PORTÃO | `LUZ FORA DA TABELA` (ficha × tabela; ordem das horas no mesmo chão), `FONTE FORA DO JOGO`, `MANCHA DE SOMBRA AUSENTE`, `SOMBRA PINTADA APAGADA` (Rc) |
+| luz e sombra fora do jogo (noite azul 3× mais clara, sombra pintada apagada; noite mais clara que a tarde no mesmo lugar, EP60) | V4, V5, V6, L5 | MOTOR + PORTÃO | `LUZ FORA DA TABELA` (ficha × tabela; ordem das horas no mesmo chão), `FONTE FORA DO JOGO`, `SOMBRA PINTADA APAGADA` (Rc) |
 | mundo pequeno perto do personagem (29%), bicho e item fora da razão | V3, V10 | MOTOR + PORTÃO | `ESCALA FORA DO JOGO`, `FORA DO TAMANHO` (Rp) |
 | sprite sem luz | L1 | MOTOR + PORTÃO | `luzAutomatica()`; `CONSOLE: LUZ: sem luz` |
 | névoa ou chuva na frente do assunto; neve sem chão | L19, A12 | MOTOR + PORTÃO | `CLIMA NA FRENTE`, `CLIMA SEM CHÃO` (Rc) |
@@ -106,7 +106,7 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 - **Câmera alta × pequeno demais:** vale o número do portão (≥ 6% da altura), salvo `camera.excecao` (C3).
 - **Um lugar por assunto × um lugar por vídeo:** um lugar por vídeo (A1).
 - **Escala (Bruno 21/12):** o mundo de sprite cresce × 1,29 (V3); fim de `ESC_ANIMAL`, `ESC_MESA` e da curva de itens (V10).
-- **Sombra (Bruno 21/12):** "sem disco falso" (L5 antigo) × mancha do jogo → **as duas**: mancha elíptica do jogo (V6) + sombra pintada nunca apagada (L5) + sombra de sol suave do canal (L4). Interior, noite e chuva: sem sombra de sol, só a mancha (L6 fundida em L4).
+- **Sombra (Bruno 22/12):** só a sombra 3D do sol (L4, V6) + sombra pintada nunca apagada (L5); a mancha elíptica de 21/12 saiu. Interior, noite e chuva: sem sombra de sol.
 - **Noite (Bruno 21/12):** noite azul clara do motor × noite do jogo → a do jogo, cinza neutro, ≈ 15% (V4); quem clareia o assunto é a fonte do jogo a ≤ 3 m (L9, V5). `LUZ ESCURA DEMAIS` à noite passa a medir pela tabela (L11).
 - **Câmera que gira × câmera do jogo:** nas dicas o azimute é fixo (V1); eixo de 180° só vale no vídeo 3D (G1); corte no mesmo lugar muda tamanho ou centro (G2).
 - **Zoom:** o limite 3,5 da antiga C4 sai; vale o zoom máximo do jogo, h ≥ 6,2 (V2); C4 passa a medir o texel (≤ 2 px).

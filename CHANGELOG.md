@@ -2,6 +2,8 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · EP61 refeito como luta contínua: `horda()` no kit (mata recuando, golpe na palavra), 22 zumbis com trajes diferentes, machado empunhado com as duas mãos (`pegaIni`/`pegaFim`), só sombra 3D do sol e sol de manhã forte e lateral (`solForte`); regras P29, P30 e V6; portões PARADO AO LADO DO ZUMBI e MÃO FORA DO CABO; sem mancha redonda
+- 2026-12-22 · bruno (Claude) · EP61 revisado a pedido do Bruno: machado no lugar do taco, roupa do episódio em alta com sangue, rasgo e bandana (`EP.visual.itens` + `gasto`), 8 corpos com trajes do jogo, poças e moscas, manhã clara e cor viva (`EP.vivo`); roupa deixa de ser fixa (regra P20); kit: `armaFirme`, `punhoNoChao`, tronco inclina até o alvo; 6 sons de machado; `decupagem.py` tira do json o campo apagado da ficha
 - 2026-12-22 · bruno (Claude) · sons do jogo `PZ_FootSteps_Concrete_02` a `_08` (passo no asfalto); `aplicar_tempos.py` mantém o PAL acertado à mão quando a voz é a mesma
 - 2026-12-22 · bruno (Claude) · `revisar.py` liga a placa de vídeo sozinho e os portões abrem na placa dedicada, não na integrada (chamado direto, desenhava no processador: quadro do EP61 311 s → 75 s); `PZ_GPU=0` força o processador
 - 2026-12-22 · bruno (Claude) · EP61 (O nível que vale dez) montado, sem render: cena na estrada do Sandbox com vento, guaxinim fugindo e coelho, voz provisória, modais. Kit: `zumbiEm`, `bichoDoJogo`/`andaBicho`, `bolsaPende`, `ancora`, desenho do chão sem piscar; portões CHÃO LISO, CLIMA NA FRENTE e DESLIZE medindo certo; 9 itens em `tamanho_jogo.json`

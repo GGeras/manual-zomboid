@@ -173,7 +173,7 @@ await page.evaluate(async CFG => {
     if (hora != null) { const amb = tb ? tb[1] : (hora > CFG.nascer && hora < CFG.por ? 1 : .15); noite = amb < .5; dia = amb >= .95 && hora > CFG.nascer + .5 && hora < CFG.por - .3; escuro = amb < .5 || hora >= LIM_LAMP || hora < CFG.nascer; }
     else if (rot) { noite = /noite/.test(rot); dia = /dia/.test(rot) && !noite; escuro = noite; }
     return { tb, hora, interior, clima, noite, escuro, diaLimpo: dia == null ? null : dia && !interior && !clima,
-      semSol: noite == null && !interior && !clima ? null : !!noite || interior || ['chuva', 'nublado', 'neblina'].includes(clima), mancha: noite == null ? null : !noite }; };
+      semSol: noite == null && !interior && !clima ? null : !!noite || interior || ['chuva', 'nublado', 'neblina'].includes(clima), mancha: noite == null || !(window.EP && window.EP.manchaSombra) ? null : !noite }; };   // 22/12 (Bruno): sem mancha redonda; só a sombra 3D do sol. A mancha só é cobrada de quem a liga (EP.manchaSombra)
   // ---------- luzes e fontes ----------
   const luzes = () => { const L = []; scene.traverse(o => { if (o.isLight) L.push(o); }); return L; };
   const ativa = l => seen(l) && l.intensity > 1e-3;
@@ -296,7 +296,7 @@ await page.evaluate(async CFG => {
         finally { volta(); corpos.forEach((m, k) => { m.castShadow = cs[k]; }); [...mch].forEach((m, k) => { m.visible = vs[k]; }); desenha(); }
         let rS = null; usa.forEach(s => { if (!s.pt) return; const a = media(A, s.pt), b = media(B, s.pt), c = media(C, s.pt); if (c < 8) return; s.rT = a / c; s.rM = b / c; if (s.eS) rS = s.rT; });
         if (cd.diaLimpo) usa.forEach(s => { if (s.rT == null) return;
-          if (s.eS && s.rT > .75) out.push(`SOMBRA FRACA: chão sob a pelve do personagem a ${f2(s.rT)} do chão sem sombra (dia limpo: máx 0,75, mancha + sol)`);
+          if (s.eS && s.rT > .75) out.push(`SOMBRA FRACA: chão sob a pelve do personagem a ${f2(s.rT)} do chão sem sombra (dia limpo: máx 0,75)`);
           if (!s.eS && rS != null && Math.abs(s.rT - rS) > .15) out.push(`SOMBRA FRACA: ${s.nome} com sombra ${f2(s.rT)} × personagem ${f2(rS)} no mesmo quadro (± 0,15)`); });
         if (cd.mancha) usa.forEach(s => { if (s.rM != null && s.rM > .85) out.push(`MANCHA DE SOMBRA AUSENTE: ${s.nome} — chão sob a pelve a ${f2(s.rM)} sem a mancha (mancha elíptica do jogo: dia ≈ 0,5 de escuro; máx 0,85)`); });
         if (cd.semSol) usa.forEach(s => { let mn = 1; s.lado.forEach(L => { const a = media(A, L), b = media(B, L); if (b >= 8) mn = Math.min(mn, a / b); });
