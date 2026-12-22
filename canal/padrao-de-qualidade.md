@@ -15,6 +15,7 @@ Vale para todo episódio de dicas a partir do **EP62**. É o mínimo, não o tet
 | **Personagem do lugar** | roupa do cenário em alta, com sangue, rasgo e sujeira do jogo quando a cena pede; arma e item ligados à fala | P20; `EP.visual.itens`, `gasto` |
 | **Gente variada** | nenhum traje de zumbi repetido na luta; corpos que ficam, com poça e moscas | P30; `zumbiDoTraje` |
 | **Lugar vivo** | vento, folhas, rachaduras, bicho do jogo passando ao fundo; sem exagero e sem tapar o assunto | área A |
+| **Mundo vivo** em volta dele, não só o personagem | `mundo.js` sozinho no EP ≥ 63; bicho, gente ou zumbi ao fundo com `vida()`, reagindo ao barulho | P33; `MUNDO PARADO` (EP61: 26,5% do quadro) |
 | **Som na causa** | cada som nasce da cena (`sfxDaCena`); passo, golpe e queda no mesmo quadro | S; `sons_cena.mjs` |
 | **Entrega** | 1080×1920, -16 LUFS, capa v5, texto por rede, legenda; release em rascunho | `final.bat`, seção abaixo |
 
