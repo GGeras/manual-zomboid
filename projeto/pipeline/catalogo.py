@@ -112,6 +112,8 @@ def clip_json(src, nome):
 EPS = {}
 for f in sorted(glob.glob(os.path.join(PROJ, 'ep[0-9][0-9]*.js')) + glob.glob(os.path.join(PROJ, 'ep[0-9][0-9]*.ep.json'))):
     ep = re.match(r'ep(\d+)', os.path.basename(f)).group(1)
+    if int(ep) >= 900:   # laboratório de movimento (ep900), não é episódio
+        continue
     with open(f, encoding='utf-8', errors='replace') as fh:
         EPS[ep] = EPS.get(ep, '') + fh.read()
 

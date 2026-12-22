@@ -202,6 +202,7 @@ Fonte única das regras de cena: 2D, 3D, dicas e curta. Substitui `qualidade-de-
 | P29 (Bruno, 22/12) | Punho natural segurando | quem vira de perfil é o item, nunca o punho: dobra mão × antebraço ≤ 80° com item na mão; peixe mostrado deitado na palma, antebraço à frente | MOTOR + PORTÃO | kit `mostra`; `PUNHO TORCIDO` |
 | P30 (Bruno 22/12) | Nunca parado ao lado de zumbi; cada segundo é ação do jogo | zumbi de pé a < 2 m: ele luta, empurra, pisa ou recua (idle/emote = ERRO); luta com skins variadas, um por vez recuando, corpo que fica; arma a da fala; fundo vivo enquanto a voz explica | MOTOR + PORTÃO | `combate.js` (`horda`, `luta`, `fundo`); ou `horda()` do `tomada.js` (golpe na palavra); `KIT: PARADO AO LADO DE ZUMBI` |
 | P31 (Bruno 22/12) | Arma comprida empunhada com as duas mãos | cabo dentro das duas palmas (≤ 9 cm do eixo; até 6 quadros de passagem), dedos fechados, um palmo entre as mãos; só solta quando o clipe do jogo solta | MOTOR + PORTÃO | `pegaIni`/`pegaFim` (taco e machado); `MÃO FORA DO CABO` |
+| P32 (Bruno 22/12) | Tempo real: uma ação sai da outra | entre duas ações entra a passagem do jogo (sentar, levantar, arrancar, frear), nunca salto de postura; ação que cabe junto toca junto (andar comendo); parado, o corpo reage ao estado (frio, dor, sono); a ordem das ações faz sentido no lugar (`ferramentas/sequencia.py`) | MOTOR + PORTÃO | `fluido.js` (EP ≥ 63), `junto()`, `corpo()`, `elenco.js`; avisos `MUDA DE POSTURA SEM PASSAGEM` e `SEM TEMPO` |
 
 ### Reações do jogo (P14)
 | a fala | clipe |

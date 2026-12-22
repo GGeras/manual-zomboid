@@ -166,3 +166,5 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 61 | A | recuo por dentro de um cone; golpe no chão tapado por dois zumbis | episódio + régua | Cone fora do caminho; o golpe no chão foi para a T8, à vista. O caminho inteiro do personagem entra na conferência. |
 | todos | Bruno | "não faz o mínimo sentido renderizar trechos sem precisar" | regra 0 + motor | `impressao.js` contava objeto fora da câmera e grupo vazio: um cone redesenhou o final inteiro. Agora só conta o que aparece ou faz sombra no quadro. |
 | todos | Bruno | "esse deve ser o novo padrão de qualidade daqui em diante" | régua + portão `FORA DO PADRÃO` | `canal/padrao-de-qualidade.md`; 60 fps automático e sol forte cobrado no EP ≥ 62. |
+| todos | Bruno | "animações mais fluidas nas transições", "não um mundo parado artificial" | motor + P32 | O jogo já tinha as passagens e o kit não usava. `fluido.js`, `junto()`, `corpo()`, `elenco.js` e `sequencia.py` (`portoes.md` §9). |
+| todos | Claude | andar ↔ parado com `s_idletowalk` e `s_walktostop` | medido e descartado | O tranco p95 subiu de 3,0 para 4,1 cm/quadro²; o jogo também só mistura nesse par. |

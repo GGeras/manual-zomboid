@@ -58,3 +58,6 @@ Para o motor escolher sozinho a animação certa, o item de cada mão e o som de
 - Campos: `clipes` (nomes do projeto; lote = `PZ.addClips` antes), `anims` (`Bob_*` do jogo), `variante_por_altura` (LootPosition), `variante_por_tamanho` (AnimalSizeY do bicho), `prop1` = mão direita, `prop2` = mão esquerda, `som`, `som_fim`, `fonte` (arquivo:linha do jogo). `expr:` = item que vem do código (ex.: o item usado), não literal.
 - `faltam`: animação do jogo sem clipe no projeto, com o nome para `pipeline/pz/add_clips_lote.py --so`. `sem_clipe`: chave sem clipe resolvido (animação por expressão).
 - Quadro de contato da mão por clipe: `projeto/assets/pz/contato.json` (`cd projeto && node pipeline/medir_contato.mjs [clipe ...]`).
+
+## Passagem entre animações (`projeto/assets/pz/transicoes.json`, 22/12)
+Regerar: `python ferramentas/dados_jogo/transicoes.py` (não editar o json). Dos `AnimSets` do jogador e do zumbi: `mistura` (segundos por clipe), `pontes` (`de>para` → clipe de passagem), `vel`, `laco` e `gestos` de quem está parado, por arma. Postura e movimento medidos de cada clipe: `fluidez.json` (`cd projeto && node pipeline/medir_fluidez.mjs`).
