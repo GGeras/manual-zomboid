@@ -147,3 +147,14 @@ Ajustar uma tomada não refaz a voz, a revisão nem o vídeo inteiro. Vale para 
 - **Render** (`render_par.py`, prévia e final): pedaços de 2 s guardados em `projeto/out/.pedacos`; só os que mudaram são desenhados. Até 6 quadros guardados são desenhados de novo e comparados; um diferente = render completo. `PZ_RENDER_TUDO=1` força.
 - **Ao ajustar:** `ferramentas/previa.bat NN` direto; não rodar `revisar.py` inteiro antes nem pedir folha de todos os quadros. Corrigir todos os achados de uma vez e só então rodar. Um agente por rodada, não um por achado. Revisores (agentes) só na primeira prévia e antes do final, olhando só as tomadas que mudaram.
 - Medido, não ajuda: baixar a resolução do 3D (o tempo está em abrir a página e capturar o quadro) e rodar portões em paralelo no mesmo PC.
+
+## 9. Movimento em tempo real (Bruno, 22/12)
+Vale sozinho no EP ≥ 63 (`EP.fluido: true` liga antes disso; `false` desliga). EP publicado não muda.
+- **Emenda:** `seq()` põe a passagem do jogo entre dois clipes (`fluido.js`): sentar, levantar, arrancar, frear. Reserve o tempo na fala: sentar ~70 quadros, levantar do chão ~80, cadeira ~30, arrancar ~26.
+- **Passada:** entra e sai na pose do trecho vizinho; não testar `q0` à mão (se o episódio escrever `q0`, vale o dele).
+- **Duas ações juntas:** `junto('s_eatcan', t0, t1, { parte: 'bracos' })` por cima do `seq`; partes: `tronco`, `bracos`, `bracoE`, `bracoD`, `cabeca`.
+- **Parado com estado:** `corpo({ frio, calor, doente, exausto, sono, ferido: { bracoE: 'sangra' }, arma, zumbi })` ou `EP.corpo`: gestos de parado do jogo (`IsoPlayer.onIdlePerformFidgets`); com zumbi à vista, nenhum.
+- **Zumbis e figurantes:** `elenco.js`: `atua()` (roteiro de um) e `vida()` (grupo que vaga, come, bate na porta e ouve barulho).
+- **Ordem das ações:** `python ferramentas/sequencia.py` (par, `--depois`, `--ep NN`). No `conferir_roteiro.py` é o rótulo `SEQUÊNCIA SEM LÓGICA`: ERRO no EP ≥ 63, AVISO antes. Regra nova = uma linha em `ferramentas/logica_acoes.json`, com fonte.
+- **Medir:** `cd projeto && node pipeline/medir_emendas.mjs` (10 s; `--folha pasta` grava quadros); grupo de zumbis: `node pipeline/medir_elenco.mjs 7`. Emenda nova = tomada nova em `ep900.js`.
+- **Dados:** `ferramentas/dados_jogo/transicoes.py` → `transicoes.json`; `pipeline/medir_fluidez.mjs` → `fluidez.json`. Clipe novo no projeto = rodar os dois.
