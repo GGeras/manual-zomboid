@@ -1,9 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth'
 import { usePWA } from '../pwa'
 import { BuscaRapida } from './busca'
 import { carregarModulo, moduloDaRota } from '../modulos'
+import { ESPACOS, espaco, mudarEspaco, useEspaco, type EspacoId } from '../espacos'
 
 // Casca de programa (PWA): trilho de módulos à esquerda, barra de título em cima, barra de status embaixo.
 // Só a área do módulo rola; a casca fica parada, como num editor. --area = altura útil do módulo (estilo.css).
@@ -11,14 +12,17 @@ import { carregarModulo, moduloDaRota } from '../modulos'
 const ic = (d: string) => (
   <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 )
-export const MODULOS: { para: string; nome: string; icone: ReactNode }[] = [
-  { para: '/catalogo', nome: 'Catálogo', icone: ic('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 17h6M17 14v6') },
-  { para: '/mapas', nome: 'Mapas', icone: ic('M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14') },
-  { para: '/sandbox', nome: 'Sandbox', icone: ic('M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5') },
-  { para: '/cameras', nome: 'Câmeras', icone: ic('M4 7h11v10H4zM15 10l5-3v10l-5-3') },
+const ZOMBOID: EspacoId[] = ['dicas', 'cinema']
+export const MODULOS: { para: string; nome: string; icone: ReactNode; em?: EspacoId[] }[] = [
+  { para: '/', nome: 'Início', icone: ic('M4 11l8-7 8 7M6 10v10h12V10') },
+  { para: '/catalogo', nome: 'Catálogo', icone: ic('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 17h6M17 14v6'), em: ZOMBOID },
+  { para: '/mapas', nome: 'Mapas', icone: ic('M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14'), em: ZOMBOID },
+  { para: '/sandbox', nome: 'Sandbox', icone: ic('M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5'), em: ZOMBOID },
+  { para: '/cameras', nome: 'Câmeras', icone: ic('M4 7h11v10H4zM15 10l5-3v10l-5-3'), em: ['cinema'] },
+  { para: '/sandbox/roteiros', nome: 'Roteiros 3D', icone: ic('M5 4h14v16H5zM9 9h6M9 13h6M9 17h3'), em: ['cinema'] },
   { para: '/regras', nome: 'Regras', icone: ic('M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 10V4M12 14v6M10 12H4M14 12h6M6 4h0M18 4h0M6 20h0M18 20h0') },
   // Painel + Episódios viraram uma aba só, no fim (pouco usadas)
-  { para: '/episodios', nome: 'Episódios', icone: ic('M4 5h16v14H4zM10 9l5 3-5 3z') },
+  { para: '/episodios', nome: 'Episódios', icone: ic('M4 5h16v14H4zM10 9l5 3-5 3z'), em: ZOMBOID },
 ]
 
 export function Marca() {
@@ -32,26 +36,45 @@ export function Marca() {
 }
 
 const ativo = (para: string, caminho: string) => (para === '/' ? caminho === '/' : caminho.startsWith(para))
+/** Módulos do espaço (sem `em` = todos). */
+export const modulosDo = (id: EspacoId) => MODULOS.filter((m) => !m.em || m.em.includes(id))
+/** O módulo da rota: o caminho mais específico (/sandbox/roteiros antes de /sandbox). */
+const daRota = (caminho: string) => MODULOS.filter((m) => ativo(m.para, caminho)).sort((a, b) => b.para.length - a.para.length)[0]
 
 export function Moldura({ children }: { children: ReactNode }) {
   const { membro, sair } = useAuth()
   const caminho = useLocation().pathname
   const ir = useNavigate()
   const pwa = usePWA()
-  const modulo = MODULOS.find((m) => ativo(m.para, caminho))?.nome ?? (caminho.startsWith('/instalar') ? 'Instalar' : '')
+  const rota = daRota(caminho)
+  const modulo = rota?.nome ?? (caminho.startsWith('/instalar') ? 'Instalar' : '')
+  const atual = useEspaco()
+  const visiveis = modulosDo(atual)
+  // chegou por link/busca num módulo de outro espaço: o espaço acompanha a tela (só quando a rota muda)
+  useEffect(() => {
+    const em = daRota(caminho)?.em
+    if (em && !em.includes(espacoAtual.current)) mudarEspaco(em[0])
+  }, [caminho])
+  const espacoAtual = useRef(atual)
+  espacoAtual.current = atual
+  const trocar = (id: EspacoId) => {
+    mudarEspaco(id)
+    // o módulo aberto não existe no espaço novo: volta ao início
+    if (rota?.em && !rota.em.includes(id)) ir('/')
+  }
   const largo = caminho.startsWith('/sandbox') && !caminho.startsWith('/sandbox/roteiros')   // editor ocupa tudo; Roteiros é página comum
 
   useEffect(() => { document.title = `${modulo ? `${modulo} · ` : ''}Central MZ` }, [modulo])
-  // Alt+1…6 troca de módulo, como abas de um programa
+  // Alt+1…9 troca de módulo, como abas de um programa
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (!e.altKey || e.ctrlKey || e.metaKey) return
-      const m = MODULOS[Number(e.key) - 1]
+      const m = modulosDo(atual)[Number(e.key) - 1]
       if (m) { e.preventDefault(); ir(m.para) }
     }
     addEventListener('keydown', tecla)
     return () => removeEventListener('keydown', tecla)
-  }, [ir])
+  }, [ir, atual])
 
   return (
     <div className="casca grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden lg:grid-cols-[56px_minmax(0,1fr)] lg:grid-rows-[2.25rem_minmax(0,1fr)_1.5rem]">
@@ -66,9 +89,9 @@ export function Moldura({ children }: { children: ReactNode }) {
           <span className="hud whitespace-nowrap text-sangue opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">Central</span>
         </Link>
         <ul className="flex flex-1 justify-around lg:mt-1 lg:flex-none lg:flex-col lg:justify-start">
-          {MODULOS.map((m, i) => (
+          {visiveis.map((m, i) => (
             <li key={m.para}>
-              <NavLink to={m.para} end={m.para === '/'} title={`${m.nome} · Alt+${i + 1}`} aria-label={m.nome}
+              <NavLink to={m.para} end={m.para === '/' || m.para === '/sandbox'} title={`${m.nome} · Alt+${i + 1}`} aria-label={m.nome}
                 onPointerEnter={() => { const n = moduloDaRota(m.para); if (n) carregarModulo(n) }}
                 className={({ isActive }) => `relative grid h-12 w-12 place-items-center rounded-md lg:mx-1 lg:my-0.5 lg:flex lg:w-auto lg:items-center lg:gap-3 lg:px-[14px] ${isActive ? 'text-osso before:absolute before:inset-y-2 before:left-[-4px] before:w-[3px] before:rounded before:bg-sangue max-lg:before:hidden' : 'text-apagado hover:bg-noite hover:text-osso'}`}>
                 <span className="shrink-0">{m.icone}</span>
@@ -99,12 +122,21 @@ export function Moldura({ children }: { children: ReactNode }) {
       {/* barra de título: no programa instalado divide espaço com os botões da janela (window-controls-overlay) */}
       <header className="titulo-janela row-start-1 flex h-9 select-none items-center gap-3 border-b border-borda bg-chao px-3 lg:col-start-2">
         <span className="hud text-sangue lg:hidden">central</span>
-        <span className="text-sm font-semibold">{modulo}</span>
+        <div role="group" aria-label="Espaço de trabalho" className="flex shrink-0 rounded-md border border-borda p-px">
+          {ESPACOS.map((e) => (
+            <button key={e.id} type="button" onClick={() => trocar(e.id)} aria-pressed={atual === e.id} title={`${e.jogo} · ${e.nome}: ${e.camera}`}
+              className={`flex h-6 items-center gap-1.5 rounded px-2 text-xs font-semibold ${atual === e.id ? 'bg-osso text-noite' : 'text-osso-2 hover:text-osso'}`}>
+              <span className="size-1.5 rounded-full" style={{ background: e.cor }} />
+              <span className="max-sm:sr-only">{e.curto}</span>
+            </button>
+          ))}
+        </div>
+        <span className="text-sm font-semibold max-md:hidden">{modulo}</span>
         <button type="button" onClick={() => dispatchEvent(new Event('mz:busca'))} title="Busca rápida (Ctrl+K)"
           className="mx-auto flex h-6 w-full max-w-sm items-center gap-2 rounded-md border border-borda bg-noite px-2 text-xs text-apagado hover:border-osso-2 hover:text-osso-2">
           {ic('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4')}<span>Buscar…</span><kbd className="ml-auto max-lg:hidden">Ctrl K</kbd>
         </button>
-        <span className="hud truncate text-apagado max-xl:hidden">Manual Zomboid · Central</span>
+        <span className="hud truncate max-xl:hidden" style={{ color: espaco(atual).cor }}>{espaco(atual).camera}</span>
         {membro && <button onClick={sair} className="text-xs text-osso-2 hover:text-osso lg:hidden">Sair</button>}
       </header>
 
@@ -119,7 +151,7 @@ export function Moldura({ children }: { children: ReactNode }) {
           <span className={`size-1.5 rounded-full ${pwa.online ? 'bg-[#5fd38a]' : 'bg-sangue'}`} />{pwa.online ? 'Conectado' : 'Sem rede — mostrando o que já estava aberto'}
         </span>
         {pwa.nova && <button onClick={pwa.atualizar} className="rounded bg-alerta px-1.5 font-bold text-noite">Versão nova · atualizar</button>}
-        <span className="ml-auto text-apagado">Ctrl+K busca · Alt+1…6 troca de módulo</span>
+        <span className="ml-auto text-apagado">Ctrl+K busca · Alt+1…{visiveis.length} troca de módulo</span>
         {membro && <span>@{membro.github}</span>}
       </footer>
     </div>

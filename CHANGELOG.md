@@ -3,6 +3,7 @@
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
 - 2026-12-22 · bruno (Claude) · EP60: cabeça e peixe na mão corrigidos no kit (o rosto era medido pelo topo da cabeça; peixe preso na palma pela base do rabo; sem tombo nem tranco de cabeça); portão saltos.mjs no mesmo eixo; planos repetidos T2/T3/T9; validar.py ignora .claude/worktrees (a trava de commit reprovava pelos renders de outras sessões)
+- 2026-12-22 · jose (Claude) · Central: HUB em `/` e espaços PZ · Dicas (câmera de cima) / PZ · Cinema (3D) / Minecraft (reservado); Regras com "vale para" (plataforma/escopo-regras.json: geral, zomboid, dicas, cinema, minecraft), sem mover nem reescrever os docs
 - 2026-12-22 · bruno (Claude) · Auditoria das marcas `*` das regras: 95 checagens já existiam no código (marca saiu); conferir_roteiro ganhou NOME DA FALA FORA DA FICHA (D6), MODAL ESTÁTICA (T8), FECHO SEM SUBIR (G6); resumo 160 regras: 120 com portão, 36 pendentes, 4 só revisor
 - 2026-12-21 · bruno (Claude) · Economia de tokens e automação: ferramentas/mapa.py (índice de código), ferramentas/hook_guarda.py + hooks em .claude/settings.json (fetch e notas no início; barra build.py direto, edição de fatos.json e commit com validar reprovado), revisores de câmera e personagem em sonnet
 - 2026-12-21 · bruno (Claude) · ElevenLabs só com SIM no chat antes de cada uso (conta paga); final em alta não exige a dublagem: `final.bat NN provisoria`
