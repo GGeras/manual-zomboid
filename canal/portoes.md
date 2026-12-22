@@ -47,7 +47,8 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | item duplicado, surgindo, sumindo ou errado na mão (≥ 9) | P5, P6, N1 | MOTOR + PORTÃO | `maos()`; `ITEM DUPLICADO`, `ITEM SURGIU/SUMIU`, `MÃO VAZIA NA AÇÃO`, `ITEM DA MÃO ERRADO`, `ITEM NO OSSO ERRADO`, `ITEM FORA DO TAMANHO`, `ITEM SUMIU NO CORTE`; `ITEM VIRADO NA MÃO` (Rp) |
 | clipe genérico ou na altura errada | P2 | MOTOR + PORTÃO | `faz(acao)`; `CLIPE FORA DA AÇÃO`, `KIT: alvo fora da altura do clipe` |
 | personagem e assunto escuros (≥ 8) | L9, L10, L11 | MOTOR + PORTÃO | `hora()`; `PERSONAGEM ESCURO DEMAIS`, `KIT: assunto sem fonte`; `PERSONAGEM MAIS ESCURO QUE O FUNDO` (AVISO → ERRO*); `ASSUNTO ESCURO` (Rc) |
-| sombra fixa ou fraca, lampião de dia, hora que volta | L2, L3, L4, L8 | MOTOR + PORTÃO | `hora()` + `setCam`; `SOMBRA FORA DA HORA`, `HORA VOLTOU`; `SOMBRA FRACA`, `LAMPIÃO DE DIA` (Rc) |
+| sombra fixa, lampião de dia, hora que volta | L2, L3, L4, L8 | MOTOR + PORTÃO | `hora()` + `setCam`; `SOMBRA FORA DA HORA`, `HORA VOLTOU`; `LAMPIÃO DE DIA` (Rc) |
+| disco sob o corpo; parado ao lado de zumbi | L4, V6, P30 | MOTOR + PORTÃO | `combate.js`; `SOMBRA REDONDA`, `KIT: PARADO AO LADO DE ZUMBI` |
 | hora e cor pulando entre tomadas, tinta vermelha (3 de 3 vídeos) | L3, L14, L18 | DECUPAGEM + PORTÃO | `HORA VOLTOU`; `JANELA DE HORA`, `COR FORA DA HORA` (Rc) |
 | luz e sombra fora do jogo (noite azul 3× mais clara, sombra pintada apagada; noite mais clara que a tarde no mesmo lugar, EP60) | V4, V5, V6, L5 | MOTOR + PORTÃO | `LUZ FORA DA TABELA` (ficha × tabela; ordem das horas no mesmo chão), `FONTE FORA DO JOGO`, `SOMBRA PINTADA APAGADA` (Rc) |
 | mundo pequeno perto do personagem (29%), bicho e item fora da razão | V3, V10 | MOTOR + PORTÃO | `ESCALA FORA DO JOGO`, `FORA DO TAMANHO` (Rp) |
@@ -64,10 +65,14 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | item citado sem imagem, objeto único em dois lugares (EP60) | D6, N4 | PORTÃO | `ITEM CITADO SEM IMAGEM` (quadro do meio; fala que aponta o item, no quadro da palavra), `OBJETO EM DOIS LUGARES` |
 | parado de frente sem ação, longe do assunto (3 de 3 vídeos) | P25, P1 | DECUPAGEM + PORTÃO | `PARADO SEM AÇÃO`, `NÃO OLHA O ASSUNTO` (Rp) |
 | o mesmo plano 4–6 vezes no vídeo | D3, G2 | DECUPAGEM + PORTÃO | `PLANO REPETIDO`, `CORTE SEM MUDANÇA` (Rn) |
-| roupa diferente por vídeo e dentro do vídeo | P20, N5 | MOTOR + PORTÃO | `ROUPA FORA DO PADRÃO`, `ROUPA TROCOU` (Rn) |
+| roupa fora do cenário, ou trocando no mesmo momento (EP60) | P20, N5 | MOTOR + PORTÃO | `guardaRoupa`/`roupa()`; `ROUPA FORA DO PADRÃO`, `ROUPA TROCOU`, `ROUPA TROCOU NO MESMO CENÁRIO` (personagem a ≤ 3 m da tomada anterior) |
+| punho torcido e braço deformado mostrando o item (EP60) | P29 | MOTOR + PORTÃO | kit `mostra` (gira o item); `PUNHO TORCIDO` (> 80°) |
+| água clara à noite (EP60) | L1, V4 | MOTOR + PORTÃO | água do mapa e do lago segue a luz da hora; `NOITE CLARA NO VÍDEO` |
+| som antigo de subir de nível (EP60) | S5 | MOTOR | `som()` troca `levelup` por `player_stinger_level_up` |
 | pausa no meio da fala (10) | S6 | MOTOR + PORTÃO | `voz_pausas.py`; `conferir_voz.py` |
 | voz antes do fim da abertura | S7 | PORTÃO | `VOZ ANTES DO FIM DA ABERTURA` |
 | duração fora de 60–75 s | D15 | PORTÃO | `DURAÇÃO FORA DE 60–75 s` |
+| explicação confusa para quem nunca jogou: fala rápida, buraco sem voz, palavra vaga (EP60) | D21, D22 | PORTÃO + REVISOR | `FRASE LONGA`, `PALAVRA VAGA`, `PAUSA LONGA`, `RITMO FORA DE 1,8–3,2`; ordem e emoção no revisor-roteiro |
 | chão liso, vazio preto, repetição (≥ 9) | A2, A3, A4, C6, V7 | MOTOR + PORTÃO | `espalha()`; `CHÃO LISO`, `VAZIO PRETO NO QUADRO`, `SPRITE REPETIDO`; `SPRITE VIZINHO IGUAL`, `GRAMA DO MOTOR` (Rc) |
 | bicho, planta ou personagem atravessando cerca, bicho ou pé | A6, A7 | MOTOR + PORTÃO | `poe()`, `semAtravessar`; `BICHO NA CERCA`, `PLANTA NO BICHO`; `PERSONAGEM NA CERCA`, `PLANTA NO PERSONAGEM`, `BICHO DENTRO DE BICHO` (Rc) |
 | objeto atravessando objeto, parede ou perna; objeto na água | O12, O13, P17 | MOTOR + PORTÃO | `poe()`; `PERSONAGEM ATRAVESSANDO MÓVEL`; `OBJETO DENTRO DE OBJETO`, `NA ÁGUA`, `PERSONAGEM ATRAVESSANDO OBJETO` (Rp) |
@@ -106,7 +111,7 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 - **Câmera alta × pequeno demais:** vale o número do portão (≥ 6% da altura), salvo `camera.excecao` (C3).
 - **Um lugar por assunto × um lugar por vídeo:** um lugar por vídeo (A1).
 - **Escala (Bruno 21/12):** o mundo de sprite cresce × 1,29 (V3); fim de `ESC_ANIMAL`, `ESC_MESA` e da curva de itens (V10).
-- **Sombra (Bruno 22/12):** só a sombra 3D do sol (L4, V6) + sombra pintada nunca apagada (L5); a mancha elíptica de 21/12 saiu. Interior, noite e chuva: sem sombra de sol.
+- **Sombra (Bruno 22/12):** só a 3D do sol; a mancha redonda do jogo saiu (L4, V6). A sombra pintada dos sprites continua (L5). Interior, noite e chuva: sem sombra de sol.
 - **Noite (Bruno 21/12):** noite azul clara do motor × noite do jogo → a do jogo, cinza neutro, ≈ 15% (V4); quem clareia o assunto é a fonte do jogo a ≤ 3 m (L9, V5). `LUZ ESCURA DEMAIS` à noite passa a medir pela tabela (L11).
 - **Câmera que gira × câmera do jogo:** nas dicas o azimute é fixo (V1); eixo de 180° só vale no vídeo 3D (G1); corte no mesmo lugar muda tamanho ou centro (G2).
 - **Zoom:** o limite 3,5 da antiga C4 sai; vale o zoom máximo do jogo, h ≥ 6,2 (V2); C4 passa a medir o texel (≤ 2 px).

@@ -39,7 +39,7 @@ Vídeos futuros reutilizam os validados, gastando menos token.
 
 ## Cuidados
 - Vídeos publicados não são reeditados.
-- Fidelidade ao jogo (pasta `media`) e personagem sempre com a mesma roupa.
+- Fidelidade ao jogo (pasta `media`) e personagem sempre o mesmo, com roupa por cenário (P20).
 - O repo pode estar público (decisão pendente) e contém assets do jogo: prévias só atrás de login.
 - Upload LFS: arquivo pesado entra pelo PC.
 

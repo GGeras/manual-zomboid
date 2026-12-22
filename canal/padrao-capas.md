@@ -6,9 +6,9 @@ Vale para YouTube Shorts, Reels e TikTok: 1080x1920 (9:16), JPG. **Substitui o p
 - Capa **criada para cada vídeo** (arte própria), não um quadro do vídeo.
 - No máximo **2 linhas** de título: linha 1 bege, linha 2 na cor do grupo. Gancho/curiosidade tirado de fala ou fato **validado** do vídeo (`info-validada/`).
 - **Número do EP** grande e fácil de ver (canto inferior direito).
-- **Personagem atualizado** (modelo do jogo, roupa de sempre: `PZ.SOBREVIVENTE`) + um elemento do tema.
+- **Personagem atualizado** (modelo do jogo, rosto e cabelo de `PZ.SOBREVIVENTE`, roupa de um cenário do vídeo) + um elemento do tema.
 - **Elementos soltos/abstratos** de alto gancho: ícones originais do jogo em pixel ampliado, moodles com fundo, "?", mira, raio, olho riscado, números/chips, quadradinhos.
-- **Nada pode sobrepor nada.** Pose sem bug: arma/taco na mão certa, virado para o lado certo, sem mão flutuando.
+- **Nada pode sobrepor nada.** Pose sem bug: arma/taco na mão certa, virado para o lado certo, sem mão flutuando. Punho como no clipe (P29): quem gira é o item, nunca a mão; braço só dobra o cotovelo; item (vara, ferramenta) nunca sobre o rosto.
 - **Rapidez:** gerar só o grupo pedido (`ONLY=<GRUPO>`, ~25 s) e mandar logo. Sem `ONLY` refaz todas (~3–5 min).
 - Tudo que importa fica no centro (1080x1350): o Instagram corta no feed.
 

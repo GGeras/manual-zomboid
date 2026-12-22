@@ -52,6 +52,18 @@ Um tema central por vídeo; os 3 degraus são partes do mesmo sistema. A dica qu
    - O exemplo mostra só o que está em `info-validada/`: sem número, cor ou símbolo que sugira mecânica que o jogo não tem.
 6. **Teste:** ler como quem nunca jogou. Se alguém perguntaria "o que é isso?" ou "por que agora?", falta explicação ou ponte.
 
+## 6b. Para quem nunca jogou (Bruno, 22/12; EP ≥ 62)
+O vídeo é entendido por quem nunca abriu o jogo. Quem já joga ganha o detalhe; não paga com pressa nem subentendido.
+
+1. **Ordem: começo, meio e fim**, no vídeo e em cada degrau: **situação** (o que você está fazendo) → **o que acontece** e **por quê** → **o que fazer**. Nunca a consequência antes da situação, nem a solução antes do problema (o gancho é a única exceção).
+2. **Específico, sempre com os três:** o que é, onde se faz e quanto. Não "ponha bônus em Pesca": "na criação do personagem, escolha a profissão Guia de Pesca ou o traço Pescador". Não "perto da margem": "a até sete quadrados da margem". Se o jogo não dá a resposta validada, pesquisar (`CLAUDE.md` 3) ou cortar a frase.
+3. **Sem palavra vaga:** "coisa", "outra coisa", "negócio", "já era", "a conta", "cobra". Dizer o nome.
+4. **Frase curta:** até 16 palavras, uma ideia. Duas ideias = duas frases.
+5. **Ritmo calmo:** até 3,2 palavras por segundo. Para caber, **corta uma dica**, nunca a explicação.
+6. **Sem buraco:** pausa de no máximo 1,2 s (entre degraus) e 0,8 s (dentro). Sobrou tempo = falta explicação, não silêncio.
+7. **Emoção segue a lógica** (ElevenLabs): uma marca por parágrafo, na ordem gancho `[curioso]` → explicação `[calmo]` → problema ou virada `[sério]` → solução `[confiante]` → fecho `[animado]`. A frase que a marca acompanha tem de pedir aquela emoção: pergunta para curiosidade, perda para seriedade, imperativo para confiança.
+8. **Teste do novato** (antes da voz): só ouvindo, sem a tela, ele responde: o que é? onde faço? o que muda? o que faço agora?
+
 ## 7. Aprovação (Portão 0)
 1. Roteiro inteiro com todas as fichas (§8).
 2. **`revisor-roteiro`** confere didática, gancho pago, fala que cabe e números (`.claude/agents/revisor-roteiro.md`). Achado = ajuste antes de mandar.
@@ -69,7 +81,7 @@ Uma ficha `### T<n> · <degrau> · <nome curto>` por fala, na ordem (`T0` = 1ª 
 | fala | texto da narração |
 | lugar | ID do cenário e o ponto; por que combina |
 | luz | hora do jogo e estação, sol, sombra e fontes acesas (noite: qual fonte do jogo a ≤ 3 m do assunto) |
-| roupa | fixa (`PZ.SOBREVIVENTE`); a atividade pelo item na mão (Bruno 20/12) |
+| roupa | por cenário (P20): casaco, camisa, calça, bota e chapéu do jogo para o lugar e a hora; mesmo momento = mesma roupa. A atividade continua pelo item na mão |
 | mão | item de cada mão no início e o que pega ou larga (malha de mão do jogo) |
 | animação | ação do jogo (chave de `acao-clipe.json`) e o que ela representa, ou `sem ação: motivo` |
 | animais | ID, posição, direção, se aparece inteiro; qual é o bicho da ação |
@@ -125,6 +137,8 @@ Episódio até o 60 não tem `exemplo` nem `termos`: os portões deles só rodam
 `lados`, `muda`, `conta` e `lista`: uma por bloco, sozinha no corpo; `lab` até 13 letras e `val` até 10 (mais que isso quebra a linha; acima da faixa sai aviso `TELA` no console). `at` sempre `na(i, 'palavra')`, a mesma palavra da parte.
 
 **IDs:** entre crases, como no catálogo (`animal.cow`, `animacao.s_hammer`). Fora do catálogo e achado no jogo: `jogo:<nome>`. Falta no jogo: `perguntar: <o que falta>` (a tomada não é montada). Catálogo conferido no dia (`catalogo_aviso.py --aprovados <categoria>`); item não aprovado leva `*` e vai para "Precisa do ok do Jose".
+
+Fichas escritas antes de 22/12 com "jaqueta verde, camiseta clara…" na linha `roupa` valem como "por cenário" (P20): quem monta escolhe o conjunto no `guardaRoupa`.
 
 ## 9. Modelo para copiar (`roteiros/epNN-tema.md`)
 ````markdown

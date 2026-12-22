@@ -33,7 +33,7 @@ Os fatos (`pipeline/fatos.json`) são GERADOS a partir de `info-validada/` — n
 Regra do Jose: referência sempre da pasta `media` do jogo (`C:\Program Files (x86)\Steam\steamapps\common\ProjectZomboid\media`), quanto mais fiel melhor.
 Ligar no cfg do episódio: `window.EP = { pz: true, itens: ['Item_Hammer', ...], ... }`. Sem `pz: true` o engine usa o boneco antigo (vídeos 02–10).
 - **Personagens (`pz.js`)**: corpo, cabelo, roupas e mochilas são as malhas e texturas do jogo (`models_X/Skinned`, `textures/Body`, `textures/Clothes`). O esqueleto do jogo (Bip01) copia a cada frame o esqueleto guia do engine, então `pose()`, `strike/shoveAt/stompAt`, `dead`, `sit`, `slump` funcionam igual.
-  - `S` = `PZ.SOBREVIVENTE`: MESMA roupa dos vídeos anteriores (jaqueta verde, camiseta clara, jeans azul, bota e mochila marrons, cabelo castanho, taco). Não mudar.
+  - `S` = `PZ.SOBREVIVENTE`: rosto, cabelo e roupa base. Nos vídeos de dicas a roupa muda por cenário (`guardaRoupa`/`roupa()` de `tomada.js`, `canal/regras-de-cena.md` P20); sem mochila.
   - `Z[0..15]` = `PZ.zumbiPZ(i)`: 16 modelos base intercalados (`PZ.ZUMBIS`): homens e mulheres; camiseta, regata, camisa, xadrez, vestido, saia, moletom, jaqueta; careca, curto, longo, rabo, coque; com e sem mochila; faca cravada (`knife: 'costas' | 'peito'`).
   - Novo modelo: `humanPZ({ sex, skin, layers: [['clothingjeanstint', '#cor'], ['tshirt_white', '#cor'], 'brownshoes'], masks: ['leftarm','rightarm'] (com jaqueta/moletom), hair, hairColor, wear: [['M_jacket','jacket_white','#cor']], pack: ['M_schoolbag','schoolbag_black'], blood })`.
   - O personagem do jogo é mais fino que o boneco antigo: em cena de ação usar câmera mais perto (`c.cam(..., h <= 5.6)`).
@@ -79,3 +79,6 @@ zip -q -9 -r projeto-manual-zomboid-v3-codigo.zip README.md engine.js pz.js pzte
 zip -q -9 -r projeto-manual-zomboid-v4-jogo.zip assets/pz assets/items     # só quando mudar modelos/ícones
 ```
 Áudios novos (`audio/nN.mp3`, `audio/nsN.json`) também entram no zip quando forem de episódio novo.
+
+## Combate (`combate.js`, 22/12)
+`horda(ids)`, `luta({ zumbis, p0, frente, golpes })` e `fundo(zumbis, ta, rotas)`; uso no cabeçalho do arquivo. Tudo depende só do quadro, e a luta continua entre tomadas. Arma na mão: `maos()` do kit.

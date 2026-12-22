@@ -2293,8 +2293,8 @@
   },
   "combate-empurrao": {
    "texto": "Empurrão (espaço) afasta e pode derrubar; pisar em zumbi caído não gasta a arma",
-   "build": "B42",
-   "fonte": "projectzomboid.wiki combat-basics",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/shared/keyBinding.lua (MELEE = KEY_SPACE, tecla padrão) + projectzomboid.wiki combat-basics",
    "eps": [
     "08"
    ]
@@ -3595,6 +3595,12 @@
    "texto": "Dá para treinar até Esforço Intenso; em Esforço Excessivo o treino para ou nem começa. Também não começa com Sobrecarga Elevada ou pior, com Agonia, sentado ou no carro. Duração de 10 a 60 min, de 10 em 10",
    "build": "B42.22",
    "fonte": "arquivos do jogo B42.22 (Steam 26486631): media/lua/client/ISUI/ISFitnessUI.lua (enduranceLevelThreshold = 2; HEAVY_LOAD > 2; PAIN > 3; duração 10–60); nomes: referencias/dados-do-jogo/moodles.md",
+   "eps": []
+  },
+  "exe-onde-treinar": {
+   "texto": "O treino começa na aba Saúde: o botão Exercitar-se abre a janela de exercícios",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo B42.22: media/lua/client/XpSystem/ISUI/ISHealthPanel.lua (botão ContextMenu_Fitness → ISFitnessUI)",
    "eps": []
   },
   "exe-proteina-forca": {
@@ -6730,6 +6736,12 @@
    "texto": "Velocidade de XP pelo bônus inicial (profissão + traços, fixado na criação): sem bônus ×0,25; bônus 1 ×1; 2 ×1,33; 3 ou mais ×1,66. A tela mostra +75%, +100% e +125%, mas a conta real é essa. Corrida sem bônus fica em ×1 (bônus 1 nela dá ×1,25); Força e Aptidão Física ficam sempre em ×1",
    "build": "B42.22",
    "fonte": "projectzomboid.jar B42.22 (Steam 26486631): IsoGameCharacter$XP.AddXP (0.25, 1.25, 1.0, 1.33, 1.66), isSkillExcludedFromSpeedReduction (Sprinting, Fitness, Strength) e isSkillExcludedFromSpeedIncrease (Fitness, Strength); IsoGameCharacter.applyTraits (bônus = mín(3, nível inicial)) + media/lua/client/XpSystem/ISUI/ISSkillProgressBar.lua (updateTooltip: 75%, 100%, 125%)",
+   "eps": []
+  },
+  "xp-bonus-pesca-fontes": {
+   "texto": "Bônus de Pesca na criação do personagem: profissão Guia de Pesca (Pesca +3), traço Pescador (Pesca +1) e traço Ex-Escoteiro (Pesca +1)",
+   "build": "B42.22",
+   "fonte": "arquivos do jogo (Steam 26486631): characters/character_professions.txt e character_traits.txt + nomes PTBR UI.json (`referencias/dados-do-jogo/profissoes.md`, `tracos.md`)",
    "eps": []
   },
   "xp-corpo-a-corpo": {

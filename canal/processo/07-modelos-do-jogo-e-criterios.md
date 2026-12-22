@@ -7,7 +7,7 @@
 - A referência vem **sempre da pasta `media` do jogo** (`...\steamapps\common\ProjectZomboid\media`). O Jose joga a **B42**.
 - Antes de desenhar qualquer objeto novo (item, móvel, construção, veículo, roupa), procurar o original lá e usar o arquivo do jogo.
 - Desenhar à mão só o que o jogo não tem como arquivo solto, copiando a aparência de um print do jogo.
-- **O personagem principal mantém a mesma roupa e cores:** jaqueta verde, camiseta clara, jeans azul, bota e mochila marrons, cabelo castanho curto, taco.
+- **O personagem principal mantém rosto e cabelo; a roupa é por cenário** (`regras-de-cena.md` P20), sem mochila.
 
 ## O que já é original do jogo (`pz.js` + `assets/pz` + `assets/items`)
 Ligar no cfg do episódio: `window.EP = { pz: true, itens: ['Item_Hammer', ...], ... }`.

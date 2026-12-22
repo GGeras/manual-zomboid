@@ -548,6 +548,21 @@ def _na_cena(t):   # nomes do que está à vista na tomada, pela ficha
         if isinstance(a, dict): out |= {(a.get('pega') or {}).get('item'), str(a.get('alvo') or '').split('@')[0]}
     return {str(x) for x in out if x}
 
+# 22/12 (Bruno): explicação para quem nunca jogou (canal/roteiro.md §6b; regras-de-cena D21)
+EP_CLARA = 62
+def eh_clara(nn): return int(re.sub(r'\D', '', str(nn)) or 0) >= EP_CLARA
+VAGAS = re.compile(r'\b(coisas?|neg[oó]cio|já era|a conta|cobra(?:m)?)\b', re.I)
+
+def clareza(TXT):
+    out = []
+    for i, f in enumerate(TXT):
+        f = f or ''
+        for m in VAGAS.finditer(f): out.append((i, f'PALAVRA VAGA: "{m.group(0)}" (dizer o nome: o que é, onde, quanto)'))
+        for fr in re.split(r'(?<=[.?!])\s+', f):
+            n = len(re.findall(r'[\wÀ-ÿ]+', fr))
+            if n > 16: out.append((i, f'FRASE LONGA: {n} palavras (máx 16; duas ideias = duas frases): "{fr}"'))
+    return out
+
 def didatica(TD, TXT):
     """Portões da ficha (D17–D20, T19), sem cfg: [(tomada ou None, mensagem)]. TD = tomadas (tomadas.json ou ficha), TXT = falas."""
     out, N = [], min(len(TD), len(TXT)); E = lambda i, m: out.append((i, m))
@@ -726,7 +741,14 @@ def main(nn):
             if sobra > 2.5: A(i, f'TOMADA PARADA NO FIM: {sobra:.1f} s sem fala depois de "{ult}" (tomada de {dur:.1f} s)')
         pps = pal / max(.5, dur)   # texto ÷ duração da tomada (com a pausa depois da fala)
         # 21/12 (3ª revisão do EP60: T0 1,7 e T2 1,6 passaram como aviso e a sobra faltou nas pausas da virada): fora de 1,8–3,6 = ERRO (S8)
-        if not 1.8 <= pps <= 3.6: E(i, f'RITMO FORA DE 1,8–3,6: {pps:.1f} palavras/s ({pal} palavras em {dur:.1f} s de tomada; {"lento, tomada longa para a fala: encurtar a espera e dar a sobra às pausas que faltam" if pps < 1.8 else "rápido demais: tomada mais longa ou fala mais curta"})')
+        teto = 3.2 if eh_clara(nn) else 3.6
+        if not 1.8 <= pps <= teto: E(i, f'RITMO FORA DE 1,8–{str(teto).replace(".", ",")}: {pps:.1f} palavras/s ({pal} palavras em {dur:.1f} s de tomada; {"lento, tomada longa para a fala: encurtar a espera e dar a sobra às pausas que faltam" if pps < 1.8 else "rápido demais: tomada mais longa ou fala mais curta"})')
+
+    # e1: explicação clara (EP ≥ 62): sem pausa longa, palavra vaga ou frase longa
+    if eh_clara(nn):
+        for i, p in enumerate(man.get('pausas', [])[:-1]):
+            if p > 1.2: E(i, f'PAUSA LONGA: {fmt(p)} s depois da fala (máx 1,2 s entre degraus, 0,8 s dentro; sobrou tempo = falta explicação)')
+        for i, msg in clareza(TXT[:N]): E(i, msg)
 
     # e2: duração da voz 60–75 s (Bruno, 20/12; canal/regras-de-cena.md (c)) e fala longa (> 24 palavras)
     dv, fonte = duracao_audio(vo) if os.path.exists(vo) else None, 'mp3'
