@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · Portões pendentes implementados: carga.mjs (ÍCONE NO LUGAR DA MALHA, OBJETO TOMBADO, VÃO SEM JANELA, JANELA TAPADA, MÓVEL REPETIDO NO CÔMODO, EMENDA RETA, MARGEM RETA, CERCA ABERTA; parciais DESENHO DO ESTADO ERRADO e BARRICADA FORA DO VÃO) e tela.mjs (ORDEM DA TELA, SETA FORA DO ALVO pela ponta, SELO TAPADO, MODAL CURTA, TÍTULO SEM COR, TÍTULO LONGO, FICHA FORA DA FALA)
 - 2026-12-22 · bruno (Claude) · Auditoria das marcas `*` das regras: 95 checagens já existiam no código (marca saiu); conferir_roteiro ganhou NOME DA FALA FORA DA FICHA (D6), MODAL ESTÁTICA (T8), FECHO SEM SUBIR (G6); resumo 160 regras: 120 com portão, 36 pendentes, 4 só revisor
 - 2026-12-21 · bruno (Claude) · Economia de tokens e automação: ferramentas/mapa.py (índice de código), ferramentas/hook_guarda.py + hooks em .claude/settings.json (fetch e notas no início; barra build.py direto, edição de fatos.json e commit com validar reprovado), revisores de câmera e personagem em sonnet
 - 2026-12-21 · bruno (Claude) · ElevenLabs só com SIM no chat antes de cada uso (conta paga); final em alta não exige a dublagem: `final.bat NN provisoria`
