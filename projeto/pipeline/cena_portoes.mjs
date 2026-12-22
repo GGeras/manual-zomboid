@@ -756,6 +756,10 @@ OBJ.forEach((L, key) => { if (L.length < 2) return; const k = +key.split('|')[0]
     const meio = DL.find(d => d.k > A.k && d.k < B.k && d.pos && d.mao.some(m => tp(m) === t) && Math.hypot(d.pos[0] - A.x, d.pos[1] - A.z) > 5);
     if (!meio || ja.has(A.u + t)) continue; let solto = false; for (let k = meio.k; k <= B.k; k++) { const pk = DL.find(d => d.k === k && d.pos); if (larga(k, t) && pk && Math.hypot(pk.pos[0] - A.x, pk.pos[1] - A.z) <= 5) solto = true; } if (solto) continue; ja.add(A.u + t);
     ACH.push({ t: B.t, k: B.k, m: `OBJETO EM DOIS LUGARES: ${A.n} no chão em (${A.x}, ${A.z}) na T${A.k} e de novo na T${B.k}, e o mesmo ${t} na mão na T${meio.k} a ${Math.round(Math.hypot(meio.pos[0] - A.x, meio.pos[1] - A.z))} m dali (sem "larga" dele ali entre elas): tirar do chão depois que ele pega, ou outro item` }); } }); }
+// N5 (Bruno, 22/12): no mesmo cenário a roupa não muda (personagem a ≤ 3 m de onde estava na tomada anterior)
+{ const L = [...ROUPA].sort((a, b) => a[0] - b[0]), P = k => { const v = DL.filter(d => d.k === k && d.pos); return v.length ? [0, 1].map(j => v.reduce((t, d) => t + d.pos[j], 0) / v.length) : null; };
+  for (let i = 1; i < L.length; i++) { const a = P(L[i - 1][0]), b = P(L[i][0]); if (a && b && L[i][1].n !== L[i - 1][1].n && Math.hypot(a[0] - b[0], a[1] - b[1]) <= 3)
+    ACH.push({ t: L[i][1].t, k: L[i][0], m: `ROUPA TROCOU NO MESMO CENÁRIO: T${L[i - 1][0]} '${L[i - 1][1].n}' → T${L[i][0]} '${L[i][1].n}' no mesmo lugar (mesmo momento = mesma roupa)` }); } }
 // N5: roupa igual em todas as tomadas
 { const L = [...ROUPA].sort((a, b) => a[0] - b[0]); for (let i = 1; i < L.length; i++) if (L[i][1].r !== L[i - 1][1].r && L[i][1].n === L[i - 1][1].n) ACH.push({ t: L[i][1].t, k: L[i][0], m: `ROUPA TROCOU: T${L[i - 1][0]} [${L[i - 1][1].r}] → T${L[i][0]} [${L[i][1].r}] (troca só decupada)` }); }
 if (!VIS.tom) INFO.push('INFO: sem window.__tomada (episódio sem o kit projeto/tomada.js): ALVO CORTADO, ASSUNTO TAPADO do bicho e do alvo, ASSUNTO PEQUENO do bicho pulados; BICHO DE FUNDO sem o bicho da ação (fora o que está a ≤ 3 m)');

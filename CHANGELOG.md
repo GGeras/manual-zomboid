@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · EP60: roupa por cenário (píer, margem, acampamento, píer à noite); no mesmo momento não troca (portão `ROUPA TROCOU NO MESMO CENÁRIO`; P20, N5 e CLAUDE.md 3).
 - 2026-12-22 · bruno (Claude) · EP60: roupa diferente em cada um dos 11 takes (camisas xadrez, camiseta, moletom, colete, couro, camuflada, 5 chapéus, calças e calçados); regra P20 e CLAUDE.md 3: a roupa varia a cada take.
 - 2026-12-22 · bruno (Claude) · Regras: P27 punho natural (portão `PUNHO TORCIDO`) e roupa por cena (P20, N5 e CLAUDE.md 3).
 - 2026-12-22 · bruno (Claude) · EP60: subir de nível com o som real do jogo (`player_stinger_level_up`); peixe mostrado deitado na palma, braço natural (o punho não torce; portão `ITEM VIRADO NA MÃO` isenta o peixe mostrado); roupa por cena (`guardaRoupa`/`roupa` no kit: chapéu de pescador, casaco caramelo + gorro no acampamento, acolchoada no píer à noite).
