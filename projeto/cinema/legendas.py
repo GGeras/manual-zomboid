@@ -381,7 +381,7 @@ def main():
           f"[1:v]fps={fps},scale={W}:{H},format=rgba[lo];[v0][lo]overlay=eof_action=pass:enable='gte(t,{D + .25})',format=yuv420p[v];"
           f"[0:a]apad=whole_dur={D + CAUDA}[a0];"
           f"[2:a]atrim=2.5:{2.5 + CAUDA + .5},asetpts=PTS-STARTPTS,volume=-15dB,afade=t=in:d=0.8,afade=t=out:st={CAUDA - 1.3:.2f}:d=1.2,adelay={int((D + .1) * 1000)}|{int((D + .1) * 1000)}[tr];"
-          f"[a0][tr]amix=inputs=2:normalize=0:duration=first[a]")
+          f"[a0][tr]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.77:level=disabled[a]")
     enc = ['-c:v', 'libx264', '-preset', 'slow', '-b:v', '16M', '-maxrate', '20M', '-bufsize', '32M', '-tune', 'grain', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', saida]
     if not logo:
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', entrada, '-vf', f"{CLAREAR if '--clarear' in sys.argv else ''}subtitles={ass}:fontsdir={fd},format=yuv420p"] + enc, check=True)

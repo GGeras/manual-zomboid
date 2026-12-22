@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Curta — O começo</title>
+<meta name="viewport" content="width=1080, height=1920">
+<link rel="stylesheet" href="./runtime/fonts.css"><link rel="stylesheet" href="./ep.css">
+<style>/* acabamento único (doc 16): leve desfoque na imagem 3D; sem filtro de cor */
+#gl{filter:blur(.5px)}</style></head>
+<body><div id="main"><canvas id="gl" width="1080" height="1920"></canvas><div id="shade"></div>
+<div id="vinheta" style="position:absolute;inset:0;pointer-events:none;z-index:8;background:radial-gradient(75% 55% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)"></div>
+<canvas id="grao" width="360" height="640" style="position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;z-index:9;opacity:.07;mix-blend-mode:overlay"></canvas>
+<div id="preto" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40"></div>
+<div id="fecho" style="position:absolute;inset:0;opacity:0;pointer-events:none;z-index:41;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:44px;padding:0 90px 160px;text-align:center;font-family:'Segoe UI Black','Segoe UI',sans-serif;font-weight:900;text-transform:uppercase">
+<div style="color:#fff;font-size:104px;line-height:1.08">Você ficaria<br>em <span style="color:#e01414">casa?</span></div>
+<div style="color:#c9ccd4;font-size:46px;line-height:1.3">Manda pra quem<br>ficaria com você</div></div>
+</div>
+<script src="./runtime/vendor/gsap.min.js"></script><script src="./runtime/motion.js"></script>
+<script src="./cinema/plano.js"></script><script src="./epocomeco.cfg.js"></script><script src="./ep-core.js"></script>
+<script type="module" src="./epocomeco.js"></script></body></html>

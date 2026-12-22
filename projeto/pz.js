@@ -149,6 +149,8 @@ export function humanPZ(o, scene) {
   if (o.beard) skinned('beard', `${sex}_beard_${o.beard}`, tex('f_hair_white', o.beardColor || o.hairColor || '#4a2e1a', undefined, hd));
   (o.wear || []).forEach(([mn, tn, tint, gain], i) => skinned('wear' + i, mn, tex(tn, tint, gain, hd)));
   // chapéu/boné do jogo (malha estática presa em Bip01_Head, m_AttachBone do clothingItem), 13/12: o.hat = [malha, textura, cor]
+  // óculos do jogo (malha estática M_Glasses_*, presa em Bip01_Head): o.glasses = [malha, textura, cor]
+  if (o.glasses) { const [gm, gt, gc] = o.glasses, me = new THREE.Mesh(geom(gm), material(tex(gt, gc), { alphaTest: .3 })); if (MODELS.mesh[gm].frame) me.applyMatrix4(M4(MODELS.mesh[gm].frame)); me.castShadow = true; bones.Bip01_Head.add(me); meshes.glasses = me; }
   if (o.hat) { const [hm, ht, hc] = o.hat, me = new THREE.Mesh(geom(hm), material(tex(ht, hc, undefined, hd), { alphaTest: .3 })); if (MODELS.mesh[hm].frame) me.applyMatrix4(M4(MODELS.mesh[hm].frame)); me.castShadow = true; bones.Bip01_Head.add(me); meshes.hat = me; }
   let pack = null; if (o.pack) pack = skinned('pack', o.pack[0], tex(o.pack[1], o.pack[2], o.pack[3], hd));
 
@@ -356,6 +358,11 @@ export const ROUPAS = { pijama: { layers: [['clothingjeanstint', '#7088ab', 2.2]
 // Cada um é uma ficha do humanPZ com peças ORIGINAIS do jogo (regra 14). Catálogo: personagem.<chave>; vídeo: window.EP.visual = '<chave>' no cfg.js
 // (o S do engine vira esse personagem) ou PZ.humanPZ(PZ.PERSONAGENS.<chave>, scene); Sandbox: item personagem.<chave> (cena.js).
 export const PERSONAGENS = {
+  // curta "O começo" (Bruno, 13/12): dois amigos em casa, de noite. Moletom do jogo (M_hoodie), tênis preto, óculos de grau de armação quadrada (M_Glasses_Normal)
+  bruno: { nome: 'Bruno', sex: 'M', skin: 'malebody04', layers: ['blackshoes'], masks: ['chest', 'waist', 'crotch', 'leftarm', 'rightarm', 'leftleg', 'rightleg'], hair: 'short', hairColor: '#1d1511', beard: 'moustache',
+    glasses: ['g_normal', 'glasses_horn', '#17171a'], wear: [['M_trousers', 'trousersmesh_denim', '#232327', 1.2], ['M_hoodie', 'hoodieup_white', '#2c4f93']], pack: null, bat: false, blood: 0, seed: 11, hd: true },
+  geras: { nome: 'Geras', sex: 'M', skin: 'malebody02', layers: ['blackshoes'], masks: ['chest', 'waist', 'crotch', 'leftarm', 'rightarm', 'leftleg', 'rightleg'], hair: 'shortcurly', hairColor: '#17110d', beard: 'moustache',
+    glasses: ['g_normal', 'glasses_horn', '#17171a'], wear: [['M_trousers', 'trousersmesh_denim', '#9a9da3', 2.2], ['M_hoodie', 'hoodieup_white', '#a32622']], pack: null, bat: false, blood: 0, seed: 13, hd: true },
   // ferro-velho (Bruno, 13/12): mecânico de ferro-velho, mais velho e grisalho — macacão cinza do jogo (Boilersuit, textura Boilersuit_Grey) sujo de graxa,
   // boné virado para trás (Hat_BaseballCapTINT_Reverse) vermelho desbotado, luvas de couro marrons (Gloves_LeatherGlovesBrown), coturno; sem mochila
   mecanico: { nome: 'Mecânico do ferro-velho', sex: 'M', skin: 'malebody04', layers: ['armyboots', 'leathergloves_brown'], masks: ['chest', 'waist', 'crotch', 'leftarm', 'rightarm', 'leftleg', 'rightleg'],

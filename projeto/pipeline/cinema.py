@@ -95,7 +95,7 @@ def main():
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-', '-i', src,
                             '-filter_complex', f'[0:v]{grade(look)}[v]', '-map', '[v]', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-b:v', '16M', '-maxrate', '20M', '-bufsize', '32M', '-tune', 'grain',
-                            '-c:a', 'aac', '-b:a', '256k', '-shortest', out], stdin=subprocess.PIPE)
+                            '-c:a', 'copy', '-shortest', out], stdin=subprocess.PIPE)
     i, g, n = 0, [], 0
     while True:
         b = dec.stdout.read(N)

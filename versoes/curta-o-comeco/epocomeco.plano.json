@@ -1,0 +1,776 @@
+{
+ "id": "ocomeco",
+ "titulo": "O começo",
+ "roteiro": "roteiros/curta-o-comeco.md",
+ "fps": 24,
+ "look": "noite",
+ "fim": 75.6,
+ "saida": "ocomeco",
+ "html": "epocomeco.html",
+ "trilha": "epocomeco.sfx.py",
+ "audio": "out/ocomeco-sfx.wav",
+ "logo_fim": false,
+ "vozes": {
+  "tv": {
+   "estilo": "firme",
+   "arquivo": "out/ocomeco-voz/{id}.wav"
+  },
+  "bruno": {
+   "estilo": "firme",
+   "arquivo": "out/ocomeco-voz/{id}.wav"
+  },
+  "geras": {
+   "estilo": "firme",
+   "arquivo": "out/ocomeco-voz/{id}.wav"
+  }
+ },
+ "planos": [
+  {
+   "t": -0.2,
+   "camera": "livre",
+   "de": [
+    [
+     6.95,
+     1.05,
+     14.85
+    ],
+    [
+     7.1,
+     1.03,
+     14.95
+    ]
+   ],
+   "lente": 36,
+   "nota": "1 close baixo, rosto deitado no ponto áureo; braço do sofá e mesa de centro em primeiro plano",
+   "foco": "bruno",
+   "comp": [
+    0.6,
+    0.42
+   ],
+   "para": [
+    7.9,
+    0.65,
+    16.0
+   ]
+  },
+  {
+   "t": 6.4,
+   "camera": "livre",
+   "de": [
+    [
+     9.0,
+     1.0,
+     16.4
+    ],
+    [
+     8.8,
+     1.0,
+     16.35
+    ]
+   ],
+   "lente": 38,
+   "nota": "2 lateral baixo: ele senta; linha do encosto do sofá leva ao rosto (espaço à frente dele)",
+   "foco": "bruno",
+   "comp": [
+    [
+     0.62,
+     0.55
+    ],
+    [
+     0.62,
+     0.38
+    ]
+   ],
+   "para": [
+    7.1,
+    1.0,
+    16.0
+   ]
+  },
+  {
+   "t": 9.6,
+   "camera": "livre",
+   "de": [
+    [
+     5.5,
+     1.05,
+     14.3
+    ],
+    [
+     5.7,
+     1.0,
+     14.1
+    ]
+   ],
+   "lente": [
+    42,
+    36
+   ],
+   "nota": "3 TV em 3/4, baixo e de lado, aproximando devagar: o telejornal no vidro, o volume do aparelho e a mesa em primeiro plano",
+   "foco": "tv",
+   "comp": [
+    0.58,
+    0.45
+   ],
+   "para": [
+    [
+     6.95,
+     0.95,
+     13.15
+    ],
+    [
+     6.95,
+     0.95,
+     13.15
+    ]
+   ]
+  },
+  {
+   "t": 15.0,
+   "camera": "livre",
+   "de": [
+    [
+     7.6,
+     1.12,
+     12.85
+    ],
+    [
+     7.5,
+     1.1,
+     13.15
+    ]
+   ],
+   "lente": [
+    40,
+    30
+   ],
+   "nota": "4 por trás da TV: a TV em primeiro plano (escura, à esquerda), aproxima no rosto frio; PENSAMENTO: bordas desfocam, cor some, câmera quase parada",
+   "foco": "bruno",
+   "comp": [
+    0.6,
+    0.38
+   ],
+   "para": [
+    7.0,
+    1.08,
+    16.0
+   ]
+  },
+  {
+   "t": 22.8,
+   "camera": "livre",
+   "de": [
+    [
+     8.6,
+     1.0,
+     14.1
+    ],
+    [
+     8.45,
+     1.0,
+     14.25
+    ]
+   ],
+   "lente": [
+    50,
+    44
+   ],
+   "nota": "5 mais aberto, do lado da TV: Bruno no terço esquerdo, chama o Geras virando para a cozinha (espaço do olhar à direita); fala: aproxima devagar enquanto ele fala",
+   "foco": "bruno",
+   "comp": [
+    0.36,
+    0.42
+   ],
+   "para": [
+    7.1,
+    1.05,
+    16.0
+   ]
+  },
+  {
+   "t": 26.8,
+   "camera": "livre",
+   "de": [
+    [
+     8.5,
+     1.55,
+     12.0
+    ],
+    [
+     8.85,
+     1.55,
+     12.05
+    ]
+   ],
+   "lente": 46,
+   "nota": "6 da sala escura pela porta (moldura na moldura): a cozinha acesa, Geras vai à mesa",
+   "foco": "geras",
+   "comp": [
+    0.5,
+    0.4
+   ],
+   "para": [
+    13.6,
+    1.05,
+    12.8
+   ]
+  },
+  {
+   "t": 30.0,
+   "camera": "livre",
+   "de": [
+    [
+     11.45,
+     1.25,
+     12.75
+    ],
+    [
+     11.5,
+     1.22,
+     12.78
+    ]
+   ],
+   "lente": 58,
+   "nota": "7 câmera baixa na mesa: fatias em primeiro plano, Geras acima no ponto áureo (mordida)",
+   "foco": "geras",
+   "comp": [
+    0.6,
+    0.36
+   ],
+   "para": [
+    12.3,
+    1.2,
+    12.8
+   ]
+  },
+  {
+   "t": 36.0,
+   "camera": "livre",
+   "de": [
+    [
+     8.6,
+     1.05,
+     15.15
+    ],
+    [
+     8.55,
+     1.05,
+     15.2
+    ]
+   ],
+   "lente": 42,
+   "nota": "8 perfil 3/4: Bruno volta a olhar a TV; espaço à frente do olhar",
+   "foco": "bruno",
+   "comp": [
+    0.62,
+    0.4
+   ],
+   "para": [
+    7.0,
+    1.06,
+    16.0
+   ]
+  },
+  {
+   "t": 40.4,
+   "camera": "livre",
+   "de": [
+    [
+     10.7,
+     1.45,
+     12.45
+    ],
+    [
+     10.78,
+     1.45,
+     12.5
+    ]
+   ],
+   "lente": [
+    44,
+    38
+   ],
+   "nota": "9 Geras responde: encosto da cadeira em primeiro plano, ele no ponto áureo; fala: aproxima devagar",
+   "foco": "geras",
+   "comp": [
+    0.6,
+    0.38
+   ],
+   "para": [
+    12.6,
+    1.35,
+    13.05
+   ]
+  },
+  {
+   "t": 49.4,
+   "camera": "livre",
+   "de": [
+    [
+     8.05,
+     1.0,
+     15.0
+    ],
+    [
+     7.95,
+     1.0,
+     15.1
+    ]
+   ],
+   "lente": [
+    48,
+    42
+   ],
+   "nota": "10 close baixo 3/4: responde e boceja",
+   "foco": "bruno",
+   "comp": [
+    0.45,
+    0.4
+   ],
+   "para": [
+    7.0,
+    1.08,
+    16.0
+   ]
+  },
+  {
+   "t": 56.9,
+   "camera": "livre",
+   "de": [
+    [
+     7.4,
+     1.3,
+     17.0
+    ],
+    [
+     7.25,
+     1.24,
+     16.7
+    ]
+   ],
+   "lente": [
+    48,
+    42
+   ],
+   "nota": "11a por trás do ombro: a TV apaga, a sala fica no escuro com a silhueta do Bruno",
+   "foco": "tv",
+   "comp": [
+    0.58,
+    0.42
+   ],
+   "rola": 0,
+   "para": [
+    6.95,
+    0.95,
+    13.2
+   ]
+  },
+  {
+   "t": 59.1,
+   "camera": "livre",
+   "de": [
+    [
+     8.25,
+     0.95,
+     14.35
+    ],
+    [
+     8.05,
+     0.95,
+     14.2
+    ]
+   ],
+   "lente": [
+    44,
+    38
+   ],
+   "nota": "11b ALERTA: corta junto do AVISO com zoom rápido; TV em 3/4 baixo, chuvisco e AVISO vermelho, a câmera sacode, aproxima e tomba (t 59,1: o motor corta 0,2 s depois do t, então o corte cai em 59,3, junto do AVISO)",
+   "foco": "tv",
+   "comp": [
+    0.5,
+    0.45
+   ],
+   "rola": [
+    0,
+    -6
+   ],
+   "para": [
+    [
+     6.95,
+     0.95,
+     13.15
+    ],
+    [
+     6.95,
+     0.95,
+     13.15
+    ]
+   ],
+   "snap": 58
+  },
+  {
+   "t": 62.2,
+   "camera": "livre",
+   "de": [
+    [
+     8.15,
+     1.55,
+     11.5
+    ],
+    [
+     8.1,
+     1.55,
+     11.45
+    ]
+   ],
+   "lente": [
+    38,
+    44
+   ],
+   "nota": "12a da sala, pela porta (moldura na moldura): Geras trava, olha para a sala e começa a contornar a mesa",
+   "para": [
+    [
+     12.6,
+     1.35,
+     13.05
+    ],
+    [
+     12.6,
+     1.35,
+     13.05
+    ]
+   ],
+   "segue": "geras",
+   "mov": [
+    0.35,
+    0.9
+   ],
+   "comp": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "t": 64.5,
+   "camera": "livre",
+   "de": [
+    [
+     7.6,
+     1.6,
+     10.9
+    ],
+    [
+     7.55,
+     1.6,
+     11.1
+    ]
+   ],
+   "lente": [
+    40,
+    46
+   ],
+   "nota": "12b do canto da sala: a câmera segura no vão da porta vazio (só os passos) até o Geras entrar, e acompanha ele até o lado do sofá",
+   "para": [
+    [
+     9.5,
+     1.35,
+     12.0
+    ],
+    [
+     9.5,
+     1.35,
+     12.0
+    ]
+   ],
+   "mov": [
+    0,
+    1
+   ],
+   "foco_apos": 65.9,
+   "comp": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "t": 69.0,
+   "camera": "livre",
+   "de": [
+    [
+     6.45,
+     1.45,
+     16.65
+    ],
+    [
+     6.5,
+     1.44,
+     16.58
+    ]
+   ],
+   "lente": [
+    40,
+    36
+   ],
+   "nota": "13 por cima do ombro do Bruno: nuca em primeiro plano, Geras preocupado no ponto áureo",
+   "foco": "geras",
+   "comp": [
+    0.62,
+    0.36
+   ],
+   "para": [
+    8.65,
+    1.42,
+    15.1
+   ]
+  },
+  {
+   "t": 71.2,
+   "camera": "livre",
+   "de": [
+    [
+     7.85,
+     1.92,
+     18.4
+    ],
+    [
+     7.85,
+     1.88,
+     18.25
+    ]
+   ],
+   "lente": [
+    72,
+    69
+   ],
+   "nota": "14 CHOQUE, por trás dos dois: Bruno no sofá e Geras de pé ao lado dele, de costas, olhando a TV com o AVISO; a câmera avança devagar; a TV desliga (o tubo fecha numa linha) e a sala fica no escuro; escurece",
+   "comp": [
+    0.5,
+    0.45
+   ],
+   "para": [
+    7.64,
+    0.95,
+    13.7
+   ],
+   "preto": 30,
+   "dura": 1.2
+  }
+ ],
+ "falas": [
+  {
+   "id": "tv1",
+   "voz": "tv",
+   "t": 7.0,
+   "texto": "Plantão. Um novo vírus se espalha rapidamente pelo país. Já são mais de doze mil casos em apenas três dias. Os primeiros sintomas são febre alta, tontura e confusão mental. As autoridades de saúde ainda não descobriram a causa do vírus.",
+   "partes": [
+    [
+     "Plantão.",
+     0.0
+    ],
+    [
+     "Um novo vírus se espalha rapidamente pelo país.",
+     1.03
+    ],
+    [
+     "Já são mais de doze mil casos em apenas três dias.",
+     3.63
+    ],
+    [
+     "Os primeiros sintomas são febre alta, tontura e confusão mental.",
+     7.62
+    ],
+    [
+     "As autoridades de saúde ainda não descobriram a causa do vírus.",
+     11.17
+    ]
+   ]
+  },
+  {
+   "id": "b1",
+   "voz": "bruno",
+   "t": 23.0,
+   "texto": "Geras! Cê já viu as notícias? Lá vem eles com mais bê ó. Já não basta essa putaria que tá no mundo, e agora vem um novo vírus. Só espero que não seja nada grave.",
+   "partes": [
+    [
+     "Geras!",
+     0.0
+    ],
+    [
+     "Cê já viu as notícias?",
+     1.61
+    ],
+    [
+     "Lá vem eles com mais b.o.",
+     3.72
+    ],
+    [
+     "Já não basta essa putaria que tá no mundo, e agora vem um novo vírus.",
+     5.89
+    ],
+    [
+     "Só espero que não seja nada grave.",
+     10.73
+    ]
+   ]
+  },
+  {
+   "id": "g1",
+   "voz": "geras",
+   "t": 40.6,
+   "texto": "Te falar que nem vi, fi. Tô o dia inteiro no pê cê. Só saí agora pra bater uma larica e fumar o marvado.",
+   "partes": [
+    [
+     "Te falar que nem vi, fi.",
+     0.0
+    ],
+    [
+     "Tô o dia inteiro no PC.",
+     2.31
+    ],
+    [
+     "Só saí agora pra bater uma larica e fumar o marvado.",
+     4.06
+    ]
+   ]
+  },
+  {
+   "id": "b2",
+   "voz": "bruno",
+   "t": 49.8,
+   "texto": "Pê dê cê, mano. Acabei de acordar. Tava numa canseira absurda.",
+   "partes": [
+    [
+     "PDC, mano.",
+     0.0
+    ],
+    [
+     "Acabei de acordar.",
+     1.3
+    ],
+    [
+     "Tava numa canseira absurda.",
+     2.82
+    ]
+   ]
+  },
+  {
+   "id": "tv2",
+   "voz": "tv",
+   "t": 59.6,
+   "texto": "Aviso. O governo pede que todos permaneçam em casa até que tudo seja resolvido. Até o momento não podemos divulgar mais informações, mas logo tudo estará sob controle.",
+   "partes": [
+    [
+     "Aviso.",
+     0.0
+    ],
+    [
+     "O governo pede que todos permaneçam em casa até que tudo seja resolvido.",
+     0.49
+    ],
+    [
+     "Até o momento não podemos divulgar mais informações, mas logo tudo estará sob controle.",
+     6.6
+    ]
+   ]
+  }
+ ],
+ "legenda": {
+  "estilo": "linha"
+ },
+ "grafia": {
+  "bê ó.": "b.o.",
+  "pê cê.": "PC.",
+  "Pê dê cê,": "PDC,"
+ },
+ "estados": [
+  {
+   "t": [
+    0,
+    6.6
+   ],
+   "tipo": "sono",
+   "nota": "acordando"
+  },
+  {
+   "t": [
+    7.0,
+    15.0
+   ],
+   "tipo": "fala",
+   "nota": "telejornal"
+  },
+  {
+   "t": [
+    15.0,
+    22.8
+   ],
+   "tipo": "pensamento",
+   "nota": "Bruno absorve a notícia"
+  },
+  {
+   "t": [
+    23.0,
+    36.0
+   ],
+   "tipo": "fala",
+   "nota": "Bruno chama o Geras"
+  },
+  {
+   "t": [
+    36.0,
+    40.4
+   ],
+   "tipo": "pensamento",
+   "k": 0.6,
+   "nota": "Bruno volta a olhar a TV"
+  },
+  {
+   "t": [
+    40.6,
+    48.8
+   ],
+   "tipo": "fala",
+   "nota": "Geras responde"
+  },
+  {
+   "t": [
+    49.8,
+    56.6
+   ],
+   "tipo": "fala",
+   "nota": "Bruno responde e boceja"
+  },
+  {
+   "t": [
+    57.3,
+    59.3
+   ],
+   "tipo": "tensao",
+   "nota": "TV apagada"
+  },
+  {
+   "t": [
+    59.3,
+    64.5
+   ],
+   "tipo": "alerta",
+   "nota": "AVISO"
+  },
+  {
+   "t": [
+    64.5,
+    69.0
+   ],
+   "tipo": "tensao",
+   "nota": "Geras vem para a sala"
+  },
+  {
+   "t": [
+    69.0,
+    76.0
+   ],
+   "tipo": "choque",
+   "nota": "os dois se olham e viram para a TV; a TV desliga; coração"
+  }
+ ]
+}
