@@ -220,6 +220,12 @@ def inventario():
         add(pid, m.group(2), 'personagem', 'pz.js#PERSONAGENS.' + m.group(1), m.group(0),
             usos(r'PERSONAGENS\.' + m.group(1)), 'imagem',
             json.dumps({'tipo': 'curta', 'descricao': 'curta/história 3D (regra 17)', 'ficha': ficha_js(m.group(0)), 'voz': voz_de(pid)}, ensure_ascii=False))
+    # expressões faciais (22/12, expressoes.js): 1 item por expressão; hash = a linha dela + o motor que remonta o rosto
+    ex = ler('expressoes.js'); motor_ex = ex[ex.index('const X0 ='):]
+    for m in re.finditer(r"^  (\w+): \{ nome: '([^']+)', uso: '([^']+)'.*$", ex, re.M):
+        add('acao.rosto_' + m.group(1), 'Rosto: ' + m.group(2), 'acao', 'expressoes.js#EXPRESSOES.' + m.group(1), m.group(0) + motor_ex,
+            usos(r"rosto\([^)]*'" + m.group(1) + "'"), 'video',
+            json.dumps({'descricao': 'expressão facial remontada da textura do jogo', 'quando usar': m.group(3), 'chamada': "rosto(S, '%s')" % m.group(1)}, ensure_ascii=False))
     zb = bloco(pz, 'ZUMBIS') or ''
     zuso = usos(r'zumbiPZ|ZUMBIS')
     for i, m in enumerate(re.finditer(r"^\s*\{ nome: '([^']+)'.*$", zb, re.M)):
