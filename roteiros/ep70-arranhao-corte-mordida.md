@@ -52,10 +52,10 @@ Segundos estimados (palavras ÷ 2,6 + pausas); refazer com os tempos da voz.
 | paleta | vermelho-sangue só no filete, no número e no perigo; o quadro é o alaranjado do fim de tarde e o verde da praça |
 | luz | sol baixo a oeste, sombras longas; nenhuma lâmpada |
 | câmera | de lado e na altura do peito nas lutas; do alto quando a conta é quantos zumbis |
-| ação | defender o bote, examinar o arranhão, empurrar e bater |
+| ação | cada segundo tem ação: empurrar, bater, pisar e recuar, um zumbi por vez; examinar a ferida só com os outros longe |
 | objeto-símbolo | o arranhão no antebraço esquerdo: aparece na T1 e fica até o fim |
 | acessório | nenhum: roupa fixa; na mão, só o taco |
-| violência | leve: uma mancha pequena no antebraço, sem jorro, sem corpo no chão, sem mordida mostrada |
+| violência | os zumbis caem e morrem com os clipes do jogo, um por golpe, e o corpo fica no chão (também quando a cena volta ao mesmo ponto); uma mancha pequena no antebraço dele, sem jorro e sem mordida mostrada |
 | difere do vizinho | EP69 é noite parada na fogueira. EP72 é a mesma `rua`, mas de noite, no inverno e no asfalto; aqui é praça, verão e dia |
 
 ## Elenco do catálogo
@@ -70,10 +70,9 @@ Conferido em 22/12 com `catalogo_aviso.py --aprovados`. `*` = não aprovado na C
 | móvel | `movel.furniture_seating_outdoor_01_0`* (Banco ao Ar Livre), `movel.camping_01_9`* (Mesa de Piquenique), `movel.location_community_park_01_17`* (Escorregador de Parquinho) | não | móveis do mapa |
 | vegetação | `vegetacao.f_flowerbed_1_2`, `vegetacao.arvore_americanlinden_jumbo`, `vegetacao.arvore_riverbirch_jumbo`, `vegetacao.f_bushes_1_77`, `vegetacao.d_plants_1_21`, `vegetacao.d_plants_1_30` | sim | canteiro, árvores e arbustos do mapa |
 | efeito | `efeito.marca_sangue_antebraco_e` (T1 em diante) | sim | a ferida |
-| animação | `s_bitedefend_bat`, `s_hitreact_01`, `s_shove_bat`, `s_attackbat`, `s_walkaimbat`, `s_walkbwdaimbat`, `s_runbat`, `s_lootmid` | sim | luta e tratamento |
-| animação | `s_emotepainleftarm`, `s_emotewipeleftarm`, `s_emoteundecided`, `s_emoteno`, `s_idleaimbat`, `s_emoteshrug`, `s_emotewavehi` | sim | reações na palavra |
-| zumbi | `zumbi.02` (lenhador careca), `zumbi.08` (vestido de alça), `zumbi.14` (xadrez azul); clipes `z_walk`, `z_walk2`, `z_walk3`, `z_lunge`, `z_bite_defended`, `z_shovestagger_2m`, `z_hitleft` | sim | um, dois, três |
-| bicho | `animal.rabbit` | sim | fundo da T11 |
+| animação | `s_bitedefend_bat`, `s_hitreact_01`, `s_shove_bat`, `s_attackbat`, `s_stomp`, `s_turn180r`, `s_walkaimbat`, `s_walkbwdaimbat`, `s_walkbwdaimbat_diagl`, `s_runbat`, `s_lootmid` | sim | luta, recuo e tratamento |
+| animação | `s_emotepainleftarm`, `s_emotewipeleftarm` | sim | o antebraço ferido (T2) |
+| zumbi | `zumbi.00` a `zumbi.15` (16 skins, homens e mulheres); clipes `z_walk`, `z_walk2`, `z_walk3`, `z_lunge`, `z_bite_defended`, `z_shovestagger_2m`, `z_hitleft`, `z_staggerback`, `z_staggerbackfall`, `z_hitreact_flooronback`, `z_death`, `z_death_jogo` | sim | ataque, queda, morte e fundo vivo |
 | som | zumbi, arranhão, passos, taco (ids nas fichas)* | não (nenhum som está aprovado na Central) | um por causa |
 
 ## Modais
@@ -109,14 +108,15 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | luz | 16 h 48; fim de tarde de verão; sol a oeste, luz alaranjada que fica mais forte até o fim, sombra longa para leste; sem fonte acesa | tabela do verão em luz_do_jogo.json: ambiente cheio até 19,5 h, tom de 0,90/0,72/0,59 (17 h) a 0,91/0,63/0,47 (18,5 h) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
 | mão | `objeto.baseballbat` na direita | arma do mapa (22.8,21.4) |
-| animação | `animacao.s_walkbwdaimbat`; `animacao.s_bitedefend_bat` · zumbi: `animacao.z_walk` → `animacao.z_bite_defended` | recua e segura o bote com o taco: tensão sem sangue |
-| animais | nenhum bicho; `zumbi.02` (lenhador careca) e `zumbi.08` (vestido de alça) chegam andando pela frente dele, abertos em V | homem e mulher, roupas diferentes (O11) |
+| animação | `animacao.s_walkbwdaimbat`, `animacao.s_shove_bat`, `animacao.s_attackbat`, `animacao.s_bitedefend_bat` · zumbi: `animacao.z_walk`, `animacao.z_shovestagger_2m`, `animacao.z_hitleft`, `animacao.z_bite_defended`, `animacao.z_staggerbackfall`, `animacao.z_death` | recua e segura o bote com o taco: tensão sem sangue |
+| linha do tempo | 0–1 s: anda de costas em guarda; 02 e 08 chegam em V, do fundo da rua 05 e 11 vêm andando; modal entra em "Dois". 1–2 s: empurra o 08, que cambaleia 2 m. 2–3 s: golpe no 02, reação; modal ×3 em "triplicam". 3–4 s: passo atrás, o 02 avança. 4–5 s: segura o bote do 02 com o taco em "mordida". 5–6,2 s: empurra, golpeia, o 02 cai e morre; recua enquanto o 08 volta | cada segundo tem ação do jogo |
+| animais | nenhum bicho; `zumbi.02` e `zumbi.08` chegam em V; fundo vivo na rua: `zumbi.05` e `zumbi.11` andando | homem e mulher, roupas diferentes (O11) |
 | objetos | `movel.trashcontainers_01_21` (28,34); `vegetacao.arvore_americanlinden_jumbo` (21,30); `vegetacao.f_flowerbed_1_2` (20–24,31) | lugar montado, posições do mapa |
 | chão | concreto da calçada, mato nas emendas | tufos e folhas (A3) |
 | câmera | abre do alto com os dois à frente dele, abertos em V; desce até o médio no bote | lugar e perigo num quadro só |
 | transição | corte (da abertura) | lugar novo |
 | duração | 6,2 s | 16 palavras ÷ 2,6 |
-| som | `som.zumbis_zombierand1_wav`* zumbi.02 chega andando; `som.zumbis_fzombierand1_wav`* zumbi.08 chega andando | som no quadro da ação |
+| som | `som.zumbis_zombierand1_wav`* zumbi.02 chega andando; `som.zumbis_fzombierand1_wav`* zumbi.08 chega andando; `som.combate_batswing_wav`* taco na descida do s_attackbat; `som.combate_bathit_wav`* taco acerta zumbi.02 | som no quadro da ação |
 | modal | A · `Q.bloco` cel: 1 ZUMBI ×1 → 2 ZUMBIS ×3 (vermelho), título CHANCE DE MORDIDA, tag DE FRENTE | a surpresa na palavra "triplicam" |
 | fato | zum-ataque-ferida, zum-ataque-grupo, med-chance, med-knox-prazo | zumbis de frente: 14% com 1, 44% com 2; mordida infecta em 100% e a infecção mata |
 
@@ -124,9 +124,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 {"fala": "Dois zumbis juntos na sua frente triplicam a chance de mordida. E mordida sempre mata.",
  "lugar": "cenario.rua:praca-calcada",
  "hora": [16.8, 16.85],
- "acoes": [{"acao": "animacao.s_walkbwdaimbat", "alvo": "zumbi.02"}, {"acao": "animacao.s_bitedefend_bat", "palavra": "mordida", "alvo": "zumbi.02"}],
+ "acoes": [{"acao": "animacao.s_walkbwdaimbat", "alvo": "zumbi.02"}, {"acao": "animacao.s_shove_bat", "palavra": "juntos", "alvo": "zumbi.08"}, {"acao": "animacao.s_attackbat", "palavra": "triplicam", "alvo": "zumbi.02"}, {"acao": "animacao.s_bitedefend_bat", "palavra": "mordida", "alvo": "zumbi.02"}, {"acao": "animacao.s_attackbat", "palavra": "mata", "alvo": "zumbi.02"}, {"acao": "animacao.s_walkbwdaimbat", "alvo": "zumbi.08"}],
  "maos_inicio": {"R": "Base.BaseballBat", "L": null},
- "quem": ["S", "zumbi.02", "zumbi.08"],
+ "quem": ["S", "zumbi.02", "zumbi.08", "zumbi.05", "zumbi.11"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "alto-desce", "excecao": "vista do alto até 1,5 s (C5)"},
@@ -135,7 +135,7 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "fontes": [],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [{"id": "zombierand1", "causa": "zumbi.02 chega andando"}, {"id": "fzombierand1", "causa": "zumbi.08 chega andando"}],
+ "sons": [{"id": "zombierand1", "causa": "zumbi.02 chega andando"}, {"id": "fzombierand1", "causa": "zumbi.08 chega andando"}, {"id": "batSwing", "causa": "taco na descida do s_attackbat"}, {"id": "bathit", "causa": "taco acerta zumbi.02"}],
  "derivados": [{"numero": "3", "motivo": "triplicam: 44 ÷ 14 = 3,1"}, {"numero": "1", "motivo": "base da comparação"}],
  "entra_de": "abertura",
  "exemplo": {"tipo": "causa", "partes": [{"palavra": "Dois", "onde": "cena", "id": "zumbi.08", "ve": "o segundo zumbi chega junto do primeiro"}, {"palavra": "triplicam", "onde": "modal", "ve": "×1 → ×3"}, {"palavra": "mordida", "onde": "animacao", "ve": "ele segura o bote com o taco"}]},
@@ -150,14 +150,15 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | luz | 17 h 00; fim de tarde de verão; sol a oeste, luz alaranjada que fica mais forte até o fim, sombra longa para leste; sem fonte acesa | tabela do verão em luz_do_jogo.json: ambiente cheio até 19,5 h, tom de 0,90/0,72/0,59 (17 h) a 0,91/0,63/0,47 (18,5 h) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
 | mão | `objeto.baseballbat` na direita | arma do mapa (22.8,21.4) |
-| animação | `animacao.s_hitreact_01`; `animacao.s_shove_bat` · zumbi: `animacao.z_lunge` → `animacao.z_shovestagger_2m` | leva o arranhão no antebraço e afasta o zumbi |
-| animais | nenhum bicho; só `zumbi.08` | um ataque, uma ferida |
+| animação | `animacao.s_hitreact_01`, `animacao.s_shove_bat`, `animacao.s_attackbat`, `animacao.s_stomp`, `animacao.s_walkbwdaimbat` · zumbi: `animacao.z_lunge`, `animacao.z_shovestagger_2m`, `animacao.z_hitleft`, `animacao.z_staggerbackfall`, `animacao.z_hitreact_flooronback`, `animacao.z_death` | leva o arranhão no antebraço e afasta o zumbi |
+| linha do tempo | 0–1 s: o 08 (o que sobrou do gancho) alcança ele no caminho; ao fundo 04 cruza a praça. 1–2 s: o 08 acerta o antebraço em "arranhar" (reação, marca de sangue); modal ARRANHADO. 2–3 s: CORTE, ele empurra. 3–4 s: MORDIDO, o 08 cambaleia; passo atrás. 4–5 s: golpe, reação. 5–6 s: segundo golpe em "vírus", o 08 cai. 6–7 s: pisão. 7–8,1 s: morto em "mata"; recua em guarda, o 04 vem vindo | cada segundo tem ação do jogo |
+| animais | nenhum bicho; `zumbi.08` ataca; fundo: `zumbi.04` andando do lado do parquinho | um ataque, uma ferida |
 | objetos | `vegetacao.f_flowerbed_1_2` (20–24,31); `movel.trashcontainers_01_21` (28,34); `movel.location_community_park_01_17`* (35,31) | lugar montado, posições do mapa |
 | chão | concreto do caminho, grama dos lados | chão do mapa |
 | câmera | de lado, câmera centrada entre os dois | ataque de perfil |
 | transição | corte | o segundo zumbi ficou para trás |
 | duração | 8,1 s | 21 palavras ÷ 2,6 |
-| som | `som.zumbis_zombiescratch_wav`* zumbi.08 acerta o antebraço | som no quadro da ação |
+| som | `som.zumbis_zombiescratch_wav`* zumbi.08 acerta o antebraço; `som.combate_batswing_wav`* taco na descida do s_attackbat; `som.combate_bathit_wav`* taco acerta zumbi.08 | som no quadro da ação |
 | modal | B · `Q.bloco` cel ×3: ARRANHADO · CORTE · MORDIDO, um em cada verbo | nomes do painel de saúde |
 | fato | zum-ataque-ferida, med-chance, med-knox-prazo | três ferimentos; a infecção zumbi mata |
 
@@ -165,9 +166,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 {"fala": "Primeiro: um zumbi pode te arranhar, cortar ou morder. Cada ferida dessas pode passar o vírus zumbi, que mata.",
  "lugar": "cenario.rua:praca-caminho",
  "hora": [17.0, 17.05],
- "acoes": [{"acao": "animacao.s_hitreact_01", "palavra": "arranhar", "alvo": "zumbi.08"}, {"acao": "animacao.s_shove_bat", "palavra": "vírus", "alvo": "zumbi.08"}],
+ "acoes": [{"acao": "animacao.s_hitreact_01", "palavra": "arranhar", "alvo": "zumbi.08"}, {"acao": "animacao.s_shove_bat", "palavra": "cortar", "alvo": "zumbi.08"}, {"acao": "animacao.s_attackbat", "palavra": "ferida", "alvo": "zumbi.08"}, {"acao": "animacao.s_attackbat", "palavra": "vírus", "alvo": "zumbi.08"}, {"acao": "animacao.s_stomp", "palavra": "zumbi", "alvo": "zumbi.08"}, {"acao": "animacao.s_walkbwdaimbat", "palavra": "mata", "alvo": "zumbi.04"}],
  "maos_inicio": {"R": "Base.BaseballBat", "L": null},
- "quem": ["S", "zumbi.08"],
+ "quem": ["S", "zumbi.08", "zumbi.04"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
@@ -176,7 +177,7 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "fontes": [],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [{"id": "zombiescratch", "causa": "zumbi.08 acerta o antebraço"}],
+ "sons": [{"id": "zombiescratch", "causa": "zumbi.08 acerta o antebraço"}, {"id": "batSwing", "causa": "taco na descida do s_attackbat"}, {"id": "bathit", "causa": "taco acerta zumbi.08"}],
  "derivados": [],
  "entra_de": "corte",
  "exemplo": {"tipo": "mostra", "partes": [{"palavra": "arranhar", "onde": "animacao", "ve": "o zumbi acerta o antebraço"}, {"palavra": "cortar", "onde": "modal", "ve": "CORTE"}, {"palavra": "morder", "onde": "modal", "ve": "MORDIDO"}]},
@@ -190,15 +191,16 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | lugar | `cenario.rua`*, ponto 4: banco da praça (19,33), personagem em 20,33.8 | canteiro de flores atrás, calmo |
 | luz | 17 h 06; fim de tarde de verão; sol a oeste, luz alaranjada que fica mais forte até o fim, sombra longa para leste; sem fonte acesa | tabela do verão em luz_do_jogo.json: ambiente cheio até 19,5 h, tom de 0,90/0,72/0,59 (17 h) a 0,91/0,63/0,47 (18,5 h) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
-| mão | vazias; o taco está apoiado no banco | a direita fica livre para o gesto no antebraço esquerdo |
-| animação | `animacao.s_emotepainleftarm`; `animacao.s_emotewipeleftarm` | sente e olha o antebraço ferido |
-| animais | nenhum: o assunto é o personagem | nada disputa o olho |
-| objetos | `movel.furniture_seating_outdoor_01_0`* (19,33); `objeto.baseballbat` (apoiado no banco 19,33); `vegetacao.f_flowerbed_1_2` (20–24,31); `vegetacao.d_plants_1_21` (21.2,33); `vegetacao.f_bushes_1_77` (17.4,34.3) | lugar montado, posições do mapa |
+| mão | `objeto.baseballbat` na direita; apoiado no banco em "chance" e pego de volta antes de "cem" | a direita fica livre para o gesto no antebraço esquerdo |
+| animação | `animacao.s_attackbat`, `animacao.s_stomp`, `animacao.s_lootmid`, `animacao.s_emotepainleftarm`, `animacao.s_emotewipeleftarm`, `animacao.s_walkbwdaimbat` · zumbi: `animacao.z_staggerbackfall`, `animacao.z_hitreact_flooronback`, `animacao.z_death`, `animacao.z_walk2` | sente e olha o antebraço ferido |
+| linha do tempo | 0–1 s: perto do banco, golpe derruba o 06; na rua ao fundo 13 e 15 andam longe. 1–2 s: pisão, o 06 morre. 2–3 s: passo atrás até o banco e apoia o taco em "chance". 3–5 s: dor no antebraço em "arranhão"; barra 7%. 5–7 s: limpa o antebraço em "corte"; barra 25%. 7–8 s: pega o taco; barra 100% em "cem". 8–9,2 s: em guarda, recua: o 13 saiu da rua e vem vindo, ainda longe | cada segundo tem ação do jogo |
+| animais | nenhum bicho; `zumbi.06` cai; fundo longe: `zumbi.13` e `zumbi.15` na rua | nada disputa o olho |
+| objetos | `movel.furniture_seating_outdoor_01_0`* (19,33); `vegetacao.f_flowerbed_1_2` (20–24,31); `vegetacao.d_plants_1_21` (21.2,33); `vegetacao.f_bushes_1_77` (17.4,34.3) | lugar montado, posições do mapa |
 | chão | grama com dente-de-leão, pedra e folhas | vida do chão (A3) |
-| câmera | no antebraço esquerdo com `efeito.marca_sangue_antebraco_e`, mancha pequena | perto só na ação; sangue contido |
+| câmera | de lado, médio; aproxima no antebraço esquerdo com `efeito.marca_sangue_antebraco_e` só enquanto não há zumbi perto | perto só na ação; sangue contido |
 | transição | corte | zumbi fora de quadro; ele já largou o taco no banco |
 | duração | 9,2 s | 24 palavras ÷ 2,6 |
-| som | nenhum: só o ambiente do lugar | som no quadro da ação |
+| som | `som.combate_batswing_wav`* taco na descida do s_attackbat; `som.combate_bathit_wav`* taco acerta zumbi.06 | som no quadro da ação |
 | modal | B · `Q.bloco` barra ×3, mesma escala: ARRANHADO 7% · CORTE 25% · MORDIDO 100%; verde-tóxico, título VÍRUS | o que a fala compara, lado a lado |
 | fato | med-chance | setScratched 7, setCut 25, SetBitten 100 |
 
@@ -206,18 +208,18 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 {"fala": "E qual é a chance de pegar o vírus? No arranhão, sete em cada cem. No corte, vinte e cinco. Na mordida, cem.",
  "lugar": "cenario.rua:praca-banco",
  "hora": [17.1, 17.15],
- "acoes": [{"acao": "animacao.s_emotepainleftarm", "palavra": "arranhão", "alvo": "-"}, {"acao": "animacao.s_emotewipeleftarm", "palavra": "corte", "alvo": "camera"}],
- "maos_inicio": {"R": null, "L": null},
- "quem": ["S"],
+ "acoes": [{"acao": "animacao.s_attackbat", "alvo": "zumbi.06"}, {"acao": "animacao.s_stomp", "palavra": "pegar", "alvo": "zumbi.06"}, {"acao": "animacao.s_lootmid", "palavra": "chance", "alvo": "banco", "larga": {"item": "Base.BaseballBat", "mao": "R", "onde": "apoiado no banco 19,33"}}, {"acao": "animacao.s_emotepainleftarm", "palavra": "arranhão", "alvo": "-"}, {"acao": "animacao.s_emotewipeleftarm", "palavra": "corte", "alvo": "-"}, {"acao": "animacao.s_lootmid", "palavra": "mordida", "alvo": "banco", "pega": {"item": "Base.BaseballBat", "mao": "R"}}, {"acao": "animacao.s_walkbwdaimbat", "palavra": "cem", "alvo": "zumbi.13"}],
+ "maos_inicio": {"R": "Base.BaseballBat", "L": null},
+ "quem": ["S", "zumbi.06", "zumbi.13", "zumbi.15"],
  "bicho_acao": null,
  "costas": false,
- "camera": {"tipo": "perto", "excecao": null},
+ "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "sete", "numeros": ["7"], "nivel": "B"}, {"palavra": "vinte", "numeros": ["25"], "nivel": "B"}, {"palavra": "cem", "numeros": ["100"], "nivel": "B"}],
- "objetos": [{"id": "movel.furniture_seating_outdoor_01_0", "onde": "19,33"}, {"id": "objeto.baseballbat", "onde": "apoiado no banco 19,33"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "vegetacao.d_plants_1_21", "onde": "21.2,33"}, {"id": "vegetacao.f_bushes_1_77", "onde": "17.4,34.3"}],
+ "objetos": [{"id": "movel.furniture_seating_outdoor_01_0", "onde": "19,33"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "vegetacao.d_plants_1_21", "onde": "21.2,33"}, {"id": "vegetacao.f_bushes_1_77", "onde": "17.4,34.3"}],
  "fontes": [],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [],
+ "sons": [{"id": "batSwing", "causa": "taco na descida do s_attackbat"}, {"id": "bathit", "causa": "taco acerta zumbi.06"}],
  "derivados": [],
  "entra_de": "corte",
  "exemplo": {"tipo": "mostra", "partes": [{"palavra": "arranhão", "onde": "animacao", "ve": "ele sente o antebraço arranhado"}, {"palavra": "vinte", "onde": "modal", "ve": "a barra do corte, mais longa que a do arranhão"}, {"palavra": "cem", "onde": "modal", "ve": "a barra da mordida, cheia"}]},
@@ -231,15 +233,16 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | lugar | `cenario.rua`*, ponto 2: mesa de piquenique da praça (14,32), personagem em 14,33.2 | o kit está ali e não resolve o vírus |
 | luz | 17 h 24; fim de tarde de verão; sol a oeste, luz alaranjada que fica mais forte até o fim, sombra longa para leste; sem fonte acesa | tabela do verão em luz_do_jogo.json: ambiente cheio até 19,5 h, tom de 0,90/0,72/0,59 (17 h) a 0,91/0,63/0,47 (18,5 h) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
-| mão | vazias; o taco está encostado na mesa | mãos livres para examinar |
-| animação | `MedicalCheck`; `animacao.s_emoteno` | examina o arranhão e depois nega na palavra |
-| animais | nenhum: o assunto é o personagem | nada disputa o olho |
-| objetos | `movel.camping_01_9`* (14,32); `objeto.firstaidkit_camping` (mesa 14.3,32); `objeto.alcoholwipes` (mesa 14,31.8); `objeto.bandage` (mesa 13.8,32.1); `objeto.baseballbat` (encostado na mesa 14,32); `vegetacao.arvore_riverbirch_jumbo` (12,30) | lugar montado, posições do mapa |
+| mão | `objeto.baseballbat` na direita; apoiado na mesa no começo e pego de volta em "cura" | mãos livres para examinar |
+| animação | `animacao.s_lootmid`, `MedicalCheck`, `animacao.s_shove_bat`, `animacao.s_attackbat`, `animacao.s_stomp`, `animacao.s_walkbwdaimbat` · zumbi: `animacao.z_walk`, `animacao.z_shovestagger_2m`, `animacao.z_staggerbackfall`, `animacao.z_hitreact_flooronback`, `animacao.z_death` | examina o arranhão e depois nega na palavra |
+| linha do tempo | 0–1 s: chega à mesa e apoia o taco; ao fundo 15 anda longe entre as árvores. 1–3 s: examina o antebraço (MedicalCheck) em "pegou"/"Saúde"; modal NADA. 3–4 s: ainda examina; o 09 sai de trás da árvore, longe. 4–5 s: pega o taco; SEM CURA em "cura". 5–6 s: o 09 chega, empurra. 6–7 s: golpe em "evitar", o 09 cai. 7–8 s: pisão em "mordida". 8–8,8 s: recua em guarda, o 15 vem atrás | cada segundo tem ação do jogo |
+| animais | nenhum bicho; `zumbi.09` ataca; fundo: `zumbi.15` andando longe | nada disputa o olho |
+| objetos | `movel.camping_01_9`* (14,32); `objeto.firstaidkit_camping` (mesa 14.3,32); `objeto.alcoholwipes` (mesa 14,31.8); `objeto.bandage` (mesa 13.8,32.1); `vegetacao.arvore_riverbirch_jumbo` (12,30) | lugar montado, posições do mapa |
 | chão | grama com dente-de-leão, pedra e folhas | vida do chão (A3) |
 | câmera | de lado, mesa e kit inteiros no quadro | lugar novo, aberto |
 | transição | corte | foi até a mesa |
 | duração | 8,8 s | 23 palavras ÷ 2,6 |
-| som | nenhum: só o ambiente do lugar | som no quadro da ação |
+| som | `som.combate_batswing_wav`* taco na descida do s_attackbat; `som.combate_bathit_wav`* taco acerta zumbi.09 | som no quadro da ação |
 | modal | B · `Q.bloco` cel ×2: ABA SAÚDE: NADA em "Saúde" · SEM CURA em "cura"; verde-tóxico | verde-tóxico = vírus |
 | fato | med-knox-painel, med-chance | o painel nunca mostra o vírus; sem cura |
 
@@ -247,21 +250,21 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 {"fala": "Só que você não vê se pegou: a aba Saúde não mostra o vírus. E não tem cura: o jeito é evitar a mordida.",
  "lugar": "cenario.rua:praca-mesa",
  "hora": [17.4, 17.45],
- "acoes": [{"acao": "MedicalCheck", "palavra": "Saúde", "alvo": "antebraço esquerdo"}, {"acao": "animacao.s_emoteno", "palavra": "não tem", "alvo": "camera"}],
- "maos_inicio": {"R": null, "L": null},
- "quem": ["S"],
+ "acoes": [{"acao": "animacao.s_lootmid", "alvo": "mesa", "larga": {"item": "Base.BaseballBat", "mao": "R", "onde": "encostado na mesa 14,32"}}, {"acao": "MedicalCheck", "palavra": "Saúde", "alvo": "antebraço esquerdo"}, {"acao": "animacao.s_lootmid", "palavra": "cura", "alvo": "mesa", "pega": {"item": "Base.BaseballBat", "mao": "R"}}, {"acao": "animacao.s_shove_bat", "palavra": "jeito", "alvo": "zumbi.09"}, {"acao": "animacao.s_attackbat", "palavra": "evitar", "alvo": "zumbi.09"}, {"acao": "animacao.s_stomp", "palavra": "mordida", "alvo": "zumbi.09"}, {"acao": "animacao.s_walkbwdaimbat", "alvo": "zumbi.15"}],
+ "maos_inicio": {"R": "Base.BaseballBat", "L": null},
+ "quem": ["S", "zumbi.09", "zumbi.15"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
  "modais": [{"palavra": "Saúde", "numeros": [], "nivel": "B"}, {"palavra": "cura", "numeros": [], "nivel": "B"}],
- "objetos": [{"id": "movel.camping_01_9", "onde": "14,32"}, {"id": "objeto.firstaidkit_camping", "onde": "mesa 14.3,32"}, {"id": "objeto.alcoholwipes", "onde": "mesa 14,31.8"}, {"id": "objeto.bandage", "onde": "mesa 13.8,32.1"}, {"id": "objeto.baseballbat", "onde": "encostado na mesa 14,32"}, {"id": "vegetacao.arvore_riverbirch_jumbo", "onde": "12,30"}],
+ "objetos": [{"id": "movel.camping_01_9", "onde": "14,32"}, {"id": "objeto.firstaidkit_camping", "onde": "mesa 14.3,32"}, {"id": "objeto.alcoholwipes", "onde": "mesa 14,31.8"}, {"id": "objeto.bandage", "onde": "mesa 13.8,32.1"}, {"id": "vegetacao.arvore_riverbirch_jumbo", "onde": "12,30"}],
  "fontes": [],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [],
+ "sons": [{"id": "batSwing", "causa": "taco na descida do s_attackbat"}, {"id": "bathit", "causa": "taco acerta zumbi.09"}],
  "derivados": [],
  "entra_de": "corte",
- "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Saúde", "onde": "modal", "ve": "ABA SAÚDE: NADA"}, {"palavra": "não tem", "onde": "animacao", "ve": "ele nega com a cabeça, o kit na mesa"}]},
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "Saúde", "onde": "modal", "ve": "ABA SAÚDE: NADA"}, {"palavra": "evitar", "onde": "animacao", "ve": "ele empurra, bate e recua antes de ser mordido"}]},
  "termos": []}
 ```
 
@@ -273,14 +276,15 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | luz | 18 h 00; fim de tarde de verão; sol a oeste, luz alaranjada que fica mais forte até o fim, sombra longa para leste; sem fonte acesa | tabela do verão em luz_do_jogo.json: ambiente cheio até 19,5 h, tom de 0,90/0,72/0,59 (17 h) a 0,91/0,63/0,47 (18,5 h) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
 | mão | `objeto.baseballbat` na direita | arma do mapa (22.8,21.4) |
-| animação | `animacao.s_walkaimbat`; `animacao.s_idleaimbat` · zumbi: `animacao.z_walk`, os dois à frente dele, abertos em V | avança de guarda e para em guarda ao ver o segundo; o taco ocupa a mão direita |
-| animais | nenhum bicho; `zumbi.02` e `zumbi.08` voltam, pela frente, em V | os mesmos do gancho |
+| animação | `animacao.s_walkaimbat`, `animacao.s_attackbat`, `animacao.s_stomp`, `animacao.s_walkbwdaimbat` · zumbi: `animacao.z_walk`, `animacao.z_hitleft`, `animacao.z_staggerbackfall`, `animacao.z_death` | avança de guarda e para em guarda ao ver o segundo; o taco ocupa a mão direita |
+| linha do tempo | 0–1 s: avança de guarda na calçada, o corpo do 02 ainda no chão; o 03 vem de frente; 11 anda na rua. 1–2 s: golpe em "mordida". 2–3 s: segundo golpe, o 03 cai. 3–4 s: pisão, morre; modal QUANTOS JUNTOS? em "Quantos". 4–5 s: passo atrás; 05 e 12 entram pela frente em "zumbis". 5–5,8 s: recua em guarda, os dois em V em "tempo" | cada segundo tem ação do jogo |
+| animais | nenhum bicho; `zumbi.03` cai; `zumbi.05` e `zumbi.12` entram em V; fundo: `zumbi.11` na rua | os mesmos do gancho |
 | objetos | `movel.trashcontainers_01_21` (28,34); `vegetacao.arvore_americanlinden_jumbo` (21,30); `vegetacao.f_flowerbed_1_2` (20–24,31) | lugar montado, posições do mapa |
 | chão | concreto da calçada, mato nas emendas | tufos e folhas (A3) |
 | câmera | de lado, acompanha os passos e revela o segundo zumbi, também à frente | a câmera conta a virada |
 | transição | corte | pegou o taco e saiu da praça |
 | duração | 5,8 s | 15 palavras ÷ 2,6 |
-| som | `som.zumbis_zombie_footstep_m_01_wav`* passos de zumbi.02 na calçada | som no quadro da ação |
+| som | `som.zumbis_zombie_footstep_m_01_wav`* passos de zumbi.05 na calçada; `som.combate_batswing_wav`* taco na descida do s_attackbat; `som.combate_bathit_wav`* taco acerta zumbi.03 | som no quadro da ação |
 | modal | C · `Q.bloco` frase: QUANTOS JUNTOS? em "Quantos" | abre a pergunta da T8 |
 | fato | zum-ataque-grupo | getSurroundingAttackingZombies |
 
@@ -288,9 +292,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 {"fala": "E o que deixa a mordida mais provável? Quantos zumbis atacam você ao mesmo tempo.",
  "lugar": "cenario.rua:praca-calcada",
  "hora": [18.0, 18.05],
- "acoes": [{"acao": "animacao.s_walkaimbat", "alvo": "zumbi.02"}, {"acao": "animacao.s_idleaimbat", "palavra": "tempo", "alvo": "zumbi.02"}],
+ "acoes": [{"acao": "animacao.s_walkaimbat", "alvo": "zumbi.03"}, {"acao": "animacao.s_attackbat", "palavra": "mordida", "alvo": "zumbi.03"}, {"acao": "animacao.s_attackbat", "palavra": "provável", "alvo": "zumbi.03"}, {"acao": "animacao.s_stomp", "palavra": "Quantos", "alvo": "zumbi.03"}, {"acao": "animacao.s_walkbwdaimbat", "palavra": "tempo", "alvo": "zumbi.05"}],
  "maos_inicio": {"R": "Base.BaseballBat", "L": null},
- "quem": ["S", "zumbi.02", "zumbi.08"],
+ "quem": ["S", "zumbi.03", "zumbi.05", "zumbi.12", "zumbi.11"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "segue", "excecao": null},
@@ -299,10 +303,10 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "fontes": [],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [{"id": "zombiestep", "causa": "passos de zumbi.02 na calçada"}],
+ "sons": [{"id": "zombiestep", "causa": "passos de zumbi.05 na calçada"}, {"id": "batSwing", "causa": "taco na descida do s_attackbat"}, {"id": "bathit", "causa": "taco acerta zumbi.03"}],
  "derivados": [],
  "entra_de": "corte",
- "exemplo": {"tipo": "mostra", "partes": [{"palavra": "zumbis", "onde": "cena", "id": "zumbi.02", "ve": "o primeiro zumbi à frente dele"}, {"palavra": "tempo", "onde": "cena", "id": "zumbi.08", "ve": "o segundo zumbi entra no quadro, ao lado do primeiro"}]},
+ "exemplo": {"tipo": "mostra", "partes": [{"palavra": "zumbis", "onde": "cena", "id": "zumbi.05", "ve": "um zumbi novo entra à frente dele"}, {"palavra": "tempo", "onde": "cena", "id": "zumbi.12", "ve": "o segundo entra junto, ao lado do primeiro"}]},
  "termos": []}
 ```
 
@@ -314,14 +318,15 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | luz | 18 h 06; fim de tarde de verão; sol a oeste, luz alaranjada que fica mais forte até o fim, sombra longa para leste; sem fonte acesa | tabela do verão em luz_do_jogo.json: ambiente cheio até 19,5 h, tom de 0,90/0,72/0,59 (17 h) a 0,91/0,63/0,47 (18,5 h) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
 | mão | `objeto.baseballbat` na direita | arma do mapa (22.8,21.4) |
-| animação | `animacao.s_bitedefend_bat`; `animacao.s_shove_bat` · zumbi: `animacao.z_bite_defended`, `animacao.z_shovestagger_2m` | defende um, empurra o outro |
-| animais | nenhum bicho; `zumbi.02` e `zumbi.08`, os dois à frente, abertos em V | 14% e 44% valem para ataque de frente |
+| animação | `animacao.s_bitedefend_bat`, `animacao.s_walkbwdaimbat`, `animacao.s_shove_bat`, `animacao.s_attackbat`, `animacao.s_stomp` · zumbi: `animacao.z_bite_defended`, `animacao.z_shovestagger_2m`, `animacao.z_staggerbackfall`, `animacao.z_death`, `animacao.z_death_jogo` | defende um, empurra o outro |
+| linha do tempo | 0–1 s: recua, 05 e 12 em V; ao fundo 14 caminha na rua. 1–2 s: segura o bote do 05 com o taco (1 ZUMBI, "catorze"). 2–3 s: passo atrás. 3–4 s: o 12 chega junto; empurra em "dois". 4–5 s: golpe no 05; contador 44% em "quarenta". 5–6 s: o 05 cai, pisão. 6–7,3 s: golpe no 12, cai; recua | cada segundo tem ação do jogo |
+| animais | nenhum bicho; `zumbi.05` e `zumbi.12`, os dois à frente, em V; fundo: `zumbi.14` na rua | 14% e 44% valem para ataque de frente |
 | objetos | `movel.trashcontainers_01_21` (28,34); `vegetacao.arvore_americanlinden_jumbo` (21,30); `vegetacao.f_bushes_1_77` (17.4,34.3) | lugar montado, posições do mapa |
 | chão | concreto da calçada, mato nas emendas | tufos e folhas (A3) |
 | câmera | de lado, entre os três, sem ferida em foco | tensão sem sangue |
 | transição | mistura | continua da T4 |
 | duração | 7,3 s | 19 palavras ÷ 2,6 |
-| som | `som.zumbis_zombierand3_wav`* zumbi.02 dá o bote | som no quadro da ação |
+| som | `som.zumbis_zombierand3_wav`* zumbi.05 dá o bote; `som.combate_batswing_wav`* taco na descida do s_attackbat; `som.combate_bathit_wav`* taco acerta zumbi.05 e zumbi.12 | som no quadro da ação |
 | modal | A · `Q.bloco` conta ×2: 1 ZUMBI, de 0 a 14%, em "catorze" · 2 ZUMBIS, de 14 a 44% (vermelho), em "quarenta"; tag DE FRENTE | o segundo número parte do primeiro; a mais forte do vídeo |
 | fato | zum-ataque-ferida, zum-ataque-grupo | limiar da mordida cai 30 por zumbi a mais: 14 → 44; antes da roupa |
 
@@ -329,9 +334,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 {"fala": "Com um só na sua frente, catorze de cada cem ferimentos são mordida. Com dois, quarenta e quatro.",
  "lugar": "cenario.rua:praca-calcada",
  "hora": [18.1, 18.15],
- "acoes": [{"acao": "animacao.s_bitedefend_bat", "palavra": "mordida", "alvo": "zumbi.02"}, {"acao": "animacao.s_shove_bat", "palavra": "dois", "alvo": "zumbi.08"}],
+ "acoes": [{"acao": "animacao.s_bitedefend_bat", "palavra": "catorze", "alvo": "zumbi.05"}, {"acao": "animacao.s_walkbwdaimbat", "palavra": "mordida", "alvo": "zumbi.05"}, {"acao": "animacao.s_shove_bat", "palavra": "dois", "alvo": "zumbi.12"}, {"acao": "animacao.s_attackbat", "palavra": "quarenta", "alvo": "zumbi.05"}, {"acao": "animacao.s_stomp", "alvo": "zumbi.05"}, {"acao": "animacao.s_attackbat", "palavra": "quatro", "alvo": "zumbi.12"}],
  "maos_inicio": {"R": "Base.BaseballBat", "L": null},
- "quem": ["S", "zumbi.02", "zumbi.08"],
+ "quem": ["S", "zumbi.05", "zumbi.12", "zumbi.14"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "perto", "excecao": null},
@@ -340,10 +345,10 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "fontes": [],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [{"id": "zombierand3", "causa": "zumbi.02 dá o bote"}],
+ "sons": [{"id": "zombierand3", "causa": "zumbi.05 dá o bote"}, {"id": "batSwing", "causa": "taco na descida do s_attackbat"}, {"id": "bathit", "causa": "taco acerta zumbi.05 e zumbi.12"}],
  "derivados": [],
  "entra_de": "T4.fim",
- "exemplo": {"tipo": "numero", "partes": [{"palavra": "catorze", "onde": "modal", "ve": "1 ZUMBI: contador de 0 a 14%"}, {"palavra": "dois", "onde": "cena", "id": "zumbi.08", "ve": "o segundo zumbi ataca junto"}, {"palavra": "quarenta", "onde": "modal", "ve": "2 ZUMBIS: contador de 14 a 44%"}]},
+ "exemplo": {"tipo": "numero", "partes": [{"palavra": "catorze", "onde": "modal", "ve": "1 ZUMBI: contador de 0 a 14%"}, {"palavra": "dois", "onde": "cena", "id": "zumbi.12", "ve": "o segundo zumbi ataca junto"}, {"palavra": "quarenta", "onde": "modal", "ve": "2 ZUMBIS: contador de 14 a 44%"}]},
  "termos": []}
 ```
 
@@ -355,14 +360,15 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | luz | 18 h 12; fim de tarde de verão; sol a oeste, luz alaranjada que fica mais forte até o fim, sombra longa para leste; sem fonte acesa | tabela do verão em luz_do_jogo.json: ambiente cheio até 19,5 h, tom de 0,90/0,72/0,59 (17 h) a 0,91/0,63/0,47 (18,5 h) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
 | mão | `objeto.baseballbat` na direita | arma do mapa (22.8,21.4) |
-| animação | `animacao.s_runbat` · zumbi: `animacao.z_walk`, `animacao.z_walk2`, `animacao.z_walk3` | foge antes de ser cercado: a morte é dita, não mostrada |
-| animais | nenhum bicho; `zumbi.02`, `zumbi.08` e `zumbi.14` (xadrez azul) | três roupas diferentes |
+| animação | `animacao.s_walkbwdaimbat`, `animacao.s_turn180r`, `animacao.s_runbat`, `animacao.s_attackbat` · zumbi: `animacao.z_walk`, `animacao.z_walk2`, `animacao.z_walk3`, `animacao.z_staggerback` | foge antes de ser cercado: a morte é dita, não mostrada |
+| linha do tempo | 0–1 s: 14, 10 e 13 avançam juntos pelo caminho; ele ainda de frente, recuando. 1–2 s: vira de costas para eles em "três"; modal 3 JUNTOS. 2–3 s: corre; os três seguem andando e se espalham. 3–4 s: para, vira de volta; MORTE em "morre"; só o 14 está perto. 4–5 s: golpe no 14, cambaleia; os outros dois ainda longe | cada segundo tem ação do jogo |
+| animais | nenhum bicho; `zumbi.14`, `zumbi.10` e `zumbi.13` | três roupas diferentes |
 | objetos | `vegetacao.f_flowerbed_1_2` (20–24,31); `movel.trashcontainers_01_21` (28,34); `vegetacao.arvore_americanlinden_jumbo` (21,30) | lugar montado, posições do mapa |
 | chão | concreto do caminho, grama dos lados | chão do mapa |
-| câmera | três quartos do alto, os três fechando o caminho atrás dele; aproxima de leve em "três" | conta-se os três |
+| câmera | três quartos do alto, os três juntos; acompanha a corrida e mostra o 14 se separando | conta-se os três |
 | transição | corte | recuou até o caminho |
 | duração | 5,0 s | 13 palavras ÷ 2,6 |
-| som | `som.zumbis_zombierand1_wav`* zumbi.14 avança | som no quadro da ação |
+| som | `som.zumbis_zombierand1_wav`* zumbi.14 avança; `som.combate_batswing_wav`* taco na descida do s_attackbat; `som.combate_bathit_wav`* taco acerta zumbi.14 | som no quadro da ação |
 | modal | B · `Q.bloco` cel: 3 JUNTOS → MORTE, vermelho, ícone `Mood_Dead` | sem cena de morte |
 | fato | zum-arrastar | padrão do jogo: zombiesDragDown ligado |
 
@@ -370,9 +376,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 {"fala": "Com três atacando juntos, você é derrubado no chão e morre na hora.",
  "lugar": "cenario.rua:praca-caminho",
  "hora": [18.2, 18.25],
- "acoes": [{"acao": "animacao.s_runbat", "palavra": "três", "alvo": "caminho norte@25.5,30"}],
+ "acoes": [{"acao": "animacao.s_walkbwdaimbat", "alvo": "zumbi.14"}, {"acao": "animacao.s_turn180r", "palavra": "três", "alvo": "-"}, {"acao": "animacao.s_runbat", "palavra": "juntos", "alvo": "caminho norte@25.5,30"}, {"acao": "animacao.s_turn180r", "palavra": "derrubado", "alvo": "zumbi.14"}, {"acao": "animacao.s_attackbat", "palavra": "morre", "alvo": "zumbi.14"}],
  "maos_inicio": {"R": "Base.BaseballBat", "L": null},
- "quem": ["S", "zumbi.02", "zumbi.08", "zumbi.14"],
+ "quem": ["S", "zumbi.14", "zumbi.10", "zumbi.13"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "alto", "excecao": null},
@@ -381,10 +387,10 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "fontes": [],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [{"id": "zombierand1", "causa": "zumbi.14 avança"}],
+ "sons": [{"id": "zombierand1", "causa": "zumbi.14 avança"}, {"id": "batSwing", "causa": "taco na descida do s_attackbat"}, {"id": "bathit", "causa": "taco acerta zumbi.14"}],
  "derivados": [],
  "entra_de": "corte",
- "exemplo": {"tipo": "causa", "partes": [{"palavra": "três", "onde": "cena", "id": "zumbi.14", "ve": "o terceiro zumbi fecha o caminho"}, {"palavra": "morre", "onde": "modal", "ve": "MORTE"}]},
+ "exemplo": {"tipo": "causa", "partes": [{"palavra": "três", "onde": "cena", "id": "zumbi.14", "ve": "os três zumbis vêm juntos e ele foge"}, {"palavra": "morre", "onde": "modal", "ve": "MORTE"}]},
  "termos": []}
 ```
 
@@ -396,14 +402,15 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | luz | 18 h 18; fim de tarde de verão; sol a oeste, luz alaranjada que fica mais forte até o fim, sombra longa para leste; sem fonte acesa | tabela do verão em luz_do_jogo.json: ambiente cheio até 19,5 h, tom de 0,90/0,72/0,59 (17 h) a 0,91/0,63/0,47 (18,5 h) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
 | mão | `objeto.baseballbat` na direita | arma do mapa (22.8,21.4) |
-| animação | `animacao.s_shove_bat`; `animacao.s_walkbwdaimbat`; `animacao.s_attackbat` · zumbi: `animacao.z_shovestagger_2m` → `animacao.z_walk` → `animacao.z_hitleft` | mostra a regra na ordem da fala |
-| animais | nenhum bicho; só `zumbi.02` | um de cada vez |
+| animação | `animacao.s_shove_bat`, `animacao.s_walkbwdaimbat`, `animacao.s_attackbat`, `animacao.s_stomp` · zumbi: `animacao.z_shovestagger_2m`, `animacao.z_walk`, `animacao.z_hitleft`, `animacao.z_staggerbackfall`, `animacao.z_death` | mostra a regra na ordem da fala |
+| linha do tempo | 0–1 s: o 00 chega; atrás dele, longe, o 04 e, na rua, o 15. 1–2 s: empurra em "empurre"; EMPURRE (ESPAÇO). 2–3 s: o 00 cambaleia 2 m. 3–4 s: anda de costas em "recue"; RECUE. 4–5 s: golpe em "bata", o 00 cai; UM POR VEZ. 5–6 s: pisão, morre; só então o 04 chega. 6–6,5 s: golpe no 04 | cada segundo tem ação do jogo |
+| animais | nenhum bicho; `zumbi.00`, depois `zumbi.04`; fundo: `zumbi.15` na rua | um de cada vez |
 | objetos | `movel.trashcontainers_01_21` (28,34); `vegetacao.arvore_americanlinden_jumbo` (21,30); `vegetacao.f_bushes_1_77` (17.4,34.3) | lugar montado, posições do mapa |
 | chão | concreto da calçada, mato nas emendas | tufos e folhas (A3) |
 | câmera | de lado, acompanha o recuo | rota na horizontal da tela |
 | transição | corte | ficou só um atrás dele |
 | duração | 6,5 s | 17 palavras ÷ 2,6 |
-| som | `som.combate_batswing_wav`* taco na descida do s_attackbat; `som.combate_bathit_wav`* taco acerta zumbi.02 | som no quadro da ação |
+| som | `som.combate_batswing_wav`* taco na descida do s_attackbat; `som.combate_bathit_wav`* taco acerta zumbi.00 e zumbi.04 | som no quadro da ação |
 | modal | B · `Q.bloco` lista ×3: EMPURRE (ESPAÇO) em "empurre" · RECUE em "recue" · UM POR VEZ em "bata"; verde | uma linha com ✓ por passo |
 | fato | combate-empurrao, zum-ataque-grupo | espaço empurra; menos zumbis juntos = menos mordida |
 
@@ -411,9 +418,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 {"fala": "Então faça assim: empurre com a barra de espaço. Depois recue e bata em um por vez.",
  "lugar": "cenario.rua:praca-calcada",
  "hora": [18.3, 18.35],
- "acoes": [{"acao": "animacao.s_shove_bat", "palavra": "empurre", "alvo": "zumbi.02"}, {"acao": "animacao.s_walkbwdaimbat", "palavra": "recue", "alvo": "zumbi.02"}, {"acao": "animacao.s_attackbat", "palavra": "bata", "alvo": "zumbi.02"}],
+ "acoes": [{"acao": "animacao.s_shove_bat", "palavra": "empurre", "alvo": "zumbi.00"}, {"acao": "animacao.s_walkbwdaimbat", "palavra": "recue", "alvo": "zumbi.00"}, {"acao": "animacao.s_attackbat", "palavra": "bata", "alvo": "zumbi.00"}, {"acao": "animacao.s_stomp", "palavra": "um", "alvo": "zumbi.00"}, {"acao": "animacao.s_attackbat", "palavra": "vez", "alvo": "zumbi.04"}],
  "maos_inicio": {"R": "Base.BaseballBat", "L": null},
- "quem": ["S", "zumbi.02"],
+ "quem": ["S", "zumbi.00", "zumbi.04", "zumbi.15"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "segue", "excecao": null},
@@ -422,10 +429,10 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "fontes": [],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [{"id": "batSwing", "causa": "taco na descida do s_attackbat"}, {"id": "bathit", "causa": "taco acerta zumbi.02"}],
+ "sons": [{"id": "batSwing", "causa": "taco na descida do s_attackbat"}, {"id": "bathit", "causa": "taco acerta zumbi.00 e zumbi.04"}],
  "derivados": [{"numero": "1", "motivo": "\"um por vez\" escrito por extenso"}],
  "entra_de": "corte",
- "exemplo": {"tipo": "passo", "partes": [{"palavra": "empurre", "onde": "animacao", "ve": "ele empurra o zumbi"}, {"palavra": "recue", "onde": "animacao", "ve": "ele anda para trás em guarda"}, {"palavra": "bata", "onde": "animacao", "ve": "ele bate no zumbi, sozinho"}]},
+ "exemplo": {"tipo": "passo", "partes": [{"palavra": "empurre", "onde": "animacao", "ve": "ele empurra o zumbi"}, {"palavra": "recue", "onde": "animacao", "ve": "ele anda para trás em guarda"}, {"palavra": "bata", "onde": "animacao", "ve": "ele bate em um só, o outro ainda longe"}]},
  "termos": []}
 ```
 
@@ -437,14 +444,15 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | luz | 18 h 18; fim de tarde de verão; sol a oeste, luz alaranjada que fica mais forte até o fim, sombra longa para leste; sem fonte acesa | tabela do verão em luz_do_jogo.json: ambiente cheio até 19,5 h, tom de 0,90/0,72/0,59 (17 h) a 0,91/0,63/0,47 (18,5 h) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
 | mão | `objeto.baseballbat` na direita | arma do mapa (22.8,21.4) |
-| animação | `animacao.s_idleaimbat` · zumbi: `animacao.z_walk` | em guarda, com um zumbi só à frente |
-| animais | nenhum bicho; só `zumbi.02` | um de cada vez |
+| animação | `animacao.s_walkbwdaimbat`, `animacao.s_walkbwdaimbat_diagl`, `animacao.s_attackbat`, `animacao.s_stomp` · zumbi: `animacao.z_walk`, `animacao.z_walk2`, `animacao.z_hitleft`, `animacao.z_staggerbackfall`, `animacao.z_death` | em guarda, com um zumbi só à frente |
+| linha do tempo | 0–1 s: 11 e 01 vêm em V; ele anda de costas em "Resumindo". 1–2 s: DOIS JUNTOS riscado em "dois"; segue recuando na diagonal até o 11 ficar na frente. 2–3 s: golpe no 11. 3–4 s: segundo golpe, cai; UM DE CADA VEZ em "um". 4–5 s: pisão; o 01 chega só agora, ele recua em guarda | cada segundo tem ação do jogo |
+| animais | nenhum bicho; `zumbi.11` primeiro, `zumbi.01` depois; fundo: `zumbi.07` na rua | um de cada vez |
 | objetos | `movel.trashcontainers_01_21` (28,34); `vegetacao.arvore_americanlinden_jumbo` (21,30); `vegetacao.f_bushes_1_77` (17.4,34.3) | lugar montado, posições do mapa |
 | chão | concreto da calçada, mato nas emendas | tufos e folhas (A3) |
 | câmera | médio, de três quartos, um zumbi só no quadro | o certo à vista |
 | transição | mistura | continua da T7 |
 | duração | 5,0 s | 13 palavras ÷ 2,6 |
-| som | nenhum: só o ambiente do lugar | som no quadro da ação |
+| som | `som.combate_batswing_wav`* taco na descida do s_attackbat; `som.combate_bathit_wav`* taco acerta zumbi.11 | som no quadro da ação |
 | modal | B · `Q.bloco` lista ×2: DOIS JUNTOS ✗ em "dois" · UM DE CADA VEZ ✓ em "um" | o errado e o certo |
 | fato | zum-ataque-grupo | sem dado novo |
 
@@ -452,9 +460,9 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 {"fala": "Resumindo: nunca enfrente dois zumbis juntos. Brigue com um de cada vez.",
  "lugar": "cenario.rua:praca-calcada",
  "hora": [18.36, 18.4],
- "acoes": [{"acao": "animacao.s_idleaimbat", "palavra": "dois", "alvo": "zumbi.02"}],
+ "acoes": [{"acao": "animacao.s_walkbwdaimbat", "alvo": "zumbi.11"}, {"acao": "animacao.s_walkbwdaimbat_diagl", "palavra": "dois", "alvo": "zumbi.11"}, {"acao": "animacao.s_attackbat", "palavra": "juntos", "alvo": "zumbi.11"}, {"acao": "animacao.s_attackbat", "palavra": "um", "alvo": "zumbi.11"}, {"acao": "animacao.s_stomp", "palavra": "vez", "alvo": "zumbi.11"}],
  "maos_inicio": {"R": "Base.BaseballBat", "L": null},
- "quem": ["S", "zumbi.02"],
+ "quem": ["S", "zumbi.11", "zumbi.01", "zumbi.07"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "medio", "excecao": null},
@@ -463,10 +471,10 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
  "fontes": [],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [],
+ "sons": [{"id": "batSwing", "causa": "taco na descida do s_attackbat"}, {"id": "bathit", "causa": "taco acerta zumbi.11"}],
  "derivados": [],
  "entra_de": "T7.fim",
- "exemplo": {"tipo": "recap", "partes": [{"palavra": "dois", "onde": "modal", "ve": "DOIS JUNTOS, marcado como errado"}, {"palavra": "um", "onde": "cena", "id": "zumbi.02", "ve": "um zumbi só à frente dele"}]},
+ "exemplo": {"tipo": "recap", "partes": [{"palavra": "dois", "onde": "modal", "ve": "DOIS JUNTOS, marcado como errado"}, {"palavra": "um", "onde": "cena", "id": "zumbi.11", "ve": "ele bate em um só; o outro ainda não chegou"}]},
  "termos": []}
 ```
 
@@ -477,15 +485,16 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 | lugar | `cenario.rua`*, ponto 4: banco da praça (19,33), personagem em 20,33.8 | praça vazia, fim de tarde |
 | luz | 18 h 27; fim de tarde de verão; sol a oeste, luz alaranjada que fica mais forte até o fim, sombra longa para leste; sem fonte acesa | tabela do verão em luz_do_jogo.json: ambiente cheio até 19,5 h, tom de 0,90/0,72/0,59 (17 h) a 0,91/0,63/0,47 (18,5 h) |
 | roupa | `personagem.sobrevivente` (jaqueta verde, camiseta clara, jeans, bota marrom), sem mochila | personagem fixo das dicas (CLAUDE.md 4.3) |
-| mão | vazia; taco apoiado no banco | tchau legível |
-| animação | `animacao.s_emoteshrug`; `animacao.s_emotewavehi` | pergunta e despedida |
-| animais | `animal.rabbit` parado na grama ao fundo (17.5,39), inteiro no quadro aberto | a praça voltou a ficar calma |
-| objetos | `movel.furniture_seating_outdoor_01_0`* (19,33); `objeto.baseballbat` (apoiado no banco 19,33); `vegetacao.f_flowerbed_1_2` (20–24,31); `vegetacao.f_bushes_1_77` (17.4,34.3); `vegetacao.d_plants_1_21` (21.2,33) | lugar montado, posições do mapa |
+| mão | `objeto.baseballbat` na direita | tchau legível |
+| animação | `animacao.s_attackbat`, `animacao.s_stomp`, `animacao.s_walkbwdaimbat` · zumbi: `animacao.z_staggerbackfall`, `animacao.z_hitreact_flooronback`, `animacao.z_death`, `animacao.z_walk`, `animacao.z_walk2`, `animacao.z_walk3` | pergunta e despedida |
+| linha do tempo | 0–1 s: junto do banco, golpe no 07; ao fundo 01, 10 e 15 vêm da rua. 1–2 s: em "arranhão" o 07 cai. 2–3 s: pisão, morre. 3–4 s: em "Manda" recua em guarda. 4–4,6 s: segue recuando; a câmera sobe e mostra a praça, os corpos e os três vindo | cada segundo tem ação do jogo |
+| animais | nenhum bicho; `zumbi.07` cai; fundo: `zumbi.01`, `zumbi.10` e `zumbi.15` chegando | a praça voltou a ficar calma |
+| objetos | `movel.furniture_seating_outdoor_01_0`* (19,33); `vegetacao.f_flowerbed_1_2` (20–24,31); `vegetacao.f_bushes_1_77` (17.4,34.3); `vegetacao.d_plants_1_21` (21.2,33) | lugar montado, posições do mapa |
 | chão | grama com dente-de-leão, pedra e folhas | vida do chão (A3) |
-| câmera | de frente e sobe até ver a praça e a rua; segura 1 s | último plano sobe (G6) |
+| câmera | de lado no golpe e sobe até ver a praça e a rua; segura 1 s | último plano sobe (G6) |
 | transição | corte | voltou ao banco |
 | duração | 4,6 s | 12 palavras ÷ 2,6 |
-| som | nenhum: só o ambiente do lugar | som no quadro da ação |
+| som | `som.combate_batswing_wav`* taco na descida do s_attackbat; `som.combate_bathit_wav`* taco acerta zumbi.07 | som no quadro da ação |
 | modal | sem modal: só a pergunta, tela limpa para o fim | a fala não tem dado |
 | fato | nenhum: chamada final | sem dado |
 
@@ -493,18 +502,18 @@ O bloco `tomada` manda; a tabela explica. Ações sem chave em `acao-clipe.json`
 {"fala": "Já escapou só com um arranhão? Manda pra quem encara dois juntos.",
  "lugar": "cenario.rua:praca-banco",
  "hora": [18.45, 18.5],
- "acoes": [{"acao": "animacao.s_emoteshrug", "palavra": "arranhão", "alvo": "camera"}, {"acao": "animacao.s_emotewavehi", "palavra": "Manda", "alvo": "camera"}],
- "maos_inicio": {"R": null, "L": null},
- "quem": ["S", "animal.rabbit"],
+ "acoes": [{"acao": "animacao.s_attackbat", "alvo": "zumbi.07"}, {"acao": "animacao.s_stomp", "palavra": "arranhão", "alvo": "zumbi.07"}, {"acao": "animacao.s_walkbwdaimbat", "palavra": "Manda", "alvo": "zumbi.01"}],
+ "maos_inicio": {"R": "Base.BaseballBat", "L": null},
+ "quem": ["S", "zumbi.07", "zumbi.01", "zumbi.10", "zumbi.15"],
  "bicho_acao": null,
  "costas": false,
  "camera": {"tipo": "sobe", "excecao": null},
  "modais": [],
- "objetos": [{"id": "movel.furniture_seating_outdoor_01_0", "onde": "19,33"}, {"id": "objeto.baseballbat", "onde": "apoiado no banco 19,33"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "vegetacao.f_bushes_1_77", "onde": "17.4,34.3"}, {"id": "vegetacao.d_plants_1_21", "onde": "21.2,33"}],
+ "objetos": [{"id": "movel.furniture_seating_outdoor_01_0", "onde": "19,33"}, {"id": "vegetacao.f_flowerbed_1_2", "onde": "20–24,31"}, {"id": "vegetacao.f_bushes_1_77", "onde": "17.4,34.3"}, {"id": "vegetacao.d_plants_1_21", "onde": "21.2,33"}],
  "fontes": [],
  "primeiro_plano": null,
  "passagem": null,
- "sons": [],
+ "sons": [{"id": "batSwing", "causa": "taco na descida do s_attackbat"}, {"id": "bathit", "causa": "taco acerta zumbi.07"}],
  "derivados": [],
  "entra_de": "corte",
  "sem_modal": "sem modal: só a pergunta, tela limpa para o fim",
@@ -560,4 +569,5 @@ Descrição: A chance de cada ferida passar o vírus no jogo e por que dois zumb
 - 14% e 44% são de zumbi de frente, no padrão do jogo e entre os ataques que ferem; depois a roupa ainda pode segurar o golpe. De lado e pelas costas muda.
 - `cenario.rua`, móveis e sons sem aprovação na Central; "Cidade e rua" é o nicho do mapa, mas não está em `canal/cenarios-nichos.md`.
 - Taco: tirar o do mapa (22.8,21.4) no vídeo inteiro (na mão, no banco ou na mesa), para não aparecer em dobro.
+- Montagem (o kit `tomada.js` ainda não faz): zumbi com vida própria (chegar, reagir, cair, morrer, corpo que fica entre tomadas), horda de fundo andando, golpe e pisão presos ao zumbi alvo, separação dos três na corrida (T6). Conferir o ritmo golpe a golpe (P22) e o tempo de cada tomada na prévia.
 - Marca de sangue: usar só a pequena do antebraço; conferir na prévia se passa bem nas plataformas.
