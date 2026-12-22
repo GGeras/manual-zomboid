@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · sons do jogo `PZ_FootSteps_Concrete_02` a `_08` (passo no asfalto); `aplicar_tempos.py` mantém o PAL acertado à mão quando a voz é a mesma
 - 2026-12-22 · bruno (Claude) · `revisar.py` liga a placa de vídeo sozinho e os portões abrem na placa dedicada, não na integrada (chamado direto, desenhava no processador: quadro do EP61 311 s → 75 s); `PZ_GPU=0` força o processador
 - 2026-12-22 · bruno (Claude) · EP61 (O nível que vale dez) montado, sem render: cena na estrada do Sandbox com vento, guaxinim fugindo e coelho, voz provisória, modais. Kit: `zumbiEm`, `bichoDoJogo`/`andaBicho`, `bolsaPende`, `ancora`, desenho do chão sem piscar; portões CHÃO LISO, CLIMA NA FRENTE e DESLIZE medindo certo; 9 itens em `tamanho_jogo.json`
 - 2026-12-22 · bruno (Claude) · Impressão digital sem buracos (achado do chat do Minecraft): textura que só desliza, uma instância entre muitas e piscada do rosto agora mudam o número do quadro (`impressao.js`, `expressoes.js`)
