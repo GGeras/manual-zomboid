@@ -354,13 +354,13 @@ const TOMADAS = [
     if (lf < 21) respingo(AGUA_LIXO, lf, 6, .6); else if (lf >= tq + 11) respingo(AGUA_LIXO, lf, tq + 11, .5);
     som('waterSplash', { q: 21, causa: malhaDaMao('L'), motivo: 'o lixo sai da água na mão esquerda', db: -18 });
     som('waterSplash', { q: tq + 11, causa: 'S', motivo: 'o lixo que ele soltou cai na água', db: -20 });
-    voo(c, lf, [[0, W(26.2, 26.75), ME], [tg, W(26.15, 26.74), ME], [len, W(26.1, 26.72), ME * .84]]); },   // médio, no 2º ponto do píer (do fechado da T1; PLANO REPETIDO: T1, T2 e T10 eram fechados no píer)
+    voo(c, lf, [[0, W(26.2, 26.75), ME * 1.35], [tg, W(26.15, 26.74), ME * 1.35], [len, W(26.1, 26.72), ME * 1.13]]); },   // médio, no 2º ponto do píer (do fechado da T1; PLANO REPETIDO: T1, T2 e T10 eram fechados no píer)
   // T3 nível zero — de cima: lança (s_fishingcast) e espera; a boia longe com as ondulações
   (lf, f, len, c) => { hora(18.39, 18.43); if (PEIXE_PIER) PEIXE_PIER.visible = true; const tl = palavra(3, 'Agora') + 20, segs = [[0, 'Fishing:idle'], [tl, 'Fishing:cast', { q0: 0 }], [tl + nq('s_fishingcast') / .8 - 8, 'Fishing:idle']];
     const corpo = l => { seq(l, f - lf + l, PE, RY_LAGO, segs); maos({ R: ROD }); };
     corpo(lf); const L = lanca(lf, f, tl, ALVO3, corpo); if (BOIA) quem(BOIA); if (L.caiu && BOIA) expr({ olha: BOIA, peso: .6 * sm((lf - L.t) / 12) });
     som('fishingline', { q: Math.ceil(L.tr), causa: BOIA, motivo: 'a linha corre: a boia solta da ponta da vara', db: -16 });
-    voo(c, lf, [[0, MEIO(.3), AB], [len, MEIO(.36), AB * 1.06]]); },   // aberto: o píer até a boia (do médio da T2)
+    voo(c, lf, [[0, MEIO(.3), AB * 1.35], [len, MEIO(.36), AB * 1.43]]); },   // aberto: o píer até a boia (do médio da T2)
   // T4 margem — praia, aberto do alto: a boia perto da beira afunda → fisga → briga com os puxões do jogo (lado conforme o peixe) → o peixe vem
   // em zigue-zague até a beira → tira na areia (s_fishpickup): a vara fica na direita, o peixe pequeno entra na esquerda e vai para o peito (mostra)
   (lf, f, len, c) => { hora(18.45, 18.52); const { tb, ts, tf } = T4(len), FT = tf - ts, SEG = 24, tc = Math.ceil(tf + 21 / .8);
@@ -425,7 +425,7 @@ const TOMADAS = [
     corpo(lf); const L = lanca(lf, f, tl, LONGE, corpo); if (L.caiu) SETAS.push([seta, () => BOIA, lf - L.t]); if (BOIA) quem(BOIA); if (L.caiu && BOIA) expr({ olha: BOIA, peso: .6 * sm((lf - L.t) / 12) });
     som('fishingline', { q: Math.ceil(L.tr), causa: BOIA, motivo: 'a linha corre: a boia solta da ponta da vara', db: -16 });
     // geral do píer inteiro (o deck no meio do quadro, PLANO REPETIDO: T0, T3 e T9 eram o mesmo plano do lago) e a boia longe; no fim aproxima dele
-    voo(c, lf, [[0, W(25.2, 28.3), GE], [Math.round(len * .6), W(25.6, 28.5), GE], [len, MEIO(.12), GE * .85]]); },   // a boia segue no quadro até o corte
+    voo(c, lf, [[0, W(25.2, 28.3), GE * 1.3], [Math.round(len * .6), W(25.6, 28.5), GE * 1.3], [len, MEIO(.12), GE * .85]]); },   // a boia segue no quadro até o corte
   // T10 pergunta — vira de frente e acena (s_emotewavebye, esquerda) com a vara na direita; câmera fecha nele e sobe no fim
   (lf, f, len, c) => { hora(22.17, 22.19); const tw = cabe(palavra(10, 'Manda') - 10, 's_emotewavebye', len);
     pontaPara(LONGE);   // a linha está na água: no aceno a vara segue apontando para a boia (revisores 21/12: a ponta ia ao chão)

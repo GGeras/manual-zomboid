@@ -5,6 +5,7 @@ import { useEpisodios } from '../dados'
 import { STATUS_INFO, contarPorStatus, ordenar, rotulo } from '../dominio'
 import { STATUS, type Status } from '../tipos'
 import { Painel } from './painel'
+import { espaco, formatoDe, useEspaco } from '../espacos'
 
 const sem = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
@@ -12,7 +13,8 @@ export function Episodios() {
   const { data, isLoading, error } = useEpisodios()
   const [filtro, setFiltro] = useState<Status | null>(null)
   const [busca, setBusca] = useState('')
-  const eps = useMemo(() => ordenar(data ?? []), [data])
+  const atual = useEspaco()
+  const eps = useMemo(() => ordenar((data ?? []).filter((e) => formatoDe(e.slug) === atual)), [data, atual])
   const n = contarPorStatus(eps)
   const lista = eps.filter((e) => (!filtro || e.status === filtro) && (!busca || sem(`${e.ep} ${e.tema} ${e.titulo ?? ''}`).includes(sem(busca))))
 
@@ -23,10 +25,10 @@ export function Episodios() {
 
   return (
     <>
-      <h1 className="sr-only">Episódios</h1>
+      <h1 className="titulo mb-3 text-lg">{espaco(atual).curto}</h1>
       {/* o antigo Painel (fita, esteira, próximas postagens) mora aqui, fechado: pouco usado */}
       <details className="mb-5 rounded-md border border-borda px-3 py-2">
-        <summary className="cursor-pointer text-sm font-semibold text-osso-2 hover:text-osso">Resumo: esteira e próximas postagens</summary>
+        <summary className="cursor-pointer text-sm font-semibold text-osso-2 hover:text-osso">Resumo do canal: esteira e próximas postagens</summary>
         <div className="mt-3"><Painel /></div>
       </details>
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">

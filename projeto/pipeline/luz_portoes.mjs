@@ -1,4 +1,4 @@
-// luz_portoes.mjs — portões de BRILHO E COR (grupo 5 de canal/portoes.md §7; regras L4, L5, L7, L8, L10–L14, L16, L19, A12, C10, O2, V4, V6
+// luz_portoes.mjs — portões de BRILHO E COR (grupo 5 de canal/portoes.md §7; regras L4, L5, L7, L8, L10–L14, L16, L19, A12, C10, C13, O2, V4, V6
 // de canal/regras-de-cena.md). Arquivo próprio: o inspect.mjs segue com luz geral, vazio e enquadramento.
 // Uso (de projeto/): node pipeline/luz_portoes.mjs NN [até_s]        PZ_CHROME e PZ_GPU como no inspect.mjs
 // Saída: uma linha por achado "ERRO|ACEITO  t s  MENSAGEM — cena N", "N erro(s)" no fim (exit 1 com ERRO); cópia em out/Video NN - Nome/inspecao/luz.txt
@@ -10,6 +10,7 @@
 //   vinheta e clima: print da página (com o DOM) × canvas; com e sem a camada de clima
 //   luz pulou: intensidade de toda luz em todo quadro de cada tomada (sem desenhar); no corte, o brilho do chão comum (último quadro × 1º, mesmo lugar)
 //   costura: linha fina na diagonal do ladrilho dentro do mesmo chão (canvas no tamanho cheio); ficha × imagem: fonte acesa/apagada da ficha × quadro
+//   tangente na cabeça (C13): no passe de IDs, borda de objeto (com contraste) a < 12 px (saída 1080) da silhueta da cabeça
 // Amostras: 1º (+2), meio e último (−2) quadro de cada tomada (L15). Abertura fixa (EP.OFF) fora.
 // Tabela de luz do jogo: assets/pz/luz_do_jogo.json (pipeline/pz/luz_do_jogo.py, ClimateMain.lua + latitude 38).
 // Exceção só declarada: "aceitos" do epNN.ep.json ([de, até, "começo da mensagem", "motivo"]) -> ACEITO.
@@ -177,6 +178,8 @@ await page.evaluate(async CFG => {
   const pontuais = () => luzes().filter(l => ativa(l) && (l.isPointLight || l.isSpotLight));
   const FONTE = /lantern|lampi|lamp|candle|(^|[^a-z])velas?([^a-z]|$)|campfire|fogueira|fire|fogo|torch|tocha|flashlight|lanterna|fireplace|lareira|stove|fog[aã]o|lighting|lamppost|poste|bulb|l[aâ]mpada|abajur|lumin|television|flare|lighter|isqueiro|brasa|forge|forja|kiln|forno|window|janela/i;
   const FOGO = /campfire|fogueira|candle|(^|[^a-z])velas?([^a-z]|$)|torch|tocha|lantern|lampi/i;
+  // C13: o que não é "objeto de contraste" para a tangente (planta, árvore, água, fogo, fumaça, clima)
+  const TANG_FORA = /vegetation|e_newgrass|d_plants|f_bushes|f_trees|tree|[aá]rvore|bush|grass|tuft|plant|flower|weed|fern|leaf|leaves|water|agua|água|lago|fire|fogo|flame|chama|smoke|fuma|chuva|rain|neve|snow|n[eé]voa|fog/i;
   // peças do jogo que são fonte pelo apelido (cenarios.js PECAS_JOGO: fogueira = camping_01_4 acesa) — o ladrilho não traz "campfire" no nome
   const C = await import('./cenarios.js').catch(() => ({})), TILE_FOGO = new Set();
   Object.entries(C.PECAS_JOGO || {}).forEach(([k, v]) => { if (/fogueira|vela|lampi|lareira|fog[aã]o|tocha/i.test(k) && Array.isArray(v) && Array.isArray(v[1])) v[1].forEach(x => TILE_FOGO.add(Array.isArray(x) ? x[0] : x)); });
@@ -256,6 +259,26 @@ await page.evaluate(async CFG => {
         let F = null; try { F = renderRT(rtF, false); } catch { } finally { volta(); ls.forEach(([x, i]) => { x.intensity = i; }); }
         if (!F) continue; const ir = L => L.reduce((s, q) => s + .2126 * F[q * 4] + .7152 * F[q * 4 + 1] + .0722 * F[q * 4 + 2], 0) / L.length, a = ir(rosto), b = ir(peito);
         if (a > b * 1.05 + 1e-3) out.push(`LUZ POR BAIXO: rosto ${f2(a)} × peito ${f2(b)} de luz da fonte a ${f2(p.y - gy)} m do chão e ${f2(Math.hypot(p.x - S.g.position.x, p.z - S.g.position.z))} m dele (rosto ≤ peito)`); } }
+    // ---- C13 TANGENTE NA CABEÇA (22/12): borda de outro objeto (pedra, poste, cerca, móvel) a < 12 px (saída 1080 = 6 px nesta tela de 540) da
+    // silhueta da cabeça. Silhueta = pixels do personagem (passe de IDs) a ≤ 13 cm do centro da cabeça; borda = pixel do objeto com vizinho de
+    // outra coisa (o personagem não conta) e ≥ 15 de brilho entre os dois lados. Fora: chão, peça chata (< 12 cm), água, planta e árvore, fogo,
+    // efeito, bicho, zumbi e o item da mão (é do personagem)
+    if (Sv) { const hb = osso('Bip01_Head'), hn = osso('Bip01_HeadNub'), hc = hb && (hn ? hb.clone().add(hn).multiplyScalar(.5) : hb.clone().add(new T3.Vector3(0, .09, 0)));
+      const sc = hc && tela(hc), rp = hc ? raioPx(hc, .13) : 0, D = 6;
+      if (hc && sc[2] < 1 && sc[0] > -rp && sc[0] < W2 + rp && sc[1] > -rp && sc[1] < H2 + rp) { const mC = marca(I.lista, [S.g]);
+        const x0 = Math.max(1, Math.floor(sc[0] - rp - D - 1)), x1 = Math.min(W2 - 2, Math.ceil(sc[0] + rp + D + 1)), y0 = Math.max(1, Math.floor(sc[1] - rp - D - 1)), y1 = Math.min(H2 - 2, Math.ceil(sc[1] + rp + D + 1));
+        const cab = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (mC[I.ids[y * W2 + x]] && Math.hypot(x - sc[0], y - sc[1]) <= rp) cab.push([x, y]);
+        const OK = new Map(), objOk = ob => { if (!ob) return false; if (OK.has(ob)) return OK.get(ob); let r = !ob.isPoints && !ob.isLine && !ehChao(ob) && !ehAgua(ob);
+          if (r) for (let q = ob; q && q !== scene; q = q.parent) { const u = q.userData || {}; if (q === S.g || u.anim || u.maoItem || (u.uid && /^efeito\./.test(u.uid)) || (E.Z || []).some(z => z.g === q)) { r = false; break; } }
+          if (r && TANG_FORA.test(nomesF(ob) + ' ' + nome(ob))) r = false;
+          if (r) { bb.setFromObject(ob); if (bb.isEmpty() || bb.getSize(v1).y < .12) r = false; }
+          OK.set(ob, r); return r; };
+        let pior = null;
+        if (cab.length >= 6) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const p = y * W2 + x, id = I.ids[p], ob = I.lista[id]; if (!objOk(ob)) continue;
+          let borda = false; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q2 = (y + dy) * W2 + x + dx, i2 = I.ids[q2]; if (i2 === id || mC[i2]) continue; if (Math.abs(Y(C0, p) - Y(C0, q2)) >= 15) { borda = true; break; } }
+          if (!borda) continue; let dm = Infinity; for (const [cx, cy] of cab) { const dd = Math.hypot(x - cx, y - cy); if (dd < dm) dm = dd; }
+          if (dm < D && (!pior || dm < pior.d)) pior = { d: dm, ob }; }
+        if (pior) out.push(`TANGENTE NA CABEÇA: borda de ${nome(pior.ob)} a ${Math.round(pior.d * 2)} px da silhueta da cabeça (mín 12 px na saída 1080: pedra, poste, cerca e borda de móvel longe da cabeça)`); } }
     // ---- L4 / V6 sombras: A (assunto some, sombra fica), B (sem a sombra dele), C (sem a mancha)
     const SJ = sujeitos().filter(s => naTela(new T3.Vector3(s.x, s.y, s.z))); info.cond = cd.diaLimpo != null || cd.mancha != null || cd.semSol != null;
     if (SJ.length && (cd.diaLimpo || cd.mancha || cd.semSol)) {
