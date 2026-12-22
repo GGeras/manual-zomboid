@@ -24,3 +24,4 @@ Só entra aqui fato com **build B42.20+ ou arquivo do jogo** e **fonte**. Mudou 
 | cost-linha | Dá para tirar Linha de Pano ou Tiras de Jeans com agulha (Costura 1) | B42.22 | arquivos do jogo B42.22: media/scripts/generated/recipes/recipes_tailoring.txt PickThread | |
 | cost-tiras | Pano sai rasgando roupa de algodão; Tiras de Jeans e de Couro pedem tesoura ou faca afiada | B42.22 | arquivos do jogo B42.22: media/scripts/generated/recipes/recipes.txt RipClothing/RipDenimClothing | |
 | cost-xp | Cada remendo dá 2 de XP de Costura | B42.22 | arquivos do jogo B42.22: media/lua/shared/TimedActions/ISRepairClothing.lua | |
+| cost-tempo-nivel | Tempo da ação de remendar: 150 − 6 × nível de Costura (nível 0 = 150; nível 4 = 126) | B42.22 | media/lua/shared/TimedActions/ISRepairClothing.lua, getDuration, linha 90 | |
