@@ -58,7 +58,7 @@ const { fechado: FE, medio: ME, aberto: AB, geral: GE } = PLANO;
 const camera = (c, x, z, h) => camOn(c, x, z, h, .45);
 const zoom = (lf, len, a, b) => a * Math.pow(b / a, sm(lf / len));
 const somGrade = q => som('metal_hit', { q, causa: GATE[0].g, motivo: 'mão do zumbi no portão', db: -22 });
-const gemer = q => som('exercisegrunts', { q, causa: 'S', motivo: 'esforço dele na repetição', db: -20 });
+const gemer = q => som(['BH_MalePlayer_ExerciseGrunts_03', 'JL_MalePlayer_ExerciseGrunts_01', 'JL_MalePlayer_ExerciseGrunts_02'][q % 3], { q, causa: 'S', motivo: 'esforço dele na repetição', db: -20 });
 const esconde = (uid, v) => { const o = porUid(uid); if (o) o.visible = v; };
 const passo = (p, q, lf, t0, t1) => { const k = sm((lf - t0) / Math.max(1, t1 - t0)); return new THREE.Vector3(lerp(p.x, q.x, k), 0, lerp(p.z, q.z, k)); };
 const rumoDe = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
