@@ -35,8 +35,7 @@ import { WALL_H } from './tiles.js';
 // FIDELIDADE AO JOGO (Bruno 21/12) — liga só nos episódios do kit (≥ 60); os publicados e a Sandbox seguem como estão:
 //   ESCALA: personagem, bicho e item na escala do jogo (ModelScale 1,5: corpo 1,47 = 0,60 do andar); a câmera aproxima 1/ESC (o personagem fica do
 //     mesmo tamanho na tela e o mundo de desenho 29% maior em volta). Item e bicho sem escala própria (razão linear do jogo, V10).
-//   SOMBRA: a mancha elíptica do jogo (IsoGameCharacter.calculateShadowParams: 0,45 de lado, frente/trás pelos pés e cabeça, × 1,35; opacidade
-//     0,66 × luz do ladrilho) sob personagem e bicho; a sombra pintada dos desenhos nunca sai (tiles.js); a de sol fica suave (chão ≥ 0,75).
+//   SOMBRA: só a 3D do sol (Bruno 22/12: nada de mancha redonda sob personagem, zumbi e bicho); a sombra pintada dos desenhos nunca sai (tiles.js).
 //   LUZ: a tabela do jogo por hora e estação (luzDoJogo, assets/pz/luz_do_jogo.json); noite ~15% do dia, cinza; fonte com raio e força do script do item.
 window.__JOGO = true;
 // LUZ DE FONTE DO JOGO NO CHÃO (21/12, revisores: o píer "pulava" de cinza no geral da T9 para madeira quente no fechado da T10; o chão da noite
@@ -891,32 +890,14 @@ function checaAcende(k, c) { const ag = estadoFontes(k, c); if (ag._ok) return; 
     if (!a || !a.motivo) { console.error('KIT: fonte acende sem motivo', idFonte(L), 'T' + k, '(apagada antes no mesmo lugar; ficha fontes[].acende: { como, motivo })'); continue; }
     if (a.como === 'fade') L.fadeK = k; } }
 
-// ---------- sombra do jogo: a mancha elíptica sob personagem e bicho (IsoGameCharacter.calculateShadowParams + FBORenderShadows.addShadow) ----------
-// lado 0,45; frente e trás = (maior distância de cabeça e pés à pelve, para a frente / para trás, + 0,35) × 1,35; opacidade 0,66 × luz do ladrilho
-// (some no escuro). Medidas em ladrilhos, na escala do jogo (o corpo já está nela). Desenho macio (o jogo usa a textura de sombra com borda suave).
-const SOMBRA_TEX = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, '#fff'); r.addColorStop(.5, '#d9d9d9'); r.addColorStop(1, '#000'); g.fillStyle = '#000'; g.fillRect(0, 0, 64, 64); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
-  return new THREE.CanvasTexture(c); })();   // alphaMap lê o verde: cinza opaco (branco = sombra cheia)
-const SOMBRAS = [];
-const manchaNova = () => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#000', alphaMap: SOMBRA_TEX, transparent: true, depthWrite: false,
-    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.rotation.x = -Math.PI / 2; g.add(m); g.userData.sombraJogo = true;
-  [g, m].forEach(o => { o.userData.semLuz = true; o.userData.luzA = 1; o.raycast = () => { }; }); m.castShadow = false; m.receiveShadow = false; m.renderOrder = 1;
-  prop(g); scene.add(g); g.visible = false; return { g, m }; };
-const _ws = new THREE.Vector3(), _wp = new THREE.Vector3();
-// pontos (Vector3 do mundo) da cabeça e dos pés, pelve p, rumo ry: a elipse do jogo
-const mancha = (k, p, ry, pts, lado, luzT, y = 0) => { const M = SOMBRAS[k] || (SOMBRAS[k] = manchaNova()); const fx = Math.sin(ry), fz = Math.cos(ry); let fr = 0, tr = 0;
-  pts.forEach(q => { const dx = q.x - p.x, dz = q.z - p.z, a = dx * fx + dz * fz; if (a > 0) fr = Math.max(fr, Math.hypot(dx, dz)); else tr = Math.max(tr, Math.hypot(dx, dz)); });
-  const fm = (fr + .35) * 1.35, bm = (tr + .35) * 1.35; M.g.visible = true; M.g.position.set(p.x, y + .025, p.z); M.g.rotation.set(0, ry, 0);
-  M.m.scale.set(lado * 2, fm + bm, 1); M.m.position.set(0, 0, (fm - bm) / 2); M.m.material.opacity = .66 * clamp(luzT); return { lado, frente: +fm.toFixed(2), tras: +bm.toFixed(2), opacidade: +(.66 * clamp(luzT)).toFixed(2) }; };
-const sombraJogo = () => { SOMBRAS.forEach(M => M.g.visible = false); const T = ctxT(), I = T._luz || (LUZ && LUZ.info), lt = clamp((I ? I.luz : 1) + (T._fonteLuz || 0)); let k = 0, r = null;
-  if (S.g.visible) { S.g.updateMatrixWorld(true); const B = S.pz.bones, w = n => B[n].getWorldPosition(new THREE.Vector3()), pe = w('Bip01_Pelvis');
-    r = mancha(k++, pe, S.g.rotation.y, [w('Bip01_Head'), w('Bip01_L_Foot'), w('Bip01_R_Foot')], .45, lt, S.g.position.y); }
-  BICHOS.forEach(b => { if (!BV.has(b.g) || !vis(b.g)) return; const an = b.g.userData.anim; b.g.updateMatrixWorld(true); _b.makeEmpty();
-    if (an && an.order && an.order.length) an.order.forEach(o => _b.expandByPoint(o.getWorldPosition(_ws))); else _b.setFromObject(b.g);
-    const c = _b.getCenter(_wp), ry = b.g.rotation.y, fx = Math.sin(ry), fz = Math.cos(ry), sz = _b.getSize(_ws), lado = Math.max(.45, Math.abs(sz.x * fz) / 2 + Math.abs(sz.z * fx) / 2);
-    const comp = Math.abs(sz.x * fx) + Math.abs(sz.z * fz), pts = [new THREE.Vector3(c.x + fx * comp / 2, 0, c.z + fz * comp / 2), new THREE.Vector3(c.x - fx * comp / 2, 0, c.z - fz * comp / 2)];
-    mancha(k++, new THREE.Vector3(c.x, 0, c.z), ry, pts, Math.min(lado, .45 * 2), lt, b.g.position.y); });
-  T._sombra = r; };
+// ---------- sombra: só a 3D do sol (Bruno 22/12: sem mancha redonda sob personagem, zumbi e bicho) ----------
+// zumbiVivo(x, z): combate.js registra cada zumbi de pé no quadro. PARADO AO LADO DE ZUMBI (Bruno 22/12): parado (idle/emote) com zumbi a menos
+// de 2 m é erro; ele luta, empurra, pisa ou recua.
+export function zumbiVivo(x, z) { (ctxT()._vivos ??= []).push({ x, z }); }
+const ESCONDE = []; export function aoEsconder(fn) { ESCONDE.push(fn); }
+const PARADO = new Set();
+const checaParado = (T, k) => { if (PARADO.has(k) || !S.g.visible || !/^s_(idle|emote|thumbs)/.test(T.clipes[0] || '')) return;
+  const d = Math.min(...(T._vivos || []).map(z => Math.hypot(z.x - S.g.position.x, z.z - S.g.position.z))); if (d < 2) { PARADO.add(k); kit('PARADO AO LADO DE ZUMBI: T' + k + ', zumbi a ' + d.toFixed(1) + ' m com ' + T.clipes[0]); } };
 
 // ---------- som no quadro do evento (contrato: window.__SONS) ----------
 window.__SONS = window.__SONS || {};
@@ -1146,15 +1127,15 @@ export function rodar(shots, o = {}) { SHOTS = shots; RO = o; pisoSemCostura();
     if (!o.semEnquadra) { const C = naCurva(curva(k, len, roda), lf); if (Q.lf !== lf) roda(lf); aplica(C);
       Q.enquadra = { dy: +C.sy.toFixed(1), dh: +C.z.toFixed(3) }; }
     ground.visible = false;   // grama de reserva do motor: nunca no quadro (a borda é o mapa ou a neblina do jogo; portão GRAMA DO MOTOR)
-    luzDoQuadro(); sombraJogo(); plantas(); o.depois?.(f, k); publica(k, f);   // depois: o que projeta na tela com a câmera final (seta sobre objeto)
+    luzDoQuadro(); checaParado(Q, k); plantas(); o.depois?.(f, k); publica(k, f);   // depois: o que projeta na tela com a câmera final (seta sobre objeto)
   }));
 }
-const esconde = () => { PONTA_ALVO = null; DUP.forEach(o => { o.visible = true; }); DUP = []; SOMBRAS.forEach(M => M.g.visible = false); for (const k in MAO) MAO[k].g.visible = false; for (const k in CHAO) CHAO[k].visible = false; BICHOS.forEach(b => { if (!BV.has(b.g)) b.g.visible = false; }); BV = new Set(); IKV = null; S.posClip = null; };
+const esconde = () => { PONTA_ALVO = null; DUP.forEach(o => { o.visible = true; }); DUP = []; ESCONDE.forEach(f => f()); for (const k in MAO) MAO[k].g.visible = false; for (const k in CHAO) CHAO[k].visible = false; BICHOS.forEach(b => { if (!BV.has(b.g)) b.g.visible = false; }); BV = new Set(); IKV = null; S.posClip = null; };
 const publica = (k, f) => { const T = Q, d = DECT(k), RO_ = rostoDoQuadro(T, f);
   window.__tomada = { T: k, lf: T.lf, len: T.len, acao: T.acao, clipes: T.clipes, alvo: T.alvo, contato: T.contato, mao_osso: T.mao_osso, maos: T.maos,
     chao_itens: T.chao_itens, quem: [S.g.uuid, ...T.quem], bicho_acao: T.bicho_acao, costas: !!d.costas, gesto: T.gesto, hora: T.hora, sol: T.sol,
     camera_excecao: d.camera?.excecao || null, enquadra: T.enquadra, rosto: RO_,
-    escala: escalaDoQuadro(), luz: T._luz ? { noite: T._luz.noite, n: +T._luz.n.toFixed(3), luz: +T._luz.luz.toFixed(3), por: T._luz.por, nascer: T._luz.nascer, fonte_d: T._fonteD } : null, sombra: T._sombra || null }; };
+    escala: escalaDoQuadro(), luz: T._luz ? { noite: T._luz.noite, n: +T._luz.n.toFixed(3), luz: +T._luz.luz.toFixed(3), por: T._luz.por, nascer: T._luz.nascer, fonte_d: T._fonteD } : null }; };
 
 // ---------- escala do jogo no mundo 3D do lugar (V10) ----------
 // mundoDoJogo(raiz, objetos, catalogo): objeto de malha do mapa (catálogo cena.como 'malha') no tamanho LINEAR do jogo (maior lado do

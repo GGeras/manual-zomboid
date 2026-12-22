@@ -79,3 +79,6 @@ zip -q -9 -r projeto-manual-zomboid-v3-codigo.zip README.md engine.js pz.js pzte
 zip -q -9 -r projeto-manual-zomboid-v4-jogo.zip assets/pz assets/items     # só quando mudar modelos/ícones
 ```
 Áudios novos (`audio/nN.mp3`, `audio/nsN.json`) também entram no zip quando forem de episódio novo.
+
+## Combate (`combate.js`, 22/12)
+`horda(ids)`, `luta({ zumbis, p0, frente, golpes })` e `fundo(zumbis, ta, rotas)`; uso no cabeçalho do arquivo. Tudo depende só do quadro, e a luta continua entre tomadas. Arma na mão: `maos()` do kit.

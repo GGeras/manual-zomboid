@@ -4,7 +4,7 @@
 // Saída: uma linha por achado "ERRO|ACEITO  t s  MENSAGEM — cena N", "N erro(s)" no fim (exit 1 com ERRO); cópia em out/Video NN - Nome/inspecao/luz.txt
 // Como mede (tudo no mesmo quadro, sem mudar o episódio; o __seek seguinte refaz o quadro):
 //   quadro normal (canvas reduzido a 540×960) + passe de IDs (cada malha numa cor, alvo de render sem MSAA) = máscara de personagem, bicho, alvo, pele, chão
-//   sombra: o assunto some da cor mas continua fazendo sombra (A), sem a sombra dele (B), sem a mancha (C); razões no chão sob a pelve
+//   sombra: o assunto some da cor mas continua fazendo sombra (A) e sem a sombra dele (B)
 //   tabela: o mesmo quadro com as fontes apagadas na hora da tomada e ao meio-dia (relógio do kit), razão por canal no chão (linear, alvo float)
 //   pisca: quadro f e f+1 com a câmera e as luzes de f; diferença fora do que se move de propósito
 //   vinheta e clima: print da página (com o DOM) × canvas; com e sem a camada de clima
@@ -281,25 +281,19 @@ await page.evaluate(async CFG => {
           if (!borda) continue; let dm = Infinity; for (const [cx, cy] of cab) { const dd = Math.hypot(x - cx, y - cy); if (dd < dm) dm = dd; }
           if (dm < D && (!pior || dm < pior.d)) pior = { d: dm, ob }; }
         if (pior) out.push(`TANGENTE NA CABEÇA: borda de ${nome(pior.ob)} a ${Math.round(pior.d * 2)} px da silhueta da cabeça (mín 12 px na saída 1080: pedra, poste, cerca e borda de móvel longe da cabeça)`); } }
-    // ---- L4 / V6 sombras: A (assunto some, sombra fica), B (sem a sombra dele), C (sem a mancha)
-    const SJ = sujeitos().filter(s => naTela(new T3.Vector3(s.x, s.y, s.z))); info.cond = cd.diaLimpo != null || cd.mancha != null || cd.semSol != null;
-    if (SJ.length && (cd.diaLimpo || cd.mancha || cd.semSol)) {
-      const mch = new Set(), fora = new Set(); SJ.forEach(s => { s.mch = manchas(s.x, s.z, s.y); s.mch.forEach(m => mch.add(m)); });
-      SJ.forEach(s => malhas(s.raiz).forEach(m => { if (!mch.has(m)) fora.add(m); })); mch.forEach(m => fora.add(m));
+    // ---- L4 / V6 sombras: só a 3D (Bruno 22/12). A (assunto some, sombra fica) e B (sem a sombra dele); disco sob o corpo é erro
+    const SJ = sujeitos().filter(s => naTela(new T3.Vector3(s.x, s.y, s.z))); info.cond = cd.diaLimpo != null || cd.semSol != null;
+    SJ.forEach(s => { if (manchas(s.x, s.z, s.y).some(m => m.userData.sombraJogo || m.geometry?.type === 'CircleGeometry')) out.push(`SOMBRA REDONDA: ${s.nome} com disco no chão (só a sombra 3D)`); });
+    if (SJ.length && cd.semSol) {
+      const fora = new Set(); SJ.forEach(s => malhas(s.raiz).forEach(m => fora.add(m)));
       const IF = passeId(fora), sd = sunDir(), sl = Math.hypot(sd.x, sd.z) || 1;
-      SJ.forEach(s => { s.pt = mancha(IF, new T3.Vector3(s.x, s.y, s.z), .08, s.y);
-        s.lado = cd.semSol && E.sun.castShadow && ativa(E.sun) ? [.5, 1, 1.5].map(d => mancha(IF, new T3.Vector3(s.x - sd.x / sl * d, s.y, s.z - sd.z / sl * d), .08, s.y)).filter(Boolean) : []; });
-      const usa = SJ.filter(s => s.pt || s.lado.length);
-      if (usa.length) { const corpos = [...fora].filter(m => !mch.has(m)), cs = corpos.map(m => m.castShadow), vs = [...mch].map(m => m.visible);
-        const volta = troca(corpos, (ob, om, k) => matDe(ob, om, k, 'some')); let A, B, C;
-        try { desenha(); A = lerTela(); corpos.forEach(m => { m.castShadow = false; }); desenha(); B = lerTela(); mch.forEach(m => { m.visible = false; }); desenha(); C = lerTela(); }
-        finally { volta(); corpos.forEach((m, k) => { m.castShadow = cs[k]; }); [...mch].forEach((m, k) => { m.visible = vs[k]; }); desenha(); }
-        let rS = null; usa.forEach(s => { if (!s.pt) return; const a = media(A, s.pt), b = media(B, s.pt), c = media(C, s.pt); if (c < 8) return; s.rT = a / c; s.rM = b / c; if (s.eS) rS = s.rT; });
-        if (cd.diaLimpo) usa.forEach(s => { if (s.rT == null) return;
-          if (s.eS && s.rT > .75) out.push(`SOMBRA FRACA: chão sob a pelve do personagem a ${f2(s.rT)} do chão sem sombra (dia limpo: máx 0,75, mancha + sol)`);
-          if (!s.eS && rS != null && Math.abs(s.rT - rS) > .15) out.push(`SOMBRA FRACA: ${s.nome} com sombra ${f2(s.rT)} × personagem ${f2(rS)} no mesmo quadro (± 0,15)`); });
-        if (cd.mancha) usa.forEach(s => { if (s.rM != null && s.rM > .85) out.push(`MANCHA DE SOMBRA AUSENTE: ${s.nome} — chão sob a pelve a ${f2(s.rM)} sem a mancha (mancha elíptica do jogo: dia ≈ 0,5 de escuro; máx 0,85)`); });
-        if (cd.semSol) usa.forEach(s => { let mn = 1; s.lado.forEach(L => { const a = media(A, L), b = media(B, L); if (b >= 8) mn = Math.min(mn, a / b); });
+      SJ.forEach(s => { s.lado = E.sun.castShadow && ativa(E.sun) ? [.5, 1, 1.5].map(d => mancha(IF, new T3.Vector3(s.x - sd.x / sl * d, s.y, s.z - sd.z / sl * d), .08, s.y)).filter(Boolean) : []; });
+      const usa = SJ.filter(s => s.lado.length);
+      if (usa.length) { const corpos = [...fora], cs = corpos.map(m => m.castShadow);
+        const volta = troca(corpos, (ob, om, k) => matDe(ob, om, k, 'some')); let A, B;
+        try { desenha(); A = lerTela(); corpos.forEach(m => { m.castShadow = false; }); desenha(); B = lerTela(); }
+        finally { volta(); corpos.forEach((m, k) => { m.castShadow = cs[k]; }); desenha(); }
+        usa.forEach(s => { let mn = 1; s.lado.forEach(L => { const a = media(A, L), b = media(B, L); if (b >= 8) mn = Math.min(mn, a / b); });
           if (mn < .9) out.push(`SOMBRA DE SOL FORA DA CONDIÇÃO: ${s.nome} faz sombra de sol (${f2(mn)} do chão, mín 0,9) em ${cd.noite ? 'noite' : cd.interior ? 'interior' : cd.clima}`); }); } }
     // ---- L14 LUZ SEM FONTE
     const fc = nomeados(FONTE).map(x => [x, centro(x)]);
@@ -580,7 +574,7 @@ for (let i = 1; i < T.length; i++) { const u = ULT[i - 1], v = PRI[i]; if (!u ||
 await browser.close();
 if (!VIS.kit) INFO.push('INFO: sem window.__tomada (episódio sem o kit): ASSUNTO ESCURO, LUZ NA MÃO APAGADA, LUZ FORA DA TABELA, COR FORA DA HORA pulados; LAMPIÃO DE DIA e sombras pela etiqueta EP.luz da cena');
 else if (!VIS.hora) INFO.push('INFO: o kit não publicou hora (hora() não chamada): LUZ FORA DA TABELA, COR FORA DA HORA pulados');
-if (!VIS.cond) INFO.push('INFO: sem hora do kit nem etiqueta EP.luz nas cenas: SOMBRA FRACA, MANCHA DE SOMBRA AUSENTE, SOMBRA DE SOL FORA DA CONDIÇÃO e LAMPIÃO DE DIA pulados');
+if (!VIS.cond) INFO.push('INFO: sem hora do kit nem etiqueta EP.luz nas cenas: SOMBRA DE SOL FORA DA CONDIÇÃO e LAMPIÃO DE DIA pulados');
 if (!TAB) INFO.push('INFO: sem assets/pz/luz_do_jogo.json (python pipeline/pz/luz_do_jogo.py): LUZ FORA DA TABELA e COR FORA DA HORA pulados');
 else if (VIS.hora && !VIS.tabela) INFO.push('INFO: tabela de luz não medida (relógio do kit sem luz().hora, cena interior ou chão < 400 px)');
 INFO.push(`INFO: estação ${EST}; ${VIS.amostras} amostra(s) (1º, meio e último quadro de cada tomada); LUZ PULOU em todo quadro`);
