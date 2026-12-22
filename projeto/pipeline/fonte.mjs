@@ -1,0 +1,7 @@
+// fonte.mjs — "fonte" = conteúdo (raiz) ou nome, tamanho e data (assets) de todo arquivo que a página carrega (js, css, html, json, áudio de tempos e imagens). Fonte igual = a
+// impressão digital já calculada vale (revisar.py e render_par.py usam a mesma; a página só é percorrida uma vez). 22/12
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
+const PULA = /^(out|node_modules|audio|music|sfx|\.pedacos|versoes)$/, EXT = /\.(js|mjs|css|html|json|png|jpg|webp|woff2?)$/i;
+// pagina = 'ep60.html': os arquivos dos outros episódios não contam, e texto da raiz vai pelo conteúdo (aplicar_tempos.py regrava o cfg igual)
+export function fonte(pagina = '', raiz = '.') { const eu = path.basename(pagina, '.html'); const h = crypto.createHash('sha1'); const anda = d => { for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) { if (e.name.startsWith('.') || PULA.test(e.name)) continue; const f = path.join(d, e.name);
+    if (e.isDirectory()) { if (!/pipeline$|catalogo$|tools$/.test(f)) anda(f); } else if (EXT.test(e.name)) { if (d === raiz && /^ep[\dz]\w*\./.test(e.name) && !e.name.startsWith(eu + '.')) continue; if (d === raiz) { h.update(e.name); h.update(fs.readFileSync(f)); continue; } const s = fs.statSync(f); h.update(`${f}:${s.size}:${Math.round(s.mtimeMs)};`); } } }; anda(raiz); return h.digest('hex'); }

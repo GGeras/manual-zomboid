@@ -349,7 +349,7 @@ export function sentarNaBeirada(f, alvo, ry, altura) {
 
 // ---------- armadilhas do jogo (05/12, EP36): sprites constructedobjects_01, pares aberta/fechada de TrapDefinition.lua ----------
 export function armadilhaJogo(C, tipo, i, j) {
-  const [aberta, fechada] = { caixote: [2, 3], caixa: [4, 5], gaiola: [8, 9], gravetos: [13, 12], laco: [16, 17] }[tipo];
+  const [aberta, fechada] = { caixote: [3, 2], caixa: [4, 5], gaiola: [8, 9], gravetos: [13, 12], laco: [16, 17], ratoeira: [18, 19] }[tipo];
   const a = C.placa('constructedobjects_01_' + aberta, i, j), b = C.placa('constructedobjects_01_' + fechada, i, j), x = b.position.x;
   const t = { i, j, p: C.at(i, j), set(f = false) { a.visible = !f; b.visible = f; return t; }, off() { a.visible = b.visible = false; }, treme(k) { b.position.x = x + k; } };
   return t;

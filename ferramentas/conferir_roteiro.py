@@ -39,6 +39,11 @@ Checagens (cada uma nasceu de erro repetido; canal/portoes.md):
      (texto do cfg ou da ficha, ou ícone do item numa célula).
   w. MODAL ESTÁTICA (T8): bloco de modal A/B (nível pela ficha; bloco de nível C fica fora) com ≥ 2 elementos que entram todos na mesma palavra.
   x. FECHO SEM SUBIR (G6, parte do texto): fim da última palavra (som da voz no mp3; sem ffmpeg, PAL) a < 1 s do fim do vídeo, ou depois dele.
+  22/12 (explicação com exemplo visual, só EP >= 61; a parte da ficha roda também no decupagem.py, antes do cfg):
+  y. FALA SEM EXEMPLO / EXEMPLO FORA DA FALA / EXEMPLO SEM LASTRO / EXEMPLO SÓ NA MODAL (D17); IDEIA DEMAIS NA TOMADA (D18);
+     TERMO SEM EXPLICAÇÃO (D19); RECAPITULAÇÃO AUSENTE / LONGA / COM DADO NOVO / SEM O GANCHO (D20); COMPARAÇÃO SEM DOIS LADOS (T19).
+  z. EXEMPLO FORA DA MODAL (T19: parte com onde "modal" sem peça que entre na mesma palavra no cfg); NÚMERO PARADO (T20: exemplo "numero" sem
+     contador de/ate, ou contador que parte de número que a voz não disse).
 Exceção só declarada: "aceitos" do epNN.ep.json ([de, até, "começo da mensagem", "motivo"]; de/até em s do vídeo ou null).
 """
 import sys, os, re, json, glob, unicodedata, subprocess
@@ -97,10 +102,19 @@ def numeros(texto, estrito=False, fala=False):
                 else: break
                 comp += 1; j += 1
                 if j < len(tk) and tk[j] in MULT: continue
+                if last == 1000 and j < len(tk) and UNI.get(tk[j], 0) >= 100: continue   # "mil duzentos e setenta e cinco" = 1275
                 # "quinhentos e vinte e cinco", "vinte e um", "mil e quinhentos" (nunca "um e três" = dois números)
                 if j + 1 < len(tk) and tk[j] == 'e' and tk[j + 1] in UNI and last >= 20 and last % 10 == 0 and UNI[tk[j + 1]] < last: j += 1; continue
                 break
             v = tot + cur; nxt = tk[j] if j < len(tk) else ''
+            if nxt == 'virgula' and j + 1 < len(tk) and tk[j + 1] in UNI:   # "sete vírgula dois" = 7,2; "vírgula zero cinco" = ,05
+                k, zeros = j + 1, ''
+                while k < len(tk) and tk[k] == 'zero': zeros += '0'; k += 1
+                d = 0
+                if k < len(tk) and tk[k] in UNI:
+                    d = UNI[tk[k]]; k += 1
+                    if d >= 20 and d % 10 == 0 and k + 1 < len(tk) and tk[k] == 'e' and 0 < UNI.get(tk[k + 1], 0) < 10: d += UNI[tk[k + 1]]; k += 2
+                out.append(float(f'{v}.{zeros}{d}')); i = k; continue
             if nxt in FRAC and nxt not in ('meio', 'meia') and 0 < v < 10 and not perto(j):   # "um quarto", "dois terços"
                 out.append(v / FRAC[nxt]); i = j + 1; continue
             if nxt in ('quilo', 'quilos', 'kg') and j + 2 < len(tk) and tk[j + 1] == 'e' and tk[j + 2] in UNI and UNI[tk[j + 2]] >= 100:   # "um quilo e quatrocentos" = 1,4
@@ -235,7 +249,8 @@ def ler_cfg(nn):
             if i is None: nao.append(f'linha {linha}: modal sem tomada ({kv.get("at")})'); continue
             nv = kv.get('n'); nv = (texto_js(nv) if nv and nv[0] in '\'"`' else CONST.get(nv)) if nv else None
             bl = next(((p0, cab) for p0, p1, cab in reversed(BLOCOS) if p0 < a < p1), (None, None))
-            modais.append(dict(i=i, txt=txt, at=at, linha=linha, derivado=texto_js(kv['derivado']) if 'derivado' in kv else None, fonte='modal',
+            de = float(kv['de']) if re.fullmatch(r'-?[\d.]+', kv.get('de', '')) else None   # partida do contador (T20)
+            modais.append(dict(i=i, txt=txt, at=at, linha=linha, derivado=texto_js(kv['derivado']) if 'derivado' in kv else None, fonte='modal', de=de,
                                s=texto_js(kv['s']) if 's' in kv else None, n=nv, bloco=bl[0], cab=bl[1] == a))
     for mm in re.finditer(r'Q\.(linha|selo|dias)\(', msk):
         a = mm.end(); d = 1
@@ -491,6 +506,146 @@ def fim_audivel(nome):   # s do fim audível do arquivo do sfx (silencedetect -4
     _DUR[nome] = v; return v
 
 # ---------------------------------------------------------------- portão
+# ---------------------------------------------------------------- 22/12: explicação com exemplo visual (regras-de-cena D17–D20, T19, T20)
+EP_DIDATICA = 61   # vale daqui em diante; episódio anterior não tem o campo "exemplo"
+def tem_didatica(nn): return int(re.sub(r'\D', '', str(nn)) or 0) >= EP_DIDATICA
+# tipo do exemplo → mínimo e máximo de partes
+EXEMPLOS = {'causa': (2, 4), 'certo-errado': (2, 2), 'antes-depois': (2, 2), 'numero': (1, 3), 'termo': (1, 3), 'passo': (1, 4), 'mostra': (1, 3), 'recap': (2, 3)}
+COMPARA = re.compile(r'\b(dobro|triplo|metade|vezes (?:mais|menos|maior|menor)|em vez de|(?:mais|menos|maior|menor|melhor|pior)(?: \w+){0,2} (?:do )?que)\b')
+VAZIAS = COMUNS | set('''voce esta este isto isso aquilo entao porque ainda sobre entre depois quase nunca sempre coisa jogo personagem resumindo resto manda
+quer faz fazer vira ficar pode poder precisa cada muito'''.split())
+
+def termos_do_jogo():
+    """Termos que quem não joga não conhece: habilidades, moodles, traços e profissões de nomes-ptbr.md (com a grafia do jogo)."""
+    p = os.path.join(RAIZ, 'info-validada', 'nomes-ptbr.md'); out, liga, moodle = set(), False, False
+    if not os.path.exists(p): return out
+    for ln in open(p, encoding='utf-8'):
+        if ln.startswith('## '): liga = bool(re.search(r'habilidade|moodle|tra[çc]os|cria[çc][ãa]o de personagem', ln, re.I)); moodle = 'oodle' in ln; continue
+        if not liga or not ln.startswith('|') or set(ln.strip()) <= set('|-: '): continue
+        c = [x.strip() for x in ln.strip().strip('|').split('|')]
+        for n in re.split(r'\s*[·;]\s*', c[1] if moodle and len(c) > 1 else c[0]):
+            n = re.sub(r'\*|\(.*?\)', '', n).strip()
+            if len(n) >= 4 and n[0].isupper(): out.add(n)
+    return out
+
+def termos_na_fala(fala, nomes):
+    """Termos do jogo ditos na fala: nome com a maiúscula do jogo fora do começo da frase, e XP, moodle e traço."""
+    out = [n for n in ('XP', 'moodle', 'traço') if re.search(r'\b' + n + r's?\b', fala, 0 if n == 'XP' else re.I)]
+    for n in nomes:
+        for m in re.finditer(r'(?<!\w)' + re.escape(n) + r'(?!\w)', fala):
+            if re.search(r'[^\s.?!:"“]\s*$', fala[:m.start()]): out.append(n); break
+    return [n for n in out if not any(n != o and n in o for o in out)]   # "Dor" dentro de "Dor Intensa"
+
+def _ids_fato(t):
+    f = t.get('fato')
+    f = f.get('ids') if isinstance(f, dict) else f
+    return [x.strip() for x in (re.split(r'[,;]', f) if isinstance(f, str) else f or []) if str(x).strip()]
+
+def _na_cena(t):   # nomes do que está à vista na tomada, pela ficha
+    out = {o.get('id') if isinstance(o, dict) else o for o in t.get('objetos') or []} | set(t.get('quem') or []) | {t.get('bicho_acao')}
+    out |= {v for k, v in (t.get('maos_inicio') or {}).items() if k in ('R', 'L')}
+    for a in t.get('acoes') or []:
+        if isinstance(a, dict): out |= {(a.get('pega') or {}).get('item'), str(a.get('alvo') or '').split('@')[0]}
+    return {str(x) for x in out if x}
+
+def didatica(TD, TXT):
+    """Portões da ficha (D17–D20, T19), sem cfg: [(tomada ou None, mensagem)]. TD = tomadas (tomadas.json ou ficha), TXT = falas."""
+    out, N = [], min(len(TD), len(TXT)); E = lambda i, m: out.append((i, m))
+    if not N: return out
+    pos = lambda i, w: sa(TXT[i] or '').find(sa(w)) if w else -1
+    recap = next((i for i in range(N - 1, 0, -1) if sa(TXT[i] or '').strip().startswith('resumindo')), None)
+    ex = [t.get('exemplo') if isinstance(t.get('exemplo'), (dict, str)) else None for t in TD[:N]]
+    # D17: exemplo da fala, com as partes nas palavras
+    sem, na_cena, com = [], 0, 0
+    for i in range(N):
+        e, t = ex[i], TD[i]
+        if isinstance(e, str) and re.match(r'\s*nenhum\s*:\s*\S', e, re.I): sem.append(i); continue
+        if not isinstance(e, dict) or not e: E(i, f'FALA SEM EXEMPLO: falta "exemplo" {{tipo, partes: [{{palavra, onde, ve}}]}} no bloco tomada (ou "nenhum: motivo"); fala: "{TXT[i]}"'); continue
+        tipo, partes = e.get('tipo'), [p for p in e.get('partes') or [] if isinstance(p, dict)]
+        if tipo not in EXEMPLOS: E(i, f'FALA SEM EXEMPLO: tipo "{tipo}" não existe ({", ".join(EXEMPLOS)})'); continue
+        a, b = EXEMPLOS[tipo]; com += 1
+        if not a <= len(partes) <= b: E(i, f'FALA SEM EXEMPLO: "{tipo}" pede {a if a == b else f"{a} a {b}"} parte(s), a ficha tem {len(partes)}')
+        ant = -1
+        for p in partes:
+            w, onde = str(p.get('palavra') or ''), p.get('onde')
+            k = pos(i, w)
+            if k < 0: E(i, f'EXEMPLO FORA DA FALA: a palavra "{w}" não está na fala "{TXT[i]}"')
+            elif sa(TXT[i]).find(sa(w), ant + 1) < 0: E(i, f'EXEMPLO FORA DA FALA: "{w}" vem antes da parte anterior ou na mesma palavra (cada parte numa palavra, na ordem da voz)')
+            else: ant = sa(TXT[i]).find(sa(w), ant + 1)
+            if not str(p.get('ve') or '').strip(): E(i, f'EXEMPLO SEM LASTRO: a parte "{w}" não diz o que se vê ("ve")')
+            if onde == 'animacao':
+                if not t.get('acoes'): E(i, f'EXEMPLO SEM LASTRO: "{w}" na animação e a tomada não tem acoes')
+            elif onde == 'modal':
+                if not t.get('modais') and not t.get('ficha'): E(i, f'EXEMPLO SEM LASTRO: "{w}" na modal e a tomada não tem modais nem ficha')
+            elif onde == 'cena':
+                if p.get('id') not in ('lugar', 'hora') and str(p.get('id') or '') not in _na_cena(t):
+                    E(i, f'EXEMPLO SEM LASTRO: "{w}" na cena com id "{p.get("id") or ""}" fora de objetos/quem/mãos da tomada (ou "lugar"/"hora")')
+            else: E(i, f'EXEMPLO SEM LASTRO: "onde" da parte "{w}" é "{onde}" (cena, animacao ou modal)')
+        na_cena += any(p.get('onde') in ('cena', 'animacao') for p in partes)
+        if tipo == 'numero' and not numeros(TXT[i], fala=True): E(i, f'FALA SEM EXEMPLO: tipo "numero" numa fala sem número ("{TXT[i]}")')
+    if len(sem) > 2: E(sem[2], f'FALA SEM EXEMPLO: {len(sem)} tomadas com "nenhum: motivo" (T{", T".join(map(str, sem))}); máx 2 por vídeo')
+    if com and na_cena * 2 < com: E(None, f'EXEMPLO SÓ NA MODAL: {na_cena} de {com} exemplos têm parte na cena ou na animação (mín. metade: a cena explica, a modal completa)')
+    # T19: fala que compara mostra os dois lados
+    for i in range(N):
+        m = COMPARA.search(sa(TXT[i] or ''))
+        if m and isinstance(ex[i], dict) and len(ex[i].get('partes') or []) < 2:
+            E(i, f'COMPARAÇÃO SEM DOIS LADOS: a fala compara ("{m.group(0)}") e o exemplo tem 1 parte só (os dois lados à vista: certo-errado, antes-depois ou duas partes)')
+    # D18: uma ideia nova por tomada (gancho e recapitulação fora)
+    vistos = set()
+    for i in range(N):
+        novos = [x for x in dict.fromkeys(_ids_fato(TD[i])) if x not in vistos]; vistos |= set(novos)
+        if i and i != recap and len(novos) > 1: E(i, f'IDEIA DEMAIS NA TOMADA: {len(novos)} fatos novos ({", ".join(novos)}); máx 1 por fala (dividir em duas tomadas ou cortar)')
+    # D19: termo do jogo explicado até 2 tomadas depois da 1ª vez, com o objeto ou o ícone à vista
+    nomes, dito, dec = termos_do_jogo(), {}, {}
+    for i in range(N):
+        for n in termos_na_fala(TXT[i] or '', nomes): dito.setdefault(n, i)
+        for d in TD[i].get('termos') or []:
+            if not isinstance(d, dict): continue
+            n, x, mo = str(d.get('termo') or ''), str(d.get('explica') or ''), str(d.get('mostra') or ''); dec.setdefault(sa(n).rstrip('s'), i)
+            if pos(i, n) < 0: E(i, f'TERMO SEM EXPLICAÇÃO: "{n}" declarado em termos e não está na fala')
+            if len(x.split()) < 3 or pos(i, x) < 0: E(i, f'TERMO SEM EXPLICAÇÃO: "explica" de "{n}" tem de ser um trecho da fala com 3 palavras ou mais (veio "{x}")')
+            if mo == 'modal':
+                if not TD[i].get('modais') and not TD[i].get('ficha'): E(i, f'TERMO SEM EXPLICAÇÃO: "{n}" mostrado na modal e a tomada não tem modal')
+            elif mo not in _na_cena(TD[i]): E(i, f'TERMO SEM EXPLICAÇÃO: "mostra" de "{n}" é "{mo}", fora de objetos/quem/mãos da tomada (ou "modal")')
+    for n, i in dito.items():
+        k = dec.get(sa(n).rstrip('s'))
+        if k is None: E(i, f'TERMO SEM EXPLICAÇÃO: "{n}" é dito na T{i} e nenhuma tomada o explica (termos: [{{termo, explica, mostra}}])')
+        elif k > i + 2: E(i, f'TERMO SEM EXPLICAÇÃO: "{n}" é dito na T{i} e só é explicado na T{k} (máx 2 tomadas depois)')
+    # D20: recapitulação curta que paga o gancho
+    if recap is None or recap < N - 2: E(None if recap is None else recap, 'RECAPITULAÇÃO AUSENTE: uma das 2 últimas falas começa com "Resumindo:"')
+    else:
+        f = TXT[recap]; pal = len(re.findall(r'[\wÀ-ÿ]+', f))
+        if pal > 18: E(recap, f'RECAPITULAÇÃO LONGA: {pal} palavras (máx 18)')
+        antes = [v for j in range(recap) for v in numeros(TXT[j] or '', fala=True)]
+        nn_ = sorted({fmt(v) for v in numeros(f, estrito=True) if not tem(v, antes)})
+        fn = [x for x in _ids_fato(TD[recap]) if x not in {y for j in range(recap) for y in _ids_fato(TD[j])}]
+        if nn_ or fn: E(recap, 'RECAPITULAÇÃO COM DADO NOVO: ' + ' e '.join(x for x in (nn_ and 'número ' + ', '.join(nn_), fn and 'fato ' + ', '.join(fn)) if x) + ' que nenhuma fala anterior trouxe')
+        chave = lambda x: {w.rstrip('s') for w in re.findall(r'[a-z]{4,}', sa(x or '')) if w not in VAZIAS and w not in UNI}
+        if not (chave(f) & chave(TXT[0])) and not (set(numeros(f, estrito=True)) & set(numeros(TXT[0] or '', estrito=True))):
+            E(recap, f'RECAPITULAÇÃO SEM O GANCHO: nenhuma palavra-chave nem número do gancho ("{TXT[0]}") volta em "{f}"')
+        if isinstance(ex[recap], dict) and ex[recap].get('tipo') != 'recap': E(recap, 'RECAPITULAÇÃO AUSENTE: a fala "Resumindo:" leva exemplo do tipo "recap" (2 ou 3 partes; Q.bloco com lista)')
+    return out
+
+def didatica_tela(TD, TXT, modais):
+    """Portões do cfg (T19, T20): o exemplo declarado na modal existe nela, na mesma palavra; número que anda."""
+    out, N = [], min(len(TD), len(TXT))
+    for i in range(N):
+        e = TD[i].get('exemplo')
+        if not isinstance(e, dict): continue
+        M = [m for m in modais if m['i'] == i]; ats = [sa(m['at'].get('palavra') or '') for m in M if (m.get('at') or {}).get('tipo') == 'na']
+        P = [p for p in e.get('partes') or [] if isinstance(p, dict) and p.get('onde') == 'modal' and p.get('palavra')]
+        for p in P:
+            w = sa(str(p['palavra']))
+            if not any(a and (w in a or a in w) for a in ats):
+                out.append((i, f'EXEMPLO FORA DA MODAL: "{p["palavra"]}" ({p.get("ve")}) está na ficha e nenhuma peça da modal entra nessa palavra (cfg: at: na({i}, \'{p["palavra"]}\'))'))
+        if e.get('tipo') == 'numero' and P:
+            C = [m for m in M if 'ate' in m['txt']]
+            if not C: out.append((i, 'NÚMERO PARADO: exemplo "numero" na modal sem contador (Q.bloco com { conta: [{ de, ate, un, at }] } ou célula com de/ate)'))
+            ditos = [0.0] + [v for t in TXT[:i + 1] for v in numeros(t or '', fala=True)]
+            for m in C:
+                if m.get('de') is not None and not tem(m['de'], ditos): out.append((i, f'NÚMERO PARADO: o contador parte de {fmt(m["de"])}, que a voz não disse (cfg linha {m["linha"]}): partir de 0 ou do valor já dito'))
+    return out
+
 def main(nn):
     TXT, EP, modais, titulos, nao = ler_cfg(nn)
     man = json.load(open(os.path.join(PROJ, f'ep{nn}.ep.json'), encoding='utf-8'))
@@ -661,6 +816,12 @@ def main(nn):
     hora1 = lambda t: (t.get('hora') or [None])[-1] if isinstance(t.get('hora'), list) else t.get('hora')
     com_S = lambda t: not t.get('quem') or 'S' in t.get('quem')
     tit_de = lambda i: ' '.join(v for m in titulos if m['i'] == i for v in m['txt'].values() if isinstance(v, str))
+
+    # y, z: explicação com exemplo visual (D17–D20, T19, T20), EP >= 61
+    if tem_didatica(nn):
+        if any(TD):
+            for i, msg in didatica(TD, TXT) + didatica_tela(TD, TXT, modais): E(i, msg)
+        else: E(None, 'FALA SEM EXEMPLO: sem ficha legível para conferir D17–D20, T19 e T20')
 
     # i: SÍMBOLO SEM SENTIDO (T17), no texto de modal e título
     for m in modais + titulos:

@@ -397,6 +397,14 @@ const INI = await page.evaluate(async ({ TOM }) => {
       if (Sv) ve(S.g, 'personagem'); bichos.forEach(o => { const b3 = caixa3(o); if (b3 && FR.intersectsBox(b3)) ve(o, nome(o)); }); });
     // P20/N5: roupa (peças visíveis do personagem)
     if (Sv && S.pz.meshes) { out.roupa = Object.entries(S.pz.meshes).filter(([, m]) => m && seen(m)).map(([kk, m]) => kk + (m.userData && m.userData.extra ? '*' : '')).sort();
+      // 22/12: a calça, a camiseta e a bota são pintadas no corpo (layers) e a jaqueta tem cor: a lista de peças não via troca nem peça sumida
+      const FO = S.o || {}, FP = PZ.SOBREVIVENTE, EXT = new Set(['skin', 'hair', 'beard', 'hairColor', 'beardColor']), decl = window.EP && window.EP.visual && typeof window.EP.visual === 'object' ? window.EP.visual : {};
+      G('ROUPA FORA DO PADRÃO (ficha)', () => { if (window.EP && typeof window.EP.visual === 'string') { if (window.__tomada) add(`ROUPA FORA DO PADRÃO: EP.visual "${window.EP.visual}" troca o personagem inteiro num vídeo de dicas (só curta/história 3D)`); return; }
+        ['sex', 'skin', 'layers', 'masks', 'wear', 'hair', 'hairColor', 'beard', 'hat'].forEach(c => { if (JSON.stringify(FO[c] ?? null) === JSON.stringify(FP[c] ?? null) || (EXT.has(c) && c in decl)) return;
+          if (c === 'hat' && [].concat(DECT(k).acessorio || DECT(k).acessorios || []).some(a => /hat|chap|bon/i.test(String(a)))) return;
+          add(`ROUPA FORA DO PADRÃO: "${c}" do personagem = ${JSON.stringify(FO[c] ?? null)}; padrão ${JSON.stringify(FP[c] ?? null)} (PZ.SOBREVIVENTE)`); });
+        const trocou = Object.values(S.pz.meshes).some(m => m && m.userData.roupa && seen(m));   // roupa por cenário (P20, guardaRoupa/roupa()): a jaqueta e o cabelo cedem à peça declarada
+        ['body', 'hair', ...(FP.wear || []).map((_, i) => 'wear' + i)].forEach(c => { if (trocou && c !== 'body') return; if (!S.pz.meshes[c] || !seen(S.pz.meshes[c])) add(`ROUPA FORA DO PADRÃO: peça "${c}" sumiu do personagem (PZ.SOBREVIVENTE)`); }); });
       G('ROUPA FORA DO PADRÃO', () => { if (window.EP && window.EP.visual && typeof window.EP.visual === 'string') return; const nW = PZ && PZ.SOBREVIVENTE ? (PZ.SOBREVIVENTE.wear || []).length : 1, PAD = new Set(['body', 'hair', 'beard', ...Array.from({ length: nW }, (_, i) => 'wear' + i)]);
         const ac = DECT(k).acessorio || DECT(k).acessorios || (window.EP && window.EP.visual && window.EP.visual.pack ? ['pack'] : []);
         out.roupaNome = Object.entries(S.pz.meshes).map(([, m]) => m && seen(m) && m.userData.roupa).find(Boolean) || '';   // roupa por cena (kit roupa(), 22/12): peça declarada no episódio
@@ -724,7 +732,9 @@ PALQ.forEach(q => { for (const d of [0, 15]) { const f = q.f + d; if (f < lo || 
 AM.sort((a, b) => a.f - b.f);
 const ACH = [], INFO = [], VIS = { tom: 0, cercas: 0, plantas: 0, n: 0 }, ALT = [], OBJ = new Map(), ROUPA = new Map(), DL = [];
 await page.evaluate(() => { window.__SEMDESENHO_ANT = window.__SEMDESENHO; window.__SEMDESENHO = true; });
-for (const a of AM) { await page.evaluate(t => window.__seek(t), a.f / 30);
+// REVISÃO SÓ DO QUE MUDOU (22/12): PZ_FAIXAS="12.1-18.4,40-48" (segundos) mede só esses trechos; quem decide é o revisar.py, pela impressão digital
+const FX = (process.env.PZ_FAIXAS || '').split(',').filter(Boolean).map(x => x.split('-').map(Number)), fora = t => FX.length > 0 && !FX.some(([a, b]) => t >= a && t <= b);
+for (const a of AM) { if (fora(a.f / 30)) continue; await page.evaluate(t => window.__seek(t), a.f / 30);
   const r = await page.evaluate(([k, tipo]) => window.__g4(k, tipo), [a.k, a.tipo]); if (!r || r.oculto) continue; VIS.n++; if (r.tom) VIS.tom++; if (r.cercas) VIS.cercas++; if (r.plantas) VIS.plantas++;
   r.A.forEach(x => { if (/^INFO:/.test(x.m)) { if (!INFO.includes(x.m)) INFO.push(x.m); return; } ACH.push({ t: a.f / 30, k: a.k, m: x.m, v: x.v }); });
   if (r.altura) ALT.push({ t: a.f / 30, k: a.k, ...r.altura });

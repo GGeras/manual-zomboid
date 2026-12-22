@@ -37,6 +37,8 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2), ep = args.find(a => !a.startsWith('--'));
 if (!ep) { console.error('uso: node pipeline/tela.mjs NN [até_segundo] [--3d]'); process.exit(2); }
+// REVISÃO SÓ DO QUE MUDOU (22/12): PZ_FAIXAS="12.1-18.4,40-48" (segundos) mede só esses trechos; quem decide é o revisar.py, pela impressão digital
+const FX = (process.env.PZ_FAIXAS || '').split(',').filter(Boolean).map(x => x.split('-').map(Number)), fora = t => FX.length > 0 && !FX.some(([a, b]) => t >= a && t <= b);
 const LIMIT = +(args.filter(a => a !== ep).find(a => /^[\d.]+$/.test(a)) || 0), TUDO3D = args.includes('--3d');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); process.chdir(root);
 let man = {}; try { man = JSON.parse(fs.readFileSync(`ep${ep}.ep.json`, 'utf8')); } catch { }
@@ -156,7 +158,7 @@ const ERR = new Map();   // chave -> { t, m, q: [quadros] }
 const erro = (tipo, chave, f, m) => { const k = tipo + '|' + chave; let e = ERR.get(k); if (!e) ERR.set(k, e = { tipo, m, q: [] }); e.q.push(f); };
 const branca = c => { const v = (c.match(/[\d.]+/g) || []).map(Number); if (v.length < 3) return false; const mx = Math.max(v[0], v[1], v[2]), mn = Math.min(v[0], v[1], v[2]); return mx > 170 && (mx - mn) / 255 < .2; };
 const pal = new Map(), vida = new Map(), blocos = new Map(), KV = {};   // KV: quadros (30 fps) com o kicker à vista pelo DOM, por tomada, para o portão do vídeo
-for (let f = 0; f <= nQ; f += PASSO) {
+for (let f = 0; f <= nQ; f += PASSO) { if (fora(f / FPS)) continue;
   const s = await page.evaluate(([f, d3]) => { (d3 ? window.__seek : window.__seekHUD)(f / 30); return window.__telaSnap(f); }, [f, com3d(f)]);
   if (s.trans) { s.W.forEach(w => erro('TÍTULO/MODAL SOB A TRANSIÇÃO', 'tit' + w.sc, f, `título "${w.tit}" visível sob a transição da abertura`));
     s.I.filter(i => i.tipo === 'bloco' || i.tipo === 'caixa').forEach(i => erro('TÍTULO/MODAL SOB A TRANSIÇÃO', 'mod' + i.k, f, `modal "${i.tx}" visível sob a transição da abertura`)); }
@@ -305,5 +307,5 @@ const cab = `TELA — episódio ${ep}${man.nome ? ' (' + man.nome + ')' : ''}: $
 const infos = AJ.filter(([id, tipo, a, b]) => tipo === 'sinal' || a == null || b >= a - ANTES_Q).map(([id, tipo, a, b]) => `INFO ${fmt(b)}          kit ajustou ${id} (${tipo}): ${a != null ? (a / FPS).toFixed(2) + ' s' : 'sem at'} → ${(b / FPS).toFixed(2)} s`);
 console.log(cab); linhas.forEach(l => console.log(l)); infos.forEach(l => console.log(l));
 if (man.nome) { const dir = `out/Video ${ep} - ${man.nome}/inspecao`; try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(`${dir}/tela.txt`, cab + '\n' + linhas.concat(infos).join('\n') + '\n');
-  if (!LIMIT) fs.writeFileSync(`${dir}/kicker.json`, JSON.stringify({ fps: FPS, passo: PASSO, cortes: (info.cuts || []).slice(1), tomadas: KV })); } catch { } }
+  if (!LIMIT && !FX.length) fs.writeFileSync(`${dir}/kicker.json`, JSON.stringify({ fps: FPS, passo: PASSO, cortes: (info.cuts || []).slice(1), tomadas: KV })); } catch { } }
 process.exit(linhas.length ? 1 : 0);

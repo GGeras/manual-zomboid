@@ -46,13 +46,17 @@ Um tema central por vídeo; os 3 degraus são partes do mesmo sistema. A dica qu
 2. **Termo do jogo explicado na 1ª vez**, em palavras simples, só com o que está em `info-validada/`.
 3. **Frase completa**, com sujeito e verbo. Nada telegráfico nem lista falada.
 4. **Número só de `info-validada/`**; sem número na tabela, qualitativo.
-5. **Teste:** ler como quem nunca jogou. Se alguém perguntaria "o que é isso?" ou "por que agora?", falta explicação ou ponte.
+5. **Exemplo visual em toda fala** (EP ≥ 61, `regras-de-cena.md` D17–D20, T19, T20): antes de fechar a fala, decidir o que o olho vê em cada palavra-chave.
+   - A cena explica (causa → ação → resultado; certo × errado lado a lado; o objeto do termo na mão); a modal completa (número que anda, dois lados, lista).
+   - Uma ideia nova por fala. Termo do jogo explicado em até 2 falas, com o objeto ou o ícone à vista. "Resumindo:" em ≤ 18 palavras, sem dado novo, com a palavra ou o número do gancho.
+   - O exemplo mostra só o que está em `info-validada/`: sem número, cor ou símbolo que sugira mecânica que o jogo não tem.
+6. **Teste:** ler como quem nunca jogou. Se alguém perguntaria "o que é isso?" ou "por que agora?", falta explicação ou ponte.
 
 ## 7. Aprovação (Portão 0)
 1. Roteiro inteiro com todas as fichas (§8).
 2. **`revisor-roteiro`** confere didática, gancho pago, fala que cabe e números (`.claude/agents/revisor-roteiro.md`). Achado = ajuste antes de mandar.
 3. **Sem ok humano** (Bruno, 21/12): `revisor-roteiro` sem achado + `conferir_roteiro.py` sem ERRO → o Claude escreve no cabeçalho `tomadas: aprovadas DD/MM (revisor)` e segue para cfg e js.
-4. `python ferramentas/decupagem.py NN` → `projeto/epNN.tomadas.json` (o contrato que o kit e os portões leem). Ficha mudada depois passa de novo pelo revisor e gera o json de novo.
+4. `python ferramentas/decupagem.py NN` → `projeto/epNN.tomadas.json` (o contrato que o kit e os portões leem). Do EP61 em diante já lista `ERRO didática` (D17–D20, T19) antes do cfg. Ficha mudada depois passa de novo pelo revisor e gera o json de novo.
 
 ## 8. A ficha da tomada
 Uma ficha `### T<n> · <degrau> · <nome curto>` por fala, na ordem (`T0` = 1ª fala). Duas partes:
@@ -99,7 +103,26 @@ Uma ficha `### T<n> · <degrau> · <nome curto>` por fala, na ordem (`T0` = 1ª 
 | `passagem` | `null` ou `"motivo"` para hora que salta além da janela (L18) | `JANELA DE HORA` |
 | `sons` | lista de `{id, causa, k?}` (`causa` = quem ou o quê faz o som) | kit `som()`; `SOM SEM CAUSA DECLARADA`, `SOM FORA DO EVENTO` |
 | `derivados` | lista de `{numero, motivo}` para número que é conta | `NÚMERO SEM FATO` |
+| `exemplo` (EP ≥ 61) | `{tipo, partes: [{palavra, onde: "cena"\|"animacao"\|"modal", ve, id?}]}` ou `"nenhum: motivo"`; tipos em §8.1; `id` obrigatório na cena (objeto, bicho ou item da tomada, ou `"lugar"`/`"hora"`) | `FALA SEM EXEMPLO`, `EXEMPLO …` (D17, T19), `NÚMERO PARADO` (T20) |
+| `termos` (EP ≥ 61) | lista de `{termo, explica: "<trecho da fala>", mostra: "<id da tomada>"\|"modal"}` na tomada que explica | `TERMO SEM EXPLICAÇÃO` (D19) |
+| `reacoes` (opcional) | lista de `{tipo, palavra}`: `decepcao`, `nojo`, `alegria` ou `suspiro`, na palavra da fala | kit `reacoesDe()` (corpo e rosto) |
 | `entra_de` | `"abertura"`, `"T<n>.fim"` (mistura da última pose) ou `"corte"` | kit `seq()`; `SALTO NO CORTE` |
+
+Episódio até o 60 não tem `exemplo` nem `termos`: os portões deles só rodam do 61 em diante.
+
+### 8.1 Tipo do exemplo e bloco da modal
+| tipo | partes | na cena | linha do `Q.bloco` (`ep-core.js`) |
+|---|---|---|---|
+| `causa` | 2 a 4 | a ação e o resultado dela no mesmo plano | `{ cel: [causa, { s: '→' }, resultado] }` |
+| `certo-errado` | 2 | dois pontos do cenário, um de cada jeito | `{ lados: [{ certo: false, n, lab, val, at }, { certo: true, n, lab, val, at }] }` |
+| `antes-depois` | 2 | o objeto muda de estado (desenho do jogo) | `{ muda: [{ n, lab, val, at }, { n, lab, val, cor, at }] }` |
+| `numero` | 1 a 3 | o que o número mede, à vista | `{ conta: [{ n, lab, de, ate, un, cor, at }] }` |
+| `termo` | 1 a 3 | o objeto do termo na mão ou em foco (`setaObjeto`) | `cel` com o ícone do jogo |
+| `passo` | 1 a 4 | a ação do passo | `cel` ou `frase` |
+| `mostra` | 1 a 3 | o item ou o lugar citado | `cel` ou sem modal |
+| `recap` | 2 a 3 | o personagem no lugar certo, com o item certo | `{ lista: [{ n, txt, ok, at }] }` |
+
+`lados`, `muda`, `conta` e `lista`: uma por bloco, sozinha no corpo; `lab` até 13 letras e `val` até 10 (mais que isso quebra a linha; acima da faixa sai aviso `TELA` no console). `at` sempre `na(i, 'palavra')`, a mesma palavra da parte.
 
 **IDs:** entre crases, como no catálogo (`animal.cow`, `animacao.s_hammer`). Fora do catálogo e achado no jogo: `jogo:<nome>`. Falta no jogo: `perguntar: <o que falta>` (a tomada não é montada). Catálogo conferido no dia (`catalogo_aviso.py --aprovados <categoria>`); item não aprovado leva `*` e vai para "Precisa do ok do Jose".
 
@@ -150,7 +173,8 @@ tomadas: aguardando
 ```tomada
 {"fala": "", "lugar": "", "hora": [0, 0], "acoes": [], "maos_inicio": {"R": null, "L": null},
  "quem": ["S"], "bicho_acao": null, "costas": false, "camera": {"tipo": "", "excecao": null},
- "modais": [], "sons": [], "entra_de": "abertura"}
+ "modais": [], "sons": [], "entra_de": "abertura",
+ "exemplo": {"tipo": "", "partes": [{"palavra": "", "onde": "cena", "id": "", "ve": ""}]}, "termos": []}
 ```
 
 ## Voz (ElevenLabs)
@@ -173,7 +197,10 @@ tomadas: aguardando
  "maos_inicio": {"R": "Base.FishingRod", "L": null}, "quem": ["S", "BASS"], "bicho_acao": null, "costas": false,
  "camera": {"tipo": "alto-desce", "excecao": "vista do alto 1,5 s (C5)"},
  "modais": [{"palavra": "sessenta", "numeros": ["60"], "nivel": "A"}],
- "sons": [{"id": "waterSplash", "causa": "BOIA"}, {"id": "getFish", "causa": "BASS"}], "entra_de": "abertura"}
+ "sons": [{"id": "waterSplash", "causa": "BOIA"}, {"id": "getFish", "causa": "BASS"}], "entra_de": "abertura",
+ "exemplo": {"tipo": "antes-depois", "partes": [
+   {"palavra": "sessenta", "onde": "modal", "ve": "o peixe com +60 XP"},
+   {"palavra": "quinze", "onde": "modal", "ve": "o mesmo peixe com +15"}]}}
 ```
 
 ## 11. Custo-benefício

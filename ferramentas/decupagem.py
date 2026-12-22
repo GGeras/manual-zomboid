@@ -8,7 +8,8 @@ tabela é lida como antes. Chaves: T, fala, lugar, hora [ini, fim], acoes [{acao
 sem_acao, maos_inicio {R, L}, quem, bicho_acao, costas, camera {tipo, excecao, texto}, modais [{palavra, numeros, nivel A|B|C}], sem_modal,
 objetos [{id, onde, dentro?, estado?}] (tabela: lista de ids), fontes [{id, acesa, apagada?, acende?, apaga?}] (L7, L16, N7), ficha {palavra, item}
 (T16), primeiro_plano (C11), passagem (L18: salto de hora), sons [{id, causa, k?}], entra_de, transicao {tipo, motivo} (G4), fato {ids, conta},
-derivados. No topo do json: estacao (cabeçalho `estacao:` do roteiro; padrão verão).
+derivados, exemplo {tipo, partes [{palavra, onde, ve, id?}]} ou "nenhum: motivo" (D17) e termos [{termo, explica, mostra}] (D19), só do bloco;
+do EP61 em diante o gerador já confere os dois (e D18, D20) e lista "ERRO didática". No topo do json: estacao (cabeçalho `estacao:` do roteiro; padrão verão).
 O que a ficha não diz fica vazio e sai na lista "faltando" (completar no bloco: é o que o Bruno aprova junto com a ficha).
 Mão "R" = mão primária do jogo (setPrimaryHandItem); conferir quando a ficha não diz a mão.
 """
@@ -16,7 +17,7 @@ import sys, os, re, json, glob
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PROJ = os.path.join(RAIZ, 'projeto')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from conferir_roteiro import numeros, ler_cfg, sa
+from conferir_roteiro import numeros, ler_cfg, sa, didatica, tem_didatica
 
 ID = re.compile(r'`((?:animal|animacao|cenario|objeto|movel|veiculo|som|efeito|clima|vegetacao|camera|acao|personagem|modelo|textura|zumbi|jogo)[.:][\w.:-]+)`')
 GESTO = re.compile(r'emote|thumbs|wave|shrug|nod|clap|salute')
@@ -147,7 +148,7 @@ def fontes_da_tabela(luz, objetos):
 
 # chaves do bloco ```tomada (canal/roteiro.md §8): o bloco manda; a tabela só completa o que o bloco não traz
 CHAVES_BLOCO = ('fala', 'lugar', 'hora', 'acoes', 'sem_acao', 'maos_inicio', 'quem', 'bicho_acao', 'costas', 'camera', 'modais', 'sem_modal',
-                'objetos', 'fontes', 'ficha', 'primeiro_plano', 'passagem', 'sons', 'derivados', 'entra_de', 'transicao', 'fato')
+                'objetos', 'fontes', 'ficha', 'primeiro_plano', 'passagem', 'sons', 'derivados', 'entra_de', 'transicao', 'fato', 'exemplo', 'termos', 'reacoes')
 def com_bloco(d, js, avisos):
     for k, v in js.items():
         if k not in CHAVES_BLOCO: avisos.append(f'T{d["T"]}: chave "{k}" do bloco tomada fora de canal/roteiro.md §8 (copiada assim mesmo)')
@@ -235,6 +236,8 @@ def main(nn, refazer=False, saida=None):
     for d in out:
         f = faltando(d); tot += len(f)
         if f: print(f'T{d["T"]}: falta ' + ', '.join(f))
+    if tem_didatica(nn):
+        for i, msg in didatica(out, [d.get('fala') or '' for d in out]): print('ERRO didática:', f'T{i} · {msg}' if i is not None else msg)
     nb = sum(1 for d in out if d.get('_bloco'))
     print(f'decupagem EP{nn}: {len(out)} tomadas ({nb} com bloco tomada) -> {os.path.relpath(dest, RAIZ) if not saida else dest} ({tot} campo(s) faltando)')
 

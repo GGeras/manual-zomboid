@@ -19,7 +19,7 @@ Por que mudou: a regra em prosa não segurou o erro (bicho sob a modal 18×, cab
 1. **Roteiro + decupagem** (`canal/roteiro.md`) → **`revisor-roteiro`** + `conferir_roteiro.py` sem ERRO → `tomadas: aprovadas DD/MM (revisor)` → `decupagem.py NN`. Sem parada para ok humano.
 2. **Montar só com o kit** (`projeto/tomada.js`). Falta algo no kit: entra no kit.
 3. **Portões:** `revisar.py NN` até **APROVADA**. Relatório em `out/Video NN - Nome/revisao.txt`.
-4. **Revisores**, em paralelo, sobre a folha `python ../ferramentas/regressao.py NN folha`: **1º, meio e último quadro** de cada tomada + o **par de corte** (último de Tn | 1º de Tn+1).
+4. **Revisores** (1ª prévia e antes do final; em ajuste, só as tomadas que mudaram), em paralelo, sobre a folha `python ../ferramentas/regressao.py NN folha`: **1º, meio e último quadro** de cada tomada + o **par de corte** (último de Tn | 1º de Tn+1).
    - `revisor-camera-luz-cenario` (Rc), `revisor-personagem-objetos` (Rp), `revisor-fala-e-tela` (Rf), `revisor-continuidade` (Rn).
    - Achado = ajuste, feito sem perguntar, pelo ciclo da seção 3.
 5. **Prévia** pelo `.bat`. Se o pedido inclui o final, segue direto (passo 8).
@@ -28,12 +28,11 @@ Por que mudou: a regra em prosa não segurou o erro (bicho sob a modal 18×, cab
 8. **Final** + capa + release em rascunho, sem esperar ok, quando o pedido inclui o final: o aprovador são os passos 3 e 4 (`regras-de-cena.md`, decisão (b)). Episódio fora do pedido não ganha final.
 
 ## 3. Ciclo de ajuste
-1. `python ../ferramentas/regressao.py NN antes`
-2. Ajuste **no kit** (erro que pode voltar) ou na tomada do episódio (pontual). Ficha da tomada atualizada junto, e `decupagem.py NN` de novo.
-3. `python ../ferramentas/regressao.py NN depois T<n> …` — reprova se outra tomada mudou.
-4. `python ../ferramentas/revisar.py NN` → **APROVADA**.
+1. **Todos** os ajustes da lista de uma vez, **no kit** (erro que pode voltar) ou na tomada do episódio (pontual). Ficha da tomada atualizada junto, e `decupagem.py NN` de novo.
+2. `ferramentas/previa.bat NN` uma vez: refaz só o que mudou (seção 8). A saída diz quais tomadas mudaram (`mede só T2, T7`): tomada fora da lista do pedido = conferir antes de entregar.
+3. Reprovou: corrigir todos os ERROS juntos e rodar de novo.
 
-Mudança no kit ou no núcleo roda a regressão em todos os episódios abertos. Tomada que mudou sem pedido reprova.
+Mudança no kit ou no núcleo em episódio com outro aberto: `regressao.py NN antes` / `depois` no outro (só nesse caso).
 
 ## 4. Mapa: erro que voltava → regra → dono → checagem
 Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabalho na seção 7); até existir, o revisor indicado confere. Contagem de vezes: EP53–60 (registro e relatórios de 20/12).
@@ -87,6 +86,7 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 | cabeça baixa no gesto; mesmo plano em 3 tomadas (EP60 P-8, N-2) | C7, D3 | PORTÃO | `ROSTO ESCONDIDO`, `PLANO REPETIDO` em 3 pontos do trecho |
 | linha da vara lida como emenda na água (falso positivo, EP60 T3) | A16 | PORTÃO | `COSTURA NA ÁGUA` com máscara de linha, pontos, personagem e item da mão |
 | roteiro desatualizado: tabela × decupagem, "T14", cabeçalho velho; ritmo lento; "não" depois da vírgula sem negação (EP60) | D16, S8, P14 | PORTÃO | `TABELA × DECUPAGEM`, `T INEXISTENTE`, `CABEÇALHO VELHO`, `RITMO FORA DE 1,8–3,6`, `REAÇÃO FALTANDO` |
+| fala sem nada à vista que a explique; ideia demais; termo sem explicação; fecho que não paga o gancho (EP ≥ 61) | D17–D20, T19, T20 | DECUPAGEM + PORTÃO | `exemplo` e `termos` no bloco `tomada`; `FALA SEM EXEMPLO`, `EXEMPLO FORA DA FALA`, `EXEMPLO SEM LASTRO`, `EXEMPLO SÓ NA MODAL`, `IDEIA DEMAIS NA TOMADA`, `TERMO SEM EXPLICAÇÃO`, `RECAPITULAÇÃO AUSENTE`/`LONGA`/`COM DADO NOVO`/`SEM O GANCHO`, `EXEMPLO FORA DA MODAL`, `COMPARAÇÃO SEM DOIS LADOS`, `NÚMERO PARADO` |
 | didática, gancho não pago, fala que não cabe | roteiro §2–6 | REVISOR-r | `revisor-roteiro`, antes da aprovação |
 
 ## 5. Quem faz o quê
@@ -116,8 +116,11 @@ Mensagem sem `*` = já está no código. `*` = portão pendente (lista de trabal
 O "como medir" de cada um está na linha da regra (`regras-de-cena.md`, marca `*`). Auditoria de 22/12 (marcas × código): das 137 marcas, 95 já reprovavam como ERRO e 3 entraram no `conferir_roteiro.py`; a marca saiu das 98. Ficam 39 marcas em 36 linhas, por dono:
 | onde | mensagens (regra) |
 |---|---|
-| **pede dado novo do kit ou do catálogo** | `PROJÉTIL FORA DA PONTA` (P21: falta o `tomada.js` publicar o quadro em que o clipe solta; hoje mede o 1º quadro do voo), `DESENHO DO ESTADO ERRADO` (D10: armadilhas feitas; Ratoeira e outros montados sem par de estados no repo), `BARRICADA FORA DO VÃO` (O14: posição feita; falta o desenho pelo número de tábuas) |
 | **só revisor** | a função do cômodo da A11 (o revisor-c julga; o portão mede só o móvel repetido) |
+
+**Feitos em 22/12 (explicação com exemplo visual, 6 regras):** `conferir_roteiro.py` D17–D20, T19, T20 (só EP ≥ 61; a parte da ficha roda também no `decupagem.py`, antes do cfg); `ep-core.js` `Q.bloco` com `lados`, `muda`, `conta` e `lista` (`canal/roteiro.md` §8.1). Resumo: 166 regras, 159 com portão, 3 parciais, 4 só revisor.
+
+**Feitos em 22/12 (parciais fechados, roupa e rosto):** D10 com Ratoeira e desenhos virados para o norte (o par do caixote estava trocado no motor e no portão: armado = `constructedobjects_01_3`), O14 `BARRICADA COM DESENHO ERRADO`, P21 quadro de soltar pela mão, P20 roupa inteira (não só a lista de peças), P27 expressão facial (`saltos.mjs`). P28 `TRANCO` e `PÉ ESCORREGANDO` (`saltos.mjs`); O5 vale para todo item com pose de chão do jogo (`pose_jogo.json`).
 
 **Feitos em 22/12 (lotes da auditoria):** `inspect.mjs` C2, C3, L10 (0,8), A8 viraram ERRO; `saltos.mjs` P17 (carro, parede, outro personagem), O6 (alvo da ficha), N4 (estado no corte: luz, peças, porta, giro), V2 (mensagem 5,0), P21 parcial; `luz_portoes.mjs` `TANGENTE NA CABEÇA` (C13); `revisar.py` portão `teste08` (P12); `cena_portoes.mjs` D9, D13, C4, C11, K3, K5, A13, O1 (2), O7, O10, O11; `carga.mjs` D12, O5, A10 (2), A11, A2, A18, A5, D10 e O14 parciais; `tela.mjs` K1, K6 pela ponta, T1, T9, T12 (2), T16. Resumo: 160 regras, 153 com portão, 3 parciais, 4 só revisor.
 
@@ -126,3 +129,14 @@ O "como medir" de cada um está na linha da regra (`regras-de-cena.md`, marca `*
 **Feitos em 21/12, 4ª revisão do EP60:** portão do VÍDEO (`ferramentas/medir_video.py --ep NN`, `revisar.py NN --video`, etapa `video` do `build.py` depois da prévia e do final): `NOITE CLARA NO VÍDEO` (pixels do mesmo chão fora das fontes que o `luz_portoes.mjs` grava em `inspecao/luz_video.json`), `ITEM DA MÃO APAGADO NO VÍDEO`, `LUZ PULOU NO VÍDEO` (sobe `LUZ PULOU` (L16) do grupo 5 para o vídeo), `BRILHO FORA DO PADRÃO` (`canal/video3d-pontos.json`: no 3D como está; nas dicas janela 30–140 como ERRO e a média 55–85 como AVISO), `KICKER SUMIU NO VÍDEO` (caixa e quadros do `inspecao/kicker.json` do `tela.mjs`), `DADOS DA PÁGINA × VÍDEO` (cortes diferentes ou arquivo da página mais novo que o vídeo); `tela.mjs` `KICKER SUMIU`; `saltos.mjs` `ROSTO ESCONDIDO` e `PLANO REPETIDO` em 3 pontos; `luz_portoes.mjs` `ITEM DA MÃO APAGADO` e a máscara fina na `COSTURA NA ÁGUA`; `conferir_voz.py` `PAL FORA DA VOZ`; `conferir_roteiro.py` "=" na modal da tabela, título da tabela × cfg, T fora do vídeo e `perguntar:` nas seções vivas. Pendente: `GESTO BAIXO` com a inclinação do tronco (> 20°) e o polegar da T2 que a medida dá no peito e o revisor vê na cintura (Rp confere).
 
 **Feitos em 21/12, 3ª revisão do EP60** (saem da lista acima; critério na linha da regra): `tela.mjs` `MODAL ANTES DA PALAVRA`, `KICKER FALTANDO`; `saltos.mjs` `GESTO CORTADO` (palavra a < 1 s do corte e gesto adiantado pelo `cabe()`), `REAÇÃO FALTANDO` (gesto decupado ou pedido que não toca), `GESTO COM A MÃO OCUPADA`, `GESTO BAIXO`, `MÃO NO ROSTO` no plano da câmera; `cena_portoes.mjs` `ITEM CITADO SEM IMAGEM` no quadro da palavra, `OBJETO EM DOIS LUGARES`, `ASSUNTO PEQUENO NA MÃO` também para o item da mão na ficha; `luz_portoes.mjs` `LUZ FORA DA TABELA` pela ordem das horas; `conferir_roteiro.py` `TABELA × DECUPAGEM`, `T INEXISTENTE`, `CABEÇALHO VELHO`, `RITMO FORA DE 1,8–3,6` (ERRO) e "não" depois da vírgula em `REAÇÃO FALTANDO`.
+
+## 8. Só refazer o que mudou (Bruno, 22/12)
+Ajustar uma tomada não refaz a voz, a revisão nem o vídeo inteiro. Vale para dicas, curta/história 3D (`cinema/pos.py`) e Minecraft (mesmos arquivos).
+
+- **Impressão digital** (`projeto/impressao.js`): um número por quadro com tudo que decide a imagem (câmera, luz, objetos, ossos, material, textura, shader, HTML). Número igual = imagem igual, venha a mudança do episódio, do kit ou do motor. Sai na passada dos sons (`sons_cena.mjs`) ou por `pipeline/impressao.mjs pagina.html saida.json --fps N`; HTML escondido não conta.
+- **Voz provisória:** falas, pausas e pronúncia iguais = usa o mp3 que já existe (`PZ_VOZ_REFAZER=1` força).
+- **Revisão** (`revisar.py` + `revisao_parcial.py`): portão sem mudança = resultado guardado (aprovado ou reprovado); mudou até 60% do vídeo = mede só essas tomadas e as emendas com as vizinhas; achado que compara tomadas entre si, ficha, portão, tempos ou imagens novas = mede tudo.
+- **Revisão completa** (tudo, com o teste 0,8): `PZ_REVISAR_COMPLETA=1`; o `final.bat` já liga.
+- **Render** (`render_par.py`, prévia e final): pedaços de 2 s guardados em `projeto/out/.pedacos`; só os que mudaram são desenhados. Até 6 quadros guardados são desenhados de novo e comparados; um diferente = render completo. `PZ_RENDER_TUDO=1` força.
+- **Ao ajustar:** `ferramentas/previa.bat NN` direto; não rodar `revisar.py` inteiro antes nem pedir folha de todos os quadros. Corrigir todos os achados de uma vez e só então rodar. Um agente por rodada, não um por achado. Revisores (agentes) só na primeira prévia e antes do final, olhando só as tomadas que mudaram.
+- Medido, não ajuda: baixar a resolução do 3D (o tempo está em abrir a página e capturar o quadro) e rodar portões em paralelo no mesmo PC.

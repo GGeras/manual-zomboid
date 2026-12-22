@@ -384,7 +384,25 @@ export function apoiar(h, base = 0) { if (!h.pz || !h.clip) return 0; h.g.positi
   h.g.position.y = base - m; (h.userData ??= {}).apoio = base; return base - m; }
 
 // prende um objeto num osso do jogo (ex.: faca cravada nas costas). Medidas em unidades do jogo.
-export function attach(h, bone, obj) { h.pz.bones[bone].add(obj); return obj; }
+export function attach(h, bone, obj) { if (window.__JOGO) naPega(bone, obj); h.pz.bones[bone].add(obj); return obj; }
+// POSE DO JOGO (kit, window.__JOGO, 22/12; pipeline/pz/pose_jogo.py → assets/pz/pose_jogo.json): a malha dos lotes (assets/pz/itens) foi deitada pelo
+// eixo mais fino; a pose de verdade vem do script do jogo (attachments world, Bip01_Prop1 e Bip01_Prop2; ItemModelRenderer e transformToParent).
+// chao[item] = matriz 3x3 no itemModel (garrafa em pé, garfo e ancinho virados certo, rótulo sem espelho); mao[item][R|L] = 3x4 no item preso ao osso.
+// Episódios publicados (sem o kit) seguem com a pose de antes
+let POSEJ;
+function poseJogo() { if (!window.__JOGO) return null;
+  if (POSEJ === undefined) { try { const x = new XMLHttpRequest(); x.open('GET', './assets/pz/pose_jogo.json', false); x.send(); POSEJ = x.status === 200 || (x.status === 0 && x.responseText) ? JSON.parse(x.responseText) : null; } catch (e) { POSEJ = null; }
+    if (!POSEJ) console.error('pz: sem assets/pz/pose_jogo.json (rode pipeline/pz/pose_jogo.py)'); }
+  return POSEJ; }
+// item na mão: a pega do jogo vai para a GEOMETRIA (o osso, o grupo e a escala do kit ficam como estão; malha espelhada: geomPorTriangulo). Grupo com encaixe próprio (tomada.js ENCAIXE) não muda
+// SEM_PEGA: o mostra() da T8 do EP60 foi regulado com a pega antiga do robalo na direita; com a do jogo o antebraço tapa o peixe. Sai daqui quando a T8 for regulada
+const PEGA = {}, SEM_PEGA = new Set(['largemouthbass_hand_medium|R']);
+function naPega(bone, obj) { const L = bone === 'Bip01_Prop1' ? 'R' : bone === 'Bip01_Prop2' ? 'L' : null; if (!L) return;
+  if (obj.position.lengthSq() > 1e-10 || Math.abs(obj.quaternion.w) < .99999) return;
+  const me = obj.isMesh ? obj : obj.children.length === 1 && obj.children[0].isMesh ? obj.children[0] : null; if (!me || !me.userData.propJogo) return;
+  const n = me.userData.item, J = poseJogo(), m = J && J.mao[n] && J.mao[n][L]; if (!m || SEM_PEGA.has(n + '|' + L)) return;
+  const k = n + '|' + L; if (!PEGA[k]) { const g = me.geometry.clone(), M = new THREE.Matrix4().set(...m, 0, 0, 0, 1); g.applyMatrix4(M); PEGA[k] = geomPorTriangulo(g); }
+  me.geometry = PEGA[k]; }
 // veste no personagem já criado uma roupa do jogo com pele (malha Skinned/Clothes + textura do clothingItem), como o humanPZ faz com o.wear (EP42, armaduras).
 // Devolve a malha (visible = false tira a peça). Roupa estática (capacete, braçal) = attach(h, osso do m_AttachBone, propMesh(...)).
 // folga [sx, sz] (EP42, medido no navegador): a jaqueta do SOBREVIVENTE é mais larga que o corpo nu para o qual a peça do jogo foi feita; no jogo a peça
@@ -447,11 +465,14 @@ function geomEspelho(name) { if (GI[name]) return GI[name]; const g0 = geomSolta
   return (GI[name] = g); }
 export function itemModel(name, texName, s = 1.94) { const m = MODELS.mesh[name]; const g = new THREE.Group(); const me = new THREE.Mesh(geomEspelho(name), material(tex(texName || name)));
   if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; const k = new THREE.Group(); k.scale.set(-s, s, s); const r = new THREE.Group();   // x invertido: desfaz o espelhamento do formato do jogo (textos legíveis)
-  if (ITEM_ROT[name]) r.rotation.set(...ITEM_ROT[name]); r.add(me); k.add(r);
+  if (ITEM_ROT[name]) r.rotation.set(...ITEM_ROT[name]);
+  const J = poseJogo(), pj = J && J.chao[name];
+  if (pj) { const [a, b, c, d, e, f, u, v, w] = pj; me.applyMatrix4(new THREE.Matrix4().set(a, b, c, 0, d, e, f, 0, u, v, w, 0, 0, 0, 0, 1)); g.userData.poseJogo = true; }
+  r.add(me); k.add(r);
   g.add(k); g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g); k.position.y = -bb.min.y; k.position.x = -(bb.min.x + bb.max.x) / 2; k.position.z = -(bb.min.z + bb.max.z) / 2; g.userData.item = name; return g; }
 
 // malha do jogo "crua" (unidades e eixos do jogo) para prender num osso com attach(h, 'Bip01_Prop1', ...): fica na mão como no jogo
-export function propMesh(name, texName) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName || name), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; me.userData.item = name; return me; }   // userData.item: a inspeção confere o apoio (ep3d.js objetos)
+export function propMesh(name, texName) { const m = MODELS.mesh[name]; const me = new THREE.Mesh(geom(name), material(tex(texName || name), { alphaTest: .3 })); if (m.frame) me.applyMatrix4(M4(m.frame)); me.castShadow = true; me.userData.item = name; me.userData.propJogo = true; return me; }   // userData.item: a inspeção confere o apoio (ep3d.js objetos)
 // ---------- portas 3D do jogo (add_portas.py; B42 media/models_X/IsoObject, textura do jogo) ----------
 // A folha gira na dobradiça (osso DoorBone do jogo); batente e parede continuam sprites (tiles.js). g.userData.abrir(ang) abre (rad).
 export const PORTAS_3D = Object.keys(PORTAS.mesh).filter(k => !k.includes('__')).map(k => k.slice(6));
