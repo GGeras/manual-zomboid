@@ -148,7 +148,7 @@ def fontes_da_tabela(luz, objetos):
 
 # chaves do bloco ```tomada (canal/roteiro.md §8): o bloco manda; a tabela só completa o que o bloco não traz
 CHAVES_BLOCO = ('fala', 'lugar', 'hora', 'acoes', 'sem_acao', 'maos_inicio', 'quem', 'bicho_acao', 'costas', 'camera', 'modais', 'sem_modal',
-                'objetos', 'fontes', 'ficha', 'primeiro_plano', 'passagem', 'sons', 'derivados', 'entra_de', 'transicao', 'fato', 'exemplo', 'termos')
+                'objetos', 'fontes', 'ficha', 'primeiro_plano', 'passagem', 'sons', 'derivados', 'entra_de', 'transicao', 'fato', 'exemplo', 'termos', 'reacoes')
 def com_bloco(d, js, avisos):
     for k, v in js.items():
         if k not in CHAVES_BLOCO: avisos.append(f'T{d["T"]}: chave "{k}" do bloco tomada fora de canal/roteiro.md §8 (copiada assim mesmo)')

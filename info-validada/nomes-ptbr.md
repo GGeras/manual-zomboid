@@ -229,3 +229,19 @@ Fonte: arquivos do jogo B42.22 (Steam 26486631): `media/scripts/characters/chara
 | VHS - Comercial · VHS - Caseiro | itens; ItemName.json |
 | VHS: Sobrevivência na Natureza EP01 · VHS: Sobrevivência na Natureza EP02 · VHS: Pesca Melhor com Jason Master | títulos das fitas que ensinam Pesca; Recorded_Media.json |
 | Life and Living | canal de TV (nome mantido em inglês na tradução) |
+
+## Revistas, pratos e coleta (EP63 a EP70)
+| nome no jogo | o que é |
+|---|---|
+| Revista: Ferraria do Dia a Dia - Junho de 1993 · Martelo de Ferreiro · Ferramenta de Encabeçamento · Sucata de Ferro · Lima | itens; ItemName.json (SmithingMag1, SmithingHammer, HeadingTool, IronScrap, File) |
+| Forjar 10 Pregos · Pesquisar Receita | receita e menu; Recipes.json, ContextMenu.json |
+| "Você não aprendeu esta receita." · "Pode ser feita porque há uma receita legível no inventário." | janela de criação; IG_UI.json |
+| Lata de Milho (Aberta) · Lata de Ervilhas (Aberta) · Lata de Tomate (Aberta) · Sal · Cubo de Caldo · Tigela de Ensopado · Panela | itens; ItemName.json |
+| Dividir Comida em 2 Tigelas · Dividir Comida em 4 Tigelas · "Precisa estar cozido para porcionar." | receita e dica; Recipes.json, Tooltip.json |
+| Cogumelo Desconhecido · Cogumelo Venenoso | nome do cogumelo sem e com Herbalista; IG_UI.json |
+| Revista: Sobrevivência na Natureza | item; ItemName.json |
+| Sobrevivencialista | traço; UI.json |
+| Semear · Terra Arada · Couve · Regador · Pacote de Sementes - Rabanete · Pacote de Sementes - Couve · Pacote de Sementes - Alface · Pacote de Sementes - Batata | horta (EP67); ContextMenu.json, Farming.json, ItemName.json |
+| Galinheiro · Coletar Ovos · Caixas-ninho · Caixa de Ovos · Fertilizado · Fecundada | animais (EP68); ContextMenu.json, IG_UI.json, Tooltip.json, ItemName.json |
+| Arranhado · Corte · Mordido · Infeccionado | ferimento no painel de saúde (EP70); IG_UI.json IGUI_health_* |
+| Fresco · Não Fresco · Podre · Congelado | estado da comida na descrição (EP66); Tooltip.json Tooltip_food_* |
