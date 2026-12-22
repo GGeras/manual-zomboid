@@ -170,3 +170,5 @@ Origem: **P** = pedido, **A** = autoanálise.
 | 62 | Bruno | "falta parede; animações bugadas/teleportando; muito artificial" | ep62 + motor (`corte` com altura) | Sala de musculação fechada (parede inteira ao fundo com janelas, mureta na frente, porta); todo movimento num trilho contínuo, item pego e largado à vista, zumbis no mesmo lugar entre as tomadas. |
 | todos | Bruno | "animações mais fluidas nas transições", "não um mundo parado artificial" | motor + P32 | O jogo já tinha as passagens e o kit não usava. `fluido.js`, `junto()`, `corpo()`, `elenco.js` e `sequencia.py` (`portoes.md` §9). |
 | todos | Claude | andar ↔ parado com `s_idletowalk` e `s_walktostop` | medido e descartado | O tranco p95 subiu de 3,0 para 4,1 cm/quadro²; o jogo também só mistura nesse par. |
+| todos | Bruno | "melhorar ainda mais o realismo, tempo real" | motor + P33 + portão | Medido: EP60 tinha 0,7% do quadro vivo em volta dele (27 de 29 trechos parados), EP61 26,5%. Com `mundo.js` o EP60 vai a 26,0%. |
+| todos | Claude | o golpe com o taco "dá tranco" (29,2 cm/quadro²) | não é defeito | O clipe puro do jogo tem 33,3 no mesmo golpe: é a força da pancada. |

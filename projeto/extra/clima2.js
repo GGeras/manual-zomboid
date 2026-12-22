@@ -214,3 +214,8 @@ export function incendio(alvo, o = {}) { const C = alvo.C, raio = o.raio ?? 2, p
       return F; },
     off() { G.visible = false; T.forEach(t => t.queimado && t.queimado.forEach(m => { m.visible = false; })); return F; } };
   return F; }
+
+// CHAMA da fogueira acesa (SCampfireGlobalObject.lua: IsoFire com AttachAnim 'Fire' '01', 30 quadros, sobre o desenho camping_01_5): um plano que toca a folha Fire_01.
+// chama(): malha solta; quem usa põe a posição do ladrilho em chama.em(x, y, z) e o quadro em chama.set(f)
+export function chama(fase = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(FW * K, FH * K), matFolha('fire_01', false, 1)); m.quaternion.copy(BASIS); m.renderOrder = 4; m.userData.tile = 'fire_01'; m.userData.chama = true;
+  return { m, em(x, y, z) { m.position.set(x, y, z).addScaledVector(UP, (FH / 2 - 32) * K).addScaledVector(D, .62); }, set(f) { quadroUV(m.geometry, ((Math.floor(f) + fase) % NQ + NQ) % NQ); } }; }

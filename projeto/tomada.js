@@ -59,6 +59,7 @@ window.__JOGO = true;
   // o que já compilou antes do kit (abertura, corpo) recompila com a luz do jogo
   scene.traverse(o => { const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach(x => { x.needsUpdate = true; }); }); }
 import { ik, gira } from './empunhar.js';
+import { mundoVivo, tremorFogo } from './mundo.js';
 import { TR, ehAndar, nomesDePonte, emendas, passada, gestosDe } from './fluido.js';
 import { rosto as rostoTex, EXPRESSOES as ROSTOS, DO_MOODLE } from './expressoes.js';
 const { clamp, lerp, face } = U;
@@ -1036,7 +1037,7 @@ const luzDoQuadro = f => { const T = ctxT(); T._fonteD = null; T._fonteLuz = 0; 
     // (decay 2 foi tentado: escurecia o personagem a 1–2,5 m da fonte, PERSONAGEM ESCURO, e estourava a mão erguida perto do lampião)
     const HL = 1.85; L.pl.position.set(p.x, yc + HL, p.z); L.pl.distance = Math.hypot(Math.min(L.raio, 7), HL);
     // fade decupado (ficha acende.como 'fade'): sobe em 20 quadros no começo da tomada
-    const fd = L.fadeK === T.T ? sm(T.lf / 20) : 1; L.pl.intensity = Math.PI * Math.min(1, L.forca) * falta * fd;
+    const fd = L.fadeK === T.T ? sm(T.lf / 20) : 1; L.pl.intensity = Math.PI * Math.min(1, L.forca) * falta * fd * (L.item === 'fogueira' ? tremorFogo(T.f) : 1);
     const d = alvo ? Math.hypot(p.x - alvo.x, p.z - alvo.z) : 0; if (d < d0 && d < L.raio) { d0 = d; aceso = { L, p, yc }; } }
   if (aceso) { const { L, p, yc } = aceso;
     BRILHO.visible = falta > .05; BRILHO.position.set(p.x, yc, p.z); BRILHO.material.opacity = .85 * falta * (L.fadeK === T.T ? sm(T.lf / 20) : 1); BRILHO.scale.setScalar(.8 * ESC);
@@ -1312,7 +1313,7 @@ export function rodar(shots, o = {}) { SHOTS = shots; RO = o; pisoSemCostura();
     // quemFicha: os objetos da ficha (decupagem `objetos`) perto dele entram no enquadramento sozinhos (portões ITEM CITADO SEM IMAGEM e ALVO CORTADO)
     const roda = (l2) => { const f2 = f - lf + l2; Q = novoQuadro(k, l2, f2, len); window.__tomada = null; esconde(); o.antes?.(f2, k);
       // escala do jogo: a vista encolhe ESC (aproxima 1/ESC): o personagem do jogo fica do tamanho de antes na tela e o mundo de desenho 29% maior
-      const c2 = { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2 }); limiteZoom(); } }; fn(l2, f2, len, c2); quemFicha(k); };
+      const c2 = { ...c, cam: (tx, tz, h, ty = 1.5) => { setCam(tx, tz, h * ESC, ty, { f: f2 }); limiteZoom(); } }; fn(l2, f2, len, c2); mundoVivo(f2); quemFicha(k); };
     if (!PES[k + ':' + len]) pes(k, c);
     if (ACAB[k + ':' + len] === undefined) acab(k, c);
     checaAcende(k, c);

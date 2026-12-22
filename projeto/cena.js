@@ -293,5 +293,6 @@ export async function montarSandbox(cena, catalogo, { x = 500, z = 500 } = {}) {
     TL.fpCamera(camP);
     return true;
   };
+  (window.__MAPAS ??= []).push({ C, lugar, clima: cena.clima });   // mundo.js: vento e água sozinhos
   return { C, lugar, faltando, camera, proprios, atualizar: f => { C.show(); lugar?.show(); anims.forEach(a => a(f)); } };
 }

@@ -72,7 +72,7 @@ def sha(arqs):
     return h.hexdigest()
 NS = man['vo'].replace('audio/n', 'audio/ns').rsplit('.', 1)[0] + '.json'
 EPF = [f'ep{nn}.js', f'ep{nn}.cfg.js', f'ep{nn}.ep.json', f'ep{nn}.tomadas.json', f'ep{nn}.html', f'ep{nn}.voz.js']
-MOTOR = ['tomada.js', 'engine.js', 'ep3d.js', 'ep-core.js', 'cenarios.js', 'animacoes.js', 'cena.js', 'pz.js', 'luzmapa.js', 'luz.js', 'empunhar.js']
+MOTOR = ['tomada.js', 'engine.js', 'ep3d.js', 'ep-core.js', 'cenarios.js', 'animacoes.js', 'cena.js', 'pz.js', 'luzmapa.js', 'luz.js', 'empunhar.js', 'mundo.js', 'fluido.js', 'elenco.js', 'combate.js', 'expressoes.js', 'extra/clima2.js']
 CHAVE = {
     'roteiro': sha(sorted(glob.glob(f'../roteiros/ep{nn}-*.md')) + [f'ep{nn}.cfg.js', f'ep{nn}.ep.json', f'ep{nn}.tomadas.json', f'ep{nn}.js', NS,
                    'pipeline/fatos.json', 'catalogo/catalogo.json', '../ferramentas/conferir_roteiro.py', '../ferramentas/validar.py',
@@ -84,7 +84,7 @@ CHAVE = {
 # portões extras de quadro (21/12): cada um é um .mjs que imprime linhas 'ERRO …' e sai 1; entra sozinho quando o arquivo existe
 # teste08 (P12, 22/12): o saltos.mjs de novo com as tomadas × 0,8 (--08), cache próprio
 EXTRA = [(p, f, a) for p, f, a in (('tela', 'pipeline/tela.mjs', []), ('carga', 'pipeline/carga.mjs', []), ('cena', 'pipeline/cena_portoes.mjs', []),
-                                   ('luz', 'pipeline/luz_portoes.mjs', []), ('teste08', 'pipeline/saltos.mjs', ['--08'])) if os.path.exists(f)]
+                                   ('luz', 'pipeline/luz_portoes.mjs', []), ('vivo', 'pipeline/vivo.mjs', []), ('teste08', 'pipeline/saltos.mjs', ['--08'])) if os.path.exists(f)]
 for p, f, a in EXTRA: CHAVE[p] = sha(EPF + MOTOR + [f]) + ''.join(a)
 # a voz só depende dos tempos do cfg (título, cor e modal mudam sem mexer nela)
 _tm = ''.join(m.group(0) for m in re.finditer(r'\b(OFF|T|END|PAL|pausas):\s*(\[.*\]|[\d.]+)', open(f'ep{nn}.cfg.js', encoding='utf-8').read()))
