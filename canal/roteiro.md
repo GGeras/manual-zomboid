@@ -105,6 +105,7 @@ Uma ficha `### T<n> · <degrau> · <nome curto>` por fala, na ordem (`T0` = 1ª 
 | `derivados` | lista de `{numero, motivo}` para número que é conta | `NÚMERO SEM FATO` |
 | `exemplo` (EP ≥ 61) | `{tipo, partes: [{palavra, onde: "cena"\|"animacao"\|"modal", ve, id?}]}` ou `"nenhum: motivo"`; tipos em §8.1; `id` obrigatório na cena (objeto, bicho ou item da tomada, ou `"lugar"`/`"hora"`) | `FALA SEM EXEMPLO`, `EXEMPLO …` (D17, T19), `NÚMERO PARADO` (T20) |
 | `termos` (EP ≥ 61) | lista de `{termo, explica: "<trecho da fala>", mostra: "<id da tomada>"\|"modal"}` na tomada que explica | `TERMO SEM EXPLICAÇÃO` (D19) |
+| `reacoes` (opcional) | lista de `{tipo, palavra}`: `decepcao`, `nojo`, `alegria` ou `suspiro`, na palavra da fala | kit `reacoesDe()` (corpo e rosto) |
 | `entra_de` | `"abertura"`, `"T<n>.fim"` (mistura da última pose) ou `"corte"` | kit `seq()`; `SALTO NO CORTE` |
 
 Episódio até o 60 não tem `exemplo` nem `termos`: os portões deles só rodam do 61 em diante.
