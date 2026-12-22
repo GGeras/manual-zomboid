@@ -649,7 +649,10 @@ export function hora(h0, h1 = h0) { const T = ctxT(), h = lerp(h0, h1, clamp(T.l
 // luz do ladrilho no personagem (o jogo pinta o personagem pela luz do ladrilho, sem depender do lado que encara a fonte): a parte da fonte
 // entra como brilho próprio (emissive × textura) na malha do corpo, na cor da fonte; o lado de trás não fica preto com o lampião ao lado
 const CORPO_MATS = () => { const l = []; Object.values(S.pz.meshes || {}).forEach(m => { const a = m && m.material; if (a && !Array.isArray(a) && a.isMeshLambertMaterial && a.map) l.push(a); }); return l; };
-const luzNoCorpo = (cor, k) => CORPO_MATS().forEach(a => { if (!a.emissiveMap) { a.emissiveMap = a.map; a.needsUpdate = true; } a.emissive.copy(cor); a.emissiveIntensity = k; });
+// piso do brilho próprio do personagem em lugar claro (EP35, 22/12: a luz da hora zera o 0,2 do pz.js e a jaqueta verde some no fundo;
+// portão PERSONAGEM MAIS ESCURO QUE O FUNDO). O episódio liga com corpoAceso(k); sem ligar, nada muda
+let CORPO_MIN = 0; export const corpoAceso = k => { CORPO_MIN = k; };
+const luzNoCorpo = (cor, k) => CORPO_MATS().forEach(a => { if (!a.emissiveMap) { a.emissiveMap = a.map; a.needsUpdate = true; } const dia = CORPO_MIN > k; a.emissive.copy(dia ? COR_DIA : cor); a.emissiveIntensity = dia ? CORPO_MIN : k; });
 const SEM_COR = new THREE.Color(0); const COR_DIA = new THREE.Color(1, 1, 1);
 const luzDoQuadro = f => { const T = ctxT(); T._fonteD = null; T._fonteLuz = 0; LAMP.forEach(L => { if (L.pl) L.pl.intensity = 0; });
   if (!LUZ || T.hora == null) { BRILHO.visible = false; luzNoCorpo(SEM_COR, 0); return; } LUZ.PL.intensity = 0; BRILHO.visible = false;

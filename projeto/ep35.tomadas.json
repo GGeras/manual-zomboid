@@ -218,12 +218,16 @@
      "onde": "balcão"
     },
     {
-     "id": "jogo:tomato_ground",
+     "id": "objeto.tomato_ground",
      "onde": "balcão"
     },
     {
      "id": "jogo:w_kitchenknife",
      "onde": "mão direita"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "balcão"
     }
    ],
    "modais": [
@@ -494,11 +498,11 @@
      "onde": "balcão"
     },
     {
-     "id": "jogo:tomato_ground",
+     "id": "objeto.tomato_ground",
      "onde": "balcão"
     },
     {
-     "id": "jogo:cabbage_ground",
+     "id": "objeto.cabbage_ground",
      "onde": "balcão"
     },
     {
@@ -603,6 +607,14 @@
     {
      "id": "jogo:appliances_cooking_01_13",
      "onde": "cozinha"
+    },
+    {
+     "id": "objeto.tomato_ground",
+     "onde": "balcão"
+    },
+    {
+     "id": "objeto.cabbage_ground",
+     "onde": "balcão"
     }
    ],
    "modais": [
@@ -877,7 +889,7 @@
    ],
    "sem_modal": "",
    "sons": [],
-   "entra_de": "corte: muda o ponto",
+   "entra_de": "corte: anda até o fogão (2,8 m)",
    "fato": {
     "ids": [
      "cons-cozido",
@@ -940,18 +952,18 @@
    },
    "objetos": [
     {
-     "id": "jogo:tomato_ground",
+     "id": "objeto.tomato_ground",
      "onde": "balcão"
     },
     {
-     "id": "jogo:cabbage_ground",
+     "id": "objeto.cabbage_ground",
      "onde": "balcão"
     }
    ],
    "modais": [],
    "sem_modal": "sem modal: pergunta ao público",
    "sons": [],
-   "entra_de": "corte: muda o ponto",
+   "entra_de": "corte: anda até a mesa (3 m)",
    "fato": {
     "ids": [],
     "conta": "info-validada/conservas.md"

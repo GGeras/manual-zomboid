@@ -4,7 +4,7 @@ import { THREE, PZ, S, scene, prop, sun } from './engine.js';
 import { camOn, sombras, umaLuz, PISO } from './cenarios.js';
 import { cena } from './tiles.js';
 import { aberturaFogueira, prepararAbertura } from './animacoes.js';
-import { rodar, palavra, cabe, prepara, seq, maos, hora, som, cenario, quem, mostra, expr, TAM_K, tamanho, PLANO } from './tomada.js';
+import { rodar, palavra, cabe, prepara, seq, maos, hora, som, cenario, quem, mostra, expr, corpoAceso, TAM_K, tamanho, PLANO } from './tomada.js';
 
 [...scene.children].forEach(c => { if (!c.isLight) c.visible = false; });
 await prepararAbertura(); window.EP.abertura = aberturaFogueira;
@@ -14,7 +14,7 @@ prepara('Read:book', 'MixingBowl', 'Making', 'Loot', 's_idle', 's_emotethumbsdow
 const KC = cena(-60, 80), K = KC.at;
 const W = (i, j, y = 0) => { const p = K(i, j); return new THREE.Vector3(p.x, y, p.z); };
 const P = [36, 37, 38, 44, 45].map(n => 'walls_interior_house_01_' + n);
-KC.chao(PISO.cozinha, -10, 0, 18, 18, { y: .02 });
+KC.chao(PISO.madeira, -10, 0, 18, 18, { y: .02 });
 for (let i = -10; i <= 18; i++) KC.parede('N', P[i === 4 || i === 11 ? 4 : 1], i, 0);
 [4, 11].forEach(i => { KC.parede('N', 'fixtures_windows_01_17', i, 0, { off: .02 }); KC.parede('N', 'fixtures_windows_curtains_01_30', i, 0, { off: .035 }); });
 for (let i = -10; i <= 18; i++) KC.parede('N', 'walls_interior_detailing_01_33', i, 0, { off: .012 });
@@ -26,21 +26,24 @@ KC.obj('appliances_refrigeration_01_0', 9, 0, { w: .85, d: .85 });
 KC.obj('furniture_shelving_01_40', 2, 0, { inteiro: false });
 // canto de leitura (junto da estante) e o resto do chão: tapete, mesa baixa, cadeira e caixas do jogo (R23: chão nunca liso)
 for (let i = 1; i <= 5; i++) for (let j = 1; j <= 3; j++) KC.chao('floors_rugs_01_' + (j === 1 ? (i === 1 ? 6 : i === 5 ? 7 : 5) : j === 3 ? (i === 1 ? 0 : i === 5 ? 1 : 4) : i === 1 ? 2 : i === 5 ? 3 : 60), i, j, i, j, { y: .03 });
-KC.obj('furniture_tables_low_01_13', 1, 1, { w: .9, d: .9 });
 KC.obj('furniture_shelving_01_40', 3, 0, { inteiro: false });
 KC.obj('furniture_seating_indoor_01_8', 5, 4);
-KC.obj('furniture_storage_01_13', 2, 3);
-// canto da porta (T1/T7): cadeira e mesa baixa, para o xadrez não ficar vazio
-KC.obj('furniture_seating_indoor_01_8', 12, 3);
-KC.obj('furniture_tables_low_01_13', 12, 5, { w: .9, d: .9 });
+
+// canto da porta (T1/T7): cadeira e cômoda encostada na parede
+KC.obj('furniture_storage_01_13', 0, 0);
+KC.obj('furniture_seating_indoor_01_8', 9, 5);   // frente da cozinha: o chão não fica liso na T9
+KC.obj('furniture_storage_01_13', 12, 0);
 KC.obj('furniture_seating_indoor_01_8', 5, 0);
-KC.obj('furniture_tables_low_01_13', 1, 2, { w: .6, d: .6 });
-KC.obj('furniture_tables_low_01_13', 1, 5, { w: .9, d: .9 });
-KC.obj('furniture_tables_low_01_13', 9, 3, { w: .9, d: .9 });
 KC.show();
 const alto = m => new THREE.Box3().setFromObject(m).max.y;
 const TAMPO = alto(BANC[1]), BOCAS = FOG.userData.tampo ?? alto(FOG);
 
+// o fundo claro engolia o personagem (portão PERSONAGEM MAIS ESCURO QUE O FUNDO): o lugar fica um tom abaixo; personagem e itens não mudam
+{ const feitos = new Map(); KC.G.traverse(o => { if (!o.isMesh) return; const piso = o.geometry.type === 'PlaneGeometry' && Math.abs(o.rotation.x) < .1, k = piso ? .7 : .85;
+  const um = m => { const id = m.uuid + k; let n = feitos.get(id); if (!n) { n = m.clone(); n.color.multiplyScalar(k);
+    if (m.userData.tint) n.userData.tint = m.userData.tint.clone().multiplyScalar(k);   // o motor repinta a cor pelo tint (o clone o perde)
+    feitos.set(id, n); } return n; };
+  o.material = Array.isArray(o.material) ? o.material.map(um) : um(o.material); }); }
 // ---------- malhas do jogo (bancada e fogão) ----------
 const _b = new THREE.Box3(), _v = new THREE.Vector3();
 const POSTOS = {};
@@ -78,7 +81,8 @@ const W0 = (x, z) => new THREE.Vector3(x, 0, z);
 const peito = (lf, t0 = 0, mao = 'R') => mostra({ mao, peso: Math.max(0, Math.min(1, (lf - t0) / 18)), lado: .2, frente: .3, alt: 0, sobe: 15, tela: 1 });
 
 // ---------- pontos (rumo: 0 = +z, π/2 = +x, π/4 = de frente para a câmera) ----------
-const BANCADA = W(7.0, .1), ESQ = W(5.9, 1.45), FRENTE_B = W(9.2, 1.8), MESA = W(4.6, 4.6), SALA = W(3.0, 1.9), PORTA = W(10.8, 3.6), FIM = W(6.2, 1.7), FOGAO = W(7.2, 1.45), PERTO_B = W(6.3, 1.45);
+corpoAceso(.75);   // personagem um pouco mais aceso que o lugar (cinema; não muda nada do jogo)
+const BANCADA = W(7.0, .1), ESQ = W(5.9, 1.45), FRENTE_B = W(9.2, 2.3), MESA = W(4.6, 4.6), SALA = W(3.0, 1.9), PORTA = W(10.8, 2.2), FIM = W(6.2, 1.7), FOGAO = W(7.2, 1.45), PERTO_B = W(6.3, 1.45);
 const RY_CAM = Math.PI / 4;
 
 // ---------- tomadas ----------
@@ -104,21 +108,21 @@ const TOMADAS = [
     voo(c, lf, [[0, SALA, ME * .84], [len, SALA, ME * .8]]); },
   // 5 a quantidade: prepara encostado na bancada; nega o podre
   (lf, f, len, c) => { hora(16.6, 16.8); dentro(); poeNaTela('vazio', 't1', 't2', 't3', 't4', 'rep1', 'rep2', 'podre'); const t = cabe(palavra(5, 'não pode') - 8, 's_emoteno', len);
-    const e = { p: W(6.35, 1.22), ry: Math.PI * .36 };   // junto da bancada, de 3/4 (o kit não tem contato medido destes clipes)
+    const e = { p: W(6.35, 1.34), ry: Math.PI * .36 };   // junto da bancada, de 3/4 (o kit não tem contato medido destes clipes)
     seq(lf, f, e.p, e.ry, [[0, 'MixingBowl'], [t, 's_emoteno', { volta: 's_idlemixingbowl' }]], { novo: true });
     voo(c, lf, [[0, meio(e.p, BANCADA, .45), ME * 1.06], [len, meio(e.p, BANCADA, .5), ME * 1.02]]); },
   // 6 cozinhar: encosta no fogão e larga o pote nas bocas
   (lf, f, len, c) => { hora(16.8, 17); dentro(); fundo('rep1', 'rep2', 'podre', 't1', 't2', 't3', 't4');
-    const e = { p: W(7.5, 1.21), ry: Math.PI * .68 }, ini = 14, q = ini + 16;
+    const e = { p: W(7.5, 1.34), ry: Math.PI * .68 }, ini = 14, q = ini + 16;
     seq(lf, f, e.p, e.ry, [[0, 's_idle'], [ini, 'Loot', { q0: 0, vel: 1, mis: 12 }], [q + 34, 's_idle', { mis: 16 }]], { novo: true });
     maos({ R: POTE }, [{ q, mao: 'R', larga: POTE }]); if (lf >= q) poeNaTela('nofogao'); quem(W(8, .1, 1));
     voo(c, lf, [[0, meio(e.p, W(8, .1), .2), FE * 1.02], [len, meio(e.p, W(8, .1), .3), FE * .98]]); },
   // 7 a tampa na mão
   (lf, f, len, c) => { hora(17, 17.15); dentro(); const t = cabe(palavra(7, 'desgastar') - 8, 's_emotestop', len); seq(lf, f, PORTA, RY_CAM, [[0, 's_idle'], [t, 's_emotestop']], { novo: true }); maos({ R: 'lidjar' }); peito(lf, -18);
-    voo(c, lf, [[0, PORTA, ME * 1.05], [len, PORTA, ME * .95]]); },
+    voo(c, lf, [[0, PORTA, FE * 1.05], [len, PORTA, FE * .98]]); },
   // 8 abre o pote: fechado na bancada, abre na palavra
   (lf, f, len, c) => { hora(17.15, 17.3); dentro(); const q = palavra(8, 'aberto'); poeNaTela('fechado'); if (lf >= q) poeNaTela('aberto', 'tampaab'); else poeNaTela('fech2');
-    const e = { p: W(6.5, 1.22), ry: Math.PI * .5 };
+    const e = { p: W(6.5, 1.34), ry: Math.PI * .5 };
     seq(lf, f, e.p, e.ry, [[0, 'Making']], { novo: true });
     voo(c, lf, [[0, meio(e.p, BANCADA, .45), FE * 1.04], [len, meio(e.p, BANCADA, .5), FE]]); },
   // 9 regra: sim, com os potes
@@ -128,6 +132,6 @@ const TOMADAS = [
   // 10 pergunta: aceno, a câmera sobe
   (lf, f, len, c) => { hora(17.4, 17.5); dentro(); poeNaTela('tomate', 'rep2'); const t = cabe(palavra(10, 'Manda') - 10, 's_emotewavehi', len);
     seq(lf, f, FIM, RY_CAM, [[0, 's_idle'], [t, 's_emotewavehi', { mis: 16 }]], { novo: true, semGesto: true });
-    voo(c, lf, [[0, meio(FIM, BANCADA, .4), AB * 1.05], [Math.max(30, len - 110), meio(FIM, BANCADA, .4), AB], [len - 55, meio(FIM, BANCADA, .4), GE * 1.3], [len, meio(FIM, BANCADA, .4), GE * 1.3]]); },
+    voo(c, lf, [[0, meio(FIM, BANCADA, .4), AB * 1.05], [Math.max(30, len - 110), meio(FIM, BANCADA, .4), AB], [len - 55, meio(FIM, BANCADA, .4), GE * 1.55], [len, meio(FIM, BANCADA, .4), GE * 1.55]]); },
 ];
 rodar(TOMADAS, { antes: () => { sun.castShadow = false; } });

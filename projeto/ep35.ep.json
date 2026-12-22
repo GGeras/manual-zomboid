@@ -99,9 +99,9 @@
  "pausas": [
   1.38,
   2.14,
-  1.91,
+  2.51,
   1.31,
-  0.8,
+  1.25,
   1.9,
   1.2,
   1.79,
@@ -114,6 +114,12 @@
    23.0,
    30.5,
    "CABEÇA AGITADA",
+   "é o clipe Read:book do próprio jogo (cabeça segue a página); trocar o clipe mudaria a ação que a fala pede"
+  ],
+  [
+   18.0,
+   26.0,
+   "TESTE 0,8: CABEÇA AGITADA",
    "é o clipe Read:book do próprio jogo (cabeça segue a página); trocar o clipe mudaria a ação que a fala pede"
   ]
  ]

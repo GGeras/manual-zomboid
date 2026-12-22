@@ -88,7 +88,7 @@ tomadas: aprovadas 22/12 (revisor, achados corrigidos)
 | fato | cons-receita | info-validada/conservas.md |
 
 ```tomada
-{"fala": "A saída é a conserva, o vegetal guardado no pote: junte tampa, vinagre, sal, água e uma faca.", "lugar": "cenario.casaDentro:bancada", "hora": [16.2, 16.35], "bicho_acao": null, "costas": false, "acoes": [{"acao": "Emote:yes", "palavra": "conserva"}], "maos_inicio": {"R": "w_kitchenknife", "L": null}, "quem": ["S"], "camera": {"tipo": "perto", "excecao": null}, "modais": [{"palavra": "pote", "numeros": [], "nivel": "B"}, {"palavra": "tampa", "numeros": [], "nivel": "C"}, {"palavra": "vinagre", "numeros": [], "nivel": "C"}, {"palavra": "sal", "numeros": [], "nivel": "C"}, {"palavra": "água", "numeros": [], "nivel": "C"}, {"palavra": "faca", "numeros": [], "nivel": "C"}], "objetos": [{"id": "jogo:jarempty", "onde": "balcão"}, {"id": "jogo:lidjar", "onde": "balcão"}, {"id": "jogo:vinegar", "onde": "balcão"}, {"id": "jogo:salt", "onde": "balcão"}, {"id": "jogo:waterbottlefull", "onde": "balcão"}, {"id": "jogo:tomato_ground", "onde": "balcão"}, {"id": "jogo:w_kitchenknife", "onde": "mão direita"}], "entra_de": "corte: pega a faca"}
+{"fala": "A saída é a conserva, o vegetal guardado no pote: junte tampa, vinagre, sal, água e uma faca.", "lugar": "cenario.casaDentro:bancada", "hora": [16.2, 16.35], "bicho_acao": null, "costas": false, "acoes": [{"acao": "Emote:yes", "palavra": "conserva"}], "maos_inicio": {"R": "w_kitchenknife", "L": null}, "quem": ["S"], "camera": {"tipo": "perto", "excecao": null}, "modais": [{"palavra": "pote", "numeros": [], "nivel": "B"}, {"palavra": "tampa", "numeros": [], "nivel": "C"}, {"palavra": "vinagre", "numeros": [], "nivel": "C"}, {"palavra": "sal", "numeros": [], "nivel": "C"}, {"palavra": "água", "numeros": [], "nivel": "C"}, {"palavra": "faca", "numeros": [], "nivel": "C"}], "objetos": [{"id": "jogo:jarempty", "onde": "balcão"}, {"id": "jogo:lidjar", "onde": "balcão"}, {"id": "jogo:vinegar", "onde": "balcão"}, {"id": "jogo:salt", "onde": "balcão"}, {"id": "jogo:waterbottlefull", "onde": "balcão"}, {"id": "objeto.tomato_ground", "onde": "balcão"}, {"id": "jogo:w_kitchenknife", "onde": "mão direita"}, {"id": "objeto.cabbage_ground", "onde": "balcão"}], "entra_de": "corte: pega a faca"}
 ```
 
 ### T3 · médio · aprender a receita
@@ -157,7 +157,7 @@ tomadas: aprovadas 22/12 (revisor, achados corrigidos)
 | fato | cons-quantidade, cons-podre | info-validada/conservas.md |
 
 ```tomada
-{"fala": "Cada pote pede uma quantidade certa, como quatro tomates ou dois repolhos, e o vegetal não pode estar podre.", "lugar": "cenario.casaDentro:bancada", "hora": [16.6, 16.8], "bicho_acao": null, "costas": false, "acoes": [{"acao": "MixingBowl"}, {"acao": "Emote:no", "palavra": "não"}], "maos_inicio": {"R": null, "L": null}, "quem": ["S"], "camera": {"tipo": "alto", "excecao": null}, "modais": [{"palavra": "quatro", "numeros": ["4"], "nivel": "B"}, {"palavra": "dois", "numeros": ["2"], "nivel": "C"}, {"palavra": "podre", "numeros": [], "nivel": "C"}], "objetos": [{"id": "jogo:jarempty", "onde": "balcão"}, {"id": "jogo:tomato_ground", "onde": "balcão"}, {"id": "jogo:cabbage_ground", "onde": "balcão"}, {"id": "jogo:cabbage_groundrotten", "onde": "balcão"}], "entra_de": "corte: volta ao balcão"}
+{"fala": "Cada pote pede uma quantidade certa, como quatro tomates ou dois repolhos, e o vegetal não pode estar podre.", "lugar": "cenario.casaDentro:bancada", "hora": [16.6, 16.8], "bicho_acao": null, "costas": false, "acoes": [{"acao": "MixingBowl"}, {"acao": "Emote:no", "palavra": "não"}], "maos_inicio": {"R": null, "L": null}, "quem": ["S"], "camera": {"tipo": "alto", "excecao": null}, "modais": [{"palavra": "quatro", "numeros": ["4"], "nivel": "B"}, {"palavra": "dois", "numeros": ["2"], "nivel": "C"}, {"palavra": "podre", "numeros": [], "nivel": "C"}], "objetos": [{"id": "jogo:jarempty", "onde": "balcão"}, {"id": "objeto.tomato_ground", "onde": "balcão"}, {"id": "objeto.cabbage_ground", "onde": "balcão"}, {"id": "jogo:cabbage_groundrotten", "onde": "balcão"}], "entra_de": "corte: volta ao balcão"}
 ```
 
 ### T6 · médio · cozinhar o pote
@@ -180,7 +180,7 @@ tomadas: aprovadas 22/12 (revisor, achados corrigidos)
 | fato | cons-cozido, cons-fogo-tempo | info-validada/conservas.md |
 
 ```tomada
-{"fala": "Depois, cozinhe o pote fechado no fogão por sessenta minutos, e ele fica fresco por setecentos e trinta dias.", "lugar": "cenario.casaDentro:fogao", "hora": [16.8, 17], "bicho_acao": null, "costas": false, "acoes": [{"acao": "Loot", "alvo": "fogao", "larga": {"item": "jarfoodtomatoes_ground", "mao": "R", "onde": "fogão"}}], "maos_inicio": {"R": "jarfoodtomatoes_ground", "L": null}, "quem": ["S"], "camera": {"tipo": "perto", "excecao": null}, "modais": [{"palavra": "sessenta", "numeros": ["60"], "nivel": "B"}, {"palavra": "setecentos", "numeros": ["730"], "nivel": "C"}], "objetos": [{"id": "jogo:jarfoodtomatoes_ground", "onde": "fogão"}, {"id": "jogo:appliances_cooking_01_13", "onde": "cozinha"}], "entra_de": "corte: anda até o fogão (1,2 m)"}
+{"fala": "Depois, cozinhe o pote fechado no fogão por sessenta minutos, e ele fica fresco por setecentos e trinta dias.", "lugar": "cenario.casaDentro:fogao", "hora": [16.8, 17], "bicho_acao": null, "costas": false, "acoes": [{"acao": "Loot", "alvo": "fogao", "larga": {"item": "jarfoodtomatoes_ground", "mao": "R", "onde": "fogão"}}], "maos_inicio": {"R": "jarfoodtomatoes_ground", "L": null}, "quem": ["S"], "camera": {"tipo": "perto", "excecao": null}, "modais": [{"palavra": "sessenta", "numeros": ["60"], "nivel": "B"}, {"palavra": "setecentos", "numeros": ["730"], "nivel": "C"}], "objetos": [{"id": "jogo:jarfoodtomatoes_ground", "onde": "fogão"}, {"id": "jogo:appliances_cooking_01_13", "onde": "cozinha"}, {"id": "objeto.tomato_ground", "onde": "balcão"}, {"id": "objeto.cabbage_ground", "onde": "balcão"}], "entra_de": "corte: anda até o fogão (1,2 m)"}
 ```
 
 ### T7 · extra · a tampa
@@ -249,7 +249,7 @@ tomadas: aprovadas 22/12 (revisor, achados corrigidos)
 | fato | cons-cozido, cons-abrir | info-validada/conservas.md |
 
 ```tomada
-{"fala": "Resumindo: cozinhe todo pote e abra só na hora de comer.", "lugar": "cenario.casaDentro:fogao", "hora": [17.3, 17.4], "bicho_acao": null, "costas": false, "acoes": [{"acao": "Emote:yes", "palavra": "cozinhe"}], "maos_inicio": {"R": null, "L": null}, "quem": ["S"], "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "cozinhe", "numeros": [], "nivel": "B"}, {"palavra": "abra", "numeros": [], "nivel": "C"}], "objetos": [{"id": "jogo:jarfoodtomatoes_ground", "onde": "fogão"}], "entra_de": "corte: muda o ponto"}
+{"fala": "Resumindo: cozinhe todo pote e abra só na hora de comer.", "lugar": "cenario.casaDentro:fogao", "hora": [17.3, 17.4], "bicho_acao": null, "costas": false, "acoes": [{"acao": "Emote:yes", "palavra": "cozinhe"}], "maos_inicio": {"R": null, "L": null}, "quem": ["S"], "camera": {"tipo": "medio", "excecao": null}, "modais": [{"palavra": "cozinhe", "numeros": [], "nivel": "B"}, {"palavra": "abra", "numeros": [], "nivel": "C"}], "objetos": [{"id": "jogo:jarfoodtomatoes_ground", "onde": "fogão"}], "entra_de": "corte: anda até o fogão (2,8 m)"}
 ```
 
 ### T10 · fecho · a pergunta
@@ -272,7 +272,7 @@ tomadas: aprovadas 22/12 (revisor, achados corrigidos)
 | fato | nenhum: chamada final | info-validada/conservas.md |
 
 ```tomada
-{"fala": "Você guarda primeiro o tomate ou o repolho? Manda pra quem deixa a colheita apodrecer.", "lugar": "cenario.casaDentro:mesa", "hora": [17.4, 17.5], "bicho_acao": null, "costas": false, "acoes": [{"acao": "Emote:wavehi", "palavra": "Manda"}], "maos_inicio": {"R": null, "L": null}, "quem": ["S"], "camera": {"tipo": "sobe", "excecao": "o último plano sobe (G6)"}, "modais": [], "objetos": [{"id": "jogo:tomato_ground", "onde": "balcão"}, {"id": "jogo:cabbage_ground", "onde": "balcão"}], "entra_de": "corte: muda o ponto"}
+{"fala": "Você guarda primeiro o tomate ou o repolho? Manda pra quem deixa a colheita apodrecer.", "lugar": "cenario.casaDentro:mesa", "hora": [17.4, 17.5], "bicho_acao": null, "costas": false, "acoes": [{"acao": "Emote:wavehi", "palavra": "Manda"}], "maos_inicio": {"R": null, "L": null}, "quem": ["S"], "camera": {"tipo": "sobe", "excecao": "o último plano sobe (G6)"}, "modais": [], "objetos": [{"id": "objeto.tomato_ground", "onde": "balcão"}, {"id": "objeto.cabbage_ground", "onde": "balcão"}], "entra_de": "corte: anda até a mesa (3 m)"}
 ```
 
 ## Voz (ElevenLabs)
