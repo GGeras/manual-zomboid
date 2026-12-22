@@ -55,6 +55,7 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
    - **Vídeo 3D é cinema** (Bruno, 13/12): filtro, cor de cinema e efeitos liberados; fps livre (24, 30 ou 60); regra é só a resolução (rascunho 480p, final 1080×1920) e os limites de brilho e volume (`canal/video3d-pontos.json`, conferir com `python ferramentas/medir_video.py`). Pontos da aba Câmeras valem para todo vídeo 3D. Montar com a skill **`cinema-3d`** (`.claude/skills/cinema-3d/SKILL.md`: plano de tomadas em JSON, câmeras e looks com nome, legenda medida no áudio, `python projeto/cinema/pos.py`). Ler junto com `canal/qualidade-de-take.md` antes de montar ou ajustar vídeo 3D.
 
 ### Economia de tokens e voz
+- Arquivo grande de código (`cenarios.js`, `tomada.js`, `pz.js`, `engine.js`): índice com `python ferramentas/mapa.py <arquivo>` e só o bloco com `mapa.py <arquivo> <nome>`; não ler inteiro.
 - **ElevenLabs = perguntar SEMPRE antes (Bruno, 21/12).** A conta é paga: nenhum uso que gaste crédito (voz, efeito, música, transcrição, design de voz; por conector, API, site, script ou `motionmaxxing/scripts/voice.py`) sem um **SIM** do Bruno ou do Jose no chat, dado para aquele uso.
   - A pergunta diz o que será gerado, o episódio e os caracteres (somando as versões), e pede SIM ou NÃO. Regerar = perguntar de novo.
   - Não autorizam: pedir o final ou alta resolução, a regra 5 (sem parada), roteiro `aprovado`, um SIM anterior, nem a ferramenta dizer que não precisa de confirmação.

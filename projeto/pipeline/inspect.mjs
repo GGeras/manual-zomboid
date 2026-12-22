@@ -302,7 +302,7 @@ for (const a of acts) { const row = []; for (const d of [-.3, -.13, 0, .1, .23, 
         if (m.p95 - m.p5 < ct) add(tl, `LUZ CHAPADA (sem fonte de luz/contraste): ${(m.p95 - m.p5) | 0} (mín ${ct}) — ${tag}`); }
       if (m.clip > .03) add(tl, `LUZ ESTOURADA: ${(m.clip * 100).toFixed(1)}% branco puro — ${tag}`);
       if (m.cy != null && m.cy < 45) add(tl, `PERSONAGEM ESCURO DEMAIS (brilho ${m.cy | 0}, mín 45) — ${tag}`);
-      if (m.cy != null && m.cy >= 45 && m.cy < m.mean * .75) add(tl, `PERSONAGEM MAIS ESCURO QUE O FUNDO (${m.cy | 0} × ${m.mean | 0}) — ${tag}`);
+      if (m.cy != null && m.cy >= 45 && m.cy < m.mean * .8) add(tl, `PERSONAGEM MAIS ESCURO QUE O FUNDO (${m.cy | 0} × ${m.mean | 0}; mín 0,8 × o quadro) — ${tag}`);
       // fidelidade ao jogo (Bruno 21/12, só episódio do kit): noite do jogo sem fonte perto, escala fora da do jogo, grama do motor no quadro
       const jg = tl > ABRE ? await page.evaluate(() => window.__jogo ? window.__jogo() : null) : null;
       if (jg) { if (jg.grama > 0) add(tl, `GRAMA DO MOTOR NO QUADRO (${Math.round(jg.grama * 100)}% dos raios na grama de reserva; a borda é o mapa ou a neblina do jogo) — ${tag}`);
@@ -363,7 +363,9 @@ merged.forEach(w => { const o = MAXV.get(w.m); if (o) w.m += ` — até ${o.v} $
 const fmt = s => s.toFixed(1).padStart(5) + 's';
 // portões (20/12): cada aviso vira ERRO (reprova a prévia/final no ferramentas/revisar.py) ou AVISO (conferir no olho).
 // Exceção só declarada: "aceitos" no epNN.ep.json = [[de, até, "começo da mensagem", "motivo"]] -> vira ACEITO com o motivo (o Bruno vê na revisão).
-const AVISO_SO = /^(PLANTA NO BICHO DE FUNDO|SPRITE REPETIDO \(aviso\)|PORTÃO NÃO RODOU|CONSOLE: CERCA|BICHO DA AÇÃO CORTADO|ENCOSTADO|QUASE CENTRALIZADO|TAMANHOS DIFERENTES|ESPAÇAMENTO DESIGUAL|BLOCOS COLADOS|QUEBRA DE LINHA|DIREÇÃO DO SPRITE|BICHO CORTADO|PERSONAGEM PEQUENO|PERSONAGEM MAIS ESCURO QUE|ÁREA DOS BOTÕES)/;
+// 22/12 (auditoria das regras): BICHO DA AÇÃO CORTADO NA BORDA (C2), PERSONAGEM PEQUENO DEMAIS (C3), PERSONAGEM MAIS ESCURO QUE O FUNDO (L10)
+// e DIREÇÃO DO SPRITE (A8) saíram daqui: reprovam como ERRO (camera.excecao e aceitos continuam valendo)
+const AVISO_SO = /^(PLANTA NO BICHO DE FUNDO|SPRITE REPETIDO \(aviso\)|PORTÃO NÃO RODOU|CONSOLE: CERCA|ENCOSTADO|QUASE CENTRALIZADO|TAMANHOS DIFERENTES|ESPAÇAMENTO DESIGUAL|BLOCOS COLADOS|QUEBRA DE LINHA|BICHO CORTADO|ÁREA DOS BOTÕES)/;
 const ACEITOS = man.aceitos || [];
 // camera.excecao da tomada (epNN.tomadas.json, ex.: vista do alto R11) aceita só os portões de enquadramento dentro dela
 const CAM_EXC = /^(PERSONAGEM (FORA DO QUADRO|CORTADO NA BORDA|PEQUENO DEMAIS)|QUEM (CORTADO NA BORDA|FORA DO QUADRO)|VAZIO PRETO|CHÃO LISO|BICHO DA AÇÃO CORTADO)/;

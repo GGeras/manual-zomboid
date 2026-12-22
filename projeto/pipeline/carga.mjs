@@ -14,8 +14,21 @@
 //                             = LightStrength, cor do item (1; 0,8235; 0,7059), fogo 0,61/0,175/0, fogueira 2–10 (18 dentro), lareira 1–8
 //   ÍCONE FORA DO JOGO (T5)   ícone de modal, ficha, item ou moodle que não é do jogo: img fora de assets/items/(Item_|trait_|profession_),
 //                             assets/moodles/(Status_|Mood_), textura do jogo (assets/weather|tiles|ui-jogo|clima); moodle desenhado (svg)
+// 22/12 (auditoria das regras; só o que aparece no quadro de alguma cena — câmera do meio da cena — conta):
+//   DESENHO DO ESTADO ERRADO (D10)  objeto da ficha com `estado` (armadilha: TrapDefinition.lua, par armada/fechada constructedobjects_01) com o
+//                             desenho do outro estado na cena, ou só a malha do item no chão no lugar do desenho
+//   ÍCONE NO LUGAR DA MALHA (D12)   plano/sprite 3D com textura Item_* cujo item do jogo (itens.json Icon → WorldStaticModel) tem malha no catálogo
+//   EMENDA RETA (A2)          borda entre dois chãos naturais diferentes, sem o blend do jogo (blends_natural), em linha reta > 3 ladrilhos
+//   MARGEM RETA (A18)         beira d'água (água × chão natural) sem areia, junco nem pedra, em linha reta > 3 ladrilhos
+//   CERCA ABERTA (A5)         ponta, quina ou batente (cerca × porteira) de cerca sem mourão a ≤ 0,1 do vértice (parede da casa fecha)
+//   VÃO SEM JANELA (A10)      parede de vão de janela (paletas jw/jn) sem sprite de janela do jogo (moveis.js tipo janela) na mesma borda
+//   JANELA TAPADA (A10)       móvel/item a < 0,5 da face da janela de uso (janela na ficha `objetos` ou no alvo da ação), na altura do vão
+//   MÓVEL REPETIDO NO CÔMODO (A11)  o mesmo móvel grande (cama, eletrodoméstico, banheiro, sofá, guarda-roupa…) 2× no cômodo (flood fill nas paredes)
+//   OBJETO TOMBADO (O5)       item solto que fica em pé no jogo (catálogo: vela, lampião, garrafa, pote) com o eixo de cima a > 15° da vertical
+//   BARRICADA FORA DO VÃO (O14)     tábua/chapa de barricada (IsoBarricade: carpentry_01_8–15, constructedobjects_01_24/25/28/29/52–55) com o
+//                             centro a > 0,05 do vão de janela/porta da mesma borda (ou sem vão)
 // Exceção só declarada: "aceitos" do epNN.ep.json ([de, até, "começo da mensagem", "motivo"]) -> ACEITO. Não depende do kit (vale no EP≤59).
-// Teste: PZ_TESTE_INIT=arquivo.js injeta um script antes da página. Saída: ERRO|AVISO|ACEITO <t> s · mensagem — cena N; "N erro(s)"; exit 1 com ERRO.
+// Teste: PZ_TESTE_INIT=arquivo.js injeta um script antes da página; PZ_TESTE_TOMADAS=arquivo.json troca a decupagem lida (D10, JANELA TAPADA). Saída: ERRO|AVISO|ACEITO <t> s · mensagem — cena N; "N erro(s)"; exit 1 com ERRO.
 import { createRequire } from 'node:module'; import path from 'node:path'; import fs from 'node:fs'; import { pathToFileURL, fileURLToPath } from 'node:url';
 const { chromium } = (() => { const r = createRequire(import.meta.url); try { return r('playwright'); } catch { return r('playwright-core'); } })();
 const [ep] = process.argv.slice(2); if (!ep) { console.log('uso: node pipeline/carga.mjs NN'); process.exit(1); }
@@ -24,17 +37,35 @@ const lerJ = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch
 const MAN = lerJ(`ep${ep}.ep.json`) || {};
 const TG = (lerJ('assets/pz/tilegeometry.json') || {}).s || null;
 const LJ = lerJ('assets/pz/luz_do_jogo.json');
+// dados por consulta (22/12): catálogo (malha por id), itens do jogo (ícone → malha), ficha das tomadas (objetos com estado, janela de uso)
+const CAT = (lerJ('catalogo/catalogo.json') || {}).itens || [];
+const TOMS = ((lerJ(process.env.PZ_TESTE_TOMADAS ? path.resolve(process.env.PZ_TESTE_TOMADAS) : `ep${ep}.tomadas.json`) || {}).tomadas || []).map(t => ({ T: t.T, objetos: (t.objetos || []).map(o => typeof o === 'string' ? { id: o } : o).filter(o => o && o.id),
+  acoes: (t.acoes || []).map(a => ({ acao: String(a.acao || ''), alvo: String(a.alvo || '') })) }));
+const DADOS = (() => { const MALHA_ID = new Map(), EMPE = [], PEDRA = [], CATX = {};
+  const usados = new Set(TOMS.flatMap(t => t.objetos.map(o => o.id)));
+  CAT.forEach(i => { const c = i.cena || {}; if (usados.has(i.id)) CATX[i.id] = { sprite: c.sprite || null, malha: c.malha ? c.malha.toLowerCase() : null, nome: i.nome };
+    if (c.como !== 'malha' || !c.malha) return; const k = c.malha.toLowerCase(); if (!MALHA_ID.has(k)) MALHA_ID.set(k, i.id);
+    // O5: fica em pé no jogo (regras-de-cena O5: vela, lampião, garrafa, pote); fora a peça quebrada, a tampa e o refil
+    if (/\b(vela|lampi[aã]o|garrafa|pote)\b/i.test(i.nome) && !/quebrad|tampa|cilindro|refil|\(na m[aã]o\)/i.test(i.nome)) EMPE.push(k);
+    if (/^(stone|flatstone|largestone\d*)$/.test(k)) PEDRA.push(k); });
+  const ITJ = lerJ('../referencias/dados-do-jogo/itens.json') || {}, ICONE = {};
+  for (const x of Object.values(ITJ)) { if (!x || !x.Icon) continue; const ic = 'Item_' + String(x.Icon).replace(/^Item_/, '');
+    for (const m of [x.WorldStaticModel, x.StaticModel]) { const id = m && MALHA_ID.get(String(m).toLowerCase()); if (id && !(ICONE[ic] ||= []).includes(id)) ICONE[ic].push(id); } }
+  return { EMPE, PEDRA, ICONE, CATX, TOMS, tudo: !!process.env.PZ_CARGA_TUDO }; })();
 const T0 = Date.now();
 const b = await chromium.launch({ executablePath: process.env.PZ_CHROME, args: ['--allow-file-access-from-files', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 540, height: 960 } }); p.on('pageerror', e => console.log('ERRO na página:', String(e)));
+// nome do desenho de textura feita em canvas (piso com encaixe, sprite sólido): o canvas guarda o src da 1ª imagem desenhada nele
+await p.addInitScript(() => { const d0 = CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage = function (im, ...a) { try { const s = im && (im.__pzsrc || im.currentSrc || im.src); if (s && this.canvas && !this.canvas.__pzsrc) this.canvas.__pzsrc = String(s); } catch (e) { } return d0.call(this, im, ...a); }; });
 if (process.env.PZ_TESTE_INIT) await p.addInitScript({ path: path.resolve(process.env.PZ_TESTE_INIT) });
 await p.goto(pathToFileURL(path.resolve(`ep${ep}.html`)).href);
 await p.waitForFunction(() => typeof window.__seek === 'function', null, { timeout: 90000 });
 await p.evaluate(async () => { if (window.__ready) await window.__ready; });
 const TCARGA = (Date.now() - T0) / 1000;
 const MASC = process.env.PZ_MASCARA || '';   // depuração: PZ_MASCARA=sprite grava carga_<sprite>.png (desenho; vermelho = alfa fora das faces; verde = faces)
-const r = await p.evaluate(async ([TG, LJ, MASC]) => {
-  const E = await import('./engine.js'), T3 = E.THREE, OUT = [], INFO = [], NC = { malha: 0, sprite: 0, multi: 0, caixa: 0, fonte: 0, icone: 0 }, MX = { sprite: [0, ''] };
+const r = await p.evaluate(async ([TG, LJ, MASC, DADOS]) => {
+  const E = await import('./engine.js'), T3 = E.THREE, OUT = [], INFO = [], NC = { malha: 0, sprite: 0, multi: 0, caixa: 0, fonte: 0, icone: 0, estado: 0, item3d: 0, borda: 0, margem: 0, vertice: 0, vao: 0, janela: 0, comodo: 0, empe: 0, barricada: 0 }, MX = { sprite: [0, ''] };
   const tiles = await import('./tiles.js').catch(() => null), META = (await import('./assets/tiles/meta.js').catch(() => ({}))).default || {};
   const LUZI = (await import('./assets/luzes.js').catch(() => ({}))).LUZ_ITEM || {};
   const UN = tiles && tiles.WALL_H ? tiles.WALL_H / 2.4495 : 1;   // 1 ladrilho em unidades da cena (andar do jogo = 2,4495 ladrilhos; acompanha o × 1,293 de V3)
@@ -48,11 +79,82 @@ const r = await p.evaluate(async ([TG, LJ, MASC]) => {
   const VISTO = new Map();   // uuid -> { o, k, t }
   const antes = window.__SEMDESENHO; window.__SEMDESENHO = true; const LM = await import('./luzmapa.js').catch(() => null), KIT = await import('./tomada.js').catch(() => null);
   const PLs = [];   // lampião do kit aceso em alguma cena
+  const add = (v, msg, nivel = 'ERRO') => OUT.push({ t: v.t, k: v.k, msg, nivel });
+  // ---------- base dos portões de 22/12: nome do desenho, grade de ladrilhos (grupo de tiles.js), borda, quadro da câmera de cada cena
+  const PAL = (await import('./assets/tiles/paletas.js').catch(() => ({}))).default || {}, MV = (tiles && tiles.MOVEIS) || {}, WH = (tiles && tiles.WALL_H) || 2.45;
+  const srcDe = m => { const im = m && m.map && m.map.image; return im ? String(im.__pzsrc || im.currentSrc || im.src || '') : ''; };
+  const tileDeSrc = s => { const x = s.match(/assets\/tiles\/([^/?#]+)\.png/); return x ? decodeURIComponent(x[1]) : null; };
+  const JANS = new Set(), PAREDE = new Set(), VAO_J = new Set(), VAO_P = new Set(), PALS = new Map();
+  Object.values(MV).forEach(m => { if (m.tipo !== 'janela') return; const poe = v => [].concat(v).forEach(x => JANS.add(Array.isArray(x) ? x[0] : x));
+    Object.values(m.d || {}).forEach(poe); Object.values(m.est || {}).forEach(e => Object.values(e || {}).forEach(poe)); });
+  Object.values(PAL.paredes || {}).forEach(d => { ['w', 'n', 'jw', 'jn', 'pw', 'pn'].forEach(k => d[k] && !d.cerca && PAREDE.add(d[k])); ['jw', 'jn'].forEach(k => d[k] && !d.cerca && VAO_J.add(d[k])); ['pw', 'pn'].forEach(k => d[k] && !d.cerca && VAO_P.add(d[k])); });
+  Object.entries(PAL.pisos || {}).forEach(([k, v]) => (v.sprites || []).forEach(s => { if (!PALS.has(s)) PALS.set(s, k); }));
+  const ehParede = n => PAREDE.has(n) || /^walls_(exterior|interior)_(?!detailing)/.test(n) || /^walls_logs/.test(n);
+  const ehJanela = n => JANS.has(n) || /^fixtures_windows_(?!curtains)/.test(n);
+  const BARR = /^(carpentry_01_(8|9|1[0-5])|constructedobjects_01_(24|25|28|29|5[2-5]))$/;
+  const naMao = o => { for (let q = o.parent; q; q = q.parent) { if (q.isBone || q.isSkinnedMesh || (E.S && q === E.S.g)) return true; } return false; };
+  const raizG = o => { let t = o; while (t.parent && t.parent.userData && t.parent.userData.tile) t = t.parent; return t.parent; };
+  const IG = new Map(), invG = G => { if (!IG.has(G.uuid)) { G.updateMatrixWorld(true); IG.set(G.uuid, new T3.Matrix4().copy(G.matrixWorld).invert()); } return IG.get(G.uuid); };
+  const caixaG = (o, G) => { const g = o.geometry; if (!g || !g.attributes || !g.attributes.position) return null; if (!g.boundingBox) g.computeBoundingBox(); return g.boundingBox.clone().applyMatrix4(new T3.Matrix4().multiplyMatrices(invG(G), o.matrixWorld)); };
+  const noG = (G, p) => p.clone().applyMatrix4(invG(G)), doG = (G, x, y, z) => new T3.Vector3(x, y, z).applyMatrix4(G.matrixWorld);
+  // borda (N = ao longo de x, na linha z = j − 0,5; W = ao longo de z, na linha x = i − 0,5) de um plano vertical de ~1 ladrilho; a = centro ao longo da borda
+  const bordaDe = (o, G) => { const B = caixaG(o, G); if (!B) return null; const sx = B.max.x - B.min.x, sz = B.max.z - B.min.z, cx = (B.min.x + B.max.x) / 2, cz = (B.min.z + B.max.z) / 2, an = Math.round(B.min.y / WH);
+    if (sx >= .6 && sx <= 1.4 && sz <= .25) return { lado: 'N', i: Math.round(cx), j: Math.round(cz + .5), a: cx, l: cz, B, an };
+    if (sz >= .6 && sz <= 1.4 && sx <= .25) return { lado: 'W', i: Math.round(cx + .5), j: Math.round(cz), a: cz, l: cx, B, an };
+    return null; };
+  const CAMQ = () => (tiles && tiles.ehFP && tiles.ehFP() && E.camP) ? E.camP : E.cam, QD = [], _c = new T3.Vector4();
+  // cena em que o ponto (mundo) cai no quadro da câmera do meio da cena (a 1ª), ou null
+  const dentro = (q, p) => { _c.set(p.x, p.y, p.z, 1).applyMatrix4(q.vp); return _c.w > 1e-6 && Math.abs(_c.x / _c.w) <= 1 && Math.abs(_c.y / _c.w) <= 1 && Math.abs(_c.z / _c.w) <= 1; };
+  // depuração: PZ_CARGA_TUDO=1 ignora o quadro (lista o que existe no mapa, visto ou não; a cena dada é a 1ª)
+  const emQuadro = p => QD.find(q => dentro(q, p)) || (DADOS.tudo ? QD[0] : null);
+  const TOMS = DADOS.TOMS || [], CATX = DADOS.CATX || {}, EMPE = new Set(DADOS.EMPE || []), PEDRA = new Set(DADOS.PEDRA || []), ICONE = DADOS.ICONE || {};
+  // D10: par [armada, fechada] de constructedobjects_01 por armadilha (TrapDefinition.lua; animacoes.js armadilhaJogo)
+  const TRAP = { caixote: [2, 3], caixa: [4, 5], gaiola: [8, 9], gravetos: [13, 12], laco: [16, 17] }, TRAP_SPR = new Map();
+  Object.entries(TRAP).forEach(([tp, par]) => par.forEach((n, k) => TRAP_SPR.set('constructedobjects_01_' + n, { tp, k })));
+  // sprite do item da ficha: o do catálogo, ou o próprio id quando é nome de sprite do jogo (movel.<sprite>)
+  const sprDe = id => (CATX[id] || {}).sprite || (META[String(id).split('.').pop()] ? String(id).split('.').pop() : null);
+  const tipoTrap = id => { const c = CATX[id] || {}, s = sprDe(id); if (s && TRAP_SPR.has(s)) return TRAP_SPR.get(s).tp; const m = (c.malha || id).toLowerCase();
+    return /snare|laco/.test(m) ? 'laco' : /cage|gaiola/.test(m) ? 'gaiola' : /stick|graveto/.test(m) ? 'gravetos' : /crate|caixote/.test(m) ? 'caixote' : /trapbox|trap_box|armadilha_caixa/.test(m) ? 'caixa' : null; };
+  const kEstado = e => /armad|abert|montad|pront/i.test(e) ? 0 : /fechad|dispar|pegou|captur|presa|com /i.test(e) ? 1 : -1;
+  const jaD10 = new Set(), jaJT = new Set();
+  // por cena (o objeto muda de lugar e de desenho entre as tomadas): D10 e JANELA TAPADA olham o que está visível nela
+  const porCena = (c, q) => { const tom = window.__tomada, T = tom && tom.T != null ? tom.T : null, F = T == null ? null : TOMS.find(x => x.T === T); if (!F) return;
+    const visiveis = []; E.scene.traverse(o => { if (vis(o) && !o.isLight) visiveis.push(o); });
+    const v0 = { t: c.f0 / 30, k: c.k }, _p = new T3.Vector3();
+    // D10: armadilha da ficha com estado
+    F.objetos.filter(o => o.estado).forEach(o => { const tp = tipoTrap(o.id), ke = kEstado(String(o.estado)); if (!tp || ke < 0) return; NC.estado++;
+      const quer = 'constructedobjects_01_' + TRAP[tp][ke], outro = 'constructedobjects_01_' + TRAP[tp][1 - ke];
+      const ve = n => visiveis.some(x => x.userData && x.userData.tile === n && dentro(q, x.getWorldPosition(_p)));
+      const malha = visiveis.find(x => x.userData && x.userData.item && /trap/i.test(x.userData.item) && !naMao(x) && dentro(q, x.getWorldPosition(_p)));
+      const k = `${T}|${o.id}`; if (jaD10.has(k) || ve(quer)) return;
+      if (ve(outro)) { jaD10.add(k); add(v0, `DESENHO DO ESTADO ERRADO: ${o.id} na T${T} com estado "${o.estado}" pede ${quer} (TrapDefinition.lua); na cena está ${outro}`); }
+      else if (malha) { jaD10.add(k); add(v0, `DESENHO DO ESTADO ERRADO: ${o.id} na T${T} com estado "${o.estado}" montado com a malha do item (${malha.userData.item}); o jogo desenha ${quer} (malha só solta ou na mão)`); } });
+    // JANELA TAPADA: janela de uso = janela na ficha (objetos) ou no alvo/ação da tomada
+    const fichaJ = F.objetos.filter(o => { const sp = sprDe(o.id); return (sp && ehJanela(sp)) || /janela|window/i.test(o.id); });
+    const acaoJ = F.acoes.some(a => /janela|window/i.test(a.alvo + ' ' + a.acao)); if (!fichaJ.length && !acaoJ) return;
+    const sprs = new Set(fichaJ.map(o => sprDe(o.id)).filter(Boolean)), fam = n => { const md = tiles && tiles.movelDe ? tiles.movelDe(n) : null; return md ? md.chave : n; }, famQ = new Set([...sprs].map(fam));
+    const jan = visiveis.filter(x => x.isMesh && x.userData && ehJanela(x.userData.tile || '') && (!famQ.size || famQ.has(fam(x.userData.tile))) && dentro(q, x.getWorldPosition(_p)));
+    jan.forEach(j => { const G = raizG(j); if (!G) return; const bj = bordaDe(j, G), BJ = caixaG(j, G); if (!BJ) return; NC.janela++;
+      // face da janela: o plano da borda (sprite colado na parede) ou o meio da caixa (sprite em caixa no ladrilho); vão = 30% a 85% do andar
+      const lado = bj ? bj.lado : ((BJ.max.x - BJ.min.x) >= (BJ.max.z - BJ.min.z) ? 'N' : 'W'), pl = bj ? bj.l : lado === 'N' ? (BJ.min.z + BJ.max.z) / 2 : (BJ.min.x + BJ.max.x) / 2;
+      const a0 = lado === 'N' ? BJ.min.x : BJ.min.z, a1 = lado === 'N' ? BJ.max.x : BJ.max.z, y0 = BJ.min.y + WH * .3, y1 = BJ.min.y + WH * .85;
+      visiveis.forEach(o => { if (o === j || !o.isMesh || naMao(o)) return; const u = o.userData || {}, nt = u.tile || '';
+        if (nt && (ehParede(nt) || ehJanela(nt) || BARR.test(nt) || /^(floors_|blends_|fixtures_windows_curtains|walls_|fencing_|e_|f_|d_|vegetation_)/.test(nt))) return;
+        if (o.isInstancedMesh || o.isSkinnedMesh || o.renderOrder <= -.5) return;
+        // sprite do cenário: conta a caixa (tiles.js), não o desenho inteiro projetado atrás dela (BufferGeometry, maior que o objeto)
+        if (nt && o.geometry && o.geometry.type === 'BufferGeometry') return;
+        // céu, chão e água grandes ficam fora: só o que cabe em 3 ladrilhos
+        const B = caixaG(o, G); if (!B || B.isEmpty() || Math.max(B.max.x - B.min.x, B.max.z - B.min.z) > 3 * UN) return; const b0 = lado === 'N' ? B.min.x : B.min.z, b1 = lado === 'N' ? B.max.x : B.max.z, p0 = lado === 'N' ? B.min.z : B.min.x, p1 = lado === 'N' ? B.max.z : B.max.x;
+        if (b1 <= a0 + .05 || b0 >= a1 - .05 || B.max.y <= y0 || B.min.y >= y1) return; const d = Math.max(0, p0 - pl, pl - p1) / UN; if (d >= .5) return;
+        const nm = nomeDe(o), k = `${T}|${j.uuid}|${nm}`; if (jaJT.has(k)) return; jaJT.add(k);
+        add(v0, `JANELA TAPADA: ${nm} a ${f2(d)} da janela ${j.userData.tile} na T${T} (mín 0,5: a janela de uso fica livre)`); }); }); };
   try { for (const c of cenas) { const f = Math.round((c.f0 + c.f1) / 2); await window.__seek(f / 30); if (E.PZ && E.PZ.syncAll) E.PZ.syncAll(); E.scene.updateMatrixWorld(true);
       E.scene.traverse(o => { if (!VISTO.has(o.uuid) && vis(o)) VISTO.set(o.uuid, { o, k: c.k, t: c.f0 / 30 }); });
+      const cq = CAMQ(); cq.updateMatrixWorld(true);
+      const q = { k: c.k, t: c.f0 / 30, vp: new T3.Matrix4().multiplyMatrices(cq.projectionMatrix, new T3.Matrix4().copy(cq.matrixWorld).invert()) }; QD.push(q);
+      porCena(c, q);
       if (KIT && KIT.luzOpcoes && KIT.luzOpcoes() && KIT.luz) { const L = KIT.luz(); if (L && L.PL && L.PL.intensity > 0) PLs.push({ pl: L.PL, k: c.k, t: c.f0 / 30, d: L.PL.distance, cor: L.PL.color.getHexString() }); } } }
   finally { window.__SEMDESENHO = antes; }
-  const add = (v, msg, nivel = 'ERRO') => OUT.push({ t: v.t, k: v.k, msg, nivel });
   const objs = [...VISTO.values()];
 
   // ---------- MALHA DO AVESSO (L17): ordem do triângulo × normal gravada, por geometria (o three.js já compensa o espelho da matriz)
@@ -186,9 +288,117 @@ const r = await p.evaluate(async ([TG, LJ, MASC]) => {
       bx.querySelectorAll('*').forEach(e => { const bg = getComputedStyle(e).backgroundImage; if (!bg || bg === 'none' || !/url\(/.test(bg)) return; const u = bg.replace(/^.*url\(["']?|["']?\).*$/g, '');
         if (OK.test(u)) return; const k = u + '|' + v.k; if (ja.has(k)) return; ja.add(k); add(v, `ÍCONE FORA DO JOGO: fundo ${u.split('/').slice(-2).join('/')} (imagem fora do jogo)`); }); }); }
 
+  // ---------- ÍCONE NO LUGAR DA MALHA (D12): textura Item_* num plano/sprite da cena cujo item do jogo tem malha no catálogo
+  { const ja = new Set(), _p = new T3.Vector3();
+    objs.forEach(v => { const o = v.o; if (!(o.isMesh || o.isSprite) || naMao(o)) return;
+      [].concat(o.material).forEach(m => { const x = srcDe(m).match(/assets\/items\/(Item_[^/?#]+)\.png/); if (!x) return; NC.item3d++; const ids = ICONE[x[1]]; if (!ids || ja.has(x[1])) return;
+        const q = emQuadro(o.getWorldPosition(_p)); if (!q) return; ja.add(x[1]);
+        add(q, `ÍCONE NO LUGAR DA MALHA: ${x[1]} desenhado na cena; o catálogo tem a malha do jogo (${ids.slice(0, 3).join(', ')}): malha 3D, nunca ícone no mundo`); }); }); }
+
+  // ---------- OBJETO TOMBADO (O5): item solto que fica em pé no jogo × eixo de cima (Y local do grupo do item no mundo)
+  { const up = new T3.Vector3(), ja = new Set();
+    objs.forEach(v => { const o = v.o, it = o.userData && o.userData.item; if (!it || naMao(o) || !EMPE.has(String(it).toLowerCase())) return; NC.empe++;
+      up.setFromMatrixColumn(o.matrixWorld, 1).normalize(); const ang = Math.acos(Math.max(-1, Math.min(1, up.y))) * 180 / Math.PI; if (ang <= 15 || ja.has(o.uuid)) return;
+      const q = emQuadro(o.getWorldPosition(new T3.Vector3())); if (!q) return; ja.add(o.uuid);
+      add(q, `OBJETO TOMBADO: ${it} com o eixo de cima a ${Math.round(ang)}° da vertical (máx 15°: fica em pé no jogo; giro só no Y)`); }); }
+
+  // ---------- EMENDA RETA (A2) e MARGEM RETA (A18): grade do piso (InstancedMesh de tiles.js chao) por grupo e andar
+  { const GR = new Map(), M = new T3.Matrix4(), P = new T3.Vector3(); let semNome = 0;
+    const BN = n => { const x = n.match(/^blends_natural_(\d+)_(\d+)$/); return x ? { set: x[1], fam: Math.floor(+x[2] / 16) * 16, off: +x[2] % 16 } : null; };
+    // blend do jogo (cena.js bordasDoChao): base + 1..4 = canto (2 bordas), + 8..15 = beira; base, + 5, + 6, + 7 = o próprio chão
+    const LADO_OV = { 1: 'NW', 2: 'SE', 3: 'WS', 4: 'NE', 8: 'N', 9: 'W', 10: 'E', 11: 'S', 12: 'N', 13: 'W', 14: 'E', 15: 'S' };
+    const natural = n => /^(blends_natural_|floors_exterior_natural_|e_newgrass|e_newsnow)/.test(n);
+    const tipo = n => { const b = BN(n); return b ? b.set + '_' + b.fam : (PALS.get(n) || n.replace(/_\d+$/, '')); };
+    const nomeT = n => PALS.get(n) || tipo(n), agua = n => { const b = BN(n); return b ? b.set === '02' : /agua/.test(PALS.get(n) || ''); };
+    const areia = n => tipo(n) === '01_0' || /areia/.test(PALS.get(n) || '');
+    objs.forEach(v => { const o = v.o; if (!o.isInstancedMesh || !o.parent || !(o.renderOrder <= -.5 && o.renderOrder > -1.5)) return;
+      const n = tileDeSrc(srcDe([].concat(o.material)[0])); if (!n) { semNome++; return; }
+      const G = o.parent, b = BN(n), ov = !!b && ![0, 5, 6, 7].includes(b.off); if (!GR.has(G.uuid)) GR.set(G.uuid, { G, cel: new Map(), ped: [] }); const cel = GR.get(G.uuid).cel; o.updateMatrix();
+      for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, M); P.setFromMatrixPosition(M).applyMatrix4(o.matrix); const i = Math.round(P.x), j = Math.round(P.z), an = Math.round(P.y / WH), ch = i + ',' + j + ',' + an;
+        let c = cel.get(ch); if (!c) cel.set(ch, c = { i, j, an, base: [], ov: '' });
+        if (ov) c.ov += LADO_OV[b.off] || 'NSEW'; else c.base.push({ n, ro: o.renderOrder, y: P.y }); } });
+    // pedra e junco da beira (transição do jogo na margem): malha de pedra do catálogo, detrito d_generic, junco/taboa do jogo
+    objs.forEach(v => { const o = v.o, u = o.userData || {}, it = String(u.item || '').toLowerCase(), t = String(u.tile || ''); if (!(PEDRA.has(it) || /^d_generic|reed|cattail|junco/i.test(t))) return;
+      const p = o.getWorldPosition(new T3.Vector3()); GR.forEach(g => g.ped.push(noG(g.G, p))); });
+    GR.forEach(({ G, cel, ped }) => { const top = c => c.top || (c.top = c.base.slice().sort((a, b) => a.ro - b.ro || a.y - b.y).pop()), L = { A2: new Map(), A18: new Map() };
+      const poe = (m, ch, pos, d) => { if (!m.has(ch)) m.set(ch, []); m.get(ch).push({ pos, ...d }); };
+      cel.forEach(a => { if (!a.base.length) return;
+        [[1, 0, 'E', 'W'], [0, 1, 'S', 'N']].forEach(([di, dj, la, lb]) => { const bb = cel.get((a.i + di) + ',' + (a.j + dj) + ',' + a.an); if (!bb || !bb.base.length) return;
+          const na = top(a).n, nb = top(bb).n; if (!natural(na) || !natural(nb) || tipo(na) === tipo(nb)) return;
+          const wa = agua(na), wb = agua(nb), ch = (di ? 'x' : 'z') + '|' + (di ? a.i : a.j) + '|' + a.an, pos = di ? a.j : a.i, mx = a.i + di / 2, mz = a.j + dj / 2, d = { x: mx, z: mz, y: top(a).y, par: [nomeT(na), nomeT(nb)] };
+          if (wa !== wb) { NC.margem++; const terra = wa ? nb : na; if (areia(terra) || ped.some(p => Math.hypot(p.x - mx, p.z - mz) < .7)) return; poe(L.A18, ch, pos, d); }
+          else if (!wa) { NC.borda++; if (a.ov.includes(la) || bb.ov.includes(lb)) return; poe(L.A2, ch, pos, d); } }); });
+      const runs = m => { const out = []; m.forEach(l => { l.sort((a, b) => a.pos - b.pos); let r = [l[0]]; for (let k = 1; k <= l.length; k++) { if (k < l.length && l[k].pos === r[r.length - 1].pos + 1) { r.push(l[k]); continue; } if (r.length > 3) out.push(r); if (k < l.length) r = [l[k]]; } }); return out; };
+      const xy = e => `(${f2(e.x)}; ${f2(e.z)})`;
+      runs(L.A2).forEach(r => { const q = r.map(e => emQuadro(doG(G, e.x, e.y, e.z))).find(Boolean); if (!q) return; const pares = [...new Set(r.map(e => e.par.slice().sort().join(' × ')))].join(', ');
+        add(q, `EMENDA RETA: ${r.length} ladrilhos em linha entre ${pares} sem o blend do jogo, de ${xy(r[0])} a ${xy(r[r.length - 1])} (máx 3: blends_natural na borda, cena.js bordasDoChao, ou quebrar a linha)`); });
+      runs(L.A18).forEach(r => { const q = r.map(e => emQuadro(doG(G, e.x, e.y, e.z))).find(Boolean); if (!q) return; const terra = [...new Set(r.map(e => e.par.find(x => !/agua/.test(x)) || e.par[1]))].join(', ');
+        add(q, `MARGEM RETA: ${r.length} ladrilhos de beira d'água em linha (água × ${terra}) sem areia, junco nem pedra, de ${xy(r[0])} a ${xy(r[r.length - 1])} (máx 3: transição do jogo ou margem quebrada)`); }); });
+    if (semNome) INFO.push(`INFO: EMENDA/MARGEM RETA sem o nome do desenho de ${semNome} piso(s) (textura sem src)`); }
+
+  // ---------- CERCA ABERTA (A5): vértices dos trilhos (cerca e porteira) × mourão; parede da casa fecha
+  { const GRC = new Map(), vk = (x, z, an) => Math.round(x * 2) + ',' + Math.round(z * 2) + ',' + an, pontas = e => e.lado === 'N' ? [[e.i - .5, e.j - .5], [e.i + .5, e.j - .5]] : [[e.i - .5, e.j - .5], [e.i - .5, e.j + .5]];
+    objs.forEach(v => { const o = v.o, n = (o.userData && o.userData.tile) || ''; if (!o.isMesh || o.isInstancedMesh) return; const cerca = /^(fencing_|fixtures_doors_fences)/.test(n); if (!cerca && !ehParede(n)) return;
+      const G = raizG(o); if (!G) return; if (!GRC.has(G.uuid)) GRC.set(G.uuid, { G, trilho: new Map(), poste: [], parede: new Set() }); const R = GRC.get(G.uuid), B = caixaG(o, G); if (!B) return;
+      if (!cerca) { const e = bordaDe(o, G); if (e) pontas(e).forEach(([x, z]) => R.parede.add(vk(x, z, e.an))); return; }
+      if (B.max.x - B.min.x <= .3 && B.max.z - B.min.z <= .3) { R.poste.push({ x: (B.min.x + B.max.x) / 2, z: (B.min.z + B.max.z) / 2, an: Math.round(B.min.y / WH) }); return; }
+      const e = bordaDe(o, G); if (!e) return; const k = e.lado + e.i + ',' + e.j + ',' + e.an; if (!R.trilho.has(k)) R.trilho.set(k, { ...e, n, porteira: /^fixtures_doors_fences/.test(n) }); });
+    GRC.forEach(({ G, trilho, poste, parede }) => { const V = new Map();
+      trilho.forEach(e => pontas(e).forEach(([x, z]) => { const k = vk(x, z, e.an); if (!V.has(k)) V.set(k, { x, z, an: e.an, l: [] }); V.get(k).l.push(e); }));
+      V.forEach((vt, k) => { NC.vertice++; const l = vt.l, dirs = new Set(l.map(e => e.lado)), mix = l.some(e => e.porteira) && l.some(e => !e.porteira);
+        const tipoV = l.length === 1 ? 'ponta' : mix ? 'batente' : dirs.size > 1 || l.length > 2 ? 'quina' : null; if (!tipoV || parede.has(k)) return;
+        if (poste.some(p => p.an === vt.an && Math.abs(p.x - vt.x) <= .1 * UN && Math.abs(p.z - vt.z) <= .1 * UN)) return;
+        const q = emQuadro(doG(G, vt.x, vt.an * WH + .3, vt.z)); if (!q) return;
+        add(q, `CERCA ABERTA: ${tipoV} de ${[...new Set(l.map(e => e.n))].join(' + ')} em (${f2(vt.x)}; ${f2(vt.z)}) sem mourão (máx 0,1 do vértice: C.mourao, o poste do jogo, em toda ponta, quina e batente)`); }); }); }
+
+  // ---------- VÃO SEM JANELA (A10) e BARRICADA FORA DO VÃO (O14): bordas de vão (paletas jw/jn/pw/pn) × janela e barricada da mesma borda
+  { const GV = new Map(), gv = G => { if (!GV.has(G.uuid)) GV.set(G.uuid, { G, vao: new Map(), jan: [], bar: [] }); return GV.get(G.uuid); };
+    objs.forEach(v => { const o = v.o, n = (o.userData && o.userData.tile) || ''; if (!n || !o.isMesh || o.isInstancedMesh) return; const vj = VAO_J.has(n), vp = VAO_P.has(n), jn = ehJanela(n), br = BARR.test(n); if (!vj && !vp && !jn && !br) return;
+      const G = raizG(o); if (!G) return; const R = gv(G), B = caixaG(o, G); if (!B) return; const e = bordaDe(o, G);
+      if ((vj || vp) && e) { const k = e.lado + e.i + ',' + e.j + ',' + e.an; if (!R.vao.has(k)) R.vao.set(k, { ...e, n, janela: vj }); }
+      if (jn) R.jan.push({ e, x: (B.min.x + B.max.x) / 2, z: (B.min.z + B.max.z) / 2, an: Math.round(B.min.y / WH), n });
+      if (br) R.bar.push({ e, x: (B.min.x + B.max.x) / 2, z: (B.min.z + B.max.z) / 2, an: Math.round(B.min.y / WH), n }); });
+    GV.forEach(({ G, vao, jan, bar }) => {
+      vao.forEach(e => { if (!e.janela) return; NC.vao++; const mx = e.lado === 'N' ? e.i : e.i - .5, mz = e.lado === 'N' ? e.j - .5 : e.j;
+        if (jan.some(w => w.an === e.an && Math.hypot(w.x - mx, w.z - mz) <= .75)) return; const q = emQuadro(doG(G, mx, e.an * WH + WH * .5, mz)); if (!q) return;
+        add(q, `VÃO SEM JANELA: ${e.n} na borda ${e.lado} de (${e.i}; ${e.j}) sem o sprite de janela do jogo (moveis.js tipo janela: caixilho + cortina do jogo no vão)`); });
+      bar.forEach(b => { NC.barricada++; const lado = b.e ? b.e.lado : null, a = b.e ? b.e.a : null, l = b.e ? b.e.l : null;
+        const cand = [...[...vao.values()].map(e => ({ lado: e.lado, a: e.a, l: e.l, an: e.an, n: e.n, borda: 1 })), ...jan.map(w => ({ lado: w.e ? w.e.lado : null, a: w.e ? w.e.a : null, l: w.e ? w.e.l : null, x: w.x, z: w.z, an: w.an, n: w.n }))]
+          .filter(c => c.an === b.an).map(c => { let d;
+            if (lado && c.lado === lado && c.a != null) { if (Math.abs(c.l - l) > (c.borda ? .35 : .6)) return null; d = Math.abs(c.a - a); }
+            else { const cx = c.x ?? (c.lado === 'N' ? c.a : c.l), cz = c.z ?? (c.lado === 'N' ? c.l : c.a); d = Math.hypot(cx - b.x, cz - b.z); if (d > .75) return null; }
+            return { ...c, d }; }).filter(c => c && c.d <= 1.5).sort((x, y) => x.d - y.d);
+        const ok = cand[0] && cand[0].d / UN <= .05; if (ok) return; const q = emQuadro(doG(G, b.x, b.an * WH + WH * .5, b.z)); if (!q) return;
+        add(q, cand[0] ? `BARRICADA FORA DO VÃO: ${b.n} com o centro a ${f2(cand[0].d / UN)} do vão (${cand[0].n}) (máx 0,05: a tábua no meio do vão, sprite do jogo pelo estado)`
+          : `BARRICADA FORA DO VÃO: ${b.n} em (${f2(b.x)}; ${f2(b.z)}) sem vão de janela ou porta na borda (a barricada do jogo só vai no vão)`); }); }); }
+
+  // ---------- MÓVEL REPETIDO NO CÔMODO (A11): cômodo = ladrilhos fechados por paredes (flood fill); o mesmo móvel grande 2× no cômodo
+  if (tiles && tiles.movelDe) { const GP = new Map(), _p = new T3.Vector3();
+    const grande = md => { if (!md || !md.obj || md.obj.tipo !== 'movel') return false; const nm = md.obj.n || '', g = md.obj.g || '';
+      if (/night|end table|side table|sink|lamp|light|clock|phone|radio|fan\b|chair|stool|bench|counter|shelf|shelves/i.test(nm)) return false;
+      return ['cama', 'eletrodomestico', 'banheiro'].includes(g) || /sofa|couch|wardrobe|dresser|armoire|piano|fireplace|pool table|bookcase|desk/i.test(nm); };
+    objs.forEach(v => { const o = v.o, n = (o.userData && o.userData.tile) || ''; if (!n || !ehParede(n) || !o.isMesh) return; const G = raizG(o); if (!G) return; const e = bordaDe(o, G); if (!e) return;
+      if (!GP.has(G.uuid)) GP.set(G.uuid, { G, ed: new Set(), bb: {} }); const R = GP.get(G.uuid); R.ed.add(e.lado + e.i + ',' + e.j + ',' + e.an);
+      const b = R.bb[e.an] ||= [1e9, 1e9, -1e9, -1e9]; b[0] = Math.min(b[0], e.i); b[1] = Math.min(b[1], e.j); b[2] = Math.max(b[2], e.i); b[3] = Math.max(b[3], e.j); });
+    const comodo = (R, an, i0, j0) => { const b = R.bb[an]; if (!b || i0 < b[0] || i0 >= b[2] || j0 < b[1] || j0 >= b[3]) return null; R.cache ||= new Map(); const k0 = i0 + ',' + j0 + ',' + an; if (R.cache.has(k0)) return R.cache.get(k0);
+      const vis2 = new Set([i0 + ',' + j0]), fila = [[i0, j0]]; let fora = false;
+      while (fila.length && !fora) { const [i, j] = fila.shift();
+        for (const [di, dj, ed] of [[0, -1, 'N' + i + ',' + j], [0, 1, 'N' + i + ',' + (j + 1)], [-1, 0, 'W' + i + ',' + j], [1, 0, 'W' + (i + 1) + ',' + j]]) {
+          if (R.ed.has(ed + ',' + an)) continue; const I = i + di, J = j + dj, k = I + ',' + J; if (vis2.has(k)) continue;
+          if (I < b[0] || I >= b[2] || J < b[1] || J >= b[3] || vis2.size > 900) { fora = true; break; } vis2.add(k); fila.push([I, J]); } }
+      const id = fora ? null : [...vis2].sort()[0] + '|' + an; vis2.forEach(k => R.cache.set(k + ',' + an, id)); return id; };
+    const POR = new Map();
+    RAIZES.forEach(({ rz, n, v }) => { const md = tiles.movelDe(n); if (!grande(md)) return; const G = raizG(rz); if (!G || !GP.has(G.uuid)) return; const R = GP.get(G.uuid);
+      const p = noG(G, rz.getWorldPosition(_p)), i = Math.round(p.x), j = Math.round(p.z), an = Math.round(p.y / WH), id = comodo(R, an, i, j); if (!id) return; NC.comodo++;
+      const k = G.uuid + '|' + id + '|' + md.chave; if (!POR.has(k)) POR.set(k, { G, md, l: [] }); const L = POR.get(k).l, np = [].concat(md.obj.d[md.dir] || []).length || 1;
+      if (!L.some(q => Math.hypot(q.x - p.x, q.z - p.z) <= np)) L.push({ x: p.x, z: p.z, y: p.y, n }); });
+    POR.forEach(({ G, md, l }) => { if (l.length < 2) return; const q = l.map(e => emQuadro(doG(G, e.x, e.y + .5, e.z))).find(Boolean); if (!q) return;
+      add(q, `MÓVEL REPETIDO NO CÔMODO: ${md.obj.pt || md.obj.n || md.chave} ${l.length}× no mesmo cômodo (${l.map(e => `${e.n} (${f2(e.x)}; ${f2(e.z)})`).join(', ')}): um de cada, com a função do cômodo`); }); }
+
+  INFO.push(`INFO: conferidos (22/12) ${NC.estado} objeto(s) com estado, ${NC.item3d} textura(s) Item_ na cena, ${NC.empe} item(ns) de ficar em pé, ${NC.borda} borda(s) de chão natural, ${NC.margem} borda(s) de beira d'água, ${NC.vertice} vértice(s) de cerca, ${NC.vao} vão(s) de janela, ${NC.janela} janela(s) de uso, ${NC.comodo} móvel(is) grande(s) em cômodo, ${NC.barricada} barricada(s)`);
   INFO.push(`INFO: conferidos ${NC.malha} malha(s) iluminada(s), ${NC.sprite} desenho(s) (maior sobra fora da caixa ${pc(MX.sprite[0])}% em ${MX.sprite[1] || '-'}), ${NC.multi} peça(s) de móvel de 2+ ladrilhos, ${NC.caixa} caixa(s) × tileGeometry, ${NC.fonte} fonte(s) de luz, ${NC.icone} ícone(s)`);
   return { MSK: typeof MSK !== 'undefined' ? MSK : null, OUT, INFO, n: objs.length, cenas: cenas.length, raizes: RAIZES.size };
-}, [TG, LJ, MASC]);
+}, [TG, LJ, MASC, DADOS]);
 if (MASC && r.MSK) { fs.writeFileSync(`carga_${MASC}.png`, Buffer.from(r.MSK.split(',')[1], 'base64')); console.log(`máscara: projeto/carga_${MASC}.png`); }
 await b.close();
 const TEMPO = (Date.now() - T0) / 1000;

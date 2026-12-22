@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useAuth } from '../auth'
 import { Carregando, Erro, Vazio } from '../componentes/ui'
@@ -7,6 +7,7 @@ import {
   type Doc, type Leitura, type NotaRegra, type Sinal,
 } from '../regras'
 import { semAcento } from '../sandbox/catalogo'
+import { ESCOPOS, ESPACOS, useEspaco, vale, type EspacoId } from '../espacos'
 
 // Aba Regras: mapa mental das regras, processos e ferramentas do projeto (sempre a main), custo em tokens,
 // sinais de ruído/automação e notas do Jose, como no catálogo. Doc: plataforma/regras.md.
@@ -25,6 +26,10 @@ export function Regras() {
   const [vista, setVista] = useState<'mapa' | 'lista'>('mapa')
   const [filtro, setFiltro] = useState<Sinal['tipo'] | 'nota' | null>(null)
   const [busca, setBusca] = useState('')
+  // "vale para": abre no espaço ativo; trocar o espaço na barra acompanha
+  const atual = useEspaco()
+  const [para, setPara] = useState<EspacoId | null>(atual)
+  useEffect(() => setPara(atual), [atual])
 
   const docs = mapa.data?.docs ?? []
   const notas = notasQ.data ?? []
@@ -38,9 +43,10 @@ export function Regras() {
     for (const n of notas) if (!n.resolvida) { const d = n.alvo.split('#')[0]; m.set(d, (m.get(d) ?? 0) + 1) }
     return m
   }, [notas])
-  const passa = (d: Doc) => (!filtro || (filtro === 'nota' ? abertasPorDoc.has(d.id) : todosSinais(d).some((s) => s.tipo === filtro)))
+  const passa = (d: Doc) => (!para || vale(d.escopo, para) || d.secoes.some((s) => vale(s.escopo, para)))
+    && (!filtro || (filtro === 'nota' ? abertasPorDoc.has(d.id) : todosSinais(d).some((s) => s.tipo === filtro)))
     && (!busca || semAcento(`${d.id} ${d.titulo} ${d.secoes.map((s) => s.titulo).join(' ')}`).includes(semAcento(busca)))
-  const visiveis = useMemo(() => new Set(docs.filter(passa).map((d) => d.id)), [docs, filtro, busca, abertasPorDoc])
+  const visiveis = useMemo(() => new Set(docs.filter(passa).map((d) => d.id)), [docs, para, filtro, busca, abertasPorDoc])
   const doc = docs.find((d) => d.id === sel) ?? null
   const abrir = (id: string | null) => setParams((p) => { const n = new URLSearchParams(p); if (id) n.set('doc', id); else n.delete('doc'); return n }, { replace: true })
 
@@ -61,6 +67,15 @@ export function Regras() {
           <Cartao titulo="Docs e ferramentas" valor={String(docs.length)} dica={`gerado da ${m.gerado_de}`} />
           <Cartao titulo="Notas abertas" valor={notasQ.data === null ? '—' : String(notas.filter((n) => !n.resolvida).length)}
             dica={notasQ.data === null ? 'banco ainda sem a tabela' : 'o Claude lê no início da sessão'} />
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Vale para">
+          <span className="hud mr-1 text-apagado">vale para</span>
+          {ESPACOS.map((e) => (
+            <button key={e.id} className={chip(para === e.id)} aria-pressed={para === e.id} onClick={() => setPara(e.id)}>
+              {e.curto} {docs.filter((d) => vale(d.escopo, e.id)).length}
+            </button>
+          ))}
+          <button className={chip(para === null)} aria-pressed={para === null} onClick={() => setPara(null)}>Todas {docs.length}</button>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <button className={chip(vista === 'mapa')} onClick={() => setVista('mapa')}>Mapa</button>
@@ -224,7 +239,7 @@ function Detalhe({ doc, notas, hash, membro, semBanco, abrir }: {
   return (
     <div>
       <p className="hud flex items-center gap-1.5 text-osso-2" title={LEITURA[doc.leitura].dica}>
-        <span className="size-2 rounded-full" style={{ background: LEITURA[doc.leitura].cor }} />{doc.leitura} · {doc.grupo} · ~{mil(doc.tokens)} tokens
+        <span className="size-2 rounded-full" style={{ background: LEITURA[doc.leitura].cor }} />{doc.leitura} · {doc.grupo} · vale: {ESCOPOS[doc.escopo]} · ~{mil(doc.tokens)} tokens
       </p>
       <h2 className="mt-0.5 text-lg font-semibold">{doc.titulo}</h2>
       <p className="font-mono text-xs text-apagado">{doc.id}</p>
@@ -242,6 +257,7 @@ function Detalhe({ doc, notas, hash, membro, semBanco, abrir }: {
               <button onClick={() => setAberta(on ? null : s.id)} aria-expanded={on} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-chao">
                 <span className="text-apagado">{on ? '▾' : '▸'}</span>
                 <span className="min-w-0 flex-1 truncate font-semibold">{s.titulo}</span>
+                {s.escopo !== doc.escopo && <span className="rounded bg-borda px-1.5 text-[0.6875rem] text-osso-2">{ESCOPOS[s.escopo]}</span>}
                 {s.sinais.map((x, i) => <span key={i} className="size-1.5 rounded-full" style={{ background: SINAL[x.tipo].cor }} title={x.texto} />)}
                 {abertas > 0 && <span className="rounded-full bg-alerta px-1.5 text-[0.6875rem] font-bold text-noite">{abertas}</span>}
                 <span className="text-xs text-apagado">{mil(s.tokens)}</span>
