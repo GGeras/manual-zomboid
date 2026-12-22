@@ -3,6 +3,7 @@
 if (!window.PZ_ITENS) document.write('<script src="./assets/items/itens.js"><\/script>');
 (function () {
 const EP = window.EP, FPS = 30, OFF = EP.OFF ?? 0.3, L = 3;
+{ const n = +(/ep(\d+)\.html/.exec(location.pathname) || [])[1]; EP.fps ??= n >= 62 && n < 90 ? 60 : 30; }   // 60 quadros no final é o padrão desde o EP62 (Bruno 22/12; canal/padrao-de-qualidade.md)
 window.__INTRO = EP.OFF ? Math.round(EP.OFF * 30) - 3 : 0;
 const F = EP.T.map(t => Math.round((t + OFF) * FPS)), C = i => F[i] - L;
 const VO_END = Math.round((EP.END + OFF) * FPS), DUR = (VO_END + (EP.cauda ?? 24)) / FPS;   // cauda (25/11): quadros depois da última fala (padrão 24)

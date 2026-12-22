@@ -8,6 +8,8 @@ Ler este arquivo, `README.md` e `COLABORACAO.md` antes de trabalhar.
 - Achou erro no meio: não parar o que já serve. Juntar todos os achados, corrigir num lote só e refazer só esses trechos.
 - Revisão e render do final rodam ao mesmo tempo, não em fila.
 
+- **Régua de qualidade = EP61** (Bruno, 22/12): todo vídeo novo entrega pelo menos o que está em `canal/padrao-de-qualidade.md` (60 fps, sombra só 3D, ação contínua, fala × ação × tela juntas). Ler antes de montar.
+
 ## 1. Nunca inventar dados do jogo
 - Todo dado do jogo (regra, número, item, habilidade, moodle, menu, texto de ajuda) vem **só** de `info-validada/`. Não achou = não existe.
 - Número só se estiver na tabela; sem número: qualitativo ou barra sem escala.

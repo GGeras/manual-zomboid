@@ -2,6 +2,7 @@
 
 Formato: `- AAAA-MM-DD · nome · o que entrou`. A linha mais nova fica em cima. Uma linha por entrega.
 
+- 2026-12-22 · bruno (Claude) · EP61 vira a régua (`canal/padrao-de-qualidade.md`): 60 fps automático e portão `FORA DO PADRÃO` no EP ≥ 62; a impressão digital ignora o que está fora do quadro (ajuste pequeno não redesenha o vídeo todo)
 - 2026-12-22 · bruno (Claude) · Regra 0 do CLAUDE.md: nunca recomeçar tudo; `final.bat` reaproveita a revisão das tomadas iguais
 - 2026-12-22 · bruno (Claude) · EP61 final: voz do Tygas (ElevenLabs, uma geração pedida pelo Bruno) sincronizada; na luta com arma de duas mãos vale o clipe do jogo inteiro (`emLuta`: cotovelo dobrado, lâmina para baixo no golpe no chão); final em 60 fps de verdade (`fps: 60` no cfg, meio quadro interpolado); corpo mais claro sob `solForte`; capa v5 do grupo EVOLUÇÃO (61–63)
 - 2026-12-22 · bruno (Claude) · EP61 refeito como luta contínua: `horda()` no kit (mata recuando, golpe na palavra), 22 zumbis com trajes diferentes, machado empunhado com as duas mãos (`pegaIni`/`pegaFim`), só sombra 3D do sol e sol de manhã forte e lateral (`solForte`); regras P29, P30 e V6; portões PARADO AO LADO DO ZUMBI e MÃO FORA DO CABO; sem mancha redonda
